@@ -1,0 +1,686 @@
+// The assistant core: one channel-agnostic turn (contract/README.md, "The turn, step by step"). The Saathi chat
+// (POST /api/turn) and WhatsApp (later) are thin adapters that call runTurn and forward its TurnEvents.
+//
+//   transcribe (audio) → heard → understand → scrub → place → merge → store → pin → reply → voice → audio → done
+//
+// Every step pushes a TraceStep and emits it as it finishes. Time to pin is request arrival to the pin event; time to
+// first audio is request arrival to the audio event. Paid calls go through the spend ledger; at a cap the turn runs
+// without them (rules sorter, no voice, the notice) and emits a `cap` event.
+import type {
+  Channel,
+  ChatMessage,
+  Kind,
+  Lang,
+  Pin,
+  Report,
+  TraceStep,
+  TurnEvent,
+  Urgency,
+} from '../../shared/types.js'
+import { CLAUDE_MODEL, ClaudeStepError, reply as claudeReply, understand, type EarlyUnderstanding, type ReplyFacts, type Understanding } from '../claude.js'
+import { PLACES, VOICE } from '../content.js'
+import { ElevenCapError, STT_MODEL, stt, tts } from '../eleven.js'
+import { findMerge, haversineM, joinPin, toPublic } from '../merge.js'
+import { fromList, geocode, matchList, type Placed } from '../places.js'
+import { casModify, deleteKeys, getMany, listPrefix, upsertMany } from '../sharedState.js'
+import { claudeCost, peekSpend, readSpendCached, scribeCost, SpendLedger, TOUR_TURNS_PER_DAY, ttsCost, ZERO_SPEND, type Provider } from '../spend.js'
+import { askPinText, capNotice, guessLang, plainSummary, rulesSort, scrub, templateReply, TOUR_LIMIT_NOTICE } from '../text.js'
+import { errText, istDate, newId } from '../util.js'
+
+export interface TurnInput {
+  room: string
+  user: string
+  channel: Channel
+  text?: string
+  audio?: { bytes: Blob; mime: string }
+  lat?: number
+  lon?: number
+  /** A citizen's photo as a data URL (officials only, stored as `photo:<report id>`). */
+  photo?: string
+  /** Speak the reply (the turn was audio, or the client asked for voice=1). */
+  voice: boolean
+  /** performance.now() at the request's arrival; defaults to the call time. */
+  t0?: number
+}
+export type Emit = (ev: TurnEvent) => void
+
+/** A report waiting for its place (`pending:<user>`). */
+interface Pending {
+  report_id: string
+  at: string
+  text: string
+  lang: Lang
+  kind: Kind
+  place_words: string[]
+  urgency: Urgency
+  summary_en: string
+  summary_hi: string
+  has_photo: boolean
+  channel: Channel
+  trace: TraceStep[]
+}
+
+const THREAD_MAX = 50
+const NEAR_PLACE_M = 400
+const LOCATION_ONLY = /^(shared my location|my location|location)\.?$/i
+
+export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
+  const t0 = input.t0 ?? performance.now()
+  const since = () => Math.round(performance.now() - t0)
+  const { room, user } = input
+  const trace: TraceStep[] = []
+  const timings: { to_pin_ms?: number; to_first_audio_ms?: number; total_ms?: number } = {}
+  const day = istDate()
+  const now = new Date().toISOString()
+  const hasPin = Number.isFinite(input.lat) && Number.isFinite(input.lon)
+  const wantVoice = input.voice || !!input.audio
+  const step = (s: TraceStep) => {
+    trace.push(s)
+    emit({ type: 'step', step: s })
+  }
+  const timed = async <T>(fn: () => Promise<T>): Promise<[T, number]> => {
+    const t = performance.now()
+    const v = await fn()
+    return [v, Math.round(performance.now() - t)]
+  }
+
+  // Rows written at the end (thread, the report's final trace, the turn count) and the citizen's messages.
+  const threadAdd: ChatMessage[] = []
+  let finalReport: Report | null = null
+  let reportId: string | undefined
+  const capped = new Set<Provider>()
+
+  // Per-user state and the turn count load while speech-to-text runs; pins load while Claude understands.
+  const userP = getMany(room, [`pending:${user}`, `thread:${user}`, `turns:${day}`])
+  userP.catch(() => {})
+  // Spend: a warm instance checks its last read (no round trip); a cold one starts the read now and lets
+  // speech-to-text run alongside it, then checks before anything else is paid for (at most one transcription over a cap).
+  const known = peekSpend(day)
+  const ledger = new SpendLedger(known ?? ZERO_SPEND(), day)
+  const spendP: Promise<void> = known
+    ? Promise.resolve()
+    : readSpendCached(day).then(
+        (s) => ledger.setBase(s),
+        (e) => console.error(`[turn] spend read: ${errText(e)}`),
+      )
+  // Contract: at a cap the turn runs without paid calls; once a provider is at its cap the whole turn degrades.
+  const checkCaps = () => {
+    for (const p of ['anthropic', 'elevenlabs'] as Provider[]) if (ledger.blocked(p, 0)) capped.add(p)
+  }
+  checkCaps()
+  const capMode = () => capped.size > 0
+
+  const finish = async (extraRows: { room: string; key: string; value: unknown }[] = []) => {
+    timings.total_ms = since()
+    await Promise.allSettled(background)
+    let userState: Map<string, unknown> | null = null
+    try {
+      userState = await userP
+    } catch {
+      userState = null
+    }
+    const prevThread = (userState?.get(`thread:${user}`) as ChatMessage[] | undefined) ?? []
+    const turns = Number(userState?.get(`turns:${day}`) ?? 0) || 0
+    const rows = [...extraRows, { room, key: `turns:${day}`, value: turns + 1 }]
+    if (threadAdd.length) rows.push({ room, key: `thread:${user}`, value: [...prevThread, ...threadAdd].slice(-THREAD_MAX) })
+    if (finalReport) rows.push({ room, key: `report:${finalReport.id}`, value: { ...finalReport, trace, timings } })
+    // The Hindi summary arrives after the pin was stored: set only that field on the latest pin, by compare-and-set,
+    // and only if the pin still has none (a report that joined meanwhile is never overwritten).
+    const hindiWrite = (async () => {
+      if (!hindiFor) return
+      const hi = (await hindiFor.hi).trim()
+      if (!hi) return
+      await casModify<Pin>(room, `pin:${hindiFor.pinId}`, (cur) => (cur.summary_hi ? null : { ...cur, summary_hi: hi }))
+    })().catch((e) => console.error(`[turn] hindi summary: ${errText(e)}`))
+    await Promise.all([
+      hindiWrite,upsertMany(rows).catch((e) => console.error(`[turn] final write: ${errText(e)}`)), ledger.flush().catch((e) => console.error(`[turn] spend write: ${errText(e)}`))])
+    emit({ type: 'done', report_id: reportId, trace, timings: { ...timings, total_ms: timings.total_ms } })
+  }
+
+  const saathiMsg = (text: string, lang: Lang, kind: ChatMessage['kind'], pin_id?: string): ChatMessage => {
+    const m: ChatMessage = { id: newId('m'), at: new Date().toISOString(), from: 'saathi', text, lang, kind }
+    if (pin_id) m.pin_id = pin_id
+    return m
+  }
+
+  /** Speak a line and emit the audio event (when the turn wants voice and nothing is capped). */
+  const speak = async (msg: ChatMessage) => {
+    if (!wantVoice || capMode()) return
+    const model = VOICE.model_live || 'eleven_v4_turbo'
+    // SAATHI_VOICE_ID stands in only until the Data lane fills web/content/voice.json (testing the voice path).
+    const voiceId = VOICE.voice_id || (process.env.SAATHI_VOICE_ID ?? '').trim()
+    if (!voiceId) {
+      step({ step: 'voice', model, ms: 0, ok: false, detail: { reason: 'no voice_id in web/content/voice.json' } })
+      return
+    }
+    if (ledger.blocked('elevenlabs', ttsCost(msg.text.length, model))) {
+      capped.add('elevenlabs')
+      step({ step: 'voice', model, ms: 0, ok: false, detail: { reason: 'cap' } })
+      return
+    }
+    const t = performance.now()
+    try {
+      const bytes = await tts(msg.text, { voiceId, modelId: model, outputFormat: VOICE.output_format || 'mp3_44100_64' })
+      ledger.add('elevenlabs', ttsCost(msg.text.length, model))
+      const ms = Math.round(performance.now() - t)
+      step({ step: 'voice', model, ms, ok: true, detail: { chars: msg.text.length, bytes: bytes.length } })
+      timings.to_first_audio_ms ??= since()
+      emit({ type: 'audio', message_id: msg.id, audio_url: `data:audio/mpeg;base64,${Buffer.from(bytes).toString('base64')}`, ms: since() })
+    } catch (e) {
+      if (e instanceof ElevenCapError) capped.add('elevenlabs')
+      step({ step: 'voice', model, ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120) } })
+    }
+  }
+
+  /** The cap event: a notice in the thread, and a `cap` step. */
+  const emitCap = (pinned: boolean, lang: Lang, pin_id?: string) => {
+    const msg = saathiMsg(capNotice(pinned), lang, 'notice', pin_id)
+    step({ step: 'cap', ms: 0, ok: true, detail: { providers: [...capped].join(', ') } })
+    emit({ type: 'cap', message: msg })
+    return msg
+  }
+
+  // The room's pins, read while Claude understands (close to the merge, so a report a moment ago is seen).
+  let pinsP: ReturnType<typeof listPrefix> | null = null
+  // Ids fixed up front, so the early reply (started from the understand stream) and place_and_store agree on them.
+  const newReportId = newId('r')
+  const newPinId = newId('p')
+  let early: Promise<{ facts: ReplyFacts; reply: Promise<{ msg: ChatMessage; step: TraceStep }> }> | null = null
+  // Paid work the turn may not wait for (an early reply that went unused): settled before spend is written.
+  const background: Promise<unknown>[] = []
+  // The Hindi summary, still streaming when the pin is stored, and the pin it belongs on (written in finish).
+  let hindiSummary: Promise<string> | null = null
+  let hindiFor: { pinId: string; hi: Promise<string> } | null = null
+
+  try {
+    // ---- tour rooms: at most 30 turns a day ----
+    if (room.startsWith('t-')) {
+      const turns = Number((await userP.catch(() => null))?.get(`turns:${day}`) ?? 0) || 0
+      if (turns >= TOUR_TURNS_PER_DAY) {
+        const msg = saathiMsg(TOUR_LIMIT_NOTICE, 'en', 'notice')
+        emit({ type: 'cap', message: msg })
+        step({ step: 'cap', ms: 0, ok: true, detail: { tour_turns: turns } })
+        threadAdd.push(msg)
+        return await finish()
+      }
+    }
+
+    // ---- 1. transcribe (audio only) → heard ----
+    let text = (input.text ?? '').trim()
+    // The chat sends a location-only turn as the text "Shared my location" with lat and lon: a pin with no words.
+    const locationOnly = hasPin && LOCATION_ONLY.test(text)
+    if (locationOnly) {
+      threadAdd.push({ id: newId('m'), at: now, from: 'citizen', text })
+      text = ''
+    }
+    let sttLanguage: string | null = null
+    const isAudio = !text && !!input.audio && input.audio.bytes.size > 0
+    if (isAudio) {
+      const audio = input.audio!
+      const est = scribeCost(audio.bytes.size / 16_000)
+      if (capMode() || ledger.blocked('elevenlabs', est)) {
+        capped.add('elevenlabs')
+        step({ step: 'transcribe', model: STT_MODEL, ms: 0, ok: false, detail: { reason: 'cap' } })
+      } else {
+        const t = performance.now()
+        try {
+          const h = await stt(audio.bytes, audio.mime)
+          ledger.add('elevenlabs', scribeCost(h.seconds))
+          text = h.text
+          sttLanguage = h.language
+          const ms = Math.round(performance.now() - t)
+          step({ step: 'transcribe', model: STT_MODEL, ms, ok: true, detail: { lang: h.language, seconds: Math.round(h.seconds * 10) / 10 } })
+          emit({ type: 'heard', text, lang: guessLang(text, sttLanguage), ms: since() })
+        } catch (e) {
+          if (e instanceof ElevenCapError) capped.add('elevenlabs')
+          step({ step: 'transcribe', model: STT_MODEL, ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120) } })
+        }
+      }
+      if (!text) {
+        // Nothing heard: at a cap ask them to type; otherwise ask them to try again.
+        const lang: Lang = 'en'
+        if (capMode()) threadAdd.push(emitCap(false, lang))
+        else {
+          const msg = saathiMsg('I could not hear any words. Please try again, or type your message.', lang, 'reply')
+          emit({ type: 'reply', message: msg })
+          threadAdd.push(msg)
+        }
+        return await finish()
+      }
+    }
+    await spendP
+    checkCaps()
+    const citizenMsg: ChatMessage = { id: newId('m'), at: now, from: 'citizen', text: scrub(text).text, lang: guessLang(text, sttLanguage) }
+    if (isAudio) citizenMsg.kind = 'heard'
+    if (text) threadAdd.push(citizenMsg)
+
+    const userState = await userP.catch(() => new Map<string, unknown>())
+    const pending = (userState.get(`pending:${user}`) as Pending | undefined) ?? undefined
+
+    // A bare location pin with no words: it completes a waiting report, or asks what is there.
+    if (!text) {
+      if (pending && hasPin) {
+        return await place_and_store({ pendingDone: pending, u: null })
+      }
+      const lang: Lang = pending?.lang ?? 'en'
+      const msg = saathiMsg(
+        lang === 'hi' ? 'लोकेशन मिल गई। वहाँ क्या समस्या है?' : lang === 'hinglish' ? 'Location mil gayi. Wahan kya samasya hai?' : 'Got the location. What is the problem there?',
+        lang,
+        'reply',
+      )
+      emit({ type: 'reply', message: msg })
+      threadAdd.push(msg)
+      await speak(msg)
+      return await finish()
+    }
+
+    // ---- 2. understand (Claude, medium effort), or the rules sorter at a cap ----
+    pinsP = listPrefix(room, 'pin:')
+    pinsP.catch(() => {})
+    let u: Understanding
+    {
+      const t = performance.now()
+      if (capMode() || ledger.blocked('anthropic', 0.02)) {
+        if (!capMode()) capped.add('anthropic')
+        u = rulesUnderstanding(text, sttLanguage)
+        step({ step: 'understand', ms: Math.round(performance.now() - t), ok: true, detail: { sorter: 'rules', kind: u.kind, is_report: u.is_report } })
+      } else {
+        try {
+          const call = understand(text, { sharedPin: hasPin, pendingSummary: pending?.summary_en }, pending ? undefined : startEarlyReply)
+          // Usage, the serving model and the Hindi summary come with the whole answer; the turn goes on from `core`.
+          const doneP = call.done.then(
+            (r) => {
+              ledger.add('anthropic', claudeCost(r.usage))
+              return r
+            },
+            (e) => {
+              if (e instanceof ClaudeStepError && e.usage) ledger.add('anthropic', claudeCost(e.usage))
+              throw e
+            },
+          )
+          doneP.catch(() => {})
+          background.push(doneP)
+          const c = await call.core
+          const core = c.u
+          let unpublishableReason = ''
+          if (!core.publishable) unpublishableReason = (await doneP.catch(() => null))?.u.unpublishable_reason ?? ''
+          u = { ...core, summary_hi: '', unpublishable_reason: unpublishableReason }
+          hindiSummary = doneP.then((r) => scrub(r.u.summary_hi).text).catch(() => '')
+          const understandStep: TraceStep = {
+            step: 'understand',
+            model: CLAUDE_MODEL,
+            effort: 'medium',
+            ms: c.ms,
+            ok: true,
+            detail: { kind: u.kind, is_report: u.is_report, publishable: u.publishable, place_words: u.place_words.join(', '), lang: u.lang, urgency: u.urgency },
+          }
+          step(understandStep)
+          // The stored trace gets the whole call's time and the model that served it (a refusal fallback shows here).
+          doneP.then(
+            (r) => {
+              understandStep.model = r.model
+              understandStep.detail = { ...understandStep.detail, full_ms: Math.round(performance.now() - t) }
+            },
+            () => {},
+          )
+        } catch (e) {
+          if (e instanceof ClaudeStepError && e.usage) ledger.add('anthropic', claudeCost(e.usage))
+          u = rulesUnderstanding(text, sttLanguage)
+          step({ step: 'understand', model: CLAUDE_MODEL, effort: 'medium', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120), sorter: 'rules', kind: u.kind } })
+        }
+      }
+    }
+    if (citizenMsg.lang !== u.lang) citizenMsg.lang = u.lang
+
+    // ---- 3. scrub (code) ----
+    {
+      const t = performance.now()
+      const s = scrub(text)
+      const a = scrub(u.summary_en)
+      const b = scrub(u.summary_hi)
+      text = s.text
+      u = { ...u, summary_en: a.text, summary_hi: b.text, place_words: u.place_words.map((w) => scrub(w).text) }
+      step({ step: 'scrub', ms: Math.round(performance.now() - t), ok: true, detail: { removed: s.removed + a.removed + b.removed } })
+    }
+
+    // Not publishable: nothing stored; the reply says why, politely.
+    if (!u.publishable) {
+      return await replyOnly({ outcome: 'not_publishable', reason: u.unpublishable_reason }, u.lang)
+    }
+    // Not a report: a waiting report may take this message as its place; otherwise just reply.
+    if (!u.is_report) {
+      if (pending && (hasPin || u.place_words.length > 0 || matchList([], text))) {
+        return await place_and_store({ pendingDone: pending, u })
+      }
+      return await replyOnly({ outcome: 'not_report' }, u.lang)
+    }
+    return await place_and_store({ pendingDone: null, u })
+
+    // ---------------------------------------------------------------------------------------------------------------
+
+    /** From the understand stream's early fields (kind, place words, language), place and merge in code exactly as
+     *  place_and_store will, and start the reply call while the summaries are still being written. place_and_store
+     *  uses this reply only when its own facts come out the same. */
+    function startEarlyReply(e: EarlyUnderstanding) {
+      if (!e.is_report || !e.publishable || capMode()) return
+      const lm = matchList(e.place_words, text)
+      const placed = lm ? fromList(lm.place, newReportId, lm.how) : hasPin ? fromPin(input.lat!, input.lon!) : null
+      if (!placed) return
+      early = (async () => {
+        const pins = ((await pinsOrEmpty()) ?? []).map((r) => r.value as Pin)
+        const m = findMerge(pins, { kind: e.kind, lat: placed.lat, lon: placed.lon, at: now, place_id: placed.place_id })
+        const facts: ReplyFacts = {
+          citizen_said: text,
+          lang: e.lang,
+          outcome: m ? 'merged' : 'new_pin',
+          kind: e.kind,
+          place_name: placed.place_name,
+          count: m ? m.pin.count + 1 : 1,
+          urgency: e.urgency,
+        }
+        const reply = makeReply(facts, e.lang, m ? m.pin.id : newPinId)
+        background.push(reply)
+        return { facts, reply }
+      })()
+      early.catch(() => {})
+    }
+
+    async function replyOnly(f: Omit<ReplyFacts, 'citizen_said' | 'lang'>, lang: Lang) {
+      if (capMode()) {
+        threadAdd.push(emitCap(false, lang))
+        return await finish()
+      }
+      const r = await makeReply({ ...f, citizen_said: text, lang }, lang)
+      step(r.step)
+      const msg = r.msg
+      emit({ type: 'reply', message: msg })
+      threadAdd.push(msg)
+      await speak(msg)
+      if (capMode()) threadAdd.push(emitCap(false, lang))
+      return await finish()
+    }
+
+    /** The reply line and its trace step; the caller pushes the step when it uses the reply. */
+    async function makeReply(facts: ReplyFacts, lang: Lang, pin_id?: string): Promise<{ msg: ChatMessage; step: TraceStep }> {
+      const t = performance.now()
+      const template = () => saathiMsg(templateReply(lang, { outcome: facts.outcome, place: facts.place_name, count: facts.count, reason: facts.reason }), lang, 'reply', pin_id)
+      if (ledger.blocked('anthropic', 0.01)) {
+        capped.add('anthropic')
+        return { msg: template(), step: { step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: 0, ok: false, detail: { reason: 'cap', template: true } } }
+      }
+      try {
+        const r = await claudeReply(facts)
+        ledger.add('anthropic', claudeCost(r.usage) * (r.both_billed ? 2 : 1))
+        return {
+          msg: saathiMsg(r.text, lang, 'reply', pin_id),
+          step: { step: 'reply', model: r.model, effort: 'low', ms: Math.round(performance.now() - t), ok: true, detail: { chars: r.text.length, hedged: !!r.hedged } },
+        }
+      } catch (e) {
+        if (e instanceof ClaudeStepError && e.usage) ledger.add('anthropic', claudeCost(e.usage))
+        return { msg: template(), step: { step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120), template: true } } }
+      }
+    }
+
+    /** place → merge → store → pin → reply → voice, for a new report or a waiting one that now has its place. */
+    async function place_and_store(o: { pendingDone: Pending | null; u: Understanding | null }) {
+      const pd = o.pendingDone
+      const uu = o.u
+      const id = pd?.report_id ?? newReportId
+      reportId = id
+      const kind: Kind = pd?.kind ?? uu!.kind
+      const lang: Lang = pd?.lang ?? uu!.lang
+      const placeWords = uu?.place_words ?? []
+      const placeText = text || ''
+
+      // ---- 4. place: our list → the shared pin → the cached geocoder → ask for a pin ----
+      let placed: Placed | null = null
+      {
+        const t = performance.now()
+        let detail: TraceStep['detail'] = {}
+        const lm = matchList(placeWords, placeText) ?? (pd ? matchList(pd.place_words, pd.text) : null)
+        if (lm) placed = fromList(lm.place, id, lm.how)
+        else if (hasPin) placed = fromPin(input.lat!, input.lon!)
+        else if (!capMode() && uu?.geocode_query) {
+          try {
+            const g = await geocode(uu.geocode_query)
+            if (g.hit) placed = { source: 'geocoder', lat: g.hit.lat, lon: g.hit.lon, place_name: g.hit.name, area: g.hit.area, how: g.cached ? 'cache' : 'live' }
+            else detail = { geocoder: g.cached ? 'cached miss' : 'miss' }
+          } catch (e) {
+            detail = { geocoder_error: errText(e).slice(0, 80) }
+          }
+        }
+        step({
+          step: 'place',
+          ms: Math.round(performance.now() - t),
+          ok: !!placed,
+          detail: placed ? { place: placed.place_name, source: placed.source, how: placed.how ?? null } : { asked_for_pin: true, ...detail },
+        })
+      }
+
+      const hasPhoto = !!input.photo || !!pd?.has_photo
+      const photoRows = input.photo ? [{ room, key: `photo:${id}`, value: { data_url: input.photo, at: now } }] : []
+
+      if (!placed) {
+        // ---- ask for a pin; the report waits as pending:<user> ----
+        const waiting: Pending = {
+          report_id: id,
+          at: pd?.at ?? now,
+          text: pd?.text ?? text,
+          lang,
+          kind,
+          place_words: [...(pd?.place_words ?? []), ...placeWords],
+          urgency: pd?.urgency ?? uu!.urgency,
+          summary_en: pd?.summary_en ?? uu!.summary_en,
+          summary_hi: pd?.summary_hi ?? ((hindiSummary ? await hindiSummary : '') || uu!.summary_hi),
+          has_photo: hasPhoto,
+          channel: input.channel,
+          trace: [...(pd?.trace ?? []), ...trace],
+        }
+        const msg = saathiMsg(askPinText(lang), lang, 'ask_pin')
+        emit({ type: 'ask_pin', message: msg })
+        threadAdd.push(msg)
+        await speak(msg)
+        if (capMode()) threadAdd.push(emitCap(false, lang))
+        reportId = undefined
+        return await finish([{ room, key: `pending:${user}`, value: waiting }, ...photoRows])
+      }
+
+      // ---- 5. merge (code): decide which pin the report joins; the store writes it ----
+      const pinRows = (await pinsOrEmpty()) ?? []
+      const pins = pinRows.map((r) => r.value as Pin)
+      const at = pd?.at ?? now
+      const m = (() => {
+        const t = performance.now()
+        const found = findMerge(pins, { kind, lat: placed.lat, lon: placed.lon, at, place_id: placed.place_id })
+        step({
+          step: 'merge',
+          ms: Math.round(performance.now() - t),
+          ok: true,
+          detail: found ? { merged_into: found.pin.id, distance_m: found.distance_m, count: found.pin.count + 1 } : { new_pin: newPinId, candidates: pins.length },
+        })
+        return found
+      })()
+      const makeNewPin = (): Pin => {
+        const p: Pin = {
+          id: newPinId,
+          room,
+          kind,
+          lat: placed.lat,
+          lon: placed.lon,
+          place_name: placed.place_name,
+          summary: (pd?.summary_en ?? uu?.summary_en) || plainSummary(kind, placed.place_name),
+          count: 1,
+          first_at: at,
+          last_at: at,
+          status: 'open',
+          simulated: false,
+          report_ids: [id],
+          has_close_photo: false,
+        }
+        const summaryHi = pd?.summary_hi ?? uu?.summary_hi ?? ''
+        if (summaryHi) p.summary_hi = summaryHi
+        if (placed.area) p.area = placed.area
+        if (placed.place_id) p.place_id = placed.place_id
+        return p
+      }
+
+      const report: Report = {
+        id,
+        room,
+        pin_id: m ? m.pin.id : newPinId,
+        channel: pd?.channel ?? input.channel,
+        user,
+        at,
+        lang,
+        text: pd ? `${pd.text}${text ? ` / ${text}` : ''}` : text,
+        kind,
+        place_words: [...(pd?.place_words ?? []), ...placeWords],
+        place_source: placed.source,
+        lat: placed.lat,
+        lon: placed.lon,
+        urgency: pd?.urgency ?? uu!.urgency,
+        has_photo: hasPhoto,
+        simulated: false,
+        trace: [],
+        timings: {},
+      }
+      if (placed.place_id) report.place_id = placed.place_id
+      finalReport = report
+
+      // ---- 6. store: the pin by compare-and-set (simultaneous reports all count), the report beside it ----
+      let pin: Pin
+      let merged = !!m
+      {
+        const t = performance.now()
+        const reportRow = () => ({ room, key: `report:${id}`, value: { ...report, trace: [...(pd?.trace ?? []), ...trace], timings } })
+        try {
+          const pinWrite = (async (): Promise<Pin> => {
+            if (m) {
+              const listed = pinRows.find((r) => (r.value as Pin).id === m.pin.id)
+              const joined = await casModify<Pin>(
+                room,
+                `pin:${m.pin.id}`,
+                (cur) => (cur.status === 'open' || cur.status === 'assigned' ? joinPin(cur, { id, at, simulated: false }) : null),
+                listed,
+              )
+              if (joined) return joined
+              merged = false // the pin was closed meanwhile: this report starts a new one
+            }
+            const fresh = makeNewPin()
+            await upsertMany([{ room, key: `pin:${fresh.id}`, value: fresh }])
+            return fresh
+          })()
+          const [written] = await Promise.all([
+            pinWrite,
+            upsertMany([reportRow(), ...photoRows]),
+            pd || pending ? deleteKeys(room, [`pending:${user}`]) : Promise.resolve(),
+          ])
+          pin = written
+          if (report.pin_id !== pin.id) {
+            report.pin_id = pin.id
+            await upsertMany([reportRow()])
+          }
+          step({ step: 'store', ms: Math.round(performance.now() - t), ok: true, detail: { pin: pin.id, report: id, count: pin.count } })
+        } catch (e) {
+          step({ step: 'store', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120) } })
+          emit({ type: 'error', message: 'Could not save the report. Please try again.' })
+          finalReport = null
+          return await finish()
+        }
+      }
+      if (!pin.summary_hi && hindiSummary) hindiFor = { pinId: pin.id, hi: hindiSummary }
+
+      // The reply's facts come from the pin as written (its count is the stored one). The reply started from the
+      // understand stream is used when its facts are the same; otherwise a fresh one starts now.
+      const facts: ReplyFacts = {
+        citizen_said: pd && text ? `${pd.text} / ${text}` : pd ? pd.text : text,
+        lang,
+        outcome: merged ? 'merged' : 'new_pin',
+        ...(pd ? { after_location: true } : {}),
+        kind,
+        place_name: placed.place_name,
+        count: pin.count,
+        urgency: report.urgency,
+      }
+      let replyP: Promise<{ msg: ChatMessage; step: TraceStep }> | null = null
+      if (!capMode()) {
+        const ea = early ? await early.catch(() => null) : null
+        replyP = ea && sameFacts(ea.facts, facts) ? ea.reply : makeReply(facts, lang, pin.id)
+        replyP.catch(() => {})
+      }
+
+      // ---- pin event ----
+      timings.to_pin_ms = since()
+      emit({ type: 'pin', pin: toPublic(pin), merged, report_id: id, ms: timings.to_pin_ms })
+
+      // ---- 7. reply → 8. voice ----
+      if (replyP) {
+        const r = await replyP
+        step(r.step)
+        const msg = r.msg
+        emit({ type: 'reply', message: msg })
+        threadAdd.push(msg)
+        await speak(msg)
+      }
+      if (capMode()) threadAdd.push(emitCap(true, lang, pin.id))
+      return await finish()
+    }
+
+    async function pinsOrEmpty() {
+      try {
+        pinsP ??= listPrefix(room, 'pin:')
+        return await pinsP
+      } catch (e) {
+        console.error(`[turn] pins read: ${errText(e)}`)
+        return []
+      }
+    }
+
+    function fromPin(lat: number, lon: number): Placed {
+      let near: { name: string; area: string; d: number } | null = null
+      for (const p of PLACES) {
+        const d = haversineM(lat, lon, p.lat, p.lon)
+        if (d <= NEAR_PLACE_M && (!near || d < near.d)) near = { name: p.name_en, area: p.area, d }
+      }
+      return {
+        source: 'pin',
+        lat: Math.round(lat * 1e6) / 1e6,
+        lon: Math.round(lon * 1e6) / 1e6,
+        place_name: near ? `Near ${near.name}` : 'Shared location',
+        area: near?.area,
+        how: 'pin',
+      }
+    }
+  } catch (e) {
+    console.error(`[turn] crashed: ${errText(e)}`)
+    emit({ type: 'error', message: errText(e) })
+    try {
+      await finish()
+    } catch {
+      emit({ type: 'done', report_id: reportId, trace, timings: { ...timings, total_ms: since() } })
+    }
+  }
+}
+
+/** The at-cap (or fallback) understanding: kind from the keyword rules, no place words, a plain summary later. */
+function rulesUnderstanding(text: string, sttLanguage: string | null): Understanding {
+  const s = rulesSort(text)
+  const lang = guessLang(text, sttLanguage)
+  const listed = matchList([], text)
+  return {
+    is_report: !!s || !!listed,
+    kind: s?.kind ?? 'other',
+    place_words: [],
+    geocode_query: '',
+    urgency: 'normal',
+    summary_en: '',
+    summary_hi: '',
+    publishable: true,
+    unpublishable_reason: '',
+    lang,
+  }
+}
+
+function sameFacts(a: ReplyFacts, b: ReplyFacts): boolean {
+  return a.outcome === b.outcome && a.kind === b.kind && a.place_name === b.place_name && a.count === b.count && a.lang === b.lang && a.urgency === b.urgency
+}
