@@ -200,9 +200,12 @@ export default function TourPage() {
   // ---- Chapters 4 and 5 ----
   const judgePinId = useRef<string | undefined>(undefined)
   judgePinId.current = st.judge?.pin.id
+  /** Chapter 4's pin: the judge's own, else the watch's. Only its close counts as the chapter's close. */
+  const focus4Id = useRef<string | undefined>(undefined)
+  focus4Id.current = (st.judge?.pin ?? st.watch?.pin)?.id
   const onClosed = useCallback((pin: Pin) => {
     setSt((s) => ({
-      ...s, closed: true,
+      ...s, closed: s.closed || pin.id === focus4Id.current,
       judge: s.judge && s.judge.pin.id === pin.id ? { ...s.judge, pin: { ...s.judge.pin, status: 'closed' } } : s.judge,
       watch: s.watch?.pin && s.watch.pin.id === pin.id ? { ...s.watch, pin: { ...s.watch.pin, status: 'closed' } } : s.watch,
     }))
@@ -504,6 +507,15 @@ export default function TourPage() {
   const pin4 = st.judge?.pin ?? st.watch?.pin
   const status4 = st.closed ? 'closed' : pin4?.status
   const hideChat = () => (chapter === 2 && !chatPeek ? setChatShown(false) : setChatPeek(false))
+  // The views fetch their room once, so they open only on a seeded sandbox (an early view would find no past event and
+  // point at the demo room, which the tour never does).
+  const notReady = setup === 'ok' ? null : (
+    <div className="stage-wait" role="status">
+      {setup === 'busy'
+        ? <p><span className="dots" aria-hidden="true"><i /><i /><i /></span>Setting up your own sandbox map</p>
+        : <p>Your sandbox map could not be set up ({setupError}), so this chapter has nothing to show. Start over tries again, or Skip carries on.</p>}
+    </div>
+  )
   let stage: ReactNode = null
   if (chapter === 4) {
     stage = (
@@ -513,7 +525,7 @@ export default function TourPage() {
           : status4 === 'open' ? <>{st.judge ? 'Your' : 'The merged'} pin is selected{phone ? ' below the map' : ''}. Press <b>Assign</b> to send it to a team.</>
           : status4 === 'assigned' ? <>Assigned: the pin shows a clock on the map. Now close it: <b>Use sample photo</b>, then <b>Close as fixed</b>.</>
           : <>Closed. {st.judge ? 'Your own chat' : 'Each reporter’s chat'} shows <b>Fixed</b> with the photo, which never goes on the public map. Then ask: <b>What is urgent near the venue?</b></>}>
-        <OfficialsView key={`ov-${gen}`} room={room} focusPinId={pin4?.id} onClosed={onClosed} compact />
+        {notReady ?? <OfficialsView key={`ov-${gen}`} room={room} focusPinId={pin4?.id} onClosed={onClosed} compact />}
       </StageBar>
     )
   } else if (chapter === 5) {
@@ -523,7 +535,7 @@ export default function TourPage() {
         hint={st.accepted
           ? <>Accepted. Every number in the plan was counted in code from the last event’s reports; the AI only worded it.</>
           : <>The last event replays in time order: watch the food court fill up after 22:00. Then the plan for the next event appears: press <b>Accept the plan</b>.</>}>
-        <MemoryView key={`mv-${gen}`} room={room} onAccepted={onAccepted} compact autoPlay seconds={20} />
+        {notReady ?? <MemoryView key={`mv-${gen}`} room={room} onAccepted={onAccepted} compact autoPlay seconds={20} />}
       </StageBar>
     )
   }

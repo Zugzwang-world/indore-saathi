@@ -182,6 +182,7 @@ export function CityMap({
   // Pins that would sit on top of each other are spread out, in priority order (the pin a ?pin= link asks for, then
   // live before simulated, open before assigned before closed, then the bigger count): each keeps its true spot when
   // that is clear, or takes the nearest clear slot on rings around it. Runs after every camera move and pin update.
+  const storyMarkers = useRef<Marker[]>([])
   const spreadRef = useRef<() => void>(() => {})
   spreadRef.current = () => {
     const map = mapRef.current
@@ -267,7 +268,7 @@ export function CityMap({
       if (!place) return
       e.preventDefault()
       for (const x of markers.current.values()) if (x.popup.isOpen()) x.marker.togglePopup()
-      for (const pop of document.querySelectorAll('.story-popup')) pop.remove()
+      for (const m of storyMarkers.current) if (m.getPopup()?.isOpen()) m.togglePopup()
       cb.current.onStory?.(place)
     }
     box.addEventListener('click', onClick)
@@ -287,10 +288,18 @@ export function CityMap({
       el.className = 'story-mark'
       el.innerHTML = `<button type="button" class="sm-btn" aria-label="${esc(place.name_en)}: hear its story">${SPEAKER}<span>${esc(place.name_en)}</span></button>`
       const popup = new Popup({ offset: 14, closeButton: true, maxWidth: '280px', className: 'pin-popup story-popup' }).setHTML(storyPopupHtml(place))
+      // Bring the place clear of what covers the map (the phone's card on top), so the popup is read whole.
+      // The popup opens above its landmark, so the place also leaves room for the popup's own height.
+      popup.on('open', () => {
+        const pad = { ...cb.current.focusPadding(isPhone()) }
+        pad.top += (popup.getElement()?.offsetHeight ?? 180) + 16
+        mapRef.current?.easeTo({ center: [place.lon, place.lat], padding: pad, duration: 700, essential: true })
+      })
       const below = i % 2 === 0
       return new Marker({ element: el, anchor: below ? 'top' : 'bottom', offset: [0, below ? 20 : -20] }).setLngLat([place.lon, place.lat]).setPopup(popup).addTo(map)
     })
-    return () => { for (const m of made) m.remove() }
+    storyMarkers.current = made
+    return () => { for (const m of made) m.remove(); storyMarkers.current = [] }
   }, [stories])
 
   // Pins, every 2 s while the tab is visible.
