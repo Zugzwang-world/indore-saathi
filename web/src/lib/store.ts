@@ -1,7 +1,7 @@
 // Small browser-side memory: the anonymous user id, the last few turns' traces (for /how and the chat's drawer),
 // and a cache of the chat per room. Every read and write survives a blocked or private localStorage.
 import { useEffect, useState } from 'react'
-import type { Kind, TraceStep } from '../../shared/types'
+import type { Kind, Lang, TraceStep } from '../../shared/types'
 import type { Source } from './api'
 
 function read<T>(key: string, fallback: T): T {
@@ -68,6 +68,10 @@ export function useTurns(): StoredTurn[] {
 
 export function loadChat<T>(room: string, user: string): T[] { return read<T[]>(`saathi.chat.${room}.${user}`, []) }
 export function saveChat(room: string, user: string, items: unknown[]) { write(`saathi.chat.${room}.${user}`, items.slice(-60)) }
+
+/** The language of this user's last heard (voice) turn, for picking the next filler. */
+export function loadLastHeard(): Lang | undefined { return read<Lang | undefined>('saathi.last_heard', undefined) }
+export function saveLastHeard(lang: Lang) { write('saathi.last_heard', lang) }
 
 export function loadSpeaker(): boolean { return read<boolean>('saathi.speaker', true) }
 export function saveSpeaker(on: boolean) { write('saathi.speaker', on) }

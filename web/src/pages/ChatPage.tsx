@@ -11,7 +11,7 @@ import { pickFiller } from '../lib/content'
 import { DOING_AFTER, KIND_COLOR, KIND_NAME, peopleReported, STATUS_NAME } from '../lib/look'
 import { pollVisible } from '../lib/poll'
 import { Link, useRoom, withRoom } from '../lib/router'
-import { getUserId, loadChat, loadSpeaker, saveChat, saveSpeaker, saveTurn, useTurns, type StoredTurn } from '../lib/store'
+import { getUserId, loadChat, loadLastHeard, loadSpeaker, saveChat, saveLastHeard, saveSpeaker, saveTurn, useTurns, type StoredTurn } from '../lib/store'
 import { Icon, KindIcon, Mark } from '../components/bits'
 import { Qr } from '../components/Qr'
 import { TraceTimeline } from '../components/Trace'
@@ -228,7 +228,7 @@ function Chat({ room, user }: { room: string; user: string }) {
     }
     const voice = input.via === 'voice' || speaker
     if (input.via === 'voice' && speaker) {
-      const f = pickFiller()
+      const f = pickFiller(loadLastHeard())
       if (f) enqueue(f.src)
     }
     setWorking(input.via === 'voice' ? 'Listening to your voice note' : input.via === 'location' ? 'Placing it' : 'Reading your message')
@@ -244,6 +244,7 @@ function Chat({ room, user }: { room: string; user: string }) {
       switch (e.type) {
         case 'heard':
           said = e.text
+          saveLastHeard(e.lang)
           update(citizenId, (it) => (it.t === 'msg' ? { ...it, text: e.text, lang: e.lang, voice: it.voice && { ...it.voice, pending: false } } : it))
           setWorking(DOING_AFTER.heard ?? null)
           break
