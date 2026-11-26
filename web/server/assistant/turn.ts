@@ -17,7 +17,7 @@ import type {
   TurnEvent,
   Urgency,
 } from '../../shared/types.js'
-import { CLAUDE_MODEL, ClaudeStepError, reply as claudeReply, understand, type EarlyUnderstanding, type ReplyFacts, type Understanding } from '../claude.js'
+import { CLAUDE_MODEL, ClaudeStepError, firstSentenceOf, reply as claudeReply, replyVariants, understand, type EarlyUnderstanding, type ReplyFacts, type ReplyVariants, type Understanding } from '../claude.js'
 import { PLACES, VOICE } from '../content.js'
 import { ElevenCapError, STT_MODEL, stt, tts } from '../eleven.js'
 import { findMerge, haversineM, joinPin, toPublic } from '../merge.js'
@@ -62,6 +62,8 @@ interface Pending {
 
 const THREAD_MAX = 50
 const NEAR_PLACE_M = 400
+// How long a placed report's reply waits for the variants written ahead before writing one from the facts.
+const VARIANTS_WAIT_MS = 1000
 const LOCATION_ONLY = /^(shared my location|my location|location)\.?$/i
 
 export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
@@ -197,6 +199,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
   const newReportId = newId('r')
   const newPinId = newId('p')
   let early: Promise<{ facts: ReplyFacts; reply: Promise<ReplyOut> }> | null = null
+  // The reply written ahead in two variants (new pin, merged with {count}), started right after speech-to-text.
+  let variantsP: Promise<ReplyVariants | null> | null = null
   // Paid work the turn may not wait for (an early reply that went unused): settled before spend is written.
   const background: Promise<unknown>[] = []
   // The Hindi summary, still streaming when the pin is stored, and the pin it belongs on (written in finish).
@@ -297,6 +301,20 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         step({ step: 'understand', ms: Math.round(performance.now() - t), ok: true, detail: { sorter: 'rules', kind: u.kind, is_report: u.is_report } })
       } else {
         try {
+          // The reply's two variants start now, beside understand: the line is ready when the merge is known.
+          if (!pending && !ledger.blocked('anthropic', 0.03)) {
+            variantsP = replyVariants(text).then(
+              (v) => {
+                ledger.add('anthropic', claudeCost(v.usage))
+                return v
+              },
+              (e) => {
+                if (e instanceof ClaudeStepError && e.usage) ledger.add('anthropic', claudeCost(e.usage))
+                return null
+              },
+            )
+            background.push(variantsP)
+          }
           const call = understand(text, { sharedPin: hasPin, pendingSummary: pending?.summary_en }, pending ? undefined : startEarlyReply)
           // Usage, the serving model and the Hindi summary come with the whole answer; the turn goes on from `core`.
           const doneP = call.done.then(
@@ -389,7 +407,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           count: m ? m.pin.count + 1 : 1,
           urgency: e.urgency,
         }
-        const reply = makeReply(facts, e.lang, m ? m.pin.id : newPinId)
+        const reply = replyFor(facts, e.lang, m ? m.pin.id : newPinId)
         background.push(reply)
         return { facts, reply }
       })()
@@ -408,6 +426,24 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       await sayVoice(r.msg, r.voice)
       if (capMode()) threadAdd.push(emitCap(false, lang))
       return await finish()
+    }
+
+    /** The reply for a placed report: the variant written ahead (code fills {count} and starts the voice at once), or,
+     *  when the variants are not ready in time or do not fit, a reply written now from the facts. */
+    async function replyFor(facts: ReplyFacts, lang: Lang, pin_id: string): Promise<ReplyOut> {
+      if (variantsP && !facts.after_location && (facts.outcome === 'new_pin' || facts.outcome === 'merged')) {
+        const v = await Promise.race([variantsP, new Promise<null>((r) => setTimeout(() => r(null), VARIANTS_WAIT_MS))])
+        const line = v ? (facts.outcome === 'merged' ? (v.merged.includes('{count}') && facts.count ? v.merged.replaceAll('{count}', String(facts.count)) : '') : v.new_pin) : ''
+        if (v && line && !line.includes('{')) {
+          const msg = saathiMsg(line, lang, 'reply', pin_id)
+          return {
+            msg,
+            voice: startVoice(firstSentenceOf(line)),
+            step: { step: 'reply', model: v.model, effort: 'low', ms: v.ms, ok: true, detail: { chars: line.length, written_ahead: true } },
+          }
+        }
+      }
+      return makeReply(facts, lang, pin_id)
     }
 
     /** The reply line, its trace step (pushed by the caller when it uses the reply) and its voice, started as soon as
@@ -627,7 +663,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       let replyP: Promise<ReplyOut> | null = null
       if (!capMode()) {
         const ea = early ? await early.catch(() => null) : null
-        replyP = ea && sameFacts(ea.facts, facts) ? ea.reply : makeReply(facts, lang, pin.id)
+        replyP = ea && sameFacts(ea.facts, facts) ? ea.reply : replyFor(facts, lang, pin.id)
         replyP.catch(() => {})
       }
 

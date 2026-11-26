@@ -192,6 +192,49 @@ export interface ReplyResult {
   both_billed?: boolean
 }
 
+// ---- the reply, written ahead (two variants, while understand still runs) ----
+
+const VariantsSchema = z.object({ new_pin: z.string(), merged: z.string() })
+const VARIANTS_SYSTEM = `You are Saathi, the voice assistant citizens of Indore use to report civic problems onto a shared live city map that officials also see. A citizen's message is being placed on the map right now. Write Saathi's spoken reply in two versions, each exactly one short sentence of 12 to 18 words, warm and plain, in the citizen's language and script (Hindi in Devanagari when they used Hindi, Hinglish in Roman letters when they used Hinglish, English otherwise):
+- new_pin: this is the first report of this problem; it is now on the map.
+- merged: others already reported the same problem; it must contain the placeholder {count}, which code replaces with the number of people who have now reported it (this citizen included). Write {count} exactly like that, never a number.
+Never promise a fix or a time. No emojis, lists, markdown or quotation marks. If the message is not a report of a problem in the city (a question, a greeting, abuse), set both to empty.`
+
+export interface ReplyVariants {
+  new_pin: string
+  merged: string
+  usage: Usage
+  model: string
+  ms: number
+}
+
+/** Both reply variants at low effort, from the citizen's words alone: started right after speech-to-text, so the line
+ *  is ready when the merge is known. Code picks the variant and fills {count}; every number spoken comes from code. */
+export async function replyVariants(citizenSaid: string): Promise<ReplyVariants> {
+  const t0 = performance.now()
+  const res = await claude().beta.messages.parse(
+    {
+      model: CLAUDE_MODEL,
+      max_tokens: 1000,
+      betas: BETAS,
+      fallbacks: 'default',
+      output_config: { effort: 'low', format: betaZodOutputFormat(VariantsSchema) },
+      system: VARIANTS_SYSTEM,
+      messages: [{ role: 'user', content: `Citizen's message: ${citizenSaid}` }],
+    },
+    { maxRetries: 0 },
+  )
+  if (res.stop_reason === 'refusal') throw new ClaudeStepError(`refusal (${res.stop_details?.category ?? 'no category'})`, res.usage)
+  if (!res.parsed_output) throw new ClaudeStepError(`no parsed output (${res.stop_reason})`, res.usage)
+  return {
+    new_pin: cleanReply(res.parsed_output.new_pin),
+    merged: cleanReply(res.parsed_output.merged),
+    usage: res.usage,
+    model: res.model,
+    ms: Math.round(performance.now() - t0),
+  }
+}
+
 /** No first sentence by this time: send a second request and keep whichever writes its first sentence first (the API's
  *  time to first token sometimes jumps to several seconds). */
 const REPLY_HEDGE_MS = 2000
@@ -204,6 +247,12 @@ const cleanReply = (s: string) =>
 /** The first complete sentence of a streamed text: a terminator (. ! ? or the Devanagari danda) followed by a space,
  *  or a danda, ! or ? that ends the text so far (a full stop alone could still be a decimal point). */
 const FIRST_SENTENCE = /^([\s\S]*?[.!?।])\s|^([\s\S]*?[!?।])$/
+
+/** The first sentence of a finished line (the whole line when it has one). One clip per turn speaks only this. */
+export function firstSentenceOf(line: string): string {
+  const m = FIRST_SENTENCE.exec(`${line} `)
+  return cleanReply(m?.[1] ?? m?.[2] ?? line) || line
+}
 
 /** The spoken reply, streamed. `onFirstSentence` fires once, as soon as the first sentence is complete (or with the
  *  whole text, if it never ends one), so the voice can start while the rest is written. */
