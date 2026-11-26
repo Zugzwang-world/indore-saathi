@@ -1,42 +1,127 @@
-// `/presenter` the founder's controls: one-tap reset of the demo room, the room WhatsApp reports land in, the QR
-// code large, and links into the demo room.
-import { useEffect, useState } from 'react'
+// `/presenter` the Demo Day run-sheet (B3 item 2e; docs/DEMO-DAY.md). Three lights from /api/health (spend, the store,
+// the last keep-alive), then the five steps in order, each with its button or links: reset the demo room, the room
+// WhatsApp reports land in, the QR code full screen, the tour or the scripted path, and the fallback video's path.
+// Under them, the last 20 WhatsApp outbox entries (hidden while /api/wa-outbox does not exist).
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './presenter.css'
-import type { HealthResponse, ResetResponse } from '../../shared/types'
-import { getHealth, getWhatsappRoom, resetRoom, setWhatsappRoom, type Source } from '../lib/api'
-import { Link, useLocation, withRoom } from '../lib/router'
+import type { HealthResponse, OutboxResponse, ResetResponse, WaOutboxEntry } from '../../shared/types'
+import { fetchJSON, forceMock, getHealth, getWhatsappRoom, Missing, resetRoom, setWhatsappRoom, type Source } from '../lib/api'
+import { pollVisible } from '../lib/poll'
+import { withRoom } from '../lib/router'
 import { Icon, Mark } from '../components/bits'
 import { Qr } from '../components/Qr'
+
+type Tone = 'green' | 'amber' | 'red' | 'grey'
+interface Light { tone: Tone; word: string; detail: string }
+
+const VIDEO = '~/Desktop/indore-saathi-demo.mp4'
+const LAST_RESET = 'saathi.presenter.last_reset'
+const KEEPALIVE_FRESH_H = 26
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+const pad = (n: number) => String(n).padStart(2, '0')
+const hhmm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
+const dayMonth = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+
+function spendLight(h: HealthResponse | undefined): Light {
+  if (!h || !Array.isArray(h.spend) || h.spend.length === 0) return { tone: 'grey', word: 'Unknown', detail: 'The budget could not be read.' }
+  const parts = h.spend.map((s) => `${s.provider === 'anthropic' ? 'Claude' : 'ElevenLabs'} ${s.today_usd.toFixed(2)} of ${s.daily_cap_usd} USD`)
+  const share = Math.max(...h.spend.map((s) => s.today_usd / Math.max(s.daily_cap_usd, 0.0001)))
+  const atCap = h.capped || h.spend.some((s) => s.today_usd >= s.daily_cap_usd || s.total_usd >= s.total_cap_usd)
+  if (atCap) return { tone: 'red', word: 'At the cap', detail: `${parts.join(', ')} today. Typed reports still pin; replies are short notices without voice.` }
+  if (share >= 0.8) return { tone: 'amber', word: 'Near the cap', detail: `${parts.join(', ')} today, over 80 percent of a daily cap.` }
+  return { tone: 'green', word: 'Fine', detail: `${parts.join(', ')} today.` }
+}
+
+function storeLight(h: HealthResponse | undefined): Light {
+  if (!h || typeof h.store_ok !== 'boolean') return { tone: 'grey', word: 'Unknown', detail: 'Not reported yet.' }
+  return h.store_ok
+    ? { tone: 'green', word: 'Answers', detail: 'The shared store answered just now.' }
+    : { tone: 'red', word: 'Not answering', detail: 'The shared store did not answer. Play the video if it stays red.' }
+}
+
+function keepaliveLight(h: HealthResponse | undefined): Light {
+  const at = h?.last_keepalive_at ? new Date(h.last_keepalive_at) : undefined
+  if (!at || Number.isNaN(at.getTime())) return { tone: 'grey', word: 'Unknown', detail: 'Not reported yet.' }
+  const hours = (Date.now() - at.getTime()) / 3_600_000
+  const when = `${dayMonth(at)}, ${hhmm(at)}`
+  const ago = hours < 1 ? 'under an hour ago' : `${Math.round(hours)} h ago`
+  return hours <= KEEPALIVE_FRESH_H
+    ? { tone: 'green', word: 'Recent', detail: `Last run ${ago} (${when}).` }
+    : { tone: 'red', word: 'Late', detail: `Last run ${ago} (${when}); it should run every morning at 09:00.` }
+}
+
+function readLastReset(): string | null {
+  try { return localStorage.getItem(LAST_RESET) } catch { return null }
+}
+function writeLastReset(text: string) {
+  try { localStorage.setItem(LAST_RESET, text) } catch { /* private mode */ }
+}
+
+const CopyIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 9h10v11H9zM5 15H4V4h11v1" />
+  </svg>
+)
+const ExpandIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  </svg>
+)
 
 type ResetState =
   | { s: 'idle' }
   | { s: 'busy' }
-  | { s: 'done'; res: ResetResponse; source: Source; at: Date }
+  | { s: 'done'; text: string; source: Source }
   | { s: 'error'; message: string }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-
 export default function PresenterPage() {
-  const { search } = useLocation()
-  const asked = search.get('room')
-  const [qrRoom, setQrRoom] = useState<'city' | 'demo'>(asked === 'city' ? 'city' : 'demo')
+  const [health, setHealth] = useState<HealthResponse | undefined>()
+  const [healthRead, setHealthRead] = useState(false)
   const [reset, setReset] = useState<ResetState>({ s: 'idle' })
+  const [lastReset] = useState(readLastReset)
   const [wa, setWa] = useState<{ room: 'city' | 'demo'; source: Source } | null>(null)
   const [waBusy, setWaBusy] = useState(false)
   const [waError, setWaError] = useState('')
-  const [health, setHealth] = useState<HealthResponse | undefined>()
+  const [qrOpen, setQrOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [outbox, setOutbox] = useState<WaOutboxEntry[] | null>(null)
+  const [outboxError, setOutboxError] = useState('')
+
+  const chatUrl = `${location.origin}/chat?room=demo`
+  const chatAddress = chatUrl.replace(/^https?:\/\//, '')
+
+  const readHealth = useCallback(async () => {
+    setHealth(await getHealth())
+    setHealthRead(true)
+  }, [])
+
+  // The lights and the outbox, every 30 s while the tab is visible.
+  useEffect(() => pollVisible(async () => {
+    await readHealth()
+    if (forceMock()) { setOutbox(null); return }
+    try {
+      const r = await fetchJSON<OutboxResponse>('wa-outbox', '/api/wa-outbox?limit=20', { cache: 'no-store' })
+      setOutbox(Array.isArray(r.entries) ? r.entries.slice(0, 20) : [])
+      setOutboxError('')
+    } catch (e) {
+      if (e instanceof Missing || (e instanceof Error && /404/.test(e.message))) setOutbox(null)
+      else setOutboxError('Could not read the WhatsApp outbox just now.')
+    }
+  }, 30_000), [readHealth])
 
   useEffect(() => {
     getWhatsappRoom().then(setWa).catch(() => setWaError('Could not read the setting. Try again in a moment.'))
-    getHealth().then(setHealth)
   }, [])
 
   const doReset = async () => {
     setReset({ s: 'busy' })
     try {
       const r = await resetRoom('demo')
-      setReset({ s: 'done', res: r.data, source: r.source, at: new Date() })
-      getHealth().then(setHealth)
+      const text = `Reset at ${hhmm(new Date())}: ${plural(r.data.pins, 'pin', 'pins')} from ${plural(r.data.reports, 'report', 'reports')}, all simulated.`
+      writeLastReset(`${dayMonth(new Date())}, ${hhmm(new Date())}`)
+      setReset({ s: 'done', text, source: r.source })
+      void readHealth()
     } catch (e) {
       setReset({ s: 'error', message: e instanceof Error ? e.message : 'The reset failed.' })
     }
@@ -47,15 +132,33 @@ export default function PresenterPage() {
     setWaBusy(true)
     setWaError('')
     try {
-      const source = await setWhatsappRoom(room)
-      setWa({ room, source })
+      setWa({ room, source: await setWhatsappRoom(room) })
     } catch {
       setWaError('Could not save the setting. Try again in a moment.')
     }
     setWaBusy(false)
   }
 
-  const chatUrl = `${location.origin}/chat${qrRoom !== 'city' ? `?room=${qrRoom}` : ''}`
+  const copyVideo = async () => {
+    try {
+      await navigator.clipboard.writeText(VIDEO)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      const el = document.getElementById('video-path')
+      if (el) { const range = document.createRange(); range.selectNodeContents(el); getSelection()?.removeAllRanges(); getSelection()?.addRange(range) }
+    }
+  }
+
+  const lights: { name: string; light: Light }[] = [
+    { name: 'Spend', light: healthRead ? spendLight(health) : { tone: 'grey', word: 'Reading…', detail: '' } },
+    { name: 'The store', light: healthRead ? storeLight(health) : { tone: 'grey', word: 'Reading…', detail: '' } },
+    { name: 'Last keep-alive', light: healthRead ? keepaliveLight(health) : { tone: 'grey', word: 'Reading…', detail: '' } },
+  ]
+  const anyRed = lights.some((l) => l.light.tone === 'red')
+
+  const resetDone = reset.s === 'done'
+  const waDemo = wa?.room === 'demo'
 
   return (
     <div className="presenter">
@@ -63,89 +166,183 @@ export default function PresenterPage() {
         <Mark size={34} />
         <div>
           <h1>Presenter</h1>
-          <p>Controls for showing Indore Saathi live</p>
+          <p>The Demo Day run-sheet, top to bottom, before the judges arrive</p>
         </div>
       </header>
 
-      <main className="pr-grid">
-        <div className="pr-controls">
-          <section className="pr-card" aria-labelledby="reset-h">
-            <h2 id="reset-h">Demo room</h2>
-            <p className="pr-help">Puts the demo room back to its seeded reports, so the next run starts clean. The public city map is never touched.</p>
-            <button type="button" className="btn primary big reset-btn" onClick={doReset} disabled={reset.s === 'busy'}>
-              <Icon name="reset" size={20} />{reset.s === 'busy' ? 'Resetting the demo room…' : 'Reset the demo room'}
-            </button>
-            <div className="pr-result" role="status" aria-live="polite">
+      <section className="lights" aria-label="Health from /api/health">
+        {lights.map(({ name, light }) => (
+          <div key={name} className={`light ${light.tone}`}>
+            <span className="lamp" aria-hidden="true" />
+            <div>
+              <p className="light-head"><b>{name}</b><span>{light.word}</span></p>
+              {light.detail && <p className="light-detail">{light.detail}</p>}
+            </div>
+          </div>
+        ))}
+      </section>
+      {healthRead && !health && <p className="pr-note">/api/health did not answer from this page, so all three lights are unknown.</p>}
+      {anyRed && <p className="pr-note warn">A light is red. Read “If something fails” in the runbook before anything else.</p>}
+
+      <ol className="steps">
+        <li className={resetDone ? 'step done' : 'step'}>
+          <span className="step-no" aria-hidden="true">{resetDone ? <Icon name="check" size={18} /> : '1'}</span>
+          <div className="step-body">
+            <h2>Reset the demo room</h2>
+            <p className="pr-help">Puts the demo room back to its seeded reports. The public city map is not touched. Afterwards, open <a className="link" href={withRoom('/memory', 'demo')} target="_blank" rel="noopener">the memory</a> once so the plan is stored before the judges arrive.</p>
+            <div className="step-act">
+              <button type="button" className="btn primary big" onClick={doReset} disabled={reset.s === 'busy'}>
+                <Icon name="reset" size={20} />{reset.s === 'busy' ? 'Resetting…' : 'Reset the demo room'}
+              </button>
+            </div>
+            <div role="status" aria-live="polite">
               {reset.s === 'done' && (
                 <p className="ok-line">
-                  <Icon name="check" size={18} />
-                  <span>
-                    Reset at {reset.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}: {plural(reset.res.pins, 'pin', 'pins')} from {plural(reset.res.reports, 'report', 'reports')} and {plural(reset.res.events, 'event', 'events')}, all simulated.
-                    {reset.source === 'fixture' && ' (Sample answer: the live API is not reachable from this page.)'}
-                  </span>
+                  {reset.text}
+                  {reset.source === 'fixture' && ' (Sample answer: the live API is not reachable from this page.)'}
                 </p>
               )}
               {reset.s === 'error' && <p className="err-line">The reset did not go through: {reset.message}</p>}
+              {reset.s === 'idle' && lastReset && <p className="pr-help small">Last reset from this browser: {lastReset}.</p>}
             </div>
-            <nav className="pr-links">
-              <a className="link" href={withRoom('/', 'demo')} target="_blank" rel="noopener">Demo map</a>
-              <a className="link" href={withRoom('/chat', 'demo')} target="_blank" rel="noopener">Demo chat</a>
-              <a className="link" href={withRoom('/how', 'demo')} target="_blank" rel="noopener">Under the hood</a>
-              <a className="link" href={withRoom('/', 'city')} target="_blank" rel="noopener">City map</a>
-            </nav>
-          </section>
+          </div>
+        </li>
 
-          <section className="pr-card" aria-labelledby="wa-h">
+        <li className={waDemo ? 'step done' : 'step'}>
+          <span className="step-no" aria-hidden="true">{waDemo ? <Icon name="check" size={18} /> : '2'}</span>
+          <div className="step-body">
             <h2 id="wa-h">WhatsApp reports land in</h2>
-            <div className="seg" role="radiogroup" aria-labelledby="wa-h">
-              {(['city', 'demo'] as const).map((r) => (
-                <button key={r} type="button" role="radio" aria-checked={wa?.room === r} disabled={waBusy || !wa}
-                  onClick={() => pickWa(r)}>
-                  {r === 'city' ? 'The city map' : 'The demo room'}
-                </button>
-              ))}
+            <p className="pr-help">Pick the demo room only if WhatsApp is on for this demo, meaning a judge’s number was added by hand in Meta’s test recipients. Switch back to the city map at the end of the day.</p>
+            <div className="step-act">
+              <div className="seg" role="radiogroup" aria-labelledby="wa-h">
+                {(['city', 'demo'] as const).map((r) => (
+                  <button key={r} type="button" role="radio" aria-checked={wa?.room === r} disabled={waBusy || !wa} onClick={() => pickWa(r)}>
+                    {r === 'city' ? 'The city map' : 'The demo room'}
+                  </button>
+                ))}
+              </div>
             </div>
-            <p className="pr-help">
+            <p className="pr-help small">
               {wa === null ? 'Reading the setting…' : wa.room === 'city'
-                ? 'Messages to the WhatsApp number go on the public city map.'
-                : 'Messages to the WhatsApp number go to the demo room, next to the presenter’s reports.'}
+                ? 'Now: messages to the WhatsApp number go on the public city map.'
+                : 'Now: messages to the WhatsApp number go to the demo room.'}
               {wa?.source === 'fixture' && ' Saved in this browser only: /api/state is not reachable from this page.'}
             </p>
             {waError && <p className="err-line">{waError}</p>}
-          </section>
-
-          {health && (
-            <section className="pr-card" aria-labelledby="spend-h">
-              <h2 id="spend-h">Today’s budget</h2>
-              <ul className="spend">
-                {health.spend.map((s) => (
-                  <li key={s.provider}>
-                    <b>{s.provider === 'anthropic' ? 'Claude' : 'ElevenLabs'}</b>
-                    <span>{s.today_usd.toFixed(2)} of {s.daily_cap_usd} USD today, {s.total_usd.toFixed(2)} of {s.total_cap_usd} in all</span>
-                    <span className="meter" aria-hidden="true"><i style={{ width: `${Math.min(100, (s.today_usd / Math.max(s.daily_cap_usd, 0.01)) * 100)}%` }} /></span>
-                  </li>
-                ))}
-              </ul>
-              {health.capped && <p className="err-line">At the cap: replies are short notices and pins come from the rules sorter.</p>}
-            </section>
-          )}
-        </div>
-
-        <section className="pr-qr" aria-labelledby="qr-h">
-          <h2 id="qr-h">Scan to talk to Saathi</h2>
-          <Qr text={chatUrl} size={340} label={`QR code that opens the Saathi chat in the ${qrRoom} room`} />
-          <p className="qr-url">{chatUrl.replace(/^https?:\/\//, '')}</p>
-          <p className="qr-room" id="qr-room">Reports from this code go to</p>
-          <div className="seg small" role="radiogroup" aria-labelledby="qr-room">
-            {(['demo', 'city'] as const).map((r) => (
-              <button key={r} type="button" role="radio" aria-checked={qrRoom === r} onClick={() => setQrRoom(r)}>
-                {r === 'demo' ? 'The demo room' : 'The city map'}
-              </button>
-            ))}
           </div>
-          <Link className="link" href={withRoom('/chat', qrRoom)}>Open this chat here</Link>
+        </li>
+
+        <li className="step">
+          <span className="step-no" aria-hidden="true">3</span>
+          <div className="step-body">
+            <h2>Put the QR code on the screen</h2>
+            <p className="pr-help">It opens the Saathi chat in the demo room on a judge’s own phone. The address under the code is for anyone who cannot scan.</p>
+            <div className="step-act with-qr">
+              <button type="button" className="btn primary big" onClick={() => setQrOpen(true)}>
+                <ExpandIcon />Show the QR code full screen
+              </button>
+              <Qr text={chatUrl} size={92} label="QR code that opens the Saathi chat in the demo room" />
+            </div>
+          </div>
+        </li>
+
+        <li className="step">
+          <span className="step-no" aria-hidden="true">4</span>
+          <div className="step-body">
+            <h2>Open the tour in a second tab</h2>
+            <p className="pr-help">Start at chapter 1. If the tour misbehaves, walk the scripted path instead, page by page, all in the demo room.</p>
+            <div className="step-act">
+              <a className="btn primary big" href="/tour" target="_blank" rel="noopener">Open the tour<Icon name="arrowOut" size={18} /></a>
+            </div>
+            <ol className="script">
+              <li><a className="link" href={withRoom('/chat', 'demo')} target="_blank" rel="noopener">The chat</a><span>Chapters 1 and 2: the problem, then a voice note</span></li>
+              <li><a className="link" href={withRoom('/', 'demo')} target="_blank" rel="noopener">The live map</a><span>Chapter 3: three more notes, the count goes up</span></li>
+              <li><a className="link" href={withRoom('/official', 'demo')} target="_blank" rel="noopener">The officials’ dashboard</a><span>Chapter 4: assign, close with the sample photo, ask</span></li>
+              <li><a className="link" href={withRoom('/memory', 'demo')} target="_blank" rel="noopener">The memory</a><span>Chapter 5: Replay, then Accept</span></li>
+              <li><a className="link" href={withRoom('/how', 'demo')} target="_blank" rel="noopener">Under the hood</a><span>Chapter 6: the last turn’s trace and the architecture</span></li>
+            </ol>
+          </div>
+        </li>
+
+        <li className="step">
+          <span className="step-no" aria-hidden="true">5</span>
+          <div className="step-body">
+            <h2>Keep the video ready</h2>
+            <p className="pr-help">If the network fails, play it full screen with sound. It is a local file and needs no network. Open it in its player on the first frame, in another window.</p>
+            <div className="step-act">
+              <code className="video-path" id="video-path">{VIDEO}</code>
+              <button type="button" className="btn ghost" onClick={copyVideo}>
+                {copied ? <><Icon name="check" size={18} />Copied</> : <><CopyIcon />Copy the path</>}
+              </button>
+            </div>
+          </div>
+        </li>
+      </ol>
+
+      {(outbox !== null || outboxError) && (
+        <section className="outbox" aria-labelledby="ob-h">
+          <h2 id="ob-h">WhatsApp outbox</h2>
+          <p className="pr-help">The last 20 messages Saathi sent or would have sent on WhatsApp, newest first.</p>
+          {outboxError && <p className="err-line">{outboxError}</p>}
+          {outbox && outbox.length === 0 && <p className="pr-help small">Nothing sent yet.</p>}
+          {outbox && outbox.length > 0 && (
+            <ul className="ob-list">
+              {outbox.map((e) => (
+                <li key={e.id} className={e.ok ? 'ob' : 'ob failed'}>
+                  <time dateTime={e.at}>{hhmm(new Date(e.at))}</time>
+                  <span className="ob-type">{e.type.replace('_', ' ')}</span>
+                  <span className="ob-sum">
+                    {e.summary}
+                    {e.audio && <em> ({e.audio.format}, {Math.round(e.audio.bytes / 1024)} KB)</em>}
+                    {!e.ok && e.error && <em className="ob-err"> Failed: {e.error}</em>}
+                  </span>
+                  <span className="ob-tags">
+                    {e.dry_run && <span className="tag">dry run</span>}
+                    <span className="tag">{e.to_user}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
-      </main>
+      )}
+
+      {qrOpen && <QrOverlay url={chatUrl} address={chatAddress} onClose={() => setQrOpen(false)} />}
+    </div>
+  )
+}
+
+/** The QR code filling the screen (and the display, when the browser allows full screen). Esc or a tap closes it. */
+function QrOverlay({ url, address, onClose }: { url: string; address: string; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const close = useRef(onClose)
+  close.current = onClose
+  const [size, setSize] = useState(() => Math.floor(Math.min(innerWidth * 0.86, innerHeight * 0.62)))
+
+  useEffect(() => {
+    const el = ref.current
+    el?.focus()
+    el?.requestFullscreen?.().catch(() => { /* not allowed: the overlay still fills the window */ })
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current() }
+    const onFs = () => { if (!document.fullscreenElement) close.current() }
+    const onResize = () => setSize(Math.floor(Math.min(innerWidth * 0.86, innerHeight * 0.62)))
+    addEventListener('keydown', onKey)
+    document.addEventListener('fullscreenchange', onFs)
+    addEventListener('resize', onResize)
+    return () => {
+      removeEventListener('keydown', onKey)
+      document.removeEventListener('fullscreenchange', onFs)
+      removeEventListener('resize', onResize)
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    }
+  }, [])
+
+  return (
+    <div ref={ref} className="qr-full" role="dialog" aria-modal="true" aria-label="Scan to talk to Saathi" tabIndex={-1} onClick={onClose}>
+      <h2>Scan to talk to Saathi</h2>
+      <Qr text={url} size={size} label="QR code that opens the Saathi chat in the demo room" />
+      <p className="qr-full-url">{address}</p>
+      <p className="qr-full-hint">Esc or tap to close</p>
     </div>
   )
 }
