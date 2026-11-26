@@ -14,11 +14,24 @@ Sources (edit these, never the outputs):
 Values, later files winning:
     web/content/numbers.json   flat {"KEY": "value"}, written only by `uv run scripts/bench/run.py` (and the counts it reads
                                from the seeds): the measured numbers
-    docs/deck/facts.json       plain facts the founder fills: TEAM_LEADER, VIDEO_URL
+    docs/deck/facts.json       plain facts the founder fills: TEAM_LEADER, VIDEO_URL, and the challenge's words
+                               (CHALLENGE_TEXT, with CHALLENGE_TEXT_IS_PARAPHRASE set to "yes" until the exact text replaces it)
 
 A key with no value, or an empty one, stays as {{KEY}} in the output and is listed, so a number is never typed by hand: when the
 benchmark has run, run this again. A key the templates use that is not in KNOWN is a typo and stops the run. The deck reads the
 same two files (scripts/deck/build_deck.py), and so does the video (scripts/video/video_kit.py).
+
+Conditional blocks: text between {{#KEY}} and {{/KEY}} stays only when KEY has a value, and is dropped, markers and all, when it
+has none. A marker on a line of its own takes its line break with it. Blocks may be nested. The honest words use them:
+
+    {{#REAL_N}}
+    Real voices: {{REAL_N}} notes, {{REAL_SORT_ACCURACY_PCT}} percent sorted right.
+    {{/REAL_N}}
+
+The REAL_* keys are the real-voice set (the builder's own voice notes, run apart from the 30 synthetic ones and never pooled with
+them): when the benchmark writes them to web/content/numbers.json, the lines appear on the next run; until then they are not in the
+output. Keys inside a dropped block are not listed as missing. The typo guard still reads every marker and every key, dropped or
+not, and an unclosed or unmatched marker stops the run.
 """
 
 from __future__ import annotations
@@ -30,16 +43,53 @@ import sys
 from pathlib import Path
 
 KEY = re.compile(r"\{\{([A-Za-z0-9_]+)\}\}")
+MARK = re.compile(r"\{\{[#/]([A-Za-z0-9_]+)\}\}")
+BLOCK = re.compile(r"\{\{#([A-Za-z0-9_]+)\}\}(\n?)(.*?)\{\{/\1\}\}(\n?)", re.S)
 KNOWN = {
     # numbers.json (the benchmark, DECISIONS 28)
     "BENCH_DATE", "BENCH_N", "TIME_TO_PIN_MEDIAN_S", "TIME_TO_PIN_P90_S", "TIME_TO_FIRST_AUDIO_MEDIAN_S",
     "TIME_TO_FIRST_AUDIO_P90_S", "SORT_ACCURACY_PCT", "PLACE_ACCURACY_PCT", "MERGE_ACCURACY_PCT", "PUBLISH_CHECK_PCT",
     "HINDI_NOTES_N", "PLACES_N", "SEED_REPORTS_N", "LAST_EVENT_REPORTS_N", "FOOD_COURT_GARBAGE_AFTER_22_N",
     "COST_PER_REPORT_USD",
+    # numbers.json, the real-voice set (optional: absent until the founder records notes; written by the benchmark's real run)
+    "REAL_N", "REAL_SORT_ACCURACY_PCT", "REAL_PLACE_ACCURACY_PCT", "REAL_TIME_TO_PIN_MEDIAN_S",
+    "REAL_TIME_TO_FIRST_AUDIO_MEDIAN_S",
     # facts.json
-    "TEAM_LEADER", "VIDEO_URL",
+    "TEAM_LEADER", "VIDEO_URL", "CHALLENGE_TEXT", "CHALLENGE_TEXT_IS_PARAPHRASE",
 }  # fmt: skip
 JOBS = [("docs/deck/readme.md.tpl", "README.md"), ("docs/deck/form.md.tpl", "docs/submission.md")]
+
+
+def resolve_blocks(text: str, values: dict[str, str]) -> str:
+    """Keep the inside of {{#KEY}}...{{/KEY}} when KEY has a value (resolving blocks nested in it), drop it when not.
+
+    Markers on lines of their own take their line breaks with them; inline markers leave the surrounding text as it was."""
+    dropped = False
+
+    def one(m: re.Match) -> str:
+        nonlocal dropped
+        key, nl_open, inner, nl_close = m.groups()
+        own = nl_open == "\n" and inner.endswith("\n")
+        if values.get(key, "") == "":
+            dropped = True
+            return "" if own else nl_open + nl_close
+        inner = resolve_blocks(inner, values)
+        return inner if own else nl_open + inner + nl_close
+
+    out = BLOCK.sub(one, text)
+    return re.sub(r"\n{3,}", "\n\n", out) if dropped else out
+
+
+def check_text(src: str, text: str) -> None:
+    """The typo guard: every key and every block marker must be known, and the markers must pair up."""
+    unknown = sorted({k for k in KEY.findall(text) + MARK.findall(text) if k not in KNOWN})
+    if unknown:
+        sys.exit(f"fill: {src} uses keys that are not in KNOWN (typo?): {', '.join(unknown)}")
+    peeled = text  # take the pairs off from the inside out; what is left is a stray marker
+    while (nxt := BLOCK.sub(lambda m: m.group(3), peeled)) != peeled:
+        peeled = nxt
+    if MARK.search(peeled):
+        sys.exit(f"fill: {src} has a block marker without its pair: {', '.join(sorted(set(MARK.findall(peeled))))}")
 
 
 def main() -> None:
@@ -60,9 +110,8 @@ def main() -> None:
     missing: set[str] = set()
     for src, dst in JOBS:
         text = (root / src).read_text(encoding="utf-8")
-        unknown = sorted({k for k in KEY.findall(text) if k not in KNOWN})
-        if unknown:
-            sys.exit(f"fill: {src} uses keys that are not in KNOWN (typo?): {', '.join(unknown)}")
+        check_text(src, text)
+        text = resolve_blocks(text, values)
 
         def sub(m: re.Match) -> str:
             v = values.get(m.group(1), "")

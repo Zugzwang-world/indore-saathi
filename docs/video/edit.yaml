@@ -108,6 +108,7 @@ shots:
       Claude Sonnet 5.5 sorts and words, ElevenLabs transcribes and speaks, and plain code places, merges and counts.
       On {{BENCH_N}} test notes, the median time to a pin was {{TIME_TO_PIN_MEDIAN_S}} seconds,
       and to the first spoken word {{TIME_TO_FIRST_AUDIO_MEDIAN_S}} seconds.
+      The test voices are synthetic, so those are best-case numbers.
 
   # 7. The close
   - id: C1

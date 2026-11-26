@@ -8,8 +8,6 @@ How to record, in plain words:
 2. Voice-over: read the 7 lines marked VOICE-OVER into your phone's voice memo, in order, pausing about two seconds between lines. One long recording is fine.
 3. AirDrop everything into the idea repo's inbox/ and say so. Names do not matter; `scripts/video/make_video.sh` does the rest.
 
-Still to fill in web/content/numbers.json (shown as {{...}} below): {{BENCH_N}}, {{FOOD_COURT_GARBAGE_AFTER_22_N}}, {{TIME_TO_FIRST_AUDIO_MEDIAN_S}}, {{TIME_TO_PIN_MEDIAN_S}}.
-
 ### 0:00 · S1 · SCREEN (14 s)
 
 Screen: The live map `/`, tilted over raised buildings: the camera flies from Rajwada to the Brilliant Convention Centre. Pins in their colours; simulated pins hollow. (not recorded yet)
@@ -59,7 +57,7 @@ Screen: The memory page `/memory` (tour chapter 5): Replay of the simulated past
 
 VOICE-OVER:
 
-> Then the city remembers. The replay shows a simulated past event's reports in time order, and garbage gathers at the food court after ten at night. Without being asked, Saathi posts a plan for the next event. Each line carries the count it rests on: {{FOOD_COURT_GARBAGE_AFTER_22_N}} garbage reports after 22:00 last time. The numbers are counted in code. The AI only words them. The official accepts the plan in one tap.
+> Then the city remembers. The replay shows a simulated past event's reports in time order, and garbage gathers at the food court after ten at night. Without being asked, Saathi posts a plan for the next event. Each line carries the count it rests on: 23 garbage reports after 22:00 last time. The numbers are counted in code. The AI only words them. The official accepts the plan in one tap.
 
 ### 1:51 · S6 · SCREEN (26 s)
 
@@ -67,7 +65,7 @@ Screen: `/how` (tour chapter 6): the last turn's steps with model, effort and mi
 
 VOICE-OVER:
 
-> Under the hood, every report keeps a trace: each step, its model, its effort and its milliseconds. Claude Sonnet 5.5 sorts and words, ElevenLabs transcribes and speaks, and plain code places, merges and counts. On {{BENCH_N}} test notes, the median time to a pin was {{TIME_TO_PIN_MEDIAN_S}} seconds, and to the first spoken word {{TIME_TO_FIRST_AUDIO_MEDIAN_S}} seconds.
+> Under the hood, every report keeps a trace: each step, its model, its effort and its milliseconds. Claude Sonnet 5.5 sorts and words, ElevenLabs transcribes and speaks, and plain code places, merges and counts. On 30 test notes, the median time to a pin was 2.8 seconds, and to the first spoken word 5.1 seconds. The test voices are synthetic, so those are best-case numbers.
 
 ### 2:17 · C1 · CARD (11 s)
 
@@ -79,4 +77,4 @@ VOICE-OVER:
 
 ---
 
-8 shots, 308 spoken words, planned 2:28. At an easy 150 words a minute the lines take about 2:03.
+8 shots, 318 spoken words, planned 2:28. At an easy 150 words a minute the lines take about 2:07.

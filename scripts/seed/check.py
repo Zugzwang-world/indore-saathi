@@ -7,8 +7,12 @@
     uv run scripts/seed/check.py            # exit 0 and "check: all passed" when everything holds, exit 1 otherwise
     uv run scripts/seed/check.py -q         # only the failures and the last line
 
-Checks: places (fields, Indore's box, a dated source, unique ids and names, the required ids), voice and fillers (the mp3s
-exist), the two seed files (ids, dates, kinds, places, events, everything simulated, the past event's counts), the 30 test
+Checks: places (fields, Indore's box, a dated source, unique ids and names, the required ids), the voice guide's stories
+(story_en, story_hi and story_source on a place: four lines each, Hindi in Devanagari, matching numbers, page URLs and a
+check date; required on rajwada and sarafa), notices.json (the contract's English, Hindi with the same placeholders, every
+team named), the close sample photos (JPEG, 1280 px, at most 300 KB, README), voice and fillers (the mp3s exist), the two
+seed files (ids, dates, kinds, places, events, everything simulated, the past event's counts, and that only the three
+headline signals reach the memory's threshold of 3), the 30 test
 notes (languages, expected labels, merge groups, audio files) and rules.json (every kind, at least 70 percent right on the
 notes, offline). Nothing here calls the network or a paid API.
 """
@@ -27,6 +31,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rules_eval  # noqa: E402
 
 BOX = {"lon": (75.70, 76.00), "lat": (22.60, 22.85)}
+# The kinds the memory's rules count (contract, Memory: garbage, safety, crowd) and the three signals the plan should show.
+MEMORY_KINDS = ("garbage", "safety", "crowd")
+HEADLINE_SIGNALS = {("garbage", "bcc-food-court"), ("safety", "bcc-parking-road"), ("crowd", "bcc-gate-2")}
 IST = timezone(timedelta(hours=5, minutes=30))
 TYPES_TS = (ROOT / "web" / "shared" / "types.ts").read_text()
 
@@ -116,6 +123,150 @@ def check_places() -> dict:
     if not bad:
         ok(f"places.json: {len(places)} places, all in Indore's box, all with a dated source")
     return ids
+
+
+# ------------------------------------------------------------------ voice guide stories
+STORY_PLACES = ("rajwada", "sarafa")  # B3 item 2a: the two places the voice guide must be able to tell
+URL_RE = re.compile(r"https?://[^\s,;)]+")
+DATE_RE = re.compile(r"\b\d{1,2} [A-Z][a-z]{2} 20\d\d\b")
+
+
+def sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?।])\s+", text.strip()) if s]
+
+
+def check_stories(places: dict) -> None:
+    """story_en, story_hi and story_source (types.ts, Place): all three or none; Rajwada and Sarafa must have them."""
+    n_ok = 0
+    for pid, p in places.items():
+        have = [k for k in ("story_en", "story_hi", "story_source") if k in p]
+        if pid in STORY_PLACES and len(have) != 3:
+            fail(f"place {pid}: needs story_en, story_hi and story_source for the voice guide, has {have}")
+            continue
+        if not have:
+            continue
+        if len(have) != 3:
+            fail(f"place {pid}: story fields come together, found only {have}")
+            continue
+        en, hi, src = p["story_en"], p["story_hi"], p["story_source"]
+        if not all(isinstance(x, str) and x.strip() for x in (en, hi, src)):
+            fail(f"place {pid}: story fields must be non-empty strings")
+            continue
+        before = len(failures)
+        if len(sentences(en)) != 4:
+            fail(f"place {pid}: story_en has {len(sentences(en))} sentences, expected four short lines")
+        if len(sentences(hi)) != 4:
+            fail(f"place {pid}: story_hi has {len(sentences(hi))} sentences, expected four short lines")
+        words = len(en.split())
+        if not 50 <= words <= 90:
+            fail(f"place {pid}: story_en is {words} words, expected about 60 to 80")
+        if not re.search(r"[ऀ-ॿ]", hi):
+            fail(f"place {pid}: story_hi is not Devanagari")
+        if re.search(r"[A-Za-z]", hi):
+            fail(f"place {pid}: story_hi has Latin letters (it is spoken aloud in Hindi)")
+        if re.search(r"[*_#`<>\[\]{}]", en + hi):
+            fail(f"place {pid}: story text has markup characters (it is spoken as written)")
+        if sorted(re.findall(r"\d+", en)) != sorted(re.findall(r"\d+", hi)):
+            fail(f"place {pid}: story_en and story_hi carry different numbers: {re.findall(r'[0-9]+', en)} vs {re.findall(r'[0-9]+', hi)}")
+        if len(set(URL_RE.findall(src))) < 2:
+            fail(f"place {pid}: story_source needs at least two page URLs")
+        if not DATE_RE.search(src):
+            fail(f"place {pid}: story_source has no check date like '26 Nov 2026'")
+        for num in set(re.findall(r"\d+", en)):
+            if num not in src:
+                fail(f"place {pid}: the number {num} in story_en is not backed in story_source")
+        if len(failures) == before:
+            n_ok += 1
+    if n_ok:
+        ok(f"voice guide: {n_ok} places with a four-line story in English and Hindi, a dated source with page URLs, and matching numbers")
+
+
+# ------------------------------------------------------------------ officials' notices
+def check_notices() -> None:
+    n = load(CONTENT / "notices.json")
+    if n is None:
+        return
+    teams = ts_list(r"export const TEAMS: Team\[\] = \[([^\]]*)\]")
+    msgs = ("assigned_safety", "assigned", "closed", "closed_with_note")
+    want = {"_note", *msgs, "teams_hi"}
+    if set(n) != want:
+        fail(f"notices.json keys are {sorted(n)}, expected {sorted(want)}")
+        return
+    exact_en = {"assigned_safety": "A patrol is on the way.", "assigned": "{team} has been assigned to your report.",
+                "closed": "Fixed.", "closed_with_note": "Fixed: {note}"}
+    before = len(failures)
+    for k in msgs:
+        m = n[k]
+        if not isinstance(m, dict) or set(m) != {"en", "hi"} or not all(isinstance(v, str) and v.strip() for v in m.values()):
+            fail(f"notices.json {k} must be {{en, hi}} with non-empty strings")
+            continue
+        if m["en"] != exact_en[k]:
+            fail(f"notices.json {k}.en is '{m['en']}', the contract says '{exact_en[k]}'")
+        ph = lambda s: sorted(re.findall(r"\{[a-z]+\}", s))  # noqa: E731
+        if ph(m["en"]) != ph(m["hi"]):
+            fail(f"notices.json {k}: en and hi carry different placeholders {ph(m['en'])} vs {ph(m['hi'])}")
+        if not re.search(r"[ऀ-ॿ]", m["hi"]):
+            fail(f"notices.json {k}.hi is not Devanagari")
+        if re.search(r"[A-Za-z]", re.sub(r"\{[a-z]+\}", "", m["hi"])):
+            fail(f"notices.json {k}.hi has Latin letters outside the placeholders")
+        if len(m["hi"]) > 60:
+            fail(f"notices.json {k}.hi is {len(m['hi'])} characters, keep it short")
+    th = n["teams_hi"]
+    if not isinstance(th, dict) or sorted(th) != sorted(teams):
+        fail(f"notices.json teams_hi keys {sorted(th) if isinstance(th, dict) else th} must be the teams {sorted(teams)}")
+    else:
+        for t, v in th.items():
+            if not isinstance(v, str) or not re.search(r"[ऀ-ॿ]", v) or re.search(r"[A-Za-z]", v):
+                fail(f"notices.json teams_hi.{t} must be Devanagari only")
+    if len(failures) == before:
+        ok(f"notices.json: {len(msgs)} notices in English and Hindi, placeholders match, all {len(teams)} teams named in Hindi")
+
+
+# ------------------------------------------------------------------ sample photos
+def jpeg_size(b: bytes) -> tuple[int, int] | None:
+    if b[:2] != b"\xff\xd8":
+        return None
+    i = 2
+    while i + 9 < len(b):
+        if b[i] != 0xFF:
+            i += 1
+            continue
+        marker = b[i + 1]
+        if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7 or marker == 0xFF:
+            i += 2 if marker != 0xFF else 1
+            continue
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            return int.from_bytes(b[i + 7:i + 9], "big"), int.from_bytes(b[i + 5:i + 7], "big")
+        i += 2 + int.from_bytes(b[i + 2:i + 4], "big")
+    return None
+
+
+def check_samples() -> None:
+    base = ROOT / "web" / "public" / "samples"
+    before = len(failures)
+    for i in (1, 2, 3):
+        f = base / f"close-{i}.jpg"
+        if not f.is_file():
+            fail(f"samples/close-{i}.jpg is missing")
+            continue
+        b = f.read_bytes()
+        dim = jpeg_size(b)
+        if not dim:
+            fail(f"samples/close-{i}.jpg is not a JPEG")
+        elif max(dim) > 1280 or max(dim) < 1000:
+            fail(f"samples/close-{i}.jpg is {dim[0]}x{dim[1]}, expected 1280 px on the long side")
+        if len(b) > 300 * 1024:
+            fail(f"samples/close-{i}.jpg is {len(b) // 1024} KB, at most 300 KB")
+    readme = base / "README.md"
+    txt = readme.read_text() if readme.is_file() else ""
+    if not txt:
+        fail("samples/README.md is missing")
+    else:
+        for need in ("AI-generated", "sample photo", "blackforestlabs/flux-3/klein/text-to-image", "26 Nov 2026"):
+            if need not in txt:
+                fail(f"samples/README.md lacks '{need}'")
+    if len(failures) == before:
+        ok("samples: close-1, close-2 and close-3 are JPEGs at 1280 px, at most 300 KB each, with a README naming the model and the date")
 
 
 # ------------------------------------------------------------------ voice, fillers
@@ -265,7 +416,15 @@ def check_seeds(places: dict) -> None:
         fail(f"gate 2 crowd 18:00 to 19:00 is {len(crowd)}, expected 10")
     if any(x["status"] != "closed" for x in r):
         fail("every report of the past event must be closed")
+    # The memory counts garbage, safety and crowd per place and ignores signals under 3 reports (contract, Memory). The plan
+    # must carry only the three headline items, so no other (kind, place) of those kinds may reach 3 in the past event.
+    groups = Counter((x["kind"], x["place_id"]) for x in r if x["kind"] in MEMORY_KINDS)
+    signals = {k for k, n in groups.items() if n >= 3}
+    if signals != HEADLINE_SIGNALS:
+        fail(f"the past event's memory signals (3 or more reports of garbage, safety or crowd at one place) are {sorted(signals)}, "
+             f"expected only {sorted(HEADLINE_SIGNALS)}; noise: {sorted((k, n) for k, n in groups.items() if n >= 3 and k not in HEADLINE_SIGNALS)}")
     ok(f"last-event.json: {len(r)} reports; food court garbage after 22:00 = {len(garb)}, parking road safety = {len(safe)}, gate 2 crowd = {len(crowd)}; "
+       f"memory signals only {sorted(signals)} (other pairs of those kinds have at most {max([n for k, n in groups.items() if k not in HEADLINE_SIGNALS] or [0])}); "
        f"next event {names['e_next']['name']} on 14 Dec 2026")
 
 
@@ -352,6 +511,9 @@ def check_numbers() -> None:
 
 def main() -> int:
     places = check_places()
+    check_stories(places)
+    check_notices()
+    check_samples()
     check_voice_fillers()
     check_seeds(places)
     check_notes(places)
