@@ -17,7 +17,7 @@ import type {
   TurnEvent,
   Urgency,
 } from '../../shared/types.js'
-import { CLAUDE_MODEL, ClaudeStepError, reply as claudeReply, understand, type ReplyFacts, type Understanding } from '../claude.js'
+import { CLAUDE_MODEL, ClaudeStepError, reply as claudeReply, understand, type EarlyUnderstanding, type ReplyFacts, type Understanding } from '../claude.js'
 import { PLACES, VOICE } from '../content.js'
 import { ElevenCapError, STT_MODEL, stt, tts } from '../eleven.js'
 import { findMerge, haversineM, joinPin, toPublic } from '../merge.js'
@@ -122,6 +122,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     const rows = [...extraRows, { room, key: `turns:${day}`, value: turns + 1 }]
     if (threadAdd.length) rows.push({ room, key: `thread:${user}`, value: [...prevThread, ...threadAdd].slice(-THREAD_MAX) })
     if (finalReport) rows.push({ room, key: `report:${finalReport.id}`, value: { ...finalReport, trace, timings } })
+    await Promise.allSettled(background)
     await Promise.all([upsertMany(rows).catch((e) => console.error(`[turn] final write: ${errText(e)}`)), ledger.flush().catch((e) => console.error(`[turn] spend write: ${errText(e)}`))])
     emit({ type: 'done', report_id: reportId, trace, timings: { ...timings, total_ms: timings.total_ms } })
   }
@@ -171,6 +172,12 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
 
   // The room's pins, read while Claude understands (close to the merge, so a report a moment ago is seen).
   let pinsP: ReturnType<typeof listPrefix> | null = null
+  // Ids fixed up front, so the early reply (started from the understand stream) and place_and_store agree on them.
+  const newReportId = newId('r')
+  const newPinId = newId('p')
+  let early: Promise<{ facts: ReplyFacts; reply: Promise<{ msg: ChatMessage; step: TraceStep }> }> | null = null
+  // Paid work the turn may not wait for (an early reply that went unused): settled before spend is written.
+  const background: Promise<unknown>[] = []
 
   try {
     // ---- tour rooms: at most 30 turns a day ----
@@ -260,7 +267,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         step({ step: 'understand', ms: Math.round(performance.now() - t), ok: true, detail: { sorter: 'rules', kind: u.kind, is_report: u.is_report } })
       } else {
         try {
-          const r = await understand(text, { sharedPin: hasPin, pendingSummary: pending?.summary_en })
+          const r = await understand(text, { sharedPin: hasPin, pendingSummary: pending?.summary_en }, pending ? undefined : startEarlyReply)
           ledger.add('anthropic', claudeCost(r.usage))
           u = r.u
           step({
@@ -306,12 +313,41 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
 
     // ---------------------------------------------------------------------------------------------------------------
 
+    /** From the understand stream's early fields (kind, place words, language), place and merge in code exactly as
+     *  place_and_store will, and start the reply call while the summaries are still being written. place_and_store
+     *  uses this reply only when its own facts come out the same. */
+    function startEarlyReply(e: EarlyUnderstanding) {
+      if (!e.is_report || !e.publishable || capMode()) return
+      const lm = matchList(e.place_words, text)
+      const placed = lm ? fromList(lm.place, newReportId, lm.how) : hasPin ? fromPin(input.lat!, input.lon!) : null
+      if (!placed) return
+      early = (async () => {
+        const pins = ((await pinsOrEmpty()) ?? []).map((r) => r.value as Pin)
+        const m = findMerge(pins, { kind: e.kind, lat: placed.lat, lon: placed.lon, at: now, place_id: placed.place_id })
+        const facts: ReplyFacts = {
+          citizen_said: text,
+          lang: e.lang,
+          outcome: m ? 'merged' : 'new_pin',
+          kind: e.kind,
+          place_name: placed.place_name,
+          count: m ? m.pin.count + 1 : 1,
+          urgency: e.urgency,
+        }
+        const reply = makeReply(facts, e.lang, m ? m.pin.id : newPinId)
+        background.push(reply)
+        return { facts, reply }
+      })()
+      early.catch(() => {})
+    }
+
     async function replyOnly(f: Omit<ReplyFacts, 'citizen_said' | 'lang'>, lang: Lang) {
       if (capMode()) {
         threadAdd.push(emitCap(false, lang))
         return await finish()
       }
-      const msg = await makeReply({ ...f, citizen_said: text, lang }, lang)
+      const r = await makeReply({ ...f, citizen_said: text, lang }, lang)
+      step(r.step)
+      const msg = r.msg
       emit({ type: 'reply', message: msg })
       threadAdd.push(msg)
       await speak(msg)
@@ -319,22 +355,21 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       return await finish()
     }
 
-    async function makeReply(facts: ReplyFacts, lang: Lang, pin_id?: string): Promise<ChatMessage> {
+    /** The reply line and its trace step; the caller pushes the step when it uses the reply. */
+    async function makeReply(facts: ReplyFacts, lang: Lang, pin_id?: string): Promise<{ msg: ChatMessage; step: TraceStep }> {
       const t = performance.now()
+      const template = () => saathiMsg(templateReply(lang, { outcome: facts.outcome, place: facts.place_name, count: facts.count, reason: facts.reason }), lang, 'reply', pin_id)
       if (ledger.blocked('anthropic', 0.01)) {
         capped.add('anthropic')
-        step({ step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: 0, ok: false, detail: { reason: 'cap', template: true } })
-        return saathiMsg(templateReply(lang, { outcome: facts.outcome, place: facts.place_name, count: facts.count, reason: facts.reason }), lang, 'reply', pin_id)
+        return { msg: template(), step: { step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: 0, ok: false, detail: { reason: 'cap', template: true } } }
       }
       try {
         const r = await claudeReply(facts)
         ledger.add('anthropic', claudeCost(r.usage))
-        step({ step: 'reply', model: r.model, effort: 'low', ms: Math.round(performance.now() - t), ok: true, detail: { chars: r.text.length } })
-        return saathiMsg(r.text, lang, 'reply', pin_id)
+        return { msg: saathiMsg(r.text, lang, 'reply', pin_id), step: { step: 'reply', model: r.model, effort: 'low', ms: Math.round(performance.now() - t), ok: true, detail: { chars: r.text.length } } }
       } catch (e) {
         if (e instanceof ClaudeStepError && e.usage) ledger.add('anthropic', claudeCost(e.usage))
-        step({ step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120), template: true } })
-        return saathiMsg(templateReply(lang, { outcome: facts.outcome, place: facts.place_name, count: facts.count, reason: facts.reason }), lang, 'reply', pin_id)
+        return { msg: template(), step: { step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120), template: true } } }
       }
     }
 
@@ -342,7 +377,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     async function place_and_store(o: { pendingDone: Pending | null; u: Understanding | null }) {
       const pd = o.pendingDone
       const uu = o.u
-      const id = pd?.report_id ?? newId('r')
+      const id = pd?.report_id ?? newReportId
       reportId = id
       const kind: Kind = pd?.kind ?? uu!.kind
       const lang: Lang = pd?.lang ?? uu!.lang
@@ -417,7 +452,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           const summary = (pd?.summary_en ?? uu?.summary_en) || plainSummary(kind, placed.place_name)
           const summaryHi = pd?.summary_hi ?? uu?.summary_hi ?? ''
           pin = {
-            id: newId('p'),
+            id: newPinId,
             room,
             kind,
             lat: placed.lat,
@@ -477,8 +512,12 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         count: pin.count,
         urgency: report.urgency,
       }
-      const replyP = capMode() ? null : makeReply(facts, lang, pin.id)
-      replyP?.catch(() => {})
+      let replyP: Promise<{ msg: ChatMessage; step: TraceStep }> | null = null
+      if (!capMode()) {
+        const ea = early ? await early.catch(() => null) : null
+        replyP = ea && sameFacts(ea.facts, facts) ? ea.reply : makeReply(facts, lang, pin.id)
+        replyP.catch(() => {})
+      }
 
       // ---- 6. store ----
       {
@@ -507,7 +546,9 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
 
       // ---- 7. reply → 8. voice ----
       if (replyP) {
-        const msg = await replyP
+        const r = await replyP
+        step(r.step)
+        const msg = r.msg
         emit({ type: 'reply', message: msg })
         threadAdd.push(msg)
         await speak(msg)
@@ -569,4 +610,8 @@ function rulesUnderstanding(text: string, sttLanguage: string | null): Understan
     unpublishable_reason: '',
     lang,
   }
+}
+
+function sameFacts(a: ReplyFacts, b: ReplyFacts): boolean {
+  return a.outcome === b.outcome && a.kind === b.kind && a.place_name === b.place_name && a.count === b.count && a.lang === b.lang && a.urgency === b.urgency
 }

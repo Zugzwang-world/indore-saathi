@@ -33,17 +33,19 @@ export class ClaudeStepError extends Error {
 
 // ---- understand ----
 
+// Field order matters: the turn reads the early fields (through `urgency`) from the stream and starts the reply while
+// the summaries are still being written. Structured outputs keep the schema's property order.
 const UnderstandSchema = z.object({
   is_report: z.boolean(),
+  publishable: z.boolean(),
   kind: z.enum(KINDS as [Kind, ...Kind[]]),
   place_words: z.array(z.string()),
   geocode_query: z.string(),
+  lang: z.enum(['hi', 'en', 'hinglish']),
   urgency: z.enum(['low', 'normal', 'high']),
   summary_en: z.string(),
   summary_hi: z.string(),
-  publishable: z.boolean(),
   unpublishable_reason: z.string(),
-  lang: z.enum(['hi', 'en', 'hinglish']),
 })
 export type Understanding = z.infer<typeof UnderstandSchema>
 
@@ -51,15 +53,15 @@ const UNDERSTAND_SYSTEM = `You sort messages for Indore Saathi, a civic assistan
 
 Fill every field:
 - is_report: true when the message reports a problem or a situation at a place in the city. False for a greeting, a question, thanks, small talk, or a message that only names a place (an answer to "where is this?").
+- publishable: false only for abuse, spam, or a message mostly about a private person (names, phone numbers, accusations against someone). An angry complaint about a public problem is publishable.
 - kind: garbage (waste, overflowing bins, dumping, dirty toilets' surroundings), safety (dark spots, broken streetlights, unsafe stretches, harassment risk), water (leaks, waterlogging, blocked drains, no water), road (potholes, broken or blocked roads), crowd (crowding, long queues, crush risk), event (something happening at an event), place (a facility problem at a place: toilets, parking, signs, access), other.
 - place_words: each place or landmark named, once, as said; when it was said in Devanagari add its usual English spelling after it, e.g. ["राजवाड़ा", "Rajwada", "food court"]. Empty when no place is named. Never invent a place.
 - geocode_query: the most specific named place as one map search string in English letters, e.g. "Brilliant Convention Centre" or "56 Dukan". Empty when no place is named.
+- lang: hi when the message is mainly Hindi in Devanagari (English nouns mixed in are fine), hinglish when Hindi is written in Roman letters, en for English.
 - urgency: high when people are in danger now (open manhole, live wire, fire, crush risk), low for minor upkeep, else normal.
 - summary_en: one short line in English for the public map, at most 12 words, no names or personal details, e.g. "Bins overflowing near the food court".
 - summary_hi: the same line in Hindi (Devanagari).
-- publishable: false only for abuse, spam, or a message mostly about a private person (names, phone numbers, accusations against someone). An angry complaint about a public problem is publishable.
-- unpublishable_reason: when not publishable, one short polite English reason; else empty.
-- lang: hi when the message is mainly Hindi in Devanagari (English nouns mixed in are fine), hinglish when Hindi is written in Roman letters, en for English.`
+- unpublishable_reason: when not publishable, one short polite English reason; else empty.`
 
 export interface UnderstandResult {
   u: Understanding
@@ -67,22 +69,42 @@ export interface UnderstandResult {
   model: string
 }
 
-export async function understand(text: string, ctx: { sharedPin: boolean; pendingSummary?: string }, signal?: AbortSignal): Promise<UnderstandResult> {
+/** The fields before the summaries, available while the stream is still running. */
+export type EarlyUnderstanding = Pick<Understanding, 'is_report' | 'publishable' | 'kind' | 'place_words' | 'geocode_query' | 'lang' | 'urgency'>
+const EARLY_CUT = /,\s*"summary_en"\s*:/
+
+export async function understand(
+  text: string,
+  ctx: { sharedPin: boolean; pendingSummary?: string },
+  onEarly?: (e: EarlyUnderstanding) => void,
+): Promise<UnderstandResult> {
   const lines = [`Citizen's message: ${text}`]
   if (ctx.sharedPin) lines.push('The citizen also shared a location pin with this message.')
   if (ctx.pendingSummary) lines.push(`Their previous report is waiting for a place ("${ctx.pendingSummary}"); this message may only answer where it is.`)
-  const res = await claude().beta.messages.parse(
-    {
-      model: CLAUDE_MODEL,
-      max_tokens: 4000,
-      betas: BETAS,
-      fallbacks: 'default',
-      output_config: { effort: 'medium', format: betaZodOutputFormat(UnderstandSchema) },
-      system: UNDERSTAND_SYSTEM,
-      messages: [{ role: 'user', content: lines.join('\n') }],
-    },
-    { signal },
-  )
+  const stream = claude().beta.messages.stream({
+    model: CLAUDE_MODEL,
+    max_tokens: 4000,
+    betas: BETAS,
+    fallbacks: 'default',
+    output_config: { effort: 'medium', format: betaZodOutputFormat(UnderstandSchema) },
+    system: UNDERSTAND_SYSTEM,
+    messages: [{ role: 'user', content: lines.join('\n') }],
+  })
+  if (onEarly) {
+    let fired = false
+    stream.on('text', (_delta, snapshot) => {
+      if (fired) return
+      const m = EARLY_CUT.exec(snapshot)
+      if (!m) return
+      fired = true
+      try {
+        onEarly(JSON.parse(`${snapshot.slice(snapshot.indexOf('{'), m.index)}}`) as EarlyUnderstanding)
+      } catch {
+        // a prefix that does not parse: the turn simply waits for the whole answer
+      }
+    })
+  }
+  const res = await stream.finalMessage()
   if (res.stop_reason === 'refusal') throw new ClaudeStepError(`refusal (${res.stop_details?.category ?? 'no category'})`, res.usage)
   if (res.stop_reason === 'max_tokens') throw new ClaudeStepError('max_tokens', res.usage)
   if (!res.parsed_output) throw new ClaudeStepError(`no parsed output (${res.stop_reason})`, res.usage)
@@ -91,7 +113,7 @@ export async function understand(text: string, ctx: { sharedPin: boolean; pendin
 
 // ---- reply ----
 
-const REPLY_SYSTEM = `You are Saathi, the voice assistant citizens of Indore use to report civic problems onto a shared live city map that officials also see. Write what Saathi says back: one or two short sentences, at most 25 words in all, warm and plain, spoken aloud.
+const REPLY_SYSTEM = `You are Saathi, the voice assistant citizens of Indore use to report civic problems onto a shared live city map that officials also see. Write what Saathi says back, spoken aloud: one sentence, or two very short ones, at most 18 words in all, warm and plain.
 - Answer in the citizen's language and script: Hindi in Devanagari when they used Hindi, Hinglish in Roman letters when they used Hinglish, English otherwise.
 - Use only the facts given. If a count is given, say it as given. Never promise a fix or a time.
 - No emojis, lists, markdown or quotation marks.
