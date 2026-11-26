@@ -12,7 +12,7 @@ G3. Open `/how?room=demo`. The last turn lists transcribe, understand, scrub, pl
 
 ## Chapter 1: the problem
 
-1. Open `/tour`. Within 2 seconds a card states the problem in two lines (complaints go into private one-to-one chats; nobody sees the city's picture; nothing is learned for the next event) and shows a Next button. The map of Indore is behind it, tilted, with simulated pins drawn hollow.
+1. Open `/tour`. Within 2 seconds a card states the problem in two lines (complaints go into private one-to-one chats; nobody sees the city's picture; nothing is learned for the next event) and shows a Next button. The map of Indore is behind it with simulated pins drawn hollow; it tilts into 3D from chapter 2.
 
 ## Chapter 2: your turn, report by voice or text
 
@@ -26,8 +26,8 @@ G3. Open `/how?room=demo`. The last turn lists transcribe, understand, scrub, pl
 ## Chapter 4: your turn as an official
 
 5. The dashboard opens with the queue, the merged garbage pin on top. Press Assign; the pin turns "assigned" on the map.
-6. Press Close, add the sample photo, confirm. The pin turns "closed"; in the chat, the citizen's thread shows "Fixed" with the official's note. The photo appears on the dashboard only, never on the public map.
-7. Ask the dashboard "What is urgent near the venue?". The answer lists open pins near the venue with counts, and the tool calls are shown.
+6. Press Close, add the sample photo, confirm. The pin turns "closed"; in the chat, the citizen's thread shows "Fixed" (in English, then Hindi for Hindi and Hinglish reporters) with the official's note and the photo; on a phone the confirmation stays in view. The photo appears on the dashboard only, never on the public map.
+7. Ask the dashboard "What is urgent near the venue?" (best right after Assign, before Close, while the merged pin is still active). The answer lists active pins near the venue with counts, and the tool calls are shown.
 
 ## Chapter 5: the city remembers
 

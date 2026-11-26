@@ -1,0 +1,625 @@
+{
+ "title": "Indore Saathi demo path, gate 2 walk (G1 to G3, tour chapters 1 to 6, always lines)",
+ "slug": "tour-gate2-rerun",
+ "lines": {
+  "G1": "Reset `demo` (`/presenter`), then open `/chat?room=demo` (phone). Hold the talk button and say \"Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain\" (or send the test note `n01` with the file button). A Hindi filler plays at once; the pin card says \"first to report\"; the spoken reply starts within about 5 seconds (4.4 to 5.5 s measured on production, 26 Nov). Then send `n02` (the same bins, in Hindi): the card says \"2 people reported this\".",
+  "G2": "Open `/?room=demo` in a second tab before sending `n02`. The live garbage pin at the BCC food court is the topmost, readable marker (filled, not a hollow simulated ring) and its badge goes from 1 to 2 within a few seconds, without reloading.",
+  "G3": "Open `/how?room=demo`. The last turn lists transcribe, understand, scrub, place, merge, store, reply and voice, each with its model (where one ran) and milliseconds.",
+  "1": "Open `/tour`. Within 2 seconds a card states the problem in two lines (complaints go into private one-to-one chats; nobody sees the city's picture; nothing is learned for the next event) and shows a Next button. The map of Indore is behind it, tilted, with simulated pins drawn hollow.",
+  "2": "The tour opens the Saathi chat beside the map (phone frame on a desktop). Tap the talk button and speak, or tap a suggested line. A filler plays at once (\"Haan ji, sun liya...\"); the reply plays in the same language within about 5 seconds.",
+  "3": "The new pin drops on the map, placed at the right spot, in the colour of its kind.",
+  "4": "Press \"Watch\". Three more reports about the same bins arrive (one Hindi, one English, one Hinglish); the pin's count goes 1, 2, 3, 4 instead of four pins. A caption says merging is code: same kind, within 120 metres and 12 hours.",
+  "5": "The dashboard opens with the queue, the merged garbage pin on top. Press Assign; the pin turns \"assigned\" on the map.",
+  "6": "Press Close, add the sample photo, confirm. The pin turns \"closed\"; in the chat, the citizen's thread shows \"Fixed\" with the official's note. The photo appears on the dashboard only, never on the public map.",
+  "7": "Ask the dashboard \"What is urgent near the venue?\". The answer lists open pins near the venue with counts, and the tool calls are shown.",
+  "8": "Press Replay. The past event's reports appear on the map in time order, with a clock; garbage bunches at the food court after 22:00.",
+  "9": "The plan for the next event appears unasked: each line has a number and the count it rests on (for example \"4 extra sweepers at the food court from 22:00, because 23 garbage reports came after 22:00 last time\"). Press Accept; the plan shows accepted.",
+  "10": "The judge's own report from chapter 2 is shown step by step: model, effort and milliseconds per step, time to pin and time to first audio.",
+  "11": "The architecture card shows the channels, the one assistant core, the code steps (merge, place, counts) and the AI steps (sort, words, summary), the store, and the measured numbers from the benchmark.",
+  "12": "(phone) `/` shows a QR code on desktop and a \"Talk to Saathi\" button on a phone; the QR opens `/chat` on a phone.",
+  "13": "`/presenter`: one tap resets the `demo` room to its seed; the map shows only the seeded pins afterwards.",
+  "14": "At the spend cap, a typed report still makes a pin, and the reply says Saathi has used today's demo budget."
+ },
+ "steps": [
+  {
+   "line": "G1",
+   "do": "goto",
+   "url": "/presenter"
+  },
+  {
+   "line": "G1",
+   "do": "click",
+   "role": "button",
+   "name": "Reset the demo room"
+  },
+  {
+   "line": "G1",
+   "do": "expect",
+   "text": "Reset at",
+   "timeout": 20000
+  },
+  {
+   "line": "G1",
+   "do": "goto",
+   "url": "/chat?room=demo"
+  },
+  {
+   "line": "G1",
+   "do": "expect",
+   "role": "button",
+   "name": "Hold to talk"
+  },
+  {
+   "line": "G1",
+   "do": "expect",
+   "role": "button",
+   "name": "Send an audio file"
+  },
+  {
+   "line": "G1",
+   "do": "click",
+   "text": "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain"
+  },
+  {
+   "line": "G1",
+   "do": "expect",
+   "selector": ".pin-card .pc-count",
+   "timeout": 45000
+  },
+  {
+   "line": "G1",
+   "do": "expect",
+   "text": "first to report",
+   "timeout": 5000
+  },
+  {
+   "line": "G1",
+   "do": "expect",
+   "selector": ".say-btn",
+   "timeout": 20000
+  },
+  {
+   "line": "G1",
+   "do": "fill",
+   "placeholder": "Type what you see",
+   "value": "ब्रिलियंट कन्वेंशन सेंटर के फूड कोर्ट के पास कचरा बाहर फैल रहा है, डस्टबिन पूरे भर गए हैं।"
+  },
+  {
+   "line": "G1",
+   "do": "press",
+   "key": "Enter",
+   "placeholder": "Type what you see"
+  },
+  {
+   "line": "G1",
+   "do": "expect",
+   "text": "2 people reported this",
+   "timeout": 45000
+  },
+  {
+   "line": "G2",
+   "do": "goto",
+   "url": "/?room=demo"
+  },
+  {
+   "line": "G2",
+   "do": "expect",
+   "selector": ".pin.live .pin-dot[aria-label*='Garbage']",
+   "timeout": 20000
+  },
+  {
+   "line": "G2",
+   "do": "expect",
+   "selector": ".pin.live .pin-count:text-is(\"2\")",
+   "timeout": 15000
+  },
+  {
+   "line": "G3",
+   "do": "goto",
+   "url": "/how?room=demo"
+  },
+  {
+   "line": "G3",
+   "do": "expect",
+   "selector": ".how-turn h2:text-matches(\"^Your (last turn|recent turns)$\")",
+   "timeout": 10000
+  },
+  {
+   "line": "G3",
+   "do": "expect",
+   "text": "The pin was on the map",
+   "timeout": 8000
+  },
+  {
+   "line": "G3",
+   "do": "expect",
+   "selector": ".trace-steps .step code:text-is(\"voice\")",
+   "timeout": 5000
+  },
+  {
+   "line": "1",
+   "do": "goto",
+   "url": "/tour?room=t-vfy2g2"
+  },
+  {
+   "line": "1",
+   "do": "expect",
+   "text": "nobody sees",
+   "timeout": 2000
+  },
+  {
+   "line": "1",
+   "do": "expect",
+   "role": "button",
+   "name": "Next",
+   "timeout": 2000
+  },
+  {
+   "line": "1",
+   "do": "expect",
+   "selector": ".tour-map .pin.sim .pin-dot",
+   "timeout": 8000
+  },
+  {
+   "line": "1",
+   "do": "wait",
+   "ms": 3000
+  },
+  {
+   "line": "1",
+   "do": "shot"
+  },
+  {
+   "line": "2",
+   "do": "click",
+   "role": "button",
+   "name": "Next"
+  },
+  {
+   "line": "2",
+   "do": "expect",
+   "role": "button",
+   "name": "Hold to talk",
+   "timeout": 5000
+  },
+  {
+   "line": "2",
+   "do": "click",
+   "text": "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain",
+   "timeout": 5000
+  },
+  {
+   "line": "2",
+   "do": "expect",
+   "selector": ".tour-chat .pin-card",
+   "timeout": 45000
+  },
+  {
+   "line": "2",
+   "do": "expect",
+   "selector": ".tour-chat .say-btn",
+   "timeout": 20000
+  },
+  {
+   "line": "3",
+   "do": "wait",
+   "ms": 2500
+  },
+  {
+   "line": "3",
+   "do": "expect",
+   "selector": ".tour-map .pin.live .pin-dot[aria-label*='Garbage']",
+   "timeout": 8000
+  },
+  {
+   "line": "4",
+   "do": "click",
+   "role": "button",
+   "name": "Next"
+  },
+  {
+   "line": "4",
+   "do": "click",
+   "selector": ".tc-nav button:text-is('Watch')",
+   "timeout": 8000
+  },
+  {
+   "line": "4",
+   "do": "expect",
+   "selector": ".merge-count .mc-n:text-is(\"4\")",
+   "timeout": 90000
+  },
+  {
+   "line": "4",
+   "do": "expect",
+   "text": "Merging is code",
+   "timeout": 3000
+  },
+  {
+   "line": "4",
+   "do": "expect",
+   "text": "12 hours",
+   "timeout": 3000
+  },
+  {
+   "line": "4",
+   "do": "expect",
+   "role": "button",
+   "name": "Next",
+   "timeout": 5000
+  },
+  {
+   "line": "5",
+   "do": "click",
+   "role": "button",
+   "name": "Next"
+  },
+  {
+   "line": "5",
+   "do": "expect",
+   "text": "officials’ view of your sandbox",
+   "timeout": 5000
+  },
+  {
+   "line": "5",
+   "do": "goto",
+   "url": "/official?room=t-vfy2g2"
+  },
+  {
+   "line": "5",
+   "do": "expect",
+   "selector": ".queue-list .qc-li:first-child .qc-count[aria-label=\"4 reports\"]",
+   "timeout": 20000
+  },
+  {
+   "line": "5",
+   "do": "click",
+   "selector": ".queue-list .qc-li:first-child .qc"
+  },
+  {
+   "line": "5",
+   "do": "click",
+   "selector": ".pd-assign",
+   "timeout": 8000
+  },
+  {
+   "line": "5",
+   "do": "expect",
+   "text": "Assigned to",
+   "timeout": 20000
+  },
+  {
+   "line": "5",
+   "do": "expect",
+   "selector": ".rm-pin.s-assigned .rm-dot",
+   "timeout": 15000
+  },
+  {
+   "line": "6",
+   "do": "click",
+   "role": "button",
+   "name": "Use sample photo",
+   "timeout": 8000
+  },
+  {
+   "line": "6",
+   "do": "expect",
+   "selector": "img[alt=\"Sample close photo\"]",
+   "timeout": 15000
+  },
+  {
+   "line": "6",
+   "do": "fill",
+   "placeholder": "Bins emptied and the area swept",
+   "value": "Bins emptied and the area swept"
+  },
+  {
+   "line": "6",
+   "do": "click",
+   "selector": ".pd-close",
+   "timeout": 8000
+  },
+  {
+   "line": "6",
+   "do": "expect",
+   "text": "Closed as fixed",
+   "timeout": 20000
+  },
+  {
+   "line": "6",
+   "do": "expect",
+   "selector": "img[alt=\"The official’s close photo\"]",
+   "timeout": 20000
+  },
+  {
+   "line": "6",
+   "do": "expect",
+   "selector": ".rm-pin.s-closed .rm-dot",
+   "timeout": 15000
+  },
+  {
+   "line": "6",
+   "do": "goto",
+   "url": "/chat?room=t-vfy2g2"
+  },
+  {
+   "line": "6",
+   "do": "expect",
+   "text": "Fixed",
+   "timeout": 25000
+  },
+  {
+   "line": "6",
+   "do": "expect",
+   "selector": "img[alt=\"Photo of the fix\"]",
+   "timeout": 15000
+  },
+  {
+   "line": "6",
+   "do": "goto",
+   "url": "/?room=t-vfy2g2"
+  },
+  {
+   "line": "6",
+   "do": "expect",
+   "selector": ".pin.s-closed.live .pin-dot",
+   "timeout": 20000
+  },
+  {
+   "line": "7",
+   "do": "goto",
+   "url": "/official?room=t-vfy2g2"
+  },
+  {
+   "line": "7",
+   "do": "fill",
+   "role": "textbox",
+   "name": "Ask about this room",
+   "value": "What is urgent near the venue?"
+  },
+  {
+   "line": "7",
+   "do": "press",
+   "role": "textbox",
+   "name": "Ask about this room",
+   "key": "Enter"
+  },
+  {
+   "line": "7",
+   "do": "expect",
+   "selector": ".ask-tools",
+   "timeout": 90000
+  },
+  {
+   "line": "7",
+   "do": "scroll",
+   "selector": ".ask-answer"
+  },
+  {
+   "line": "7",
+   "do": "expect",
+   "selector": ".ask-meta code",
+   "timeout": 3000
+  },
+  {
+   "line": "8",
+   "do": "goto",
+   "url": "/memory?room=t-vfy2g2"
+  },
+  {
+   "line": "8",
+   "do": "expect",
+   "selector": ".mv-clock .mv-time",
+   "timeout": 20000
+  },
+  {
+   "line": "8",
+   "do": "wait",
+   "ms": 5000
+  },
+  {
+   "line": "8",
+   "do": "expect",
+   "role": "button",
+   "name": "Start again",
+   "timeout": 3000
+  },
+  {
+   "line": "8",
+   "do": "wait",
+   "role": "button",
+   "name": "Replay",
+   "timeout": 60000
+  },
+  {
+   "line": "8",
+   "do": "click",
+   "role": "button",
+   "name": "Replay"
+  },
+  {
+   "line": "8",
+   "do": "expect",
+   "role": "button",
+   "name": "Skip to the plan",
+   "timeout": 5000
+  },
+  {
+   "line": "8",
+   "do": "wait",
+   "ms": 6000
+  },
+  {
+   "line": "9",
+   "do": "click",
+   "role": "button",
+   "name": "Skip to the plan"
+  },
+  {
+   "line": "9",
+   "do": "expect",
+   "text": "Ready before anyone asked",
+   "timeout": 10000
+  },
+  {
+   "line": "9",
+   "do": "expect",
+   "selector": ".plan-items .plan-item",
+   "timeout": 5000
+  },
+  {
+   "line": "9",
+   "do": "click",
+   "role": "button",
+   "name": "Accept the plan",
+   "timeout": 8000
+  },
+  {
+   "line": "9",
+   "do": "expect",
+   "text": "Accepted at",
+   "timeout": 15000
+  },
+  {
+   "line": "9",
+   "do": "expect",
+   "selector": ".plan-ok",
+   "timeout": 5000
+  },
+  {
+   "line": "10",
+   "do": "goto",
+   "url": "/tour?room=t-vfy2g2"
+  },
+  {
+   "line": "10",
+   "do": "click",
+   "role": "button",
+   "name": "Chapter 6: Under the hood",
+   "timeout": 8000
+  },
+  {
+   "line": "10",
+   "do": "expect",
+   "text": "Your report, step by step",
+   "timeout": 8000
+  },
+  {
+   "line": "10",
+   "do": "expect",
+   "selector": ".hood-block .trace-steps .step",
+   "timeout": 5000
+  },
+  {
+   "line": "10",
+   "do": "expect",
+   "text": "The pin was on the map",
+   "timeout": 5000
+  },
+  {
+   "line": "10",
+   "do": "expect",
+   "text": "first spoken word played at",
+   "timeout": 5000
+  },
+  {
+   "line": "11",
+   "do": "expect",
+   "text": "How it is built",
+   "timeout": 5000
+  },
+  {
+   "line": "11",
+   "do": "expect",
+   "selector": ".arch",
+   "timeout": 5000
+  },
+  {
+   "line": "11",
+   "do": "expect",
+   "text": "Measured, not claimed",
+   "timeout": 5000
+  },
+  {
+   "line": "11",
+   "do": "expect",
+   "text": "Time to the first spoken word",
+   "timeout": 5000
+  },
+  {
+   "line": "12",
+   "do": "goto",
+   "url": "/"
+  },
+  {
+   "line": "12",
+   "do": "expect",
+   "selector": ".qr-card:visible, .phone-cta:visible",
+   "timeout": 15000
+  },
+  {
+   "line": "12",
+   "do": "expect",
+   "selector": ".qr-card:visible .qr, .phone-cta:visible a",
+   "timeout": 5000
+  },
+  {
+   "line": "14",
+   "do": "goto",
+   "url": "/chat?room=demo"
+  },
+  {
+   "line": "14",
+   "do": "fill",
+   "placeholder": "Type what you see",
+   "value": "Bhawarkua chowk par pani ki pipeline foot gayi hai"
+  },
+  {
+   "line": "14",
+   "do": "press",
+   "key": "Enter",
+   "placeholder": "Type what you see"
+  },
+  {
+   "line": "14",
+   "do": "expect",
+   "text": "used today's demo budget",
+   "timeout": 30000
+  },
+  {
+   "line": "13",
+   "do": "goto",
+   "url": "/presenter"
+  },
+  {
+   "line": "13",
+   "do": "click",
+   "role": "button",
+   "name": "Reset the demo room"
+  },
+  {
+   "line": "13",
+   "do": "expect",
+   "text": "Reset at",
+   "timeout": 20000
+  },
+  {
+   "line": "13",
+   "do": "goto",
+   "url": "/?room=demo"
+  },
+  {
+   "line": "13",
+   "do": "expect",
+   "selector": ".map-count",
+   "timeout": 15000
+  },
+  {
+   "line": "13",
+   "do": "expect",
+   "selector": ".pin.sim .pin-dot",
+   "timeout": 15000
+  }
+ ],
+ "note": "Rerun file for after 00:00 IST (the ElevenLabs day cap resets): the as-run file steps-tour-gate2.json with two wrong-word steps corrected (G3's heading, line 12's desktop text). Line 6 still expects the English word 'Fixed' on purpose: the tour's first suggested line is Hinglish, whose closing notice is Hindi."
+}

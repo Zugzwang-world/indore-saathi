@@ -207,7 +207,8 @@ def check_notices() -> None:
             fail(f"notices.json {k}: en and hi carry different placeholders {ph(m['en'])} vs {ph(m['hi'])}")
         if not re.search(r"[ऀ-ॿ]", m["hi"]):
             fail(f"notices.json {k}.hi is not Devanagari")
-        if re.search(r"[A-Za-z]", re.sub(r"\{[a-z]+\}", "", m["hi"])):
+        # The close notices lead with the English word "Fixed" for every reporter (gate 2, DECISIONS 68); nothing else Latin.
+        if re.search(r"[A-Za-z]", re.sub(r"^Fixed: ", "", re.sub(r"\{[a-z]+\}", "", m["hi"]))):
             fail(f"notices.json {k}.hi has Latin letters outside the placeholders")
         if len(m["hi"]) > 60:
             fail(f"notices.json {k}.hi is {len(m['hi'])} characters, keep it short")

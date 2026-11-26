@@ -1,0 +1,115 @@
+{
+  "stamp": "20261126-2223",
+  "size": "390x844",
+  "room": "demo",
+  "started": "2026-11-26T17:01:24.503Z",
+  "checks": [
+    {
+      "id": "the new live pin (dark road at BCC Parking Road) is the first card in the queue",
+      "ok": true,
+      "detail": "Street lights off on the road to BCC parking BCC Parking Road, Vijay Nagar Open first just now 1 report"
+    },
+    {
+      "id": "Assign and Close both answered 200",
+      "ok": true,
+      "detail": {
+        "assign": {
+          "status": 200,
+          "notified": 1
+        },
+        "close": {
+          "status": 200,
+          "notified": 1
+        },
+        "team_prefilled": "Police patrol"
+      }
+    },
+    {
+      "id": "the notice and the official's photo reach the reporter's open thread within one poll (3 s) of the close response",
+      "ok": true,
+      "detail": {
+        "ms_from_close_response": 2090,
+        "ms_assign_notice": 1397
+      }
+    },
+    {
+      "id": "the English reporter's closing notice reads \"Fixed\"",
+      "ok": true,
+      "detail": [
+        "City team A patrol is on the way. 10:31 PM",
+        "City team Fixed: Street lights repaired and tested 10:31 PM"
+      ]
+    },
+    {
+      "id": "on a phone the confirmation (\"Told the person\", the photo) is in view right after Close, without scrolling",
+      "ok": false,
+      "detail": {
+        "scrollY": 1,
+        "pageH": 5575,
+        "vh": 844,
+        "done": null,
+        "closePhoto": {
+          "top": 5172,
+          "bottom": 5382,
+          "inViewport": false
+        },
+        "closedState": {
+          "top": 5124,
+          "bottom": 5382,
+          "inViewport": false
+        },
+        "selectedCard": {
+          "top": 4755,
+          "bottom": 5542,
+          "inViewport": false
+        },
+        "closedHeading": [
+          "Open and assigned 29",
+          "Closed in the last 24 hours 2"
+        ]
+      }
+    }
+  ],
+  "issues": [],
+  "results": {
+    "card": "Dark spot or safety Open BCC Parking Road, Vijay Nagar Street lights off on the road to BCC parking You are the first to report this here. It is on the map now. See it on the live map",
+    "first_card": "Street lights off on the road to BCC parking BCC Parking Road, Vijay Nagar Open first just now 1 report",
+    "view_after_close": {
+      "scrollY": 1,
+      "pageH": 5575,
+      "vh": 844,
+      "done": null,
+      "closePhoto": {
+        "top": 5172,
+        "bottom": 5382,
+        "inViewport": false
+      },
+      "closedState": {
+        "top": 5124,
+        "bottom": 5382,
+        "inViewport": false
+      },
+      "selectedCard": {
+        "top": 4755,
+        "bottom": 5542,
+        "inViewport": false
+      },
+      "closedHeading": [
+        "Open and assigned 29",
+        "Closed in the last 24 hours 2"
+      ]
+    },
+    "scroll_before": {
+      "y": 643,
+      "h": 5880
+    },
+    "thread": [
+      "City team A patrol is on the way. 10:31 PM",
+      "City team Fixed: Street lights repaired and tested 10:31 PM"
+    ],
+    "ms_from_close_response_to_photo_in_open_thread": 2090,
+    "ms_from_assign_response_to_first_notice": 1397,
+    "thread_reloaded": false
+  },
+  "finished": "2026-11-26T17:01:39.080Z"
+}

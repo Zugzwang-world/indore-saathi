@@ -1,0 +1,80 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "at": "2026-11-26T16:40:32.077Z",
+  "checks": [
+    {
+      "id": "6 desktop: an English reporter's thread shows \"Fixed\" with the official's note",
+      "ok": true,
+      "detail": {
+        "official": [
+          "City team A patrol is on the way. 10:10 PM",
+          "City team Fixed: Streetlights repaired and tested 10:10 PM"
+        ],
+        "assigned_notice": "Told the 1 person who reported it, in their language.",
+        "closed_notice": "Told the 1 person who reported it, in their language.",
+        "card": "Dark spot or safety Open BCC Parking Road, Vijay Nagar Street lights off, road to BCC parking is dark You are the first to report this here. It is on the map no"
+      }
+    },
+    {
+      "id": "6 desktop: the close photo is in the citizen's thread",
+      "ok": true,
+      "detail": {
+        "images": 1
+      }
+    },
+    {
+      "id": "6 desktop: the public map says closed and carries no photo",
+      "ok": true,
+      "detail": {
+        "live": [
+          "safety closed x1"
+        ],
+        "keys": "id, kind, lat, lon, place_name, summary, count, first_at, last_at, status, simulated, area, summary_hi, event_id"
+      }
+    },
+    {
+      "id": "6 desktop: no photo is drawn on the public map or in its pop-up",
+      "ok": true,
+      "detail": {
+        "images_on_map_page": 0
+      }
+    },
+    {
+      "id": "6 phone: an English reporter's thread shows \"Fixed\" with the official's note",
+      "ok": true,
+      "detail": {
+        "official": [
+          "City team A patrol is on the way. 10:10 PM",
+          "City team Fixed: Streetlights repaired and tested 10:10 PM"
+        ],
+        "assigned_notice": "Told the 1 person who reported it, in their language.",
+        "closed_notice": "",
+        "card": "Dark spot or safety Open BCC Parking Road, Vijay Nagar Street lights off on the road to BCC parking You are the first to report this here. It is on the map now."
+      }
+    },
+    {
+      "id": "6 phone: the close photo is in the citizen's thread",
+      "ok": true,
+      "detail": {
+        "images": 1
+      }
+    },
+    {
+      "id": "6 phone: the public map says closed and carries no photo",
+      "ok": true,
+      "detail": {
+        "live": [
+          "safety closed x1"
+        ],
+        "keys": "id, kind, lat, lon, place_name, summary, count, first_at, last_at, status, simulated, area, summary_hi, event_id"
+      }
+    },
+    {
+      "id": "6 phone: no photo is drawn on the public map or in its pop-up",
+      "ok": true,
+      "detail": {
+        "images_on_map_page": 0
+      }
+    }
+  ]
+}

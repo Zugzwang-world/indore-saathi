@@ -1,0 +1,3166 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "size": "390x844",
+  "label": "phone",
+  "started": "2026-11-26T16:56:52.382Z",
+  "checks": [
+    {
+      "line": "1",
+      "id": "card within 2 s, problem in two lines, Next button",
+      "status": "pass",
+      "detail": {
+        "ms_to_card_and_next": 987,
+        "card": "स Indore Saathi Start over Chapter 1 of 6 Every complaint goes into a private chat हर शिकायत एक अलग चैट में Complaints go into private one-to-one chats, so nobody sees the city’s picture. And nothing is learned for the next event. Indore’s own WhatsApp complaint bot works this way: each report goes into a private chat. Indore Mu"
+      },
+      "owner": null
+    },
+    {
+      "line": "1",
+      "id": "map behind the card shows simulated pins drawn hollow",
+      "status": "pass",
+      "detail": {
+        "sim_pins": 52,
+        "first_appeared_ms": 2183,
+        "dot": {
+          "bg": "rgba(255, 255, 255, 0.82)",
+          "border": "rgb(183, 121, 31) 3px solid"
+        }
+      },
+      "owner": null
+    },
+    {
+      "line": "1",
+      "id": "map is tilted",
+      "status": "info",
+      "detail": {
+        "note": "estimated from marker spacing, not read from the camera; judged by the screenshot t1-map-settled-5s",
+        "tilt": {
+          "matched_pins": 42,
+          "px_per_m_east": 0.0186,
+          "px_per_m_south": 0.0689,
+          "ratio_ns_over_ew": 3.7,
+          "est_pitch_deg": 0
+        }
+      },
+      "owner": null
+    },
+    {
+      "line": "2",
+      "id": "the Saathi chat opens (phone: full screen until the first pin)",
+      "status": "pass",
+      "detail": {
+        "chat": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 844,
+          "vis": true
+        },
+        "map": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 844,
+          "vis": true
+        }
+      },
+      "owner": null
+    },
+    {
+      "line": "2",
+      "id": "a suggested line is offered; the first one is the Hinglish n01 text",
+      "status": "pass",
+      "detail": [
+        "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain",
+        "The road to the BCC parking is dark, the street lights are off",
+        "पलासिया चौराहे पर बड़ा गड्ढा है, गाड़ियाँ फँस रही हैं"
+      ],
+      "owner": null
+    },
+    {
+      "line": "2",
+      "id": "tapped line: filler at once (\"Haan ji, sun liya...\")",
+      "status": "deferred",
+      "detail": "deferred to after 00:00 IST (voice). A tapped line is a typed turn, so no filler: filler_playing=null",
+      "owner": null
+    },
+    {
+      "line": "2",
+      "id": "tapped line: the reply plays within about 5 s in the same language",
+      "status": "deferred",
+      "detail": "deferred to after 00:00 IST (voice). Reply text in the chat after 2835 ms; pin card after 2283 ms; reply text: Shukriya, maine Brilliant Convention Centre ke food court ke paas bhare dustbin ki baat map par daal di hai.10:27 PM",
+      "owner": null
+    },
+    {
+      "line": "2",
+      "id": "the reply came in text, in the language of the report (Hinglish)",
+      "status": "pass",
+      "detail": {
+        "card": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. Show it on the map",
+        "reply": "Shukriya, maine Brilliant Convention Centre ke food court ke paas bhare dustbin ki baat map par daal di hai.10:27 PM"
+      },
+      "owner": null
+    },
+    {
+      "line": "3",
+      "id": "the new pin is on the map at the food court, in the garbage colour",
+      "status": "pass",
+      "detail": {
+        "api_pin": [
+          {
+            "place": "BCC Food Court",
+            "lat": 22.763045,
+            "lon": 75.882655,
+            "count": 1,
+            "status": "open"
+          }
+        ],
+        "metres_from_food_court_centre": 10,
+        "dom": {
+          "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+          "bg": "rgb(183, 121, 31)",
+          "border": "rgb(255, 255, 255)"
+        },
+        "expected_colour": "rgb(183, 121, 31)"
+      },
+      "owner": null
+    },
+    {
+      "line": "4",
+      "id": "Watch: the pin count goes 1, 2, 3, 4 on one pin",
+      "status": "pass",
+      "detail": {
+        "counter_series": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "live_food_court_garbage_pins_in_sandbox": 1,
+        "count": 4,
+        "dom_garbage_pin_counts": [
+          4
+        ]
+      },
+      "owner": null
+    },
+    {
+      "line": "4",
+      "id": "caption says merging is code: same kind, within 120 metres and 12 hours",
+      "status": "pass",
+      "detail": "स Indore Saathi Start over Chapter 3 of 6 Watch the map merge एक जगह, एक पिन 4 reports on this one pin चार रिपोर्ट, एक पिन test note Hindi Joined, now 2 test note English Joined, now 3 test note Hinglish Joined, now 4 Merging is code, not AI. Same kind, within 120 m and 12 hours: a report joins the pin, and the pin’s count goes up. 4 reports, one pin. An official sees one problem with its count, n",
+      "owner": null
+    },
+    {
+      "line": "5-9",
+      "id": "tour chapter 4 (and 5) built inside the tour",
+      "status": "fail",
+      "detail": {
+        "chapter4_card": "स Indore Saathi Start over Chapter 4 of 6 You’re the official अब आप अधिकारी हैं Next: the officials’ view. You assign the merged pin to a team, close it with a sample photo, and your own chat shows Fixed with that photo. This chapter joins the tour in the next",
+        "note": "lines 5 to 9 walked on /official and /memory with room=demo as the charter says"
+      },
+      "owner": "UI-2 (/tour chapters 4 and 5, expected in wave 2)"
+    },
+    {
+      "line": "always",
+      "id": "the tour never wrote to demo or city",
+      "status": "pass",
+      "detail": {
+        "post_rooms": [
+          "t-8sb7d9"
+        ],
+        "all_rooms_seen_in_requests": [
+          "t-8sb7d9"
+        ],
+        "demo_before_after": [
+          "a2578c9a6c",
+          "a2578c9a6c"
+        ],
+        "city_before_after": [
+          "f3a2147504",
+          "f3a2147504"
+        ],
+        "post_count": 5
+      },
+      "owner": null
+    },
+    {
+      "line": "G1",
+      "id": "n01 typed: pin card says first to report, garbage at BCC Food Court",
+      "status": "pass",
+      "detail": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. See it on the live map",
+      "owner": null
+    },
+    {
+      "line": "G1",
+      "id": "n01 typed: server holds one live food-court garbage pin, count 1",
+      "status": "pass",
+      "detail": [
+        {
+          "place": "BCC Food Court",
+          "count": 1
+        }
+      ],
+      "owner": null
+    },
+    {
+      "line": "G1",
+      "id": "n01: a Hindi filler plays at once",
+      "status": "deferred",
+      "detail": "deferred to after 00:00 IST (voice). Typed turn, filler_playing=null",
+      "owner": null
+    },
+    {
+      "line": "G1",
+      "id": "n01: the spoken reply starts within about 5 s",
+      "status": "deferred",
+      "detail": "deferred to after 00:00 IST (voice). Typed: pin card after 2173 ms, reply text after 2734 ms, done after 2804 ms",
+      "owner": null
+    },
+    {
+      "line": "G2",
+      "id": "second tab, opened before n02, shows the live food-court garbage pin at count 1",
+      "status": "pass",
+      "detail": {
+        "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+        "count": 1,
+        "cls": "pin s-open live grouped"
+      },
+      "owner": null
+    },
+    {
+      "line": "G1",
+      "id": "n02 typed: the card says 2 people reported this",
+      "status": "pass",
+      "detail": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the food court at Brilliant Convention Centre 2 people reported this. Yours joined the same pin. See it on the live map",
+      "owner": null
+    },
+    {
+      "line": "G1",
+      "id": "n02 typed: one live food-court garbage pin, count 2 (merged, not a second pin)",
+      "status": "pass",
+      "detail": {
+        "food": [
+          2
+        ],
+        "live_total": 1
+      },
+      "owner": null
+    },
+    {
+      "line": "G2",
+      "id": "the badge goes 1 to 2 on the second tab within a few seconds, without a reload",
+      "status": "pass",
+      "detail": {
+        "count2_ms_after_send": 3082,
+        "token_same": true
+      },
+      "owner": null
+    },
+    {
+      "line": "G2",
+      "id": "the live pin is filled (not a hollow simulated ring), topmost, readable",
+      "status": "pass",
+      "detail": {
+        "live": {
+          "cls": "pin s-open live grouped",
+          "bg": "rgb(183, 121, 31)",
+          "border": "rgb(255, 255, 255) 2px solid"
+        },
+        "simulated_for_contrast": {
+          "cls": "pin s-open sim grouped",
+          "bg": "rgba(255, 255, 255, 0.82)",
+          "border": "rgb(183, 121, 31) 3px solid"
+        }
+      },
+      "owner": null
+    },
+    {
+      "line": "G2",
+      "id": "the pin dot is the element on top at its centre (not covered by another marker)",
+      "status": "pass",
+      "detail": {
+        "tag": "svg",
+        "cls": "[object SVGAnimatedString]",
+        "inPin": true,
+        "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 2 people reported this. Open."
+      },
+      "owner": null
+    },
+    {
+      "line": "G3",
+      "id": "/how: the last turn lists understand, scrub, place, merge, store, reply, each with model and ms",
+      "status": "pass",
+      "detail": {
+        "steps": "understand:claude-sonnet-5-5:effort medium:1.92 s | scrub:code, no model::0 ms | place:code, no model::1 ms | merge:code, no model::0 ms | store:code, no model::35 ms | reply:claude-sonnet-5-5:effort low:2.41 s | voice:eleven_v4_turbo::failed 0 ms | cap:code, no model::0 ms",
+        "missing": []
+      },
+      "owner": null
+    },
+    {
+      "line": "G3",
+      "id": "/how: transcribe and voice steps",
+      "status": "deferred",
+      "detail": "deferred to after 00:00 IST (voice). Steps present: understand, scrub, place, merge, store, reply, voice, cap",
+      "owner": null
+    },
+    {
+      "line": "G3",
+      "id": "/how: time to pin shown",
+      "status": "pass",
+      "detail": "The pin was on the map 2.31 s after Saathi got the message.",
+      "owner": null
+    },
+    {
+      "line": "5",
+      "id": "the dashboard opens with the queue, the merged garbage pin (2 reports, live) at the top",
+      "status": "pass",
+      "detail": {
+        "first_card": "Dustbins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first 1 min ago 2 reports",
+        "top4": [
+          "Dustbins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first 1 min ago 2 reports",
+          "Road problem reported at Radisson Square Radisson Square, Ring Road Open first 2 days ago Urgent simulated 2 reports",
+          "Water problem reported at Bhawarkua Square Bhawarkua Square, Bhawarkua Assigned, Ward team (simulated) first 4 days ago Urgent simulated 2 reports",
+          "The Super Corridor stretch is pitch dark at night, vehicles are speeding. Super Corridor Open first 1 days ago Urgent simulated 1 report"
+        ]
+      },
+      "owner": null
+    },
+    {
+      "line": "5",
+      "id": "the plan card sits at the top of the queue, unasked",
+      "status": "pass",
+      "detail": "Ready before anyone asked Open the plan Plan for TiE Global Summit 2026 Demo Day 4 sweepers 1 patrol 2 volunteers",
+      "owner": null
+    },
+    {
+      "line": "5",
+      "id": "Assign: the team is prefilled (Sanitation) and pressing it assigns",
+      "status": "pass",
+      "detail": {
+        "team": "Sanitation",
+        "state": "Assigned to Sanitation at 22:29 today"
+      },
+      "owner": null
+    },
+    {
+      "line": "5",
+      "id": "the pin turns \"assigned\" on the map (dashboard map and /?room=demo, never reloaded)",
+      "status": "pass",
+      "detail": {
+        "dashboard_markers": 6,
+        "public_map_ms_after_press": 1491
+      },
+      "owner": null
+    },
+    {
+      "line": "6",
+      "id": "Close with \"Use sample photo\" and a note: the pin turns closed (dashboard and public map)",
+      "status": "pass",
+      "detail": {
+        "state": "Assigned to Sanitation at 22:29 today Closed as fixed at 22:29 today: Bins emptied and the area swept",
+        "notified": "",
+        "public_map_ms_after_press": 1723
+      },
+      "owner": null
+    },
+    {
+      "line": "6",
+      "id": "the photo shows on the dashboard",
+      "status": "pass",
+      "detail": {
+        "close_photo_imgs": 1
+      },
+      "owner": null
+    },
+    {
+      "line": "6",
+      "id": "that user's chat thread shows the closing notice with the official's photo (within one poll)",
+      "status": "fail",
+      "detail": {
+        "seen_in_open_chat_without_reload": true,
+        "ms_after_close": 31529,
+        "notice": "City team समस्या ठीक कर दी गई है: Bins emptied and the area swept 10:29 PM"
+      },
+      "owner": null
+    },
+    {
+      "line": "6",
+      "id": "the notice reads \"Fixed\" (the word the DEMO line names)",
+      "status": "fail",
+      "detail": {
+        "notice": "City team समस्या ठीक कर दी गई है: Bins emptied and the area swept 10:29 PM",
+        "hindi_notice_instead": true,
+        "why": "the notice language follows the latest report on the pin: n02 is Hindi, so the notice is Hindi (web/server/officials/notices.ts, noticeLang: en is English, everything else Hindi)"
+      },
+      "owner": "DEMO.md wording (Coordinator) or API-1 (notices)"
+    },
+    {
+      "line": "6",
+      "id": "the photo in the thread is a rounded thumbnail",
+      "status": "pass",
+      "detail": {
+        "w": 200,
+        "h": 150,
+        "radius_img": "0px",
+        "radius_wrap": "12px",
+        "natural": [
+          1280,
+          720
+        ],
+        "isDataOrUrl": "https://indore-saathi.vercel.a"
+      },
+      "owner": null
+    },
+    {
+      "line": "6",
+      "id": "/api/map?room=demo carries no photo, reporter or raw text (fetched and grepped; the pin summary is the AI summary, public by design)",
+      "status": "fail",
+      "detail": {
+        "pin_keys": [
+          "area",
+          "count",
+          "event_id",
+          "first_at",
+          "id",
+          "kind",
+          "last_at",
+          "lat",
+          "lon",
+          "place_name",
+          "simulated",
+          "status",
+          "summary",
+          "summary_hi"
+        ],
+        "grep_hits": []
+      },
+      "owner": null
+    },
+    {
+      "line": "7",
+      "id": "Ask \"What is urgent near the venue?\": the answer names open pins near the venue with counts",
+      "status": "pass",
+      "detail": {
+        "answer": "Nothing urgent is open near the Brilliant Convention Centre. Within 500 m there are 3 active pins, all simulated, all low urgency and all open. They are an event update, a general place problem, and TiE summit preparations blocking a lane near the convention centre."
+      },
+      "owner": null
+    },
+    {
+      "line": "7",
+      "id": "the tool calls are shown as chips (name, input, result summary)",
+      "status": "pass",
+      "detail": [
+        "list_pins(status: active, near_place_id: bcc, radius_m: 500) -> gave3 pins: Brilliant Convention Centre event (1), Brilliant Convention Centre place (1), …"
+      ],
+      "owner": null
+    },
+    {
+      "line": "7",
+      "id": "the model and effort are shown",
+      "status": "pass",
+      "detail": "claude-sonnet-5-5, effort high, 2.04 s Tools run in code; every number in the answer is checked against their results.",
+      "owner": null
+    },
+    {
+      "line": "8",
+      "id": "Replay: the past event's reports appear in time order with a clock",
+      "status": "pass",
+      "detail": {
+        "clock": "1080 to 1410 minutes of day",
+        "replay_reports": 68,
+        "markers_min_max": [
+          0,
+          17
+        ],
+        "samples": 79
+      },
+      "owner": null
+    },
+    {
+      "line": "8",
+      "id": "garbage bunches at the food court after 22:00",
+      "status": "pass",
+      "detail": {
+        "tally_last_sample_before_22": {
+          "clock": "21:57",
+          "n": 5
+        },
+        "tally_at_end": {
+          "clock": "23:30",
+          "n": 28
+        },
+        "hand_count_of_last_event_json": {
+          "n": 28,
+          "sweepers_for_all": 5,
+          "sweepers": 4,
+          "busiest_2h_from": {
+            "h": 22,
+            "n": 23
+          },
+          "after_22_ist": 23
+        }
+      },
+      "owner": null
+    },
+    {
+      "line": "9",
+      "id": "plan item: 4 extra sweepers at BCC Food Court from 22:00",
+      "status": "pass",
+      "detail": [
+        "4 4 Extra sweepers at BCC Food Court from 22:00",
+        "1 1 Lights checked on BCC Parking Road before the event; 1 patrol from 21:00",
+        "2 2 Volunteers at BCC Gate 2 from 18:00"
+      ],
+      "owner": null
+    },
+    {
+      "line": "9",
+      "id": "plan item: lights checked on BCC Parking Road, 1 patrol from 21:00",
+      "status": "pass",
+      "detail": [
+        "4 4 Extra sweepers at BCC Food Court from 22:00",
+        "1 1 Lights checked on BCC Parking Road before the event; 1 patrol from 21:00",
+        "2 2 Volunteers at BCC Gate 2 from 18:00"
+      ],
+      "owner": null
+    },
+    {
+      "line": "9",
+      "id": "plan item: 2 volunteers at BCC Gate 2 from 18:00",
+      "status": "pass",
+      "detail": [
+        "4 4 Extra sweepers at BCC Food Court from 22:00",
+        "1 1 Lights checked on BCC Parking Road before the event; 1 patrol from 21:00",
+        "2 2 Volunteers at BCC Gate 2 from 18:00"
+      ],
+      "owner": null
+    },
+    {
+      "line": "9",
+      "id": "each item shows the count it rests on and its rule",
+      "status": "pass",
+      "detail": [
+        "4: 23 garbage reports at BCC Food Court in the busiest 2-hour window, 22:00 to midnight | Rule: Rule: 1 sweeper per 6 reports, rounded up",
+        "1: 6 safety reports on BCC Parking Road, the first in the 21:00 hour | Rule: Rule: 3 or more → lights checked before the start, plus 1 patrol from the first report's hour",
+        "2: 10 crowd reports at BCC Gate 2, the peak in the 18:00 hour | Rule: Rule: 1 volunteer per 5 reports, rounded up"
+      ],
+      "owner": null
+    },
+    {
+      "line": "9",
+      "id": "the AI wording is shown with its tag (\"worded by AI, numbers counted in code\" or \"template\")",
+      "status": "pass",
+      "detail": {
+        "tag": "Worded by AI, numbers counted in code",
+        "model": "claude-sonnet-5-5, effort high, 8.39 s",
+        "wording": "For the TiE Global Summit 2026 Demo Day (simulated data) on 14 Dec 2026, put 4 extra sweepers at BCC Food Court from 22:00, because Indore Startup Night (simulated) had 23 garbage reports there in its busiest window. Have the lights checked on BCC Parking Road before the event and run 1 patrol from 21:00, since 6 safety reports came from that road. Place 2 volunteers at BCC Gate 2 from 18:00, as 1"
+      },
+      "owner": null
+    },
+    {
+      "line": "9",
+      "id": "plan numbers match a hand count of last-event.json (23 garbage in the busiest 2 hours from 22:00 -> 4, 6 safety -> lights plus 1 patrol, 10 crowd -> 2)",
+      "status": "pass",
+      "detail": {
+        "garbage_food_court": {
+          "n": 28,
+          "sweepers_for_all": 5,
+          "sweepers": 4,
+          "busiest_2h_from": {
+            "h": 22,
+            "n": 23
+          },
+          "after_22_ist": 23
+        },
+        "safety_parking_road": {
+          "n": 6,
+          "first_hour_ist": 21
+        },
+        "crowd_gate_2": {
+          "n": 10,
+          "volunteers": 2,
+          "peak_hour_ist": [
+            "18",
+            10
+          ]
+        }
+      },
+      "owner": null
+    },
+    {
+      "line": "9",
+      "id": "Accept: the plan shows accepted with the time, each item tagged accepted",
+      "status": "pass",
+      "detail": {
+        "text": "Accepted at 22:30 today",
+        "per_item_accepted_tags": 3,
+        "ms": 711,
+        "now_ist": "22:30"
+      },
+      "owner": null
+    }
+  ],
+  "issues": {
+    "console": [],
+    "failed": []
+  },
+  "sampleDataNote": [
+    {
+      "page": "tour-ch1",
+      "hit": null
+    },
+    {
+      "page": "tour-ch2",
+      "hit": null
+    },
+    {
+      "page": "tour-ch3",
+      "hit": null
+    },
+    {
+      "page": "chat-open",
+      "hit": null
+    },
+    {
+      "page": "map",
+      "hit": null
+    },
+    {
+      "page": "how",
+      "hit": null
+    },
+    {
+      "page": "official",
+      "hit": null
+    },
+    {
+      "page": "official-after-ask",
+      "hit": null
+    },
+    {
+      "page": "memory",
+      "hit": null
+    },
+    {
+      "page": "memory-after",
+      "hit": null
+    }
+  ],
+  "overflow": [
+    {
+      "page": "tour-ch1",
+      "sw": 390,
+      "bw": 390,
+      "iw": 390,
+      "over": false
+    },
+    {
+      "page": "tour-ch2",
+      "sw": 390,
+      "bw": 390,
+      "iw": 390,
+      "over": false
+    },
+    {
+      "page": "tour-ch3",
+      "sw": 390,
+      "bw": 390,
+      "iw": 390,
+      "over": false
+    },
+    {
+      "page": "tour-ch4",
+      "sw": 390,
+      "bw": 390,
+      "iw": 390,
+      "over": false
+    },
+    {
+      "page": "chat-open",
+      "sw": 390,
+      "bw": 390,
+      "iw": 390,
+      "over": false
+    },
+    {
+      "page": "map",
+      "sw": 1440,
+      "bw": 1440,
+      "iw": 1440,
+      "over": false
+    },
+    {
+      "page": "how",
+      "sw": 390,
+      "bw": 390,
+      "iw": 390,
+      "over": false
+    },
+    {
+      "page": "official",
+      "sw": 390,
+      "bw": 390,
+      "iw": 390,
+      "over": false
+    },
+    {
+      "page": "official-after-ask",
+      "sw": 390,
+      "bw": 390,
+      "iw": 390,
+      "over": false
+    },
+    {
+      "page": "memory",
+      "sw": 390,
+      "bw": 390,
+      "iw": 390,
+      "over": false
+    },
+    {
+      "page": "memory-after",
+      "sw": 390,
+      "bw": 390,
+      "iw": 390,
+      "over": false
+    }
+  ],
+  "hand_count": {
+    "garbage_food_court": {
+      "n": 28,
+      "sweepers_for_all": 5,
+      "sweepers": 4,
+      "busiest_2h_from": {
+        "h": 22,
+        "n": 23
+      },
+      "after_22_ist": 23
+    },
+    "safety_parking_road": {
+      "n": 6,
+      "first_hour_ist": 21
+    },
+    "crowd_gate_2": {
+      "n": 10,
+      "volunteers": 2,
+      "peak_hour_ist": [
+        "18",
+        10
+      ]
+    }
+  },
+  "spend_start": {
+    "anthropic": 2.7325,
+    "elevenlabs": 0.9995
+  },
+  "rooms": {
+    "tour": "t-8sb7d9"
+  },
+  "reset": {
+    "status": 200,
+    "body": {
+      "room": "demo",
+      "pins": 52,
+      "reports": 126,
+      "events": 2,
+      "skipped": 0
+    }
+  },
+  "snap_before_tour": {
+    "demo": {
+      "room": "demo",
+      "pins": 52,
+      "live": 0,
+      "sig": "a2578c9a6c"
+    },
+    "city": {
+      "room": "city",
+      "pins": 52,
+      "live": 0,
+      "sig": "f3a2147504"
+    }
+  },
+  "tour_room": "t-8sb7d9",
+  "tour_ch1": {
+    "ms_card": 987,
+    "ms_first_sim_pin": 2183,
+    "sim_pins": 52,
+    "sim_dot_style": {
+      "bg": "rgba(255, 255, 255, 0.82)",
+      "border": "rgb(183, 121, 31) 3px solid"
+    },
+    "tilt_estimate": {
+      "matched_pins": 42,
+      "px_per_m_east": 0.0186,
+      "px_per_m_south": 0.0689,
+      "ratio_ns_over_ew": 3.7,
+      "est_pitch_deg": 0
+    }
+  },
+  "tour_ch2": {
+    "boxes": {
+      "chat": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 844,
+        "vis": true
+      },
+      "map": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 844,
+        "vis": true
+      }
+    },
+    "suggestions": [
+      "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain",
+      "The road to the BCC parking is dark, the street lights are off",
+      "पलासिया चौराहे पर बड़ा गड्ढा है, गाड़ियाँ फँस रही हैं"
+    ],
+    "pin": {
+      "api": [
+        {
+          "place": "BCC Food Court",
+          "lat": 22.763045,
+          "lon": 75.882655,
+          "count": 1,
+          "status": "open"
+        }
+      ],
+      "metres_from_food_court_centre": 10,
+      "dom": {
+        "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+        "bg": "rgb(183, 121, 31)",
+        "border": "rgb(255, 255, 255)"
+      }
+    }
+  },
+  "tour_turn1": {
+    "heard": "",
+    "card": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. Show it on the map",
+    "last_bubble": "Shukriya, maine Brilliant Convention Centre ke food court ke paas bhare dustbin ki baat map par daal di hai.10:27 PM",
+    "from_send_ms": {
+      "typing_indicator": 271,
+      "filler_playing": null,
+      "pin_event": 2281,
+      "pin_card_in_dom": 2283,
+      "reply_event": 2808,
+      "reply_text_in_dom": 2835,
+      "audio_event_arrives": null,
+      "reply_audio_playing": null,
+      "done_event": 2944
+    },
+    "server_timings": {
+      "to_pin_ms": 1926,
+      "total_ms": 2422
+    },
+    "stream": [
+      {
+        "at": 268,
+        "type": "fetch-start"
+      },
+      {
+        "at": 366,
+        "type": "fetch-headers"
+      },
+      {
+        "at": 2033,
+        "type": "step",
+        "step": "understand",
+        "ms": 1612,
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "at": 2033,
+        "type": "step",
+        "step": "scrub",
+        "ms": 0
+      },
+      {
+        "at": 2033,
+        "type": "step",
+        "step": "place",
+        "ms": 0
+      },
+      {
+        "at": 2033,
+        "type": "step",
+        "step": "merge",
+        "ms": 0
+      },
+      {
+        "at": 2281,
+        "type": "step",
+        "step": "store",
+        "ms": 253
+      },
+      {
+        "at": 2281,
+        "type": "pin",
+        "count": 1,
+        "merged": false
+      },
+      {
+        "at": 2781,
+        "type": "step",
+        "step": "reply",
+        "ms": 2362,
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "at": 2808,
+        "type": "reply"
+      },
+      {
+        "at": 2808,
+        "type": "step",
+        "step": "voice",
+        "ms": 0,
+        "model": "eleven_v4_turbo"
+      },
+      {
+        "at": 2808,
+        "type": "step",
+        "step": "cap",
+        "ms": 0
+      },
+      {
+        "at": 2808,
+        "type": "cap"
+      },
+      {
+        "at": 2944,
+        "type": "done"
+      },
+      {
+        "at": 2944,
+        "type": "stream-closed"
+      }
+    ],
+    "saathi_bubbles": [
+      "Reading your message",
+      "Shukriya, maine Brilliant Convention Centre ke food court ke paas bhare dustbin ki baat map par daal di hai. 10:27 PM"
+    ]
+  },
+  "tour_ch3": {
+    "count_series": [
+      {
+        "at_ms": 59,
+        "n": "1"
+      },
+      {
+        "at_ms": 2922,
+        "n": "2"
+      },
+      {
+        "at_ms": 4759,
+        "n": "3"
+      },
+      {
+        "at_ms": 5600,
+        "n": "4"
+      }
+    ],
+    "api_food_pins": [
+      {
+        "count": 4,
+        "status": "open"
+      }
+    ],
+    "dom_garbage_pins": [
+      4
+    ],
+    "caption": "स Indore Saathi Start over Chapter 3 of 6 Watch the map merge एक जगह, एक पिन 4 reports on this one pin चार रिपोर्ट, एक पिन test note Hindi Joined, now 2 test note English Joined, now 3 test note Hinglish Joined, now 4 Merging is code, not AI. Same kind, within 120 m and 12 hours: a report joins the pin, and the pin’s count goes up. 4 reports, one pin. An official sees one problem with its count, not 4 separate messages. Back Next Skip"
+  },
+  "tour_ch4": "स Indore Saathi Start over Chapter 4 of 6 You’re the official अब आप अधिकारी हैं Next: the officials’ view. You assign the merged pin to a team, close it with a sample photo, and your own chat shows Fixed with that photo. This chapter joins the tour in the next build. Meanwhile the dashboard opens on your sandbox: Open the officials’ view of your sandbox Back Next Skip",
+  "snap_after_tour": {
+    "demo": {
+      "room": "demo",
+      "pins": 52,
+      "live": 0,
+      "sig": "a2578c9a6c"
+    },
+    "city": {
+      "room": "city",
+      "pins": 52,
+      "live": 0,
+      "sig": "f3a2147504"
+    }
+  },
+  "tour_requests": {
+    "posts": [
+      "POST /api/reset room=t-8sb7d9",
+      "POST /api/turn room=t-8sb7d9",
+      "POST /api/turn room=t-8sb7d9",
+      "POST /api/turn room=t-8sb7d9",
+      "POST /api/turn room=t-8sb7d9"
+    ],
+    "rooms_touched": [
+      "t-8sb7d9"
+    ],
+    "post_count": 5
+  },
+  "chat_load_ms": 1072,
+  "n01": {
+    "heard": "",
+    "card": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. See it on the live map",
+    "last_bubble": "Dhanyavaad, aapki shikayat Brilliant Convention Centre ke paas bhare dustbin ke liye map par pehli baar darj ho gayi hai. 10:27 PM",
+    "from_send_ms": {
+      "typing_indicator": 17,
+      "filler_playing": null,
+      "pin_event": 2171,
+      "pin_card_in_dom": 2173,
+      "reply_event": 2732,
+      "reply_text_in_dom": 2734,
+      "audio_event_arrives": null,
+      "reply_audio_playing": null,
+      "done_event": 2804
+    },
+    "server_timings": {
+      "to_pin_ms": 2096,
+      "total_ms": 2651
+    },
+    "stream": [
+      {
+        "at": 8,
+        "type": "fetch-start"
+      },
+      {
+        "at": 68,
+        "type": "fetch-headers"
+      },
+      {
+        "at": 2122,
+        "type": "step",
+        "step": "understand",
+        "ms": 2027,
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "at": 2137,
+        "type": "step",
+        "step": "scrub",
+        "ms": 0
+      },
+      {
+        "at": 2137,
+        "type": "step",
+        "step": "place",
+        "ms": 1
+      },
+      {
+        "at": 2137,
+        "type": "step",
+        "step": "merge",
+        "ms": 0
+      },
+      {
+        "at": 2162,
+        "type": "step",
+        "step": "store",
+        "ms": 41
+      },
+      {
+        "at": 2171,
+        "type": "pin",
+        "count": 1,
+        "merged": false
+      },
+      {
+        "at": 2719,
+        "type": "step",
+        "step": "reply",
+        "ms": 2624,
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "at": 2732,
+        "type": "reply"
+      },
+      {
+        "at": 2732,
+        "type": "step",
+        "step": "voice",
+        "ms": 0,
+        "model": "eleven_v4_turbo"
+      },
+      {
+        "at": 2732,
+        "type": "step",
+        "step": "cap",
+        "ms": 0
+      },
+      {
+        "at": 2732,
+        "type": "cap"
+      },
+      {
+        "at": 2804,
+        "type": "done"
+      },
+      {
+        "at": 2804,
+        "type": "stream-closed"
+      }
+    ],
+    "saathi_bubbles": [
+      "Reading your message",
+      "Dhanyavaad, aapki shikayat Brilliant Convention Centre ke paas bhare dustbin ke liye map par pehli baar darj ho gayi hai. 10:27 PM"
+    ]
+  },
+  "map_after_n01": {
+    "room": "demo",
+    "pins": [
+      {
+        "id": "p_0hnp8c1a",
+        "kind": "garbage",
+        "lat": 22.763055,
+        "lon": 75.882748,
+        "place_name": "BCC Food Court",
+        "summary": "Dustbins overflowing near the food court at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-11-26T16:57:50.664Z",
+        "last_at": "2026-11-26T16:57:50.664Z",
+        "status": "open",
+        "simulated": false,
+        "area": "Vijay Nagar",
+        "summary_hi": "ब्रिलियंट कन्वेंशन सेंटर के फूड कोर्ट के पास डस्टबिन भरकर उफन रहे हैं"
+      },
+      {
+        "id": "p_csfm1uqc",
+        "kind": "garbage",
+        "lat": 22.717885,
+        "lon": 75.851843,
+        "place_name": "Sarafa Bazaar",
+        "summary": "Garbage reported at Sarafa Bazaar",
+        "count": 4,
+        "first_at": "2026-11-25T17:50:00.000Z",
+        "last_at": "2026-11-25T23:40:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Old City"
+      },
+      {
+        "id": "p_bh1lurp2",
+        "kind": "safety",
+        "lat": 22.760046,
+        "lon": 75.808721,
+        "place_name": "Super Corridor",
+        "summary": "The Super Corridor stretch is pitch dark at night, vehicles are speeding.",
+        "count": 1,
+        "first_at": "2026-11-25T16:45:00.000Z",
+        "last_at": "2026-11-25T16:45:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Super Corridor"
+      },
+      {
+        "id": "p_imtorovt",
+        "kind": "safety",
+        "lat": 22.750655,
+        "lon": 75.891999,
+        "place_name": "Meghdoot Garden",
+        "summary": "Safety concern reported at Meghdoot Garden",
+        "count": 1,
+        "first_at": "2026-11-25T15:30:00.000Z",
+        "last_at": "2026-11-25T15:30:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "मेघदूत गार्डन के पास रात में अंधेरा रहता है, लड़के बाइक से स्टंट करते हैं।"
+      },
+      {
+        "id": "p_hbfoshqr",
+        "kind": "safety",
+        "lat": 22.670183,
+        "lon": 75.832265,
+        "place_name": "Rajendra Nagar",
+        "summary": "Streetlights have been out in Rajendra Nagar for days; it is very dark at night.",
+        "count": 1,
+        "first_at": "2026-11-25T14:50:00.000Z",
+        "last_at": "2026-11-25T14:50:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vaishali Nagar"
+      },
+      {
+        "id": "p_hdk8svub",
+        "kind": "crowd",
+        "lat": 22.731084,
+        "lon": 75.907962,
+        "place_name": "Khajrana Ganesh Temple",
+        "summary": "Crowding reported at Khajrana Ganesh Temple",
+        "count": 2,
+        "first_at": "2026-11-25T12:45:00.000Z",
+        "last_at": "2026-11-25T13:15:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Khajrana",
+        "summary_hi": "बुधवार को खजराना गणेश मंदिर पर बहुत भीड़ थी, दर्शन की लाइन सड़क तक आ गई।"
+      },
+      {
+        "id": "p_fpmn2aoo",
+        "kind": "road",
+        "lat": 22.721567,
+        "lon": 75.878605,
+        "place_name": "Treasure Island Mall",
+        "summary": "Traffic stuck outside Treasure Island, no one managing the signal.",
+        "count": 1,
+        "first_at": "2026-11-25T13:00:00.000Z",
+        "last_at": "2026-11-25T13:00:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "MG Road"
+      },
+      {
+        "id": "p_ioy8ra8w",
+        "kind": "event",
+        "lat": 22.724062,
+        "lon": 75.879437,
+        "place_name": "Holkar Stadium",
+        "summary": "Is there a match at Holkar Stadium this weekend? Roads around it will need extra traffic police.",
+        "count": 1,
+        "first_at": "2026-11-25T10:30:00.000Z",
+        "last_at": "2026-11-25T10:30:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Race Course Road"
+      },
+      {
+        "id": "p_32z2yast",
+        "kind": "event",
+        "lat": 22.762635,
+        "lon": 75.882018,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Event update at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-11-25T10:00:00.000Z",
+        "last_at": "2026-11-25T10:00:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar"
+      },
+      {
+        "id": "p_u0ntrlez",
+        "kind": "road",
+        "lat": 22.749511,
+        "lon": 75.903426,
+        "place_name": "Radisson Square",
+        "summary": "Road problem reported at Radisson Square",
+        "count": 2,
+        "first_at": "2026-11-25T03:20:00.000Z",
+        "last_at": "2026-11-25T07:40:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Ring Road",
+        "summary_hi": "रेडिसन चौराहे पर रोड बीच में टूटी हुई है, गाड़ियाँ धीमी चल रही हैं।"
+      },
+      {
+        "id": "p_tp9so7y9",
+        "kind": "road",
+        "lat": 22.751345,
+        "lon": 75.895429,
+        "place_name": "Vijay Nagar Square",
+        "summary": "Road problem reported at Vijay Nagar Square",
+        "count": 2,
+        "first_at": "2026-11-25T03:10:00.000Z",
+        "last_at": "2026-11-25T06:40:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar"
+      },
+      {
+        "id": "p_6z63zh67",
+        "kind": "place",
+        "lat": 22.762631,
+        "lon": 75.882025,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Problem at this place at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-11-25T05:40:00.000Z",
+        "last_at": "2026-11-25T05:40:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar"
+      },
+      {
+        "id": "p_8lz4hcat",
+        "kind": "water",
+        "lat": 22.733434,
+        "lon": 75.889981,
+        "place_name": "LIG Square",
+        "summary": "Drain overflowing at LIG square, dirty water on the road.",
+        "count": 2,
+        "first_at": "2026-11-25T04:40:00.000Z",
+        "last_at": "2026-11-25T05:30:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "LIG Colony"
+      },
+      {
+        "id": "p_nvvqqhyk",
+        "kind": "garbage",
+        "lat": 22.719958,
+        "lon": 75.905983,
+        "place_name": "Bengali Square",
+        "summary": "Garbage reported at Bengali Square",
+        "count": 2,
+        "first_at": "2026-11-25T02:35:00.000Z",
+        "last_at": "2026-11-25T04:15:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Bengali Colony",
+        "summary_hi": "बंगाली चौराहे पर कचरे का ढेर लगा है।"
+      },
+      {
+        "id": "p_xi7j4xgk",
+        "kind": "road",
+        "lat": 22.723718,
+        "lon": 75.886721,
+        "place_name": "Palasia Square",
+        "summary": "Road problem reported at Palasia Square",
+        "count": 3,
+        "first_at": "2026-11-23T12:15:00.000Z",
+        "last_at": "2026-11-25T03:45:00.000Z",
+        "status": "assigned",
+        "simulated": true,
+        "area": "Palasia",
+        "summary_hi": "पलासिया चौराहे पर सड़क में बड़ा गड्ढा हो गया है, दोपहिया गाड़ियाँ गिर रही हैं।"
+      },
+      {
+        "id": "p_qs2rfv5p",
+        "kind": "garbage",
+        "lat": 22.71717,
+        "lon": 75.868229,
+        "place_name": "Indore Junction Railway Station",
+        "summary": "Garbage reported at Indore Junction Railway Station",
+        "count": 2,
+        "first_at": "2026-11-25T01:30:00.000Z",
+        "last_at": "2026-11-25T02:50:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Chhoti Gwaltoli",
+        "summary_hi": "इंदौर जंक्शन के बाहर कचरा फैला हुआ है।"
+      },
+      {
+        "id": "p_phorwg90",
+        "kind": "water",
+        "lat": 22.751263,
+        "lon": 75.895366,
+        "place_name": "Vijay Nagar Square",
+        "summary": "Water problem reported at Vijay Nagar Square",
+        "count": 1,
+        "first_at": "2026-11-25T01:20:00.000Z",
+        "last_at": "2026-11-25T01:20:00.000Z",
+        "status": "assigned",
+        "simulated": true,
+        "area": "Vijay Nagar"
+      },
+      {
+        "id": "p_jnapiyzy",
+        "kind": "crowd",
+        "lat": 22.718046,
+        "lon": 75.851701,
+        "place_name": "Sarafa Bazaar",
+        "summary": "Very crowded at Sarafa tonight, hard to walk.",
+        "count": 2,
+        "first_at": "2026-11-24T17:00:00.000Z",
+        "last_at": "2026-11-24T17:20:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Old City"
+      },
+      {
+        "id": "p_mkhqj5dd",
+        "kind": "safety",
+        "lat": 22.760459,
+        "lon": 75.808322,
+        "place_name": "Super Corridor",
+        "summary": "Safety concern reported at Super Corridor",
+        "count": 1,
+        "first_at": "2026-11-24T16:20:00.000Z",
+        "last_at": "2026-11-24T16:20:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Super Corridor"
+      },
+      {
+        "id": "p_l92p845t",
+        "kind": "safety",
+        "lat": 22.751292,
+        "lon": 75.895381,
+        "place_name": "Vijay Nagar Square",
+        "summary": "Safety concern reported at Vijay Nagar Square",
+        "count": 1,
+        "first_at": "2026-11-24T16:00:00.000Z",
+        "last_at": "2026-11-24T16:00:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "विजय नगर चौराहे पर सिग्नल की लाइट बंद है, हादसे का डर है।"
+      },
+      {
+        "id": "p_zq3reyyh",
+        "kind": "safety",
+        "lat": 22.670301,
+        "lon": 75.832606,
+        "place_name": "Rajendra Nagar",
+        "summary": "Safety concern reported at Rajendra Nagar",
+        "count": 1,
+        "first_at": "2026-11-24T15:15:00.000Z",
+        "last_at": "2026-11-24T15:15:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vaishali Nagar"
+      },
+      {
+        "id": "p_01hsxu28",
+        "kind": "safety",
+        "lat": 22.723795,
+        "lon": 75.886962,
+        "place_name": "Palasia Square",
+        "summary": "Safety concern reported at Palasia Square",
+        "count": 1,
+        "first_at": "2026-11-24T14:40:00.000Z",
+        "last_at": "2026-11-24T14:40:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Palasia"
+      },
+      {
+        "id": "p_qziofym7",
+        "kind": "crowd",
+        "lat": 22.717224,
+        "lon": 75.868668,
+        "place_name": "Indore Junction Railway Station",
+        "summary": "Crowding reported at Indore Junction Railway Station",
+        "count": 2,
+        "first_at": "2026-11-24T12:30:00.000Z",
+        "last_at": "2026-11-24T13:10:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Chhoti Gwaltoli"
+      },
+      {
+        "id": "p_n2bnujh6",
+        "kind": "place",
+        "lat": 22.702801,
+        "lon": 75.84705,
+        "place_name": "Lal Bagh Palace",
+        "summary": "Lal Bagh Palace gardens need more benches and drinking water for visitors.",
+        "count": 1,
+        "first_at": "2026-11-24T09:30:00.000Z",
+        "last_at": "2026-11-24T09:30:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Lal Bagh"
+      },
+      {
+        "id": "p_rhdliy5m",
+        "kind": "road",
+        "lat": 22.69249,
+        "lon": 75.86782,
+        "place_name": "Bhawarkua Square",
+        "summary": "Road problem reported at Bhawarkua Square",
+        "count": 2,
+        "first_at": "2026-11-24T03:30:00.000Z",
+        "last_at": "2026-11-24T08:50:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Bhawarkua"
+      },
+      {
+        "id": "p_twpps9hv",
+        "kind": "place",
+        "lat": 22.720763,
+        "lon": 75.803708,
+        "place_name": "Devi Ahilya Bai Holkar Airport",
+        "summary": "No signboard at the airport exit pointing to the taxi and bus stand.",
+        "count": 1,
+        "first_at": "2026-11-24T07:35:00.000Z",
+        "last_at": "2026-11-24T07:35:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Airport Road"
+      },
+      {
+        "id": "p_u73pnhlt",
+        "kind": "event",
+        "lat": 22.762932,
+        "lon": 75.882349,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Preparations for the TiE summit are blocking one lane near the convention centre.",
+        "count": 1,
+        "first_at": "2026-11-24T06:30:00.000Z",
+        "last_at": "2026-11-24T06:30:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar"
+      },
+      {
+        "id": "p_5rxqcj84",
+        "kind": "garbage",
+        "lat": 22.717844,
+        "lon": 75.854832,
+        "place_name": "Rajwada",
+        "summary": "Garbage reported at Rajwada",
+        "count": 3,
+        "first_at": "2026-11-24T02:40:00.000Z",
+        "last_at": "2026-11-24T06:10:00.000Z",
+        "status": "assigned",
+        "simulated": true,
+        "area": "Old City",
+        "summary_hi": "राजवाड़ा के पीछे वाली गली में कचरे का ढेर पड़ा है।"
+      },
+      {
+        "id": "p_62brfxnu",
+        "kind": "garbage",
+        "lat": 22.74369,
+        "lon": 75.894325,
+        "place_name": "C21 Mall",
+        "summary": "Garbage reported at C21 Mall",
+        "count": 1,
+        "first_at": "2026-11-24T03:00:00.000Z",
+        "last_at": "2026-11-24T03:00:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "सी21 मॉल के पीछे कचरा जल रहा है, धुआँ फैल रहा है।"
+      },
+      {
+        "id": "p_2uqp3en4",
+        "kind": "garbage",
+        "lat": 22.723373,
+        "lon": 75.884616,
+        "place_name": "56 Dukan",
+        "summary": "Garbage reported at 56 Dukan",
+        "count": 3,
+        "first_at": "2026-11-23T17:00:00.000Z",
+        "last_at": "2026-11-23T18:00:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Palasia"
+      },
+      {
+        "id": "p_1jcp4z9i",
+        "kind": "safety",
+        "lat": 22.716745,
+        "lon": 75.868632,
+        "place_name": "Indore Junction Railway Station",
+        "summary": "Safety concern reported at Indore Junction Railway Station",
+        "count": 1,
+        "first_at": "2026-11-23T16:10:00.000Z",
+        "last_at": "2026-11-23T16:10:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Chhoti Gwaltoli"
+      },
+      {
+        "id": "p_zxjoet7f",
+        "kind": "crowd",
+        "lat": 22.717852,
+        "lon": 75.854845,
+        "place_name": "Rajwada",
+        "summary": "Crowding reported at Rajwada",
+        "count": 2,
+        "first_at": "2026-11-23T13:30:00.000Z",
+        "last_at": "2026-11-23T14:00:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Old City"
+      },
+      {
+        "id": "p_7k6n24t4",
+        "kind": "road",
+        "lat": 22.719429,
+        "lon": 75.848563,
+        "place_name": "MG Road",
+        "summary": "MG Road is dug up and left open, traffic is crawling.",
+        "count": 2,
+        "first_at": "2026-11-23T05:45:00.000Z",
+        "last_at": "2026-11-23T11:10:00.000Z",
+        "status": "assigned",
+        "simulated": true,
+        "area": "Central Indore"
+      },
+      {
+        "id": "p_8vkodndi",
+        "kind": "road",
+        "lat": 22.760021,
+        "lon": 75.808763,
+        "place_name": "Super Corridor",
+        "summary": "Road problem reported at Super Corridor",
+        "count": 1,
+        "first_at": "2026-11-23T05:00:00.000Z",
+        "last_at": "2026-11-23T05:00:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Super Corridor",
+        "summary_hi": "सुपर कॉरिडोर पर डिवाइडर टूटा पड़ा है।"
+      },
+      {
+        "id": "p_4nzm9ate",
+        "kind": "garbage",
+        "lat": 22.731209,
+        "lon": 75.908128,
+        "place_name": "Khajrana Ganesh Temple",
+        "summary": "Garbage reported at Khajrana Ganesh Temple",
+        "count": 3,
+        "first_at": "2026-11-23T02:00:00.000Z",
+        "last_at": "2026-11-23T03:30:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Khajrana",
+        "summary_hi": "खजराना गणेश मंदिर के बाहर फूल और प्रसाद का कचरा पड़ा है।"
+      },
+      {
+        "id": "p_5ydnglrq",
+        "kind": "water",
+        "lat": 22.692634,
+        "lon": 75.867661,
+        "place_name": "Bhawarkua Square",
+        "summary": "Water problem reported at Bhawarkua Square",
+        "count": 2,
+        "first_at": "2026-11-23T01:10:00.000Z",
+        "last_at": "2026-11-23T03:00:00.000Z",
+        "status": "assigned",
+        "simulated": true,
+        "area": "Bhawarkua"
+      },
+      {
+        "id": "p_jpo5aerp",
+        "kind": "garbage",
+        "lat": 22.763008,
+        "lon": 75.882755,
+        "place_name": "BCC Food Court",
+        "summary": "Garbage reported at BCC Food Court",
+        "count": 28,
+        "first_at": "2026-10-22T14:45:00.000Z",
+        "last_at": "2026-10-22T17:58:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_cysv1cpz",
+        "kind": "safety",
+        "lat": 22.750973,
+        "lon": 75.895143,
+        "place_name": "Vijay Nagar Square",
+        "summary": "Safety concern reported at Vijay Nagar Square",
+        "count": 2,
+        "first_at": "2026-10-22T13:00:00.000Z",
+        "last_at": "2026-10-22T17:40:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_0r54xkou",
+        "kind": "other",
+        "lat": 22.762438,
+        "lon": 75.881969,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Report at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-10-22T17:35:00.000Z",
+        "last_at": "2026-10-22T17:35:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "बाहर ऑटो वाले ज़्यादा किराया माँग रहे हैं, कोई प्रीपेड स्टैंड लगवाइए।",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_ty35kp9l",
+        "kind": "safety",
+        "lat": 22.761834,
+        "lon": 75.881933,
+        "place_name": "BCC Parking Road",
+        "summary": "Safety concern reported at BCC Parking Road",
+        "count": 6,
+        "first_at": "2026-10-22T16:08:00.000Z",
+        "last_at": "2026-10-22T17:14:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "पार्किंग वाली रोड पर बिल्कुल अंधेरा है, कुछ दिखाई नहीं देता, लाइट लगवाइए।",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_7czki906",
+        "kind": "garbage",
+        "lat": 22.761968,
+        "lon": 75.882005,
+        "place_name": "BCC Parking Road",
+        "summary": "Garbage reported at BCC Parking Road",
+        "count": 2,
+        "first_at": "2026-10-22T17:11:00.000Z",
+        "last_at": "2026-10-22T17:13:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_gtv6tai3",
+        "kind": "crowd",
+        "lat": 22.763078,
+        "lon": 75.882725,
+        "place_name": "BCC Food Court",
+        "summary": "Crowding reported at BCC Food Court",
+        "count": 2,
+        "first_at": "2026-10-22T16:50:00.000Z",
+        "last_at": "2026-10-22T16:51:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_of43xhsa",
+        "kind": "other",
+        "lat": 22.762354,
+        "lon": 75.882125,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Report at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-10-22T16:10:00.000Z",
+        "last_at": "2026-10-22T16:10:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_lbh6orqb",
+        "kind": "water",
+        "lat": 22.762584,
+        "lon": 75.882211,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Water problem reported at Brilliant Convention Centre",
+        "count": 4,
+        "first_at": "2026-10-22T14:20:00.000Z",
+        "last_at": "2026-10-22T16:00:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_26h9bl3n",
+        "kind": "road",
+        "lat": 22.762059,
+        "lon": 75.881916,
+        "place_name": "BCC Parking Road",
+        "summary": "There is a big pothole on the road to the parking, two bikes almost fell.",
+        "count": 2,
+        "first_at": "2026-10-22T13:35:00.000Z",
+        "last_at": "2026-10-22T15:50:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_snp5xeua",
+        "kind": "event",
+        "lat": 22.762359,
+        "lon": 75.882051,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Event update at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-10-22T15:45:00.000Z",
+        "last_at": "2026-10-22T15:45:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_nx962w8b",
+        "kind": "event",
+        "lat": 22.762591,
+        "lon": 75.882227,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Event update at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-10-22T15:10:00.000Z",
+        "last_at": "2026-10-22T15:10:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "दूसरे हॉल में प्रोजेक्टर बंद हो गया है, सेशन रुका हुआ है।",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_k025lwa3",
+        "kind": "other",
+        "lat": 22.762575,
+        "lon": 75.882185,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Someone left a black bag near the registration desk, please announce it.",
+        "count": 1,
+        "first_at": "2026-10-22T14:50:00.000Z",
+        "last_at": "2026-10-22T14:50:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_1v3886ny",
+        "kind": "event",
+        "lat": 22.76319,
+        "lon": 75.882025,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Event update at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-10-22T13:50:00.000Z",
+        "last_at": "2026-10-22T13:50:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_5s0swzc5",
+        "kind": "crowd",
+        "lat": 22.76257,
+        "lon": 75.882944,
+        "place_name": "BCC Gate 2",
+        "summary": "Crowding reported at BCC Gate 2",
+        "count": 10,
+        "first_at": "2026-10-22T12:36:00.000Z",
+        "last_at": "2026-10-22T13:25:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "गेट नंबर 2 पर बहुत भीड़ है, अंदर जाने में आधा घंटा लग रहा है।",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_4hms5hn6",
+        "kind": "place",
+        "lat": 22.762574,
+        "lon": 75.882937,
+        "place_name": "BCC Gate 2",
+        "summary": "Problem at this place at BCC Gate 2",
+        "count": 2,
+        "first_at": "2026-10-22T12:35:00.000Z",
+        "last_at": "2026-10-22T13:20:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_7ett6xki",
+        "kind": "road",
+        "lat": 22.750909,
+        "lon": 75.895195,
+        "place_name": "Vijay Nagar Square",
+        "summary": "Road problem reported at Vijay Nagar Square",
+        "count": 3,
+        "first_at": "2026-10-22T12:43:00.000Z",
+        "last_at": "2026-10-22T13:03:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "विजय नगर चौराहे पर बहुत जाम है, इवेंट की वजह से रास्ता बंद सा हो गया है।",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_bnevighg",
+        "kind": "event",
+        "lat": 22.762599,
+        "lon": 75.881772,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Registration desk is very slow, the session started late because of the queue.",
+        "count": 1,
+        "first_at": "2026-10-22T12:55:00.000Z",
+        "last_at": "2026-10-22T12:55:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      }
+    ],
+    "events": [
+      {
+        "id": "e_past",
+        "name": "Indore Startup Night (simulated)",
+        "status": "past",
+        "ends_at": "2026-10-22T18:00:00.000Z",
+        "place_id": "bcc",
+        "simulated": true,
+        "starts_at": "2026-10-22T12:30:00.000Z"
+      },
+      {
+        "id": "e_next",
+        "name": "TiE Global Summit 2026 Demo Day (simulated data)",
+        "status": "next",
+        "ends_at": "2026-12-14T17:30:00.000Z",
+        "place_id": "bcc",
+        "simulated": true,
+        "starts_at": "2026-12-14T04:30:00.000Z"
+      }
+    ],
+    "updated_at": "2026-11-26T16:58:24.376Z"
+  },
+  "map_before_n02": {
+    "header": "36 pins from 59 reports, 30 still open",
+    "live": [
+      {
+        "cls": "pin s-open live grouped",
+        "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+        "count": 1,
+        "bg": "rgb(183, 121, 31)",
+        "border": "rgb(255, 255, 255) 2px solid",
+        "hasSimTag": false,
+        "box": {
+          "x": 1031,
+          "y": 289,
+          "w": 30,
+          "h": 30
+        }
+      }
+    ],
+    "sim": {
+      "cls": "pin s-open sim grouped",
+      "bg": "rgba(255, 255, 255, 0.82)",
+      "border": "rgb(183, 121, 31) 3px solid"
+    }
+  },
+  "n02": {
+    "heard": "",
+    "card": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the food court at Brilliant Convention Centre 2 people reported this. Yours joined the same pin. See it on the live map",
+    "last_bubble": "धन्यवाद, यह समस्या पहले भी दर्ज थी, अब कुल 2 लोगों ने ब्रिलियंट कन्वेंशन सेंटर के पास कचरे की रिपोर्ट की है। 10:28 PM",
+    "from_send_ms": {
+      "typing_indicator": 10,
+      "filler_playing": null,
+      "pin_event": 2421,
+      "pin_card_in_dom": 2422,
+      "reply_event": 2973,
+      "reply_text_in_dom": 2976,
+      "audio_event_arrives": null,
+      "reply_audio_playing": null,
+      "done_event": 2979
+    },
+    "server_timings": {
+      "to_pin_ms": 2312,
+      "total_ms": 2762
+    },
+    "stream": [
+      {
+        "at": 8,
+        "type": "fetch-start"
+      },
+      {
+        "at": 99,
+        "type": "fetch-headers"
+      },
+      {
+        "at": 2378,
+        "type": "step",
+        "step": "understand",
+        "ms": 1923,
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "at": 2385,
+        "type": "step",
+        "step": "scrub",
+        "ms": 0
+      },
+      {
+        "at": 2385,
+        "type": "step",
+        "step": "place",
+        "ms": 1
+      },
+      {
+        "at": 2385,
+        "type": "step",
+        "step": "merge",
+        "ms": 0
+      },
+      {
+        "at": 2411,
+        "type": "step",
+        "step": "store",
+        "ms": 35
+      },
+      {
+        "at": 2421,
+        "type": "pin",
+        "count": 2,
+        "merged": true
+      },
+      {
+        "at": 2973,
+        "type": "step",
+        "step": "reply",
+        "ms": 2409,
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "at": 2973,
+        "type": "reply"
+      },
+      {
+        "at": 2973,
+        "type": "step",
+        "step": "voice",
+        "ms": 0,
+        "model": "eleven_v4_turbo"
+      },
+      {
+        "at": 2973,
+        "type": "step",
+        "step": "cap",
+        "ms": 0
+      },
+      {
+        "at": 2973,
+        "type": "cap"
+      },
+      {
+        "at": 2979,
+        "type": "done"
+      },
+      {
+        "at": 2980,
+        "type": "stream-closed"
+      }
+    ],
+    "saathi_bubbles": [
+      "Reading your message",
+      "धन्यवाद, यह समस्या पहले भी दर्ज थी, अब कुल 2 लोगों ने ब्रिलियंट कन्वेंशन सेंटर के पास कचरे की रिपोर्ट की है। 10:28 PM"
+    ]
+  },
+  "map_after_n02": {
+    "room": "demo",
+    "pins": [
+      {
+        "id": "p_0hnp8c1a",
+        "kind": "garbage",
+        "lat": 22.763055,
+        "lon": 75.882748,
+        "place_name": "BCC Food Court",
+        "summary": "Dustbins overflowing near the food court at Brilliant Convention Centre",
+        "count": 2,
+        "first_at": "2026-11-26T16:57:50.664Z",
+        "last_at": "2026-11-26T16:58:28.477Z",
+        "status": "open",
+        "simulated": false,
+        "area": "Vijay Nagar",
+        "summary_hi": "ब्रिलियंट कन्वेंशन सेंटर के फूड कोर्ट के पास डस्टबिन भरकर उफन रहे हैं"
+      },
+      {
+        "id": "p_csfm1uqc",
+        "kind": "garbage",
+        "lat": 22.717885,
+        "lon": 75.851843,
+        "place_name": "Sarafa Bazaar",
+        "summary": "Garbage reported at Sarafa Bazaar",
+        "count": 4,
+        "first_at": "2026-11-25T17:50:00.000Z",
+        "last_at": "2026-11-25T23:40:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Old City"
+      },
+      {
+        "id": "p_bh1lurp2",
+        "kind": "safety",
+        "lat": 22.760046,
+        "lon": 75.808721,
+        "place_name": "Super Corridor",
+        "summary": "The Super Corridor stretch is pitch dark at night, vehicles are speeding.",
+        "count": 1,
+        "first_at": "2026-11-25T16:45:00.000Z",
+        "last_at": "2026-11-25T16:45:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Super Corridor"
+      },
+      {
+        "id": "p_imtorovt",
+        "kind": "safety",
+        "lat": 22.750655,
+        "lon": 75.891999,
+        "place_name": "Meghdoot Garden",
+        "summary": "Safety concern reported at Meghdoot Garden",
+        "count": 1,
+        "first_at": "2026-11-25T15:30:00.000Z",
+        "last_at": "2026-11-25T15:30:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "मेघदूत गार्डन के पास रात में अंधेरा रहता है, लड़के बाइक से स्टंट करते हैं।"
+      },
+      {
+        "id": "p_hbfoshqr",
+        "kind": "safety",
+        "lat": 22.670183,
+        "lon": 75.832265,
+        "place_name": "Rajendra Nagar",
+        "summary": "Streetlights have been out in Rajendra Nagar for days; it is very dark at night.",
+        "count": 1,
+        "first_at": "2026-11-25T14:50:00.000Z",
+        "last_at": "2026-11-25T14:50:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vaishali Nagar"
+      },
+      {
+        "id": "p_hdk8svub",
+        "kind": "crowd",
+        "lat": 22.731084,
+        "lon": 75.907962,
+        "place_name": "Khajrana Ganesh Temple",
+        "summary": "Crowding reported at Khajrana Ganesh Temple",
+        "count": 2,
+        "first_at": "2026-11-25T12:45:00.000Z",
+        "last_at": "2026-11-25T13:15:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Khajrana",
+        "summary_hi": "बुधवार को खजराना गणेश मंदिर पर बहुत भीड़ थी, दर्शन की लाइन सड़क तक आ गई।"
+      },
+      {
+        "id": "p_fpmn2aoo",
+        "kind": "road",
+        "lat": 22.721567,
+        "lon": 75.878605,
+        "place_name": "Treasure Island Mall",
+        "summary": "Traffic stuck outside Treasure Island, no one managing the signal.",
+        "count": 1,
+        "first_at": "2026-11-25T13:00:00.000Z",
+        "last_at": "2026-11-25T13:00:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "MG Road"
+      },
+      {
+        "id": "p_ioy8ra8w",
+        "kind": "event",
+        "lat": 22.724062,
+        "lon": 75.879437,
+        "place_name": "Holkar Stadium",
+        "summary": "Is there a match at Holkar Stadium this weekend? Roads around it will need extra traffic police.",
+        "count": 1,
+        "first_at": "2026-11-25T10:30:00.000Z",
+        "last_at": "2026-11-25T10:30:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Race Course Road"
+      },
+      {
+        "id": "p_32z2yast",
+        "kind": "event",
+        "lat": 22.762635,
+        "lon": 75.882018,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Event update at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-11-25T10:00:00.000Z",
+        "last_at": "2026-11-25T10:00:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar"
+      },
+      {
+        "id": "p_u0ntrlez",
+        "kind": "road",
+        "lat": 22.749511,
+        "lon": 75.903426,
+        "place_name": "Radisson Square",
+        "summary": "Road problem reported at Radisson Square",
+        "count": 2,
+        "first_at": "2026-11-25T03:20:00.000Z",
+        "last_at": "2026-11-25T07:40:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Ring Road",
+        "summary_hi": "रेडिसन चौराहे पर रोड बीच में टूटी हुई है, गाड़ियाँ धीमी चल रही हैं।"
+      },
+      {
+        "id": "p_tp9so7y9",
+        "kind": "road",
+        "lat": 22.751345,
+        "lon": 75.895429,
+        "place_name": "Vijay Nagar Square",
+        "summary": "Road problem reported at Vijay Nagar Square",
+        "count": 2,
+        "first_at": "2026-11-25T03:10:00.000Z",
+        "last_at": "2026-11-25T06:40:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar"
+      },
+      {
+        "id": "p_6z63zh67",
+        "kind": "place",
+        "lat": 22.762631,
+        "lon": 75.882025,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Problem at this place at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-11-25T05:40:00.000Z",
+        "last_at": "2026-11-25T05:40:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar"
+      },
+      {
+        "id": "p_8lz4hcat",
+        "kind": "water",
+        "lat": 22.733434,
+        "lon": 75.889981,
+        "place_name": "LIG Square",
+        "summary": "Drain overflowing at LIG square, dirty water on the road.",
+        "count": 2,
+        "first_at": "2026-11-25T04:40:00.000Z",
+        "last_at": "2026-11-25T05:30:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "LIG Colony"
+      },
+      {
+        "id": "p_nvvqqhyk",
+        "kind": "garbage",
+        "lat": 22.719958,
+        "lon": 75.905983,
+        "place_name": "Bengali Square",
+        "summary": "Garbage reported at Bengali Square",
+        "count": 2,
+        "first_at": "2026-11-25T02:35:00.000Z",
+        "last_at": "2026-11-25T04:15:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Bengali Colony",
+        "summary_hi": "बंगाली चौराहे पर कचरे का ढेर लगा है।"
+      },
+      {
+        "id": "p_xi7j4xgk",
+        "kind": "road",
+        "lat": 22.723718,
+        "lon": 75.886721,
+        "place_name": "Palasia Square",
+        "summary": "Road problem reported at Palasia Square",
+        "count": 3,
+        "first_at": "2026-11-23T12:15:00.000Z",
+        "last_at": "2026-11-25T03:45:00.000Z",
+        "status": "assigned",
+        "simulated": true,
+        "area": "Palasia",
+        "summary_hi": "पलासिया चौराहे पर सड़क में बड़ा गड्ढा हो गया है, दोपहिया गाड़ियाँ गिर रही हैं।"
+      },
+      {
+        "id": "p_qs2rfv5p",
+        "kind": "garbage",
+        "lat": 22.71717,
+        "lon": 75.868229,
+        "place_name": "Indore Junction Railway Station",
+        "summary": "Garbage reported at Indore Junction Railway Station",
+        "count": 2,
+        "first_at": "2026-11-25T01:30:00.000Z",
+        "last_at": "2026-11-25T02:50:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Chhoti Gwaltoli",
+        "summary_hi": "इंदौर जंक्शन के बाहर कचरा फैला हुआ है।"
+      },
+      {
+        "id": "p_phorwg90",
+        "kind": "water",
+        "lat": 22.751263,
+        "lon": 75.895366,
+        "place_name": "Vijay Nagar Square",
+        "summary": "Water problem reported at Vijay Nagar Square",
+        "count": 1,
+        "first_at": "2026-11-25T01:20:00.000Z",
+        "last_at": "2026-11-25T01:20:00.000Z",
+        "status": "assigned",
+        "simulated": true,
+        "area": "Vijay Nagar"
+      },
+      {
+        "id": "p_jnapiyzy",
+        "kind": "crowd",
+        "lat": 22.718046,
+        "lon": 75.851701,
+        "place_name": "Sarafa Bazaar",
+        "summary": "Very crowded at Sarafa tonight, hard to walk.",
+        "count": 2,
+        "first_at": "2026-11-24T17:00:00.000Z",
+        "last_at": "2026-11-24T17:20:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Old City"
+      },
+      {
+        "id": "p_mkhqj5dd",
+        "kind": "safety",
+        "lat": 22.760459,
+        "lon": 75.808322,
+        "place_name": "Super Corridor",
+        "summary": "Safety concern reported at Super Corridor",
+        "count": 1,
+        "first_at": "2026-11-24T16:20:00.000Z",
+        "last_at": "2026-11-24T16:20:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Super Corridor"
+      },
+      {
+        "id": "p_l92p845t",
+        "kind": "safety",
+        "lat": 22.751292,
+        "lon": 75.895381,
+        "place_name": "Vijay Nagar Square",
+        "summary": "Safety concern reported at Vijay Nagar Square",
+        "count": 1,
+        "first_at": "2026-11-24T16:00:00.000Z",
+        "last_at": "2026-11-24T16:00:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "विजय नगर चौराहे पर सिग्नल की लाइट बंद है, हादसे का डर है।"
+      },
+      {
+        "id": "p_zq3reyyh",
+        "kind": "safety",
+        "lat": 22.670301,
+        "lon": 75.832606,
+        "place_name": "Rajendra Nagar",
+        "summary": "Safety concern reported at Rajendra Nagar",
+        "count": 1,
+        "first_at": "2026-11-24T15:15:00.000Z",
+        "last_at": "2026-11-24T15:15:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vaishali Nagar"
+      },
+      {
+        "id": "p_01hsxu28",
+        "kind": "safety",
+        "lat": 22.723795,
+        "lon": 75.886962,
+        "place_name": "Palasia Square",
+        "summary": "Safety concern reported at Palasia Square",
+        "count": 1,
+        "first_at": "2026-11-24T14:40:00.000Z",
+        "last_at": "2026-11-24T14:40:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Palasia"
+      },
+      {
+        "id": "p_qziofym7",
+        "kind": "crowd",
+        "lat": 22.717224,
+        "lon": 75.868668,
+        "place_name": "Indore Junction Railway Station",
+        "summary": "Crowding reported at Indore Junction Railway Station",
+        "count": 2,
+        "first_at": "2026-11-24T12:30:00.000Z",
+        "last_at": "2026-11-24T13:10:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Chhoti Gwaltoli"
+      },
+      {
+        "id": "p_n2bnujh6",
+        "kind": "place",
+        "lat": 22.702801,
+        "lon": 75.84705,
+        "place_name": "Lal Bagh Palace",
+        "summary": "Lal Bagh Palace gardens need more benches and drinking water for visitors.",
+        "count": 1,
+        "first_at": "2026-11-24T09:30:00.000Z",
+        "last_at": "2026-11-24T09:30:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Lal Bagh"
+      },
+      {
+        "id": "p_rhdliy5m",
+        "kind": "road",
+        "lat": 22.69249,
+        "lon": 75.86782,
+        "place_name": "Bhawarkua Square",
+        "summary": "Road problem reported at Bhawarkua Square",
+        "count": 2,
+        "first_at": "2026-11-24T03:30:00.000Z",
+        "last_at": "2026-11-24T08:50:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Bhawarkua"
+      },
+      {
+        "id": "p_twpps9hv",
+        "kind": "place",
+        "lat": 22.720763,
+        "lon": 75.803708,
+        "place_name": "Devi Ahilya Bai Holkar Airport",
+        "summary": "No signboard at the airport exit pointing to the taxi and bus stand.",
+        "count": 1,
+        "first_at": "2026-11-24T07:35:00.000Z",
+        "last_at": "2026-11-24T07:35:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Airport Road"
+      },
+      {
+        "id": "p_u73pnhlt",
+        "kind": "event",
+        "lat": 22.762932,
+        "lon": 75.882349,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Preparations for the TiE summit are blocking one lane near the convention centre.",
+        "count": 1,
+        "first_at": "2026-11-24T06:30:00.000Z",
+        "last_at": "2026-11-24T06:30:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar"
+      },
+      {
+        "id": "p_5rxqcj84",
+        "kind": "garbage",
+        "lat": 22.717844,
+        "lon": 75.854832,
+        "place_name": "Rajwada",
+        "summary": "Garbage reported at Rajwada",
+        "count": 3,
+        "first_at": "2026-11-24T02:40:00.000Z",
+        "last_at": "2026-11-24T06:10:00.000Z",
+        "status": "assigned",
+        "simulated": true,
+        "area": "Old City",
+        "summary_hi": "राजवाड़ा के पीछे वाली गली में कचरे का ढेर पड़ा है।"
+      },
+      {
+        "id": "p_62brfxnu",
+        "kind": "garbage",
+        "lat": 22.74369,
+        "lon": 75.894325,
+        "place_name": "C21 Mall",
+        "summary": "Garbage reported at C21 Mall",
+        "count": 1,
+        "first_at": "2026-11-24T03:00:00.000Z",
+        "last_at": "2026-11-24T03:00:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "सी21 मॉल के पीछे कचरा जल रहा है, धुआँ फैल रहा है।"
+      },
+      {
+        "id": "p_2uqp3en4",
+        "kind": "garbage",
+        "lat": 22.723373,
+        "lon": 75.884616,
+        "place_name": "56 Dukan",
+        "summary": "Garbage reported at 56 Dukan",
+        "count": 3,
+        "first_at": "2026-11-23T17:00:00.000Z",
+        "last_at": "2026-11-23T18:00:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Palasia"
+      },
+      {
+        "id": "p_1jcp4z9i",
+        "kind": "safety",
+        "lat": 22.716745,
+        "lon": 75.868632,
+        "place_name": "Indore Junction Railway Station",
+        "summary": "Safety concern reported at Indore Junction Railway Station",
+        "count": 1,
+        "first_at": "2026-11-23T16:10:00.000Z",
+        "last_at": "2026-11-23T16:10:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Chhoti Gwaltoli"
+      },
+      {
+        "id": "p_zxjoet7f",
+        "kind": "crowd",
+        "lat": 22.717852,
+        "lon": 75.854845,
+        "place_name": "Rajwada",
+        "summary": "Crowding reported at Rajwada",
+        "count": 2,
+        "first_at": "2026-11-23T13:30:00.000Z",
+        "last_at": "2026-11-23T14:00:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Old City"
+      },
+      {
+        "id": "p_7k6n24t4",
+        "kind": "road",
+        "lat": 22.719429,
+        "lon": 75.848563,
+        "place_name": "MG Road",
+        "summary": "MG Road is dug up and left open, traffic is crawling.",
+        "count": 2,
+        "first_at": "2026-11-23T05:45:00.000Z",
+        "last_at": "2026-11-23T11:10:00.000Z",
+        "status": "assigned",
+        "simulated": true,
+        "area": "Central Indore"
+      },
+      {
+        "id": "p_8vkodndi",
+        "kind": "road",
+        "lat": 22.760021,
+        "lon": 75.808763,
+        "place_name": "Super Corridor",
+        "summary": "Road problem reported at Super Corridor",
+        "count": 1,
+        "first_at": "2026-11-23T05:00:00.000Z",
+        "last_at": "2026-11-23T05:00:00.000Z",
+        "status": "open",
+        "simulated": true,
+        "area": "Super Corridor",
+        "summary_hi": "सुपर कॉरिडोर पर डिवाइडर टूटा पड़ा है।"
+      },
+      {
+        "id": "p_4nzm9ate",
+        "kind": "garbage",
+        "lat": 22.731209,
+        "lon": 75.908128,
+        "place_name": "Khajrana Ganesh Temple",
+        "summary": "Garbage reported at Khajrana Ganesh Temple",
+        "count": 3,
+        "first_at": "2026-11-23T02:00:00.000Z",
+        "last_at": "2026-11-23T03:30:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Khajrana",
+        "summary_hi": "खजराना गणेश मंदिर के बाहर फूल और प्रसाद का कचरा पड़ा है।"
+      },
+      {
+        "id": "p_5ydnglrq",
+        "kind": "water",
+        "lat": 22.692634,
+        "lon": 75.867661,
+        "place_name": "Bhawarkua Square",
+        "summary": "Water problem reported at Bhawarkua Square",
+        "count": 2,
+        "first_at": "2026-11-23T01:10:00.000Z",
+        "last_at": "2026-11-23T03:00:00.000Z",
+        "status": "assigned",
+        "simulated": true,
+        "area": "Bhawarkua"
+      },
+      {
+        "id": "p_jpo5aerp",
+        "kind": "garbage",
+        "lat": 22.763008,
+        "lon": 75.882755,
+        "place_name": "BCC Food Court",
+        "summary": "Garbage reported at BCC Food Court",
+        "count": 28,
+        "first_at": "2026-10-22T14:45:00.000Z",
+        "last_at": "2026-10-22T17:58:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_cysv1cpz",
+        "kind": "safety",
+        "lat": 22.750973,
+        "lon": 75.895143,
+        "place_name": "Vijay Nagar Square",
+        "summary": "Safety concern reported at Vijay Nagar Square",
+        "count": 2,
+        "first_at": "2026-10-22T13:00:00.000Z",
+        "last_at": "2026-10-22T17:40:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_0r54xkou",
+        "kind": "other",
+        "lat": 22.762438,
+        "lon": 75.881969,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Report at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-10-22T17:35:00.000Z",
+        "last_at": "2026-10-22T17:35:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "बाहर ऑटो वाले ज़्यादा किराया माँग रहे हैं, कोई प्रीपेड स्टैंड लगवाइए।",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_ty35kp9l",
+        "kind": "safety",
+        "lat": 22.761834,
+        "lon": 75.881933,
+        "place_name": "BCC Parking Road",
+        "summary": "Safety concern reported at BCC Parking Road",
+        "count": 6,
+        "first_at": "2026-10-22T16:08:00.000Z",
+        "last_at": "2026-10-22T17:14:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "पार्किंग वाली रोड पर बिल्कुल अंधेरा है, कुछ दिखाई नहीं देता, लाइट लगवाइए।",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_7czki906",
+        "kind": "garbage",
+        "lat": 22.761968,
+        "lon": 75.882005,
+        "place_name": "BCC Parking Road",
+        "summary": "Garbage reported at BCC Parking Road",
+        "count": 2,
+        "first_at": "2026-10-22T17:11:00.000Z",
+        "last_at": "2026-10-22T17:13:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_gtv6tai3",
+        "kind": "crowd",
+        "lat": 22.763078,
+        "lon": 75.882725,
+        "place_name": "BCC Food Court",
+        "summary": "Crowding reported at BCC Food Court",
+        "count": 2,
+        "first_at": "2026-10-22T16:50:00.000Z",
+        "last_at": "2026-10-22T16:51:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_of43xhsa",
+        "kind": "other",
+        "lat": 22.762354,
+        "lon": 75.882125,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Report at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-10-22T16:10:00.000Z",
+        "last_at": "2026-10-22T16:10:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_lbh6orqb",
+        "kind": "water",
+        "lat": 22.762584,
+        "lon": 75.882211,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Water problem reported at Brilliant Convention Centre",
+        "count": 4,
+        "first_at": "2026-10-22T14:20:00.000Z",
+        "last_at": "2026-10-22T16:00:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_26h9bl3n",
+        "kind": "road",
+        "lat": 22.762059,
+        "lon": 75.881916,
+        "place_name": "BCC Parking Road",
+        "summary": "There is a big pothole on the road to the parking, two bikes almost fell.",
+        "count": 2,
+        "first_at": "2026-10-22T13:35:00.000Z",
+        "last_at": "2026-10-22T15:50:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_snp5xeua",
+        "kind": "event",
+        "lat": 22.762359,
+        "lon": 75.882051,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Event update at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-10-22T15:45:00.000Z",
+        "last_at": "2026-10-22T15:45:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_nx962w8b",
+        "kind": "event",
+        "lat": 22.762591,
+        "lon": 75.882227,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Event update at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-10-22T15:10:00.000Z",
+        "last_at": "2026-10-22T15:10:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "दूसरे हॉल में प्रोजेक्टर बंद हो गया है, सेशन रुका हुआ है।",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_k025lwa3",
+        "kind": "other",
+        "lat": 22.762575,
+        "lon": 75.882185,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Someone left a black bag near the registration desk, please announce it.",
+        "count": 1,
+        "first_at": "2026-10-22T14:50:00.000Z",
+        "last_at": "2026-10-22T14:50:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_1v3886ny",
+        "kind": "event",
+        "lat": 22.76319,
+        "lon": 75.882025,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Event update at Brilliant Convention Centre",
+        "count": 1,
+        "first_at": "2026-10-22T13:50:00.000Z",
+        "last_at": "2026-10-22T13:50:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_5s0swzc5",
+        "kind": "crowd",
+        "lat": 22.76257,
+        "lon": 75.882944,
+        "place_name": "BCC Gate 2",
+        "summary": "Crowding reported at BCC Gate 2",
+        "count": 10,
+        "first_at": "2026-10-22T12:36:00.000Z",
+        "last_at": "2026-10-22T13:25:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "गेट नंबर 2 पर बहुत भीड़ है, अंदर जाने में आधा घंटा लग रहा है।",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_4hms5hn6",
+        "kind": "place",
+        "lat": 22.762574,
+        "lon": 75.882937,
+        "place_name": "BCC Gate 2",
+        "summary": "Problem at this place at BCC Gate 2",
+        "count": 2,
+        "first_at": "2026-10-22T12:35:00.000Z",
+        "last_at": "2026-10-22T13:20:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_7ett6xki",
+        "kind": "road",
+        "lat": 22.750909,
+        "lon": 75.895195,
+        "place_name": "Vijay Nagar Square",
+        "summary": "Road problem reported at Vijay Nagar Square",
+        "count": 3,
+        "first_at": "2026-10-22T12:43:00.000Z",
+        "last_at": "2026-10-22T13:03:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "summary_hi": "विजय नगर चौराहे पर बहुत जाम है, इवेंट की वजह से रास्ता बंद सा हो गया है।",
+        "event_id": "e_past"
+      },
+      {
+        "id": "p_bnevighg",
+        "kind": "event",
+        "lat": 22.762599,
+        "lon": 75.881772,
+        "place_name": "Brilliant Convention Centre",
+        "summary": "Registration desk is very slow, the session started late because of the queue.",
+        "count": 1,
+        "first_at": "2026-10-22T12:55:00.000Z",
+        "last_at": "2026-10-22T12:55:00.000Z",
+        "status": "closed",
+        "simulated": true,
+        "area": "Vijay Nagar",
+        "event_id": "e_past"
+      }
+    ],
+    "events": [
+      {
+        "id": "e_past",
+        "name": "Indore Startup Night (simulated)",
+        "status": "past",
+        "ends_at": "2026-10-22T18:00:00.000Z",
+        "place_id": "bcc",
+        "simulated": true,
+        "starts_at": "2026-10-22T12:30:00.000Z"
+      },
+      {
+        "id": "e_next",
+        "name": "TiE Global Summit 2026 Demo Day (simulated data)",
+        "status": "next",
+        "ends_at": "2026-12-14T17:30:00.000Z",
+        "place_id": "bcc",
+        "simulated": true,
+        "starts_at": "2026-12-14T04:30:00.000Z"
+      }
+    ],
+    "updated_at": "2026-11-26T16:59:02.288Z"
+  },
+  "g2": {
+    "token_same": true,
+    "navEntries": 1,
+    "seen": [
+      {
+        "at_ms_after_n02_send": -1,
+        "count": 1,
+        "pins": 1
+      },
+      {
+        "at_ms_after_n02_send": 3082,
+        "count": 2,
+        "pins": 1
+      }
+    ],
+    "count2_ms_after_send": 3082
+  },
+  "map_after_n02_dom": {
+    "header": "36 pins from 60 reports, 30 still open",
+    "live": [
+      {
+        "cls": "pin s-open live grouped",
+        "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 2 people reported this. Open.",
+        "count": 2,
+        "bg": "rgb(183, 121, 31)",
+        "border": "rgb(255, 255, 255) 2px solid",
+        "hasSimTag": false,
+        "box": {
+          "x": 1031,
+          "y": 289,
+          "w": 30,
+          "h": 30
+        }
+      }
+    ],
+    "sim": {
+      "cls": "pin s-open sim grouped",
+      "bg": "rgba(255, 255, 255, 0.82)",
+      "border": "rgb(183, 121, 31) 3px solid"
+    }
+  },
+  "g3": {
+    "steps": [
+      {
+        "step": "understand",
+        "model": "claude-sonnet-5-5",
+        "effort": "effort medium",
+        "ms": "1.92 s"
+      },
+      {
+        "step": "scrub",
+        "model": "code, no model",
+        "effort": "",
+        "ms": "0 ms"
+      },
+      {
+        "step": "place",
+        "model": "code, no model",
+        "effort": "",
+        "ms": "1 ms"
+      },
+      {
+        "step": "merge",
+        "model": "code, no model",
+        "effort": "",
+        "ms": "0 ms"
+      },
+      {
+        "step": "store",
+        "model": "code, no model",
+        "effort": "",
+        "ms": "35 ms"
+      },
+      {
+        "step": "reply",
+        "model": "claude-sonnet-5-5",
+        "effort": "effort low",
+        "ms": "2.41 s"
+      },
+      {
+        "step": "voice",
+        "model": "eleven_v4_turbo",
+        "effort": "",
+        "ms": "failed 0 ms"
+      },
+      {
+        "step": "cap",
+        "model": "code, no model",
+        "effort": "",
+        "ms": "0 ms"
+      }
+    ],
+    "moments": "The pin was on the map 2.31 s after Saathi got the message.",
+    "card_head": "Your recent turns Latest 10:27:53 PM “ब्रिलियंट कन्वेंशन सेंटर के फूड कोर्ट के पास कचरा बाहर फैल रहा है, डस्टबिन पूरे भर गए हैं।” A typed message, filed as garbage at BCC Food Court; 2 people reported it, at 10:28:31 PM. The pin was on the map 2.31 s after Saathi got the message. understand Sort it, find the place words, write the summary 1.92 s claude-sonnet-5-5 effort medium kind: garbage is report: yes publishable: yes place words: ब्रिलियंट कन्वेंशन सेंटर, Brilliant Convention Centre, फूड को",
+    "sample_note": 0
+  },
+  "official": {
+    "queue_load_ms": 1553,
+    "queue_top4": [
+      "Dustbins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first 1 min ago 2 reports",
+      "Road problem reported at Radisson Square Radisson Square, Ring Road Open first 2 days ago Urgent simulated 2 reports",
+      "Water problem reported at Bhawarkua Square Bhawarkua Square, Bhawarkua Assigned, Ward team (simulated) first 4 days ago Urgent simulated 2 reports",
+      "The Super Corridor stretch is pitch dark at night, vehicles are speeding. Super Corridor Open first 1 days ago Urgent simulated 1 report"
+    ],
+    "first_card": "Dustbins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first 1 min ago 2 reports",
+    "plan_card_text": "Ready before anyone asked Open the plan Plan for TiE Global Summit 2026 Demo Day 4 sweepers 1 patrol 2 volunteers"
+  },
+  "l5": {
+    "team_prefilled": "Sanitation",
+    "assign_ms": 362,
+    "state_text": "Assigned to Sanitation at 22:29 today",
+    "public_map_status_series": [
+      {
+        "at_ms_after_assign": -45590,
+        "s": "s-open"
+      },
+      {
+        "at_ms_after_assign": 1491,
+        "s": "s-assigned"
+      }
+    ],
+    "dashboard_assigned_markers": 6
+  },
+  "l6": {
+    "close_state": "Assigned to Sanitation at 22:29 today Closed as fixed at 22:29 today: Bins emptied and the area swept",
+    "done_note": "",
+    "public_map_status_series": [
+      {
+        "at_ms_after_close": -47438,
+        "s": "s-open"
+      },
+      {
+        "at_ms_after_close": -357,
+        "s": "s-assigned"
+      },
+      {
+        "at_ms_after_close": 1723,
+        "s": "s-closed"
+      }
+    ],
+    "dashboard_close_photo_imgs": 1,
+    "thread": [
+      {
+        "text": "City team आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है। 10:29 PM",
+        "img": null
+      },
+      {
+        "text": "City team समस्या ठीक कर दी गई है: Bins emptied and the area swept 10:29 PM",
+        "img": {
+          "w": 200,
+          "h": 150,
+          "radius_img": "0px",
+          "radius_wrap": "12px",
+          "natural": [
+            1280,
+            720
+          ],
+          "isDataOrUrl": "https://indore-saathi.vercel.a"
+        }
+      }
+    ],
+    "thread_seen_without_reload": true,
+    "reloaded": false,
+    "ms_close_to_thread": 31529,
+    "public_map": {
+      "pin_keys": [
+        "area",
+        "count",
+        "event_id",
+        "first_at",
+        "id",
+        "kind",
+        "last_at",
+        "lat",
+        "lon",
+        "place_name",
+        "simulated",
+        "status",
+        "summary",
+        "summary_hi"
+      ],
+      "leak_grep_hits": [],
+      "live_pins": [
+        {
+          "kind": "garbage",
+          "place": "BCC Food Court",
+          "status": "closed",
+          "count": 2
+        }
+      ],
+      "bytes": 18143,
+      "raw_note_text_present": true
+    }
+  },
+  "l7": {
+    "ms": 3833,
+    "answer": "Nothing urgent is open near the Brilliant Convention Centre. Within 500 m there are 3 active pins, all simulated, all low urgency and all open. They are an event update, a general place problem, and TiE summit preparations blocking a lane near the convention centre.",
+    "tools": [
+      {
+        "name": "list_pins",
+        "input": "status: active, near_place_id: bcc, radius_m: 500",
+        "out": "gave3 pins: Brilliant Convention Centre event (1), Brilliant Convention Centre place (1), …"
+      }
+    ],
+    "meta": "claude-sonnet-5-5, effort high, 2.04 s\nTools run in code; every number in the answer is checked against their results."
+  },
+  "l8": {
+    "clock_start": 1080,
+    "clock_end": 1410,
+    "samples": 79,
+    "clock_monotone": true,
+    "markers_over_time": [
+      0,
+      3,
+      5,
+      6,
+      7,
+      8,
+      10,
+      11,
+      12,
+      14,
+      14,
+      16,
+      17,
+      17
+    ],
+    "food_court_garbage_tally": {
+      "last_before_22_00": {
+        "clock": "21:57",
+        "n": 5
+      },
+      "first_at_or_after_22_00": {
+        "clock": "22:02",
+        "n": 6
+      },
+      "end": {
+        "clock": "23:30",
+        "n": 28
+      }
+    },
+    "final_tally_text": "Garbage at BCC Food Court 28 Crowd at BCC Gate 2 10 Dark spot or safety at BCC Parking Road 6 Water at Brilliant Convention Centre 4",
+    "api": {
+      "replay_reports": 68,
+      "ordered": true,
+      "first_at": "2026-10-22T12:35:00.000Z",
+      "last_at": "2026-10-22T17:58:00.000Z",
+      "keys": [
+        "at",
+        "report_id",
+        "pin_id",
+        "kind",
+        "lat",
+        "lon",
+        "count_after"
+      ]
+    }
+  },
+  "l9": {
+    "plan": {
+      "title": "Plan for TiE Global Summit 2026 Demo Day",
+      "when": "Monday, 14 December 2026, Brilliant Convention Centre",
+      "kicker": "Ready before anyone asked\nFrom 68 reports at Indore Startup Night, 22 Oct",
+      "items": [
+        {
+          "num": "4",
+          "line": "4\nExtra sweepers at BCC Food Court from 22:00",
+          "evidence": "23 garbage reports at BCC Food Court in the busiest 2-hour window, 22:00 to midnight",
+          "rule": "Rule: 1 sweeper per 6 reports, rounded up"
+        },
+        {
+          "num": "1",
+          "line": "1\nLights checked on BCC Parking Road before the event; 1 patrol from 21:00",
+          "evidence": "6 safety reports on BCC Parking Road, the first in the 21:00 hour",
+          "rule": "Rule: 3 or more → lights checked before the start, plus 1 patrol from the first report's hour"
+        },
+        {
+          "num": "2",
+          "line": "2\nVolunteers at BCC Gate 2 from 18:00",
+          "evidence": "10 crowd reports at BCC Gate 2, the peak in the 18:00 hour",
+          "rule": "Rule: 1 volunteer per 5 reports, rounded up"
+        }
+      ],
+      "wording": "For the TiE Global Summit 2026 Demo Day (simulated data) on 14 Dec 2026, put 4 extra sweepers at BCC Food Court from 22:00, because Indore Startup Night (simulated) had 23 garbage reports there in its busiest window. Have the lights checked on BCC Parking Road before the event and run 1 patrol from 21:00, since 6 safety reports came from that road. Place 2 volunteers at BCC Gate 2 from 18:00, as 10 crowd reports came in at its peak.",
+      "tag": "Worded by AI, numbers counted in code",
+      "model": "claude-sonnet-5-5, effort high, 8.39 s"
+    },
+    "api_items": [
+      {
+        "number": 4,
+        "text": "4 extra sweepers at BCC Food Court from 22:00",
+        "basis": "23 garbage reports at BCC Food Court in the busiest 2-hour window, 22:00 to midnight. Rule: 1 sweeper per 6 reports, rounded up"
+      },
+      {
+        "number": 1,
+        "text": "Lights checked on BCC Parking Road before the event; 1 patrol from 21:00",
+        "basis": "6 safety reports on BCC Parking Road, the first in the 21:00 hour. Rule: 3 or more → lights checked before the start, plus 1 patrol from the first report's hour"
+      },
+      {
+        "number": 2,
+        "text": "2 volunteers at BCC Gate 2 from 18:00",
+        "basis": "10 crowd reports at BCC Gate 2, the peak in the 18:00 hour. Rule: 1 volunteer per 5 reports, rounded up"
+      }
+    ],
+    "api_wording_source": "ai",
+    "accepted": {
+      "text": "Accepted at 22:30 today",
+      "per_item_accepted_tags": 3,
+      "ms": 711,
+      "now_ist": "22:30"
+    }
+  },
+  "spend_end": {
+    "anthropic": 2.8072,
+    "elevenlabs": 0.9995
+  },
+  "finished": "2026-11-26T17:00:17.002Z"
+}

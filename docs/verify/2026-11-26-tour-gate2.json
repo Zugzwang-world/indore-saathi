@@ -1,0 +1,2376 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "date": "2026-11-26",
+  "slug": "tour-gate2",
+  "title": "Indore Saathi demo path, gate 2 walk (G1 to G3, tour chapters 1 to 6, always lines)",
+  "sizes": [
+    "1440x900",
+    "390x844"
+  ],
+  "pass": false,
+  "lines": [
+    {
+      "line": "G1",
+      "say": "Reset `demo` (`/presenter`), then open `/chat?room=demo` (phone). Hold the talk button and say \"Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain\" (or send the test note `n01` with the file button). A Hindi filler plays at once; the pin card says \"first to report\"; the spoken reply starts within about 5 seconds (4.4 to 5.5 s measured on production, 26 Nov). Then send `n02` (the same bins, in Hindi): the card says \"2 people reported this\".",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 10 expect: locator.waitFor: Timeout 20000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-10.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 10 expect: locator.waitFor: Timeout 20000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-10.jpg"
+        }
+      ]
+    },
+    {
+      "line": "G2",
+      "say": "Open `/?room=demo` in a second tab before sending `n02`. The live garbage pin at the BCC food court is the topmost, readable marker (filled, not a hollow simulated ring) and its badge goes from 1 to 2 within a few seconds, without reloading.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-16.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-16.jpg"
+        }
+      ]
+    },
+    {
+      "line": "G3",
+      "say": "Open `/how?room=demo`. The last turn lists transcribe, understand, scrub, place, merge, store, reply and voice, each with its model (where one ran) and milliseconds.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 18 expect: locator.waitFor: Timeout 10000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-18.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 18 expect: locator.waitFor: Timeout 10000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-18.jpg"
+        }
+      ]
+    },
+    {
+      "line": "1",
+      "say": "Open `/tour`. Within 2 seconds a card states the problem in two lines (complaints go into private one-to-one chats; nobody sees the city's picture; nothing is learned for the next event) and shows a Next button. The map of Indore is behind it, tilted, with simulated pins drawn hollow.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-26.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-26.jpg"
+        }
+      ]
+    },
+    {
+      "line": "2",
+      "say": "The tour opens the Saathi chat beside the map (phone frame on a desktop). Tap the talk button and speak, or tap a suggested line. A filler plays at once (\"Haan ji, sun liya...\"); the reply plays in the same language within about 5 seconds.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 31 expect: locator.waitFor: Timeout 20000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-31.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 31 expect: locator.waitFor: Timeout 20000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-31.jpg"
+        }
+      ]
+    },
+    {
+      "line": "3",
+      "say": "The new pin drops on the map, placed at the right spot, in the colour of its kind.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-33.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-33.jpg"
+        }
+      ]
+    },
+    {
+      "line": "4",
+      "say": "Press \"Watch\". Three more reports about the same bins arrive (one Hindi, one English, one Hinglish); the pin's count goes 1, 2, 3, 4 instead of four pins. A caption says merging is code: same kind, within 120 metres and 12 hours.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-39.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-39.jpg"
+        }
+      ]
+    },
+    {
+      "line": "5",
+      "say": "The dashboard opens with the queue, the merged garbage pin on top. Press Assign; the pin turns \"assigned\" on the map.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-47.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-47.jpg"
+        }
+      ]
+    },
+    {
+      "line": "6",
+      "say": "Press Close, add the sample photo, confirm. The pin turns \"closed\"; in the chat, the citizen's thread shows \"Fixed\" with the official's note. The photo appears on the dashboard only, never on the public map.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 56 expect: locator.waitFor: Timeout 25000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-56.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 56 expect: locator.waitFor: Timeout 25000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-56.jpg"
+        }
+      ]
+    },
+    {
+      "line": "7",
+      "say": "Ask the dashboard \"What is urgent near the venue?\". The answer lists open pins near the venue with counts, and the tool calls are shown.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-65.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-65.jpg"
+        }
+      ]
+    },
+    {
+      "line": "8",
+      "say": "Press Replay. The past event's reports appear on the map in time order, with a clock; garbage bunches at the food court after 22:00.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-73.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-73.jpg"
+        }
+      ]
+    },
+    {
+      "line": "9",
+      "say": "The plan for the next event appears unasked: each line has a number and the count it rests on (for example \"4 extra sweepers at the food court from 22:00, because 23 garbage reports came after 22:00 last time\"). Press Accept; the plan shows accepted.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-79.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-79.jpg"
+        }
+      ]
+    },
+    {
+      "line": "10",
+      "say": "The judge's own report from chapter 2 is shown step by step: model, effort and milliseconds per step, time to pin and time to first audio.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 85 expect: locator.waitFor: Timeout 5000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-85.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 85 expect: locator.waitFor: Timeout 5000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-85.jpg"
+        }
+      ]
+    },
+    {
+      "line": "11",
+      "say": "The architecture card shows the channels, the one assistant core, the code steps (merge, place, counts) and the AI steps (sort, words, summary), the store, and the measured numbers from the benchmark.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-89.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-89.jpg"
+        }
+      ]
+    },
+    {
+      "line": "12",
+      "say": "(phone) `/` shows a QR code on desktop and a \"Talk to Saathi\" button on a phone; the QR opens `/chat` on a phone.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 92 expect: locator.waitFor: Timeout 5000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-92.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-92.jpg"
+        }
+      ]
+    },
+    {
+      "line": "14",
+      "say": "At the spend cap, a typed report still makes a pin, and the reply says Saathi has used today's demo budget.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-96.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-96.jpg"
+        }
+      ]
+    },
+    {
+      "line": "13",
+      "say": "`/presenter`: one tap resets the `demo` room to its seed; the map shows only the seeded pins afterwards.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-102.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-102.jpg"
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "size": "1440x900",
+      "steps": [
+        {
+          "step": 1,
+          "line": "G1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 640,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-01.jpg"
+        },
+        {
+          "step": 2,
+          "line": "G1",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 313,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-02.jpg"
+        },
+        {
+          "step": 3,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 194,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-03.jpg"
+        },
+        {
+          "step": 4,
+          "line": "G1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 390,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-04.jpg"
+        },
+        {
+          "step": 5,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 334,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-05.jpg"
+        },
+        {
+          "step": 6,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 30,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-06.jpg"
+        },
+        {
+          "step": 7,
+          "line": "G1",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 52,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-07.jpg"
+        },
+        {
+          "step": 8,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2846,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-08.jpg"
+        },
+        {
+          "step": 9,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 23,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-09.jpg"
+        },
+        {
+          "step": 10,
+          "line": "G1",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 20000ms exceeded.",
+          "ms": 20040,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-10.jpg"
+        },
+        {
+          "step": 11,
+          "line": "G1",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 96,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-11.jpg"
+        },
+        {
+          "step": 12,
+          "line": "G1",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 27,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-12.jpg"
+        },
+        {
+          "step": 13,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2346,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-13.jpg"
+        },
+        {
+          "step": 14,
+          "line": "G2",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 98,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-14.jpg"
+        },
+        {
+          "step": 15,
+          "line": "G2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 853,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-15.jpg"
+        },
+        {
+          "step": 16,
+          "line": "G2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 247,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-16.jpg"
+        },
+        {
+          "step": 17,
+          "line": "G3",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 177,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-17.jpg"
+        },
+        {
+          "step": 18,
+          "line": "G3",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 10000ms exceeded.",
+          "ms": 10031,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-18.jpg"
+        },
+        {
+          "step": 19,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 43,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-19.jpg"
+        },
+        {
+          "step": 20,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 14,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-20.jpg"
+        },
+        {
+          "step": 21,
+          "line": "1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 66,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-21.jpg"
+        },
+        {
+          "step": 22,
+          "line": "1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 455,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-22.jpg"
+        },
+        {
+          "step": 23,
+          "line": "1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 716,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-23.jpg"
+        },
+        {
+          "step": 24,
+          "line": "1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 347,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-24.jpg"
+        },
+        {
+          "step": 25,
+          "line": "1",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 3036,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-25.jpg"
+        },
+        {
+          "step": 26,
+          "line": "1",
+          "do": "shot",
+          "ok": true,
+          "error": "",
+          "ms": 20,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-26.jpg"
+        },
+        {
+          "step": 27,
+          "line": "2",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 177,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-27.jpg"
+        },
+        {
+          "step": 28,
+          "line": "2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 298,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-28.jpg"
+        },
+        {
+          "step": 29,
+          "line": "2",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 1108,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-29.jpg"
+        },
+        {
+          "step": 30,
+          "line": "2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2317,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-30.jpg"
+        },
+        {
+          "step": 31,
+          "line": "2",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 20000ms exceeded.",
+          "ms": 20030,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-31.jpg"
+        },
+        {
+          "step": 32,
+          "line": "3",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 2534,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-32.jpg"
+        },
+        {
+          "step": 33,
+          "line": "3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 35,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-33.jpg"
+        },
+        {
+          "step": 34,
+          "line": "4",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 189,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-34.jpg"
+        },
+        {
+          "step": 35,
+          "line": "4",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 577,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-35.jpg"
+        },
+        {
+          "step": 36,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 4970,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-36.jpg"
+        },
+        {
+          "step": 37,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 45,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-37.jpg"
+        },
+        {
+          "step": 38,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 48,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-38.jpg"
+        },
+        {
+          "step": 39,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 50,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-39.jpg"
+        },
+        {
+          "step": 40,
+          "line": "5",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 174,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-40.jpg"
+        },
+        {
+          "step": 41,
+          "line": "5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 293,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-41.jpg"
+        },
+        {
+          "step": 42,
+          "line": "5",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 151,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-42.jpg"
+        },
+        {
+          "step": 43,
+          "line": "5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1506,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-43.jpg"
+        },
+        {
+          "step": 44,
+          "line": "5",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 750,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-44.jpg"
+        },
+        {
+          "step": 45,
+          "line": "5",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 68,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-45.jpg"
+        },
+        {
+          "step": 46,
+          "line": "5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 339,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-46.jpg"
+        },
+        {
+          "step": 47,
+          "line": "5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-47.jpg"
+        },
+        {
+          "step": 48,
+          "line": "6",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 81,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-48.jpg"
+        },
+        {
+          "step": 49,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 839,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-49.jpg"
+        },
+        {
+          "step": 50,
+          "line": "6",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 43,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-50.jpg"
+        },
+        {
+          "step": 51,
+          "line": "6",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 82,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-51.jpg"
+        },
+        {
+          "step": 52,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 851,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-52.jpg"
+        },
+        {
+          "step": 53,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 31,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-53.jpg"
+        },
+        {
+          "step": 54,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 36,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-54.jpg"
+        },
+        {
+          "step": 55,
+          "line": "6",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 87,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-55.jpg"
+        },
+        {
+          "step": 56,
+          "line": "6",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 25000ms exceeded.",
+          "ms": 25049,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-56.jpg"
+        },
+        {
+          "step": 57,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 26,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-57.jpg"
+        },
+        {
+          "step": 58,
+          "line": "6",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 68,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-58.jpg"
+        },
+        {
+          "step": 59,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1680,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-59.jpg"
+        },
+        {
+          "step": 60,
+          "line": "7",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 105,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-60.jpg"
+        },
+        {
+          "step": 61,
+          "line": "7",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 445,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-61.jpg"
+        },
+        {
+          "step": 62,
+          "line": "7",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 643,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-62.jpg"
+        },
+        {
+          "step": 63,
+          "line": "7",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 3974,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-63.jpg"
+        },
+        {
+          "step": 64,
+          "line": "7",
+          "do": "scroll",
+          "ok": true,
+          "error": "",
+          "ms": 384,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-64.jpg"
+        },
+        {
+          "step": 65,
+          "line": "7",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 31,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-65.jpg"
+        },
+        {
+          "step": 66,
+          "line": "8",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 66,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-66.jpg"
+        },
+        {
+          "step": 67,
+          "line": "8",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 975,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-67.jpg"
+        },
+        {
+          "step": 68,
+          "line": "8",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 5032,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-68.jpg"
+        },
+        {
+          "step": 69,
+          "line": "8",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 31,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-69.jpg"
+        },
+        {
+          "step": 70,
+          "line": "8",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 15449,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-70.jpg"
+        },
+        {
+          "step": 71,
+          "line": "8",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 69,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-71.jpg"
+        },
+        {
+          "step": 72,
+          "line": "8",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 35,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-72.jpg"
+        },
+        {
+          "step": 73,
+          "line": "8",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 6042,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-73.jpg"
+        },
+        {
+          "step": 74,
+          "line": "9",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 59,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-74.jpg"
+        },
+        {
+          "step": 75,
+          "line": "9",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-75.jpg"
+        },
+        {
+          "step": 76,
+          "line": "9",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 30,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-76.jpg"
+        },
+        {
+          "step": 77,
+          "line": "9",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 956,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-77.jpg"
+        },
+        {
+          "step": 78,
+          "line": "9",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 819,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-78.jpg"
+        },
+        {
+          "step": 79,
+          "line": "9",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 24,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-79.jpg"
+        },
+        {
+          "step": 80,
+          "line": "10",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 101,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-80.jpg"
+        },
+        {
+          "step": 81,
+          "line": "10",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 958,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-81.jpg"
+        },
+        {
+          "step": 82,
+          "line": "10",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 884,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-82.jpg"
+        },
+        {
+          "step": 83,
+          "line": "10",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 444,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-83.jpg"
+        },
+        {
+          "step": 84,
+          "line": "10",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-84.jpg"
+        },
+        {
+          "step": 85,
+          "line": "10",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 5000ms exceeded.",
+          "ms": 5038,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-85.jpg"
+        },
+        {
+          "step": 86,
+          "line": "11",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 30,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-86.jpg"
+        },
+        {
+          "step": 87,
+          "line": "11",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-87.jpg"
+        },
+        {
+          "step": 88,
+          "line": "11",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-88.jpg"
+        },
+        {
+          "step": 89,
+          "line": "11",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-89.jpg"
+        },
+        {
+          "step": 90,
+          "line": "12",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 71,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-90.jpg"
+        },
+        {
+          "step": 91,
+          "line": "12",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 612,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-91.jpg"
+        },
+        {
+          "step": 92,
+          "line": "12",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 5000ms exceeded.",
+          "ms": 5069,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-92.jpg"
+        },
+        {
+          "step": 93,
+          "line": "14",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 84,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-93.jpg"
+        },
+        {
+          "step": 94,
+          "line": "14",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 353,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-94.jpg"
+        },
+        {
+          "step": 95,
+          "line": "14",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 51,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-95.jpg"
+        },
+        {
+          "step": 96,
+          "line": "14",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-96.jpg"
+        },
+        {
+          "step": 97,
+          "line": "13",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 76,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-97.jpg"
+        },
+        {
+          "step": 98,
+          "line": "13",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 352,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-98.jpg"
+        },
+        {
+          "step": 99,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 311,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-99.jpg"
+        },
+        {
+          "step": 100,
+          "line": "13",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 107,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-100.jpg"
+        },
+        {
+          "step": 101,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 607,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-101.jpg"
+        },
+        {
+          "step": 102,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 590,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-1440x900-102.jpg"
+        }
+      ],
+      "console": [],
+      "failed": [
+        {
+          "url": "https://indore-saathi.vercel.app/api/turn",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5820/3565.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5822/3561.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5823/3561.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5823/3565.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5819/3563.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5819/3562.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5822/3565.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5821/3565.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5820/3562.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5822/3564.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5823/3564.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5821/3563.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5822/3562.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5820/3563.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5821/3562.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5823/3562.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11645/7129.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11644/7129.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11643/7128.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11646/7129.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11642/7127.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11644/7125.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11643/7125.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11641/7126.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11645/7125.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11642/7126.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11646/7128.pbf",
+          "why": "net::ERR_ABORTED"
+        }
+      ],
+      "broken": [],
+      "slow": [
+        {
+          "what": "https://indore-saathi.vercel.app/api/turn",
+          "ms": 6240
+        },
+        {
+          "what": "https://indore-saathi.vercel.app/api/official/ask",
+          "ms": 4488
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "steps": [
+        {
+          "step": 1,
+          "line": "G1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 504,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-01.jpg"
+        },
+        {
+          "step": 2,
+          "line": "G1",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 330,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-02.jpg"
+        },
+        {
+          "step": 3,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 102,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-03.jpg"
+        },
+        {
+          "step": 4,
+          "line": "G1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 117,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-04.jpg"
+        },
+        {
+          "step": 5,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 353,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-05.jpg"
+        },
+        {
+          "step": 6,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 30,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-06.jpg"
+        },
+        {
+          "step": 7,
+          "line": "G1",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 52,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-07.jpg"
+        },
+        {
+          "step": 8,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2313,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-08.jpg"
+        },
+        {
+          "step": 9,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-09.jpg"
+        },
+        {
+          "step": 10,
+          "line": "G1",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 20000ms exceeded.",
+          "ms": 20017,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-10.jpg"
+        },
+        {
+          "step": 11,
+          "line": "G1",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 100,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-11.jpg"
+        },
+        {
+          "step": 12,
+          "line": "G1",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 19,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-12.jpg"
+        },
+        {
+          "step": 13,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2298,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-13.jpg"
+        },
+        {
+          "step": 14,
+          "line": "G2",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 99,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-14.jpg"
+        },
+        {
+          "step": 15,
+          "line": "G2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 919,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-15.jpg"
+        },
+        {
+          "step": 16,
+          "line": "G2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 307,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-16.jpg"
+        },
+        {
+          "step": 17,
+          "line": "G3",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 111,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-17.jpg"
+        },
+        {
+          "step": 18,
+          "line": "G3",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 10000ms exceeded.",
+          "ms": 10023,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-18.jpg"
+        },
+        {
+          "step": 19,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 46,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-19.jpg"
+        },
+        {
+          "step": 20,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 15,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-20.jpg"
+        },
+        {
+          "step": 21,
+          "line": "1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 222,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-21.jpg"
+        },
+        {
+          "step": 22,
+          "line": "1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 432,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-22.jpg"
+        },
+        {
+          "step": 23,
+          "line": "1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 50,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-23.jpg"
+        },
+        {
+          "step": 24,
+          "line": "1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 989,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-24.jpg"
+        },
+        {
+          "step": 25,
+          "line": "1",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 3020,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-25.jpg"
+        },
+        {
+          "step": 26,
+          "line": "1",
+          "do": "shot",
+          "ok": true,
+          "error": "",
+          "ms": 30,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-26.jpg"
+        },
+        {
+          "step": 27,
+          "line": "2",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 86,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-27.jpg"
+        },
+        {
+          "step": 28,
+          "line": "2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 47,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-28.jpg"
+        },
+        {
+          "step": 29,
+          "line": "2",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 88,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-29.jpg"
+        },
+        {
+          "step": 30,
+          "line": "2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2554,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-30.jpg"
+        },
+        {
+          "step": 31,
+          "line": "2",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 20000ms exceeded.",
+          "ms": 20013,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-31.jpg"
+        },
+        {
+          "step": 32,
+          "line": "3",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 2516,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-32.jpg"
+        },
+        {
+          "step": 33,
+          "line": "3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 28,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-33.jpg"
+        },
+        {
+          "step": 34,
+          "line": "4",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 106,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-34.jpg"
+        },
+        {
+          "step": 35,
+          "line": "4",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 117,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-35.jpg"
+        },
+        {
+          "step": 36,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 5384,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-36.jpg"
+        },
+        {
+          "step": 37,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 26,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-37.jpg"
+        },
+        {
+          "step": 38,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 30,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-38.jpg"
+        },
+        {
+          "step": 39,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-39.jpg"
+        },
+        {
+          "step": 40,
+          "line": "5",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 90,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-40.jpg"
+        },
+        {
+          "step": 41,
+          "line": "5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 52,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-41.jpg"
+        },
+        {
+          "step": 42,
+          "line": "5",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 94,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-42.jpg"
+        },
+        {
+          "step": 43,
+          "line": "5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1117,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-43.jpg"
+        },
+        {
+          "step": 44,
+          "line": "5",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 86,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-44.jpg"
+        },
+        {
+          "step": 45,
+          "line": "5",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 66,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-45.jpg"
+        },
+        {
+          "step": 46,
+          "line": "5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 410,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-46.jpg"
+        },
+        {
+          "step": 47,
+          "line": "5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 68,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-47.jpg"
+        },
+        {
+          "step": 48,
+          "line": "6",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 77,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-48.jpg"
+        },
+        {
+          "step": 49,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 116,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-49.jpg"
+        },
+        {
+          "step": 50,
+          "line": "6",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-50.jpg"
+        },
+        {
+          "step": 51,
+          "line": "6",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 166,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-51.jpg"
+        },
+        {
+          "step": 52,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1830,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-52.jpg"
+        },
+        {
+          "step": 53,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-53.jpg"
+        },
+        {
+          "step": 54,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-54.jpg"
+        },
+        {
+          "step": 55,
+          "line": "6",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 107,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-55.jpg"
+        },
+        {
+          "step": 56,
+          "line": "6",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 25000ms exceeded.",
+          "ms": 25037,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-56.jpg"
+        },
+        {
+          "step": 57,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 31,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-57.jpg"
+        },
+        {
+          "step": 58,
+          "line": "6",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 160,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-58.jpg"
+        },
+        {
+          "step": 59,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 969,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-59.jpg"
+        },
+        {
+          "step": 60,
+          "line": "7",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 93,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-60.jpg"
+        },
+        {
+          "step": 61,
+          "line": "7",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 434,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-61.jpg"
+        },
+        {
+          "step": 62,
+          "line": "7",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-62.jpg"
+        },
+        {
+          "step": 63,
+          "line": "7",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 6753,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-63.jpg"
+        },
+        {
+          "step": 64,
+          "line": "7",
+          "do": "scroll",
+          "ok": true,
+          "error": "",
+          "ms": 386,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-64.jpg"
+        },
+        {
+          "step": 65,
+          "line": "7",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 16,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-65.jpg"
+        },
+        {
+          "step": 66,
+          "line": "8",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 107,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-66.jpg"
+        },
+        {
+          "step": 67,
+          "line": "8",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1031,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-67.jpg"
+        },
+        {
+          "step": 68,
+          "line": "8",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 5022,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-68.jpg"
+        },
+        {
+          "step": 69,
+          "line": "8",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-69.jpg"
+        },
+        {
+          "step": 70,
+          "line": "8",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 14931,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-70.jpg"
+        },
+        {
+          "step": 71,
+          "line": "8",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 917,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-71.jpg"
+        },
+        {
+          "step": 72,
+          "line": "8",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 43,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-72.jpg"
+        },
+        {
+          "step": 73,
+          "line": "8",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 6030,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-73.jpg"
+        },
+        {
+          "step": 74,
+          "line": "9",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 47,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-74.jpg"
+        },
+        {
+          "step": 75,
+          "line": "9",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 14,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-75.jpg"
+        },
+        {
+          "step": 76,
+          "line": "9",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 16,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-76.jpg"
+        },
+        {
+          "step": 77,
+          "line": "9",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 955,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-77.jpg"
+        },
+        {
+          "step": 78,
+          "line": "9",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 195,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-78.jpg"
+        },
+        {
+          "step": 79,
+          "line": "9",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-79.jpg"
+        },
+        {
+          "step": 80,
+          "line": "10",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 106,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-80.jpg"
+        },
+        {
+          "step": 81,
+          "line": "10",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 471,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-81.jpg"
+        },
+        {
+          "step": 82,
+          "line": "10",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 30,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-82.jpg"
+        },
+        {
+          "step": 83,
+          "line": "10",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 407,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-83.jpg"
+        },
+        {
+          "step": 84,
+          "line": "10",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 394,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-84.jpg"
+        },
+        {
+          "step": 85,
+          "line": "10",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 5000ms exceeded.",
+          "ms": 5020,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-85.jpg"
+        },
+        {
+          "step": 86,
+          "line": "11",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-86.jpg"
+        },
+        {
+          "step": 87,
+          "line": "11",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 30,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-87.jpg"
+        },
+        {
+          "step": 88,
+          "line": "11",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-88.jpg"
+        },
+        {
+          "step": 89,
+          "line": "11",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 31,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-89.jpg"
+        },
+        {
+          "step": 90,
+          "line": "12",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 122,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-90.jpg"
+        },
+        {
+          "step": 91,
+          "line": "12",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 422,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-91.jpg"
+        },
+        {
+          "step": 92,
+          "line": "12",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 31,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-92.jpg"
+        },
+        {
+          "step": 93,
+          "line": "14",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 94,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-93.jpg"
+        },
+        {
+          "step": 94,
+          "line": "14",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 318,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-94.jpg"
+        },
+        {
+          "step": 95,
+          "line": "14",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-95.jpg"
+        },
+        {
+          "step": 96,
+          "line": "14",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-96.jpg"
+        },
+        {
+          "step": 97,
+          "line": "13",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 96,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-97.jpg"
+        },
+        {
+          "step": 98,
+          "line": "13",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 351,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-98.jpg"
+        },
+        {
+          "step": 99,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 201,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-99.jpg"
+        },
+        {
+          "step": 100,
+          "line": "13",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 140,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-100.jpg"
+        },
+        {
+          "step": 101,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 434,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-101.jpg"
+        },
+        {
+          "step": 102,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-11-26-tour-gate2-390x844-102.jpg"
+        }
+      ],
+      "console": [],
+      "failed": [
+        {
+          "url": "https://indore-saathi.vercel.app/api/turn",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/11/1455/886.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/11/1454/886.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/11/1453/886.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2911/1776.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2909/1777.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2911/1777.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2910/1777.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5822/3558.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5820/3559.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5821/3559.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5822/3559.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5820/3560.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/11/1456/890.pbf",
+          "why": "net::ERR_ABORTED"
+        }
+      ],
+      "broken": [],
+      "slow": [
+        {
+          "what": "https://indore-saathi.vercel.app/api/official/ask",
+          "ms": 6492
+        }
+      ]
+    }
+  ]
+}
