@@ -16,12 +16,15 @@ import { getUserId, loadChat, loadLastHeard, loadSpeaker, saveChat, saveLastHear
 import { Icon, KindIcon, Mark } from '../components/bits'
 import { Qr } from '../components/Qr'
 import { TraceTimeline } from '../components/Trace'
+import { isStoryAsk } from '../components/tour/story'
 
 type Loc = { lat: number; lon: number }
 type Item =
   | { t: 'msg'; id: string; at: string; from: 'citizen' | 'saathi' | 'official'; text: string; lang?: Lang; audio?: string; loc?: Loc
       /** An official's close photo (ChatMessage.image_url): the proof it was fixed, in the reporter's own thread. */
       image?: string
+      /** Sent for the citizen by an outside ask ("Hear its story"): it does not hide the suggested report lines. */
+      asked?: boolean
       voice?: { seconds?: number; name?: string; url?: string; pending?: boolean } }
   | { t: 'pin'; id: string; at: string; pin: PublicPin; merged: boolean }
   | { t: 'askpin'; id: string; at: string; text: string }
@@ -176,9 +179,11 @@ export interface ChatProps {
   showMapLink?: boolean
   /** The pin card's map link: open the live map in a new tab (default), or this instead. */
   onPinLink?: (pin: PublicPin) => void
+  /** A line to send as the citizen once ("Tell me about Rajwada" from "Hear its story"); a new `n` sends again. */
+  ask?: { text: string; n: number }
 }
 
-export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTurnSaved, send, subtitle, showMapLink = true, onPinLink }: ChatProps) {
+export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTurnSaved, send, subtitle, showMapLink = true, onPinLink, ask }: ChatProps) {
   const [items, setItems] = useState<Item[]>(() => loadChat<Item>(room, user))
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -235,9 +240,9 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     return ask > citizen
   }, [items])
 
-  const hasCitizen = items.some((it) => it.t === 'msg' && it.from === 'citizen')
+  const hasCitizen = items.some((it) => it.t === 'msg' && it.from === 'citizen' && !it.asked)
 
-  const runTurn = useCallback(async (input: { via: 'voice' | 'text' | 'location'; text?: string; audio?: Blob; audioName?: string; seconds?: number; loc?: Loc }) => {
+  const runTurn = useCallback(async (input: { via: 'voice' | 'text' | 'location'; text?: string; audio?: Blob; audioName?: string; seconds?: number; loc?: Loc; asked?: boolean }) => {
     if (busyRef.current) return
     busyRef.current = true
     setBusy(true)
@@ -251,7 +256,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
         voice: { seconds: input.seconds, name: input.seconds === undefined ? input.audioName : undefined, url: input.audio ? URL.createObjectURL(input.audio) : undefined, pending: true },
       })
     } else {
-      add({ t: 'msg', id: citizenId, at: now(), from: 'citizen', text: input.via === 'location' ? 'Shared my location' : input.text ?? '', loc })
+      add({ t: 'msg', id: citizenId, at: now(), from: 'citizen', text: input.via === 'location' ? 'Shared my location' : input.text ?? '', loc, asked: input.asked })
     }
     const voice = input.via === 'voice' || speaker
     if (input.via === 'voice' && speaker) {
@@ -320,6 +325,22 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     busyRef.current = false
     setBusy(false)
   }, [add, attached, room, speaker, update, user])
+
+  // An ask from outside ("Hear its story"): sent once, as a typed line, as soon as no other turn is running.
+  const runTurnRef = useRef(runTurn)
+  runTurnRef.current = runTurn
+  const askDone = useRef<number | null>(null)
+  useEffect(() => {
+    if (!ask || askDone.current === ask.n) return
+    let t: ReturnType<typeof setTimeout> | undefined
+    const tryAsk = () => {
+      if (busyRef.current) { t = setTimeout(tryAsk, 500); return }
+      askDone.current = ask.n
+      void runTurnRef.current({ via: 'text', text: ask.text, asked: true })
+    }
+    tryAsk()
+    return () => { if (t) clearTimeout(t) }
+  }, [ask])
 
   const recorder = useRecorder(
     (blob, seconds, mime) => void runTurn({ via: 'voice', audio: blob, audioName: fileNameFor(mime), seconds }),
@@ -628,6 +649,17 @@ export default function ChatPage() {
   const room = useRoom()
   const user = useMemo(getUserId, [])
   const chatUrl = `${location.origin}/chat${room !== 'city' ? `?room=${room}` : ''}`
+  // `?ask=` from the map's "Hear its story": only the story asks are sent, once; the address drops it after.
+  const [ask] = useState(() => {
+    const t = new URLSearchParams(location.search).get('ask') ?? ''
+    return t && isStoryAsk(t) ? { text: t, n: 1 } : undefined
+  })
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has('ask')) return
+    const u = new URL(location.href)
+    u.searchParams.delete('ask')
+    history.replaceState(history.state, '', u.pathname + u.search)
+  }, [])
   return (
     <div className="chat-page">
       <aside className="chat-aside">
@@ -646,7 +678,7 @@ export default function ChatPage() {
       </aside>
       <div className="phone">
         <div className="phone-screen">
-          <Chat key={`${room}:${user}`} room={room} user={user} />
+          <Chat key={`${room}:${user}`} room={room} user={user} ask={ask} />
         </div>
       </div>
     </div>

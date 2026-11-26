@@ -7,11 +7,12 @@ import { Map as MlMap, Marker, NavigationControl, Popup, setWorkerUrl, type Offs
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './map.css'
-import { KINDS, type CityEvent, type Kind, type MapResponse, type PublicPin } from '../../shared/types'
+import { KINDS, type CityEvent, type Kind, type MapResponse, type Place, type PublicPin } from '../../shared/types'
 import { getMap, type Source } from '../lib/api'
 import { pollVisible } from '../lib/poll'
-import { Link, useLocation, useRoom, withRoom } from '../lib/router'
-import { placeById } from '../lib/content'
+import { Link, navigate, useLocation, useRoom, withRoom } from '../lib/router'
+import { placeById, places } from '../lib/content'
+import { storyAsk, storyLang } from '../components/tour/story'
 import {
   esc, glyphSvg, KIND_CHIP, KIND_COLOR, KIND_NAME, MAP_CENTER, MAP_PITCH, MAP_STYLE, MAP_ZOOM, peopleReported,
   STATUS_NAME, timeAgo,
@@ -39,7 +40,23 @@ function paint(inner: HTMLDivElement, p: PublicPin) {
     (p.simulated ? '<span class="pin-sim">simulated</span>' : '')
 }
 
-function popupHtml(p: PublicPin): string {
+/** Places with a sourced story (places.json story_en): the voice guide's landmarks (B3 item 2a). */
+const STORY_PLACES = places.filter((p) => p.story_en)
+const storyAt = (p: PublicPin) => STORY_PLACES.find((s) => s.name_en === p.place_name)
+const SPEAKER = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>'
+const storyButton = (place: Place) => `<button type="button" class="pp-story" data-story="${esc(place.id)}">${SPEAKER}Hear its story</button>`
+
+function storyPopupHtml(place: Place): string {
+  return `<div class="pp" style="--k:${KIND_COLOR.place}">
+    <p class="pp-kind"><span class="pp-sw"></span>A place with a story</p>
+    <p class="pp-sum">${esc(place.name_en)}</p>
+    <p class="pp-hi" lang="hi">${esc(place.name_hi)}</p>
+    <p class="pp-place">Saathi tells it from sourced lines, never made up.</p>
+    ${storyButton(place)}
+  </div>`
+}
+
+function popupHtml(p: PublicPin, story?: Place): string {
   return `<div class="pp" style="--k:${KIND_COLOR[p.kind]}">
     <p class="pp-kind"><span class="pp-sw"></span>${esc(KIND_NAME[p.kind])}<span class="pp-status s-${p.status}">${esc(STATUS_NAME[p.status])}</span></p>
     <p class="pp-sum">${esc(p.summary)}</p>
@@ -47,6 +64,7 @@ function popupHtml(p: PublicPin): string {
     <p class="pp-place">${esc(p.place_name)}${p.area && p.area !== p.place_name ? `, ${esc(p.area)}` : ''}</p>
     <p class="pp-count"><b>${esc(peopleReported(p.count))}</b>${p.last_at ? `, latest ${esc(timeAgo(p.last_at))}` : ''}</p>
     ${p.simulated ? '<p class="pp-sim">Simulated: part of the seeded background, not a live report.</p>' : ''}
+    ${story ? storyButton(story) : ''}
   </div>`
 }
 
@@ -124,14 +142,18 @@ export interface CityMapProps {
   absolutePadding?: boolean
   onData?: (d: { pins: PublicPin[]; events: CityEvent[]; source: Source }) => void
   onFlying?: (flying: boolean) => void
+  /** The voice guide: landmarks for the places with a sourced story, and "Hear its story" in their popups and in the
+   *  popups of pins at those places. Without it, no landmarks and no story buttons. */
+  onStory?: (place: Place) => void
   ref?: Ref<CityMapHandle>
 }
 
 /** The map canvas, its pins and the fly-over caption. Renders into its parent, which must be positioned. */
 export function CityMap({
   room, focusPinId = null, openOnFocus = true, hiddenKinds, showPast = false, extraPins, load,
-  framePadding = PAGE_FRAME, focusPadding = PAGE_FOCUS, controls = true, absolutePadding = false, onData, onFlying, ref,
+  framePadding = PAGE_FRAME, focusPadding = PAGE_FOCUS, controls = true, absolutePadding = false, onData, onFlying, onStory, ref,
 }: CityMapProps) {
+  const stories = Boolean(onStory)
   const focusId = focusPinId
   const boxRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MlMap | null>(null)
@@ -142,8 +164,8 @@ export function CityMap({
   const [polled, setPolled] = useState<PublicPin[] | null>(null)
   const [events, setEvents] = useState<CityEvent[]>([])
   const [caption, setCaption] = useState<{ en: string; hi: string; sub: string } | null>(null)
-  const cb = useRef({ load, onData, onFlying, framePadding, focusPadding })
-  cb.current = { load, onData, onFlying, framePadding, focusPadding }
+  const cb = useRef({ load, onData, onFlying, framePadding, focusPadding, onStory })
+  cb.current = { load, onData, onFlying, framePadding, focusPadding, onStory }
   const off = useMemo(() => hiddenKinds ?? new Set<Kind>(), [hiddenKinds])
 
   const setFlying = (on: boolean) => cb.current.onFlying?.(on)
@@ -160,6 +182,7 @@ export function CityMap({
   // Pins that would sit on top of each other are spread out, in priority order (the pin a ?pin= link asks for, then
   // live before simulated, open before assigned before closed, then the bigger count): each keeps its true spot when
   // that is clear, or takes the nearest clear slot on rings around it. Runs after every camera move and pin update.
+  const storyMarkers = useRef<Marker[]>([])
   const spreadRef = useRef<() => void>(() => {})
   spreadRef.current = () => {
     const map = mapRef.current
@@ -237,10 +260,47 @@ export function CityMap({
     map.on('load', far)
     map.on('moveend', () => { far(); spreadRef.current() })
     mapRef.current = map
+    // "Hear its story" buttons live in popups, which MapLibre puts inside the map's container.
+    const box = boxRef.current!
+    const onClick = (e: MouseEvent) => {
+      const b = (e.target as Element | null)?.closest<HTMLElement>('[data-story]')
+      const place = b?.dataset.story ? placeById(b.dataset.story) : undefined
+      if (!place) return
+      e.preventDefault()
+      for (const x of markers.current.values()) if (x.popup.isOpen()) x.marker.togglePopup()
+      for (const m of storyMarkers.current) if (m.getPopup()?.isOpen()) m.togglePopup()
+      cb.current.onStory?.(place)
+    }
+    box.addEventListener('click', onClick)
     const entries = markers.current
-    return () => { map.remove(); entries.clear(); mapRef.current = null }
+    return () => { box.removeEventListener('click', onClick); map.remove(); entries.clear(); mapRef.current = null }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // The voice guide's landmarks: a small label under each place with a story; tapping it opens "Hear its story".
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !stories) return
+    // Neighbouring story places (Rajwada and Sarafa are a few hundred metres apart) alternate: one label under its
+    // spot, the next over it, so both stay tappable at the city's zoom.
+    const made = STORY_PLACES.map((place, i) => {
+      const el = document.createElement('div')
+      el.className = 'story-mark'
+      el.innerHTML = `<button type="button" class="sm-btn" aria-label="${esc(place.name_en)}: hear its story">${SPEAKER}<span>${esc(place.name_en)}</span></button>`
+      const popup = new Popup({ offset: 14, closeButton: true, maxWidth: '280px', className: 'pin-popup story-popup' }).setHTML(storyPopupHtml(place))
+      // Bring the place clear of what covers the map (the phone's card on top), so the popup is read whole.
+      // The popup opens above its landmark, so the place also leaves room for the popup's own height.
+      popup.on('open', () => {
+        const pad = { ...cb.current.focusPadding(isPhone()) }
+        pad.top += (popup.getElement()?.offsetHeight ?? 180) + 16
+        mapRef.current?.easeTo({ center: [place.lon, place.lat], padding: pad, duration: 700, essential: true })
+      })
+      const below = i % 2 === 0
+      return new Marker({ element: el, anchor: below ? 'top' : 'bottom', offset: [0, below ? 20 : -20] }).setLngLat([place.lon, place.lat]).setPopup(popup).addTo(map)
+    })
+    storyMarkers.current = made
+    return () => { for (const m of made) m.remove(); storyMarkers.current = [] }
+  }, [stories])
 
   // Pins, every 2 s while the tab is visible.
   useEffect(() => {
@@ -272,7 +332,7 @@ export function CityMap({
         const inner = document.createElement('div')
         el.appendChild(inner)
         paint(inner, p)
-        const popup = new Popup({ offset: 18, closeButton: true, maxWidth: '300px', className: 'pin-popup' }).setHTML(popupHtml(p))
+        const popup = new Popup({ offset: 18, closeButton: true, maxWidth: '300px', className: 'pin-popup' }).setHTML(popupHtml(p, stories ? storyAt(p) : undefined))
         const marker = new Marker({ element: el, anchor: 'center' }).setLngLat([p.lon, p.lat]).setPopup(popup).addTo(map)
         e = { marker, el, inner, popup, sig, pin: p }
         markers.current.set(p.id, e)
@@ -280,7 +340,7 @@ export function CityMap({
       } else if (e.sig !== sig) {
         const changed = e.pin.count !== p.count || e.pin.status !== p.status
         paint(e.inner, p)
-        e.popup.setHTML(popupHtml(p))
+        e.popup.setHTML(popupHtml(p, stories ? storyAt(p) : undefined))
         e.marker.setLngLat([p.lon, p.lat])
         e.sig = sig
         e.pin = p
@@ -317,7 +377,7 @@ export function CityMap({
       }
     }
     spreadRef.current()
-  }, [pins, off, focusId, pastIds, showPast, openOnFocus, absolutePadding])
+  }, [pins, off, focusId, pastIds, showPast, openOnFocus, absolutePadding, stories])
 
   const flyover = async () => {
     const map = mapRef.current
@@ -434,11 +494,18 @@ export default function MapPage() {
   const chatPath = withRoom('/chat', room)
   const chatUrl = `${location.origin}/chat${room !== 'city' ? `?room=${room}` : ''}`
   const tourPath = withRoom('/tour', 'city')
+  // "Hear its story": the chat asks Saathi about the place, in this browser's last language (a new tab on a desktop,
+  // where the map stays open; the same tab on a phone).
+  const hearStory = (place: Place) => {
+    const href = withRoom('/chat', room, { ask: storyAsk(place, storyLang()) })
+    if (matchMedia('(max-width: 767px)').matches) navigate(href)
+    else window.open(href, '_blank', 'noopener')
+  }
 
   return (
     <div className="map-page">
       <CityMap
-        ref={mapApi} room={room} focusPinId={focusId} hiddenKinds={off} showPast={showPast} onFlying={setFlying}
+        ref={mapApi} room={room} focusPinId={focusId} hiddenKinds={off} showPast={showPast} onFlying={setFlying} onStory={hearStory}
         onData={(d) => { setSource(d.source); setEvents(d.events); setPins(d.pins) }}
       />
 
