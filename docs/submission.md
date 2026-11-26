@@ -16,7 +16,7 @@ Problem: Indian cities, Indore included (a WhatsApp complaints bot was announced
 
 Fit: The Rise of New India asks for practical innovation for fast-growing regional hubs: civic governance and clean urban infrastructure. Indore Saathi is one voice assistant for every Indore citizen: reports in Hindi, English or Hinglish are sorted, placed and merged into one pin on a live map shared with officials, who assign and close it with a photo; every reporter is told. The city remembers: stored reports replay the last event and plan the next, every number counted in code.
 
-Working proof: live at /tour, no login (chat, map, officials, memory). On 30 synthetic-voice test notes (26 Nov 2026): 96 percent sorted right, 2.8 s median to a pin, 5.1 s to first audio. Seeded pins are labelled simulated.
+Working proof: live at /tour, no login (chat, map, officials, memory). On 30 synthetic-voice test notes (27 Nov 2026): 96 percent sorted right, 2.6 s median to a pin, 4.1 s to first audio. Seeded pins are labelled simulated.
 
 ## Tech stack (max 1024 characters)
 

@@ -2,25 +2,26 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 26 Nov 2026, 22:36 IST, night run: wave 2 merged; gate 3 after 00:00 IST
+Updated: 27 Nov 2026, 02:38 IST, night run: main frozen (gate3-freeze); gate 3 and the final benchmark running
 
 ## Morning summary (kept current through the night)
 
 - **Merged tonight:** phase 1 finished (gate 1 passed 16 of 16) and the speed branch (first audio median 4.3 s); B2: seed dates, officials (`/official`: queue, assign, close with a photo, notices with the photo in the reporter's chat, the ask box with tools), memory (`/memory`: the replay and the plan counted in code: 4 sweepers from 22:00, lights and 1 patrol, 2 volunteers; Accept); B3: the judges' tour `/tour` with all six chapters, the voice guide (Rajwada and Sarafa stories from sourced text, "Hear its story" on the map), the caps proven, `/presenter` as the Demo Day run-sheet with health lights; B4 part A items 2 and 7: the honest words in README, form and deck, and `docs/DEMO-DAY.md`; Data: sample close photos, Hindi notices, stories. Every merge was reviewed (L work) and logged (DECISIONS 52 to 69).
 - **Gates:** gate 1 PASS (docs/verify/gate1-20261126-1524-desktop-recheck.json). Gate 2 (docs/verify/gate2-20261126-2223.md): every line passed typed at both sizes except line 6, now fixed (the Hindi close notice leads with "Fixed"; the phone confirmation fix is merged, 33c04b9). Gate 3 (freeze, full walk with voice) runs after 00:00 IST, when the daily caps reset.
-- **Running:** API-2, the WhatsApp adapter in dry-run (voice checks after 00:00 IST). History scan: clean (DECISIONS 70).
+- **API-2 merged** (00:04 IST) and checked on production: every WhatsApp fixture becomes a pin or the right reply, an Ogg Opus voice reply is made in the function, duplicates are skipped, and a close sends "Fixed" with the photo to the outbox (dry-run, DECISIONS 71). History scan: clean (DECISIONS 70).
+- **Main frozen** at tag `gate3-freeze` (02:37 IST); only fixes merge now. **Running:** gate 3 (the full DEMO.md walk with voice, both sizes), the final benchmark, and the Media lane's wave 3 (cost figure, narration, then screenshots, deck and video after gate 3).
 - **Spend** (shared with production): Anthropic 2.81 of 3 USD on 26 Nov (1.27 of it tonight), ElevenLabs 1.00 of 1 (capped since 21:20 IST). No cap was raised.
 - **Blocked:** B5 (the 3D layer) did not arrive with the other briefs and is not on disk, so `lane-3d` is not merged (DECISIONS 52).
 
 ## Next
 
-1. After 00:00 IST: merge API-2; API-2's dry-run checks on the live URL; the voice lines of gates 1 and 2.
-2. Gate 3: freeze main (`/kit:freeze`), the verifier walks DEMO.md G1 to G3 and 1 to 14 at both sizes.
-3. Wave 3 on frozen main: the final benchmark (at most two runs), screenshots and the deck, the video cut with the WhatsApp slot (copied to the Desktop), the history scan.
+1. Gate 3's result; any fixes it needs (reviewed branches only).
+2. Wave 3: the final numbers into README, form and deck; screenshots, the deck PDF, the video with the WhatsApp slot (copied to the Desktop); the history scan rerun.
+3. The morning summary, final.
 
 ## Founder asks (morning)
 
-- The Meta login, then the webhook's live check (stopped for tonight).
+- The Meta login, then the webhook's live check (stopped for tonight). Also add `WHATSAPP_APP_SECRET` (key-ask) so the webhook checks Meta's signature; until then anyone with the URL could post fake WhatsApp payloads (DECISIONS 71).
 - The challenge screenshot from the Hack2skill dashboard into `inbox/` (OPEN 12).
 - The ElevenLabs balance from its dashboard, so the voice caps are sized right.
 - One native read of the Hindi notices and the Rajwada and Sarafa stories (`web/content/notices.json`, `places.json`).
