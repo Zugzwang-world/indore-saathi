@@ -1,0 +1,341 @@
+// The judges' tour (/tour, B3 item 1): the sandbox room, the tour's saved progress, the test notes chapter 3 sends,
+// and a fixture sandbox for ?mock=1 (or plain `vite`, which has no /api) that behaves like a freshly reset room:
+// the seeded background hollow, the judge's report a new pin, the test notes joining it 1, 2, 3, 4.
+import type { CityEvent, Kind, Lang, MapResponse, PublicPin, TraceStep, TurnEvent } from '../../shared/types'
+import notesRaw from '../../content/test-notes/notes.json'
+import rulesRaw from '../../content/rules.json'
+import { fetchJSON, forceMock, getMap, Missing, streamTurn, type Source, type TurnInput } from './api'
+import { places, placeById } from './content'
+import type { StoredTurn } from './store'
+
+// ---- Small storage helpers (a blocked localStorage never stops the tour) ----
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const v = localStorage.getItem(key)
+    return v === null ? fallback : (JSON.parse(v) as T)
+  } catch { return fallback }
+}
+function write(key: string, value: unknown) {
+  try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* private mode: the tour runs from memory */ }
+}
+
+// ---- The sandbox room: 't-' + 6 of [a-z0-9], one per browser ----
+
+const ROOM_KEY = 'saathi.tour.room'
+const TOUR_ROOM_RE = /^t-[a-z0-9]{6}$/
+
+function newRoom(): string {
+  const abc = 'abcdefghijklmnopqrstuvwxyz0123456789'
+  return 't-' + Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => abc[b % abc.length]).join('')
+}
+
+let memRoom: string | undefined
+/** This browser's sandbox room. A `?room=t-xxxxxx` in the address wins (the verifier uses it). */
+export function sandboxRoom(): string {
+  const asked = new URLSearchParams(location.search).get('room') ?? ''
+  if (TOUR_ROOM_RE.test(asked)) { write(ROOM_KEY, asked); return asked }
+  const saved = read<string>(ROOM_KEY, '')
+  if (TOUR_ROOM_RE.test(saved)) return saved
+  memRoom ??= newRoom()
+  write(ROOM_KEY, memRoom)
+  return memRoom
+}
+
+// ---- Live or fixture ----
+
+let fellBack = false
+/** The tour plays on fixtures with ?mock=1, or when this server has no /api (plain `vite`). */
+export const isMock = () => forceMock() || fellBack
+
+// ---- The tour's progress, kept per room so a reload carries on where the judge was ----
+
+export type NoteStatus = 'waiting' | 'sending' | 'pinned' | 'done' | 'error'
+export interface NoteRun {
+  id: string
+  lang: Lang
+  text: string
+  user: string
+  status: NoteStatus
+  count?: number
+  merged?: boolean
+  pin_id?: string
+  to_pin_ms?: number
+  capped?: boolean
+  error?: string
+  /** Sent before the page reloaded: it went through the pipeline, but its answer never came back here. */
+  interrupted?: boolean
+}
+export interface JudgeReport {
+  pin: PublicPin
+  merged: boolean
+  turn?: StoredTurn
+}
+export interface TourState {
+  chapter: number // 1 to 6; 7 is the end card
+  seeded: boolean
+  judge?: JudgeReport
+  watch?: { notes: NoteRun[]; pin?: PublicPin; done: boolean; startCount: number; firstTurn?: StoredTurn }
+}
+
+const stateKey = (room: string) => `saathi.tour.state.${room}`
+export const FRESH: TourState = { chapter: 1, seeded: false }
+
+export function loadTour(room: string): TourState {
+  const s = read<TourState>(stateKey(room), FRESH)
+  const chapter = Number.isInteger(s.chapter) && s.chapter >= 1 && s.chapter <= 7 ? s.chapter : 1
+  // Watch sends once per sandbox. A reload while it ran ends that watch: a note on its way counts as sent (the server
+  // has it), one still waiting as not sent. Pressing Watch again would push the count past 4.
+  const watch = s.watch && !s.watch.done ? {
+    ...s.watch,
+    done: true,
+    notes: s.watch.notes.map((n): NoteRun => (n.status === 'sending' ? { ...n, status: 'done', interrupted: true }
+      : n.status === 'waiting' ? { ...n, status: 'error', error: 'Not sent' } : n)),
+  } : s.watch
+  return { ...FRESH, ...s, chapter, watch }
+}
+export function saveTour(room: string, s: TourState) { write(stateKey(room), s) }
+
+// ---- Reset: seed the room with the city background and the past event ----
+
+const resets = new Map<string, Promise<void>>()
+/** POST /api/reset on the sandbox (once per call site; StrictMode's second effect shares the first one's call). */
+export function resetSandbox(room: string, force = false): Promise<void> {
+  const have = resets.get(room)
+  if (have && !force) return have
+  const p = (async () => {
+    if (isMock()) { await mockReset(room); return }
+    try {
+      await fetchJSON('reset', `/api/reset?room=${encodeURIComponent(room)}`, { method: 'POST' })
+    } catch (e) {
+      if (!(e instanceof Missing)) throw e
+      fellBack = true
+      await mockReset(room)
+    }
+  })()
+  resets.set(room, p)
+  p.catch(() => resets.delete(room))
+  return p
+}
+
+// ---- The test notes (web/content/test-notes/notes.json, the benchmark's own) ----
+
+interface Note { id: string; lang: Lang; text: string }
+const NOTES = notesRaw as unknown as Note[]
+export const noteById = (id: string): Note | undefined => NOTES.find((n) => n.id === id)
+
+/** Chapter 2's three suggested lines: the food-court bins first (test note n01), then a dark road and a pothole. */
+export const TOUR_SUGGESTIONS = [
+  { text: noteById('n01')?.text ?? 'Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain', lang: 'hinglish' },
+  { text: 'The road to the BCC parking is dark, the street lights are off', lang: 'en' },
+  { text: 'पलासिया चौराहे पर बड़ा गड्ढा है, गाड़ियाँ फँस रही हैं', lang: 'hi' },
+]
+
+export const FOOD_COURT = placeById('bcc-food-court') ?? { lat: 22.76305, lon: 75.88275, name_en: 'BCC Food Court' }
+export const VENUE = placeById('bcc') ?? { lat: 22.76279, lon: 75.88217, name_en: 'Brilliant Convention Centre' }
+
+export function metres(aLat: number, aLon: number, bLat: number, bLon: number): number {
+  const rad = (d: number) => (d * Math.PI) / 180
+  const h = Math.sin(rad(bLat - aLat) / 2) ** 2 + Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(rad(bLon - aLon) / 2) ** 2
+  return 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(h)))
+}
+
+/** The test notes join this pin: garbage, still open, at the food court (the merge rule is 120 m; 110 leaves room
+ *  for the place's jitter). */
+export function joinsFoodCourt(pin: PublicPin | undefined): boolean {
+  return Boolean(pin && pin.kind === 'garbage' && pin.status !== 'closed'
+    && metres(pin.lat, pin.lon, FOOD_COURT.lat, FOOD_COURT.lon) <= 110)
+}
+
+/** Chapter 3's notes: n02, n03, n04 (Hindi, English, Hinglish) when the judge's pin is the food-court bins, so the
+ *  count runs 1 (theirs), 2, 3, 4; otherwise n01 first, so the run starts at 1 on a new pin. */
+export function watchPlan(judge: PublicPin | undefined, room: string): NoteRun[] {
+  const ids = joinsFoodCourt(judge) ? ['n02', 'n03', 'n04'] : ['n01', 'n02', 'n03', 'n04']
+  return ids.map((id, i) => makeRun(id, room, i))
+}
+export function makeRun(id: string, room: string, i: number): NoteRun {
+  const n = noteById(id)!
+  return { id: n.id, lang: n.lang, text: n.text, user: `u-tn${room.slice(2)}${i}`, status: 'waiting' }
+}
+
+// ---- Pins and turns, live or fixture ----
+
+/** The tour map's pins: /api/map once the reset has landed, or the fixture sandbox. */
+export async function loadTourMap(room: string): Promise<{ data: MapResponse; source: Source }> {
+  await resets.get(room)?.catch(() => {})
+  if (!isMock()) {
+    const r = await getMap(room)
+    if (r.source === 'live') return r
+    // No /api here (a reload under plain `vite`): the whole tour moves to the fixture sandbox, turns included.
+    fellBack = true
+    if (!mockGet(room).pins.length) await mockReset(room)
+  }
+  return { data: mockMap(room), source: 'fixture' }
+}
+
+/** Sends a turn: POST /api/turn, or the fixture sandbox's turn. */
+export function tourSend(input: TurnInput, onEvent: (e: TurnEvent, source: Source) => void, signal?: AbortSignal): Promise<Source> {
+  if (isMock()) return mockTurn(input, (e) => onEvent(e, 'fixture'), signal).then(() => 'fixture' as const)
+  return streamTurn(input, onEvent, signal)
+}
+
+// ================= The fixture sandbox =================
+
+interface MockPin extends PublicPin { place_id?: string }
+interface MockRoom { pins: MockPin[]; events: CityEvent[] }
+const mockKey = (room: string) => `saathi.tour.mock.${room}`
+const mockRooms = new Map<string, MockRoom>()
+
+function mockGet(room: string): MockRoom {
+  let r = mockRooms.get(room)
+  if (!r) { r = read<MockRoom>(mockKey(room), { pins: [], events: [] }); mockRooms.set(room, r) }
+  return r
+}
+function mockPut(room: string, r: MockRoom) { mockRooms.set(room, r); write(mockKey(room), r) }
+
+let pinSeq = 0
+const mockId = (p: string) => `${p}_${Date.now().toString(36).slice(-5)}${(pinSeq++).toString(36).padStart(3, '0')}`
+
+/** The city background from web/content/seed/city.json, grouped the way the server's reset merges it (same kind,
+ *  same place), dates moved up to this week; every pin simulated. Loaded only in fixture mode. */
+async function mockReset(room: string) {
+  const seed = (await import('../../content/seed/city.json')).default as unknown as {
+    seed_today: string
+    reports: { at: string; kind: Kind; place_id: string; status?: string; text: string }[]
+  }
+  const today = new Date().toISOString().slice(0, 10)
+  const shift = Math.round((Date.parse(today) - Date.parse(seed.seed_today)) / 86_400_000) * 86_400_000
+  const groups = new Map<string, MockPin>()
+  for (const r of seed.reports) {
+    const place = placeById(r.place_id)
+    if (!place) continue
+    const at = new Date(Date.parse(r.at) + shift).toISOString()
+    const key = `${r.kind}:${r.place_id}`
+    const g = groups.get(key)
+    const status = (r.status === 'closed' || r.status === 'assigned' ? r.status : 'open') as PublicPin['status']
+    if (g) {
+      g.count++
+      if (at > g.last_at) { g.last_at = at; g.status = status }
+      if (at < g.first_at) g.first_at = at
+    } else {
+      groups.set(key, {
+        id: mockId('p'), kind: r.kind, lat: place.lat, lon: place.lon, place_name: place.name_en, area: place.area,
+        summary: r.text.length > 70 ? `${r.text.slice(0, 68)}…` : r.text, count: 1, first_at: at, last_at: at,
+        status, simulated: true, place_id: place.id,
+      })
+    }
+  }
+  mockPut(room, { pins: [...groups.values()], events: [] })
+}
+
+function mockMap(room: string): MapResponse {
+  const r = mockGet(room)
+  return { room, pins: r.pins.map(({ place_id: _p, ...p }) => p), events: r.events, updated_at: new Date().toISOString() }
+}
+
+const RULES = rulesRaw as unknown as Record<Kind, string[]>
+const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim()
+
+function sortKind(text: string): Kind {
+  const t = ` ${norm(text)} `
+  let best: Kind = 'other', hits = 0
+  for (const [kind, words] of Object.entries(RULES) as [Kind, string[]][]) {
+    const n = words.filter((w) => t.includes(` ${norm(w)} `) || (w.length > 4 && t.includes(norm(w)))).length
+    if (n > hits) { best = kind; hits = n }
+  }
+  return best
+}
+
+/** The most specific listed place the words name ("food court" over "Brilliant Convention Centre"). */
+function findPlace(text: string) {
+  const t = norm(text)
+  let best: (typeof places)[number] | undefined
+  for (const p of places) {
+    const hit = [p.name_en, p.name_hi, ...p.aliases].some((name) => { const n = norm(name); return n.length >= 3 && t.includes(n) })
+    if (hit && (!best || p.radius_m < best.radius_m)) best = p
+  }
+  return best
+}
+
+const langOf = (text: string): Lang =>
+  /[ऀ-ॿ]/.test(text) ? 'hi' : /\b(hai|hain|ke|ki|ka|nahi|bahut|gaye|raha|rahi|paas|pe|mein|me)\b/i.test(text) ? 'hinglish' : 'en'
+
+function replyText(lang: Lang, merged: boolean, count: number, place: string): string {
+  if (lang === 'hi') return merged ? `धन्यवाद। ${place} पर अब ${count} लोगों ने यह बताया है, नक्शे पर एक ही पिन है।` : `धन्यवाद। यह ${place} पर नक्शे पर लग गया है, आप पहले हैं।`
+  if (lang === 'hinglish') return merged ? `Shukriya. ${place} par ab ${count} logon ne yeh bataya hai, map par ek hi pin hai.` : `Shukriya. Yeh ${place} par map par lag gaya hai, aap pehle ho.`
+  return merged ? `Thanks. ${count} people have now reported this at ${place}; it is one pin on the map.` : `Thanks. It is on the map at ${place}, and you are the first to report it.`
+}
+
+/** A turn played against the fixture sandbox: sorted by the at-cap rules, placed from our list, merged in code. */
+async function mockTurn(input: TurnInput, onEvent: (e: TurnEvent) => void, signal?: AbortSignal) {
+  const t0 = performance.now()
+  const jitter = 0.8 + Math.random() * 0.5
+  const at = (ms: number) => new Promise<void>((res) => setTimeout(res, Math.max(0, ms * jitter - (performance.now() - t0))))
+  const audio = Boolean(input.audio)
+  const text = input.text ?? (audio ? TOUR_SUGGESTIONS[0].text : '')
+  const lang = langOf(text)
+  const trace: TraceStep[] = []
+  const step = (s: TraceStep) => { trace.push(s); onEvent({ type: 'step', step: s }) }
+  let clock = 0
+  if (audio) {
+    clock = 640
+    await at(clock)
+    step({ step: 'transcribe', model: 'scribe_v3', ms: 640, ok: true, detail: { lang } })
+    onEvent({ type: 'heard', text, lang, ms: clock })
+  }
+  const kind = sortKind(text)
+  const place = findPlace(text) ?? (input.lat !== undefined ? undefined : placeById('bcc'))
+  clock += 930
+  await at(clock)
+  if (signal?.aborted) return
+  step({ step: 'understand', model: 'claude-sonnet-5-5', effort: 'medium', ms: 930, ok: true, detail: { kind, place_words: place?.name_en ?? '', publishable: true } })
+  step({ step: 'scrub', ms: 1, ok: true, detail: { removed: 0 } })
+  step({ step: 'place', ms: 3, ok: true, detail: { place: place?.name_en ?? 'shared pin', source: place ? 'list' : 'pin' } })
+  const lat = place?.lat ?? input.lat ?? VENUE.lat
+  const lon = place?.lon ?? input.lon ?? VENUE.lon
+  const room = mockGet(input.room)
+  const now = new Date().toISOString()
+  const rule: Partial<Record<Kind, number>> = { garbage: 120, safety: 200, water: 150, road: 100, crowd: 200 }
+  const match = rule[kind] === undefined ? undefined : room.pins.find((p) => p.kind === kind && p.status !== 'closed'
+    && (p.place_id && p.place_id === place?.id ? true : metres(p.lat, p.lon, lat, lon) <= rule[kind]!)
+    && Date.now() - Date.parse(p.last_at) < 12 * 3_600_000)
+  step({ step: 'merge', ms: 2, ok: true, detail: match ? { merged_into: match.id, distance_m: 0, count: match.count + 1 } : { new_pin: 'new', candidates: room.pins.length } })
+  clock += 90
+  await at(clock)
+  // Read the room again: another note may have landed while this one was being sorted.
+  const latest = mockGet(input.room)
+  let pin: MockPin
+  const joined = match && latest.pins.find((p) => p.id === match.id)
+  if (joined) {
+    pin = { ...joined, count: joined.count + 1, last_at: now, simulated: false }
+    latest.pins = latest.pins.map((p) => (p.id === pin.id ? pin : p))
+  } else {
+    pin = {
+      id: mockId('p'), kind, lat, lon, place_name: place?.name_en ?? 'Shared location', area: place?.area,
+      summary: kind === 'garbage' ? 'Bins overflowing near the food court' : text.slice(0, 70), count: 1,
+      first_at: now, last_at: now, status: 'open', simulated: false, place_id: place?.id,
+    }
+    latest.pins = [...latest.pins, pin]
+  }
+  mockPut(input.room, latest)
+  step({ step: 'store', ms: 84, ok: true, detail: { pin: pin.id, count: pin.count } })
+  const toPin = Math.round(clock * jitter)
+  const reportId = mockId('r')
+  const { place_id: _p, ...pub } = pin
+  onEvent({ type: 'pin', pin: pub, merged: Boolean(joined), report_id: reportId, ms: toPin })
+  clock += 700
+  await at(clock)
+  if (signal?.aborted) return
+  step({ step: 'reply', model: 'claude-sonnet-5-5', effort: 'low', ms: 700, ok: true })
+  const msgId = mockId('m')
+  onEvent({ type: 'reply', message: { id: msgId, at: new Date().toISOString(), from: 'saathi', kind: 'reply', lang, text: replyText(lang, Boolean(joined), pin.count, pin.place_name), pin_id: pin.id } })
+  let toAudio: number | undefined
+  if (input.voice || audio) {
+    clock += 420
+    await at(clock)
+    step({ step: 'voice', model: 'eleven_v4_turbo', ms: 420, ok: true, detail: { chars: 90, sample: true } })
+    toAudio = Math.round(clock * jitter)
+  }
+  const total = Math.round((performance.now() - t0))
+  onEvent({ type: 'done', report_id: reportId, trace, timings: { to_pin_ms: toPin, to_first_audio_ms: toAudio, total_ms: Math.max(total, toAudio ?? 0) } })
+}
