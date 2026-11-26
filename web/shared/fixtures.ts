@@ -1,12 +1,12 @@
 // Fixture data in the contract's shapes, for UI work under plain `vite` (no /api there) and for stubs.
-// Owned by the Coordinator. Coordinates are approximate; the real ones come from web/content/places.json.
+// Owned by the Coordinator. Venue points sit around the real BCC (OSM way 439506066, 22.7628, 75.8822); the rest are approximate.
 import type { MapResponse, PublicPin, TraceStep, TurnEvent } from './types'
 
 const now = new Date().toISOString()
 
 export const fixturePins: PublicPin[] = [
-  { id: 'p_fix00001', kind: 'garbage', lat: 22.7539, lon: 75.8952, place_name: 'Brilliant Convention Centre', area: 'Vijay Nagar', summary: 'Bins overflowing near the food court', count: 4, first_at: now, last_at: now, status: 'open', simulated: false },
-  { id: 'p_fix00002', kind: 'safety', lat: 22.7530, lon: 75.8965, place_name: 'Brilliant Convention Centre', area: 'Vijay Nagar', summary: 'Road to the parking is dark', count: 1, first_at: now, last_at: now, status: 'open', simulated: false },
+  { id: 'p_fix00001', kind: 'garbage', lat: 22.7631, lon: 75.8817, place_name: 'Brilliant Convention Centre', area: 'Vijay Nagar', summary: 'Bins overflowing near the food court', count: 4, first_at: now, last_at: now, status: 'open', simulated: false },
+  { id: 'p_fix00002', kind: 'safety', lat: 22.7622, lon: 75.8831, place_name: 'Brilliant Convention Centre', area: 'Vijay Nagar', summary: 'Road to the parking is dark', count: 1, first_at: now, last_at: now, status: 'open', simulated: false },
   { id: 'p_fix00003', kind: 'road', lat: 22.7244, lon: 75.8839, place_name: 'Palasia Square', area: 'Palasia', summary: 'Pothole at the signal', count: 2, first_at: now, last_at: now, status: 'assigned', simulated: true },
   { id: 'p_fix00004', kind: 'garbage', lat: 22.7186, lon: 75.8553, place_name: 'Rajwada', area: 'Old City', summary: 'Garbage pile behind the palace', count: 3, first_at: now, last_at: now, status: 'closed', simulated: true },
 ]
