@@ -39,6 +39,10 @@ source of the measured numbers, then docs/deck/facts.json for plain facts such a
 an empty one, stay as they are and are listed, so a number is never typed into the deck by hand: refresh the source and run this
 again.
 
+Optional content: text between {{#KEY}} and {{/KEY}} stays only when KEY has a value (the same rule as scripts/deck/fill.py,
+for example the real-voice results, REAL_N). A box, shape, flow, image or table row can carry `when: KEY` and is left out while KEY
+has no value; a table row is then written {when: REAL_N, cells: ["Real voices", "..."]} and a line {when: REAL_N, text: "..."}.
+
 Free-form additions on any slide (all text goes through {{KEY}} filling; positions are inches from the slide's top left, the slide
 is 10 x 5.625 in; the organizers' footer bar starts at 5.5 in and their header ends at about 0.75 in):
 
@@ -84,6 +88,7 @@ TITLE = {PP_PLACEHOLDER.TITLE, PP_PLACEHOLDER.CENTER_TITLE}
 BODY = {PP_PLACEHOLDER.BODY, PP_PLACEHOLDER.OBJECT}
 PICTURE = {PP_PLACEHOLDER.PICTURE}
 KEY = re.compile(r"\{\{([A-Za-z0-9_]+)\}\}")
+BLOCK = re.compile(r"\{\{#([A-Za-z0-9_]+)\}\}(.*?)\{\{/\1\}\}", re.S)
 
 
 def die(msg: str, code: int = 1) -> None:
@@ -119,7 +124,18 @@ class Filler:
     def __init__(self, numbers: dict[str, str]):
         self.numbers, self.missing = numbers, set()
 
+    def has(self, key: str) -> bool:
+        return str(self.numbers.get(key, "")) != ""
+
+    def on(self, spec) -> bool:
+        """False for a part (box, shape, flow, image, table row, line) whose `when: KEY` has no value yet."""
+        return not isinstance(spec, dict) or "when" not in spec or self.has(spec["when"])
+
     def __call__(self, text: str) -> str:
+        text = str(text)
+        while BLOCK.search(text):  # {{#KEY}}..{{/KEY}}: kept when KEY has a value, dropped when not; nested blocks next round
+            text = BLOCK.sub(lambda m: m.group(2) if self.has(m.group(1)) else "", text)
+
         def sub(m: re.Match) -> str:
             v = self.numbers.get(m.group(1))
             if v is None or str(v) == "":
@@ -127,7 +143,7 @@ class Filler:
                 return m.group(0)
             return str(v)
 
-        return KEY.sub(sub, str(text))
+        return KEY.sub(sub, text)
 
 
 def set_bullets(ph, items: list[str], fill: Filler) -> None:
@@ -231,6 +247,7 @@ def set_bullet(p, level: int) -> None:
 def write_lines(tf, lines: list[str], size: float, color: str, align: str, fill: Filler, space: float = 3.0) -> None:
     tf.clear()
     tf.word_wrap = True
+    lines = [ln["text"] if isinstance(ln, dict) else ln for ln in lines if fill.on(ln)]
     for i, raw in enumerate(lines):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.alignment = PP_ALIGN.CENTER if align == "center" else PP_ALIGN.LEFT
@@ -331,7 +348,7 @@ def add_flow(slide, spec: dict, fill: Filler) -> None:
 
 def add_table(slide, spec: dict, fill: Filler) -> None:
     x, y, w = spec["at"]
-    rows = spec["rows"]
+    rows = [r["cells"] if isinstance(r, dict) else r for r in spec["rows"] if fill.on(r)]
     col_w = spec.get("col_w") or [w / len(rows[0])] * len(rows[0])
     row_h = spec.get("row_h", 0.3)
     gf = slide.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(w), Inches(row_h * len(rows)))
@@ -429,15 +446,19 @@ def add_slide(prs: Presentation, spec: dict, fill: Filler, root: Path, examples:
         if ph.placeholder_format.idx not in used:
             remove(ph)
     for b in spec.get("boxes") or []:
-        add_box(slide, b, fill)
+        if fill.on(b):
+            add_box(slide, b, fill)
     for d in spec.get("shapes") or []:
-        add_diagram_shape(slide, d, fill)
+        if fill.on(d):
+            add_diagram_shape(slide, d, fill)
     for f in spec.get("flows") or []:
-        add_flow(slide, f, fill)
-    if spec.get("table"):
+        if fill.on(f):
+            add_flow(slide, f, fill)
+    if spec.get("table") and fill.on(spec["table"]):
         add_table(slide, spec["table"], fill)
     for im in spec.get("images") or []:
-        add_image(slide, im, root, fill, missing_images)
+        if fill.on(im):
+            add_image(slide, im, root, fill, missing_images)
     if spec.get("notes"):
         slide.notes_slide.notes_text_frame.text = fill(spec["notes"])
 
