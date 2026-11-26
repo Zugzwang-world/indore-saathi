@@ -101,8 +101,8 @@ export interface ChatMessage {
   kind?: 'heard' | 'reply' | 'ask_pin' | 'notice'
   /** A data: URL (mp3) for a spoken reply, or a /audio/... path. */
   audio_url?: string
-  /** The official's close photo only (a data: URL or a /samples/... path), shown in the reporter's own thread as proof it
-   *  was fixed. Citizens' photos never appear here, and no photo is ever on /api/map (B2 item 1). */
+  /** The official's close photo only, as a short path `/api/official/photo?room=<room>&id=close:<pin id>&v=<ms>` (the bytes
+   *  live in room key `photo:close:<pin id>` as { data_url, at }), shown in the reporter's own thread as proof it was fixed. Citizens' photos never appear here, and no photo is ever on /api/map (B2 item 1). */
   image_url?: string
   pin_id?: string
 }
@@ -160,6 +160,13 @@ export interface PlanItem {
   unit: string // "sweepers"
   from: string // "22:00"
   basis: string // the PlanCount label it rests on, and the rule ("1 sweeper per 6 reports")
+  /** API-1 (night run): the full display line, e.g. "4 extra sweepers at BCC Food Court from 22:00". */
+  text?: string
+  kind?: Kind
+  place_id?: string
+  count?: number
+  /** The rule, word for word from web/server/memory/rules.ts. */
+  rule?: string
 }
 export interface Plan {
   id: string
@@ -173,6 +180,9 @@ export interface Plan {
   wording_hi?: string
   computed_at: string
   accepted_at?: string
+  /** API-1 (night run): the `plan` step, and whether the wording came from the AI or the plain template. */
+  trace?: TraceStep[]
+  wording_source?: 'ai' | 'template'
 }
 
 /** Events streamed by POST /api/turn as NDJSON, one JSON object per line, in this order (some may be absent). */
@@ -190,7 +200,7 @@ export type TurnEvent =
 // ---- Response shapes of the other routes (contract/README.md lists methods and parameters) ----
 export interface MapResponse { room: string; pins: PublicPin[]; events: CityEvent[]; updated_at: string }
 export interface ThreadResponse { room: string; user: string; messages: ChatMessage[] }
-export interface QueueResponse { room: string; pins: (Pin & { reports: Report[] })[] }
+export interface QueueResponse { room: string; pins: (Pin & { reports: Report[]; urgency?: Urgency })[] }
 export interface ActionResponse { pin: Pin; notified: number }
 export interface AskResponse { answer: string; trace: TraceStep[]; tool_calls: { name: string; input: Record<string, unknown>; result_summary: string }[] }
 export interface MemoryResponse {

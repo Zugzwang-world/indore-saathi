@@ -56,10 +56,10 @@ Functions run in Mumbai (`bom1`, `web/vercel.json`), next to the Supabase projec
 | `GET /api/health` | 1 | | `HealthResponse` (models, spend against caps) |
 | `GET /api/turn` | 1 | | warms the function (the chat may call it when it opens); no paid calls |
 | `GET /api/official/queue?room=` | 2 | | `QueueResponse` |
-| `GET /api/official/photo?room=&id=` | 2 | a report id or `close:<pin id>` | the image (officials' dashboard only) |
+| `GET /api/official/photo?room=&id=` | 2 | a report id or `close:<pin id>` | the image: citizen photos for the officials' dashboard only; close photos also in the reporter's thread as proof |
 | `POST /api/official/action` | 2 | `ActionRequest`: assign takes `team` (default `DEFAULT_TEAM[kind]`); close requires `photo` (a data URL resized in the browser to 1280 px, at most 1.5 MB) and takes an optional `note` | `ActionResponse`; every reporter of the pin gets a `notice` in their thread (and on WhatsApp inside the 24-hour window); `notified` counts deliveries |
 | `POST /api/official/ask` | 2 | `{ room, question }` | `AskResponse` (Claude with tools over the room's reports; counts come from the tools) |
-| `GET /api/memory?room=` | 2 | | `MemoryResponse` |
+| `GET /api/memory?room=` | 2 | | `MemoryResponse`; 404 `{ error }` for a room with no past or no next event (a bare bench room) |
 | `POST /api/memory/accept` | 2 | `{ room, plan_id }` | `{ plan }` |
 | `GET, POST /api/whatsapp` | 2 | Meta webhook: GET is the verify handshake (`hub.mode`, `hub.verify_token` = `WHATSAPP_VERIFY_TOKEN`, `hub.challenge`); POST is messages | 200 at once; work continues after the reply (`waitUntil` from `@vercel/functions`) |
 | `GET /api/wa-outbox?limit=20` | 2 | | `OutboxResponse`, newest first, for `/presenter` |
