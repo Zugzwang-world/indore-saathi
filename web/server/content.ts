@@ -5,7 +5,8 @@ import voiceJson from '../content/voice.json' with { type: 'json' }
 import rulesJson from '../content/rules.json' with { type: 'json' }
 import cityJson from '../content/seed/city.json' with { type: 'json' }
 import lastEventJson from '../content/seed/last-event.json' with { type: 'json' }
-import type { CityEvent, Kind, Lang, PinStatus, Place, Urgency } from '../shared/types.js'
+import noticesJson from '../content/notices.json' with { type: 'json' }
+import type { CityEvent, Kind, Lang, PinStatus, Place, Team, Urgency } from '../shared/types.js'
 
 export const PLACES: Place[] = placesJson as unknown as Place[]
 export const PLACE_BY_ID = new Map(PLACES.map((p) => [p.id, p]))
@@ -48,3 +49,13 @@ export const SEEDS: { name: string; file: SeedFile }[] = [
   { name: 'city', file: cityJson as unknown as SeedFile },
   { name: 'last-event', file: lastEventJson as unknown as SeedFile },
 ]
+
+/** The officials' notices to reporters (B2 item 1), English and Hindi; `{team}` and `{note}` are filled in code. */
+export interface Notices {
+  assigned_safety: { en: string; hi: string }
+  assigned: { en: string; hi: string }
+  closed: { en: string; hi: string }
+  closed_with_note: { en: string; hi: string }
+  teams_hi: Partial<Record<Team, string>>
+}
+export const NOTICES: Notices = noticesJson as unknown as Notices

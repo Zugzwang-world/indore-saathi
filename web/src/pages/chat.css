@@ -231,3 +231,10 @@
 .drawer-empty { font-size: 14.5px; color: #3f4757; }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fade { from { opacity: 0; } }
+
+/* The pin card's map link as a button (the tour moves its own map instead of opening a tab). */
+.pc-link.as-btn { border: 0; background: none; padding: 0; cursor: pointer; text-decoration: underline; justify-self: start; font: inherit; font-size: 14px; font-weight: 600; }
+
+/* An official's close photo in the reporter's thread. */
+.bubble-img { display: block; width: 200px; max-width: 100%; margin: 7px 0 3px; border-radius: 12px; overflow: hidden; background: #e6ecf5; cursor: zoom-in; }
+.bubble-img img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }

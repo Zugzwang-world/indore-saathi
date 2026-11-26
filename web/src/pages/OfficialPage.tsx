@@ -1,19 +1,16 @@
-// Stub on main (Coordinator, night run): the lane that owns this page replaces this file.
-// Contract: contract/README.md and web/shared/types.ts.
-import { Link, useRoom, withRoom } from '../lib/router'
-import { Mark } from '../components/bits'
+// `/official?room=` the officials' dashboard (B2 item 1): the queue with the plan on top, the room's map, Assign and
+// Close, and the Ask box. The view itself lives in components/officials/ so the tour's chapter 4 can embed it.
+import { useLocation, useRoom } from '../lib/router'
+import { OfficialsView } from '../components/officials/OfficialsView'
+import { PageBar } from '../components/officials/PageBar'
 
 export default function OfficialPage() {
   const room = useRoom()
+  const { search } = useLocation()
   return (
-    <main className="not-found">
-      <Mark size={44} />
-      <h1>The officials’ dashboard is being built</h1>
-      <p>Meanwhile, the live map and the Saathi chat work.</p>
-      <nav>
-        <Link className="link" href={withRoom('/', room)}>Live map</Link>
-        <Link className="link" href={withRoom('/chat', room)}>Saathi chat</Link>
-      </nav>
-    </main>
+    <div className="page-fill">
+      <PageBar title="Officials’ dashboard" room={room} path="/official" />
+      <OfficialsView key={room} room={room} focusPinId={search.get('pin') ?? undefined} />
+    </div>
   )
 }
