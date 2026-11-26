@@ -1,6 +1,7 @@
-// Seeds into a room (contract/README.md, Seeds and reset): clear the room, shift every seed date by (today in
-// Asia/Kolkata minus seed_today) whole days, build pins from the seed reports with the same merge code as live turns
-// (no AI calls), and mark every row simulated with channel 'seed'.
+// Seeds into a room (contract/README.md, Seeds and reset): clear the room, shift the dates of the city background
+// (city.json) by (today in Asia/Kolkata minus seed_today) whole days so it stays recent, keep the past and next events
+// (last-event.json) on their real dates (22 Oct 2026 and 14 Dec 2026; B2 item 0), build pins from the seed reports with
+// the same merge code as live turns (no AI calls), and mark every row simulated with channel 'seed'.
 import type { CityEvent, Pin, Report, ResetResponse } from '../shared/types.js'
 import { PLACE_BY_ID, SEEDS, type SeedReport } from './content.js'
 import { findMerge, joinPin } from './merge.js'
@@ -15,6 +16,8 @@ function dayDiff(today: string, seedToday: string): number {
   return Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${seedToday}T00:00:00Z`)) / DAY_MS)
 }
 const shift = (iso: string, days: number) => new Date(Date.parse(iso) + days * DAY_MS).toISOString()
+/** Seed files whose dates follow the calendar (B2 item 0): the city background only. */
+const SHIFTED_SEEDS = new Set(['city'])
 
 export interface SeedResult extends ResetResponse {
   skipped: number
@@ -26,7 +29,14 @@ export function buildSeed(room: string, now = new Date()): { rows: { room: strin
   const events: CityEvent[] = []
   const reports: (SeedReport & { at: string })[] = []
   let skipped = 0
-  for (const { file } of SEEDS) {
+  for (const { name, file } of SEEDS) {
+    // Only the background moves with the calendar. The events keep their real dates: on Demo Day a reset must still
+    // show "TiE Global Summit 2026 Demo Day" on 14 Dec, and the past event on 22 Oct.
+    if (!SHIFTED_SEEDS.has(name)) {
+      for (const e of file.events ?? []) events.push({ ...e, simulated: true })
+      for (const r of file.reports ?? []) reports.push({ ...r })
+      continue
+    }
     let days = dayDiff(today, file.seed_today)
     // A reset early in the Indore morning could put the file's latest reports in the future: then the whole file
     // moves back one more day, so its merge clusters stay together.
