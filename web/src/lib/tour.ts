@@ -6,6 +6,7 @@ import notesRaw from '../../content/test-notes/notes.json'
 import rulesRaw from '../../content/rules.json'
 import { fetchJSON, forceMock, getMap, Missing, streamTurn, type Source, type TurnInput } from './api'
 import { places, placeById } from './content'
+import { langOf } from '../components/tour/story'
 import type { StoredTurn } from './store'
 
 // ---- Small storage helpers (a blocked localStorage never stops the tour) ----
@@ -76,6 +77,10 @@ export interface TourState {
   seeded: boolean
   judge?: JudgeReport
   watch?: { notes: NoteRun[]; pin?: PublicPin; done: boolean; startCount: number; firstTurn?: StoredTurn }
+  /** Chapter 4: the judge closed a pin in the officials' view. */
+  closed?: boolean
+  /** Chapter 5: the judge accepted the plan. */
+  accepted?: boolean
 }
 
 const stateKey = (room: string) => `saathi.tour.state.${room}`
@@ -257,9 +262,6 @@ function findPlace(text: string) {
   return best
 }
 
-const langOf = (text: string): Lang =>
-  /[ऀ-ॿ]/.test(text) ? 'hi' : /\b(hai|hain|ke|ki|ka|nahi|bahut|gaye|raha|rahi|paas|pe|mein|me)\b/i.test(text) ? 'hinglish' : 'en'
-
 function replyText(lang: Lang, merged: boolean, count: number, place: string): string {
   if (lang === 'hi') return merged ? `धन्यवाद। ${place} पर अब ${count} लोगों ने यह बताया है, नक्शे पर एक ही पिन है।` : `धन्यवाद। यह ${place} पर नक्शे पर लग गया है, आप पहले हैं।`
   if (lang === 'hinglish') return merged ? `Shukriya. ${place} par ab ${count} logon ne yeh bataya hai, map par ek hi pin hai.` : `Shukriya. Yeh ${place} par map par lag gaya hai, aap pehle ho.`
@@ -282,6 +284,19 @@ async function mockTurn(input: TurnInput, onEvent: (e: TurnEvent) => void, signa
     await at(clock)
     step({ step: 'transcribe', model: 'scribe_v3', ms: 640, ok: true, detail: { lang } })
     onEvent({ type: 'heard', text, lang, ms: clock })
+  }
+  // The voice guide: "Tell me about Rajwada" is not a report; the reply is the place's sourced story, as written.
+  const storyPlace = /tell me about|ke baare|के बारे में/i.test(text) ? findPlace(text) : undefined
+  if (storyPlace?.story_en) {
+    clock += 880
+    await at(clock)
+    if (signal?.aborted) return
+    step({ step: 'understand', model: 'claude-sonnet-5-5', effort: 'medium', ms: 880, ok: true, detail: { is_report: false, intent: 'place_story', place_id: storyPlace.id } })
+    step({ step: 'reply', ms: 1, ok: true, detail: { source: 'content', place: storyPlace.name_en } })
+    const story = lang === 'hi' && storyPlace.story_hi ? storyPlace.story_hi : storyPlace.story_en
+    onEvent({ type: 'reply', message: { id: mockId('m'), at: new Date().toISOString(), from: 'saathi', kind: 'reply', lang: lang === 'hi' ? 'hi' : 'en', text: story } })
+    onEvent({ type: 'done', trace, timings: { total_ms: Math.round(performance.now() - t0) } })
+    return
   }
   const kind = sortKind(text)
   const place = findPlace(text) ?? (input.lat !== undefined ? undefined : placeById('bcc'))

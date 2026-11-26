@@ -205,3 +205,21 @@
   .fly-caption .fc-hi { font-size: 24px; }
   .maplibregl-ctrl-bottom-right { bottom: 90px; }
 }
+
+/* ---- The voice guide's landmarks and "Hear its story" (B3 item 2a) ---- */
+/* Above simulated pins (z 100 to 399), below live ones (500 and up), so a live report stays on top. */
+.story-mark { z-index: 450 !important; }
+.sm-btn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 7px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid #2c7a7b; background: rgba(255, 255, 255, 0.94); color: #1f5d5e;
+  font: inherit; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(29, 36, 51, 0.2);
+}
+.sm-btn:hover { background: #fff; }
+.far .sm-btn span { display: none; }
+.pp-story {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-top: 6px; min-height: 38px; padding: 0 14px;
+  border: 0; border-radius: 999px; background: #2c7a7b; color: #fff; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 700;
+}
+.pp-story:hover { background: #24686a; }

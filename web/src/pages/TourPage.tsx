@@ -6,10 +6,10 @@
 // hood; then the end card. No dead ends: a failed call shows a plain message and the chapter's Skip.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import '../components/tour/tour.css'
-import type { PublicPin, TurnEvent } from '../../shared/types'
+import type { Pin, Place, PublicPin, TurnEvent } from '../../shared/types'
 import { Chat } from './ChatPage'
 import type { CityMapHandle, Pad } from './MapPage'
-import { stopAll } from '../lib/audio'
+import { stopAll, unlockAudio } from '../lib/audio'
 import { KIND_NAME, peopleReported } from '../lib/look'
 import { withRoom } from '../lib/router'
 import { getUserId, saveChat, type StoredTurn } from '../lib/store'
@@ -20,6 +20,10 @@ import {
 import { CHAPTERS, Restart, Route, TourCard, type NavProps } from '../components/tour/Card'
 import { Feed, MergeCount } from '../components/tour/Merge'
 import { Bench, SAMPLE_TURN, TurnTrace, type TurnOrigin } from '../components/tour/Hood'
+import { StageBar } from '../components/tour/Stage'
+import { storyAsk, storyLang } from '../components/tour/story'
+import { OfficialsView } from '../components/officials/OfficialsView'
+import { MemoryView } from '../components/memory/MemoryView'
 import { Architecture } from '../components/Architecture'
 import { Icon, Mark } from '../components/bits'
 import { Qr } from '../components/Qr'
@@ -68,6 +72,9 @@ export default function TourPage() {
   const [chatShown, setChatShown] = useState(() => !st.judge)
   // The chat mounts on the first visit to chapter 2 (and stays, keeping the thread), so chapter 1 polls nothing extra.
   const [chatMounted, setChatMounted] = useState(() => st.chapter >= 2)
+  // The chat shown outside chapter 2: after a close in chapter 4 ("Fixed" in the judge's thread), or for a story.
+  const [chatPeek, setChatPeek] = useState(false)
+  const [ask, setAsk] = useState<{ text: string; n: number }>()
   const [ch2Note, setCh2Note] = useState<Note | null>(null)
   const [watchNote, setWatchNote] = useState<Note | null>(null)
   const [watching, setWatching] = useState(false)
@@ -108,6 +115,8 @@ export default function TourPage() {
     watchSent.current = false
     setChatShown(true)
     setChatMounted(false)
+    setChatPeek(false)
+    setAsk(undefined)
     setGen((g) => g + 1)
     setSetup('busy')
     try {
@@ -163,7 +172,42 @@ export default function TourPage() {
   useEffect(() => {
     if (chapter >= 2) setChatMounted(true)
     if (chapter === 2) setChatShown(!st.judge)
+    setChatPeek(false)
   }, [chapter]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Chapter 4 on a phone: the dashboard stacks, so bring the judge's pin card (with Assign) into view once it loads.
+  useEffect(() => {
+    if (chapter !== 4 || !phone) return
+    let n = 0
+    const t = setInterval(() => {
+      const el = document.querySelector('.tour-stage .qc-li.sel')
+      if (el || ++n > 30) { clearInterval(t); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+    }, 200)
+    return () => clearInterval(t)
+  }, [chapter, phone])
+
+  // ---- The voice guide (B3 item 2a): "Hear its story" asks the chat about the place, in the judge's language ----
+  const saidRef = useRef<string | undefined>(undefined)
+  saidRef.current = st.judge?.turn?.said
+  const tellStory = useCallback((place: Place) => {
+    unlockAudio()
+    setChatMounted(true)
+    if (layout.current.chapter === 2) setChatShown(true)
+    else setChatPeek(true)
+    setAsk({ text: storyAsk(place, storyLang(saidRef.current)), n: Date.now() })
+  }, [])
+
+  // ---- Chapters 4 and 5 ----
+  const onClosed = useCallback((pin: Pin) => {
+    setSt((s) => ({
+      ...s, closed: true,
+      judge: s.judge && s.judge.pin.id === pin.id ? { ...s.judge, pin: { ...s.judge.pin, status: 'closed' } } : s.judge,
+      watch: s.watch?.pin && s.watch.pin.id === pin.id ? { ...s.watch, pin: { ...s.watch.pin, status: 'closed' } } : s.watch,
+    }))
+    // The judge's own thread gets "Fixed" with the photo: show it.
+    setTimeout(() => { setChatMounted(true); setChatPeek(true) }, 900)
+  }, [])
+  const onAccepted = useCallback(() => setSt((s) => ({ ...s, accepted: true })), [])
 
   // The polled map is the truth for the judge's and the watch's pins: after a reload, the count and the status catch up.
   const onMapData = useCallback(({ pins }: { pins: PublicPin[] }) => setSt((s) => {
@@ -411,22 +455,6 @@ export default function TourPage() {
         {watchNote && <p className={`tc-note ${watchNote.tone}`} role={watchNote.tone === 'error' ? 'alert' : undefined}>{watchNote.text}</p>}
       </>
     )
-  } else if (chapter === 4) {
-    body = (
-      <>
-        <p className="tc-lede">Next: the officials’ view. You assign the merged pin to a team, close it with a sample photo, and your own chat shows Fixed with that photo.</p>
-        <p>This chapter joins the tour in the next build. Meanwhile the dashboard opens on your sandbox:</p>
-        <a className="link" href={withRoom('/official', room)} target="_blank" rel="noopener">Open the officials’ view of your sandbox</a>
-      </>
-    )
-  } else if (chapter === 5) {
-    body = (
-      <>
-        <p className="tc-lede">Next: the city remembers. The last event’s reports replay on the map in time order, and the plan for the next event follows, every number counted in code.</p>
-        <p>This chapter joins the tour in the next build. Meanwhile the memory opens on your sandbox:</p>
-        <a className="link" href={withRoom('/memory', room)} target="_blank" rel="noopener">Open the city’s memory for your sandbox</a>
-      </>
-    )
   } else if (chapter === 6) {
     cardClass = phone ? 'tall' : 'wide'
     nav = { ...baseNav, nextLabel: 'Finish' }
@@ -461,46 +489,83 @@ export default function TourPage() {
     )
   }
 
-  const showChat = chapter === 2 && (!phone || chatShown)
+  const showChat = (chapter === 2 && (!phone || chatShown)) || chatPeek
+  const staged = chapter === 4 || chapter === 5
+  const pin4 = st.judge?.pin ?? st.watch?.pin
+  const status4 = st.closed ? 'closed' : pin4?.status
+  const hideChat = () => (chapter === 2 && !chatPeek ? setChatShown(false) : setChatPeek(false))
+  let stage: ReactNode = null
+  if (chapter === 4) {
+    stage = (
+      <StageBar at={4} title={CHAPTERS[3].title} hi={CHAPTERS[3].hi} onJump={go} onBack={() => go(3)} onNext={() => go(5)} onSkip={() => go(5)}
+        nextMain={status4 === 'closed'} restart={restart}
+        hint={!pin4 ? <>Pick a pin in the queue, press <b>Assign</b>, then close it with <b>Use sample photo</b>.</>
+          : status4 === 'open' ? <>{st.judge ? 'Your' : 'The merged'} pin is selected{phone ? ' below the map' : ''}. Press <b>Assign</b> to send it to a team.</>
+          : status4 === 'assigned' ? <>Assigned: the pin shows a clock on the map. Now close it: <b>Use sample photo</b>, then <b>Close as fixed</b>.</>
+          : <>Closed. {st.judge ? 'Your own chat' : 'Each reporter’s chat'} shows <b>Fixed</b> with the photo, which never goes on the public map. Then ask: <b>What is urgent near the venue?</b></>}>
+        <OfficialsView key={`ov-${gen}`} room={room} focusPinId={pin4?.id} onClosed={onClosed} compact />
+      </StageBar>
+    )
+  } else if (chapter === 5) {
+    stage = (
+      <StageBar at={5} title={CHAPTERS[4].title} hi={CHAPTERS[4].hi} onJump={go} onBack={() => go(4)} onNext={() => go(6)} onSkip={() => go(6)}
+        nextMain={Boolean(st.accepted)} restart={restart}
+        hint={st.accepted
+          ? <>Accepted. Every number in the plan was counted in code from the last event’s reports; the AI only worded it.</>
+          : <>The last event replays in time order: watch the food court fill up after 22:00. Then the plan for the next event appears: press <b>Accept the plan</b>.</>}>
+        <MemoryView key={`mv-${gen}`} room={room} onAccepted={onAccepted} compact autoPlay seconds={20} />
+      </StageBar>
+    )
+  }
   const hood = chapter === 6 && !phone ? hoodTurn(st) : null
   const focusPinId = chapter === 3 ? (watchPin?.id ?? (joinsFoodCourt(judgePin) ? judgePin?.id : null)) : chapter === 2 ? judgePin?.id : null
 
   return (
-    <div className="tour">
+    <div className={staged ? 'tour staged' : 'tour'}>
       <div className="tour-map">
         <Suspense fallback={null}>
           <CityMap
             key={`map-${gen}`} ref={mapApi} room={room} load={loadTourMap} extraPins={extra} focusPinId={focusPinId ?? null}
             openOnFocus={false} controls={false} framePadding={framePadding} focusPadding={focusPadding} absolutePadding
-            onData={onMapData}
+            onData={onMapData} onStory={tellStory}
           />
         </Suspense>
       </div>
 
-      <div className="tour-brand">
-        <Mark size={34} />
-        <span className="tb-name"><b>Indore Saathi</b><span>The tour, on your own sandbox map</span></span>
-        {restart}
-      </div>
-
-      <TourCard at={chapter} meta={cardMeta} onJump={go} nav={nav} restart={restart} className={cardClass}>
-        {body}
-      </TourCard>
+      {stage ?? (
+        <>
+          <div className="tour-brand">
+            <Mark size={34} />
+            <span className="tb-name"><b>Indore Saathi</b><span>The tour, on your own sandbox map</span></span>
+            {restart}
+          </div>
+          <TourCard at={chapter} meta={cardMeta} onJump={go} nav={nav} restart={restart} className={cardClass}>
+            {body}
+          </TourCard>
+        </>
+      )}
 
       {setup !== 'busy' && chatMounted && (
         <div className="tour-chat" hidden={!showChat}>
           <div className="tour-bar">
             <Route at={chapter} onJump={go} />
-            <button type="button" className="restart" onClick={() => setChatShown(false)}><Icon name="map" size={15} />Map</button>
-            <button type="button" className="tc-skip" onClick={() => go(3)}>Skip</button>
+            <button type="button" className="restart" onClick={hideChat}>
+              <Icon name={chapter === 2 && !chatPeek ? 'map' : 'close'} size={15} />{chapter === 2 && !chatPeek ? 'Map' : 'Close'}
+            </button>
+            <button type="button" className="tc-skip" onClick={() => go(chapter + 1)}>Skip</button>
           </div>
-          <div className="phone">
-            <div className="phone-screen">
-              <Chat
-                key={`${room}:${user}:${gen}`} room={room} user={user} suggestions={TOUR_SUGGESTIONS}
-                onTurnEvent={onJudgeEvent} onTurnSaved={onJudgeSaved} send={tourSend}
-                subtitle="On your own sandbox map" showMapLink={false} onPinLink={showPinOnMap}
-              />
+          <div className="tour-chat-inner">
+            {chatPeek && chapter !== 2 && (
+              <button type="button" className="chat-hide" onClick={hideChat} aria-label="Hide the chat"><Icon name="close" size={18} /></button>
+            )}
+            <div className="phone">
+              <div className="phone-screen">
+                <Chat
+                  key={`${room}:${user}:${gen}`} room={room} user={user} suggestions={TOUR_SUGGESTIONS}
+                  onTurnEvent={onJudgeEvent} onTurnSaved={onJudgeSaved} send={tourSend} ask={ask}
+                  subtitle="On your own sandbox map" showMapLink={false} onPinLink={showPinOnMap}
+                />
+              </div>
             </div>
           </div>
         </div>
