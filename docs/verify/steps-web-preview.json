@@ -1,0 +1,294 @@
+{
+  "title": "Indore Saathi demo path (gate 1, the six tour chapters, always)",
+  "slug": "web-preview",
+  "lines": {
+    "G1": "Open /chat?room=demo (phone). Hold the talk button and say, in Hindi, \"Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain\" (or send the test note n01 with the file button). A filler plays at once; within about 5 seconds a reply plays and the chat shows \"4 people reported this\" or the merged count.",
+    "G2": "Open /?room=demo in a second tab. The garbage pin at the venue shows the count that went up by one, without reloading.",
+    "G3": "Open /how?room=demo. The last turn lists transcribe, understand, scrub, place, merge, store, reply and voice, each with its model (where one ran) and milliseconds.",
+    "1": "Open /tour. Within 2 seconds a card states the problem in two lines (complaints go into private one-to-one chats; nobody sees the city's picture; nothing is learned for the next event) and shows a Next button. The map of Indore is behind it, tilted, with simulated pins drawn hollow.",
+    "2": "The tour opens the Saathi chat beside the map (phone frame on a desktop). Tap the talk button and speak, or tap a suggested line. A filler plays at once; the reply plays in the same language within about 5 seconds.",
+    "3": "The new pin drops on the map, placed at the right spot, in the colour of its kind.",
+    "4": "Press \"Watch\". Three more reports about the same bins arrive (one Hindi, one English, one Hinglish); the pin's count goes 1, 2, 3, 4 instead of four pins. A caption says merging is code: same kind, within 120 metres and 12 hours.",
+    "5": "The dashboard opens with the queue, the merged garbage pin on top. Press Assign; the pin turns \"assigned\" on the map.",
+    "6": "Press Close, add the sample photo, confirm. The pin turns \"closed\"; in the chat, the citizen's thread shows \"Fixed\" with the official's note. The photo appears on the dashboard only, never on the public map.",
+    "7": "Ask the dashboard \"What is urgent near the venue?\". The answer lists open pins near the venue with counts, and the tool calls are shown.",
+    "8": "Press Replay. The past event's reports appear on the map in time order, with a clock; garbage bunches at the food court after 22:00.",
+    "9": "The plan for the next event appears unasked: each line has a number and the count it rests on. Press Accept; the plan shows accepted.",
+    "10": "The judge's own report from chapter 2 is shown step by step: model, effort and milliseconds per step, time to pin and time to first audio.",
+    "11": "The architecture card shows the channels, the one assistant core, the code steps and the AI steps, the store, and the measured numbers from the benchmark.",
+    "12": "(phone) / shows a QR code on desktop and a \"Talk to Saathi\" button on a phone; the QR opens /chat on a phone.",
+    "13": "/presenter: one tap resets the demo room to its seed; the map shows only the seeded pins afterwards.",
+    "14": "At the spend cap, a typed report still makes a pin, and the reply says Saathi has used today's demo budget."
+  },
+  "steps": [
+    {
+      "line": "G1",
+      "do": "goto",
+      "url": "/chat?room=demo"
+    },
+    {
+      "line": "G1",
+      "do": "expect",
+      "role": "button",
+      "name": "Hold to talk"
+    },
+    {
+      "line": "G1",
+      "do": "expect",
+      "role": "button",
+      "name": "Send an audio file"
+    },
+    {
+      "line": "G1",
+      "do": "click",
+      "text": "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain"
+    },
+    {
+      "line": "G1",
+      "do": "expect",
+      "selector": ".pin-card .pc-count",
+      "timeout": 30000
+    },
+    {
+      "line": "G1",
+      "do": "expect",
+      "selector": ".say-btn",
+      "timeout": 30000
+    },
+    {
+      "line": "G1",
+      "do": "wait",
+      "ms": 2000
+    },
+    {
+      "line": "G2",
+      "do": "goto",
+      "url": "/?room=demo"
+    },
+    {
+      "line": "G2",
+      "do": "expect",
+      "text": "still open",
+      "timeout": 15000
+    },
+    {
+      "line": "G2",
+      "do": "expect",
+      "selector": ".pin.live .pin-dot[aria-label*='Garbage']",
+      "timeout": 15000
+    },
+    {
+      "line": "G3",
+      "do": "goto",
+      "url": "/how?room=demo"
+    },
+    {
+      "line": "G3",
+      "do": "expect",
+      "text": "Your last turn",
+      "timeout": 8000
+    },
+    {
+      "line": "G3",
+      "do": "expect",
+      "text": "The pin was on the map",
+      "timeout": 8000
+    },
+    {
+      "line": "G3",
+      "do": "expect",
+      "selector": ".trace-steps .step code >> text=voice",
+      "timeout": 5000
+    },
+    {
+      "line": "1",
+      "do": "goto",
+      "url": "/tour"
+    },
+    {
+      "line": "1",
+      "do": "expect",
+      "text": "nobody sees",
+      "timeout": 2500
+    },
+    {
+      "line": "1",
+      "do": "expect",
+      "role": "button",
+      "name": "Next",
+      "timeout": 1500
+    },
+    {
+      "line": "2",
+      "do": "click",
+      "role": "button",
+      "name": "Next",
+      "timeout": 1500
+    },
+    {
+      "line": "2",
+      "do": "expect",
+      "role": "button",
+      "name": "Hold to talk",
+      "timeout": 1500
+    },
+    {
+      "line": "3",
+      "do": "expect",
+      "selector": ".pin.live .pin-dot",
+      "timeout": 1500
+    },
+    {
+      "line": "4",
+      "do": "click",
+      "role": "button",
+      "name": "Watch",
+      "timeout": 1500
+    },
+    {
+      "line": "4",
+      "do": "expect",
+      "text": "120 metres",
+      "timeout": 1500
+    },
+    {
+      "line": "5",
+      "do": "click",
+      "role": "button",
+      "name": "Assign",
+      "timeout": 1500
+    },
+    {
+      "line": "5",
+      "do": "expect",
+      "text": "assigned",
+      "timeout": 1500
+    },
+    {
+      "line": "6",
+      "do": "click",
+      "role": "button",
+      "name": "Close",
+      "timeout": 1500
+    },
+    {
+      "line": "6",
+      "do": "expect",
+      "text": "Fixed",
+      "timeout": 1500
+    },
+    {
+      "line": "7",
+      "do": "fill",
+      "label": "Ask",
+      "value": "What is urgent near the venue?",
+      "timeout": 1500
+    },
+    {
+      "line": "7",
+      "do": "expect",
+      "text": "tool",
+      "timeout": 1500
+    },
+    {
+      "line": "8",
+      "do": "click",
+      "role": "button",
+      "name": "Replay",
+      "timeout": 1500
+    },
+    {
+      "line": "8",
+      "do": "expect",
+      "text": "22:00",
+      "timeout": 1500
+    },
+    {
+      "line": "9",
+      "do": "click",
+      "role": "button",
+      "name": "Accept",
+      "timeout": 1500
+    },
+    {
+      "line": "9",
+      "do": "expect",
+      "text": "accepted",
+      "timeout": 1500
+    },
+    {
+      "line": "10",
+      "do": "expect",
+      "text": "time to first audio",
+      "timeout": 1500
+    },
+    {
+      "line": "11",
+      "do": "expect",
+      "text": "benchmark",
+      "timeout": 1500
+    },
+    {
+      "line": "12",
+      "do": "goto",
+      "url": "/"
+    },
+    {
+      "line": "12",
+      "do": "expect",
+      "selector": ".qr-card:visible, .phone-cta:visible",
+      "timeout": 10000
+    },
+    {
+      "line": "14",
+      "do": "goto",
+      "url": "/chat?room=demo"
+    },
+    {
+      "line": "14",
+      "do": "fill",
+      "label": "Your message",
+      "value": "Bhawarkua chowk par pani ki pipeline foot gayi hai"
+    },
+    {
+      "line": "14",
+      "do": "press",
+      "key": "Enter",
+      "label": "Your message"
+    },
+    {
+      "line": "14",
+      "do": "expect",
+      "text": "used today's demo budget",
+      "timeout": 20000
+    },
+    {
+      "line": "13",
+      "do": "goto",
+      "url": "/presenter"
+    },
+    {
+      "line": "13",
+      "do": "click",
+      "role": "button",
+      "name": "Reset the demo room"
+    },
+    {
+      "line": "13",
+      "do": "expect",
+      "text": "Reset at",
+      "timeout": 15000
+    },
+    {
+      "line": "13",
+      "do": "goto",
+      "url": "/?room=demo"
+    },
+    {
+      "line": "13",
+      "do": "expect",
+      "text": "52 pins from 128 reports",
+      "timeout": 15000
+    }
+  ]
+}

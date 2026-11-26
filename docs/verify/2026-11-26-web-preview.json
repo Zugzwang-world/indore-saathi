@@ -1,0 +1,1181 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "date": "2026-11-26",
+  "slug": "web-preview",
+  "title": "Indore Saathi demo path (gate 1, the six tour chapters, always)",
+  "sizes": [
+    "1440x900",
+    "390x844"
+  ],
+  "pass": false,
+  "lines": [
+    {
+      "line": "G1",
+      "say": "Open /chat?room=demo (phone). Hold the talk button and say, in Hindi, \"Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain\" (or send the test note n01 with the file button). A filler plays at once; within about 5 seconds a reply plays and the chat shows \"4 people reported this\" or the merged count.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-07.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-07.jpg"
+        }
+      ]
+    },
+    {
+      "line": "G2",
+      "say": "Open /?room=demo in a second tab. The garbage pin at the venue shows the count that went up by one, without reloading.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-10.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-10.jpg"
+        }
+      ]
+    },
+    {
+      "line": "G3",
+      "say": "Open /how?room=demo. The last turn lists transcribe, understand, scrub, place, merge, store, reply and voice, each with its model (where one ran) and milliseconds.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-14.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-14.jpg"
+        }
+      ]
+    },
+    {
+      "line": "1",
+      "say": "Open /tour. Within 2 seconds a card states the problem in two lines (complaints go into private one-to-one chats; nobody sees the city's picture; nothing is learned for the next event) and shows a Next button. The map of Indore is behind it, tilted, with simulated pins drawn hollow.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 16 expect: locator.waitFor: Timeout 2500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-16.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 16 expect: locator.waitFor: Timeout 2500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-16.jpg"
+        }
+      ]
+    },
+    {
+      "line": "2",
+      "say": "The tour opens the Saathi chat beside the map (phone frame on a desktop). Tap the talk button and speak, or tap a suggested line. A filler plays at once; the reply plays in the same language within about 5 seconds.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 18 click: locator.click: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-18.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 18 click: locator.click: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-18.jpg"
+        }
+      ]
+    },
+    {
+      "line": "3",
+      "say": "The new pin drops on the map, placed at the right spot, in the colour of its kind.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 20 expect: locator.waitFor: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-20.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 20 expect: locator.waitFor: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-20.jpg"
+        }
+      ]
+    },
+    {
+      "line": "4",
+      "say": "Press \"Watch\". Three more reports about the same bins arrive (one Hindi, one English, one Hinglish); the pin's count goes 1, 2, 3, 4 instead of four pins. A caption says merging is code: same kind, within 120 metres and 12 hours.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 21 click: locator.click: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-21.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 21 click: locator.click: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-21.jpg"
+        }
+      ]
+    },
+    {
+      "line": "5",
+      "say": "The dashboard opens with the queue, the merged garbage pin on top. Press Assign; the pin turns \"assigned\" on the map.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 23 click: locator.click: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-23.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 23 click: locator.click: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-23.jpg"
+        }
+      ]
+    },
+    {
+      "line": "6",
+      "say": "Press Close, add the sample photo, confirm. The pin turns \"closed\"; in the chat, the citizen's thread shows \"Fixed\" with the official's note. The photo appears on the dashboard only, never on the public map.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 25 click: locator.click: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-25.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 25 click: locator.click: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-25.jpg"
+        }
+      ]
+    },
+    {
+      "line": "7",
+      "say": "Ask the dashboard \"What is urgent near the venue?\". The answer lists open pins near the venue with counts, and the tool calls are shown.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 27 fill: locator.fill: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-27.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 27 fill: locator.fill: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-27.jpg"
+        }
+      ]
+    },
+    {
+      "line": "8",
+      "say": "Press Replay. The past event's reports appear on the map in time order, with a clock; garbage bunches at the food court after 22:00.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 29 click: locator.click: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-29.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 29 click: locator.click: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-29.jpg"
+        }
+      ]
+    },
+    {
+      "line": "9",
+      "say": "The plan for the next event appears unasked: each line has a number and the count it rests on. Press Accept; the plan shows accepted.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 31 click: locator.click: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-31.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 31 click: locator.click: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-31.jpg"
+        }
+      ]
+    },
+    {
+      "line": "10",
+      "say": "The judge's own report from chapter 2 is shown step by step: model, effort and milliseconds per step, time to pin and time to first audio.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 33 expect: locator.waitFor: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-33.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 33 expect: locator.waitFor: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-33.jpg"
+        }
+      ]
+    },
+    {
+      "line": "11",
+      "say": "The architecture card shows the channels, the one assistant core, the code steps and the AI steps, the store, and the measured numbers from the benchmark.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 34 expect: locator.waitFor: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-34.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 34 expect: locator.waitFor: Timeout 1500ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-34.jpg"
+        }
+      ]
+    },
+    {
+      "line": "12",
+      "say": "(phone) / shows a QR code on desktop and a \"Talk to Saathi\" button on a phone; the QR opens /chat on a phone.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-36.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-36.jpg"
+        }
+      ]
+    },
+    {
+      "line": "14",
+      "say": "At the spend cap, a typed report still makes a pin, and the reply says Saathi has used today's demo budget.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 40 expect: locator.waitFor: Timeout 20000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-40.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 40 expect: locator.waitFor: Timeout 20000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-40.jpg"
+        }
+      ]
+    },
+    {
+      "line": "13",
+      "say": "/presenter: one tap resets the demo room to its seed; the map shows only the seeded pins afterwards.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-45.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-45.jpg"
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "size": "1440x900",
+      "steps": [
+        {
+          "step": 1,
+          "line": "G1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 469,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-01.jpg"
+        },
+        {
+          "step": 2,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 344,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-02.jpg"
+        },
+        {
+          "step": 3,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 31,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-03.jpg"
+        },
+        {
+          "step": 4,
+          "line": "G1",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 100,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-04.jpg"
+        },
+        {
+          "step": 5,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2327,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-05.jpg"
+        },
+        {
+          "step": 6,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2335,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-06.jpg"
+        },
+        {
+          "step": 7,
+          "line": "G1",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 2034,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-07.jpg"
+        },
+        {
+          "step": 8,
+          "line": "G2",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 322,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-08.jpg"
+        },
+        {
+          "step": 9,
+          "line": "G2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1511,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-09.jpg"
+        },
+        {
+          "step": 10,
+          "line": "G2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 348,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-10.jpg"
+        },
+        {
+          "step": 11,
+          "line": "G3",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 141,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-11.jpg"
+        },
+        {
+          "step": 12,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 358,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-12.jpg"
+        },
+        {
+          "step": 13,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 29,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-13.jpg"
+        },
+        {
+          "step": 14,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-14.jpg"
+        },
+        {
+          "step": 15,
+          "line": "1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 131,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-15.jpg"
+        },
+        {
+          "step": 16,
+          "line": "1",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 2500ms exceeded.",
+          "ms": 2525,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-16.jpg"
+        },
+        {
+          "step": 17,
+          "line": "1",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1524,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-17.jpg"
+        },
+        {
+          "step": 18,
+          "line": "2",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 1500ms exceeded.",
+          "ms": 1543,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-18.jpg"
+        },
+        {
+          "step": 19,
+          "line": "2",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1530,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-19.jpg"
+        },
+        {
+          "step": 20,
+          "line": "3",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1523,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-20.jpg"
+        },
+        {
+          "step": 21,
+          "line": "4",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 1500ms exceeded.",
+          "ms": 1527,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-21.jpg"
+        },
+        {
+          "step": 22,
+          "line": "4",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1523,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-22.jpg"
+        },
+        {
+          "step": 23,
+          "line": "5",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 1500ms exceeded.",
+          "ms": 1527,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-23.jpg"
+        },
+        {
+          "step": 24,
+          "line": "5",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1524,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-24.jpg"
+        },
+        {
+          "step": 25,
+          "line": "6",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 1500ms exceeded.",
+          "ms": 1526,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-25.jpg"
+        },
+        {
+          "step": 26,
+          "line": "6",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1522,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-26.jpg"
+        },
+        {
+          "step": 27,
+          "line": "7",
+          "do": "fill",
+          "ok": false,
+          "error": "locator.fill: Timeout 1500ms exceeded.",
+          "ms": 1528,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-27.jpg"
+        },
+        {
+          "step": 28,
+          "line": "7",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1523,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-28.jpg"
+        },
+        {
+          "step": 29,
+          "line": "8",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 1500ms exceeded.",
+          "ms": 1525,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-29.jpg"
+        },
+        {
+          "step": 30,
+          "line": "8",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1523,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-30.jpg"
+        },
+        {
+          "step": 31,
+          "line": "9",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 1500ms exceeded.",
+          "ms": 1522,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-31.jpg"
+        },
+        {
+          "step": 32,
+          "line": "9",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1522,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-32.jpg"
+        },
+        {
+          "step": 33,
+          "line": "10",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1521,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-33.jpg"
+        },
+        {
+          "step": 34,
+          "line": "11",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1520,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-34.jpg"
+        },
+        {
+          "step": 35,
+          "line": "12",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 131,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-35.jpg"
+        },
+        {
+          "step": 36,
+          "line": "12",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 412,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-36.jpg"
+        },
+        {
+          "step": 37,
+          "line": "14",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 150,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-37.jpg"
+        },
+        {
+          "step": 38,
+          "line": "14",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 319,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-38.jpg"
+        },
+        {
+          "step": 39,
+          "line": "14",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 17,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-39.jpg"
+        },
+        {
+          "step": 40,
+          "line": "14",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 20000ms exceeded.",
+          "ms": 20046,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-40.jpg"
+        },
+        {
+          "step": 41,
+          "line": "13",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 135,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-41.jpg"
+        },
+        {
+          "step": 42,
+          "line": "13",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 344,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-42.jpg"
+        },
+        {
+          "step": 43,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 810,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-43.jpg"
+        },
+        {
+          "step": 44,
+          "line": "13",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 103,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-44.jpg"
+        },
+        {
+          "step": 45,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1227,
+          "shot": "docs/verify/img/2026-11-26-web-preview-1440x900-45.jpg"
+        }
+      ],
+      "console": [],
+      "failed": [
+        {
+          "url": "https://indore-saathi.vercel.app/api/turn",
+          "why": "net::ERR_ABORTED"
+        }
+      ],
+      "broken": [],
+      "slow": [
+        {
+          "what": "https://indore-saathi.vercel.app/api/turn",
+          "ms": 4601
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "steps": [
+        {
+          "step": 1,
+          "line": "G1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 496,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-01.jpg"
+        },
+        {
+          "step": 2,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 283,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-02.jpg"
+        },
+        {
+          "step": 3,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 31,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-03.jpg"
+        },
+        {
+          "step": 4,
+          "line": "G1",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 100,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-04.jpg"
+        },
+        {
+          "step": 5,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2322,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-05.jpg"
+        },
+        {
+          "step": 6,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1815,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-06.jpg"
+        },
+        {
+          "step": 7,
+          "line": "G1",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 2037,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-07.jpg"
+        },
+        {
+          "step": 8,
+          "line": "G2",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 106,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-08.jpg"
+        },
+        {
+          "step": 9,
+          "line": "G2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1237,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-09.jpg"
+        },
+        {
+          "step": 10,
+          "line": "G2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-10.jpg"
+        },
+        {
+          "step": 11,
+          "line": "G3",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 110,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-11.jpg"
+        },
+        {
+          "step": 12,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 422,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-12.jpg"
+        },
+        {
+          "step": 13,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 15,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-13.jpg"
+        },
+        {
+          "step": 14,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 15,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-14.jpg"
+        },
+        {
+          "step": 15,
+          "line": "1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 99,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-15.jpg"
+        },
+        {
+          "step": 16,
+          "line": "1",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 2500ms exceeded.",
+          "ms": 2519,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-16.jpg"
+        },
+        {
+          "step": 17,
+          "line": "1",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1517,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-17.jpg"
+        },
+        {
+          "step": 18,
+          "line": "2",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 1500ms exceeded.",
+          "ms": 1514,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-18.jpg"
+        },
+        {
+          "step": 19,
+          "line": "2",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1519,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-19.jpg"
+        },
+        {
+          "step": 20,
+          "line": "3",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1515,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-20.jpg"
+        },
+        {
+          "step": 21,
+          "line": "4",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 1500ms exceeded.",
+          "ms": 1517,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-21.jpg"
+        },
+        {
+          "step": 22,
+          "line": "4",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1517,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-22.jpg"
+        },
+        {
+          "step": 23,
+          "line": "5",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 1500ms exceeded.",
+          "ms": 1516,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-23.jpg"
+        },
+        {
+          "step": 24,
+          "line": "5",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1517,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-24.jpg"
+        },
+        {
+          "step": 25,
+          "line": "6",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 1500ms exceeded.",
+          "ms": 1514,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-25.jpg"
+        },
+        {
+          "step": 26,
+          "line": "6",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1517,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-26.jpg"
+        },
+        {
+          "step": 27,
+          "line": "7",
+          "do": "fill",
+          "ok": false,
+          "error": "locator.fill: Timeout 1500ms exceeded.",
+          "ms": 1516,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-27.jpg"
+        },
+        {
+          "step": 28,
+          "line": "7",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1507,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-28.jpg"
+        },
+        {
+          "step": 29,
+          "line": "8",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 1500ms exceeded.",
+          "ms": 1508,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-29.jpg"
+        },
+        {
+          "step": 30,
+          "line": "8",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1518,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-30.jpg"
+        },
+        {
+          "step": 31,
+          "line": "9",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 1500ms exceeded.",
+          "ms": 1520,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-31.jpg"
+        },
+        {
+          "step": 32,
+          "line": "9",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1516,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-32.jpg"
+        },
+        {
+          "step": 33,
+          "line": "10",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1517,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-33.jpg"
+        },
+        {
+          "step": 34,
+          "line": "11",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 1500ms exceeded.",
+          "ms": 1513,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-34.jpg"
+        },
+        {
+          "step": 35,
+          "line": "12",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 134,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-35.jpg"
+        },
+        {
+          "step": 36,
+          "line": "12",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 431,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-36.jpg"
+        },
+        {
+          "step": 37,
+          "line": "14",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 92,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-37.jpg"
+        },
+        {
+          "step": 38,
+          "line": "14",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 838,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-38.jpg"
+        },
+        {
+          "step": 39,
+          "line": "14",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 17,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-39.jpg"
+        },
+        {
+          "step": 40,
+          "line": "14",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 20000ms exceeded.",
+          "ms": 20035,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-40.jpg"
+        },
+        {
+          "step": 41,
+          "line": "13",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 115,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-41.jpg"
+        },
+        {
+          "step": 42,
+          "line": "13",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 354,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-42.jpg"
+        },
+        {
+          "step": 43,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 801,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-43.jpg"
+        },
+        {
+          "step": 44,
+          "line": "13",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 96,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-44.jpg"
+        },
+        {
+          "step": 45,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1356,
+          "shot": "docs/verify/img/2026-11-26-web-preview-390x844-45.jpg"
+        }
+      ],
+      "console": [],
+      "failed": [
+        {
+          "url": "https://indore-saathi.vercel.app/api/turn",
+          "why": "net::ERR_ABORTED"
+        }
+      ],
+      "broken": [],
+      "slow": []
+    }
+  ]
+}

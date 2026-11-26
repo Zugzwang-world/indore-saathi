@@ -6,8 +6,8 @@ Live URL: https://indore-saathi.vercel.app. Walk at 1440x900, and the lines mark
 
 ## Gate 1 (phase 1)
 
-G1. Open `/chat?room=demo` (phone). Hold the talk button and say, in Hindi, "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain" (or send the test note `n01` with the file button). A filler plays at once; within about 5 seconds a reply plays and the chat shows "4 people reported this" or the merged count.
-G2. Open `/?room=demo` in a second tab. The garbage pin at the venue shows the count that went up by one, without reloading.
+G1. Reset `demo` (`/presenter`), then open `/chat?room=demo` (phone). Hold the talk button and say "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain" (or send the test note `n01` with the file button). A Hindi filler plays at once; the pin card says "first to report"; the spoken reply starts within about 5 seconds (4.4 to 5.5 s measured on production, 26 Nov). Then send `n02` (the same bins, in Hindi): the card says "2 people reported this".
+G2. Open `/?room=demo` in a second tab before sending `n02`. The live garbage pin at the BCC food court is the topmost, readable marker (filled, not a hollow simulated ring) and its badge goes from 1 to 2 within a few seconds, without reloading.
 G3. Open `/how?room=demo`. The last turn lists transcribe, understand, scrub, place, merge, store, reply and voice, each with its model (where one ran) and milliseconds.
 
 ## Chapter 1: the problem

@@ -1,0 +1,591 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "size": "390x844",
+  "label": "phone",
+  "started": "2026-11-26T15:05:05.319Z",
+  "checks": [
+    {
+      "id": "G1 n01: filler plays at once",
+      "ok": true,
+      "detail": "233 ms after the file was chosen"
+    },
+    {
+      "id": "G1 n01: heard the words (Hinglish)",
+      "ok": true,
+      "detail": "Brilliant Convention Center के food court के पास dustbin भर गए हैं।"
+    },
+    {
+      "id": "G1 n01: pin card for garbage at BCC Food Court, count 1",
+      "ok": true,
+      "detail": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the Brilliant Convention Centre food court You are the first to report this here. It is on the map now. See it on the live map"
+    },
+    {
+      "id": "G1 n01: server holds one live garbage pin at the food court, count 1",
+      "ok": true,
+      "detail": [
+        {
+          "id": "p_v1qg6sxx",
+          "kind": "garbage",
+          "place": "BCC Food Court",
+          "count": 1,
+          "status": "open",
+          "summary": "Dustbins overflowing near the Brilliant Convention Centre food court"
+        }
+      ]
+    },
+    {
+      "id": "G1 n01: spoken reply plays within about 5 s",
+      "ok": true,
+      "detail": "5452 ms (audio event arrived 5440 ms; reply text 4138 ms)"
+    },
+    {
+      "id": "G2 map tab opened before n02 shows the live food-court pin at count 1",
+      "ok": true,
+      "detail": {
+        "label": "Garbage at BCC Food Court: Dustbins overflowing near the Brilliant Convention Centre food court. 1 person reported this. Open.",
+        "count": 1,
+        "cls": "pin s-open live"
+      }
+    },
+    {
+      "id": "G1 n02: the same pin merged, chat card says 2 people reported it",
+      "ok": true,
+      "detail": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the Brilliant Convention Centre food court 2 people reported this. Yours joined the same pin. See it on the live map"
+    },
+    {
+      "id": "G1 n02: server holds one live food-court garbage pin with count 2",
+      "ok": true,
+      "detail": [
+        {
+          "id": "p_v1qg6sxx",
+          "kind": "garbage",
+          "place": "BCC Food Court",
+          "count": 2,
+          "status": "open",
+          "summary": "Dustbins overflowing near the Brilliant Convention Centre food court"
+        }
+      ]
+    },
+    {
+      "id": "G1 n02: filler plays at once",
+      "ok": true,
+      "detail": "121 ms"
+    },
+    {
+      "id": "G1 n02: spoken reply plays within about 5 s",
+      "ok": true,
+      "detail": "4578 ms"
+    },
+    {
+      "id": "G2 the pin count goes 1 to 2 on the second tab without a reload",
+      "ok": true,
+      "detail": {
+        "token_same": true,
+        "navEntries": 1,
+        "seen": [
+          {
+            "at_ms_after_n02_send": -43,
+            "count": 1,
+            "pins_matching": 1
+          },
+          {
+            "at_ms_after_n02_send": 3437,
+            "count": 2,
+            "pins_matching": 1
+          }
+        ],
+        "count2_seen_ms_after_send": 3437,
+        "label": "Garbage at BCC Food Court: Dustbins overflowing near the Brilliant Convention Centre food court. 2 people reported this. Open."
+      }
+    },
+    {
+      "id": "G2 still one live pin (merged, not a second pin)",
+      "ok": true,
+      "detail": [
+        "2 x Garbage at BCC Food Court: Dustbins overflowing near the Brilliant Convention Centre food court. 2 people reported this. Open."
+      ]
+    },
+    {
+      "id": "G2 the new pin is drawn filled (live), not a hollow simulated ring",
+      "ok": true,
+      "detail": {
+        "live": {
+          "cls": "pin s-open live pulse",
+          "bg": "rgb(183, 121, 31)",
+          "border": "rgb(255, 255, 255) 2px solid"
+        },
+        "simulated_for_contrast": {
+          "cls": "pin s-open sim",
+          "bg": "rgba(255, 255, 255, 0.82)",
+          "border": "rgb(183, 121, 31) 3px solid"
+        }
+      }
+    },
+    {
+      "id": "G3 /how lists transcribe, understand, scrub, place, merge, store, reply, voice (from this browser own turn, not the sample)",
+      "ok": true,
+      "detail": "transcribe, understand, scrub, place, merge, store, reply, voice"
+    },
+    {
+      "id": "G3 every step has milliseconds; AI steps name a model",
+      "ok": true,
+      "detail": "transcribe:scribe_v3:700 ms | understand:claude-sonnet-5-5:1.48 s | scrub:code, no model:0 ms | place:code, no model:1 ms | merge:code, no model:0 ms | store:code, no model:57 ms | reply:claude-sonnet-5-5:909 ms | voice:eleven_v4_turbo:1.40 s"
+    },
+    {
+      "id": "G3 time to pin and time to first audio are stated",
+      "ok": true,
+      "detail": "The pin was on the map 2.24 s after Saathi got the voice note; the first spoken word played at 4.20 s."
+    }
+  ],
+  "issues": {
+    "console": [],
+    "failed": []
+  },
+  "sampleDataNote": [
+    {
+      "page": "chat-open",
+      "hit": null
+    },
+    {
+      "page": "map",
+      "hit": null
+    },
+    {
+      "page": "how",
+      "hit": null
+    },
+    {
+      "page": "map-on-phone",
+      "hit": null
+    }
+  ],
+  "reset": {
+    "status": 200,
+    "body": {
+      "room": "demo",
+      "pins": 52,
+      "reports": 128,
+      "events": 2,
+      "skipped": 0
+    },
+    "map": {
+      "total": 52,
+      "simulated": 52,
+      "live": []
+    }
+  },
+  "chat_load_ms": 1121,
+  "chat_has": {
+    "talk": true,
+    "file": true
+  },
+  "n01": {
+    "note": "n01",
+    "heard": "Brilliant Convention Center के food court के पास dustbin भर गए हैं।",
+    "card": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the Brilliant Convention Centre food court You are the first to report this here. It is on the map now. See it on the live map",
+    "from_send_ms": {
+      "fetch_start": 7,
+      "typing_indicator": 17,
+      "filler_playing": 233,
+      "heard_event": 1010,
+      "pin_event": 2763,
+      "pin_card_in_dom": 2765,
+      "reply_event": 4136,
+      "reply_text_in_dom": 4138,
+      "audio_event_arrives": 5440,
+      "reply_audio_playing": 5452,
+      "reply_audio_ended": 13537,
+      "done_event": 5745
+    },
+    "reply_audio": {
+      "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAA",
+      "duration_s": 7.97,
+      "errors": 0
+    },
+    "filler_src": "/audio/fillers/hi-3.mp3",
+    "server_timings": {
+      "to_pin_ms": 2563,
+      "to_first_audio_ms": 5207,
+      "total_ms": 5208
+    },
+    "stream": [
+      {
+        "at": 7,
+        "type": "fetch-start"
+      },
+      {
+        "at": 232,
+        "type": "fetch-headers"
+      },
+      {
+        "at": 995,
+        "type": "step",
+        "step": "transcribe",
+        "ms": 801,
+        "model": "scribe_v3"
+      },
+      {
+        "at": 1010,
+        "type": "heard"
+      },
+      {
+        "at": 2712,
+        "type": "step",
+        "step": "understand",
+        "ms": 1719,
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "at": 2722,
+        "type": "step",
+        "step": "scrub",
+        "ms": 0
+      },
+      {
+        "at": 2722,
+        "type": "step",
+        "step": "place",
+        "ms": 0
+      },
+      {
+        "at": 2722,
+        "type": "step",
+        "step": "merge",
+        "ms": 0
+      },
+      {
+        "at": 2751,
+        "type": "step",
+        "step": "store",
+        "ms": 39
+      },
+      {
+        "at": 2763,
+        "type": "pin",
+        "count": 1,
+        "merged": false
+      },
+      {
+        "at": 4107,
+        "type": "step",
+        "step": "reply",
+        "ms": 1605,
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "at": 4136,
+        "type": "reply",
+        "text": "धन्यवाद, मैंने BCC Food Court के पास कचरे की शिकायत नक्शे पर दर्ज कर दी है। यह एक नई शिकायत है।"
+      },
+      {
+        "at": 5400,
+        "type": "step",
+        "step": "voice",
+        "ms": 1288,
+        "model": "eleven_v4_turbo"
+      },
+      {
+        "at": 5440,
+        "type": "audio"
+      },
+      {
+        "at": 5745,
+        "type": "done"
+      },
+      {
+        "at": 5745,
+        "type": "stream-closed"
+      }
+    ],
+    "saathi_bubbles": [
+      "Listening to your voice note",
+      "धन्यवाद, मैंने BCC Food Court के पास कचरे की शिकायत नक्शे पर दर्ज कर दी है। यह एक नई शिकायत है। 08:35 PM"
+    ]
+  },
+  "map_after_n01": {
+    "total": 53,
+    "simulated": 52,
+    "live": [
+      {
+        "id": "p_v1qg6sxx",
+        "kind": "garbage",
+        "place": "BCC Food Court",
+        "count": 1,
+        "status": "open",
+        "summary": "Dustbins overflowing near the Brilliant Convention Centre food court"
+      }
+    ]
+  },
+  "map_load_ms": 1257,
+  "map_before_n02": {
+    "header": "53 pins from 129 reports, 30 still open",
+    "live": [
+      {
+        "cls": "pin s-open live",
+        "label": "Garbage at BCC Food Court: Dustbins overflowing near the Brilliant Convention Centre food court. 1 person reported this. Open.",
+        "count": 1,
+        "bg": "rgb(183, 121, 31)",
+        "border": "rgb(255, 255, 255) 2px solid",
+        "hasSimTag": false,
+        "box": {
+          "x": 1031,
+          "y": 289,
+          "w": 30,
+          "h": 30
+        }
+      }
+    ],
+    "sim": {
+      "cls": "pin s-open sim",
+      "bg": "rgba(255, 255, 255, 0.82)",
+      "border": "rgb(183, 121, 31) 3px solid"
+    },
+    "simCount": 52
+  },
+  "n02": {
+    "note": "n02",
+    "heard": "Brilliant Convention Centre के food court के पास कचरा बाहर फैल रहा है। Dustbin पूरे भर गए हैं।",
+    "card": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the Brilliant Convention Centre food court 2 people reported this. Yours joined the same pin. See it on the live map",
+    "from_send_ms": {
+      "fetch_start": 4,
+      "typing_indicator": 6,
+      "filler_playing": 121,
+      "heard_event": 928,
+      "pin_event": 2533,
+      "pin_card_in_dom": 2535,
+      "reply_event": 3034,
+      "reply_text_in_dom": 3036,
+      "audio_event_arrives": 4436,
+      "reply_audio_playing": 4578,
+      "reply_audio_ended": 4522,
+      "done_event": 4493
+    },
+    "reply_audio": {
+      "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAM",
+      "duration_s": 8.75,
+      "errors": 0
+    },
+    "filler_src": "/audio/fillers/hi-2.mp3",
+    "server_timings": {
+      "to_pin_ms": 2237,
+      "to_first_audio_ms": 4202,
+      "total_ms": 4203
+    },
+    "stream": [
+      {
+        "at": 4,
+        "type": "fetch-start"
+      },
+      {
+        "at": 218,
+        "type": "fetch-headers"
+      },
+      {
+        "at": 925,
+        "type": "step",
+        "step": "transcribe",
+        "ms": 700,
+        "model": "scribe_v3"
+      },
+      {
+        "at": 928,
+        "type": "heard"
+      },
+      {
+        "at": 2533,
+        "type": "step",
+        "step": "understand",
+        "ms": 1476,
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "at": 2533,
+        "type": "step",
+        "step": "scrub",
+        "ms": 0
+      },
+      {
+        "at": 2533,
+        "type": "step",
+        "step": "place",
+        "ms": 1
+      },
+      {
+        "at": 2533,
+        "type": "step",
+        "step": "merge",
+        "ms": 0
+      },
+      {
+        "at": 2533,
+        "type": "step",
+        "step": "store",
+        "ms": 57
+      },
+      {
+        "at": 2533,
+        "type": "pin",
+        "count": 2,
+        "merged": true
+      },
+      {
+        "at": 3034,
+        "type": "step",
+        "step": "reply",
+        "ms": 909,
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "at": 3034,
+        "type": "reply",
+        "text": "धन्यवाद, यह शिकायत BCC Food Court के पास पहले से दर्ज कचरे की रिपोर्ट से जुड़ गई है। अब 2 लोगों ने बताया है।"
+      },
+      {
+        "at": 4417,
+        "type": "step",
+        "step": "voice",
+        "ms": 1398,
+        "model": "eleven_v4_turbo"
+      },
+      {
+        "at": 4436,
+        "type": "audio"
+      },
+      {
+        "at": 4493,
+        "type": "done"
+      },
+      {
+        "at": 4493,
+        "type": "stream-closed"
+      }
+    ],
+    "saathi_bubbles": [
+      "Listening to your voice note",
+      "धन्यवाद, यह शिकायत BCC Food Court के पास पहले से दर्ज कचरे की रिपोर्ट से जुड़ गई है। अब 2 लोगों ने बताया है। 08:35 PM"
+    ]
+  },
+  "map_after_n02": {
+    "total": 53,
+    "simulated": 52,
+    "live": [
+      {
+        "id": "p_v1qg6sxx",
+        "kind": "garbage",
+        "place": "BCC Food Court",
+        "count": 2,
+        "status": "open",
+        "summary": "Dustbins overflowing near the Brilliant Convention Centre food court"
+      }
+    ]
+  },
+  "g2": {
+    "token_same": true,
+    "navEntries": 1,
+    "seen": [
+      {
+        "at_ms_after_n02_send": -43,
+        "count": 1,
+        "pins_matching": 1
+      },
+      {
+        "at_ms_after_n02_send": 3437,
+        "count": 2,
+        "pins_matching": 1
+      }
+    ],
+    "count2_seen_ms_after_send": 3437
+  },
+  "map_after_n02_dom": {
+    "header": "53 pins from 130 reports, 30 still open",
+    "live": [
+      {
+        "cls": "pin s-open live pulse",
+        "label": "Garbage at BCC Food Court: Dustbins overflowing near the Brilliant Convention Centre food court. 2 people reported this. Open.",
+        "count": 2,
+        "bg": "rgb(183, 121, 31)",
+        "border": "rgb(255, 255, 255) 2px solid",
+        "hasSimTag": false,
+        "box": {
+          "x": 1031,
+          "y": 289,
+          "w": 30,
+          "h": 30
+        }
+      }
+    ],
+    "sim": {
+      "cls": "pin s-open sim",
+      "bg": "rgba(255, 255, 255, 0.82)",
+      "border": "rgb(183, 121, 31) 3px solid"
+    },
+    "simCount": 52
+  },
+  "g3": {
+    "steps": [
+      {
+        "step": "transcribe",
+        "model": "scribe_v3",
+        "effort": "",
+        "ms": "700 ms"
+      },
+      {
+        "step": "understand",
+        "model": "claude-sonnet-5-5",
+        "effort": "effort medium",
+        "ms": "1.48 s"
+      },
+      {
+        "step": "scrub",
+        "model": "code, no model",
+        "effort": "",
+        "ms": "0 ms"
+      },
+      {
+        "step": "place",
+        "model": "code, no model",
+        "effort": "",
+        "ms": "1 ms"
+      },
+      {
+        "step": "merge",
+        "model": "code, no model",
+        "effort": "",
+        "ms": "0 ms"
+      },
+      {
+        "step": "store",
+        "model": "code, no model",
+        "effort": "",
+        "ms": "57 ms"
+      },
+      {
+        "step": "reply",
+        "model": "claude-sonnet-5-5",
+        "effort": "effort low",
+        "ms": "909 ms"
+      },
+      {
+        "step": "voice",
+        "model": "eleven_v4_turbo",
+        "effort": "",
+        "ms": "1.40 s"
+      }
+    ],
+    "moments": "The pin was on the map 2.24 s after Saathi got the voice note; the first spoken word played at 4.20 s.",
+    "card_head": "Your recent turns Latest 08:35:13 PM “Brilliant Convention Centre के food court के पास कचरा बाहर फैल रहा है। Dustbin पूरे भर गए हैं।” A voice note, filed as garbage at BCC Food Court; 2 people reported it, at 08:35:29 PM. The pin was on the map 2.24 s after Saathi got the voice note; the first spoken word played at 4.20 s. transcribe Turn the voice note into words 700 ms scribe_v3 lang: hin seconds: 6.7 understand Sort it, find the place words, write the summary 1.48 s claude-sonnet-5-5 effort m",
+    "sample_note": 0
+  },
+  "phone_map_overflow": false,
+  "overflow": {
+    "chat": {
+      "sw": 390,
+      "iw": 390
+    },
+    "how": {
+      "sw": 390,
+      "iw": 390
+    }
+  },
+  "finished": "2026-11-26T15:05:34.373Z"
+}
