@@ -26,6 +26,8 @@ Updated: 27 Nov 2026, 04:02 IST, night run complete; morning: B4 part B with the
 
 ## Founder asks (morning, B4 part B)
 
+- **3D flair round** (DECISIONS 82): the 3D session made a richer opening shot and textured `/explore` (fal 11.28 USD of its 15), committed locally as `lane-3d` d0f0c08 but not pushed, because its second push was refused. Say yes to merge it (it gets the B5 preview check first) and to rebuild the video with the new opening; or keep what is live.
+
 - The Meta login, then the webhook's live check (stopped for tonight). Also add `WHATSAPP_APP_SECRET` (key-ask) so the webhook checks Meta's signature; until then anyone with the URL could post fake WhatsApp payloads (DECISIONS 71).
 - The challenge screenshot from the Hack2skill dashboard into `inbox/` (OPEN 12).
 - The ElevenLabs balance from its dashboard, so the voice caps are sized right.
