@@ -12,7 +12,8 @@
 Flags for docs and plan:
     --root DIR     the idea repo (default: two folders above this script; or $KIT_VIDEO_ROOT)
     --edit FILE    the edit list (default ROOT/docs/video/edit.yaml)
-    --numbers FILE {"KEY": "value"} for the {{KEY}} placeholders (default ROOT/docs/video/numbers.json, optional)
+    --numbers FILE {"KEY": "value"} for the {{KEY}} placeholders, repeatable, later files win (default: ROOT/web/content/numbers.json,
+                   the benchmark's one source of numbers, then ROOT/docs/deck/facts.json; each optional)
     --inbox DIR    where the founder's clips and voice memo land (default ROOT/inbox)
     --work DIR     output folder (default ROOT/out/video)
 
@@ -64,7 +65,7 @@ class Ctx:
 
     root: Path
     edit: Path
-    numbers: Path
+    numbers: list[Path]
     inbox: Path
     work: Path
     video_docs: Path
@@ -74,9 +75,11 @@ class Ctx:
 
 
 def load_numbers() -> dict[str, str]:
-    if Ctx.numbers.is_file():
-        return {k: str(v) for k, v in json.loads(Ctx.numbers.read_text()).items()}
-    return {}
+    out: dict[str, str] = {}
+    for path in Ctx.numbers:
+        if path.is_file():
+            out.update({k: str(v) for k, v in json.loads(path.read_text()).items() if str(v) != ""})
+    return out
 
 
 def load() -> list[dict]:
@@ -136,7 +139,7 @@ def script_md(shots: list[dict]) -> str:
     ]
     left = sorted({p for s in shots for p in placeholders_in(s.get("say", "") + json.dumps(s.get("card", {})))})
     if left:
-        lines += [f"Still to fill in numbers.json (shown as {{{{...}}}} below): {', '.join(left)}.", ""]
+        lines += [f"Still to fill in web/content/numbers.json (shown as {{{{...}}}} below): {', '.join(left)}.", ""]
     for s, t in zip(shots, tc, strict=False):
         kind = {"camera": "CAMERA", "card": "CARD", "screen": "SCREEN", "still": "SCREEN"}[s["kind"]]
         lines += [f"### {mmss(t)} · {s['id']} · {kind} ({s['seconds']} s)", ""]
@@ -482,7 +485,7 @@ def main() -> None:
         p = sub.add_parser(name)
         p.add_argument("--root")
         p.add_argument("--edit")
-        p.add_argument("--numbers")
+        p.add_argument("--numbers", action="append")
         p.add_argument("--inbox")
         p.add_argument("--work")
         if name == "plan":
@@ -498,7 +501,7 @@ def main() -> None:
         return
     Ctx.root = Path(a.root or os.environ.get("KIT_VIDEO_ROOT") or Path(__file__).resolve().parents[2]).resolve()
     Ctx.edit = Path(a.edit) if a.edit else Ctx.root / "docs/video/edit.yaml"
-    Ctx.numbers = Path(a.numbers) if a.numbers else Ctx.root / "docs/video/numbers.json"
+    Ctx.numbers = [Path(n) for n in a.numbers] if a.numbers else [Ctx.root / "web/content/numbers.json", Ctx.root / "docs/deck/facts.json"]
     Ctx.inbox = Path(a.inbox) if a.inbox else Ctx.root / "inbox"
     Ctx.work = Path(a.work) if a.work else Ctx.root / "out/video"
     Ctx.video_docs = Ctx.edit.parent

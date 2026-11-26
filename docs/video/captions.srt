@@ -1,0 +1,99 @@
+1
+00:00:00,250 --> 00:00:05,836
+Indian cities take complaints in private chats, so nobody sees the city.
+
+2
+00:00:05,836 --> 00:00:13,750
+This is Indore Saathi: every pin on this map is a citizen's report, and the hollow ones are simulated.
+
+3
+00:00:14,250 --> 00:00:27,750
+Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain.
+
+4
+00:00:28,250 --> 00:00:32,075
+In Hindi: the bins near the food court are full.
+
+5
+00:00:32,075 --> 00:00:37,972
+Within seconds the reply comes back by voice and the pin lands on the map.
+
+6
+00:00:37,972 --> 00:00:43,630
+Three more people report the same bins, in Hindi, English and Hinglish.
+
+7
+00:00:43,630 --> 00:00:49,208
+Saathi does not draw four pins. It merges them into one, with a count.
+
+8
+00:00:49,208 --> 00:00:53,750
+Merging is code, not AI: same kind, close by, and recent.
+
+9
+00:00:54,250 --> 00:00:58,939
+The official sees the queue, with the merged pin on top.
+
+10
+00:00:58,939 --> 00:01:02,539
+They assign it, then close it with a photo.
+
+11
+00:01:02,539 --> 00:01:06,894
+Everyone who reported it is told, in their own chat.
+
+12
+00:01:06,894 --> 00:01:11,750
+The photo goes to officials only, never to the public map.
+
+13
+00:01:12,250 --> 00:01:18,750
+Back in the chat, the reporter sees it: fixed, with the official's note.
+
+14
+00:01:19,250 --> 00:01:21,072
+Then the city remembers.
+
+15
+00:01:21,072 --> 00:01:30,332
+The replay shows a simulated past event's reports in time order, and garbage gathers at the food court after ten at night.
+
+16
+00:01:30,332 --> 00:01:34,886
+Without being asked, Saathi posts a plan for the next event.
+
+17
+00:01:34,886 --> 00:01:37,922
+Each line carries the count it rests on:
+
+18
+00:01:37,922 --> 00:01:43,387
+} garbage reports after 22:00 last time.
+
+19
+00:01:43,387 --> 00:01:47,638
+The numbers are counted in code. The AI only words them.
+
+20
+00:01:47,638 --> 00:01:50,750
+The official accepts the plan in one tap.
+
+21
+00:01:51,250 --> 00:01:58,022
+Under the hood, every report keeps a trace: each step, its model, its effort and its milliseconds.
+
+22
+00:01:58,022 --> 00:02:05,693
+Claude Sonnet 5.5 sorts and words, ElevenLabs transcribes and speaks, and plain code places, merges and counts.
+
+23
+00:02:05,693 --> 00:02:16,750
+On {{BENCH_N}} test notes, the median time to a pin was {{TIME_TO_PIN_MEDIAN_S}} seconds, and to the first spoken word {{TIME_TO_FIRST_AUDIO_MEDIAN_S}} seconds.
+
+24
+00:02:17,250 --> 00:02:21,662
+Everything you saw is live, and it needs no login.
+
+25
+00:02:21,662 --> 00:02:27,750
+Open the link, take the tour, and report something in your own voice.

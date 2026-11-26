@@ -3,7 +3,8 @@
 #
 #   scripts/video/make_video.sh                  # the founder's clips and voice memo from inbox/
 #   scripts/video/make_video.sh --placeholders   # labelled slates for every missing shot: proves the pipeline
-#   options: --root DIR (the idea repo), --edit FILE, --numbers FILE, --inbox DIR, --work DIR, --name NAME
+#   options: --root DIR (the idea repo), --edit FILE, --numbers FILE (repeatable; default web/content/numbers.json, docs/deck/facts.json),
+#            --inbox DIR, --work DIR, --name NAME
 #
 # The edit list is docs/video/edit.yaml. video_kit.py plan matches the founder's camera clips and
 # voice-over to the shots, draws the title cards and slates, stretches a shot whose voice-over runs
