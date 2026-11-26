@@ -50,3 +50,6 @@ htmlcov/
 .AppleDouble
 .LSOverride
 ._*
+
+# Supabase CLI cache
+supabase/.temp/

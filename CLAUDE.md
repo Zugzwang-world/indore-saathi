@@ -11,7 +11,7 @@ Read first: [docs/thinking-partner/BRIEF.md](docs/thinking-partner/BRIEF.md) (th
 ## Working style
 
 - A prototype, not production. No security, compliance, licensing or production hardening, and no tests, reviews or gates beyond what the demo or the judging needs. Whatever the judges score or the demo shows is product, not overhead.
-- Key handling is the one exception: keys never pass through chat or git, and no script prints a key value. Keys live in `~/.config/kit/keys.env`; `machine/key-pull NAME...` in the kit puts the ones this repo needs into `.env` (gitignored). Ask the founder to run `machine/key-add NAME` for any key that is missing.
+- Key handling is the one exception: keys never pass through chat or git, and no script prints a key value. Keys live in `~/.config/kit/keys.env`; `machine/key-pull NAME...` in the kit puts the ones this repo needs into `.env` (gitignored). For a missing key, run `machine/key-ask NAME` from the kit: it opens a hidden macOS input box on the founder's screen and pipes what he pastes into `machine/key-add`. Tell him in one line that the box is open; never ask for a key in chat, never send him to Terminal.
 - When an instruction does not fit reality, pick the sensible option, log it in DECISIONS.md and keep moving.
 - Never use Fable or Mythos models. Never set `CLAUDE_CODE_EFFORT_LEVEL`: it overrides the `effort` in every agent file (`machine/check.sh` fails while it is set).
 
