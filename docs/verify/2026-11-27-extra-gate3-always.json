@@ -1,0 +1,90 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "at": "2026-11-26T21:31:06.492Z",
+  "checks": [
+    {
+      "id": "12 desktop: the QR card shows and the phone button does not",
+      "ok": true,
+      "detail": {
+        "qrVisible": true,
+        "ctaVisible": false
+      }
+    },
+    {
+      "id": "12 desktop: the QR picture is the library's QR for the /chat URL (compared, not scanned)",
+      "ok": true,
+      "detail": {
+        "expected": "https://indore-saathi.vercel.app/chat"
+      }
+    },
+    {
+      "id": "12 desktop: the card offers \"Try Saathi in this browser\" to /chat",
+      "ok": true,
+      "detail": "href /chat"
+    },
+    {
+      "id": "13 desktop: after one tap the demo room holds only the seed (no live pin, now and 6 s later)",
+      "ok": true,
+      "detail": {
+        "resetText": "",
+        "now": {
+          "pins": 52,
+          "live": []
+        },
+        "later": {
+          "pins": 52,
+          "live": []
+        }
+      }
+    },
+    {
+      "id": "13 desktop: the demo map shows only simulated pins afterwards",
+      "ok": true,
+      "detail": {
+        "header": "35 pins from 58 reports, 29 still open",
+        "live_pin_markers": 0
+      }
+    },
+    {
+      "id": "12 phone: the \"Talk to Saathi\" button shows and the QR card does not",
+      "ok": true,
+      "detail": {
+        "qrVisible": false,
+        "ctaVisible": true
+      }
+    },
+    {
+      "id": "12 phone: the button reads \"Talk to Saathi\"",
+      "ok": true,
+      "detail": "Talk to Saathi"
+    },
+    {
+      "id": "12 phone: the button opens /chat",
+      "ok": true,
+      "detail": "https://indore-saathi.vercel.app/chat"
+    },
+    {
+      "id": "13 phone: after one tap the demo room holds only the seed (no live pin, now and 6 s later)",
+      "ok": true,
+      "detail": {
+        "resetText": "",
+        "now": {
+          "pins": 52,
+          "live": []
+        },
+        "later": {
+          "pins": 52,
+          "live": []
+        }
+      }
+    },
+    {
+      "id": "13 phone: the demo map shows only simulated pins afterwards",
+      "ok": true,
+      "detail": {
+        "header": "35 pins from 58 reports, 29 still open",
+        "live_pin_markers": 0
+      }
+    }
+  ]
+}

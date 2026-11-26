@@ -1,0 +1,639 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "started": "2026-11-26T21:42:11.191Z",
+  "checks": [
+    {
+      "id": "two tours: each browser made its own t- sandbox room, and they differ",
+      "ok": true,
+      "detail": {
+        "roomA": "t-hc0ryl",
+        "roomB": "t-yy76br"
+      }
+    },
+    {
+      "id": "two tours: after A reports, A has one live pin (count 1) and B, which reported nothing, has none, in the API and on its map",
+      "ok": true,
+      "detail": {
+        "A_api": [
+          {
+            "id": "p_hucf79li",
+            "kind": "garbage",
+            "place": "BCC Food Court",
+            "count": 1,
+            "status": "open"
+          }
+        ],
+        "B_api_before": [],
+        "B_api_after": [],
+        "A_dom": [
+          {
+            "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+            "count": 1
+          }
+        ],
+        "B_dom": [],
+        "cardA": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. Show it on the map",
+        "ms_to_pin": 5482
+      }
+    },
+    {
+      "id": "two tours: B's report made its own pin (first to report, not merged into A's): count 1 in each room, different pin ids",
+      "ok": true,
+      "detail": {
+        "A_api": [
+          {
+            "id": "p_hucf79li",
+            "kind": "garbage",
+            "place": "BCC Food Court",
+            "count": 1,
+            "status": "open"
+          }
+        ],
+        "B_api": [
+          {
+            "id": "p_w7d5qleq",
+            "kind": "garbage",
+            "place": "BCC Food Court",
+            "count": 1,
+            "status": "open"
+          }
+        ],
+        "cardB": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. Show it on the map",
+        "ms_to_pin": 10662
+      }
+    },
+    {
+      "id": "two tours: neither map shows the other's report (each page: one live pin, count 1, after both have reported)",
+      "ok": true,
+      "detail": {
+        "A_dom": [
+          {
+            "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+            "count": 1
+          }
+        ],
+        "B_dom": [
+          {
+            "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "two tours: each page only ever asked the API for its own room",
+      "ok": true,
+      "detail": {
+        "A_asked": [
+          "t-hc0ryl"
+        ],
+        "B_asked": [
+          "t-yy76br"
+        ],
+        "posts_A": [
+          "/api/reset t-hc0ryl",
+          "/api/turn t-hc0ryl"
+        ],
+        "posts_B": [
+          "/api/reset t-yy76br",
+          "/api/turn t-yy76br"
+        ]
+      }
+    },
+    {
+      "id": "two tours: the two browsers use different citizen ids (so \"Fixed\" would go to the right thread)",
+      "ok": true,
+      "detail": {
+        "A": [
+          "\"u-jwwtd…"
+        ],
+        "B": [
+          "\"u-was8p…"
+        ],
+        "keys": [
+          "saathi.tour.room",
+          "saathi.user"
+        ]
+      }
+    },
+    {
+      "id": "two tours: no horizontal scroll at either size",
+      "ok": true,
+      "detail": {
+        "tourA-1440": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "tourB-390": {
+          "sw": 390,
+          "iw": 390
+        },
+        "desktop-map": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "desktop-chat": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "desktop-how": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "phone-map": {
+          "sw": 390,
+          "iw": 390
+        },
+        "phone-chat": {
+          "sw": 390,
+          "iw": 390
+        },
+        "phone-how": {
+          "sw": 390,
+          "iw": 390
+        }
+      }
+    },
+    {
+      "id": "story desktop: the Rajwada landmark is on the map and its popup offers \"Hear its story\"",
+      "ok": true,
+      "detail": {
+        "marks": [
+          {
+            "label": "Rajwada: hear its story",
+            "x": 852,
+            "y": 463,
+            "w": 34,
+            "h": 23,
+            "inView": true
+          },
+          {
+            "label": "Sarafa Bazaar: hear its story",
+            "x": 835,
+            "y": 397,
+            "w": 34,
+            "h": 23,
+            "inView": true
+          }
+        ],
+        "popup": "A place with a story Rajwada राजवाड़ा Saathi tells it from sourced lines, never made up. Hear its story ×",
+        "click": "plain click"
+      }
+    },
+    {
+      "id": "story desktop: the chat sent the ask for Rajwada",
+      "ok": true,
+      "detail": {
+        "citizen": "Tell me about Rajwada 03:12 AM",
+        "url": "/chat?room=demo&ask=Tell+me+about+Rajwada"
+      }
+    },
+    {
+      "id": "story desktop: the understand step says it is not a report, intent place_story, place rajwada (no AI-made history)",
+      "ok": true,
+      "detail": {
+        "kind": "place",
+        "is_report": false,
+        "intent": "place_story",
+        "publishable": true,
+        "place_words": "Rajwada",
+        "lang": "en",
+        "urgency": "low",
+        "place_id": "rajwada"
+      }
+    },
+    {
+      "id": "story desktop: the reply is the sourced story_en from places.json, word for word; no pin was made",
+      "ok": true,
+      "detail": {
+        "equals": true,
+        "pin_made": false,
+        "reply_text": "Rajwada, also called the Holkar Palace, stands in Khajuri Bazaar, in the heart of Indore. Malhar Rao Holkar, who founded"
+      }
+    },
+    {
+      "id": "story desktop: the story is spoken (audio plays)",
+      "ok": true,
+      "detail": {
+        "reply_audio_playing_ms_from_ask": 15,
+        "duration_s": 0.01,
+        "voice": "eleven_v4_turbo"
+      }
+    },
+    {
+      "id": "story desktop: /how shows the turn with the reply taken from content, not written by a model",
+      "ok": true,
+      "detail": {
+        "steps": [
+          "understand Sort it, find the place words, write the summary 1.60 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang: en urgency: low place id: rajwada full ms: 1822",
+          "scrub Remove phone numbers and personal details 0 ms code, no model removed: 0",
+          "reply Write the reply 0 ms code, no model source: content place id: rajwada story: yes",
+          "voice Speak the reply 2.56 s eleven_v4_turbo chars: 355 bytes: 218636"
+        ],
+        "head": "Your last turn “Tell me about Rajwada” A typed message, at 03:12:43 AM. The first spoken word played at 4.28 s. understand Sort it, find the place words, write the summary 1.60 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang:"
+      }
+    },
+    {
+      "id": "story desktop: no horizontal scroll (map, chat, how)",
+      "ok": true,
+      "detail": {
+        "tourA-1440": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "tourB-390": {
+          "sw": 390,
+          "iw": 390
+        },
+        "desktop-map": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "desktop-chat": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "desktop-how": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "phone-map": {
+          "sw": 390,
+          "iw": 390
+        },
+        "phone-chat": {
+          "sw": 390,
+          "iw": 390
+        },
+        "phone-how": {
+          "sw": 390,
+          "iw": 390
+        }
+      }
+    },
+    {
+      "id": "story phone: the Rajwada landmark is on the map and its popup offers \"Hear its story\"",
+      "ok": true,
+      "detail": {
+        "marks": [
+          {
+            "label": "Rajwada: hear its story",
+            "x": 176,
+            "y": 501,
+            "w": 34,
+            "h": 23,
+            "inView": true
+          },
+          {
+            "label": "Sarafa Bazaar: hear its story",
+            "x": 170,
+            "y": 435,
+            "w": 34,
+            "h": 23,
+            "inView": true
+          }
+        ],
+        "popup": "A place with a story Rajwada राजवाड़ा Saathi tells it from sourced lines, never made up. Hear its story ×",
+        "click": "plain click"
+      }
+    },
+    {
+      "id": "story phone: the chat sent the ask for Rajwada",
+      "ok": true,
+      "detail": {
+        "citizen": "Tell me about Rajwada 03:12 AM",
+        "url": "/chat?room=demo&ask=Tell+me+about+Rajwada"
+      }
+    },
+    {
+      "id": "story phone: the understand step says it is not a report, intent place_story, place rajwada (no AI-made history)",
+      "ok": true,
+      "detail": {
+        "kind": "place",
+        "is_report": false,
+        "intent": "place_story",
+        "publishable": true,
+        "place_words": "Rajwada",
+        "lang": "en",
+        "urgency": "low",
+        "place_id": "rajwada"
+      }
+    },
+    {
+      "id": "story phone: the reply is the sourced story_en from places.json, word for word; no pin was made",
+      "ok": true,
+      "detail": {
+        "equals": true,
+        "pin_made": false,
+        "reply_text": "Rajwada, also called the Holkar Palace, stands in Khajuri Bazaar, in the heart of Indore. Malhar Rao Holkar, who founded"
+      }
+    },
+    {
+      "id": "story phone: the story is spoken (audio plays)",
+      "ok": true,
+      "detail": {
+        "reply_audio_playing_ms_from_ask": 10,
+        "duration_s": 0.01,
+        "voice": "eleven_v4_turbo"
+      }
+    },
+    {
+      "id": "story phone: /how shows the turn with the reply taken from content, not written by a model",
+      "ok": true,
+      "detail": {
+        "steps": [
+          "understand Sort it, find the place words, write the summary 1.59 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang: en urgency: low place id: rajwada full ms: 1806",
+          "scrub Remove phone numbers and personal details 0 ms code, no model removed: 0",
+          "reply Write the reply 1 ms code, no model source: content place id: rajwada story: yes",
+          "voice Speak the reply 2.53 s eleven_v4_turbo chars: 355 bytes: 218009"
+        ],
+        "head": "Your last turn “Tell me about Rajwada” A typed message, at 03:12:54 AM. The first spoken word played at 4.16 s. understand Sort it, find the place words, write the summary 1.59 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang:"
+      }
+    },
+    {
+      "id": "story phone: no horizontal scroll (map, chat, how)",
+      "ok": true,
+      "detail": {
+        "tourA-1440": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "tourB-390": {
+          "sw": 390,
+          "iw": 390
+        },
+        "desktop-map": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "desktop-chat": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "desktop-how": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "phone-map": {
+          "sw": 390,
+          "iw": 390
+        },
+        "phone-chat": {
+          "sw": 390,
+          "iw": 390
+        },
+        "phone-how": {
+          "sw": 390,
+          "iw": 390
+        }
+      }
+    },
+    {
+      "id": "city untouched: same signature before and after",
+      "ok": true,
+      "detail": {
+        "before": "22efc291",
+        "after": "22efc291"
+      }
+    },
+    {
+      "id": "demo: story asks make no pin (the room is unchanged by Part 2 unless Part 1 ran)",
+      "ok": true,
+      "detail": {
+        "before": "9d25a900",
+        "after": "9d25a900"
+      }
+    }
+  ],
+  "issues": {
+    "console": [],
+    "failed": []
+  },
+  "sampleDataNote": [
+    {
+      "page": "tourA",
+      "hit": null
+    },
+    {
+      "page": "tourB",
+      "hit": null
+    },
+    {
+      "page": "desktop-chat",
+      "hit": null
+    },
+    {
+      "page": "desktop-how",
+      "hit": null
+    },
+    {
+      "page": "phone-chat",
+      "hit": null
+    },
+    {
+      "page": "phone-how",
+      "hit": null
+    }
+  ],
+  "signatures_before": {
+    "demo": "9d25a900",
+    "city": "22efc291",
+    "demo_live": 1,
+    "city_live": 0
+  },
+  "tours": {
+    "roomA": "t-hc0ryl",
+    "roomB": "t-yy76br",
+    "storageKeysA": [
+      "saathi.tour.room",
+      "saathi.user"
+    ],
+    "storageKeysB": [
+      "saathi.tour.room",
+      "saathi.user"
+    ],
+    "userA": [
+      "\"u-jwwtd4iy7m\""
+    ],
+    "userB": [
+      "\"u-was8p707zy\""
+    ],
+    "chips": {
+      "A": [
+        "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain",
+        "The road to the BCC parking is dark, the street lights are off",
+        "पलासिया चौराहे पर बड़ा गड्ढा है, गाड़ियाँ फँस रही हैं"
+      ],
+      "B": [
+        "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain",
+        "The road to the BCC parking is dark, the street lights are off",
+        "पलासिया चौराहे पर बड़ा गड्ढा है, गाड़ियाँ फँस रही हैं"
+      ]
+    }
+  },
+  "overflow": {
+    "tourA-1440": {
+      "sw": 1440,
+      "iw": 1440
+    },
+    "tourB-390": {
+      "sw": 390,
+      "iw": 390
+    },
+    "desktop-map": {
+      "sw": 1440,
+      "iw": 1440
+    },
+    "desktop-chat": {
+      "sw": 1440,
+      "iw": 1440
+    },
+    "desktop-how": {
+      "sw": 1440,
+      "iw": 1440
+    },
+    "phone-map": {
+      "sw": 390,
+      "iw": 390
+    },
+    "phone-chat": {
+      "sw": 390,
+      "iw": 390
+    },
+    "phone-how": {
+      "sw": 390,
+      "iw": 390
+    }
+  },
+  "story_desktop": {
+    "chat_url": "/chat?room=demo&ask=Tell+me+about+Rajwada",
+    "citizen_bubble": "Tell me about Rajwada 03:12 AM",
+    "reply_text": "Rajwada, also called the Holkar Palace, stands in Khajuri Bazaar, in the heart of Indore. Malhar Rao Holkar, who founded the Holkar dynasty, began building it in 1747. It is a seven-storey palace, with stone on the lower three floors and wood above. A renovation that began in 2017 was completed in February 2023, when the revamped palace was inaugurated.",
+    "reply_equals_places_json_story_en": true,
+    "reply_in_chat_bubble": true,
+    "understand": {
+      "ms": 1597,
+      "model": "claude-sonnet-5-5",
+      "detail": {
+        "kind": "place",
+        "is_report": false,
+        "intent": "place_story",
+        "publishable": true,
+        "place_words": "Rajwada",
+        "lang": "en",
+        "urgency": "low",
+        "place_id": "rajwada"
+      }
+    },
+    "reply_step": {
+      "ms": 0,
+      "model": null,
+      "detail": {
+        "source": "content",
+        "place_id": "rajwada",
+        "story": true
+      }
+    },
+    "voice_step": {
+      "ms": 2558,
+      "model": "eleven_v4_turbo"
+    },
+    "pin_event_made": false,
+    "from_ask_sent_ms": {
+      "filler_playing": null,
+      "reply_text": 1813,
+      "reply_audio_playing": 15,
+      "done": 4442
+    },
+    "reply_audio_duration_s": 0.01,
+    "from_tap_ms": 5747,
+    "event_types": [
+      "fetch-start",
+      "step:understand",
+      "step:scrub",
+      "step:reply",
+      "reply",
+      "step:voice",
+      "audio",
+      "done",
+      "stream-closed"
+    ],
+    "how": {
+      "head": "Your last turn “Tell me about Rajwada” A typed message, at 03:12:43 AM. The first spoken word played at 4.28 s. understand Sort it, find the place words, write the summary 1.60 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang: en urgency: low place id: rajwada full ms: 1822 scrub Remove phone numbers and personal details 0 ms code, no model removed: 0 reply Write the reply 0 ms code, no model source: content place id: rajw",
+      "steps": [
+        "understand Sort it, find the place words, write the summary 1.60 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang: en urgency: low place id: rajwada full ms: 1822",
+        "scrub Remove phone numbers and personal details 0 ms code, no model removed: 0",
+        "reply Write the reply 0 ms code, no model source: content place id: rajwada story: yes",
+        "voice Speak the reply 2.56 s eleven_v4_turbo chars: 355 bytes: 218636"
+      ]
+    }
+  },
+  "story_phone": {
+    "chat_url": "/chat?room=demo&ask=Tell+me+about+Rajwada",
+    "citizen_bubble": "Tell me about Rajwada 03:12 AM",
+    "reply_text": "Rajwada, also called the Holkar Palace, stands in Khajuri Bazaar, in the heart of Indore. Malhar Rao Holkar, who founded the Holkar dynasty, began building it in 1747. It is a seven-storey palace, with stone on the lower three floors and wood above. A renovation that began in 2017 was completed in February 2023, when the revamped palace was inaugurated.",
+    "reply_equals_places_json_story_en": true,
+    "reply_in_chat_bubble": true,
+    "understand": {
+      "ms": 1592,
+      "model": "claude-sonnet-5-5",
+      "detail": {
+        "kind": "place",
+        "is_report": false,
+        "intent": "place_story",
+        "publishable": true,
+        "place_words": "Rajwada",
+        "lang": "en",
+        "urgency": "low",
+        "place_id": "rajwada"
+      }
+    },
+    "reply_step": {
+      "ms": 1,
+      "model": null,
+      "detail": {
+        "source": "content",
+        "place_id": "rajwada",
+        "story": true
+      }
+    },
+    "voice_step": {
+      "ms": 2532,
+      "model": "eleven_v4_turbo"
+    },
+    "pin_event_made": false,
+    "from_ask_sent_ms": {
+      "filler_playing": null,
+      "reply_text": 1695,
+      "reply_audio_playing": 10,
+      "done": 4304
+    },
+    "reply_audio_duration_s": 0.01,
+    "from_tap_ms": 5564,
+    "event_types": [
+      "fetch-start",
+      "step:understand",
+      "step:scrub",
+      "step:reply",
+      "reply",
+      "step:voice",
+      "audio",
+      "done",
+      "stream-closed"
+    ],
+    "how": {
+      "head": "Your last turn “Tell me about Rajwada” A typed message, at 03:12:54 AM. The first spoken word played at 4.16 s. understand Sort it, find the place words, write the summary 1.59 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang: en urgency: low place id: rajwada full ms: 1806 scrub Remove phone numbers and personal details 0 ms code, no model removed: 0 reply Write the reply 1 ms code, no model source: content place id: rajw",
+      "steps": [
+        "understand Sort it, find the place words, write the summary 1.59 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang: en urgency: low place id: rajwada full ms: 1806",
+        "scrub Remove phone numbers and personal details 0 ms code, no model removed: 0",
+        "reply Write the reply 1 ms code, no model source: content place id: rajwada story: yes",
+        "voice Speak the reply 2.53 s eleven_v4_turbo chars: 355 bytes: 218009"
+      ]
+    }
+  },
+  "signatures_after": {
+    "demo": "9d25a900",
+    "city": "22efc291"
+  },
+  "finished": "2026-11-26T21:42:56.997Z"
+}

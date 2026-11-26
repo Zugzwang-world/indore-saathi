@@ -1,0 +1,427 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "started": "2026-11-26T21:43:33.236Z",
+  "checks": [
+    {
+      "id": "story desktop: the Rajwada landmark is on the map and its popup offers \"Hear its story\"",
+      "ok": true,
+      "detail": {
+        "marks": [
+          {
+            "label": "Rajwada: hear its story",
+            "x": 852,
+            "y": 463,
+            "w": 34,
+            "h": 23,
+            "inView": true
+          },
+          {
+            "label": "Sarafa Bazaar: hear its story",
+            "x": 835,
+            "y": 397,
+            "w": 34,
+            "h": 23,
+            "inView": true
+          }
+        ],
+        "popup": "A place with a story Rajwada राजवाड़ा Saathi tells it from sourced lines, never made up. Hear its story ×",
+        "click": "plain click"
+      }
+    },
+    {
+      "id": "story desktop: the chat sent the ask for Rajwada",
+      "ok": true,
+      "detail": {
+        "citizen": "Tell me about Rajwada 03:13 AM",
+        "url": "/chat?room=demo&ask=Tell+me+about+Rajwada"
+      }
+    },
+    {
+      "id": "story desktop: the understand step says it is not a report, intent place_story, place rajwada, language en (no AI-made history)",
+      "ok": true,
+      "detail": {
+        "kind": "place",
+        "is_report": false,
+        "intent": "place_story",
+        "publishable": true,
+        "place_words": "Rajwada",
+        "lang": "en",
+        "urgency": "low",
+        "place_id": "rajwada"
+      }
+    },
+    {
+      "id": "story desktop: the reply is the sourced story_en from places.json, word for word; no pin was made",
+      "ok": true,
+      "detail": {
+        "lang": "en",
+        "equals": true,
+        "pin_made": false,
+        "reply_text": "Rajwada, also called the Holkar Palace, stands in Khajuri Bazaar, in the heart of Indore. Malhar Rao Holkar, who founded"
+      }
+    },
+    {
+      "id": "story desktop: the story is spoken (the reply audio plays; its length is over 5 s)",
+      "ok": true,
+      "detail": {
+        "reply_audio_playing_ms_from_ask": 4396,
+        "duration_s": 26.75,
+        "voice": "eleven_v4_turbo"
+      }
+    },
+    {
+      "id": "story desktop: /how shows the turn with the reply taken from content, not written by a model",
+      "ok": true,
+      "detail": {
+        "steps": [
+          "understand Sort it, find the place words, write the summary 1.71 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang: en urgency: low place id: rajwada full ms: 1919",
+          "scrub Remove phone numbers and personal details 0 ms code, no model removed: 0",
+          "reply Write the reply 0 ms code, no model source: content place id: rajwada story: yes",
+          "voice Speak the reply 2.46 s eleven_v4_turbo chars: 355 bytes: 214039"
+        ],
+        "head": "Your last turn “Tell me about Rajwada” A typed message, at 03:13:44 AM. The first spoken word played at 4.22 s. understand Sort it, find the place words, write the summary 1.71 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang:"
+      }
+    },
+    {
+      "id": "story desktop: no horizontal scroll (map, chat, how)",
+      "ok": true,
+      "detail": {
+        "desktop-map": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "desktop-chat": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "desktop-how": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "phone-map": {
+          "sw": 390,
+          "iw": 390
+        },
+        "phone-chat": {
+          "sw": 390,
+          "iw": 390
+        },
+        "phone-how": {
+          "sw": 390,
+          "iw": 390
+        }
+      }
+    },
+    {
+      "id": "story phone: the Rajwada landmark is on the map and its popup offers \"Hear its story\"",
+      "ok": true,
+      "detail": {
+        "marks": [
+          {
+            "label": "Rajwada: hear its story",
+            "x": 176,
+            "y": 501,
+            "w": 34,
+            "h": 23,
+            "inView": true
+          },
+          {
+            "label": "Sarafa Bazaar: hear its story",
+            "x": 170,
+            "y": 435,
+            "w": 34,
+            "h": 23,
+            "inView": true
+          }
+        ],
+        "popup": "A place with a story Rajwada राजवाड़ा Saathi tells it from sourced lines, never made up. Hear its story ×",
+        "click": "plain click"
+      }
+    },
+    {
+      "id": "story phone: the chat sent the ask for Rajwada",
+      "ok": true,
+      "detail": {
+        "citizen": "राजवाड़ा के बारे में बताइए 03:13 AM",
+        "url": "/chat?room=demo&ask=%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A4%B5%E0%A4%BE%E0%A4%A1%E0%A4%BC%E0%A4%BE+%E0%A4%95%E0%A5%87+%E0%A4%AC%E0%A4%BE%E0%A4%B0%E0%A5%87+%E0%A4%AE%E0%A5%87%E0%A4%82+%E0%A4%AC%E0%A4%A4%E0%A4%BE%E0%A4%87%E0%A4%8F"
+      }
+    },
+    {
+      "id": "story phone: the understand step says it is not a report, intent place_story, place rajwada, language hi (no AI-made history)",
+      "ok": true,
+      "detail": {
+        "kind": "place",
+        "is_report": false,
+        "intent": "place_story",
+        "publishable": true,
+        "place_words": "राजवाड़ा, Rajwada",
+        "lang": "hi",
+        "urgency": "low",
+        "place_id": "rajwada"
+      }
+    },
+    {
+      "id": "story phone: the reply is the sourced story_hi from places.json, word for word; no pin was made",
+      "ok": true,
+      "detail": {
+        "lang": "hi",
+        "equals": true,
+        "pin_made": false,
+        "reply_text": "राजवाड़ा, जिसे होल्कर महल भी कहते हैं, इंदौर के बीचोंबीच खजूरी बाज़ार में है। होल्कर वंश के संस्थापक मल्हार राव होल्कर न"
+      }
+    },
+    {
+      "id": "story phone: the story is spoken (the reply audio plays; its length is over 5 s)",
+      "ok": true,
+      "detail": {
+        "reply_audio_playing_ms_from_ask": 5689,
+        "duration_s": 28.37,
+        "voice": "eleven_v4_turbo"
+      }
+    },
+    {
+      "id": "story phone: /how shows the turn with the reply taken from content, not written by a model",
+      "ok": true,
+      "detail": {
+        "steps": [
+          "understand Sort it, find the place words, write the summary 2.19 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: राजवाड़ा, Rajwada lang: hi urgency: low place id: rajwada full ms: 2195",
+          "scrub Remove phone numbers and personal details 0 ms code, no model removed: 0",
+          "reply Write the reply 0 ms code, no model source: content place id: rajwada story: yes",
+          "voice Speak the reply 3.33 s eleven_v4_turbo chars: 320 bytes: 226995"
+        ],
+        "head": "Your last turn “राजवाड़ा के बारे में बताइए” A typed message, at 03:13:57 AM. The first spoken word played at 5.55 s. understand Sort it, find the place words, write the summary 2.19 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: राजवाड़ा"
+      }
+    },
+    {
+      "id": "story phone: no horizontal scroll (map, chat, how)",
+      "ok": true,
+      "detail": {
+        "desktop-map": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "desktop-chat": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "desktop-how": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "phone-map": {
+          "sw": 390,
+          "iw": 390
+        },
+        "phone-chat": {
+          "sw": 390,
+          "iw": 390
+        },
+        "phone-how": {
+          "sw": 390,
+          "iw": 390
+        }
+      }
+    },
+    {
+      "id": "city untouched: same signature before and after",
+      "ok": true,
+      "detail": {
+        "before": "22efc291",
+        "after": "22efc291"
+      }
+    },
+    {
+      "id": "demo: story asks make no pin (the room is unchanged by Part 2 unless Part 1 ran)",
+      "ok": true,
+      "detail": {
+        "before": "9d25a900",
+        "after": "9d25a900"
+      }
+    }
+  ],
+  "issues": {
+    "console": [],
+    "failed": []
+  },
+  "sampleDataNote": [
+    {
+      "page": "desktop-chat",
+      "hit": null
+    },
+    {
+      "page": "desktop-how",
+      "hit": null
+    },
+    {
+      "page": "phone-chat",
+      "hit": null
+    },
+    {
+      "page": "phone-how",
+      "hit": null
+    }
+  ],
+  "signatures_before": {
+    "demo": "9d25a900",
+    "city": "22efc291",
+    "demo_live": 1,
+    "city_live": 0
+  },
+  "story_desktop": {
+    "chat_url": "/chat?room=demo&ask=Tell+me+about+Rajwada",
+    "citizen_bubble": "Tell me about Rajwada 03:13 AM",
+    "reply_text": "Rajwada, also called the Holkar Palace, stands in Khajuri Bazaar, in the heart of Indore. Malhar Rao Holkar, who founded the Holkar dynasty, began building it in 1747. It is a seven-storey palace, with stone on the lower three floors and wood above. A renovation that began in 2017 was completed in February 2023, when the revamped palace was inaugurated.",
+    "reply_equals_places_json_story_en": true,
+    "reply_in_chat_bubble": true,
+    "understand": {
+      "ms": 1708,
+      "model": "claude-sonnet-5-5",
+      "detail": {
+        "kind": "place",
+        "is_report": false,
+        "intent": "place_story",
+        "publishable": true,
+        "place_words": "Rajwada",
+        "lang": "en",
+        "urgency": "low",
+        "place_id": "rajwada"
+      }
+    },
+    "reply_step": {
+      "ms": 0,
+      "model": null,
+      "detail": {
+        "source": "content",
+        "place_id": "rajwada",
+        "story": true
+      }
+    },
+    "voice_step": {
+      "ms": 2462,
+      "model": "eleven_v4_turbo"
+    },
+    "pin_event_made": false,
+    "from_ask_sent_ms": {
+      "filler_playing": null,
+      "reply_text": 1858,
+      "reply_audio_playing": 4396,
+      "done": 4412
+    },
+    "reply_audio_duration_s": 26.75,
+    "from_tap_ms": 5882,
+    "event_types": [
+      "fetch-start",
+      "step:understand",
+      "step:scrub",
+      "step:reply",
+      "reply",
+      "step:voice",
+      "audio",
+      "done",
+      "stream-closed"
+    ],
+    "how": {
+      "head": "Your last turn “Tell me about Rajwada” A typed message, at 03:13:44 AM. The first spoken word played at 4.22 s. understand Sort it, find the place words, write the summary 1.71 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang: en urgency: low place id: rajwada full ms: 1919 scrub Remove phone numbers and personal details 0 ms code, no model removed: 0 reply Write the reply 0 ms code, no model source: content place id: rajw",
+      "steps": [
+        "understand Sort it, find the place words, write the summary 1.71 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang: en urgency: low place id: rajwada full ms: 1919",
+        "scrub Remove phone numbers and personal details 0 ms code, no model removed: 0",
+        "reply Write the reply 0 ms code, no model source: content place id: rajwada story: yes",
+        "voice Speak the reply 2.46 s eleven_v4_turbo chars: 355 bytes: 214039"
+      ]
+    }
+  },
+  "overflow": {
+    "desktop-map": {
+      "sw": 1440,
+      "iw": 1440
+    },
+    "desktop-chat": {
+      "sw": 1440,
+      "iw": 1440
+    },
+    "desktop-how": {
+      "sw": 1440,
+      "iw": 1440
+    },
+    "phone-map": {
+      "sw": 390,
+      "iw": 390
+    },
+    "phone-chat": {
+      "sw": 390,
+      "iw": 390
+    },
+    "phone-how": {
+      "sw": 390,
+      "iw": 390
+    }
+  },
+  "story_phone": {
+    "chat_url": "/chat?room=demo&ask=%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A4%B5%E0%A4%BE%E0%A4%A1%E0%A4%BC%E0%A4%BE+%E0%A4%95%E0%A5%87+%E0%A4%AC%E0%A4%BE%E0%A4%B0%E0%A5%87+%E0%A4%AE%E0%A5%87%E0%A4%82+%E0%A4%AC%E0%A4%A4%E0%A4%BE%E0%A4%87%E0%A4%8F",
+    "citizen_bubble": "राजवाड़ा के बारे में बताइए 03:13 AM",
+    "reply_text": "राजवाड़ा, जिसे होल्कर महल भी कहते हैं, इंदौर के बीचोंबीच खजूरी बाज़ार में है। होल्कर वंश के संस्थापक मल्हार राव होल्कर ने 1747 में इसे बनवाना शुरू किया। यह सात मंज़िला महल है, जिसकी नीचे की तीन मंज़िलें पत्थर की और ऊपर की लकड़ी की हैं। 2017 में शुरू हुआ नवीनीकरण फ़रवरी 2023 में पूरा हुआ, जब नवीनीकृत महल का उद्घाटन हुआ।",
+    "reply_equals_places_json_story_en": true,
+    "reply_in_chat_bubble": true,
+    "understand": {
+      "ms": 2189,
+      "model": "claude-sonnet-5-5",
+      "detail": {
+        "kind": "place",
+        "is_report": false,
+        "intent": "place_story",
+        "publishable": true,
+        "place_words": "राजवाड़ा, Rajwada",
+        "lang": "hi",
+        "urgency": "low",
+        "place_id": "rajwada"
+      }
+    },
+    "reply_step": {
+      "ms": 0,
+      "model": null,
+      "detail": {
+        "source": "content",
+        "place_id": "rajwada",
+        "story": true
+      }
+    },
+    "voice_step": {
+      "ms": 3330,
+      "model": "eleven_v4_turbo"
+    },
+    "pin_event_made": false,
+    "from_ask_sent_ms": {
+      "filler_playing": null,
+      "reply_text": 2296,
+      "reply_audio_playing": 5689,
+      "done": 5697
+    },
+    "reply_audio_duration_s": 28.37,
+    "from_tap_ms": 7421,
+    "event_types": [
+      "fetch-start",
+      "step:understand",
+      "step:scrub",
+      "step:reply",
+      "reply",
+      "step:voice",
+      "audio",
+      "done",
+      "stream-closed"
+    ],
+    "how": {
+      "head": "Your last turn “राजवाड़ा के बारे में बताइए” A typed message, at 03:13:57 AM. The first spoken word played at 5.55 s. understand Sort it, find the place words, write the summary 2.19 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: राजवाड़ा, Rajwada lang: hi urgency: low place id: rajwada full ms: 2195 scrub Remove phone numbers and personal details 0 ms code, no model removed: 0 reply Write the reply 0 ms code, no model source: content",
+      "steps": [
+        "understand Sort it, find the place words, write the summary 2.19 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: राजवाड़ा, Rajwada lang: hi urgency: low place id: rajwada full ms: 2195",
+        "scrub Remove phone numbers and personal details 0 ms code, no model removed: 0",
+        "reply Write the reply 0 ms code, no model source: content place id: rajwada story: yes",
+        "voice Speak the reply 3.33 s eleven_v4_turbo chars: 320 bytes: 226995"
+      ]
+    }
+  },
+  "signatures_after": {
+    "demo": "9d25a900",
+    "city": "22efc291"
+  },
+  "finished": "2026-11-26T21:43:59.640Z"
+}

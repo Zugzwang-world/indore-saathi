@@ -1,0 +1,683 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "started": "2026-11-26T21:48:44.333Z",
+  "checks": [
+    {
+      "id": "13 desktop: three lights, spend, the store and the last keep-alive, each with a word and a number",
+      "ok": true,
+      "detail": [
+        {
+          "name": "Spend",
+          "word": "Fine",
+          "detail": "Claude 1.07 of 3 USD, ElevenLabs 0.39 of 1 USD today.",
+          "tone": "green",
+          "lamp": "rgb(47, 133, 90)"
+        },
+        {
+          "name": "The store",
+          "word": "Answers",
+          "detail": "The shared store answered just now.",
+          "tone": "green",
+          "lamp": "rgb(47, 133, 90)"
+        },
+        {
+          "name": "Last keep-alive",
+          "word": "Recent",
+          "detail": "Last run 5 h ago (26 Nov, 22:36).",
+          "tone": "green",
+          "lamp": "rgb(47, 133, 90)"
+        }
+      ]
+    },
+    {
+      "id": "13 desktop: no light is red (each is green or amber)",
+      "ok": true,
+      "detail": [
+        "Spend: green Fine",
+        "The store: green Answers",
+        "Last keep-alive: green Recent"
+      ]
+    },
+    {
+      "id": "13 desktop: the run-sheet lists the five Demo Day steps in order (reset demo, WhatsApp room, QR, the tour, the fallback video)",
+      "ok": true,
+      "detail": [
+        "Reset the demo room",
+        "WhatsApp reports land in",
+        "Put the QR code on the screen",
+        "Open the tour in a second tab",
+        "Keep the video ready"
+      ]
+    },
+    {
+      "id": "13 desktop: one tap on \"Reset the demo room\" reseeds demo (the page says so; the API holds only simulated pins)",
+      "ok": true,
+      "detail": {
+        "ms": 834,
+        "text": "Reset at 03:18: 52 pins from 126 reports, all simulated.",
+        "api": {
+          "total": 52,
+          "live": 0
+        }
+      }
+    },
+    {
+      "id": "13 desktop: the demo map shows only the seeded pins (no live marker)",
+      "ok": true,
+      "detail": {
+        "live_markers": 0,
+        "simulated_markers": 52,
+        "header": "35 pins from 58 reports, 29 still open"
+      }
+    },
+    {
+      "id": "13 desktop: the QR opens full screen (a dialog over the whole window, the QR big)",
+      "ok": true,
+      "detail": {
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 900
+        },
+        "qr": {
+          "w": 558,
+          "h": 558
+        },
+        "text": "Scan to talk to Saathi indore-saathi.vercel.app/chat?room=demo Esc or tap to close"
+      }
+    },
+    {
+      "id": "13 desktop: the full-screen QR is the library's QR for /chat?room=demo (compared, not scanned)",
+      "ok": true,
+      "detail": {
+        "expected": "https://indore-saathi.vercel.app/chat?room=demo"
+      }
+    },
+    {
+      "id": "13 desktop: the QR full screen closes (Esc, and a tap)",
+      "ok": true,
+      "detail": {
+        "escape": true,
+        "tap": true
+      }
+    },
+    {
+      "id": "13 desktop: no horizontal scroll on /presenter",
+      "ok": true,
+      "detail": {
+        "sw": 1440,
+        "iw": 1440,
+        "cw": 1440,
+        "W": 1440,
+        "offenders": []
+      }
+    },
+    {
+      "id": "tour desktop: chapter 1 has six progress dots, Back (disabled on the first), Next and Skip",
+      "ok": true,
+      "detail": {
+        "dots": 6,
+        "current": "Chapter 1: The problem",
+        "buttons": [
+          {
+            "t": "Back",
+            "disabled": true
+          },
+          {
+            "t": "Next: your turn",
+            "disabled": false
+          },
+          {
+            "t": "Skip",
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "tour desktop: chapter 2 has Back, Next and Skip and the six dots (Next is not blocked before a report)",
+      "ok": true,
+      "detail": {
+        "dots": 6,
+        "current": "Chapter 2: Your turn",
+        "buttons": [
+          {
+            "t": "Back",
+            "disabled": false
+          },
+          {
+            "t": "Next: watch it merge",
+            "disabled": false
+          },
+          {
+            "t": "Skip",
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "tour desktop: the end card links to the live map and the repo",
+      "ok": true,
+      "detail": [
+        {
+          "t": "Open the live city map",
+          "href": "https://indore-saathi.vercel.app/",
+          "target": "_blank"
+        },
+        {
+          "t": "Read the code on GitHub",
+          "href": "https://github.com/Zugzwang-world/indore-saathi",
+          "target": "_blank"
+        }
+      ]
+    },
+    {
+      "id": "tour desktop: the end card has the \"Try it on your phone\" QR, and it is the library's QR for this sandbox's chat (compared, not scanned)",
+      "ok": true,
+      "detail": {
+        "room": "t-8uq5ld",
+        "expected": "https://indore-saathi.vercel.app/chat?room=t-8uq5ld",
+        "qrBox": {
+          "w": 112,
+          "h": 112,
+          "inView": true
+        }
+      }
+    },
+    {
+      "id": "tour desktop: the end card has a way back (Back) and Start over; no horizontal scroll",
+      "ok": true,
+      "detail": {
+        "startOver": true,
+        "overflow": {
+          "sw": 1440,
+          "iw": 1440,
+          "cw": 1440,
+          "W": 1440,
+          "offenders": []
+        }
+      }
+    },
+    {
+      "id": "tour desktop: this no-turn walk made no turn, memory or ask call",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "13 phone: three lights, spend, the store and the last keep-alive, each with a word and a number",
+      "ok": true,
+      "detail": [
+        {
+          "name": "Spend",
+          "word": "Fine",
+          "detail": "Claude 1.07 of 3 USD, ElevenLabs 0.39 of 1 USD today.",
+          "tone": "green",
+          "lamp": "rgb(47, 133, 90)"
+        },
+        {
+          "name": "The store",
+          "word": "Answers",
+          "detail": "The shared store answered just now.",
+          "tone": "green",
+          "lamp": "rgb(47, 133, 90)"
+        },
+        {
+          "name": "Last keep-alive",
+          "word": "Recent",
+          "detail": "Last run 5 h ago (26 Nov, 22:36).",
+          "tone": "green",
+          "lamp": "rgb(47, 133, 90)"
+        }
+      ]
+    },
+    {
+      "id": "13 phone: no light is red (each is green or amber)",
+      "ok": true,
+      "detail": [
+        "Spend: green Fine",
+        "The store: green Answers",
+        "Last keep-alive: green Recent"
+      ]
+    },
+    {
+      "id": "13 phone: the run-sheet lists the five Demo Day steps in order (reset demo, WhatsApp room, QR, the tour, the fallback video)",
+      "ok": true,
+      "detail": [
+        "Reset the demo room",
+        "WhatsApp reports land in",
+        "Put the QR code on the screen",
+        "Open the tour in a second tab",
+        "Keep the video ready"
+      ]
+    },
+    {
+      "id": "13 phone: one tap on \"Reset the demo room\" reseeds demo (the page says so; the API holds only simulated pins)",
+      "ok": true,
+      "detail": {
+        "ms": 229,
+        "text": "Reset at 03:19: 52 pins from 126 reports, all simulated.",
+        "api": {
+          "total": 52,
+          "live": 0
+        }
+      }
+    },
+    {
+      "id": "13 phone: the demo map shows only the seeded pins (no live marker)",
+      "ok": true,
+      "detail": {
+        "live_markers": 0,
+        "simulated_markers": 52,
+        "header": "35 pins from 58 reports, 29 still open"
+      }
+    },
+    {
+      "id": "13 phone: the QR opens full screen (a dialog over the whole window, the QR big)",
+      "ok": true,
+      "detail": {
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 844
+        },
+        "qr": {
+          "w": 344,
+          "h": 344
+        },
+        "text": "Scan to talk to Saathi indore-saathi.vercel.app/chat?room=demo Esc or tap to close"
+      }
+    },
+    {
+      "id": "13 phone: the full-screen QR is the library's QR for /chat?room=demo (compared, not scanned)",
+      "ok": true,
+      "detail": {
+        "expected": "https://indore-saathi.vercel.app/chat?room=demo"
+      }
+    },
+    {
+      "id": "13 phone: the QR full screen closes (Esc, and a tap)",
+      "ok": true,
+      "detail": {
+        "escape": true,
+        "tap": true
+      }
+    },
+    {
+      "id": "13 phone: no horizontal scroll on /presenter",
+      "ok": false,
+      "detail": {
+        "sw": 400,
+        "iw": 400,
+        "cw": 390,
+        "W": 390,
+        "offenders": [
+          "li.step.done right=400",
+          "li.step right=400",
+          "li.step right=400",
+          "li.step right=400",
+          "li.step right=400"
+        ]
+      }
+    },
+    {
+      "id": "tour phone: chapter 1 has six progress dots, Back (disabled on the first), Next and Skip",
+      "ok": true,
+      "detail": {
+        "dots": 6,
+        "current": "Chapter 1: The problem",
+        "buttons": [
+          {
+            "t": "Back",
+            "disabled": true
+          },
+          {
+            "t": "Next: your turn",
+            "disabled": false
+          },
+          {
+            "t": "Skip",
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "tour phone: chapter 2 has Back, Next and Skip and the six dots (Next is not blocked before a report)",
+      "ok": true,
+      "detail": {
+        "dots": 6,
+        "current": "Chapter 2: Your turn",
+        "buttons": [
+          {
+            "t": "Back",
+            "disabled": false
+          },
+          {
+            "t": "Next: watch it merge",
+            "disabled": false
+          },
+          {
+            "t": "Skip",
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "tour phone: the end card links to the live map and the repo",
+      "ok": true,
+      "detail": [
+        {
+          "t": "Open the live city map",
+          "href": "https://indore-saathi.vercel.app/",
+          "target": "_blank"
+        },
+        {
+          "t": "Read the code on GitHub",
+          "href": "https://github.com/Zugzwang-world/indore-saathi",
+          "target": "_blank"
+        }
+      ]
+    },
+    {
+      "id": "tour phone: the end card has the \"Try it on your phone\" QR, and it is the library's QR for this sandbox's chat (compared, not scanned)",
+      "ok": true,
+      "detail": {
+        "room": "t-70cotu",
+        "expected": "https://indore-saathi.vercel.app/chat?room=t-70cotu",
+        "qrBox": {
+          "w": 112,
+          "h": 112,
+          "inView": true
+        }
+      }
+    },
+    {
+      "id": "tour phone: the end card has a way back (Back) and Start over; no horizontal scroll",
+      "ok": true,
+      "detail": {
+        "startOver": true,
+        "overflow": {
+          "sw": 390,
+          "iw": 390,
+          "cw": 390,
+          "W": 390,
+          "offenders": [
+            "span.pin-count right=398",
+            "span.pin-state right=392",
+            "div.pin-wrap.maplibregl-marker.maplibregl-marker-anchor-center right=394",
+            "div.pin.s-open.sim.grouped right=394",
+            "button.pin-dot right=394",
+            "div.pin-wrap.maplibregl-marker.maplibregl-marker-anchor-center right=412"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tour phone: this no-turn walk made no turn, memory or ask call",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "issues": {
+    "console": [],
+    "failed": []
+  },
+  "sampleDataNote": [
+    {
+      "page": "desktop-presenter",
+      "hit": null
+    },
+    {
+      "page": "desktop-tour-end",
+      "hit": null
+    },
+    {
+      "page": "phone-presenter",
+      "hit": null
+    },
+    {
+      "page": "phone-tour-end",
+      "hit": null
+    }
+  ],
+  "overflow": {
+    "desktop-presenter": {
+      "sw": 1440,
+      "iw": 1440,
+      "cw": 1440,
+      "W": 1440,
+      "offenders": []
+    },
+    "desktop-tour-end": {
+      "sw": 1440,
+      "iw": 1440,
+      "cw": 1440,
+      "W": 1440,
+      "offenders": []
+    },
+    "phone-presenter": {
+      "sw": 400,
+      "iw": 400,
+      "cw": 390,
+      "W": 390,
+      "offenders": [
+        "li.step.done right=400",
+        "li.step right=400",
+        "li.step right=400",
+        "li.step right=400",
+        "li.step right=400"
+      ]
+    },
+    "phone-tour-end": {
+      "sw": 390,
+      "iw": 390,
+      "cw": 390,
+      "W": 390,
+      "offenders": [
+        "span.pin-count right=398",
+        "span.pin-state right=392",
+        "div.pin-wrap.maplibregl-marker.maplibregl-marker-anchor-center right=394",
+        "div.pin.s-open.sim.grouped right=394",
+        "button.pin-dot right=394",
+        "div.pin-wrap.maplibregl-marker.maplibregl-marker-anchor-center right=412"
+      ]
+    }
+  },
+  "presenter_desktop": {
+    "lights": [
+      {
+        "name": "Spend",
+        "word": "Fine",
+        "detail": "Claude 1.07 of 3 USD, ElevenLabs 0.39 of 1 USD today.",
+        "tone": "green",
+        "lamp": "rgb(47, 133, 90)"
+      },
+      {
+        "name": "The store",
+        "word": "Answers",
+        "detail": "The shared store answered just now.",
+        "tone": "green",
+        "lamp": "rgb(47, 133, 90)"
+      },
+      {
+        "name": "Last keep-alive",
+        "word": "Recent",
+        "detail": "Last run 5 h ago (26 Nov, 22:36).",
+        "tone": "green",
+        "lamp": "rgb(47, 133, 90)"
+      }
+    ],
+    "run_sheet": [
+      "Reset the demo room",
+      "WhatsApp reports land in",
+      "Put the QR code on the screen",
+      "Open the tour in a second tab",
+      "Keep the video ready"
+    ]
+  },
+  "tour_desktop": {
+    "room": "t-8uq5ld",
+    "chapter1": {
+      "dots": 6,
+      "current": "Chapter 1: The problem",
+      "buttons": [
+        {
+          "t": "Back",
+          "disabled": true
+        },
+        {
+          "t": "Next: your turn",
+          "disabled": false
+        },
+        {
+          "t": "Skip",
+          "disabled": false
+        }
+      ]
+    },
+    "chapter2": {
+      "dots": 6,
+      "current": "Chapter 2: Your turn",
+      "buttons": [
+        {
+          "t": "Back",
+          "disabled": false
+        },
+        {
+          "t": "Next: watch it merge",
+          "disabled": false
+        },
+        {
+          "t": "Skip",
+          "disabled": false
+        }
+      ]
+    },
+    "chapter6_dot_index": 0,
+    "chapter6_without_report": "Rajwada Sarafa Bazaar 4 simulated 2 2 simulated 2 2 simulated 2 simulated 3 2 simulated 2 simulated 2 simulated 2 simulated 3 simulated 3 simulated 2 2 simulated 3 simulated 2 OpenFreeMap © OpenMapTiles Data from OpenStreetMap स Indore Saathi The tour, on your own sandbox map Start over Chapter 6 of 6 Under the hood अंदर क्या चलता है AI sorts each report and writes the words; code places it, merges it and counts. Every step is timed. Measured, not claimed The benchmark ran on 27 Nov 2026 over 30 test voice notes (12 Hindi, 9 English, 9 Hinglish), through the live pipeline. Time to the pin on the map 2.6 smedian, p90 3.1 s Time to the first spoken word 4.1 smedian, p90 4.8 s Sorted into the right kind 96% Placed at the right spot 100% Merged into the right pin 100% Publishable check right 100% Cost per report 0.0132 USD The 30 test notes’ audio is made with ElevenLabs voices and transcrib",
+    "chapter6_sample_word": "sample",
+    "end_card": {
+      "text": "The end You walked the whole loop धन्यवाद A report became a pin, other reports joined it, and every step was timed. The same core runs Indore’s live map. Open the live city map Read the code on GitHub Try it on your phone Scan to open the Saathi chat on your phone. What you report lands on this map, in your sandbox. Back",
+      "links": [
+        {
+          "t": "Open the live city map",
+          "href": "https://indore-saathi.vercel.app/",
+          "target": "_blank"
+        },
+        {
+          "t": "Read the code on GitHub",
+          "href": "https://github.com/Zugzwang-world/indore-saathi",
+          "target": "_blank"
+        }
+      ],
+      "qrBox": {
+        "w": 112,
+        "h": 112,
+        "inView": true
+      },
+      "qrLabel": "QR code that opens the Saathi chat in your sandbox on a phone",
+      "startOver": true
+    }
+  },
+  "presenter_phone": {
+    "lights": [
+      {
+        "name": "Spend",
+        "word": "Fine",
+        "detail": "Claude 1.07 of 3 USD, ElevenLabs 0.39 of 1 USD today.",
+        "tone": "green",
+        "lamp": "rgb(47, 133, 90)"
+      },
+      {
+        "name": "The store",
+        "word": "Answers",
+        "detail": "The shared store answered just now.",
+        "tone": "green",
+        "lamp": "rgb(47, 133, 90)"
+      },
+      {
+        "name": "Last keep-alive",
+        "word": "Recent",
+        "detail": "Last run 5 h ago (26 Nov, 22:36).",
+        "tone": "green",
+        "lamp": "rgb(47, 133, 90)"
+      }
+    ],
+    "run_sheet": [
+      "Reset the demo room",
+      "WhatsApp reports land in",
+      "Put the QR code on the screen",
+      "Open the tour in a second tab",
+      "Keep the video ready"
+    ]
+  },
+  "tour_phone": {
+    "room": "t-70cotu",
+    "chapter1": {
+      "dots": 6,
+      "current": "Chapter 1: The problem",
+      "buttons": [
+        {
+          "t": "Back",
+          "disabled": true
+        },
+        {
+          "t": "Next: your turn",
+          "disabled": false
+        },
+        {
+          "t": "Skip",
+          "disabled": false
+        }
+      ]
+    },
+    "chapter2": {
+      "dots": 6,
+      "current": "Chapter 2: Your turn",
+      "buttons": [
+        {
+          "t": "Back",
+          "disabled": false
+        },
+        {
+          "t": "Next: watch it merge",
+          "disabled": false
+        },
+        {
+          "t": "Skip",
+          "disabled": false
+        }
+      ]
+    },
+    "chapter6_dot_index": 1,
+    "chapter6_without_report": "Rajwada Sarafa Bazaar 4 simulated 2 simulated simulated 2 simulated 2 2 simulated 2 simulated 3 2 2 simulated 2 2 simulated 3 simulated 3 simulated 2 2 3 2 OpenFreeMap © OpenMapTiles Data from OpenStreetMap स Indore Saathi Start over Chapter 6 of 6 Under the hood अंदर क्या चलता है AI sorts each report and writes the words; code places it, merges it and counts. Every step is timed. A sample report, step by step You skipped chapters 2 and 3, so this is a sample turn. Report something and its own steps show here. “Food court ke paas dustbin bhar gaye hain, kachra bahar gir raha hai” Filed as garbage at Brilliant Convention Centre; 4 people reported it. The pin was on the map 1.65 s after Saathi got the voice note; the first spoken word played at 2.78 s. transcribe Turn the voice note into words 640 ms scribe_v3 lang: hi seconds: 6 understand Sort it, find the place words, write the summary ",
+    "chapter6_sample_word": "sample",
+    "end_card": {
+      "text": "स Indore Saathi Start over The end You walked the whole loop धन्यवाद A report became a pin, other reports joined it, and every step was timed. The same core runs Indore’s live map. Open the live city map Read the code on GitHub Try it on your phone Scan to open the Saathi chat on your phone. What you report lands on this map, in your sandbox. Back",
+      "links": [
+        {
+          "t": "Open the live city map",
+          "href": "https://indore-saathi.vercel.app/",
+          "target": "_blank"
+        },
+        {
+          "t": "Read the code on GitHub",
+          "href": "https://github.com/Zugzwang-world/indore-saathi",
+          "target": "_blank"
+        }
+      ],
+      "qrBox": {
+        "w": 112,
+        "h": 112,
+        "inView": true
+      },
+      "qrLabel": "QR code that opens the Saathi chat in your sandbox on a phone",
+      "startOver": true
+    }
+  },
+  "finished": "2026-11-26T21:49:25.964Z"
+}

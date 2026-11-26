@@ -1,0 +1,123 @@
+{
+  "stamp": "20261127-0400",
+  "size": "390x844",
+  "room": "demo",
+  "started": "2026-11-26T21:32:32.975Z",
+  "checks": [
+    {
+      "id": "the new live pin (bins at the BCC Food Court) is the first card in the queue",
+      "ok": true,
+      "detail": "Dustbins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first just now 1 report"
+    },
+    {
+      "id": "Assign and Close both answered 200",
+      "ok": true,
+      "detail": {
+        "assign": {
+          "status": 200,
+          "notified": 1
+        },
+        "close": {
+          "status": 200,
+          "notified": 1
+        },
+        "team_prefilled": "Sanitation"
+      }
+    },
+    {
+      "id": "the notice and the official's photo reach the reporter's open thread within one poll (3 s) of the close response",
+      "ok": true,
+      "detail": {
+        "ms_from_close_response": 2625,
+        "ms_assign_notice": 2222
+      }
+    },
+    {
+      "id": "the Hinglish reporter's closing notice reads \"Fixed\" (then Hindi)",
+      "ok": true,
+      "detail": [
+        "City team आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है। 03:02 AM",
+        "City team Fixed: समस्या ठीक कर दी गई है: Bins emptied and the area swept 03:02 AM"
+      ]
+    },
+    {
+      "id": "on a phone the confirmation (\"Told the person\", the photo) is in view right after Close, without scrolling",
+      "ok": true,
+      "detail": {
+        "scrollY": 4463,
+        "pageH": 5461,
+        "vh": 844,
+        "done": {
+          "top": 411,
+          "bottom": 471,
+          "inViewport": true
+        },
+        "closePhoto": {
+          "top": 570,
+          "bottom": 780,
+          "inViewport": true
+        },
+        "closedState": {
+          "top": 523,
+          "bottom": 806,
+          "inViewport": true
+        },
+        "selectedCard": {
+          "top": 12,
+          "bottom": 966,
+          "inViewport": true
+        },
+        "closedHeading": [
+          "Open and assigned 29",
+          "Closed in the last 24 hours 1"
+        ]
+      }
+    }
+  ],
+  "issues": [],
+  "results": {
+    "card": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. See it on the live map",
+    "first_card": "Dustbins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first just now 1 report",
+    "view_after_close": {
+      "scrollY": 4463,
+      "pageH": 5461,
+      "vh": 844,
+      "done": {
+        "top": 411,
+        "bottom": 471,
+        "inViewport": true
+      },
+      "closePhoto": {
+        "top": 570,
+        "bottom": 780,
+        "inViewport": true
+      },
+      "closedState": {
+        "top": 523,
+        "bottom": 806,
+        "inViewport": true
+      },
+      "selectedCard": {
+        "top": 12,
+        "bottom": 966,
+        "inViewport": true
+      },
+      "closedHeading": [
+        "Open and assigned 29",
+        "Closed in the last 24 hours 1"
+      ]
+    },
+    "scroll_before": {
+      "y": 567,
+      "h": 5630
+    },
+    "thread": [
+      "City team आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है। 03:02 AM",
+      "City team Fixed: समस्या ठीक कर दी गई है: Bins emptied and the area swept 03:02 AM"
+    ],
+    "ms_from_close_response_to_photo_in_open_thread": 2625,
+    "ms_from_assign_response_to_first_notice": 2222,
+    "thread_reloaded": false
+  },
+  "finished": "2026-11-26T21:32:46.867Z"
+}
