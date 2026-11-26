@@ -178,7 +178,7 @@ The full path, 14 lines each saying what must be visible, is in [docs/thinking-p
 | Right decision to publish or hold | 100 percent |
 | Cost per report (transcription, Claude and voice) | 0.0099 USD |
 
-The seed data behind the demo, all simulated: 52 Indore places, 128 background reports across the city, and 70 reports from the past event, of which 23 are garbage reports at the food court after 22:00. That last count is what the memory's plan rests on.
+The seed data behind the demo, all simulated: 52 Indore places, 126 background reports across the city, and 68 reports from the past event, of which 23 are garbage reports at the food court after 22:00. That last count is what the memory's plan rests on.
 
 ## Honest notes
 
