@@ -12,18 +12,18 @@ The Rise of New India
 
 ## Prototype Brief (max 1024 characters)
 
-Problem: Indian cities, Indore included (a city WhatsApp complaints bot was announced in July 2026), take complaints in private chats. Citizens cannot see what others reported or whether it was fixed, officials get a pile of messages, not a picture, and nothing carries over to the next event.
+Problem: Indian cities, Indore included (a WhatsApp complaints bot was announced in July 2026), take complaints in private chats. Citizens cannot see what others reported or whether it was fixed, officials get a pile of messages, not a picture, and nothing carries over to the next event.
 
-Fit with The Rise of New India (civic governance and urban infrastructure in a fast-growing regional hub): Indore Saathi is one voice assistant for every citizen. People report in Hindi, English or Hinglish; each report is sorted, placed and merged with the same issue into one pin on a live map shared by citizens and officials. Officials assign and close a pin with a photo, and every reporter is told. The city remembers: stored reports replay the last event and plan the next, with every number counted in code.
+Fit: The Rise of New India asks for practical innovation for fast-growing regional hubs: civic governance and clean urban infrastructure. Indore Saathi is one voice assistant for every Indore citizen: reports in Hindi, English or Hinglish are sorted, placed and merged into one pin on a live map shared with officials, who assign and close it with a photo; every reporter is told. The city remembers: stored reports replay the last event and plan the next, every number counted in code.
 
-Working today at the live link: chat, map, dashboard, memory, judges' tour. Seeded reports are labelled simulated. On 30 test notes: 96 percent sorted right, 2.8 s median to a pin.
+Working proof: live at /tour, no login (chat, map, officials, memory). On 30 synthetic-voice test notes (26 Nov 2026): 96 percent sorted right, 2.8 s median to a pin, 5.1 s to first audio. Seeded pins are labelled simulated.
 
 ## Tech stack (max 1024 characters)
 
-One assistant core behind channel adapters: the Saathi chat (browser, voice and text) and WhatsApp (Meta Cloud API, optional) call the same code.
-AI steps: ElevenLabs Scribe v3 transcribes Hindi, English and Hinglish. Claude Sonnet 5.5 sorts each report and writes its summary (medium effort), speaks the reply (low) and words the memory's plan and officials' answers (high). ElevenLabs Eleven v4 Turbo speaks.
+Architecture: one assistant core behind channel adapters: the Saathi chat (browser, voice and text) and WhatsApp (Meta Cloud API, optional) call the same code.
+AI steps: ElevenLabs Scribe v3 transcribes Hindi, English and Hinglish. Claude Sonnet 5.5 sorts each report and writes its summary (medium effort), speaks a one-sentence reply written ahead (low) and words the memory's plan and officials' answers (high). ElevenLabs Eleven v4 Turbo speaks.
 Code steps: scrub personal details; place from our list of Indore places, a shared pin or cached Nominatim; merge by kind, distance and time window; count every number the memory shows. A number in the AI's wording that is not in the counts fails a check.
-Map: MapLibre on OpenFreeMap tiles. Store: one Supabase table behind our own API, key on the server. Hosting: React, Vite, TypeScript and Vercel Functions. Every report keeps a trace of each step's model, effort and milliseconds. Built with Claude Code.
+Map: MapLibre on OpenFreeMap tiles. Store: one Supabase table behind our own API, key on the server. Hosting: React, Vite, TypeScript and Vercel Functions in Mumbai. Every report keeps a trace of each step's model, effort and milliseconds. Built with Claude Code.
 
 ## GitHub repository link
 
@@ -37,8 +37,8 @@ https://github.com/Zugzwang-world/indore-saathi
 
 ## Deployed link
 
-<!-- Optional. The Vercel production URL, Deployment Protection off. -->
-https://indore-saathi.vercel.app
+<!-- Optional. The judges' tour on the Vercel production URL, Deployment Protection off (B4: the Deployed link is /tour). -->
+https://indore-saathi.vercel.app/tour
 
 ## Deck
 

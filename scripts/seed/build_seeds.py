@@ -9,7 +9,8 @@
 The text of each report is written by hand below (Hindi, English and Hinglish, as people type or say it, no personal
 details). Times are Asia/Kolkata and are written to the files as UTC. The past event's reports are shaped so the memory
 has clear counts (23 garbage reports at the food court after 22:00, 6 safety reports on the dark parking road, 10 crowd
-reports at Gate 2 between 18:00 and 19:00, and so on); the times inside each window are spread with a fixed seed, so a
+reports at Gate 2 between 18:00 and 19:00, and so on; no other garbage, safety or crowd group at one place reaches
+3, which is where the memory's rules start counting); the times inside each window are spread with a fixed seed, so a
 rebuild gives the same files. The contract's seed shape: contract/README.md, Seeds and reset.
 """
 from __future__ import annotations
@@ -37,7 +38,7 @@ EVENTS = [
     {"id": "e_past", "name": "Indore Startup Night (simulated)", "place_id": "bcc", "starts_at": utc(EVENT_DAY, "18:00"),
      "ends_at": utc(EVENT_DAY, "23:30"), "status": "past", "simulated": True},
     {"id": "e_next", "name": "TiE Global Summit 2026 Demo Day (simulated data)", "place_id": "bcc", "starts_at": utc("2026-12-14", "10:00"),
-     "ends_at": utc("2026-12-14", "19:00"), "status": "next", "simulated": True},
+     "ends_at": utc("2026-12-14", "23:00"), "status": "next", "simulated": True},
 ]
 
 # window = (start, end) in IST, times spread with the seed; times = fixed list. kind, place, urgency, texts as (lang, text).
@@ -98,12 +99,15 @@ EVENT_BUCKETS = [
         ("hinglish", "bheed bahut zyada hai gate 2 par, koi guide karne wala nahi hai"),
         ("en", "Crowd at Gate 2 is building up fast, please open another entry."),
     ]},
-    {"kind": "crowd", "place": "bcc-food-court", "urgency": "normal", "window": ("22:10", "22:40"), "texts": [
+    # noise clusters: 2 reports each, one under the memory rule's 3, so the plan keeps only the three headline items.
+    # "drop" lists the texts (by index) left out of the file after the times and ids are drawn, so every other
+    # report keeps its id and its time (the third text of each is kept here for the record).
+    {"kind": "crowd", "place": "bcc-food-court", "urgency": "normal", "window": ("22:10", "22:40"), "drop": [2], "texts": [
         ("hinglish", "food court me dinner ke liye itni bheed hai ki khade hone ki jagah nahi"),
         ("en", "Food court is packed, long queues at every stall."),
         ("hi", "फूड कोर्ट में बहुत भीड़ है, हर स्टॉल पर लंबी लाइन है।"),
     ]},
-    {"kind": "garbage", "place": "bcc-parking-road", "urgency": "normal", "window": ("22:15", "22:50"), "texts": [
+    {"kind": "garbage", "place": "bcc-parking-road", "urgency": "normal", "window": ("22:15", "22:50"), "drop": [2], "texts": [
         ("hinglish", "parking road ke side me kachra pada hai, log gaadi se fek ke ja rahe hain"),
         ("hi", "पार्किंग की रोड के किनारे कचरा पड़ा है, अंधेरे में दिखता भी नहीं।"),
         ("en", "Trash dumped along the parking road, someone should clear it."),
@@ -159,12 +163,14 @@ def build_event() -> dict:
             lo, hi = (int(x[:2]) * 60 + int(x[3:]) for x in b["window"])
             mins = sorted(rng.sample(range(lo, hi + 1), n))
             hhmm = [f"{m // 60:02d}:{m % 60:02d}" for m in mins]
-        for t, (lang, text) in zip(hhmm, b["texts"]):
+        for j, (t, (lang, text)) in enumerate(zip(hhmm, b["texts"])):
             rows.append({"at": utc(EVENT_DAY, t), "lang": lang, "text": text, "kind": b["kind"], "place_id": b["place"],
-                         "urgency": b["urgency"], "event_id": "e_past", "status": "closed", "simulated": True})
+                         "urgency": b["urgency"], "event_id": "e_past", "status": "closed", "simulated": True,
+                         "_drop": j in b.get("drop", [])})
     rows.sort(key=lambda r: r["at"])
     for i, r in enumerate(rows, 1):
         r["id"] = f"r_s{1000 + i:04d}"
+    rows = [r for r in rows if not r["_drop"]]  # ids keep their gaps on purpose: no other report changes
     reports = [{k: r[k] for k in ("id", "at", "lang", "text", "kind", "place_id", "urgency", "event_id", "status", "simulated")} for r in rows]
     return {"seed_today": SEED_TODAY, "events": EVENTS, "reports": reports}
 

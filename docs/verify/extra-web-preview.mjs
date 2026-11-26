@@ -237,7 +237,7 @@ try {
   res.l13.map_count_first_seen = await readCount();
   let fresh = null;
   for (let i = 0; i < 40; i++) {
-    if (/^52 pins from 128 reports/.test(await readCount())) { fresh = Date.now() - tReset; break; }
+    if (/^52 pins from 12[68] reports/.test(await readCount())) { fresh = Date.now() - tReset; break; }
     await sleep(500);
   }
   res.l13.map_count_text = await readCount();
