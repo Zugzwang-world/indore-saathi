@@ -443,7 +443,6 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
               <div key={it.id} className={`row ${it.from}`}>
                 <div className={`bubble ${it.from}`}>
                   {it.from === 'official' && <p className="from-line">City team</p>}
-                  {it.image && <img className="bubble-img" src={it.image} alt="The city team’s photo of the fix" loading="lazy" />}
                   {it.voice && (
                     <div className="voice-note">
                       {it.voice.url ? (
@@ -459,6 +458,11 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
                   )}
                   {it.voice?.pending && !it.text && <p className="heard pending">Turning your voice into words…</p>}
                   {it.text && <p className={it.voice ? 'heard' : undefined} lang={it.lang === 'hi' ? 'hi' : undefined}>{it.text}</p>}
+                  {it.image && (
+                    <a className="bubble-img" href={it.image} target="_blank" rel="noopener" aria-label="Open the photo of the fix full size">
+                      <img src={it.image} alt="Photo of the fix" loading="lazy" />
+                    </a>
+                  )}
                   {it.loc && <p className="loc-line"><Icon name="pin" size={14} />Location shared</p>}
                   {audioSrc && it.from !== 'citizen' && (
                     <button type="button" className={playing === it.id ? 'say-btn on' : 'say-btn'} onClick={() => playItem(it.id, audioSrc)}>
