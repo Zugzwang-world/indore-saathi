@@ -191,6 +191,7 @@ The seed data behind the demo, all simulated: 52 Indore places, 126 background r
 - **WhatsApp runs on Meta's test number.** It works for numbers added by hand, so judges use the Saathi chat in the browser, which is our own design and talks to the same assistant core. In the demo video, WhatsApp runs on the builder's phone.
 - **Places come from a short list.** A place outside our list of Indore places or a casual name the geocoder cannot find makes the assistant ask for a location pin.
 - **Spend is capped.** Past the daily cap a typed report still becomes a pin, but the reply is a short notice and there is no voice.
+- **Some pictures are AI-generated.** The deck cover and the demo video's title cards use pictures made with FLUX.3 (through fal) from prompts we wrote, with no real people and no logos in them; they are labelled "AI-generated image" wherever they appear (`docs/deck/art/art.json` has the model, the prompts and the price). Every other picture, the screenshots and the screen recordings, is of the live site.
 - **It is a prototype.** There are no logins, no production hardening and no unit-test suite. The checks are the benchmark and the walk through DEMO.md on the live site.
 - **The challenge wording is paraphrased** until the organisers' exact text is confirmed.
 

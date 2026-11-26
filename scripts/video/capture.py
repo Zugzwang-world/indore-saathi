@@ -127,7 +127,7 @@ class Rec:
             (Path(d) / "list.txt").write_text("\n".join(lines))
             vf = f"setpts=PTS*{k:.5f},fps=30,scale={W}:{H}:flags=lanczos,format=yuv420p"
             subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(Path(d) / "list.txt"),
-                            "-vf", vf, "-r", "30", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-movflags", "+faststart", str(out)],
+                            "-vf", vf, "-r", "30", "-t", f"{length * k:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-maxrate", "14M", "-bufsize", "28M", "-movflags", "+faststart", str(out)],
                            check=True)  # fmt: skip
         log(f"{out.name}: recorded {length:.1f} s, {len(self.frames)} frames, speed x{1 / k:.2f} -> {length * k:.1f} s"
             + (f" (target {target:.1f} s)" if target else ""))

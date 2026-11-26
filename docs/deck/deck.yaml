@@ -274,7 +274,7 @@ slides:
   - base: 12
     boxes:
       - at: [0.4, 1.5, 4.5, 3.85]
-        size: 11
+        size: 10
         lines:
           - "# Honest notes"
           - "- Seeded background reports are simulated and labelled so, in the data and on the map."
@@ -282,8 +282,9 @@ slides:
           - "- The {{BENCH_N}} benchmark notes are spoken by synthetic ElevenLabs voices and transcribed by ElevenLabs Scribe: a best case for transcription."
           - "- The store is one table borrowed in an existing Supabase project; the demo has spend caps."
           - "- WhatsApp runs on Meta's test number for the builder's phone. Judges use the browser chat, and the whole demo works with WhatsApp off."
+          - "- The deck cover and the video's title cards are AI-generated pictures (FLUX.3 through fal), labelled so; no real people or logos."
       - at: [5.1, 1.5, 4.55, 3.85]
-        size: 11
+        size: 10
         lines:
           - "# Future development (planned, not built)"
           - "- Demo Day on 14 Dec, only if we reach the top 10: WhatsApp for a judge's own number, a QR code in the room, officials on WhatsApp, 3D scenes of Rajwada and the venue."
