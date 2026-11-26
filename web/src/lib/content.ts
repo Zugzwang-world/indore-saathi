@@ -12,8 +12,13 @@ export function placeById(id: string): Place | undefined {
   return places.find((p) => p.id === id)
 }
 
-/** One filler, preferring a language when there is one in it. */
-export function pickFiller(lang?: Lang): Filler | undefined {
-  const pool = (lang && fillers.filter((f) => f.lang === lang).length ? fillers.filter((f) => f.lang === lang) : fillers)
-  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : undefined
+/**
+ * One filler for a voice turn, picked before anything is heard. Hindi and Hinglish lines by default ("Haan ji, sun
+ * liya..."); an English line only when this user's last heard turn was English.
+ */
+export function pickFiller(lastHeard?: Lang): Filler | undefined {
+  const want: Lang[] = lastHeard === 'en' ? ['en'] : ['hi', 'hinglish']
+  const pool = fillers.filter((f) => want.includes(f.lang))
+  const from = pool.length ? pool : fillers
+  return from.length ? from[Math.floor(Math.random() * from.length)] : undefined
 }

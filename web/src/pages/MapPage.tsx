@@ -2,11 +2,11 @@
 // (polled every 2 s while visible) by kind, merged counts, simulated pins hollow and labelled, a Rajwada-to-venue
 // fly-over, the QR code to the chat on a desktop and a Talk to Saathi button on a phone.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Map as MlMap, Marker, NavigationControl, Popup, setWorkerUrl } from 'maplibre-gl'
+import { Map as MlMap, Marker, NavigationControl, Popup, setWorkerUrl, type Offset } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './map.css'
-import { KINDS, type Kind, type PublicPin } from '../../shared/types'
+import { KINDS, type CityEvent, type Kind, type PublicPin } from '../../shared/types'
 import { getMap, type Source } from '../lib/api'
 import { pollVisible } from '../lib/poll'
 import { Link, useLocation, useRoom, withRoom } from '../lib/router'
@@ -49,6 +49,27 @@ function popupHtml(p: PublicPin): string {
   </div>`
 }
 
+const STATUS_RANK = { open: 3, assigned: 2, closed: 1 } as const
+
+/** Stacking: live above simulated, then open above assigned above closed, then the bigger count. */
+function zOf(p: PublicPin): number {
+  return (p.simulated ? 0 : 400) + STATUS_RANK[p.status] * 100 + Math.min(p.count, 99)
+}
+
+/** The popup's tip follows a marker that was moved off its spot to keep a shared spot readable. */
+function popupOffset(dx: number, dy: number, gap = 18): Offset {
+  const d = gap * 0.7
+  return {
+    center: [dx, dy], top: [dx, dy + gap], bottom: [dx, dy - gap], left: [dx + gap, dy], right: [dx - gap, dy],
+    'top-left': [dx + d, dy + d], 'top-right': [dx - d, dy + d], 'bottom-left': [dx + d, dy - d], 'bottom-right': [dx - d, dy - d],
+  }
+}
+
+/** Spreading pins that share a spot: the least gap between two pin centres, and ring k's radius and slot count. */
+const MIN_GAP = 37
+const RING_R = (k: number) => 26 + 14 * k
+const RING_CAP = (k: number) => Math.max(6, Math.floor((2 * Math.PI * RING_R(k)) / 38))
+
 function pulse(inner: HTMLDivElement) {
   inner.classList.remove('pulse')
   void inner.offsetWidth
@@ -70,11 +91,58 @@ export default function MapPage() {
   const focused = useRef<string | null>(null)
   const flyToken = useRef(0)
   const [pins, setPins] = useState<PublicPin[] | null>(null)
+  const [events, setEvents] = useState<CityEvent[]>([])
+  const [showPast, setShowPast] = useState(false)
   const [source, setSource] = useState<Source>()
   const [off, setOff] = useState<Set<Kind>>(() => new Set())
   const [caption, setCaption] = useState<{ en: string; hi: string; sub: string } | null>(null)
   const [flying, setFlying] = useState(false)
   const [showKey, setShowKey] = useState(false)
+
+  // Pins that would sit on top of each other are spread out, in priority order (the pin a ?pin= link asks for, then
+  // live before simulated, open before assigned before closed, then the bigger count): each keeps its true spot when
+  // that is clear, or takes the nearest clear slot on rings around it. Runs after every camera move and pin update.
+  const spreadRef = useRef<() => void>(() => {})
+  spreadRef.current = () => {
+    const map = mapRef.current
+    if (!map) return
+    const all = [...markers.current.values()]
+    const shown = all.filter((e) => !e.el.classList.contains('is-off'))
+    const prio = (e: Entry) => (e.pin.id === focusId ? 2000 : 0) + (e.pin.simulated ? 0 : 1000) + STATUS_RANK[e.pin.status] * 100 + Math.min(e.pin.count, 99)
+    shown.sort((a, b) => prio(b) - prio(a))
+    const taken: { x: number; y: number }[] = []
+    const clear = (x: number, y: number) => taken.every((t) => Math.hypot(t.x - x, t.y - y) >= MIN_GAP)
+    const at = new Map<Entry, { x: number; y: number; moved: boolean }>()
+    for (const e of shown) {
+      const p = map.project([e.pin.lon, e.pin.lat])
+      let spot = { x: p.x, y: p.y, moved: false }
+      if (!clear(p.x, p.y)) {
+        search: for (let k = 1; k <= 6; k++) {
+          const cap = RING_CAP(k)
+          for (let i = 0; i < cap; i++) {
+            const a = Math.PI + (i / cap) * 2 * Math.PI + (k % 2 ? 0 : Math.PI / cap)
+            const x = p.x + RING_R(k) * Math.cos(a), y = p.y + RING_R(k) * Math.sin(a)
+            if (clear(x, y)) { spot = { x, y, moved: true }; break search }
+          }
+        }
+      }
+      taken.push(spot)
+      at.set(e, spot)
+      const dx = spot.moved ? spot.x - p.x : 0, dy = spot.moved ? spot.y - p.y : 0
+      const cur = e.marker.getOffset()
+      if (Math.abs(cur.x - dx) > 0.5 || Math.abs(cur.y - dy) > 0.5) {
+        e.marker.setOffset([dx, dy])
+        e.popup.setOffset(popupOffset(dx, dy))
+      }
+    }
+    // A crowded pin drops its "simulated" word, which would run into its neighbours; the hollow ring still says it.
+    for (const e of all) {
+      const me = at.get(e)
+      const crowded = Boolean(me && (me.moved || [...at.values()].some((o) => o !== me && Math.hypot(o.x - me.x, o.y - me.y) < 52)))
+      if (!me && (e.marker.getOffset().x || e.marker.getOffset().y)) e.marker.setOffset([0, 0])
+      e.inner.classList.toggle('grouped', crowded)
+    }
+  }
 
   // The map, once.
   useEffect(() => {
@@ -106,6 +174,10 @@ export default function MapPage() {
     map.on('mousedown', interrupt)
     map.on('touchstart', interrupt)
     map.on('wheel', interrupt)
+    // Far out (the whole city), the hollow ring alone says simulated; the word comes back closer in.
+    const far = () => boxRef.current?.parentElement?.classList.toggle('far', map.getZoom() < 13)
+    map.on('load', far)
+    map.on('moveend', () => { far(); spreadRef.current() })
     mapRef.current = map
     const entries = markers.current
     return () => { map.remove(); entries.clear(); mapRef.current = null }
@@ -118,9 +190,16 @@ export default function MapPage() {
     return pollVisible(async () => {
       const r = await getMap(room)
       setSource(r.source)
+      setEvents(r.data.events ?? [])
       setPins(r.data.pins)
     }, 2000)
   }, [room])
+
+  // Pins of a past event belong to the memory's replay: hidden on the live map unless asked for.
+  const pastIds = useMemo(() => new Set(events.filter((e) => e.status === 'past').map((e) => e.id)), [events])
+  const isPast = (p: PublicPin) => Boolean(p.event_id && pastIds.has(p.event_id))
+  const shownPins = useMemo(() => (pins ?? []).filter((p) => showPast || !(p.event_id && pastIds.has(p.event_id))), [pins, pastIds, showPast])
+  const pastCount = (pins ?? []).filter(isPast).length
 
   // Keep the markers in step with the pins; pulse the new and the changed.
   useEffect(() => {
@@ -151,14 +230,16 @@ export default function MapPage() {
         e.pin = p
         if (changed) pulse(e.inner)
       }
-      e.el.classList.toggle('is-off', off.has(p.kind))
+      e.el.style.zIndex = String(zOf(p))
+      e.el.classList.toggle('is-off', off.has(p.kind) || (!showPast && Boolean(p.event_id && pastIds.has(p.event_id))))
     }
     for (const [id, e] of markers.current) {
       if (!seen.has(id)) { e.marker.remove(); markers.current.delete(id) }
     }
     // The first time pins arrive, frame them all (clear of the panel), unless a pin was asked for.
-    if (firstSync.current && pins.length > 0 && !focusId) {
-      const lons = pins.map((p) => p.lon), lats = pins.map((p) => p.lat)
+    const frame = pins.filter((p) => showPast || !(p.event_id && pastIds.has(p.event_id)))
+    if (firstSync.current && frame.length > 0 && !focusId) {
+      const lons = frame.map((p) => p.lon), lats = frame.map((p) => p.lat)
       const phone = isPhone()
       map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], {
         padding: phone ? { top: 300, bottom: 120, left: 70, right: 70 } : { top: 90, bottom: 90, left: 430, right: 120 },
@@ -176,7 +257,8 @@ export default function MapPage() {
         map.once('moveend', () => { if (!f.popup.isOpen()) f.marker.togglePopup() })
       }
     }
-  }, [pins, off, focusId])
+    spreadRef.current()
+  }, [pins, off, focusId, pastIds, showPast])
 
   const flyover = async () => {
     const map = mapRef.current
@@ -213,7 +295,7 @@ export default function MapPage() {
   }
 
   const stats = useMemo(() => {
-    const list = pins ?? []
+    const list = shownPins
     const byKind = new Map<Kind, number>()
     for (const p of list) byKind.set(p.kind, (byKind.get(p.kind) ?? 0) + 1)
     return {
@@ -222,7 +304,7 @@ export default function MapPage() {
       open: list.filter((p) => p.status !== 'closed').length,
       kinds: KINDS.filter((k) => byKind.has(k)).map((k) => ({ kind: k, n: byKind.get(k)! })),
     }
-  }, [pins])
+  }, [shownPins])
 
   const toggle = (k: Kind) => setOff((s) => {
     const n = new Set(s)
@@ -262,6 +344,13 @@ export default function MapPage() {
               </button>
             ))}
           </div>
+        )}
+
+        {pastCount > 0 && (
+          <label className="past-toggle">
+            <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} />
+            Show last event (simulated)
+          </label>
         )}
 
         <div className="map-actions">
