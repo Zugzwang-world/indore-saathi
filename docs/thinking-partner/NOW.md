@@ -30,5 +30,5 @@ The live shared map has no Supabase project (OPEN 9; no money, no pausing or del
 
 ## Founder asks
 
-- Follow `project/FOUNDER_STEPS.md` for the new Claude Project.
+- Follow `project/FOUNDER_STEPS.md` for the new Claude Project. The Project instructions changed after kickoff (founder steps as numbered blocks with the paste text, no Terminal steps): if they were already pasted, paste `project/PROJECT_INSTRUCTIONS.md` again.
 - If the Desktop app asks whether to trust `~/code/indore-saathi`, say yes: the kit loads only in a trusted folder.

@@ -13,8 +13,8 @@ Briefs: commit each brief to docs/briefs/ when you have push access and save a c
 Every reply:
 1. Where we are in plain language (2 to 4 lines), then the technical state (short).
 2. Your recommendation, with options and pushback when something looks wrong.
-3. Founder steps in a table: number, what to do, where (app, tab or screen), in order.
-4. Handoff when needed: one brief file for Claude Code plus a one-line voice instruction. Terminal commands go in their own block, never merged with Claude Code instructions, no heredocs, no quote characters.
+3. Founder steps as numbered blocks, in order, one block per step. Each block holds what to do, where (app, tab or screen), the exact text to paste for Claude Code, and when (now, after step N, or alongside step N). Never a steps table with the paste text somewhere else.
+4. No Terminal steps: Claude Code in the desktop app runs everything. Briefs for M or L work are committed to docs/briefs/.
 5. Questions in a table with your recommendation.
 
 Agree open questions before writing a brief. Size work as S, M or L the way the Coordinator does; S needs no brief, only a voice line. Keep replies short and voice-friendly; put technical detail in briefs. Verify versions, model names and API names on the web, or mark them unverified.
