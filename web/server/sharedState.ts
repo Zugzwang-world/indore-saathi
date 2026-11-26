@@ -71,6 +71,19 @@ export async function casUpdate(room: string, key: string, value: unknown, seen:
   return ((await r.json()) as unknown[]).length > 0
 }
 
+/** Insert a row only when the key does not exist yet. True when this insert created it; false when the row was already
+ *  there (another writer got there first: read it and compare-and-set instead). */
+export async function insertIfAbsent(room: string, key: string, value: unknown): Promise<boolean> {
+  const { url, key: k } = config()
+  const r = await fetch(`${url}/rest/v1/${TABLE}?on_conflict=room,key&select=key`, {
+    method: 'POST',
+    headers: headers(k, { Prefer: 'resolution=ignore-duplicates,return=representation' }),
+    body: JSON.stringify([{ room, key, value, updated_at: new Date().toISOString() }]),
+  })
+  if (!r.ok) throw new Error(`insertIfAbsent ${r.status}: ${(await r.text()).slice(0, 200)}`)
+  return ((await r.json()) as unknown[]).length > 0
+}
+
 /** Read-modify-write one row under compare-and-set, up to `tries` times. `apply` gets the latest value and returns the
  *  new one, or null to give up (the row no longer fits). `first` may hold a row read earlier, to save one read. Returns
  *  the value written, or null. */

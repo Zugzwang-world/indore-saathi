@@ -38,6 +38,7 @@ export class ClaudeStepError extends Error {
 // schema's property order.
 const UnderstandSchema = z.object({
   is_report: z.boolean(),
+  intent: z.enum(['report', 'place_story', 'other']),
   publishable: z.boolean(),
   kind: z.enum(KINDS as [Kind, ...Kind[]]),
   place_words: z.array(z.string()),
@@ -54,6 +55,7 @@ const UNDERSTAND_SYSTEM = `You sort messages for Indore Saathi, a civic assistan
 
 Fill every field:
 - is_report: true when the message reports a problem or a situation at a place in the city. False for a greeting, a question, thanks, small talk, or a message that only names a place (an answer to "where is this?").
+- intent: place_story when they ask to hear about a place, its story or its history ("Rajwada ke baare mein batao", "राजवाड़ा के बारे में बताइए", "Tell me about Rajwada"; is_report is then false, and place_words names the place); report when is_report is true; other otherwise. Never tell the story yourself: Saathi speaks a checked text for it.
 - publishable: false only for abuse, spam, or a message mostly about a private person (names, phone numbers, accusations against someone). An angry complaint about a public problem is publishable.
 - kind: garbage (waste, overflowing bins, dumping, dirty toilets' surroundings), safety (dark spots, broken streetlights, unsafe stretches, harassment risk), water (leaks, waterlogging, blocked drains, no water), road (potholes, broken or blocked roads), crowd (crowding, long queues, crush risk), event (something happening at an event), place (a facility problem at a place: toilets, parking, signs, access), other.
 - place_words: each place or landmark named, once, as said; when it was said in Devanagari or in mixed scripts, add its plain English name after it, e.g. ["राजवाड़ा", "Rajwada", "parking वाली road", "parking road", "food court"]. Empty when no place is named. Never invent a place.
@@ -71,7 +73,7 @@ export interface UnderstandResult {
 }
 
 /** The fields before the summaries, available while the stream is still running. */
-export type EarlyUnderstanding = Pick<Understanding, 'is_report' | 'publishable' | 'kind' | 'place_words' | 'lang' | 'urgency'>
+export type EarlyUnderstanding = Pick<Understanding, 'is_report' | 'intent' | 'publishable' | 'kind' | 'place_words' | 'lang' | 'urgency'>
 /** Everything but the Hindi summary and the refusal reason: enough to place, merge, store and show the pin. */
 export type CoreUnderstanding = EarlyUnderstanding & Pick<Understanding, 'summary_en' | 'geocode_query'>
 
