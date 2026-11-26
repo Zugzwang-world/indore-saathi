@@ -1,0 +1,52 @@
+.how-page { min-height: 100dvh; padding: 0 0 48px; }
+.how-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  max-width: 1240px; margin: 0 auto; padding: 18px 32px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 17px; }
+.how-top nav { display: flex; gap: 20px; font-size: 15px; }
+
+.how-grid {
+  max-width: 1240px; margin: 0 auto; padding: 8px 32px 0;
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 40px; align-items: start;
+}
+.how-grid h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; }
+.how-grid h2 { font-size: 20px; line-height: 1.25; }
+.lede { margin-top: 10px; font-size: 16.5px; line-height: 1.55; color: #3f4757; max-width: 58ch; }
+.lede.small { font-size: 15px; margin: 6px 0 16px; }
+.how-arch { padding-top: 6px; }
+.how-arch h2 { font-size: 22px; }
+
+.turn-card {
+  margin-top: 22px; padding: 18px 20px 16px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card);
+  box-shadow: 0 1px 2px rgba(29, 36, 51, 0.04);
+  display: grid; gap: 12px;
+}
+.turn-card-head { display: flex; align-items: baseline; gap: 12px; }
+.turn-card-head .hint { font-size: 13px; color: var(--muted); }
+.turn-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.turn-tabs button {
+  min-height: 32px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--line); background: var(--paper); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.turn-tabs button[aria-selected='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.sample-note { font-size: 14px; color: #3f4757; padding: 10px 12px; border-radius: 10px; background: var(--paper); }
+.turn-card blockquote {
+  margin: 0; padding: 10px 14px; border-radius: 12px 12px 12px 4px;
+  background: var(--chat-citizen); font-size: 15.5px; line-height: 1.45;
+}
+.turn-meta { font-size: 14px; color: var(--muted); }
+
+@media (max-width: 1023px) {
+  .how-grid { grid-template-columns: 1fr; gap: 36px; }
+}
+@media (max-width: 767px) {
+  .how-top { padding: 14px 16px; }
+  .how-top .brand b { display: none; }
+  .how-grid { padding: 4px 16px 0; }
+  .how-grid h1 { font-size: 27px; }
+  .lede { font-size: 15.5px; }
+  .turn-card { padding: 14px 14px 12px; }
+  .step-says { flex-basis: 100%; }
+}

@@ -2,26 +2,31 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 26 Nov 2026, 18:48 IST, after office hours and the live map store
+Updated: 26 Nov 2026, 19:44 IST, phase 1: Media, Data and UI merged, API running
 
 ## Stage
 
-Office hours are done; the next step is `/kit:scope` (plan, lanes, contract). Tempo marathon. Submissions close Mon 30 Nov 2026, 11:59 PM IST.
+Build, phase 1 (the loop). /kit:scope is done: mode selective expand, PLAN.md has 23 items in four phases, the contract is on main (`contract/README.md`, `web/shared/types.ts`), DEMO.md is the six tour chapters plus gate 1. Submissions close Mon 30 Nov 2026, 11:59 PM IST; plan as if nothing is built after 30 Nov (DECISIONS 23).
 
-## What exists
+## Lanes (each in its own worktree and branch, locked to its folders)
 
-- **Decided at office hours** (BRIEF, DECISIONS 13 to 20): the concept; premises 1 to 6 with the thinking partner's additions; approach C refined, so the whole loop is live and judge-operable on the live URL by 30 Nov, with a guided judges' tour in the pattern of Tutor Nani's `/tour`, and the Demo Day layer only if top 10. Challenge: The Rise of New India. Models: Claude Sonnet 5.5 for the whole assistant, ElevenLabs Scribe v3 and Eleven v4, fal if needed. Officials use a dashboard. The judges' path is the Saathi chat in the browser; real WhatsApp on Demo Day for a judge added by hand.
-- **problem.md** is checked by three scouts and a tile decode: WhatsApp limits, Hindi voice, the store options, OpenFreeMap tiles (Indore has about 10,000 building outlines per tile), Nominatim and Ola Maps, Neon, Vercel Hobby. The thinking partner's three demo risks top the risk list.
-- **Live map store** (DECISIONS 14, 21): `shared_state` in the founder's tutor-grandma Supabase project, the key server-side only, the browser on `/api/state`, a daily private keep-alive schedule. Smoke test pass; round trip on production checked.
-- Keys in `.env` (gitignored): ELEVENLABS_API_KEY, FAL_KEY, ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY. The two Supabase ones are also on Vercel.
-- Repo https://github.com/Zugzwang-world/indore-saathi (private until just before submission); production https://indore-saathi.vercel.app (still the starter page, plus `/api/state`).
-- Modules: web-vercel, supabase, elevenlabs, fal, blender, video, deck-template; their smoke tests pass. The kit loads in this folder (trusted, DECISIONS 12).
-- CHECKLIST 12 is new: a README.md at the root that states the problem, the fit, the architecture and the working proof.
+- **API** (builder, Opus, still running): store by prefix, seeds and `/api/reset`, the turn pipeline (`/api/turn` NDJSON: transcribe, understand, scrub, place, merge, store, reply, voice, with a trace), spend caps with the at-cap fallback, `/api/map`, `/api/thread`, `/api/health`. PLAN 2 to 5.
+- **UI: merged.** `/` the live map (kinds, merged counts, simulated pins hollow, raised buildings, the 22-second fly-over from Rajwada to the venue, QR to the chat), `/chat` the Saathi chat (hold to talk, text, share location, fillers, spoken reply, the NDJSON stream rendered as it arrives), `/how` under the hood, `/presenter` (one-tap reset of `demo`, the WhatsApp room switch, QR). Until the API lands, production shows sample data, labelled. DECISIONS 40, 41.
+- **Data: merged.** 52 Indore places with OSM points (BCC at 22.7628, 75.8822); the voice (premade Sarah) and 8 fillers; the city seed (58 reports) and the past event (70 reports: 23 garbage at the food court from 22:00, 6 dark parking road, 10 crowd at Gate 2) with the next event on 14 Dec; the at-cap keywords; 30 test notes with audio; the benchmark (`uv run scripts/bench/run.py`, live only writes `numbers.json`; the dry run writes `out/bench/`). `uv run scripts/seed/check.py` passes. DECISIONS 34 to 39.
+- **Media: merged.** README and the form are generated from templates (`uv run scripts/deck/fill.py`); the form check passes (Prototype Brief 1,003, Tech stack 920 of 1,024, with placeholders); the deck builds 14 slides on the organisers' template (about 1.2 MB PDF); the video plan runs about 2:28. Every measured number is still a `{{KEY}}` until the benchmark runs. DECISIONS 32, 33.
+- **Coordinator**: Meta WhatsApp setup in the founder's Chrome (PLAN 16), then merges.
+
+## What exists on main
+
+- Office hours and scope decisions: BRIEF, DECISIONS 13 to 31, PLAN, DEMO, CHECKLIST 12 to 18 (the founder's hard-stop items).
+- The live map store (`shared_state` in tutor-grandma, key server-side, `/api/state`, daily keep-alive) and keys on Vercel: SUPABASE_URL, SUPABASE_ANON_KEY, ANTHROPIC_API_KEY, ELEVENLABS_API_KEY, CITY_RESET_KEY.
+- Production https://indore-saathi.vercel.app is still the starter page.
 
 ## Next
 
-1. `/kit:scope`: PLAN.md items tied to the judging lens, the lanes, the contract (the report record, the API routes, the tour chapters), and DEMO.md's lines. Open for scope: OPEN 10 (effort level of the live reply), 11 (when to set up real WhatsApp), 14 (the tour's chapters).
-2. Build the loop first: the Saathi chat (reusing Tutor Nani's voice loop), the assistant, the live map with merging, the officials' dashboard, the memory, the judges' tour.
+1. Merge API and UI together, check the loop on the live URL, then gate 1: the verifier confirms a voice note in the Saathi chat becomes a merged pin there.
+2. Reseed `city` (`uv run scripts/seed/seed_city.py`) and run the benchmark on production once the API lane is live.
+3. Phase 2 from the thinking partner's brief in `docs/briefs/`: officials, memory, WhatsApp webhook.
 
 ## Blockers
 
@@ -29,5 +34,6 @@ None.
 
 ## Founder asks
 
-- Screenshot the challenge text of The Rise of New India from the Hack2skill dashboard into `inbox/` (OPEN 12), so the deck and README quote it word for word.
-- Say whether "Sonnet 5.5 xi" meant extra-high effort on the live voice reply (OPEN 10). Without an answer, the reply runs at low effort, so it answers in a couple of seconds, and the work behind it at high.
+- Log in to Meta for developers in Chrome when asked, type your phone number and the codes Meta sends. Nothing else is needed from you for phase 1.
+- Still open: a screenshot of The Rise of New India's challenge text into `inbox/` (OPEN 12).
+- When convenient: listen once to Saathi's voice (`web/public/audio/fillers/hi-1.mp3`), and glance at the ElevenLabs dashboard for the plan and credits left, so the voice caps are sized right (DECISIONS 39).

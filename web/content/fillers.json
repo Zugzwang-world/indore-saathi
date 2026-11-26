@@ -1,1 +1,10 @@
-[]
+[
+  { "id": "hi-1", "lang": "hi", "text": "हाँ जी, सुन लिया। हम इसे नक्शे पर लगा रहे हैं।", "src": "/audio/fillers/hi-1.mp3" },
+  { "id": "hi-2", "lang": "hi", "text": "जी, समझ गए। बस एक पल, हम देख रहे हैं।", "src": "/audio/fillers/hi-2.mp3" },
+  { "id": "hi-3", "lang": "hi", "text": "ठीक है, आपकी बात हमने सुन ली। जगह ढूँढ रहे हैं।", "src": "/audio/fillers/hi-3.mp3" },
+  { "id": "hi-4", "lang": "hi", "text": "धन्यवाद, हम इसे अभी दर्ज कर रहे हैं।", "src": "/audio/fillers/hi-4.mp3" },
+  { "id": "en-1", "lang": "en", "text": "Got it. Putting this on the map now.", "src": "/audio/fillers/en-1.mp3" },
+  { "id": "en-2", "lang": "en", "text": "Thanks, I heard you. One moment.", "src": "/audio/fillers/en-2.mp3" },
+  { "id": "hg-1", "lang": "hinglish", "text": "Haan ji, sun liya. Map par laga rahe hain.", "src": "/audio/fillers/hg-1.mp3" },
+  { "id": "hg-2", "lang": "hinglish", "text": "Theek hai, samajh gaye. Ek second, dekh rahe hain.", "src": "/audio/fillers/hg-2.mp3" }
+]

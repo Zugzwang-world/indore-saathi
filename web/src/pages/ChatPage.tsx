@@ -1,0 +1,610 @@
+// `/chat` the Saathi chat: our own design with a familiar chat feel (no WhatsApp name, logo or screen copy).
+// Hold to talk (or tap to start and tap to send), type, share a location, send an audio file. Each turn posts to
+// /api/turn and renders the NDJSON events as they arrive; a filler plays at once while a voice turn is worked on.
+// Notices from officials arrive by polling /api/thread every 3 s while the tab is visible.
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react'
+import './chat.css'
+import type { ChatMessage, Lang, PublicPin } from '../../shared/types'
+import { getThread, streamTurn } from '../lib/api'
+import { enqueue, stopAll, unlockAudio } from '../lib/audio'
+import { pickFiller } from '../lib/content'
+import { DOING_AFTER, KIND_COLOR, KIND_NAME, peopleReported, STATUS_NAME } from '../lib/look'
+import { pollVisible } from '../lib/poll'
+import { Link, useRoom, withRoom } from '../lib/router'
+import { getUserId, loadChat, loadSpeaker, saveChat, saveSpeaker, saveTurn, useTurns, type StoredTurn } from '../lib/store'
+import { Icon, KindIcon, Mark } from '../components/bits'
+import { Qr } from '../components/Qr'
+import { TraceTimeline } from '../components/Trace'
+
+type Loc = { lat: number; lon: number }
+type Item =
+  | { t: 'msg'; id: string; at: string; from: 'citizen' | 'saathi' | 'official'; text: string; lang?: Lang; audio?: string; loc?: Loc
+      voice?: { seconds?: number; name?: string; url?: string; pending?: boolean } }
+  | { t: 'pin'; id: string; at: string; pin: PublicPin; merged: boolean }
+  | { t: 'askpin'; id: string; at: string; text: string }
+  | { t: 'note'; id: string; at: string; text: string; tone: 'cap' | 'error' | 'info' }
+
+const MAX_AUDIO = 4 * 1024 * 1024
+const now = () => new Date().toISOString()
+const rid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+
+const SUGGESTIONS = [
+  { text: 'Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain', lang: 'hinglish' },
+  { text: 'The road to the BCC parking is dark, the street lights are off', lang: 'en' },
+  { text: 'पलासिया चौराहे पर बड़ा गड्ढा है, गाड़ियाँ फँस रही हैं', lang: 'hi' },
+]
+
+function fromMessage(m: ChatMessage): Item {
+  if (m.kind === 'ask_pin') return { t: 'askpin', id: m.id, at: m.at, text: m.text }
+  if (m.kind === 'notice' && m.from !== 'official') return { t: 'note', id: m.id, at: m.at, text: m.text, tone: 'info' }
+  return {
+    t: 'msg', id: m.id, at: m.at, from: m.from, text: m.text, lang: m.lang,
+    audio: m.audio_url && !m.audio_url.startsWith('data:') ? m.audio_url : undefined,
+  }
+}
+
+/** What goes into localStorage: no object URLs, no large data: audio. */
+function storable(it: Item): Item {
+  if (it.t !== 'msg') return it
+  const out = { ...it }
+  if (out.audio?.startsWith('data:')) delete out.audio
+  if (out.voice) out.voice = { ...out.voice, url: undefined, pending: false }
+  return out
+}
+
+function pickMime(): string | undefined {
+  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return undefined
+  return ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus']
+    .find((t) => MediaRecorder.isTypeSupported(t))
+}
+function fileNameFor(mime: string): string {
+  if (mime.includes('mp4') || mime.includes('aac') || mime.includes('m4a')) return 'voice.m4a'
+  if (mime.includes('ogg')) return 'voice.ogg'
+  if (mime.includes('wav')) return 'voice.wav'
+  if (mime.includes('mpeg')) return 'voice.mp3'
+  return 'voice.webm'
+}
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+
+// ---- Hold to talk, or tap to start and tap again to send ----
+
+interface RecState { mode: 'hold' | 'tap'; startedAt: number }
+interface RecRef {
+  rec?: MediaRecorder; stream?: MediaStream; chunks: Blob[]; startedAt: number; mode: 'hold' | 'tap'
+  starting: boolean; stopping: boolean; cancel: boolean; timer?: ReturnType<typeof setTimeout>
+}
+function useRecorder(onDone: (blob: Blob, seconds: number, mime: string) => void, onError: (msg: string) => void) {
+  const [state, setState] = useState<RecState | null>(null)
+  const ref = useRef<RecRef | null>(null)
+  const cb = useRef({ onDone, onError })
+  cb.current = { onDone, onError }
+
+  const stop = useCallback((cancel: boolean) => {
+    const r = ref.current
+    if (!r || r.stopping) return
+    r.cancel = cancel
+    if (r.starting) { r.stopping = true; return }
+    r.stopping = true
+    if (r.timer) clearTimeout(r.timer)
+    try { r.rec?.stop() } catch { /* already stopped */ }
+  }, [])
+
+  const start = useCallback(async () => {
+    if (ref.current) return
+    const r: RecRef = { chunks: [], startedAt: 0, mode: 'hold', starting: true, stopping: false, cancel: false }
+    ref.current = r
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      ref.current = null
+      cb.current.onError('This browser cannot record here. Type your report, or send an audio file.')
+      return
+    }
+    let stream: MediaStream
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+    } catch {
+      ref.current = null
+      cb.current.onError('The microphone is blocked. Allow it for this site in the browser, or type your report.')
+      return
+    }
+    if (r.stopping) { stream.getTracks().forEach((t) => t.stop()); ref.current = null; return }
+    const mime = pickMime()
+    let rec: MediaRecorder
+    try { rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined) } catch { rec = new MediaRecorder(stream) }
+    rec.ondataavailable = (e) => { if (e.data.size) r.chunks.push(e.data) }
+    rec.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop())
+      const seconds = (performance.now() - r.startedAt) / 1000
+      const type = (rec.mimeType || r.chunks[0]?.type || 'audio/webm')
+      const blob = new Blob(r.chunks, { type })
+      ref.current = null
+      setState(null)
+      if (r.cancel) return
+      if (seconds < 0.7 || blob.size < 800) cb.current.onError('That was too short to hear. Hold the mic while you speak, then let go.')
+      else cb.current.onDone(blob, seconds, type)
+    }
+    rec.start(250)
+    r.rec = rec
+    r.stream = stream
+    r.startedAt = performance.now()
+    r.starting = false
+    r.timer = setTimeout(() => stop(false), 60_000)
+    setState({ mode: r.mode, startedAt: Date.now() })
+  }, [stop])
+
+  /** pointerdown on the mic. */
+  const press = useCallback(() => {
+    const r = ref.current
+    if (r && !r.starting && r.mode === 'tap') { stop(false); return }
+    if (!r) void start()
+  }, [start, stop])
+
+  /** pointerup on the mic, after `held` ms. */
+  const release = useCallback((held: number) => {
+    const r = ref.current
+    if (!r || r.stopping) return
+    if (r.mode === 'hold' && !r.starting && held > 450) { stop(false); return }
+    r.mode = 'tap'
+    setState((s) => (s ? { ...s, mode: 'tap' } : s))
+  }, [stop])
+
+  useEffect(() => () => stop(true), [stop])
+  return { state, press, release, cancel: () => stop(true) }
+}
+
+// ---- The chat ----
+
+function Chat({ room, user }: { room: string; user: string }) {
+  const [items, setItems] = useState<Item[]>(() => loadChat<Item>(room, user))
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [working, setWorking] = useState<string | null>(null)
+  const [attached, setAttached] = useState<Loc | null>(null)
+  const [locating, setLocating] = useState(false)
+  const [speaker, setSpeaker] = useState(loadSpeaker)
+  const [drawer, setDrawer] = useState(false)
+  const [playing, setPlaying] = useState<string | null>(null)
+  const [tick, setTick] = useState(0)
+  const busyRef = useRef(false)
+  const listRef = useRef<HTMLDivElement>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const downAt = useRef<number | null>(null)
+  const threadFirst = useRef(true)
+  const turns = useTurns()
+
+  useEffect(() => { saveChat(room, user, items.map(storable)) }, [items, room, user])
+
+  const add = useCallback((it: Item) => setItems((cur) => (cur.some((x) => x.id === it.id) ? cur : [...cur, it])), [])
+  const update = useCallback((id: string, f: (it: Item) => Item) => setItems((cur) => cur.map((x) => (x.id === id ? f(x) : x))), [])
+  const note = useCallback((textMsg: string, tone: 'cap' | 'error' | 'info' = 'info') => add({ t: 'note', id: rid('note'), at: now(), text: textMsg, tone }), [add])
+
+  // Keep the newest line in view.
+  useEffect(() => {
+    const el = listRef.current
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+  }, [items.length, working])
+
+  // Notices from officials (and the whole thread, the first time, when this browser has none of it).
+  useEffect(() => {
+    threadFirst.current = true
+    return pollVisible(async () => {
+      const r = await getThread(room, user)
+      const first = threadFirst.current
+      threadFirst.current = false
+      setItems((cur) => {
+        const have = new Set(cur.map((i) => i.id))
+        const takeAll = first && r.source === 'live' && cur.length === 0
+        const fresh = r.data.messages.filter((m) => !have.has(m.id) && (takeAll || m.from === 'official' || m.kind === 'notice'))
+        return fresh.length ? [...cur, ...fresh.map(fromMessage)] : cur
+      })
+    }, 3000)
+  }, [room, user])
+
+  const pendingAsk = useMemo(() => {
+    let ask = -1, citizen = -1
+    items.forEach((it, i) => {
+      if (it.t === 'askpin') ask = i
+      if (it.t === 'msg' && it.from === 'citizen') citizen = i
+    })
+    return ask > citizen
+  }, [items])
+
+  const hasCitizen = items.some((it) => it.t === 'msg' && it.from === 'citizen')
+
+  const runTurn = useCallback(async (input: { via: 'voice' | 'text' | 'location'; text?: string; audio?: Blob; audioName?: string; seconds?: number; loc?: Loc }) => {
+    if (busyRef.current) return
+    busyRef.current = true
+    setBusy(true)
+    unlockAudio()
+    const loc = input.loc ?? attached ?? undefined
+    setAttached(null)
+    const citizenId = rid('c')
+    if (input.via === 'voice') {
+      add({
+        t: 'msg', id: citizenId, at: now(), from: 'citizen', text: '', loc,
+        voice: { seconds: input.seconds, name: input.seconds === undefined ? input.audioName : undefined, url: input.audio ? URL.createObjectURL(input.audio) : undefined, pending: true },
+      })
+    } else {
+      add({ t: 'msg', id: citizenId, at: now(), from: 'citizen', text: input.via === 'location' ? 'Shared my location' : input.text ?? '', loc })
+    }
+    const voice = input.via === 'voice' || speaker
+    if (input.via === 'voice' && speaker) {
+      const f = pickFiller()
+      if (f) enqueue(f.src)
+    }
+    setWorking(input.via === 'voice' ? 'Listening to your voice note' : input.via === 'location' ? 'Placing it' : 'Reading your message')
+
+    let said = input.via === 'text' ? input.text : undefined
+    let pinInfo: StoredTurn['pin']
+    await streamTurn({
+      room, user, voice,
+      text: input.via === 'location' ? 'Shared my location' : input.text,
+      audio: input.audio, audioName: input.audioName,
+      lat: loc?.lat, lon: loc?.lon,
+    }, (e, source) => {
+      switch (e.type) {
+        case 'heard':
+          said = e.text
+          update(citizenId, (it) => (it.t === 'msg' ? { ...it, text: e.text, lang: e.lang, voice: it.voice && { ...it.voice, pending: false } } : it))
+          setWorking(DOING_AFTER.heard ?? null)
+          break
+        case 'step':
+          setWorking((w) => (w === null ? null : DOING_AFTER[e.step.step] ?? w))
+          break
+        case 'pin':
+          pinInfo = { kind: e.pin.kind, place_name: e.pin.place_name, count: e.pin.count, merged: e.merged }
+          add({ t: 'pin', id: `pin-${e.report_id}`, at: now(), pin: e.pin, merged: e.merged })
+          setWorking(DOING_AFTER.pin ?? null)
+          break
+        case 'ask_pin':
+          add({ t: 'askpin', id: e.message.id, at: e.message.at, text: e.message.text })
+          setWorking(null)
+          break
+        case 'reply':
+          add(fromMessage(e.message))
+          setWorking(null)
+          break
+        case 'audio':
+          update(e.message_id, (it) => (it.t === 'msg' ? { ...it, audio: e.audio_url } : it))
+          if (speaker) enqueue(e.audio_url, { onStart: () => setPlaying(e.message_id), onEnd: () => setPlaying(null) })
+          break
+        case 'cap':
+          add({ t: 'note', id: e.message.id, at: e.message.at, text: e.message.text, tone: 'cap' })
+          break
+        case 'error':
+          add({ t: 'note', id: rid('err'), at: now(), text: e.message, tone: 'error' })
+          setWorking(null)
+          break
+        case 'done':
+          if (e.trace?.length) {
+            saveTurn({
+              id: e.report_id ?? rid('turn'), at: now(), room, via: input.via, said,
+              trace: e.trace, timings: e.timings, pin: pinInfo, source,
+            })
+          }
+          break
+      }
+    })
+    update(citizenId, (it) => (it.t === 'msg' && it.voice?.pending ? { ...it, voice: { ...it.voice, pending: false } } : it))
+    setWorking(null)
+    busyRef.current = false
+    setBusy(false)
+  }, [add, attached, room, speaker, update, user])
+
+  const recorder = useRecorder(
+    (blob, seconds, mime) => void runTurn({ via: 'voice', audio: blob, audioName: fileNameFor(mime), seconds }),
+    (msg) => note(msg, 'info'),
+  )
+
+  // The recording clock.
+  useEffect(() => {
+    if (!recorder.state) return
+    const t = setInterval(() => setTick((n) => n + 1), 500)
+    return () => clearInterval(t)
+  }, [recorder.state])
+  void tick
+
+  const shareLocation = (sendNow: boolean) => {
+    unlockAudio()
+    if (!navigator.geolocation) { note('This browser cannot share a location. Name a landmark nearby instead.'); return }
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false)
+        const loc = { lat: pos.coords.latitude, lon: pos.coords.longitude }
+        if (sendNow || pendingAsk) void runTurn({ via: 'location', loc })
+        else setAttached(loc)
+      },
+      (err) => {
+        setLocating(false)
+        note(err.code === 1
+          ? 'Location is blocked for this site. Allow it in the browser, or name a landmark nearby.'
+          : 'Could not find your location. Name a landmark nearby instead.')
+      },
+      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000 },
+    )
+  }
+
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault()
+    const t = text.trim()
+    if (!t || busyRef.current) return
+    setText('')
+    void runTurn({ via: 'text', text: t })
+  }
+
+  const onFile = (f: File | undefined) => {
+    if (!f) return
+    if (f.size > MAX_AUDIO) { note('That file is over 4 MB. Send a shorter voice note.'); return }
+    void runTurn({ via: 'voice', audio: f, audioName: f.name, seconds: undefined })
+  }
+
+  const micDown = (e: RPointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0 || busyRef.current) return
+    e.preventDefault()
+    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* not capturable */ }
+    unlockAudio()
+    stopAll()
+    downAt.current = performance.now()
+    recorder.press()
+  }
+  const micUp = () => {
+    if (downAt.current === null) return
+    const held = performance.now() - downAt.current
+    downAt.current = null
+    recorder.release(held)
+  }
+
+  const toggleSpeaker = () => {
+    const on = !speaker
+    setSpeaker(on)
+    saveSpeaker(on)
+    if (!on) stopAll()
+    else unlockAudio()
+  }
+
+  const playItem = (id: string, src: string) => {
+    unlockAudio()
+    stopAll()
+    enqueue(src, { onStart: () => setPlaying(id), onEnd: () => setPlaying(null) })
+  }
+
+  const lastTurn = turns.find((t) => t.room === room) ?? turns[0]
+  const rec = recorder.state
+  const recSecs = rec ? (Date.now() - rec.startedAt) / 1000 : 0
+
+  return (
+    <div className="chat">
+      <header className="chat-head">
+        <Mark size={38} />
+        <div className="ch-title">
+          <b>Saathi</b>
+          <span>{working ? `${working}…` : room === 'city' ? 'Indore’s city assistant' : `Reports go to the ${room} room`}</span>
+        </div>
+        <div className="ch-tools">
+          <button type="button" className="icon-btn" aria-pressed={speaker} onClick={toggleSpeaker}
+            aria-label={speaker ? 'Spoken replies on' : 'Spoken replies off'} title={speaker ? 'Spoken replies on' : 'Spoken replies off'}>
+            <Icon name={speaker ? 'speaker' : 'mute'} />
+          </button>
+          <button type="button" className="icon-btn" onClick={() => setDrawer(true)} aria-label="Under the hood" title="Under the hood">
+            <Icon name="layers" />
+          </button>
+          <a className="icon-btn" href={withRoom('/', room)} target="_blank" rel="noopener" aria-label="Open the live map" title="Open the live map">
+            <Icon name="map" />
+          </a>
+        </div>
+      </header>
+
+      <div className="chat-list" ref={listRef} aria-live="polite">
+        <div className="day">Today</div>
+        <div className="row saathi">
+          <div className="bubble saathi">
+            <p>Namaste! I’m Saathi, Indore’s city assistant. Tell me what you see: an overflowing bin, a dark road, a pothole, a crowd. Speak or type in Hindi, English or Hinglish, and I’ll put it on the city’s live map.</p>
+            <p lang="hi" className="hi-line">बोलिए या लिखिए, मैं इसे शहर के नक्शे पर डाल दूँगा।</p>
+          </div>
+        </div>
+
+        {items.map((it) => {
+          if (it.t === 'msg') {
+            const audioSrc = it.audio
+            return (
+              <div key={it.id} className={`row ${it.from}`}>
+                <div className={`bubble ${it.from}`}>
+                  {it.from === 'official' && <p className="from-line">City team</p>}
+                  {it.voice && (
+                    <div className="voice-note">
+                      {it.voice.url ? (
+                        <button type="button" className="vn-play" onClick={() => playItem(it.id, it.voice!.url!)} aria-label="Play your voice note">
+                          <Icon name="play" size={16} />
+                        </button>
+                      ) : <span className="vn-play idle"><Icon name="mic" size={16} /></span>}
+                      <span className={playing === it.id ? 'vn-wave on' : 'vn-wave'} aria-hidden="true">
+                        {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ height: `${30 + ((i * 37) % 70)}%` }} />)}
+                      </span>
+                      <span className="vn-len">{it.voice.seconds !== undefined ? clock(it.voice.seconds) : (it.voice.name ?? 'Audio')}</span>
+                    </div>
+                  )}
+                  {it.voice?.pending && !it.text && <p className="heard pending">Turning your voice into words…</p>}
+                  {it.text && <p className={it.voice ? 'heard' : undefined} lang={it.lang === 'hi' ? 'hi' : undefined}>{it.text}</p>}
+                  {it.loc && <p className="loc-line"><Icon name="pin" size={14} />Location shared</p>}
+                  {audioSrc && it.from !== 'citizen' && (
+                    <button type="button" className={playing === it.id ? 'say-btn on' : 'say-btn'} onClick={() => playItem(it.id, audioSrc)}>
+                      <Icon name="play" size={14} />{playing === it.id ? 'Playing' : 'Play the spoken reply'}
+                    </button>
+                  )}
+                  <time>{new Date(it.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
+                </div>
+              </div>
+            )
+          }
+          if (it.t === 'pin') {
+            const p = it.pin
+            return (
+              <div key={it.id} className="row saathi">
+                <div className="pin-card" style={{ ['--k' as string]: KIND_COLOR[p.kind] }}>
+                  <div className="pc-top">
+                    <span className={p.simulated ? 'pc-icon sim' : 'pc-icon'}><KindIcon kind={p.kind} size={15} /></span>
+                    <b>{KIND_NAME[p.kind]}</b>
+                    <span className="pc-status">{STATUS_NAME[p.status]}</span>
+                  </div>
+                  <p className="pc-place">{p.place_name}{p.area && p.area !== p.place_name ? `, ${p.area}` : ''}</p>
+                  <p className="pc-sum">{p.summary}</p>
+                  <p className="pc-count">
+                    {it.merged && p.count > 1
+                      ? <><b>{peopleReported(p.count)}</b>. Yours joined the same pin.</>
+                      : <>You are the first to report this here. It is on the map now.</>}
+                  </p>
+                  <a className="pc-link" href={withRoom('/', room, { pin: p.id })} target="_blank" rel="noopener">
+                    See it on the live map<Icon name="arrowOut" size={14} />
+                  </a>
+                </div>
+              </div>
+            )
+          }
+          if (it.t === 'askpin') {
+            return (
+              <div key={it.id} className="row saathi">
+                <div className="bubble saathi">
+                  <p>{it.text}</p>
+                  <button type="button" className="btn primary ask-btn" onClick={() => shareLocation(true)} disabled={busy || locating}>
+                    <Icon name="pin" size={18} />{locating ? 'Finding you…' : 'Share my location'}
+                  </button>
+                </div>
+              </div>
+            )
+          }
+          return (
+            <div key={it.id} className={`note ${it.tone}`} role={it.tone === 'error' ? 'alert' : undefined}>
+              {it.text}
+            </div>
+          )
+        })}
+
+        {working && (
+          <div className="row saathi">
+            <div className="bubble saathi typing" aria-label={working}>
+              <span className="dots" aria-hidden="true"><i /><i /><i /></span>
+              <span className="typing-label">{working}</span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {!hasCitizen && !busy && !rec && (
+        <div className="suggest" role="group" aria-label="Send an example report">
+          {SUGGESTIONS.map((s) => (
+            <button key={s.text} type="button" className="sg" lang={s.lang === 'hi' ? 'hi' : undefined}
+              onClick={() => void runTurn({ via: 'text', text: s.text })}>
+              <span>{s.text}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {attached && (
+        <div className="attached">
+          <Icon name="pin" size={16} />
+          <span>Your location goes with the next message</span>
+          <button type="button" onClick={() => setAttached(null)} aria-label="Remove the location"><Icon name="x" size={16} /></button>
+        </div>
+      )}
+
+      <form className={rec ? 'composer recording' : 'composer'} onSubmit={submit}>
+        {rec ? (
+          <>
+            <button type="button" className="icon-btn cancel" onClick={recorder.cancel} aria-label="Cancel the recording"><Icon name="x" /></button>
+            <div className="rec-line" role="status">
+              <span className="rec-dot" aria-hidden="true" />
+              <span className="rec-time">{clock(recSecs)}</span>
+              <span className="rec-hint">{rec.mode === 'hold' ? 'Release to send' : 'Tap the mic to send'}</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <button type="button" className="icon-btn" onClick={() => shareLocation(false)} disabled={busy || locating}
+              aria-label="Share my location" title="Share my location">
+              <Icon name="pin" />
+            </button>
+            <div className="field">
+              <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type what you see" aria-label="Your message"
+                enterKeyHint="send" autoComplete="off" maxLength={600} />
+              <button type="button" className="file-btn" onClick={() => fileRef.current?.click()} disabled={busy}
+                aria-label="Send an audio file" title="Send an audio file">
+                <Icon name="file" size={18} />
+              </button>
+              <input ref={fileRef} type="file" accept="audio/*,.ogg,.opus,.m4a,.mp3,.wav,.webm,.aac" hidden
+                onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
+            </div>
+          </>
+        )}
+        {text.trim() && !rec ? (
+          <button type="submit" className="round-btn" disabled={busy} aria-label="Send"><Icon name="plane" size={21} /></button>
+        ) : (
+          <button type="button" className={rec ? 'round-btn mic live' : 'round-btn mic'} disabled={busy && !rec}
+            aria-label={rec ? 'Send the voice note' : 'Hold to talk, or tap to start'}
+            onPointerDown={micDown} onPointerUp={micUp} onPointerCancel={micUp}
+            onContextMenu={(e) => e.preventDefault()}
+            onKeyDown={(e) => {
+              if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+                e.preventDefault()
+                unlockAudio()
+                recorder.press()
+                recorder.release(0)
+              }
+            }}>
+            <Icon name={rec ? 'send' : 'mic'} size={22} />
+          </button>
+        )}
+      </form>
+
+      {drawer && (
+        <div className="drawer" role="dialog" aria-modal="true" aria-label="Under the hood">
+          <button type="button" className="drawer-scrim" aria-label="Close" onClick={() => setDrawer(false)} />
+          <div className="drawer-sheet">
+            <div className="drawer-head">
+              <b>Under the hood</b>
+              <button type="button" className="icon-btn" onClick={() => setDrawer(false)} aria-label="Close"><Icon name="close" /></button>
+            </div>
+            {lastTurn ? (
+              <>
+                {lastTurn.said && <p className="drawer-said">“{lastTurn.said}”</p>}
+                <TraceTimeline turn={lastTurn} compact />
+              </>
+            ) : (
+              <p className="drawer-empty">Send a report and every step of its journey shows here: which model ran, at what effort, and how many milliseconds it took.</p>
+            )}
+            <Link className="link" href={withRoom('/how', room)}>Open the full view</Link>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function ChatPage() {
+  const room = useRoom()
+  const user = useMemo(getUserId, [])
+  const chatUrl = `${location.origin}/chat${room !== 'city' ? `?room=${room}` : ''}`
+  return (
+    <div className="chat-page">
+      <aside className="chat-aside">
+        <Mark size={48} />
+        <h1>Talk to Saathi</h1>
+        <p>Hold the mic and say what you see on the street, in Hindi, English or Hinglish, or type it. Saathi sorts it, finds the spot, and puts it on the live city map, joined with everyone who reported the same thing.</p>
+        <p>Nothing personal goes on the map: no names, no numbers, no photos.</p>
+        <nav className="aside-links">
+          <a className="link" href={withRoom('/', room)} target="_blank" rel="noopener">Open the live map</a>
+          <Link className="link" href={withRoom('/how', room)}>See how a turn works</Link>
+        </nav>
+        <div className="aside-qr">
+          <Qr text={chatUrl} size={104} label="QR code that opens this chat on a phone" />
+          <span>Or scan to carry on with your phone.</span>
+        </div>
+      </aside>
+      <div className="phone">
+        <div className="phone-screen">
+          <Chat key={`${room}:${user}`} room={room} user={user} />
+        </div>
+      </div>
+    </div>
+  )
+}
