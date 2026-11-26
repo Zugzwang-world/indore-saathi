@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto'
 import type { Place, PlaceSource } from '../shared/types.js'
 import { PLACES } from './content.js'
+import { haversineM } from './merge.js'
 import { getState, setState } from './sharedState.js'
 import { hash32 } from './util.js'
 
@@ -66,35 +67,63 @@ function names(): Name[] {
 
 const contains = (hay: string, needle: string) => ` ${hay} `.includes(` ${needle} `)
 
-/** Match the report's place words and full text against our list: exact, then contains, then edit distance at most 2
- *  for names of 6 letters or more. */
+/** B sits inside A (a sub-place of a venue): its id extends A's ("bcc-food-court" under "bcc"), or its point is inside
+ *  A's radius and its own radius is smaller. */
+function isSubPlace(b: Place, a: Place): boolean {
+  if (a.id === b.id) return false
+  if (b.id.startsWith(`${a.id}-`)) return true
+  return b.radius_m < a.radius_m && haversineM(a.lat, a.lon, b.lat, b.lon) <= a.radius_m
+}
+
+interface Hit {
+  place: Place
+  how: string
+  len: number
+}
+
+/** The most specific of several matches (contract amendment, 26 Nov): a sub-place over its venue, then the longest
+ *  matching name or alias, then the smaller radius. */
+function mostSpecific(hits: Map<string, Hit>): Hit | null {
+  const list = [...hits.values()]
+  const kept = list.filter((h) => !list.some((o) => isSubPlace(o.place, h.place)))
+  kept.sort((a, b) => b.len - a.len || a.place.radius_m - b.place.radius_m)
+  return kept[0] ?? null
+}
+
+/** Match the report's place words and full text against our list: exact or contains (as whole words, Devanagari and
+ *  Latin both), then a place word inside a longer name, then edit distance at most 2 for names of 6 letters or more.
+ *  Every match at the strongest level found is collected and the most specific wins. */
 export function matchList(placeWords: string[], fullText: string): { place: Place; how: string } | null {
   const words = placeWords.map(normalize).filter(Boolean)
   const text = normalize(fullText)
+  const pools = [...words, text].filter(Boolean)
   const all = names()
-  for (const n of all) if (words.includes(n.name)) return { place: n.place, how: 'exact' }
-  for (const n of all) {
-    if (words.some((w) => contains(w, n.name)) || contains(text, n.name)) return { place: n.place, how: 'contains' }
+  const collect = (test: (n: Name) => string | null): Map<string, Hit> => {
+    const hits = new Map<string, Hit>()
+    for (const n of all) {
+      const how = test(n)
+      if (!how) continue
+      const prev = hits.get(n.place.id)
+      if (!prev || n.name.length > prev.len) hits.set(n.place.id, { place: n.place, how, len: n.name.length })
+    }
+    return hits
   }
+  const strong = collect((n) => (words.includes(n.name) ? 'exact' : pools.some((p) => contains(p, n.name)) ? 'contains' : null))
+  if (strong.size) return pick(mostSpecific(strong))
   // A place word inside a longer name ("food court" inside "bcc food court"), for words of 5 letters or more.
-  for (const w of words) {
-    if (w.length < 5) continue
-    const n = all.find((x) => contains(x.name, w))
-    if (n) return { place: n.place, how: 'contains' }
-  }
-  const pools = [...words, text]
-  for (const n of all) {
-    if (n.name.replace(/ /g, '').length < 6) continue
+  const inside = collect((n) => (words.some((w) => w.length >= 5 && contains(n.name, w)) ? 'contains' : null))
+  if (inside.size) return pick(mostSpecific(inside))
+  const fuzzy = collect((n) => {
+    if (n.name.replace(/ /g, '').length < 6) return null
     for (const pool of pools) {
       const toks = pool.split(' ')
-      for (let i = 0; i + n.words <= toks.length; i++) {
-        const gram = toks.slice(i, i + n.words).join(' ')
-        if (lev(gram, n.name, 2) <= 2) return { place: n.place, how: 'fuzzy' }
-      }
+      for (let i = 0; i + n.words <= toks.length; i++) if (lev(toks.slice(i, i + n.words).join(' '), n.name, 2) <= 2) return 'fuzzy'
     }
-  }
-  return null
+    return null
+  })
+  return pick(mostSpecific(fuzzy))
 }
+const pick = (h: Hit | null) => (h ? { place: h.place, how: h.how } : null)
 
 /** The place's point plus a fixed jitter inside radius_m / 3, seeded by the report id, so pins of different kinds at
  *  one place do not sit on top of each other. */

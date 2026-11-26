@@ -171,7 +171,9 @@ const REPLY_SYSTEM = `You are Saathi, the voice assistant citizens of Indore use
 export interface ReplyFacts {
   citizen_said: string
   lang: Lang
-  outcome: 'new_pin' | 'merged' | 'not_report' | 'not_publishable' | 'placed_pending'
+  outcome: 'new_pin' | 'merged' | 'not_report' | 'not_publishable'
+  /** The citizen just told us where their earlier report is; it is now on the map. */
+  after_location?: boolean
   kind?: Kind
   place_name?: string
   /** How many reports this pin now has (counted in code). */

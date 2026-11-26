@@ -27,16 +27,15 @@ export function buildSeed(room: string, now = new Date()): { rows: { room: strin
   const reports: (SeedReport & { at: string })[] = []
   let skipped = 0
   for (const { file } of SEEDS) {
-    const days = dayDiff(today, file.seed_today)
+    let days = dayDiff(today, file.seed_today)
+    // A reset early in the Indore morning could put the file's latest reports in the future: then the whole file
+    // moves back one more day, so its merge clusters stay together.
+    const latest = Math.max(...(file.reports ?? []).map((r) => Date.parse(r.at)))
+    while (Number.isFinite(latest) && latest + days * DAY_MS > now.getTime()) days -= 1
     for (const e of file.events ?? []) {
       events.push({ ...e, starts_at: shift(e.starts_at, days), ends_at: shift(e.ends_at, days), simulated: true })
     }
-    for (const r of file.reports ?? []) {
-      let at = shift(r.at, days)
-      // A background report later than now (the seed was written for a later hour) moves back a day.
-      while (Date.parse(at) > now.getTime()) at = shift(at, -1)
-      reports.push({ ...r, at })
-    }
+    for (const r of file.reports ?? []) reports.push({ ...r, at: shift(r.at, days) })
   }
   reports.sort((a, b) => a.at.localeCompare(b.at))
 

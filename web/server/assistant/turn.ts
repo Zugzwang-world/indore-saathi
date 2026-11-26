@@ -559,7 +559,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       const facts: ReplyFacts = {
         citizen_said: pd && text ? `${pd.text} / ${text}` : pd ? pd.text : text,
         lang,
-        outcome: pd ? 'placed_pending' : merged ? 'merged' : 'new_pin',
+        outcome: merged ? 'merged' : 'new_pin',
+        ...(pd ? { after_location: true } : {}),
         kind,
         place_name: placed.place_name,
         count: pin.count,

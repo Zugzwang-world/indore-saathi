@@ -1,7 +1,6 @@
 // Code-only text work: scrubbing personal details, the at-cap rules sorter, language guessing and the fixed lines.
-import type { Kind, Lang } from '../shared/types.js'
+import { KINDS, type Kind, type Lang } from '../shared/types.js'
 import { RULES } from './content.js'
-import { normalize } from './places.js'
 
 /** Phone numbers, emails and long digit runs removed (contract: the scrub step). */
 export function scrub(text: string): { text: string; removed: number } {
@@ -33,19 +32,16 @@ export function guessLang(text: string, sttLanguage?: string | null): Lang {
   return 'en'
 }
 
-/** The at-cap sorter: the kind whose keywords (web/content/rules.json) appear most often, or null when none do. */
+/** The at-cap sorter, exactly as the reference scripts/seed/rules_eval.py: NFC and lower-case the text and every keyword
+ *  (web/content/rules.json); a keyword counts once when it occurs anywhere in the text (plain substring); the kind with
+ *  the most distinct keywords wins; a tie goes to the kind first in KINDS. Null when no keyword occurs ('other'). */
 export function rulesSort(text: string): { kind: Kind; hits: number } | null {
-  const t = ` ${normalize(text)} `
+  const norm = (s: string) => s.normalize('NFC').toLowerCase()
+  const t = norm(text)
   let best: { kind: Kind; hits: number } | null = null
-  for (const [kind, words] of Object.entries(RULES) as [Kind, string[]][]) {
-    let hits = 0
-    for (const w of words ?? []) {
-      const n = normalize(w)
-      if (!n) continue
-      // Latin keywords match whole words; Devanagari ones also inside a longer word (inflections).
-      if (DEVANAGARI.test(n) ? t.includes(n) : t.includes(` ${n} `)) hits++
-    }
-    if (hits > 0 && (!best || hits > best.hits)) best = { kind, hits }
+  for (const kind of KINDS) {
+    const hits = new Set((RULES[kind] ?? []).map(norm).filter((k) => k && t.includes(k))).size
+    if (hits > (best?.hits ?? 0)) best = { kind, hits }
   }
   return best
 }
@@ -72,7 +68,7 @@ export function templateReply(lang: Lang, o: { outcome: string; place?: string; 
     if (lang === 'hinglish') return `Shukriya. ${place} par ab ${o.count} logon ne yeh bataya hai, yeh map par hai.`
     return `Thank you. ${o.count} people have now reported this at ${place}; it is on the map.`
   }
-  if (o.outcome === 'new_pin' || o.outcome === 'placed_pending') {
+  if (o.outcome === 'new_pin') {
     if (lang === 'hi') return `धन्यवाद। आपकी रिपोर्ट ${place} पर नक्शे पर है।`
     if (lang === 'hinglish') return `Shukriya. Aapki report ${place} par map par hai.`
     return `Thank you. Your report is on the map at ${place}.`
