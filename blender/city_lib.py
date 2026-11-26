@@ -326,6 +326,57 @@ def add_roads(mb: MB, roads: list, dx=0.0, dy=0.0, z=0.04, col=None, minor_col=N
         mb.ribbon(line, w, zz, col if w >= 6 else minor_col)
 
 
+def seg_dist(p, a, b) -> float:
+    ax, ay = a
+    bx, by = b
+    dx, dy = bx - ax, by - ay
+    L2 = dx * dx + dy * dy or 1e-9
+    t = max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / L2))
+    return math.hypot(p[0] - ax - dx * t, p[1] - ay - dy * t)
+
+
+def add_trees(mb: MB, buildings: list, roads: list, count: int, seed: int, max_r: float, keep_out=(), lit=None):
+    """Stylised trees (trunk and a rounded crown) on open ground: off the footprints and the roads, outside keep_out
+    rectangles (x0, y0, x1, y1). Indore is a green city; the trees break up the open ground."""
+    R = random.Random(seed)
+    grid = {}
+    for i, b in enumerate(buildings):
+        for x, y in b:
+            grid.setdefault((int(x // 25), int(y // 25)), set()).add(i)
+    rgrid = {}
+    for r in roads:
+        w = ROAD_W.get(r["k"], 0)
+        if not w:
+            continue
+        pts = r["p"]
+        for a, b in zip(pts, pts[1:]):
+            for t in (0.0, 0.5, 1.0):
+                x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+                rgrid.setdefault((int(x // 25), int(y // 25)), []).append((a, b, w))
+    crowns = [lin("#5d8a46"), lin("#4f7c3c"), lin("#6c9a50"), lin("#46703a")]
+    trunk = lin("#6b4a33")
+    n = tries = 0
+    while n < count and tries < count * 40:
+        tries += 1
+        x, y = R.uniform(-max_r, max_r), R.uniform(-max_r, max_r)
+        if math.hypot(x, y) > max_r - 8 or any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in keep_out):
+            continue
+        cell = (int(x // 25), int(y // 25))
+        near = set()
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                near |= grid.get((cell[0] + i, cell[1] + j), set())
+        if any(inside((x, y), offset_poly(buildings[k], 3.0)) for k in near):
+            continue
+        if any(seg_dist((x, y), a, b) < w / 2 + 2.5 for a, b, w in rgrid.get(cell, [])):
+            continue
+        s = R.uniform(0.8, 1.35)
+        mb.cylinder(x, y, 0, 2.4 * s, 0.22 * s, trunk, seg=6, lit=lit)
+        mb.dome(x, y, 1.9 * s, 2.6 * s, crowns[R.randrange(len(crowns))], seg=8, rings=3, lit=lit, point=0.25)
+        n += 1
+    return n
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Rajwada
 

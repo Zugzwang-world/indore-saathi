@@ -128,6 +128,18 @@ def build_place(pid: str, a) -> dict:
     # ground and roads (colours are final: the runtime draws them unlit)
     C.add_roads(city, data["roads"], col=C.lin("#8b8780"), minor_col=C.lin("#a9a397"), max_r=R_MAX, z=0.05)
     city.disc(0, 0, R_MAX + 30, 0.0, C.lin("#d6cdbb"), seg=72)
+    polys = [C.clean(b["p"]) for b in data["buildings"]] + [C.clean(outline)]
+    polys = [q for q in polys if len(q) >= 3]
+    if pid == "rajwada":
+        # the garden with Ahilya Bai's statue, north-east of the palace (OSM park way 1526425187, centre about (90, 52))
+        city.prism([(52, 36), (128, 36), (128, 72), (52, 72)], 0.0, 0.08, C.lin("#8fb36a"), lit=C.LIT_WEB)
+        city.cylinder(90, 54, 0.08, 1.6, 1.4, C.lin("#e8dcc4"), seg=10, lit=C.LIT_WEB)  # the statue's plinth
+        city.cylinder(90, 54, 1.6, 3.6, 0.45, C.lin("#7a6a58"), seg=8, lit=C.LIT_WEB)
+        keep = [(-60, 33, 50, 105)]  # the open ground in front of the gate stays open
+    else:
+        keep = [(60, -80, 160, 20)]  # the open ground east of Gate 2, where you arrive
+    nt = C.add_trees(city, polys, data["roads"], 260, seed=31 if pid == "rajwada" else 37, max_r=R_MAX, keep_out=keep, lit=C.LIT_WEB)
+    print(f"{pid}: {nt} trees")
     ob_city = city.build()
     C.assign(ob_city, C.mat_vcol(f"{pid}_city_bake", rough=0.9))  # diffuse while the landmark bakes, unlit after
     print(f"{pid}: {n} buildings ({time.time() - t0:.1f}s)")
@@ -141,7 +153,7 @@ def build_place(pid: str, a) -> dict:
     else:
         g2 = f(P["bcc-gate-2"]["lat"], P["bcc-gate-2"]["lon"])
         info = C.bcc(lm, outline, gate2_pt=g2)
-        spawn = [-40.0, -150.0]
+        spawn = [112.0, -38.0]  # open ground east of Gate 2, nothing tall within 30 m (checked against the footprints)
     ob_lm = lm.build()
     C.assign(ob_lm, C.mat_vcol(f"{pid}_landmark", rough=0.8))
     if info.get("sign"):
