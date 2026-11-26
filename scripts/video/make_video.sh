@@ -28,7 +28,7 @@ while [ $# -gt 0 ]; do
     --root) ROOT="$(cd "$2" && pwd)"; shift 2 ;;
     --work) WORK="$2"; shift 2 ;;
     --name) NAME="$2"; shift 2 ;;
-    --edit|--numbers|--inbox) ARGS+=("$1" "$2"); shift 2 ;;
+    --edit|--numbers|--inbox|--vo) ARGS+=("$1" "$2"); shift 2 ;;
     *) ARGS+=("$1"); shift ;;
   esac
 done

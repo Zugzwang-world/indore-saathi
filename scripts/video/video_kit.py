@@ -15,6 +15,7 @@ Flags for docs and plan:
     --numbers FILE {"KEY": "value"} for the {{KEY}} placeholders, repeatable, later files win (default: ROOT/web/content/numbers.json,
                    the benchmark's one source of numbers, then ROOT/docs/deck/facts.json; each optional)
     --inbox DIR    where the founder's clips and voice memo land (default ROOT/inbox)
+    --vo DIR       made voice-over, VO_<shot>.mp3 per shot, from scripts/video/make_vo.py (default WORK/vo; read as well as the inbox)
     --work DIR     output folder (default ROOT/out/video)
 
 `docs` writes what the founder reads (script.md, shot_list.md) and captions.srt, with every {{KEY}}
@@ -67,6 +68,7 @@ class Ctx:
     edit: Path
     numbers: list[Path]
     inbox: Path
+    vo: Path
     work: Path
     video_docs: Path
 
@@ -373,7 +375,9 @@ def match_inbox(shots: list[dict], work: Path) -> tuple[dict[str, Path], dict[st
     shot, the latest recording winning if there are several. Unnamed clips fill the unnamed camera
     shots in recording order, and unnamed audio the voice-over lines; a mismatch in count stops
     with a list of the files rather than guess. Stills, documents and anything under 2 s are skipped."""
-    files = sorted(p for p in Ctx.inbox.glob("*") if p.is_file() and not p.name.startswith(".")
+    # The inbox (the founder's drops) and the made voice-over (scripts/video/make_vo.py writes VO_<shot>.mp3 to Ctx.vo).
+    folders = [Ctx.inbox] + ([Ctx.vo] if Ctx.vo.is_dir() and Ctx.vo != Ctx.inbox else [])
+    files = sorted(p for d in folders for p in d.glob("*") if p.is_file() and not p.name.startswith(".")
                    and p.suffix.lower() in VIDEO_EXT | AUDIO_EXT)  # fmt: skip
     cam_ids = [s["id"] for s in shots if s["kind"] in CAMERA_KINDS]
     vo_ids = [s["id"] for s in shots if s["kind"] in VO_KINDS and s.get("say") and not placeholders_in(s["say"])]
@@ -432,7 +436,7 @@ def cmd_plan(placeholders: bool) -> None:
             else:
                 print(f"plan: leaving out {s['id']}: {', '.join(missing)} not filled yet")
         shots = kept
-    clips, vos = ({}, {}) if placeholders or not Ctx.inbox.is_dir() else match_inbox(shots, work)
+    clips, vos = ({}, {}) if placeholders or not (Ctx.inbox.is_dir() or Ctx.vo.is_dir()) else match_inbox(shots, work)
     rows = []
     for i, s in enumerate(shots, 1):
         sid, dur = s["id"], float(s["seconds"])
@@ -444,6 +448,11 @@ def cmd_plan(placeholders: bool) -> None:
             if sid in clips:
                 info = probe(clips[sid])
                 video, is_image, own_audio, dur = str(clips[sid]), 0, int(info["audio"]), info["duration"]
+            elif s.get("slot"):  # a marked slot for a clip that is still to come: a card, no captions, its own length
+                slot = s["slot"]
+                video = str(work / f"slot_{sid}.png")
+                draw_card({"title": slot["title"], "subtitle": slot.get("subtitle", "")}, Path(video), slate=slot.get("label", "SLOT"))
+                dur, s["say"] = float(slot.get("seconds", dur)), ""
             else:
                 video = str(work / f"slate_{sid}.png")
                 draw_card({"title": f"{sid}: on camera", "subtitle": s.get("framing", "")}, Path(video), slate="PLACEHOLDER")
@@ -487,6 +496,7 @@ def main() -> None:
         p.add_argument("--edit")
         p.add_argument("--numbers", action="append")
         p.add_argument("--inbox")
+        p.add_argument("--vo")
         p.add_argument("--work")
         if name == "plan":
             p.add_argument("--placeholders", action="store_true", help="ignore the inbox, use slates")
@@ -504,6 +514,7 @@ def main() -> None:
     Ctx.numbers = [Path(n) for n in a.numbers] if a.numbers else [Ctx.root / "web/content/numbers.json", Ctx.root / "docs/deck/facts.json"]
     Ctx.inbox = Path(a.inbox) if a.inbox else Ctx.root / "inbox"
     Ctx.work = Path(a.work) if a.work else Ctx.root / "out/video"
+    Ctx.vo = Path(a.vo) if a.vo else Ctx.work / "vo"
     Ctx.video_docs = Ctx.edit.parent
     if not shutil.which("ffprobe") or not shutil.which("ffmpeg"):
         sys.exit("video_kit: needs ffmpeg and ffprobe on PATH (machine/check.sh)")
