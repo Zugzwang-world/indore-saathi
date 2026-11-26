@@ -4,6 +4,8 @@ For the presenter. Written on 26 Nov 2026 from B4 part A item 7, B3 item 2e and 
 
 The product is at https://indore-saathi.vercel.app. The judges' tour is `/tour`. The presenter's page is `/presenter`. The fallback video is `~/Desktop/indore-saathi-demo.mp4`.
 
+The fallback video is the product recorded from production: about two minutes, narrated in Saathi's voice, with captions, in the same order as the tour (the map's fly-over, a Hindi voice note and the merge, the official's close, the city's memory, under the hood, then the end card). It has one marked slot for the founder's WhatsApp-on-a-real-phone clip; if it still shows the slot card on the day, say so in one sentence and move on. Its title cards are AI-generated pictures, labelled so. To remake it: `uv run scripts/video/capture.py segments`, then `scripts/video/make_video.sh`, then copy `out/video/demo.mp4` to the Desktop (only before the freeze on 30 Nov).
+
 This file is written by hand and holds no measured numbers. When you need one (time to pin, first audio, accuracy, cost), read it off the tour's last chapter: it shows the numbers with their date and the number of test notes. Never quote one from memory.
 
 ## The five steps (before the judges arrive)

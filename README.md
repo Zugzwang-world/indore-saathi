@@ -178,7 +178,53 @@ The full path, 14 lines each saying what must be visible, is in [docs/thinking-p
 | Right decision to publish or hold | 100 percent |
 | Cost per report (transcription, Claude and voice) | 0.0132 USD |
 
+**Estimated implementation cost.** The cost per report is measured: the change in the app's own spend ledger over the run, divided by the notes. For a month we **assume** 100,000 reports for a city of Indore's size; that volume is an assumption, not a measurement. At that volume the figure is about 1,320 USD a month, or about 1,22,100 INR at 92.4799 INR to the dollar (the RBI reference rate of 26 Nov 2026, from the Mumbai Stock Exchange's archive, read 27 Nov 2026). It **includes** transcription (ElevenLabs Scribe), Claude Sonnet 5.5 and the spoken voice (ElevenLabs). It **leaves out** hosting and the store, which run on free plans, WhatsApp messages beyond Meta's free tier, and the people who run it. `uv run scripts/deck/cost.py` works these figures out of `numbers.json`, so nothing is calculated by hand.
+
 The seed data behind the demo, all simulated: 52 Indore places, 126 background reports across the city, and 68 reports from the past event, of which 23 are garbage reports at the food court after 22:00. That last count is what the memory's plan rests on.
+
+## Snapshots
+
+Screenshots of the live production site, taken on 27 November 2026 by `uv run scripts/video/capture.py shots` in the demo room right after a reset: a Hindi voice note, three typed notes from three more people, then the officials' steps. Pins drawn hollow are simulated. The deck's snapshot slide is made from the same files.
+
+**The live map: one pin per problem.** After four people reported the bins at the food court, the map shows one pin with the count 4.
+
+![The live map, flown to the merged pin at the food court](docs/deck/shots/snap-map.jpg)
+
+**The Saathi chat: a Hindi voice note.** It is transcribed, sorted, placed and answered in Hindi, with a spoken reply and a card for the pin.
+
+![The Saathi chat after a Hindi voice note: the pin card and the Hindi reply](docs/deck/shots/snap-chat.jpg)
+
+**The merge, in the judges' tour (chapter 3).** Three more notes in Hindi, English and Hinglish join the same pin: the count goes 1, 2, 3, 4.
+
+![The tour's chapter 3: four reports, one pin](docs/deck/shots/snap-merge-tour.jpg)
+
+**Officials: assign, and ask.** "What is urgent near the venue?" is answered from tools over the stored reports, with the tool call shown.
+
+![The officials' dashboard with the merged pin assigned and the answer to what is urgent](docs/deck/shots/snap-official.jpg)
+
+**Officials: closed as fixed, with a photo.** Every reporter is told; the photo goes to officials only, never to the public map. The photo here is a sample made with AI for the demo, and the page says so.
+
+![The officials' dashboard after the pin is closed as fixed](docs/deck/shots/snap-official-fixed.jpg)
+
+**The reporter's chat shows Fixed.** The notice comes in the reporter's own language, with the official's photo.
+
+![The reporter's chat with the notice Fixed and the photo](docs/deck/shots/snap-chat-fixed.jpg)
+
+**The city remembers: the replay, then the plan.** The last event's simulated reports replay in time order; the plan for the next event appears unasked, each line with the count it rests on.
+
+![The memory page during the replay](docs/deck/shots/snap-memory-replay.jpg)
+
+![The memory page with the plan](docs/deck/shots/snap-memory.jpg)
+
+**Under the hood.** Every step of the last turn with its model, effort and milliseconds.
+
+![The under-the-hood page with the trace of a Hindi voice note](docs/deck/shots/snap-how.jpg)
+
+**The judges' tour.** Chapter 1 states the problem; chapter 6 shows the trace and the measured numbers.
+
+![The tour's first chapter](docs/deck/shots/snap-tour-1.jpg)
+
+![The tour's last chapter, under the hood](docs/deck/shots/snap-tour-6.jpg)
 
 ## Honest notes
 
@@ -189,6 +235,7 @@ The seed data behind the demo, all simulated: 52 Indore places, 126 background r
 - **WhatsApp runs on Meta's test number.** It works for numbers added by hand, so judges use the Saathi chat in the browser, which is our own design and talks to the same assistant core. In the demo video, WhatsApp runs on the builder's phone.
 - **Places come from a short list.** A place outside our list of Indore places or a casual name the geocoder cannot find makes the assistant ask for a location pin.
 - **Spend is capped.** Past the daily cap a typed report still becomes a pin, but the reply is a short notice and there is no voice.
+- **Some pictures are AI-generated.** The deck cover and the demo video's title cards use pictures made with FLUX.3 (through fal) from prompts we wrote, with no real people and no logos in them; they are labelled "AI-generated image" wherever they appear (`docs/deck/art/art.json` has the model, the prompts and the price). The sample photos used to close a pin in the demo are AI-generated too, and the dashboard says so. Every other picture, the screenshots and the screen recordings, is of the live site.
 - **It is a prototype.** There are no logins, no production hardening and no unit-test suite. The checks are the benchmark and the walk through DEMO.md on the live site.
 - **The challenge wording is paraphrased** until the organisers' exact text is confirmed.
 
@@ -209,9 +256,14 @@ The keys are read from `.env` (never committed; `.env.example` lists the names):
 ```sh
 uv run scripts/seed/seed_city.py       # reseed the public city room from web/content/seed/ (needs CITY_RESET_KEY)
 uv run scripts/bench/run.py            # run the benchmark, write web/content/numbers.json
+uv run scripts/deck/cost.py            # derive the monthly cost keys in numbers.json (rerun after every benchmark)
 uv run scripts/deck/fill.py            # write README.md and docs/submission.md from their templates
 uv run scripts/deck/check_form.py      # check the form fields against their character limits
 uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --content docs/deck/deck.yaml --out out/deck/deck.pptx
+uv run scripts/video/make_vo.py            # the demo video's narration, through the spend ledger
+uv run scripts/video/capture.py shots      # screenshots of production in room demo (resets it first and last)
+uv run scripts/video/capture.py segments   # the video's screen segments, from a fresh tour sandbox on production
+scripts/video/make_video.sh                # out/video/demo.mp4, with captions and the slot for the phone clip
 ```
 
 ## Repo map

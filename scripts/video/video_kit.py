@@ -15,6 +15,7 @@ Flags for docs and plan:
     --numbers FILE {"KEY": "value"} for the {{KEY}} placeholders, repeatable, later files win (default: ROOT/web/content/numbers.json,
                    the benchmark's one source of numbers, then ROOT/docs/deck/facts.json; each optional)
     --inbox DIR    where the founder's clips and voice memo land (default ROOT/inbox)
+    --vo DIR       made voice-over, VO_<shot>.mp3 per shot, from scripts/video/make_vo.py (default WORK/vo; read as well as the inbox)
     --work DIR     output folder (default ROOT/out/video)
 
 `docs` writes what the founder reads (script.md, shot_list.md) and captions.srt, with every {{KEY}}
@@ -67,6 +68,7 @@ class Ctx:
     edit: Path
     numbers: list[Path]
     inbox: Path
+    vo: Path
     work: Path
     video_docs: Path
 
@@ -302,7 +304,18 @@ def draw_card(card: dict, out: Path, slate: str | None = None) -> None:
     fg = hex_rgb(card.get("fg"), (255, 255, 255))
     accent = hex_rgb(card.get("accent"), (220, 131, 53))
     img = Image.new("RGB", (W, H), bg)
+    if card.get("image"):  # a picture behind the card, shaded toward bg so the words stay readable; shade: [left, right] 0..1
+        pic = Image.open(Ctx.root / card["image"]).convert("RGB")
+        k = max(W / pic.width, H / pic.height)
+        pic = pic.resize((round(pic.width * k), round(pic.height * k)), Image.LANCZOS)
+        pic = pic.crop(((pic.width - W) // 2, (pic.height - H) // 2, (pic.width - W) // 2 + W, (pic.height - H) // 2 + H))
+        lo, hi = (card.get("shade") or [0.85, 0.25])[:2]
+        row = Image.new("L", (W, 1))
+        row.putdata([round(255 * (lo + (hi - lo) * x / (W - 1))) for x in range(W)])
+        img = Image.composite(img, pic, row.resize((W, H)))
     d = ImageDraw.Draw(img)
+    if card.get("image"):
+        d.text((W - 78, H - 62), card.get("image_label", "AI-generated image"), font=font(28, REGULAR), fill=(214, 216, 224), anchor="rs")
     d.rectangle((0, H - 22, W, H), fill=accent)
     y = 330 if card.get("lines") else 400
     title = card.get("title", "")
@@ -327,7 +340,7 @@ def draw_card(card: dict, out: Path, slate: str | None = None) -> None:
         d.text((164, y), line, font=font(44, REGULAR), fill=fg)
         y += 66
     if card.get("foot") and not slate:
-        d.text((164, H - 120), card["foot"], font=font(32, REGULAR), fill=tuple(min(255, c + 90) for c in bg))
+        d.text((164, H - 120), card["foot"], font=font(32, REGULAR), fill=(214, 216, 224) if card.get("image") else tuple(min(255, c + 90) for c in bg))
     if slate:
         d.rounded_rectangle((150, 150, 690, 220), radius=12, fill=(217, 59, 0))
         d.text((172, 160), slate, font=font(40, DEMI), fill=(255, 255, 255))
@@ -373,7 +386,9 @@ def match_inbox(shots: list[dict], work: Path) -> tuple[dict[str, Path], dict[st
     shot, the latest recording winning if there are several. Unnamed clips fill the unnamed camera
     shots in recording order, and unnamed audio the voice-over lines; a mismatch in count stops
     with a list of the files rather than guess. Stills, documents and anything under 2 s are skipped."""
-    files = sorted(p for p in Ctx.inbox.glob("*") if p.is_file() and not p.name.startswith(".")
+    # The inbox (the founder's drops) and the made voice-over (scripts/video/make_vo.py writes VO_<shot>.mp3 to Ctx.vo).
+    folders = [Ctx.inbox] + ([Ctx.vo] if Ctx.vo.is_dir() and Ctx.vo != Ctx.inbox else [])
+    files = sorted(p for d in folders for p in d.glob("*") if p.is_file() and not p.name.startswith(".")
                    and p.suffix.lower() in VIDEO_EXT | AUDIO_EXT)  # fmt: skip
     cam_ids = [s["id"] for s in shots if s["kind"] in CAMERA_KINDS]
     vo_ids = [s["id"] for s in shots if s["kind"] in VO_KINDS and s.get("say") and not placeholders_in(s["say"])]
@@ -432,7 +447,7 @@ def cmd_plan(placeholders: bool) -> None:
             else:
                 print(f"plan: leaving out {s['id']}: {', '.join(missing)} not filled yet")
         shots = kept
-    clips, vos = ({}, {}) if placeholders or not Ctx.inbox.is_dir() else match_inbox(shots, work)
+    clips, vos = ({}, {}) if placeholders or not (Ctx.inbox.is_dir() or Ctx.vo.is_dir()) else match_inbox(shots, work)
     rows = []
     for i, s in enumerate(shots, 1):
         sid, dur = s["id"], float(s["seconds"])
@@ -444,6 +459,11 @@ def cmd_plan(placeholders: bool) -> None:
             if sid in clips:
                 info = probe(clips[sid])
                 video, is_image, own_audio, dur = str(clips[sid]), 0, int(info["audio"]), info["duration"]
+            elif s.get("slot"):  # a marked slot for a clip that is still to come: a card, no captions, its own length
+                slot = s["slot"]
+                video = str(work / f"slot_{sid}.png")
+                draw_card({"title": slot["title"], "subtitle": slot.get("subtitle", ""), "image": slot.get("image"), "shade": slot.get("shade")}, Path(video), slate=slot.get("label", "SLOT"))
+                dur, s["say"] = float(slot.get("seconds", dur)), ""
             else:
                 video = str(work / f"slate_{sid}.png")
                 draw_card({"title": f"{sid}: on camera", "subtitle": s.get("framing", "")}, Path(video), slate="PLACEHOLDER")
@@ -487,6 +507,7 @@ def main() -> None:
         p.add_argument("--edit")
         p.add_argument("--numbers", action="append")
         p.add_argument("--inbox")
+        p.add_argument("--vo")
         p.add_argument("--work")
         if name == "plan":
             p.add_argument("--placeholders", action="store_true", help="ignore the inbox, use slates")
@@ -504,6 +525,7 @@ def main() -> None:
     Ctx.numbers = [Path(n) for n in a.numbers] if a.numbers else [Ctx.root / "web/content/numbers.json", Ctx.root / "docs/deck/facts.json"]
     Ctx.inbox = Path(a.inbox) if a.inbox else Ctx.root / "inbox"
     Ctx.work = Path(a.work) if a.work else Ctx.root / "out/video"
+    Ctx.vo = Path(a.vo) if a.vo else Ctx.work / "vo"
     Ctx.video_docs = Ctx.edit.parent
     if not shutil.which("ffprobe") or not shutil.which("ffmpeg"):
         sys.exit("video_kit: needs ffmpeg and ffprobe on PATH (machine/check.sh)")

@@ -20,6 +20,8 @@ slides:
       "Google Shape;55;p13": "Team Name : Indore 2036"
       "Google Shape;57;p13": "Team Leader Name : {{TEAM_LEADER}}"
       "Google Shape;56;p13": "Problem Statement : Private complaint chats give the city no shared picture"
+    images:
+      - {src: docs/deck/art/rajwada-cover.jpg, at: [7.25, 3.45, 2.45, 1.25], caption: "AI-generated image: Rajwada at dusk"}
     notes: "Open with the problem, not the product. Indore Saathi: one voice assistant for every citizen of Indore, a live shared map, a closed loop with officials, and a memory."
 
   # 2. Brief about the Prototype
@@ -130,12 +132,34 @@ slides:
       - {type: box, at: [3.35, 4.92, 0.9, 0.24], text: "A person", fill: "FFFFFF", line: "000000", size: 7.5}
     notes: "Merging, placing and counting are code. The AI sorts, words and answers."
 
-  # 6. Wireframes / mock diagrams (optional)
+  # 6. Wireframes / mock diagrams (optional): the three main screens at phone size (390 x 844), made by scripts/video/capture.py shots
   - base: 6
     images:
-      - {src: out/shots/wireframe-map.png, at: [0.4, 1.5, 3.0, 3.85], caption: "Live city map"}
-      - {src: out/shots/wireframe-chat.png, at: [3.5, 1.5, 3.0, 3.85], caption: "Saathi chat"}
-      - {src: out/shots/wireframe-official.png, at: [6.6, 1.5, 3.0, 3.85], caption: "Officials' dashboard"}
+      - {src: out/shots/wireframe-map.png, at: [0.35, 1.45, 1.8, 4.0], caption: "Live city map"}
+      - {src: out/shots/wireframe-chat.png, at: [3.5, 1.45, 1.8, 4.0], caption: "Saathi chat"}
+      - {src: out/shots/wireframe-official.png, at: [6.65, 1.45, 1.8, 4.0], caption: "Officials' dashboard"}
+    boxes:
+      - at: [2.2, 1.6, 1.25, 3.5]
+        size: 8
+        lines:
+          - "# One shared map"
+          - "- One pin per problem, with the count of people who reported it"
+          - "- Colour by kind; filters"
+          - "- Hollow pins are simulated"
+      - at: [5.35, 1.6, 1.25, 3.5]
+        size: 8
+        lines:
+          - "# Talk or type"
+          - "- Hold to talk, or type, in Hindi, English or Hinglish"
+          - "- Spoken reply in the same language"
+          - "- The thread shows Fixed when an official closes it"
+      - at: [8.5, 1.6, 1.15, 3.5]
+        size: 8
+        lines:
+          - "# For officials"
+          - "- Queue, the merged pin first"
+          - "- Assign, close with a photo"
+          - "- Ask what is urgent; the tool calls are shown"
 
   # 7. Architecture diagram
   - base: 7
@@ -192,17 +216,19 @@ slides:
           - "# Built with"
           - "- Claude Code: a coordinator and builder agents, each on its own git branch."
 
-  # 9. Estimated implementation cost (optional)
+  # 9. Estimated implementation cost (optional). Every figure is a key: scripts/deck/cost.py derives the monthly ones from the
+  # measured cost per report (run it again after every benchmark).
   - base: 9
     boxes:
-      - at: [0.4, 1.5, 9.2, 3.85]
-        size: 10.5
+      - at: [0.4, 1.45, 9.2, 3.95]
+        size: 10
         lines:
-          - "- **Cost per report:** {{COST_PER_REPORT_USD}} USD for transcription, Claude and voice together, measured on {{BENCH_N}} test notes on {{BENCH_DATE}}."
-          - "- **Spend caps in code:** Anthropic 3 USD a day and 30 USD in all; ElevenLabs 1 USD a day and 10 USD in all. At a cap a typed report still makes a pin and the reply says so."
-          - "- **Hosting and store:** Vercel Hobby and one borrowed Supabase table, both on free plans. Map tiles from OpenFreeMap need no key."
+          - "- **Cost per report: {{COST_PER_REPORT_USD}} USD**, measured: the change in the app's own spend ledger over the run of {{BENCH_N}} test notes on {{BENCH_DATE}}, divided by the notes."
+          - "- **A city's month, an assumption:** at {{COST_VOLUME_REPORTS_PER_MONTH}} reports a month, which we assume for a city of Indore's size, the figure is about **{{COST_MONTHLY_USD}} USD**, or about **{{COST_MONTHLY_INR}} INR** at {{COST_USD_INR_RATE}} INR to the dollar (the RBI reference rate of {{COST_USD_INR_RATE_DATE}}, from the Mumbai Stock Exchange's archive, read 27 Nov 2026). The volume is not measured."
+          - "- **What the figure includes:** transcription (ElevenLabs Scribe), understanding and wording (Claude Sonnet 5.5) and the spoken reply (ElevenLabs Eleven v4 Turbo). **What it leaves out:** hosting and the store, which run on free plans (Vercel Hobby, one borrowed Supabase table, OpenFreeMap tiles with no key); WhatsApp messages beyond the free tier; and the people who run it."
           - "- **WhatsApp:** Meta gives each business number 1,000 free service messages a month, and keeps service messages free beyond that for eligible government and non-profit accounts until 31 December 2027 (Meta, WhatsApp pricing page, read 26 Nov 2026)."
-          - "- This is the prototype's running cost, not a quote for a city rollout."
+          - "- **Spend caps in code:** Anthropic 3 USD a day and 30 USD in all; ElevenLabs 1 USD a day and 10 USD in all. At a cap a typed report still makes a pin and the reply says so."
+          - "- This is the prototype's running cost scaled by an assumed volume, not a quote for a city rollout."
 
   # 10. Snapshots of the prototype
   - base: 10
@@ -248,7 +274,7 @@ slides:
   - base: 12
     boxes:
       - at: [0.4, 1.5, 4.5, 3.85]
-        size: 11
+        size: 10
         lines:
           - "# Honest notes"
           - "- Seeded background reports are simulated and labelled so, in the data and on the map."
@@ -256,8 +282,9 @@ slides:
           - "- The {{BENCH_N}} benchmark notes are spoken by synthetic ElevenLabs voices and transcribed by ElevenLabs Scribe: a best case for transcription."
           - "- The store is one table borrowed in an existing Supabase project; the demo has spend caps."
           - "- WhatsApp runs on Meta's test number for the builder's phone. Judges use the browser chat, and the whole demo works with WhatsApp off."
+          - "- The deck cover and the video's title cards are AI-generated pictures (FLUX.3 through fal), labelled so; no real people or logos."
       - at: [5.1, 1.5, 4.55, 3.85]
-        size: 11
+        size: 10
         lines:
           - "# Future development (planned, not built)"
           - "- Demo Day on 14 Dec, only if we reach the top 10: WhatsApp for a judge's own number, a QR code in the room, officials on WhatsApp, 3D scenes of Rajwada and the venue."
