@@ -7,12 +7,18 @@ const MapPage = lazy(() => import('./pages/MapPage'))
 const ChatPage = lazy(() => import('./pages/ChatPage'))
 const HowPage = lazy(() => import('./pages/HowPage'))
 const PresenterPage = lazy(() => import('./pages/PresenterPage'))
+const OfficialPage = lazy(() => import('./pages/OfficialPage'))
+const MemoryPage = lazy(() => import('./pages/MemoryPage'))
+const TourPage = lazy(() => import('./pages/TourPage'))
 
 const TITLES: Record<string, string> = {
   '/': 'Indore Saathi: the live city map',
   '/chat': 'Talk to Saathi',
   '/how': 'Under the hood: Indore Saathi',
   '/presenter': 'Presenter: Indore Saathi',
+  '/official': 'Officials: Indore Saathi',
+  '/memory': 'The city remembers: Indore Saathi',
+  '/tour': 'The judges\u2019 tour: Indore Saathi',
 }
 
 function NotFound() {
@@ -40,6 +46,9 @@ export default function App() {
     case '/chat': page = <ChatPage />; break
     case '/how': page = <HowPage />; break
     case '/presenter': page = <PresenterPage />; break
+    case '/official': page = <OfficialPage />; break
+    case '/memory': page = <MemoryPage />; break
+    case '/tour': page = <TourPage />; break
     default: page = <NotFound />
   }
   return <Suspense fallback={<div className="page-loading">Loading Saathi…</div>}>{page}</Suspense>

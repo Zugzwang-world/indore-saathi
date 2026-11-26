@@ -10,13 +10,13 @@ import { fixturePins, fixtureTrace, fixtureTurn } from '../../shared/fixtures'
 export type Source = 'live' | 'fixture'
 
 const q = encodeURIComponent
-const forceMock = () => new URLSearchParams(location.search).get('mock') === '1'
+export const forceMock = () => new URLSearchParams(location.search).get('mock') === '1'
 
 /** The route is not there (404 or 405 without a JSON body, or HTML from the dev server's page fallback). */
-class Missing extends Error {}
+export class Missing extends Error {}
 const liveSeen: Record<string, boolean> = {}
 
-async function fetchJSON<T>(route: string, url: string, init?: RequestInit): Promise<T> {
+export async function fetchJSON<T>(route: string, url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init)
   const json = (r.headers.get('content-type') ?? '').includes('json')
   if (!json && (r.ok || r.status === 404 || r.status === 405)) {
@@ -29,7 +29,7 @@ async function fetchJSON<T>(route: string, url: string, init?: RequestInit): Pro
   return body
 }
 
-async function withFallback<T>(route: string, live: () => Promise<T>, fixture: () => T): Promise<{ data: T; source: Source }> {
+export async function withFallback<T>(route: string, live: () => Promise<T>, fixture: () => T): Promise<{ data: T; source: Source }> {
   if (!forceMock()) {
     try {
       return { data: await live(), source: 'live' }

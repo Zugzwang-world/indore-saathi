@@ -45,7 +45,7 @@ Dependencies are in `web/package.json` already (`@anthropic-ai/sdk`, `maplibre-g
 
 ## Routes
 
-Functions run in Mumbai (`bom1`, `web/vercel.json`), next to the Supabase project in ap-south-1. All JSON unless noted; every route validates `room` with `ROOM_RE` and answers CORS like `web/api/state.ts`. Public GETs carry `Cache-Control: public, max-age=0, s-maxage=2`.
+Functions run in Mumbai (`bom1`, `web/vercel.json`), next to the Supabase project in ap-south-1. **Writes on room `city`** (official actions, memory accept) are refused unless the request carries `x-reset-key`; the UI shows `city` read-only with "Use the demo room to act" (B2 item 1). All JSON unless noted; every route validates `room` with `ROOM_RE` and answers CORS like `web/api/state.ts`. Public GETs carry `Cache-Control: public, max-age=0, s-maxage=2`.
 
 | Route | Phase | In | Out |
 | --- | --- | --- | --- |
@@ -57,11 +57,12 @@ Functions run in Mumbai (`bom1`, `web/vercel.json`), next to the Supabase projec
 | `GET /api/turn` | 1 | | warms the function (the chat may call it when it opens); no paid calls |
 | `GET /api/official/queue?room=` | 2 | | `QueueResponse` |
 | `GET /api/official/photo?room=&id=` | 2 | a report id or `close:<pin id>` | the image (officials' dashboard only) |
-| `POST /api/official/action` | 2 | `{ room, pin_id, action: 'assign' or 'close', team?, note?, photo? (data URL) }` | `ActionResponse`; every reporter of the pin gets a `notice` in their thread |
+| `POST /api/official/action` | 2 | `ActionRequest`: assign takes `team` (default `DEFAULT_TEAM[kind]`); close requires `photo` (a data URL resized in the browser to 1280 px, at most 1.5 MB) and takes an optional `note` | `ActionResponse`; every reporter of the pin gets a `notice` in their thread (and on WhatsApp inside the 24-hour window); `notified` counts deliveries |
 | `POST /api/official/ask` | 2 | `{ room, question }` | `AskResponse` (Claude with tools over the room's reports; counts come from the tools) |
 | `GET /api/memory?room=` | 2 | | `MemoryResponse` |
 | `POST /api/memory/accept` | 2 | `{ room, plan_id }` | `{ plan }` |
-| `GET, POST /api/whatsapp` | 2 | Meta webhook (verify, then messages) | 200 at once; work continues after the reply |
+| `GET, POST /api/whatsapp` | 2 | Meta webhook: GET is the verify handshake (`hub.mode`, `hub.verify_token` = `WHATSAPP_VERIFY_TOKEN`, `hub.challenge`); POST is messages | 200 at once; work continues after the reply (`waitUntil` from `@vercel/functions`) |
+| `GET /api/wa-outbox?limit=20` | 2 | | `OutboxResponse`, newest first, for `/presenter` |
 | `GET /api/state`, `POST /api/state` | done | see the file | generic demo state |
 | `api/keepalive` | done | private schedule, daily 09:00 IST | |
 
@@ -89,6 +90,24 @@ Only pins with status open or assigned, in the same room. A report after a close
 3. Nominatim: `format=jsonv2`, `viewbox=75.70,22.85,76.00,22.60`, `bounded=1`, `countrycodes=in`, at most 1 request a second, a generic User-Agent (`IndoreSaathi/0.1 (hackathon prototype)`, no personal details), results cached in room `_cache` as `geo:<sha1 of the normalised words>`.
 4. None: emit `ask_pin` ("Where is this? Share your location, or name a landmark nearby.") and keep the report as `pending:<user>` in the room; the user's next turn with a pin or a place completes it.
 
+## Officials (B2 item 1)
+
+- Queue order: open and assigned pins first, then pins closed in the last 24 hours; within that, urgency high first, then count, then `last_at`. Each pin carries its reports (original text and language, channel, time, `has_photo`); simulated pins are included and marked.
+- Teams: `TEAMS` and `DEFAULT_TEAM` in `web/shared/types.ts`. Notices in the reporter's language from `web/content/notices.json` (Data lane: English and Hindi): safety assigned "A patrol is on the way."; other kinds "<Team> has been assigned to your report."; close "Fixed", plus the note, with the close photo as `image_url`.
+- `POST /api/official/ask`: Sonnet 5.5 at `high`, strict tools, `tool_choice` auto: `list_pins { kind?, status?, near_place_id?, radius_m?, since_hours? }`, `count_reports { kind?, place_id?, near_place_id?, radius_m?, after_hour_ist?, event_id? }`, `get_pin { id }`, run in code over the room. Every number in the answer must appear in a tool result; otherwise retry once, then return the tool results as a plain list.
+
+## Memory (B2 item 2)
+
+Hours are counted in Asia/Kolkata. The rules live in one file, `web/server/memory/rules.ts`; each item's `basis` quotes its rule word for word; signals under 3 reports are ignored. garbage: 1 sweeper per 6 reports, rounded up, from the start hour of the busiest 2-hour window; safety: 3 or more reports, lights checked before the start plus 1 patrol from the first report's hour; crowd: 1 volunteer per 5 reports, rounded up, from the peak hour. The seed gives 4 sweepers at the food court from 22:00, lights and 1 patrol on the parking road, 2 volunteers at Gate 2. The wording (Sonnet 5.5, `high`, input only `{ past, next, counts, items }`, numerals only) is checked in code: every digit run must appear in the counts, the items or the event dates and times (Devanagari digits normalised), number words in English one to twenty and Hindi एक to बीस fail; on a fail retry once, then the plain template. Trace step `plan`. The plan is computed on the first request after a reset and stored as `plan:<id>`.
+
+## WhatsApp (B2 item 3)
+
+The adapter (`web/api/whatsapp.ts`, `web/server/whatsapp/`) maps a message to a turn and the turn's events to messages; no assistant logic lives in it. User id `wa-` + 10 hex of a salted hash of the number; `_wa/<user>` holds `{ phone, last_inbound_at }`; `_wa/seen:<message id>` dedupes deliveries; the room comes from `_config/whatsapp_room` (default `city`). Replies: at once "मिल गया! इसे मैप पर लगा रहे हैं। Got it, placing it on the map.", then the core's reply as text, then as an OGG Opus voice note when the inbound was audio. Notices go out only inside the 24-hour window, never as templates. Dry-run mode (no `WHATSAPP_TOKEN`, or `WHATSAPP_DRY_RUN=1`): every outbound call is recorded as `_wa/outbox:<id>` (`WaOutboxEntry`) instead of sent. Other modules send through `web/server/whatsapp/send.ts`.
+
+## The voice guide (B3 item 2a)
+
+"Rajwada ke baare mein batao" or "Tell me about Rajwada": understand returns not-a-report with intent `place_story` and the `place_id`; the reply speaks the place's `story_en` or `story_hi` from `places.json` as written (trace step `reply` with `detail.source: 'content'`). The AI never writes history.
+
 ## Storage (`shared_state`: room, key, value)
 
 | Room | Key | Value |
@@ -103,8 +122,8 @@ Only pins with status open or assigned, in the same room. A report after a close
 | a room | `turns:<yyyy-mm-dd>` | a count, for the per-room daily limit |
 | `_spend` | `<provider>:<yyyy-mm-dd>`, `<provider>:total` | USD spent (estimated from usage and the price table) |
 | `_cache` | `geo:<sha1>` | a geocoder answer |
-| `_config` | `whatsapp_room` | the room WhatsApp reports land in (default `city`; `/presenter` can switch it to `demo`) |
-| `_wa` | `<user>` | `{ phone, last_inbound_at }` (server only, for replies and notices inside the 24-hour window) |
+| `_config` | `whatsapp_room`, `last_keepalive` | the room WhatsApp reports land in (default `city`; `/presenter` switches it to `demo`); the keep-alive's last run |
+| `_wa` | `<user>`, `seen:<message id>`, `outbox:<id>` | `{ phone, last_inbound_at }` (server only); dedupe marks; recorded outbound calls (`WaOutboxEntry`) |
 
 Ids: `p_` / `r_` / `m_` + 8 lowercase letters or digits. Times: ISO 8601 UTC. The server lists a room by key prefix (PostgREST `key=like.pin:*`).
 
@@ -127,7 +146,7 @@ Checked before every paid call; recorded after it from the response's usage. At 
   "reports": [ { "id": "r_s0001", "at": "...", "lang": "hi", "text": "...", "kind": "garbage", "place_id": "bcc-food-court", "urgency": "normal", "event_id": "e_past", "status": "closed" } ] }
 ```
 
-`POST /api/reset` clears the room, shifts every seed date by (today in Asia/Kolkata − `seed_today`) whole days, and builds pins from the seed reports with the same merge code (no AI calls, so it is fast and free). Every seeded pin and report has `simulated: true`, `channel: 'seed'`. The city room is seeded by `scripts/seed/seed_city.py`, which calls `POST /api/reset?room=city` with `x-reset-key` read from `.env` (`CITY_RESET_KEY`, in the keys file and on Vercel).
+`POST /api/reset` clears the room, shifts the dates of `city.json` only by (today in Asia/Kolkata − `seed_today`) whole days, so the background stays recent, while `last-event.json` keeps its real dates (past event 22 Oct 2026, next event 14 Dec 2026; B2 item 0), and builds pins from the seed reports with the same merge code (no AI calls, so it is fast and free). Every seeded pin and report has `simulated: true`, `channel: 'seed'`. The city room is seeded by `scripts/seed/seed_city.py`, which calls `POST /api/reset?room=city` with `x-reset-key` read from `.env` (`CITY_RESET_KEY`, in the keys file and on Vercel).
 
 ## Content files (Data lane)
 

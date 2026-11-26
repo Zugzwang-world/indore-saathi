@@ -101,7 +101,18 @@ export interface ChatMessage {
   kind?: 'heard' | 'reply' | 'ask_pin' | 'notice'
   /** A data: URL (mp3) for a spoken reply, or a /audio/... path. */
   audio_url?: string
+  /** The official's close photo only (a data: URL or a /samples/... path), shown in the reporter's own thread as proof it
+   *  was fixed. Citizens' photos never appear here, and no photo is ever on /api/map (B2 item 1). */
+  image_url?: string
   pin_id?: string
+}
+
+/** Officials' teams (B2 item 1). The default team for a kind is DEFAULT_TEAM[kind]. */
+export type Team = 'Sanitation' | 'Streetlights' | 'Police patrol' | 'Water' | 'Roads' | 'Event operations'
+export const TEAMS: Team[] = ['Sanitation', 'Streetlights', 'Police patrol', 'Water', 'Roads', 'Event operations']
+export const DEFAULT_TEAM: Record<Kind, Team> = {
+  garbage: 'Sanitation', safety: 'Police patrol', water: 'Water', road: 'Roads',
+  crowd: 'Event operations', event: 'Event operations', place: 'Event operations', other: 'Event operations',
 }
 
 /** Our own list of Indore demo places: web/content/places.json (the Data lane keeps it; every row has a source). */
@@ -118,6 +129,11 @@ export interface Place {
   type: 'heritage' | 'market' | 'square' | 'venue' | 'landmark' | 'road' | 'area' | 'transport'
   /** Where the coordinates came from, with a date: "OSM node 123, checked 27 Nov 2026". */
   source: string
+  /** The voice guide (B3 item 2a): four short factual lines, spoken as they are; the AI never writes history. */
+  story_en?: string
+  story_hi?: string
+  /** The page the story rests on, with the date it was checked. */
+  story_source?: string
 }
 
 export interface CityEvent {
@@ -186,9 +202,30 @@ export interface MemoryResponse {
   plan: Plan
 }
 export interface ResetResponse { room: string; pins: number; reports: number; events: number }
+export interface ActionRequest { room: string; pin_id: string; action: 'assign' | 'close'; team?: Team; note?: string; photo?: string }
+/** One recorded outbound WhatsApp call (dry-run mode, or every real call), room `_wa`, key `outbox:<id>`. */
+export interface WaOutboxEntry {
+  id: string
+  at: string
+  dry_run: boolean
+  /** Meta endpoint path, for example "/<phone-number-id>/messages" or "/<phone-number-id>/media". */
+  endpoint: string
+  /** 'text' | 'audio' | 'image' | 'media_upload' */
+  type: string
+  to_user: string
+  /** The message text, or a short description of the body. */
+  summary: string
+  audio?: { format: string; bytes: number }
+  ok: boolean
+  error?: string
+}
+export interface OutboxResponse { entries: WaOutboxEntry[] }
 export interface HealthResponse {
   ok: boolean
   models: { understand: string; reply: string; plan: string; stt: string; tts_live: string }
   spend: { provider: 'anthropic' | 'elevenlabs'; today_usd: number; daily_cap_usd: number; total_usd: number; total_cap_usd: number }[]
   capped: boolean
+  /** B3 item 2e: the presenter's run-sheet lights. */
+  store_ok?: boolean
+  last_keepalive_at?: string
 }

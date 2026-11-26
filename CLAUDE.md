@@ -55,11 +55,17 @@ Each lane edits only its own folders. A lane that needs a contract change (a fil
 
 | Lane | Agent | Folders |
 | --- | --- | --- |
-| Coordinator | main session | docs/ (but docs/deck/, docs/video/, docs/submission.md), CLAUDE.md, .claude/, contract/, design/, web/shared/, web/package.json, web/package-lock.json, web/vercel.json, web/vite.config.ts, web/tsconfig.json, web/api/tsconfig.json |
-| API | builder | web/api/, web/server/, supabase/ |
-| UI | builder | web/src/, web/index.html |
+| Coordinator | main session | docs/ (but docs/deck/, docs/video/, docs/submission.md, docs/DEMO-DAY.md), CLAUDE.md, .claude/, contract/, design/, web/shared/, web/src/App.tsx, web/src/lib/api.ts, web/package.json, web/package-lock.json, web/vercel.json, web/vite.config.ts, web/tsconfig.json, web/api/tsconfig.json |
+| API-1 | builder | web/server/seed.ts, web/server/content.ts, web/server/officials/, web/server/memory/, web/api/official/, web/api/memory.ts, web/api/memory/ |
+| API-2 | builder | web/api/whatsapp.ts, web/api/wa-outbox.ts, web/server/whatsapp/ |
+| API | builder | web/api/, web/server/, supabase/ (phase 1 and wave 2 fixes, when no API-1 or API-2 lane runs on the same files) |
+| UI-1 | builder | web/src/pages/OfficialPage.tsx, web/src/pages/MemoryPage.tsx, web/src/components/officials/, web/src/components/memory/, web/src/lib/officials.ts, web/src/lib/memory.ts |
+| UI-2 | builder | web/src/pages/TourPage.tsx, web/src/components/tour/, web/src/lib/tour.ts, web/src/pages/ChatPage.tsx, web/src/pages/chat.css, web/src/pages/MapPage.tsx, web/src/pages/map.css |
+| UI | builder | web/src/, web/index.html (phase 1 and wave 2 fixes, when no UI-1 or UI-2 lane runs on the same files) |
 | Data | builder-fast | web/content/, web/public/, scripts/bench/, scripts/seed/ |
-| Media | builder-fast | README.md, docs/submission.md, docs/deck/, docs/video/, scripts/deck/, scripts/video/, scripts/tts.py |
+| Media | builder-fast | README.md, docs/submission.md, docs/DEMO-DAY.md, docs/deck/, docs/video/, scripts/deck/, scripts/video/, scripts/tts.py |
+
+Night run (26 to 27 Nov, `docs/briefs/N0-night-run.md`): API-1, API-2, UI-1, UI-2, Data and Media run in parallel; the 3D lane (B5) runs in its own session on branch `lane-3d` and merges only under B5's rule.
 
 The interfaces between lanes are in [contract/README.md](contract/README.md) and [web/shared/types.ts](web/shared/types.ts) (/kit:scope, 26 Nov 2026). The 3D lane is out until the Demo Day layer (DECISIONS 17).
 
