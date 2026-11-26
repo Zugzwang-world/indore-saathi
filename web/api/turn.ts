@@ -56,7 +56,8 @@ export default {
     if (p instanceof Blob && p.size > 0) {
       if (p.size > MAX_PHOTO) return bad('photo: at most 1.5 MB', 413)
       const type = (p.type || '').toLowerCase()
-      if (!type.startsWith('image/')) return bad('photo: an image file')
+      // Only raster photos: an SVG or other image type served back later could run script on our site (review, 26 Nov).
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) return bad('photo: a JPEG, PNG or WebP image', 415)
       photo = `data:${type};base64,${Buffer.from(await p.arrayBuffer()).toString('base64')}`
     }
 
