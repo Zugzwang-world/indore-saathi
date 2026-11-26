@@ -27,7 +27,7 @@ export function phonePath(): string {
 export const QUICK_TEXT = 'मिल गया! इसे मैप पर लगा रहे हैं। Got it, placing it on the map.'
 /** Anything we cannot read (stickers, video, documents, contacts). */
 export const POLITE_TEXT =
-  'मैं टेक्स्ट, वॉइस नोट, लोकेशन और फ़ोटो पढ़ सकता हूँ। कृपया अपनी शिकायत लिखकर या बोलकर भेजें। I can read text, voice notes, locations and photos. Please send your report as a message or a voice note.'
+  'हम टेक्स्ट, वॉइस नोट, लोकेशन और फ़ोटो पढ़ सकते हैं। कृपया अपनी शिकायत लिखकर या बोलकर भेजें। I can read text, voice notes, locations and photos. Please send your report as a message or a voice note.'
 /** A photo with no words: we need to know what and where. */
 export const PHOTO_ONLY_TEXT =
   'फ़ोटो मिल गई। कृपया बताइए समस्या क्या है और कहाँ है। Got the photo. Please tell me what the problem is and where.'
