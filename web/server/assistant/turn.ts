@@ -23,7 +23,7 @@ import { ElevenCapError, STT_MODEL, stt, tts } from '../eleven.js'
 import { findMerge, haversineM, joinPin, toPublic } from '../merge.js'
 import { fromList, geocode, matchList, type Placed } from '../places.js'
 import { deleteKeys, getMany, listPrefix, upsertMany } from '../sharedState.js'
-import { claudeCost, readSpendCached, scribeCost, SpendLedger, TOUR_TURNS_PER_DAY, ttsCost, type Provider } from '../spend.js'
+import { claudeCost, peekSpend, readSpendCached, scribeCost, SpendLedger, TOUR_TURNS_PER_DAY, ttsCost, ZERO_SPEND, type Provider } from '../spend.js'
 import { askPinText, capNotice, guessLang, plainSummary, rulesSort, scrub, templateReply, TOUR_LIMIT_NOTICE } from '../text.js'
 import { errText, istDate, newId } from '../util.js'
 
@@ -92,13 +92,21 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
   // Per-user state and the turn count load while speech-to-text runs; pins load while Claude understands.
   const userP = getMany(room, [`pending:${user}`, `thread:${user}`, `turns:${day}`])
   userP.catch(() => {})
-  const spend = await readSpendCached(day).catch(() => null)
-  const ledger = new SpendLedger(
-    spend ?? { anthropic: { provider: 'anthropic', today_usd: 0, total_usd: 0 }, elevenlabs: { provider: 'elevenlabs', today_usd: 0, total_usd: 0 } },
-    day,
-  )
-  // Contract: at a cap the turn runs without paid calls. Known before the turn starts: the whole turn degrades.
-  for (const p of ['anthropic', 'elevenlabs'] as Provider[]) if (ledger.blocked(p, 0)) capped.add(p)
+  // Spend: a warm instance checks its last read (no round trip); a cold one starts the read now and lets
+  // speech-to-text run alongside it, then checks before anything else is paid for (at most one transcription over a cap).
+  const known = peekSpend(day)
+  const ledger = new SpendLedger(known ?? ZERO_SPEND(), day)
+  const spendP: Promise<void> = known
+    ? Promise.resolve()
+    : readSpendCached(day).then(
+        (s) => ledger.setBase(s),
+        (e) => console.error(`[turn] spend read: ${errText(e)}`),
+      )
+  // Contract: at a cap the turn runs without paid calls; once a provider is at its cap the whole turn degrades.
+  const checkCaps = () => {
+    for (const p of ['anthropic', 'elevenlabs'] as Provider[]) if (ledger.blocked(p, 0)) capped.add(p)
+  }
+  checkCaps()
   const capMode = () => capped.size > 0
 
   const finish = async (extraRows: { room: string; key: string; value: unknown }[] = []) => {
@@ -128,7 +136,9 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
   const speak = async (msg: ChatMessage) => {
     if (!wantVoice || capMode()) return
     const model = VOICE.model_live || 'eleven_v4_turbo'
-    if (!VOICE.voice_id) {
+    // SAATHI_VOICE_ID stands in only until the Data lane fills web/content/voice.json (testing the voice path).
+    const voiceId = VOICE.voice_id || (process.env.SAATHI_VOICE_ID ?? '').trim()
+    if (!voiceId) {
       step({ step: 'voice', model, ms: 0, ok: false, detail: { reason: 'no voice_id in web/content/voice.json' } })
       return
     }
@@ -139,7 +149,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     }
     const t = performance.now()
     try {
-      const bytes = await tts(msg.text, { voiceId: VOICE.voice_id, modelId: model, outputFormat: VOICE.output_format || 'mp3_44100_64' })
+      const bytes = await tts(msg.text, { voiceId, modelId: model, outputFormat: VOICE.output_format || 'mp3_44100_64' })
       ledger.add('elevenlabs', ttsCost(msg.text.length, model))
       const ms = Math.round(performance.now() - t)
       step({ step: 'voice', model, ms, ok: true, detail: { chars: msg.text.length, bytes: bytes.length } })
@@ -212,6 +222,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         return await finish()
       }
     }
+    await spendP
+    checkCaps()
     const citizenMsg: ChatMessage = { id: newId('m'), at: now, from: 'citizen', text: scrub(text).text, lang: guessLang(text, sttLanguage) }
     if (isAudio) citizenMsg.kind = 'heard'
     if (text) threadAdd.push(citizenMsg)

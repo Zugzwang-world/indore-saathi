@@ -4,7 +4,8 @@
 // flushed as each step finishes.
 import type { TurnEvent } from '../shared/types.js'
 import { runTurn, type TurnInput } from '../server/assistant/turn.js'
-import { bad, CORS, preflight, USER_RE, validRoom } from '../server/util.js'
+import { readSpendCached } from '../server/spend.js'
+import { bad, CORS, json, preflight, USER_RE, validRoom } from '../server/util.js'
 
 const MAX_AUDIO = 4 * 1024 * 1024
 const MAX_PHOTO = 1.5 * 1024 * 1024
@@ -16,6 +17,13 @@ export default {
   async fetch(request: Request): Promise<Response> {
     const t0 = performance.now()
     if (request.method === 'OPTIONS') return preflight()
+    // GET /api/turn warms this function and its database connection (the chat can call it when it opens), so the
+    // first voice note does not pay for a cold start. It also fills the spend cache the first paid call checks.
+    if (request.method === 'GET') {
+      const t = performance.now()
+      await readSpendCached().catch(() => null)
+      return json({ ok: true, warm_ms: Math.round(performance.now() - t) })
+    }
     if (request.method !== 'POST') return bad('method not allowed: POST multipart/form-data', 405)
 
     let form: FormData

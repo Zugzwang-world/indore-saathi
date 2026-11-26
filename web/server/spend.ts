@@ -2,6 +2,11 @@
 // response's usage, kept in room `_spend` as `<provider>:<yyyy-mm-dd>` (the Indore day) and `<provider>:total`, in USD.
 // At a cap the turn still works without paid calls (rules sorter, no voice, the notice). Resize the caps here.
 import { getMany, upsertMany } from './sharedState.js'
+
+export const ZERO_SPEND = (): Record<Provider, SpendRow> => ({
+  anthropic: { provider: 'anthropic', today_usd: 0, total_usd: 0 },
+  elevenlabs: { provider: 'elevenlabs', today_usd: 0, total_usd: 0 },
+})
 import { istDate, round } from './util.js'
 
 // ---------------------------------------------------------------- the one block to resize -----------------------------
@@ -47,11 +52,17 @@ export async function readSpend(day = istDate()): Promise<Record<Provider, Spend
 
 // A warm instance reuses its last read for a few seconds, so the check before the first paid call of a turn costs no
 // database round trip (Supabase sits in Mumbai). Staleness is bounded by the TTL and by this instance's own additions.
-const CACHE_TTL_MS = 20_000
+const CACHE_TTL_MS = 60_000
 let cached: { at: number; day: string; spend: Record<Provider, SpendRow> } | null = null
 
+/** This instance's last known spend, if fresh; no database call. */
+export function peekSpend(day = istDate()): Record<Provider, SpendRow> | null {
+  return cached && cached.day === day && Date.now() - cached.at < CACHE_TTL_MS ? structuredClone(cached.spend) : null
+}
+
 export async function readSpendCached(day = istDate()): Promise<Record<Provider, SpendRow>> {
-  if (cached && cached.day === day && Date.now() - cached.at < CACHE_TTL_MS) return structuredClone(cached.spend)
+  const known = peekSpend(day)
+  if (known) return known
   const spend = await readSpend(day)
   cached = { at: Date.now(), day, spend: structuredClone(spend) }
   return spend
@@ -66,6 +77,11 @@ export function atCap(row: SpendRow): boolean {
 export class SpendLedger {
   private added: Record<Provider, number> = { anthropic: 0, elevenlabs: 0 }
   constructor(private base: Record<Provider, SpendRow>, private day = istDate()) {}
+
+  /** Replace the stored spend this ledger checks against (when the database read lands after the turn began). */
+  setBase(base: Record<Provider, SpendRow>): void {
+    this.base = base
+  }
 
   /** True when a paid call to this provider must not go out. `estimate` is the call's expected cost. */
   blocked(p: Provider, estimate = 0): boolean {
