@@ -325,7 +325,7 @@ const Timeline = memo(function Timeline({ replay, t0, t1, now, highlightFrom }: 
       </svg>
       <div className="mv-hours" aria-hidden="true">
         {hours.map((h) => <span key={h.label} style={{ left: `${(h.x / W) * 100}%` }}>{h.label}</span>)}
-        {band && <span className="mv-band-label" style={{ left: `${(band.x0 / W) * 100}%` }}>busiest 2 hours for garbage</span>}
+        {band && <span className="mv-band-label" style={{ right: `${100 - (band.x1 / W) * 100}%` }}>busiest 2 hours for garbage</span>}
       </div>
     </div>
   )

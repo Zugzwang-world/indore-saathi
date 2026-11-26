@@ -52,7 +52,7 @@ export function AskBox({ room, mode, compact = false, onPin }: { room: string; m
       <form className="ask-form" onSubmit={submit}>
         <label className="sr-only" htmlFor={`ask-${room}`}>Ask about this room’s reports</label>
         <input id={`ask-${room}`} className="ask-input" value={text} onChange={(e) => setText(e.target.value)}
-          placeholder="Ask about this room’s reports" lang={hasDevanagari(text) ? 'hi' : undefined} autoComplete="off" />
+          placeholder="Ask about this room’s reports" lang={hasDevanagari(text) ? 'hi' : undefined} autoComplete="off" maxLength={500} />
         <button type="submit" className="btn ask-go" disabled={busy || !text.trim()}>Ask</button>
       </form>
       <div className="ask-chips" role="group" aria-label="Suggested questions">
