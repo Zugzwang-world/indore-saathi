@@ -52,7 +52,7 @@ All JSON unless noted; every route validates `room` with `ROOM_RE` and answers C
 | `POST /api/turn` | 1 | `multipart/form-data`: `room`, `user`, `text` or `audio` (File, at most 4 MB), optional `lat` and `lon` (a shared pin), optional `photo` (image, at most 1.5 MB), optional `voice=1` (speak the reply) | `application/x-ndjson`: `TurnEvent` lines |
 | `GET /api/map?room=` | 1 | | `MapResponse` (public pins only) |
 | `GET /api/thread?room=&user=` | 1 | | `ThreadResponse` (the citizen's conversation, notices from officials included); `no-store` |
-| `POST /api/reset?room=` | 1 | `demo`, `t-*` or `bench-*` (`city` is refused: the Coordinator reseeds it by script) | `ResetResponse` |
+| `POST /api/reset?room=` | 1 | `demo`, `t-*` or `bench-*`; `city` only with the header `x-reset-key` equal to the server's `CITY_RESET_KEY` (sent by `scripts/seed/`, never by the browser) | `ResetResponse` |
 | `GET /api/health` | 1 | | `HealthResponse` (models, spend against caps) |
 | `GET /api/official/queue?room=` | 2 | | `QueueResponse` |
 | `GET /api/official/photo?room=&id=` | 2 | a report id or `close:<pin id>` | the image (officials' dashboard only) |
@@ -126,7 +126,7 @@ Checked before every paid call; recorded after it from the response's usage. At 
   "reports": [ { "id": "r_s0001", "at": "...", "lang": "hi", "text": "...", "kind": "garbage", "place_id": "bcc-food-court", "urgency": "normal", "event_id": "e_past", "status": "closed" } ] }
 ```
 
-`POST /api/reset` clears the room, shifts every seed date by (today in Asia/Kolkata − `seed_today`) whole days, and builds pins from the seed reports with the same merge code (no AI calls, so it is fast and free). Every seeded pin and report has `simulated: true`, `channel: 'seed'`. The city room is seeded by `scripts/seed/` from the Coordinator's machine.
+`POST /api/reset` clears the room, shifts every seed date by (today in Asia/Kolkata − `seed_today`) whole days, and builds pins from the seed reports with the same merge code (no AI calls, so it is fast and free). Every seeded pin and report has `simulated: true`, `channel: 'seed'`. The city room is seeded by `scripts/seed/seed_city.py`, which calls `POST /api/reset?room=city` with `x-reset-key` read from `.env` (`CITY_RESET_KEY`, in the keys file and on Vercel).
 
 ## Content files (Data lane)
 
