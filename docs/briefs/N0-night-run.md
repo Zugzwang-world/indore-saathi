@@ -38,7 +38,7 @@ Build from these briefs and say so in each hand-back. These files replace any ea
    - Tonight's testing uses at most 6 USD of the Anthropic total and 2 of the ElevenLabs total.
    - UI work runs on fixtures (`?mock=1`). Live turns only for the gates, a few spot checks, and at most two benchmark runs.
    - If a daily cap is hit, pause live tests until midnight IST and carry on with fixture work.
-   - Never raise a cap. fal spend goes only through B5's ledger (5 USD).
+   - Never raise a cap. fal: the founder raised its cap to 20 USD on 27 Nov (DECISIONS 74). Every fal call runs with `KIT_FAL_CAP_USD=20` through the one shared ledger (`out/spend/fal.jsonl` in the main checkout), which enforces the total: the 3D session up to 15 USD, the Media lane up to 5 USD (a generated deck cover and the video's title cards; no real people, no logos). The Anthropic and ElevenLabs caps stay as they are.
 
 6. **Don't:**
    - make the repo public, upload anything, or submit the form

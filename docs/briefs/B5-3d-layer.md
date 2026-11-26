@@ -14,7 +14,7 @@ It runs in its own Claude Code session, in its own worktree (`../indore-saathi-3
   - a lazy-loaded route that `/`, `/chat` and `/tour` never load
 
   The only shared files it may change are `web/package.json` and `web/package-lock.json`, to add `three`. It notes that in the hand-back. The worktree installs its own `node_modules`, because of the new package.
-- **Spend:** fal through its ledger only, at most 5 USD. Blender through `run_blender.sh` and the machine-wide lock.
+- **Spend:** fal through its ledger only, at most 15 USD (the founder raised the shared fal cap to 20 USD on 27 Nov, DECISIONS 74: run every call with `KIT_FAL_CAP_USD=20`; the shared ledger enforces the total, and the Media lane may use up to 5 USD of it). Blender through `run_blender.sh` and the machine-wide lock.
 - **Verify first:** look up the current fal model ids (text-to-image, image-to-3D, auto-rigging) and the Quaternius character pack's licence (CC0) and download. Record each with its date and source in `blender/NOTES.md`. Every id is unverified in this brief.
 
 ## Priority 1: the opening shot (guaranteed value for the video)
