@@ -3,7 +3,7 @@
 // Desktop only; a phone gets a card with a link to the map. Stylised 3D, not to scale (OSM footprints, guessed heights).
 //
 // Keys: WASD or the arrows walk (Shift runs), drag to look, wheel to zoom; Space opens the chat (room demo);
-// F opens fast travel; H plays Rajwada's story when you are near its gate; Esc closes a panel.
+// F opens fast travel; H plays Rajwada's story when you are near its gate; R rides an auto; Esc closes a panel or hops off.
 // Live data: /api/map polled every 4 s; pins near the place float as markers in their kind colours with their counts,
 // simulated pins hollow and labelled as on the map, and up to 12 figures gather round each pin.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -67,6 +67,7 @@ function Explore({ room }: { room: string }) {
   const [chat, setChat] = useState(false)
   const [ask, setAsk] = useState<{ text: string; n: number }>()
   const [nearStory, setNearStory] = useState(false)
+  const [riding, setRiding] = useState(false)
   const [travel, setTravel] = useState(false)
   const [moving, setMoving] = useState(0) // 0 idle; >0 the travel's progress
   const [fade, setFade] = useState(false)
@@ -89,6 +90,7 @@ function Explore({ room }: { room: string }) {
         w = new ExploreWorld(canvas.current, {
           onProgress: (f, label) => setProgress({ f, label }),
           onNear: ({ story }) => setNearStory(story),
+          onRide: (r) => setRiding(r),
           onFrame: (ww) => {
             if (++frame % 4 !== 0 || !mini.current) return
             const p = ww.places.get(ww.current)
@@ -149,7 +151,7 @@ function Explore({ room }: { room: string }) {
   }, [])
 
   const go = useCallback((to: PlaceId) => {
-    if (moving) return
+    if (moving || !world.current?.places.has(to)) return
     setFade(true)
     const t0 = performance.now()
     const D = 1400
@@ -173,18 +175,22 @@ function Explore({ room }: { room: string }) {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (world.current?.riding) { world.current.stopRide(); return }
         if (chatRef.current) setChat(false)
         setTravel(false)
         canvas.current?.focus()
         return
       }
       if (editable(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
+      if (!readyRef.current) return // nothing to open or travel to until the city has loaded
+      if (e.repeat && !MOVE.has(e.code)) return // a held key toggles once
       if (e.code === 'Space') {
         e.preventDefault()
         setChat((c) => !c)
         return
       }
       if (e.code === 'KeyF') { setTravel((t) => !t); return }
+      if (e.code === 'KeyR') { if (world.current?.riding) world.current.stopRide(); else world.current?.startRide(); return }
       if (e.code === 'KeyH' && nearStoryRef.current) { hearStory(); return }
       if (e.code === 'Enter' && travelRef.current) { go(OTHER[placeRef.current]); return }
       if (MOVE.has(e.code)) {
@@ -203,6 +209,8 @@ function Explore({ room }: { room: string }) {
       removeEventListener('blur', blur)
     }
   }, [go, hearStory])
+  const readyRef = useRef(false)
+  readyRef.current = ready
   const nearStoryRef = useRef(false)
   nearStoryRef.current = nearStory
   const travelRef = useRef(false)
@@ -242,17 +250,24 @@ function Explore({ room }: { room: string }) {
 
       <canvas ref={mini} className="ex-mini" aria-label="Mini-map of this place, north up" />
 
-      {ready && !chat && !travel && (
+      {ready && !chat && !travel && !riding && (
         <footer className="ex-help">
           <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span>
           <span><kbd>Shift</kbd> run</span>
           <span>drag to look</span>
           <span><kbd>Space</kbd> Saathi chat</span>
           <span><kbd>F</kbd> fast travel</span>
+          <span><kbd>R</kbd> auto ride</span>
         </footer>
       )}
 
-      {ready && nearStory && !chat && (
+      {riding && (
+        <div className="ex-riding" role="status">
+          Riding an auto through {NAME[place]} <kbd>Esc</kbd> to hop off
+        </div>
+      )}
+
+      {ready && nearStory && !chat && !riding && (
         <button type="button" className="ex-story" onClick={hearStory}>
           Hear its story <kbd>H</kbd>
         </button>

@@ -233,10 +233,13 @@ def fal_queue(model: str, payload: dict, est_usd: float, note: str = "", timeout
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 sub = json.loads(r.read())
-        except urllib.error.HTTPError as e:
+        except urllib.error.HTTPError as e:  # a refused submit is not billed
             body = e.read().decode(errors="replace")[:600]
             _record(model, 0.0, f"{note} submit HTTP {e.code}", False)
             raise RuntimeError(f"fal {model} submit HTTP {e.code}: {body}") from None
+        except BaseException as e:  # timeout, reset, bad JSON, Ctrl-C: fal may have taken the job, so count it as spent
+            _record(model, est_usd, f"{note} submit ERR {type(e).__name__}", True)
+            raise
         _record(model, est_usd, note, True, request_id=sub.get("request_id"))
     finally:
         with _LOCK:

@@ -29,6 +29,7 @@ export interface PlaceMeta {
 export interface Callbacks {
   onProgress: (fraction: number, label: string) => void
   onNear: (near: { story: boolean }) => void
+  onRide?: (riding: boolean) => void
   onFrame?: (w: ExploreWorld) => void
 }
 
@@ -230,6 +231,9 @@ export class ExploreWorld {
   private input = true
   private nearStory = false
   private camFree?: THREE.Vector3
+  private autoTpl?: THREE.Object3D
+  private rideCam?: THREE.Vector3
+  private ride?: { auto: THREE.Object3D; curve: THREE.CatmullRomCurve3; length: number; s: number }
   private loader: GLTFLoader
   private draco: DRACOLoader
   private disposed = false
@@ -289,6 +293,13 @@ export class ExploreWorld {
     this.cb.onProgress(1, 'Ready')
     fetch(`${BASE}route.json`).then((r) => r.json()).then((r) => { this.route = r }).catch(() => {})
     this.loadPeople().catch((e) => console.warn('people', e))
+    this.gltf(`${BASE}auto.glb`).then((g) => {
+      g.scene.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (m.isMesh) m.material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })
+      })
+      this.autoTpl = g.scene
+    }).catch((e) => console.warn('auto', e))
     this.setPlace('rajwada')
     this.start()
   }
@@ -327,6 +338,7 @@ export class ExploreWorld {
       const d = Math.hypot(x, y) || 1
       for (let r = 0; r < 60 && blocks.blocked(lx, ly, 1.0); r += 2) { lx = x + (x / d) * r; ly = y + (y / d) * r }
       s.position.set(lx, 4.6, -ly)
+      s.userData.label = true
       root.add(s)
     }
     root.visible = false
@@ -374,6 +386,13 @@ export class ExploreWorld {
     const place = this.places.get(this.current)
     if (!place) return
     for (const p of this.places.values()) {
+      p.markers.traverse((o) => { // geometries, materials and label textures are per marker: free them
+        const m = o as THREE.Mesh
+        m.geometry?.dispose()
+        const mat = m.material as (THREE.Material & { map?: THREE.Texture | null }) | undefined
+        mat?.map?.dispose()
+        mat?.dispose()
+      })
       p.markers.clear()
       p.crowd.clear()
     }
@@ -390,7 +409,8 @@ export class ExploreWorld {
     near.forEach(({ p, xy: [x, y] }, k) => {
       const b = blocks.at(x, y)
       const base = b >= 0 ? blocks.polys[b].h : 0
-      const color = new THREE.Color(KIND_COLOR[p.kind as Kind])
+      const closed = p.status === 'closed'
+      const color = new THREE.Color(closed ? '#9aa3ad' : KIND_COLOR[p.kind as Kind])
       const g = new THREE.Group()
       // stagger heights a little so pins at the same spot stay readable
       const top = base + 7 + (k % 4) * 2.2
@@ -402,19 +422,21 @@ export class ExploreWorld {
       head.position.set(x, top, -y)
       head.userData.bob = { y: top, phase: k * 0.7 }
       const lines = [
-        { text: `${KIND_NAME[p.kind as Kind]} · ${p.count} ${p.count === 1 ? 'report' : 'reports'}`, size: 40, weight: 700, color: '#1d2433' },
+        { text: `${closed ? '✓ ' : ''}${KIND_NAME[p.kind as Kind]} · ${p.count} ${p.count === 1 ? 'report' : 'reports'}`, size: 40, weight: 700, color: closed ? '#2f855a' : '#1d2433' },
         { text: p.place_name, size: 30, weight: 500, color: '#4b5563' },
       ]
+      if (closed) lines.push({ text: 'closed by officials', size: 28, weight: 600, color: '#2f855a' })
+      else if (p.status === 'assigned') lines.push({ text: 'assigned to a team', size: 28, weight: 600, color: '#4b5563' })
       if (p.simulated) lines.push({ text: 'simulated', size: 28, weight: 600, color: KIND_COLOR[p.kind as Kind] })
-      const { tex, aspect } = labelTexture(lines, 'rgba(255,255,255,0.94)', KIND_COLOR[p.kind as Kind])
+      const { tex, aspect } = labelTexture(lines, 'rgba(255,255,255,0.94)', closed ? '#2f855a' : KIND_COLOR[p.kind as Kind])
       const s = sprite(tex, aspect, p.simulated ? 2.3 : 1.9)
       s.position.set(x, top + 2.0, -y)
       s.userData.bob = { y: top + 2.0, phase: k * 0.7 }
       g.add(stalk, head, s)
       place.markers.add(g)
 
-      // the crowd: as many figures as reports, up to 12, round the pin (or the nearest open ground)
-      if (!this.people.length || budget <= 0) return
+      // the crowd: as many figures as reports, up to 12, round the pin (or the nearest open ground); a closed pin has none
+      if (closed || !this.people.length || budget <= 0) return
       const n = Math.min(p.count, 12, budget)
       budget -= n
       let cx = x, cy = y
@@ -456,6 +478,8 @@ export class ExploreWorld {
   }
 
   setPlace(id: PlaceId) {
+    if (!this.places.has(id)) return
+    if (this.ride) { this.ride.auto.removeFromParent(); this.ride = undefined; this.hero.visible = true; this.cb.onRide?.(false) }
     this.current = id
     for (const p of this.places.values()) p.root.visible = p.id === id
     const meta = this.places.get(id)!.meta
@@ -503,7 +527,9 @@ export class ExploreWorld {
     const f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0)
     const r = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0)
     const before = this.hero.position.clone()
-    if (this.input && (f || r)) {
+    if (this.ride) {
+      this.stepRide(dt)
+    } else if (this.input && (f || r)) {
       const run = k.has('ShiftLeft') || k.has('ShiftRight')
       const fwd = new THREE.Vector3()
       this.camera.getWorldDirection(fwd)
@@ -533,6 +559,10 @@ export class ExploreWorld {
     this.camera.position.add(delta)
     this.controls.target.set(this.hero.position.x, AIM, this.hero.position.z)
     this.controls.update()
+    if (this.ride && this.rideCam) { // during a ride the camera swings round behind the auto
+      this.camera.position.lerp(this.rideCam, Math.min(1, dt * 1.6))
+      this.controls.update()
+    }
     this.camFree = this.camera.position.clone()
     this.avoidWalls(place)
     // the story prompt near Rajwada's gate
@@ -541,6 +571,109 @@ export class ExploreWorld {
       this.nearStory = near
       this.cb.onNear({ story: near })
     }
+  }
+
+  get canRide() { return !!this.autoTpl && !this.ride }
+  get riding() { return !!this.ride }
+
+  /** The optional stretch: an auto-rickshaw ride of about 240 m along this place's OSM roads, keeping left. */
+  startRide(): boolean {
+    const place = this.places.get(this.current)
+    if (!place || !this.autoTpl || this.ride) return false
+    const key = (x: number, y: number) => `${Math.round(x)},${Math.round(y)}`
+    const nodes = new Map<string, { x: number; y: number; n: Set<string> }>()
+    for (const r of place.meta.roads) {
+      if (r.w < 4.5) continue
+      for (let i = 0; i < r.p.length; i++) {
+        const [x, y] = r.p[i]
+        const k = key(x, y)
+        if (!nodes.has(k)) nodes.set(k, { x, y, n: new Set() })
+        if (i) { const k0 = key(...r.p[i - 1]); nodes.get(k)!.n.add(k0); nodes.get(k0)!.n.add(k) }
+      }
+    }
+    const hx = this.hero.position.x, hy = -this.hero.position.z
+    let start = '', best = Infinity
+    for (const [k, v] of nodes) {
+      const d = Math.hypot(v.x - hx, v.y - hy)
+      if (d < best && v.n.size) { best = d; start = k }
+    }
+    if (!start || best > 80) return false
+    const path = [start]
+    const seen = new Set(path)
+    let len = 0
+    while (len < 240) {
+      const cur = nodes.get(path[path.length - 1])!
+      const prev = path.length > 1 ? nodes.get(path[path.length - 2])! : undefined
+      let pick = '', score = -Infinity
+      for (const k of cur.n) {
+        if (seen.has(k)) continue
+        const v = nodes.get(k)!
+        if (Math.hypot(v.x, v.y) > place.meta.radius_m - 20) continue
+        const straight = prev ? ((v.x - cur.x) * (cur.x - prev.x) + (v.y - cur.y) * (cur.y - prev.y)) / ((Math.hypot(v.x - cur.x, v.y - cur.y) * Math.hypot(cur.x - prev.x, cur.y - prev.y)) || 1) : 0
+        const sc = straight + Math.random() * 0.5
+        if (sc > score) { score = sc; pick = k }
+      }
+      if (!pick) break
+      const v = nodes.get(pick)!
+      len += Math.hypot(v.x - cur.x, v.y - cur.y)
+      path.push(pick)
+      seen.add(pick)
+    }
+    if (len < 40) return false
+    // keep left (India drives on the left): shift each point 1.4 m to the left of the way ahead
+    const pts = path.map((k, i) => {
+      const a = nodes.get(path[Math.max(0, i - 1)])!, b = nodes.get(path[Math.min(path.length - 1, i + 1)])!
+      const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1
+      const v = nodes.get(k)!
+      return new THREE.Vector3(v.x - (dy / L) * 1.4, 0, -(v.y + (dx / L) * 1.4))
+    })
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal')
+    const auto = this.autoTpl.clone()
+    auto.add(blobShadow(1.6))
+    place.root.add(auto)
+    this.ride = { auto, curve, length: curve.getLength(), s: 0 }
+    this.hero.visible = false
+    this.cb.onRide?.(true)
+    return true
+  }
+
+  stopRide() {
+    const r = this.ride
+    if (!r) return
+    const place = this.places.get(this.current)!
+    const p = r.auto.position
+    // step out on the kerb side, wherever it is free
+    let out = p.clone()
+    for (let d = 1.5; d < 30; d += 1.5) {
+      const tries = [[d, 0], [-d, 0], [0, d], [0, -d]]
+      const hit = tries.find(([ox, oz]) => !place.blocks.blocked(p.x + ox, -(p.z + oz), 0.4))
+      if (hit) { out = new THREE.Vector3(p.x + hit[0], 0, p.z + hit[1]); break }
+    }
+    this.camera.position.add(out.clone().sub(this.hero.position))
+    this.camFree = undefined
+    this.hero.position.copy(out)
+    r.auto.removeFromParent()
+    this.ride = undefined
+    this.hero.visible = true
+    this.cb.onRide?.(false)
+  }
+
+  private stepRide(dt: number) {
+    const r = this.ride!
+    // ease in and out over the first and last 15 m
+    const v = 8.5 * Math.min(1, 0.25 + r.s / 15, 0.25 + (r.length - r.s) / 15)
+    r.s = Math.min(r.length, r.s + v * dt)
+    const u = r.s / r.length
+    const pos = r.curve.getPointAt(u)
+    const tan = r.curve.getTangentAt(u)
+    r.auto.position.copy(pos)
+    r.auto.rotation.y = Math.atan2(-tan.x, -tan.z) // the model's nose points along -z
+    r.auto.position.y = Math.abs(Math.sin(r.s * 1.7)) * 0.03 // a little road bounce
+    this.hero.position.set(pos.x, 0, pos.z)
+    this.heroYaw = Math.atan2(tan.x, tan.z)
+    const back = new THREE.Vector3(tan.x, 0, tan.z).normalize().multiplyScalar(-13)
+    this.rideCam = new THREE.Vector3(pos.x + back.x, 6, pos.z + back.z)
+    if (r.s >= r.length) this.stopRide()
   }
 
   /** Keep a building from standing between the hero and the camera: march the line in 2D against the footprints. */
@@ -571,6 +704,9 @@ export class ExploreWorld {
       for (const f of this.figures) f.mixer.update(dt)
       const place = this.places.get(this.current)
       const cam = this.camera.position
+      if (place) for (const o of place.root.children) {
+        if (o.userData.label) ((o as THREE.Sprite).material as THREE.SpriteMaterial).opacity = Math.min(1, Math.max(0, (o.position.distanceTo(cam) - 6) / 10))
+      }
       place?.markers.traverse((o) => {
         const b = o.userData.bob as { y: number; phase: number } | undefined
         if (b) o.position.y = b.y + Math.sin(t * 2 + b.phase) * 0.25
@@ -602,11 +738,13 @@ export class ExploreWorld {
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh
       if (m.geometry) m.geometry.dispose()
-      const mat = m.material as THREE.Material | THREE.Material[] | undefined
-      if (Array.isArray(mat)) mat.forEach((x) => x.dispose())
-      else mat?.dispose()
+      const mat = m.material as (THREE.Material & { map?: THREE.Texture | null }) | (THREE.Material & { map?: THREE.Texture | null })[] | undefined
+      for (const x of Array.isArray(mat) ? mat : mat ? [mat] : []) { x.map?.dispose(); x.dispose() }
     })
+    this.clock.dispose()
+    figureMats.clear()
     this.draco.dispose()
     this.renderer.dispose()
+    this.renderer.forceContextLoss() // repeated visits must not pile up WebGL contexts
   }
 }
