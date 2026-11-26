@@ -1,22 +1,46 @@
-import { useEffect, useState } from 'react'
+// The pages, picked by location.pathname. Each page loads on its own, so the chat on a phone never downloads the map.
+import { lazy, Suspense, useEffect } from 'react'
+import { Link, useLocation, useRoom, withRoom } from './lib/router'
+import { Mark } from './components/bits'
 
-// Minimal starter. Replace everything below; keep main.tsx, vite.config.ts and vercel.json as they are.
-export default function App() {
-  const [api, setApi] = useState<string>('checking /api/hello ...')
+const MapPage = lazy(() => import('./pages/MapPage'))
+const ChatPage = lazy(() => import('./pages/ChatPage'))
+const HowPage = lazy(() => import('./pages/HowPage'))
+const PresenterPage = lazy(() => import('./pages/PresenterPage'))
 
-  useEffect(() => {
-    // Works on Vercel and under `vercel dev`; under plain `vite` there is no /api, so say so.
-    fetch('/api/hello')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j) => setApi(`api ok: ${j.message}`))
-      .catch(() => setApi('no /api here (run `vercel dev` to try it)'))
-  }, [])
+const TITLES: Record<string, string> = {
+  '/': 'Indore Saathi: the live city map',
+  '/chat': 'Talk to Saathi',
+  '/how': 'Under the hood: Indore Saathi',
+  '/presenter': 'Presenter: Indore Saathi',
+}
 
+function NotFound() {
+  const room = useRoom()
   return (
-    <main className="shell" data-testid="app">
-      <h1>Prototype</h1>
-      <p>It runs. Edit src/App.tsx.</p>
-      <p className="meta">{api}</p>
+    <main className="not-found">
+      <Mark size={44} />
+      <h1>This page is not here yet</h1>
+      <p>Indore Saathi has the live map, the chat, and a look under the hood.</p>
+      <nav>
+        <Link className="link" href={withRoom('/', room)}>Live map</Link>
+        <Link className="link" href={withRoom('/chat', room)}>Saathi chat</Link>
+        <Link className="link" href={withRoom('/how', room)}>Under the hood</Link>
+      </nav>
     </main>
   )
+}
+
+export default function App() {
+  const { path } = useLocation()
+  useEffect(() => { document.title = TITLES[path] ?? 'Indore Saathi' }, [path])
+  let page
+  switch (path) {
+    case '/': page = <MapPage />; break
+    case '/chat': page = <ChatPage />; break
+    case '/how': page = <HowPage />; break
+    case '/presenter': page = <PresenterPage />; break
+    default: page = <NotFound />
+  }
+  return <Suspense fallback={<div className="page-loading">Loading Saathi…</div>}>{page}</Suspense>
 }
