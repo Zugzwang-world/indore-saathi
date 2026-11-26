@@ -24,7 +24,7 @@ import city_lib as C  # noqa: E402
 
 FPS = 24
 FRAMES = 360  # 15 s
-FOG = (C.lin("#76687a"), 1700.0)
+FOG = (C.lin("#8a6a74"), 2300.0)  # the generated sky's horizon colour (about #936669), a touch cooler
 
 
 def args():
@@ -36,6 +36,112 @@ def args():
     ap.add_argument("--samples", type=int, default=24)
     ap.add_argument("--save-blend", type=Path)
     return ap.parse_args(argv)
+
+
+def sky_image(nt, path, az_glow: float, glow_u: float, v_horizon: float, el_top: float):
+    """A sky picture (not a true panorama) mapped by direction: u from the azimuth, v from the elevation."""
+    if not path.exists():
+        return None
+    N, L = nt.nodes, nt.links
+    tc = N.new("ShaderNodeTexCoord")
+    sep = N.new("ShaderNodeSeparateXYZ")
+    L.new(tc.outputs["Generated"], sep.inputs[0])
+
+    def m(op, a, b=None):
+        n = N.new("ShaderNodeMath")
+        n.operation = op
+        for i, x in enumerate((a, b)):
+            if x is None:
+                continue
+            if isinstance(x, (int, float)):
+                n.inputs[i].default_value = float(x)
+            else:
+                L.new(x, n.inputs[i])
+        return n.outputs[0]
+
+    az = m("ARCTAN2", sep.outputs["X"], sep.outputs["Y"])  # from north, clockwise
+    u = m("FRACT", m("ADD", m("DIVIDE", m("SUBTRACT", az, math.radians(az_glow)), 2 * math.pi), glow_u + 10.0))
+    el = m("ARCSINE", m("MINIMUM", m("MAXIMUM", sep.outputs["Z"], -1.0), 1.0))
+    v = m("ADD", m("MULTIPLY", el, (1 - v_horizon) / math.radians(el_top)), v_horizon)
+    v = m("MINIMUM", m("MAXIMUM", v, 0.002), 0.998)
+    cv = N.new("ShaderNodeCombineXYZ")
+    L.new(u, cv.inputs[0])
+    L.new(v, cv.inputs[1])
+    tex = N.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(str(path))
+    tex.extension = "REPEAT"
+    L.new(cv.outputs[0], tex.inputs["Vector"])
+    return tex
+
+
+CLIP_NAMES = ("phonewalk", "idle", "chat", "phone", "walk", "wave", "run")
+
+
+def clipname(n: str) -> str:
+    low = n.lower()
+    for k in CLIP_NAMES:
+        if low == k or low.startswith(k + ".") or low.endswith("|" + k) or ("|" + k + "|") in low or low.startswith(k + "|"):
+            return k
+    return low
+
+
+def add_people(sc, glbs: dict, spots: list, seed: int):
+    """Place figures: spots are (x, y, facing_deg, character, clip). Each is a copy of the character's armature and
+    mesh (the mesh data shared), playing its clip from the NLA at a random offset, so groups do not move in step."""
+    R = random.Random(seed)
+    loaded = {}
+    for name, path in glbs.items():
+        if not path.exists():
+            continue
+        before = set(bpy.data.objects)
+        acts0 = set(bpy.data.actions)
+        bpy.ops.import_scene.gltf(filepath=str(path))
+        objs = [o for o in bpy.data.objects if o not in before]
+        arm = next((o for o in objs if o.type == "ARMATURE"), None)
+        if arm is None:
+            continue
+        for o in objs:
+            if o.type == "MESH" and o.name.lower().startswith("icosphere"):
+                bpy.data.objects.remove(o, do_unlink=True)
+        meshes = [o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm]
+        clips = {clipname(a.name): a for a in bpy.data.actions if a not in acts0}
+        if arm.animation_data:
+            arm.animation_data.action = None
+            for t in list(arm.animation_data.nla_tracks):
+                arm.animation_data.nla_tracks.remove(t)
+        arm.location = (0, 0, -500)  # the original stays out of sight; copies are placed
+        loaded[name] = (arm, meshes, clips)
+    n = 0
+    for x, y, face, who, clip in spots:
+        if who not in loaded:
+            continue
+        arm, meshes, clips = loaded[who]
+        act = clips.get(clip) or clips.get("idle") or next(iter(clips.values()), None)
+        a2 = arm.copy()
+        sc.collection.objects.link(a2)
+        a2.location = (x, y, 0)
+        r0 = arm.rotation_euler
+        # an imported glTF figure faces -Y (south); turn it to face `face` degrees clockwise from north
+        a2.rotation_euler = (r0[0], r0[1], r0[2] + math.pi - math.radians(face))
+        a2.scale = (arm.scale[0] * R.uniform(0.96, 1.04),) * 3
+        for me in meshes:
+            m2 = me.copy()
+            sc.collection.objects.link(m2)
+            m2.parent = a2
+            for mod in m2.modifiers:
+                if mod.type == "ARMATURE":
+                    mod.object = a2
+        if act:
+            ad = a2.animation_data_create()
+            tr = ad.nla_tracks.new()
+            st = tr.strips.new(act.name, 1, act)
+            if len(act.slots):
+                st.action_slot = act.slots[0]
+            st.frame_start = 1 - R.uniform(0, act.frame_range[1] - act.frame_range[0])
+            st.repeat = 40
+            st.scale = R.uniform(0.9, 1.1)
+        n += 1
+    print(f"people placed: {n}")
 
 
 def build():
@@ -128,21 +234,29 @@ def build():
             rot = rnd.uniform(-0.25, 0.25) + (0.52 if near_bcc else 0.0)
             c_, s_ = math.cos(rot), math.sin(rot)
             pts = [(x + px * c_ - py * s_, y + px * s_ + py * c_) for px, py in ((-sx / 2, -sy / 2), (sx / 2, -sy / 2), (sx / 2, sy / 2), (-sx / 2, sy / 2))]
+            city.mat = C.TEX_FACADE_MOD if h >= 16 else C.TEX_FACADE_OLD
             city.prism(pts, 0, h, col, roof=C.ROOFS[rnd.randrange(len(C.ROOFS))], rnd=rnd.random())
+            city.mat = 0
             if rnd.random() < 0.35:
                 city.cylinder(x + rnd.uniform(-2, 2), y + rnd.uniform(-2, 2), h, h + 1.3, 0.75, C.TANK, seg=6)
             nfill += 1
     print(f"filler blocks: {nfill}")
     ob_city = city.build()
-    C.assign(ob_city, C.mat_vcol("buildings", windows=True, lit_threshold=0.74, emit_color=C.lin("#ffc27a"), emit_strength=2.6, fog=FOG))
+    C.assign(ob_city, C.mat_vcol("buildings", windows=True, window_dark=False, lit_threshold=0.74, emit_color=C.lin("#ffc27a"),
+                                 emit_strength=2.6, fog=FOG))
+    C.add_textures(ob_city.data.materials[0])  # the generated facades, tinted by each building's colour
     ob_tr = trees.build()
     C.assign(ob_tr, C.mat_vcol("trees", rough=0.9, fog=FOG))
 
     # ---- roads and street lights
     rd = C.MB("roads")
+    rd.mat = C.TEX_ASPHALT
     C.add_roads(rd, [{"k": k, "p": line} for k, line in roads_all])
+    rd.mat = C.TEX_PAVING  # Rajwada's paved forecourt, as in /explore
+    rd.prism([(-46, 32.5), (50, 32.5), (50, 92), (-46, 92)], 0.0, 0.04, C.lin("#b8ab98"))
     ob_rd = rd.build()
     C.assign(ob_rd, C.mat_vcol("roads", rough=0.95, fog=FOG))
+    C.add_textures(ob_rd.data.materials[0], strength=0.8)
     lamps = C.MB("lamps")
     lrnd = random.Random(5)
     for k, line in roads_all:
@@ -189,9 +303,10 @@ def build():
     info = C.rajwada(rj, emit_windows=True)
     ob_rj = rj.build()
     C.assign(ob_rj, C.mat_vcol("rajwada", rough=0.75, emit_color=C.lin("#ffb766"), emit_strength=5.0, fog=FOG))
+    C.add_textures(ob_rj.data.materials[0])  # generated sandstone, teak and paving (blender/textures_fal.py)
     for x in range(-40, 44, 10):
         L = bpy.data.lights.new(f"flood{x}", "SPOT")
-        L.energy = 9000
+        L.energy = 6000
         L.color = (1.0, 0.72, 0.42)
         L.spot_size = math.radians(70)
         L.spot_blend = 0.6
@@ -217,6 +332,7 @@ def build():
         binfo["sign"].location.x += bx
         binfo["sign"].location.y += by
     C.assign(ob_b, C.mat_vcol("bcc", rough=0.4, emit_color=C.lin("#ffd8a8"), emit_strength=1.2, fog=FOG))
+    C.add_textures(ob_b.data.materials[0])
     for i, (dx, dy) in enumerate(((-60, -70), (40, -90), (110, -20))):
         L = bpy.data.lights.new(f"bccflood{i}", "SPOT")
         L.energy = 25000
@@ -227,6 +343,30 @@ def build():
         o.location = (bx + dx, by + dy, 2.0)
         o.rotation_euler = (Vector((bx, by, 10)) - o.location).to_track_quat("-Z", "Y").to_euler()
 
+    # ---- people: original citizens made on fal (blender/citizens_fal.py) and the hero, in the square and at the venue
+    web3d = C.ROOT / "web" / "public" / "3d"
+    glbs = {n: web3d / f"citizen_{n}.glb" for n in ("asha", "ramesh", "neha", "vikram", "kamla")}
+    glbs["hero"] = web3d / "hero.glb"
+    square = [  # x, y (metres from Rajwada's centre, its gate faces north at y = 34), facing (deg from north), who, clip
+        (17.5, 77.0, 235, "hero", "phone"),  # the citizen with Saathi on his phone, close to the opening camera
+        (-6.0, 44.0, 120, "asha", "chat"), (-3.5, 45.5, 250, "kamla", "chat"), (-7.5, 47.0, 160, "ramesh", "idle"),
+        (11.0, 51.0, 80, "vikram", "chat"), (13.5, 51.5, 260, "neha", "chat"),
+        (-20.0, 58.0, 200, "neha", "phone"), (-24.0, 55.5, 170, "ramesh", "idle"), (30.0, 46.0, 190, "asha", "idle"),
+        (33.0, 48.5, 230, "vikram", "phone"), (-35.0, 50.0, 100, "kamla", "chat"), (-32.5, 51.0, 280, "asha", "chat"),
+        (40.0, 60.0, 210, "ramesh", "idle"), (-12.0, 68.0, 90, "vikram", "chat"), (-9.5, 68.5, 270, "kamla", "chat"),
+        (5.0, 40.0, 180, "neha", "idle"), (-28.0, 76.0, 150, "asha", "phone"), (45.0, 72.0, 120, "kamla", "idle"),
+        (47.5, 73.0, 290, "ramesh", "chat"), (-40.0, 66.0, 140, "vikram", "idle"), (24.0, 40.5, 175, "ramesh", "phone"),
+        (-16.0, 41.0, 200, "asha", "idle"),
+    ]
+    venue = []
+    vr = random.Random(5)
+    for cx, cy, k in ((-30, -58, 5), (0, -64, 4), (25, -70, 3), (92, -20, 6), (-62, -46, 3)):
+        for j in range(k):
+            a_ = vr.uniform(0, 2 * math.pi)
+            venue.append((bx + cx + math.cos(a_) * vr.uniform(0.8, 3.0), by + cy + math.sin(a_) * vr.uniform(0.8, 3.0),
+                          vr.uniform(0, 360), vr.choice(list(glbs)[:5]), vr.choice(("idle", "chat", "phone"))))
+    add_people(sc, glbs, square + venue, seed=27)
+
     # ---- sky and sun: dusk, the sun just above the horizon in the west-south-west
     w = bpy.data.worlds.new("dusk")
     sc.world = w
@@ -234,15 +374,21 @@ def build():
     nt = w.node_tree
     for n in list(nt.nodes):
         nt.nodes.remove(n)
-    sky = nt.nodes.new("ShaderNodeTexSky")
-    sky.sky_type = "MULTIPLE_SCATTERING"
-    sky.sun_elevation = math.radians(1.2)
-    sky.sun_rotation = math.radians(250)
-    sky.sun_intensity = 0.25
-    sky.air_density = 1.2
-    sky.aerosol_density = 2.5
+    # the generated dusk sky (blender/textures_fal.py, Flux 3), wrapped round the horizon: its glow toward the sun
+    # (WSW, 250 degrees), the horizon row at 10% from the bottom, the top of the picture 60 degrees up; the seam ESE
+    S = 0.55
+    sky = sky_image(nt, C.TEX_DIR / "sky_dusk.jpg", az_glow=250, glow_u=0.2, v_horizon=0.10, el_top=60)
+    if sky is None:  # no picture: Blender's own dusk sky
+        sky = nt.nodes.new("ShaderNodeTexSky")
+        sky.sky_type = "MULTIPLE_SCATTERING"
+        sky.sun_elevation = math.radians(1.2)
+        sky.sun_rotation = math.radians(250)
+        sky.sun_intensity = 0.25
+        sky.air_density = 1.2
+        sky.aerosol_density = 2.5
+        S = 0.22
     bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 0.22
+    bg.inputs["Strength"].default_value = S
     out = nt.nodes.new("ShaderNodeOutputWorld")
     # below the horizon (past the ground's far edge) the haze colour, blended in over a degree or two
     tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -256,7 +402,7 @@ def build():
     mix.data_type = "RGBA"
     nt.links.new(mr.outputs[0], mix.inputs[0])
     nt.links.new(sky.outputs[0], mix.inputs[6])
-    mix.inputs[7].default_value = tuple(c / 0.22 for c in FOG[0][:3]) + (1.0,)
+    mix.inputs[7].default_value = tuple(c / S for c in FOG[0][:3]) + (1.0,)
     nt.links.new(mix.outputs[2], bg.inputs[0])
     nt.links.new(bg.outputs[0], out.inputs[0])
     sun = bpy.data.lights.new("sun", "SUN")
@@ -287,7 +433,7 @@ def build():
     sn = Vector(binfo["sign_normal"])
     end_cam = sm + sn * 200 + Vector((sn.y, -sn.x)) * 60
     keys = [
-        (1, (24, 88, 2.4), (0, 32, 12)),
+        (1, (24, 88, 2.4), (0, 32, 8.5)),
         (96, (2, 72, 10), (0, 32, 17)),
         (160, (30, 125, 115), (600, 1050, 25)),
         (250, (bx * 0.48, by * 0.50, 290), (bx * 0.85, by * 0.82, 0)),

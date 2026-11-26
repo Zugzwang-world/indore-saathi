@@ -40,6 +40,16 @@ const LABEL_NAMES: Record<string, string> = {
   rajwada: 'Rajwada', sarafa: 'Sarafa Bazaar',
 }
 const SKY = new THREE.Color('#dce6ec')
+// Generated textures (blender/textures_fal.py) for the split city meshes, by material id (blender/city_lib.py TEX):
+// facades tint the baked vertex colour (gain makes up for the texture's mid-grey); roads and lawn replace it
+const CITY_TEX: Record<number, { file: string; size: [number, number]; tint: boolean; gain: number }> = {
+  7: { file: 'facade_old.jpg', size: [14, 10], tint: true, gain: 1.45 },
+  8: { file: 'facade_modern.jpg', size: [30, 29], tint: true, gain: 1.45 },
+  5: { file: 'asphalt.jpg', size: [4, 4], tint: false, gain: 1.15 },
+  4: { file: 'lawn.jpg', size: [3, 3], tint: false, gain: 1.0 },
+  3: { file: 'paving.jpg', size: [3.6, 3.6], tint: false, gain: 1.0 },
+}
+const CITIZENS = ['asha', 'ramesh', 'neha', 'vikram', 'kamla']
 const MAX_FIGURES = 72
 const WALK = 3.4
 const AIM = 3.0 // the camera looks a little above the hero's head, so the buildings fit in the frame
@@ -219,7 +229,7 @@ export class ExploreWorld {
   private heroMixer?: THREE.AnimationMixer
   private heroActions: Record<string, THREE.AnimationAction> = {}
   private heroState = 'idle'
-  private people: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; female: boolean }[] = []
+  private people: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; female: boolean; citizen?: boolean }[] = []
   private figures: Figure[] = []
   private keys = new Set<string>()
   private clock = new THREE.Timer()
@@ -231,6 +241,7 @@ export class ExploreWorld {
   private input = true
   private nearStory = false
   private camFree?: THREE.Vector3
+  private phone = false
   private autoTpl?: THREE.Object3D
   private rideCam?: THREE.Vector3
   private ride?: { auto: THREE.Object3D; curve: THREE.CatmullRomCurve3; length: number; s: number }
@@ -261,6 +272,22 @@ export class ExploreWorld {
     this.loader = new GLTFLoader().setDRACOLoader(this.draco)
     this.scene.add(this.hero)
     this.resize()
+  }
+
+  private texCache = new Map<string, THREE.Texture>()
+  /** A tiling texture from /3d/tex/, repeated every `size` metres (the meshes' UVs are in metres). */
+  private tex(file: string, size: [number, number]): THREE.Texture {
+    const key = `${file}:${size.join('x')}`
+    let t = this.texCache.get(key)
+    if (!t) {
+      t = new THREE.TextureLoader().load(`${BASE}tex/${file}`)
+      t.colorSpace = THREE.SRGBColorSpace
+      t.wrapS = t.wrapT = THREE.RepeatWrapping
+      t.repeat.set(1 / size[0], 1 / size[1])
+      t.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy())
+      this.texCache.set(key, t)
+    }
+    return t
   }
 
   resize() {
@@ -312,9 +339,13 @@ export class ExploreWorld {
       if (!m.isMesh) return
       const old = m.material as THREE.MeshStandardMaterial
       const landmark = /landmark/.test(m.name) || /landmark/.test(old.name)
+      const mid = /_m(\d+)$/.exec(m.name)?.[1] ?? /_m(\d+)$/.exec(old.name)?.[1]
+      const tex = mid ? CITY_TEX[Number(mid)] : undefined
       m.material = old.map
         ? new THREE.MeshBasicMaterial({ map: old.map, side: landmark ? THREE.DoubleSide : THREE.FrontSide })
-        : new THREE.MeshBasicMaterial({ vertexColors: true, side: landmark ? THREE.DoubleSide : THREE.FrontSide })
+        : tex
+          ? new THREE.MeshBasicMaterial({ map: this.tex(tex.file, tex.size), vertexColors: tex.tint, color: new THREE.Color(tex.gain, tex.gain, tex.gain) })
+          : new THREE.MeshBasicMaterial({ vertexColors: true, side: landmark ? THREE.DoubleSide : THREE.FrontSide })
       old.dispose()
       m.matrixAutoUpdate = false
       m.updateMatrix()
@@ -355,19 +386,43 @@ export class ExploreWorld {
     })
     this.hero.add(model, blobShadow(0.7))
     this.heroMixer = new THREE.AnimationMixer(model)
-    for (const name of ['idle', 'walk', 'run']) {
-      const clip = g.animations.find((c) => c.name === name) ?? g.animations.find((c) => c.name.toLowerCase().includes(name))
-      if (clip) this.heroActions[name] = this.heroMixer.clipAction(name === 'idle' ? clip : inPlace(clip))
+    for (const name of ['idle', 'walk', 'run', 'wave', 'phone', 'phonewalk']) {
+      const clip = g.animations.find((c) => c.name === name)
+      if (clip) this.heroActions[name] = this.heroMixer.clipAction(/walk|run/.test(name) ? inPlace(clip) : clip)
     }
+    const wave = this.heroActions.wave
+    if (wave) { wave.setLoop(THREE.LoopOnce, 1); wave.clampWhenFinished = false }
+    this.heroMixer.addEventListener('finished', (e) => {
+      if ((e as unknown as { action: THREE.AnimationAction }).action === this.heroActions.wave && this.heroState === 'wave') {
+        this.heroState = 'wave-done'
+        this.playHero(this.phone ? 'phone' : 'idle')
+      }
+    })
     this.heroActions.idle?.play()
   }
 
   private async loadPeople() {
-    // Quaternius bodies (CC0) with clothes painted as categories in the colour attribute (blender/prep_people.py)
-    const [m, f] = await Promise.all([this.gltf(`${BASE}people_m.glb`), this.gltf(`${BASE}people_f.glb`)])
-    for (const [g, female] of [[m, false], [f, true]] as const) {
-      g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.frustumCulled = false })
-      this.people.push({ scene: g.scene, clips: g.animations, female })
+    // Original citizens made on fal (blender/citizens_fal.py): clips idle, chat, phone. If they fail to load, the
+    // Quaternius bodies (CC0, clothes painted by vertex category) stand in.
+    const got = await Promise.all(CITIZENS.map((n) => this.gltf(`${BASE}citizen_${n}.glb`).catch(() => undefined)))
+    for (const g of got) {
+      if (!g) continue
+      g.scene.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (!m.isMesh) return
+        m.frustumCulled = false
+        const old = m.material as THREE.MeshStandardMaterial
+        m.material = new THREE.MeshLambertMaterial({ map: old.map ?? null }) // cheaper than the standard material
+        old.dispose()
+      })
+      this.people.push({ scene: g.scene, clips: g.animations, female: false, citizen: true })
+    }
+    if (!this.people.length) {
+      const [m, f] = await Promise.all([this.gltf(`${BASE}people_m.glb`), this.gltf(`${BASE}people_f.glb`)])
+      for (const [g, female] of [[m, false], [f, true]] as const) {
+        g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.frustumCulled = false })
+        this.people.push({ scene: g.scene, clips: g.animations, female })
+      }
     }
     this.pinSig = ''
     this.layoutPins()
@@ -435,8 +490,9 @@ export class ExploreWorld {
       g.add(stalk, head, s)
       place.markers.add(g)
 
-      // the crowd: as many figures as reports, up to 12, round the pin (or the nearest open ground); a closed pin has none
-      if (closed || !this.people.length || budget <= 0) return
+      // the crowd: as many figures as reports, up to 12, round the pin (or the nearest open ground). Round a closed pin
+      // they stand at ease (nobody on the phone); its grey marker with a tick says it is done
+      if (!this.people.length || budget <= 0) return
       const n = Math.min(p.count, 12, budget)
       budget -= n
       let cx = x, cy = y
@@ -455,15 +511,19 @@ export class ExploreWorld {
         if (blocks.blocked(fx, fy, 0.35)) continue
         const kind = this.people[(k + placed) % this.people.length]
         const obj = SkeletonUtils.clone(kind.scene)
-        const mat = figureMaterial(kind.female, k * 101 + i)
-        obj.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = mat })
+        if (!kind.citizen) {
+          const mat = figureMaterial(kind.female, k * 101 + i)
+          obj.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = mat })
+        }
         obj.position.set(fx, 0, -fy)
         obj.rotation.y = Math.atan2(cx - fx, -(cy - fy)) + (rnd(i + k) - 0.5) * 0.6 // face the pin
         const s2 = 0.92 + rnd(i * 3 + k) * 0.16
         obj.scale.setScalar(s2)
         obj.add(blobShadow(0.55))
         const mixer = new THREE.AnimationMixer(obj)
-        const idle = kind.clips.find((c) => /idle/i.test(c.name)) ?? kind.clips[0]
+        // the first at each pin is on the phone (reporting it), then talkers and lookers-on
+        const want = closed ? (placed % 2 ? 'chat' : 'idle') : placed === 0 ? 'phone' : placed % 3 === 1 ? 'chat' : placed % 3 === 2 ? 'idle' : 'phone'
+        const idle = kind.clips.find((c) => c.name === want) ?? kind.clips.find((c) => /idle/i.test(c.name)) ?? kind.clips[0]
         if (idle) {
           const a = mixer.clipAction(idle)
           a.time = rnd(i * 7 + k) * idle.duration
@@ -493,6 +553,7 @@ export class ExploreWorld {
     this.controls.target.set(sx, AIM, -sy)
     this.controls.update()
     this.camFree = undefined
+    if (this.heroActions.wave) this.playHero('wave') // a wave hello on arriving
     this.pinSig = ''
     this.layoutPins()
   }
@@ -510,8 +571,12 @@ export class ExploreWorld {
     if (!on) this.keys.clear()
   }
 
+  /** While the chat is open the hero holds his phone (Saathi is one key away). */
+  setPhone(on: boolean) { this.phone = on }
+
   private playHero(state: string) {
     if (state === this.heroState) return
+    if (this.heroState === 'wave' && (state === 'idle' || state === 'phone')) return // let the wave finish
     const to = this.heroActions[state] ?? this.heroActions.walk ?? this.heroActions.idle
     const from = this.heroActions[this.heroState]
     if (!to) return
@@ -549,9 +614,9 @@ export class ExploreWorld {
       d = Math.atan2(Math.sin(d), Math.cos(d))
       this.heroYaw += d * Math.min(1, dt * 12)
       this.hero.rotation.y = this.heroYaw
-      this.playHero(run ? 'run' : 'walk')
+      this.playHero(run ? 'run' : this.phone && this.heroActions.phonewalk ? 'phonewalk' : 'walk')
     } else {
-      this.playHero('idle')
+      this.playHero(this.phone && this.heroActions.phone ? 'phone' : 'idle')
     }
     // the camera follows the hero; the orbit runs on the free position, then walls pull the drawn camera in
     const delta = this.hero.position.clone().sub(before)

@@ -123,6 +123,8 @@ class MB:
         self.col: list = []
         self.emit: list = []
         self.rnd: list = []
+        self.matl: list = []
+        self.mat = 0  # the material id given to the faces added next (see TEX below); 0 = the vertex colour alone
 
     def face(self, vs, uvs=None, col=(0.8, 0.8, 0.8, 1), emit=0.0, rnd=0.0, cols=None):
         base = len(self.v)
@@ -132,6 +134,7 @@ class MB:
         self.col.extend(cols or [col] * len(vs))
         self.emit.extend([emit] * len(vs))
         self.rnd.extend([rnd] * len(vs))
+        self.matl.extend([float(self.mat)] * len(vs))
 
     def prism(self, pts, z0, z1, wall, roof=None, rnd=0.0, emit=0.0, lit=None, bottom=False, top=True, ao=0.0):
         """Walls and a flat roof. lit=(sun, ambient, diffuse) bakes simple light into the colours (for the web)."""
@@ -155,7 +158,11 @@ class MB:
             r = roof or wall
             if lit:
                 r = shade(r, (0, 0, 1), lit)
+            m = self.mat
+            if m in (TEX_FACADE_OLD, TEX_FACADE_MOD):
+                self.mat = 0  # a roof is not a facade
             self.face([(x, y, z1) for x, y in pts], col=r, rnd=rnd)
+            self.mat = m
         if bottom:
             self.face([(x, y, z0) for x, y in reversed(pts)], col=wall, rnd=rnd)
 
@@ -224,6 +231,24 @@ class MB:
                 else:
                     self.face(q, col=c)
 
+    def build_split(self, collection=None) -> dict:
+        """One object per material id (named <name>_m<id>), so the runtime can give each its own texture. Faces of a
+        top-down material ("xy" in TEX) get their x, y in metres as UVs."""
+        groups: dict[int, list[int]] = {}
+        for fi, f in enumerate(self.f):
+            groups.setdefault(int(self.matl[f[0]]), []).append(fi)
+        out = {}
+        for mid, fis in sorted(groups.items()):
+            sub = MB(f"{self.name}_m{mid}")
+            for fi in fis:
+                idx = self.f[fi]
+                vs = [self.v[i] for i in idx]
+                uvs = [(v[0], v[1]) for v in vs] if TEX.get(mid, ("", 0, ""))[2] == "xy" else [self.uv[i] for i in idx]
+                sub.mat = mid
+                sub.face(vs, uvs=uvs, cols=[self.col[i] for i in idx], emit=self.emit[idx[0]], rnd=self.rnd[idx[0]])
+            out[mid] = sub.build(collection)
+        return out
+
     def build(self, collection=None):
         me = bpy.data.meshes.new(self.name)
         me.from_pydata(self.v, [], self.f)
@@ -237,6 +262,9 @@ class MB:
             ea.data.foreach_set("value", self.emit)
         ra = me.attributes.new("rnd", "FLOAT", "CORNER")
         ra.data.foreach_set("value", self.rnd)
+        if any(self.matl):
+            ma = me.attributes.new("mat", "FLOAT", "CORNER")
+            ma.data.foreach_set("value", self.matl)
         me.validate(clean_customdata=False)
         me.update()
         ob = bpy.data.objects.new(self.name, me)
@@ -283,7 +311,8 @@ def bld_height(b: dict, modern: bool) -> float:
     return rnd.uniform(6.5, 15.5) if not modern else rnd.uniform(8, 22)
 
 
-def add_buildings(mb: MB, data: dict, dx=0.0, dy=0.0, skip=None, modern=False, lit=None, max_r=None, ao=0.0, tanks=True):
+def add_buildings(mb: MB, data: dict, dx=0.0, dy=0.0, skip=None, modern=False, lit=None, max_r=None, ao=0.0, tanks=True,
+                  facades=True):
     pal = [lin(h) for h in (PALETTE_MODERN + PALETTE if modern else PALETTE)]
     n = 0
     foot = []
@@ -300,11 +329,16 @@ def add_buildings(mb: MB, data: dict, dx=0.0, dy=0.0, skip=None, modern=False, l
         rnd = random.Random(b["id"] * 7 + 1)
         col = pal[rnd.randrange(len(pal))]
         roof = ROOFS[rnd.randrange(len(ROOFS))] if rnd.random() < 0.7 else scale(col, rnd.uniform(0.78, 0.9))
+        m0 = mb.mat
+        if facades:
+            mb.mat = TEX_FACADE_MOD if (h >= 16 or (modern and h >= 11)) else TEX_FACADE_OLD
         mb.prism(pts, 0.0, h, col, roof=roof, rnd=rnd.random(), lit=lit, ao=ao)
+        mb.mat = 0
         if tanks and rnd.random() < 0.35 and abs(area2(pts)) > 40:  # the black water tank on an Indian roof
             tx, ty = c[0] + rnd.uniform(-1.5, 1.5), c[1] + rnd.uniform(-1.5, 1.5)
             if inside((tx, ty), pts):
                 mb.cylinder(tx, ty, h, h + 1.3, 0.75, TANK, seg=8, lit=lit)
+        mb.mat = m0
         foot.append({"p": [[round(x, 1), round(y, 1)] for x, y in pts], "h": round(h, 1)})
         n += 1
     return n, foot
@@ -402,9 +436,13 @@ def rajwada(mb: MB, lit=None, emit_windows=False, seed=7):
     def wing(x0, x1, y0, y1, wood_floors, extra=0.0):
         pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
         top = zs + wood_floors * W + extra
+        mb.mat = TEX_STONE
         mb.prism(pts, 0, zs, stone, lit=lit, top=False, ao=0.18)
+        mb.mat = 0
         mb.prism(offset_poly(pts, 0.45), zs - 0.35, zs + 0.35, trim, lit=lit, top=False)  # cornice between stone and wood
+        mb.mat = TEX_TEAK
         mb.prism(pts, zs + 0.35, top, wood, roof=roof, lit=lit, top=False)  # the parapet slab is the roof
+        mb.mat = 0
         mb.prism(offset_poly(pts, 0.35), top, top + 0.7, trim, roof=roof, lit=lit)  # parapet
         return top
 
@@ -438,7 +476,9 @@ def rajwada(mb: MB, lit=None, emit_windows=False, seed=7):
     wing(-44.5, -21.0, 16.0, 32.0, 2)        # front, west part
     wing(21.0, 45.0, 16.0, 32.0, 2)          # front, east part
     top_c = wing(-21.0, 21.0, 16.0, 33.6, 4, extra=0.4)  # the seven-storey gate block, a little forward
+    mb.mat = TEX_PAVING
     mb.prism([(-32.0, -20.0), (32.5, -20.0), (32.5, 16.0), (-32.0, 16.0)], 0, 0.06, court)  # courtyard floor
+    mb.mat = 0
 
     stone_floors = [(k * S, S) for k in range(3)]
     wood2f = [(zs + 0.35 + k * W, W) for k in range(2)]
@@ -494,14 +534,18 @@ def bcc(mb: MB, outline: list, gate2_pt=(84.0, -19.0), lit=None, emit_windows=Fa
     """The convention centre in its own frame (OSM outline around its places.json point). gate2_pt: places.json's
     bcc-gate-2 in this frame; the canopy goes on the nearest side, there."""
     pts = clean(outline)
+    mb.mat = TEX_PAVING
     mb.prism(offset_poly(pts, 16.0), 0.0, 0.12, lin("#c8c3ba"), lit=lit, top=True)  # paved apron round the hall
+    mb.mat = 0
     clad = lin("#e9ecef")
     clad2 = lin("#cfd5da")
     glass = lin("#3b5f74")
     trim = lin("#5b6770")
     roof = lin("#b9c0c4")
     mb.prism(offset_poly(pts, -1.6), 0.0, 6.4, glass, roof=roof, lit=lit, emit=(1.0 if emit_windows else 0.0), top=False)
+    mb.mat = TEX_CLADDING
     mb.prism(pts, 6.4, 17.0, clad, roof=roof, lit=lit, top=False)
+    mb.mat = 0
     mb.prism(offset_poly(pts, 0.35), 16.6, 17.6, trim, roof=roof, lit=lit)
     # A band of vertical fins on the cladding, every 6 m
     n = len(pts)
@@ -589,7 +633,8 @@ def add_text(text, pos, right, normal, z, size=2.5, collection=None, emit=False)
 # Materials
 
 
-def mat_vcol(name: str, rough=0.85, emit_color=None, emit_strength=0.0, windows=False, fog=None, unlit=False, lit_threshold=0.58):
+def mat_vcol(name: str, rough=0.85, emit_color=None, emit_strength=0.0, windows=False, fog=None, unlit=False, lit_threshold=0.58,
+             window_dark=True):
     """Base colour from the 'col' attribute. emit_color x the 'emit' attribute glows (lit windows, glass at dusk).
     windows=True draws a procedural window grid on walls (uv: u along the wall, v height) with lit cells at random.
     fog=(colour, distance) fades to the colour with distance from the camera (the render only)."""
@@ -651,12 +696,13 @@ def mat_vcol(name: str, rough=0.85, emit_color=None, emit_strength=0.0, windows=
         lit_cell = math_node("GREATER_THAN", wn.outputs["Value"], lit_threshold)
         lit_win = math_node("MULTIPLY", win, lit_cell)
         # windows darken the wall; lit ones glow warm
-        mix = N.new("ShaderNodeMix")
-        mix.data_type = "RGBA"
-        Lk.new(win, mix.inputs[0])
-        Lk.new(base, mix.inputs[6])
-        mix.inputs[7].default_value = lin("#1d2633")
-        base = mix.outputs[2]
+        if window_dark:  # without a facade texture, the grid draws dark windows too
+            mix = N.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            Lk.new(win, mix.inputs[0])
+            Lk.new(base, mix.inputs[6])
+            mix.inputs[7].default_value = lin("#1d2633")
+            base = mix.outputs[2]
         emis_val = lit_win
     Lk.new(base, bs.inputs["Base Color"])
     if emit_color is not None:
@@ -699,6 +745,82 @@ def mat_vcol(name: str, rough=0.85, emit_color=None, emit_strength=0.0, windows=
         shader = ms.outputs[0]
     Lk.new(shader, out.inputs["Surface"])
     return m
+
+
+# Generated materials (blender/textures_fal.py, PATINA on fal), as material ids on faces: file, tile size in metres,
+# and how a face finds its texture coordinates ("uv": along the wall and up, as MB.prism writes them; "xy": top-down).
+TEX_STONE, TEX_TEAK, TEX_PAVING, TEX_LAWN, TEX_ASPHALT, TEX_CLADDING, TEX_FACADE_OLD, TEX_FACADE_MOD = 1, 2, 3, 4, 5, 6, 7, 8
+# id: (file, tile size in metres (x, y), coordinates, how it meets the vertex colour: "replace" or "tint" = multiply)
+TEX = {
+    TEX_STONE: ("stone.jpg", (2.6, 2.6), "uv", "replace"),
+    TEX_TEAK: ("teak.jpg", (2.2, 2.2), "uv", "replace"),
+    TEX_PAVING: ("paving.jpg", (3.6, 3.6), "xy", "replace"),
+    TEX_LAWN: ("lawn.jpg", (3.0, 3.0), "xy", "replace"),
+    TEX_ASPHALT: ("asphalt.jpg", (4.0, 4.0), "xy", "replace"),
+    TEX_CLADDING: ("cladding.jpg", (3.2, 3.2), "uv", "replace"),
+    TEX_FACADE_OLD: ("facade_old.jpg", (14.0, 10.0), "uv", "tint"),   # 5 bays across, about 3 floors up
+    TEX_FACADE_MOD: ("facade_modern.jpg", (30.0, 29.0), "uv", "tint"),  # 10 bays across, 9 floors up
+}
+TEX_DIR = ROOT / "blender" / "tex"
+
+
+def add_textures(m, strength: float = 1.0):
+    """Layer the generated textures over a mat_vcol material's base colour, by the faces' 'mat' attribute. A missing
+    file is skipped, so the scene still builds without them. strength < 1 keeps some of the vertex colour."""
+    nt = m.node_tree
+    N, Lk = nt.nodes, nt.links
+    bs = next((n for n in N if n.type == "BSDF_PRINCIPLED"), None)
+    if bs is None or not bs.inputs["Base Color"].links:
+        return
+    base = bs.inputs["Base Color"].links[0].from_socket
+    attr = N.new("ShaderNodeAttribute")
+    attr.attribute_name = "mat"
+    uvn = N.new("ShaderNodeUVMap")
+    uvn.uv_map = "UVMap"
+    geo = N.new("ShaderNodeNewGeometry")
+    for tid, (fname, size, mode, blend) in TEX.items():
+        path = TEX_DIR / fname
+        if not path.exists():
+            continue
+        img = bpy.data.images.get(fname) or bpy.data.images.load(str(path))
+        tex = N.new("ShaderNodeTexImage")
+        tex.image = img
+        sc = N.new("ShaderNodeVectorMath")
+        sc.operation = "MULTIPLY"
+        sc.inputs[1].default_value = (1.0 / size[0], 1.0 / size[1], 1.0)
+        Lk.new((uvn.outputs["UV"] if mode == "uv" else geo.outputs["Position"]), sc.inputs[0])
+        col_out = tex.outputs["Color"]
+        if blend == "tint":  # the facade's detail under the building's own colour: colour x texture x 1.25
+            mt = N.new("ShaderNodeMix")
+            mt.data_type = "RGBA"
+            mt.blend_type = "MULTIPLY"
+            mt.inputs[0].default_value = 1.0
+            Lk.new(base, mt.inputs[6])
+            Lk.new(tex.outputs["Color"], mt.inputs[7])
+            br = N.new("ShaderNodeMix")
+            br.data_type = "RGBA"
+            br.blend_type = "MULTIPLY"
+            br.inputs[0].default_value = 1.0
+            Lk.new(mt.outputs[2], br.inputs[6])
+            br.inputs[7].default_value = (1.25, 1.25, 1.25, 1.0)
+            col_out = br.outputs[2]
+        Lk.new(sc.outputs[0], tex.inputs["Vector"])
+        cmp = N.new("ShaderNodeMath")
+        cmp.operation = "COMPARE"
+        cmp.inputs[1].default_value = float(tid)
+        cmp.inputs[2].default_value = 0.5
+        Lk.new(attr.outputs["Fac"], cmp.inputs[0])
+        k = N.new("ShaderNodeMath")
+        k.operation = "MULTIPLY"
+        k.inputs[1].default_value = strength
+        Lk.new(cmp.outputs[0], k.inputs[0])
+        mix = N.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        Lk.new(k.outputs[0], mix.inputs[0])
+        Lk.new(base, mix.inputs[6])
+        Lk.new(col_out, mix.inputs[7])
+        base = mix.outputs[2]
+    Lk.new(base, bs.inputs["Base Color"])
 
 
 def assign(ob, m):
