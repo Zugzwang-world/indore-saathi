@@ -1,0 +1,20 @@
+# Line 14 on the two forced-cap previews, 27 Nov 2026, about 03:08 IST (vercel curl; both previews built 26 Nov 21:48 IST, older than the frozen build)
+
+## A. https://indore-saathi-fwo0e9w4b-hrizzup.vercel.app (SAATHI_FORCE_CAP=all): POST /api/turn, room bench-gate3, a typed report
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+{"type":"step","step":{"step":"understand","ms":7,"ok":true,"detail":{"sorter":"rules","kind":"water","is_report":true,"intent":"report","publishable":true}}}
+{"type":"step","step":{"step":"scrub","ms":0,"ok":true,"detail":{"removed":0}}}
+{"type":"step","step":{"step":"place","ms":1,"ok":true,"detail":{"place":"Bhawarkua Square","source":"list","how":"contains"}}}
+{"type":"step","step":{"step":"merge","ms":0,"ok":true,"detail":{"new_pin":"p_zcz6ptyn","candidates":0}}}
+{"type":"step","step":{"step":"store","ms":110,"ok":true,"detail":{"pin":"p_zcz6ptyn","report":"r_cw7jbpxe","count":1}}}
+{"type":"pin","pin":{"id":"p_zcz6ptyn","kind":"water","lat":22.692267,"lon":75.867582,"place_name":"Bhawarkua Square","summary":"Water problem reported at Bhawarkua Square","count":1,"first_at":"2026-11-26T21:38:03.205Z","last_at":"2026-11-26T21:38:03.205Z","status":"open","simulated":false,"area":"Bhawarkua"},"merged":false,"report_id":"r_cw7jbpxe","ms":910}
+{"type":"step","step":{"step":"cap","ms":0,"ok":true,"detail":{"providers":"anthropic, elevenlabs"}}}
+{"type":"cap","message":{"id":"m_dohci849","at":"2026-11-26T21:38:04.085Z","from":"saathi","text":"Saathi has used today's demo budget, so this reply is short. Your report is on the map.","lang":"hinglish","kind":"notice","pin_id":"p_zcz6ptyn"}}
+{"type":"done","report_id":"r_cw7jbpxe","trace":[{"step":"understand","ms":7,"ok":true,"detail":{"sorter":"rules","kind":"water","is_report":true,"intent":"report","publishable":true}},{"step":"scrub","ms":0,"ok":true,"detail":{"removed":0}},{"step":"place","ms":1,"ok":true,"detail":{"place":"Bhawarkua Square","source":"list","how":"contains"}},{"step":"merge","ms":0,"ok":true,"detail":{"new_pin":"p_zcz6ptyn","candidates":0}},{"step":"store","ms":110,"ok":true,"detail":{"pin":"p_zcz6ptyn","report":"r_cw7jbpxe","count":1}},{"step":"cap","ms":0,"ok":true,"detail":{"providers":"anthropic, elevenlabs"}}],"timings":{"to_pin_ms":910,"total_ms":911}}
+
+## B. https://indore-saathi-6ijb5ou96-hrizzup.vercel.app (SAATHI_FORCE_CAP=elevenlabs): POST /api/turn, room bench-gate3, voice note n01.mp3
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+{"type":"step","step":{"step":"transcribe","model":"scribe_v3","ms":0,"ok":false,"detail":{"reason":"cap"}}}
+{"type":"step","step":{"step":"cap","ms":0,"ok":true,"detail":{"providers":"elevenlabs"}}}
+{"type":"cap","message":{"id":"m_4xrmbx9v","at":"2026-11-26T21:38:12.768Z","from":"saathi","text":"Saathi has used today's demo budget, so this reply is short. Please type your report, with a landmark nearby.","lang":"en","kind":"notice"}}
+{"type":"done","trace":[{"step":"transcribe","model":"scribe_v3","ms":0,"ok":false,"detail":{"reason":"cap"}},{"step":"cap","ms":0,"ok":true,"detail":{"providers":"elevenlabs"}}],"timings":{"total_ms":43}}

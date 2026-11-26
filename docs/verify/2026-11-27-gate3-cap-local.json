@@ -1,0 +1,139 @@
+{
+  "when": "2026-11-26T21:23:20.748Z",
+  "room": "t-vcap01",
+  "note": "local run of web/api/turn.ts with SAATHI_FORCE_CAP=all",
+  "events": [
+    {
+      "type": "step",
+      "step": {
+        "step": "understand",
+        "ms": 3,
+        "ok": true,
+        "detail": {
+          "sorter": "rules",
+          "kind": "water",
+          "is_report": true,
+          "intent": "report",
+          "publishable": true
+        }
+      }
+    },
+    {
+      "type": "step",
+      "step": {
+        "step": "scrub",
+        "ms": 0,
+        "ok": true,
+        "detail": {
+          "removed": 0
+        }
+      }
+    },
+    {
+      "type": "step",
+      "step": {
+        "step": "place",
+        "ms": 0,
+        "ok": true,
+        "detail": {
+          "place": "Bhawarkua Square",
+          "source": "list",
+          "how": "contains"
+        }
+      }
+    },
+    {
+      "type": "step",
+      "step": {
+        "step": "merge",
+        "ms": 0,
+        "ok": true,
+        "detail": {
+          "new_pin": "p_ezi78s4f",
+          "candidates": 0
+        }
+      }
+    },
+    {
+      "type": "step",
+      "step": {
+        "step": "store",
+        "ms": 283,
+        "ok": true,
+        "detail": {
+          "pin": "p_ezi78s4f",
+          "report": "r_ztpt5kw8",
+          "count": 1
+        }
+      }
+    },
+    {
+      "type": "pin",
+      "pin": {
+        "id": "p_ezi78s4f",
+        "kind": "water",
+        "lat": 22.692725,
+        "lon": 75.867715,
+        "place_name": "Bhawarkua Square",
+        "summary": "Water problem reported at Bhawarkua Square",
+        "count": 1,
+        "first_at": "2026-11-26T21:23:20.945Z",
+        "last_at": "2026-11-26T21:23:20.945Z",
+        "status": "open",
+        "simulated": false,
+        "area": "Bhawarkua"
+      },
+      "merged": false,
+      "report_id": "r_ztpt5kw8",
+      "ms": 1337
+    },
+    {
+      "type": "step",
+      "step": {
+        "step": "cap",
+        "ms": 0,
+        "ok": true,
+        "detail": {
+          "providers": "anthropic, elevenlabs"
+        }
+      }
+    },
+    {
+      "type": "cap",
+      "message": {
+        "id": "m_b1qx0n0o",
+        "at": "2026-11-26T21:23:22.277Z",
+        "from": "saathi",
+        "text": "Saathi has used today's demo budget, so this reply is short. Your report is on the map.",
+        "lang": "hinglish",
+        "kind": "notice",
+        "pin_id": "p_ezi78s4f"
+      }
+    },
+    {
+      "type": "done",
+      "steps": [
+        "understand",
+        "scrub",
+        "place",
+        "merge",
+        "store",
+        "cap"
+      ],
+      "timings": {
+        "to_pin_ms": 1337,
+        "total_ms": 1338
+      }
+    }
+  ],
+  "ms": 1465,
+  "checks": {
+    "pin_made": true,
+    "pin_kind": "water",
+    "pin_place": "Bhawarkua Square",
+    "reply_says_budget": true,
+    "said": "Saathi has used today's demo budget, so this reply is short. Your report is on the map.",
+    "no_voice_event": true,
+    "no_model_step": true
+  }
+}

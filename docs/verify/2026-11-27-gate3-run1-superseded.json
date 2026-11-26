@@ -1,0 +1,1954 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "date": "2026-11-27",
+  "slug": "gate3",
+  "title": "Gate 3: the demo path on the frozen main (typed walk; voice, per-size and cap checks are in the supplemental scripts)",
+  "sizes": [
+    "1440x900",
+    "390x844"
+  ],
+  "pass": false,
+  "lines": [
+    {
+      "line": "G1",
+      "say": "Reset demo (/presenter), open /chat?room=demo (phone); report the bins at the BCC food court (typed here; the talk button and the file button are in gate3-voice-g1g3.mjs): the pin card says first to report; then n02 (the same bins, in Hindi): the card says 2 people reported this",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-11.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-11.jpg"
+        }
+      ]
+    },
+    {
+      "line": "G2",
+      "say": "Open /?room=demo in a second tab before sending n02: the live garbage pin at the BCC food court is the topmost readable marker, filled, and its badge goes 1 to 2 without reloading (gate3-voice-g1g3.mjs; here the page is opened after both reports and must show the badge 2)",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-14.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-14.jpg"
+        }
+      ]
+    },
+    {
+      "line": "G3",
+      "say": "Open /how?room=demo: the last turn lists the steps, each with its model (where one ran) and milliseconds",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-17.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-17.jpg"
+        }
+      ]
+    },
+    {
+      "line": "1",
+      "say": "Open /tour: within 2 seconds a card states the problem in two lines and shows a Next button; the map of Indore is behind it",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-21.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-21.jpg"
+        }
+      ]
+    },
+    {
+      "line": "2",
+      "say": "The tour opens the Saathi chat beside the map; tap the talk button and speak, or tap a suggested line; a filler plays at once; the reply plays in the same language within about 5 seconds",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-26.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-26.jpg"
+        }
+      ]
+    },
+    {
+      "line": "3",
+      "say": "The new pin drops on the map, placed at the right spot, in the colour of its kind",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-27.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-27.jpg"
+        }
+      ]
+    },
+    {
+      "line": "4",
+      "say": "Press Watch: three more reports about the same bins arrive; the pin's count goes 1, 2, 3, 4 instead of four pins; a caption says merging is code: same kind, within 120 metres and 12 hours",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-33.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-33.jpg"
+        }
+      ]
+    },
+    {
+      "line": "5",
+      "say": "The dashboard opens with the queue, the merged garbage pin on top; press Assign; the pin turns assigned on the map",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-39.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-39.jpg"
+        }
+      ]
+    },
+    {
+      "line": "7",
+      "say": "Ask the dashboard What is urgent near the venue? (right after Assign, before Close): the answer lists active pins near the venue with counts, and the tool calls are shown",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-44.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-44.jpg"
+        }
+      ]
+    },
+    {
+      "line": "6",
+      "say": "Press Close, add the sample photo, confirm: the pin turns closed; the citizen's thread shows Fixed with the official's note and the photo; on a phone the confirmation stays in view; the photo is on the dashboard only, never on the public map",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-52.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-52.jpg"
+        }
+      ]
+    },
+    {
+      "line": "8",
+      "say": "Press Replay: the past event's reports appear on the map in time order, with a clock; garbage bunches at the food court after 22:00",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-56.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 53 click: locator.click: Timeout 10000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-53.jpg"
+        }
+      ]
+    },
+    {
+      "line": "9",
+      "say": "The plan for the next event appears unasked: each line has a number and the count it rests on; press Accept; the plan shows accepted",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 58 expect: locator.waitFor: Timeout 5000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-58.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 57 wait: locator.waitFor: Timeout 90000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-57.jpg"
+        }
+      ]
+    },
+    {
+      "line": "10",
+      "say": "The judge's own report from chapter 2 is shown step by step: model, effort and milliseconds per step, time to pin and time to first audio",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-64.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 61 click: locator.click: Timeout 10000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-61.jpg"
+        }
+      ]
+    },
+    {
+      "line": "11",
+      "say": "The architecture card shows the channels, the one assistant core, the code steps and the AI steps, the store, and the measured numbers from the benchmark",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-70.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 65 scroll: locator.scrollIntoViewIfNeeded: Timeout 10000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-65.jpg"
+        }
+      ]
+    },
+    {
+      "line": "12",
+      "say": "(phone) / shows a QR code on desktop and a Talk to Saathi button on a phone; the QR opens /chat on a phone (per-size check in gate3-always.mjs; here only that the map page loads)",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-72.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-72.jpg"
+        }
+      ]
+    },
+    {
+      "line": "13",
+      "say": "/presenter: one tap resets the demo room to its seed; the map shows only the seeded pins afterwards",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-77.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-77.jpg"
+        }
+      ]
+    },
+    {
+      "line": "14",
+      "say": "At the spend cap, a typed report still makes a pin, and the reply says Saathi has used today's demo budget (local forced-cap run in extra-gate3-cap-local.mjs; here only that /presenter shows its Spend light)",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-79.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-79.jpg"
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "size": "1440x900",
+      "steps": [
+        {
+          "step": 1,
+          "line": "G1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 780,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-01.jpg"
+        },
+        {
+          "step": 2,
+          "line": "G1",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 313,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-02.jpg"
+        },
+        {
+          "step": 3,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 308,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-03.jpg"
+        },
+        {
+          "step": 4,
+          "line": "G1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 68,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-04.jpg"
+        },
+        {
+          "step": 5,
+          "line": "G1",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 351,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-05.jpg"
+        },
+        {
+          "step": 6,
+          "line": "G1",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-06.jpg"
+        },
+        {
+          "step": 7,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2329,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-07.jpg"
+        },
+        {
+          "step": 8,
+          "line": "G1",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 4024,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-08.jpg"
+        },
+        {
+          "step": 9,
+          "line": "G1",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 82,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-09.jpg"
+        },
+        {
+          "step": 10,
+          "line": "G1",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-10.jpg"
+        },
+        {
+          "step": 11,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2305,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-11.jpg"
+        },
+        {
+          "step": 12,
+          "line": "G2",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 283,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-12.jpg"
+        },
+        {
+          "step": 13,
+          "line": "G2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1353,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-13.jpg"
+        },
+        {
+          "step": 14,
+          "line": "G2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-14.jpg"
+        },
+        {
+          "step": 15,
+          "line": "G3",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 791,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-15.jpg"
+        },
+        {
+          "step": 16,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 809,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-16.jpg"
+        },
+        {
+          "step": 17,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 29,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-17.jpg"
+        },
+        {
+          "step": 18,
+          "line": "1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 67,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-18.jpg"
+        },
+        {
+          "step": 19,
+          "line": "1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 300,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-19.jpg"
+        },
+        {
+          "step": 20,
+          "line": "1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-20.jpg"
+        },
+        {
+          "step": 21,
+          "line": "1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1844,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-21.jpg"
+        },
+        {
+          "step": 22,
+          "line": "2",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 683,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-22.jpg"
+        },
+        {
+          "step": 23,
+          "line": "2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 578,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-23.jpg"
+        },
+        {
+          "step": 24,
+          "line": "2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 701,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-24.jpg"
+        },
+        {
+          "step": 25,
+          "line": "2",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 450,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-25.jpg"
+        },
+        {
+          "step": 26,
+          "line": "2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2623,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-26.jpg"
+        },
+        {
+          "step": 27,
+          "line": "3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 259,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-27.jpg"
+        },
+        {
+          "step": 28,
+          "line": "4",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 622,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-28.jpg"
+        },
+        {
+          "step": 29,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 302,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-29.jpg"
+        },
+        {
+          "step": 30,
+          "line": "4",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 566,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-30.jpg"
+        },
+        {
+          "step": 31,
+          "line": "4",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 4924,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-31.jpg"
+        },
+        {
+          "step": 32,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 35,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-32.jpg"
+        },
+        {
+          "step": 33,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-33.jpg"
+        },
+        {
+          "step": 34,
+          "line": "5",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 171,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-34.jpg"
+        },
+        {
+          "step": 35,
+          "line": "5",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 1261,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-35.jpg"
+        },
+        {
+          "step": 36,
+          "line": "5",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 971,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-36.jpg"
+        },
+        {
+          "step": 37,
+          "line": "5",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 401,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-37.jpg"
+        },
+        {
+          "step": 38,
+          "line": "5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 853,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-38.jpg"
+        },
+        {
+          "step": 39,
+          "line": "5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 43,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-39.jpg"
+        },
+        {
+          "step": 40,
+          "line": "7",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-40.jpg"
+        },
+        {
+          "step": 41,
+          "line": "7",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-41.jpg"
+        },
+        {
+          "step": 42,
+          "line": "7",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 11373,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-42.jpg"
+        },
+        {
+          "step": 43,
+          "line": "7",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 30,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-43.jpg"
+        },
+        {
+          "step": 44,
+          "line": "7",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-44.jpg"
+        },
+        {
+          "step": 45,
+          "line": "6",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 67,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-45.jpg"
+        },
+        {
+          "step": 46,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 829,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-46.jpg"
+        },
+        {
+          "step": 47,
+          "line": "6",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 22,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-47.jpg"
+        },
+        {
+          "step": 48,
+          "line": "6",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 65,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-48.jpg"
+        },
+        {
+          "step": 49,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 834,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-49.jpg"
+        },
+        {
+          "step": 50,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-50.jpg"
+        },
+        {
+          "step": 51,
+          "line": "6",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 1323,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-51.jpg"
+        },
+        {
+          "step": 52,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 30,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-52.jpg"
+        },
+        {
+          "step": 53,
+          "line": "8",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 65,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-53.jpg"
+        },
+        {
+          "step": 54,
+          "line": "8",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 336,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-54.jpg"
+        },
+        {
+          "step": 55,
+          "line": "8",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 1102,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-55.jpg"
+        },
+        {
+          "step": 56,
+          "line": "8",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 542,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-56.jpg"
+        },
+        {
+          "step": 57,
+          "line": "9",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 68,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-57.jpg"
+        },
+        {
+          "step": 58,
+          "line": "9",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 5000ms exceeded.",
+          "ms": 5042,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-58.jpg"
+        },
+        {
+          "step": 59,
+          "line": "9",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 10000ms exceeded.",
+          "ms": 10030,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-59.jpg"
+        },
+        {
+          "step": 60,
+          "line": "9",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 20000ms exceeded.",
+          "ms": 20035,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-60.jpg"
+        },
+        {
+          "step": 61,
+          "line": "10",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 76,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-61.jpg"
+        },
+        {
+          "step": 62,
+          "line": "10",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-62.jpg"
+        },
+        {
+          "step": 63,
+          "line": "10",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-63.jpg"
+        },
+        {
+          "step": 64,
+          "line": "10",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-64.jpg"
+        },
+        {
+          "step": 65,
+          "line": "11",
+          "do": "scroll",
+          "ok": true,
+          "error": "",
+          "ms": 360,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-65.jpg"
+        },
+        {
+          "step": 66,
+          "line": "11",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 45,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-66.jpg"
+        },
+        {
+          "step": 67,
+          "line": "11",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 47,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-67.jpg"
+        },
+        {
+          "step": 68,
+          "line": "11",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-68.jpg"
+        },
+        {
+          "step": 69,
+          "line": "11",
+          "do": "scroll",
+          "ok": true,
+          "error": "",
+          "ms": 358,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-69.jpg"
+        },
+        {
+          "step": 70,
+          "line": "11",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 44,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-70.jpg"
+        },
+        {
+          "step": 71,
+          "line": "12",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 304,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-71.jpg"
+        },
+        {
+          "step": 72,
+          "line": "12",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 592,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-72.jpg"
+        },
+        {
+          "step": 73,
+          "line": "13",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 289,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-73.jpg"
+        },
+        {
+          "step": 74,
+          "line": "13",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 355,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-74.jpg"
+        },
+        {
+          "step": 75,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 293,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-75.jpg"
+        },
+        {
+          "step": 76,
+          "line": "13",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 86,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-76.jpg"
+        },
+        {
+          "step": 77,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 443,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-77.jpg"
+        },
+        {
+          "step": 78,
+          "line": "14",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 503,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-78.jpg"
+        },
+        {
+          "step": 79,
+          "line": "14",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 325,
+          "shot": "docs/verify/img/2026-11-27-gate3-1440x900-79.jpg"
+        }
+      ],
+      "console": [],
+      "failed": [
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5823/3565.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5819/3563.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5823/3561.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5820/3564.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5819/3562.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5821/3565.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11643/7128.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11644/7125.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11644/7129.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11645/7125.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11642/7126.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11646/7125.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11646/7128.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://indore-saathi.vercel.app/api/turn",
+          "why": "net::ERR_ABORTED"
+        }
+      ],
+      "broken": [],
+      "slow": [
+        {
+          "what": "https://indore-saathi.vercel.app/api/turn",
+          "ms": 3801
+        },
+        {
+          "what": "https://indore-saathi.vercel.app/api/turn",
+          "ms": 5212
+        },
+        {
+          "what": "https://indore-saathi.vercel.app/api/turn",
+          "ms": 3779
+        },
+        {
+          "what": "https://indore-saathi.vercel.app/api/memory?room=t-tesqux",
+          "ms": 9942
+        },
+        {
+          "what": "https://indore-saathi.vercel.app/api/official/ask",
+          "ms": 11327
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "steps": [
+        {
+          "step": 1,
+          "line": "G1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 1118,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-01.jpg"
+        },
+        {
+          "step": 2,
+          "line": "G1",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 878,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-02.jpg"
+        },
+        {
+          "step": 3,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 218,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-03.jpg"
+        },
+        {
+          "step": 4,
+          "line": "G1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 61,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-04.jpg"
+        },
+        {
+          "step": 5,
+          "line": "G1",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 822,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-05.jpg"
+        },
+        {
+          "step": 6,
+          "line": "G1",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 45,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-06.jpg"
+        },
+        {
+          "step": 7,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2321,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-07.jpg"
+        },
+        {
+          "step": 8,
+          "line": "G1",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 4015,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-08.jpg"
+        },
+        {
+          "step": 9,
+          "line": "G1",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-09.jpg"
+        },
+        {
+          "step": 10,
+          "line": "G1",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-10.jpg"
+        },
+        {
+          "step": 11,
+          "line": "G1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2323,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-11.jpg"
+        },
+        {
+          "step": 12,
+          "line": "G2",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 277,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-12.jpg"
+        },
+        {
+          "step": 13,
+          "line": "G2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 816,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-13.jpg"
+        },
+        {
+          "step": 14,
+          "line": "G2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-14.jpg"
+        },
+        {
+          "step": 15,
+          "line": "G3",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 60,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-15.jpg"
+        },
+        {
+          "step": 16,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 318,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-16.jpg"
+        },
+        {
+          "step": 17,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 16,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-17.jpg"
+        },
+        {
+          "step": 18,
+          "line": "1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 58,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-18.jpg"
+        },
+        {
+          "step": 19,
+          "line": "1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 967,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-19.jpg"
+        },
+        {
+          "step": 20,
+          "line": "1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-20.jpg"
+        },
+        {
+          "step": 21,
+          "line": "1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 259,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-21.jpg"
+        },
+        {
+          "step": 22,
+          "line": "2",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 80,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-22.jpg"
+        },
+        {
+          "step": 23,
+          "line": "2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 35,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-23.jpg"
+        },
+        {
+          "step": 24,
+          "line": "2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-24.jpg"
+        },
+        {
+          "step": 25,
+          "line": "2",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 66,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-25.jpg"
+        },
+        {
+          "step": 26,
+          "line": "2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 2507,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-26.jpg"
+        },
+        {
+          "step": 27,
+          "line": "3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 175,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-27.jpg"
+        },
+        {
+          "step": 28,
+          "line": "4",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 5487,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-28.jpg"
+        },
+        {
+          "step": 29,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 50,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-29.jpg"
+        },
+        {
+          "step": 30,
+          "line": "4",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 83,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-30.jpg"
+        },
+        {
+          "step": 31,
+          "line": "4",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 4841,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-31.jpg"
+        },
+        {
+          "step": 32,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-32.jpg"
+        },
+        {
+          "step": 33,
+          "line": "4",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-33.jpg"
+        },
+        {
+          "step": 34,
+          "line": "5",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 151,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-34.jpg"
+        },
+        {
+          "step": 35,
+          "line": "5",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 900,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-35.jpg"
+        },
+        {
+          "step": 36,
+          "line": "5",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 321,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-36.jpg"
+        },
+        {
+          "step": 37,
+          "line": "5",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 590,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-37.jpg"
+        },
+        {
+          "step": 38,
+          "line": "5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 226,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-38.jpg"
+        },
+        {
+          "step": 39,
+          "line": "5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-39.jpg"
+        },
+        {
+          "step": 40,
+          "line": "7",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 27,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-40.jpg"
+        },
+        {
+          "step": 41,
+          "line": "7",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-41.jpg"
+        },
+        {
+          "step": 42,
+          "line": "7",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 4843,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-42.jpg"
+        },
+        {
+          "step": 43,
+          "line": "7",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 26,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-43.jpg"
+        },
+        {
+          "step": 44,
+          "line": "7",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-44.jpg"
+        },
+        {
+          "step": 45,
+          "line": "6",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 51,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-45.jpg"
+        },
+        {
+          "step": 46,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 819,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-46.jpg"
+        },
+        {
+          "step": 47,
+          "line": "6",
+          "do": "fill",
+          "ok": true,
+          "error": "",
+          "ms": 29,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-47.jpg"
+        },
+        {
+          "step": 48,
+          "line": "6",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-48.jpg"
+        },
+        {
+          "step": 49,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 816,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-49.jpg"
+        },
+        {
+          "step": 50,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-50.jpg"
+        },
+        {
+          "step": 51,
+          "line": "6",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 2827,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-51.jpg"
+        },
+        {
+          "step": 52,
+          "line": "6",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 28,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-52.jpg"
+        },
+        {
+          "step": 53,
+          "line": "8",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 10000ms exceeded.",
+          "ms": 10038,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-53.jpg"
+        },
+        {
+          "step": 54,
+          "line": "8",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 10000ms exceeded.",
+          "ms": 10028,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-54.jpg"
+        },
+        {
+          "step": 55,
+          "line": "8",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 40000ms exceeded.",
+          "ms": 40037,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-55.jpg"
+        },
+        {
+          "step": 56,
+          "line": "8",
+          "do": "wait",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 40000ms exceeded.",
+          "ms": 40023,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-56.jpg"
+        },
+        {
+          "step": 57,
+          "line": "9",
+          "do": "wait",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 90000ms exceeded.",
+          "ms": 90017,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-57.jpg"
+        },
+        {
+          "step": 58,
+          "line": "9",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 5000ms exceeded.",
+          "ms": 5051,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-58.jpg"
+        },
+        {
+          "step": 59,
+          "line": "9",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 10000ms exceeded.",
+          "ms": 10034,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-59.jpg"
+        },
+        {
+          "step": 60,
+          "line": "9",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 20000ms exceeded.",
+          "ms": 22537,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-60.jpg"
+        },
+        {
+          "step": 61,
+          "line": "10",
+          "do": "click",
+          "ok": false,
+          "error": "locator.click: Timeout 10000ms exceeded.",
+          "ms": 10038,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-61.jpg"
+        },
+        {
+          "step": 62,
+          "line": "10",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 10000ms exceeded.",
+          "ms": 10031,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-62.jpg"
+        },
+        {
+          "step": 63,
+          "line": "10",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 10000ms exceeded.",
+          "ms": 10013,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-63.jpg"
+        },
+        {
+          "step": 64,
+          "line": "10",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-64.jpg"
+        },
+        {
+          "step": 65,
+          "line": "11",
+          "do": "scroll",
+          "ok": false,
+          "error": "locator.scrollIntoViewIfNeeded: Timeout 10000ms exceeded.",
+          "ms": 10017,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-65.jpg"
+        },
+        {
+          "step": 66,
+          "line": "11",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 5000ms exceeded.",
+          "ms": 5019,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-66.jpg"
+        },
+        {
+          "step": 67,
+          "line": "11",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 5000ms exceeded.",
+          "ms": 5013,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-67.jpg"
+        },
+        {
+          "step": 68,
+          "line": "11",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 5000ms exceeded.",
+          "ms": 5017,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-68.jpg"
+        },
+        {
+          "step": 69,
+          "line": "11",
+          "do": "scroll",
+          "ok": false,
+          "error": "locator.scrollIntoViewIfNeeded: Timeout 10000ms exceeded.",
+          "ms": 10024,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-69.jpg"
+        },
+        {
+          "step": 70,
+          "line": "11",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 5000ms exceeded.",
+          "ms": 5045,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-70.jpg"
+        },
+        {
+          "step": 71,
+          "line": "12",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 351,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-71.jpg"
+        },
+        {
+          "step": 72,
+          "line": "12",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 384,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-72.jpg"
+        },
+        {
+          "step": 73,
+          "line": "13",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 615,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-73.jpg"
+        },
+        {
+          "step": 74,
+          "line": "13",
+          "do": "click",
+          "ok": true,
+          "error": "",
+          "ms": 336,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-74.jpg"
+        },
+        {
+          "step": 75,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 785,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-75.jpg"
+        },
+        {
+          "step": 76,
+          "line": "13",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 65,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-76.jpg"
+        },
+        {
+          "step": 77,
+          "line": "13",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 444,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-77.jpg"
+        },
+        {
+          "step": 78,
+          "line": "14",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 400,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-78.jpg"
+        },
+        {
+          "step": 79,
+          "line": "14",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 806,
+          "shot": "docs/verify/img/2026-11-27-gate3-390x844-79.jpg"
+        }
+      ],
+      "console": [],
+      "failed": [
+        {
+          "url": "https://indore-saathi.vercel.app/api/turn",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2911/1782.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2910/1782.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2911/1781.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2910/1781.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2911/1783.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2910/1783.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2911/1780.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2910/1780.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2910/1777.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2911/1777.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/12/2909/1778.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5821/3559.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5820/3559.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5822/3559.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/13/5820/3560.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11644/7128.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11643/7123.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11643/7125.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11644/7123.pbf",
+          "why": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://tiles.openfreemap.org/backup_planet/20261122_124456_pt/14/11645/7123.pbf",
+          "why": "net::ERR_ABORTED"
+        }
+      ],
+      "broken": [],
+      "slow": [
+        {
+          "what": "https://indore-saathi.vercel.app/api/turn",
+          "ms": 6111
+        },
+        {
+          "what": "https://indore-saathi.vercel.app/api/official/ask",
+          "ms": 4548
+        },
+        {
+          "what": "https://indore-saathi.vercel.app/api/memory?room=t-0b9yz7",
+          "ms": 10483
+        }
+      ]
+    }
+  ]
+}
