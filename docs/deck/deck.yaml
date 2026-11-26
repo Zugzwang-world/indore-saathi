@@ -20,6 +20,8 @@ slides:
       "Google Shape;55;p13": "Team Name : Indore 2036"
       "Google Shape;57;p13": "Team Leader Name : {{TEAM_LEADER}}"
       "Google Shape;56;p13": "Problem Statement : Private complaint chats give the city no shared picture"
+    images:
+      - {src: docs/deck/art/rajwada-cover.jpg, at: [7.25, 3.45, 2.45, 1.25], caption: "AI-generated image: Rajwada at dusk"}
     notes: "Open with the problem, not the product. Indore Saathi: one voice assistant for every citizen of Indore, a live shared map, a closed loop with officials, and a memory."
 
   # 2. Brief about the Prototype

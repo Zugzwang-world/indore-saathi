@@ -1,0 +1,21 @@
+{
+  "_note": "AI-generated pictures for the deck cover and the video's cards, made 27 Nov 2026 through scripts/fal_call.py (spend ledger out/spend/fal.jsonl). Wherever they are shown they carry the words 'AI-generated image'. No real people, no logos, no readable brand names were asked for or are in them. Size: 2736 x 1536 from the model, kept here as 2000 px JPEGs.",
+  "model": "blackforestlabs/flux-3/text-to-image (FLUX.3, fal)",
+  "price": "fal's pricing API lists 0.048 USD per image (checked 27 Nov 2026 with fal_call.py price); each call was booked in the ledger at 0.10 USD because the 2k tier's price is not stated separately (unverified)",
+  "images": {
+    "rajwada-dusk.jpg": {
+      "used": "the video's slot card (WhatsApp on a real phone), darkened; the source of rajwada-cover.jpg",
+      "prompt": "A wide cinematic illustration of the Rajwada palace in Indore, India, at dusk: a historic seven-storey palace with a heavy stone base, carved wooden balconies and rows of arched windows, glowing warm saffron and amber from within, a calm empty stone courtyard in the foreground, soft twilight sky shading from deep indigo to orange. Painterly, warm saffron light, rich detail. No people, no vehicles, no text, no signs, no logos, no banners.",
+      "settings": "aspect_ratio 16:9, resolution 2k, png"
+    },
+    "rajwada-cover.jpg": {
+      "used": "slide 1 of the deck, a 2.3:1 crop of rajwada-dusk.jpg",
+      "prompt": "same as rajwada-dusk.jpg"
+    },
+    "city-map-motif.jpg": {
+      "used": "the video's end card, behind the title",
+      "prompt": "An abstract top-down city map illustration of a dense Indian city at night: glowing saffron and amber street lines on a deep indigo background, a ring road and a winding river, a subtle street grid, and a few softly glowing map pins in orange and teal scattered over the lanes, warm saffron light fading to dark at the edges, empty space on the left third for a title. Minimal, elegant, high detail. No text, no labels, no letters, no numbers, no logos, no people.",
+      "settings": "aspect_ratio 16:9, resolution 2k, png"
+    }
+  }
+}

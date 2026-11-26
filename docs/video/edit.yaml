@@ -50,6 +50,8 @@ shots:
       title: "WhatsApp on a real phone (recorded 27 Nov)"
       subtitle: "The founder's clip goes here: a Hindi voice note to Saathi on WhatsApp, Saathi's spoken reply, and later the notice Fixed."
       seconds: 5
+      image: docs/deck/art/rajwada-dusk.jpg
+      shade: [0.78, 0.6]
     framing: "Over the shoulder, the founder's phone held steady, the WhatsApp chat with Saathi readable on its screen."
     action: "Hold the microphone button, say the line in Hindi, release. Saathi's spoken reply arrives and plays on the speaker."
     say: "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain."
@@ -118,6 +120,8 @@ shots:
       subtitle: indore-saathi.vercel.app
       foot: Build 2036 · The Rise of New India · Team Indore 2036
       bg: "#0f1016"
+      image: docs/deck/art/city-map-motif.jpg
+      shade: [0.9, 0.15]
     say: >-
       Everything you saw is live, and it needs no login.
       Open the link, take the tour, and report something in your own voice.

@@ -304,7 +304,18 @@ def draw_card(card: dict, out: Path, slate: str | None = None) -> None:
     fg = hex_rgb(card.get("fg"), (255, 255, 255))
     accent = hex_rgb(card.get("accent"), (220, 131, 53))
     img = Image.new("RGB", (W, H), bg)
+    if card.get("image"):  # a picture behind the card, shaded toward bg so the words stay readable; shade: [left, right] 0..1
+        pic = Image.open(Ctx.root / card["image"]).convert("RGB")
+        k = max(W / pic.width, H / pic.height)
+        pic = pic.resize((round(pic.width * k), round(pic.height * k)), Image.LANCZOS)
+        pic = pic.crop(((pic.width - W) // 2, (pic.height - H) // 2, (pic.width - W) // 2 + W, (pic.height - H) // 2 + H))
+        lo, hi = (card.get("shade") or [0.85, 0.25])[:2]
+        row = Image.new("L", (W, 1))
+        row.putdata([round(255 * (lo + (hi - lo) * x / (W - 1))) for x in range(W)])
+        img = Image.composite(img, pic, row.resize((W, H)))
     d = ImageDraw.Draw(img)
+    if card.get("image"):
+        d.text((W - 78, H - 62), card.get("image_label", "AI-generated image"), font=font(28, REGULAR), fill=(214, 216, 224), anchor="rs")
     d.rectangle((0, H - 22, W, H), fill=accent)
     y = 330 if card.get("lines") else 400
     title = card.get("title", "")
@@ -329,7 +340,7 @@ def draw_card(card: dict, out: Path, slate: str | None = None) -> None:
         d.text((164, y), line, font=font(44, REGULAR), fill=fg)
         y += 66
     if card.get("foot") and not slate:
-        d.text((164, H - 120), card["foot"], font=font(32, REGULAR), fill=tuple(min(255, c + 90) for c in bg))
+        d.text((164, H - 120), card["foot"], font=font(32, REGULAR), fill=(214, 216, 224) if card.get("image") else tuple(min(255, c + 90) for c in bg))
     if slate:
         d.rounded_rectangle((150, 150, 690, 220), radius=12, fill=(217, 59, 0))
         d.text((172, 160), slate, font=font(40, DEMI), fill=(255, 255, 255))
@@ -451,7 +462,7 @@ def cmd_plan(placeholders: bool) -> None:
             elif s.get("slot"):  # a marked slot for a clip that is still to come: a card, no captions, its own length
                 slot = s["slot"]
                 video = str(work / f"slot_{sid}.png")
-                draw_card({"title": slot["title"], "subtitle": slot.get("subtitle", "")}, Path(video), slate=slot.get("label", "SLOT"))
+                draw_card({"title": slot["title"], "subtitle": slot.get("subtitle", ""), "image": slot.get("image"), "shade": slot.get("shade")}, Path(video), slate=slot.get("label", "SLOT"))
                 dur, s["say"] = float(slot.get("seconds", dur)), ""
             else:
                 video = str(work / f"slate_{sid}.png")
