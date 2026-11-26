@@ -2,12 +2,12 @@
 //   send:      POST {GRAPH}/{version}/{phone-number-id}/messages   JSON { messaging_product: 'whatsapp', recipient_type:
 //              'individual', to, type, text: { body, preview_url } | audio: { id, voice: true } | image: { id, caption } }
 //   upload:    POST {GRAPH}/{version}/{phone-number-id}/media      multipart: messaging_product=whatsapp, type, file → { id }
-//   media url: GET  {GRAPH}/{version}/{media-id}                   → { url, mime_type, sha256, file_size, id } (url lives 5 min)
+//   media url: GET  {GRAPH}/{version}/{media-id}?phone_number_id=  → { url, mime_type, sha256, file_size, id } (url lives 5 min)
 //   download:  GET  <url> with Authorization: Bearer <token>
 // Every call is recorded in the outbox (`_wa/outbox:<id>`); in dry-run it is recorded instead of sent, and downloads
 // are stubbed: audio returns test note n01's MP3, an image a small sample PNG.
 import { readFile } from 'node:fs/promises'
-import { dryRun, GRAPH, GRAPH_VERSION, phonePath, token } from './config.js'
+import { dryRun, GRAPH, GRAPH_VERSION, phoneNumberId, phonePath, token } from './config.js'
 import { recordOutbox, type OutboxRow } from './db.js'
 
 /** Who a message goes to: the number when Meta gave it; else the business-scoped user id (sent as `recipient`). */
@@ -145,7 +145,8 @@ export async function downloadMedia(mediaId: string, kind: 'audio' | 'image', mi
     return { bytes: new Uint8Array(Buffer.from(SAMPLE_PNG, 'base64')), mime: 'image/png', stub: true }
   }
   const auth = { Authorization: `Bearer ${token()}` }
-  const meta = await fetch(`${GRAPH}/${GRAPH_VERSION}/${encodeURIComponent(mediaId)}`, { headers: auth })
+  const pid = phoneNumberId()
+  const meta = await fetch(`${GRAPH}/${GRAPH_VERSION}/${encodeURIComponent(mediaId)}${pid ? `?phone_number_id=${encodeURIComponent(pid)}` : ''}`, { headers: auth })
   if (!meta.ok) throw new Error(`media url ${meta.status}: ${(await meta.text()).slice(0, 200)}`)
   const j = (await meta.json()) as { url?: string; mime_type?: string; file_size?: number }
   if (!j.url) throw new Error('media url: no url in the answer')
