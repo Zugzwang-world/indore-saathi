@@ -8,13 +8,13 @@
 //   POST ?wait=1              answer only when the work is done, with what happened to each message
 //   POST ?test=notice         body { room, user, text, pin_id? }: sendNotice as an official's action would call it
 //   POST ?test=voice          the voice-note path on test note n01's audio (convert, upload, send), recorded in the outbox
+//   POST ?test=eleven-opus    one ledgered ElevenLabs call in opus_48000_32: is it Ogg, Opus, mono?
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { waitUntil } from '@vercel/functions'
 import type { ChatMessage } from '../shared/types.js'
 import { dryRun } from '../server/whatsapp/config.js'
-import { downloadMedia } from '../server/whatsapp/graph.js'
 import { handleWebhook, testRoom, type WaWebhook } from '../server/whatsapp/inbound.js'
-import { Outbound } from '../server/whatsapp/outbound.js'
+import { elevenOpusCheck, voiceSelfTest } from '../server/whatsapp/selftest.js'
 import { sendNotice } from '../server/whatsapp/send.js'
 import { bad, CORS, errText, json, preflight, USER_RE } from '../server/util.js'
 
@@ -34,12 +34,8 @@ function signatureOk(raw: string, header: string | null): boolean {
 }
 
 async function test(kind: string, raw: string): Promise<Response> {
-  if (kind === 'voice') {
-    const media = await downloadMedia('fixture-n01', 'audio')
-    const send = new Outbound({ user: 'wa-selftest00', phone: '<none>' })
-    send.voice(`data:${media.mime};base64,${Buffer.from(media.bytes).toString('base64')}`, 'self-test: test note n01 as a voice note')
-    return json({ ok: true, sent: await send.drain() })
-  }
+  if (kind === 'voice') return json({ ok: true, ...(await voiceSelfTest()) })
+  if (kind === 'eleven-opus') return json(await elevenOpusCheck())
   if (kind === 'notice') {
     let b: { room?: string; user?: string; text?: string; pin_id?: string }
     try {
@@ -57,7 +53,7 @@ async function test(kind: string, raw: string): Promise<Response> {
     }
     return json({ ok: true, result: await sendNotice(room, b.user, message) })
   }
-  return bad('test: notice or voice')
+  return bad('test: notice, voice or eleven-opus')
 }
 
 export default {
