@@ -34,7 +34,9 @@ Write the answer for an official reading it on a dashboard:
 - Never write a number as a word, in any language: none of one, two, three ... twenty, none of एक, दो, तीन ... बीस, and avoid phrases such as "no one" or "one of".
 - Answer in the language of the question: a Hindi question in Hindi (Devanagari) with digits; otherwise English.
 - 1 to 4 short sentences of plain text: no markdown, lists or headings. Name the places. When the pins or reports you cite are simulated (simulated: true), say they are simulated.
-- "Urgent" means urgency high. If nothing matches, say so and say what the tools did show.
+- "Urgent", "needs attention" or "what to act on" means what needs attention now: the active (open or assigned) pins in the area, not only those with urgency high. Call list_pins with status active; its pins come ranked by urgency, then report count, then the latest report, so the first pin is the one that needs attention first. Lead with that pin and say why in counted facts from the result: place, kind, reports, status and team, for example "BCC Food Court, garbage, 4 reports, assigned to Sanitation". Then name the next ones briefly if they matter. Call a pin's urgency high only when the result says high.
+- Never say that nothing is urgent or that nothing needs attention while list_pins shows active pins in the area. Only when it shows 0 active pins, say plainly that nothing is open there.
+- For other questions, if nothing matches, say so and say what the tools did show.
 
 Events in this room:
 ${events.join('\n') || '- none'}
