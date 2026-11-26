@@ -1,0 +1,179 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "started": "2026-11-26T22:15:35.249Z",
+  "checks": [
+    {
+      "id": "item 3 phone 390x844: /presenter has no horizontal scroll (measured against the set width 390: scrollWidth 390, scrollX after scrollTo(120) 0, widest edge 390, step cards right edges 374/374/374/374/374)",
+      "ok": true,
+      "detail": {
+        "set_width": 390,
+        "scrollWidth_html": 390,
+        "scrollWidth_body": 390,
+        "clientWidth_html": 390,
+        "innerWidth": 390,
+        "visualViewport_width": 390,
+        "visualViewport_scale": 1,
+        "scrollX_before": 0,
+        "scrollX_after_scrollTo_120": 0,
+        "widest_right_edge": 390,
+        "offenders_past_set_width": [],
+        "step_cards": [
+          {
+            "left": 16,
+            "right": 374,
+            "w": 358
+          },
+          {
+            "left": 16,
+            "right": 374,
+            "w": 358
+          },
+          {
+            "left": 16,
+            "right": 374,
+            "w": 358
+          },
+          {
+            "left": 16,
+            "right": 374,
+            "w": 358
+          },
+          {
+            "left": 16,
+            "right": 374,
+            "w": 358
+          }
+        ]
+      }
+    },
+    {
+      "id": "item 3 desktop 1440x900: /presenter has no horizontal scroll (measured against the set width 1440: scrollWidth 1440, scrollX after scrollTo(120) 0, widest edge 1440, step cards right edges 1178/1178/1178/1178/1178)",
+      "ok": true,
+      "detail": {
+        "set_width": 1440,
+        "scrollWidth_html": 1440,
+        "scrollWidth_body": 1440,
+        "clientWidth_html": 1440,
+        "innerWidth": 1440,
+        "visualViewport_width": 1440,
+        "visualViewport_scale": 1,
+        "scrollX_before": 0,
+        "scrollX_after_scrollTo_120": 0,
+        "widest_right_edge": 1440,
+        "offenders_past_set_width": [],
+        "step_cards": [
+          {
+            "left": 262,
+            "right": 1178,
+            "w": 916
+          },
+          {
+            "left": 262,
+            "right": 1178,
+            "w": 916
+          },
+          {
+            "left": 262,
+            "right": 1178,
+            "w": 916
+          },
+          {
+            "left": 262,
+            "right": 1178,
+            "w": 916
+          },
+          {
+            "left": 262,
+            "right": 1178,
+            "w": 916
+          }
+        ]
+      }
+    }
+  ],
+  "issues": {
+    "console": [],
+    "failed": []
+  },
+  "presenter_phone": {
+    "set_width": 390,
+    "scrollWidth_html": 390,
+    "scrollWidth_body": 390,
+    "clientWidth_html": 390,
+    "innerWidth": 390,
+    "visualViewport_width": 390,
+    "visualViewport_scale": 1,
+    "scrollX_before": 0,
+    "scrollX_after_scrollTo_120": 0,
+    "widest_right_edge": 390,
+    "offenders_past_set_width": [],
+    "step_cards": [
+      {
+        "left": 16,
+        "right": 374,
+        "w": 358
+      },
+      {
+        "left": 16,
+        "right": 374,
+        "w": 358
+      },
+      {
+        "left": 16,
+        "right": 374,
+        "w": 358
+      },
+      {
+        "left": 16,
+        "right": 374,
+        "w": 358
+      },
+      {
+        "left": 16,
+        "right": 374,
+        "w": 358
+      }
+    ]
+  },
+  "presenter_desktop": {
+    "set_width": 1440,
+    "scrollWidth_html": 1440,
+    "scrollWidth_body": 1440,
+    "clientWidth_html": 1440,
+    "innerWidth": 1440,
+    "visualViewport_width": 1440,
+    "visualViewport_scale": 1,
+    "scrollX_before": 0,
+    "scrollX_after_scrollTo_120": 0,
+    "widest_right_edge": 1440,
+    "offenders_past_set_width": [],
+    "step_cards": [
+      {
+        "left": 262,
+        "right": 1178,
+        "w": 916
+      },
+      {
+        "left": 262,
+        "right": 1178,
+        "w": 916
+      },
+      {
+        "left": 262,
+        "right": 1178,
+        "w": 916
+      },
+      {
+        "left": 262,
+        "right": 1178,
+        "w": 916
+      },
+      {
+        "left": 262,
+        "right": 1178,
+        "w": 916
+      }
+    ]
+  },
+  "finished": "2026-11-26T22:15:42.307Z"
+}

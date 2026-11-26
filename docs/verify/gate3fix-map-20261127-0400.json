@@ -1,0 +1,478 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "started": "2026-11-26T22:15:47.832Z",
+  "checks": [
+    {
+      "id": "item 4 desktop: both story landmarks (Rajwada, Sarafa Bazaar) are on the map and are 44x44 px tap targets",
+      "ok": true,
+      "detail": [
+        "Rajwada: hear its story: 44x44",
+        "Sarafa Bazaar: hear its story: 44x44"
+      ]
+    },
+    {
+      "id": "item 4 desktop: the tap target is what is hit at its centre, and it is on screen at the city view",
+      "ok": true,
+      "detail": [
+        {
+          "label": "Rajwada: hear its story",
+          "hit": true,
+          "in_view": true,
+          "x": 847,
+          "y": 463
+        },
+        {
+          "label": "Sarafa Bazaar: hear its story",
+          "hit": true,
+          "in_view": true,
+          "x": 830,
+          "y": 377
+        }
+      ]
+    },
+    {
+      "id": "item 4 desktop: at the city zoom (12.5) the name is hidden (icon only)",
+      "ok": true,
+      "detail": {
+        "far_class": true,
+        "names": [
+          "none",
+          "none"
+        ]
+      }
+    },
+    {
+      "id": "item 4 desktop: after zooming in (past 13) the name shows beside the icon, and the target is still 44 px",
+      "ok": true,
+      "detail": [
+        "Rajwada: hear its story: name block, 104.8x44, pill 97x30",
+        "Sarafa Bazaar: hear its story: name block, 136.8x44, pill 129x30"
+      ]
+    },
+    {
+      "id": "item 4 desktop: no horizontal scroll on /",
+      "ok": true,
+      "detail": {
+        "sw": 1440,
+        "set_width": 1440
+      }
+    },
+    {
+      "id": "item 4 phone: both story landmarks (Rajwada, Sarafa Bazaar) are on the map and are 44x44 px tap targets",
+      "ok": true,
+      "detail": [
+        "Rajwada: hear its story: 44x44",
+        "Sarafa Bazaar: hear its story: 44x44"
+      ]
+    },
+    {
+      "id": "item 4 phone: the tap target is what is hit at its centre, and it is on screen at the city view",
+      "ok": true,
+      "detail": [
+        {
+          "label": "Rajwada: hear its story",
+          "hit": true,
+          "in_view": true,
+          "x": 171,
+          "y": 501
+        },
+        {
+          "label": "Sarafa Bazaar: hear its story",
+          "hit": true,
+          "in_view": true,
+          "x": 165,
+          "y": 416
+        }
+      ]
+    },
+    {
+      "id": "item 4 phone: at the city zoom (12.5) the name is hidden (icon only)",
+      "ok": true,
+      "detail": {
+        "far_class": true,
+        "names": [
+          "none",
+          "none"
+        ]
+      }
+    },
+    {
+      "id": "item 4 phone: a tap on the Rajwada landmark opens its popup with \"Hear its story\" in view",
+      "ok": true,
+      "detail": {
+        "note": "tap",
+        "pop": {
+          "text": "Hear its story",
+          "w": 222,
+          "h": 38,
+          "in_view": true,
+          "popup": "A place with a story Rajwada राजवाड़ा Saathi tells it from sourced lines, never made up. Hear its story ×"
+        }
+      }
+    },
+    {
+      "id": "item 4 phone: no horizontal scroll on /",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "set_width": 390
+      }
+    },
+    {
+      "id": "G1 typed n01: the pin card says \"first to report\" (garbage, BCC Food Court)",
+      "ok": true,
+      "detail": {
+        "card": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. See it on the live map",
+        "ms": 2308
+      }
+    },
+    {
+      "id": "typed n01: the server holds one live pin (garbage, BCC Food Court, count 1)",
+      "ok": true,
+      "detail": [
+        {
+          "id": "p_vgfbrurc",
+          "place": "BCC Food Court",
+          "count": 1,
+          "kind": "garbage",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "item 4 desktop: the live pin is drawn filled (not hollow) and its layer is above the story landmarks (live z 701 against 450/450)",
+      "ok": true,
+      "detail": {
+        "cls": "pin s-open live grouped",
+        "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+        "bg": "rgb(183, 121, 31)",
+        "border": "2px solid",
+        "centre": {
+          "x": 1047,
+          "y": 304
+        },
+        "on_screen": true,
+        "live_is_top": true,
+        "live_z": "701",
+        "story_z": [
+          "450",
+          "450"
+        ],
+        "story_boxes_overlapping_live": 0
+      }
+    },
+    {
+      "id": "item 4 desktop: where the live pin is on screen, it is the top element at its centre (default view on screen: true; focus link on screen: true)",
+      "ok": true,
+      "detail": {
+        "default_view": {
+          "on_screen": true,
+          "top": true,
+          "centre": {
+            "x": 1047,
+            "y": 304
+          }
+        },
+        "focus_link": {
+          "on_screen": true,
+          "top": true,
+          "centre": {
+            "x": 910,
+            "y": 450
+          }
+        }
+      }
+    },
+    {
+      "id": "item 4 phone: the live pin is drawn filled (not hollow) and its layer is above the story landmarks (live z 701 against 450/450)",
+      "ok": true,
+      "detail": {
+        "cls": "pin s-open live grouped",
+        "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+        "bg": "rgb(183, 121, 31)",
+        "border": "2px solid",
+        "centre": {
+          "x": 270,
+          "y": 423
+        },
+        "on_screen": true,
+        "live_is_top": true,
+        "live_z": "701",
+        "story_z": [
+          "450",
+          "450"
+        ],
+        "story_boxes_overlapping_live": 0
+      }
+    },
+    {
+      "id": "item 4 phone: where the live pin is on screen, it is the top element at its centre (default view on screen: true; focus link on screen: true)",
+      "ok": true,
+      "detail": {
+        "default_view": {
+          "on_screen": true,
+          "top": true,
+          "centre": {
+            "x": 270,
+            "y": 423
+          }
+        },
+        "focus_link": {
+          "on_screen": true,
+          "top": true,
+          "centre": {
+            "x": 195,
+            "y": 572
+          }
+        }
+      }
+    },
+    {
+      "id": "city untouched: same pins, counts and statuses before and after",
+      "ok": true,
+      "detail": {
+        "same": true
+      }
+    }
+  ],
+  "issues": {
+    "console": [],
+    "failed": []
+  },
+  "sampleDataNote": [
+    {
+      "page": "desktop-map",
+      "hit": null
+    },
+    {
+      "page": "phone-map",
+      "hit": null
+    },
+    {
+      "page": "desktop-map2",
+      "hit": null
+    },
+    {
+      "page": "phone-map2",
+      "hit": null
+    }
+  ],
+  "spend_start": {
+    "anthropic": 1.6203,
+    "elevenlabs": 0.4097
+  },
+  "landmarks_desktop": {
+    "city_zoom": {
+      "far": true,
+      "marks": [
+        {
+          "label": "Rajwada: hear its story",
+          "w": 44,
+          "h": 44,
+          "x": 847,
+          "y": 463,
+          "in_view": true,
+          "hit_at_centre_is_this_button": true,
+          "name_display": "none",
+          "name_visible": false,
+          "pill_w": 31,
+          "pill_h": 31,
+          "z": "450"
+        },
+        {
+          "label": "Sarafa Bazaar: hear its story",
+          "w": 44,
+          "h": 44,
+          "x": 830,
+          "y": 377,
+          "in_view": true,
+          "hit_at_centre_is_this_button": true,
+          "name_display": "none",
+          "name_visible": false,
+          "pill_w": 31,
+          "pill_h": 31,
+          "z": "450"
+        }
+      ]
+    },
+    "after_zoom_in": {
+      "far": false,
+      "marks": [
+        {
+          "label": "Rajwada: hear its story",
+          "w": 104.8,
+          "h": 44,
+          "x": 965,
+          "y": 456,
+          "in_view": true,
+          "hit_at_centre_is_this_button": true,
+          "name_display": "block",
+          "name_visible": true,
+          "pill_w": 97,
+          "pill_h": 30,
+          "z": "450"
+        },
+        {
+          "label": "Sarafa Bazaar: hear its story",
+          "w": 136.8,
+          "h": 44,
+          "x": 914,
+          "y": 369,
+          "in_view": true,
+          "hit_at_centre_is_this_button": true,
+          "name_display": "block",
+          "name_visible": true,
+          "pill_w": 129,
+          "pill_h": 30,
+          "z": "450"
+        }
+      ]
+    }
+  },
+  "landmarks_phone": {
+    "city_zoom": {
+      "far": true,
+      "marks": [
+        {
+          "label": "Rajwada: hear its story",
+          "w": 44,
+          "h": 44,
+          "x": 171,
+          "y": 501,
+          "in_view": true,
+          "hit_at_centre_is_this_button": true,
+          "name_display": "none",
+          "name_visible": false,
+          "pill_w": 31,
+          "pill_h": 31,
+          "z": "450"
+        },
+        {
+          "label": "Sarafa Bazaar: hear its story",
+          "w": 44,
+          "h": 44,
+          "x": 165,
+          "y": 416,
+          "in_view": true,
+          "hit_at_centre_is_this_button": true,
+          "name_display": "none",
+          "name_visible": false,
+          "pill_w": 31,
+          "pill_h": 31,
+          "z": "450"
+        }
+      ]
+    },
+    "popup": {
+      "text": "Hear its story",
+      "w": 222,
+      "h": 38,
+      "in_view": true,
+      "popup": "A place with a story Rajwada राजवाड़ा Saathi tells it from sourced lines, never made up. Hear its story ×"
+    }
+  },
+  "reset": {
+    "status": 200,
+    "body": {
+      "room": "demo",
+      "pins": 52,
+      "reports": 126,
+      "events": 2,
+      "skipped": 0
+    }
+  },
+  "typed_n01": {
+    "card_ms": 2308,
+    "card": "Garbage Open BCC Food Court, Vijay Nagar Dustbins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. See it on the live map"
+  },
+  "live_pins": [
+    {
+      "id": "p_vgfbrurc",
+      "place": "BCC Food Court",
+      "count": 1,
+      "kind": "garbage",
+      "status": "open"
+    }
+  ],
+  "live_pin_desktop": {
+    "default_view": {
+      "cls": "pin s-open live grouped",
+      "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+      "bg": "rgb(183, 121, 31)",
+      "border": "2px solid",
+      "centre": {
+        "x": 1047,
+        "y": 304
+      },
+      "on_screen": true,
+      "live_is_top": true,
+      "live_z": "701",
+      "story_z": [
+        "450",
+        "450"
+      ],
+      "story_boxes_overlapping_live": 0
+    },
+    "focus_link": {
+      "cls": "pin s-open live",
+      "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+      "bg": "rgb(183, 121, 31)",
+      "border": "2px solid",
+      "centre": {
+        "x": 910,
+        "y": 450
+      },
+      "on_screen": true,
+      "live_is_top": true,
+      "live_z": "701",
+      "story_z": [
+        "450",
+        "450"
+      ],
+      "story_boxes_overlapping_live": 0
+    }
+  },
+  "live_pin_phone": {
+    "default_view": {
+      "cls": "pin s-open live grouped",
+      "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+      "bg": "rgb(183, 121, 31)",
+      "border": "2px solid",
+      "centre": {
+        "x": 270,
+        "y": 423
+      },
+      "on_screen": true,
+      "live_is_top": true,
+      "live_z": "701",
+      "story_z": [
+        "450",
+        "450"
+      ],
+      "story_boxes_overlapping_live": 0
+    },
+    "focus_link": {
+      "cls": "pin s-open live",
+      "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+      "bg": "rgb(183, 121, 31)",
+      "border": "2px solid",
+      "centre": {
+        "x": 195,
+        "y": 572
+      },
+      "on_screen": true,
+      "live_is_top": true,
+      "live_z": "701",
+      "story_z": [
+        "450",
+        "450"
+      ],
+      "story_boxes_overlapping_live": 0
+    }
+  },
+  "spend_end": {
+    "anthropic": 1.6277,
+    "elevenlabs": 0.4145
+  },
+  "finished": "2026-11-26T22:16:31.450Z"
+}

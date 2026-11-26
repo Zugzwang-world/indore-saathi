@@ -1,0 +1,1192 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "size": "1440x900",
+  "label": "desktop",
+  "started": "2026-11-26T22:20:58.690Z",
+  "checks": [
+    {
+      "line": "1",
+      "id": "within 2 s: a card states the problem in two lines and shows a Next button",
+      "status": "pass",
+      "detail": {
+        "ms_to_card_and_next": 959,
+        "card": "Chapter 1 of 6 Every complaint goes into a private chat हर शिकायत एक अलग चैट में Complaints go into private one-to-one chats, so nobody sees the city’s picture. And nothing is learned for the next event. Indore’s own WhatsApp complaint bot works this way: each report goes into a private chat. Indore"
+      },
+      "owner": null
+    },
+    {
+      "line": "1",
+      "id": "the map of Indore is behind the card, with simulated pins drawn hollow (pale fill, coloured ring)",
+      "status": "pass",
+      "detail": {
+        "sim_pins": 52,
+        "dot": {
+          "bg": "rgba(255, 255, 255, 0.82)",
+          "border": "rgb(183, 121, 31) 3px solid"
+        }
+      },
+      "owner": null
+    },
+    {
+      "line": "2",
+      "id": "the Saathi chat opens beside the map (a phone frame at the right)",
+      "status": "pass",
+      "detail": {
+        "chat": {
+          "x": 1032,
+          "y": 20,
+          "w": 384,
+          "h": 860,
+          "vis": true
+        },
+        "map": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 900,
+          "vis": true
+        }
+      },
+      "owner": null
+    },
+    {
+      "line": "2",
+      "id": "suggested lines are offered under the chat",
+      "status": "pass",
+      "detail": [
+        "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain",
+        "The road to the BCC parking is dark, the street lights are off",
+        "पलासिया चौराहे पर बड़ा गड्ढा है, गाड़ियाँ फँस रही हैं"
+      ],
+      "owner": null
+    },
+    {
+      "line": "2",
+      "id": "a Hindi filler plays at once (\"Haan ji, sun liya...\") after the finger lets go",
+      "status": "pass",
+      "detail": {
+        "filler_playing_ms": 347,
+        "filler": "/audio/fillers/hi-4.mp3",
+        "heard": "Brilliant Convention Centre के food court के पास dustbin भर गए हैं।"
+      },
+      "owner": null
+    },
+    {
+      "line": "2",
+      "id": "the spoken reply starts within about 5 s (checked here: at most 6.5 s)",
+      "status": "pass",
+      "detail": {
+        "reply_audio_playing_ms": 5676,
+        "over_5s": true,
+        "audio_event_ms": 5666,
+        "reply_text_ms": 4849,
+        "done_ms": 6123,
+        "reply_text": "आपकी शिकायत नक्शे पर दर्ज हो गई है, अधिकारी भी इसे वहीं देख सकते हैं, धन्यवाद। Playing 03:51 AM",
+        "card": "Garbage Open BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. Show it on the map"
+      },
+      "owner": null
+    },
+    {
+      "line": "2",
+      "id": "the reply text is in the same language as the report (Hinglish: Roman letters, Hindi words)",
+      "status": "pass",
+      "detail": "आपकी शिकायत नक्शे पर दर्ज हो गई है, अधिकारी भी इसे वहीं देख सकते हैं, धन्यवाद। Playing 03:51 AM",
+      "owner": null
+    },
+    {
+      "line": "3",
+      "id": "the new pin is on the map at the food court (within 120 m of its centre), in the garbage colour",
+      "status": "pass",
+      "detail": {
+        "api_pin": [
+          {
+            "place": "BCC Food Court",
+            "count": 1,
+            "status": "open"
+          }
+        ],
+        "metres_from_food_court_centre": 4,
+        "dot": {
+          "label": "Garbage at BCC Food Court: Bins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+          "bg": "rgb(183, 121, 31)",
+          "border": "rgb(255, 255, 255)"
+        },
+        "kind_colour": "rgb(183, 121, 31)"
+      },
+      "owner": null
+    },
+    {
+      "line": "4",
+      "id": "Watch: three more reports about the same bins; the pin count goes 1, 2, 3, 4 on one pin (not four pins)",
+      "status": "pass",
+      "detail": {
+        "counter_series": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "live_food_court_garbage_pins": 1,
+        "count": 4
+      },
+      "owner": null
+    },
+    {
+      "line": "4",
+      "id": "a caption says merging is code: same kind, within 120 metres and 12 hours",
+      "status": "pass",
+      "detail": "Chapter 3 of 6 Watch the map merge एक जगह, एक पिन 4 reports on this one pin चार रिपोर्ट, एक पिन test note Hindi ब्रिलियंट कन्वेंशन सेंटर के फूड कोर्ट के पास कचरा बाहर फैल रहा है, डस्टबिन पूरे भर गए हैं। Joined, now 2 test note English The bins at the BCC food court are overflowing and the trash is spilling out. Joined, now 3 test note Hinglish food court ke bahar kachre ka dher lag gaya hai, bcc m",
+      "owner": null
+    },
+    {
+      "line": "5",
+      "id": "the dashboard opens with the queue, the merged garbage pin (4 reports) on top",
+      "status": "pass",
+      "detail": {
+        "first_card": "Bins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first just now 4 reports",
+        "selected": "Bins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first just now 4 re"
+      },
+      "owner": null
+    },
+    {
+      "line": "5",
+      "id": "Assign (Sanitation prefilled): the pin turns \"assigned\" on the map",
+      "status": "pass",
+      "detail": {
+        "team": "Sanitation",
+        "state": "Assigned to Sanitation at 03:51 today",
+        "ms": 2176
+      },
+      "owner": null
+    },
+    {
+      "line": "5 item 1",
+      "id": "desktop, after Assign: the pin is assigned on the map with its clock and the hint (no \"above\") is true",
+      "status": "pass",
+      "detail": {
+        "hint": "Assigned: the pin shows a clock on the map. Now close it: Use sample photo, then Close as fixed.",
+        "hint_changed_ms_after_click": 1956,
+        "hint_at_1_2s": "Assigned: the pin shows a clock on the map. Now close it: Use sample photo, then Close as fixed.",
+        "pin_dot": {
+          "top": 465,
+          "bottom": 503,
+          "left": 1107,
+          "right": 1145,
+          "w": 38,
+          "h": 38
+        },
+        "clock": {
+          "w": 20,
+          "h": 20,
+          "inside_strip": true,
+          "text": ""
+        },
+        "strip": {
+          "top": 68,
+          "bottom": 900,
+          "left": 424,
+          "right": 1440,
+          "w": 1016,
+          "h": 832
+        },
+        "pin_inside_map": true,
+        "pin_top": true
+      },
+      "owner": null
+    },
+    {
+      "line": "7 item 2",
+      "id": "the chip \"What is urgent near the venue?\" (asked after Assign, before Close): the answer LEADS with \"First to act on: BCC Food Court, garbage, N reports\" (the judge's merged pin, by place and kind)",
+      "status": "pass",
+      "detail": {
+        "chip": "What is urgent near the venue?",
+        "answer": "First to act on: BCC Food Court, garbage, 4 reports, normal urgency, assigned to Sanitation (bins overflowing). The other 3 active pins are open and low urgency, all at Brilliant Convention Centre, and all simulated. They are an event update, a general place problem, and an event pin about summit preparations blocking a lane."
+      },
+      "owner": null
+    },
+    {
+      "line": "7 item 2",
+      "id": "the answer names no pin id (no p_xxxxxxxx)",
+      "status": "pass",
+      "detail": {
+        "answer_has_id": null,
+        "tool_summaries_with_id": 0
+      },
+      "owner": null
+    },
+    {
+      "line": "7 item 2",
+      "id": "the answer never says nothing is urgent / nothing needs attention",
+      "status": "pass",
+      "detail": "First to act on: BCC Food Court, garbage, 4 reports, normal urgency, assigned to Sanitation (bins overflowing). The other 3 active pins are open and low urgency, all at Brilliant Convention Centre, an",
+      "owner": null
+    },
+    {
+      "line": "7",
+      "id": "the tool calls are shown (name, input, what it gave) and the model and effort are shown",
+      "status": "pass",
+      "detail": {
+        "tools": [
+          "list_pins(status: active, near_place_id: bcc, radius_m: 500) -> gave4 pins: BCC Food Court garbage (4), Brilliant Convention Centre event (1), …"
+        ],
+        "meta": "claude-sonnet-5-5, effort high, 1.74 s Tools run in code; every number in the answer is checked against their results."
+      },
+      "owner": null
+    },
+    {
+      "line": "6",
+      "id": "Close with the sample photo and a note: the pin turns \"closed\" on the map, and the photo shows on the dashboard",
+      "status": "pass",
+      "detail": {
+        "state": "Assigned to Sanitation at 03:51 today Closed as fixed at 03:51 today: Bins emptied and the area swept Sample photo, AI-generated for the demo",
+        "closed_markers": 1,
+        "photos": 1
+      },
+      "owner": null
+    },
+    {
+      "line": "6 item 1",
+      "id": "desktop, after Close: the pin is closed on the map with its tick",
+      "status": "pass",
+      "detail": {
+        "pin_dot": {
+          "top": 473,
+          "bottom": 512,
+          "left": 1107,
+          "right": 1145,
+          "w": 38,
+          "h": 38
+        },
+        "tick": {
+          "w": 20,
+          "h": 20,
+          "inside_strip": true,
+          "text": ""
+        }
+      },
+      "owner": null
+    },
+    {
+      "line": "6",
+      "id": "the citizen's thread shows \"Fixed\" with the official's note and the photo, in view",
+      "status": "pass",
+      "detail": {
+        "seen_ms_after_close": 3131,
+        "notice": "City team Fixed: समस्या ठीक कर दी गई है: Bins emptied and the area swept 03:51 AM",
+        "row_rect": {
+          "top": 522,
+          "bottom": 776,
+          "left": 1055,
+          "right": 1393,
+          "w": 338,
+          "h": 254
+        },
+        "viewport": [
+          1440,
+          900
+        ]
+      },
+      "owner": null
+    },
+    {
+      "line": "8",
+      "id": "the past event's reports appear on the map in time order, with a clock (plays by itself when the chapter opens)",
+      "status": "pass",
+      "detail": {
+        "clock": "1080 to 1410 (minutes of day)",
+        "markers_min_max": [
+          0,
+          17
+        ],
+        "samples": 77
+      },
+      "owner": null
+    },
+    {
+      "line": "8",
+      "id": "garbage bunches at the food court after 22:00",
+      "status": "pass",
+      "detail": {
+        "last_sample_before_22": {
+          "clock": "21:56",
+          "n": 5
+        },
+        "end": {
+          "clock": "23:30",
+          "n": 28
+        }
+      },
+      "owner": null
+    },
+    {
+      "line": "8",
+      "id": "press Replay: the clock restarts and the reports appear again",
+      "status": "pass",
+      "detail": {
+        "clock_2_5s_after_press": "18:41",
+        "minutes": 1121
+      },
+      "owner": null
+    },
+    {
+      "line": "9",
+      "id": "the plan for the next event appeared unasked: 4 extra sweepers at the food court from 22:00",
+      "status": "pass",
+      "detail": [
+        "4 4 Extra sweepers at BCC Food Court from 22:00",
+        "1 1 Lights checked on BCC Parking Road before the event; 1 patrol from 21:00",
+        "2 2 Volunteers at BCC Gate 2 from 18:00"
+      ],
+      "owner": null
+    },
+    {
+      "line": "9",
+      "id": "each line has a number and the count it rests on",
+      "status": "pass",
+      "detail": [
+        "4: 23 garbage reports at BCC Food Court in the busiest 2-hour window, 22:00 to midnight | Rule: 1 sweeper per 6 reports, rounded up",
+        "1: 6 safety reports on BCC Parking Road, the first in the 21:00 hour | Rule: 3 or more → lights checked before the start, plus 1 patrol from the first report's hour",
+        "2: 10 crowd reports at BCC Gate 2, the peak in the 18:00 hour | Rule: 1 volunteer per 5 reports, rounded up"
+      ],
+      "owner": null
+    },
+    {
+      "line": "9",
+      "id": "the AI wording is tagged (\"Worded by AI, numbers counted in code\" or the plain template)",
+      "status": "pass",
+      "detail": {
+        "tag": "Worded by AI, numbers counted in code",
+        "model": "claude-sonnet-5-5, effort high, 9.56 s",
+        "wording": "For the TiE Global Summit 2026 Demo Day (simulated data) at Brilliant Convention Centre on 14 Dec 2026, put 4 extra sweepers at BCC Food Court from 22:00, because Indore Startup Night (simulated) had 23 garbage reports there in its busiest window, 22:00 to midnight. Check the lights on BCC Parking R"
+      },
+      "owner": null
+    },
+    {
+      "line": "9",
+      "id": "press Accept: the plan shows accepted, each item tagged",
+      "status": "pass",
+      "detail": {
+        "text": "Accepted at 03:52 today",
+        "tags": 3,
+        "items": 3
+      },
+      "owner": null
+    },
+    {
+      "line": "always",
+      "id": "the tour wrote only to its own sandbox room (every POST carried the t- room); demo and city are unchanged",
+      "status": "fail",
+      "detail": {
+        "post_rooms": [
+          "t-qsk00k",
+          null
+        ],
+        "demo": [
+          "78cd38e1a3",
+          "78cd38e1a3"
+        ],
+        "city": [
+          "f3a2147504",
+          "f3a2147504"
+        ],
+        "posts": 9
+      },
+      "owner": null
+    }
+  ],
+  "issues": {
+    "console": [],
+    "failed": []
+  },
+  "sampleDataNote": [
+    {
+      "page": "tour-ch1",
+      "hit": null
+    },
+    {
+      "page": "tour-ch2",
+      "hit": null
+    },
+    {
+      "page": "tour-ch3",
+      "hit": null
+    },
+    {
+      "page": "tour-ch5-replay",
+      "hit": null
+    },
+    {
+      "page": "tour-ch5-accepted",
+      "hit": null
+    }
+  ],
+  "overflow": [
+    {
+      "page": "tour-ch1",
+      "sw": 1440,
+      "bw": 1440,
+      "iw": 1440,
+      "set_width": 1440,
+      "over": false
+    },
+    {
+      "page": "tour-ch2",
+      "sw": 1440,
+      "bw": 1440,
+      "iw": 1440,
+      "set_width": 1440,
+      "over": false
+    },
+    {
+      "page": "tour-ch3",
+      "sw": 1440,
+      "bw": 1440,
+      "iw": 1440,
+      "set_width": 1440,
+      "over": false
+    },
+    {
+      "page": "tour-ch4-assigned",
+      "sw": 1440,
+      "bw": 1440,
+      "iw": 1440,
+      "set_width": 1440,
+      "over": false
+    },
+    {
+      "page": "tour-ch4-ask",
+      "sw": 1440,
+      "bw": 1440,
+      "iw": 1440,
+      "set_width": 1440,
+      "over": false
+    },
+    {
+      "page": "tour-ch4-closed",
+      "sw": 1440,
+      "bw": 1440,
+      "iw": 1440,
+      "set_width": 1440,
+      "over": false
+    },
+    {
+      "page": "tour-ch5-replay",
+      "sw": 1440,
+      "bw": 1440,
+      "iw": 1440,
+      "set_width": 1440,
+      "over": false
+    },
+    {
+      "page": "tour-ch5-accepted",
+      "sw": 1440,
+      "bw": 1440,
+      "iw": 1440,
+      "set_width": 1440,
+      "over": false
+    }
+  ],
+  "spend_start": {
+    "anthropic": 1.7613,
+    "elevenlabs": 0.4458
+  },
+  "rooms": {
+    "tour": "t-qsk00k"
+  },
+  "snap_before_tour": {
+    "demo": {
+      "room": "demo",
+      "pins": 53,
+      "live": 1,
+      "sig": "78cd38e1a3"
+    },
+    "city": {
+      "room": "city",
+      "pins": 52,
+      "live": 0,
+      "sig": "f3a2147504"
+    }
+  },
+  "tour_turn1": {
+    "heard": "Brilliant Convention Centre के food court के पास dustbin भर गए हैं।",
+    "card": "Garbage Open BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. Show it on the map",
+    "last_bubble": "आपकी शिकायत नक्शे पर दर्ज हो गई है, अधिकारी भी इसे वहीं देख सकते हैं, धन्यवाद। Playing 03:51 AM",
+    "from_send_ms": {
+      "typing_indicator": 21,
+      "filler_playing": 347,
+      "heard_event": 1341,
+      "pin_event": 2966,
+      "pin_card_in_dom": 2969,
+      "reply_event": 4814,
+      "reply_text_in_dom": 4849,
+      "audio_event_arrives": 5666,
+      "reply_audio_playing": 5676,
+      "done_event": 6123
+    },
+    "filler_src": "/audio/fillers/hi-4.mp3",
+    "reply_audio": {
+      "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAP",
+      "errors": 0
+    },
+    "server_timings": {
+      "to_pin_ms": 2674,
+      "to_first_audio_ms": 5349,
+      "total_ms": 5349
+    },
+    "stream": [
+      {
+        "at": 10,
+        "type": "fetch-start"
+      },
+      {
+        "at": 289,
+        "type": "fetch-headers"
+      },
+      {
+        "at": 1332,
+        "type": "step",
+        "step": "transcribe",
+        "ms": 872,
+        "model": "scribe_v3"
+      },
+      {
+        "at": 1341,
+        "type": "heard"
+      },
+      {
+        "at": 2934,
+        "type": "step",
+        "step": "understand",
+        "ms": 1601,
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "at": 2950,
+        "type": "step",
+        "step": "scrub",
+        "ms": 0
+      },
+      {
+        "at": 2950,
+        "type": "step",
+        "step": "place",
+        "ms": 0
+      },
+      {
+        "at": 2950,
+        "type": "step",
+        "step": "merge",
+        "ms": 0
+      },
+      {
+        "at": 2955,
+        "type": "step",
+        "step": "store",
+        "ms": 23
+      },
+      {
+        "at": 2966,
+        "type": "pin",
+        "count": 1,
+        "merged": false
+      },
+      {
+        "at": 4814,
+        "type": "step",
+        "step": "reply",
+        "ms": 1643,
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "at": 4814,
+        "type": "reply"
+      },
+      {
+        "at": 5638,
+        "type": "step",
+        "step": "voice",
+        "ms": 875,
+        "model": "eleven_v4_turbo"
+      },
+      {
+        "at": 5666,
+        "type": "audio"
+      },
+      {
+        "at": 6123,
+        "type": "done"
+      },
+      {
+        "at": 6124,
+        "type": "stream-closed"
+      }
+    ],
+    "saathi_bubbles": [
+      "Listening to your voice note",
+      "आपकी शिकायत नक्शे पर दर्ज हो गई है, अधिकारी भी इसे वहीं देख सकते हैं, धन्यवाद। 03:51 AM"
+    ]
+  },
+  "tour_ch3": {
+    "counter": [
+      {
+        "at_ms": 79,
+        "n": "1"
+      },
+      {
+        "at_ms": 2921,
+        "n": "2"
+      },
+      {
+        "at_ms": 6042,
+        "n": "3"
+      },
+      {
+        "at_ms": 6521,
+        "n": "4"
+      }
+    ],
+    "api_food_pins": [
+      {
+        "count": 4,
+        "status": "open"
+      }
+    ],
+    "caption": "Chapter 3 of 6 Watch the map merge एक जगह, एक पिन 4 reports on this one pin चार रिपोर्ट, एक पिन test note Hindi ब्रिलियंट कन्वेंशन सेंटर के फूड कोर्ट के पास कचरा बाहर फैल रहा है, डस्टबिन पूरे भर गए हैं। Joined, now 2 test note English The bins at the BCC food court are overflowing and the trash is spilling out. Joined, now 3 test note Hinglish food court ke bahar kachre ka dher lag gaya hai, bcc me koi safai wala nahi dikh raha Joined, now 4 Merging is code, not AI. Same kind, within 120 m and 12 hours: a report joins the pin, and the pin’s count goes up. 4 reports, one pin. An official sees one problem with its count, not 4 separate messages. Back Next Skip",
+    "feed": [
+      "test note\nHindi\nब्रिलियंट कन्वेंशन सेंटर के फूड कोर्ट के पास कचरा बाहर फैल रहा है, डस्टबिन पूरे भर गए हैं।\nJoined, now 2",
+      "test note\nEnglish\nThe bins at the BCC food court are overflowing and the trash is spilling out.\nJoined, now 3",
+      "test note\nHinglish\nfood court ke bahar kachre ka dher lag gaya hai, bcc me koi safai wala nahi dikh raha\nJoined, now 4"
+    ]
+  },
+  "l5": {
+    "assigned_text_ms_after_click": 321,
+    "hint_changed_to_assigned_ms_after_click": 1956,
+    "hint_text_when_changed": "Assigned: the pin shows a clock on the map. Now close it: Use sample photo, then Close as fixed.",
+    "first_card": "Bins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first just now 4 reports",
+    "team_prefilled": "Sanitation",
+    "assign_ms": 2176,
+    "state_text": "Assigned to Sanitation at 03:51 today",
+    "hint_open": "Your pin is selected. Press Assign to send it to a team.",
+    "strip_before_assign": {
+      "vw": 1440,
+      "vh": 900,
+      "stage": {
+        "top": 68,
+        "bottom": 900,
+        "left": 0,
+        "right": 1440,
+        "w": 1440,
+        "h": 832
+      },
+      "stage_scrollTop": 0,
+      "strip": {
+        "top": 68,
+        "bottom": 900,
+        "left": 424,
+        "right": 1440,
+        "w": 1016,
+        "h": 832
+      },
+      "strip_position": "relative",
+      "strip_at_stage_top": true,
+      "live_pins_with_status": 1,
+      "pin_dot": {
+        "top": 465,
+        "bottom": 503,
+        "left": 1107,
+        "right": 1145,
+        "w": 38,
+        "h": 38
+      },
+      "pin_dot_inside_strip": true,
+      "pin_is_top_element_at_its_centre": true,
+      "state_badge": null,
+      "selected_card": {
+        "top": 217,
+        "bottom": 327,
+        "left": 18,
+        "right": 405,
+        "w": 387,
+        "h": 110
+      },
+      "selected_card_below_strip": false,
+      "pd_state": null,
+      "hint": "Your pin is selected. Press Assign to send it to a team.",
+      "chat_open": false
+    },
+    "strip_after_assign": {
+      "vw": 1440,
+      "vh": 900,
+      "stage": {
+        "top": 68,
+        "bottom": 900,
+        "left": 0,
+        "right": 1440,
+        "w": 1440,
+        "h": 832
+      },
+      "stage_scrollTop": 0,
+      "strip": {
+        "top": 68,
+        "bottom": 900,
+        "left": 424,
+        "right": 1440,
+        "w": 1016,
+        "h": 832
+      },
+      "strip_position": "relative",
+      "strip_at_stage_top": true,
+      "live_pins_with_status": 1,
+      "pin_dot": {
+        "top": 465,
+        "bottom": 503,
+        "left": 1107,
+        "right": 1145,
+        "w": 38,
+        "h": 38
+      },
+      "pin_dot_inside_strip": true,
+      "pin_is_top_element_at_its_centre": true,
+      "state_badge": {
+        "w": 20,
+        "h": 20,
+        "inside_strip": true,
+        "text": ""
+      },
+      "selected_card": {
+        "top": 217,
+        "bottom": 327,
+        "left": 18,
+        "right": 405,
+        "w": 387,
+        "h": 110
+      },
+      "selected_card_below_strip": false,
+      "pd_state": {
+        "text": "Assigned to Sanitation at 03:51 today",
+        "rect": {
+          "top": 385,
+          "bottom": 425,
+          "left": 455,
+          "right": 821,
+          "w": 366,
+          "h": 40
+        },
+        "below_strip": false,
+        "in_viewport": true
+      },
+      "hint": "Assigned: the pin shows a clock on the map. Now close it: Use sample photo, then Close as fixed.",
+      "chat_open": false
+    }
+  },
+  "l7": {
+    "chip": "What is urgent near the venue?",
+    "ms": 3860,
+    "asked": "What is urgent near the venue?",
+    "answer": "First to act on: BCC Food Court, garbage, 4 reports, normal urgency, assigned to Sanitation (bins overflowing). The other 3 active pins are open and low urgency, all at Brilliant Convention Centre, and all simulated. They are an event update, a general place problem, and an event pin about summit preparations blocking a lane.",
+    "tools": [
+      {
+        "name": "list_pins",
+        "input": "status: active, near_place_id: bcc, radius_m: 500",
+        "out": "gave4 pins: BCC Food Court garbage (4), Brilliant Convention Centre event (1), …"
+      }
+    ],
+    "meta": "claude-sonnet-5-5, effort high, 1.74 s\nTools run in code; every number in the answer is checked against their results.",
+    "strip_after_ask": {
+      "vw": 1440,
+      "vh": 900,
+      "stage": {
+        "top": 68,
+        "bottom": 900,
+        "left": 0,
+        "right": 1440,
+        "w": 1440,
+        "h": 832
+      },
+      "stage_scrollTop": 0,
+      "strip": {
+        "top": 68,
+        "bottom": 900,
+        "left": 424,
+        "right": 1440,
+        "w": 1016,
+        "h": 832
+      },
+      "strip_position": "relative",
+      "strip_at_stage_top": true,
+      "live_pins_with_status": 1,
+      "pin_dot": {
+        "top": 465,
+        "bottom": 503,
+        "left": 1107,
+        "right": 1145,
+        "w": 38,
+        "h": 38
+      },
+      "pin_dot_inside_strip": true,
+      "pin_is_top_element_at_its_centre": true,
+      "state_badge": {
+        "w": 20,
+        "h": 20,
+        "inside_strip": true,
+        "text": ""
+      },
+      "selected_card": {
+        "top": 792,
+        "bottom": 902,
+        "left": 18,
+        "right": 405,
+        "w": 387,
+        "h": 110
+      },
+      "selected_card_below_strip": false,
+      "pd_state": {
+        "text": "Assigned to Sanitation at 03:51 today",
+        "rect": {
+          "top": 385,
+          "bottom": 425,
+          "left": 455,
+          "right": 821,
+          "w": 366,
+          "h": 40
+        },
+        "below_strip": false,
+        "in_viewport": true
+      },
+      "hint": "Assigned: the pin shows a clock on the map. Now close it: Use sample photo, then Close as fixed.",
+      "chat_open": false
+    }
+  },
+  "l6": {
+    "close_ms": 854,
+    "close_state": "Assigned to Sanitation at 03:51 today Closed as fixed at 03:51 today: Bins emptied and the area swept Sample photo, AI-generated for the demo",
+    "strip_right_after_close": {
+      "vw": 1440,
+      "vh": 900,
+      "stage": {
+        "top": 84,
+        "bottom": 900,
+        "left": 0,
+        "right": 1440,
+        "w": 1440,
+        "h": 817
+      },
+      "stage_scrollTop": 0,
+      "strip": {
+        "top": 84,
+        "bottom": 900,
+        "left": 424,
+        "right": 1440,
+        "w": 1016,
+        "h": 817
+      },
+      "strip_position": "relative",
+      "strip_at_stage_top": true,
+      "live_pins_with_status": 1,
+      "pin_dot": {
+        "top": 473,
+        "bottom": 512,
+        "left": 1107,
+        "right": 1145,
+        "w": 38,
+        "h": 38
+      },
+      "pin_dot_inside_strip": true,
+      "pin_is_top_element_at_its_centre": true,
+      "state_badge": {
+        "w": 20,
+        "h": 20,
+        "inside_strip": true,
+        "text": ""
+      },
+      "selected_card": {
+        "top": 4613,
+        "bottom": 4724,
+        "left": 18,
+        "right": 405,
+        "w": 387,
+        "h": 110
+      },
+      "selected_card_below_strip": true,
+      "pd_state": {
+        "text": "Assigned to Sanitation at 03:51 today Closed as fixed at 03:51 today: Bins empti",
+        "rect": {
+          "top": 382,
+          "bottom": 712,
+          "left": 455,
+          "right": 821,
+          "w": 366,
+          "h": 330
+        },
+        "below_strip": false,
+        "in_viewport": true
+      },
+      "hint": "Closed. Your own chat shows Fixed with the photo, which never goes on the public map. Then ask: What is urgent near the venue?",
+      "chat_open": false
+    },
+    "strip_after_chat_opens": {
+      "vw": 1440,
+      "vh": 900,
+      "stage": {
+        "top": 84,
+        "bottom": 900,
+        "left": 0,
+        "right": 1440,
+        "w": 1440,
+        "h": 817
+      },
+      "stage_scrollTop": 0,
+      "strip": {
+        "top": 84,
+        "bottom": 900,
+        "left": 424,
+        "right": 1440,
+        "w": 1016,
+        "h": 817
+      },
+      "strip_position": "relative",
+      "strip_at_stage_top": true,
+      "live_pins_with_status": 1,
+      "pin_dot": {
+        "top": 473,
+        "bottom": 512,
+        "left": 1107,
+        "right": 1145,
+        "w": 38,
+        "h": 38
+      },
+      "pin_dot_inside_strip": true,
+      "pin_is_top_element_at_its_centre": false,
+      "state_badge": {
+        "w": 20,
+        "h": 20,
+        "inside_strip": true,
+        "text": ""
+      },
+      "selected_card": {
+        "top": 4613,
+        "bottom": 4724,
+        "left": 18,
+        "right": 405,
+        "w": 387,
+        "h": 110
+      },
+      "selected_card_below_strip": true,
+      "pd_state": {
+        "text": "Assigned to Sanitation at 03:51 today Closed as fixed at 03:51 today: Bins empti",
+        "rect": {
+          "top": 382,
+          "bottom": 712,
+          "left": 455,
+          "right": 821,
+          "w": 366,
+          "h": 330
+        },
+        "below_strip": false,
+        "in_viewport": true
+      },
+      "hint": "Closed. Your own chat shows Fixed with the photo, which never goes on the public map. Then ask: What is urgent near the venue?",
+      "chat_open": true
+    },
+    "dashboard_close_photo_imgs": 1,
+    "dashboard_closed_markers": 1,
+    "thread": {
+      "vw": 1440,
+      "vh": 900,
+      "panel_hidden": false,
+      "panel_rect": {
+        "top": 88,
+        "bottom": 880,
+        "left": 1032,
+        "right": 1416,
+        "w": 384,
+        "h": 792
+      },
+      "rows": [
+        {
+          "text": "City team आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है। 03:51 AM",
+          "rowRect": {
+            "top": 441,
+            "bottom": 516,
+            "left": 1055,
+            "right": 1393,
+            "w": 338,
+            "h": 75
+          },
+          "img": null
+        },
+        {
+          "text": "City team Fixed: समस्या ठीक कर दी गई है: Bins emptied and the area swept 03:51 AM",
+          "rowRect": {
+            "top": 522,
+            "bottom": 776,
+            "left": 1055,
+            "right": 1393,
+            "w": 338,
+            "h": 254
+          },
+          "img": {
+            "rect": {
+              "top": 601,
+              "bottom": 751,
+              "left": 1067,
+              "right": 1267,
+              "w": 200,
+              "h": 150
+            }
+          }
+        }
+      ]
+    },
+    "thread_seen_ms_after_close": 3131,
+    "thread_seen": true
+  },
+  "l8": {
+    "ms_from_next_to_clock": 447,
+    "clock_start": 1080,
+    "clock_end": 1410,
+    "samples": 77,
+    "monotone": true,
+    "markers_min_max": [
+      0,
+      17
+    ],
+    "tally_before_22": {
+      "clock": "21:56",
+      "n": 5
+    },
+    "tally_end": {
+      "clock": "23:30",
+      "n": 28
+    },
+    "replay_button_after_end": true,
+    "replay_pressed": {
+      "clock_2_5s_after_press": "18:41",
+      "minutes": 1121
+    }
+  },
+  "l9": {
+    "plan": {
+      "title": "Plan for TiE Global Summit 2026 Demo Day",
+      "kicker": "Ready before anyone asked\nFrom 68 reports at Indore Startup Night, 22 Oct",
+      "items": [
+        {
+          "num": "4",
+          "line": "4\nExtra sweepers at BCC Food Court from 22:00",
+          "evidence": "23 garbage reports at BCC Food Court in the busiest 2-hour window, 22:00 to midnight",
+          "rule": "Rule: 1 sweeper per 6 reports, rounded up"
+        },
+        {
+          "num": "1",
+          "line": "1\nLights checked on BCC Parking Road before the event; 1 patrol from 21:00",
+          "evidence": "6 safety reports on BCC Parking Road, the first in the 21:00 hour",
+          "rule": "Rule: 3 or more → lights checked before the start, plus 1 patrol from the first report's hour"
+        },
+        {
+          "num": "2",
+          "line": "2\nVolunteers at BCC Gate 2 from 18:00",
+          "evidence": "10 crowd reports at BCC Gate 2, the peak in the 18:00 hour",
+          "rule": "Rule: 1 volunteer per 5 reports, rounded up"
+        }
+      ],
+      "wording": "For the TiE Global Summit 2026 Demo Day (simulated data) at Brilliant Convention Centre on 14 Dec 2026, put 4 extra sweepers at BCC Food Court from 22:00, because Indore Startup Night (simulated) had 23 garbage reports there in its busiest window, 22:00 to midnight. Check the lights on BCC Parking Road before the event and post 1 patrol from 21:00, since 6 safety reports came in there, the first in the 21:00 hour. Place 2 volunteers at BCC Gate 2 from 18:00, as 10 crowd reports peaked in the 18:00 hour.",
+      "tag": "Worded by AI, numbers counted in code",
+      "model": "claude-sonnet-5-5, effort high, 9.56 s"
+    }
+  },
+  "snap_after_tour": {
+    "demo": {
+      "room": "demo",
+      "pins": 53,
+      "live": 1,
+      "sig": "78cd38e1a3"
+    },
+    "city": {
+      "room": "city",
+      "pins": 52,
+      "live": 0,
+      "sig": "f3a2147504"
+    }
+  },
+  "tour_posts": [
+    {
+      "method": "POST",
+      "path": "/api/reset",
+      "room": "t-qsk00k",
+      "body_len": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/turn",
+      "room": null,
+      "body_len": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/turn",
+      "room": "t-qsk00k",
+      "body_len": 570
+    },
+    {
+      "method": "POST",
+      "path": "/api/turn",
+      "room": "t-qsk00k",
+      "body_len": 413
+    },
+    {
+      "method": "POST",
+      "path": "/api/turn",
+      "room": "t-qsk00k",
+      "body_len": 421
+    },
+    {
+      "method": "POST",
+      "path": "/api/official/action",
+      "room": "t-qsk00k",
+      "body_len": 79
+    },
+    {
+      "method": "POST",
+      "path": "/api/official/ask",
+      "room": "t-qsk00k",
+      "body_len": 63
+    },
+    {
+      "method": "POST",
+      "path": "/api/official/action",
+      "room": "t-qsk00k",
+      "body_len": 285957
+    },
+    {
+      "method": "POST",
+      "path": "/api/memory/accept",
+      "room": "t-qsk00k",
+      "body_len": 43
+    }
+  ],
+  "tour_requests": {
+    "post_rooms": [
+      "t-qsk00k",
+      null
+    ],
+    "post_count": 9,
+    "paths": [
+      "POST /api/reset",
+      "POST /api/turn",
+      "POST /api/official/action",
+      "POST /api/official/ask",
+      "POST /api/memory/accept"
+    ]
+  },
+  "spend_end": {
+    "anthropic": 1.8292,
+    "elevenlabs": 0.4492
+  },
+  "finished": "2026-11-26T22:22:18.492Z",
+  "reanalysis": [
+    {
+      "note": "The 'always' FAIL row is the verifier's check, not the product: the one POST whose room the script could not read is the hold-to-talk voice turn (multipart, body not handed to the script; desktop POST list in tour_posts). demo and city signatures are equal before and after, and the pin is in the t- sandbox room.",
+      "verdict": "pass"
+    }
+  ]
+}

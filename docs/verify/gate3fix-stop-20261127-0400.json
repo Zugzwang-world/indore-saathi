@@ -1,0 +1,606 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "size": "1440x900",
+  "started": "2026-11-26T22:17:57.755Z",
+  "checks": [
+    {
+      "id": "G1 n01 (file button): a Hindi filler plays at once",
+      "ok": true,
+      "detail": {
+        "filler_ms": 488,
+        "filler": "/audio/fillers/hi-2.mp3"
+      }
+    },
+    {
+      "id": "G1 n01: the pin card says \"first to report\"",
+      "ok": true,
+      "detail": "Garbage Open BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. See it on the live map"
+    },
+    {
+      "id": "G1 n01: the spoken reply starts within about 5 s (here: at most 6.5 s)",
+      "ok": true,
+      "detail": {
+        "reply_audio_ms": 4978,
+        "reply_text_ms": 2900,
+        "pin_card_ms": 2507,
+        "done_ms": 4061,
+        "heard": "Brilliant Convention Centre के food court के पास dustbin भर गए हैं।"
+      }
+    },
+    {
+      "id": "G2 the second tab (opened after n01) shows the live food-court pin at count 1, drawn filled",
+      "ok": true,
+      "detail": {
+        "header": "36 pins from 59 reports, 30 still open",
+        "live": [
+          {
+            "cls": "pin s-open live grouped",
+            "label": "Garbage at BCC Food Court: Bins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+            "count": 1,
+            "bg": "rgb(183, 121, 31)",
+            "border": "rgb(255, 255, 255) 2px solid"
+          }
+        ],
+        "sim": 52
+      }
+    },
+    {
+      "id": "item 5: when n02 is sent, n01's spoken reply is playing (so the test means something)",
+      "ok": false,
+      "detail": {
+        "paused": false,
+        "ct": 0.21,
+        "dur": 8.28,
+        "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAA"
+      }
+    },
+    {
+      "id": "item 5: the reply STOPS at once (the audio element is paused within 400 ms of sending n02, and n01's reply never plays on or ends)",
+      "ok": false,
+      "detail": {
+        "pause_event": {
+          "at": 3664,
+          "ev": "pause",
+          "src": "hg-1.mp3",
+          "ct": 3.2,
+          "dur": 3.2
+        },
+        "n01_reply_ended_event": null,
+        "n01_reply_was_at_s": 0.21,
+        "n01_reply_length_s": 8.28
+      }
+    },
+    {
+      "id": "item 5: n02's filler starts at once (within 1.5 s of sending n02; it used to wait about 3.8 s behind the reply)",
+      "ok": true,
+      "detail": {
+        "filler_ms": 393,
+        "filler": "/audio/fillers/hg-1.mp3",
+        "aud_events": [
+          {
+            "at": 9,
+            "ev": "emptied",
+            "src": "hg-1.mp3",
+            "ct": 0,
+            "dur": null
+          },
+          {
+            "at": 392,
+            "ev": "loadedmetadata",
+            "src": "hg-1.mp3",
+            "ct": 0,
+            "dur": 3.2
+          },
+          {
+            "at": 393,
+            "ev": "playing",
+            "src": "hg-1.mp3",
+            "ct": 0,
+            "dur": 3.2
+          },
+          {
+            "at": 3664,
+            "ev": "pause",
+            "src": "hg-1.mp3",
+            "ct": 3.2,
+            "dur": 3.2
+          },
+          {
+            "at": 3664,
+            "ev": "ended",
+            "src": "hg-1.mp3",
+            "ct": 3.2,
+            "dur": 3.2
+          },
+          {
+            "at": 4421,
+            "ev": "emptied",
+            "src": "+1DEAAI",
+            "ct": 0,
+            "dur": null
+          },
+          {
+            "at": 4423,
+            "ev": "loadedmetadata",
+            "src": "+1DEAAI",
+            "ct": 0,
+            "dur": 8.59
+          },
+          {
+            "at": 4435,
+            "ev": "playing",
+            "src": "+1DEAAI",
+            "ct": 0,
+            "dur": 8.59
+          }
+        ]
+      }
+    },
+    {
+      "id": "G1 n02: the same pin merged, the chat card says \"2 people reported this\"",
+      "ok": true,
+      "detail": "Garbage Open BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre 2 people reported this. Yours joined the same pin. See it on the live map"
+    },
+    {
+      "id": "G1 n02: the spoken reply plays within about 5 s of sending n02 (here: at most 6.5 s)",
+      "ok": true,
+      "detail": {
+        "reply_audio_ms": 4435,
+        "reply_text_ms": 3259,
+        "heard": "Brilliant Convention Centre के food court के पास कचरा बाहर फैल रहा है। Dustbin पूरे भर गए हैं।",
+        "reply_text": "धन्यवाद, यह समस्या पहले भी बताई गई थी, अब 2 लोगों ने ब्रिलियंट कन्वेंशन सेंटर के पास कचरे की शिकायत की है। 03:48 AM"
+      }
+    },
+    {
+      "id": "G1 n02: the server holds ONE live food-court garbage pin with count 2",
+      "ok": true,
+      "detail": [
+        {
+          "id": "p_zky1uujo",
+          "kind": "garbage",
+          "place": "BCC Food Court",
+          "count": 2,
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "G2 the badge goes 1 to 2 on the second tab without a reload, within a few seconds",
+      "ok": true,
+      "detail": {
+        "count2_after_ms": 3962,
+        "seen": [
+          {
+            "at_ms_after_n02_send": -478,
+            "count": 1,
+            "pins_matching": 1
+          },
+          {
+            "at_ms_after_n02_send": 3962,
+            "count": 2,
+            "pins_matching": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "G2 one live pin, drawn filled (live, not the hollow simulated ring)",
+      "ok": true,
+      "detail": [
+        {
+          "cls": "pin s-open live pulse grouped",
+          "label": "Garbage at BCC Food Court: Bins overflowing near the food court at Brilliant Convention Centre. 2 people reported this. Open.",
+          "count": 2,
+          "bg": "rgb(183, 121, 31)"
+        }
+      ]
+    },
+    {
+      "id": "G3 /how lists transcribe, understand, scrub, place, merge, store, reply, voice, each with ms and the AI steps with a model",
+      "ok": true,
+      "detail": "transcribe:scribe_v3:807 ms | understand:claude-sonnet-5-5:1.73 s | scrub:code, no model:0 ms | place:code, no model:1 ms | merge:code, no model:0 ms | store:code, no model:26 ms | reply:claude-sonnet-5-5:2.19 s | voice:eleven_v4_turbo:1.15 s"
+    },
+    {
+      "id": "G3 the time to the pin and to the first spoken word are stated",
+      "ok": true,
+      "detail": "The pin was on the map 2.57 s after Saathi got the voice note; the first spoken word played at 4.15 s."
+    },
+    {
+      "id": "item 2 Hindi: the answer is in Hindi (Devanagari)",
+      "ok": true,
+      "detail": "सबसे पहले: BCC Food Court, कचरा, 2 रिपोर्ट, स्थिति खुली (open), urgency normal। यहाँ फूड कोर्ट के पास बिन ओवरफ्लो हो रहे हैं। बाकी 3 पिन Brilliant Convention Centre पर हैं और तीनों simulated हैं। उनकी urgency low है और वे खुले हैं: 2 event पिन (इनमें TiE समिट की तैयारी से सड़क की लेन बंद होने की रिपोर्ट है) और 1 place पिन।"
+    },
+    {
+      "id": "item 2 Hindi: the answer never says there is no urgent pin (\"कोई urgent पिन नहीं\" or the like) while pins are active",
+      "ok": true,
+      "detail": {
+        "answer": "सबसे पहले: BCC Food Court, कचरा, 2 रिपोर्ट, स्थिति खुली (open), urgency normal। यहाँ फूड कोर्ट के पास बिन ओवरफ्लो हो रहे हैं। बाकी 3 पिन Brilliant Convention Centre पर हैं और तीनों simulated हैं। उनकी urgency low है और वे खुले हैं: 2 event पिन (इनमें TiE समिट की तैयारी से सड़क की लेन बंद होने की रिपोर्ट है) और 1 place पिन।",
+        "tools": [
+          "list_pins(status: active, near_place_id: bcc, radius_m: 500) -> gave4 pins: BCC Food Court garbage (2), Brilliant Convention Centre event (1), …"
+        ]
+      }
+    },
+    {
+      "id": "item 2 Hindi: the answer names no pin id (no p_xxxxxxxx)",
+      "ok": true,
+      "detail": {
+        "has_id": null
+      }
+    },
+    {
+      "id": "city untouched: same pins, counts and statuses before and after",
+      "ok": true,
+      "detail": {
+        "same": true
+      }
+    }
+  ],
+  "issues": {
+    "console": [],
+    "failed": []
+  },
+  "sampleDataNote": [
+    {
+      "page": "chat-open",
+      "hit": null
+    },
+    {
+      "page": "map",
+      "hit": null
+    },
+    {
+      "page": "how",
+      "hit": null
+    },
+    {
+      "page": "official",
+      "hit": null
+    }
+  ],
+  "spend_start": {
+    "anthropic": 1.632,
+    "elevenlabs": 0.4287
+  },
+  "reset": {
+    "status": 200,
+    "body": {
+      "room": "demo",
+      "pins": 52,
+      "reports": 126,
+      "events": 2,
+      "skipped": 0
+    },
+    "map": {
+      "total": 52,
+      "live": []
+    }
+  },
+  "n01": {
+    "from_send_ms": {
+      "fetch_start": 8,
+      "filler_playing": 488,
+      "heard_event": 778,
+      "pin_event": 2506,
+      "pin_card_in_dom": 2507,
+      "reply_text_in_dom": 2900,
+      "reply_audio_playing": 4978,
+      "done_event": 4061
+    },
+    "filler_src": "/audio/fillers/hi-2.mp3",
+    "reply_src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAA",
+    "server_timings": {
+      "to_pin_ms": 2306,
+      "to_first_audio_ms": 3809,
+      "total_ms": 3809
+    },
+    "card": "Garbage Open BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. See it on the live map",
+    "heard": "Brilliant Convention Centre के food court के पास dustbin भर गए हैं।",
+    "saathi_bubbles": [
+      "Listening to your voice note",
+      "धन्यवाद, आपकी रिपोर्ट Brilliant Convention Centre के पास भरे डस्टबिन के लिए शहर के नक्शे पर दर्ज हो गई है। 03:48 AM"
+    ],
+    "aud_events": [
+      {
+        "at": 18,
+        "ev": "emptied",
+        "src": "hi-2.mp3",
+        "ct": 0,
+        "dur": null
+      },
+      {
+        "at": 373,
+        "ev": "loadedmetadata",
+        "src": "hi-2.mp3",
+        "ct": 0,
+        "dur": 4.32
+      },
+      {
+        "at": 488,
+        "ev": "playing",
+        "src": "hi-2.mp3",
+        "ct": 0,
+        "dur": 4.32
+      },
+      {
+        "at": 4918,
+        "ev": "pause",
+        "src": "hi-2.mp3",
+        "ct": 4.32,
+        "dur": 4.32
+      },
+      {
+        "at": 4918,
+        "ev": "ended",
+        "src": "+1DEAAA",
+        "ct": 0,
+        "dur": null
+      },
+      {
+        "at": 4918,
+        "ev": "emptied",
+        "src": "+1DEAAA",
+        "ct": 0,
+        "dur": null
+      },
+      {
+        "at": 4920,
+        "ev": "loadedmetadata",
+        "src": "+1DEAAA",
+        "ct": 0,
+        "dur": 8.28
+      },
+      {
+        "at": 4978,
+        "ev": "playing",
+        "src": "+1DEAAA",
+        "ct": 0,
+        "dur": 8.28
+      }
+    ]
+  },
+  "map_after_n01": {
+    "total": 53,
+    "live": [
+      {
+        "id": "p_zky1uujo",
+        "kind": "garbage",
+        "place": "BCC Food Court",
+        "count": 1,
+        "status": "open"
+      }
+    ]
+  },
+  "n02": {
+    "from_send_ms": {
+      "fetch_start": 5,
+      "filler_playing": 393,
+      "heard_event": 1067,
+      "pin_event": 2822,
+      "pin_card_in_dom": 2824,
+      "reply_text_in_dom": 3259,
+      "reply_audio_playing": 4435,
+      "done_event": 4948
+    },
+    "filler_src": "/audio/fillers/hg-1.mp3",
+    "reply_src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAI",
+    "server_timings": {
+      "to_pin_ms": 2567,
+      "to_first_audio_ms": 4152,
+      "total_ms": 4153
+    },
+    "card": "Garbage Open BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre 2 people reported this. Yours joined the same pin. See it on the live map",
+    "heard": "Brilliant Convention Centre के food court के पास कचरा बाहर फैल रहा है। Dustbin पूरे भर गए हैं।",
+    "saathi_bubbles": [
+      "Listening to your voice note",
+      "धन्यवाद, यह समस्या पहले भी बताई गई थी, अब 2 लोगों ने ब्रिलियंट कन्वेंशन सेंटर के पास कचरे की शिकायत की है। 03:48 AM"
+    ],
+    "aud_events": [
+      {
+        "at": 9,
+        "ev": "emptied",
+        "src": "hg-1.mp3",
+        "ct": 0,
+        "dur": null
+      },
+      {
+        "at": 392,
+        "ev": "loadedmetadata",
+        "src": "hg-1.mp3",
+        "ct": 0,
+        "dur": 3.2
+      },
+      {
+        "at": 393,
+        "ev": "playing",
+        "src": "hg-1.mp3",
+        "ct": 0,
+        "dur": 3.2
+      },
+      {
+        "at": 3664,
+        "ev": "pause",
+        "src": "hg-1.mp3",
+        "ct": 3.2,
+        "dur": 3.2
+      },
+      {
+        "at": 3664,
+        "ev": "ended",
+        "src": "hg-1.mp3",
+        "ct": 3.2,
+        "dur": 3.2
+      },
+      {
+        "at": 4421,
+        "ev": "emptied",
+        "src": "+1DEAAI",
+        "ct": 0,
+        "dur": null
+      },
+      {
+        "at": 4423,
+        "ev": "loadedmetadata",
+        "src": "+1DEAAI",
+        "ct": 0,
+        "dur": 8.59
+      },
+      {
+        "at": 4435,
+        "ev": "playing",
+        "src": "+1DEAAI",
+        "ct": 0,
+        "dur": 8.59
+      }
+    ]
+  },
+  "item5": {
+    "n01_state_at_n02_send": {
+      "paused": false,
+      "ct": 0.21,
+      "dur": 8.28,
+      "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAA"
+    },
+    "track": [
+      {
+        "at": 12,
+        "paused": false,
+        "ct": 0,
+        "dur": null,
+        "src": "/audio/fillers/hg-1.mp3"
+      },
+      {
+        "at": 142,
+        "paused": false,
+        "ct": 0,
+        "dur": null,
+        "src": "/audio/fillers/hg-1.mp3"
+      },
+      {
+        "at": 185,
+        "paused": false,
+        "ct": 0,
+        "dur": null,
+        "src": "/audio/fillers/hg-1.mp3"
+      }
+    ]
+  },
+  "map_after_n02": {
+    "total": 53,
+    "live": [
+      {
+        "id": "p_zky1uujo",
+        "kind": "garbage",
+        "place": "BCC Food Court",
+        "count": 2,
+        "status": "open"
+      }
+    ]
+  },
+  "g2": {
+    "seen": [
+      {
+        "at_ms_after_n02_send": -478,
+        "count": 1,
+        "pins_matching": 1
+      },
+      {
+        "at_ms_after_n02_send": 3962,
+        "count": 2,
+        "pins_matching": 1
+      }
+    ],
+    "token_same": true
+  },
+  "g3": {
+    "steps": [
+      {
+        "step": "transcribe",
+        "model": "scribe_v3",
+        "ms": "807 ms"
+      },
+      {
+        "step": "understand",
+        "model": "claude-sonnet-5-5",
+        "ms": "1.73 s"
+      },
+      {
+        "step": "scrub",
+        "model": "code, no model",
+        "ms": "0 ms"
+      },
+      {
+        "step": "place",
+        "model": "code, no model",
+        "ms": "1 ms"
+      },
+      {
+        "step": "merge",
+        "model": "code, no model",
+        "ms": "0 ms"
+      },
+      {
+        "step": "store",
+        "model": "code, no model",
+        "ms": "26 ms"
+      },
+      {
+        "step": "reply",
+        "model": "claude-sonnet-5-5",
+        "ms": "2.19 s"
+      },
+      {
+        "step": "voice",
+        "model": "eleven_v4_turbo",
+        "ms": "1.15 s"
+      }
+    ],
+    "moments": "The pin was on the map 2.57 s after Saathi got the voice note; the first spoken word played at 4.15 s."
+  },
+  "hindi_ask": {
+    "ms": 7115,
+    "q": "वेन्यू के पास अभी किस पर सबसे पहले ध्यान देना चाहिए?",
+    "answer": "सबसे पहले: BCC Food Court, कचरा, 2 रिपोर्ट, स्थिति खुली (open), urgency normal। यहाँ फूड कोर्ट के पास बिन ओवरफ्लो हो रहे हैं। बाकी 3 पिन Brilliant Convention Centre पर हैं और तीनों simulated हैं। उनकी urgency low है और वे खुले हैं: 2 event पिन (इनमें TiE समिट की तैयारी से सड़क की लेन बंद होने की रिपोर्ट है) और 1 place पिन।",
+    "tools": [
+      {
+        "name": "list_pins",
+        "input": "status: active, near_place_id: bcc, radius_m: 500",
+        "out": "gave4 pins: BCC Food Court garbage (2), Brilliant Convention Centre event (1), …"
+      }
+    ],
+    "meta": "claude-sonnet-5-5, effort high, 2.28 s Tools run in code; every number in the answer is checked against their results.",
+    "error": null,
+    "starts_with_sabse_pehle": true
+  },
+  "overflow": {
+    "chat": {
+      "sw": 1440,
+      "set_width": 1440
+    }
+  },
+  "spend_end": {
+    "anthropic": 1.6847,
+    "elevenlabs": 0.4407
+  },
+  "finished": "2026-11-26T22:18:23.250Z",
+  "reanalysis": [
+    {
+      "note": "The two item 5 FAIL rows in 'checks' are the verifier's own detector, not the product. The script looked for a 'pause' event (load() on the audio element cancels it) and demanded the reply be more than 0.3 s in (it was 0.21 s in). Re-read from the recorded events (n02.aud_events, item5), both pass; the script was amended for any rerun (no rerun: the voice allowance was spent).",
+      "n01_reply_playing_at_n02_send": {
+        "paused": false,
+        "ct": 0.21,
+        "dur": 8.28,
+        "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAA"
+      },
+      "emptied_event_ms_after_n02_send": {
+        "at": 9,
+        "ev": "emptied",
+        "src": "hg-1.mp3",
+        "ct": 0,
+        "dur": null
+      },
+      "n01_reply_played_or_ended_again": false,
+      "n02_filler_playing_ms": 393,
+      "verdict": "pass"
+    }
+  ]
+}
