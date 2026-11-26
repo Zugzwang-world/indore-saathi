@@ -9,7 +9,7 @@ and fix what the build does not show. Seeded data is called simulated wherever i
 - **Problem.** Cities are putting complaint bots on WhatsApp (Indore's city corporation announced one in July 2026), and every report goes into a private one-to-one chat. Citizens cannot see what others reported or whether it was fixed, officials get a pile of messages instead of a picture, and nothing carries over to the next event.
 - **Fit with The Rise of New India.** The challenge, in our paraphrase of the organisers' text (the exact wording is still to confirm), is: Practical innovation for fast-growing regional hubs, starting with Indore and Madhya Pradesh, across civic governance and clean urban infrastructure. Indore Saathi is built for Indore itself: a report becomes a pin that an official assigns and closes, every reporter is told, and the memory plans the next event from stored reports.
 - **Architecture, in one sentence.** One assistant core takes each turn, a voice note or text, through fixed steps, where Claude Sonnet 5.5 and ElevenLabs do the AI steps (hear, sort, word the reply, speak) and plain code does everything that must be exact (scrub, place, merge, count), with the browser chat and WhatsApp as thin adapters in front, one Supabase table behind, and Vercel Functions in Mumbai running it (the full diagram is below).
-- **Working proof.** It is live and needs no login: the guided judges' tour walks the whole loop in your own sandbox, and the live map and the Saathi chat are the product itself. On 26 Nov 2026 we ran 30 labelled test notes in Hindi, English and Hinglish against the live site (the audio is synthetic, so these numbers are a best case, see [the benchmark](#the-benchmark)): 96 percent were sorted into the right kind, the pin appeared a median 2.8 s after the note arrived, and the spoken reply started a median 5.1 s after it, at 0.0099 USD a report.
+- **Working proof.** It is live and needs no login: the guided judges' tour walks the whole loop in your own sandbox, and the live map and the Saathi chat are the product itself. On 27 Nov 2026 we ran 30 labelled test notes in Hindi, English and Hinglish against the live site (the audio is synthetic, so these numbers are a best case, see [the benchmark](#the-benchmark)): 96 percent were sorted into the right kind, the pin appeared a median 2.6 s after the note arrived, and the spoken reply started a median 4.1 s after it, at 0.0132 USD a report.
 
 **Try it, no login:**
 
@@ -162,21 +162,21 @@ The full path, 14 lines each saying what must be visible, is in [docs/thinking-p
 
 ### The benchmark
 
-`uv run scripts/bench/run.py` posts a fixed set of 30 labelled test notes (of which 12 are in Hindi, the rest English and Hinglish, each with spoken audio) to the live site and writes the results to `web/content/numbers.json`, the one source of every number in this README, the deck, the form and the video. Last run: 26 Nov 2026.
+`uv run scripts/bench/run.py` posts a fixed set of 30 labelled test notes (of which 12 are in Hindi, the rest English and Hinglish, each with spoken audio) to the live site and writes the results to `web/content/numbers.json`, the one source of every number in this README, the deck, the form and the video. Last run: 27 Nov 2026.
 
 **The test voices are synthetic.** The audio of the 30 test notes is made with ElevenLabs voices, and the speech-to-text step that transcribes it is ElevenLabs Scribe: the same vendor on both sides. Clean synthetic speech is easier for a transcription model than a real person on a noisy street, so the transcription and every number that depends on it are a best case, not a forecast for a city. The timings are real: each note goes through the live site, the real models and the real network.
 
 | Measure | Result |
 | --- | --- |
-| Time to pin (from the request's arrival to the pin event), median | 2.8 s |
-| Time to pin, 90th percentile | 3.3 s |
-| Time to first audio, median | 5.1 s |
-| Time to first audio, 90th percentile | 5.4 s |
+| Time to pin (from the request's arrival to the pin event), median | 2.6 s |
+| Time to pin, 90th percentile | 3.1 s |
+| Time to first audio, median | 4.1 s |
+| Time to first audio, 90th percentile | 4.8 s |
 | Reports sorted into the right kind | 96 percent |
 | Reports placed at the right place | 100 percent |
 | Reports merged with the right pin | 100 percent |
 | Right decision to publish or hold | 100 percent |
-| Cost per report (transcription, Claude and voice) | 0.0099 USD |
+| Cost per report (transcription, Claude and voice) | 0.0132 USD |
 
 The seed data behind the demo, all simulated: 52 Indore places, 126 background reports across the city, and 68 reports from the past event, of which 23 are garbage reports at the food court after 22:00. That last count is what the memory's plan rests on.
 
