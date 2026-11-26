@@ -2,7 +2,7 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 26 Nov 2026, 20:39 IST, phase 1: all lanes merged, gate 1 fix in progress
+Updated: 26 Nov 2026, 20:55 IST, phase 1 done: gate 1 passed on production
 
 ## Stage
 
@@ -12,7 +12,7 @@ Build, phase 1 (the loop). /kit:scope is done: mode selective expand, PLAN.md ha
 
 - **All four lanes are merged** (API, UI, Data, Media). The loop runs on production in Mumbai (bom1): a Hindi voice note in `/chat?room=demo` is heard, sorted, placed at BCC Food Court, merged and spoken back.
 - **First live benchmark** (30 notes): sort 96 percent, place 100, merge 100, publish check 100; time to pin median 2.8 s, first audio median 5.1 s; 0.0099 USD a report (DECISIONS 48). The README and the form are filled from it.
-- **Gate 1** (docs/verify/gate1-20261126-2034.md): G1 and G3 pass at both sizes; G2 fails only visually: the live pin is drawn under simulated past-event pins at the venue. The UI lane is fixing the stacking (live on top, past-event pins hidden on the live map, offsets, fillers by language); then the verifier re-walks G2.
+- **Gate 1 passed** on production, 16 of 16 checks: a voice note in the Saathi chat becomes a merged pin, the map's live pin is the top marker and goes 1 to 2 without a reload, `/how` lists every step with model and time (docs/verify/gate1-20261126-1524-desktop-recheck.json; the first walk's G2 failure is fixed, DECISIONS 50, 51).
 - **Speed**: the API lane is shortening the spoken reply and starting the voice on the first sentence, to bring first audio under 4.3 s.
 - `city` is reseeded (52 simulated pins, 2 events).
 
@@ -24,7 +24,7 @@ Build, phase 1 (the loop). /kit:scope is done: mode selective expand, PLAN.md ha
 
 ## Next
 
-1. Merge the UI stacking fix and the API speed fix; re-run the benchmark and the verifier's G2.
+1. Merge the API speed fix (shorter spoken reply, voice on the first sentence) and re-run the live benchmark.
 2. Phase 2 from the thinking partner's brief in `docs/briefs/`: officials, memory, WhatsApp webhook.
 
 ## Blockers
