@@ -7,14 +7,14 @@ Updated: 26 Nov 2026, 22:36 IST, night run: wave 2 merged; gate 3 after 00:00 IS
 ## Morning summary (kept current through the night)
 
 - **Merged tonight:** phase 1 finished (gate 1 passed 16 of 16) and the speed branch (first audio median 4.3 s); B2: seed dates, officials (`/official`: queue, assign, close with a photo, notices with the photo in the reporter's chat, the ask box with tools), memory (`/memory`: the replay and the plan counted in code: 4 sweepers from 22:00, lights and 1 patrol, 2 volunteers; Accept); B3: the judges' tour `/tour` with all six chapters, the voice guide (Rajwada and Sarafa stories from sourced text, "Hear its story" on the map), the caps proven, `/presenter` as the Demo Day run-sheet with health lights; B4 part A items 2 and 7: the honest words in README, form and deck, and `docs/DEMO-DAY.md`; Data: sample close photos, Hindi notices, stories. Every merge was reviewed (L work) and logged (DECISIONS 52 to 69).
-- **Gates:** gate 1 PASS (docs/verify/gate1-20261126-1524-desktop-recheck.json). Gate 2 (docs/verify/gate2-20261126-2223.md): every line passed typed at both sizes except line 6, now fixed (the Hindi close notice leads with "Fixed"; the phone confirmation fix is on branch `ui-1-fix`). Gate 3 (freeze, full walk with voice) runs after 00:00 IST, when the daily caps reset.
-- **Running:** API-2, the WhatsApp adapter in dry-run (voice checks after 00:00 IST); UI-1's phone fix.
+- **Gates:** gate 1 PASS (docs/verify/gate1-20261126-1524-desktop-recheck.json). Gate 2 (docs/verify/gate2-20261126-2223.md): every line passed typed at both sizes except line 6, now fixed (the Hindi close notice leads with "Fixed"; the phone confirmation fix is merged, 33c04b9). Gate 3 (freeze, full walk with voice) runs after 00:00 IST, when the daily caps reset.
+- **Running:** API-2, the WhatsApp adapter in dry-run (voice checks after 00:00 IST). History scan: clean (DECISIONS 70).
 - **Spend** (shared with production): Anthropic 2.81 of 3 USD on 26 Nov (1.27 of it tonight), ElevenLabs 1.00 of 1 (capped since 21:20 IST). No cap was raised.
 - **Blocked:** B5 (the 3D layer) did not arrive with the other briefs and is not on disk, so `lane-3d` is not merged (DECISIONS 52).
 
 ## Next
 
-1. After 00:00 IST: merge API-2 and UI-1's fix; API-2's dry-run checks on the live URL; the voice lines of gates 1 and 2.
+1. After 00:00 IST: merge API-2; API-2's dry-run checks on the live URL; the voice lines of gates 1 and 2.
 2. Gate 3: freeze main (`/kit:freeze`), the verifier walks DEMO.md G1 to G3 and 1 to 14 at both sizes.
 3. Wave 3 on frozen main: the final benchmark (at most two runs), screenshots and the deck, the video cut with the WhatsApp slot (copied to the Desktop), the history scan.
 
