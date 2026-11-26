@@ -1,0 +1,3 @@
+{ "seed_today": "2026-11-26", "events": [], "reports": [
+  { "id": "r_s0001", "at": "2026-11-26T04:30:00.000Z", "lang": "hi", "text": "Rajwada ke paas kachra pada hai (stub)", "kind": "garbage", "place_id": "rajwada", "urgency": "normal", "status": "open" }
+] }

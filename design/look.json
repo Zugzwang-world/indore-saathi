@@ -1,0 +1,16 @@
+{
+  "_note": "Shared look for the UI and the deck (Coordinator). Own design: no WhatsApp name, logo or screen copy.",
+  "font": { "ui": "Noto Sans", "devanagari": "Noto Sans Devanagari", "mono": "JetBrains Mono", "source": "Google Fonts" },
+  "color": {
+    "ink": "#1d2433", "paper": "#f7f4ee", "card": "#ffffff", "line": "#e4ded3", "muted": "#6b7280",
+    "accent": "#e8772e", "accent_ink": "#ffffff", "ok": "#2f855a",
+    "chat_citizen": "#fde7d6", "chat_saathi": "#ffffff", "chat_official": "#e6f0ff"
+  },
+  "kind": {
+    "garbage": "#b7791f", "safety": "#c53030", "water": "#2b6cb0", "road": "#6b4f3a",
+    "crowd": "#805ad5", "event": "#d53f8c", "place": "#2c7a7b", "other": "#4a5568"
+  },
+  "pin": { "simulated": "hollow ring in the kind colour with a small 'simulated' label", "live": "filled", "count": "the merged count in a white badge" },
+  "radius": { "card": 14, "bubble": 18 },
+  "map": { "style": "https://tiles.openfreemap.org/styles/liberty", "center": [75.8577, 22.7196], "zoom": 12.5, "pitch": 50, "flyover": ["rajwada", "bcc"] }
+}

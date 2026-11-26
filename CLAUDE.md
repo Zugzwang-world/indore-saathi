@@ -55,12 +55,14 @@ Each lane edits only its own folders. A lane that needs a contract change (a fil
 
 | Lane | Agent | Folders |
 | --- | --- | --- |
-| Coordinator | main session | docs/ (but docs/deck/ and docs/video/), CLAUDE.md, .claude/, contract/, design/ |
-| Web | builder | web/, supabase/ |
-| 3D | builder | blender/, scripts/blender/, scripts/fal_call.py |
-| Media | builder-fast | docs/deck/, docs/video/, scripts/deck/, scripts/video/, scripts/tts.py |
+| Coordinator | main session | docs/ (but docs/deck/, docs/video/, docs/submission.md), CLAUDE.md, .claude/, contract/, design/, web/shared/, web/package.json, web/package-lock.json, web/vercel.json, web/vite.config.ts, web/tsconfig.json, web/api/tsconfig.json |
+| API | builder | web/api/, web/server/, supabase/ |
+| UI | builder | web/src/, web/index.html |
+| Data | builder-fast | web/content/, web/public/, scripts/bench/, scripts/seed/ |
+| Media | builder-fast | README.md, docs/submission.md, docs/deck/, docs/video/, scripts/deck/, scripts/video/, scripts/tts.py |
 
-Lanes come from the kickoff modules; /kit:scope refines them once the stack is chosen (the assistant's API lives in web/api/, so it is the Web lane until scope splits it).
+The interfaces between lanes are in [contract/README.md](contract/README.md) and [web/shared/types.ts](web/shared/types.ts) (/kit:scope, 26 Nov 2026). The 3D lane is out until the Demo Day layer (DECISIONS 17).
+
 
 Only the Coordinator edits docs/thinking-partner/ and this file. The thinking partner writes briefs into docs/briefs/.
 
@@ -108,5 +110,9 @@ Check every CLI name, version, endpoint, model ID, frontmatter key and free-tier
 - Video: `scripts/video/make_video.sh` (edit list `docs/video/edit.yaml`)
 - Deck: `uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --content docs/deck/deck.yaml --out out/deck/deck.pptx`, then `uv run scripts/deck/render_deck.py out/deck/deck.pptx --max-mb 5`
 - Smoke, per module: `$KIT_HOME/modules/<module>/smoke.sh --repo .`
+- Type-check the server code: `cd web && npx tsc --noEmit -p api`
+- Benchmark (writes `web/content/numbers.json`, the one source of numbers): `uv run scripts/bench/run.py --url https://indore-saathi.vercel.app`
+- Reset a room: `curl -X POST 'https://indore-saathi.vercel.app/api/reset?room=demo'` (the city room is reseeded with `scripts/seed/`)
+- Deck numbers: `build_deck.py ... --numbers web/content/numbers.json`
 
 Kit commands: `/kit:office-hours`, `/kit:scope`, `/kit:shotgun`, `/kit:freeze`, `/kit:verify`, `/kit:deck`, `/kit:motion`, `/kit:learn`.

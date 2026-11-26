@@ -1,0 +1,7 @@
+[
+  { "id": "rajwada", "name_en": "Rajwada", "name_hi": "राजवाड़ा", "aliases": ["rajwada palace", "rajbada", "राजबाड़ा"], "lat": 22.7186, "lon": 75.8553, "radius_m": 120, "area": "Old City", "type": "heritage", "source": "STUB: approximate, the Data lane replaces it with a verified OSM point" },
+  { "id": "sarafa", "name_en": "Sarafa Bazaar", "name_hi": "सराफा बाज़ार", "aliases": ["sarafa", "sarafa chowpatty", "सराफा"], "lat": 22.7179, "lon": 75.8540, "radius_m": 150, "area": "Old City", "type": "market", "source": "STUB: approximate" },
+  { "id": "bcc", "name_en": "Brilliant Convention Centre", "name_hi": "ब्रिलियंट कन्वेंशन सेंटर", "aliases": ["bcc", "brilliant convention center", "convention centre", "tie summit venue"], "lat": 22.7536, "lon": 75.8956, "radius_m": 200, "area": "Vijay Nagar", "type": "venue", "source": "STUB: approximate" },
+  { "id": "vijay-nagar-square", "name_en": "Vijay Nagar Square", "name_hi": "विजय नगर चौराहा", "aliases": ["vijay nagar chauraha", "vijaynagar square"], "lat": 22.7516, "lon": 75.8937, "radius_m": 150, "area": "Vijay Nagar", "type": "square", "source": "STUB: approximate" },
+  { "id": "palasia-square", "name_en": "Palasia Square", "name_hi": "पलासिया चौराहा", "aliases": ["palasia", "palasia chauraha"], "lat": 22.7244, "lon": 75.8839, "radius_m": 150, "area": "Palasia", "type": "square", "source": "STUB: approximate" }
+]

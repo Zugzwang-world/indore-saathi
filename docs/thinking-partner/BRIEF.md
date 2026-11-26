@@ -77,3 +77,7 @@ No judging criteria are published. The form shows an "AI Evaluation Score", so s
 | 8 | 26 Nov 2026 | Claude Sonnet 5.5 for the whole assistant; ElevenLabs Scribe v3 and Eleven v4; fal if needed | The founder's choice; voice is cheap | Founder, office hours |
 | 9 | 26 Nov 2026 | The live map's store is one table in the tutor-grandma Supabase project, server-side key, the browser polls `/api`, a daily keep-alive | No new free Supabase project; nothing paused, deleted or paid | Founder and thinking partner, office hours |
 | 10 | 26 Nov 2026 | Officials use a dashboard for 30 Nov; officials on WhatsApp move to the Demo Day layer | Everything judge-operable in the web app | Founder, office hours |
+| 11 | 26 Nov 2026 | Scope mode: selective expand; 23 plan items in four phases; the 3D lane out until the Demo Day layer | Multi-day greenfield; everything judges need by 30 Nov | /kit:scope, founder |
+| 12 | 26 Nov 2026 | Effort: low for the spoken reply, medium for understanding and placing, high for the memory's plan and officials' questions; `eleven_v4_turbo` live | Time to pin and time to first audio are the opening moment | Founder; DECISIONS 22 |
+| 13 | 26 Nov 2026 | The architecture rules and the routes are the contract (`contract/README.md`, `web/shared/types.ts`) | Lanes build in parallel against one shape | Founder; DECISIONS 24 |
+| 14 | 26 Nov 2026 | Plan as if nothing is built after 30 Nov | The Demo Day layer only if top 10 | Founder; DECISIONS 23 |
