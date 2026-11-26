@@ -16,6 +16,11 @@ const MAX_RADIUS_M = 20_000
 const LIST_MAX = 12
 const PIN_REPORTS_MAX = 20
 
+// Strict tools fill properties in schema order, and an optional property the model would write after a later one is
+// lost (seen on the preview: after_hour_ist dropped once event_id was written). So every filter is required and
+// nullable: the model writes all of them, in order, with null for the ones it does not need.
+const nullable = (schema: Record<string, unknown>, description: string) => ({ anyOf: [schema, { type: 'null' }], description })
+
 export const TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'list_pins',
@@ -25,12 +30,13 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
     input_schema: {
       type: 'object',
       properties: {
-        kind: { type: 'string', enum: KINDS, description: 'Only pins of this kind.' },
-        status: { type: 'string', enum: [...STATUSES], description: "active (the default) = open or assigned; closed; or all." },
-        near_place_id: { type: 'string', description: 'A place id from the list in the instructions: only pins within radius_m of it.' },
-        radius_m: { type: 'integer', description: `Metres around near_place_id; default ${DEFAULT_RADIUS_M}.` },
-        since_hours: { type: 'number', description: 'Only pins with a report in the last N hours.' },
+        kind: nullable({ type: 'string', enum: KINDS }, 'Only pins of this kind; null for every kind.'),
+        status: nullable({ type: 'string', enum: [...STATUSES] }, 'active = open or assigned (null means active too); closed; or all.'),
+        near_place_id: nullable({ type: 'string' }, 'A place id from the list in the instructions: only pins within radius_m of it; null for the whole room.'),
+        radius_m: nullable({ type: 'integer' }, `Metres around near_place_id; null for ${DEFAULT_RADIUS_M}.`),
+        since_hours: nullable({ type: 'number' }, 'Only pins with a report in the last N hours; null for any time.'),
       },
+      required: ['kind', 'status', 'near_place_id', 'radius_m', 'since_hours'],
       additionalProperties: false,
     },
   },
@@ -42,13 +48,14 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
     input_schema: {
       type: 'object',
       properties: {
-        kind: { type: 'string', enum: KINDS, description: 'Only reports of this kind.' },
-        place_id: { type: 'string', description: 'Only reports placed at exactly this place id (a sub-place such as bcc-food-court is its own place).' },
-        near_place_id: { type: 'string', description: 'Only reports within radius_m of this place id (includes its sub-places).' },
-        radius_m: { type: 'integer', description: `Metres around near_place_id; default ${DEFAULT_RADIUS_M}.` },
-        after_hour_ist: { type: 'integer', description: 'Only reports at or after this hour of the day in Indore time, 0 to 23 (22 = from 10 pm). With event_id, hours after midnight count as late evening.' },
-        event_id: { type: 'string', description: 'Only reports from this event (ids in the instructions).' },
+        kind: nullable({ type: 'string', enum: KINDS }, 'Only reports of this kind; null for every kind.'),
+        place_id: nullable({ type: 'string' }, 'Only reports placed at exactly this place id (a sub-place such as bcc-food-court is its own place); null for any place.'),
+        near_place_id: nullable({ type: 'string' }, 'Only reports within radius_m of this place id (includes its sub-places); null for the whole room.'),
+        radius_m: nullable({ type: 'integer' }, `Metres around near_place_id; null for ${DEFAULT_RADIUS_M}.`),
+        after_hour_ist: nullable({ type: 'integer' }, 'Only reports at or after this hour of the day in Indore time, 0 to 23 (22 = from 10 pm); null for any hour. With event_id, hours after midnight count as late evening.'),
+        event_id: nullable({ type: 'string' }, 'Only reports from this event (ids in the instructions); null for all reports.'),
       },
+      required: ['kind', 'place_id', 'near_place_id', 'radius_m', 'after_hour_ist', 'event_id'],
       additionalProperties: false,
     },
   },

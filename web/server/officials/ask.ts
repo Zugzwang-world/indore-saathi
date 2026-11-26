@@ -13,7 +13,7 @@ import { istDateLabel, istTime } from '../memory/time.js'
 import { loadRoom, type RoomData } from './data.js'
 import { runTool, TOOLS } from './tools.js'
 
-const MAX_ROUNDS = 6
+const MAX_ROUNDS = 4
 const ROUND_ESTIMATE_USD = 0.04
 
 type Msg = Anthropic.Beta.BetaMessageParam
@@ -53,7 +53,14 @@ interface Call {
 /** The tool results as a plain list, when the wording cannot be trusted. */
 function plainList(calls: Call[]): string {
   if (!calls.length) return 'No tool was used, so there is no counted answer to show. Try asking about pins or reports at a place.'
-  const lines = calls.map((c) => {
+  const seen = new Set<string>()
+  const unique = calls.filter((c) => {
+    const k = `${c.name}|${JSON.stringify(c.input)}`
+    if (seen.has(k)) return false
+    seen.add(k)
+    return true
+  })
+  const lines = unique.map((c) => {
     const args = Object.entries(c.input)
       .map(([k, v]) => `${k} ${typeof v === 'string' ? v : JSON.stringify(v)}`)
       .join(', ')
@@ -131,7 +138,9 @@ export async function ask(room: string, question: string): Promise<AskResponse> 
       messages.push({ role: 'assistant', content: res.content })
       const results: Anthropic.Beta.BetaToolResultBlockParam[] = toolUses.map((u) => {
         const run = runTool(u.name, u.input, d)
-        calls.push({ name: u.name, input: (u.input ?? {}) as Record<string, unknown>, result_summary: run.summary, result: run.result })
+        // The tools' filters are all nullable (strict order): the chips show only the ones the model set.
+        const input = Object.fromEntries(Object.entries((u.input ?? {}) as Record<string, unknown>).filter(([, v]) => v !== null && v !== undefined))
+        calls.push({ name: u.name, input, result_summary: run.summary, result: run.result })
         return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(run.result), ...(run.is_error ? { is_error: true } : {}) }
       })
       messages.push({ role: 'user', content: results })
