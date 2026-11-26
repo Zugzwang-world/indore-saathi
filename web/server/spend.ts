@@ -45,6 +45,18 @@ export async function readSpend(day = istDate()): Promise<Record<Provider, Spend
   return out
 }
 
+// A warm instance reuses its last read for a few seconds, so the check before the first paid call of a turn costs no
+// database round trip (Supabase sits in Mumbai). Staleness is bounded by the TTL and by this instance's own additions.
+const CACHE_TTL_MS = 20_000
+let cached: { at: number; day: string; spend: Record<Provider, SpendRow> } | null = null
+
+export async function readSpendCached(day = istDate()): Promise<Record<Provider, SpendRow>> {
+  if (cached && cached.day === day && Date.now() - cached.at < CACHE_TTL_MS) return structuredClone(cached.spend)
+  const spend = await readSpend(day)
+  cached = { at: Date.now(), day, spend: structuredClone(spend) }
+  return spend
+}
+
 export function atCap(row: SpendRow): boolean {
   const c = CAPS[row.provider]
   return forced(row.provider) || row.today_usd >= c.daily_usd || row.total_usd >= c.total_usd
@@ -77,11 +89,16 @@ export class SpendLedger {
   async flush(): Promise<void> {
     const ps = PROVIDERS.filter((p) => this.added[p] > 0)
     if (ps.length === 0) return
-    const fresh = await readSpend(this.day)
+    const next = await readSpend(this.day)
+    for (const p of ps) {
+      next[p].today_usd = round(next[p].today_usd + this.added[p])
+      next[p].total_usd = round(next[p].total_usd + this.added[p])
+    }
+    cached = { at: Date.now(), day: this.day, spend: structuredClone(next) }
     await upsertMany(
       ps.flatMap((p) => [
-        { room: '_spend', key: `${p}:${this.day}`, value: round(fresh[p].today_usd + this.added[p]) },
-        { room: '_spend', key: `${p}:total`, value: round(fresh[p].total_usd + this.added[p]) },
+        { room: '_spend', key: `${p}:${this.day}`, value: next[p].today_usd },
+        { room: '_spend', key: `${p}:total`, value: next[p].total_usd },
       ]),
     )
   }
