@@ -1,0 +1,46 @@
+{
+  "_fixture": "image",
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "102290129340398",
+      "changes": [
+        {
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15550783881",
+              "phone_number_id": "106540352242922"
+            },
+            "contacts": [
+              {
+                "profile": {
+                  "name": "Test Citizen"
+                },
+                "wa_id": "919999900001",
+                "user_id": "IN.10000000000000000001"
+              }
+            ],
+            "messages": [
+              {
+                "from": "919999900001",
+                "from_user_id": "IN.10000000000000000001",
+                "id": "wamid.FIXTURE-image",
+                "timestamp": "1764170000",
+                "type": "image",
+                "image": {
+                  "caption": "Sarafa Bazaar ke paas streetlight band hai, raat ko poora andhera rehta hai",
+                  "mime_type": "image/jpeg",
+                  "sha256": "SfInY0gGKTsJlUWbwxC1k+FAD0FZHvzwfpvO0zX0GUI=",
+                  "id": "1003383421387256",
+                  "url": "https://lookaside.fbsbx.com/whatsapp_business/attachments/?mid=fixture-image"
+                }
+              }
+            ]
+          },
+          "field": "messages"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "_fixture": "status",
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "102290129340398",
+      "changes": [
+        {
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15550783881",
+              "phone_number_id": "106540352242922"
+            },
+            "contacts": [
+              {
+                "profile": {
+                  "name": "Test Citizen"
+                },
+                "wa_id": "919999900001",
+                "user_id": "IN.10000000000000000001"
+              }
+            ],
+            "statuses": [
+              {
+                "id": "wamid.FIXTURE-sent-reply",
+                "status": "delivered",
+                "timestamp": "1764170000",
+                "recipient_id": "919999900001",
+                "recipient_user_id": "IN.10000000000000000001",
+                "conversation": {
+                  "id": "6ceb9d929c9bdc4f90e967a32f8639b4",
+                  "origin": {
+                    "type": "service"
+                  }
+                },
+                "pricing": {
+                  "billable": true,
+                  "pricing_model": "CBP",
+                  "category": "service"
+                }
+              }
+            ]
+          },
+          "field": "messages"
+        }
+      ]
+    }
+  ]
+}
