@@ -1,99 +1,107 @@
 1
-00:00:00,250 --> 00:00:05,422
-Indian cities take complaints in private chats, so nobody sees the city.
+00:00:00,250 --> 00:00:08,690
+Indian cities take complaints in private chats, so nobody sees the whole city.
 
 2
-00:00:05,422 --> 00:00:12,750
-This is Indore Saathi: every pin on this map is a citizen's report, and the hollow ones are simulated.
+00:00:08,690 --> 00:00:14,750
+Indore Saathi puts every report on one shared, live map.
 
 3
-00:00:13,250 --> 00:00:26,750
-Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain.
+00:00:15,250 --> 00:00:17,804
+Each pin on this map is a report.
 
 4
-00:00:27,250 --> 00:00:31,000
-In Hindi: the bins near the food court are full.
+00:00:17,804 --> 00:00:21,750
+The hollow ones are simulated, and the map says so.
 
 5
-00:00:31,000 --> 00:00:36,781
-Within seconds the reply comes back by voice and the pin lands on the map.
+00:00:22,250 --> 00:00:35,750
+Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain.
 
 6
-00:00:36,781 --> 00:00:42,328
-Three more people report the same bins, in Hindi, English and Hinglish.
+00:00:36,250 --> 00:00:40,000
+In Hindi: the bins near the food court are full.
 
 7
-00:00:42,328 --> 00:00:47,797
-Saathi does not draw four pins. It merges them into one, with a count.
+00:00:40,000 --> 00:00:45,781
+Within seconds the reply comes back by voice and the pin lands on the map.
 
 8
-00:00:47,797 --> 00:00:52,250
-Merging is code, not AI: same kind, close by, and recent.
+00:00:45,781 --> 00:00:51,328
+Three more people report the same bins, in Hindi, English and Hinglish.
 
 9
-00:00:52,750 --> 00:00:56,635
-The official sees the queue, with the merged pin on top.
+00:00:51,328 --> 00:00:56,797
+Saathi does not draw four pins. It merges them into one, with a count.
 
 10
-00:00:56,635 --> 00:00:59,618
-They assign it, then close it with a photo.
+00:00:56,797 --> 00:01:01,250
+Merging is code, not AI: same kind, close by, and recent.
 
 11
-00:00:59,618 --> 00:01:03,226
-Everyone who reported it is told, in their own chat.
+00:01:01,750 --> 00:01:05,635
+The official sees the queue, with the merged pin on top.
 
 12
-00:01:03,226 --> 00:01:07,250
-The photo goes to officials only, never to the public map.
+00:01:05,635 --> 00:01:08,618
+They assign it, then close it with a photo.
 
 13
-00:01:07,750 --> 00:01:12,750
-Back in the chat, the reporter sees it: fixed, with the official's note.
+00:01:08,618 --> 00:01:12,226
+Everyone who reported it is told, in their own chat.
 
 14
-00:01:13,250 --> 00:01:14,964
-Then the city remembers.
+00:01:12,226 --> 00:01:16,250
+The photo goes to officials only, never to the public map.
 
 15
-00:01:14,964 --> 00:01:23,679
-The replay shows a simulated past event's reports in time order, and garbage gathers at the food court after ten at night.
+00:01:16,750 --> 00:01:21,750
+Back in the chat, the reporter sees it: fixed, with the official's note.
 
 16
-00:01:23,679 --> 00:01:27,964
-Without being asked, Saathi posts a plan for the next event.
+00:01:22,250 --> 00:01:23,964
+Then the city remembers.
 
 17
-00:01:27,964 --> 00:01:34,321
-Each line carries the count it rests on: 23 garbage reports after ten at night last time.
+00:01:23,964 --> 00:01:32,679
+The replay shows a simulated past event's reports in time order, and garbage gathers at the food court after ten at night.
 
 18
-00:01:34,321 --> 00:01:38,321
-The numbers are counted in code. The AI only words them.
+00:01:32,679 --> 00:01:36,964
+Without being asked, Saathi posts a plan for the next event.
 
 19
-00:01:38,321 --> 00:01:41,250
-The official accepts the plan in one tap.
+00:01:36,964 --> 00:01:43,321
+Each line carries the count it rests on: 23 garbage reports after ten at night last time.
 
 20
-00:01:41,750 --> 00:01:49,653
-Under the hood, every report keeps a trace: each step, its model, its effort and its milliseconds.
+00:01:43,321 --> 00:01:47,321
+The numbers are counted in code. The AI only words them.
 
 21
-00:01:49,653 --> 00:01:58,605
-Claude Sonnet 5.5 sorts and words, ElevenLabs transcribes and speaks, and plain code places, merges and counts.
+00:01:47,321 --> 00:01:50,250
+The official accepts the plan in one tap.
 
 22
-00:01:58,605 --> 00:02:06,750
-On 30 test notes, the median time to a pin was 2.6 seconds, and to the first spoken word 4.1 seconds.
+00:01:50,750 --> 00:01:58,653
+Under the hood, every report keeps a trace: each step, its model, its effort and its milliseconds.
 
 23
-00:02:06,750 --> 00:02:11,750
-The test voices are synthetic, so those are best-case numbers.
+00:01:58,653 --> 00:02:07,605
+Claude Sonnet 5.5 sorts and words, ElevenLabs transcribes and speaks, and plain code places, merges and counts.
 
 24
-00:02:12,250 --> 00:02:15,821
-Everything you saw is live, and it needs no login.
+00:02:07,605 --> 00:02:15,750
+On 30 test notes, the median time to a pin was 2.6 seconds, and to the first spoken word 4.1 seconds.
 
 25
-00:02:15,821 --> 00:02:20,750
+00:02:15,750 --> 00:02:20,750
+The test voices are synthetic, so those are best-case numbers.
+
+26
+00:02:21,250 --> 00:02:24,821
+Everything you saw is live, and it needs no login.
+
+27
+00:02:24,821 --> 00:02:29,750
 Open the link, take the tour, and report something in your own voice.

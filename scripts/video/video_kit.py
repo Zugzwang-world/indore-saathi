@@ -469,6 +469,11 @@ def cmd_plan(placeholders: bool) -> None:
                 draw_card({"title": f"{sid}: on camera", "subtitle": s.get("framing", "")}, Path(video), slate="PLACEHOLDER")
         else:
             src = Ctx.root / s["src"]
+            if s.get("trim") and src.is_file() and src.suffix.lower() in VIDEO_EXT:  # use only part of the segment
+                cut = work / f"trim_{sid}.mp4"
+                subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", str(s["trim"][0]), "-to", str(s["trim"][1]), "-i", str(src),
+                                "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p", str(cut)], check=True)  # fmt: skip
+                src = cut
             seg = probe(src) if src.is_file() and src.suffix.lower() in VIDEO_EXT else {}
             if seg.get("duration", 0) > 0.5:
                 video, is_image = str(src), 0
