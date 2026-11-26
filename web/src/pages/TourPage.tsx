@@ -66,6 +66,8 @@ export default function TourPage() {
   const [setupError, setSetupError] = useState('')
   const [extra, setExtra] = useState<PublicPin[]>(() => [st.judge?.pin, st.watch?.pin].filter((p): p is PublicPin => Boolean(p)))
   const [chatShown, setChatShown] = useState(() => !st.judge)
+  // The chat mounts on the first visit to chapter 2 (and stays, keeping the thread), so chapter 1 polls nothing extra.
+  const [chatMounted, setChatMounted] = useState(() => st.chapter >= 2)
   const [ch2Note, setCh2Note] = useState<Note | null>(null)
   const [watchNote, setWatchNote] = useState<Note | null>(null)
   const [watching, setWatching] = useState(false)
@@ -102,6 +104,7 @@ export default function TourPage() {
     setWatchNote(null)
     setWatching(false)
     setChatShown(true)
+    setChatMounted(false)
     setGen((g) => g + 1)
     setSetup('busy')
     try {
@@ -154,7 +157,10 @@ export default function TourPage() {
   }, [chapter])
 
   // On a phone, chapter 2 opens the chat full-screen until the judge has a pin.
-  useEffect(() => { if (chapter === 2) setChatShown(!st.judge) }, [chapter]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (chapter >= 2) setChatMounted(true)
+    if (chapter === 2) setChatShown(!st.judge)
+  }, [chapter]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const addPin = useCallback((p: PublicPin) => setExtra((xs) => {
     const old = xs.find((x) => x.id === p.id)
@@ -470,7 +476,7 @@ export default function TourPage() {
         {body}
       </TourCard>
 
-      {setup !== 'busy' && (
+      {setup !== 'busy' && chatMounted && (
         <div className="tour-chat" hidden={!showChat}>
           <div className="tour-bar">
             <Route at={chapter} onJump={go} />

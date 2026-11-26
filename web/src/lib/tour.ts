@@ -155,8 +155,14 @@ export function makeRun(id: string, room: string, i: number): NoteRun {
 /** The tour map's pins: /api/map once the reset has landed, or the fixture sandbox. */
 export async function loadTourMap(room: string): Promise<{ data: MapResponse; source: Source }> {
   await resets.get(room)?.catch(() => {})
-  if (isMock()) return { data: mockMap(room), source: 'fixture' }
-  return getMap(room)
+  if (!isMock()) {
+    const r = await getMap(room)
+    if (r.source === 'live') return r
+    // No /api here (a reload under plain `vite`): the whole tour moves to the fixture sandbox, turns included.
+    fellBack = true
+    if (!mockGet(room).pins.length) await mockReset(room)
+  }
+  return { data: mockMap(room), source: 'fixture' }
 }
 
 /** Sends a turn: POST /api/turn, or the fixture sandbox's turn. */
