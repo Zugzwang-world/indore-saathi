@@ -9,6 +9,7 @@
     uv run scripts/fal_call.py run fal-ai/flux/schnell --input '{"prompt": "a red fox"}' --est-usd 0.003
     uv run scripts/fal_call.py run MODEL --input @payload.json --est-usd auto --out out/fal --note "hero v2"
     uv run scripts/fal_call.py ledger                                # running total against the cap
+    uv run scripts/fal_call.py run meshy/v7.1/image-to-3d --input @p.json --est-usd 0.8 --queue   # long jobs: queue + poll
 
 From other scripts:  from fal_call import fal, ledger_total, data_uri, download
 
@@ -212,6 +213,54 @@ def fal(model: str, payload: dict, est_usd: float, note: str = "", timeout: int 
             _PENDING[0] -= est_usd
 
 
+def fal_queue(model: str, payload: dict, est_usd: float, note: str = "", timeout: int = 1800, poll_s: float = 5.0,
+              on_status=None) -> dict:
+    """The same call through fal's queue (https://queue.fal.run): submit, poll, fetch. For long jobs (image-to-3D,
+    rigging) that can outlast the synchronous endpoint's connection. The ledger row is written when fal accepts the
+    job (an accepted job is billed even if this process stops polling); a refused submit is recorded at 0.
+    Verified 27 Nov 2026 against fal's OpenAPI for each model (paths <model>/requests/{request_id}[/status])."""
+    cap = cap_usd()
+    with _LOCK:
+        total = ledger_total() + _PENDING[0]
+        if total + est_usd > cap:
+            raise Stop(3, f"fal hard stop: ledger {total:.4f} + this call {est_usd:.4f} would pass the cap {cap:g} USD")
+        _PENDING[0] += est_usd
+    key = api_key()
+    hdr = {"Authorization": f"Key {key}", "Content-Type": "application/json", "User-Agent": UA}
+    base = os.environ.get("KIT_FAL_QUEUE_BASE", "https://queue.fal.run")
+    try:
+        req = urllib.request.Request(f"{base}/{model}", data=json.dumps(payload).encode(), method="POST", headers=hdr)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                sub = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            body = e.read().decode(errors="replace")[:600]
+            _record(model, 0.0, f"{note} submit HTTP {e.code}", False)
+            raise RuntimeError(f"fal {model} submit HTTP {e.code}: {body}") from None
+        _record(model, est_usd, note, True, request_id=sub.get("request_id"))
+    finally:
+        with _LOCK:
+            _PENDING[0] -= est_usd
+    status_url, response_url = sub["status_url"], sub["response_url"]
+    t0 = time.time()
+    while True:
+        try:
+            st = _get(status_url, key=key)
+        except (urllib.error.URLError, OSError) as e:
+            st = {"status": f"poll error {e}"}
+        if on_status:
+            on_status(st.get("status"), int(time.time() - t0))
+        if st.get("status") == "COMPLETED":
+            break
+        if time.time() - t0 > timeout:
+            raise RuntimeError(f"fal {model} still {st.get('status')} after {timeout}s; request {sub.get('request_id')}")
+        time.sleep(poll_s)
+    try:
+        return _get(response_url, key=key, timeout=120)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"fal {model} result HTTP {e.code}: {e.read().decode(errors='replace')[:600]}") from None
+
+
 def media_urls(result) -> list[str]:
     """Every http(s) 'url' in a fal result that looks like a generated file (images, video, audio, mesh)."""
     found: list[str] = []
@@ -248,7 +297,10 @@ def cmd_run(a: argparse.Namespace) -> None:
             raise Stop(3, f"fal hard stop: {total:.4f} + {est:.4f} would pass the cap {cap:g} USD (dry run, nothing sent)")
         print("dry run: nothing sent")
         return
-    result = fal(a.model, payload, est, note=a.note or "")
+    if a.queue:
+        result = fal_queue(a.model, payload, est, note=a.note or "", on_status=lambda s, t: print(f"  {t:4d}s {s}"))
+    else:
+        result = fal(a.model, payload, est, note=a.note or "")
     out = Path(a.out) if a.out else repo_root() / "out" / "fal"
     slug = re.sub(r"[^a-z0-9]+", "-", a.model.lower()).strip("-")
     stamp = time.strftime("%Y%m%d-%H%M%S")
@@ -275,6 +327,7 @@ def main() -> None:
     r.add_argument("--out", help="folder for downloaded files (default <repo>/out/fal)")
     r.add_argument("--note", help="what this call is for, written to the ledger")
     r.add_argument("--dry-run", action="store_true", help="verify the model and the cap, send nothing")
+    r.add_argument("--queue", action="store_true", help="submit through fal's queue and poll (for long jobs)")
     a = ap.parse_args()
     try:
         if a.cmd == "verify":
