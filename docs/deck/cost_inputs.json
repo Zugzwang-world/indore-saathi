@@ -1,0 +1,7 @@
+{
+  "_note": "Inputs for scripts/deck/cost.py. The volume is an assumption (said to be one wherever it is used); the rate is a looked-up fact. Change them here, then run: uv run scripts/deck/cost.py",
+  "COST_VOLUME_REPORTS_PER_MONTH": 100000,
+  "COST_USD_INR_RATE": "92.4799",
+  "COST_USD_INR_RATE_DATE": "26 Nov 2026",
+  "COST_USD_INR_RATE_SOURCE": "RBI reference rate for the US dollar, from the archive page of the Mumbai Stock Exchange (MSEI), msei.in/markets/currency/historical-data/rbireferenceratearchives, read 27 Nov 2026"
+}
