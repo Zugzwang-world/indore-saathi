@@ -45,15 +45,16 @@ Dependencies are in `web/package.json` already (`@anthropic-ai/sdk`, `maplibre-g
 
 ## Routes
 
-All JSON unless noted; every route validates `room` with `ROOM_RE` and answers CORS like `web/api/state.ts`. Public GETs carry `Cache-Control: public, max-age=0, s-maxage=2`.
+Functions run in Mumbai (`bom1`, `web/vercel.json`), next to the Supabase project in ap-south-1. All JSON unless noted; every route validates `room` with `ROOM_RE` and answers CORS like `web/api/state.ts`. Public GETs carry `Cache-Control: public, max-age=0, s-maxage=2`.
 
 | Route | Phase | In | Out |
 | --- | --- | --- | --- |
 | `POST /api/turn` | 1 | `multipart/form-data`: `room`, `user`, `text` or `audio` (File, at most 4 MB), optional `lat` and `lon` (a shared pin), optional `photo` (image, at most 1.5 MB), optional `voice=1` (speak the reply) | `application/x-ndjson`: `TurnEvent` lines |
 | `GET /api/map?room=` | 1 | | `MapResponse` (public pins only) |
 | `GET /api/thread?room=&user=` | 1 | | `ThreadResponse` (the citizen's conversation, notices from officials included); `no-store` |
-| `POST /api/reset?room=` | 1 | `demo`, `t-*` or `bench-*`; `city` only with the header `x-reset-key` equal to the server's `CITY_RESET_KEY` (sent by `scripts/seed/`, never by the browser) | `ResetResponse` |
+| `POST /api/reset?room=` | 1 | `demo`, `t-*` or `bench-*`; `city` only with the header `x-reset-key` equal to the server's `CITY_RESET_KEY` (sent by `scripts/seed/`, never by the browser); `&seed=none` clears a room without seeding it (bare benchmark rooms) | `ResetResponse` |
 | `GET /api/health` | 1 | | `HealthResponse` (models, spend against caps) |
+| `GET /api/turn` | 1 | | warms the function (the chat may call it when it opens); no paid calls |
 | `GET /api/official/queue?room=` | 2 | | `QueueResponse` |
 | `GET /api/official/photo?room=&id=` | 2 | a report id or `close:<pin id>` | the image (officials' dashboard only) |
 | `POST /api/official/action` | 2 | `{ room, pin_id, action: 'assign' or 'close', team?, note?, photo? (data URL) }` | `ActionResponse`; every reporter of the pin gets a `notice` in their thread |
