@@ -23,6 +23,7 @@ import { ElevenCapError, STT_MODEL, stt, tts } from '../eleven.js'
 import { findMerge, haversineM, joinPin, toPublic } from '../merge.js'
 import { fromList, geocode, matchList, type Placed } from '../places.js'
 import { casModify, deleteKeys, getMany, listPrefix, upsertMany } from '../sharedState.js'
+import { appendThread } from '../thread.js'
 import { claudeCost, peekSpend, readSpendCached, scribeCost, SpendLedger, TOUR_TURNS_PER_DAY, ttsCost, ZERO_SPEND, type Provider } from '../spend.js'
 import { askPinText, capNotice, guessLang, plainSummary, rulesSort, scrub, templateReply, TOUR_LIMIT_NOTICE } from '../text.js'
 import { errText, istDate, newId } from '../util.js'
@@ -60,7 +61,6 @@ interface Pending {
   trace: TraceStep[]
 }
 
-const THREAD_MAX = 50
 const NEAR_PLACE_M = 400
 // How long a placed report's reply waits for the variants written ahead before a fresh reply starts to race them.
 const VARIANTS_WAIT_MS = 500
@@ -93,7 +93,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
   const capped = new Set<Provider>()
 
   // Per-user state and the turn count load while speech-to-text runs; pins load while Claude understands.
-  const userP = getMany(room, [`pending:${user}`, `thread:${user}`, `turns:${day}`])
+  const userP = getMany(room, [`pending:${user}`, `turns:${day}`])
   userP.catch(() => {})
   // Spend: a warm instance checks its last read (no round trip); a cold one starts the read now and lets
   // speech-to-text run alongside it, then checks before anything else is paid for (at most one transcription over a cap).
@@ -121,11 +121,12 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     } catch {
       userState = null
     }
-    const prevThread = (userState?.get(`thread:${user}`) as ChatMessage[] | undefined) ?? []
     const turns = Number(userState?.get(`turns:${day}`) ?? 0) || 0
     const rows = [...extraRows, { room, key: `turns:${day}`, value: turns + 1 }]
-    if (threadAdd.length) rows.push({ room, key: `thread:${user}`, value: [...prevThread, ...threadAdd].slice(-THREAD_MAX) })
     if (finalReport) rows.push({ room, key: `report:${finalReport.id}`, value: { ...finalReport, trace, timings } })
+    // The thread is appended by compare-and-set on the latest version, never rewritten from what this turn read at its
+    // start, so an official's notice written meanwhile stays.
+    const threadWrite = appendThread(room, user, threadAdd).catch((e) => console.error(`[turn] thread: ${errText(e)}`))
     // The Hindi summary arrives after the pin was stored: set only that field on the latest pin, by compare-and-set,
     // and only if the pin still has none (a report that joined meanwhile is never overwritten).
     const hindiWrite = (async () => {
@@ -135,7 +136,11 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       await casModify<Pin>(room, `pin:${hindiFor.pinId}`, (cur) => (cur.summary_hi ? null : { ...cur, summary_hi: hi }))
     })().catch((e) => console.error(`[turn] hindi summary: ${errText(e)}`))
     await Promise.all([
-      hindiWrite,upsertMany(rows).catch((e) => console.error(`[turn] final write: ${errText(e)}`)), ledger.flush().catch((e) => console.error(`[turn] spend write: ${errText(e)}`))])
+      hindiWrite,
+      threadWrite,
+      upsertMany(rows).catch((e) => console.error(`[turn] final write: ${errText(e)}`)),
+      ledger.flush().catch((e) => console.error(`[turn] spend write: ${errText(e)}`)),
+    ])
     emit({ type: 'done', report_id: reportId, trace, timings: { ...timings, total_ms: timings.total_ms } })
   }
 
@@ -298,11 +303,24 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       if (capMode() || ledger.blocked('anthropic', 0.02)) {
         if (!capMode()) capped.add('anthropic')
         u = rulesUnderstanding(text, sttLanguage)
-        step({ step: 'understand', ms: Math.round(performance.now() - t), ok: true, detail: { sorter: 'rules', kind: u.kind, is_report: u.is_report } })
+        step({
+          step: 'understand',
+          ms: Math.round(performance.now() - t),
+          ok: true,
+          detail: {
+            sorter: 'rules',
+            kind: u.kind,
+            is_report: u.is_report,
+            intent: u.intent,
+            publishable: true,
+            ...(u.intent === 'place_story' ? { place_id: matchList([], text)?.place.id ?? null } : {}),
+          },
+        })
       } else {
         try {
           // The reply's two variants start now, beside understand: the line is ready when the merge is known.
-          if (!pending && !ledger.blocked('anthropic', 0.03)) {
+          // (Not for a plain "tell me about <place>": the guide answers from content.)
+          if (!pending && !ledger.blocked('anthropic', 0.03) && !(STORY_ASK.test(text) && matchList([], text))) {
             variantsP = replyVariants(text).then(
               (v) => {
                 ledger.add('anthropic', claudeCost(v.usage))
@@ -341,7 +359,16 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
             effort: 'medium',
             ms: c.ms,
             ok: true,
-            detail: { kind: u.kind, is_report: u.is_report, publishable: u.publishable, place_words: u.place_words.join(', '), lang: u.lang, urgency: u.urgency },
+            detail: {
+              kind: u.kind,
+              is_report: u.is_report,
+              intent: u.intent,
+              publishable: u.publishable,
+              place_words: u.place_words.join(', '),
+              lang: u.lang,
+              urgency: u.urgency,
+              ...(u.intent === 'place_story' ? { place_id: matchList(u.place_words, text)?.place.id ?? null } : {}),
+            },
           }
           step(understandStep)
           // The stored trace gets the whole call's time and the model that served it (a refusal fallback shows here).
@@ -376,6 +403,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     if (!u.publishable) {
       return await replyOnly({ outcome: 'not_publishable', reason: u.unpublishable_reason }, u.lang)
     }
+    // The voice guide: a request to hear about a place is answered with that place's checked story, as written.
+    if (u.intent === 'place_story') return await placeStory()
     // Not a report: a waiting report may take this message as its place; otherwise just reply.
     if (!u.is_report) {
       if (pending && (hasPin || u.place_words.length > 0 || matchList([], text))) {
@@ -412,6 +441,23 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         return { facts, reply }
       })()
       early.catch(() => {})
+    }
+
+    /** The voice guide (B3 item 2a): the place's checked story from web/content/places.json, spoken as written (Hindi
+     *  for a Hindi or Hinglish asker, English otherwise). No AI writes it; no pin, no merge. A place without a story
+     *  gets a short line naming the places the guide covers. */
+    async function placeStory() {
+      const t = performance.now()
+      const place = matchList(u.place_words, text)?.place
+      const story = place ? (u.lang === 'en' ? place.story_en : place.story_hi) || place.story_en || place.story_hi : undefined
+      const line = story ?? guideCoversLine(u.lang)
+      const msg = saathiMsg(line, u.lang, 'reply')
+      step({ step: 'reply', ms: Math.round(performance.now() - t), ok: true, detail: { source: 'content', place_id: place?.id ?? null, story: !!story } })
+      emit({ type: 'reply', message: msg })
+      threadAdd.push(msg)
+      if (capMode()) step({ step: 'cap', ms: 0, ok: true, detail: { providers: [...capped].join(', '), voice: false } })
+      await speak(msg)
+      return await finish()
     }
 
     async function replyOnly(f: Omit<ReplyFacts, 'citizen_said' | 'lang'>, lang: Lang) {
@@ -724,13 +770,29 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
   }
 }
 
-/** The at-cap (or fallback) understanding: kind from the keyword rules, no place words, a plain summary later. */
+/** The guide's line for a place it has no story for: names the places that have one (from places.json). */
+function guideCoversLine(lang: Lang): string {
+  const withStory = PLACES.filter((p) => p.story_en || p.story_hi)
+  const names = (pick: (p: (typeof PLACES)[number]) => string, and: string) =>
+    withStory.length <= 1 ? withStory.map(pick).join('') : `${withStory.slice(0, -1).map(pick).join(', ')} ${and} ${pick(withStory[withStory.length - 1])}`
+  if (lang === 'hi') return `अभी साथी की गाइड ${names((p) => p.name_hi, 'और')} की कहानी सुनाती है। इनमें से किसी के बारे में पूछिए।`
+  if (lang === 'hinglish') return `Abhi Saathi ki guide ${names((p) => p.name_en, 'aur')} ki kahani sunati hai. Inmein se kisi ke baare mein poochhiye.`
+  return `For now the guide covers ${names((p) => p.name_en, 'and')}. Ask me about either of them.`
+}
+
+/** A request to hear about a place, by its words alone (the at-cap path, where no AI runs). */
+const STORY_ASK = /\b(baare|bare|tell me about|story|kahani|itihaas|history)\b|बारे|कहानी|इतिहास/i
+
+/** The at-cap (or fallback) understanding: kind from the keyword rules, no place words, a plain summary later. A story
+ *  ask naming a listed place is a place_story (the story is content, so the guide works at the cap too). */
 function rulesUnderstanding(text: string, sttLanguage: string | null): Understanding {
   const s = rulesSort(text)
   const lang = guessLang(text, sttLanguage)
   const listed = matchList([], text)
+  const story = !!listed && STORY_ASK.test(text)
   return {
-    is_report: !!s || !!listed,
+    is_report: !story && (!!s || !!listed),
+    intent: story ? 'place_story' : s || listed ? 'report' : 'other',
     kind: s?.kind ?? 'other',
     place_words: [],
     geocode_query: '',
