@@ -1,0 +1,112 @@
+# CLAUDE.md: Indore Saathi
+
+## Purpose
+
+Indore Saathi: one WhatsApp assistant for every citizen of Indore that turns what people say into a live, shared city map, and a memory that helps the government decide better. For the Build 2036 hackathon (Hack2skill, 11th TiE Global Summit 2026, Indore), The Rise of New India challenge (leaning, see OPEN.md).
+
+Repo Zugzwang-world/indore-saathi, started 26 Nov 2026, tempo **marathon**. Judging lens: no criteria are published; the portal shows an AI Evaluation Score, so the problem, the fit with the challenge, the architecture and the working proof must each be stated in explicit words in the brief, the deck and the README; the top 10 then demo in person on 14 Dec.
+
+Read first: [docs/thinking-partner/BRIEF.md](docs/thinking-partner/BRIEF.md) (the agreed concept and the Decided table), then NOW.md (where we are), OPEN.md, DECISIONS.md and DEMO.md in the same folder. A marathon also keeps PLAN.md, CHECKLIST.md and RESEARCH.md. A sprint uses only problem, BRIEF, NOW, OPEN, DECISIONS and DEMO, plus RESEARCH.md when kickoff came with a carry-in from an earlier chat.
+
+## Working style
+
+- A prototype, not production. No security, compliance, licensing or production hardening, and no tests, reviews or gates beyond what the demo or the judging needs. Whatever the judges score or the demo shows is product, not overhead.
+- Key handling is the one exception: keys never pass through chat or git, and no script prints a key value. Keys live in `~/.config/kit/keys.env`; `machine/key-pull NAME...` in the kit puts the ones this repo needs into `.env` (gitignored). Ask the founder to run `machine/key-add NAME` for any key that is missing.
+- When an instruction does not fit reality, pick the sensible option, log it in DECISIONS.md and keep moving.
+- Never use Fable or Mythos models. Never set `CLAUDE_CODE_EFFORT_LEVEL`: it overrides the `effort` in every agent file (`machine/check.sh` fails while it is set).
+
+## Roster
+
+The kit plugin supplies the agents; the idea's own expert lives in `.claude/agents/expert.md`.
+
+| Role | Model | Job |
+| --- | --- | --- |
+| Coordinator | Opus 5.5 xhigh (main session) | Plans, dispatches, merges, keeps the thinking-partner files current |
+| builder | Opus 5.5 xhigh, own worktree | M and L lane work |
+| builder-fast | Sonnet 5.5 xhigh, own worktree | Well-specified lanes, data, text, batch work |
+| reviewer | Opus 5.5 xhigh, read-only | Quick pass before merging L work: does it run, does it break the demo |
+| verifier | Sonnet 5.5 xhigh | Walks DEMO.md on the live preview; writes only under docs/verify/ |
+| scout | Haiku 5.5 xhigh, web and read only | Facts with date and source; never fills gaps from memory |
+| scene-builder | Opus 5.5 xhigh, own worktree | A new Stage scene |
+| player-builder | Opus 5.5 max, own worktree | Builds the Stage player (only when the idea needs it) |
+| expert | Opus 5.5 xhigh | This idea's domain questions |
+
+The advisor is Opus 5.5. Text work (decks, copy) runs on Sonnet 5.5 xhigh.
+
+## Sizing
+
+- **S**: one file or a small fix; the Coordinator does it directly, no brief.
+- **M**: a module or a feature across a few files; a builder in a worktree, or the Coordinator if nothing runs in parallel.
+- **L**: a cross-cutting feature or a new subsystem; a builder in a worktree, then a reviewer pass before merge.
+
+## Git and shipping
+
+`main` always runs. Lanes work in their own worktree and commit small logical steps.
+
+- **Sprint**: lanes rebase and push straight to main. Ship = `git fetch origin && git rebase origin/main`, run the build, then `git push origin HEAD:main`. Push rejected: fetch, rebase, build, push again. Main deploys on every push, so it must deploy cleanly at all times: get it working end to end with placeholders, then improve in place.
+- **Marathon**: lanes commit on their own branch. The Coordinator merges when the piece runs, integrates on main and pushes.
+- **Local dry run** (kickoff `--local`, no origin): lanes commit on their worktree branch; the Coordinator merges into main locally and pushes nothing.
+
+After every merge (sprint: every push that lands a lane) the Coordinator rewrites NOW.md and pushes, so the thinking partner stays current.
+
+## Lanes
+
+Each lane edits only its own folders. A lane that needs a contract change (a file format, a script's flags) stops and asks the Coordinator, who changes the contract on main first. The Coordinator writes `.kit/lane.json` into each worktree; the lane guard reads it. `/kit:freeze` sets or clears it.
+
+| Lane | Agent | Folders |
+| --- | --- | --- |
+| Coordinator | main session | docs/ (but docs/deck/ and docs/video/), CLAUDE.md, .claude/, contract/, design/ |
+| Web | builder | web/, supabase/ |
+| 3D | builder | blender/, scripts/blender/, scripts/fal_call.py |
+| Media | builder-fast | docs/deck/, docs/video/, scripts/deck/, scripts/video/, scripts/tts.py |
+
+Lanes come from the kickoff modules; /kit:scope refines them once the stack is chosen (the assistant's API lives in web/api/, so it is the Web lane until scope splits it).
+
+Only the Coordinator edits docs/thinking-partner/ and this file. The thinking partner writes briefs into docs/briefs/.
+
+## Thinking-partner habit
+
+The claude.ai Project reads this repo live and has docs/ and CLAUDE.md synced as the fallback. At the end of every work session and after every merge:
+
+1. Rewrite `docs/thinking-partner/NOW.md`: date and time, stage, what exists, what is next, blockers, founder asks.
+2. Update DECISIONS.md, OPEN.md or DEMO.md when they changed; new findings go to RESEARCH.md (marathon).
+3. Commit and push.
+
+Briefs from the thinking partner land in `docs/briefs/`. Build from the brief you are given and say so in the hand-back.
+
+## Founder communication
+
+- The founder is the only human. He works by voice, does no coding and no clerical work, and supervises.
+- Reports are short and voice-friendly: plain sentences, no tables or code unless asked.
+- Ask him only for what you cannot do: logins, browser approvals and keys. One line each.
+- His files (AirDrop, Downloads) land in `inbox/` and `private/`; names never matter, read them by content. Both are gitignored: never commit them or put them on Vercel.
+
+## Verify before relying
+
+Check every CLI name, version, endpoint, model ID, frontmatter key and free-tier limit on the web (or with the scout) before relying on it, and note the date and source. Mark anything you could not confirm as unverified.
+
+## Habits for long work
+
+- **Long runs on frozen code.** Renders, sweeps and evals run from their own worktree at a fixed commit (`git worktree add ../<name>-run <commit>`), never from the live checkout, so edits cannot change a run in flight.
+- **Shared caches.** Downloaded assets, model weights and package caches live in one folder outside the repo, shared by every worktree, never rebuilt per worktree. A lane worktree links `web/node_modules` to the main checkout's (`ln -s`) instead of installing again.
+- **One source for numbers.** Every number in a deck, video or README is read from one source file and refreshed by one command; never typed by hand in two places.
+- **Spend ledgers with hard stops.** Paid APIs go through their module's ledger (`out/spend/<module>.jsonl`) and refuse a call past the cap. No paid call outside it.
+- **Disk.** Keep at least 20 GB free on the home volume; delete renders and `node_modules` copies you no longer need.
+- Generated output goes under `out/` (gitignored). Large releases go to Hugging Face, not git.
+- macOS has no `timeout`: use `perl -e 'alarm N; exec @ARGV' cmd ...`. Shell scripts must run under the system bash 3.2.
+
+## Commands
+
+- Install: `cd web && npm ci`
+- Run: `cd web && npm run dev` (plain Vite; `/api` runs only under `vercel dev` or on Vercel)
+- Build: `cd web && npm run build` (tsc, then vite build)
+- Deploy: Vercel project `indore-saathi`, root `web/`, linked to this repo: every push to main deploys, every branch gets a preview
+- Shared live state: `supabase/schema.sql` on the linked Supabase project (`supabase db query --remote -f supabase/schema.sql`); client in `web/src/lib/sharedState.ts`
+- Voice: `uv run scripts/tts.py say "One line." --out out/tts/line.mp3` (spend ledger, cap 3 USD)
+- fal: `uv run scripts/fal_call.py run MODEL --input @payload.json --est-usd auto --out out/fal` (spend ledger, cap 5 USD)
+- Blender: `scripts/blender/run_blender.sh LABEL blender/SCRIPT.py -- ARGS` (one Blender at a time, machine-wide)
+- Video: `scripts/video/make_video.sh` (edit list `docs/video/edit.yaml`)
+- Deck: `uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --content docs/deck/deck.yaml --out out/deck/deck.pptx`, then `uv run scripts/deck/render_deck.py out/deck/deck.pptx --max-mb 5`
+- Smoke, per module: `$KIT_HOME/modules/<module>/smoke.sh --repo .`
+
+Kit commands: `/kit:office-hours`, `/kit:scope`, `/kit:shotgun`, `/kit:freeze`, `/kit:verify`, `/kit:deck`, `/kit:motion`, `/kit:learn`.
