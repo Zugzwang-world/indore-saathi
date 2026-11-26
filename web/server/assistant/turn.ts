@@ -62,8 +62,8 @@ interface Pending {
 
 const THREAD_MAX = 50
 const NEAR_PLACE_M = 400
-// How long a placed report's reply waits for the variants written ahead before writing one from the facts.
-const VARIANTS_WAIT_MS = 1000
+// How long a placed report's reply waits for the variants written ahead before a fresh reply starts to race them.
+const VARIANTS_WAIT_MS = 500
 const LOCATION_ONLY = /^(shared my location|my location|location)\.?$/i
 
 export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
@@ -428,22 +428,27 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       return await finish()
     }
 
-    /** The reply for a placed report: the variant written ahead (code fills {count} and starts the voice at once), or,
-     *  when the variants are not ready in time or do not fit, a reply written now from the facts. */
+    /** The reply for a placed report: the variant written ahead (code fills {count} and starts the voice at once). When
+     *  the variants are not in after a short wait, a reply written now from the facts races them and the first line
+     *  wins; when they come back empty or do not fit, the fresh reply is used. */
     async function replyFor(facts: ReplyFacts, lang: Lang, pin_id: string): Promise<ReplyOut> {
-      if (variantsP && !facts.after_location && (facts.outcome === 'new_pin' || facts.outcome === 'merged')) {
-        const v = await Promise.race([variantsP, new Promise<null>((r) => setTimeout(() => r(null), VARIANTS_WAIT_MS))])
-        const line = v ? (facts.outcome === 'merged' ? (v.merged.includes('{count}') && facts.count ? v.merged.replaceAll('{count}', String(facts.count)) : '') : v.new_pin) : ''
-        if (v && line && !line.includes('{')) {
-          const msg = saathiMsg(line, lang, 'reply', pin_id)
-          return {
-            msg,
-            voice: startVoice(firstSentenceOf(line)),
-            step: { step: 'reply', model: v.model, effort: 'low', ms: v.ms, ok: true, detail: { chars: line.length, written_ahead: true } },
-          }
+      if (!variantsP || facts.after_location || (facts.outcome !== 'new_pin' && facts.outcome !== 'merged')) return makeReply(facts, lang, pin_id)
+      const fromVariants: Promise<ReplyOut | null> = variantsP.then((v) => {
+        if (!v) return null
+        const line = facts.outcome === 'merged' ? (v.merged.includes('{count}') && facts.count ? v.merged.replaceAll('{count}', String(facts.count)) : '') : v.new_pin
+        if (!line || line.includes('{')) return null
+        return {
+          msg: saathiMsg(line, lang, 'reply', pin_id),
+          voice: startVoice(firstSentenceOf(line)),
+          step: { step: 'reply', model: v.model, effort: 'low', ms: v.ms, ok: true, detail: { chars: line.length, written_ahead: true } },
         }
-      }
-      return makeReply(facts, lang, pin_id)
+      })
+      const quick = await Promise.race([fromVariants, new Promise<'late'>((r) => setTimeout(() => r('late'), VARIANTS_WAIT_MS))])
+      if (quick && quick !== 'late') return quick
+      const fresh = makeReply(facts, lang, pin_id)
+      if (quick === null) return fresh
+      // Still writing: whichever line arrives first is spoken (the other one's cost is counted, its voice unused).
+      return Promise.any([fromVariants.then((r) => r ?? Promise.reject(new Error('no variant'))), fresh])
     }
 
     /** The reply line, its trace step (pushed by the caller when it uses the reply) and its voice, started as soon as
