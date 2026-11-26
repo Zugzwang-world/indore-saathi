@@ -1,0 +1,222 @@
+{
+  "url": "https://indore-saathi.vercel.app",
+  "started": "2026-11-26T22:17:40.288Z",
+  "checks": [
+    {
+      "id": "story desktop: the Rajwada landmark is on the map and its popup offers \"Hear its story\"",
+      "ok": true,
+      "detail": {
+        "marks": [
+          {
+            "label": "Rajwada: hear its story",
+            "x": 847,
+            "y": 463,
+            "w": 44,
+            "h": 44,
+            "inView": true
+          },
+          {
+            "label": "Sarafa Bazaar: hear its story",
+            "x": 830,
+            "y": 378,
+            "w": 44,
+            "h": 44,
+            "inView": true
+          }
+        ],
+        "popup": "A place with a story Rajwada राजवाड़ा Saathi tells it from sourced lines, never made up. Hear its story ×",
+        "click": "plain click"
+      }
+    },
+    {
+      "id": "story desktop: the chat sent the ask for Rajwada",
+      "ok": true,
+      "detail": {
+        "citizen": "Tell me about Rajwada 03:47 AM",
+        "url": "/chat?room=demo&ask=Tell+me+about+Rajwada"
+      }
+    },
+    {
+      "id": "story desktop: the understand step says it is not a report, intent place_story, place rajwada, language en (no AI-made history)",
+      "ok": true,
+      "detail": {
+        "kind": "place",
+        "is_report": false,
+        "intent": "place_story",
+        "publishable": true,
+        "place_words": "Rajwada",
+        "lang": "en",
+        "urgency": "low",
+        "place_id": "rajwada"
+      }
+    },
+    {
+      "id": "story desktop: the reply is the sourced story_en from places.json, word for word; no pin was made",
+      "ok": true,
+      "detail": {
+        "lang": "en",
+        "equals": true,
+        "pin_made": false,
+        "reply_text": "Rajwada, also called the Holkar Palace, stands in Khajuri Bazaar, in the heart of Indore. Malhar Rao Holkar, who founded"
+      }
+    },
+    {
+      "id": "story desktop: the story is spoken (the reply audio plays; its length is over 5 s)",
+      "ok": true,
+      "detail": {
+        "reply_audio_playing_ms_from_ask": 4629,
+        "duration_s": 26.91,
+        "voice": "eleven_v4_turbo"
+      }
+    },
+    {
+      "id": "story desktop: /how shows the turn with the reply taken from content, not written by a model",
+      "ok": true,
+      "detail": {
+        "steps": [
+          "understand Sort it, find the place words, write the summary 1.59 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang: en urgency: low place id: rajwada full ms: 1838",
+          "scrub Remove phone numbers and personal details 0 ms code, no model removed: 0",
+          "reply Write the reply 0 ms code, no model source: content place id: rajwada story: yes",
+          "voice Speak the reply 2.47 s eleven_v4_turbo chars: 355 bytes: 215292"
+        ],
+        "head": "Your last turn “Tell me about Rajwada” A typed message, at 03:47:51 AM. The first spoken word played at 4.44 s. understand Sort it, find the place words, write the summary 1.59 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang:"
+      }
+    },
+    {
+      "id": "story desktop: no horizontal scroll (map, chat, how)",
+      "ok": true,
+      "detail": {
+        "desktop-map": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "desktop-chat": {
+          "sw": 1440,
+          "iw": 1440
+        },
+        "desktop-how": {
+          "sw": 1440,
+          "iw": 1440
+        }
+      }
+    },
+    {
+      "id": "city untouched: same signature before and after",
+      "ok": true,
+      "detail": {
+        "before": "22efc291",
+        "after": "22efc291"
+      }
+    },
+    {
+      "id": "demo: story asks make no pin (the room is unchanged by Part 2 unless Part 1 ran)",
+      "ok": true,
+      "detail": {
+        "before": "d1c963c7",
+        "after": "d1c963c7"
+      }
+    }
+  ],
+  "issues": {
+    "console": [],
+    "failed": []
+  },
+  "sampleDataNote": [
+    {
+      "page": "desktop-chat",
+      "hit": null
+    },
+    {
+      "page": "desktop-how",
+      "hit": null
+    }
+  ],
+  "signatures_before": {
+    "demo": "d1c963c7",
+    "city": "22efc291",
+    "demo_live": 1,
+    "city_live": 0
+  },
+  "story_desktop": {
+    "chat_url": "/chat?room=demo&ask=Tell+me+about+Rajwada",
+    "citizen_bubble": "Tell me about Rajwada 03:47 AM",
+    "reply_text": "Rajwada, also called the Holkar Palace, stands in Khajuri Bazaar, in the heart of Indore. Malhar Rao Holkar, who founded the Holkar dynasty, began building it in 1747. It is a seven-storey palace, with stone on the lower three floors and wood above. A renovation that began in 2017 was completed in February 2023, when the revamped palace was inaugurated.",
+    "reply_equals_places_json_story_en": true,
+    "reply_in_chat_bubble": true,
+    "understand": {
+      "ms": 1593,
+      "model": "claude-sonnet-5-5",
+      "detail": {
+        "kind": "place",
+        "is_report": false,
+        "intent": "place_story",
+        "publishable": true,
+        "place_words": "Rajwada",
+        "lang": "en",
+        "urgency": "low",
+        "place_id": "rajwada"
+      }
+    },
+    "reply_step": {
+      "ms": 0,
+      "model": null,
+      "detail": {
+        "source": "content",
+        "place_id": "rajwada",
+        "story": true
+      }
+    },
+    "voice_step": {
+      "ms": 2466,
+      "model": "eleven_v4_turbo"
+    },
+    "pin_event_made": false,
+    "from_ask_sent_ms": {
+      "filler_playing": null,
+      "reply_text": 2037,
+      "reply_audio_playing": 4629,
+      "done": 4720
+    },
+    "reply_audio_duration_s": 26.91,
+    "from_tap_ms": 5992,
+    "event_types": [
+      "fetch-start",
+      "step:understand",
+      "step:scrub",
+      "step:reply",
+      "reply",
+      "step:voice",
+      "audio",
+      "done",
+      "stream-closed"
+    ],
+    "how": {
+      "head": "Your last turn “Tell me about Rajwada” A typed message, at 03:47:51 AM. The first spoken word played at 4.44 s. understand Sort it, find the place words, write the summary 1.59 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang: en urgency: low place id: rajwada full ms: 1838 scrub Remove phone numbers and personal details 0 ms code, no model removed: 0 reply Write the reply 0 ms code, no model source: content place id: rajw",
+      "steps": [
+        "understand Sort it, find the place words, write the summary 1.59 s claude-sonnet-5-5 effort medium kind: place is report: no intent: place_story publishable: yes place words: Rajwada lang: en urgency: low place id: rajwada full ms: 1838",
+        "scrub Remove phone numbers and personal details 0 ms code, no model removed: 0",
+        "reply Write the reply 0 ms code, no model source: content place id: rajwada story: yes",
+        "voice Speak the reply 2.47 s eleven_v4_turbo chars: 355 bytes: 215292"
+      ]
+    }
+  },
+  "overflow": {
+    "desktop-map": {
+      "sw": 1440,
+      "iw": 1440
+    },
+    "desktop-chat": {
+      "sw": 1440,
+      "iw": 1440
+    },
+    "desktop-how": {
+      "sw": 1440,
+      "iw": 1440
+    }
+  },
+  "signatures_after": {
+    "demo": "d1c963c7",
+    "city": "22efc291"
+  },
+  "finished": "2026-11-26T22:17:53.167Z"
+}
