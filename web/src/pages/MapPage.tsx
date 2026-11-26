@@ -253,7 +253,9 @@ export default function MapPage() {
       const f = markers.current.get(focusId)
       if (f) {
         focused.current = focusId
-        map.flyTo({ center: [f.pin.lon, f.pin.lat], zoom: 16.2, pitch: 58, duration: 2200, essential: true })
+        // Centre the pin in the part of the map the panel does not cover, so the pin and its card both show.
+        const padding = isPhone() ? { top: 380, bottom: 80, left: 0, right: 0 } : { top: 0, bottom: 0, left: 380, right: 0 }
+        map.flyTo({ center: [f.pin.lon, f.pin.lat], zoom: 16.2, pitch: 58, padding, duration: 2200, essential: true })
         map.once('moveend', () => { if (!f.popup.isOpen()) f.marker.togglePopup() })
       }
     }
@@ -270,7 +272,7 @@ export default function MapPage() {
     map.stop()
     for (const e of markers.current.values()) if (e.popup.isOpen()) e.marker.togglePopup()
     setCaption({ en: a.name_en, hi: a.name_hi, sub: 'The old city, where Indore began' })
-    map.jumpTo({ center: [a.lon, a.lat], zoom: 16.9, pitch: 64, bearing: -48 })
+    map.jumpTo({ center: [a.lon, a.lat], zoom: 16.9, pitch: 64, bearing: -48, padding: { top: 0, bottom: 0, left: 0, right: 0 } })
     map.easeTo({ bearing: -22, duration: 3200, easing: (t) => t, essential: true })
     await sleep(3300)
     if (token !== flyToken.current) return
