@@ -1,7 +1,7 @@
 { "seed_today": "2026-11-26",
   "events": [
     {"id": "e_past", "name": "Indore Startup Night (simulated)", "place_id": "bcc", "starts_at": "2026-10-22T12:30:00.000Z", "ends_at": "2026-10-22T18:00:00.000Z", "status": "past", "simulated": true},
-    {"id": "e_next", "name": "TiE Global Summit 2026 Demo Day (simulated data)", "place_id": "bcc", "starts_at": "2026-12-14T04:30:00.000Z", "ends_at": "2026-12-14T13:30:00.000Z", "status": "next", "simulated": true}
+    {"id": "e_next", "name": "TiE Global Summit 2026 Demo Day (simulated data)", "place_id": "bcc", "starts_at": "2026-12-14T04:30:00.000Z", "ends_at": "2026-12-14T17:30:00.000Z", "status": "next", "simulated": true}
   ],
   "reports": [
     {"id": "r_s1001", "at": "2026-10-22T12:35:00.000Z", "lang": "hinglish", "text": "gate 2 ka koi board nahi hai, log samajh nahi pa rahe entry kahan se hai", "kind": "place", "place_id": "bcc-gate-2", "urgency": "low", "event_id": "e_past", "status": "closed", "simulated": true},

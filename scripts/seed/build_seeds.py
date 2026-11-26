@@ -38,7 +38,7 @@ EVENTS = [
     {"id": "e_past", "name": "Indore Startup Night (simulated)", "place_id": "bcc", "starts_at": utc(EVENT_DAY, "18:00"),
      "ends_at": utc(EVENT_DAY, "23:30"), "status": "past", "simulated": True},
     {"id": "e_next", "name": "TiE Global Summit 2026 Demo Day (simulated data)", "place_id": "bcc", "starts_at": utc("2026-12-14", "10:00"),
-     "ends_at": utc("2026-12-14", "19:00"), "status": "next", "simulated": True},
+     "ends_at": utc("2026-12-14", "23:00"), "status": "next", "simulated": True},
 ]
 
 # window = (start, end) in IST, times spread with the seed; times = fixed list. kind, place, urgency, texts as (lang, text).
