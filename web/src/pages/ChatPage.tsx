@@ -2,10 +2,11 @@
 // Hold to talk (or tap to start and tap to send), type, share a location, send an audio file. Each turn posts to
 // /api/turn and renders the NDJSON events as they arrive; a filler plays at once while a voice turn is worked on.
 // Notices from officials arrive by polling /api/thread every 3 s while the tab is visible.
+// The chat itself is <Chat>, which the tour (/tour) embeds with its own room, suggested lines and turn callbacks.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react'
 import './chat.css'
-import type { ChatMessage, Lang, PublicPin } from '../../shared/types'
-import { getThread, streamTurn } from '../lib/api'
+import type { ChatMessage, Lang, PublicPin, TurnEvent } from '../../shared/types'
+import { getThread, streamTurn, type Source } from '../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { pickFiller } from '../lib/content'
 import { DOING_AFTER, KIND_COLOR, KIND_NAME, peopleReported, STATUS_NAME } from '../lib/look'
@@ -28,7 +29,8 @@ const MAX_AUDIO = 4 * 1024 * 1024
 const now = () => new Date().toISOString()
 const rid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
-const SUGGESTIONS = [
+export interface Suggestion { text: string; lang: string }
+export const SUGGESTIONS: Suggestion[] = [
   { text: 'Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain', lang: 'hinglish' },
   { text: 'The road to the BCC parking is dark, the street lights are off', lang: 'en' },
   { text: 'पलासिया चौराहे पर बड़ा गड्ढा है, गाड़ियाँ फँस रही हैं', lang: 'hi' },
@@ -153,7 +155,26 @@ function useRecorder(onDone: (blob: Blob, seconds: number, mime: string) => void
 
 // ---- The chat ----
 
-function Chat({ room, user }: { room: string; user: string }) {
+export interface ChatProps {
+  room: string
+  user: string
+  /** The tappable example lines shown until the citizen sends something. */
+  suggestions?: Suggestion[]
+  /** Every event of every turn, as it arrives (the tour drops the pin and moves the camera from these). */
+  onTurnEvent?: (e: TurnEvent, source: Source) => void
+  /** A finished turn's trace, as /how keeps it. */
+  onTurnSaved?: (t: StoredTurn) => void
+  /** Sends a turn; defaults to POST /api/turn with the fixture fallback. */
+  send?: typeof streamTurn
+  /** The line under "Saathi" in the header while nothing is being worked on. */
+  subtitle?: string
+  /** The header's link to the live map (off where the map is already beside the chat). */
+  showMapLink?: boolean
+  /** The pin card's map link: open the live map in a new tab (default), or this instead. */
+  onPinLink?: (pin: PublicPin) => void
+}
+
+export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTurnSaved, send, subtitle, showMapLink = true, onPinLink }: ChatProps) {
   const [items, setItems] = useState<Item[]>(() => loadChat<Item>(room, user))
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -170,6 +191,8 @@ function Chat({ room, user }: { room: string; user: string }) {
   const downAt = useRef<number | null>(null)
   const threadFirst = useRef(true)
   const turns = useTurns()
+  const hooks = useRef({ onTurnEvent, onTurnSaved, send })
+  hooks.current = { onTurnEvent, onTurnSaved, send }
 
   useEffect(() => { saveChat(room, user, items.map(storable)) }, [items, room, user])
 
@@ -235,7 +258,7 @@ function Chat({ room, user }: { room: string; user: string }) {
 
     let said = input.via === 'text' ? input.text : undefined
     let pinInfo: StoredTurn['pin']
-    await streamTurn({
+    await (hooks.current.send ?? streamTurn)({
       room, user, voice,
       text: input.via === 'location' ? 'Shared my location' : input.text,
       audio: input.audio, audioName: input.audioName,
@@ -277,13 +300,16 @@ function Chat({ room, user }: { room: string; user: string }) {
           break
         case 'done':
           if (e.trace?.length) {
-            saveTurn({
+            const t: StoredTurn = {
               id: e.report_id ?? rid('turn'), at: now(), room, via: input.via, said,
               trace: e.trace, timings: e.timings, pin: pinInfo, source,
-            })
+            }
+            saveTurn(t)
+            hooks.current.onTurnSaved?.(t)
           }
           break
       }
+      hooks.current.onTurnEvent?.(e, source)
     })
     update(citizenId, (it) => (it.t === 'msg' && it.voice?.pending ? { ...it, voice: { ...it.voice, pending: false } } : it))
     setWorking(null)
@@ -379,7 +405,7 @@ function Chat({ room, user }: { room: string; user: string }) {
         <Mark size={38} />
         <div className="ch-title">
           <b>Saathi</b>
-          <span>{working ? `${working}…` : room === 'city' ? 'Indore’s city assistant' : `Reports go to the ${room} room`}</span>
+          <span>{working ? `${working}…` : subtitle ?? (room === 'city' ? 'Indore’s city assistant' : `Reports go to the ${room} room`)}</span>
         </div>
         <div className="ch-tools">
           <button type="button" className="icon-btn" aria-pressed={speaker} onClick={toggleSpeaker}
@@ -389,9 +415,11 @@ function Chat({ room, user }: { room: string; user: string }) {
           <button type="button" className="icon-btn" onClick={() => setDrawer(true)} aria-label="Under the hood" title="Under the hood">
             <Icon name="layers" />
           </button>
-          <a className="icon-btn" href={withRoom('/', room)} target="_blank" rel="noopener" aria-label="Open the live map" title="Open the live map">
-            <Icon name="map" />
-          </a>
+          {showMapLink && (
+            <a className="icon-btn" href={withRoom('/', room)} target="_blank" rel="noopener" aria-label="Open the live map" title="Open the live map">
+              <Icon name="map" />
+            </a>
+          )}
         </div>
       </header>
 
@@ -454,9 +482,15 @@ function Chat({ room, user }: { room: string; user: string }) {
                       ? <><b>{peopleReported(p.count)}</b>. Yours joined the same pin.</>
                       : <>You are the first to report this here. It is on the map now.</>}
                   </p>
-                  <a className="pc-link" href={withRoom('/', room, { pin: p.id })} target="_blank" rel="noopener">
-                    See it on the live map<Icon name="arrowOut" size={14} />
-                  </a>
+                  {onPinLink ? (
+                    <button type="button" className="pc-link as-btn" onClick={() => onPinLink(p)}>
+                      Show it on the map<Icon name="pin" size={14} />
+                    </button>
+                  ) : (
+                    <a className="pc-link" href={withRoom('/', room, { pin: p.id })} target="_blank" rel="noopener">
+                      See it on the live map<Icon name="arrowOut" size={14} />
+                    </a>
+                  )}
                 </div>
               </div>
             )
@@ -492,7 +526,7 @@ function Chat({ room, user }: { room: string; user: string }) {
 
       {!hasCitizen && !busy && !rec && (
         <div className="suggest" role="group" aria-label="Send an example report">
-          {SUGGESTIONS.map((s) => (
+          {suggestions.map((s) => (
             <button key={s.text} type="button" className="sg" lang={s.lang === 'hi' ? 'hi' : undefined}
               onClick={() => void runTurn({ via: 'text', text: s.text })}>
               <span>{s.text}</span>

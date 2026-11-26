@@ -1,12 +1,13 @@
 // `/` the live city map: MapLibre on OpenFreeMap's liberty style, tilted, raised buildings; pins from /api/map
 // (polled every 2 s while visible) by kind, merged counts, simulated pins hollow and labelled, a Rajwada-to-venue
 // fly-over, the QR code to the chat on a desktop and a Talk to Saathi button on a phone.
-import { useEffect, useMemo, useRef, useState } from 'react'
+// The map itself is <CityMap>, which the tour (/tour) embeds with its own room, pins and camera moves.
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
 import { Map as MlMap, Marker, NavigationControl, Popup, setWorkerUrl, type Offset } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './map.css'
-import { KINDS, type CityEvent, type Kind, type PublicPin } from '../../shared/types'
+import { KINDS, type CityEvent, type Kind, type MapResponse, type PublicPin } from '../../shared/types'
 import { getMap, type Source } from '../lib/api'
 import { pollVisible } from '../lib/poll'
 import { Link, useLocation, useRoom, withRoom } from '../lib/router'
@@ -80,24 +81,81 @@ function pulse(inner: HTMLDivElement) {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const isPhone = () => matchMedia('(max-width: 767px)').matches
 
-export default function MapPage() {
-  const room = useRoom()
-  const { search } = useLocation()
-  const focusId = search.get('pin')
+export type Pad = { top: number; bottom: number; left: number; right: number }
+
+/** The page's own framing: clear of the panel on the left (desktop) or on top (phone). */
+const PAGE_FRAME = (phone: boolean): Pad => (phone ? { top: 300, bottom: 120, left: 70, right: 70 } : { top: 90, bottom: 90, left: 430, right: 120 })
+const PAGE_FOCUS = (phone: boolean): Pad => (phone ? { top: 380, bottom: 80, left: 0, right: 0 } : { top: 0, bottom: 0, left: 380, right: 0 })
+
+/** Two copies of one pin (the poll's and a turn event's): the one further along wins, so a count never goes back. */
+function newer(a: PublicPin, b: PublicPin): PublicPin {
+  if (a.count !== b.count) return a.count > b.count ? a : b
+  return a.last_at >= b.last_at ? a : b
+}
+
+export interface CityMapHandle {
+  /** The Rajwada-to-venue fly-over, with its captions. */
+  flyover: () => void
+  stopFly: () => void
+  /** Ease the camera to a spot, clear of what covers the map (focusPadding). */
+  easeTo: (lat: number, lon: number, opts?: { zoom?: number; pitch?: number; bearing?: number; duration?: number }) => void
+  /** Frame every shown pin again, as on the first load. */
+  overview: () => void
+}
+
+export interface CityMapProps {
+  room: string
+  /** Fly to this pin once it is on the map (and open its card, unless openOnFocus is false); it also wins its spot. */
+  focusPinId?: string | null
+  openOnFocus?: boolean
+  hiddenKinds?: ReadonlySet<Kind>
+  /** Show the past event's pins (the memory's replay); hidden on the live map by default. */
+  showPast?: boolean
+  /** Pins known before the next poll lands (the tour's own turn events). */
+  extraPins?: PublicPin[]
+  /** Where the pins come from; defaults to /api/map with the fixture fallback. */
+  load?: (room: string) => Promise<{ data: MapResponse; source: Source }>
+  framePadding?: (phone: boolean) => Pad
+  focusPadding?: (phone: boolean) => Pad
+  /** The zoom and tilt buttons (desktop only). */
+  controls?: boolean
+  /** Framing makes the padding the map's own (MapLibre's absolutePadding), which holds under the tilt when a tall
+   *  card covers one side; the home page keeps the default. */
+  absolutePadding?: boolean
+  onData?: (d: { pins: PublicPin[]; events: CityEvent[]; source: Source }) => void
+  onFlying?: (flying: boolean) => void
+  ref?: Ref<CityMapHandle>
+}
+
+/** The map canvas, its pins and the fly-over caption. Renders into its parent, which must be positioned. */
+export function CityMap({
+  room, focusPinId = null, openOnFocus = true, hiddenKinds, showPast = false, extraPins, load,
+  framePadding = PAGE_FRAME, focusPadding = PAGE_FOCUS, controls = true, absolutePadding = false, onData, onFlying, ref,
+}: CityMapProps) {
+  const focusId = focusPinId
   const boxRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MlMap | null>(null)
   const markers = useRef(new Map<string, Entry>())
   const firstSync = useRef(true)
   const focused = useRef<string | null>(null)
   const flyToken = useRef(0)
-  const [pins, setPins] = useState<PublicPin[] | null>(null)
+  const [polled, setPolled] = useState<PublicPin[] | null>(null)
   const [events, setEvents] = useState<CityEvent[]>([])
-  const [showPast, setShowPast] = useState(false)
-  const [source, setSource] = useState<Source>()
-  const [off, setOff] = useState<Set<Kind>>(() => new Set())
   const [caption, setCaption] = useState<{ en: string; hi: string; sub: string } | null>(null)
-  const [flying, setFlying] = useState(false)
-  const [showKey, setShowKey] = useState(false)
+  const cb = useRef({ load, onData, onFlying, framePadding, focusPadding })
+  cb.current = { load, onData, onFlying, framePadding, focusPadding }
+  const off = useMemo(() => hiddenKinds ?? new Set<Kind>(), [hiddenKinds])
+
+  const setFlying = (on: boolean) => cb.current.onFlying?.(on)
+
+  // The polled pins, with any pin a turn event has already told us about.
+  const pins = useMemo(() => {
+    if (!polled) return extraPins?.length ? extraPins : null
+    if (!extraPins?.length) return polled
+    const byId = new Map(polled.map((p) => [p.id, p]))
+    for (const x of extraPins) byId.set(x.id, byId.has(x.id) ? newer(byId.get(x.id)!, x) : x)
+    return [...byId.values()]
+  }, [polled, extraPins])
 
   // Pins that would sit on top of each other are spread out, in priority order (the pin a ?pin= link asks for, then
   // live before simulated, open before assigned before closed, then the bigger count): each keeps its true spot when
@@ -150,7 +208,7 @@ export default function MapPage() {
       container: boxRef.current!, style: MAP_STYLE, center: MAP_CENTER, zoom: MAP_ZOOM, pitch: MAP_PITCH,
       bearing: -12, maxPitch: 75, attributionControl: { compact: true },
     })
-    if (!isPhone()) map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right')
+    if (controls && !isPhone()) map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right')
     map.on('style.load', () => {
       // Raised buildings from zoom 13 (the tiles carry outlines from 13; the style starts them at 14), warmed to the paper.
       try {
@@ -181,25 +239,23 @@ export default function MapPage() {
     mapRef.current = map
     const entries = markers.current
     return () => { map.remove(); entries.clear(); mapRef.current = null }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Pins, every 2 s while the tab is visible.
   useEffect(() => {
     firstSync.current = true
-    setPins(null)
+    setPolled(null)
     return pollVisible(async () => {
-      const r = await getMap(room)
-      setSource(r.source)
+      const r = await (cb.current.load ?? getMap)(room)
       setEvents(r.data.events ?? [])
-      setPins(r.data.pins)
+      setPolled(r.data.pins)
+      cb.current.onData?.({ pins: r.data.pins, events: r.data.events ?? [], source: r.source })
     }, 2000)
   }, [room])
 
   // Pins of a past event belong to the memory's replay: hidden on the live map unless asked for.
   const pastIds = useMemo(() => new Set(events.filter((e) => e.status === 'past').map((e) => e.id)), [events])
-  const isPast = (p: PublicPin) => Boolean(p.event_id && pastIds.has(p.event_id))
-  const shownPins = useMemo(() => (pins ?? []).filter((p) => showPast || !(p.event_id && pastIds.has(p.event_id))), [pins, pastIds, showPast])
-  const pastCount = (pins ?? []).filter(isPast).length
 
   // Keep the markers in step with the pins; pulse the new and the changed.
   useEffect(() => {
@@ -240,13 +296,14 @@ export default function MapPage() {
     const frame = pins.filter((p) => showPast || !(p.event_id && pastIds.has(p.event_id)))
     if (firstSync.current && frame.length > 0 && !focusId) {
       const lons = frame.map((p) => p.lon), lats = frame.map((p) => p.lat)
-      const phone = isPhone()
       map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], {
-        padding: phone ? { top: 300, bottom: 120, left: 70, right: 70 } : { top: 90, bottom: 90, left: 430, right: 120 },
+        padding: cb.current.framePadding(isPhone()),
         maxZoom: 14.2, pitch: MAP_PITCH, bearing: -12, duration: 1400, essential: true,
+        ...(absolutePadding ? { absolutePadding: true } : {}),
       })
     }
-    firstSync.current = false
+    // An empty first answer (a room still being seeded) is not the first sync: the first pins to arrive get framed.
+    if (pins.length > 0) firstSync.current = false
 
     // ?pin=<id>: fly to it once and open its card.
     if (focusId && focused.current !== focusId) {
@@ -254,13 +311,13 @@ export default function MapPage() {
       if (f) {
         focused.current = focusId
         // Centre the pin in the part of the map the panel does not cover, so the pin and its card both show.
-        const padding = isPhone() ? { top: 380, bottom: 80, left: 0, right: 0 } : { top: 0, bottom: 0, left: 380, right: 0 }
+        const padding = cb.current.focusPadding(isPhone())
         map.flyTo({ center: [f.pin.lon, f.pin.lat], zoom: 16.2, pitch: 58, padding, duration: 2200, essential: true })
-        map.once('moveend', () => { if (!f.popup.isOpen()) f.marker.togglePopup() })
+        if (openOnFocus) map.once('moveend', () => { if (!f.popup.isOpen()) f.marker.togglePopup() })
       }
     }
     spreadRef.current()
-  }, [pins, off, focusId, pastIds, showPast])
+  }, [pins, off, focusId, pastIds, showPast, openOnFocus, absolutePadding])
 
   const flyover = async () => {
     const map = mapRef.current
@@ -296,6 +353,66 @@ export default function MapPage() {
     setCaption(null)
   }
 
+  useImperativeHandle(ref, () => ({
+    flyover: () => void flyover(),
+    stopFly,
+    easeTo: (lat, lon, o = {}) => {
+      const map = mapRef.current
+      if (!map) return
+      flyToken.current++
+      setCaption(null)
+      map.easeTo({
+        center: [lon, lat], zoom: o.zoom ?? 16, pitch: o.pitch ?? 58, bearing: o.bearing ?? map.getBearing(),
+        padding: cb.current.focusPadding(isPhone()), duration: o.duration ?? 1800, essential: true,
+      })
+    },
+    overview: () => {
+      const map = mapRef.current
+      const list = [...markers.current.values()].filter((e) => !e.el.classList.contains('is-off')).map((e) => e.pin)
+      if (!map || !list.length) return
+      const lons = list.map((p) => p.lon), lats = list.map((p) => p.lat)
+      map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], {
+        padding: cb.current.framePadding(isPhone()), maxZoom: 14.2, pitch: MAP_PITCH, bearing: -12, duration: 1600, essential: true,
+        ...(absolutePadding ? { absolutePadding: true } : {}),
+      })
+    },
+  }))
+
+  return (
+    <>
+      <div ref={boxRef} className="map-canvas" />
+      {caption && (
+        <div className="fly-caption" role="status">
+          <span className="fc-hi" lang="hi">{caption.hi}</span>
+          <b>{caption.en}</b>
+          <span className="fc-sub">{caption.sub}</span>
+        </div>
+      )}
+    </>
+  )
+}
+
+export default function MapPage() {
+  const room = useRoom()
+  const { search } = useLocation()
+  const focusId = search.get('pin')
+  const mapApi = useRef<CityMapHandle>(null)
+  const [pins, setPins] = useState<PublicPin[] | null>(null)
+  const [events, setEvents] = useState<CityEvent[]>([])
+  const [showPast, setShowPast] = useState(false)
+  const [source, setSource] = useState<Source>()
+  const [off, setOff] = useState<Set<Kind>>(() => new Set())
+  const [flying, setFlying] = useState(false)
+  const [showKey, setShowKey] = useState(false)
+
+  useEffect(() => { setPins(null) }, [room])
+
+  // Pins of a past event belong to the memory's replay: hidden on the live map unless asked for.
+  const pastIds = useMemo(() => new Set(events.filter((e) => e.status === 'past').map((e) => e.id)), [events])
+  const isPast = (p: PublicPin) => Boolean(p.event_id && pastIds.has(p.event_id))
+  const shownPins = useMemo(() => (pins ?? []).filter((p) => showPast || !(p.event_id && pastIds.has(p.event_id))), [pins, pastIds, showPast])
+  const pastCount = (pins ?? []).filter(isPast).length
+
   const stats = useMemo(() => {
     const list = shownPins
     const byKind = new Map<Kind, number>()
@@ -316,10 +433,14 @@ export default function MapPage() {
 
   const chatPath = withRoom('/chat', room)
   const chatUrl = `${location.origin}/chat${room !== 'city' ? `?room=${room}` : ''}`
+  const tourPath = withRoom('/tour', 'city')
 
   return (
     <div className="map-page">
-      <div ref={boxRef} className="map-canvas" />
+      <CityMap
+        ref={mapApi} room={room} focusPinId={focusId} hiddenKinds={off} showPast={showPast} onFlying={setFlying}
+        onData={(d) => { setSource(d.source); setEvents(d.events); setPins(d.pins) }}
+      />
 
       <section className="map-panel" aria-label="The live city map">
         <header className="map-head">
@@ -356,10 +477,11 @@ export default function MapPage() {
         )}
 
         <div className="map-actions">
+          <Link className="btn primary tour-btn" href={tourPath}>Take the tour</Link>
           {flying ? (
-            <button type="button" className="btn ghost" onClick={stopFly}>Stop the fly-over</button>
+            <button type="button" className="btn ghost" onClick={() => mapApi.current?.stopFly()}>Stop the fly-over</button>
           ) : (
-            <button type="button" className="btn ghost" onClick={flyover}>Fly from Rajwada to the venue</button>
+            <button type="button" className="btn ghost" onClick={() => mapApi.current?.flyover()}>Fly from Rajwada to the venue</button>
           )}
           <button type="button" className="key-toggle" aria-expanded={showKey} onClick={() => setShowKey((v) => !v)}>
             {showKey ? 'Hide the key' : 'What the pins mean'}
@@ -375,14 +497,6 @@ export default function MapPage() {
         <SourceNote source={source} />
       </section>
 
-      {caption && (
-        <div className="fly-caption" role="status">
-          <span className="fc-hi" lang="hi">{caption.hi}</span>
-          <b>{caption.en}</b>
-          <span className="fc-sub">{caption.sub}</span>
-        </div>
-      )}
-
       <aside className="qr-card" aria-label="Talk to Saathi on your phone">
         <Qr text={chatUrl} size={124} label="QR code that opens the Saathi chat" />
         <div>
@@ -393,6 +507,7 @@ export default function MapPage() {
       </aside>
 
       <div className="phone-cta">
+        <Link className="btn ghost big tour-btn" href={tourPath}>Take the tour</Link>
         <Link className="btn primary big" href={chatPath}><Icon name="mic" size={20} />Talk to Saathi</Link>
       </div>
     </div>
