@@ -41,10 +41,10 @@ const UnderstandSchema = z.object({
   publishable: z.boolean(),
   kind: z.enum(KINDS as [Kind, ...Kind[]]),
   place_words: z.array(z.string()),
-  geocode_query: z.string(),
   lang: z.enum(['hi', 'en', 'hinglish']),
   urgency: z.enum(['low', 'normal', 'high']),
   summary_en: z.string(),
+  geocode_query: z.string(),
   summary_hi: z.string(),
   unpublishable_reason: z.string(),
 })
@@ -71,9 +71,9 @@ export interface UnderstandResult {
 }
 
 /** The fields before the summaries, available while the stream is still running. */
-export type EarlyUnderstanding = Pick<Understanding, 'is_report' | 'publishable' | 'kind' | 'place_words' | 'geocode_query' | 'lang' | 'urgency'>
+export type EarlyUnderstanding = Pick<Understanding, 'is_report' | 'publishable' | 'kind' | 'place_words' | 'lang' | 'urgency'>
 /** Everything but the Hindi summary and the refusal reason: enough to place, merge, store and show the pin. */
-export type CoreUnderstanding = EarlyUnderstanding & Pick<Understanding, 'summary_en'>
+export type CoreUnderstanding = EarlyUnderstanding & Pick<Understanding, 'summary_en' | 'geocode_query'>
 
 const EARLY_CUT = /,\s*"summary_en"\s*:/
 const CORE_CUT = /,\s*"summary_hi"\s*:/
@@ -201,8 +201,9 @@ const cleanReply = (s: string) =>
     .replace(/[*_#`"“”]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
-/** The first complete sentence of a streamed text: a terminator (. ! ? or the Devanagari danda) followed by a space. */
-const FIRST_SENTENCE = /^([\s\S]*?[.!?।])\s/
+/** The first complete sentence of a streamed text: a terminator (. ! ? or the Devanagari danda) followed by a space,
+ *  or a danda, ! or ? that ends the text so far (a full stop alone could still be a decimal point). */
+const FIRST_SENTENCE = /^([\s\S]*?[.!?।])\s|^([\s\S]*?[!?।])$/
 
 /** The spoken reply, streamed. `onFirstSentence` fires once, as soon as the first sentence is complete (or with the
  *  whole text, if it never ends one), so the voice can start while the rest is written. */
@@ -260,7 +261,7 @@ async function replyOnce(facts: ReplyFacts, signal: AbortSignal, onFirst: (sente
   stream.on('text', (_delta, snapshot) => {
     if (fired) return
     const m = FIRST_SENTENCE.exec(snapshot)
-    const s = m ? cleanReply(m[1]) : ''
+    const s = m ? cleanReply(m[1] ?? m[2] ?? '') : ''
     if (s) {
       fired = true
       onFirst(s)
