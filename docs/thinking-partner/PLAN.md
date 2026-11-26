@@ -40,8 +40,8 @@ Phases: 1 the loop (now, four lanes in parallel; gate: a voice note in the Saath
 | 28 | Speed: shorter reply, voice on the first sentence; merged only if first-audio p90 drops | S | W | API | 3 | B3 item 2c | done (merged 26 Nov) |
 | 29 | `/presenter` as the Demo Day run-sheet with health lights (spend, store, last keep-alive) | S | D | UI + API | 9 | B3 item 2e | done (merged 26 Nov, night) |
 | 30 | Honest words (synthetic test voices, the README's first screen, labelled form sentences) and `docs/DEMO-DAY.md` | M | P, F, A | Media | | B4 part A items 2 and 7 | done (merged 26 Nov, night) |
-| 31 | Gate 2 (DEMO.md G1 to G3 and 1 to 9) and gate 3 (freeze, DEMO.md G1 to G3 and 1 to 14) | S | W | verifier | 18, 19, 21 | `docs/verify/` reports pass | todo |
-| 32 | Final benchmark, screenshots, deck, video cut with the WhatsApp slot, history scan | M | A, P, W | Data + Media + Coordinator | 31 | B4 part A items 1, 3, 4, 5 | todo (wave 3) |
+| 31 | Gate 2 (DEMO.md G1 to G3 and 1 to 9) and gate 3 (freeze, DEMO.md G1 to G3 and 1 to 14) | S | W | verifier | 18, 19, 21 | `docs/verify/` reports pass | done (27 Nov: gate 2 and gate 3 PASS) |
+| 32 | Final benchmark, screenshots, deck, video cut with the WhatsApp slot, history scan | M | A, P, W | Data + Media + Coordinator | 31 | B4 part A items 1, 3, 4, 5 | done (27 Nov, night) |
 
 ## Not in scope
 

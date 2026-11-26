@@ -2,7 +2,7 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 27 Nov 2026, 03:44 IST, night run done except the fixes re-walk and the 3D lane
+Updated: 27 Nov 2026, 04:02 IST, night run complete; morning: B4 part B with the founder
 
 ## Morning summary
 
@@ -13,18 +13,16 @@ Updated: 27 Nov 2026, 03:44 IST, night run done except the fixes re-walk and the
   - B3: the judges' tour `/tour` with all six chapters, the voice guide (Rajwada and Sarafa, sourced text, "Hear its story"), the caps proven, `/presenter` as the Demo Day run-sheet with health lights, the speed work (first audio median 4.1 s).
   - B4 part A: honest words (synthetic test voices, the README's first screen, labelled form sentences), `docs/DEMO-DAY.md`, the final benchmark, screenshots, the deck (`out/deck/deck.pdf`, 14 slides, 3.8 MB), the cost figure (about 1,320 USD or ₹1,22,100 a month for an assumed 100,000 reports), the narrated video (`out/video/demo.mp4`, 2:12, also on your Desktop as `indore-saathi-demo.mp4`) with a slot card for your WhatsApp clip, the history scan (clean).
   - After the freeze, fixes only: the tour's chapter 4 on phones, `/presenter` at 390 px, the ask answer (leads with the pin to act on, no "nothing urgent", no pin ids, Hindi too), bigger story landmarks, a new turn stops the playing reply.
-- **Gates:** gate 1 PASS (docs/verify/gate1-20261126-1524-desktop-recheck.json); gate 2 PASS after its line 6 fix (docs/verify/gate2-20261126-2223.md); **gate 3 PASS, all 17 demo lines at both sizes with voice** (docs/verify/gate3-20261127-0320.md); a re-walk of the post-freeze fixes is running (docs/verify/gate3-fixes-*.md).
+- **Gates:** gate 1 PASS (docs/verify/gate1-20261126-1524-desktop-recheck.json); gate 2 PASS after its line 6 fix (docs/verify/gate2-20261126-2223.md); **gate 3 PASS, all 17 demo lines at both sizes with voice** (docs/verify/gate3-20261127-0320.md); the post-freeze fixes re-walked and PASS (docs/verify/gate3-fixes-20261127-0354.md, DECISIONS 79).
 - **Final numbers** (27 Nov, 30 synthetic-voice notes on frozen production): pin median 2.6 s (p90 3.1), first spoken word 4.1 s (p90 4.8), kind 96 percent, place, merge and publish check 100 percent, 0.0132 USD a report.
-- **Spend tonight:** Anthropic about 2.89 USD of the 6 allowed (the product's total is 4.43 of 30 until 14 Dec), ElevenLabs about 0.51 of 2 (total 1.41 of 10), fal 1.86 of 20 (mostly the 3D lane), TTS ledger 0.40 of 3. No cap was hit or raised.
-- **3D (B5):** the 3D session builds on `lane-3d`; it merges only under B5's rule (build passes, `/explore` a lazy chunk, gates still pass on a preview, both places load), else it waits for you.
+- **Spend tonight** (to about 04:05 IST): Anthropic about 2.89 USD of the 6 allowed (the product's total is 4.43 of 30 until 14 Dec), ElevenLabs about 0.51 of 2 (total 1.41 of 10), fal 1.86 of 20 (mostly the 3D lane), TTS ledger 0.40 of 3. No cap was hit or raised.
+- **3D (B5): merged** under its rule (DECISIONS 81, docs/verify/b5-merge-20261127-0400.md): `/explore` walks Rajwada and the Brilliant Convention Centre in stylised 3D (60 fps on the M4), loaded only on that page; the video now opens on B5's 15 s 3D shot (`out/video/demo.mp4`, 2:21, on your Desktop; DECISIONS 80).
 - **Deployments** were never refused: the team is on Vercel Pro (DECISIONS 73).
 - **Blocked:** nothing.
 
 ## Next
 
-1. The fixes re-walk's result.
-2. Merge `lane-3d` if it meets B5's rule; otherwise it waits for you.
-3. Morning, with you: B4 part B (below).
+1. Morning, with you: B4 part B (below), in this order: the Meta login and the WhatsApp live check (then film the phone clip), the challenge screenshot, the ElevenLabs balance, the video upload, the repo public, the form.
 
 ## Founder asks (morning, B4 part B)
 
