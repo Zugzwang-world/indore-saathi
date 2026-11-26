@@ -198,14 +198,16 @@ export default function TourPage() {
   }, [])
 
   // ---- Chapters 4 and 5 ----
+  const judgePinId = useRef<string | undefined>(undefined)
+  judgePinId.current = st.judge?.pin.id
   const onClosed = useCallback((pin: Pin) => {
     setSt((s) => ({
       ...s, closed: true,
       judge: s.judge && s.judge.pin.id === pin.id ? { ...s.judge, pin: { ...s.judge.pin, status: 'closed' } } : s.judge,
       watch: s.watch?.pin && s.watch.pin.id === pin.id ? { ...s.watch, pin: { ...s.watch.pin, status: 'closed' } } : s.watch,
     }))
-    // The judge's own thread gets "Fixed" with the photo: show it.
-    setTimeout(() => { setChatMounted(true); setChatPeek(true) }, 900)
+    // The judge's own thread gets "Fixed" with the photo: show it (only when the judge reported this pin).
+    if (judgePinId.current === pin.id) setTimeout(() => { setChatMounted(true); setChatPeek(true) }, 900)
   }, [])
   const onAccepted = useCallback(() => setSt((s) => ({ ...s, accepted: true })), [])
 
@@ -491,6 +493,14 @@ export default function TourPage() {
 
   const showChat = (chapter === 2 && (!phone || chatShown)) || chatPeek
   const staged = chapter === 4 || chapter === 5
+  // A notice that landed while the chat was hidden ("Fixed" after a close): show the newest line when it opens.
+  useEffect(() => {
+    if (!showChat) return
+    const scroll = () => { const el = document.querySelector('.tour-chat .chat-list'); if (el) el.scrollTop = el.scrollHeight }
+    const r = requestAnimationFrame(scroll)
+    const t = setTimeout(scroll, 3500) // the thread polls every 3 s
+    return () => { cancelAnimationFrame(r); clearTimeout(t) }
+  }, [showChat])
   const pin4 = st.judge?.pin ?? st.watch?.pin
   const status4 = st.closed ? 'closed' : pin4?.status
   const hideChat = () => (chapter === 2 && !chatPeek ? setChatShown(false) : setChatPeek(false))
