@@ -1,19 +1,15 @@
-// Stub on main (Coordinator, night run): the lane that owns this page replaces this file.
-// Contract: contract/README.md and web/shared/types.ts.
-import { Link, useRoom, withRoom } from '../lib/router'
-import { Mark } from '../components/bits'
+// `/memory?room=` the city remembers (B2 item 2): the replay of the past event, then the plan for the next one, with
+// Accept. The view lives in components/memory/ so the tour's chapter 5 can embed it.
+import { useRoom } from '../lib/router'
+import { MemoryView } from '../components/memory/MemoryView'
+import { PageBar } from '../components/officials/PageBar'
 
 export default function MemoryPage() {
   const room = useRoom()
   return (
-    <main className="not-found">
-      <Mark size={44} />
-      <h1>The city remembers is being built</h1>
-      <p>Meanwhile, the live map and the Saathi chat work.</p>
-      <nav>
-        <Link className="link" href={withRoom('/', room)}>Live map</Link>
-        <Link className="link" href={withRoom('/chat', room)}>Saathi chat</Link>
-      </nav>
-    </main>
+    <div className="page-fill">
+      <PageBar title="The city remembers" room={room} path="/memory" />
+      <MemoryView key={room} room={room} />
+    </div>
   )
 }
