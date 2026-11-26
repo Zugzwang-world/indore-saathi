@@ -17,29 +17,33 @@ interface Props {
   pin: QPin
   mode?: Source
   readOnly: boolean
-  onAction: (pin: Pin, action: 'assign' | 'close', notified: number) => void
+  onAction: (pin: Pin, result: ActionResult) => void
+  /** The last action's outcome on this pin. Kept by the view, so it survives the card moving to the closed list. */
+  result?: ActionResult
   onBack?: () => void
   backLabel?: string
 }
+
+export interface ActionResult { action: 'assign' | 'close'; notified: number; sample: boolean }
 
 interface Picked { dataUrl: string; bytes: number; w: number; h: number; sample: boolean; drawn?: boolean }
 
 const told = (n: number) => (n === 0 ? 'No live reporters to tell: these reports are simulated.' : n === 1 ? 'Told the 1 person who reported it, in their language.' : `Told the ${n} people who reported it, each in their language.`)
 
-export function PinDetail({ room, pin, mode, readOnly, onAction, onBack, backLabel = 'Back to the queue' }: Props) {
+export function PinDetail({ room, pin, mode, readOnly, onAction, result, onBack, backLabel = 'Back to the queue' }: Props) {
   const [team, setTeam] = useState<Team>((pin.assigned_to as Team) ?? DEFAULT_TEAM[pin.kind])
   const [photo, setPhoto] = useState<Picked>()
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState<'assign' | 'close' | 'photo'>()
   const [error, setError] = useState<string>()
-  const [done, setDone] = useState<{ action: 'assign' | 'close'; notified: number }>()
-  const [sampleClosed, setSampleClosed] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const done = result
+  const sampleClosed = result?.action === 'close' && result.sample
 
   // A different pin starts clean.
   useEffect(() => {
     setTeam((pin.assigned_to as Team) ?? DEFAULT_TEAM[pin.kind])
-    setPhoto(undefined); setNote(''); setError(undefined); setDone(undefined); setSampleClosed(false)
+    setPhoto(undefined); setNote(''); setError(undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pin.id])
 
@@ -54,9 +58,9 @@ export function PinDetail({ room, pin, mode, readOnly, onAction, onBack, backLab
         mode,
       )
       const res: ActionResponse = r.data
-      setDone({ action, notified: res.notified })
-      if (action === 'close') { setSampleClosed(Boolean(photo?.sample)); setPhoto(undefined); setNote('') }
-      onAction(res.pin, action, res.notified)
+      const sample = action === 'close' && Boolean(photo?.sample)
+      if (action === 'close') { setPhoto(undefined); setNote('') }
+      onAction(res.pin, { action, notified: res.notified, sample })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'That did not go through. Try again.')
     } finally {
@@ -103,6 +107,13 @@ export function PinDetail({ room, pin, mode, readOnly, onAction, onBack, backLab
         </p>
       </header>
 
+      {done && (
+        <p className="pd-done" role="status">
+          <Icon name="check" size={16} />
+          <span>{done.action === 'close' ? 'Closed as fixed. ' : 'Assigned. '}{told(done.notified)}</span>
+        </p>
+      )}
+
       {(pin.assigned_to || closed) && (
         <div className="pd-state">
           {pin.assigned_to && <p><Icon name="check" size={15} />Assigned to <b>{pin.assigned_to}</b>{pin.assigned_at ? ` at ${istWhen(pin.assigned_at)}` : ''}</p>}
@@ -115,8 +126,6 @@ export function PinDetail({ room, pin, mode, readOnly, onAction, onBack, backLab
           )}
         </div>
       )}
-
-      {done && <p className="pd-done" role="status">{told(done.notified)}</p>}
 
       {readOnly ? (
         <div className="pd-ro">

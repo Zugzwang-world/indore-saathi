@@ -13,7 +13,7 @@ import { Link, withRoom } from '../../lib/router'
 import { KindIcon, SourceNote } from '../bits'
 import { PlanCard } from '../memory/PlanCard'
 import { AskBox } from './AskBox'
-import { PinDetail, type QPin } from './PinDetail'
+import { PinDetail, type ActionResult, type QPin } from './PinDetail'
 import { RoomMap, type MapMark } from './RoomMap'
 import './officials.css'
 
@@ -83,12 +83,30 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
 
   const select = useCallback((id: string | null) => { picked.current = true; setSelected(id) }, [])
 
-  const onAction = (pin: Pin, action: 'assign' | 'close', notified: number) => {
+  // Each pin's last action outcome ("Told the N people..."), kept here so it survives the card moving lists.
+  const [results, setResults] = useState<Record<string, ActionResult>>({})
+  const followCard = useRef<string | null>(null)
+
+  const onAction = (pin: Pin, result: ActionResult) => {
+    setResults((r) => ({ ...r, [pin.id]: result }))
     setPins((list) => (list ?? []).map((p) => (p.id === pin.id ? { ...p, ...pin, reports: p.reports } : p)))
-    if (action === 'close') onClosed?.(pin, notified)
+    // Stacked, a closed card moves down to "Closed in the last 24 hours": follow it, so the confirmation and the
+    // photo stay in view. Wide, the detail stays in the drawer where it was.
+    if (result.action === 'close' && !wide) followCard.current = pin.id
+    if (result.action === 'close') onClosed?.(pin, result.notified)
     // Pick up the server's new order and counts.
     getQueue(room).then((r) => { setPins(r.data.pins); setSource(r.source) }, () => {})
   }
+
+  useEffect(() => {
+    const id = followCard.current
+    if (!id || !pins) return
+    const el = rootRef.current?.querySelector(`[data-pin="${id}"]`)
+    if (!el) return
+    followCard.current = null
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
+    requestAnimationFrame(() => el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }))
+  }, [pins])
 
   const onPlan = (plan: Plan) => setMemory((m) => (m ? { ...m, data: { ...m.data, plan } } : m))
 
@@ -108,7 +126,7 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
   const card = (p: QPin) => {
     const sel = p.id === selected
     return (
-      <li key={p.id} className={`qc-li${sel ? ' sel' : ''}`}>
+      <li key={p.id} className={`qc-li${sel ? ' sel' : ''}`} data-pin={p.id}>
         <button type="button" className="qc" aria-pressed={sel} onClick={() => select(sel && !wide ? null : p.id)}
           style={{ ['--k' as string]: KIND_COLOR[p.kind] }}>
           <span className={`qc-glyph${p.simulated ? ' sim' : ''}`}><KindIcon kind={p.kind} size={16} /></span>
@@ -128,7 +146,7 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
         </button>
         {sel && !wide && current && (
           <div className="qc-detail">
-            <PinDetail room={room} pin={current} mode={source} readOnly={readOnly} onAction={onAction} />
+            <PinDetail room={room} pin={current} mode={source} readOnly={readOnly} onAction={onAction} result={results[current.id]} />
           </div>
         )}
       </li>
@@ -179,7 +197,7 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
             {current && (
               <aside className="ov-drawer" style={{ width: DRAWER_W }}>
                 <PinDetail room={room} pin={current} mode={source} readOnly={readOnly} onAction={onAction}
-                  onBack={() => select(null)} backLabel="Close the details" />
+                  result={results[current.id]} onBack={() => select(null)} backLabel="Close the details" />
               </aside>
             )}
           </div>

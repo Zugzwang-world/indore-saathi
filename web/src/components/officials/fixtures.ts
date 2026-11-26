@@ -251,7 +251,7 @@ export async function fixtureAsk(room: string, question: string): Promise<AskRes
   const others = near.filter((p) => !urgent.includes(p))
   return {
     answer: urgent.length
-      ? `${urgent.length} urgent pins near the venue. ${lines.join('. ')}.${others.length ? ` Also open: ${others.map((p) => `${p.summary.toLowerCase()} (${p.count})`).join(', ')}.` : ''}`
+      ? `${urgent.length} urgent pins near the venue:\n${lines.map((l) => `- ${l}`).join('\n')}${others.length ? `\nAlso open: ${others.map((p) => `${p.summary.toLowerCase()} (${p.count})`).join(', ')}.` : ''}`
       : near.length ? `Nothing urgent near the venue. Open: ${near.map((p) => `${p.summary} (${p.count})`).join(', ')}.` : 'Nothing is open near the venue.',
     trace: trace(4480, 1 + urgent.length),
     tool_calls: [
