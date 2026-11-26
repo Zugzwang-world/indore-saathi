@@ -7,7 +7,7 @@
 // Every call is recorded in the outbox (`_wa/outbox:<id>`); in dry-run it is recorded instead of sent, and downloads
 // are stubbed: audio returns test note n01's MP3, an image a small sample PNG.
 import { readFile } from 'node:fs/promises'
-import { dryRun, GRAPH, GRAPH_VERSION, phoneNumberId, phonePath, token } from './config.js'
+import { dryRun, GRAPH, GRAPH_VERSION, phoneNumberId, phonePath, token, USER_AGENT } from './config.js'
 import { recordOutbox, type OutboxRow } from './db.js'
 
 /** Who a message goes to: the number when Meta gave it; else the business-scoped user id (sent as `recipient`). */
@@ -55,7 +55,7 @@ async function call(o: {
   try {
     const r = await fetch(`${GRAPH}/${GRAPH_VERSION}${o.endpoint}`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${token()}`, ...(o.json ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { Authorization: `Bearer ${token()}`, 'User-Agent': USER_AGENT, ...(o.json ? { 'Content-Type': 'application/json' } : {}) },
       body: o.body(),
     })
     const text = await r.text()
@@ -144,7 +144,7 @@ export async function downloadMedia(mediaId: string, kind: 'audio' | 'image', mi
     if (kind === 'audio') return { bytes: new Uint8Array(await readFile(N01)), mime: 'audio/mpeg', stub: true }
     return { bytes: new Uint8Array(Buffer.from(SAMPLE_PNG, 'base64')), mime: 'image/png', stub: true }
   }
-  const auth = { Authorization: `Bearer ${token()}` }
+  const auth = { Authorization: `Bearer ${token()}`, 'User-Agent': USER_AGENT }
   const pid = phoneNumberId()
   const meta = await fetch(`${GRAPH}/${GRAPH_VERSION}/${encodeURIComponent(mediaId)}${pid ? `?phone_number_id=${encodeURIComponent(pid)}` : ''}`, { headers: auth })
   if (!meta.ok) throw new Error(`media url ${meta.status}: ${(await meta.text()).slice(0, 200)}`)

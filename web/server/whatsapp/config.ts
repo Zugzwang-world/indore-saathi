@@ -5,11 +5,13 @@ import { createHash } from 'node:crypto'
 export const GRAPH = 'https://graph.facebook.com'
 export const GRAPH_VERSION = (process.env.WHATSAPP_GRAPH_VERSION || 'v27.0').trim()
 
-/** Dry-run: no WHATSAPP_TOKEN, or WHATSAPP_DRY_RUN=1. Every outbound call is recorded in `_wa/outbox:<id>` instead of
- *  sent, and media downloads are stubbed (audio returns test note n01). */
+/** Dry-run: no WHATSAPP_TOKEN or WHATSAPP_PHONE_NUMBER_ID, or WHATSAPP_DRY_RUN=1. Every outbound call is recorded in
+ *  `_wa/outbox:<id>` instead of sent, and media downloads are stubbed (audio returns test note n01). */
 export function dryRun(): boolean {
-  return !process.env.WHATSAPP_TOKEN || process.env.WHATSAPP_DRY_RUN === '1'
+  return !token() || !phoneNumberId() || process.env.WHATSAPP_DRY_RUN === '1'
 }
+/** A generic client name on every Meta request (no personal details). */
+export const USER_AGENT = 'IndoreSaathi/0.1 (hackathon prototype)'
 export function token(): string {
   return (process.env.WHATSAPP_TOKEN ?? '').trim()
 }
