@@ -246,6 +246,8 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     if (busyRef.current) return
     busyRef.current = true
     setBusy(true)
+    // A new turn cuts the last spoken reply short, so this turn's filler plays at once instead of queueing behind it.
+    stopAll()
     unlockAudio()
     const loc = input.loc ?? attached ?? undefined
     setAttached(null)

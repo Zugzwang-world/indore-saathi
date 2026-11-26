@@ -249,3 +249,14 @@
 
 .stage-wait { height: 100%; min-height: 240px; display: grid; place-items: center; padding: 24px; text-align: center; color: #3f4757; }
 .stage-wait p { max-width: 46ch; display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.5; }
+
+/* Chapter 4 on a phone: the dashboard stacks (map, then the queue), so its map stays as a strip at the top while the
+   queue scrolls under it; Assign and Close are then seen on the pin (a clock, a tick). The judge's card scrolls to
+   just under the strip. */
+@media (max-width: 767px) {
+  .tour-stage .ov.narrow .ov-mapwrap {
+    position: sticky; top: 0; z-index: 3; height: max(180px, 24dvh); min-height: 0; max-height: none;
+    background: var(--paper); box-shadow: 0 8px 14px -12px rgba(29, 36, 51, 0.45);
+  }
+  .tour-stage .ov.narrow .qc-li { scroll-margin-top: calc(max(180px, 24dvh) + 10px); }
+}

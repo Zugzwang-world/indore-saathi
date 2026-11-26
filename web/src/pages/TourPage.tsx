@@ -523,7 +523,7 @@ export default function TourPage() {
         nextMain={status4 === 'closed'} restart={restart}
         hint={!pin4 ? <>Pick a pin in the queue, press <b>Assign</b>, then close it with <b>Use sample photo</b>.</>
           : status4 === 'open' ? <>{st.judge ? 'Your' : 'The merged'} pin is selected{phone ? ' below the map' : ''}. Press <b>Assign</b> to send it to a team.</>
-          : status4 === 'assigned' ? <>Assigned: the pin shows a clock on the map. Now close it: <b>Use sample photo</b>, then <b>Close as fixed</b>.</>
+          : status4 === 'assigned' ? <>Assigned: the pin shows a clock on the map{phone ? ' above' : ''}. Now close it: <b>Use sample photo</b>, then <b>Close as fixed</b>.</>
           : <>Closed. {st.judge ? 'Your own chat' : 'Each reporter’s chat'} shows <b>Fixed</b> with the photo, which never goes on the public map. Then ask: <b>What is urgent near the venue?</b></>}>
         {notReady ?? <OfficialsView key={`ov-${gen}`} room={room} focusPinId={pin4?.id} onClosed={onClosed} compact />}
       </StageBar>

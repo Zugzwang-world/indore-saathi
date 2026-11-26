@@ -209,14 +209,21 @@
 /* ---- The voice guide's landmarks and "Hear its story" (B3 item 2a) ---- */
 /* Above simulated pins (z 100 to 399), below live ones (500 and up), so a live report stays on top. */
 .story-mark { z-index: 450 !important; }
+/* The button is the 44 px tap target; the pill inside it is what shows. */
 .sm-btn {
-  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 7px; border-radius: 999px; cursor: pointer;
-  border: 1.5px solid #2c7a7b; background: rgba(255, 255, 255, 0.94); color: #1f5d5e;
-  font: inherit; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap;
-  box-shadow: 0 1px 4px rgba(29, 36, 51, 0.2);
+  display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 4px;
+  border: 0; background: none; cursor: pointer; font: inherit;
 }
-.sm-btn:hover { background: #fff; }
-.far .sm-btn span { display: none; }
+.sm-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 9px; border-radius: 999px;
+  border: 1.5px solid #2c7a7b; background: rgba(255, 255, 255, 0.96); color: #1f5d5e;
+  font-size: 12.5px; font-weight: 700; line-height: 18px; white-space: nowrap;
+  box-shadow: 0 1px 5px rgba(29, 36, 51, 0.25);
+}
+.sm-pill svg { width: 17px; height: 17px; }
+.sm-btn:hover .sm-pill { background: #fff; }
+.far .sm-name { display: none; }
+.far .sm-pill { padding: 6px; }
 .pp-story {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-top: 6px; min-height: 38px; padding: 0 14px;
   border: 0; border-radius: 999px; background: #2c7a7b; color: #fff; cursor: pointer;
