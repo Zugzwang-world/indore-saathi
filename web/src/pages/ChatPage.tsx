@@ -20,6 +20,8 @@ import { TraceTimeline } from '../components/Trace'
 type Loc = { lat: number; lon: number }
 type Item =
   | { t: 'msg'; id: string; at: string; from: 'citizen' | 'saathi' | 'official'; text: string; lang?: Lang; audio?: string; loc?: Loc
+      /** An official's close photo (ChatMessage.image_url): the proof it was fixed, in the reporter's own thread. */
+      image?: string
       voice?: { seconds?: number; name?: string; url?: string; pending?: boolean } }
   | { t: 'pin'; id: string; at: string; pin: PublicPin; merged: boolean }
   | { t: 'askpin'; id: string; at: string; text: string }
@@ -42,6 +44,7 @@ function fromMessage(m: ChatMessage): Item {
   return {
     t: 'msg', id: m.id, at: m.at, from: m.from, text: m.text, lang: m.lang,
     audio: m.audio_url && !m.audio_url.startsWith('data:') ? m.audio_url : undefined,
+    image: m.from === 'official' && m.image_url ? m.image_url : undefined,
   }
 }
 
@@ -50,6 +53,7 @@ function storable(it: Item): Item {
   if (it.t !== 'msg') return it
   const out = { ...it }
   if (out.audio?.startsWith('data:')) delete out.audio
+  if (out.image?.startsWith('data:')) delete out.image
   if (out.voice) out.voice = { ...out.voice, url: undefined, pending: false }
   return out
 }
@@ -439,6 +443,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
               <div key={it.id} className={`row ${it.from}`}>
                 <div className={`bubble ${it.from}`}>
                   {it.from === 'official' && <p className="from-line">City team</p>}
+                  {it.image && <img className="bubble-img" src={it.image} alt="The city team’s photo of the fix" loading="lazy" />}
                   {it.voice && (
                     <div className="voice-note">
                       {it.voice.url ? (
