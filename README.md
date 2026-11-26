@@ -4,12 +4,18 @@ Written ahead of the build in phase 1 from BRIEF.md, DEMO.md and contract/README
 and fix what the build does not show. Seeded data is called simulated wherever it is mentioned. -->
 # Indore Saathi
 
-Indore Saathi is one voice assistant for every citizen of Indore. People report problems by voice or text in Hindi, English or Hinglish, and the reports become a live map that citizens and officials share. Officials close the loop on the map, and the city remembers what happened so it can plan the next event.
+**One voice assistant for every citizen of Indore.** People report problems by voice or text in Hindi, English or Hinglish, and the reports become a live map that citizens and officials share. Officials close the loop on the map, and the city remembers what happened so it can plan the next event before it starts. Built for Build 2036 (Hack2skill, the 11th TiE Global Summit 2026, Indore), challenge The Rise of New India, team Indore 2036, solo.
 
-- **Live prototype (no login):** https://indore-saathi.vercel.app
-- **Judges' tour, six guided steps:** https://indore-saathi.vercel.app/tour
-- **Demo video:** {{VIDEO_URL}}
-- **Built for:** Build 2036 (Hack2skill, the 11th TiE Global Summit 2026, Indore), challenge The Rise of New India, team Indore 2036, solo.
+- **Problem.** Cities are putting complaint bots on WhatsApp (Indore's city corporation announced one in July 2026), and every report goes into a private one-to-one chat. Citizens cannot see what others reported or whether it was fixed, officials get a pile of messages instead of a picture, and nothing carries over to the next event.
+- **Fit with The Rise of New India.** The challenge, in our paraphrase of the organisers' text (the exact wording is still to confirm), is: Practical innovation for fast-growing regional hubs, starting with Indore and Madhya Pradesh, across civic governance and clean urban infrastructure. Indore Saathi is built for Indore itself: a report becomes a pin that an official assigns and closes, every reporter is told, and the memory plans the next event from stored reports.
+- **Architecture, in one sentence.** One assistant core takes each turn, a voice note or text, through fixed steps, where Claude Sonnet 5.5 and ElevenLabs do the AI steps (hear, sort, word the reply, speak) and plain code does everything that must be exact (scrub, place, merge, count), with the browser chat and WhatsApp as thin adapters in front, one Supabase table behind, and Vercel Functions in Mumbai running it (the full diagram is below).
+- **Working proof.** It is live and needs no login: the guided judges' tour walks the whole loop in your own sandbox, and the live map and the Saathi chat are the product itself. On 26 Nov 2026 we ran 30 labelled test notes in Hindi, English and Hinglish against the live site (the audio is synthetic, so these numbers are a best case, see [the benchmark](#the-benchmark)): 96 percent were sorted into the right kind, the pin appeared a median 2.8 s after the note arrived, and the spoken reply started a median 5.1 s after it, at 0.0099 USD a report.
+
+**Try it, no login:**
+
+- The judges' tour, six guided steps: https://indore-saathi.vercel.app/tour
+- The live shared map: https://indore-saathi.vercel.app/
+- Talk to Saathi (hold to talk, or type): https://indore-saathi.vercel.app/chat
 
 ## The problem
 
@@ -35,7 +41,7 @@ A GitHub search on 26 November 2026 also found about 4,800 repositories updated 
 
 ## Fit with The Rise of New India
 
-The challenge, as paraphrased from the organisers' text (the exact wording is still to confirm): practical innovation for fast-growing regional hubs, starting with Indore and Madhya Pradesh, across civic governance and clean urban infrastructure.
+The challenge, in our paraphrase of the organisers' text (the exact wording is still to confirm), is: Practical innovation for fast-growing regional hubs, starting with Indore and Madhya Pradesh, across civic governance and clean urban infrastructure.
 
 | The challenge asks for | What Indore Saathi does | Where to see it |
 | --- | --- | --- |
@@ -87,7 +93,8 @@ flowchart LR
     S --> P["Place<br/>our list, shared pin,<br/>cached Nominatim"]
     P --> M["Merge<br/>same kind, near, recent"]
     M --> ST["Store"]
-    ST --> R["Reply<br/>Claude Sonnet 5.5, low"]
+    U -. "one sentence, two variants,<br/>written ahead" .-> R
+    ST --> R["Reply, one sentence<br/>Claude Sonnet 5.5, low"]
     R --> V["Voice<br/>ElevenLabs Eleven v4 Turbo"]
     classDef ai fill:#fdecec,stroke:#d90000
     classDef code fill:#ededed,stroke:#8c8c8c
@@ -95,7 +102,7 @@ flowchart LR
     class S,P,M,ST code
 ```
 
-The pin appears on the map as soon as the store step finishes; the spoken reply follows. A message that is not a report (a question, a greeting) skips place, merge and store and gets a reply. A report that is not publishable (abuse, spam, personal details that cannot be scrubbed) is not stored, and the reply says why.
+The pin appears on the map as soon as the store step finishes; the spoken reply follows. The reply is one short sentence, written ahead in two variants (a new pin, or merged with a count) while the report is being understood: code picks the right one and fills in the count it counted, so the voice can start the moment the pin is stored. A message that is not a report (a question, a greeting) skips place, merge and store and gets a reply. A report that is not publishable (abuse, spam, personal details that cannot be scrubbed) is not stored, and the reply says why.
 
 ### Models and effort
 
@@ -103,12 +110,12 @@ The pin appears on the map as soon as the store step finishes; the spoken reply 
 | --- | --- | --- | --- |
 | Transcribe | ElevenLabs `scribe_v3` | language detected | Hindi is supported; takes WhatsApp and browser audio as they are |
 | Understand: sort, place words, summary, publishable check | `claude-sonnet-5-5` | medium, structured output | The pin appearing fast is the opening moment |
-| Reply, spoken | `claude-sonnet-5-5` | low | Time to first audio |
+| Reply, spoken | `claude-sonnet-5-5` | low; one short sentence, two variants written ahead beside Understand, code picks one and fills in the count | Time to first audio |
 | Voice, live | ElevenLabs `eleven_v4_turbo` | one library voice | The low-latency model of the v4 family |
 | Fillers and other pre-made lines | ElevenLabs `eleven_v4` | same voice | Made once, played while the reply is prepared |
 | The memory's plan wording, an official's question | `claude-sonnet-5-5` | high | Depth matters more than speed |
 
-Claude is called through the Anthropic SDK with server-side refusal fallbacks on, and the code checks `stop_reason` before reading an answer. Spend is capped per provider per day and in total; at a cap a typed report still makes a pin through a keyword sorter, and the reply says that today's demo budget is used.
+The functions run in Mumbai (`bom1`), in the same region as the Supabase project (`ap-south-1`), which is why moving them there made both the time to pin and the time to first audio shorter. Claude is called through the Anthropic SDK with server-side refusal fallbacks on, and the code checks `stop_reason` before reading an answer. Spend is capped per provider per day and in total; at a cap a typed report still makes a pin through a keyword sorter, and the reply says that today's demo budget is used.
 
 ### What is code and what is AI
 
@@ -157,6 +164,8 @@ The full path, 14 lines each saying what must be visible, is in [docs/thinking-p
 
 `uv run scripts/bench/run.py` posts a fixed set of 30 labelled test notes (of which 12 are in Hindi, the rest English and Hinglish, each with spoken audio) to the live site and writes the results to `web/content/numbers.json`, the one source of every number in this README, the deck, the form and the video. Last run: 26 Nov 2026.
 
+**The test voices are synthetic.** The audio of the 30 test notes is made with ElevenLabs voices, and the speech-to-text step that transcribes it is ElevenLabs Scribe: the same vendor on both sides. Clean synthetic speech is easier for a transcription model than a real person on a noisy street, so the transcription and every number that depends on it are a best case, not a forecast for a city. The timings are real: each note goes through the live site, the real models and the real network.
+
 | Measure | Result |
 | --- | --- |
 | Time to pin (from the request's arrival to the pin event), median | 2.8 s |
@@ -174,6 +183,7 @@ The seed data behind the demo, all simulated: 52 Indore places, 128 background r
 ## Honest notes
 
 - **The background data is simulated.** Seeded reports carry `simulated: true`, are drawn hollow on the map and are labelled so. Live reports come from the builder and people invited to try it. Nothing personal is on the map: no names, no phone numbers, and a citizen's photo is shown to officials only.
+- **The test voices are synthetic, so the transcription numbers are a best case.** The audio of the 30 test notes is made with ElevenLabs voices and transcribed by ElevenLabs Scribe, the same vendor. A real person on a real street will be harder to transcribe.
 - **The benchmark is small and written by the builder.** The test notes are our own, in three languages. The numbers show how the system does on them, not how it would do across a city.
 - **The store is a borrowed table.** The Supabase free plan allows two projects and the builder's account already runs three, so the live map keeps its data in one table (`shared_state`) in an existing project. The key stays on the server, and a daily keep-alive keeps the project awake.
 - **WhatsApp runs on Meta's test number.** It works for numbers added by hand, so judges use the Saathi chat in the browser, which is our own design and talks to the same assistant core. In the demo video, WhatsApp runs on the builder's phone.
@@ -218,6 +228,7 @@ uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --content d
 | `contract/` | The architecture rules and the routes, in words |
 | `docs/deck/` | The deck on the organisers' template, and the sources of this README and the form |
 | `docs/video/` | The edit list of the demo video |
+| `docs/DEMO-DAY.md` | The runbook for the in-person Demo Day: the presenter's steps, the spoken script, and what to do when the network, WhatsApp or the spend cap fails |
 | `docs/thinking-partner/` | The brief, the plan, the decisions log, the demo path and the research behind them |
 
 ## Built with Claude Code

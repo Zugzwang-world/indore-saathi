@@ -151,7 +151,7 @@ slides:
       - {type: box, at: [4.6, 1.76, 1.85, 0.22], text: "Code steps", size: 8, bold: true, color: "616161"}
       - {type: box, at: [2.55, 2.02, 1.95, 0.5], text: "Transcribe: ElevenLabs Scribe v3", fill: "FDECEC", line: "D90000", size: 7.5}
       - {type: box, at: [2.55, 2.58, 1.95, 0.5], text: "Understand: Claude Sonnet 5.5, medium effort", fill: "FDECEC", line: "D90000", size: 7.5}
-      - {type: box, at: [2.55, 3.14, 1.95, 0.5], text: "Reply: Claude Sonnet 5.5, low effort", fill: "FDECEC", line: "D90000", size: 7.5}
+      - {type: box, at: [2.55, 3.14, 1.95, 0.5], text: "Reply: one sentence written ahead, Claude Sonnet 5.5, low", fill: "FDECEC", line: "D90000", size: 7.5}
       - {type: box, at: [2.55, 3.7, 1.95, 0.5], text: "Voice: ElevenLabs Eleven v4 Turbo", fill: "FDECEC", line: "D90000", size: 7.5}
       - {type: box, at: [4.6, 2.02, 1.85, 0.5], text: "Scrub: phone numbers, emails removed", fill: "EDEDED", line: "8C8C8C", size: 8}
       - {type: box, at: [4.6, 2.58, 1.85, 0.5], text: "Place: our list, shared pin, cached Nominatim", fill: "EDEDED", line: "8C8C8C", size: 8}
@@ -166,7 +166,7 @@ slides:
       - {type: arrow, from: [6.57, 2.15], to: [6.88, 2.15]}
       - {type: arrow, from: [6.57, 3.27], to: [6.88, 3.27]}
       - {type: arrow, from: [6.57, 4.29], to: [6.88, 4.29]}
-      - {type: box, at: [0.35, 4.78, 9.3, 0.46], text: "Hosting: React, Vite and TypeScript app and Vercel Functions for /api. Every report keeps a trace of each step's name, model, effort and milliseconds.", fill: "F6F6F6", line: "BFBFBF", size: 8}
+      - {type: box, at: [0.35, 4.78, 9.3, 0.46], text: "Hosting: React, Vite and TypeScript app; Vercel Functions for /api, running in Mumbai next to the store. Every report keeps a trace of each step's name, model, effort and milliseconds.", fill: "F6F6F6", line: "BFBFBF", size: 8}
     notes: "One assistant core behind channel adapters; the demo works with WhatsApp off. Merging is code; every memory number is counted in code and the wording is checked."
 
   # 8. Technologies
@@ -185,7 +185,7 @@ slides:
         size: 11
         lines:
           - "# App and store"
-          - "- React, Vite and TypeScript; Vercel Functions for the API; a daily keep-alive on Vercel Schedules."
+          - "- React, Vite and TypeScript; Vercel Functions for the API, running in Mumbai beside the Supabase project; a daily keep-alive on Vercel Schedules."
           - "- One Supabase Postgres table behind our own API; the key never reaches the browser."
           - "# Channels"
           - "- The Saathi chat in the browser; WhatsApp through Meta's Cloud API (test number), both on the same assistant core."
@@ -215,15 +215,16 @@ slides:
       - {src: out/shots/snap-tour.png, at: [6.6, 3.5, 3.0, 1.85], caption: "The judges' tour"}
 
   # 11. Prototype Performance report / Benchmarking
+  # The test voices are synthetic (B4 item 2): said on this slide. The real-voice rows appear only when REAL_N is in numbers.json.
   - base: 11
     table:
       at: [0.4, 1.45, 9.2]
       col_w: [3.6, 5.6]
-      row_h: 0.27
-      size: 9
+      row_h: 0.25
+      size: 8.5
       rows:
         - ["Measure", "Result"]
-        - ["Test notes", "{{BENCH_N}} labelled notes ({{HINDI_NOTES_N}} in Hindi), run on the live site on {{BENCH_DATE}}"]
+        - ["Test notes", "{{BENCH_N}} labelled notes ({{HINDI_NOTES_N}} in Hindi) with synthetic voices, run through the live site on {{BENCH_DATE}}"]
         - ["Time to pin, median and 90th percentile", "{{TIME_TO_PIN_MEDIAN_S}} s and {{TIME_TO_PIN_P90_S}} s"]
         - ["Time to first audio, median and 90th percentile", "{{TIME_TO_FIRST_AUDIO_MEDIAN_S}} s and {{TIME_TO_FIRST_AUDIO_P90_S}} s"]
         - ["Sorted into the right kind", "{{SORT_ACCURACY_PCT}} percent"]
@@ -231,9 +232,17 @@ slides:
         - ["Merged with the right pin", "{{MERGE_ACCURACY_PCT}} percent"]
         - ["Right decision to publish or hold", "{{PUBLISH_CHECK_PCT}} percent"]
         - ["Cost per report", "{{COST_PER_REPORT_USD}} USD"]
-        - ["Seed data, all simulated", "{{PLACES_N}} places; {{SEED_REPORTS_N}} city reports; {{LAST_EVENT_REPORTS_N}} at the last event, {{FOOD_COURT_GARBAGE_AFTER_22_N}} of them garbage at the food court after 22:00"]
+        - when: REAL_N
+          cells: ["Real voices, run apart (never pooled with the above)", "{{REAL_N}} notes recorded on a phone: {{REAL_SORT_ACCURACY_PCT}} percent sorted right{{#REAL_PLACE_ACCURACY_PCT}}, {{REAL_PLACE_ACCURACY_PCT}} percent placed{{/REAL_PLACE_ACCURACY_PCT}}{{#REAL_TIME_TO_PIN_MEDIAN_S}}, {{REAL_TIME_TO_PIN_MEDIAN_S}} s median to a pin{{/REAL_TIME_TO_PIN_MEDIAN_S}}{{#REAL_TIME_TO_FIRST_AUDIO_MEDIAN_S}}, {{REAL_TIME_TO_FIRST_AUDIO_MEDIAN_S}} s to first audio{{/REAL_TIME_TO_FIRST_AUDIO_MEDIAN_S}}"]
     boxes:
-      - {at: [0.4, 5.1, 9.2, 0.3], size: 8, lines: ["Run with scripts/bench/run.py against the live site; every number here is read from web/content/numbers.json."]}
+      - at: [0.4, 4.63, 9.2, 0.47]
+        size: 9
+        fill: "FDECEC"
+        line: "D90000"
+        lines:
+          - "**Honest note:** the audio of the {{BENCH_N}} test notes is made with ElevenLabs voices and transcribed by ElevenLabs Scribe, the same vendor. Transcription, and every number that depends on it, is a best case. The timings are real: each note goes through the live site."
+      - {at: [0.4, 5.14, 9.2, 0.34], size: 7.5, lines: ["Run with scripts/bench/run.py against the live site; every number here is read from web/content/numbers.json. Seed data behind the demo, all simulated: {{PLACES_N}} places, {{SEED_REPORTS_N}} city reports, {{LAST_EVENT_REPORTS_N}} reports at the last event."]}
+    notes: "Say the synthetic-voices caveat out loud: the test audio is made with ElevenLabs voices and transcribed by ElevenLabs Scribe, so transcription is a best case. Real-voice rows appear only when the founder's recorded notes have been run."
 
   # 12. Additional details / future development
   - base: 12
@@ -244,6 +253,7 @@ slides:
           - "# Honest notes"
           - "- Seeded background reports are simulated and labelled so, in the data and on the map."
           - "- Live reports come from the builder and invited people; nothing personal is shown on the map."
+          - "- The {{BENCH_N}} benchmark notes are spoken by synthetic ElevenLabs voices and transcribed by ElevenLabs Scribe: a best case for transcription."
           - "- The store is one table borrowed in an existing Supabase project; the demo has spend caps."
           - "- WhatsApp runs on Meta's test number for the builder's phone. Judges use the browser chat, and the whole demo works with WhatsApp off."
       - at: [5.1, 1.5, 4.55, 3.85]
