@@ -1,13 +1,15 @@
--- Shared live state for a demo: one table, no user data. Apply once to the idea's Supabase project:
---   supabase db query --remote -f supabase/schema.sql        (the project must be linked: supabase link --project-ref REF)
--- or paste it into the project's SQL editor. Safe to run twice.
+-- Shared live state for Indore Saathi: one table, no user data. It lives in a BORROWED project: the founder's
+-- tutor-grandma Supabase project (ref kojmjmxnpaiuhswavarm), because the free plan allows no new project (DECISIONS 14).
+-- Apply once (safe to run twice):
+--   supabase db query --remote=kojmjmxnpaiuhswavarm -f supabase/schema.sql
 --
 -- Rows are (room, key, value): `room` groups one session or one demo ("demo-1"), `key` names a piece of state
 -- ("cursor", "vote:blue"), `value` is any JSON. One row per (room, key), so a write is an upsert.
 --
--- SECURITY, on purpose: with these policies anyone who has the anon key can read, write and delete every row. That is the
--- point of a shared demo board, and why this table must never hold user data, emails, names or anything private.
--- Make the anon key and the project disposable: delete the project after the event.
+-- The key stays server-side: only our /api functions talk to Supabase; the browser polls /api and never sees the key,
+-- so no Supabase Realtime and nothing is added to the project's realtime publication.
+-- The policies below still let the anon key read and write every row of THIS table only, so it must never hold user
+-- data, emails, names or anything private. After the event: drop this table; never delete or pause the project.
 
 create table if not exists public.shared_state (
   id uuid primary key default gen_random_uuid(),
@@ -28,12 +30,3 @@ create policy "demo read"   on public.shared_state for select to anon, authentic
 create policy "demo insert" on public.shared_state for insert to anon, authenticated with check (true);
 create policy "demo update" on public.shared_state for update to anon, authenticated using (true) with check (true);
 create policy "demo delete" on public.shared_state for delete to anon, authenticated using (true);
-
--- Live updates to every viewer (Supabase Realtime, supabase-js `channel().on('postgres_changes', ...)`).
-do $$
-begin
-  alter publication supabase_realtime add table public.shared_state;
-exception
-  when duplicate_object then null;   -- already in the publication
-  when undefined_object then null;   -- no realtime publication (a plain Postgres)
-end $$;
