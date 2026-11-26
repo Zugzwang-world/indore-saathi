@@ -2,31 +2,30 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 26 Nov 2026, 19:44 IST, phase 1: Media, Data and UI merged, API running
+Updated: 26 Nov 2026, 20:39 IST, phase 1: all lanes merged, gate 1 fix in progress
 
 ## Stage
 
 Build, phase 1 (the loop). /kit:scope is done: mode selective expand, PLAN.md has 23 items in four phases, the contract is on main (`contract/README.md`, `web/shared/types.ts`), DEMO.md is the six tour chapters plus gate 1. Submissions close Mon 30 Nov 2026, 11:59 PM IST; plan as if nothing is built after 30 Nov (DECISIONS 23).
 
-## Lanes (each in its own worktree and branch, locked to its folders)
+## Phase 1 status
 
-- **API** (builder, Opus, still running): store by prefix, seeds and `/api/reset`, the turn pipeline (`/api/turn` NDJSON: transcribe, understand, scrub, place, merge, store, reply, voice, with a trace), spend caps with the at-cap fallback, `/api/map`, `/api/thread`, `/api/health`. PLAN 2 to 5.
-- **UI: merged.** `/` the live map (kinds, merged counts, simulated pins hollow, raised buildings, the 22-second fly-over from Rajwada to the venue, QR to the chat), `/chat` the Saathi chat (hold to talk, text, share location, fillers, spoken reply, the NDJSON stream rendered as it arrives), `/how` under the hood, `/presenter` (one-tap reset of `demo`, the WhatsApp room switch, QR). Until the API lands, production shows sample data, labelled. DECISIONS 40, 41.
-- **Data: merged.** 52 Indore places with OSM points (BCC at 22.7628, 75.8822); the voice (premade Sarah) and 8 fillers; the city seed (58 reports) and the past event (70 reports: 23 garbage at the food court from 22:00, 6 dark parking road, 10 crowd at Gate 2) with the next event on 14 Dec; the at-cap keywords; 30 test notes with audio; the benchmark (`uv run scripts/bench/run.py`, live only writes `numbers.json`; the dry run writes `out/bench/`). `uv run scripts/seed/check.py` passes. DECISIONS 34 to 39.
-- **Media: merged.** README and the form are generated from templates (`uv run scripts/deck/fill.py`); the form check passes (Prototype Brief 1,003, Tech stack 920 of 1,024, with placeholders); the deck builds 14 slides on the organisers' template (about 1.2 MB PDF); the video plan runs about 2:28. Every measured number is still a `{{KEY}}` until the benchmark runs. DECISIONS 32, 33.
-- **Coordinator**: Meta WhatsApp setup in the founder's Chrome (PLAN 16), then merges.
+- **All four lanes are merged** (API, UI, Data, Media). The loop runs on production in Mumbai (bom1): a Hindi voice note in `/chat?room=demo` is heard, sorted, placed at BCC Food Court, merged and spoken back.
+- **First live benchmark** (30 notes): sort 96 percent, place 100, merge 100, publish check 100; time to pin median 2.8 s, first audio median 5.1 s; 0.0099 USD a report (DECISIONS 48). The README and the form are filled from it.
+- **Gate 1** (docs/verify/gate1-20261126-2034.md): G1 and G3 pass at both sizes; G2 fails only visually: the live pin is drawn under simulated past-event pins at the venue. The UI lane is fixing the stacking (live on top, past-event pins hidden on the live map, offsets, fillers by language); then the verifier re-walks G2.
+- **Speed**: the API lane is shortening the spoken reply and starting the voice on the first sentence, to bring first audio under 4.3 s.
+- `city` is reseeded (52 simulated pins, 2 events).
 
 ## What exists on main
 
 - Office hours and scope decisions: BRIEF, DECISIONS 13 to 31, PLAN, DEMO, CHECKLIST 12 to 18 (the founder's hard-stop items).
 - The live map store (`shared_state` in tutor-grandma, key server-side, `/api/state`, daily keep-alive) and keys on Vercel: SUPABASE_URL, SUPABASE_ANON_KEY, ANTHROPIC_API_KEY, ELEVENLABS_API_KEY, CITY_RESET_KEY.
-- Production https://indore-saathi.vercel.app is still the starter page.
+- Production https://indore-saathi.vercel.app: `/` map, `/chat`, `/how`, `/presenter`, and the API (`/api/turn`, `/api/map`, `/api/thread`, `/api/reset`, `/api/health`).
 
 ## Next
 
-1. Merge API and UI together, check the loop on the live URL, then gate 1: the verifier confirms a voice note in the Saathi chat becomes a merged pin there.
-2. Reseed `city` (`uv run scripts/seed/seed_city.py`) and run the benchmark on production once the API lane is live.
-3. Phase 2 from the thinking partner's brief in `docs/briefs/`: officials, memory, WhatsApp webhook.
+1. Merge the UI stacking fix and the API speed fix; re-run the benchmark and the verifier's G2.
+2. Phase 2 from the thinking partner's brief in `docs/briefs/`: officials, memory, WhatsApp webhook.
 
 ## Blockers
 
