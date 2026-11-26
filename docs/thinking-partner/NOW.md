@@ -2,7 +2,7 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 27 Nov 2026, 02:38 IST, night run: main frozen (gate3-freeze); gate 3 and the final benchmark running
+Updated: 27 Nov 2026, 02:42 IST, night run: frozen; gate 3 running; benchmark done
 
 ## Morning summary (kept current through the night)
 
@@ -11,7 +11,9 @@ Updated: 27 Nov 2026, 02:38 IST, night run: main frozen (gate3-freeze); gate 3 a
 - **API-2 merged** (00:04 IST) and checked on production: every WhatsApp fixture becomes a pin or the right reply, an Ogg Opus voice reply is made in the function, duplicates are skipped, and a close sends "Fixed" with the photo to the outbox (dry-run, DECISIONS 71). History scan: clean (DECISIONS 70).
 - **Main frozen** at tag `gate3-freeze` (02:37 IST); only fixes merge now. **Running:** gate 3 (the full DEMO.md walk with voice, both sizes), the final benchmark, and the Media lane's wave 3 (cost figure, narration, then screenshots, deck and video after gate 3).
 - **Spend** (shared with production): Anthropic 2.81 of 3 USD on 26 Nov (1.27 of it tonight), ElevenLabs 1.00 of 1 (capped since 21:20 IST). No cap was raised.
-- **Blocked:** B5 (the 3D layer) did not arrive with the other briefs and is not on disk, so `lane-3d` is not merged (DECISIONS 52).
+- **B5** arrived (02:35 IST) and is on main at `docs/briefs/B5-3d-layer.md`; the 3D session builds on `lane-3d`, merged only under B5's rule.
+- **Deployments are fine** (founder's question, DECISIONS 73): every push deployed, production serves the newest build, nothing refused; the team is on Vercel Pro, so the Hobby limit of 100 a day does not apply; no build setting changed, nothing paid. The Mac's shutdown left nothing hung.
+- **Final benchmark** (27 Nov, frozen production): pin median 2.6 s (p90 3.1), first audio median 4.1 s (p90 4.8), sort 96 percent, place, merge and publish 100 percent, 0.0132 USD a report (DECISIONS 72). README and form refilled.
 
 ## Next
 
@@ -29,4 +31,3 @@ Updated: 27 Nov 2026, 02:38 IST, night run: main frozen (gate3-freeze); gate 3 a
 - Optional: six real Hindi and Hinglish voice notes for the `REAL_*` benchmark set.
 - The WhatsApp phone recording for the video's slot.
 - The video upload (unlisted), making the repo public, and the form and the submit (B4 part B).
-- B5 (the 3D brief) did not arrive with the other four: please send it, or have the 3D session put it on main.
