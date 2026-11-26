@@ -143,34 +143,45 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     return m
   }
 
-  /** Speak a line and emit the audio event (when the turn wants voice and nothing is capped). */
-  const speak = async (msg: ChatMessage) => {
-    if (!wantVoice || capMode()) return
+  /** Start the voice for one line (when the turn wants voice and nothing is capped). It runs in the background; the
+   *  result carries the trace step, and `sayVoice` emits it after the message it belongs to. One clip per turn. */
+  const startVoice = (line: string): Promise<VoiceOut> | null => {
+    if (!wantVoice || capMode()) return null
     const model = VOICE.model_live || 'eleven_v4_turbo'
-    // SAATHI_VOICE_ID stands in only until the Data lane fills web/content/voice.json (testing the voice path).
+    // SAATHI_VOICE_ID stands in only when web/content/voice.json has no voice (testing the voice path).
     const voiceId = VOICE.voice_id || (process.env.SAATHI_VOICE_ID ?? '').trim()
-    if (!voiceId) {
-      step({ step: 'voice', model, ms: 0, ok: false, detail: { reason: 'no voice_id in web/content/voice.json' } })
-      return
-    }
-    if (ledger.blocked('elevenlabs', ttsCost(msg.text.length, model))) {
+    if (!voiceId) return Promise.resolve({ step: { step: 'voice', model, ms: 0, ok: false, detail: { reason: 'no voice_id in web/content/voice.json' } } })
+    if (ledger.blocked('elevenlabs', ttsCost(line.length, model))) {
       capped.add('elevenlabs')
-      step({ step: 'voice', model, ms: 0, ok: false, detail: { reason: 'cap' } })
-      return
+      return Promise.resolve({ step: { step: 'voice', model, ms: 0, ok: false, detail: { reason: 'cap' } } })
     }
     const t = performance.now()
-    try {
-      const bytes = await tts(msg.text, { voiceId, modelId: model, outputFormat: VOICE.output_format || 'mp3_44100_64' })
-      ledger.add('elevenlabs', ttsCost(msg.text.length, model))
-      const ms = Math.round(performance.now() - t)
-      step({ step: 'voice', model, ms, ok: true, detail: { chars: msg.text.length, bytes: bytes.length } })
-      timings.to_first_audio_ms ??= since()
-      emit({ type: 'audio', message_id: msg.id, audio_url: `data:audio/mpeg;base64,${Buffer.from(bytes).toString('base64')}`, ms: since() })
-    } catch (e) {
-      if (e instanceof ElevenCapError) capped.add('elevenlabs')
-      step({ step: 'voice', model, ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120) } })
-    }
+    const p = tts(line, { voiceId, modelId: model, outputFormat: VOICE.output_format || 'mp3_44100_64' }).then(
+      (bytes): VoiceOut => {
+        ledger.add('elevenlabs', ttsCost(line.length, model))
+        return { bytes, step: { step: 'voice', model, ms: Math.round(performance.now() - t), ok: true, detail: { chars: line.length, bytes: bytes.length } } }
+      },
+      (e): VoiceOut => {
+        if (e instanceof ElevenCapError) capped.add('elevenlabs')
+        return { step: { step: 'voice', model, ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120) } } }
+      },
+    )
+    background.push(p)
+    return p
   }
+
+  /** Emit a started voice for its message: the voice step, then the one audio event. */
+  const sayVoice = async (msg: ChatMessage, voice: Promise<VoiceOut> | null) => {
+    if (!voice) return
+    const v = await voice
+    step(v.step)
+    if (!v.bytes) return
+    timings.to_first_audio_ms ??= since()
+    emit({ type: 'audio', message_id: msg.id, audio_url: `data:audio/mpeg;base64,${Buffer.from(v.bytes).toString('base64')}`, ms: since() })
+  }
+
+  /** Speak a fixed line (the ask-for-a-pin line, the location prompt). */
+  const speak = (msg: ChatMessage) => sayVoice(msg, startVoice(msg.text))
 
   /** The cap event: a notice in the thread, and a `cap` step. */
   const emitCap = (pinned: boolean, lang: Lang, pin_id?: string) => {
@@ -185,7 +196,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
   // Ids fixed up front, so the early reply (started from the understand stream) and place_and_store agree on them.
   const newReportId = newId('r')
   const newPinId = newId('p')
-  let early: Promise<{ facts: ReplyFacts; reply: Promise<{ msg: ChatMessage; step: TraceStep }> }> | null = null
+  let early: Promise<{ facts: ReplyFacts; reply: Promise<ReplyOut> }> | null = null
   // Paid work the turn may not wait for (an early reply that went unused): settled before spend is written.
   const background: Promise<unknown>[] = []
   // The Hindi summary, still streaming when the pin is stored, and the pin it belongs on (written in finish).
@@ -392,32 +403,43 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       }
       const r = await makeReply({ ...f, citizen_said: text, lang }, lang)
       step(r.step)
-      const msg = r.msg
-      emit({ type: 'reply', message: msg })
-      threadAdd.push(msg)
-      await speak(msg)
+      emit({ type: 'reply', message: r.msg })
+      threadAdd.push(r.msg)
+      await sayVoice(r.msg, r.voice)
       if (capMode()) threadAdd.push(emitCap(false, lang))
       return await finish()
     }
 
-    /** The reply line and its trace step; the caller pushes the step when it uses the reply. */
-    async function makeReply(facts: ReplyFacts, lang: Lang, pin_id?: string): Promise<{ msg: ChatMessage; step: TraceStep }> {
+    /** The reply line, its trace step (pushed by the caller when it uses the reply) and its voice, started as soon as
+     *  the reply's first sentence is written. Only that first sentence is spoken: one clip per turn. */
+    async function makeReply(facts: ReplyFacts, lang: Lang, pin_id?: string): Promise<ReplyOut> {
       const t = performance.now()
-      const template = () => saathiMsg(templateReply(lang, { outcome: facts.outcome, place: facts.place_name, count: facts.count, reason: facts.reason }), lang, 'reply', pin_id)
+      const id = newId('m')
+      const msgOf = (line: string): ChatMessage => ({ ...saathiMsg(line, lang, 'reply', pin_id), id })
+      const template = () => templateReply(lang, { outcome: facts.outcome, place: facts.place_name, count: facts.count, reason: facts.reason })
+      const voice: { p: Promise<VoiceOut> | null } = { p: null }
       if (ledger.blocked('anthropic', 0.01)) {
         capped.add('anthropic')
-        return { msg: template(), step: { step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: 0, ok: false, detail: { reason: 'cap', template: true } } }
+        return { msg: msgOf(template()), voice: null, step: { step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: 0, ok: false, detail: { reason: 'cap', template: true } } }
       }
       try {
-        const r = await claudeReply(facts)
+        const r = await claudeReply(facts, (sentence) => {
+          voice.p = startVoice(sentence)
+        })
         ledger.add('anthropic', claudeCost(r.usage) * (r.both_billed ? 2 : 1))
         return {
-          msg: saathiMsg(r.text, lang, 'reply', pin_id),
+          msg: msgOf(r.text),
+          voice: voice.p,
           step: { step: 'reply', model: r.model, effort: 'low', ms: Math.round(performance.now() - t), ok: true, detail: { chars: r.text.length, hedged: !!r.hedged } },
         }
       } catch (e) {
         if (e instanceof ClaudeStepError && e.usage) ledger.add('anthropic', claudeCost(e.usage))
-        return { msg: template(), step: { step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120), template: true } } }
+        const line = template()
+        return {
+          msg: msgOf(line),
+          voice: voice.p ?? startVoice(line),
+          step: { step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120), template: true } },
+        }
       }
     }
 
@@ -602,7 +624,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         count: pin.count,
         urgency: report.urgency,
       }
-      let replyP: Promise<{ msg: ChatMessage; step: TraceStep }> | null = null
+      let replyP: Promise<ReplyOut> | null = null
       if (!capMode()) {
         const ea = early ? await early.catch(() => null) : null
         replyP = ea && sameFacts(ea.facts, facts) ? ea.reply : makeReply(facts, lang, pin.id)
@@ -613,14 +635,13 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       timings.to_pin_ms = since()
       emit({ type: 'pin', pin: toPublic(pin), merged, report_id: id, ms: timings.to_pin_ms })
 
-      // ---- 7. reply → 8. voice ----
+      // ---- 7. reply → 8. voice (already started from the reply's first sentence) ----
       if (replyP) {
         const r = await replyP
         step(r.step)
-        const msg = r.msg
-        emit({ type: 'reply', message: msg })
-        threadAdd.push(msg)
-        await speak(msg)
+        emit({ type: 'reply', message: r.msg })
+        threadAdd.push(r.msg)
+        await sayVoice(r.msg, r.voice)
       }
       if (capMode()) threadAdd.push(emitCap(true, lang, pin.id))
       return await finish()
@@ -679,6 +700,18 @@ function rulesUnderstanding(text: string, sttLanguage: string | null): Understan
     unpublishable_reason: '',
     lang,
   }
+}
+
+/** A voice clip being made: the bytes when it worked, and its trace step either way. */
+interface VoiceOut {
+  bytes?: Uint8Array
+  step: TraceStep
+}
+/** A reply: the message, its trace step, and its voice (started from the first sentence), or null. */
+interface ReplyOut {
+  msg: ChatMessage
+  step: TraceStep
+  voice: Promise<VoiceOut> | null
 }
 
 function sameFacts(a: ReplyFacts, b: ReplyFacts): boolean {
