@@ -286,7 +286,7 @@ export function CityMap({
     const made = STORY_PLACES.map((place, i) => {
       const el = document.createElement('div')
       el.className = 'story-mark'
-      el.innerHTML = `<button type="button" class="sm-btn" aria-label="${esc(place.name_en)}: hear its story">${SPEAKER}<span>${esc(place.name_en)}</span></button>`
+      el.innerHTML = `<button type="button" class="sm-btn" aria-label="${esc(place.name_en)}: hear its story"><span class="sm-pill">${SPEAKER}<span class="sm-name">${esc(place.name_en)}</span></span></button>`
       const popup = new Popup({ offset: 14, closeButton: true, maxWidth: '280px', className: 'pin-popup story-popup' }).setHTML(storyPopupHtml(place))
       // Bring the place clear of what covers the map (the phone's card on top), so the popup is read whole.
       // The popup opens above its landmark, so the place also leaves room for the popup's own height.
