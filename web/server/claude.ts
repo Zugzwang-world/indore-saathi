@@ -33,8 +33,9 @@ export class ClaudeStepError extends Error {
 
 // ---- understand ----
 
-// Field order matters: the turn reads the early fields (through `urgency`) from the stream and starts the reply while
-// the summaries are still being written. Structured outputs keep the schema's property order.
+// Field order matters: the turn reads the early fields (through `urgency`) from the stream and starts the reply, and
+// stores the pin once `summary_en` is in, while the Hindi summary is still being written. Structured outputs keep the
+// schema's property order.
 const UnderstandSchema = z.object({
   is_report: z.boolean(),
   publishable: z.boolean(),
@@ -49,7 +50,7 @@ const UnderstandSchema = z.object({
 })
 export type Understanding = z.infer<typeof UnderstandSchema>
 
-const UNDERSTAND_SYSTEM = `You sort messages for Indore Saathi, a civic assistant that puts what citizens of Indore, India report on a shared live city map. Citizens speak or type Hindi, English or Hinglish (Hindi in Roman letters); a spoken message reaches you as a speech-to-text transcript, so allow for small recognition errors in names.
+const UNDERSTAND_SYSTEM = `You sort messages for Indore Saathi, a civic assistant that puts what citizens of Indore, India report on a shared live city map. Citizens speak or type Hindi, English or Hinglish (Hindi in Roman letters); a spoken message reaches you as a speech-to-text transcript, often a mix of Devanagari and Latin words, so allow for small recognition errors in names.
 
 Fill every field:
 - is_report: true when the message reports a problem or a situation at a place in the city. False for a greeting, a question, thanks, small talk, or a message that only names a place (an answer to "where is this?").
@@ -71,13 +72,24 @@ export interface UnderstandResult {
 
 /** The fields before the summaries, available while the stream is still running. */
 export type EarlyUnderstanding = Pick<Understanding, 'is_report' | 'publishable' | 'kind' | 'place_words' | 'geocode_query' | 'lang' | 'urgency'>
-const EARLY_CUT = /,\s*"summary_en"\s*:/
+/** Everything but the Hindi summary and the refusal reason: enough to place, merge, store and show the pin. */
+export type CoreUnderstanding = EarlyUnderstanding & Pick<Understanding, 'summary_en'>
 
-export async function understand(
-  text: string,
-  ctx: { sharedPin: boolean; pendingSummary?: string },
-  onEarly?: (e: EarlyUnderstanding) => void,
-): Promise<UnderstandResult> {
+const EARLY_CUT = /,\s*"summary_en"\s*:/
+const CORE_CUT = /,\s*"summary_hi"\s*:/
+
+export interface UnderstandCall {
+  /** Resolves once summary_en is written (or with the whole answer, if the cut is never seen). */
+  core: Promise<{ u: CoreUnderstanding; ms: number }>
+  /** The whole answer, validated against the schema, with usage for the spend ledger. */
+  done: Promise<UnderstandResult>
+}
+
+/** One structured understand call, streamed. `onEarly` fires with kind, place words and language (the turn starts the
+ *  reply from them); `core` resolves when the English summary is in (the turn stores and shows the pin); `done` brings
+ *  the Hindi summary and the usage. */
+export function understand(text: string, ctx: { sharedPin: boolean; pendingSummary?: string }, onEarly?: (e: EarlyUnderstanding) => void): UnderstandCall {
+  const t0 = performance.now()
   const lines = [`Citizen's message: ${text}`]
   if (ctx.sharedPin) lines.push('The citizen also shared a location pin with this message.')
   if (ctx.pendingSummary) lines.push(`Their previous report is waiting for a place ("${ctx.pendingSummary}"); this message may only answer where it is.`)
@@ -90,25 +102,62 @@ export async function understand(
     system: UNDERSTAND_SYSTEM,
     messages: [{ role: 'user', content: lines.join('\n') }],
   })
-  if (onEarly) {
-    let fired = false
-    stream.on('text', (_delta, snapshot) => {
-      if (fired) return
+  const prefix = (snapshot: string, cut: number): unknown => JSON.parse(`${snapshot.slice(snapshot.indexOf('{'), cut)}}`)
+
+  let resolveCore!: (v: { u: CoreUnderstanding; ms: number }) => void
+  let rejectCore!: (e: unknown) => void
+  let coreSettled = false
+  const core = new Promise<{ u: CoreUnderstanding; ms: number }>((res, rej) => {
+    resolveCore = res
+    rejectCore = rej
+  })
+  let earlyFired = false
+  stream.on('text', (_delta, snapshot) => {
+    if (onEarly && !earlyFired) {
       const m = EARLY_CUT.exec(snapshot)
-      if (!m) return
-      fired = true
-      try {
-        onEarly(JSON.parse(`${snapshot.slice(snapshot.indexOf('{'), m.index)}}`) as EarlyUnderstanding)
-      } catch {
-        // a prefix that does not parse: the turn simply waits for the whole answer
+      if (m) {
+        earlyFired = true
+        try {
+          onEarly(prefix(snapshot, m.index) as EarlyUnderstanding)
+        } catch {
+          // a prefix that does not parse: the turn simply waits for the rest
+        }
       }
-    })
-  }
-  const res = await stream.finalMessage()
-  if (res.stop_reason === 'refusal') throw new ClaudeStepError(`refusal (${res.stop_details?.category ?? 'no category'})`, res.usage)
-  if (res.stop_reason === 'max_tokens') throw new ClaudeStepError('max_tokens', res.usage)
-  if (!res.parsed_output) throw new ClaudeStepError(`no parsed output (${res.stop_reason})`, res.usage)
-  return { u: res.parsed_output, usage: res.usage, model: res.model }
+    }
+    if (!coreSettled) {
+      const m = CORE_CUT.exec(snapshot)
+      if (m) {
+        try {
+          const u = prefix(snapshot, m.index) as CoreUnderstanding
+          coreSettled = true
+          resolveCore({ u, ms: Math.round(performance.now() - t0) })
+        } catch {
+          // wait for the whole answer
+        }
+      }
+    }
+  })
+
+  const done = (async (): Promise<UnderstandResult> => {
+    const res = await stream.finalMessage()
+    if (res.stop_reason === 'refusal') throw new ClaudeStepError(`refusal (${res.stop_details?.category ?? 'no category'})`, res.usage)
+    if (res.stop_reason === 'max_tokens') throw new ClaudeStepError('max_tokens', res.usage)
+    if (!res.parsed_output) throw new ClaudeStepError(`no parsed output (${res.stop_reason})`, res.usage)
+    return { u: res.parsed_output, usage: res.usage, model: res.model }
+  })()
+  done.then(
+    (r) => {
+      if (coreSettled) return
+      coreSettled = true
+      resolveCore({ u: r.u, ms: Math.round(performance.now() - t0) })
+    },
+    (e) => {
+      if (coreSettled) return
+      coreSettled = true
+      rejectCore(e)
+    },
+  )
+  return { core, done }
 }
 
 // ---- reply ----
@@ -135,9 +184,40 @@ export interface ReplyResult {
   text: string
   usage: Usage
   model: string
+  /** The second (hedge) request answered first. */
+  hedged?: boolean
+  /** Both requests went out: the spend ledger counts the aborted one at the winner's cost (an upper estimate). */
+  both_billed?: boolean
 }
 
-export async function reply(facts: ReplyFacts, signal?: AbortSignal): Promise<ReplyResult> {
+/** No reply by this time: send a second request and take whichever answers first (the API's time to first token
+ *  sometimes jumps to several seconds). */
+const REPLY_HEDGE_MS = 2000
+
+export async function reply(facts: ReplyFacts): Promise<ReplyResult> {
+  const a = new AbortController()
+  const b = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let hedgeStarted = false
+  const first = replyOnce(facts, a.signal).then((v) => ({ v, hedged: false }))
+  const second = new Promise<{ v: ReplyResult; hedged: boolean }>((resolve, reject) => {
+    timer = setTimeout(() => {
+      hedgeStarted = true
+      replyOnce(facts, b.signal).then((v) => resolve({ v, hedged: true }), reject)
+    }, REPLY_HEDGE_MS)
+  })
+  try {
+    const r = await Promise.any([first, second])
+    ;(r.hedged ? a : b).abort()
+    return { ...r.v, hedged: r.hedged, both_billed: hedgeStarted }
+  } catch (e) {
+    throw e instanceof AggregateError ? e.errors[0] : e
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function replyOnce(facts: ReplyFacts, signal: AbortSignal): Promise<ReplyResult> {
   const res = await claude().beta.messages.create(
     {
       model: CLAUDE_MODEL,
@@ -148,7 +228,7 @@ export async function reply(facts: ReplyFacts, signal?: AbortSignal): Promise<Re
       system: REPLY_SYSTEM,
       messages: [{ role: 'user', content: `Facts (JSON):\n${JSON.stringify(facts)}\n\nWrite Saathi's reply.` }],
     },
-    { signal },
+    { signal, maxRetries: 0 },
   )
   if (res.stop_reason === 'refusal') throw new ClaudeStepError(`refusal (${res.stop_details?.category ?? 'no category'})`, res.usage)
   const text = res.content

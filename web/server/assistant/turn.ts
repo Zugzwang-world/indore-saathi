@@ -22,7 +22,7 @@ import { PLACES, VOICE } from '../content.js'
 import { ElevenCapError, STT_MODEL, stt, tts } from '../eleven.js'
 import { findMerge, haversineM, joinPin, toPublic } from '../merge.js'
 import { fromList, geocode, matchList, type Placed } from '../places.js'
-import { deleteKeys, getMany, listPrefix, upsertMany } from '../sharedState.js'
+import { deleteKeys, getMany, getState, listPrefix, upsertMany } from '../sharedState.js'
 import { claudeCost, peekSpend, readSpendCached, scribeCost, SpendLedger, TOUR_TURNS_PER_DAY, ttsCost, ZERO_SPEND, type Provider } from '../spend.js'
 import { askPinText, capNotice, guessLang, plainSummary, rulesSort, scrub, templateReply, TOUR_LIMIT_NOTICE } from '../text.js'
 import { errText, istDate, newId } from '../util.js'
@@ -62,6 +62,7 @@ interface Pending {
 
 const THREAD_MAX = 50
 const NEAR_PLACE_M = 400
+const LOCATION_ONLY = /^(shared my location|my location|location)\.?$/i
 
 export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
   const t0 = input.t0 ?? performance.now()
@@ -111,6 +112,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
 
   const finish = async (extraRows: { room: string; key: string; value: unknown }[] = []) => {
     timings.total_ms = since()
+    await Promise.allSettled(background)
     let userState: Map<string, unknown> | null = null
     try {
       userState = await userP
@@ -122,7 +124,17 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     const rows = [...extraRows, { room, key: `turns:${day}`, value: turns + 1 }]
     if (threadAdd.length) rows.push({ room, key: `thread:${user}`, value: [...prevThread, ...threadAdd].slice(-THREAD_MAX) })
     if (finalReport) rows.push({ room, key: `report:${finalReport.id}`, value: { ...finalReport, trace, timings } })
-    await Promise.allSettled(background)
+    // The Hindi summary arrives after the pin was stored: add it to the pin if the pin has none (fresh read, so a
+    // report that joined the pin meanwhile is kept).
+    if (hindiFor) {
+      try {
+        const hi = (await hindiFor.hi).trim()
+        const fresh = hi ? ((await getState(room, `pin:${hindiFor.pinId}`)) as Pin | undefined) : undefined
+        if (fresh && !fresh.summary_hi) rows.push({ room, key: `pin:${fresh.id}`, value: { ...fresh, summary_hi: hi } })
+      } catch (e) {
+        console.error(`[turn] hindi summary: ${errText(e)}`)
+      }
+    }
     await Promise.all([upsertMany(rows).catch((e) => console.error(`[turn] final write: ${errText(e)}`)), ledger.flush().catch((e) => console.error(`[turn] spend write: ${errText(e)}`))])
     emit({ type: 'done', report_id: reportId, trace, timings: { ...timings, total_ms: timings.total_ms } })
   }
@@ -178,6 +190,9 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
   let early: Promise<{ facts: ReplyFacts; reply: Promise<{ msg: ChatMessage; step: TraceStep }> }> | null = null
   // Paid work the turn may not wait for (an early reply that went unused): settled before spend is written.
   const background: Promise<unknown>[] = []
+  // The Hindi summary, still streaming when the pin is stored, and the pin it belongs on (written in finish).
+  let hindiSummary: Promise<string> | null = null
+  let hindiFor: { pinId: string; hi: Promise<string> } | null = null
 
   try {
     // ---- tour rooms: at most 30 turns a day ----
@@ -194,6 +209,12 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
 
     // ---- 1. transcribe (audio only) → heard ----
     let text = (input.text ?? '').trim()
+    // The chat sends a location-only turn as the text "Shared my location" with lat and lon: a pin with no words.
+    const locationOnly = hasPin && LOCATION_ONLY.test(text)
+    if (locationOnly) {
+      threadAdd.push({ id: newId('m'), at: now, from: 'citizen', text })
+      text = ''
+    }
     let sttLanguage: string | null = null
     const isAudio = !text && !!input.audio && input.audio.bytes.size > 0
     if (isAudio) {
@@ -267,17 +288,43 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         step({ step: 'understand', ms: Math.round(performance.now() - t), ok: true, detail: { sorter: 'rules', kind: u.kind, is_report: u.is_report } })
       } else {
         try {
-          const r = await understand(text, { sharedPin: hasPin, pendingSummary: pending?.summary_en }, pending ? undefined : startEarlyReply)
-          ledger.add('anthropic', claudeCost(r.usage))
-          u = r.u
-          step({
+          const call = understand(text, { sharedPin: hasPin, pendingSummary: pending?.summary_en }, pending ? undefined : startEarlyReply)
+          // Usage, the serving model and the Hindi summary come with the whole answer; the turn goes on from `core`.
+          const doneP = call.done.then(
+            (r) => {
+              ledger.add('anthropic', claudeCost(r.usage))
+              return r
+            },
+            (e) => {
+              if (e instanceof ClaudeStepError && e.usage) ledger.add('anthropic', claudeCost(e.usage))
+              throw e
+            },
+          )
+          doneP.catch(() => {})
+          background.push(doneP)
+          const c = await call.core
+          const core = c.u
+          let unpublishableReason = ''
+          if (!core.publishable) unpublishableReason = (await doneP.catch(() => null))?.u.unpublishable_reason ?? ''
+          u = { ...core, summary_hi: '', unpublishable_reason: unpublishableReason }
+          hindiSummary = doneP.then((r) => scrub(r.u.summary_hi).text).catch(() => '')
+          const understandStep: TraceStep = {
             step: 'understand',
-            model: r.model,
+            model: CLAUDE_MODEL,
             effort: 'medium',
-            ms: Math.round(performance.now() - t),
+            ms: c.ms,
             ok: true,
             detail: { kind: u.kind, is_report: u.is_report, publishable: u.publishable, place_words: u.place_words.join(', '), lang: u.lang, urgency: u.urgency },
-          })
+          }
+          step(understandStep)
+          // The stored trace gets the whole call's time and the model that served it (a refusal fallback shows here).
+          doneP.then(
+            (r) => {
+              understandStep.model = r.model
+              understandStep.detail = { ...understandStep.detail, full_ms: Math.round(performance.now() - t) }
+            },
+            () => {},
+          )
         } catch (e) {
           if (e instanceof ClaudeStepError && e.usage) ledger.add('anthropic', claudeCost(e.usage))
           u = rulesUnderstanding(text, sttLanguage)
@@ -365,8 +412,11 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       }
       try {
         const r = await claudeReply(facts)
-        ledger.add('anthropic', claudeCost(r.usage))
-        return { msg: saathiMsg(r.text, lang, 'reply', pin_id), step: { step: 'reply', model: r.model, effort: 'low', ms: Math.round(performance.now() - t), ok: true, detail: { chars: r.text.length } } }
+        ledger.add('anthropic', claudeCost(r.usage) * (r.both_billed ? 2 : 1))
+        return {
+          msg: saathiMsg(r.text, lang, 'reply', pin_id),
+          step: { step: 'reply', model: r.model, effort: 'low', ms: Math.round(performance.now() - t), ok: true, detail: { chars: r.text.length, hedged: !!r.hedged } },
+        }
       } catch (e) {
         if (e instanceof ClaudeStepError && e.usage) ledger.add('anthropic', claudeCost(e.usage))
         return { msg: template(), step: { step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120), template: true } } }
@@ -423,7 +473,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           place_words: [...(pd?.place_words ?? []), ...placeWords],
           urgency: pd?.urgency ?? uu!.urgency,
           summary_en: pd?.summary_en ?? uu!.summary_en,
-          summary_hi: pd?.summary_hi ?? uu!.summary_hi,
+          summary_hi: pd?.summary_hi ?? ((hindiSummary ? await hindiSummary : '') || uu!.summary_hi),
           has_photo: hasPhoto,
           channel: input.channel,
           trace: [...(pd?.trace ?? []), ...trace],
@@ -446,7 +496,9 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         const t = performance.now()
         const m = findMerge(pins, { kind, lat: placed.lat, lon: placed.lon, at, place_id: placed.place_id })
         if (m) {
-          pin = joinPin(m.pin, { id, at })
+          // Re-read the pin just before joining it, so two people reporting at once both count.
+          const fresh = (await getState(room, `pin:${m.pin.id}`).catch(() => undefined)) as Pin | undefined
+          pin = joinPin(fresh && fresh.id === m.pin.id ? fresh : m.pin, { id, at })
           merged = true
         } else {
           const summary = (pd?.summary_en ?? uu?.summary_en) || plainSummary(kind, placed.place_name)
@@ -471,6 +523,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           if (placed.area) pin.area = placed.area
           if (placed.place_id) pin.place_id = placed.place_id
         }
+        if (!pin.summary_hi && hindiSummary) hindiFor = { pinId: pin.id, hi: hindiSummary }
         step({
           step: 'merge',
           ms: Math.round(performance.now() - t),
