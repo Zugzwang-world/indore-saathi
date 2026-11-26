@@ -161,7 +161,7 @@ export default function MapPage() {
       const lons = pins.map((p) => p.lon), lats = pins.map((p) => p.lat)
       const phone = isPhone()
       map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], {
-        padding: phone ? { top: 300, bottom: 110, left: 40, right: 40 } : { top: 90, bottom: 90, left: 430, right: 120 },
+        padding: phone ? { top: 300, bottom: 120, left: 70, right: 70 } : { top: 90, bottom: 90, left: 430, right: 120 },
         maxZoom: 14.2, pitch: MAP_PITCH, bearing: -12, duration: 1400, essential: true,
       })
     }
@@ -241,15 +241,14 @@ export default function MapPage() {
         <header className="map-head">
           <Mark size={40} />
           <div>
-            <h1>Indore Saathi</h1>
+            <h1>Indore Saathi{room !== 'city' && <span className="room-tag">room {room}</span>}</h1>
             <p className="map-sub">What people across Indore are reporting, live</p>
           </div>
         </header>
 
         <p className="map-count" aria-live="polite">
           {pins === null ? 'Loading the city’s reports' : (
-            <><b>{stats.pins}</b> {stats.pins === 1 ? 'pin' : 'pins'} from <b>{stats.reports}</b> {stats.reports === 1 ? 'report' : 'reports'}, {stats.open} still open
-              {room !== 'city' && <span className="room-tag">room {room}</span>}</>
+            <><b>{stats.pins}</b> {stats.pins === 1 ? 'pin' : 'pins'} from <b>{stats.reports}</b> {stats.reports === 1 ? 'report' : 'reports'}, {stats.open} still open</>
           )}
         </p>
         <p className="map-explain">Reports about the same thing in the same spot merge into one pin. The number on a pin is how many people reported it.</p>

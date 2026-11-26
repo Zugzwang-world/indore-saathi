@@ -23,7 +23,7 @@
 .map-count b { font-size: 20px; font-weight: 700; }
 .room-tag {
   display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px;
-  background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; vertical-align: 2px;
+  background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; vertical-align: 3px; letter-spacing: 0;
 }
 .map-explain { margin-top: 6px; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
 
@@ -125,7 +125,7 @@
   font-family: var(--font); color: var(--ink);
 }
 .pin-popup .maplibregl-popup-close-button { font-size: 20px; width: 30px; height: 30px; color: var(--muted); border-radius: 0 12px 0 8px; }
-.pp { display: grid; gap: 5px; min-width: 210px; padding-right: 10px; }
+.pp { display: grid; gap: 5px; min-width: 210px; padding-right: 26px; }
 .pp-kind { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; }
 .pp-sw { width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
 .pp-status { margin-left: auto; font-weight: 600; font-size: 12px; color: var(--muted); }
