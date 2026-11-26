@@ -311,6 +311,10 @@ def main() -> int:
     print(f"TIME_TO_PIN_MEDIAN_S = {numbers['TIME_TO_PIN_MEDIAN_S']}  TIME_TO_FIRST_AUDIO_MEDIAN_S = {numbers['TIME_TO_FIRST_AUDIO_MEDIAN_S']}  COST_PER_REPORT_USD = {numbers['COST_PER_REPORT_USD']} ({basis})")
     if a.no_write or a.only:
         print("numbers.json not written (partial run or --no-write)")
+    elif a.dry_run:
+        # Canned values must never reach the one source of numbers (DECISIONS 34): the dry run writes beside its detail.
+        (OUT / "numbers.dry.json").write_text(json.dumps(numbers, ensure_ascii=False, indent=2) + "\n")
+        print(f"out/bench/numbers.dry.json written with {len(numbers)} keys (DRY RUN: not measurements; web/content/numbers.json untouched)")
     else:
         (CONTENT / "numbers.json").write_text(json.dumps(numbers, ensure_ascii=False, indent=2) + "\n")
         print(f"web/content/numbers.json written with {len(numbers)} keys" + ("  (DRY RUN: not measurements)" if a.dry_run else ""))
