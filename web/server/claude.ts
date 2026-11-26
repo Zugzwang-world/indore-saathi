@@ -41,10 +41,10 @@ const UnderstandSchema = z.object({
   publishable: z.boolean(),
   kind: z.enum(KINDS as [Kind, ...Kind[]]),
   place_words: z.array(z.string()),
-  geocode_query: z.string(),
   lang: z.enum(['hi', 'en', 'hinglish']),
   urgency: z.enum(['low', 'normal', 'high']),
   summary_en: z.string(),
+  geocode_query: z.string(),
   summary_hi: z.string(),
   unpublishable_reason: z.string(),
 })
@@ -56,7 +56,7 @@ Fill every field:
 - is_report: true when the message reports a problem or a situation at a place in the city. False for a greeting, a question, thanks, small talk, or a message that only names a place (an answer to "where is this?").
 - publishable: false only for abuse, spam, or a message mostly about a private person (names, phone numbers, accusations against someone). An angry complaint about a public problem is publishable.
 - kind: garbage (waste, overflowing bins, dumping, dirty toilets' surroundings), safety (dark spots, broken streetlights, unsafe stretches, harassment risk), water (leaks, waterlogging, blocked drains, no water), road (potholes, broken or blocked roads), crowd (crowding, long queues, crush risk), event (something happening at an event), place (a facility problem at a place: toilets, parking, signs, access), other.
-- place_words: each place or landmark named, once, as said; when it was said in Devanagari add its usual English spelling after it, e.g. ["राजवाड़ा", "Rajwada", "food court"]. Empty when no place is named. Never invent a place.
+- place_words: each place or landmark named, once, as said; when it was said in Devanagari or in mixed scripts, add its plain English name after it, e.g. ["राजवाड़ा", "Rajwada", "parking वाली road", "parking road", "food court"]. Empty when no place is named. Never invent a place.
 - geocode_query: the most specific named place as one map search string in English letters, e.g. "Brilliant Convention Centre" or "56 Dukan". Empty when no place is named.
 - lang: hi when the message is mainly Hindi in Devanagari (English nouns mixed in are fine), hinglish when Hindi is written in Roman letters, en for English.
 - urgency: high when people are in danger now (open manhole, live wire, fire, crush risk), low for minor upkeep, else normal.
@@ -71,9 +71,9 @@ export interface UnderstandResult {
 }
 
 /** The fields before the summaries, available while the stream is still running. */
-export type EarlyUnderstanding = Pick<Understanding, 'is_report' | 'publishable' | 'kind' | 'place_words' | 'geocode_query' | 'lang' | 'urgency'>
+export type EarlyUnderstanding = Pick<Understanding, 'is_report' | 'publishable' | 'kind' | 'place_words' | 'lang' | 'urgency'>
 /** Everything but the Hindi summary and the refusal reason: enough to place, merge, store and show the pin. */
-export type CoreUnderstanding = EarlyUnderstanding & Pick<Understanding, 'summary_en'>
+export type CoreUnderstanding = EarlyUnderstanding & Pick<Understanding, 'summary_en' | 'geocode_query'>
 
 const EARLY_CUT = /,\s*"summary_en"\s*:/
 const CORE_CUT = /,\s*"summary_hi"\s*:/
@@ -162,11 +162,11 @@ export function understand(text: string, ctx: { sharedPin: boolean; pendingSumma
 
 // ---- reply ----
 
-const REPLY_SYSTEM = `You are Saathi, the voice assistant citizens of Indore use to report civic problems onto a shared live city map that officials also see. Write what Saathi says back, spoken aloud: one sentence, or two very short ones, at most 18 words in all, warm and plain.
+const REPLY_SYSTEM = `You are Saathi, the voice assistant citizens of Indore use to report civic problems onto a shared live city map that officials also see. Write what Saathi says back, spoken aloud: exactly one short sentence of 12 to 18 words, warm and plain. The map card shows the details, so do not repeat them.
 - Answer in the citizen's language and script: Hindi in Devanagari when they used Hindi, Hinglish in Roman letters when they used Hinglish, English otherwise.
-- Use only the facts given. If a count is given, say it as given. Never promise a fix or a time.
+- Use only the facts given. When the outcome is merged, say how many people have now reported it, using the count as given. Never promise a fix or a time.
 - No emojis, lists, markdown or quotation marks.
-- When the message was not a report, answer briefly and say they can tell you about any problem in the city (garbage, dark spots, water, roads, crowds) by voice or text.`
+- When the message was not a report, answer in that one sentence and invite them to report any problem in the city by voice or text.`
 
 export interface ReplyFacts {
   citizen_said: string
@@ -192,26 +192,100 @@ export interface ReplyResult {
   both_billed?: boolean
 }
 
-/** No reply by this time: send a second request and take whichever answers first (the API's time to first token
- *  sometimes jumps to several seconds). */
+// ---- the reply, written ahead (two variants, while understand still runs) ----
+
+const VariantsSchema = z.object({ new_pin: z.string(), merged: z.string() })
+const VARIANTS_SYSTEM = `You are Saathi, the voice assistant citizens of Indore use to report civic problems onto a shared live city map that officials also see. A citizen's message is being placed on the map right now. Write Saathi's spoken reply in two versions, each exactly one short sentence of 12 to 18 words, warm and plain, in the citizen's language and script (Hindi in Devanagari when they used Hindi, Hinglish in Roman letters when they used Hinglish, English otherwise):
+- new_pin: this is the first report of this problem; it is now on the map.
+- merged: others already reported the same problem; it must contain the placeholder {count}, which code replaces with the number of people who have now reported it (this citizen included). Write {count} exactly like that, never a number.
+Never promise a fix or a time. No emojis, lists, markdown or quotation marks. Write both for any report about the city (problems, crowds, events, places, facilities, fares); set both to empty only for a question, a greeting or abuse.`
+
+export interface ReplyVariants {
+  new_pin: string
+  merged: string
+  usage: Usage
+  model: string
+  ms: number
+}
+
+/** Both reply variants at low effort, from the citizen's words alone: started right after speech-to-text, so the line
+ *  is ready when the merge is known. Code picks the variant and fills {count}; every number spoken comes from code. */
+export async function replyVariants(citizenSaid: string): Promise<ReplyVariants> {
+  const t0 = performance.now()
+  const res = await claude().beta.messages.parse(
+    {
+      model: CLAUDE_MODEL,
+      max_tokens: 1000,
+      betas: BETAS,
+      fallbacks: 'default',
+      output_config: { effort: 'low', format: betaZodOutputFormat(VariantsSchema) },
+      system: VARIANTS_SYSTEM,
+      messages: [{ role: 'user', content: `Citizen's message: ${citizenSaid}` }],
+    },
+    { maxRetries: 0 },
+  )
+  if (res.stop_reason === 'refusal') throw new ClaudeStepError(`refusal (${res.stop_details?.category ?? 'no category'})`, res.usage)
+  if (!res.parsed_output) throw new ClaudeStepError(`no parsed output (${res.stop_reason})`, res.usage)
+  return {
+    new_pin: cleanReply(res.parsed_output.new_pin),
+    merged: cleanReply(res.parsed_output.merged),
+    usage: res.usage,
+    model: res.model,
+    ms: Math.round(performance.now() - t0),
+  }
+}
+
+/** No first sentence by this time: send a second request and keep whichever writes its first sentence first (the API's
+ *  time to first token sometimes jumps to several seconds). */
 const REPLY_HEDGE_MS = 2000
 
-export async function reply(facts: ReplyFacts): Promise<ReplyResult> {
-  const a = new AbortController()
-  const b = new AbortController()
-  let timer: ReturnType<typeof setTimeout> | undefined
+const cleanReply = (s: string) =>
+  s
+    .replace(/[*_#`"“”]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+/** The first complete sentence of a streamed text: a terminator (. ! ? or the Devanagari danda) followed by a space,
+ *  or a danda, ! or ? that ends the text so far (a full stop alone could still be a decimal point). */
+const FIRST_SENTENCE = /^([\s\S]*?[.!?।])\s|^([\s\S]*?[!?।])$/
+
+/** The first sentence of a finished line (the whole line when it has one). One clip per turn speaks only this. */
+export function firstSentenceOf(line: string): string {
+  const m = FIRST_SENTENCE.exec(`${line} `)
+  return cleanReply(m?.[1] ?? m?.[2] ?? line) || line
+}
+
+/** The spoken reply, streamed. `onFirstSentence` fires once, as soon as the first sentence is complete (or with the
+ *  whole text, if it never ends one), so the voice can start while the rest is written. */
+export async function reply(facts: ReplyFacts, onFirstSentence?: (sentence: string) => void): Promise<ReplyResult> {
+  const ctl = { a: new AbortController(), b: new AbortController() }
+  let winner: 'a' | 'b' | null = null
   let hedgeStarted = false
-  const first = replyOnce(facts, a.signal).then((v) => ({ v, hedged: false }))
-  const second = new Promise<{ v: ReplyResult; hedged: boolean }>((resolve, reject) => {
+  // The first request to produce a sentence (or to finish) wins; the other is aborted.
+  const claim = (w: 'a' | 'b') => {
+    if (winner) return winner === w
+    winner = w
+    ;(w === 'a' ? ctl.b : ctl.a).abort()
+    return true
+  }
+  const run = (w: 'a' | 'b') =>
+    replyOnce(facts, ctl[w].signal, (s) => {
+      if (claim(w)) onFirstSentence?.(s)
+    }).then((r) => {
+      if (!claim(w)) throw new Error('reply lost the race')
+      return { r, w }
+    })
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const a = run('a')
+  const b = new Promise<{ r: ReplyResult; w: 'a' | 'b' }>((resolve, reject) => {
     timer = setTimeout(() => {
+      if (winner) return reject(new Error('hedge not needed'))
       hedgeStarted = true
-      replyOnce(facts, b.signal).then((v) => resolve({ v, hedged: true }), reject)
+      run('b').then(resolve, reject)
     }, REPLY_HEDGE_MS)
   })
   try {
-    const r = await Promise.any([first, second])
-    ;(r.hedged ? a : b).abort()
-    return { ...r.v, hedged: r.hedged, both_billed: hedgeStarted }
+    const { r, w } = await Promise.any([a, b])
+    return { ...r, hedged: w === 'b', both_billed: hedgeStarted }
   } catch (e) {
     throw e instanceof AggregateError ? e.errors[0] : e
   } finally {
@@ -219,8 +293,8 @@ export async function reply(facts: ReplyFacts): Promise<ReplyResult> {
   }
 }
 
-async function replyOnce(facts: ReplyFacts, signal: AbortSignal): Promise<ReplyResult> {
-  const res = await claude().beta.messages.create(
+async function replyOnce(facts: ReplyFacts, signal: AbortSignal, onFirst: (sentence: string) => void): Promise<ReplyResult> {
+  const stream = claude().beta.messages.stream(
     {
       model: CLAUDE_MODEL,
       max_tokens: 1000,
@@ -232,13 +306,23 @@ async function replyOnce(facts: ReplyFacts, signal: AbortSignal): Promise<ReplyR
     },
     { signal, maxRetries: 0 },
   )
+  let fired = false
+  stream.on('text', (_delta, snapshot) => {
+    if (fired) return
+    const m = FIRST_SENTENCE.exec(snapshot)
+    const s = m ? cleanReply(m[1] ?? m[2] ?? '') : ''
+    if (s) {
+      fired = true
+      onFirst(s)
+    }
+  })
+  const res = await stream.finalMessage()
   if (res.stop_reason === 'refusal') throw new ClaudeStepError(`refusal (${res.stop_details?.category ?? 'no category'})`, res.usage)
-  const text = res.content
-    .map((b) => (b.type === 'text' ? b.text : ''))
-    .join('')
-    .replace(/[*_#`"“”]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
+  const text = cleanReply(res.content.map((b) => (b.type === 'text' ? b.text : '')).join(''))
   if (!text) throw new ClaudeStepError(`empty reply (${res.stop_reason})`, res.usage)
+  if (!fired) {
+    fired = true
+    onFirst(text)
+  }
   return { text, usage: res.usage, model: res.model }
 }

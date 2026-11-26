@@ -29,6 +29,22 @@ export function normalize(s: string): string {
     .replace(/[^\p{L}\p{N}ऀ-ॿ]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+    .split(' ')
+    .map((w) => FOLD[w] ?? w)
+    .join(' ')
+}
+/** Scribe writes Hinglish in mixed scripts ("BCC की parking वाली road"): these connector words fold to their Roman
+ *  spelling on both sides (names and reports), so mixed text meets the Roman aliases ("parking wali road"). Only
+ *  connectors, never place nouns, so a word like "parking" alone never starts matching a place it did not before. */
+const FOLD: Record<string, string> = {
+  वाली: 'wali',
+  वाला: 'wala',
+  वाले: 'wale',
+  की: 'ki',
+  का: 'ka',
+  के: 'ke',
+  नंबर: 'number',
+  नं: 'no',
 }
 
 function lev(a: string, b: string, max: number): number {
