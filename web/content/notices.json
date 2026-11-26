@@ -1,0 +1,8 @@
+{
+  "_note": "Officials' notices to reporters (B2 item 1). {team} and {note} are filled in code. The Data lane may refine the Hindi.",
+  "assigned_safety": { "en": "A patrol is on the way.", "hi": "पुलिस गश्त रास्ते में है।" },
+  "assigned": { "en": "{team} has been assigned to your report.", "hi": "आपकी शिकायत {team} को सौंप दी गई है।" },
+  "closed": { "en": "Fixed.", "hi": "ठीक कर दिया गया है।" },
+  "closed_with_note": { "en": "Fixed: {note}", "hi": "ठीक कर दिया गया है: {note}" },
+  "teams_hi": { "Sanitation": "सफ़ाई विभाग", "Streetlights": "स्ट्रीटलाइट विभाग", "Police patrol": "पुलिस गश्त", "Water": "जल विभाग", "Roads": "सड़क विभाग", "Event operations": "आयोजन टीम" }
+}

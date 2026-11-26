@@ -157,6 +157,7 @@ Checked before every paid call; recorded after it from the response's usage. At 
 | `web/content/fillers.json` | `[{ "id": "hi-1", "lang": "hi", "text": "...", "src": "/audio/fillers/hi-1.mp3" }]` |
 | `web/content/rules.json` | `{ "<kind>": ["keyword", "कीवर्ड", ...] }`, the at-cap sorter |
 | `web/content/test-notes/notes.json` | `[{ "id": "n01", "lang": "hi", "text": "...", "audio": "audio/n01.mp3", "expected": { "kind": "garbage", "place_id": "rajwada", "merge_group": "g1" } }]` |
+| `web/content/notices.json` | `{ assigned_safety, assigned, closed, closed_with_note: { en, hi }, teams_hi: { <Team>: hindi } }`; `{team}` and `{note}` filled in code |
 | `web/content/numbers.json` | flat `{ "KEY": "value" }`, every number the README, deck, video and form show; written only by `uv run scripts/bench/run.py` (and the counts it reads from the seeds) |
 
 ## UI pages (UI lane)
