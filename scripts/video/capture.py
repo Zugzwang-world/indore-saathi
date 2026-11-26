@@ -241,6 +241,11 @@ async def segments_body(p, a, site, seg, shots, want, dur, room, audio) -> None:
             log("S1: warming the tiles along the route (one unrecorded fly-over)")
             await fly.click()
             await page.wait_for_timeout(21000)
+            # a second, short pass: stop it just after the start from Rajwada, so those tiles are drawn when recording begins
+            await fly.click()
+            await page.wait_for_timeout(3900)
+            await page.get_by_role("button", name="Stop the fly-over").click()
+            await page.wait_for_timeout(2500)
             await page.mouse.move(1500, 400)
             rec = Rec(page)
             await rec.start()
@@ -285,6 +290,7 @@ async def segments_body(p, a, site, seg, shots, want, dur, room, audio) -> None:
         await page.wait_for_timeout(2500)
         await rec.stop()
         rec.save(seg / "pin-merge.mp4", dur.get("S2"))
+        await shot(page, shots / "snap-merge-tour.png", hide=True)
         # ---- S3: chapter 4, Assign and Close with the sample photo
         rec = Rec(page)
         await rec.start()
@@ -318,9 +324,9 @@ async def segments_body(p, a, site, seg, shots, want, dur, room, audio) -> None:
         except Exception:  # noqa: BLE001
             log("S4: the notice did not appear in the chat")
         await page.wait_for_timeout(3200)
-        await shot(page, shots / "tour-fixed.png", hide=True)
         await rec.stop()
         rec.save(seg / "chat-fixed.mp4", dur.get("S4"))
+        await shot(page, shots / "tour-fixed.png", hide=True)
         # ---- S5: chapter 5, the replay, the plan, Accept
         rec = Rec(page)
         await rec.start()
@@ -339,9 +345,7 @@ async def segments_body(p, a, site, seg, shots, want, dur, room, audio) -> None:
         await page.wait_for_timeout(300)
         await click(page, page.get_by_role("button", name="Next", exact=True))
         await page.locator(".tour-hood").wait_for(state="visible", timeout=30000)
-        await page.wait_for_timeout(2500)
-        await shot(page, shots / "snap-tour-6.png", hide=True)
-        await page.wait_for_timeout(7500)
+        await page.wait_for_timeout(10000)
         hood = page.locator(".tour-hood")
         await hood.hover()
         for _ in range(16):  # a slow scroll down the trace to the architecture
@@ -354,6 +358,7 @@ async def segments_body(p, a, site, seg, shots, want, dur, room, audio) -> None:
         await page.wait_for_timeout(2500)
         await rec.stop()
         rec.save(seg / "under-the-hood.mp4", dur.get("S6"))
+        await shot(page, shots / "snap-tour-6.png", hide=True)
         await browser.close()
 
 
@@ -416,24 +421,34 @@ async def shots_body(p, a, site, room, out, audio, text) -> None:
         await page.goto(site.url("/how", room=room), wait_until="load")
         await page.wait_for_timeout(2500)
         await shot(page, out / "snap-how.png")
-        # 2. three typed notes join it: the merge at 4 (spoken replies off, to save the voice budget)
-        await page.goto(site.url("/chat", room=room), wait_until="load")
-        await page.wait_for_timeout(2000)
-        spk = page.get_by_role("button", name="Spoken replies on")
-        if await spk.count():
-            await spk.click()
+        # 2. three typed notes from three other people (a new browser identity each, as the tour's Watch does, so the pin
+        #    says 4 people and the officials' side says 4 reporters); spoken replies off, to save the voice budget
+        merge_page = None
         for nid in ("n01", "n03", "n04"):
-            before = await page.locator(".pin-card").count()
-            await send_typed(page, text[nid])
-            log(f"{nid} is sent")
-            await page.locator(".pin-card").nth(before).wait_for(state="visible", timeout=90000)
-            await page.wait_for_timeout(1200)
-        try:
-            await page.locator(".pin-card .pc-count b").last.filter(has_text="4").wait_for(timeout=15000)
-        except Exception:  # noqa: BLE001
-            log("the last pin card does not say 4 people: " + (await page.locator(".pin-card .pc-count").last.inner_text()))
-        await page.wait_for_timeout(800)
-        await shot(page, out / "snap-merge.png")
+            other = await page.context.browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1.0, locale="en-IN")
+            op = await other.new_page()
+            op.set_default_timeout(60000)
+            await op.goto(site.url("/chat", room=room), wait_until="load")
+            await op.wait_for_timeout(1500)
+            spk = op.get_by_role("button", name="Spoken replies on")
+            if await spk.count():
+                await spk.click()
+            await send_typed(op, text[nid])
+            log(f"{nid} is sent, as another person")
+            await op.locator(".pin-card").first.wait_for(state="visible", timeout=90000)
+            await op.wait_for_timeout(1200)
+            if nid == "n04":
+                try:
+                    await op.locator(".pin-card .pc-count b").last.filter(has_text="4").wait_for(timeout=15000)
+                except Exception:  # noqa: BLE001
+                    log("the last pin card does not say 4 people: " + (await op.locator(".pin-card .pc-count").last.inner_text()))
+                try:
+                    await op.locator(".bubble.saathi.typing").wait_for(state="detached", timeout=30000)
+                except Exception:  # noqa: BLE001
+                    log("the reply was still being written")
+                await op.wait_for_timeout(800)
+                await shot(op, out / "snap-merge.png")
+            await other.close()
         # 3. the map, flown to the merged pin
         if pin_id:
             await page.goto(site.url("/", room=room, pin=pin_id), wait_until="load")
@@ -509,13 +524,22 @@ async def guarded(fn, a: argparse.Namespace) -> None:
     await fn(a)
 
 
+# The pictures the README shows (the deck reads out/shots directly): the others are for checking by eye.
+README_SHOTS = ["snap-map", "snap-chat", "snap-merge-tour", "snap-official", "snap-official-fixed", "snap-chat-fixed",
+                "snap-memory-replay", "snap-memory", "snap-how", "snap-tour-1", "snap-tour-6"]
+
+
 def publish() -> None:
     """The README's pictures: out/shots/*.png as JPEGs under docs/deck/shots/ (committed; out/ is not), 1440 px wide at most."""
     from PIL import Image
 
     src, dst = ROOT / "out/shots", ROOT / "docs/deck/shots"
     dst.mkdir(parents=True, exist_ok=True)
-    for f in sorted(src.glob("*.png")):
+    for name in README_SHOTS:
+        f = src / f"{name}.png"
+        if not f.is_file():
+            log(f"missing {f.name}: not published")
+            continue
         im = Image.open(f).convert("RGB")
         if im.width > 1440:
             im = im.resize((1440, round(im.height * 1440 / im.width)), Image.LANCZOS)
