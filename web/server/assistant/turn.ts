@@ -22,7 +22,7 @@ import { PLACES, VOICE } from '../content.js'
 import { ElevenCapError, STT_MODEL, stt, tts } from '../eleven.js'
 import { findMerge, haversineM, joinPin, toPublic } from '../merge.js'
 import { fromList, geocode, matchList, type Placed } from '../places.js'
-import { deleteKeys, getMany, getState, listPrefix, upsertMany } from '../sharedState.js'
+import { casModify, deleteKeys, getMany, listPrefix, upsertMany } from '../sharedState.js'
 import { claudeCost, peekSpend, readSpendCached, scribeCost, SpendLedger, TOUR_TURNS_PER_DAY, ttsCost, ZERO_SPEND, type Provider } from '../spend.js'
 import { askPinText, capNotice, guessLang, plainSummary, rulesSort, scrub, templateReply, TOUR_LIMIT_NOTICE } from '../text.js'
 import { errText, istDate, newId } from '../util.js'
@@ -124,18 +124,16 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     const rows = [...extraRows, { room, key: `turns:${day}`, value: turns + 1 }]
     if (threadAdd.length) rows.push({ room, key: `thread:${user}`, value: [...prevThread, ...threadAdd].slice(-THREAD_MAX) })
     if (finalReport) rows.push({ room, key: `report:${finalReport.id}`, value: { ...finalReport, trace, timings } })
-    // The Hindi summary arrives after the pin was stored: add it to the pin if the pin has none (fresh read, so a
-    // report that joined the pin meanwhile is kept).
-    if (hindiFor) {
-      try {
-        const hi = (await hindiFor.hi).trim()
-        const fresh = hi ? ((await getState(room, `pin:${hindiFor.pinId}`)) as Pin | undefined) : undefined
-        if (fresh && !fresh.summary_hi) rows.push({ room, key: `pin:${fresh.id}`, value: { ...fresh, summary_hi: hi } })
-      } catch (e) {
-        console.error(`[turn] hindi summary: ${errText(e)}`)
-      }
-    }
-    await Promise.all([upsertMany(rows).catch((e) => console.error(`[turn] final write: ${errText(e)}`)), ledger.flush().catch((e) => console.error(`[turn] spend write: ${errText(e)}`))])
+    // The Hindi summary arrives after the pin was stored: set only that field on the latest pin, by compare-and-set,
+    // and only if the pin still has none (a report that joined meanwhile is never overwritten).
+    const hindiWrite = (async () => {
+      if (!hindiFor) return
+      const hi = (await hindiFor.hi).trim()
+      if (!hi) return
+      await casModify<Pin>(room, `pin:${hindiFor.pinId}`, (cur) => (cur.summary_hi ? null : { ...cur, summary_hi: hi }))
+    })().catch((e) => console.error(`[turn] hindi summary: ${errText(e)}`))
+    await Promise.all([
+      hindiWrite,upsertMany(rows).catch((e) => console.error(`[turn] final write: ${errText(e)}`)), ledger.flush().catch((e) => console.error(`[turn] spend write: ${errText(e)}`))])
     emit({ type: 'done', report_id: reportId, trace, timings: { ...timings, total_ms: timings.total_ms } })
   }
 
@@ -487,55 +485,49 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         return await finish([{ room, key: `pending:${user}`, value: waiting }, ...photoRows])
       }
 
-      // ---- 5. merge (code) ----
-      const pins = ((await pinsOrEmpty()) ?? []).map((r) => r.value as Pin)
+      // ---- 5. merge (code): decide which pin the report joins; the store writes it ----
+      const pinRows = (await pinsOrEmpty()) ?? []
+      const pins = pinRows.map((r) => r.value as Pin)
       const at = pd?.at ?? now
-      let pin: Pin
-      let merged = false
-      {
+      const m = (() => {
         const t = performance.now()
-        const m = findMerge(pins, { kind, lat: placed.lat, lon: placed.lon, at, place_id: placed.place_id })
-        if (m) {
-          // Re-read the pin just before joining it, so two people reporting at once both count.
-          const fresh = (await getState(room, `pin:${m.pin.id}`).catch(() => undefined)) as Pin | undefined
-          pin = joinPin(fresh && fresh.id === m.pin.id ? fresh : m.pin, { id, at })
-          merged = true
-        } else {
-          const summary = (pd?.summary_en ?? uu?.summary_en) || plainSummary(kind, placed.place_name)
-          const summaryHi = pd?.summary_hi ?? uu?.summary_hi ?? ''
-          pin = {
-            id: newPinId,
-            room,
-            kind,
-            lat: placed.lat,
-            lon: placed.lon,
-            place_name: placed.place_name,
-            summary,
-            count: 1,
-            first_at: at,
-            last_at: at,
-            status: 'open',
-            simulated: false,
-            report_ids: [id],
-            has_close_photo: false,
-          }
-          if (summaryHi) pin.summary_hi = summaryHi
-          if (placed.area) pin.area = placed.area
-          if (placed.place_id) pin.place_id = placed.place_id
-        }
-        if (!pin.summary_hi && hindiSummary) hindiFor = { pinId: pin.id, hi: hindiSummary }
+        const found = findMerge(pins, { kind, lat: placed.lat, lon: placed.lon, at, place_id: placed.place_id })
         step({
           step: 'merge',
           ms: Math.round(performance.now() - t),
           ok: true,
-          detail: m ? { merged_into: pin.id, distance_m: m.distance_m, count: pin.count } : { new_pin: pin.id, candidates: pins.length },
+          detail: found ? { merged_into: found.pin.id, distance_m: found.distance_m, count: found.pin.count + 1 } : { new_pin: newPinId, candidates: pins.length },
         })
+        return found
+      })()
+      const makeNewPin = (): Pin => {
+        const p: Pin = {
+          id: newPinId,
+          room,
+          kind,
+          lat: placed.lat,
+          lon: placed.lon,
+          place_name: placed.place_name,
+          summary: (pd?.summary_en ?? uu?.summary_en) || plainSummary(kind, placed.place_name),
+          count: 1,
+          first_at: at,
+          last_at: at,
+          status: 'open',
+          simulated: false,
+          report_ids: [id],
+          has_close_photo: false,
+        }
+        const summaryHi = pd?.summary_hi ?? uu?.summary_hi ?? ''
+        if (summaryHi) p.summary_hi = summaryHi
+        if (placed.area) p.area = placed.area
+        if (placed.place_id) p.place_id = placed.place_id
+        return p
       }
 
       const report: Report = {
         id,
         room,
-        pin_id: pin.id,
+        pin_id: m ? m.pin.id : newPinId,
         channel: pd?.channel ?? input.channel,
         user,
         at,
@@ -555,7 +547,51 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       if (placed.place_id) report.place_id = placed.place_id
       finalReport = report
 
-      // The reply only needs the merge's outcome, so it starts now, alongside the store.
+      // ---- 6. store: the pin by compare-and-set (simultaneous reports all count), the report beside it ----
+      let pin: Pin
+      let merged = !!m
+      {
+        const t = performance.now()
+        const reportRow = () => ({ room, key: `report:${id}`, value: { ...report, trace: [...(pd?.trace ?? []), ...trace], timings } })
+        try {
+          const pinWrite = (async (): Promise<Pin> => {
+            if (m) {
+              const listed = pinRows.find((r) => (r.value as Pin).id === m.pin.id)
+              const joined = await casModify<Pin>(
+                room,
+                `pin:${m.pin.id}`,
+                (cur) => (cur.status === 'open' || cur.status === 'assigned' ? joinPin(cur, { id, at, simulated: false }) : null),
+                listed,
+              )
+              if (joined) return joined
+              merged = false // the pin was closed meanwhile: this report starts a new one
+            }
+            const fresh = makeNewPin()
+            await upsertMany([{ room, key: `pin:${fresh.id}`, value: fresh }])
+            return fresh
+          })()
+          const [written] = await Promise.all([
+            pinWrite,
+            upsertMany([reportRow(), ...photoRows]),
+            pd || pending ? deleteKeys(room, [`pending:${user}`]) : Promise.resolve(),
+          ])
+          pin = written
+          if (report.pin_id !== pin.id) {
+            report.pin_id = pin.id
+            await upsertMany([reportRow()])
+          }
+          step({ step: 'store', ms: Math.round(performance.now() - t), ok: true, detail: { pin: pin.id, report: id, count: pin.count } })
+        } catch (e) {
+          step({ step: 'store', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120) } })
+          emit({ type: 'error', message: 'Could not save the report. Please try again.' })
+          finalReport = null
+          return await finish()
+        }
+      }
+      if (!pin.summary_hi && hindiSummary) hindiFor = { pinId: pin.id, hi: hindiSummary }
+
+      // The reply's facts come from the pin as written (its count is the stored one). The reply started from the
+      // understand stream is used when its facts are the same; otherwise a fresh one starts now.
       const facts: ReplyFacts = {
         citizen_said: pd && text ? `${pd.text} / ${text}` : pd ? pd.text : text,
         lang,
@@ -571,27 +607,6 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         const ea = early ? await early.catch(() => null) : null
         replyP = ea && sameFacts(ea.facts, facts) ? ea.reply : makeReply(facts, lang, pin.id)
         replyP.catch(() => {})
-      }
-
-      // ---- 6. store ----
-      {
-        const t = performance.now()
-        try {
-          await Promise.all([
-            upsertMany([
-              { room, key: `pin:${pin.id}`, value: pin },
-              { room, key: `report:${id}`, value: { ...report, trace: [...(pd?.trace ?? []), ...trace], timings } },
-              ...photoRows,
-            ]),
-            pd || pending ? deleteKeys(room, [`pending:${user}`]) : Promise.resolve(),
-          ])
-          step({ step: 'store', ms: Math.round(performance.now() - t), ok: true, detail: { pin: pin.id, report: id } })
-        } catch (e) {
-          step({ step: 'store', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120) } })
-          emit({ type: 'error', message: 'Could not save the report. Please try again.' })
-          finalReport = null
-          return await finish()
-        }
       }
 
       // ---- pin event ----

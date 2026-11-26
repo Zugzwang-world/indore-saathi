@@ -49,6 +49,50 @@ export async function getMany(room: string, keys: string[]): Promise<Map<string,
   return out
 }
 
+/** Read one row with its updated_at (the version a compare-and-set checks). */
+export async function getRow(room: string, key: string): Promise<{ value: unknown; updated_at: string } | undefined> {
+  const { url, key: k } = config()
+  const r = await fetch(`${url}/rest/v1/${TABLE}?room=eq.${q(room)}&key=eq.${q(key)}&select=value,updated_at`, { headers: headers(k) })
+  if (!r.ok) throw new Error(`getRow ${r.status}`)
+  return ((await r.json()) as { value: unknown; updated_at: string }[])[0]
+}
+
+/** Compare-and-set: write `value` only if the row's updated_at is still `seen`. True when this write won; false when
+ *  someone else wrote in between (re-read, re-apply, retry). The new updated_at is always later than `seen`. */
+export async function casUpdate(room: string, key: string, value: unknown, seen: string): Promise<boolean> {
+  const { url, key: k } = config()
+  const next = new Date(Math.max(Date.now(), Date.parse(seen) + 1)).toISOString()
+  const r = await fetch(`${url}/rest/v1/${TABLE}?room=eq.${q(room)}&key=eq.${q(key)}&updated_at=eq.${q(seen)}&select=key`, {
+    method: 'PATCH',
+    headers: headers(k, { Prefer: 'return=representation' }),
+    body: JSON.stringify({ value, updated_at: next }),
+  })
+  if (!r.ok) throw new Error(`casUpdate ${r.status}: ${(await r.text()).slice(0, 200)}`)
+  return ((await r.json()) as unknown[]).length > 0
+}
+
+/** Read-modify-write one row under compare-and-set, up to `tries` times. `apply` gets the latest value and returns the
+ *  new one, or null to give up (the row no longer fits). `first` may hold a row read earlier, to save one read. Returns
+ *  the value written, or null. */
+export async function casModify<T>(
+  room: string,
+  key: string,
+  apply: (current: T) => T | null,
+  first?: { value: unknown; updated_at: string },
+  tries = 5,
+): Promise<T | null> {
+  let row = first
+  for (let i = 0; i < tries; i++) {
+    row ??= await getRow(room, key)
+    if (!row) return null
+    const next = apply(row.value as T)
+    if (next === null) return null
+    if (await casUpdate(room, key, next, row.updated_at)) return next
+    row = undefined
+  }
+  throw new Error(`casModify ${key}: still contended after ${tries} tries`)
+}
+
 /** Write one value (insert or replace). */
 export async function setState(room: string, key: string, value: unknown): Promise<void> {
   await upsertMany([{ room, key, value }])

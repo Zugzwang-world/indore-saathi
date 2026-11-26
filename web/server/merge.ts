@@ -70,11 +70,13 @@ export function findMerge(pins: Pin[], r: MergeInput): MergeMatch | null {
   return best
 }
 
-/** The pin after a report joins it (a new object; the input is untouched). */
-export function joinPin(pin: Pin, report: Pick<Report, 'id' | 'at'>): Pin {
+/** The pin after a report joins it (a new object; the input is untouched). A live report makes the pin live: a pin
+ *  stays "simulated" only while every report under it is seeded. */
+export function joinPin(pin: Pin, report: Pick<Report, 'id' | 'at' | 'simulated'>): Pin {
   const ids = pin.report_ids.includes(report.id) ? pin.report_ids : [...pin.report_ids, report.id]
   return {
     ...pin,
+    simulated: pin.simulated && report.simulated,
     count: ids.length,
     report_ids: ids,
     last_at: report.at > pin.last_at ? report.at : pin.last_at,

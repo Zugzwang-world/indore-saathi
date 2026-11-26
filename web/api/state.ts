@@ -1,21 +1,17 @@
-// Vercel Function: the browser's only door to shared state (DECISIONS 14). The Supabase key stays here, server-side.
-//   GET  /api/state?room=R          every key of room R, newest first: { room, rows: [{ key, value, updated_at }] }
-//   GET  /api/state?room=R&key=K    one value: { room, key, value }   (value is null when never written)
-//   POST /api/state  { room, key, value }  insert or replace one value: { ok: true }
-// GET answers are cached at Vercel's edge for 2 seconds, so many open maps share one function call and one query.
-import { getState, listState, setState } from '../server/sharedState.js'
+// Vercel Function: the presenter's WhatsApp room switch, and nothing else (DECISIONS 14; review, 26 Nov 2026).
+//   GET  /api/state?room=_config&key=whatsapp_room   { room, key, value }   (value is null when never written)
+//   POST /api/state  { room: '_config', key: 'whatsapp_room', value: 'city' | 'demo' }   { ok: true }
+// Every other room or key answers 403: rooms hold reports, threads and photos, and `_spend` holds the caps, so the
+// browser reads them only through the routes made for them (/api/map, /api/thread, /api/health).
+import { getState, setState } from '../server/sharedState.js'
+import { CORS } from '../server/util.js'
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-  'Access-Control-Max-Age': '86400',
-}
-const NAME = /^[A-Za-z0-9:_.\-]{1,100}$/
-const MAX_VALUE_BYTES = 16_000
+const ROOM = '_config'
+const KEY = 'whatsapp_room'
+const VALUES = new Set(['city', 'demo'])
 
-function bad(message: string, status = 400): Response {
-  return Response.json({ error: message }, { status, headers: CORS })
+function answer(body: unknown, status = 200): Response {
+  return Response.json(body, { status, headers: { ...CORS, 'Cache-Control': 'no-store' } })
 }
 
 export default {
@@ -24,27 +20,26 @@ export default {
     try {
       if (request.method === 'GET') {
         const u = new URL(request.url)
-        const room = u.searchParams.get('room') ?? ''
-        const key = u.searchParams.get('key')
-        if (!NAME.test(room)) return bad('room: 1 to 100 letters, digits or : _ . -')
-        if (key !== null && !NAME.test(key)) return bad('key: 1 to 100 letters, digits or : _ . -')
-        const body = key === null ? { room, rows: await listState(room) } : { room, key, value: (await getState(room, key)) ?? null }
-        return Response.json(body, { headers: { ...CORS, 'Cache-Control': 'public, max-age=0, s-maxage=2, stale-while-revalidate=2' } })
+        if (u.searchParams.get('room') !== ROOM || u.searchParams.get('key') !== KEY) return answer({ error: `only ${ROOM}/${KEY}` }, 403)
+        return answer({ room: ROOM, key: KEY, value: (await getState(ROOM, KEY)) ?? null })
       }
       if (request.method === 'POST') {
         const raw = await request.text()
-        if (raw.length > MAX_VALUE_BYTES) return bad('body too large', 413)
+        if (raw.length > 1000) return answer({ error: 'body too large' }, 413)
         let b: { room?: unknown; key?: unknown; value?: unknown }
-        try { b = JSON.parse(raw) } catch { return bad('body must be JSON: { room, key, value }') }
-        if (typeof b.room !== 'string' || !NAME.test(b.room)) return bad('room: 1 to 100 letters, digits or : _ . -')
-        if (typeof b.key !== 'string' || !NAME.test(b.key)) return bad('key: 1 to 100 letters, digits or : _ . -')
-        if (b.value === undefined) return bad('value is required')
-        await setState(b.room, b.key, b.value)
-        return Response.json({ ok: true }, { headers: { ...CORS, 'Cache-Control': 'no-store' } })
+        try {
+          b = JSON.parse(raw)
+        } catch {
+          return answer({ error: `body must be JSON: { room: '${ROOM}', key: '${KEY}', value: 'city' | 'demo' }` }, 400)
+        }
+        if (b.room !== ROOM || b.key !== KEY) return answer({ error: `only ${ROOM}/${KEY}` }, 403)
+        if (typeof b.value !== 'string' || !VALUES.has(b.value)) return answer({ error: "value: 'city' or 'demo'" }, 403)
+        await setState(ROOM, KEY, b.value)
+        return answer({ ok: true })
       }
-      return bad('method not allowed', 405)
+      return answer({ error: 'method not allowed' }, 405)
     } catch (e) {
-      return Response.json({ error: e instanceof Error ? e.message : 'state failed' }, { status: 502, headers: CORS })
+      return answer({ error: e instanceof Error ? e.message : 'state failed' }, 502)
     }
   },
 }

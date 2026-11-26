@@ -1,5 +1,5 @@
 // POST /api/turn: the Saathi chat's adapter to the assistant core (contract/README.md, Routes and "The turn").
-// In: multipart/form-data with room, user, text or audio (at most 4 MB), optional lat and lon (a shared pin), optional
+// In: multipart/form-data with room, user, text or audio (at most 2.9 MB), optional lat and lon (a shared pin), optional
 // photo (an image, at most 1.5 MB, officials only), optional voice=1. Out: application/x-ndjson, one TurnEvent a line,
 // flushed as each step finishes.
 import type { TurnEvent } from '../shared/types.js'
@@ -7,7 +7,7 @@ import { runTurn, type TurnInput } from '../server/assistant/turn.js'
 import { readSpendCached } from '../server/spend.js'
 import { bad, CORS, json, preflight, USER_RE, validRoom } from '../server/util.js'
 
-const MAX_AUDIO = 4 * 1024 * 1024
+const MAX_AUDIO = 2.9 * 1024 * 1024 // with a 1.5 MB photo, under Vercel's 4.5 MB request limit
 const MAX_PHOTO = 1.5 * 1024 * 1024
 const MAX_TEXT = 2000
 
@@ -41,7 +41,7 @@ export default {
     if (text.length > MAX_TEXT) return bad(`text: at most ${MAX_TEXT} characters`, 413)
     const audio = form.get('audio')
     const audioBlob = audio instanceof Blob && audio.size > 0 ? audio : null
-    if (audioBlob && audioBlob.size > MAX_AUDIO) return bad('audio: at most 4 MB', 413)
+    if (audioBlob && audioBlob.size > MAX_AUDIO) return bad('audio: at most 2.9 MB', 413)
 
     const latRaw = str(form.get('lat'))
     const lonRaw = str(form.get('lon'))
