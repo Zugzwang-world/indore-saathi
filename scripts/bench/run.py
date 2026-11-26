@@ -8,6 +8,7 @@
     uv run scripts/bench/run.py --dry-run                 # canned events, no network: every key written, flagged BENCH_MODE=dry-run
     uv run scripts/bench/run.py                           # live, on https://indore-saathi.vercel.app (the Coordinator runs this)
     uv run scripts/bench/run.py --url http://localhost:3000 --only n01,n02,n03,n04 --no-write
+    uv run scripts/bench/run.py --refresh-seed-numbers    # no network: only the five seed and places counts in numbers.json
 
 Each note's mp3 (web/content/test-notes/audio/<id>.mp3) is posted as multipart to {url}/api/turn with room
 bench-<yyyymmdd-hhmm> (a fresh room, so nothing else merges into the test pins), a fresh anonymous user id and voice=1, one note
@@ -267,7 +268,19 @@ def main() -> int:
     ap.add_argument("--only", help="comma-separated note ids (a partial run: use --no-write unless you mean it)")
     ap.add_argument("--no-write", action="store_true", help="do not touch web/content/numbers.json")
     ap.add_argument("--pause", type=float, default=0.5, help="seconds between notes (live)")
+    ap.add_argument("--refresh-seed-numbers", action="store_true",
+                    help="no network, no paid call: re-read the five counts that come from the seed files and places.json "
+                         "into the existing numbers.json (run it after the seeds or places change); every other key stays")
     a = ap.parse_args()
+    if a.refresh_seed_numbers:
+        path = CONTENT / "numbers.json"
+        numbers = jload(path)
+        fresh = seed_numbers()
+        changed = {k: (numbers.get(k), v) for k, v in fresh.items() if numbers.get(k) != v}
+        numbers.update(fresh)
+        path.write_text(json.dumps(numbers, ensure_ascii=False, indent=2) + "\n")
+        print("numbers.json seed counts refreshed: " + (", ".join(f"{k} {a_} -> {b_}" for k, (a_, b_) in changed.items()) or "nothing changed"))
+        return 0
 
     notes = jload(CONTENT / "test-notes" / "notes.json")
     places = {p["id"]: p for p in jload(CONTENT / "places.json")}
