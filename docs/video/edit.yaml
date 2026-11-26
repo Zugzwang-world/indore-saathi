@@ -1,6 +1,6 @@
 # The demo video's edit list for Indore Saathi: the one source for docs/video/script.md, shot_list.md, the captions
 # and scripts/video/make_video.sh (via scripts/video/video_kit.py). Plan: up to 3 minutes (DECISIONS 19; the form states no
-# length), about 2:15 here, opening on the map's fly-over from Rajwada to the venue.
+# length), about 2:20 here, opening on B5's stylised 3D shot (Rajwada to the venue), then the live map.
 #
 # kinds:
 #   card    a generated title card (colours optional); voice-over optional
@@ -12,6 +12,7 @@
 #          docs/deck/facts.json); a shot whose key has no value yet is left out of a real build and shown in a --placeholders build
 # pending: true for a shot whose source does not exist yet; the build uses a labelled slate until it does
 # caption: top | raised moves that shot's captions out of the way of something on screen
+# trim:    [from, to] seconds of the source segment to use (video_kit.py cuts it into out/video/trim_<id>.mp4 first)
 #
 # Numbers: never type a measured number into a `say`; use {{KEY}}. The benchmark (uv run scripts/bench/run.py) writes
 # web/content/numbers.json, the one source (DECISIONS 28).
@@ -20,6 +21,8 @@
 #   * Screen segments are recordings of the live site at https://indore-saathi.vercel.app, 1920x1080, made with
 #     uv run scripts/video/capture.py segments into out/video/segments/ (real time, Playwright, a cursor dot added; each is cut
 #     and retimed to its voice-over). They walk the same steps as docs/thinking-partner/DEMO.md; the shot's `shows` says which.
+#   * O1 is B5's opening shot, out/3d/opening.mp4 (15 s, stylised 3D, "Stylised 3D" burnt in by the 3D lane; made by the 3D lane,
+#     not by this lane, and gitignored like every output: it must be in out/3d/ for the build; without it O1 is a labelled slate).
 #   * D1 is real footage on the founder's phone: a WhatsApp voice note to the Meta test number. It is filmed later, once the
 #     WhatsApp adapter works (PLAN 16 and 20, DECISIONS 29). Until then a slate stands in. If WhatsApp is not working by then,
 #     replace D1 with a screen recording of the Saathi chat on a phone, in the same slot.
@@ -31,15 +34,25 @@
 
 version: 1
 shots:
-  # 1. The opening: the fly-over, with the problem in one sentence
+  # 0. The opening: B5's stylised 3D shot from Rajwada to the venue, with the problem in one sentence
+  - id: O1
+    kind: screen
+    seconds: 15
+    src: out/3d/opening.mp4
+    caption: top
+    shows: "B5's opening shot (stylised 3D, labelled as such on screen): Rajwada at dusk, over the city, down to the Brilliant Convention Centre."
+    say: >-
+      Indian cities take complaints in private chats, so nobody sees the whole city.
+      Indore Saathi puts every report on one shared, live map.
+
+  # 1. The live map: the end of the fly-over, with the pins
   - id: S1
     kind: screen
-    seconds: 13
+    seconds: 7
     src: out/video/segments/flyover.mp4
-    shows: "The live map `/`, tilted over raised buildings: the camera flies from Rajwada to the Brilliant Convention Centre. Pins in their colours; simulated pins hollow."
-    say: >-
-      Indian cities take complaints in private chats, so nobody sees the city.
-      This is Indore Saathi: every pin on this map is a citizen's report, and the hollow ones are simulated.
+    trim: [6.0, 13.0]
+    shows: "The live map `/`, tilted over raised buildings: the last part of the fly-over from Rajwada to the Brilliant Convention Centre. Pins in their colours; simulated pins hollow."
+    say: "Each pin on this map is a report. The hollow ones are simulated, and the map says so."
 
   # 2. A real WhatsApp voice note on the founder's phone. Until his clip arrives (D1.mov in inbox/) the build shows the marked slot card.
   - id: D1
