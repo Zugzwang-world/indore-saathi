@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_TEAM, TEAMS, type ActionResponse, type Pin, type QueueResponse, type Team } from '../../../shared/types'
 import type { Source } from '../../lib/api'
-import { CHANNEL_NAME, istWhen, LANG_NAME, postAction, resizePhoto, samplePhoto } from '../../lib/officials'
+import { CHANNEL_NAME, istWhen, LANG_NAME, postAction, resizePhoto, sampleFor, samplePhoto } from '../../lib/officials'
 import { KIND_COLOR, KIND_NAME, timeAgo } from '../../lib/look'
 import { Link, withRoom } from '../../lib/router'
 import { Icon, KindIcon } from '../bits'
@@ -33,12 +33,13 @@ export function PinDetail({ room, pin, mode, readOnly, onAction, onBack, backLab
   const [busy, setBusy] = useState<'assign' | 'close' | 'photo'>()
   const [error, setError] = useState<string>()
   const [done, setDone] = useState<{ action: 'assign' | 'close'; notified: number }>()
+  const [sampleClosed, setSampleClosed] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
   // A different pin starts clean.
   useEffect(() => {
     setTeam((pin.assigned_to as Team) ?? DEFAULT_TEAM[pin.kind])
-    setPhoto(undefined); setNote(''); setError(undefined); setDone(undefined)
+    setPhoto(undefined); setNote(''); setError(undefined); setDone(undefined); setSampleClosed(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pin.id])
 
@@ -54,7 +55,7 @@ export function PinDetail({ room, pin, mode, readOnly, onAction, onBack, backLab
       )
       const res: ActionResponse = r.data
       setDone({ action, notified: res.notified })
-      if (action === 'close') { setPhoto(undefined); setNote('') }
+      if (action === 'close') { setSampleClosed(Boolean(photo?.sample)); setPhoto(undefined); setNote('') }
       onAction(res.pin, action, res.notified)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'That did not go through. Try again.')
@@ -73,7 +74,7 @@ export function PinDetail({ room, pin, mode, readOnly, onAction, onBack, backLab
   const useSample = async () => {
     setBusy('photo')
     setError(undefined)
-    try { const s = await samplePhoto(pin.kind === 'safety' ? 2 : 1); setPhoto({ ...s, sample: true }) }
+    try { const s = await samplePhoto(sampleFor(pin.kind)); setPhoto({ ...s, sample: true }) }
     catch { setError('The sample photo could not be made. Upload one instead.') }
     finally { setBusy(undefined) }
   }
@@ -109,6 +110,7 @@ export function PinDetail({ room, pin, mode, readOnly, onAction, onBack, backLab
             <div className="pd-closed">
               <p><Icon name="check" size={15} />Closed as fixed{pin.closed_at ? ` at ${istWhen(pin.closed_at)}` : ''}{pin.close_note ? `: ${pin.close_note}` : ''}</p>
               {pin.has_close_photo && <Photo room={room} id={`close:${pin.id}`} mode={mode} alt="The official’s close photo" className="pd-closephoto" version={pin.closed_at} />}
+              {pin.has_close_photo && sampleClosed && <p className="pd-meta">Sample photo, AI-generated for the demo</p>}
             </div>
           )}
         </div>

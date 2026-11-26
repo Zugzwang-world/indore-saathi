@@ -116,13 +116,16 @@ export async function resizePhoto(blob: Blob): Promise<{ dataUrl: string; w: num
 }
 
 /**
- * The sample close photo (/samples/close-1.jpg, from the Data lane). When it is not there yet, a drawn stand-in
- * labelled "sample photo" takes its place, so Close still works on a fresh branch.
+ * A sample close photo from the Data lane (web/public/samples: 1 a cleared bin area, 2 a lit parking road, 3 a cleaned
+ * street corner; AI-generated, always labelled "sample photo"). When it is not there, a drawn stand-in labelled the
+ * same way takes its place, so Close still works on a fresh branch.
  */
+export const sampleFor = (kind: string) => (kind === 'safety' ? 2 : kind === 'garbage' ? 1 : 3)
+
 export async function samplePhoto(n = 1): Promise<{ dataUrl: string; w: number; h: number; bytes: number; drawn: boolean }> {
   for (const i of n === 1 ? [1] : [n, 1]) {
     try {
-      const r = await fetch(`/samples/close-${i}.jpg`, { cache: 'force-cache' })
+      const r = await fetch(`/samples/close-${i}.jpg`)
       const type = r.headers.get('content-type') ?? ''
       if (r.ok && type.startsWith('image/')) return { ...(await resizePhoto(await r.blob())), drawn: false }
     } catch { /* not there: try the next, then draw one */ }
