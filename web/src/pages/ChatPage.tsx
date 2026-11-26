@@ -378,9 +378,8 @@ function Chat({ room, user }: { room: string; user: string }) {
         <Mark size={38} />
         <div className="ch-title">
           <b>Saathi</b>
-          <span>{working ? `${working}…` : 'Indore’s city assistant'}</span>
+          <span>{working ? `${working}…` : room === 'city' ? 'Indore’s city assistant' : `Reports go to the ${room} room`}</span>
         </div>
-        {room !== 'city' && <span className="room-tag" title="The room this chat reports into">{room}</span>}
         <div className="ch-tools">
           <button type="button" className="icon-btn" aria-pressed={speaker} onClick={toggleSpeaker}
             aria-label={speaker ? 'Spoken replies on' : 'Spoken replies off'} title={speaker ? 'Spoken replies on' : 'Spoken replies off'}>
@@ -495,7 +494,7 @@ function Chat({ room, user }: { room: string; user: string }) {
           {SUGGESTIONS.map((s) => (
             <button key={s.text} type="button" className="sg" lang={s.lang === 'hi' ? 'hi' : undefined}
               onClick={() => void runTurn({ via: 'text', text: s.text })}>
-              {s.text}
+              <span>{s.text}</span>
             </button>
           ))}
         </div>

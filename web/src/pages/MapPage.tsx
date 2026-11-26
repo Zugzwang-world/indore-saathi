@@ -88,10 +88,14 @@ export default function MapPage() {
       try {
         map.setLayerZoomRange('building-3d', 13, 24)
         map.setPaintProperty('building-3d', 'fill-extrusion-color', [
-          'interpolate', ['linear'], ['get', 'render_height'], 0, '#ece5d8', 30, '#e2d8c6', 80, '#d6c9b2',
+          'interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 0], 0, '#ece5d8', 30, '#e2d8c6', 80, '#d6c9b2',
         ])
         map.setPaintProperty('building-3d', 'fill-extrusion-opacity', 0.9)
       } catch { /* the style changed its layer names: keep its own buildings */ }
+      // Quieter base: minor shops and clinics and the road shields would compete with the pins.
+      for (const id of ['poi_r20', 'poi_r7', 'highway-shield-non-us', 'highway-shield-us-interstate', 'road_shield_us']) {
+        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none')
+      }
     })
     const interrupt = (e: { originalEvent?: unknown }) => {
       if (!e.originalEvent) return
@@ -151,6 +155,15 @@ export default function MapPage() {
     }
     for (const [id, e] of markers.current) {
       if (!seen.has(id)) { e.marker.remove(); markers.current.delete(id) }
+    }
+    // The first time pins arrive, frame them all (clear of the panel), unless a pin was asked for.
+    if (firstSync.current && pins.length > 0 && !focusId) {
+      const lons = pins.map((p) => p.lon), lats = pins.map((p) => p.lat)
+      const phone = isPhone()
+      map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], {
+        padding: phone ? { top: 300, bottom: 110, left: 40, right: 40 } : { top: 90, bottom: 90, left: 430, right: 120 },
+        maxZoom: 14.2, pitch: MAP_PITCH, bearing: -12, duration: 1400, essential: true,
+      })
     }
     firstSync.current = false
 
@@ -252,9 +265,16 @@ export default function MapPage() {
           </div>
         )}
 
-        <button type="button" className="key-toggle" aria-expanded={showKey} onClick={() => setShowKey((v) => !v)}>
-          {showKey ? 'Hide the key' : 'What the pins mean'}
-        </button>
+        <div className="map-actions">
+          {flying ? (
+            <button type="button" className="btn ghost" onClick={stopFly}>Stop the fly-over</button>
+          ) : (
+            <button type="button" className="btn ghost" onClick={flyover}>Fly from Rajwada to the venue</button>
+          )}
+          <button type="button" className="key-toggle" aria-expanded={showKey} onClick={() => setShowKey((v) => !v)}>
+            {showKey ? 'Hide the key' : 'What the pins mean'}
+          </button>
+        </div>
         <ul className={showKey ? 'key open' : 'key'}>
           <li><span className="kp live" />A live report</li>
           <li><span className="kp sim" />Simulated, from the seeded background</li>
@@ -262,14 +282,6 @@ export default function MapPage() {
           <li><span className="kp live"><span className="kp-state" dangerouslySetInnerHTML={{ __html: CLOCK }} /></span>Assigned to a team</li>
           <li><span className="kp live closed"><span className="kp-state ok" dangerouslySetInnerHTML={{ __html: CHECK }} /></span>Closed</li>
         </ul>
-
-        <div className="map-actions">
-          {flying ? (
-            <button type="button" className="btn ghost" onClick={stopFly}>Stop the fly-over</button>
-          ) : (
-            <button type="button" className="btn ghost" onClick={flyover}>Fly from Rajwada to the venue</button>
-          )}
-        </div>
         <SourceNote source={source} />
       </section>
 

@@ -135,10 +135,11 @@ export default function PresenterPage() {
           <h2 id="qr-h">Scan to talk to Saathi</h2>
           <Qr text={chatUrl} size={340} label={`QR code that opens the Saathi chat in the ${qrRoom} room`} />
           <p className="qr-url">{chatUrl.replace(/^https?:\/\//, '')}</p>
-          <div className="seg small" role="radiogroup" aria-label="The room the QR code opens">
+          <p className="qr-room" id="qr-room">Reports from this code go to</p>
+          <div className="seg small" role="radiogroup" aria-labelledby="qr-room">
             {(['demo', 'city'] as const).map((r) => (
               <button key={r} type="button" role="radio" aria-checked={qrRoom === r} onClick={() => setQrRoom(r)}>
-                {r === 'demo' ? 'Opens the demo room' : 'Opens the city map'}
+                {r === 'demo' ? 'The demo room' : 'The city map'}
               </button>
             ))}
           </div>

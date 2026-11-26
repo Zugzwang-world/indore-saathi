@@ -236,16 +236,17 @@ async function playFixtureTurn(input: TurnInput, onEvent: (e: TurnEvent) => void
       onEvent(e)
     } else if (e.type === 'pin') {
       await at(e.ms - shift)
-      onEvent({ ...e, ms: e.ms - shift, pin: { ...e.pin, count, last_at: new Date().toISOString() } })
+      onEvent({ ...e, ms: e.ms - shift, report_id: `${e.report_id}-${count}`, pin: { ...e.pin, count, last_at: new Date().toISOString() } })
     } else if (e.type === 'reply') {
       clock = 1650 - shift + 720
       await at(clock)
-      onEvent({ ...e, message: { ...e.message, at: new Date().toISOString() } })
+      onEvent({ ...e, message: { ...e.message, id: `${e.message.id}-${count}`, at: new Date().toISOString() } })
     } else if (e.type === 'done') {
       await at(e.timings.total_ms - shift)
       const trace = audio ? e.trace : e.trace.filter((s) => s.step !== 'transcribe' && (input.voice || s.step !== 'voice'))
       onEvent({
         ...e,
+        report_id: `${e.report_id}-${count}`,
         trace,
         timings: {
           to_pin_ms: (e.timings.to_pin_ms ?? 0) - shift,

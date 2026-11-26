@@ -42,6 +42,7 @@
 .pr-qr h2 { font-size: 22px; }
 .pr-qr .qr { padding: 10px; }
 .qr-url { font-family: var(--mono); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.qr-room { font-size: 13.5px; color: #3f4757; margin-bottom: -6px; }
 
 @media (max-width: 960px) {
   .pr-grid { grid-template-columns: 1fr; }
