@@ -1,0 +1,70 @@
+/* ---- The trace timeline (Trace.tsx), in /how and in the chat's drawer ---- */
+.trace { display: grid; gap: 12px; }
+.trace-moments { font-size: 15px; line-height: 1.5; color: #3f4757; }
+.trace-moments strong { color: var(--ink); font-size: 1.08em; font-variant-numeric: tabular-nums; }
+.trace-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.step { padding: 10px 0 9px; border-bottom: 1px solid var(--line); display: grid; gap: 3px; }
+.step:last-child { border-bottom: 0; }
+.step-head { display: flex; align-items: baseline; gap: 12px; }
+.step-name { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.step-name code { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.step-says { font-size: 14px; color: #3f4757; }
+.step-ms { margin-left: auto; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.step-fail { color: #c53030; font-weight: 700; }
+.step-model { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; color: var(--muted); }
+.step.ai .step-model code { color: var(--accent-deep); font-weight: 600; font-size: 12.5px; }
+.effort { padding: 0 7px; border-radius: 999px; background: var(--accent-soft); color: #7a3c12; font-weight: 600; }
+.is-code { font-style: italic; }
+.bar-track { position: relative; height: 8px; border-radius: 4px; background: #ece6db; margin-top: 3px; }
+.bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #5b6476; }
+.step.ai .bar { background: var(--accent); }
+.mark-line { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; }
+.mark-line.pin { background: var(--ok); }
+.mark-line.audio { background: #2b6cb0; }
+.step-detail { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.step-detail li { font-size: 12px; padding: 1px 7px; border-radius: 6px; background: #efe9df; color: #4b5563; }
+.trace-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
+.trace-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lg { display: inline-block; width: 14px; height: 8px; border-radius: 3px; }
+.lg.ai { background: var(--accent); }
+.lg.code { background: #5b6476; }
+.lg.pin { width: 3px; height: 14px; background: var(--ok); }
+.lg.audio { width: 3px; height: 14px; background: #2b6cb0; }
+.trace.compact .step { padding: 7px 0 6px; }
+.trace.compact .trace-moments { font-size: 14px; }
+
+/* ---- The architecture card (Architecture.tsx) ---- */
+.arch { margin: 0; display: grid; justify-items: stretch; }
+.arch b { font-weight: 700; }
+.arch-row { display: grid; gap: 10px; }
+.arch-channels { grid-template-columns: 1fr 1fr; }
+.arch-out { grid-template-columns: repeat(3, 1fr); }
+.arch-box, .arch-store, .arch-core {
+  border-radius: 12px; background: var(--card); border: 1.5px solid var(--line); padding: 10px 12px;
+}
+.arch-box, .arch-store { display: grid; gap: 2px; }
+.arch-box span, .arch-store span, .arch-core-head span { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.arch-join { width: 2px; height: 18px; background: #bfb5a4; justify-self: center; position: relative; }
+.arch-join::after {
+  content: ''; position: absolute; bottom: -1px; left: 50%; width: 8px; height: 8px;
+  border-right: 2px solid #bfb5a4; border-bottom: 2px solid #bfb5a4; transform: translate(-50%, 0) rotate(45deg);
+}
+.arch-core { border: 2px solid var(--ink); padding: 12px; display: grid; gap: 10px; }
+.arch-core-head { display: grid; gap: 2px; }
+.arch-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.arch-col { border-radius: 10px; padding: 10px 12px; }
+.arch-col h4 { font-size: 14px; margin-bottom: 6px; }
+.arch-col.ai { background: var(--accent-soft); }
+.arch-col.ai h4 { color: #8a3f10; }
+.arch-col.code { background: #eceff4; }
+.arch-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.arch-col li { display: grid; gap: 1px; font-size: 13.5px; line-height: 1.35; }
+.arch-col li code { font-size: 12px; color: #8a3f10; }
+.arch-col li em { font-style: normal; font-size: 12px; color: #8a5a35; }
+.arch-col li span { font-size: 12.5px; color: #4b5563; }
+.arch-store { border: 1.5px dashed #bfb5a4; background: #fbfaf7; }
+
+@media (max-width: 560px) {
+  .arch-split { grid-template-columns: 1fr; }
+  .arch-out { grid-template-columns: 1fr; }
+}

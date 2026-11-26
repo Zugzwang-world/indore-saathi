@@ -1,14 +1,103 @@
+/* Tokens from design/look.json. Kind colours also live in src/lib/look.ts. */
 :root {
-  --bg: #0b0b12;
-  --ink: #f3eee6;
-  --dim: #a9a5b8;
-  --accent: #2d4bff;
-  --font: 'Inter', system-ui, -apple-system, sans-serif;
-  --mono: ui-monospace, Menlo, monospace;
+  --ink: #1d2433;
+  --paper: #f7f4ee;
+  --card: #ffffff;
+  --line: #e4ded3;
+  --muted: #6b7280;
+  --accent: #e8772e;
+  --accent-ink: #ffffff;
+  --accent-deep: #b0531a; /* the accent darkened for text on paper (4.6:1) */
+  --accent-soft: #fbe3d1;
+  --ok: #2f855a;
+  --chat-citizen: #fde7d6;
+  --chat-saathi: #ffffff;
+  --chat-official: #e6f0ff;
+  --r-card: 14px;
+  --r-bubble: 18px;
+  --font: 'Noto Sans', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hi: 'Noto Sans Devanagari', 'Noto Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --shadow: 0 1px 2px rgba(29, 36, 51, 0.06), 0 8px 24px rgba(29, 36, 51, 0.08);
+  color-scheme: light;
 }
+
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font); }
-.shell { min-height: 100dvh; display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center; }
-h1 { margin: 0; font-size: clamp(2rem, 6vw, 4rem); letter-spacing: -0.02em; }
-p { margin: 0; color: var(--dim); }
-.meta { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+[lang='hi'] { font-family: var(--font-hi); }
+h1, h2, h3, h4, p { margin: 0; }
+code { font-family: var(--mono); font-size: 0.86em; }
+button { font: inherit; color: inherit; }
+a { color: var(--accent-deep); }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-hi);
+  font-weight: 700;
+  line-height: 1;
+  padding-bottom: 0.08em;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: #d9691f; }
+.btn.ghost { background: var(--card); border-color: var(--line); color: var(--ink); }
+.btn.ghost:hover { border-color: #cfc6b6; }
+.btn.big { min-height: 54px; font-size: 17px; font-weight: 700; padding: 0 26px; }
+.btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+.link { color: var(--accent-deep); font-weight: 600; text-underline-offset: 3px; }
+
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.qr { background: #fff; border-radius: 10px; padding: 6px; flex: none; }
+.qr svg { display: block; width: 100%; height: 100%; }
+
+.source-note {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+  border-left: 3px solid var(--line);
+  padding-left: 8px;
+}
+
+.page-loading { min-height: 100dvh; display: grid; place-items: center; color: var(--muted); font-size: 15px; }
+
+.not-found { min-height: 100dvh; display: grid; place-content: center; gap: 14px; padding: 24px; text-align: center; }
+.not-found h1 { font-size: 24px; }
+.not-found nav { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
