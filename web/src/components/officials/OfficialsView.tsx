@@ -195,8 +195,8 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
           <div className="ov-side">
             {roNote}
             {plan}
-            {queue}
             {ask}
+            {queue}
             <SourceNote source={source} />
           </div>
         </>

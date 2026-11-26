@@ -190,3 +190,9 @@
 .ask-clear { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; min-height: 30px; font-size: 13px; font-weight: 600; color: var(--muted); }
 
 .ov.compact .ov-side { gap: 12px; }
+
+/* Stacked: the Ask box sits above the queue, so its chips scroll sideways in one row to keep the queue near the top. */
+.ov.narrow .ov-mapwrap { height: 30dvh; min-height: 210px; }
+.ov.narrow .ask-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+.ov.narrow .ask-chips::-webkit-scrollbar { display: none; }
+.ov.narrow .ask-chip { flex: none; white-space: nowrap; }

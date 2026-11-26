@@ -126,6 +126,17 @@ export function MemoryView({ room, onAccepted, compact = false, autoPlay = true,
   }, [phase, mapReady, autoPlay, play])
   useEffect(() => { started.current = false }, [room])
 
+  // Stacked, the plan lands below the fold: bring it on screen when the replay ends (or is skipped).
+  const lastPhase = useRef<Phase>('loading')
+  useEffect(() => {
+    const was = lastPhase.current
+    lastPhase.current = phase
+    if (phase !== 'done' || was !== 'playing' || wide) return
+    requestAnimationFrame(() => rootRef.current?.querySelector('.mv-plan')?.scrollIntoView({
+      behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start',
+    }))
+  }, [phase, wide])
+
   // Pins so far: one per pin_id, at its first report's spot, with the count after the latest report shown.
   const marks = useMemo<MapMark[]>(() => {
     const byPin = new Map<string, MapMark>()
@@ -325,7 +336,11 @@ const Timeline = memo(function Timeline({ replay, t0, t1, now, highlightFrom }: 
       </svg>
       <div className="mv-hours" aria-hidden="true">
         {hours.map((h) => <span key={h.label} style={{ left: `${(h.x / W) * 100}%` }}>{h.label}</span>)}
-        {band && <span className="mv-band-label" style={{ right: `${100 - (band.x1 / W) * 100}%` }}>busiest 2 hours for garbage</span>}
+        {band && (
+          <span className="mv-band-label" style={{ right: `${100 - (band.x1 / W) * 100}%` }}>
+            <span className="mv-bl-long">busiest 2 hours for garbage</span><span className="mv-bl-short">busiest 2 h</span>
+          </span>
+        )}
       </div>
     </div>
   )
