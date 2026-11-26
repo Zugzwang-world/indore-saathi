@@ -45,16 +45,34 @@ export function byPriority(a: { pin: Pin; urgency: Urgency }, b: { pin: Pin; urg
   return RANK[b.urgency] - RANK[a.urgency] || b.pin.count - a.pin.count || b.pin.last_at.localeCompare(a.pin.last_at)
 }
 
-/** The queue: open and assigned pins first, then pins closed in the last 24 hours; within each, by priority. Each pin
- *  carries its reports (original text and language, channel, time, has_photo). Simulated pins are included and marked. */
+/** The queue's order: live pins (a citizen reported them) before simulated ones, then by priority. */
+export function queueOrder(a: { pin: Pin; urgency: Urgency }, b: { pin: Pin; urgency: Urgency }): number {
+  return Number(a.pin.simulated) - Number(b.pin.simulated) || byPriority(a, b)
+}
+
+/** Reports as the officials' browser sees them: the citizen's anonymous id is replaced by a per-pin alias ("reporter
+ *  1", "reporter 2", in order of their first report on this pin), so the dashboard can count reporters but never read
+ *  a citizen's thread or post as them. Each seeded report is its own simulated reporter. */
+export function aliasReporters(reports: Report[]): Report[] {
+  const alias = new Map<string, string>()
+  return reports.map((r) => {
+    const key = r.channel === 'seed' || r.user === 'seed' ? `seed:${r.id}` : r.user
+    if (!alias.has(key)) alias.set(key, `reporter ${alias.size + 1}`)
+    return { ...r, user: alias.get(key)! }
+  })
+}
+
+/** The queue: open and assigned pins first, then pins closed in the last 24 hours; within each, live pins before
+ *  simulated ones, then urgency high first, count, the latest report. Each pin carries its reports (original text and
+ *  language, channel, time, has_photo, a per-pin reporter alias). Simulated pins are included and marked. */
 export function buildQueue(room: string, d: RoomData, now = Date.now()): QueueResponse {
   const rows = d.pins
     .filter((p) => active(p) || (p.status === 'closed' && !!p.closed_at && now - Date.parse(p.closed_at) <= DAY_MS))
     .map((pin) => ({ pin, urgency: pinUrgency(pin, d.reportById) }))
-  const open = rows.filter((r) => active(r.pin)).sort(byPriority)
-  const closed = rows.filter((r) => !active(r.pin)).sort(byPriority)
+  const open = rows.filter((r) => active(r.pin)).sort(queueOrder)
+  const closed = rows.filter((r) => !active(r.pin)).sort(queueOrder)
   return {
     room,
-    pins: [...open, ...closed].map(({ pin, urgency }) => ({ ...pin, urgency, reports: pinReports(pin, d.reportById) })),
+    pins: [...open, ...closed].map(({ pin, urgency }) => ({ ...pin, urgency, reports: aliasReporters(pinReports(pin, d.reportById)) })),
   }
 }

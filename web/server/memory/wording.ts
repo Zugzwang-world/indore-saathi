@@ -8,7 +8,7 @@ import type { CityEvent, PlanCount, TraceStep } from '../../shared/types.js'
 import { claudeCost, type SpendLedger } from '../spend.js'
 import { errText } from '../util.js'
 import { allowedRuns, checkNumbers, describeFail, type NumberCheck } from './check.js'
-import { claudeHigh, HIGH_BETAS, HIGH_EFFORT, HIGH_MODEL } from './claudeHigh.js'
+import { claudeHigh, HIGH_BETAS, HIGH_EFFORT, HIGH_MODEL, TimeBudget } from './claudeHigh.js'
 import type { RuledItem } from './rules.js'
 import { istDateLabel, istTime } from './time.js'
 
@@ -70,9 +70,10 @@ export async function wordPlan(
   input: WordingInput,
   events: CityEvent[],
   ledger: SpendLedger,
-  opts: { forceExtraNumber?: boolean } = {},
+  opts: { forceExtraNumber?: boolean; budget?: TimeBudget } = {},
 ): Promise<WordingResult> {
   const t0 = performance.now()
+  const budget = opts.budget ?? new TimeBudget(t0)
   const allowed = allowedRuns([input, ...events.flatMap((e) => [e.starts_at, e.ends_at])])
   const extra = opts.forceExtraNumber ? ` Keep ${extraNumber(allowed)} spare bins ready.` : ''
   const detail: Record<string, string | number | boolean | null> = {}
@@ -95,6 +96,10 @@ export async function wordPlan(
       detail.reason = 'spend cap'
       break
     }
+    if (!budget.canStart()) {
+      detail.reason = `time budget: no new call after 200 s (${budget.elapsed()} ms elapsed)`
+      break
+    }
     attempts = attempt
     const content = [`Plan data (JSON):\n${JSON.stringify(input, null, 1)}`]
     if (lastFail) content.push(`Your previous note failed the code check (${lastFail}). Write it again and follow the number rules exactly.`)
@@ -107,7 +112,7 @@ export async function wordPlan(
         output_config: { effort: HIGH_EFFORT, format: betaZodOutputFormat(WordingSchema) },
         system: SYSTEM,
         messages: [{ role: 'user', content: content.join('\n\n') }],
-      })
+      }, budget.callOptions())
       ledger.add('anthropic', claudeCost(res.usage))
       if (res.stop_reason === 'refusal') throw new Error(`refusal (${res.stop_details?.category ?? 'no category'})`)
       if (!res.parsed_output) throw new Error(`no parsed output (${res.stop_reason})`)

@@ -7,6 +7,7 @@ const MAX_QUESTION = 500
 
 export default {
   async fetch(request: Request): Promise<Response> {
+    const t0 = performance.now()
     if (request.method === 'OPTIONS') return preflight()
     if (request.method !== 'POST') return bad('method not allowed: POST { room, question }', 405)
     let b: { room?: unknown; question?: unknown }
@@ -21,7 +22,7 @@ export default {
     if (!question) return bad('question: some text')
     if (question.length > MAX_QUESTION) return bad(`question: at most ${MAX_QUESTION} characters`, 413)
     try {
-      return json(await ask(room, question))
+      return json(await ask(room, question, t0))
     } catch (e) {
       return json({ error: errText(e) }, 502)
     }

@@ -8,7 +8,7 @@ import { PLACES, PLACE_BY_ID } from '../content.js'
 import { claudeCost, readSpendCached, SpendLedger, ZERO_SPEND } from '../spend.js'
 import { errText } from '../util.js'
 import { allowedRuns, checkNumbers, describeFail } from '../memory/check.js'
-import { claudeHigh, HIGH_BETAS, HIGH_EFFORT, HIGH_MODEL } from '../memory/claudeHigh.js'
+import { claudeHigh, HIGH_BETAS, HIGH_EFFORT, HIGH_MODEL, TimeBudget } from '../memory/claudeHigh.js'
 import { istDateLabel, istTime } from '../memory/time.js'
 import { loadRoom, type RoomData } from './data.js'
 import { runTool, TOOLS } from './tools.js'
@@ -76,8 +76,9 @@ const textOf = (content: Anthropic.Beta.BetaContentBlock[]) =>
     .replace(/[*_#`]/g, '')
     .trim()
 
-export async function ask(room: string, question: string): Promise<AskResponse> {
-  const t0 = performance.now()
+/** `t0`: performance.now() at the request's start, for the time budget (no new Claude round after 200 s). */
+export async function ask(room: string, question: string, t0: number = performance.now()): Promise<AskResponse> {
+  const budget = new TimeBudget(t0)
   const trace: TraceStep[] = []
   const calls: Call[] = []
   const [d, spend] = await Promise.all([loadRoom(room), readSpendCached().catch(() => ZERO_SPEND())])
@@ -102,6 +103,10 @@ export async function ask(room: string, question: string): Promise<AskResponse> 
       trace.push({ step: 'cap', ms: 0, ok: true, detail: { provider: 'anthropic', round } })
       return done(plainList(calls))
     }
+    if (!budget.canStart()) {
+      trace.push({ step: 'ask', ms: 0, ok: false, detail: { round, time_budget: 'no new round after 200 s', elapsed_ms: budget.elapsed() } })
+      return done(plainList(calls))
+    }
     const t = performance.now()
     let res: Anthropic.Beta.BetaMessage
     try {
@@ -115,7 +120,7 @@ export async function ask(room: string, question: string): Promise<AskResponse> 
         tools: TOOLS,
         tool_choice: { type: 'auto' },
         messages,
-      })
+      }, budget.callOptions())
     } catch (e) {
       trace.push({ step: 'ask', model: HIGH_MODEL, effort: HIGH_EFFORT, ms: Math.round(performance.now() - t), ok: false, detail: { round, error: errText(e).slice(0, 120) } })
       return done(plainList(calls))

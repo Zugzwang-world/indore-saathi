@@ -9,6 +9,7 @@ import { bad, errText, json, preflight, validRoom } from '../server/util.js'
 
 export default {
   async fetch(request: Request): Promise<Response> {
+    const t0 = performance.now()
     if (request.method === 'OPTIONS') return preflight()
     if (request.method !== 'GET') return bad('method not allowed', 405)
     const u = new URL(request.url)
@@ -18,7 +19,7 @@ export default {
     const forceExtraNumber = testing && u.searchParams.get('test') === 'extra_number'
     const recompute = testing && (u.searchParams.get('recompute') === '1' || forceExtraNumber)
     try {
-      const r = await loadMemory(room, { recompute, forceExtraNumber })
+      const r = await loadMemory(room, { recompute, forceExtraNumber, t0 })
       return r.ok ? json(r.body) : json({ error: r.error }, r.status)
     } catch (e) {
       return json({ error: errText(e) }, 502)

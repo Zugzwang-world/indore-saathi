@@ -5,6 +5,7 @@ import type { CityEvent, MemoryResponse, Pin, Plan, Report } from '../../shared/
 import { casModify, getRow, listPrefix, setState } from '../sharedState.js'
 import { readSpendCached, SpendLedger, ZERO_SPEND } from '../spend.js'
 import { errText, hash32 } from '../util.js'
+import { TimeBudget } from './claudeHigh.js'
 import { applyRules, listPlace, type PlaceOf } from './rules.js'
 import { brief, wordPlan } from './wording.js'
 
@@ -49,7 +50,7 @@ export async function computePlan(
   events: CityEvent[],
   reports: Report[],
   pins: Map<string, Pin>,
-  opts: { forceExtraNumber?: boolean } = {},
+  opts: { forceExtraNumber?: boolean; budget?: TimeBudget } = {},
 ): Promise<Plan> {
   const pastReports = reports.filter((r) => r.event_id === past.id)
   const { counts, items } = applyRules(pastReports, past.starts_at, placeResolver(pins))
@@ -82,6 +83,8 @@ export interface MemoryOptions {
   recompute?: boolean
   /** Append a number that is not in the data to the AI's wording, to see the check fail and the template show. */
   forceExtraNumber?: boolean
+  /** performance.now() at the request's start, for the time budget (no new Claude call after 200 s). */
+  t0?: number
 }
 
 export type MemoryResult = { ok: true; body: MemoryResponse } | { ok: false; status: number; error: string }
@@ -110,7 +113,7 @@ export async function loadMemory(room: string, opts: MemoryOptions = {}): Promis
     let p = opts.recompute ? undefined : inflight.get(key)
     if (!p) {
       p = (async () => {
-        const fresh = await computePlan(room, past, next, events, reports, pins, opts)
+        const fresh = await computePlan(room, past, next, events, reports, pins, { forceExtraNumber: opts.forceExtraNumber, budget: new TimeBudget(opts.t0) })
         // A recompute keeps an earlier acceptance only if the items did not change.
         if (stored?.accepted_at && JSON.stringify(stored.items) === JSON.stringify(fresh.items)) fresh.accepted_at = stored.accepted_at
         await setState(room, `plan:${id}`, fresh)
