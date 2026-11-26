@@ -178,6 +178,8 @@ The full path, 14 lines each saying what must be visible, is in [docs/thinking-p
 | Right decision to publish or hold | 100 percent |
 | Cost per report (transcription, Claude and voice) | 0.0132 USD |
 
+**Estimated implementation cost.** The cost per report is measured: the change in the app's own spend ledger over the run, divided by the notes. For a month we **assume** 100,000 reports for a city of Indore's size; that volume is an assumption, not a measurement. At that volume the figure is about 1,320 USD a month, or about 1,22,100 INR at 92.4799 INR to the dollar (the RBI reference rate of 26 Nov 2026, from the Mumbai Stock Exchange's archive, read 27 Nov 2026). It **includes** transcription (ElevenLabs Scribe), Claude Sonnet 5.5 and the spoken voice (ElevenLabs). It **leaves out** hosting and the store, which run on free plans, WhatsApp messages beyond Meta's free tier, and the people who run it. `uv run scripts/deck/cost.py` works these figures out of `numbers.json`, so nothing is calculated by hand.
+
 The seed data behind the demo, all simulated: 52 Indore places, 126 background reports across the city, and 68 reports from the past event, of which 23 are garbage reports at the food court after 22:00. That last count is what the memory's plan rests on.
 
 ## Honest notes
@@ -209,6 +211,7 @@ The keys are read from `.env` (never committed; `.env.example` lists the names):
 ```sh
 uv run scripts/seed/seed_city.py       # reseed the public city room from web/content/seed/ (needs CITY_RESET_KEY)
 uv run scripts/bench/run.py            # run the benchmark, write web/content/numbers.json
+uv run scripts/deck/cost.py            # derive the monthly cost keys in numbers.json (rerun after every benchmark)
 uv run scripts/deck/fill.py            # write README.md and docs/submission.md from their templates
 uv run scripts/deck/check_form.py      # check the form fields against their character limits
 uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --content docs/deck/deck.yaml --out out/deck/deck.pptx

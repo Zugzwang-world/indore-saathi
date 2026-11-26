@@ -181,6 +181,8 @@ The full path, 14 lines each saying what must be visible, is in [docs/thinking-p
 | Right decision to publish or hold | {{PUBLISH_CHECK_PCT}} percent |
 | Cost per report (transcription, Claude and voice) | {{COST_PER_REPORT_USD}} USD |
 
+**Estimated implementation cost.** The cost per report is measured: the change in the app's own spend ledger over the run, divided by the notes. For a month we **assume** {{COST_VOLUME_REPORTS_PER_MONTH}} reports for a city of Indore's size; that volume is an assumption, not a measurement. At that volume the figure is about {{COST_MONTHLY_USD}} USD a month, or about {{COST_MONTHLY_INR}} INR at {{COST_USD_INR_RATE}} INR to the dollar (the RBI reference rate of {{COST_USD_INR_RATE_DATE}}, from the Mumbai Stock Exchange's archive, read 27 Nov 2026). It **includes** transcription (ElevenLabs Scribe), Claude Sonnet 5.5 and the spoken voice (ElevenLabs). It **leaves out** hosting and the store, which run on free plans, WhatsApp messages beyond Meta's free tier, and the people who run it. `uv run scripts/deck/cost.py` works these figures out of `numbers.json`, so nothing is calculated by hand.
+
 {{#REAL_N}}
 **Real voices, run apart.** The builder also recorded {{REAL_N}} voice notes on a phone and ran them as a separate set, never pooled with the synthetic ones above. Result: {{REAL_SORT_ACCURACY_PCT}} percent sorted into the right kind{{#REAL_PLACE_ACCURACY_PCT}}, {{REAL_PLACE_ACCURACY_PCT}} percent placed at the right place{{/REAL_PLACE_ACCURACY_PCT}}{{#REAL_TIME_TO_PIN_MEDIAN_S}}, a median {{REAL_TIME_TO_PIN_MEDIAN_S}} s to the pin{{/REAL_TIME_TO_PIN_MEDIAN_S}}{{#REAL_TIME_TO_FIRST_AUDIO_MEDIAN_S}}, a median {{REAL_TIME_TO_FIRST_AUDIO_MEDIAN_S}} s to the first audio{{/REAL_TIME_TO_FIRST_AUDIO_MEDIAN_S}}. A set this small shows the direction, not a rate.
 {{/REAL_N}}
@@ -221,6 +223,7 @@ The keys are read from `.env` (never committed; `.env.example` lists the names):
 ```sh
 uv run scripts/seed/seed_city.py       # reseed the public city room from web/content/seed/ (needs CITY_RESET_KEY)
 uv run scripts/bench/run.py            # run the benchmark, write web/content/numbers.json
+uv run scripts/deck/cost.py            # derive the monthly cost keys in numbers.json (rerun after every benchmark)
 uv run scripts/deck/fill.py            # write README.md and docs/submission.md from their templates
 uv run scripts/deck/check_form.py      # check the form fields against their character limits
 uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --content docs/deck/deck.yaml --out out/deck/deck.pptx
