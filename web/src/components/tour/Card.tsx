@@ -1,0 +1,91 @@
+// The tour's chapter card: six stops on a line (the chapters), the title in English with its Hindi line, the body,
+// and Back, Next and Skip on every chapter.
+import type { ReactNode } from 'react'
+import { Icon, Mark } from '../bits'
+
+export interface ChapterMeta { n: number; title: string; hi: string; short: string }
+
+export const CHAPTERS: ChapterMeta[] = [
+  { n: 1, title: 'Every complaint goes into a private chat', hi: 'हर शिकायत एक अलग चैट में', short: 'The problem' },
+  { n: 2, title: 'Your turn: tell Saathi what you see', hi: 'आपकी बारी', short: 'Your turn' },
+  { n: 3, title: 'Watch the map merge', hi: 'एक जगह, एक पिन', short: 'Watch the merge' },
+  { n: 4, title: 'You’re the official', hi: 'अब आप अधिकारी हैं', short: 'The officials’ view' },
+  { n: 5, title: 'The city remembers', hi: 'शहर याद रखता है', short: 'The city remembers' },
+  { n: 6, title: 'Under the hood', hi: 'अंदर क्या चलता है', short: 'Under the hood' },
+]
+
+export function Route({ at, onJump }: { at: number; onJump: (n: number) => void }) {
+  return (
+    <ol className="route" aria-label="Chapters">
+      {CHAPTERS.map((c) => (
+        <li key={c.n} className={c.n < at ? 'passed' : c.n === at ? 'current' : undefined}>
+          <button type="button" onClick={() => onJump(c.n)} aria-label={`Chapter ${c.n}: ${c.short}`}
+            aria-current={c.n === at ? 'step' : undefined} title={`${c.n}. ${c.short}`}>
+            <span />
+          </button>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export function Restart({ onClick, busy }: { onClick: () => void; busy: boolean }) {
+  return (
+    <button type="button" className="restart" onClick={onClick} disabled={busy}>
+      <Icon name="reset" size={15} />{busy ? 'Setting up…' : 'Start over'}
+    </button>
+  )
+}
+
+export interface NavProps {
+  onBack?: () => void
+  onNext?: () => void
+  onSkip?: () => void
+  nextLabel?: string
+  /** Next is the main action once the chapter's step is done (or the chapter has none). */
+  nextMain?: boolean
+  /** Point at Skip: something failed and the judge should carry on. */
+  urgeSkip?: boolean
+  extra?: ReactNode
+}
+
+export function TourCard({
+  at, meta, onJump, children, nav, restart, className, labelledBy = 'tc-title',
+}: {
+  at: number
+  meta?: { title: string; hi?: string }
+  onJump: (n: number) => void
+  children: ReactNode
+  nav: NavProps
+  restart: ReactNode
+  className?: string
+  labelledBy?: string
+}) {
+  const { onBack, onNext, onSkip, nextLabel = 'Next', nextMain = true, urgeSkip = false, extra } = nav
+  return (
+    <section className={`tour-card${className ? ` ${className}` : ''}`} aria-labelledby={labelledBy}>
+      <div className="tc-brand">
+        <Mark size={28} />
+        <b>Indore Saathi</b>
+        {restart}
+      </div>
+      <header className="tc-top">
+        <Route at={at} onJump={onJump} />
+        <span className="tc-step">{at <= 6 ? `Chapter ${at} of 6` : 'The end'}</span>
+      </header>
+      {meta && (
+        <div className="tc-title">
+          <h1 id={labelledBy}>{meta.title}</h1>
+          {meta.hi && <p className="tc-hi" lang="hi">{meta.hi}</p>}
+        </div>
+      )}
+      <div className="tc-body">{children}</div>
+      <footer className="tc-nav">
+        {onBack && <button type="button" className="btn ghost" onClick={onBack} disabled={at <= 1}>Back</button>}
+        {extra}
+        {onNext && <button type="button" className={nextMain ? 'btn primary' : 'btn ghost'} onClick={onNext}>{nextLabel}</button>}
+        {onSkip && <button type="button" className={urgeSkip ? 'tc-skip urge' : 'tc-skip'} onClick={onSkip}>Skip</button>}
+      </footer>
+    </section>
+  )
+}
