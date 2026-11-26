@@ -16,6 +16,33 @@ export const SUGGESTED = [
 
 const hasDevanagari = (s: string) => /[ऀ-ॿ]/.test(s)
 
+type Block = { type: 'p'; text: string } | { type: 'ul'; items: string[] }
+const BULLET = /^\s*(?:[-•*]|\d{1,2}[.)])\s+/
+
+/** The answer as paragraphs and lists: lines that start with "-", "•", "*" or "1." become list items. An answer
+ *  that came as one line with " - " items inside it (two or more) is split the same way. */
+function blocks(text: string): Block[] {
+  let lines = text.split(/\r?\n/)
+  if (lines.length === 1) {
+    const parts = text.split(/\s+(?=[-•]\s+\S)/)
+    if (parts.length >= 3) lines = parts
+  }
+  const out: Block[] = []
+  for (const raw of lines) {
+    const line = raw.trim()
+    if (!line) continue
+    if (BULLET.test(line)) {
+      const item = line.replace(BULLET, '')
+      const last = out[out.length - 1]
+      if (last?.type === 'ul') last.items.push(item)
+      else out.push({ type: 'ul', items: [item] })
+    } else {
+      out.push({ type: 'p', text: line })
+    }
+  }
+  return out.length ? out : [{ type: 'p', text }]
+}
+
 function inputText(input: Record<string, unknown>): string {
   const parts = Object.entries(input).filter(([, v]) => v !== undefined && v !== null && v !== '')
   return parts.length ? parts.map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`).join(', ') : 'no filters'
@@ -69,7 +96,11 @@ export function AskBox({ room, mode, compact = false, onPin }: { room: string; m
           {error && <p className="ask-error" role="alert">{error}</p>}
           {answer && (
             <>
-              <p className="ask-a" lang={hasDevanagari(answer.answer) ? 'hi' : undefined}>{answer.answer}</p>
+              <div className="ask-a" lang={hasDevanagari(answer.answer) ? 'hi' : undefined}>
+                {blocks(answer.answer).map((b, i) => (b.type === 'ul'
+                  ? <ul key={i}>{b.items.map((it, j) => <li key={j}>{it}</li>)}</ul>
+                  : <p key={i}>{b.text}</p>))}
+              </div>
               {answer.tool_calls.length > 0 && (
                 <ol className="ask-tools" aria-label="Tool calls, run in code over this room">
                   {answer.tool_calls.map((c, i) => {
