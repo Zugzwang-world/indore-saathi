@@ -73,6 +73,8 @@ export default function TourPage() {
   const [watching, setWatching] = useState(false)
   const mapApi = useRef<CityMapHandle>(null)
   const abort = useRef<AbortController | null>(null)
+  /** Watch sends once per sandbox (a second press, a double click or a reload never sends again); Start over clears it. */
+  const watchSent = useRef(Boolean(st.watch))
   const cardH = useRef(320)
   const chapter = st.chapter
   const layout = useRef({ chapter, phone })
@@ -103,6 +105,7 @@ export default function TourPage() {
     setCh2Note(null)
     setWatchNote(null)
     setWatching(false)
+    watchSent.current = false
     setChatShown(true)
     setChatMounted(false)
     setGen((g) => g + 1)
@@ -161,6 +164,20 @@ export default function TourPage() {
     if (chapter >= 2) setChatMounted(true)
     if (chapter === 2) setChatShown(!st.judge)
   }, [chapter]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The polled map is the truth for the judge's and the watch's pins: after a reload, the count and the status catch up.
+  const onMapData = useCallback(({ pins }: { pins: PublicPin[] }) => setSt((s) => {
+    let changed = false
+    const fresh = (p: PublicPin | undefined) => {
+      const q = p && pins.find((x) => x.id === p.id)
+      if (!p || !q || (q.count <= p.count && q.status === p.status)) return p
+      changed = true
+      return q.count >= p.count ? q : { ...q, count: p.count }
+    }
+    const judge = s.judge && { ...s.judge, pin: fresh(s.judge.pin)! }
+    const watch = s.watch && { ...s.watch, pin: fresh(s.watch.pin) }
+    return changed ? { ...s, judge, watch } : s
+  }), [])
 
   const addPin = useCallback((p: PublicPin) => setExtra((xs) => {
     const old = xs.find((x) => x.id === p.id)
@@ -232,7 +249,7 @@ export default function TourPage() {
           break
         case 'cap':
           patchNote(run.id, { capped: true })
-          setWatchNote({ tone: 'cap', text: `${e.message.text} The notes still land: the rules sorter files them without the AI.` })
+          setWatchNote({ tone: 'cap', text: e.message.text })
           break
         case 'error':
           patchNote(run.id, { status: 'error', error: 'Not sent' })
@@ -293,24 +310,20 @@ export default function TourPage() {
     await Promise.all(ends)
   }
 
-  const watch = async (retry = false) => {
-    if (watching) return
+  const watch = async () => {
+    if (watchSent.current || st.watch) return
+    watchSent.current = true
     abort.current?.abort()
     const ac = new AbortController()
     abort.current = ac
     setWatching(true)
     setWatchNote(null)
     const joins = joinsFoodCourt(judgePin)
-    let runs: NoteRun[]
-    if (retry && st.watch) {
-      runs = st.watch.notes.filter((n) => n.status === 'error')
-    } else {
-      runs = watchPlan(judgePin, room)
-      setSt((s) => ({ ...s, watch: { notes: runs, done: false, startCount: joins ? judgePin!.count : 0, pin: joins ? judgePin : undefined } }))
-      const p = joins ? judgePin! : FOOD_COURT
-      mapApi.current?.easeTo(p.lat, p.lon, { zoom: 16.6 })
-    }
-    await sendAll(runs, ac, joins, retry && Boolean(st.watch?.pin))
+    const runs: NoteRun[] = watchPlan(judgePin, room)
+    setSt((s) => ({ ...s, watch: { notes: runs, done: false, startCount: joins ? judgePin!.count : 0, pin: joins ? judgePin : undefined } }))
+    const p = joins ? judgePin! : FOOD_COURT
+    mapApi.current?.easeTo(p.lat, p.lon, { zoom: 16.6 })
+    await sendAll(runs, ac, joins, false)
     if (ac.signal.aborted) return
     setSt((s) => (s.watch ? { ...s, watch: { ...s.watch, done: true } } : s))
     setWatching(false)
@@ -318,7 +331,7 @@ export default function TourPage() {
 
   // ---- What each chapter shows ----
 
-  const restart = <Restart onClick={() => void startOver()} busy={setup === 'busy'} />
+  const restart = <Restart onClick={() => void startOver()} busy={setup === 'busy'} disabled={watching} />
   const meta = CHAPTERS[chapter - 1]
   const baseNav: NavProps = { onBack: () => go(chapter - 1), onNext: () => go(chapter + 1), onSkip: () => go(chapter + 1) }
   const setupLine = setup === 'busy'
@@ -372,13 +385,10 @@ export default function TourPage() {
     const w = st.watch
     const planned = w ? w.notes.length : watchPlan(judgePin, room).length
     const count = w ? Math.max(w.startCount, w.pin?.count ?? 0) : joinsFoodCourt(judgePin) ? judgePin!.count : 0
-    const failed = w?.notes.some((n) => n.status === 'error') ?? false
     nav = {
       ...baseNav, nextLabel: 'Next', nextMain: Boolean(w?.done), urgeSkip: watchNote?.tone === 'error',
       extra: !w ? (
-        <button type="button" className="btn primary" onClick={() => void watch()} disabled={setup === 'busy'}>Watch</button>
-      ) : w.done && failed ? (
-        <button type="button" className="btn ghost" onClick={() => void watch(true)}>Send the failed ones again</button>
+        <button type="button" className="btn primary" onClick={() => void watch()} disabled={setup === 'busy' || watching}>Watch</button>
       ) : null,
     }
     body = (
@@ -462,6 +472,7 @@ export default function TourPage() {
           <CityMap
             key={`map-${gen}`} ref={mapApi} room={room} load={loadTourMap} extraPins={extra} focusPinId={focusPinId ?? null}
             openOnFocus={false} controls={false} framePadding={framePadding} focusPadding={focusPadding} absolutePadding
+            onData={onMapData}
           />
         </Suspense>
       </div>

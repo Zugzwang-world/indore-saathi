@@ -29,9 +29,10 @@ export function Route({ at, onJump }: { at: number; onJump: (n: number) => void 
   )
 }
 
-export function Restart({ onClick, busy }: { onClick: () => void; busy: boolean }) {
+/** Start over: `busy` while the sandbox is being set up; `disabled` while test notes are on their way. */
+export function Restart({ onClick, busy, disabled = false }: { onClick: () => void; busy: boolean; disabled?: boolean }) {
   return (
-    <button type="button" className="restart" onClick={onClick} disabled={busy}>
+    <button type="button" className="restart" onClick={onClick} disabled={busy || disabled}>
       <Icon name="reset" size={15} />{busy ? 'Setting up…' : 'Start over'}
     </button>
   )

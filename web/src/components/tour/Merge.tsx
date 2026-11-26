@@ -49,7 +49,7 @@ export function Feed({ notes }: { notes: NoteRun[] }) {
 function NoteState({ n }: { n: NoteRun }) {
   if (n.status === 'error') return <span className="fd-state bad">{n.error ?? 'Not sent'}</span>
   if (n.status === 'pinned' || n.status === 'done') {
-    if (n.count === undefined) return <span className="fd-state">Not a report</span>
+    if (n.count === undefined) return <span className="fd-state">{n.interrupted ? 'Sent' : 'Not a report'}</span>
     return (
       <span className="fd-state ok">
         <Icon name="check" size={15} />{n.merged ? `Joined, now ${n.count}` : 'New pin, 1'}

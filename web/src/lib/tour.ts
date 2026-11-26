@@ -63,6 +63,8 @@ export interface NoteRun {
   to_pin_ms?: number
   capped?: boolean
   error?: string
+  /** Sent before the page reloaded: it went through the pipeline, but its answer never came back here. */
+  interrupted?: boolean
 }
 export interface JudgeReport {
   pin: PublicPin
@@ -82,8 +84,14 @@ export const FRESH: TourState = { chapter: 1, seeded: false }
 export function loadTour(room: string): TourState {
   const s = read<TourState>(stateKey(room), FRESH)
   const chapter = Number.isInteger(s.chapter) && s.chapter >= 1 && s.chapter <= 7 ? s.chapter : 1
-  // A note still on its way when the page closed will not report back: let Watch send again.
-  const watch = s.watch && s.watch.notes.some((n) => n.status === 'sending' || n.status === 'waiting') && !s.watch.done ? undefined : s.watch
+  // Watch sends once per sandbox. A reload while it ran ends that watch: a note on its way counts as sent (the server
+  // has it), one still waiting as not sent. Pressing Watch again would push the count past 4.
+  const watch = s.watch && !s.watch.done ? {
+    ...s.watch,
+    done: true,
+    notes: s.watch.notes.map((n): NoteRun => (n.status === 'sending' ? { ...n, status: 'done', interrupted: true }
+      : n.status === 'waiting' ? { ...n, status: 'error', error: 'Not sent' } : n)),
+  } : s.watch
   return { ...FRESH, ...s, chapter, watch }
 }
 export function saveTour(room: string, s: TourState) { write(stateKey(room), s) }
