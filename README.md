@@ -39,7 +39,7 @@ The challenge, as paraphrased from the organisers' text (the exact wording is st
 
 | The challenge asks for | What Indore Saathi does | Where to see it |
 | --- | --- | --- |
-| A fast-growing regional hub, starting with Indore | Everything is Indore: our list of {{PLACES_N}} Indore places (Rajwada, Sarafa, the Brilliant Convention Centre and others), reports placed on Indore's streets, a past and a next event at the summit venue | `/` the live map |
+| A fast-growing regional hub, starting with Indore | Everything is Indore: our list of 52 Indore places (Rajwada, Sarafa, the Brilliant Convention Centre and others), reports placed on Indore's streets, a past and a next event at the summit venue | `/` the live map |
 | Civic governance | The loop between citizen and official: a report becomes a pin, an official assigns and closes it with a photo, and every person who reported it is told | `/official`, and the citizen's thread in `/chat` |
 | Clean urban infrastructure | Reports are sorted into garbage, safety (dark spots, unsafe roads), water, road, crowd, event, place or other, and merged so the same problem is one pin with a count | `/` with the kind filters |
 | Practical | It runs in a browser from a voice note, with no app to install, on free or low-cost services. It uses the same channel cities already use: WhatsApp is an adapter on the same assistant core. Meta's pricing page (read 26 Nov 2026) gives every business number 1,000 free service messages a month and keeps service messages free beyond that for eligible government accounts until 31 December 2027 | the cost per report in Working proof below |
@@ -133,7 +133,7 @@ The AI sorts a report, pulls out the place words, writes the one-line summary, w
 
 ### The city's memory
 
-Every report is anonymous knowledge with a place and a time. The memory page replays the last event's reports on the map in time order, then shows a plan for the next event that the assistant posts without being asked. Each line of the plan gives a number and the count it rests on, for example extra sweepers at the food court from 22:00 because {{FOOD_COURT_GARBAGE_AFTER_22_N}} garbage reports came after 22:00 last time. The count and the sweeper number come from code; the AI only words them. An official accepts the plan in one tap. The past event and its reports are simulated seed data.
+Every report is anonymous knowledge with a place and a time. The memory page replays the last event's reports on the map in time order, then shows a plan for the next event that the assistant posts without being asked. Each line of the plan gives a number and the count it rests on, for example extra sweepers at the food court from 22:00 because 23 garbage reports came after 22:00 last time. The count and the sweeper number come from code; the AI only words them. An official accepts the plan in one tap. The past event and its reports are simulated seed data.
 
 ## Working proof
 
@@ -155,21 +155,21 @@ The full path, 14 lines each saying what must be visible, is in [docs/thinking-p
 
 ### The benchmark
 
-`uv run scripts/bench/run.py` posts a fixed set of {{BENCH_N}} labelled test notes (of which {{HINDI_NOTES_N}} are in Hindi, the rest English and Hinglish, each with spoken audio) to the live site and writes the results to `web/content/numbers.json`, the one source of every number in this README, the deck, the form and the video. Last run: {{BENCH_DATE}}.
+`uv run scripts/bench/run.py` posts a fixed set of 30 labelled test notes (of which 12 are in Hindi, the rest English and Hinglish, each with spoken audio) to the live site and writes the results to `web/content/numbers.json`, the one source of every number in this README, the deck, the form and the video. Last run: 26 Nov 2026.
 
 | Measure | Result |
 | --- | --- |
-| Time to pin (from the request's arrival to the pin event), median | {{TIME_TO_PIN_MEDIAN_S}} s |
-| Time to pin, 90th percentile | {{TIME_TO_PIN_P90_S}} s |
-| Time to first audio, median | {{TIME_TO_FIRST_AUDIO_MEDIAN_S}} s |
-| Time to first audio, 90th percentile | {{TIME_TO_FIRST_AUDIO_P90_S}} s |
-| Reports sorted into the right kind | {{SORT_ACCURACY_PCT}} percent |
-| Reports placed at the right place | {{PLACE_ACCURACY_PCT}} percent |
-| Reports merged with the right pin | {{MERGE_ACCURACY_PCT}} percent |
-| Right decision to publish or hold | {{PUBLISH_CHECK_PCT}} percent |
-| Cost per report (transcription, Claude and voice) | {{COST_PER_REPORT_USD}} USD |
+| Time to pin (from the request's arrival to the pin event), median | 2.8 s |
+| Time to pin, 90th percentile | 3.3 s |
+| Time to first audio, median | 5.1 s |
+| Time to first audio, 90th percentile | 5.4 s |
+| Reports sorted into the right kind | 96 percent |
+| Reports placed at the right place | 100 percent |
+| Reports merged with the right pin | 100 percent |
+| Right decision to publish or hold | 100 percent |
+| Cost per report (transcription, Claude and voice) | 0.0099 USD |
 
-The seed data behind the demo, all simulated: {{PLACES_N}} Indore places, {{SEED_REPORTS_N}} background reports across the city, and {{LAST_EVENT_REPORTS_N}} reports from the past event, of which {{FOOD_COURT_GARBAGE_AFTER_22_N}} are garbage reports at the food court after 22:00. That last count is what the memory's plan rests on.
+The seed data behind the demo, all simulated: 52 Indore places, 128 background reports across the city, and 70 reports from the past event, of which 23 are garbage reports at the food court after 22:00. That last count is what the memory's plan rests on.
 
 ## Honest notes
 
