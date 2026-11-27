@@ -25,6 +25,8 @@ type Item =
       image?: string
       /** Sent for the citizen by an outside ask ("Hear its story"): it does not hide the suggested report lines. */
       asked?: boolean
+      /** B7: buttons under the bubble (ChatMessage.actions, only tel: links), e.g. "Call 112" on an emergency reply. */
+      actions?: { label: string; href: string }[]
       voice?: { seconds?: number; name?: string; url?: string; pending?: boolean } }
   | { t: 'pin'; id: string; at: string; pin: PublicPin; merged: boolean }
   | { t: 'askpin'; id: string; at: string; text: string }
@@ -48,8 +50,16 @@ function fromMessage(m: ChatMessage): Item {
     t: 'msg', id: m.id, at: m.at, from: m.from, text: m.text, lang: m.lang,
     audio: m.audio_url && !m.audio_url.startsWith('data:') ? m.audio_url : undefined,
     image: m.from === 'official' && m.image_url ? m.image_url : undefined,
+    actions: telActions(m.actions),
   }
 }
+
+/** B7: only tel: links become buttons; anything else is dropped. */
+function telActions(a: ChatMessage['actions']): { label: string; href: string }[] | undefined {
+  const ok = (a ?? []).filter((x) => typeof x?.href === 'string' && /^tel:\+?[0-9]{2,15}$/.test(x.href) && x.label)
+  return ok.length ? ok : undefined
+}
+const PHONE_D = 'M5 3.5h3.2l1.6 4.2-2.1 1.4a11 11 0 0 0 7.2 7.2l1.4-2.1 4.2 1.6v3.2a1.8 1.8 0 0 1-1.9 1.8C10.4 20.2 3.8 13.6 3.2 5.4A1.8 1.8 0 0 1 5 3.5z'
 
 /** What goes into localStorage: no object URLs, no large data: audio. */
 function storable(it: Item): Item {
@@ -463,8 +473,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
         {items.map((it) => {
           if (it.t === 'msg') {
             const audioSrc = it.audio
-            return (
-              <div key={it.id} className={`row ${it.from}`}>
+            const bubble = (
                 <div className={`bubble ${it.from}`}>
                   {it.from === 'official' && <p className="from-line">City team</p>}
                   {it.voice && (
@@ -494,6 +503,22 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
                     </button>
                   )}
                   <time>{new Date(it.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
+                </div>
+            )
+            if (!it.actions?.length) return <div key={it.id} className={`row ${it.from}`}>{bubble}</div>
+            return (
+              <div key={it.id} className={`row ${it.from}`}>
+                <div className="bubble-col">
+                  {bubble}
+                  <div className="bubble-acts">
+                    {it.actions.map((a) => (
+                      <a key={a.href} className="btn act-btn" href={a.href}>
+                        <svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.9}
+                          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PHONE_D} /></svg>
+                        {a.label}
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>
             )
