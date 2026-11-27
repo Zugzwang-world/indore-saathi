@@ -2,12 +2,16 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 27 Nov 2026, 13:40 IST, B6 closed (look A merged); B7 City Ops runs in its own session
+Updated: 28 Nov 2026, 01:15 IST, B7 City Ops merged into main; the full gate runs on production
 
-## B7 City Ops (its own session, branch `ops`)
+## B7 City Ops: merged (28 Nov)
 
-- The B7 lead builds on branch `ops`; the Coordinator stays off it. On its hand-back: a reviewer pass, merge, fold `docs/ops/DEMO-O.md` into DEMO.md and `docs/ops/LOG.md` into DECISIONS.md, the full gate on production, the tag `ops-freeze`, then NOW.md.
-- The production gate runs after 00:00 IST unless today's Anthropic spend leaves at least 1 USD of headroom (2.31 of 3 USD at 13:07 IST; DECISIONS 93).
+- **Merged** (DECISIONS 95 to 129, BRIEF 16): City Ops in `/ops` (the chief and the department agents in a chat; brief, counted plan and lessons unasked; approve or edit by voice), the crew in `/crew` (Done with a photo, an AI photo check before a pin closes), emergencies officials-only (a fixed "call 112" reply with a tap-to-call button), tour chapter 4 as City Ops, chapter 5 with the chief's plan and lessons, /official with the tasks, /presenter step 3 the auto crew. Gate O passed on the ops preview (docs/verify/gateO-20261128.md); the main reviewer said merge.
+- **Folded:** docs/ops/DEMO-O.md into DEMO.md (lines O1 to O7; lines 5 to 7 now on `/official`), docs/ops/LOG.md into DECISIONS 95 to 128 (both files now point there).
+- **On production:** every page answers, the auto crew is off, today's AI spend started at 0 (the day is the IST date).
+- **Running:** the full gate on production (G1 to G3, lines 1 to 14, O1 to O7, both sizes, with voice; stops at 2 USD of Anthropic today). Then the tag `ops-freeze`.
+- **Noted for the founder's refinements:** each judge's tour chapter 4 now spends on production (the chief, two photo checks, the brief's voice) from the same daily caps as the stage demo; the auto-crew toggle is global and shared with previews (checked Off after each merge).
+- **Left for the deliverables pass:** docs/DEMO-DAY.md's chapter 4 script, the README, the deck, the video and the leave-behind (none describe City Ops or look A yet).
 
 ## B6 polish round (27 Nov; docs/briefs/B6-polish-round.md): closed
 
