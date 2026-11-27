@@ -76,6 +76,7 @@ function Explore({ room }: { room: string }) {
   const [fps, setFps] = useState(0)
   const showFps = useMemo(() => new URLSearchParams(location.search).has('fps'), [])
   const pinsRef = useRef<PublicPin[]>([])
+  useEffect(() => { world.current?.setPhone(chat) }, [chat])
   const chatRef = useRef(false)
   chatRef.current = chat
 

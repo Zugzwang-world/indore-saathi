@@ -126,22 +126,32 @@ def build_place(pid: str, a) -> dict:
     n, foot = C.add_buildings(city, data, skip=[C.offset_poly(C.clean(outline), 4.0)], modern=(pid == "bcc"),
                               lit=C.LIT_WEB, max_r=R_MAX, ao=0.22)
     # ground and roads (colours are final: the runtime draws them unlit)
-    C.add_roads(city, data["roads"], col=C.lin("#8b8780"), minor_col=C.lin("#a9a397"), max_r=R_MAX, z=0.05)
+    city.mat = C.TEX_ASPHALT
+    C.add_roads(city, data["roads"], col=C.lin("#9a958d"), minor_col=C.lin("#b0aa9e"), max_r=R_MAX, z=0.05)
+    city.mat = 0
     city.disc(0, 0, R_MAX + 30, 0.0, C.lin("#d6cdbb"), seg=72)
     polys = [C.clean(b["p"]) for b in data["buildings"]] + [C.clean(outline)]
     polys = [q for q in polys if len(q) >= 3]
     if pid == "rajwada":
         # the garden with Ahilya Bai's statue, north-east of the palace (OSM park way 1526425187, centre about (90, 52))
-        city.prism([(52, 36), (128, 36), (128, 72), (52, 72)], 0.0, 0.08, C.lin("#8fb36a"), lit=C.LIT_WEB)
+        city.mat = C.TEX_LAWN
+        city.prism([(52, 36), (128, 36), (128, 72), (52, 72)], 0.0, 0.08, C.lin("#b9d59a"), lit=C.LIT_WEB, top=True)
+        city.mat = 0
         city.cylinder(90, 54, 0.08, 1.6, 1.4, C.lin("#e8dcc4"), seg=10, lit=C.LIT_WEB)  # the statue's plinth
         city.cylinder(90, 54, 1.6, 3.6, 0.45, C.lin("#7a6a58"), seg=8, lit=C.LIT_WEB)
         keep = [(-60, 33, 50, 105)]  # the open ground in front of the gate stays open
+        # the paved forecourt in front of the gate (generated sandstone paving), up to the houses across the square
+        city.mat = C.TEX_PAVING
+        city.prism([(-46, 32.5), (50, 32.5), (50, 92), (-46, 92)], 0.0, 0.04, C.lin("#e8e0d0"), lit=C.LIT_WEB)
+        city.mat = 0
     else:
         keep = [(60, -80, 160, 20)]  # the open ground east of Gate 2, where you arrive
     nt = C.add_trees(city, polys, data["roads"], 260, seed=31 if pid == "rajwada" else 37, max_r=R_MAX, keep_out=keep, lit=C.LIT_WEB)
     print(f"{pid}: {nt} trees")
-    ob_city = city.build()
-    C.assign(ob_city, C.mat_vcol(f"{pid}_city_bake", rough=0.9))  # diffuse while the landmark bakes, unlit after
+    # one object per material (walls with each facade, roads, lawn, the rest), so /explore can texture each
+    city_objs = list(city.build_split().values())
+    for o in city_objs:
+        C.assign(o, C.mat_vcol(f"{pid}_city_bake", rough=0.9))  # diffuse while the landmark bakes, unlit after
     print(f"{pid}: {n} buildings ({time.time() - t0:.1f}s)")
 
     lm = C.MB(f"{pid}_landmark")
@@ -156,11 +166,13 @@ def build_place(pid: str, a) -> dict:
         spawn = [112.0, -38.0]  # open ground east of Gate 2, nothing tall within 30 m (checked against the footprints)
     ob_lm = lm.build()
     C.assign(ob_lm, C.mat_vcol(f"{pid}_landmark", rough=0.8))
+    C.add_textures(ob_lm.data.materials[0])  # generated sandstone, teak, paving, cladding: baked in with the light
     if info.get("sign"):
         info["sign"].data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = C.lin("#24405f")
     light_rig()
     bake_landmark(ob_lm, a.size, a.samples, pid)
-    C.assign(ob_city, C.mat_vcol(f"{pid}_city", unlit=True))
+    for o in city_objs:
+        C.assign(o, C.mat_vcol(o.name, unlit=True))
     if info.get("sign"):  # bake the sign's light into its vertex colours instead: a flat dark blue reads fine
         so = info["sign"]
         me = so.data
@@ -202,7 +214,7 @@ def export(pid: str, out: Path, meta: dict) -> None:
         filepath=str(path.resolve()), export_format="GLB", use_selection=True, export_apply=True,
         export_vertex_color="ACTIVE", export_image_format="JPEG", export_jpeg_quality=82,
         export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6,
-        export_draco_position_quantization=14, export_draco_color_quantization=8, export_draco_texcoord_quantization=12,
+        export_draco_position_quantization=14, export_draco_color_quantization=8, export_draco_texcoord_quantization=16,
         export_materials="EXPORT", export_animations=False, export_lights=False, export_cameras=False,
     )
     (out / f"{pid}.json").write_text(json.dumps(meta, separators=(",", ":"), ensure_ascii=False))

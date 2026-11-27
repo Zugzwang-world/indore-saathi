@@ -31,6 +31,7 @@ def args():
     ap.add_argument("--out", type=Path, default=Path("web/public/3d"))
     ap.add_argument("--hero-dir", type=Path, default=None)
     ap.add_argument("--ratio", type=float, default=0.26)
+    ap.add_argument("--only", default="", help="hero, hero2, quaternius, citizens (comma list; default: all but hero)")
     return ap.parse_args(argv)
 
 
@@ -220,8 +221,60 @@ def person(out: Path, body: str, hair: str, hem: float, name: str, ratio: float,
     remove([arm] + keep)
 
 
+def rigged_with_clips(rig_glb: Path, clips: dict, out: Path, tex_px: int, max_faces: int | None = None):
+    """One rigged Meshy character plus clip GLBs from the same rig (same skeleton) -> one GLB with named clips."""
+    reset()
+    objs, _ = import_gltf(rig_glb)
+    arm = next(o for o in objs if o.type == "ARMATURE")
+    ico = [o for o in objs if o.type == "MESH" and o.name.lower().startswith("icosphere")]
+    meshes = [o for o in objs if o.type == "MESH" and o not in ico]
+    remove(ico)
+    if arm.animation_data:
+        arm.animation_data.action = None
+        for t in list(arm.animation_data.nla_tracks):
+            arm.animation_data.nla_tracks.remove(t)
+    for name, f in clips.items():
+        if not f.exists():
+            print("missing clip", f)
+            continue
+        o2, acts = import_gltf(f)
+        if acts:
+            act = max(acts, key=lambda x: x.frame_range[1] - x.frame_range[0])
+            act.name = name
+            add_track(arm, name, act)
+        remove(o2)
+    faces = sum(len(m.data.polygons) for m in meshes)
+    if max_faces and faces > max_faces:
+        for m in meshes:
+            decimate(m, max_faces / faces)
+    for img in bpy.data.images:
+        if img.size[0] >= tex_px:  # always rescale: an untouched image is exported as its original bytes, not re-encoded
+            img.scale(tex_px, tex_px)
+    print(out.name, "faces", sum(len(m.data.polygons) for m in meshes), "height", round(max(m.dimensions.z for m in meshes), 2))
+    export(out, [arm] + meshes)
+
+
 def main():
     a = args()
+    only = set(filter(None, a.only.split(",")))
+    root = Path(os.path.expanduser("~/code/indore-saathi/out/3d"))
+    if only:
+        if "hero2" in only:  # the hero re-rigged with more clips (hero_fal.py rig2): idle, wave, phone, walking with phone
+            r2 = root / "hero" / "rig2"
+            rigged_with_clips(r2 / "rigged.glb", {"idle": r2 / "clip_idle.glb", "walk": r2 / "clip_walk.glb",
+                                                  "run": r2 / "clip_run.glb", "wave": r2 / "clip_wave.glb",
+                                                  "phone": r2 / "clip_phone.glb", "phonewalk": r2 / "clip_phonewalk.glb"},
+                              a.out / "hero.glb", 2048)
+        if "citizens" in only:  # citizens_fal.py: one GLB each, 1024 px texture, at most 8k faces
+            for d in sorted((root / "citizens").iterdir()):
+                if (d / "rigged.glb").exists():
+                    rigged_with_clips(d / "rigged.glb", {k: d / f"clip_{k}.glb" for k in ("idle", "chat", "phone", "walk")},
+                                      a.out / f"citizen_{d.name}.glb", 1024, max_faces=8000)
+        if "hero" in only:
+            hdir = a.hero_dir or root / "hero"
+            hero(a.out, hdir)
+        if "quaternius" not in only:
+            return
     hdir = a.hero_dir or (Path(__file__).resolve().parents[1].parent / "indore-saathi" / "out" / "3d" / "hero")
     if not hdir.exists():
         hdir = Path(os.path.expanduser("~/code/indore-saathi/out/3d/hero"))
