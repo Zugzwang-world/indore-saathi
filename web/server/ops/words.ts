@@ -28,6 +28,31 @@ export function placeName(placeId: string | undefined, fallback: string, lang: L
 }
 export const pinPlace = (pin: Pick<Pin, 'place_id' | 'place_name'>, lang: Lang | undefined) => placeName(pin.place_id, pin.place_name, lang)
 
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** A pin's summary for a line that names the place itself ("{summary} at {place}"): a trailing "at <the place>" in the
+ *  summary is dropped, for the place, its aliases and its venue ("Dustbins overflowing near the food court at Brilliant
+ *  Convention Centre" at BCC Food Court → "Dustbins overflowing near the food court"). */
+export function summaryWithoutPlace(summary: string, pin: Pick<Pin, 'place_id' | 'place_name'>): string {
+  const p = pin.place_id ? PLACE_BY_ID.get(pin.place_id) : undefined
+  const venue = p?.id.includes('-') ? PLACE_BY_ID.get(p.id.split('-')[0]) : undefined
+  const names = [pin.place_name, p?.name_en, ...(p?.aliases ?? []), venue?.name_en, ...(venue?.aliases ?? [])]
+    .filter((x): x is string => !!x && /[a-z]/i.test(x))
+    .sort((a, b) => b.length - a.length)
+  let s = summary.trim().replace(/[.।]+$/, '')
+  if (!names.length) return s
+  const re = new RegExp(`\\s+(?:at|near|on|in|outside|by)\\s+(?:the\\s+)?(?:${names.map(escRe).join('|')})$`, 'i')
+  for (let k = 0; k < 2 && re.test(s); k++) s = s.replace(re, '').trim()
+  return s || summary.trim().replace(/[.।]+$/, '')
+}
+
+const PLAIN_HI: Record<Kind, string> = {
+  garbage: 'कचरे की शिकायत', safety: 'सुरक्षा की चिंता', water: 'पानी की समस्या', road: 'सड़क की समस्या', crowd: 'भीड़ की शिकायत',
+  event: 'आयोजन की सूचना', place: 'सुविधा की समस्या', emergency: 'आपात स्थिति', other: 'रिपोर्ट',
+}
+/** A Hindi line for a pin with no Hindi summary (seeded pins written only in English). */
+export const plainSummaryHi = (k: Kind) => PLAIN_HI[k]
+
 /** "on" for a road, "at" otherwise (the memory's rules use the same). */
 export function placePrep(placeId: string | undefined): 'on' | 'at' {
   return placeId && PLACE_BY_ID.get(placeId)?.type === 'road' ? 'on' : 'at'

@@ -14,7 +14,7 @@ import { computeLessons, lessonLines } from './lessons.js'
 import { chiefLine, listProposals, listTasks, markOpened, OPENED_KEY, opsMessage, postMessages } from './store.js'
 import { bilingual, proposePlan } from './tasks.js'
 import { speakLine } from './voice.js'
-import { fromWords, pinPlace } from './words.js'
+import { fromWords, pinPlace, plainSummaryHi, summaryWithoutPlace } from './words.js'
 
 export interface OpenInput {
   room: string
@@ -50,7 +50,7 @@ export async function runOpen(i: OpenInput, emit: (e: OpsEvent) => void): Promis
       const items = top.map((p, k) =>
         chiefLine('brief_item', l, {
           i: k + 1,
-          summary: (l === 'hi' ? p.summary_hi || p.summary : p.summary).trim().replace(/[.।]+$/, ''),
+          summary: l === 'hi' ? (p.summary_hi || plainSummaryHi(p.kind)).trim().replace(/[.।]+$/, '') : summaryWithoutPlace(p.summary, p),
           place: pinPlace(p, l),
           count: p.count,
         }),

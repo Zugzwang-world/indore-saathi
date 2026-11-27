@@ -11,7 +11,7 @@ import { insertIfAbsent } from '../sharedState.js'
 import { routePin } from './route.js'
 import { agentLine, agentOf, opsId, opsMessage, postMessages, putProposal, putTask } from './store.js'
 import { bilingual, taskForPin } from './tasks.js'
-import { midSentence, pinPlace } from './words.js'
+import { midSentence, pinPlace, plainSummaryHi, summaryWithoutPlace } from './words.js'
 
 const routedKey = (pinId: string) => `ops:routed:${pinId}`
 /** How long the arrival waits for the Hindi summary that is still being written. */
@@ -27,7 +27,7 @@ export async function routeArrival(room: string, pin: Pin, summaryHi: Promise<st
   const hi = (await Promise.race([summaryHi.catch(() => ''), new Promise<string>((res) => setTimeout(() => res(''), HINDI_WAIT_MS))])) || pin.summary_hi || ''
   // `tracking` puts the summary mid-sentence ("tracking a man who collapsed at ..."); `urgent` starts a sentence with it.
   const vars = (l: 'en' | 'hi', mid: boolean) => ({
-    summary: l === 'hi' ? (hi || pin.summary).replace(/[.।]+$/, '') : mid ? midSentence(pin.summary) : pin.summary.trim().replace(/[.।]+$/, ''),
+    summary: l === 'hi' ? (hi || plainSummaryHi(pin.kind)).replace(/[.।]+$/, '') : mid ? midSentence(summaryWithoutPlace(pin.summary, pin)) : summaryWithoutPlace(pin.summary, pin),
     place: pinPlace(pin, l),
   })
 

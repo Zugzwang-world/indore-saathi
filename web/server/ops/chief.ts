@@ -42,8 +42,8 @@ const HIGH_RX = /\d|[०-९]|\?|approve|edit|change|make it|instead|pehle|pahle
 
 type Msg = Anthropic.Beta.BetaMessageParam
 
-const nullable = (schema: Record<string, unknown>, description: string) => ({ anyOf: [schema, { type: 'null' }], description })
-
+// The officials' tools already use 11 nullable (union-typed) parameters, near strict mode's limit on union types across
+// all tools, so these use sentinel values ("latest", "all", "both", "auto", 0, an empty list) instead of null.
 const OPS_TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'get_tasks',
@@ -51,7 +51,7 @@ const OPS_TOOLS: Anthropic.Beta.BetaTool[] = [
     strict: true,
     input_schema: {
       type: 'object',
-      properties: { status: nullable({ type: 'string', enum: TASK_FLOW }, 'Only tasks with this status; null for all.') },
+      properties: { status: { type: 'string', enum: [...TASK_FLOW, 'all'], description: 'Only tasks with this status, or all.' } },
       required: ['status'],
       additionalProperties: false,
     },
@@ -62,7 +62,7 @@ const OPS_TOOLS: Anthropic.Beta.BetaTool[] = [
     strict: true,
     input_schema: {
       type: 'object',
-      properties: { which: nullable({ type: 'string', enum: ['hotspot', 'peak'] }, 'One lesson; null for both.') },
+      properties: { which: { type: 'string', enum: ['both', 'hotspot', 'peak'], description: 'One lesson, or both.' } },
       required: ['which'],
       additionalProperties: false,
     },
@@ -87,7 +87,7 @@ const OPS_TOOLS: Anthropic.Beta.BetaTool[] = [
     strict: true,
     input_schema: {
       type: 'object',
-      properties: { proposal_id: nullable({ type: 'string' }, 'The proposal id, pr_ followed by 8 letters or digits; null for the latest proposal not yet dispatched.') },
+      properties: { proposal_id: { type: 'string', description: 'The proposal id, pr_ followed by 8 letters or digits, or "latest" for the latest proposal not yet dispatched.' } },
       required: ['proposal_id'],
       additionalProperties: false,
     },
@@ -100,9 +100,9 @@ const OPS_TOOLS: Anthropic.Beta.BetaTool[] = [
     input_schema: {
       type: 'object',
       properties: {
-        proposal_id: nullable({ type: 'string' }, 'The proposal id; null for the latest proposal not yet dispatched (ignored when task_id is set).'),
-        task_id: nullable({ type: 'string' }, 'Dispatch only this task; null for the whole proposal.'),
-        order: nullable({ type: 'array', items: { type: 'string' } }, `Task ids or agent ids (${AGENT_IDS.join(', ')}) to send first, in order; null keeps the current order.`),
+        proposal_id: { type: 'string', description: 'The proposal id, or "latest" for the latest proposal not yet dispatched (ignored when task_id names a task).' },
+        task_id: { type: 'string', description: 'Dispatch only this task id, or "all" for the whole proposal.' },
+        order: { type: 'array', items: { type: 'string' }, description: `Task ids or agent ids (${AGENT_IDS.join(', ')}) to send first, in order; an empty list keeps the current order.` },
       },
       required: ['proposal_id', 'task_id', 'order'],
       additionalProperties: false,
@@ -121,8 +121,8 @@ const OPS_TOOLS: Anthropic.Beta.BetaTool[] = [
             type: 'object',
             properties: {
               pin_id: { type: 'string', description: 'A pin id from list_pins or get_pin.' },
-              crew_size: nullable({ type: 'integer' }, 'Crew size; null for 1.'),
-              agent: nullable({ type: 'string', enum: AGENT_IDS }, 'The agent; null to route in code by the pin.'),
+              crew_size: { type: 'integer', description: 'Crew size; 0 for 1.' },
+              agent: { type: 'string', enum: [...AGENT_IDS, 'auto'], description: 'The agent, or auto to route in code by the pin.' },
             },
             required: ['pin_id', 'crew_size', 'agent'],
             additionalProperties: false,
@@ -315,7 +315,7 @@ export async function runChief(i: ChiefInput, emit: (e: OpsEvent) => void): Prom
     const deferred: OpsMessage[] = []
     const dispatched: Task[] = []
     const runOps = async (name: string, input: Record<string, unknown>): Promise<{ result: Record<string, unknown>; summary: string; is_error?: boolean }> => {
-      const s = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
+      const s = (v: unknown) => (typeof v === 'string' && v.trim() && !['latest', 'all', 'both', 'auto', 'null', 'none'].includes(v.trim().toLowerCase()) ? v.trim() : null)
       if (name === 'get_tasks') {
         const [t, p] = await Promise.all([listTasks(room), listProposals(room)])
         const v = tasksView(t, p, s(input.status))
