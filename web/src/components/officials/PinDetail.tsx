@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_TEAM, TEAMS, type ActionResponse, type Pin, type QueueResponse, type Team } from '../../../shared/types'
 import type { Source } from '../../lib/api'
 import { CHANNEL_NAME, istWhen, LANG_NAME, postAction, resizePhoto, sampleFor, samplePhoto } from '../../lib/officials'
-import { KIND_COLOR, KIND_NAME, timeAgo } from '../../lib/look'
+import { KIND_NAME, kindVar, timeAgo } from '../../lib/look'
 import { Link, withRoom } from '../../lib/router'
 import { Icon, KindIcon } from '../bits'
 import { Photo } from './Photo'
@@ -87,7 +87,7 @@ export function PinDetail({ room, pin, mode, readOnly, onAction, result, onBack,
   const reporters = new Set(pin.reports.map((r) => r.user)).size
 
   return (
-    <article className="pd" style={{ ['--k' as string]: KIND_COLOR[pin.kind] }} aria-label={`${KIND_NAME[pin.kind]} at ${pin.place_name}`}>
+    <article className="pd" style={{ ['--k' as string]: kindVar(pin.kind) }} aria-label={`${KIND_NAME[pin.kind]} at ${pin.place_name}`}>
       {onBack && (
         <button type="button" className="pd-back" onClick={onBack}><Icon name="x" size={16} />{backLabel}</button>
       )}

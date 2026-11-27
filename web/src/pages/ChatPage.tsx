@@ -9,7 +9,7 @@ import type { ChatMessage, Lang, PublicPin, TurnEvent } from '../../shared/types
 import { getThread, streamTurn, type Source } from '../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { pickFiller } from '../lib/content'
-import { DOING_AFTER, KIND_COLOR, KIND_NAME, peopleReported, STATUS_NAME } from '../lib/look'
+import { DOING_AFTER, KIND_NAME, kindVar, peopleReported, STATUS_NAME } from '../lib/look'
 import { pollVisible } from '../lib/poll'
 import { Link, useRoom, withRoom } from '../lib/router'
 import { getUserId, loadChat, loadLastHeard, loadSpeaker, saveChat, saveLastHeard, saveSpeaker, saveTurn, useTurns, type StoredTurn } from '../lib/store'
@@ -429,7 +429,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
   return (
     <div className="chat">
       <header className="chat-head">
-        <Mark size={38} />
+        <Mark size={42} />
         <div className="ch-title">
           <b>Saathi</b>
           <span>{working ? `${working}…` : subtitle ?? (room === 'city' ? 'Indore’s city assistant' : `Reports go to the ${room} room`)}</span>
@@ -501,7 +501,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
             const p = it.pin
             return (
               <div key={it.id} className="row saathi">
-                <div className="pin-card" style={{ ['--k' as string]: KIND_COLOR[p.kind] }}>
+                <div className="pin-card" style={{ ['--k' as string]: kindVar(p.kind) }}>
                   <div className="pc-top">
                     <span className={p.simulated ? 'pc-icon sim' : 'pc-icon'}><KindIcon kind={p.kind} size={15} /></span>
                     <b>{KIND_NAME[p.kind]}</b>
@@ -558,6 +558,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
 
       {!hasCitizen && !busy && !rec && (
         <div className="suggest" role="group" aria-label="Send an example report">
+          <p className="sg-head" aria-hidden="true">Try saying</p>
           {suggestions.map((s) => (
             <button key={s.text} type="button" className="sg" lang={s.lang === 'hi' ? 'hi' : undefined}
               onClick={() => void runTurn({ via: 'text', text: s.text })}>
@@ -603,8 +604,9 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
             </div>
           </>
         )}
+        <div className="talk">
         {text.trim() && !rec ? (
-          <button type="submit" className="round-btn" disabled={busy} aria-label="Send"><Icon name="plane" size={21} /></button>
+          <button type="submit" className="round-btn" disabled={busy} aria-label="Send"><Icon name="plane" size={22} /></button>
         ) : (
           <button type="button" className={rec ? 'round-btn mic live' : 'round-btn mic'} disabled={busy && !rec}
             aria-label={rec ? 'Send the voice note' : 'Hold to talk, or tap to start'}
@@ -618,9 +620,11 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
                 recorder.release(0)
               }
             }}>
-            <Icon name={rec ? 'send' : 'mic'} size={22} />
+            <Icon name={rec ? 'send' : 'mic'} size={24} />
           </button>
         )}
+          <span className="talk-label" aria-hidden="true">{rec ? 'Recording' : text.trim() ? 'Send' : 'Hold to talk'}</span>
+        </div>
       </form>
 
       {drawer && (
@@ -665,8 +669,9 @@ export default function ChatPage() {
   return (
     <div className="chat-page">
       <aside className="chat-aside">
-        <Mark size={48} />
+        <Mark size={52} />
         <h1>Talk to Saathi</h1>
+        <p className="ca-hi" lang="hi">साथी से बात कीजिए</p>
         <p>Hold the mic and say what you see on the street, in Hindi, English or Hinglish, or type it. Saathi sorts it, finds the spot, and puts it on the live city map, joined with everyone who reported the same thing.</p>
         <p>Nothing personal goes on the map: no names, no numbers, no photos.</p>
         <nav className="aside-links">

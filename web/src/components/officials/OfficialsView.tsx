@@ -8,7 +8,7 @@ import type { Source } from '../../lib/api'
 import { getQueue, isReadOnlyRoom } from '../../lib/officials'
 import { getMemory } from '../../lib/memory'
 import { pollVisible } from '../../lib/poll'
-import { KIND_COLOR, KIND_NAME, timeAgo } from '../../lib/look'
+import { KIND_NAME, kindVar, timeAgo } from '../../lib/look'
 import { Link, withRoom } from '../../lib/router'
 import { KindIcon, SourceNote } from '../bits'
 import { PlanCard } from '../memory/PlanCard'
@@ -128,7 +128,7 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
     return (
       <li key={p.id} className={`qc-li${sel ? ' sel' : ''}`} data-pin={p.id}>
         <button type="button" className="qc" aria-pressed={sel} onClick={() => select(sel && !wide ? null : p.id)}
-          style={{ ['--k' as string]: KIND_COLOR[p.kind] }}>
+          style={{ ['--k' as string]: kindVar(p.kind) }}>
           <span className={`qc-glyph${p.simulated ? ' sim' : ''}`}><KindIcon kind={p.kind} size={16} /></span>
           <span className="qc-main">
             <span className="qc-sum">{p.summary}</span>
@@ -155,7 +155,7 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
 
   const queue = (
     <section className="queue" aria-label="The queue">
-      {pins === null && !loadError && <p className="queue-empty">Loading the queue</p>}
+      {pins === null && !loadError && <p className="queue-empty wait">Loading the queue</p>}
       {loadError && pins === null && <p className="queue-empty">The queue did not load: {loadError}. It tries again every few seconds.</p>}
       {pins && pins.length === 0 && (
         <p className="queue-empty">Nothing is open in this room. Reports sent from the Saathi chat land here within seconds.</p>
