@@ -129,7 +129,8 @@
 .pin.live.s-closed::before { opacity: 0.3; }
 /* Its name and count, set like the film's captions, to its left. */
 .pin-cap {
-  position: absolute; right: 44px; top: -36px; text-align: right; white-space: nowrap; pointer-events: none;
+  position: absolute; right: 38px; top: -42px; text-align: right; white-space: nowrap; pointer-events: none;
+  padding: 5px 9px 6px 8px; border-radius: 14px; background: color-mix(in srgb, var(--bg) 58%, transparent);
   text-shadow: var(--shadow-caption);
 }
 .pin-cap b { display: block; font: 800 17px/1.15 var(--font-display); color: var(--fg); letter-spacing: -0.005em; }
@@ -250,7 +251,7 @@
   .map-panel {
     top: 0; left: 0; right: 0; width: auto; max-height: 62dvh;
     padding: max(14px, env(safe-area-inset-top)) 16px 12px;
-    background: var(--surface-glass);
+    background: var(--surface-glass); -webkit-backdrop-filter: none; backdrop-filter: none; /* nearly opaque: no blur to pay for on a phone */
     border-radius: 0 0 22px 22px; border-width: 0 0 1px;
   }
   .map-head h1 { font-size: 20px; }

@@ -202,7 +202,7 @@
   .tc-brand .restart { margin-left: auto; min-height: 34px; font-size: 13px; background: transparent; }
   .tour-card, .tour-card.wide {
     top: 0; left: 0; right: 0; bottom: auto; width: auto; max-height: 62dvh;
-    background: var(--surface-glass);
+    background: var(--surface-glass); -webkit-backdrop-filter: none; backdrop-filter: none; /* nearly opaque: no blur to pay for on a phone */
     border-radius: 0 0 22px 22px; border-width: 0 0 1px;
   }
   .tc-scroll { padding: max(14px, env(safe-area-inset-top)) 18px 10px; gap: 11px; }
