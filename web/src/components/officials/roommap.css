@@ -71,7 +71,7 @@
   background: var(--t); color: var(--pin-ink);
   box-shadow: 0 0 0 1.5px var(--bg), 0 0 12px color-mix(in srgb, var(--t) 60%, transparent);
 }
-.rm-task { width: 19px; height: 19px; }
+.rm-task { width: 21px; height: 21px; }
 .rm-task.quiet, .rm-tbadge.quiet {
   background: color-mix(in srgb, var(--t) 20%, var(--bg)); color: var(--fg);
   box-shadow: 0 0 0 1.5px var(--bg), inset 0 0 0 1.5px var(--t); opacity: 0.9;

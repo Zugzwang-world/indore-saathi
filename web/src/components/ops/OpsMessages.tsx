@@ -145,10 +145,14 @@ function VoiceLine({ id, src, ctx }: { id: string; src?: string; ctx: MsgCtx }) 
   )
 }
 
+/** An agent's `urgent` line (agents.json: "{agent}: urgent. ..." / "{agent}: ज़रूरी। ...") carries the alarm tone. */
+const URGENT_LINE = /^[^:]{1,40}:\s*(urgent|(\u091C\u093C?|\u095B)\u0930\u0942\u0930\u0940)\s*[.\u0964]/i
+
 export function SystemLine({ m, lang }: { m: OpsMessage; lang: UiLang }) {
   const who = m.from === 'chief' ? 'chief' : isAgent(m.from) ? m.from : null
+  const urgent = URGENT_LINE.test(m.text) || URGENT_LINE.test(m.text_hi ?? '')
   return (
-    <div className={`oc-sys${who ? ' agent' : ''}`} style={who ? ({ '--a': whoColor(who) } as CSSProperties) : undefined}>
+    <div className={`oc-sys${who ? ' agent' : ''}${urgent ? ' urgent' : ''}`} style={who ? ({ '--a': whoColor(who) } as CSSProperties) : undefined}>
       {who && <Avatar who={who} size={22} />}
       <span lang={isHi(m, lang) ? 'hi' : undefined}>{txt(m, lang)}</span>
       <time>{hhmm(m.at)}</time>
@@ -260,6 +264,7 @@ export function TaskCard({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
       <div className="ot-top">
         <Avatar who={t.agent} size={26} />
         <b>{whoName(t.agent, lang)}</b>
+        {t.urgent && <span className="oc-urgent">{tr(lang, 'urgent')}</span>}
         <StatusChip status={t.status} lang={lang} />
       </div>
       <p className="ot-what" lang={lang === 'hi' && t.what_hi ? 'hi' : undefined}>{what(t, lang)}</p>

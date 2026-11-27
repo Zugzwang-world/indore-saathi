@@ -106,6 +106,7 @@
 .oc-sys:not(.agent) { padding-left: 12px; color: var(--muted); }
 .oc-sys.agent { align-self: flex-start; margin-left: 38px; background: color-mix(in srgb, var(--a) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a) 24%, transparent); }
 .oc-sys .oc-av { margin-left: -1px; }
+.oc-sys.urgent { background: var(--danger-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 40%, transparent); }
 .oc-sys time { margin-left: auto; padding-left: 4px; font: 600 11px/1 var(--font-text); color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
 
 /* ---- Cards: the plan, a task, a photo ---- */

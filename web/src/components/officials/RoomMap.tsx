@@ -90,7 +90,7 @@ function paint(inner: HTMLDivElement, m: MapMark, grow: boolean, tasks: Task[] =
     (m.count > 1 ? `<span class="rm-count">${m.count}</span>` : '') +
     (m.status === 'assigned' ? `<span class="rm-state">${CLOCK}</span>` : m.status === 'closed' ? `<span class="rm-state">${CHECK}</span>` : '') +
     (m.simulated ? '<span class="rm-sim">simulated</span>' : '') +
-    (tasks.length ? `<span class="rm-tasks">${tasks.slice(0, 2).map((t) => taskBadge(t, 'rm-task', 11)).join('')}</span>` : '')
+    (tasks.length ? `<span class="rm-tasks">${tasks.slice(0, 2).map((t) => taskBadge(t, 'rm-task', 12)).join('')}</span>` : '')
 }
 
 function restart(inner: HTMLDivElement, cls: string, ms: number) {

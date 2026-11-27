@@ -373,7 +373,10 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
         </div>
       </header>
 
-      <nav className="oc-agents" aria-label={tr(ui, 'agents')}>
+      <nav className="oc-agents" aria-label={tr(ui, 'agents')} onWheel={(e) => {
+        // A mouse wheel scrolls the row sideways on a desktop (a trackpad already does).
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY
+      }}>
         <button type="button" className={`oc-ag${view === 'group' ? ' on' : ''}`} aria-current={view === 'group' ? 'page' : undefined} onClick={() => setView('group')}>
           <Mark size={42} />
           <span>{tr(ui, 'cityOps')}</span>
