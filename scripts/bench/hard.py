@@ -9,6 +9,8 @@
     uv run scripts/bench/hard.py --dry-run                                               # no network: checks the cases, their audio and their references
     uv run scripts/bench/hard.py --url ... --only h01,h02 --max-anthropic-usd 0.05
     uv run scripts/bench/hard.py --url ... --write-numbers                               # also writes the HARD_* keys of web/content/numbers.json
+    uv run scripts/bench/hard.py --before docs/verify/2026-11-27-j3-hard-run1.json       # no network: HARD_BEFORE_PASS_N and HARD_BEFORE_PASS_PCT, from the whole run before the fixes
+    uv run scripts/bench/hard.py --rescore FILE | --combine FILE FILE [--write-numbers]  # no network: score a saved run again, or join runs of the same code
 
 Rooms: bench-hard-<mmdd-hhmm> (bare, for every case but one) and the same with an "s" (seeded, for the one case that needs an old pin).
 Each case is a fresh anonymous user; a follow-up reuses its parent's. Typed cases send voice=0 (no spoken reply); a voice clip is
@@ -362,12 +364,31 @@ def assemble(run_cases: list[dict], digests: dict, skipped: dict, ctx: dict, sen
 
 
 def write_numbers(path: Path, numbers: dict) -> None:
-    """Only the HARD_* keys of numbers.json change; every other key (the main set's, the cost, the seeds) stays as it is."""
+    """Only the HARD_* keys given change; every other key (the main set's, the cost, the seeds, the other HARD_* keys such as HARD_BEFORE_*) stays as it is."""
+    assert all(k.startswith("HARD_") for k in numbers), "this writer only touches HARD_* keys"
     cur = bench_run.jload(path)
-    rest = {k: v for k, v in cur.items() if not k.startswith("HARD_")}
-    path.write_text(json.dumps(rest | numbers, ensure_ascii=False, indent=2) + "\n")
-    assert {k: v for k, v in bench_run.jload(path).items() if not k.startswith("HARD_")} == rest
-    print(f"{path} written: {len(numbers)} HARD_* keys, nothing else changed")
+    rest = {k: v for k, v in cur.items() if k not in numbers}
+    path.write_text(json.dumps({**cur, **numbers}, ensure_ascii=False, indent=2) + "\n")  # an existing key keeps its place, a new one goes last
+    assert {k: v for k, v in bench_run.jload(path).items() if k not in numbers} == rest
+    print(f"{path} written: {', '.join(numbers)}; nothing else changed")
+
+
+def write_before(run_file: Path, numbers_path: Path) -> int:
+    """HARD_BEFORE_PASS_N and HARD_BEFORE_PASS_PCT from a saved run of the whole set made before the fixes: no network, no paid call.
+    The README can then say "N of M before the fixes, N of M after" from measured keys (the "after" ones are HARD_PASS_N and HARD_N)."""
+    d = bench_run.jload(run_file)
+    cases = d.get("cases", [])
+    if d.get("skipped") or any(c["status"] == "skipped" for c in cases):
+        print(f"{run_file.name} has skipped cases: it is not a whole run", file=sys.stderr)
+        return 2
+    n = d["numbers"]
+    passed = sum(c["status"] == "passed" for c in cases)
+    if str(passed) != n["HARD_PASS_N"] or str(len(cases)) != n["HARD_N"]:
+        print(f"{run_file.name}: its cases ({passed} of {len(cases)}) do not agree with its own numbers ({n['HARD_PASS_N']} of {n['HARD_N']}); score it again first", file=sys.stderr)
+        return 2
+    write_numbers(numbers_path, {"HARD_BEFORE_PASS_N": n["HARD_PASS_N"], "HARD_BEFORE_PASS_PCT": n["HARD_PASS_PCT"]})
+    print(f"before the fixes: {n['HARD_PASS_N']} of {n['HARD_N']} ({n['HARD_PASS_PCT']} percent), run {d['run']} on {d['url']}")
+    return 0
 
 
 def rescore(path: Path, cases: list[dict], places: dict, numbers_path: str | None = None) -> int:
@@ -439,6 +460,7 @@ def combine(paths: list[str], cases: list[dict], places: dict, numbers_path: str
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--rescore", metavar="FILE", help="score a saved out/bench/hard-<run>.json again (no network); for a fix to the scoring code only")
+    ap.add_argument("--before", metavar="FILE", help="write HARD_BEFORE_PASS_N and HARD_BEFORE_PASS_PCT from the saved whole run made before the fixes (docs/verify/2026-11-27-j3-hard-run1.json); no network, no paid call")
     ap.add_argument("--combine", nargs="+", metavar="FILE", help="one scored result from several saved runs of the same code (a run that stopped at its limit, then the rest); no network")
     ap.add_argument("--url", help="the deployment to test (a preview); there is no default, so production is never hit by accident")
     ap.add_argument("--allow-production", action="store_true")
@@ -450,6 +472,8 @@ def main() -> int:
     ap.add_argument("--numbers-path", default=str(CONTENT / "numbers.json"))
     a = ap.parse_args()
 
+    if a.before:
+        return write_before(Path(a.before), Path(a.numbers_path))
     cases = bench_run.jload(HARD / "cases.json")
     places = {p["id"]: p for p in bench_run.jload(CONTENT / "places.json")}
     ids = [c["id"] for c in cases]
