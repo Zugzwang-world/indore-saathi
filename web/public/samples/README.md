@@ -20,6 +20,8 @@ The crew's chat (`/crew`) offers two sample photos for "Done", each labelled "sa
 | File | Shows |
 | --- | --- |
 | `crew-cleared.jpg` | The same image as `close-1.jpg` (a cleared bin area outside a convention centre's food court at night; AI-generated, 26 Nov 2026, as above), reused so no new image was made |
-| `crew-overflowing.jpg` | Bins overflowing at a food court (to be generated with fal; see docs/ops/LOG.md) |
+| `crew-overflowing.jpg` | The same spot and framing as `close-1.jpg`, with the bins overflowing and litter on the ground: an AI edit of `close-1.jpg` |
 
 The server reads its own copies, resized to 1024 px, from `web/content/crew-samples.json`.
+
+- `crew-overflowing.jpg`: `blackforestlabs/flux-3/klein/edit-image` (FLUX.3 Klein edit, fal.ai), 27 Nov 2026, with `close-1.jpg` as the reference image, seed 11, prompt expansion off, safety checker on. Prompt: "Edit this photograph: make every waste bin overflowing with rubbish, crushed paper cups, paper plates, food wrappers and plastic bags piled high and spilling out, with litter scattered across the ground around the bins. Keep everything else exactly as it is: the same place, camera angle, framing, building, lights and evening light. Photo-real documentary phone photograph. No people, no text, no logos." One call, 0.009 USD, through the spend ledger of `scripts/fal_call.py` (the founder allowed the 20 USD ledger cap for it). Sample photo, AI-generated.
