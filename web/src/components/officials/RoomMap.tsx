@@ -7,7 +7,7 @@ import { Map as MlMap, Marker, NavigationControl, setWorkerUrl, type LngLatBound
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './roommap.css'
-import type { Kind, PinStatus } from '../../../shared/types'
+import type { Kind, PinStatus, Task } from '../../../shared/types'
 import { esc, glyphSvg, KIND_NAME, kindVar, MAP_STYLE, STATUS_NAME } from '../../lib/look'
 import { addHaze, duskStyle } from '../../lib/duskMap'
 
@@ -47,6 +47,8 @@ interface Props {
   label: string
   /** Called once the style and first tiles have loaded. */
   onReady?: () => void
+  /** B7: tasks to draw (the agent's icon and the status colour), at their pin or, without one, at their place. The OPS-UI lane draws them. */
+  tasks?: Task[]
 }
 
 const CHECK = '<svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.3l2.2 2.2 4.8-5"/></svg>'
