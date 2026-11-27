@@ -4,7 +4,7 @@
 # ///
 """Check the submission form's text fields against their character limits.
 
-    uv run scripts/deck/check_form.py [docs/submission.md] [--crlf]
+    uv run scripts/deck/check_form.py [docs/submission.md] [--crlf] [--final]
 
 docs/submission.md (written by scripts/deck/fill.py from docs/deck/form.md.tpl) has one heading per form field, named as the
 portal names it, with its limit, for example "## Prototype Brief (max 1024 characters)". A field's text is everything under its
@@ -18,7 +18,12 @@ where you can.
 A {{KEY}} with no value yet (the benchmark has not written web/content/numbers.json) is counted at a typical width (6 characters,
 11 for a date) and the field is marked provisional: run scripts/deck/fill.py again once the numbers exist, then this again.
 
-Prints PASS or FAIL per field. Exit 1 if a field is over its limit or empty, 2 if the file has no field headings.
+--final is the check before submitting: it also fails while any `{{` is left anywhere in the form or in the README.md beside docs/
+(a placeholder, such as {{VIDEO_URL}} before the video is uploaded, must never reach the portal or a reader). Without it that is
+only reported as a note, because the video's link comes after the upload.
+
+Prints PASS or FAIL per field. Exit 1 if a field is over its limit or empty (or, with --final, a `{{` is left), 2 if the file has no
+field headings.
 """
 
 from __future__ import annotations
@@ -55,12 +60,14 @@ def utf16(s: str) -> int:
 
 def main(argv: list[str]) -> int:
     crlf = "--crlf" in argv
-    args = [a for a in argv if a != "--crlf"]
+    final = "--final" in argv
+    args = [a for a in argv if a not in ("--crlf", "--final")]
     path = Path(args[0] if args else "docs/submission.md")
     if not path.is_file():
         print(f"check_form: no file {path}", file=sys.stderr)
         return 2
-    found = fields(path.read_text(encoding="utf-8"))
+    whole = path.read_text(encoding="utf-8")
+    found = fields(whole)
     if not found:
         print(f"check_form: no field headings like '## Prototype Brief (max 1024 characters)' in {path}", file=sys.stderr)
         return 2
@@ -82,6 +89,19 @@ def main(argv: list[str]) -> int:
         else:
             extra = "" if crlf else f"; {n_crlf:,} if line breaks count as 2" + ("" if n_crlf <= limit else ", which is OVER")
             print(f"PASS {name}: {n:,} of {limit:,} characters{extra}{note}")
+    texts = {str(path): COMMENT.sub("", whole)}
+    readme = path.resolve().parent.parent / "README.md"
+    if readme.is_file():
+        texts["README.md"] = COMMENT.sub("", readme.read_text(encoding="utf-8"))
+    for name, text in texts.items():
+        left = sorted(set(re.findall(r"\{\{[^}]*\}\}", text)))
+        if left and final:
+            print(f"FAIL {name}: placeholders left: {', '.join(left)}")
+            bad += 1
+        elif left:
+            print(f"note {name}: placeholders left ({', '.join(left)}); fine for now, check_form.py --final fails on them")
+        elif final:
+            print(f"PASS {name}: no placeholder left")
     return 1 if bad else 0
 
 

@@ -11,18 +11,20 @@
 #
 # Every number is a {{KEY}}: the measured ones come from web/content/numbers.json (written by scripts/bench/run.py), plain facts
 # (TEAM_LEADER, VIDEO_URL) from docs/deck/facts.json, which the founder fills. A key with no value stays as {{KEY}} and is listed
-# by the build. Seeded data is called simulated wherever it is mentioned. Pictures are made in phase 4 under out/shots/ (live
-# screenshots of the site at 1440x900 and 390x844); until then a dashed frame stands in and the build lists them.
+# by the build, except TEAM_LEADER and VIDEO_URL, which sit in {{#KEY}} blocks or `when:` parts: their lines are left out until the
+# value exists, so no placeholder ever shows on a slide. Build the submitted file with --strict (it refuses while a {{KEY}} is
+# unfilled or a picture is missing). Seeded data is called simulated wherever it is mentioned. Pictures are made in phase 4 under
+# out/shots/ (live screenshots of the site at 1440x900 and 390x844); until then a dashed frame stands in and the build lists them.
 slides:
   # 1. Team Name, Problem Statement, Team Leader Name
   - base: 1
     fields:
       "Google Shape;55;p13": "Team Name : Indore 2036"
-      "Google Shape;57;p13": "Team Leader Name : {{TEAM_LEADER}}"
-      "Google Shape;56;p13": "Problem Statement : Private complaint chats give the city no shared picture"
+      "Google Shape;57;p13": "{{#TEAM_LEADER}}Team Leader Name : {{TEAM_LEADER}}{{/TEAM_LEADER}}"
+      "Google Shape;56;p13": "Problem Statement : Indore's complaints sit in private chats: no shared map"
     images:
       - {src: docs/deck/art/rajwada-cover.jpg, at: [7.25, 3.45, 2.45, 1.25], caption: "AI-generated image: Rajwada at dusk"}
-    notes: "Open with the problem, not the product. Indore Saathi: one voice assistant for every citizen of Indore, a live shared map, a closed loop with officials, and a memory."
+    notes: "Open with the problem, not the product. Indore Saathi, for The Rise of New India: a voice assistant any citizen of Indore can talk to, a live shared map, a closed loop with officials, and a memory. The team leader's line appears when TEAM_LEADER is set in docs/deck/facts.json."
 
   # 2. Brief about the Prototype
   - base: 2
@@ -30,11 +32,12 @@ slides:
       - at: [0.55, 1.75, 8.9, 3.55]
         size: 11.5
         lines:
-          - "**Indore Saathi** is one voice assistant for every citizen of Indore. People report by voice or text, in Hindi, English or Hinglish. Each report is sorted, placed on the right spot and merged with reports about the same thing into one pin on a live map that citizens and officials share."
-          - "Officials work from a dashboard: they ask what is urgent, assign a pin and close it with a photo, and everyone who reported it is told."
-          - "The city remembers. Stored reports replay the last event and post a plan for the next one. Every number in the plan is counted in code; the AI only words it."
-          - "Working today at https://indore-saathi.vercel.app: the Saathi chat, the live map, the officials' dashboard, the memory and a guided judges' tour. Seeded background reports are labelled simulated."
-    notes: "The same four moves as the form's Prototype Brief: the problem, the fit, what it does, what works today."
+          - "**Problem.** Indore's city corporation announced a WhatsApp complaints bot in July 2026, but every report sits in a private chat. Citizens cannot see the city, officials get a pile of messages, and nothing carries over to the next event."
+          - "**Challenge.** The Rise of New India. Our fit: fast-growing regional hubs, starting with Indore and Madhya Pradesh. Indore Saathi turns reports into one live map that officials act on and the city learns from."
+          - "**Indore Saathi** is a voice assistant any citizen of Indore can talk to, by voice or text, in Hindi, English or Hinglish. Each report is sorted, placed and merged with reports about the same thing into one pin on a live map that citizens and officials share."
+          - "Officials assign a pin and close it with a photo, and everyone who reported it is told. The city remembers: stored reports replay the last event and plan the next, every number counted in code; the AI only words it."
+          - "Working today, no login: https://indore-saathi.vercel.app/tour (chat, live map, officials' dashboard, memory). Seeded background reports are labelled simulated."
+    notes: "The same moves as the form's Prototype Brief: the problem, the challenge and our fit, what it does, what works today."
 
   # 3. Opportunity: how different, how it solves the problem, the USP
   - base: 3
@@ -64,7 +67,7 @@ slides:
           - "# USP of the proposed solution"
           - "- The shared map, the closed loop and the memory on top of a complaint bot, not one more bot."
           - "- Voice first, in Hindi, English and Hinglish; no app to install."
-          - "- Auditable: every report keeps a trace of each step's model, effort and time. Seeded data is labelled simulated."
+          - "- Traceable: every report keeps a trace of each step's model, effort and time. Seeded data is labelled simulated."
     notes: "Prior art with sources is in the README (problem.md, checked 26 Nov 2026)."
 
   # 4. List of features
@@ -135,7 +138,7 @@ slides:
   # 6. Wireframes / mock diagrams (optional): the three main screens at phone size (390 x 844), made by scripts/video/capture.py shots
   - base: 6
     images:
-      - {src: out/shots/wireframe-map.png, at: [0.35, 1.45, 1.8, 4.0], caption: "Live city map"}
+      - {src: out/shots/wireframe-map.png, at: [0.35, 1.45, 1.8, 4.0], caption: "Live map, demo room"}
       - {src: out/shots/wireframe-chat.png, at: [3.5, 1.45, 1.8, 4.0], caption: "Saathi chat"}
       - {src: out/shots/wireframe-official.png, at: [6.65, 1.45, 1.8, 4.0], caption: "Officials' dashboard"}
     boxes:
@@ -146,6 +149,7 @@ slides:
           - "- One pin per problem, with the count of people who reported it"
           - "- Colour by kind; filters"
           - "- Hollow pins are simulated"
+          - "- Shown: the demo room, {{CITY_SEED_REPORTS_N}} simulated reports plus the few just made"
       - at: [5.35, 1.6, 1.25, 3.5]
         size: 8
         lines:
@@ -166,7 +170,7 @@ slides:
     boxes:
       - {at: [0.35, 1.47, 2.0, 0.26], size: 8.5, lines: ["# Channels"]}
       - {at: [2.45, 1.47, 4.1, 0.26], size: 8.5, lines: ["# One assistant core"]}
-      - {at: [6.9, 1.47, 2.75, 0.26], size: 8.5, lines: ["# What people see"]}
+      - {at: [6.9, 1.47, 2.75, 0.26], size: 8.5, lines: ["# Store and screens"]}
     shapes:
       - {type: box, at: [0.35, 1.72, 1.75, 0.85], text: "Saathi chat in the browser: voice and text", fill: "FFFFFF", line: "000000", size: 8.5}
       - {type: box, at: [0.35, 2.85, 1.75, 0.85], text: "WhatsApp, Meta Cloud API: optional adapter", fill: "FFFFFF", line: "000000", size: 8.5}
@@ -177,7 +181,7 @@ slides:
       - {type: box, at: [2.55, 2.58, 1.95, 0.5], text: "Understand: Claude Sonnet 5.5, medium effort", fill: "FDECEC", line: "D90000", size: 7.5}
       - {type: box, at: [2.55, 3.14, 1.95, 0.5], text: "Reply: one sentence written ahead, Claude Sonnet 5.5, low", fill: "FDECEC", line: "D90000", size: 7.5}
       - {type: box, at: [2.55, 3.7, 1.95, 0.5], text: "Voice: ElevenLabs Eleven v4 Turbo", fill: "FDECEC", line: "D90000", size: 7.5}
-      - {type: box, at: [4.6, 2.02, 1.85, 0.5], text: "Scrub: phone numbers, emails removed", fill: "EDEDED", line: "8C8C8C", size: 8}
+      - {type: box, at: [4.6, 2.02, 1.85, 0.5], text: "Scrub: phone numbers, emails, long digit runs removed", fill: "EDEDED", line: "8C8C8C", size: 8}
       - {type: box, at: [4.6, 2.58, 1.85, 0.5], text: "Place: our list, shared pin, cached Nominatim", fill: "EDEDED", line: "8C8C8C", size: 8}
       - {type: box, at: [4.6, 3.14, 1.85, 0.5], text: "Merge: same kind, distance, time window", fill: "EDEDED", line: "8C8C8C", size: 8}
       - {type: box, at: [4.6, 3.7, 1.85, 0.5], text: "Count: every number the memory shows", fill: "EDEDED", line: "8C8C8C", size: 8}
@@ -190,7 +194,7 @@ slides:
       - {type: arrow, from: [6.57, 2.15], to: [6.88, 2.15]}
       - {type: arrow, from: [6.57, 3.27], to: [6.88, 3.27]}
       - {type: arrow, from: [6.57, 4.29], to: [6.88, 4.29]}
-      - {type: box, at: [0.35, 4.78, 9.3, 0.46], text: "Hosting: React, Vite and TypeScript app; Vercel Functions for /api, running in Mumbai next to the store. Every report keeps a trace of each step's name, model, effort and milliseconds.", fill: "F6F6F6", line: "BFBFBF", size: 8}
+      - {type: box, at: [0.35, 4.78, 9.3, 0.46], text: "App: React, Vite and TypeScript. Hosting: Vercel Functions for /api, running in Mumbai next to the store. Every report keeps a trace of each step's name, model, effort and milliseconds.", fill: "F6F6F6", line: "BFBFBF", size: 8}
     notes: "One assistant core behind channel adapters; the demo works with WhatsApp off. Merging is code; every memory number is counted in code and the wording is checked."
 
   # 8. Technologies
@@ -228,17 +232,22 @@ slides:
           - "- **What the figure includes:** transcription (ElevenLabs Scribe), understanding and wording (Claude Sonnet 5.5) and the spoken reply (ElevenLabs Eleven v4 Turbo). **What it leaves out:** hosting and the store, which run on free plans (Vercel Hobby, one borrowed Supabase table, OpenFreeMap tiles with no key); WhatsApp messages beyond the free tier; and the people who run it."
           - "- **WhatsApp:** Meta gives each business number 1,000 free service messages a month, and keeps service messages free beyond that for eligible government and non-profit accounts until 31 December 2027 (Meta, WhatsApp pricing page, read 26 Nov 2026)."
           - "- **Spend caps in code:** Anthropic 3 USD a day and 30 USD in all; ElevenLabs 1 USD a day and 10 USD in all. At a cap a typed report still makes a pin and the reply says so."
-          - "- This is the prototype's running cost scaled by an assumed volume, not a quote for a city rollout."
+          - "- **Not a quote:** this is the prototype's running cost scaled by an assumed volume, not a price for a city rollout."
 
   # 10. Snapshots of the prototype
   - base: 10
+    # Four larger shots, each with a caption that makes a claim. The live map and the officials' dashboard are on slide 6; /how and
+    # the tour's other chapters are in the README's snapshots.
     images:
-      - {src: out/shots/snap-map.png, at: [0.4, 1.5, 3.0, 1.85], caption: "Live map: merged pins, simulated pins hollow"}
-      - {src: out/shots/snap-chat.png, at: [3.5, 1.5, 3.0, 1.85], caption: "Saathi chat: a voice note becomes a pin"}
-      - {src: out/shots/snap-official.png, at: [6.6, 1.5, 3.0, 1.85], caption: "Officials' dashboard: assign and close"}
-      - {src: out/shots/snap-memory.png, at: [0.4, 3.5, 3.0, 1.85], caption: "Memory: replay and the counted plan"}
-      - {src: out/shots/snap-how.png, at: [3.5, 3.5, 3.0, 1.85], caption: "Under the hood: model, effort, milliseconds"}
-      - {src: out/shots/snap-tour.png, at: [6.6, 3.5, 3.0, 1.85], caption: "The judges' tour"}
+      - {src: out/shots/snap-merge-tour.png, at: [0.4, 1.5, 2.95, 1.85]}
+      - {src: out/shots/snap-chat.png, at: [5.1, 1.5, 2.95, 1.85]}
+      - {src: out/shots/snap-official-fixed.png, at: [0.4, 3.5, 2.95, 1.85]}
+      - {src: out/shots/snap-memory.png, at: [5.1, 3.5, 2.95, 1.85]}
+    boxes:
+      - {at: [3.4, 1.5, 1.6, 1.85], size: 9.5, anchor: middle, lines: ["**Four reports, one pin, count 4.**", "Hindi, English and Hinglish notes merge in the judges' tour."]}
+      - {at: [8.1, 1.5, 1.55, 1.85], size: 9.5, anchor: middle, lines: ["**A Hindi voice note becomes a pin.**", "Sorted, placed and answered in Hindi, with a spoken reply."]}
+      - {at: [3.4, 3.5, 1.6, 1.85], size: 9.5, anchor: middle, lines: ["**An official closes it with a photo.**", "Every reporter is told; the photo goes to officials only."]}
+      - {at: [8.1, 3.5, 1.55, 1.85], size: 9.5, anchor: middle, lines: ["**The city remembers.**", "A plan for the next event, each line with the count it rests on."]}
 
   # 11. Prototype Performance report / Benchmarking
   # The test voices are synthetic (B4 item 2): said on this slide. The real-voice rows appear only when REAL_N is in numbers.json.
@@ -253,10 +262,10 @@ slides:
         - ["Test notes", "{{BENCH_N}} labelled notes ({{HINDI_NOTES_N}} in Hindi) with synthetic voices, run through the live site on {{BENCH_DATE}}"]
         - ["Time to pin, median and 90th percentile", "{{TIME_TO_PIN_MEDIAN_S}} s and {{TIME_TO_PIN_P90_S}} s"]
         - ["Time to first audio, median and 90th percentile", "{{TIME_TO_FIRST_AUDIO_MEDIAN_S}} s and {{TIME_TO_FIRST_AUDIO_P90_S}} s"]
-        - ["Sorted into the right kind", "{{SORT_ACCURACY_PCT}} percent"]
-        - ["Placed at the right place", "{{PLACE_ACCURACY_PCT}} percent"]
-        - ["Merged with the right pin", "{{MERGE_ACCURACY_PCT}} percent"]
-        - ["Right decision to publish or hold", "{{PUBLISH_CHECK_PCT}} percent"]
+        - ["Sorted into the right kind", "{{SORT_RIGHT_N}} of {{SORT_N}} reports, {{SORT_ACCURACY_PCT}} percent (the set also holds a question and an abusive line)"]
+        - ["Placed at the right place", "{{PLACE_RIGHT_N}} of {{PLACE_N}} reports, {{PLACE_ACCURACY_PCT}} percent"]
+        - ["Merged with the right pin", "{{MERGE_RIGHT_N}} of {{MERGE_N}} notes in merge groups, {{MERGE_ACCURACY_PCT}} percent"]
+        - ["Right decision to publish or hold", "{{PUBLISH_RIGHT_N}} of {{PUBLISH_N}} notes, {{PUBLISH_CHECK_PCT}} percent"]
         - ["Cost per report", "{{COST_PER_REPORT_USD}} USD"]
         - when: REAL_N
           cells: ["Real voices, run apart (never pooled with the above)", "{{REAL_N}} notes recorded on a phone: {{REAL_SORT_ACCURACY_PCT}} percent sorted right{{#REAL_PLACE_ACCURACY_PCT}}, {{REAL_PLACE_ACCURACY_PCT}} percent placed{{/REAL_PLACE_ACCURACY_PCT}}{{#REAL_TIME_TO_PIN_MEDIAN_S}}, {{REAL_TIME_TO_PIN_MEDIAN_S}} s median to a pin{{/REAL_TIME_TO_PIN_MEDIAN_S}}{{#REAL_TIME_TO_FIRST_AUDIO_MEDIAN_S}}, {{REAL_TIME_TO_FIRST_AUDIO_MEDIAN_S}} s to first audio{{/REAL_TIME_TO_FIRST_AUDIO_MEDIAN_S}}"]
@@ -266,8 +275,8 @@ slides:
         fill: "FDECEC"
         line: "D90000"
         lines:
-          - "**Honest note:** the audio of the {{BENCH_N}} test notes is made with ElevenLabs voices and transcribed by ElevenLabs Scribe, the same vendor. Transcription, and every number that depends on it, is a best case. The timings are real: each note goes through the live site."
-      - {at: [0.4, 5.14, 9.2, 0.34], size: 7.5, lines: ["Run with scripts/bench/run.py against the live site; every number here is read from web/content/numbers.json. Seed data behind the demo, all simulated: {{PLACES_N}} places, {{SEED_REPORTS_N}} city reports, {{LAST_EVENT_REPORTS_N}} reports at the last event."]}
+          - "**Honest note:** the set is small and written by the builder, and its audio is made with ElevenLabs voices and transcribed by ElevenLabs Scribe, the same vendor. Transcription, and every number that depends on it, is a best case. The timings are real: each note goes through the live site."
+      - {at: [0.4, 5.14, 9.2, 0.34], size: 7.5, lines: ["Run with scripts/bench/run.py against the live site; every number here is read from web/content/numbers.json. Seed data behind the demo, all simulated: {{PLACES_N}} places, {{CITY_SEED_REPORTS_N}} city reports, {{LAST_EVENT_REPORTS_N}} reports at the last event."]}
     notes: "Say the synthetic-voices caveat out loud: the test audio is made with ElevenLabs voices and transcribed by ElevenLabs Scribe, so transcription is a best case. Real-voice rows appear only when the founder's recorded notes have been run."
 
   # 12. Additional details / future development
@@ -286,10 +295,12 @@ slides:
       - at: [5.1, 1.5, 4.55, 3.85]
         size: 10
         lines:
-          - "# Future development (planned, not built)"
-          - "- Demo Day on 14 Dec, only if we reach the top 10: WhatsApp for a judge's own number, a QR code in the room, officials on WhatsApp, 3D scenes of Rajwada and the venue."
-          - "- A venue template for any event, more places, and an interface language switch."
-          - "- Official accounts and logins, and moderation beyond the publish check."
+          - "# Rollout (a plan, not built)"
+          - "- **One event:** run it at one event at the Brilliant Convention Centre, the venue the demo is built around."
+          - "- **One ward:** fed from the city corporation's WhatsApp bot, which keeps taking complaints; Saathi sits on top of it, and closed pins go back to the city's grievance system."
+          - "- **The whole city, then other Madhya Pradesh cities.**"
+          - "# Also planned"
+          - "- Official accounts and logins (today anyone can assign or close a pin in the demo), a store of its own, WhatsApp on a production number, a venue template for any event, more places, an interface language switch."
 
   # 13. GitHub & Demo video URL
   - base: 13
@@ -301,10 +312,11 @@ slides:
           - "https://github.com/Zugzwang-world/indore-saathi"
           - " "
           - "# Live prototype (no login)"
-          - "https://indore-saathi.vercel.app, with the guided judges' tour at /tour"
-          - " "
-          - "# Demo video"
-          - "{{VIDEO_URL}}"
+          - "https://indore-saathi.vercel.app/tour, the guided judges' tour"
+          # The video's lines appear only once the link exists (VIDEO_URL in docs/deck/facts.json, after the upload).
+          - {when: VIDEO_URL, text: " "}
+          - {when: VIDEO_URL, text: "# Demo video"}
+          - {when: VIDEO_URL, text: "{{VIDEO_URL}}"}
 
   # The template's closing slide
   - base: 15
