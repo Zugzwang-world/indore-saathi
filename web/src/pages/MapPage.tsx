@@ -1,4 +1,4 @@
-// `/` the live city map: MapLibre on OpenFreeMap's liberty style, tilted, raised buildings; pins from /api/map
+// `/` the live city map: MapLibre on OpenFreeMap's positron repainted at dusk (lib/duskMap.ts), tilted, raised buildings; pins from /api/map
 // (polled every 2 s while visible) by kind, merged counts, simulated pins hollow and labelled, a Rajwada-to-venue
 // fly-over, the QR code to the chat on a desktop and a Talk to Saathi button on a phone.
 // The map itself is <CityMap>, which the tour (/tour) embeds with its own room, pins and camera moves.
@@ -14,9 +14,10 @@ import { Link, navigate, useLocation, useRoom, withRoom } from '../lib/router'
 import { placeById, places } from '../lib/content'
 import { storyAsk, storyLang } from '../components/tour/story'
 import {
-  esc, glyphSvg, KIND_CHIP, KIND_COLOR, KIND_NAME, MAP_CENTER, MAP_PITCH, MAP_STYLE, MAP_ZOOM, peopleReported,
+  esc, glyphSvg, KIND_CHIP, KIND_NAME, kindVar, LOOK, MAP_CENTER, MAP_PITCH, MAP_STYLE, MAP_ZOOM, peopleReported,
   STATUS_NAME, timeAgo,
 } from '../lib/look'
+import { addHaze, duskStyle } from '../lib/duskMap'
 import { Icon, Mark, SourceNote } from '../components/bits'
 import { Qr } from '../components/Qr'
 
@@ -30,14 +31,18 @@ const CHECK = '<svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke=
 const CLOCK = '<svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="4.3"/><path d="M6 3.6V6l1.7 1.1"/></svg>'
 
 function paint(inner: HTMLDivElement, p: PublicPin) {
-  inner.className = `pin s-${p.status}${p.simulated ? ' sim' : ' live'}`
-  inner.style.setProperty('--k', KIND_COLOR[p.kind])
+  // Keep a running drop or bump while the pin is repainted.
+  const motion = ['drop', 'bump'].filter((c) => inner.classList.contains(c)).map((c) => ` ${c}`).join('')
+  inner.className = `pin s-${p.status}${p.simulated ? ' sim' : ' live'}${motion}`
+  inner.style.setProperty('--k', kindVar(p.kind))
   const label = `${KIND_NAME[p.kind]} at ${p.place_name}: ${p.summary}. ${peopleReported(p.count)}. ${STATUS_NAME[p.status]}.${p.simulated ? ' Simulated.' : ''}`
   inner.innerHTML =
-    `<button type="button" class="pin-dot" aria-label="${esc(label)}">${glyphSvg(p.kind, 14, 1.8)}</button>` +
+    `<button type="button" class="pin-dot" aria-label="${esc(label)}">${glyphSvg(p.kind, p.simulated ? 14 : 17, p.simulated ? 1.8 : 2)}</button>` +
     (p.count > 1 ? `<span class="pin-count">${p.count}</span>` : '') +
     (p.status === 'assigned' ? `<span class="pin-state">${CLOCK}</span>` : p.status === 'closed' ? `<span class="pin-state">${CHECK}</span>` : '') +
-    (p.simulated ? '<span class="pin-sim">simulated</span>' : '')
+    (p.simulated ? '<span class="pin-sim">simulated</span>'
+      // A live report carries its name and count beside it, like the film's captions.
+      : `<span class="pin-cap" aria-hidden="true"><b><span class="tag">${p.status === 'closed' ? 'Fixed' : 'Live'}</span>${esc(p.place_name)}</b><small>${esc(peopleReported(p.count))}</small></span>`)
 }
 
 /** Places with a sourced story (places.json story_en): the voice guide's landmarks (B3 item 2a). */
@@ -47,7 +52,7 @@ const SPEAKER = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" str
 const storyButton = (place: Place) => `<button type="button" class="pp-story" data-story="${esc(place.id)}">${SPEAKER}Hear its story</button>`
 
 function storyPopupHtml(place: Place): string {
-  return `<div class="pp" style="--k:${KIND_COLOR.place}">
+  return `<div class="pp" style="--k:${kindVar('place')}">
     <p class="pp-kind"><span class="pp-sw"></span>A place with a story</p>
     <p class="pp-sum">${esc(place.name_en)}</p>
     <p class="pp-hi" lang="hi">${esc(place.name_hi)}</p>
@@ -57,7 +62,7 @@ function storyPopupHtml(place: Place): string {
 }
 
 function popupHtml(p: PublicPin, story?: Place): string {
-  return `<div class="pp" style="--k:${KIND_COLOR[p.kind]}">
+  return `<div class="pp" style="--k:${kindVar(p.kind)}">
     <p class="pp-kind"><span class="pp-sw"></span>${esc(KIND_NAME[p.kind])}<span class="pp-status s-${p.status}">${esc(STATUS_NAME[p.status])}</span></p>
     <p class="pp-sum">${esc(p.summary)}</p>
     ${p.summary_hi ? `<p class="pp-hi" lang="hi">${esc(p.summary_hi)}</p>` : ''}
@@ -75,25 +80,28 @@ function zOf(p: PublicPin): number {
   return (p.simulated ? 0 : 400) + STATUS_RANK[p.status] * 100 + Math.min(p.count, 99)
 }
 
-/** The popup's tip follows a marker that was moved off its spot to keep a shared spot readable. */
-function popupOffset(dx: number, dy: number, gap = 18): Offset {
+/** The popup's tip follows a marker that was moved off its spot to keep a shared spot readable. `lift` keeps a popup
+ *  that opens above a live pin clear of its drop, which stands above the spot. */
+function popupOffset(dx: number, dy: number, gap = 18, lift = 0): Offset {
   const d = gap * 0.7
   return {
-    center: [dx, dy], top: [dx, dy + gap], bottom: [dx, dy - gap], left: [dx + gap, dy], right: [dx - gap, dy],
-    'top-left': [dx + d, dy + d], 'top-right': [dx - d, dy + d], 'bottom-left': [dx + d, dy - d], 'bottom-right': [dx - d, dy - d],
+    center: [dx, dy], top: [dx, dy + gap], bottom: [dx, dy - gap - lift], left: [dx + gap, dy - lift / 2], right: [dx - gap, dy - lift / 2],
+    'top-left': [dx + d, dy + d], 'top-right': [dx - d, dy + d], 'bottom-left': [dx + d, dy - d - lift], 'bottom-right': [dx - d, dy - d - lift],
   }
 }
+const liftOf = (p: PublicPin) => (p.simulated ? 0 : 30)
 
 /** Spreading pins that share a spot: the least gap between two pin centres, and ring k's radius and slot count. */
 const MIN_GAP = 37
 const RING_R = (k: number) => 26 + 14 * k
 const RING_CAP = (k: number) => Math.max(6, Math.floor((2 * Math.PI * RING_R(k)) / 38))
 
-function pulse(inner: HTMLDivElement) {
-  inner.classList.remove('pulse')
+/** A new pin drops in (`drop`); a pin a report joins, or whose status changes, bumps its count (`bump`). */
+function flash(inner: HTMLDivElement, cls: 'drop' | 'bump') {
+  inner.classList.remove('drop', 'bump')
   void inner.offsetWidth
-  inner.classList.add('pulse')
-  setTimeout(() => inner.classList.remove('pulse'), 2600)
+  inner.classList.add(cls)
+  setTimeout(() => inner.classList.remove(cls), 2600)
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -213,7 +221,7 @@ export function CityMap({
       const cur = e.marker.getOffset()
       if (Math.abs(cur.x - dx) > 0.5 || Math.abs(cur.y - dy) > 0.5) {
         e.marker.setOffset([dx, dy])
-        e.popup.setOffset(popupOffset(dx, dy))
+        e.popup.setOffset(popupOffset(dx, dy, 18, liftOf(e.pin)))
       }
     }
     // A crowded pin drops its "simulated" word, which would run into its neighbours; the hollow ring still says it.
@@ -223,29 +231,40 @@ export function CityMap({
       if (!me && (e.marker.getOffset().x || e.marker.getOffset().y)) e.marker.setOffset([0, 0])
       e.inner.classList.toggle('grouped', crowded)
     }
+    captionsRef.current()
+  }
+
+  // A live pin's caption (its name and count, to its left) shows only when it runs into no other live pin and no
+  // higher live pin's caption. Measured on the page, after every camera move (and while one runs).
+  const captionsRef = useRef<() => void>(() => {})
+  captionsRef.current = () => {
+    const live = [...markers.current.values()].filter((e) => !e.pin.simulated && !e.el.classList.contains('is-off'))
+    if (!live.length) return
+    const prio = (e: Entry) => (e.pin.id === focusId ? 2000 : 0) + STATUS_RANK[e.pin.status] * 100 + Math.min(e.pin.count, 99)
+    live.sort((a, b) => prio(b) - prio(a))
+    const hit = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+    const drops = live.map((e) => e.inner.querySelector('.pin-dot')?.getBoundingClientRect()).filter((r): r is DOMRect => Boolean(r))
+    const kept: DOMRect[] = []
+    for (const e of live) {
+      e.inner.classList.remove('no-cap')
+      const cap = e.inner.querySelector('.pin-cap')?.getBoundingClientRect()
+      if (!cap) continue
+      const clash = kept.some((k) => hit(k, cap)) || drops.some((d) => hit(d, cap))
+      e.inner.classList.toggle('no-cap', clash)
+      if (!clash) kept.push(cap)
+    }
   }
 
   // The map, once.
   useEffect(() => {
+    // The city at dusk (lib/duskMap.ts): positron repainted before it is drawn, raised buildings in a dusk tint, the haze.
     const map = new MlMap({
-      container: boxRef.current!, style: MAP_STYLE, center: MAP_CENTER, zoom: MAP_ZOOM, pitch: MAP_PITCH,
+      container: boxRef.current!, style: MAP_STYLE, transformStyle: duskStyle,
+      center: MAP_CENTER, zoom: isPhone() ? LOOK.map.zoomPhone : MAP_ZOOM, pitch: MAP_PITCH,
       bearing: -12, maxPitch: 75, attributionControl: { compact: true },
     })
+    addHaze(map)
     if (controls && !isPhone()) map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right')
-    map.on('style.load', () => {
-      // Raised buildings from zoom 13 (the tiles carry outlines from 13; the style starts them at 14), warmed to the paper.
-      try {
-        map.setLayerZoomRange('building-3d', 13, 24)
-        map.setPaintProperty('building-3d', 'fill-extrusion-color', [
-          'interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 0], 0, '#ece5d8', 30, '#e2d8c6', 80, '#d6c9b2',
-        ])
-        map.setPaintProperty('building-3d', 'fill-extrusion-opacity', 0.9)
-      } catch { /* the style changed its layer names: keep its own buildings */ }
-      // Quieter base: minor shops and clinics and the road shields would compete with the pins.
-      for (const id of ['poi_r20', 'poi_r7', 'highway-shield-non-us', 'highway-shield-us-interstate', 'road_shield_us']) {
-        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none')
-      }
-    })
     const interrupt = (e: { originalEvent?: unknown }) => {
       if (!e.originalEvent) return
       flyToken.current++
@@ -259,6 +278,10 @@ export function CityMap({
     const far = () => boxRef.current?.parentElement?.classList.toggle('far', map.getZoom() < 13)
     map.on('load', far)
     map.on('moveend', () => { far(); spreadRef.current() })
+    let capFrame = 0
+    map.on('move', () => {
+      if (!capFrame) capFrame = requestAnimationFrame(() => { capFrame = 0; captionsRef.current() })
+    })
     mapRef.current = map
     // "Hear its story" buttons live in popups, which MapLibre puts inside the map's container.
     const box = boxRef.current!
@@ -332,11 +355,11 @@ export function CityMap({
         const inner = document.createElement('div')
         el.appendChild(inner)
         paint(inner, p)
-        const popup = new Popup({ offset: 18, closeButton: true, maxWidth: '300px', className: 'pin-popup' }).setHTML(popupHtml(p, stories ? storyAt(p) : undefined))
+        const popup = new Popup({ offset: popupOffset(0, 0, 18, liftOf(p)), closeButton: true, maxWidth: '300px', className: 'pin-popup' }).setHTML(popupHtml(p, stories ? storyAt(p) : undefined))
         const marker = new Marker({ element: el, anchor: 'center' }).setLngLat([p.lon, p.lat]).setPopup(popup).addTo(map)
         e = { marker, el, inner, popup, sig, pin: p }
         markers.current.set(p.id, e)
-        if (!firstSync.current) pulse(inner)
+        if (!firstSync.current) flash(inner, 'drop')
       } else if (e.sig !== sig) {
         const changed = e.pin.count !== p.count || e.pin.status !== p.status
         paint(e.inner, p)
@@ -344,7 +367,7 @@ export function CityMap({
         e.marker.setLngLat([p.lon, p.lat])
         e.sig = sig
         e.pin = p
-        if (changed) pulse(e.inner)
+        if (changed) flash(e.inner, 'bump')
       }
       e.el.style.zIndex = String(zOf(p))
       e.el.classList.toggle('is-off', off.has(p.kind) || (!showPast && Boolean(p.event_id && pastIds.has(p.event_id))))
@@ -513,12 +536,12 @@ export default function MapPage() {
         <header className="map-head">
           <Mark size={40} />
           <div>
-            <h1>Indore Saathi{room !== 'city' && <span className="room-tag">room {room}</span>}</h1>
+            <h1>Indore Saathi<span className="map-hi" lang="hi">इंदौर साथी</span>{room !== 'city' && <span className="room-tag">room {room}</span>}</h1>
             <p className="map-sub">What people across Indore are reporting, live</p>
           </div>
         </header>
 
-        <p className="map-count" aria-live="polite">
+        <p className={pins === null ? 'map-count wait' : 'map-count'} aria-live="polite">
           {pins === null ? 'Loading the city’s reports' : (
             <><b>{stats.pins}</b> {stats.pins === 1 ? 'pin' : 'pins'} from <b>{stats.reports}</b> {stats.reports === 1 ? 'report' : 'reports'}, {stats.open} still open</>
           )}
@@ -529,7 +552,7 @@ export default function MapPage() {
           <div className="chips" role="group" aria-label="Show kinds">
             {stats.kinds.map(({ kind, n }) => (
               <button key={kind} type="button" className="chip" aria-pressed={!off.has(kind)} onClick={() => toggle(kind)}
-                style={{ ['--k' as string]: KIND_COLOR[kind] }}>
+                style={{ ['--k' as string]: kindVar(kind) }}>
                 <span className="chip-sw" />{KIND_CHIP[kind]}<span className="chip-n">{n}</span>
               </button>
             ))}

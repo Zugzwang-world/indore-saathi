@@ -1,191 +1,265 @@
-.map-page { position: fixed; inset: 0; overflow: hidden; background: #e9e4da; }
+/* `/` the live city map, and the map in the tour (CityMap). Tokens from styles.css (design/look.json): the city at dusk,
+   a live report as a kind-coloured drop of light, everything simulated as a hollow mauve ring. */
+.map-page { position: fixed; inset: 0; overflow: hidden; background: var(--map-land); }
 .map-canvas { position: absolute; inset: 0; z-index: 0; } /* its own stack, so pin z-indexes stay under the panel */
 .map-canvas .maplibregl-popup { z-index: 2000; }
 
-/* ---- The panel ---- */
+/* ---- The panel: frosted dusk glass, top left ---- */
 .map-panel {
   position: absolute;
-  top: 20px;
-  left: 20px;
-  width: 352px;
-  max-height: calc(100dvh - 40px);
+  top: 24px;
+  left: 24px;
+  width: 372px;
+  max-height: calc(100dvh - 48px);
   overflow: auto;
-  padding: 20px 20px 18px;
-  background: rgba(247, 244, 238, 0.96);
+  overscroll-behavior: contain;
+  padding: 22px 22px 18px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  box-shadow: var(--shadow);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   z-index: 2;
 }
 .map-head { display: flex; align-items: center; gap: 12px; }
-.map-head h1 { font-size: 22px; line-height: 1.15; letter-spacing: -0.01em; font-weight: 700; }
-.map-sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
-.map-count { margin-top: 18px; font-size: 15px; font-variant-numeric: tabular-nums; }
-.map-count b { font-size: 20px; font-weight: 700; }
+.map-head h1 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; font: 900 24px/1.1 var(--font-display); letter-spacing: -0.01em; }
+.map-hi { font: 600 15px/1 var(--font-hi); color: var(--fg); opacity: 0.82; }
+.map-sub { font: 600 var(--type-meta) var(--font-text); color: var(--muted); margin-top: 3px; }
+.map-count { margin-top: 18px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.map-count b { font: 900 22px/1 var(--font-display); color: var(--fg); }
 .room-tag {
-  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px;
-  background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; vertical-align: 3px; letter-spacing: 0;
+  display: inline-block; padding: 2px 9px 3px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ring) 22%, transparent); color: var(--fg);
+  font: 700 12px/1.2 var(--font-text); letter-spacing: 0; align-self: center;
 }
 .map-explain { margin-top: 6px; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 34px; padding: 0 11px 0 9px;
-  border-radius: 999px; border: 1.5px solid var(--line); background: var(--card);
-  font-size: 13.5px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 34px; padding: 0 12px 0 10px;
+  border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--ring) 40%, transparent);
+  background: color-mix(in srgb, var(--fg) 4%, transparent); color: var(--fg);
+  font: 700 13.5px/1 var(--font-text); cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
 }
-.chip-sw { width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
-.chip-n { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-.chip[aria-pressed='false'] { background: transparent; color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(107, 114, 128, 0.6); }
+.chip:hover { background: color-mix(in srgb, var(--ring) 14%, transparent); }
+.chip-sw { width: 9px; height: 9px; border-radius: 50%; background: var(--k); box-shadow: 0 0 8px color-mix(in srgb, var(--k) 60%, transparent); }
+.chip-n { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip[aria-pressed='false'] {
+  background: transparent; color: var(--muted); border-color: var(--line);
+  text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
 .chip[aria-pressed='false'] .chip-sw { background: transparent; box-shadow: inset 0 0 0 2px var(--k); }
 
 .past-toggle {
   display: flex; align-items: center; gap: 8px; margin-top: 10px; cursor: pointer;
-  font-size: 13.5px; color: #3f4757; user-select: none;
+  font-size: 13.5px; color: var(--muted); user-select: none;
 }
-.past-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); }
+.past-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--ring); }
 
 .key-toggle {
   padding: 0 2px; border: 0; background: none; cursor: pointer; min-height: 36px;
-  font-size: 13.5px; font-weight: 600; color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px;
+  font: 700 13.5px/1 var(--font-text); color: var(--link);
+  text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent); text-underline-offset: 4px;
 }
-.key { list-style: none; margin: 0; padding: 0; display: none; gap: 7px; font-size: 13.5px; }
+.key { list-style: none; margin: 0; padding: 0; display: none; gap: 9px; font-size: 13.5px; color: var(--muted); }
 .key.open { display: grid; margin-top: 12px; }
-.key li { display: flex; align-items: center; gap: 10px; }
+.key li { display: flex; align-items: center; gap: 17px; }
 .kp {
   position: relative; width: 18px; height: 18px; border-radius: 50%; flex: none;
-  background: #b7791f; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(29, 36, 51, 0.18);
+  background: var(--kind-garbage); box-shadow: 0 0 10px color-mix(in srgb, var(--kind-garbage) 70%, transparent);
 }
-.kp.sim { background: rgba(255, 255, 255, 0.85); border: 3px solid #b7791f; box-shadow: none; }
-.kp.closed { filter: grayscale(0.7); opacity: 0.6; }
+.kp.sim {
+  background: color-mix(in srgb, var(--bg) 58%, transparent); border: 2px solid var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--haze) 22%, transparent);
+}
+.kp.closed { filter: saturate(0.25) brightness(0.8); }
 .kp-count {
-  position: absolute; top: -8px; right: -10px; min-width: 15px; height: 15px; padding: 0 3px;
-  border-radius: 999px; background: #fff; color: var(--ink); font-size: 10px; font-weight: 700; line-height: 15px; text-align: center;
-  box-shadow: 0 0 0 1px rgba(29, 36, 51, 0.2);
+  position: absolute; top: -9px; right: -11px; min-width: 16px; height: 16px; padding: 0 3px;
+  border-radius: 999px; background: var(--fg); color: var(--bg); font: 900 10px/16px var(--font-display); text-align: center;
+  box-shadow: 0 0 0 1.5px var(--kind-garbage);
 }
 .kp-state {
-  position: absolute; bottom: -6px; right: -7px; width: 13px; height: 13px; border-radius: 50%;
-  background: var(--ink); color: #fff; display: grid; place-items: center;
+  position: absolute; bottom: -6px; right: -8px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--off); color: var(--off-ink); display: grid; place-items: center;
 }
-.kp-state.ok { background: var(--ok); }
+.kp-state.ok { background: var(--ok); color: var(--ok-ink); }
 
 .map-actions { margin-top: 16px; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
 
-/* ---- Pins ---- */
+/* ---- Pins. The marker's box is 30 px, centred on the spot; a live pin's drop of light stands on it. ---- */
 .pin-wrap { cursor: pointer; }
 .pin-wrap.is-off { display: none; }
 .pin { position: relative; width: 30px; height: 30px; }
 .pin-dot {
   display: grid; place-items: center;
-  width: 30px; height: 30px; padding: 0; border-radius: 50%;
-  cursor: pointer;
-  background: var(--k); color: #fff;
-  border: 2.5px solid #fff;
-  box-shadow: 0 2px 6px rgba(29, 36, 51, 0.35);
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+  cursor: pointer; background: none; color: var(--pin-ink);
 }
+.pin-dot svg { position: relative; }
+
+/* A live report: a drop in its kind's colour, its tip on the spot, a pool of light under it, its light rippling out. */
+.pin.live .pin-dot { position: absolute; z-index: 1; left: -2px; top: -26px; width: 34px; height: 34px; }
+.pin.live .pin-dot::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: var(--k); border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--k) 62%, transparent), inset 0 -3px 0 color-mix(in srgb, var(--bezel) 22%, transparent);
+  transition: box-shadow var(--motion-slow) var(--motion-ease);
+}
+.pin.live::before {
+  content: ''; position: absolute; left: calc(50% - 40px); top: calc(50% - 12px); width: 80px; height: 24px; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--k) 55%, transparent), color-mix(in srgb, var(--k) 16%, transparent) 55%, transparent);
+  filter: blur(2px);
+}
+.pin.live::after {
+  content: ''; position: absolute; left: calc(50% - 22px); top: calc(50% - 22px); width: 44px; height: 44px; pointer-events: none;
+  border: 2px solid var(--k); border-radius: 50%; transform: scaleY(0.6) scale(0.4); opacity: 0;
+}
+.pin.live.s-open::after { animation: pin-ripple var(--motion-pulse) cubic-bezier(0.1, 0.6, 0.3, 1) infinite; }
+.pin.live .pin-count {
+  position: absolute; z-index: 2; left: 24px; top: -40px; min-width: 26px; height: 26px; padding: 0 7px;
+  border-radius: 999px; background: var(--fg); color: var(--bg);
+  font: 900 15px/26px var(--font-display); text-align: center; font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2.5px var(--k), var(--shadow-pin); pointer-events: none;
+}
+.pin.live .pin-state { left: 25px; top: -8px; }
+.pin.live.s-closed .pin-dot::before { filter: saturate(0.3) brightness(0.78); box-shadow: none; }
+.pin.live.s-closed::before { opacity: 0.3; }
+/* Its name and count, set like the film's captions, to its left. */
+.pin-cap {
+  position: absolute; right: 38px; top: -42px; text-align: right; white-space: nowrap; pointer-events: none;
+  padding: 5px 9px 6px 8px; border-radius: 14px; background: color-mix(in srgb, var(--bg) 58%, transparent);
+  text-shadow: var(--shadow-caption);
+}
+.pin-cap b { display: block; font: 800 17px/1.15 var(--font-display); color: var(--fg); letter-spacing: -0.005em; }
+.pin-cap small { display: block; margin-top: 3px; font: 700 12.5px/1.2 var(--font-text); color: var(--k); }
+.pin.no-cap .pin-cap { display: none; }
+.pin-cap .tag {
+  display: inline-block; margin-right: 7px; padding: 2px 7px 3px; border-radius: 999px; vertical-align: 2px;
+  background: var(--k); color: var(--pin-ink); font: 800 11px/1.2 var(--font-text); text-shadow: none;
+}
+
+/* Simulated: a hollow mauve ring, the kind in its glyph, the count beside it. */
+.pin.sim { animation: pin-settle var(--motion-slow) var(--motion-ease) both; }
 .pin.sim .pin-dot {
-  background: rgba(255, 255, 255, 0.82); color: var(--k);
-  border: 3.5px solid var(--k);
-  box-shadow: 0 1px 4px rgba(29, 36, 51, 0.22);
+  border: 2px solid var(--ring);
+  background: color-mix(in srgb, var(--bg) 58%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--haze) 22%, transparent);
+  color: var(--k);
 }
-.pin.s-closed .pin-dot { filter: grayscale(0.75); opacity: 0.6; }
-.pin-count {
+.pin.sim.s-closed { opacity: 0.55; }
+.pin.sim .pin-count {
   position: absolute; top: -9px; right: -12px;
   min-width: 20px; height: 20px; padding: 0 5px;
-  border-radius: 999px; background: #fff; color: var(--ink);
-  font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums;
-  box-shadow: 0 1px 4px rgba(29, 36, 51, 0.35);
-  pointer-events: none;
+  border-radius: 999px; background: var(--bg); color: var(--k);
+  font: 900 12px/20px var(--font-display); text-align: center; font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 1.5px var(--ring); pointer-events: none;
 }
 .pin-state {
   position: absolute; bottom: -4px; right: -6px; width: 16px; height: 16px; border-radius: 50%;
-  display: grid; place-items: center; background: var(--ink); color: #fff; border: 1.5px solid #fff;
-  pointer-events: none;
+  display: grid; place-items: center; background: var(--off); color: var(--off-ink);
+  box-shadow: 0 0 0 1.5px var(--bg); pointer-events: none; z-index: 2;
 }
-.pin.s-closed .pin-state { background: var(--ok); }
+.pin.s-closed .pin-state { background: var(--ok); color: var(--ok-ink); }
 .pin-sim {
-  position: absolute; top: 33px; left: 50%; transform: translateX(-50%);
-  padding: 0 5px; border-radius: 4px;
-  background: rgba(255, 255, 255, 0.88); color: #4b5563;
-  font-size: 10px; font-weight: 600; line-height: 14px; white-space: nowrap;
-  pointer-events: none;
+  position: absolute; top: 34px; left: 50%; transform: translateX(-50%);
+  padding: 1px 7px 2px 6px; border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 76%, transparent); color: var(--muted);
+  font: 700 10.5px/14px var(--font-text); white-space: nowrap; pointer-events: none;
 }
+.pin-sim::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--k); vertical-align: 1px; }
 .pin.grouped .pin-sim, .far .pin-sim { display: none; }
-.pin::after {
+
+/* A new pin drops in; a pin that a report joins bumps its count and flashes its light. */
+.pin.sim::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
   border: 3px solid var(--k); opacity: 0; pointer-events: none;
 }
-.pin.pulse::after { animation: pin-pulse 1.2s ease-out 2; }
-.pin.pulse .pin-dot { animation: pin-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
-@keyframes pin-pulse {
-  0% { transform: scale(1); opacity: 0.9; }
-  100% { transform: scale(2.8); opacity: 0; }
-}
-@keyframes pin-pop {
-  0% { transform: scale(0.6); }
-  100% { transform: scale(1); }
-}
+.pin.sim.drop::after, .pin.sim.bump::after { animation: ring-burst 1.2s ease-out 2; }
+.pin.live.drop .pin-dot { animation: pin-drop var(--motion-drop) var(--motion-ease) both; }
+.pin.live.drop .pin-count { animation: pin-drop var(--motion-drop) var(--motion-ease) 60ms both; }
+.pin.bump .pin-count { animation: count-pop 480ms cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+.pin.live.bump .pin-dot::before { box-shadow: var(--shadow-glow), 0 0 0 6px color-mix(in srgb, var(--k) 28%, transparent); transition-duration: 120ms; }
 
-/* ---- Popup ---- */
+/* ---- Popup: a dusk card ---- */
 .pin-popup .maplibregl-popup-content {
-  padding: 14px 16px 12px; border-radius: 12px; box-shadow: var(--shadow);
-  font-family: var(--font); color: var(--ink);
+  padding: 14px 16px 12px; border-radius: 16px;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line);
+  box-shadow: var(--shadow-card); font-family: var(--font-text);
 }
-.pin-popup .maplibregl-popup-close-button { font-size: 20px; width: 30px; height: 30px; color: var(--muted); border-radius: 0 12px 0 8px; }
+.pin-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.pin-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.pin-popup.maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--surface); }
+.pin-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.pin-popup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.pin-popup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--surface); }
+.pin-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--surface); }
+.pin-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--surface); }
+.pin-popup .maplibregl-popup-close-button {
+  font-size: 22px; width: 34px; height: 34px; color: var(--muted); border-radius: 0 16px 0 10px;
+}
+.pin-popup .maplibregl-popup-close-button:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); }
 .pp { display: grid; gap: 5px; min-width: 210px; padding-right: 26px; }
-.pp-kind { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; }
-.pp-sw { width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
-.pp-status { margin-left: auto; font-weight: 600; font-size: 12px; color: var(--muted); }
-.pp-status.s-open { color: var(--accent-deep); }
+.pp-kind { display: flex; align-items: center; gap: 7px; font: 800 13px/1.3 var(--font-text); }
+.pp-sw { width: 9px; height: 9px; border-radius: 50%; background: var(--k); box-shadow: 0 0 8px color-mix(in srgb, var(--k) 60%, transparent); }
+.pp-status { margin-left: auto; font-weight: 700; font-size: 12px; color: var(--muted); }
+.pp-status.s-open { color: var(--accent2); }
+.pp-status.s-assigned { color: var(--off); }
 .pp-status.s-closed { color: var(--ok); }
-.pp-sum { font-size: 15px; font-weight: 600; line-height: 1.35; }
-.pp-hi { font-size: 14px; color: #374151; }
+.pp-sum { font: 800 16px/1.3 var(--font-display); }
+.pp-hi { font-size: 14px; color: var(--muted); }
 .pp-place { font-size: 13px; color: var(--muted); }
-.pp-count { font-size: 13.5px; }
-.pp-sim { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 6px; margin-top: 2px; }
+.pp-count { font-size: 13.5px; color: var(--muted); }
+.pp-count b { color: var(--fg); }
+.pp-sim { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 7px; margin-top: 2px; }
 
-/* ---- Fly-over caption ---- */
+/* ---- Fly-over caption: the film's own captions ---- */
 .fly-caption {
-  position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%);
-  display: grid; justify-items: center; gap: 0;
-  padding: 14px 26px 12px; border-radius: 16px;
-  background: rgba(29, 36, 51, 0.86); color: #fff; text-align: center;
+  position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%);
+  display: grid; justify-items: center; gap: 2px; text-align: center;
+  color: var(--fg); text-shadow: var(--shadow-caption);
   z-index: 3; pointer-events: none;
-  animation: caption-in 500ms ease-out;
+  animation: caption-in var(--motion-slow) var(--motion-ease);
 }
-.fly-caption .fc-hi { font-size: 30px; font-weight: 700; line-height: 1.2; }
-.fly-caption b { font-size: 17px; font-weight: 600; }
-.fly-caption .fc-sub { font-size: 13px; color: rgba(255, 255, 255, 0.75); }
-@keyframes caption-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.fly-caption .fc-hi { font: 700 32px/1.25 var(--font-hi); color: var(--accent2); }
+.fly-caption b { font: 800 26px/1.15 var(--font-display); letter-spacing: -0.01em; }
+.fly-caption .fc-sub { font: 700 15px/1.3 var(--font-text); color: var(--muted); margin-top: 2px; }
+@keyframes caption-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-/* ---- QR card (desktop) and the phone's button ---- */
+/* ---- QR card (desktop) and the phone's buttons ---- */
 .qr-card {
-  position: absolute; right: 20px; bottom: 36px; z-index: 2;
-  display: flex; gap: 14px; align-items: center;
-  width: 400px; padding: 14px 16px 14px 14px;
-  background: rgba(255, 255, 255, 0.97); border: 1px solid var(--line); border-radius: var(--r-card);
-  box-shadow: var(--shadow);
+  position: absolute; right: 24px; bottom: 36px; z-index: 2;
+  display: flex; gap: 16px; align-items: center;
+  width: 420px; padding: 16px 18px 16px 16px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--line); border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
-.qr-card b { font-size: 15px; }
-.qr-card p { font-size: 13px; color: var(--muted); margin: 3px 0 7px; line-height: 1.4; }
+.qr-card b { font: 800 16px/1.25 var(--font-display); }
+.qr-card p { font-size: 13.5px; color: var(--muted); margin: 4px 0 8px; line-height: 1.45; }
 .qr-card .link { font-size: 14px; }
 .phone-cta { display: none; }
 
-.maplibregl-ctrl-top-right { top: 8px; right: 8px; }
+.maplibregl-ctrl-top-right { top: 12px; right: 12px; }
 
 /* ---- Phone ---- */
 @media (max-width: 767px) {
   .map-panel {
     top: 0; left: 0; right: 0; width: auto; max-height: 62dvh;
-    padding: max(12px, env(safe-area-inset-top)) 16px 12px;
-    border-radius: 0 0 var(--r-card) var(--r-card); border-width: 0 0 1px;
+    padding: max(14px, env(safe-area-inset-top)) 16px 12px;
+    background: var(--surface-glass); -webkit-backdrop-filter: none; backdrop-filter: none; /* nearly opaque: no blur to pay for on a phone */
+    border-radius: 0 0 22px 22px; border-width: 0 0 1px;
   }
-  .map-head h1 { font-size: 19px; }
+  .map-head h1 { font-size: 20px; }
+  .map-hi { font-size: 13.5px; }
   .map-head .mark { width: 34px !important; height: 34px !important; font-size: 19px !important; }
   .map-sub { font-size: 13px; }
   .map-count { margin-top: 10px; font-size: 14px; }
-  .map-count b { font-size: 17px; }
+  .map-count b { font-size: 18px; }
   .map-explain { display: none; }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin: 10px -16px 0; padding: 0 16px 2px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
@@ -194,16 +268,17 @@
   .map-actions .btn { min-height: 38px; font-size: 14px; padding: 0 14px; }
   .qr-card { display: none; }
   .phone-cta {
-    display: flex; justify-content: center;
+    display: flex; justify-content: center; gap: 10px;
     position: absolute; left: 16px; right: 16px; bottom: max(22px, env(safe-area-inset-bottom)); z-index: 2;
   }
-  .phone-cta { gap: 10px; }
-  .phone-cta .btn { flex: 1 1 0; min-width: 0; padding: 0 14px; box-shadow: 0 6px 20px rgba(176, 83, 26, 0.35); }
-  .phone-cta .btn.ghost { flex: 0 1 auto; box-shadow: 0 6px 18px rgba(29, 36, 51, 0.16); }
+  .phone-cta .btn { flex: 1 1 0; min-width: 0; padding: 0 14px; }
+  .phone-cta .btn.ghost { flex: 0 1 auto; background: var(--surface-glass); box-shadow: var(--shadow-lift); }
   .map-actions .tour-btn { display: none; }
-  .fly-caption { bottom: 104px; max-width: calc(100% - 32px); padding: 10px 18px; }
-  .fly-caption .fc-hi { font-size: 24px; }
+  .fly-caption { bottom: 110px; max-width: calc(100% - 32px); }
+  .fly-caption .fc-hi { font-size: 25px; }
+  .fly-caption b { font-size: 20px; }
   .maplibregl-ctrl-bottom-right { bottom: 90px; }
+  .pin-cap b { font-size: 15px; }
 }
 
 /* ---- The voice guide's landmarks and "Hear its story" (B3 item 2a) ---- */
@@ -216,17 +291,18 @@
 }
 .sm-pill {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 9px; border-radius: 999px;
-  border: 1.5px solid #2c7a7b; background: rgba(255, 255, 255, 0.96); color: #1f5d5e;
-  font-size: 12.5px; font-weight: 700; line-height: 18px; white-space: nowrap;
-  box-shadow: 0 1px 5px rgba(29, 36, 51, 0.25);
+  border: 1.5px solid color-mix(in srgb, var(--kind-place) 70%, transparent);
+  background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--fg);
+  font: 700 12.5px/18px var(--font-text); white-space: nowrap;
+  box-shadow: var(--shadow-pin);
 }
-.sm-pill svg { width: 17px; height: 17px; }
-.sm-btn:hover .sm-pill { background: #fff; }
+.sm-pill svg { width: 17px; height: 17px; color: var(--kind-place); }
+.sm-btn:hover .sm-pill { background: var(--surface); }
 .far .sm-name { display: none; }
 .far .sm-pill { padding: 6px; }
 .pp-story {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-top: 6px; min-height: 38px; padding: 0 14px;
-  border: 0; border-radius: 999px; background: #2c7a7b; color: #fff; cursor: pointer;
-  font: inherit; font-size: 14px; font-weight: 700;
+  border: 0; border-radius: 999px; background: var(--kind-place); color: var(--pin-ink); cursor: pointer;
+  font: 800 14px/1 var(--font-text);
 }
-.pp-story:hover { background: #24686a; }
+.pp-story:hover { background: color-mix(in srgb, var(--kind-place) 84%, var(--fg)); }

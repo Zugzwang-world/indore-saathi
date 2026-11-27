@@ -8,7 +8,7 @@ import type { Kind, MemoryResponse, Plan } from '../../../shared/types'
 import { getMemory, NoEvent } from '../../lib/memory'
 import type { Source } from '../../lib/api'
 import { isReadOnlyRoom, istDate } from '../../lib/officials'
-import { KIND_COLOR, KIND_NAME } from '../../lib/look'
+import { KIND_NAME, kindVar } from '../../lib/look'
 import { placeById, places } from '../../lib/content'
 import { Link, withRoom } from '../../lib/router'
 import { Icon, SourceNote } from '../bits'
@@ -231,7 +231,7 @@ export function MemoryView({ room, onAccepted, compact = false, autoPlay = true,
             <Timeline replay={replay} t0={span.t0} t1={span.t1} now={now} highlightFrom={garbageFrom} />
           </>
         )}
-        {!data && <div className="mv-loading">Loading the last event</div>}
+        {!data && <div className="mv-loading"><span className="wait">Loading the last event</span></div>}
       </div>
 
       <aside className="mv-side">
@@ -249,7 +249,7 @@ export function MemoryView({ room, onAccepted, compact = false, autoPlay = true,
         {data && (
           <ul className="mv-tally" aria-label="The biggest signals so far">
             {tally.map((r) => (
-              <li key={r.id} style={{ ['--k' as string]: KIND_COLOR[r.kind] }}>
+              <li key={r.id} style={{ ['--k' as string]: kindVar(r.kind) }}>
                 <span className="mv-t-name">{KIND_NAME[r.kind]}{r.place ? ` at ${r.place}` : ''}</span>
                 <span className="mv-t-n">{r.so_far}</span>
                 <span className="mv-t-bar" aria-hidden="true"><i style={{ width: `${(r.so_far / r.max) * 100}%` }} /></span>
@@ -329,7 +329,7 @@ const Timeline = memo(function Timeline({ replay, t0, t1, now, highlightFrom }: 
             y -= unit
             const lit = r.at <= now
             return <rect key={`${i}-${j}`} x={i * bw + 1.5} y={y + 0.5} width={bw - 3} height={unit - 1} rx={1.5}
-              fill={lit ? KIND_COLOR[r.kind] : '#d9d2c5'} />
+              className={lit ? undefined : 'mv-unlit'} style={lit ? { fill: kindVar(r.kind) } : undefined} />
           })
         })}
         <line x1={x} x2={x} y1={0} y2={H} className="mv-head" />

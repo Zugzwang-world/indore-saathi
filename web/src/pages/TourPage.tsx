@@ -6,11 +6,11 @@
 // hood; then the end card. No dead ends: a failed call shows a plain message and the chapter's Skip.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import '../components/tour/tour.css'
-import type { Pin, Place, PublicPin, TurnEvent } from '../../shared/types'
+import type { Kind, Pin, Place, PublicPin, TurnEvent } from '../../shared/types'
 import { Chat } from './ChatPage'
 import type { CityMapHandle, Pad } from './MapPage'
 import { stopAll, unlockAudio } from '../lib/audio'
-import { KIND_NAME, peopleReported } from '../lib/look'
+import { KIND_NAME, kindVar, peopleReported } from '../lib/look'
 import { withRoom } from '../lib/router'
 import { getUserId, saveChat, type StoredTurn } from '../lib/store'
 import {
@@ -557,9 +557,12 @@ export default function TourPage() {
       {stage ?? (
         <>
           <div className="tour-brand">
-            <Mark size={34} />
-            <span className="tb-name"><b>Indore Saathi</b><span>The tour, on your own sandbox map</span></span>
-            {restart}
+            <div className="tb-row">
+              <Mark size={40} />
+              <span className="tb-name"><b>Indore Saathi<span lang="hi">इंदौर साथी</span></b><span>The tour, on your own sandbox map</span></span>
+              {restart}
+            </div>
+            <MapKey />
           </div>
           <TourCard at={chapter} meta={cardMeta} onJump={go} nav={nav} restart={restart} className={cardClass}>
             {body}
@@ -603,6 +606,23 @@ export default function TourPage() {
           </section>
         </aside>
       )}
+    </div>
+  )
+}
+
+const KEY_KINDS: { kind: Kind; name: string }[] = [
+  { kind: 'garbage', name: 'Garbage' }, { kind: 'safety', name: 'Safety' }, { kind: 'water', name: 'Water' },
+  { kind: 'road', name: 'Road' }, { kind: 'crowd', name: 'Crowd' }, { kind: 'event', name: 'Event' }, { kind: 'place', name: 'Place' },
+]
+
+/** The map's key, under the brand: a live report is light, a simulated one a hollow ring, and the kinds' colours. */
+function MapKey() {
+  return (
+    <div className="tour-legend" role="note" aria-label="Map key">
+      <span className="k live-k">Live report</span>
+      <span className="k sim-k">Simulated</span>
+      <span className="sep" aria-hidden="true" />
+      {KEY_KINDS.map((k) => <span key={k.kind} className="k" style={{ ['--k' as string]: kindVar(k.kind) }}>{k.name}</span>)}
     </div>
   )
 }

@@ -63,29 +63,34 @@ export function TourCard({
   labelledBy?: string
 }) {
   const { onBack, onNext, onSkip, nextLabel = 'Next', nextMain = true, urgeSkip = false, extra } = nav
+  const cls = ['tour-card', at === 1 ? 'opening' : '', className ?? ''].filter(Boolean).join(' ')
   return (
-    <section className={`tour-card${className ? ` ${className}` : ''}`} aria-labelledby={labelledBy}>
-      <div className="tc-brand">
-        <Mark size={28} />
-        <b>Indore Saathi</b>
-        {restart}
-      </div>
-      <header className="tc-top">
-        <Route at={at} onJump={onJump} />
-        <span className="tc-step">{at <= 6 ? `Chapter ${at} of 6` : 'The end'}</span>
-      </header>
-      {meta && (
-        <div className="tc-title">
-          <h1 id={labelledBy}>{meta.title}</h1>
-          {meta.hi && <p className="tc-hi" lang="hi">{meta.hi}</p>}
+    <section className={cls} aria-labelledby={labelledBy}>
+      {/* The words scroll when they run long; the buttons stay put under them. */}
+      <div className="tc-scroll">
+        <div className="tc-brand">
+          <Mark size={30} />
+          <b>Indore Saathi<span lang="hi">इंदौर साथी</span></b>
+          {restart}
         </div>
-      )}
-      <div className="tc-body">{children}</div>
+        <header className="tc-top">
+          <Route at={at} onJump={onJump} />
+          <span className="tc-kicker">{at <= 6 ? `The judges’ tour · ${at} of 6` : 'The judges’ tour · the end'}</span>
+        </header>
+        {meta && (
+          <div className="tc-title">
+            <h1 id={labelledBy}>{meta.title}</h1>
+            {meta.hi && <p className="tc-hi" lang="hi">{meta.hi}</p>}
+          </div>
+        )}
+        <div className="tc-body">{children}</div>
+      </div>
+      {/* Back and Skip are quiet; the chapter's one main action (Next, or Watch) carries the amber. */}
       <footer className="tc-nav">
-        {onBack && <button type="button" className="btn ghost" onClick={onBack} disabled={at <= 1}>Back</button>}
+        {onBack && <button type="button" className="tc-back" onClick={onBack} disabled={at <= 1}>Back</button>}
+        {onSkip && <button type="button" className={urgeSkip ? 'tc-skip urge' : 'tc-skip'} onClick={onSkip}>Skip</button>}
         {extra}
         {onNext && <button type="button" className={nextMain ? 'btn primary' : 'btn ghost'} onClick={onNext}>{nextLabel}</button>}
-        {onSkip && <button type="button" className={urgeSkip ? 'tc-skip urge' : 'tc-skip'} onClick={onSkip}>Skip</button>}
       </footer>
     </section>
   )
