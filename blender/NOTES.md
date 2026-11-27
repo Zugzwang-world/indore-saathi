@@ -4,11 +4,15 @@ Built from `docs/briefs/B5-3d-layer.md` and `docs/briefs/N0-night-run.md`. The w
 
 ## In short
 
-- **Priority 1, the opening shot: done.** It is at `out/3d/opening.mp4` in the main checkout (`~/code/indore-saathi/out/3d/opening.mp4`). The shot is 15.0 s, 1920x1080, 24 fps, H.264. It shows Rajwada at dusk, sweeps across the city and ends on the Brilliant Convention Centre. "Stylised 3D" sits in the bottom-right corner throughout. "Rajwada, Indore" shows at 0.7 to 3.9 s and "Brilliant Convention Centre" from 11.6 s. It was rendered from a frozen worktree at commit 39bfc18 (`../indore-saathi-3d-run`).
+- **Priority 1, the opening shot: done, version 2.** It is at `out/3d/opening.mp4` in the main checkout (`~/code/indore-saathi/out/3d/opening.mp4`). The first cut is kept beside it as `opening_v1.mp4`.
+  - The shot is 15.0 s, 1920x1080, 24 fps, H.264. It shows Rajwada at dusk, sweeps across the city and ends on the Brilliant Convention Centre. "Stylised 3D" sits in the bottom-right corner throughout. "Rajwada, Indore" shows at 0.7 to 3.9 s and "Brilliant Convention Centre" from 11.6 s.
+  - Version 2 adds a generated, clouded dusk sky, generated sandstone and carved teak on Rajwada, and generated facades, paving and asphalt across the city. People fill the square, and the hero stands in the foreground with his phone.
+  - It was rendered from a frozen worktree at commit 4a7da62 (`../indore-saathi-3d-run`); v1 came from 39bfc18.
 - **Priority 2, `/explore`: done, desktop only.** It shows two walkable places with live pins, crowds, the Saathi chat on Space, fast travel on F with a route map, and the story prompt at Rajwada. Phones get a "3D explore is for desktop" card with a link to the map.
 - **The optional stretch, an auto ride: done.** Press R to ride a stylised green-and-yellow auto-rickshaw about 240 to 290 m along the place's OSM roads, keeping left, while the camera swings round behind it. Esc hops off.
-- **Frame rate on the founder's Mac** (Apple M4, Mac16,13): a steady 60 fps at 1440x900 in Chrome. That is the display's vsync cap, held at Rajwada standing and walking, and at BCC with 50 animated figures. Details are under "Measured" below.
-- **fal spend for this lane:** 1.618 USD of the 5 USD limit, in 3 calls through the ledger.
+- **Frame rate on the founder's Mac** (Apple M4, Mac16,13): a steady 60 fps at 1440x900 in Chrome. That is the display's vsync cap, held at Rajwada standing and walking and at BCC with 50 animated figures, both before and after the flair round (with the citizens and textures, 04:20 IST). Details are under "Measured" below.
+- **The fal budget went from 5 to 15 USD for this lane** (the founder, 27 Nov 2026: up to 15 of the shared 20 for visual flair, opening shot first, then the hero and the two places). Every call since runs with `KIT_FAL_CAP_USD=20`, and `blender/hero_fal.py` stops the lane's own rows at 15. This lane has spent **11.282 USD** in 31 calls, none failed: 1.618 before the raise and 9.664 after. The details are under "fal spend" below.
+- **The flair round (after the raise):** five original Indore citizens make the crowds and fill the opening's square. The hero gained a wave, a phone call and walking-with-phone, with a 2K texture. Generated materials cover Rajwada (sandstone, carved teak), the paving, roads and lawns, BCC (cladding) and every building (two facades). A generated dusk sky covers the opening. Still no real people, no known characters and no logos.
 - **Shared files touched:** only `web/package.json` and `web/package-lock.json`. They add `three` ^0.187.0 as a dependency and `@types/three` ^0.187.0 as a devDependency. The worktree has its own `node_modules`, an APFS clone of main's plus three.
 
 ## Where it mounts (for the Coordinator)
@@ -43,7 +47,17 @@ Query parameters:
 - Leaving `/explore` for `/` and coming back makes a fresh world, with no errors and 60 fps.
 - I did not run DEMO.md G1 to G3 or the tour on a preview. This branch changes no file those paths use, but the gate is still the Coordinator's.
 
-## Measured on this Mac (27 Nov 2026, about 03:45 IST)
+## Measured on this Mac (27 Nov 2026, about 03:45 IST; again at 04:20 after the flair round)
+
+**After the flair round (04:20 IST),** same Chrome, same window (page 1440x698, GPU "ANGLE Metal Renderer: Apple M4"):
+- Rajwada with 11 citizens: 60 fps standing and 60 walking.
+- BCC with 50 citizens, 18 markers, 161 draw calls and 448k triangles: 60 fps.
+- An overhead view of the whole venue with everything in frame: 60 fps.
+- The last 15 one-second readings were all 59.9 to 60.1, except one 53.1 at the switch from one place to the other.
+- Cold load from the production build at localhost: ready at 0.65 s, with one main-thread task of 95 ms.
+- While Blender rendered the opening on the same GPU, the page dropped to about 46 fps. On the night of the demo, nothing else will render.
+
+**Before the flair round (03:45 IST):**
 
 - **Frame rate:** Chrome on its own profile (the chrome-devtools tool, not the founder's Chrome), with the window visible and focused. The window was 1440 wide; the page area was 1440x698 because of the browser's toolbars, and the drawing buffer 2160x1047, since the pixel ratio is capped at 1.5. The GPU was "ANGLE Metal Renderer: Apple M4". Counting requestAnimationFrame over 5 s windows:
   - Rajwada, standing: 60.0 fps.
@@ -98,8 +112,58 @@ Query parameters:
   - Crowds: figures gather round each pin, as many as its count up to 12, and at most 72 per place. A pin on a building gathers its crowd on the nearest open ground.
 - **Voice guide:** within 60 m of Rajwada's gate, "Hear its story (H)" opens the chat and sends "Tell me about Rajwada" (`storyAsk`, in the browser's language). The server answers with the sourced story (B3 item 2a). Tested with `?mock=1` only, to spend nothing.
 - **Labels:** "Stylised 3D, not to scale" is in the header. A label near the camera fades out instead of filling the screen.
-- **Pin status:** a pin assigned to a team says so. A closed pin turns grey with a tick and "closed by officials", and its crowd goes home, matching the map's tick.
+- **Pin status:** a pin assigned to a team says so. A closed pin turns grey with a tick and "closed by officials", matching the map's tick. Its crowd stays, as many as its reports, as the brief asks, but at ease: nobody on the phone. Tonight's gate tests closed 15 of the 18 BCC pins in `demo`, and sending those crowds home emptied the venue.
 - **Auto ride** (R): `blender/auto_rickshaw.py` makes `auto.glb` (4 KB, an original low-poly model with no brand). The path walks the place's OSM road graph from the nearest road, preferring straight on. The hero hides while riding and steps out on free ground at the end.
+
+## The flair round (after the budget went to 15 USD)
+
+**Citizens** (`blender/citizens_fal.py`, then `prep_people.py --only citizens`):
+- Asha is a woman of about 30 in a teal salwar kameez and dupatta.
+- Ramesh is a retired man of about 65 in a pale-blue kurta with a brown shawl. His first concept, in a white kurta, Nehru-style jacket and glasses, drifted toward a well-known public look, so I redid it as an ordinary elder.
+- Neha is a college student in a mustard kurti, jeans and a backpack.
+- Vikram is a shopkeeper of about 40 in a checked shirt.
+- Kamla is a woman of about 55 in a maroon saree.
+
+All five are made up. Each was made the same way:
+- a Flux 3 concept in A-pose on a plain background;
+- Meshy 7.1 image-to-3D at 9k polygons;
+- a Meshy multi-animation rig with Idle (Meshy action 0), Stand and Chat (56) and Phone Call Gesture (50), plus Meshy's basic walk.
+
+Each is packed as `web/public/3d/citizen_<name>.glb`, 0.57 to 0.63 MB with 8k faces, a 1024 px texture and four clips. In `/explore` they are the crowds:
+- at an open pin, the first figure is on the phone (reporting it), then talkers and lookers-on;
+- round a closed pin, the same number stand at ease, nobody on the phone, under the grey tick marker.
+
+The Quaternius bodies stay only as a fallback if the citizens fail to load.
+
+**The hero** (`hero_fal.py rig2`, then `prep_people.py --only hero2`): the same Meshy mesh, re-rigged with Idle (0), Big Wave Hello (28), Phone Call Gesture (50) and Walking with Phone (124), plus the basic walk and run. `hero.glb` is 1.14 MB with a 2048 px texture. In `/explore`:
+- he waves when you arrive at a place;
+- while the Saathi chat is open he holds his phone, and walks with it if you move.
+
+The Meshy action ids come from Meshy's public animation catalogue, `https://api.meshy.ai/web/public/animations/resources` (680 presets, read 27 Nov 2026).
+
+**Materials** (`blender/textures_fal.py`, all seamless; picked copies in `blender/tex/` and `web/public/3d/tex/`):
+- PATINA (base colour plus normal): sandstone ashlar, old teak boards with carved rosettes, lime plaster, sandstone paving, asphalt, lawn and aluminium cladding.
+- Z-Image Turbo tiling: an old-city facade (cream plaster, green shutters, sunshades) and a modern apartment facade.
+
+They are applied by a material id on each face (`city_lib.TEX`, `add_textures`):
+- Rajwada: sandstone on the stone floors, teak on the wooden ones, paving in the courtyard.
+- BCC: cladding on the upper walls and paving on the apron.
+- Every building wall: the old facade, or the modern one when 16 m or taller. The facade texture is tinted by the building's own colour.
+- Roads: asphalt. Rajwada's forecourt: paving. The garden: lawn.
+
+The landmarks' textures are baked into their light maps. In `/explore` the city meshes are split by material (`MB.build_split`), and three.js draws the facades, roads, paving and lawn as tiling textures in metres.
+
+**Sky** (`textures_fal.py sky`): Flux 3 at 2:1, two tries; I used the first. It is a wide dusk sky, not a true panorama. `opening_shot.sky_image` maps it by direction:
+- the horizon row (10% from the bottom) sits at 0 degrees and the top of the picture at 60 degrees;
+- the warm glow points west-south-west, toward the sun;
+- the wrap seam is east-south-east, where the camera never looks.
+
+The haze colour comes from the picture's horizon (about #936669).
+
+**Opening shot people** (`opening_shot.add_people`):
+- 22 in Rajwada's square, in pairs and threes, chatting, on the phone or standing, each playing its clip at a random offset;
+- the hero in the foreground of the first second, in profile with his phone;
+- 21 on BCC's apron and at Gate 2.
 
 ## Model ids and licences (checked 27 Nov 2026)
 
@@ -110,6 +174,12 @@ Each fal id was checked active, with no retirement date, in fal's public model l
 | Text-to-image | `blackforestlabs/flux-3/klein/text-to-image` | 0.009 USD per megapixel | Updated 19 Nov 2026 |
 | Image-to-3D | `meshy/v7.1/image-to-3d` | 0.8 USD per generation | Updated 23 Nov 2026. `meshy/v7/image-to-3d` retires 31 Dec 2026, so I used 7.1 |
 | Auto-rigging | `meshy/rigging` | 0.8 USD per generation | Updated 23 Nov 2026. Output: rigged GLB, `animation_glb` (preset), and `basic_animations` (walking and running) |
+| Rig with clips | `meshy/rigging/multi-animation` | 0.8 USD per generation | Updated 23 Nov 2026. One clip per Meshy action id, plus the basic walk and run |
+| Concepts, sky | `blackforestlabs/flux-3/text-to-image` | 0.048 USD per image | Updated 23 Nov 2026 |
+| Materials | `fal-ai/patina/material` | 0.01 USD per megapixel | Updated 20 Oct 2026. Seamless texture plus PBR maps. I entered 0.06 per call in the ledger in case the maps are billed too |
+| Facades | `fal-ai/z-image/turbo/tiling` | 0.02 USD per megapixel | Updated 26 Apr 2026. Seamless tiling. Entered at 0.03 per call |
+
+All seven ids are active, with no retirement date and `license_type: commercial` in fal's model list. I checked them again at 04:10 IST.
 
 Quaternius:
 - Universal Base Characters [Standard] (itch.io upload 15861669) and Universal Animation Library [Standard] (upload 17958403).
@@ -127,9 +197,22 @@ Also used:
 - 2026-11-26 21:28 UTC, Flux 3 Klein, 2 images: 0.018 USD.
 - 21:28, Meshy 7.1 image-to-3D: 0.8 USD (request 01a219c2-ccc7-7ea3-a5a8-882b6e6bcdf1).
 - 21:31, Meshy rigging: 0.8 USD (request 01a219c5-1333-7973-b784-058d5614f29b).
-- **b5 total: 1.618 USD.** The whole ledger stood at 1.857 USD of the 20 USD cap at 03:45 IST.
+- **b5 total before the raise: 1.618 USD.**
 
-The Coordinator raised the shared cap to 20 USD (DECISIONS 74) and gave this lane up to 15. My calls ran with `KIT_FAL_CAP_USD=20` so other lanes' spend could not block them. Even so, `blender/hero_fal.py` refuses a call that would take the b5 rows past 5 USD, the limit the founder gave this session directly.
+After the raise to 15 USD (27 Nov, 04:00 to 04:05 IST), all with `KIT_FAL_CAP_USD=20`:
+- 6 Flux 3 citizen concepts (Ramesh twice): 0.288 USD.
+- 5 Meshy 7.1 citizen meshes: 4.0 USD.
+- 5 Meshy multi-animation citizen rigs: 4.0 USD.
+- 1 Meshy multi-animation re-rig of the hero: 0.8 USD.
+- 7 PATINA materials: 0.42 USD.
+- 2 Z-Image facades: 0.06 USD.
+- 2 Flux 3 skies: 0.096 USD.
+
+**b5 total: 11.282 USD of the lane's 15**, in 31 rows, none failed. The whole ledger stood at 11.521 of 20 at 04:10 IST. These are the ledger's estimates; fal reports no actual cost per call. The rest of this lane's 15 USD is unspent.
+
+The cap history:
+- At first, the founder told this session at most 5 USD. When the Coordinator passed on the raise to 20 (DECISIONS 74), I kept to 5 for my own rows.
+- Later the founder raised this lane to 15 USD directly. `blender/hero_fal.py` now refuses a call that would take the b5 rows past 15, on top of `fal_call.py`'s 20 USD cap on the whole shared ledger.
 
 ## Reviewer pass (kit:reviewer, read-only, before hand-back)
 
@@ -155,6 +238,11 @@ It found nothing that breaks the build, `/`, `/chat`, `/tour` or the API. It als
 4. The fal cap: this session kept to the founder's 5 USD and spent 1.618. The calls ran under the shared 20 USD ledger cap.
 5. The Draco decoder comes from three's bundle (`DRACO_GLTF_CONFIG`), not a copy in `web/public/`.
 6. BCC's spawn is the open ground east of Gate 2, at (112, -38) m. Two earlier spots on the south side sat between tall buildings that hid the hall.
+
+## Checks after the flair round
+- **Frame rate:** see "Measured" below, re-measured with the citizens and textures.
+- **Load:** `rajwada.glb` 0.99 MB, `bcc.glb` 0.65 MB, `hero.glb` 1.14 MB. The five citizens (3 MB in all) and the textures (0.5 MB) load after the page is ready.
+- **Opening v2:** 360 frames rendered from 4a7da62 and encoded with the same captions.
 
 ## Known limits
 - **Not to scale in detail:** heights are guessed, the landmarks are stylised and the trees are decorative (the hero walks through them).
