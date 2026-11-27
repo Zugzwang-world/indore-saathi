@@ -4,7 +4,7 @@
 import { waitUntil } from '@vercel/functions'
 import type { Pin, Task } from '../../shared/types.js'
 import { runAutoCrew } from '../../server/crew/auto.js'
-import { opsId, putTask } from '../../server/ops/store.js'
+import { opsId, putTask, readOpsState } from '../../server/ops/store.js'
 import { listPrefix } from '../../server/sharedState.js'
 import { bad, json, preflight, validRoom } from '../../server/util.js'
 
@@ -12,6 +12,11 @@ export default {
   async fetch(request: Request): Promise<Response> {
     if (request.method === 'OPTIONS') return preflight()
     if (process.env.VERCEL_ENV === 'production') return bad('not on production', 404)
+    if (request.method === 'GET') {
+      const r = new URL(request.url).searchParams.get('room')
+      if (!validRoom(r)) return bad('room')
+      return json(await readOpsState(r))
+    }
     if (request.method !== 'POST') return bad('POST { room, auto? }', 405)
     const b = (await request.json().catch(() => ({}))) as { room?: string; auto?: boolean; agent?: string }
     const room = b.room ?? ''
