@@ -105,7 +105,7 @@
 .pin.live .pin-dot::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
   background: var(--k); border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
-  box-shadow: 0 0 24px color-mix(in srgb, var(--k) 62%, transparent), inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--k) 62%, transparent), inset 0 -3px 0 color-mix(in srgb, var(--bezel) 22%, transparent);
   transition: box-shadow var(--motion-slow) var(--motion-ease);
 }
 .pin.live::before {
@@ -122,7 +122,7 @@
   position: absolute; z-index: 2; left: 24px; top: -40px; min-width: 26px; height: 26px; padding: 0 7px;
   border-radius: 999px; background: var(--fg); color: var(--bg);
   font: 900 15px/26px var(--font-display); text-align: center; font-variant-numeric: tabular-nums;
-  box-shadow: 0 0 0 2.5px var(--k), 0 4px 12px rgba(8, 4, 20, 0.6); pointer-events: none;
+  box-shadow: 0 0 0 2.5px var(--k), var(--shadow-pin); pointer-events: none;
 }
 .pin.live .pin-state { left: 25px; top: -8px; }
 .pin.live.s-closed .pin-dot::before { filter: saturate(0.3) brightness(0.78); box-shadow: none; }
@@ -271,7 +271,7 @@
     position: absolute; left: 16px; right: 16px; bottom: max(22px, env(safe-area-inset-bottom)); z-index: 2;
   }
   .phone-cta .btn { flex: 1 1 0; min-width: 0; padding: 0 14px; }
-  .phone-cta .btn.ghost { flex: 0 1 auto; background: var(--surface-glass); box-shadow: 0 6px 18px rgba(6, 3, 18, 0.45); }
+  .phone-cta .btn.ghost { flex: 0 1 auto; background: var(--surface-glass); box-shadow: var(--shadow-lift); }
   .map-actions .tour-btn { display: none; }
   .fly-caption { bottom: 110px; max-width: calc(100% - 32px); }
   .fly-caption .fc-hi { font-size: 25px; }
@@ -293,7 +293,7 @@
   border: 1.5px solid color-mix(in srgb, var(--kind-place) 70%, transparent);
   background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--fg);
   font: 700 12.5px/18px var(--font-text); white-space: nowrap;
-  box-shadow: 0 2px 10px rgba(6, 3, 18, 0.45);
+  box-shadow: var(--shadow-pin);
 }
 .sm-pill svg { width: 17px; height: 17px; color: var(--kind-place); }
 .sm-btn:hover .sm-pill { background: var(--surface); }

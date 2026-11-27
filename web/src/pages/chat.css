@@ -27,7 +27,7 @@
   border-radius: var(--radius-phone);
   background: color-mix(in srgb, var(--bezel) 97%, transparent);
   border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
-  box-shadow: var(--shadow-card), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-card), 0 0 0 1px var(--bezel);
   flex: none;
 }
 .phone-screen {
@@ -143,7 +143,7 @@
   background: var(--surface-2);
   border-radius: 16px;
   border: 1px solid color-mix(in srgb, var(--k) 40%, transparent);
-  box-shadow: inset 4px 0 0 var(--k), 0 10px 24px -14px rgba(6, 3, 18, 0.8);
+  box-shadow: inset 4px 0 0 var(--k), var(--shadow-bar);
   display: grid; gap: 3px;
 }
 .pc-top { display: flex; align-items: center; gap: 8px; font: 800 13px/1.2 var(--font-text); }
@@ -227,14 +227,14 @@
   width: 56px; height: 56px; border-radius: 50%; border: 0; flex: none; cursor: pointer;
   display: grid; place-items: center; background: var(--fg); color: var(--bg);
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--ring) 22%, transparent), 0 10px 26px rgba(6, 3, 18, 0.5);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--ring) 22%, transparent), var(--shadow-lift);
   position: relative;
   transition: transform var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease);
 }
 .round-btn:active { transform: scale(0.95); }
-.round-btn[type='submit'] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 5px var(--accent-soft), 0 10px 26px rgba(6, 3, 18, 0.5); }
+.round-btn[type='submit'] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 5px var(--accent-soft), var(--shadow-lift); }
 .round-btn:disabled { opacity: 0.5; cursor: default; }
-.round-btn.live { background: var(--kind-safety); color: var(--pin-ink); box-shadow: 0 0 0 5px var(--danger-soft), 0 10px 26px rgba(6, 3, 18, 0.5); }
+.round-btn.live { background: var(--kind-safety); color: var(--pin-ink); box-shadow: 0 0 0 5px var(--danger-soft), var(--shadow-lift); }
 .round-btn.live::after {
   content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--kind-safety) 55%, transparent);
   animation: rec-ring 1.3s ease-out infinite;

@@ -89,6 +89,10 @@
   --scrim: color-mix(in srgb, var(--bezel) 74%, transparent);
   --mark-bg: linear-gradient(160deg, color-mix(in srgb, var(--ring) 44%, var(--surface)), var(--surface));
   --pin-ink: var(--bg); /* a glyph on a filled kind colour */
+  /* Smaller shadows in the look's shadow ink (shadow.card's colour). */
+  --shadow-lift: 0 10px 26px rgba(6, 3, 18, 0.5);
+  --shadow-pin: 0 2px 6px rgba(6, 3, 18, 0.5);
+  --shadow-bar: 0 10px 30px -14px rgba(6, 3, 18, 0.75);
   /* The dusk values, kept under their own names for a light page that embeds the dusk chat (/explore). */
   --dusk-line: var(--line); --dusk-muted: var(--muted); --dusk-accent: var(--accent); --dusk-accent-ink: var(--accent-ink);
 }

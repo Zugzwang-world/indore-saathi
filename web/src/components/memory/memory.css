@@ -8,7 +8,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
-  box-shadow: 0 14px 34px -20px rgba(6, 3, 18, 0.9);
+  box-shadow: var(--shadow-bar);
   overflow: clip;
   color: var(--fg);
 }
