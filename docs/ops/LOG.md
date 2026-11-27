@@ -42,3 +42,13 @@
   Not proven: the chief at the cap, and its medium-effort path. Reviewer pass started.
 - **O-25** (16:35 IST). CREW-UI and tour handed back (origin/crew-ui 287ed38, with origin/ops-ui merged in). It ships `/crew` (task card with a mini map, On the way, voice and text, Done with an upload or a sample, the verdict, simulated labels, EN / हिंदी); tour chapter 4 as City Ops in the sandbox (a five-step checklist; the phone switches between City Ops, the Sanitation crew and the judge's chat; a tap fallback for the spoken line); chapter 5 with the replay, then the chief's plan and lessons; /presenter step 3 "Auto crew (simulated)" (later steps renumbered 4 to 6, so docs/DEMO-DAY.md needs the new numbers at the main merge); and /official with a City Ops tasks list, the tasks on its map, and a City Ops link. Fixtures only. Its calls, adopted: `/crew` without a room opens `demo`; chapter 4 uses chapter 2's layout instead of a staged view; chapter 4 asks for the memory before City Ops opens, so the plan card is there. Open: the photo card's "sample photo" label misses crew photos served from /api/crew/photo (the lead fixes it after the merges). Reviewer pass started.
 - **O-26** (16:50 IST). OPS-UI merged into `ops` (83130c0) after the reviewer's MERGE. On the merged build: /ops at both sizes, edit to 5 with the counted 4, approve and dispatch, the map sheet, Hindi and the city read-only view all work; /official and /memory are unchanged without tasks, and the chat's "Call 112" button renders. The lead fixed the reviewer's low findings itself (2a0a032): the voice stops when City Ops unmounts (the tour swaps it for the crew); the missing-photo class is renamed, so /official's placeholder keeps its look; crew photos served by /api/crew/photo get the "sample photo" label from their "(sample photo)" text; the fixture simulation dispatches each task only once.
+- **O-27** (17:05 IST). OPS-API merged into `ops` (49bc348) after the reviewer's MERGE.
+  - The citizen's turn is unchanged in speed: pin 2.1 s, reply 2.4 to 2.9 s.
+  - O5's fixed 112 reply takes 0 ms, with no AI, and the pin stays off /api/map.
+  - Three opens at the same moment post one brief; the city room gets 403.
+  - The chief follows the contract and is bounded in time (5 rounds, 280 s).
+  - Follow-ups went back to the builder on `ops-api-fix`:
+    1. O1's first open after a reset waited 14.5 s for the plan's AI wording. The plan card and the brief's voice must not wait for it.
+    2. An emergency with no place speaks the 112 line first.
+    3. No `pin` event for an emergency in the citizen's own turn, so the tour never draws one.
+    4. Routing inside the turn's try.
