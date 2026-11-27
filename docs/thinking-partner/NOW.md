@@ -2,7 +2,13 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 27 Nov 2026, 04:02 IST, night run complete; morning: B4 part B with the founder
+Updated: 27 Nov 2026, 11:56 IST, B6 polish round, wave A running
+
+## B6 polish round (27 Nov, from 11:56 IST; docs/briefs/B6-polish-round.md)
+
+- The freeze is lifted for this round; it ends with a full gate 3 and the tag `polish-freeze`. Previews keep their own spend ledger so testing never touches the live app's cap (DECISIONS 83).
+- **Wave A, running:** J1 (an agent reads README, form, deck and video as the AI evaluator would, scores them and lists the ten weakest lines), J2 (three looks for the tour's first screen and the map with its chat: A "Dusk over Indore", B "Civic daylight", C "Marigold bazaar"; the founder picks, else the recommendation), J3 (about 60 hard cases, typed and voice, first run on a preview), J4 (the Demo Day script, twenty judge questions, a one-page leave-behind PDF), J6 (the 3D flair round's B5 check on a preview). **J5 done** (screenshots out of git, CHECKLIST current; DECISIONS 84).
+- **Next:** wave B (J1 fixes, J2 apply, J3 fixes), then wave C (gate 3, `polish-freeze`, J7 re-shoot).
 
 ## Morning summary
 
