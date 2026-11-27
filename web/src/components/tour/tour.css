@@ -398,6 +398,7 @@
 .cm-lessons li { font-size: 14px; line-height: 1.45; padding-left: 14px; position: relative; }
 .cm-lessons li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); }
 .cm-honest { font-size: 12.5px; line-height: 1.45; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--line); }
+.chief-memo.cm-fail { display: block; padding: 10px 14px; border: 0; box-shadow: var(--shadow-bar); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 @media (max-width: 767px) {
   .sb-link { font-size: 14px; }

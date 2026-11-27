@@ -19,7 +19,7 @@ import {
   firstImage, FOOD_COURT, FRESH, isMock, joinsFoodCourt, loadTour, loadTourMap, makeRun, mockCloseFoodCourt, OPS_LINE,
   resetSandbox, sandboxRoom, saveTour, tourSend, TOUR_SUGGESTIONS, VENUE, watchPlan, type NoteRun, type TourState,
 } from '../lib/tour'
-import { agentName, getOpsState, opsAct, opsTurn, SAMPLE_PHOTOS } from '../lib/ops'
+import { agentName, getOpsState, opsAct, opsTurn, resetOpsSim, SAMPLE_PHOTOS } from '../lib/ops'
 import { getMemory } from '../lib/memory'
 import { CHAPTERS, Restart, Route, TourCard, type NavProps } from '../components/tour/Card'
 import { Feed, MergeCount } from '../components/tour/Merge'
@@ -134,6 +134,9 @@ export default function TourPage() {
     abort.current?.abort()
     stopAll()
     saveChat(room, user, [])
+    // On fixtures, City Ops' local simulation starts fresh too (live, the sandbox's reset clears it on the server; the
+    // simulation is never used there, so this is harmless).
+    resetOpsSim()
     setSt({ ...FRESH })
     setExtra([])
     setCh2Note(null)
@@ -510,10 +513,13 @@ export default function TourPage() {
     },
     {
       id: 'approve', title: 'Approve the plan, with one edit.', done: acked,
-      detail: approved
-        ? <p className="wait">Approved. The agents are taking their tasks</p>
-        : <p>Hold the mic in City Ops and say it, or tap it here. The chief edits the plan, approves it and dispatches the tasks.</p>,
-      action: approved ? undefined : (
+      // The buttons stay until the plan is dispatched, so a dispatch that failed after the approval can be retried.
+      detail: dispatched
+        ? <p className="wait">Dispatched. The agents are taking their tasks</p>
+        : approved
+          ? <p>Approved, but not dispatched yet. Say it again, or tap: the plan goes out to the agents.</p>
+          : <p>Hold the mic in City Ops and say it, or tap it here. The chief edits the plan, approves it and dispatches the tasks.</p>,
+      action: dispatched ? undefined : (
         <>
           <button type="button" className="btn primary os-say" onClick={() => void sendLine()} disabled={opsBusy}>
             <Icon name="mic" size={17} /><span>“{OPS_LINE}”</span>

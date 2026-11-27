@@ -77,8 +77,10 @@ export function ChiefMemo({ room }: { room: string }) {
       try {
         let { data } = await getOpsState(room)
         if (!data.opened || !data.group.some((m) => m.part === 'plan')) {
-          await openOps(room, 'en', false, () => {})
+          let failed: string | undefined
+          await openOps(room, 'en', false, (e) => { if (e.type === 'error') failed = e.message })
           data = (await getOpsState(room)).data
+          if (failed && !data.group.some((m) => m.part === 'plan' || m.part === 'lessons')) throw new Error(failed)
         }
         if (live) setS(data)
       } catch (e) {
@@ -101,6 +103,17 @@ export function ChiefMemo({ room }: { room: string }) {
     return { planHead, tasks, lessonsHead: head ?? 'Two lessons from stored reports:', lessons: (head ? ls.slice(1) : ls).map(bullet) }
   }, [s])
 
+  // A failure, or a room where City Ops has posted no plan or lessons: one plain line, never an empty card.
+  const empty = memo && !memo.tasks.length && !memo.lessons.length
+  if (error || empty) {
+    return (
+      <p className="chief-memo cm-fail tc-note error" role="alert">
+        {error ? `City Ops did not answer (${error}), so the chief’s plan and lessons cannot be shown. Next carries on.`
+          : 'City Ops has not posted a plan or lessons in this sandbox yet. Next carries on.'}
+      </p>
+    )
+  }
+
   return (
     <section className="chief-memo" aria-labelledby="cm-h">
       <header className="cm-head" style={{ ['--agent' as string]: CHIEF.color }}>
@@ -112,8 +125,7 @@ export function ChiefMemo({ room }: { room: string }) {
           <h2 id="cm-h">The chief’s plan and lessons</h2>
         </div>
       </header>
-      {error && <p className="tc-note error" role="alert">City Ops did not answer ({error}). Skip carries on.</p>}
-      {!memo && !error && <p className="wait">Reading City Ops</p>}
+      {!memo && <p className="wait">Reading City Ops</p>}
       {memo && (
         <>
           {memo.planHead && <p className="cm-sub">{memo.planHead}</p>}

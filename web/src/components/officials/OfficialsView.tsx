@@ -224,8 +224,8 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
             {roNote}
             {ask}
             {plan}
-            {opsTasks}
             {queue}
+            {opsTasks}
             <SourceNote source={source} />
           </div>
           <div className="ov-mapwrap">
@@ -251,8 +251,8 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
             {roNote}
             {plan}
             {ask}
-            {opsTasks}
             {queue}
+            {opsTasks}
             <SourceNote source={source} />
           </div>
         </>
