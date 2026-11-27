@@ -2,14 +2,16 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 28 Nov 2026, 01:15 IST, B7 City Ops merged into main; the full gate runs on production
+Updated: 28 Nov 2026, 02:00 IST, B7 merged, the full gate passes on production, tagged `ops-freeze`; waiting for the founder's refinements
 
 ## B7 City Ops: merged (28 Nov)
 
 - **Merged** (DECISIONS 95 to 129, BRIEF 16): City Ops in `/ops` (the chief and the department agents in a chat; brief, counted plan and lessons unasked; approve or edit by voice), the crew in `/crew` (Done with a photo, an AI photo check before a pin closes), emergencies officials-only (a fixed "call 112" reply with a tap-to-call button), tour chapter 4 as City Ops, chapter 5 with the chief's plan and lessons, /official with the tasks, /presenter step 3 the auto crew. Gate O passed on the ops preview (docs/verify/gateO-20261128.md); the main reviewer said merge.
 - **Folded:** docs/ops/DEMO-O.md into DEMO.md (lines O1 to O7; lines 5 to 7 now on `/official`), docs/ops/LOG.md into DECISIONS 95 to 128 (both files now point there).
 - **On production:** every page answers, the auto crew is off, today's AI spend started at 0 (the day is the IST date).
-- **Running:** the full gate on production (G1 to G3, lines 1 to 14, O1 to O7, both sizes, with voice; stops at 2 USD of Anthropic today). Then the tag `ops-freeze`.
+- **Gate on production: PASS** (docs/verify/gate-ops-prod-20261128-0130.md, DECISIONS 130): G1 to G3, lines 1 to 14 and O1 to O7 at both sizes with voice, 67 of 67 and 75 of 75 checks; spend 0.57 of 3 USD Anthropic and 0.14 of 1 USD ElevenLabs; `city` untouched, the auto crew off, `demo` back to its seed. Phone first spoken word 5.25 to 5.40 s, at the edge of "about 5 s". Not verifiable headless: the "Hear the brief" button when a real Chrome blocks autoplay.
+- **Tagged `ops-freeze`** (411016e): from here only fixes and the founder's refinements, each re-walked on production for the lines it touches.
+- **Next:** the founder's refinements; then the deliverables pass (README, deck, video, leave-behind, DEMO-DAY.md chapter 4) with City Ops and look A; then B4 part B with the founder (Meta, the WhatsApp clip, uploads, repo public, the form).
 - **Noted for the founder's refinements:** each judge's tour chapter 4 now spends on production (the chief, two photo checks, the brief's voice) from the same daily caps as the stage demo; the auto-crew toggle is global and shared with previews (checked Off after each merge).
 - **Left for the deliverables pass:** docs/DEMO-DAY.md's chapter 4 script, the README, the deck, the video and the leave-behind (none describe City Ops or look A yet).
 
