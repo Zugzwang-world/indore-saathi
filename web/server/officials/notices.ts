@@ -24,7 +24,14 @@ export function noticeText(kind: Kind, a: NoticeAction, lang: NoticeLang): strin
     return NOTICES.assigned[lang].replace('{team}', team)
   }
   const note = a.note?.trim()
-  return note ? NOTICES.closed_with_note[lang].replace('{note}', note) : NOTICES.closed[lang]
+  if (!note) return NOTICES.closed[lang]
+  return NOTICES.closed_with_note[lang].replace('{note}', lang === 'hi' ? (KNOWN_NOTES_HI[note] ?? note) : note)
+}
+
+/** Notes the server itself writes on a close, in Hindi for Hindi and Hinglish reporters (B7: the crew's verified
+ *  photo closes the pin with "Verified by photo check"). An official's own note is passed on as written. */
+const KNOWN_NOTES_HI: Record<string, string> = {
+  'Verified by photo check': 'फ़ोटो जाँच से पुष्टि हुई',
 }
 
 /** Append one message to a citizen's thread, by compare-and-set when the thread exists. */
