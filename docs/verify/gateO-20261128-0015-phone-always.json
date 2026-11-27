@@ -1,0 +1,83 @@
+{
+ "url": "https://indore-saathi-git-ops-hrizzup.vercel.app",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "always",
+ "started": "2026-11-27T18:36:37.735Z",
+ "checks": [
+  {
+   "line": "Hindi",
+   "id": "/ops in Hindi: the screen's words and the chief's cards switch (brief, plan, lessons, buttons); \"simulated\" stays English",
+   "status": "pass",
+   "detail": {
+    "devanagari_words": 153,
+    "sample": "स मुख्य सहायक और एजेंट हिंदी स सफ़ाई महिला सुरक्षा ट्रैफ़िक आपातकाल सड़क जल स्ट्रीटलाइट आयोजन टीम आज मुख्य सहायक ब्रीफ़ अभी के सबसे ज़रूरी रेडिसन चौराहा रेडिसन चौराहे पर रोड बीच में टूटी हुई है गाड़िय",
+    "approve_label": true,
+    "still_english": 0
+   }
+  },
+  {
+   "line": "Hindi",
+   "id": "/crew in Hindi: the task card and the buttons are in Hindi; \"simulated\" stays English",
+   "status": "pass",
+   "detail": {
+    "devanagari_words": 20,
+    "quick": "",
+    "sample": "आज दल के नाम simulated हैं। अभी कोई काम नहीं। City Ops से सफ़ाई को काम मिलते ही यहाँ जगह के साथ दिखेगा।"
+   }
+  },
+  {
+   "line": "12",
+   "id": "/ shows a \"Talk to Saathi\" button, no QR card",
+   "status": "pass",
+   "detail": {
+    "qrVisible": false,
+    "ctaVisible": true
+   }
+  },
+  {
+   "line": "12",
+   "id": "the phone button opens /chat",
+   "status": "pass",
+   "detail": "https://indore-saathi-git-ops-hrizzup.vercel.app/chat"
+  },
+  {
+   "line": "13",
+   "id": "/presenter: one tap resets the demo room; the map shows only the seeded pins afterwards",
+   "status": "fail",
+   "detail": {
+    "live_pins_before": 0,
+    "after": 0,
+    "six_s_later": 0,
+    "live_markers_on_map": 0,
+    "header": "35 pins from 58 reports, 29 still open",
+    "reset": "Reset at 00:07: 52 pins from 126 reports, all simulated.",
+    "ops_tasks_after": 0,
+    "opened_after": false,
+    "auto_crew_setting": "Off"
+   }
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:hi-ops": "none",
+  "overflow:hi-crew": "none",
+  "overflow:home": "none",
+  "overflow:presenter": "none"
+ },
+ "spend_before": {
+  "anthropic": 0.2119,
+  "elevenlabs": 0.0724
+ },
+ "hi_ops_text": "स City Ops मुख्य सहायक और 8 एजेंट EN हिंदी स City Ops सफ़ाई महिला सुरक्षा ट्रैफ़िक आपातकाल सड़क जल स्ट्रीटलाइट आयोजन टीम आज मुख्य सहायक ब्रीफ़ अभी के सबसे ज़रूरी 3: 1. रेडिसन चौराहा: रेडिसन चौराहे पर रोड बीच में टूटी हुई है, गाड़ियाँ धीमी चल रही हैं (2 रिपोर्ट)। 2. भँवरकुआँ चौराहा: पानी की समस्या (2 रिपोर्ट)। 3. सुपर कॉरिडोर: सुरक्षा की चिंता (1 रिपोर्ट)। चल रहा है 12:06 am योजना, पिछली रिपोर्टों से गिनकर TiE Global Summit 2026 Demo Day (simulated data) की योजना, Indore Startup Night (simulated) की रिपोर्टों से गिनकर: सफ़ाई बीसीसी फूड कोर्ट पर 4 अतिरिक्त सफ़ाईकर्मी 22:00 से 4 सफ़ाईकर्मी बदलें महिला सुरक्षा स्ट्रीटलाइट बीसीसी पार्किंग रोड पर लाइटों की जाँच, और 1 गश्ती दल 21:00 से 1 गश्ती दल बदलें ट्रैफ़िक बीसीसी गेट 2 पर 2 स्वयंसेवक 18:00 से 2 स्वयंसेवक बदलें मंज़ूर करें और भेजें 12:06 am सबक, पिछली रिपोर्टों से गिनकर पिछली रिपोर्टों से दो सबक: • पलासिया चौराहा पर सड़क: पिछले 7 दिनों में से 3 दिन रिपोर्टें आईं। • बीसीसी पार्किंग रोड पर सुरक्षा की रिपोर्टें 21:00 बजे सबसे ज़्यादा आती हैं। 12:06 am ऐसे बोलकर देखें Plan approve karo, par 5 safai karmi bhejo Pehle police bhejo BCC पर अभी क्या खुला है? दबाकर बोलें",
+ "spend_after": {
+  "anthropic": 0.2277,
+  "elevenlabs": 0.0823
+ },
+ "finished": "2026-11-27T18:37:32.129Z"
+}

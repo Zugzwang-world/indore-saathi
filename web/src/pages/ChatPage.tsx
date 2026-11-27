@@ -227,6 +227,20 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     const el = listRef.current
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
   }, [items.length, working, tailKey])
+  // While the reader is at the bottom, stay there as the last line keeps growing after that scroll (its voice, a photo
+  // loading, the "Call 112" button: gate O found the button 26 px under the composer). Scrolling up stops it.
+  useEffect(() => {
+    const el = listRef.current
+    if (!el || typeof MutationObserver === 'undefined') return
+    let stick = true
+    const onScroll = () => { stick = el.scrollHeight - el.scrollTop - el.clientHeight < 120 }
+    const keep = () => { if (stick) el.scrollTop = el.scrollHeight }
+    const mo = new MutationObserver(keep)
+    mo.observe(el, { childList: true, subtree: true, characterData: true })
+    el.addEventListener('scroll', onScroll, { passive: true })
+    el.addEventListener('load', keep, true)
+    return () => { mo.disconnect(); el.removeEventListener('scroll', onScroll); el.removeEventListener('load', keep, true) }
+  }, [])
 
   // Notices from officials (and the whole thread, the first time, when this browser has none of it).
   useEffect(() => {
