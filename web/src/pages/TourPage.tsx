@@ -733,7 +733,9 @@ export default function TourPage() {
   }
   const hood = chapter === 6 && !phone ? hoodTurn(st) : null
   /** Chapter 4's pin: the one the sanitation task acts on, else the judge's food-court pin, else the watch's. */
-  const pin4Id = san?.pin_id ?? (joinsFoodCourt(judgePin) ? judgePin?.id : watchPin?.id)
+  // (On fixtures the sample task points at the officials' fixture pin, which is not on the tour's map.)
+  const food4Id = joinsFoodCourt(judgePin) ? judgePin?.id : watchPin?.id
+  const pin4Id = isMock() ? food4Id : san?.pin_id ?? food4Id
   const focusPinId = chapter === 3 ? (watchPin?.id ?? (joinsFoodCourt(judgePin) ? judgePin?.id : null))
     : chapter === 2 ? judgePin?.id : chapter === 4 ? pin4Id ?? null : null
   const crewSuggest = crewAgent !== 'sanitation' || verified ? undefined : rejected ? 'cleared' as const : 'overflowing' as const
