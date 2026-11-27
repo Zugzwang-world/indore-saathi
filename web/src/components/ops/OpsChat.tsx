@@ -176,7 +176,7 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
         .catch(() => { /* the poll still shows what is there */ })
         .finally(() => { if (alive) { setWorking((w) => (w === tr(uiRef.current, 'opening') ? null : w)); void refresh.current() } })
     }
-    return () => { alive = false; stop() }
+    return () => { alive = false; stop(); stopAll() }
   }, [room, autoOpen, readOnly, onEvent])
 
   // Hand every state to the page; drop streamed messages once the server has them; count what the crew chats held.

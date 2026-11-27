@@ -291,7 +291,7 @@ export function TaskCard({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
 export function PhotoCard({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
   const { lang } = ctx
   const [broken, setBroken] = useState(false)
-  const sample = isSamplePhoto(m.photo_url)
+  const sample = isSamplePhoto(m.photo_url) || /\(sample photo\)/i.test(m.text)
   const v = m.verdict
   return (
     <div className={`oc-card oc-photo${v ? ` v-${v.result}` : ''}`}>
@@ -300,7 +300,7 @@ export function PhotoCard({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
           <a href={m.photo_url} target="_blank" rel="noopener" aria-label={tr(lang, 'openPhoto')}>
             <img src={m.photo_url} alt={sample ? 'Sample photo sent by the crew' : 'Photo sent by the crew'} loading="lazy" onError={() => setBroken(true)} />
           </a>
-        ) : <span className="ph-missing">{tr(lang, 'photoMissing')}</span>}
+        ) : <span className="oc-ph-missing">{tr(lang, 'photoMissing')}</span>}
         {sample && <figcaption className="ph-sample">sample photo</figcaption>}
       </figure>
       {m.text && <p className="ph-text" lang={isHi(m, lang) ? 'hi' : undefined}>{txt(m, lang)}</p>}

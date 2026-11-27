@@ -56,6 +56,7 @@ function simAct(req: OpsActRequest): OpsActResponse {
     const now = new Date().toISOString()
     prop.status = req.action === 'approve' ? 'approved' : 'dispatched'
     for (const t of [...tasks].sort((a, b) => a.order - b.order)) {
+      if (t.status !== 'proposed' && t.status !== 'approved') continue
       t.status = req.action === 'approve' ? 'approved' : 'dispatched'
       t.approved_at ??= now
       if (req.action === 'dispatch') {
