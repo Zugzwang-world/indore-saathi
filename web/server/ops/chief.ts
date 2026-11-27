@@ -207,6 +207,15 @@ interface Call {
   summary: string
 }
 
+/** Commands an official gives in Hinglish ("Pehle police bhejo", "5 sweepers kar do") carry few of the chat's Hinglish
+ *  words, so the chief's guess also knows these. */
+const HINGLISH_CMD = /\b(pehle|pahle|bhejo|bhej|bhejiye|karo|kar do|kardo|kijiye|banao|badhao|hatao|dekho|batao|bataiye|kitne|kitna|abhi|turant|wala|wali|aur|sab|theek|thik|haan|nahi|mat)\b/i
+function officialLang(text: string, sttLang: string | null): Lang {
+  const g = guessLang(text, sttLang)
+  return g === 'en' && HINGLISH_CMD.test(text) ? 'hinglish' : g
+}
+const LANG_NAME: Record<Lang, string> = { hi: 'Hindi, in Devanagari', hinglish: 'Hinglish, Hindi in Roman letters', en: 'English' }
+
 const textOf = (content: Anthropic.Beta.BetaContentBlock[]) =>
   content
     .map((b) => (b.type === 'text' ? b.text : ''))
@@ -296,7 +305,7 @@ export async function runChief(i: ChiefInput, emit: (e: OpsEvent) => void): Prom
       }
     }
     text = scrub(text).text
-    const saidLang: Lang = guessLang(text, sttLang)
+    const saidLang: Lang = officialLang(text, sttLang)
     // The official's own language for the reply; the agents' lines follow the UI's choice (Hindi when he spoke Hindi).
     const linesLang: Lang = i.lang === 'hi' || saidLang === 'hi' ? 'hi' : 'en'
     const hi = saidLang === 'hi'
@@ -357,7 +366,7 @@ export async function runChief(i: ChiefInput, emit: (e: OpsEvent) => void): Prom
       const messages: Msg[] = [
         {
           role: 'user',
-          content: `The City Ops proposals and tasks right now (from get_tasks, counted in code):\n${JSON.stringify(context)}\n\nThe official ${isAudio ? 'said (voice, transcribed)' : 'typed'}: ${text}`,
+          content: `The City Ops proposals and tasks right now (from get_tasks, counted in code):\n${JSON.stringify(context)}\n\nThe official ${isAudio ? 'said (voice, transcribed)' : 'typed'}: ${text}\n\n(Reply in ${LANG_NAME[saidLang]}.)`,
         },
       ]
       let retried = false
