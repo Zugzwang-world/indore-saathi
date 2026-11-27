@@ -187,7 +187,8 @@
 .pin-popup .maplibregl-popup-content {
   padding: 14px 16px 12px; border-radius: 16px;
   background: var(--surface); color: var(--fg); border: 1px solid var(--line);
-  box-shadow: var(--shadow-card); font-family: var(--font-text);
+  /* A small shadow: the card's large one fell on its own pin and greyed the live drop and its caption. */
+  box-shadow: var(--shadow-lift); font-family: var(--font-text);
 }
 .pin-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
 .pin-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
