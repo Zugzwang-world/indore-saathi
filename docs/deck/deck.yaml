@@ -19,7 +19,7 @@ slides:
   # 1. Team Name, Problem Statement, Team Leader Name
   - base: 1
     fields:
-      "Google Shape;55;p13": "Team Name : Indore 2036"
+      "Google Shape;55;p13": "Team Name : Indore Saathi"
       "Google Shape;57;p13": "{{#TEAM_LEADER}}Team Leader Name : {{TEAM_LEADER}}{{/TEAM_LEADER}}"
       "Google Shape;56;p13": "Problem Statement : Indore's complaints sit in private chats: no shared map"
     images:
