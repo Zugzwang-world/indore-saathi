@@ -1,6 +1,6 @@
 // POST /api/crew/auto { on } → { auto_crew } (B7): the /presenter's auto-crew toggle (labelled simulated). It writes
-// `_config/auto_crew`, which is global, so the toggle reaches every room's next dispatch (the city room is never
-// auto-run). GET answers the current value.
+// `_config/auto_crew`, which is global, but the auto crew acts only in `demo` and `bench-*` rooms (never `city` or a
+// judge's `t-*` tour room). GET answers the current value.
 import { getAutoCrew, setAutoCrew } from '../../server/ops/store.js'
 import { bad, errText, json, preflight } from '../../server/util.js'
 
