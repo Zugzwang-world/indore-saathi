@@ -69,18 +69,22 @@ const BUILDINGS_3D = {
     'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
     'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 0],
     'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 0], 0, M.building, 30, M.minor, 90, M.major],
-    'fill-extrusion-opacity': 0.92,
+    // Opaque: see-through extrusions cost about a third of the frames in the fly-over (software rendering, 27 Nov).
+    'fill-extrusion-opacity': 1,
   },
 } as LayerSpecification
 
 /** MapOptions.transformStyle: positron in, the dusk city out. */
 export function duskStyle(_prev: StyleSpecification | undefined, next: StyleSpecification): StyleSpecification {
   const layers: LayerSpecification[] = []
+  const raised = 'openmaptiles' in next.sources
   for (const l of next.layers) {
-    const r = repaint(l)
+    let r = repaint(l)
     if (!r) continue
+    // Where the raised buildings draw (zoom 13 up), the flat ones under them only cost frames: they stop at 13.
+    if (raised && l.id === 'building') r = { ...r, maxzoom: 13 } as LayerSpecification
     layers.push(r)
-    if (l.id === 'building' && 'openmaptiles' in next.sources) layers.push(BUILDINGS_3D)
+    if (raised && l.id === 'building') layers.push(BUILDINGS_3D)
   }
   return { ...next, layers }
 }
