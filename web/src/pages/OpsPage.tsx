@@ -82,7 +82,7 @@ export default function OpsPage() {
     if (!spotKey) return undefined
     const pts = spotKey.split(';').map((p) => p.split(',').map(Number))
     const lats = pts.map((p) => p[0]), lons = pts.map((p) => p[1])
-    const pad = 0.0035
+    const pad = 0.005
     return [[Math.min(...lons) - pad, Math.min(...lats) - pad], [Math.max(...lons) + pad, Math.max(...lats) + pad]]
   }, [spotKey])
   const live = tasks.filter((t) => t.status !== 'proposed' && t.status !== 'closed').length

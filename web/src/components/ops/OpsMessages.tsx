@@ -109,7 +109,7 @@ function TextBubble({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
   const src = ctx.audio[m.id] ?? m.audio_url
   return (
     <div className={`bubble saathi oc-bubble${m.part ? ` part-${m.part}` : ''}`}>
-      {kicker && <p className="oc-kicker">{m.part === 'flag' && <Icon name="close" size={13} />}{kicker}</p>}
+      {kicker && <p className="oc-kicker" lang={lang === 'hi' ? 'hi' : undefined}>{m.part === 'flag' && <Icon name="close" size={13} />}{kicker}</p>}
       {m.type === 'voice' && <VoiceLine id={m.id} ctx={ctx} />}
       <p className={`oc-text${m.type === 'voice' ? ' heard' : ''}`} lang={isHi(m, lang) ? 'hi' : undefined}>{txt(m, lang)}</p>
       {m.type === 'photo' || !src ? null : <PlayButton id={m.id} src={src} ctx={ctx} brief={m.part === 'brief'} />}
@@ -167,7 +167,7 @@ function ProposalCard({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
   const editable = Boolean(p) && p!.status === 'proposed' && !ctx.readOnly
   return (
     <div className={`oc-card oc-prop${p?.urgent ? ' urgent' : ''}`} role="group" aria-label={title}>
-      <p className="oc-kicker">{tr(lang, 'plan')}</p>
+      <p className="oc-kicker" lang={lang === 'hi' ? 'hi' : undefined}>{tr(lang, 'plan')}</p>
       <p className="op-title" lang={lang === 'hi' && p?.title_hi ? 'hi' : undefined}>{title}</p>
       {items.length > 0 ? (
         <ol className="op-items">

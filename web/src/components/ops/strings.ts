@@ -9,7 +9,7 @@ export const uiLang = (l?: Lang | string | null): UiLang => (l === 'hi' ? 'hi' :
 const S = {
   cityOps: { en: 'City Ops', hi: 'City Ops' },
   groupSub: { en: 'The chief and {n} agents', hi: 'मुख्य सहायक और {n} एजेंट' },
-  crewSub: { en: 'Crew', hi: 'दल' },
+  crewSub: { en: 'With its crew', hi: 'अपने दल के साथ' },
   today: { en: 'Today', hi: 'आज' },
   you: { en: 'You', hi: 'आप' },
   crew: { en: 'crew', hi: 'दल' },

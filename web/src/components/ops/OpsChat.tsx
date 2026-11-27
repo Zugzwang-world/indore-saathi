@@ -15,7 +15,7 @@ import { pollVisible } from '../../lib/poll'
 import { Link, withRoom } from '../../lib/router'
 import { fileNameFor, useRecorder } from '../../pages/ChatPage'
 import { Icon, Mark } from '../bits'
-import { Avatar, CrewName, whoName } from './bits'
+import { Avatar, whoName } from './bits'
 import { MessageList, type MsgCtx } from './OpsMessages'
 import { OPS_SUGGESTIONS, tr, uiLang, type UiLang } from './strings'
 import './opschat.css'
@@ -348,7 +348,7 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
             <Avatar who={agent.id} size={38} />
             <div className="ch-title">
               <b>{whoName(agent.id, ui)}</b>
-              <span>{tr(ui, 'crewSub')}{agent.crew[0] ? ': ' : ''}{agent.crew[0] && <CrewName name={agent.crew[0].name} />}</span>
+              <span>{tr(ui, 'crewSub')}</span>
             </div>
           </>
         ) : (
