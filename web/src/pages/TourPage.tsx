@@ -248,7 +248,10 @@ export default function TourPage() {
     return mine.find((t) => t.source === 'plan') ?? mine[0]
   }, [ops])
   const agentsIn = useMemo(() => [...new Set((ops?.group ?? []).map((m) => m.from).filter(isAgent))], [ops])
-  const briefIn = Boolean(ops?.group.some((m) => m.part === 'brief'))
+  // The unasked posts arrive one by one: the step is done (and approving opens) only once the plan card is in, so the
+  // chief never hears "approve" before there is a plan (seen live: "There is no plan waiting for approval").
+  const planIn = Boolean(ops?.group.some((m) => m.part === 'plan'))
+  const briefIn = Boolean(ops?.group.some((m) => m.part === 'brief')) && planIn
   const approved = Boolean(san && san.status !== 'proposed')
   const dispatched = Boolean(san && san.status !== 'proposed' && san.status !== 'approved')
   const acked = dispatched && agentsIn.length > 0
@@ -521,10 +524,10 @@ export default function TourPage() {
           : <p>Hold the mic in City Ops and say it, or tap it here. The chief edits the plan, approves it and dispatches the tasks.</p>,
       action: dispatched ? undefined : (
         <>
-          <button type="button" className="btn primary os-say" onClick={() => void sendLine()} disabled={opsBusy}>
+          <button type="button" className="btn primary os-say" onClick={() => void sendLine()} disabled={opsBusy || !planIn}>
             <Icon name="mic" size={17} /><span>“{OPS_LINE}”</span>
           </button>
-          <button type="button" className="tc-skip" onClick={() => void approveByTap()} disabled={opsBusy}>Or approve by tap</button>
+          <button type="button" className="tc-skip" onClick={() => void approveByTap()} disabled={opsBusy || !planIn}>Or approve by tap</button>
         </>
       ),
     },
