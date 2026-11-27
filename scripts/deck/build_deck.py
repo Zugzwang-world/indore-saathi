@@ -40,8 +40,13 @@ an empty one, stay as they are and are listed, so a number is never typed into t
 again.
 
 Optional content: text between {{#KEY}} and {{/KEY}} stays only when KEY has a value (the same rule as scripts/deck/fill.py,
-for example the real-voice results, REAL_N). A box, shape, flow, image or table row can carry `when: KEY` and is left out while KEY
-has no value; a table row is then written {when: REAL_N, cells: ["Real voices", "..."]} and a line {when: REAL_N, text: "..."}.
+for example the real-voice results, REAL_N); {{^KEY}} and {{/KEY}} is the opposite. A box, shape, flow, image or table row can
+carry `when: KEY` and is left out while KEY has no value; a table row is then written {when: REAL_N, cells: ["Real voices", "..."]}
+and a line {when: REAL_N, text: "..."}. A `fields:` entry whose text comes out empty is removed from the slide, so the team
+leader's line (a {{#TEAM_LEADER}} block) leaves no empty box until the name is in docs/deck/facts.json.
+
+--strict: exit 1, writing nothing, while any {{KEY}} is still without a value in the deck (a key inside a dropped block is not
+counted) or a picture is missing. Use it for the file that is submitted; without it the deck builds and lists what is missing.
 
 Free-form additions on any slide (all text goes through {{KEY}} filling; positions are inches from the slide's top left, the slide
 is 10 x 5.625 in; the organizers' footer bar starts at 5.5 in and their header ends at about 0.75 in):
@@ -88,7 +93,7 @@ TITLE = {PP_PLACEHOLDER.TITLE, PP_PLACEHOLDER.CENTER_TITLE}
 BODY = {PP_PLACEHOLDER.BODY, PP_PLACEHOLDER.OBJECT}
 PICTURE = {PP_PLACEHOLDER.PICTURE}
 KEY = re.compile(r"\{\{([A-Za-z0-9_]+)\}\}")
-BLOCK = re.compile(r"\{\{#([A-Za-z0-9_]+)\}\}(.*?)\{\{/\1\}\}", re.S)
+BLOCK = re.compile(r"\{\{([#^])([A-Za-z0-9_]+)\}\}(.*?)\{\{/\2\}\}", re.S)
 
 
 def die(msg: str, code: int = 1) -> None:
@@ -133,8 +138,8 @@ class Filler:
 
     def __call__(self, text: str) -> str:
         text = str(text)
-        while BLOCK.search(text):  # {{#KEY}}..{{/KEY}}: kept when KEY has a value, dropped when not; nested blocks next round
-            text = BLOCK.sub(lambda m: m.group(2) if self.has(m.group(1)) else "", text)
+        while BLOCK.search(text):  # {{#KEY}}..{{/KEY}}: kept when KEY has a value, dropped when not ({{^KEY}}: the reverse); nested next round
+            text = BLOCK.sub(lambda m: m.group(3) if self.has(m.group(2)) == (m.group(1) == "#") else "", text)
 
         def sub(m: re.Match) -> str:
             v = self.numbers.get(m.group(1))
@@ -410,7 +415,11 @@ def add_slide(prs: Presentation, spec: dict, fill: Filler, root: Path, examples:
         target = next((sh for sh in slide.shapes if sh.name == name and sh.has_text_frame), None)
         if target is None:
             die(f"fields: no text shape named {name!r} on this slide (see --list-layouts for the example slides' shape names)")
-        set_text_keep_format(target, fill(text))
+        filled = fill(text)
+        if filled.strip() == "":  # a field whose {{#KEY}} block is dropped leaves no empty box (and no label) behind
+            remove(target)
+        else:
+            set_text_keep_format(target, filled)
     used = set()
     phs = list(slide.placeholders)
     for ph in phs:
@@ -473,6 +482,7 @@ def main() -> None:
     ap.add_argument("--root", help="folder that image paths are relative to (default: the current folder)")
     ap.add_argument("--list-layouts", action="store_true", help="print the template's layouts and placeholders, then stop")
     ap.add_argument("--keep-template-slides", action="store_true", help="keep the template's example slides")
+    ap.add_argument("--strict", action="store_true", help="exit 1 while any {{KEY}} is without a value in the deck")
     a = ap.parse_args()
     template = Path(a.template)
     if not template.is_file():
@@ -502,6 +512,9 @@ def main() -> None:
         for sld in list(ids)[: len(examples)]:
             prs.part.drop_rel(sld.get(qn("r:id")))
             ids.remove(sld)
+    if a.strict and (fill.missing or missing_images):
+        left = sorted(fill.missing) + [f"image {m}" for m in missing_images]
+        die(f"--strict: nothing written; the deck is not ready for submission, still without a value or a file: {', '.join(left)}")
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(out))
