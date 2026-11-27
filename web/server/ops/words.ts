@@ -61,8 +61,8 @@ export function fixOne(s: string): string {
     .replace(/\b1 (report|task|thing|day|event)s\b/g, '1 $1')
 }
 
-/** " from 22:00" in English, " 22:00 से" in Hindi, or "". */
+/** " from 22:00" in English, " 22:00 बजे से" in Hindi, or "" when there is no time. */
 export function fromWords(from: string | undefined, lang: Lang | undefined): string {
   if (!from) return ''
-  return lineLang(lang) === 'hi' ? ` ${from} से` : ` from ${from}`
+  return lineLang(lang) === 'hi' ? ` ${from} बजे से` : ` from ${from}`
 }

@@ -14,7 +14,7 @@ import { computeLessons, lessonLines } from './lessons.js'
 import { chiefLine, listProposals, listTasks, markOpened, OPENED_KEY, opsMessage, postMessages } from './store.js'
 import { bilingual, proposePlan } from './tasks.js'
 import { speakLine } from './voice.js'
-import { pinPlace } from './words.js'
+import { fromWords, pinPlace } from './words.js'
 
 export interface OpenInput {
   room: string
@@ -76,7 +76,7 @@ export async function runOpen(i: OpenInput, emit: (e: OpsEvent) => void): Promis
           ...tasks.map((t) => {
             const item = t.plan_item !== undefined ? plan.items[t.plan_item] : undefined
             const what = l === 'hi' ? (t.what_hi ?? t.what_en) : t.what_en
-            const from = t.from_time ? (l === 'hi' ? ` ${t.from_time} से` : ` from ${t.from_time}`) : ''
+            const from = fromWords(t.from_time, l)
             const basis = item?.count !== undefined ? (l === 'hi' ? ` (${item.count} रिपोर्ट पर आधारित)` : ` (from ${item.count} reports)`) : ''
             return `• ${what}${from}${basis}`
           }),

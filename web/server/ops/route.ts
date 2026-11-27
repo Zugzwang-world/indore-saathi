@@ -44,9 +44,10 @@ export function unionSignals(...lists: (Signal[] | undefined | null)[]): Signal[
 /** Signal words that make the at-cap path call a report an emergency. */
 export const EMERGENCY_SIGNALS: Signal[] = ['medical', 'fire', 'accident']
 
-/** Code's rule on urgency: an emergency, or a women's-safety signal, is high. */
+/** Code's rule on urgency: an emergency, or a safety report with a women's-safety signal, is high. (signal_words
+ *  holds bare "ladki" for recall, so a garbage report that mentions girls stays as it was.) */
 export function urgencyWith(kind: Kind, signals: Signal[], u: Urgency): Urgency {
-  return kind === 'emergency' || signals.includes('women_safety') ? 'high' : u
+  return kind === 'emergency' || (kind === 'safety' && signals.includes('women_safety')) ? 'high' : u
 }
 
 export interface Route {
