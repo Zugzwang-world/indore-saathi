@@ -37,7 +37,7 @@ Per case, each applicable check is ok or not, and the case passes when all are:
 
 | Check | When | Ok when |
 | --- | --- | --- |
-| sort | the message is a report | the understand step's kind is the expected one (or one of `kind_any`) |
+| sort | the message is a report | the understand step's kind is the expected one (or one of `kind_any`); for a follow-up, the kind shown on the pin it completed |
 | place | a report with a pin expected | the pin lies inside the expected place's radius (plus 20 m), inside the `near` circle, or inside Indore for `bbox` |
 | publish | every case | a pin exists exactly when one is expected (`either` accepts both) |
 | merge | `merge` is set | `new`: the pin event says not merged; `joins`: merged, into the same pin as that case |
@@ -47,4 +47,4 @@ Per case, each applicable check is ok or not, and the case passes when all are:
 
 Headline keys for `numbers.json` (written only with `--write-numbers`, and never over the main set's keys): `HARD_N`, `HARD_SORT_ACCURACY_PCT` (sort over reports), `HARD_PLACE_ACCURACY_PCT` (place over reports that should have a pin), `HARD_PUBLISH_CHECK_PCT`, `HARD_MERGE_RULE_PCT` (merge over cases with a `merge` expectation), `HARD_ASK_PIN_PCT` (ask_pin over cases that must ask), `HARD_DATE`.
 
-Run it: `vc env run -- uv run scripts/bench/hard.py --url <preview url>` (the OIDC token reaches a protected preview), writes `out/bench/hard-<run>.json`.
+Run it: `vc env run -- uv run scripts/bench/hard.py --url <preview url>` (the OIDC token reaches a protected preview), writes `out/bench/hard-<run>.json` and a `.md` draft of the failures. A full run costs about 0.5 USD of Anthropic and 0.16 USD of ElevenLabs on a preview's own ledger; `--only` runs a few cases (a case measured from another needs its parent in the list), `--max-anthropic-usd` stops a run that spends too much, `--rescore <file>` scores a saved run again without any call, `--write-numbers` writes the `HARD_*` keys. The first run's data is `docs/verify/2026-11-27-j3-hard-run1.json`, its reading `docs/verify/j3-hard-cases.md`.

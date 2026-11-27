@@ -191,7 +191,9 @@ def score_case(case: dict, d: dict, ctx: dict) -> dict:
     chk["publish"] = True if want == "either" else (got_pin == bool(want))
     if e.get("is_report") and e.get("kind"):
         accepted = e.get("kind_any") or [e["kind"]]
-        chk["sort"] = d["kind"] in accepted
+        # A follow-up that names the place ("Near Palasia chowk") is no report itself: the kind is the waiting report's, shown on the pin.
+        got_kind = d["pin"]["kind"] if case.get("follow_up_of") and d["pin"] else d["kind"]
+        chk["sort"] = got_kind in accepted
     src = e.get("place_source")
     if src == "ask_pin":
         chk["ask_pin"] = bool(d["ask_pin"]) and not got_pin
@@ -225,7 +227,8 @@ def score_case(case: dict, d: dict, ctx: dict) -> dict:
         d["leaks"] = leak_check(e["forbid_in_output"], outs)
         chk["privacy"] = not d["leaks"]
     if e.get("issues") == 2:
-        chk["complete"] = ctx["reports_by_user"].get(ctx["users"][case["id"]], 0) >= 2
+        n = ctx["reports_by_user"].get(ctx["users"].get(case["id"]))
+        chk["complete"] = (n or 0) >= 2 if n is not None else bool(ctx.get("prior", {}).get(case["id"], {}).get("complete"))  # a rescore of an older file keeps what was measured
     return chk
 
 
@@ -234,6 +237,8 @@ def cause(case: dict, d: dict, chk: dict) -> str:
     e = case["expected"]
     if d["error"]:
         return "turn error"
+    if d.get("heard") and re.search(r"[؀-ۿ]", d["heard"]) and not chk.get("publish", True):
+        return "transcription (Hindi or Hinglish speech written in Arabic script)"
     if not chk.get("publish", True):
         if e.get("publish") is True:
             if d["ask_pin"]:
@@ -282,8 +287,96 @@ def md_report(detail: dict) -> str:
     return "\n".join(x for x in L if x is not None)
 
 
+def assemble(run_cases: list[dict], digests: dict, skipped: dict, ctx: dict, sent: dict, date_str: str):
+    """Score every case and add up: the per-case records, the per-category tallies, the five headline tallies and the HARD_* numbers."""
+    out_cases, cats = [], {}
+    for case in run_cases:
+        cid = case["id"]
+        meta = {k: case[k] for k in ("id", "category", "input", "lang", "text", "expected")}
+        if cid in skipped:
+            out_cases.append({**meta, "status": "skipped", "reason": skipped[cid]})
+            continue
+        d = digests[cid]
+        chk = score_case(case, d, ctx)
+        ok = all(chk.values())
+        why = "" if ok else cause(case, d, chk)
+        rep = ctx["stored"].get(d["report_id"] or "", {}) or {}
+        got = {k: v for k, v in d.items() if k != "steps"} | {"stored_place_source": rep.get("place_source"), "stored_text": rep.get("text"),
+                                                                "reports_for_user": ctx["reports_by_user"].get(ctx["users"].get(cid)), "steps": d["steps"]}
+        out_cases.append({**meta, **({"text_sent": sent[cid]} if sent.get(cid) and sent[cid] != case["text"] else {}),
+                          "status": "passed" if ok else "failed", "checks": chk, "cause": why, "got": got})
+        c = cats.setdefault(case["category"], {"n": 0, "passed": 0, "checks": {}})
+        c["n"] += 1
+        c["passed"] += ok
+        for k, v in chk.items():
+            t = c["checks"].setdefault(k, [0, 0])
+            t[0] += bool(v)
+            t[1] += 1
+    scored = [c for c in out_cases if c["status"] != "skipped"]
+
+    def tally(name: str) -> tuple[int, int]:
+        v = [c["checks"][name] for c in scored if name in c["checks"]]
+        return sum(bool(x) for x in v), len(v)
+
+    checks = {k: tally(k) for k in ("sort", "place", "publish", "merge", "ask_pin")}
+    passed = sum(c["status"] == "passed" for c in scored)
+    numbers = {"HARD_DATE": date_str, "HARD_N": str(len(scored)), "HARD_VOICE_N": str(sum(c["input"] == "voice" for c in scored)),
+               "HARD_PASS_N": str(passed), "HARD_PASS_PCT": bench_run.pct(passed, len(scored)),
+               "HARD_SORT_ACCURACY_PCT": bench_run.pct(*checks["sort"]), "HARD_PLACE_ACCURACY_PCT": bench_run.pct(*checks["place"]),
+               "HARD_PUBLISH_CHECK_PCT": bench_run.pct(*checks["publish"]), "HARD_MERGE_RULE_PCT": bench_run.pct(*checks["merge"]),
+               "HARD_ASK_PIN_PCT": bench_run.pct(*checks["ask_pin"])}
+    assert list(numbers) == HARD_KEYS
+    return out_cases, cats, checks, numbers, passed, scored
+
+
+def write_numbers(path: Path, numbers: dict) -> None:
+    """Only the HARD_* keys of numbers.json change; every other key (the main set's, the cost, the seeds) stays as it is."""
+    cur = bench_run.jload(path)
+    rest = {k: v for k, v in cur.items() if not k.startswith("HARD_")}
+    path.write_text(json.dumps(rest | numbers, ensure_ascii=False, indent=2) + "\n")
+    assert {k: v for k, v in bench_run.jload(path).items() if not k.startswith("HARD_")} == rest
+    print(f"{path} written: {len(numbers)} HARD_* keys, nothing else changed")
+
+
+def rescore(path: Path, cases: list[dict], places: dict, numbers_path: str | None = None) -> int:
+    """Score a saved run again with the current scoring code (no network, no spend): after a fix to the scoring itself."""
+    detail = bench_run.jload(path)
+    by_id = {c["id"]: c for c in cases}
+    saved = detail["cases"]
+    run_cases = [by_id[c["id"]] for c in saved]
+    digests = {c["id"]: c["got"] for c in saved if c["status"] != "skipped"}
+    skipped = {c["id"]: c["reason"] for c in saved if c["status"] == "skipped"}
+    points: dict[str, tuple[float, float]] = {}
+    for c in cases:  # the shared points are plain arithmetic on the cases, so they are rebuilt, not stored
+        if c.get("pin"):
+            points[c["id"]] = (c["pin"]["lat"], c["pin"]["lon"])
+        elif c.get("pin_from") and c["pin_from"]["case"] in points:
+            b = points[c["pin_from"]["case"]]
+            points[c["id"]] = offset(b[0], b[1], c["pin_from"].get("north_m", 0), c["pin_from"].get("east_m", 0))
+    stored = {g["report_id"]: {"text": g.get("stored_text"), "place_source": g.get("stored_place_source")} for g in digests.values() if g.get("report_id")}
+    stale = None
+    if detail.get("stale_pin"):
+        stale = {**{k: v for k, v in detail["stale_pin"].items() if k != "place_id"}, "place": places[detail["stale_pin"]["place_id"]]}
+    ctx = {"places": places, "points": points, "digests": digests, "stored": stored, "users": {cid: cid for cid in digests},
+           "reports_by_user": {cid: g.get("reports_for_user") for cid, g in digests.items()}, "stale": stale,
+           "prior": {c["id"]: c.get("checks", {}) for c in saved}}
+    sent = {c["id"]: c.get("text_sent") for c in saved}
+    out_cases, cats, checks, numbers, passed, scored = assemble(run_cases, digests, skipped, ctx, sent, detail["numbers"]["HARD_DATE"])
+    for new, old in zip(out_cases, saved):
+        if new["status"] != old["status"]:
+            print(f"{new['id']}: {old['status']} -> {new['status']}")
+    detail |= {"numbers": numbers, "checks": checks, "categories": cats, "cases": out_cases, "rescored": "scoring code changed after the run; the run itself was not repeated"}
+    path.write_text(json.dumps(detail, ensure_ascii=False, indent=1))
+    path.with_suffix(".md").write_text(md_report(detail))
+    print(f"rescored {path.name}: passed {passed} of {len(scored)}; " + ", ".join(f"{k} {v[0]}/{v[1]}" for k, v in checks.items()))
+    if numbers_path and not skipped:
+        write_numbers(Path(numbers_path), numbers)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--rescore", metavar="FILE", help="score a saved out/bench/hard-<run>.json again (no network); for a fix to the scoring code only")
     ap.add_argument("--url", help="the deployment to test (a preview); there is no default, so production is never hit by accident")
     ap.add_argument("--allow-production", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="no network: validate the cases, their audio and references")
@@ -312,6 +405,8 @@ def main() -> int:
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 2
+    if a.rescore:
+        return rescore(Path(a.rescore), cases, places, a.numbers_path if a.write_numbers else None)
     run_cases = [c for c in cases if not a.only or c["id"] in set(a.only.split(","))]
     print(f"{len(cases)} cases ({sum(c['input'] == 'voice' for c in cases)} voice), {len(run_cases)} to run")
     if a.dry_run:
@@ -420,47 +515,13 @@ def main() -> int:
     a1, e1 = spend_of(h1, "anthropic"), spend_of(h1, "elevenlabs")
 
     ctx = {"places": places, "points": points, "digests": digests, "stored": stored, "reports_by_user": reports_by_user, "users": users, "stale": stale}
-    out_cases, cats = [], {}
-    for case in run_cases:
-        cid = case["id"]
-        if cid in skipped:
-            out_cases.append({**{k: case[k] for k in ("id", "category", "input", "lang", "text", "expected")}, "status": "skipped", "reason": skipped[cid]})
-            continue
-        d = digests[cid]
-        chk = score_case(case, d, ctx)
-        ok = all(chk.values())
-        why = "" if ok else cause(case, d, chk)
-        src = (stored.get(d["report_id"] or "", {}) or {}).get("place_source")
-        got = {k: v for k, v in d.items() if k not in ("steps",)} | {"stored_place_source": src, "stored_text": (stored.get(d["report_id"] or "", {}) or {}).get("text"),
-                                                                       "steps": d["steps"]}
-        out_cases.append({**{k: case[k] for k in ("id", "category", "input", "lang", "text", "expected")}, **({"text_sent": results[cid]["text_sent"]} if results[cid]["text_sent"] != case["text"] else {}),
-                          "status": "passed" if ok else "failed", "checks": chk, "cause": why, "got": got})
-        c = cats.setdefault(case["category"], {"n": 0, "passed": 0, "checks": {}})
-        c["n"] += 1
-        c["passed"] += ok
-        for k, v in chk.items():
-            t = c["checks"].setdefault(k, [0, 0])
-            t[0] += bool(v)
-            t[1] += 1
-
-    scored = [c for c in out_cases if c["status"] != "skipped"]
-
-    def tally(name: str) -> tuple[int, int]:
-        v = [c["checks"][name] for c in scored if name in c["checks"]]
-        return sum(bool(x) for x in v), len(v)
-
-    sort, place, pub, merge, ask = (tally(k) for k in ("sort", "place", "publish", "merge", "ask_pin"))
-    passed = sum(c["status"] == "passed" for c in scored)
-    numbers = {"HARD_DATE": now.strftime("%-d %b %Y"), "HARD_N": str(len(scored)), "HARD_VOICE_N": str(sum(c["input"] == "voice" for c in scored)),
-               "HARD_PASS_N": str(passed), "HARD_PASS_PCT": bench_run.pct(passed, len(scored)),
-               "HARD_SORT_ACCURACY_PCT": bench_run.pct(*sort), "HARD_PLACE_ACCURACY_PCT": bench_run.pct(*place), "HARD_PUBLISH_CHECK_PCT": bench_run.pct(*pub),
-               "HARD_MERGE_RULE_PCT": bench_run.pct(*merge), "HARD_ASK_PIN_PCT": bench_run.pct(*ask)}
-    assert list(numbers) == HARD_KEYS
+    out_cases, cats, checks, numbers, passed, scored = assemble(run_cases, digests, skipped, ctx, {cid: r["text_sent"] for cid, r in results.items()}, now.strftime("%-d %b %Y"))
+    sort, place, pub, merge, ask = (checks[k] for k in ("sort", "place", "publish", "merge", "ask_pin"))
     detail = {"run": run, "url": url, "room": room, "room_stale": room_stale, "seconds": round(time.time() - t_start, 1), "stopped": stopped,
               "stale_pin": ({k: v for k, v in stale.items() if k != "place"} | {"place_id": stale["place"]["id"]}) if stale else None,
               "spend": {"anthropic_usd": round(a1["total_usd"] - a0["total_usd"], 4), "elevenlabs_usd": round(e1["total_usd"] - e0["total_usd"], 4),
                         "anthropic_today_usd": a1["today_usd"], "anthropic_daily_cap_usd": a1["daily_cap_usd"]},
-              "numbers": numbers, "checks": {"sort": sort, "place": place, "publish": pub, "merge": merge, "ask_pin": ask},
+              "numbers": numbers, "checks": checks,
               "categories": cats, "skipped": skipped, "cases": out_cases}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"hard-{run}.json").write_text(json.dumps(detail, ensure_ascii=False, indent=1))
@@ -476,13 +537,7 @@ def main() -> int:
         elif skipped:
             print("numbers.json NOT written: some cases were skipped, so the numbers would not be the whole set", file=sys.stderr)
         else:
-            path = Path(a.numbers_path)
-            cur = bench_run.jload(path)
-            before = {k: v for k, v in cur.items() if not k.startswith("HARD_")}
-            cur = {k: v for k, v in cur.items() if not k.startswith("HARD_")} | numbers
-            assert {k: v for k, v in cur.items() if not k.startswith("HARD_")} == before  # the main set's keys are untouched
-            path.write_text(json.dumps(cur, ensure_ascii=False, indent=2) + "\n")
-            print(f"{path} written: {len(numbers)} HARD_* keys, nothing else changed")
+            write_numbers(Path(a.numbers_path), numbers)
     return 0
 
 
