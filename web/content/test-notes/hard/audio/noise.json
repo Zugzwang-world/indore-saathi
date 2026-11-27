@@ -1,0 +1,44 @@
+{
+ "h01": {
+  "noise_mean_db": -34.3,
+  "snr_db": 10,
+  "speech_mean_db": -24.3,
+  "speech_s": 5.7,
+  "type": "traffic"
+ },
+ "h02": {
+  "noise_mean_db": -28.3,
+  "snr_db": 5,
+  "speech_mean_db": -23.3,
+  "speech_s": 5.7,
+  "type": "traffic"
+ },
+ "h03": {
+  "noise_mean_db": -33.7,
+  "snr_db": 10,
+  "speech_mean_db": -23.7,
+  "speech_s": 5.7,
+  "type": "crowd"
+ },
+ "h04": {
+  "noise_mean_db": -28.1,
+  "snr_db": 5,
+  "speech_mean_db": -23.1,
+  "speech_s": 5.8,
+  "type": "crowd"
+ },
+ "h05": {
+  "noise_mean_db": -24.1,
+  "snr_db": 0,
+  "speech_mean_db": -24.1,
+  "speech_s": 5.3,
+  "type": "traffic"
+ },
+ "h06": {
+  "noise_mean_db": -26.6,
+  "snr_db": 0,
+  "speech_mean_db": -26.6,
+  "speech_s": 5.3,
+  "type": "crowd"
+ }
+}
