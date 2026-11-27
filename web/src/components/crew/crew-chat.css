@@ -1,0 +1,123 @@
+/* CrewChat.tsx: the crew's chat with its department agent, at dusk (tokens in styles.css; the chat's bubbles, composer
+   and drawer come from pages/chat.css). The agent's own colour (agents.json) arrives as --agent; the task's kind as --k. */
+
+.cc { --agent: var(--accent); }
+.cc-head { gap: 11px; }
+.cc-avatar {
+  width: 42px; height: 42px; border-radius: 30%; flex: none; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--agent) 18%, var(--surface)); color: var(--agent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agent) 40%, transparent);
+}
+.cc-sim {
+  font-style: normal; margin-left: 4px; padding: 0 7px 1px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ring) 20%, transparent); color: var(--fg); font-size: 11px; font-weight: 700;
+}
+.cc-lang {
+  margin-left: auto; flex: none; display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+.cc-lang button {
+  min-height: 32px; min-width: 40px; padding: 0 10px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+  font: 800 12.5px/1 var(--font-text); color: var(--muted);
+}
+.cc-lang button[lang='hi'] { font-family: var(--font-hi); font-weight: 700; font-size: 13px; }
+.cc-lang button[aria-checked='true'] { background: var(--fg); color: var(--bg); }
+
+/* The task's status, kept in view while the thread scrolls. */
+.cc-strip {
+  flex: none; display: flex; align-items: center; gap: 9px; padding: 8px 16px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent); border-bottom: 1px solid var(--line);
+  font: 600 13px/1.3 var(--font-text);
+}
+.cc-strip-what { flex: 1; min-width: 0; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-strip b { flex: none; font-weight: 800; }
+.cc-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: currentColor; }
+.t-muted { color: var(--muted); }
+.t-accent { color: var(--accent); }
+.t-water { color: var(--kind-water); }
+.t-ok { color: var(--ok); }
+
+.cc-names { align-self: center; margin: -2px 0 2px; font: 600 12px/1.3 var(--font-text); color: var(--muted); }
+.cc-from { font: 800 12.5px/1.3 var(--font-text); color: var(--muted); margin-bottom: 2px; }
+.cc-from.agent { color: var(--agent); }
+.bubble.cc-agent { box-shadow: inset 3px 0 0 var(--agent); }
+.cc-voice { display: flex; align-items: center; gap: 6px; font: 700 13px/1.3 var(--font-text); color: var(--muted); }
+.cc-crew { flex-direction: column; align-items: flex-end; gap: 5px; }
+.note.cc-done { background: var(--ok-soft); color: var(--ok); }
+
+/* ---- The task card ---- */
+.cc-task {
+  width: min(100%, 318px); padding: 12px 14px 12px 16px; display: grid; gap: 4px;
+  background: var(--surface-2); border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--agent) 36%, transparent);
+  box-shadow: inset 4px 0 0 var(--agent), var(--shadow-bar);
+  animation: bubble-in var(--motion-fast) var(--motion-ease) both;
+}
+.cc-task-top { display: flex; align-items: center; gap: 8px; }
+.cc-task-kicker { font: 800 12.5px/1.2 var(--font-text); color: var(--agent); text-transform: none; }
+.cc-status {
+  margin-left: auto; padding: 3px 9px; border-radius: 99px; font: 800 12px/1.2 var(--font-text);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.cc-task-what { font: 800 17px/1.3 var(--font-display); margin-top: 3px; }
+.cc-task-place { display: flex; align-items: center; gap: 5px; font: 700 14px/1.3 var(--font-text); color: var(--fg); }
+.cc-task-place svg { color: var(--k); }
+.cc-task-meta { font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.cc-task-meta b { font: 900 16px/1 var(--font-display); color: var(--fg); font-variant-numeric: tabular-nums; margin-right: -4px; }
+.cc-edited { padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent2); font-weight: 700; font-size: 12px; }
+.cc-map { height: 128px; margin: 6px 0 2px; border-radius: 12px; overflow: hidden; position: relative; box-shadow: inset 0 0 0 1px var(--line); }
+.cc-map .rm-map { position: absolute; inset: 0; }
+.cc-map .maplibregl-ctrl-top-right, .cc-map .maplibregl-ctrl-bottom-right { display: none; }
+.cc-task-words { font-size: 13.5px; line-height: 1.45; color: var(--muted); margin-top: 2px; }
+
+/* ---- Photos and the photo check's verdict ---- */
+.cc-photo {
+  position: relative; display: block; width: 214px; max-width: 100%; margin: 4px 0 6px; border-radius: 12px; overflow: hidden;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+.cc-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.cc-photo-missing { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; color: var(--muted); }
+.cc-photo-tag {
+  position: absolute; left: 7px; bottom: 7px; padding: 2px 8px 3px; border-radius: 999px;
+  background: var(--scrim); color: var(--fg); font: 800 11px/1.2 var(--font-text);
+}
+.cc-verdict {
+  max-width: 86%; display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: 14px;
+  font: 600 13.5px/1.4 var(--font-text); animation: bubble-in var(--motion-fast) var(--motion-ease) both;
+}
+.cc-verdict svg { flex: none; margin-top: 1px; }
+.cc-verdict b { display: block; font-weight: 800; }
+.cc-verdict.v-fixed { background: var(--ok-soft); color: var(--ok); }
+.cc-verdict.v-not_fixed { background: var(--danger-soft); color: var(--danger); }
+.cc-verdict.v-unsure { background: var(--accent-soft); color: var(--accent2); }
+.cc-verdict span { color: var(--fg); }
+.cc-verdict b { color: inherit; }
+.cc-verdict.v-fixed b { color: var(--ok); }
+.cc-verdict.v-not_fixed b { color: var(--danger); }
+.cc-verdict.v-unsure b { color: var(--accent2); }
+
+/* ---- Quick replies: On the way, Done with a photo ---- */
+.cc-quick { padding-top: 8px; }
+.cc-q { font-weight: 800; }
+.cc-q span { display: inline-flex; align-items: center; gap: 6px; }
+.cc-q.main { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); }
+.cc-q.hint { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.cc-q:disabled { opacity: 0.5; cursor: default; }
+.cc-field input { padding-right: 18px; }
+
+/* ---- Done with a photo: the sheet ---- */
+.cc-sheet-help { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.cc-samples { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cc-sample {
+  position: relative; display: grid; gap: 6px; padding: 8px; border-radius: 16px; cursor: pointer; text-align: left;
+  background: color-mix(in srgb, var(--fg) 4%, transparent); border: 1.5px solid var(--line); color: var(--fg);
+}
+.cc-sample:hover { border-color: var(--line-strong); }
+.cc-sample .cc-photo { width: 100%; margin: 0; }
+.cc-sample-name { font: 800 14px/1.3 var(--font-text); padding: 0 2px 2px; }
+.cc-sample.hint { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.cc-try {
+  position: absolute; top: -9px; right: 10px; padding: 2px 9px 3px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink); font: 800 11.5px/1.2 var(--font-text);
+}
+.cc-upload { width: 100%; }
