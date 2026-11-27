@@ -62,3 +62,5 @@ Times are from the send (mouse release or file chosen) to the event. Filler for 
 ## Console errors, failed requests, broken images, slow loads
 
 None that a judge would see (see Notes 10).
+
+> Screenshots for this report were archived locally to `out/verify-img/` on 27 Nov 2026 (B6 J5) and are no longer in the repo; image paths under `docs/verify/img/` refer to that archive.

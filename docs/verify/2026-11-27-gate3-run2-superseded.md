@@ -127,3 +127,5 @@ None.
 ## Notes
 
 Verifier: fill Owner for every FAIL from the lanes table in CLAUDE.md, and add one line per finding a judge would notice.
+
+> Screenshots for this report were archived locally to `out/verify-img/` on 27 Nov 2026 (B6 J5) and are no longer in the repo; image paths under `docs/verify/img/` refer to that archive.

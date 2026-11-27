@@ -53,3 +53,6 @@ htmlcov/
 
 # Supabase CLI cache
 supabase/.temp/
+
+# Verifier screenshots stay local (B6 J5): archived in out/verify-img/
+docs/verify/img/
