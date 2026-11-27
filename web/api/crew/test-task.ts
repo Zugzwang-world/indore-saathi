@@ -4,6 +4,7 @@
 import { waitUntil } from '@vercel/functions'
 import type { Pin, Task } from '../../shared/types.js'
 import { runAutoCrew } from '../../server/crew/auto.js'
+import { setTestSample } from '../../server/crew/samples.js'
 import { opsId, putTask, readOpsState } from '../../server/ops/store.js'
 import { listPrefix } from '../../server/sharedState.js'
 import { bad, json, preflight, validRoom } from '../../server/util.js'
@@ -18,7 +19,8 @@ export default {
       return json(await readOpsState(r))
     }
     if (request.method !== 'POST') return bad('POST { room, auto? }', 405)
-    const b = (await request.json().catch(() => ({}))) as { room?: string; auto?: boolean; agent?: string }
+    const b = (await request.json().catch(() => ({}))) as { room?: string; auto?: boolean; cleared?: string }
+    if (typeof b.cleared === 'string' && b.cleared.startsWith('data:image/jpeg;base64,')) setTestSample('cleared', b.cleared)
     const room = b.room ?? ''
     if (!validRoom(room) || room === 'city') return bad('room: demo, t-* or bench-*')
     const pins = (await listPrefix(room, 'pin:')).map((r) => r.value as Pin)

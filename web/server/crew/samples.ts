@@ -9,9 +9,16 @@ export const SAMPLES: Sample[] = ['cleared', 'overflowing']
 const RAW = samplesJson as unknown as Partial<Record<Sample, string>>
 const IMAGE_DATA_URL = /^data:image\/(?:jpeg|jpg|png|webp);base64,/
 
+// TEMPORARY test seam (CREW-API lane, removed before hand-back): the preview-only test route sets a sample for its own
+// function instance, so the auto crew can be run end to end before the Data lane fills crew-samples.json.
+const TEST_OVERRIDE: Partial<Record<Sample, string>> = {}
+export function setTestSample(s: Sample, dataUrl: string): void {
+  if (process.env.VERCEL_ENV !== 'production') TEST_OVERRIDE[s] = dataUrl
+}
+
 /** The sample as an image data URL, or null while the Data lane has not filled the file. */
 export function samplePhoto(s: Sample): string | null {
-  const v = RAW[s]
+  const v = TEST_OVERRIDE[s] ?? RAW[s]
   return typeof v === 'string' && IMAGE_DATA_URL.test(v) ? v : null
 }
 
