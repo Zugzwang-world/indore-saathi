@@ -270,3 +270,16 @@
 /* An official's close photo in the reporter's thread. */
 .bubble-img { display: block; width: 210px; max-width: 100%; margin: 8px 0 3px; border-radius: 12px; overflow: hidden; background: var(--surface); cursor: zoom-in; }
 .bubble-img img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+/* B7: buttons under a bubble (ChatMessage.actions, only tel: links): "Call 112" on an emergency reply. The one thing
+   to press on that screen, so it carries the alarm colour and the full width of the bubble. */
+.bubble-col { display: grid; gap: 6px; max-width: 86%; justify-items: start; }
+.bubble-col > .bubble { max-width: 100%; animation: bubble-in var(--motion-fast) var(--motion-ease) both; }
+.bubble-acts { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.act-btn {
+  flex: 1 1 auto; min-height: 48px; font-size: 16px;
+  background: var(--kind-emergency); color: var(--pin-ink);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--kind-emergency) 32%, transparent);
+  animation: bubble-in var(--motion-fast) var(--motion-ease) both;
+}
+.act-btn:hover { background: color-mix(in srgb, var(--kind-emergency) 86%, var(--fg)); }
