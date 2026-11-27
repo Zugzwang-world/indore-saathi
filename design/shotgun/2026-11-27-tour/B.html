@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Civic daylight</title>
+<meta name="direction" content="Civic daylight">
+<meta name="rationale" content="A typeset page beside a paper-and-ink map: calm, legible on a bright projector, and trustworthy to a city official. The only colour that shouts is the saffron live pin with its 4.">
+<script type="application/json" id="look">
+{
+  "name": "Civic daylight",
+  "colors": {
+    "bg": "#F5EFE4", "surface": "#FFFFFF", "fg": "#1C2331", "muted": "#545A66",
+    "accent": "#EE7F1B", "accent2": "#136E77",
+    "accentInk": "#A34B00", "line": "#D9CFBD", "rule": "#B9AD98", "tint": "#F3ECDF", "accent2Tint": "#E3F0F0"
+  },
+  "kind": {
+    "garbage": "#D86A0C", "safety": "#B4232F", "water": "#2457A6", "road": "#6F5130",
+    "crowd": "#6A3FA0", "event": "#B02A72", "place": "#2F7A3E", "other": "#5B6170"
+  },
+  "map": {
+    "land": "#EEE7DA", "land2": "#EAE2D3", "park": "#E2E2CC", "water": "#C6D5D4", "building": "#E5DCCB", "buildingLine": "#D6CBB7",
+    "minor": "#CFC4B1", "major": "#9A8F7D", "motorway": "#7E7464", "rail": "#BDB2A0", "label": "#5E6270",
+    "style": "https://tiles.openfreemap.org/styles/positron", "center": [75.8700, 22.7445], "zoom": 12.6, "zoomPhone": 11.85, "pitch": 45
+  },
+  "fonts": {
+    "display": "Newsreader", "text": "Public Sans", "devanagari": "Noto Sans Devanagari", "mono": "ui-monospace, Menlo, monospace",
+    "import": "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap"
+  },
+  "type": {"display": "60px/1.03", "h2": "22px/1.2", "lede": "21px/1.45", "body": "15px/1.5", "meta": "12.5px/1.4"},
+  "radius": {"card": "22px", "panel": "10px", "button": "6px", "bubble": "16px", "chip": "12px"},
+  "space": {"unit": 8, "page": "56px", "gap": "24px"},
+  "shadow": {"card": "0 1px 2px rgba(28,35,49,.06), 0 24px 56px -12px rgba(28,35,49,.22)", "pin": "0 6px 16px rgba(163,75,0,.30)"},
+  "motion": {"ease": "cubic-bezier(.2,.7,.2,1)", "fast": "180ms", "slow": "700ms", "pulse": "2600ms"},
+  "notes": "Saffron belongs to live things only: the live pin, its count, its card in the chat. Teal is for links and 'assigned'. Simulated pins are thin ink rings with the kind's colour only in the glyph. Hairlines, not boxes; Public Sans because it is a government typeface."
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap">
+<link rel="preload" href="https://tiles.openfreemap.org/styles/positron" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="https://tiles.openfreemap.org/backup_planet" as="fetch" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<style>
+/* The token values below are the look JSON above; the script re-applies them from the JSON, so editing the JSON restyles the page. */
+:root {
+  --bg: #F5EFE4; --surface: #FFFFFF; --fg: #1C2331; --muted: #545A66;
+  --accent: #EE7F1B; --accent2: #136E77; --accent-ink: #A34B00; --line: #D9CFBD; --rule: #B9AD98; --tint: #F3ECDF; --accent2-tint: #E3F0F0;
+  --kind-garbage: #D86A0C; --kind-safety: #B4232F; --kind-water: #2457A6; --kind-road: #6F5130;
+  --kind-crowd: #6A3FA0; --kind-event: #B02A72; --kind-place: #2F7A3E; --kind-other: #5B6170;
+  --map-land: #EEE7DA;
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-text: "Public Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-deva: "Noto Sans Devanagari", "Public Sans", system-ui, sans-serif;
+  --type-display: 60px/1.03; --type-h2: 22px/1.2; --type-lede: 21px/1.45; --type-body: 15px/1.5; --type-meta: 12.5px/1.4;
+  --radius-card: 22px; --radius-panel: 10px; --radius-button: 6px; --radius-bubble: 16px; --radius-chip: 12px;
+  --space-unit: 8px; --space-page: 56px; --space-gap: 24px;
+  --shadow-card: 0 1px 2px rgba(28,35,49,.06), 0 24px 56px -12px rgba(28,35,49,.22);
+  --shadow-pin: 0 6px 16px rgba(163,75,0,.30);
+  --motion-ease: cubic-bezier(.2,.7,.2,1); --motion-fast: 180ms; --motion-slow: 700ms; --motion-pulse: 2600ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: var(--type-body) var(--font-text);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent2); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent2); outline-offset: 3px; border-radius: 4px; }
+[lang="hi"] { font-family: var(--font-deva); line-height: 1.62; }
+
+/* ---------- Layout: a page beside a plate ---------- */
+.tour { display: grid; grid-template-columns: 40% 60%; height: 100vh; min-height: 680px; }
+
+.page {
+  display: flex; flex-direction: column; min-height: 0; overflow-y: auto;
+  padding: 36px var(--space-page) 32px;
+  border-right: 1px solid var(--rule);
+  background: var(--bg);
+  position: relative; z-index: 2;
+}
+.masthead { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.wordmark { font: 500 19px/1 var(--font-display); letter-spacing: -.005em; }
+.wordmark span { font: 400 13px/1 var(--font-deva); color: var(--muted); margin-left: 8px; }
+.restart {
+  display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 4px 0;
+  font: 500 13px/1 var(--font-text); color: var(--muted);
+}
+.restart:hover { color: var(--fg); }
+.restart svg { width: 14px; height: 14px; }
+
+.story { padding-top: clamp(28px, 6vh, 64px); }
+.kicker { margin: 0 0 18px; font: 500 14px/1.3 var(--font-text); color: var(--muted); letter-spacing: .01em; }
+h1 {
+  margin: 0; font: 500 var(--type-display) var(--font-display);
+  font-size: clamp(40px, 4.2vw, 62px);
+  font-variation-settings: "opsz" 72; letter-spacing: -.018em; text-wrap: balance; max-width: 13ch;
+}
+.lede {
+  margin: 26px 0 0; max-width: 34em;
+  font: 400 var(--type-lede) var(--font-display); font-size: clamp(18px, 1.45vw, 21px);
+  font-variation-settings: "opsz" 18; color: #2A3140; text-wrap: pretty;
+}
+.fnref { font: 500 .7em/0 var(--font-text); vertical-align: super; text-decoration: none; margin-left: 1px; }
+
+.foot { margin-top: auto; padding-top: 32px; }
+
+/* the numbered rail: the six chapters of the tour */
+.rail ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); }
+.rail li { position: relative; }
+.rail button {
+  display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0 12px 0 0; color: var(--muted);
+}
+.rail .num { display: block; font: 500 18px/1 var(--font-display); font-variant-numeric: lining-nums; padding-bottom: 9px; }
+.rail .track { display: block; height: 1px; background: var(--rule); margin-right: -12px; position: relative; }
+.rail .name { display: block; padding-top: 9px; font: 500 12px/1.3 var(--font-text); }
+.rail [aria-current="step"] { color: var(--fg); }
+.rail [aria-current="step"] .track { height: 3px; margin-top: -1px; background: var(--fg); margin-right: 0; }
+.rail [aria-current="step"] .name { font-weight: 600; }
+
+.actions { display: flex; align-items: center; gap: 22px; margin-top: 28px; }
+.next {
+  height: 52px; padding: 0 34px; border: 0; border-radius: var(--radius-button);
+  background: var(--fg); color: var(--bg); font: 600 16px/1 var(--font-text); letter-spacing: .01em;
+  display: inline-flex; align-items: center; gap: 12px;
+  transition: transform var(--motion-fast) var(--motion-ease), background var(--motion-fast);
+}
+.next:hover { background: #2A3346; }
+.next:active { transform: translateY(1px); }
+.next svg { width: 18px; height: 18px; }
+.skip { background: none; border: 0; padding: 8px 2px; font: 600 15px/1 var(--font-text); color: var(--fg); }
+.skip:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.footnote { margin: 26px 0 0; padding-top: 12px; position: relative; font: 400 12.5px/1.5 var(--font-text); color: var(--muted); max-width: 46em; }
+.footnote::before { content: ""; position: absolute; top: 0; left: 0; width: 72px; border-top: 1px solid var(--rule); }
+.footnote sup { font-size: 1em; vertical-align: baseline; color: var(--fg); margin-right: 4px; font-weight: 600; }
+
+/* ---------- The plate: map, legend, phone ---------- */
+.plate { position: relative; min-height: 0; overflow: hidden; background: var(--map-land); }
+#map { position: absolute; inset: 0; background: var(--map-land); }
+.maplibregl-ctrl-attrib { background: rgba(245,239,228,.85) !important; font: 400 10.5px/1.4 var(--font-text); color: var(--muted); }
+.maplibregl-ctrl-attrib a { color: var(--muted); }
+
+.legend {
+  position: absolute; top: 28px; left: 28px; z-index: 3;
+  background: rgba(245,239,228,.94); border: 1px solid var(--line); border-radius: var(--radius-panel);
+  padding: 12px 16px 12px 14px; display: grid; gap: 7px; max-width: 290px;
+  font: 500 12.5px/1.3 var(--font-text); color: var(--fg);
+}
+.legend .row { display: flex; align-items: center; gap: 10px; }
+.legend .k { width: 18px; display: inline-flex; justify-content: center; flex: none; }
+.k-live { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px #fff; }
+.k-sim { width: 14px; height: 14px; border-radius: 50%; border: 1.25px solid var(--fg); background: #fff; }
+.k-count { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--fg); font: 600 11px/16px var(--font-text); text-align: center; }
+.legend .measured { margin-top: 4px; padding-top: 9px; border-top: 1px solid var(--line); font: 500 12px/1.4 var(--font-text); color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend .measured b { color: var(--fg); font-weight: 600; }
+.legend .measured span { white-space: nowrap; }
+
+/* pins: HTML markers. MapLibre owns the root's transform, so motion lives on the inner element */
+.pin-live .drop { position: relative; width: 56px; height: 56px; animation: drop var(--motion-slow) var(--motion-ease) .05s both; }
+.pin-live .disc {
+  position: absolute; inset: 0; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 3px #fff, var(--shadow-pin);
+  display: grid; place-items: center;
+  font: 600 32px/1 var(--font-display); font-variation-settings: "opsz" 48; color: var(--fg); font-variant-numeric: lining-nums;
+  padding-bottom: 2px;
+}
+.pin-live .pulse, .pin-live .pulse2 {
+  position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent);
+  animation: pulse var(--motion-pulse) cubic-bezier(.1,.6,.3,1) .7s infinite; opacity: 0;
+}
+.pin-live .pulse2 { animation-delay: 2s; }
+.pin-live .callout {
+  position: absolute; right: calc(100% + 22px); top: 50%; transform: translateY(-50%);
+  white-space: nowrap; text-align: right;
+  background: rgba(245,239,228,.95); border-right: 2px solid var(--accent); padding: 7px 12px 8px 12px; border-radius: 4px 0 0 4px;
+  animation: fade 300ms ease .25s both;
+}
+.callout .place { display: block; font: 500 19px/1.15 var(--font-display); font-variation-settings: "opsz" 24; color: var(--fg); }
+.callout .what { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 3px; font: 600 12.5px/1.2 var(--font-text); color: var(--accent-ink); }
+.callout .what svg { width: 14px; height: 14px; }
+.callout .what span { color: var(--muted); font-weight: 500; }
+
+.pin-sim { display: flex; align-items: center; gap: 7px; animation: fade 600ms ease both; }
+.pin-sim .ring {
+  width: 28px; height: 28px; border-radius: 50%; flex: none; background: rgba(255,255,255,.92);
+  border: 1.25px solid var(--fg); display: grid; place-items: center; color: var(--k);
+}
+.pin-sim .ring svg { width: 15px; height: 15px; }
+.pin-sim .tag { display: grid; gap: 1px; text-shadow: 0 0 3px var(--map-land), 0 0 3px var(--map-land), 0 0 6px var(--map-land); }
+.pin-sim .tag b { font: 600 12.5px/1.15 var(--font-text); color: var(--fg); white-space: nowrap; }
+.pin-sim .tag b i { font-style: normal; font-weight: 500; color: var(--muted); margin-left: 3px; }
+.pin-sim .tag em { font: italic 400 12.5px/1.1 var(--font-display); color: var(--muted); }
+.pin-sim.left { flex-direction: row-reverse; }
+.pin-sim.left .tag { text-align: right; }
+.pin-sim.below { flex-direction: column; gap: 3px; }
+.pin-sim.below .tag { text-align: center; }
+
+@keyframes drop {
+  0% { transform: translateY(-70px); opacity: 0; }
+  55% { transform: translateY(5px); opacity: 1; }
+  75% { transform: translateY(-3px); }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes pulse { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(2.3); opacity: 0; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* fallback when the map library or tiles cannot load: the plate keeps its paper and the pins */
+#map.fallback .fb { position: absolute; }
+
+/* ---------- The Saathi chat, a clean white card ---------- */
+.phone {
+  position: absolute; right: 32px; bottom: 32px; z-index: 4;
+  width: 368px; height: min(724px, calc(100% - 64px));
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.grab { display: none; }
+.ph-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px 14px; border-bottom: 1px solid var(--line); }
+.mark {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--fg); color: var(--bg); flex: none;
+  display: grid; place-items: center; font: 500 18px/1 var(--font-deva); padding-top: 2px;
+}
+.ph-head h2 { margin: 0; font: 500 var(--type-h2) var(--font-display); font-variation-settings: "opsz" 24; }
+.ph-head p { margin: 2px 0 0; font: 400 12.5px/1.3 var(--font-text); color: var(--muted); }
+
+.thread { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+.try { margin: 0 0 -2px 2px; font: 500 12px/1.3 var(--font-text); color: var(--muted); }
+.chips { display: grid; gap: 6px; }
+.chip {
+  text-align: left; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-chip);
+  padding: 7px 12px 8px; font: 500 13px/1.38 var(--font-text); color: var(--fg);
+  transition: border-color var(--motion-fast);
+}
+.chip[lang="hi"] { font-family: var(--font-deva); line-height: 1.5; }
+.chip:hover { border-color: var(--fg); }
+
+.bubble { max-width: 86%; border-radius: var(--radius-bubble); padding: 9px 13px 10px; font-size: 15px; }
+.me { align-self: flex-end; background: var(--tint); border-bottom-right-radius: 4px; margin-top: 6px; }
+.heard { display: flex; align-items: center; gap: 5px; font: 500 11.5px/1.2 var(--font-text); color: var(--muted); margin-bottom: 3px; }
+.heard svg { width: 12px; height: 12px; }
+
+.pincard {
+  align-self: flex-start; width: 90%;
+  border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 4px 12px 12px 4px;
+  padding: 10px 13px 11px; background: #fff;
+}
+.pincard .t { display: flex; align-items: center; gap: 7px; font: 600 14px/1.3 var(--font-text); }
+.pincard .t svg { width: 16px; height: 16px; color: var(--kind-garbage); flex: none; }
+.pincard .t span { font-weight: 500; color: var(--muted); }
+.pincard .n { margin: 4px 0 8px; font: 500 14px/1.3 var(--font-text); }
+.pincard .n b { font: 600 17px/1 var(--font-display); color: var(--accent-ink); margin-right: 1px; }
+.pincard .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.status { font: 600 11.5px/1 var(--font-text); padding: 4px 8px; border-radius: 999px; border: 1px solid var(--fg); }
+.pincard a { font: 600 13px/1.2 var(--font-text); }
+
+.them { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.play { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+.play button {
+  width: 28px; height: 28px; border-radius: 50%; border: 1.25px solid var(--fg); background: #fff;
+  display: grid; place-items: center; padding: 0 0 0 2px; flex: none;
+}
+.play button svg { width: 10px; height: 10px; }
+.play .bar { flex: 1; height: 2px; background: var(--line); position: relative; border-radius: 2px; min-width: 90px; }
+.play .bar::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--fg); }
+.play time { font: 500 11.5px/1 var(--font-text); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.compose { display: flex; align-items: center; gap: 12px; padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+.compose input {
+  flex: 1; min-width: 0; height: 46px; border: 1px solid var(--line); border-radius: 23px; background: var(--bg);
+  padding: 0 16px; font: 400 14.5px/1 var(--font-text);
+}
+.compose input::placeholder { color: var(--muted); }
+.talk { display: grid; justify-items: center; gap: 5px; flex: none; }
+.talk button {
+  width: 64px; height: 64px; border-radius: 50%; background: #fff; border: 1.5px solid var(--fg);
+  display: grid; place-items: center; box-shadow: 0 0 0 5px var(--bg);
+  transition: background var(--motion-fast);
+}
+.talk button:hover { background: var(--tint); }
+.talk button svg { width: 24px; height: 24px; }
+.talk span { font: 600 11.5px/1 var(--font-text); }
+
+/* ---------- Phone: stack the card, then the map, then the chat as a sheet ---------- */
+@media (max-width: 860px) {
+  .tour { display: block; height: auto; min-height: 0; }
+  .page { overflow: visible; padding: 18px 20px 28px; border-right: 0; }
+  .masthead { padding-bottom: 12px; }
+  .story { padding-top: 26px; }
+  .kicker { margin-bottom: 12px; font-size: 13.5px; }
+  h1 { font-size: 36px; line-height: 1.06; max-width: 16ch; }
+  .lede { margin-top: 16px; font-size: 17.5px; line-height: 1.5; }
+  .foot { padding-top: 24px; }
+  .rail .name { display: none; }
+  .rail [aria-current="step"] .name { display: block; white-space: nowrap; }
+  .rail .num { font-size: 16px; padding-bottom: 8px; }
+  .actions { margin-top: 30px; }
+  .next { height: 52px; padding: 0 30px; }
+  .footnote { margin-top: 22px; }
+  .plate { height: auto; overflow: visible; border-top: 1px solid var(--rule); }
+  #map { position: relative; inset: auto; height: 540px; }
+  .legend { top: 14px; left: 14px; right: 14px; max-width: none; padding: 10px 12px; grid-template-columns: auto auto auto; gap: 6px 14px; font-size: 12px; }
+  .legend .measured { grid-column: 1 / -1; margin-top: 0; padding-top: 7px; }
+  .phone {
+    position: relative; right: auto; bottom: auto; width: auto; height: auto;
+    margin-top: -64px; border-radius: 22px 22px 0 0; border-bottom: 0;
+    box-shadow: 0 -10px 30px -12px rgba(28,35,49,.25);
+  }
+  .grab { display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 10px auto 0; }
+  .ph-head { padding-top: 10px; }
+  .thread { overflow: visible; }
+  .compose { position: sticky; bottom: 0; background: var(--surface); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head><body>
+<main class="tour">
+
+  <!-- The page: chapter 1 as a typeset page -->
+  <section class="page" aria-labelledby="headline">
+    <header class="masthead">
+      <div class="wordmark">Indore Saathi<span lang="hi">इंदौर साथी</span></div>
+      <button class="restart" type="button">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 8a5.4 5.4 0 1 0 1.7-3.9M2.4 2.3v2.9h2.9"/></svg>
+        Start over
+      </button>
+    </header>
+
+    <div class="story">
+      <p class="kicker">The judges' tour · 1 of 6</p>
+      <h1 id="headline">Every complaint in Indore goes into a private chat.</h1>
+      <p class="lede">People report overflowing bins, dark roads and crowds one to one, to a bot or a helpline.<a class="fnref" href="#fn" aria-label="Source note">*</a> Nobody sees the city's picture, and nothing is learned for the next event.</p>
+    </div>
+
+    <div class="foot">
+      <nav class="rail" aria-label="Chapters">
+        <ol>
+          <li><button type="button" aria-current="step"><span class="num">1</span><span class="track"></span><span class="name">The problem</span></button></li>
+          <li><button type="button"><span class="num">2</span><span class="track"></span><span class="name">Your turn</span></button></li>
+          <li><button type="button"><span class="num">3</span><span class="track"></span><span class="name">Watch the merge</span></button></li>
+          <li><button type="button"><span class="num">4</span><span class="track"></span><span class="name">The officials' view</span></button></li>
+          <li><button type="button"><span class="num">5</span><span class="track"></span><span class="name">The city remembers</span></button></li>
+          <li><button type="button"><span class="num">6</span><span class="track"></span><span class="name">Under the hood</span></button></li>
+        </ol>
+      </nav>
+      <div class="actions">
+        <button class="next" type="button">Next</button>
+        <button class="skip" type="button">Skip</button>
+      </div>
+      <p class="footnote" id="fn"><sup>*</sup>Indore's own WhatsApp complaint bot (July 2026) sends each report into a private chat. Source: <a href="https://www.patrika.com">patrika.com</a></p>
+    </div>
+  </section>
+
+  <!-- The plate: the shared map, with Saathi over its lower right -->
+  <section class="plate" aria-label="Map of Indore with the reports">
+    <div id="map"></div>
+
+    <div class="legend" aria-label="Map key">
+      <div class="row"><span class="k"><span class="k-live"></span></span>Live report</div>
+      <div class="row"><span class="k"><span class="k-sim"></span></span>Simulated report</div>
+      <div class="row"><span class="k"><span class="k-count">4</span></span>People who reported it</div>
+      <div class="measured"><span><b>2.6 s</b> from voice note to pin ·</span> <span>first spoken word <b>4.1 s</b></span></div>
+    </div>
+
+    <aside class="phone" aria-label="Saathi chat">
+      <div class="grab" aria-hidden="true"></div>
+      <header class="ph-head">
+        <div class="mark" lang="hi" aria-hidden="true">स</div>
+        <div>
+          <h2>Saathi</h2>
+          <p>Indore · speaks Hindi, English, Hinglish</p>
+        </div>
+      </header>
+
+      <div class="thread">
+        <p class="try">Try saying</p>
+        <div class="chips">
+          <button class="chip" type="button">Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain</button>
+          <button class="chip" type="button" lang="hi">कन्वेंशन सेंटर की पार्किंग वाली सड़क पर अंधेरा है</button>
+          <button class="chip" type="button">Gate 2 is very crowded</button>
+        </div>
+
+        <div class="bubble me">
+          <div class="heard">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="1.8" width="5" height="8" rx="2.5"/><path d="M3.2 7.6a4.8 4.8 0 0 0 9.6 0M8 12.4v2"/></svg>
+            Heard
+          </div>
+          <div lang="hi">Brilliant Convention Center के food court के पास dustbin भर गए हैं।</div>
+        </div>
+
+        <div class="pincard">
+          <div class="t">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h9M6.5 4.5V3h3v1.5M4.5 4.5l.8 9h5.4l.8-9M7 7v4.5M9 7v4.5"/></svg>
+            Garbage <span>· BCC Food Court</span>
+          </div>
+          <div class="n"><b>4</b> people reported this</div>
+          <div class="row">
+            <span class="status">Open</span>
+            <a href="#map">See it on the map</a>
+          </div>
+        </div>
+
+        <div class="bubble them">
+          <div class="play">
+            <button type="button" aria-label="Play Saathi's reply"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.8v8.4L9 5z" fill="currentColor"/></svg></button>
+            <span class="bar"></span>
+            <time>0:06</time>
+          </div>
+          <div lang="hi">धन्यवाद! अब 4 लोगों ने BCC Food Court के भरे dustbin की रिपोर्ट की है, टीम को बता दिया है।</div>
+        </div>
+      </div>
+
+      <div class="compose">
+        <input type="text" placeholder="Type a report" aria-label="Type a report">
+        <div class="talk">
+          <button type="button" aria-label="Hold to talk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="2.8" width="7" height="11.4" rx="3.5"/><path d="M5 11.2a7 7 0 0 0 14 0M12 18.2v3"/></svg>
+          </button>
+          <span>Hold to talk</span>
+        </div>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script>
+(() => {
+  const LOOK = JSON.parse(document.getElementById('look').textContent);
+  const kebab = (s) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
+
+  // Tokens to custom properties: the look JSON drives the page.
+  const root = document.documentElement.style;
+  for (const [k, v] of Object.entries(LOOK.colors)) root.setProperty('--' + kebab(k), v);
+  for (const [k, v] of Object.entries(LOOK.kind)) root.setProperty('--kind-' + k, v);
+  root.setProperty('--map-land', LOOK.map.land);
+  for (const g of ['type', 'radius', 'shadow', 'motion']) for (const [k, v] of Object.entries(LOOK[g])) root.setProperty(`--${g}-${kebab(k)}`, v);
+  root.setProperty('--space-page', LOOK.space.page); root.setProperty('--space-gap', LOOK.space.gap); root.setProperty('--space-unit', LOOK.space.unit + 'px');
+
+  const GLYPH = {
+    garbage: 'M3.5 4.5h9M6.5 4.5V3h3v1.5M4.5 4.5l.8 9h5.4l.8-9M7 7v4.5M9 7v4.5',
+    safety: 'M8 2.2l6.3 11H1.7zM8 6.6v3.2M8 11.6v.2',
+    road: 'M6.6 2.5h2.8l3.1 10.5h-9zM4.9 8.6h6.2M2 13h12',
+    crowd: 'M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM11 7.5a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4zM1.8 13.5c.3-2.4 1.8-3.8 3.7-3.8s3.4 1.4 3.7 3.8M9.6 10c1.9-.4 3.9.6 4.4 3.5',
+  };
+  const svg = (k) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${GLYPH[k]}"/></svg>`;
+
+  const LIVE = { name: 'BCC Food Court', lat: 22.7631, lon: 75.8817, kind: 'garbage', count: 4 };
+  // [name, lat, lon, kind, count, label side on desktop, on a phone, nudge px] — Palasia and 56 Dukan sit 100 m apart, so they are nudged apart.
+  const SIM = [
+    ['Rajwada', 22.7180, 75.8548, 'garbage', 3, 'right', 'left', [0, 0]],
+    ['Palasia', 22.7244, 75.8839, 'road', 2, 'right', 'right', [16, -16]],
+    ['Vijay Nagar', 22.7516, 75.8937, 'safety', 1, 'left', 'below', [0, 0]],
+    ['56 Dukan', 22.7240, 75.8830, 'crowd', 2, 'left', 'left', [-16, 16]],
+  ];
+  const sideOf = (p) => (phone() ? p[6] : p[5]);
+  const nudgeOf = (p) => p[7];
+
+  function liveEl() {
+    const el = document.createElement('div');
+    el.className = 'pin-live';
+    el.innerHTML = `<div class="drop"><span class="pulse"></span><span class="pulse2"></span>
+      <div class="disc" aria-label="${LIVE.count} people reported this">${LIVE.count}</div>
+      <div class="callout"><span class="place">${LIVE.name}</span><span class="what">${svg('garbage')}Garbage <span>· live</span></span></div></div>`;
+    return el;
+  }
+  function simEl(p, i) {
+    const [name, , , kind, count] = p, side = sideOf(p);
+    const el = document.createElement('div');
+    el.className = 'pin-sim ' + side;
+    el.style.setProperty('--k', `var(--kind-${kind})`);
+    el.style.animationDelay = (0.15 + i * 0.08) + 's';
+    el.innerHTML = `<span class="ring">${svg(kind)}</span><span class="tag"><b>${name}<i>${count}</i></b><em>simulated</em></span>`;
+    return el;
+  }
+
+  const phone = () => matchMedia('(max-width: 860px)').matches;
+  const view = () => phone()
+    ? { zoom: LOOK.map.zoomPhone, padding: { top: 120, bottom: 80, left: 0, right: 0 } }
+    : { zoom: LOOK.map.zoom, padding: { top: 70, bottom: 0, left: 0, right: 470 } };
+
+  // Paper and ink: positron's greys become warm paper, its roads thin ink lines, its road names go.
+  function restyle(style) {
+    const M = LOOK.map;
+    style.layers = style.layers.filter((l) => !/^(highway-name|highway-shield|road_shield|airport|tunnel_|aeroway|landcover_(ice|glacier)|boundary)/.test(l.id));
+    const paint = (id, p) => { const l = style.layers.find((x) => x.id === id); if (l) l.paint = { ...(l.paint || {}), ...p }; };
+    const w = (a, b, c) => ['interpolate', ['linear'], ['zoom'], 10, a, 13, b, 17, c];
+    paint('background', { 'background-color': M.land });
+    paint('park', { 'fill-color': M.park });
+    paint('water', { 'fill-color': M.water });
+    paint('landuse_residential', { 'fill-color': M.land2 });
+    paint('landcover_wood', { 'fill-color': M.park });
+    paint('waterway', { 'line-color': M.water });
+    paint('building', { 'fill-color': M.building, 'fill-outline-color': M.buildingLine });
+    paint('highway_path', { 'line-color': M.minor, 'line-opacity': 0.5 });
+    paint('highway_minor', { 'line-color': M.minor, 'line-width': w(0.3, 0.7, 2.5) });
+    paint('highway_major_casing', { 'line-opacity': 0 });
+    paint('highway_major_inner', { 'line-color': M.major, 'line-width': w(0.5, 1.2, 4) });
+    paint('highway_major_subtle', { 'line-color': M.major, 'line-opacity': 0.5, 'line-width': 0.8 });
+    paint('highway_motorway_casing', { 'line-opacity': 0 });
+    paint('highway_motorway_inner', { 'line-color': M.motorway, 'line-width': w(0.8, 1.6, 5) });
+    paint('highway_motorway_subtle', { 'line-color': M.motorway, 'line-opacity': 0.5 });
+    paint('highway_motorway_bridge_casing', { 'line-opacity': 0 });
+    paint('highway_motorway_bridge_inner', { 'line-color': M.motorway, 'line-width': w(0.8, 1.6, 5) });
+    for (const id of ['railway', 'railway_transit', 'railway_service']) paint(id, { 'line-color': M.rail });
+    for (const id of ['railway_dashline', 'railway_transit_dashline', 'railway_service_dashline']) paint(id, { 'line-color': M.land });
+    for (const l of style.layers) if (l.type === 'symbol') {
+      l.paint = { ...(l.paint || {}), 'text-color': M.label, 'text-halo-color': M.land, 'text-halo-width': 1.4, 'text-halo-blur': 0.4, 'text-opacity': 0.8 };
+    }
+    return style;
+  }
+
+  // If the map library or its style cannot load, the plate keeps its paper colour and the pins still stand in place.
+  function fallback() {
+    const box = document.getElementById('map');
+    box.classList.add('fallback');
+    const v = view(), W = box.clientWidth, H = box.clientHeight;
+    const ws = 512 * 2 ** v.zoom;
+    const px = (lon) => ((lon + 180) / 360) * ws;
+    const py = (lat) => { const s = Math.sin((lat * Math.PI) / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * ws; };
+    const [clon, clat] = LOOK.map.center;
+    const cx = v.padding.left + (W - v.padding.left - v.padding.right) / 2, cy = v.padding.top + (H - v.padding.top - v.padding.bottom) / 2;
+    const SHIFT = { left: 'translate(calc(-100% + 14px), -50%)', right: 'translate(-14px, -50%)', below: 'translate(-50%, -14px)', centre: 'translate(-50%, -50%)' };
+    const place = (el, lat, lon, [dx, dy], side) => {
+      const w = document.createElement('div'); w.className = 'fb';
+      w.style.left = cx + px(lon) - px(clon) + dx + 'px'; w.style.top = cy + py(lat) - py(clat) + dy + 'px';
+      w.style.transform = SHIFT[side];
+      w.appendChild(el); box.appendChild(w);
+    };
+    SIM.forEach((p, i) => place(simEl(p, i), p[1], p[2], nudgeOf(p), sideOf(p)));
+    place(liveEl(), LIVE.lat, LIVE.lon, [0, 0], 'centre');
+  }
+
+  async function start() {
+    if (!window.maplibregl) return fallback();
+    let style;
+    try {
+      const r = await fetch(LOOK.map.style);
+      if (!r.ok) throw new Error(r.status);
+      style = restyle(await r.json());
+    } catch { return fallback(); }
+    const v = view();
+    const map = new maplibregl.Map({
+      container: 'map', style, center: LOOK.map.center, zoom: v.zoom, pitch: LOOK.map.pitch, bearing: 0,
+      attributionControl: false, dragRotate: false, scrollZoom: false,
+    });
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+    map.setPadding(v.padding);
+    // The ring's centre sits on the place; the label hangs to the side (or below) that keeps clear of its neighbours.
+    const ANCHOR = { left: ['right', 14, 0], right: ['left', -14, 0], below: ['top', 0, -14] };
+    SIM.forEach((p, i) => {
+      const [anchor, ox, oy] = ANCHOR[sideOf(p)], [dx, dy] = nudgeOf(p);
+      new maplibregl.Marker({ element: simEl(p, i), anchor, offset: [ox + dx, oy + dy] }).setLngLat([p[2], p[1]]).addTo(map);
+    });
+    new maplibregl.Marker({ element: liveEl(), anchor: 'center' }).setLngLat([LIVE.lon, LIVE.lat]).addTo(map);
+    map.on('error', () => {});
+    addEventListener('resize', () => { const nv = view(); map.jumpTo({ zoom: nv.zoom, padding: nv.padding }); });
+  }
+  start();
+})();
+</script>
+</body></html>

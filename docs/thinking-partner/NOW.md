@@ -2,7 +2,16 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 27 Nov 2026, 04:02 IST, night run complete; morning: B4 part B with the founder
+Updated: 27 Nov 2026, 12:23 IST, B6 wave A done, wave B starting
+
+## B6 polish round (27 Nov; docs/briefs/B6-polish-round.md)
+
+- The freeze is lifted for this round; it ends with a full gate 3 and the tag `polish-freeze`. Previews keep their own spend ledger, so testing never touches the live app's cap (DECISIONS 83).
+- **Done and merged:** J1 (the evaluator's read: README 7.7, form 6.5, deck 6.2, video 5.6 of 10; fixes merged: the fit in our own words, N of M on every percentage, a rollout plan, no placeholders in artefacts, form 1,007 and 1,007 characters, deck 3.45 MB; DECISIONS 86, 88), J4 (the Demo Day script, twenty judge questions, the one-page leave-behind; DECISIONS 87), J5 (screenshots out of git, CHECKLIST current; DECISIONS 84), J6 (the 3D flair round, after its B5 check; DECISIONS 85).
+- **J2:** three looks on a private board, https://claude.ai/artifact/LQCCrNJ1pEJ5HD8gGBM7aU: A "Dusk over Indore" (recommended: the opening film's look carried into the app), B "Civic daylight", C "Marigold bazaar". Awaiting the founder's pick; A applies if he does not answer.
+- **J3:** run 1 scored 56 of 64 hard cases; wave B fixes running (the two-issue reply, garbled audio, three missing places; DECISIONS 89).
+- **Next:** J2 apply, J3 fixes and rerun, then wave C (gate 3, `polish-freeze`, J7 re-shoot).
+- **Founder asks today:** the J2 pick; the name for the deck's team leader line.
 
 ## Morning summary
 

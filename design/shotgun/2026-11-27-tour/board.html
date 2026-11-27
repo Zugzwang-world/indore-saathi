@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Look directions</title>
+<style>
+  :root { --bg:#f4f4f2; --fg:#151515; --muted:#666; --line:#d8d8d4; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121212; --fg:#eee; --muted:#9a9a9a; --line:#2c2c2c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.4 system-ui,-apple-system,sans-serif; }
+  .top { display:flex; gap:16px; align-items:baseline; justify-content:space-between; padding:16px 24px; flex-wrap:wrap; }
+  .top h1 { margin:0; font-size:20px; }
+  .top button { font:inherit; padding:6px 12px; border:1px solid var(--line); background:transparent; color:var(--fg); border-radius:6px; cursor:pointer; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,620px),1fr)); gap:20px; padding:0 24px 24px; }
+  .cell header { display:flex; gap:12px; align-items:flex-start; margin-bottom:8px; }
+  .letter { font-size:44px; font-weight:800; line-height:1; min-width:44px; }
+  .cell h2 { margin:2px 0; font-size:17px; } .cell p { margin:0; color:var(--muted); }
+  .warn { color:#c33 !important; }
+  .frame { position:relative; width:100%; aspect-ratio:1440/900; overflow:hidden; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .frame iframe { position:absolute; top:0; left:0; width:1440px; height:900px; border:0; transform-origin:0 0; }
+  body.phone .frame { aspect-ratio:390/844; max-width:300px; }
+  body.phone .frame iframe { width:390px; height:844px; }
+</style></head>
+<body>
+<div class="top"><h1>Say the letter you like (or mix them: "B with C's colours")</h1>
+<button id="size">Phone view</button></div>
+<main class="grid">
+  <section class="cell">
+    <header><span class="letter">A</span><div><h2>Dusk over Indore</h2>
+    <p>The live app wears the opening film&#x27;s dusk: violet-ink city, mauve haze, amber window light. The film ends and the map simply carries on, with one amber pin burning where people are speaking up.</p></div></header>
+    <div class="frame"><iframe src="A.html" title="Direction A" loading="lazy"></iframe></div>
+  </section>
+  <section class="cell">
+    <header><span class="letter">B</span><div><h2>Civic daylight</h2>
+    <p>A typeset page beside a paper-and-ink map: calm, legible on a bright projector, and trustworthy to a city official. The only colour that shouts is the saffron live pin with its 4.</p></div></header>
+    <div class="frame"><iframe src="B.html" title="Direction B" loading="lazy"></iframe></div>
+  </section>
+  <section class="cell">
+    <header><span class="letter">C</span><div><h2>Marigold bazaar</h2>
+    <p>Sarafa at night as a civic dashboard: a deep indigo signboard carries the headline, the city is an indigo-on-cream block print, and the one live pin is a marigold disc with a chili-red count, so the eye goes headline, then pin, then Next.</p></div></header>
+    <div class="frame"><iframe src="C.html" title="Direction C" loading="lazy"></iframe></div>
+  </section>
+</main>
+<script>
+  const fit = () => document.querySelectorAll('.frame').forEach((f) => {
+    const i = f.querySelector('iframe'); i.style.transform = `scale(${f.clientWidth / i.offsetWidth})`;
+  });
+  document.getElementById('size').onclick = (e) => {
+    document.body.classList.toggle('phone');
+    e.target.textContent = document.body.classList.contains('phone') ? 'Desktop view' : 'Phone view'; fit();
+  };
+  addEventListener('resize', fit); addEventListener('load', fit); fit();
+</script>
+</body></html>

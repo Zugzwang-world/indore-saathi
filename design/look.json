@@ -1,16 +1,97 @@
 {
-  "_note": "Shared look for the UI and the deck (Coordinator). Own design: no WhatsApp name, logo or screen copy.",
-  "font": { "ui": "Noto Sans", "devanagari": "Noto Sans Devanagari", "mono": "JetBrains Mono", "source": "Google Fonts" },
-  "color": {
-    "ink": "#1d2433", "paper": "#f7f4ee", "card": "#ffffff", "line": "#e4ded3", "muted": "#6b7280",
-    "accent": "#e8772e", "accent_ink": "#ffffff", "ok": "#2f855a",
-    "chat_citizen": "#fde7d6", "chat_saathi": "#ffffff", "chat_official": "#e6f0ff"
+  "name": "Dusk over Indore",
+  "colors": {
+    "bg": "#17112A",
+    "surface": "#241B3B",
+    "glass": "rgba(28, 20, 48, 0.76)",
+    "fg": "#FFF3E6",
+    "muted": "#CDBFD3",
+    "line": "rgba(255, 236, 220, 0.14)",
+    "haze": "#8E7394",
+    "ring": "#C9AEDC",
+    "accent": "#FFB547",
+    "accentInk": "#2A1704",
+    "accent2": "#E8C7A0",
+    "chatBg": "#1B1430",
+    "bubbleCitizen": "#4A3968",
+    "bubbleSaathi": "#2A2142",
+    "bezel": "#0D0919"
   },
   "kind": {
-    "garbage": "#b7791f", "safety": "#c53030", "water": "#2b6cb0", "road": "#6b4f3a",
-    "crowd": "#805ad5", "event": "#d53f8c", "place": "#2c7a7b", "other": "#4a5568"
+    "garbage": "#FFB547",
+    "safety": "#FF7B8C",
+    "water": "#5EC4F2",
+    "road": "#A9B6CC",
+    "crowd": "#B89CFF",
+    "event": "#F58BD0",
+    "place": "#7ED8B2"
   },
-  "pin": { "simulated": "hollow ring in the kind colour with a small 'simulated' label", "live": "filled", "count": "the merged count in a white badge" },
-  "radius": { "card": 14, "bubble": 18 },
-  "map": { "style": "https://tiles.openfreemap.org/styles/liberty", "center": [75.8577, 22.7196], "zoom": 12.5, "pitch": 50, "flyover": ["rajwada", "bcc"] }
+  "map": {
+    "style": "https://tiles.openfreemap.org/styles/positron",
+    "center": [
+      75.87,
+      22.7445
+    ],
+    "zoom": 12.6,
+    "zoomPhone": 11.8,
+    "pitch": 45,
+    "land": "#1D1633",
+    "land2": "#211938",
+    "water": "#110C21",
+    "park": "#1F1B37",
+    "building": "#2A2142",
+    "minor": "#35294E",
+    "major": "#5E4870",
+    "lit": "#7E5F78",
+    "rail": "#3B3054",
+    "label": "#B4A3C4",
+    "labelDim": "#7A6A92"
+  },
+  "fonts": {
+    "display": "Nunito",
+    "text": "Nunito",
+    "devanagari": "Noto Sans Devanagari",
+    "mono": "ui-monospace",
+    "import": "https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+  },
+  "type": {
+    "display": "46px/1.06",
+    "h2": "19px/1.2",
+    "body": "18px/1.5",
+    "chat": "15px/1.55",
+    "meta": "13px/1.45",
+    "tiny": "11px/1.25"
+  },
+  "radius": {
+    "card": "26px",
+    "button": "999px",
+    "bubble": "18px",
+    "phone": "48px",
+    "chip": "14px"
+  },
+  "space": {
+    "unit": 8,
+    "page": "48px",
+    "gap": "20px"
+  },
+  "shadow": {
+    "card": "0 30px 80px rgba(6, 3, 18, 0.62)",
+    "glow": "0 0 34px rgba(255, 181, 71, 0.75)",
+    "caption": "0 2px 14px rgba(10, 6, 22, 0.9)"
+  },
+  "motion": {
+    "ease": "cubic-bezier(.2,.7,.2,1)",
+    "fast": "180ms",
+    "slow": "600ms",
+    "drop": "720ms",
+    "pulse": "2.6s"
+  },
+  "notes": "Amber is light: only the live pin, its count and the one primary action (Next) carry it. Everything simulated is a hollow mauve ring. Place names on the map are set like the film's captions: warm white, rounded, soft shadow.",
+  "_source": {
+    "picked": "A",
+    "title": "Dusk over Indore",
+    "remix": [],
+    "board": "design/shotgun/2026-11-27-tour/board.html",
+    "date": "2026-11-27"
+  }
 }

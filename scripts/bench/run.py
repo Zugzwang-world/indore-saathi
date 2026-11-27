@@ -41,6 +41,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 DEFAULT_URL = "https://indore-saathi.vercel.app"
 KEYS = ["BENCH_DATE", "BENCH_MODE", "BENCH_N", "TIME_TO_PIN_MEDIAN_S", "TIME_TO_PIN_P90_S", "TIME_TO_FIRST_AUDIO_MEDIAN_S",
         "TIME_TO_FIRST_AUDIO_P90_S", "SORT_ACCURACY_PCT", "PLACE_ACCURACY_PCT", "MERGE_ACCURACY_PCT", "PUBLISH_CHECK_PCT",
+        "SORT_RIGHT_N", "SORT_N", "PLACE_RIGHT_N", "PLACE_N", "MERGE_RIGHT_N", "MERGE_N", "PUBLISH_RIGHT_N", "PUBLISH_N",
         "HINDI_NOTES_N", "ENGLISH_NOTES_N", "HINGLISH_NOTES_N", "PLACES_N", "SEED_REPORTS_N", "CITY_SEED_REPORTS_N",
         "LAST_EVENT_REPORTS_N", "FOOD_COURT_GARBAGE_AFTER_22_N", "COST_PER_REPORT_USD"]
 # Rough price table, only for the fallback when /api/health gives no spend (contract/README.md, Spend caps).
@@ -245,6 +246,13 @@ def seed_numbers() -> dict[str, str]:
             "CITY_SEED_REPORTS_N": str(len(city["reports"])), "LAST_EVENT_REPORTS_N": str(len(last["reports"])), "FOOD_COURT_GARBAGE_AFTER_22_N": str(len(food))}
 
 
+def counts(sc: dict) -> dict[str, str]:
+    """The "N of M" behind each percentage (B6 J1: a judge must see the denominators)."""
+    return {"SORT_RIGHT_N": str(sc["sort_ok"]), "SORT_N": str(sc["sort_n"]), "PLACE_RIGHT_N": str(sc["place_ok"]),
+            "PLACE_N": str(sc["place_n"]), "MERGE_RIGHT_N": str(sc["merge_ok"]), "MERGE_N": str(sc["merge_notes"]),
+            "PUBLISH_RIGHT_N": str(sc["publish_ok"]), "PUBLISH_N": str(sc["publish_n"])}
+
+
 def build_numbers(notes: list[dict], digests: dict[str, dict], sc: dict, mode: str, cost: float) -> dict[str, str]:
     pin_ms = [d["server"].get("to_pin_ms") or d["client"].get("to_pin_ms") for d in digests.values() if d["pin"]]
     audio_ms = [d["server"].get("to_first_audio_ms") or d["client"].get("to_first_audio_ms") for d in digests.values() if d["audio"]]
@@ -255,6 +263,7 @@ def build_numbers(notes: list[dict], digests: dict[str, dict], sc: dict, mode: s
            "TIME_TO_FIRST_AUDIO_MEDIAN_S": secs(audio_ms, "median"), "TIME_TO_FIRST_AUDIO_P90_S": secs(audio_ms, "p90"),
            "SORT_ACCURACY_PCT": pct(sc["sort_ok"], sc["sort_n"]), "PLACE_ACCURACY_PCT": pct(sc["place_ok"], sc["place_n"]),
            "MERGE_ACCURACY_PCT": pct(sc["merge_ok"], sc["merge_notes"]), "PUBLISH_CHECK_PCT": pct(sc["publish_ok"], sc["publish_n"]),
+           **counts(sc),
            "HINDI_NOTES_N": str(langs.count("hi")), "ENGLISH_NOTES_N": str(langs.count("en")), "HINGLISH_NOTES_N": str(langs.count("hinglish")),
            "COST_PER_REPORT_USD": f"{cost:.4f}", **seed_numbers()}
     assert set(out) == set(KEYS), set(KEYS) ^ set(out)
@@ -271,7 +280,23 @@ def main() -> int:
     ap.add_argument("--refresh-seed-numbers", action="store_true",
                     help="no network, no paid call: re-read the five counts that come from the seed files and places.json "
                          "into the existing numbers.json (run it after the seeds or places change); every other key stays")
+    ap.add_argument("--recount", metavar="DETAIL_JSON",
+                    help="no network, no paid call: read a saved live run (out/bench/<run>.json) and write its N-of-M count "
+                         "keys into the existing numbers.json; every other key stays (B6 J1)")
     a = ap.parse_args()
+    if a.recount:
+        d = jload(Path(a.recount))
+        ck = [n["checks"] for n in d["notes"]]
+        sc = {"sort_ok": sum(1 for c in ck if c.get("kind_ok") is True), "sort_n": sum(1 for c in ck if c.get("kind_ok") is not None),
+              "place_ok": sum(1 for c in ck if c.get("place_ok") is True), "place_n": sum(1 for c in ck if c.get("place_ok") is not None),
+              "merge_ok": sum(1 for c in ck if c.get("merge_ok") is True), "merge_notes": sum(1 for c in ck if c.get("merge_ok") is not None),
+              "publish_ok": sum(1 for c in ck if c.get("publish_ok") is True), "publish_n": sum(1 for c in ck if c.get("publish_ok") is not None)}
+        path = CONTENT / "numbers.json"
+        numbers = jload(path)
+        numbers.update(counts(sc))
+        path.write_text(json.dumps(numbers, ensure_ascii=False, indent=2) + "\n")
+        print("numbers.json counts from " + d.get("run", a.recount) + ": " + ", ".join(f"{k} {v}" for k, v in counts(sc).items()))
+        return 0
     if a.refresh_seed_numbers:
         path = CONTENT / "numbers.json"
         numbers = jload(path)
