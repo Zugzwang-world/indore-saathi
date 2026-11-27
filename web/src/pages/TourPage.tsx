@@ -19,7 +19,7 @@ import {
   firstImage, FOOD_COURT, FRESH, isMock, joinsFoodCourt, loadTour, loadTourMap, makeRun, mockCloseFoodCourt, OPS_LINE,
   resetSandbox, sandboxRoom, saveTour, tourSend, TOUR_SUGGESTIONS, VENUE, watchPlan, type NoteRun, type TourState,
 } from '../lib/tour'
-import { agentName, getOpsState, opsAct, opsTurn, SAMPLE_PHOTOS } from '../lib/ops'
+import { agentName, getOpsState, opsAct, opsTurn, resetOpsSim, SAMPLE_PHOTOS } from '../lib/ops'
 import { getMemory } from '../lib/memory'
 import { CHAPTERS, Restart, Route, TourCard, type NavProps } from '../components/tour/Card'
 import { Feed, MergeCount } from '../components/tour/Merge'
@@ -134,6 +134,9 @@ export default function TourPage() {
     abort.current?.abort()
     stopAll()
     saveChat(room, user, [])
+    // On fixtures, City Ops' local simulation starts fresh too (live, the sandbox's reset clears it on the server; the
+    // simulation is never used there, so this is harmless).
+    resetOpsSim()
     setSt({ ...FRESH })
     setExtra([])
     setCh2Note(null)
@@ -245,7 +248,10 @@ export default function TourPage() {
     return mine.find((t) => t.source === 'plan') ?? mine[0]
   }, [ops])
   const agentsIn = useMemo(() => [...new Set((ops?.group ?? []).map((m) => m.from).filter(isAgent))], [ops])
-  const briefIn = Boolean(ops?.group.some((m) => m.part === 'brief'))
+  // The unasked posts arrive one by one: the step is done (and approving opens) only once the plan card is in, so the
+  // chief never hears "approve" before there is a plan (seen live: "There is no plan waiting for approval").
+  const planIn = Boolean(ops?.group.some((m) => m.part === 'plan'))
+  const briefIn = Boolean(ops?.group.some((m) => m.part === 'brief')) && planIn
   const approved = Boolean(san && san.status !== 'proposed')
   const dispatched = Boolean(san && san.status !== 'proposed' && san.status !== 'approved')
   const acked = dispatched && agentsIn.length > 0
@@ -340,6 +346,8 @@ export default function TourPage() {
     const fresh = (p: PublicPin | undefined) => {
       const q = p && pins.find((x) => x.id === p.id)
       if (!p || !q || (q.count <= p.count && q.status === p.status)) return p
+      // A poll from just before the server's close must not reopen a pin the photo check closed (seen live).
+      if (p.status === 'closed' && q.status !== 'closed') return q.count > p.count ? { ...q, status: 'closed' as const } : p
       changed = true
       return q.count >= p.count ? q : { ...q, count: p.count }
     }
@@ -510,15 +518,18 @@ export default function TourPage() {
     },
     {
       id: 'approve', title: 'Approve the plan, with one edit.', done: acked,
-      detail: approved
-        ? <p className="wait">Approved. The agents are taking their tasks</p>
-        : <p>Hold the mic in City Ops and say it, or tap it here. The chief edits the plan, approves it and dispatches the tasks.</p>,
-      action: approved ? undefined : (
+      // The buttons stay until the plan is dispatched, so a dispatch that failed after the approval can be retried.
+      detail: dispatched
+        ? <p className="wait">Dispatched. The agents are taking their tasks</p>
+        : approved
+          ? <p>Approved, but not dispatched yet. Say it again, or tap: the plan goes out to the agents.</p>
+          : <p>Hold the mic in City Ops and say it, or tap it here. The chief edits the plan, approves it and dispatches the tasks.</p>,
+      action: dispatched ? undefined : (
         <>
-          <button type="button" className="btn primary os-say" onClick={() => void sendLine()} disabled={opsBusy}>
+          <button type="button" className="btn primary os-say" onClick={() => void sendLine()} disabled={opsBusy || !planIn}>
             <Icon name="mic" size={17} /><span>“{OPS_LINE}”</span>
           </button>
-          <button type="button" className="tc-skip" onClick={() => void approveByTap()} disabled={opsBusy}>Or approve by tap</button>
+          <button type="button" className="tc-skip" onClick={() => void approveByTap()} disabled={opsBusy || !planIn}>Or approve by tap</button>
         </>
       ),
     },

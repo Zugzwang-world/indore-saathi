@@ -254,7 +254,7 @@ export default function PresenterPage() {
           <span className="step-no" aria-hidden="true">3</span>
           <div className="step-body">
             <h2 id="auto-h">Auto crew (simulated)</h2>
-            <p className="pr-help">When on, the crew of every dispatched task, in every room, acknowledges it and sends Done with the cleared sample photo by itself, so City Ops runs without a second phone.</p>
+            <p className="pr-help">When on, the crew of each task dispatched in the demo room acknowledges it and sends Done with the cleared sample photo by itself, so City Ops runs without a second phone. It never acts in a judge’s tour room.</p>
             <div className="step-act">
               <div className="seg" role="radiogroup" aria-labelledby="auto-h">
                 {([false, true] as const).map((on) => (
@@ -266,7 +266,7 @@ export default function PresenterPage() {
             </div>
             <p className="pr-help small">
               {auto === null ? 'Reading the setting…' : auto.on
-                ? 'Now: crews answer on their own. Turn it off before judges walk the tour, so they send the photos themselves.'
+                ? 'Now: crews in the demo room (and benchmark rooms) answer on their own. In a tour room the judge still sends the photos.'
                 : 'Now: off. A crew answers only from /crew.'}
               {auto?.source === 'fixture' && ' Sample answer: /api/crew/auto is not reachable from this page.'}
             </p>
