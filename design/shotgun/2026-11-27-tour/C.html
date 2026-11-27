@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marigold bazaar</title>
+<meta name="direction" content="Marigold bazaar">
+<meta name="rationale" content="Sarafa at night as a civic dashboard: a deep indigo signboard carries the headline, the city is an indigo-on-cream block print, and the one live pin is a marigold disc with a chili-red count, so the eye goes headline, then pin, then Next.">
+<script type="application/json" id="look">
+{
+  "name": "Marigold bazaar",
+  "colors": {
+    "bg": "#F8ECD0", "surface": "#FFF8E8", "fg": "#1F2670", "muted": "#4D5389",
+    "accent": "#F2A20C", "accent2": "#D3261A",
+    "indigo": "#1F2670", "indigoSoft": "#34409C", "cream": "#FBF0D6",
+    "marigold": "#F2A20C", "marigoldSoft": "#FCE3A4", "chili": "#D3261A", "leaf": "#2E8B3D", "line": "#D8C59C"
+  },
+  "kind": {
+    "garbage": "#F2A20C", "safety": "#D3261A", "water": "#2B74C8", "road": "#7A4A26",
+    "crowd": "#6B3AA8", "event": "#D02A80", "place": "#0E7D78", "other": "#5C6188"
+  },
+  "map": {
+    "style": "https://tiles.openfreemap.org/styles/positron",
+    "land": "#F6E6C4", "residential": "#F1DEB6", "building": "#E9D3A6", "park": "#DCE0AE", "water": "#A9CDD2",
+    "road": "#2A3486", "roadMinor": "#C2BCD2", "path": "#DCD2CF", "label": "#2A3270"
+  },
+  "fonts": {
+    "display": "Bricolage Grotesque", "text": "Bricolage Grotesque", "devanagari": "Noto Sans Devanagari", "mono": "ui-monospace",
+    "import": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Noto+Sans+Devanagari:wdth,wght@62.5..100,400..800&display=swap"
+  },
+  "type": {"display": "80px/0.93", "echo": "140px/0.8", "h2": "19px/1.2", "body": "17px/1.5", "chat": "14px/1.45", "meta": "13px/1.45"},
+  "radius": {"card": "28px", "phone": "46px", "bubble": "20px", "chip": "14px", "button": "999px"},
+  "space": {"unit": 8, "page": "20px", "gap": "16px", "pad": "24px"},
+  "shadow": {"card": "none", "block": "0 5px 0 #1F2670", "press": "0 2px 0 #1F2670"},
+  "motion": {"ease": "cubic-bezier(.2,.8,.2,1)", "drop": "cubic-bezier(.34,1.56,.64,1)", "fast": "180ms", "slow": "560ms", "pulse": "1800ms"},
+  "notes": "Indigo is the ink and the structure (text, 3px borders, the band). Marigold means live or go: the live pin and the one primary action. Chili red is the count. Leaf green only for closed. Flat colour, no gradients, no blurred shadows: the one solid offset shadow sits on Next and the live tag. No mono on screen; numbers use Bricolage."
+}
+</script>
+<script>
+// The tokens above are the only source: every CSS custom property below is set from them.
+(function () {
+  var L = JSON.parse(document.getElementById('look').textContent), r = document.documentElement.style;
+  var q = function (n) { return '"' + n + '"'; };
+  Object.keys(L.colors).forEach(function (k) { r.setProperty('--' + k, L.colors[k]); });
+  ['kind', 'map'].forEach(function (g) { Object.keys(L[g]).forEach(function (k) { r.setProperty('--' + g + '-' + k, L[g][k]); }); });
+  ['type', 'radius', 'space', 'shadow', 'motion'].forEach(function (g) {
+    Object.keys(L[g]).forEach(function (k) { var v = L[g][k]; r.setProperty('--' + g + '-' + k, typeof v === 'number' ? v + 'px' : v); });
+  });
+  var deva = q(L.fonts.devanagari);
+  r.setProperty('--font-display', q(L.fonts.display) + ', ' + deva + ', system-ui, sans-serif');
+  r.setProperty('--font-text', q(L.fonts.text) + ', ' + deva + ', system-ui, sans-serif');
+  r.setProperty('--font-deva', deva + ', ' + q(L.fonts.text) + ', sans-serif');
+  r.setProperty('--font-mono', L.fonts.mono + ', monospace');
+  if (L.fonts.import) {
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = L.fonts.import; document.head.appendChild(l);
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="preload" href="https://tiles.openfreemap.org/styles/positron" as="fetch" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<script defer src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 400 var(--type-body) var(--font-text);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+:focus-visible { outline: 3px solid var(--chili); outline-offset: 3px; }
+[lang="hi"], .hi { font-family: var(--font-deva); }
+svg { display: block; }
+
+/* ---------- The page: a band on top, three columns below ---------- */
+.tour {
+  height: 100vh; min-height: 800px;
+  padding: 16px var(--space-page);
+  display: grid; gap: var(--space-gap);
+  grid-template-columns: 318px minmax(0, 1fr) 356px;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* The band: the night-market signboard */
+.band {
+  grid-column: 1 / -1;
+  background: var(--indigo); color: var(--cream);
+  border-radius: var(--radius-card);
+  padding: 16px 40px 22px 36px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 32px;
+  position: relative; overflow: hidden;
+}
+.kicker {
+  grid-column: 1; font-weight: 650; font-size: 15px; letter-spacing: .01em;
+  color: var(--marigold); margin-bottom: 10px;
+}
+.band h1 {
+  grid-column: 1;
+  font-family: var(--font-display); font-weight: 800; font-stretch: 75%;
+  font-size: clamp(38px, min(5.6vw, 8.9vh), 92px); line-height: .93; letter-spacing: -.012em;
+  text-wrap: balance; max-width: 15.5em;
+}
+.echo {
+  grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end;
+  display: grid; justify-items: end; gap: 6px;
+}
+.echo b {
+  font-family: var(--font-deva); font-weight: 800; font-stretch: 80%;
+  font-size: clamp(64px, min(9.7vw, 15.6vh), 160px); line-height: .8;
+  color: var(--indigoSoft); padding-top: .12em;
+}
+.echo small { font-size: 13px; font-weight: 500; color: var(--cream); opacity: .78; }
+
+/* ---------- Left: the chapter's lines, the six steps, the actions ---------- */
+.story { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; min-height: 0; padding: 8px 4px 2px 6px; }
+.story .lede { font-size: 18.5px; line-height: 1.5; font-weight: 450; max-width: 34ch; }
+.cite {
+  margin-top: 16px; padding-left: 12px; border-left: 3px solid var(--marigold);
+  font: 450 var(--type-meta) var(--font-text); color: var(--muted); max-width: 40ch;
+}
+.cite a { color: var(--fg); font-weight: 600; text-underline-offset: 2px; }
+
+.steps { list-style: none; margin-top: 22px; display: grid; gap: 0; }
+.steps li { position: relative; }
+.steps li + li::before {
+  content: ""; position: absolute; left: 13px; top: -4px; height: 8px; width: 3px;
+  background: var(--line); border-radius: 2px;
+}
+.steps button {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 3px 0;
+  text-align: left; font-size: 15px; font-weight: 500; color: var(--muted);
+}
+.steps .n {
+  flex: none; width: 29px; height: 29px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 2.5px solid var(--muted); background: var(--surface);
+  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--fg);
+}
+.steps .now button { color: var(--fg); font-weight: 750; font-size: 16px; }
+.steps .now .n { background: var(--marigold); border: 3px solid var(--indigo); }
+.steps .now em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); margin-left: auto; }
+
+.nav { margin-top: auto; padding-top: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn {
+  height: 52px; padding: 0 26px; border-radius: var(--radius-button);
+  font-size: 17px; font-weight: 750; letter-spacing: .005em;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease);
+}
+.btn-next {
+  background: var(--marigold); color: var(--indigo); border: 3px solid var(--indigo);
+  box-shadow: var(--shadow-block); padding: 0 34px;
+}
+.btn-next:hover { transform: translateY(2px); box-shadow: var(--shadow-press); }
+.btn-skip { border: 3px solid var(--indigo); color: var(--indigo); background: transparent; }
+.btn-skip:hover { background: var(--surface); }
+.restart {
+  flex-basis: 100%; margin-top: 8px;
+  display: inline-flex; align-items: center; gap: 6px; width: max-content;
+  font-size: 14px; font-weight: 550; color: var(--muted); text-decoration: underline; text-underline-offset: 3px;
+}
+.restart svg { width: 15px; height: 15px; }
+
+/* ---------- Middle: the city's picture ---------- */
+.mapcol { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+.mapwrap {
+  flex: 1; min-height: 0; position: relative;
+  border: 3.5px solid var(--indigo); border-radius: var(--radius-card); overflow: hidden;
+  background: var(--map-land);
+  isolation: isolate;
+}
+#map { position: absolute; inset: 0; background: var(--map-land); }
+.fallback-layer { position: absolute; inset: 0; pointer-events: none; }
+.fallback-layer .mk { position: absolute; transform: translate(-50%, -100%); }
+
+.key {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  font-size: 12.5px; font-weight: 550; color: var(--fg); padding: 0 6px;
+}
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--indigo); }
+.key i.ring { background: var(--map-land); border: 2.5px solid var(--muted); }
+.key .sep { width: 2px; height: 14px; background: var(--line); border-radius: 1px; }
+
+/* Pins (HTML markers). The marker element is moved by MapLibre; the animation lives on .drop inside it. */
+.mk { position: relative; width: 0; height: 0; }
+.mk .drop { position: absolute; left: 0; bottom: 0; }
+.live .drop { animation: drop var(--motion-slow) var(--motion-drop) 120ms both; }
+.live .disc {
+  position: absolute; left: -29px; bottom: 16px; width: 58px; height: 58px; border-radius: 50%;
+  background: var(--marigold); border: 4px solid var(--indigo); color: var(--indigo);
+  display: grid; place-items: center; z-index: 2;
+}
+.live .disc svg { width: 27px; height: 27px; }
+.live .stem { position: absolute; left: -2px; bottom: 0; width: 4px; height: 20px; background: var(--indigo); border-radius: 2px; }
+.live .badge {
+  position: absolute; left: 12px; bottom: 54px; z-index: 3;
+  min-width: 34px; height: 34px; padding: 0 6px; border-radius: 17px;
+  background: var(--chili); color: var(--cream); border: 3px solid var(--indigo);
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.live .pulse {
+  position: absolute; left: -29px; bottom: 16px; width: 58px; height: 58px; border-radius: 50%;
+  border: 3px solid var(--marigold); z-index: 1;
+  animation: pulse var(--motion-pulse) var(--motion-ease) 700ms infinite;
+}
+.live .ground {
+  position: absolute; left: -13px; bottom: -4px; width: 26px; height: 8px; border-radius: 50%;
+  background: var(--indigo); opacity: .28;
+  animation: ground var(--motion-slow) var(--motion-ease) 120ms both;
+}
+.live .tag {
+  position: absolute; left: 40px; bottom: 26px; white-space: nowrap;
+  background: var(--indigo); color: var(--cream); border-radius: 12px;
+  padding: 6px 11px 7px; font-size: 13.5px; font-weight: 700; line-height: 1.15;
+  box-shadow: 0 3px 0 rgba(31,38,112,.35);
+  animation: fadein 300ms var(--motion-ease) 560ms both;
+}
+.live .tag b { display: block; font-size: 11.5px; font-weight: 650; color: var(--marigold); margin-bottom: 1px; }
+
+.sim .drop { animation: fadein 360ms var(--motion-ease) both; }
+.sim .ring {
+  position: absolute; left: -16px; bottom: 9px; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--map-land); border: 3.5px solid var(--c);
+  box-shadow: 0 0 0 1.5px var(--indigo);
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 800; font-size: 14px; color: var(--indigo); font-variant-numeric: tabular-nums;
+}
+.sim .stem { position: absolute; left: -1px; bottom: 0; width: 2px; height: 11px; background: var(--indigo); opacity: .7; }
+.sim .lbl {
+  position: absolute; left: 0; bottom: -17px; transform: translateX(-50%); white-space: nowrap;
+  font-size: 10.5px; font-weight: 600; color: var(--muted); line-height: 1;
+  background: var(--map-land); padding: 2px 5px 3px; border-radius: 6px;
+}
+.sim.lbl-left .lbl { left: auto; right: 22px; bottom: 18px; transform: none; }
+.sim.lbl-right .lbl { left: 22px; bottom: 18px; transform: none; }
+
+@keyframes drop { 0% { transform: translateY(-90px); opacity: 0; } 30% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes ground { 0% { transform: scale(.2); opacity: 0; } 100% { transform: none; opacity: .28; } }
+@keyframes pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.1); opacity: 0; } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.maplibregl-ctrl-attrib { font: 500 10.5px/1.3 var(--font-text); }
+.maplibregl-ctrl-attrib.maplibregl-compact { background: var(--surface); border: 2px solid var(--indigo); }
+.maplibregl-ctrl-bottom-right { right: 6px; bottom: 6px; }
+
+/* ---------- Right: Saathi in a phone frame ---------- */
+.phonecol { grid-column: 3; grid-row: 2; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.phone {
+  flex: 1; min-height: 0;
+  background: var(--indigo); padding: 9px; border-radius: var(--radius-phone);
+}
+.screen {
+  height: 100%; background: var(--surface); border-radius: calc(var(--radius-phone) - 9px);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.grab { display: none; }
+.ph-head {
+  display: flex; align-items: center; gap: 11px;
+  padding: 12px 16px 10px; border-bottom: 3px solid var(--indigo);
+}
+.avatar {
+  flex: none; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--marigold); border: 3px solid var(--indigo);
+  display: grid; place-items: center;
+  font-family: var(--font-deva); font-weight: 800; font-size: 19px; color: var(--indigo); line-height: 1; padding-bottom: 2px;
+}
+.ph-head h2 { font: 750 var(--type-h2) var(--font-display); letter-spacing: -.005em; }
+.ph-head p { font-size: 12.5px; line-height: 1.3; color: var(--muted); font-weight: 500; }
+
+.thread { flex: 1; min-height: 0; overflow: hidden; padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; }
+.bubble { font: 450 var(--type-chat) var(--font-text); border-radius: var(--radius-bubble); padding: 8px 12px 10px; max-width: 88%; }
+.bubble .hi { font-size: 14.5px; line-height: 1.55; }
+.me { align-self: flex-end; background: var(--indigo); color: var(--cream); border-bottom-right-radius: 6px; }
+.heard { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 650; color: var(--marigold); margin-bottom: 2px; }
+.heard svg { width: 13px; height: 13px; }
+.heard span { color: var(--cream); opacity: .75; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.pincard {
+  align-self: stretch; background: #FFFDF6; border: 2.5px solid var(--indigo); border-radius: 18px;
+  padding: 9px 11px 8px 9px; display: grid; grid-template-columns: auto 1fr auto; column-gap: 10px; row-gap: 0; align-items: center;
+}
+.pincard .dot {
+  grid-row: 1 / span 2; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--marigold); border: 2.5px solid var(--indigo); color: var(--indigo); display: grid; place-items: center;
+}
+.pincard .dot svg { width: 19px; height: 19px; }
+.pincard .kind { font-size: 12px; font-weight: 650; color: var(--muted); line-height: 1.2; }
+.pincard .place { grid-column: 2 / -1; font: 750 15.5px/1.2 var(--font-display); }
+.pincard .open {
+  grid-column: 3; grid-row: 1; justify-self: end;
+  font-size: 12px; font-weight: 700; color: var(--chili); border: 2px solid var(--chili); border-radius: 999px; padding: 1px 9px 2px;
+}
+.pincard .foot {
+  grid-column: 1 / -1; margin-top: 8px; padding-top: 6px; border-top: 2px solid var(--line);
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px;
+}
+.pincard .count { font-weight: 550; }
+.pincard .count b { color: var(--chili); font-weight: 800; font-size: 15px; }
+.pincard a {
+  font-weight: 700; color: var(--indigo); white-space: nowrap;
+  text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--marigold); text-underline-offset: 3px;
+}
+
+.saathi { align-self: flex-start; background: var(--bg); border: 2.5px solid var(--indigo); border-bottom-left-radius: 6px; max-width: 97%; }
+.play { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.play button {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--indigo); color: var(--cream);
+  display: grid; place-items: center; flex: none;
+}
+.play button svg { width: 13px; height: 13px; margin-left: 2px; }
+.wave { display: flex; align-items: center; gap: 2.5px; height: 18px; }
+.wave i { width: 3px; border-radius: 2px; background: var(--muted); opacity: .7; }
+.play small { font-size: 11.5px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.chips { padding: 2px 12px 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+.chip {
+  text-align: left; border: 2px solid var(--indigo); border-radius: var(--radius-chip);
+  padding: 4px 10px 5px; font-size: 12.5px; line-height: 1.3; font-weight: 550; background: transparent;
+}
+.chip.hi { font-size: 13px; line-height: 1.35; }
+.chip:hover { background: var(--marigoldSoft); }
+
+.composer { display: flex; align-items: center; gap: 10px; padding: 4px 12px 12px; }
+.composer input {
+  flex: 1; min-width: 0; height: 46px; border-radius: 999px; border: 2.5px solid var(--indigo);
+  background: #FFFDF6; padding: 0 16px; font-size: 14.5px; font-weight: 500;
+}
+.composer input::placeholder { color: var(--muted); opacity: 1; }
+.hold { flex: none; display: grid; justify-items: center; gap: 3px; font-size: 11.5px; font-weight: 700; color: var(--indigo); }
+.hold span {
+  width: 58px; height: 58px; border-radius: 50%; background: var(--indigo); color: var(--cream);
+  display: grid; place-items: center; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5.5px var(--marigold);
+}
+.hold svg { width: 26px; height: 26px; }
+.speed {
+  grid-column: 2; grid-row: 2; align-self: start; justify-self: start; z-index: 5; margin: 14px;
+  background: var(--surface); border: 2px solid var(--indigo); border-radius: 12px; padding: 5px 11px 6px;
+  font-size: 12.5px; font-weight: 550; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.speed b { color: var(--fg); font-weight: 750; }
+
+/* ---------- Narrow screens: card on top, map below, chat as a sheet ---------- */
+@media (max-width: 1180px) and (min-width: 821px) {
+  .tour { grid-template-columns: 290px minmax(0, 1fr) 330px; }
+}
+@media (max-width: 820px) {
+  .tour { display: block; height: auto; min-height: 0; padding: 14px 16px 96px; }
+  .band { display: block; padding: 18px 20px 22px; border-radius: 24px; }
+  .kicker { font-size: 13.5px; margin-bottom: 10px; padding-right: 92px; }
+  .band h1 { font-size: 40px; line-height: .95; }
+  .echo { position: absolute; top: 12px; right: 18px; gap: 0; }
+  .echo b { font-size: 46px; }
+  .echo small { display: none; }
+
+  .story { padding: 18px 2px 0; }
+  .story .lede { font-size: 16.5px; max-width: none; }
+  .cite { max-width: none; }
+  .steps { margin-top: 18px; grid-auto-flow: column; grid-template-columns: auto repeat(5, 29px); justify-content: space-between; align-items: center; gap: 0; }
+  .steps li + li::before { display: none; }
+  .steps li:not(.now) .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .steps .now em { display: none; }
+  .steps button { padding: 0; gap: 8px; }
+  .steps li:not(:first-child) button { width: 29px; }
+
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    /* Slightly translucent on purpose: an opaque bar over the WebGL map trips Chromium's occlusion culling and blanks the map's top. */
+    background: color-mix(in srgb, var(--bg) 97%, transparent); border-top: 3px solid var(--indigo);
+    flex-wrap: nowrap;
+  }
+  .btn { height: 50px; padding: 0 20px; }
+  .btn-next { flex: 1; justify-content: center; order: 3; }
+  .btn-skip { order: 2; }
+  .restart { order: 1; flex-basis: auto; margin: 0 4px 0 0; font-size: 13.5px; }
+
+  .mapcol { margin-top: 20px; }
+  .mapwrap { flex: none; height: 430px; border-radius: 24px; }
+  .live .tag { left: auto; right: 40px; }
+  .key { font-size: 12px; gap: 6px 12px; padding: 0 2px; }
+
+  .phonecol { margin: 18px -16px 0; position: relative; z-index: 5; gap: 0; }
+  .phone { padding: 0; border-radius: 28px 28px 0 0; border-top: 3px solid var(--indigo); background: var(--surface); }
+  .screen { border-radius: 28px 28px 0 0; height: auto; }
+  .grab { display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--indigo); opacity: .35; margin: 10px auto 0; }
+  .ph-head { padding-top: 10px; }
+  .thread { padding: 14px 16px 10px; }
+  .chips { padding: 2px 16px 10px; }
+  .composer { padding: 10px 16px 14px; }
+  .speed { display: block; justify-self: stretch; margin: 0 -16px; border: 0; border-radius: 0; padding: 4px 16px 18px; text-align: center; }
+}
+/* Short laptop screens: the chat tightens so the whole exchange still shows. */
+@media (max-height: 860px) and (min-width: 821px) {
+  .ph-head { padding: 8px 14px 7px; }
+  .avatar { width: 34px; height: 34px; font-size: 16px; }
+  .ph-head p { font-size: 12px; }
+  .thread { gap: 6px; padding: 8px 10px 6px; }
+  .bubble { padding: 6px 10px 8px; }
+  .bubble .hi { font-size: 13.5px; line-height: 1.45; }
+  .pincard { padding: 7px 10px 6px 8px; }
+  .pincard .dot { width: 32px; height: 32px; }
+  .pincard .foot { margin-top: 5px; padding-top: 4px; }
+  .chips { gap: 4px; padding: 0 10px 4px; }
+  .chip { font-size: 12px; padding: 3px 9px 4px; }
+  .composer { padding: 2px 10px 8px; }
+  .composer input { height: 42px; }
+  .hold span { width: 50px; height: 50px; }
+  .hold svg { width: 22px; height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live .drop, .live .ground, .live .tag, .sim .drop { animation: none; }
+  .live .pulse { animation: none; opacity: 0; }
+}
+</style>
+</head>
+<body>
+<main class="tour">
+
+  <header class="band">
+    <p class="kicker">The judges' tour · 1 of 6</p>
+    <h1>Every complaint in Indore goes into a private chat.</h1>
+    <p class="echo"><b lang="hi">शहर</b><small>shahar, the city</small></p>
+  </header>
+
+  <section class="story" aria-label="Chapter 1">
+    <p class="lede">People report overflowing bins, dark roads and crowds one to one, to a bot or a helpline. Nobody sees the city's picture, and nothing is learned for the next event.</p>
+    <p class="cite">Indore's own WhatsApp complaint bot (July 2026) sends each report into a private chat. Source: <a href="https://www.patrika.com/">patrika.com</a></p>
+
+    <ol class="steps" aria-label="Chapters">
+      <li class="now"><button type="button" aria-current="step"><span class="n">1</span><span class="t">The problem</span><em>Now</em></button></li>
+      <li><button type="button"><span class="n">2</span><span class="t">Your turn</span></button></li>
+      <li><button type="button"><span class="n">3</span><span class="t">Watch the merge</span></button></li>
+      <li><button type="button"><span class="n">4</span><span class="t">The officials' view</span></button></li>
+      <li><button type="button"><span class="n">5</span><span class="t">The city remembers</span></button></li>
+      <li><button type="button"><span class="n">6</span><span class="t">Under the hood</span></button></li>
+    </ol>
+
+    <div class="nav">
+      <button type="button" class="btn btn-next">Next</button>
+      <button type="button" class="btn btn-skip">Skip</button>
+      <button type="button" class="restart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.6h4.6"/></svg>
+        Start over
+      </button>
+    </div>
+  </section>
+
+  <section class="mapcol" aria-label="Map of Indore">
+    <div class="mapwrap">
+      <div id="map"></div>
+    </div>
+    <div class="key" aria-label="Map key">
+      <span><i style="--c:var(--kind-garbage)"></i>Garbage</span>
+      <span><i style="--c:var(--kind-road)"></i>Road</span>
+      <span><i style="--c:var(--kind-safety)"></i>Safety</span>
+      <span><i style="--c:var(--kind-crowd)"></i>Crowd</span>
+      <span><i style="--c:var(--kind-water)"></i>Water</span>
+      <span><i style="--c:var(--kind-event)"></i>Event</span>
+      <span><i style="--c:var(--kind-place)"></i>Place</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span><i class="ring"></i>Simulated</span>
+      <span><i style="--c:var(--leaf)"></i>Closed</span>
+    </div>
+  </section>
+
+  <aside class="phonecol" aria-label="Saathi chat">
+    <div class="phone">
+      <div class="screen">
+        <div class="grab" aria-hidden="true"></div>
+        <div class="ph-head">
+          <div class="avatar" lang="hi" aria-hidden="true">स</div>
+          <div>
+            <h2>Saathi</h2>
+            <p>Indore · speaks Hindi, English, Hinglish</p>
+          </div>
+        </div>
+
+        <div class="thread">
+          <div class="bubble me">
+            <div class="heard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>
+              Heard <span>0:05</span>
+            </div>
+            <p class="hi" lang="hi">Brilliant Convention Center के food court के पास dustbin भर गए हैं।</p>
+          </div>
+
+          <div class="pincard">
+            <div class="dot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1.2 13h9.6L18 7"/><path d="M10 11v5.5M14 11v5.5"/></svg>
+            </div>
+            <div class="kind">Garbage</div>
+            <div class="open">Open</div>
+            <div class="place">BCC Food Court</div>
+            <div class="foot"><span class="count"><b>4</b> people reported this</span><a href="#map">See it on the map</a></div>
+          </div>
+
+          <div class="bubble saathi">
+            <p class="hi" lang="hi">धन्यवाद! अब 4 लोगों ने BCC Food Court के भरे dustbin की रिपोर्ट की है, टीम को बता दिया है।</p>
+            <div class="play">
+              <button type="button" aria-label="Play Saathi's reply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></button>
+              <span class="wave" aria-hidden="true"></span>
+              <small>0:06</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="chips">
+          <button type="button" class="chip">Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain</button>
+          <button type="button" class="chip hi" lang="hi">कन्वेंशन सेंटर की पार्किंग वाली सड़क पर अंधेरा है</button>
+          <button type="button" class="chip">Gate 2 is very crowded</button>
+        </div>
+
+        <div class="composer">
+          <input type="text" placeholder="Type a report" aria-label="Type a report">
+          <button type="button" class="hold">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg></span>
+            Hold to talk
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <p class="speed"><b>2.6 s</b> from voice note to pin · first spoken word <b>4.1 s</b></p>
+</main>
+
+<script>
+(function () {
+  var LOOK = JSON.parse(document.getElementById('look').textContent);
+  var M = LOOK.map;
+  var CENTER = [75.8700, 22.7445], ZOOM = 12.6, PITCH = 45;
+  var PINS = [
+    { lat: 22.7631, lon: 75.8817, kind: 'garbage', count: 4, live: true, name: 'BCC Food Court' },
+    { lat: 22.7180, lon: 75.8548, kind: 'garbage', count: 3, name: 'Rajwada' },
+    { lat: 22.7244, lon: 75.8839, kind: 'road', count: 2, name: 'Palasia', offset: [17, -3], side: 'right' },
+    { lat: 22.7516, lon: 75.8937, kind: 'safety', count: 1, name: 'Vijay Nagar' },
+    { lat: 22.7240, lon: 75.8830, kind: 'crowd', count: 2, name: '56 Dukan', offset: [-17, 4], side: 'left' }
+  ];
+  var BIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1.2 13h9.6L18 7"/><path d="M10 11v5.5M14 11v5.5"/></svg>';
+
+  // Saathi's reply: a small fixed waveform.
+  var wave = document.querySelector('.wave');
+  [6, 11, 15, 9, 13, 17, 10, 7, 12, 16, 11, 8, 13, 9, 6, 10, 14, 8, 5].forEach(function (h) {
+    var i = document.createElement('i'); i.style.height = h + 'px'; wave.appendChild(i);
+  });
+
+  function pinEl(p, i) {
+    var el = document.createElement('div');
+    if (p.live) {
+      el.className = 'mk live';
+      el.setAttribute('aria-label', 'Live pin: garbage at ' + p.name + ', ' + p.count + ' people reported this');
+      el.innerHTML = '<div class="drop"><div class="pulse"></div><div class="disc">' + BIN + '</div><div class="badge">' + p.count +
+        '</div><div class="stem"></div></div><div class="ground"></div><div class="tag"><b>Live now</b>' + p.name + '</div>';
+      el.style.zIndex = 10;
+    } else {
+      el.className = 'mk sim' + (p.side ? ' lbl-' + p.side : '');
+      el.style.setProperty('--c', 'var(--kind-' + p.kind + ')');
+      el.setAttribute('aria-label', 'Simulated ' + p.kind + ' pin at ' + p.name + ', ' + p.count);
+      el.innerHTML = '<div class="drop" style="animation-delay:' + (40 + i * 70) + 'ms"><div class="ring">' + p.count +
+        '</div><div class="stem"></div><div class="lbl">simulated</div></div>';
+    }
+    return el;
+  }
+
+  var wrap = document.querySelector('.mapwrap'), box = document.getElementById('map');
+
+  // No map library or no WebGL: the cream ground stays and the pins sit where a flat map would put them.
+  var started = false;
+  function fallback() {
+    if (started) return; started = true;
+    box.innerHTML = '';
+    var layer = document.createElement('div'); layer.className = 'fallback-layer'; wrap.appendChild(layer);
+    var mx = function (lon) { return lon / 360 + 0.5; };
+    var my = function (lat) { var s = Math.sin(lat * Math.PI / 180); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
+    var scale = 512 * Math.pow(2, ZOOM);
+    function place() {
+      var w = wrap.clientWidth, h = wrap.clientHeight;
+      layer.querySelectorAll('.mk').forEach(function (el, i) {
+        var p = PINS[i], o = p.offset || [0, 0];
+        el.style.left = ((mx(p.lon) - mx(CENTER[0])) * scale + w / 2 + o[0]) + 'px';
+        el.style.top = ((my(p.lat) - my(CENTER[1])) * scale * 0.72 + h / 2 + o[1]) + 'px';
+      });
+    }
+    PINS.forEach(function (p, i) { layer.appendChild(pinEl(p, i)); });
+    place(); addEventListener('resize', place);
+  }
+
+  function restyle(style) {
+    var hide = function (l) { l.layout = Object.assign({}, l.layout, { visibility: 'none' }); };
+    style.layers.forEach(function (l) {
+      var id = l.id, p = l.paint = l.paint || {};
+      if (l.type === 'background') p['background-color'] = M.land;
+      else if (id === 'park' || id === 'landcover_wood') p['fill-color'] = M.park;
+      else if (id === 'water') p['fill-color'] = M.water;
+      else if (id === 'waterway') p['line-color'] = M.water;
+      else if (id === 'landuse_residential') { p['fill-color'] = M.residential; p['fill-opacity'] = 1; }
+      else if (id === 'building') { p['fill-color'] = M.building; p['fill-outline-color'] = M.building; }
+      else if (/^landcover_(ice|glacier)/.test(id) || /^aeroway/.test(id) || /^road_(area_)?pier/.test(id)) {
+        if (l.type === 'fill') p['fill-color'] = M.residential; else p['line-color'] = M.residential;
+      }
+      else if (/casing/.test(id)) hide(l);
+      else if (/subtle/.test(id)) hide(l);
+      else if (/^(tunnel_)?highway_motorway/.test(id)) {
+        p['line-color'] = M.road; p['line-opacity'] = 1;
+        p['line-width'] = ['interpolate', ['exponential', 1.4], ['zoom'], 9, 1, 13, 3.2, 17, 12];
+      }
+      else if (/highway_major/.test(id)) {
+        p['line-color'] = M.road; p['line-opacity'] = 1;
+        p['line-width'] = ['interpolate', ['exponential', 1.4], ['zoom'], 10, .6, 13, 1.9, 17, 9];
+      }
+      else if (id === 'highway_minor') {
+        p['line-color'] = M.roadMinor; p['line-opacity'] = 1;
+        p['line-width'] = ['interpolate', ['exponential', 1.4], ['zoom'], 12, .35, 14, 1, 17, 5];
+      }
+      else if (id === 'highway_path') p['line-color'] = M.path;
+      else if (/^railway/.test(id)) { if (/dashline/.test(id)) hide(l); else p['line-color'] = M.path; }
+      else if (/^boundary/.test(id)) hide(l);
+      else if (l.type === 'symbol') {
+        if (/highway|shield|road_shield|airport|waterway/.test(id)) hide(l);
+        else { p['text-color'] = M.label; p['text-halo-color'] = M.land; p['text-halo-width'] = 1.6; p['text-halo-blur'] = 0; }
+      }
+    });
+    return style;
+  }
+
+  function start() {
+    if (started) return;
+    if (!window.maplibregl) return fallback();
+    var map;
+    try {
+      map = new maplibregl.Map({
+        container: box,
+        style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': M.land } }] },
+        center: CENTER, zoom: ZOOM, pitch: PITCH, bearing: 0,
+        attributionControl: false, scrollZoom: false, dragRotate: false, pitchWithRotate: false,
+        fadeDuration: 0
+      });
+    } catch (e) { box.innerHTML = ''; return fallback(); }
+    started = true;
+    map.addControl(new maplibregl.AttributionControl({
+      compact: true,
+      customAttribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+    }), 'bottom-right');
+    map.setStyle(M.style, { transformStyle: function (prev, next) { return restyle(next); } });
+    PINS.forEach(function (p, i) {
+      new maplibregl.Marker({ element: pinEl(p, i), anchor: 'bottom', offset: p.offset || [0, 0], pitchAlignment: 'viewport', rotationAlignment: 'viewport' })
+        .setLngLat([p.lon, p.lat]).addTo(map);
+    });
+    map.once('load', function () {
+      var a = box.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show');
+    });
+    addEventListener('resize', function () { map.resize(); });
+  }
+
+  if (window.maplibregl) start();
+  else {
+    var s = document.querySelector('script[src*="maplibre-gl"]');
+    s.addEventListener('load', start); s.addEventListener('error', fallback);
+    document.addEventListener('DOMContentLoaded', function () { if (window.maplibregl) start(); });
+    setTimeout(function () { if (!window.maplibregl) fallback(); }, 6000);
+  }
+})();
+</script>
+</body></html>
