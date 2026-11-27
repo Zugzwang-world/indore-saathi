@@ -62,7 +62,7 @@ export function unclearTranscript(h: { text: string; meanLogprob: number | null;
 
 /** The reply to a voice note that could not be heard clearly: Hindi first, then English, since the language is unknown. */
 export const UNCLEAR_REPLY =
-  'मैं ठीक से सुन नहीं पाया। कृपया फ़ोन के थोड़ा पास से फिर से बोलिए, या लिखकर भेजिए। ' +
+  'हम ठीक से सुन नहीं पाए। कृपया फ़ोन के थोड़ा पास से फिर से बोलिए, या लिखकर भेजिए। ' +
   "I couldn't hear that clearly. Please say it again, a little closer to the phone, or type it."
 
 /** The spend-cap notice (contract/README.md, Spend caps). */
@@ -79,7 +79,8 @@ export function askPinText(lang: Lang): string {
   return 'Where is this? Share your location, or name a landmark nearby.'
 }
 
-/** A plain reply when the AI reply cannot run (an error or a refusal). Numbers come from code only. */
+/** A plain reply when the AI reply cannot run (an error or a refusal). Numbers come from code only. Saathi is
+ *  gender-neutral (DECISIONS 39): no Hindi or Hinglish line here gives Saathi a gendered first-person verb form. */
 export function templateReply(lang: Lang, o: { outcome: string; place?: string; count?: number; reason?: string; second?: string }): string {
   const base = templateReplyBase(lang, o)
   if (!o.second || (o.outcome !== 'merged' && o.outcome !== 'new_pin')) return base

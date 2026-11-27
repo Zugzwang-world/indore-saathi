@@ -171,10 +171,15 @@ export function understand(text: string, ctx: { sharedPin: boolean; pendingSumma
 
 // ---- reply ----
 
+/** Saathi is gender-neutral (DECISIONS 39): one rule for every prompt that writes what Saathi says. */
+const NEUTRAL_VOICE =
+  'Saathi is gender-neutral: in Hindi and Hinglish never give Saathi a gendered first-person verb form (no पाया/पाई, करता/करती हूँ, गया/गई हूँ, paaya/paayi, karta/karti hoon); use the plural हम forms (हम ठीक से सुन नहीं पाए, hum dekh rahe hain) or neutral constructions (दर्ज हो गई है, Maine ... daal diya hai).'
+
 const REPLY_SYSTEM = `You are Saathi, the voice assistant citizens of Indore use to report civic problems onto a shared live city map that officials also see. Write what Saathi says back, spoken aloud: exactly one short sentence of 12 to 18 words, warm and plain. The map card shows the details, so do not repeat them.
 - Answer in the citizen's language and script: Hindi in Devanagari when they used Hindi, Hinglish in Roman letters when they used Hinglish, English otherwise.
 - Use only the facts given. When the outcome is merged, say how many people have now reported it, using the count as given. Never promise a fix or a time.
 - No emojis, lists, markdown or quotation marks.
+- ${NEUTRAL_VOICE}
 - When the message was not a report, answer in that one sentence and invite them to report any problem in the city by voice or text.
 - When second_issue is given, only the first problem was filed: say plainly what was put on the map, then ask them to send the second problem as its own message so it gets its own pin (two short sentences are fine here). Never word it as if both were filed.`
 
@@ -210,7 +215,7 @@ const VariantsSchema = z.object({ new_pin: z.string(), merged: z.string() })
 const VARIANTS_SYSTEM = `You are Saathi, the voice assistant citizens of Indore use to report civic problems onto a shared live city map that officials also see. A citizen's message is being placed on the map right now. Write Saathi's spoken reply in two versions, each exactly one short sentence of 12 to 18 words, warm and plain, in the citizen's language and script (Hindi in Devanagari when they used Hindi, Hinglish in Roman letters when they used Hinglish, English otherwise):
 - new_pin: this is the first report of this problem; it is now on the map.
 - merged: others already reported the same problem; it must contain the placeholder {count}, which code replaces with the number of people who have now reported it (this citizen included). Write {count} exactly like that, never a number.
-Never promise a fix or a time. No emojis, lists, markdown or quotation marks. Write both for any report about the city (problems, crowds, events, places, facilities, fares); set both to empty only for a question, a greeting or abuse.`
+Never promise a fix or a time. No emojis, lists, markdown or quotation marks. ${NEUTRAL_VOICE} Write both for any report about the city (problems, crowds, events, places, facilities, fares); set both to empty only for a question, a greeting or abuse.`
 
 export interface ReplyVariants {
   new_pin: string
@@ -239,8 +244,9 @@ export async function replyVariants(citizenSaid: string): Promise<ReplyVariants>
   if (res.stop_reason === 'refusal') throw new ClaudeStepError(`refusal (${res.stop_details?.category ?? 'no category'})`, res.usage)
   if (!res.parsed_output) throw new ClaudeStepError(`no parsed output (${res.stop_reason})`, res.usage)
   return {
-    new_pin: cleanReply(res.parsed_output.new_pin),
-    merged: cleanReply(res.parsed_output.merged),
+    // A variant that corrected itself is dropped (empty): the turn then writes a fresh reply.
+    new_pin: SELF_CORRECTION.test(res.parsed_output.new_pin) ? '' : cleanReply(res.parsed_output.new_pin),
+    merged: SELF_CORRECTION.test(res.parsed_output.merged) ? '' : cleanReply(res.parsed_output.merged),
     usage: res.usage,
     model: res.model,
     ms: Math.round(performance.now() - t0),
@@ -260,8 +266,16 @@ const cleanReply = (s: string) =>
  *  or a danda, ! or ? that ends the text so far (a full stop alone could still be a decimal point). */
 const FIRST_SENTENCE = /^([\s\S]*?[.!?।])\s|^([\s\S]*?[!?।])$/
 
-const SELF_CORRECTION = /\b(correction|corrected|let me fix|rewritten)\s*:/i
-export const SELF_CORRECTION_ERROR = 'reply corrected itself in its text'
+/** At low effort the model sometimes slips a Devanagari word into a Hinglish reply and then corrects itself inside the
+ *  reply ("usका … Wait, I need to keep script consistent in Roman letters. …"). Such a reply is never shown or spoken. */
+const SELF_CORRECTION = /\b(correction|corrected|let me fix|rewritten)\s*:|\bwait,|\bi need to\b|\bi should\b|\broman letters\b|\bkeep (the )?script\b|\bdevanagari\b/i
+const DEVANAGARI_CHAR = /[ऀ-ॿ]/
+export const SELF_CORRECTION_ERROR = 'reply rejected: it corrected itself or mixed scripts'
+
+/** True when a finished reply must not be used (the caller falls back to the plain template). */
+function rejectReply(text: string, lang: Lang): boolean {
+  return SELF_CORRECTION.test(text) || (lang === 'hinglish' && DEVANAGARI_CHAR.test(text))
+}
 
 /** The first sentence of a finished line (the whole line when it has one). One clip per turn speaks only this. */
 export function firstSentenceOf(line: string): string {
@@ -329,16 +343,17 @@ async function replyOnce(facts: ReplyFacts, signal: AbortSignal, onFirst: (sente
     const s = m ? cleanReply(m[1] ?? m[2] ?? '') : ''
     if (s) {
       fired = true
-      onFirst(s)
+      // A first sentence that will be rejected starts no voice (the template's voice starts instead).
+      if (!rejectReply(s, facts.lang)) onFirst(s)
     }
   })
   const res = await stream.finalMessage()
   if (res.stop_reason === 'refusal') throw new ClaudeStepError(`refusal (${res.stop_details?.category ?? 'no category'})`, res.usage)
   const text = cleanReply(res.content.map((b) => (b.type === 'text' ? b.text : '')).join(''))
   if (!text) throw new ClaudeStepError(`empty reply (${res.stop_reason})`, res.usage)
-  // At low effort the model once corrected itself inside the reply ("... Correction: keep Roman letters only. ...");
-  // such a reply is never spoken: the caller falls back to the plain template.
-  if (SELF_CORRECTION.test(text)) throw new ClaudeStepError(SELF_CORRECTION_ERROR, res.usage)
+  // A reply that corrected itself, or a Hinglish reply with Devanagari in it, is never spoken: the caller falls back
+  // to the plain template.
+  if (rejectReply(text, facts.lang)) throw new ClaudeStepError(SELF_CORRECTION_ERROR, res.usage)
   if (!fired) {
     fired = true
     onFirst(text)
