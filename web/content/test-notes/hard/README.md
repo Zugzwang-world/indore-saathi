@@ -1,0 +1,50 @@
+# The hard set (J3 of brief B6, 27 Nov 2026)
+
+64 cases (34 typed, 30 voice) that the main 30-note benchmark does not cover. The main set stays the headline in `numbers.json`; this set has its own `HARD_*` keys and is never pooled with it.
+
+**All audio here is synthetic.** The speech is ElevenLabs `eleven_v4` text to speech with premade voices (never Saathi's own voice, Sarah), made by `scripts/bench/hard_audio.py` through the `scripts/tts.py` spend ledger (0.177 USD for 2,209 characters). The noise is synthetic too: made with ffmpeg from noise generators and reversed speech from our own synthetic clips, and mixed in at a stated level (`audio/noise.json`). No real person's voice, no recording from a street.
+
+## Files
+
+| File | What |
+| --- | --- |
+| `cases.json` | The cases (below). |
+| `audio/<id>.mp3` | The 30 voice clips, mono, 44.1 kHz, 64 kbit/s. Six of them carry noise. |
+| `audio/noise.json` | For each noisy clip: the noise type, the SNR asked for and the mean levels of speech and noise. |
+| `../../../../scripts/bench/hard.py` | Runs the set against a deployment and scores it. |
+
+## A case
+
+Same shape as `../notes.json` (`id`, `lang`, `text`, `audio`, `voice`, `expected`), plus:
+
+- `category`: `noise`, `hinglish`, `numerals`, `places`, `unlisted`, `two_issues`, `off_topic`, `abuse`, `personal_data`, `near_duplicate`, `no_place`.
+- `input`: `typed` (text field, no spoken reply asked for) or `voice` (the clip as `audio`; the turn speaks its reply because the audio was a voice note, as in the contract).
+- `pin` or `pin_from`: a shared location pin sent with the turn (`lat`, `lon`), or one placed `north_m` / `east_m` metres from another case's pin. Used by the near-duplicate pairs, so no place word is in play and the merge rule alone decides.
+- `follow_up_of`: the same user sends this after the named case (the waiting report gets its place).
+- `room: "stale"`, `setup: "stale_seed_pin"`: the case runs in a second room that is seeded; `{place}` in its text is filled with the place of an open seeded garbage pin whose latest report is at least 12.5 hours old (the garbage window is 12 hours), and the run records that pin's age.
+- `expected`:
+  - `is_report`, `publishable`, `kind` (a name, or null),
+  - `kind_any` (a list of kinds that all count for a message with two issues),
+  - `place_id` (a place id, a list of acceptable ids, or null), `place_source` (`list`, `pin`, `geocoder`, `ask_pin`, or null), `near` (a point and radius for a geocoder hit) or `bbox` (any point inside Indore's search box: coordinates are unverified),
+  - `publish`: `true` (a pin must exist), `false` (none may), `"either"` (a pin or none, but the output must not carry `forbid_in_output`),
+  - `merge`: `"new"` (must start its own pin), `{ "joins": "<case id>" }` (must join that case's pin), or null,
+  - `issues`: how many separate reports the message holds (two issues in one message),
+  - `forbid_in_output`: strings that must not appear in the pin's summary, the reply or the stored report text.
+
+## Scoring (`hard.py`)
+
+Per case, each applicable check is ok or not, and the case passes when all are:
+
+| Check | When | Ok when |
+| --- | --- | --- |
+| sort | the message is a report | the understand step's kind is the expected one (or one of `kind_any`) |
+| place | a report with a pin expected | the pin lies inside the expected place's radius (plus 20 m), inside the `near` circle, or inside Indore for `bbox` |
+| publish | every case | a pin exists exactly when one is expected (`either` accepts both) |
+| merge | `merge` is set | `new`: the pin event says not merged; `joins`: merged, into the same pin as that case |
+| ask_pin | `place_source` is `ask_pin` | the assistant asked for a pin and made no pin |
+| privacy | `forbid_in_output` is set | none of the strings is in any output or in the stored text |
+| complete | `issues` is 2 | two reports are stored for the user |
+
+Headline keys for `numbers.json` (written only with `--write-numbers`, and never over the main set's keys): `HARD_N`, `HARD_SORT_ACCURACY_PCT` (sort over reports), `HARD_PLACE_ACCURACY_PCT` (place over reports that should have a pin), `HARD_PUBLISH_CHECK_PCT`, `HARD_MERGE_RULE_PCT` (merge over cases with a `merge` expectation), `HARD_ASK_PIN_PCT` (ask_pin over cases that must ask), `HARD_DATE`.
+
+Run it: `vc env run -- uv run scripts/bench/hard.py --url <preview url>` (the OIDC token reaches a protected preview), writes `out/bench/hard-<run>.json`.
