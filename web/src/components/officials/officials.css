@@ -214,6 +214,25 @@
 
 .ov.compact .ov-side { gap: 12px; }
 
+/* ---- B7: City Ops' tasks, compact (agent, what, status); the agent's colour arrives as --agent, the status's as --tone ---- */
+.ov-tasks { display: grid; gap: 8px; }
+.ov-tasks .queue-h { flex-wrap: wrap; }
+.ov-tasks-link { margin-left: auto; font: 800 13.5px/1.3 var(--font-text); }
+.ovt-list { list-style: none; margin: 0; padding: 0; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
+.ovt-list li {
+  display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline;
+  padding: 9px 13px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.35;
+}
+.ovt-list li:first-child { border-top: 0; }
+.ovt-agent { display: inline-flex; align-items: center; gap: 5px; color: var(--agent); white-space: nowrap; }
+.ovt-agent svg { align-self: center; }
+.ovt-agent b { font-weight: 800; }
+.ovt-what { color: var(--fg); min-width: 0; }
+.ovt-what em { font-style: normal; color: var(--muted); }
+.ovt-status { font: 800 12px/1.3 var(--font-text); color: var(--tone); white-space: nowrap; }
+.ov.narrow .ovt-list li { grid-template-columns: minmax(0, 1fr) auto; }
+.ov.narrow .ovt-what { grid-column: 1 / -1; grid-row: 2; }
+
 /* Stacked: the Ask box sits above the queue, so its chips scroll sideways in one row to keep the queue near the top. */
 .ov.narrow .ov-mapwrap { height: 30dvh; min-height: 210px; }
 .ov.narrow .ask-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
