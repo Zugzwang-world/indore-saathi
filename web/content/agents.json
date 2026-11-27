@@ -1,0 +1,1171 @@
+{
+ "_note": "B7 City Ops agents (docs/briefs/B7-city-ops-agents.md). One engine runs every agent; this file is the config. Crew names are simulated and labelled so wherever shown. Templates: placeholders {agent} {place} {crew_size} {unit} {what} {from} {reason} {summary} {crew}, filled in code; the chief's own: {n} {i} {summary} {place} {count} {event} {past} {kind} {days} {of} {at} {hour} {agent} {reason}. {from} is empty, or ' from 22:00' in English and ' 22:00 बजे से' in Hindi (the Hindi lines put it last, so either reads). {at} is the English preposition of lesson_peak and is not used in Hindi. Hindi is polite and gender-neutral (no gendered first-person verbs). No template puts a count into a plural phrase, so 1 reads right ('Tasks dispatched: {n}', '(reports: {count})'). Signal words are matched as plain substrings on NFC lower-case text (as web/server/text.ts rulesSort does), so ambiguous short strings are left out and phrases are used. Data lane, 27 Nov 2026: Hindi, English, crew, icons, colours, signal words and helplines completed.",
+ "chief": {
+  "name_en": "Chief",
+  "name_hi": "मुख्य सहायक",
+  "icon": "M8 6.3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8zM8 6.3V3.7M6.6 9.5l-2.2 2M9.4 9.5l2.2 2M8 1.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 1 0 0-2.4zM3.4 11.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 1 0 0-2.4zM12.6 11.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 1 0 0-2.4z",
+  "color": "#7ED8B2",
+  "templates": {
+   "brief_head": {
+    "en": "Your top {n} right now:",
+    "hi": "अभी के सबसे ज़रूरी {n}:"
+   },
+   "brief_item": {
+    "en": "{i}. {summary} at {place} (reports: {count}).",
+    "hi": "{i}. {place}: {summary} ({count} रिपोर्ट)।"
+   },
+   "brief_none": {
+    "en": "Nothing urgent is open right now.",
+    "hi": "अभी कोई ज़रूरी मामला खुला नहीं है।"
+   },
+   "plan_head": {
+    "en": "The plan for {event}, counted from {past}:",
+    "hi": "{event} की योजना, {past} की रिपोर्टों से गिनकर:"
+   },
+   "lessons_head": {
+    "en": "Two lessons from stored reports:",
+    "hi": "पिछली रिपोर्टों से दो सबक:"
+   },
+   "lesson_hotspot": {
+    "en": "{kind} at {place}: reported on {days} of the last {of} days.",
+    "hi": "{place} पर {kind}: पिछले {of} दिनों में से {days} दिन रिपोर्टें आईं।"
+   },
+   "lesson_peak": {
+    "en": "{kind} reports {at} {place} peak at {hour}.",
+    "hi": "{place} पर {kind} की रिपोर्टें {hour} बजे सबसे ज़्यादा आती हैं।"
+   },
+   "flag_rejected": {
+    "en": "{agent}: the photo at {place} was not accepted ({reason}). The task is back with the crew.",
+    "hi": "{agent}: {place} की फ़ोटो स्वीकार नहीं हुई ({reason})। काम वापस दल के पास है।"
+   },
+   "dispatched_all": {
+    "en": "Tasks dispatched: {n}.",
+    "hi": "भेजे गए काम: {n}।"
+   }
+  }
+ },
+ "agents": [
+  {
+   "id": "sanitation",
+   "name_en": "Sanitation",
+   "name_hi": "सफ़ाई",
+   "icon": "M3.5 4.5h9M6.5 4.5V3h3v1.5M4.5 4.5l.8 9h5.4l.8-9M7 7v4.5M9 7v4.5",
+   "color": "#FFB547",
+   "team": "Sanitation",
+   "featured": true,
+   "handles": [
+    {
+     "kinds": [
+      "garbage"
+     ],
+     "signals": [],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "sweepers",
+   "unit_hi": "सफ़ाईकर्मी",
+   "crew": [
+    {
+     "name": "Ramesh (simulated)",
+     "role_en": "crew lead",
+     "role_hi": "दल प्रमुख"
+    },
+    {
+     "name": "Savita (simulated)",
+     "role_en": "sweeper",
+     "role_hi": "सफ़ाईकर्मी"
+    },
+    {
+     "name": "Dinesh (simulated)",
+     "role_en": "sweeper",
+     "role_hi": "सफ़ाईकर्मी"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम शुरू। {place} पर तैनाती: {crew_size} {unit}{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when the area is cleared.",
+     "hi": "नया काम: {what}{from}। रवाना होते ही जवाब दें, और सफ़ाई पूरी होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens have been told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}.",
+     "hi": "{agent}: {place} पर {summary} की निगरानी जारी है।"
+    }
+   }
+  },
+  {
+   "id": "women_safety",
+   "name_en": "Women safety",
+   "name_hi": "महिला सुरक्षा",
+   "icon": "M8 1.8l5 2v4c0 3.2-2.2 5.4-5 6.4-2.8-1-5-3.2-5-6.4v-4zM5.9 7.8l1.4 1.4 2.8-2.8",
+   "color": "#FF7B8C",
+   "team": "Police patrol",
+   "featured": true,
+   "handles": [
+    {
+     "kinds": [
+      "safety"
+     ],
+     "signals": [
+      "women_safety"
+     ],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "patrol",
+   "unit_hi": "गश्ती दल",
+   "crew": [
+    {
+     "name": "Sunita (simulated)",
+     "role_en": "patrol lead",
+     "role_hi": "गश्ती प्रमुख"
+    },
+    {
+     "name": "Kavita (simulated)",
+     "role_en": "patrol officer",
+     "role_hi": "गश्ती अधिकारी"
+    },
+    {
+     "name": "Rakesh (simulated)",
+     "role_en": "patrol driver",
+     "role_hi": "गश्ती चालक"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम शुरू। {place} पर तैनाती: {crew_size} {unit}{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when the patrol has covered the spot.",
+     "hi": "नया काम: {what}{from}। रवाना होते ही जवाब दें, और गश्त पूरी होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens have been told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}.",
+     "hi": "{agent}: {place} पर {summary} की निगरानी जारी है।"
+    }
+   }
+  },
+  {
+   "id": "traffic",
+   "name_en": "Traffic",
+   "name_hi": "ट्रैफ़िक",
+   "icon": "M6.2 1.8h3.6A1.2 1.2 0 0 1 11 3v10a1.2 1.2 0 0 1-1.2 1.2H6.2A1.2 1.2 0 0 1 5 13V3a1.2 1.2 0 0 1 1.2-1.2zM8 4.6v.01M8 8v.01M8 11.4v.01",
+   "color": "#B89CFF",
+   "team": "Traffic police",
+   "featured": true,
+   "handles": [
+    {
+     "kinds": [
+      "crowd",
+      "road"
+     ],
+     "signals": [
+      "congestion",
+      "blocked_road"
+     ],
+     "as": "primary"
+    },
+    {
+     "kinds": [
+      "crowd"
+     ],
+     "signals": [],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "marshals",
+   "unit_hi": "मार्शल",
+   "crew": [
+    {
+     "name": "Imran (simulated)",
+     "role_en": "marshal lead",
+     "role_hi": "मार्शल प्रमुख"
+    },
+    {
+     "name": "Pooja (simulated)",
+     "role_en": "traffic marshal",
+     "role_hi": "ट्रैफ़िक मार्शल"
+    },
+    {
+     "name": "Harpreet (simulated)",
+     "role_en": "traffic marshal",
+     "role_hi": "ट्रैफ़िक मार्शल"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम शुरू। {place} पर तैनाती: {crew_size} {unit}{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when traffic is moving.",
+     "hi": "नया काम: {what}{from}। रवाना होते ही जवाब दें, और ट्रैफ़िक सुचारू होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens have been told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}.",
+     "hi": "{agent}: {place} पर {summary} की निगरानी जारी है।"
+    }
+   }
+  },
+  {
+   "id": "emergency",
+   "name_en": "Emergency",
+   "name_hi": "आपातकाल",
+   "icon": "M4.5 11.5V8.5a3.5 3.5 0 0 1 7 0v3M3 11.5h10v2.2H3zM8 2.2v1.4M2.7 4.6l1 .9M13.3 4.6l-1 .9",
+   "color": "#FF5A47",
+   "team": "Emergency response",
+   "featured": true,
+   "handles": [
+    {
+     "kinds": [
+      "emergency"
+     ],
+     "signals": [],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "responders",
+   "unit_hi": "आपात दल",
+   "crew": [
+    {
+     "name": "Control room (simulated)",
+     "role_en": "coordination desk",
+     "role_hi": "समन्वय डेस्क"
+    },
+    {
+     "name": "Vikram (simulated)",
+     "role_en": "dispatch officer",
+     "role_hi": "डिस्पैच अधिकारी"
+    },
+    {
+     "name": "Anjali (simulated)",
+     "role_en": "medical liaison",
+     "role_hi": "चिकित्सा समन्वयक"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: coordinating. {crew_size} {unit} requested for {place}{from}.",
+     "hi": "{agent}: समन्वय शुरू। {place} के लिए {crew_size} {unit} का अनुरोध{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when the situation is under control.",
+     "hi": "नया काम: {what}{from}। रवाना होते ही जवाब दें, और हालात सँभलने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, coordinating for {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} के लिए समन्वय जारी।"
+    },
+    "verified": {
+     "en": "{agent}: handled and verified at {place}.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}. The citizen was told to call 112 now.",
+     "hi": "{agent}: {place} पर {summary} की निगरानी जारी है। नागरिक को अभी 112 पर कॉल करने को कहा गया है।"
+    }
+   }
+  },
+  {
+   "id": "roads",
+   "name_en": "Roads",
+   "name_hi": "सड़क",
+   "icon": "M5.6 2.5L2.8 13.5M10.4 2.5l2.8 11M8 3.2v1.6M8 7v1.8M8 11v2",
+   "color": "#A9B6CC",
+   "team": "Roads",
+   "featured": false,
+   "handles": [
+    {
+     "kinds": [
+      "road"
+     ],
+     "signals": [],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "workers",
+   "unit_hi": "कर्मचारी",
+   "crew": [
+    {
+     "name": "Mahesh (simulated)",
+     "role_en": "road crew lead",
+     "role_hi": "सड़क दल प्रमुख"
+    },
+    {
+     "name": "Geeta (simulated)",
+     "role_en": "road worker",
+     "role_hi": "सड़क कर्मचारी"
+    },
+    {
+     "name": "Salim (simulated)",
+     "role_en": "road worker",
+     "role_hi": "सड़क कर्मचारी"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम शुरू। {place} पर तैनाती: {crew_size} {unit}{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when the repair is finished.",
+     "hi": "नया काम: {what}{from}। रवाना होते ही जवाब दें, और मरम्मत पूरी होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens have been told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}.",
+     "hi": "{agent}: {place} पर {summary} की निगरानी जारी है।"
+    }
+   }
+  },
+  {
+   "id": "water",
+   "name_en": "Water",
+   "name_hi": "जल",
+   "icon": "M8 2.3c2.6 3.3 4.1 5.4 4.1 7.4a4.1 4.1 0 0 1-8.2 0c0-2 1.5-4.1 4.1-7.4z",
+   "color": "#5EC4F2",
+   "team": "Water",
+   "featured": false,
+   "handles": [
+    {
+     "kinds": [
+      "water"
+     ],
+     "signals": [],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "plumbers",
+   "unit_hi": "प्लंबर",
+   "crew": [
+    {
+     "name": "Anil (simulated)",
+     "role_en": "plumbing lead",
+     "role_hi": "दल प्रमुख"
+    },
+    {
+     "name": "Lakshmi (simulated)",
+     "role_en": "pump operator",
+     "role_hi": "पंप ऑपरेटर"
+    },
+    {
+     "name": "Deepak (simulated)",
+     "role_en": "plumber",
+     "role_hi": "प्लंबर"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम शुरू। {place} पर तैनाती: {crew_size} {unit}{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when the fault is fixed.",
+     "hi": "नया काम: {what}{from}। रवाना होते ही जवाब दें, और ख़राबी ठीक होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens have been told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}.",
+     "hi": "{agent}: {place} पर {summary} की निगरानी जारी है।"
+    }
+   }
+  },
+  {
+   "id": "streetlights",
+   "name_en": "Streetlights",
+   "name_hi": "स्ट्रीटलाइट",
+   "icon": "M8 14V7.2M6 14h4M5.2 7.2h5.6L9.6 3.4H6.4zM2.6 3.4l1.1.9M13.4 3.4l-1.1.9",
+   "color": "#F2E27A",
+   "team": "Streetlights",
+   "featured": false,
+   "handles": [
+    {
+     "kinds": [
+      "safety"
+     ],
+     "signals": [
+      "dark_spot"
+     ],
+     "as": "secondary"
+    },
+    {
+     "kinds": [
+      "safety"
+     ],
+     "signals": [],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "electricians",
+   "unit_hi": "इलेक्ट्रीशियन",
+   "crew": [
+    {
+     "name": "Prakash (simulated)",
+     "role_en": "line crew lead",
+     "role_hi": "दल प्रमुख"
+    },
+    {
+     "name": "Farhan (simulated)",
+     "role_en": "electrician",
+     "role_hi": "इलेक्ट्रीशियन"
+    },
+    {
+     "name": "Meena (simulated)",
+     "role_en": "electrician",
+     "role_hi": "इलेक्ट्रीशियन"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम शुरू। {place} पर तैनाती: {crew_size} {unit}{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when the lights are working.",
+     "hi": "नया काम: {what}{from}। रवाना होते ही जवाब दें, और लाइटें चालू होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens have been told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}.",
+     "hi": "{agent}: {place} पर {summary} की निगरानी जारी है।"
+    }
+   }
+  },
+  {
+   "id": "event_ops",
+   "name_en": "Event operations",
+   "name_hi": "आयोजन टीम",
+   "icon": "M4.5 14V2.2M4.5 2.8h8l-2 3 2 3h-8",
+   "color": "#F58BD0",
+   "team": "Event operations",
+   "featured": false,
+   "handles": [
+    {
+     "kinds": [
+      "event",
+      "place"
+     ],
+     "signals": [],
+     "as": "primary"
+    },
+    {
+     "kinds": [
+      "crowd"
+     ],
+     "signals": [
+      "venue_crowd"
+     ],
+     "as": "secondary"
+    }
+   ],
+   "unit_en": "volunteers",
+   "unit_hi": "स्वयंसेवक",
+   "crew": [
+    {
+     "name": "Neha (simulated)",
+     "role_en": "volunteer lead",
+     "role_hi": "स्वयंसेवक प्रमुख"
+    },
+    {
+     "name": "Arjun (simulated)",
+     "role_en": "volunteer",
+     "role_hi": "स्वयंसेवक"
+    },
+    {
+     "name": "Kunal (simulated)",
+     "role_en": "venue steward",
+     "role_hi": "व्यवस्थापक"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम शुरू। {place} पर तैनाती: {crew_size} {unit}{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when the area is set right.",
+     "hi": "नया काम: {what}{from}। रवाना होते ही जवाब दें, और व्यवस्था ठीक होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens have been told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}.",
+     "hi": "{agent}: {place} पर {summary} की निगरानी जारी है।"
+    }
+   }
+  }
+ ],
+ "signal_words": {
+  "women_safety": [
+   "ladkiyon ke liye safe",
+   "ladkiyon ke liye khatarnak",
+   "ladkiyon ke liye theek nahi",
+   "ladkiyon ko dar",
+   "ladki",
+   "larki",
+   "akeli",
+   "akele jaana",
+   "akele jana",
+   "akele jaane",
+   "akele chalna",
+   "akele chalne",
+   "akele chalte",
+   "akele aana",
+   "akele aane",
+   "akele nikal",
+   "raat ko akele",
+   "raat me akele",
+   "raat mein akele",
+   "akele raat",
+   "mahilaon ke liye safe",
+   "mahilaon ke liye khatarnak",
+   "mahilaon ke liye asurakshit",
+   "mahilaon ke liye theek nahi",
+   "mahilaon ki suraksha",
+   "mahila suraksha",
+   "mahilayen",
+   "mahilaye",
+   "aurton ke liye safe",
+   "aurton ke liye khatarnak",
+   "chhedkhani",
+   "chhedchhad",
+   "chhed chhad",
+   "chhed-chhad",
+   "chhedna",
+   "peecha kar",
+   "pichha kar",
+   "peechha kar",
+   "badtameezi",
+   "gande comment",
+   "women safety",
+   "women's safety",
+   "womens safety",
+   "girls safety",
+   "girls' safety",
+   "women safe",
+   "girls safe",
+   "unsafe for women",
+   "unsafe for girls",
+   "not safe for women",
+   "not safe for girls",
+   "women feel",
+   "girls feel",
+   "women are scared",
+   "girls are scared",
+   "women scared",
+   "girls scared",
+   "women afraid",
+   "girls afraid",
+   "woman alone",
+   "women alone",
+   "girl alone",
+   "girls alone",
+   "lone woman",
+   "lone girl",
+   "alone at night",
+   "alone after dark",
+   "walking alone",
+   "walk alone",
+   "go alone",
+   "going alone",
+   "eve teasing",
+   "eve-teasing",
+   "eveteasing",
+   "harass",
+   "molest",
+   "stalk",
+   "catcall",
+   "cat call",
+   "cat-call",
+   "groped",
+   "groping",
+   "lewd",
+   "obscene",
+   "लड़कियों के लिए सुरक्षित",
+   "लड़कियों के लिए असुरक्षित",
+   "लड़कियों के लिए खतरनाक",
+   "लड़कियों के लिए ठीक नहीं",
+   "लड़कियों के लिए सही नहीं",
+   "लडकियों के लिए सुरक्षित",
+   "लडकियों के लिए असुरक्षित",
+   "लड़कियों को डर",
+   "लड़कियां",
+   "लड़कियाँ",
+   "लडकियां",
+   "लड़की",
+   "लडकी",
+   "लडकियों",
+   "लड़कियों",
+   "अकेली",
+   "अकेले जाना",
+   "अकेले जाने",
+   "अकेले जाते",
+   "अकेले चलना",
+   "अकेले चलने",
+   "अकेले चलते",
+   "अकेले आना",
+   "अकेले आने",
+   "रात को अकेले",
+   "रात में अकेले",
+   "अकेले रात",
+   "महिलाओं के लिए सुरक्षित",
+   "महिलाओं के लिए असुरक्षित",
+   "महिलाओं के लिए खतरनाक",
+   "महिलाओं के लिए ठीक नहीं",
+   "महिलाओं की सुरक्षा",
+   "महिला सुरक्षा",
+   "महिलाएं",
+   "महिलाएँ",
+   "औरतों के लिए सुरक्षित",
+   "औरतों के लिए असुरक्षित",
+   "छेड़छाड़",
+   "छेड़खानी",
+   "छेडछाड",
+   "छेडखानी",
+   "छेड़ते",
+   "फब्तियां",
+   "फब्तियाँ",
+   "पीछा कर",
+   "उत्पीड़न",
+   "बदतमीज़ी",
+   "बदतमीजी",
+   "अश्लील",
+   "घूरते",
+   "घूर रहे",
+   "गंदे कमेंट"
+  ],
+  "dark_spot": [
+   "andhera",
+   "andhere",
+   "andher",
+   "dark",
+   "pitch dark",
+   "no light",
+   "no lights",
+   "lights are off",
+   "light nahi",
+   "lights nahi",
+   "light band",
+   "light bandh",
+   "lights band",
+   "light kharab",
+   "light khrab",
+   "batti",
+   "street light",
+   "streetlight",
+   "lamp post",
+   "lamppost",
+   "poorly lit",
+   "not lit",
+   "unlit",
+   "अंधेर",
+   "अँधेर",
+   "अन्धेर",
+   "अंधकार",
+   "स्ट्रीटलाइट",
+   "स्ट्रीट लाइट",
+   "स्ट्रीट-लाइट",
+   "लाइट नहीं",
+   "लाइट बंद",
+   "लाइट बन्द",
+   "लाइट खराब",
+   "लाइट ख़राब",
+   "लाइट लगवा",
+   "लाइट लगा",
+   "लाइटें बंद",
+   "लाइटें नहीं",
+   "लाइटें खराब",
+   "बत्ती",
+   "लैंप पोस्ट"
+  ],
+  "congestion": [
+   "traffic",
+   "traffic jam",
+   "jam lag",
+   "jammed",
+   "congestion",
+   "congested",
+   "gridlock",
+   "stuck in traffic",
+   "vehicles stuck",
+   "gaadiyan fasi",
+   "gadiyan fasi",
+   "gaadi fasi",
+   "gaadiyan ruk",
+   "gaadiyon ki line",
+   "gaadiyon ki lambi line",
+   "bumper to bumper",
+   "ट्रैफ़िक",
+   "ट्रैफिक",
+   "ट्रेफिक",
+   "ट्राफिक",
+   "जाम लग",
+   "गाड़ियाँ फँस",
+   "गाड़ियां फंस",
+   "गाड़ियाँ रुक",
+   "गाड़ियां रुक",
+   "गाड़ियों की लाइन",
+   "गाड़ियों की लंबी लाइन"
+  ],
+  "blocked_road": [
+   "road blocked",
+   "road is blocked",
+   "blocked road",
+   "lane blocked",
+   "road block",
+   "roadblock",
+   "blocking the road",
+   "blocking road",
+   "blocks the road",
+   "road closed",
+   "road is closed",
+   "diversion",
+   "barricade",
+   "barricaded",
+   "road band",
+   "rasta band",
+   "sadak band",
+   "rasta block",
+   "rasta roka",
+   "rasta ruka",
+   "rasta jam",
+   "sadak jam",
+   "road jam",
+   "entry band",
+   "gate band",
+   "रास्ता बंद",
+   "रास्ता बन्द",
+   "सड़क बंद",
+   "सड़क बन्द",
+   "रोड बंद",
+   "रोड बन्द",
+   "रास्ता ब्लॉक",
+   "रोड ब्लॉक",
+   "रास्ता रोक",
+   "रास्ता जाम",
+   "सड़क जाम",
+   "डायवर्जन",
+   "बैरिकेड"
+  ],
+  "venue_crowd": [
+   "gate no",
+   "gate number",
+   "gate 1",
+   "gate 2",
+   "gate 3",
+   "gate 4",
+   "gate 5",
+   "gate 6",
+   "main gate",
+   "entry gate",
+   "exit gate",
+   "entrance",
+   "entry point",
+   "registration line",
+   "registration queue",
+   "queue",
+   "queues",
+   "long line",
+   "lambi line",
+   "line hilti",
+   "line lagi",
+   "गेट",
+   "एंट्री",
+   "एन्ट्री",
+   "प्रवेश द्वार",
+   "कतार",
+   "लंबी लाइन",
+   "लाइन लगी",
+   "लाइन लगा",
+   "लाइन हिल",
+   "लाइन बहुत",
+   "रजिस्ट्रेशन की लाइन"
+  ],
+  "medical": [
+   "behosh",
+   "behoshi",
+   "unconscious",
+   "fainted",
+   "collapsed",
+   "not breathing",
+   "can't breathe",
+   "cannot breathe",
+   "difficulty breathing",
+   "struggling to breathe",
+   "saans nahi",
+   "saans theek se nahi",
+   "saans lene",
+   "heart attack",
+   "heart-attack",
+   "dil ka daura",
+   "dil ka dora",
+   "chest pain",
+   "seene mein dard",
+   "seene me dard",
+   "bleeding",
+   "khoon beh",
+   "khoon nikal",
+   "seizure",
+   "daura pad",
+   "injured",
+   "ghayal",
+   "chot lag",
+   "ambulance",
+   "medical emergency",
+   "need a doctor",
+   "need doctor",
+   "doctor bulao",
+   "doctor ko bulao",
+   "first aid",
+   "heat stroke",
+   "heatstroke",
+   "poison",
+   "zehar",
+   "overdose",
+   "snake bite",
+   "saanp ne kaat",
+   "बेहोश",
+   "बेहोशी",
+   "सांस नहीं",
+   "साँस नहीं",
+   "सांस लेने",
+   "साँस लेने",
+   "दिल का दौरा",
+   "हार्ट अटैक",
+   "सीने में दर्द",
+   "खून बह",
+   "खून निकल",
+   "ख़ून बह",
+   "दौरा पड़",
+   "घायल",
+   "चोट लग",
+   "एम्बुलेंस",
+   "एंबुलेंस",
+   "एम्बुलेन्स",
+   "मेडिकल इमरजेंसी",
+   "डॉक्टर को बुला",
+   "डॉक्टर बुला",
+   "जहर",
+   "ज़हर",
+   "सांप ने काट"
+  ],
+  "fire": [
+   "fire in",
+   "fire at",
+   "fire near",
+   "fire broke",
+   "fire has",
+   "fire is",
+   "fire lag",
+   "fire brigade",
+   "fire engine",
+   "fire truck",
+   "on fire",
+   "caught fire",
+   "catching fire",
+   "set on fire",
+   "is burning",
+   "blaze",
+   "flames",
+   "gas leak",
+   "gas leakage",
+   "cylinder blast",
+   "cylinder leak",
+   "explosion",
+   "blast hua",
+   "blast ho",
+   "aag lag gayi",
+   "aag lagi",
+   "aag lag rahi",
+   "aag lagne",
+   "aag bujha",
+   "mein aag",
+   "me aag",
+   "par aag",
+   "pe aag",
+   "ko aag",
+   "ki aag",
+   "se aag",
+   "lag gayi aag",
+   "lagi aag",
+   "ek aag",
+   "badi aag",
+   "bhayanak aag",
+   "bhayankar aag",
+   "damkal",
+   "आग लग",
+   "आग ल",
+   "आग की",
+   "आग है",
+   "आग से",
+   "आग में",
+   "आग बुझा",
+   "दमकल",
+   "फायर ब्रिगेड",
+   "सिलेंडर फट",
+   "गैस लीक",
+   "धमाका",
+   "विस्फोट",
+   "ब्लास्ट हुआ",
+   "ब्लास्ट हो",
+   "smoke is",
+   "smoke coming",
+   "smoke rising",
+   "heavy smoke",
+   "black smoke",
+   "dhuan nikal",
+   "dhuan uth",
+   "dhuan hi dhuan",
+   "dhuaan",
+   "धुआँ निकल",
+   "धुआं निकल",
+   "धुआँ उठ",
+   "धुआं उठ",
+   "धुँआ"
+  ],
+  "accident": [
+   "accident at",
+   "accident on",
+   "accident near",
+   "accident ho gaya",
+   "accident ho gayi",
+   "accident ho gaye",
+   "accident hua",
+   "accident hui",
+   "accident hue",
+   "accident ho chuka",
+   "accident happened",
+   "had an accident",
+   "met with an accident",
+   "an accident has",
+   "road accident",
+   "car accident",
+   "bike accident",
+   "truck accident",
+   "exident",
+   "acident",
+   "takkar",
+   "takra",
+   "hadsa ho gaya",
+   "hadsa hua",
+   "hadsa ho chuka",
+   "hadse mein",
+   "gaadi palat",
+   "gadi palat",
+   "palat gayi",
+   "palat gaya",
+   "collision",
+   "collided",
+   "hit and run",
+   "hit-and-run",
+   "ran over",
+   "overturned",
+   "crashed into",
+   "car crash",
+   "bike crash",
+   "truck crash",
+   "building collapse",
+   "roof collapsed",
+   "wall collapsed",
+   "wall collapse",
+   "दुर्घटना",
+   "टक्कर",
+   "टकरा",
+   "हादसा हो गया",
+   "हादसा हुआ",
+   "हादसा हो चुका",
+   "हादसे में",
+   "एक्सीडेंट हो गया",
+   "एक्सीडेंट हुआ",
+   "भिड़ंत",
+   "पलट गई",
+   "पलट गया",
+   "गाड़ी पलट",
+   "दीवार गिर",
+   "छत गिर",
+   "serious accident",
+   "major accident",
+   "bad accident",
+   "big accident",
+   "fatal accident",
+   "accident scene"
+  ]
+ },
+ "helplines": [
+  {
+   "id": "emergency",
+   "number": "112",
+   "label_en": "Call 112",
+   "label_hi": "112 पर कॉल करें",
+   "source": "https://dial112.mppolice.gov.in/ (MP Police: Emergency Services | Dial 112; 'Emergency: Dial 112, available 24/7 in all 55 districts'); https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/mar/doc2025329529701.pdf (PIB, Ministry of Women and Child Development, \"India's Commitment to Women's Safety\", 29 Mar 2025: ERSS, single emergency number 112)",
+   "checked": "27 Nov 2026"
+  },
+  {
+   "id": "women",
+   "number": "181",
+   "label_en": "Women helpline 181",
+   "label_hi": "महिला हेल्पलाइन 181",
+   "source": "https://cmhelpline.mp.gov.in/About.aspx (MP CM Helpline 181, About us, page updated 29-10-2026: the state women's helpline, started 8 Mar 2020, runs through 181); https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/mar/doc2025329529701.pdf (PIB, Ministry of Women and Child Development, \"India's Commitment to Women's Safety\", 29 Mar 2025: 24x7 Women Helpline 181)",
+   "checked": "27 Nov 2026"
+  }
+ ]
+}

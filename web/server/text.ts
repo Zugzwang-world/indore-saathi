@@ -111,6 +111,24 @@ function templateReplyBase(lang: Lang, o: { outcome: string; place?: string; cou
   return 'Hello, I am Saathi. Tell me about any problem in the city, by voice or text.'
 }
 
+/** B7: the reply to an emergency (contract/README.md, City Ops: emergency is never an AI emergency line). A fixed
+ *  text, no AI, in the citizen's language, that first says to call 112 now; the chat shows a tap-to-call button. When
+ *  the report still waits for its place, only the first sentence is said (the ask for a place follows). */
+export function emergencyReply(lang: Lang, placed = true): string {
+  if (lang === 'hi') {
+    return placed ? 'कृपया अभी 112 पर कॉल करें। आपकी रिपोर्ट शहर के आपातकालीन डेस्क तक पहुँच गई है, वहाँ इस पर नज़र रखी जा रही है।' : 'कृपया अभी 112 पर कॉल करें।'
+  }
+  if (lang === 'hinglish') {
+    return placed ? 'Abhi 112 par call kijiye. Aapki report sheher ke Emergency desk tak pahunch gayi hai, wahan ise track kiya ja raha hai.' : 'Abhi 112 par call kijiye.'
+  }
+  return placed ? "Please call 112 now. Your report has reached the city's Emergency desk, which is tracking it." : 'Please call 112 now.'
+}
+
+/** The tap-to-call button under an emergency reply. Only tel: links. */
+export function call112Action(lang: Lang): { label: string; href: string }[] {
+  return [{ label: lang === 'hi' ? '112 पर कॉल करें' : 'Call 112', href: 'tel:112' }]
+}
+
 /** A short English summary for the map when no AI wrote one (seeds, the at-cap path). */
 export function plainSummary(kind: Kind, place: string): string {
   const what: Record<Kind, string> = {
@@ -121,6 +139,7 @@ export function plainSummary(kind: Kind, place: string): string {
     crowd: 'Crowding reported',
     event: 'Event update',
     place: 'Problem at this place',
+    emergency: 'Emergency reported',
     other: 'Report',
   }
   return place ? `${what[kind]} at ${place}` : what[kind]

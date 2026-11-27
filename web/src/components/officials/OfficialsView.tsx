@@ -3,19 +3,44 @@
 // detail sits over the map's left edge; narrow (a phone, or a small tour panel), everything stacks and the detail
 // opens under its card. The city room is read-only.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Pin, Plan, MemoryResponse } from '../../../shared/types'
+import type { Pin, Plan, MemoryResponse, Task } from '../../../shared/types'
 import type { Source } from '../../lib/api'
 import { getQueue, isReadOnlyRoom } from '../../lib/officials'
 import { getMemory } from '../../lib/memory'
+import { agentName, AGENT_BY_ID, getOpsState, TASK_TONE, TASK_WORD } from '../../lib/ops'
 import { pollVisible } from '../../lib/poll'
 import { KIND_NAME, kindVar, timeAgo } from '../../lib/look'
 import { Link, withRoom } from '../../lib/router'
 import { KindIcon, SourceNote } from '../bits'
 import { PlanCard } from '../memory/PlanCard'
+import { AgentGlyph } from '../crew/CrewChat'
 import { AskBox } from './AskBox'
 import { PinDetail, type ActionResult, type QPin } from './PinDetail'
 import { RoomMap, type MapMark } from './RoomMap'
 import './officials.css'
+
+/** B7: City Ops' tasks in this room, compact (agent, what, status), with the way to City Ops. */
+function TasksList({ room, tasks }: { room: string; tasks: Task[] }) {
+  const open = tasks.filter((t) => t.status !== 'closed' && t.status !== 'verified').length
+  return (
+    <section className="ov-tasks" aria-labelledby="ov-tasks-h">
+      <h2 className="queue-h" id="ov-tasks-h">City Ops tasks <span>{tasks.length ? `${open} open of ${tasks.length}` : 'none yet'}</span>
+        <Link className="link ov-tasks-link" href={withRoom('/ops', room)}>City Ops</Link>
+      </h2>
+      {tasks.length > 0 && (
+        <ol className="ovt-list">
+          {tasks.map((t) => (
+            <li key={t.id} style={{ ['--agent' as string]: AGENT_BY_ID.get(t.agent)?.color ?? 'var(--accent)', ['--tone' as string]: TASK_TONE[t.status] }}>
+              <span className="ovt-agent" title={agentName(t.agent)}><AgentGlyph agent={t.agent} size={14} /><b>{agentName(t.agent)}</b></span>
+              <span className="ovt-what">{t.what_en}{t.edited_by_official && t.counted_size !== undefined ? <em> (counted {t.counted_size})</em> : null}</span>
+              <span className="ovt-status">{TASK_WORD[t.status]}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  )
+}
 
 interface Props {
   room: string
@@ -62,6 +87,16 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
         setLoadError(e instanceof Error ? e.message : 'The queue did not load.')
         throw e
       }
+    }, 4000)
+  }, [room])
+
+  // B7: City Ops' tasks, every 4 s while visible (the same list City Ops shows; drawn on the map too).
+  const [tasks, setTasks] = useState<Task[]>([])
+  useEffect(() => {
+    setTasks([])
+    return pollVisible(async () => {
+      const r = await getOpsState(room)
+      setTasks([...r.data.tasks].sort((a, b) => (a.proposal_id ?? '').localeCompare(b.proposal_id ?? '') || a.order - b.order))
     }, 4000)
   }, [room])
 
@@ -179,6 +214,7 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
     <p className="ov-ro">This is the public city room, so the dashboard is read-only. <Link className="link" href={withRoom('/official', 'demo')}>Use the demo room to act</Link></p>
   )
   const ask = <AskBox room={room} mode={source} compact={compact} onPin={(id) => select(id)} />
+  const opsTasks = <TasksList room={room} tasks={tasks} />
 
   return (
     <div ref={rootRef} className={`ov${wide ? ' wide' : ' narrow'}${compact ? ' compact' : ''}`}>
@@ -189,10 +225,11 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
             {ask}
             {plan}
             {queue}
+            {opsTasks}
             <SourceNote source={source} />
           </div>
           <div className="ov-mapwrap">
-            <RoomMap marks={marks} selectedId={selected} onSelect={select} label={`Map of room ${room}`}
+            <RoomMap marks={marks} selectedId={selected} onSelect={select} label={`Map of room ${room}`} tasks={tasks}
               padding={current ? { left: DRAWER_W + 24, top: 40, bottom: 40, right: 40 } : undefined} />
             {current && (
               <aside className="ov-drawer" style={{ width: DRAWER_W }}>
@@ -208,13 +245,14 @@ export function OfficialsView({ room, focusPinId, onClosed, compact = false }: P
             <RoomMap marks={marks} selectedId={selected} onSelect={(id) => {
               select(id)
               requestAnimationFrame(() => rootRef.current?.querySelector('.qc-li.sel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-            }} label={`Map of room ${room}`} />
+            }} label={`Map of room ${room}`} tasks={tasks} />
           </div>
           <div className="ov-side">
             {roNote}
             {plan}
             {ask}
             {queue}
+            {opsTasks}
             <SourceNote source={source} />
           </div>
         </>

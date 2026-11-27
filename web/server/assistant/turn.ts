@@ -6,6 +6,7 @@
 // Every step pushes a TraceStep and emits it as it finishes. Time to pin is request arrival to the pin event; time to
 // first audio is request arrival to the audio event. Paid calls go through the spend ledger; at a cap the turn runs
 // without them (rules sorter, no voice, the notice) and emits a `cap` event.
+import { waitUntil } from '@vercel/functions'
 import type {
   Channel,
   ChatMessage,
@@ -13,6 +14,7 @@ import type {
   Lang,
   Pin,
   Report,
+  Signal,
   TraceStep,
   TurnEvent,
   Urgency,
@@ -25,7 +27,9 @@ import { fromList, geocode, matchList, type Placed } from '../places.js'
 import { casModify, deleteKeys, getMany, listPrefix, upsertMany } from '../sharedState.js'
 import { appendThread } from '../thread.js'
 import { claudeCost, peekSpend, readSpendCached, scribeCost, SpendLedger, TOUR_TURNS_PER_DAY, ttsCost, ZERO_SPEND, type Provider } from '../spend.js'
-import { askPinText, capNotice, guessLang, plainSummary, rulesSort, scrub, templateReply, TOUR_LIMIT_NOTICE, UNCLEAR_REPLY, unclearTranscript } from '../text.js'
+import { askPinText, call112Action, capNotice, emergencyReply, guessLang, plainSummary, rulesSort, scrub, templateReply, TOUR_LIMIT_NOTICE, UNCLEAR_REPLY, unclearTranscript } from '../text.js'
+import { routeArrival } from '../ops/arrive.js'
+import { EMERGENCY_SIGNALS, routePin, signalsFromText, unionSignals, urgencyWith } from '../ops/route.js'
 import { errText, istDate, newId } from '../util.js'
 
 export interface TurnInput {
@@ -59,6 +63,8 @@ interface Pending {
   has_photo: boolean
   channel: Channel
   trace: TraceStep[]
+  /** B7: the understand step's signals plus the keyword rules'. */
+  signals?: Signal[]
 }
 
 const NEAR_PLACE_M = 400
@@ -318,6 +324,10 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     // ---- 2. understand (Claude, medium effort), or the rules sorter at a cap ----
     pinsP = listPrefix(room, 'pin:')
     pinsP.catch(() => {})
+    // B7: the keyword rules' signals (agents.json signal_words), added to whatever the understand step finds.
+    const codeSignals = signalsFromText(text)
+    // Words of a medical emergency or a fire: the reply will be the fixed "call 112 now" text, so no reply is written ahead.
+    const likelyEmergency = codeSignals.includes('medical') || codeSignals.includes('fire')
     let u: Understanding
     {
       const t = performance.now()
@@ -334,6 +344,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
             is_report: u.is_report,
             intent: u.intent,
             publishable: true,
+            urgency: u.urgency,
+            signals: u.signals.join(', ') || null,
             ...(u.intent === 'place_story' ? { place_id: matchList([], text)?.place.id ?? null } : {}),
           },
         })
@@ -341,7 +353,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         try {
           // The reply's two variants start now, beside understand: the line is ready when the merge is known.
           // (Not for a plain "tell me about <place>": the guide answers from content.)
-          if (!pending && !ledger.blocked('anthropic', 0.03) && !(STORY_ASK.test(text) && matchList([], text))) {
+          if (!pending && !likelyEmergency && !ledger.blocked('anthropic', 0.03) && !(STORY_ASK.test(text) && matchList([], text))) {
             variantsP = replyVariants(text).then(
               (v) => {
                 ledger.add('anthropic', claudeCost(v.usage))
@@ -373,6 +385,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           let unpublishableReason = ''
           if (!core.publishable) unpublishableReason = (await doneP.catch(() => null))?.u.unpublishable_reason ?? ''
           u = { ...core, summary_hi: '', unpublishable_reason: unpublishableReason }
+          u = withCodeSignals(u, codeSignals)
           hindiSummary = doneP.then((r) => scrub(r.u.summary_hi).text).catch(() => '')
           const understandStep: TraceStep = {
             step: 'understand',
@@ -388,6 +401,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
               place_words: u.place_words.join(', '),
               lang: u.lang,
               urgency: u.urgency,
+              signals: u.signals.join(', ') || null,
               ...(u.second_issue_kind !== 'none' ? { second_issue: true, second_kind: u.second_issue_kind, second_words: u.second_issue_words } : {}),
               ...(u.intent === 'place_story' ? { place_id: matchList(u.place_words, text)?.place.id ?? null } : {}),
             },
@@ -442,7 +456,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
      *  place_and_store will, and start the reply call while the summaries are still being written. place_and_store
      *  uses this reply only when its own facts come out the same. */
     function startEarlyReply(e: EarlyUnderstanding) {
-      if (!e.is_report || !e.publishable || capMode()) return
+      if (!e.is_report || !e.publishable || capMode() || e.kind === 'emergency') return
       const lm = matchList(e.place_words, text)
       const placed = lm ? fromList(lm.place, newReportId, lm.how) : hasPin ? fromPin(input.lat!, input.lon!) : null
       if (!placed) return
@@ -456,7 +470,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           kind: e.kind,
           place_name: placed.place_name,
           count: m ? m.pin.count + 1 : 1,
-          urgency: e.urgency,
+          urgency: urgencyWith(e.kind, unionSignals(e.signals, codeSignals), e.urgency),
           ...secondIssue(e),
         }
         const reply = replyFor(facts, e.lang, m ? m.pin.id : newPinId)
@@ -567,6 +581,9 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       const kind: Kind = pd?.kind ?? uu!.kind
       const lang: Lang = pd?.lang ?? uu!.lang
       const placeWords = uu?.place_words ?? []
+      // B7: a waiting report keeps its signals; an answer with its place adds any it carries (a pin's location only).
+      const signals: Signal[] = unionSignals(pd?.signals, pd ? (uu?.is_report ? uu.signals : []) : uu?.signals)
+      const emergency = kind === 'emergency'
       const placeText = text || ''
 
       // ---- 4. place: our list → the shared pin → the cached geocoder → ask for a pin ----
@@ -599,6 +616,15 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
 
       if (!placed) {
         // ---- ask for a pin; the report waits as pending:<user> ----
+        // An emergency first says to call 112 now (fixed text, tap-to-call), at once (before the Hindi summary is in),
+        // then asks where it is; its one voice clip speaks the 112 line first, then the ask.
+        let urgent: ChatMessage | null = null
+        if (emergency) {
+          urgent = { ...saathiMsg(emergencyReply(lang, false), lang, 'reply'), actions: call112Action(lang) }
+          step({ step: 'reply', ms: 0, ok: true, detail: { source: 'fixed', emergency: true } })
+          emit({ type: 'reply', message: urgent })
+          threadAdd.push(urgent)
+        }
         const waiting: Pending = {
           report_id: id,
           at: pd?.at ?? now,
@@ -612,11 +638,13 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           has_photo: hasPhoto,
           channel: input.channel,
           trace: [...(pd?.trace ?? []), ...trace],
+          ...(signals.length ? { signals } : {}),
         }
         const msg = saathiMsg(askPinText(lang), lang, 'ask_pin')
         emit({ type: 'ask_pin', message: msg })
         threadAdd.push(msg)
-        await speak(msg)
+        if (urgent) await sayVoice(urgent, startVoice(`${urgent.text} ${msg.text}`))
+        else await speak(msg)
         if (capMode()) threadAdd.push(emitCap(false, lang))
         reportId = undefined
         return await finish([{ room, key: `pending:${user}`, value: waiting }, ...photoRows])
@@ -658,6 +686,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         if (summaryHi) p.summary_hi = summaryHi
         if (placed.area) p.area = placed.area
         if (placed.place_id) p.place_id = placed.place_id
+        if (signals.length) p.signals = signals
         return p
       }
 
@@ -682,6 +711,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         timings: {},
       }
       if (placed.place_id) report.place_id = placed.place_id
+      if (signals.length) report.signals = signals
       finalReport = report
 
       // ---- 6. store: the pin by compare-and-set (simultaneous reports all count), the report beside it ----
@@ -697,7 +727,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
               const joined = await casModify<Pin>(
                 room,
                 `pin:${m.pin.id}`,
-                (cur) => (cur.status === 'open' || cur.status === 'assigned' ? joinPin(cur, { id, at, simulated: false }) : null),
+                (cur) => (cur.status === 'open' || cur.status === 'assigned' ? withPinSignals(joinPin(cur, { id, at, simulated: false }), signals) : null),
                 listed,
               )
               if (joined) return joined
@@ -727,6 +757,21 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       }
       if (!pin.summary_hi && hindiSummary) hindiFor = { pinId: pin.id, hi: hindiSummary }
 
+      // ---- B7: route (code): the pin's kind and signals pick its agents. An emergency or a women's-safety pin is
+      // posted in City Ops after the reply, in waitUntil, so it never delays the pin or the reply. ----
+      // A bad agents config never breaks a citizen's turn: the route step fails alone.
+      {
+        const t = performance.now()
+        try {
+          const r = routePin(pin)
+          step({ step: 'route', ms: Math.round(performance.now() - t), ok: true, detail: { agent: r.primary, with: r.secondary.join(', ') || null, signals: (pin.signals ?? []).join(', ') || null } })
+          const hiP = hindiSummary ?? Promise.resolve('')
+          waitUntil(routeArrival(room, pin, hiP).catch((e) => console.error(`[turn] ops route: ${errText(e)}`)))
+        } catch (e) {
+          step({ step: 'route', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120) } })
+        }
+      }
+
       // The reply's facts come from the pin as written (its count is the stored one). The reply started from the
       // understand stream is used when its facts are the same; otherwise a fresh one starts now.
       const facts: ReplyFacts = {
@@ -741,15 +786,25 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         ...(uu ? secondIssue(uu) : {}),
       }
       let replyP: Promise<ReplyOut> | null = null
-      if (!capMode()) {
+      if (!capMode() && !emergency) {
         const ea = early ? await early.catch(() => null) : null
         replyP = ea && sameFacts(ea.facts, facts) ? ea.reply : replyFor(facts, lang, pin.id)
         replyP.catch(() => {})
       }
 
-      // ---- pin event ----
+      // ---- pin event (not for an emergency: officials-only, so the citizen's own map never draws it) ----
       timings.to_pin_ms = since()
-      emit({ type: 'pin', pin: toPublic(pin), merged, report_id: id, ms: timings.to_pin_ms })
+      if (!emergency) emit({ type: 'pin', pin: toPublic(pin), merged, report_id: id, ms: timings.to_pin_ms })
+
+      // ---- B7: an emergency's reply is the fixed "call 112 now" text with tap-to-call, never AI, at once ----
+      if (emergency) {
+        const msg: ChatMessage = { ...saathiMsg(emergencyReply(lang, true), lang, 'reply', pin.id), actions: call112Action(lang) }
+        step({ step: 'reply', ms: 0, ok: true, detail: { source: 'fixed', emergency: true } })
+        emit({ type: 'reply', message: msg })
+        threadAdd.push(msg)
+        await speak(msg)
+        return await finish()
+      }
 
       // ---- 7. reply → 8. voice (already started from the reply's first sentence) ----
       if (replyP) {
@@ -819,21 +874,33 @@ function rulesUnderstanding(text: string, sttLanguage: string | null): Understan
   const lang = guessLang(text, sttLanguage)
   const listed = matchList([], text)
   const story = !!listed && STORY_ASK.test(text)
+  // B7: signals from the keyword rules only; words of a medical emergency, a fire or an accident make it an emergency.
+  const signals = signalsFromText(text)
+  const emergency = !story && signals.some((x) => EMERGENCY_SIGNALS.includes(x))
+  const kind: Kind = emergency ? 'emergency' : (s?.kind ?? 'other')
   return {
-    is_report: !story && (!!s || !!listed),
-    intent: story ? 'place_story' : s || listed ? 'report' : 'other',
-    kind: s?.kind ?? 'other',
+    is_report: !story && (!!s || !!listed || emergency),
+    intent: story ? 'place_story' : s || listed || emergency ? 'report' : 'other',
+    kind,
     second_issue_kind: 'none',
     second_issue_words: '',
     place_words: [],
     geocode_query: '',
-    urgency: 'normal',
+    urgency: urgencyWith(kind, signals, 'normal'),
+    signals,
     summary_en: '',
     summary_hi: '',
     publishable: true,
     unpublishable_reason: '',
     lang,
   }
+}
+
+/** B7: the understand step's signals joined with the keyword rules'; code's urgency rule applied (an emergency or a
+ *  women's-safety signal is high). */
+function withCodeSignals(u: Understanding, code: Signal[]): Understanding {
+  const signals = unionSignals(u.signals ?? [], code)
+  return { ...u, signals, urgency: urgencyWith(u.kind, signals, u.urgency) }
 }
 
 /** A voice clip being made: the bytes when it worked, and its trace step either way. */
@@ -846,6 +913,12 @@ interface ReplyOut {
   msg: ChatMessage
   step: TraceStep
   voice: Promise<VoiceOut> | null
+}
+
+/** A pin after a report joined it, with the union of its signals (B7). */
+function withPinSignals(pin: Pin, signals: Signal[]): Pin {
+  const all = unionSignals(pin.signals, signals)
+  return all.length ? { ...pin, signals: all } : pin
 }
 
 function sameFacts(a: ReplyFacts, b: ReplyFacts): boolean {

@@ -1,13 +1,13 @@
 // The city remembers (B2 item 2): the past event, the next one, the past event's reports as a replay, and the plan
 // for the next event. The plan is computed on the first request after a reset (a reset clears the room) and stored as
 // `plan:<id>`; later requests read it back. Counts come from rules.ts, the wording from wording.ts.
-import type { CityEvent, MemoryResponse, Pin, Plan, Report } from '../../shared/types.js'
+import type { CityEvent, MemoryResponse, Pin, Plan, PlanCount, Report } from '../../shared/types.js'
 import { casModify, getRow, listPrefix, setState } from '../sharedState.js'
 import { readSpendCached, SpendLedger, ZERO_SPEND } from '../spend.js'
 import { errText, hash32 } from '../util.js'
 import { TimeBudget } from './claudeHigh.js'
-import { applyRules, listPlace, type PlaceOf } from './rules.js'
-import { brief, wordPlan } from './wording.js'
+import { applyRules, listPlace, type PlaceOf, type RuledItem } from './rules.js'
+import { brief, wordPlan, type WordingInput } from './wording.js'
 
 const ALPHA = 'abcdefghijklmnopqrstuvwxyz0123456789'
 /** A stable plan id for (room, past event, next event): 'pl_' + 8 letters or digits. */
@@ -42,6 +42,15 @@ function placeResolver(pins: Map<string, Pin>): PlaceOf {
 
 const placeName = (id: string) => listPlace(id)?.name ?? id
 
+/** The plan's counted part, in code only (no AI, no writes): its id, counts and items exactly as computePlan makes
+ *  them. B7's City Ops posts the plan card from this at once, while the wording is still being written. */
+export function countedPlan(room: string, past: CityEvent, next: CityEvent, reports: Report[], pins: Map<string, Pin>): { id: string; counts: PlanCount[]; items: RuledItem[]; input: WordingInput } {
+  const pastReports = reports.filter((r) => r.event_id === past.id)
+  const { counts, items } = applyRules(pastReports, past.starts_at, placeResolver(pins))
+  const input = { past: brief(past, placeName(past.place_id)), next: brief(next, placeName(next.place_id)), counts, items }
+  return { id: planId(room, past.id, next.id), counts, items, input }
+}
+
 /** Build the plan from the stored reports (no writes). */
 export async function computePlan(
   room: string,
@@ -52,14 +61,12 @@ export async function computePlan(
   pins: Map<string, Pin>,
   opts: { forceExtraNumber?: boolean; budget?: TimeBudget } = {},
 ): Promise<Plan> {
-  const pastReports = reports.filter((r) => r.event_id === past.id)
-  const { counts, items } = applyRules(pastReports, past.starts_at, placeResolver(pins))
+  const { id, counts, items, input } = countedPlan(room, past, next, reports, pins)
   const ledger = new SpendLedger(await readSpendCached().catch(() => ZERO_SPEND()))
-  const input = { past: brief(past, placeName(past.place_id)), next: brief(next, placeName(next.place_id)), counts, items }
   const w = await wordPlan(input, events, ledger, opts)
   await ledger.flush().catch((e) => console.error(`[memory] spend write: ${errText(e)}`))
   const plan: Plan = {
-    id: planId(room, past.id, next.id),
+    id,
     room,
     past_event_id: past.id,
     next_event_id: next.id,

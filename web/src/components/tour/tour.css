@@ -296,13 +296,111 @@
 .stage-wait { height: 100%; min-height: 240px; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); }
 .stage-wait p { max-width: 46ch; display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.5; }
 
-/* Chapter 4 on a phone: the dashboard stacks (map, then the queue), so its map stays as a strip at the top while the
-   queue scrolls under it; Assign and Close are then seen on the pin (a clock, a tick). The judge's card scrolls to
-   just under the strip. */
+/* ---- Chapter 4 (B7): City Ops in a phone on the right, switched between City Ops, the crew and the judge's chat ---- */
+.tour-ops { align-items: center; }
+.tour-ops .tour-chat-inner { height: min(780px, calc(100% - 56px)); }
+.ops-tabs {
+  flex: none; display: inline-flex; gap: 3px; padding: 4px; margin-bottom: 10px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.ops-tabs button {
+  min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+  font: 800 13.5px/1 var(--font-text); color: var(--muted); white-space: nowrap;
+}
+.ops-tabs button:hover { color: var(--fg); }
+.ops-tabs button[aria-selected='true'] { background: var(--fg); color: var(--bg); }
+.ops-tabs button.nudge { color: var(--accent2); box-shadow: inset 0 0 0 1.5px var(--accent); animation: ops-nudge 1.6s ease-in-out infinite; }
+@keyframes ops-nudge { 50% { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); } }
+.ops-pane { height: 100%; }
+.ops-pane[hidden] { display: none; }
+.ops-pane > * { height: 100%; }
+.tour-opschat { overflow-y: auto; }
+
+/* The card's checklist: done steps ticked, the current one open with its action. */
+.ops-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ops-steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; padding: 6px 0; }
+.os-mark {
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px;
+  font: 900 12.5px/1 var(--font-display); font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--ring) 16%, transparent); color: var(--muted);
+}
+.ops-steps li.done .os-mark { background: var(--ok); color: var(--ok-ink); }
+.ops-steps li.current .os-mark { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 50%, transparent); }
+.os-body { display: grid; gap: 7px; min-width: 0; }
+.os-title { font: 700 15.5px/1.4 var(--font-text); color: var(--muted); }
+.ops-steps li.current .os-title { font: 800 16.5px/1.35 var(--font-display); color: var(--fg); }
+.os-detail { display: grid; gap: 6px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+.os-detail b { color: var(--fg); font-weight: 800; }
+.os-detail .wait { font-weight: 700; }
+.os-bad b { color: var(--danger); }
+.os-act { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.btn.os-say { white-space: normal; text-align: left; height: auto; min-height: 46px; padding: 9px 18px 9px 14px; line-height: 1.3; }
+.btn.os-say svg { flex: none; }
+.os-act .tc-skip { min-height: 36px; }
+.os-see { justify-self: start; margin-top: 4px; }
+
+/* On a phone, over the full-screen chat: the step to do now. */
+.ops-strip { display: none; }
+
 @media (max-width: 767px) {
-  .tour-stage .ov.narrow .ov-mapwrap {
-    position: sticky; top: 0; z-index: 3; height: max(180px, 24dvh); min-height: 0; max-height: none;
-    background: var(--map-land); box-shadow: var(--shadow-bar);
+  .tour-ops { align-items: stretch; }
+  .tour-ops .tour-chat-inner { height: auto; flex: 1; min-height: 0; }
+  .ops-tabs {
+    display: flex; margin: 0; padding: 6px 10px; gap: 4px; border-radius: 0; border-width: 0 0 1px;
+    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; overflow-x: auto;
   }
-  .tour-stage .ov.narrow .qc-li { scroll-margin-top: calc(max(180px, 24dvh) + 10px); }
+  .ops-tabs button { flex: 1; min-height: 34px; padding: 0 10px; font-size: 13px; }
+  .ops-strip {
+    display: grid; gap: 7px; flex: none; padding: 9px 14px 10px; border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  }
+  .ops-strip p { font: 700 14px/1.4 var(--font-text); color: var(--fg); }
+  .ops-strip p b { margin-right: 8px; padding: 1px 8px 2px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 12px; white-space: nowrap; }
+  .ops-strip .btn.os-say { min-height: 40px; padding: 7px 14px 7px 11px; font-size: 14px; }
+  .ops-strip .btn:not(.os-say) { min-height: 40px; font-size: 14px; }
+}
+
+/* ---- Chapter 5: the chief's plan and lessons, from City Ops ---- */
+.sb-link {
+  border: 0; background: none; padding: 0; margin-left: 4px; cursor: pointer;
+  font: 800 15px/1.4 var(--font-text); color: var(--accent2);
+  text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent2) 45%, transparent); text-underline-offset: 3px;
+}
+.chief-memo {
+  position: absolute; z-index: 3; left: 18px; top: 128px; width: 404px; max-height: calc(100% - 290px); overflow-y: auto;
+  overscroll-behavior: contain; padding: 18px 20px 16px; display: grid; gap: 10px; align-content: start;
+  background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  animation: pin-settle var(--motion-slow) var(--motion-ease) both;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+.cm-head { display: flex; align-items: center; gap: 11px; }
+.cm-avatar {
+  width: 38px; height: 38px; border-radius: 30%; flex: none; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--agent) 18%, var(--surface)); color: var(--agent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agent) 40%, transparent);
+}
+.cm-kicker { font: 800 12.5px/1.3 var(--font-text); color: var(--accent2); }
+.chief-memo h2 { font: 800 19px/1.25 var(--font-display); letter-spacing: -0.01em; }
+.cm-sub { font: 800 14px/1.4 var(--font-text); color: var(--fg); margin-top: 4px; }
+.cm-plan, .cm-lessons { list-style: none; margin: 0; padding: 0; display: grid; }
+.cm-plan li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 0; border-top: 1px dashed var(--line-strong); }
+.cm-plan li:first-child { border-top: 0; }
+.cm-n { font: 900 30px/1 var(--font-display); color: var(--agent); text-align: right; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px color-mix(in srgb, var(--agent) 35%, transparent); }
+.cm-body { display: grid; gap: 4px; min-width: 0; }
+.cm-what { font: 800 14.5px/1.35 var(--font-display); }
+.cm-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; color: var(--muted); }
+.cm-agent { display: inline-flex; align-items: center; gap: 4px; color: var(--agent); font-weight: 800; }
+.cm-edit { padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent2); font-weight: 800; }
+.cm-status { padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); font-weight: 700; }
+.cm-lessons { gap: 6px; }
+.cm-lessons li { font-size: 14px; line-height: 1.45; padding-left: 14px; position: relative; }
+.cm-lessons li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); }
+.cm-honest { font-size: 12.5px; line-height: 1.45; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--line); }
+.chief-memo.cm-fail { display: block; padding: 10px 14px; border: 0; box-shadow: var(--shadow-bar); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+@media (max-width: 767px) {
+  .sb-link { font-size: 14px; }
+  .chief-memo { position: static; width: auto; max-height: none; margin: 12px; overflow: visible; }
 }

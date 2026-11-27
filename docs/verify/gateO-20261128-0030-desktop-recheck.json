@@ -1,0 +1,102 @@
+{
+ "url": "https://indore-saathi-git-ops-hrizzup.vercel.app",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "recheck",
+ "started": "2026-11-27T18:38:55.376Z",
+ "checks": [
+  {
+   "line": "O1",
+   "id": "desktop: brief lists the food-court pin first with its count; the brief's voice is offered or plays",
+   "status": "pass",
+   "detail": {
+    "ms": {
+     "brief": 2530,
+     "plan": 2705,
+     "playing": 4605
+    },
+    "user_activation": true,
+    "top3": "Your top 3 right now: 1. Bins overflowing at BCC Food Court (reports: 2). 2. Road problem reported at Radisson Square (reports: 2). 3. Water problem reported at Bhawarkua Square (reports: 2). Playing 12:09 am PLAN, COUNTED FROM STORED REPORTS The plan for TiE Global Sum"
+   }
+  },
+  {
+   "line": "5",
+   "id": "desktop: the queue opens with the merged food-court garbage pin (2 reports) on top",
+   "status": "pass",
+   "detail": [
+    "Bins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first just now 2 reports",
+    "Road problem reported at Radisson Square Radisson Square, Ring Road Open first 2 days ago Urgent simulated 2 reports",
+    "Water problem reported at Bhawarkua Square Bhawarkua Square, Bhawarkua Assigned, Ward team (simulated) first 4 days ago Urgent simulated 2 reports"
+   ]
+  },
+  {
+   "line": "O7",
+   "id": "/official?room=demo shows the same tasks (sweepers, patrol, volunteers) and links to /ops",
+   "status": "pass",
+   "detail": {
+    "tasks": "City Ops tasks 3 open of 3 City Ops Sanitation 4 extra sweepers at BCC Food Court Dispatched Women safety Lights checked on BCC Parking Road before the event; 1 patrol Dispatched Traffic 2 volunteers at BCC Gate 2 Dispatched",
+    "links": [
+     "/ops?room=demo",
+     "/ops?room=demo"
+    ]
+   }
+  },
+  {
+   "line": "O5",
+   "id": "desktop: the Call 112 button is fully visible above the composer 9 s after the reply",
+   "status": "pass",
+   "detail": {
+    "btn": {
+     "top": 704,
+     "bottom": 752
+    },
+    "composer_top": 770,
+    "list_bottom": 770,
+    "hidden_px": 0,
+    "list_scroll_left": 0,
+    "fully_visible": true
+   }
+  },
+  {
+   "line": "O5",
+   "id": "phone: the Call 112 button is fully visible above the composer 9 s after the reply",
+   "status": "pass",
+   "detail": {
+    "btn": {
+     "top": 589,
+     "bottom": 637
+    },
+    "composer_top": 754,
+    "list_bottom": 754,
+    "hidden_px": 0,
+    "list_scroll_left": 0,
+    "fully_visible": true
+   }
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:ops-recheck": "none"
+ },
+ "spend_before": {
+  "anthropic": 0.2277,
+  "elevenlabs": 0.0823
+ },
+ "official_tasks": {
+  "section": "City Ops tasks 3 open of 3 City Ops Sanitation 4 extra sweepers at BCC Food Court Dispatched Women safety Lights checked on BCC Parking Road before the event; 1 patrol Dispatched Traffic 2 volunteers at BCC Gate 2 Dispatched",
+  "links": [
+   "/ops?room=demo",
+   "/ops?room=demo"
+  ]
+ },
+ "spend_after": {
+  "anthropic": 0.2969,
+  "elevenlabs": 0.1111
+ },
+ "finished": "2026-11-27T18:40:00.540Z"
+}

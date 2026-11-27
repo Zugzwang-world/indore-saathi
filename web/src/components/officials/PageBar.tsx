@@ -5,6 +5,7 @@ import './officials.css'
 
 const PAGES = [
   { path: '/official', name: 'Officials' },
+  { path: '/ops', name: 'City Ops' },
   { path: '/memory', name: 'The city remembers' },
   { path: '/', name: 'Live map' },
   { path: '/chat', name: 'Saathi chat' },

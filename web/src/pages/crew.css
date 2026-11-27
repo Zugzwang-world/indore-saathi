@@ -1,0 +1,12 @@
+/* `/crew`: the crew's phone at dusk. The frame and the aside come from chat.css; the chat from crew/crew-chat.css. */
+.crew-aside .crew-sim {
+  font-size: 14px; color: var(--fg); padding-left: 10px; border-left: 3px solid var(--ring);
+}
+.crew-teams { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.crew-teams a {
+  padding: 6px 12px 7px; border-radius: 999px; border: 1px solid var(--line-strong);
+  font: 700 13.5px/1.2 var(--font-text); color: var(--muted); text-decoration: none;
+}
+.crew-teams a:hover { color: var(--fg); border-color: color-mix(in srgb, var(--fg) 40%, transparent); }
+.crew-teams a[aria-current='page'] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.crew-wait { height: 100%; display: grid; place-items: center; font: 700 15px/1.4 var(--font-text); }

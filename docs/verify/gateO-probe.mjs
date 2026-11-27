@@ -1,0 +1,15 @@
+import { BASE, startBrowser, newCtx, watch, shot, res, save, W, H, sleep, spend, pj } from './gateO-lib.mjs';
+const b = await startBrowser();
+const ctx = await newCtx(b);
+const p = await ctx.newPage(); watch(p, 'probe');
+const hosts = {};
+p.on('request', (r) => { const h = new URL(r.url()).host; hosts[h] = (hosts[h] || 0) + 1; });
+p.on('requestfailed', (r) => console.log('REQFAIL', r.url().slice(0, 120), r.failure()?.errorText));
+const t0 = Date.now();
+await p.goto(`${BASE}/ops?room=demo`, { waitUntil: 'load' });
+await sleep(9000);
+console.log(JSON.stringify(hosts));
+console.log((await p.locator('section.oc').innerText()).slice(0, 3500));
+await shot(p, 'probe2');
+console.log(JSON.stringify(res.issues), await spend());
+await b.close();

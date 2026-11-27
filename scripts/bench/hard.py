@@ -128,6 +128,8 @@ def digest2(res: dict) -> dict:
             d["report_id"] = ev.get("report_id")
         elif t == "ask_pin":
             d["ask_text"] = ev["message"].get("text")
+        elif t == "done" and not d["report_id"]:
+            d["report_id"] = ev.get("report_id")
     u = d["steps"].get("understand", {})
     d["is_report"], d["intent"], d["place_words"] = u.get("is_report"), u.get("intent"), u.get("place_words")
     d["sorter"] = u.get("sorter", "claude")
@@ -573,6 +575,16 @@ def main() -> int:
             time.sleep(2)
             res = post_turn(s, url, rm, user, None if audio else text, audio, lat, lon)
         d = digest2(res)
+        if d["pin"] is None and d["report_id"] and (d["steps"].get("understand") or {}).get("kind") == "emergency":
+            # B7: an emergency is officials-only, so the citizen's turn sends no `pin` event; read its pin from the officials' queue.
+            try:
+                q = s.get(f"{url}/api/official/queue", params={"room": rm}, timeout=20).json()
+                hit = next((p for p in q.get("pins", []) if d["report_id"] in (p.get("report_ids") or [])), None)
+                if hit:
+                    d["pin"], d["merged"] = hit, bool((d["steps"].get("merge") or {}).get("merged_into"))
+                    d["kind"] = d["kind"] or hit.get("kind")
+            except Exception as e:  # noqa: BLE001
+                print(f"{cid}: could not read the emergency pin from the queue ({e})", file=sys.stderr)
         digests[cid] = d
         results[cid] = {"text_sent": text, "room": rm}
         flag = d["error"] or ("pin" + ("+" if d["merged"] else "") if d["pin"] else "ask_pin" if d["ask_pin"] else "no pin")

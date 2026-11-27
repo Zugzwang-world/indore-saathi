@@ -1,0 +1,135 @@
+{
+ "url": "https://indore-saathi-git-ops-hrizzup.vercel.app",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "official",
+ "started": "2026-11-27T09:34:57.484Z",
+ "checks": [
+  {
+   "line": "5",
+   "id": "dashboard opens with the queue, the merged food-court garbage pin first or on top",
+   "status": "fail",
+   "detail": "queue top: Area unsafe for girls walking alone at night Near BCC Parking Road, Vijay Nagar Open first 2 min ago Urgent 1 report; heading: Open and assigned\n32; 8 cards"
+  },
+  {
+   "line": "5",
+   "id": "Assign: the pin turns \"assigned\" (server, and the dashboard map)",
+   "status": "pass",
+   "detail": "server: assigned to undefined, count 2; dashboard map assigned pins: [\"Garbage: Bins overflowing near the food court at Brilliant Convention Centre, BCC Food Court, 2 reports, Assigned to a team\",\"Water: Water problem reported at Bhawarkua Square, Bhawarkua Square, 2 r; assign took 1405 ms; Told the 1 person who reported it, in their language."
+  },
+  {
+   "line": "7",
+   "id": "Ask \"What is urgent near the venue?\": active pins near the venue with counts, tool calls shown",
+   "status": "pass",
+   "detail": "6346 ms; answer: First to act on: Near BCC Parking Road, safety, 1 report, open, urgency high. The report says the area is unsafe for girls walking alone at night. BCC Parking Road, emergency, is also high urgency with 1 report, open. A man collapsed unconscious in the parking area. BCC Food Court, garbage, has 2 reports and is assigned to Sanitation. The other 3 active pins near the venue are ; 1 tool calls: list_pins status: active, near_place_id: bcc, radius_m: 500 "
+  },
+  {
+   "line": "6",
+   "id": "Close with the sample photo: the pin turns \"closed\"; the photo is on the dashboard only, never in /api/map",
+   "status": "pass",
+   "detail": "server pin: closed; close took 38 ms; photo visible on the dashboard: true; /api/map mentions a photo: false"
+  },
+  {
+   "line": "6",
+   "id": "the citizen's thread shows \"Fixed\" (Hindi for a Hindi or Hinglish reporter) with the official's note and the photo",
+   "status": "pass",
+   "detail": "Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई 03:02 pm Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain 03:05 p || Fixed: समस्या ठीक कर दी गई है: Bins emptied and the area swept 03:05 pm | images [{\"w\":1024,\"src\":\"/api/official/photo?room=demo&id=close%3Ap_g2q72a4z&v=1795771935726\"},{\"w\":1280,\"src\":\"/api/official/photo?room=demo&id=close%3Ap_fqsg8sjy&v=1795772138824\"}] | latest photo fully in view: true"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "official_load_ms": 2335,
+  "assign_ms": 1405,
+  "ask_ms": 6346,
+  "close_ms": 38,
+  "overflow:official": "none",
+  "overflow:chat-l6": "none"
+ },
+ "spend_before": {
+  "anthropic": 2.0802,
+  "elevenlabs": 0.4994
+ },
+ "rep1": {
+  "card": "Garbage Open BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. See it on the live map",
+  "pin_ms": 3038
+ },
+ "rep2": {
+  "card": "Garbage Open BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre 2 people reported this. Yours joined the same pin. See it on the live map",
+  "pin_ms": 2372
+ },
+ "map_before": [
+  {
+   "id": "p_fqsg8sjy",
+   "kind": "garbage",
+   "place": "BCC Food Court",
+   "count": 2,
+   "status": "open",
+   "summary": "Bins overflowing near the food court at Brilliant Convention Centre"
+  },
+  {
+   "id": "p_n07dzjs8",
+   "kind": "safety",
+   "place": "Near BCC Parking Road",
+   "count": 1,
+   "status": "open",
+   "summary": "Area unsafe for girls walking alone at night"
+  },
+  {
+   "id": "p_g2q72a4z",
+   "kind": "garbage",
+   "place": "BCC Food Court",
+   "count": 2,
+   "status": "closed",
+   "summary": "Dustbins overflowing near the food court at Brilliant Convention Centre"
+  }
+ ],
+ "queue_top": [
+  "Area unsafe for girls walking alone at night Near BCC Parking Road, Vijay Nagar Open first 2 min ago Urgent 1 report",
+  "A man collapsed unconscious in the BCC parking area BCC Parking Road, Vijay Nagar Open first 2 min ago Urgent 1 report",
+  "Bins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first just now 2 reports",
+  "Road problem reported at Radisson Square Radisson Square, Ring Road Open first 1 days ago Urgent simulated 2 reports",
+  "Water problem reported at Bhawarkua Square Bhawarkua Square, Bhawarkua Assigned, Ward team (simulated) first 3 days ago Urgent simulated 2 reports",
+  "The Super Corridor stretch is pitch dark at night, vehicles are speeding. Super Corridor Open first 17 h ago Urgent simulated 1 report",
+  "Streetlights have been out in Rajendra Nagar for days; it is very dark at night. Rajendra Nagar, Vaishali Nagar Open first 19 h ago Urgent simulated 1 report",
+  "Water problem reported at Vijay Nagar Square Vijay Nagar Square, Vijay Nagar Assigned, Ward team (simulated) first 1 days ago Urgent simulated 1 report"
+ ],
+ "ask": {
+  "answer": "First to act on: Near BCC Parking Road, safety, 1 report, open, urgency high. The report says the area is unsafe for girls walking alone at night. BCC Parking Road, emergency, is also high urgency with 1 report, open. A man collapsed unconscious in the parking area. BCC Food Court, garbage, has 2 reports and is assigned to Sanitation. The other 3 active pins near the venue are simulated, low urgency and open. They are 2 event pins at Brilliant Convention Centre, including a lane blocked by summit preparations, and 1 place pin.",
+  "tools": [
+   "list_pins status: active, near_place_id: bcc, radius_m: 500 gave6 pins: Near BCC Parking Road safety (1), BCC Parking Road emergency (1), …"
+  ],
+  "meta": "claude-sonnet-5-5, effort high, 2.09 s Tools run in code; every number in the answer is checked against their results."
+ },
+ "l6_cit": {
+  "fixedLines": [
+   "Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई 03:02 pm Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain 03:05 p",
+   "Fixed: समस्या ठीक कर दी गई है: Bins emptied and the area swept 03:05 pm"
+  ],
+  "imgs": [
+   {
+    "w": 1024,
+    "src": "/api/official/photo?room=demo&id=close%3Ap_g2q72a4z&v=1795771935726"
+   },
+   {
+    "w": 1280,
+    "src": "/api/official/photo?room=demo&id=close%3Ap_fqsg8sjy&v=1795772138824"
+   }
+  ],
+  "inView": {
+   "top": 570,
+   "bottom": 727,
+   "vh": 900,
+   "fully": true
+  }
+ },
+ "spend_after": {
+  "anthropic": 2.1203,
+  "elevenlabs": 0.5086
+ },
+ "finished": "2026-11-27T09:35:45.148Z"
+}
