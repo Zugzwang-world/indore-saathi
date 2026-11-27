@@ -1,0 +1,682 @@
+{
+ "_note": "B7 City Ops agents (docs/briefs/B7-city-ops-agents.md). One engine runs every agent; this file is the config. Crew names are simulated and labelled so wherever shown. Templates: placeholders {agent} {place} {crew_size} {unit} {what} {from} {reason} {summary} {crew}, filled in code. Skeleton by the B7 lead; the Data lane completes the Hindi, the crew and the helplines (each with source and date).",
+ "chief": {
+  "name_en": "Chief",
+  "name_hi": "मुख्य सहायक",
+  "icon": "M8 2l1.6 3.4 3.7.4-2.8 2.5.8 3.7L8 10.1 4.7 12l.8-3.7-2.8-2.5 3.7-.4z",
+  "color": "#FFB547",
+  "templates": {
+   "brief_head": {
+    "en": "{n} things need you now:",
+    "hi": "अभी {n} बातों पर ध्यान चाहिए:"
+   },
+   "brief_item": {
+    "en": "{i}. {summary} at {place}, {count} reports.",
+    "hi": "{i}. {place}: {summary}, {count} रिपोर्ट।"
+   },
+   "brief_none": {
+    "en": "Nothing urgent is open right now.",
+    "hi": "अभी कोई ज़रूरी मामला खुला नहीं है।"
+   },
+   "plan_head": {
+    "en": "The plan for {event}, counted from {past}:",
+    "hi": "{event} की योजना, {past} की रिपोर्टों से गिनकर:"
+   },
+   "lessons_head": {
+    "en": "Two lessons from stored reports:",
+    "hi": "पिछली रिपोर्टों से दो सबक:"
+   },
+   "lesson_hotspot": {
+    "en": "{kind} at {place}: reported on {days} of the last {of} days.",
+    "hi": "{place} पर {kind}: पिछले {of} में से {days} दिन रिपोर्ट हुआ।"
+   },
+   "lesson_peak": {
+    "en": "{kind} reports {at} {place} peak at {hour}.",
+    "hi": "{place} पर {kind} की रिपोर्टें {hour} बजे सबसे ज़्यादा होती हैं।"
+   },
+   "flag_rejected": {
+    "en": "{agent}'s photo at {place} was not accepted: {reason}. It is back with the crew.",
+    "hi": "{agent} की {place} वाली फ़ोटो स्वीकार नहीं हुई: {reason}। काम वापस दल के पास है।"
+   },
+   "dispatched_all": {
+    "en": "Dispatched {n} tasks.",
+    "hi": "{n} काम भेज दिए गए।"
+   }
+  }
+ },
+ "agents": [
+  {
+   "id": "sanitation",
+   "name_en": "Sanitation",
+   "name_hi": "सफ़ाई",
+   "icon": "M3.5 4.5h9M6.5 4.5V3h3v1.5M4.5 4.5l.8 9h5.4l.8-9M7 7v4.5M9 7v4.5",
+   "color": "#FFB547",
+   "team": "Sanitation",
+   "featured": true,
+   "handles": [
+    {
+     "kinds": [
+      "garbage"
+     ],
+     "signals": [],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "sweepers",
+   "unit_hi": "सफ़ाईकर्मी",
+   "crew": [
+    {
+     "name": "Ramesh (simulated)",
+     "role_en": "crew lead",
+     "role_hi": "दल प्रमुख"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम ले लिया। {crew_size} {unit} {place} भेजे जा रहे हैं{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when it is finished.",
+     "hi": "नया काम: {what}{from}। निकलते समय जवाब दें, और काम पूरा होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens are told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}. The citizen was told to call 112 now.",
+     "hi": "{agent}: {place} पर {summary} पर नज़र रखी जा रही है। नागरिक को अभी 112 पर कॉल करने को कहा गया है।"
+    }
+   }
+  },
+  {
+   "id": "women_safety",
+   "name_en": "Women safety",
+   "name_hi": "महिला सुरक्षा",
+   "icon": "M8 1.8l5 2v4c0 3.2-2.2 5.4-5 6.4-2.8-1-5-3.2-5-6.4v-4z",
+   "color": "#FF7B8C",
+   "team": "Police patrol",
+   "featured": true,
+   "handles": [
+    {
+     "kinds": [
+      "safety"
+     ],
+     "signals": [
+      "women_safety"
+     ],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "patrol",
+   "unit_hi": "गश्ती दल",
+   "crew": [
+    {
+     "name": "Sunita (simulated)",
+     "role_en": "patrol lead",
+     "role_hi": "गश्ती प्रमुख"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम ले लिया। {crew_size} {unit} {place} भेजे जा रहे हैं{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when it is finished.",
+     "hi": "नया काम: {what}{from}। निकलते समय जवाब दें, और काम पूरा होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens are told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}. The citizen was told to call 112 now.",
+     "hi": "{agent}: {place} पर {summary} पर नज़र रखी जा रही है। नागरिक को अभी 112 पर कॉल करने को कहा गया है।"
+    }
+   }
+  },
+  {
+   "id": "traffic",
+   "name_en": "Traffic",
+   "name_hi": "ट्रैफ़िक",
+   "icon": "M6 1.8h4v12.4H6zM8 4.2v.1M8 8v.1M8 11.8v.1",
+   "color": "#B89CFF",
+   "team": "Traffic police",
+   "featured": true,
+   "handles": [
+    {
+     "kinds": [
+      "crowd",
+      "road"
+     ],
+     "signals": [
+      "congestion",
+      "blocked_road"
+     ],
+     "as": "primary"
+    },
+    {
+     "kinds": [
+      "crowd"
+     ],
+     "signals": [],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "marshals",
+   "unit_hi": "मार्शल",
+   "crew": [
+    {
+     "name": "Imran (simulated)",
+     "role_en": "marshal lead",
+     "role_hi": "मार्शल प्रमुख"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम ले लिया। {crew_size} {unit} {place} भेजे जा रहे हैं{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when it is finished.",
+     "hi": "नया काम: {what}{from}। निकलते समय जवाब दें, और काम पूरा होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens are told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}. The citizen was told to call 112 now.",
+     "hi": "{agent}: {place} पर {summary} पर नज़र रखी जा रही है। नागरिक को अभी 112 पर कॉल करने को कहा गया है।"
+    }
+   }
+  },
+  {
+   "id": "emergency",
+   "name_en": "Emergency",
+   "name_hi": "आपातकाल",
+   "icon": "M8 2v12M2 8h12M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4",
+   "color": "#FF5A47",
+   "team": "Emergency response",
+   "featured": true,
+   "handles": [
+    {
+     "kinds": [
+      "emergency"
+     ],
+     "signals": [],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "responders",
+   "unit_hi": "सहायक",
+   "crew": [
+    {
+     "name": "Control room (simulated)",
+     "role_en": "coordination desk",
+     "role_hi": "समन्वय डेस्क"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम ले लिया। {crew_size} {unit} {place} भेजे जा रहे हैं{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when it is finished.",
+     "hi": "नया काम: {what}{from}। निकलते समय जवाब दें, और काम पूरा होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens are told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}. The citizen was told to call 112 now.",
+     "hi": "{agent}: {place} पर {summary} पर नज़र रखी जा रही है। नागरिक को अभी 112 पर कॉल करने को कहा गया है।"
+    }
+   }
+  },
+  {
+   "id": "roads",
+   "name_en": "Roads",
+   "name_hi": "सड़क",
+   "icon": "M6.6 2.5h2.8l3.1 10.5h-9zM4.9 8.6h6.2M2 13h12",
+   "color": "#A9B6CC",
+   "team": "Roads",
+   "featured": false,
+   "handles": [
+    {
+     "kinds": [
+      "road"
+     ],
+     "signals": [],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "workers",
+   "unit_hi": "कर्मचारी",
+   "crew": [
+    {
+     "name": "Mahesh (simulated)",
+     "role_en": "road crew lead",
+     "role_hi": "दल प्रमुख"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम ले लिया। {crew_size} {unit} {place} भेजे जा रहे हैं{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when it is finished.",
+     "hi": "नया काम: {what}{from}। निकलते समय जवाब दें, और काम पूरा होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens are told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}. The citizen was told to call 112 now.",
+     "hi": "{agent}: {place} पर {summary} पर नज़र रखी जा रही है। नागरिक को अभी 112 पर कॉल करने को कहा गया है।"
+    }
+   }
+  },
+  {
+   "id": "water",
+   "name_en": "Water",
+   "name_hi": "जल",
+   "icon": "M8 2.3c2.6 3.3 4.1 5.4 4.1 7.4a4.1 4.1 0 0 1-8.2 0c0-2 1.5-4.1 4.1-7.4z",
+   "color": "#5EC4F2",
+   "team": "Water",
+   "featured": false,
+   "handles": [
+    {
+     "kinds": [
+      "water"
+     ],
+     "signals": [],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "plumbers",
+   "unit_hi": "प्लंबर",
+   "crew": [
+    {
+     "name": "Anil (simulated)",
+     "role_en": "plumbing lead",
+     "role_hi": "दल प्रमुख"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम ले लिया। {crew_size} {unit} {place} भेजे जा रहे हैं{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when it is finished.",
+     "hi": "नया काम: {what}{from}। निकलते समय जवाब दें, और काम पूरा होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens are told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}. The citizen was told to call 112 now.",
+     "hi": "{agent}: {place} पर {summary} पर नज़र रखी जा रही है। नागरिक को अभी 112 पर कॉल करने को कहा गया है।"
+    }
+   }
+  },
+  {
+   "id": "streetlights",
+   "name_en": "Streetlights",
+   "name_hi": "स्ट्रीटलाइट",
+   "icon": "M8 14V6M5.5 6h5L9.5 2.5h-3zM6.5 14h3",
+   "color": "#E8C7A0",
+   "team": "Streetlights",
+   "featured": false,
+   "handles": [
+    {
+     "kinds": [
+      "safety"
+     ],
+     "signals": [
+      "dark_spot"
+     ],
+     "as": "secondary"
+    },
+    {
+     "kinds": [
+      "safety"
+     ],
+     "signals": [],
+     "as": "primary"
+    }
+   ],
+   "unit_en": "electricians",
+   "unit_hi": "इलेक्ट्रीशियन",
+   "crew": [
+    {
+     "name": "Prakash (simulated)",
+     "role_en": "line crew lead",
+     "role_hi": "दल प्रमुख"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम ले लिया। {crew_size} {unit} {place} भेजे जा रहे हैं{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when it is finished.",
+     "hi": "नया काम: {what}{from}। निकलते समय जवाब दें, और काम पूरा होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens are told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}. The citizen was told to call 112 now.",
+     "hi": "{agent}: {place} पर {summary} पर नज़र रखी जा रही है। नागरिक को अभी 112 पर कॉल करने को कहा गया है।"
+    }
+   }
+  },
+  {
+   "id": "event_ops",
+   "name_en": "Event operations",
+   "name_hi": "आयोजन टीम",
+   "icon": "M8 1.9l1.8 3.8 4.1.5-3 2.9.8 4.1L8 11.2l-3.7 2 .8-4.1-3-2.9 4.1-.5z",
+   "color": "#F58BD0",
+   "team": "Event operations",
+   "featured": false,
+   "handles": [
+    {
+     "kinds": [
+      "event",
+      "place"
+     ],
+     "signals": [],
+     "as": "primary"
+    },
+    {
+     "kinds": [
+      "crowd"
+     ],
+     "signals": [
+      "venue_crowd"
+     ],
+     "as": "secondary"
+    }
+   ],
+   "unit_en": "volunteers",
+   "unit_hi": "स्वयंसेवक",
+   "crew": [
+    {
+     "name": "Neha (simulated)",
+     "role_en": "volunteer lead",
+     "role_hi": "स्वयंसेवक प्रमुख"
+    }
+   ],
+   "crew_simulated": true,
+   "templates": {
+    "dispatched": {
+     "en": "{agent}: on it. {crew_size} {unit} to {place}{from}.",
+     "hi": "{agent}: काम ले लिया। {crew_size} {unit} {place} भेजे जा रहे हैं{from}।"
+    },
+    "crew_task": {
+     "en": "New task: {what}{from}. Reply when you are on the way, and send Done with a photo when it is finished.",
+     "hi": "नया काम: {what}{from}। निकलते समय जवाब दें, और काम पूरा होने पर फ़ोटो के साथ Done भेजें।"
+    },
+    "acknowledged": {
+     "en": "{agent}: {crew} acknowledged, on the way to {place}.",
+     "hi": "{agent}: {crew} ने पुष्टि की, {place} की ओर रवाना।"
+    },
+    "verified": {
+     "en": "{agent}: done and verified at {place}. Citizens are told it is fixed.",
+     "hi": "{agent}: {place} पर काम पूरा और जाँचा गया। नागरिकों को बता दिया गया है।"
+    },
+    "rejected": {
+     "en": "The photo does not show it fixed: {reason}. Please finish the job and send a new photo.",
+     "hi": "फ़ोटो में काम पूरा नहीं दिखता: {reason}। कृपया काम पूरा करके नई फ़ोटो भेजें।"
+    },
+    "unsure": {
+     "en": "The photo check could not confirm it: {reason}. Please send a clearer photo.",
+     "hi": "फ़ोटो से पुष्टि नहीं हो सकी: {reason}। कृपया साफ़ फ़ोटो भेजें।"
+    },
+    "urgent": {
+     "en": "{agent}: urgent. {summary} at {place}.",
+     "hi": "{agent}: ज़रूरी। {place}: {summary}।"
+    },
+    "tracking": {
+     "en": "{agent}: tracking {summary} at {place}. The citizen was told to call 112 now.",
+     "hi": "{agent}: {place} पर {summary} पर नज़र रखी जा रही है। नागरिक को अभी 112 पर कॉल करने को कहा गया है।"
+    }
+   }
+  }
+ ],
+ "signal_words": {
+  "women_safety": [
+   "ladki",
+   "ladkiyon",
+   "ladkiyan",
+   "women",
+   "woman",
+   "girls",
+   "girl",
+   "harass",
+   "harassment",
+   "chhed",
+   "chhedkhani",
+   "eve teasing",
+   "akele",
+   "alone at night",
+   "mahila",
+   "लड़की",
+   "लड़कियों",
+   "महिला",
+   "महिलाओं",
+   "छेड़",
+   "छेड़छाड़",
+   "अकेले"
+  ],
+  "dark_spot": [
+   "andhera",
+   "andhere",
+   "dark",
+   "streetlight",
+   "street light",
+   "light nahi",
+   "light band",
+   "अंधेरा",
+   "अंधेरे",
+   "स्ट्रीटलाइट",
+   "लाइट"
+  ],
+  "congestion": [
+   "traffic",
+   "jam",
+   "jammed",
+   "congestion",
+   "gaadiyan fasi",
+   "ट्रैफ़िक",
+   "जाम"
+  ],
+  "blocked_road": [
+   "road band",
+   "rasta band",
+   "blocked",
+   "blocking",
+   "रास्ता बंद",
+   "सड़क बंद"
+  ],
+  "venue_crowd": [
+   "gate",
+   "entry",
+   "queue",
+   "line",
+   "गेट",
+   "लाइन"
+  ],
+  "medical": [
+   "behosh",
+   "unconscious",
+   "heart attack",
+   "bleeding",
+   "khoon",
+   "ambulance",
+   "medical",
+   "collapsed",
+   "बेहोश",
+   "खून",
+   "एम्बुलेंस",
+   "दिल का दौरा"
+  ],
+  "fire": [
+   "aag",
+   "fire",
+   "smoke",
+   "dhuan",
+   "आग",
+   "धुआँ"
+  ],
+  "accident": [
+   "accident",
+   "takkar",
+   "hadsa",
+   "crash",
+   "दुर्घटना",
+   "टक्कर",
+   "हादसा"
+  ]
+ },
+ "helplines": [
+  {
+   "id": "emergency",
+   "number": "112",
+   "label_en": "Call 112",
+   "label_hi": "112 पर कॉल करें",
+   "source": "UNVERIFIED: the Data lane's scout confirms with a source and date",
+   "checked": ""
+  }
+ ]
+}

@@ -121,6 +121,7 @@ export function plainSummary(kind: Kind, place: string): string {
     crowd: 'Crowding reported',
     event: 'Event update',
     place: 'Problem at this place',
+    emergency: 'Emergency reported',
     other: 'Report',
   }
   return place ? `${what[kind]} at ${place}` : what[kind]

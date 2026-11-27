@@ -61,12 +61,12 @@ function storable(it: Item): Item {
   return out
 }
 
-function pickMime(): string | undefined {
+export function pickMime(): string | undefined {
   if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return undefined
   return ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus']
     .find((t) => MediaRecorder.isTypeSupported(t))
 }
-function fileNameFor(mime: string): string {
+export function fileNameFor(mime: string): string {
   if (mime.includes('mp4') || mime.includes('aac') || mime.includes('m4a')) return 'voice.m4a'
   if (mime.includes('ogg')) return 'voice.ogg'
   if (mime.includes('wav')) return 'voice.wav'
@@ -82,7 +82,8 @@ interface RecRef {
   rec?: MediaRecorder; stream?: MediaStream; chunks: Blob[]; startedAt: number; mode: 'hold' | 'tap'
   starting: boolean; stopping: boolean; cancel: boolean; timer?: ReturnType<typeof setTimeout>
 }
-function useRecorder(onDone: (blob: Blob, seconds: number, mime: string) => void, onError: (msg: string) => void) {
+/** Hold to talk, or tap to start and tap again (B7: /ops and /crew reuse it). */
+export function useRecorder(onDone: (blob: Blob, seconds: number, mime: string) => void, onError: (msg: string) => void) {
   const [state, setState] = useState<RecState | null>(null)
   const ref = useRef<RecRef | null>(null)
   const cb = useRef({ onDone, onError })

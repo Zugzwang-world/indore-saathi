@@ -29,7 +29,8 @@ export const LOOK = {
     road: "#A9B6CC",
     crowd: "#B89CFF",
     event: "#F58BD0",
-    place: "#7ED8B2"
+    place: "#7ED8B2",
+    emergency: "#FF5A47"
   },
   map: {
     style: "https://tiles.openfreemap.org/styles/positron",
@@ -107,18 +108,18 @@ export const kindVar = (k: Kind): string => `var(--kind-${k})`
 /** The old light palette, for light surfaces only: /explore's 3D labels (that page keeps its own look). */
 export const KIND_COLOR: Record<Kind, string> = {
   garbage: '#b7791f', safety: '#c53030', water: '#2b6cb0', road: '#6b4f3a',
-  crowd: '#805ad5', event: '#d53f8c', place: '#2c7a7b', other: '#4a5568',
+  crowd: '#805ad5', event: '#d53f8c', place: '#2c7a7b', emergency: '#c0392b', other: '#4a5568',
 }
 
 /** One report's kind, as a word. */
 export const KIND_NAME: Record<Kind, string> = {
   garbage: 'Garbage', safety: 'Dark spot or safety', water: 'Water', road: 'Road',
-  crowd: 'Crowd', event: 'Event', place: 'Place', other: 'Other',
+  crowd: 'Crowd', event: 'Event', place: 'Place', emergency: 'Emergency', other: 'Other',
 }
 /** The filter chips' words. */
 export const KIND_CHIP: Record<Kind, string> = {
   garbage: 'Garbage', safety: 'Safety', water: 'Water', road: 'Roads',
-  crowd: 'Crowds', event: 'Events', place: 'Places', other: 'Other',
+  crowd: 'Crowds', event: 'Events', place: 'Places', emergency: 'Emergencies', other: 'Other',
 }
 
 export const STATUS_NAME: Record<PinStatus, string> = { open: 'Open', assigned: 'Assigned to a team', closed: 'Closed' }
@@ -132,6 +133,7 @@ export const KIND_GLYPH: Record<Kind, string> = {
   crowd: 'M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM11 7.5a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4zM1.8 13.5c.3-2.4 1.8-3.8 3.7-3.8s3.4 1.4 3.7 3.8M9.6 10c1.9-.4 3.9.6 4.4 3.5',
   event: 'M8 1.9l1.8 3.8 4.1.5-3 2.9.8 4.1L8 11.2l-3.7 2 .8-4.1-3-2.9 4.1-.5z',
   place: 'M8 14.2s4.6-4.2 4.6-7.7a4.6 4.6 0 0 0-9.2 0c0 3.5 4.6 7.7 4.6 7.7zM8 8.1a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2z',
+  emergency: 'M8 2v12M2 8h12M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4',
   other: 'M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z',
 }
 
@@ -153,6 +155,9 @@ export const STEP_NAME: Record<StepName, string> = {
   cap: 'Check the day’s budget',
   ask: 'Answer the question',
   plan: 'Plan the next event',
+  route: 'Pick the department agent',
+  chief: 'The chief agent decides',
+  photo_check: 'Check the crew’s photo',
 }
 
 /** What Saathi is doing now, given the step that just finished. */

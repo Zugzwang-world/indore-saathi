@@ -188,9 +188,10 @@ export async function streamTurn(input: TurnInput, onTurnEvent: (e: TurnEvent, s
   return 'fixture'
 }
 
-async function readNdjson(r: Response, onEvent: (e: TurnEvent) => void) {
+/** Read an NDJSON stream line by line (B7: /api/ops/open and /api/ops/turn stream OpsEvent lines the same way). */
+export async function readNdjson<E = TurnEvent>(r: Response, onEvent: (e: E) => void) {
   const emit = (line: string) => {
-    try { onEvent(JSON.parse(line) as TurnEvent) } catch { /* a partial or foreign line: skip it */ }
+    try { onEvent(JSON.parse(line) as E) } catch { /* a partial or foreign line: skip it */ }
   }
   if (!r.body) {
     for (const line of (await r.text()).split('\n')) if (line.trim()) emit(line.trim())

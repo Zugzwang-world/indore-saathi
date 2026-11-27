@@ -163,3 +163,78 @@ Checked before every paid call; recorded after it from the response's usage. At 
 ## UI pages (UI lane)
 
 `/` the live city map with a QR code that opens `/chat` on a phone; `/chat` the Saathi chat (phone-sized, inside a phone frame on a desktop); `/how` under the hood (the last turn's trace, the architecture); `/presenter` the founder's controls (one-tap reset of `demo`, WhatsApp room switch, QR); `/official` and `/memory` (phase 2); `/tour` (phase 3). Every page takes `?room=`. The chat keeps an anonymous user id in `localStorage` (`u-` + 10 chars). The look comes from `design/look.json`. The chat is our own design with a familiar chat feel: no WhatsApp name, logo or screen copy.
+
+## City Ops (B7, on branch `ops`; docs/briefs/B7-city-ops-agents.md)
+
+The official talks to **Saathi in official mode**: a **chief agent** that coordinates **department agents** in a phone chat (`/ops`), and each department agent talks to its field crew (`/crew?team=<agent id>`). Types: the B7 block at the end of `web/shared/types.ts`. Builds next to what works: `/official` stays, every existing DEMO line keeps passing, WhatsApp stays citizen-only, and the whole run works with WhatsApp off.
+
+### Agents (`web/content/agents.json`, `AgentsFile`)
+
+- One engine (`web/server/ops/`) runs every agent; an agent is a config: id, names in English and Hindi, icon, colour, the team its pins are assigned to, what it handles (kinds plus signals), its crew (simulated names, labelled simulated wherever shown) and its fixed lines in English and Hindi. The chief's own fixed lines (the brief, the lessons, the flags) are in `chief.templates`.
+- Featured in the demo: Sanitation (garbage), Women safety (safety with the `women_safety` signal), Traffic (crowd, congestion, blocked roads), Emergency (the `emergency` kind). Configured: Roads, Water, Streetlights (dark spots, second agent on safety pins), Event operations.
+- **Routing is code first** (`web/server/ops/route.ts`): the pin's kind plus its signals pick the primary agent and any secondary ones by the `handles` rows. The chief's AI only resolves a pin code cannot place (none in the demo path); at the cap the fallback is the kind's first `primary` row.
+- **Signals** (`Signal`): the understand step returns `signals` (new structured field), and code adds any whose `signal_words` appear in the text (seeds and the at-cap path get them from code only). A report or pin with `women_safety` is `urgency: 'high'` (code). The pin keeps the union of its reports' signals.
+- Department agents' lines come from their templates: no AI, fast, in the official's language (`lang` of the request; Hindi when the official spoke Hindi).
+
+### Emergency is never an AI emergency line
+
+- New kind `emergency` (accident, fire, medical): merges within 150 m and 2 hours; **officials-only**: never on `/api/map`, never on the public map (like citizens' photos). `DEFAULT_TEAM.emergency` = 'Emergency response'.
+- The citizen's reply to an emergency is a **fixed text, no AI**, first line "Call 112 now" in their language, with `actions: [{ label: 'Call 112', href: 'tel:112' }]` on the reply `ChatMessage` (the chat renders `actions` as buttons; only `tel:` links). The Emergency agent then only tracks and coordinates: it posts its `tracking` line in the group and opens a task that never claims help was sent.
+- Helplines shown to citizens live in `agents.json` `helplines`, each with `source` and `checked` (date). 112 is confirmed by the scout; a women's helpline is shown only if the scout verifies it with a source and date, otherwise it is left out.
+
+### Records (room keys)
+
+| Key | Value |
+| --- | --- |
+| `task:<id>` (`t_` + 8) | `Task`; status `proposed → approved → dispatched → acknowledged → done → verified → closed`; a rejected photo sends it back to `dispatched` with the reason in `notes` and `verify` |
+| `proposal:<id>` (`pr_` + 8) | `Proposal`: tasks approved together (the event plan, or the chief's own) |
+| `ops:group` | `OpsMessage[]`, the City Ops group, last 100 (the brief's `ops:<room>:group`: the room is the row's room) |
+| `ops:<agent id>` | `OpsMessage[]`, that agent's chat with its crew, last 100 |
+| `ops:opened` | `{ at }`: the unasked brief was posted since the last reset |
+| `photo:task:<task id>:<attempt>` | `{ data_url, at }`: a crew photo (officials and crew only; the verified one also becomes `photo:close:<pin id>`) |
+| `_config` `auto_crew` | `{ on: boolean, at }`: the /presenter toggle |
+
+Writes to all of these go through `casModify` (messages are appended by several routes at once). Audio is streamed, never stored. Plan items edited by the official get `edited_by_official`, `official_number` and `edited_at` on `plan:<id>` too; `number` stays the counted value and is shown next to the official's.
+
+**Task to pin:** a plan item's task links (in code) to the room's open or assigned pin of the same kind within that kind's merge distance of the item's place, if there is one; otherwise it has no `pin_id` and the map shows it at the place. Dispatching a task with a pin runs the existing assign action with the agent's team (the reporters get the existing "assigned" notice); a verified task runs the existing close action with the crew's photo and the note "Verified by photo check", so citizens get "Fixed" with the photo exactly as now.
+
+### Routes
+
+All validate `room` with `ROOM_RE`; writes on `city` need `x-reset-key` (as for officials). JSON unless noted.
+
+| Route | In | Out |
+| --- | --- | --- |
+| `GET /api/ops/state?room=` | | `OpsStateResponse`; `no-store` |
+| `POST /api/ops/open` | `{ room, lang, voice? }` | NDJSON `OpsEvent`: posts, once per room since its reset, (1) the brief: the 3 most urgent active pins with counts and places, from the chief's templates; (2) the event plan (the existing counted plan, `plan:<id>`) as a proposal card with one task per item; (3) two lessons counted in code. Then `audio` for the brief when `voice`. Already opened: only `done`. |
+| `POST /api/ops/turn` | multipart `room`, `text` or `audio` (at most 4 MB), `lang?`, `voice=1?` | NDJSON `OpsEvent`: `heard` (audio), the official's message, the chief's messages and the agents' lines as they post, `tasks`, `audio`, `done` |
+| `POST /api/ops/act` | `OpsActRequest` | `OpsActResponse` (the tap path, code only) |
+| `POST /api/crew/turn` | multipart, see `CrewTurnResponse` | `CrewTurnResponse` |
+| `GET /api/crew/photo?room=&key=` | `photo:task:...` | the image |
+| `POST /api/crew/auto` | `{ on }` | `{ auto_crew }` (writes `_config`, which is global, so the presenter's toggle reaches every room) |
+
+### The chief agent (`POST /api/ops/turn`, `web/server/ops/`)
+
+- Sonnet 5.5 (`claude-sonnet-5-5`): conversation at `medium`; a turn that edits the plan or asks a question at `high` (code picks: a number, "approve", "edit", "pehle", "kitne", "how many", a question mark → `high`). Strict tools, `tool_choice` auto, server-side fallbacks on, `stop_reason` checked (Models and effort, above). Trace steps `chief`, `route`.
+- Tools: the officials' `list_pins`, `count_reports`, `get_pin` (reused from `web/server/officials/tools.ts`), and `propose_tasks`, `approve`, `edit_item`, `dispatch`, `get_tasks`, `lessons` (computed in code). "Approve the plan, but make it 5 sweepers" → `edit_item`, then `approve`, then `dispatch`. "Pehle police bhejo" → `dispatch` with the police (Women safety) task first.
+- **The numbers rule holds:** every number the chief says comes from a tool result or from the official's own words in this turn; the memory's check (`web/server/memory/check.ts`) is reused; on a fail, retry once, then the plain template from the tool results.
+- The brief, the plan card's heading and the lessons are templates filled in code (no AI), so they are instant and their numbers are counted.
+
+### Lessons (code, `lessons`)
+
+Counted from the room's stored reports, never from training data or new simulated data. Two:
+1. **Repeat hotspot:** the kind and place with reports on the most distinct days (IST) in the last 7 days, at least 2: "{kind} at {place}: reported on {days} of the last {of} days."
+2. **Peak hour:** for the past event's largest safety group (else the largest group), the IST hour with the most reports: "{kind} reports {at} {place} peak at {hour}."
+Learning from outcomes stays a roadmap line, never shown as done. Never say the agents were trained on citizens' data.
+
+### The crew and the photo check (`POST /api/crew/turn`, `web/server/crew/`)
+
+- `say` posts the crew's words (voice is transcribed with Scribe) into the agent's chat; on a `dispatched` task any reply also acknowledges it (`ack`): the agent posts `acknowledged` in the group.
+- `done` needs a photo or a sample. **The AI photo check:** Sonnet 5.5 with vision, effort `medium`, structured output `{ result: 'fixed' | 'not_fixed' | 'unsure', reason_en, reason_hi }` from the task (kind, place, what) and the photo. Trace step `photo_check`.
+  - `fixed`: the task goes `done → verified`, the pin closes through the existing close action (citizens get "Fixed" with this photo), then `closed`; the group gets the agent's `verified` line.
+  - `not_fixed` or `unsure`: the task goes back to `dispatched` with the reason; the crew chat gets `rejected` or `unsure`; the chief posts `flag_rejected` in the group.
+- Samples: `web/public/samples/crew-cleared.jpg` and `crew-overflowing.jpg` (Data lane, fal), labelled "sample photo" wherever shown; the server reads its own copies from `web/content/crew-samples.json` (`{ cleared, overflowing }` as data URLs) so it never fetches its own deployment.
+- **Auto crew** (`_config.auto_crew`, the /presenter toggle, labelled simulated): when a task is dispatched, the server (in `waitUntil`) acknowledges it after about 3 seconds and sends Done with the cleared sample after about 8 more; one auto attempt per task.
+
+### Spend
+
+The app's ledgers and caps stay as they are; every chief and photo-check call goes through `SpendLedger` (provider `anthropic`). At the cap the tap path still works (code only), the chief answers with the plain template from its tools, and the photo check answers `unsure` with "The photo check is paused for today's budget" (the official can still close from `/official`).

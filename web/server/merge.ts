@@ -14,6 +14,7 @@ export const MERGE_RULES: Record<Kind, MergeRule | null> = {
   water: { distance_m: 150, window_h: 48 },
   road: { distance_m: 100, window_h: 24 * 7 },
   crowd: { distance_m: 200, window_h: 3 },
+  emergency: { distance_m: 150, window_h: 2 },
   event: null,
   place: null,
   other: null,
