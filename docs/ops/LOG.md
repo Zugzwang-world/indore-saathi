@@ -52,3 +52,11 @@
     2. An emergency with no place speaks the 112 line first.
     3. No `pin` event for an emergency in the citizen's own turn, so the tour never draws one.
     4. Routing inside the turn's try.
+- **O-28** (17:20 IST). CREW-UI and tour merged into `ops` (after the reviewer's MERGE), so all five lanes are in. Its walk on fixtures at both sizes: tour chapters 1 to 3 and 6 are unchanged; chapter 4 runs all five steps; chapter 5 shows the plan "5, edited by the official, counted 4" and the lessons; /official works as before, with the tasks list, task badges and a City Ops link; /presenter's reset is still step 1. Live checks in the code: the sanitation task links to the judge's live garbage pin nearest the food court; /api/reset deletes the ops keys; the auto crew never acts in `t-*`. Follow-ups went back to the builder on `crew-ui-fix`:
+  - /presenter's auto-crew wording (demo and bench rooms only);
+  - a plain line when the chapter 5 plan card fails;
+  - chapter 4's approve buttons hidden only after dispatch;
+  - the tasks list after the queue on /official;
+  - Start over resets the fixture City Ops (the lead added `resetOpsSim`);
+  - a first live walk of chapters 2 to 5 on its preview.
+- **O-29.** For the main merge: DEMO.md lines 5 to 7 describe the old dashboard in tour chapter 4; they move to O7, and docs/DEMO-DAY.md's chapter 4 script needs rewriting (the main Coordinator's files, so only flagged here).
