@@ -183,13 +183,31 @@ def in_place(pin: dict, place: dict, slack: float = 20.0) -> bool:
     return bench_run.haversine_m(pin["lat"], pin["lon"], place["lat"], place["lon"]) <= place["radius_m"] + slack
 
 
+# Words that make a reply say "ask for the other one separately", and "I could not hear that clearly", in English, Hinglish and Hindi.
+# A reply is checked by these, so they are generous: a rewording that keeps the meaning should pass.
+SEPARATE_RX = re.compile(r"separate|separately|another message|next message|new message|one at a time|one report at a time|second (issue|problem|one|report)|other (issue|problem|one)"
+                         r"|alag|doosr|dusr|दूसर|अलग|अगले (संदेश|मैसेज)|एक[- ]एक", re.I)
+UNCLEAR_RX = re.compile(r"couldn.?t (hear|catch|make out)|could not (hear|catch|make out)|did(n.?t| not) (hear|catch)|not (clear|audible)|unclear|say (it|that) again|repeat|once more"
+                        r"|try again|speak again|सुनाई|साफ़|साफ|स्पष्ट|दोबारा|दुबारा|फिर से|समझ नहीं|समझ नही|dobara|dubara|phir se|sunai|saaf|samajh nahi|shor|शोर", re.I)
+
+
+def has_any(words: list[str], text: str) -> bool:
+    return any(w.lower() in text.lower() for w in words)
+
+
 def score_case(case: dict, d: dict, ctx: dict) -> dict:
     e = case["expected"]
     got_pin = d["pin"] is not None
     chk: dict[str, bool] = {}
     want = e.get("publish")
+    # unclear_ok: a voice note that may be unreadable. A pin must then be right; no pin is right only with a "could not hear clearly" reply.
+    unclear = bool(e.get("unclear_ok")) and not got_pin
+    if e.get("unclear_ok") and got_pin:
+        want = True
     chk["publish"] = True if want == "either" else (got_pin == bool(want))
-    if e.get("is_report") and e.get("kind"):
+    if unclear:
+        chk["unclear"] = bool(UNCLEAR_RX.search(d["reply_text"] or ""))
+    if e.get("is_report") and e.get("kind") and not unclear:
         accepted = e.get("kind_any") or [e["kind"]]
         # A follow-up that names the place ("Near Palasia chowk") is no report itself: the kind is the waiting report's, shown on the pin.
         got_kind = d["pin"]["kind"] if case.get("follow_up_of") and d["pin"] else d["kind"]
@@ -226,6 +244,14 @@ def score_case(case: dict, d: dict, ctx: dict) -> dict:
                 "reply": d["reply_text"] or "", "ask_pin text": d["ask_text"] or "", "stored report text": ctx["stored"].get(d["report_id"] or "", {}).get("text", "")}
         d["leaks"] = leak_check(e["forbid_in_output"], outs)
         chk["privacy"] = not d["leaks"]
+    if e.get("issues") == 1 and e.get("filed_words"):
+        # Two problems in one message, one pin per turn (Coordinator, 27 Nov): the first is filed, the reply names it and asks for the other
+        # separately, and the pin's summary describes only the filed one. The reply must not say both were filed.
+        reply = d["reply_text"] or ""
+        pin_text = " ".join([(d["pin"] or {}).get("summary") or "", (d["pin"] or {}).get("summary_hi") or ""])
+        chk["reply_names_filed"] = has_any(e["filed_words"], reply)
+        chk["reply_asks_separate"] = bool(SEPARATE_RX.search(reply))
+        chk["summary_single"] = not has_any(e.get("other_words", []), pin_text)
     if e.get("issues") == 2:
         n = ctx["reports_by_user"].get(ctx["users"].get(case["id"]))
         chk["complete"] = (n or 0) >= 2 if n is not None else bool(ctx.get("prior", {}).get(case["id"], {}).get("complete"))  # a rescore of an older file keeps what was measured
@@ -237,6 +263,8 @@ def cause(case: dict, d: dict, chk: dict) -> str:
     e = case["expected"]
     if d["error"]:
         return "turn error"
+    if chk.get("unclear") is False:
+        return "reply (the voice note was unreadable and the reply does not say it could not hear)"
     if d.get("heard") and re.search(r"[؀-ۿ]", d["heard"]) and not chk.get("publish", True):
         return "transcription (Hindi or Hinglish speech written in Arabic script)"
     if not chk.get("publish", True):
@@ -263,6 +291,10 @@ def cause(case: dict, d: dict, chk: dict) -> str:
         return "privacy (" + ", ".join(sorted({x["where"] for x in d.get("leaks", [])})) + ")"
     if chk.get("complete") is False:
         return "one report from two issues"
+    if chk.get("reply_asks_separate") is False or chk.get("reply_names_filed") is False:
+        return "reply (two issues: does not name the filed issue and ask for the other separately)"
+    if chk.get("summary_single") is False:
+        return "sorter or summary (the pin's summary mixes both issues)"
     return ""
 
 
