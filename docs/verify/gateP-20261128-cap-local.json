@@ -1,0 +1,75 @@
+{
+  "when": "2026-11-27T20:00:36.107Z",
+  "room": "t-vcpp28",
+  "note": "local run of main (f3b0dc8) web/api/turn.ts with SAATHI_FORCE_CAP=all; no paid call",
+  "cases": {
+    "report": {
+      "ms": 561,
+      "types": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "step",
+        "step",
+        "pin",
+        "step",
+        "cap",
+        "done"
+      ],
+      "pin_kind": "water",
+      "pin_place": "Bhawarkua Square",
+      "said": "Saathi has used today's demo budget, so this reply is short. Your report is on the map.",
+      "actions": [],
+      "understand": {
+        "sorter": "rules",
+        "kind": "water",
+        "is_report": true,
+        "intent": "report",
+        "publishable": true,
+        "urgency": "normal",
+        "signals": null
+      },
+      "store_ok": true,
+      "no_audio": true,
+      "no_model_step": true,
+      "pass": true
+    },
+    "emergency": {
+      "ms": 337,
+      "types": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "step",
+        "step",
+        "step",
+        "reply",
+        "done"
+      ],
+      "pin_kind": null,
+      "pin_place": null,
+      "said": "Abhi 112 par call kijiye. Aapki report sheher ke Emergency desk tak pahunch gayi hai, wahan ise track kiya ja raha hai.",
+      "actions": [
+        {
+          "label": "Call 112",
+          "href": "tel:112"
+        }
+      ],
+      "understand": {
+        "sorter": "rules",
+        "kind": "emergency",
+        "is_report": true,
+        "intent": "report",
+        "publishable": true,
+        "urgency": "high",
+        "signals": "medical"
+      },
+      "store_ok": true,
+      "no_audio": true,
+      "no_model_step": true,
+      "pass": true
+    }
+  }
+}

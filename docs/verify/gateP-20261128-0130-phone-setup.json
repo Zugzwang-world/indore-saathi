@@ -1,0 +1,40 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "setup",
+ "started": "2026-11-27T19:54:05.506Z",
+ "checks": [
+  {
+   "line": "setup",
+   "id": "demo has one open food-court garbage pin with 2 reports, from the citizen's own thread",
+   "status": "pass",
+   "detail": [
+    {
+     "id": "p_dmvgbttq",
+     "kind": "garbage",
+     "place": "BCC Food Court",
+     "count": 2,
+     "status": "open",
+     "summary": "Dustbins overflowing near the food court at Brilliant Convention Centre"
+    }
+   ]
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "spend_before": {
+  "anthropic": 0.3255,
+  "elevenlabs": 0.0734
+ },
+ "spend_after": {
+  "anthropic": 0.3467,
+  "elevenlabs": 0.0806
+ },
+ "finished": "2026-11-27T19:54:23.869Z"
+}

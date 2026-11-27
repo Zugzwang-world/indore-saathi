@@ -1,0 +1,26 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "qr",
+ "started": "2026-11-27T20:00:47.087Z",
+ "checks": [
+  {
+   "line": "12",
+   "id": "the QR on / decodes (macOS Vision) to the chat URL",
+   "status": "pass",
+   "detail": {
+    "decoded": "https://indore-saathi.vercel.app/chat",
+    "expected": "https://indore-saathi.vercel.app/chat"
+   }
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "finished": "2026-11-27T20:00:52.955Z"
+}

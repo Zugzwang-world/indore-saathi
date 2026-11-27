@@ -1,0 +1,4 @@
+headless shell, default | timer, no gesture: played | after a real click: played
+headless shell, strict policy flag | timer, no gesture: played | after a real click: played
+new headless Chromium, strict policy flag | timer, no gesture: played | after a real click: played
+headed Chromium, default | timer, no gesture: played | after a real click: played

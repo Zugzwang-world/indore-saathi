@@ -1,0 +1,103 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "o34",
+ "started": "2026-11-27T19:49:10.437Z",
+ "checks": [
+  {
+   "line": "O3",
+   "id": "task card shows the food court with its map pin",
+   "status": "pass",
+   "detail": "card: New task Dispatched 5 extra sweepers at BCC Food Court BCC Food Court 5 sweepers, from 22:00 set by the official, counted 4 New task: 5 extra sweepers at BCC Food Court from 22:00. Reply when you are on the way, and send | map box 268x128, markers {\"dots\":1,\"tasks\":1,\"canvas\":true} | names note: Crew names are simulated."
+  },
+  {
+   "line": "O3",
+   "id": "overflowing sample photo is rejected with a one-line reason",
+   "status": "pass",
+   "detail": "verdict 2940 ms after the tap; crew chat tail: ply when you are on the way, and send Done with a photo when the area is cleared. 01:18 am Ramesh simulated sample photo Done (sample photo) Not fixed The bins are still overflowing and litter is scattered across the ground. AI photo check 01:19 am Sanitation The photo does not show it fixed: the bins are still overflowing and litter is scattered across the ground. Please finish the job and send a new photo. 01:19 am"
+  },
+  {
+   "line": "O3",
+   "id": "the task stays open and the pin stays open",
+   "status": "pass",
+   "detail": "task dispatched; pin assigned"
+  },
+  {
+   "line": "O3",
+   "id": "the chief flags it in City Ops",
+   "status": "pass",
+   "detail": " operations Today Chief BRIEF Your top 3 right now: 1. Bins overflowing at BCC Food Court (reports: 2). 2. Road problem reported at Radisson Square (reports: 2). 3. Water problem reported at Bhawarkua Square (reports: 2). 01:18 am PLAN, COUNTED FROM STORED REPORTS The plan for TiE Global Summit 2026 Demo Day (simulated data), counted from Indore Startup Nigh"
+  },
+  {
+   "line": "O3",
+   "id": "\"sample photo\" label on the crew photo",
+   "status": "pass",
+   "detail": "a is cleared. 01:18 am Ramesh simulated sample photo Done (sample photo) Not fixed The bins "
+  },
+  {
+   "line": "O4",
+   "id": "cleared sample photo is verified",
+   "status": "pass",
+   "detail": "task closed; verdict 3924 ms after the tap; crew chat tail:  photo Done (sample photo) Fixed Two closed bins stand upright, and the wet paved ground around them is clear of litter. AI photo check 01:19 am Sanitation Sanitation: done and verified at BCC Food Court. Citizens have been told it is fixed. 01:19 am Done and verified. Citizens are told it is fixed."
+  },
+  {
+   "line": "O4",
+   "id": "the food-court pin closes",
+   "status": "pass",
+   "detail": "pin closed"
+  },
+  {
+   "line": "O4",
+   "id": "City Ops shows \"Sanitation: done and verified\"",
+   "status": "pass",
+   "detail": "ttered across the ground). The task is back with the crew. 01:19 am Sanitation: done and verified at BCC Food Court. Citizens have been told it is fixed. 01:19 am Hold to talk"
+  },
+  {
+   "line": "O4",
+   "id": "the citizen's chat shows \"Fixed\" with that photo",
+   "status": "pass",
+   "detail": "की रिपोर्ट सफ़ाई विभाग को सौंप दी गई है। 01:18 am City team Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई 01:19 am | images [{\"src\":\"https://indore-saathi.vercel.app/api/official/photo?room=demo&id=close%3Ap_azbro66m&v=1795\",\"w\":1024}]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "crew_card_ms": 1198,
+  "overflow:crew-o3": "none",
+  "overflow:citizen-o4": "none",
+  "overflow:ops-o4": "none"
+ },
+ "spend_before": {
+  "anthropic": 0.141,
+  "elevenlabs": 0.0392
+ },
+ "cit_before_has_fixed": false,
+ "o3": {
+  "verdictMs": 2940,
+  "tail": "Today Crew names are simulated. New task Dispatched 5 extra sweepers at BCC Food Court BCC Food Court 5 sweepers, from 22:00 set by the official, counted 4 New task: 5 extra sweepers at BCC Food Court from 22:00. Reply when you are on the way, and send Done with a photo when the area is cleared. 01:18 am Ramesh simulated sample photo Done (sample photo) Not fixed The bins are still overflowing and litter is scattered across the ground. AI photo check 01:19 am Sanitation The photo does not show it fixed: the bins are still overflowing and litter is scattered across the ground. Please finish the job and send a new photo. 01:19 am"
+ },
+ "o3_ops_tail": " to all 3 teams. Sanitation now has 5 sweepers at the BCC Food Court (the count was 4). Women safety and Traffic have their tasks as planned. 01:18 am Edited by the official: 5 extra sweepers at BCC Food Court (counted 4) 01:18 am Approved by the official: The plan for TiE Global Summit 2026 Demo Day (simulated data), counted from Indore Startup Night (simulated). 01:18 am Sanitation: on it. 5 sweepers to BCC Food Court from 22:00. 01:18 am Women safety: on it. 1 patrol to BCC Parking Road from 21:00. 01:18 am Traffic: on it. 2 volunteers to BCC Gate 2 from 18:00. 01:18 am Chief Tasks dispatched: 3. 01:18 am Sanitation: Ramesh (simulated) acknowledged, on the way to BCC Food Court. 01:19 am Chief FLAGGED Sanitation: the photo at BCC Food Court was not accepted (the bins are still overflowing and litter is scattered across the ground). The task is back with the crew. 01:19 am Hold to talk",
+ "o4": {
+  "verdictMs": 3924,
+  "tail": "ith a photo when the area is cleared. 01:18 am Ramesh simulated sample photo Done (sample photo) Not fixed The bins are still overflowing and litter is scattered across the ground. AI photo check 01:19 am Sanitation The photo does not show it fixed: the bins are still overflowing and litter is scattered across the ground. Please finish the job and send a new photo. 01:19 am Ramesh simulated sample photo Done (sample photo) Fixed Two closed bins stand upright, and the wet paved ground around them is clear of litter. AI photo check 01:19 am Sanitation Sanitation: done and verified at BCC Food Court. Citizens have been told it is fixed. 01:19 am Done and verified. Citizens are told it is fixed."
+ },
+ "o4_cit": {
+  "text_tail": "र के फूड कोर्ट के पास कचरा बाहर फैल रहा है, डस्टबिन पूरे भर गए हैं। 01:18 am Garbage Open BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre 2 people reported this. Yours joined the same pin. See it on the live map ब्रिलियंट कन्वेंशन सेंटर के पास कचरे की यह समस्या पहले भी दर्ज थी; अब 2 लोगों ने इसे बताया है। 01:18 am City team आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है। 01:18 am City team Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई 01:19 am",
+  "imgs": [
+   {
+    "src": "https://indore-saathi.vercel.app/api/official/photo?room=demo&id=close%3Ap_azbro66m&v=1795",
+    "w": 1024
+   }
+  ]
+ },
+ "spend_after": {
+  "anthropic": 0.1498,
+  "elevenlabs": 0.0392
+ },
+ "finished": "2026-11-27T19:49:42.265Z"
+}

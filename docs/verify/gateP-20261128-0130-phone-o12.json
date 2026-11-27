@@ -1,0 +1,283 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "o12",
+ "started": "2026-11-27T19:54:23.916Z",
+ "checks": [
+  {
+   "line": "O1",
+   "id": "brief: top 3 open pins, each with count and place",
+   "status": "pass",
+   "detail": "Your top 3 right now: 1. Dustbins overflowing at BCC Food Court (reports: 2). 2. Road problem reported at Radisson Square (reports: 2). 3. Water problem reported at Bhawarkua Square (reports: 2). Playing 01:24 am PLAN, COUNTED FROM STORED REPORTS The plan for TiE Global Summit 2026 Demo Day (simulated data), counted from Indore Startup Night (simulated): Sanitation 4 extra sweepers at BCC Food Court from 22:00 4 swee"
+  },
+  {
+   "line": "O1",
+   "id": "plan card with Approve and Edit: 4 sweepers food court 22:00; lights + 1 patrol parking road 21:00; 2 volunteers Gate 2 18:00, each with its count",
+   "status": "pass",
+   "detail": "Edit buttons 3; counts \"4 sweepers\", \"1 patrol\", \"2 volunteers\""
+  },
+  {
+   "line": "O1",
+   "id": "two lessons counted from stored reports (repeat hotspot, peak hour)",
+   "status": "pass",
+   "detail": "Two lessons from stored reports: • Road at Palasia Square: reported on 3 of the last 7 days. • Safety reports on BCC Parking Road peak at 21:00. 01:24 am Try saying Approve the plan, but make it 5 sweepers Pehle police bhejo What is still open at BCC? Hold to "
+  },
+  {
+   "line": "O1",
+   "id": "opened unasked, cards in time",
+   "status": "pass",
+   "detail": "brief 955 ms, plan card 1122 ms, lessons 1210 ms after load"
+  },
+  {
+   "line": "O1",
+   "id": "the brief's voice plays",
+   "status": "pass",
+   "detail": "before any tap: playing; after the tap playing in null ms, 18.99 s of audio"
+  },
+  {
+   "line": "O2",
+   "id": "sweepers item shows 5, marked \"edited by the official\", counted 4 still visible",
+   "status": "pass",
+   "detail": "server task: 5 undefined; screen has \"edited by the official\": true, \"counted 4\": true"
+  },
+  {
+   "line": "O2",
+   "id": "task markers (agent icon, status colour) on the map",
+   "status": "pass",
+   "detail": "2 task markers + 1 pin badges: Women safety task: Lights checked on BCC Parking Road before the event; 1 patrol, Dispatched | Traffic task: 2 volunteers at BCC Gate 2, Dispatched | Sanitation task: 5 extra sweepers at BCC Food Court, Dispatched"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "mode": "text",
+  "o1_cards_ms": {
+   "brief": 955,
+   "plan_card": 1122,
+   "lessons": 1210,
+   "voice_ready": 3043
+  },
+  "o1_before_tap": {
+   "audio_events": 2,
+   "hear_button": 0
+  },
+  "o1_voice": {
+   "before_tap_playing": true,
+   "tap_to_playing_ms": null,
+   "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAM",
+   "dur": 18.99
+  },
+  "overflow:ops-o1": "none",
+  "o2": {
+   "send_to_first_event_ms": null,
+   "heard_ms": null,
+   "first_reply_ms": 5393,
+   "done_ms": 6760
+  },
+  "overflow:ops-o2": "none"
+ },
+ "spend_before": {
+  "anthropic": 0.3467,
+  "elevenlabs": 0.0806
+ },
+ "o1_text": "स\nCity Ops\nThe chief and 8 agents\nEN\nहिंदी\nस\nCity Ops\nSanitation\nWomen safety\nTraffic\nEmergency\nRoads\nWater\nStreetlights\nEvent operations\nToday\nChief\n\nBRIEF\n\nYour top 3 right now:\n1. Dustbins overflowing at BCC Food Court (reports: 2).\n2. Road problem reported at Radisson Square (reports: 2).\n3. Water problem reported at Bhawarkua Square (reports: 2).\n\nPlaying\n01:24 am\n\nPLAN, COUNTED FROM STORED REPORTS\n\nThe plan for TiE Global Summit 2026 Demo Day (simulated data), counted from Indore Startup Night (simulated):\n\nSanitation\n4 extra sweepers at BCC Food Court\nfrom 22:00\n4\nsweepers\nEdit\nWomen safety\nStreetlights\nLights checked on BCC Parking Road before the event; 1 patrol\nfrom 21:00\n1\npatrol\nEdit\nTraffic\n2 volunteers at BCC Gate 2\nfrom 18:00\n2\nvolunteers\nEdit\nApprove and dispatch\n01:24 am\n\nLESSONS, COUNTED FROM STORED REPORTS\n\nTwo lessons from stored reports:\n• Road at Palasia Square: reported on 3 of the last 7 days.\n• Safety reports on BCC Parking Road peak at 21:00.\n\n01:24 am\n\nTry saying\n\nApprove the plan, but make it 5 sweepers\nPehle police bhejo\nWhat is still open at BCC?\nHold to talk",
+ "ops_state_after_open": {
+  "status": 200,
+  "keys": [
+   "room",
+   "group",
+   "chats",
+   "tasks",
+   "proposals",
+   "auto_crew",
+   "opened",
+   "updated_at"
+  ],
+  "tasks": [
+   {
+    "agent": "sanitation",
+    "status": "proposed",
+    "n": 4,
+    "what": "4 extra sweepers at BCC Food Court",
+    "pin": "p_dmvgbttq"
+   },
+   {
+    "agent": "women_safety",
+    "status": "proposed",
+    "n": 1,
+    "what": "Lights checked on BCC Parking Road before the event; 1 patrol"
+   },
+   {
+    "agent": "traffic",
+    "status": "proposed",
+    "n": 2,
+    "what": "2 volunteers at BCC Gate 2"
+   }
+  ]
+ },
+ "o2_stream": [
+  {
+   "at": 25,
+   "type": "fetch-start"
+  },
+  {
+   "at": 113,
+   "type": "fetch-headers",
+   "status": 200
+  },
+  {
+   "at": 809,
+   "type": "message",
+   "who": "official",
+   "text": "Approve the plan, but make it 5 sweepers"
+  },
+  {
+   "at": 3392,
+   "type": "step"
+  },
+  {
+   "at": 3956,
+   "type": "step"
+  },
+  {
+   "at": 5300,
+   "type": "step"
+  },
+  {
+   "at": 5311,
+   "type": "step"
+  },
+  {
+   "at": 5393,
+   "type": "message",
+   "who": "chief",
+   "text": "I approved the plan and sent all 3 tasks to their teams. Sanitation now has 5 sweepers at BCC Food Court, counted 4. Women safety and Traffic went out as planne"
+  },
+  {
+   "at": 5407,
+   "type": "message",
+   "who": "system",
+   "text": "Edited by the official: 5 extra sweepers at BCC Food Court (counted 4)"
+  },
+  {
+   "at": 5407,
+   "type": "message",
+   "who": "system",
+   "text": "Approved by the official: The plan for TiE Global Summit 2026 Demo Day (simulated data), counted from Indore Startup Night (simulated)."
+  },
+  {
+   "at": 5407,
+   "type": "message",
+   "who": "sanitation",
+   "text": "Sanitation: on it. 5 sweepers to BCC Food Court from 22:00."
+  },
+  {
+   "at": 5407,
+   "type": "message",
+   "who": "sanitation",
+   "text": "New task: 5 extra sweepers at BCC Food Court from 22:00. Reply when you are on the way, and send Done with a photo when the area is cleared."
+  },
+  {
+   "at": 5407,
+   "type": "message",
+   "who": "women_safety",
+   "text": "Women safety: on it. 1 patrol to BCC Parking Road from 21:00."
+  },
+  {
+   "at": 5407,
+   "type": "message",
+   "who": "women_safety",
+   "text": "New task: Lights checked on BCC Parking Road before the event; 1 patrol from 21:00. Reply when you are on the way, and send Done with a photo when the patrol ha"
+  },
+  {
+   "at": 5407,
+   "type": "message",
+   "who": "traffic",
+   "text": "Traffic: on it. 2 volunteers to BCC Gate 2 from 18:00."
+  },
+  {
+   "at": 5407,
+   "type": "message",
+   "who": "traffic",
+   "text": "New task: 2 volunteers at BCC Gate 2 from 18:00. Reply when you are on the way, and send Done with a photo when traffic is moving."
+  },
+  {
+   "at": 5407,
+   "type": "message",
+   "who": "chief",
+   "text": "Tasks dispatched: 3."
+  },
+  {
+   "at": 5416,
+   "type": "tasks"
+  },
+  {
+   "at": 6697,
+   "type": "step"
+  },
+  {
+   "at": 6760,
+   "type": "audio"
+  },
+  {
+   "at": 6760,
+   "type": "done"
+  },
+  {
+   "at": 6760,
+   "type": "stream-closed"
+  }
+ ],
+ "o2_text": "स City Ops The chief and 8 agents EN हिंदी 3 स City Ops Sanitation Women safety Traffic Emergency Roads Water Streetlights Event operations Today Chief BRIEF Your top 3 right now: 1. Dustbins overflowing at BCC Food Court (reports: 2). 2. Road problem reported at Radisson Square (reports: 2). 3. Water problem reported at Bhawarkua Square (reports: 2). Hear the brief 01:24 am PLAN, COUNTED FROM STORED REPORTS The plan for TiE Global Summit 2026 Demo Day (simulated data), counted from Indore Startup Night (simulated): Sanitation 5 extra sweepers at BCC Food Court from 22:00 Dispatched 5 sweepers edited by the official counted 4 sweepers Women safety Streetlights Lights checked on BCC Parking Road before the event; 1 patrol from 21:00 Dispatched 1 patrol Traffic 2 volunteers at BCC Gate 2 from 18:00 Dispatched 2 volunteers Approved and dispatched, 01:24 am 01:24 am LESSONS, COUNTED FROM STORED REPORTS Two lessons from stored reports: • Road at Palasia Square: reported on 3 of the last 7 days. • Safety reports on BCC Parking Road peak at 21:00. 01:24 am Approve the plan, but make it 5 sweepers 01:24 am Chief I approved the plan and sent all 3 tasks to their teams. Sanitation now has 5 sweepers at BCC Food Court, counted 4. Women safety and Traffic went out as planned. Playing 01:24 am Edited by the official: 5 extra sweepers at BCC Food Court (counted 4) 01:24 am Approved by the official: The plan for TiE Global Summit 2026 Demo Day (simulated data), counted from Indore Startup Night (simulated). 01:24 am Sanitation: on it. 5 sweepers to BCC Food Court from 22:00. 01:24 am Women safety: on it. 1 patrol to BCC Parking Road from 21:00. 01:24 am Traffic: on it. 2 volunteers to BCC Gate 2 from 18:00. 01:24 am Chief Tasks dispatched: 3. 01:24 am Hold to talk",
+ "o2_tasks": [
+  {
+   "agent": "sanitation",
+   "status": "dispatched",
+   "crew_size": 5,
+   "counted": 4,
+   "edited": true,
+   "what": "5 extra sweepers at BCC Food Court",
+   "pin": "p_dmvgbttq"
+  },
+  {
+   "agent": "women_safety",
+   "status": "dispatched",
+   "crew_size": 1,
+   "counted": 1,
+   "what": "Lights checked on BCC Parking Road before the event; 1 patrol"
+  },
+  {
+   "agent": "traffic",
+   "status": "dispatched",
+   "crew_size": 2,
+   "counted": 2,
+   "what": "2 volunteers at BCC Gate 2"
+  }
+ ],
+ "o2_ack_snips": {
+  "sanitation": "Sanitation Women safety Traffic Emergency Roads Water Streetlights Event operations Today Chief BRIEF Your top 3 right now: 1",
+  "women": "Women safety Traffic Emergency Roads Water Streetlights Event operations Today Chief BRIEF Your top 3 right now: 1",
+  "traffic": "Traffic Emergency Roads Water Streetlights Event operations Today Chief BRIEF Your top 3 right now: 1"
+ },
+ "o2_ready": true,
+ "o2_markers": {
+  "tpins": [
+   "Women safety task: Lights checked on BCC Parking Road before the event; 1 patrol, Dispatched",
+   "Traffic task: 2 volunteers at BCC Gate 2, Dispatched"
+  ],
+  "badges": [
+   "Sanitation task: 5 extra sweepers at BCC Food Court, Dispatched"
+  ],
+  "legend": "Proposed\nDispatched\nAcknowledged\nDone, checking photo\nVerified"
+ },
+ "spend_after": {
+  "anthropic": 0.392,
+  "elevenlabs": 0.0949
+ },
+ "finished": "2026-11-27T19:54:42.328Z"
+}
