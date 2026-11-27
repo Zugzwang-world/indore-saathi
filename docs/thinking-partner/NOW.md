@@ -8,10 +8,10 @@ Updated: 27 Nov 2026, 12:52 IST, B6 wave B: J3 done, J2 apply running
 
 - The freeze is lifted for this round; it ends with a full gate 3 and the tag `polish-freeze`. Previews keep their own spend ledger, so testing never touches the live app's cap (DECISIONS 83).
 - **Done and merged:** J1 (the evaluator's read: README 7.7, form 6.5, deck 6.2, video 5.6 of 10; fixes merged: the fit in our own words, N of M on every percentage, a rollout plan, no placeholders in artefacts, form 1,007 and 1,007 characters, deck 3.45 MB; DECISIONS 86, 88), J4 (the Demo Day script, twenty judge questions, the one-page leave-behind; DECISIONS 87), J5 (screenshots out of git, CHECKLIST current; DECISIONS 84), J6 (the 3D flair round, after its B5 check; DECISIONS 85).
-- **J2:** look A is being applied across the app (UI lane, branch `ui-look-a`; DECISIONS 89, BRIEF 15). Three looks on a private board, https://claude.ai/artifact/LQCCrNJ1pEJ5HD8gGBM7aU: A "Dusk over Indore" (recommended: the opening film's look carried into the app), B "Civic daylight", C "Marigold bazaar". Awaiting the founder's pick; A applies if he does not answer.
+- **J2:** look A is being applied across the app (UI lane, branch `ui-look-a`; DECISIONS 89, BRIEF 15). Three looks on a private board, https://claude.ai/artifact/LQCCrNJ1pEJ5HD8gGBM7aU: A "Dusk over Indore" (recommended: the opening film's look carried into the app), B "Civic daylight", C "Marigold bazaar". The founder picked A (13:10 IST); a reviewer checks the branch before merge.
 - **J3 done:** 64 hard cases (30 voice, synthetic), 56 of 64 before the fixes, 64 of 64 after (a regression check on a set the fixes were written for); fixes: one pin per turn with a clear ask for a second issue, a "couldn't hear clearly" reply for garbled audio, gender-neutral Hindi in every prompt, reply guards, three new places (DECISIONS 89 to 92); HARD_* keys in numbers.json, never pooled with the main set.
 - **Next:** J2 apply and its review, then wave C (gate 3, `polish-freeze`, J7 re-shoot of screenshots, deck and video with the new look and the 3D v2 opening).
-- **Founder asks today:** the J2 pick; the name for the deck's team leader line.
+- **Founder asks today:** the name for the deck's team leader line.
 
 ## Morning summary
 
