@@ -12,3 +12,14 @@
 - Price: 0.009 USD per image at about 1 megapixel (fal pricing API and the model page, checked 26 Nov 2026). Four images were made (three photos and one retake), 0.036 USD, all through the spend ledger of `scripts/fal_call.py`.
 - Each file is a JPEG, 1280 px on the long side, at most 300 KB (made by `scripts/seed/sample_photo.py` from fal's raw output).
 - The prompts asked for a documentary phone photograph, no people close up, no text. Re-making a photo: write a payload like `{"prompt": "...", "image_size": {"width": 1280, "height": 720}, "output_format": "jpeg", "enable_prompt_expansion": false}`, run `uv run scripts/fal_call.py run blackforestlabs/flux-3/klein/text-to-image --input @payload.json --est-usd auto --out out/fal`, then `uv run scripts/seed/sample_photo.py RAW.jpg web/public/samples/close-N.jpg`.
+
+## Crew sample photos (B7 City Ops)
+
+The crew's chat (`/crew`) offers two sample photos for "Done", each labelled "sample photo": the AI photo check verifies one and rejects the other.
+
+| File | Shows |
+| --- | --- |
+| `crew-cleared.jpg` | The same image as `close-1.jpg` (a cleared bin area outside a convention centre's food court at night; AI-generated, 26 Nov 2026, as above), reused so no new image was made |
+| `crew-overflowing.jpg` | Bins overflowing at a food court (to be generated with fal; see docs/ops/LOG.md) |
+
+The server reads its own copies, resized to 1024 px, from `web/content/crew-samples.json`.
