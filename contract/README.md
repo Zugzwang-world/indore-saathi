@@ -233,7 +233,7 @@ Learning from outcomes stays a roadmap line, never shown as done. Never say the 
   - `fixed`: the task goes `done → verified`, the pin closes through the existing close action (citizens get "Fixed" with this photo), then `closed`; the group gets the agent's `verified` line.
   - `not_fixed` or `unsure`: the task goes back to `dispatched` with the reason; the crew chat gets `rejected` or `unsure`; the chief posts `flag_rejected` in the group.
 - Samples: `web/public/samples/crew-cleared.jpg` and `crew-overflowing.jpg` (Data lane, fal), labelled "sample photo" wherever shown; the server reads its own copies from `web/content/crew-samples.json` (`{ cleared, overflowing }` as data URLs) so it never fetches its own deployment.
-- **Auto crew** (`_config.auto_crew`, the /presenter toggle, labelled simulated): when a task is dispatched, the server (in `waitUntil`) acknowledges it after about 3 seconds and sends Done with the cleared sample after about 8 more; one auto attempt per task.
+- **Auto crew** (`_config.auto_crew`, the /presenter toggle, labelled simulated; it acts only in rooms `demo` and `bench-*`, never in `city` or a judge's `t-*` tour room, so a toggle left on never closes a judge's pin early): when a task is dispatched, the server (in `waitUntil`) acknowledges it after about 3 seconds and sends Done with the cleared sample after about 8 more; one auto attempt per task.
 
 ### Spend
 
