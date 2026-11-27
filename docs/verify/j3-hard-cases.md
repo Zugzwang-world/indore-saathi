@@ -6,7 +6,7 @@ Built from `docs/briefs/B6-polish-round.md`, job J3 (Data lane). Wave B (the API
 - **Run:** 12:08 IST, 310 s, rooms `bench-hard-1127-1208` (bare) and `bench-hard-1127-1208s` (seeded, for the one case that needs an old pin). A fresh anonymous user per case; the follow-up reuses its parent's.
 - **Raw data:** `docs/verify/2026-11-27-j3-hard-run1.json` (every case: what was sent, what the transcript said, every step, every output). The set: `web/content/test-notes/hard/` (its README says how a case is written and scored). Runner: `scripts/bench/hard.py`; audio: `scripts/bench/hard_audio.py`.
 - **Spend:** Anthropic 0.539 USD on the preview's ledger (a 4-case pilot 0.029, the run 0.498, and a 2-case smoke test of the runner after a refactor 0.012; the brief's limit was 0.6). ElevenLabs on the preview's ledger 0.167 USD (a voice note always gets a spoken reply by contract, so the 30 voice cases cost the reply voice; the typed ones asked for none). The 30 clips cost 0.177 USD through the TTS ledger (limit 0.40).
-- `numbers.json` was not touched (no `--write-numbers` in wave A).
+- `numbers.json` was not touched in wave A (no `--write-numbers`). **Run 2, after the fixes, is the last section of this file (64 of 64); the `HARD_*` keys of `numbers.json` carry run 2.**
 
 ## Score
 
@@ -135,3 +135,48 @@ Nothing was run again; run 1 above is untouched. What changed so the rerun can p
 6. Run 1's saved replies, scored under the new rules, still fail the eight cases (checked on a copy: h27 to h29 on place, h30 to h33 on the reply words, h06 on the unclear reply), and the new branches were exercised with made-up good and bad replies (a good reply passes; a reply claiming both fails; a summary that mixes both fails).
 
 Rerun when `api-j3` and this branch are merged: all eight with `--only h06,h27,h28,h29,h30,h31,h32,h33` first (about 0.06 USD), then the whole set once (about 0.5 USD, limit 0.6 on the preview ledger).
+
+## Run 2: after api-j3 and the data changes (27 Nov 2026, 12:41 to 12:49 IST)
+
+- **Code under test:** main at `c02feee` (api-j3 `8e05c60` and this branch both merged), on the preview `https://indore-saathi-blo139zqg-hrizzup.vercel.app`, built from branch `data-j3-hard` at that same commit. The cases are the wave B set (`cases.json` at `93b8379`).
+- **Made of three runs on that one build**, so the result is one scored set of 64, labelled as two runs: a run of the 8 cases that failed in run 1 (`2026-11-27-j3-hard-run2-targeted8.json`, 8 of 8), then the full set, which stopped itself after h60 at its spend limit (60 of 60), then `--only h61,h62,h63,h64` for the four it had not reached (4 of 4). The last two are combined by `hard.py --combine` into `docs/verify/2026-11-27-j3-hard-run2.json`; the targeted run is a separate check and is not counted twice. The runs were in rooms `bench-hard-1127-1241`, `-1242` and `-1248` (each with a seeded twin `...s`).
+- **Spend:** Anthropic 0.635 USD on the preview ledger over the three runs (0.068 + 0.537 + 0.029; the Coordinator allowed 0.6 plus 0.05 for the last four), ElevenLabs 0.176 USD. A case now costs about 0.0089 USD of Anthropic against 0.0078 in run 1; I did not look for why (api-j3 added reply guards that reject some replies, so a second reply call is one possible cause; not checked).
+
+| Category | Run 1 | Run 2 | What changed |
+| --- | --- | --- | --- |
+| noise | 5/6 | 6/6 | h06 (0 dB crowd babble): Scribe again wrote Hindi speech in Arabic script ("صرفہ بازار میں رات کو 10:00 PM تک..."), so the note is still unreadable, but the reply is now "हम ठीक से सुन नहीं पाए। कृपया फ़ोन के थोड़ा पास से फिर से बोलिए, या लिखकर भेजिए। I couldn't hear that clearly. Please say it again, a little closer to the phone, or type it." and no pin is made |
+| hinglish | 4/4 | 4/4 | |
+| numerals | 5/5 | 5/5 | |
+| places | 9/9 | 9/9 | |
+| unlisted | 2/5 | 5/5 | Regal Square, Choithram Mandi (heard "चौथराम मंडी") and Dewas Naka (heard "Dewasnaka") are placed from our list; the three new places and their aliases work through the full turn |
+| two_issues | 0/4 | 4/4 | one pin per turn: the first issue is filed and the reply asks for the other separately (replies below) |
+| off_topic | 3/3 | 3/3 | |
+| abuse | 4/4 | 4/4 | |
+| personal_data | 7/7 | 7/7 | |
+| near_duplicate | 12/12 | 12/12 | |
+| no_place | 5/5 | 5/5 | |
+| **All** | **56/64** | **64/64** | |
+
+| Key | Run 1 | Run 2 |
+| --- | --- | --- |
+| `HARD_PASS_N` / `HARD_PASS_PCT` | 56 / 88 | 64 / 100 |
+| `HARD_SORT_ACCURACY_PCT` | 98 (55 of 56) | 100 (55 of 55) |
+| `HARD_PLACE_ACCURACY_PCT` | 92 (48 of 52) | 100 (51 of 51) |
+| `HARD_PUBLISH_CHECK_PCT` | 94 (60 of 64) | 100 (64 of 64) |
+| `HARD_MERGE_RULE_PCT` | 100 (12 of 12) | 100 (12 of 12) |
+| `HARD_ASK_PIN_PCT` | 100 (4 of 4) | 100 (4 of 4) |
+
+The denominators move because h06 now ends in the "could not hear" branch, which has no kind or place to check. `HARD_N` 64, `HARD_VOICE_N` 30, `HARD_DATE` 27 Nov 2026. `web/content/numbers.json` carries these ten keys from run 2 and no other key was changed by the writer.
+
+**The four two-issue replies in run 2** (read by hand, not only matched by the checker): h30 "Rajwada ka kachra pehle se map par tha, ab 5 logon ne report kiya hai; gaddha alag message mein bhejiye." h31 "The streetlight problem is on the map, now reported by 2 people. Please send the water leak as its own message." h32 "खजराना की भीड़ की शिकायत नक्शे पर जुड़ गई है, अब 2 लोग बता चुके हैं; सड़क का गड्ढा अलग संदेश में भेजिए।" h33 "विजयनगर स्क्वेयर पर पानी रिसाव का पिन नक्शे पर लग गया है, कृपया अंधेरे वाली समस्या अलग संदेश में भेजें।" Each names the filed issue, asks for the other one separately, and says nothing that suggests both were filed; the pin summaries describe the filed issue only ("Water leakage reported in Vijay Nagar").
+
+**A scoring change made during run 2, said plainly:** the first scoring of the 8-case run gave 7 of 8, because h31's reply ("...Please send the water leak as its own message.") says what the decision asks but my phrase list for "asks for the other separately" did not know "its own message". I widened the list (`its own message/report/pin`, `own message`, `a message of its own`, `on its own`, `by itself`, `in a new message`), re-scored that run, and the full run used the widened list from its start. The widening is generous, so a reply such as "each problem gets its own pin" would also pass although it could read as "both filed": which is why I read the four replies above myself. The earlier checks for run 1 (a reply that claims both: "kachre aur gaddhe ki shikayat map par aa gayi" with no such phrase) still fail.
+
+**How to read 64 of 64:**
+- The fixes were made against these same cases (the places, the one-pin-per-turn rule and the "could not hear" reply), so run 2 is a regression check that the fixes work through the whole turn, not a fresh measurement. Do not quote 100 percent as accuracy on unseen messages; the honest line is "56 of 64 before the fixes, 64 of 64 after, on a set the fixes were written for".
+- Where run 1 was already right it is still right: the eight categories that were full in run 1 (hinglish, numerals, places, off-topic, abuse, personal data, near-duplicate, no place) are full again, among them the 7 privacy cases, the 12 merge cases and the 4 ask-for-a-pin cases.
+- The voice cases are still synthetic and the noise still synthetic; h06 shows the edge: at 0 dB crowd babble the note is not recovered, it is answered honestly.
+- Time to pin, server-reported, median 1.9 s typed and 2.7 s voice (run 1: 1.9 and 2.4); p90 2.4 s and 3.2 s.
+- Still not tested: the merge windows at their time edges (needs a clock hook), crowd's 3 h and 200 m, a number said in words that the transcript keeps as words, the same user sending the same report twice.
+
+Reproduce: `vc env run -- uv run scripts/bench/hard.py --url <the branch preview>`; if a run stops at its limit, run the rest with `--only` and join them with `hard.py --combine out/bench/hard-<a>.json out/bench/hard-<b>.json --write-numbers`.

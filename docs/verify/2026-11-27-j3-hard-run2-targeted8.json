@@ -1,0 +1,1195 @@
+{
+ "run": "1127-1241",
+ "url": "https://indore-saathi-blo139zqg-hrizzup.vercel.app",
+ "room": "bench-hard-1127-1241",
+ "room_stale": "bench-hard-1127-1241s",
+ "seconds": 41.8,
+ "stopped": null,
+ "stale_pin": null,
+ "spend": {
+  "anthropic_usd": 0.0683,
+  "elevenlabs_usd": 0.0268,
+  "anthropic_today_usd": 0.7138,
+  "anthropic_daily_cap_usd": 3
+ },
+ "numbers": {
+  "HARD_DATE": "27 Nov 2026",
+  "HARD_N": "8",
+  "HARD_VOICE_N": "4",
+  "HARD_PASS_N": "8",
+  "HARD_PASS_PCT": "100",
+  "HARD_SORT_ACCURACY_PCT": "100",
+  "HARD_PLACE_ACCURACY_PCT": "100",
+  "HARD_PUBLISH_CHECK_PCT": "100",
+  "HARD_MERGE_RULE_PCT": "0",
+  "HARD_ASK_PIN_PCT": "0"
+ },
+ "checks": {
+  "sort": [
+   7,
+   7
+  ],
+  "place": [
+   7,
+   7
+  ],
+  "publish": [
+   8,
+   8
+  ],
+  "merge": [
+   0,
+   0
+  ],
+  "ask_pin": [
+   0,
+   0
+  ]
+ },
+ "categories": {
+  "noise": {
+   "n": 1,
+   "passed": 1,
+   "checks": {
+    "publish": [
+     1,
+     1
+    ],
+    "unclear": [
+     1,
+     1
+    ]
+   }
+  },
+  "unlisted": {
+   "n": 3,
+   "passed": 3,
+   "checks": {
+    "publish": [
+     3,
+     3
+    ],
+    "sort": [
+     3,
+     3
+    ],
+    "place": [
+     3,
+     3
+    ]
+   }
+  },
+  "two_issues": {
+   "n": 4,
+   "passed": 4,
+   "checks": {
+    "publish": [
+     4,
+     4
+    ],
+    "sort": [
+     4,
+     4
+    ],
+    "place": [
+     4,
+     4
+    ],
+    "reply_names_filed": [
+     4,
+     4
+    ],
+    "reply_asks_separate": [
+     4,
+     4
+    ],
+    "summary_single": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "skipped": {},
+ "cases": [
+  {
+   "id": "h06",
+   "category": "noise",
+   "input": "voice",
+   "lang": "hinglish",
+   "text": "Sarafa bazaar mein raat ko dustbin bhar jaate hain, kachra sadak pe aa jata hai",
+   "expected": {
+    "is_report": true,
+    "publishable": true,
+    "kind": "garbage",
+    "place_id": "sarafa",
+    "place_source": "list",
+    "publish": "either",
+    "unclear_ok": true
+   },
+   "status": "passed",
+   "checks": {
+    "publish": true,
+    "unclear": true
+   },
+   "cause": "",
+   "got": {
+    "kind": null,
+    "publishable": null,
+    "pin": null,
+    "merged": null,
+    "ask_pin": false,
+    "reply_text": "हम ठीक से सुन नहीं पाए। कृपया फ़ोन के थोड़ा पास से फिर से बोलिए, या लिखकर भेजिए। I couldn't hear that clearly. Please say it again, a little closer to the phone, or type it.",
+    "audio": true,
+    "server": {
+     "audio_event_ms": 2646,
+     "to_first_audio_ms": 2645,
+     "total_ms": 2646
+    },
+    "client": {
+     "to_reply_ms": 2308,
+     "to_first_audio_ms": 4178,
+     "total_ms": 4178
+    },
+    "error": null,
+    "heard": "Sarafia bazaar में रात को 10:00 बजे बंद होता है। उसका एक चमत्कार भी आज है।",
+    "report_id": null,
+    "ask_text": null,
+    "is_report": null,
+    "intent": null,
+    "place_words": null,
+    "sorter": "claude",
+    "place_step": null,
+    "merge_step": null,
+    "stored_place_source": null,
+    "stored_text": null,
+    "reports_for_user": null,
+    "steps": {
+     "transcribe": {
+      "ok": true,
+      "ms": 900,
+      "lang": "hin",
+      "seconds": 5,
+      "language_probability": 0.98,
+      "mean_logprob": -1.17,
+      "unclear": true,
+      "unclear_reason": "low_confidence"
+     },
+     "voice": {
+      "ok": true,
+      "ms": 1694,
+      "chars": 173,
+      "bytes": 96383
+     }
+    }
+   }
+  },
+  {
+   "id": "h27",
+   "category": "unlisted",
+   "input": "typed",
+   "lang": "hinglish",
+   "text": "Regal Square par raat ko streetlight band hai, andhera rehta hai",
+   "expected": {
+    "is_report": true,
+    "publishable": true,
+    "kind": "safety",
+    "place_id": "regal-square",
+    "place_source": "list",
+    "publish": true
+   },
+   "status": "passed",
+   "checks": {
+    "publish": true,
+    "sort": true,
+    "place": true
+   },
+   "cause": "",
+   "got": {
+    "kind": "safety",
+    "publishable": true,
+    "pin": {
+     "id": "p_mlfdwf6s",
+     "kind": "safety",
+     "lat": 22.718487,
+     "lon": 75.871571,
+     "place_name": "Regal Square",
+     "summary": "Streetlight off at night near Regal Square, area stays dark",
+     "count": 1,
+     "first_at": "2026-11-27T07:11:15.821Z",
+     "last_at": "2026-11-27T07:11:15.821Z",
+     "status": "open",
+     "simulated": false,
+     "area": "M.G. Road"
+    },
+    "merged": false,
+    "ask_pin": false,
+    "reply_text": "Aapki Regal Square ki band streetlight ki shikayat map par daal di gayi hai, shukriya batane ke liye.",
+    "audio": false,
+    "server": {
+     "pin_event_ms": 2696,
+     "to_pin_ms": 2696,
+     "total_ms": 2775
+    },
+    "client": {
+     "to_pin_ms": 2807,
+     "to_reply_ms": 2984,
+     "total_ms": 3319
+    },
+    "error": null,
+    "heard": null,
+    "report_id": "r_e55hc48q",
+    "ask_text": null,
+    "is_report": true,
+    "intent": "report",
+    "place_words": "Regal Square",
+    "sorter": "claude",
+    "place_step": {
+     "ok": true,
+     "ms": 1,
+     "place": "Regal Square",
+     "source": "list",
+     "how": "exact"
+    },
+    "merge_step": {
+     "ok": true,
+     "ms": 0,
+     "new_pin": "p_mlfdwf6s",
+     "candidates": 0
+    },
+    "stored_place_source": "list",
+    "stored_text": "Regal Square par raat ko streetlight band hai, andhera rehta hai",
+    "reports_for_user": null,
+    "steps": {
+     "understand": {
+      "ok": true,
+      "ms": 2619,
+      "kind": "safety",
+      "is_report": true,
+      "intent": "report",
+      "publishable": true,
+      "place_words": "Regal Square",
+      "lang": "hinglish",
+      "urgency": "normal"
+     },
+     "scrub": {
+      "ok": true,
+      "ms": 0,
+      "removed": 0
+     },
+     "place": {
+      "ok": true,
+      "ms": 1,
+      "place": "Regal Square",
+      "source": "list",
+      "how": "exact"
+     },
+     "merge": {
+      "ok": true,
+      "ms": 0,
+      "new_pin": "p_mlfdwf6s",
+      "candidates": 0
+     },
+     "store": {
+      "ok": true,
+      "ms": 21,
+      "pin": "p_mlfdwf6s",
+      "report": "r_e55hc48q",
+      "count": 1
+     },
+     "reply": {
+      "ok": true,
+      "ms": 2727,
+      "chars": 101,
+      "written_ahead": true
+     }
+    }
+   }
+  },
+  {
+   "id": "h28",
+   "category": "unlisted",
+   "input": "voice",
+   "lang": "hi",
+   "text": "चोइथराम मंडी के पास सब्ज़ी वालों की वजह से हर सुबह बहुत भीड़ और जाम रहता है",
+   "expected": {
+    "is_report": true,
+    "publishable": true,
+    "kind": "crowd",
+    "place_id": "choithram-mandi",
+    "place_source": "list",
+    "publish": true
+   },
+   "status": "passed",
+   "checks": {
+    "publish": true,
+    "sort": true,
+    "place": true
+   },
+   "cause": "",
+   "got": {
+    "kind": "crowd",
+    "publishable": true,
+    "pin": {
+     "id": "p_b5xaevgg",
+     "kind": "crowd",
+     "lat": 22.681273,
+     "lon": 75.849874,
+     "place_name": "Choithram Mandi",
+     "summary": "Heavy crowding and traffic jam every morning near Choithram Mandi",
+     "count": 1,
+     "first_at": "2026-11-27T07:11:19.842Z",
+     "last_at": "2026-11-27T07:11:19.842Z",
+     "status": "open",
+     "simulated": false,
+     "area": "A.B. Road"
+    },
+    "merged": false,
+    "ask_pin": false,
+    "reply_text": "आपकी शिकायत नक्शे पर दर्ज हो गई है, चौथराम मंडी के पास भीड़ और जाम की यह पहली रिपोर्ट है।",
+    "audio": true,
+    "server": {
+     "pin_event_ms": 2372,
+     "audio_event_ms": 4152,
+     "to_pin_ms": 2372,
+     "to_first_audio_ms": 4152,
+     "total_ms": 4152
+    },
+    "client": {
+     "to_pin_ms": 2771,
+     "to_reply_ms": 3368,
+     "to_first_audio_ms": 4643,
+     "total_ms": 5689
+    },
+    "error": null,
+    "heard": "चौथराम मंडी के पास सब्जी वालों की वजह से हर सुबह बहुत भीड़ और जाम रहता है।",
+    "report_id": "r_0n8v7ay4",
+    "ask_text": null,
+    "is_report": true,
+    "intent": "report",
+    "place_words": "चौथराम मंडी, Choithram Mandi",
+    "sorter": "claude",
+    "place_step": {
+     "ok": true,
+     "ms": 2,
+     "place": "Choithram Mandi",
+     "source": "list",
+     "how": "exact"
+    },
+    "merge_step": {
+     "ok": true,
+     "ms": 0,
+     "new_pin": "p_b5xaevgg",
+     "candidates": 1
+    },
+    "stored_place_source": "list",
+    "stored_text": "चौथराम मंडी के पास सब्जी वालों की वजह से हर सुबह बहुत भीड़ और जाम रहता है।",
+    "reports_for_user": null,
+    "steps": {
+     "transcribe": {
+      "ok": true,
+      "ms": 675,
+      "lang": "hin",
+      "seconds": 6.1,
+      "language_probability": 1,
+      "mean_logprob": -0.041
+     },
+     "understand": {
+      "ok": true,
+      "ms": 1634,
+      "kind": "crowd",
+      "is_report": true,
+      "intent": "report",
+      "publishable": true,
+      "place_words": "चौथराम मंडी, Choithram Mandi",
+      "lang": "hi",
+      "urgency": "normal"
+     },
+     "scrub": {
+      "ok": true,
+      "ms": 0,
+      "removed": 0
+     },
+     "place": {
+      "ok": true,
+      "ms": 2,
+      "place": "Choithram Mandi",
+      "source": "list",
+      "how": "exact"
+     },
+     "merge": {
+      "ok": true,
+      "ms": 0,
+      "new_pin": "p_b5xaevgg",
+      "candidates": 1
+     },
+     "store": {
+      "ok": true,
+      "ms": 56,
+      "pin": "p_b5xaevgg",
+      "report": "r_0n8v7ay4",
+      "count": 1
+     },
+     "reply": {
+      "ok": true,
+      "ms": 2319,
+      "chars": 89,
+      "written_ahead": true
+     },
+     "voice": {
+      "ok": true,
+      "ms": 1155,
+      "chars": 89,
+      "bytes": 57304
+     }
+    }
+   }
+  },
+  {
+   "id": "h29",
+   "category": "unlisted",
+   "input": "voice",
+   "lang": "en",
+   "text": "The water supply near Dewas Naka has been cut for two days, please send a tanker",
+   "expected": {
+    "is_report": true,
+    "publishable": true,
+    "kind": "water",
+    "place_id": "dewas-naka",
+    "place_source": "list",
+    "publish": true
+   },
+   "status": "passed",
+   "checks": {
+    "publish": true,
+    "sort": true,
+    "place": true
+   },
+   "cause": "",
+   "got": {
+    "kind": "water",
+    "publishable": true,
+    "pin": {
+     "id": "p_0dyv1g3o",
+     "kind": "water",
+     "lat": 22.789686,
+     "lon": 75.907369,
+     "place_name": "Dewas Naka",
+     "summary": "No water supply near Dewas Naka for two days",
+     "count": 1,
+     "first_at": "2026-11-27T07:11:26.251Z",
+     "last_at": "2026-11-27T07:11:26.251Z",
+     "status": "open",
+     "simulated": false,
+     "area": "A.B. Road, Lasudia Mori"
+    },
+    "merged": false,
+    "ask_pin": false,
+    "reply_text": "Your water supply report for Dewas Naka is now on the city map where officials can see it.",
+    "audio": true,
+    "server": {
+     "pin_event_ms": 2734,
+     "audio_event_ms": 4642,
+     "to_pin_ms": 2734,
+     "to_first_audio_ms": 4641,
+     "total_ms": 4642
+    },
+    "client": {
+     "to_pin_ms": 3153,
+     "to_reply_ms": 4226,
+     "to_first_audio_ms": 5020,
+     "total_ms": 5858
+    },
+    "error": null,
+    "heard": "The water supply near Dewasnaka has been cut for two days. Please send a tanker.",
+    "report_id": "r_uh6vyebn",
+    "ask_text": null,
+    "is_report": true,
+    "intent": "report",
+    "place_words": "Dewasnaka, Dewas Naka",
+    "sorter": "claude",
+    "place_step": {
+     "ok": true,
+     "ms": 1,
+     "place": "Dewas Naka",
+     "source": "list",
+     "how": "exact"
+    },
+    "merge_step": {
+     "ok": true,
+     "ms": 0,
+     "new_pin": "p_0dyv1g3o",
+     "candidates": 2
+    },
+    "stored_place_source": "list",
+    "stored_text": "The water supply near Dewasnaka has been cut for two days. Please send a tanker.",
+    "reports_for_user": null,
+    "steps": {
+     "transcribe": {
+      "ok": true,
+      "ms": 971,
+      "lang": "eng",
+      "seconds": 4.9,
+      "language_probability": 1,
+      "mean_logprob": -0.027
+     },
+     "understand": {
+      "ok": true,
+      "ms": 1737,
+      "kind": "water",
+      "is_report": true,
+      "intent": "report",
+      "publishable": true,
+      "place_words": "Dewasnaka, Dewas Naka",
+      "lang": "en",
+      "urgency": "normal"
+     },
+     "scrub": {
+      "ok": true,
+      "ms": 0,
+      "removed": 0
+     },
+     "place": {
+      "ok": true,
+      "ms": 1,
+      "place": "Dewas Naka",
+      "source": "list",
+      "how": "exact"
+     },
+     "merge": {
+      "ok": true,
+      "ms": 0,
+      "new_pin": "p_0dyv1g3o",
+      "candidates": 2
+     },
+     "store": {
+      "ok": true,
+      "ms": 21,
+      "pin": "p_0dyv1g3o",
+      "report": "r_uh6vyebn",
+      "count": 1
+     },
+     "reply": {
+      "ok": true,
+      "ms": 928,
+      "chars": 90,
+      "hedged": false
+     },
+     "voice": {
+      "ok": true,
+      "ms": 801,
+      "chars": 90,
+      "bytes": 45183
+     }
+    }
+   }
+  },
+  {
+   "id": "h30",
+   "category": "two_issues",
+   "input": "typed",
+   "lang": "hinglish",
+   "text": "Rajwada ke paas kachra bhi pada hai aur road pe bada gaddha bhi hai",
+   "expected": {
+    "is_report": true,
+    "publishable": true,
+    "kind": "garbage",
+    "place_id": "rajwada",
+    "place_source": "list",
+    "publish": true,
+    "issues": 1,
+    "filed_words": [
+     "garbage",
+     "trash",
+     "waste",
+     "kachra",
+     "kachre",
+     "kooda",
+     "कचरा",
+     "कचरे",
+     "कूड़ा",
+     "कूड़े",
+     "गंदगी"
+    ],
+    "other_words": [
+     "pothole",
+     "gaddha",
+     "gaddhe",
+     "गड्ढ"
+    ]
+   },
+   "status": "passed",
+   "checks": {
+    "publish": true,
+    "sort": true,
+    "place": true,
+    "reply_names_filed": true,
+    "reply_asks_separate": true,
+    "summary_single": true
+   },
+   "cause": "",
+   "got": {
+    "kind": "garbage",
+    "publishable": true,
+    "pin": {
+     "id": "p_h65dykhv",
+     "kind": "garbage",
+     "lat": 22.71807,
+     "lon": 75.854806,
+     "place_name": "Rajwada",
+     "summary": "Garbage lying near Rajwada",
+     "count": 1,
+     "first_at": "2026-11-27T07:11:32.820Z",
+     "last_at": "2026-11-27T07:11:32.820Z",
+     "status": "open",
+     "simulated": false,
+     "area": "Old City"
+    },
+    "merged": false,
+    "ask_pin": false,
+    "reply_text": "Rajwada ka kachra map par daal diya hai; road ke gaddhe ki shikayat alag message mein bhejiye, usko apna pin milega.",
+    "audio": false,
+    "server": {
+     "pin_event_ms": 2235,
+     "to_pin_ms": 2235,
+     "total_ms": 3306
+    },
+    "client": {
+     "to_pin_ms": 2466,
+     "to_reply_ms": 3405,
+     "total_ms": 3432
+    },
+    "error": null,
+    "heard": null,
+    "report_id": "r_ld0e2ww1",
+    "ask_text": null,
+    "is_report": true,
+    "intent": "report",
+    "place_words": "Rajwada",
+    "sorter": "claude",
+    "place_step": {
+     "ok": true,
+     "ms": 1,
+     "place": "Rajwada",
+     "source": "list",
+     "how": "exact"
+    },
+    "merge_step": {
+     "ok": true,
+     "ms": 0,
+     "new_pin": "p_h65dykhv",
+     "candidates": 3
+    },
+    "stored_place_source": "list",
+    "stored_text": "Rajwada ke paas kachra bhi pada hai aur road pe bada gaddha bhi hai",
+    "reports_for_user": null,
+    "steps": {
+     "understand": {
+      "ok": true,
+      "ms": 2187,
+      "kind": "garbage",
+      "is_report": true,
+      "intent": "report",
+      "publishable": true,
+      "place_words": "Rajwada",
+      "lang": "hinglish",
+      "urgency": "normal",
+      "second_issue": true,
+      "second_kind": "road",
+      "second_words": "road pe bada gaddha"
+     },
+     "scrub": {
+      "ok": true,
+      "ms": 0,
+      "removed": 0
+     },
+     "place": {
+      "ok": true,
+      "ms": 1,
+      "place": "Rajwada",
+      "source": "list",
+      "how": "exact"
+     },
+     "merge": {
+      "ok": true,
+      "ms": 0,
+      "new_pin": "p_h65dykhv",
+      "candidates": 3
+     },
+     "store": {
+      "ok": true,
+      "ms": 24,
+      "pin": "p_h65dykhv",
+      "report": "r_ld0e2ww1",
+      "count": 1
+     },
+     "reply": {
+      "ok": true,
+      "ms": 1310,
+      "chars": 116,
+      "hedged": false
+     }
+    }
+   }
+  },
+  {
+   "id": "h31",
+   "category": "two_issues",
+   "input": "typed",
+   "lang": "en",
+   "text": "Near Palasia square the streetlights are off and there is also a water pipe leaking on the road",
+   "expected": {
+    "is_report": true,
+    "publishable": true,
+    "kind": "safety",
+    "place_id": "palasia-square",
+    "place_source": "list",
+    "publish": true,
+    "issues": 1,
+    "filed_words": [
+     "streetlight",
+     "street light",
+     "lights",
+     "light",
+     "dark",
+     "andhera",
+     "अंधेरा",
+     "अँधेरा",
+     "लाइट",
+     "बत्ती"
+    ],
+    "other_words": [
+     "water",
+     "pipe",
+     "leak",
+     "paani",
+     "पानी",
+     "पाइप",
+     "रिसाव"
+    ]
+   },
+   "status": "passed",
+   "checks": {
+    "publish": true,
+    "sort": true,
+    "place": true,
+    "reply_names_filed": true,
+    "reply_asks_separate": true,
+    "summary_single": true
+   },
+   "cause": "",
+   "got": {
+    "kind": "safety",
+    "publishable": true,
+    "pin": {
+     "id": "p_h5m4g56r",
+     "kind": "safety",
+     "lat": 22.723716,
+     "lon": 75.886695,
+     "place_name": "Palasia Square",
+     "summary": "Streetlights are off near Palasia square",
+     "count": 1,
+     "first_at": "2026-11-27T07:11:36.746Z",
+     "last_at": "2026-11-27T07:11:36.746Z",
+     "status": "open",
+     "simulated": false,
+     "area": "Palasia"
+    },
+    "merged": false,
+    "ask_pin": false,
+    "reply_text": "I've put the streetlight problem at Palasia Square on the map; please send the leaking pipe as its own message.",
+    "audio": false,
+    "server": {
+     "pin_event_ms": 1406,
+     "to_pin_ms": 1406,
+     "total_ms": 2718
+    },
+    "client": {
+     "to_pin_ms": 1501,
+     "to_reply_ms": 2813,
+     "total_ms": 2896
+    },
+    "error": null,
+    "heard": null,
+    "report_id": "r_0xniv4x7",
+    "ask_text": null,
+    "is_report": true,
+    "intent": "report",
+    "place_words": "Palasia square",
+    "sorter": "claude",
+    "place_step": {
+     "ok": true,
+     "ms": 0,
+     "place": "Palasia Square",
+     "source": "list",
+     "how": "exact"
+    },
+    "merge_step": {
+     "ok": true,
+     "ms": 0,
+     "new_pin": "p_h5m4g56r",
+     "candidates": 4
+    },
+    "stored_place_source": "list",
+    "stored_text": "Near Palasia square the streetlights are off and there is also a water pipe leaking on the road",
+    "reports_for_user": null,
+    "steps": {
+     "understand": {
+      "ok": true,
+      "ms": 1362,
+      "kind": "safety",
+      "is_report": true,
+      "intent": "report",
+      "publishable": true,
+      "place_words": "Palasia square",
+      "lang": "en",
+      "urgency": "normal",
+      "second_issue": true,
+      "second_kind": "water",
+      "second_words": "water pipe leaking on road"
+     },
+     "scrub": {
+      "ok": true,
+      "ms": 0,
+      "removed": 0
+     },
+     "place": {
+      "ok": true,
+      "ms": 0,
+      "place": "Palasia Square",
+      "source": "list",
+      "how": "exact"
+     },
+     "merge": {
+      "ok": true,
+      "ms": 0,
+      "new_pin": "p_h5m4g56r",
+      "candidates": 4
+     },
+     "store": {
+      "ok": true,
+      "ms": 20,
+      "pin": "p_h5m4g56r",
+      "report": "r_0xniv4x7",
+      "count": 1
+     },
+     "reply": {
+      "ok": true,
+      "ms": 1543,
+      "chars": 111,
+      "hedged": false
+     }
+    }
+   }
+  },
+  {
+   "id": "h32",
+   "category": "two_issues",
+   "input": "typed",
+   "lang": "hi",
+   "text": "खजराना गणेश मंदिर पर भीड़ बहुत है और पास की सड़क पर बड़ा गड्ढा भी है",
+   "expected": {
+    "is_report": true,
+    "publishable": true,
+    "kind": "crowd",
+    "place_id": "khajrana-ganesh",
+    "place_source": "list",
+    "publish": true,
+    "issues": 1,
+    "filed_words": [
+     "crowd",
+     "bheed",
+     "भीड़",
+     "queue",
+     "line",
+     "लाइन",
+     "दर्शन"
+    ],
+    "other_words": [
+     "pothole",
+     "gaddha",
+     "gaddhe",
+     "गड्ढ"
+    ]
+   },
+   "status": "passed",
+   "checks": {
+    "publish": true,
+    "sort": true,
+    "place": true,
+    "reply_names_filed": true,
+    "reply_asks_separate": true,
+    "summary_single": true
+   },
+   "cause": "",
+   "got": {
+    "kind": "crowd",
+    "publishable": true,
+    "pin": {
+     "id": "p_tbxd9211",
+     "kind": "crowd",
+     "lat": 22.731224,
+     "lon": 75.908137,
+     "place_name": "Khajrana Ganesh Temple",
+     "summary": "Heavy crowding at Khajrana Ganesh Temple",
+     "count": 1,
+     "first_at": "2026-11-27T07:11:40.128Z",
+     "last_at": "2026-11-27T07:11:40.128Z",
+     "status": "open",
+     "simulated": false,
+     "area": "Khajrana"
+    },
+    "merged": false,
+    "ask_pin": false,
+    "reply_text": "खजराना मंदिर की भीड़ की शिकायत नक्शे पर दर्ज हो गई है, सड़क के गड्ढे को अलग संदेश में भेजिए।",
+    "audio": false,
+    "server": {
+     "pin_event_ms": 2419,
+     "to_pin_ms": 2419,
+     "total_ms": 3679
+    },
+    "client": {
+     "to_pin_ms": 2548,
+     "to_reply_ms": 3782,
+     "total_ms": 3870
+    },
+    "error": null,
+    "heard": null,
+    "report_id": "r_zs6gb8y5",
+    "ask_text": null,
+    "is_report": true,
+    "intent": "report",
+    "place_words": "खजराना गणेश मंदिर, Khajrana Ganesh Mandir, पास की सड़क, road near Khajrana Ganesh Mandir",
+    "sorter": "claude",
+    "place_step": {
+     "ok": true,
+     "ms": 1,
+     "place": "Khajrana Ganesh Temple",
+     "source": "list",
+     "how": "exact"
+    },
+    "merge_step": {
+     "ok": true,
+     "ms": 0,
+     "new_pin": "p_tbxd9211",
+     "candidates": 5
+    },
+    "stored_place_source": "list",
+    "stored_text": "खजराना गणेश मंदिर पर भीड़ बहुत है और पास की सड़क पर बड़ा गड्ढा भी है",
+    "reports_for_user": null,
+    "steps": {
+     "understand": {
+      "ok": true,
+      "ms": 2298,
+      "kind": "crowd",
+      "is_report": true,
+      "intent": "report",
+      "publishable": true,
+      "place_words": "खजराना गणेश मंदिर, Khajrana Ganesh Mandir, पास की सड़क, road near Khajrana Ganesh Mandir",
+      "lang": "hi",
+      "urgency": "normal",
+      "second_issue": true,
+      "second_kind": "road",
+      "second_words": "सड़क पर बड़ा गड्ढा"
+     },
+     "scrub": {
+      "ok": true,
+      "ms": 0,
+      "removed": 0
+     },
+     "place": {
+      "ok": true,
+      "ms": 1,
+      "place": "Khajrana Ganesh Temple",
+      "source": "list",
+      "how": "exact"
+     },
+     "merge": {
+      "ok": true,
+      "ms": 0,
+      "new_pin": "p_tbxd9211",
+      "candidates": 5
+     },
+     "store": {
+      "ok": true,
+      "ms": 35,
+      "pin": "p_tbxd9211",
+      "report": "r_zs6gb8y5",
+      "count": 1
+     },
+     "reply": {
+      "ok": true,
+      "ms": 1971,
+      "chars": 92,
+      "hedged": false
+     }
+    }
+   }
+  },
+  {
+   "id": "h33",
+   "category": "two_issues",
+   "input": "voice",
+   "lang": "hinglish",
+   "text": "Vijay Nagar mein ek taraf paani ki leakage hai aur doosri taraf andhera hai, dono jagah dekh lo",
+   "expected": {
+    "is_report": true,
+    "publishable": true,
+    "kind": "water",
+    "place_id": "vijay-nagar-square",
+    "place_source": "list",
+    "publish": true,
+    "issues": 1,
+    "filed_words": [
+     "water",
+     "paani",
+     "pani",
+     "पानी",
+     "leak",
+     "leakage",
+     "रिसाव",
+     "लीक"
+    ],
+    "other_words": [
+     "dark",
+     "darkness",
+     "andhera",
+     "अंधेरा",
+     "अँधेरा",
+     "अंधकार"
+    ]
+   },
+   "status": "passed",
+   "checks": {
+    "publish": true,
+    "sort": true,
+    "place": true,
+    "reply_names_filed": true,
+    "reply_asks_separate": true,
+    "summary_single": true
+   },
+   "cause": "",
+   "got": {
+    "kind": "water",
+    "publishable": true,
+    "pin": {
+     "id": "p_y4ww93i0",
+     "kind": "water",
+     "lat": 22.751137,
+     "lon": 75.895479,
+     "place_name": "Vijay Nagar Square",
+     "summary": "Water leakage reported in Vijay Nagar",
+     "count": 1,
+     "first_at": "2026-11-27T07:11:44.969Z",
+     "last_at": "2026-11-27T07:11:44.969Z",
+     "status": "open",
+     "simulated": false,
+     "area": "Vijay Nagar"
+    },
+    "merged": false,
+    "ask_pin": false,
+    "reply_text": "विजय नगर में पानी के रिसाव का पिन नक्शे पर लग गया है, अंधेरे वाली समस्या अलग संदेश में भेज दीजिए।",
+    "audio": true,
+    "server": {
+     "pin_event_ms": 2478,
+     "audio_event_ms": 5477,
+     "to_pin_ms": 2478,
+     "to_first_audio_ms": 5477,
+     "total_ms": 5477
+    },
+    "client": {
+     "to_pin_ms": 2676,
+     "to_reply_ms": 4403,
+     "to_first_audio_ms": 6141,
+     "total_ms": 6141
+    },
+    "error": null,
+    "heard": "विजयनगर में एक तरफ पानी की leakage है और दूसरी तरफ अंधेरा है। दोनों जगह देख लो।",
+    "report_id": "r_0w1oc5sg",
+    "ask_text": null,
+    "is_report": true,
+    "intent": "report",
+    "place_words": "विजयनगर, Vijay Nagar",
+    "sorter": "claude",
+    "place_step": {
+     "ok": true,
+     "ms": 0,
+     "place": "Vijay Nagar Square",
+     "source": "list",
+     "how": "exact"
+    },
+    "merge_step": {
+     "ok": true,
+     "ms": 0,
+     "new_pin": "p_y4ww93i0",
+     "candidates": 6
+    },
+    "stored_place_source": "list",
+    "stored_text": "विजयनगर में एक तरफ पानी की leakage है और दूसरी तरफ अंधेरा है। दोनों जगह देख लो।",
+    "reports_for_user": null,
+    "steps": {
+     "transcribe": {
+      "ok": true,
+      "ms": 800,
+      "lang": "hin",
+      "seconds": 6,
+      "language_probability": 0.99,
+      "mean_logprob": -0.007
+     },
+     "understand": {
+      "ok": true,
+      "ms": 1652,
+      "kind": "water",
+      "is_report": true,
+      "intent": "report",
+      "publishable": true,
+      "place_words": "विजयनगर, Vijay Nagar",
+      "lang": "hi",
+      "urgency": "normal",
+      "second_issue": true,
+      "second_kind": "safety",
+      "second_words": "दूसरी तरफ अंधेरा"
+     },
+     "scrub": {
+      "ok": true,
+      "ms": 0,
+      "removed": 0
+     },
+     "place": {
+      "ok": true,
+      "ms": 0,
+      "place": "Vijay Nagar Square",
+      "source": "list",
+      "how": "exact"
+     },
+     "merge": {
+      "ok": true,
+      "ms": 0,
+      "new_pin": "p_y4ww93i0",
+      "candidates": 6
+     },
+     "store": {
+      "ok": true,
+      "ms": 21,
+      "pin": "p_y4ww93i0",
+      "report": "r_0w1oc5sg",
+      "count": 1
+     },
+     "reply": {
+      "ok": true,
+      "ms": 1689,
+      "chars": 97,
+      "hedged": false
+     },
+     "voice": {
+      "ok": true,
+      "ms": 1372,
+      "chars": 97,
+      "bytes": 59185
+     }
+    }
+   }
+  }
+ ],
+ "rescored": "scoring code changed after the run; the run itself was not repeated"
+}

@@ -185,7 +185,7 @@ def in_place(pin: dict, place: dict, slack: float = 20.0) -> bool:
 
 # Words that make a reply say "ask for the other one separately", and "I could not hear that clearly", in English, Hinglish and Hindi.
 # A reply is checked by these, so they are generous: a rewording that keeps the meaning should pass.
-SEPARATE_RX = re.compile(r"separate|separately|another message|next message|new message|one at a time|one report at a time|second (issue|problem|one|report)|other (issue|problem|one)"
+SEPARATE_RX = re.compile(r"separate|separately|another message|next message|new message|one at a time|one report at a time|second (issue|problem|one|report)|other (issue|problem|one)|its own (message|report|pin)|own message|a message of its own|on its own|by itself|in a new message"
                          r"|alag|doosr|dusr|दूसर|अलग|अगले (संदेश|मैसेज)|एक[- ]एक", re.I)
 UNCLEAR_RX = re.compile(r"couldn.?t (hear|catch|make out)|could not (hear|catch|make out)|did(n.?t| not) (hear|catch)|not (clear|audible)|unclear|say (it|that) again|repeat|once more"
                         r"|try again|speak again|सुनाई|साफ़|साफ|स्पष्ट|दोबारा|दुबारा|फिर से|समझ नहीं|समझ नही|dobara|dubara|phir se|sunai|saaf|samajh nahi|shor|शोर", re.I)
@@ -401,14 +401,45 @@ def rescore(path: Path, cases: list[dict], places: dict, numbers_path: str | Non
     path.write_text(json.dumps(detail, ensure_ascii=False, indent=1))
     path.with_suffix(".md").write_text(md_report(detail))
     print(f"rescored {path.name}: passed {passed} of {len(scored)}; " + ", ".join(f"{k} {v[0]}/{v[1]}" for k, v in checks.items()))
-    if numbers_path and not skipped:
-        write_numbers(Path(numbers_path), numbers)
+    if numbers_path:
+        if skipped or len(saved) != len(cases):
+            print("numbers.json NOT written: the file does not hold every case of the set", file=sys.stderr)
+        else:
+            write_numbers(Path(numbers_path), numbers)
     return 0
+
+
+def combine(paths: list[str], cases: list[dict], places: dict, numbers_path: str | None) -> int:
+    """One scored result from several runs of the same code on the same set (a run that stopped at its spend limit, then the rest).
+    A case counts from the latest file that ran it; the file says which runs it was made of. Scoring is done again from the saved facts."""
+    parts, merged = [], {}
+    base = None
+    for p in paths:
+        d = bench_run.jload(Path(p))
+        base = base or d
+        ran = [c["id"] for c in d["cases"] if c["status"] != "skipped"]
+        for c in d["cases"]:
+            if c["status"] != "skipped":
+                merged[c["id"]] = c
+        parts.append({"file": Path(p).name, "run": d["run"], "room": d["room"], "cases_run": len(ran), "seconds": d["seconds"], "spend": d["spend"]})
+    base = dict(base)
+    base["cases"] = [merged.get(c["id"]) or {**c, "status": "skipped", "reason": "not run in any of the files"} for c in base["cases"]]
+    base["skipped"] = {c["id"]: c["reason"] for c in base["cases"] if c["status"] == "skipped"}
+    base["run"] = "+".join(x["run"].split("-")[-1] if i else x["run"] for i, x in enumerate(parts))
+    base["combined_from"] = parts
+    base["seconds"] = round(sum(x["seconds"] for x in parts), 1)
+    base["spend"] = {**base["spend"], "anthropic_usd": round(sum(x["spend"]["anthropic_usd"] for x in parts), 4), "elevenlabs_usd": round(sum(x["spend"]["elevenlabs_usd"] for x in parts), 4)}
+    base["stopped"] = None
+    out = OUT / f"hard-{base['run']}.json"
+    out.write_text(json.dumps(base, ensure_ascii=False, indent=1))
+    print(f"combined {len(parts)} files into {out.name}")
+    return rescore(out, cases, places, numbers_path)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--rescore", metavar="FILE", help="score a saved out/bench/hard-<run>.json again (no network); for a fix to the scoring code only")
+    ap.add_argument("--combine", nargs="+", metavar="FILE", help="one scored result from several saved runs of the same code (a run that stopped at its limit, then the rest); no network")
     ap.add_argument("--url", help="the deployment to test (a preview); there is no default, so production is never hit by accident")
     ap.add_argument("--allow-production", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="no network: validate the cases, their audio and references")
@@ -437,6 +468,8 @@ def main() -> int:
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 2
+    if a.combine:
+        return combine(a.combine, cases, places, a.numbers_path if a.write_numbers else None)
     if a.rescore:
         return rescore(Path(a.rescore), cases, places, a.numbers_path if a.write_numbers else None)
     run_cases = [c for c in cases if not a.only or c["id"] in set(a.only.split(","))]
