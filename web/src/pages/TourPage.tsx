@@ -2,27 +2,33 @@
 // sandbox room of their own ('t-' + 6, kept in localStorage, reset on first open with the city background and the
 // past event). Desktop: the map fills the screen, the chapter card sits bottom-left, the Saathi chat in a phone frame
 // on the right when a chapter needs it. Phone: the card on top, the map below, the chat full-screen.
-// Chapters: 1 the problem, 2 your turn, 3 watch the merge, 4 the officials (wave 2), 5 the memory (wave 2), 6 under the
-// hood; then the end card. No dead ends: a failed call shows a plain message and the chapter's Skip.
+// Chapters: 1 the problem, 2 your turn, 3 watch the merge, 4 you're the official (B7: City Ops, the chief agent and the
+// department agents in a chat, then the crew's phone and the photo check), 5 the memory (the replay, then the chief's
+// plan and lessons), 6 under the hood; then the end card. No dead ends: a failed call shows a plain message and the
+// chapter's Skip.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import '../components/tour/tour.css'
-import type { Kind, Pin, Place, PublicPin, TurnEvent } from '../../shared/types'
+import { AGENT_IDS, type AgentId, type Kind, type OpsStateResponse, type Place, type PublicPin, type TurnEvent } from '../../shared/types'
 import { Chat } from './ChatPage'
 import type { CityMapHandle, Pad } from './MapPage'
-import { stopAll, unlockAudio } from '../lib/audio'
+import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { KIND_NAME, kindVar, peopleReported } from '../lib/look'
 import { withRoom } from '../lib/router'
-import { getUserId, saveChat, type StoredTurn } from '../lib/store'
+import { getUserId, loadChat, saveChat, type StoredTurn } from '../lib/store'
 import {
-  FOOD_COURT, FRESH, isMock, joinsFoodCourt, loadTour, loadTourMap, makeRun, resetSandbox, sandboxRoom, saveTour,
-  tourSend, TOUR_SUGGESTIONS, VENUE, watchPlan, type NoteRun, type TourState,
+  firstImage, FOOD_COURT, FRESH, isMock, joinsFoodCourt, loadTour, loadTourMap, makeRun, mockCloseFoodCourt, OPS_LINE,
+  resetSandbox, sandboxRoom, saveTour, tourSend, TOUR_SUGGESTIONS, VENUE, watchPlan, type NoteRun, type TourState,
 } from '../lib/tour'
+import { agentName, getOpsState, opsAct, opsTurn, SAMPLE_PHOTOS } from '../lib/ops'
+import { getMemory } from '../lib/memory'
 import { CHAPTERS, Restart, Route, TourCard, type NavProps } from '../components/tour/Card'
 import { Feed, MergeCount } from '../components/tour/Merge'
 import { Bench, SAMPLE_TURN, TurnTrace, type TurnOrigin } from '../components/tour/Hood'
 import { StageBar } from '../components/tour/Stage'
-import { storyAsk, storyLang } from '../components/tour/story'
-import { OfficialsView } from '../components/officials/OfficialsView'
+import { ChiefMemo, currentStep, OpsStrip, OpsSteps, type Step4 } from '../components/tour/Ops'
+import { langOf, storyAsk, storyLang } from '../components/tour/story'
+import { OpsChat } from '../components/ops/OpsChat'
+import { CrewChat } from '../components/crew/CrewChat'
 import { MemoryView } from '../components/memory/MemoryView'
 import { Architecture } from '../components/Architecture'
 import { Icon, Mark } from '../components/bits'
@@ -49,6 +55,15 @@ function usePhone(): boolean {
 
 type Note = { tone: 'error' | 'cap' | 'info'; text: string }
 interface PinResult { merged: boolean; pin: PublicPin }
+
+const isAgent = (from: string): from is AgentId => (AGENT_IDS as string[]).includes(from)
+/** "Sanitation, Women safety and Traffic". */
+const andList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
+/** What changed in City Ops, so a poll that brings nothing new does not re-render the tour. */
+const opsSig = (s: OpsStateResponse) => [
+  s.updated_at, s.group.length, s.tasks.map((t) => `${t.id}:${t.status}:${t.crew_size}`).join(','),
+  Object.entries(s.chats).map(([k, v]) => `${k}:${v?.length ?? 0}`).join(','),
+].join('|')
 
 /** The chapter asked for in the address (?chapter=3), for the verifier and for screenshots. */
 function askedChapter(): number | undefined {
@@ -78,6 +93,18 @@ export default function TourPage() {
   const [ch2Note, setCh2Note] = useState<Note | null>(null)
   const [watchNote, setWatchNote] = useState<Note | null>(null)
   const [watching, setWatching] = useState(false)
+  // Chapter 4 (City Ops): the polled state, whether the plan is stored so the chief's card has it, which phone shows
+  // (City Ops or a crew), the phone's overlay on a phone, and the Saathi chat's remount after a fixture "Fixed".
+  const [ops, setOps] = useState<OpsStateResponse | null>(null)
+  const [opsReady, setOpsReady] = useState(false)
+  const [opsShown, setOpsShown] = useState(true)
+  const [opsView, setOpsView] = useState<'ops' | 'crew'>(() => (st.crew ? 'crew' : 'ops'))
+  const [crewAgent, setCrewAgent] = useState<AgentId>('sanitation')
+  const [opsBusy, setOpsBusy] = useState(false)
+  const [opsNote, setOpsNote] = useState<Note | null>(null)
+  const [chatGen, setChatGen] = useState(0)
+  // Chapter 5: the chief's plan and lessons (null: shown once the plan is accepted).
+  const [memoOpen, setMemoOpen] = useState<boolean | null>(null)
   const mapApi = useRef<CityMapHandle>(null)
   const abort = useRef<AbortController | null>(null)
   /** Watch sends once per sandbox (a second press, a double click or a reload never sends again); Start over clears it. */
@@ -117,6 +144,11 @@ export default function TourPage() {
     setChatMounted(false)
     setChatPeek(false)
     setAsk(undefined)
+    setOps(null)
+    setOpsReady(false)
+    setOpsView('ops')
+    setOpsNote(null)
+    setMemoOpen(null)
     setGen((g) => g + 1)
     setSetup('busy')
     try {
@@ -129,7 +161,8 @@ export default function TourPage() {
     }
   }
 
-  const go = useCallback((n: number) => setSt((s) => ({ ...s, chapter: Math.max(1, Math.min(7, n)) })), [])
+  // A chapter change is a tap: it unlocks audio, so the chief's brief can be heard in chapter 4.
+  const go = useCallback((n: number) => { unlockAudio(); setSt((s) => ({ ...s, chapter: Math.max(1, Math.min(7, n)) })) }, [])
 
   // ---- The map's framing: clear of the card, and of the chat or the hood panel on the right ----
 
@@ -142,7 +175,7 @@ export default function TourPage() {
     return () => ro.disconnect()
   }, [chapter, phone])
 
-  const rightPad = () => (layout.current.chapter === 2 ? 440 : layout.current.chapter === 6 ? 660 : 60)
+  const rightPad = () => (layout.current.chapter === 2 || layout.current.chapter === 4 ? 440 : layout.current.chapter === 6 ? 660 : 60)
   const framePadding = useCallback((ph: boolean): Pad => (ph
     ? { top: cardH.current + 24, bottom: 40, left: 36, right: 36 }
     : { top: 90, bottom: 90, left: 480, right: rightPad() }), [])
@@ -164,27 +197,22 @@ export default function TourPage() {
     } else if (chapter === 3) {
       const p = watchPin ?? (joinsFoodCourt(judgePin) ? judgePin : undefined)
       m.easeTo(p?.lat ?? FOOD_COURT.lat, p?.lon ?? FOOD_COURT.lon, { zoom: 16.6 })
-    } else if (chapter === 4 || chapter === 5) m.easeTo(VENUE.lat, VENUE.lon, { zoom: 15.2, pitch: 52 })
+    } else if (chapter === 4) {
+      // The food court, where the crew's photo will close the pin.
+      const p = joinsFoodCourt(judgePin) ? judgePin : watchPin
+      m.easeTo(p?.lat ?? FOOD_COURT.lat, p?.lon ?? FOOD_COURT.lon, { zoom: 16.2, pitch: 52 })
+    } else if (chapter === 5) m.easeTo(VENUE.lat, VENUE.lon, { zoom: 15.2, pitch: 52 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapter])
 
-  // On a phone, chapter 2 opens the chat full-screen until the judge has a pin.
+  // On a phone, chapter 2 opens the chat full-screen until the judge has a pin; chapter 4 opens City Ops the same way.
   useEffect(() => {
     if (chapter >= 2) setChatMounted(true)
     if (chapter === 2) setChatShown(!st.judge)
+    if (chapter === 4) { setOpsShown(!st.closed); setOpsView(st.crew && !st.closed ? 'crew' : 'ops') }
     setChatPeek(false)
+    setMemoOpen(null)
   }, [chapter]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Chapter 4 on a phone: the dashboard stacks, so bring the judge's pin card (with Assign) into view once it loads.
-  useEffect(() => {
-    if (chapter !== 4 || !phone) return
-    let n = 0
-    const t = setInterval(() => {
-      const el = document.querySelector('.tour-stage .qc-li.sel')
-      if (el || ++n > 30) { clearInterval(t); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
-    }, 200)
-    return () => clearInterval(t)
-  }, [chapter, phone])
 
   // ---- The voice guide (B3 item 2a): "Hear its story" asks the chat about the place, in the judge's language ----
   const saidRef = useRef<string | undefined>(undefined)
@@ -197,21 +225,113 @@ export default function TourPage() {
     setAsk({ text: storyAsk(place, storyLang(saidRef.current)), n: Date.now() })
   }, [])
 
-  // ---- Chapters 4 and 5 ----
-  const judgePinId = useRef<string | undefined>(undefined)
-  judgePinId.current = st.judge?.pin.id
-  /** Chapter 4's pin: the judge's own, else the watch's. Only its close counts as the chapter's close. */
-  const focus4Id = useRef<string | undefined>(undefined)
-  focus4Id.current = (st.judge?.pin ?? st.watch?.pin)?.id
-  const onClosed = useCallback((pin: Pin) => {
-    setSt((s) => ({
-      ...s, closed: s.closed || pin.id === focus4Id.current,
-      judge: s.judge && s.judge.pin.id === pin.id ? { ...s.judge, pin: { ...s.judge.pin, status: 'closed' } } : s.judge,
-      watch: s.watch?.pin && s.watch.pin.id === pin.id ? { ...s.watch, pin: { ...s.watch.pin, status: 'closed' } } : s.watch,
-    }))
-    // The judge's own thread gets "Fixed" with the photo: show it (only when the judge reported this pin).
-    if (judgePinId.current === pin.id) setTimeout(() => { setChatMounted(true); setChatPeek(true) }, 900)
+  // ---- Chapter 4: City Ops in the sandbox (B7) ----
+
+  // The chief's unasked card carries the event plan, which the memory stores the first time a room asks for it: ask
+  // first (as chapter 4's dashboard did), then open City Ops. At most 8 seconds, so a slow memory never blocks it.
+  useEffect(() => {
+    if (chapter !== 4 || setup !== 'ok' || opsReady) return
+    let live = true
+    void Promise.race([getMemory(room).catch(() => undefined), sleep(8000)]).then(() => { if (live) setOpsReady(true) })
+    return () => { live = false }
+  }, [chapter, setup, opsReady, room])
+
+  const onOps = useCallback((s: OpsStateResponse) => setOps((o) => (o && opsSig(o) === opsSig(s) ? o : s)), [])
+  const refreshOps = useCallback(() => getOpsState(room).then((r) => onOps(r.data), () => {}), [room, onOps])
+
+  /** The plan's sanitation task: the one the crew's photo closes. */
+  const san = useMemo(() => {
+    const mine = (ops?.tasks ?? []).filter((t) => t.agent === 'sanitation')
+    return mine.find((t) => t.source === 'plan') ?? mine[0]
+  }, [ops])
+  const agentsIn = useMemo(() => [...new Set((ops?.group ?? []).map((m) => m.from).filter(isAgent))], [ops])
+  const briefIn = Boolean(ops?.group.some((m) => m.part === 'brief'))
+  const approved = Boolean(san && san.status !== 'proposed')
+  const dispatched = Boolean(san && san.status !== 'proposed' && san.status !== 'approved')
+  const acked = dispatched && agentsIn.length > 0
+  const rejectMsg = useMemo(() => [...(ops?.chats.sanitation ?? [])].reverse().find((m) => m.verdict && m.verdict.result !== 'fixed'), [ops])
+  const verified = Boolean(san && (san.status === 'verified' || san.status === 'closed'))
+  const rejected = Boolean(st.rejected || rejectMsg)
+  useEffect(() => { if (rejectMsg && !st.rejected) setSt((s) => ({ ...s, rejected: true })) }, [rejectMsg, st.rejected])
+
+  const openCrew = useCallback((a: AgentId = 'sanitation') => {
+    setCrewAgent(a)
+    setOpsView('crew')
+    setChatPeek(false)
+    setOpsShown(true)
+    if (a === 'sanitation') setSt((s) => (s.crew ? s : { ...s, crew: true }))
   }, [])
+  const peekChat = useCallback(() => {
+    setChatMounted(true)
+    setChatPeek(true)
+    setSt((s) => (s.fixedShown || !s.closed ? s : { ...s, fixedShown: true }))
+  }, [])
+
+  /** The suggested line, said to the chief as text (the chief's spoken reply plays). */
+  const sendLine = async () => {
+    if (opsBusy) return
+    unlockAudio()
+    setOpsBusy(true)
+    setOpsNote(null)
+    try {
+      await opsTurn({ room, text: OPS_LINE, lang: 'en', voice: true }, (e) => {
+        if (e.type === 'audio') enqueue(e.audio_url)
+        if (e.type === 'error') setOpsNote({ tone: 'error', text: `${e.message} Approve by tap instead, or skip.` })
+      })
+    } catch (e) {
+      setOpsNote({ tone: 'error', text: `City Ops did not answer (${errText(e)}). Approve by tap instead, or skip.` })
+    }
+    await refreshOps()
+    setOpsBusy(false)
+  }
+  /** The same by tap, code only: 5 sweepers, approve, dispatch. */
+  const approveByTap = async () => {
+    if (opsBusy) return
+    setOpsBusy(true)
+    setOpsNote(null)
+    try {
+      const { data } = await getOpsState(room)
+      const prop = data.proposals.find((p) => p.source === 'plan' && p.status !== 'dispatched') ?? data.proposals.find((p) => p.status !== 'dispatched')
+      if (!prop) throw new Error('there is no plan to approve yet')
+      const sweep = data.tasks.find((t) => prop.task_ids.includes(t.id) && t.agent === 'sanitation')
+      if (sweep && sweep.crew_size !== 5) await opsAct({ room, action: 'edit', proposal_id: prop.id, task_id: sweep.id, crew_size: 5, lang: 'en' })
+      if (prop.status === 'proposed') await opsAct({ room, action: 'approve', proposal_id: prop.id, lang: 'en' })
+      await opsAct({ room, action: 'dispatch', proposal_id: prop.id, lang: 'en' })
+    } catch (e) {
+      setOpsNote({ tone: 'error', text: `That did not go through: ${errText(e)}. Try again, or skip.` })
+    }
+    await refreshOps()
+    setOpsBusy(false)
+  }
+
+  /** Fixture sandbox only: the close notice the server's close action sends, in the judge's own thread. */
+  const injectFixed = async (pinId: string) => {
+    const photo = (await firstImage([SAMPLE_PHOTOS.cleared, '/samples/close-1.jpg'])) ?? SAMPLE_PHOTOS.cleared
+    const hi = langOf(st.judge?.turn?.said ?? '') !== 'en'
+    const id = `m_fixops-${pinId}`
+    const items = loadChat<{ id: string }>(room, user)
+    if (!items.some((i) => i.id === id)) {
+      saveChat(room, user, [...items, {
+        t: 'msg', id, at: new Date().toISOString(), from: 'official', lang: hi ? 'hi' : 'en', image: photo,
+        text: hi ? 'Fixed: समस्या ठीक कर दी गई है: Verified by photo check' : 'Fixed: Verified by photo check',
+      }])
+    }
+    setChatGen((g) => g + 1)
+  }
+
+  // Verified: the pin closes (the server's close action; in the fixture sandbox, here), the map shows it, then the
+  // judge's own chat opens on its "Fixed" when the judge reported that pin.
+  useEffect(() => {
+    if (chapter !== 4 || !verified || st.closed) return
+    let closedId = san?.pin_id
+    if (isMock()) closedId = mockCloseFoodCourt(room, joinsFoodCourt(judgePin) ? judgePin?.id : watchPin?.id) ?? closedId
+    const mine = Boolean(closedId && closedId === st.judge?.pin.id)
+    setSt((s) => ({ ...s, closed: true, judge: mine && s.judge ? { ...s.judge, pin: { ...s.judge.pin, status: 'closed' } } : s.judge }))
+    if (isMock() && mine && closedId) void injectFixed(closedId)
+    if (layout.current.phone) setOpsShown(false)
+    if (mine) setTimeout(() => { if (layout.current.chapter === 4) peekChat() }, layout.current.phone ? 2600 : 1600)
+  }, [chapter, verified]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const onAccepted = useCallback(() => setSt((s) => ({ ...s, accepted: true })), [])
 
   // The polled map is the truth for the judge's and the watch's pins: after a reload, the count and the status catch up.
@@ -378,9 +498,62 @@ export default function TourPage() {
     setWatching(false)
   }
 
+  // ---- Chapter 4's steps: the card's checklist, and one line over the phone on a phone ----
+
+  const judgeClosed = st.judge?.pin.status === 'closed' && Boolean(st.closed)
+  const steps4: Step4[] = [
+    {
+      id: 'brief', title: 'The chief posts the brief, the plan and two lessons, unasked.', done: briefIn,
+      detail: opsReady
+        ? <p>Read them in City Ops{phone ? '' : ' on the right'}. Every number in them is counted in code.</p>
+        : <p className="wait">Opening City Ops</p>,
+    },
+    {
+      id: 'approve', title: 'Approve the plan, with one edit.', done: acked,
+      detail: approved
+        ? <p className="wait">Approved. The agents are taking their tasks</p>
+        : <p>Hold the mic in City Ops and say it, or tap it here. The chief edits the plan, approves it and dispatches the tasks.</p>,
+      action: approved ? undefined : (
+        <>
+          <button type="button" className="btn primary os-say" onClick={() => void sendLine()} disabled={opsBusy}>
+            <Icon name="mic" size={17} /><span>“{OPS_LINE}”</span>
+          </button>
+          <button type="button" className="tc-skip" onClick={() => void approveByTap()} disabled={opsBusy}>Or approve by tap</button>
+        </>
+      ),
+    },
+    {
+      id: 'crew', title: 'Switch to the Sanitation crew’s phone.', done: Boolean(st.crew),
+      detail: <p>{agentsIn.length ? `${andList(agentsIn.map((a) => agentName(a)))} took their tasks in City Ops.` : 'The agents took their tasks.'} Each one sent its crew the task, with the place.</p>,
+      action: <button type="button" className="btn primary" onClick={() => openCrew('sanitation')}>Switch to the crew</button>,
+    },
+    {
+      id: 'reject', title: 'Send Done with the overflowing sample photo.', done: rejected || verified,
+      detail: <p>In the crew chat, tap <b>Done, with a photo</b>, then <b>Still overflowing</b>. The AI photo check should turn it down.</p>,
+    },
+    {
+      id: 'verify', title: 'Now send the cleared sample photo.', done: verified,
+      detail: (
+        <>
+          {rejectMsg?.verdict && <p className="os-bad"><b>Turned down:</b> {rejectMsg.verdict.reason} The task went back to the crew, and the chief flagged it in City Ops.</p>}
+          <p>Tap <b>Done, with a photo</b>, then <b>Bins cleared</b>. Verified, the pin closes and everyone who reported it is told.</p>
+        </>
+      ),
+    },
+  ]
+  const finale4 = (
+    <div className="tc-result">
+      <p><b>Verified.</b> The food court’s pin closed on the map{judgeClosed ? ', and your own chat shows Fixed with the crew’s photo.' : '. Everyone who reported it is told Fixed, with the crew’s photo.'}</p>
+      {rejected && <p>The overflowing photo was turned down first: a pin does not close on a photo that does not show the fix.</p>}
+      {judgeClosed && <button type="button" className="btn ghost os-see" onClick={peekChat}>See your chat</button>}
+    </div>
+  )
+  const showOps = chapter === 4 && !chatPeek && (!phone || opsShown)
+  const step4 = currentStep(steps4)
+
   // ---- What each chapter shows ----
 
-  const restart = <Restart onClick={() => void startOver()} busy={setup === 'busy'} disabled={watching} />
+  const restart =<Restart onClick={() => void startOver()} busy={setup === 'busy'} disabled={watching} />
   const meta = CHAPTERS[chapter - 1]
   const baseNav: NavProps = { onBack: () => go(chapter - 1), onNext: () => go(chapter + 1), onSkip: () => go(chapter + 1) }
   const setupLine = setup === 'busy'
@@ -460,6 +633,21 @@ export default function TourPage() {
         {watchNote && <p className={`tc-note ${watchNote.tone}`} role={watchNote.tone === 'error' ? 'alert' : undefined}>{watchNote.text}</p>}
       </>
     )
+  } else if (chapter === 4) {
+    nav = { ...baseNav, nextLabel: 'Next: the city remembers', nextMain: verified, urgeSkip: opsNote?.tone === 'error' }
+    body = (
+      <>
+        <p className="tc-lede">City Ops is a chat: a chief agent coordinates one agent per department. You decide, the crews act, and a photo check closes the pin.</p>
+        <OpsSteps steps={steps4} finale={finale4} />
+        {opsNote && <p className={`tc-note ${opsNote.tone}`} role={opsNote.tone === 'error' ? 'alert' : undefined}>{opsNote.text}</p>}
+        {phone && !showOps && !chatPeek && (
+          <button type="button" className="btn ghost" onClick={() => setOpsShown(true)}>
+            <Icon name="mic" size={18} />{opsView === 'crew' ? 'Back to the crew’s phone' : 'Open City Ops'}
+          </button>
+        )}
+        {setupLine}
+      </>
+    )
   } else if (chapter === 6) {
     cardClass = phone ? 'tall' : 'wide'
     nav = { ...baseNav, nextLabel: 'Finish' }
@@ -495,7 +683,7 @@ export default function TourPage() {
   }
 
   const showChat = (chapter === 2 && (!phone || chatShown)) || chatPeek
-  const staged = chapter === 4 || chapter === 5
+  const staged = chapter === 5
   // A notice that landed while the chat was hidden ("Fixed" after a close): show the newest line when it opens.
   useEffect(() => {
     if (!showChat) return
@@ -504,9 +692,14 @@ export default function TourPage() {
     const t = setTimeout(scroll, 3500) // the thread polls every 3 s
     return () => { cancelAnimationFrame(r); clearTimeout(t) }
   }, [showChat])
-  const pin4 = st.judge?.pin ?? st.watch?.pin
-  const status4 = st.closed ? 'closed' : pin4?.status
   const hideChat = () => (chapter === 2 && !chatPeek ? setChatShown(false) : setChatPeek(false))
+  // Chapter 5 on a phone: the chief's card sits under the plan; bring it into view once the plan is accepted.
+  const showMemo = memoOpen ?? Boolean(st.accepted)
+  useEffect(() => {
+    if (chapter !== 5 || !showMemo || !phone) return
+    const t = setTimeout(() => document.querySelector('.tour-stage .chief-memo')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 600)
+    return () => clearTimeout(t)
+  }, [chapter, showMemo, phone])
   // The views fetch their room once, so they open only on a seeded sandbox (an early view would find no past event and
   // point at the demo room, which the tour never does).
   const notReady = setup === 'ok' ? null : (
@@ -517,30 +710,33 @@ export default function TourPage() {
     </div>
   )
   let stage: ReactNode = null
-  if (chapter === 4) {
-    stage = (
-      <StageBar at={4} title={CHAPTERS[3].title} hi={CHAPTERS[3].hi} onJump={go} onBack={() => go(3)} onNext={() => go(5)} onSkip={() => go(5)}
-        nextMain={status4 === 'closed'} restart={restart}
-        hint={!pin4 ? <>Pick a pin in the queue, press <b>Assign</b>, then close it with <b>Use sample photo</b>.</>
-          : status4 === 'open' ? <>{st.judge ? 'Your' : 'The merged'} pin is selected{phone ? ' below the map' : ''}. Press <b>Assign</b> to send it to a team.</>
-          : status4 === 'assigned' ? <>Assigned: the pin shows a clock on the map{phone ? ' above' : ''}. Now close it: <b>Use sample photo</b>, then <b>Close as fixed</b>.</>
-          : <>Closed. {st.judge ? 'Your own chat' : 'Each reporter’s chat'} shows <b>Fixed</b> with the photo, which never goes on the public map. Then ask: <b>What is urgent near the venue?</b></>}>
-        {notReady ?? <OfficialsView key={`ov-${gen}`} room={room} focusPinId={pin4?.id} onClosed={onClosed} compact />}
-      </StageBar>
+  if (chapter === 5) {
+    const memoToggle = (
+      <button type="button" className="sb-link" onClick={() => setMemoOpen(!showMemo)}>
+        {showMemo ? 'Hide the chief’s plan' : 'See the chief’s plan and lessons'}
+      </button>
     )
-  } else if (chapter === 5) {
     stage = (
       <StageBar at={5} title={CHAPTERS[4].title} hi={CHAPTERS[4].hi} onJump={go} onBack={() => go(4)} onNext={() => go(6)} onSkip={() => go(6)}
         nextMain={Boolean(st.accepted)} restart={restart}
         hint={st.accepted
-          ? <>Accepted. Every number in the plan was counted in code from the last event’s reports; the AI only worded it.</>
-          : <>The last event replays in time order: watch the food court fill up after 22:00. Then the plan for the next event appears: press <b>Accept the plan</b>.</>}>
-        {notReady ?? <MemoryView key={`mv-${gen}`} room={room} onAccepted={onAccepted} compact autoPlay seconds={20} />}
+          ? <>Accepted. Every number in the plan was counted in code from the last event’s reports. The chief carries it into City Ops, with two lessons. {memoToggle}</>
+          : <>The last event replays in time order: watch the food court fill up after 22:00. Then the plan appears: press <b>Accept the plan</b>. Then the chief’s plan and lessons. {memoToggle}</>}>
+        {notReady ?? (
+          <>
+            <MemoryView key={`mv-${gen}`} room={room} onAccepted={onAccepted} compact autoPlay seconds={20} />
+            {showMemo && <ChiefMemo key={`cm-${gen}`} room={room} />}
+          </>
+        )}
       </StageBar>
     )
   }
   const hood = chapter === 6 && !phone ? hoodTurn(st) : null
-  const focusPinId = chapter === 3 ? (watchPin?.id ?? (joinsFoodCourt(judgePin) ? judgePin?.id : null)) : chapter === 2 ? judgePin?.id : null
+  /** Chapter 4's pin: the one the sanitation task acts on, else the judge's food-court pin, else the watch's. */
+  const pin4Id = san?.pin_id ?? (joinsFoodCourt(judgePin) ? judgePin?.id : watchPin?.id)
+  const focusPinId = chapter === 3 ? (watchPin?.id ?? (joinsFoodCourt(judgePin) ? judgePin?.id : null))
+    : chapter === 2 ? judgePin?.id : chapter === 4 ? pin4Id ?? null : null
+  const crewSuggest = crewAgent !== 'sanitation' || verified ? undefined : rejected ? 'cleared' as const : 'overflowing' as const
 
   return (
     <div className={staged ? 'tour staged' : 'tour'}>
@@ -586,10 +782,44 @@ export default function TourPage() {
             <div className="phone">
               <div className="phone-screen">
                 <Chat
-                  key={`${room}:${user}:${gen}`} room={room} user={user} suggestions={TOUR_SUGGESTIONS}
+                  key={`${room}:${user}:${gen}:${chatGen}`} room={room} user={user} suggestions={TOUR_SUGGESTIONS}
                   onTurnEvent={onJudgeEvent} onTurnSaved={onJudgeSaved} send={tourSend} ask={ask}
                   subtitle="On your own sandbox map" showMapLink={false} onPinLink={showPinOnMap}
                 />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {chapter === 4 && setup !== 'busy' && (
+        // Chapter 4's phone: City Ops (the chief and the department agents), or a crew's chat, switched above it.
+        <div className="tour-chat tour-ops" hidden={!showOps}>
+          <div className="tour-bar">
+            <Route at={chapter} onJump={go} />
+            <button type="button" className="restart" onClick={() => setOpsShown(false)}><Icon name="map" size={15} />Map</button>
+            <button type="button" className="tc-skip" onClick={() => go(5)}>Skip</button>
+          </div>
+          <div className="ops-tabs" role="tablist" aria-label="Whose phone">
+            <button type="button" role="tab" aria-selected={opsView === 'ops'} onClick={() => { setOpsView('ops'); setChatPeek(false) }}>City Ops</button>
+            <button type="button" role="tab" aria-selected={opsView === 'crew'} onClick={() => openCrew(crewAgent)}
+              className={!st.crew && step4 === 2 ? 'nudge' : undefined}>{agentName(crewAgent)} crew</button>
+            <button type="button" role="tab" aria-selected={false} onClick={peekChat}>Your chat</button>
+          </div>
+          {phone && <OpsStrip steps={steps4} finale={<p><b>Verified.</b> The pin closed{judgeClosed ? '; your chat shows Fixed.' : '.'}</p>} />}
+          <div className="tour-chat-inner">
+            <div className="phone">
+              <div className="phone-screen">
+                <div className="ops-pane" hidden={opsView !== 'ops'}>
+                  {opsReady
+                    ? <OpsChat key={`ops-${gen}`} room={room} lang="en" onState={onOps} onOpenCrew={openCrew} className="tour-opschat" />
+                    : <div className="stage-wait" role="status"><p className="wait">Opening City Ops</p></div>}
+                </div>
+                {(st.crew || opsView === 'crew') && (
+                  <div className="ops-pane" hidden={opsView !== 'crew'}>
+                    <CrewChat key={`crew-${crewAgent}-${gen}`} room={room} agent={crewAgent} onState={onOps} suggest={crewSuggest} />
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -42,7 +42,7 @@ const TONE: Record<Task['status'], string> = {
 
 const S = {
   en: {
-    crewChat: 'Crew chat', simulated: 'simulated', namesNote: 'Crew names are simulated.',
+    crewOf: (n: string) => `Crew: ${n}, simulated`, namesNote: 'Crew names are simulated.',
     empty: (a: string) => `No task yet. When City Ops dispatches a task to ${a}, it arrives here with its place.`,
     newTask: 'New task', from: (t: string) => `from ${t}`, setBy: (n: number) => `set by the official, counted ${n}`,
     onWay: 'On the way', done: 'Done, with a photo', sheetTitle: 'Send Done with a photo',
@@ -56,7 +56,7 @@ const S = {
     map: (p: string) => `Map: the task at ${p}`, langLabel: 'Language', status: 'Task status',
   },
   hi: {
-    crewChat: 'क्रू चैट', simulated: 'सिम्युलेटेड', namesNote: 'क्रू के नाम सिम्युलेटेड हैं।',
+    crewOf: (n: string) => `क्रू: ${n}, सिम्युलेटेड`, namesNote: 'क्रू के नाम सिम्युलेटेड हैं।',
     empty: (a: string) => `अभी कोई काम नहीं। City Ops से ${a} को काम मिलते ही यहाँ जगह के साथ दिखेगा।`,
     newTask: 'नया काम', from: (t: string) => `${t} से`, setBy: (n: number) => `अधिकारी ने तय किया, गिनती ${n}`,
     onWay: 'रास्ते में हूँ', done: 'काम पूरा, फ़ोटो के साथ', sheetTitle: 'फ़ोटो के साथ काम पूरा भेजें',
@@ -297,7 +297,7 @@ export function CrewChat({ room, agent, lang = 'en', onState, className, suggest
         <span className="cc-avatar"><AgentGlyph agent={agent} size={22} /></span>
         <div className="ch-title">
           <b>{name}</b>
-          <span>{t.crewChat} · {crewName} <em className="cc-sim">{t.simulated}</em></span>
+          <span>{t.crewOf(crewName)}</span>
         </div>
         <div className="cc-lang" role="radiogroup" aria-label={t.langLabel}>
           {(['en', 'hi'] as const).map((l) => (
