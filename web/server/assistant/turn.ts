@@ -616,6 +616,15 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
 
       if (!placed) {
         // ---- ask for a pin; the report waits as pending:<user> ----
+        // An emergency first says to call 112 now (fixed text, tap-to-call), at once (before the Hindi summary is in),
+        // then asks where it is; its one voice clip speaks the 112 line first, then the ask.
+        let urgent: ChatMessage | null = null
+        if (emergency) {
+          urgent = { ...saathiMsg(emergencyReply(lang, false), lang, 'reply'), actions: call112Action(lang) }
+          step({ step: 'reply', ms: 0, ok: true, detail: { source: 'fixed', emergency: true } })
+          emit({ type: 'reply', message: urgent })
+          threadAdd.push(urgent)
+        }
         const waiting: Pending = {
           report_id: id,
           at: pd?.at ?? now,
@@ -630,15 +639,6 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           channel: input.channel,
           trace: [...(pd?.trace ?? []), ...trace],
           ...(signals.length ? { signals } : {}),
-        }
-        // An emergency first says to call 112 now (fixed text, tap-to-call), then asks where it is; its one voice clip
-        // speaks the 112 line first, then the ask.
-        let urgent: ChatMessage | null = null
-        if (emergency) {
-          urgent = { ...saathiMsg(emergencyReply(lang, false), lang, 'reply'), actions: call112Action(lang) }
-          step({ step: 'reply', ms: 0, ok: true, detail: { source: 'fixed', emergency: true } })
-          emit({ type: 'reply', message: urgent })
-          threadAdd.push(urgent)
         }
         const msg = saathiMsg(askPinText(lang), lang, 'ask_pin')
         emit({ type: 'ask_pin', message: msg })
