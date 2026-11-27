@@ -27,6 +27,8 @@ const live: Record<string, boolean> = {}
 // ---- A tiny local simulation of the server, for fixture mode only ----
 
 let sim: OpsStateResponse | null = null
+/** Fixture mode only: forget the simulated City Ops (the tour's Start over calls it). */
+export function resetOpsSim() { sim = null }
 const simState = (room: string): OpsStateResponse => (sim ??= structuredClone({ ...fixtureOpsState, room }))
 let seq = 0
 const simId = (p: string) => `${p}_sim${(seq++).toString(36).padStart(5, '0')}`
