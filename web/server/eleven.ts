@@ -47,6 +47,11 @@ export interface Heard {
   language: string | null
   /** Seconds of audio, from the last word's end time (for the price), else estimated from the size. */
   seconds: number
+  /** Scribe's confidence in the language it detected (0 to 1), or null. */
+  languageProbability: number | null
+  /** The mean log probability of the transcribed words, or null when none carry one. Clear speech scores about 0 to
+   *  -0.1; a transcript invented from noise scored about -0.55 (hard set h06, 27 Nov 2026). */
+  meanLogprob: number | null
 }
 
 /** Batch speech-to-text, language detected automatically (Hindi, English and Hinglish). Audio events in [brackets]
@@ -58,11 +63,23 @@ export async function stt(audio: Blob, mime: string, signal?: AbortSignal): Prom
   fd.append('tag_audio_events', 'false')
   const res = await fetch(`${API}/v1/speech-to-text`, { method: 'POST', headers: { 'xi-api-key': key() }, body: fd, signal })
   if (!res.ok) await fail('stt', res)
-  const j = (await res.json()) as { text?: string; language_code?: string; words?: { end?: number }[] }
+  const j = (await res.json()) as {
+    text?: string
+    language_code?: string
+    language_probability?: number
+    words?: { end?: number; type?: string; logprob?: number }[]
+  }
   const text = (j.text ?? '').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim()
   const lastEnd = j.words?.length ? Number(j.words[j.words.length - 1]?.end ?? 0) : 0
   const seconds = lastEnd > 0 ? lastEnd : audio.size / 16_000 // about 128 kbit/s when the words carry no times
-  return { text, language: j.language_code ?? null, seconds }
+  const lps = (j.words ?? []).filter((w) => w.type === 'word' && typeof w.logprob === 'number').map((w) => w.logprob as number)
+  return {
+    text,
+    language: j.language_code ?? null,
+    seconds,
+    languageProbability: typeof j.language_probability === 'number' ? j.language_probability : null,
+    meanLogprob: lps.length ? lps.reduce((a, b) => a + b, 0) / lps.length : null,
+  }
 }
 
 /** The whole spoken clip as bytes (mp3). */

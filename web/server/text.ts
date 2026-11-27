@@ -46,6 +46,25 @@ export function rulesSort(text: string): { kind: Kind; hits: number } | null {
   return best
 }
 
+/** When a transcript cannot be trusted: empty or nearly so, written mostly in a script none of Hindi, English or
+ *  Hinglish uses (Scribe wrote Hindi speech in noise as invented Urdu-script text), or Scribe itself unsure (mean word
+ *  log probability below -0.35: clear speech scored 0 to -0.10 across the hard set's noise clips, the invented
+ *  transcript about -0.55; or a language probability below 0.5). Returns the reason, or null when the words are usable. */
+export function unclearTranscript(h: { text: string; meanLogprob: number | null; languageProbability: number | null }): string | null {
+  const letters = h.text.match(/\p{L}/gu) ?? []
+  if (letters.length < 3) return h.text.trim() ? 'short' : 'empty'
+  const ours = h.text.match(/[\p{Script=Latin}\p{Script=Devanagari}]/gu) ?? []
+  if ((letters.length - ours.length) / letters.length > 0.3) return 'script'
+  if (h.meanLogprob !== null && h.meanLogprob < -0.35) return 'low_confidence'
+  if (h.languageProbability !== null && h.languageProbability < 0.5) return 'language'
+  return null
+}
+
+/** The reply to a voice note that could not be heard clearly: Hindi first, then English, since the language is unknown. */
+export const UNCLEAR_REPLY =
+  'हम ठीक से सुन नहीं पाए। कृपया फ़ोन के थोड़ा पास से फिर से बोलिए, या लिखकर भेजिए। ' +
+  "I couldn't hear that clearly. Please say it again, a little closer to the phone, or type it."
+
 /** The spend-cap notice (contract/README.md, Spend caps). */
 export const CAP_NOTICE = "Saathi has used today's demo budget, so this reply is short. Your report is on the map."
 const CAP_NOTICE_NO_PIN = "Saathi has used today's demo budget, so this reply is short. Please type your report, with a landmark nearby."
@@ -60,8 +79,18 @@ export function askPinText(lang: Lang): string {
   return 'Where is this? Share your location, or name a landmark nearby.'
 }
 
-/** A plain reply when the AI reply cannot run (an error or a refusal). Numbers come from code only. */
-export function templateReply(lang: Lang, o: { outcome: string; place?: string; count?: number; reason?: string }): string {
+/** A plain reply when the AI reply cannot run (an error or a refusal). Numbers come from code only. Saathi is
+ *  gender-neutral (DECISIONS 39): no Hindi or Hinglish line here gives Saathi a gendered first-person verb form. */
+export function templateReply(lang: Lang, o: { outcome: string; place?: string; count?: number; reason?: string; second?: string }): string {
+  const base = templateReplyBase(lang, o)
+  if (!o.second || (o.outcome !== 'merged' && o.outcome !== 'new_pin')) return base
+  // Only the first problem was filed: ask for the second as its own message, never as if both were on the map.
+  if (lang === 'hi') return `${base} कृपया ${o.second} के बारे में अलग संदेश भेजिए, ताकि उसका अपना पिन बने।`
+  if (lang === 'hinglish') return `${base} Kripya ${o.second} ke baare mein alag message bhejiye, taaki uska apna pin bane.`
+  return `${base} Please send the ${o.second} as a separate message, so it gets its own pin.`
+}
+
+function templateReplyBase(lang: Lang, o: { outcome: string; place?: string; count?: number; reason?: string }): string {
   const place = o.place ?? ''
   if (o.outcome === 'merged' && o.count) {
     if (lang === 'hi') return `धन्यवाद। ${place} पर अब ${o.count} लोगों ने यह बताया है, यह नक्शे पर है।`

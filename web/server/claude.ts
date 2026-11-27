@@ -41,6 +41,8 @@ const UnderstandSchema = z.object({
   intent: z.enum(['report', 'place_story', 'other']),
   publishable: z.boolean(),
   kind: z.enum(KINDS as [Kind, ...Kind[]]),
+  second_issue_kind: z.enum(['none', ...KINDS] as ['none', ...Kind[]]),
+  second_issue_words: z.string(),
   place_words: z.array(z.string()),
   lang: z.enum(['hi', 'en', 'hinglish']),
   urgency: z.enum(['low', 'normal', 'high']),
@@ -57,12 +59,14 @@ Fill every field:
 - is_report: true when the message reports a problem or a situation at a place in the city. False for a greeting, a question, thanks, small talk, or a message that only names a place (an answer to "where is this?").
 - intent: place_story when they ask to hear about a place, its story or its history ("Rajwada ke baare mein batao", "राजवाड़ा के बारे में बताइए", "Tell me about Rajwada"; is_report is then false, and place_words names the place); report when is_report is true; other otherwise. Never tell the story yourself: Saathi speaks a checked text for it.
 - publishable: false only for abuse, spam, or a message mostly about a private person (names, phone numbers, accusations against someone). An angry complaint about a public problem is publishable.
-- kind: garbage (waste, overflowing bins, dumping, dirty toilets' surroundings), safety (dark spots, broken streetlights, unsafe stretches, harassment risk), water (leaks, waterlogging, blocked drains, no water), road (potholes, broken or blocked roads), crowd (crowding, long queues, crush risk), event (something happening at an event), place (a facility problem at a place: toilets, parking, signs, access), other.
+- kind: garbage (waste, overflowing bins, dumping, dirty toilets' surroundings), safety (dark spots, broken streetlights, unsafe stretches, harassment risk), water (leaks, waterlogging, blocked drains, no water), road (potholes, broken or blocked roads), crowd (crowding, long queues, crush risk), event (something happening at an event), place (a facility problem at a place: toilets, parking, signs, access), other. When the message raises two different problems, kind is the first one mentioned.
+- second_issue_kind: when the message raises a second, different problem (another kind, or the same kind somewhere else), its kind; else none.
+- second_issue_words: that second problem in 2 to 5 words, in the citizen's language and script ("the dark road", "andhere wali sadak", "सड़क का गड्ढा"); empty when none.
 - place_words: each place or landmark named, once, as said; when it was said in Devanagari or in mixed scripts, add its plain English name after it, e.g. ["राजवाड़ा", "Rajwada", "parking वाली road", "parking road", "food court"]. Empty when no place is named. Never invent a place.
 - geocode_query: the most specific named place as one map search string in English letters, e.g. "Brilliant Convention Centre" or "56 Dukan". Empty when no place is named.
 - lang: hi when the message is mainly Hindi in Devanagari (English nouns mixed in are fine), hinglish when Hindi is written in Roman letters, en for English.
 - urgency: high when people are in danger now (open manhole, live wire, fire, crush risk), low for minor upkeep, else normal.
-- summary_en: one short line in English for the public map, at most 12 words, no names or personal details, e.g. "Bins overflowing near the food court".
+- summary_en: one short line in English for the public map, at most 12 words, no names or personal details, e.g. "Bins overflowing near the food court". About the first problem only, when there are two.
 - summary_hi: the same line in Hindi (Devanagari).
 - unpublishable_reason: when not publishable, one short polite English reason; else empty.`
 
@@ -73,7 +77,10 @@ export interface UnderstandResult {
 }
 
 /** The fields before the summaries, available while the stream is still running. */
-export type EarlyUnderstanding = Pick<Understanding, 'is_report' | 'intent' | 'publishable' | 'kind' | 'place_words' | 'lang' | 'urgency'>
+export type EarlyUnderstanding = Pick<
+  Understanding,
+  'is_report' | 'intent' | 'publishable' | 'kind' | 'second_issue_kind' | 'second_issue_words' | 'place_words' | 'lang' | 'urgency'
+>
 /** Everything but the Hindi summary and the refusal reason: enough to place, merge, store and show the pin. */
 export type CoreUnderstanding = EarlyUnderstanding & Pick<Understanding, 'summary_en' | 'geocode_query'>
 
@@ -164,11 +171,17 @@ export function understand(text: string, ctx: { sharedPin: boolean; pendingSumma
 
 // ---- reply ----
 
+/** Saathi is gender-neutral (DECISIONS 39): one rule for every prompt that writes what Saathi says. */
+const NEUTRAL_VOICE =
+  'Saathi is gender-neutral: in Hindi and Hinglish never give Saathi a gendered first-person verb form (no पाया/पाई, करता/करती हूँ, गया/गई हूँ, paaya/paayi, karta/karti hoon); use the plural हम forms (हम ठीक से सुन नहीं पाए, hum dekh rahe hain) or neutral constructions (दर्ज हो गई है, Maine ... daal diya hai).'
+
 const REPLY_SYSTEM = `You are Saathi, the voice assistant citizens of Indore use to report civic problems onto a shared live city map that officials also see. Write what Saathi says back, spoken aloud: exactly one short sentence of 12 to 18 words, warm and plain. The map card shows the details, so do not repeat them.
 - Answer in the citizen's language and script: Hindi in Devanagari when they used Hindi, Hinglish in Roman letters when they used Hinglish, English otherwise.
 - Use only the facts given. When the outcome is merged, say how many people have now reported it, using the count as given. Never promise a fix or a time.
 - No emojis, lists, markdown or quotation marks.
-- When the message was not a report, answer in that one sentence and invite them to report any problem in the city by voice or text.`
+- ${NEUTRAL_VOICE}
+- When the message was not a report, answer in that one sentence and invite them to report any problem in the city by voice or text.
+- When second_issue is given, only the first problem was filed: say plainly what was put on the map, then ask them to send the second problem as its own message so it gets its own pin (two short sentences are fine here). Never word it as if both were filed.`
 
 export interface ReplyFacts {
   citizen_said: string
@@ -182,6 +195,8 @@ export interface ReplyFacts {
   count?: number
   urgency?: Urgency
   reason?: string
+  /** A second, different problem in the same message: not filed; the reply asks for it as its own message. */
+  second_issue?: { kind: Kind; words: string }
 }
 
 export interface ReplyResult {
@@ -200,7 +215,7 @@ const VariantsSchema = z.object({ new_pin: z.string(), merged: z.string() })
 const VARIANTS_SYSTEM = `You are Saathi, the voice assistant citizens of Indore use to report civic problems onto a shared live city map that officials also see. A citizen's message is being placed on the map right now. Write Saathi's spoken reply in two versions, each exactly one short sentence of 12 to 18 words, warm and plain, in the citizen's language and script (Hindi in Devanagari when they used Hindi, Hinglish in Roman letters when they used Hinglish, English otherwise):
 - new_pin: this is the first report of this problem; it is now on the map.
 - merged: others already reported the same problem; it must contain the placeholder {count}, which code replaces with the number of people who have now reported it (this citizen included). Write {count} exactly like that, never a number.
-Never promise a fix or a time. No emojis, lists, markdown or quotation marks. Write both for any report about the city (problems, crowds, events, places, facilities, fares); set both to empty only for a question, a greeting or abuse.`
+Never promise a fix or a time. No emojis, lists, markdown or quotation marks. ${NEUTRAL_VOICE} Write both for any report about the city (problems, crowds, events, places, facilities, fares); set both to empty only for a question, a greeting or abuse.`
 
 export interface ReplyVariants {
   new_pin: string
@@ -229,8 +244,9 @@ export async function replyVariants(citizenSaid: string): Promise<ReplyVariants>
   if (res.stop_reason === 'refusal') throw new ClaudeStepError(`refusal (${res.stop_details?.category ?? 'no category'})`, res.usage)
   if (!res.parsed_output) throw new ClaudeStepError(`no parsed output (${res.stop_reason})`, res.usage)
   return {
-    new_pin: cleanReply(res.parsed_output.new_pin),
-    merged: cleanReply(res.parsed_output.merged),
+    // A variant that corrected itself is dropped (empty): the turn then writes a fresh reply.
+    new_pin: SELF_CORRECTION.test(res.parsed_output.new_pin) ? '' : cleanReply(res.parsed_output.new_pin),
+    merged: SELF_CORRECTION.test(res.parsed_output.merged) ? '' : cleanReply(res.parsed_output.merged),
     usage: res.usage,
     model: res.model,
     ms: Math.round(performance.now() - t0),
@@ -249,6 +265,17 @@ const cleanReply = (s: string) =>
 /** The first complete sentence of a streamed text: a terminator (. ! ? or the Devanagari danda) followed by a space,
  *  or a danda, ! or ? that ends the text so far (a full stop alone could still be a decimal point). */
 const FIRST_SENTENCE = /^([\s\S]*?[.!?।])\s|^([\s\S]*?[!?।])$/
+
+/** At low effort the model sometimes slips a Devanagari word into a Hinglish reply and then corrects itself inside the
+ *  reply ("usका … Wait, I need to keep script consistent in Roman letters. …"). Such a reply is never shown or spoken. */
+const SELF_CORRECTION = /\b(correction|corrected|let me fix|rewritten)\s*:|\bwait,|\bi need to\b|\bi should\b|\broman letters\b|\bkeep (the )?script\b|\bdevanagari\b/i
+const DEVANAGARI_CHAR = /[ऀ-ॿ]/
+export const SELF_CORRECTION_ERROR = 'reply rejected: it corrected itself or mixed scripts'
+
+/** True when a finished reply must not be used (the caller falls back to the plain template). */
+function rejectReply(text: string, lang: Lang): boolean {
+  return SELF_CORRECTION.test(text) || (lang === 'hinglish' && DEVANAGARI_CHAR.test(text))
+}
 
 /** The first sentence of a finished line (the whole line when it has one). One clip per turn speaks only this. */
 export function firstSentenceOf(line: string): string {
@@ -289,7 +316,8 @@ export async function reply(facts: ReplyFacts, onFirstSentence?: (sentence: stri
     const { r, w } = await Promise.any([a, b])
     return { ...r, hedged: w === 'b', both_billed: hedgeStarted }
   } catch (e) {
-    throw e instanceof AggregateError ? e.errors[0] : e
+    // Prefer the model's own failure (a refusal, a self-correction) over the other request's abort.
+    throw e instanceof AggregateError ? (e.errors.find((x) => x instanceof ClaudeStepError) ?? e.errors[0]) : e
   } finally {
     clearTimeout(timer)
   }
@@ -315,13 +343,17 @@ async function replyOnce(facts: ReplyFacts, signal: AbortSignal, onFirst: (sente
     const s = m ? cleanReply(m[1] ?? m[2] ?? '') : ''
     if (s) {
       fired = true
-      onFirst(s)
+      // A first sentence that will be rejected starts no voice (the template's voice starts instead).
+      if (!rejectReply(s, facts.lang)) onFirst(s)
     }
   })
   const res = await stream.finalMessage()
   if (res.stop_reason === 'refusal') throw new ClaudeStepError(`refusal (${res.stop_details?.category ?? 'no category'})`, res.usage)
   const text = cleanReply(res.content.map((b) => (b.type === 'text' ? b.text : '')).join(''))
   if (!text) throw new ClaudeStepError(`empty reply (${res.stop_reason})`, res.usage)
+  // A reply that corrected itself, or a Hinglish reply with Devanagari in it, is never spoken: the caller falls back
+  // to the plain template.
+  if (rejectReply(text, facts.lang)) throw new ClaudeStepError(SELF_CORRECTION_ERROR, res.usage)
   if (!fired) {
     fired = true
     onFirst(text)

@@ -17,7 +17,7 @@ import type {
   TurnEvent,
   Urgency,
 } from '../../shared/types.js'
-import { CLAUDE_MODEL, ClaudeStepError, firstSentenceOf, reply as claudeReply, replyVariants, understand, type EarlyUnderstanding, type ReplyFacts, type ReplyVariants, type Understanding } from '../claude.js'
+import { CLAUDE_MODEL, ClaudeStepError, firstSentenceOf, reply as claudeReply, replyVariants, SELF_CORRECTION_ERROR, understand, type EarlyUnderstanding, type ReplyFacts, type ReplyVariants, type Understanding } from '../claude.js'
 import { PLACES, VOICE } from '../content.js'
 import { ElevenCapError, STT_MODEL, stt, tts } from '../eleven.js'
 import { findMerge, haversineM, joinPin, toPublic } from '../merge.js'
@@ -25,7 +25,7 @@ import { fromList, geocode, matchList, type Placed } from '../places.js'
 import { casModify, deleteKeys, getMany, listPrefix, upsertMany } from '../sharedState.js'
 import { appendThread } from '../thread.js'
 import { claudeCost, peekSpend, readSpendCached, scribeCost, SpendLedger, TOUR_TURNS_PER_DAY, ttsCost, ZERO_SPEND, type Provider } from '../spend.js'
-import { askPinText, capNotice, guessLang, plainSummary, rulesSort, scrub, templateReply, TOUR_LIMIT_NOTICE } from '../text.js'
+import { askPinText, capNotice, guessLang, plainSummary, rulesSort, scrub, templateReply, TOUR_LIMIT_NOTICE, UNCLEAR_REPLY, unclearTranscript } from '../text.js'
 import { errText, istDate, newId } from '../util.js'
 
 export interface TurnInput {
@@ -249,21 +249,42 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           text = h.text
           sttLanguage = h.language
           const ms = Math.round(performance.now() - t)
-          step({ step: 'transcribe', model: STT_MODEL, ms, ok: true, detail: { lang: h.language, seconds: Math.round(h.seconds * 10) / 10 } })
+          // A transcript that cannot be trusted (noise heard as words, the wrong script, Scribe unsure) is not understood
+          // at all: the citizen is asked to say it again, rather than told it is not a complaint.
+          const unclear = unclearTranscript(h)
+          step({
+            step: 'transcribe',
+            model: STT_MODEL,
+            ms,
+            ok: true,
+            detail: {
+              lang: h.language,
+              seconds: Math.round(h.seconds * 10) / 10,
+              language_probability: h.languageProbability === null ? null : Math.round(h.languageProbability * 100) / 100,
+              mean_logprob: h.meanLogprob === null ? null : Math.round(h.meanLogprob * 1000) / 1000,
+              ...(unclear ? { unclear: true, unclear_reason: unclear } : {}),
+            },
+          })
           emit({ type: 'heard', text, lang: guessLang(text, sttLanguage), ms: since() })
+          if (unclear) {
+            if (text) threadAdd.push({ id: newId('m'), at: now, from: 'citizen', text: scrub(text).text, kind: 'heard' })
+            text = ''
+          }
         } catch (e) {
           if (e instanceof ElevenCapError) capped.add('elevenlabs')
           step({ step: 'transcribe', model: STT_MODEL, ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120) } })
         }
       }
       if (!text) {
-        // Nothing heard: at a cap ask them to type; otherwise ask them to try again.
-        const lang: Lang = 'en'
-        if (capMode()) threadAdd.push(emitCap(false, lang))
+        // Nothing usable heard: at a cap ask them to type; otherwise ask them to say it again, closer, or type it.
+        await spendP
+        checkCaps()
+        if (capMode()) threadAdd.push(emitCap(false, 'en'))
         else {
-          const msg = saathiMsg('I could not hear any words. Please try again, or type your message.', lang, 'reply')
+          const msg = saathiMsg(UNCLEAR_REPLY, 'hi', 'reply')
           emit({ type: 'reply', message: msg })
           threadAdd.push(msg)
+          await speak(msg)
         }
         return await finish()
       }
@@ -367,6 +388,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
               place_words: u.place_words.join(', '),
               lang: u.lang,
               urgency: u.urgency,
+              ...(u.second_issue_kind !== 'none' ? { second_issue: true, second_kind: u.second_issue_kind, second_words: u.second_issue_words } : {}),
               ...(u.intent === 'place_story' ? { place_id: matchList(u.place_words, text)?.place.id ?? null } : {}),
             },
           }
@@ -435,6 +457,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           place_name: placed.place_name,
           count: m ? m.pin.count + 1 : 1,
           urgency: e.urgency,
+          ...secondIssue(e),
         }
         const reply = replyFor(facts, e.lang, m ? m.pin.id : newPinId)
         background.push(reply)
@@ -478,7 +501,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
      *  the variants are not in after a short wait, a reply written now from the facts races them and the first line
      *  wins; when they come back empty or do not fit, the fresh reply is used. */
     async function replyFor(facts: ReplyFacts, lang: Lang, pin_id: string): Promise<ReplyOut> {
-      if (!variantsP || facts.after_location || (facts.outcome !== 'new_pin' && facts.outcome !== 'merged')) return makeReply(facts, lang, pin_id)
+      if (!variantsP || facts.after_location || facts.second_issue || (facts.outcome !== 'new_pin' && facts.outcome !== 'merged')) return makeReply(facts, lang, pin_id)
       const fromVariants: Promise<ReplyOut | null> = variantsP.then((v) => {
         if (!v) return null
         const line = facts.outcome === 'merged' ? (v.merged.includes('{count}') && facts.count ? v.merged.replaceAll('{count}', String(facts.count)) : '') : v.new_pin
@@ -503,7 +526,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       const t = performance.now()
       const id = newId('m')
       const msgOf = (line: string): ChatMessage => ({ ...saathiMsg(line, lang, 'reply', pin_id), id })
-      const template = () => templateReply(lang, { outcome: facts.outcome, place: facts.place_name, count: facts.count, reason: facts.reason })
+      const template = () =>
+        templateReply(lang, { outcome: facts.outcome, place: facts.place_name, count: facts.count, reason: facts.reason, second: facts.second_issue?.words })
       const voice: { p: Promise<VoiceOut> | null } = { p: null }
       if (ledger.blocked('anthropic', 0.01)) {
         capped.add('anthropic')
@@ -511,9 +535,11 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       }
       try {
         const r = await claudeReply(facts, (sentence) => {
-          voice.p = startVoice(sentence)
+          if (!facts.second_issue) voice.p = startVoice(sentence)
         })
         ledger.add('anthropic', claudeCost(r.usage) * (r.both_billed ? 2 : 1))
+        // The ask for the second problem is the reply's second sentence, so that reply is spoken whole.
+        if (facts.second_issue) voice.p = startVoice(r.text)
         return {
           msg: msgOf(r.text),
           voice: voice.p,
@@ -522,9 +548,11 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       } catch (e) {
         if (e instanceof ClaudeStepError && e.usage) ledger.add('anthropic', claudeCost(e.usage))
         const line = template()
+        // A self-correcting reply may already have started its voice on a flawed first sentence: speak the template.
+        const restart = errText(e).includes(SELF_CORRECTION_ERROR)
         return {
           msg: msgOf(line),
-          voice: voice.p ?? startVoice(line),
+          voice: restart || !voice.p ? startVoice(line) : voice.p,
           step: { step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120), template: true } },
         }
       }
@@ -710,6 +738,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         place_name: placed.place_name,
         count: pin.count,
         urgency: report.urgency,
+        ...(uu ? secondIssue(uu) : {}),
       }
       let replyP: Promise<ReplyOut> | null = null
       if (!capMode()) {
@@ -794,6 +823,8 @@ function rulesUnderstanding(text: string, sttLanguage: string | null): Understan
     is_report: !story && (!!s || !!listed),
     intent: story ? 'place_story' : s || listed ? 'report' : 'other',
     kind: s?.kind ?? 'other',
+    second_issue_kind: 'none',
+    second_issue_words: '',
     place_words: [],
     geocode_query: '',
     urgency: 'normal',
@@ -818,5 +849,19 @@ interface ReplyOut {
 }
 
 function sameFacts(a: ReplyFacts, b: ReplyFacts): boolean {
-  return a.outcome === b.outcome && a.kind === b.kind && a.place_name === b.place_name && a.count === b.count && a.lang === b.lang && a.urgency === b.urgency
+  return (
+    a.outcome === b.outcome &&
+    a.kind === b.kind &&
+    a.place_name === b.place_name &&
+    a.count === b.count &&
+    a.lang === b.lang &&
+    a.urgency === b.urgency &&
+    a.second_issue?.words === b.second_issue?.words
+  )
+}
+
+/** The second, different problem understand found in the message, as reply facts (not filed: the reply asks for it). */
+function secondIssue(e: Pick<Understanding, 'second_issue_kind' | 'second_issue_words'>): { second_issue?: { kind: Kind; words: string } } {
+  if (!e.second_issue_kind || e.second_issue_kind === 'none') return {}
+  return { second_issue: { kind: e.second_issue_kind, words: (e.second_issue_words || e.second_issue_kind).trim() } }
 }
