@@ -47,6 +47,8 @@ function repaint(l: LayerSpecification): LayerSpecification | null {
       paint['text-halo-color'] = M.land
       paint['text-halo-width'] = 1.4
       paint['text-halo-blur'] = 0.5
+      // The villages around the city would crowd the brand and the key at the city's overview: they come in closer.
+      if (id === 'label_village') return { ...l, paint, layout, minzoom: Math.max(l.minzoom ?? 0, 12.5) } as LayerSpecification
       break
     }
     case 'raster':

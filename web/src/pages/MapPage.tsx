@@ -1,4 +1,4 @@
-// `/` the live city map: MapLibre on OpenFreeMap's liberty style, tilted, raised buildings; pins from /api/map
+// `/` the live city map: MapLibre on OpenFreeMap's positron repainted at dusk (lib/duskMap.ts), tilted, raised buildings; pins from /api/map
 // (polled every 2 s while visible) by kind, merged counts, simulated pins hollow and labelled, a Rajwada-to-venue
 // fly-over, the QR code to the chat on a desktop and a Talk to Saathi button on a phone.
 // The map itself is <CityMap>, which the tour (/tour) embeds with its own room, pins and camera moves.
@@ -231,14 +231,27 @@ export function CityMap({
       if (!me && (e.marker.getOffset().x || e.marker.getOffset().y)) e.marker.setOffset([0, 0])
       e.inner.classList.toggle('grouped', crowded)
     }
-    // A live pin's caption (its name and count, to its left) shows only when no higher live pin's caption is in its way.
-    const caps: { x: number; y: number }[] = []
-    for (const e of shown) {
-      if (e.pin.simulated) continue
-      const me = at.get(e)!
-      const clash = caps.some((c) => Math.abs(c.x - me.x) < 230 && Math.abs(c.y - me.y) < 60)
+    captionsRef.current()
+  }
+
+  // A live pin's caption (its name and count, to its left) shows only when it runs into no other live pin and no
+  // higher live pin's caption. Measured on the page, after every camera move (and while one runs).
+  const captionsRef = useRef<() => void>(() => {})
+  captionsRef.current = () => {
+    const live = [...markers.current.values()].filter((e) => !e.pin.simulated && !e.el.classList.contains('is-off'))
+    if (!live.length) return
+    const prio = (e: Entry) => (e.pin.id === focusId ? 2000 : 0) + STATUS_RANK[e.pin.status] * 100 + Math.min(e.pin.count, 99)
+    live.sort((a, b) => prio(b) - prio(a))
+    const hit = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+    const drops = live.map((e) => e.inner.querySelector('.pin-dot')?.getBoundingClientRect()).filter((r): r is DOMRect => Boolean(r))
+    const kept: DOMRect[] = []
+    for (const e of live) {
+      e.inner.classList.remove('no-cap')
+      const cap = e.inner.querySelector('.pin-cap')?.getBoundingClientRect()
+      if (!cap) continue
+      const clash = kept.some((k) => hit(k, cap)) || drops.some((d) => hit(d, cap))
       e.inner.classList.toggle('no-cap', clash)
-      if (!clash) caps.push(me)
+      if (!clash) kept.push(cap)
     }
   }
 
@@ -265,6 +278,10 @@ export function CityMap({
     const far = () => boxRef.current?.parentElement?.classList.toggle('far', map.getZoom() < 13)
     map.on('load', far)
     map.on('moveend', () => { far(); spreadRef.current() })
+    let capFrame = 0
+    map.on('move', () => {
+      if (!capFrame) capFrame = requestAnimationFrame(() => { capFrame = 0; captionsRef.current() })
+    })
     mapRef.current = map
     // "Hear its story" buttons live in popups, which MapLibre puts inside the map's container.
     const box = boxRef.current!

@@ -66,7 +66,7 @@
 }
 .key { list-style: none; margin: 0; padding: 0; display: none; gap: 9px; font-size: 13.5px; color: var(--muted); }
 .key.open { display: grid; margin-top: 12px; }
-.key li { display: flex; align-items: center; gap: 12px; }
+.key li { display: flex; align-items: center; gap: 17px; }
 .kp {
   position: relative; width: 18px; height: 18px; border-radius: 50%; flex: none;
   background: var(--kind-garbage); box-shadow: 0 0 10px color-mix(in srgb, var(--kind-garbage) 70%, transparent);
@@ -129,7 +129,7 @@
 .pin.live.s-closed::before { opacity: 0.3; }
 /* Its name and count, set like the film's captions, to its left. */
 .pin-cap {
-  position: absolute; right: 30px; top: -36px; text-align: right; white-space: nowrap; pointer-events: none;
+  position: absolute; right: 44px; top: -36px; text-align: right; white-space: nowrap; pointer-events: none;
   text-shadow: var(--shadow-caption);
 }
 .pin-cap b { display: block; font: 800 17px/1.15 var(--font-display); color: var(--fg); letter-spacing: -0.005em; }

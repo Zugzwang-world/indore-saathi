@@ -103,11 +103,17 @@
   --mono: var(--font-mono);
   color-scheme: light;
 }
+.explore { font-weight: 400; }
+.ex-phone { color: var(--ink); font-family: var(--font); font-weight: 400; }
+:is(.explore, .ex-phone) :is(h1, h2, h3, h4) { font-family: inherit; font-weight: 700; }
+:is(.explore, .ex-phone) .btn { font-family: var(--font); font-weight: 600; }
+:is(.explore, .ex-phone) .link { font-weight: 600; }
 .explore .phone {
   --line: var(--dusk-line); --muted: var(--dusk-muted); --accent: var(--dusk-accent); --accent-ink: var(--dusk-accent-ink);
   --link: var(--accent2);
-  color: var(--fg); font-family: var(--font-text); color-scheme: dark;
+  color: var(--fg); font-family: var(--font-text); font-weight: 500; color-scheme: dark;
 }
+.explore .phone .btn { font-family: var(--font-text); font-weight: 800; }
 
 /* ---- Base ---- */
 * { box-sizing: border-box; }

@@ -2,7 +2,7 @@ import type { Kind } from '../../shared/types'
 import { KIND_GLYPH, kindVar } from '../lib/look'
 import type { Source } from '../lib/api'
 
-/** Saathi's mark: स, the first letter of साथी, on the saffron disc. */
+/** Saathi's mark: स, the first letter of साथी, in the film's sand on a dusk tile. */
 export function Mark({ size = 36 }: { size?: number }) {
   return (
     <span className="mark" style={{ width: size, height: size, fontSize: size * 0.56 }} aria-hidden="true">

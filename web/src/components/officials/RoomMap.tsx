@@ -1,5 +1,5 @@
 // A small MapLibre map of one room's pins, for the officials' dashboard and the memory's replay (and the tour's
-// chapters 4 and 5, which embed those views). OpenFreeMap's liberty style from design/look.json; pins in kind colours,
+// chapters 4 and 5, which embed those views). OpenFreeMap at dusk (lib/duskMap.ts); pins in kind colours,
 // simulated pins hollow, the merged count in a white badge, the selected pin raised and ringed. Pins that would sit on
 // top of each other are spread onto rings around their spot, so a busy venue stays readable.
 import { useEffect, useRef, useState } from 'react'
