@@ -346,6 +346,8 @@ export default function TourPage() {
     const fresh = (p: PublicPin | undefined) => {
       const q = p && pins.find((x) => x.id === p.id)
       if (!p || !q || (q.count <= p.count && q.status === p.status)) return p
+      // A poll from just before the server's close must not reopen a pin the photo check closed (seen live).
+      if (p.status === 'closed' && q.status !== 'closed') return q.count > p.count ? { ...q, status: 'closed' as const } : p
       changed = true
       return q.count >= p.count ? q : { ...q, count: p.count }
     }
