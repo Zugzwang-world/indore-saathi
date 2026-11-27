@@ -2,15 +2,18 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 27 Nov 2026, 12:52 IST, B6 wave B: J3 done, J2 apply running
+Updated: 27 Nov 2026, 13:40 IST, B6 closed (look A merged); B7 City Ops runs in its own session
 
-## B6 polish round (27 Nov; docs/briefs/B6-polish-round.md)
+## B7 City Ops (its own session, branch `ops`)
 
-- The freeze is lifted for this round; it ends with a full gate 3 and the tag `polish-freeze`. Previews keep their own spend ledger, so testing never touches the live app's cap (DECISIONS 83).
-- **Done and merged:** J1 (the evaluator's read: README 7.7, form 6.5, deck 6.2, video 5.6 of 10; fixes merged: the fit in our own words, N of M on every percentage, a rollout plan, no placeholders in artefacts, form 1,007 and 1,007 characters, deck 3.45 MB; DECISIONS 86, 88), J4 (the Demo Day script, twenty judge questions, the one-page leave-behind; DECISIONS 87), J5 (screenshots out of git, CHECKLIST current; DECISIONS 84), J6 (the 3D flair round, after its B5 check; DECISIONS 85).
-- **J2:** look A is being applied across the app (UI lane, branch `ui-look-a`; DECISIONS 89, BRIEF 15). Three looks on a private board, https://claude.ai/artifact/LQCCrNJ1pEJ5HD8gGBM7aU: A "Dusk over Indore" (recommended: the opening film's look carried into the app), B "Civic daylight", C "Marigold bazaar". The founder picked A (13:10 IST); a reviewer checks the branch before merge.
-- **J3 done:** 64 hard cases (30 voice, synthetic), 56 of 64 before the fixes, 64 of 64 after (a regression check on a set the fixes were written for); fixes: one pin per turn with a clear ask for a second issue, a "couldn't hear clearly" reply for garbled audio, gender-neutral Hindi in every prompt, reply guards, three new places (DECISIONS 89 to 92); HARD_* keys in numbers.json, never pooled with the main set.
-- **Next:** J2 apply and its review, then wave C (gate 3, `polish-freeze`, J7 re-shoot of screenshots, deck and video with the new look and the 3D v2 opening).
+- The B7 lead builds on branch `ops`; the Coordinator stays off it. On its hand-back: a reviewer pass, merge, fold `docs/ops/DEMO-O.md` into DEMO.md and `docs/ops/LOG.md` into DECISIONS.md, the full gate on production, the tag `ops-freeze`, then NOW.md.
+- The production gate runs after 00:00 IST unless today's Anthropic spend leaves at least 1 USD of headroom (2.31 of 3 USD at 13:07 IST; DECISIONS 93).
+
+## B6 polish round (27 Nov; docs/briefs/B6-polish-round.md): closed
+
+- **Merged:** J1 (the evaluator's read and its first fixes; DECISIONS 86, 88), J2 (look A "Dusk over Indore", the founder's pick, across `/tour`, `/`, `/chat`, `/official`, `/memory`, `/how` and `/presenter`; DECISIONS 93, BRIEF 15), J3 (64 hard cases: 56 of 64 before the fixes, 64 of 64 after; DECISIONS 89 to 92), J4 (the Demo Day pack; DECISIONS 87), J5 (screenshots out of git, CHECKLIST current; DECISIONS 84), J6 (the 3D flair round; DECISIONS 85).
+- **Deferred by the founder** to a later deliverables pass: J1's further fixes, J4 and J7 (the README and deck screenshots, the deck PDF, the video and the leave-behind still show the old light look; the HARD line is not yet in the README or the deck).
+- The look's three choices are on a private board: https://claude.ai/artifact/LQCCrNJ1pEJ5HD8gGBM7aU.
 - **Founder asks today:** the name for the deck's team leader line.
 
 ## Morning summary
