@@ -5,7 +5,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import { z } from 'zod'
-import { KINDS, type Kind, type Lang, type Urgency } from '../shared/types.js'
+import { KINDS, SIGNALS, type Kind, type Lang, type Signal, type Urgency } from '../shared/types.js'
 
 export const CLAUDE_MODEL = 'claude-sonnet-5-5'
 const BETAS: Anthropic.Beta.AnthropicBeta[] = ['server-side-fallback-2026-07-01']
@@ -46,6 +46,7 @@ const UnderstandSchema = z.object({
   place_words: z.array(z.string()),
   lang: z.enum(['hi', 'en', 'hinglish']),
   urgency: z.enum(['low', 'normal', 'high']),
+  signals: z.array(z.enum(SIGNALS as [Signal, ...Signal[]])),
   summary_en: z.string(),
   geocode_query: z.string(),
   summary_hi: z.string(),
@@ -59,13 +60,14 @@ Fill every field:
 - is_report: true when the message reports a problem or a situation at a place in the city. False for a greeting, a question, thanks, small talk, or a message that only names a place (an answer to "where is this?").
 - intent: place_story when they ask to hear about a place, its story or its history ("Rajwada ke baare mein batao", "राजवाड़ा के बारे में बताइए", "Tell me about Rajwada"; is_report is then false, and place_words names the place); report when is_report is true; other otherwise. Never tell the story yourself: Saathi speaks a checked text for it.
 - publishable: false only for abuse, spam, or a message mostly about a private person (names, phone numbers, accusations against someone). An angry complaint about a public problem is publishable.
-- kind: garbage (waste, overflowing bins, dumping, dirty toilets' surroundings), safety (dark spots, broken streetlights, unsafe stretches, harassment risk), water (leaks, waterlogging, blocked drains, no water), road (potholes, broken or blocked roads), crowd (crowding, long queues, crush risk), event (something happening at an event), place (a facility problem at a place: toilets, parking, signs, access), other. When the message raises two different problems, kind is the first one mentioned.
+- kind: garbage (waste, overflowing bins, dumping, dirty toilets' surroundings), safety (dark spots, broken streetlights, unsafe stretches, harassment risk, places unsafe for women or girls), water (leaks, waterlogging, blocked drains, no water), road (potholes, broken or blocked roads), crowd (crowding, long queues, crush risk), event (something happening at an event), place (a facility problem at a place: toilets, parking, signs, access), emergency (someone is hurt or in danger right now and needs help: an accident with someone injured, a fire, a medical emergency such as a person who collapsed, is unconscious, bleeding or not breathing), other. A crash or collision where no one is hurt stays road; smoke from burning garbage with no fire spreading stays garbage. When the message raises two different problems, kind is the first one mentioned.
 - second_issue_kind: when the message raises a second, different problem (another kind, or the same kind somewhere else), its kind; else none.
 - second_issue_words: that second problem in 2 to 5 words, in the citizen's language and script ("the dark road", "andhere wali sadak", "सड़क का गड्ढा"); empty when none.
 - place_words: each place or landmark named, once, as said; when it was said in Devanagari or in mixed scripts, add its plain English name after it, e.g. ["राजवाड़ा", "Rajwada", "parking वाली road", "parking road", "food court"]. Empty when no place is named. Never invent a place.
 - geocode_query: the most specific named place as one map search string in English letters, e.g. "Brilliant Convention Centre" or "56 Dukan". Empty when no place is named.
 - lang: hi when the message is mainly Hindi in Devanagari (English nouns mixed in are fine), hinglish when Hindi is written in Roman letters, en for English.
-- urgency: high when people are in danger now (open manhole, live wire, fire, crush risk), low for minor upkeep, else normal.
+- urgency: high when people are in danger now (open manhole, live wire, fire, crush risk), low for minor upkeep, else normal. An emergency is always high.
+- signals: every one that applies, else an empty list: women_safety (harassment, eve teasing, women or girls unsafe, a woman or girl alone at night, "ladkiyon ke liye", "महिलाओं के लिए"), dark_spot (no streetlights, a dark stretch), congestion (traffic jam, vehicles stuck), blocked_road (a road or way blocked), venue_crowd (crowding at a venue's gate, entry or queue), medical (someone collapsed, unconscious, bleeding, not breathing, needs an ambulance), fire (fire or spreading smoke), accident (a collision or crash).
 - summary_en: one short line in English for the public map, at most 12 words, no names or personal details, e.g. "Bins overflowing near the food court". About the first problem only, when there are two.
 - summary_hi: the same line in Hindi (Devanagari).
 - unpublishable_reason: when not publishable, one short polite English reason; else empty.`
@@ -79,7 +81,7 @@ export interface UnderstandResult {
 /** The fields before the summaries, available while the stream is still running. */
 export type EarlyUnderstanding = Pick<
   Understanding,
-  'is_report' | 'intent' | 'publishable' | 'kind' | 'second_issue_kind' | 'second_issue_words' | 'place_words' | 'lang' | 'urgency'
+  'is_report' | 'intent' | 'publishable' | 'kind' | 'second_issue_kind' | 'second_issue_words' | 'place_words' | 'lang' | 'urgency' | 'signals'
 >
 /** Everything but the Hindi summary and the refusal reason: enough to place, merge, store and show the pin. */
 export type CoreUnderstanding = EarlyUnderstanding & Pick<Understanding, 'summary_en' | 'geocode_query'>
