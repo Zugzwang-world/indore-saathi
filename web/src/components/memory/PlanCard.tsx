@@ -6,7 +6,7 @@ import type { CityEvent, Plan, PlanItem } from '../../../shared/types'
 import { acceptPlan } from '../../lib/memory'
 import type { Source } from '../../lib/api'
 import { istDate, istWhen } from '../../lib/officials'
-import { fmtMs, KIND_COLOR } from '../../lib/look'
+import { fmtMs, kindVar } from '../../lib/look'
 import { placeById } from '../../lib/content'
 import { Icon } from '../bits'
 import './memory.css'
@@ -79,7 +79,7 @@ export function PlanCard({ plan, next, past, pastReports, source, readOnly, comp
           <span className="plan-fold-title">Plan for {cleanName(next.name)}</span>
           <span className="plan-fold-nums">
             {plan.items.map((it, i) => (
-              <span key={i} style={{ ['--k' as string]: it.kind ? KIND_COLOR[it.kind] : 'var(--ink)' }}><b>{it.number}</b> {it.unit}</span>
+              <span key={i} style={{ ['--k' as string]: it.kind ? kindVar(it.kind) : 'var(--fg)' }}><b>{it.number}</b> {it.unit}</span>
             ))}
           </span>
         </button>
@@ -102,7 +102,7 @@ export function PlanCard({ plan, next, past, pastReports, source, readOnly, comp
         {plan.items.map((it, i) => {
           const b = basisOf(it)
           return (
-            <li key={i} className="plan-item" style={{ ['--k' as string]: it.kind ? KIND_COLOR[it.kind] : 'var(--ink)' }}>
+            <li key={i} className="plan-item" style={{ ['--k' as string]: it.kind ? kindVar(it.kind) : 'var(--fg)' }}>
               <span className="plan-num" aria-hidden="true">{it.number}</span>
               <div className="plan-body">
                 <p className="plan-line"><span className="sr-only">{it.number} </span>{lineOf(it)}</p>

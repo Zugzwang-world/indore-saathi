@@ -1,5 +1,5 @@
-// One turn's trace as a timeline: each step's bar starts where the previous one ended, AI steps in saffron and code
-// steps in ink, with the two moments that matter marked across it: the pin on the map and the first spoken word.
+// One turn's trace as a timeline: each step's bar starts where the previous one ended, AI steps in sand and code
+// steps in mauve, with the two moments that matter marked across it: the pin on the map and the first spoken word.
 import type { TraceStep } from '../../shared/types'
 import { fmtMs, STEP_NAME } from '../lib/look'
 import type { StoredTurn } from '../lib/store'

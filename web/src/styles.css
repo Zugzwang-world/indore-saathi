@@ -1,52 +1,153 @@
-/* Tokens from design/look.json. Kind colours also live in src/lib/look.ts. */
+/* The look: "Dusk over Indore" (design/look.json, picked 27 Nov). The live app wears the opening film's dusk: violet-ink
+   city, mauve haze, amber light. Amber is light: only a live pin, its count and a screen's one primary action carry it.
+   The block between look:begin and look:end is generated; the app tokens under it are derived by hand. */
+
+/* look:begin, generated from design/look.json by web/src/lib/look-sync.mjs: edit look.json, then run it */
 :root {
-  --ink: #1d2433;
-  --paper: #f7f4ee;
-  --card: #ffffff;
-  --line: #e4ded3;
-  --muted: #6b7280;
-  --accent: #e8772e;
-  --accent-ink: #ffffff;
-  --accent-deep: #b0531a; /* the accent darkened for text on paper (4.6:1) */
-  --accent-soft: #fbe3d1;
-  --ok: #2f855a;
-  --chat-citizen: #fde7d6;
-  --chat-saathi: #ffffff;
-  --chat-official: #e6f0ff;
-  --r-card: 14px;
-  --r-bubble: 18px;
-  --font: 'Noto Sans', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-hi: 'Noto Sans Devanagari', 'Noto Sans', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
-  --shadow: 0 1px 2px rgba(29, 36, 51, 0.06), 0 8px 24px rgba(29, 36, 51, 0.08);
-  color-scheme: light;
+  --bg: #17112A;
+  --surface: #241B3B;
+  --glass: rgba(28, 20, 48, 0.76);
+  --fg: #FFF3E6;
+  --muted: #CDBFD3;
+  --line: rgba(255, 236, 220, 0.14);
+  --haze: #8E7394;
+  --ring: #C9AEDC;
+  --accent: #FFB547;
+  --accent-ink: #2A1704;
+  --accent2: #E8C7A0;
+  --chat-bg: #1B1430;
+  --bubble-citizen: #4A3968;
+  --bubble-saathi: #2A2142;
+  --bezel: #0D0919;
+  --kind-garbage: #FFB547;
+  --kind-safety: #FF7B8C;
+  --kind-water: #5EC4F2;
+  --kind-road: #A9B6CC;
+  --kind-crowd: #B89CFF;
+  --kind-event: #F58BD0;
+  --kind-place: #7ED8B2;
+  --map-land: #1D1633;
+  --map-land2: #211938;
+  --map-water: #110C21;
+  --map-park: #1F1B37;
+  --map-building: #2A2142;
+  --map-minor: #35294E;
+  --map-major: #5E4870;
+  --map-lit: #7E5F78;
+  --map-rail: #3B3054;
+  --map-label: #B4A3C4;
+  --map-label-dim: #7A6A92;
+  --font-display: "Nunito", "Noto Sans Devanagari", ui-rounded, system-ui, sans-serif;
+  --font-text: "Nunito", "Noto Sans Devanagari", ui-rounded, system-ui, sans-serif;
+  --font-hi: "Noto Sans Devanagari", "Nunito", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --type-display: 46px/1.06;
+  --type-h2: 19px/1.2;
+  --type-body: 18px/1.5;
+  --type-chat: 15px/1.55;
+  --type-meta: 13px/1.45;
+  --type-tiny: 11px/1.25;
+  --radius-card: 26px;
+  --radius-button: 999px;
+  --radius-bubble: 18px;
+  --radius-phone: 48px;
+  --radius-chip: 14px;
+  --space-unit: 8px;
+  --space-page: 48px;
+  --space-gap: 20px;
+  --shadow-card: 0 30px 80px rgba(6, 3, 18, 0.62);
+  --shadow-glow: 0 0 34px rgba(255, 181, 71, 0.75);
+  --shadow-caption: 0 2px 14px rgba(10, 6, 22, 0.9);
+  --motion-ease: cubic-bezier(.2,.7,.2,1);
+  --motion-fast: 180ms;
+  --motion-slow: 600ms;
+  --motion-drop: 720ms;
+  --motion-pulse: 2.6s;
+}
+/* look:end */
+
+/* ---- App tokens: what the look leaves to the app, built from its tokens where it can ---- */
+:root {
+  color-scheme: dark;
+  --kind-other: var(--muted);
+  --surface-2: color-mix(in srgb, var(--surface) 72%, var(--bubble-citizen));
+  --surface-glass: color-mix(in srgb, var(--surface) 94%, transparent); /* a panel over the map: never fully opaque */
+  --field: var(--bubble-saathi);
+  --line-strong: color-mix(in srgb, var(--fg) 26%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --link: var(--accent2);
+  /* The city's side (officials, the plan): a cool periwinkle against the citizens' warm light. */
+  --off: #9cb4ff;
+  --off-ink: #10142a;
+  --off-soft: color-mix(in srgb, var(--off) 15%, transparent);
+  /* Closed and fixed. */
+  --ok: #86dfa6;
+  --ok-ink: #0f2a1b;
+  --ok-soft: color-mix(in srgb, var(--ok) 15%, transparent);
+  --danger: #ff98a4;
+  --danger-soft: color-mix(in srgb, var(--kind-safety) 15%, transparent);
+  --scrim: color-mix(in srgb, var(--bezel) 74%, transparent);
+  --mark-bg: linear-gradient(160deg, color-mix(in srgb, var(--ring) 44%, var(--surface)), var(--surface));
+  --pin-ink: var(--bg); /* a glyph on a filled kind colour */
+  /* Smaller shadows in the look's shadow ink (shadow.card's colour). */
+  --shadow-lift: 0 10px 26px rgba(6, 3, 18, 0.5);
+  --shadow-pin: 0 2px 6px rgba(6, 3, 18, 0.5);
+  --shadow-bar: 0 10px 30px -14px rgba(6, 3, 18, 0.75);
+  /* The dusk values, kept under their own names for a light page that embeds the dusk chat (/explore). */
+  --dusk-line: var(--line); --dusk-muted: var(--muted); --dusk-accent: var(--accent); --dusk-accent-ink: var(--accent-ink);
 }
 
+/* /explore keeps its own light look (out of this round's scope): its old tokens, scoped to it. Its Saathi chat is the
+   same dusk phone as everywhere else. */
+.explore, .ex-phone {
+  --ink: #1d2433; --paper: #f7f4ee; --card: #ffffff; --line: #e4ded3; --muted: #6b7280;
+  --accent: #e8772e; --accent-ink: #ffffff; --accent-deep: #b0531a; --link: #b0531a;
+  --r-card: 14px; --shadow: 0 1px 2px rgba(29, 36, 51, 0.06), 0 8px 24px rgba(29, 36, 51, 0.08);
+  --font: 'Noto Sans', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: var(--font-mono);
+  color-scheme: light;
+}
+.explore { font-weight: 400; }
+.ex-phone { color: var(--ink); font-family: var(--font); font-weight: 400; }
+:is(.explore, .ex-phone) :is(h1, h2, h3, h4) { font-family: inherit; font-weight: 700; }
+:is(.explore, .ex-phone) .btn { font-family: var(--font); font-weight: 600; }
+:is(.explore, .ex-phone) .link { font-weight: 600; }
+.explore .phone {
+  --line: var(--dusk-line); --muted: var(--dusk-muted); --accent: var(--dusk-accent); --accent-ink: var(--dusk-accent-ink);
+  --link: var(--accent2);
+  color: var(--fg); font-family: var(--font-text); font-weight: 500; color-scheme: dark;
+}
+.explore .phone .btn { font-family: var(--font-text); font-weight: 800; }
+
+/* ---- Base ---- */
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: 16px;
-  line-height: 1.5;
+  background: var(--bg);
+  color: var(--fg);
+  font: 500 16px/1.5 var(--font-text);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 [lang='hi'] { font-family: var(--font-hi); }
 h1, h2, h3, h4, p { margin: 0; }
-code { font-family: var(--mono); font-size: 0.86em; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 800; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
 button { font: inherit; color: inherit; }
-a { color: var(--accent-deep); }
-:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+a { color: var(--link); }
+::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); color: var(--fg); }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+input::placeholder { color: var(--muted); opacity: 1; }
 
+/* Saathi's mark: स on a dusk tile, its letter in the film's sand. */
 .mark {
   display: inline-grid;
   place-items: center;
   flex: none;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-ink);
+  border-radius: 30%;
+  background: var(--mark-bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--accent2);
   font-family: var(--font-hi);
   font-weight: 700;
   line-height: 1;
@@ -59,44 +160,116 @@ a { color: var(--accent-deep); }
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
+  padding: 0 20px;
+  border-radius: var(--radius-button);
   border: 1.5px solid transparent;
-  font-weight: 600;
-  font-size: 15px;
+  font: 800 15px/1.1 var(--font-text);
+  letter-spacing: 0.005em;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease;
+  transition: background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
 }
-.btn:active { transform: scale(0.98); }
-.btn.primary { background: var(--accent); color: var(--accent-ink); }
-.btn.primary:hover { background: #d9691f; }
-.btn.ghost { background: var(--card); border-color: var(--line); color: var(--ink); }
-.btn.ghost:hover { border-color: #cfc6b6; }
-.btn.big { min-height: 54px; font-size: 17px; font-weight: 700; padding: 0 26px; }
-.btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+.btn:active { transform: scale(0.97); }
+.btn.primary {
+  background: var(--accent); color: var(--accent-ink);
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.btn.primary:hover { background: color-mix(in srgb, var(--accent) 84%, var(--fg)); }
+.btn.ghost { background: transparent; border-color: color-mix(in srgb, var(--fg) 30%, transparent); color: var(--fg); }
+.btn.ghost:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); border-color: color-mix(in srgb, var(--fg) 46%, transparent); }
+.btn.big { min-height: 54px; font-size: 17px; padding: 0 28px; }
+.btn:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: none; }
 
-.link { color: var(--accent-deep); font-weight: 600; text-underline-offset: 3px; }
+.link {
+  color: var(--link); font-weight: 700; text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent); text-underline-offset: 4px;
+}
+.link:hover { text-decoration-color: var(--link); }
 
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
 
-.qr { background: #fff; border-radius: 10px; padding: 6px; flex: none; }
+/* A QR code stays dark on white, so a phone reads it in any light. */
+.qr { background: #fff; border-radius: 12px; padding: 6px; flex: none; box-shadow: 0 0 0 1px var(--line); }
 .qr svg { display: block; width: 100%; height: 100%; }
 
 .source-note {
   margin-top: 10px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
-  border-left: 3px solid var(--line);
-  padding-left: 8px;
+  border-left: 3px solid var(--line-strong);
+  padding-left: 9px;
 }
 
-.page-loading { min-height: 100dvh; display: grid; place-items: center; color: var(--muted); font-size: 15px; }
+/* The first paint while a page's code arrives: the mark breathing on the dusk. */
+.page-loading {
+  min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 14px;
+  color: var(--muted); font: 700 15px/1.4 var(--font-text);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--haze) 30%, var(--bg)), var(--bg) 46%);
+}
+.page-loading::before {
+  content: 'स'; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 30%;
+  background: var(--mark-bg); box-shadow: inset 0 0 0 1px var(--line); color: var(--accent2);
+  font: 700 28px/1 var(--font-hi); padding-bottom: 4px; box-sizing: border-box;
+  animation: breathe var(--motion-pulse) ease-in-out infinite;
+}
+@keyframes breathe { 50% { transform: scale(1.06); box-shadow: inset 0 0 0 1px var(--line), 0 0 28px color-mix(in srgb, var(--accent) 22%, transparent); } }
 
-.not-found { min-height: 100dvh; display: grid; place-content: center; gap: 14px; padding: 24px; text-align: center; }
-.not-found h1 { font-size: 24px; }
+/* Something on its way: a small light breathing before the words. */
+.wait { color: var(--muted); }
+.wait::before {
+  content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; vertical-align: 1px;
+  background: var(--accent2); animation: wait-dot 1.2s ease-in-out infinite;
+}
+@keyframes wait-dot { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
+
+.not-found { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+.not-found h1 { font-size: 28px; }
+.not-found p { color: var(--muted); }
 .not-found nav { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+/* ---- Both maps (lib/duskMap.ts): the dusk before the tiles arrive, the haze over the land and under the pins ---- */
+.map-canvas, .rm-map { background: var(--map-land); }
+.map-haze { position: absolute; inset: 0; pointer-events: none; }
+.map-haze.city {
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--haze) 72%, transparent) 0%,
+      color-mix(in srgb, var(--haze) 30%, transparent) 13%,
+      color-mix(in srgb, var(--haze) 7%, transparent) 30%,
+      transparent 44%),
+    linear-gradient(0deg, color-mix(in srgb, var(--bezel) 62%, transparent) 0%, transparent 32%);
+}
+.map-haze.quiet {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--haze) 34%, transparent) 0%, transparent 26%),
+    linear-gradient(0deg, color-mix(in srgb, var(--bezel) 40%, transparent) 0%, transparent 22%);
+}
+/* MapLibre's own controls, at dusk. */
+.maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--bg) 72%, transparent) !important; color: var(--muted); font: 600 11px/1.35 var(--font-text);
+}
+.maplibregl-ctrl-attrib-inner, .maplibregl-ctrl-attrib a { color: var(--muted) !important; }
+.maplibregl-ctrl-attrib-button { filter: invert(0.85); }
+.maplibregl-ctrl-group { background: var(--surface-glass) !important; box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(6, 3, 18, 0.4) !important; }
+.maplibregl-ctrl-group button + button { border-top-color: var(--line) !important; }
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(0.92) sepia(0.2); }
+
+/* ---- Motion shared by both maps: a live pin drops in, its light ripples, a simulated ring settles ---- */
+@keyframes pin-drop {
+  0% { transform: translateY(-46px); opacity: 0; }
+  55% { transform: translateY(4px); opacity: 1; }
+  75% { transform: translateY(-3px); }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes pin-ripple {
+  0% { transform: scaleY(0.6) scale(0.4); opacity: 0.9; }
+  100% { transform: scaleY(0.6) scale(3.2); opacity: 0; }
+}
+@keyframes pin-settle { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes count-pop { 0% { transform: scale(1.5); } 100% { transform: scale(1); } }
+@keyframes ring-burst { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(2.8); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }

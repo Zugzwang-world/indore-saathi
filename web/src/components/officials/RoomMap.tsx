@@ -1,5 +1,5 @@
 // A small MapLibre map of one room's pins, for the officials' dashboard and the memory's replay (and the tour's
-// chapters 4 and 5, which embed those views). OpenFreeMap's liberty style from design/look.json; pins in kind colours,
+// chapters 4 and 5, which embed those views). OpenFreeMap at dusk (lib/duskMap.ts); pins in kind colours,
 // simulated pins hollow, the merged count in a white badge, the selected pin raised and ringed. Pins that would sit on
 // top of each other are spread onto rings around their spot, so a busy venue stays readable.
 import { useEffect, useRef, useState } from 'react'
@@ -8,7 +8,8 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './roommap.css'
 import type { Kind, PinStatus } from '../../../shared/types'
-import { esc, glyphSvg, KIND_COLOR, KIND_NAME, MAP_STYLE, STATUS_NAME } from '../../lib/look'
+import { esc, glyphSvg, KIND_NAME, kindVar, MAP_STYLE, STATUS_NAME } from '../../lib/look'
+import { addHaze, duskStyle } from '../../lib/duskMap'
 
 setWorkerUrl(workerUrl)
 
@@ -57,7 +58,7 @@ const RANK = { open: 3, assigned: 2, closed: 1 } as const
 
 function paint(inner: HTMLDivElement, m: MapMark, grow: boolean) {
   inner.className = `rm-pin s-${m.status ?? 'open'}${m.simulated ? ' sim' : ' live'}`
-  inner.style.setProperty('--k', KIND_COLOR[m.kind])
+  inner.style.setProperty('--k', kindVar(m.kind))
   if (grow) inner.style.setProperty('--grow', String(1 + Math.min(Math.sqrt(Math.max(m.count - 1, 0)) / 5.5, 0.85)))
   const status = m.status ? `, ${STATUS_NAME[m.status]}` : ''
   inner.innerHTML =
@@ -128,23 +129,13 @@ export function RoomMap(props: Props) {
   // The map, once.
   useEffect(() => {
     const v = view ?? { center: [75.8822, 22.7628] as [number, number], zoom: 13 }
+    // The city at dusk (lib/duskMap.ts), with a quieter haze than the live map's: this one is a working tool.
     const map = new MlMap({
-      container: boxRef.current!, style: MAP_STYLE, center: v.center, zoom: v.zoom, pitch: v.pitch ?? 35,
+      container: boxRef.current!, style: MAP_STYLE, transformStyle: duskStyle, center: v.center, zoom: v.zoom, pitch: v.pitch ?? 35,
       bearing: v.bearing ?? 0, maxPitch: 70, attributionControl: { compact: true }, cooperativeGestures: false,
     })
+    addHaze(map, 'quiet')
     map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
-    map.on('style.load', () => {
-      try {
-        map.setLayerZoomRange('building-3d', 13, 24)
-        map.setPaintProperty('building-3d', 'fill-extrusion-color', [
-          'interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 0], 0, '#ece5d8', 30, '#e2d8c6', 80, '#d6c9b2',
-        ])
-        map.setPaintProperty('building-3d', 'fill-extrusion-opacity', 0.85)
-      } catch { /* the style changed its layer names: keep its own buildings */ }
-      for (const id of ['poi_r20', 'poi_r7', 'highway-shield-non-us', 'highway-shield-us-interstate', 'road_shield_us']) {
-        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none')
-      }
-    })
     map.on('load', () => { setReady(true); readyRef.current?.() })
     map.on('moveend', () => spread.current())
     map.on('zoomend', () => boxRef.current?.classList.toggle('far', map.getZoom() < 14))

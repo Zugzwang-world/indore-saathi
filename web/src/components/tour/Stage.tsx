@@ -30,10 +30,10 @@ export function StageBar({
   return (
     <div className="tour-stagewrap">
       <header className="stage-bar">
-        <Mark size={32} />
+        <Mark size={36} />
         <div className="sb-route">
+          <span className="tc-kicker">The judges’ tour · {at} of 6</span>
           <Route at={at} onJump={onJump} />
-          <span className="tc-step">Chapter {at} of 6</span>
         </div>
         <div className="sb-text">
           <h1 id="sb-title">{title}{hi && <span className="sb-hi" lang="hi">{hi}</span>}</h1>

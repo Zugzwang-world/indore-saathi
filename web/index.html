@@ -3,16 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f7f4ee" />
+    <meta name="theme-color" content="#17112A" />
+    <meta name="color-scheme" content="dark" />
     <meta name="description" content="Indore Saathi: tell the city what you see, by voice or text, in Hindi, English or Hinglish, and watch it land on a live, shared map." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <!-- The look's fonts (design/look.json fonts.import); Noto Sans only for /explore, which keeps its own look. -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
     <title>Indore Saathi</title>
-    <!-- Instant first paint before any JS: the page is never blank. -->
-    <style>html,body{margin:0;background:#f7f4ee;color:#1d2433;font-family:'Noto Sans',system-ui,sans-serif}</style>
+    <!-- Instant first paint before any JS: the page is never blank, and never white (look.json colors.bg and fg). -->
+    <style>html,body{margin:0;background:#17112A;color:#FFF3E6;font-family:Nunito,system-ui,sans-serif}</style>
   </head>
   <body>
     <div id="root"></div>

@@ -1,8 +1,8 @@
 import type { Kind } from '../../shared/types'
-import { KIND_COLOR, KIND_GLYPH } from '../lib/look'
+import { KIND_GLYPH, kindVar } from '../lib/look'
 import type { Source } from '../lib/api'
 
-/** Saathi's mark: स, the first letter of साथी, on the saffron disc. */
+/** Saathi's mark: स, the first letter of साथी, in the film's sand on a dusk tile. */
 export function Mark({ size = 36 }: { size?: number }) {
   return (
     <span className="mark" style={{ width: size, height: size, fontSize: size * 0.56 }} aria-hidden="true">
@@ -21,7 +21,7 @@ export function KindIcon({ kind, size = 16 }: { kind: Kind; size?: number }) {
 }
 
 export function KindSwatch({ kind }: { kind: Kind }) {
-  return <span className="swatch" style={{ background: KIND_COLOR[kind] }} aria-hidden="true" />
+  return <span className="swatch" style={{ background: kindVar(kind) }} aria-hidden="true" />
 }
 
 /** A quiet line that says when the page is showing sample data instead of the live API. */

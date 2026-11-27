@@ -1,12 +1,110 @@
-// Tokens from design/look.json (Coordinator), mirrored here because the UI bundle builds from web/ alone.
-// Colours that CSS needs are also custom properties in styles.css; keep the two in step with look.json.
+// The look's tokens (design/look.json, mirrored here because the UI bundle builds from web/ alone; the same tokens are
+// CSS custom properties in styles.css). Both mirrors are written by web/src/lib/look-sync.mjs: never edit them by hand.
 import type { Kind, PinStatus, StepName } from '../../shared/types'
 
-export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty'
-export const MAP_CENTER: [number, number] = [75.8577, 22.7196]
-export const MAP_ZOOM = 12.5
-export const MAP_PITCH = 50
+// look:begin, generated from design/look.json by web/src/lib/look-sync.mjs: edit look.json, then run it
+export const LOOK = {
+  name: "Dusk over Indore",
+  colors: {
+    bg: "#17112A",
+    surface: "#241B3B",
+    glass: "rgba(28, 20, 48, 0.76)",
+    fg: "#FFF3E6",
+    muted: "#CDBFD3",
+    line: "rgba(255, 236, 220, 0.14)",
+    haze: "#8E7394",
+    ring: "#C9AEDC",
+    accent: "#FFB547",
+    accentInk: "#2A1704",
+    accent2: "#E8C7A0",
+    chatBg: "#1B1430",
+    bubbleCitizen: "#4A3968",
+    bubbleSaathi: "#2A2142",
+    bezel: "#0D0919"
+  },
+  kind: {
+    garbage: "#FFB547",
+    safety: "#FF7B8C",
+    water: "#5EC4F2",
+    road: "#A9B6CC",
+    crowd: "#B89CFF",
+    event: "#F58BD0",
+    place: "#7ED8B2"
+  },
+  map: {
+    style: "https://tiles.openfreemap.org/styles/positron",
+    center: [
+      75.87,
+      22.7445
+    ],
+    zoom: 12.6,
+    zoomPhone: 11.8,
+    pitch: 45,
+    land: "#1D1633",
+    land2: "#211938",
+    water: "#110C21",
+    park: "#1F1B37",
+    building: "#2A2142",
+    minor: "#35294E",
+    major: "#5E4870",
+    lit: "#7E5F78",
+    rail: "#3B3054",
+    label: "#B4A3C4",
+    labelDim: "#7A6A92"
+  },
+  fonts: {
+    display: "Nunito",
+    text: "Nunito",
+    devanagari: "Noto Sans Devanagari",
+    mono: "ui-monospace",
+    import: "https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+  },
+  type: {
+    display: "46px/1.06",
+    h2: "19px/1.2",
+    body: "18px/1.5",
+    chat: "15px/1.55",
+    meta: "13px/1.45",
+    tiny: "11px/1.25"
+  },
+  radius: {
+    card: "26px",
+    button: "999px",
+    bubble: "18px",
+    phone: "48px",
+    chip: "14px"
+  },
+  space: {
+    unit: 8,
+    page: "48px",
+    gap: "20px"
+  },
+  shadow: {
+    card: "0 30px 80px rgba(6, 3, 18, 0.62)",
+    glow: "0 0 34px rgba(255, 181, 71, 0.75)",
+    caption: "0 2px 14px rgba(10, 6, 22, 0.9)"
+  },
+  motion: {
+    ease: "cubic-bezier(.2,.7,.2,1)",
+    fast: "180ms",
+    slow: "600ms",
+    drop: "720ms",
+    pulse: "2.6s"
+  }
+} as const
+// look:end
 
+export const MAP_STYLE: string = LOOK.map.style
+export const MAP_CENTER: [number, number] = [LOOK.map.center[0], LOOK.map.center[1]]
+export const MAP_ZOOM: number = LOOK.map.zoom
+export const MAP_PITCH: number = LOOK.map.pitch
+
+/** A kind's colour on the dusk, as hex (for canvas or the map's own paint). */
+export const KIND: Record<Kind, string> = { ...LOOK.kind, other: LOOK.colors.muted }
+/** A kind's colour as its token, for inline styles: `var(--kind-garbage)`. */
+export const kindVar = (k: Kind): string => `var(--kind-${k})`
+
+/** The old light palette, for light surfaces only: /explore's 3D labels (that page keeps its own look). */
 export const KIND_COLOR: Record<Kind, string> = {
   garbage: '#b7791f', safety: '#c53030', water: '#2b6cb0', road: '#6b4f3a',
   crowd: '#805ad5', event: '#d53f8c', place: '#2c7a7b', other: '#4a5568',
