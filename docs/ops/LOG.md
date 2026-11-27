@@ -4,7 +4,41 @@
 
 ## Summary
 
-(Written at hand-back.)
+**B7 City Ops is done on `ops` and gate O passes:** O1 to O7, then G1 to G3 and every existing DEMO.md line, at 1440x900 and 390x844, with voice, on the `ops` preview https://indore-saathi-git-ops-hrizzup.vercel.app. Report: docs/verify/gateO-20261128.md. Built from docs/briefs/B7-city-ops-agents.md. `ops` is at the commit that carries this summary; main is not touched.
+
+**What merged into `ops`**, each L after a reviewer's MERGE, with every reviewer follow-up merged after:
+- **The contract** (the lead): the `emergency` kind (officials-only), signals, agents, tasks, proposals, City Ops messages, the routes, `ChatMessage.actions`. Plus look A, and main twice.
+- **OPS-API:**
+  - signals and emergencies in the understand step;
+  - the fixed "call 112" reply with a tap-to-call button, no AI;
+  - routing in code;
+  - City Ops opening with the brief, plan card and two lessons in under 3 s, all counted in code;
+  - the chief (Sonnet 5.5, strict tools, the numbers check);
+  - the tap path and the state route.
+- **CREW-API:** the crew turn, the AI photo check (Sonnet 5.5 vision; nothing closes on an error), verify → close → "Fixed" to citizens, and the auto crew (demo and bench rooms only).
+- **OPS-UI:** /ops (phone chat, desktop phone frame beside the map), proposal and task cards, the map's task markers, the chat's Call 112 button.
+- **CREW-UI and tour:** /crew, tour chapters 4 (City Ops and the crew in the sandbox) and 5 (replay, then the chief's plan and lessons), the /presenter auto-crew toggle, and /official's tasks list and City Ops link.
+- **Data:** agents.json in English and Hindi, signal words, helplines 112 and 181 with official sources dated 27 Nov 2026, and the two crew sample photos.
+
+**Gate O results** (docs/verify/):
+- **Walk 1** (27 Nov, 15:00 to 15:20 IST): everything ran. It found the Call 112 button 25 px under the composer on a desktop, which is fixed. Its slow phone timings came from a network outage on this machine.
+- **Re-checks** (28 Nov, 00:15 and 00:30 IST): all pass.
+- **Line 14:** proven at the cap on the `ops` code with no paid call (gateO-20261128-cap-local.json).
+- **Hard cases:** h65 to h68 pass 4 of 4 (b7-hard-h65-h68-20261127.md).
+- **Three standing failures:** test-order artifacts, each with a passing re-check of the same line, explained in the report.
+- **Measured:** G1 first audio about 4.5 s, the brief in about 2.5 s, approve to the three acknowledgements 8 to 10 s, each photo verdict 4 to 8 s.
+
+**Spend:**
+- **Anthropic** (the previews' shared test ledger): about 1.30 USD on 27 Nov, at most, since B6's previews share it; 0.31 USD on 28 Nov for the re-checks. The production ledger was not touched.
+- **ElevenLabs:** about 0.28 USD.
+- **fal:** 0.009 USD for one image, under the 20 USD cap the founder allowed on 27 Nov. Ledger 11.53 of 20.
+
+**Blocked:** nothing.
+
+**For the main Coordinator at the merge:**
+- Fold docs/ops/DEMO-O.md into DEMO.md. DEMO.md lines 5 to 7 describe tour chapter 4 as the old dashboard: they now live on /official itself, and the tour's chapter 4 is O7.
+- docs/DEMO-DAY.md's chapter 4 script needs rewriting for City Ops. /presenter gained step 3, "Auto crew (simulated)", and its later steps moved to 4 to 6.
+- Two small changes landed outside the lanes' own folders: the emergency colour in design/look.json (O-5), and the hard.py change (O-31).
 
 ## Calls
 
@@ -64,3 +98,4 @@
 - **O-31.** hard.py reads an emergency's pin from the officials' queue, since the turn sends no `pin` event for it. On the `ops` preview, h65 to h68 pass 4 of 4: emergency 3 of 3, women safety 1 of 1 (0.029 USD; docs/verify/b7-hard-h65-h68-20261127.md). They are not pooled with the HARD_* numbers.
 - **O-32** (14:42 IST). The founder allowed the 20 USD fal cap for the overflowing photo. Made in one call as an AI edit of `close-1.jpg`, so the pair shows the same spot and framing (blackforestlabs/flux-3/klein/edit-image, seed 11, 0.009 USD; fal ledger 11.53 of 20). Files: `crew-overflowing.jpg` (1280 px, 348 KB), and both server copies in crew-samples.json (1024 px, about 170 KB each). No people, no text. Documented in web/public/samples/README.md.
 - **O-33** (14:50 IST). crew-ui-fix merged (ec32e8d). The first live walk of tour chapters 2 to 5 on its preview passed on the second try (0.18 USD over both): the judge's report, City Ops' brief and plan, "Approve the plan, but make it 5 sweepers", the agents' acknowledgements, the overflowing photo rejected, the cleared photo verified, the judge's pin closed, "Fixed" with the photo in the judge's own chat (in Hindi, after a Hinglish report), and chapter 5's card "5, edited by the official, counted 4, verified and closed". The walk found two live bugs, both fixed in the lane: approving was enabled before the plan card was in, and a stale map poll briefly reopened the closed pin. The lead added two fixes (f91652d): a chief turn that lands while City Ops is still opening waits about 4 s for the plan card, and the tour opens City Ops at once, no longer asking the memory first (that call waited up to 8 s and paid for a second plan wording). Times in this log before O-33 were corrected from the commit times.
+- **O-34** (28 Nov, 00:40 IST). Gate O walked: the verifier's walk 1 on 27 Nov (15:00 to 15:20 IST), the lead's re-checks on 28 Nov (00:15 and 00:30 IST), line 14 at the cap locally, and the report docs/verify/gateO-20261128.md. Walk 1 stopped before writing its report, when this machine lost the network; its results were all saved, so the lead built the report from them and re-walked what was open. The fix from the walk: the citizen chat keeps its newest line in view while that line grows, so the Call 112 button is never under the composer (c7bc73a, 09322ad). Not a bug: the first desktop "Hear the brief" miss did not reproduce on a fresh room.
