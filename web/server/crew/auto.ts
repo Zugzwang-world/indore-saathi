@@ -3,7 +3,7 @@
 // task's crew acknowledges about 3 seconds later ("On the way.", a simulated crew line), and for Sanitation (garbage)
 // only, about 8 seconds after that it sends Done with the cleared sample photo through the same path as
 // POST /api/crew/turn, photo check and all. Other agents only acknowledge. One auto attempt per task (marked in its
-// notes). The city room is never auto-run: a simulated crew must not close pins on the public map.
+// notes). It acts only in `demo` and `bench-*` rooms (AUTO_ROOMS): never on the public map, never in a judge's tour room.
 import type { Lang, OpsMessage, Task } from '../../shared/types.js'
 import { getState } from '../sharedState.js'
 import { getAutoCrew, getTask, GROUP_KEY, modifyTask } from '../ops/store.js'
@@ -11,6 +11,10 @@ import { errText } from '../util.js'
 import { samplePhoto } from './samples.js'
 import { AUTO_MARK, runCrewTurn } from './turn.js'
 
+/** The auto crew acts only in the presenting room and in benchmark rooms (tests): never in `city`, and never in a
+ *  judge's `t-*` tour room, so a toggle left on after a rehearsal cannot close a judge's pin before the judge sends the
+ *  overflowing photo (the B7 lead's decision; contract/README.md, City Ops). */
+export const AUTO_ROOMS = /^(demo|bench-[a-z0-9-]{1,20})$/
 export const AUTO_ACK_MS = 3_000
 export const AUTO_DONE_MS = 8_000
 
@@ -26,7 +30,7 @@ async function officialLang(room: string): Promise<Lang> {
 /** Called (inside waitUntil) after tasks are dispatched: when `_config/auto_crew` is on, each crew acknowledges after
  *  about 3 seconds, and Sanitation sends Done with the cleared sample photo about 8 seconds later (one attempt per task). */
 export async function runAutoCrew(room: string, tasks: Task[]): Promise<void> {
-  if (room === 'city') return
+  if (!AUTO_ROOMS.test(room)) return
   if (!tasks.some((t) => t.status === 'dispatched')) return
   if (!(await getAutoCrew().catch(() => false))) return
   const lang = await officialLang(room)

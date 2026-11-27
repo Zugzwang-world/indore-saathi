@@ -10,7 +10,7 @@ import type { AgentConfig, AgentId, AgentTemplateId, CrewTurnResponse, Lang, Ops
 import { PLACE_BY_ID } from '../content.js'
 import { ElevenCapError, STT_MODEL, stt } from '../eleven.js'
 import { runAction } from '../officials/actions.js'
-import { agentLine, agentOf, chatKey, chiefLine, getTask, lineLang, listTasks, modifyTask, opsMessage, postMessages } from '../ops/store.js'
+import { agentLine, agentOf, chatKey, chiefLine, fill, getTask, lineLang, listTasks, modifyTask, opsMessage, postMessages } from '../ops/store.js'
 import { casModify, setState } from '../sharedState.js'
 import { readSpendCached, scribeCost, SpendLedger, ZERO_SPEND } from '../spend.js'
 import { errText } from '../util.js'
@@ -62,18 +62,31 @@ function placeName(t: Task, l: 'en' | 'hi'): string {
 const note = (text: string) => ({ at: new Date().toISOString(), text })
 
 type Vars = (l: 'en' | 'hi') => Record<string, string | number | undefined>
-/** A department agent's fixed line as a message, in the request's language, with the Hindi line alongside an English one. */
-function agentMsg(channel: OpsChannel, agent: AgentId, t: AgentTemplateId, lang: Lang | undefined, vars: Vars, extra: Partial<OpsMessage> = {}): OpsMessage {
+/** A department agent's line as a message, in the request's language, with the Hindi line alongside an English one. */
+function agentText(channel: OpsChannel, agent: AgentId, lang: Lang | undefined, textFor: (l: 'en' | 'hi') => string, extra: Partial<OpsMessage> = {}): OpsMessage {
   const l = lineLang(lang)
   return opsMessage({
     channel,
     from: agent,
     type: channel === 'group' ? 'system' : 'text',
-    text: agentLine(agent, t, l, vars(l)),
-    ...(l === 'en' ? { text_hi: agentLine(agent, t, 'hi', vars('hi')) } : {}),
+    text: textFor(l),
+    ...(l === 'en' ? { text_hi: textFor('hi') } : {}),
     lang: l,
     ...extra,
   })
+}
+/** A department agent's fixed line (its template) as a message. */
+function agentMsg(channel: OpsChannel, agent: AgentId, t: AgentTemplateId, lang: Lang | undefined, vars: Vars, extra: Partial<OpsMessage> = {}): OpsMessage {
+  return agentText(channel, agent, lang, (l) => agentLine(agent, t, l, vars(l)), extra)
+}
+/** Only the template's first sentence (up to and including the first '.' in English, '।' in Hindi), cut before the
+ *  place is filled in, so a place name with a full stop in it ("M.G. Road") cannot cut it short. The `verified` line
+ *  uses it when the citizens were not told just now (no pin, or the close failed), so it never claims they were. */
+function firstSentenceLine(agent: AgentId, t: AgentTemplateId, l: 'en' | 'hi', vars: Record<string, string | number | undefined>): string {
+  const a = agentOf(agent)
+  const tpl = a.templates[t][l]
+  const stop = tpl.indexOf(l === 'hi' ? '।' : '.')
+  return fill(stop >= 0 ? tpl.slice(0, stop + 1) : tpl, { agent: agentName(a, l), ...vars })
 }
 
 /** The task this turn acts on: `task_id`, else the agent's latest dispatched or acknowledged task. */
@@ -191,10 +204,11 @@ export async function runCrewTurn(i: CrewInput): Promise<CrewOutcome> {
       }
     }
 
+    // Claim the task first (dispatched or acknowledged → done, with this attempt's photo key) and store the photo only
+    // after the claim, so two Dones at once cannot overwrite each other's photo: the second gets 409 and stores nothing.
     const attempt = (task.attempts ?? 0) + 1
     const photoKey = `photo:task:${task.id}:${attempt}`
     const now = new Date().toISOString()
-    await setState(i.room, photoKey, { data_url: dataUrl, at: now })
     const label = i.sample ? ' (sample photo)' : ''
     const doneTask = await modifyTask(i.room, task.id, (t) =>
       !OPEN.includes(t.status) || (t.attempts ?? 0) + 1 !== attempt
@@ -211,99 +225,127 @@ export async function runCrewTurn(i: CrewInput): Promise<CrewOutcome> {
     if (!doneTask) return { ok: false, status: 409, error: 'this task changed meanwhile: reload and try again' }
     task = doneTask
 
-    const photoMsg = opsMessage({
-      channel: i.agent,
-      from: 'crew',
-      type: 'photo',
-      text: words || (i.sample ? (l === 'hi' ? 'काम पूरा (नमूना फ़ोटो)' : 'Done (sample photo)') : l === 'hi' ? 'काम पूरा' : 'Done'),
-      lang: crewLang ?? l,
-      crew_name: crewName(a),
-      photo_url: `/api/crew/photo?room=${encodeURIComponent(i.room)}&key=${encodeURIComponent(photoKey)}`,
-      task_id: task.id,
-      ...(task.pin_id ? { pin_id: task.pin_id } : {}),
-    })
-    await postMessages(i.room, [photoMsg])
-    out.push(photoMsg)
+    // From here the task is `done`. Whatever fails below, it must not stay there: the catch sends it back to the crew.
+    try {
+      await setState(i.room, photoKey, { data_url: dataUrl, at: now })
+      const photoMsg = opsMessage({
+        channel: i.agent,
+        from: 'crew',
+        type: 'photo',
+        text: words || (i.sample ? (l === 'hi' ? 'काम पूरा (नमूना फ़ोटो)' : 'Done (sample photo)') : l === 'hi' ? 'काम पूरा' : 'Done'),
+        lang: crewLang ?? l,
+        crew_name: crewName(a),
+        photo_url: `/api/crew/photo?room=${encodeURIComponent(i.room)}&key=${encodeURIComponent(photoKey)}`,
+        task_id: task.id,
+        ...(task.pin_id ? { pin_id: task.pin_id } : {}),
+      })
+      await postMessages(i.room, [photoMsg])
+      out.push(photoMsg)
 
-    const check: CheckResult = await checkPhoto(task, dataUrl, ledger)
-    trace.push(check.step)
-    const v = check.verdict
-    const reasonFor = (x: 'en' | 'hi') => (x === 'hi' ? v.reason_hi : v.reason_en)
-    const verdict = { result: v.result, reason: reasonFor(l) }
-    photoMsg.verdict = verdict
-    // The photo was posted before the check, so the crew sees it at once; its verdict joins it here.
-    await casModify<OpsMessage[]>(i.room, chatKey(i.agent), (cur) => {
-      const list = Array.isArray(cur) ? cur : []
-      const at = list.findIndex((m) => m.id === photoMsg.id)
-      if (at < 0) return null
-      const next = list.slice()
-      next[at] = { ...next[at], verdict }
-      return next
-    }).catch((e) => console.error(`[crew] verdict on the photo message: ${errText(e)}`))
+      const check: CheckResult = await checkPhoto(task, dataUrl, ledger)
+      trace.push(check.step)
+      const v = check.verdict
+      const reasonFor = (x: 'en' | 'hi') => (x === 'hi' ? v.reason_hi : v.reason_en)
+      const verdict = { result: v.result, reason: reasonFor(l) }
+      photoMsg.verdict = verdict
+      // The photo was posted before the check, so the crew sees it at once; its verdict joins it here.
+      await casModify<OpsMessage[]>(i.room, chatKey(i.agent), (cur) => {
+        const list = Array.isArray(cur) ? cur : []
+        const at = list.findIndex((m) => m.id === photoMsg.id)
+        if (at < 0) return null
+        const next = list.slice()
+        next[at] = { ...next[at], verdict }
+        return next
+      }).catch((e) => console.error(`[crew] verdict on the photo message: ${errText(e)}`))
 
-    const verify = { result: v.result, reason: v.reason_en, reason_hi: v.reason_hi, at: new Date().toISOString(), ...(check.model ? { model: check.model } : {}) }
-    const ref = { task_id: task.id, ...(task.pin_id ? { pin_id: task.pin_id } : {}) }
+      const verify = { result: v.result, reason: v.reason_en, reason_hi: v.reason_hi, at: new Date().toISOString(), ...(check.model ? { model: check.model } : {}) }
+      const ref = { task_id: task.id, ...(task.pin_id ? { pin_id: task.pin_id } : {}) }
 
-    if (v.result === 'fixed') {
-      const verified = await modifyTask(i.room, task.id, (t) =>
-        t.status !== 'done' || t.photo_key !== photoKey ? null : { ...t, status: 'verified', verify, notes: [...t.notes, note(`Photo check: fixed. ${v.reason_en}`)] },
-      )
-      if (!verified) return { ok: false, status: 409, error: 'this task changed while its photo was checked' }
-      task = verified
-      const notes: { at: string; text: string }[] = []
-      if (task.pin_id) {
-        const ts = performance.now()
-        const r = await runAction({ room: i.room, pin_id: task.pin_id, action: 'close', photo: dataUrl, note: 'Verified by photo check' }).catch(
-          (e) => ({ ok: false as const, status: 502, error: errText(e) }),
+      if (v.result === 'fixed') {
+        const verified = await modifyTask(i.room, task.id, (t) =>
+          t.status !== 'done' || t.photo_key !== photoKey ? null : { ...t, status: 'verified', verify, notes: [...t.notes, note(`Photo check: fixed. ${v.reason_en}`)] },
         )
-        if (r.ok) {
-          notes.push(note(`Pin ${task.pin_id} closed with this photo; ${r.body.notified} reporter${r.body.notified === 1 ? '' : 's'} told it is fixed`))
-          trace.push(...r.body.trace)
-        } else if (r.status === 409) {
-          notes.push(note(`Pin ${task.pin_id} was already closed`))
+        if (!verified) return { ok: false, status: 409, error: 'this task changed while its photo was checked' }
+        task = verified
+        const notes: { at: string; text: string }[] = []
+        // Only a close that notified someone just now lets the agent say the citizens were told.
+        let told = false
+        let closeFailed = false
+        if (task.pin_id) {
+          const ts = performance.now()
+          const r = await runAction({ room: i.room, pin_id: task.pin_id, action: 'close', photo: dataUrl, note: 'Verified by photo check' }).catch(
+            (e) => ({ ok: false as const, status: 502, error: errText(e) }),
+          )
+          if (r.ok) {
+            told = r.body.notified > 0
+            notes.push(note(`Pin ${task.pin_id} closed with this photo; ${r.body.notified} reporter${r.body.notified === 1 ? '' : 's'} told it is fixed`))
+            trace.push(...r.body.trace)
+          } else if (r.status === 409) {
+            // Closed by someone else first (an official from /official, who told the reporters then): the job is done.
+            notes.push(note(`Pin ${task.pin_id} was already closed`))
+          } else {
+            closeFailed = true
+            notes.push(note(`Pin ${task.pin_id} could not be closed: ${r.error}. The task stays verified; close the pin from /official.`))
+          }
+          trace.push({ step: 'store', ms: Math.round(performance.now() - ts), ok: r.ok || r.status === 409, detail: { close_pin: task.pin_id, outcome: r.ok ? 'closed' : r.status === 409 ? 'already_closed' : 'failed' } })
         } else {
-          notes.push(note(`Pin ${task.pin_id} could not be closed: ${r.error}`))
+          notes.push(note('No pin linked to this task, so no citizen was notified'))
         }
-        trace.push({ step: 'store', ms: Math.round(performance.now() - ts), ok: r.ok || r.status === 409, detail: { close_pin: task.pin_id, outcome: r.ok ? 'closed' : r.status === 409 ? 'already_closed' : 'failed' } })
+        if (closeFailed) {
+          const kept = await modifyTask(i.room, task.id, (t) => (t.status !== 'verified' ? null : { ...t, notes: [...t.notes, ...notes] }))
+          if (kept) task = kept
+        } else {
+          const closedAt = new Date().toISOString()
+          const closed = await modifyTask(i.room, task.id, (t) => (t.status !== 'verified' ? null : { ...t, status: 'closed', closed_at: closedAt, notes: [...t.notes, ...notes] }))
+          if (closed) task = closed
+        }
+        const vars: Vars = (x) => ({ place: placeName(task!, x) })
+        const line = (x: 'en' | 'hi') => (told ? agentLine(i.agent, 'verified', x, vars(x)) : firstSentenceLine(i.agent, 'verified', x, vars(x)))
+        const lines = [agentText('group', i.agent, lang, line, ref), agentText(i.agent, i.agent, lang, line, ref)]
+        await postMessages(i.room, lines)
+        out.push(...lines)
+      } else {
+        const back = await modifyTask(i.room, task.id, (t) =>
+          t.status !== 'done' || t.photo_key !== photoKey
+            ? null
+            : {
+                ...t,
+                status: 'dispatched',
+                verify,
+                notes: [...t.notes, note(`${v.result === 'unsure' ? 'Photo check unsure' : 'Photo rejected'}: ${v.reason_en} Back with the crew.`)],
+              },
+        )
+        if (!back) return { ok: false, status: 409, error: 'this task changed while its photo was checked' }
+        task = back
+        const crewLine = agentMsg(i.agent, i.agent, v.result === 'unsure' ? 'unsure' : 'rejected', lang, (x) => ({ reason: reasonClause(reasonFor(x)) }), ref)
+        const flagText = (x: 'en' | 'hi') => chiefLine('flag_rejected', x, { agent: agentName(a, x), place: placeName(task!, x), reason: reasonClause(reasonFor(x)) })
+        const flag = opsMessage({
+          channel: 'group',
+          from: 'chief',
+          type: 'text',
+          part: 'flag',
+          text: flagText(l),
+          ...(l === 'en' ? { text_hi: flagText('hi') } : {}),
+          lang: l,
+          verdict,
+          ...ref,
+        })
+        await postMessages(i.room, [crewLine, flag])
+        out.push(crewLine, flag)
       }
-      const closedAt = new Date().toISOString()
-      const closed = await modifyTask(i.room, task.id, (t) => (t.status !== 'verified' ? null : { ...t, status: 'closed', closed_at: closedAt, notes: [...t.notes, ...notes] }))
-      if (closed) task = closed
-      const vars: Vars = (x) => ({ place: placeName(task!, x) })
-      const lines = [agentMsg('group', i.agent, 'verified', lang, vars, ref), agentMsg(i.agent, i.agent, 'verified', lang, vars, ref)]
-      await postMessages(i.room, lines)
-      out.push(...lines)
-    } else {
+      trace.push({ step: 'store', ms: Math.round(performance.now() - t0), ok: true, detail: { task: task.id, status: task.status, attempt } })
+      return { ok: true, body: { messages: out, task, ...(heard !== undefined ? { heard } : {}), trace } }
+    } catch (e) {
+      // Never leave the task stuck in `done`: if it still holds this photo, it goes back to the crew with the reason.
+      const err = errText(e)
+      console.error(`[crew] ${task.id} after Done: ${err}`)
       const back = await modifyTask(i.room, task.id, (t) =>
         t.status !== 'done' || t.photo_key !== photoKey
           ? null
-          : {
-              ...t,
-              status: 'dispatched',
-              verify,
-              notes: [...t.notes, note(`${v.result === 'unsure' ? 'Photo check unsure' : 'Photo rejected'}: ${v.reason_en} Back with the crew.`)],
-            },
-      )
-      if (!back) return { ok: false, status: 409, error: 'this task changed while its photo was checked' }
-      task = back
-      const crewLine = agentMsg(i.agent, i.agent, v.result === 'unsure' ? 'unsure' : 'rejected', lang, (x) => ({ reason: reasonClause(reasonFor(x)) }), ref)
-      const flagText = (x: 'en' | 'hi') => chiefLine('flag_rejected', x, { agent: agentName(a, x), place: placeName(task!, x), reason: reasonClause(reasonFor(x)) })
-      const flag = opsMessage({
-        channel: 'group',
-        from: 'chief',
-        type: 'text',
-        part: 'flag',
-        text: flagText(l),
-        ...(l === 'en' ? { text_hi: flagText('hi') } : {}),
-        lang: l,
-        verdict,
-        ...ref,
-      })
-      await postMessages(i.room, [crewLine, flag])
-      out.push(crewLine, flag)
+          : { ...t, status: 'dispatched', notes: [...t.notes, note(`The photo could not be checked (${err.slice(0, 160)}). Back with the crew: send the photo again.`)] },
+      ).catch(() => null)
+      return { ok: false, status: 502, error: `The photo could not be checked: ${err}.${back ? ' The task is back with the crew: send the photo again.' : ''}` }
     }
-    trace.push({ step: 'store', ms: Math.round(performance.now() - t0), ok: true, detail: { task: task.id, status: task.status, attempt } })
-    return { ok: true, body: { messages: out, task, ...(heard !== undefined ? { heard } : {}), trace } }
   } finally {
     await ledger.flush().catch((e) => console.error(`[crew] spend write: ${errText(e)}`))
   }
