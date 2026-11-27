@@ -6,13 +6,13 @@ const at = (minAgo: number) => new Date(Date.now() - minAgo * 60_000).toISOStrin
 
 export const fixtureTasks: Task[] = [
   {
-    id: 't_fix00001', room: 'demo', pin_id: 'p_fix00001', agent: 'sanitation', kind: 'garbage', place_id: 'bcc-food-court',
+    id: 't_fix00001', room: 'demo', pin_id: 'p_fxfood01', agent: 'sanitation', kind: 'garbage', place_id: 'bcc-food-court',
     place_name: 'BCC Food Court', lat: 22.76305, lon: 75.88275, what_en: '4 extra sweepers at BCC Food Court', what_hi: 'BCC फ़ूड कोर्ट पर 4 अतिरिक्त सफ़ाईकर्मी',
     crew_size: 4, counted_size: 4, unit_en: 'sweepers', unit_hi: 'सफ़ाईकर्मी', from_time: '22:00', source: 'plan', plan_id: 'pl_fix0001', plan_item: 0,
     proposal_id: 'pr_fix00001', order: 1, status: 'proposed', notes: [], created_at: at(1),
   },
   {
-    id: 't_fix00002', room: 'demo', agent: 'women_safety', with: ['streetlights'], kind: 'safety', place_id: 'bcc-parking-road',
+    id: 't_fix00002', room: 'demo', pin_id: 'p_fxdark01', agent: 'women_safety', with: ['streetlights'], kind: 'safety', place_id: 'bcc-parking-road',
     place_name: 'BCC parking road', lat: 22.7615, lon: 75.8836, what_en: 'Lights checked on BCC parking road, and 1 patrol', what_hi: 'BCC पार्किंग रोड पर लाइटों की जाँच, और 1 गश्ती दल',
     crew_size: 1, counted_size: 1, unit_en: 'patrol', unit_hi: 'गश्ती दल', from_time: '21:00', source: 'plan', plan_id: 'pl_fix0001', plan_item: 1,
     proposal_id: 'pr_fix00001', order: 2, status: 'proposed', notes: [], created_at: at(1),
