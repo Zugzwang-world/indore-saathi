@@ -21,7 +21,8 @@ import { guessLang, scrub } from '../text.js'
 import { errText } from '../util.js'
 import { computeLessons, lessonLines } from './lessons.js'
 import { routePin } from './route.js'
-import { agentOf, AGENTS_FILE, listProposals, listTasks, opsId, opsMessage, postMessages, putProposal, putTask } from './store.js'
+import { getState } from '../sharedState.js'
+import { agentOf, AGENTS_FILE, listProposals, listTasks, OPENED_KEY, opsId, opsMessage, postMessages, putProposal, putTask } from './store.js'
 import { approve, dispatch, edit, taskForPin, type ActOut } from './tasks.js'
 import { speakLine } from './voice.js'
 
@@ -259,6 +260,17 @@ function capAnswer(tasks: Task[], hi: boolean): string {
     : `The chief has used today's demo budget, so it answers from the counts: ${proposed} tasks waiting for approval, ${out} already dispatched. The Approve and Edit buttons still work.`
 }
 
+/** A turn that lands while City Ops is still opening (the plan card is posted about half a second after the open mark)
+ *  waits for the plan, up to about 4 s, so "approve the plan" never finds none (seen live in the tour, B7 LOG O-33). */
+async function waitForOpening(room: string): Promise<void> {
+  const mark = (await getState(room, OPENED_KEY).catch(() => undefined)) as { at?: string } | undefined
+  if (!mark?.at || Date.now() - Date.parse(mark.at) > 15_000) return
+  for (let k = 0; k < 13; k++) {
+    if ((await listProposals(room).catch(() => [])).some((p) => p.source === 'plan')) return
+    await new Promise((r) => setTimeout(r, 300))
+  }
+}
+
 export async function runChief(i: ChiefInput, emit: (e: OpsEvent) => void): Promise<void> {
   const t0 = i.t0 ?? performance.now()
   const since = () => Math.round(performance.now() - t0)
@@ -269,6 +281,7 @@ export async function runChief(i: ChiefInput, emit: (e: OpsEvent) => void): Prom
   }
   const { room } = i
   const budget = new TimeBudget(t0)
+  const opening = waitForOpening(room)
   const [spend, roomP] = [readSpendCached().catch(() => ZERO_SPEND()), loadRoom(room)]
   roomP.catch(() => {})
   const ledger = new SpendLedger(await spend)
@@ -316,6 +329,7 @@ export async function runChief(i: ChiefInput, emit: (e: OpsEvent) => void): Prom
     emit({ type: 'message', message: official })
 
     const d = await roomP
+    await opening
     const [tasks0, proposals0] = await Promise.all([listTasks(room), listProposals(room)])
     const context = tasksView(tasks0, proposals0)
 

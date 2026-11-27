@@ -20,7 +20,6 @@ import {
   resetSandbox, sandboxRoom, saveTour, tourSend, TOUR_SUGGESTIONS, VENUE, watchPlan, type NoteRun, type TourState,
 } from '../lib/tour'
 import { agentName, getOpsState, opsAct, opsTurn, resetOpsSim, SAMPLE_PHOTOS } from '../lib/ops'
-import { getMemory } from '../lib/memory'
 import { CHAPTERS, Restart, Route, TourCard, type NavProps } from '../components/tour/Card'
 import { Feed, MergeCount } from '../components/tour/Merge'
 import { Bench, SAMPLE_TURN, TurnTrace, type TurnOrigin } from '../components/tour/Hood'
@@ -235,7 +234,8 @@ export default function TourPage() {
   useEffect(() => {
     if (chapter !== 4 || setup !== 'ok' || opsReady) return
     let live = true
-    void Promise.race([getMemory(room).catch(() => undefined), sleep(8000)]).then(() => { if (live) setOpsReady(true) })
+    // B7 LOG O-33: City Ops counts the plan in code and posts its card at once, so no memory call first.
+    queueMicrotask(() => { if (live) setOpsReady(true) })
     return () => { live = false }
   }, [chapter, setup, opsReady, room])
 
