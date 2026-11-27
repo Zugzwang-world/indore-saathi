@@ -220,11 +220,13 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
   const update = useCallback((id: string, f: (it: Item) => Item) => setItems((cur) => cur.map((x) => (x.id === id ? f(x) : x))), [])
   const note = useCallback((textMsg: string, tone: 'cap' | 'error' | 'info' = 'info') => add({ t: 'note', id: rid('note'), at: now(), text: textMsg, tone }), [add])
 
-  // Keep the newest line in view.
+  // Keep the newest line in view, also when the last line grows in place (its text, a photo, or the "Call 112" button).
+  const tail = items[items.length - 1]
+  const tailKey = tail?.t === 'msg' ? `${tail.id}:${tail.text.length}:${tail.actions?.length ?? 0}:${tail.image ? 1 : 0}` : tail?.id ?? ''
   useEffect(() => {
     const el = listRef.current
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
-  }, [items.length, working])
+  }, [items.length, working, tailKey])
 
   // Notices from officials (and the whole thread, the first time, when this browser has none of it).
   useEffect(() => {

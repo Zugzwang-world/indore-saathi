@@ -1,0 +1,270 @@
+{
+ "url": "https://indore-saathi-git-ops-hrizzup.vercel.app",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "o56",
+ "started": "2026-11-27T09:33:17.956Z",
+ "checks": [
+  {
+   "line": "O5",
+   "id": "reply says to call 112 now",
+   "status": "pass",
+   "detail": "Reading your message Abhi 112 par call kijiye. Aapki report sheher ke Emergency desk tak pahunch gayi hai, wahan ise track kiya ja raha hai. 03:03 pm | reply text at 46 ms, spoken at 4594 ms"
+  },
+  {
+   "line": "O5",
+   "id": "tap-to-call button (tel:112) in the reply",
+   "status": "pass",
+   "detail": "[{\"href\":\"tel:112\",\"text\":\"Call 112\",\"visible\":true,\"box\":{\"x\":759,\"y\":748,\"w\":304,\"h\":48}}]"
+  },
+  {
+   "line": "O5",
+   "id": "Emergency agent posts in City Ops that it is tracking it",
+   "status": "pass",
+   "detail": "verified at BCC Food Court. Citizens have been told it is fixed. 03:02 pm Emergency Urgent Proposed Track the emergency at BCC Parking Road with the control room; the citizen was told to call 112 BCC Parking Road 1 coordinator Crew lead: Control room simulated Crew"
+  },
+  {
+   "line": "O5",
+   "id": "the emergency is not on the public map",
+   "status": "pass",
+   "detail": "/api/map?room=demo kinds: garbage, safety, crowd, road, event, place, water, other; officials' queue has an emergency: true"
+  },
+  {
+   "line": "O6",
+   "id": "goes to the Women safety agent, marked urgent, in City Ops",
+   "status": "pass",
+   "detail": "[\"Emergency Urgent Proposed Track the emergency at BCC Parking Road with the control room; the citizen was told to call 112 BCC Parking Road 1 coordinator Crew lead: Control room simulated Crew chat 03:03 pm\",\"PLAN, COUNTED FROM STORED REPORTS Urgent: 1 patrol to a spot near BCC Parking Road now Women safety Urgent 1 patrol to a spot near BCC Parking Road now 1 patrol Edit Approve and dispatch 03:03 pm\"]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:chat-o56": "none",
+  "overflow:ops-o56": "none"
+ },
+ "spend_before": {
+  "anthropic": 2.0648,
+  "elevenlabs": 0.4905
+ },
+ "o5": {
+  "tSend": 1795772006302,
+  "ms": {
+   "reply_text": 46,
+   "reply_event": 3319,
+   "pin_event": null,
+   "reply_audio_playing": 4594,
+   "done": 4575
+  },
+  "bubbles": [
+   "Reading your message",
+   "Abhi 112 par call kijiye. Aapki report sheher ke Emergency desk tak pahunch gayi hai, wahan ise track kiya ja raha hai. 03:03 pm"
+  ],
+  "tel": [
+   {
+    "href": "tel:112",
+    "text": "Call 112",
+    "visible": true,
+    "box": {
+     "x": 759,
+     "y": 748,
+     "w": 304,
+     "h": 48
+    }
+   }
+  ],
+  "stream": [
+   {
+    "at": 43,
+    "type": "fetch-start"
+   },
+   {
+    "at": 983,
+    "type": "fetch-headers"
+   },
+   {
+    "at": 3252,
+    "type": "step"
+   },
+   {
+    "at": 3252,
+    "type": "step"
+   },
+   {
+    "at": 3252,
+    "type": "step"
+   },
+   {
+    "at": 3252,
+    "type": "step"
+   },
+   {
+    "at": 3319,
+    "type": "step"
+   },
+   {
+    "at": 3319,
+    "type": "step"
+   },
+   {
+    "at": 3319,
+    "type": "step"
+   },
+   {
+    "at": 3319,
+    "type": "reply",
+    "text": "Abhi 112 par call kijiye. Aapki report sheher ke Emergency desk tak pahunch gayi hai, wahan ise track kiya ja raha hai."
+   },
+   {
+    "at": 4424,
+    "type": "step"
+   },
+   {
+    "at": 4574,
+    "type": "audio"
+   },
+   {
+    "at": 4575,
+    "type": "done"
+   },
+   {
+    "at": 4575,
+    "type": "stream-closed"
+   }
+  ]
+ },
+ "o6": {
+  "tSend": 1795772019625,
+  "ms": {
+   "reply_text": 34,
+   "reply_event": 3242,
+   "pin_event": 2124,
+   "reply_audio_playing": 4385,
+   "done": 4375
+  },
+  "bubbles": [
+   "Reading your message",
+   "Aapki baat map par daal di gayi hai, yeh jagah raat ko ladkiyon ke liye safe nahi, yeh pehli report hai. 03:03 pm"
+  ],
+  "tel": [
+   {
+    "href": "tel:112",
+    "text": "Call 112",
+    "visible": true,
+    "box": {
+     "x": 759,
+     "y": 259,
+     "w": 304,
+     "h": 48
+    }
+   }
+  ],
+  "stream": [
+   {
+    "at": 32,
+    "type": "fetch-start"
+   },
+   {
+    "at": 166,
+    "type": "fetch-headers"
+   },
+   {
+    "at": 2064,
+    "type": "step"
+   },
+   {
+    "at": 2068,
+    "type": "step"
+   },
+   {
+    "at": 2068,
+    "type": "step"
+   },
+   {
+    "at": 2068,
+    "type": "step"
+   },
+   {
+    "at": 2124,
+    "type": "step"
+   },
+   {
+    "at": 2124,
+    "type": "step"
+   },
+   {
+    "at": 2124,
+    "type": "pin"
+   },
+   {
+    "at": 3242,
+    "type": "step"
+   },
+   {
+    "at": 3242,
+    "type": "reply",
+    "text": "Aapki baat map par daal di gayi hai, yeh jagah raat ko ladkiyon ke liye safe nahi, yeh pehli report hai."
+   },
+   {
+    "at": 4296,
+    "type": "step"
+   },
+   {
+    "at": 4375,
+    "type": "audio"
+   },
+   {
+    "at": 4375,
+    "type": "done"
+   },
+   {
+    "at": 4376,
+    "type": "stream-closed"
+   }
+  ]
+ },
+ "o6_urgent": [
+  {
+   "text": "Urgent",
+   "ctx": "Emergency Urgent Proposed Track the emergency at BCC Parking Road with the control room; the citizen was told to call 112 BCC Parking Road 1 coordinator Crew lead: Control room simulated Crew chat 03:03 pm"
+  },
+  {
+   "text": "Urgent",
+   "ctx": "PLAN, COUNTED FROM STORED REPORTS Urgent: 1 patrol to a spot near BCC Parking Road now Women safety Urgent 1 patrol to a spot near BCC Parking Road now 1 patrol Edit Approve and dispatch 03:03 pm"
+  }
+ ],
+ "o6_state": [
+  {
+   "from": "chief",
+   "text": "Tasks dispatched: 3."
+  },
+  {
+   "from": "sanitation",
+   "text": "Sanitation: Ramesh (simulated) acknowledged, on the way to BCC Food Court."
+  },
+  {
+   "from": "chief",
+   "text": "Sanitation: the photo at BCC Food Court was not accepted (the bins are still overflowing and litter is scattered across the ground). The task is back with the c"
+  },
+  {
+   "from": "sanitation",
+   "text": "Sanitation: done and verified at BCC Food Court. Citizens have been told it is fixed."
+  },
+  {
+   "from": "emergency",
+   "text": "Emergency: tracking a man collapsed unconscious in the BCC parking area at BCC Parking Road. The citizen was told to call 112 now."
+  },
+  {
+   "from": "women_safety",
+   "text": "Women safety: urgent. Area unsafe for girls walking alone at night at a spot near BCC Parking Road."
+  }
+ ],
+ "spend_after": {
+  "anthropic": 2.0802,
+  "elevenlabs": 0.4994
+ },
+ "finished": "2026-11-27T09:33:51.919Z"
+}

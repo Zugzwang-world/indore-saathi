@@ -1,0 +1,12 @@
+{
+  "title": "Gate O and the DEMO.md path on the ops preview: access probe (the walk is blocked, see the report)",
+  "slug": "ops-preview",
+  "lines": {
+    "access": "Charter: a judge opens https://indore-saathi-git-ops-hrizzup.vercel.app/tour with no login. Within 2 seconds a card states the problem in two lines and shows a Next button (DEMO.md line 1), and every later DEMO.md line (G1 to G3, 1 to 14) and O1 to O7 can then be walked at 1440x900 and 390x844. This probe only proves the page opens; it is the first line of the walk and it decides whether the rest can run."
+  },
+  "steps": [
+    {"line": "access", "do": "goto", "url": "/tour"},
+    {"line": "access", "do": "expect", "text": "nobody sees", "timeout": 4000},
+    {"line": "access", "do": "expect", "role": "button", "name": "Next: your turn", "timeout": 4000}
+  ]
+}

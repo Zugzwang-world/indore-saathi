@@ -1,0 +1,144 @@
+{
+  "url": "https://indore-saathi-git-ops-hrizzup.vercel.app",
+  "date": "2026-11-27",
+  "slug": "ops-preview",
+  "title": "Gate O and the DEMO.md path on the ops preview: access probe (the walk is blocked, see the report)",
+  "sizes": [
+    "1440x900",
+    "390x844"
+  ],
+  "pass": false,
+  "lines": [
+    {
+      "line": "access",
+      "say": "Charter: a judge opens https://indore-saathi-git-ops-hrizzup.vercel.app/tour with no login. Within 2 seconds a card states the problem in two lines and shows a Next button (DEMO.md line 1), and every later DEMO.md line (G1 to G3, 1 to 14) and O1 to O7 can then be walked at 1440x900 and 390x844. This probe only proves the page opens; it is the first line of the walk and it decides whether the rest can run.",
+      "pass": false,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": false,
+          "error": "step 2 expect: locator.waitFor: Timeout 4000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-27-ops-preview-1440x900-02.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": false,
+          "error": "step 2 expect: locator.waitFor: Timeout 4000ms exceeded.",
+          "shot": "docs/verify/img/2026-11-27-ops-preview-390x844-02.jpg"
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "size": "1440x900",
+      "steps": [
+        {
+          "step": 1,
+          "line": "access",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 4030,
+          "shot": "docs/verify/img/2026-11-27-ops-preview-1440x900-01.jpg"
+        },
+        {
+          "step": 2,
+          "line": "access",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 4000ms exceeded.",
+          "ms": 4030,
+          "shot": "docs/verify/img/2026-11-27-ops-preview-1440x900-02.jpg"
+        },
+        {
+          "step": 3,
+          "line": "access",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 4000ms exceeded.",
+          "ms": 4034,
+          "shot": "docs/verify/img/2026-11-27-ops-preview-1440x900-03.jpg"
+        }
+      ],
+      "console": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Failed to load resource: the server responded with a status of 429 ()",
+        "Provider's accounts list is empty.",
+        "[GSI_LOGGER]: FedCM get() rejects with NetworkError: Error retrieving a token."
+      ],
+      "failed": [
+        {
+          "url": "https://vercel.com/api/jwt",
+          "why": "HTTP 403"
+        },
+        {
+          "url": "https://o205439.ingest.sentry.io/api/1323670/envelope/?sentry_key=d00780d432ac4ccf882f60dd02062e14&sentry_version=7&sentry_client=sentry.javascript.browser%2F7.111.0",
+          "why": "HTTP 429"
+        }
+      ],
+      "broken": [],
+      "slow": [
+        {
+          "what": "page load https://indore-saathi-git-ops-hrizzup.vercel.app/tour",
+          "ms": 3871
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "steps": [
+        {
+          "step": 1,
+          "line": "access",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 3904,
+          "shot": "docs/verify/img/2026-11-27-ops-preview-390x844-01.jpg"
+        },
+        {
+          "step": 2,
+          "line": "access",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 4000ms exceeded.",
+          "ms": 4020,
+          "shot": "docs/verify/img/2026-11-27-ops-preview-390x844-02.jpg"
+        },
+        {
+          "step": 3,
+          "line": "access",
+          "do": "expect",
+          "ok": false,
+          "error": "locator.waitFor: Timeout 4000ms exceeded.",
+          "ms": 4033,
+          "shot": "docs/verify/img/2026-11-27-ops-preview-390x844-03.jpg"
+        }
+      ],
+      "console": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "Provider's accounts list is empty.",
+        "[GSI_LOGGER]: FedCM get() rejects with NetworkError: Error retrieving a token.",
+        "Failed to load resource: the server responded with a status of 429 ()"
+      ],
+      "failed": [
+        {
+          "url": "https://vercel.com/api/jwt",
+          "why": "HTTP 403"
+        },
+        {
+          "url": "https://o205439.ingest.sentry.io/api/1323670/envelope/?sentry_key=d00780d432ac4ccf882f60dd02062e14&sentry_version=7&sentry_client=sentry.javascript.browser%2F7.111.0",
+          "why": "HTTP 429"
+        }
+      ],
+      "broken": [],
+      "slow": [
+        {
+          "what": "page load https://indore-saathi-git-ops-hrizzup.vercel.app/tour",
+          "ms": 3823
+        }
+      ]
+    }
+  ]
+}
