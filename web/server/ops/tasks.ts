@@ -175,6 +175,9 @@ export async function resolveProposal(room: string, id?: string | null): Promise
   return sorted.find((p) => p.status !== 'dispatched') ?? sorted[0]
 }
 
+/** A proposal's title inside a line: without the heading's closing colon. */
+const trimTitle = (t: string) => t.trim().replace(/[:：.।]+$/, '')
+
 export async function approve(room: string, proposalId: string | null | undefined, lang: Lang | undefined): Promise<ActOut> {
   const prop = await resolveProposal(room, proposalId)
   if (!prop) return fail('no proposal to approve in this room')
@@ -189,7 +192,7 @@ export async function approve(room: string, proposalId: string | null | undefine
     from: 'system',
     type: 'system',
     proposal_id: p.id,
-    ...bilingual(lang, (l) => (l === 'hi' ? `अधिकारी ने स्वीकृति दी: ${p.title_hi ?? p.title_en}` : `Approved by the official: ${p.title_en}`)),
+    ...bilingual(lang, (l) => (l === 'hi' ? `अधिकारी ने स्वीकृति दी: ${trimTitle(p.title_hi ?? p.title_en)}` : `Approved by the official: ${trimTitle(p.title_en)}.`)),
   })
   return { ok: true, messages: [msg], tasks: changed, proposal: p, dispatched: [], summary: `approved "${p.title_en}" (${changed.length} tasks)` }
 }
