@@ -631,9 +631,11 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           trace: [...(pd?.trace ?? []), ...trace],
           ...(signals.length ? { signals } : {}),
         }
-        // An emergency first says to call 112 now (fixed text, tap-to-call), then asks where it is.
+        // An emergency first says to call 112 now (fixed text, tap-to-call), then asks where it is; its one voice clip
+        // speaks the 112 line first, then the ask.
+        let urgent: ChatMessage | null = null
         if (emergency) {
-          const urgent: ChatMessage = { ...saathiMsg(emergencyReply(lang, false), lang, 'reply'), actions: call112Action(lang) }
+          urgent = { ...saathiMsg(emergencyReply(lang, false), lang, 'reply'), actions: call112Action(lang) }
           step({ step: 'reply', ms: 0, ok: true, detail: { source: 'fixed', emergency: true } })
           emit({ type: 'reply', message: urgent })
           threadAdd.push(urgent)
@@ -641,7 +643,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         const msg = saathiMsg(askPinText(lang), lang, 'ask_pin')
         emit({ type: 'ask_pin', message: msg })
         threadAdd.push(msg)
-        await speak(msg)
+        if (urgent) await sayVoice(urgent, startVoice(`${urgent.text} ${msg.text}`))
+        else await speak(msg)
         if (capMode()) threadAdd.push(emitCap(false, lang))
         reportId = undefined
         return await finish([{ room, key: `pending:${user}`, value: waiting }, ...photoRows])
@@ -756,12 +759,17 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
 
       // ---- B7: route (code): the pin's kind and signals pick its agents. An emergency or a women's-safety pin is
       // posted in City Ops after the reply, in waitUntil, so it never delays the pin or the reply. ----
+      // A bad agents config never breaks a citizen's turn: the route step fails alone.
       {
         const t = performance.now()
-        const r = routePin(pin)
-        step({ step: 'route', ms: Math.round(performance.now() - t), ok: true, detail: { agent: r.primary, with: r.secondary.join(', ') || null, signals: (pin.signals ?? []).join(', ') || null } })
-        const hiP = hindiSummary ?? Promise.resolve('')
-        waitUntil(routeArrival(room, pin, hiP).catch((e) => console.error(`[turn] ops route: ${errText(e)}`)))
+        try {
+          const r = routePin(pin)
+          step({ step: 'route', ms: Math.round(performance.now() - t), ok: true, detail: { agent: r.primary, with: r.secondary.join(', ') || null, signals: (pin.signals ?? []).join(', ') || null } })
+          const hiP = hindiSummary ?? Promise.resolve('')
+          waitUntil(routeArrival(room, pin, hiP).catch((e) => console.error(`[turn] ops route: ${errText(e)}`)))
+        } catch (e) {
+          step({ step: 'route', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120) } })
+        }
       }
 
       // The reply's facts come from the pin as written (its count is the stored one). The reply started from the
@@ -784,9 +792,9 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         replyP.catch(() => {})
       }
 
-      // ---- pin event ----
+      // ---- pin event (not for an emergency: officials-only, so the citizen's own map never draws it) ----
       timings.to_pin_ms = since()
-      emit({ type: 'pin', pin: toPublic(pin), merged, report_id: id, ms: timings.to_pin_ms })
+      if (!emergency) emit({ type: 'pin', pin: toPublic(pin), merged, report_id: id, ms: timings.to_pin_ms })
 
       // ---- B7: an emergency's reply is the fixed "call 112 now" text with tap-to-call, never AI, at once ----
       if (emergency) {

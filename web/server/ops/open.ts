@@ -2,12 +2,15 @@
 //   1. the brief: the 3 most urgent active pins in the officials' queue order, each with its count and place;
 //   2. the event plan (the memory's counted plan, plan:<id>) as a proposal card with one task per item;
 //   3. two lessons counted in code.
-// All three are templates filled in code (agents.json chief.templates): instant, free, their numbers counted. Then the
-// brief's voice when asked. Already opened: only `done`.
-import type { Lang, OpsEvent, OpsMessage, TraceStep } from '../../shared/types.js'
-import { loadMemory } from '../memory/plan.js'
+// All three are templates filled in code (agents.json chief.templates): instant, free, their numbers counted. The plan
+// card never waits for the plan's AI wording: its items are counted in code (countedPlan, the same code and id as
+// /memory), and on a fresh room the memory's own loadMemory writes plan:<id> with its wording in waitUntil, exactly as
+// /memory would. The brief's voice is sent as soon as it is ready. Already opened: only `done`.
+import { waitUntil } from '@vercel/functions'
+import type { Lang, OpsEvent, OpsMessage, Plan, TraceStep } from '../../shared/types.js'
+import { countedPlan, loadMemory, pickEvents } from '../memory/plan.js'
 import { buildQueue, loadRoom } from '../officials/data.js'
-import { deleteKeys } from '../sharedState.js'
+import { casModify, deleteKeys, listPrefix } from '../sharedState.js'
 import { readSpendCached, SpendLedger, ZERO_SPEND } from '../spend.js'
 import { errText } from '../util.js'
 import { computeLessons, lessonLines } from './lessons.js'
@@ -31,10 +34,17 @@ export async function runOpen(i: OpenInput, emit: (e: OpsEvent) => void): Promis
   const done = () => emit({ type: 'done', trace, total_ms: Math.round(performance.now() - t0) })
   const { room, lang } = i
 
+  // The room, the stored plan and the spend are read beside the once-per-reset mark, not after it.
+  const roomP = loadRoom(room)
+  const plansP = listPrefix(room, 'plan:')
+  const spendP = readSpendCached().catch(() => ZERO_SPEND())
+  roomP.catch(() => {})
+  plansP.catch(() => {})
   if (!(await markOpened(room))) return done()
   let posted = false
+  const pending: Promise<unknown>[] = []
   try {
-    const [d, spend] = await Promise.all([loadRoom(room), readSpendCached().catch(() => ZERO_SPEND())])
+    const [d, spend] = await Promise.all([roomP, spendP])
     const ledger = new SpendLedger(spend)
     const say = async (msgs: OpsMessage[]) => {
       await postMessages(room, msgs)
@@ -58,17 +68,30 @@ export async function runOpen(i: OpenInput, emit: (e: OpsEvent) => void): Promis
       return [chiefLine('brief_head', l, { n: top.length }), ...items].join('\n')
     }
     const brief = opsMessage({ channel: 'group', from: 'chief', type: 'text', part: 'brief', ...bilingual(lang, briefText) })
-    // The voice starts at once, while the plan and the lessons are put together.
-    const voiceP = i.voice ? speakLine(brief.text, ledger) : null
     trace.push({ step: 'chief', ms: Math.round(performance.now() - t1), ok: true, detail: { part: 'brief', source: 'template', pins: top.length } })
     await say([brief])
+    // The voice starts now and its audio goes out the moment it is ready, while the plan and the lessons are posted.
+    if (i.voice) {
+      pending.push(
+        speakLine(brief.text, ledger).then((v) => {
+          trace.push(v.step)
+          if (v.audio_url) emit({ type: 'audio', message_id: brief.id, audio_url: v.audio_url, ms: Math.round(performance.now() - t0) })
+        }),
+      )
+    }
 
     // ---- 2. the event plan as a proposal card (the memory's counted plan) ----
     const t2 = performance.now()
     try {
-      const mem = await loadMemory(room, { t0 })
-      if (mem.ok) {
-        const { plan, past, next } = mem.body
+      const picked = pickEvents(d.events)
+      if (picked) {
+        const { past, next } = picked
+        const counted = countedPlan(room, past, next, d.reports, d.pinById)
+        const stored = (await plansP).find((r) => r.key === `plan:${counted.id}`)?.value as Plan | undefined
+        // A fresh room: post from the counted items now; the memory writes plan:<id> with its wording afterwards, and
+        // any edit the official makes meanwhile is copied onto it.
+        const plan: Plan = stored ?? { id: counted.id, room, past_event_id: past.id, next_event_id: next.id, counts: counted.counts, items: counted.items, wording: '', computed_at: new Date().toISOString() }
+        if (!stored) waitUntil(loadMemory(room).then((m) => (m.ok ? syncPlanEdits(room, m.body.plan.id) : undefined)).catch((e) => console.error(`[ops open] plan wording: ${errText(e)}`)))
         const title = { en: chiefLine('plan_head', 'en', { event: next.name, past: past.name }), hi: chiefLine('plan_head', 'hi', { event: next.name, past: past.name }) }
         const { proposal, tasks, created } = await proposePlan(room, plan, title, d.pins)
         const lines = (l: 'en' | 'hi') => [
@@ -82,9 +105,9 @@ export async function runOpen(i: OpenInput, emit: (e: OpsEvent) => void): Promis
           }),
         ].join('\n')
         if (tasks.length) await say([opsMessage({ channel: 'group', from: 'chief', type: 'proposal', part: 'plan', proposal_id: proposal.id, ...bilingual(lang, lines) })])
-        trace.push({ step: 'route', ms: Math.round(performance.now() - t2), ok: true, detail: { part: 'plan', plan: plan.id, tasks: tasks.length, created, agents: tasks.map((t) => t.agent).join(', ') } })
+        trace.push({ step: 'route', ms: Math.round(performance.now() - t2), ok: true, detail: { part: 'plan', plan: plan.id, tasks: tasks.length, created, stored: !!stored, agents: tasks.map((t) => t.agent).join(', ') } })
       } else {
-        trace.push({ step: 'chief', ms: Math.round(performance.now() - t2), ok: false, detail: { part: 'plan', reason: mem.error.slice(0, 120) } })
+        trace.push({ step: 'chief', ms: Math.round(performance.now() - t2), ok: false, detail: { part: 'plan', reason: 'this room has no past and next event' } })
       }
     } catch (e) {
       trace.push({ step: 'chief', ms: Math.round(performance.now() - t2), ok: false, detail: { part: 'plan', error: errText(e).slice(0, 120) } })
@@ -108,11 +131,7 @@ export async function runOpen(i: OpenInput, emit: (e: OpsEvent) => void): Promis
     const [tasks, proposals] = await Promise.all([listTasks(room), listProposals(room)])
     emit({ type: 'tasks', tasks, proposals })
 
-    if (voiceP) {
-      const v = await voiceP
-      trace.push(v.step)
-      if (v.audio_url) emit({ type: 'audio', message_id: brief.id, audio_url: v.audio_url, ms: Math.round(performance.now() - t0) })
-    }
+    await Promise.allSettled(pending)
     await ledger.flush().catch((e) => console.error(`[ops open] spend write: ${errText(e)}`))
   } catch (e) {
     console.error(`[ops open] ${errText(e)}`)
@@ -121,4 +140,22 @@ export async function runOpen(i: OpenInput, emit: (e: OpsEvent) => void): Promis
     emit({ type: 'error', message: errText(e) })
   }
   done()
+}
+
+/** The official's crew-size edits on the plan's tasks, copied onto the stored plan's items (only those items), for an
+ *  edit made before the memory had written plan:<id>. `number` stays the counted value. */
+async function syncPlanEdits(room: string, planId: string): Promise<void> {
+  const edited = (await listTasks(room)).filter((t) => t.plan_id === planId && t.plan_item !== undefined && t.edited_by_official)
+  if (!edited.length) return
+  await casModify<Plan>(room, `plan:${planId}`, (cur) => {
+    const items = [...(cur.items ?? [])]
+    let changed = false
+    for (const t of edited) {
+      const it = items[t.plan_item!]
+      if (!it || (it.edited_by_official && it.official_number === t.crew_size)) continue
+      items[t.plan_item!] = { ...it, edited_by_official: true, official_number: t.crew_size, edited_at: t.notes.at(-1)?.at ?? new Date().toISOString() }
+      changed = true
+    }
+    return changed ? { ...cur, items } : null
+  })
 }
