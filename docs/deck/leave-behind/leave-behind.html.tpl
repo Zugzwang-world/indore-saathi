@@ -111,7 +111,7 @@ footer { font-size: 7.6pt; line-height: 1.5; color: var(--muted); flex: none; di
         <div class="tag-hi hi">हिंदी, English या Hinglish में बोलिए।</div>
       </div>
     </div>
-    <div class="event"><b>Build 2036</b>, 11th TiE Global Summit 2026<br>The Rise of New India<br>Team Indore 2036</div>
+    <div class="event"><b>Build 2036</b>, 11th TiE Global Summit 2026<br>The Rise of New India<br>Team Indore Saathi</div>
   </header>
 
   <section class="problem">

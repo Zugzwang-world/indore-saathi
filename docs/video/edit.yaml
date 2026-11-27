@@ -133,7 +133,7 @@ shots:
     card:
       title: Indore Saathi
       subtitle: indore-saathi.vercel.app/tour
-      foot: Build 2036 · The Rise of New India · Team Indore 2036
+      foot: Build 2036 · The Rise of New India · Team Indore Saathi
       bg: "#0f1016"
       image: docs/deck/art/city-map-motif.jpg
       shade: [0.9, 0.15]

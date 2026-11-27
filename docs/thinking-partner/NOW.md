@@ -14,7 +14,7 @@ Updated: 27 Nov 2026, 13:40 IST, B6 closed (look A merged); B7 City Ops runs in 
 - **Merged:** J1 (the evaluator's read and its first fixes; DECISIONS 86, 88), J2 (look A "Dusk over Indore", the founder's pick, across `/tour`, `/`, `/chat`, `/official`, `/memory`, `/how` and `/presenter`; DECISIONS 93, BRIEF 15), J3 (64 hard cases: 56 of 64 before the fixes, 64 of 64 after; DECISIONS 89 to 92), J4 (the Demo Day pack; DECISIONS 87), J5 (screenshots out of git, CHECKLIST current; DECISIONS 84), J6 (the 3D flair round; DECISIONS 85).
 - **Deferred by the founder** to a later deliverables pass: J1's further fixes, J4 and J7 (the README and deck screenshots, the deck PDF, the video and the leave-behind still show the old light look; the HARD line is not yet in the README or the deck).
 - The look's three choices are on a private board: https://claude.ai/artifact/LQCCrNJ1pEJ5HD8gGBM7aU.
-- **Founder asks today:** the name for the deck's team leader line.
+- **Team facts in** (DECISIONS 94): Team Leader Hrishikesh Hundekari, team Indore Saathi; the deliverables pass rebuilds the deck, leave-behind and video with them.
 
 ## Morning summary
 
