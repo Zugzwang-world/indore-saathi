@@ -235,24 +235,29 @@ export function CityMap({
   }
 
   // A live pin's caption (its name and count, to its left) shows only when it runs into no other live pin and no
-  // higher live pin's caption. Measured on the page, after every camera move (and while one runs).
+  // higher live pin's caption. Measured on the page after every camera move, and a few times a second while one runs.
+  // Batched: clear every pin first, measure them all in one layout, then set; with one live pin there is nothing to
+  // run into, so nothing is measured.
   const captionsRef = useRef<() => void>(() => {})
   captionsRef.current = () => {
     const live = [...markers.current.values()].filter((e) => !e.pin.simulated && !e.el.classList.contains('is-off'))
-    if (!live.length) return
+    for (const e of live) e.inner.classList.remove('no-cap')
+    if (live.length < 2) return
     const prio = (e: Entry) => (e.pin.id === focusId ? 2000 : 0) + STATUS_RANK[e.pin.status] * 100 + Math.min(e.pin.count, 99)
     live.sort((a, b) => prio(b) - prio(a))
     const hit = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
-    const drops = live.map((e) => e.inner.querySelector('.pin-dot')?.getBoundingClientRect()).filter((r): r is DOMRect => Boolean(r))
+    const rects = live.map((e) => ({
+      e, drop: e.inner.querySelector('.pin-dot')?.getBoundingClientRect(), cap: e.inner.querySelector('.pin-cap')?.getBoundingClientRect(),
+    }))
+    const drops = rects.map((r) => r.drop).filter((r): r is DOMRect => Boolean(r))
     const kept: DOMRect[] = []
-    for (const e of live) {
-      e.inner.classList.remove('no-cap')
-      const cap = e.inner.querySelector('.pin-cap')?.getBoundingClientRect()
+    const hide: Entry[] = []
+    for (const { e, cap } of rects) {
       if (!cap) continue
-      const clash = kept.some((k) => hit(k, cap)) || drops.some((d) => hit(d, cap))
-      e.inner.classList.toggle('no-cap', clash)
-      if (!clash) kept.push(cap)
+      if (kept.some((k) => hit(k, cap)) || drops.some((d) => hit(d, cap))) hide.push(e)
+      else kept.push(cap)
     }
+    for (const e of hide) e.inner.classList.add('no-cap')
   }
 
   // The map, once.
@@ -278,9 +283,12 @@ export function CityMap({
     const far = () => boxRef.current?.parentElement?.classList.toggle('far', map.getZoom() < 13)
     map.on('load', far)
     map.on('moveend', () => { far(); spreadRef.current() })
+    // While the camera moves: at most every 200 ms, in an animation frame (moveend runs it once more, through spread).
     let capFrame = 0
+    let capAt = 0
     map.on('move', () => {
-      if (!capFrame) capFrame = requestAnimationFrame(() => { capFrame = 0; captionsRef.current() })
+      if (capFrame || performance.now() - capAt < 200) return
+      capFrame = requestAnimationFrame(() => { capFrame = 0; capAt = performance.now(); captionsRef.current() })
     })
     mapRef.current = map
     // "Hear its story" buttons live in popups, which MapLibre puts inside the map's container.
