@@ -3,6 +3,10 @@
 // At a cap the turn still works without paid calls (rules sorter, no voice, the notice). Resize the caps here.
 import { getMany, upsertMany } from './sharedState.js'
 
+/** The ledger's room. Previews set SAATHI_SPEND_ROOM=_spend_test (Vercel, Preview only), so testing never spends the live
+ *  app's daily cap; production leaves it unset (DECISIONS 83). */
+const SPEND_ROOM = /^_spend(_[a-z]+)?$/.test(process.env.SAATHI_SPEND_ROOM ?? '') ? (process.env.SAATHI_SPEND_ROOM as string) : '_spend'
+
 export const ZERO_SPEND = (): Record<Provider, SpendRow> => ({
   anthropic: { provider: 'anthropic', today_usd: 0, total_usd: 0 },
   elevenlabs: { provider: 'elevenlabs', today_usd: 0, total_usd: 0 },
@@ -43,7 +47,7 @@ export interface SpendRow {
 /** Spend as stored, for both providers, in one read. */
 export async function readSpend(day = istDate()): Promise<Record<Provider, SpendRow>> {
   const keys = PROVIDERS.flatMap((p) => [`${p}:${day}`, `${p}:total`])
-  const m = await getMany('_spend', keys)
+  const m = await getMany(SPEND_ROOM, keys)
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
   const out = {} as Record<Provider, SpendRow>
   for (const p of PROVIDERS) out[p] = { provider: p, today_usd: num(m.get(`${p}:${day}`)), total_usd: num(m.get(`${p}:total`)) }
@@ -113,8 +117,8 @@ export class SpendLedger {
     cached = { at: Date.now(), day: this.day, spend: structuredClone(next) }
     await upsertMany(
       ps.flatMap((p) => [
-        { room: '_spend', key: `${p}:${this.day}`, value: next[p].today_usd },
-        { room: '_spend', key: `${p}:total`, value: next[p].total_usd },
+        { room: SPEND_ROOM, key: `${p}:${this.day}`, value: next[p].today_usd },
+        { room: SPEND_ROOM, key: `${p}:total`, value: next[p].total_usd },
       ]),
     )
   }
