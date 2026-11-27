@@ -1,11 +1,12 @@
 // `/presenter` the Demo Day run-sheet (B3 item 2e; docs/DEMO-DAY.md). Three lights from /api/health (spend, the store,
-// the last keep-alive), then the five steps in order, each with its button or links: reset the demo room, the room
-// WhatsApp reports land in, the QR code full screen, the tour or the scripted path, and the fallback video's path.
-// Under them, the last 20 WhatsApp outbox entries (hidden while /api/wa-outbox does not exist).
+// the last keep-alive), then the six steps in order, each with its button or links: reset the demo room, the room
+// WhatsApp reports land in, the auto crew (B7, simulated), the QR code full screen, the tour or the scripted path, and
+// the fallback video's path. Under them, the last 20 WhatsApp outbox entries (hidden while /api/wa-outbox does not exist).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './presenter.css'
 import type { HealthResponse, OutboxResponse, ResetResponse, WaOutboxEntry } from '../../shared/types'
 import { fetchJSON, forceMock, getHealth, getWhatsappRoom, Missing, resetRoom, setWhatsappRoom, type Source } from '../lib/api'
+import { getOpsState, setAutoCrew } from '../lib/ops'
 import { pollVisible } from '../lib/poll'
 import { withRoom } from '../lib/router'
 import { Icon, Mark } from '../components/bits'
@@ -87,6 +88,9 @@ export default function PresenterPage() {
   const [copied, setCopied] = useState(false)
   const [outbox, setOutbox] = useState<WaOutboxEntry[] | null>(null)
   const [outboxError, setOutboxError] = useState('')
+  const [auto, setAuto] = useState<{ on: boolean; source: Source } | null>(null)
+  const [autoBusy, setAutoBusy] = useState(false)
+  const [autoError, setAutoError] = useState('')
 
   const chatUrl = `${location.origin}/chat?room=demo`
   const chatAddress = chatUrl.replace(/^https?:\/\//, '')
@@ -112,7 +116,21 @@ export default function PresenterPage() {
 
   useEffect(() => {
     getWhatsappRoom().then(setWa).catch(() => setWaError('Could not read the setting. Try again in a moment.'))
+    // The auto crew is global (_config), so any room's state carries it.
+    getOpsState('demo').then((r) => setAuto({ on: r.data.auto_crew, source: r.source })).catch(() => setAutoError('Could not read the setting. Try again in a moment.'))
   }, [])
+
+  const pickAuto = async (on: boolean) => {
+    if (autoBusy || auto?.on === on) return
+    setAutoBusy(true)
+    setAutoError('')
+    try {
+      setAuto({ on, source: await setAutoCrew(on) })
+    } catch {
+      setAutoError('Could not save the setting. Try again in a moment.')
+    }
+    setAutoBusy(false)
+  }
 
   const doReset = async () => {
     setReset({ s: 'busy' })
@@ -235,6 +253,30 @@ export default function PresenterPage() {
         <li className="step">
           <span className="step-no" aria-hidden="true">3</span>
           <div className="step-body">
+            <h2 id="auto-h">Auto crew (simulated)</h2>
+            <p className="pr-help">When on, the crew of every dispatched task, in every room, acknowledges it and sends Done with the cleared sample photo by itself, so City Ops runs without a second phone.</p>
+            <div className="step-act">
+              <div className="seg" role="radiogroup" aria-labelledby="auto-h">
+                {([false, true] as const).map((on) => (
+                  <button key={String(on)} type="button" role="radio" aria-checked={auto?.on === on} disabled={autoBusy || !auto} onClick={() => pickAuto(on)}>
+                    {on ? 'On, simulated' : 'Off'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="pr-help small">
+              {auto === null ? 'Reading the setting…' : auto.on
+                ? 'Now: crews answer on their own. Turn it off before judges walk the tour, so they send the photos themselves.'
+                : 'Now: off. A crew answers only from /crew.'}
+              {auto?.source === 'fixture' && ' Sample answer: /api/crew/auto is not reachable from this page.'}
+            </p>
+            {autoError && <p className="err-line">{autoError}</p>}
+          </div>
+        </li>
+
+        <li className="step">
+          <span className="step-no" aria-hidden="true">4</span>
+          <div className="step-body">
             <h2>Put the QR code on the screen</h2>
             <p className="pr-help">It opens the Saathi chat in the demo room on a judge’s own phone. The address under the code is for anyone who cannot scan.</p>
             <div className="step-act with-qr">
@@ -247,7 +289,7 @@ export default function PresenterPage() {
         </li>
 
         <li className="step">
-          <span className="step-no" aria-hidden="true">4</span>
+          <span className="step-no" aria-hidden="true">5</span>
           <div className="step-body">
             <h2>Open the tour in a second tab</h2>
             <p className="pr-help">Start at chapter 1. If the tour misbehaves, walk the scripted path instead, page by page, all in the demo room.</p>
@@ -257,7 +299,11 @@ export default function PresenterPage() {
             <ol className="script">
               <li><a className="link" href={withRoom('/chat', 'demo')} target="_blank" rel="noopener">The chat</a><span>Chapters 1 and 2: the problem, then a voice note</span></li>
               <li><a className="link" href={withRoom('/', 'demo')} target="_blank" rel="noopener">The live map</a><span>Chapter 3: three more notes, the count goes up</span></li>
-              <li><a className="link" href={withRoom('/official', 'demo')} target="_blank" rel="noopener">The officials’ dashboard</a><span>Chapter 4: assign, close with the sample photo, ask</span></li>
+              <li>
+                <a className="link" href={withRoom('/ops', 'demo')} target="_blank" rel="noopener">City Ops</a>{' and '}
+                <a className="link" href={withRoom('/crew', 'demo', { team: 'sanitation' })} target="_blank" rel="noopener">the crew’s phone</a>
+                <span>Chapter 4: approve the plan with one edit; the overflowing photo is rejected, the cleared one closes the pin. <a className="link" href={withRoom('/official', 'demo')} target="_blank" rel="noopener">The officials’ dashboard</a> shows the same tasks.</span>
+              </li>
               <li><a className="link" href={withRoom('/memory', 'demo')} target="_blank" rel="noopener">The memory</a><span>Chapter 5: Replay, then Accept</span></li>
               <li><a className="link" href={withRoom('/how', 'demo')} target="_blank" rel="noopener">Under the hood</a><span>Chapter 6: the last turn’s trace and the architecture</span></li>
             </ol>
@@ -265,7 +311,7 @@ export default function PresenterPage() {
         </li>
 
         <li className="step">
-          <span className="step-no" aria-hidden="true">5</span>
+          <span className="step-no" aria-hidden="true">6</span>
           <div className="step-body">
             <h2>Keep the video ready</h2>
             <p className="pr-help">If the network fails, play it full screen with sound. It is a local file and needs no network. Open it in its player on the first frame, in another window.</p>

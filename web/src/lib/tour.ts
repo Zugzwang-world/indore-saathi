@@ -77,8 +77,14 @@ export interface TourState {
   seeded: boolean
   judge?: JudgeReport
   watch?: { notes: NoteRun[]; pin?: PublicPin; done: boolean; startCount: number; firstTurn?: StoredTurn }
-  /** Chapter 4: the judge closed a pin in the officials' view. */
+  /** Chapter 4 (B7, City Ops): the crew's cleared photo was verified, so the food court's pin closed. */
   closed?: boolean
+  /** Chapter 4: the judge switched to the crew's phone. */
+  crew?: boolean
+  /** Chapter 4: the photo check turned down the overflowing photo (seen once, kept across reloads). */
+  rejected?: boolean
+  /** Chapter 4: the judge's own chat was opened on its "Fixed". */
+  fixedShown?: boolean
   /** Chapter 5: the judge accepted the plan. */
   accepted?: boolean
 }
@@ -161,6 +167,34 @@ export function watchPlan(judge: PublicPin | undefined, room: string): NoteRun[]
 export function makeRun(id: string, room: string, i: number): NoteRun {
   const n = noteById(id)!
   return { id: n.id, lang: n.lang, text: n.text, user: `u-tn${room.slice(2)}${i}`, status: 'waiting' }
+}
+
+// ---- Chapter 4 (B7): City Ops in the sandbox ----
+
+/** The line the judge says (or taps) to the chief: approve with one edit. */
+export const OPS_LINE = 'Approve the plan, but make it 5 sweepers'
+
+/** Fixture sandbox only. The crew's cleared photo was verified: close the open garbage pin at the food court, as the
+ *  server's close action does live (the judge's own first, else a live one, else any). Returns its id. */
+export function mockCloseFoodCourt(room: string, preferId?: string): string | undefined {
+  const r = mockGet(room)
+  const near = r.pins.filter((p) => p.kind === 'garbage' && p.status !== 'closed' && metres(p.lat, p.lon, FOOD_COURT.lat, FOOD_COURT.lon) <= 110)
+  const pin = near.find((p) => p.id === preferId) ?? near.find((p) => !p.simulated) ?? near[0]
+  if (!pin) return undefined
+  pin.status = 'closed'
+  mockPut(room, r)
+  return pin.id
+}
+
+/** A photo URL that really is an image here (the dev server answers a missing file with the page itself). */
+export async function firstImage(urls: string[]): Promise<string | undefined> {
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, { method: 'HEAD' })
+      if (r.ok && (r.headers.get('content-type') ?? '').startsWith('image/')) return u
+    } catch { /* try the next */ }
+  }
+  return undefined
 }
 
 // ---- Pins and turns, live or fixture ----
