@@ -1,0 +1,1 @@
+{ "_note": "B7: the crew sample photos as data URLs, read by web/server/crew/ (the server never fetches its own deployment). Filled by the Data lane from web/public/samples/crew-*.jpg, each labelled sample photo where shown.", "cleared": "", "overflowing": "" }
