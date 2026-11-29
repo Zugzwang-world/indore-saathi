@@ -1,4 +1,4 @@
-// B8 (drop order 6): the chat on each issue (contract/README.md, Story, "Issue page, points"). Anyone can read and post;
+// B8 (drop order 6): the chat on each issue (contract/README.md, Story, "Issue page"). Anyone can read and post;
 // every message passes the existing filters: scrub (code: phone numbers, emails, long digit runs) and the understand
 // step's publishable check (abuse, spam, a message about a private person), through the spend ledger. Officials' status
 // updates (assigned, Fixed) appear in it. It locks once the pin closes. Room key `issuechat:<pin id>` (last 50).

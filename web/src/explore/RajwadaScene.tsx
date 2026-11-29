@@ -16,8 +16,6 @@ export interface RajwadaSceneProps {
   /** In the story's chapter panel (true) or full screen on /explore. */
   embedded?: boolean
   onMission?: (d: MissionDetail) => void
-  /** The stall's offer shows as unlocked (the story passes the points state). */
-  offerUnlocked?: boolean
 }
 
 const stall = stallRaw as unknown as StallContent
@@ -132,7 +130,7 @@ function Key({ k }: { k: string }) {
   return <kbd className="rz-key">{k}</kbd>
 }
 
-export default function RajwadaScene({ embedded, onMission, offerUnlocked }: RajwadaSceneProps) {
+export default function RajwadaScene({ embedded, onMission }: RajwadaSceneProps) {
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const world = useRef<RajwadaWorld>(undefined)
@@ -436,8 +434,8 @@ export default function RajwadaScene({ embedded, onMission, offerUnlocked }: Raj
               <li key={m.name_en}><span><b lang="hi">{m.name_hi}</b> {m.name_en}</span><em>₹{m.price_inr}</em></li>
             ))}
           </ul>
-          <div className={offerUnlocked ? 'rz-offer open' : 'rz-offer'}>
-            <span className="rz-offer-tag">{offerUnlocked ? 'Offer unlocked' : `Locked · ${stall.offer.points_needed} Saathi points`}</span>
+          <div className="rz-offer open">
+            <span className="rz-offer-tag">Tonight's offer · simulated</span>
             <p>{stall.offer.text_en}</p>
             <p lang="hi" className="rz-hi">{stall.offer.text_hi}</p>
           </div>

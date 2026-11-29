@@ -3,11 +3,11 @@
 // page carries ?mock=1. Once a route has answered for real, it never falls back again: a later failure keeps the last
 // values on screen instead of swapping in sample data.
 import type {
-  ChatMessage, DecideResponse, ForecastResponse, HealthResponse, IssueResponse, Lang, MapResponse, PointsResponse, PublicPin,
+  ChatMessage, DecideResponse, ForecastResponse, HealthResponse, IssueResponse, Lang, MapResponse, PublicPin,
   ResetResponse, ThreadResponse, TurnEvent,
 } from '../../shared/types'
 import { fixturePins, fixtureTrace, fixtureTurn } from '../../shared/fixtures'
-import { fixtureDecisions, fixtureForecast, fixtureIssue, fixturePoints } from '../../shared/storyFixtures'
+import { fixtureDecisions, fixtureForecast, fixtureIssue } from '../../shared/storyFixtures'
 
 export type Source = 'live' | 'fixture'
 
@@ -281,15 +281,6 @@ export function getIssue(room: string, pinId: string) {
     'issue',
     () => fetchJSON('issue', `/api/issue/pin?room=${q(room)}&id=${q(pinId)}`),
     () => ({ ...fixtureIssue, room, pin: { ...fixtureIssue.pin, id: pinId } }),
-  )
-}
-
-/** This device's Saathi points in a room (labelled simulated). */
-export function getPoints(room: string, user: string) {
-  return withFallback<PointsResponse>(
-    'points',
-    () => fetchJSON('points', `/api/issue/points?room=${q(room)}&user=${q(user)}`),
-    () => fixturePoints(room, user),
   )
 }
 

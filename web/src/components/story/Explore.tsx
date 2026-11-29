@@ -3,7 +3,7 @@
 // "Start the mission". The 3D scene shows no complaints: its mission marker hands the place to chapter 3.
 import { lazy, Suspense, useState } from 'react'
 import type { MissionDetail } from '../../../shared/types'
-import { OFFER_UNLOCK_POINTS, STORY_PLACE_ID, STORY_PLACE_LABEL } from '../../../shared/types'
+import { STORY_PLACE_ID, STORY_PLACE_LABEL } from '../../../shared/types'
 import { StallCard } from './Stall'
 import { G } from './glyphs'
 import { PanelBoundary } from './PanelBoundary'
@@ -16,15 +16,15 @@ export function startMission(onMission: (d: MissionDetail) => void) {
   onMission(missionDetail())
 }
 
-export function ExplorePanel({ phone, live, points, onMission }: { phone: boolean; live: boolean; points?: number; onMission: (d: MissionDetail) => void }) {
-  if (phone) return <PhoneLoop live={live} points={points} onMission={onMission} />
+export function ExplorePanel({ phone, live, onMission }: { phone: boolean; live: boolean; onMission: (d: MissionDetail) => void }) {
+  if (phone) return <PhoneLoop live={live} onMission={onMission} />
   return (
     <div className="s-scene">
       <div className="s-scene-box">
         {live ? (
           <PanelBoundary name="scene">
             <Suspense fallback={<SceneWait />}>
-              <RajwadaScene embedded onMission={onMission} offerUnlocked={points !== undefined && points >= OFFER_UNLOCK_POINTS} />
+              <RajwadaScene embedded onMission={onMission} />
             </Suspense>
           </PanelBoundary>
         ) : <SceneWait />}
@@ -43,7 +43,7 @@ function SceneWait() {
 }
 
 /** The phone's chapter 2: a short loop recorded from the desktop scene, never 3D on a phone. */
-function PhoneLoop({ live, points, onMission }: { live: boolean; points?: number; onMission: (d: MissionDetail) => void }) {
+function PhoneLoop({ live, onMission }: { live: boolean; onMission: (d: MissionDetail) => void }) {
   const [video, setVideo] = useState(true)
   const [poster, setPoster] = useState(true)
   return (
@@ -60,7 +60,7 @@ function PhoneLoop({ live, points, onMission }: { live: boolean; points?: number
         )}
         <span className="honest-tag over">Stylised 3D, not to scale</span>
       </div>
-      <StallCard points={points} />
+      <StallCard />
       <button type="button" className="btn primary big s-mission" onClick={() => startMission(onMission)}>
         <G name="marker" size={20} />Start the mission
       </button>

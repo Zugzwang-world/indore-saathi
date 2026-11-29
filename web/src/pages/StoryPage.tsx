@@ -8,10 +8,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import '../components/story/story.css'
 import type {
-  ChatMessage, DecideResponse, ForecastResponse, MissionDetail, OpsStateResponse, PointsResponse, PublicPin, TurnEvent,
+  ChatMessage, DecideResponse, ForecastResponse, MissionDetail, OpsStateResponse, PublicPin, TurnEvent,
 } from '../../shared/types'
-import { MISSION_EVENT, POINTS, ROOM_RE, STORY_PLACE_ID } from '../../shared/types'
-import { decide, getForecast, getPoints, getThread, type Source, type TurnInput } from '../lib/api'
+import { MISSION_EVENT, ROOM_RE, STORY_PLACE_ID } from '../../shared/types'
+import { decide, getForecast, getThread, type Source, type TurnInput } from '../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import type { Sample } from '../lib/ops'
 import { pollVisible } from '../lib/poll'
@@ -234,9 +234,6 @@ export default function StoryPage() {
           ...s, report: { ...s.report, pin: e.pin.id === s.report.pin.id ? e.pin : s.report.pin, photo: { public: e.public, at: e.at, sample: e.sample, matches: e.check.matches } },
         } : s))
         break
-      case 'points':
-        void refreshPoints()
-        break
       case 'done':
         setSt((s) => (s.report && (!e.report_id || e.report_id === s.report.report_id) && !s.report.steps
           ? { ...s, report: { ...s.report, steps: e.trace, total_ms: e.timings.total_ms } } : s))
@@ -268,14 +265,6 @@ export default function StoryPage() {
     addEventListener(MISSION_EVENT, h)
     return () => removeEventListener(MISSION_EVENT, h)
   }, [onMission])
-
-  // ---- Points (simulated): live from /api/issue/points; on sample data, counted here from what happened ----
-  const [points, setPoints] = useState<{ data: PointsResponse; source: Source }>()
-  const refreshPoints = useCallback(() => getPoints(room, user).then(setPoints).catch(() => {}), [room, user])
-  useEffect(() => {
-    if (!reported || current < 2) return
-    return pollVisible(refreshPoints, 5000)
-  }, [reported, current, refreshPoints])
 
   // ---- Chapter 5: City Ops in the sandbox ----
   const [ops, setOps] = useState<OpsStateResponse | null>(null)
@@ -497,7 +486,6 @@ export default function StoryPage() {
     if (!taskAt(ourTask(opsRef.current, pinRef.current?.id, isMock()), 'verified', 'closed') && alive(id)) await crew('done', 'cleared')
     // The pin closes on the server's close action; wait for the map (on sample data the close is here).
     await waitFor(() => Boolean(stRef.current.closed) || !alive(id), 20_000, 500)
-    void refreshPoints()
     if (!stRef.current.closed && alive(id)) {
       const v = ourTask(opsRef.current, pinRef.current?.id, isMock())?.verify
       note(5, { tone: 'error', text: v && v.result !== 'fixed'
@@ -587,10 +575,6 @@ export default function StoryPage() {
   const done = (n: number) => n === 1 ? current > 1 || reported : n === 2 ? Boolean(st.mission) : n === 3 ? reported
     : n === 4 ? watchDone(st.watch) || watchCount >= 4 : n === 5 ? closed : (st.decided?.length ?? 0) > 0
   const locked = (n: number) => (n === 4 || n === 5) && !reported
-
-  const shownPoints = points?.source === 'fixture'
-    ? (ourPin?.verified || (ourPin?.count ?? 0) >= 2 ? POINTS.verified : 0) + (closed ? POINTS.fixed : 0)
-    : points?.data.points
 
   // Chapter 5's steps, as the tour's checklist.
   const briefIn = Boolean(ops?.group.some((m) => m.part === 'brief'))
@@ -725,7 +709,7 @@ export default function StoryPage() {
         {/* ---- 2 Explore ---- */}
         <Chapter n={2} graphic={<RajwadaPlan reached={st.mission} />}
           actions={<button type="button" className="btn primary s-do-btn" onClick={() => startMission(onMission)}><G name="marker" size={18} />Start the mission</button>}
-          panel={<ExplorePanel phone={phone} live={sceneOn} points={shownPoints} onMission={onMission} />} />
+          panel={<ExplorePanel phone={phone} live={sceneOn} onMission={onMission} />} />
 
         {/* ---- 3 Report ---- */}
         <Chapter n={3} graphic={<ReportPath live={reportPath} />} note={noteLine(3)}
@@ -752,8 +736,7 @@ export default function StoryPage() {
           )}
           panel={locked(4) ? lockCard() : near.has(4) ? (
             <PanelBoundary name="together"><Suspense fallback={wait('map')}>
-              <TogetherPanel room={room} pins={mapPins} ourPin={ourPin} notes={st.watch?.notes} issueOpen={issueOpen} onIssue={setIssueOpen}
-                points={points?.data ? { ...points.data, points: shownPoints ?? points.data.points } : undefined} pointsSource={points?.source} />
+              <TogetherPanel room={room} pins={mapPins} ourPin={ourPin} notes={st.watch?.notes} issueOpen={issueOpen} onIssue={setIssueOpen} />
             </Suspense></PanelBoundary>
           ) : wait('map')} />
 
@@ -763,7 +746,7 @@ export default function StoryPage() {
           panel={locked(5) ? lockCard() : near.has(5) ? (
             <PanelBoundary name="city"><Suspense fallback={wait('tall')}>
               <CityPanel room={room} gen={gen} view={cityView} onView={setCityView} onState={onOps} steps={steps5} fixed={fixedMsg}
-                points={shownPoints} suggest={crewSuggest} sheet={phone} open={opsOpen} onClose={() => setOpsOpen(false)}
+                suggest={crewSuggest} sheet={phone} open={opsOpen} onClose={() => setOpsOpen(false)}
                 task={task} ops={ops} closed={closed} />
             </Suspense></PanelBoundary>
           ) : wait('tall')} />

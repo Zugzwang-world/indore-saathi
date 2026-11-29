@@ -1,16 +1,13 @@
 // The stall at Rajwada (web/content/story/stall.json, the DATA lane's): the owner's line, the menu with ₹ prices and the
-// one offer that Saathi points unlock. Simulated stall and offer, labelled wherever it shows.
+// one plain offer (B9: no points). Simulated stall and offer, labelled wherever it shows.
 import { useRef, useState } from 'react'
-import { OFFER_UNLOCK_POINTS } from '../../../shared/types'
 import { enqueue, stopAll, unlockAudio } from '../../lib/audio'
 import { STALL } from '../../lib/story'
 import { G } from './glyphs'
 
-export function StallCard({ points, compact = false }: { points?: number; compact?: boolean }) {
+export function StallCard({ compact = false }: { compact?: boolean }) {
   const greet = STALL.lines.find((l) => l.lang === 'hinglish') ?? STALL.lines[0]
   const greetEn = STALL.lines.find((l) => l.lang === 'en' && l !== greet)
-  const need = STALL.offer?.points_needed ?? OFFER_UNLOCK_POINTS
-  const unlocked = points !== undefined && points >= need
   const [playing, setPlaying] = useState(false)
   const busy = useRef(false)
   const play = () => {
@@ -48,11 +45,11 @@ export function StallCard({ points, compact = false }: { points?: number; compac
           ))}
         </ul>
       )}
-      <div className={`ss-offer${unlocked ? ' on' : ''}`}>
-        <G name={unlocked ? 'gift' : 'lock'} size={20} />
+      <div className="ss-offer on">
+        <G name="gift" size={20} />
         <div>
           <b>{STALL.offer.text_en}</b>
-          <span>{unlocked ? 'Unlocked with your Saathi points' : `Unlocks at ${need} Saathi points${points !== undefined ? `; you have ${points}` : ''}`}</span>
+          <span>Tonight's offer · simulated</span>
         </div>
       </div>
     </article>

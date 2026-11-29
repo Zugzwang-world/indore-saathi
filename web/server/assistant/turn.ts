@@ -6,7 +6,7 @@
 // B8 (contract/README.md, Story, "POST /api/turn additions"): a place hint from the story (`placeHint`, a places.json
 // id) wins the place step unless the text names a listed place more than 500 m away; a live photo is stamped with the
 // server's receive time and checked by Claude after the pin event (never delaying the pin or the reply), which emits
-// `photo`; a pin is verified by a matching photo or by 2 distinct reporters; points and the Sanitation proposal follow.
+// `photo`; a pin is verified by a matching photo or by 2 distinct reporters; the Sanitation proposal follows.
 // A photo with no words joins the user's latest report (within 10 minutes) or waits as `pending_photo:<user>`.
 //
 // Every step pushes a TraceStep and emits it as it finishes. Time to pin is request arrival to the pin event; time to
@@ -38,7 +38,6 @@ import { claudeCost, peekSpend, readSpendCached, scribeCost, SpendLedger, TOUR_T
 import { askPinText, call112Action, capNotice, emergencyReply, guessLang, photoJoinedLine, photoWaitLine, plainSummary, rulesSort, scrub, templateReply, TOUR_LIMIT_NOTICE, UNCLEAR_REPLY, unclearTranscript } from '../text.js'
 import { routeArrival } from '../ops/arrive.js'
 import { proposeForVerified } from '../ops/sanitation.js'
-import { awardsForChange } from '../report/awards.js'
 import { checkCitizenPhoto } from '../report/check.js'
 import { EMERGENCY_SIGNALS, routePin, signalsFromText, unionSignals, urgencyWith } from '../ops/route.js'
 import { errText, istDate, newId } from '../util.js'
@@ -125,8 +124,6 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
 
   // Rows written at the end (thread, the report's final trace, the turn count) and the citizen's messages.
   const threadAdd: ChatMessage[] = []
-  // B8: this citizen's points notices, written after the turn's own messages (and stamped after them) in finish.
-  const pointsAdd: ChatMessage[] = []
   let finalReport: Report | null = null
   let reportId: string | undefined
   const capped = new Set<Provider>()
@@ -170,7 +167,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     // The thread is appended by compare-and-set on the latest version, never rewritten from what this turn read at its
     // start, so an official's notice written meanwhile stays.
     const stamp = new Date().toISOString()
-    const threadWrite = appendThread(room, user, [...threadAdd, ...pointsAdd.map((m) => ({ ...m, at: m.at > stamp ? m.at : stamp }))]).catch((e) =>
+    const threadWrite = appendThread(room, user, threadAdd).catch((e) =>
       console.error(`[turn] thread: ${errText(e)}`),
     )
     // The Hindi summary arrives after the pin was stored: set only that field on the latest pin, by compare-and-set,
@@ -786,7 +783,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       // ---- 6. store: the pin by compare-and-set (simultaneous reports all count), the report beside it ----
       let pin: StoredPin
       let merged = !!m
-      // B8: the pin as it was before this report joined (null for a new pin), for the points and the proposal.
+      // B8: the pin as it was before this report joined (null for a new pin), for the proposal.
       let joinBefore: StoredPin | null = null
       {
         const t = performance.now()
@@ -872,7 +869,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       timings.to_pin_ms = since()
       if (!emergency) emit({ type: 'pin', pin: toPublic(pin), merged, report_id: id, ms: timings.to_pin_ms })
 
-      // ---- B8: after the pin (never delaying it or the reply): the points and proposal this join earned, and the
+      // ---- B8: after the pin (never delaying it or the reply): the proposal this join earned, and the
       // citizen photo check with what follows it. Emergencies skip both: they are never delayed or gated. ----
       if (!emergency) {
         const pinNow = pin
@@ -977,7 +974,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     }
 
     /** B8: the citizen photo check and what follows it: the pin's verified state and public photo count (by
-     *  compare-and-set), the `photo` event, the points it earned and the Sanitation proposal. Never throws. */
+     *  compare-and-set), the `photo` event and the Sanitation proposal. Never throws. */
     async function checkAndApply(rep: Report, pin: StoredPin, dataUrl: string, photo: { at: string; sample: boolean }, onCheck: (c: PhotoCheck) => unknown) {
       try {
         const r = await checkCitizenPhoto({ kind: rep.kind, place_name: pin.place_name, summary: pin.summary }, dataUrl, ledger)
@@ -1006,19 +1003,12 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       }
     }
 
-    /** B8: points for this change (the turn's own as `points` events; everyone's as thread notices), and the
-     *  Sanitation proposal when a garbage pin just became verified. Never throws. */
-    async function afterChange(before: StoredPin | null, after: StoredPin, cause: 'join' | 'photo') {
+    /** The Sanitation proposal when a garbage pin just became verified (B9: no points). Never throws. */
+    async function afterChange(before: StoredPin | null, after: StoredPin, _cause: 'join' | 'photo') {
       try {
-        const awards = await awardsForChange(room, before, after, cause, { user, key: reporterKey(user, '') })
-        for (const a of awards) {
-          if (a.user !== user) continue
-          pointsAdd.push(a.message)
-          emit({ type: 'points', delta: a.delta, points: a.points, reason: a.reason, message: a.message })
-        }
         if (after.verified && !before?.verified) await proposeForVerified(room, after)
       } catch (e) {
-        console.error(`[turn] points or proposal: ${errText(e)}`)
+        console.error(`[turn] proposal: ${errText(e)}`)
       }
     }
 

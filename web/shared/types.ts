@@ -230,8 +230,6 @@ export type TurnEvent =
   | { type: 'cap'; message: ChatMessage }
   /** B8: the citizen photo check finished (after the pin; never blocks it). `pin` carries the new verified state. */
   | { type: 'photo'; report_id: string; pin: PublicPin; at: string; check: PhotoCheck; public: boolean; sample: boolean }
-  /** B8: points were awarded in this turn (the message is also stored in the thread as a notice). */
-  | { type: 'points'; delta: number; points: number; reason: PointsReason; message: ChatMessage }
   | { type: 'done'; report_id?: string; trace: TraceStep[]; timings: { to_pin_ms?: number; to_first_audio_ms?: number; total_ms: number } }
   | { type: 'error'; message: string }
 
@@ -545,14 +543,7 @@ export interface IssueResponse {
   updated_at: string
 }
 
-/** Points (drop order 5), per device (the anonymous user id), labelled simulated, no leaderboard. Room key `points:<user>`. */
-export const POINTS = { verified: 10, confirm: 2, fixed: 5 } as const
-export type PointsReason = keyof typeof POINTS
-/** The stall's offer unlocks at this many points (a verified report plus its fix). */
-export const OFFER_UNLOCK_POINTS = 15
-export interface PointsEvent { at: string; delta: number; reason: PointsReason; pin_id: string }
-/** GET /api/issue/points?room=&user= */
-export interface PointsResponse { room: string; user: string; points: number; events: PointsEvent[]; offer_unlocked: boolean; simulated: true }
+/** B9: points and coins are removed everywhere (the founder, 29 Nov 2026). The stall keeps a plain offer, labelled simulated. */
 
 // ---- B8: the learning decision model (MODEL lane; code, no AI spend; contract/README.md, The model) ----
 
@@ -677,7 +668,8 @@ export interface StallContent {
   /** The owner's lines; the first is the greeting the "E: Talk" panel shows. `audio` is a /audio/story/... mp3 made once. */
   lines: { id: string; lang: Lang; text: string; audio?: string }[]
   menu: { name_en: string; name_hi: string; price_inr: number }[]
-  offer: { text_en: string; text_hi: string; points_needed: number }
+  /** A plain offer (B9: no points), labelled simulated wherever it shows. */
+  offer: { text_en: string; text_hi: string }
   simulated: true
   label: string
   /** How the invented name was checked: "web search, 29 Nov 2026: no well-known Indore stall uses this name". */

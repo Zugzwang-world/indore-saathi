@@ -1,4 +1,4 @@
-// B8: the issue page behind any pin (GET /api/issue/pin; contract/README.md, Story, "Issue page, points"). Public:
+// B8: the issue page behind any pin (GET /api/issue/pin; contract/README.md, Story, "Issue page"). Public:
 // no reporters, no raw text. It shows the public pin, the count of people, the public photos (citizens' by the public
 // rule, photoIsPublic; the close photo last) and the timeline reported → confirmed → assigned → on the way → done →
 // verified → Fixed, read from the pin, its tasks and its close. Emergency pins are officials-only: not found here.

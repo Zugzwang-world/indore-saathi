@@ -6,7 +6,7 @@
 // B8 (REPORT lane): the live photo (the in-app camera, the phone's camera as the fallback, the labelled sample photo on a
 // laptop), staged in the composer and sent with the next voice or text turn (alone, it joins the latest report); its
 // badge ("taken live, hh:mm", "sample photo", "verified"); the story's place chip, whose place_id goes with every turn
-// while it shows; the `photo` and `points` events.
+// while it shows; the `photo` event.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react'
 import './chat.css'
 import type { ChatMessage, Lang, PublicPin, TurnEvent } from '../../shared/types'
@@ -39,11 +39,10 @@ type Item =
       voice?: { seconds?: number; name?: string; url?: string; pending?: boolean } }
   | { t: 'pin'; id: string; at: string; pin: PublicPin; merged: boolean }
   | { t: 'askpin'; id: string; at: string; text: string }
-  | { t: 'note'; id: string; at: string; text: string; tone: 'cap' | 'error' | 'info' | 'points' }
+  | { t: 'note'; id: string; at: string; text: string; tone: 'cap' | 'error' | 'info' }
 
 /** B8: a photo in the citizen's bubble. `at` is the server's receive time; `matches` and `public` come from the check. */
 interface ChatPhoto { thumb?: string; sample: boolean; checking: boolean; at?: string; matches?: 'yes' | 'no' | 'unsure'; public?: boolean }
-const POINTS_LINE = /Saathi points|साथी पॉइंट/
 const CAMERA_D = 'M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.4-2h5.8l1.4 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM12 16a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z'
 
 const MAX_AUDIO = 4 * 1024 * 1024
@@ -59,7 +58,7 @@ export const SUGGESTIONS: Suggestion[] = [
 
 function fromMessage(m: ChatMessage): Item {
   if (m.kind === 'ask_pin') return { t: 'askpin', id: m.id, at: m.at, text: m.text }
-  if (m.kind === 'notice' && m.from !== 'official') return { t: 'note', id: m.id, at: m.at, text: m.text, tone: POINTS_LINE.test(m.text) ? 'points' : 'info' }
+  if (m.kind === 'notice' && m.from !== 'official') return { t: 'note', id: m.id, at: m.at, text: m.text, tone: 'info' }
   return {
     t: 'msg', id: m.id, at: m.at, from: m.from, text: m.text, lang: m.lang,
     audio: m.audio_url && !m.audio_url.startsWith('data:') ? m.audio_url : undefined,
@@ -383,9 +382,6 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
           update(citizenId, (it) => (it.t === 'msg' && it.photo ? { ...it, photo: { ...it.photo, checking: false, at: e.at, matches: e.check.matches, public: e.public, sample: e.sample } } : it))
           update(`pin-${e.report_id}`, (it) => (it.t === 'pin' ? { ...it, pin: { ...it.pin, ...e.pin } } : it))
           break
-        case 'points':
-          add({ t: 'note', id: e.message.id, at: e.message.at, text: e.message.text, tone: 'points' })
-          break
         case 'audio':
           update(e.message_id, (it) => (it.t === 'msg' ? { ...it, audio: e.audio_url } : it))
           if (speaker) enqueue(e.audio_url, { onStart: () => setPlaying(e.message_id), onEnd: () => setPlaying(null) })
@@ -662,7 +658,6 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
           return (
             <div key={it.id} className={`note ${it.tone}`} role={it.tone === 'error' ? 'alert' : undefined}>
               {it.text}
-              {it.tone === 'points' && <span className="pts-sim">simulated</span>}
             </div>
           )
         })}

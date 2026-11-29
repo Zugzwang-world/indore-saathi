@@ -14,10 +14,8 @@ const isDesktop = () => typeof window !== 'undefined' &&
 export default function ExplorePage() {
   const [desktop] = useState(isDesktop)
   const [q] = useState(() => new URLSearchParams(location.search))
-  // ?offer=unlocked shows the stall's offer as the story shows it after the fix (for screenshots and rehearsal)
-  const offer = q.get('offer') === 'unlocked'
-  if (desktop && q.has('embed')) return <Embedded offer={offer} />
-  if (desktop) return <RajwadaScene offerUnlocked={offer} />
+  if (desktop && q.has('embed')) return <Embedded />
+  if (desktop) return <RajwadaScene />
   return (
     <main className="ex-loop">
       <video src="/3d/story-loop.mp4" poster="/3d/story-loop.jpg" autoPlay muted loop playsInline preload="metadata" />
@@ -29,7 +27,7 @@ export default function ExplorePage() {
   )
 }
 
-function Embedded({ offer }: { offer: boolean }) {
+function Embedded() {
   const [got, setGot] = useState<string[]>([])
   const note = (s: string) => setGot((g) => [...g, s])
   useEffect(() => {
@@ -40,7 +38,7 @@ function Embedded({ offer }: { offer: boolean }) {
   return (
     <main className="ex-embed">
       <p className="ex-embed-note">Chapter 1 would be here. Scroll with the wheel or the keys: the scene takes keys only after "Click to play".</p>
-      <RajwadaScene embedded offerUnlocked={offer} onMission={(d) => note(`onMission: ${d.place_id}`)} />
+      <RajwadaScene embedded onMission={(d) => note(`onMission: ${d.place_id}`)} />
       <ol className="ex-embed-log" aria-live="polite">{got.map((g, i) => <li key={i}>{g}</li>)}</ol>
       <p className="ex-embed-note">Chapter 3 would be here.</p>
     </main>

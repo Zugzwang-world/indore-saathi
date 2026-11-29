@@ -284,7 +284,7 @@
 }
 .act-btn:hover { background: color-mix(in srgb, var(--kind-emergency) 86%, var(--fg)); }
 
-/* ---- B8 (REPORT lane): the live photo, the place chip, verified or unconfirmed, points ---- */
+/* ---- B8 (REPORT lane): the live photo, the place chip, verified or unconfirmed ---- */
 .hint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 14px 2px; flex: none; min-width: 0; }
 .place-chip {
   display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%;
@@ -334,8 +334,3 @@
 .pc-ver span { font-weight: 600; }
 .pc-ver.ok { color: var(--kind-place); }
 
-.note.points {
-  display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
-  background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent); font-weight: 800;
-}
-.pts-sim { padding: 1px 7px; border-radius: 99px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); font: 700 11px/1.4 var(--font-text); color: var(--accent2); }

@@ -13,7 +13,7 @@ import { G } from './glyphs'
 
 export type CityView = 'ops' | 'crew'
 
-export default function CityPanel({ room, gen, view, onView, onState, steps, fixed, points, suggest, sheet, open, onClose, task, ops, closed }: {
+export default function CityPanel({ room, gen, view, onView, onState, steps, fixed, suggest, sheet, open, onClose, task, ops, closed }: {
   room: string
   /** Your pin's Sanitation task, and City Ops' state: once the pin has closed, the crew's phone stays on this task
    *  (a later task, such as the one a chapter 6 decision sends, does not take it over). */
@@ -26,7 +26,6 @@ export default function CityPanel({ room, gen, view, onView, onState, steps, fix
   onState: (s: OpsStateResponse) => void
   steps: Step4[]
   fixed?: ChatMessage
-  points?: number
   suggest?: Sample
   /** Phone: City Ops opens as a full-screen sheet; the steps stay on the page. */
   sheet: boolean
@@ -58,7 +57,7 @@ export default function CityPanel({ room, gen, view, onView, onState, steps, fix
       <div className="s-city-side">
         <OpsSteps steps={steps} />
         {fixed && <FixedCard m={fixed} />}
-        {fixed && <StallCard points={points} compact />}
+        {fixed && <StallCard compact />}
       </div>
     </div>
   )

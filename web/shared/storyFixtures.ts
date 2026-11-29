@@ -1,8 +1,8 @@
-// B8 fixtures in the contract's shapes (the story's issue page, points and the model), for UI work under plain `vite`
+// B8 fixtures in the contract's shapes (the story's issue page and the model), for UI work under plain `vite`
 // and before the REPORT and MODEL lanes' routes land. Owned by the B8 lead. Rajwada food stalls: a placeholder point next
 // to Rajwada (22.71802, 75.85476) until the DATA lane's checked `rajwada-stalls` row lands.
 import backtestJson from '../content/model/backtest.json'
-import type { BacktestSummary, Decision, ForecastResponse, IssueResponse, PointsResponse, PublicPin, RiskSlot, TtfRow } from './types'
+import type { BacktestSummary, Decision, ForecastResponse, IssueResponse, PublicPin, RiskSlot, TtfRow } from './types'
 
 const now = new Date()
 const iso = (minAgo: number) => new Date(now.getTime() - minAgo * 60_000).toISOString()
@@ -27,10 +27,6 @@ export const fixtureIssue: IssueResponse = {
   ],
   chat: [], chat_locked: false, updated_at: iso(0),
 }
-
-export const fixturePoints = (room: string, user: string): PointsResponse => ({
-  room, user, points: 10, events: [{ at: iso(11), delta: 10, reason: 'verified', pin_id: 'p_fixstory' }], offer_unlocked: false, simulated: true,
-})
 
 const slot = (over: Partial<RiskSlot> & Pick<RiskSlot, 'place_id' | 'place_name' | 'kind' | 'hour_band' | 'lat' | 'lon'>): RiskSlot => ({
   key: `${over.place_id}|${over.kind}|${over.hour_band}|weekend`, area: 'Old City', day_type: 'weekend',

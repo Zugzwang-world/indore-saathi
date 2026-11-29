@@ -7,8 +7,8 @@
   "lines": [
     { "id": "greet", "lang": "hinglish", "text": "Aaiye aaiye! Neem Chhaon ke thele par swagat hai. Garma garam poha aur jalebi, abhi nikli hai.", "audio": "/audio/story/owner-greet.mp3" },
     { "id": "greet-en", "lang": "en", "text": "Come on over! Welcome to Neem Chhaon. Hot poha and fresh jalebi, straight from the pan.", "audio": "/audio/story/owner-greet-en.mp3" },
-    { "id": "offer", "lang": "hinglish", "text": "Saathi ke points jod lo, to ek garam jalebi meri taraf se.", "audio": "/audio/story/owner-offer.mp3" },
-    { "id": "offer-en", "lang": "en", "text": "Collect your Saathi points, and a hot jalebi is on me.", "audio": "/audio/story/owner-offer-en.mp3" },
+    { "id": "offer", "lang": "hinglish", "text": "Aaj raat poha ki plate ke saath ek garam jalebi meri taraf se." },
+    { "id": "offer-en", "lang": "en", "text": "Tonight, a hot jalebi is on me with any plate of poha." },
     { "id": "bins", "lang": "hinglish", "text": "Raat ko yahan dustbin jaldi bhar jaate hain. Kuch dikhe to Saathi ko bata dena.", "audio": "/audio/story/owner-bins.mp3" },
     { "id": "bins-en", "lang": "en", "text": "The bins here fill up fast at night. If you see a mess, tell Saathi.", "audio": "/audio/story/owner-bins-en.mp3" }
   ],
@@ -18,7 +18,7 @@
     { "name_en": "Bhutte ka kees", "name_hi": "भुट्टे का कीस", "price_inr": 60 },
     { "name_en": "Dahi bada", "name_hi": "दही बड़ा", "price_inr": 50 }
   ],
-  "offer": { "text_en": "A free hot jalebi with any plate of poha", "text_hi": "पोहे की हर प्लेट के साथ एक गरम जलेबी मुफ़्त", "points_needed": 15 },
+  "offer": { "text_en": "A free hot jalebi with any plate of poha", "text_hi": "पोहे की हर प्लेट के साथ एक गरम जलेबी मुफ़्त" },
   "simulated": true,
   "label": "Simulated stall and offer",
   "voice_label": "Synthetic voice (ElevenLabs premade voice Brian), not a real person",

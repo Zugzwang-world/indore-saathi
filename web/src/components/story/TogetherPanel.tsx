@@ -1,10 +1,9 @@
 // Chapter 4's live panel: the room's map with your pin (tap it: the issue page opens in the panel), Watch's three notes
-// as they join it, the live counts by category, and your Saathi points (simulated). Loads MapLibre only when near.
+// as they join it and the live counts by category. Loads MapLibre only when near.
 import { useMemo, useRef, useState } from 'react'
 import '../tour/tour.css'
-import type { Category, PointsResponse, PublicPin } from '../../../shared/types'
-import { CATEGORIES, categoryOf, POINTS } from '../../../shared/types'
-import type { Source } from '../../lib/api'
+import type { Category, PublicPin } from '../../../shared/types'
+import { CATEGORIES, categoryOf } from '../../../shared/types'
 import { enqueue, stopAll, unlockAudio } from '../../lib/audio'
 import type { WatchRun } from '../../lib/story'
 import { IssueSheet } from '../issue/IssueSheet'
@@ -22,15 +21,13 @@ const CAT_KIND: Record<Category, string> = {
   garbage: 'garbage', safety: 'safety', traffic: 'road', water: 'water', road: 'road', crowd: 'crowd', event: 'event', place: 'place', other: 'other',
 }
 
-export default function TogetherPanel({ room, pins, ourPin, notes, issueOpen, onIssue, points, pointsSource }: {
+export default function TogetherPanel({ room, pins, ourPin, notes, issueOpen, onIssue }: {
   room: string
   pins: PublicPin[]
   ourPin?: PublicPin
   notes?: WatchRun[]
   issueOpen: string | null
   onIssue: (id: string | null) => void
-  points?: PointsResponse
-  pointsSource?: Source
 }) {
   // The issue page opens under the map; it scrolls into view the first time each pin's page opens.
   const seen = useRef(new Set<string>())
@@ -80,13 +77,6 @@ export default function TogetherPanel({ room, pins, ourPin, notes, issueOpen, on
               ))}
             </ul>
             <p className="honest-tag">Simulated background included</p>
-          </section>
-          <section className="s-points" aria-label="Your Saathi points, simulated">
-            <G name="gift" size={22} />
-            <div>
-              <b>{points ? points.points : 0} Saathi points</b>
-              <span>+{POINTS.verified} when your report is verified, +{POINTS.fixed} when it is fixed. Simulated{pointsSource === 'fixture' ? ', sample data' : ''}.</span>
-            </div>
           </section>
         </div>
       </div>
