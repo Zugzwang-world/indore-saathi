@@ -27,6 +27,8 @@
    - LightGBM 4.7.0 (installs with uv on this Mac), Poisson demand per agent, log-hours time to fix per agent, a binary doubt score.
 9. **Lanes' worktrees** are made by the lead from `story` (`.claude/worktrees/b9-<lane>`, branch `b9-<lane>`), each with `web/node_modules` linked to the main checkout's and `.kit/lane.json` written from the brief's lane table; the Agent tool's own worktree option would branch from main.
 
+10. **Lanes dispatched** (about 01:20 IST), all at once on `story` at ee396c6, each with `docs/story/lanes/README.md` as its rules: MODEL (builder-fast, Sonnet 5.5 xhigh), LEARN, CITIZEN, OPS, LANDING (builder, Opus 5.5 xhigh), SCENE (scene-builder, Opus 5.5 xhigh), DATA (builder-fast). Cross-lane files travel by `git checkout origin/b9-<lane> -- <path>` (identical files merge cleanly): MODEL's files to LEARN, DATA's flows to OPS, the guide and slider to SCENE, the dark lane to CITIZEN, the hook to LANDING, CITIZEN's cards to OPS. Shares: fal SCENE 7 and DATA 3.5 USD; voices DATA 2, LANDING 2, SCENE 1 USD; preview testing 1.5 USD of Anthropic per lane. Merge order: MODEL, DATA, CITIZEN, then LEARN, OPS, SCENE, LANDING; the reel last.
+
 ---
 
 # B8 the story site: the lead's log
