@@ -117,7 +117,7 @@ export function ParamsCard({ params: p, compact = false, animate = true, title =
         ))}
       </dl>
       <p className="mc-params-foot">
-        {p.understood_by ? <>Understood by <b>{byLine(p.understood_by.model, p.understood_by.effort)}</b></> : 'Sorted by the keyword rules'}
+        <span>{p.understood_by ? <>Understood by <b>{byLine(p.understood_by.model, p.understood_by.effort)}</b></> : 'Sorted by the keyword rules'}</span>
         {compact && (
           <button type="button" className="mc-more" onClick={() => setAll((v) => !v)} aria-expanded={all}>
             {all ? 'Fewer' : `All ${fields.length} fields`}
@@ -156,7 +156,7 @@ export function MotionCardView({ card: c, size = 'md', compactParams, onOpen }: 
         {c.detail && <span className="mc-detail">{c.detail}</span>}
         {by && <span className="mc-by">{by}</span>}
       </span>
-      {(c.kind === 'merged' || c.kind === 'pin') && c.count !== undefined && c.count > 1 && (
+      {c.kind === 'merged' && c.count !== undefined && c.count > 1 && (
         <span className="mc-count" aria-label={`${c.count} reports`}><b key={c.count}>{c.count}</b><small>reports</small></span>
       )}
       {c.image_url && c.kind !== 'params' && (
@@ -164,7 +164,7 @@ export function MotionCardView({ card: c, size = 'md', compactParams, onOpen }: 
       )}
     </>
   )
-  const extra = c.kind === 'category' && c.agents?.length
+  const extra = c.kind === 'category' && c.agents && c.agents.length > 1
     ? <AgentTags agents={c.agents} size={size === 'lg' ? 'lg' : 'md'} lead="primary" />
     : c.kind === 'routed' && c.agents?.length
       ? <RouteFlow agents={c.agents} />

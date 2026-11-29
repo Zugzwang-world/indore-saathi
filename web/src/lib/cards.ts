@@ -130,7 +130,7 @@ export function cardsFromTurn(e: TurnEvent, ctx: TurnCtx): MotionCard[] {
 export function cardsFromParams(p: ReportParams, turn = p.report_id): MotionCard[] {
   const [lead, ...rest] = p.categories
   return [
-    card(`${turn}:category`, 'category', rest.length ? `${agentWord(lead)} + ${rest.map((a) => agentWord(a)).join(' + ')}` : agentWord(lead), {
+    card(`${turn}:category`, 'category', rest.length ? `${agentWord(lead)} + ${rest.map((a) => agentWord(a)).join(' + ')}` : `Category: ${agentWord(lead)}`, {
       agents: p.categories, pin_id: p.pin_id, tone: p.urgency === 'high' ? 'urgent' : 'info',
       ...(p.understood_by ? { model: p.understood_by.model, effort: p.understood_by.effort } : {}),
     }),
@@ -214,3 +214,24 @@ export function storableCards(list: MotionCard[]): MotionCard[] {
 
 /** The last card of a kind in a list. */
 export const lastOf = (list: MotionCard[], kind: MotionCardKind) => [...list].reverse().find((c) => c.kind === kind)
+
+// ---- Routing, as the server does it (web/server/ops/route.ts), for views that only have a public pin ----
+
+/** Kind plus signals → the agents, primary first (the same rows of agents.json as the server's route()). */
+export function routeOf(kind: Kind, signals: Signal[] = []): AgentId[] {
+  const has = new Set(signals)
+  let best: { id: AgentId; score: number } | null = null
+  const secondary: AgentId[] = []
+  for (const a of AGENTS_FILE.agents) {
+    for (const h of a.handles) {
+      if (!h.kinds.includes(kind)) continue
+      const bySignal = h.signals.length > 0 && h.signals.some((s) => has.has(s))
+      if (h.signals.length > 0 && !bySignal) continue
+      if (h.as === 'secondary') { if (bySignal && !secondary.includes(a.id)) secondary.push(a.id); continue }
+      const score = bySignal ? 2 : 1
+      if (!best || score > best.score) best = { id: a.id, score }
+    }
+  }
+  const primary = best?.id ?? AGENTS_FILE.agents.find((a) => a.handles.some((h) => h.as === 'primary' && h.kinds.includes(kind)))?.id ?? 'event_ops'
+  return [primary, ...secondary.filter((s) => s !== primary)]
+}
