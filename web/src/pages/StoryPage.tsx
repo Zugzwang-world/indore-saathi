@@ -13,7 +13,7 @@ import type {
 import { MISSION_EVENT, POINTS, ROOM_RE, STORY_PLACE_ID } from '../../shared/types'
 import { decide, getForecast, getPoints, getThread, type Source, type TurnInput } from '../lib/api'
 import { stopAll, unlockAudio } from '../lib/audio'
-import { agentName, crewTurn, getOpsState, opsAct, opsTurn, resetOpsSim, SAMPLE_PHOTOS, type Sample } from '../lib/ops'
+import type { Sample } from '../lib/ops'
 import { pollVisible } from '../lib/poll'
 import { getUserId, loadChat, saveChat } from '../lib/store'
 import { firstImage, isMock, loadTourMap, resetSandbox, sandboxRoom, tourSend } from '../lib/tour'
@@ -35,6 +35,8 @@ const TogetherPanel = lazy(() => import('../components/story/TogetherPanel'))
 const CityPanel = lazy(() => import('../components/story/CityPanel'))
 const LearnPanel = lazy(() => import('../components/story/LearnPanel'))
 const Qr = lazy(() => import('../components/Qr').then((m) => ({ default: m.Qr })))
+/** City Ops' client (and its agents file) loads only when the story first talks to City Ops, not with chapter 1. */
+const opsLib = () => import('../lib/ops')
 
 export { CHAPTERS }
 
@@ -261,7 +263,7 @@ export default function StoryPage() {
   const opsRef = useRef(ops)
   opsRef.current = ops
   const onOps = useCallback((s: OpsStateResponse) => setOps((o) => (o && opsSig(o) === opsSig(s) ? o : s)), [])
-  const refreshOps = useCallback(async () => { try { const r = await getOpsState(room); onOps(r.data); return r.data } catch { return opsRef.current } }, [room, onOps])
+  const refreshOps = useCallback(async () => { try { const r = await (await opsLib()).getOpsState(room); onOps(r.data); return r.data } catch { return opsRef.current } }, [room, onOps])
   const [cityView, setCityView] = useState<CityView>('ops')
   const [opsOpen, setOpsOpen] = useState(false)
   const [opsBusy, setOpsBusy] = useState(false)
@@ -296,6 +298,7 @@ export default function StoryPage() {
 
   /** Sample data only: the close notice the server sends, in your own thread, so the chat shows "Fixed". */
   const injectFixed = async () => {
+    const { SAMPLE_PHOTOS } = await opsLib()
     const photo = (await firstImage(['/samples/story-crew-cleared.jpg', SAMPLE_PHOTOS.cleared])) ?? SAMPLE_PHOTOS.cleared
     const id = `m_fixstory-${stRef.current.report?.pin.id ?? 'pin'}`
     const msg: ChatMessage = { id, at: new Date().toISOString(), from: 'official', kind: 'notice', text: 'Fixed: verified by photo check', image_url: photo, pin_id: stRef.current.report?.pin.id }
@@ -317,7 +320,7 @@ export default function StoryPage() {
   useEffect(() => { if (near6 && setup === 'ok') void loadForecast() }, [near6, setup, st.report?.pin.id, closed, st.decided?.length, loadForecast])
   const onApproved = useCallback((r: DecideResponse) => {
     setSt((s) => ({ ...s, decided: [...new Set([...(s.decided ?? []), r.decision.id])] }))
-    note(6, { tone: 'info', text: `Approved: ${agentName(r.decision.agent)} has it in City Ops now.` })
+    void opsLib().then(({ agentName }) => note(6, { tone: 'info', text: `Approved: ${agentName(r.decision.agent)} has it in City Ops now.` }))
     void refreshOps()
   }, [note, refreshOps])
 
@@ -388,6 +391,7 @@ export default function StoryPage() {
     if (taskAt(t, ...AFTER_DISPATCH)) return true
     const prop = s.proposals.find((p) => p.task_ids.includes(t.id) || p.id === t.proposal_id)
     try {
+      const { opsAct } = await opsLib()
       if (t.crew_size !== APPROVE_CREW) await opsAct({ room, action: 'edit', proposal_id: prop?.id, task_id: t.id, crew_size: APPROVE_CREW, lang: 'en' })
       if (prop && prop.status === 'proposed') await opsAct({ room, action: 'approve', proposal_id: prop.id, lang: 'en' })
       await opsAct({ room, action: 'dispatch', proposal_id: prop?.id, task_id: t.id, lang: 'en' })
@@ -405,7 +409,7 @@ export default function StoryPage() {
     setOpsBusy(true)
     note(5, undefined)
     try {
-      await opsTurn({ room, text: APPROVE_LINE, lang: 'en', voice: true }, (e) => {
+      await (await opsLib()).opsTurn({ room, text: APPROVE_LINE, lang: 'en', voice: true }, (e) => {
         if (e.type === 'error') note(5, { tone: 'error', text: `${e.message} Approve by tap instead.` })
       })
     } catch (e) { note(5, { tone: 'error', text: `City Ops did not answer (${errText(e)}). Approve by tap instead.` }) }
@@ -415,7 +419,7 @@ export default function StoryPage() {
   /** No proposal for your pin yet: ask the chief for a crew, in words. */
   const askChief = async () => {
     setOpsBusy(true)
-    try { await opsTurn({ room, text: 'Send Sanitation to the Rajwada food stalls now: the bins are overflowing.', lang: 'en', voice: false }, () => {}) } catch { /* the note below covers it */ }
+    try { await (await opsLib()).opsTurn({ room, text: 'Send Sanitation to the Rajwada food stalls now: the bins are overflowing.', lang: 'en', voice: false }, () => {}) } catch { /* the note below covers it */ }
     await refreshOps()
     setOpsBusy(false)
   }
@@ -425,7 +429,7 @@ export default function StoryPage() {
     setOpsBusy(true)
     setCityView('crew')
     try {
-      const r = await crewTurn({ room, agent: 'sanitation', action, task_id: t.id, sample, lang: 'en' })
+      const r = await (await opsLib()).crewTurn({ room, agent: 'sanitation', action, task_id: t.id, sample, lang: 'en' })
       if (r.data.task?.verify && r.data.task.verify.result !== 'fixed') setSt((s) => ({ ...s, rejected: true }))
     } catch (e) { note(5, { tone: 'error', text: `The crew's message did not go through: ${errText(e)}` }) }
     await refreshOps()
@@ -515,7 +519,7 @@ export default function StoryPage() {
     stop()
     stopAll()
     saveChat(room, user, [])
-    resetOpsSim()
+    void opsLib().then((m) => m.resetOpsSim())
     setSt({ ...FRESH, seeded })
     setPathLive(undefined)
     setOps(null)
