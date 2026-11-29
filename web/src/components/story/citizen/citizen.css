@@ -234,3 +234,5 @@
   .cz-phone .phone-screen { border-radius: 24px; }
 }
 .cz-prio-sub { margin: 2px 0 0; font: 700 10.5px/1.2 var(--font-text); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+/* On a phone the steps keep only the newest three, so the map and the phone stay near. */
+@media (max-width: 767px) { .cz-trail li.old { display: none; } }
