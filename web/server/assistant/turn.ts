@@ -125,6 +125,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
 
   // Rows written at the end (thread, the report's final trace, the turn count) and the citizen's messages.
   const threadAdd: ChatMessage[] = []
+  // B8: this citizen's points notices, written after the turn's own messages (and stamped after them) in finish.
+  const pointsAdd: ChatMessage[] = []
   let finalReport: Report | null = null
   let reportId: string | undefined
   const capped = new Set<Provider>()
@@ -167,7 +169,10 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     }
     // The thread is appended by compare-and-set on the latest version, never rewritten from what this turn read at its
     // start, so an official's notice written meanwhile stays.
-    const threadWrite = appendThread(room, user, threadAdd).catch((e) => console.error(`[turn] thread: ${errText(e)}`))
+    const stamp = new Date().toISOString()
+    const threadWrite = appendThread(room, user, [...threadAdd, ...pointsAdd.map((m) => ({ ...m, at: m.at > stamp ? m.at : stamp }))]).catch((e) =>
+      console.error(`[turn] thread: ${errText(e)}`),
+    )
     // The Hindi summary arrives after the pin was stored: set only that field on the latest pin, by compare-and-set,
     // and only if the pin still has none (a report that joined meanwhile is never overwritten).
     const hindiWrite = (async () => {
@@ -358,7 +363,10 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       emit({ type: 'reply', message: msg })
       threadAdd.push(msg)
       await speak(msg)
-      return await finish()
+      // B8: a photo sent with only a location (no waiting report) waits for the next report, like a photo sent alone.
+      const keep: PendingPhoto | null = input.photo ? { data_url: input.photo, at: input.photoAt ?? now, sample: !!input.photoSample } : null
+      if (keep) step({ step: 'store', ms: 0, ok: true, detail: { pending_photo: true, sample: keep.sample } })
+      return await finish(keep ? [{ room, key: `pending_photo:${user}`, value: keep }] : [])
     }
 
     // ---- 2. understand (Claude, medium effort), or the rules sorter at a cap ----
@@ -739,7 +747,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         if (placed.place_id) p.place_id = placed.place_id
         if (signals.length) p.signals = signals
         // B8: the first reporter (2 distinct reporters verify a pin).
-        return addReporter(p, myKey, at)
+        return addReporter(p, myKey, at, id)
       }
 
       const report: Report = {
@@ -787,7 +795,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
                 (cur) => {
                   if (cur.status !== 'open' && cur.status !== 'assigned') return null
                   joinBefore = cur
-                  return addReporter(withPinSignals(joinPin(cur, { id, at, simulated: false }), signals), myKey, at)
+                  return addReporter(withPinSignals(joinPin(cur, { id, at, simulated: false }), signals), myKey, at, id)
                 },
                 listed,
               )
@@ -997,7 +1005,11 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     async function afterChange(before: StoredPin | null, after: StoredPin, cause: 'join' | 'photo') {
       try {
         const awards = await awardsForChange(room, before, after, cause, { user, key: reporterKey(user, '') })
-        for (const a of awards) if (a.user === user) emit({ type: 'points', delta: a.delta, points: a.points, reason: a.reason, message: a.message })
+        for (const a of awards) {
+          if (a.user !== user) continue
+          pointsAdd.push(a.message)
+          emit({ type: 'points', delta: a.delta, points: a.points, reason: a.reason, message: a.message })
+        }
         if (after.verified && !before?.verified) await proposeForVerified(room, after)
       } catch (e) {
         console.error(`[turn] points or proposal: ${errText(e)}`)

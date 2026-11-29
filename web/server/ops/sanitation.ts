@@ -10,6 +10,13 @@ import { pinPlace, summaryWithoutPlace } from './words.js'
 
 const onceKey = (pinId: string) => `ops:verified:${pinId}`
 
+/** One of these proposals (not routeArrival's urgent women-safety card, which is also source 'auto'): the chief's
+ *  unnamed "Approve, but send 3" means the newest of them. */
+export function isVerifiedReportProposal(p: Proposal, tasks: { id: string; agent: string; pin_id?: string }[]): boolean {
+  const mine = tasks.filter((t) => p.task_ids.includes(t.id))
+  return p.source === 'auto' && !p.urgent && mine.length > 0 && mine.every((t) => t.agent === 'sanitation' && !!t.pin_id)
+}
+
 /** Post the proposal for a pin that just became verified. True when a proposal was made. */
 export async function proposeForVerified(room: string, pin: Pin): Promise<boolean> {
   if (pin.kind !== 'garbage' || pin.status !== 'open' || pin.simulated || !pin.verified) return false
