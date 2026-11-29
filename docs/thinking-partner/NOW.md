@@ -2,7 +2,12 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 28 Nov 2026, 02:00 IST, B7 merged, the full gate passes on production, tagged `ops-freeze`; waiting for the founder's refinements
+Updated: 29 Nov 2026, B7 merged, the full gate passes on production, tagged `ops-freeze`; waiting for the founder's refinements
+
+## For the kit, later
+
+- Absorb the founder's question rule (CLAUDE.md, Founder communication; DECISIONS 131) into the kit's template and skills.
+- Absorb his new drawing workflow: he draws the frontend story flow on paper and explains it by voice; Claude Code configures everything underneath.
 
 ## B7 City Ops: merged (28 Nov)
 

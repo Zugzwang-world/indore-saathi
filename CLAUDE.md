@@ -87,6 +87,7 @@ Briefs from the thinking partner land in `docs/briefs/`. Build from the brief yo
 - The founder is the only human. He works by voice, does no coding and no clerical work, and supervises.
 - Reports are short and voice-friendly: plain sentences, no tables or code unless asked.
 - Ask him only for what you cannot do: logins, browser approvals and keys. One line each.
+- Ask him only questions that really matter to the project (product, story, demo, judging) or that you need to understand his intent. Never ask process, logistics or format questions: settle those yourself and say what you decided in one line (founder, 29 Nov 2026).
 - His files (AirDrop, Downloads) land in `inbox/` and `private/`; names never matter, read them by content. Both are gitignored: never commit them or put them on Vercel.
 
 ## Verify before relying
