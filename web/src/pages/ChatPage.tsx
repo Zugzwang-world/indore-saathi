@@ -7,23 +7,30 @@
 // laptop), staged in the composer and sent with the next voice or text turn (alone, it joins the latest report); its
 // badge ("taken live, hh:mm", "sample photo", "verified"); the story's place chip, whose place_id goes with every turn
 // while it shows; the `photo` event.
+// B9 (CITIZEN): the chat is not a plain chatbot. Each turn's moments are motion cards (components/cards, built by
+// lib/cards.ts from the turn's events): the voice note, understood (with the model and effort), placed, the pin,
+// merged, the photo verified, the categories (primary agent first), routed and the parameter card; an official's
+// notice is an assigned or Fixed card. A pin card opens the issue and its conversation. No points anywhere.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react'
 import './chat.css'
-import type { ChatMessage, Lang, PublicPin, TurnEvent } from '../../shared/types'
+import type { ChatMessage, Lang, MotionCard, MotionCardKind, PublicPin, TurnEvent } from '../../shared/types'
 import { getThread, streamTurn, type Source } from '../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { pickFiller } from '../lib/content'
-import { DOING_AFTER, KIND_NAME, kindVar, STATUS_NAME } from '../lib/look'
+import { DOING_AFTER } from '../lib/look'
 import { pollVisible } from '../lib/poll'
 import { Link, useRoom, withRoom } from '../lib/router'
 import { getUserId, loadChat, loadLastHeard, loadSpeaker, saveChat, saveLastHeard, saveSpeaker, saveTurn, useTurns, type StoredTurn } from '../lib/store'
-import { Icon, KindIcon, Mark } from '../components/bits'
+import { Icon, Mark } from '../components/bits'
 import { Qr } from '../components/Qr'
 import { TraceTimeline } from '../components/Trace'
 import { isStoryAsk } from '../components/tour/story'
 import { CameraSheet } from '../components/issue/CameraSheet'
 import { hhmm, samplePhoto, type StagedPhoto } from '../components/issue/photo'
 import { whoReported } from '../components/issue/counts'
+import { IssueSheet } from '../components/issue/IssueSheet'
+import { CardStack, MotionCardView } from '../components/cards'
+import { cardFromNotice, cardsFromTurn, photoSentCard, storableCards, upsertCards } from '../lib/cards'
 
 type Loc = { lat: number; lon: number }
 type Item =
@@ -38,6 +45,8 @@ type Item =
       photo?: ChatPhoto
       voice?: { seconds?: number; name?: string; url?: string; pending?: boolean } }
   | { t: 'pin'; id: string; at: string; pin: PublicPin; merged: boolean }
+  /** B9: one turn's motion cards, kept in place after the citizen's message (later events update them). */
+  | { t: 'cards'; id: string; at: string; turn: string; cards: MotionCard[] }
   | { t: 'askpin'; id: string; at: string; text: string }
   | { t: 'note'; id: string; at: string; text: string; tone: 'cap' | 'error' | 'info' }
 
@@ -76,6 +85,7 @@ const PHONE_D = 'M5 3.5h3.2l1.6 4.2-2.1 1.4a11 11 0 0 0 7.2 7.2l1.4-2.1 4.2 1.6v
 
 /** What goes into localStorage: no object URLs, no large data: audio. */
 function storable(it: Item): Item {
+  if (it.t === 'cards') return { ...it, cards: storableCards(it.cards) }
   if (it.t !== 'msg') return it
   const out = { ...it }
   if (out.audio?.startsWith('data:')) delete out.audio
@@ -212,9 +222,17 @@ export interface ChatProps {
   placeHint?: { place_id: string; chip: string }
   /** B8: the camera button and the labelled "Sample photo" button (REPORT lane). Default true. */
   allowPhoto?: boolean
+  /** B9: a turn's motion cards, each time they change (the story's map and step captions mirror them). */
+  onCards?: (turn: string, cards: MotionCard[]) => void
+  /** B9: what a pin card does when tapped: open the issue (the default, a sheet over the chat), or this instead. */
+  onOpenPin?: (pinId: string) => void
 }
 
-export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTurnSaved, send, subtitle, showMapLink = true, onPinLink, ask, placeHint, allowPhoto = true }: ChatProps) {
+/** B9: the order a turn's cards read in, whatever order their events arrive. */
+const CARD_ORDER: MotionCardKind[] = ['voice', 'understood', 'placed', 'pin', 'merged', 'photo_verified', 'category', 'routed', 'params', 'assigned', 'rejected', 'fixed', 'tracked']
+const byOrder = (a: MotionCard, b: MotionCard) => CARD_ORDER.indexOf(a.kind) - CARD_ORDER.indexOf(b.kind)
+
+export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTurnSaved, send, subtitle, showMapLink = true, onPinLink, ask, placeHint, allowPhoto = true, onCards, onOpenPin }: ChatProps) {
   const [items, setItems] = useState<Item[]>(() => loadChat<Item>(room, user))
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -239,14 +257,32 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
   const downAt = useRef<number | null>(null)
   const threadFirst = useRef(true)
   const turns = useTurns()
-  const hooks = useRef({ onTurnEvent, onTurnSaved, send })
-  hooks.current = { onTurnEvent, onTurnSaved, send }
+  const hooks = useRef({ onTurnEvent, onTurnSaved, send, onCards })
+  hooks.current = { onTurnEvent, onTurnSaved, send, onCards }
+  // B9: the issue sheet opened from a pin card (when the page gives no onOpenPin), and the pins this chat has seen.
+  const [issuePin, setIssuePin] = useState<string | null>(null)
+  const pinsSeen = useRef(new Map<string, PublicPin>())
 
   useEffect(() => { saveChat(room, user, items.map(storable)) }, [items, room, user])
 
   const add = useCallback((it: Item) => setItems((cur) => (cur.some((x) => x.id === it.id) ? cur : [...cur, it])), [])
   const update = useCallback((id: string, f: (it: Item) => Item) => setItems((cur) => cur.map((x) => (x.id === id ? f(x) : x))), [])
   const note = useCallback((textMsg: string, tone: 'cap' | 'error' | 'info' = 'info') => add({ t: 'note', id: rid('note'), at: now(), text: textMsg, tone }), [add])
+  /** B9: add or update a turn's motion cards (one 'cards' item per turn, created by its first card). */
+  const pushCards = useCallback((turn: string, more: MotionCard[]) => {
+    if (!more.length) return
+    const id = `cards-${turn}`
+    setItems((cur) => {
+      const i = cur.findIndex((x) => x.id === id)
+      const prev = i >= 0 && cur[i].t === 'cards' ? (cur[i] as Extract<Item, { t: 'cards' }>).cards : []
+      const cards = upsertCards(prev, more).sort(byOrder)
+      queueMicrotask(() => hooks.current.onCards?.(turn, cards))
+      if (i < 0) return [...cur, { t: 'cards', id, at: now(), turn, cards }]
+      const next = [...cur]
+      next[i] = { t: 'cards', id, at: cur[i].at, turn, cards }
+      return next
+    })
+  }, [])
 
   // Keep the newest line in view, also when the last line grows in place (its text, a photo, or the "Call 112" button).
   const tail = items[items.length - 1]
@@ -295,7 +331,8 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     return ask > citizen
   }, [items])
 
-  const hasCitizen = items.some((it) => it.t === 'msg' && it.from === 'citizen' && !it.asked)
+  // B9: a report on the map also puts the suggested lines away (the story's "Do it for me" sends an asked line).
+  const hasCitizen = items.some((it) => (it.t === 'msg' && it.from === 'citizen' && !it.asked) || (it.t === 'cards' && it.cards.some((c) => c.kind === 'pin')))
 
   const runTurn = useCallback(async (input: { via: 'voice' | 'text' | 'location' | 'photo'; text?: string; audio?: Blob; audioName?: string; seconds?: number; loc?: Loc; asked?: boolean; photo?: StagedPhoto | null }) => {
     if (busyRef.current) return
@@ -330,6 +367,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     } else {
       add({ t: 'msg', id: citizenId, at: now(), from: 'citizen', text: input.via === 'location' ? 'Shared my location' : input.text ?? '', loc, asked: input.asked, photo: chatPhoto })
     }
+    if (photo) pushCards(citizenId, [photoSentCard(citizenId, photo.thumb, photo.sample)])
     const voice = input.via === 'voice' || speaker
     if (input.via === 'voice' && speaker) {
       const f = pickFiller(loadLastHeard())
@@ -348,6 +386,9 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
       ...(photo ? { photo: photo.blob, photoName: 'photo.jpg', photoSample: photo.sample } : {}),
       ...(placeId ? { placeId } : {}),
     }, (e, source) => {
+      // B9: this event's motion cards (the photo's card keeps its thumbnail when the check updates it).
+      pushCards(citizenId, cardsFromTurn(e, { turn: citizenId, via: input.via }))
+      if (e.type === 'pin' || e.type === 'photo') pinsSeen.current.set(e.pin.id, e.pin)
       if (released && (e.type === 'step' || e.type === 'error')) {
         if (e.type === 'error') add({ t: 'note', id: rid('err'), at: now(), text: e.message, tone: 'error' })
         hooks.current.onTurnEvent?.(e, source)
@@ -365,7 +406,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
           break
         case 'pin':
           pinInfo = { kind: e.pin.kind, place_name: e.pin.place_name, count: e.pin.count, merged: e.merged }
-          add({ t: 'pin', id: `pin-${e.report_id}`, at: now(), pin: e.pin, merged: e.merged })
+          // B9: the pin is a motion card now (pushCards above), not the B8 pin card.
           setWorking(DOING_AFTER.pin ?? null)
           break
         case 'ask_pin':
@@ -414,7 +455,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
       busyRef.current = false
       setBusy(false)
     }
-  }, [add, attached, room, speaker, update, user, staged, hintOn, placeHint])
+  }, [add, attached, room, speaker, update, user, staged, hintOn, placeHint, pushCards])
 
   // An ask from outside ("Hear its story"): sent once, as a typed line, as soon as no other turn is running.
   const runTurnRef = useRef(runTurn)
@@ -516,6 +557,15 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     enqueue(src, { onStart: () => setPlaying(id), onEnd: () => setPlaying(null) })
   }
 
+  /** B9: a pin card opens the issue (its conversation, its parameter card), or the page's own handler. */
+  const openCard = (c: MotionCard) => {
+    if (!c.pin_id) return
+    const pin = pinsSeen.current.get(c.pin_id)
+    if (onOpenPin) onOpenPin(c.pin_id)
+    else if (onPinLink && pin) onPinLink(pin)
+    else setIssuePin(c.pin_id)
+  }
+
   const lastTurn = turns.find((t) => t.room === room) ?? turns[0]
   const rec = recorder.state
   const recSecs = rec ? (Date.now() - rec.startedAt) / 1000 : 0
@@ -554,6 +604,25 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
         </div>
 
         {items.map((it) => {
+          // B9: a turn's moments, as motion cards.
+          if (it.t === 'cards') {
+            return (
+              <div key={it.id} className="row saathi cards-row">
+                <CardStack cards={it.cards} label="What Saathi did with your report" onOpen={openCard} />
+              </div>
+            )
+          }
+          // B9: an official's notice is an assigned or Fixed card (with the crew's photo), in the reporter's language.
+          if (it.t === 'msg' && it.from === 'official') {
+            const c = cardFromNotice({ id: it.id, at: it.at, from: 'official', text: it.text, image_url: it.image, lang: it.lang })
+            if (c) {
+              return (
+                <div key={it.id} className="row saathi cards-row" lang={it.lang === 'hi' ? 'hi' : undefined}>
+                  <MotionCardView card={c} />
+                </div>
+              )
+            }
+          }
           if (it.t === 'msg') {
             const audioSrc = it.audio
             const bubble = (
@@ -608,40 +677,10 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
             )
           }
           if (it.t === 'pin') {
+            // A B8 pin card kept in this browser's history: drawn as the motion card now.
             const p = it.pin
-            return (
-              <div key={it.id} className="row saathi">
-                <div className="pin-card" style={{ ['--k' as string]: kindVar(p.kind) }}>
-                  <div className="pc-top">
-                    <span className={p.simulated ? 'pc-icon sim' : 'pc-icon'}><KindIcon kind={p.kind} size={15} /></span>
-                    <b>{KIND_NAME[p.kind]}</b>
-                    <span className="pc-status">{STATUS_NAME[p.status]}</span>
-                  </div>
-                  {p.verified !== undefined && (
-                    <p className={p.verified ? 'pc-ver ok' : 'pc-ver'}>
-                      {p.verified ? 'Verified' : 'Unconfirmed'}
-                      <span>{p.verified ? (p.verified_by?.includes('photo') ? ' by your live photo' : p.verified_by?.includes('reporters') ? ' by 2 or more people' : '') : ' until a photo or a second person confirms it'}</span>
-                    </p>
-                  )}
-                  <p className="pc-place">{p.place_name}{p.area && p.area !== p.place_name ? `, ${p.area}` : ''}</p>
-                  <p className="pc-sum">{p.summary}</p>
-                  <p className="pc-count">
-                    {it.merged && p.count > 1
-                      ? <><b>{whoReported(p.count, p.reporters)}</b>. Yours joined the same pin.</>
-                      : <>You are the first to report this here. It is on the map now.</>}
-                  </p>
-                  {onPinLink ? (
-                    <button type="button" className="pc-link as-btn" onClick={() => onPinLink(p)}>
-                      Show it on the map<Icon name="pin" size={14} />
-                    </button>
-                  ) : (
-                    <a className="pc-link" href={withRoom('/map', room, { pin: p.id })} target="_blank" rel="noopener">
-                      See it on the live map<Icon name="arrowOut" size={14} />
-                    </a>
-                  )}
-                </div>
-              </div>
-            )
+            const c: MotionCard = { id: it.id, kind: it.merged && p.count > 1 ? 'merged' : 'pin', at: it.at, title: it.merged && p.count > 1 ? `Joined: ${p.count} reports` : 'On the map', detail: `${p.place_name} · ${whoReported(p.count, p.reporters)}`, tone: 'info', pin_id: p.id, count: p.count, people: p.reporters ?? p.count }
+            return <div key={it.id} className="row saathi cards-row"><MotionCardView card={c} onOpen={openCard} /></div>
           }
           if (it.t === 'askpin') {
             return (
@@ -781,6 +820,8 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
       {camOpen && (
         <CameraSheet allowSample={allowSample} onClose={() => setCamOpen(false)} onPhoto={(ph) => { setStaged(ph); setCamOpen(false) }} />
       )}
+
+      {issuePin && <IssueSheet room={room} pinId={issuePin} onClose={() => setIssuePin(null)} />}
 
       {drawer && (
         <div className="drawer" role="dialog" aria-modal="true" aria-label="Under the hood">

@@ -104,7 +104,7 @@ export function cardsFromTurn(e: TurnEvent, ctx: TurnCtx): MotionCard[] {
     case 'pin': {
       const p = e.pin
       const people = p.reporters ?? p.count
-      const out: MotionCard[] = [card(`${t}:pin`, 'pin', 'On the map', { detail: p.place_name, pin_id: p.id, count: p.count, people })]
+      const out: MotionCard[] = [card(`${t}:pin`, 'pin', 'On the map', { detail: !e.merged && p.count === 1 ? `${p.place_name} · first to report` : p.place_name, pin_id: p.id, count: p.count, people })]
       if (e.merged && p.count > 1) {
         out.push(card(`${t}:merged`, 'merged', `Joined: ${p.count} reports`, {
           detail: `${people} ${people === 1 ? 'person' : 'people'} on one pin`, pin_id: p.id, count: p.count, people,
