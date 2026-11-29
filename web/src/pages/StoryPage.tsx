@@ -19,10 +19,11 @@ import { getUserId, loadChat, saveChat } from '../lib/store'
 import { firstImage, isMock, loadTourMap, resetSandbox, sandboxRoom, tourSend } from '../lib/tour'
 import {
   AFTER_ACK, AFTER_DISPATCH, APPROVE_CREW, APPROVE_LINE, askedChapter, autoResets, CHAPTERS, errText, FRESH, loadStory,
-  noteAudio, noteLanded, ONE_LINE, ourTask, reconcileWatch, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchDone, watchRuns, type StoryState, type WatchRun,
+  noteAudio, noteLanded, ourTask, reconcileWatch, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchDone, watchRuns, type StoryState, type WatchRun,
 } from '../lib/story'
 import { Rail } from '../components/story/Rail'
-import { CityFlow, Facts, FourToOne, HoodLoop, LearnedBars, LearnFlow, RajwadaPlan, ReportPath, TodayVsSaathi, type NodeState, type PathLive } from '../components/story/graphics'
+import { CityFlow, FourToOne, HoodLoop, LearnedBars, LearnFlow, RajwadaPlan, ReportPath, type NodeState, type PathLive } from '../components/story/graphics'
+import { Landing } from '../components/story/landing/Landing'
 import { ExplorePanel, startMission } from '../components/story/Explore'
 import { G } from '../components/story/glyphs'
 import { PanelBoundary } from '../components/story/PanelBoundary'
@@ -34,7 +35,6 @@ const ReportPanel = lazy(() => import('../components/story/ReportPanel'))
 const TogetherPanel = lazy(() => import('../components/story/TogetherPanel'))
 const CityPanel = lazy(() => import('../components/story/CityPanel'))
 const LearnPanel = lazy(() => import('../components/story/LearnPanel'))
-const Qr = lazy(() => import('../components/Qr').then((m) => ({ default: m.Qr })))
 /** City Ops' client (and its agents file) loads only when the story first talks to City Ops, not with chapter 1. */
 const opsLib = () => import('../lib/ops')
 
@@ -520,12 +520,16 @@ export default function StoryPage() {
     setRunning(n)
     try { await RUN[n](id) } finally { if (alive(id)) setRunning(null) }
   }
+  /** Chapters "Do it all for me" went through, for the rail. */
+  const pass = (...ns: number[]) => setSt((s) => ({ ...s, passed: [...new Set([...(s.passed ?? []), ...ns])] }))
   /** The whole loop, chapters 3 to 6, without typing: the page moves with it. */
   const runAll = async () => {
     if (running !== null) return
     unlockAudio()
     const id = ++runId.current
     setAuto(true)
+    // It starts from here and goes past chapter 2 on its way to 3: both show as visited on the rail.
+    pass(1, 2)
     for (const n of [3, 4, 5, 6]) {
       if (!alive(id)) break
       setRunning(n)
@@ -533,6 +537,7 @@ export default function StoryPage() {
       await sleep(900)
       const ok = await RUN[n](id)
       if (!ok || !alive(id)) break
+      pass(n)
       await sleep(1600)
     }
     if (alive(id)) { setRunning(null); setAuto(false) }
@@ -572,8 +577,8 @@ export default function StoryPage() {
 
   // ---- What is done, and what waits ----
   const watchCount = ourPin?.count ?? 0
-  const done = (n: number) => n === 1 ? current > 1 || reported : n === 2 ? Boolean(st.mission) : n === 3 ? reported
-    : n === 4 ? watchDone(st.watch) || watchCount >= 4 : n === 5 ? closed : (st.decided?.length ?? 0) > 0
+  const done = (n: number) => Boolean(st.passed?.includes(n)) || (n === 1 ? current > 1 || reported : n === 2 ? Boolean(st.mission) : n === 3 ? reported
+    : n === 4 ? watchDone(st.watch) || watchCount >= 4 : n === 5 ? closed : (st.decided?.length ?? 0) > 0)
   const locked = (n: number) => (n === 4 || n === 5) && !reported
 
   // Chapter 5's steps, as the tour's checklist.
@@ -662,49 +667,9 @@ export default function StoryPage() {
       <Rail at={current} done={done} locked={locked} onJump={go} />
 
       <main className="s-main">
-        {/* ---- 1 Land in Indore ---- */}
-        <section id="ch-1" data-ch="1" className="s-ch s-hero" aria-labelledby="ch-1-h">
-          <header className="s-brand">
-            <div className="s-brand-name">
-              <b>Indore Saathi <span lang="hi">इंदौर साथी</span></b>
-              <span>A layer built to plug into IMC’s site and its 311 app</span>
-            </div>
-            <button type="button" className="restart s-restart" onClick={() => void startOver()} disabled={setup === 'busy'}>
-              <Icon name="reset" size={15} />{setup === 'busy' ? 'Setting up…' : 'Start over'}
-            </button>
-          </header>
-          <div className="s-hero-grid">
-            <div className="s-hero-copy">
-              <h1 id="ch-1-h">{CHAPTERS[0].title}</h1>
-              <p className="s-oneline">{ONE_LINE}</p>
-              <div className="s-hero-act">
-                <button type="button" className="btn primary big" onClick={() => { unlockAudio(); go(2) }}>Start</button>
-                <button type="button" className="btn ghost big" onClick={() => void runAll()} disabled={running !== null || setup === 'busy'}>
-                  <G name="spark" size={18} />Do it all for me
-                </button>
-              </div>
-              <p className="s-setup" role="status">
-                {setup === 'busy' ? <span className="wait">Setting up your own sandbox map</span>
-                  : setup === 'error' ? <span className="s-note error">Your sandbox could not be set up ({setupError}). Start over tries again.</span>
-                    : <>Everything here runs live, in {room.startsWith('t-') ? 'your own sandbox room' : `the ${room} room`}{isMock() ? ', on sample data' : ''}.</>}
-              </p>
-            </div>
-            {/* Desktop: the facts and the QR beside the one line. A phone shows Today vs Saathi first, the facts after it. */}
-            {!phone && (
-              <div className="s-hero-side">
-                <Facts />
-                <aside className="s-qr" aria-label="Open the story on your phone">
-                  <Suspense fallback={<div className="qr" style={{ width: 92, height: 92 }} />}>
-                    <Qr text={qrUrl} size={92} label="QR code that opens this story, in this sandbox, on a phone" />
-                  </Suspense>
-                  <p><b>On your phone</b>Scan to carry on there, in the same sandbox.</p>
-                </aside>
-              </div>
-            )}
-          </div>
-          <TodayVsSaathi />
-          {phone && <Facts />}
-        </section>
+        {/* ---- 1 Land in Indore: the name, its line and the QR on top; the one-minute pitch below (LANDING) ---- */}
+        <Landing qrUrl={qrUrl} phone={phone} setup={setup} setupError={setupError} running={running !== null}
+          onStart={() => { unlockAudio(); go(2) }} onRunAll={() => void runAll()} onStartOver={() => void startOver()} />
 
         {/* ---- 2 Explore ---- */}
         <Chapter n={2} graphic={<RajwadaPlan reached={st.mission} />}

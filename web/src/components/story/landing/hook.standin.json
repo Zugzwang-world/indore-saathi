@@ -1,0 +1,35 @@
+{
+  "_note": "LANDING's stand-in, shaped like DATA's web/content/story/hook.json (branch b9-data). The page uses DATA's file as soon as it exists; this one only until then.",
+  "portal": {
+    "title": "Municipal Corporation, Indore",
+    "nav": ["Home", "About", "Departments", "Services", "Notices", "Contact"],
+    "blocks": [
+      { "heading": "Latest notices", "lines": ["Property tax: last date extended", "Water supply timings by zone", "Tender notice for road works"] },
+      { "heading": "Citizen services", "lines": ["Download forms", "Pay online", "Lodge a complaint"] },
+      { "heading": "Photo gallery", "lines": ["Cleanliness drive", "Ward meetings"] }
+    ]
+  },
+  "bot": {
+    "steps": [
+      { "from": "bot", "text": "Welcome to the city helpline. Choose an option:\n1 Property tax\n2 Water supply\n3 Municipal complaint or suggestion" },
+      { "from": "you", "text": "3" },
+      { "from": "bot", "text": "Complaint or suggestion?\n1 Complaint\n2 Suggestion" },
+      { "from": "you", "text": "1" },
+      { "from": "bot", "text": "Share your location" },
+      { "from": "you", "text": "Location shared" },
+      { "from": "bot", "text": "Type your complaint" },
+      { "from": "you", "text": "The bins near Rajwada are overflowing" }
+    ]
+  },
+  "bold": ["Explore a city that listens, acts and learns", "in a cool way."],
+  "captions": [
+    "Today, the city's portal is a page to read.",
+    "Its helpline bot is a menu: an option, a complaint, your location, then type.",
+    "Indore Saathi changes that.",
+    "Land at Rajwada, in 3D.",
+    "Say what you see. The map mirrors your phone, live.",
+    "One report can need two agents: Streetlights and Women safety.",
+    "The city's agents act, and a checked photo closes it: Fixed.",
+    "And the city learns: day 1 against day 90."
+  ]
+}

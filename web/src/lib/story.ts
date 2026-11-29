@@ -19,8 +19,7 @@ export const WATCH = (watchRaw as unknown as WatchNote[]).filter((n) => n && n.t
 /** The one source of every measured number on the page. */
 export const NUM = numbersRaw as unknown as Record<string, string | undefined>
 
-/** The one line, word for word from the brief. Chapter 1 shows it as its headline ("Indore's living map") plus this
- *  sentence. */
+/** B8's one line (chapter 1 until B9). B9's landing shows the name and its line instead (LANDING_LINE). */
 export const ONE_LINE = 'Explore the city, report in your own voice, and a city that learns to fix things before you complain.'
 
 /** Chapter 3's three suggested lines: the same bins in Hinglish (sent by "Do it for me"), Hindi and English. */
@@ -37,7 +36,7 @@ export const APPROVE_CREW = 3
 export interface Chapter { n: number; name: string; title: string; line: string }
 /** Each chapter: a headline of at most 8 words and one sentence of at most 20. */
 export const CHAPTERS: Chapter[] = [
-  { n: 1, name: 'Land', title: 'Indore’s living map', line: ONE_LINE },
+  { n: 1, name: 'Land', title: 'Indore Saathi', line: 'Indore’s AI companion for visitors, citizens and the city' },
   { n: 2, name: 'Explore', title: 'Explore Rajwada at night', line: 'Walk the square, meet a stall owner, then step into the yellow mission marker.' },
   { n: 3, name: 'Report', title: 'Say it once, in your voice', line: 'In Hindi, Hinglish or English, with a live photo, Saathi sorts it and pins it on the map.' },
   { n: 4, name: 'Together', title: 'Four reports, one pin', line: 'When others report the same bins, their reports join yours, so the city sees one problem.' },
@@ -84,6 +83,8 @@ export interface StoryState {
   closed?: boolean
   /** Chapter 6: the decision cards approved here. */
   decided?: string[]
+  /** The chapters "Do it all for me" went through (B9): each shows as visited on the rail, chapter 2 included. */
+  passed?: number[]
 }
 
 export const FRESH: StoryState = { seeded: false }
