@@ -1,8 +1,8 @@
 // B8 fixtures in the contract's shapes (the story's issue page and the model), for UI work under plain `vite`
 // and before the REPORT and MODEL lanes' routes land. Owned by the B8 lead. Rajwada food stalls: a placeholder point next
 // to Rajwada (22.71802, 75.85476) until the DATA lane's checked `rajwada-stalls` row lands.
-import backtestJson from '../content/model/backtest.json'
-import type { BacktestSummary, Decision, ForecastResponse, IssueResponse, PublicPin, RiskSlot, TtfRow } from './types'
+import evalJson from '../content/model/eval.json'
+import type { BacktestSummary, ModelEval, Decision, ForecastResponse, IssueResponse, PublicPin, RiskSlot, TtfRow } from './types'
 
 const now = new Date()
 const iso = (minAgo: number) => new Date(now.getTime() - minAgo * 60_000).toISOString()
@@ -63,8 +63,22 @@ const ttf: TtfRow[] = [
   { area: 'Khajrana', kind: 'garbage', median_h: 12, p80_h: 20, n: 39, live_closes: 0, slow: true },
 ]
 
-// The real backtest (scripts/model/backtest.mjs writes it), so a mock recording never shows invented numbers.
-const backtest: BacktestSummary = backtestJson as BacktestSummary
+// The real evaluation (model/ writes eval.json), so a mock recording never shows invented numbers (B9: one model).
+const backtest: BacktestSummary = (() => {
+  const e = evalJson as unknown as ModelEval
+  const p = e.curve.find((c) => c.checkpoint === 90) ?? e.curve[e.curve.length - 1]
+  const best = (c: typeof p) => Math.max(...Object.values(c.baselines).map((b) => b.hits))
+  const r1 = (n: number) => Math.round(n * 10) / 10
+  // The same skill the server shows (the deviance skill when eval.json carries it).
+  const dev = (e as { notes?: { skill_dev?: Record<string, number> } }).notes?.skill_dev
+  const sk = (c: typeof p) => r1(dev?.[String(c.checkpoint)] ?? c.skill_pct)
+  return {
+    train_days: p.train.days, test_nights: p.test.days, top_k: p.model.top_k, hits_model: p.model.hits, hits_baseline: best(p), of: p.model.of,
+    ttf_mae_model_h: r1(p.ttf_mae_h), ttf_mae_baseline_h: r1(p.ttf_baseline_mae_h),
+    growth: e.curve.map((c) => ({ history_days: c.train.days, hits_model: c.model.hits, hits_baseline: best(c), of: c.model.of, skill_pct: sk(c) })),
+    skill_pct: sk(p), label: e.label,
+  }
+})()
 
 export const fixtureForecast = (room: string): ForecastResponse => ({
   room, tonight: { date: now.toISOString().slice(0, 10), day_type: 'weekend', label: 'Tonight in central Indore' },
