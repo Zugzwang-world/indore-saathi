@@ -15,7 +15,7 @@ import './model.css'
 const NIGHT: Record<DayType, string> = { weekday: 'a weekday night', weekend: 'a weekend night', festival: 'a festival night', event_night: 'an event night' }
 const dateWords = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' })
 const bandWords = (b: HourBand) => `${b.slice(0, 2)}:00 to ${b.slice(3, 5)}:00`
-const VIEW = { center: [75.866, 22.728] as [number, number], zoom: 12.4, pitch: 30 }
+const VIEW = { center: [75.863, 22.727] as [number, number], zoom: 12.5, pitch: 30 }
 
 export function ModelView({ room }: { room: string }) {
   const [f, setF] = useState<ForecastResponse>()
