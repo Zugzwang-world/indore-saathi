@@ -30,9 +30,9 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import city_lib as C  # noqa: E402
 
-CX, CY = 0.0, 56.0  # the circle's centre, north of the gate
-R_WALK = 19.0       # the hero walks inside this radius (the runtime reads it from at_center's extras)
-R_EDGE = 20.3       # bollards and hedges
+CX, CY = 0.0, 52.0  # the circle's centre, north of the gate
+R_WALK = 15.0       # the hero walks inside this radius (the runtime reads it from at_center's extras)
+R_EDGE = 16.3       # bollards and hedges
 L = C.lin
 
 
@@ -96,8 +96,8 @@ def empty(name, x, y, z=0.0, **extras):
 
 def ground(mb: C.MB):
     """A polar grid round the circle: warm sandstone in the square, darker paving outside; UVs in metres."""
-    rings = [0, 2.6, 6, 11, 16, 19.2, 20.8, 24, 32, 48, 80]
-    cols = {0: "#c9b08f", 16: "#c4a988", 19.2: "#b49a7b", 20.8: "#7d6f63", 24: "#6e655e", 32: "#625a54", 48: "#57504c", 80: "#4c4644"}
+    rings = [0, 2.6, 6, 10, 13, 15.2, 16.8, 20, 28, 44, 80]
+    cols = {0: "#a8916f", 13: "#a38c6c", 15.2: "#94806a", 16.8: "#5e544c", 20: "#524a45", 28: "#47403d", 44: "#3d3735", 80: "#35302f"}
 
     def col(r):
         keys = sorted(cols)
@@ -246,7 +246,7 @@ def stall(mb, glow, sign, menu, a_deg, r):
         glow.box(p[0], p[1], 2.5 - 0.08 * math.sin(math.pi * k2 / 13), 0.08, 0.08, 0.1, L("#ffe2a1"))
     # the signboard above the canopy: a frame, and the blank face (UV 0..1) the runtime paints
     f.box(mb, 0, 1.38, 3.0, 3.9, 0.1, 1.15, L("#3b2a20"))
-    f.quad(sign, [(-1.85, 1.44, 3.06), (1.85, 1.44, 3.06), (1.85, 1.44, 4.09), (-1.85, 1.44, 4.09)], (1, 1, 1, 1),
+    f.quad(sign, [(1.85, 1.44, 3.06), (-1.85, 1.44, 3.06), (-1.85, 1.44, 4.09), (1.85, 1.44, 4.09)], (1, 1, 1, 1),
            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
     # the menu board on an easel by the right front post, angled to the square
     m = Frame(*f.p(2.55, 1.55), f.yaw - 0.45)
@@ -254,7 +254,7 @@ def stall(mb, glow, sign, menu, a_deg, r):
     m.box(mb, -0.5, -0.05, 0.0, 0.06, 0.06, 1.0, wood)
     m.box(mb, 0.5, -0.05, 0.0, 0.06, 0.06, 1.0, wood)
     m.box(mb, 0, -0.03, 0.85, 1.16, 0.05, 1.12, L("#3b2a20"))
-    m.quad(menu, [(-0.52, 0.0, 0.9), (0.52, 0.0, 0.9), (0.52, 0.0, 1.92), (-0.52, 0.0, 1.92)], (1, 1, 1, 1),
+    m.quad(menu, [(0.52, 0.0, 0.9), (-0.52, 0.0, 0.9), (-0.52, 0.0, 1.92), (0.52, 0.0, 1.92)], (1, 1, 1, 1),
            uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
     return f
 
@@ -292,15 +292,15 @@ def main():
     # the centre: a raised round platform (chabutra) round a peepal tree
     s.cylinder(CX, CY, 0, 0.45, 2.6, L("#bfa684"), seg=24)
     s.cylinder(CX, CY, 0.45, 0.52, 2.75, L("#d8c4a2"), seg=24)
-    tree(s, leaf, CX, CY, 7.5, 3.4, R)
+    tree(s, leaf, CX, CY, 8.0, 2.6, R)
     obstacles.append(("chabutra", CX, CY, 3.0))
 
     # the auto's lane: in from the east, it pulls up at the gap in the edge, then leaves along the palace front
-    lane = [(75, 62), (46, 61), (31, 59.5), (23.6, 56.5), (23.2, 50), (29, 42.6), (45, 39.4), (80, 38.6)]
+    lane = [(72, 58), (42, 57.5), (27, 55.5), (19.6, 52.5), (19.4, 46), (25, 40.2), (42, 38.6), (80, 38.2)]
     road(s, lane)
     for i, (x, y) in enumerate(lane):
         empty(f"at_auto_{i}", x, y)
-    empty("at_auto_stop", 23.4, 55.0, i=3.3)  # where it stops (an index along the path, as a hint)
+    empty("at_auto_stop", 19.5, 51.0)  # where it stops (an index along the path, as a hint)
     sp = polar(0, R_WALK - 1.6)
     empty("at_spawn", sp[0], sp[1], yaw=yaw3(-1, 0.15))
 
@@ -308,13 +308,13 @@ def main():
     walls = [L("#e4c99a"), L("#c9d6d8"), L("#e8b9a4"), L("#dcd0a8")]
     awn = [L("#2e6f9e"), L("#b8432f"), L("#3d8a5a"), L("#7a4aa0")]
     for k, ang in enumerate((28, 62, 96, 130)):
-        shopfront(s, glow, ang, 28.5, walls[k], awn[k], R, h=7.6 + R.random() * 1.6)
+        shopfront(s, glow, ang, 23.5, walls[k], awn[k], R, h=7.6 + R.random() * 1.6)
 
     # the food stalls: two carts and the one stall with its owner, on the north-west, inside the edge
-    cart(s, glow, 118, 16.3, L("#d9442e"), L("#f2c14e"), R)       # a bhutta (roast corn) cart
-    cart(s, glow, 174, 16.3, L("#2f7fb6"), L("#e8e0c8"), R)       # a chai cart
-    f = stall(st, stg, sign, menu, 146, 15.6)
-    obstacles += [("cart_a", *polar(118, 16.1), 1.3), ("cart_b", *polar(174, 16.1), 1.3), ("stall", *f.p(0, -0.1), 2.3),
+    cart(s, glow, 118, 12.8, L("#d9442e"), L("#f2c14e"), R)       # a bhutta (roast corn) cart
+    cart(s, glow, 174, 12.8, L("#2f7fb6"), L("#e8e0c8"), R)       # a chai cart
+    f = stall(st, stg, sign, menu, 146, 12.2)
+    obstacles += [("cart_a", *polar(118, 12.6), 1.3), ("cart_b", *polar(174, 12.6), 1.3), ("stall", *f.p(0, -0.1), 2.3),
                   ("stall_l", *f.p(-1.9, 0.9), 0.8), ("stall_r", *f.p(1.9, 0.9), 0.8), ("easel", *f.p(2.55, 1.55), 0.6)]
     empty("at_stall", *f.p(0, 0), yaw=yaw3(*f.v(0, 1)))
     empty("at_owner", *f.p(0.25, 0.05), 0.14, yaw=yaw3(*f.v(0, 1)))
@@ -322,7 +322,7 @@ def main():
     empty("at_sign", *f.p(0, 1.44), 3.57)
 
     # the mission marker, by the stalls (the runtime draws it; nothing else here hints at a problem)
-    mk = polar(166, 8.6)
+    mk = polar(168, 7.6)
     empty("at_marker", mk[0], mk[1], r=1.25)
     # Rajwada's story: a spot in front of the gate
     empty("at_gate", 0.0, 38.4, r=4.5, yaw=yaw3(0, -1))
@@ -351,22 +351,22 @@ def main():
 
     # trees beyond the edge, between the shops and round the sides
     for ang in (8, 45, 79, 113, 150, 186, 214, 250, 290, 322, 350):
-        x, y = polar(ang + R.uniform(-4, 4), 23.5 + R.uniform(0, 3.5))
+        x, y = polar(ang + R.uniform(-4, 4), 19.5 + R.uniform(0, 3.0))
         if y < 37:
             continue
         tree(s, leaf, x, y, 6.5 + R.random() * 2.5, 2.4 + R.random() * 0.8, R)
 
     for ang in (40, 215, 322):
-        bench(s, ang, 11.5)
-        obstacles.append((f"bench_{ang}", *polar(ang, 11.5), 1.0))
+        bench(s, ang, 9.6)
+        obstacles.append((f"bench_{ang}", *polar(ang, 9.6), 1.0))
 
     # the idle crowd: spots and facings (the runtime picks the citizen and the clip)
     crowd = [  # (x, y, facing target x, y, clip)
-        (*polar(30, 3.6), *polar(55, 3.6), "chat"), (*polar(55, 3.6), *polar(30, 3.6), "chat"),
-        (*polar(118, 13.6), *polar(118, 16.3), "idle"), (*polar(126, 14.2), *polar(118, 16.3), "chat"),
-        (*polar(84, 16.2), *polar(84, 0), "phone"), (5.5, 41.2, 5.0, 33.0, "idle"), (-6.0, 41.8, -5.0, 33.0, "chat"),
-        (*polar(200, 12.5), *polar(174, 16.3), "idle"), (*polar(250, 13.0), *polar(270, 13.0), "chat"),
-        (*polar(276, 13.2), *polar(250, 13.0), "chat"),
+        (*polar(30, 3.4), *polar(58, 3.4), "chat"), (*polar(58, 3.4), *polar(30, 3.4), "chat"),
+        (*polar(116, 10.4), *polar(118, 12.8), "idle"), (*polar(127, 10.9), *polar(118, 12.8), "chat"),
+        (*polar(84, 12.6), *polar(84, 0), "idle"), (5.5, 40.6, 5.0, 33.0, "idle"), (-6.0, 41.2, -5.0, 33.0, "chat"),
+        (*polar(200, 10.4), *polar(174, 12.8), "idle"), (*polar(248, 10.6), *polar(268, 10.8), "chat"),
+        (*polar(268, 10.8), *polar(248, 10.6), "chat"),
     ]
     for k, (x, y, tx, ty, clip) in enumerate(crowd):
         empty(f"at_crowd_{k}", x, y, yaw=yaw3(tx - x, ty - y), clip=clip)
