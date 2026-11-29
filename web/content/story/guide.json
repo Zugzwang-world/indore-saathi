@@ -1,0 +1,262 @@
+{
+  "place_id": "rajwada",
+  "label": "Facts read from MP Tourism, the Indore district website, the Free Press Journal and Wikipedia on 30 Nov 2026, each with its source and date. The stall and tonight's events are simulated.",
+  "facts": [
+    {
+      "id": "h-name",
+      "topic": "history",
+      "text_en": "Rajwada, also known as the Holkar Palace or the Old Palace, is a historical palace in Indore, built by the Holkars of the Maratha empire about two centuries ago.",
+      "text_hi": "राजवाड़ा, जिसे होल्कर महल या पुराना महल भी कहते हैं, इंदौर का एक ऐतिहासिक महल है, जिसे मराठा साम्राज्य के होल्करों ने लगभग दो सदी पहले बनवाया था।",
+      "source": "Indore district website (Government of Madhya Pradesh, NIC), Tourist Places: Rajwada, page last updated 5 Jun 2025, read 30 Nov 2026",
+      "url": "https://indore.nic.in/en/tourist-place/rajwada/",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "h-1747",
+      "topic": "history",
+      "text_en": "Malhar Rao Holkar, the founder of the Holkar dynasty, began the construction of the palace in 1747.",
+      "text_hi": "होल्कर वंश के संस्थापक मल्हार राव होल्कर ने 1747 में इस महल का निर्माण शुरू करवाया।",
+      "source": "MP Tourism, Rajwada Palace page (the page shows no date), read 30 Nov 2026; Wikipedia, Rajwada, read 30 Nov 2026 (also 1747). Another MP Tourism page says 1749, so the year 1747 is used only because two pages agree.",
+      "url": "https://www.mptourism.com/rajwada-palace-in-indore.html",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "h-seven",
+      "topic": "history",
+      "text_en": "The palace has seven storeys: the lower three floors are made of stone and the upper floors of wood.",
+      "text_hi": "महल सात मंज़िला है: नीचे की तीन मंज़िलें पत्थर की और ऊपर की मंज़िलें लकड़ी की हैं।",
+      "source": "Indore district website (Government of Madhya Pradesh, NIC), Tourist Places: Rajwada, page last updated 5 Jun 2025, read 30 Nov 2026; Wikipedia, Rajwada, read 30 Nov 2026 (same words)",
+      "url": "https://indore.nic.in/en/tourist-place/rajwada/",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "h-door",
+      "topic": "history",
+      "text_en": "The entrance has a large wooden door supported by iron studs. Inside is a courtyard with a Ganesha hall, and balconies, windows and corridors that link to galleried rooms.",
+      "text_hi": "प्रवेश द्वार पर लोहे की कीलों से जड़ा एक बड़ा लकड़ी का दरवाज़ा है। भीतर एक आँगन है जिसमें गणेश हॉल है, और बालकनियाँ, खिड़कियाँ तथा गलियारे हैं जो दीर्घाओं वाले कमरों तक जाते हैं।",
+      "source": "Indore district website (Government of Madhya Pradesh, NIC), Tourist Places: Rajwada, page last updated 5 Jun 2025, read 30 Nov 2026",
+      "url": "https://indore.nic.in/en/tourist-place/rajwada/",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "h-facade",
+      "topic": "history",
+      "text_en": "The facade has ornate balconies and jharokhas, and the palace faces a garden with fountains and an artificial waterfall.",
+      "text_hi": "सामने के हिस्से में सजी हुई बालकनियाँ और झरोखे हैं, और महल का मुख एक बगीचे की ओर है जिसमें फ़व्वारे और एक कृत्रिम झरना है।",
+      "source": "MP Tourism, Rajwada Palace page (the page shows no date), read 30 Nov 2026",
+      "url": "https://www.mptourism.com/rajwada-palace-in-indore.html",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "h-garden",
+      "topic": "history",
+      "text_en": "The garden in front of the palace has a statue of Queen Ahilya Bai.",
+      "text_hi": "महल के सामने के बगीचे में रानी अहिल्या बाई की प्रतिमा है।",
+      "source": "Indore district website (Government of Madhya Pradesh, NIC), Tourist Places: Rajwada, page last updated 5 Jun 2025, read 30 Nov 2026",
+      "url": "https://indore.nic.in/en/tourist-place/rajwada/",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "h-fire",
+      "topic": "history",
+      "text_en": "After a fire damaged it, the southern part of the palace was rebuilt between 1811 and 1833.",
+      "text_hi": "आग से नुकसान के बाद महल का दक्षिणी हिस्सा 1811 से 1833 के बीच दोबारा बनाया गया।",
+      "source": "Wikipedia, Rajwada, History, read 30 Nov 2026",
+      "url": "https://en.wikipedia.org/wiki/Rajwada",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "h-renovation",
+      "topic": "history",
+      "text_en": "The Indore Municipal Corporation renovated the palace from 2017 to 2023. The revamped palace was inaugurated by the Chief Minister on Monday, 13 February 2023.",
+      "text_hi": "इंदौर नगर निगम ने 2017 से 2023 तक महल का नवीनीकरण किया। नवीनीकृत महल का उद्घाटन मुख्यमंत्री ने सोमवार, 13 फ़रवरी 2023 को किया।",
+      "source": "Wikipedia, Rajwada, Renovation (2017 to 2023), read 30 Nov 2026; Free Press Journal, \"Indore: CM Shivraj Singh Chouhan to inaugurate renovated Rajwada Palace on Monday\" (updated 10 Feb 2023: inauguration on 13 February) and \"CM ... endorses revamped Rajwada's new inning\" (14 Feb 2023: inaugurated on Monday), read 30 Nov 2026",
+      "url": "https://www.freepressjournal.in/indore/indore-cm-shivraj-singh-chouhan-endorses-revamped-rajwadas-new-inning",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "o-reopen",
+      "topic": "hours",
+      "text_en": "After the renovation, Rajwada reopened its gates to the public on 1 March 2023.",
+      "text_hi": "नवीनीकरण के बाद राजवाड़ा 1 मार्च 2023 को आम लोगों के लिए फिर खुला।",
+      "source": "Free Press Journal, \"Indore: Rush of visitors to see renovated Rajwada\", updated 5 Mar 2023, read 30 Nov 2026",
+      "url": "https://www.freepressjournal.in/indore/indore-rush-of-visitors-to-see-renovated-rajwada",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "o-fee",
+      "topic": "access",
+      "text_en": "In March 2023, soon after it reopened, entry was reported at Rs 20 for Indian visitors and Rs 400 for foreign tourists. The price today is not confirmed.",
+      "text_hi": "मार्च 2023 में, फिर से खुलने के तुरंत बाद, प्रवेश भारतीय दर्शकों के लिए 20 रुपये और विदेशी पर्यटकों के लिए 400 रुपये बताया गया था। आज का शुल्क पक्का नहीं है।",
+      "source": "Free Press Journal, \"Indore: Rush of visitors to see renovated Rajwada\", updated 5 Mar 2023, read 30 Nov 2026",
+      "url": "https://www.freepressjournal.in/indore/indore-rush-of-visitors-to-see-renovated-rajwada",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "o-show",
+      "topic": "hours",
+      "text_en": "A sound and light show runs in the evening after the palace closes to regular visitors, in Hindi and English, with tickets reported at Rs 150 for adults and Rs 75 for children.",
+      "text_hi": "महल के आम दर्शकों के लिए बंद होने के बाद शाम को ध्वनि और प्रकाश शो चलता है, हिंदी और अंग्रेज़ी में; टिकट वयस्कों के लिए 150 रुपये और बच्चों के लिए 75 रुपये बताए गए हैं।",
+      "source": "Free Press Journal, \"Indore: At last, Rajwada sound and light show strikes gold\", updated 28 Jun 2025, read 30 Nov 2026",
+      "url": "https://www.freepressjournal.in/indore/indore-at-last-rajwada-sound-light-show-strikes-gold",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "o-market",
+      "topic": "hours",
+      "text_en": "From 1 September 2025 the garment and other shops of the Rajwada and Krishnapura markets were to stay open until 10 PM.",
+      "text_hi": "1 सितंबर 2025 से राजवाड़ा और कृष्णपुरा बाज़ार की कपड़ों और अन्य दुकानों को रात 10 बजे तक खुला रखा जाना था।",
+      "source": "Free Press Journal, \"Indore's Rajwada market to remain open till 10 PM from September 1\", updated 30 Aug 2025, read 30 Nov 2026",
+      "url": "https://www.freepressjournal.in/indore/indores-rajwada-market-to-remain-open-till-10-pm-from-september-1",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "o-sarafa-8",
+      "topic": "hours",
+      "text_en": "At Sarafa Bazaar, street food vendors are allowed to put up stalls after 8 PM, once the jewellery market closes, until morning.",
+      "text_hi": "सराफा बाज़ार में गहनों का बाज़ार बंद होने के बाद रात 8 बजे से सुबह तक खाने के ठेले लगाने की अनुमति है।",
+      "source": "Wikipedia, Sarafa Bazaar (page last edited 18 Jul 2026), read 30 Nov 2026",
+      "url": "https://en.wikipedia.org/wiki/Sarafa_Bazaar",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "o-sarafa-11",
+      "topic": "hours",
+      "text_en": "Late at night another market comes alive in Sarafa, at 11 PM, which is the heart of the city.",
+      "text_hi": "देर रात सराफा में, जो शहर का दिल है, रात 11 बजे एक और बाज़ार जाग उठता है।",
+      "source": "Indore district website (Government of Madhya Pradesh, NIC), Culinary Delights, page last updated 11 Jul 2019, read 30 Nov 2026",
+      "url": "https://indore.nic.in/en/culinary-delight/indore-culinary-delights/",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "f-sarafa",
+      "topic": "food",
+      "text_en": "Sarafa Bazaar, located just behind Rajwada Palace, is famous for its silver jewellery as well as local eateries. At night it becomes a hotspot for food lovers, with snacks and savoury sweets.",
+      "text_hi": "राजवाड़ा महल के ठीक पीछे स्थित सराफा बाज़ार चाँदी के गहनों के साथ अपने स्थानीय खान-पान के लिए मशहूर है। रात में यह खाने के शौकीनों का ठिकाना बन जाता है, जहाँ नाश्ते और नमकीन-मीठे पकवान मिलते हैं।",
+      "source": "MP Tourism, Places to visit in and around Indore, Sarafa Bazaar (page dated 21 Sep 2022), read 30 Nov 2026",
+      "url": "https://www.mptourism.com/places-to-visit-in-and-around-Indore.html",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "f-dishes",
+      "topic": "food",
+      "text_en": "Signature dishes of Indore include poha jalebi, mawa bati and bhutte ka kees.",
+      "text_hi": "इंदौर के खास व्यंजनों में पोहा जलेबी, मावा बाटी और भुट्टे का कीस शामिल हैं।",
+      "source": "MP Tourism, Indore destination page, Street Foods of Indore (the page shows no date), read 30 Nov 2026",
+      "url": "https://www.mptourism.com/destination-indore.php",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "f-late",
+      "topic": "food",
+      "text_en": "Sarafa's late-night delicacies include bhutte ka kees and garadu; poha and jalebi, with tea, are early-morning foods.",
+      "text_hi": "सराफा के देर रात के पकवानों में भुट्टे का कीस और गराडू हैं; पोहा और जलेबी, चाय के साथ, सुबह-सुबह के व्यंजन हैं।",
+      "source": "Indore district website (Government of Madhya Pradesh, NIC), Culinary Delights, page last updated 11 Jul 2019, read 30 Nov 2026",
+      "url": "https://indore.nic.in/en/culinary-delight/indore-culinary-delights/",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "s-hub",
+      "topic": "shopping",
+      "text_en": "Rajwada is the hub of the old bazaars in the centre of the old town. Sarafa Bazaar, close to Rajwada, is known for its namkeen and silver jewellery shops.",
+      "text_hi": "राजवाड़ा पुराने शहर के बीच के पुराने बाज़ारों का केंद्र है। राजवाड़ा के पास का सराफा बाज़ार नमकीन और चाँदी के गहनों की दुकानों के लिए जाना जाता है।",
+      "source": "MP Tourism, Indore destination page, Shopping at Sarafa Bazar (the page shows no date), read 30 Nov 2026",
+      "url": "https://www.mptourism.com/destination-indore.php",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "s-sarees",
+      "topic": "shopping",
+      "text_en": "Saree shops can be found nearby, where you may find great deals on Maheshwari, Chanderi and Bagh-printed sarees. MP Tourism says good bargains on these fabrics can be had in Sarafa Bazaar.",
+      "text_hi": "पास में साड़ी की दुकानें मिलती हैं, जहाँ माहेश्वरी, चंदेरी और बाग प्रिंट की साड़ियों पर अच्छे सौदे मिल सकते हैं। एमपी टूरिज़्म के अनुसार इन कपड़ों पर सराफा बाज़ार में भी अच्छा मोलभाव हो सकता है।",
+      "source": "MP Tourism, Indore destination page, Shopping at Sarafa Bazar (the page shows no date), and Places to visit in and around Indore, Sarafa Bazaar (dated 21 Sep 2022), read 30 Nov 2026",
+      "url": "https://www.mptourism.com/destination-indore.php",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "s-maheshwar",
+      "topic": "shopping",
+      "text_en": "Maheshwar, 95 km from Indore, is best known for its Maheshwari saris.",
+      "text_hi": "इंदौर से 95 किलोमीटर दूर माहेश्वर अपनी माहेश्वरी साड़ियों के लिए सबसे ज़्यादा जाना जाता है।",
+      "source": "MP Tourism, Places to visit in and around Indore, Maheshwar (page dated 21 Sep 2022), read 30 Nov 2026",
+      "url": "https://www.mptourism.com/places-to-visit-in-and-around-Indore.html",
+      "checked": "30 Nov 2026"
+    },
+    {
+      "id": "s-mrignayani",
+      "topic": "shopping",
+      "text_en": "MP Tourism lists Mrignayani, on MG Road, for an exquisite collection of handicrafts and handlooms sourced from various cities of Madhya Pradesh.",
+      "text_hi": "एमपी टूरिज़्म एमजी रोड पर स्थित मृगनयनी को मध्य प्रदेश के अलग-अलग शहरों के हस्तशिल्प और हथकरघा उत्पादों के सुंदर संग्रह के लिए सूचीबद्ध करता है।",
+      "source": "MP Tourism, Indore destination page, Mrignayani @MG Road for Shopping (the page shows no date), read 30 Nov 2026",
+      "url": "https://www.mptourism.com/destination-indore.php",
+      "checked": "30 Nov 2026"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-history",
+      "text_en": "What's the history?",
+      "text_hi": "इसका इतिहास क्या है?",
+      "answer_en": "Rajwada, also called the Holkar Palace, was begun in 1747 by Malhar Rao Holkar, the founder of the Holkar dynasty. It has seven storeys: stone on the lower three floors and wood above. After a fire, its southern part was rebuilt between 1811 and 1833. A renovation from 2017 ended with the palace's inauguration on 13 February 2023.",
+      "answer_hi": "राजवाड़ा, जिसे होल्कर महल भी कहते हैं, का निर्माण 1747 में होल्कर वंश के संस्थापक मल्हार राव होल्कर ने शुरू करवाया था। यह सात मंज़िला है: नीचे की तीन मंज़िलें पत्थर की और ऊपर लकड़ी की। आग लगने के बाद इसका दक्षिणी हिस्सा 1811 से 1833 के बीच दोबारा बनाया गया। 2017 में शुरू हुए नवीनीकरण के बाद 13 फ़रवरी 2023 को महल का उद्घाटन हुआ।",
+      "fact_ids": ["h-name", "h-1747", "h-seven", "h-fire", "h-renovation"],
+      "from": "facts"
+    },
+    {
+      "id": "q-food",
+      "text_en": "What's good to eat here?",
+      "text_hi": "यहाँ खाने में क्या अच्छा है?",
+      "answer_en": "Sarafa Bazaar, just behind Rajwada, is a silver jewellery market by day and a hotspot for food lovers at night, with snacks and savoury sweets. Indore's signature dishes are poha jalebi, mawa bati and bhutte ka kees, and garadu is a late-night Sarafa treat. In the game, the Neem Chhaon stall here (simulated) sells poha, jalebi, bhutte ka kees and dahi bada.",
+      "answer_hi": "राजवाड़ा के ठीक पीछे सराफा बाज़ार दिन में चाँदी के गहनों का बाज़ार है और रात में खाने के शौकीनों का ठिकाना, जहाँ नाश्ते और नमकीन-मीठे पकवान मिलते हैं। इंदौर के खास व्यंजन हैं पोहा जलेबी, मावा बाटी और भुट्टे का कीस, और गराडू सराफा का देर रात का स्वाद है। खेल में यहाँ का नीम छाँव ठेला (simulated) पोहा, जलेबी, भुट्टे का कीस और दही बड़ा बेचता है।",
+      "fact_ids": ["f-sarafa", "f-dishes", "f-late"],
+      "from": "facts"
+    },
+    {
+      "id": "q-shopping",
+      "text_en": "Where can I buy a souvenir or a saree near here?",
+      "text_hi": "यहाँ पास में स्मृति-चिह्न या साड़ी कहाँ मिलेगी?",
+      "answer_en": "Rajwada is the hub of the old bazaars. Sarafa Bazaar, close by, is known for silver jewellery and namkeen, and saree shops nearby are where you may find Maheshwari, Chanderi and Bagh-printed sarees. Maheshwar, 95 km away, is best known for Maheshwari saris. For handicrafts and handlooms from across Madhya Pradesh, MP Tourism lists Mrignayani on MG Road.",
+      "answer_hi": "राजवाड़ा पुराने बाज़ारों का केंद्र है। पास का सराफा बाज़ार चाँदी के गहनों और नमकीन के लिए जाना जाता है, और आसपास की साड़ी की दुकानों में माहेश्वरी, चंदेरी और बाग प्रिंट की साड़ियाँ मिल सकती हैं। 95 किलोमीटर दूर माहेश्वर माहेश्वरी साड़ियों के लिए सबसे ज़्यादा जाना जाता है। मध्य प्रदेश भर के हस्तशिल्प और हथकरघा उत्पादों के लिए एमपी टूरिज़्म एमजी रोड पर मृगनयनी बताता है।",
+      "fact_ids": ["s-hub", "s-sarees", "s-maheshwar", "s-mrignayani"],
+      "from": "facts"
+    },
+    {
+      "id": "q-hours",
+      "text_en": "When is it open?",
+      "text_hi": "यह कब खुला रहता है?",
+      "answer_en": "Rajwada reopened to the public on 1 March 2023, but I could not confirm its daily opening hours on an official page, so please check at the gate. Entry was reported at Rs 20 for Indian visitors in March 2023. After it closes to regular visitors, a sound and light show runs in the evening. Sarafa's food stalls go up after 8 PM.",
+      "answer_hi": "राजवाड़ा 1 मार्च 2023 को आम लोगों के लिए फिर खुला, पर इसके रोज़ के खुलने के समय की पुष्टि मुझे किसी सरकारी पन्ने पर नहीं मिली, इसलिए कृपया गेट पर पूछ लें। मार्च 2023 में भारतीय दर्शकों के लिए प्रवेश 20 रुपये बताया गया था। आम दर्शकों के लिए बंद होने के बाद शाम को ध्वनि और प्रकाश शो चलता है। सराफा के खाने के ठेले रात 8 बजे के बाद लगते हैं।",
+      "fact_ids": ["o-reopen", "o-fee", "o-show", "o-sarafa-8"],
+      "from": "facts"
+    },
+    {
+      "id": "q-tonight",
+      "text_en": "What's happening here tonight?",
+      "text_hi": "आज रात यहाँ क्या हो रहा है?",
+      "answer_en": "In the game tonight, all simulated: the Neem Chhaon stall gives a hot jalebi free with any plate of poha, a folk-music evening starts in the garden in front of Rajwada, and a volunteer-led heritage walk leaves the palace gate.",
+      "answer_hi": "खेल में आज रात, सब कुछ simulated: नीम छाँव ठेला पोहे की हर प्लेट के साथ एक गरम जलेबी मुफ़्त दे रहा है, राजवाड़ा के सामने के बगीचे में लोक-संगीत की शाम शुरू हो रही है, और स्वयंसेवकों के साथ विरासत की सैर महल के गेट से निकल रही है।",
+      "fact_ids": [],
+      "from": "events"
+    }
+  ],
+  "events": [
+    {
+      "id": "e-offer",
+      "text_en": "Neem Chhaon stall: a hot jalebi free with any plate of poha tonight.",
+      "text_hi": "नीम छाँव ठेला: आज रात पोहे की हर प्लेट के साथ एक गरम जलेबी मुफ़्त।",
+      "simulated": true
+    },
+    {
+      "id": "e-music",
+      "text_en": "A folk-music evening in the garden in front of Rajwada, starting at 8 PM.",
+      "text_hi": "राजवाड़ा के सामने के बगीचे में लोक-संगीत की शाम, रात 8 बजे से।",
+      "simulated": true
+    },
+    {
+      "id": "e-walk",
+      "text_en": "A volunteer-led heritage walk from the palace gate at 7 PM.",
+      "text_hi": "शाम 7 बजे महल के गेट से स्वयंसेवकों के साथ विरासत की सैर।",
+      "simulated": true
+    }
+  ]
+}
