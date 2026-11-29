@@ -238,6 +238,15 @@ export async function edit(room: string, taskId: string | null | undefined, crew
     }
     return { ok: true, messages: [], tasks: [], dispatched: [], summary: `${b.what_en} already has crew size ${crewSize}` }
   }
+  // B9: a proposal titled after its one task ("Sanitation: 1 sweeper to ...") follows the edit, so its approve line
+  // ("Approved by the official: ...") says the number the official chose.
+  if (t.proposal_id && b && (b.what_en !== t.what_en || b.what_hi !== t.what_hi)) {
+    await modifyProposal(room, t.proposal_id, (p) => {
+      const en = b.what_en && p.title_en.includes(b.what_en) ? p.title_en.replace(b.what_en, t.what_en) : p.title_en
+      const hi = p.title_hi && b.what_hi && t.what_hi && p.title_hi.includes(b.what_hi) ? p.title_hi.replace(b.what_hi, t.what_hi) : p.title_hi
+      return en === p.title_en && hi === p.title_hi ? null : { ...p, title_en: en, ...(hi ? { title_hi: hi } : {}) }
+    }).catch((e) => console.error(`[ops] proposal title: ${errText(e)}`))
+  }
   // Mirror onto the plan item (only the edited item is written back; `number` stays counted).
   if (t.plan_id && t.plan_item !== undefined) {
     const idx = t.plan_item

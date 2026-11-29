@@ -6,6 +6,8 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import type { AgentId, DecideResponse, ForecastResponse, OpsMessage, Proposal, Task } from '../../../shared/types'
 import { DecisionCards } from '../model'
+import { MotionCardView } from '../cards'
+import { cardsFromOps, cardsFromTask } from '../../lib/cards'
 import { AGENT_BY_ID } from '../../lib/ops'
 import { Icon } from '../bits'
 import { Avatar, CrewName, Glyph, hhmm, isAgent, isSamplePhoto, StatusChip, whoColor, whoName, type Who } from './bits'
@@ -195,7 +197,7 @@ function ProposalCard({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
   const editable = Boolean(p) && p!.status === 'proposed' && !ctx.readOnly
   return (
     <div className={`oc-card oc-prop${p?.urgent ? ' urgent' : ''}`} role="group" aria-label={title}>
-      <p className="oc-kicker" lang={lang === 'hi' ? 'hi' : undefined}>{tr(lang, p?.source === 'model' || m.part === 'risk' ? 'risk' : 'plan')}</p>
+      <p className="oc-kicker" lang={lang === 'hi' ? 'hi' : undefined}>{tr(lang, p?.source === 'model' || m.part === 'risk' ? 'risk' : p && p.source !== 'plan' ? 'proposal' : 'plan')}</p>
       <p className="op-title" lang={lang === 'hi' && p?.title_hi ? 'hi' : undefined}>{title}</p>
       {items.length > 0 ? (
         <ol className="op-items">
@@ -300,6 +302,9 @@ export function TaskCard({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
       {rejected && t.verify && (
         <p className="ot-reject"><b>{tr(lang, t.verify.result === 'unsure' ? 'unsure' : 'not_fixed')}:</b> {lang === 'hi' && t.verify.reason_hi ? t.verify.reason_hi : t.verify.reason}</p>
       )}
+      {(t.agent === 'emergency' || t.status === 'verified' || t.status === 'closed') && cardsFromTask(t).map((c) => (
+        <MotionCardView key={c.id} card={{ ...c, at: m.at }} size="sm" />
+      ))}
       {ctx.onCrew && ctx.view === 'group' && (
         <button type="button" className="ot-link" onClick={() => ctx.onCrew?.(t.agent)}>
           {tr(lang, 'crewChat')}<Icon name="arrowOut" size={14} />
@@ -328,12 +333,9 @@ export function PhotoCard({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
         {sample && <figcaption className="ph-sample">sample photo</figcaption>}
       </figure>
       {m.text && <p className="ph-text" lang={isHi(m, lang) ? 'hi' : undefined}>{txt(m, lang)}</p>}
-      {v && (
-        <p className="ph-verdict">
-          <span className="ph-chip"><Icon name={v.result === 'fixed' ? 'check' : 'x'} size={14} />{tr(lang, v.result)}</span>
-          <span className="ph-reason">{v.reason}</span>
-        </p>
-      )}
+      {v && cardsFromOps(m).map((c) => (
+        <MotionCardView key={c.id} card={{ ...c, image_url: undefined, title: tr(lang, v.result), detail: v.reason }} size="sm" />
+      ))}
       {v && <span className="ph-by">{tr(lang, 'photoCheck')}</span>}
       <time>{hhmm(m.at)}</time>
     </div>

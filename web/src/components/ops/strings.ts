@@ -15,6 +15,7 @@ const S = {
   crew: { en: 'crew', hi: 'दल' },
   brief: { en: 'Brief', hi: 'ब्रीफ़' },
   plan: { en: 'Plan, counted from stored reports', hi: 'योजना, पिछली रिपोर्टों से गिनकर' },
+  proposal: { en: 'Proposed for a report', hi: 'एक रिपोर्ट के लिए प्रस्ताव' },
   lessons: { en: 'Lessons, counted from stored reports', hi: 'सबक, पिछली रिपोर्टों से गिनकर' },
   flag: { en: 'Flagged', hi: 'ध्यान दें' },
   risk: { en: "Tonight's actions, from simulated history", hi: 'आज रात के कदम, सिम्युलेटेड इतिहास से' },

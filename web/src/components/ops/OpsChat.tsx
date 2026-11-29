@@ -10,7 +10,7 @@ import { TASK_FLOW } from '../../../shared/types'
 import { getForecast, type Source } from '../../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../../lib/audio'
 import { isReadOnlyRoom } from '../../lib/officials'
-import { AGENTS, getOpsState, openOps, opsAct, opsTurn, TASK_TONE } from '../../lib/ops'
+import { AGENTS, getOpsState, onOpsPush, openOps, opsAct, opsTurn, TASK_TONE } from '../../lib/ops'
 import { pollVisible } from '../../lib/poll'
 import { Link, withRoom } from '../../lib/router'
 import { fileNameFor, useRecorder } from '../../pages/ChatPage'
@@ -37,6 +37,8 @@ export interface OpsChatProps {
   tools?: ReactNode
   /** OPS-UI: the language the official switched to (EN / हिंदी), for a page that wants to follow it. */
   onLang?: (lang: 'en' | 'hi') => void
+  /** B9: the page points the phone at a chat (a flow running): the group or one agent's whole chat. `n` re-applies it. */
+  focus?: { view: 'group' | AgentId; n: number }
 }
 
 type Local =
@@ -66,7 +68,7 @@ function liveTone(tasks: Task[], agent: AgentId): string | undefined {
   return best < 0 ? undefined : TASK_TONE[TASK_FLOW[best]]
 }
 
-export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCrew, voice = true, className, tools, onLang }: OpsChatProps) {
+export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCrew, voice = true, className, tools, onLang, focus }: OpsChatProps) {
   const readOnly = isReadOnlyRoom(room)
   const [ui, setUi] = useState<UiLang>(() => uiLang(lang))
   useEffect(() => setUi(uiLang(lang)), [lang])
@@ -179,6 +181,18 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
     return () => { alive = false; stop(); stopAll() }
   }, [room, autoOpen, readOnly, onEvent])
 
+  // B9: a flow's messages and tasks arrive here as they stream (lib/ops.ts pushOps), before the next poll.
+  useEffect(() => onOpsPush((p) => {
+    if (p.room !== room) return
+    if (p.messages?.length) setStreamed((cur) => [...cur, ...p.messages!.filter((m) => !cur.some((x) => x.id === m.id))])
+    if (p.tasks || p.proposals) setState((s) => (s ? { ...s, tasks: mergeById(s.tasks, p.tasks), proposals: mergeById(s.proposals, p.proposals) } : s))
+  }), [room])
+  // B9: the page points the phone at a chat (the agent a running flow has just dispatched).
+  const focusN = focus?.n
+  useEffect(() => {
+    if (focus && focusN) setView(focus.view)
+  }, [focusN]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Hand every state to the page; drop streamed messages once the server has them; count what the crew chats held.
   useEffect(() => {
     if (!state) return
@@ -199,11 +213,25 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
   const tasks = useMemo(() => new Map((state?.tasks ?? []).map((t) => [t.id, t])), [state])
   const proposals = useMemo(() => new Map((state?.proposals ?? []).map((p) => [p.id, p])), [state])
 
+  // An agent's whole chat (B9): its chat with its crew, and its own lines in City Ops (its proposals, "on it", "verified")
+  // with the official's approvals and the chief's flags on its tasks, in time order.
   const messages = useMemo<OpsMessage[]>(() => {
-    const base = !state ? [] : view === 'group' ? state.group : state.chats[view] ?? []
-    const ids = new Set(base.map((m) => m.id))
-    return [...base, ...streamed.filter((m) => m.channel === view && !ids.has(m.id))]
-  }, [state, streamed, view])
+    if (view === 'group') {
+      const base = state?.group ?? []
+      const ids = new Set(base.map((m) => m.id))
+      return [...base, ...streamed.filter((m) => m.channel === 'group' && !ids.has(m.id))]
+    }
+    const mineTask = (id?: string) => {
+      const t = id ? tasks.get(id) : undefined
+      return Boolean(t && (t.agent === view || t.with?.includes(view)))
+    }
+    const all = [...(state?.chats[view] ?? []), ...(state?.group ?? []), ...streamed]
+    const seen = new Set<string>()
+    return all
+      .filter((m) => (m.channel === view || (m.channel === 'group' && m.from !== 'official' && (m.from === view || mineTask(m.task_id)))))
+      .filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)))
+      .sort((a, b) => a.at.localeCompare(b.at))
+  }, [state, streamed, view, tasks])
 
   // B8 MODEL: the "Tonight's risk" post's cards come from the forecast; it is read once the post is there and again when
   // the room's tasks change (an Approve here or anywhere else).
@@ -365,7 +393,7 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
             <Avatar who={agent.id} size={38} />
             <div className="ch-title">
               <b>{whoName(agent.id, ui)}</b>
-              <span>{tr(ui, 'crewSub')}</span>
+              <span>{ui === 'hi' ? 'दल' : 'Crew'}: {agent.crew.map((c) => c.name.replace(/\s*\(simulated\)\s*$/i, '')).join(', ')} · simulated</span>
             </div>
           </>
         ) : (
@@ -395,7 +423,7 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
         if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY
       }}>
         <button type="button" className={`oc-ag${view === 'group' ? ' on' : ''}`} aria-current={view === 'group' ? 'page' : undefined} onClick={() => setView('group')}>
-          <Mark size={42} />
+          <Mark size={52} />
           <span>{tr(ui, 'cityOps')}</span>
         </button>
         {AGENTS.map((a) => {
@@ -407,7 +435,7 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
               aria-current={view === a.id ? 'page' : undefined} onClick={() => openAgent(a.id)}
               aria-label={`${whoName(a.id, ui)}${unread ? ', new messages' : ''}`} style={{ '--a': a.color } as CSSProperties}>
               <span className="oc-ag-av">
-                <Avatar who={a.id} size={42} ring={ring} />
+                <Avatar who={a.id} size={52} ring={ring} />
                 {unread && <i className="oc-unread" aria-hidden="true" />}
               </span>
               <span lang={ui === 'hi' ? 'hi' : undefined}>{whoName(a.id, ui)}</span>
