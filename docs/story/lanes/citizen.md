@@ -121,3 +121,23 @@ Checked on the b9-citizen preview with Playwright (scripts in the session's scra
   gets "Fixed: problem theek kar di gayi hai, photo check se pakka hua." (`lang: hinglish`), and `/chat` at 390x844
   shows it as the Fixed card with the photo. `/chat` turns show the motion cards; a pin card opens the issue sheet with
   its parameter card and its conversation.
+- **At 390x844 (phone): F3 and F4 done.** Chapter 3's "Do it for me" opens the chat as a sheet with the live map strip
+  on top (the photo pin, then verified); the chapter shows the steps, then the map with your pin, then the status card.
+  Chapter 4 stacks the steps, the map, then the phone (the full parameter card, the queue with the live reports first
+  and the simulated background under its own label, the conversation owned by Sanitation). No sideways scroll on
+  either chapter. `/chat` at 390x844 shows the Hinglish Fixed card.
+
+**Not done or not checked**
+- The voice note at phone size was not walked (the desktop walk covered the voice badge; the phone's sheet uses the
+  same chat and map).
+- On sample data (no API, `?mock=1`) the fixtures have no `params` event, so chapter 4 shows no tags or parameter card
+  there; live it does.
+- "Do it all for me" across chapters 3 to 6 was not walked by this lane (chapters 5 and 6 are OPS's and LEARN's);
+  `RUN[4]` now runs the whole of chapter 4 (Watch, the dark lane, the conversation, about 30 s live).
+- A deploy that lands while a page is open breaks its lazy chunks (seen once mid-walk): the page's PanelBoundary asks
+  for a reload. Not this lane's to fix.
+
+**Spend.** The preview ledger is shared by every lane: from the start of this lane to the end of its checks it moved
+Anthropic 4.77 to 5.43 USD and ElevenLabs 1.24 to 1.46 USD in total, all lanes together. This lane's own use was four
+live walks of chapters 3 and 4, two Hinglish close checks and one `/chat` check (estimated under 0.4 USD Anthropic and
+0.15 USD ElevenLabs). No fal, no TTS ledger.
