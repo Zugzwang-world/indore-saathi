@@ -269,6 +269,7 @@ export function activityOfMessage(m: OpsMessage, tasks: Task[] = []): Omit<Activ
     if (m.from === 'chief') {
       if (m.part === 'risk') return { actor: 'model', to: ['chief'], verb: 'forecast', label: 'The model: tonight’s risk', ...base }
       if (m.part === 'lessons') return { actor: 'chief', verb: 'learn', label: 'Lessons from stored reports', ...base }
+      if (m.part === 'brief') return { actor: 'chief', verb: 'propose', label: 'The chief’s brief: the most urgent pins', ...base }
       if (m.part === 'flag') return { actor: 'chief', ...(ofTask.length ? { to: ofTask } : {}), verb: 'reject', label: text, ...base }
       return { actor: 'chief', ...(ofTask.length ? { to: ofTask } : {}), verb: 'propose', label: text, ...base }
     }
