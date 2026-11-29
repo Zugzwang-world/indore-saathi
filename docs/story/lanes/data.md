@@ -12,7 +12,10 @@ Branch `b9-data`, from `story`. Written 30 Nov 2026 by the DATA lane (builder-fa
 5. **The fact sheet leaves out the palace's daily opening hours and today's entry fee, and says so in "When is it open?".** No official page gives them (MP Tourism's two Rajwada pages and the Indore district page, read 30 Nov 2026, state neither; IMC's tourism page has none), and the travel sites disagree with each other (10 to 17 or 11 to 19 hours, closed Monday or Sunday, Rs 10 to 30 for Indians, Rs 100 to 400 for foreigners). The answer gives only what a dated report confirms: reopened to the public on 1 March 2023, Rs 20 for Indians and Rs 400 for foreigners as reported in March 2023 (labelled "not confirmed today"), the evening sound and light show, Sarafa's stalls after 8 PM; the OpenStreetMap tag (`Mo-Sa 11:00-19:00; PH closed`) was not used because it is community data and conflicts with the sites above.
 6. **1747, not 1749.** One MP Tourism page says the palace was built in 1749; MP Tourism's own Rajwada page and Wikipedia say it was begun in 1747. The sheet uses 1747 (two sources) and says so in the fact's source.
 7. **Wikipedia is cited only where an official page is silent** (the 1811 to 1833 rebuilding, the 2017 to 2023 renovation, Sarafa's 8 PM rule), and each such fact says "Wikipedia" in its source. Sarafa's distance from Rajwada is left out: MP Tourism says "just behind", Wikipedia says 2 km, and the OSM points in places.json put it about 300 m west.
-8. **Tonight's events are three invented, simulated lines** (the stall's jalebi offer, a folk-music evening, a heritage walk), each `simulated: true`; no real event is claimed for tonight.
+8. **The dark-lane notes use three female premade voices on eleven_v4** (Bella for English, Jessica for Hinglish, Lily for Hindi), different from the bins reporter's Watch voices and from Saathi's own (Sarah), so the second report sounds like a second citizen. A Hindi note is added to the asked-for English and Hinglish ones (about 0.01 USD) in case a Hindi visitor's walk needs it; its text carries the Hindi signal words too.
+9. **The owner's offer files are overwritten under the same names**, not renamed: Vercel serves static files with revalidation, so a new deploy delivers the new audio, and no file that mentions points is left behind. `make_story_audio.py` now also makes the dark-lane notes (`--force --only <stems>` re-makes any).
+10. **The slider and hook copy are short on purpose** (slider: title at most 8 words and line at most 14, checked; captions carry no numbers, which would have to come from numbers.json). The hook's portal and bot are generic, in our own words; the bot's last line ("Your complaint has been noted") is invented for the redrawing.
+11. **Tonight's events are three invented, simulated lines** (the stall's jalebi offer, a folk-music evening, a heritage walk), each `simulated: true`; no real event is claimed for tonight.
 
 ## Spec changes
 
@@ -28,12 +31,26 @@ None.
 
 ## Done / Not done
 
-(Updated as each piece is pushed.)
+All seven pieces are pushed to `origin b9-data`; `uv run scripts/seed/check_b9.py` and `uv run scripts/seed/check.py` both pass, and `cd web && npx tsc --noEmit -p api && npm run build` pass.
 
-- Step 1, flow fixtures and sample photos: done. `web/content/flows.json`, `web/public/samples/flows/*.jpg`, `web/content/crew-samples.json` (`by_flow`), `scripts/seed/flow_samples.py`, `scripts/seed/check_b9.py`, the samples README.
+1. **Flow fixtures for every agent: done.** `web/content/flows.json` (eight `FlowFixture`s: four full, four short), `web/public/samples/flows/*.jpg` (six sample photos), `web/content/crew-samples.json` `by_flow`, `web/public/samples/README.md`, `scripts/seed/flow_samples.py`. All five photo flows' rejected and verified photos were confirmed with the live photo check's prompt.
+2. **The Rajwada fact sheet and the guide: done.** `web/content/story/guide.json`: 21 facts (each with source, URL and the date read, 30 Nov 2026), the five tappable questions with grounded answers in English and Hindi (every number in an answer is checked against its cited facts by `check_b9.py`), three simulated events for tonight. Opening hours and today's fee are left out and the answer says so (decision 5).
+3. **The dark-lane report: done.** `web/content/story/darklane.json` (the report, three notes: English, Hinglish, Hindi), `web/public/audio/story/dark-en.mp3`, `dark-hinglish.mp3`, `dark-hi.mp3` (Bella, Jessica, Lily; each transcribed back with Scribe and matched). The English and Hinglish lines carry the signal words for Women safety and dark spot (`agents.json` `signal_words`), so code routing alone gives Women safety first and Streetlights second.
+4. **The owner's offer line: done.** `owner-offer.mp3` and `owner-offer-en.mp3` re-recorded in Brian's voice without points and overwritten in place (so the old files are gone); `stall.json`'s two offer lines have their `audio` back.
+5. **The slider's copy: done.** `web/content/story/slider.json`, four items.
+6. **The hook's text: done.** `web/content/story/hook.json`: the generic portal (title, nav, four blocks), the helpline bot's menu flow (ten steps), the founder's bold line, five captions, plus an additive `labels` object for the two honesty labels. No city name, logo or copied text (`check_b9.py` rejects "IMC", "Indore Municipal" and "311").
+7. **No points or coins: done.** The brief's grep over `web/content` and `web/public` finds nothing but one base64 coincidence inside `crew-samples.json`; the audio that spoke of points is replaced. `check_b9.py` keeps scanning for it.
+
+**Not done / limits**
+
+- The palace's daily opening hours and today's entry fee are unconfirmed, so they are not in the fact sheet (decision 5).
+- The guide's Hindi answers were written by the lane, not by a native reviewer.
+- The Hinglish voice note is spoken by a premade voice on eleven_v4; Scribe heard the right words, but accent and pace were not judged by ear.
+- The two new optional fields on `crew_lines` (`agent`, `photo`) are not in `web/shared/types.ts`.
 
 ## Spend
 
 - **fal:** 18 calls, 0.324 USD on the ledger (13.256 to 13.580 of the cap 24; my share was 3.5, the stop 16.8).
-- **Anthropic:** about 0.2 USD (ten photo checks run by hand, 1,300 input tokens each, outside the preview ledger).
-- **ElevenLabs:** none yet.
+- **ElevenLabs (TTS ledger, `KIT_ELEVENLABS_CAP_USD=5.77`):** 0.027 USD for five files (340 characters; ledger 0.8000 to 0.8272; my share was 2). The Scribe read-backs cost cents off the ledger.
+- **Anthropic:** under 0.1 USD (twelve photo checks run by hand, about 1,300 input tokens each, outside the preview ledger).
+- **Web reading:** about 25 page fetches and 6 searches (no paid API).
