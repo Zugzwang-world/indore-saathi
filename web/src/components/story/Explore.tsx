@@ -15,6 +15,7 @@ import { GameSlider } from './scene/GameSlider'
 export const ExploreGraphic = GameSlider
 
 const RajwadaScene = lazy(() => import('../../explore/RajwadaScene'))
+const GuideSheet = lazy(() => import('./scene/GuideSheet'))
 
 export const missionDetail = (): MissionDetail => ({ mission: 'register_complaint', place_id: STORY_PLACE_ID, place_label: STORY_PLACE_LABEL })
 /** "Start the mission" outside the scene: the same hand-off the marker makes (the page also hears the window event). */
@@ -23,7 +24,7 @@ export function startMission(onMission: (d: MissionDetail) => void) {
 }
 
 export function ExplorePanel({ phone, live, onMission, room }: { phone: boolean; live: boolean; onMission: (d: MissionDetail) => void; room?: string }) {
-  if (phone) return <PhoneLoop live={live} onMission={onMission} />
+  if (phone) return <PhoneLoop live={live} onMission={onMission} room={room} />
   return (
     <div className="s-scene">
       <div className="s-scene-box">
@@ -49,9 +50,10 @@ function SceneWait() {
 }
 
 /** The phone's chapter 2: a short loop recorded from the desktop scene, never 3D on a phone. */
-function PhoneLoop({ live, onMission }: { live: boolean; onMission: (d: MissionDetail) => void }) {
+function PhoneLoop({ live, onMission, room }: { live: boolean; onMission: (d: MissionDetail) => void; room?: string }) {
   const [video, setVideo] = useState(true)
   const [poster, setPoster] = useState(true)
+  const [guide, setGuide] = useState(false)
   return (
     <div className="s-loop">
       <div className="s-loop-box">
@@ -66,6 +68,11 @@ function PhoneLoop({ live, onMission }: { live: boolean; onMission: (d: MissionD
         )}
         <span className="honest-tag over">Stylised 3D, not to scale</span>
       </div>
+      {/* B9: the guide is 2D, so a phone gets it too, as a sheet */}
+      <button type="button" className="btn ghost s-ask-guide" onClick={() => setGuide(true)}>
+        <G name="phone" size={18} />Ask Saathi about Rajwada
+      </button>
+      {guide && <Suspense fallback={null}><GuideSheet room={room ?? 'demo'} onClose={() => setGuide(false)} /></Suspense>}
       <StallCard />
       <button type="button" className="btn primary big s-mission" onClick={() => startMission(onMission)}>
         <G name="marker" size={20} />Start the mission
