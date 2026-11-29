@@ -73,7 +73,8 @@ export function forecastView(f: ForecastResponse, focus: string | null): Record<
     out.backtest = {
       [`top_${b.top_k}_slots_a_day_with_a_report`]: `${b.hits_model} of ${b.of}`,
       best_baseline: `${b.hits_baseline} of ${b.of}`,
-      skill_vs_best_baseline_pct: b.skill_pct,
+      forecast_skill_vs_best_baseline_pct: b.skill_pct,
+      skill_measure: 'Poisson deviance, lower error is better; positive skill means the model beats the baseline',
       time_to_fix_error_h: b.ttf_mae_model_h,
       time_to_fix_error_baseline_h: b.ttf_mae_baseline_h,
       trained_days: b.train_days,

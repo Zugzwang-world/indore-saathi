@@ -102,6 +102,7 @@
 .ln-two figure, .ln-three figure, .ln-hero { margin: 0; min-width: 0; }
 .ln-fig-t { font: 800 15px/1.3 var(--font-text); color: var(--fg); margin-bottom: 10px; }
 .ln-fig-t span { margin-left: 8px; font-weight: 700; font-size: 12.5px; color: var(--ink-3); }
+.ln-fig-n { margin-top: 6px; font: 700 13px/1.4 var(--font-text); color: var(--ink-2); }
 .ln-hero { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-bottom: 8px; }
 .ln-hero-n { font: 900 clamp(58px, 7vw, 104px)/0.9 var(--font-display); letter-spacing: -0.04em; color: var(--m); }
 .ln-hero-n span { font-size: 0.4em; letter-spacing: -0.01em; color: var(--ink-2); }
@@ -235,7 +236,7 @@ button.ln-sc-row:focus-visible { outline: 2px solid var(--ring); outline-offset:
 .ln-bars rect.last { fill: var(--m); }
 .ln-plate.on .ln-bars rect { animation: ln-up 700ms cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); }
 @keyframes ln-up { from { transform: scaleY(0); } to { transform: none; } }
-.ln-sc-hits b, .ln-sc-ttf b { font: 900 16px/1 var(--font-display); }
+.ln-sc-hits b, .ln-sc-ttf b { font: 900 16px/1 var(--font-display); font-variant-numeric: tabular-nums; }
 .ln-sc-hits span, .ln-sc-ttf span { font: 700 12.5px/1 var(--font-text); color: var(--ink-3); }
 .ln-sc-feat { display: flex; flex-wrap: wrap; gap: 6px; }
 .ln-sc-feat em { font: 700 12.5px/1 var(--font-text); font-style: normal; padding: 5px 9px; border-radius: 8px; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
@@ -362,7 +363,7 @@ button.ln-sc-row:focus-visible { outline: 2px solid var(--ring); outline-offset:
   .ln-sc-agent { grid-column: 1; }
   .ln-sc-skill { grid-column: 2; grid-row: 1; justify-self: end; }
   .ln-sc-hits, .ln-sc-ttf { grid-row: 2; }
-  .ln-sc-hits::before { content: 'error vs baseline '; font: 700 12px/1 var(--font-text); color: var(--ink-3); }
+  .ln-sc-hits::before { content: 'deviance '; font: 700 12px/1 var(--font-text); color: var(--ink-3); }
   .ln-sc-ttf { justify-self: end; }
   .ln-sc-ttf::before { content: 'fix error '; font: 700 12px/1 var(--font-text); color: var(--ink-3); }
   .ln-sc-feat { grid-column: 1 / -1; }

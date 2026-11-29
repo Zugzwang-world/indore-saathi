@@ -309,24 +309,26 @@ function ttfRows(pred: Pred, closes: Map<string, number>): (TtfRow & { agent: Ag
   return rows.sort((a, b) => a.agent.localeCompare(b.agent) || b.median_h - a.median_h)
 }
 
-/** B8's backtest card, filled from eval.json: the day-90 checkpoint of the learning curve against its best baseline, on
- *  the fixed test window, plus the curve as its growth. */
+/** B8's backtest card, filled from eval.json: the learning curve's day-90 point on the fixed test window, its hits of
+ *  the top 20 a day against the baseline with the most hits, and its skill as MODEL's Poisson-deviance skill (the
+ *  proper score for these sparse counts; eval.notes.skill_dev) when present, else the MAE skill; its growth the curve. */
 export const BACKTEST: BacktestSummary = (() => {
   const curve = EVAL.curve
   const p = curve.find((c) => c.checkpoint === 90) ?? curve[curve.length - 1]
-  const best = (c: typeof p) => Object.values(c.baselines).sort((a, b) => a.mae - b.mae)[0]
-  const bb = best(p)
+  const bestHits = (c: typeof p) => Math.max(...Object.values(c.baselines).map((b) => b.hits))
+  const dev = (EVAL as { notes?: { skill_dev?: Record<string, number> } }).notes?.skill_dev
+  const skill = (c: typeof p) => r1(dev?.[String(c.checkpoint)] ?? c.skill_pct)
   return {
     train_days: p.train.days,
     test_nights: p.test.days,
     top_k: p.model.top_k,
     hits_model: p.model.hits,
-    hits_baseline: bb.hits,
+    hits_baseline: bestHits(p),
     of: p.model.of,
     ttf_mae_model_h: r1(p.ttf_mae_h),
     ttf_mae_baseline_h: r1(p.ttf_baseline_mae_h),
-    growth: curve.map((c) => ({ history_days: c.train.days, hits_model: c.model.hits, hits_baseline: best(c).hits, of: c.model.of, skill_pct: r1(c.skill_pct) })),
-    skill_pct: r1(p.skill_pct),
+    growth: curve.map((c) => ({ history_days: c.train.days, hits_model: c.model.hits, hits_baseline: bestHits(c), of: c.model.of, skill_pct: skill(c) })),
+    skill_pct: skill(p),
     label: MODEL_LABEL,
   }
 })()
