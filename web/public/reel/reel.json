@@ -1,0 +1,66 @@
+{
+ "version": 1,
+ "made_at": "2026-11-29T19:49:27.014Z",
+ "source": "indore-saathi-git-b9-landing-hrizzup.vercel.app",
+ "room": "t-7ipteo",
+ "commit": "6638cf9",
+ "video": "/reel/reel.mp4",
+ "poster": "/reel/poster.jpg",
+ "duration": 41.133,
+ "voice": {
+  "hook": "/reel/hook-voice.mp3",
+  "reel": "/reel/reel-voice.mp3"
+ },
+ "hook_captions": [
+  "Today, the city's portal is a page to read.",
+  "Its helpline bot is a menu: an option, a complaint, your location, then type.",
+  "Indore Saathi changes that."
+ ],
+ "segments": [
+  {
+   "chapter": 2,
+   "name": "Explore",
+   "start": 0,
+   "end": 7.75,
+   "caption": "Land at Rajwada, in 3D.",
+   "still": "/reel/stills/ch2.jpg",
+   "focus": 0.5
+  },
+  {
+   "chapter": 3,
+   "name": "Report",
+   "start": 7.75,
+   "end": 15.25,
+   "caption": "Say what you see. The map mirrors your phone, live.",
+   "still": "/reel/stills/ch3.jpg",
+   "focus": 0.712
+  },
+  {
+   "chapter": 4,
+   "name": "Together",
+   "start": 15.25,
+   "end": 22.75,
+   "caption": "One report can need two agents: Streetlights and Women safety.",
+   "still": "/reel/stills/ch4.jpg",
+   "focus": 0.712
+  },
+  {
+   "chapter": 5,
+   "name": "The city acts",
+   "start": 22.75,
+   "end": 30.25,
+   "caption": "The city's agents act, and a checked photo closes it: Fixed.",
+   "still": "/reel/stills/ch5.jpg",
+   "focus": 0.712
+  },
+  {
+   "chapter": 6,
+   "name": "The city learns",
+   "start": 30.25,
+   "end": 41.133,
+   "caption": "And the city learns: day 1 against day 90.",
+   "still": "/reel/stills/ch6.jpg",
+   "focus": 0.712
+  }
+ ]
+}
