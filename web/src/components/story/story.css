@@ -547,3 +547,61 @@
 @media (prefers-reduced-motion: reduce) {
   .sg-node.now .sg-tile { animation: none; }
 }
+
+/* ---- Phone, chapter 1: the one line, the rail and the start of both lanes (Today and Saathi) in the first screen ---- */
+@media (max-width: 767px) {
+  .s-hero { padding-top: calc(64px + env(safe-area-inset-top)); padding-bottom: 32px; gap: 16px; }
+  .s-brand-name b { font-size: 17px; }
+  .s-brand-name > span { font-size: 12px; }
+  .s-hero h1 { font-size: 42px; letter-spacing: -0.03em; }
+  .s-oneline { margin-top: 10px; font-size: 16.5px; line-height: 1.38; }
+  .s-hero-act { margin-top: 14px; flex-wrap: nowrap; gap: 8px; }
+  .s-hero-act .btn { min-height: 46px; font-size: 15px; padding: 0 14px; }
+  .s-hero-act .btn.primary { flex: 0 0 auto; min-width: 0; padding: 0 24px; }
+  .s-hero-act .btn.ghost { flex: 1 1 auto; min-width: 0; }
+  .s-setup { margin-top: 8px; font-size: 12.5px; line-height: 1.35; }
+  .sg-versus { gap: 8px; }
+  .sv-lane { padding: 12px 14px; gap: 8px; }
+  .sv-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; padding-top: 0; }
+  .sv-name b { font-size: 20px; }
+  .sv-name span { font-size: 12px; }
+  .sv-steps { gap: 5px 3px; }
+  .sv-steps li { gap: 3px; }
+  .sv-steps li:not(.end)::after { width: 11px; height: 11px; }
+  .sv-chip { min-height: 30px; padding: 0 8px; gap: 5px; border-radius: 10px; font-size: 12.5px; }
+  .sv-chip svg { width: 15px; height: 15px; }
+  .sv-outcome { margin-top: 0; gap: 4px 14px; }
+  .sv-outcome li { font-size: 12.5px; gap: 6px; }
+  .sv-outcome li svg { width: 15px; height: 15px; }
+  .sv-line { gap: 10px; }
+  .sv-line li { grid-template-columns: 60px minmax(0, 1fr); }
+  .sv-line::before { left: 29px; }
+  .sv-line li .sv-dot, .sv-line li.first .sv-dot { width: 44px; height: 44px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .sv-line li.first .sv-dot { width: 56px; height: 46px; border-radius: 23px; }
+  .sv-line li .sv-dot svg { width: 18px; height: 18px; }
+  .sv-line b { font-size: 16px; }
+  .sv-line span:not(.sv-dot) { font-size: 12.5px; }
+  .sg-facts { margin-top: 6px; }
+}
+@media (max-width: 380px) {
+  .s-hero h1 { font-size: 38px; }
+  .s-hero-act .btn { font-size: 14px; padding: 0 10px; }
+  .s-hero-act .btn.primary { padding: 0 18px; }
+}
+
+/* Chapter 5: the crew's chat for your pin's task, once it closed */
+.s-snap { height: 100%; overflow-y: auto; display: grid; align-content: start; gap: 10px; padding: 22px 14px 18px; color: var(--fg); }
+.s-snap header { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.s-snap header b { font: 900 var(--type-h2) var(--font-display); }
+.s-snap header span { font: 600 12.5px/1.3 var(--font-text); color: var(--muted); }
+.s-snap-task { display: flex; justify-content: space-between; gap: 10px; align-items: center; font: 700 13px/1.35 var(--font-text); color: var(--muted); }
+.s-snap-status { flex: none; padding: 2px 9px 3px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 11.5px; }
+.s-snap ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.s-snap li { display: grid; gap: 6px; max-width: 86%; padding: 9px 11px; border-radius: 16px; background: var(--bubble-saathi); }
+.s-snap li.crew { justify-self: end; background: var(--bubble-citizen); }
+.s-snap-who { font: 800 11.5px/1 var(--font-text); color: var(--accent2); }
+.s-snap li p { font: 600 13.5px/1.45 var(--font-text); }
+.s-snap li img { width: 100%; border-radius: 10px; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.s-snap-verdict { display: flex; gap: 6px; align-items: flex-start; }
+.s-snap-verdict.ok { color: var(--ok); }
+.s-snap-verdict.bad { color: var(--danger); }

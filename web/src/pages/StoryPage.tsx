@@ -19,7 +19,7 @@ import { getUserId, loadChat, saveChat } from '../lib/store'
 import { firstImage, isMock, loadTourMap, resetSandbox, sandboxRoom, tourSend } from '../lib/tour'
 import {
   AFTER_ACK, AFTER_DISPATCH, APPROVE_CREW, APPROVE_LINE, askedChapter, autoResets, CHAPTERS, errText, FRESH, loadStory,
-  noteAudio, ONE_LINE, ourTask, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchRuns, type StoryState, type WatchRun,
+  noteAudio, noteSent, ONE_LINE, ourTask, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchDone, watchRuns, type StoryState, type WatchRun,
 } from '../lib/story'
 import { Rail } from '../components/story/Rail'
 import { CityFlow, Facts, FourToOne, HoodLoop, LearnedBars, LearnFlow, RajwadaPlan, ReportPath, TodayVsSaathi, type NodeState, type PathLive } from '../components/story/graphics'
@@ -93,7 +93,8 @@ export default function StoryPage() {
   // ---- Where you are: the chapter crossing the middle of the screen; panels mount as their chapter nears ----
   const asked = useMemo(askedChapter, [])
   const [current, setCurrent] = useState(asked ?? 1)
-  const [near, setNear] = useState<Set<number>>(() => new Set(asked ? [asked - 1, asked, asked + 1] : [1, 2]))
+  // Chapter 1 (and the chapter asked for); the others mount as they come near.
+  const [near, setNear] = useState<Set<number>>(() => new Set(asked ? [1, asked] : [1]))
   const mount = useCallback((n: number) => setNear((s) => (s.has(n) ? s : new Set([...s, n]))), [])
   useEffect(() => {
     const secs = [...document.querySelectorAll<HTMLElement>('.s-ch')]
@@ -106,14 +107,18 @@ export default function StoryPage() {
     secs.forEach((s) => { mid.observe(s); soon.observe(s) })
     return () => { mid.disconnect(); soon.disconnect() }
   }, [mount])
-  // The 3D scene runs only while chapter 2 is close (it renders every frame); it unloads when you are far from it.
-  const [sceneOn, setSceneOn] = useState(false)
+  // The 3D scene (and the phone's loop) loads only as chapter 2 comes into view, never at first open: on when the
+  // chapter's top passes 85% of the screen's height; off again once it is more than a screen away (it renders every
+  // frame).
+  const [sceneOn, setSceneOn] = useState(asked === 2)
   useEffect(() => {
     const el = document.getElementById('ch-2')
     if (!el) return
-    const io = new IntersectionObserver(([e]) => setSceneOn(e.isIntersecting), { rootMargin: '60% 0px 60% 0px' })
-    io.observe(el)
-    return () => io.disconnect()
+    const on = new IntersectionObserver(([e]) => { if (e.isIntersecting) setSceneOn(true) }, { rootMargin: '0px 0px -15% 0px' })
+    const off = new IntersectionObserver(([e]) => { if (!e.isIntersecting) setSceneOn(false) }, { rootMargin: '100% 0px 100% 0px' })
+    on.observe(el)
+    off.observe(el)
+    return () => { on.disconnect(); off.disconnect() }
   }, [])
 
   const go = useCallback((n: number, smooth = true) => {
@@ -351,39 +356,48 @@ export default function StoryPage() {
 
   const ensureWatch = async (id: number): Promise<boolean> => {
     if (!(await ensureReport(id))) return false
-    if (stRef.current.watch?.done) return true
-    if (watching.current) return waitFor(() => Boolean(stRef.current.watch?.done) || !alive(id), 90_000)
+    if (watchDone(stRef.current.watch)) return true
+    if (watching.current) {
+      await waitFor(() => watchDone(stRef.current.watch) || !watching.current || !alive(id), 90_000)
+      return watchDone(stRef.current.watch)
+    }
     watching.current = true
     mount(4)
     note(4, undefined)
+    // Resume: notes already through stay; waiting and failed ones are sent (again).
     const runs = stRef.current.watch?.notes.length ? stRef.current.watch.notes : watchRuns(room)
     setSt((s) => ({ ...s, watch: { notes: runs, done: false } }))
     // One at a time: each note lands on the pin before the next, so the count reads 2, 3, 4.
     for (const r of runs) {
-      if (!alive(id)) { patchNote(r.id, { status: 'error', error: 'Not sent' }); continue }
-      if (r.status === 'done' || r.status === 'pinned') continue
+      if (!alive(id)) break
+      if (noteSent(r)) continue
       patchNote(r.id, { status: 'sending', error: undefined })
       // The note's synthetic voice goes through the real pipeline (Scribe, then the same steps as yours); its text
       // stands in on sample data or when the file is missing. The place is handed over either way.
       const audio = isMock() ? undefined : await noteAudio(r.audio)
+      let pinned = false
       try {
         await tourSend({ room, user: r.user, ...(audio ? { audio, audioName: `${r.id}.mp3` } : { text: r.text }), voice: false, placeId: STORY_PLACE_ID }, (e) => {
-          if (e.type === 'pin') { patchNote(r.id, { status: 'pinned', count: e.pin.count, merged: e.merged }); bumpPin(e.pin) }
+          if (e.type === 'pin') { pinned = true; patchNote(r.id, { status: 'pinned', count: e.pin.count, merged: e.merged }); bumpPin(e.pin) }
           if (e.type === 'cap') note(4, { tone: 'cap', text: e.message.text })
-          if (e.type === 'error') { patchNote(r.id, { status: 'error', error: 'Not sent' }); note(4, { tone: 'error', text: `A note did not go through: ${e.message}` }) }
-          if (e.type === 'done') setSt((s) => (s.watch ? { ...s, watch: { ...s.watch, notes: s.watch.notes.map((n) => (n.id === r.id && n.status !== 'error' ? { ...n, status: 'done' } : n)) } } : s))
+          if (e.type === 'error') note(4, { tone: 'error', text: `A note did not go through: ${e.message}` })
         })
+        patchNote(r.id, pinned ? { status: 'done' } : { status: 'error', error: 'Not placed' })
       } catch (e) {
         patchNote(r.id, { status: 'error', error: 'Connection dropped' })
         note(4, { tone: 'error', text: `A note did not go through: ${errText(e)}` })
       }
       await sleep(250)
     }
-    setSt((s) => (s.watch ? { ...s, watch: { ...s.watch, done: true } } : s))
+    // Watch is done only when every note went through; otherwise "Send the rest" (or Do it for me) carries on.
+    setSt((s) => (s.watch ? { ...s, watch: { ...s.watch, done: watchDone(s.watch) } } : s))
     watching.current = false
+    await sleep(50)
+    const ok = watchDone(stRef.current.watch)
     // The issue page opens on your pin: the count of people, the photos, verified, the timeline.
-    if (stRef.current.report) setIssueOpen(stRef.current.report.pin.id)
-    return alive(id)
+    if (ok && stRef.current.report) setIssueOpen(stRef.current.report.pin.id)
+    if (!ok && alive(id)) note(4, { tone: 'error', text: 'Not every note went through. Send the rest to finish.' })
+    return ok && alive(id)
   }
 
   /** Approve Sanitation's proposal with the one edit (send 3), by tap: code only, no AI. */
@@ -551,7 +565,7 @@ export default function StoryPage() {
   // ---- What is done, and what waits ----
   const watchCount = ourPin?.count ?? 0
   const done = (n: number) => n === 1 ? current > 1 || reported : n === 2 ? Boolean(st.mission) : n === 3 ? reported
-    : n === 4 ? Boolean(st.watch?.done) || watchCount >= 4 : n === 5 ? closed : (st.decided?.length ?? 0) > 0
+    : n === 4 ? watchDone(st.watch) || watchCount >= 4 : n === 5 ? closed : (st.decided?.length ?? 0) > 0
   const locked = (n: number) => (n === 4 || n === 5) && !reported
 
   const shownPoints = points?.source === 'fixture'
@@ -562,13 +576,13 @@ export default function StoryPage() {
   const briefIn = Boolean(ops?.group.some((m) => m.part === 'brief'))
   const steps5: Step4[] = [
     {
-      id: 'propose', title: 'Sanitation proposes a crew for your pin.', done: Boolean(task),
-      detail: <p>{briefIn ? 'The chief’s brief lists your Rajwada pin. Sanitation’s proposal comes once the pin is verified.' : 'Opening City Ops: the chief posts its brief, unasked.'}</p>,
+      id: 'propose', title: 'Sanitation proposes a crew', done: Boolean(task),
+      detail: <p>{briefIn ? 'The chief’s brief lists your pin.' : 'Opening City Ops.'}</p>,
       action: task ? undefined : <button type="button" className="tc-skip" onClick={() => void askChief()} disabled={opsBusy || !reported}>No proposal yet? Ask the chief</button>,
     },
     {
-      id: 'approve', title: `Approve it, with one edit: send ${APPROVE_CREW}.`, done: taskAt(task, ...AFTER_DISPATCH),
-      detail: <p>Say it to the chief, or tap. The crew size changes, then the task goes out.</p>,
+      id: 'approve', title: `Approve, with one edit: send ${APPROVE_CREW}`, done: taskAt(task, ...AFTER_DISPATCH),
+      detail: <p>Say it, or tap.</p>,
       action: (
         <>
           <button type="button" className="btn primary os-say" onClick={() => void sayApprove()} disabled={opsBusy || !task}>
@@ -579,22 +593,22 @@ export default function StoryPage() {
       ),
     },
     {
-      id: 'ack', title: 'The agent and its crew acknowledge.', done: taskAt(task, ...AFTER_ACK) || rejected || verified,
-      detail: <p>Sanitation posts “on it” in City Ops; its crew lead replies on the way.</p>,
+      id: 'ack', title: 'The crew acknowledges', done: taskAt(task, ...AFTER_ACK) || rejected || verified,
+      detail: <p>Sanitation posts “on it”.</p>,
       action: <button type="button" className="btn ghost" onClick={() => void crew('ack')} disabled={opsBusy}>Reply as the crew: on the way</button>,
     },
     {
-      id: 'reject', title: 'The overflowing photo is turned down.', done: rejected || verified,
-      detail: <p>The crew sends Done with the still-overflowing sample. The AI photo check should refuse it.</p>,
+      id: 'reject', title: 'The overflowing photo is turned down', done: rejected || verified,
+      detail: <p>Done, with the overflowing sample.</p>,
       action: <button type="button" className="btn ghost" onClick={() => void crew('done', 'overflowing')} disabled={opsBusy}>Send the overflowing sample</button>,
     },
     {
-      id: 'verify', title: 'The cleared photo is verified; the pin closes.', done: verified,
-      detail: <>{rejectMsg?.verdict && <p className="os-bad"><b>Not accepted:</b> {rejectMsg.verdict.reason}</p>}<p>Now the cleared sample, from the same spot.</p></>,
+      id: 'verify', title: 'The cleared photo closes the pin', done: verified,
+      detail: <>{rejectMsg?.verdict && <p className="os-bad"><b>Not accepted:</b> {rejectMsg.verdict.reason}</p>}<p>Done, with the cleared sample.</p></>,
       action: <button type="button" className="btn ghost" onClick={() => void crew('done', 'cleared')} disabled={opsBusy}>Send the cleared sample</button>,
     },
     {
-      id: 'fixed', title: 'Your chat shows Fixed, and your points go up.', done: Boolean(fixedMsg),
+      id: 'fixed', title: 'Your chat shows Fixed', done: Boolean(fixedMsg),
       detail: <p className="wait">Telling everyone who reported it</p>,
     },
   ]
@@ -671,25 +685,27 @@ export default function StoryPage() {
                     : <>Everything here runs live, in {room.startsWith('t-') ? 'your own sandbox room' : `the ${room} room`}{isMock() ? ', on sample data' : ''}.</>}
               </p>
             </div>
-            <div className="s-hero-side">
-              <Facts />
-              {!phone && (
+            {/* Desktop: the facts and the QR beside the one line. A phone shows Today vs Saathi first, the facts after it. */}
+            {!phone && (
+              <div className="s-hero-side">
+                <Facts />
                 <aside className="s-qr" aria-label="Open the story on your phone">
                   <Suspense fallback={<div className="qr" style={{ width: 92, height: 92 }} />}>
                     <Qr text={qrUrl} size={92} label="QR code that opens this story, in this sandbox, on a phone" />
                   </Suspense>
                   <p><b>On your phone</b>Scan to carry on there, in the same sandbox.</p>
                 </aside>
-              )}
-            </div>
+              </div>
+            )}
           </div>
           <TodayVsSaathi />
+          {phone && <Facts />}
         </section>
 
         {/* ---- 2 Explore ---- */}
         <Chapter n={2} graphic={<RajwadaPlan reached={st.mission} />}
           actions={<button type="button" className="btn primary s-do-btn" onClick={() => startMission(onMission)}><G name="marker" size={18} />Start the mission</button>}
-          panel={<ExplorePanel phone={phone} live={phone ? near.has(2) : sceneOn} points={shownPoints} onMission={onMission} />} />
+          panel={<ExplorePanel phone={phone} live={sceneOn} points={shownPoints} onMission={onMission} />} />
 
         {/* ---- 3 Report ---- */}
         <Chapter n={3} graphic={<ReportPath live={reportPath} />} note={noteLine(3)}
@@ -709,8 +725,9 @@ export default function StoryPage() {
         {/* ---- 4 Together ---- */}
         <Chapter n={4} graphic={<FourToOne count={watchCount} verified={ourPin?.verified} />} note={noteLine(4)}
           actions={locked(4) ? doBtn(4) : (
-            <button type="button" className={`btn primary s-do-btn${st.watch?.done ? ' done' : ''}`} onClick={() => void runChapter(4)} disabled={running !== null || Boolean(st.watch)}>
-              <G name={st.watch?.done ? 'check' : 'people'} size={18} />{st.watch?.done ? 'Three more reported it' : running === 4 ? 'Watching…' : 'Watch'}
+            <button type="button" className={`btn primary s-do-btn${watchDone(st.watch) ? ' done' : ''}`} onClick={() => void runChapter(4)} disabled={running !== null || watchDone(st.watch)}>
+              <G name={watchDone(st.watch) ? 'check' : 'people'} size={18} />
+              {watchDone(st.watch) ? 'Three more reported it' : running === 4 ? 'Watching…' : st.watch?.notes.some(noteSent) ? 'Send the rest' : 'Watch'}
             </button>
           )}
           panel={locked(4) ? lockCard() : near.has(4) ? (
@@ -726,7 +743,8 @@ export default function StoryPage() {
           panel={locked(5) ? lockCard() : near.has(5) ? (
             <PanelBoundary name="city"><Suspense fallback={wait('tall')}>
               <CityPanel room={room} gen={gen} view={cityView} onView={setCityView} onState={onOps} steps={steps5} fixed={fixedMsg}
-                points={shownPoints} suggest={crewSuggest} sheet={phone} open={opsOpen} onClose={() => setOpsOpen(false)} />
+                points={shownPoints} suggest={crewSuggest} sheet={phone} open={opsOpen} onClose={() => setOpsOpen(false)}
+                task={task} ops={ops} closed={closed} />
             </Suspense></PanelBoundary>
           ) : wait('tall')} />
 

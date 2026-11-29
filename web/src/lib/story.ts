@@ -19,7 +19,8 @@ export const WATCH = (watchRaw as unknown as WatchNote[]).filter((n) => n && n.t
 /** The one source of every measured number on the page. */
 export const NUM = numbersRaw as unknown as Record<string, string | undefined>
 
-/** The one line, word for word from the brief. */
+/** The one line, word for word from the brief. Chapter 1 shows it as its headline ("Indore's living map") plus this
+ *  sentence. */
 export const ONE_LINE = 'Explore the city, report in your own voice, and a city that learns to fix things before you complain.'
 
 /** Chapter 3's three suggested lines: the same bins in Hinglish (sent by "Do it for me"), Hindi and English. */
@@ -38,8 +39,8 @@ export interface Chapter { n: number; name: string; title: string; line: string 
 export const CHAPTERS: Chapter[] = [
   { n: 1, name: 'Land', title: 'Indore’s living map', line: ONE_LINE },
   { n: 2, name: 'Explore', title: 'Explore Rajwada at night', line: 'Walk the square, meet a stall owner, then step into the yellow mission marker.' },
-  { n: 3, name: 'Report', title: 'Say it once, in your voice', line: 'Hindi, Hinglish or English, with a live photo. Saathi sorts it and pins it.' },
-  { n: 4, name: 'Together', title: 'Four reports, one pin', line: 'Others see the same bins. Their reports join yours, so the city sees one problem.' },
+  { n: 3, name: 'Report', title: 'Say it once, in your voice', line: 'In Hindi, Hinglish or English, with a live photo, Saathi sorts it and pins it on the map.' },
+  { n: 4, name: 'Together', title: 'Four reports, one pin', line: 'When others report the same bins, their reports join yours, so the city sees one problem.' },
   { n: 5, name: 'The city acts', title: 'The city acts on your pin', line: 'Sanitation proposes a crew, you approve, and a photo check closes the pin.' },
   { n: 6, name: 'The city learns', title: 'A city that learns from you', line: 'Your issue updates tonight’s forecast, so crews go out before anyone has to complain.' },
 ]
@@ -88,13 +89,17 @@ const stateKey = (room: string) => `saathi.story.state.${room}`
 
 export function loadStory(room: string): StoryState {
   const s = read<StoryState>(stateKey(room), FRESH)
-  // A reload while Watch ran ends it: a note on its way counts as sent (the server has it), one waiting as not sent.
-  const watch = s.watch && !s.watch.done ? {
-    done: true,
-    notes: s.watch.notes.map((n): WatchRun => (n.status === 'sending' ? { ...n, status: 'done' } : n.status === 'waiting' ? { ...n, status: 'error', error: 'Not sent' } : n)),
-  } : s.watch
+  // A reload while Watch ran: a note on its way counts as sent (the server has it); one still waiting waits again, so
+  // Watch (or Do it for me) sends it. Watch is done only when every note went through.
+  const watch = s.watch ? (() => {
+    const notes = s.watch.notes.map((n): WatchRun => (n.status === 'sending' ? { ...n, status: 'done' } : n))
+    return { notes, done: notes.every(noteSent) }
+  })() : s.watch
   return { ...FRESH, ...s, watch }
 }
+/** A Watch note that went through the pipeline. Waiting and failed notes are sent again. */
+export const noteSent = (n: WatchRun) => n.status === 'pinned' || n.status === 'done'
+export const watchDone = (w?: StoryState['watch']) => Boolean(w && w.notes.length > 0 && w.notes.every(noteSent))
 export function saveStory(room: string, s: StoryState) { write(stateKey(room), s) }
 
 /** The rooms a story may reset by itself on first open: a judge's own sandbox. The stage's `demo` is reset only from
@@ -134,7 +139,8 @@ const LIVE: Task['status'][] = ['proposed', 'approved', 'dispatched', 'acknowled
 export function ourTask(s: OpsStateResponse | null, pinId: string | undefined, fixture: boolean): Task | undefined {
   if (!s) return undefined
   const san = s.tasks.filter((t) => t.agent === 'sanitation' && LIVE.includes(t.status))
-  return san.find((t) => pinId && t.pin_id === pinId)
+  // A decision's task (chapter 6) is never this one, even at the same stalls.
+  return san.find((t) => pinId && t.pin_id === pinId && t.source !== 'model')
     ?? san.find((t) => t.place_id === STORY_PLACE_ID && t.source !== 'model')
     ?? (fixture ? san[0] : undefined)
 }
