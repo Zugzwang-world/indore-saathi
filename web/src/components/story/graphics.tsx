@@ -142,7 +142,7 @@ export function RajwadaPlan({ reached }: { reached?: boolean }) {
         <li><G name="stall" size={17} />Talk to the stall owner</li>
         <li className="amber"><G name="marker" size={17} />Step into the mission</li>
       </ol>
-      <figcaption className="honest-tag">Stylised 3D, not to scale</figcaption>
+      <figcaption className="honest-tag">A drawing, not to scale</figcaption>
     </figure>
   )
 }

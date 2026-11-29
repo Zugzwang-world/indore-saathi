@@ -29,8 +29,8 @@ export function ExplorePanel({ phone, live, points, onMission }: { phone: boolea
           </PanelBoundary>
         ) : <SceneWait />}
       </div>
+      {/* The scene's own HUD carries "Stylised 3D, not to scale". */}
       <div className="s-scene-bar">
-        <span className="honest-tag">Stylised 3D, not to scale</span>
         <span className="s-scene-keys">W A S D or click to walk. E to talk.</span>
         <button type="button" className="btn ghost" onClick={() => startMission(onMission)}>Skip to the mission</button>
       </div>
