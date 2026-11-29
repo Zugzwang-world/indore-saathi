@@ -1,0 +1,5 @@
+[
+  { "id": "w-hi", "lang": "hi", "text": "राजवाड़ा के पास खाने के ठेलों के पास कूड़ेदान भर गए हैं, कचरा बाहर गिर रहा है।", "audio": "/audio/story/watch-hi.mp3", "synthetic": true },
+  { "id": "w-en", "lang": "en", "text": "The dustbins by the food stalls near Rajwada are overflowing again tonight.", "audio": "/audio/story/watch-en.mp3", "synthetic": true },
+  { "id": "w-hinglish", "lang": "hinglish", "text": "Rajwada ke thelon ke paas kachra hi kachra hai, dustbin full ho gaye.", "audio": "/audio/story/watch-hinglish.mp3", "synthetic": true }
+]

@@ -1,0 +1,21 @@
+{
+  "_note": "PLACEHOLDER from the B8 lead; the DATA lane replaces every value (invented name checked by web search, lines, menu, offer, audio).",
+  "id": "rajwada-stall",
+  "name_en": "Stall name (placeholder)",
+  "name_hi": "ठेला (प्लेसहोल्डर)",
+  "owner_name": "Owner (placeholder)",
+  "place_id": "rajwada-stalls",
+  "lines": [
+    { "id": "greet", "lang": "hinglish", "text": "Aaiye aaiye! Garma garam poha jalebi, Rajwada ka swaad." },
+    { "id": "greet-en", "lang": "en", "text": "Come, come! Hot poha and jalebi, the taste of Rajwada." }
+  ],
+  "menu": [
+    { "name_en": "Poha", "name_hi": "पोहा", "price_inr": 30 },
+    { "name_en": "Jalebi", "name_hi": "जलेबी", "price_inr": 40 },
+    { "name_en": "Bhutte ka kees", "name_hi": "भुट्टे का कीस", "price_inr": 60 }
+  ],
+  "offer": { "text_en": "Free jalebi with any poha", "text_hi": "किसी भी पोहे के साथ जलेबी मुफ़्त", "points_needed": 15 },
+  "simulated": true,
+  "label": "Simulated stall and offer",
+  "name_check": "placeholder: not checked yet"
+}
