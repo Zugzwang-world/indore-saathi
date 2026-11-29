@@ -2,13 +2,14 @@
 // short note beside it; on a phone the chat fills the screen. Without ?room= it opens the demo room (the city room is
 // read-only for writes, so a crew there could not answer). On fixtures (plain vite, or ?mock=1) the sample plan is
 // approved and dispatched first, so the task card arrives as it would from City Ops.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import './chat.css'
 import './crew.css'
-import { AGENT_IDS, FEATURED_AGENTS, type AgentId } from '../../shared/types'
-import { agentName, getOpsState, opsAct } from '../lib/ops'
+import { AGENT_IDS, type AgentId } from '../../shared/types'
+import { AGENT_BY_ID, agentName, getOpsState, opsAct } from '../lib/ops'
 import { Link, useLocation, useRoom, withRoom } from '../lib/router'
 import { CrewChat } from '../components/crew/CrewChat'
+import { Avatar } from '../components/ops/bits'
 import { Mark } from '../components/bits'
 
 /** Once per room and crew per page load (StrictMode runs effects twice in development). */
@@ -56,17 +57,29 @@ export default function CrewPage() {
           <Link className="link" href={withRoom('/ops', room)}>Open City Ops</Link>
           <Link className="link" href={withRoom('/official', room)}>The officials’ dashboard</Link>
         </nav>
-        <nav className="crew-teams" aria-label="Other crews">
-          {FEATURED_AGENTS.map((a) => (
-            <Link key={a} href={withRoom('/crew', room, { team: a })} aria-current={a === team ? 'page' : undefined}>{agentName(a)}</Link>
-          ))}
-        </nav>
       </aside>
       <div className="phone">
         <div className="phone-screen">
-          {ready ? <CrewChat key={`${room}:${team}`} room={room} agent={team} /> : <div className="crew-wait"><span className="wait">Opening the crew chat</span></div>}
+          {ready ? <CrewChat key={`${room}:${team}`} room={room} agent={team} teams={<CrewTeams room={room} team={team} />} /> : <div className="crew-wait"><span className="wait">Opening the crew chat</span></div>}
         </div>
       </div>
     </div>
+  )
+}
+
+/** B9: every agent's crew, big, in a row that scrolls sideways (as City Ops' agents do); one tap opens that crew's phone. */
+function CrewTeams({ room, team }: { room: string; team: AgentId }) {
+  return (
+    <nav className="oc-agents crew-row" aria-label="Crews" onWheel={(e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY
+    }}>
+      {AGENT_IDS.map((a) => (
+        <Link key={a} href={withRoom('/crew', room, { team: a })} className={`oc-ag${a === team ? ' on' : ''}${AGENT_BY_ID.get(a)?.featured ? '' : ' minor'}`}
+          aria-current={a === team ? 'page' : undefined} style={{ '--a': AGENT_BY_ID.get(a)?.color } as CSSProperties}>
+          <span className="oc-ag-av"><Avatar who={a} size={52} /></span>
+          <span>{agentName(a)}</span>
+        </Link>
+      ))}
+    </nav>
   )
 }

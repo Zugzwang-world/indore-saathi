@@ -10,3 +10,7 @@
 .crew-teams a:hover { color: var(--fg); border-color: color-mix(in srgb, var(--fg) 40%, transparent); }
 .crew-teams a[aria-current='page'] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .crew-wait { height: 100%; display: grid; place-items: center; font: 700 15px/1.4 var(--font-text); }
+
+/* B9: every agent's crew in the big sideways row (the City Ops row's look, opschat.css), inside the phone. */
+.crew-row .oc-ag { text-decoration: none; }
+.crew-row .oc-ag.on { color: var(--fg); }
