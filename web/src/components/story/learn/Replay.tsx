@@ -9,6 +9,7 @@ export function ReplayPlate() {
   const rp = EVAL.replay
   if (!rp.length) return null
   const last = rp[rp.length - 1]
+  const first = rp[0]
   return (
     <Plate id="replay" title="The chief sends crews before the complaints">
       <div className="ln-replay">
@@ -29,7 +30,7 @@ export function ReplayPlate() {
           </figure>
         </div>
         <p className="ln-legend"><span><i className="ln-key a" />First come, first served</span><span><i className="ln-key b" />The chief, on its agents’ forecasts</span></p>
-        <p className="ln-foot">Same {last.chief.crews} crews, same simulated issues, {last.test.days} test days from {dayMonth(last.test.from)}.</p>
+        <p className="ln-foot">Same {last.chief.crews} crews, same simulated issues, {last.test.days} test days from {dayMonth(last.test.from)}. Placing crews ahead already gives {fix1(first.chief.avg_ttf_h)} h with the day-{first.checkpoint} models; what they learned by day {last.checkpoint} takes it to {fix1(last.chief.avg_ttf_h)} h.</p>
         <NumbersTable caption="The chief's replay" head={['Days of history', 'Chief: hours to fix', 'First come: hours', 'Chief: missed', 'First come: missed', 'Hotspots']}
           rows={rp.map((r) => [r.checkpoint, fix1(r.chief.avg_ttf_h), fix1(r.fcfs.avg_ttf_h), r.chief.hotspots_missed, r.fcfs.hotspots_missed, r.chief.hotspots])} />
       </div>

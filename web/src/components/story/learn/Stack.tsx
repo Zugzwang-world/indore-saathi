@@ -11,7 +11,8 @@ import { Plate } from './Plate'
 const WRITER = (() => {
   const all = [...DECISIONS.playbooks, DECISIONS.chief.day1, DECISIONS.chief.day90]
   const opus = all.filter((d) => d.model.startsWith('claude-opus-5-5'))
-  if (opus.length === all.length) return `Opus 5.5 (effort ${opus[0].effort}) wrote the playbooks once`
+  const efforts = [...new Set(opus.map((d) => d.effort))].join(' and ')
+  if (opus.length === all.length) return `Opus 5.5 (effort ${efforts}) wrote the playbooks once`
   if (opus.length === 0) return 'the playbooks are templates from its numbers'
   return `Opus 5.5 wrote ${opus.length} of ${all.length} playbooks once, templates the rest`
 })()
