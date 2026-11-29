@@ -111,8 +111,9 @@ export function markVerified<P extends Pin>(pin: P, by: VerifiedBy, at: string):
 }
 
 /** The pin after one more reporter (by key) is counted; 2 or more distinct reporters verify it. */
-export function addReporter(pin: StoredPin, key: string, at: string): StoredPin {
-  const keys = pin.reporter_keys ?? []
+export function addReporter(pin: StoredPin, key: string, at: string, reportId?: string): StoredPin {
+  // A pin stored before B8 has no hashes yet: each of its earlier reports counts as its own reporter, as the seed does.
+  const keys = pin.reporter_keys ?? pin.report_ids.filter((id) => id !== reportId).map((id) => reporterKey('seed', id))
   const next: StoredPin = keys.includes(key) ? { ...pin } : { ...pin, reporter_keys: [...keys, key] }
   next.reporters = next.reporter_keys!.length
   return next.reporters >= VERIFY_REPORTERS ? markVerified(next, 'reporters', at) : next
@@ -121,9 +122,17 @@ export function addReporter(pin: StoredPin, key: string, at: string): StoredPin 
 /** The count of people: distinct reporters when counted, else (pins stored before B8) the number of reports. */
 export const peopleOf = (p: StoredPin): number => p.reporters ?? p.reporter_keys?.length ?? p.count
 
+/** A simulated pin stored before B8 (no reporter data: the shared `city` room until its next reseed) reads as the seed
+ *  now writes it: each seeded report its own reporter, so 2 or more are verified by reporters. Others are unchanged. */
+export function withLegacyVerified<P extends StoredPin>(p: P): P {
+  if (p.verified || p.reporters !== undefined || p.reporter_keys || !p.simulated || p.count < VERIFY_REPORTERS) return p
+  return { ...p, reporters: p.count, verified: true, verified_by: ['reporters'], verified_at: p.verified_at ?? p.last_at }
+}
+
 /** What everyone sees on the public map: no reporters, raw text or photos. B8 adds verified or unconfirmed, the count
  *  of people, the display category and how many photos the issue page shows. */
-export function toPublic(p: Pin): PublicPin {
+export function toPublic(pin: Pin): PublicPin {
+  const p = withLegacyVerified(pin as StoredPin)
   const out: PublicPin = {
     id: p.id,
     kind: p.kind,

@@ -23,6 +23,7 @@ import { computeLessons, lessonLines } from './lessons.js'
 import { routePin } from './route.js'
 import { getState } from '../sharedState.js'
 import { agentOf, AGENTS_FILE, listProposals, listTasks, OPENED_KEY, opsId, opsMessage, postMessages, putProposal, putTask } from './store.js'
+import { isVerifiedReportProposal } from './sanitation.js'
 import { approve, dispatch, edit, taskForPin, type ActOut } from './tasks.js'
 import { computeForecast } from '../model/forecast.js'
 import { FOCI, forecastSummary, forecastView } from '../model/tool.js'
@@ -169,7 +170,7 @@ You act only through tools, which run in code:
 - To act: edit_item (a task's crew size), approve (a proposal), dispatch (send a proposal's tasks to their agents, optionally in a new order), propose_tasks (a new proposal from pins).
 - "Approve the plan, but make it 5 sweepers": edit_item on the sanitation task with crew_size 5, then approve the plan's proposal, then dispatch it. Approving in words means the plan goes out now, so approve and dispatch in the same turn.
 - "Pehle police bhejo" (send police first): dispatch the proposal with order starting with women_safety; the rest follow as they were.
-- A proposal with source "auto" whose task has a pin_id was made for one citizen's pin (a verified report). When the official approves or edits without naming the plan, an event or a place ("Approve, but send 3", "haan, 2 bhejo"), it means the newest such proposal still proposed: edit_item on its task, approve it, dispatch it. Only "the plan" (or the event's name) means the event plan.
+- A proposal marked "for_verified_report": true is Sanitation's crew for one citizen's verified report. When the official approves or edits without naming the plan, an event, a place or an agent ("Approve, but send 3", "haan, 2 bhejo"), it means the newest such proposal still proposed: edit_item on its task, approve it, dispatch it. Never apply that to an urgent card (a women-safety arrival) or to the plan; only "the plan" (or the event's name) means the event plan.
 - A question ("kitne", "how many", "what is open"): answer from the tools.
 - Tonight, risk, what to prepare, or time to fix: forecast. Say it is from simulated history (it proves the method, not the city's numbers); never say it predicts crime or was trained on citizens' data. The official approves a card by tapping Approve on it.
 - Use ids from the tasks you are given or from tool results; never invent one. When the ids are already in the tasks you are given, make all the action calls together in one step, in the order they must run (edit_item, then approve, then dispatch); code runs them in that order.
@@ -212,6 +213,8 @@ function tasksView(tasks: Task[], proposals: Proposal[], status?: string | null)
       source: p.source,
       status: p.status,
       ...(p.urgent ? { urgent: true } : {}),
+      // B8 REPORT: Sanitation's proposal for a verified citizen report (ops/sanitation.ts).
+      ...(isVerifiedReportProposal(p, tasks) ? { for_verified_report: true } : {}),
       tasks: shown.filter((t) => p.task_ids.includes(t.id)).sort((a, b) => a.order - b.order).map(line),
     })),
     other_tasks: shown.filter((t) => !t.proposal_id || !proposals.some((p) => p.id === t.proposal_id)).map(line),

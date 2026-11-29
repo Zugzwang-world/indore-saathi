@@ -13,7 +13,7 @@ import type { ChatMessage, Lang, PublicPin, TurnEvent } from '../../shared/types
 import { getThread, streamTurn, type Source } from '../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { pickFiller } from '../lib/content'
-import { DOING_AFTER, KIND_NAME, kindVar, peopleReported, STATUS_NAME } from '../lib/look'
+import { DOING_AFTER, KIND_NAME, kindVar, STATUS_NAME } from '../lib/look'
 import { pollVisible } from '../lib/poll'
 import { Link, useRoom, withRoom } from '../lib/router'
 import { getUserId, loadChat, loadLastHeard, loadSpeaker, saveChat, saveLastHeard, saveSpeaker, saveTurn, useTurns, type StoredTurn } from '../lib/store'
@@ -23,6 +23,7 @@ import { TraceTimeline } from '../components/Trace'
 import { isStoryAsk } from '../components/tour/story'
 import { CameraSheet } from '../components/issue/CameraSheet'
 import { hhmm, samplePhoto, type StagedPhoto } from '../components/issue/photo'
+import { whoReported } from '../components/issue/counts'
 
 type Loc = { lat: number; lon: number }
 type Item =
@@ -630,7 +631,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
                   <p className="pc-sum">{p.summary}</p>
                   <p className="pc-count">
                     {it.merged && p.count > 1
-                      ? <><b>{peopleReported(p.count)}</b>. Yours joined the same pin.</>
+                      ? <><b>{whoReported(p.count, p.reporters)}</b>. Yours joined the same pin.</>
                       : <>You are the first to report this here. It is on the map now.</>}
                   </p>
                   {onPinLink ? (

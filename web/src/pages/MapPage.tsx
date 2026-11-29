@@ -16,13 +16,14 @@ import { Link, navigate, useLocation, useRoom, withRoom } from '../lib/router'
 import { placeById, places } from '../lib/content'
 import { storyAsk, storyLang } from '../components/tour/story'
 import {
-  esc, glyphSvg, KIND_CHIP, KIND_NAME, kindVar, LOOK, MAP_CENTER, MAP_PITCH, MAP_STYLE, MAP_ZOOM, peopleReported,
+  esc, glyphSvg, KIND_CHIP, KIND_NAME, kindVar, LOOK, MAP_CENTER, MAP_PITCH, MAP_STYLE, MAP_ZOOM,
   STATUS_NAME, timeAgo,
 } from '../lib/look'
 import { addHaze, duskStyle } from '../lib/duskMap'
 import { Icon, Mark, SourceNote } from '../components/bits'
 import { Qr } from '../components/Qr'
 import { IssueSheet } from '../components/issue/IssueSheet'
+import { whoReported } from '../components/issue/counts'
 
 setWorkerUrl(workerUrl)
 
@@ -38,14 +39,14 @@ function paint(inner: HTMLDivElement, p: PublicPin) {
   const motion = ['drop', 'bump'].filter((c) => inner.classList.contains(c)).map((c) => ` ${c}`).join('')
   inner.className = `pin s-${p.status}${p.simulated ? ' sim' : ' live'}${motion}`
   inner.style.setProperty('--k', kindVar(p.kind))
-  const label = `${KIND_NAME[p.kind]} at ${p.place_name}: ${p.summary}. ${peopleReported(p.count)}. ${STATUS_NAME[p.status]}.${p.simulated ? ' Simulated.' : ''}`
+  const label = `${KIND_NAME[p.kind]} at ${p.place_name}: ${p.summary}. ${whoReported(p.count, p.reporters)}. ${STATUS_NAME[p.status]}.${p.simulated ? ' Simulated.' : ''}`
   inner.innerHTML =
     `<button type="button" class="pin-dot" aria-label="${esc(label)}">${glyphSvg(p.kind, p.simulated ? 14 : 17, p.simulated ? 1.8 : 2)}</button>` +
     (p.count > 1 ? `<span class="pin-count">${p.count}</span>` : '') +
     (p.status === 'assigned' ? `<span class="pin-state">${CLOCK}</span>` : p.status === 'closed' ? `<span class="pin-state">${CHECK}</span>` : '') +
     (p.simulated ? '<span class="pin-sim">simulated</span>'
       // A live report carries its name and count beside it, like the film's captions.
-      : `<span class="pin-cap" aria-hidden="true"><b><span class="tag">${p.status === 'closed' ? 'Fixed' : 'Live'}</span>${esc(p.place_name)}</b><small>${esc(peopleReported(p.count))}</small></span>`)
+      : `<span class="pin-cap" aria-hidden="true"><b><span class="tag">${p.status === 'closed' ? 'Fixed' : 'Live'}</span>${esc(p.place_name)}</b><small>${esc(whoReported(p.count, p.reporters))}</small></span>`)
 }
 
 /** Places with a sourced story (places.json story_en): the voice guide's landmarks (B3 item 2a). */
@@ -70,7 +71,7 @@ function popupHtml(p: PublicPin, story?: Place, issue = false): string {
     <p class="pp-sum">${esc(p.summary)}</p>
     ${p.summary_hi ? `<p class="pp-hi" lang="hi">${esc(p.summary_hi)}</p>` : ''}
     <p class="pp-place">${esc(p.place_name)}${p.area && p.area !== p.place_name ? `, ${esc(p.area)}` : ''}</p>
-    <p class="pp-count"><b>${esc(peopleReported(p.count))}</b>${p.last_at ? `, latest ${esc(timeAgo(p.last_at))}` : ''}</p>
+    <p class="pp-count"><b>${esc(whoReported(p.count, p.reporters))}</b>${p.last_at ? `, latest ${esc(timeAgo(p.last_at))}` : ''}</p>
     ${p.verified === undefined ? '' : `<p class="pp-ver${p.verified ? ' ok' : ''}">${p.verified ? `${CHECK} Verified` : 'Unconfirmed'}</p>`}
     ${p.simulated ? '<p class="pp-sim">Simulated: part of the seeded background, not a live report.</p>' : ''}
     ${story ? storyButton(story) : ''}
@@ -583,7 +584,7 @@ export default function MapPage() {
             <><b>{stats.pins}</b> {stats.pins === 1 ? 'pin' : 'pins'} from <b>{stats.reports}</b> {stats.reports === 1 ? 'report' : 'reports'}, {stats.open} still open</>
           )}
         </p>
-        <p className="map-explain">Reports about the same thing in the same spot merge into one pin. The number on a pin is how many people reported it.</p>
+        <p className="map-explain">Reports about the same thing in the same spot merge into one pin. The number on a pin is how many reports it holds.</p>
 
         {stats.kinds.length > 0 && (
           <div className="chips" role="group" aria-label="Show kinds">
@@ -617,7 +618,7 @@ export default function MapPage() {
         <ul className={showKey ? 'key open' : 'key'}>
           <li><span className="kp live" />A live report</li>
           <li><span className="kp sim" />Simulated, from the seeded background</li>
-          <li><span className="kp live"><span className="kp-count">4</span></span>Reported by 4 people</li>
+          <li><span className="kp live"><span className="kp-count">4</span></span>4 reports on one pin</li>
           <li><span className="kp live"><span className="kp-state" dangerouslySetInnerHTML={{ __html: CLOCK }} /></span>Assigned to a team</li>
           <li><span className="kp live closed"><span className="kp-state ok" dangerouslySetInnerHTML={{ __html: CHECK }} /></span>Closed</li>
         </ul>

@@ -106,8 +106,12 @@ export function IssueSheet({ room, pinId, onClose, inline }: IssueSheetProps) {
             ) : (
               <span className="is-badge unk" title="Waiting for a matching photo or a second person">{QUESTION}Unconfirmed</span>
             )}
-            <span className="is-fact"><b>{data.people}</b> {data.people === 1 ? 'person' : 'people'}</span>
-            <span className="is-fact"><b>{p.count}</b> {p.count === 1 ? 'report' : 'reports'}</span>
+            {/* "People" are distinct reporters: 2 reports from one device read "2 reports, 1 person". */}
+            {data.people === p.count ? (
+              <span className="is-fact"><b>{data.people}</b> {data.people === 1 ? 'person' : 'people'} reported this</span>
+            ) : (
+              <span className="is-fact"><b>{p.count}</b> {p.count === 1 ? 'report' : 'reports'}, <b>{data.people}</b> {data.people === 1 ? 'person' : 'people'}</span>
+            )}
             {p.last_at && <span className="is-fact dim">latest {timeAgo(p.last_at)}</span>}
             {p.simulated && <span className="is-fact sim">simulated</span>}
           </div>
