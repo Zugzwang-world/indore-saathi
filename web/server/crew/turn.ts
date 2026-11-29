@@ -9,7 +9,7 @@
 import type { AgentConfig, AgentId, AgentTemplateId, CrewTurnResponse, Lang, OpsChannel, OpsMessage, Task, TraceStep } from '../../shared/types.js'
 import { PLACE_BY_ID } from '../content.js'
 import { ElevenCapError, STT_MODEL, stt } from '../eleven.js'
-import { runAction } from '../officials/actions.js'
+import { CREW_VERIFIED_NOTE, runAction } from '../officials/actions.js'
 import { agentLine, agentOf, chatKey, chiefLine, fill, getTask, lineLang, listTasks, modifyTask, opsMessage, postMessages } from '../ops/store.js'
 import { casModify, setState } from '../sharedState.js'
 import { readSpendCached, scribeCost, SpendLedger, ZERO_SPEND } from '../spend.js'
@@ -184,7 +184,8 @@ export async function runCrewTurn(i: CrewInput): Promise<CrewOutcome> {
     // ---- done: a photo, the check, and verify → close → notify, or back to the crew ----
     let dataUrl = i.photo
     if (!dataUrl && i.sample) {
-      dataUrl = samplePhoto(i.sample) ?? undefined
+      // B8: the task's place has its own pair when the Data lane made one (the story's Rajwada stalls).
+      dataUrl = samplePhoto(i.sample, task?.place_id) ?? undefined
       if (!dataUrl) return { ok: false, status: 503, error: SAMPLES_NOT_READY }
     }
     if (!dataUrl) return { ok: false, status: 400, error: "done: send a photo (image file) or sample ('cleared' or 'overflowing')" }
@@ -273,7 +274,7 @@ export async function runCrewTurn(i: CrewInput): Promise<CrewOutcome> {
         let closeFailed = false
         if (task.pin_id) {
           const ts = performance.now()
-          const r = await runAction({ room: i.room, pin_id: task.pin_id, action: 'close', photo: dataUrl, note: 'Verified by photo check' }).catch(
+          const r = await runAction({ room: i.room, pin_id: task.pin_id, action: 'close', photo: dataUrl, note: CREW_VERIFIED_NOTE }).catch(
             (e) => ({ ok: false as const, status: 502, error: errText(e) }),
           )
           if (r.ok) {

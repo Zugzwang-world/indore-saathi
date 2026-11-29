@@ -2,8 +2,12 @@
 // In: multipart/form-data with room, user, text or audio (at most 2.9 MB), optional lat and lon (a shared pin), optional
 // photo (an image, at most 1.5 MB, officials only), optional voice=1. Out: application/x-ndjson, one TurnEvent a line,
 // flushed as each step finishes.
+// B8 (contract/README.md, Story): optional `place_id` (a places.json id from the story; ignored when not listed),
+// `photo_sample=1` (the labelled sample stand-in); the photo is stamped with this function's receive time; a turn with
+// only a photo joins the user's latest report within 10 minutes.
 import type { TurnEvent } from '../shared/types.js'
 import { runTurn, type TurnInput } from '../server/assistant/turn.js'
+import { PLACE_BY_ID } from '../server/content.js'
 import { readSpendCached } from '../server/spend.js'
 import { bad, CORS, json, preflight, USER_RE, validRoom } from '../server/util.js'
 
@@ -16,6 +20,8 @@ const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v : '')
 export default {
   async fetch(request: Request): Promise<Response> {
     const t0 = performance.now()
+    // B8: the photo's "taken live" time is when the request arrived here, not the phone's clock.
+    const receivedAt = new Date().toISOString()
     if (request.method === 'OPTIONS') return preflight()
     // GET /api/turn warms this function and its database connection (the chat can call it when it opens), so the
     // first voice note does not pay for a cold start. It also fills the spend cache the first paid call checks.
@@ -49,18 +55,20 @@ export default {
     const lon = lonRaw ? Number(lonRaw) : undefined
     const pinOk = lat !== undefined && lon !== undefined && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
     if ((latRaw || lonRaw) && !pinOk) return bad('lat and lon: both numbers')
-    if (!text && !audioBlob && !pinOk) return bad('send text, audio or a location pin')
+    const p = form.get('photo')
+    const photoBlob = p instanceof Blob && p.size > 0 ? p : null
+    if (!text && !audioBlob && !pinOk && !photoBlob) return bad('send text, audio, a photo or a location pin')
 
     let photo: string | undefined
-    const p = form.get('photo')
-    if (p instanceof Blob && p.size > 0) {
-      if (p.size > MAX_PHOTO) return bad('photo: at most 1.5 MB', 413)
-      const type = (p.type || '').toLowerCase()
+    if (photoBlob) {
+      if (photoBlob.size > MAX_PHOTO) return bad('photo: at most 1.5 MB', 413)
+      const type = (photoBlob.type || '').toLowerCase()
       // Only raster photos: an SVG or other image type served back later could run script on our site (review, 26 Nov).
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) return bad('photo: a JPEG, PNG or WebP image', 415)
-      photo = `data:${type};base64,${Buffer.from(await p.arrayBuffer()).toString('base64')}`
+      photo = `data:${type};base64,${Buffer.from(await photoBlob.arrayBuffer()).toString('base64')}`
     }
 
+    const placeId = str(form.get('place_id')).trim().slice(0, 64)
     const input: TurnInput = {
       room,
       user,
@@ -70,6 +78,8 @@ export default {
       lat: pinOk ? lat : undefined,
       lon: pinOk ? lon : undefined,
       photo,
+      ...(photo ? { photoAt: receivedAt, photoSample: str(form.get('photo_sample')) === '1' } : {}),
+      ...(PLACE_BY_ID.has(placeId) ? { placeHint: placeId } : {}),
       voice: str(form.get('voice')) === '1',
       t0,
     }
