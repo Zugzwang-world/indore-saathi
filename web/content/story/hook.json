@@ -1,0 +1,58 @@
+{
+  "portal": {
+    "title": "City Portal",
+    "nav": ["Home", "About the city", "Departments", "Services", "News", "Notices", "Contact"],
+    "blocks": [
+      {
+        "heading": "News",
+        "lines": [
+          "Ward meeting on Friday evening",
+          "Road work near the old market this week",
+          "New timings for water supply"
+        ]
+      },
+      {
+        "heading": "Notices",
+        "lines": [
+          "Tender notice: street lighting repair",
+          "Last date to pay the yearly tax",
+          "List of office holidays"
+        ]
+      },
+      {
+        "heading": "Departments",
+        "lines": ["Sanitation", "Water", "Roads", "Streetlights", "Health", "Town planning"]
+      },
+      {
+        "heading": "Photos",
+        "lines": ["Photo: the city garden", "Photo: the ward office"]
+      }
+    ]
+  },
+  "bot": {
+    "steps": [
+      { "from": "you", "text": "Hi" },
+      { "from": "bot", "text": "Welcome to the city helpline.\nChoose an option:\n1. Services\n2. Complaint or suggestion\n3. Contact" },
+      { "from": "you", "text": "2" },
+      { "from": "bot", "text": "Choose one:\n1. Municipal complaint\n2. Suggestion" },
+      { "from": "you", "text": "1" },
+      { "from": "bot", "text": "Please share your location." },
+      { "from": "you", "text": "Location shared" },
+      { "from": "bot", "text": "Now type your complaint." },
+      { "from": "you", "text": "Garbage is overflowing near the market" },
+      { "from": "bot", "text": "Thank you. Your complaint has been noted." }
+    ]
+  },
+  "bold": ["Explore a city that listens, acts and learns", "in a cool way."],
+  "captions": [
+    "Walk Rajwada in 3D. Ask it anything.",
+    "Speak, snap, and it is on the live map.",
+    "One report finds the right agents.",
+    "Agents act, and your report is fixed. Simulated crews.",
+    "The city learns. A real model, trained on simulated data."
+  ],
+  "labels": {
+    "portal": "A generic city portal, redrawn in our own words",
+    "bot": "A helpline bot's menu flow, redrawn in our own words"
+  }
+}
