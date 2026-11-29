@@ -150,6 +150,7 @@ export default function RajwadaScene({ embedded, onMission, room }: RajwadaScene
   const [storyLang, setStoryLang] = useState<'en' | 'hi'>('en')
   const [voiceMissing, setVoiceMissing] = useState<Record<string, boolean>>({})
   const [talkIdx, setTalkIdx] = useState(0)
+  const [reelAsk, setReelAsk] = useState<string>()
   const audio = useRef<HTMLAudioElement>(undefined)
   const timers = useRef<{ at: number; fn: () => void }[]>([])
   const now = useRef(0)
@@ -370,7 +371,15 @@ export default function RajwadaScene({ embedded, onMission, room }: RajwadaScene
     talked.current = true
     after(0.4, () => {
       openPanel('talk')
-      after(3.8, () => { closePanel(); after(0.5, () => world.current?.walkToSpot('marker')) })
+      // B9: then the hero's phone, one tapped question, and on to the marker
+      after(3.8, () => {
+        closePanel()
+        after(0.6, () => {
+          openPanel('guide')
+          after(1.0, () => setReelAsk('q-history'))
+          after(5.2, () => { setReelAsk(undefined); closePanel(); after(0.5, () => world.current?.walkToSpot('marker')) })
+        })
+      })
     })
   }, [reel, near, panel, after, openPanel, closePanel])
   useEffect(() => {
@@ -424,7 +433,7 @@ export default function RajwadaScene({ embedded, onMission, room }: RajwadaScene
         </button>
       )}
 
-      {panel === 'guide' && <GuidePhone room={guideRoom} onClose={closePanel} onAsk={() => world.current?.guideAsk()} />}
+      {panel === 'guide' && <GuidePhone room={guideRoom} onClose={closePanel} onAsk={() => world.current?.guideAsk()} tapNow={reelAsk} quiet={reel} />}
 
       {ready && near && !panel && !card && (
         <button className="rz-prompt" onClick={() => { if (!active) play(); openPanel(near === 'stall' ? 'talk' : 'story') }}>

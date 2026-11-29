@@ -9,10 +9,12 @@ scene on a running dev server or preview (plain Vite is enough: `cd web && npx v
     uv run scripts/scene/record_loop.py loop  --base http://127.0.0.1:5199 --out web/public/3d/story-loop.mp4
     uv run scripts/scene/record_loop.py fps   --base http://127.0.0.1:5199
 
-shots  1440x900: the arrival, the stall panel (offer locked), the offer unlocked, Rajwada's story, the mission card.
-loop   720x900 (4:5, for a phone), 24 fps, the scene's reel (?reel=1): the auto drops the hero off, he walks to the stall,
-       the owner talks (menu and offer), he walks into the yellow marker, the title card. H.264, muted, +faststart,
-       with a fade in and out so it loops; the poster (story-loop.jpg) is a frame at the stall.
+shots  1440x900: the arrival, the stall panel, Rajwada's story, the mission card.
+guide  1440x900 (B9): the arrival with the palace in frame, the default camera, the hero's phone and a tapped question.
+loop   720x900 (4:5, for a phone), 24 fps, the scene's reel (?reel=1): Rajwada as the auto drops the hero off, he walks
+       to the stall, the owner talks (menu and offer), he lifts his phone and asks Saathi about the history (B9), he
+       walks into the yellow marker, the title card. H.264, muted, +faststart, with a fade in and out so it loops; the
+       poster (story-loop.jpg) is the palace, 2 s into the arrival.
 fps    1440x900, real time on the GPU: requestAnimationFrame over 2 x 5 s (standing, walking), and the draw calls.
 
 Frames are stepped on the scene's own clock (/explore?capture=1: RajwadaWorld.advance(1/fps)), and the page's CSS
@@ -185,8 +187,8 @@ async def loop(base: str, out: Path, fps: int, crf: int) -> None:
                 enc.stdin.write(f)
                 n += 1
             walk = []
-            if st.get("panel") == "talk" and poster is None:
-                poster = n + int(fps * 1.4)
+            if poster is None:  # B9: the poster is Rajwada itself, 2 s into the arrival
+                poster = int(fps * 2.0)
             if poster == n:
                 (out.parent / "story-loop.jpg").write_bytes(await s.png("jpeg"))
             if await page.evaluate("window.__rajwada.reelDone"):

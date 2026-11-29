@@ -61,7 +61,7 @@
 .rz-ask-ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 800 15px/1 var(--font-display); letter-spacing: 0; }
 .rajwada-scene.full .rz-ask { right: 24px; bottom: 24px; }
 .rajwada-scene.reel .rz-ask { display: none; }
-.rajwada-scene.reel .gp { top: auto; left: 16px; right: 16px; bottom: 16px; width: auto; height: 62%; }
+.rajwada-scene.reel .gp, .rajwada-scene.full.reel .gp { top: auto; left: 16px; right: 16px; bottom: 16px; width: auto; height: 64%; max-height: none; }
 
 /* panels: the owner's talk and Rajwada's story */
 .rz-panel {

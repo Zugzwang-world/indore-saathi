@@ -27,7 +27,14 @@ const clips = new Map<string, string>() // question id + lang → the voice clip
 let seq = 0
 const mid = () => `g${++seq}`
 
-export function GuidePhone({ room, onClose, onAsk }: { room: string; onClose: () => void; onAsk?: () => void }) {
+export function GuidePhone({ room, onClose, onAsk, tapNow, quiet }: {
+  room: string
+  onClose: () => void
+  onAsk?: () => void
+  /** The recorder's reel taps this question (no network: its stored answer shows, no voice). */
+  tapNow?: string
+  quiet?: boolean
+}) {
   const [lang, setLang] = useState<'en' | 'hi'>('en')
   const [msgs, setMsgs] = useState<Msg[]>(() => [{ id: 'hello', from: 'saathi', lang: 'en', text: 'Namaste! Ask me anything about Rajwada.' }])
   const [text, setText] = useState('')
@@ -39,14 +46,14 @@ export function GuidePhone({ room, onClose, onAsk }: { room: string; onClose: ()
   const recorder = useRef<{ rec: MediaRecorder; stream: MediaStream; chunks: Blob[]; timer: number } | null>(null)
   const ctl = useRef<AbortController | null>(null)
   const voiceRef = useRef(voiceOn)
-  voiceRef.current = voiceOn
+  voiceRef.current = voiceOn && !quiet
 
-  useEffect(() => { input.current?.focus({ preventScroll: true }) }, [])
+  useEffect(() => { if (!quiet) input.current?.focus({ preventScroll: true }) }, [quiet])
   useEffect(() => { const el = log.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }) }, [msgs])
   // Leaving the phone: the voice stops, a recording is dropped, a pending answer is cancelled.
   useEffect(() => () => { stopAll(); ctl.current?.abort(); stopRec(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // Warm the function (and the spend cache) while the visitor reads the questions.
-  useEffect(() => { fetch('/api/guide', { method: 'GET' }).catch(() => {}) }, [])
+  useEffect(() => { if (!quiet) fetch('/api/guide', { method: 'GET' }).catch(() => {}) }, [quiet])
 
   const patch = (id: string, p: Partial<Msg>) => setMsgs((m) => m.map((x) => (x.id === id ? { ...x, ...p } : x)))
 
@@ -152,6 +159,11 @@ export function GuidePhone({ room, onClose, onAsk }: { room: string; onClose: ()
     r.start()
     setRec({ t0, secs: 0 })
   }
+
+  useEffect(() => {
+    const q = tapNow ? GUIDE.questions.find((x) => x.id === tapNow) : undefined
+    if (q) tap(q)
+  }, [tapNow]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const busy = msgs.some((m) => m.wait)
   return (
