@@ -164,7 +164,7 @@ export function LearnedCard(props: { learned?: LearnedDelta }) {
       <Delta label={`Chance of a ${what} report at ${l.place_name}${band ? `, ${bandWords(band)}` : ''}`} before={pct(l.before.p_any)} after={pct(l.after.p_any)} up={l.after.p_any >= l.before.p_any} />
       <Delta label="Reports expected tonight" before={num(l.before.expected)} after={num(l.after.expected)} up={l.after.expected >= l.before.expected} />
       {l.ttf_before_h !== null && (
-        <Delta label={`Time to fix ${what} in the ${l.area}`} before={hrs(l.ttf_before_h)} after={hrs(l.ttf_after_h)} up={(l.ttf_after_h ?? 0) > (l.ttf_before_h ?? 0) ? true : (l.ttf_after_h ?? 0) < (l.ttf_before_h ?? 0) ? false : undefined} />
+        <Delta label={`Time to fix ${what} in the ${l.area}${l.ttf_after_h === l.ttf_before_h ? ' (moves once your issue is fixed)' : ''}`} before={hrs(l.ttf_before_h)} after={hrs(l.ttf_after_h)} up={(l.ttf_after_h ?? 0) > (l.ttf_before_h ?? 0) ? true : (l.ttf_after_h ?? 0) < (l.ttf_before_h ?? 0) ? false : undefined} />
       )}
       <p className="md-note">Your reports and fixes are counted on top of the history, live.</p>
     </section>
