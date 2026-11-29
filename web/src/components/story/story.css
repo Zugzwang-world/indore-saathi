@@ -77,6 +77,7 @@
 .s-graphic figure, .s-hood figure, .s-hero figure { margin: 0; }
 .s-actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .s-do-btn { gap: 9px; }
+.s-do-btn.running:disabled { opacity: 1; box-shadow: 0 0 0 4px var(--accent-soft); }
 .s-do-btn.done { background: transparent; color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); box-shadow: none; opacity: 1; }
 .s-live { min-width: 0; }
 .s-panel-wait { display: grid; place-items: center; border-radius: var(--radius-card); background: color-mix(in srgb, var(--surface) 60%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
@@ -240,8 +241,11 @@
 
 .s-loop { display: grid; gap: 14px; }
 .s-loop-box { position: relative; aspect-ratio: 16 / 10; border-radius: 22px; overflow: hidden; background: var(--bezel); box-shadow: inset 0 0 0 1px var(--line); }
-.s-loop-still { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; }
-.s-loop-still .pl-legend, .s-loop-still figcaption { display: none; }
+.s-loop-still {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; color: var(--accent2);
+  background: radial-gradient(70% 80% at 50% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--haze) 40%, var(--bezel)), var(--bezel));
+  font: 800 15px/1 var(--font-display);
+}
 .s-loop-poster, .s-loop-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .honest-tag.over { position: absolute; left: 10px; bottom: 10px; background: color-mix(in srgb, var(--bezel) 78%, transparent); }
 .s-mission { width: 100%; }

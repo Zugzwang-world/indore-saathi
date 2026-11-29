@@ -148,7 +148,7 @@ export function RajwadaPlan({ reached }: { reached?: boolean }) {
 
 // ---- Chapter 3: the report's path, lit live by your own turn's steps ----
 
-export interface PathLive { steps: { step: string; ms: number }[]; pinned: boolean; photo?: 'yes' | 'no' | 'unsure'; voice: boolean }
+export interface PathLive { steps: { step: string; ms: number }[]; pinned: boolean; photo?: 'yes' | 'no' | 'unsure'; voice: boolean; pinMs?: number }
 
 export function ReportPath({ live }: { live?: PathLive }) {
   const has = (s: string) => live?.steps.find((x) => x.step === s)
@@ -161,7 +161,8 @@ export function ReportPath({ live }: { live?: PathLive }) {
     { id: 'understand', glyph: 'spark', label: 'Understand', sub: 'kind, place words', side: 'ai', state: st('understand', started && (!live?.voice || Boolean(has('transcribe')))), metric: ms('understand') },
     { id: 'place', glyph: 'locate', label: 'Place', sub: 'our Indore list', side: 'code', state: st('place'), metric: ms('place') },
     { id: 'merge', glyph: 'merge', label: 'Merge', sub: 'same bins nearby?', side: 'code', state: st('merge'), metric: ms('merge') },
-    { id: 'pin', glyph: 'pin', label: 'Pin', sub: 'on the shared map', side: 'citizen', state: !live ? 'idle' : live.pinned ? 'done' : 'todo', metric: secs('TIME_TO_PIN_MEDIAN_S') && !live?.pinned ? `${secs('TIME_TO_PIN_MEDIAN_S')} median` : undefined },
+    { id: 'pin', glyph: 'pin', label: 'Pin', sub: live?.pinned && live.pinMs ? 'yours, on the shared map' : 'on the shared map', side: 'citizen', state: !live ? 'idle' : live.pinned ? 'done' : 'todo',
+      metric: live?.pinned && live.pinMs ? `${(live.pinMs / 1000).toFixed(1)} s` : secs('TIME_TO_PIN_MEDIAN_S') ? `${secs('TIME_TO_PIN_MEDIAN_S')} median` : undefined },
   ]
   const photo = live?.photo
   return (

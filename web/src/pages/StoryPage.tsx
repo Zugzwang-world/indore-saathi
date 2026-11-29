@@ -118,6 +118,8 @@ export default function StoryPage() {
     mount(k)
     const el = document.getElementById(`ch-${k}`)
     el?.scrollIntoView({ behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto', block: 'start' })
+    // Panels above may still be loading and push the chapter down while the page scrolls: land on it once settled.
+    setTimeout(() => { if (el && Math.abs(el.getBoundingClientRect().top) > 24) el.scrollIntoView({ behavior: 'auto', block: 'start' }) }, 900)
   }, [mount])
   // ?chapter=N: jump there once the page has its layout (and again after the first lazy panels settle).
   useEffect(() => {
@@ -167,7 +169,7 @@ export default function StoryPage() {
   const [issueOpen, setIssueOpen] = useState<string | null>(null)
   const reportPath: PathLive | undefined = pathLive ?? (st.report ? {
     steps: (st.report.steps ?? []).map((s) => ({ step: s.step, ms: s.ms })), pinned: true, voice: Boolean(st.report.steps?.some((s) => s.step === 'transcribe')),
-    photo: st.report.photo?.matches as PathLive['photo'],
+    photo: st.report.photo?.matches as PathLive['photo'], pinMs: st.report.to_pin_ms,
   } : undefined)
 
   const sendTurn = useCallback((input: TurnInput, onEvent: (e: TurnEvent, source: Source) => void, signal?: AbortSignal) => {
@@ -184,7 +186,7 @@ export default function StoryPage() {
         setPathLive((p) => (p ? { ...p, voice: true } : p))
         break
       case 'pin':
-        setPathLive((p) => (p ? { ...p, pinned: true } : p))
+        setPathLive((p) => (p ? { ...p, pinned: true, pinMs: e.ms } : p))
         setSt((s) => {
           const cur = s.report
           // Your report is the first pin you make (a garbage pin wins over another kind).
@@ -442,6 +444,12 @@ export default function StoryPage() {
     // The pin closes on the server's close action; wait for the map (on sample data the close is here).
     await waitFor(() => Boolean(stRef.current.closed) || !alive(id), 20_000, 500)
     void refreshPoints()
+    if (!stRef.current.closed && alive(id)) {
+      const v = ourTask(opsRef.current, pinRef.current?.id, isMock())?.verify
+      note(5, { tone: 'error', text: v && v.result !== 'fixed'
+        ? `The photo check did not accept the cleared photo: ${v.reason} Send the cleared sample again.`
+        : 'The pin has not closed yet. Send the cleared sample again, or wait a moment.' })
+    }
     return Boolean(stRef.current.closed) && alive(id)
   }
 
@@ -558,7 +566,7 @@ export default function StoryPage() {
     },
     {
       id: 'verify', title: 'The cleared photo is verified; the pin closes.', done: verified,
-      detail: <>{rejectMsg?.verdict && <p className="os-bad"><b>Turned down:</b> {rejectMsg.verdict.reason}</p>}<p>Now the cleared sample, from the same spot.</p></>,
+      detail: <>{rejectMsg?.verdict && <p className="os-bad"><b>Not accepted:</b> {rejectMsg.verdict.reason}</p>}<p>Now the cleared sample, from the same spot.</p></>,
       action: <button type="button" className="btn ghost" onClick={() => void crew('done', 'cleared')} disabled={opsBusy}>Send the cleared sample</button>,
     },
     {
@@ -588,7 +596,7 @@ export default function StoryPage() {
 
   // ---- The chapters ----
   const doBtn = (n: number, label = 'Do it for me') => (
-    <button type="button" className="btn primary s-do-btn" onClick={() => void runChapter(n)} disabled={running !== null || setup === 'busy'}>
+    <button type="button" className={`btn primary s-do-btn${running === n ? ' running' : ''}`} onClick={() => void runChapter(n)} disabled={running !== null || setup === 'busy'}>
       <G name="spark" size={18} />{running === n ? 'Doing it for you…' : label}
     </button>
   )

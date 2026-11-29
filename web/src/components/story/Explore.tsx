@@ -5,7 +5,6 @@ import { lazy, Suspense, useState } from 'react'
 import type { MissionDetail } from '../../../shared/types'
 import { OFFER_UNLOCK_POINTS, STORY_PLACE_ID, STORY_PLACE_LABEL } from '../../../shared/types'
 import { StallCard } from './Stall'
-import { RajwadaPlan } from './graphics'
 import { G } from './glyphs'
 
 const RajwadaScene = lazy(() => import('../../explore/RajwadaScene'))
@@ -47,8 +46,8 @@ function PhoneLoop({ live, points, onMission }: { live: boolean; points?: number
   return (
     <div className="s-loop">
       <div className="s-loop-box">
-        {/* A drawn still underneath: it shows until (or unless) the poster and the loop load. */}
-        <div className="s-loop-still" aria-hidden="true"><RajwadaPlan /></div>
+        {/* A quiet still underneath: it shows until (or unless) the poster and the loop load. */}
+        <div className="s-loop-still" aria-hidden="true"><G name="palace" size={56} stroke={1.3} /><span>Rajwada at night</span></div>
         {poster && <img className="s-loop-poster" src="/3d/story-loop.jpg" alt="" onError={() => setPoster(false)} />}
         {live && video && (
           <video className="s-loop-video" src="/3d/story-loop.mp4" poster={poster ? '/3d/story-loop.jpg' : undefined}
