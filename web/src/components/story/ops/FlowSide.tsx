@@ -28,11 +28,14 @@ export function FlowSide({ room, ops, ourPinId, fixedMsg, onSayApprove, sayBusy,
   const task = flowTask(id, ops, ourPinId, run?.task_id)
   // Ticks from this page's runs, and from the room's state (a reload, or a step done by hand).
   const ticks = new Set([...(run?.ticks ?? []), ...(running || run ? [] : derivedTicks(id, task))])
-  const items = flowChecks(f)
+  // The story's own flow speaks of your report only when the room has your pin (else it makes a sample report).
+  const mine = id === 'sanitation' && Boolean(ourPinId || run?.fixed?.own)
+  const items = flowChecks(f).map((c) => (id !== 'sanitation' || mine ? c
+    : c.id === 'report' ? { ...c, en: 'A report comes in' } : c.id === 'fixed' ? { ...c, en: 'Fixed, in the reporter’s chat' } : c))
   const now = running ? items.find((c) => !ticks.has(c.id))?.id : undefined
   const agents = [f.agent, ...(f.with ?? [])]
   const own = id === 'sanitation'
-  const fixed = own && fixedMsg ? { text: fixedMsg.text, image: fixedMsg.image_url, own: true } : run?.fixed
+  const fixed = mine && fixedMsg ? { text: fixedMsg.text, image: fixedMsg.image_url, own: true } : run?.fixed
   const doneAll = items.every((c) => ticks.has(c.id))
 
   return (
@@ -89,7 +92,7 @@ export function FlowSide({ room, ops, ourPinId, fixedMsg, onSayApprove, sayBusy,
       )}
       {fixed && (
         <figure className="fs-chat ok">
-          <p className="fs-chat-head"><G name="fixed" size={18} /><b>{own ? 'Fixed, in your chat' : 'Fixed, in the reporter’s chat'}</b>{!own && <span>simulated</span>}</p>
+          <p className="fs-chat-head"><G name="fixed" size={18} /><b>{fixed.own ? 'Fixed, in your chat' : 'Fixed, in the reporter’s chat'}</b>{!fixed.own && <span>simulated</span>}</p>
           <div className="fs-bubble">
             {fixed.image && <img src={fixed.image} alt="The crew's checked photo (a sample photo)" loading="lazy" />}
             <p>{fixed.text ?? 'Fixed: verified by photo check'}</p>

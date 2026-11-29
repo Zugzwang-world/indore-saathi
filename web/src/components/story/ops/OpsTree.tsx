@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { ActivityDetail, AgentId, OpsStateResponse, Task } from '../../../../shared/types'
 import { AGENT_IDS } from '../../../../shared/types'
 import { onActivity } from '../../../lib/activity'
-import { AGENT_BY_ID, CHIEF } from '../../../lib/ops'
+import { AGENT_BY_ID, CHIEF, FLOWS } from '../../../lib/ops'
 import './tree.css'
 
 type Kind = 'top' | 'chief' | 'agent' | 'crew'
@@ -25,6 +25,7 @@ const GLYPH = {
   model: 'M2.4 13.4h11.2M3.8 10.8l3-3.4 2.4 1.9 3.6-4.6',
 }
 const LIVE: Task['status'][] = ['dispatched', 'acknowledged', 'done']
+const ACK_CLOSES = new Set(FLOWS.filter((f) => f.close === 'ack').map((f) => f.close_note_en))
 
 function layout(W: number) {
   const cols = W >= 430 ? 8 : 4
@@ -121,11 +122,13 @@ export default function OpsTree({ ops }: { ops: OpsStateResponse | null }) {
   const fx = useRef<SVGGElement>(null)
   const [caption, setCaption] = useState<{ label: string; color: string; n: number } | null>(null)
 
-  // Agents with a live task keep a slow ring; their crew lead is out.
+  // Agents with a live task keep a slow ring; their crew lead is out. A task a flow closed on the crew's word (traffic,
+  // event operations) stays `acknowledged` but is over.
   const busy = useMemo(() => {
     const s = new Set<string>()
     for (const t of ops?.tasks ?? []) {
       if (!LIVE.includes(t.status)) continue
+      if (t.notes.some((n) => ACK_CLOSES.has(n.text))) continue
       for (const a of [t.agent, ...(t.with ?? [])]) { s.add(a); s.add(`crew:${a}:1`) }
     }
     return s
