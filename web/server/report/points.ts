@@ -33,7 +33,9 @@ export interface Award { user: string; delta: number; points: number; reason: Po
 
 /** Give one award, once per (pin, reason). Returns null when it was given before or the user is not a citizen device
  *  (seeded reports, a malformed id). Never throws: a failed award is logged and skipped. */
-export async function award(room: string, user: string, reason: PointsReason, pinId: string, lang?: Lang): Promise<Award | null> {
+/** `thread: false` leaves the notice to the caller (a turn writes its own citizen's notice after the turn's messages,
+ *  so it sorts after the reply in the thread). */
+export async function award(room: string, user: string, reason: PointsReason, pinId: string, lang?: Lang, o: { thread?: boolean } = {}): Promise<Award | null> {
   if (!USER_RE.test(user)) return null
   try {
     const at = new Date().toISOString()
@@ -51,7 +53,7 @@ export async function award(room: string, user: string, reason: PointsReason, pi
     }
     if (!row) return null
     const message: ChatMessage = { id: newId('m'), at, from: 'saathi', text: pointsLine(reason, lang), lang: lang ?? 'en', kind: 'notice', pin_id: pinId }
-    await appendThread(room, user, [message]).catch((e) => console.error(`[points] thread: ${errText(e)}`))
+    if (o.thread !== false) await appendThread(room, user, [message]).catch((e) => console.error(`[points] thread: ${errText(e)}`))
     return { user, delta, points: row.points, reason, pin_id: pinId, message }
   } catch (e) {
     console.error(`[points] ${reason} for ${pinId}: ${errText(e)}`)

@@ -87,7 +87,7 @@ export function buildSeed(room: string, now = new Date()): { rows: { room: strin
     let pin: Pin
     if (m) {
       // B8: each seeded report is its own simulated reporter, so a seeded pin of 2 or more is verified by reporters.
-      pin = addReporter(joinPin(m.pin, report), reporterKey('seed', s.id), s.at)
+      pin = addReporter(joinPin(m.pin, report), reporterKey('seed', s.id), s.at, s.id)
       pins[pins.indexOf(m.pin)] = pin
     } else {
       pin = {
@@ -106,7 +106,7 @@ export function buildSeed(room: string, now = new Date()): { rows: { room: strin
         report_ids: [s.id],
         has_close_photo: false,
       }
-      pin = addReporter(pin, reporterKey('seed', s.id), s.at)
+      pin = addReporter(pin, reporterKey('seed', s.id), s.at, s.id)
       if (place) {
         pin.place_id = place.id
         pin.area = place.area

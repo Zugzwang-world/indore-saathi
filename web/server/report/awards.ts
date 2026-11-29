@@ -21,7 +21,8 @@ async function liveReporters(room: string, pin: StoredPin): Promise<Map<string, 
 
 const given = (a: (Award | null)[]) => a.filter((x): x is Award => !!x)
 
-/** Points after a report joined a pin or a photo was checked. `actor` is the turn's citizen (the one who joined). */
+/** Points after a report joined a pin or a photo was checked. `actor` is the turn's citizen (the one who joined): the
+ *  turn writes the actor's notices itself, after its own messages; everyone else's go to their threads here. */
 export async function awardsForChange(
   room: string,
   before: StoredPin | null,
@@ -34,11 +35,11 @@ export async function awardsForChange(
   if (!justVerified && !confirm) return []
   const who = await liveReporters(room, after)
   const out: Promise<Award | null>[] = []
-  if (confirm && actor) out.push(award(room, actor.user, 'confirm', after.id, who.get(actor.user)))
+  if (confirm && actor) out.push(award(room, actor.user, 'confirm', after.id, who.get(actor.user), { thread: false }))
   if (justVerified) {
     for (const [user, lang] of who) {
       if (cause === 'join' && actor && user === actor.user) continue
-      out.push(award(room, user, 'verified', after.id, lang))
+      out.push(award(room, user, 'verified', after.id, lang, { thread: user !== actor?.user }))
     }
   }
   return given(await Promise.all(out))

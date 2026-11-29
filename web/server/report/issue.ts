@@ -3,7 +3,7 @@
 // rule, photoIsPublic; the close photo last) and the timeline reported → confirmed → assigned → on the way → done →
 // verified → Fixed, read from the pin, its tasks and its close. Emergency pins are officials-only: not found here.
 import { ISSUE_STAGES, photoIsPublic, type IssuePhoto, type IssueResponse, type IssueStage, type IssueStep, type Report, type Task } from '../../shared/types.js'
-import { peopleOf, toPublic, type StoredPin } from '../merge.js'
+import { peopleOf, toPublic, withLegacyVerified, type StoredPin } from '../merge.js'
 import { closePhotoPath, CREW_VERIFIED_NOTE } from '../officials/actions.js'
 import { getMany, getState, listPrefix } from '../sharedState.js'
 import { readChat } from './chat.js'
@@ -49,7 +49,8 @@ export function timelineOf(pin: StoredPin, task: Task | undefined): IssueStep[] 
 }
 
 export async function buildIssue(room: string, pinId: string): Promise<IssueResponse | null> {
-  const pin = (await getState(room, `pin:${pinId}`)) as StoredPin | undefined
+  const stored = (await getState(room, `pin:${pinId}`)) as StoredPin | undefined
+  const pin = stored && withLegacyVerified(stored)
   if (!pin || pin.kind === 'emergency') return null
   const [reportRows, taskRows, chat] = await Promise.all([getMany(room, pin.report_ids.map((id) => `report:${id}`)), listPrefix(room, 'task:'), readChat(room, pin.id)])
   const reports = [...reportRows.values()] as Report[]
