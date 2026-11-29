@@ -443,11 +443,11 @@
 .hl-arrow::after { content: ''; position: absolute; right: 2px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--line-strong); border-right: 0; }
 .hl-track.back .hl-arrow::after { right: auto; left: 2px; border-left: 0; border-right: 7px solid var(--line-strong); }
 .hl-turn { justify-self: end; width: calc((100% - 64px) / 4.6 / 2); height: 28px; border-right: 2px solid var(--line-strong); margin-right: calc((100% - 64px) / 4.6 / 2); }
-.hl-numbers { margin: 22px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.hl-numbers { margin: 22px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(134px, 1fr)); gap: 10px; }
 .hl-numbers div { display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--surface) 70%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
 .hl-numbers dt { order: 2; font: 600 12.5px/1.3 var(--font-text); color: var(--muted); }
 .hl-numbers dd { order: 1; margin: 0; font: 900 24px/1 var(--font-display); font-variant-numeric: tabular-nums; }
-.hl-numbers dd small { font: 700 12px/1 var(--font-text); color: var(--muted); margin-left: 6px; }
+.hl-numbers dd small { display: block; margin-top: 6px; font: 700 12px/1.25 var(--font-text); color: var(--muted); }
 .hl-numbers div.model dd { color: var(--s-model); }
 .s-end { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px 26px; }
 

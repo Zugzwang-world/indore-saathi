@@ -248,12 +248,12 @@ export function CityFlow({ states }: { states: Record<'chief' | 'agent' | 'crew'
 
 // ---- Chapter 6: the learning loop ----
 
-export function LearnFlow({ states, n }: { states: Record<'history' | 'issue' | 'risk' | 'decide' | 'tasks', NodeState>; n: { decisions?: number; approved?: number; days?: number } }) {
+export function LearnFlow({ states, n }: { states: Record<'history' | 'issue' | 'risk' | 'decide' | 'tasks', NodeState>; n: { decisions?: number; approved?: number } }) {
   const nodes: FlowNode[] = [
-    { id: 'history', glyph: 'history', label: 'History', sub: n.days ? `${n.days} days, simulated` : 'simulated', side: 'model', state: states.history },
+    { id: 'history', glyph: 'history', label: 'History', sub: NUM.MODEL_HISTORY_DAYS ? `${NUM.MODEL_HISTORY_DAYS} days, simulated` : 'simulated', side: 'model', state: states.history },
     { id: 'issue', glyph: 'pin', label: 'Your issue', sub: 'counted in at once', side: 'citizen', state: states.issue },
-    { id: 'risk', glyph: 'moon', label: 'Tonight’s risk', sub: 'by place and hour', side: 'model', state: states.risk },
-    { id: 'decide', glyph: 'cards', label: 'Decisions', sub: n.decisions ? `${n.decisions} cards, each with its because` : 'each with its because', side: 'model', state: states.decide },
+    { id: 'risk', glyph: 'moon', label: 'Tonight’s risk', sub: 'the top risks, by place and hour', side: 'model', state: states.risk },
+    { id: 'decide', glyph: 'cards', label: 'Decisions', sub: n.decisions ? `tonight’s ${n.decisions} chosen actions, each with its because` : 'tonight’s chosen actions, each with its because', side: 'model', state: states.decide },
     { id: 'tasks', glyph: 'task', label: 'City Ops tasks', sub: n.approved ? `${n.approved} approved` : 'when you approve', side: 'city', state: states.tasks },
   ]
   return (
@@ -297,8 +297,13 @@ export function LearnedBars({ learned }: { learned: LearnedDelta }) {
 
 // ---- Under the hood: the whole loop, AI and code, with the measured numbers ----
 
-export function HoodLoop({ backtest }: { backtest?: { hits_model: number; hits_baseline: number; of: number; skill_pct?: number } }) {
+export function HoodLoop({ backtest: live }: { backtest?: { hits_model: number; hits_baseline: number; of: number; skill_pct?: number } }) {
   const n = (k: string) => NUM[k]
+  // The backtest from the live forecast, else numbers.json's MODEL_* keys (the same file, written by the backtest).
+  const num = (k: string) => (NUM[k] !== undefined ? Number(NUM[k]) : undefined)
+  const backtest = live ?? (num('MODEL_TOP10_HITS_N') !== undefined && num('MODEL_TOP10_HITS_M') && num('MODEL_BASELINE_HITS_N') !== undefined
+    ? { hits_model: num('MODEL_TOP10_HITS_N')!, of: num('MODEL_TOP10_HITS_M')!, hits_baseline: num('MODEL_BASELINE_HITS_N')!, skill_pct: num('MODEL_SKILL_PCT') }
+    : undefined)
   return (
     <figure className="sg-hood" aria-label="How Indore Saathi is built, as one loop">
       <div className="hl-track">
@@ -354,8 +359,8 @@ export function HoodLoop({ backtest }: { backtest?: { hits_model: number; hits_b
         {n('PLACE_RIGHT_N') && n('PLACE_N') && <div><dt>placed right</dt><dd>{n('PLACE_RIGHT_N')} of {n('PLACE_N')}</dd></div>}
         {n('MERGE_RIGHT_N') && n('MERGE_N') && <div><dt>merged right</dt><dd>{n('MERGE_RIGHT_N')} of {n('MERGE_N')}</dd></div>}
         {n('COST_PER_REPORT_USD') && <div><dt>per report</dt><dd>{n('COST_PER_REPORT_USD')} USD</dd></div>}
-        {backtest && <div className="model"><dt>model’s top slots that came true, simulated</dt><dd>{backtest.hits_model} of {backtest.of}<small>baseline {backtest.hits_baseline}</small></dd></div>}
-        {backtest?.skill_pct !== undefined && <div className="model"><dt>skill over the city-wide rate, simulated</dt><dd>{Math.round(backtest.skill_pct)}%</dd></div>}
+        {backtest && <div className="model"><dt>top{n('MODEL_TOP_K') ? `-${n('MODEL_TOP_K')}` : ''} risk slots a night that had a report{n('MODEL_TEST_NIGHTS') ? `, over ${n('MODEL_TEST_NIGHTS')} nights` : ''}, simulated</dt><dd>{backtest.hits_model} of {backtest.of}<small>same slot last week: {backtest.hits_baseline}</small></dd></div>}
+        {backtest?.skill_pct !== undefined && <div className="model"><dt>forecast skill over the city-wide rate, simulated</dt><dd>{Math.round(backtest.skill_pct * 10) / 10}%</dd></div>}
       </dl>
       <p className="sg-note">
         Measured{NUM.BENCH_DATE ? ` on ${NUM.BENCH_DATE}` : ''}{NUM.BENCH_N ? ` over ${NUM.BENCH_N} test voice notes` : ''}; the voices and the transcriber are the same vendor, so transcription is a best case.
