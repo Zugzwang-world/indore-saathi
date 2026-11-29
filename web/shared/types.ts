@@ -801,7 +801,16 @@ export interface FlowFixture {
   /** The report that opens the flow (the sanitation flow uses the visitor's own Rajwada pin when the room has one). */
   report: { text: string; lang: Lang; kind: Kind; signals: Signal[] }
   /** The simulated crew's lines, in order. */
-  crew_lines: { step: 'ack' | 'note' | 'done' | 'visit'; text: string; lang: Lang; crew?: 1 | 2 | 3 }[]
+  crew_lines: {
+    step: 'ack' | 'note' | 'done' | 'visit'
+    text: string
+    lang: Lang
+    crew?: 1 | 2 | 3
+    /** Whose crew speaks in a joint flow (Streetlights' lamp lines in women_safety); else the flow's agent. */
+    agent?: AgentId
+    /** Which sample photo a `done` line sends (sanitation sends `rejected`, then `verified`). */
+    photo?: 'rejected' | 'verified'
+  }[]
   /** Sample photos under /samples/ (no people, no text, no brands), labelled "sample photo" wherever shown. */
   photos?: { rejected?: string; verified?: string; before?: string; after?: string }
   close: FlowClose
