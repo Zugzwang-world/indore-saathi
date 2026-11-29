@@ -1,46 +1,56 @@
-// Chapter 6's live panel: "Tonight in central Indore" from GET /api/model/forecast (the MODEL lane's model, code, no AI):
-// the risk layer on the map, the three decision cards (Approve creates tasks in City Ops), "Updated from your issue",
-// time to fix by area and the backtest. Everything here is from the forecast response, labelled simulated.
-import type { DecideResponse, ForecastResponse, PublicPin } from '../../../shared/types'
+// Chapter 6, the city learns (B9 LEARN; docs/briefs/B9-final-build.md, chapter 6; docs/story/MODEL-SPEC.md, section
+// 10). A technical deck in plates: "Updated from your issue" live beside the headline, then how the model is wired,
+// how it learns, day 1 against day 90, each agent's scorecard, the chief's replay, the architecture and the closing.
+// Every number is read from web/content/model/ (eval, cards, decisions) or the live forecast; simulated labels show.
+import type { ReactNode } from 'react'
+import type { DecideResponse, ForecastResponse } from '../../../shared/types'
 import type { Source } from '../../lib/api'
-import { BacktestCard, DecisionCards, LearnedCard, TtfByArea } from '../model'
-import StoryMap from './StoryMap'
+import { FIXTURE, SIM_LABEL } from '../model/files'
+import { ClosingPlate } from './learn/Closing'
+import { CurvePlate } from './learn/Curve'
+import { DayVsPlate } from './learn/DayVs'
+import { LoopPlate } from './learn/Loop'
+import { ReplayPlate } from './learn/Replay'
+import { ScorecardsPlate } from './learn/Scorecards'
+import { StackPlate } from './learn/Stack'
+import { YourIssue } from './learn/YourIssue'
+import './learn/learn.css'
 
-export default function LearnPanel({ room, forecast, source, ourPin, onApproved, error }: {
+export default function LearnPanel(props: {
   room: string
+  head: { num: ReactNode; title: string; line: string }
+  actions?: ReactNode
+  note?: ReactNode
   forecast?: ForecastResponse
   source?: Source
-  ourPin?: PublicPin
-  onApproved: (r: DecideResponse) => void
   error?: string
+  reported: boolean
+  fixed: boolean
+  onReport: () => void
+  onApproved: (r: DecideResponse) => void
 }) {
-  if (!forecast) {
-    return (
-      <div className="s-learn wait-box" role="status">
-        {error ? <p className="s-note error">The forecast did not load ({error}). Do it for me tries again.</p> : <p className="wait">Reading tonight’s forecast</p>}
-      </div>
-    )
-  }
+  const { room, head } = props
   return (
-    <div className="s-learn">
-      <header className="s-learn-head">
-        <h3>{forecast.tonight.label}</h3>
-        <span className="honest-tag">{forecast.label}{source === 'fixture' ? ' (sample data)' : ''}</span>
-      </header>
-      <div className="s-learn-grid">
-        <div className="s-mapbox risk">
-          <StoryMap pins={ourPin ? [ourPin] : []} risk={forecast.slots} wide label="Tonight's risk in central Indore, from the simulated history and this room's reports" />
+    <div className="ln">
+      {FIXTURE && <p className="ln-fixture" role="note">Stand-in numbers: the model lane’s first run has not landed on this build.</p>}
+      <div className="ln-top">
+        <div className="ln-copy">
+          {head.num}
+          <h2 id="ch-6-h">{head.title}</h2>
+          <p className="s-line">{head.line}</p>
+          {props.actions && <div className="s-actions">{props.actions}</div>}
+          {props.note}
+          <p className="ln-truth">{SIM_LABEL}</p>
         </div>
-        <div className="s-cards">
-          {/* `slots` gives each card its chance meter tonight. */}
-          <DecisionCards room={room} decisions={forecast.decisions} onApproved={onApproved} slots={forecast.slots} />
-        </div>
+        <YourIssue room={room} forecast={props.forecast} source={props.source} error={props.error} reported={props.reported} fixed={props.fixed} onReport={props.onReport} onApproved={props.onApproved} />
       </div>
-      <div className="s-learn-row">
-        <div className="s-learned"><LearnedCard learned={forecast.learned} ttf={forecast.ttf} />{!forecast.learned && <p className="s-muted">Report the bins in chapter 3, and this shows how your issue changed tonight’s risk.</p>}</div>
-        <div><TtfByArea rows={forecast.ttf} /></div>
-        <div><BacktestCard backtest={forecast.backtest} /></div>
-      </div>
+      <LoopPlate />
+      <CurvePlate />
+      <DayVsPlate />
+      <ScorecardsPlate />
+      <ReplayPlate />
+      <StackPlate />
+      <ClosingPlate room={room} />
     </div>
   )
 }

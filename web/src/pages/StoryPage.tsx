@@ -325,7 +325,8 @@ export default function StoryPage() {
     try { const r = await getForecast(room); setForecast(r); setFcError(undefined); return r.data } catch (e) { setFcError(errText(e)); return undefined }
   }, [room])
   const near6 = near.has(6)
-  useEffect(() => { if (near6 && setup === 'ok') void loadForecast() }, [near6, setup, st.report?.pin.id, closed, st.decided?.length, loadForecast])
+  // B9: the model reruns on the room, so the forecast reloads as your pin gains reports (chapter 4) and when it closes.
+  useEffect(() => { if (near6 && setup === 'ok') void loadForecast() }, [near6, setup, st.report?.pin.id, ourPin?.count, closed, st.decided?.length, loadForecast])
   const onApproved = useCallback((r: DecideResponse) => {
     setSt((s) => ({ ...s, decided: [...new Set([...(s.decided ?? []), r.decision.id])] }))
     void opsLib().then(({ agentName }) => note(6, { tone: 'info', text: `Approved: ${agentName(r.decision.agent)} has it in City Ops now.` }))
@@ -495,8 +496,10 @@ export default function StoryPage() {
     return Boolean(stRef.current.closed) && alive(id)
   }
 
+  // B9: "Updated from your issue" moves with your report and again with your fix, so chapter 6's Do it for me makes
+  // both (chapter 5's run, which reports first when needed), then approves the card the chief proposes for your place.
   const ensureLearn = async (id: number): Promise<boolean> => {
-    await ensureReport(id)
+    await ensureCityActs(id)
     if (!alive(id)) return false
     mount(6)
     note(6, undefined)
@@ -751,25 +754,21 @@ export default function StoryPage() {
             </Suspense></PanelBoundary>
           ) : wait('tall')} />
 
-        {/* ---- 6 The city learns, then under the hood ---- */}
-        <Chapter n={6} graphic={<><LearnFlow states={learnStates} n={{ decisions: fc?.decisions.length, approved: decidedN }} />{fc?.learned && <LearnedBars learned={fc.learned} />}</>} note={noteLine(6)}
-          actions={doBtn(6, 'Approve one for me')}
-          panel={near.has(6) ? (
-            <PanelBoundary name="learn"><Suspense fallback={wait('tall')}>
-              <LearnPanel room={room} forecast={fc} source={forecast?.source} ourPin={ourPin} onApproved={onApproved} error={fcError} />
-            </Suspense></PanelBoundary>
-          ) : wait('tall')}
-          after={
-            <section className="s-hood" aria-labelledby="hood-h">
-              <h3 id="hood-h">Under the hood</h3>
-              <p className="s-line">One loop: what you say becomes a pin, the city acts on it, and the model learns from both.</p>
-              <HoodLoop backtest={fc?.backtest} />
-              <p className="s-end">
-                <a className="link" href={`/map${room === 'demo' ? '?room=demo' : ''}`}>The live city map</a>
-                <a className="link" href="https://github.com/Zugzwang-world/indore-saathi" target="_blank" rel="noopener">The code on GitHub</a>
-              </p>
-            </section>
-          } />
+        {/* ---- 6 The city learns: the model's deck (B9 LEARN; components/story/LearnPanel.tsx and learn/) ---- */}
+        <section id="ch-6" data-ch="6" className="s-ch s-ch-6" aria-labelledby="ch-6-h">
+          {(() => {
+            const c6 = CHAPTERS[5]
+            const num = <p className="s-num"><span>6</span>{c6.name}</p>
+            const head = <div className="s-copy">{num}<h2 id="ch-6-h">{c6.title}</h2><p className="s-line">{c6.line}</p><div className="s-actions">{doBtn(6)}</div>{noteLine(6)}</div>
+            return near.has(6) ? (
+              <PanelBoundary name="learn"><Suspense fallback={head}>
+                <LearnPanel room={room} head={{ num, title: c6.title, line: c6.line }} actions={doBtn(6)} note={noteLine(6)}
+                  forecast={fc} source={forecast?.source} error={fcError} reported={reported} fixed={closed}
+                  onReport={() => go(3)} onApproved={onApproved} />
+              </Suspense></PanelBoundary>
+            ) : head
+          })()}
+        </section>
       </main>
 
       {auto && running !== null && (
