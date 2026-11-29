@@ -10,6 +10,7 @@ import factsRaw from '../../content/story/facts.json'
 import watchRaw from '../../content/story/watch.json'
 import numbersRaw from '../../content/numbers.json'
 import type { Suggestion } from '../pages/ChatPage'
+import type { DarkRun } from '../components/story/citizen/together'
 
 // ---- Content (the DATA lane fills these files; the page reads them as they are) ----
 
@@ -40,7 +41,7 @@ export const CHAPTERS: Chapter[] = [
   { n: 1, name: 'Land', title: 'Indore’s living map', line: ONE_LINE },
   { n: 2, name: 'Explore', title: 'Explore Rajwada at night', line: 'Walk the square, meet a stall owner, then step into the yellow mission marker.' },
   { n: 3, name: 'Report', title: 'Say it once, in your voice', line: 'In Hindi, Hinglish or English, with a live photo, Saathi sorts it and pins it on the map.' },
-  { n: 4, name: 'Together', title: 'Four reports, one pin', line: 'When others report the same bins, their reports join yours, so the city sees one problem.' },
+  { n: 4, name: 'Together', title: 'From your report to the city’s agents', line: 'Others join it, the city reads what it means, and the right agents take it.' },
   { n: 5, name: 'The city acts', title: 'The city acts on your pin', line: 'Sanitation proposes a crew, you approve, and a photo check closes the pin.' },
   { n: 6, name: 'The city learns', title: 'A city that learns from you', line: 'Your issue updates tonight’s forecast, so crews go out before anyone has to complain.' },
 ]
@@ -78,6 +79,8 @@ export interface StoryState {
   }
   /** Chapter 4: the three Watch notes. */
   watch?: { notes: WatchRun[]; done: boolean }
+  /** B9, chapter 4: the dark-lane report (a simulated neighbour), its pin and its motion cards. */
+  dark?: DarkRun
   /** Chapter 5: the crew's overflowing photo was turned down (seen once, kept across reloads). */
   rejected?: boolean
   /** Chapter 5: the pin closed on the crew's verified photo. */
@@ -97,7 +100,9 @@ export function loadStory(room: string): StoryState {
     const notes = s.watch.notes.map((n): WatchRun => (n.status === 'sending' ? { ...n, status: 'waiting', error: undefined } : n))
     return { notes, done: notes.every(noteLanded) }
   })() : s.watch
-  return { ...FRESH, ...s, watch }
+  // B9: a dark-lane send cut short by a reload is sent again (it joins its own pin if it had landed).
+  const dark = s.dark && s.dark.status === 'sending' && !s.dark.pin ? undefined : s.dark && s.dark.status === 'sending' ? { ...s.dark, status: 'done' as const } : s.dark
+  return { ...FRESH, ...s, watch, dark }
 }
 /** A Watch note that went through the pipeline. Waiting and failed notes are sent again. */
 export const noteSent = (n: WatchRun) => n.status === 'pinned' || n.status === 'done'

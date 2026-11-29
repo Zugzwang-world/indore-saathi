@@ -4,6 +4,8 @@
 // updates (assigned, Fixed) appear in it. It locks once the pin closes. Room key `issuechat:<pin id>` (last 50).
 import type { IssueChatMessage, Pin, Report } from '../../shared/types.js'
 import { understand, ClaudeStepError } from '../claude.js'
+import { routePin } from '../ops/route.js'
+import { agentOf } from '../ops/store.js'
 import { casModify, getMany, getState, insertIfAbsent } from '../sharedState.js'
 import { claudeCost, readSpendCached, SpendLedger, ZERO_SPEND } from '../spend.js'
 import { scrub } from '../text.js'
@@ -25,11 +27,43 @@ export async function appendChat(room: string, pinId: string, msgs: IssueChatMes
   await casModify<IssueChatMessage[]>(room, chatKey(pinId), (cur) => [...(Array.isArray(cur) ? cur : []), ...msgs].slice(-CHAT_MAX))
 }
 
-/** An official's status update in the issue's chat (the assign and close actions call this). Never throws. */
+/** B9: the agent that owns the issue's conversation on the corporation's side (the primary of route()), by name. */
+export function ownerName(pin: Pin): string {
+  try {
+    return agentOf(routePin(pin).primary).name_en
+  } catch {
+    return 'City team'
+  }
+}
+
+/** An official's status update in the issue's chat (the assign and close actions call this), posted as the agent that
+ *  owns the conversation (B9). Never throws. */
 export async function chatStatus(room: string, pinId: string, text: string): Promise<void> {
-  await appendChat(room, pinId, [{ id: newId('m'), at: new Date().toISOString(), from: 'official', text, who: 'City team' }]).catch((e) =>
-    console.error(`[issue chat] status: ${errText(e)}`),
-  )
+  try {
+    const pin = (await getState(room, `pin:${pinId}`)) as Pin | undefined
+    const who = pin ? ownerName(pin) : 'City team'
+    await appendChat(room, pinId, [{ id: newId('m'), at: new Date().toISOString(), from: 'official', text, who }])
+  } catch (e) {
+    console.error(`[issue chat] status: ${errText(e)}`)
+  }
+}
+
+/** B9: the owning agent's first line, once, when the pin is confirmed (a matching photo or a second person): the
+ *  conversation now has an owner on the corporation's side. Code only. Never throws. */
+export async function ownerHello(room: string, pin: Pin): Promise<void> {
+  try {
+    const who = ownerName(pin)
+    const text = `${who} has this issue for the city. Every step shows here, and this conversation closes once it is fixed.`
+    const line: IssueChatMessage = { id: newId('m'), at: new Date().toISOString(), from: 'official', text, who }
+    if (await insertIfAbsent(room, chatKey(pin.id), [line])) return
+    await casModify<IssueChatMessage[]>(room, chatKey(pin.id), (cur) => {
+      const list = Array.isArray(cur) ? cur : []
+      if (list.some((m) => m.from === 'official' && m.who === who && m.text.startsWith(`${who} has this issue`))) return null
+      return [...list, line].slice(-CHAT_MAX)
+    })
+  } catch (e) {
+    console.error(`[issue chat] owner: ${errText(e)}`)
+  }
 }
 
 export type PostOutcome = { ok: true; message: IssueChatMessage; chat: IssueChatMessage[] } | { ok: false; status: number; error: string }

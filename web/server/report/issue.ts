@@ -2,11 +2,14 @@
 // no reporters, no raw text. It shows the public pin, the count of people, the public photos (citizens' by the public
 // rule, photoIsPublic; the close photo last) and the timeline reported → confirmed → assigned → on the way → done →
 // verified → Fixed, read from the pin, its tasks and its close. Emergency pins are officials-only: not found here.
-import { ISSUE_STAGES, photoIsPublic, type IssuePhoto, type IssueResponse, type IssueStage, type IssueStep, type Report, type Task } from '../../shared/types.js'
+// B9: plus the parameter card of its latest live report (`params`) and the agent that owns its conversation (`owner`).
+import { ISSUE_STAGES, photoIsPublic, type CityEvent, type IssuePhoto, type IssueResponse, type IssueStage, type IssueStep, type Report, type Task } from '../../shared/types.js'
 import { peopleOf, toPublic, withLegacyVerified, type StoredPin } from '../merge.js'
 import { closePhotoPath, CREW_VERIFIED_NOTE } from '../officials/actions.js'
+import { routePin } from '../ops/route.js'
 import { getMany, getState, listPrefix } from '../sharedState.js'
 import { readChat } from './chat.js'
+import { buildParams } from './params.js'
 
 const hhmm = (iso: string) =>
   new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(new Date(iso))
@@ -52,8 +55,17 @@ export async function buildIssue(room: string, pinId: string): Promise<IssueResp
   const stored = (await getState(room, `pin:${pinId}`)) as StoredPin | undefined
   const pin = stored && withLegacyVerified(stored)
   if (!pin || pin.kind === 'emergency') return null
-  const [reportRows, taskRows, chat] = await Promise.all([getMany(room, pin.report_ids.map((id) => `report:${id}`)), listPrefix(room, 'task:'), readChat(room, pin.id)])
+  const [reportRows, taskRows, chat, eventRows] = await Promise.all([
+    getMany(room, pin.report_ids.map((id) => `report:${id}`)),
+    listPrefix(room, 'task:'),
+    readChat(room, pin.id),
+    listPrefix(room, 'event:').catch(() => []),
+  ])
   const reports = [...reportRows.values()] as Report[]
+  // B9: the parameter card of the pin's latest live report (else its latest), and the agent that owns its conversation.
+  const byTime = [...reports].sort((a, b) => a.at.localeCompare(b.at))
+  const latest = [...byTime].reverse().find((r) => !r.simulated) ?? byTime[byTime.length - 1]
+  const events = eventRows.map((r) => r.value as CityEvent)
   const tasks = taskRows.map((r) => r.value as Task).filter((t) => t.pin_id === pin.id)
   const task = mainTask(tasks)
 
@@ -82,6 +94,8 @@ export async function buildIssue(room: string, pinId: string): Promise<IssueResp
     timeline: timelineOf(pin, task),
     chat,
     chat_locked: pin.status === 'closed',
+    ...(latest ? { params: buildParams(latest, pin, events) } : {}),
+    owner: routePin(pin, reports).primary,
     updated_at: new Date().toISOString(),
   }
 }
