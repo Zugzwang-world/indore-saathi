@@ -24,7 +24,7 @@ export type Urgency = 'low' | 'normal' | 'high'
 export const ROOM_RE = /^(city|demo|t-[a-z0-9]{6}|bench-[a-z0-9-]{1,20})$/
 
 /** One step of the pipeline, kept on every report for the under-the-hood panel and the benchmark. */
-export type StepName = 'transcribe' | 'understand' | 'scrub' | 'place' | 'merge' | 'store' | 'reply' | 'voice' | 'notify' | 'cap' | 'ask' | 'plan' | 'route' | 'chief' | 'photo_check' | 'forecast'
+export type StepName = 'transcribe' | 'understand' | 'scrub' | 'place' | 'merge' | 'store' | 'reply' | 'voice' | 'notify' | 'cap' | 'ask' | 'plan' | 'route' | 'chief' | 'photo_check' | 'forecast' | 'guide' | 'flow'
 export interface TraceStep {
   step: StepName
   /** Exact model id when a model ran ('scribe_v3', 'claude-sonnet-5-5', 'eleven_v4_turbo'); absent for code steps. */
@@ -230,6 +230,8 @@ export type TurnEvent =
   | { type: 'cap'; message: ChatMessage }
   /** B8: the citizen photo check finished (after the pin; never blocks it). `pin` carries the new verified state. */
   | { type: 'photo'; report_id: string; pin: PublicPin; at: string; check: PhotoCheck; public: boolean; sample: boolean }
+  /** B9: the report's parameter card (after `pin`, and again after `photo` with photo_verified set). */
+  | { type: 'params'; params: ReportParams }
   | { type: 'done'; report_id?: string; trace: TraceStep[]; timings: { to_pin_ms?: number; to_first_audio_ms?: number; total_ms: number } }
   | { type: 'error'; message: string }
 
@@ -540,6 +542,10 @@ export interface IssueResponse {
   /** Drop order 6, only if there is room: anyone reads and posts; locks when the pin closes. */
   chat?: IssueChatMessage[]
   chat_locked?: boolean
+  /** B9: the parameter card of the pin's latest live report (else its latest report). */
+  params?: ReportParams
+  /** B9: the agent that owns the issue's conversation on the corporation's side (the primary of route()). */
+  owner?: AgentId
   updated_at: string
 }
 
@@ -648,6 +654,10 @@ export interface ForecastResponse {
   learned?: LearnedDelta
   ttf: TtfRow[]
   backtest: BacktestSummary
+  /** B9: the live model behind it (MODEL-SPEC.md). */
+  model?: { version: string; trained_on: { from: string; to: string; days: number }; label: string }
+  /** B9: "Updated from your issue", through real features; present once the room has a live report in a model slot. */
+  update?: LiveUpdate
   simulated: true
   label: string
   computed_at: string
@@ -679,3 +689,296 @@ export interface StallContent {
 export interface StoryFact { id: string; text_en: string; text_hi?: string; source: string; url: string; checked: string }
 /** web/content/story/watch.json: the three "Watch" notes of chapter 4 (synthetic voices). */
 export interface WatchNote { id: string; lang: Lang; text: string; audio: string; synthetic: true }
+
+// ---- B9: the final build (docs/briefs/B9-final-build.md; contract/README.md, B9) ----
+
+/** Chapter 4's parameter card: what a report becomes, the exact fields chapter 6's model learns from (MODEL-SPEC.md,
+ *  Features). Built in code (web/server/report/params.ts, CITIZEN) from the report and its pin. Served on the `params`
+ *  turn event (after `pin`, and again after `photo`) and on the issue page. The runtime model (LEARN) reads the same
+ *  shape from a room's live reports, so the card and the model never disagree. */
+export interface ReportParams {
+  report_id: string
+  pin_id: string
+  kind: Kind
+  signals: Signal[]
+  /** The agents it routes to, primary first (routing is code: web/server/ops/route.ts). The dark lane: streetlights and
+   *  women_safety, in the order route() gives. */
+  categories: AgentId[]
+  place_id?: string
+  place_name: string
+  area?: string
+  /** The report's IST hour (0 to 23) and the model's time slot. */
+  hour: number
+  slot: HourBand
+  day_type: DayType
+  urgency: Urgency
+  lang: Lang
+  /** Distinct reporters on the pin ("the count of people"). */
+  people: number
+  photo_verified: boolean
+  /** Hours from the pin's first report to its close; null until it is fixed. */
+  time_to_fix_h: number | null
+  /** The understand step's model and effort, read from the report's trace (shown on screen, honestly). Null at the cap. */
+  understood_by: { model: string; effort: string } | null
+  simulated: boolean
+}
+
+/** The shared motion card system (web/src/components/cards/, CITIZEN owns; OPS and the standalone /chat, /ops and /crew
+ *  use it). A card is built in the browser from turn and ops events (web/src/lib/cards.ts); no route changes. */
+export type MotionCardKind =
+  | 'understood' // "Understood: garbage" (Sonnet 5.5, medium)
+  | 'placed' // "Placed: Rajwada food stalls"
+  | 'pin' // the pin is on the map
+  | 'voice' // a voice note is attached
+  | 'photo_verified' // the live photo matched
+  | 'category' // the categories, primary agent first
+  | 'params' // the parameter card (ReportParams)
+  | 'routed' // sent to its agents
+  | 'merged' // others reported it too: count and people
+  | 'assigned' // a crew is on the way
+  | 'fixed' // fixed, with the verified photo
+  | 'rejected' // a crew photo was not accepted
+  | 'tracked' // emergency: tracked, never "fixed" by us
+export interface MotionCard {
+  id: string
+  kind: MotionCardKind
+  at: string
+  /** One short line: "Understood: garbage". */
+  title: string
+  detail?: string
+  tone?: 'info' | 'ok' | 'warn' | 'urgent'
+  pin_id?: string
+  agents?: AgentId[]
+  count?: number
+  people?: number
+  image_url?: string
+  /** Set where an AI step made the card (named on screen). */
+  model?: string
+  effort?: string
+  params?: ReportParams
+}
+
+/** The activity bus (web/src/lib/activity.ts): one browser-side stream every chapter 5 view listens to, so the family
+ *  tree, the phone and the checklist move together. Emitted by the code that sees the change (the ops poll diff, a flow
+ *  run, the story's own steps). `window` CustomEvent named ACTIVITY_EVENT with an ActivityDetail. */
+export const ACTIVITY_EVENT = 'saathi:activity'
+/** 'citizen' | 'saathi' (the assistant core) | 'model' | 'chief' | an agent | one of an agent's 3 simulated crews. */
+export type ActorId = 'citizen' | 'saathi' | 'model' | 'chief' | AgentId | `crew:${AgentId}:${1 | 2 | 3}`
+export type ActivityVerb =
+  | 'report' | 'understand' | 'route' | 'merge' | 'propose' | 'approve' | 'dispatch' | 'ack' | 'photo' | 'verify'
+  | 'reject' | 'visit' | 'close' | 'fixed' | 'track' | 'forecast' | 'learn'
+export interface ActivityDetail {
+  id: string
+  at: string
+  actor: ActorId
+  /** Where the data moves (the tree draws a pulse from actor to each). */
+  to?: ActorId[]
+  verb: ActivityVerb
+  /** A short caption: "Sanitation → crew 1: dispatch". */
+  label: string
+  agent?: AgentId
+  pin_id?: string
+  task_id?: string
+  flow?: FlowId
+}
+
+/** Chapter 5's flows (OPS lane; fixtures in web/content/flows.json by DATA). One tap runs any flow; each runs through
+ *  the real ops engine in the room (tasks, crew turns, the photo check), with simulated crews and sample photos. */
+export type FlowId = 'sanitation' | 'women_safety' | 'traffic' | 'emergency' | 'roads' | 'water' | 'event_ops' | 'sanitation_2'
+export const FULL_FLOWS: FlowId[] = ['sanitation', 'women_safety', 'traffic', 'emergency']
+export const SHORT_FLOWS: FlowId[] = ['roads', 'water', 'event_ops', 'sanitation_2']
+/** How a flow closes, honestly: the crew's checked photo; the patrol's logged visit (never a photo of people) plus the lit
+ *  lamp's photo; the marshal's acknowledgement; emergency is tracked (the 112 reply), never fixed by us. */
+export type FlowClose = 'photo' | 'visit_log' | 'ack' | 'tracked'
+export interface FlowFixture {
+  id: FlowId
+  agent: AgentId
+  with?: AgentId[]
+  title_en: string
+  title_hi?: string
+  full: boolean
+  place_id: string
+  /** The report that opens the flow (the sanitation flow uses the visitor's own Rajwada pin when the room has one). */
+  report: { text: string; lang: Lang; kind: Kind; signals: Signal[] }
+  /** The simulated crew's lines, in order. */
+  crew_lines: { step: 'ack' | 'note' | 'done' | 'visit'; text: string; lang: Lang; crew?: 1 | 2 | 3 }[]
+  /** Sample photos under /samples/ (no people, no text, no brands), labelled "sample photo" wherever shown. */
+  photos?: { rejected?: string; verified?: string; before?: string; after?: string }
+  close: FlowClose
+  close_note_en: string
+  close_note_hi?: string
+  simulated: true
+}
+/** POST /api/ops/flow { room, flow, lang? } → NDJSON OpsEvent (the same events as /api/ops/turn), ending with `done`.
+ *  Writes on `city` need x-reset-key. */
+export interface FlowRequest { room: string; flow: FlowId; lang?: Lang }
+
+/** Chapter 2's tour guide (SCENE lane: web/api/guide.ts; content web/content/story/guide.json by DATA). It answers only
+ *  from the checked Rajwada fact sheet, the in-game stall and tonight's events; otherwise it says it doesn't know. */
+export type GuideTopic = 'history' | 'food' | 'shopping' | 'hours' | 'events' | 'access'
+export interface GuideFact {
+  id: string
+  topic: GuideTopic
+  text_en: string
+  text_hi?: string
+  /** Every line has a source and the date it was read; anything unconfirmed is left out. */
+  source: string
+  url: string
+  checked: string
+}
+export interface GuideQuestion {
+  id: string
+  text_en: string
+  text_hi?: string
+  /** The grounded answer, written once from the facts (tappable questions answer instantly, no AI). */
+  answer_en: string
+  answer_hi?: string
+  fact_ids: string[]
+  /** 'stall' and 'events' answers come from the in-game stall and events, labelled simulated. */
+  from: 'facts' | 'stall' | 'events'
+}
+export interface GuideFile { place_id: 'rajwada'; facts: GuideFact[]; questions: GuideQuestion[]; events: { id: string; text_en: string; text_hi?: string; simulated: true }[]; label: string }
+/** POST /api/guide (multipart or JSON): room, text | audio (at most 4 MB) | question_id, lang?, voice=1? →
+ *  NDJSON GuideEvent. Sonnet 5.5 (low effort) through the turn's SpendLedger, replying in the asker's language; voice
+ *  through the existing reply path (eleven.ts, the TTS ledger's live model). At the cap: tappable answers still work,
+ *  free questions get the "I don't know" line plus the budget notice. */
+export interface GuideAnswer {
+  text: string
+  lang: Lang
+  /** False when the facts don't cover it: "I don't know that one; ask me about its history, food, shopping or hours." */
+  known: boolean
+  fact_ids: string[]
+  from: 'facts' | 'stall' | 'events' | 'none'
+  model?: string
+  effort?: string
+}
+export type GuideEvent =
+  | { type: 'heard'; text: string; lang: Lang; ms: number }
+  | { type: 'answer'; answer: GuideAnswer; ms: number }
+  | { type: 'audio'; audio_url: string; ms: number }
+  | { type: 'done'; trace: TraceStep[]; total_ms: number }
+  | { type: 'error'; message: string }
+
+// ---- B9: the learning model's export (MODEL writes web/content/model/*.json; LEARN reads them; docs/story/MODEL-SPEC.md) ----
+
+/** The learning curve's checkpoints: days of history the models were trained on. */
+export const CHECKPOINTS = [1, 7, 30, 60, 90] as const
+export type Checkpoint = (typeof CHECKPOINTS)[number]
+export type BaselineId = 'yesterday' | 'last_week' | 'average'
+
+/** One gradient-boosted model, exported as flat arrays so a small TypeScript evaluator (web/server/model/gbm.ts) runs
+ *  it: at node i, if f[i] < 0 it is a leaf with value v[i]; else go to l[i] when x[f[i]] <= t[i], otherwise r[i].
+ *  raw = base + the sum of each tree's leaf; poisson and log_ttf predict exp(raw), binary predicts 1 / (1 + exp(-raw)). */
+export interface GbmModel {
+  /** 'demand:<agent>', 'ttf:<agent>', 'doubt' */
+  id: string
+  objective: 'poisson' | 'log_ttf' | 'binary'
+  /** Names, in the feature vector's order (MODEL-SPEC.md, Features). */
+  features: string[]
+  base: number
+  trees: { f: number[]; t: number[]; l: number[]; r: number[]; v: number[] }[]
+}
+/** web/content/model/bundle.json: the live models, trained on the full simulated history. */
+export interface ModelBundle {
+  version: string
+  seed: number
+  trained_on: { from: string; to: string; days: number }
+  models: GbmModel[]
+  simulated: true
+  label: string
+}
+/** web/content/model/state.json: tonight's feature rows before any room's reports (the simulated city as of the history's
+ *  last day, rolled to today's date and day type). The runtime adds a room's live reports and fixes into the count,
+ *  backlog, verified-share and recent time-to-fix features (MODEL-SPEC.md, Live update) and re-evaluates the trees. */
+export interface ModelStateRow { agent: AgentId; place_id: string; slot: HourBand; x: number[] }
+export interface ModelState {
+  as_of: string
+  /** Feature name → index, shared by every demand row (the ttf rows use ttf_features). */
+  demand_features: string[]
+  ttf_features: string[]
+  rows: ModelStateRow[]
+  ttf_rows: { agent: AgentId; place_id: string; x: number[] }[]
+  /** Neighbours within the spec's radius, for the neighbour features. */
+  neighbours: Record<string, string[]>
+  severity: Record<AgentId, number>
+}
+/** Scores on held-out days (no look-ahead). `mae` is per place-slot-day; `hit_rate_top` is the share of the top-k
+ *  predicted place-slots per night that had at least one report. */
+export interface MetricSet { mae: number; poisson_dev: number; hit_rate_top: number; top_k: number; hits: number; of: number; n: number }
+export interface CurvePoint {
+  checkpoint: Checkpoint
+  train: { from: string; to: string; days: number }
+  test: { from: string; to: string; days: number }
+  model: MetricSet
+  baselines: Record<BaselineId, MetricSet>
+  /** Time to fix, mean absolute error in hours, model against the average baseline. */
+  ttf_mae_h: number
+  ttf_baseline_mae_h: number
+  ttf_n: number
+  /** 1 - model mae / best baseline mae, in percent. */
+  skill_pct: number
+}
+export interface FeatureImportance { feature: string; gain_pct: number }
+/** web/content/model/cards.json: one model card per agent. */
+export interface ModelCard {
+  agent: AgentId
+  objective: string
+  features: string[]
+  training: { from: string; to: string; days: number; rows: number }
+  validation: string
+  curve: CurvePoint[]
+  importance: FeatureImportance[]
+  ttf_importance: FeatureImportance[]
+  simulated: true
+}
+/** The chief's replay over the test days: crews sent on the chief's ranking (predicted load × severity × backlog) against
+ *  first come, first served, with the same crews. */
+export interface ReplayResult { avg_ttf_h: number; hotspots_missed: number; hotspots: number; crews: number }
+export interface ReplayPoint { checkpoint: Checkpoint; test: { from: string; to: string; days: number }; chief: ReplayResult; fcfs: ReplayResult }
+/** web/content/model/eval.json: everything chapter 6 plots. Every number on the page traces here. */
+export interface ModelEval {
+  generated_at: string
+  seed: number
+  history: { from: string; to: string; days: number; reports: number; places: number; agents: number }
+  /** Pooled over agents, one point per checkpoint. */
+  curve: CurvePoint[]
+  replay: ReplayPoint[]
+  /** Rolling-origin backtest of the live configuration: several origins, each scored on the next 14 days. */
+  backtest: { origins: number; test_days: number; model: MetricSet; baselines: Record<BaselineId, MetricSet>; skill_pct: number }
+  doubt: { auc: number; n: number; false_share: number; label: string }
+  label: string
+}
+/** web/content/model/decisions.json: written once by Opus 5.5 from the model outputs, then checked (every number must
+ *  appear in `numbers`, the model outputs it was given). */
+export interface WrittenDecision {
+  id: string
+  agent: AgentId | 'chief'
+  checkpoint: Checkpoint
+  question?: string
+  text_en: string
+  /** The model outputs handed to Opus (the only numbers it may use). */
+  numbers: Record<string, number | string>
+  check: { ok: boolean; numbers_found: string[]; failed?: string[] }
+  model: string
+  effort: string
+  generated_at: string
+}
+export interface DecisionsFile {
+  playbooks: WrittenDecision[]
+  chief: { question: string; day1: WrittenDecision; day90: WrittenDecision }
+  label: string
+}
+/** "Updated from your issue": the features your report and fix changed, and the model's before and after. */
+export interface LiveUpdate {
+  agent: AgentId
+  place_id: string
+  place_name: string
+  slot: HourBand
+  from_pin_id?: string
+  features: { name: string; before: number; after: number }[]
+  demand: { before: number; after: number }
+  p_any: { before: number; after: number }
+  ttf_h: { before: number | null; after: number | null }
+  /** The place-slot's position in the chief's ranking for tonight, 1 first. */
+  rank: { before: number; after: number }
+}

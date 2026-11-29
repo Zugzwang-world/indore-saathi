@@ -305,3 +305,39 @@ Points, per device, labelled simulated, no leaderboard: +10 when your report's p
 ### Spend (B8 refinement C, the founder's decision)
 
 Production has **no daily limit**; the totals stay the hard stop (Anthropic 30 USD, ElevenLabs 10 USD). Previews (ledger `_spend_test`) keep a daily fuse of 3 USD Anthropic and 1 USD ElevenLabs. Either can be set by environment (`SAATHI_DAILY_CAP_ANTHROPIC_USD`, `SAATHI_DAILY_CAP_ELEVENLABS_USD`: a number or `off`). `HealthResponse.spend[].daily_cap_usd` is null where there is no daily limit. At a cap the notice says Saathi "has used its demo budget". The per-sandbox turn limit (30 a day) stays. `/presenter`'s spend light reads the totals.
+
+## B9: the final build (on branch `story`; docs/briefs/B9-final-build.md)
+
+One website and one app, finished. Types: the B9 blocks at the end of `web/shared/types.ts`. The model: [docs/story/MODEL-SPEC.md](../docs/story/MODEL-SPEC.md). The gate: [docs/story/DEMO-F.md](../docs/story/DEMO-F.md). Builds next to what works: G1 to G3 and O1 to O6 keep passing, WhatsApp is untouched, the whole run works with WhatsApp off.
+
+### Removed: points and coins (done by the lead, b7491a0)
+
+The server awards, `/api/issue/points`, `web/server/report/points.ts` and `awards.ts`, the `points` turn event, `POINTS`, `OFFER_UNLOCK_POINTS`, `PointsResponse`, the room keys `points:<user>` (left unread), the cards, the toast and the offer unlock. The stall keeps a plain offer (`StallContent.offer` has no `points_needed`), labelled simulated. Nothing may bring them back.
+
+### The parameter card (`ReportParams`, CITIZEN)
+
+What a report becomes: kind, signals and categories (agents, primary first, from `route()`), place, hour and slot, day type, urgency, language, the count of people, photo verified, the time to fix once fixed, and who understood it (the understand step's model and effort, from the trace). Built in code by `web/server/report/params.ts`; emitted as the `params` turn event after `pin` (again after `photo`), and on `IssueResponse.params`. The model's runtime (LEARN) reads a room's live reports through the same builder, so chapter 4's card and chapter 6's features are one thing. `IssueResponse.owner` is the agent that owns the issue's conversation (the primary of `route()`); the conversation locks when the pin closes (B8's issue chat).
+
+### The motion cards (CITIZEN owns; OPS and the standalone pages use them)
+
+`web/src/components/cards/` (the components and their CSS) and `web/src/lib/cards.ts` (building `MotionCard`s from `TurnEvent`s, `OpsMessage`s and `Task`s). One system for the story's phones, `/chat`, `/ops` and `/crew`. The chat is not a plain chatbot: its moments are cards (the pin, the photo verified, the category, the parameter card, routed, merged, fixed). Built in the browser; no route changes. Until CITIZEN merges, OPS builds against the `MotionCard` type with its own stand-in and swaps in the shared components at merge (the lead merges CITIZEN first).
+
+### The activity bus (the lead: `web/src/lib/activity.ts`)
+
+`emitActivity(detail)` and `onActivity(fn)` on `window` (`ACTIVITY_EVENT`, `ActivityDetail`). Chapter 5's tree, its phone and its checklist all listen; whatever sees a change emits it (the ops poll's diff, a flow run's events, the story's own steps). Actors: the citizen, Saathi, the model, the chief, the 8 agents, and `crew:<agent>:<1|2|3>` (simulated).
+
+### Chapter 5's flows (OPS; fixtures by DATA)
+
+`web/content/flows.json` (`FlowFixture[]`, DATA) and `POST /api/ops/flow` (`FlowRequest` → NDJSON `OpsEvent`, OPS; writes on `city` need `x-reset-key`). The four full flows (`FULL_FLOWS`) and the four short ones (`SHORT_FLOWS`) run through the real ops engine: a report, routing, a task, the crew's lines, the photo check on sample photos (Sonnet 5.5 vision, through the ledger), the close. Closes are honest (`FlowClose`): Sanitation by the checked photo after one rejection (the visitor's own pin when the room has one); Women safety with Streetlights by the patrol's logged visit (never a photo of people) plus the lit lamp's photo; Traffic by the marshal's acknowledgement; Emergency tracked after the fixed 112 reply, never "fixed". The phone's agent row is City Ops plus the 8 agents, big, scrolling sideways; tapping one opens its whole chat (`OpsStateResponse.chats`). The City Ops / Sanitation toggle is removed.
+
+### The guide (SCENE; content by DATA)
+
+`POST /api/guide` (`GuideEvent` NDJSON) and `web/content/story/guide.json` (`GuideFile`: the checked Rajwada facts with source and date, the five tappable questions with grounded answers, tonight's simulated events). Tappable questions answer from their stored answer (no AI, instant, also at the cap). Free questions go to Sonnet 5.5 at `low` effort with the fact sheet, the stall and the events as the only material, structured output `{ known, text, fact_ids, from }`, through the turn's `SpendLedger`; anything not covered gets "I don't know". Replies in the asker's language; voice through the existing reply path (`web/server/eleven.ts`). Trace step `guide`.
+
+### The model (MODEL builds; LEARN runs and shows)
+
+Everything is in MODEL-SPEC.md. The files: `web/content/model/bundle.json`, `state.json`, `eval.json`, `cards.json`, `decisions.json`, `parity.json` (shapes in the B9 model block). The runtime evaluates the exported trees (`web/server/model/gbm.ts`), updates them live through real features, and keeps `computeForecast`, `riskLines`, `forecastSummary`, `forecastView` and `ForecastResponse`'s B8 fields working, adding `model` and `update` (`LiveUpdate`). The model pipeline's Opus 5.5 calls go through their own ledger, `out/spend/anthropic-model.jsonl`, hard stop 8 USD.
+
+### Spend for the run (B9; docs/story/LOG.md, decision 3)
+
+Previews: `SAATHI_DAILY_CAP_ANTHROPIC_USD=12`, `SAATHI_TOTAL_CAP_ANTHROPIC_USD=16.7`, `SAATHI_DAILY_CAP_ELEVENLABS_USD=5`, `SAATHI_TOTAL_CAP_ELEVENLABS_USD=6.2` (Vercel Preview only; `spend.ts` honours the totals only on a preview ledger). Local: `KIT_FAL_CAP_USD=24`, `KIT_ELEVENLABS_CAP_USD=5.77`, the model ledger 8 USD. Production is unchanged: no daily limit, 30 and 10 USD totals.
