@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from 'react'
 import type { AgentId, FlowId, Lang, OpsStateResponse, Task } from '../../../../shared/types'
 import { emitActivity } from '../../../lib/activity'
-import { enqueue, unlockAudio } from '../../../lib/audio'
+import { enqueue, stopAll, unlockAudio } from '../../../lib/audio'
 import { activityOfStep, FLOW_BY_ID, flowChecks, pushOps, runFlowStream, type FlowCheckId } from '../../../lib/ops'
 
 export interface FlowRun {
@@ -89,6 +89,8 @@ export async function startFlow(room: string, id: FlowId, o: { lang?: Lang; voic
           pushOps({ room, tasks: e.tasks, proposals: e.proposals })
           break
         case 'audio':
+          // The official's approve speaks now, over anything still playing.
+          stopAll()
           enqueue(e.audio_url)
           break
         case 'error':

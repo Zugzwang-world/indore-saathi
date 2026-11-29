@@ -415,7 +415,8 @@ export default function StoryPage() {
       // The chief's spoken reply is streamed, never stored: play it as it arrives, as City Ops' own mic does.
       const ops = await opsLib()
       await ops.opsTurn({ room, text: APPROVE_LINE, lang: 'en', voice: true }, (e) => {
-        if (e.type === 'audio') enqueue(e.audio_url)
+        // The answer to the official's tap speaks now, over anything still playing (the brief's voice, say).
+        if (e.type === 'audio') { stopAll(); enqueue(e.audio_url) }
         // The chief's words and the agents' lines show on the phone as they come (before its poll).
         if (e.type === 'message') ops.pushOps({ room, messages: [e.message] })
         if (e.type === 'tasks') ops.pushOps({ room, tasks: e.tasks, proposals: e.proposals })
