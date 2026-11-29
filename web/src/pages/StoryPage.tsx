@@ -19,13 +19,13 @@ import { getUserId, loadChat, saveChat } from '../lib/store'
 import { firstImage, isMock, loadTourMap, resetSandbox, sandboxRoom, tourSend } from '../lib/tour'
 import {
   AFTER_ACK, AFTER_DISPATCH, APPROVE_CREW, APPROVE_LINE, askedChapter, autoResets, CHAPTERS, errText, FRESH, loadStory,
-  ONE_LINE, ourTask, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchRuns, type StoryState, type WatchRun,
+  noteAudio, ONE_LINE, ourTask, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchRuns, type StoryState, type WatchRun,
 } from '../lib/story'
 import { Rail } from '../components/story/Rail'
 import { CityFlow, Facts, FourToOne, HoodLoop, LearnFlow, RajwadaPlan, ReportPath, TodayVsSaathi, type NodeState, type PathLive } from '../components/story/graphics'
 import { ExplorePanel, startMission } from '../components/story/Explore'
 import { G } from '../components/story/glyphs'
-import { Icon, Mark } from '../components/bits'
+import { Icon } from '../components/bits'
 import type { Step4 } from '../components/tour/Ops'
 import type { CityView } from '../components/story/CityPanel'
 
@@ -142,6 +142,8 @@ export default function StoryPage() {
     const q = pins.find((p) => p.id === r.id)
     let p: PublicPin = q ? { ...r, ...q, count: Math.max(q.count, r.count), verified: q.verified ?? r.verified } : r
     if (st.closed && p.status !== 'closed') p = { ...p, status: 'closed' }
+    // Until the server marks pins (REPORT lane), the contract's rule stands in: 2 or more reports from different people.
+    if (p.verified === undefined) p = { ...p, verified: !p.simulated && p.count >= 2 }
     return p
   }, [pins, st.report?.pin, st.closed])
   const pinRef = useRef(ourPin)
@@ -315,6 +317,8 @@ export default function StoryPage() {
     note(3, undefined)
     setAsk({ text: STORY_LINES[0].text, n: Date.now(), photoSample: true })
     const ok = await waitFor(() => Boolean(stRef.current.report) || !alive(id), 60_000)
+    // Sent once: a chat that mounts again later (Start over, a resize across the phone width) must not send it again.
+    setAsk(undefined)
     if (!stRef.current.report && alive(id)) note(3, { tone: 'error', text: 'Your report did not reach the map. Try again, or type the line in the chat.' })
     return ok && Boolean(stRef.current.report) && alive(id)
   }
@@ -338,8 +342,11 @@ export default function StoryPage() {
       if (!alive(id)) { patchNote(r.id, { status: 'error', error: 'Not sent' }); continue }
       if (r.status === 'done' || r.status === 'pinned') continue
       patchNote(r.id, { status: 'sending', error: undefined })
+      // The note's synthetic voice goes through the real pipeline (Scribe, then the same steps as yours); its text
+      // stands in on sample data or when the file is missing. The place is handed over either way.
+      const audio = isMock() ? undefined : await noteAudio(r.audio)
       try {
-        await tourSend({ room, user: r.user, text: r.text, voice: false, placeId: STORY_PLACE_ID }, (e) => {
+        await tourSend({ room, user: r.user, ...(audio ? { audio, audioName: `${r.id}.mp3` } : { text: r.text }), voice: false, placeId: STORY_PLACE_ID }, (e) => {
           if (e.type === 'pin') { patchNote(r.id, { status: 'pinned', count: e.pin.count, merged: e.merged }); bumpPin(e.pin) }
           if (e.type === 'cap') note(4, { tone: 'cap', text: e.message.text })
           if (e.type === 'error') { patchNote(r.id, { status: 'error', error: 'Not sent' }); note(4, { tone: 'error', text: `A note did not go through: ${e.message}` }) }
@@ -608,7 +615,6 @@ export default function StoryPage() {
         {/* ---- 1 Land in Indore ---- */}
         <section id="ch-1" data-ch="1" className="s-ch s-hero" aria-labelledby="ch-1-h">
           <header className="s-brand">
-            <Mark size={40} />
             <div className="s-brand-name">
               <b>Indore Saathi <span lang="hi">इंदौर साथी</span></b>
               <span>A layer built to plug into IMC’s site and its 311 app</span>
@@ -633,17 +639,19 @@ export default function StoryPage() {
                     : <>Everything here runs live, in {room.startsWith('t-') ? 'your own sandbox room' : `the ${room} room`}{isMock() ? ', on sample data' : ''}.</>}
               </p>
             </div>
-            {!phone && (
-              <aside className="s-qr" aria-label="Open the story on your phone">
-                <Suspense fallback={<div className="qr" style={{ width: 104, height: 104 }} />}>
-                  <Qr text={qrUrl} size={104} label="QR code that opens this story, in this sandbox, on a phone" />
-                </Suspense>
-                <p><b>On your phone</b>Scan to carry on there, in the same sandbox.</p>
-              </aside>
-            )}
+            <div className="s-hero-side">
+              <Facts />
+              {!phone && (
+                <aside className="s-qr" aria-label="Open the story on your phone">
+                  <Suspense fallback={<div className="qr" style={{ width: 92, height: 92 }} />}>
+                    <Qr text={qrUrl} size={92} label="QR code that opens this story, in this sandbox, on a phone" />
+                  </Suspense>
+                  <p><b>On your phone</b>Scan to carry on there, in the same sandbox.</p>
+                </aside>
+              )}
+            </div>
           </div>
           <TodayVsSaathi />
-          <Facts />
         </section>
 
         {/* ---- 2 Explore ---- */}
@@ -669,8 +677,8 @@ export default function StoryPage() {
         {/* ---- 4 Together ---- */}
         <Chapter n={4} graphic={<FourToOne count={watchCount} verified={ourPin?.verified} />} note={noteLine(4)}
           actions={locked(4) ? doBtn(4) : (
-            <button type="button" className="btn primary s-do-btn" onClick={() => void runChapter(4)} disabled={running !== null || Boolean(st.watch)}>
-              <G name="people" size={18} />{st.watch?.done ? 'Watched' : running === 4 ? 'Watching…' : 'Watch'}
+            <button type="button" className={`btn primary s-do-btn${st.watch?.done ? ' done' : ''}`} onClick={() => void runChapter(4)} disabled={running !== null || Boolean(st.watch)}>
+              <G name={st.watch?.done ? 'check' : 'people'} size={18} />{st.watch?.done ? 'Three more reported it' : running === 4 ? 'Watching…' : 'Watch'}
             </button>
           )}
           panel={locked(4) ? lockCard(4) : near.has(4) ? (
@@ -733,9 +741,9 @@ function Chapter({ n, graphic, actions, note, panel, after }: { n: number; graph
           <p className="s-num"><span>{n}</span>{c.name}</p>
           <h2 id={`ch-${n}-h`}>{c.title}</h2>
           <p className="s-line">{c.line}</p>
-          <div className="s-graphic">{graphic}</div>
           {actions && <div className="s-actions">{actions}</div>}
           {note}
+          <div className="s-graphic">{graphic}</div>
         </div>
         <div className="s-live">{panel}</div>
       </div>

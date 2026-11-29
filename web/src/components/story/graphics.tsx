@@ -95,7 +95,7 @@ export function Facts() {
           <b>{f.text_en}</b>
           <span className="sg-src">
             {f.url ? <a href={f.url} target="_blank" rel="noopener">{f.source}</a> : f.source}
-            {f.checked && f.checked !== 'unverified' ? `, read ${f.checked}` : ''}
+            {f.checked && f.checked !== 'unverified' && !f.source.includes(f.checked) ? `, read ${f.checked}` : ''}
           </span>
         </li>
       ))}

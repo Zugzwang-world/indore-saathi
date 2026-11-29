@@ -61,26 +61,30 @@ export default function TogetherPanel({ room, pins, ourPin, notes, issueOpen, on
         )}
       </div>
       <div className="s-together-side">
-        <MergeCount count={ourPin?.count ?? 0} started={Boolean(ourPin)} />
-        {notes && notes.length > 0 && <WatchFeed notes={notes} />}
-        <section className="s-counts" aria-label="Open pins on this map by category">
-          <h3>Open pins by category</h3>
-          <ul>
-            {counts.map(({ c, pins: n, live }) => (
-              <li key={c} style={{ ['--k' as string]: `var(--kind-${CAT_KIND[c]})` }} className={c === 'garbage' ? 'ours' : undefined}>
-                <span className="sc-name">{CAT_NAME[c]}</span><b>{n}</b>{live > 0 && <span className="sc-live">{live} live</span>}
-              </li>
-            ))}
-          </ul>
-          <p className="honest-tag">Simulated background included</p>
-        </section>
-        <section className="s-points" aria-label="Your Saathi points, simulated">
-          <G name="gift" size={22} />
-          <div>
-            <b>{points ? points.points : 0} Saathi points</b>
-            <span>+{POINTS.verified} when your report is verified, +{POINTS.fixed} when it is fixed. Simulated{pointsSource === 'fixture' ? ', sample data' : ''}.</span>
-          </div>
-        </section>
+        <div className="s-together-col">
+          <MergeCount count={ourPin?.count ?? 0} started={Boolean(ourPin)} />
+          {notes && notes.length > 0 && <WatchFeed notes={notes} />}
+        </div>
+        <div className="s-together-col">
+          <section className="s-counts" aria-label="Open pins on this map by category">
+            <h3>Open pins by category</h3>
+            <ul>
+              {counts.map(({ c, pins: n, live }) => (
+                <li key={c} style={{ ['--k' as string]: `var(--kind-${CAT_KIND[c]})` }} className={c === 'garbage' ? 'ours' : undefined}>
+                  <span className="sc-name">{CAT_NAME[c]}</span><b>{n}</b>{live > 0 && <span className="sc-live">{live} live</span>}
+                </li>
+              ))}
+            </ul>
+            <p className="honest-tag">Simulated background included</p>
+          </section>
+          <section className="s-points" aria-label="Your Saathi points, simulated">
+            <G name="gift" size={22} />
+            <div>
+              <b>{points ? points.points : 0} Saathi points</b>
+              <span>+{POINTS.verified} when your report is verified, +{POINTS.fixed} when it is fixed. Simulated{pointsSource === 'fixture' ? ', sample data' : ''}.</span>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   )
