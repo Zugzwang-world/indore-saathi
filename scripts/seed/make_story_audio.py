@@ -4,6 +4,8 @@
 # dependencies = ["requests"]
 # ///
 """Make the story site's voice files once (B8 DATA lane): the stall owner's lines, the three Watch notes, Rajwada's story.
+B9 adds the dark-lane report's three notes (web/content/story/darklane.json) and the owner's offer lines re-recorded without points
+(`--force --only owner-offer,owner-offer-en` overwrites the two old files).
 
     uv run scripts/seed/make_story_audio.py --dry-run      # list the files, the characters and the estimate; spends nothing
     uv run scripts/seed/make_story_audio.py                # makes the files that do not exist yet
@@ -40,6 +42,11 @@ WATCH_VOICE = {
     "en": "iP95p4xoKVk53GoZ742B",  # Chris
     "hinglish": "cjVigY5qzO86Huf0OWal",  # Eric
 }
+DARK_VOICE = {  # B9: the dark-lane reporter, three different premade voices (synthetic; none is a real person)
+    "en": "hpp4J3VqNfWAUOO0d1Us",  # Bella
+    "hinglish": "cgSgspJ2msm6clMCkdW9",  # Jessica
+    "hi": "pFZP5JQG7iQjIQuC4Bku",  # Lily
+}
 
 
 def rows() -> list[tuple[str, str, str, str]]:
@@ -48,6 +55,10 @@ def rows() -> list[tuple[str, str, str, str]]:
     stall = json.loads((CONTENT / "story" / "stall.json").read_text())
     for line in stall["lines"]:
         out.append((f"owner-{line['id']}", line["text"], OWNER_VOICE, f"story owner {line['id']}"))
+    dark = CONTENT / "story" / "darklane.json"
+    if dark.is_file():
+        for note in json.loads(dark.read_text())["notes"]:
+            out.append((Path(note["audio"]).stem, note["text"], DARK_VOICE[note["lang"]], f"story dark lane {note['id']}"))
     for note in json.loads((CONTENT / "story" / "watch.json").read_text()):
         stem = Path(note["audio"]).stem
         out.append((stem, note["text"], WATCH_VOICE[note["lang"]], f"story watch {note['id']}"))
