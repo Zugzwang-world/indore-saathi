@@ -166,20 +166,20 @@
 .ln-key.b { background: var(--m); }
 
 /* ---- the loop ---- */
-.ln-loop { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
-.ln-ring { width: 100%; max-width: 620px; height: auto; overflow: visible; justify-self: center; }
+.ln-loop { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+.ln-ring { width: 100%; max-width: 760px; height: auto; overflow: visible; justify-self: center; }
 .ln-ring-track { fill: none; stroke: var(--grid); stroke-width: 10; }
 .ln-ring-draw { fill: none; stroke: color-mix(in srgb, var(--m) 55%, transparent); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: 280px 280px; }
 .ln-plate.on .ln-ring-draw { animation: ln-draw 1.8s cubic-bezier(.3,.7,.2,1) forwards; }
 .ln-st-halo { fill: var(--m-soft); }
 .ln-st-dot { fill: var(--surface); stroke: color-mix(in srgb, var(--m) 70%, transparent); stroke-width: 1.5; }
 .ln-st-glyph path { fill: none; stroke: var(--fg); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.ln-st-title { fill: var(--fg); font: 900 15px/1 var(--font-display); }
-.ln-st-sub { fill: var(--ink-2); font: 700 12.5px/1 var(--font-text); }
+.ln-st-title { fill: var(--fg); font: 900 21px/1 var(--font-display); }
+.ln-st-sub { fill: var(--ink-2); font: 700 16px/1 var(--font-text); }
 .ln-station { opacity: 0; }
 .ln-plate.on .ln-station { animation: ln-fade 500ms ease forwards; animation-delay: calc(0.15s + var(--i) * 0.2s); }
-.ln-core-n { fill: var(--m); font: 900 76px/1 var(--font-display); letter-spacing: -0.04em; }
-.ln-core-l { fill: var(--ink-2); font: 800 14px/1 var(--font-text); }
+.ln-core-n { fill: var(--m); font: 900 84px/1 var(--font-display); letter-spacing: -0.04em; }
+.ln-core-l { fill: var(--ink-2); font: 800 17px/1 var(--font-text); }
 .ln-config { display: grid; gap: 26px; min-width: 0; }
 .ln-obj { display: grid; gap: 2px; }
 .ln-obj p { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; padding: 10px 0; border-top: 1px solid var(--grid); }
@@ -279,7 +279,7 @@ button.ln-sc-row:focus-visible { outline: 2px solid var(--ring); outline-offset:
 .ln-chief { display: inline-flex; align-items: center; gap: 6px; font: 900 14px/1 var(--font-display); color: var(--fg); }
 .ln-eight { display: flex; gap: 5px; margin: 6px 0 2px; }
 .ln-eight i { width: 12px; height: 12px; border-radius: 4px; background: var(--c); }
-.ln-link { position: relative; align-self: center; height: 2px; background: color-mix(in srgb, var(--fg) 16%, transparent); margin: 0 4px; }
+.ln-link { position: relative; align-self: start; height: 2px; background: color-mix(in srgb, var(--fg) 16%, transparent); margin: 88px 4px 0; }
 .ln-link i { position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--m); opacity: 0; }
 .ln-plate.on .ln-link i { animation: ln-travel 2.4s cubic-bezier(.5,0,.5,1) infinite; animation-delay: var(--d); }
 @keyframes ln-travel { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 8px); opacity: 0; } }
@@ -315,7 +315,7 @@ button.ln-sc-row:focus-visible { outline: 2px solid var(--ring); outline-offset:
 /* ---- a narrower desktop ---- */
 @media (max-width: 1180px) {
   .ln-stack { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .ln-link { justify-self: center; width: 2px; height: 30px; margin: 4px 0; }
+  .ln-link { justify-self: center; align-self: center; width: 2px; height: 30px; margin: 4px 0; }
   .ln-link i { top: 0; left: -3px; }
   .ln-plate.on .ln-link i { animation-name: ln-travel-v; }
   .ln-back { grid-column: 1; grid-row: auto; margin-top: 14px; }

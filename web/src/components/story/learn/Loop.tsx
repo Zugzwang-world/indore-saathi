@@ -53,7 +53,7 @@ export function LoopPlate() {
   return (
     <Plate id="loop" title="How it learns">
       <div className="ln-loop">
-        <svg className="ln-ring" viewBox={phone ? '40 40 480 480' : '-170 -16 900 600'} role="img" aria-label={`The loop: ${stations.map((s) => s.title).join(', then ')}, and round again.`}>
+        <svg className="ln-ring" viewBox={phone ? '40 40 480 480' : '-190 -24 940 620'} role="img" aria-label={`The loop: ${stations.map((s) => s.title).join(', then ')}, and round again.`}>
           <defs>
             <radialGradient id="ln-comet" cx="0.5" cy="0.5" r="0.5">
               <stop offset="0" stopColor="#B89CFF" stopOpacity="0.95" />
@@ -80,7 +80,7 @@ export function LoopPlate() {
                 ) : (
                   <>
                     <text x={lx} y={ly} textAnchor={anchor} className="ln-st-title">{s.title}</text>
-                    <text x={lx} y={ly + 20} textAnchor={anchor} className="ln-st-sub">{s.sub}</text>
+                    <text x={lx} y={ly + 24} textAnchor={anchor} className="ln-st-sub">{s.sub}</text>
                   </>
                 )}
               </g>
