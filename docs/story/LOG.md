@@ -31,6 +31,8 @@
 
 11. **DATA merged** (8cd73fc, after a reviewer's pass: builds, checks pass, types match field by field, honest, in its folders). From its log: the dark lane resolves to the existing `rajwada` place (no 57th place, so the model's place set holds); Rajwada's daily hours and today's fee are left out because no official page confirms them, and the guide says to check at the gate; 1747 for the palace's founding (two sources agree); flow photos at 640 px; the owner's offer audio re-recorded in place without points; `FlowFixture.crew_lines` gains optional `agent` and `photo` (added to the types, 30240a0). The lead dropped one guide clause ("about two centuries ago") that contradicted 1747 (3814131). DATA spent 0.32 USD of fal (ledger 13.58) and 0.03 of voices.
 
+12. **Disk, second pass** (about 02:00 IST): swap grew to 16 GB with seven lanes running and the disk fell to 18 GB, under the Blender lock's 20 GB floor, so SCENE could not export. Removed Whisper's large-v3-turbo and small weights from `~/.cache/whisper` (re-downloadable; base kept), and the Atlas, Cursor-updater, ollama-updater and Telegram caches (none running). 21 GB free. Docker Desktop's VM (45 GB disk image) and Chrome's caches are left alone: they belong to other work and are in use.
+
 ---
 
 # B8 the story site: the lead's log
