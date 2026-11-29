@@ -143,6 +143,7 @@ export function glyphSvg(kind: Kind, size = 16, stroke = 1.6): string {
 
 /** What a pipeline step does, in plain words. */
 export const STEP_NAME: Record<StepName, string> = {
+  forecast: 'Forecast tonight from the history (code)',
   transcribe: 'Turn the voice note into words',
   understand: 'Sort it, find the place words, write the summary',
   scrub: 'Remove phone numbers and personal details',

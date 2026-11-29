@@ -13,11 +13,25 @@ export const ZERO_SPEND = (): Record<Provider, SpendRow> => ({
 })
 import { istDate, round } from './util.js'
 
+/** True on previews (their own ledger, `_spend_test`). */
+export const PREVIEW_LEDGER = SPEND_ROOM !== '_spend'
+
+/** B8 refinement C (the founder's decision, 29 Nov 2026): production has no daily limit; the totals stay the hard stop.
+ *  Previews keep a daily fuse (unattended runs spend real money there). Either can be set by environment:
+ *  SAATHI_DAILY_CAP_ANTHROPIC_USD, SAATHI_DAILY_CAP_ELEVENLABS_USD (a number, or "off"). */
+function dailyCap(name: string, previewFuse: number): number | null {
+  const v = (process.env[name] ?? '').trim().toLowerCase()
+  if (v === 'off' || v === 'none') return null
+  const n = Number(v)
+  if (v !== '' && Number.isFinite(n) && n > 0) return n
+  return PREVIEW_LEDGER ? previewFuse : null
+}
+
 // ---------------------------------------------------------------- the one block to resize -----------------------------
-export const CAPS = {
-  anthropic: { daily_usd: 3, total_usd: 30 },
-  elevenlabs: { daily_usd: 1, total_usd: 10 },
-} as const
+export const CAPS: Record<'anthropic' | 'elevenlabs', { daily_usd: number | null; total_usd: number }> = {
+  anthropic: { daily_usd: dailyCap('SAATHI_DAILY_CAP_ANTHROPIC_USD', 3), total_usd: 30 },
+  elevenlabs: { daily_usd: dailyCap('SAATHI_DAILY_CAP_ELEVENLABS_USD', 1), total_usd: 10 },
+}
 /** USD prices (contract table, 26 Nov 2026). Claude per million tokens; Scribe per hour of audio; voices per 1,000 chars. */
 export const PRICES = {
   'claude-sonnet-5-5': { input_per_m: 2, output_per_m: 10, cache_read_per_m: 0.1, cache_write_per_m: 2.5 },
@@ -74,7 +88,7 @@ export async function readSpendCached(day = istDate()): Promise<Record<Provider,
 
 export function atCap(row: SpendRow): boolean {
   const c = CAPS[row.provider]
-  return forced(row.provider) || row.today_usd >= c.daily_usd || row.total_usd >= c.total_usd
+  return forced(row.provider) || (c.daily_usd !== null && row.today_usd >= c.daily_usd) || row.total_usd >= c.total_usd
 }
 
 /** One turn's view of spend: loaded once, checked before each paid call, added to after it, written once at the end. */
@@ -94,7 +108,7 @@ export class SpendLedger {
     if (forced(p)) return true
     const today = b.today_usd + this.added[p] + estimate
     const total = b.total_usd + this.added[p] + estimate
-    return today > c.daily_usd || total > c.total_usd
+    return (c.daily_usd !== null && today > c.daily_usd) || total > c.total_usd
   }
 
   add(p: Provider, usd: number): void {

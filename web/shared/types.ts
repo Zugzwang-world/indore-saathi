@@ -24,7 +24,7 @@ export type Urgency = 'low' | 'normal' | 'high'
 export const ROOM_RE = /^(city|demo|t-[a-z0-9]{6}|bench-[a-z0-9-]{1,20})$/
 
 /** One step of the pipeline, kept on every report for the under-the-hood panel and the benchmark. */
-export type StepName = 'transcribe' | 'understand' | 'scrub' | 'place' | 'merge' | 'store' | 'reply' | 'voice' | 'notify' | 'cap' | 'ask' | 'plan' | 'route' | 'chief' | 'photo_check'
+export type StepName = 'transcribe' | 'understand' | 'scrub' | 'place' | 'merge' | 'store' | 'reply' | 'voice' | 'notify' | 'cap' | 'ask' | 'plan' | 'route' | 'chief' | 'photo_check' | 'forecast'
 export interface TraceStep {
   step: StepName
   /** Exact model id when a model ran ('scribe_v3', 'claude-sonnet-5-5', 'eleven_v4_turbo'); absent for code steps. */
@@ -56,6 +56,17 @@ export interface PublicPin {
   /** Seeded data: drawn differently on the map and labelled "simulated". */
   simulated: boolean
   event_id?: string
+  /** B8: verified when it has a matching live photo, or 2 or more distinct reporters, or the crew's verified photo;
+   *  otherwise unconfirmed (shown with that label, sorted lower in the officials' queue, never deleted). */
+  verified?: boolean
+  verified_by?: VerifiedBy[]
+  verified_at?: string
+  /** B8: distinct reporters ("the count of people"); `count` stays the number of reports. */
+  reporters?: number
+  /** B8: the display category (traffic is its own category: categoryOf below). */
+  category?: Category
+  /** B8: how many photos the issue page shows publicly (the public rule: photoIsPublic). */
+  public_photos?: number
 }
 
 /** A pin as officials see it. */
@@ -90,8 +101,14 @@ export interface Report {
   lat: number
   lon: number
   urgency: Urgency
-  /** A citizen's photo exists (officials only, never on the public map). */
+  /** A citizen's photo exists (officials only, never on the public map; B8: public on the issue page only by photoIsPublic). */
   has_photo: boolean
+  /** B8: the server's receive time of the photo (the "taken live, hh:mm" badge), the check, and the labelled sample. */
+  photo_at?: string
+  photo_check?: PhotoCheck
+  photo_sample?: boolean
+  /** B8: the place handed from the 3D mission or the story (a places.json id), when the turn carried one. */
+  place_hint?: string
   simulated: boolean
   event_id?: string
   /** B7: from the understand step, plus the keyword rules in code (seeds and the at-cap path get them from code only). */
@@ -211,6 +228,10 @@ export type TurnEvent =
   | { type: 'reply'; message: ChatMessage }
   | { type: 'audio'; message_id: string; audio_url: string; ms: number }
   | { type: 'cap'; message: ChatMessage }
+  /** B8: the citizen photo check finished (after the pin; never blocks it). `pin` carries the new verified state. */
+  | { type: 'photo'; report_id: string; pin: PublicPin; at: string; check: PhotoCheck; public: boolean; sample: boolean }
+  /** B8: points were awarded in this turn (the message is also stored in the thread as a notice). */
+  | { type: 'points'; delta: number; points: number; reason: PointsReason; message: ChatMessage }
   | { type: 'done'; report_id?: string; trace: TraceStep[]; timings: { to_pin_ms?: number; to_first_audio_ms?: number; total_ms: number } }
   | { type: 'error'; message: string }
 
@@ -250,7 +271,8 @@ export interface OutboxResponse { entries: WaOutboxEntry[] }
 export interface HealthResponse {
   ok: boolean
   models: { understand: string; reply: string; plan: string; stt: string; tts_live: string }
-  spend: { provider: 'anthropic' | 'elevenlabs'; today_usd: number; daily_cap_usd: number; total_usd: number; total_cap_usd: number }[]
+  /** B8 (refinement C): `daily_cap_usd` is null where no daily limit is set (production); previews keep a daily fuse. */
+  spend: { provider: 'anthropic' | 'elevenlabs'; today_usd: number; daily_cap_usd: number | null; total_usd: number; total_cap_usd: number }[]
   capped: boolean
   /** B3 item 2e: the presenter's run-sheet lights. */
   store_ok?: boolean
@@ -347,8 +369,10 @@ export interface Task {
   unit_hi?: string
   /** "22:00", IST. */
   from_time?: string
-  source: 'plan' | 'pin' | 'official' | 'auto'
+  source: 'plan' | 'pin' | 'official' | 'auto' | 'model'
   plan_id?: string
+  /** B8: the model's decision this task came from. */
+  decision_id?: string
   plan_item?: number
   proposal_id?: string
   urgent?: boolean
@@ -373,7 +397,7 @@ export interface Task {
 export interface Proposal {
   id: string
   room: string
-  source: 'plan' | 'chief' | 'auto'
+  source: 'plan' | 'chief' | 'auto' | 'model'
   title_en: string
   title_hi?: string
   plan_id?: string
@@ -409,7 +433,9 @@ export interface OpsMessage {
   /** The crew member's name (simulated) on a crew message. */
   crew_name?: string
   /** The chief's brief, plan and lessons carry this, so the UI can group them. */
-  part?: 'brief' | 'plan' | 'lessons' | 'flag'
+  part?: 'brief' | 'plan' | 'lessons' | 'flag' | 'risk'
+  /** B8: the "Tonight's risk" post carries its decision cards. */
+  decision_ids?: string[]
 }
 
 /** Streamed by POST /api/ops/open and POST /api/ops/turn as NDJSON, one per line. */
@@ -452,3 +478,210 @@ export interface OpsActResponse { messages: OpsMessage[]; tasks: Task[]; proposa
 /** POST /api/crew/turn (multipart): room, agent, action ('say' | 'ack' | 'done'), task_id?, text | audio, photo (image
  *  file, at most 1.5 MB) or sample ('cleared' | 'overflowing'), lang?. 'done' needs a photo or a sample. */
 export interface CrewTurnResponse { messages: OpsMessage[]; task?: Task; heard?: string }
+
+// ---- B8: the story site (docs/briefs/B8-story-site.md; contract/README.md, Story) ----
+
+/** The one example, fixed for the whole site: bins overflowing by the food stalls at Rajwada, at night. */
+export const STORY_PLACE_ID = 'rajwada-stalls'
+export const STORY_PLACE_LABEL = 'Rajwada food stalls'
+export const STORY_CHIP = "You're at Rajwada, by the food stalls"
+
+/** The 3D scene's mission marker hands the place to the story: `window.dispatchEvent(new CustomEvent(MISSION_EVENT,
+ *  { detail }))`, and the scene's `onMission` prop gets the same detail. Outside the story (/explore) the title card
+ *  links to `/?chapter=3`. */
+export const MISSION_EVENT = 'saathi:mission'
+export interface MissionDetail { mission: 'register_complaint'; place_id: string; place_label: string }
+
+/** B8: the citizen photo check (the crew check's pattern: Sonnet 5.5 vision, structured output, through the ledger).
+ *  Any failure answers matches 'unsure', so it never blocks a report. Trace step `photo_check` with detail.who 'citizen'. */
+export interface PhotoCheck {
+  matches: 'yes' | 'no' | 'unsure'
+  people_or_plates: 'yes' | 'no'
+  /** One short line in English, no names or personal details. */
+  reason: string
+  at: string
+  model?: string
+}
+/** The public rule: a citizen's photo shows on the issue page only when it matches and shows no people or plates.
+ *  Otherwise it stays officials-only, as before. */
+export const photoIsPublic = (c?: PhotoCheck): boolean => !!c && c.matches === 'yes' && c.people_or_plates === 'no'
+
+export type VerifiedBy = 'photo' | 'reporters' | 'crew'
+
+/** Display categories: the kinds, with traffic as its own category (a crowd or road pin carrying the congestion or
+ *  blocked_road signal). Not a new Kind, so merging, routing and the understand step stay as they are. */
+export type Category = 'garbage' | 'safety' | 'traffic' | 'water' | 'road' | 'crowd' | 'event' | 'place' | 'other'
+export const CATEGORIES: Category[] = ['garbage', 'safety', 'traffic', 'water', 'road', 'crowd', 'event', 'place', 'other']
+export function categoryOf(kind: Kind, signals: Signal[] = []): Category {
+  if ((kind === 'crowd' || kind === 'road') && (signals.includes('congestion') || signals.includes('blocked_road'))) return 'traffic'
+  return kind === 'emergency' ? 'other' : kind
+}
+
+/** The issue page (a sheet from any pin): GET /api/issue/pin?room=&id= . Public: no reporters, no raw text. */
+export type IssueStage = 'reported' | 'confirmed' | 'assigned' | 'on_the_way' | 'done' | 'verified' | 'fixed'
+export const ISSUE_STAGES: IssueStage[] = ['reported', 'confirmed', 'assigned', 'on_the_way', 'done', 'verified', 'fixed']
+export interface IssueStep { stage: IssueStage; done: boolean; at?: string; note?: string }
+export interface IssuePhoto {
+  /** `/api/issue/photo?room=&id=<report id>` (public citizen photos only) or the close photo's existing path. */
+  url: string
+  at: string
+  source: 'citizen' | 'crew'
+  /** "taken live, 21:04" (the server's receive time, IST) for citizens' photos; "verified by photo check" for the crew's. */
+  badge: string
+  /** The labelled stand-ins: true for the sample photo button and the crew's sample photos ("sample photo"). */
+  sample: boolean
+}
+export interface IssueChatMessage { id: string; at: string; from: 'citizen' | 'official' | 'system'; text: string; who?: string }
+export interface IssueResponse {
+  room: string
+  pin: PublicPin
+  /** Distinct reporters. */
+  people: number
+  photos: IssuePhoto[]
+  timeline: IssueStep[]
+  /** Drop order 6, only if there is room: anyone reads and posts; locks when the pin closes. */
+  chat?: IssueChatMessage[]
+  chat_locked?: boolean
+  updated_at: string
+}
+
+/** Points (drop order 5), per device (the anonymous user id), labelled simulated, no leaderboard. Room key `points:<user>`. */
+export const POINTS = { verified: 10, confirm: 2, fixed: 5 } as const
+export type PointsReason = keyof typeof POINTS
+/** The stall's offer unlocks at this many points (a verified report plus its fix). */
+export const OFFER_UNLOCK_POINTS = 15
+export interface PointsEvent { at: string; delta: number; reason: PointsReason; pin_id: string }
+/** GET /api/issue/points?room=&user= */
+export interface PointsResponse { room: string; user: string; points: number; events: PointsEvent[]; offer_unlocked: boolean; simulated: true }
+
+// ---- B8: the learning decision model (MODEL lane; code, no AI spend; contract/README.md, The model) ----
+
+export type DayType = 'weekday' | 'weekend' | 'festival' | 'event_night'
+export type HourBand = '06-10' | '10-14' | '14-18' | '18-21' | '21-24' | '00-06'
+export const HOUR_BANDS: HourBand[] = ['06-10', '10-14', '14-18', '18-21', '21-24', '00-06']
+/** One place x kind x hour band x day type: a Gamma-Poisson rate with recency decay over the simulated history, plus this
+ *  room's own live reports on top. */
+export interface RiskSlot {
+  /** `${place_id}|${kind}|${hour_band}|${day_type}` */
+  key: string
+  place_id: string
+  place_name: string
+  area: string
+  lat: number
+  lon: number
+  kind: Kind
+  hour_band: HourBand
+  day_type: DayType
+  /** Expected reports tonight in this slot, and the chance of at least one (0 to 1), with an 80 percent interval. */
+  expected: number
+  p_any: number
+  lo: number
+  hi: number
+  /** From the simulated history alone, before this room's reports. */
+  base_expected: number
+  base_p_any: number
+  /** This room's own (non-seed) reports counted into the slot. */
+  live_reports: number
+  signals?: Signal[]
+}
+/** An assisted decision: a proposed pre-emptive task for a top risk, its "because" line from templates (instant, free). */
+export interface Decision {
+  /** 'd_' + 8 */
+  id: string
+  slot_key: string
+  source: 'risk' | 'similar_events'
+  kind: Kind
+  agent: AgentId
+  with?: AgentId[]
+  place_id: string
+  place_name: string
+  lat: number
+  lon: number
+  what_en: string
+  what_hi?: string
+  crew_size: number
+  unit_en: string
+  unit_hi?: string
+  /** "21:00", IST; `by` true reads "before 21:00". */
+  from_time: string
+  by?: boolean
+  because_en: string
+  because_hi?: string
+  /** The slot holds this room's own report (the visitor's issue). */
+  includes_your_issue: boolean
+  status: 'proposed' | 'approved'
+  proposal_id?: string
+  task_ids?: string[]
+}
+/** "Updated from your issue": the slot's risk and the area's time to fix, before and after this room's reports and closes. */
+export interface LearnedDelta {
+  slot_key: string
+  place_name: string
+  area: string
+  kind: Kind
+  from_pin_id?: string
+  before: { expected: number; p_any: number }
+  after: { expected: number; p_any: number }
+  ttf_before_h: number | null
+  ttf_after_h: number | null
+}
+/** Time to fix by area and kind, the median and 80th percentile in hours, updated by every close. */
+export interface TtfRow { area: string; kind: Kind; median_h: number; p80_h: number; n: number; live_closes: number; slow: boolean }
+/** scripts/model/backtest: train on days 1 to 76, predict 77 to 90; also at 30, 45, 60 and 76 days of history. */
+export interface BacktestSummary {
+  train_days: number
+  test_nights: number
+  top_k: number
+  /** Of the top_k predicted slots each night summed over the test nights: how many had at least one report. */
+  hits_model: number
+  hits_baseline: number
+  of: number
+  ttf_mae_model_h: number
+  ttf_mae_baseline_h: number
+  growth: { history_days: number; hits_model: number; hits_baseline: number; of: number }[]
+  /** "On simulated history: it proves the method, not the city's numbers." */
+  label: string
+}
+/** GET /api/model/forecast?room= */
+export interface ForecastResponse {
+  room: string
+  tonight: { date: string; day_type: DayType; label: string }
+  /** Top risks tonight, highest first (the map's risk layer). */
+  slots: RiskSlot[]
+  /** The three decision cards: the Sarafa lane's dark spot and women-safety risk, the Rajwada stalls' garbage after 22:00
+   *  (holding the visitor's issue when there is one), and the TiE Summit plan at BCC from similar past events. */
+  decisions: Decision[]
+  /** Present once the room has a live report in a forecast slot. */
+  learned?: LearnedDelta
+  ttf: TtfRow[]
+  backtest: BacktestSummary
+  simulated: true
+  label: string
+  computed_at: string
+}
+/** POST /api/model/decide: Approve on a decision card creates its tasks in City Ops (writes on `city` need x-reset-key). */
+export interface DecideRequest { room: string; decision_id: string; lang?: Lang }
+export interface DecideResponse { decision: Decision; tasks: Task[]; proposals: Proposal[]; messages: OpsMessage[] }
+
+// ---- B8: the story's content files (DATA lane; web/content/story/) ----
+
+/** web/content/story/stall.json: an original stall with an invented name. Labelled "Simulated stall and offer". */
+export interface StallContent {
+  id: string
+  name_en: string
+  name_hi: string
+  owner_name: string
+  place_id: string
+  /** The owner's lines; the first is the greeting the "E: Talk" panel shows. `audio` is a /audio/story/... mp3 made once. */
+  lines: { id: string; lang: Lang; text: string; audio?: string }[]
+  menu: { name_en: string; name_hi: string; price_inr: number }[]
+  offer: { text_en: string; text_hi: string; points_needed: number }
+  simulated: true
+  label: string
+  /** How the invented name was checked: "web search, 29 Nov 2026: no well-known Indore stall uses this name". */
+  name_check: string
+}
+/** web/content/story/facts.json: chapter 1's facts, each with its source and the date it was read. */
+export interface StoryFact { id: string; text_en: string; text_hi?: string; source: string; url: string; checked: string }
+/** web/content/story/watch.json: the three "Watch" notes of chapter 4 (synthetic voices). */
+export interface WatchNote { id: string; lang: Lang; text: string; audio: string; synthetic: true }

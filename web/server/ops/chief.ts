@@ -257,7 +257,7 @@ function capAnswer(tasks: Task[], hi: boolean): string {
   const out = tasks.filter((t) => !['proposed', 'approved'].includes(t.status)).length
   return hi
     ? `आज का डेमो बजट पूरा हो गया है, इसलिए मुख्य सहायक गिनती से जवाब दे रहा है: ${proposed} काम स्वीकृति के लिए, ${out} भेजे जा चुके। Approve और Edit बटन काम करते हैं।`
-    : `The chief has used today's demo budget, so it answers from the counts: ${proposed} tasks waiting for approval, ${out} already dispatched. The Approve and Edit buttons still work.`
+    : `Saathi has used its demo budget, so the chief answers from the counts: ${proposed} tasks waiting for approval, ${out} already dispatched. The Approve and Edit buttons still work.`
 }
 
 /** A turn that lands while City Ops is still opening (the plan card is posted about half a second after the open mark)

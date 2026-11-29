@@ -68,7 +68,7 @@ export interface CheckResult {
 
 const CAP_VERDICT: Verdict = {
   result: 'unsure',
-  reason_en: "The photo check is paused for today's budget.",
+  reason_en: "The photo check is paused: Saathi has used its demo budget.",
   reason_hi: 'आज के बजट के कारण फ़ोटो की जाँच रुकी हुई है।',
 }
 const ERROR_VERDICT: Verdict = {

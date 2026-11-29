@@ -3,9 +3,11 @@
 // page carries ?mock=1. Once a route has answered for real, it never falls back again: a later failure keeps the last
 // values on screen instead of swapping in sample data.
 import type {
-  ChatMessage, HealthResponse, MapResponse, PublicPin, ResetResponse, ThreadResponse, TurnEvent,
+  ChatMessage, DecideResponse, ForecastResponse, HealthResponse, IssueResponse, Lang, MapResponse, PointsResponse, PublicPin,
+  ResetResponse, ThreadResponse, TurnEvent,
 } from '../../shared/types'
 import { fixturePins, fixtureTrace, fixtureTurn } from '../../shared/fixtures'
+import { fixtureDecisions, fixtureForecast, fixtureIssue, fixturePoints } from '../../shared/storyFixtures'
 
 export type Source = 'live' | 'fixture'
 
@@ -145,6 +147,13 @@ export interface TurnInput {
   lat?: number
   lon?: number
   voice: boolean
+  /** B8: a live photo (compressed in the browser, at most 1.5 MB). Sent alone, it joins the user's latest report within
+   *  10 minutes. `photoSample` marks the labelled "Sample photo" stand-in. */
+  photo?: Blob
+  photoName?: string
+  photoSample?: boolean
+  /** B8: the place handed from the 3D mission or the story (a places.json id, e.g. 'rajwada-stalls'). */
+  placeId?: string
 }
 
 export async function streamTurn(input: TurnInput, onTurnEvent: (e: TurnEvent, source: Source) => void, signal?: AbortSignal): Promise<Source> {
@@ -160,6 +169,9 @@ export async function streamTurn(input: TurnInput, onTurnEvent: (e: TurnEvent, s
       fd.set('lon', input.lon.toFixed(6))
     }
     if (input.voice) fd.set('voice', '1')
+    if (input.photo) fd.set('photo', input.photo, input.photoName ?? 'photo.jpg')
+    if (input.photoSample) fd.set('photo_sample', '1')
+    if (input.placeId) fd.set('place_id', input.placeId)
     let r: Response
     try {
       r = await fetch('/api/turn', { method: 'POST', body: fd, signal })
@@ -259,4 +271,45 @@ async function playFixtureTurn(input: TurnInput, onEvent: (e: TurnEvent) => void
       onEvent(e)
     }
   }
+}
+
+// ---- B8: the story (contract/README.md, Story). Fixtures in web/shared/storyFixtures.ts. ----
+
+/** The issue page behind any pin. */
+export function getIssue(room: string, pinId: string) {
+  return withFallback<IssueResponse>(
+    'issue',
+    () => fetchJSON('issue', `/api/issue/pin?room=${q(room)}&id=${q(pinId)}`),
+    () => ({ ...fixtureIssue, room, pin: { ...fixtureIssue.pin, id: pinId } }),
+  )
+}
+
+/** This device's Saathi points in a room (labelled simulated). */
+export function getPoints(room: string, user: string) {
+  return withFallback<PointsResponse>(
+    'points',
+    () => fetchJSON('points', `/api/issue/points?room=${q(room)}&user=${q(user)}`),
+    () => fixturePoints(room, user),
+  )
+}
+
+/** Tonight's risk, the decision cards, time to fix, the backtest, and what this room's reports changed. */
+export function getForecast(room: string) {
+  return withFallback<ForecastResponse>(
+    'forecast',
+    () => fetchJSON('forecast', `/api/model/forecast?room=${q(room)}`),
+    () => fixtureForecast(room),
+  )
+}
+
+/** Approve a decision card: its tasks are created in City Ops. */
+export function decide(room: string, decisionId: string, lang: Lang = 'en') {
+  return withFallback<DecideResponse>(
+    'decide',
+    () => fetchJSON('decide', '/api/model/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room, decision_id: decisionId, lang }) }),
+    () => {
+      const d = fixtureDecisions.find((x) => x.id === decisionId) ?? fixtureDecisions[0]
+      return { decision: { ...d, status: 'approved' }, tasks: [], proposals: [], messages: [] }
+    },
+  )
 }

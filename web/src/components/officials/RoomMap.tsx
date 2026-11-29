@@ -5,11 +5,12 @@
 // B7 (OPS-UI): with `tasks`, each task shows as its agent's icon in a small badge in the status colour (proposed and
 // approved lighter): on its pin's corner when the pin is on the map, else as its own marker at the task's place.
 import { useEffect, useRef, useState } from 'react'
+import { drawRisk } from '../model/riskLayer'
 import { Map as MlMap, Marker, NavigationControl, setWorkerUrl, type LngLatBoundsLike, type PaddingOptions } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './roommap.css'
-import type { Kind, PinStatus, Task } from '../../../shared/types'
+import type { Kind, PinStatus, RiskSlot, Task } from '../../../shared/types'
 import { esc, glyphSvg, KIND_NAME, kindVar, MAP_STYLE, STATUS_NAME } from '../../lib/look'
 import { addHaze, duskStyle } from '../../lib/duskMap'
 import { AGENT_BY_ID, agentName, TASK_TONE, TASK_WORD } from '../../lib/ops'
@@ -52,6 +53,8 @@ interface Props {
   onReady?: () => void
   /** B7: tasks to draw (the agent's icon and the status colour), at their pin or, without one, at their place. The OPS-UI lane draws them. */
   tasks?: Task[]
+  /** B8: tonight's risk layer (the MODEL lane draws it in components/model/riskLayer.ts). */
+  risk?: RiskSlot[]
 }
 
 const CHECK = '<svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.3l2.2 2.2 4.8-5"/></svg>'
@@ -178,6 +181,13 @@ export function RoomMap(props: Props) {
   }, [])
 
   // Frame the given bounds once loaded.
+  // B8: the risk layer, redrawn when the slots change (riskLayer.ts owns the sources and layers it adds).
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    drawRisk(map, props.risk ?? [])
+  }, [ready, props.risk])
+
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready || !bounds) return

@@ -46,7 +46,7 @@ export default function ExplorePage() {
           <h1>3D explore is for desktop</h1>
           <p>Open this page on a laptop or desktop to walk round Rajwada and the Brilliant Convention Centre in 3D.</p>
           <p>On a phone, the live city map shows the same reports.</p>
-          <Link className="btn" href={withRoom('/', room)}>Open the live map</Link>
+          <Link className="btn" href={withRoom('/map', room)}>Open the live map</Link>
         </div>
       </main>
     )
@@ -233,7 +233,7 @@ function Explore({ room }: { room: string }) {
       <canvas ref={canvas} className="ex-canvas" tabIndex={0} aria-label={`3D view of ${NAME[place]}. Walk with W A S D or the arrow keys.`} />
 
       <header className="ex-head">
-        <Link className="ex-back" href={withRoom('/', room === 'demo' ? 'demo' : room)} aria-label="Back to the live map">←</Link>
+        <Link className="ex-back" href={withRoom('/map', room === 'demo' ? 'demo' : room)} aria-label="Back to the live map">←</Link>
         <div>
           <h1>{NAME[place]}</h1>
           <p>
@@ -315,7 +315,7 @@ function Explore({ room }: { room: string }) {
       {error && (
         <div className="ex-loading" role="alert">
           <b>{error}</b>
-          <Link className="btn" href={withRoom('/', room)}>Open the live map</Link>
+          <Link className="btn" href={withRoom('/map', room)}>Open the live map</Link>
         </div>
       )}
       {showFps && <div className="ex-fps">{fps} fps</div>}

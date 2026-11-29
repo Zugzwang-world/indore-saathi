@@ -238,3 +238,70 @@ Learning from outcomes stays a roadmap line, never shown as done. Never say the 
 ### Spend
 
 The app's ledgers and caps stay as they are; every chief and photo-check call goes through `SpendLedger` (provider `anthropic`). At the cap the tap path still works (code only), the chief answers with the plain template from its tools, and the photo check answers `unsure` with "The photo check is paused for today's budget" (the official can still close from `/official`).
+
+## Story (B8, on branch `story`; docs/briefs/B8-story-site.md)
+
+One story website at `/` that follows **one example** (bins overflowing by the food stalls at Rajwada, at night) from landing in Indore to a city that learns. Types: the B8 blocks at the end of `web/shared/types.ts`; fixtures in `web/shared/storyFixtures.ts`; the client in `web/src/lib/api.ts` (`getIssue`, `getPoints`, `getForecast`, `decide`, and `TurnInput.photo`, `photoSample`, `placeId`). Builds next to what works: every DEMO.md line keeps passing (G2 and line 12 now on `/map`), WhatsApp is untouched, and the whole run works with WhatsApp off.
+
+### Routes and pages
+
+| Path | What |
+| --- | --- |
+| `/` | The story (`StoryPage`). `?room=` (the stage `demo`, the verifier a `t-*` room), else this browser's sandbox (`sandboxRoom()` in lib/tour.ts). `?chapter=N` jumps to chapter N. |
+| `/tour` | Lands on `/` with its query kept (App.tsx, before the first render). |
+| `/map` | The full live map (the old `/` MapPage, room `city` by default), with the QR and "Talk to Saathi" as before. |
+| `/explore` | The compact Rajwada scene full screen (`web/src/explore/RajwadaScene.tsx`). |
+| `/chat`, `/ops`, `/crew`, `/official`, `/memory`, `/how`, `/presenter` | Unchanged, each with the small "Back to the story" link (App.tsx), not in the story's menu. |
+
+### The place hand-off (3D → chat)
+
+The mission marker's title card dispatches `MISSION_EVENT` (`'saathi:mission'`) on `window` with `MissionDetail { mission: 'register_complaint', place_id: 'rajwada-stalls', place_label: 'Rajwada food stalls' }`, and calls the scene's `onMission` prop with the same. The story moves to chapter 3 and opens the chat with `placeHint={{ place_id: 'rajwada-stalls', chip: STORY_CHIP }}`. While the chip shows, every turn carries `place_id`. On `/explore` (no `onMission`) the card links to `/?chapter=3`.
+
+### `POST /api/turn` additions (REPORT lane)
+
+- `place_id` (optional): a places.json id handed from the story. The place step uses it unless the text names a known place more than 500 m from it (then the text wins). Kept on the report as `place_hint`.
+- `photo` (image, at most 1.5 MB, compressed in the browser) with `photo_sample=1` for the labelled sample. The server stamps `photo_at` with its own receive time (the "taken live, hh:mm" badge, IST). A turn with a photo and no text or audio joins the user's latest report in the room within 10 minutes; with none, the photo waits as `pending_photo:<user>` for 10 minutes and joins the next report.
+- **The citizen photo check** runs after the `pin` event (never delaying the pin or the reply): Sonnet 5.5 vision, effort `medium`, structured output `{ matches: yes | no | unsure, people_or_plates: yes | no, reason }`, through the turn's `SpendLedger`, server-side fallbacks on, `stop_reason` checked. Any failure or the cap answers `unsure`. Trace step `photo_check` with `detail.who: 'citizen'`. It emits `TurnEvent` `photo` with the pin's new state.
+- **Rule 8 changes:** a citizen's photo is public on the issue page only when `photoIsPublic(check)` (matches yes and no people or plates). Otherwise it stays officials-only, as before. Never on `/api/map`.
+- Emergencies are never delayed or gated by photos or checks; voice-only and typed reports always work.
+
+### Verified or unconfirmed (code)
+
+A pin is **verified** when it has a report whose photo matches (`photo`), or 2 or more distinct reporters (`reporters`), or the crew's verified close photo (`crew`). Otherwise it is **unconfirmed**: shown with that label, sorted lower in the officials' queue (after urgency, before count), never deleted. `Pin.verified`, `verified_by`, `verified_at`, `reporters` (distinct users), `category` (`categoryOf(kind, signals)`: traffic is crowd or road with `congestion` or `blocked_road`) and `public_photos` are set in code and served on `/api/map` as part of `PublicPin`.
+
+### Issue page, points (REPORT lane)
+
+| Route | In | Out |
+| --- | --- | --- |
+| `GET /api/issue/pin?room=&id=` | | `IssueResponse`: the public pin, `people`, public photos (citizens' by the rule; the crew's verified close photo last), the timeline `ISSUE_STAGES` from the pin, its tasks and close; `no-store`. Emergency pins 404. |
+| `GET /api/issue/photo?room=&id=<report id>` | | The image, only when that report's photo is public; else 404. |
+| `GET /api/issue/points?room=&user=` | | `PointsResponse` (room key `points:<user>`). |
+| `GET, POST /api/issue/chat` | drop order 6 | `{ room, pin_id, text, user }` through the existing abuse and personal-data filter; officials' status updates appear in it; locked once the pin closes. |
+
+Points, per device, labelled simulated, no leaderboard: +10 when your report's pin becomes verified, +2 when your report confirms someone else's pin, +5 when your issue is fixed (the close action, crew or official). Each award is a `notice` in the reporter's thread ("+10 Saathi points: your report is verified") and, inside a turn, a `points` event. The stall's offer unlocks at `OFFER_UNLOCK_POINTS` (15).
+
+**From City Ops:** a garbage pin that becomes verified gets a Sanitation proposal (one crew to the place, now; `taskForPin` and the proposal cards; `source: 'auto'`), once per pin, so chapter 5 needs one approve. "Approve, but send 3" edits the crew size, then approves and dispatches. The chief's brief lists the pin as before.
+
+**Crew samples by place:** `web/content/crew-samples.json` gains `by_place: { "rajwada-stalls": { cleared, overflowing } }`; the crew turn's `sample` picks the task's place pair when there is one, else the existing pair.
+
+### The model (MODEL lane; code, no AI spend)
+
+- **History:** `scripts/model/` generates 90 days for central Indore from places.json with a fixed seed (kind, place, time, day type, event and venue size, confirmations, verified, time to fix, first crew photo rejected), with planted patterns (garbage by food stalls after 22:00 on weekends and event nights; dark-spot and women-safety reports in a few lanes 21:00 to 24:00; crowd and traffic around events; slower fixes in some areas). Shipped pre-aggregated under `web/content/model/`, never as rows in Supabase. Labelled simulated wherever shown.
+- **Risk:** per place, hour band, kind and day type, a Gamma-Poisson rate with recency decay; the prior is the city-wide rate for that kind and hour. **Time to fix:** median and 80th percentile by area and kind. **Similar events:** match by venue, size and day type, extending the counted plan (its counts stay counted). **Decisions:** the top risks become proposed pre-emptive tasks with a "because" line from templates.
+- **Learning live:** stateless. Each forecast request reads the room's own (non-seed) reports and closes and adds them to the base counters, so the forecast is recomputed at once; `learned` is the before (base only) and after (base plus the room).
+- **Backtest:** `scripts/model/backtest` trains on days 1 to 76 and predicts 77 to 90 (top 10 slots a night with at least one report, against the same slot last week; time-to-fix error against a baseline), also at 30, 45, 60 and 76 days. It writes `web/content/model/backtest.json` and `MODEL_*` keys (each with N and M) into numbers.json, read, merged and written back so no other key changes. The label everywhere: "On simulated history: it proves the method, not the city's numbers".
+
+| Route | In | Out |
+| --- | --- | --- |
+| `GET /api/model/forecast?room=` | | `ForecastResponse`; `no-store` |
+| `POST /api/model/decide` | `DecideRequest` | `DecideResponse`: a proposal (`source: 'model'`) with the decision's task(s), approved and dispatched through the existing ops functions; writes on `city` need `x-reset-key` |
+
+**In City Ops:** the chief's unasked posts gain a fourth, "Tonight's risk" (`part: 'risk'`, `decision_ids`), with the three decision cards; the chief gains a `forecast` tool (trace step `forecast`), and the numbers rule holds. `/memory` gains the model view.
+
+### Content (DATA lane, `web/content/story/`)
+
+`stall.json` (`StallContent`), `facts.json` (`StoryFact[]`), `watch.json` (`WatchNote[]`, three synthetic-voice notes about the same bins); audio in `web/public/audio/story/` (the owner's lines, the Watch notes, Rajwada's story in English and Hindi, made once through the TTS ledger); sample photos in `web/public/samples/` (`story-bins.jpg` the visitor's live-photo sample; `story-crew-overflowing.jpg` and `story-crew-cleared.jpg` the crew's pair, same spot and framing; no people, text or brands). places.json gains `rajwada-stalls` with a checked, dated point. The story sandbox seed is the city background, the past and next events at BCC as before, and nothing at the Rajwada stalls (the visitor's report is the first).
+
+### Spend (B8 refinement C, the founder's decision)
+
+Production has **no daily limit**; the totals stay the hard stop (Anthropic 30 USD, ElevenLabs 10 USD). Previews (ledger `_spend_test`) keep a daily fuse of 3 USD Anthropic and 1 USD ElevenLabs. Either can be set by environment (`SAATHI_DAILY_CAP_ANTHROPIC_USD`, `SAATHI_DAILY_CAP_ELEVENLABS_USD`: a number or `off`). `HealthResponse.spend[].daily_cap_usd` is null where there is no daily limit. At a cap the notice says Saathi "has used its demo budget". The per-sandbox turn limit (30 a day) stays. `/presenter`'s spend light reads the totals.

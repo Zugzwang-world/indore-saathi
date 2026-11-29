@@ -26,12 +26,19 @@ const dayMonth = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', mo
 
 function spendLight(h: HealthResponse | undefined): Light {
   if (!h || !Array.isArray(h.spend) || h.spend.length === 0) return { tone: 'grey', word: 'Unknown', detail: 'The budget could not be read.' }
-  const parts = h.spend.map((s) => `${s.provider === 'anthropic' ? 'Claude' : 'ElevenLabs'} ${s.today_usd.toFixed(2)} of ${s.daily_cap_usd} USD`)
-  const share = Math.max(...h.spend.map((s) => s.today_usd / Math.max(s.daily_cap_usd, 0.0001)))
-  const atCap = h.capped || h.spend.some((s) => s.today_usd >= s.daily_cap_usd || s.total_usd >= s.total_cap_usd)
-  if (atCap) return { tone: 'red', word: 'At the cap', detail: `${parts.join(', ')} today. Typed reports still pin; replies are short notices without voice.` }
-  if (share >= 0.8) return { tone: 'amber', word: 'Near the cap', detail: `${parts.join(', ')} today, over 80 percent of a daily cap.` }
-  return { tone: 'green', word: 'Fine', detail: `${parts.join(', ')} today.` }
+  // B8 refinement C: production has no daily limit, so the light reads the totals (the hard stop) first.
+  const name = (p: string) => (p === 'anthropic' ? 'Claude' : 'ElevenLabs')
+  const parts = h.spend.map((s) => `${name(s.provider)} ${s.total_usd.toFixed(2)} of ${s.total_cap_usd} USD`)
+  const fuses = h.spend.filter((s) => s.daily_cap_usd !== null).map((s) => `${name(s.provider)} ${s.today_usd.toFixed(2)} of ${s.daily_cap_usd} USD today`)
+  const share = Math.max(...h.spend.map((s) => Math.max(
+    s.total_usd / Math.max(s.total_cap_usd, 0.0001),
+    s.daily_cap_usd !== null ? s.today_usd / Math.max(s.daily_cap_usd, 0.0001) : 0,
+  )))
+  const atCap = h.capped || h.spend.some((s) => s.total_usd >= s.total_cap_usd || (s.daily_cap_usd !== null && s.today_usd >= s.daily_cap_usd))
+  const tail = fuses.length ? ` Daily fuse on this preview: ${fuses.join(', ')}.` : ''
+  if (atCap) return { tone: 'red', word: 'At the cap', detail: `${parts.join(', ')} in all.${tail} Typed reports still pin; replies are short notices without voice.` }
+  if (share >= 0.8) return { tone: 'amber', word: 'Near the cap', detail: `${parts.join(', ')} in all, over 80 percent of a cap.${tail}` }
+  return { tone: 'green', word: 'Fine', detail: `${parts.join(', ')} in all.${tail}` }
 }
 
 function storeLight(h: HealthResponse | undefined): Light {
@@ -298,7 +305,7 @@ export default function PresenterPage() {
             </div>
             <ol className="script">
               <li><a className="link" href={withRoom('/chat', 'demo')} target="_blank" rel="noopener">The chat</a><span>Chapters 1 and 2: the problem, then a voice note</span></li>
-              <li><a className="link" href={withRoom('/', 'demo')} target="_blank" rel="noopener">The live map</a><span>Chapter 3: three more notes, the count goes up</span></li>
+              <li><a className="link" href={withRoom('/map', 'demo')} target="_blank" rel="noopener">The live map</a><span>Chapter 3: three more notes, the count goes up</span></li>
               <li>
                 <a className="link" href={withRoom('/ops', 'demo')} target="_blank" rel="noopener">City Ops</a>{' and '}
                 <a className="link" href={withRoom('/crew', 'demo', { team: 'sanitation' })} target="_blank" rel="noopener">the crew’s phone</a>

@@ -190,8 +190,14 @@ export interface ChatProps {
   showMapLink?: boolean
   /** The pin card's map link: open the live map in a new tab (default), or this instead. */
   onPinLink?: (pin: PublicPin) => void
-  /** A line to send as the citizen once ("Tell me about Rajwada" from "Hear its story"); a new `n` sends again. */
-  ask?: { text: string; n: number }
+  /** A line to send as the citizen once ("Tell me about Rajwada" from "Hear its story"); a new `n` sends again.
+   *  B8: with `photoSample`, the labelled sample photo goes with it (the story's "Do it for me"). */
+  ask?: { text: string; n: number; photoSample?: boolean }
+  /** B8: the place handed from the 3D mission or the story: a chip ("You're at Rajwada, by the food stalls") above the
+   *  composer, and `place_id` sent with every turn while it shows. The REPORT lane builds it. */
+  placeHint?: { place_id: string; chip: string }
+  /** B8: the camera button and the labelled "Sample photo" button (REPORT lane). Default true. */
+  allowPhoto?: boolean
 }
 
 export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTurnSaved, send, subtitle, showMapLink = true, onPinLink, ask }: ChatProps) {
@@ -470,7 +476,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
             <Icon name="layers" />
           </button>
           {showMapLink && (
-            <a className="icon-btn" href={withRoom('/', room)} target="_blank" rel="noopener" aria-label="Open the live map" title="Open the live map">
+            <a className="icon-btn" href={withRoom('/map', room)} target="_blank" rel="noopener" aria-label="Open the live map" title="Open the live map">
               <Icon name="map" />
             </a>
           )}
@@ -561,7 +567,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
                       Show it on the map<Icon name="pin" size={14} />
                     </button>
                   ) : (
-                    <a className="pc-link" href={withRoom('/', room, { pin: p.id })} target="_blank" rel="noopener">
+                    <a className="pc-link" href={withRoom('/map', room, { pin: p.id })} target="_blank" rel="noopener">
                       See it on the live map<Icon name="arrowOut" size={14} />
                     </a>
                   )}
@@ -717,7 +723,7 @@ export default function ChatPage() {
         <p>Hold the mic and say what you see on the street, in Hindi, English or Hinglish, or type it. Saathi sorts it, finds the spot, and puts it on the live city map, joined with everyone who reported the same thing.</p>
         <p>Nothing personal goes on the map: no names, no numbers, no photos.</p>
         <nav className="aside-links">
-          <a className="link" href={withRoom('/', room)} target="_blank" rel="noopener">Open the live map</a>
+          <a className="link" href={withRoom('/map', room)} target="_blank" rel="noopener">Open the live map</a>
           <Link className="link" href={withRoom('/how', room)}>See how a turn works</Link>
         </nav>
         <div className="aside-qr">

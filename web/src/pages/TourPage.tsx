@@ -679,7 +679,7 @@ export default function TourPage() {
       <>
         <p className="tc-lede">A report became a pin, other reports joined it, and every step was timed. The same core runs Indore’s live map.</p>
         <div className="end-links">
-          <a className="link" href={withRoom('/', 'city')} target="_blank" rel="noopener"><Icon name="map" size={18} />Open the live city map</a>
+          <a className="link" href={withRoom('/map', 'city')} target="_blank" rel="noopener"><Icon name="map" size={18} />Open the live city map</a>
           <a className="link" href={REPO} target="_blank" rel="noopener"><Icon name="arrowOut" size={18} />Read the code on GitHub</a>
         </div>
         <div className="end-qr">

@@ -66,8 +66,8 @@ export const UNCLEAR_REPLY =
   "I couldn't hear that clearly. Please say it again, a little closer to the phone, or type it."
 
 /** The spend-cap notice (contract/README.md, Spend caps). */
-export const CAP_NOTICE = "Saathi has used today's demo budget, so this reply is short. Your report is on the map."
-const CAP_NOTICE_NO_PIN = "Saathi has used today's demo budget, so this reply is short. Please type your report, with a landmark nearby."
+export const CAP_NOTICE = "Saathi has used its demo budget, so this reply is short. Your report is on the map."
+const CAP_NOTICE_NO_PIN = "Saathi has used its demo budget, so this reply is short. Please type your report, with a landmark nearby."
 const CAP_NOTICE_TOUR = 'This tour room has used its 30 turns for today. Open a new tour to keep going.'
 export const capNotice = (pinned: boolean) => (pinned ? CAP_NOTICE : CAP_NOTICE_NO_PIN)
 export const TOUR_LIMIT_NOTICE = CAP_NOTICE_TOUR

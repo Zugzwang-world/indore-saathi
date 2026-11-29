@@ -130,7 +130,7 @@ export async function runCrewTurn(i: CrewInput): Promise<CrewOutcome> {
     let sttLanguage: string | null = null
     if (i.audio && i.action !== 'done') {
       const est = scribeCost(i.audio.bytes.size / 16_000)
-      if (ledger.blocked('elevenlabs', est)) return { ok: false, status: 429, error: "Voice is paused for today's budget: type the reply instead." }
+      if (ledger.blocked('elevenlabs', est)) return { ok: false, status: 429, error: "Voice is paused: Saathi has used its demo budget. Type the reply instead." }
       const ts = performance.now()
       try {
         const h = await stt(i.audio.bytes, i.audio.mime)
@@ -141,7 +141,7 @@ export async function runCrewTurn(i: CrewInput): Promise<CrewOutcome> {
         heard = h.text
       } catch (e) {
         trace.push({ step: 'transcribe', model: STT_MODEL, ms: Math.round(performance.now() - ts), ok: false, detail: { error: errText(e).slice(0, 120) } })
-        if (e instanceof ElevenCapError) return { ok: false, status: 429, error: "Voice is paused for today's budget: type the reply instead." }
+        if (e instanceof ElevenCapError) return { ok: false, status: 429, error: "Voice is paused: Saathi has used its demo budget. Type the reply instead." }
         return { ok: false, status: 502, error: 'Could not transcribe the voice note: try again, or type the reply.' }
       }
       if (!words) return { ok: false, status: 422, error: 'Nothing was heard in the voice note: try again, or type the reply.' }

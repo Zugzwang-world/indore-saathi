@@ -524,7 +524,7 @@ export default function MapPage() {
 
   const chatPath = withRoom('/chat', room)
   const chatUrl = `${location.origin}/chat${room !== 'city' ? `?room=${room}` : ''}`
-  const tourPath = withRoom('/tour', 'city')
+  const tourPath = withRoom('/', 'city')
   // "Hear its story": the chat asks Saathi about the place, in this browser's last language (a new tab on a desktop,
   // where the map stays open; the same tab on a phone).
   const hearStory = (place: Place) => {
@@ -575,7 +575,7 @@ export default function MapPage() {
         )}
 
         <div className="map-actions">
-          <Link className="btn primary tour-btn" href={tourPath}>Take the tour</Link>
+          <Link className="btn primary tour-btn" href={tourPath}>See the story</Link>
           {flying ? (
             <button type="button" className="btn ghost" onClick={() => mapApi.current?.stopFly()}>Stop the fly-over</button>
           ) : (
@@ -605,7 +605,7 @@ export default function MapPage() {
       </aside>
 
       <div className="phone-cta">
-        <Link className="btn ghost big tour-btn" href={tourPath}>Take the tour</Link>
+        <Link className="btn ghost big tour-btn" href={tourPath}>See the story</Link>
         <Link className="btn primary big" href={chatPath}><Icon name="mic" size={20} />Talk to Saathi</Link>
       </div>
     </div>
