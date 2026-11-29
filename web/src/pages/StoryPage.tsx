@@ -615,13 +615,13 @@ export default function StoryPage() {
     </button>
   )
   const noteLine = (n: number) => notes[n] && <p className={`s-note ${notes[n]!.tone}`} role={notes[n]!.tone === 'error' ? 'alert' : undefined}>{notes[n]!.text}</p>
-  const lockCard = (n: number) => (
+  // A chapter that waits on your report: Do it for me (beside the headline) reports first, then does this chapter.
+  const lockCard = () => (
     <div className="s-lock">
       <G name="lock" size={26} />
-      <p><b>This needs your report first.</b> The city can’t act before someone reports it.</p>
+      <p><b>This needs your report first.</b> The city can’t act before someone reports it. Do it for me reports for you, then carries on.</p>
       <div className="s-lock-act">
         <button type="button" className="btn ghost" onClick={() => go(3)}>Report in chapter 3</button>
-        {doBtn(n)}
       </div>
     </div>
   )
@@ -703,7 +703,7 @@ export default function StoryPage() {
               <G name={st.watch?.done ? 'check' : 'people'} size={18} />{st.watch?.done ? 'Three more reported it' : running === 4 ? 'Watching…' : 'Watch'}
             </button>
           )}
-          panel={locked(4) ? lockCard(4) : near.has(4) ? (
+          panel={locked(4) ? lockCard() : near.has(4) ? (
             <Suspense fallback={wait('map')}>
               <TogetherPanel room={room} pins={mapPins} ourPin={ourPin} notes={st.watch?.notes} issueOpen={issueOpen} onIssue={setIssueOpen}
                 points={points?.data ? { ...points.data, points: shownPoints ?? points.data.points } : undefined} pointsSource={points?.source} />
@@ -713,7 +713,7 @@ export default function StoryPage() {
         {/* ---- 5 The city acts ---- */}
         <Chapter n={5} graphic={<CityFlow states={cityStates} />} note={noteLine(5)}
           actions={<>{doBtn(5)}{phone && !locked(5) && <button type="button" className="btn ghost" onClick={() => setOpsOpen(true)}><Icon name="layers" size={17} />Open City Ops</button>}</>}
-          panel={locked(5) ? lockCard(5) : near.has(5) ? (
+          panel={locked(5) ? lockCard() : near.has(5) ? (
             <Suspense fallback={wait('tall')}>
               <CityPanel room={room} gen={gen} view={cityView} onView={setCityView} onState={onOps} steps={steps5} fixed={fixedMsg}
                 points={shownPoints} suggest={crewSuggest} sheet={phone} open={opsOpen} onClose={() => setOpsOpen(false)} />
