@@ -5,9 +5,9 @@
 // and a language switch. Polls GET /api/ops/state every 2 s while the tab is visible. lib/ops.ts falls back to a local
 // simulation of the fixtures under plain vite or ?mock=1.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
-import type { AgentId, Lang, OpsActResponse, OpsEvent, OpsMessage, OpsStateResponse, Proposal, Task } from '../../../shared/types'
+import type { AgentId, DecideResponse, ForecastResponse, Lang, OpsActResponse, OpsEvent, OpsMessage, OpsStateResponse, Proposal, Task } from '../../../shared/types'
 import { TASK_FLOW } from '../../../shared/types'
-import type { Source } from '../../lib/api'
+import { getForecast, type Source } from '../../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../../lib/audio'
 import { isReadOnlyRoom } from '../../lib/officials'
 import { AGENTS, getOpsState, openOps, opsAct, opsTurn, TASK_TONE } from '../../lib/ops'
@@ -205,6 +205,23 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
     return [...base, ...streamed.filter((m) => m.channel === view && !ids.has(m.id))]
   }, [state, streamed, view])
 
+  // B8 MODEL: the "Tonight's risk" post's cards come from the forecast; it is read once the post is there and again when
+  // the room's tasks change (an Approve here or anywhere else).
+  const [forecast, setForecast] = useState<ForecastResponse | null>(null)
+  const hasRisk = (state?.group ?? []).some((m) => m.part === 'risk' && !!m.decision_ids?.length) || streamed.some((m) => m.part === 'risk' && !!m.decision_ids?.length)
+  const taskCount = state?.tasks.length ?? 0
+  useEffect(() => {
+    if (!hasRisk) return
+    let live = true
+    getForecast(room).then((r) => { if (live) setForecast(r.data) }, () => {})
+    return () => { live = false }
+  }, [hasRisk, room, taskCount])
+  const onDecided = useCallback((r: DecideResponse) => {
+    applyAct({ messages: r.messages, tasks: r.tasks, proposals: r.proposals })
+    setForecast((f) => (f ? { ...f, decisions: f.decisions.map((d) => (d.id === r.decision.id ? r.decision : d)) } : f))
+    void refresh.current()
+  }, [applyAct])
+
   const officialSpoke = messages.some((m) => m.from === 'official') || local.some((x) => x.t === 'pending')
   const planWaiting = (state?.proposals ?? []).some((p) => p.status !== 'dispatched')
 
@@ -331,7 +348,7 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
 
   const ctx: MsgCtx = {
     lang: ui, tasks, proposals, readOnly, audio, voiceUrls, playing, needTap, onPlay: play, acting,
-    onApprove: (p) => void approve(p), onEdit: edit, onCrew: openAgent, view,
+    onApprove: (p) => void approve(p), onEdit: edit, onCrew: openAgent, view, forecast, room, onDecided,
   }
 
   const agent = view === 'group' ? null : AGENTS.find((a) => a.id === view) ?? null
