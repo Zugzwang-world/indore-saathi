@@ -22,7 +22,7 @@ import {
   noteAudio, ONE_LINE, ourTask, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchRuns, type StoryState, type WatchRun,
 } from '../lib/story'
 import { Rail } from '../components/story/Rail'
-import { CityFlow, Facts, FourToOne, HoodLoop, LearnFlow, RajwadaPlan, ReportPath, TodayVsSaathi, type NodeState, type PathLive } from '../components/story/graphics'
+import { CityFlow, Facts, FourToOne, HoodLoop, LearnedBars, LearnFlow, RajwadaPlan, ReportPath, TodayVsSaathi, type NodeState, type PathLive } from '../components/story/graphics'
 import { ExplorePanel, startMission } from '../components/story/Explore'
 import { G } from '../components/story/glyphs'
 import { PanelBoundary } from '../components/story/PanelBoundary'
@@ -722,7 +722,7 @@ export default function StoryPage() {
           ) : wait('tall')} />
 
         {/* ---- 6 The city learns, then under the hood ---- */}
-        <Chapter n={6} graphic={<LearnFlow states={learnStates} n={{ decisions: fc?.decisions.length, approved: decidedN }} />} note={noteLine(6)}
+        <Chapter n={6} graphic={<><LearnFlow states={learnStates} n={{ decisions: fc?.decisions.length, approved: decidedN }} />{fc?.learned && <LearnedBars learned={fc.learned} />}</>} note={noteLine(6)}
           actions={doBtn(6, 'Approve one for me')}
           panel={near.has(6) ? (
             <PanelBoundary name="learn"><Suspense fallback={wait('tall')}>

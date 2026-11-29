@@ -203,6 +203,26 @@
 .sg-key .k.code::before { background: var(--s-code); }
 .sg-note { margin-top: 14px; font: 600 13.5px/1.45 var(--font-text); color: var(--muted); max-width: 44ch; }
 
+/* Chapter 6: "Updated from your issue", before and after on one 0 to 100 scale */
+.sg-learned { margin: 22px 0 0; display: grid; gap: 8px; padding: 14px 16px; border-radius: 20px; background: color-mix(in srgb, var(--s-model) 9%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-model) 30%, transparent); }
+.sg-learned figcaption { display: grid; gap: 2px; margin-bottom: 4px; }
+.sg-learned figcaption b { font: 900 16px/1.2 var(--font-display); }
+.sg-learned figcaption span { font: 600 13px/1.35 var(--font-text); color: var(--muted); }
+.sl-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 44px; gap: 10px; align-items: center; }
+.sl-k { font: 700 12.5px/1 var(--font-text); color: var(--muted); }
+.sl-track { position: relative; height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--fg) 7%, transparent); overflow: hidden; }
+.sl-track i { position: absolute; top: 0; bottom: 0; left: 0; }
+.sl-base { background: color-mix(in srgb, var(--s-model) 70%, var(--surface)); border-radius: 7px 0 0 7px; }
+.sl-row:not(.after) .sl-base { background: color-mix(in srgb, var(--s-model) 42%, var(--surface)); border-radius: 7px; }
+.sl-gain { background: var(--accent); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 0 7px 7px 0; }
+.sl-drop { background: repeating-linear-gradient(135deg, var(--ok) 0 3px, transparent 3px 6px); }
+.sl-v { font: 900 16px/1 var(--font-display); font-variant-numeric: tabular-nums; text-align: right; }
+.sl-row.after .sl-v { color: var(--accent); }
+.sl-delta { display: flex; align-items: center; gap: 8px; font: 700 13px/1.3 var(--font-text); color: var(--fg); }
+.sl-sw { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); }
+.sl-ttf { font: 600 13px/1.4 var(--font-text); color: var(--muted); }
+.sl-ttf b { color: var(--fg); font-weight: 900; }
+
 /* ---- Chapter 2: the Rajwada circle ---- */
 .sg-plan { margin: 0; display: grid; gap: 12px; }
 .sg-plan > svg { width: 100%; height: auto; display: block; }

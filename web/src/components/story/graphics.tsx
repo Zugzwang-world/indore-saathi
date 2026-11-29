@@ -3,6 +3,7 @@
 // the cool side the city, mauve the learning model; sand marks an AI step, mauve a code step. Every number comes
 // from web/content/numbers.json (NUM) or from the live room through props. Never typed.
 import type { ReactNode } from 'react'
+import type { LearnedDelta } from '../../../shared/types'
 import { FACTS, NUM, secs } from '../../lib/story'
 import { G, type GlyphName } from './glyphs'
 
@@ -263,9 +264,40 @@ export function LearnFlow({ states, n }: { states: Record<'history' | 'issue' | 
   )
 }
 
+/** "Updated from your issue", drawn: tonight's chance at the slot before and after this room's reports, on one honest
+ *  0 to 100 scale, the part your issue added in amber; and the area's time to fix, before and after. */
+export function LearnedBars({ learned }: { learned: LearnedDelta }) {
+  const b = Math.round(learned.before.p_any * 100)
+  const a = Math.round(learned.after.p_any * 100)
+  const lo = Math.min(a, b), hi = Math.max(a, b)
+  const what = learned.kind === 'garbage' ? 'garbage' : learned.kind
+  const ttf = learned.ttf_before_h !== null && learned.ttf_after_h !== null
+  const fmtH = (h: number) => `${Math.round(h * 10) / 10} h`
+  return (
+    <figure className="sg-learned" aria-label={`Updated from your issue: the chance of a ${what} report at ${learned.place_name} tonight went from ${b}% to ${a}%.`}>
+      <figcaption><b>Updated from your issue</b><span>Chance of a {what} report at {learned.place_name} tonight</span></figcaption>
+      <div className="sl-row">
+        <span className="sl-k">Before</span>
+        <span className="sl-track"><i className="sl-base" style={{ width: `${b}%` }} /></span>
+        <b className="sl-v">{b}%</b>
+      </div>
+      <div className="sl-row after">
+        <span className="sl-k">After</span>
+        <span className="sl-track">
+          <i className="sl-base" style={{ width: `${lo}%` }} />
+          <i className={a >= b ? 'sl-gain' : 'sl-drop'} style={{ left: `${lo}%`, width: `${Math.max(hi - lo, 0.8)}%` }} />
+        </span>
+        <b className="sl-v">{a}%</b>
+      </div>
+      <p className="sl-delta"><span className="sl-sw" aria-hidden="true" />{a === b ? 'No change yet' : `${a > b ? '+' : '−'}${hi - lo} points from this room’s reports`}</p>
+      {ttf && <p className="sl-ttf">Time to fix in {learned.area}: <b>{fmtH(learned.ttf_before_h!)}</b> before, <b>{fmtH(learned.ttf_after_h!)}</b> after{learned.ttf_after_h === learned.ttf_before_h ? ' (it moves once your issue is fixed)' : ''}</p>}
+    </figure>
+  )
+}
+
 // ---- Under the hood: the whole loop, AI and code, with the measured numbers ----
 
-export function HoodLoop({ backtest }: { backtest?: { hits_model: number; hits_baseline: number; of: number } }) {
+export function HoodLoop({ backtest }: { backtest?: { hits_model: number; hits_baseline: number; of: number; skill_pct?: number } }) {
   const n = (k: string) => NUM[k]
   return (
     <figure className="sg-hood" aria-label="How Indore Saathi is built, as one loop">
@@ -323,6 +355,7 @@ export function HoodLoop({ backtest }: { backtest?: { hits_model: number; hits_b
         {n('MERGE_RIGHT_N') && n('MERGE_N') && <div><dt>merged right</dt><dd>{n('MERGE_RIGHT_N')} of {n('MERGE_N')}</dd></div>}
         {n('COST_PER_REPORT_USD') && <div><dt>per report</dt><dd>{n('COST_PER_REPORT_USD')} USD</dd></div>}
         {backtest && <div className="model"><dt>model’s top slots that came true, simulated</dt><dd>{backtest.hits_model} of {backtest.of}<small>baseline {backtest.hits_baseline}</small></dd></div>}
+        {backtest?.skill_pct !== undefined && <div className="model"><dt>skill over the city-wide rate, simulated</dt><dd>{Math.round(backtest.skill_pct)}%</dd></div>}
       </dl>
       <p className="sg-note">
         Measured{NUM.BENCH_DATE ? ` on ${NUM.BENCH_DATE}` : ''}{NUM.BENCH_N ? ` over ${NUM.BENCH_N} test voice notes` : ''}; the voices and the transcriber are the same vendor, so transcription is a best case.

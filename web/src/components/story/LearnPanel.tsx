@@ -32,7 +32,8 @@ export default function LearnPanel({ room, forecast, source, ourPin, onApproved,
           <StoryMap pins={ourPin ? [ourPin] : []} risk={forecast.slots} wide label="Tonight's risk in central Indore, from the simulated history and this room's reports" />
         </div>
         <div className="s-cards">
-          <DecisionCards room={room} decisions={forecast.decisions} onApproved={onApproved} />
+          {/* `slots` gives each card its chance meter (the MODEL lane's prop; spread so this builds before it lands). */}
+          <DecisionCards room={room} decisions={forecast.decisions} onApproved={onApproved} {...({ slots: forecast.slots } as object)} />
         </div>
       </div>
       <div className="s-learn-row">
