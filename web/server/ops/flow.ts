@@ -222,6 +222,9 @@ export async function runFlow(i: FlowInput, emit: (e: OpsEvent) => void): Promis
       await act('dispatch', f.agent, [crewOf(f.agent, 1), ...withs.map((w) => crewOf(w, 1))],
         f.close === 'tracked' ? `${agentOf(f.agent).name_en} → control room` : `${agentOf(f.agent).name_en} → crew: ${fresh.crew_size} ${unit}`, { task_id: task.id })
       await pushTasks()
+    } else if (f.close !== 'tracked') {
+      // Approved and dispatched already (by the official's own tap or voice): the step is ticked, the flow carries on.
+      await act('approve', 'chief', [f.agent], `Approved already: ${task.crew_size} ${unitFor(task.unit_en, task.crew_size)}`, { check: 'approve', task_id: task.id }, 400)
     }
 
     // ---- 5. the crew's lines (simulated), in order: words, the patrol's visit, and Done (with the sample photo the line

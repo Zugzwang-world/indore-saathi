@@ -197,7 +197,7 @@ function ProposalCard({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
   const editable = Boolean(p) && p!.status === 'proposed' && !ctx.readOnly
   return (
     <div className={`oc-card oc-prop${p?.urgent ? ' urgent' : ''}`} role="group" aria-label={title}>
-      <p className="oc-kicker" lang={lang === 'hi' ? 'hi' : undefined}>{tr(lang, p?.source === 'model' || m.part === 'risk' ? 'risk' : 'plan')}</p>
+      <p className="oc-kicker" lang={lang === 'hi' ? 'hi' : undefined}>{tr(lang, p?.source === 'model' || m.part === 'risk' ? 'risk' : p && p.source !== 'plan' ? 'proposal' : 'plan')}</p>
       <p className="op-title" lang={lang === 'hi' && p?.title_hi ? 'hi' : undefined}>{title}</p>
       {items.length > 0 ? (
         <ol className="op-items">

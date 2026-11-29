@@ -27,7 +27,7 @@ export function FlowSide({ room, ops, ourPinId, fixedMsg, onSayApprove, sayBusy,
   const running = s.running === id
   const task = flowTask(id, ops, ourPinId, run?.task_id)
   // Ticks from this page's runs, and from the room's state (a reload, or a step done by hand).
-  const ticks = new Set([...(run?.ticks ?? []), ...(running || run ? [] : derivedTicks(id, task))])
+  const ticks = new Set([...(run?.ticks ?? []), ...(running && !run?.task_id ? [] : derivedTicks(id, task))])
   // The story's own flow speaks of your report only when the room has your pin (else it makes a sample report).
   const mine = id === 'sanitation' && Boolean(ourPinId || run?.fixed?.own)
   const items = flowChecks(f).map((c) => (id !== 'sanitation' || mine ? c
