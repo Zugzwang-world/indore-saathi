@@ -3,14 +3,14 @@
 // code over SIMULATED history plus the room's own reports), never typed here. Look A tokens; few words; the
 // simulated label always in view.
 import { useMemo, useState, type CSSProperties } from 'react'
-import type { AgentId, BacktestSummary, DecideResponse, Decision, HourBand, Kind, LearnedDelta, RiskSlot, Signal, TtfRow } from '../../../shared/types'
+import type { AgentId, BacktestSummary, DecideResponse, Decision, HourBand, Kind, LearnedDelta, LiveUpdate, RiskSlot, Signal, TtfRow } from '../../../shared/types'
 import { decide } from '../../lib/api'
 import { KIND_GLYPH, kindVar } from '../../lib/look'
 import { AGENT_BY_ID } from '../../lib/ops'
 import { Icon } from '../bits'
 import './model.css'
 
-export const MODEL_LABEL = "On simulated history: it proves the method, not the city's numbers"
+export const MODEL_LABEL = "Simulated history, a real model: it proves the method, not the city's numbers"
 
 const pct = (p: number) => `${Math.round(p * 100)}%`
 const num = (x: number) => (Math.round(x * 10) / 10).toFixed(1)
@@ -39,14 +39,14 @@ const tasksIn = (n: number, hi: boolean) => (hi ? `City Ops में ${n} क�
 /** The display word for a slot's kind (traffic is road with congestion; the lane's dark spot and women's safety). */
 export function riskKindWord(kind: Kind, signals?: Signal[]): string {
   if (kind === 'road' && signals?.includes('congestion')) return 'Traffic'
-  if (kind === 'safety' && signals?.includes('women_safety')) return 'Dark spot, women safety'
-  if (kind === 'safety') return 'Dark spot'
-  return { garbage: 'Garbage', crowd: 'Crowd', water: 'Water', road: 'Road' }[kind as string] ?? kind
+  if (kind === 'safety' && signals?.includes('women_safety')) return 'Women safety'
+  if (kind === 'safety') return 'Streetlights'
+  return { garbage: 'Garbage', crowd: 'Event crowd', water: 'Water', road: 'Roads' }[kind as string] ?? kind
 }
 function riskKindHi(kind: Kind, signals?: Signal[]): string {
   if (kind === 'road' && signals?.includes('congestion')) return 'ट्रैफ़िक'
-  if (kind === 'safety' && signals?.includes('women_safety')) return 'अंधेरा, महिला सुरक्षा'
-  if (kind === 'safety') return 'अंधेरा'
+  if (kind === 'safety' && signals?.includes('women_safety')) return 'महिला सुरक्षा'
+  if (kind === 'safety') return 'स्ट्रीटलाइट'
   return { garbage: 'कचरा', crowd: 'भीड़', water: 'पानी', road: 'सड़क' }[kind as string] ?? kind
 }
 
@@ -188,7 +188,7 @@ function Delta({ label, before, after, up }: { label: string; before: string; af
 
 /** "Updated from your issue": before → after of the slot's risk and of the area's time to fix. Pass `ttf` (the
  *  forecast's rows) to say, while the room has no fix there yet, that time to fix moves once the issue is fixed. */
-export function LearnedCard(props: { learned?: LearnedDelta; ttf?: TtfRow[] }) {
+export function LearnedCard(props: { learned?: LearnedDelta; ttf?: TtfRow[]; update?: LiveUpdate }) {
   if (!props.learned) return null
   const l = props.learned
   const row = props.ttf?.find((r) => r.area === l.area && r.kind === l.kind)
@@ -207,7 +207,13 @@ export function LearnedCard(props: { learned?: LearnedDelta; ttf?: TtfRow[] }) {
       {l.ttf_before_h !== null && (
         <Delta label={`Time to fix ${what} in the ${l.area}${waiting ? ' (moves once your issue is fixed)' : ''}`} before={hrs(l.ttf_before_h)} after={hrs(l.ttf_after_h)} up={(l.ttf_after_h ?? 0) > (l.ttf_before_h ?? 0) ? true : (l.ttf_after_h ?? 0) < (l.ttf_before_h ?? 0) ? false : undefined} />
       )}
-      <p className="md-note">Your reports and fixes are counted on top of the history, live.</p>
+      {props.update && props.update.features.length > 0 && (
+        <ul className="md-feats" aria-label="The features this room's reports changed">
+          {props.update.features.map((x) => <li key={x.name}><code>{x.name}</code><span>{x.before} → <b>{x.after}</b></span></li>)}
+          {props.update.rank.before !== props.update.rank.after && <li><code>rank</code><span>#{props.update.rank.before} → <b>#{props.update.rank.after}</b></span></li>}
+        </ul>
+      )}
+      <p className="md-note">This room's reports and fixes change the model's features, and the same trees run again, live.</p>
     </section>
   )
 }
@@ -247,7 +253,7 @@ export function TtfByArea(props: { rows: TtfRow[]; kind?: Kind }) {
           </li>
         ))}
       </ul>
-      <p className="md-note">Bar: median. Line: 8 in 10 fixed within. Every close updates it.</p>
+      <p className="md-note">The time-to-fix model's hours for a new issue now. Bar: the area's middle place. Line: its slower places. Every fix updates it.</p>
     </section>
   )
 }
@@ -309,32 +315,32 @@ export function BacktestCard(props: { backtest: BacktestSummary }) {
   return (
     <section className="md-backtest" aria-label="Backtest">
       <header>
-        <h3>Tested on nights it had not seen</h3>
+        <h3>Tested on days it had not seen</h3>
         <SimTag />
       </header>
       <div className="md-bt-stats">
         <div className="md-bt-stat main">
           <span className="md-bt-big">{b.hits_model} <small>of {b.of}</small></span>
-          <span className="md-bt-cap">top-{b.top_k} risk slots had a report, over {b.test_nights} nights</span>
+          <span className="md-bt-cap">top-{b.top_k} hotspot predictions a day that had a report, over {b.test_nights} test days</span>
         </div>
         <div className="md-bt-stat">
           <span className="md-bt-big">{b.hits_baseline} <small>of {b.of}</small></span>
-          <span className="md-bt-cap">baseline: the same slot last week</span>
+          <span className="md-bt-cap">the best baseline</span>
         </div>
         <div className="md-bt-stat">
           <span className="md-bt-big">{num(b.ttf_mae_model_h)} <small>h</small></span>
-          <span className="md-bt-cap">time-to-fix error, against {num(b.ttf_mae_baseline_h)} h for the city median</span>
+          <span className="md-bt-cap">time-to-fix error, against {num(b.ttf_mae_baseline_h)} h for the average</span>
         </div>
       </div>
       <div className="md-bt-charts">
         <MiniChart title={`Top-${b.top_k} hit rate, by days of history`} xs={xs} unit="%" lo={loHit} hi={hiHit}
           series={[{ name: 'model', ys: hitsModel, tone: 'main' }, { name: 'baseline', ys: hitsBase, tone: 'base' }]} />
         {skill && (
-          <MiniChart title="Sharpness: skill against the city-wide rate" xs={xs} unit="%" lo={Math.floor(Math.min(...skill) - 1)} hi={Math.ceil(Math.max(...skill) + 1)}
+          <MiniChart title="Skill against the best baseline" xs={xs} unit="%" lo={Math.floor(Math.min(...skill) - 1)} hi={Math.ceil(Math.max(...skill) + 1)}
             series={[{ name: 'model', ys: skill, tone: 'main' }]} />
         )}
       </div>
-      <p className="md-label-long">Trained on days 1 to {b.train_days}, tested on the next {b.test_nights}. {b.label}.</p>
+      <p className="md-label-long">Trained on {b.train_days} days, tested on the {b.test_nights} days after, never trained on. {b.label}</p>
     </section>
   )
 }

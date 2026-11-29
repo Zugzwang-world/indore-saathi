@@ -164,3 +164,10 @@
 .md-dec-head h3 { margin: 0; font: 800 17px/1.25 var(--font-display); flex: 0 1 auto; }
 .md-dec-head .md-note { flex: 1 0 100%; margin: 0; }
 .mdv-list-head { margin: 4px 0 0; font: 800 14px/1.3 var(--font-display); color: var(--muted); }
+
+/* B9 LEARN: the features this room's reports changed (LearnedCard on /memory). */
+.md-feats { display: grid; gap: 4px; margin: 4px 0 0; padding: 0; list-style: none; }
+.md-feats li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); font: 600 13px/1.2 var(--font-text); color: var(--muted); font-variant-numeric: tabular-nums; }
+.md-feats code { font: 700 12.5px/1.2 var(--font-mono); color: #B89CFF; }
+.md-feats b { color: var(--fg); }
+.mdv-model { font: 600 12.5px/1.4 var(--font-text); color: var(--muted); }

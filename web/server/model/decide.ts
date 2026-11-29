@@ -2,20 +2,17 @@
 // City Ops through the existing ops functions (approve, then dispatch), so the agents post their usual lines, the crew
 // chats get the task cards, a task near an open pin of its kind runs the existing assign action, and the auto crew
 // (demo and bench rooms only) takes it from there.
-//   - A risk card: a new proposal (`source: 'model'`) with one task (`source: 'model'`, `decision_id`).
-//   - The event card: the room's existing plan proposal (the memory's counted plan, as /ops posts it) when there is
-//     one, else that same proposal made now, never a second one; its tasks get the `decision_id`; the item similar events
-//     add joins it as a model task (or its own model proposal once the plan is already out).
+//   - B9: every card is a risk card from the model's ranking: a new proposal (`source: 'model'`) with one task
+//     (`source: 'model'`, `decision_id`). B8's event card from similar simulated nights is gone with B8's model; the
+//     memory's counted plan still comes to City Ops as the chief's plan card.
 // Once per decision and room: a second tap answers with what the first made.
-import type { DecideResponse, Decision, Lang, OpsMessage, Plan, Proposal, Task } from '../../shared/types.js'
+import type { DecideResponse, Decision, Lang, OpsMessage, Proposal, Task } from '../../shared/types.js'
 import { PLACE_BY_ID } from '../content.js'
 import { loadRoom } from '../officials/data.js'
-import { routePlanItem } from '../ops/route.js'
-import { chiefLine, listProposals, listTasks, modifyProposal, modifyTask, opsId, opsMessage, postMessages, putProposal, putTask } from '../ops/store.js'
-import { approve, bilingual, dispatch, proposePlan } from '../ops/tasks.js'
-import { fromWords, unitHi } from '../ops/words.js'
-import { getState, insertIfAbsent, deleteKeys } from '../sharedState.js'
-import { computeForecast, eventPlan } from './forecast.js'
+import { listProposals, listTasks, opsId, opsMessage, postMessages, putProposal, putTask } from '../ops/store.js'
+import { approve, bilingual, dispatch } from '../ops/tasks.js'
+import { insertIfAbsent, deleteKeys } from '../sharedState.js'
+import { computeForecast } from './forecast.js'
 
 export type DecideResult = { ok: true; body: DecideResponse; dispatched: Task[] } | { ok: false; status: number; error: string }
 
@@ -74,7 +71,7 @@ export async function decide(room: string, decisionId: string, lang: Lang | unde
     const messages: OpsMessage[] = []
     const proposalIds: string[] = []
 
-    if (dec.source === 'risk') {
+    {
       const id = opsId('pr')
       const task = taskFrom(room, dec, id, now)
       const prop: Proposal = {
@@ -87,51 +84,6 @@ export async function decide(room: string, decisionId: string, lang: Lang | unde
         ...bilingual(lang, (l) => (l === 'hi' ? `${prop.title_hi}\n${dec.because_hi ?? dec.because_en}` : `${prop.title_en}\n${dec.because_en}`)),
       }))
       proposalIds.push(id)
-    } else {
-      const ev = eventPlan(room, input, f.tonight.date)
-      if (!ev) return { ok: false, status: 409, error: 'this room has no event plan to act on' }
-      const { past, next } = ev.plan
-      const stored = (await getState(room, `plan:${ev.plan.id}`)) as Plan | undefined
-      const plan: Plan = stored ?? { id: ev.plan.id, room, past_event_id: past.id, next_event_id: next.id, counts: [], items: ev.plan.items, wording: '', computed_at: now }
-      const title = { en: chiefLine('plan_head', 'en', { event: next.name, past: past.name }), hi: chiefLine('plan_head', 'hi', { event: next.name, past: past.name }) }
-      const made = await proposePlan(room, plan, title, d.pins)
-      if (made.created && made.tasks.length) {
-        // The same plan card /ops posts, so the group shows what is being approved.
-        const lines = (l: 'en' | 'hi') => [l === 'hi' ? title.hi : title.en, ...made.tasks.map((t) => `• ${l === 'hi' ? (t.what_hi ?? t.what_en) : t.what_en}${fromWords(t.from_time, l)}`)].join('\n')
-        messages.push(opsMessage({ channel: 'group', from: 'chief', type: 'proposal', part: 'plan', proposal_id: made.proposal.id, ...bilingual(lang, lines) }))
-      }
-      await Promise.all(made.tasks.map((t) => modifyTask(room, t.id, (cur) => (cur.decision_id ? null : { ...cur, decision_id: dec.id }))))
-      proposalIds.push(made.proposal.id)
-
-      if (ev.extension) {
-        const x = ev.extension
-        const place = PLACE_BY_ID.get(x.item.place_id!)!
-        const out = made.proposal.status === 'dispatched'
-        const propId = out ? opsId('pr') : made.proposal.id
-        const r = routePlanItem(x.item.kind!)
-        const t: Task = {
-          id: opsId('t'), room, agent: x.agent, kind: x.item.kind!, place_id: place.id, place_name: place.name_en, lat: place.lat, lon: place.lon,
-          what_en: x.item.text.replace(/\s+from\s+\d{1,2}:\d{2}\s*$/, ''), what_hi: `${place.name_hi || place.name_en} पर ${x.item.number} ${unitHi(x.item.unit)}`,
-          crew_size: x.item.number, counted_size: x.item.number, unit_en: x.item.unit, unit_hi: unitHi(x.item.unit), from_time: x.item.from,
-          source: 'model', decision_id: dec.id, proposal_id: propId, order: made.tasks.length + 1, status: 'proposed',
-          notes: [{ at: now, text: `From similar event nights (simulated history): ${x.item.basis}` }], created_at: now,
-        }
-        if (x.agent !== r.primary || r.secondary.length) {
-          const w = r.secondary.filter((a) => a !== x.agent)
-          if (w.length) t.with = w
-        }
-        await putTask(room, t)
-        if (out) {
-          await putProposal(room, { id: propId, room, source: 'model', title_en: `From similar events: ${t.what_en}`, title_hi: `मिलते-जुलते आयोजनों से: ${t.what_hi}`, task_ids: [t.id], status: 'proposed', created_at: now })
-          proposalIds.push(propId)
-        } else {
-          await modifyProposal(room, propId, (cur) => (cur.task_ids.includes(t.id) ? null : { ...cur, task_ids: [...cur.task_ids, t.id] }))
-        }
-        messages.push(opsMessage({
-          channel: 'group', from: 'chief', type: 'text', part: 'risk',
-          ...bilingual(lang, (l) => (l === 'hi' ? `मिलते-जुलते आयोजनों से जोड़ा गया: ${t.what_hi}${fromWords(t.from_time, 'hi')}` : `Added from similar events: ${t.what_en}${fromWords(t.from_time, 'en')}. ${dec.because_en}`)),
-        }))
-      }
     }
 
     const dispatched: Task[] = []
