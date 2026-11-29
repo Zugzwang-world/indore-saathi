@@ -262,7 +262,7 @@ function stallsDecision(room: string, night: string, slot: RiskSlot, live: Live)
     lat: spot.lat,
     lon: spot.lon,
     what_en: `An extra bin and a sweep at the ${spot.name}`,
-    what_hi: `${spot.name_hi} पर एक अतिरिक्त डस्टबिन और सफ़ाई`,
+    what_hi: `${spot.name_hi} पर अतिरिक्त डस्टबिन और सफ़ाई`,
     crew_size: 1,
     unit_en: 'sweeper',
     unit_hi: 'सफ़ाईकर्मी',

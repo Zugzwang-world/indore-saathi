@@ -157,3 +157,10 @@
   color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); vertical-align: 1px;
 }
 .md-cards.compact .md-items li { font-size: 13px; }
+
+/* ---- the cards' heading: tonight's chosen actions (not the ranked list) ---- */
+.md-decisions { display: grid; gap: 10px; min-width: 0; }
+.md-dec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.md-dec-head h3 { margin: 0; font: 800 17px/1.25 var(--font-display); flex: 0 1 auto; }
+.md-dec-head .md-note { flex: 1 0 100%; margin: 0; }
+.mdv-list-head { margin: 4px 0 0; font: 800 14px/1.3 var(--font-display); color: var(--muted); }
