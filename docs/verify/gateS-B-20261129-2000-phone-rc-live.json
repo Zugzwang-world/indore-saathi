@@ -1,0 +1,62 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb8p07",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "rc-live",
+ "started": "2026-11-29T14:29:33.467Z",
+ "checks": [
+  {
+   "line": "S4L",
+   "id": "390: live finished room on the new build: counts show Garbage, Safety, Traffic (0), Water, Roads",
+   "status": "pass",
+   "detail": "[\"Garbage 5\",\"Safety 8\",\"Traffic 0\",\"Water 3\",\"Roads 7\",\"Events 3\",\"Places 3\"]"
+  },
+  {
+   "line": "S4L",
+   "id": "390: issue page timeline done to Fixed; the finished Watch button reads \"Three more reported it\" with a transparent background (contrast)",
+   "status": "pass",
+   "detail": "{\"tl\":\"done,done,done,done,done,done,done\",\"btnStyle\":{\"color\":\"rgb(134, 223, 166)\",\"bg\":\"rgba(0, 0, 0, 0)\",\"border\":\"color(srgb 0.52549 0.87451 0.65098 / 0.45)\"}}"
+  },
+  {
+   "line": "S6L",
+   "id": "390: live finished room, chapter 6 bottom row on the new build: nothing cut, nothing overlapping",
+   "status": "pass",
+   "detail": "{\"panelW\":358,\"cols\":\"358px\",\"over\":[{\"w\":358,\"scrollW\":358,\"clientW\":358,\"past\":0},{\"w\":358,\"scrollW\":358,\"clientW\":358,\"past\":0},{\"w\":358,\"scrollW\":358,\"clientW\":358,\"past\":0}],\"overlaps\":[],\"cutLabels\":[],\"labelW\":174}"
+  },
+  {
+   "line": "S6L",
+   "id": "390: no sideways scroll",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "S6L",
+   "id": "390: no paid call: the only non-GET request is City Ops opening on an intact room (POST /api/ops/open), and the ledger did not move",
+   "status": "pass",
+   "detail": "non-GET requests [\"POST /api/ops/open\"]; spend {\"anthropic\":1.7035,\"elevenlabs\":0.4101} -> {\"anthropic\":1.7035,\"elevenlabs\":0.4101}; card approved states false,true,false"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:live": "none"
+ },
+ "shots": [
+  "out/story-shots/10-ch4-together-390-live.png",
+  "out/story-shots/14-ch6-learns-390-live.png"
+ ],
+ "spend_before": {
+  "anthropic": 1.7035,
+  "elevenlabs": 0.4101
+ },
+ "spend_after": {
+  "anthropic": 1.7035,
+  "elevenlabs": 0.4101
+ },
+ "finished": "2026-11-29T14:29:48.537Z"
+}
