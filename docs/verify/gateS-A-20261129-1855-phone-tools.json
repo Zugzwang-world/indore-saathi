@@ -1,0 +1,494 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "tools",
+ "started": "2026-11-29T13:29:12.013Z",
+ "checks": [
+  {
+   "line": "S7",
+   "id": "map opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 3700,
+    "works": {
+     "canvas": true,
+     "pins": 52,
+     "header": "35 pins from 58 reports, 29 still open"
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "S7",
+   "id": "map: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 0,
+     "y": 404,
+     "w": 30,
+     "h": 36
+    },
+    "viewport": "390x844",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 90
+   }
+  },
+  {
+   "line": "S7",
+   "id": "map: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "S7",
+   "id": "chat opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 969,
+    "works": {
+     "mic": 1,
+     "file": 1,
+     "chips": 3
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "S7",
+   "id": "chat: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 0,
+     "y": 404,
+     "w": 30,
+     "h": 36
+    },
+    "viewport": "390x844",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 11
+   }
+  },
+  {
+   "line": "S7",
+   "id": "chat: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "S7",
+   "id": "ops opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 3494,
+    "works": {
+     "brief": true,
+     "plan_cards": 1,
+     "tonight": true
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "S7",
+   "id": "ops: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 0,
+     "y": 404,
+     "w": 30,
+     "h": 36
+    },
+    "viewport": "390x844",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 25
+   }
+  },
+  {
+   "line": "S7",
+   "id": "ops: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "S7",
+   "id": "crew opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 2470,
+    "works": {
+     "list": "Today Crew names are simulated. No task yet. When City Ops dispatches a task to Sanitation, it arrives here with its place."
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "S7",
+   "id": "crew: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 0,
+     "y": 404,
+     "w": 30,
+     "h": 36
+    },
+    "viewport": "390x844",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 4
+   }
+  },
+  {
+   "line": "S7",
+   "id": "crew: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "S7",
+   "id": "official opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 3658,
+    "works": {
+     "cards": 30,
+     "heading": "Open and assigned\n29",
+     "canvas": true
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "S7",
+   "id": "official: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "fail",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 0,
+     "y": 404,
+     "w": 30,
+     "h": 36
+    },
+    "viewport": "390x844",
+    "onTop": true,
+    "overControlsTop": [
+     {
+      "tag": "button",
+      "label": "Ready before anyone asked Open the plan Plan for T",
+      "px2": 460
+     }
+    ],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [
+     {
+      "tag": "h2",
+      "text": "Closed in the last 24 hours 1",
+      "px2": 260
+     }
+    ],
+    "controlsChecked": 77
+   }
+  },
+  {
+   "line": "S7",
+   "id": "official: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "S7",
+   "id": "memory opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 4187,
+    "works": {
+     "chars": 718,
+     "head": "स The city remembers room demo Officials City Ops Live map Saathi chat The last event Tonight: the learning model 2 9 3 OpenFreeMap © OpenMapTiles Data from OpenStreetMap 18:51 22 Oct, Indore Startup "
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "S7",
+   "id": "memory: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 0,
+     "y": 404,
+     "w": 30,
+     "h": 36
+    },
+    "viewport": "390x844",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 19
+   }
+  },
+  {
+   "line": "S7",
+   "id": "memory: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "S7",
+   "id": "how opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 3687,
+    "works": {
+     "chars": 2278,
+     "head": "स Live map Saathi chat Under the hood Every report takes the same path. AI sorts it, finds the place words and writes the words; code places it, merges it and counts. Each step is timed. A sample turn"
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "S7",
+   "id": "how: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 0,
+     "y": 404,
+     "w": 30,
+     "h": 36
+    },
+    "viewport": "390x844",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 4
+   }
+  },
+  {
+   "line": "S7",
+   "id": "how: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "S7",
+   "id": "explore opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 36186,
+    "works": {
+     "canvas": 0,
+     "stylised": true,
+     "loop_fallback": 1,
+     "head": "RAJWADA, INDORE Stylised 3D, not to scale The walk round Rajwada is in 3D on a laptop. Here, the square at night, the food stall, and the mission marker. START THE MISSION ← Back to the story"
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "S7",
+   "id": "explore: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 0,
+     "y": 404,
+     "w": 30,
+     "h": 36
+    },
+    "viewport": "390x844",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 1
+   }
+  },
+  {
+   "line": "S7",
+   "id": "explore: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "S7",
+   "id": "presenter opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 2000,
+    "works": {
+     "steps": 7,
+     "auto_crew_radio": "Off",
+     "story_step": true
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "S7",
+   "id": "presenter: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 0,
+     "y": 404,
+     "w": 30,
+     "h": 36
+    },
+    "viewport": "390x844",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 22
+   }
+  },
+  {
+   "line": "S7",
+   "id": "presenter: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "S7",
+   "id": "/tour?room=t-xxxxxx lands on /?room=t-xxxxxx (the story, query kept)",
+   "status": "pass",
+   "detail": {
+    "landed": "/?room=t-npvkcv",
+    "h1": "Indore’s living map",
+    "sent": "/tour?room=t-npvkcv"
+   }
+  },
+  {
+   "line": "S7",
+   "id": "/tour?room=t-xxxxxx&chapter=3 keeps both parameters",
+   "status": "pass",
+   "detail": "/?room=t-npvkcv&chapter=3"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:map": "none",
+  "overflow:chat": "none",
+  "overflow:ops": "none",
+  "overflow:crew": "none",
+  "overflow:official": "none",
+  "overflow:memory": "none",
+  "overflow:how": "none",
+  "overflow:explore": "none",
+  "overflow:presenter": "none"
+ },
+ "spend_before": {
+  "anthropic": 1.2057,
+  "elevenlabs": 0.2132
+ },
+ "auto_crew_before": false,
+ "spend_after": {
+  "anthropic": 1.2057,
+  "elevenlabs": 0.2132
+ },
+ "auto_crew_after": false,
+ "finished": "2026-11-29T13:30:34.980Z"
+}

@@ -1,0 +1,42 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "setup",
+ "started": "2026-11-29T13:23:01.517Z",
+ "checks": [
+  {
+   "line": "setup",
+   "id": "demo has one open food-court garbage pin with 2 reports, from the citizen's own thread",
+   "status": "pass",
+   "detail": [
+    {
+     "id": "p_vyghsclv",
+     "kind": "garbage",
+     "place": "BCC Food Court",
+     "count": 2,
+     "status": "open",
+     "summary": "Bins overflowing near the food court at Brilliant Convention Centre"
+    }
+   ]
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "spend_before": {
+  "anthropic": 1.0959,
+  "elevenlabs": 0.17
+ },
+ "auto_crew_before": false,
+ "spend_after": {
+  "anthropic": 1.1173,
+  "elevenlabs": 0.1831
+ },
+ "auto_crew_after": false,
+ "finished": "2026-11-29T13:23:18.364Z"
+}

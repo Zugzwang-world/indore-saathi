@@ -1,0 +1,54 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "exploretiming",
+ "started": "2026-11-29T13:30:54.415Z",
+ "checks": [
+  {
+   "line": "S7",
+   "id": "/explore on a phone: first useful paint (\"Start the mission\" visible) vs the load event",
+   "status": "pass",
+   "detail": {
+    "domcontentloaded_ms": 339,
+    "start_the_mission_visible_ms": 1144,
+    "load_event_ms": 1144,
+    "slowest_requests": [
+     {
+      "url": "/3d/story-loop.mp4",
+      "ms": 277,
+      "type": "media"
+     },
+     {
+      "url": "https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;9",
+      "ms": 179,
+      "type": "stylesheet"
+     },
+     {
+      "url": "https://fonts.gstatic.com/s/notosansdevanagari/v33/TuG7UUFzXI5FBtUq5a8",
+      "ms": 160,
+      "type": "font"
+     },
+     {
+      "url": "https://fonts.gstatic.com/s/nunito/v32/XRXV3I6Li01BKofINeaBTMnFcQ.woff",
+      "ms": 150,
+      "type": "font"
+     },
+     {
+      "url": "/explore?room=demo",
+      "ms": 145,
+      "type": "document"
+     }
+    ]
+   }
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "finished": "2026-11-29T13:30:55.899Z"
+}
