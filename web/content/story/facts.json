@@ -1,4 +1,22 @@
 [
-  { "id": "cleanest", "text_en": "Ranked India's cleanest city since 2016", "source": "PLACEHOLDER: Indore Municipal Corporation, tourism page (DATA lane verifies)", "url": "", "checked": "unverified" },
-  { "id": "indore311", "text_en": "About 9.7 lakh people on Indore 311", "source": "PLACEHOLDER: Indore Municipal Corporation, home page (DATA lane verifies)", "url": "", "checked": "unverified" }
+  {
+    "id": "cleanest",
+    "text_en": "Ranked India's cleanest city since 2016",
+    "text_hi": "2016 से भारत का सबसे स्वच्छ शहर",
+    "source": "Indore Municipal Corporation, Tourism page, read 29 Nov 2026",
+    "url": "https://www.imcindore.mp.gov.in/tourism",
+    "checked": "29 Nov 2026",
+    "quote": "It is consistently ranked as the cleanest city in India since 2016.",
+    "note": "Read word for word on the rendered page (and in its data) on 29 Nov 2026. IMC's own Our Achievements page (https://www.imcindore.mp.gov.in/our-achievement) tells it differently: Indore ranked 25th in 2016 and has been ranked India's cleanest city seven years in a row, so the first cleanest year there is 2017. The line follows the Tourism page as asked; \"seven years in a row\" is the safer wording if a judge checks."
+  },
+  {
+    "id": "indore311",
+    "text_en": "About 9.7 lakh people on Indore 311",
+    "text_hi": "इंदौर 311 पर करीब 9.7 लाख लोग",
+    "source": "Indore Municipal Corporation, home page counter \"311 App Subscriber\", read 29 Nov 2026",
+    "url": "https://www.imcindore.mp.gov.in/",
+    "checked": "29 Nov 2026",
+    "quote": "970,803 311 App Subscriber",
+    "note": "The counter counts up on load and keeps growing: it settled at 970,803 at 17:40 IST on 29 Nov 2026 (an earlier reading the same day showed 970,630). The page's data splits it into 966,672 citizens and 4,131 officers. The page also shows a static banner figure of 520,919 for the same label in its content data; the live counter is the one a visitor sees. No complaint counts are used anywhere."
+  }
 ]
