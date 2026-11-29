@@ -72,7 +72,7 @@ export function ModelView({ room }: { room: string }) {
       </div>
       <div className="mdv-col">
         <div className="mdv-head">
-          <h2>Tonight in central Indore</h2>
+          <h2>Tonight in Indore</h2>
           <p>{dateWords(f.tonight.date)}, {NIGHT[f.tonight.day_type]}. {MODEL_LABEL}.</p>
           {f.model && <p className="mdv-model">Model {f.model.version}: gradient-boosted trees per agent, trained on {f.model.trained_on.days} simulated days ({f.model.trained_on.from} to {f.model.trained_on.to}). <a className="link" href="/?chapter=6">How it learns</a></p>}
           <SourceNote source={source} />
