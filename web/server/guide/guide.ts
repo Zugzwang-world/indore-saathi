@@ -7,9 +7,9 @@ import Anthropic from '@anthropic-ai/sdk'
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import { z } from 'zod'
 import type { GuideAnswer, GuideFile, GuideQuestion, Lang, StallContent } from '../../shared/types.js'
-// The fact sheet. DATA's web/content/story/guide.json replaces this stand-in once it lands (the same GuideFile shape);
-// the client reads the same file (web/src/components/story/scene/guideContent.ts), so switch both imports together.
-import guideJson from './guide.standin.json' with { type: 'json' }
+// The fact sheet: DATA's checked facts, the five tappable questions with their grounded answers, tonight's simulated
+// events. The client reads the same file (web/src/components/story/scene/guideContent.ts).
+import guideJson from '../../content/story/guide.json' with { type: 'json' }
 import stallJson from '../../content/story/stall.json' with { type: 'json' }
 
 export const GUIDE = guideJson as unknown as GuideFile
@@ -73,7 +73,7 @@ Use ONLY the material below. Never add a fact, a date, a time, a price, a name o
 When you can answer:
 - text: one to three short sentences (at most 45 words), warm and plain, for speaking aloud. No lists, markdown, emojis or quotation marks.
 - Reply in the asker's language and script: Hindi in Devanagari when they asked in Hindi, Hinglish in Roman letters when they asked in Hinglish, English otherwise.
-- When you use the stall or the events, say that they are simulated, in the game.
+- When you use the stall or the events, say that they are simulated, in the game (in Hindi: सिम्युलेटेड, never नकली).
 - fact_ids: the ids in square brackets of every fact you used (empty when you used only the stall).
 - from: "facts" when facts carry the answer, "stall" when only the stall does, "events" when the events do.
 - ${NEUTRAL_VOICE}

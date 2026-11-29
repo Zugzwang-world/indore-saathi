@@ -1,8 +1,7 @@
-// The guide's content in the browser: the same file the server reads (web/server/guide/guide.ts), so a tappable question
-// shows its stored answer at once, with no network. DATA's web/content/story/guide.json replaces the stand-in once it
-// lands; switch this import and the server's together.
+// The guide's content in the browser: the same file the server reads (web/server/guide/guide.ts), DATA's
+// web/content/story/guide.json, so a tappable question shows its stored answer at once, with no network.
 import type { GuideEvent, GuideFile, GuideQuestion, Lang } from '../../../../shared/types'
-import guideRaw from '../../../../server/guide/guide.standin.json'
+import guideRaw from '../../../../content/story/guide.json'
 
 export const GUIDE = guideRaw as unknown as GuideFile
 

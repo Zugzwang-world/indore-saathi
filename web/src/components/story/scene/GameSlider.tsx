@@ -1,18 +1,16 @@
 // Chapter 2's infographic (B9 SCENE lane): a slider of four motion infographics on what the game solves, in place of
-// the how-to-play plan. Very few words: each slide is one title and one line (DATA's web/content/story/slider.json, a
-// stand-in here until it lands), and a small drawing in calm motion. It advances on its own every few seconds, pauses
+// the how-to-play plan. Very few words: each slide is one title and one line (DATA's web/content/story/slider.json),
+// and a small drawing in calm motion. It advances on its own every few seconds, pauses
 // while pointed at or focused, and stays still under prefers-reduced-motion (the dots still switch slides).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import standin from './slider.standin.json'
+import sliderRaw from '../../../../content/story/slider.json'
 import './slider.css'
 
 interface SliderItem { id: string; title_en: string; line_en: string }
 interface SliderFile { items: SliderItem[] }
 
-// DATA's file when it exists (the glob is empty until then), else the stand-in.
-const data = Object.values(import.meta.glob<SliderFile>('../../../../content/story/slider.json', { eager: true, import: 'default' }))[0]
-const ITEMS: SliderItem[] = (data?.items?.length ? data.items : (standin as SliderFile).items).slice(0, 4)
-const ART: Record<string, () => ReactNode> = { walk: Walk, ask: Ask, local: Local, civic: Civic }
+const ITEMS: SliderItem[] = (sliderRaw as SliderFile).items.slice(0, 4)
+const ART: Record<string, () => ReactNode> = { walk: Walk, ask: Ask, shops: Local, local: Local, mission: Civic, civic: Civic }
 const ORDER = [Walk, Ask, Local, Civic]
 const EVERY_MS = 6500
 
@@ -135,9 +133,14 @@ function Local() {
 function Civic() {
   return (
     <svg viewBox="0 0 360 200" className="gs-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="gs-beam" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#ffd04a" stopOpacity="0.6" /><stop offset="1" stopColor="#ffd04a" stopOpacity="0" />
+        </linearGradient>
+      </defs>
       <g transform="translate(88 132)" className="gs-marker">
         <ellipse rx="34" ry="11" className="mk-ring" />
-        <path d="M-30 0 V-62 A30 9 0 0 1 30 -62 V0" className="mk-beam" />
+        <path d="M-34 0 V-70 H34 V0" className="mk-beam" fill="url(#gs-beam)" />
         <ellipse rx="34" ry="11" className="mk-tap" />
       </g>
       <path d="M134 110 H 214" className="gs-arrow" pathLength={1} />

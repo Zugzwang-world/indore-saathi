@@ -73,7 +73,7 @@
 
 /* 4 one tap from fun to civic duty */
 .mk-ring { fill: rgba(255, 208, 74, 0.18); stroke: #ffd04a; stroke-width: 2.5; }
-.mk-beam { fill: rgba(255, 208, 74, 0.16); stroke: none; }
+.mk-beam { stroke: none; }
 .mk-tap { fill: none; stroke: #ffd04a; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .gs-arrow { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .gs-arrow-head { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }

@@ -171,6 +171,7 @@ export class RajwadaWorld {
     const lit = new THREE.MeshLambertMaterial({ vertexColors: true })
     const leaf = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color('#0b120c') })
     const glow = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.5, 1.5, 1.5), fog: false })
+    const palaceGlow = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.1, 0.98, 0.86), fog: false }) // warm amber, not white
     const canvasMat = (c: HTMLCanvasElement) => {
       const t = new THREE.CanvasTexture(c)
       t.flipY = false // glTF UVs start at the top left
@@ -191,7 +192,8 @@ export class RajwadaWorld {
       if (!m.isMesh) return
       const old = m.material as THREE.MeshStandardMaterial
       const n = m.name
-      if (n.startsWith('palace')) m.material = this.palaceMaterial(old.map)
+      if (n.startsWith('palace_glow')) m.material = palaceGlow
+      else if (n.startsWith('palace')) m.material = this.palaceMaterial(n)
       else if (n.startsWith('ground')) m.material = new THREE.MeshLambertMaterial({ map: paving, vertexColors: true })
       else if (n === 'stall_sign') m.material = canvasMat(this.paint.sign)
       else if (n === 'stall_menu') m.material = canvasMat(this.paint.menu)
@@ -224,9 +226,31 @@ export class RajwadaWorld {
     this.scene.add(sl)
   }
 
-  /** The baked palace, drawn unlit and re-graded for dusk: warm floodlight at its foot fading to mauve at the top. */
-  private palaceMaterial(map: THREE.Texture | null) {
-    const m = new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide })
+  /** B9: the rebuilt palace (blender/rajwada_palace.py), its fal-made textures by mesh name: tiling stone, plaster and
+   *  wood (UVs in metres), and one elevation per quad for the windows, the gate and the gallery over it. Drawn unlit,
+   *  lit by its vertex colours, and re-graded for dusk: warm floodlight at its foot fading to mauve at the top. */
+  private palaceTex = new Map<string, THREE.Texture>()
+  private baseFov = 50
+  private palaceMaterial(name: string) {
+    const kind = (/^palace_(stone|plaster|wood|window|door|gallery)/.exec(name) ?? [])[1]
+    const TILE: Record<string, [number, number, boolean]> = { stone: [3.2, 3.2, false], plaster: [4.5, 2.25, true], wood: [2.4, 2.4, false] }
+    let map: THREE.Texture | null = null
+    if (kind) {
+      map = this.palaceTex.get(kind) ?? null
+      if (!map) {
+        map = new THREE.TextureLoader().load(`${BASE}tex/rj_${kind}.webp`)
+        map.colorSpace = THREE.SRGBColorSpace
+        map.flipY = false // glTF UVs
+        map.anisotropy = 8
+        const t = TILE[kind]
+        if (t) {
+          map.wrapS = map.wrapT = t[2] ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping
+          map.repeat.set(1 / t[0], 1 / t[1])
+        }
+        this.palaceTex.set(kind, map)
+      }
+    }
+    const m = new THREE.MeshBasicMaterial({ map, vertexColors: true, side: kind && !TILE[kind] ? THREE.FrontSide : THREE.DoubleSide })
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying float vH;')
@@ -234,8 +258,8 @@ export class RajwadaWorld {
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying float vH;')
         .replace('#include <map_fragment>', `#include <map_fragment>
-          float k = smoothstep(1.0, 27.0, vH);
-          diffuseColor.rgb *= mix(vec3(0.92, 0.62, 0.42), vec3(0.30, 0.25, 0.42), k);`)
+          float k = smoothstep(0.0, 31.0, vH);
+          diffuseColor.rgb *= mix(vec3(1.06, 0.80, 0.60), vec3(0.50, 0.44, 0.64), k);`)
     }
     return m
   }
@@ -326,7 +350,7 @@ export class RajwadaWorld {
       const d = curve.getPointAt(i / 400).distanceTo(stopP)
       if (d < best) { best = d; stop = (i / 400) * len }
     }
-    this.auto = { obj: g.scene, curve, len, s: Math.max(0, stop - 24), stop, t: 0 }
+    this.auto = { obj: g.scene, curve, len, s: Math.max(0, stop - 40), stop, t: 0 }
     this.scene.add(g.scene)
     this.placeAuto()
   }
@@ -690,10 +714,17 @@ export class RajwadaWorld {
     const want = new THREE.Vector3(), look = new THREE.Vector3()
     if (this.mode === 'arrival') {
       const a = this.auto!.obj.position
-      if (!this.hero.visible) { // from inside the square, a slow dolly toward the gap as the auto comes in
-        const u = Math.min(1, this.modeT / 4)
-        want.set(this.center.x + 3 + u * 4, 3.6 - u * 0.9, this.center.z + 6.5 - u * 1.5)
-        look.set(a.x, 1.1, a.z)
+      if (!this.hero.visible) {
+        // B9: Rajwada first. From the north-east of the square (clear of the peepal tree), a slow dolly with the whole
+        // palace in frame; as the auto pulls up at the gap, the view eases round to it.
+        const u = THREE.MathUtils.smootherstep(Math.min(1, this.modeT / 6), 0, 1)
+        const left = this.auto!.stop - this.auto!.s
+        const w = 1 - THREE.MathUtils.smoothstep(left, 3, 16)
+        const c = this.center, tall = this.camera.aspect < 1
+        want.set(c.x + 12.5 + u * 1.5, 5.2 - u * 1.4, c.z - 15.5 + u * 3)
+        if (tall) want.set(c.x + 11 + u * 1.5, 4.4 - u * 1.0, c.z - 17 + u * 3)
+        const palace = new THREE.Vector3(-1.5, tall ? 13 : 13.5, this.gateZ())
+        look.copy(palace).lerp(new THREE.Vector3(a.x, 1.4, a.z), w)
       } else {
         this.chase(want, look, 4.2)
       }
@@ -719,8 +750,8 @@ export class RajwadaWorld {
       // phone panel takes the right edge); a question nudges the view up the facade a little
       const g = this.palaceLook(), f = g.clone().sub(h).setY(0).normalize(), right = new THREE.Vector3(-f.z, 0, f.x)
       const nod = Math.max(0, 1 - Math.abs(this.time - this.guideNudge - 1.2) / 1.2)
-      want.copy(h).addScaledVector(f, -3.9).addScaledVector(right, 1.9).setY(1.9)
-      look.copy(h).addScaledVector(f, 9).addScaledVector(right, 3.2).setY(4.2 + nod * 1.5)
+      want.copy(h).addScaledVector(f, -5.2).addScaledVector(right, 1.5).setY(1.85)
+      look.copy(g).addScaledVector(right, 5).setY(8.5 + nod * 1.2)
     } else if (this.mode === 'mission') {
       const f = this.fwd(this.heroYaw), right = new THREE.Vector3(-f.z, 0, f.x)
       want.copy(h).addScaledVector(f, 2.3).addScaledVector(right, -0.9).setY(1.65)
@@ -729,6 +760,12 @@ export class RajwadaWorld {
     } else {
       this.chase(want, look, this.camDist)
     }
+    const wide = (this.mode === 'arrival' && !this.hero.visible) || this.mode === 'guide' ? 8 : 0
+    const fov = this.baseFov + wide
+    if (Math.abs(this.camera.fov - fov) > 0.01) {
+      this.camera.fov += (fov - this.camera.fov) * damp(2.2, dt)
+      this.camera.updateProjectionMatrix()
+    }
     const k = this.mode === 'free' ? 7 : 2.4
     this.camPos.lerp(want, damp(k, dt))
     this.camLook.lerp(look, damp(k * 1.4, dt))
@@ -736,10 +773,11 @@ export class RajwadaWorld {
     this.camera.lookAt(this.camLook)
   }
 
+  /** The palace's front (three.js z): the story spot in front of the gate, 4.8 m on. */
+  private gateZ() { return this.at.get('at_gate')!.getWorldPosition(new THREE.Vector3()).z + 4.8 }
   /** The point the hero faces in guide mode: the palace's gate, at his own x within the gate block. */
   private palaceLook() {
-    const gate = this.at.get('at_gate')!.getWorldPosition(new THREE.Vector3())
-    return new THREE.Vector3(THREE.MathUtils.clamp(this.hero.position.x * 0.5, -8, 8), 0, gate.z + 6)
+    return new THREE.Vector3(THREE.MathUtils.clamp(this.hero.position.x * 0.5, -8, 8), 0, this.gateZ())
   }
 
   /** Behind the hero's right shoulder. */
@@ -748,6 +786,11 @@ export class RajwadaWorld {
     const head = this.hero.position.clone().setY(1.42).addScaledVector(right, 0.42)
     want.copy(head).addScaledVector(d, -dist * Math.cos(this.camPitch)).setY(head.y + dist * Math.sin(this.camPitch) + 0.15)
     look.copy(head).addScaledVector(d, 2.0).setY(1.32)
+    // B9: facing Rajwada, the view tilts up a little, so more of the palace is in frame
+    const toP = new THREE.Vector3(0, 0, this.gateZ()).sub(this.hero.position).setY(0).normalize()
+    const face = Math.max(0, d.dot(toP)) ** 2
+    look.y += 0.8 * face
+    want.y -= 0.1 * face
   }
 
   // ---- loop
@@ -756,7 +799,8 @@ export class RajwadaWorld {
     const w = this.canvas.clientWidth || 960, h = this.canvas.clientHeight || 540
     this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h
-    this.camera.fov = w / h < 1 ? 62 : 50
+    this.baseFov = w / h < 1 ? 62 : 50
+    this.camera.fov = this.baseFov + (this.mode === 'arrival' || this.mode === 'guide' ? 8 : 0)
     this.camera.updateProjectionMatrix()
   }
 
