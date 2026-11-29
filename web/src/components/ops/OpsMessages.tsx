@@ -4,7 +4,8 @@
 // with the AI photo check's verdict, and system lines ("Sanitation: on it."). /ops and the tour's chapter 4 use these
 // through OpsChat; /crew can use them too.
 import { useState, type CSSProperties, type ReactNode } from 'react'
-import type { AgentId, OpsMessage, Proposal, Task } from '../../../shared/types'
+import type { AgentId, DecideResponse, ForecastResponse, OpsMessage, Proposal, Task } from '../../../shared/types'
+import { DecisionCards } from '../model'
 import { AGENT_BY_ID } from '../../lib/ops'
 import { Icon } from '../bits'
 import { Avatar, CrewName, Glyph, hhmm, isAgent, isSamplePhoto, StatusChip, whoColor, whoName, type Who } from './bits'
@@ -32,6 +33,10 @@ export interface MsgCtx {
   onCrew?: (agent: AgentId) => void
   /** Which side the crew sits on: in an agent's chat the crew's lines are on the right. */
   view: 'group' | AgentId
+  /** B8 MODEL: tonight's forecast, for the "Tonight's risk" post's decision cards (loaded once that post is there). */
+  forecast?: ForecastResponse | null
+  room?: string
+  onDecided?: (r: DecideResponse) => void
 }
 
 const txt = (m: OpsMessage, lang: UiLang) => (lang === 'hi' && m.text_hi ? m.text_hi : m.text)
@@ -100,7 +105,26 @@ function partKicker(m: OpsMessage, lang: UiLang) {
   if (m.part === 'brief') return tr(lang, 'brief')
   if (m.part === 'lessons') return tr(lang, 'lessons')
   if (m.part === 'flag') return tr(lang, 'flag')
+  if (m.part === 'risk') return tr(lang, 'risk')
   return null
+}
+
+/** B8 MODEL: the chief's "Tonight's risk" post: its heading line, then its decision cards with Approve (the post's own
+ *  lines when the forecast is not loaded, or the night has turned and its cards are gone). */
+function RiskBody({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
+  const { lang } = ctx
+  const ids = m.decision_ids ?? []
+  const decisions = (ctx.forecast?.decisions ?? []).filter((d) => ids.includes(d.id))
+  const text = txt(m, lang)
+  if (!decisions.length || !ctx.room) return <p className="oc-text" lang={isHi(m, lang) ? 'hi' : undefined}>{text}</p>
+  return (
+    <>
+      <p className="oc-text" lang={isHi(m, lang) ? 'hi' : undefined}>{text.split('\n')[0]}</p>
+      <div className="oc-risk">
+        <DecisionCards room={ctx.room} decisions={decisions} slots={ctx.forecast?.slots} readOnly={ctx.readOnly} onApproved={ctx.onDecided} compact lang={lang} />
+      </div>
+    </>
+  )
 }
 
 function TextBubble({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
@@ -111,7 +135,7 @@ function TextBubble({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
     <div className={`bubble saathi oc-bubble${m.part ? ` part-${m.part}` : ''}`}>
       {kicker && <p className="oc-kicker" lang={lang === 'hi' ? 'hi' : undefined}>{m.part === 'flag' && <Icon name="close" size={13} />}{kicker}</p>}
       {m.type === 'voice' && <VoiceLine id={m.id} ctx={ctx} />}
-      <p className={`oc-text${m.type === 'voice' ? ' heard' : ''}`} lang={isHi(m, lang) ? 'hi' : undefined}>{txt(m, lang)}</p>
+      {m.part === 'risk' && m.decision_ids?.length ? <RiskBody m={m} ctx={ctx} /> : <p className={`oc-text${m.type === 'voice' ? ' heard' : ''}`} lang={isHi(m, lang) ? 'hi' : undefined}>{txt(m, lang)}</p>}
       {m.type === 'photo' || !src ? null : <PlayButton id={m.id} src={src} ctx={ctx} brief={m.part === 'brief'} />}
       <time>{hhmm(m.at)}</time>
     </div>
@@ -171,7 +195,7 @@ function ProposalCard({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
   const editable = Boolean(p) && p!.status === 'proposed' && !ctx.readOnly
   return (
     <div className={`oc-card oc-prop${p?.urgent ? ' urgent' : ''}`} role="group" aria-label={title}>
-      <p className="oc-kicker" lang={lang === 'hi' ? 'hi' : undefined}>{tr(lang, 'plan')}</p>
+      <p className="oc-kicker" lang={lang === 'hi' ? 'hi' : undefined}>{tr(lang, p?.source === 'model' || m.part === 'risk' ? 'risk' : 'plan')}</p>
       <p className="op-title" lang={lang === 'hi' && p?.title_hi ? 'hi' : undefined}>{title}</p>
       {items.length > 0 ? (
         <ol className="op-items">

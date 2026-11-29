@@ -638,7 +638,9 @@ export interface BacktestSummary {
   of: number
   ttf_mae_model_h: number
   ttf_mae_baseline_h: number
-  growth: { history_days: number; hits_model: number; hits_baseline: number; of: number }[]
+  growth: { history_days: number; hits_model: number; hits_baseline: number; of: number; skill_pct?: number }[]
+  /** B8 MODEL: skill against the city-wide rate, in percent (the top-10 count stays flat while probabilities sharpen). */
+  skill_pct?: number
   /** "On simulated history: it proves the method, not the city's numbers." */
   label: string
 }

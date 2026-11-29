@@ -46,7 +46,7 @@ function BackToStory() {
   if (typeof window !== 'undefined' && window.top !== window.self) return null
   const keep = room === 'demo' || room.startsWith('t-') ? room : 'city'
   return (
-    <Link className="back-story" href={withRoom('/', keep)} aria-label="Back to the story">
+    <Link className="back-story" href={withRoom('/', keep)} aria-label="Back to the story" title="Back to the story">
       <span aria-hidden="true">←</span> Back to the story
     </Link>
   )
