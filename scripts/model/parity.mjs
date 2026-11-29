@@ -66,5 +66,26 @@ for (const [id, s] of [...stats].sort()) console.log(`${id.padEnd(22)} rows ${St
 const missing = bundle.models.filter((m) => !stats.has(m.id)).map((m) => m.id)
 if (missing.length) console.log(`no parity rows for: ${missing.join(', ')}`)
 console.log(`${rows.length} rows, ${stats.size} models; worst ${worst.rel.toExponential(2)}${worst.id ? ` (${worst.id}: ${worst.got} vs ${worst.want})` : ''}`)
+// Monotone in the counts (the lead's spec change, 30 Nov): one more report at a place and slot must never lower that
+// row's demand. Checked on every state row with +1 on c1, c7, c14, c28 and c7_place (what one live report adds).
+let monoBad = 0
+const stateFile = join(dir, 'state.json')
+if (existsSync(stateFile)) {
+  const st = JSON.parse(readFileSync(stateFile, 'utf8'))
+  const idx = ['c1', 'c7', 'c14', 'c28', 'c7_place'].map((n) => st.demand_features.indexOf(n)).filter((i) => i >= 0)
+  const worst = []
+  for (const r of st.rows) {
+    const m = byId.get(`demand:${r.agent}`)
+    if (!m) continue
+    const y = r.x.slice()
+    for (const i of idx) y[i] += 1
+    const a = predict(m, r.x)
+    const b = predict(m, y)
+    if (b < a - 1e-9) { monoBad++; worst.push({ k: `${r.agent}|${r.place_id}|${r.slot}`, a, b }) }
+  }
+  worst.sort((p, q) => (q.a - q.b) - (p.a - p.b))
+  console.log(`monotone: ${monoBad} of ${st.rows.length} state rows fall with one more report${worst.length ? `; worst ${worst.slice(0, 3).map((w) => `${w.k} ${w.a.toFixed(3)} to ${w.b.toFixed(3)}`).join(', ')}` : ''}`)
+}
 if (fails) { console.error(`PARITY FAIL: ${fails} rows at or above 1e-6`); process.exit(1) }
+if (monoBad && process.argv.includes('--strict-monotone')) { console.error('MONOTONE FAIL'); process.exit(1) }
 console.log(`PARITY OK (${dir.replace(root + '/', '')})`)
