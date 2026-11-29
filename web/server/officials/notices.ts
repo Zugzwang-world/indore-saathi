@@ -1,5 +1,5 @@
 // Notices to every reporter of a pin when officials act (B2 item 1). The wording lives in web/content/notices.json
-// (English and Hindi). Each reporter gets one notice in their own language, in their thread (`thread:<user>`, what the
+// (English, Hindi and, since B9, Hinglish in Latin script). Each reporter gets one notice in their own language, in their thread (`thread:<user>`, what the
 // Saathi chat polls), and WhatsApp reporters also through the WhatsApp sender inside the 24-hour window. `notified`
 // counts deliveries: a chat reporter's thread, or a WhatsApp send that came back 'sent' or 'dry_run'.
 import type { ChatMessage, Kind, Pin, Report, Team, TraceStep } from '../../shared/types.js'
@@ -11,21 +11,31 @@ import { sendNotice, type NoticeResult } from '../whatsapp/send.js'
 /** Same cap as the turn core's thread. */
 const THREAD_MAX = 50
 
-type NoticeLang = 'en' | 'hi'
-/** Hindi and Hinglish speakers get the Hindi notice; English speakers the English one. */
-const noticeLang = (r: Report): NoticeLang => (r.lang === 'en' ? 'en' : 'hi')
+type NoticeLang = 'en' | 'hi' | 'hinglish'
+/** Each reporter gets the notice in their own language: Hindi, English, or (B9) Hinglish in Latin script. */
+const noticeLang = (r: Report): NoticeLang => (r.lang === 'en' ? 'en' : r.lang === 'hinglish' ? 'hinglish' : 'hi')
+
+/** B9: notices.json's Hinglish lines (Latin script) beside the English and Hindi ones. A missing Hinglish line falls back
+ *  to English, which a Hinglish reader reads, never to Devanagari. */
+type Line = { en: string; hi: string; hinglish?: string }
+const N = NOTICES as unknown as {
+  assigned_safety: Line; assigned: Line; closed: Line; closed_with_note: Line
+  teams_hi: Partial<Record<Team, string>>; teams_hinglish?: Partial<Record<Team, string>>; known_notes_hinglish?: Record<string, string>
+}
+const pick = (l: Line, lang: NoticeLang) => (lang === 'hinglish' ? (l.hinglish ?? l.en) : l[lang])
 
 export type NoticeAction = { action: 'assign'; team: Team } | { action: 'close'; note?: string; image_url: string }
 
 export function noticeText(kind: Kind, a: NoticeAction, lang: NoticeLang): string {
   if (a.action === 'assign') {
-    if (kind === 'safety' && a.team === 'Police patrol') return NOTICES.assigned_safety[lang]
-    const team = lang === 'hi' ? (NOTICES.teams_hi[a.team] ?? a.team) : a.team
-    return NOTICES.assigned[lang].replace('{team}', team)
+    if (kind === 'safety' && a.team === 'Police patrol') return pick(N.assigned_safety, lang)
+    const team = lang === 'hi' ? (N.teams_hi[a.team] ?? a.team) : lang === 'hinglish' ? (N.teams_hinglish?.[a.team] ?? a.team) : a.team
+    return pick(N.assigned, lang).replace('{team}', team)
   }
   const note = a.note?.trim()
-  if (!note) return NOTICES.closed[lang]
-  return NOTICES.closed_with_note[lang].replace('{note}', lang === 'hi' ? (KNOWN_NOTES_HI[note] ?? note) : note)
+  if (!note) return pick(N.closed, lang)
+  const noteIn = lang === 'hi' ? (KNOWN_NOTES_HI[note] ?? note) : lang === 'hinglish' ? (N.known_notes_hinglish?.[note] ?? note) : note
+  return pick(N.closed_with_note, lang).replace('{note}', noteIn)
 }
 
 /** Notes the server itself writes on a close, in Hindi for Hindi and Hinglish reporters (B7: the crew's verified

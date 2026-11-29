@@ -16,6 +16,7 @@ import { waitUntil } from '@vercel/functions'
 import type {
   Channel,
   ChatMessage,
+  CityEvent,
   Kind,
   Lang,
   PhotoCheck,
@@ -39,6 +40,8 @@ import { askPinText, call112Action, capNotice, emergencyReply, guessLang, photoJ
 import { routeArrival } from '../ops/arrive.js'
 import { proposeForVerified } from '../ops/sanitation.js'
 import { checkCitizenPhoto } from '../report/check.js'
+import { buildParams } from '../report/params.js'
+import { ownerHello } from '../report/chat.js'
 import { EMERGENCY_SIGNALS, routePin, signalsFromText, unionSignals, urgencyWith } from '../ops/route.js'
 import { errText, istDate, newId } from '../util.js'
 
@@ -131,6 +134,13 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
   // Per-user state and the turn count load while speech-to-text runs; pins load while Claude understands.
   const userP = getMany(room, [`pending:${user}`, `turns:${day}`, `pending_photo:${user}`])
   userP.catch(() => {})
+  // B9: the room's events, for the parameter card's day type (read once, beside the pins; never delays the pin).
+  let eventsP: Promise<Pick<CityEvent, 'starts_at'>[]> | null = null
+  const roomEvents = () =>
+    (eventsP ??= listPrefix(room, 'event:').then(
+      (rows) => rows.map((r) => r.value as CityEvent),
+      () => [],
+    ))
   // Spend: a warm instance checks its last read (no round trip); a cold one starts the read now and lets
   // speech-to-text run alongside it, then checks before anything else is paid for (at most one transcription over a cap).
   const known = peekSpend(day)
@@ -185,6 +195,17 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       ledger.flush().catch((e) => console.error(`[turn] spend write: ${errText(e)}`)),
     ])
     emit({ type: 'done', report_id: reportId, trace, timings: { ...timings, total_ms: timings.total_ms } })
+  }
+
+  /** B9: the parameter card (contract/README.md, B9): emitted after `pin`, and again after `photo` with photo_verified
+   *  set. The understand step is read from the report's trace (this turn's, when the report carries none yet). */
+  const emitParams = async (rep: Report, pin: StoredPin) => {
+    try {
+      const events = await Promise.race([roomEvents(), new Promise<[]>((r) => setTimeout(() => r([]), 400))])
+      emit({ type: 'params', params: buildParams(rep.trace?.length ? rep : { ...rep, trace }, pin, events) })
+    } catch (e) {
+      console.error(`[turn] params: ${errText(e)}`)
+    }
   }
 
   const saathiMsg = (text: string, lang: Lang, kind: ChatMessage['kind'], pin_id?: string): ChatMessage => {
@@ -369,6 +390,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     // ---- 2. understand (Claude, medium effort), or the rules sorter at a cap ----
     pinsP = listPrefix(room, 'pin:')
     pinsP.catch(() => {})
+    void roomEvents()
     // B7: the keyword rules' signals (agents.json signal_words), added to whatever the understand step finds.
     const codeSignals = signalsFromText(text)
     // Words of a medical emergency or a fire: the reply will be the fixed "call 112 now" text, so no reply is written ahead.
@@ -868,6 +890,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       // ---- pin event (not for an emergency: officials-only, so the citizen's own map never draws it) ----
       timings.to_pin_ms = since()
       if (!emergency) emit({ type: 'pin', pin: toPublic(pin), merged, report_id: id, ms: timings.to_pin_ms })
+      if (!emergency) background.push(emitParams({ ...report, trace: [...(pd?.trace ?? []), ...trace] }, pin))
 
       // ---- B8: after the pin (never delaying it or the reply): the proposal this join earned, and the
       // citizen photo check with what follows it. Emergencies skip both: they are never delayed or gated. ----
@@ -997,6 +1020,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           console.error(`[turn] photo verify: ${errText(e)}`)
         }
         emit({ type: 'photo', report_id: rep.id, pin: toPublic(after), at: photo.at, check: r.check, public: pub, sample: photo.sample })
+        await emitParams({ ...rep, photo_check: r.check }, after)
         await afterChange(before, after, 'photo')
       } catch (e) {
         console.error(`[turn] photo check: ${errText(e)}`)
@@ -1006,7 +1030,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     /** The Sanitation proposal when a garbage pin just became verified (B9: no points). Never throws. */
     async function afterChange(before: StoredPin | null, after: StoredPin, _cause: 'join' | 'photo') {
       try {
-        if (after.verified && !before?.verified) await proposeForVerified(room, after)
+        if (after.verified && !before?.verified) await Promise.all([proposeForVerified(room, after), ownerHello(room, after)])
       } catch (e) {
         console.error(`[turn] proposal: ${errText(e)}`)
       }
