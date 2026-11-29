@@ -60,7 +60,7 @@ const dow = (iso) => new Date(`${iso}T00:00:00Z`).getUTCDay()
 // [id, model area, place id it belongs to (model spots only), signals by kind]
 const SPOT_ROWS = [
   ['rajwada-stalls', 'Old City'],
-  ['rajwada', 'Old City'],
+  ['rajwada', 'Old City', undefined, { road: ['congestion'] }],
   ['sarafa', 'Old City'],
   ['sarafa-lane', 'Old City', 'sarafa', { safety: ['dark_spot', 'women_safety'] }],
   ['kanch-mandir', 'Old City'],

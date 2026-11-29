@@ -14,7 +14,17 @@
  "exposure": {"weekday": 19.875, "weekend": 8.126, "festival": 4.475, "event_night": 5.834},
  "spots": [
   {"id": "rajwada-stalls", "name": "Rajwada food stalls", "name_hi": "राजवाड़ा के खाने के ठेले", "area": "Old City", "lat": 22.718506, "lon": 75.855525},
-  {"id": "rajwada", "name": "Rajwada", "name_hi": "राजवाड़ा", "area": "Old City", "lat": 22.71802, "lon": 75.85476},
+  {
+   "id": "rajwada",
+   "name": "Rajwada",
+   "name_hi": "राजवाड़ा",
+   "area": "Old City",
+   "lat": 22.71802,
+   "lon": 75.85476,
+   "signals": {
+    "road": ["congestion"]
+   }
+  },
   {"id": "sarafa", "name": "Sarafa Bazaar", "name_hi": "सराफा बाज़ार", "area": "Old City", "lat": 22.71789, "lon": 75.85186},
   {
    "id": "sarafa-lane",

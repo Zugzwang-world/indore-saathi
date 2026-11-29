@@ -82,7 +82,25 @@ export function DecisionCards(props: { room: string; decisions: Decision[]; read
               </span>
               {d.includes_your_issue && <span className="md-yours">Includes your issue</span>}
             </div>
-            <p className="md-what" lang={hi && d.what_hi ? 'hi' : undefined}>{hi && d.what_hi ? d.what_hi : d.what_en}</p>
+            {(() => {
+              // The event card's wording is "<plan>: <item>; <item>; plus <item> (similar events)": a title and a short list.
+              const what = hi && d.what_hi ? d.what_hi : d.what_en
+              const at = d.source === 'similar_events' ? what.indexOf(': ') : -1
+              if (at < 0) return <p className="md-what" lang={hi && d.what_hi ? 'hi' : undefined}>{what}</p>
+              const items = what.slice(at + 2).split('; ')
+              return (
+                <>
+                  <p className="md-what" lang={hi && d.what_hi ? 'hi' : undefined}>{what.slice(0, at)}</p>
+                  <ul className="md-items">
+                    {items.map((it) => {
+                      const ext = /^(plus |साथ में )/.test(it)
+                      const text = it.replace(/^(plus |साथ में )/, '').replace(/ \((similar events|मिलते-जुलते आयोजनों से)\)$/, '')
+                      return <li key={it} className={ext ? 'ext' : undefined}>{text.charAt(0).toUpperCase() + text.slice(1)}{ext && <span className="md-ext">{hi ? 'मिलते-जुलते आयोजनों से' : 'added from similar events'}</span>}</li>
+                    })}
+                  </ul>
+                </>
+              )
+            })()}
             {slot && d.source === 'risk' && (
               <div className="md-meter" role="img" aria-label={`${pct(slot.p_any)} chance tonight`}>
                 <span className="md-meter-bar"><span style={{ width: pct(slot.p_any) }} /></span>

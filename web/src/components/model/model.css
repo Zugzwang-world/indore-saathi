@@ -146,3 +146,14 @@
 @media (max-width: 900px) {
   .mp-tabs { padding: 8px 12px 0; }
 }
+
+/* ---- the event card's plan as a list ---- */
+.md-items { list-style: none; margin: -2px 0 0; padding: 0; display: grid; gap: 4px; }
+.md-items li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.4; color: var(--fg); overflow-wrap: anywhere; }
+.md-items li::before { content: ''; position: absolute; left: 2px; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: var(--k); }
+.md-items li.ext::before { background: var(--accent); }
+.md-ext {
+  display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px; font: 800 11px/1.6 var(--font-text);
+  color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); vertical-align: 1px;
+}
+.md-cards.compact .md-items li { font-size: 13px; }
