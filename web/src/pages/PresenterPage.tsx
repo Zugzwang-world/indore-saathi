@@ -1,7 +1,8 @@
 // `/presenter` the Demo Day run-sheet (B3 item 2e; docs/DEMO-DAY.md). Three lights from /api/health (spend, the store,
-// the last keep-alive), then the six steps in order, each with its button or links: reset the demo room, the room
+// the last keep-alive), then the steps in order, each with its button or links: reset the demo room, the room
 // WhatsApp reports land in, the auto crew (B7, simulated), the QR code full screen, the tour or the scripted path, and
-// the fallback video's path. Under them, the last 20 WhatsApp outbox entries (hidden while /api/wa-outbox does not exist).
+// the fallback video's path. B8: step 5 opens the story at `/` in the demo room, with a link per chapter; step 6 is the
+// scripted path through the tools if the story misbehaves. Under them, the last 20 WhatsApp outbox entries (hidden while /api/wa-outbox does not exist).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './presenter.css'
 import type { HealthResponse, OutboxResponse, ResetResponse, WaOutboxEntry } from '../../shared/types'
@@ -11,11 +12,23 @@ import { pollVisible } from '../lib/poll'
 import { withRoom } from '../lib/router'
 import { Icon, Mark } from '../components/bits'
 import { Qr } from '../components/Qr'
+import { CHAPTERS } from '../lib/story'
+
+const STORY_SAY: Record<number, string> = {
+  1: 'Today vs Saathi, the two facts, the one line',
+  2: 'Rajwada in 3D: the auto, the stall, the mission marker',
+  3: 'Report the bins with a photo: the pin, then verified',
+  4: 'Watch: the count goes 1 to 4; tap the pin for its issue page',
+  5: 'Approve, but send 3; the overflowing photo is turned down, the cleared one closes the pin',
+  6: 'Tonight’s risk, the decision cards, what your issue changed; under the hood',
+}
 
 type Tone = 'green' | 'amber' | 'red' | 'grey'
 interface Light { tone: Tone; word: string; detail: string }
 
 const VIDEO = '~/Desktop/indore-saathi-demo.mp4'
+/** The story's chapters (lib/story.ts), each with what the presenter shows there. */
+const STORY_CHAPTERS = CHAPTERS.map((c) => ({ n: c.n, name: c.name, say: STORY_SAY[c.n] ?? c.title }))
 const LAST_RESET = 'saathi.presenter.last_reset'
 const KEEPALIVE_FRESH_H = 26
 
@@ -298,27 +311,43 @@ export default function PresenterPage() {
         <li className="step">
           <span className="step-no" aria-hidden="true">5</span>
           <div className="step-body">
-            <h2>Open the tour in a second tab</h2>
-            <p className="pr-help">Start at chapter 1. If the tour misbehaves, walk the scripted path instead, page by page, all in the demo room.</p>
+            <h2>Open the story in a second tab</h2>
+            <p className="pr-help">The story at <code>/</code>, in the demo room: one example, the bins by the Rajwada food stalls, from landing in Indore to a city that learns. Reset the demo room first (step 1). Each chapter has Do it for me; chapter 1 has Do it all for me. Keep the auto crew off (step 3), so chapter 5 shows the overflowing photo turned down.</p>
             <div className="step-act">
-              <a className="btn primary big" href="/tour" target="_blank" rel="noopener">Open the tour<Icon name="arrowOut" size={18} /></a>
+              <a className="btn primary big" href={withRoom('/', 'demo')} target="_blank" rel="noopener">Open the story<Icon name="arrowOut" size={18} /></a>
             </div>
-            <ol className="script">
-              <li><a className="link" href={withRoom('/chat', 'demo')} target="_blank" rel="noopener">The chat</a><span>Chapters 1 and 2: the problem, then a voice note</span></li>
-              <li><a className="link" href={withRoom('/map', 'demo')} target="_blank" rel="noopener">The live map</a><span>Chapter 3: three more notes, the count goes up</span></li>
-              <li>
-                <a className="link" href={withRoom('/ops', 'demo')} target="_blank" rel="noopener">City Ops</a>{' and '}
-                <a className="link" href={withRoom('/crew', 'demo', { team: 'sanitation' })} target="_blank" rel="noopener">the crew’s phone</a>
-                <span>Chapter 4: approve the plan with one edit; the overflowing photo is rejected, the cleared one closes the pin. <a className="link" href={withRoom('/official', 'demo')} target="_blank" rel="noopener">The officials’ dashboard</a> shows the same tasks.</span>
-              </li>
-              <li><a className="link" href={withRoom('/memory', 'demo')} target="_blank" rel="noopener">The memory</a><span>Chapter 5: Replay, then Accept</span></li>
-              <li><a className="link" href={withRoom('/how', 'demo')} target="_blank" rel="noopener">Under the hood</a><span>Chapter 6: the last turn’s trace and the architecture</span></li>
+            <ol className="script story-chapters">
+              {STORY_CHAPTERS.map((c) => (
+                <li key={c.n}>
+                  <a className="link" href={withRoom('/', 'demo', { chapter: String(c.n) })} target="_blank" rel="noopener">{c.n}. {c.name}</a>
+                  <span>{c.say}</span>
+                </li>
+              ))}
             </ol>
           </div>
         </li>
 
         <li className="step">
           <span className="step-no" aria-hidden="true">6</span>
+          <div className="step-body">
+            <h2>If the story misbehaves, walk the tools</h2>
+            <p className="pr-help">The same loop, page by page, all in the demo room.</p>
+            <ol className="script">
+              <li><a className="link" href={withRoom('/chat', 'demo')} target="_blank" rel="noopener">The chat</a><span>Report the bins by voice, with a photo</span></li>
+              <li><a className="link" href={withRoom('/map', 'demo')} target="_blank" rel="noopener">The live map</a><span>Three more notes, the count goes up; tap the pin for its issue page</span></li>
+              <li>
+                <a className="link" href={withRoom('/ops', 'demo')} target="_blank" rel="noopener">City Ops</a>{' and '}
+                <a className="link" href={withRoom('/crew', 'demo', { team: 'sanitation' })} target="_blank" rel="noopener">the crew’s phone</a>
+                <span>Approve with one edit; the overflowing photo is rejected, the cleared one closes the pin. <a className="link" href={withRoom('/official', 'demo')} target="_blank" rel="noopener">The officials’ dashboard</a> shows the same tasks.</span>
+              </li>
+              <li><a className="link" href={withRoom('/memory', 'demo')} target="_blank" rel="noopener">The memory</a><span>Tonight’s risk and the decision cards</span></li>
+              <li><a className="link" href={withRoom('/how', 'demo')} target="_blank" rel="noopener">Under the hood</a><span>The last turn’s trace and the architecture</span></li>
+            </ol>
+          </div>
+        </li>
+
+        <li className="step">
+          <span className="step-no" aria-hidden="true">7</span>
           <div className="step-body">
             <h2>Keep the video ready</h2>
             <p className="pr-help">If the network fails, play it full screen with sound. It is a local file and needs no network. Open it in its player on the first frame, in another window.</p>
