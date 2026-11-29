@@ -156,7 +156,7 @@ export function MotionCardView({ card: c, size = 'md', compactParams, onOpen }: 
         {c.detail && <span className="mc-detail">{c.detail}</span>}
         {by && <span className="mc-by">{by}</span>}
       </span>
-      {(c.kind === 'merged' || c.kind === 'pin') && c.count !== undefined && c.count > 1 && (
+      {c.kind === 'merged' && c.count !== undefined && c.count > 1 && (
         <span className="mc-count" aria-label={`${c.count} reports`}><b key={c.count}>{c.count}</b><small>reports</small></span>
       )}
       {c.image_url && c.kind !== 'params' && (

@@ -80,8 +80,8 @@ export function IssueChat({ room, pinId, issue, onChat, phone, user }: IssueChat
       <header className="ic-head">
         <span className="ic-owner-ic" aria-hidden="true">{owner ? <AgentGlyph id={owner} size={phone ? 20 : 17} /> : null}</span>
         <span className="ic-owner">
-          <b>{look ? look.name : 'The city'}</b>
-          <span>owns this issue, for the city</span>
+          <b>{look ? look.name : 'City team'}</b>
+          <span>{look ? 'owns this issue, for the city' : 'owns this issue'}</span>
         </span>
         <span className={`ic-state${locked ? ' shut' : ''}`}>{locked ? <>{LOCK}Locked</> : 'Open'}</span>
       </header>
