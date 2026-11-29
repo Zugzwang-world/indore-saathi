@@ -336,3 +336,69 @@ Talk with Hands Open 313, Big Wave Hello 28, Agree Gesture 25.
   Cycles render ran. The floor still guards every other run.
 - The owner is a man of about 50, made before DATA named him; DATA's "Vitthal Kaka" and its male premade voice fit.
 - Walking into the marker triggers the mission; click-to-walk steers round the marker unless you clicked on it.
+
+# B9 SCENE lane: Rajwada as it really looks, the guide phone, the slider (30 Nov 2026, branch `b9-scene`)
+
+Built from `docs/briefs/B9-final-build.md` (chapter 2, "Explore") and gate F2 in `docs/story/DEMO-F.md`.
+
+## The palace, rebuilt (`blender/rajwada_palace.py`, called by `rajwada_circle.py`)
+
+- References: the palace's front in public photographs (Wikimedia Commons, `Indore_Rajwada01.jpg`, the gate close-up
+  and the Diwali night view on the Rajwada article, read 30 Nov 2026), and the scout's checked facts: seven storeys,
+  the lower three of stone and the upper four of wood; the gate "nearly 22 feet" (6.7 m). No other dimension is
+  published, so the rest is read from the photographs: the gate block is about as wide as it is tall.
+- The gate block 30 m wide, 15.6 m deep, its front at y 33.6 as before. Stone floors to 12.2 m (grey-buff ashlar, small
+  arched windows, ground-floor niches), the cusped arched gate with its studded teak door (6.9 x 9.2 m with its stone
+  arch, the door itself about 6.7 m), the carved gallery (jharokha) over it on brackets under a chajja, two oriel
+  jharokhas beside it. Four wooden floors of 3.2 m to 25.5 m: cream lime plaster between arched windows in maroon
+  frames, a maroon band at every floor, a central bay stepping forward the full height. The top: rounded merlons
+  (kanguras), a domed pavilion at each front corner, a taller central pavilion with a saffron flag. Wings of three
+  floors (12.6 m) set 2 m back, round bastions at the ends, plain blocks round the courtyard behind.
+- Lit at night: about a fifth of the windows glow warm amber; two lanterns at the gate; the runtime's dusk grade (warm
+  floodlight at the foot to mauve at the top) stays.
+- Materials by mesh name (`circle.ts`, `palaceMaterial`): tiling stone, plaster and wood (UVs in metres), and one fal
+  elevation per quad for the windows, the gate and the gallery. All unlit, lit by vertex colour.
+- No Cycles bake any more: the circle builds in about a second. 8,879 faces in the whole circle GLB.
+
+## Layout changes in the circle (the game otherwise as B8 left it)
+
+- The stall cluster turned from the north-west to the south-west (stall at 213 degrees, carts at 186 and 240, the marker
+  at 236 degrees, 7.4 m out), a bench and two chatting citizens moved to the free north-west. The hero steps out of
+  the auto facing the palace, so the default camera behind him holds the gate, the stall and the marker together.
+- The arrival opens on Rajwada: a slow dolly from the north-east of the square (clear of the peepal tree) with the
+  whole palace in frame and a lens 8 degrees wider, then the view eases round to the auto as it pulls up. The auto
+  starts 40 m out (was 24) so the palace shot lasts about 4 s.
+- Facing the palace, the chase camera tilts up a little (look +0.8 m), so more of it shows while walking toward it.
+
+## fal (b9 scene rows; `blender/textures_b9.py`, models verified active 30 Nov 2026 with `scripts/fal_call.py verify`)
+
+| Texture | Model | Est. USD | Picked |
+| --- | --- | --- | --- |
+| window, door, gallery (2 images each) | `blackforestlabs/flux-3/klein/text-to-image` | 0.025 each | window 0, door 0, gallery 1 |
+| stone, wood, plaster | `fal-ai/patina/material` (basecolor) | 0.06 each | stone 0, wood 0, plaster 0 (its plain lower band, tiled mirrored) |
+
+**Spend: 0.255 USD** of this lane's 7 (ledger 13.58 before, 13.835 after, cap 24). No image-to-3D was needed: every
+prop in the circle is modelled. Picked files: `web/public/3d/tex/rj_*.webp` (217 KB together); originals in
+`<main>/out/3d/tex_b9/`.
+
+## Download (production build, `vite preview`, cold cache, 30 Nov 2026 01:45 IST; `record_loop.py fps`)
+
+- In all **3.05 MB** for `/explore` (B8: 3.1 MB): GLB 2.32 MB, three.js chunk 288 KB, the Draco decoder 193 KB, the
+  palace textures 217 KB (WebP), paving 20 KB.
+- `rajwada_circle.glb` **0.17 MB** (was 0.44 MB with B8's baked palace texture). First frame: the circle, the hero
+  (0.49 MB), the auto and the palace textures, about 0.9 MB (B8: 1.3 MB); the owner and citizens stream in after.
+- The phone loop `story-loop.mp4`: 720x900, 24 fps, **25.9 s, 1.96 MB** (CRF 29; B8 18.6 s, 1.50 MB), now with the
+  palace arrival and the guide phone; poster `story-loop.jpg` 113 KB is the palace, 2 s into the arrival.
+
+## Frame rate (this Mac: Apple M4, Chrome via Playwright, ANGLE Metal, 1440x900, pixel ratio 1)
+
+- **60 fps standing and 60 fps walking** (requestAnimationFrame over 5 s each), 54 draw calls, 87k triangles (B8: 45
+  calls, 86k triangles). `uv run scripts/scene/record_loop.py fps`.
+
+## Rebuild
+
+- Circle and palace: `scripts/blender/run_blender.sh circle blender/rajwada_circle.py --out web/public/3d` (about 1 s).
+- Textures (paid): `KIT_FAL_CAP_USD=24 uv run blender/textures_b9.py [window door gallery stone wood plaster]`, then
+  convert the picks to WebP in `web/public/3d/tex/rj_<name>.webp`.
+- Shots: `uv run scripts/scene/record_loop.py guide --base <url> [--ask "Who designed the metro?"]` (the arrival, the
+  default camera, the phone, a tapped question; `--ask` needs `/api`); the loop: `record_loop.py loop --crf 29`.

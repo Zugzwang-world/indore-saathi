@@ -24,7 +24,7 @@ import {
 import { Rail } from '../components/story/Rail'
 import { CityFlow, FourToOne, HoodLoop, LearnedBars, LearnFlow, RajwadaPlan, ReportPath, type NodeState, type PathLive } from '../components/story/graphics'
 import { Landing } from '../components/story/landing/Landing'
-import { ExplorePanel, startMission } from '../components/story/Explore'
+import { ExploreGraphic, ExplorePanel, startMission } from '../components/story/Explore'
 import { G } from '../components/story/glyphs'
 import { PanelBoundary } from '../components/story/PanelBoundary'
 import { Icon } from '../components/bits'
@@ -652,9 +652,9 @@ export default function StoryPage() {
           onStart={() => { unlockAudio(); go(2) }} onRunAll={() => void runAll()} onStartOver={() => void startOver()} />
 
         {/* ---- 2 Explore ---- */}
-        <Chapter n={2} graphic={<RajwadaPlan reached={st.mission} />}
+        <Chapter n={2} graphic={<ExploreGraphic />}
           actions={<button type="button" className="btn primary s-do-btn" onClick={() => startMission(onMission)}><G name="marker" size={18} />Start the mission</button>}
-          panel={<ExplorePanel phone={phone} live={sceneOn} onMission={onMission} />} />
+          panel={<ExplorePanel phone={phone} live={sceneOn} onMission={onMission} room={room} />} />
 
         {/* ---- 3 Report ---- */}
         {/* B9 (CITIZEN): no step flow. The phone and the live map that mirrors it; the steps appear beside the phone. */}

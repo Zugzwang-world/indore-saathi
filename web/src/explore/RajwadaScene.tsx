@@ -11,11 +11,15 @@ import { MISSION_EVENT, STORY_PLACE_ID, STORY_PLACE_LABEL, type MissionDetail, t
 import stallRaw from '../../content/story/stall.json'
 import { places } from '../lib/content'
 import type { Near, Paint, RajwadaWorld } from './circle'
+import { GuidePhone } from '../components/story/scene/GuidePhone'
+import { ROOM_RE } from '../../shared/types'
 
 export interface RajwadaSceneProps {
   /** In the story's chapter panel (true) or full screen on /explore. */
   embedded?: boolean
   onMission?: (d: MissionDetail) => void
+  /** The sandbox room the guide's questions count against (else ?room=, else demo). */
+  room?: string
 }
 
 const stall = stallRaw as unknown as StallContent
@@ -24,7 +28,7 @@ const HINDI = '"Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", sans
 const MOVE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 const STORY_AUDIO = { en: '/audio/story/rajwada-story-en.mp3', hi: '/audio/story/rajwada-story-hi.mp3' }
 
-type Panel = 'talk' | 'story' | null
+type Panel = 'talk' | 'story' | 'guide' | null
 type Debug = { world: RajwadaWorld; reelDone: boolean; state: () => object }
 
 /** The owner's lines in Hinglish, in order (the greeting first), each with its English line (`<id>-en`) under it. */
@@ -130,7 +134,7 @@ function Key({ k }: { k: string }) {
   return <kbd className="rz-key">{k}</kbd>
 }
 
-export default function RajwadaScene({ embedded, onMission }: RajwadaSceneProps) {
+export default function RajwadaScene({ embedded, onMission, room }: RajwadaSceneProps) {
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const world = useRef<RajwadaWorld>(undefined)
@@ -146,6 +150,7 @@ export default function RajwadaScene({ embedded, onMission }: RajwadaSceneProps)
   const [storyLang, setStoryLang] = useState<'en' | 'hi'>('en')
   const [voiceMissing, setVoiceMissing] = useState<Record<string, boolean>>({})
   const [talkIdx, setTalkIdx] = useState(0)
+  const [reelAsk, setReelAsk] = useState<string>()
   const audio = useRef<HTMLAudioElement>(undefined)
   const timers = useRef<{ at: number; fn: () => void }[]>([])
   const now = useRef(0)
@@ -184,6 +189,7 @@ export default function RajwadaScene({ embedded, onMission }: RajwadaSceneProps)
     panelRef.current = p
     if (p === 'talk') { w.setTalk(true); sayLine(0) }
     if (p === 'story') { w.setStory(true); playAudio(STORY_AUDIO[storyLang]) }
+    if (p === 'guide') { stopAudio(); w.setGuide(true) }
     setPanel(p)
   }, [playAudio, sayLine, storyLang])
 
@@ -192,8 +198,10 @@ export default function RajwadaScene({ embedded, onMission }: RajwadaSceneProps)
     stopAudio()
     w?.setTalk(false)
     w?.setStory(false)
+    w?.setGuide(false)
     setPanel(null)
-  }, [stopAudio])
+    if (embedded) root.current?.focus({ preventScroll: true }) // the keys come back to the scene
+  }, [stopAudio, embedded])
 
   /** Embedded: give the keys back to the page (after the hand-off, or once the scene is off screen). The scene drops
    *  focus and its held keys, so the story's own arrows and Space work at once; "Click to play" takes them again. */
@@ -318,7 +326,12 @@ export default function RajwadaScene({ embedded, onMission }: RajwadaSceneProps)
       return
     }
     if (!down || e?.repeat) return
-    if (code === 'KeyE' || code === 'Enter' || code === 'Space') {
+    if (code === 'Space') { // the hero's phone: Saathi as a tour guide
+      e?.preventDefault()
+      if (cardRef.current) return
+      if (panelRef.current === 'guide') closePanel()
+      else { if (panelRef.current) closePanel(); if (w.mode === 'arrival') w.skipArrival(); openPanel('guide') }
+    } else if (code === 'KeyE' || code === 'Enter') {
       e?.preventDefault()
       if (cardRef.current) return
       if (panelRef.current) closePanel()
@@ -358,7 +371,15 @@ export default function RajwadaScene({ embedded, onMission }: RajwadaSceneProps)
     talked.current = true
     after(0.4, () => {
       openPanel('talk')
-      after(3.8, () => { closePanel(); after(0.5, () => world.current?.walkToSpot('marker')) })
+      // B9: then the hero's phone, one tapped question, and on to the marker
+      after(3.8, () => {
+        closePanel()
+        after(0.6, () => {
+          openPanel('guide')
+          after(1.0, () => setReelAsk('q-history'))
+          after(5.2, () => { setReelAsk(undefined); closePanel(); after(0.5, () => world.current?.walkToSpot('marker')) })
+        })
+      })
     })
   }, [reel, near, panel, after, openPanel, closePanel])
   useEffect(() => {
@@ -369,6 +390,8 @@ export default function RajwadaScene({ embedded, onMission }: RajwadaSceneProps)
   const said = DIALOGUE[talkIdx] ?? DIALOGUE[0]
   const rajwada = places.find((p) => p.id === 'rajwada') as (typeof places)[number] & { story_en?: string; story_hi?: string } | undefined
   const storyText = storyLang === 'hi' ? rajwada?.story_hi : rajwada?.story_en
+  const urlRoom = q.current.get('room') ?? ''
+  const guideRoom = room ?? (ROOM_RE.test(urlRoom) ? urlRoom : 'demo')
   const cls = ['rajwada-scene', embedded ? 'embedded' : 'full', active ? 'active' : '', reel ? 'reel' : ''].filter(Boolean).join(' ')
 
   return (
@@ -399,9 +422,18 @@ export default function RajwadaScene({ embedded, onMission }: RajwadaSceneProps)
           <span><Key k="W" /><Key k="A" /><Key k="S" /><Key k="D" /> or arrows to walk</span>
           <span>Click the ground to walk there</span>
           <span>Drag to look</span>
+          <span><Key k="Space" /> ask Saathi</span>
           {embedded && <span><Key k="Esc" /> back to the page</span>}
         </div>
       )}
+
+      {ready && arrived && !panel && !card && (
+        <button className="rz-ask" onClick={() => { if (!active) play(); openPanel('guide') }} aria-label="Ask Saathi about Rajwada (Space)">
+          <span className="rz-ask-ic" aria-hidden="true">S</span>Ask Saathi <Key k="Space" />
+        </button>
+      )}
+
+      {panel === 'guide' && <GuidePhone room={guideRoom} onClose={closePanel} onAsk={() => world.current?.guideAsk()} tapNow={reelAsk} quiet={reel} />}
 
       {ready && near && !panel && !card && (
         <button className="rz-prompt" onClick={() => { if (!active) play(); openPanel(near === 'stall' ? 'talk' : 'story') }}>

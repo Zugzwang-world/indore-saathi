@@ -6,11 +6,12 @@ in front of its gate, a ring of shopfronts and food carts, trees, lamp posts, a 
 Writes web/public/3d/rajwada_circle.glb (Draco, WebP). Stylised, not to scale. Frame: metres, x east, y north, z up,
 with Rajwada's places.json point at the origin (the same frame as rajwada.glb; the gate faces north at y 33.6).
 
-- The palace is rajwada.glb's landmark mesh and its baked texture, reused as is (blender/build_places.py made it); the
-  city around it is dropped. The rest is new, low-poly and unbranded: no text anywhere except the stall's signboard and
+- B9: the palace is rebuilt to its real proportions by blender/rajwada_palace.py (seven storeys, the stone gate floors,
+  the wooden floors with their windows and jharokhas); its fal-made textures are applied at runtime by mesh name
+  (web/public/3d/tex/rj_*.webp). The rest is new, low-poly and unbranded: no text anywhere except the stall's signboard and
   menu board, which are blank planes (UV 0..1) the runtime paints from web/content/story/stall.json, so a name change
   needs no Blender run.
-- Objects by role (the runtime picks the material by name): palace (baked, unlit), ground (paving texture by UV in
+- Objects by role (the runtime picks the material by name): palace_* (see rajwada_palace.py), ground (paving texture by UV in
   metres, tinted by vertex colour), set and stall (vertex colour, lit), foliage (vertex colour, lit), glow and stall_glow
   (unlit, bright: lamps, shop lights, bulbs), stall_sign and stall_menu (canvas textures).
 - Empties carry the layout (glTF extras): at_* points (yaw in three.js terms: atan2(dx, dz) of the facing), ob_* round
@@ -29,6 +30,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import city_lib as C  # noqa: E402
+import rajwada_palace  # noqa: E402
 
 CX, CY = 0.0, 52.0  # the circle's centre, north of the gate
 R_WALK = 15.0       # the hero walks inside this radius (the runtime reads it from at_center's extras)
@@ -40,7 +42,6 @@ def args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("web/public/3d"))
-    ap.add_argument("--src", type=Path, default=Path("web/public/3d/rajwada.glb"))
     return ap.parse_args(argv)
 
 
@@ -271,18 +272,8 @@ def main():
     a = args()
     C.reset()
     R = random.Random(29)
-    # the palace: rajwada.glb's landmark, its baked texture kept; the OSM city around it dropped
-    bpy.ops.import_scene.gltf(filepath=str(a.src.resolve()))
-    for ob in list(bpy.data.objects):
-        if ob.type == "MESH" and ob.name.startswith("rajwada_landmark"):
-            ob.name = "palace"
-        else:
-            bpy.data.objects.remove(ob, do_unlink=True)
-    palace = bpy.data.objects["palace"]
-    palace.data.materials[0].name = "palace"
-    for img in bpy.data.images:
-        if img.size[0] > 2048:
-            img.scale(2048, 2048)
+    # the palace, rebuilt to its real proportions (B9: blender/rajwada_palace.py), its textures applied at runtime
+    rajwada_palace.build()
 
     g, s, leaf, glow = C.MB("ground"), C.MB("set"), C.MB("foliage"), C.MB("glow")
     st, stg, sign, menu = C.MB("stall"), C.MB("stall_glow"), C.MB("stall_sign"), C.MB("stall_menu")
@@ -302,7 +293,9 @@ def main():
         empty(f"at_auto_{i}", x, y)
     empty("at_auto_stop", 19.5, 51.0)  # where it stops (an index along the path, as a hint)
     sp = polar(0, R_WALK - 1.6)
-    empty("at_spawn", sp[0], sp[1], yaw=yaw3(-1, 0.15))
+    # B9: he steps out facing the palace, with the stall and the marker ahead on his right, so the default camera
+    # (behind him) has Rajwada in frame
+    empty("at_spawn", sp[0], sp[1], yaw=yaw3(-0.72, -0.69))
 
     # shopfronts on the north arc, beyond the edge, facing the square
     walls = [L("#e4c99a"), L("#c9d6d8"), L("#e8b9a4"), L("#dcd0a8")]
@@ -310,11 +303,12 @@ def main():
     for k, ang in enumerate((28, 62, 96, 130)):
         shopfront(s, glow, ang, 23.5, walls[k], awn[k], R, h=7.6 + R.random() * 1.6)
 
-    # the food stalls: two carts and the one stall with its owner, on the north-west, inside the edge
-    cart(s, glow, 118, 12.8, L("#d9442e"), L("#f2c14e"), R)       # a bhutta (roast corn) cart
-    cart(s, glow, 174, 12.8, L("#2f7fb6"), L("#e8e0c8"), R)       # a chai cart
-    f = stall(st, stg, sign, menu, 146, 12.2)
-    obstacles += [("cart_a", *polar(118, 12.6), 1.3), ("cart_b", *polar(174, 12.6), 1.3), ("stall", *f.p(0, -0.1), 2.3),
+    # the food stalls: two carts and the one stall with its owner, on the south-west (B9: turned from the north-west,
+    # so the stall and the palace share the view from the arrival), inside the edge
+    cart(s, glow, 186, 12.8, L("#d9442e"), L("#f2c14e"), R)       # a bhutta (roast corn) cart
+    cart(s, glow, 240, 12.8, L("#2f7fb6"), L("#e8e0c8"), R)       # a chai cart
+    f = stall(st, stg, sign, menu, 213, 12.2)
+    obstacles += [("cart_a", *polar(186, 12.6), 1.3), ("cart_b", *polar(240, 12.6), 1.3), ("stall", *f.p(0, -0.1), 2.3),
                   ("stall_l", *f.p(-1.9, 0.9), 0.8), ("stall_r", *f.p(1.9, 0.9), 0.8), ("easel", *f.p(2.55, 1.55), 0.6)]
     empty("at_stall", *f.p(0, 0), yaw=yaw3(*f.v(0, 1)))
     empty("at_owner", *f.p(0.25, 0.05), 0.14, yaw=yaw3(*f.v(0, 1)))
@@ -322,7 +316,7 @@ def main():
     empty("at_sign", *f.p(0, 1.44), 3.57)
 
     # the mission marker, by the stalls (the runtime draws it; nothing else here hints at a problem)
-    mk = polar(168, 7.6)
+    mk = polar(236, 7.4)
     empty("at_marker", mk[0], mk[1], r=1.25)
     # Rajwada's story: a spot in front of the gate
     empty("at_gate", 0.0, 38.4, r=4.5, yaw=yaw3(0, -1))
@@ -344,7 +338,7 @@ def main():
             x2, y2 = polar(a2 + 6, R_EDGE)
             s.ribbon([(x, y), (x2, y2)], 0.05, 0.55, L("#222026"))
     for a2 in list(range(148, 242, 4)) + list(range(298, 346, 4)):
-        if 160 < a2 < 186:
+        if 226 < a2 < 252:
             continue  # leave the chai cart's back open
         x, y = polar(a2, R_EDGE + 1.3)
         leaf.dome(x, y, 0.0, 1.0 + R.random() * 0.2, L(R.choice(["#3c6a3a", "#467a40", "#355d34"])), seg=7, rings=2)
@@ -356,17 +350,17 @@ def main():
             continue
         tree(s, leaf, x, y, 6.5 + R.random() * 2.5, 2.4 + R.random() * 0.8, R)
 
-    for ang in (40, 215, 322):
+    for ang in (40, 150, 322):
         bench(s, ang, 9.6)
         obstacles.append((f"bench_{ang}", *polar(ang, 9.6), 1.0))
 
     # the idle crowd: spots and facings (the runtime picks the citizen and the clip)
     crowd = [  # (x, y, facing target x, y, clip)
         (*polar(30, 1.9), *polar(62, 1.9), "chat"), (*polar(62, 1.9), *polar(30, 1.9), "chat"),  # up on the chabutra
-        (*polar(116, 10.4), *polar(118, 12.8), "idle"), (*polar(127, 10.9), *polar(118, 12.8), "chat"),
+        (*polar(183, 10.4), *polar(186, 12.8), "idle"), (*polar(194, 10.9), *polar(186, 12.8), "chat"),
         (*polar(84, 12.6), *polar(84, 0), "idle"), (5.5, 40.6, 5.0, 33.0, "idle"), (-6.0, 41.2, -5.0, 33.0, "chat"),
-        (*polar(200, 10.4), *polar(174, 12.8), "idle"), (*polar(248, 10.6), *polar(268, 10.8), "chat"),
-        (*polar(268, 10.8), *polar(248, 10.6), "chat"),
+        (*polar(252, 10.4), *polar(240, 12.8), "idle"), (*polar(140, 10.6), *polar(160, 10.8), "chat"),
+        (*polar(160, 10.8), *polar(140, 10.6), "chat"),
     ]
     for k, (x, y, tx, ty, clip) in enumerate(crowd):
         on_platform = math.hypot(x - CX, y - CY) < 2.6

@@ -9,10 +9,12 @@ scene on a running dev server or preview (plain Vite is enough: `cd web && npx v
     uv run scripts/scene/record_loop.py loop  --base http://127.0.0.1:5199 --out web/public/3d/story-loop.mp4
     uv run scripts/scene/record_loop.py fps   --base http://127.0.0.1:5199
 
-shots  1440x900: the arrival, the stall panel (offer locked), the offer unlocked, Rajwada's story, the mission card.
-loop   720x900 (4:5, for a phone), 24 fps, the scene's reel (?reel=1): the auto drops the hero off, he walks to the stall,
-       the owner talks (menu and offer), he walks into the yellow marker, the title card. H.264, muted, +faststart,
-       with a fade in and out so it loops; the poster (story-loop.jpg) is a frame at the stall.
+shots  1440x900: the arrival, the stall panel, Rajwada's story, the mission card.
+guide  1440x900 (B9): the arrival with the palace in frame, the default camera, the hero's phone and a tapped question.
+loop   720x900 (4:5, for a phone), 24 fps, the scene's reel (?reel=1): Rajwada as the auto drops the hero off, he walks
+       to the stall, the owner talks (menu and offer), he lifts his phone and asks Saathi about the history (B9), he
+       walks into the yellow marker, the title card. H.264, muted, +faststart, with a fade in and out so it loops; the
+       poster (story-loop.jpg) is the palace, 2 s into the arrival.
 fps    1440x900, real time on the GPU: requestAnimationFrame over 2 x 5 s (standing, walking), and the draw calls.
 
 Frames are stepped on the scene's own clock (/explore?capture=1: RajwadaWorld.advance(1/fps)), and the page's CSS
@@ -129,6 +131,39 @@ async def shots(base: str, out: Path) -> None:
     print("shots in", out)
 
 
+async def guide(base: str, out: Path, ask: str) -> None:
+    """B9: the arrival (the palace in frame), the default camera, and the hero's phone: a tapped question, then a free
+    one (`ask`; it needs /api, so run it against `vercel dev` or a preview)."""
+    out.mkdir(parents=True, exist_ok=True)
+    dt = 1 / 30
+    async with async_playwright() as p:
+        browser, page, s = await open_scene(p, base, 1440, 900, "")
+        for i, t in enumerate((0.6, 2.4, 4.0)):
+            await s.until(lambda st, t=t: st["time"] > t, dt, 12)
+            (out / f"guide-0{i}-arrival.png").write_bytes(await s.png())
+        await s.until(lambda st: st["mode"] == "free", dt, 15)
+        for _ in range(30):
+            await s.step(dt)
+        (out / "guide-1-default.png").write_bytes(await s.png())
+        await page.keyboard.press("Space")
+        for _ in range(60):
+            await s.step(dt)
+        (out / "guide-2-phone.png").write_bytes(await s.png())
+        await page.get_by_role("button", name="What's the history?").click()
+        for _ in range(40):
+            await s.step(dt)
+        (out / "guide-3-history.png").write_bytes(await s.png())
+        if ask:
+            await page.get_by_label("Ask Saathi anything about Rajwada").fill(ask)
+            await page.keyboard.press("Enter")
+            await page.wait_for_function("() => !document.querySelector('.gp-b.wait')", timeout=30000)
+            for _ in range(20):
+                await s.step(dt)
+            (out / "guide-4-ask.png").write_bytes(await s.png())
+        await browser.close()
+    print("guide shots in", out)
+
+
 async def loop(base: str, out: Path, fps: int, crf: int) -> None:
     w, h = 720, 900
     raw = out.with_suffix(".raw.mp4")
@@ -152,8 +187,8 @@ async def loop(base: str, out: Path, fps: int, crf: int) -> None:
                 enc.stdin.write(f)
                 n += 1
             walk = []
-            if st.get("panel") == "talk" and poster is None:
-                poster = n + int(fps * 1.4)
+            if poster is None:  # B9: the poster is Rajwada itself, 2 s into the arrival
+                poster = int(fps * 2.0)
             if poster == n:
                 (out.parent / "story-loop.jpg").write_bytes(await s.png("jpeg"))
             if await page.evaluate("window.__rajwada.reelDone"):
@@ -200,16 +235,19 @@ async def fps(base: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["shots", "loop", "fps"])
+    ap.add_argument("cmd", choices=["shots", "loop", "fps", "guide"])
     ap.add_argument("--base", default="http://127.0.0.1:5199")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--fps", type=int, default=24)
     ap.add_argument("--crf", type=int, default=27)
+    ap.add_argument("--ask", default="", help="guide: a free question to type (needs /api)")
     a = ap.parse_args()
     if not shutil.which("ffmpeg"):
         sys.exit("record_loop: needs ffmpeg on PATH")
     if a.cmd == "shots":
         asyncio.run(shots(a.base, a.out or Path("out/3d")))
+    elif a.cmd == "guide":
+        asyncio.run(guide(a.base, a.out or Path("out/3d"), a.ask))
     elif a.cmd == "loop":
         asyncio.run(loop(a.base, a.out or Path("web/public/3d/story-loop.mp4"), a.fps, a.crf))
     else:
