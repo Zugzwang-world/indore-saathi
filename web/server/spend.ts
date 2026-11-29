@@ -27,10 +27,19 @@ function dailyCap(name: string, previewFuse: number): number | null {
   return PREVIEW_LEDGER ? previewFuse : null
 }
 
+/** B9 (30 Nov 2026): a preview's total can be set lower by environment (SAATHI_TOTAL_CAP_ANTHROPIC_USD,
+ *  SAATHI_TOTAL_CAP_ELEVENLABS_USD), so one unattended run cannot spend past its share. Production ignores these:
+ *  its totals stay the hard stop. */
+function totalCap(name: string, base: number): number {
+  if (!PREVIEW_LEDGER) return base
+  const n = Number((process.env[name] ?? '').trim())
+  return Number.isFinite(n) && n > 0 ? Math.min(n, base) : base
+}
+
 // ---------------------------------------------------------------- the one block to resize -----------------------------
 export const CAPS: Record<'anthropic' | 'elevenlabs', { daily_usd: number | null; total_usd: number }> = {
-  anthropic: { daily_usd: dailyCap('SAATHI_DAILY_CAP_ANTHROPIC_USD', 3), total_usd: 30 },
-  elevenlabs: { daily_usd: dailyCap('SAATHI_DAILY_CAP_ELEVENLABS_USD', 1), total_usd: 10 },
+  anthropic: { daily_usd: dailyCap('SAATHI_DAILY_CAP_ANTHROPIC_USD', 3), total_usd: totalCap('SAATHI_TOTAL_CAP_ANTHROPIC_USD', 30) },
+  elevenlabs: { daily_usd: dailyCap('SAATHI_DAILY_CAP_ELEVENLABS_USD', 1), total_usd: totalCap('SAATHI_TOTAL_CAP_ELEVENLABS_USD', 10) },
 }
 /** USD prices (contract table, 26 Nov 2026). Claude per million tokens; Scribe per hour of audio; voices per 1,000 chars. */
 export const PRICES = {

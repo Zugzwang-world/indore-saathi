@@ -1,3 +1,24 @@
+# B9 the final build: the lead's log
+
+<!-- The B9 lead's decisions, newest last. Built from docs/briefs/B9-final-build.md. The summary goes at the top at hand-back. The B8 log follows below, unfolded. -->
+
+## Summary
+
+(written at hand-back)
+
+## Decisions
+
+1. **30 Nov 2026, 00:20 IST. The lead's worktree.** The B9 lead continues `story` in the B8 lead's worktree (`.claude/worktrees/b8-story`, clean at 98f402a) rather than a new one: a branch can be checked out in one worktree only, and B8's session has handed back. Main merged into `story`: already up to date.
+2. **Disk.** 12 GB free at the start. Removed the four merged, clean agent worktrees in this repo; cleared the npm and pip caches and pruned uv's (2.8 GB); removed 72 `node_modules` copies in `~/code/zugzwang` folders untouched since before 10 Sep (reinstallable with `npm ci`, the source left alone); cleared five app-updater download caches. 22 GB free. `inbox/`, `private/` and `story` untouched.
+3. **Spend settings for the run** (the founder's limits: Anthropic 20, ElevenLabs 10, fal 10 more):
+   - **Anthropic 20 USD:** preview testing 12 (Vercel Preview `SAATHI_DAILY_CAP_ANTHROPIC_USD=12`, so no midnight stop, and `SAATHI_TOTAL_CAP_ANTHROPIC_USD=16.7`, the preview ledger's 4.68 plus 12); the model pipeline 8, on its own ledger `out/spend/anthropic-model.jsonl` with a hard stop at 8.
+   - **ElevenLabs 10 USD:** preview testing 5 (`SAATHI_DAILY_CAP_ELEVENLABS_USD=5`, `SAATHI_TOTAL_CAP_ELEVENLABS_USD=6.2`, the preview ledger's 1.21 plus 5); the TTS ledger 5 (`KIT_ELEVENLABS_CAP_USD=5.77`, its 0.77 plus 5).
+   - **fal:** `KIT_FAL_CAP_USD=24` (the ledger at 13.26).
+   - The two `KIT_*` caps are in `.claude/settings.local.json` (gitignored) and are written into every lane's commands. `web/server/spend.ts` gains `totalCap()`: a preview's total can be set lower by environment; production ignores it, so its 30 and 10 USD totals stay the hard stop with no daily limit.
+4. **The story preview answers:** `/api/health` on https://indore-saathi-git-story-hrizzup.vercel.app returns ok through `vercel curl` (the OIDC route), store ok, the preview ledger at 4.68 and 1.21 USD.
+
+---
+
 # B8 the story site: the lead's log
 
 <!-- The B8 lead's decisions, newest last. The summary goes at the top at hand-back. The main Coordinator folds this into DECISIONS.md when it merges `story`. -->
