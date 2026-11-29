@@ -21,6 +21,7 @@
       { "from": "you", "text": "The bins near Rajwada are overflowing" }
     ]
   },
+  "labels": { "portal": "A city portal, redrawn by us", "bot": "A helpline bot's menu flow, redrawn by us" },
   "bold": ["Explore a city that listens, acts and learns", "in a cool way."],
   "captions": [
     "Today, the city's portal is a page to read.",

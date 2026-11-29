@@ -23,7 +23,7 @@ export function PortalScene() {
   const p = HOOK.portal
   const target = Math.min(3, p.nav.length - 1)
   return (
-    <figure className="hk-scene hk-portal" aria-label={`Our redrawing of the city's portal: ${p.title}, a static page of text and photos`}>
+    <figure className="hk-scene hk-portal" aria-label={`${HOOK.labels?.portal ?? 'A city portal redrawn by us'}: ${p.title}, a static page of text and photos`}>
       <div className="hp-window">
         <div className="hp-bar" aria-hidden="true"><i /><i /><i /><span className="hp-url" /></div>
         <header className="hp-head">
@@ -44,7 +44,7 @@ export function PortalScene() {
               <div className="hp-hero-lines" aria-hidden="true"><span /><span /><span className="short" /></div>
             </div>
             <div className="hp-blocks">
-              {p.blocks.slice(0, 3).map((b) => (
+              {p.blocks.slice(0, 4).map((b) => (
                 <section key={b.heading} className="hp-block">
                   <PhotoBlock />
                   <b>{b.heading}</b>
@@ -62,21 +62,32 @@ export function PortalScene() {
   )
 }
 
-const firstLine = (s: string) => s.split('\n')[0].replace(/[:.]\s*$/, '')
-const STEP_MS = 680
-const STEP_AT = 420
+/** A menu message's stop on the flow: a menu of two options reads as the choice itself ("Municipal complaint or
+ *  suggestion"), a longer menu as its prompt ("Choose an option"), a plain message as its last sentence. */
+export function stopLabel(text: string): string {
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
+  const opts = lines.filter((l) => /^\d+[.)]?\s/.test(l)).map((l) => l.replace(/^\d+[.)]?\s+/, ''))
+  if (opts.length === 2) return opts.map((o, i) => (i ? o.charAt(0).toLowerCase() + o.slice(1) : o)).join(' or ')
+  if (opts.length) return (lines.find((l) => /:\s*$/.test(l)) ?? lines[0]).replace(/[:.]\s*$/, '')
+  const sentences = lines.join(' ').split(/(?<=\.)\s+/).filter(Boolean)
+  return (sentences[sentences.length - 1] ?? '').replace(/[.:]\s*$/, '')
+}
+const STEP_AT = 380
+/** The scene's beats fit its 7 seconds, however many steps the flow has. */
+const stepMs = (n: number) => Math.min(680, Math.max(420, (7000 - STEP_AT - 1000) / Math.max(1, n)))
 
 /** Scene 2: the helpline bot as its menu flow. The chat on the left; on a wide frame, the flow it forces on the right,
  *  one numbered stop per menu, lighting as the chat reaches it, with your reply under it. */
 export function BotScene({ t }: { t: number }) {
   const steps = HOOK.bot.steps
+  const STEP_MS = stepMs(steps.length)
   const shown = Math.max(0, Math.min(steps.length, Math.floor((t - STEP_AT) / STEP_MS) + 1))
-  // A bot message is preceded by the typing dots for the first part of its beat.
+  // A bot message is preceded by the typing dots for the last part of the beat before it.
   const nextIsBot = shown < steps.length && steps[shown].from === 'bot'
   const typing = nextIsBot && t > STEP_AT && (t - STEP_AT) % STEP_MS > STEP_MS * 0.35
   const stops = useMemo(() => steps.map((s, i) => ({ s, i })).filter((x) => x.s.from === 'bot'), [steps])
   return (
-    <figure className="hk-scene hk-bot" aria-label="Our redrawing of the city's WhatsApp helpline bot: a menu flow of options, then location, then typing">
+    <figure className="hk-scene hk-bot" aria-label={`${HOOK.labels?.bot ?? 'A helpline bot redrawn by us'}: a menu flow of options, then location, then typing`}>
       <div className="hb-phone">
         <div className="hb-head" aria-hidden="true"><span className="hb-avatar" /><span className="hb-name" /></div>
         <ol className="hb-chat">
@@ -100,7 +111,7 @@ export function BotScene({ t }: { t: number }) {
             <li key={i} className={`hb-stop${on ? ' on' : ''}${replied ? ' done' : ''}`}>
               <span className="hb-num" aria-hidden="true">{k + 1}</span>
               <span className="hb-stop-words">
-                <b>{firstLine(s.text)}</b>
+                <b>{stopLabel(s.text)}</b>
                 {reply && <span className="hb-reply">{replied ? reply.text : ' '}</span>}
               </span>
             </li>

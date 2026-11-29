@@ -1,9 +1,9 @@
 {
  "version": 1,
- "made_at": "2026-11-29T19:49:27.014Z",
+ "made_at": "2026-11-29T19:52:32.293Z",
  "source": "indore-saathi-git-b9-landing-hrizzup.vercel.app",
  "room": "t-7ipteo",
- "commit": "6638cf9",
+ "commit": "0fc9bec",
  "video": "/reel/reel.mp4",
  "poster": "/reel/poster.jpg",
  "duration": 41.133,
@@ -22,7 +22,7 @@
    "name": "Explore",
    "start": 0,
    "end": 7.75,
-   "caption": "Land at Rajwada, in 3D.",
+   "caption": "Walk Rajwada in 3D. Ask it anything.",
    "still": "/reel/stills/ch2.jpg",
    "focus": 0.5
   },
@@ -31,7 +31,7 @@
    "name": "Report",
    "start": 7.75,
    "end": 15.25,
-   "caption": "Say what you see. The map mirrors your phone, live.",
+   "caption": "Speak, snap, and it is on the live map.",
    "still": "/reel/stills/ch3.jpg",
    "focus": 0.712
   },
@@ -40,7 +40,7 @@
    "name": "Together",
    "start": 15.25,
    "end": 22.75,
-   "caption": "One report can need two agents: Streetlights and Women safety.",
+   "caption": "One report finds the right agents.",
    "still": "/reel/stills/ch4.jpg",
    "focus": 0.712
   },
@@ -49,7 +49,7 @@
    "name": "The city acts",
    "start": 22.75,
    "end": 30.25,
-   "caption": "The city's agents act, and a checked photo closes it: Fixed.",
+   "caption": "Agents act, and your report is fixed. Simulated crews.",
    "still": "/reel/stills/ch5.jpg",
    "focus": 0.712
   },
@@ -58,7 +58,7 @@
    "name": "The city learns",
    "start": 30.25,
    "end": 41.133,
-   "caption": "And the city learns: day 1 against day 90.",
+   "caption": "The city learns. A real model, trained on simulated data.",
    "still": "/reel/stills/ch6.jpg",
    "focus": 0.712
   }

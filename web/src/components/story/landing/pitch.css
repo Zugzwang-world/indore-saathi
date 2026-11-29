@@ -123,7 +123,7 @@
 .hp-hero-lines { display: grid; gap: 6px; }
 .hp-hero-lines span, .hp-row span { height: 8px; border-radius: 4px; background: var(--pt-block); opacity: 0.8; }
 .hp-hero-lines .short, .hp-row .short { width: 55%; }
-.hp-blocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.hp-blocks { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 12px; }
 .hp-block { display: grid; gap: 6px; align-content: start; }
 .hp-block b { font: 800 clamp(11px, 1.05cqw, 14px)/1.2 var(--font-text); }
 .hp-block ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
@@ -142,6 +142,7 @@
 .pt-scene.on .hp-block:nth-child(1) { animation-delay: 500ms; }
 .pt-scene.on .hp-block:nth-child(2) { animation-delay: 580ms; }
 .pt-scene.on .hp-block:nth-child(3) { animation-delay: 660ms; }
+.pt-scene.on .hp-block:nth-child(4) { animation-delay: 740ms; }
 .pt-scene.on .hp-rows { animation: hk-fade 420ms 740ms ease both; }
 .pt-scene.on .hp-page { animation: hp-scroll 3000ms 1300ms var(--pt-move) both; }
 .pt-scene.on .hp-cursor { animation: hp-cursor 1100ms 4300ms var(--pt-ease) both; }
@@ -217,7 +218,9 @@
 
 /* ================= A portrait frame (the phone) ================= */
 @container pitch (max-aspect-ratio: 1 / 1) {
-  .pt-top { left: 12px; top: 12px; right: 12px; padding-right: 150px; gap: 6px; }
+  .pt-top { left: 12px; top: 12px; right: 12px; gap: 6px; }
+  .pt-top .pt-chip { margin-right: 150px; }
+  .pt-top .pt-honest { white-space: normal; max-width: 100%; min-height: 22px; padding-block: 3px; }
   .pt-chip { min-height: 26px; padding: 0 10px; font-size: 12.5px; }
   .pt-honest { min-height: 22px; font-size: 10.5px; padding: 0 8px; }
   .pt-controls { right: 10px; top: 10px; gap: 6px; }
@@ -239,8 +242,7 @@
   .hp-title { font-size: 13px; }
   .hp-nav { gap: 3px 10px; font-size: 10px; }
   .hp-page { gap: 10px; padding: 10px 12px 12px; }
-  .hp-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .hp-block:nth-child(3) { display: none; }
+  .hp-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; gap: 9px; }
   .hp-block b { font-size: 11px; }
   .hp-block li { font-size: 10px; }
 

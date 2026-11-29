@@ -9,6 +9,8 @@ export interface HookContent {
   bot: { steps: { from: 'bot' | 'you'; text: string }[] }
   bold: string[]
   captions: string[]
+  /** Honest labels for the redrawn scenes ("… redrawn in our own words"). */
+  labels?: { portal?: string; bot?: string }
 }
 
 // DATA's file when it exists (an eager glob is empty, not a build error, while it is missing).
@@ -23,6 +25,7 @@ function pick(): HookContent {
     bot: { steps: ok(d.bot?.steps, 2) ?? fallback.bot.steps },
     bold: ok(d.bold) ?? fallback.bold,
     captions: ok(d.captions) ?? fallback.captions,
+    labels: d.labels ?? fallback.labels,
   }
 }
 export const HOOK: HookContent = pick()

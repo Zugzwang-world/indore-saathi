@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './pitch.css'
 import { BoldScene, BotScene, PortalScene } from './Hook'
-import { coverPosition, defaultManifest, hookCaptions, HOOK_MS, loadManifest, SCENES, segmentCaption, type ReelManifest } from './content'
+import { coverPosition, defaultManifest, HOOK, hookCaptions, HOOK_MS, loadManifest, SCENES, segmentCaption, type ReelManifest } from './content'
 
 type Mode = 'video' | 'montage'
 type Phase = { kind: 'hook' | 'reel'; i: number; local: number } | { kind: 'end'; i: 0; local: 0 }
@@ -198,7 +198,7 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
     ...SCENES.map((s, i) => ({ key: `h${i}`, label: s.label, start: SCENE_START[i], ms: s.ms })),
     ...m.segments.map((s, i) => ({ key: `r${i}`, label: `${s.chapter}. ${s.name}`, start: HOOK_MS + s.start * 1000, ms: (s.end - s.start) * 1000 })),
   ]
-  const honest = phase.kind === 'hook' ? (phase.i < 2 ? 'Our own drawing, not a screenshot' : '')
+  const honest = phase.kind === 'hook' ? (phase.i === 0 ? HOOK.labels?.portal ?? 'Redrawn by us, not a screenshot' : phase.i === 1 ? HOOK.labels?.bot ?? 'Redrawn by us, not a screenshot' : '')
     : mode === 'video' ? 'Recorded from the live site' : 'Stills from the live site'
 
   return (
