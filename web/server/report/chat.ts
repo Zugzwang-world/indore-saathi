@@ -53,8 +53,7 @@ export async function chatStatus(room: string, pinId: string, text: string): Pro
 export async function ownerHello(room: string, pin: Pin): Promise<void> {
   try {
     const who = ownerName(pin)
-    const people = pin.reporters ?? pin.count
-    const text = `${who} has this issue for the city. ${people} ${people === 1 ? 'person' : 'people'} reported it. Every step shows here, and this chat closes once it is fixed.`
+    const text = `${who} has this issue for the city. Every step shows here, and this conversation closes once it is fixed.`
     const line: IssueChatMessage = { id: newId('m'), at: new Date().toISOString(), from: 'official', text, who }
     if (await insertIfAbsent(room, chatKey(pin.id), [line])) return
     await casModify<IssueChatMessage[]>(room, chatKey(pin.id), (cur) => {

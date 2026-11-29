@@ -122,7 +122,10 @@ export default function TogetherPanel({ room, user, pins, ourPin, notes, dark, c
                 <p>{DARK_LANE.text}</p>
               </div>
               {understood ? (
-                <MotionCardView card={{ ...understood, detail: understood.model ? `Understood by ${byLine(understood.model, understood.effort)}` : understood.detail }} />
+                <MotionCardView card={understood.model ? {
+                  ...understood, title: `Understood by ${byLine(understood.model, understood.effort)}`, model: undefined, effort: undefined,
+                  detail: [understood.title.replace(/^Understood:\s*/, ''), understood.detail].filter(Boolean).join(' · '),
+                } : understood} />
               ) : dark.status === 'sending' ? <p className="cz-wait">Sorting it…</p> : null}
               <CardStack cards={darkCards} size="md" label="What the dark-lane report became" />
               {dark.status === 'error' && <p className="cz-wait">{dark.error ?? 'It did not go through.'} Try again.</p>}
