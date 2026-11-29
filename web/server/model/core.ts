@@ -5,7 +5,8 @@
 //   for that kind, band and day type (per spot), worth PRIOR_NIGHTS nights; each past night adds its reports and one
 //   night of exposure, weighted by recency (half-life HALF_LIFE_DAYS). Outputs: the expected reports, the chance of at
 //   least one (the posterior predictive, a negative binomial) and an 80 percent interval for the rate.
-//   Time to fix: the median and 80th percentile by area and kind, over every close.
+//   Time to fix: the median and 80th percentile by area and kind over every close, recency-weighted the same way (a
+//   close today counts fully, one a month old half), so each new close moves it.
 // Only `import type` here (erased by type stripping).
 import type { DayType, HourBand, Kind, Signal } from '../../shared/types.js'
 
@@ -102,8 +103,8 @@ export interface BaseFile {
   day_types: DayType[]
   /** [spot index, kind index, band index, day type index, recency-weighted count, raw count]; zero slots left out. */
   slots: [number, number, number, number, number, number][]
-  /** Time to fix by area and kind: [hours on a 0.5 h grid, count]. */
-  ttf: { area: string; kind: Kind; hist: [number, number][] }[]
+  /** Time to fix by area and kind: [hours on a 0.5 h grid, count, recency-weighted count]. */
+  ttf: { area: string; kind: Kind; hist: [number, number, number][] }[]
   /** Reports by hour of the day (0 to 23) for each spot and kind with at least HOURS_MIN_N reports: a decision's start
    *  time is counted from these (the busiest 2-hour window, as the memory's garbage rule reads it). */
   hours: { spot: string; kind: Kind; h: number[] }[]
@@ -133,7 +134,7 @@ export function aggregate(
   }
   const spotIdx = new Map(spots.map((s, i) => [s.id, i]))
   const cells = new Map<string, { s: number; n: number }>()
-  const ttf = new Map<string, Map<number, number>>()
+  const ttf = new Map<string, Map<number, [number, number]>>()
   const hours = new Map<string, number[]>()
   let count = 0
   for (const r of reports) {
@@ -148,9 +149,10 @@ export function aggregate(
     c.n += 1
     cells.set(k, c)
     const tk = `${spots[si].area}|${r.kind}`
-    const h = ttf.get(tk) ?? new Map<number, number>()
+    const h = ttf.get(tk) ?? new Map<number, [number, number]>()
     const v = Math.round(r.ttf_h * 2) / 2
-    h.set(v, (h.get(v) ?? 0) + 1)
+    const cur = h.get(v) ?? [0, 0]
+    h.set(v, [cur[0] + 1, cur[1] + decay(r.day, o.lastDay, halfLife)])
     ttf.set(tk, h)
     const hk = `${r.spot}|${r.kind}`
     const hh = hours.get(hk) ?? new Array(24).fill(0)
@@ -179,7 +181,7 @@ export function aggregate(
     ttf: [...ttf.entries()]
       .map(([k, h]) => {
         const [area, kind] = k.split('|')
-        return { area, kind: kind as Kind, hist: [...h.entries()].sort((p, q) => p[0] - q[0]) as [number, number][] }
+        return { area, kind: kind as Kind, hist: [...h.entries()].sort((p, q) => p[0] - q[0]).map(([v, [n, w]]) => [v, n, r3(w)]) as [number, number, number][] }
       })
       .sort((p, q) => p.area.localeCompare(q.area) || p.kind.localeCompare(q.kind)),
     hours: [...hours.entries()]
@@ -202,8 +204,8 @@ export interface Base {
   city: Map<string, number>
   /** Raw totals by spot|kind. */
   spotKindN: Map<string, number>
-  /** Fix times by area|kind (hours). */
-  ttf: Map<string, number[]>
+  /** Fix times by area|kind: grid hours with their raw and recency-weighted counts. */
+  ttf: Map<string, TtfVal[]>
   /** Reports by hour by spot|kind (only spots and kinds with enough reports). */
   hours: Map<string, number[]>
 }
@@ -225,12 +227,8 @@ export function loadBase(f: Pick<BaseFile, 'spots' | 'exposure' | 'nights' | 'pr
     city.set(ck, (city.get(ck) ?? 0) + sv)
     spotKindN.set(`${spot}|${kind}`, (spotKindN.get(`${spot}|${kind}`) ?? 0) + nv)
   }
-  const ttf = new Map<string, number[]>()
-  for (const row of f.ttf) {
-    const vals: number[] = []
-    for (const [h, c] of row.hist) for (let i = 0; i < c; i++) vals.push(h)
-    ttf.set(`${row.area}|${row.kind}`, vals)
-  }
+  const ttf = new Map<string, TtfVal[]>()
+  for (const row of f.ttf) ttf.set(`${row.area}|${row.kind}`, row.hist.map(([h, n, w]) => ({ h, n, w: w ?? n })))
   const hours = new Map((f.hours ?? []).map((x) => [`${x.spot}|${x.kind}`, x.h]))
   return { file: f, spots: f.spots, spotById: new Map(f.spots.map((x) => [x.id, x])), s, n, city, spotKindN, ttf, hours }
 }
@@ -315,28 +313,56 @@ export function quantile(sorted: number[], q: number): number {
   return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo)
 }
 
+/** A fix time on the 0.5 h grid with its raw count and its weight (recency-weighted; a live close weighs 1). */
+export interface TtfVal { h: number; n: number; w: number }
+const GRID = 0.5
+
+/** The weighted q-quantile of grid values, each spread evenly over its 0.5 h cell (so it moves smoothly). */
+export function wQuantile(vals: TtfVal[], q: number, weighted = true): number {
+  const v = [...vals].sort((a, b) => a.h - b.h)
+  const wt = (x: TtfVal) => (weighted ? x.w : x.n)
+  const total = v.reduce((a, x) => a + wt(x), 0)
+  if (!(total > 0)) return NaN
+  const target = q * total
+  let cum = 0
+  for (const x of v) {
+    const w = wt(x)
+    if (w > 0 && cum + w >= target) return Math.max(0, x.h - GRID / 2 + (GRID * (target - cum)) / w)
+    cum += w
+  }
+  return v[v.length - 1].h
+}
+const toVals = (hours: number[]): TtfVal[] => hours.map((h) => ({ h: Math.round(h / GRID) * GRID, n: 1, w: 1 }))
+
 export interface TtfStat { area: string; kind: Kind; median_h: number; p80_h: number; n: number; live_closes: number }
 
-/** Median and 80th percentile by area and kind, the base's closes plus `live` (hours by area|kind). */
+/** Median and 80th percentile by area and kind, the base's closes plus `live` (hours by area|kind, weight 1 each). */
 export function ttfStats(base: Base, live: Map<string, number[]> = new Map(), minN = 8): TtfStat[] {
   const keys = new Set([...base.ttf.keys(), ...live.keys()])
   const out: TtfStat[] = []
   for (const k of keys) {
     const add = live.get(k) ?? []
-    const vals = [...(base.ttf.get(k) ?? []), ...add].sort((a, b) => a - b)
-    if (vals.length < minN) continue
+    const vals = [...(base.ttf.get(k) ?? []), ...toVals(add)]
+    const n = vals.reduce((a, x) => a + x.n, 0)
+    if (n < minN) continue
     const [area, kind] = k.split('|')
-    out.push({ area, kind: kind as Kind, median_h: quantile(vals, 0.5), p80_h: quantile(vals, 0.8), n: vals.length, live_closes: add.length })
+    out.push({ area, kind: kind as Kind, median_h: wQuantile(vals, 0.5), p80_h: wQuantile(vals, 0.8), n, live_closes: add.length })
   }
   return out.sort((a, b) => a.kind.localeCompare(b.kind) || b.median_h - a.median_h || a.area.localeCompare(b.area))
 }
 
-/** The city-wide median fix time of a kind (the slow flag's yardstick and the backtest's baseline). */
-export function cityMedian(base: Base, kind: Kind, live: Map<string, number[]> = new Map()): number {
-  const vals: number[] = []
+/** The median fix time of a kind in one area (null below minN closes). */
+export function areaMedian(base: Base, area: string, kind: Kind, minN = 8): number | null {
+  const vals = base.ttf.get(`${area}|${kind}`) ?? []
+  return vals.reduce((a, x) => a + x.n, 0) >= minN ? wQuantile(vals, 0.5) : null
+}
+
+/** The city-wide median fix time of a kind; `weighted: false` is the plain median (the backtest's baseline). */
+export function cityMedian(base: Base, kind: Kind, live: Map<string, number[]> = new Map(), weighted = true): number {
+  const vals: TtfVal[] = []
   for (const [k, v] of base.ttf) if (k.endsWith(`|${kind}`)) vals.push(...v)
-  for (const [k, v] of live) if (k.endsWith(`|${kind}`)) vals.push(...v)
-  return quantile(vals.sort((a, b) => a - b), 0.5)
+  for (const [k, v] of live) if (k.endsWith(`|${kind}`)) vals.push(...toVals(v))
+  return wQuantile(vals, 0.5, weighted)
 }
 
 /** An area is slow for a kind when its median is at least this many times the typical area's (the median of the

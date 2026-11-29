@@ -187,6 +187,14 @@ function startHour(spot: string, kind: Kind, band: HourBand): number {
   const allowed = Array.from({ length: last - first }, (_, i) => first + i)
   return busiestWindow(h, allowed).start
 }
+/** The first hour of an evening band that holds a spot's reports of a kind (lights are checked before it). */
+function firstHour(spot: string, kind: Kind, band: HourBand): number {
+  const first = Number(band.slice(0, 2))
+  const h = BASE.hours.get(`${spot}|${kind}`)
+  const last = band === '21-24' ? 24 : Number(band.slice(3, 5))
+  for (let x = first; h && x < last; x++) if (h[x % 24] > 0) return x
+  return first
+}
 /** Raw reports of a spot and kind in a band across every day type, in the simulated history. */
 function bandTotal(spot: string, kind: Kind, band: HourBand): number {
   let n = 0
@@ -207,7 +215,7 @@ function statusOf(d: Decision, tasks: Task[]): Decision {
 
 function laneDecision(room: string, night: string, dt: DayType, slot: RiskSlot): Decision {
   const spot = BASE.spotById.get(LANE_SPOT)!
-  const from = startHour(LANE_SPOT, 'safety', '21-24')
+  const from = firstHour(LANE_SPOT, 'safety', '21-24')
   const pct = Math.round(slot.p_any * 100)
   const n = bandTotal(LANE_SPOT, 'safety', '21-24')
   const most = busiestDayType(LANE_SPOT, 'safety', '21-24')

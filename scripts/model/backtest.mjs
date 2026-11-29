@@ -14,7 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { aggregate, bandOf, cityMedian, LABEL, loadBase, MODEL_KINDS, NIGHT_BANDS, priorRate, quantile, rankNight } from '../../web/server/model/core.ts'
+import { aggregate, areaMedian, bandOf, cityMedian, LABEL, loadBase, MODEL_KINDS, NIGHT_BANDS, priorRate, rankNight } from '../../web/server/model/core.ts'
 import { SEED, simulate } from './sim.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -84,24 +84,17 @@ const growth = GROWTH.map((h) => {
   return { history_days: h, hits_model: m.hits, hits_baseline: hitsBase, of, skill_pct: m.skill_pct }
 })
 
-// Time to fix.
-const trainTtf = new Map()
-for (const r of sim.reports) {
-  if (r.day > TRAIN_LAST) continue
-  const k = `${area.get(r.spot)}|${r.kind}`
-  trainTtf.set(k, [...(trainTtf.get(k) ?? []), r.ttf_h])
-}
-for (const v of trainTtf.values()) v.sort((a, b) => a - b)
-const cityTtf = new Map(MODEL_KINDS.map((k) => [k, cityMedian(main.base, k)]))
+// Time to fix: the model's own (recency-weighted) area and kind median from days 1 to 76, against the plain city median.
+const cityModel = new Map(MODEL_KINDS.map((k) => [k, cityMedian(main.base, k)]))
+const cityPlain = new Map(MODEL_KINDS.map((k) => [k, cityMedian(main.base, k, new Map(), false)]))
 let errModel = 0
 let errBase = 0
 let nTtf = 0
 for (const r of sim.reports) {
   if (r.day < TEST[0] || r.day > TEST[1]) continue
-  const vals = trainTtf.get(`${area.get(r.spot)}|${r.kind}`) ?? []
-  const pred = vals.length >= 8 ? quantile(vals, 0.5) : cityTtf.get(r.kind)
+  const pred = areaMedian(main.base, area.get(r.spot), r.kind) ?? cityModel.get(r.kind)
   errModel += Math.abs(pred - r.ttf_h)
-  errBase += Math.abs(cityTtf.get(r.kind) - r.ttf_h)
+  errBase += Math.abs(cityPlain.get(r.kind) - r.ttf_h)
   nTtf++
 }
 const r1 = (x) => Math.round(x * 10) / 10
