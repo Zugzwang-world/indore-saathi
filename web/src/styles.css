@@ -285,8 +285,10 @@ input::placeholder { color: var(--muted); opacity: 1; }
   font: 700 12px/1.2 var(--font-text); text-decoration: none; backdrop-filter: blur(8px);
 }
 .back-story:hover { box-shadow: inset 0 0 0 1px var(--accent); }
-/* /official's desktop control room: the queue column is 440 px wide, so the pill sits over the map's corner instead. */
+/* /official's desktop control room: the queue (left) and the pin drawer (over the map's left) fill the bottom, so the pill
+   sits in the empty middle of the header; narrower screens keep the map's corner right of the 440 px queue. */
 @media (min-width: 768px) { .back-story.at-official { left: 452px; } }
+@media (min-width: 1100px) { .back-story.at-official { left: 50%; transform: translateX(-50%); top: 16px; bottom: auto; } }
 @media (max-width: 767px) {
   /* A phone: a small tab on the left edge, mid-screen, clear of every header (top) and composer (bottom). */
   .back-story {
