@@ -394,7 +394,7 @@
 .s-learned { border: 0; }
 
 /* Under the hood */
-.s-hood { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
+.s-hood { scroll-margin-top: 64px; margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
 .s-hood h3 { font: 900 clamp(28px, 2.6vw, 38px)/1.08 var(--font-display); letter-spacing: -0.02em; }
 .s-hood > .s-line { margin-top: 0; max-width: 60ch; }
 .sg-hood { margin: 16px 0 0; display: grid; gap: 0; }
