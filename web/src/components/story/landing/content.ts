@@ -38,7 +38,11 @@ export const SCENES: { id: SceneId; ms: number; label: string }[] = [
 export const HOOK_MS = SCENES.reduce((s, x) => s + x.ms, 0)
 
 /** The reel's manifest, written by scripts/reel/make.mjs. Every time is in seconds from the reel's start. */
-export interface ReelSegment { chapter: number; name: string; start: number; end: number; caption?: string; still?: string }
+export interface ReelSegment {
+  chapter: number; name: string; start: number; end: number; caption?: string; still?: string
+  /** Across the 16:9 frame (0 to 1), what a portrait frame keeps when it crops: the chapter's live panel. */
+  focus?: number
+}
 export interface ReelManifest {
   version: 1
   made_at: string
@@ -59,7 +63,7 @@ export interface ReelManifest {
 const NAMES: Record<number, string> = { 2: 'Explore', 3: 'Report', 4: 'Together', 5: 'The city acts', 6: 'The city learns' }
 /** No manifest at all: the five chapters' stills, 8 seconds each, with the content's captions. */
 export function defaultManifest(): ReelManifest {
-  const segs = [2, 3, 4, 5, 6].map((n, i) => ({ chapter: n, name: NAMES[n], start: i * 8, end: i * 8 + 8, still: `/reel/stills/ch${n}.jpg` }))
+  const segs = [2, 3, 4, 5, 6].map((n, i) => ({ chapter: n, name: NAMES[n], start: i * 8, end: i * 8 + 8, still: `/reel/stills/ch${n}.jpg`, focus: n === 2 ? 0.5 : 0.72 }))
   return { version: 1, made_at: '', duration: 40, segments: segs }
 }
 
@@ -90,4 +94,12 @@ export function hookCaptions(m?: ReelManifest): string[] {
 /** A reel segment's caption: the manifest's (it matches the voice), else the content's in order. */
 export function segmentCaption(m: ReelManifest, i: number): string {
   return m.segments[i]?.caption || splitCaptions(HOOK.captions).reel[i] || ''
+}
+
+/** object-position for a 16:9 picture covering a frame of the given aspect (w / h), centred on `focus` across it. */
+export function coverPosition(frameAspect: number, focus = 0.5): string {
+  const v = Math.min(1, frameAspect / (16 / 9))
+  if (v >= 0.999) return '50% 50%'
+  const p = Math.max(0, Math.min(1, (focus - v / 2) / (1 - v)))
+  return `${(p * 100).toFixed(1)}% 50%`
 }

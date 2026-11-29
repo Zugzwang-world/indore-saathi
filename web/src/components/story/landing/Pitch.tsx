@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './pitch.css'
 import { BoldScene, BotScene, PortalScene } from './Hook'
-import { defaultManifest, hookCaptions, HOOK_MS, loadManifest, SCENES, segmentCaption, type ReelManifest } from './content'
+import { coverPosition, defaultManifest, hookCaptions, HOOK_MS, loadManifest, SCENES, segmentCaption, type ReelManifest } from './content'
 
 type Mode = 'video' | 'montage'
 type Phase = { kind: 'hook' | 'reel'; i: number; local: number } | { kind: 'end'; i: 0; local: 0 }
@@ -76,6 +76,16 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
     const ac = new AbortController()
     void loadManifest(ac.signal).then((x) => { setManifest(x ?? null); setMode(x?.video ? 'video' : 'montage') })
     return () => ac.abort()
+  }, [])
+
+  // The frame's shape: a portrait frame (a phone) crops the 16:9 reel around each chapter's live panel.
+  const [aspect, setAspect] = useState(16 / 9)
+  useEffect(() => {
+    const el = frame.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => { const r = e.contentRect; if (r.width && r.height) setAspect(r.width / r.height) })
+    ro.observe(el)
+    return () => ro.disconnect()
   }, [])
 
   // Plays while at least 40% of it is on screen and the tab is visible.
@@ -182,6 +192,7 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
   const hookCaps = useMemo(() => hookCaptions(manifest ?? undefined), [manifest])
   const caption = phase.kind === 'hook' ? hookCaps[phase.i] : phase.kind === 'reel' ? segmentCaption(m, phase.i) : ''
   const seg = phase.kind === 'reel' ? m.segments[phase.i] : undefined
+  const objectPosition = coverPosition(aspect, (seg ?? m.segments[0])?.focus)
   const sceneLocal = (i: number) => Math.max(0, Math.min(SCENES[i].ms, t - SCENE_START[i]))
   const parts = [
     ...SCENES.map((s, i) => ({ key: `h${i}`, label: s.label, start: SCENE_START[i], ms: s.ms })),
@@ -203,7 +214,7 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
         {/* The reel, or the montage of stills. */}
         <div className={`pt-reel${inReel || ended ? ' on' : ''}`} aria-hidden={!inReel}>
           {mode === 'video' && manifest?.video && warm && (
-            <video ref={video} className="pt-video" src={manifest.video} poster={manifest.poster} muted playsInline preload="auto"
+            <video ref={video} className="pt-video" src={manifest.video} poster={manifest.poster} muted playsInline preload="auto" style={{ objectPosition }}
               aria-label="Footage recorded from the site: chapters 2 to 6"
               onPlaying={() => setVideoOn(true)} onEnded={() => { tRef.current = total; setT(total) }} onError={() => setMode('montage')} />
           )}
@@ -218,7 +229,7 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
                     {failed[src] ? (
                       <div className="pt-still-card"><b>{s.chapter}</b><span>{s.name}</span></div>
                     ) : (near || on) && (
-                      <img src={src} alt={`Chapter ${s.chapter}, ${s.name}, on the site`} decoding="async" onError={() => setFailed((f) => ({ ...f, [src]: true }))} />
+                      <img src={src} alt={`Chapter ${s.chapter}, ${s.name}, on the site`} decoding="async" style={{ objectPosition: coverPosition(aspect, s.focus) }} onError={() => setFailed((f) => ({ ...f, [src]: true }))} />
                     )}
                   </figure>
                 )

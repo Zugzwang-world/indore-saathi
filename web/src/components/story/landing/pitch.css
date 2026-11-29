@@ -43,7 +43,7 @@
 }
 .pt-honest {
   display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border-radius: 999px;
-  background: rgba(23, 17, 42, 0.62); color: var(--muted); font: 700 11.5px/1.2 var(--font-text); white-space: nowrap;
+  background: rgba(23, 17, 42, 0.86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--muted); font: 700 11.5px/1.2 var(--font-text); white-space: nowrap;
 }
 .pt-honest::before { content: ''; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--ring); flex: none; }
 .pt-caption {
@@ -86,7 +86,7 @@
 .pt-end-act { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
 /* ---- The reel and the montage ---- */
-.pt-video, .pt-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.pt-video, .pt-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: object-position 700ms var(--pt-move); }
 .pt-montage { position: absolute; inset: 0; }
 .pt-still { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 700ms ease; overflow: hidden; }
 .pt-still.on { opacity: 1; }
@@ -229,7 +229,6 @@
   .pt-progress { left: 12px; right: 12px; bottom: 6px; gap: 3px; }
   .pt-progress li.gap { margin-left: 4px; }
 
-  .pt-video, .pt-still img { object-fit: contain; }
   .pt-reel { background: radial-gradient(90% 60% at 50% 40%, color-mix(in srgb, var(--haze) 24%, transparent), transparent 70%), var(--bg); }
 
   .hk-portal { padding: 15cqh 5cqw 23cqh; }
