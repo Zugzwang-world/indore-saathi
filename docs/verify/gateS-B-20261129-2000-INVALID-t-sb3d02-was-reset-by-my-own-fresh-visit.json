@@ -1,0 +1,67 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb3d02",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "rc-live",
+ "started": "2026-11-29T14:27:51.574Z",
+ "checks": [
+  {
+   "line": "S4L",
+   "id": "1440: live finished room on the new build: counts show Garbage, Safety, Traffic (0), Water, Roads",
+   "status": "fail",
+   "detail": "[]"
+  },
+  {
+   "line": "S4L",
+   "id": "1440: issue page timeline done to Fixed; the finished Watch button reads \"Do it for me\" with a transparent background (contrast)",
+   "status": "fail",
+   "detail": "{\"tl\":\"\",\"btnStyle\":{\"color\":\"rgb(42, 23, 4)\",\"bg\":\"rgb(255, 181, 71)\",\"border\":\"rgba(0, 0, 0, 0)\"}}"
+  },
+  {
+   "line": "S6L",
+   "id": "1440: live finished room, chapter 6 bottom row on the new build: nothing cut, nothing overlapping",
+   "status": "fail",
+   "detail": "{\"panelW\":703,\"cols\":\"344.719px 344.734px\",\"over\":[{\"w\":345,\"scrollW\":345,\"clientW\":345,\"past\":0},{\"w\":345,\"scrollW\":345,\"clientW\":345,\"past\":0},{\"w\":703,\"scrollW\":703,\"clientW\":703,\"past\":0}],\"overlaps\":[],\"cutLabels\":[],\"labelW\":null}"
+  },
+  {
+   "line": "S6L",
+   "id": "1440: no sideways scroll",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "S6L",
+   "id": "1440: no paid or write call: every non-GET /api request is listed",
+   "status": "fail",
+   "detail": "[\"POST /api/ops/open\"] (card approved states: false,false,false)"
+  }
+ ],
+ "issues": {
+  "console": [
+   "live: Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "failed": [
+   "live: HTTP 404 /api/official/photo?room=t-sb3d02&id=close%3Ap_48uxyzry&v=1795960606221",
+   "live: HTTP 404 /api/issue/pin?room=t-sb3d02&id=p_48uxyzry"
+  ],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:live": "none"
+ },
+ "shots": [
+  "out/story-shots/09-ch4-together-1440-live.png",
+  "out/story-shots/13-ch6-learns-1440-live.png"
+ ],
+ "spend_before": {
+  "anthropic": 1.6866,
+  "elevenlabs": 0.4003
+ },
+ "spend_after": {
+  "anthropic": 1.6866,
+  "elevenlabs": 0.4101
+ },
+ "finished": "2026-11-29T14:28:06.086Z"
+}

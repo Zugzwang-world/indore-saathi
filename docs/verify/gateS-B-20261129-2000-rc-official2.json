@@ -1,0 +1,118 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb7d16",
+ "size": "1440x900",
+ "label": "rc",
+ "phase": "official2",
+ "started": "2026-11-29T14:31:43.997Z",
+ "checks": [
+  {
+   "line": "official",
+   "id": "1440: after clicking a pin (drawer open: \"Close the details Road Urgent simula...\"), \"Back to the story\" covers no queue card, drawer line or header link",
+   "status": "pass",
+   "detail": "{\"pin\":{\"x\":525,\"y\":325},\"candidates\":4}; link at (652, 16) 136x26 fixed; painted text covered: []; cards, drawer or header links overlapped by more than 4 px: []; any overlap at all with a card or link: []"
+  },
+  {
+   "line": "official",
+   "id": "1440: same after scrolling the queue, the drawer and the page to their ends",
+   "status": "pass",
+   "detail": "link at (652, 16); painted text covered or card overlap above 4 px: []; any overlap: []"
+  },
+  {
+   "line": "official",
+   "id": "390: after clicking a pin (drawer NOT open), \"Back to the story\" covers no queue card, drawer line or header link",
+   "status": "pass",
+   "detail": "{\"card\":\"first queue card\"}; link at (0, 407) 18x31 fixed; painted text covered: []; cards, drawer or header links overlapped by more than 4 px: []; any overlap at all with a card or link: [{\"cat\":\"other\",\"cls\":\"plan folded\",\"text\":\"Ready before anyone asked Open\",\"overlapW\":2.2,\"overlapH\":31},{\"cat\":\"other\",\"cls\":\"plan-fold\",\"text\":\"Ready before anyone asked Open\",\"overlapW\":1.2,\"overlapH\":31}]"
+  },
+  {
+   "line": "official",
+   "id": "390: same after scrolling the queue, the drawer and the page to their ends",
+   "status": "pass",
+   "detail": "link at (0, 407); painted text covered or card overlap above 4 px: []; any overlap: [{\"cat\":\"queue\",\"cls\":\"queue-list\",\"text\":\"Dustbins overflowing near food\",\"overlapW\":2.2,\"overlapH\":28},{\"cat\":\"queue\",\"cls\":\"qc\",\"text\":\"Crowding reported at Khajrana \",\"overlapW\":2.2,\"overlapH\":28}]"
+  },
+  {
+   "line": "official",
+   "id": "no paid call: only page loads and a pin click",
+   "status": "pass",
+   "detail": "non-GET /api requests: []"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "official2-1440": {
+   "clicked": {
+    "pin": {
+     "x": 525,
+     "y": 325
+    },
+    "candidates": 4
+   },
+   "link": {
+    "x": 652,
+    "y": 16,
+    "w": 136,
+    "h": 26,
+    "pos": "fixed"
+   },
+   "textHits": [],
+   "cardHits": [],
+   "drawer": true,
+   "drawerText": "Close the details Road Urgent simulated Open Road problem reported at Radisson S"
+  },
+  "overflow:official2-1440": "none",
+  "official2-390": {
+   "clicked": {
+    "card": "first queue card"
+   },
+   "link": {
+    "x": 0,
+    "y": 407,
+    "w": 18,
+    "h": 31,
+    "pos": "fixed"
+   },
+   "textHits": [],
+   "cardHits": [
+    {
+     "cat": "other",
+     "cls": "plan folded",
+     "text": "Ready before anyone asked Open",
+     "overlapW": 2.2,
+     "overlapH": 31
+    },
+    {
+     "cat": "other",
+     "cls": "plan-fold",
+     "text": "Ready before anyone asked Open",
+     "overlapW": 1.2,
+     "overlapH": 31
+    }
+   ],
+   "drawer": false,
+   "drawerText": ""
+  },
+  "overflow:official2-390": "none"
+ },
+ "shots": [
+  "out/verify-img/gateS-B/rc-official2-official2-1440-pin-open.jpg",
+  "out/verify-img/gateS-B/rc-official2-official2-1440-link-crop.jpg",
+  "out/verify-img/gateS-B/rc-official2-official2-1440-scrolled.jpg",
+  "out/verify-img/gateS-B/rc-official2-official2-390-pin-open.jpg",
+  "out/verify-img/gateS-B/rc-official2-official2-390-link-crop.jpg",
+  "out/verify-img/gateS-B/rc-official2-official2-390-scrolled.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.7035,
+  "elevenlabs": 0.4101
+ },
+ "spend_after": {
+  "anthropic": 1.7035,
+  "elevenlabs": 0.4101
+ },
+ "finished": "2026-11-29T14:32:00.838Z"
+}

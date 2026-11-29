@@ -1,0 +1,107 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-mk4p02",
+ "size": "390x844",
+ "label": "rc-phone",
+ "phase": "m4",
+ "started": "2026-11-29T14:23:11.781Z",
+ "checks": [
+  {
+   "line": "S4m",
+   "id": "390: the story opens on the sample-data sandbox",
+   "status": "pass",
+   "detail": "Everything here runs live, in your own sandbox room, on sample data."
+  },
+  {
+   "line": "S4m",
+   "id": "390: chapter 4 open, count 1, button \"Watch\"",
+   "status": "pass",
+   "detail": "1 report, unconfirmed: open the issue; \"Watch\""
+  },
+  {
+   "line": "S4m",
+   "id": "390: reloaded while the second note was in flight",
+   "status": "pass",
+   "detail": "[{\"lang\":\"synthetic voice Hindi\",\"state\":\"Joined, now 2\"},{\"lang\":\"synthetic voice English\",\"state\":\"Sorting\"},{\"lang\":\"synthetic voice Hinglish\",\"state\":\"Waiting\"}]"
+  },
+  {
+   "line": "S4m",
+   "id": "390: after the reload: \"Send the rest\", the landed note kept, the in-flight one waiting again (not \"Sent\")",
+   "status": "pass",
+   "detail": "{\"button\":\"Send the rest\",\"feed\":[{\"lang\":\"synthetic voice Hindi\",\"state\":\"Joined, now 2\"},{\"lang\":\"synthetic voice English\",\"state\":\"Waiting\"},{\"lang\":\"synthetic voice Hinglish\",\"state\":\"Waiting\"}],\"chip\":{\"text\":\"2 reports, verified: open the issue\",\"n\":2},\"watch\":[\"hi:done\",\"en:waiting\",\"hinglish:waiting\"]}"
+  },
+  {
+   "line": "S4m",
+   "id": "390: \"Send the rest\" reaches count 4",
+   "status": "pass",
+   "detail": "chip \"4 reports, verified: open the issue\"; feed [{\"lang\":\"synthetic voice Hindi\",\"state\":\"Joined, now 2\"},{\"lang\":\"synthetic voice English\",\"state\":\"Joined, now 3\"},{\"lang\":\"synthetic voice Hinglish\",\"state\":\"Joined, now 4\"}]; button now \"Three more reported it\"; counts seen [{\"ms\":0,\"n\":1},{\"ms\":7625,\"n\":2},{\"ms\":8255,\"n\":3},{\"ms\":10339,\"n\":4}]"
+  },
+  {
+   "line": "S4m",
+   "id": "390: counts show Garbage, Safety, Traffic (0), Water and Roads",
+   "status": "pass",
+   "detail": "[\"Garbage 6 1 live\",\"Safety 6\",\"Traffic 0\",\"Water 3\",\"Roads 7\",\"Events 2\",\"Places 3\"]"
+  },
+  {
+   "line": "S4m",
+   "id": "390: the issue page opened by itself at the end of Watch, \"4 people reported this\"",
+   "status": "pass",
+   "detail": "Garbage Open Bins overflowing by the food stalls at Rajwada Rajwada food stalls, Old City Verified 4 people reported this latest 2 min ago Verified by a matching live photo and 2 or more people. taken live, 19:41 sample "
+  },
+  {
+   "line": "S4m",
+   "id": "390: no paid or server write call (every POST to /api)",
+   "status": "pass",
+   "detail": "0 /api requests, POSTs: []; all: []"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:m4": "none"
+ },
+ "shots": [
+  "out/verify-img/gateS-B/rc-phone-m4-m4-mid-watch.jpg",
+  "out/verify-img/gateS-B/rc-phone-m4-m4-after-reload.jpg",
+  "out/verify-img/gateS-B/rc-phone-m4-m4-final.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.6866,
+  "elevenlabs": 0.4003
+ },
+ "after_reload": {
+  "button": "Send the rest",
+  "feed": [
+   {
+    "lang": "synthetic voice Hindi",
+    "state": "Joined, now 2"
+   },
+   {
+    "lang": "synthetic voice English",
+    "state": "Waiting"
+   },
+   {
+    "lang": "synthetic voice Hinglish",
+    "state": "Waiting"
+   }
+  ],
+  "chip": {
+   "text": "2 reports, verified: open the issue",
+   "n": 2
+  },
+  "watch": [
+   "hi:done",
+   "en:waiting",
+   "hinglish:waiting"
+  ]
+ },
+ "spend_after": {
+  "anthropic": 1.6866,
+  "elevenlabs": 0.4003
+ },
+ "finished": "2026-11-29T14:23:35.534Z"
+}
