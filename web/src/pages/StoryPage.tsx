@@ -413,8 +413,12 @@ export default function StoryPage() {
     note(5, undefined)
     try {
       // The chief's spoken reply is streamed, never stored: play it as it arrives, as City Ops' own mic does.
-      await (await opsLib()).opsTurn({ room, text: APPROVE_LINE, lang: 'en', voice: true }, (e) => {
+      const ops = await opsLib()
+      await ops.opsTurn({ room, text: APPROVE_LINE, lang: 'en', voice: true }, (e) => {
         if (e.type === 'audio') enqueue(e.audio_url)
+        // The chief's words and the agents' lines show on the phone as they come (before its poll).
+        if (e.type === 'message') ops.pushOps({ room, messages: [e.message] })
+        if (e.type === 'tasks') ops.pushOps({ room, tasks: e.tasks, proposals: e.proposals })
         if (e.type === 'error') note(5, { tone: 'error', text: `${e.message} Run the flow instead.` })
       })
     } catch (e) { note(5, { tone: 'error', text: `City Ops did not answer (${errText(e)}). Run the flow instead.` }) }
