@@ -6,6 +6,7 @@ import { ISSUE_STAGES, photoIsPublic, type IssuePhoto, type IssueResponse, type 
 import { peopleOf, toPublic, type StoredPin } from '../merge.js'
 import { closePhotoPath, CREW_VERIFIED_NOTE } from '../officials/actions.js'
 import { getMany, getState, listPrefix } from '../sharedState.js'
+import { readChat } from './chat.js'
 
 const hhmm = (iso: string) =>
   new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(new Date(iso))
@@ -50,7 +51,7 @@ export function timelineOf(pin: StoredPin, task: Task | undefined): IssueStep[] 
 export async function buildIssue(room: string, pinId: string): Promise<IssueResponse | null> {
   const pin = (await getState(room, `pin:${pinId}`)) as StoredPin | undefined
   if (!pin || pin.kind === 'emergency') return null
-  const [reportRows, taskRows] = await Promise.all([getMany(room, pin.report_ids.map((id) => `report:${id}`)), listPrefix(room, 'task:')])
+  const [reportRows, taskRows, chat] = await Promise.all([getMany(room, pin.report_ids.map((id) => `report:${id}`)), listPrefix(room, 'task:'), readChat(room, pin.id)])
   const reports = [...reportRows.values()] as Report[]
   const tasks = taskRows.map((r) => r.value as Task).filter((t) => t.pin_id === pin.id)
   const task = mainTask(tasks)
@@ -78,6 +79,8 @@ export async function buildIssue(room: string, pinId: string): Promise<IssueResp
     people: peopleOf(pin),
     photos,
     timeline: timelineOf(pin, task),
+    chat,
+    chat_locked: pin.status === 'closed',
     updated_at: new Date().toISOString(),
   }
 }

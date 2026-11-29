@@ -7,6 +7,7 @@ import { notifyReporters, type Delivery } from './notices.js'
 import type { Report } from '../../shared/types.js'
 import { forOfficials, markVerified, type StoredPin } from '../merge.js'
 import { awardsForClose } from '../report/awards.js'
+import { chatStatus } from '../report/chat.js'
 import { errText } from '../util.js'
 
 /** The note the crew's verified photo closes a pin with (web/server/crew/turn.ts): B8 marks the pin verified by 'crew'. */
@@ -103,6 +104,10 @@ export async function runAction(req: ActionRequest): Promise<ActionOutcome> {
   // pin), each a notice in the reporter's thread after the "Fixed" one. A failure here never fails the action.
   if (notice.action === 'close') {
     await awardsForClose(room, current as StoredPin, updated as StoredPin).catch((e) => console.error(`[action] points: ${errText(e)}`))
+  }
+  // B8: the status update in the issue's chat (which locks once the pin is closed).
+  if (updated.kind !== 'emergency') {
+    await chatStatus(room, updated.id, notice.action === 'assign' ? `Assigned to ${notice.team}.` : `Fixed${req.note ? `: ${req.note}` : ''}.`)
   }
   const { step, ...summary } = delivery
   return { ok: true, body: { pin: forOfficials(updated), notified: delivery.notified, delivery: summary, trace: [step] } }

@@ -2,10 +2,12 @@
 // summary, the count of people, the public photos with their "taken live" badges, the verified or unconfirmed label,
 // and the status timeline (reported → confirmed → assigned → on the way → done → verified → Fixed, with the Fixed photo
 // last). Data: lib/api getIssue(room, pinId), polled every 3 seconds while open. Public: no reporters, no raw text.
-import { useEffect, useState } from 'react'
+// Drop order 6: the chat on the issue (POST /api/issue/chat), checked before it posts, locked once it is fixed.
+import { useEffect, useState, type FormEvent } from 'react'
 import './issue.css'
-import type { IssuePhoto, IssueResponse, IssueStage } from '../../../shared/types'
-import { getIssue } from '../../lib/api'
+import type { IssueChatMessage, IssuePhoto, IssueResponse, IssueStage } from '../../../shared/types'
+import { fetchJSON, getIssue } from '../../lib/api'
+import { getUserId } from '../../lib/store'
 import { KIND_NAME, kindVar, STATUS_NAME, timeAgo } from '../../lib/look'
 import { pollVisible } from '../../lib/poll'
 import { KindIcon } from '../bits'
@@ -31,6 +33,28 @@ export function IssueSheet({ room, pinId, onClose, inline }: IssueSheetProps) {
   const [data, setData] = useState<IssueResponse>()
   const [failed, setFailed] = useState<string | null>(null)
   const [big, setBig] = useState<IssuePhoto | null>(null)
+  const [draft, setDraft] = useState('')
+  const [posting, setPosting] = useState(false)
+  const [postErr, setPostErr] = useState<string | null>(null)
+
+  const post = async (e: FormEvent) => {
+    e.preventDefault()
+    const text = draft.trim()
+    if (!text || posting) return
+    setPosting(true)
+    setPostErr(null)
+    try {
+      const r = await fetchJSON<{ chat: IssueChatMessage[]; chat_locked: boolean }>('issue-chat', '/api/issue/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room, pin_id: pinId, text, user: getUserId() }),
+      })
+      setDraft('')
+      setData((d) => (d ? { ...d, chat: r.chat, chat_locked: r.chat_locked } : d))
+    } catch (err) {
+      setPostErr(err instanceof Error && !/^issue-chat$/.test(err.message) ? err.message : 'The chat is not available here.')
+    } finally {
+      setPosting(false)
+    }
+  }
 
   useEffect(() => {
     setData(undefined)
@@ -126,6 +150,31 @@ export function IssueSheet({ room, pinId, onClose, inline }: IssueSheetProps) {
               </li>
             ))}
           </ol>
+          <div className="is-chat">
+            <h3>Talk about this issue</h3>
+            {(data.chat ?? []).length === 0 && !data.chat_locked && <p className="is-chat-empty">No messages yet. Seen it too? Say so here.</p>}
+            {(data.chat ?? []).length > 0 && (
+              <ul className="is-chat-list">
+                {(data.chat ?? []).map((m) => (
+                  <li key={m.id} className={`from-${m.from}`}>
+                    <span className="is-chat-who">{m.who ?? (m.from === 'official' ? 'City team' : 'Citizen')}<time>{hhmm(m.at)}</time></span>
+                    <span className="is-chat-text">{m.text}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {data.chat_locked ? (
+              <p className="is-chat-locked">This issue is fixed, so its chat is closed.</p>
+            ) : (
+              <form className="is-chat-form" onSubmit={(e) => void post(e)}>
+                <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={280} placeholder="Add a message" aria-label="Your message about this issue" enterKeyHint="send" />
+                <button type="submit" className="btn primary" disabled={posting || !draft.trim()}>{posting ? 'Checking…' : 'Post'}</button>
+              </form>
+            )}
+            {postErr && <p className="is-err" role="alert">{postErr}</p>}
+            <p className="is-chat-note">Every message is checked first: no names, numbers or abuse.</p>
+          </div>
+
           <p className="is-foot">Live from this room. No names, numbers or reporters are shown.{p.simulated ? ' This pin is simulated, part of the seeded background.' : ''}</p>
         </>
       )}
