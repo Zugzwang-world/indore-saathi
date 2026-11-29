@@ -97,3 +97,27 @@ Pushed first. Import the builders from `web/src/lib/cards.ts` and the components
   `origin/story`, which has the same files).
 
 ## Done / Not done
+
+Checked on the b9-citizen preview with Playwright (scripts in the session's scratchpad; screenshots in
+`out/b9/citizen/`), in fresh `t-*` rooms, live API, 30 Nov 2026 about 01:25 IST.
+
+- **F3, desktop 1440x900: done.** "Do it for me" (the Hinglish line with the labelled sample photo): your spot shows
+  first (the place set from the mission), the photo pin with its thumbnail at 0.6 s, the pin at 4.6 s, "verified" on it
+  at 6.3 s; a voice note (test note n23, sent by the file button) attaches the voice badge to the same pin. The steps
+  beside the phone read "Understood: garbage, by Sonnet 5.5, medium effort", "Placed: Rajwada food stalls", "On the
+  map", "Photo verified", "Sent to Sanitation". The chat's cards: understood, placed, pin, photo verified, category,
+  routed, the parameter card. The callout by the pin: "2.6 s to the pin, 4.1 s to the spoken reply, median of 30 live
+  runs, 27 Nov 2026" (numbers.json). No step flow, no legend, no "points" or "coins" in the page's text.
+- **F4, desktop: done.** The three Watch notes join (synthetic voices, labelled): one merged card, the count rises on
+  your pin with each report flying in (5 reports, 4 people, with the voice note). The dark lane arrives as a simulated
+  neighbour's synthetic voice note, sorted by Sonnet 5.5 ("Understood by Sonnet 5.5, medium effort"; safety; women's
+  safety, dark spot) into Women safety (primary) and Streetlights (joins), on the phone and as two tags under its pin on
+  the map; the parameter card (kind and categories, place, hour and slot, day type, urgency high, language, people,
+  photo verified, time to fix "once fixed", understood by); "Sent to Women safety with Streetlights"; the agents' queue
+  from `/api/official/queue`: the dark lane (urgent) first, your bins (4 people) second; then the conversation, owned
+  by Sanitation, with its first line, open (it locks when the pin closes: checked by API, `chat_locked: true` after the
+  close).
+- **F7, `/chat` and the Hinglish "Fixed": done.** A Hinglish report, then the officials' close: the reporter's thread
+  gets "Fixed: problem theek kar di gayi hai, photo check se pakka hua." (`lang: hinglish`), and `/chat` at 390x844
+  shows it as the Fixed card with the photo. `/chat` turns show the motion cards; a pin card opens the issue sheet with
+  its parameter card and its conversation.
