@@ -190,7 +190,9 @@ export default function StoryPage() {
     return tourSend(input, onEvent, signal)
   }, [])
 
-  const onTurnEvent = useCallback((e: TurnEvent) => {
+  const turnSource = useRef<Source>('live')
+  const onTurnEvent = useCallback((e: TurnEvent, source?: Source) => {
+    if (source) turnSource.current = source
     switch (e.type) {
       case 'step':
         setPathLive((p) => (p ? { ...p, steps: [...p.steps, { step: e.step.step, ms: e.step.ms }] } : p))
@@ -336,7 +338,8 @@ export default function StoryPage() {
     // Sent once: a chat that mounts again later (Start over, a resize across the phone width) must not send it again.
     setAsk(undefined)
     // The sample photo's check lands after the pin, in the same stream: pace on it, so "verified" shows before moving on.
-    if (ok) await waitFor(() => Boolean(stRef.current.report?.photo) || !alive(id), 15_000)
+    // (Sample data has no photo check, so it does not wait there.)
+    if (ok && turnSource.current === 'live') await waitFor(() => Boolean(stRef.current.report?.photo) || !alive(id), 15_000)
     if (!stRef.current.report && alive(id)) note(3, { tone: 'error', text: 'Your report did not reach the map. Try again, or type the line in the chat.' })
     return ok && Boolean(stRef.current.report) && alive(id)
   }
