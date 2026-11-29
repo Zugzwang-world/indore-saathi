@@ -73,6 +73,8 @@ export interface StoryState {
     to_pin_ms?: number
     total_ms?: number
     steps?: TraceStep[]
+    /** How many of the pin's reports are yours (your chat's pin events on it); 1 for older saved progress. */
+    own?: number
   }
   /** Chapter 4: the three Watch notes. */
   watch?: { notes: WatchRun[]; done: boolean }
@@ -89,17 +91,32 @@ const stateKey = (room: string) => `saathi.story.state.${room}`
 
 export function loadStory(room: string): StoryState {
   const s = read<StoryState>(stateKey(room), FRESH)
-  // A reload while Watch ran: a note on its way counts as sent (the server has it); one still waiting waits again, so
-  // Watch (or Do it for me) sends it. Watch is done only when every note went through.
+  // A reload while Watch ran: a note that was on its way may or may not have reached the server. It waits again, and
+  // the page reconciles it with the live pin's count (reconcileWatch) before Watch or Do it for me sends anything.
   const watch = s.watch ? (() => {
-    const notes = s.watch.notes.map((n): WatchRun => (n.status === 'sending' ? { ...n, status: 'done' } : n))
-    return { notes, done: notes.every(noteSent) }
+    const notes = s.watch.notes.map((n): WatchRun => (n.status === 'sending' ? { ...n, status: 'waiting', error: undefined } : n))
+    return { notes, done: notes.every(noteLanded) }
   })() : s.watch
   return { ...FRESH, ...s, watch }
 }
 /** A Watch note that went through the pipeline. Waiting and failed notes are sent again. */
 export const noteSent = (n: WatchRun) => n.status === 'pinned' || n.status === 'done'
-export const watchDone = (w?: StoryState['watch']) => Boolean(w && w.notes.length > 0 && w.notes.every(noteSent))
+/** Sent, and seen joining the pin (its pin event carried the count). */
+export const noteLanded = (n: WatchRun) => noteSent(n) && n.count !== undefined
+
+/** After a reload, the live pin says how many notes really landed: its count minus your own reports. Notes seen
+ *  joining the pin stay; as many of the others as the count still owes are taken as landed (in the order they are
+ *  sent); every other note waits, so "Send the rest" sends it with its own user and the place. */
+export function reconcileWatch(w: NonNullable<StoryState['watch']>, pinCount: number, own: number): NonNullable<StoryState['watch']> {
+  let owed = Math.max(0, pinCount - Math.max(1, own)) - w.notes.filter(noteLanded).length
+  const notes = w.notes.map((n): WatchRun => {
+    if (noteLanded(n)) return n
+    if (owed > 0 && n.status !== 'error') { owed--; return { ...n, status: 'done', count: pinCount, error: undefined } }
+    return n.status === 'error' ? n : { ...n, status: 'waiting', error: undefined }
+  })
+  return { notes, done: notes.every(noteLanded) }
+}
+export const watchDone = (w?: StoryState['watch']) => Boolean(w && w.notes.length > 0 && w.notes.every(noteLanded))
 export function saveStory(room: string, s: StoryState) { write(stateKey(room), s) }
 
 /** The rooms a story may reset by itself on first open: a judge's own sandbox. The stage's `demo` is reset only from
