@@ -1,0 +1,66 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "final",
+ "started": "2026-11-29T13:32:25.849Z",
+ "checks": [
+  {
+   "line": "final",
+   "id": "demo reset to its seed: only the 52 seeded pins, no live pin, no ops task, the auto crew is OFF",
+   "status": "pass",
+   "detail": {
+    "reset_status": 200,
+    "demo_pins": 52,
+    "demo_simulated": 52,
+    "demo_live": 0,
+    "ops_tasks": 0,
+    "ops_opened": false,
+    "auto_crew": false,
+    "capped": false,
+    "city_pins": 52,
+    "city_live": 0,
+    "city_sig": "f3a2147504cf"
+   }
+  },
+  {
+   "line": "final",
+   "id": "city untouched: same pin signature as gate P (28 Nov 01:30 IST, f3a2147504cf)",
+   "status": "pass",
+   "detail": {
+    "sig": "f3a2147504cf",
+    "pins": 52,
+    "live": 0
+   }
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "spend_before": {
+  "anthropic": 1.2267,
+  "elevenlabs": 0.2249
+ },
+ "final": {
+  "reset_status": 200,
+  "demo_pins": 52,
+  "demo_simulated": 52,
+  "demo_live": 0,
+  "ops_tasks": 0,
+  "ops_opened": false,
+  "auto_crew": false,
+  "capped": false,
+  "city_pins": 52,
+  "city_live": 0,
+  "city_sig": "f3a2147504cf"
+ },
+ "spend_after": {
+  "anthropic": 1.2267,
+  "elevenlabs": 0.2249
+ },
+ "finished": "2026-11-29T13:32:27.400Z"
+}
