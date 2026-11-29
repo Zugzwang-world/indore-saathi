@@ -12,14 +12,14 @@ import type {
 } from '../../shared/types'
 import { MISSION_EVENT, POINTS, ROOM_RE, STORY_PLACE_ID } from '../../shared/types'
 import { decide, getForecast, getPoints, getThread, type Source, type TurnInput } from '../lib/api'
-import { stopAll, unlockAudio } from '../lib/audio'
+import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import type { Sample } from '../lib/ops'
 import { pollVisible } from '../lib/poll'
 import { getUserId, loadChat, saveChat } from '../lib/store'
 import { firstImage, isMock, loadTourMap, resetSandbox, sandboxRoom, tourSend } from '../lib/tour'
 import {
   AFTER_ACK, AFTER_DISPATCH, APPROVE_CREW, APPROVE_LINE, askedChapter, autoResets, CHAPTERS, errText, FRESH, loadStory,
-  noteAudio, noteSent, ONE_LINE, ourTask, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchDone, watchRuns, type StoryState, type WatchRun,
+  noteAudio, noteLanded, ONE_LINE, ourTask, reconcileWatch, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchDone, watchRuns, type StoryState, type WatchRun,
 } from '../lib/story'
 import { Rail } from '../components/story/Rail'
 import { CityFlow, Facts, FourToOne, HoodLoop, LearnedBars, LearnFlow, RajwadaPlan, ReportPath, TodayVsSaathi, type NodeState, type PathLive } from '../components/story/graphics'
@@ -156,6 +156,18 @@ export default function StoryPage() {
     }, 3000)
   }, [wantPins, room, gen]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const watching = useRef(false)
+  // Watch after a reload: reconcile the notes with the live pin's count once, before anything is sent again.
+  const reconciled = useRef(!st.watch || watchDone(st.watch))
+  useEffect(() => {
+    if (reconciled.current || watching.current) return
+    const mine = stRef.current.report
+    const live = mine && pins.find((p) => p.id === mine.pin.id)
+    if (!mine || !live || !stRef.current.watch) return
+    reconciled.current = true
+    setSt((s) => (s.watch ? { ...s, watch: reconcileWatch(s.watch, live.count, s.report?.own ?? 1) } : s))
+  }, [pins])
+
   const ourPin = useMemo(() => {
     const r = st.report?.pin
     if (!r) return undefined
@@ -212,7 +224,7 @@ export default function StoryPage() {
           // Your report is the first pin you make (a garbage pin wins over another kind).
           if (cur && cur.pin.id !== e.pin.id && !(cur.pin.kind !== 'garbage' && e.pin.kind === 'garbage')) return s
           const same = cur?.pin.id === e.pin.id
-          return { ...s, report: { ...(same ? cur : {}), pin: e.pin, report_id: same ? cur?.report_id : e.report_id, at: same && cur ? cur.at : new Date().toISOString(), to_pin_ms: same ? cur?.to_pin_ms : e.ms } }
+          return { ...s, report: { ...(same ? cur : {}), pin: e.pin, report_id: same ? cur?.report_id : e.report_id, at: same && cur ? cur.at : new Date().toISOString(), to_pin_ms: same ? cur?.to_pin_ms : e.ms, own: same && cur ? (cur.own ?? 1) + 1 : 1 } }
         })
         note(3, undefined)
         break
@@ -349,7 +361,6 @@ export default function StoryPage() {
     return ok && Boolean(stRef.current.report) && alive(id)
   }
 
-  const watching = useRef(false)
   const patchNote = (nid: string, f: Partial<WatchRun>) => setSt((s) => (s.watch
     ? { ...s, watch: { ...s.watch, notes: s.watch.notes.map((n) => (n.id === nid ? { ...n, ...f } : n)) } } : s))
   const bumpPin = (p: PublicPin) => setSt((s) => (s.report && s.report.pin.id === p.id && p.count >= s.report.pin.count ? { ...s, report: { ...s.report, pin: p } } : s))
@@ -361,6 +372,10 @@ export default function StoryPage() {
       await waitFor(() => watchDone(stRef.current.watch) || !watching.current || !alive(id), 90_000)
       return watchDone(stRef.current.watch)
     }
+    // After a reload, the live pin first says which notes really landed (at most a few seconds).
+    if (!reconciled.current) await waitFor(() => reconciled.current || !alive(id), 8000)
+    reconciled.current = true
+    if (watchDone(stRef.current.watch)) return true
     watching.current = true
     mount(4)
     note(4, undefined)
@@ -370,18 +385,21 @@ export default function StoryPage() {
     // One at a time: each note lands on the pin before the next, so the count reads 2, 3, 4.
     for (const r of runs) {
       if (!alive(id)) break
-      if (noteSent(r)) continue
+      if (noteLanded(r)) continue
       patchNote(r.id, { status: 'sending', error: undefined })
       // The note's synthetic voice goes through the real pipeline (Scribe, then the same steps as yours); its text
-      // stands in on sample data or when the file is missing. The place is handed over either way.
+      // stands in on sample data, when the file is missing, or when the voice did not make a pin (the voice budget
+      // spent, say). Every send carries the note's own user and the place.
       const audio = isMock() ? undefined : await noteAudio(r.audio)
       let pinned = false
+      const onEvent = (e: TurnEvent) => {
+        if (e.type === 'pin') { pinned = true; patchNote(r.id, { status: 'pinned', count: e.pin.count, merged: e.merged }); bumpPin(e.pin) }
+        if (e.type === 'cap') note(4, { tone: 'cap', text: e.message.text })
+        if (e.type === 'error') note(4, { tone: 'error', text: `A note did not go through: ${e.message}` })
+      }
       try {
-        await tourSend({ room, user: r.user, ...(audio ? { audio, audioName: `${r.id}.mp3` } : { text: r.text }), voice: false, placeId: STORY_PLACE_ID }, (e) => {
-          if (e.type === 'pin') { pinned = true; patchNote(r.id, { status: 'pinned', count: e.pin.count, merged: e.merged }); bumpPin(e.pin) }
-          if (e.type === 'cap') note(4, { tone: 'cap', text: e.message.text })
-          if (e.type === 'error') note(4, { tone: 'error', text: `A note did not go through: ${e.message}` })
-        })
+        if (audio) await tourSend({ room, user: r.user, audio, audioName: `${r.id}.mp3`, voice: false, placeId: STORY_PLACE_ID }, onEvent)
+        if (!pinned && alive(id)) await tourSend({ room, user: r.user, text: r.text, voice: false, placeId: STORY_PLACE_ID }, onEvent)
         patchNote(r.id, pinned ? { status: 'done' } : { status: 'error', error: 'Not placed' })
       } catch (e) {
         patchNote(r.id, { status: 'error', error: 'Connection dropped' })
@@ -426,7 +444,9 @@ export default function StoryPage() {
     setOpsBusy(true)
     note(5, undefined)
     try {
+      // The chief's spoken reply is streamed, never stored: play it as it arrives, as City Ops' own mic does.
       await (await opsLib()).opsTurn({ room, text: APPROVE_LINE, lang: 'en', voice: true }, (e) => {
+        if (e.type === 'audio') enqueue(e.audio_url)
         if (e.type === 'error') note(5, { tone: 'error', text: `${e.message} Approve by tap instead.` })
       })
     } catch (e) { note(5, { tone: 'error', text: `City Ops did not answer (${errText(e)}). Approve by tap instead.` }) }
@@ -727,7 +747,7 @@ export default function StoryPage() {
           actions={locked(4) ? doBtn(4) : (
             <button type="button" className={`btn primary s-do-btn${watchDone(st.watch) ? ' done' : ''}`} onClick={() => void runChapter(4)} disabled={running !== null || watchDone(st.watch)}>
               <G name={watchDone(st.watch) ? 'check' : 'people'} size={18} />
-              {watchDone(st.watch) ? 'Three more reported it' : running === 4 ? 'Watching…' : st.watch?.notes.some(noteSent) ? 'Send the rest' : 'Watch'}
+              {watchDone(st.watch) ? 'Three more reported it' : running === 4 ? 'Watching…' : st.watch?.notes.some(noteLanded) ? 'Send the rest' : 'Watch'}
             </button>
           )}
           panel={locked(4) ? lockCard() : near.has(4) ? (

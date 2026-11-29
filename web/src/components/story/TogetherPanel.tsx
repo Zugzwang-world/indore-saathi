@@ -17,6 +17,7 @@ const LANG_NAME = { hi: 'Hindi', en: 'English', hinglish: 'Hinglish' } as const
 const CAT_NAME: Record<Category, string> = {
   garbage: 'Garbage', safety: 'Safety', traffic: 'Traffic', water: 'Water', road: 'Roads', crowd: 'Crowds', event: 'Events', place: 'Places', other: 'Other',
 }
+const MAIN: Category[] = ['garbage', 'safety', 'traffic', 'water', 'road']
 const CAT_KIND: Record<Category, string> = {
   garbage: 'garbage', safety: 'safety', traffic: 'road', water: 'water', road: 'road', crowd: 'crowd', event: 'event', place: 'place', other: 'other',
 }
@@ -43,7 +44,8 @@ export default function TogetherPanel({ room, pins, ourPin, notes, issueOpen, on
       if (!p.simulated) cur.live++
       by.set(c, cur)
     }
-    return CATEGORIES.filter((c) => by.has(c)).map((c) => ({ c, ...by.get(c)! }))
+    // The main categories always show, at zero too, so traffic reads as its own category; the rest when present.
+    return CATEGORIES.filter((c) => MAIN.includes(c) || by.has(c)).map((c) => ({ c, ...(by.get(c) ?? { pins: 0, live: 0 }) }))
   }, [pins])
 
   return (
@@ -72,7 +74,7 @@ export default function TogetherPanel({ room, pins, ourPin, notes, issueOpen, on
             <h3>Open pins by category</h3>
             <ul>
               {counts.map(({ c, pins: n, live }) => (
-                <li key={c} style={{ ['--k' as string]: `var(--kind-${CAT_KIND[c]})` }} className={c === 'garbage' ? 'ours' : undefined}>
+                <li key={c} style={{ ['--k' as string]: `var(--kind-${CAT_KIND[c]})` }} className={c === 'garbage' ? 'ours' : n === 0 ? 'zero' : undefined}>
                   <span className="sc-name">{CAT_NAME[c]}</span><b>{n}</b>{live > 0 && <span className="sc-live">{live} live</span>}
                 </li>
               ))}
