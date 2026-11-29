@@ -332,6 +332,8 @@ export default function StoryPage() {
     const ok = await waitFor(() => Boolean(stRef.current.report) || !alive(id), 60_000)
     // Sent once: a chat that mounts again later (Start over, a resize across the phone width) must not send it again.
     setAsk(undefined)
+    // The sample photo's check lands after the pin, in the same stream: pace on it, so "verified" shows before moving on.
+    if (ok) await waitFor(() => Boolean(stRef.current.report?.photo) || !alive(id), 15_000)
     if (!stRef.current.report && alive(id)) note(3, { tone: 'error', text: 'Your report did not reach the map. Try again, or type the line in the chat.' })
     return ok && Boolean(stRef.current.report) && alive(id)
   }
