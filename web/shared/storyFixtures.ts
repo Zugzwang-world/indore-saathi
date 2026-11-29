@@ -1,6 +1,7 @@
 // B8 fixtures in the contract's shapes (the story's issue page, points and the model), for UI work under plain `vite`
 // and before the REPORT and MODEL lanes' routes land. Owned by the B8 lead. Rajwada food stalls: a placeholder point next
 // to Rajwada (22.71802, 75.85476) until the DATA lane's checked `rajwada-stalls` row lands.
+import backtestJson from '../content/model/backtest.json'
 import type { BacktestSummary, Decision, ForecastResponse, IssueResponse, PointsResponse, PublicPin, RiskSlot, TtfRow } from './types'
 
 const now = new Date()
@@ -66,16 +67,8 @@ const ttf: TtfRow[] = [
   { area: 'Khajrana', kind: 'garbage', median_h: 12, p80_h: 20, n: 39, live_closes: 0, slow: true },
 ]
 
-const backtest: BacktestSummary = {
-  train_days: 76, test_nights: 14, top_k: 10, hits_model: 103, hits_baseline: 71, of: 140, ttf_mae_model_h: 2.4, ttf_mae_baseline_h: 4.1,
-  growth: [
-    { history_days: 30, hits_model: 82, hits_baseline: 71, of: 140 },
-    { history_days: 45, hits_model: 91, hits_baseline: 71, of: 140 },
-    { history_days: 60, hits_model: 98, hits_baseline: 71, of: 140 },
-    { history_days: 76, hits_model: 103, hits_baseline: 71, of: 140 },
-  ],
-  label: "On simulated history: it proves the method, not the city's numbers",
-}
+// The real backtest (scripts/model/backtest.mjs writes it), so a mock recording never shows invented numbers.
+const backtest: BacktestSummary = backtestJson as BacktestSummary
 
 export const fixtureForecast = (room: string): ForecastResponse => ({
   room, tonight: { date: now.toISOString().slice(0, 10), day_type: 'weekend', label: 'Tonight in central Indore' },

@@ -1,7 +1,8 @@
 // B7: POST /api/ops/open, the chief's unasked posts when /ops opens on a room (once per room since its reset):
 //   1. the brief: the 3 most urgent active pins in the officials' queue order, each with its count and place;
 //   2. the event plan (the memory's counted plan, plan:<id>) as a proposal card with one task per item;
-//   3. two lessons counted in code.
+//   3. two lessons counted in code;
+//   4. (B8 MODEL) tonight's risk: the learning model's three decision cards (code over simulated history plus the room).
 // All three are templates filled in code (agents.json chief.templates): instant, free, their numbers counted. The plan
 // card never waits for the plan's AI wording: its items are counted in code (countedPlan, the same code and id as
 // /memory), and on a fresh room the memory's own loadMemory writes plan:<id> with its wording in waitUntil, exactly as
@@ -17,6 +18,8 @@ import { computeLessons, lessonLines } from './lessons.js'
 import { chiefLine, listProposals, listTasks, markOpened, OPENED_KEY, opsMessage, postMessages } from './store.js'
 import { bilingual, proposePlan } from './tasks.js'
 import { speakLine } from './voice.js'
+import { computeForecast } from '../model/forecast.js'
+import { riskLines } from '../model/words.js'
 import { fromWords, pinPlace, plainSummaryHi, summaryWithoutPlace } from './words.js'
 
 export interface OpenInput {
@@ -127,6 +130,16 @@ export async function runOpen(i: OpenInput, emit: (e: OpsEvent) => void): Promis
       ok: true,
       detail: { part: 'lessons', source: 'code', hotspot: lessons.hotspot ? `${lessons.hotspot.kind} ${lessons.hotspot.place_id} ${lessons.hotspot.days}/${lessons.hotspot.of}` : null, peak: lessons.peak ? `${lessons.peak.kind} ${lessons.peak.place} ${lessons.peak.hour}` : null },
     })
+
+    // ---- 4. B8 MODEL: tonight's risk, the decision cards (code, no AI) ----
+    const t4 = performance.now()
+    try {
+      const f = computeForecast(room, { ...d, tasks: await listTasks(room) })
+      await say([opsMessage({ channel: 'group', from: 'chief', type: 'text', part: 'risk', decision_ids: f.decisions.map((x) => x.id), ...bilingual(lang, (l) => riskLines(f, l)) })])
+      trace.push({ step: 'forecast', ms: Math.round(performance.now() - t4), ok: true, detail: { part: 'risk', source: 'code', day_type: f.tonight.day_type, decisions: f.decisions.length } })
+    } catch (e) {
+      trace.push({ step: 'forecast', ms: Math.round(performance.now() - t4), ok: false, detail: { part: 'risk', error: errText(e).slice(0, 120) } })
+    }
 
     const [tasks, proposals] = await Promise.all([listTasks(room), listProposals(room)])
     emit({ type: 'tasks', tasks, proposals })
