@@ -1,6 +1,6 @@
 # B9 lane OPS: chapter 5, the city acts
 
-Branch `b9-ops`, from `story` at 46c8b90 (story merged in again at 277d521, with DATA's flows). Spec: docs/briefs/B9-final-build.md chapter 5; contract/README.md B9 (the activity bus, chapter 5's flows); gate F5 and F7's `/ops`, `/crew` and "Approve, but send 3" lines; O1 to O6 keep passing.
+Branch `b9-ops`, from `story` at 46c8b90; story merged in again at 277d521 (DATA), 3a5d33d (CITIZEN) and 7aaf130 (LANDING). The StoryPage conflicts kept both sides: CITIZEN's chapter 4 imports and handlers (the dark lane, `ensureTogether`), and OPS' chapter 5 (no `CityView`, no tap or crew helpers); `web/src/lib/cards.ts` is CITIZEN's as merged on story. Cards, content and shared types are identical to story. Spec: docs/briefs/B9-final-build.md chapter 5; contract/README.md B9 (the activity bus, chapter 5's flows); gate F5 and F7's `/ops`, `/crew` and "Approve, but send 3" lines; O1 to O6 keep passing.
 
 ## Decisions
 
