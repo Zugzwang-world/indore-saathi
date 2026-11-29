@@ -31,7 +31,7 @@ def args():
     ap.add_argument("--out", type=Path, default=Path("web/public/3d"))
     ap.add_argument("--hero-dir", type=Path, default=None)
     ap.add_argument("--ratio", type=float, default=0.26)
-    ap.add_argument("--only", default="", help="hero, hero2, quaternius, citizens (comma list; default: all but hero)")
+    ap.add_argument("--only", default="", help="hero, hero2, quaternius, citizens, owner, b8 (comma list; default: all but hero)")
     return ap.parse_args(argv)
 
 
@@ -63,7 +63,7 @@ def add_track(arm, name: str, act):
     act.use_fake_user = True
 
 
-def export(path: Path, objs, anims=True):
+def export(path: Path, objs, anims=True, fmt="JPEG", quality=80, frame_step=1, light=False):
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)
@@ -72,10 +72,13 @@ def export(path: Path, objs, anims=True):
     bpy.ops.export_scene.gltf(
         filepath=str(path.resolve()), export_format="GLB", use_selection=True, export_apply=True,
         export_animations=anims, export_animation_mode="NLA_TRACKS", export_vertex_color="MATERIAL",
-        export_image_format="JPEG", export_jpeg_quality=80, export_skins=True, export_morph=False,
+        export_image_format=fmt, export_jpeg_quality=quality, export_image_quality=quality, export_frame_step=frame_step,
+        export_skins=True, export_morph=False,
         export_all_vertex_colors=False,
         export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6,
         export_draco_color_quantization=8, export_lights=False, export_cameras=False,
+        **(dict(export_draco_position_quantization=12, export_draco_normal_quantization=8,
+                export_draco_texcoord_quantization=11, export_draco_generic_quantization=10) if light else {}),
     )
     print(f"wrote {path} {path.stat().st_size / 1e6:.2f} MB")
 
@@ -221,7 +224,8 @@ def person(out: Path, body: str, hair: str, hem: float, name: str, ratio: float,
     remove([arm] + keep)
 
 
-def rigged_with_clips(rig_glb: Path, clips: dict, out: Path, tex_px: int, max_faces: int | None = None):
+def rigged_with_clips(rig_glb: Path, clips: dict, out: Path, tex_px: int, max_faces: int | None = None, fmt="JPEG",
+                      quality=80, frame_step=1):
     """One rigged Meshy character plus clip GLBs from the same rig (same skeleton) -> one GLB with named clips."""
     reset()
     objs, _ = import_gltf(rig_glb)
@@ -251,7 +255,7 @@ def rigged_with_clips(rig_glb: Path, clips: dict, out: Path, tex_px: int, max_fa
         if img.size[0] >= tex_px:  # always rescale: an untouched image is exported as its original bytes, not re-encoded
             img.scale(tex_px, tex_px)
     print(out.name, "faces", sum(len(m.data.polygons) for m in meshes), "height", round(max(m.dimensions.z for m in meshes), 2))
-    export(out, [arm] + meshes)
+    export(out, [arm] + meshes, fmt=fmt, quality=quality, frame_step=frame_step, light=frame_step > 1)
 
 
 def main():
@@ -259,6 +263,18 @@ def main():
     only = set(filter(None, a.only.split(",")))
     root = Path(os.path.expanduser("~/code/indore-saathi/out/3d"))
     if only:
+        if "owner" in only or "b8" in only:  # B8 scene: the stall owner (blender/owner_fal.py): idle, talk, wave
+            o = root / "owner" / "rig"
+            rigged_with_clips(o / "rigged.glb", {k: o / f"clip_{k}.glb" for k in ("idle", "talk", "wave")},
+                              a.out / "owner.glb", 1024, max_faces=7000, fmt="WEBP", quality=80, frame_step=2)
+        if "b8" in only:  # B8 scene: lighter copies for the compact circle (WebP, fewer faces and keys, only used clips)
+            r2 = root / "hero" / "rig2"
+            rigged_with_clips(r2 / "rigged.glb", {k: r2 / f"clip_{k}.glb" for k in ("idle", "walk", "wave", "phone")},
+                              a.out / "hero.glb", 1024, fmt="WEBP", quality=82, frame_step=2)
+            for d in sorted((root / "citizens").iterdir()):
+                if (d / "rigged.glb").exists():
+                    rigged_with_clips(d / "rigged.glb", {k: d / f"clip_{k}.glb" for k in ("idle", "chat", "walk")},
+                                      a.out / f"citizen_{d.name}.glb", 512, max_faces=4200, fmt="WEBP", quality=80, frame_step=2)
         if "hero2" in only:  # the hero re-rigged with more clips (hero_fal.py rig2): idle, wave, phone, walking with phone
             r2 = root / "hero" / "rig2"
             rigged_with_clips(r2 / "rigged.glb", {"idle": r2 / "clip_idle.glb", "walk": r2 / "clip_walk.glb",
