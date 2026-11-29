@@ -197,11 +197,22 @@ export default function RajwadaScene({ embedded, onMission, offerUnlocked }: Raj
     setPanel(null)
   }, [stopAudio])
 
+  /** Embedded: give the keys back to the page (after the hand-off, or once the scene is off screen). The scene drops
+   *  focus and its held keys, so the story's own arrows and Space work at once; "Click to play" takes them again. */
+  const release = useCallback(() => {
+    if (!embedded) return
+    setActive(false)
+    world.current?.setInput(false)
+    const el = root.current
+    if (el && el.contains(document.activeElement)) (document.activeElement as HTMLElement | null)?.blur()
+  }, [embedded])
+
   const emit = useCallback(() => {
     const detail: MissionDetail = { mission: 'register_complaint', place_id: STORY_PLACE_ID, place_label: STORY_PLACE_LABEL }
+    release() // before the story moves on, so chapter 3 gets the keyboard
     window.dispatchEvent(new CustomEvent(MISSION_EVENT, { detail }))
     onMission?.(detail)
-  }, [onMission])
+  }, [onMission, release])
   const emitted = useRef(false)
 
   const endCard = useCallback(() => {
@@ -272,6 +283,8 @@ export default function RajwadaScene({ embedded, onMission, offerUnlocked }: Raj
       const on = visible && !document.hidden
       world.current?.setRunning(on)
       if (!on) audio.current?.pause() // scrolled away or hidden: the voice stops with the picture
+      if (!visible) release() // scrolled away: the keys go back to the page
+      if (!visible && emitted.current && cardRef.current) endCard() // handed off and gone: no stale card on return
     }
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; apply() }, { threshold: 0.08 })
     io.observe(el)
@@ -280,7 +293,7 @@ export default function RajwadaScene({ embedded, onMission, offerUnlocked }: Raj
     document.addEventListener('visibilitychange', apply)
     apply()
     return () => { io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', apply); world.current?.setRunning(false) }
-  }, [ready])
+  }, [ready, release, endCard])
 
   useEffect(() => { world.current?.setInput(active && ready) }, [active, ready])
 
