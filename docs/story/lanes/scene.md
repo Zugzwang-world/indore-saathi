@@ -38,6 +38,10 @@ section and gate F2 (`docs/story/DEMO-F.md`). Details and measurements: `blender
     drawings, any other id falls back by position.
 14. **Blender's 20 GB disk floor**: at 18 GB (swap growth) the lock refused; lowering the floor was refused by the
     permission system, so I left it alone and told the lead, who freed 3 GB. Nothing else was deleted by this lane.
+15. **The guide on phones too**: the phone's chapter 2 gets an "Ask Saathi about Rajwada" button that opens the same
+    GuidePhone as a sheet (lazy-loaded, so first paint is unchanged). The brief keeps 3D off phones; the guide is 2D.
+16. **Source chips show the publisher only** (the text before the first comma), deduplicated; the full source and its
+    date are in the chip's tooltip and link.
 
 ## Spec changes
 
@@ -53,12 +57,26 @@ section and gate F2 (`docs/story/DEMO-F.md`). Details and measurements: `blender
 
 ## Done / Not done (gate F2)
 
-Checked on the `b9-scene` preview at 1440x900 and 390x844: see the hand-back and `out/b9/scene/` screenshots.
+Checked on the `b9-scene` preview at 1440x900 and 390x844 (Playwright through the OIDC header route), 30 Nov 2026
+about 02:00 to 02:20 IST. Results and screenshots: `<main>/out/b9/scene/f2/` (`f2.json`, `f2-voice.json`, `d*.png`
+desktop, `p*.png` and `v3-phone-guide.png` phone). 20 of 20 lines pass: the first walk's 7 voice checks failed only
+because Playwright could not read the streamed NDJSON bodies; the second walk counted the page's real audio plays.
+
+- Tapped questions: stored answer on screen in about 0.35 s, voice 0.3 to 4.2 s (a warm instance's cached clip is
+  instant). Free questions (Sonnet 5.5, low effort): about 2.0 s to the answer, then voice; "Who designed the metro?"
+  gets "I don't know that one; ask me about its history, food, shopping or hours."; "राजवाड़ा किसने बनवाया?" is
+  answered in Hindi from the sheet.
+- Frame rate 60 fps standing and walking at 1440x900; `/explore` downloads 3.05 MB (`blender/NOTES.md`).
 
 - Done: Rajwada recognisable and in frame from the arrival and in the default camera; "Stylised 3D, not to scale";
   Space opens the guide; the five tappable questions answer from the fact sheet (stall and events labelled
   simulated); an off-sheet question gets "I don't know"; the stall's menu and plain offer, labelled simulated, with
   DATA's re-recorded offer lines; the marker moves the page to chapter 3 with the place set; the slider plays; no
   how-to-play infographic; no complaints, pins or counts in 3D; phone: the loop, the slider and "Start the mission".
-- Spend: fal 0.255 USD (ledger 13.58 to 13.835 of 24); Anthropic about 0.015 USD locally (direct test of the guide's
-  prompt) plus preview testing (see the hand-back); ElevenLabs only through preview testing.
+- Not done: a spoken (microphone) question was not walked by the script (headless Chromium has no microphone); the
+  voice-in path is the same Scribe call as the chat's (`stt` in `web/server/eleven.ts`) and was type-checked, not
+  walked. `/explore` full screen was checked by `record_loop.py guide`, not by the preview walk.
+- Spend: fal 0.255 USD (ledger 13.58 to 13.835 of 24). Anthropic about 0.015 USD locally (direct test of the guide's
+  prompt) and about 0.03 USD on the preview (6 free questions). ElevenLabs about 0.15 USD on the preview (about 16
+  clips, some served from the warm cache). The preview ledger is shared by every lane, so these are estimates from
+  the calls made; no TTS-ledger (scripts/tts.py) spend.

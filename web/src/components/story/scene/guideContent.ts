@@ -9,9 +9,11 @@ export const questionText = (q: GuideQuestion, lang: Lang) => (lang === 'hi' && 
 export const answerText = (q: GuideQuestion, lang: Lang) => (lang === 'hi' && q.answer_hi ? q.answer_hi : q.answer_en)
 
 /** The sources behind an answer, for the small chips under it. */
-export function sourcesFor(ids: string[]): { id: string; source: string; url: string; checked: string }[] {
+export function sourcesFor(ids: string[]): { id: string; source: string; url: string; checked: string; full: string }[] {
+  const seen = new Set<string>()
   return ids.map((id) => GUIDE.facts.find((f) => f.id === id)).filter((f): f is NonNullable<typeof f> => !!f)
-    .map((f) => ({ id: f.id, source: f.source.split(';')[0].split(' (')[0], url: f.url, checked: f.checked }))
+    .map((f) => ({ id: f.id, source: f.source.split(/[,;(]/)[0].trim(), url: f.url, checked: f.checked, full: f.source }))
+    .filter((s) => (seen.has(s.source) ? false : (seen.add(s.source), true)))
 }
 
 /** POST /api/guide and read its NDJSON events as they arrive. */
