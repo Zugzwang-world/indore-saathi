@@ -1,0 +1,161 @@
+/* B9: the shared motion cards (components/cards/MotionCard.tsx). Look A on the dusk: a glass tile, a glyph badge in the
+   moment's colour, one bold line, one quiet line. They arrive in motion (rise and fade, the badge's ring once), calm,
+   no bounce. Reduced motion: no movement. */
+
+.mc-stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.mc-stack > li { min-width: 0; }
+.mc-stack.lg { gap: 10px; }
+.mc-stack.sm { gap: 4px; }
+
+.mc-card {
+  --c: var(--ring);
+  position: relative; display: grid; gap: 8px; width: 100%; min-width: 0; text-align: left;
+  padding: 9px 11px 9px 9px; border: 0; border-radius: 16px; color: var(--fg); font: inherit;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, var(--c) 8%), color-mix(in srgb, var(--surface) 96%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 26%, var(--line)), 0 6px 18px -10px rgba(6, 3, 18, 0.7);
+  animation: mc-in 460ms var(--motion-ease, cubic-bezier(.2,.7,.2,1)) both;
+  overflow: hidden;
+}
+.mc-card.tap { cursor: pointer; }
+.mc-card.tap:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, var(--line)), 0 8px 22px -10px rgba(6, 3, 18, 0.8); }
+.mc-card.tap:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.mc-card.lg { padding: 12px 14px 12px 12px; border-radius: 20px; gap: 10px; }
+.mc-card.sm { padding: 6px 9px 6px 7px; border-radius: 13px; gap: 6px; }
+
+/* Each moment's colour */
+.mc-card.k-understood { --c: var(--ring); }
+.mc-card.k-placed { --c: var(--kind-place); }
+.mc-card.k-pin { --c: var(--accent); }
+.mc-card.k-voice { --c: var(--off); }
+.mc-card.k-photo_verified { --c: var(--ok); }
+.mc-card.k-photo_verified.t-info { --c: var(--accent2); }
+.mc-card.k-photo_verified.t-warn { --c: var(--danger); }
+.mc-card.k-category { --c: var(--a, var(--ring)); }
+.mc-card.k-params { --c: var(--accent2); padding: 0; }
+.mc-card.k-routed { --c: var(--a, var(--ring)); }
+.mc-card.k-merged { --c: var(--ok); }
+.mc-card.k-assigned { --c: var(--a, var(--off)); }
+.mc-card.k-fixed { --c: var(--ok); }
+.mc-card.k-rejected { --c: var(--danger); }
+.mc-card.k-tracked { --c: var(--kind-emergency); }
+.mc-card.t-urgent:not(.k-category):not(.k-tracked) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kind-safety) 55%, var(--line)), 0 6px 18px -10px rgba(6, 3, 18, 0.7); }
+
+.mc-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mc-badge {
+  position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px;
+  color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent);
+}
+.mc-card.lg .mc-badge { width: 40px; height: 40px; border-radius: 14px; }
+.mc-card.sm .mc-badge { width: 26px; height: 26px; border-radius: 9px; }
+.mc-badge::after {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 1.5px solid var(--c); opacity: 0;
+  animation: mc-ring 900ms 140ms ease-out both;
+}
+.mc-card.k-pin .mc-badge svg { animation: mc-drop 620ms 80ms var(--motion-ease, ease-out) both; }
+.mc-card.k-fixed .mc-badge, .mc-card.k-photo_verified.t-ok .mc-badge { color: var(--ok-ink); background: var(--ok); }
+
+.mc-words { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.mc-title { font: 800 14.5px/1.25 var(--font-display); letter-spacing: -0.005em; overflow-wrap: anywhere; }
+.mc-card.lg .mc-title { font-size: 16.5px; }
+.mc-card.sm .mc-title { font-size: 13px; }
+.mc-detail { color: var(--muted); font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.mc-card.lg .mc-detail { font-size: 13.5px; }
+.mc-by {
+  justify-self: start; margin-top: 3px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.01em;
+  color: var(--ring); background: color-mix(in srgb, var(--ring) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ring) 30%, transparent);
+}
+.mc-card.lg .mc-by { font-size: 12px; padding: 2px 9px; }
+
+.mc-count { flex: none; display: grid; justify-items: center; line-height: 1; color: var(--c); }
+.mc-count b { font: 900 22px/1 var(--font-display); animation: mc-tick 520ms var(--motion-ease, ease-out) both; }
+.mc-count small { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.mc-thumb { flex: none; width: 46px; height: 46px; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line), 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent); }
+.mc-card.k-fixed .mc-thumb { width: 64px; height: 64px; }
+.mc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* The voice note's little waveform */
+.mc-wave { position: absolute; right: -4px; bottom: -3px; display: flex; gap: 1.5px; align-items: flex-end; height: 10px; padding: 1px 2px; border-radius: 4px; background: var(--surface); }
+.mc-wave i { width: 2px; border-radius: 1px; background: var(--c); animation: mc-bar 900ms ease-in-out 3 both; }
+.mc-wave i:nth-child(1) { height: 40%; animation-delay: 0ms; }
+.mc-wave i:nth-child(2) { height: 90%; animation-delay: 120ms; }
+.mc-wave i:nth-child(3) { height: 60%; animation-delay: 240ms; }
+.mc-wave i:nth-child(4) { height: 80%; animation-delay: 360ms; }
+
+/* ---- Agent tags ---- */
+.mc-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.mc-tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border-radius: 999px; min-width: 0;
+  color: var(--fg); background: color-mix(in srgb, var(--a) 15%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a) 50%, transparent);
+  font: 800 13px/1.2 var(--font-display);
+}
+.mc-tags.anim .mc-tag { animation: mc-in 420ms calc(var(--i, 0) * 220ms + 120ms) var(--motion-ease, ease-out) both; }
+.mc-tag.first { box-shadow: inset 0 0 0 1.5px var(--a), 0 0 16px -6px var(--a); }
+.mc-tag-ic { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--bg); background: var(--a); flex: none; }
+.mc-tag-name { white-space: nowrap; }
+.mc-tag-lead { font: 700 10px/1 var(--font-text); text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 6px; border-radius: 999px; color: var(--bg); background: var(--a); }
+.mc-tag-lead.quiet { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.mc-tags.sm .mc-tag { padding: 2px 7px 2px 3px; font-size: 11.5px; gap: 4px; }
+.mc-tags.sm .mc-tag-ic { width: 17px; height: 17px; }
+.mc-tags.lg .mc-tag { padding: 6px 13px 6px 6px; font-size: 15px; gap: 8px; }
+.mc-tags.lg .mc-tag-ic { width: 28px; height: 28px; }
+
+/* ---- Routed: the pulse from the report to each agent ---- */
+.mc-route { display: grid; gap: 5px; padding-left: 16px; position: relative; }
+.mc-route-src { position: absolute; left: 6px; top: -6px; bottom: 12px; width: 2px; border-radius: 1px; background: linear-gradient(var(--line-strong), transparent); }
+.mc-route-leg { display: flex; align-items: center; gap: 8px; min-width: 0; animation: mc-in 380ms calc(var(--i) * 260ms + 200ms) var(--motion-ease, ease-out) both; }
+.mc-route-line { position: relative; width: 44px; height: 2px; flex: none; border-radius: 1px; background: color-mix(in srgb, var(--a) 35%, transparent); overflow: visible; }
+.mc-route-line i { position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--a); box-shadow: 0 0 10px var(--a); animation: mc-run 1100ms calc(var(--i) * 260ms + 260ms) ease-in-out 2 both; }
+.mc-route-ag { display: inline-flex; align-items: center; gap: 5px; color: var(--a); font: 800 12.5px/1.2 var(--font-display); white-space: nowrap; }
+
+/* ---- Merged: the dots gathering into one pin ---- */
+.mc-merge { position: relative; display: block; height: 26px; margin: 0 4px; }
+.mc-merge i {
+  position: absolute; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); opacity: 0.85;
+  left: calc(var(--i) / max(var(--n) - 1, 1) * 70%);
+  animation: mc-gather 900ms calc(var(--i) * 90ms + 200ms) var(--motion-ease, ease-in-out) both;
+}
+.mc-merge-pin { position: absolute; right: 2px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: color-mix(in srgb, var(--ok) 25%, transparent); box-shadow: inset 0 0 0 2px var(--ok); }
+
+/* ---- The parameter card ---- */
+.mc-params { display: grid; gap: 8px; padding: 11px 12px 10px; min-width: 0; }
+.mc-params-head { display: flex; align-items: center; gap: 8px; margin: 0; }
+.mc-params-title { font: 800 13px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent2); }
+.mc-sim { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.mc-params-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 0; }
+.mc-pf {
+  display: grid; gap: 1px; padding: 6px 8px; border-radius: 10px; min-width: 0;
+  background: color-mix(in srgb, var(--bg) 55%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+}
+.mc-params.anim .mc-pf { animation: mc-field 420ms calc(var(--i) * 110ms + 100ms) var(--motion-ease, ease-out) both; }
+.mc-pf.wide { grid-column: 1 / -1; }
+.mc-pf.hot { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kind-safety) 60%, transparent); background: color-mix(in srgb, var(--kind-safety) 12%, transparent); }
+.mc-pf dt { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.mc-pf dd { margin: 0; font: 800 13.5px/1.3 var(--font-display); overflow-wrap: anywhere; }
+.mc-pf dd small { font: 600 11px/1 var(--font-text); color: var(--muted); margin-left: 4px; }
+.mc-pv-cats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mc-pv-num { font-size: 16px; color: var(--accent); }
+.mc-yes { color: var(--ok); }
+.mc-no { color: var(--muted); font-weight: 700; }
+.mc-params-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 11.5px; color: var(--muted); }
+.mc-params-foot b { color: var(--ring); }
+.mc-more { flex: none; border: 0; background: none; padding: 2px 0; color: var(--link); font: 700 11.5px/1.2 var(--font-text); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.mc-card.lg .mc-params { padding: 14px 16px 12px; gap: 10px; }
+.mc-card.lg .mc-pf dd { font-size: 15px; }
+
+/* ---- Motion ---- */
+@keyframes mc-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes mc-field { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes mc-ring { 0% { opacity: 0.85; transform: scale(1); } 100% { opacity: 0; transform: scale(1.45); } }
+@keyframes mc-drop { 0% { opacity: 0; transform: translateY(-9px); } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes mc-tick { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes mc-bar { 0%, 100% { transform: scaleY(0.5); } 50% { transform: scaleY(1); } }
+@keyframes mc-run { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 8px); opacity: 0; } }
+@keyframes mc-gather { from { transform: translateX(0); } to { transform: translateX(var(--to, 0)); left: calc(100% - 17px); opacity: 0.2; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-card, .mc-tag, .mc-route-leg, .mc-pf, .mc-count b, .mc-card.k-pin .mc-badge svg { animation: none !important; }
+  .mc-badge::after, .mc-wave i, .mc-route-line i, .mc-merge i { animation: none !important; }
+  .mc-route-line i { left: calc(100% - 8px); }
+}

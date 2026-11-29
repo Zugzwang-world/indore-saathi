@@ -46,7 +46,7 @@ export function buildParams(report: Report, pin: StoredPin | Pin, events: Pick<C
   const r = route(report.kind, signals)
   const hour = istHour(report.at)
   const placeId = report.place_id ?? (pin as Pin).place_id
-  const understand = report.trace?.find((s) => s.step === 'understand' && s.model)
+  const understand = report.trace?.find((s) => s.step === 'understand' && s.model && s.ok && s.detail?.sorter !== 'rules')
   const area = pin.area ?? (placeId ? PLACE_BY_ID.get(placeId)?.area : undefined)
   return {
     report_id: report.id,
