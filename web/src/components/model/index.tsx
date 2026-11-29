@@ -16,7 +16,25 @@ const pct = (p: number) => `${Math.round(p * 100)}%`
 const num = (x: number) => (Math.round(x * 10) / 10).toFixed(1)
 const hrs = (x: number | null | undefined) => (x === null || x === undefined ? '–' : `${num(x)} h`)
 const bandWords = (b: HourBand) => `${b.slice(0, 2)}:00 to ${b.slice(3, 5)}:00`
-const when = (d: Decision) => (d.by ? `before ${d.from_time}` : `from ${d.from_time}`)
+const when = (d: Decision, hi = false) => (hi ? (d.by ? `${d.from_time} से पहले` : `${d.from_time} से`) : d.by ? `before ${d.from_time}` : `from ${d.from_time}`)
+
+/** The cards' own words in English and Hindi (the official's language switch on /ops). */
+const W = {
+  similar: ['From similar events', 'मिलते-जुलते आयोजनों से'],
+  chance: ['chance tonight', 'आज रात संभावना'],
+  yours: ['Includes your issue', 'आपकी शिकायत भी इसमें'],
+  approve: ['Approve', 'मंज़ूर करें'],
+  approving: ['Approving…', 'मंज़ूर हो रहा है…'],
+  approved: ['Approved', 'मंज़ूर'],
+  readOnly: ['Use the demo room to act', 'काम करने के लिए डेमो रूम खोलें'],
+  failed: ['Could not approve', 'मंज़ूरी नहीं हो सकी'],
+  because: ['Because', 'क्योंकि'],
+  extra: ['added from similar events', 'मिलते-जुलते आयोजनों से'],
+  sub: ['Proposed from tonight’s risk, not the top of the list: approve one to send it to City Ops.', 'आज रात के जोखिम से प्रस्तावित, सूची के सबसे ऊपर वाले नहीं: मंज़ूर करने पर City Ops को जाता है।'],
+} as const
+const w = (k: keyof typeof W, hi: boolean) => W[k][hi ? 1 : 0]
+const COUNT_EN = ['', 'One action', 'Two actions', 'Three actions', 'Four actions']
+const tasksIn = (n: number, hi: boolean) => (hi ? `City Ops में ${n} काम` : `${n} ${n === 1 ? 'task' : 'tasks'} in City Ops`)
 
 /** The display word for a slot's kind (traffic is road with congestion; the lane's dark spot and women's safety). */
 export function riskKindWord(kind: Kind, signals?: Signal[]): string {
@@ -24,6 +42,12 @@ export function riskKindWord(kind: Kind, signals?: Signal[]): string {
   if (kind === 'safety' && signals?.includes('women_safety')) return 'Dark spot, women safety'
   if (kind === 'safety') return 'Dark spot'
   return { garbage: 'Garbage', crowd: 'Crowd', water: 'Water', road: 'Road' }[kind as string] ?? kind
+}
+function riskKindHi(kind: Kind, signals?: Signal[]): string {
+  if (kind === 'road' && signals?.includes('congestion')) return 'ट्रैफ़िक'
+  if (kind === 'safety' && signals?.includes('women_safety')) return 'अंधेरा, महिला सुरक्षा'
+  if (kind === 'safety') return 'अंधेरा'
+  return { garbage: 'कचरा', crowd: 'भीड़', water: 'पानी', road: 'सड़क' }[kind as string] ?? kind
 }
 
 function Glyph({ kind, size = 16 }: { kind: Kind; size?: number }) {
@@ -39,16 +63,18 @@ export function SimTag({ long = false }: { long?: boolean }) {
   return <span className="md-sim" title={MODEL_LABEL}>{long ? MODEL_LABEL : 'simulated history'}</span>
 }
 
-const agentLabel = (id: AgentId) => AGENT_BY_ID.get(id)?.name_en ?? id
+const agentLabel = (id: AgentId, hi = false) => (hi ? AGENT_BY_ID.get(id)?.name_hi : undefined) ?? AGENT_BY_ID.get(id)?.name_en ?? id
 
 // ---- decision cards ----
 
 type CardState = { phase: 'idle' | 'busy' | 'done' | 'error'; tasks?: number; error?: string }
 
-/** The three decision cards, each with its "because" line and Approve (POST /api/model/decide via lib/api decide()).
- *  `slots` (optional) adds each card's chance tonight as a meter. */
-export function DecisionCards(props: { room: string; decisions: Decision[]; readOnly?: boolean; onApproved?: (r: DecideResponse) => void; slots?: RiskSlot[]; compact?: boolean; lang?: 'en' | 'hi' }) {
+/** The decision cards: tonight's chosen actions (fixed by design, not the top of the ranked list), each with its
+ *  "because" line and Approve (POST /api/model/decide via lib/api decide()). `slots` (optional) adds each card's chance
+ *  tonight as a meter; the heading shows unless `compact` (City Ops' post has its own line) or `heading={false}`. */
+export function DecisionCards(props: { room: string; decisions: Decision[]; readOnly?: boolean; onApproved?: (r: DecideResponse) => void; slots?: RiskSlot[]; compact?: boolean; lang?: 'en' | 'hi'; heading?: boolean }) {
   const { room, decisions, readOnly = false, onApproved, slots, compact = false, lang = 'en' } = props
+  const showHead = props.heading ?? !compact
   const hi = lang === 'hi'
   const [state, setState] = useState<Record<string, CardState>>({})
   const bySlot = useMemo(() => new Map((slots ?? []).map((s) => [s.key, s])), [slots])
@@ -61,12 +87,22 @@ export function DecisionCards(props: { room: string; decisions: Decision[]; read
       setState((s) => ({ ...s, [d.id]: { phase: 'done', tasks: n } }))
       onApproved?.(r.data)
     } catch (e) {
-      setState((s) => ({ ...s, [d.id]: { phase: 'error', error: e instanceof Error ? e.message : 'Could not approve' } }))
+      setState((s) => ({ ...s, [d.id]: { phase: 'error', error: e instanceof Error ? e.message : w('failed', hi) } }))
     }
   }
 
+  const n = decisions.length
+  const title = hi ? `आज रात के लिए ${n} कदम` : `${COUNT_EN[n] ?? `${n} actions`} for tonight`
   return (
-    <ul className={`md-cards${compact ? ' compact' : ''}`} aria-label="Tonight's decisions">
+    <div className="md-decisions">
+    {showHead && (
+      <header className="md-dec-head">
+        <h3 lang={hi ? 'hi' : undefined}>{title}</h3>
+        <SimTag />
+        <p className="md-note" lang={hi ? 'hi' : undefined}>{w('sub', hi)}</p>
+      </header>
+    )}
+    <ul className={`md-cards${compact ? ' compact' : ''}`} aria-label={title}>
       {decisions.map((d) => {
         const st = state[d.id] ?? { phase: 'idle' }
         const approved = d.status === 'approved' || st.phase === 'done'
@@ -78,9 +114,10 @@ export function DecisionCards(props: { room: string; decisions: Decision[]; read
             <div className="md-card-head">
               <span className="md-glyph"><Glyph kind={d.kind} /></span>
               <span className="md-card-kicker">
-                {d.source === 'similar_events' ? 'From similar events' : riskKindWord(d.kind, slot?.signals)} · {d.place_name} · {when(d)}
+                {d.source === 'similar_events' ? w('similar', hi) : hi ? riskKindHi(d.kind, slot?.signals) : riskKindWord(d.kind, slot?.signals)}
+                {hi ? '' : ` · ${d.place_name}`} · {when(d, hi)}
               </span>
-              {d.includes_your_issue && <span className="md-yours">Includes your issue</span>}
+              {d.includes_your_issue && <span className="md-yours">{w('yours', hi)}</span>}
             </div>
             {(() => {
               // The event card's wording is "<plan>: <item>; <item>; plus <item> (similar events)": a title and a short list.
@@ -95,33 +132,33 @@ export function DecisionCards(props: { room: string; decisions: Decision[]; read
                     {items.map((it) => {
                       const ext = /^(plus |साथ में )/.test(it)
                       const text = it.replace(/^(plus |साथ में )/, '').replace(/ \((similar events|मिलते-जुलते आयोजनों से)\)$/, '')
-                      return <li key={it} className={ext ? 'ext' : undefined}>{text.charAt(0).toUpperCase() + text.slice(1)}{ext && <span className="md-ext">{hi ? 'मिलते-जुलते आयोजनों से' : 'added from similar events'}</span>}</li>
+                      return <li key={it} className={ext ? 'ext' : undefined}>{text.charAt(0).toUpperCase() + text.slice(1)}{ext && <span className="md-ext">{w('extra', hi)}</span>}</li>
                     })}
                   </ul>
                 </>
               )
             })()}
             {slot && d.source === 'risk' && (
-              <div className="md-meter" role="img" aria-label={`${pct(slot.p_any)} chance tonight`}>
+              <div className="md-meter" role="img" aria-label={`${pct(slot.p_any)} ${w('chance', hi)}`}>
                 <span className="md-meter-bar"><span style={{ width: pct(slot.p_any) }} /></span>
                 <span className="md-meter-num">{pct(slot.p_any)}</span>
-                <span className="md-meter-cap">chance tonight</span>
+                <span className="md-meter-cap" lang={hi ? 'hi' : undefined}>{w('chance', hi)}</span>
               </div>
             )}
-            <p className="md-because" lang={hi && d.because_hi ? 'hi' : undefined}><b>{hi ? 'क्योंकि' : 'Because'}</b> {hi && d.because_hi ? d.because_hi : d.because_en}</p>
+            <p className="md-because" lang={hi && d.because_hi ? 'hi' : undefined}><b>{w('because', hi)}</b> {hi && d.because_hi ? d.because_hi : d.because_en}</p>
             <div className="md-card-foot">
               <span className="md-agents">
                 {agents.map((a) => (
-                  <span key={a} className="md-agent" style={{ '--a': AGENT_BY_ID.get(a)?.color ?? 'var(--off)' } as CSSProperties}>{agentLabel(a)}</span>
+                  <span key={a} className="md-agent" style={{ '--a': AGENT_BY_ID.get(a)?.color ?? 'var(--off)' } as CSSProperties} lang={hi ? 'hi' : undefined}>{agentLabel(a, hi)}</span>
                 ))}
               </span>
               {approved ? (
-                <span className="md-done"><Icon name="check" size={15} /> Approved{nTasks ? `: ${nTasks} ${nTasks === 1 ? 'task' : 'tasks'} in City Ops` : ''}</span>
+                <span className="md-done" lang={hi ? 'hi' : undefined}><Icon name="check" size={15} /> {w('approved', hi)}{nTasks ? `: ${tasksIn(nTasks, hi)}` : ''}</span>
               ) : readOnly ? (
-                <span className="md-ro">Use the demo room to act</span>
+                <span className="md-ro" lang={hi ? 'hi' : undefined}>{w('readOnly', hi)}</span>
               ) : (
-                <button type="button" className="btn primary md-approve" disabled={st.phase === 'busy'} onClick={() => void approve(d)}>
-                  {st.phase === 'busy' ? 'Approving…' : 'Approve'}
+                <button type="button" className="btn primary md-approve" disabled={st.phase === 'busy'} onClick={() => void approve(d)} lang={hi ? 'hi' : undefined}>
+                  {st.phase === 'busy' ? w('approving', hi) : w('approve', hi)}
                 </button>
               )}
             </div>
@@ -130,6 +167,7 @@ export function DecisionCards(props: { room: string; decisions: Decision[]; read
         )
       })}
     </ul>
+    </div>
   )
 }
 
@@ -148,10 +186,13 @@ function Delta({ label, before, after, up }: { label: string; before: string; af
   )
 }
 
-/** "Updated from your issue": before → after of the slot's risk and of the area's time to fix. */
-export function LearnedCard(props: { learned?: LearnedDelta }) {
+/** "Updated from your issue": before → after of the slot's risk and of the area's time to fix. Pass `ttf` (the
+ *  forecast's rows) to say, while the room has no fix there yet, that time to fix moves once the issue is fixed. */
+export function LearnedCard(props: { learned?: LearnedDelta; ttf?: TtfRow[] }) {
   if (!props.learned) return null
   const l = props.learned
+  const row = props.ttf?.find((r) => r.area === l.area && r.kind === l.kind)
+  const waiting = !!row && row.live_closes === 0
   const band = l.slot_key.split('|')[2] as HourBand | undefined
   const what = riskKindWord(l.kind).toLowerCase()
   return (
@@ -164,7 +205,7 @@ export function LearnedCard(props: { learned?: LearnedDelta }) {
       <Delta label={`Chance of a ${what} report at ${l.place_name}${band ? `, ${bandWords(band)}` : ''}`} before={pct(l.before.p_any)} after={pct(l.after.p_any)} up={l.after.p_any >= l.before.p_any} />
       <Delta label="Reports expected tonight" before={num(l.before.expected)} after={num(l.after.expected)} up={l.after.expected >= l.before.expected} />
       {l.ttf_before_h !== null && (
-        <Delta label={`Time to fix ${what} in the ${l.area}${l.ttf_after_h === l.ttf_before_h ? ' (moves once your issue is fixed)' : ''}`} before={hrs(l.ttf_before_h)} after={hrs(l.ttf_after_h)} up={(l.ttf_after_h ?? 0) > (l.ttf_before_h ?? 0) ? true : (l.ttf_after_h ?? 0) < (l.ttf_before_h ?? 0) ? false : undefined} />
+        <Delta label={`Time to fix ${what} in the ${l.area}${waiting ? ' (moves once your issue is fixed)' : ''}`} before={hrs(l.ttf_before_h)} after={hrs(l.ttf_after_h)} up={(l.ttf_after_h ?? 0) > (l.ttf_before_h ?? 0) ? true : (l.ttf_after_h ?? 0) < (l.ttf_before_h ?? 0) ? false : undefined} />
       )}
       <p className="md-note">Your reports and fixes are counted on top of the history, live.</p>
     </section>

@@ -17,7 +17,7 @@ const S = {
   plan: { en: 'Plan, counted from stored reports', hi: 'योजना, पिछली रिपोर्टों से गिनकर' },
   lessons: { en: 'Lessons, counted from stored reports', hi: 'सबक, पिछली रिपोर्टों से गिनकर' },
   flag: { en: 'Flagged', hi: 'ध्यान दें' },
-  risk: { en: "Tonight's risk, from simulated history", hi: 'आज रात का जोखिम, सिम्युलेटेड इतिहास से' },
+  risk: { en: "Tonight's actions, from simulated history", hi: 'आज रात के कदम, सिम्युलेटेड इतिहास से' },
   approve: { en: 'Approve and dispatch', hi: 'मंज़ूर करें और भेजें' },
   dispatch: { en: 'Dispatch', hi: 'भेजें' },
   dispatching: { en: 'Dispatching', hi: 'भेजा जा रहा है' },

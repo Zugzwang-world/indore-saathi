@@ -54,8 +54,8 @@ export function eventWhat(next: CityEvent, items: RuledItem[], ext: RuledItem | 
 export function becauseLane(o: { pct: number; n: number; share: number; days: number; most: DayType }): { en: string; hi: string } {
   const d = DAY[o.most]
   return {
-    en: `Dark-spot and women-safety reports in this lane come from 21:00 to 24:00 (${o.share}% of them), most on ${d.most_en}: a ${o.pct}% chance of at least one tonight. ${o.n} such reports in ${o.days} simulated days.`,
-    hi: `इस गली में अंधेरे और महिलाओं की सुरक्षा की रिपोर्ट रात 21:00 से 24:00 के बीच आती हैं (${o.share}%), ${d.most_hi} सबसे ज़्यादा: आज रात कम से कम एक की संभावना ${o.pct}%। ${o.days} सिम्युलेटेड दिनों में ${o.n} ऐसी रिपोर्ट।`,
+    en: `Dark-spot and women-safety reports in this lane come from 21:00 to 24:00 (${o.share}% of them), most on ${d.most_en}: a ${o.pct}% chance of a report or more tonight. ${o.n} such reports in ${o.days} simulated days.`,
+    hi: `इस गली में अंधेरे और महिलाओं की सुरक्षा की रिपोर्ट रात 21:00 से 24:00 के बीच आती हैं (${o.share}%), ${d.most_hi} सबसे ज़्यादा: आज रात ऐसी रिपोर्ट आने की संभावना ${o.pct}%। ${o.days} सिम्युलेटेड दिनों में ${o.n} ऐसी रिपोर्ट।`,
   }
 }
 
@@ -103,6 +103,6 @@ export function riskLines(f: ForecastResponse, l: 'en' | 'hi'): string {
     return `• ${what}, ${whenWords(x, 'en')}${pct !== null ? `: a ${pct}% chance of ${risk.en}` : ''}${x.includes_your_issue ? ' (includes your issue)' : ''}`
   })
   return l === 'hi'
-    ? [`आज रात का जोखिम, मध्य इंदौर (${d.night_hi}; सिम्युलेटेड इतिहास से):`, ...lines, 'किसी कार्ड को मंज़ूर करें, उसके काम City Ops में बन जाएँगे।'].join('\n')
-    : [`Tonight's risk in central Indore (${d.night_en}; from simulated history):`, ...lines, 'Approve a card to create its tasks.'].join('\n')
+    ? [`आज रात के लिए कदम, मध्य इंदौर (${d.night_hi}; सिम्युलेटेड इतिहास से):`, ...lines, 'किसी कार्ड को मंज़ूर करें, उसके काम City Ops में बन जाएँगे।'].join('\n')
+    : [`Actions for tonight in central Indore (${d.night_en}; from simulated history):`, ...lines, 'Approve a card to create its tasks.'].join('\n')
 }
