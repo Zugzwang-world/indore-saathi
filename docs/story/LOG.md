@@ -4,7 +4,59 @@
 
 ## Summary
 
-(Written at hand-back.)
+**B8 the story site is built on `story`, and gate S passes** on the story preview https://indore-saathi-git-story-hrizzup.vercel.app (protected; the founder views it signed in to Vercel). Built from docs/briefs/B8-story-site.md. `story` is at the commit that carries this summary. Main is not touched; production is unchanged since `ops-freeze`. The whiteboard pack (27 images in story order, with a README) is in `out/story-shots/` and on the founder's Desktop in `indore-saathi-story/`.
+
+**Merged into `story`**, each L after a reviewer's pass and its follow-ups:
+- **The lead:** the contract and stubs; `/` is the story, the live map is `/map`, `/tour` lands on `/`; "Back to the story" on the nine tools; refinement C (production has no daily limit, previews a 3 and 1 USD fuse, "has used its demo budget").
+- **DATA:** `rajwada-stalls` (OSM, checked 29 Nov); the stall Neem Chhaon Poha Jalebi and its owner Vitthal Kaka (invented, simulated); eleven synthetic voice files; three sample photos; the two facts from IMC's site; the seed check.
+- **MODEL:** a 90-day simulated history; the forecast, decide and backtest; the chief's `forecast` tool; "Tonight's risk" in City Ops; the model components; `/memory`'s model view.
+- **REPORT:** the live photo and its check; verified or unconfirmed; the issue page and the issue chat; points and the offer; Sanitation's proposal for a verified pin; crew samples by place.
+- **SCENE:** the compact Rajwada circle in 3D (60 fps on the M4, about 2.9 MB, loaded only as chapter 2 nears), the phone loop, `/explore`.
+- **SITE:** the six-chapter story with the rail, infographics, live panels, "Do it for me" and "Do it all for me", and /presenter's story step.
+
+All six drop-order items are built, the chat on each issue included. Nothing is dropped and nothing is blocked.
+
+**Gate S: PASS.** S1 to S7, G1 to G3, lines 5 to 7, O1 to O6, and lines 12 to 14 pass at 1440x900 and 390x844 with voice. Reports: docs/verify/gateS-A-20261129-1855.md and docs/verify/gateS-B-20261129-1946.md (with its Recheck section).
+- **Failures:** the two walks found seven minor ones. All are fixed and rechecked except the one-tap "Approve, but send 3" spoken reply, which was not walked because the voice testing budget was spent.
+- **Timings:**
+  - the pin in 4.6 to 5.1 s, the photo verified in 6.8 to 7.2 s;
+  - G1's first spoken word in 4.5 to 5.2 s;
+  - "Do it all for me" in 47.8 s on a desktop and 44.4 s on a phone;
+  - S1 in 0.7 to 0.8 s, with first paint the same as the old `/tour`.
+
+**Backtest, on simulated history** ("it proves the method, not the city's numbers"):
+- Of the top 10 evening slots, 62 of 140 had a report, against 48 of 140 for the same slot last week.
+- The time-to-fix error is 6.4 h, against 7.2 h for the city median.
+- Skill against the city-wide rate rises from 23.3 to 25.1 percent between 30 and 76 days of history, while the hit count stays flat.
+
+**Spend, by ledger:**
+- **Anthropic:** 1.70 USD on the preview ledger (the brief allowed 2.5).
+- **ElevenLabs:** 0.41 USD on the preview ledger plus 0.12 on the TTS ledger. The brief's 0.5 was reached, so the last checks ran on sample data; a verifier's slip added about 0.01 after that.
+- **fal:** 1.73 USD; the ledger is at 13.26 of 20 (the brief allowed 6).
+- **Production:** B8 used none of its ledger. Its totals read 6.39 USD Anthropic and 1.91 USD ElevenLabs.
+- No cap was raised.
+
+**Open choices for the founder's whiteboard:**
+1. **The cleanest-city line.** IMC's Tourism page says "since 2016"; IMC's own achievements page says Indore was 25th in 2016 and has been cleanest "seven years in a row", first in 2017. Chapter 1 follows the brief; the safer line is "seven years in a row".
+2. **The learning moment is honest but small.** Four reports move the Rajwada stalls' chance from 78 to 83 percent, and one fix moves the time to fix by 0.1 h. A stronger weight on the newest reports would make "Updated from your issue" more visible.
+3. **"People" now means different phones.** The stage's two test notes from one phone read "2 reports, 1 person" and stay unconfirmed until a photo or a second person confirms them.
+4. **The three decision cards are fixed slots,** to tell one story, not the top three risks. They are labelled "Three actions for tonight", beside the ranked list.
+5. **A Hinglish reporter's "Fixed"** comes in English, then Devanagari Hindi, while the points lines are Hinglish in Latin script.
+6. **The one-tap "Approve, but send 3"** always speaks the chief's reply, at a fraction of a cent of voice per visitor.
+7. **Chapter 2's rail dot** stays open after "Do it all for me", which starts at chapter 3.
+8. **The old `/explore`** (BCC, fast travel, live pins) is replaced by the Rajwada circle. The video's 3D opening and docs/DEMO-DAY.md still show the old one.
+
+**For the main Coordinator at the merge** (after the whiteboard round and one fix run on `story`):
+- **Fold** this log into DECISIONS.md and DEMO-S.md into DEMO.md:
+  - G2 and line 12 are now on `/map`;
+  - G1's card reads "2 reports";
+  - O1 has a fourth post, "Tonight's risk";
+  - line 14's notice says "has used its demo budget".
+- **Reseed `city`** with scripts/seed after the production merge, so its pins carry reporter data.
+- **Production's daily limit:** after the merge it has none (refinement C); the totals of 30 and 10 USD stay the hard stop.
+- **/presenter's steps** are renumbered: the story is step 5, the tools 6 and the video 7. docs/DEMO-DAY.md needs the new numbers. TourPage.tsx is removed.
+- **The deliverables pass:** the README, deck, video and leave-behind describe none of B8 yet.
+- **Disk:** the Mac has about 10 GB free, under the 20 GB rule. This repo takes about 2.7 GB of it; the rest of the used space is elsewhere on the machine.
 
 ## Calls
 
@@ -48,3 +100,4 @@
 - **S-38.** Part B's five minor failures: (1) a reload mid-Watch marks the note in flight as sent though it never reached the server, so Watch can end at 3; (2) no Traffic row in chapter 4's counts, because empty categories are hidden; (3) chapter 5's one-tap "Approve, but send 3" plays no spoken reply; (4) chapter 6's bottom row of three cards is squeezed at 1440x900; (5) on /official's desktop the back link covered a line of the open pin drawer. The lead moved the back link to the empty middle of /official's header on wide desktops (dc49f0f); 1 to 4 went to the SITE builder on `story-site-fix2`. Chapter 2's rail dot stays undone after "Do it all for me", which starts at chapter 3 (S7 as written).
 - **S-39.** This run's testing spend, by ledger, to 19:50 IST: Anthropic on the preview ledger 1.69 USD today (all B8 lanes, reviewers and both walks; within the brief's 2.5); ElevenLabs 0.40 on the preview ledger plus 0.115 on the TTS ledger, so the brief's 0.5 is reached: the remaining checks use fixtures, the mock path and typed calls only, and no cap was raised; fal 1.73 USD (DATA 0.108, SCENE 1.62; the ledger at 13.26 of 20, within the brief's 6). The gate reports and their scripts are merged into `story` from `story-verify` and `story-verify-b` (docs/verify/gateS-*).
 - **S-40** (20:05 IST). story-site-fix2 merged (9b21085; both type-checks and the build pass; checked on the mock path, no live calls): after a reload mid-Watch the notes landed are reconciled with the live pin's count and the rest wait for "Send the rest" (every resend with its own user id and `placeId`; a voice note that makes no pin is resent as text); Garbage, Safety, Traffic, Water and Roads always show in chapter 4's counts (Traffic 0, dimmed); the one-tap "Approve, but send 3" plays the chief's spoken reply (always, since the story cannot read City Ops' sound toggle; a fraction of a cent of voice per judge; not walked live because the voice testing budget is spent); chapter 6's bottom row at 1440 is the learned and time-to-fix cards side by side with the backtest full width below, stacked at 1280 and on a phone.
+- **S-41** (20:20 IST). The recheck on b4d4b8a (docs/verify/gateS-B-20261129-1946.md, Recheck): Watch after a reload reaches 4 with "Send the rest", Traffic shows in the counts, chapter 6's bottom row fits at 1440, 1280 and 390, and the /official back link covers nothing with the drawer open; the one-tap approve's voice not walked (budget spent). Chapters 4 and 6 in the pack retaken on sample data, with live copies beside them (`-live`). The pack (27 images and a README listing each one's room, live or sample, and build) copied to ~/Desktop/indore-saathi-story/. The summary is at the top of this log; hand-back.
