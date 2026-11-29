@@ -13,22 +13,20 @@ import type {
 import { MISSION_EVENT, ROOM_RE, STORY_PLACE_ID, STORY_PLACE_LABEL } from '../../shared/types'
 import { decide, getForecast, getThread, type Source, type TurnInput } from '../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
-import type { Sample } from '../lib/ops'
 import { pollVisible } from '../lib/poll'
 import { getUserId, loadChat, saveChat } from '../lib/store'
 import { firstImage, isMock, loadTourMap, resetSandbox, sandboxRoom, tourSend } from '../lib/tour'
 import {
-  AFTER_ACK, AFTER_DISPATCH, APPROVE_CREW, APPROVE_LINE, askedChapter, autoResets, CHAPTERS, errText, FRESH, loadStory,
+  APPROVE_LINE, askedChapter, autoResets, CHAPTERS, errText, FRESH, loadStory,
   noteAudio, noteLanded, ourTask, reconcileWatch, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchDone, watchRuns, type StoryState, type WatchRun,
 } from '../lib/story'
 import { Rail } from '../components/story/Rail'
-import { CityFlow, FourToOne, HoodLoop, LearnedBars, LearnFlow, RajwadaPlan, ReportPath, type NodeState, type PathLive } from '../components/story/graphics'
+import type { PathLive } from '../components/story/graphics'
 import { Landing } from '../components/story/landing/Landing'
 import { ExploreGraphic, ExplorePanel, startMission } from '../components/story/Explore'
 import { G } from '../components/story/glyphs'
 import { PanelBoundary } from '../components/story/PanelBoundary'
 import { Icon } from '../components/bits'
-import type { Step4 } from '../components/tour/Ops'
 // B9 (CITIZEN): chapters 3 and 4 mirror the chat's motion cards on the live map and in the steps beside the phone.
 import type { MotionCard } from '../../shared/types'
 import { emitCardActivity, latestTurn, storedTurnCards, type TurnCards } from '../components/story/citizen/mirror'
@@ -216,10 +214,6 @@ export default function StoryPage() {
   }, [])
   // B9, chapter 4: the phone's tab (the city's side as reports arrive, or the issue's conversation).
   const [tab4, setTab4] = useState<TogetherTab>('reports')
-  const reportPath: PathLive | undefined = pathLive ?? (st.report ? {
-    steps: (st.report.steps ?? []).map((s) => ({ step: s.step, ms: s.ms })), pinned: true, voice: Boolean(st.report.steps?.some((s) => s.step === 'transcribe')),
-    photo: st.report.photo?.matches as PathLive['photo'], pinMs: st.report.to_pin_ms,
-  } : undefined)
 
   const sendTurn = useCallback((input: TurnInput, onEvent: (e: TurnEvent, source: Source) => void, signal?: AbortSignal) => {
     setPathLive({ steps: [], pinned: false, voice: Boolean(input.audio) })
@@ -591,14 +585,6 @@ export default function StoryPage() {
   useEffect(() => { if (gen > 0) void flowLib().then((m) => m.resetFlows()) }, [gen])
 
   const fc = forecast?.data
-  const decidedN = (st.decided?.length ?? 0) || (fc?.decisions.filter((d) => d.status === 'approved').length ?? 0)
-  const learnStates: Record<'history' | 'issue' | 'risk' | 'decide' | 'tasks', NodeState> = {
-    history: fc ? 'done' : 'todo',
-    issue: fc?.learned ? 'done' : reported ? 'now' : 'todo',
-    risk: fc ? 'done' : 'todo',
-    decide: fc?.decisions.length ? 'done' : 'todo',
-    tasks: decidedN ? 'done' : fc ? 'now' : 'todo',
-  }
 
   // ---- B9 (CITIZEN): what chapters 3 and 4 show ----
   const myPhotoUrl = st.report?.photo?.public && st.report.report_id
@@ -766,24 +752,3 @@ function Chapter({ n, graphic, actions, note, panel, after }: { n: number; graph
   )
 }
 
-/** Phone, chapter 3: what happened to your report, over the chat's button. */
-function ReportStatus({ pin, photo, onOpen }: { pin?: PublicPin; photo?: { public: boolean; matches: string; at: string }; onOpen: () => void }) {
-  return (
-    <button type="button" className="s-report-card" onClick={onOpen}>
-      <span className="s-rc-icon" aria-hidden="true"><G name={pin ? 'pin' : 'mic'} size={24} /></span>
-      <span className="s-rc-words">
-        {pin ? (
-          <>
-            <b>Your pin is on the map</b>
-            <span>{pin.summary || 'Garbage'} at {pin.place_name}{pin.verified ? ', verified' : ''}{photo?.matches === 'yes' ? ', photo matches' : ''}</span>
-          </>
-        ) : (
-          <>
-            <b>Tell Saathi what you see</b>
-            <span>Hold the mic, or tap a line. You’re at Rajwada, by the food stalls.</span>
-          </>
-        )}
-      </span>
-    </button>
-  )
-}
