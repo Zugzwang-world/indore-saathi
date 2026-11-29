@@ -312,7 +312,6 @@ async function simFlow(room: string, flow: FlowId, emit: (e: OpsEvent) => void) 
   const s = simState(room)
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const withs = f.with ?? []
-  const fin = f.close === 'visit_log' ? withs[0] ?? f.agent : f.agent
   const crewOf = (a: AgentId, n = 1) => AGENT_BY_ID.get(a)?.crew[n - 1]?.name ?? 'Crew'
   const step = async (verb: string, actor: string, to: string[], label: string, check?: FlowCheckId, extra: Record<string, string | boolean> = {}) => {
     emit({ type: 'step', step: { step: 'flow', ms: 0, ok: true, detail: { flow, verb, actor, to: to.join(','), label, ...(check ? { check } : {}), ...extra } } })
@@ -343,11 +342,26 @@ async function simFlow(room: string, flow: FlowId, emit: (e: OpsEvent) => void) 
   await step('dispatch', f.agent, [`crew:${f.agent}:1`, ...withs.map((w) => `crew:${w}:1`)], `${name(f.agent)} → crew`)
   emit({ type: 'tasks', tasks: s.tasks, proposals: s.proposals })
   let first = true
-  for (const l of f.crew_lines.filter((x) => x.step !== 'done')) {
+  for (const l of f.crew_lines) {
+    const who = l.agent ?? f.agent
     const n = l.crew ?? 1
-    post({ channel: f.agent, from: 'crew', type: 'text', text: l.text, crew_name: crewOf(f.agent, n), task_id: t.id })
-    t.status = 'acknowledged'
-    await step(l.step === 'visit' ? 'visit' : 'ack', `crew:${f.agent}:${n}`, [f.agent], `${plainCrew(crewOf(f.agent, n))}: ${l.text}`, l.step === 'visit' ? 'visit' : first ? 'ack' : undefined)
+    const pk = l.step === 'done' ? l.photo : undefined
+    if (pk) {
+      const ph = pk === 'rejected' ? f.photos?.rejected : f.photos?.verified ?? f.photos?.after
+      await step('photo', `crew:${who}:${n}`, [who], `${plainCrew(crewOf(who, n))}: Done, with a photo (sample)`)
+      const verdict = pk === 'rejected' ? { result: 'not_fixed' as const, reason: 'It is not fixed yet in this photo.' } : { result: 'fixed' as const, reason: 'It looks fixed.' }
+      post({ channel: who, from: 'crew', type: 'photo', text: `${l.text} (sample photo)`, crew_name: crewOf(who, n), photo_url: ph, verdict, task_id: t.id })
+      if (pk === 'rejected') await step('reject', who, [`crew:${who}:${n}`, 'chief'], `Turned down: ${verdict.reason}`, 'reject')
+      else {
+        t.status = 'closed'; t.closed_at = new Date().toISOString(); t.verify = { ...verdict, at: t.closed_at }
+        await step('verify', who, ['chief'], `Verified: ${verdict.reason}`, 'verify')
+      }
+      emit({ type: 'tasks', tasks: s.tasks, proposals: s.proposals })
+      continue
+    }
+    post({ channel: who, from: 'crew', type: 'text', text: l.text, crew_name: crewOf(who, n), task_id: t.id })
+    if (t.status === 'dispatched') t.status = 'acknowledged'
+    await step(l.step === 'visit' ? 'visit' : 'ack', `crew:${who}:${n}`, [who], `${plainCrew(crewOf(who, n))}: ${l.text}`, l.step === 'visit' ? 'visit' : first ? 'ack' : undefined)
     if (l.step !== 'visit') first = false
   }
   emit({ type: 'tasks', tasks: s.tasks, proposals: s.proposals })
@@ -357,18 +371,7 @@ async function simFlow(room: string, flow: FlowId, emit: (e: OpsEvent) => void) 
     emit({ type: 'done', trace: [], total_ms: 0 })
     return
   }
-  if (f.photos?.rejected) {
-    await step('photo', `crew:${fin}:1`, [fin], 'Done, with a photo (sample)')
-    post({ channel: fin, from: 'crew', type: 'photo', text: 'Done (sample photo)', crew_name: crewOf(fin), photo_url: f.photos.rejected, verdict: { result: 'not_fixed', reason: 'The bins are still overflowing.' }, task_id: t.id })
-    await step('reject', fin, [`crew:${fin}:1`, 'chief'], 'Turned down: the bins are still overflowing', 'reject')
-  }
   const ph = f.photos?.verified ?? f.photos?.after
-  await step('photo', `crew:${fin}:1`, [fin], 'Done, with a photo (sample)')
-  post({ channel: fin, from: 'crew', type: 'photo', text: 'Done (sample photo)', crew_name: crewOf(fin), photo_url: ph, verdict: { result: 'fixed', reason: 'It looks fixed.' }, task_id: t.id })
-  t.status = 'closed'; t.closed_at = new Date().toISOString()
-  t.verify = { result: 'fixed', reason: 'It looks fixed.', at: t.closed_at }
-  await step('verify', fin, ['chief'], 'Verified: it looks fixed', 'verify')
-  emit({ type: 'tasks', tasks: s.tasks, proposals: s.proposals })
   await step('fixed', 'saathi', ['citizen'], f.id === 'sanitation' ? 'Fixed, in your chat' : 'Fixed, in the reporter’s chat', 'fixed', { text: 'Fixed: verified by photo check', ...(ph ? { image: ph } : {}) })
   emit({ type: 'done', trace: [], total_ms: 0 })
 }

@@ -18,10 +18,10 @@ import { readSpendCached, SpendLedger, ZERO_SPEND } from '../spend.js'
 import { emergencyReply } from '../text.js'
 import { errText } from '../util.js'
 import { routeArrival } from './arrive.js'
-import { FLOW_BY_ID } from './flowFixtures.js'
+import { FLOW_BY_ID, lineAgent, linePhoto } from './flowFixtures.js'
 import { flowChecks, STORY_CREW, type FlowCheckId } from './flowPlan.js'
 import { flowUser, ownPin, roomPinList, storeFlowReport } from './flowReport.js'
-import { finalPhoto, flowPhoto } from './flowSamples.js'
+import { flowPhoto } from './flowSamples.js'
 import { route } from './route.js'
 import {
   agentLine, agentOf, chatKey, listProposals, listTasks, modifyTask, opsId, opsMessage, postMessages, putProposal, putTask,
@@ -224,20 +224,48 @@ export async function runFlow(i: FlowInput, emit: (e: OpsEvent) => void): Promis
       await pushTasks()
     }
 
-    // ---- 5. the crew's lines (simulated), in order; the Done photos come with the close ----
+    // ---- 5. the crew's lines (simulated), in order: words, the patrol's visit, and Done (with the sample photo the line
+    // names, through the AI photo check; a Done line without a photo is the crew's own word, as in the ack flows) ----
     let acked = false
+    const verdictOf = (v: Task['verify']) => v?.reason ?? 'the check could not tell'
     for (const line of f.crew_lines) {
-      if (line.step === 'done') continue
-      const n = line.crew ?? 1
-      const body = await crewTurn({ room, agent: f.agent, action: 'say', task_id: task.id, text: line.text, lang, crew: n as 1 | 2 | 3 })
+      const who = lineAgent(f, line)
+      const n = (line.crew ?? 1) as 1 | 2 | 3
+      const name = crewNameOf(who, n)
+      const photoKind = linePhoto(f, line)
+      if (line.step === 'done' && photoKind) {
+        if (task.status === 'closed' || task.status === 'verified') continue
+        // A photo already turned down before this run (by hand) is not sent again.
+        if (photoKind === 'rejected' && (task.attempts ?? 0) > 0) continue
+        const photo = flowPhoto(f, photoKind)
+        if (!photo) throw new Error(`no ${photoKind} sample photo for the ${f.id} flow`)
+        await act('photo', crewOf(who, n), [who], `${name}: Done, with a photo (sample)`, { task_id: task.id }, 300)
+        const body = await crewTurn({ room, agent: who, action: 'done', task_id: task.id, photo, photo_sample: true, lang, crew: n, text: `${line.text} (sample photo)` })
+        if (body.task) task = body.task
+        const v = body.task?.verify
+        const ai = { model: CHECK_MODEL, effort: CHECK_EFFORT, task_id: task.id }
+        if (v?.result === 'fixed') {
+          await act('verify', who, ['chief'], `Verified: ${clip(verdictOf(v), 64)}`, { check: 'verify', ...ai })
+        } else if (photoKind === 'rejected') {
+          await act('reject', who, [crewOf(who, n), 'chief'], `Turned down: ${clip(verdictOf(v), 64)}`, { check: 'reject', ...ai })
+        } else {
+          await act('reject', who, [crewOf(who, n), 'chief'], `Not accepted: ${clip(verdictOf(v), 64)}`, ai, 0)
+          emit({ type: 'error', message: `The photo check did not accept the photo: ${verdictOf(v).replace(/[.।]+$/, '')}. Run the flow again to send it again.` })
+          await pushTasks()
+          return done()
+        }
+        await pushTasks()
+        continue
+      }
+      const body = await crewTurn({ room, agent: who, action: 'say', task_id: task.id, text: line.text, lang, crew: n })
       if (body.task) task = body.task
       if (line.step === 'visit') {
         const at = new Date().toISOString()
-        const logged = await modifyTask(room, task.id, (t) => ({ ...t, notes: [...t.notes, { at, text: `Patrol visit logged by ${crewNameOf(f.agent, n)} (simulated): ${line.text} No photo of people.` }] }))
+        const logged = await modifyTask(room, task.id, (t) => ({ ...t, notes: [...t.notes, { at, text: `Patrol visit logged by ${name} (simulated): ${line.text} No photo of people.` }] }))
         if (logged) task = logged
-        await act('visit', crewOf(f.agent, n), [f.agent, 'chief'], `${crewNameOf(f.agent, n)}: visit logged, no photo of people`, { check: 'visit', task_id: task.id })
+        await act('visit', crewOf(who, n), [who, 'chief'], `${name}: visit logged, no photo of people`, { check: 'visit', task_id: task.id })
       } else {
-        await act('ack', crewOf(f.agent, n), [f.agent], `${crewNameOf(f.agent, n)}: ${clip(line.text, 52)}`, { ...(acked ? {} : { check: 'ack' }), task_id: task.id })
+        await act('ack', crewOf(who, n), [who], `${name}: ${clip(line.text, 52)}`, { ...(acked ? {} : { check: 'ack' }), task_id: task.id })
         acked = true
       }
     }
@@ -246,8 +274,8 @@ export async function runFlow(i: FlowInput, emit: (e: OpsEvent) => void): Promis
     // ---- 6. the honest close ----
     if (f.close === 'ack' || f.close === 'tracked') {
       const at = new Date().toISOString()
-      const closed = await modifyTask(room, task.id, (t) => ({ ...t, notes: [...t.notes, { at, text: f.close_note_en }] }))
-      if (closed) task = closed
+      const noted = await modifyTask(room, task.id, (t) => ({ ...t, notes: [...t.notes, { at, text: f.close_note_en }] }))
+      if (noted) task = noted
       const t = task
       await say([opsMessage({
         channel: 'group', from: f.agent, type: 'system', task_id: t.id, pin_id: p.id,
@@ -258,44 +286,9 @@ export async function runFlow(i: FlowInput, emit: (e: OpsEvent) => void): Promis
       await pushTasks()
       return done()
     }
-
-    // photo and visit_log: Done with the sample photos, each through the AI photo check.
-    const doneLines = f.crew_lines.filter((l) => l.step === 'done')
-    const finisher: AgentId = f.close === 'visit_log' ? withs[0] ?? f.agent : f.agent
-    const sendPhoto = async (photo: string, line: FlowFixture['crew_lines'][number] | undefined) => {
-      const n = (line?.crew ?? 1) as 1 | 2 | 3
-      await act('photo', crewOf(finisher, n), [finisher], `${crewNameOf(finisher, n)}: Done, with a photo (sample)`, { task_id: task!.id }, 300)
-      const body = await crewTurn({
-        room, agent: finisher, action: 'done', task_id: task!.id, photo, photo_sample: true, lang, crew: n,
-        text: `${line?.text ?? 'Done.'} (sample photo)`,
-      })
-      if (body.task) task = body.task
-      return { n, verify: body.task?.verify }
-    }
-
-    const rejectedPhoto = f.close === 'photo' ? flowPhoto(f, 'rejected') : null
-    const triedBefore = (task.attempts ?? 0) > 0 && task.verify && task.verify.result !== 'fixed'
-    if (rejectedPhoto && !triedBefore) {
-      const s = await sendPhoto(rejectedPhoto, doneLines[0])
-      if (s.verify && s.verify.result !== 'fixed') {
-        await act('reject', finisher, [crewOf(finisher, s.n), 'chief'], `Turned down: ${clip(s.verify.reason, 64)}`, { check: 'reject', model: CHECK_MODEL, effort: CHECK_EFFORT, task_id: task.id })
-      } else if (s.verify?.result === 'fixed') {
-        // The check passed the first photo after all: say so, and close on it (nothing is hidden).
-        await act('verify', finisher, ['chief'], `Verified: ${clip(s.verify.reason, 64)}`, { check: 'verify', model: CHECK_MODEL, effort: CHECK_EFFORT, task_id: task.id })
-      }
-    }
     if (task.status !== 'closed' && task.status !== 'verified') {
-      const photo = finalPhoto(f)
-      if (!photo) throw new Error('the flow has no sample photo to finish with')
-      const s = await sendPhoto(photo, doneLines[rejectedPhoto ? 1 : 0] ?? doneLines.at(-1))
-      if (s.verify?.result === 'fixed') {
-        await act('verify', finisher, ['chief'], `Verified: ${clip(s.verify.reason, 64)}`, { check: 'verify', model: CHECK_MODEL, effort: CHECK_EFFORT, task_id: task.id })
-      } else {
-        await act('reject', finisher, [crewOf(finisher, s.n), 'chief'], `Not accepted: ${clip(s.verify?.reason ?? 'the check could not tell', 64)}`, { model: CHECK_MODEL, effort: CHECK_EFFORT, task_id: task.id }, 0)
-        emit({ type: 'error', message: `The photo check did not accept the photo${s.verify?.reason ? `: ${s.verify.reason}` : ''}. Run the flow again to send it again.` })
-        await pushTasks()
-        return done()
-      }
+      emit({ type: 'error', message: 'The flow ended before a checked photo closed it. Run it again.' })
+      return done()
     }
 
     // ---- 7. fixed: the reporter's own chat got the real close notice with the photo ----
