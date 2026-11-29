@@ -193,7 +193,8 @@ export interface ReplyFacts {
   after_location?: boolean
   kind?: Kind
   place_name?: string
-  /** How many reports this pin now has (counted in code). */
+  /** How many people have now reported this pin: distinct reporters, counted in code (B8: never the number of reports,
+   *  so the reply agrees with the card's "2 reports, 1 person"). */
   count?: number
   urgency?: Urgency
   reason?: string

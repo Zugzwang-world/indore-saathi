@@ -1,0 +1,89 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "always",
+ "started": "2026-11-29T13:29:55.902Z",
+ "checks": [
+  {
+   "line": "Hindi",
+   "id": "/ops in Hindi: the screen's words and the chief's cards switch (brief, plan, lessons, buttons); \"simulated\" stays English",
+   "status": "pass",
+   "detail": {
+    "devanagari_words": 350,
+    "sample": "स मुख्य सहायक और एजेंट हिंदी स सफ़ाई महिला सुरक्षा ट्रैफ़िक आपातकाल सड़क जल स्ट्रीटलाइट आयोजन टीम आज मुख्य सहायक ब्रीफ़ अभी के सबसे ज़रूरी बीसीसी फूड कोर्ट ब्रिलियंट कन्वेंशन सेंटर के फूड कोर्ट के पास",
+    "approve_label": true,
+    "still_english": 0
+   }
+  },
+  {
+   "line": "Hindi",
+   "id": "/crew in Hindi: the task card and the buttons are in Hindi; \"simulated\" stays English",
+   "status": "pass",
+   "detail": {
+    "devanagari_words": 112,
+    "quick": "",
+    "sample": "आज दल के नाम simulated हैं। नया काम जाँचा और बंद बीसीसी फूड कोर्ट पर 5 अतिरिक्त सफ़ाईकर्मी BCC Food Court 5 सफ़ाईकर्मी, 22:00 से अधिकारी ने तय किया, गिनती 4 नया काम: बीसीसी फूड कोर्ट पर 5 अतिरिक्त सफ़ाईकर्मी 22:00 बजे से"
+   }
+  },
+  {
+   "line": "12",
+   "id": "/ shows the QR card, no phone button",
+   "status": "pass",
+   "detail": {
+    "qrVisible": true,
+    "ctaVisible": false
+   }
+  },
+  {
+   "line": "12",
+   "id": "the QR opens /chat (the page's QR picture compared with the library's QR for /chat; its \"Try Saathi in this browser\" link is /chat)",
+   "status": "pass",
+   "detail": {
+    "exact_match": false,
+    "link": "/chat",
+    "note": "the QR colours follow the look, so the picture is compared by its paths"
+   }
+  },
+  {
+   "line": "13",
+   "id": "NOT CLICKED on /presenter (it resets `demo`, in use elsewhere): the button is visible and Auto crew reads Off; the same reset call on the bench room leaves only the seeded pins",
+   "status": "pass",
+   "detail": {
+    "reset_status": 200,
+    "live_pins_before": 2,
+    "after": 0,
+    "six_s_later": 0,
+    "live_markers_on_map": 0,
+    "auto_crew": "Off",
+    "deviation": "presenter button not pressed"
+   }
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:hi-ops": "none",
+  "overflow:hi-crew": "none",
+  "overflow:home": "none",
+  "overflow:presenter": "none"
+ },
+ "spend_before": {
+  "anthropic": 0.4223,
+  "elevenlabs": 0.1266
+ },
+ "hi_ops_text": "स City Ops मुख्य सहायक और 8 एजेंट EN हिंदी स City Ops सफ़ाई महिला सुरक्षा ट्रैफ़िक आपातकाल सड़क जल स्ट्रीटलाइट आयोजन टीम आज मुख्य सहायक ब्रीफ़ अभी के सबसे ज़रूरी 3: 1. बीसीसी फूड कोर्ट: ब्रिलियंट कन्वेंशन सेंटर के फूड कोर्ट के पास कूड़ेदान भर गए हैं (2 रिपोर्ट)। 2. रेडिसन चौराहा: रेडिसन चौराहे पर रोड बीच में टूटी हुई है, गाड़ियाँ धीमी चल रही हैं (2 रिपोर्ट)। 3. भँवरकुआँ चौराहा: पानी की समस्या (2 रिपोर्ट)। 06:57 pm योजना, पिछली रिपोर्टों से गिनकर TiE Global Summit 2026 Demo Day (simulated data) की योजना, Indore Startup Night (simulated) की रिपोर्टों से गिनकर: सफ़ाई बीसीसी फूड कोर्ट पर 5 अतिरिक्त सफ़ाईकर्मी 22:00 से जाँचा और बंद 5 सफ़ाईकर्मी अधिकारी ने बदला गिनती 4 सफ़ाईकर्मी महिला सुरक्षा स्ट्रीटलाइट बीसीसी पार्किंग रोड पर लाइटों की जाँच, और 1 गश्ती दल 21:00 से भेजा गया 1 गश्ती दल ट्रैफ़िक बीसीसी गेट 2 पर 2 स्वयंसेवक 18:00 से भेजा गया 2 स्वयंसेवक मंज़ूर और भेजा गया, 06:57 pm 06:57 pm सबक, पिछली रिपोर्टों से गिनकर पिछली रिपोर्टों से दो सबक: • पलासिया चौराहा पर सड़क: पिछले 7 दिनों में से 3 दिन रिपोर्टें आईं। • बीसीसी पार्किंग रोड पर सुरक्षा की रिपोर्टें 21:00 बजे सबसे ज़्यादा आती हैं। 06:57 pm Approve the plan, but make it five sweepers. Approve the plan, but make it 06:57 pm मुख्य सहायक The plan is approved and sent to the Sanitation, Women safety and Traffic teams. Sanitation has 5 sweepers at BCC Food Court, counted 4. 06:57 pm अधिकारी ने बदला: बीसीसी फूड कोर्ट पर 5 अतिरिक्त सफ़ाईकर्मी (गिनती 4) 06:57 pm अधिकारी ने स्वीकृति दी: TiE Global Summit 2026 Demo Day (simulated data)",
+ "qr": {
+  "same_as_library_for_chat_dark1d2433": false,
+  "href": "/chat"
+ },
+ "spend_after": {
+  "anthropic": 0.4223,
+  "elevenlabs": 0.1266
+ },
+ "finished": "2026-11-29T13:30:49.182Z"
+}

@@ -92,6 +92,12 @@ export function templateReply(lang: Lang, o: { outcome: string; place?: string; 
 
 function templateReplyBase(lang: Lang, o: { outcome: string; place?: string; count?: number; reason?: string }): string {
   const place = o.place ?? ''
+  // B8: `count` is people (distinct reporters). The same person again adds to their own report.
+  if (o.outcome === 'merged' && (o.count ?? 0) < 2) {
+    if (lang === 'hi') return `धन्यवाद। आपकी बात ${place} वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है।`
+    if (lang === 'hinglish') return `Shukriya. Aapki baat ${place} wali aapki report mein jod di gayi hai, yeh map par hai.`
+    return `Thank you. This is added to your report at ${place}; it is on the map.`
+  }
   if (o.outcome === 'merged' && o.count) {
     if (lang === 'hi') return `धन्यवाद। ${place} पर अब ${o.count} लोगों ने यह बताया है, यह नक्शे पर है।`
     if (lang === 'hinglish') return `Shukriya. ${place} par ab ${o.count} logon ne yeh bataya hai, yeh map par hai.`

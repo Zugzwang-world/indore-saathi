@@ -1,0 +1,14 @@
+{
+  "title": "The story preview (branch story, 303391a): access probe, then S1 as the first judge line",
+  "slug": "story-preview",
+  "lines": {
+    "access": "Charter: a judge opens the story preview at / with no login. S1: within 2 seconds the one line (Indore's living map: explore the city, report in your own voice, and a city that learns to fix things before you complain), \"Today vs Saathi\", the two sourced facts and the six-chapter rail.",
+    "S1": "Open / at 1440x900 and 390x844. Within 2 seconds: the one line, Today vs Saathi, the two sourced facts and the six-chapter rail (DEMO-S.md S1)"
+  },
+  "steps": [
+    {"line": "access", "do": "goto", "url": "/"},
+    {"line": "access", "do": "expect", "text": "Today vs Saathi", "timeout": 4000},
+    {"line": "S1", "do": "expect", "text": "living map", "timeout": 4000},
+    {"line": "S1", "do": "expect", "text": "Indore 311", "timeout": 4000}
+  ]
+}

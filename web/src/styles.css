@@ -285,11 +285,13 @@ input::placeholder { color: var(--muted); opacity: 1; }
   font: 700 12px/1.2 var(--font-text); text-decoration: none; backdrop-filter: blur(8px);
 }
 .back-story:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+/* /official's desktop control room: the queue column is 440 px wide, so the pill sits over the map's corner instead. */
+@media (min-width: 768px) { .back-story.at-official { left: 452px; } }
 @media (max-width: 767px) {
   /* A phone: a small tab on the left edge, mid-screen, clear of every header (top) and composer (bottom). */
   .back-story {
-    left: 0; bottom: auto; top: 50%; transform: translateY(-50%); padding: 10px 9px 10px 6px;
-    border-radius: 0 var(--radius-button) var(--radius-button) 0; font-size: 0; gap: 0; opacity: 0.9;
+    left: 0; bottom: auto; top: 50%; transform: translateY(-50%); padding: 9px 4px 9px 2px;
+    border-radius: 0 10px 10px 0; font-size: 0; gap: 0; opacity: 0.78;
   }
-  .back-story span { font-size: 16px; line-height: 1; }
+  .back-story span { font-size: 13px; line-height: 1; }
 }

@@ -30,7 +30,7 @@ import { photoIsPublic } from '../../shared/types.js'
 import { CLAUDE_MODEL, ClaudeStepError, firstSentenceOf, reply as claudeReply, replyVariants, SELF_CORRECTION_ERROR, understand, type EarlyUnderstanding, type ReplyFacts, type ReplyVariants, type Understanding } from '../claude.js'
 import { PLACE_BY_ID, PLACES, VOICE } from '../content.js'
 import { ElevenCapError, STT_MODEL, stt, tts } from '../eleven.js'
-import { addReporter, findMerge, haversineM, joinPin, markVerified, reporterKey, toPublic, type StoredPin } from '../merge.js'
+import { addReporter, findMerge, haversineM, joinPin, markVerified, peopleOf, reporterKey, toPublic, type StoredPin } from '../merge.js'
 import { fromList, geocode, matchList, type Placed } from '../places.js'
 import { casModify, deleteKeys, getMany, getState, listPrefix, upsertMany } from '../sharedState.js'
 import { appendThread } from '../thread.js'
@@ -516,7 +516,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           outcome: m ? 'merged' : 'new_pin',
           kind: e.kind,
           place_name: placed.place_name,
-          count: m ? m.pin.count + 1 : 1,
+          // B8: the people after this report (distinct reporters), as the card shows them.
+          count: m ? peopleOf(addReporter(m.pin as StoredPin, reporterKey(user, newReportId), now)) : 1,
           urgency: urgencyWith(e.kind, unionSignals(e.signals, codeSignals), e.urgency),
           ...secondIssue(e),
         }
@@ -562,7 +563,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
      *  the variants are not in after a short wait, a reply written now from the facts races them and the first line
      *  wins; when they come back empty or do not fit, the fresh reply is used. */
     async function replyFor(facts: ReplyFacts, lang: Lang, pin_id: string): Promise<ReplyOut> {
-      if (!variantsP || facts.after_location || facts.second_issue || (facts.outcome !== 'new_pin' && facts.outcome !== 'merged')) return makeReply(facts, lang, pin_id)
+      if (!variantsP || facts.after_location || facts.second_issue || (facts.outcome !== 'new_pin' && facts.outcome !== 'merged') || sameReporter(facts)) return makeReply(facts, lang, pin_id)
       const fromVariants: Promise<ReplyOut | null> = variantsP.then((v) => {
         if (!v) return null
         const line = facts.outcome === 'merged' ? (v.merged.includes('{count}') && facts.count ? v.merged.replaceAll('{count}', String(facts.count)) : '') : v.new_pin
@@ -590,6 +591,11 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       const template = () =>
         templateReply(lang, { outcome: facts.outcome, place: facts.place_name, count: facts.count, reason: facts.reason, second: facts.second_issue?.words })
       const voice: { p: Promise<VoiceOut> | null } = { p: null }
+      // B8: the same person adding to their own pin gets the plain line (no AI): "N people" would not be true.
+      if (sameReporter(facts) && !ledger.blocked('anthropic', 0)) {
+        const line = template()
+        return { msg: msgOf(line), voice: startVoice(firstSentenceOf(line)), step: { step: 'reply', ms: 0, ok: true, detail: { template: true, reason: 'same reporter' } } }
+      }
       if (ledger.blocked('anthropic', 0.01)) {
         capped.add('anthropic')
         return { msg: msgOf(template()), voice: null, step: { step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: 0, ok: false, detail: { reason: 'cap', template: true } } }
@@ -851,7 +857,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         ...(pd ? { after_location: true } : {}),
         kind,
         place_name: placed.place_name,
-        count: pin.count,
+        count: peopleOf(pin as StoredPin),
         urgency: report.urgency,
         ...(uu ? secondIssue(uu) : {}),
       }
@@ -1124,6 +1130,9 @@ function withPinSignals(pin: Pin, signals: Signal[]): Pin {
   const all = unionSignals(pin.signals, signals)
   return all.length ? { ...pin, signals: all } : pin
 }
+
+/** B8: a merge where the pin still has one person (the same device again). */
+const sameReporter = (f: ReplyFacts): boolean => f.outcome === 'merged' && (f.count ?? 0) < 2
 
 function sameFacts(a: ReplyFacts, b: ReplyFacts): boolean {
   return (

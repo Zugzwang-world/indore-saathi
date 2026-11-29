@@ -41,12 +41,12 @@ redirectTour()
 
 /** A small fixed link back to `/`. Hidden when the page is embedded (an iframe) so the story's own panels never show it.
  *  A demo or tour room travels along; `city` does not (the story makes its own sandbox). */
-function BackToStory() {
+function BackToStory({ path }: { path: string }) {
   const room = useRoom()
   if (typeof window !== 'undefined' && window.top !== window.self) return null
   const keep = room === 'demo' || room.startsWith('t-') ? room : 'city'
   return (
-    <Link className="back-story" href={withRoom('/', keep)} aria-label="Back to the story" title="Back to the story">
+    <Link className={`back-story at-${path.slice(1)}`} href={withRoom('/', keep)} aria-label="Back to the story" title="Back to the story">
       <span aria-hidden="true">←</span> Back to the story
     </Link>
   )
@@ -89,7 +89,7 @@ export default function App() {
   return (
     <Suspense fallback={<div className="page-loading">Loading Saathi…</div>}>
       {page}
-      {TOOLS.has(path) && <BackToStory />}
+      {TOOLS.has(path) && <BackToStory path={path} />}
     </Suspense>
   )
 }
