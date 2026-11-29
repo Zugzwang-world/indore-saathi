@@ -447,8 +447,10 @@ export default function StoryPage() {
     if (!(await ensureWatch(id))) return false
     setTab4('reports')
     await sleep(900)
-    if (!(await ensureDark(id))) return false
-    await sleep(5200)
+    // The dark lane is the cross-category example; if its turn fails, "Do it all for me" still goes on to chapters 5 and 6.
+    const dark = await ensureDark(id)
+    if (!alive(id)) return false
+    if (dark) await sleep(5200)
     if (!alive(id)) return false
     if (stRef.current.report) setIssueOpen(stRef.current.report.pin.id)
     setTab4('conversation')
@@ -692,7 +694,7 @@ export default function StoryPage() {
     const out: MotionCard[] = []
     const landed = st.watch?.notes.filter(noteLanded).length ?? 0
     if (ourPin && (landed > 0 || ourPin.count > 1)) {
-      out.push({ id: 'together:merged', kind: 'merged', at: '', title: `Joined: ${ourPin.count} reports`, detail: `${ourPin.reporters ?? ourPin.count} people on one pin`, tone: 'ok', count: ourPin.count })
+      out.push({ id: 'together:merged', kind: 'merged', at: '', title: `Joined: ${ourPin.count} reports`, detail: `${ourPin.reporters ?? ourPin.count} people on one pin · merged in code: same kind, within 120 m and 12 hours`, tone: 'ok', count: ourPin.count })
     }
     const d = st.dark?.cards ?? []
     for (const k of ['understood', 'category', 'params', 'routed'] as const) {
