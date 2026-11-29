@@ -133,10 +133,20 @@ export default function StoryPage() {
   // ---- The room's pins: one poll for the whole page, while a chapter that shows them is in play ----
   const [pins, setPins] = useState<PublicPin[]>([])
   const wantPins = setup === 'ok' && (current >= 3 || Boolean(st.report))
+  // Your pin gone from the live map (the room was reset elsewhere: /presenter, or Start over in another tab) means this
+  // browser's progress is stale: start the story fresh. Three misses in a row, so the map's 2 s edge cache never trips it.
+  const misses = useRef(0)
   useEffect(() => {
     if (!wantPins) return
-    return pollVisible(async () => { const r = await loadTourMap(room); setPins(r.data.pins) }, 3000)
-  }, [wantPins, room, gen])
+    return pollVisible(async () => {
+      const r = await loadTourMap(room)
+      setPins(r.data.pins)
+      const mine = stRef.current.report
+      const gone = r.source === 'live' && mine && Date.now() - Date.parse(mine.at) > 15_000 && !r.data.pins.some((p) => p.id === mine.pin.id)
+      misses.current = gone ? misses.current + 1 : 0
+      if (misses.current >= 3) { misses.current = 0; forgetProgress() }
+    }, 3000)
+  }, [wantPins, room, gen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const ourPin = useMemo(() => {
     const r = st.report?.pin
@@ -497,12 +507,13 @@ export default function StoryPage() {
   }
   const stop = () => { runId.current++; watching.current = false; setRunning(null); setAuto(false) }
 
-  const startOver = async () => {
+  /** Forget this browser's progress in the room (the server's room is reset separately). */
+  function forgetProgress(seeded = true) {
     stop()
     stopAll()
     saveChat(room, user, [])
     resetOpsSim()
-    setSt({ ...FRESH })
+    setSt({ ...FRESH, seeded })
     setPathLive(undefined)
     setOps(null)
     setFixedMsg(undefined)
@@ -510,8 +521,11 @@ export default function StoryPage() {
     setForecast(undefined)
     setAsk(undefined)
     setNotes({})
-    setPins([])
     setGen((g) => g + 1)
+  }
+  const startOver = async () => {
+    forgetProgress(false)
+    setPins([])
     setSetup('busy')
     go(1)
     try {

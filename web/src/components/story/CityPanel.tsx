@@ -65,6 +65,7 @@ function FixedCard({ m }: { m: ChatMessage }) {
         {m.image_url && <img src={m.image_url} alt="The crew's photo of the cleared bins" loading="lazy" />}
         <p>{m.text}</p>
       </div>
+      <figcaption className="honest-tag">Simulated crew; its photos here are samples</figcaption>
     </figure>
   )
 }
