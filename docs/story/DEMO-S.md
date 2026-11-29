@@ -2,7 +2,7 @@
 
 <!-- B8's demo lines, from docs/briefs/B8-story-site.md. The B8 lead keeps this file on `story`; the main Coordinator folds it into DEMO.md when `story` merges. Each line: one action, then what must be visible. -->
 
-Walk on the `story` preview at 1440x900 and 390x844, with voice, in a fresh `t-*` room (`/?room=t-xxxxxx`, reset first) unless a line says otherwise. **The gate:** S1 to S7, plus G1 to G3 and O1 to O6 from DEMO.md, at both sizes. Since B8 the live map is at `/map`: G2 opens `/map?room=demo`, and line 12 is `/map`.
+Walk on the `story` preview at 1440x900 and 390x844, with voice, in a fresh `t-*` room (`/?room=t-xxxxxx`, reset first) unless a line says otherwise. **The gate:** S1 to S7, plus G1 to G3 and O1 to O6 from DEMO.md, at both sizes. Since B8 the live map is at `/map`: G2 opens `/map?room=demo`, and line 12 is `/map`. "People" now means distinct reporters: in G1, where `n01` and `n02` go from one chat, the card reads "2 reports" (1 person, unconfirmed until a photo or a second person) instead of "2 people reported this".
 
 S1. Open `/` at 1440x900 and 390x844. Within 2 seconds: the one line ("Indore's living map: explore the city, report in your own voice, and a city that learns to fix things before you complain."), "Today vs Saathi", the two sourced facts (cleanest city since 2016; about 9.7 lakh people on Indore 311, each with its source line) and the six-chapter rail. No sideways scroll at 360 or 390. `/tour` lands here, keeping its query.
 

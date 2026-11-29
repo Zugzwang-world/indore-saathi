@@ -3,6 +3,10 @@
 // /api/turn and renders the NDJSON events as they arrive; a filler plays at once while a voice turn is worked on.
 // Notices from officials arrive by polling /api/thread every 3 s while the tab is visible.
 // The chat itself is <Chat>, which the tour (/tour) embeds with its own room, suggested lines and turn callbacks.
+// B8 (REPORT lane): the live photo (the in-app camera, the phone's camera as the fallback, the labelled sample photo on a
+// laptop), staged in the composer and sent with the next voice or text turn (alone, it joins the latest report); its
+// badge ("taken live, hh:mm", "sample photo", "verified"); the story's place chip, whose place_id goes with every turn
+// while it shows; the `photo` and `points` events.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react'
 import './chat.css'
 import type { ChatMessage, Lang, PublicPin, TurnEvent } from '../../shared/types'
@@ -17,6 +21,8 @@ import { Icon, KindIcon, Mark } from '../components/bits'
 import { Qr } from '../components/Qr'
 import { TraceTimeline } from '../components/Trace'
 import { isStoryAsk } from '../components/tour/story'
+import { CameraSheet } from '../components/issue/CameraSheet'
+import { hhmm, samplePhoto, type StagedPhoto } from '../components/issue/photo'
 
 type Loc = { lat: number; lon: number }
 type Item =
@@ -27,10 +33,17 @@ type Item =
       asked?: boolean
       /** B7: buttons under the bubble (ChatMessage.actions, only tel: links), e.g. "Call 112" on an emergency reply. */
       actions?: { label: string; href: string }[]
+      /** B8: the citizen's live photo: a small thumbnail, and its check once the `photo` event arrives. */
+      photo?: ChatPhoto
       voice?: { seconds?: number; name?: string; url?: string; pending?: boolean } }
   | { t: 'pin'; id: string; at: string; pin: PublicPin; merged: boolean }
   | { t: 'askpin'; id: string; at: string; text: string }
-  | { t: 'note'; id: string; at: string; text: string; tone: 'cap' | 'error' | 'info' }
+  | { t: 'note'; id: string; at: string; text: string; tone: 'cap' | 'error' | 'info' | 'points' }
+
+/** B8: a photo in the citizen's bubble. `at` is the server's receive time; `matches` and `public` come from the check. */
+interface ChatPhoto { thumb?: string; sample: boolean; checking: boolean; at?: string; matches?: 'yes' | 'no' | 'unsure'; public?: boolean }
+const POINTS_LINE = /Saathi points|साथी पॉइंट/
+const CAMERA_D = 'M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.4-2h5.8l1.4 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM12 16a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z'
 
 const MAX_AUDIO = 4 * 1024 * 1024
 const now = () => new Date().toISOString()
@@ -45,7 +58,7 @@ export const SUGGESTIONS: Suggestion[] = [
 
 function fromMessage(m: ChatMessage): Item {
   if (m.kind === 'ask_pin') return { t: 'askpin', id: m.id, at: m.at, text: m.text }
-  if (m.kind === 'notice' && m.from !== 'official') return { t: 'note', id: m.id, at: m.at, text: m.text, tone: 'info' }
+  if (m.kind === 'notice' && m.from !== 'official') return { t: 'note', id: m.id, at: m.at, text: m.text, tone: POINTS_LINE.test(m.text) ? 'points' : 'info' }
   return {
     t: 'msg', id: m.id, at: m.at, from: m.from, text: m.text, lang: m.lang,
     audio: m.audio_url && !m.audio_url.startsWith('data:') ? m.audio_url : undefined,
@@ -68,6 +81,7 @@ function storable(it: Item): Item {
   if (out.audio?.startsWith('data:')) delete out.audio
   if (out.image?.startsWith('data:')) delete out.image
   if (out.voice) out.voice = { ...out.voice, url: undefined, pending: false }
+  if (out.photo) out.photo = { ...out.photo, checking: false }
   return out
 }
 
@@ -200,7 +214,7 @@ export interface ChatProps {
   allowPhoto?: boolean
 }
 
-export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTurnSaved, send, subtitle, showMapLink = true, onPinLink, ask }: ChatProps) {
+export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTurnSaved, send, subtitle, showMapLink = true, onPinLink, ask, placeHint, allowPhoto = true }: ChatProps) {
   const [items, setItems] = useState<Item[]>(() => loadChat<Item>(room, user))
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -211,7 +225,15 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
   const [drawer, setDrawer] = useState(false)
   const [playing, setPlaying] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
+  // B8: the photo staged for the next turn, the "Add a photo" sheet, and the story's place chip (dismissable).
+  const [staged, setStaged] = useState<StagedPhoto | null>(null)
+  const [camOpen, setCamOpen] = useState(false)
+  const [hintOff, setHintOff] = useState<string | null>(null)
+  const hintOn = !!placeHint && hintOff !== placeHint.place_id
+  // The labelled sample photo stands in on sandboxes, never in the public city room.
+  const allowSample = room !== 'city'
   const busyRef = useRef(false)
+  const turnSeq = useRef(0)
   const listRef = useRef<HTMLDivElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const downAt = useRef<number | null>(null)
@@ -275,39 +297,62 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
 
   const hasCitizen = items.some((it) => it.t === 'msg' && it.from === 'citizen' && !it.asked)
 
-  const runTurn = useCallback(async (input: { via: 'voice' | 'text' | 'location'; text?: string; audio?: Blob; audioName?: string; seconds?: number; loc?: Loc; asked?: boolean }) => {
+  const runTurn = useCallback(async (input: { via: 'voice' | 'text' | 'location' | 'photo'; text?: string; audio?: Blob; audioName?: string; seconds?: number; loc?: Loc; asked?: boolean; photo?: StagedPhoto | null }) => {
     if (busyRef.current) return
     busyRef.current = true
     setBusy(true)
+    const seq = ++turnSeq.current
+    // B8: the staged photo goes with this turn (or the one the caller passes, e.g. the story's sample).
+    const photo = input.photo !== undefined ? input.photo : staged
+    if (photo) setStaged(null)
+    // A turn with a photo frees the composer at its reply: only the photo check is still running.
+    let released = false
+    const release = () => {
+      if (released) return
+      released = true
+      if (turnSeq.current !== seq) return
+      setWorking(null)
+      busyRef.current = false
+      setBusy(false)
+    }
     // A new turn cuts the last spoken reply short, so this turn's filler plays at once instead of queueing behind it.
     stopAll()
     unlockAudio()
     const loc = input.loc ?? attached ?? undefined
     setAttached(null)
     const citizenId = rid('c')
+    const chatPhoto: ChatPhoto | undefined = photo ? { thumb: photo.thumb, sample: photo.sample, checking: true } : undefined
     if (input.via === 'voice') {
       add({
-        t: 'msg', id: citizenId, at: now(), from: 'citizen', text: '', loc,
+        t: 'msg', id: citizenId, at: now(), from: 'citizen', text: '', loc, photo: chatPhoto,
         voice: { seconds: input.seconds, name: input.seconds === undefined ? input.audioName : undefined, url: input.audio ? URL.createObjectURL(input.audio) : undefined, pending: true },
       })
     } else {
-      add({ t: 'msg', id: citizenId, at: now(), from: 'citizen', text: input.via === 'location' ? 'Shared my location' : input.text ?? '', loc, asked: input.asked })
+      add({ t: 'msg', id: citizenId, at: now(), from: 'citizen', text: input.via === 'location' ? 'Shared my location' : input.text ?? '', loc, asked: input.asked, photo: chatPhoto })
     }
     const voice = input.via === 'voice' || speaker
     if (input.via === 'voice' && speaker) {
       const f = pickFiller(loadLastHeard())
       if (f) enqueue(f.src)
     }
-    setWorking(input.via === 'voice' ? 'Listening to your voice note' : input.via === 'location' ? 'Placing it' : 'Reading your message')
+    setWorking(input.via === 'voice' ? 'Listening to your voice note' : input.via === 'location' ? 'Placing it' : input.via === 'photo' ? 'Adding your photo' : 'Reading your message')
 
     let said = input.via === 'text' ? input.text : undefined
     let pinInfo: StoredTurn['pin']
+    const placeId = hintOn ? placeHint?.place_id : undefined
     await (hooks.current.send ?? streamTurn)({
       room, user, voice,
-      text: input.via === 'location' ? 'Shared my location' : input.text,
+      text: input.via === 'location' ? 'Shared my location' : input.via === 'photo' ? undefined : input.text,
       audio: input.audio, audioName: input.audioName,
       lat: loc?.lat, lon: loc?.lon,
+      ...(photo ? { photo: photo.blob, photoName: 'photo.jpg', photoSample: photo.sample } : {}),
+      ...(placeId ? { placeId } : {}),
     }, (e, source) => {
+      if (released && (e.type === 'step' || e.type === 'error')) {
+        if (e.type === 'error') add({ t: 'note', id: rid('err'), at: now(), text: e.message, tone: 'error' })
+        hooks.current.onTurnEvent?.(e, source)
+        return
+      }
       switch (e.type) {
         case 'heard':
           said = e.text
@@ -330,6 +375,15 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
         case 'reply':
           add(fromMessage(e.message))
           setWorking(null)
+          if (photo) release()
+          break
+        case 'photo':
+          // B8: the photo check came back: the badge, and the pin card's verified state.
+          update(citizenId, (it) => (it.t === 'msg' && it.photo ? { ...it, photo: { ...it.photo, checking: false, at: e.at, matches: e.check.matches, public: e.public, sample: e.sample } } : it))
+          update(`pin-${e.report_id}`, (it) => (it.t === 'pin' ? { ...it, pin: { ...it.pin, ...e.pin } } : it))
+          break
+        case 'points':
+          add({ t: 'note', id: e.message.id, at: e.message.at, text: e.message.text, tone: 'points' })
           break
         case 'audio':
           update(e.message_id, (it) => (it.t === 'msg' ? { ...it, audio: e.audio_url } : it))
@@ -343,9 +397,10 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
           setWorking(null)
           break
         case 'done':
+          update(citizenId, (it) => (it.t === 'msg' && it.photo?.checking ? { ...it, photo: { ...it.photo, checking: false } } : it))
           if (e.trace?.length) {
             const t: StoredTurn = {
-              id: e.report_id ?? rid('turn'), at: now(), room, via: input.via, said,
+              id: e.report_id ?? rid('turn'), at: now(), room, via: input.via === 'photo' ? 'text' : input.via, said,
               trace: e.trace, timings: e.timings, pin: pinInfo, source,
             }
             saveTurn(t)
@@ -356,10 +411,13 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
       hooks.current.onTurnEvent?.(e, source)
     })
     update(citizenId, (it) => (it.t === 'msg' && it.voice?.pending ? { ...it, voice: { ...it.voice, pending: false } } : it))
-    setWorking(null)
-    busyRef.current = false
-    setBusy(false)
-  }, [add, attached, room, speaker, update, user])
+    if (!released) {
+      released = true
+      setWorking(null)
+      busyRef.current = false
+      setBusy(false)
+    }
+  }, [add, attached, room, speaker, update, user, staged, hintOn, placeHint])
 
   // An ask from outside ("Hear its story"): sent once, as a typed line, as soon as no other turn is running.
   const runTurnRef = useRef(runTurn)
@@ -371,7 +429,13 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     const tryAsk = () => {
       if (busyRef.current) { t = setTimeout(tryAsk, 500); return }
       askDone.current = ask.n
-      void runTurnRef.current({ via: 'text', text: ask.text, asked: true })
+      // B8: the story's "Do it for me" sends the labelled sample photo with the line.
+      if (ask.photoSample) {
+        void samplePhoto().then(
+          (ph) => runTurnRef.current({ via: 'text', text: ask.text, asked: true, photo: ph }),
+          () => runTurnRef.current({ via: 'text', text: ask.text, asked: true, photo: null }),
+        )
+      } else void runTurnRef.current({ via: 'text', text: ask.text, asked: true })
     }
     tryAsk()
     return () => { if (t) clearTimeout(t) }
@@ -511,6 +575,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
                       <span className="vn-len">{it.voice.seconds !== undefined ? clock(it.voice.seconds) : (it.voice.name ?? 'Audio')}</span>
                     </div>
                   )}
+                  {it.photo && <PhotoInBubble photo={it.photo} />}
                   {it.voice?.pending && !it.text && <p className="heard pending">Turning your voice into words…</p>}
                   {it.text && <p className={it.voice ? 'heard' : undefined} lang={it.lang === 'hi' ? 'hi' : undefined}>{it.text}</p>}
                   {it.image && (
@@ -555,6 +620,12 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
                     <b>{KIND_NAME[p.kind]}</b>
                     <span className="pc-status">{STATUS_NAME[p.status]}</span>
                   </div>
+                  {p.verified !== undefined && (
+                    <p className={p.verified ? 'pc-ver ok' : 'pc-ver'}>
+                      {p.verified ? 'Verified' : 'Unconfirmed'}
+                      <span>{p.verified ? (p.verified_by?.includes('photo') ? ' by your live photo' : p.verified_by?.includes('reporters') ? ' by 2 or more people' : '') : ' until a photo or a second person confirms it'}</span>
+                    </p>
+                  )}
                   <p className="pc-place">{p.place_name}{p.area && p.area !== p.place_name ? `, ${p.area}` : ''}</p>
                   <p className="pc-sum">{p.summary}</p>
                   <p className="pc-count">
@@ -590,6 +661,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
           return (
             <div key={it.id} className={`note ${it.tone}`} role={it.tone === 'error' ? 'alert' : undefined}>
               {it.text}
+              {it.tone === 'points' && <span className="pts-sim">simulated</span>}
             </div>
           )
         })}
@@ -613,6 +685,35 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
               <span>{s.text}</span>
             </button>
           ))}
+        </div>
+      )}
+
+      {(hintOn || (allowPhoto && allowSample && !staged && !rec)) && (
+        <div className="hint-row">
+          {hintOn && placeHint && (
+            <span className="place-chip" role="status">
+              <Icon name="pin" size={15} />
+              <span>{placeHint.chip}</span>
+              <button type="button" onClick={() => setHintOff(placeHint.place_id)} aria-label="Remove the place"><Icon name="x" size={14} /></button>
+            </span>
+          )}
+          {allowPhoto && allowSample && !staged && !rec && !isTouchNow() && (
+            <button type="button" className="sample-chip" disabled={busy} onClick={() => void samplePhoto().then(setStaged, () => note('The sample photo could not be loaded.'))}>
+              <CameraGlyph size={15} />Sample photo
+            </button>
+          )}
+        </div>
+      )}
+
+      {staged && (
+        <div className="staged">
+          <img src={staged.thumb} alt={staged.sample ? 'The sample photo' : 'Your photo'} />
+          <span className="st-text">
+            <b>Your photo goes with your next message</b>
+            {staged.sample && <small>sample photo</small>}
+          </span>
+          <button type="button" className="st-send" disabled={busy} onClick={() => void runTurn({ via: 'photo' })}>Send it now</button>
+          <button type="button" className="st-x" onClick={() => setStaged(null)} aria-label="Remove the photo"><Icon name="x" size={16} /></button>
         </div>
       )}
 
@@ -640,6 +741,12 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
               aria-label="Share my location" title="Share my location">
               <Icon name="pin" />
             </button>
+            {allowPhoto && (
+              <button type="button" className="icon-btn" onClick={() => { unlockAudio(); setCamOpen(true) }} disabled={busy}
+                aria-label="Add a photo" title="Add a photo">
+                <CameraGlyph />
+              </button>
+            )}
             <div className="field">
               <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type what you see" aria-label="Your message"
                 enterKeyHint="send" autoComplete="off" maxLength={600} />
@@ -675,6 +782,10 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
         </div>
       </form>
 
+      {camOpen && (
+        <CameraSheet allowSample={allowSample} onClose={() => setCamOpen(false)} onPhoto={(ph) => { setStaged(ph); setCamOpen(false) }} />
+      )}
+
       {drawer && (
         <div className="drawer" role="dialog" aria-modal="true" aria-label="Under the hood">
           <button type="button" className="drawer-scrim" aria-label="Close" onClick={() => setDrawer(false)} />
@@ -695,6 +806,41 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+/** B8: the camera glyph (the shared icon set has none). */
+function CameraGlyph({ size = 22 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={CAMERA_D} />
+    </svg>
+  )
+}
+const isTouchNow = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+
+/** B8: the photo in the citizen's bubble with its badges: "taken live, hh:mm" from the server's receive time, "sample
+ *  photo" for the stand-in, "verified" once the check passes; or what the check found. */
+function PhotoInBubble({ photo }: { photo: ChatPhoto }) {
+  const state = photo.checking
+    ? 'Checking the photo…'
+    : photo.matches === 'yes'
+      ? photo.public === false ? 'Kept for officials only: people or a number plate are in view' : null
+      : photo.matches === 'no'
+        ? 'The photo check did not match it to the report'
+        : photo.matches === 'unsure'
+          ? 'The photo check could not confirm it'
+          : null
+  return (
+    <div className="bubble-photo">
+      {photo.thumb ? <img src={photo.thumb} alt={photo.sample ? 'The sample photo' : 'Your photo'} /> : <span className="bp-none">Photo</span>}
+      <p className="bp-badges">
+        {photo.at && <span className="bp-live">taken live, {hhmm(photo.at)}</span>}
+        {photo.sample && <span className="bp-tag">sample photo</span>}
+        {photo.matches === 'yes' && <span className="bp-tag ok">verified</span>}
+      </p>
+      {state && <p className={photo.checking ? 'bp-state wait' : 'bp-state'}>{state}</p>}
     </div>
   )
 }

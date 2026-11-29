@@ -2,6 +2,8 @@
 // (polled every 2 s while visible) by kind, merged counts, simulated pins hollow and labelled, a Rajwada-to-venue
 // fly-over, the QR code to the chat on a desktop and a Talk to Saathi button on a phone.
 // The map itself is <CityMap>, which the tour (/tour) embeds with its own room, pins and camera moves.
+// B8 (REPORT lane): every pin's card says verified or unconfirmed and opens the issue page (IssueSheet); `?issue=<pin>`
+// opens it directly. The story's map can open the issue on the pin tap itself (`issueOnTap`).
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
 import { Map as MlMap, Marker, NavigationControl, Popup, setWorkerUrl, type Offset } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
@@ -20,12 +22,13 @@ import {
 import { addHaze, duskStyle } from '../lib/duskMap'
 import { Icon, Mark, SourceNote } from '../components/bits'
 import { Qr } from '../components/Qr'
+import { IssueSheet } from '../components/issue/IssueSheet'
 
 setWorkerUrl(workerUrl)
 
 interface Entry { marker: Marker; el: HTMLDivElement; inner: HTMLDivElement; popup: Popup; sig: string; pin: PublicPin }
 
-const sigOf = (p: PublicPin) => [p.count, p.status, p.kind, p.summary, p.summary_hi, p.lat, p.lon, p.simulated, p.place_name].join('|')
+const sigOf = (p: PublicPin) => [p.count, p.status, p.kind, p.summary, p.summary_hi, p.lat, p.lon, p.simulated, p.place_name, p.verified, p.reporters].join('|')
 
 const CHECK = '<svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.3l2.2 2.2 4.8-5"/></svg>'
 const CLOCK = '<svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="4.3"/><path d="M6 3.6V6l1.7 1.1"/></svg>'
@@ -61,15 +64,17 @@ function storyPopupHtml(place: Place): string {
   </div>`
 }
 
-function popupHtml(p: PublicPin, story?: Place): string {
+function popupHtml(p: PublicPin, story?: Place, issue = false): string {
   return `<div class="pp" style="--k:${kindVar(p.kind)}">
     <p class="pp-kind"><span class="pp-sw"></span>${esc(KIND_NAME[p.kind])}<span class="pp-status s-${p.status}">${esc(STATUS_NAME[p.status])}</span></p>
     <p class="pp-sum">${esc(p.summary)}</p>
     ${p.summary_hi ? `<p class="pp-hi" lang="hi">${esc(p.summary_hi)}</p>` : ''}
     <p class="pp-place">${esc(p.place_name)}${p.area && p.area !== p.place_name ? `, ${esc(p.area)}` : ''}</p>
     <p class="pp-count"><b>${esc(peopleReported(p.count))}</b>${p.last_at ? `, latest ${esc(timeAgo(p.last_at))}` : ''}</p>
+    ${p.verified === undefined ? '' : `<p class="pp-ver${p.verified ? ' ok' : ''}">${p.verified ? `${CHECK} Verified` : 'Unconfirmed'}</p>`}
     ${p.simulated ? '<p class="pp-sim">Simulated: part of the seeded background, not a live report.</p>' : ''}
     ${story ? storyButton(story) : ''}
+    ${issue ? `<button type="button" class="pp-issue" data-issue="${esc(p.id)}">Open the issue</button>` : ''}
   </div>`
 }
 
@@ -153,15 +158,21 @@ export interface CityMapProps {
   /** The voice guide: landmarks for the places with a sourced story, and "Hear its story" in their popups and in the
    *  popups of pins at those places. Without it, no landmarks and no story buttons. */
   onStory?: (place: Place) => void
+  /** B8: the issue page behind a pin. With it, every pin's card has "Open the issue". */
+  onIssue?: (pin: PublicPin) => void
+  /** B8: the pin tap opens the issue at once instead of the card (the story's map). Read once, when the map starts. */
+  issueOnTap?: boolean
   ref?: Ref<CityMapHandle>
 }
 
 /** The map canvas, its pins and the fly-over caption. Renders into its parent, which must be positioned. */
 export function CityMap({
   room, focusPinId = null, openOnFocus = true, hiddenKinds, showPast = false, extraPins, load,
-  framePadding = PAGE_FRAME, focusPadding = PAGE_FOCUS, controls = true, absolutePadding = false, onData, onFlying, onStory, ref,
+  framePadding = PAGE_FRAME, focusPadding = PAGE_FOCUS, controls = true, absolutePadding = false, onData, onFlying, onStory, onIssue, issueOnTap = false, ref,
 }: CityMapProps) {
   const stories = Boolean(onStory)
+  const issues = Boolean(onIssue)
+  const tapIssue = useRef(issueOnTap && issues).current
   const focusId = focusPinId
   const boxRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MlMap | null>(null)
@@ -172,8 +183,8 @@ export function CityMap({
   const [polled, setPolled] = useState<PublicPin[] | null>(null)
   const [events, setEvents] = useState<CityEvent[]>([])
   const [caption, setCaption] = useState<{ en: string; hi: string; sub: string } | null>(null)
-  const cb = useRef({ load, onData, onFlying, framePadding, focusPadding, onStory })
-  cb.current = { load, onData, onFlying, framePadding, focusPadding, onStory }
+  const cb = useRef({ load, onData, onFlying, framePadding, focusPadding, onStory, onIssue })
+  cb.current = { load, onData, onFlying, framePadding, focusPadding, onStory, onIssue }
   const off = useMemo(() => hiddenKinds ?? new Set<Kind>(), [hiddenKinds])
 
   const setFlying = (on: boolean) => cb.current.onFlying?.(on)
@@ -294,7 +305,18 @@ export function CityMap({
     // "Hear its story" buttons live in popups, which MapLibre puts inside the map's container.
     const box = boxRef.current!
     const onClick = (e: MouseEvent) => {
-      const b = (e.target as Element | null)?.closest<HTMLElement>('[data-story]')
+      // B8: "Open the issue" in a pin's card, or (the story's map) the pin itself.
+      const target = e.target as Element | null
+      const ib = target?.closest<HTMLElement>('[data-issue]') ?? (tapIssue ? target?.closest<HTMLElement>('.pin-wrap[data-pin]') : null)
+      const issueId = ib?.dataset.issue ?? ib?.dataset.pin
+      const issuePin = issueId ? markers.current.get(issueId)?.pin : undefined
+      if (issuePin && cb.current.onIssue) {
+        e.preventDefault()
+        for (const x of markers.current.values()) if (x.popup.isOpen()) x.marker.togglePopup()
+        cb.current.onIssue(issuePin)
+        return
+      }
+      const b = target?.closest<HTMLElement>('[data-story]')
       const place = b?.dataset.story ? placeById(b.dataset.story) : undefined
       if (!place) return
       e.preventDefault()
@@ -360,18 +382,22 @@ export function CityMap({
       if (!e) {
         const el = document.createElement('div')
         el.className = 'pin-wrap'
+        el.dataset.pin = p.id
         const inner = document.createElement('div')
         el.appendChild(inner)
         paint(inner, p)
-        const popup = new Popup({ offset: popupOffset(0, 0, 18, liftOf(p)), closeButton: true, maxWidth: '300px', className: 'pin-popup' }).setHTML(popupHtml(p, stories ? storyAt(p) : undefined))
-        const marker = new Marker({ element: el, anchor: 'center' }).setLngLat([p.lon, p.lat]).setPopup(popup).addTo(map)
+        const popup = new Popup({ offset: popupOffset(0, 0, 18, liftOf(p)), closeButton: true, maxWidth: '300px', className: 'pin-popup' }).setHTML(popupHtml(p, stories ? storyAt(p) : undefined, issues))
+        const marker = new Marker({ element: el, anchor: 'center' }).setLngLat([p.lon, p.lat])
+        // On the story's map the tap opens the issue, so the card is not attached there.
+        if (!tapIssue) marker.setPopup(popup)
+        marker.addTo(map)
         e = { marker, el, inner, popup, sig, pin: p }
         markers.current.set(p.id, e)
         if (!firstSync.current) flash(inner, 'drop')
       } else if (e.sig !== sig) {
         const changed = e.pin.count !== p.count || e.pin.status !== p.status
         paint(e.inner, p)
-        e.popup.setHTML(popupHtml(p, stories ? storyAt(p) : undefined))
+        e.popup.setHTML(popupHtml(p, stories ? storyAt(p) : undefined, issues))
         e.marker.setLngLat([p.lon, p.lat])
         e.sig = sig
         e.pin = p
@@ -408,7 +434,7 @@ export function CityMap({
       }
     }
     spreadRef.current()
-  }, [pins, off, focusId, pastIds, showPast, openOnFocus, absolutePadding, stories])
+  }, [pins, off, focusId, pastIds, showPast, openOnFocus, absolutePadding, stories, issues, tapIssue])
 
   const flyover = async () => {
     const map = mapRef.current
@@ -488,6 +514,8 @@ export default function MapPage() {
   const { search } = useLocation()
   const focusId = search.get('pin')
   const mapApi = useRef<CityMapHandle>(null)
+  // B8: the issue page behind a pin (?issue=<pin id> opens it at once).
+  const [issueId, setIssueId] = useState<string | null>(() => search.get('issue'))
   const [pins, setPins] = useState<PublicPin[] | null>(null)
   const [events, setEvents] = useState<CityEvent[]>([])
   const [showPast, setShowPast] = useState(false)
@@ -537,6 +565,7 @@ export default function MapPage() {
     <div className="map-page">
       <CityMap
         ref={mapApi} room={room} focusPinId={focusId} hiddenKinds={off} showPast={showPast} onFlying={setFlying} onStory={hearStory}
+        onIssue={(p) => setIssueId(p.id)}
         onData={(d) => { setSource(d.source); setEvents(d.events); setPins(d.pins) }}
       />
 
@@ -608,6 +637,8 @@ export default function MapPage() {
         <Link className="btn ghost big tour-btn" href={tourPath}>See the story</Link>
         <Link className="btn primary big" href={chatPath}><Icon name="mic" size={20} />Talk to Saathi</Link>
       </div>
+
+      {issueId && <IssueSheet room={room} pinId={issueId} onClose={() => setIssueId(null)} />}
     </div>
   )
 }

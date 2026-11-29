@@ -1,5 +1,6 @@
 // The officials' view of a room: every pin with its reports, the room's events, and the queue's order (B2 item 1).
 import type { CityEvent, Pin, QueueResponse, Report, Urgency } from '../../shared/types.js'
+import { forOfficials } from '../merge.js'
 import { listPrefix } from '../sharedState.js'
 
 export interface RoomData {
@@ -40,9 +41,15 @@ export function pinReports(pin: Pin, reportById: Map<string, Report>): Report[] 
 const DAY_MS = 86_400_000
 const active = (p: Pin) => p.status === 'open' || p.status === 'assigned'
 
-/** Urgency high first, then the count, then the latest report. */
+/** Urgency high first, then verified before unconfirmed (B8: sorted lower, never deleted), then the count, then the
+ *  latest report. */
 export function byPriority(a: { pin: Pin; urgency: Urgency }, b: { pin: Pin; urgency: Urgency }): number {
-  return RANK[b.urgency] - RANK[a.urgency] || b.pin.count - a.pin.count || b.pin.last_at.localeCompare(a.pin.last_at)
+  return (
+    RANK[b.urgency] - RANK[a.urgency] ||
+    Number(!!b.pin.verified) - Number(!!a.pin.verified) ||
+    b.pin.count - a.pin.count ||
+    b.pin.last_at.localeCompare(a.pin.last_at)
+  )
 }
 
 /** The queue's order: live pins (a citizen reported them) before simulated ones, then by priority. */
@@ -73,6 +80,6 @@ export function buildQueue(room: string, d: RoomData, now = Date.now()): QueueRe
   const closed = rows.filter((r) => !active(r.pin)).sort(queueOrder)
   return {
     room,
-    pins: [...open, ...closed].map(({ pin, urgency }) => ({ ...pin, urgency, reports: aliasReporters(pinReports(pin, d.reportById)) })),
+    pins: [...open, ...closed].map(({ pin, urgency }) => ({ ...forOfficials(pin), urgency, reports: aliasReporters(pinReports(pin, d.reportById)) })),
   }
 }
