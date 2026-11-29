@@ -259,7 +259,7 @@ export function LearnFlow({ states, n }: { states: Record<'history' | 'issue' | 
   return (
     <figure className="sg-learn">
       <Flow nodes={nodes} label="The learning loop: history, your issue, tonight's risk, decisions, City Ops tasks" />
-      <p className="sg-note">The model is code, with no AI and no cost: it counts, it never guesses.</p>
+      <p className="sg-note">The model is code: no AI and no cost; it counts what happened.</p>
     </figure>
   )
 }
@@ -289,7 +289,7 @@ export function LearnedBars({ learned }: { learned: LearnedDelta }) {
         </span>
         <b className="sl-v">{a}%</b>
       </div>
-      <p className="sl-delta"><span className="sl-sw" aria-hidden="true" />{a === b ? 'No change yet' : `${a > b ? '+' : '−'}${hi - lo} points from this room’s reports`}</p>
+      <p className="sl-delta"><span className="sl-sw" aria-hidden="true" />{a === b ? 'No change yet' : `${a > b ? '+' : '−'}${hi - lo} percentage points from this room’s reports`}</p>
       {ttf && <p className="sl-ttf">Time to fix in {learned.area}: <b>{fmtH(learned.ttf_before_h!)}</b> before, <b>{fmtH(learned.ttf_after_h!)}</b> after{learned.ttf_after_h === learned.ttf_before_h ? ' (it moves once your issue is fixed)' : ''}</p>}
     </figure>
   )

@@ -51,10 +51,11 @@ function PhoneLoop({ live, points, onMission }: { live: boolean; points?: number
       <div className="s-loop-box">
         {/* A quiet still underneath: it shows until (or unless) the poster and the loop load. */}
         <div className="s-loop-still" aria-hidden="true"><G name="palace" size={56} stroke={1.3} /><span>Rajwada at night</span></div>
-        {poster && <img className="s-loop-poster" src="/3d/story-loop.jpg" alt="" onError={() => setPoster(false)} />}
+        {poster && <img className="s-loop-poster" src="/3d/story-loop.jpg" alt="" loading="lazy" onError={() => setPoster(false)} />}
+        {/* The loop downloads only once chapter 2 is in view (`live`); until then, nothing but the lazy poster. */}
         {live && video && (
           <video className="s-loop-video" src="/3d/story-loop.mp4" poster={poster ? '/3d/story-loop.jpg' : undefined}
-            autoPlay muted loop playsInline preload="metadata" aria-label="A short loop of the Rajwada scene: the auto arrives, the stall, the mission marker"
+            autoPlay muted loop playsInline preload="none" aria-label="A short loop of the Rajwada scene: the auto arrives, the stall, the mission marker"
             onError={() => setVideo(false)} />
         )}
         <span className="honest-tag over">Stylised 3D, not to scale</span>
