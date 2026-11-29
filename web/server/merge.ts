@@ -1,7 +1,11 @@
 // Merging is code, not AI (contract/README.md, Merge rules). A report joins an existing pin when the kind matches,
 // the pin is open or assigned in the same room, the report is within the kind's distance of the pin's spot, and within
 // the kind's time window of the pin's latest report. Otherwise it starts a new pin.
-import type { Kind, Pin, PublicPin, Report } from '../shared/types.js'
+//
+// B8: verified or unconfirmed is code too (contract/README.md, Story). A pin is verified when a report's live photo
+// matches, or 2 or more distinct people reported it, or the crew's verified photo closed it.
+import { categoryOf, type Kind, type Pin, type PublicPin, type Report, type VerifiedBy } from '../shared/types.js'
+import { hash32 } from './util.js'
 
 export interface MergeRule {
   distance_m: number
@@ -85,7 +89,40 @@ export function joinPin(pin: Pin, report: Pick<Report, 'id' | 'at' | 'simulated'
   }
 }
 
-/** What everyone sees on the public map: no reporters, raw text or photos. */
+// ---- B8: distinct reporters and verified (code) ----
+
+/** A pin as stored: the officials' Pin plus one short hash per distinct reporter (never a user id), so the count of
+ *  people is counted without reading every report. Server only: toPublic never copies it, the queue strips it. */
+export type StoredPin = Pin & { reporter_keys?: string[] }
+
+/** A reporter's key on a pin: a hash of the anonymous user id; each seeded report is its own simulated reporter. */
+export function reporterKey(user: string, reportId: string): string {
+  return !user || user === 'seed' ? `s${hash32(reportId).toString(36)}` : hash32(user).toString(36)
+}
+
+/** Distinct reporters needed for "verified by reporters". */
+export const VERIFY_REPORTERS = 2
+
+/** The pin marked verified by one more route (photo, reporters or crew); the first route sets verified_at. */
+export function markVerified<P extends Pin>(pin: P, by: VerifiedBy, at: string): P {
+  const list = pin.verified_by ?? []
+  if (pin.verified && list.includes(by)) return pin
+  return { ...pin, verified: true, verified_by: [...list, by], verified_at: pin.verified_at ?? at }
+}
+
+/** The pin after one more reporter (by key) is counted; 2 or more distinct reporters verify it. */
+export function addReporter(pin: StoredPin, key: string, at: string): StoredPin {
+  const keys = pin.reporter_keys ?? []
+  const next: StoredPin = keys.includes(key) ? { ...pin } : { ...pin, reporter_keys: [...keys, key] }
+  next.reporters = next.reporter_keys!.length
+  return next.reporters >= VERIFY_REPORTERS ? markVerified(next, 'reporters', at) : next
+}
+
+/** The count of people: distinct reporters when counted, else (pins stored before B8) the number of reports. */
+export const peopleOf = (p: StoredPin): number => p.reporters ?? p.reporter_keys?.length ?? p.count
+
+/** What everyone sees on the public map: no reporters, raw text or photos. B8 adds verified or unconfirmed, the count
+ *  of people, the display category and how many photos the issue page shows. */
 export function toPublic(p: Pin): PublicPin {
   const out: PublicPin = {
     id: p.id,
@@ -99,9 +136,21 @@ export function toPublic(p: Pin): PublicPin {
     last_at: p.last_at,
     status: p.status,
     simulated: p.simulated,
+    verified: !!p.verified,
+    reporters: peopleOf(p),
+    category: categoryOf(p.kind, p.signals ?? []),
+    public_photos: p.public_photos ?? 0,
   }
+  if (p.verified_by?.length) out.verified_by = p.verified_by
+  if (p.verified_at) out.verified_at = p.verified_at
   if (p.area) out.area = p.area
   if (p.summary_hi) out.summary_hi = p.summary_hi
   if (p.event_id) out.event_id = p.event_id
   return out
+}
+
+/** The officials' copy of a pin: everything but the reporter hashes. */
+export function forOfficials<P extends Pin>(p: P): P {
+  const { reporter_keys: _k, ...rest } = p as P & { reporter_keys?: string[] }
+  return rest as P
 }

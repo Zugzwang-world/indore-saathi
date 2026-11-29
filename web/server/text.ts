@@ -144,3 +144,16 @@ export function plainSummary(kind: Kind, place: string): string {
   }
   return place ? `${what[kind]} at ${place}` : what[kind]
 }
+
+/** B8: a photo sent with no words found the user's latest report (within 10 minutes) and joined it. */
+export function photoJoinedLine(lang: Lang, place: string): string {
+  if (lang === 'hi') return `फ़ोटो मिल गई। इसे ${place} वाली आपकी रिपोर्ट में जोड़ दिया है।`
+  if (lang === 'hinglish') return `Photo mil gayi. Ise ${place} wali aapki report mein jod diya hai.`
+  return `Got the photo. It is added to your report at ${place}.`
+}
+/** B8: a photo sent with no words and no recent report: it waits 10 minutes for the next one. */
+export function photoWaitLine(lang: Lang): string {
+  if (lang === 'hi') return 'फ़ोटो मिल गई। अब बताइए वहाँ क्या समस्या है, यह फ़ोटो आपकी रिपोर्ट के साथ जाएगी।'
+  if (lang === 'hinglish') return 'Photo mil gayi. Ab bataiye wahan kya samasya hai, yeh photo aapki report ke saath jayegi.'
+  return 'Got the photo. Now tell me what is wrong there, and it goes with your report.'
+}

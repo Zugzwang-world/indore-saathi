@@ -4,7 +4,7 @@
 // the same merge code as live turns (no AI calls), and mark every row simulated with channel 'seed'.
 import type { CityEvent, Pin, Report, ResetResponse } from '../shared/types.js'
 import { PLACE_BY_ID, SEEDS, type SeedReport } from './content.js'
-import { findMerge, joinPin } from './merge.js'
+import { addReporter, findMerge, joinPin, reporterKey } from './merge.js'
 import { jitter } from './places.js'
 import { deleteRoom, upsertMany } from './sharedState.js'
 import { plainSummary } from './text.js'
@@ -86,7 +86,8 @@ export function buildSeed(room: string, now = new Date()): { rows: { room: strin
     const m = findMerge(pins, { kind: s.kind, lat, lon, at: s.at, place_id: place?.id })
     let pin: Pin
     if (m) {
-      pin = joinPin(m.pin, report)
+      // B8: each seeded report is its own simulated reporter, so a seeded pin of 2 or more is verified by reporters.
+      pin = addReporter(joinPin(m.pin, report), reporterKey('seed', s.id), s.at)
       pins[pins.indexOf(m.pin)] = pin
     } else {
       pin = {
@@ -105,6 +106,7 @@ export function buildSeed(room: string, now = new Date()): { rows: { room: strin
         report_ids: [s.id],
         has_close_photo: false,
       }
+      pin = addReporter(pin, reporterKey('seed', s.id), s.at)
       if (place) {
         pin.place_id = place.id
         pin.area = place.area

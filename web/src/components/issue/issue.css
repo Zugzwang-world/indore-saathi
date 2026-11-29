@@ -1,0 +1,142 @@
+/* B8 (REPORT lane): the issue sheet and the chat's "Add a photo" sheet, in look A ("Dusk over Indore"; tokens in
+   styles.css). Verified is the place green; unconfirmed is a quiet ring, never an alarm. */
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- The issue sheet ---- */
+.issue-layer { position: fixed; inset: 0; z-index: 50; display: flex; justify-content: flex-end; }
+.issue-scrim { position: absolute; inset: 0; border: 0; background: var(--scrim, rgba(8, 4, 20, 0.5)); cursor: pointer; animation: is-fade var(--motion-fast) ease-out; }
+.issue-sheet {
+  --ok: var(--kind-place);
+  /* A column whose children never shrink: in a fixed-height grid the photo strip (a scroll container) collapsed to 0
+     once the content was taller than the screen. */
+  position: relative; display: flex; flex-direction: column; gap: 10px;
+  width: min(440px, 100%); height: 100%; overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px 20px 28px;
+  background: var(--surface); color: var(--fg); font-family: var(--font-text);
+  border-left: 1px solid var(--line); box-shadow: var(--shadow-card);
+  animation: is-in 260ms var(--motion-ease);
+}
+.issue-sheet > * { flex: none; }
+.issue-sheet.inline {
+  width: 100%; height: auto; max-height: none; overflow: visible;
+  border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: none; animation: none;
+}
+@media (max-width: 767px) {
+  .issue-layer { align-items: flex-end; }
+  .issue-layer > .issue-sheet {
+    width: 100%; height: auto; max-height: 88dvh;
+    border-left: 0; border-top: 1px solid var(--line); border-radius: 24px 24px 0 0;
+    padding: 14px 16px max(24px, env(safe-area-inset-bottom));
+    animation: is-up 260ms var(--motion-ease);
+  }
+}
+@keyframes is-in { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes is-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes is-fade { from { opacity: 0; } }
+
+.is-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.is-kind { display: inline-flex; align-items: center; gap: 8px; font: 800 14px/1.2 var(--font-text); color: var(--k, var(--fg)); min-width: 0; }
+.is-icon { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--k); color: var(--pin-ink); flex: none; }
+.is-icon.sim { background: transparent; color: var(--k); box-shadow: inset 0 0 0 2px var(--ring); }
+.is-status { padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 10%, transparent); font: 700 12.5px/1.2 var(--font-text); white-space: nowrap; }
+.is-status.s-closed { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+/* Its own close button: the chat's .icon-btn is not loaded on /map. */
+.is-close {
+  margin-left: auto; flex: none; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: none; color: var(--fg); cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease);
+}
+.is-close:hover { background: color-mix(in srgb, var(--fg) 10%, transparent); }
+.is-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.is-wait, .is-err { color: var(--muted); font-size: 15px; }
+.is-err { color: var(--danger); }
+
+.is-sum { font: 800 22px/1.25 var(--font-display); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.is-hi { font: 500 15.5px/1.45 var(--font-hi); color: var(--muted); margin-top: -4px; }
+.is-place { font: 700 15px/1.3 var(--font-text); color: var(--accent2); }
+
+.is-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 2px; }
+.is-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px 4px 8px; border-radius: 99px; font: 800 13.5px/1.2 var(--font-text); }
+.is-badge.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 40%, transparent); }
+.is-badge.unk { background: color-mix(in srgb, var(--ring) 12%, transparent); color: var(--muted); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ring) 36%, transparent); }
+.is-fact { font: 600 14px/1.3 var(--font-text); color: var(--muted); }
+.is-fact b { color: var(--fg); font-weight: 900; font-variant-numeric: tabular-nums; }
+.is-fact.dim { font-size: 13px; }
+.is-fact.sim { padding: 2px 8px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--ring); font-size: 12px; }
+.is-why { font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+
+.is-photos { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0 6px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.is-photo { flex: none; width: 168px; margin: 0; scroll-snap-align: start; display: grid; gap: 5px; }
+.is-ph-btn { position: relative; display: block; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--bg); cursor: zoom-in; }
+.is-ph-btn img { display: block; width: 168px; height: 124px; object-fit: cover; }
+.is-photo.fixed .is-ph-btn { box-shadow: 0 0 0 2px var(--ok); }
+.is-ph-flag { position: absolute; left: 8px; top: 8px; padding: 2px 9px; border-radius: 99px; background: var(--ok); color: var(--pin-ink); font: 900 12px/1.4 var(--font-text); }
+.is-photo figcaption { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.is-ph-badge { display: inline-flex; align-items: center; gap: 4px; font: 700 12.5px/1.3 var(--font-text); color: var(--fg); }
+.is-ph-badge svg { color: var(--ok); }
+.is-ph-sample { padding: 1px 7px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--ring); font: 700 11px/1.4 var(--font-text); color: var(--muted); }
+
+.is-time { list-style: none; display: grid; gap: 0; margin: 4px 0 0; padding: 0; }
+.is-time li { position: relative; display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: start; padding: 6px 0 10px; }
+.is-time li:not(:last-child)::before { content: ''; position: absolute; left: 12px; top: 30px; bottom: -4px; width: 2px; background: var(--line); }
+.is-time li.done:not(:last-child)::before { background: color-mix(in srgb, var(--ok) 55%, transparent); }
+.is-dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--line-strong); color: var(--pin-ink); }
+.is-time li.done .is-dot { background: var(--ok); box-shadow: none; }
+.is-st { display: grid; gap: 1px; min-width: 0; }
+.is-st b { font: 800 15px/1.3 var(--font-text); }
+.is-time li.todo .is-st b { color: var(--muted); font-weight: 700; }
+.is-st small { font: 500 13px/1.35 var(--font-text); color: var(--muted); overflow-wrap: anywhere; }
+.is-time time { font: 700 13px/1.6 var(--font-text); color: var(--muted); font-variant-numeric: tabular-nums; }
+.is-foot { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+
+/* The chat on the issue (drop order 6). */
+.is-chat { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.is-chat h3 { font: 800 16px/1.3 var(--font-display); }
+.is-chat-empty, .is-chat-note, .is-chat-locked { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.is-chat-locked { padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); font-weight: 700; }
+.is-chat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.is-chat-list li { display: grid; gap: 2px; padding: 8px 11px; border-radius: 14px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.is-chat-list li.from-official { background: var(--off-soft); box-shadow: inset 3px 0 0 var(--off); }
+.is-chat-who { display: flex; gap: 8px; align-items: baseline; font: 800 12px/1.3 var(--font-text); color: var(--muted); }
+.is-chat-list li.from-official .is-chat-who { color: var(--off); }
+.is-chat-who time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.is-chat-text { font: 500 14.5px/1.45 var(--font-text); overflow-wrap: anywhere; }
+.is-chat-form { display: flex; gap: 8px; min-width: 0; }
+.is-chat-form input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--field); color: var(--fg); font: 600 15px/1 var(--font-text);
+}
+.is-chat-form input:focus { outline: none; border-color: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.is-chat-form .btn { flex: none; min-height: 44px; padding: 0 18px; }
+
+.is-big { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; }
+.is-big-scrim { position: absolute; inset: 0; border: 0; background: rgba(6, 3, 16, 0.86); cursor: zoom-out; }
+.is-big figure { position: relative; display: grid; gap: 8px; max-width: min(960px, 100%); margin: 0; pointer-events: none; }
+.is-big img { display: block; max-width: 100%; max-height: 80dvh; border-radius: 16px; object-fit: contain; }
+.is-big figcaption { text-align: center; font: 700 14px/1.3 var(--font-text); color: var(--fg); }
+
+/* ---- "Add a photo" in the chat ---- */
+.cam { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; justify-content: flex-end; }
+.cam-scrim { position: absolute; inset: 0; border: 0; background: var(--scrim, rgba(8, 4, 20, 0.55)); cursor: pointer; animation: is-fade var(--motion-fast) ease-out; }
+.cam-sheet {
+  position: relative; max-height: 92%; overflow-y: auto; display: grid; gap: 10px;
+  padding: 14px 16px max(18px, env(safe-area-inset-bottom));
+  background: var(--surface); border-top: 1px solid var(--line); border-radius: 24px 24px 0 0;
+  animation: is-up 260ms var(--motion-ease);
+}
+.cam-head { display: flex; align-items: center; justify-content: space-between; }
+.cam-head b { font: 800 18px/1.2 var(--font-display); }
+.cam-sub { font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.cam-view { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--bg); }
+.cam-view video { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity var(--motion-fast); }
+.cam-view.on video { opacity: 1; }
+.cam-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: 700 14px/1.3 var(--font-text); }
+.cam-sample { display: grid; gap: 6px; margin: 0; }
+.cam-sample img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; display: block; }
+.cam-sample figcaption { font: 700 12.5px/1.3 var(--font-text); color: var(--muted); }
+.cam-err { font: 600 13.5px/1.45 var(--font-text); color: var(--danger); }
+.cam-acts { display: grid; gap: 8px; }
+.cam-acts .btn { min-height: 48px; width: 100%; }
+.cam-shoot { font-size: 17px; }
+.cam-samplelink { justify-self: center; background: none; border: 0; padding: 6px; font: 700 14px/1.2 var(--font-text); color: var(--link); cursor: pointer; }
