@@ -10,6 +10,7 @@
     uv run model/run.py decisions --template    the same file from plain templates (no spend)
     uv run model/run.py numbers        MODEL_* and REPLAY_* keys into web/content/numbers.json
     uv run model/run.py check          the Python number check against the real check.ts, and the tree parity
+    uv run model/run.py seeds          the same validation on other simulated worlds (seeds 1 to 6): is the result robust?
     uv run model/run.py sim            only the simulated history (summary)
 
 SIMULATED. It proves the method, not the city's numbers. Never "trained on citizens' data".
@@ -111,6 +112,43 @@ def stage_check() -> None:
     b = json.loads((EXPORT / "bundle.json").read_text())
     pj = json.loads((EXPORT / "parity.json").read_text())
     print("worst relative parity error", f"{X.check_parity(b, pj):.2e}", "(must be under 1e-6)")
+    st = json.loads((EXPORT / "state.json").read_text())
+    viol, checks = X.monotone_violations(b, st)
+    print(f"monotone check: {viol} violations in {checks} checks (must be 0)")
+    if viol:
+        sys.exit(1)
+
+
+def stage_seeds() -> None:
+    """The headline checks on six other simulated worlds. Not part of the export; it answers "is the result luck?".
+    The released data is always seed 2036 (nothing here picks a seed)."""
+    import evaluate as E
+    import replay as R
+    from sim import simulate
+    rows = []
+    for seed in range(1, 7):
+        sim = simulate(seed)
+        C = E.counts_tensor(sim)
+        per, bg = R.window_issues(sim)
+        fc = R.run_policy(sim, C, None, per, bg)
+        row = {"seed": seed, "reports": sim["n_reports"]}
+        for c in (1, 30, 90):
+            r = E.run_checkpoint(sim, C, c, {})
+            bb = r["pooled_base"]
+            best_dev = min(v["poisson_dev"] for v in bb.values())
+            ch = R.run_policy(sim, C, r["pred"], per, bg)
+            row[str(c)] = {"hits": r["pooled"]["hits"], "best_baseline_hits": max(v["hits"] for v in bb.values()),
+                           "mae_skill": round(r["skill"], 1), "dev_skill": round(100 * (1 - r["pooled"]["poisson_dev"] / best_dev), 1),
+                           "ttf": [round(r["ttf"]["mae"], 2), round(r["ttf"]["baseline_mae"], 2)],
+                           "chief_ttf": round(ch["avg_ttf_h"], 2), "fcfs_ttf": round(fc["avg_ttf_h"], 2),
+                           "missed": [ch["hotspots_missed"], fc["hotspots_missed"]]}
+        rows.append(row)
+        print(json.dumps(row), flush=True)
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / "seeds.json").write_text(json.dumps(rows, indent=1))
+    for c in ("1", "30", "90"):
+        wins = sum(1 for r_ in rows if r_[c]["hits"] > r_[c]["best_baseline_hits"])
+        print(f"day {c}: the model out-hits the best baseline in {wins} of {len(rows)} worlds")
 
 
 def main() -> None:
@@ -125,6 +163,8 @@ def main() -> None:
         print(len(out), "MODEL_*/REPLAY_* keys written")
     elif cmd == "check":
         stage_check()
+    elif cmd == "seeds":
+        stage_seeds()
     elif cmd == "sim":
         from sim import simulate
         s = simulate()

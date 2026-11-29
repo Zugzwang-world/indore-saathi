@@ -505,11 +505,14 @@ def simulate(seed: int = SEED) -> dict:
                 if i["agent"] == "streetlights":
                     light_here[i["place"]] += 1
             light_near = NEIGH06.astype(float) @ light_here
+            if s == 0:  # an outage open at the start of the day keeps a lane dark all day (what the day-level feature sees)
+                day_light_here, day_light_near = light_here.copy(), light_near.copy()
 
             # 1. new incidents
             incidents = []
             for a, ag in enumerate(AGENTS):
-                mu = (base[a, :, s] * multipliers(ag, d, s, cal, light_here, light_near) * math.exp(level[a, d])
+                lh, ln = (day_light_here, day_light_near) if ag == "women_safety" else (light_here, light_near)
+                mu = (base[a, :, s] * multipliers(ag, d, s, cal, lh, ln) * math.exp(level[a, d])
                       * ep[a, d] * DOW[ag][int(cal["dow"][d])])
                 mu = mu * np.exp(rng.normal(0, 0.2, P) - 0.02)  # cell-day overdispersion
                 mu_store[a, d, :, s] = mu

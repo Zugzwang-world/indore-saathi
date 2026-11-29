@@ -50,6 +50,19 @@ class Fitted:
         return sorted(out, key=lambda x: -x[1])
 
 
+# Domain constraint (the B9 lead's spec change, 30 Nov 2026): more recent reports and more open issues never mean less
+# demand. Set before training, never tuned on the test window; 0 for every other feature.
+MONOTONE_UP = ["c1", "c7", "c14", "c28", "c7_place", "neigh_c7", "backlog", "lights_out"]
+# L2 on the leaf values. With the monotone constraints alone one event_ops cell was forecast at 719 reports in the rolling
+# backtest (the festival, crowd and event flags each add the same learned boost). 5 was chosen on the INNER validation of the
+# day-90 window (train days 62 to 137, validate 138 to 151; 0, 1 and 5 compared), never on the 28 test days.
+LAMBDA_L2 = 5.0
+
+
+def monotone_constraints(features: list[str]) -> list[int]:
+    return [1 if f in MONOTONE_UP else 0 for f in features]
+
+
 def fit_demand(X: np.ndarray, y: np.ndarray, n_days: int, seed: int = SEED, features: list[str] | None = None) -> Fitted:
     """X, y: rows ordered by day (all places x slots of day 0, then day 1, ...). `n_days`: days in the window."""
     features = features or DEMAND_ALL
@@ -57,7 +70,8 @@ def fit_demand(X: np.ndarray, y: np.ndarray, n_days: int, seed: int = SEED, feat
         return Fitted(None, "poisson", const_raw=math.log(1e-4), n_rows=len(y), features=features)
     per_day = len(y) // n_days
     p = dict(objective="poisson", num_leaves=15, learning_rate=0.05, feature_fraction=0.9,
-             min_data_in_leaf=5 if n_days <= 7 else 20, **_base_params(seed))
+             min_data_in_leaf=5 if n_days <= 7 else 20, monotone_constraints=monotone_constraints(features),
+             monotone_constraints_method="advanced", lambda_l2=LAMBDA_L2, **_base_params(seed))
     if n_days >= 30:
         cut = (n_days - 14) * per_day
         dtr = lgb.Dataset(X[:cut], y[:cut], feature_name=features, free_raw_data=False)
@@ -141,15 +155,22 @@ def to_gbm(model_id: str, fitted: Fitted) -> dict:
 
 
 def eval_gbm(g: dict, X: np.ndarray) -> np.ndarray:
-    """The TypeScript evaluator's logic, in numpy: raw = base + the sum of leaves; used for the parity file."""
-    out = np.full(len(X), g["base"], dtype=np.float64)
+    """The TypeScript evaluator's logic, in numpy: raw = base + the sum of leaves (at node i, if f[i] < 0 it is a leaf with
+    value v[i]; else go to l[i] when x[f[i]] <= t[i], otherwise r[i]); used for the parity file and the monotone check."""
+    n = len(X)
+    out = np.full(n, g["base"], dtype=np.float64)
+    rows = np.arange(n)
     for tr in g["trees"]:
-        f, t, l, r, v = tr["f"], tr["t"], tr["l"], tr["r"], tr["v"]
-        for k in range(len(X)):
-            i = 0
-            while f[i] >= 0:
-                i = l[i] if X[k, f[i]] <= t[i] else r[i]
-            out[k] += v[i]
+        f, t, l, r, v = (np.asarray(tr[k]) for k in ("f", "t", "l", "r", "v"))
+        idx = np.zeros(n, dtype=np.int64)
+        while True:
+            fi = f[idx]
+            internal = fi >= 0
+            if not internal.any():
+                break
+            go_left = X[rows, np.where(internal, fi, 0)] <= t[idx]
+            idx = np.where(internal, np.where(go_left, l[idx], r[idx]), idx)
+        out += v[idx]
     return out
 
 

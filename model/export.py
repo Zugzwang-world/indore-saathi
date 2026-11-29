@@ -125,6 +125,36 @@ def check_parity(bundle_json: dict, parity_json: dict) -> float:
     return worst
 
 
+MONOTONE_CHECKED = ["c1", "c7", "c14", "c28", "c7_place"]
+
+
+def monotone_violations(bundle_json: dict, state_json: dict) -> tuple[int, int]:
+    """For each agent, the live bundle's prediction at every state row must not fall when c1, c7, c14, c28 or c7_place each
+    rise by 1 (the lead's monotone constraint). Returns (violations, checks)."""
+    by_id = {m["id"]: m for m in bundle_json["models"]}
+    names = state_json["demand_features"]
+    viol = checks = 0
+    for ag in AGENTS:
+        g = by_id[f"demand:{ag}"]
+        X = np.array([r["x"] for r in state_json["rows"] if r["agent"] == ag], dtype=np.float64)
+        base = transform(g["objective"], eval_gbm(g, X))
+        for f in MONOTONE_CHECKED:
+            X2 = X.copy()
+            X2[:, names.index(f)] += 1
+            after = transform(g["objective"], eval_gbm(g, X2))
+            viol += int((after < base - 1e-12).sum())
+            checks += len(X)
+        # what "Updated from your issue" does: the five counts rise together, by 1, 2 and 4 reports
+        for k in (1, 2, 4):
+            X2 = X.copy()
+            for f in MONOTONE_CHECKED:
+                X2[:, names.index(f)] += k
+            after = transform(g["objective"], eval_gbm(g, X2))
+            viol += int((after < base - 1e-12).sum())
+            checks += len(X)
+    return viol, checks
+
+
 def curve_point(c: int, res: dict, launch_to: int = TEST_START - 1) -> dict:
     return {"checkpoint": c, "train": {"from": iso(res["launch"]), "to": iso(launch_to), "days": c},
             "test": {"from": iso(TEST_START), "to": iso(N_DAYS - 1), "days": TEST_DAYS},
@@ -206,8 +236,13 @@ def write_all(sim, curve, backtest, replay, doubt, live, X0) -> dict:
     b = bundle(live)
     pj = parity(sim, X0, live)
     worst = check_parity(b, pj)
+    st = state(sim, X0, live)
+    viol, checks = monotone_violations(b, st)
+    print(f"monotone check: {viol} violations in {checks} checks (every state row: c1, c7, c14, c28, c7_place each +1, and all five together +1, +2, +4)", flush=True)
+    if viol:
+        raise SystemExit("the exported demand models are not monotone in the recent counts")
     jdump(b, EXPORT / "bundle.json")
-    jdump(state(sim, X0, live), EXPORT / "state.json")
+    jdump(st, EXPORT / "state.json")
     jdump(eval_json(sim, curve, backtest, replay, doubt), EXPORT / "eval.json", indent=1)
     jdump(cards_json(sim, curve, live), EXPORT / "cards.json", indent=1)
     jdump(pj, EXPORT / "parity.json")
