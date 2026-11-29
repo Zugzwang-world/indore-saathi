@@ -6,6 +6,7 @@ import type { MissionDetail } from '../../../shared/types'
 import { OFFER_UNLOCK_POINTS, STORY_PLACE_ID, STORY_PLACE_LABEL } from '../../../shared/types'
 import { StallCard } from './Stall'
 import { G } from './glyphs'
+import { PanelBoundary } from './PanelBoundary'
 
 const RajwadaScene = lazy(() => import('../../explore/RajwadaScene'))
 
@@ -21,9 +22,11 @@ export function ExplorePanel({ phone, live, points, onMission }: { phone: boolea
     <div className="s-scene">
       <div className="s-scene-box">
         {live ? (
-          <Suspense fallback={<SceneWait />}>
-            <RajwadaScene embedded onMission={onMission} offerUnlocked={points !== undefined && points >= OFFER_UNLOCK_POINTS} />
-          </Suspense>
+          <PanelBoundary name="scene">
+            <Suspense fallback={<SceneWait />}>
+              <RajwadaScene embedded onMission={onMission} offerUnlocked={points !== undefined && points >= OFFER_UNLOCK_POINTS} />
+            </Suspense>
+          </PanelBoundary>
         ) : <SceneWait />}
       </div>
       <div className="s-scene-bar">

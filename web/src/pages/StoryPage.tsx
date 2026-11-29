@@ -25,6 +25,7 @@ import { Rail } from '../components/story/Rail'
 import { CityFlow, Facts, FourToOne, HoodLoop, LearnFlow, RajwadaPlan, ReportPath, TodayVsSaathi, type NodeState, type PathLive } from '../components/story/graphics'
 import { ExplorePanel, startMission } from '../components/story/Explore'
 import { G } from '../components/story/glyphs'
+import { PanelBoundary } from '../components/story/PanelBoundary'
 import { Icon } from '../components/bits'
 import type { Step4 } from '../components/tour/Ops'
 import type { CityView } from '../components/story/CityPanel'
@@ -688,10 +689,10 @@ export default function StoryPage() {
             <>
               {phone && <ReportStatus pin={ourPin} photo={st.report?.photo} onOpen={() => { mount(3); setChatOpen(true) }} />}
               {(near.has(3) || chatOpen) && setup !== 'busy' ? (
-                <Suspense fallback={phone ? null : wait('tall')}>
+                <PanelBoundary name="report"><Suspense fallback={phone ? null : wait('tall')}>
                   <ReportPanel room={room} user={user} chatKey={`${room}:${user}:${gen}:${chatGen}`} ask={ask} send={sendTurn}
                     onTurnEvent={onTurnEvent} onPinLink={() => { setChatOpen(false); go(4) }} sheet={phone} open={chatOpen} onClose={() => setChatOpen(false)} />
-                </Suspense>
+                </Suspense></PanelBoundary>
               ) : !phone && wait('tall')}
             </>
           } />
@@ -704,29 +705,29 @@ export default function StoryPage() {
             </button>
           )}
           panel={locked(4) ? lockCard() : near.has(4) ? (
-            <Suspense fallback={wait('map')}>
+            <PanelBoundary name="together"><Suspense fallback={wait('map')}>
               <TogetherPanel room={room} pins={mapPins} ourPin={ourPin} notes={st.watch?.notes} issueOpen={issueOpen} onIssue={setIssueOpen}
                 points={points?.data ? { ...points.data, points: shownPoints ?? points.data.points } : undefined} pointsSource={points?.source} />
-            </Suspense>
+            </Suspense></PanelBoundary>
           ) : wait('map')} />
 
         {/* ---- 5 The city acts ---- */}
         <Chapter n={5} graphic={<CityFlow states={cityStates} />} note={noteLine(5)}
           actions={<>{doBtn(5)}{phone && !locked(5) && <button type="button" className="btn ghost" onClick={() => setOpsOpen(true)}><Icon name="layers" size={17} />Open City Ops</button>}</>}
           panel={locked(5) ? lockCard() : near.has(5) ? (
-            <Suspense fallback={wait('tall')}>
+            <PanelBoundary name="city"><Suspense fallback={wait('tall')}>
               <CityPanel room={room} gen={gen} view={cityView} onView={setCityView} onState={onOps} steps={steps5} fixed={fixedMsg}
                 points={shownPoints} suggest={crewSuggest} sheet={phone} open={opsOpen} onClose={() => setOpsOpen(false)} />
-            </Suspense>
+            </Suspense></PanelBoundary>
           ) : wait('tall')} />
 
         {/* ---- 6 The city learns, then under the hood ---- */}
         <Chapter n={6} graphic={<LearnFlow states={learnStates} n={{ decisions: fc?.decisions.length, approved: decidedN }} />} note={noteLine(6)}
           actions={doBtn(6, 'Approve one for me')}
           panel={near.has(6) ? (
-            <Suspense fallback={wait('tall')}>
+            <PanelBoundary name="learn"><Suspense fallback={wait('tall')}>
               <LearnPanel room={room} forecast={fc} source={forecast?.source} ourPin={ourPin} onApproved={onApproved} error={fcError} />
-            </Suspense>
+            </Suspense></PanelBoundary>
           ) : wait('tall')}
           after={
             <section className="s-hood" aria-labelledby="hood-h">
