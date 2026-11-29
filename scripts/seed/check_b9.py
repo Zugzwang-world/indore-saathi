@@ -299,6 +299,15 @@ def check_guide() -> None:
                 fail(f"guide question {qid}: fact_id {fid} is not a fact")
         if POINTS.search(q.get("answer_en", "")) or POINTS.search(q.get("answer_hi", "")):
             fail(f"guide question {qid}: mentions points or coins")
+        # Grounding: every number in a facts answer (years, prices, times, distances) appears in a cited fact, in the same form.
+        if q.get("from") == "facts":
+            cited = " ".join(facts[i]["text_en"] for i in q.get("fact_ids", []) if i in facts)
+            for num in re.findall(r"\d[\d,]*", q.get("answer_en", "")):
+                if num not in cited:
+                    fail(f"guide question {qid}: the number {num} is not in its cited facts")
+            for num in re.findall(r"\d+", q.get("answer_hi", "")):
+                if num not in cited:
+                    fail(f"guide question {qid}: the Hindi number {num} is not in its cited facts")
     ev = g.get("events", [])
     if not ev:
         fail("guide.json: tonight's events missing")
