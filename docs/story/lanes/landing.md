@@ -4,7 +4,7 @@ Branch `b9-landing`, built from `docs/briefs/B9-final-build.md` (chapter 1, "the
 
 ## Decisions
 
-1. **The top fifth** is one band: "Indore Saathi" (h1) with इंदौर साथी beside it (outside the h1), the line "Indore's AI companion for visitors, citizens and the city", Start, Do it all for me, Start over, and the QR (the same sandbox room, as B8). On a desktop it ends at about 140 px of 900; on a phone (390x844) at about 150 px, with the buttons moved under the pitch so the band keeps only the name, the line and the QR. Why: the brief's top fifth holds the header, its line and the QR; the two buttons still have to be reachable at once.
+1. **The top fifth** is one band: "Indore Saathi" (h1) with इंदौर साथी beside it (outside the h1), the line "Indore's AI companion for visitors, citizens and the city", Start, Do it all for me, Start over, and the QR (the same sandbox room, as B8). On a desktop it ends at 130 px of 900; on a phone (390x844) at 143 px, with the buttons moved under the pitch so the band keeps only the name, the line and the QR. Why: the brief's top fifth holds the header, its line and the QR; the two buttons still have to be reachable at once.
 2. **The QR shows on a phone too** (64 px, "Share it"), where B8 hid it: F1 lists it in the top fifth at both sizes, and on a phone it shares the site to another phone.
 3. **The pitch is one player with one clock:** the hook is HTML and CSS (crisp text at any size, no download), 7 + 7 + 6 s; then the reel video follows its own `currentTime`. It plays only while 40% of it is on screen and the tab is visible, loops after an end card (8 s), and a tap on the stage turns sound on first, then pauses and plays. Why: one source of time for captions, voice and progress.
 4. **Nothing of the pitch is in the first paint:** `Landing.tsx` (eager) draws the band and the pitch's frame at its final size; `Pitch.tsx` loads on `requestIdleCallback` (timeout 0.9 s); the reel's `<video>` mounts 2.5 s into the hook (`preload="auto"`), its poster with it. The frame's size is set in the eager CSS, so the pitch never moves the page.
@@ -29,6 +29,27 @@ Branch `b9-landing`, built from `docs/briefs/B9-final-build.md` (chapter 1, "the
 
 - None. (The reel's voice cache and takes are under `out/`, gitignored.)
 
-## Done / Not done
+## For the lead at merge
 
-(filled in at hand-back)
+- **One conflict with `b9-citizen`** (a trial `git merge-tree`, 30 Nov), in StoryPage.tsx's lazy imports: keep CITIZEN's `StepTrail` and `togetherLib` lines and drop the `const Qr = lazy(...)` line (the QR moved into `landing/Landing.tsx`). `b9-ops` and `b9-learn` merge cleanly.
+- `graphics.tsx`'s `TodayVsSaathi` and `Facts`, `lib/story.ts`'s `FACTS` and `ONE_LINE`, and their CSS (`.sg-versus`, `.sg-facts`, `.sv-*` in story.css) are no longer used by the page; left for the lead's dead-code pass. Chapter 1's own old CSS (`.s-hero`, `.s-brand`, `.s-qr` and the rest) is removed.
+- **Making the final reel** once every lane has merged, from the `story` preview (about 4 minutes; one live "Do it all for me", about 0.2 USD of the preview's Anthropic budget; the narration's lines are cached, so only changed captions are voiced):
+  `scripts/reel/run.sh https://indore-saathi-git-story-hrizzup.vercel.app`
+  then look at `web/public/reel/` (reel.mp4 under 8 MB, poster.jpg, stills/, reel.json) and commit it. `run.sh URL --no-video` writes the montage-only state; `node scripts/reel/make.mjs --take out/reel/<stamp> --pub <dir> --keep` re-cuts a take without touching the site.
+
+## Done / Not done (gate F, on the lane preview, 30 Nov ~02:45 IST, commit 31a5819)
+
+Checked with Playwright through the OIDC route at 1440x900 and 390x844, fresh `t-*` rooms; screenshots in `/Users/hrishikesh/code/indore-saathi/out/b9/landing/gate/`.
+
+- **F1, done at both sizes.** The header "Indore Saathi", its line and the QR end at 130 px of 900 (desktop) and 143 px of 844 (phone), inside the top fifth. The four removed lines are absent from the page text. The pitch plays on its own, muted, with captions: the portal redrawn (DATA's label "A generic city portal, redrawn in our own words"), the bot's menu flow (numbered stops: Choose an option, Municipal complaint or suggestion, Please share your location, Now type your complaint, Your complaint has been noted), the bold line set large ("Explore a city that listens, acts and learns" / "in a cool way."), then the reel (chapter 2's 3D footage at 6 s, playing, muted, "Recorded from the live site", the caption "Walk Rajwada in 3D. Ask it anything."). One tap turns sound on: the video unmutes, the button reads "Synthetic voice"; during the hook the tap starts the hook's narration at the pitch's point (3.5 s in). On the phone the reel plays inline, cropped to each chapter's live panel. The montage fallback was checked locally with the video blocked (stills, captions, "Stills from the live site").
+- **F8, done for the landing.** No sideways scroll at 1440 or 390 with the page at each of chapters 1 to 6 (today's chapters). First paint of `/`, median of 5 cold loads each, against B8's story preview: desktop FCP 304 against 300 ms, LCP 628 against 612 ms; phone FCP 284 against 320 ms, LCP 644 against 708 ms (an earlier run: 320/344 and 300/316). The Pitch chunk starts after first paint (desktop at 1.5 s, phone 0.6 s), reel.mp4 at 3.5 to 4.3 s, nothing of the 3D at first open.
+- **The rail line, done.** The recorder's marks of one live "Do it all for me" (`out/reel/test2/marks.json`): the rail shows 1 and 2 done from its first second and 1 to 6 at the end.
+- **F7's run-sheet, done.** `/presenter` step 5 lists the six chapters with what each now shows (no typed numbers); its links open `/?room=demo&chapter=N`.
+- **The reel and its pipeline, done.** Made from this preview with today's chapters: 41.1 s, 1280x720 30 fps H.264 High, 4.1 MB, AAC narration, poster, five stills. Reduced motion: the pitch advances with fades only, no page errors.
+- **Not done:** the reel shows chapters 2 to 6 as they are on this branch today (B8's): it must be re-made from the `story` preview after the other lanes merge (above). Chapter 2's footage carries the scene's own HUD; the 3D box is letterboxed in the 16:9 reel. The per-chapter fallback takes were run once (chapters 3 and 5 filmed; chapter 4's Watch button needed the label-based wait added after that run, not re-run to save budget).
+
+## Spend
+
+- **TTS ledger (ElevenLabs):** about 0.05 USD (13 narration lines, `eleven_v4`; the ledger went from about 0.77 to 0.845 with other lanes' lines in between).
+- **Preview ledger (Anthropic):** three live runs on this preview (two "Do it all for me", one per-chapter run), about 0.2 USD each by B8's measure, so about 0.6 USD; the shared preview ledger read 0.75 USD today after the first two. Playwright checks of the landing make no AI calls.
+- fal: none.
