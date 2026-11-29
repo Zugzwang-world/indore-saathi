@@ -2,7 +2,7 @@
 // the last keep-alive), then the steps in order, each with its button or links: reset the demo room, the room
 // WhatsApp reports land in, the auto crew (B7, simulated), the QR code full screen, the tour or the scripted path, and
 // the fallback video's path. B8: step 5 opens the story at `/` in the demo room, with a link per chapter; step 6 is the
-// scripted path through the tools if the story misbehaves. Under them, the last 20 WhatsApp outbox entries (hidden while /api/wa-outbox does not exist).
+// scripted path through the tools if the story misbehaves. B9: step 5's run-sheet follows the final build's chapters. Under them, the last 20 WhatsApp outbox entries (hidden while /api/wa-outbox does not exist).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './presenter.css'
 import type { HealthResponse, OutboxResponse, ResetResponse, WaOutboxEntry } from '../../shared/types'
@@ -14,13 +14,15 @@ import { Icon, Mark } from '../components/bits'
 import { Qr } from '../components/Qr'
 import { CHAPTERS } from '../lib/story'
 
+/** B9: what the presenter shows in each chapter of the final build (docs/briefs/B9-final-build.md; gate F in
+ *  docs/story/DEMO-F.md). */
 const STORY_SAY: Record<number, string> = {
-  1: 'Today vs Saathi, the two facts, the one line',
-  2: 'Rajwada in 3D: the auto, the stall, the mission marker',
-  3: 'Report the bins with a photo: the pin, then verified',
-  4: 'Watch: the count goes 1 to 4; tap the pin for its issue page',
-  5: 'Approve, but send 3; the overflowing photo is turned down, the cleared one closes the pin',
-  6: 'Tonight’s risk, the decision cards, what your issue changed; under the hood',
+  1: 'The one-minute pitch plays on its own: the portal and the menu bot redrawn, the bold line, then the reel; tap for sound',
+  2: 'Rajwada in 3D: Space opens the guide, ask it anything; the stall’s offer; the four-card slider; the mission marker',
+  3: 'Report the bins: the map mirrors the phone (pin, voice badge, photo pin); the steps around the phone; the time callout',
+  4: 'The others join; the dark lane splits into Streetlights and Women safety; the parameter card, routing, the priority list, the issue’s conversation',
+  5: 'Tap any agent for its chat; run a flow: the tree blinks, the checklist ticks, the overflowing photo is turned down, then Fixed',
+  6: 'The learning model: its loop, the curve, day 1 against day 90, the scorecards, the chief’s replay, updated from your issue',
 }
 
 type Tone = 'green' | 'amber' | 'red' | 'grey'
@@ -312,7 +314,7 @@ export default function PresenterPage() {
           <span className="step-no" aria-hidden="true">5</span>
           <div className="step-body">
             <h2>Open the story in a second tab</h2>
-            <p className="pr-help">The story at <code>/</code>, in the demo room: one example, the bins by the Rajwada food stalls, from landing in Indore to a city that learns. Reset the demo room first (step 1). Each chapter has Do it for me; chapter 1 has Do it all for me. Keep the auto crew off (step 3), so chapter 5 shows the overflowing photo turned down.</p>
+            <p className="pr-help">The story at <code>/</code>, in the demo room: one example, the bins by the Rajwada food stalls, from landing in Indore to a city that learns. Reset the demo room first (step 1). Chapter 1 opens with the one-minute pitch (tap it once for sound); it has Do it all for me, and each chapter has Do it for me. Keep the auto crew off (step 3), so chapter 5 shows the overflowing photo turned down.</p>
             <div className="step-act">
               <a className="btn primary big" href={withRoom('/', 'demo')} target="_blank" rel="noopener">Open the story<Icon name="arrowOut" size={18} /></a>
             </div>
