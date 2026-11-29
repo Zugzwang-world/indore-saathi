@@ -104,8 +104,12 @@ export interface BaseFile {
   slots: [number, number, number, number, number, number][]
   /** Time to fix by area and kind: [hours on a 0.5 h grid, count]. */
   ttf: { area: string; kind: Kind; hist: [number, number][] }[]
+  /** Reports by hour of the day (0 to 23) for each spot and kind with at least HOURS_MIN_N reports: a decision's start
+   *  time is counted from these (the busiest 2-hour window, as the memory's garbage rule reads it). */
+  hours: { spot: string; kind: Kind; h: number[] }[]
   events: SimEvent[]
 }
+export const HOURS_MIN_N = 20
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000
 export const decay = (day: number, lastDay: number, halfLife: number) => 0.5 ** ((lastDay - day) / halfLife)
@@ -130,6 +134,7 @@ export function aggregate(
   const spotIdx = new Map(spots.map((s, i) => [s.id, i]))
   const cells = new Map<string, { s: number; n: number }>()
   const ttf = new Map<string, Map<number, number>>()
+  const hours = new Map<string, number[]>()
   let count = 0
   for (const r of reports) {
     if (!inWin(r.day)) continue
@@ -147,6 +152,10 @@ export function aggregate(
     const v = Math.round(r.ttf_h * 2) / 2
     h.set(v, (h.get(v) ?? 0) + 1)
     ttf.set(tk, h)
+    const hk = `${r.spot}|${r.kind}`
+    const hh = hours.get(hk) ?? new Array(24).fill(0)
+    hh[r.hour] += 1
+    hours.set(hk, hh)
   }
   const slots = [...cells.entries()]
     .map(([k, c]) => {
@@ -173,6 +182,10 @@ export function aggregate(
         return { area, kind: kind as Kind, hist: [...h.entries()].sort((p, q) => p[0] - q[0]) as [number, number][] }
       })
       .sort((p, q) => p.area.localeCompare(q.area) || p.kind.localeCompare(q.kind)),
+    hours: [...hours.entries()]
+      .filter(([, h]) => h.reduce((a, b) => a + b, 0) >= HOURS_MIN_N)
+      .map(([k, h]) => ({ spot: k.split('|')[0], kind: k.split('|')[1] as Kind, h }))
+      .sort((p, q) => p.spot.localeCompare(q.spot) || p.kind.localeCompare(q.kind)),
     events: o.events ?? [],
   }
 }
@@ -191,9 +204,11 @@ export interface Base {
   spotKindN: Map<string, number>
   /** Fix times by area|kind (hours). */
   ttf: Map<string, number[]>
+  /** Reports by hour by spot|kind (only spots and kinds with enough reports). */
+  hours: Map<string, number[]>
 }
 
-export function loadBase(f: Pick<BaseFile, 'spots' | 'exposure' | 'nights' | 'prior_nights' | 'events' | 'reports' | 'days' | 'last_day' | 'slots' | 'ttf' | 'kinds' | 'bands' | 'day_types'>): Base {
+export function loadBase(f: Pick<BaseFile, 'spots' | 'exposure' | 'nights' | 'prior_nights' | 'events' | 'reports' | 'days' | 'last_day' | 'slots' | 'ttf' | 'kinds' | 'bands' | 'day_types'> & { hours?: BaseFile['hours'] }): Base {
   const s = new Map<string, number>()
   const n = new Map<string, number>()
   const city = new Map<string, number>()
@@ -216,7 +231,8 @@ export function loadBase(f: Pick<BaseFile, 'spots' | 'exposure' | 'nights' | 'pr
     for (const [h, c] of row.hist) for (let i = 0; i < c; i++) vals.push(h)
     ttf.set(`${row.area}|${row.kind}`, vals)
   }
-  return { file: f, spots: f.spots, spotById: new Map(f.spots.map((x) => [x.id, x])), s, n, city, spotKindN, ttf }
+  const hours = new Map((f.hours ?? []).map((x) => [`${x.spot}|${x.kind}`, x.h]))
+  return { file: f, spots: f.spots, spotById: new Map(f.spots.map((x) => [x.id, x])), s, n, city, spotKindN, ttf, hours }
 }
 
 /** A day type with no nights in the base borrows the nearest one: event and festival nights from weekends, weekends
@@ -323,8 +339,31 @@ export function cityMedian(base: Base, kind: Kind, live: Map<string, number[]> =
   return quantile(vals.sort((a, b) => a - b), 0.5)
 }
 
-/** An area is slow for a kind when its median is at least this many times the city's. */
-export const SLOW_FACTOR = 1.3
+/** An area is slow for a kind when its median is at least this many times the typical area's (the median of the
+ *  areas' medians for that kind). */
+export const SLOW_FACTOR = 1.2
+export function slowAreas(rows: TtfStat[]): Set<string> {
+  const out = new Set<string>()
+  for (const kind of new Set(rows.map((r) => r.kind))) {
+    const of = rows.filter((r) => r.kind === kind)
+    if (of.length < 3) continue
+    const typical = quantile(of.map((r) => r.median_h).sort((a, b) => a - b), 0.5)
+    for (const r of of) if (r.median_h >= SLOW_FACTOR * typical) out.add(`${r.area}|${r.kind}`)
+  }
+  return out
+}
+
+/** The busiest window of `width` hours among `allowed` hours (in order, wrapping past midnight as 24, 25), from an hour
+ *  histogram: its start hour and count; ties go to the earlier. */
+export function busiestWindow(h: number[], allowed: number[], width = 2): { start: number; n: number } {
+  let best = { start: allowed[0], n: -1 }
+  for (let i = 0; i < allowed.length; i++) {
+    let n = 0
+    for (let k = 0; k < width && i + k < allowed.length; k++) n += h[allowed[i + k] % 24] ?? 0
+    if (n > best.n) best = { start: allowed[i], n }
+  }
+  return best
+}
 
 // ---- event nights, counted like the memory's rules ----
 
