@@ -14,7 +14,7 @@ import { byLine, LANG_WORD } from '../../lib/cards'
 import { enqueue, stopAll, unlockAudio } from '../../lib/audio'
 import type { WatchRun } from '../../lib/story'
 import { Mark } from '../bits'
-import { CardStack, MotionCardView } from '../cards'
+import { MotionCardView } from '../cards'
 import { IssueChat } from '../issue/IssueChat'
 import { G } from './glyphs'
 import { DARK_LANE } from './citizen/darklane'
@@ -56,7 +56,9 @@ export default function TogetherPanel({ room, user, pins, ourPin, notes, dark, c
     detail: `${ourPin.reporters ?? ourPin.count} people on one pin · ${ourPin.verified ? 'verified' : 'unconfirmed'}`, tone: 'ok', count: ourPin.count, people: ourPin.reporters, pin_id: ourPin.id,
   } : undefined
   const understood = dark?.cards.find((c) => c.kind === 'understood')
-  const darkCards = (dark?.cards ?? []).filter((c) => c.kind !== 'voice' && c.kind !== 'placed' && c.kind !== 'pin' && c.kind !== 'understood')
+  // The dark lane's moments in the chapter's order: the tags (primary first), the parameter card (all its fields), routing.
+  const ORDER4 = ['category', 'params', 'routed'] as const
+  const darkCards = ORDER4.map((k) => dark?.cards.find((c) => c.kind === k)).filter((c): c is MotionCard => !!c)
 
   // The feed follows the newest moment.
   const feedRef = useRef<HTMLDivElement>(null)
@@ -127,7 +129,9 @@ export default function TogetherPanel({ room, user, pins, ourPin, notes, dark, c
                   detail: [understood.title.replace(/^Understood:\s*/, ''), understood.detail].filter(Boolean).join(' · '),
                 } : understood} />
               ) : dark.status === 'sending' ? <p className="cz-wait">Sorting it…</p> : null}
-              <CardStack cards={darkCards} size="md" label="What the dark-lane report became" />
+              <ol className="mc-stack md" aria-label="What the dark-lane report became">
+                {darkCards.map((c) => <li key={c.id}><MotionCardView card={c} compactParams={false} /></li>)}
+              </ol>
               {dark.status === 'error' && <p className="cz-wait">{dark.error ?? 'It did not go through.'} Try again.</p>}
             </div>
           )}
