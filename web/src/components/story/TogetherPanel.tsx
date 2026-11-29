@@ -1,6 +1,6 @@
 // Chapter 4's live panel: the room's map with your pin (tap it: the issue page opens in the panel), Watch's three notes
 // as they join it, the live counts by category, and your Saathi points (simulated). Loads MapLibre only when near.
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import '../tour/tour.css'
 import type { Category, PointsResponse, PublicPin } from '../../../shared/types'
 import { CATEGORIES, categoryOf, POINTS } from '../../../shared/types'
@@ -31,6 +31,8 @@ export default function TogetherPanel({ room, pins, ourPin, notes, issueOpen, on
   points?: PointsResponse
   pointsSource?: Source
 }) {
+  // The issue page opens under the map; it scrolls into view the first time each pin's page opens.
+  const seen = useRef(new Set<string>())
   const counts = useMemo(() => {
     const by = new Map<Category, { pins: number; live: number }>()
     for (const p of pins) {
@@ -54,12 +56,12 @@ export default function TogetherPanel({ room, pins, ourPin, notes, issueOpen, on
             {ourPin.count} {ourPin.count === 1 ? 'report' : 'reports'}, {ourPin.verified ? 'verified' : 'unconfirmed'}: open the issue
           </button>
         )}
-        {issueOpen && (
-          <div className="s-issue">
-            <IssueSheet room={room} pinId={issueOpen} onClose={() => onIssue(null)} inline />
-          </div>
-        )}
       </div>
+      {issueOpen && (
+        <div className="s-issue" ref={(el) => { if (el && !seen.current.has(issueOpen)) { seen.current.add(issueOpen); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) } }}>
+          <IssueSheet room={room} pinId={issueOpen} onClose={() => onIssue(null)} inline />
+        </div>
+      )}
       <div className="s-together-side">
         <div className="s-together-col">
           <MergeCount count={ourPin?.count ?? 0} started={Boolean(ourPin)} />
