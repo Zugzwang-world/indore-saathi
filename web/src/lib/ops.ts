@@ -222,7 +222,7 @@ export const TASK_WORD: Record<Task['status'], string> = {
 
 // ---- B9 OPS: chapter 5's flows (POST /api/ops/flow), the activity they make, and the push to every open phone ----
 
-export { FLOWS, FLOW_BY_ID } from '../../server/ops/flowFixtures'
+export { FLOWS, FLOW_BY_ID, flowTitle } from '../../server/ops/flowFixtures'
 export { flowChecks, STORY_CREW, type FlowCheck, type FlowCheckId } from '../../server/ops/flowPlan'
 
 /** POST /api/ops/flow: run one flow in the room. NDJSON OpsEvents; each act is a `step` with step 'flow'. Sample data

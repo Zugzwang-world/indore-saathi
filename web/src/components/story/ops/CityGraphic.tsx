@@ -3,7 +3,7 @@
 // it. Loaded with chapter 5 (it brings City Ops' agents file), never with chapter 1.
 import type { CSSProperties } from 'react'
 import type { FlowId, OpsStateResponse } from '../../../../shared/types'
-import { AGENT_BY_ID, FLOWS, flowChecks } from '../../../lib/ops'
+import { AGENT_BY_ID, FLOWS, flowChecks, flowTitle } from '../../../lib/ops'
 import OpsTree from './OpsTree'
 import { selectFlow, startFlow, useFlows } from './flowStore'
 import './city.css'
@@ -38,7 +38,7 @@ export function FlowButtons({ room, onRun }: { room: string; onRun?: (id: FlowId
       <button key={id} type="button" className={`cg-flow ${big ? 'big' : 'small'} ${state}${s.selected === id ? ' sel' : ''}`}
         style={{ '--a': a?.color ?? 'var(--ring)', '--p': `${Math.round((n / total) * 100)}%` } as CSSProperties}
         onClick={() => run(id)}
-        aria-pressed={s.selected === id} aria-label={`${a?.name_en ?? f.agent}: ${f.title_en}${state === 'running' ? ', running' : state === 'done' ? ', done' : ''}`}>
+        aria-pressed={s.selected === id} aria-label={`${a?.name_en ?? f.agent}: ${flowTitle(f)}${state === 'running' ? ', running' : state === 'done' ? ', done' : ''}`}>
         <span className="cg-av" aria-hidden="true">
           <svg viewBox="0 0 16 16" width={big ? 20 : 16} height={big ? 20 : 16} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><path d={a?.icon ?? ''} /></svg>
           {f.with?.map((w) => (
@@ -49,7 +49,7 @@ export function FlowButtons({ room, onRun }: { room: string; onRun?: (id: FlowId
         </span>
         <span className="cg-words">
           <b>{a?.name_en}</b>
-          {big && <span>{f.title_en}</span>}
+          {big && <span>{flowTitle(f)}</span>}
         </span>
         <span className="cg-state" aria-hidden="true">
           {state === 'done' ? <svg viewBox="0 0 16 16" width={14} height={14} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5l3.2 3L13 4.5" /></svg>

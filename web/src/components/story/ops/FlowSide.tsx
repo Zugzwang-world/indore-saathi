@@ -4,7 +4,7 @@
 // out loud.
 import type { CSSProperties } from 'react'
 import type { ChatMessage, OpsStateResponse } from '../../../../shared/types'
-import { AGENT_BY_ID, FLOW_BY_ID, flowChecks } from '../../../lib/ops'
+import { AGENT_BY_ID, FLOW_BY_ID, flowChecks, flowTitle } from '../../../lib/ops'
 import { derivedTicks, flowTask, startFlow, useFlows } from './flowStore'
 import { G } from '../glyphs'
 
@@ -37,7 +37,7 @@ export function FlowSide({ room, ops, ourPinId, fixedMsg, onSayApprove, sayBusy,
 
   return (
     <div className="fs">
-      <section className={`fs-list${running ? ' running' : ''}`} aria-label={`${f.title_en}: the steps`} style={{ '--a': AGENT_BY_ID.get(f.agent)?.color } as CSSProperties}>
+      <section className={`fs-list${running ? ' running' : ''}`} aria-label={`${flowTitle(f)}: the steps`} style={{ '--a': AGENT_BY_ID.get(f.agent)?.color } as CSSProperties}>
         <header className="fs-head">
           <span className="fs-agents" aria-hidden="true">
             {agents.map((a) => (
@@ -47,7 +47,7 @@ export function FlowSide({ room, ops, ourPinId, fixedMsg, onSayApprove, sayBusy,
             ))}
           </span>
           <span className="fs-title">
-            <b>{f.title_en}</b>
+            <b>{flowTitle(f)}</b>
             <span>{agents.map((a) => AGENT_BY_ID.get(a)?.name_en).join(' + ')}{f.full ? '' : ' · short flow'}</span>
           </span>
           {running ? <span className="fs-running" role="status"><i aria-hidden="true" />Running</span> : (

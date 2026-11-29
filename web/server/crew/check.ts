@@ -49,7 +49,7 @@ const FIXED_LOOKS: Record<Kind, string> = {
 const SYSTEM = `You check a field crew's "done" photo for Indore's city operations, before the citizens who reported a problem are told it is fixed. You get the task (the kind of problem, the place, what the crew was sent to do) and one photo the crew sent.
 
 Answer with one result:
-- fixed: only when the photo clearly shows this kind of problem gone in a scene that fits the task (a public place of that kind). You cannot check the exact location from a photo; judge whether the scene fits.
+- fixed: only when the photo clearly shows this kind of problem gone in a scene that fits the task (a public place of that kind). You cannot check the exact location from a photo; judge whether the scene fits. A place is often named after the nearest landmark (a palace, a square, a temple) while the spot itself is a street, lane or corner near it: never ask for the landmark to be visible.
 - not_fixed: when the photo clearly shows the problem still there (for garbage: bins still overflowing, garbage or bags on the ground).
 - unsure: when the photo does not show the place or the problem: blank, dark, blurred or cropped so the surroundings are hidden, unrelated to the task, a screenshot or a picture of a screen, or anything else you cannot judge.
 
@@ -80,7 +80,7 @@ const ERROR_VERDICT: Verdict = {
 const DATA_URL = /^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/
 
 /** Run the check on one photo (an image data URL). Never throws: failures come back as `unsure`. */
-export async function checkPhoto(task: Pick<Task, 'kind' | 'place_name' | 'what_en' | 'from_time'>, dataUrl: string, ledger: SpendLedger): Promise<CheckResult> {
+export async function checkPhoto(task: Pick<Task, 'kind' | 'place_name' | 'what_en' | 'from_time'>, dataUrl: string, ledger: SpendLedger, reported?: string): Promise<CheckResult> {
   const t0 = performance.now()
   const ms = () => Math.round(performance.now() - t0)
   if (ledger.blocked('anthropic', CHECK_ESTIMATE_USD)) {
@@ -94,6 +94,7 @@ export async function checkPhoto(task: Pick<Task, 'kind' | 'place_name' | 'what_
   const taskLines = [
     `Kind of problem: ${task.kind}`,
     `Place: ${task.place_name}`,
+    ...(reported ? [`What was reported: ${reported.slice(0, 200)}`] : []),
     `What the crew was sent to do: ${task.what_en}${task.from_time ? ` (from ${task.from_time})` : ''}`,
     `Fixed looks like: ${FIXED_LOOKS[task.kind] ?? FIXED_LOOKS.other}.`,
     'Here is the crew\'s "done" photo. Check it.',

@@ -11,7 +11,7 @@ import { PLACE_BY_ID } from '../content.js'
 import { ElevenCapError, STT_MODEL, stt } from '../eleven.js'
 import { CREW_VERIFIED_NOTE, runAction } from '../officials/actions.js'
 import { agentLine, agentOf, chatKey, chiefLine, fill, getTask, lineLang, listTasks, modifyTask, opsMessage, postMessages } from '../ops/store.js'
-import { casModify, setState } from '../sharedState.js'
+import { casModify, getState, setState } from '../sharedState.js'
 import { readSpendCached, scribeCost, SpendLedger, ZERO_SPEND } from '../spend.js'
 import { errText } from '../util.js'
 import { checkPhoto, reasonClause, type CheckResult } from './check.js'
@@ -247,7 +247,9 @@ export async function runCrewTurn(i: CrewInput): Promise<CrewOutcome> {
       await postMessages(i.room, [photoMsg])
       out.push(photoMsg)
 
-      const check: CheckResult = await checkPhoto(task, dataUrl, ledger)
+      // B9: what was reported (the pin's summary) tells the check which spot near the named place it is looking at.
+      const reported = task.pin_id ? ((await getState(i.room, `pin:${task.pin_id}`).catch(() => undefined)) as { summary?: string } | undefined)?.summary : undefined
+      const check: CheckResult = await checkPhoto(task, dataUrl, ledger, reported)
       trace.push(check.step)
       const v = check.verdict
       const reasonFor = (x: 'en' | 'hi') => (x === 'hi' ? v.reason_hi : v.reason_en)

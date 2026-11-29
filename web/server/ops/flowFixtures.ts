@@ -16,6 +16,13 @@ const RAW = flowsJson as unknown as FlowFixture[] | { flows: FlowFixture[] }
 export const FLOWS: FlowFixture[] = orderFlows(Array.isArray(RAW) ? RAW : RAW.flows ?? [])
 export const FLOW_BY_ID = new Map<FlowId, FlowFixture>(FLOWS.map((f) => [f.id, f]))
 
+/** The flow's title without its agent's name in front ("Water: a blocked drain at X" → "A blocked drain at X"): the
+ *  buttons and the checklist show the agent beside it. */
+export function flowTitle(f: FlowFixture): string {
+  const t = f.title_en.replace(/^[^:]{2,40}:\s*/, '').trim() || f.title_en
+  return t[0].toUpperCase() + t.slice(1)
+}
+
 type Line = FlowFixture['crew_lines'][number]
 /** Whose crew speaks a line: its own `agent` (Streetlights in the dark-lane flow), else the flow's agent. */
 export const lineAgent = (f: FlowFixture, l: Line) => l.agent ?? f.agent
