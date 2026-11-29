@@ -1,0 +1,34 @@
+# LANDING lane log (B9, chapter 1)
+
+Branch `b9-landing`, built from `docs/briefs/B9-final-build.md` (chapter 1, "the landing"), gate F1, F8 and F7's run-sheet in `docs/story/DEMO-F.md`, and the rules in `docs/story/lanes/README.md`.
+
+## Decisions
+
+1. **The top fifth** is one band: "Indore Saathi" (h1) with इंदौर साथी beside it (outside the h1), the line "Indore's AI companion for visitors, citizens and the city", Start, Do it all for me, Start over, and the QR (the same sandbox room, as B8). On a desktop it ends at about 140 px of 900; on a phone (390x844) at about 150 px, with the buttons moved under the pitch so the band keeps only the name, the line and the QR. Why: the brief's top fifth holds the header, its line and the QR; the two buttons still have to be reachable at once.
+2. **The QR shows on a phone too** (64 px, "Share it"), where B8 hid it: F1 lists it in the top fifth at both sizes, and on a phone it shares the site to another phone.
+3. **The pitch is one player with one clock:** the hook is HTML and CSS (crisp text at any size, no download), 7 + 7 + 6 s; then the reel video follows its own `currentTime`. It plays only while 40% of it is on screen and the tab is visible, loops after an end card (8 s), and a tap on the stage turns sound on first, then pauses and plays. Why: one source of time for captions, voice and progress.
+4. **Nothing of the pitch is in the first paint:** `Landing.tsx` (eager) draws the band and the pitch's frame at its final size; `Pitch.tsx` loads on `requestIdleCallback` (timeout 0.9 s); the reel's `<video>` mounts 2.5 s into the hook (`preload="auto"`), its poster with it. The frame's size is set in the eager CSS, so the pitch never moves the page.
+5. **"Today" is drawn pale and still,** Saathi's world in the dusk: the portal redrawn as a light page whose header stays while its body only scrolls, and a cursor taps a menu item to no effect; the bot as a phone chat (neutral greys, not WhatsApp's colours) beside its menu flow, a numbered stop per bot message with your reply under it. The bold line comes in word by word; listens, acts and learns carry the site's role colours (citizen amber, city periwinkle, model violet); "in a cool way." gets one drawn underline. Motion: transform and opacity only, custom ease-out curves, paused with the pitch; `prefers-reduced-motion` keeps the fades and drops the movement.
+6. **The bot's stops are named from DATA's messages in code** (`stopLabel`): a two-option menu reads as the choice ("Municipal complaint or suggestion"), a longer menu as its prompt ("Choose an option"), a plain message as its last sentence ("Your complaint has been noted"). Its beats fit 7 s for any number of steps (DATA's has ten).
+7. **Captions:** DATA's `captions` are the reel's five (the last five of the list are always the reel's; anything before them the hook's). DATA gave none for the hook, so the hook's three are LANDING's: "Today, the city's portal is a page to read.", "Its helpline bot is a menu: an option, a complaint, your location, then type.", "Indore Saathi changes that." DATA's `labels` are the honest chips on the two redrawn scenes; the reel's chip reads "Recorded from the live site", the montage's "Stills from the live site", and "Synthetic voice" shows whenever sound is on.
+8. **The reel is recorded as the browser's own screencast** (CDP `Page.startScreencast`, JPEG frames with timestamps, at 1600x900 so a frame is 16:9), not Playwright's `recordVideo` (soft VP8). `make.mjs` cuts each chapter's window from the frames' timestamps, encodes each at 1280x720 30 fps, crossfades them (0.5 s), and encodes once at `-preset veryfast`, CRF 21 to 30 until it is under 7.6 MB (this one: CRF 21, 4.1 MB, 41.1 s), H.264 High 4.0, `+faststart`, AAC mono 64 kb/s.
+9. **Which seconds of each chapter:** chapter 2 the first 8 s of the 3D scene from `?chapter=2` (cropped to the scene's box, letterboxed); chapters 3 to 5 the last 8 s of each chapter's stretch of one live "Do it all for me" (the outcome: the pin and photo check, the count reaching 4, the checked photo and Fixed); chapter 6 a slow 10 s scroll from the chapter's top to its last "day 90" block, never into Under the hood (a screen and a fifth when nothing says day 90 yet). "Doing it for you" and the scene's "Click to play" are hidden while filming.
+10. **Fallbacks inside the pipeline:** a blank 3D capture (mean luma under 12 or no motion) is replaced by the site's own `/3d/story-loop.mp4` (the deployed one); a chapter the run did not reach is left out. Headless Chromium did render the scene on this Mac, so chapter 2 is real footage.
+11. **The montage (the fallback)** plays when `reel.json` has no video, the video errors, or it has not started 4 s after the hook ends: the five stills (each chapter's finished state, screenshotted in the same room by `?chapter=N`) cross-fade every 8 s with a slow drift, with the same captions and the reel's narration track (`reel-voice.mp3`); a missing still becomes a drawn chapter card. `make.mjs --no-video` produces exactly that state.
+12. **Phones crop the reel, not letterbox it:** in the 4:5 frame the 16:9 video (and the stills) cover the frame, centred on the chapter's live panel (the recorder measures each `.s-live`'s centre into `focus`), panning between chapters. Letterboxed, the footage was 358x201 and unreadable.
+13. **The narration** is the captions voiced once each through `scripts/tts.py` (Saathi's own voice from `web/content/voice.json`, `eleven_v4`), cached by text under `out/reel/voice/` so a rerun only pays for new lines; each line is placed at its scene or segment and sped up (at most 1.25x) only if it would overrun. The hook's track is `hook-voice.mp3`, the reel's is muxed into the video and kept as `reel-voice.mp3` for the montage.
+14. **The rail:** `StoryState.passed`; "Do it all for me" marks 1 and 2 when it starts (it goes past chapter 2 on its way to 3) and each chapter when its step succeeds. The recorder's marks show the rail at done 1,2 from the first second and 1 to 6 at the end.
+15. **`/presenter`'s run-sheet** says what each new chapter shows (the pitch; the guide, offer, slider and marker; the mirrored map and time callout; the split, card, routing, priority list and conversation; the agents, flows, tree and checklist; the model), with no typed numbers.
+16. **File names:** the content module is `landing/content.ts`, not `hook.ts`, because macOS's case-insensitive disk made `hook.ts` and `Hook.tsx` one file to TypeScript.
+
+## Spec changes
+
+- The hook's captions are not in DATA's `hook.json` (five captions, all the reel's); LANDING wrote the hook's three (decision 7). If DATA adds hook captions, put them first: the last five stay the reel's.
+
+## Outside my folders
+
+- None. (The reel's voice cache and takes are under `out/`, gitignored.)
+
+## Done / Not done
+
+(filled in at hand-back)

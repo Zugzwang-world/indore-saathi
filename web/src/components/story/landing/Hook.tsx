@@ -3,7 +3,7 @@
 // photos: it only scrolls. 2. The city's WhatsApp helpline bot redrawn as its menu flow: choose an option, complaint or
 // suggestion, share location, then type. 3. The founder's bold line, set large. Discrete beats follow the pitch's
 // clock (`t`, ms into the scene); continuous motion is CSS, paused with the pitch.
-import { useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 import { HOOK } from './content'
 
 /** A "photo" on the redrawn portal: a grey block with a small picture glyph. */
@@ -131,10 +131,11 @@ export function BoldScene() {
   const words = (a ?? '').split(/\s+/).filter(Boolean)
   return (
     <figure className="hk-scene hk-bold">
-      <p className="hk-line1" aria-label={a}>
+      <p className="hk-line1">
         {words.map((w, i) => {
           const role = ROLE[w.toLowerCase().replace(/[^a-z]/g, '')]
-          return <span key={i} className={`hk-w${role ? ` ${role}` : ''}`} style={{ animationDelay: `${150 + i * 90}ms` }} aria-hidden="true">{w}</span>
+          // Real spaces between the words, so the line reads (and copies) as one sentence.
+          return <Fragment key={i}>{i > 0 && ' '}<span className={`hk-w${role ? ` ${role}` : ''}`} style={{ animationDelay: `${150 + i * 90}ms` }}>{w}</span></Fragment>
         })}
       </p>
       {b && (

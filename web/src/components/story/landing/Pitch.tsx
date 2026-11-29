@@ -180,6 +180,16 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
     if (phase.kind === 'hook') { reel?.pause(); sync(hook, tRef.current / 1000) }
     else { hook?.pause(); if (mode === 'montage') sync(reel, (tRef.current - HOOK_MS) / 1000); else reel?.pause() }
   }, [sound, playing, ended, phase.kind, mode, gen, manifest]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Keep the narration in step with the pitch (a track that was still loading when sound came on starts late).
+  useEffect(() => {
+    if (!sound || !playing || ended) return
+    const id = setInterval(() => {
+      const t = tRef.current
+      if (t < HOOK_MS) sync(hookAudio.current, t / 1000)
+      else if (mode === 'montage') sync(reelAudio.current, (t - HOOK_MS) / 1000)
+    }, 1000)
+    return () => clearInterval(id)
+  }, [sound, playing, ended, mode]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { hookAudio.current?.pause(); reelAudio.current?.pause() }, [])
 
   // One tap on the stage: sound on first (when there is a voice), then pause and play.
@@ -261,11 +271,11 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
 
         <div className="pt-controls">
           {hasVoice && (
-            <button type="button" className={`pt-sound${sound ? ' on' : ''}`} onClick={() => { setSound((s) => !s); setUserPlay(true) }} aria-pressed={sound}>
-              <SoundIcon on={sound} /><span>{sound ? 'Sound on' : 'Tap for sound'}</span>
+            <button type="button" className={`pt-sound${sound ? ' on' : ''}`} onClick={() => { setSound((s) => !s); setUserPlay(true) }} aria-pressed={sound}
+              aria-label={sound ? 'Sound on, a synthetic voice: tap to mute' : 'Tap for sound (a synthetic voice)'}>
+              <SoundIcon on={sound} /><span>{sound ? 'Synthetic voice' : 'Tap for sound'}</span>
             </button>
           )}
-          {sound && <span className="pt-honest voice">Synthetic voice</span>}
           <button type="button" className="pt-icon" onClick={() => setUserPlay((p) => !p)} aria-label={userPlay ? 'Pause the pitch' : 'Play the pitch'}>
             {userPlay ? <PauseIcon /> : <PlayIcon />}
           </button>
