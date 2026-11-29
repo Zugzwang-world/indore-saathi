@@ -3,9 +3,18 @@
 // the chief. The model ids are the ones the code calls (web/server/*); offline steps are marked so.
 import type { CSSProperties } from 'react'
 import { AGENTS } from '../../../lib/ops'
-import { EVAL } from '../../model/files'
+import { DECISIONS, EVAL } from '../../model/files'
 import { G } from '../glyphs'
 import { Plate } from './Plate'
+
+/** Who wrote the stored playbooks, read from decisions.json (never typed): Opus 5.5 once it has run, else the template. */
+const WRITER = (() => {
+  const all = [...DECISIONS.playbooks, DECISIONS.chief.day1, DECISIONS.chief.day90]
+  const opus = all.filter((d) => d.model.startsWith('claude-opus-5-5'))
+  if (opus.length === all.length) return `Opus 5.5 (effort ${opus[0].effort}) wrote the playbooks once`
+  if (opus.length === 0) return 'the playbooks are templates from its numbers'
+  return `Opus 5.5 wrote ${opus.length} of ${all.length} playbooks once, templates the rest`
+})()
 
 const AI = [
   { step: 'Transcribe', model: 'scribe_v3' },
@@ -60,7 +69,7 @@ export function StackPlate() {
         <div className="ln-col ln-mod">
           <h4>The model</h4>
           <div className="ln-box"><G name="chart" size={18} /><b>Gradient-boosted trees</b><span>demand and time to fix for each agent, run live on every request</span></div>
-          <div className="ln-box off"><G name="history" size={18} /><b>Trained offline</b><span>LightGBM on {EVAL.history.days} simulated days; Opus 5.5 wrote the playbooks once</span></div>
+          <div className="ln-box off"><G name="history" size={18} /><b>Trained offline</b><span>LightGBM on {EVAL.history.days} simulated days; {WRITER}</span></div>
         </div>
         <p className="ln-back"><span aria-hidden="true" />Forecasts go back to the chief, who ranks tomorrow’s crews</p>
       </div>

@@ -1,4 +1,4 @@
-// Plate: each agent's scorecard (cards.json): its top-20 hotspot hits at every checkpoint (the bars), against its best
+// Plate: each agent's scorecard (cards.json): its top-k hotspot hits at every checkpoint (the bars), against its best
 // baseline at the last one, its error against that baseline (skill), its time-to-fix error, and what its trees lean on
 // most (gain). Tap a row for its playbook at day
 // 1, 30, 60 and 90 (decisions.json, written once from that checkpoint's card).
@@ -56,12 +56,13 @@ export function ScorecardsPlate() {
   if (!CARDS.length) return null
   const first = CARDS[0].curve[0]?.checkpoint
   const last = lastPoint(CARDS[0].curve)?.checkpoint
+  const TOPK = lastPoint(CARDS[0].curve)?.model.top_k
   return (
     <Plate id="cards" title="Every agent, its own scorecard">
       <div className="ln-sc" role="table" aria-label="Each agent's model card">
         <div className="ln-sc-row ln-sc-head" role="row">
           <span role="columnheader">Agent</span>
-          <span role="columnheader">Top-20 hits, day {first} to {last}</span>
+          <span role="columnheader">Top-{TOPK} hits, day {first} to {last}</span>
           <span role="columnheader">Deviance vs baseline</span>
           <span role="columnheader">Fix-time error</span>
           <span role="columnheader">Learned most from</span>
@@ -85,8 +86,8 @@ export function ScorecardsPlate() {
           )
         })}
       </div>
-      <p className="ln-foot">Bars: of each test day’s top 20 cells it predicted, how many had a report, at day {first} to {last}; then against its best baseline. Deviance: its forecast error, lower is better, against its best baseline’s. Tap an agent for its playbook.</p>
-      <NumbersTable caption="Each agent's model card at its last checkpoint" head={['Agent', 'Top 20 hits by checkpoint', 'Best baseline hits', 'Deviance', 'Best baseline deviance', 'Fix-time error (h)', 'Baseline (h)', 'Top feature']}
+      <p className="ln-foot">Bars: of each test day’s top {TOPK} cells it predicted, how many had a report, at day {first} to {last}; then against its best baseline. Deviance: its forecast error, lower is better, against its best baseline’s. Tap an agent for its playbook.</p>
+      <NumbersTable caption="Each agent's model card at its last checkpoint" head={['Agent', `Top ${TOPK} hits by checkpoint`, 'Best baseline hits', 'Deviance', 'Best baseline deviance', 'Fix-time error (h)', 'Baseline (h)', 'Top feature']}
         rows={CARDS.map((c) => { const p = lastPoint(c.curve); return [AGENT_BY_ID.get(c.agent)?.name_en ?? c.agent, c.curve.map((q) => q.model.hits).join(', ') + ` of ${p.model.of}`, `${Math.max(...Object.values(p.baselines).map((b) => b.hits))}`, p.model.poisson_dev.toFixed(3), Math.min(...Object.values(p.baselines).map((b) => b.poisson_dev)).toFixed(3), fix1(p.ttf_mae_h), fix1(p.ttf_baseline_mae_h), c.importance[0]?.feature ?? ''] })} />
     </Plate>
   )
