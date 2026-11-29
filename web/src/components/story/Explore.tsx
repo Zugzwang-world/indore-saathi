@@ -1,0 +1,68 @@
+// Chapter 2's live panel. Desktop: the compact Rajwada scene (the SCENE lane's), three.js loaded only once the chapter
+// is near. Phone: the recorded loop with its poster (a drawn still until the files exist), the stall as a 2D card and
+// "Start the mission". The 3D scene shows no complaints: its mission marker hands the place to chapter 3.
+import { lazy, Suspense, useState } from 'react'
+import type { MissionDetail } from '../../../shared/types'
+import { OFFER_UNLOCK_POINTS, STORY_PLACE_ID, STORY_PLACE_LABEL } from '../../../shared/types'
+import { StallCard } from './Stall'
+import { G } from './glyphs'
+import { PanelBoundary } from './PanelBoundary'
+
+const RajwadaScene = lazy(() => import('../../explore/RajwadaScene'))
+
+export const missionDetail = (): MissionDetail => ({ mission: 'register_complaint', place_id: STORY_PLACE_ID, place_label: STORY_PLACE_LABEL })
+/** "Start the mission" outside the scene: the same hand-off the marker makes (the page also hears the window event). */
+export function startMission(onMission: (d: MissionDetail) => void) {
+  onMission(missionDetail())
+}
+
+export function ExplorePanel({ phone, live, points, onMission }: { phone: boolean; live: boolean; points?: number; onMission: (d: MissionDetail) => void }) {
+  if (phone) return <PhoneLoop live={live} points={points} onMission={onMission} />
+  return (
+    <div className="s-scene">
+      <div className="s-scene-box">
+        {live ? (
+          <PanelBoundary name="scene">
+            <Suspense fallback={<SceneWait />}>
+              <RajwadaScene embedded onMission={onMission} offerUnlocked={points !== undefined && points >= OFFER_UNLOCK_POINTS} />
+            </Suspense>
+          </PanelBoundary>
+        ) : <SceneWait />}
+      </div>
+      {/* The scene's own HUD carries "Stylised 3D, not to scale". */}
+      <div className="s-scene-bar">
+        <span className="s-scene-keys">W A S D or click to walk. E to talk.</span>
+        <button type="button" className="btn ghost" onClick={() => startMission(onMission)}>Skip to the mission</button>
+      </div>
+    </div>
+  )
+}
+
+function SceneWait() {
+  return <div className="s-scene-wait" role="status"><p className="wait">Loading Rajwada in 3D</p></div>
+}
+
+/** The phone's chapter 2: a short loop recorded from the desktop scene, never 3D on a phone. */
+function PhoneLoop({ live, points, onMission }: { live: boolean; points?: number; onMission: (d: MissionDetail) => void }) {
+  const [video, setVideo] = useState(true)
+  const [poster, setPoster] = useState(true)
+  return (
+    <div className="s-loop">
+      <div className="s-loop-box">
+        {/* A quiet still underneath: it shows until (or unless) the poster and the loop load. */}
+        <div className="s-loop-still" aria-hidden="true"><G name="palace" size={56} stroke={1.3} /><span>Rajwada at night</span></div>
+        {poster && <img className="s-loop-poster" src="/3d/story-loop.jpg" alt="" onError={() => setPoster(false)} />}
+        {live && video && (
+          <video className="s-loop-video" src="/3d/story-loop.mp4" poster={poster ? '/3d/story-loop.jpg' : undefined}
+            autoPlay muted loop playsInline preload="metadata" aria-label="A short loop of the Rajwada scene: the auto arrives, the stall, the mission marker"
+            onError={() => setVideo(false)} />
+        )}
+        <span className="honest-tag over">Stylised 3D, not to scale</span>
+      </div>
+      <StallCard points={points} />
+      <button type="button" className="btn primary big s-mission" onClick={() => startMission(onMission)}>
+        <G name="marker" size={20} />Start the mission
+      </button>
+    </div>
+  )
+}

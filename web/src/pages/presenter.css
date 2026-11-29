@@ -62,6 +62,9 @@
 .script li { padding-left: 4px; }
 .script li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
 .script span { display: block; font-size: 13px; color: var(--muted); }
+/* B8: the story's chapters carry their own numbers. */
+.script.story-chapters { list-style: none; padding-left: 0; }
+.script.story-chapters li { padding-left: 0; }
 
 .video-path {
   padding: 10px 14px; border-radius: 12px; background: var(--field); border: 1px solid var(--line);
