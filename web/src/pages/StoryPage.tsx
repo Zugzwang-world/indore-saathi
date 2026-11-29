@@ -1,31 +1,767 @@
-// `/` the story (B8; docs/briefs/B8-story-site.md). STUB from the B8 lead: the SITE lane builds the six chapters, the
-// rail, the infographics, the live panels in the sandbox and "Do it for me". Takes ?room= (the stage uses `demo`, the
-// verifier a `t-*` room); otherwise each browser gets its own sandbox (lib/tour.ts sandboxRoom). ?chapter=N jumps there.
-import { ROOM_RE } from '../../shared/types'
-import { sandboxRoom } from '../lib/tour'
+// `/` the story (B8; docs/briefs/B8-story-site.md). One example from start to end, the bins overflowing by the food
+// stalls at Rajwada at night, in six chapters on one scrolling page: Land, Explore, Report, Together, The city acts,
+// The city learns. Each chapter: a headline, one sentence, one infographic and a live panel in the sandbox room, with a
+// one-tap "Do it for me". Chapters that need your report wait for it; the rail on the left (the top on a phone) shows
+// where you are and jumps. Takes ?room= (the stage uses `demo`, the verifier a `t-*` room); otherwise each browser gets
+// its own sandbox (lib/tour.ts sandboxRoom), reset on first open. ?chapter=N jumps there on load.
+// Only chapter 1 is in this page's first download: the chat, the maps, City Ops and three.js load as their chapter nears.
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import '../components/story/story.css'
+import type {
+  ChatMessage, DecideResponse, ForecastResponse, MissionDetail, OpsStateResponse, PointsResponse, PublicPin, TurnEvent,
+} from '../../shared/types'
+import { MISSION_EVENT, POINTS, ROOM_RE, STORY_PLACE_ID } from '../../shared/types'
+import { decide, getForecast, getPoints, getThread, type Source, type TurnInput } from '../lib/api'
+import { stopAll, unlockAudio } from '../lib/audio'
+import { crewTurn, getOpsState, opsAct, opsTurn, resetOpsSim, SAMPLE_PHOTOS, type Sample } from '../lib/ops'
+import { pollVisible } from '../lib/poll'
+import { getUserId, loadChat, saveChat } from '../lib/store'
+import { firstImage, isMock, loadTourMap, resetSandbox, sandboxRoom, tourSend } from '../lib/tour'
+import {
+  AFTER_ACK, AFTER_DISPATCH, APPROVE_CREW, APPROVE_LINE, askedChapter, autoResets, CHAPTERS, errText, FRESH, loadStory,
+  ONE_LINE, ourTask, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchRuns, type StoryState, type WatchRun,
+} from '../lib/story'
+import { Rail } from '../components/story/Rail'
+import { CityFlow, Facts, FourToOne, HoodLoop, LearnFlow, RajwadaPlan, ReportPath, TodayVsSaathi, type NodeState, type PathLive } from '../components/story/graphics'
+import { ExplorePanel, startMission } from '../components/story/Explore'
+import { G } from '../components/story/glyphs'
+import { Icon, Mark } from '../components/bits'
+import type { Step4 } from '../components/tour/Ops'
+import type { CityView } from '../components/story/CityPanel'
 
-export const CHAPTERS = [
-  { id: 1, name: 'Land' },
-  { id: 2, name: 'Explore' },
-  { id: 3, name: 'Report' },
-  { id: 4, name: 'Together' },
-  { id: 5, name: 'The city acts' },
-  { id: 6, name: 'The city learns' },
-] as const
+const ReportPanel = lazy(() => import('../components/story/ReportPanel'))
+const TogetherPanel = lazy(() => import('../components/story/TogetherPanel'))
+const CityPanel = lazy(() => import('../components/story/CityPanel'))
+const LearnPanel = lazy(() => import('../components/story/LearnPanel'))
+const Qr = lazy(() => import('../components/Qr').then((m) => ({ default: m.Qr })))
+
+export { CHAPTERS }
 
 export function storyRoom(): string {
   const asked = new URLSearchParams(location.search).get('room') ?? ''
   return ROOM_RE.test(asked) && asked !== 'city' ? asked : sandboxRoom()
 }
 
+const PHONE_Q = '(max-width: 767px)'
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(() => matchMedia(PHONE_Q).matches)
+  useEffect(() => {
+    const m = matchMedia(PHONE_Q)
+    const on = () => setPhone(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return phone
+}
+
+type Note = { tone: 'error' | 'cap' | 'info'; text: string }
+const opsSig = (s: OpsStateResponse) => [
+  s.updated_at, s.group.length, s.tasks.map((t) => `${t.id}:${t.status}:${t.crew_size}`).join(','),
+  Object.entries(s.chats).map(([k, v]) => `${k}:${v?.length ?? 0}`).join(','),
+].join('|')
+
 export default function StoryPage() {
-  const room = storyRoom()
+  const room = useMemo(storyRoom, [])
+  const user = useMemo(getUserId, [])
+  const phone = usePhone()
+  const phoneRef = useRef(phone)
+  phoneRef.current = phone
+
+  const [st, setSt] = useState<StoryState>(() => loadStory(room))
+  const stRef = useRef(st)
+  stRef.current = st
+  useEffect(() => { saveStory(room, st) }, [room, st])
+
+  // ---- The sandbox: reset once on first open (a judge's `t-*` room); `demo` is reset from /presenter ----
+  const [setup, setSetup] = useState<'busy' | 'ok' | 'error'>(() => (st.seeded || !autoResets(room) ? 'ok' : 'busy'))
+  const [setupError, setSetupError] = useState('')
+  const [firstReset] = useState(() => (st.seeded || !autoResets(room) ? null : resetSandbox(room)))
+  useEffect(() => {
+    if (!firstReset) return
+    let live = true
+    firstReset
+      .then(() => { if (live) { setSt((s) => ({ ...s, seeded: true })); setSetup('ok') } })
+      .catch((e) => { if (live) { setSetup('error'); setSetupError(errText(e)) } })
+    return () => { live = false }
+  }, [firstReset])
+  const [gen, setGen] = useState(0)
+  const [chatGen, setChatGen] = useState(0)
+
+  // ---- Where you are: the chapter crossing the middle of the screen; panels mount as their chapter nears ----
+  const asked = useMemo(askedChapter, [])
+  const [current, setCurrent] = useState(asked ?? 1)
+  const [near, setNear] = useState<Set<number>>(() => new Set(asked ? [asked - 1, asked, asked + 1] : [1, 2]))
+  const mount = useCallback((n: number) => setNear((s) => (s.has(n) ? s : new Set([...s, n]))), [])
+  useEffect(() => {
+    const secs = [...document.querySelectorAll<HTMLElement>('.s-ch')]
+    const mid = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) setCurrent(Number(e.target.getAttribute('data-ch')))
+    }, { rootMargin: '-48% 0px -48% 0px' })
+    const soon = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) mount(Number(e.target.getAttribute('data-ch')))
+    }, { rootMargin: '90% 0px 90% 0px' })
+    secs.forEach((s) => { mid.observe(s); soon.observe(s) })
+    return () => { mid.disconnect(); soon.disconnect() }
+  }, [mount])
+  // The 3D scene runs only while chapter 2 is close (it renders every frame); it unloads when you are far from it.
+  const [sceneOn, setSceneOn] = useState(false)
+  useEffect(() => {
+    const el = document.getElementById('ch-2')
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setSceneOn(e.isIntersecting), { rootMargin: '60% 0px 60% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  const go = useCallback((n: number, smooth = true) => {
+    const k = Math.max(1, Math.min(6, n))
+    mount(k)
+    const el = document.getElementById(`ch-${k}`)
+    el?.scrollIntoView({ behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto', block: 'start' })
+  }, [mount])
+  // ?chapter=N: jump there once the page has its layout (and again after the first lazy panels settle).
+  useEffect(() => {
+    if (!asked) return
+    const j = () => document.getElementById(`ch-${asked}`)?.scrollIntoView({ behavior: 'auto', block: 'start' })
+    j()
+    const t = setTimeout(j, 400)
+    return () => clearTimeout(t)
+  }, [asked])
+
+  // ---- The room's pins: one poll for the whole page, while a chapter that shows them is in play ----
+  const [pins, setPins] = useState<PublicPin[]>([])
+  const wantPins = setup === 'ok' && (current >= 3 || Boolean(st.report))
+  useEffect(() => {
+    if (!wantPins) return
+    return pollVisible(async () => { const r = await loadTourMap(room); setPins(r.data.pins) }, 3000)
+  }, [wantPins, room, gen])
+
+  const ourPin = useMemo(() => {
+    const r = st.report?.pin
+    if (!r) return undefined
+    const q = pins.find((p) => p.id === r.id)
+    let p: PublicPin = q ? { ...r, ...q, count: Math.max(q.count, r.count), verified: q.verified ?? r.verified } : r
+    if (st.closed && p.status !== 'closed') p = { ...p, status: 'closed' }
+    return p
+  }, [pins, st.report?.pin, st.closed])
+  const pinRef = useRef(ourPin)
+  pinRef.current = ourPin
+  const mapPins = useMemo(() => (ourPin ? [...pins.filter((p) => p.id !== ourPin.id), ourPin] : pins), [pins, ourPin])
+  const reported = Boolean(st.report)
+
+  // ---- Notes per chapter, and the run that "Do it for me" is doing ----
+  const [notes, setNotes] = useState<Record<number, Note | undefined>>({})
+  const note = useCallback((n: number, v: Note | undefined) => setNotes((x) => ({ ...x, [n]: v })), [])
+  const [running, setRunning] = useState<number | null>(null)
+  const [auto, setAuto] = useState(false)
+  const runId = useRef(0)
+  const alive = (id: number) => runId.current === id
+
+  // ---- Chapter 3: your report, through the real chat ----
+  const [ask, setAsk] = useState<{ text: string; n: number; photoSample?: boolean }>()
+  const [chatOpen, setChatOpen] = useState(false)
+  const [pathLive, setPathLive] = useState<PathLive>()
+  // Chapter 4's issue page, open on a pin.
+  const [issueOpen, setIssueOpen] = useState<string | null>(null)
+  const reportPath: PathLive | undefined = pathLive ?? (st.report ? {
+    steps: (st.report.steps ?? []).map((s) => ({ step: s.step, ms: s.ms })), pinned: true, voice: Boolean(st.report.steps?.some((s) => s.step === 'transcribe')),
+    photo: st.report.photo?.matches as PathLive['photo'],
+  } : undefined)
+
+  const sendTurn = useCallback((input: TurnInput, onEvent: (e: TurnEvent, source: Source) => void, signal?: AbortSignal) => {
+    setPathLive({ steps: [], pinned: false, voice: Boolean(input.audio) })
+    return tourSend(input, onEvent, signal)
+  }, [])
+
+  const onTurnEvent = useCallback((e: TurnEvent) => {
+    switch (e.type) {
+      case 'step':
+        setPathLive((p) => (p ? { ...p, steps: [...p.steps, { step: e.step.step, ms: e.step.ms }] } : p))
+        break
+      case 'heard':
+        setPathLive((p) => (p ? { ...p, voice: true } : p))
+        break
+      case 'pin':
+        setPathLive((p) => (p ? { ...p, pinned: true } : p))
+        setSt((s) => {
+          const cur = s.report
+          // Your report is the first pin you make (a garbage pin wins over another kind).
+          if (cur && cur.pin.id !== e.pin.id && !(cur.pin.kind !== 'garbage' && e.pin.kind === 'garbage')) return s
+          const same = cur?.pin.id === e.pin.id
+          return { ...s, report: { ...(same ? cur : {}), pin: e.pin, report_id: same ? cur?.report_id : e.report_id, at: same && cur ? cur.at : new Date().toISOString(), to_pin_ms: same ? cur?.to_pin_ms : e.ms } }
+        })
+        note(3, undefined)
+        break
+      case 'photo':
+        setPathLive((p) => (p ? { ...p, photo: e.check.matches } : p))
+        setSt((s) => (s.report ? {
+          ...s, report: { ...s.report, pin: e.pin.id === s.report.pin.id ? e.pin : s.report.pin, photo: { public: e.public, at: e.at, sample: e.sample, matches: e.check.matches } },
+        } : s))
+        break
+      case 'points':
+        void refreshPoints()
+        break
+      case 'done':
+        setSt((s) => (s.report && (!e.report_id || e.report_id === s.report.report_id) && !s.report.steps
+          ? { ...s, report: { ...s.report, steps: e.trace, total_ms: e.timings.total_ms } } : s))
+        // On a phone the story comes back, so you see your pin land in the next chapter.
+        if (phoneRef.current && e.report_id) setTimeout(() => setChatOpen(false), 2200)
+        break
+      case 'cap':
+        note(3, { tone: 'cap', text: e.message.text })
+        break
+      case 'error':
+        note(3, { tone: 'error', text: `${e.message} Try again, or tap Do it for me.` })
+        break
+    }
+  }, [note]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---- Chapter 2: the mission marker hands the place to chapter 3 ----
+  const lastMission = useRef(0)
+  const onMission = useCallback((_d?: MissionDetail) => {
+    if (Date.now() - lastMission.current < 1500) return
+    lastMission.current = Date.now()
+    unlockAudio()
+    setSt((s) => (s.mission ? s : { ...s, mission: true }))
+    mount(3)
+    setTimeout(() => go(3), 60)
+    if (phoneRef.current) setChatOpen(true)
+  }, [go, mount])
+  useEffect(() => {
+    const h = (e: Event) => onMission((e as CustomEvent<MissionDetail>).detail)
+    addEventListener(MISSION_EVENT, h)
+    return () => removeEventListener(MISSION_EVENT, h)
+  }, [onMission])
+
+  // ---- Points (simulated): live from /api/issue/points; on sample data, counted here from what happened ----
+  const [points, setPoints] = useState<{ data: PointsResponse; source: Source }>()
+  const refreshPoints = useCallback(() => getPoints(room, user).then(setPoints).catch(() => {}), [room, user])
+  useEffect(() => {
+    if (!reported || current < 2) return
+    return pollVisible(refreshPoints, 5000)
+  }, [reported, current, refreshPoints])
+
+  // ---- Chapter 5: City Ops in the sandbox ----
+  const [ops, setOps] = useState<OpsStateResponse | null>(null)
+  const opsRef = useRef(ops)
+  opsRef.current = ops
+  const onOps = useCallback((s: OpsStateResponse) => setOps((o) => (o && opsSig(o) === opsSig(s) ? o : s)), [])
+  const refreshOps = useCallback(async () => { try { const r = await getOpsState(room); onOps(r.data); return r.data } catch { return opsRef.current } }, [room, onOps])
+  const [cityView, setCityView] = useState<CityView>('ops')
+  const [opsOpen, setOpsOpen] = useState(false)
+  const [opsBusy, setOpsBusy] = useState(false)
+
+  const task = useMemo(() => ourTask(ops, ourPin?.id, isMock()), [ops, ourPin?.id])
+  const rejectMsg = useMemo(() => [...(ops?.chats.sanitation ?? [])].reverse().find((m) => m.verdict && m.verdict.result !== 'fixed' && (!task || !m.task_id || m.task_id === task.id)), [ops, task])
+  const rejected = Boolean(st.rejected || rejectMsg)
+  const verified = taskAt(task, 'verified', 'closed')
+  const closed = Boolean(st.closed || (ourPin?.status === 'closed'))
+  useEffect(() => { if (rejectMsg && !st.rejected) setSt((s) => ({ ...s, rejected: true })) }, [rejectMsg, st.rejected])
+
+  // Your own thread's "Fixed" (the close notice with the crew's photo).
+  const [fixedMsg, setFixedMsg] = useState<ChatMessage>()
+  useEffect(() => {
+    if (!reported || fixedMsg || current < 5 || isMock()) return
+    return pollVisible(async () => {
+      const r = await getThread(room, user)
+      if (r.source !== 'live') return
+      const m = [...r.data.messages].reverse().find((x) => x.from === 'official' && (x.pin_id === stRef.current.report?.pin.id || /fixed|ठीक/i.test(x.text)) && (x.image_url || /fixed/i.test(x.text)))
+      if (m) setFixedMsg(m)
+    }, 3000)
+  }, [reported, fixedMsg, current, room, user])
+
+  // Verified: the pin closes (the server's close action; on sample data, here) and your chat gets its "Fixed".
+  useEffect(() => {
+    if (!verified || st.closed) return
+    if (isMock() || ourPin?.status === 'closed') {
+      setSt((s) => ({ ...s, closed: true }))
+      if (isMock()) void injectFixed()
+    }
+  }, [verified, ourPin?.status, st.closed]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Sample data only: the close notice the server sends, in your own thread, so the chat shows "Fixed". */
+  const injectFixed = async () => {
+    const photo = (await firstImage(['/samples/story-crew-cleared.jpg', SAMPLE_PHOTOS.cleared])) ?? SAMPLE_PHOTOS.cleared
+    const id = `m_fixstory-${stRef.current.report?.pin.id ?? 'pin'}`
+    const msg: ChatMessage = { id, at: new Date().toISOString(), from: 'official', kind: 'notice', text: 'Fixed: verified by photo check', image_url: photo, pin_id: stRef.current.report?.pin.id }
+    const items = loadChat<{ id: string }>(room, user)
+    if (!items.some((i) => i.id === id)) saveChat(room, user, [...items, { t: 'msg', id, at: msg.at, from: 'official', text: msg.text, image: photo }])
+    setFixedMsg(msg)
+    setChatGen((g) => g + 1)
+  }
+
+  // ---- Chapter 6: tonight's forecast, recomputed when your issue or its close lands ----
+  const [forecast, setForecast] = useState<{ data: ForecastResponse; source: Source }>()
+  const forecastRef = useRef(forecast)
+  forecastRef.current = forecast
+  const [fcError, setFcError] = useState<string>()
+  const loadForecast = useCallback(async () => {
+    try { const r = await getForecast(room); setForecast(r); setFcError(undefined); return r.data } catch (e) { setFcError(errText(e)); return undefined }
+  }, [room])
+  const near6 = near.has(6)
+  useEffect(() => { if (near6 && setup === 'ok') void loadForecast() }, [near6, setup, st.report?.pin.id, closed, st.decided?.length, loadForecast])
+  const onApproved = useCallback((r: DecideResponse) => {
+    setSt((s) => ({ ...s, decided: [...new Set([...(s.decided ?? []), r.decision.id])] }))
+    note(6, { tone: 'info', text: `Approved: ${r.tasks.length || 'its'} ${r.tasks.length === 1 ? 'task' : 'tasks'} created in City Ops.` })
+    void refreshOps()
+  }, [note, refreshOps])
+
+  // ================= "Do it for me": each chapter's step, and everything before it =================
+
+  const ensureReport = async (id: number): Promise<boolean> => {
+    if (stRef.current.report) return true
+    mount(3)
+    if (phoneRef.current) setChatOpen(true)
+    note(3, undefined)
+    setAsk({ text: STORY_LINES[0].text, n: Date.now(), photoSample: true })
+    const ok = await waitFor(() => Boolean(stRef.current.report) || !alive(id), 60_000)
+    if (!stRef.current.report && alive(id)) note(3, { tone: 'error', text: 'Your report did not reach the map. Try again, or type the line in the chat.' })
+    return ok && Boolean(stRef.current.report) && alive(id)
+  }
+
+  const watching = useRef(false)
+  const patchNote = (nid: string, f: Partial<WatchRun>) => setSt((s) => (s.watch
+    ? { ...s, watch: { ...s.watch, notes: s.watch.notes.map((n) => (n.id === nid ? { ...n, ...f } : n)) } } : s))
+  const bumpPin = (p: PublicPin) => setSt((s) => (s.report && s.report.pin.id === p.id && p.count >= s.report.pin.count ? { ...s, report: { ...s.report, pin: p } } : s))
+
+  const ensureWatch = async (id: number): Promise<boolean> => {
+    if (!(await ensureReport(id))) return false
+    if (stRef.current.watch?.done) return true
+    if (watching.current) return waitFor(() => Boolean(stRef.current.watch?.done) || !alive(id), 90_000)
+    watching.current = true
+    mount(4)
+    note(4, undefined)
+    const runs = stRef.current.watch?.notes.length ? stRef.current.watch.notes : watchRuns(room)
+    setSt((s) => ({ ...s, watch: { notes: runs, done: false } }))
+    // One at a time: each note lands on the pin before the next, so the count reads 2, 3, 4.
+    for (const r of runs) {
+      if (!alive(id)) { patchNote(r.id, { status: 'error', error: 'Not sent' }); continue }
+      if (r.status === 'done' || r.status === 'pinned') continue
+      patchNote(r.id, { status: 'sending', error: undefined })
+      try {
+        await tourSend({ room, user: r.user, text: r.text, voice: false, placeId: STORY_PLACE_ID }, (e) => {
+          if (e.type === 'pin') { patchNote(r.id, { status: 'pinned', count: e.pin.count, merged: e.merged }); bumpPin(e.pin) }
+          if (e.type === 'cap') note(4, { tone: 'cap', text: e.message.text })
+          if (e.type === 'error') { patchNote(r.id, { status: 'error', error: 'Not sent' }); note(4, { tone: 'error', text: `A note did not go through: ${e.message}` }) }
+          if (e.type === 'done') setSt((s) => (s.watch ? { ...s, watch: { ...s.watch, notes: s.watch.notes.map((n) => (n.id === r.id && n.status !== 'error' ? { ...n, status: 'done' } : n)) } } : s))
+        })
+      } catch (e) {
+        patchNote(r.id, { status: 'error', error: 'Connection dropped' })
+        note(4, { tone: 'error', text: `A note did not go through: ${errText(e)}` })
+      }
+      await sleep(250)
+    }
+    setSt((s) => (s.watch ? { ...s, watch: { ...s.watch, done: true } } : s))
+    watching.current = false
+    // The issue page opens on your pin: the count of people, the photos, verified, the timeline.
+    if (stRef.current.report) setIssueOpen(stRef.current.report.pin.id)
+    return alive(id)
+  }
+
+  /** Approve Sanitation's proposal with the one edit (send 3), by tap: code only, no AI. */
+  const approveByTap = async (): Promise<boolean> => {
+    const s = await refreshOps()
+    const t = ourTask(s, pinRef.current?.id, isMock())
+    if (!s || !t) { note(5, { tone: 'info', text: 'Sanitation has not proposed a crew for your pin yet.' }); return false }
+    if (taskAt(t, ...AFTER_DISPATCH)) return true
+    const prop = s.proposals.find((p) => p.task_ids.includes(t.id) || p.id === t.proposal_id)
+    try {
+      if (t.crew_size !== APPROVE_CREW) await opsAct({ room, action: 'edit', proposal_id: prop?.id, task_id: t.id, crew_size: APPROVE_CREW, lang: 'en' })
+      if (prop && prop.status === 'proposed') await opsAct({ room, action: 'approve', proposal_id: prop.id, lang: 'en' })
+      await opsAct({ room, action: 'dispatch', proposal_id: prop?.id, task_id: t.id, lang: 'en' })
+    } catch (e) {
+      note(5, { tone: 'error', text: `That did not go through: ${errText(e)}. Try again.` })
+      return false
+    }
+    await refreshOps()
+    return true
+  }
+  /** The same by voice: the line goes to the chief agent, whose spoken reply plays. */
+  const sayApprove = async () => {
+    if (opsBusy) return
+    unlockAudio()
+    setOpsBusy(true)
+    note(5, undefined)
+    try {
+      await opsTurn({ room, text: APPROVE_LINE, lang: 'en', voice: true }, (e) => {
+        if (e.type === 'error') note(5, { tone: 'error', text: `${e.message} Approve by tap instead.` })
+      })
+    } catch (e) { note(5, { tone: 'error', text: `City Ops did not answer (${errText(e)}). Approve by tap instead.` }) }
+    await refreshOps()
+    setOpsBusy(false)
+  }
+  /** No proposal for your pin yet: ask the chief for a crew, in words. */
+  const askChief = async () => {
+    setOpsBusy(true)
+    try { await opsTurn({ room, text: 'Send Sanitation to the Rajwada food stalls now: the bins are overflowing.', lang: 'en', voice: false }, () => {}) } catch { /* the note below covers it */ }
+    await refreshOps()
+    setOpsBusy(false)
+  }
+  const crew = async (action: 'ack' | 'done', sample?: Sample) => {
+    const t = ourTask(await refreshOps(), pinRef.current?.id, isMock())
+    if (!t) return
+    setOpsBusy(true)
+    setCityView('crew')
+    try {
+      const r = await crewTurn({ room, agent: 'sanitation', action, task_id: t.id, sample, lang: 'en' })
+      if (r.data.task?.verify && r.data.task.verify.result !== 'fixed') setSt((s) => ({ ...s, rejected: true }))
+    } catch (e) { note(5, { tone: 'error', text: `The crew's message did not go through: ${errText(e)}` }) }
+    await refreshOps()
+    setOpsBusy(false)
+  }
+
+  const ensureCityActs = async (id: number): Promise<boolean> => {
+    if (stRef.current.closed) return true
+    if (!(await ensureWatch(id))) return false
+    mount(5)
+    note(5, undefined)
+    // Sanitation proposes a crew once your garbage pin is verified (REPORT lane, from City Ops); wait for it.
+    let t = ourTask(await refreshOps(), pinRef.current?.id, isMock())
+    for (let i = 0; !t && i < 12 && alive(id); i++) { await sleep(1500); t = ourTask(await refreshOps(), pinRef.current?.id, isMock()) }
+    if (!t && alive(id)) {
+      await askChief()
+      for (let i = 0; !t && i < 8 && alive(id); i++) { await sleep(1500); t = ourTask(await refreshOps(), pinRef.current?.id, isMock()) }
+    }
+    if (!t || !alive(id)) { if (alive(id)) note(5, { tone: 'error', text: 'City Ops has no task for your pin yet. Try again in a moment.' }); return false }
+    if (!taskAt(t, ...AFTER_DISPATCH)) { if (!(await approveByTap())) return false; await sleep(1200) }
+    t = ourTask(await refreshOps(), pinRef.current?.id, isMock()) ?? t
+    if (!alive(id)) return false
+    if (!taskAt(t, ...AFTER_ACK)) { await crew('ack'); await sleep(1200) }
+    if (!stRef.current.rejected && !taskAt(ourTask(opsRef.current, pinRef.current?.id, isMock()), 'verified', 'closed') && alive(id)) {
+      await crew('done', 'overflowing')
+      await sleep(1800)
+    }
+    if (!taskAt(ourTask(opsRef.current, pinRef.current?.id, isMock()), 'verified', 'closed') && alive(id)) await crew('done', 'cleared')
+    // The pin closes on the server's close action; wait for the map (on sample data the close is here).
+    await waitFor(() => Boolean(stRef.current.closed) || !alive(id), 20_000, 500)
+    void refreshPoints()
+    return Boolean(stRef.current.closed) && alive(id)
+  }
+
+  const ensureLearn = async (id: number): Promise<boolean> => {
+    await ensureReport(id)
+    if (!alive(id)) return false
+    mount(6)
+    note(6, undefined)
+    const f = forecastRef.current?.data ?? (await loadForecast())
+    if (!f) { note(6, { tone: 'error', text: 'The forecast did not load. Try again.' }); return false }
+    const done = new Set(stRef.current.decided ?? [])
+    const d = f.decisions.find((x) => x.includes_your_issue && x.status !== 'approved' && !done.has(x.id))
+      ?? f.decisions.find((x) => x.status !== 'approved' && !done.has(x.id))
+    if (d) {
+      try { onApproved((await decide(room, d.id)).data) } catch (e) { note(6, { tone: 'error', text: `Approve did not go through: ${errText(e)}` }); return false }
+    }
+    await loadForecast()
+    return alive(id)
+  }
+
+  const RUN: Record<number, (id: number) => Promise<boolean>> = { 3: ensureReport, 4: ensureWatch, 5: ensureCityActs, 6: ensureLearn }
+  const runChapter = async (n: number) => {
+    if (running !== null) return
+    unlockAudio()
+    const id = ++runId.current
+    setRunning(n)
+    try { await RUN[n](id) } finally { if (alive(id)) setRunning(null) }
+  }
+  /** The whole loop, chapters 3 to 6, without typing: the page moves with it. */
+  const runAll = async () => {
+    if (running !== null) return
+    unlockAudio()
+    const id = ++runId.current
+    setAuto(true)
+    for (const n of [3, 4, 5, 6]) {
+      if (!alive(id)) break
+      setRunning(n)
+      go(n)
+      await sleep(900)
+      const ok = await RUN[n](id)
+      if (!ok || !alive(id)) break
+      await sleep(1600)
+    }
+    if (alive(id)) { setRunning(null); setAuto(false) }
+  }
+  const stop = () => { runId.current++; watching.current = false; setRunning(null); setAuto(false) }
+
+  const startOver = async () => {
+    stop()
+    stopAll()
+    saveChat(room, user, [])
+    resetOpsSim()
+    setSt({ ...FRESH })
+    setPathLive(undefined)
+    setOps(null)
+    setFixedMsg(undefined)
+    setIssueOpen(null)
+    setForecast(undefined)
+    setAsk(undefined)
+    setNotes({})
+    setPins([])
+    setGen((g) => g + 1)
+    setSetup('busy')
+    go(1)
+    try {
+      await resetSandbox(room, true)
+      setSt((s) => ({ ...s, seeded: true }))
+      setSetup('ok')
+    } catch (e) {
+      setSetup('error')
+      setSetupError(errText(e))
+    }
+  }
+
+  // ---- What is done, and what waits ----
+  const watchCount = ourPin?.count ?? 0
+  const done = (n: number) => n === 1 ? current > 1 || reported : n === 2 ? Boolean(st.mission) : n === 3 ? reported
+    : n === 4 ? Boolean(st.watch?.done) || watchCount >= 4 : n === 5 ? closed : (st.decided?.length ?? 0) > 0
+  const locked = (n: number) => (n === 4 || n === 5) && !reported
+
+  const shownPoints = points?.source === 'fixture'
+    ? (ourPin?.verified || (ourPin?.count ?? 0) >= 2 ? POINTS.verified : 0) + (closed ? POINTS.fixed : 0)
+    : points?.data.points
+
+  // Chapter 5's steps, as the tour's checklist.
+  const briefIn = Boolean(ops?.group.some((m) => m.part === 'brief'))
+  const steps5: Step4[] = [
+    {
+      id: 'propose', title: 'Sanitation proposes a crew for your pin.', done: Boolean(task),
+      detail: <p>{briefIn ? 'The chief’s brief lists your Rajwada pin. Sanitation’s proposal comes once the pin is verified.' : 'Opening City Ops: the chief posts its brief, unasked.'}</p>,
+      action: task ? undefined : <button type="button" className="tc-skip" onClick={() => void askChief()} disabled={opsBusy || !reported}>No proposal yet? Ask the chief</button>,
+    },
+    {
+      id: 'approve', title: `Approve it, with one edit: send ${APPROVE_CREW}.`, done: taskAt(task, ...AFTER_DISPATCH),
+      detail: <p>Say it to the chief, or tap. The crew size changes, then the task goes out.</p>,
+      action: (
+        <>
+          <button type="button" className="btn primary os-say" onClick={() => void sayApprove()} disabled={opsBusy || !task}>
+            <Icon name="mic" size={17} /><span>“{APPROVE_LINE}”</span>
+          </button>
+          <button type="button" className="tc-skip" onClick={async () => { setOpsBusy(true); await approveByTap(); setOpsBusy(false) }} disabled={opsBusy || !task}>Or approve by tap</button>
+        </>
+      ),
+    },
+    {
+      id: 'ack', title: 'The agent and its crew acknowledge.', done: taskAt(task, ...AFTER_ACK) || rejected || verified,
+      detail: <p>Sanitation posts “on it” in City Ops; its crew lead replies on the way.</p>,
+      action: <button type="button" className="btn ghost" onClick={() => void crew('ack')} disabled={opsBusy}>Reply as the crew: on the way</button>,
+    },
+    {
+      id: 'reject', title: 'The overflowing photo is turned down.', done: rejected || verified,
+      detail: <p>The crew sends Done with the still-overflowing sample. The AI photo check should refuse it.</p>,
+      action: <button type="button" className="btn ghost" onClick={() => void crew('done', 'overflowing')} disabled={opsBusy}>Send the overflowing sample</button>,
+    },
+    {
+      id: 'verify', title: 'The cleared photo is verified; the pin closes.', done: verified,
+      detail: <>{rejectMsg?.verdict && <p className="os-bad"><b>Turned down:</b> {rejectMsg.verdict.reason}</p>}<p>Now the cleared sample, from the same spot.</p></>,
+      action: <button type="button" className="btn ghost" onClick={() => void crew('done', 'cleared')} disabled={opsBusy}>Send the cleared sample</button>,
+    },
+    {
+      id: 'fixed', title: 'Your chat shows Fixed, and your points go up.', done: Boolean(fixedMsg),
+      detail: <p className="wait">Telling everyone who reported it</p>,
+    },
+  ]
+  const crewSuggest: Sample | undefined = verified ? undefined : rejected ? 'cleared' : 'overflowing'
+  const cityStates: Record<'chief' | 'agent' | 'crew' | 'check' | 'fixed', NodeState> = !reported
+    ? { chief: 'todo', agent: 'todo', crew: 'todo', check: 'todo', fixed: 'todo' }
+    : {
+      chief: briefIn || task ? 'done' : 'now',
+      agent: task ? 'done' : briefIn ? 'now' : 'todo',
+      crew: taskAt(task, ...AFTER_ACK) || verified ? 'done' : taskAt(task, 'dispatched') ? 'now' : 'todo',
+      check: verified ? 'done' : rejected ? 'bad' : taskAt(task, 'acknowledged', 'done') ? 'now' : 'todo',
+      fixed: closed ? 'done' : verified ? 'now' : 'todo',
+    }
+  const fc = forecast?.data
+  const decidedN = (st.decided?.length ?? 0) || (fc?.decisions.filter((d) => d.status === 'approved').length ?? 0)
+  const learnStates: Record<'history' | 'issue' | 'risk' | 'decide' | 'tasks', NodeState> = {
+    history: fc ? 'done' : 'todo',
+    issue: fc?.learned ? 'done' : reported ? 'now' : 'todo',
+    risk: fc ? 'done' : 'todo',
+    decide: fc?.decisions.length ? 'done' : 'todo',
+    tasks: decidedN ? 'done' : fc ? 'now' : 'todo',
+  }
+
+  // ---- The chapters ----
+  const doBtn = (n: number, label = 'Do it for me') => (
+    <button type="button" className="btn primary s-do-btn" onClick={() => void runChapter(n)} disabled={running !== null || setup === 'busy'}>
+      <G name="spark" size={18} />{running === n ? 'Doing it for you…' : label}
+    </button>
+  )
+  const noteLine = (n: number) => notes[n] && <p className={`s-note ${notes[n]!.tone}`} role={notes[n]!.tone === 'error' ? 'alert' : undefined}>{notes[n]!.text}</p>
+  const lockCard = (n: number) => (
+    <div className="s-lock">
+      <G name="lock" size={26} />
+      <p><b>This needs your report first.</b> The city can’t act before someone reports it.</p>
+      <div className="s-lock-act">
+        <button type="button" className="btn ghost" onClick={() => go(3)}>Report in chapter 3</button>
+        {doBtn(n)}
+      </div>
+    </div>
+  )
+  const wait = (h: string) => <div className={`s-panel-wait ${h}`} role="status"><p className="wait">Loading</p></div>
+
+  const qrUrl = `${location.origin}/?room=${room}`
+
   return (
-    <main className="story-stub" style={{ padding: 24 }}>
-      <h1>Indore&rsquo;s living map</h1>
-      <p>Explore the city, report in your own voice, and a city that learns to fix things before you complain.</p>
-      <ol>{CHAPTERS.map((c) => <li key={c.id}>{c.name}</li>)}</ol>
-      <p className="muted">Room {room}. The story is being built.</p>
-    </main>
+    <div className="story">
+      <Rail at={current} done={done} locked={locked} onJump={go} />
+
+      <main className="s-main">
+        {/* ---- 1 Land in Indore ---- */}
+        <section id="ch-1" data-ch="1" className="s-ch s-hero" aria-labelledby="ch-1-h">
+          <header className="s-brand">
+            <Mark size={40} />
+            <div className="s-brand-name">
+              <b>Indore Saathi <span lang="hi">इंदौर साथी</span></b>
+              <span>A layer built to plug into IMC’s site and its 311 app</span>
+            </div>
+            <button type="button" className="restart s-restart" onClick={() => void startOver()} disabled={setup === 'busy'}>
+              <Icon name="reset" size={15} />{setup === 'busy' ? 'Setting up…' : 'Start over'}
+            </button>
+          </header>
+          <div className="s-hero-grid">
+            <div className="s-hero-copy">
+              <h1 id="ch-1-h">{CHAPTERS[0].title}</h1>
+              <p className="s-oneline">{ONE_LINE}</p>
+              <div className="s-hero-act">
+                <button type="button" className="btn primary big" onClick={() => { unlockAudio(); go(2) }}>Start</button>
+                <button type="button" className="btn ghost big" onClick={() => void runAll()} disabled={running !== null || setup === 'busy'}>
+                  <G name="spark" size={18} />Do it all for me
+                </button>
+              </div>
+              <p className="s-setup" role="status">
+                {setup === 'busy' ? <span className="wait">Setting up your own sandbox map</span>
+                  : setup === 'error' ? <span className="s-note error">Your sandbox could not be set up ({setupError}). Start over tries again.</span>
+                    : <>Everything here runs live, in {room.startsWith('t-') ? 'your own sandbox room' : `the ${room} room`}{isMock() ? ', on sample data' : ''}.</>}
+              </p>
+            </div>
+            {!phone && (
+              <aside className="s-qr" aria-label="Open the story on your phone">
+                <Suspense fallback={<div className="qr" style={{ width: 104, height: 104 }} />}>
+                  <Qr text={qrUrl} size={104} label="QR code that opens this story, in this sandbox, on a phone" />
+                </Suspense>
+                <p><b>On your phone</b>Scan to carry on there, in the same sandbox.</p>
+              </aside>
+            )}
+          </div>
+          <TodayVsSaathi />
+          <Facts />
+        </section>
+
+        {/* ---- 2 Explore ---- */}
+        <Chapter n={2} graphic={<RajwadaPlan reached={st.mission} />}
+          actions={<button type="button" className="btn primary s-do-btn" onClick={() => startMission(onMission)}><G name="marker" size={18} />Start the mission</button>}
+          panel={<ExplorePanel phone={phone} live={phone ? near.has(2) : sceneOn} points={shownPoints} onMission={onMission} />} />
+
+        {/* ---- 3 Report ---- */}
+        <Chapter n={3} graphic={<ReportPath live={reportPath} />} note={noteLine(3)}
+          actions={<>{doBtn(3)}{phone && <button type="button" className="btn ghost" onClick={() => { mount(3); setChatOpen(true) }}><Icon name="mic" size={17} />Open the chat</button>}</>}
+          panel={
+            <>
+              {phone && <ReportStatus pin={ourPin} photo={st.report?.photo} onOpen={() => { mount(3); setChatOpen(true) }} />}
+              {(near.has(3) || chatOpen) && setup !== 'busy' ? (
+                <Suspense fallback={phone ? null : wait('tall')}>
+                  <ReportPanel room={room} user={user} chatKey={`${room}:${user}:${gen}:${chatGen}`} ask={ask} send={sendTurn}
+                    onTurnEvent={onTurnEvent} onPinLink={() => { setChatOpen(false); go(4) }} sheet={phone} open={chatOpen} onClose={() => setChatOpen(false)} />
+                </Suspense>
+              ) : !phone && wait('tall')}
+            </>
+          } />
+
+        {/* ---- 4 Together ---- */}
+        <Chapter n={4} graphic={<FourToOne count={watchCount} verified={ourPin?.verified} />} note={noteLine(4)}
+          actions={locked(4) ? doBtn(4) : (
+            <button type="button" className="btn primary s-do-btn" onClick={() => void runChapter(4)} disabled={running !== null || Boolean(st.watch)}>
+              <G name="people" size={18} />{st.watch?.done ? 'Watched' : running === 4 ? 'Watching…' : 'Watch'}
+            </button>
+          )}
+          panel={locked(4) ? lockCard(4) : near.has(4) ? (
+            <Suspense fallback={wait('map')}>
+              <TogetherPanel room={room} pins={mapPins} ourPin={ourPin} notes={st.watch?.notes} issueOpen={issueOpen} onIssue={setIssueOpen}
+                points={points?.data ? { ...points.data, points: shownPoints ?? points.data.points } : undefined} pointsSource={points?.source} />
+            </Suspense>
+          ) : wait('map')} />
+
+        {/* ---- 5 The city acts ---- */}
+        <Chapter n={5} graphic={<CityFlow states={cityStates} />} note={noteLine(5)}
+          actions={<>{doBtn(5)}{phone && !locked(5) && <button type="button" className="btn ghost" onClick={() => setOpsOpen(true)}><Icon name="layers" size={17} />Open City Ops</button>}</>}
+          panel={locked(5) ? lockCard(5) : near.has(5) ? (
+            <Suspense fallback={wait('tall')}>
+              <CityPanel room={room} gen={gen} view={cityView} onView={setCityView} onState={onOps} steps={steps5} fixed={fixedMsg}
+                points={shownPoints} suggest={crewSuggest} sheet={phone} open={opsOpen} onClose={() => setOpsOpen(false)} />
+            </Suspense>
+          ) : wait('tall')} />
+
+        {/* ---- 6 The city learns, then under the hood ---- */}
+        <Chapter n={6} graphic={<LearnFlow states={learnStates} n={{ decisions: fc?.decisions.length, approved: decidedN }} />} note={noteLine(6)}
+          actions={doBtn(6, 'Approve one for me')}
+          panel={near.has(6) ? (
+            <Suspense fallback={wait('tall')}>
+              <LearnPanel room={room} forecast={fc} source={forecast?.source} ourPin={ourPin} onApproved={onApproved} error={fcError} />
+            </Suspense>
+          ) : wait('tall')}
+          after={
+            <section className="s-hood" aria-labelledby="hood-h">
+              <h3 id="hood-h">Under the hood</h3>
+              <p className="s-line">One loop: what you say becomes a pin, the city acts on it, and the model learns from both.</p>
+              <HoodLoop backtest={fc?.backtest} />
+              <p className="s-end">
+                <a className="link" href={`/map${room === 'demo' ? '?room=demo' : ''}`}>The live city map</a>
+                <a className="link" href="https://github.com/Zugzwang-world/indore-saathi" target="_blank" rel="noopener">The code on GitHub</a>
+              </p>
+            </section>
+          } />
+      </main>
+
+      {auto && running !== null && (
+        <div className="s-auto" role="status" aria-live="polite">
+          <G name="spark" size={18} />
+          <span>Doing it for you: <b>{running}. {CHAPTERS[running - 1].name}</b></span>
+          <button type="button" className="tc-skip" onClick={stop}>Stop</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** A chapter: its number and name, a headline, one sentence, the infographic and the action on the left; the live
+ *  panel on the right (stacked on a phone). */
+function Chapter({ n, graphic, actions, note, panel, after }: { n: number; graphic: ReactNode; actions?: ReactNode; note?: ReactNode; panel: ReactNode; after?: ReactNode }) {
+  const c = CHAPTERS[n - 1]
+  return (
+    <section id={`ch-${n}`} data-ch={n} className={`s-ch s-ch-${n}`} aria-labelledby={`ch-${n}-h`}>
+      <div className="s-grid">
+        <div className="s-copy">
+          <p className="s-num"><span>{n}</span>{c.name}</p>
+          <h2 id={`ch-${n}-h`}>{c.title}</h2>
+          <p className="s-line">{c.line}</p>
+          <div className="s-graphic">{graphic}</div>
+          {actions && <div className="s-actions">{actions}</div>}
+          {note}
+        </div>
+        <div className="s-live">{panel}</div>
+      </div>
+      {after}
+    </section>
+  )
+}
+
+/** Phone, chapter 3: what happened to your report, over the chat's button. */
+function ReportStatus({ pin, photo, onOpen }: { pin?: PublicPin; photo?: { public: boolean; matches: string; at: string }; onOpen: () => void }) {
+  return (
+    <button type="button" className="s-report-card" onClick={onOpen}>
+      <span className="s-rc-icon" aria-hidden="true"><G name={pin ? 'pin' : 'mic'} size={24} /></span>
+      <span className="s-rc-words">
+        {pin ? (
+          <>
+            <b>Your pin is on the map</b>
+            <span>{pin.summary || 'Garbage'} at {pin.place_name}{pin.verified ? ', verified' : ''}{photo?.matches === 'yes' ? ', photo matches' : ''}</span>
+          </>
+        ) : (
+          <>
+            <b>Tell Saathi what you see</b>
+            <span>Hold the mic, or tap a line. You’re at Rajwada, by the food stalls.</span>
+          </>
+        )}
+      </span>
+    </button>
   )
 }

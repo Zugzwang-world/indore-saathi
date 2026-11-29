@@ -1,0 +1,162 @@
+// The story at `/` (B8; docs/briefs/B8-story-site.md): its content (web/content/story/, numbers.json), its saved
+// progress per room, and the steps "Do it for me" runs. The sandbox, the reset and the fixture fallback are the tour's
+// (lib/tour.ts), so a judge's story room behaves exactly like a tour room: `t-` + 6, reset on first open.
+import type {
+  Lang, OpsStateResponse, PublicPin, StallContent, StoryFact, Task, TraceStep, WatchNote,
+} from '../../shared/types'
+import { STORY_PLACE_ID } from '../../shared/types'
+import stallRaw from '../../content/story/stall.json'
+import factsRaw from '../../content/story/facts.json'
+import watchRaw from '../../content/story/watch.json'
+import numbersRaw from '../../content/numbers.json'
+import type { Suggestion } from '../pages/ChatPage'
+
+// ---- Content (the DATA lane fills these files; the page reads them as they are) ----
+
+export const STALL = stallRaw as unknown as StallContent
+export const FACTS = (factsRaw as unknown as StoryFact[]).filter((f) => f && f.text_en)
+export const WATCH = (watchRaw as unknown as WatchNote[]).filter((n) => n && n.text)
+/** The one source of every measured number on the page. */
+export const NUM = numbersRaw as unknown as Record<string, string | undefined>
+
+/** The one line, word for word from the brief. */
+export const ONE_LINE = 'Explore the city, report in your own voice, and a city that learns to fix things before you complain.'
+
+/** Chapter 3's three suggested lines: the same bins in Hinglish (sent by "Do it for me"), Hindi and English. */
+export const STORY_LINES: Suggestion[] = [
+  { text: 'Rajwada ke paas khaane ke thelon ke paas dustbin bhar gaye hain', lang: 'hinglish' },
+  { text: 'राजवाड़ा के पास खाने के ठेलों के पास कूड़ेदान भर गए हैं', lang: 'hi' },
+  { text: 'The bins by the food stalls near Rajwada are overflowing', lang: 'en' },
+]
+
+/** The line the official says to the chief in chapter 5: approve with one edit. */
+export const APPROVE_LINE = 'Approve, but send 3'
+export const APPROVE_CREW = 3
+
+export interface Chapter { n: number; name: string; title: string; line: string }
+/** Each chapter: a headline of at most 8 words and one sentence of at most 20. */
+export const CHAPTERS: Chapter[] = [
+  { n: 1, name: 'Land', title: 'Indore’s living map', line: ONE_LINE },
+  { n: 2, name: 'Explore', title: 'Explore Rajwada at night', line: 'Walk the square, meet a stall owner, then step into the yellow mission marker.' },
+  { n: 3, name: 'Report', title: 'Say it once, in your voice', line: 'Hindi, Hinglish or English, with a live photo. Saathi sorts it and pins it.' },
+  { n: 4, name: 'Together', title: 'Four reports, one pin', line: 'Others see the same bins. Their reports join yours, so the city sees one problem.' },
+  { n: 5, name: 'The city acts', title: 'The city acts on your pin', line: 'Sanitation proposes a crew, you approve, and a photo check closes the pin.' },
+  { n: 6, name: 'The city learns', title: 'A city that learns from you', line: 'Your issue updates tonight’s forecast, so crews go out before anyone has to complain.' },
+]
+
+// ---- Saved progress, per room (a blocked localStorage never stops the story) ----
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const v = localStorage.getItem(key)
+    return v === null ? fallback : (JSON.parse(v) as T)
+  } catch { return fallback }
+}
+function write(key: string, value: unknown) {
+  try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* private mode: the story runs from memory */ }
+}
+
+export type NoteStatus = 'waiting' | 'sending' | 'pinned' | 'done' | 'error'
+export interface WatchRun { id: string; lang: Lang; text: string; audio?: string; user: string; status: NoteStatus; count?: number; merged?: boolean; error?: string }
+
+export interface StoryState {
+  seeded: boolean
+  /** Chapter 2: the mission marker was reached (or "Start the mission" tapped). */
+  mission?: boolean
+  /** Chapter 3: your report, its pin, its photo check and its measured times. */
+  report?: {
+    pin: PublicPin
+    report_id?: string
+    at: string
+    photo?: { public: boolean; at: string; sample: boolean; matches: string }
+    to_pin_ms?: number
+    total_ms?: number
+    steps?: TraceStep[]
+  }
+  /** Chapter 4: the three Watch notes. */
+  watch?: { notes: WatchRun[]; done: boolean }
+  /** Chapter 5: the crew's overflowing photo was turned down (seen once, kept across reloads). */
+  rejected?: boolean
+  /** Chapter 5: the pin closed on the crew's verified photo. */
+  closed?: boolean
+  /** Chapter 6: the decision cards approved here. */
+  decided?: string[]
+}
+
+export const FRESH: StoryState = { seeded: false }
+const stateKey = (room: string) => `saathi.story.state.${room}`
+
+export function loadStory(room: string): StoryState {
+  const s = read<StoryState>(stateKey(room), FRESH)
+  // A reload while Watch ran ends it: a note on its way counts as sent (the server has it), one waiting as not sent.
+  const watch = s.watch && !s.watch.done ? {
+    done: true,
+    notes: s.watch.notes.map((n): WatchRun => (n.status === 'sending' ? { ...n, status: 'done' } : n.status === 'waiting' ? { ...n, status: 'error', error: 'Not sent' } : n)),
+  } : s.watch
+  return { ...FRESH, ...s, watch }
+}
+export function saveStory(room: string, s: StoryState) { write(stateKey(room), s) }
+
+/** The rooms a story may reset by itself on first open: a judge's own sandbox. The stage's `demo` is reset only from
+ *  /presenter or by Start over. */
+export const autoResets = (room: string) => room.startsWith('t-')
+
+// ---- The chapter asked for in the address (?chapter=3), for the verifier, the presenter and the 3D scene ----
+
+export function askedChapter(): number | undefined {
+  const n = Number(new URLSearchParams(location.search).get('chapter'))
+  return Number.isInteger(n) && n >= 1 && n <= 6 ? n : undefined
+}
+
+// ---- Watch: three notes about the same bins, from three simulated people ----
+
+/** Each note comes from its own anonymous user, so the pin counts distinct people (u- + 6 to 32 letters or digits). */
+export function watchRuns(room: string): WatchRun[] {
+  const tag = room.replace(/[^a-z0-9]/gi, '').slice(0, 12)
+  return WATCH.slice(0, 3).map((n, i) => ({ id: n.id, lang: n.lang, text: n.text, audio: n.audio, user: `u-sw${tag}${i}`, status: 'waiting' }))
+}
+
+/** A Watch note's audio, when the file is really there (the dev server answers a missing file with the page). */
+export async function noteAudio(url?: string): Promise<Blob | undefined> {
+  if (!url) return undefined
+  try {
+    const r = await fetch(url)
+    if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('audio/')) return undefined
+    return await r.blob()
+  } catch { return undefined }
+}
+
+// ---- Chapter 5: the Sanitation task that acts on your pin ----
+
+const LIVE: Task['status'][] = ['proposed', 'approved', 'dispatched', 'acknowledged', 'done', 'verified', 'closed']
+/** The Sanitation task for your pin: linked by pin id, else the auto proposal's task at the Rajwada stalls; on the
+ *  fixture sandbox (no server) the sample plan's sweep stands in, so the steps can be seen. */
+export function ourTask(s: OpsStateResponse | null, pinId: string | undefined, fixture: boolean): Task | undefined {
+  if (!s) return undefined
+  const san = s.tasks.filter((t) => t.agent === 'sanitation' && LIVE.includes(t.status))
+  return san.find((t) => pinId && t.pin_id === pinId)
+    ?? san.find((t) => t.place_id === STORY_PLACE_ID && t.source !== 'model')
+    ?? (fixture ? san[0] : undefined)
+}
+export const taskAt = (t: Task | undefined, ...states: Task['status'][]) => Boolean(t && states.includes(t.status))
+export const AFTER_DISPATCH: Task['status'][] = ['dispatched', 'acknowledged', 'done', 'verified', 'closed']
+export const AFTER_ACK: Task['status'][] = ['acknowledged', 'done', 'verified', 'closed']
+
+// ---- Small helpers ----
+
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+export const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+/** Wait until `ok()` holds, checking every `every` ms, at most `ms`. */
+export async function waitFor(ok: () => boolean, ms: number, every = 400): Promise<boolean> {
+  const end = Date.now() + ms
+  while (Date.now() < end) {
+    if (ok()) return true
+    await sleep(every)
+  }
+  return ok()
+}
+
+/** "2.6 s" from a numbers.json key, or undefined when the key is not there yet. */
+export const secs = (k: string) => (NUM[k] ? `${NUM[k]} s` : undefined)
+export const pct = (k: string) => (NUM[k] ? `${NUM[k]}%` : undefined)
