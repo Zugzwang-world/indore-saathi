@@ -28,11 +28,13 @@ import { G } from '../components/story/glyphs'
 import { PanelBoundary } from '../components/story/PanelBoundary'
 import { Icon } from '../components/bits'
 import type { Step4 } from '../components/tour/Ops'
-import type { CityView } from '../components/story/CityPanel'
 
 const ReportPanel = lazy(() => import('../components/story/ReportPanel'))
 const TogetherPanel = lazy(() => import('../components/story/TogetherPanel'))
 const CityPanel = lazy(() => import('../components/story/CityPanel'))
+/** B9 OPS: chapter 5's family tree and its flow buttons (they bring City Ops' agents file, so they load with chapter 5). */
+const CityGraphic = lazy(() => import('../components/story/ops/CityGraphic'))
+const flowLib = () => import('../components/story/ops/flowStore')
 const LearnPanel = lazy(() => import('../components/story/LearnPanel'))
 const Qr = lazy(() => import('../components/Qr').then((m) => ({ default: m.Qr })))
 /** City Ops' client (and its agents file) loads only when the story first talks to City Ops, not with chapter 1. */
@@ -272,16 +274,12 @@ export default function StoryPage() {
   opsRef.current = ops
   const onOps = useCallback((s: OpsStateResponse) => setOps((o) => (o && opsSig(o) === opsSig(s) ? o : s)), [])
   const refreshOps = useCallback(async () => { try { const r = await (await opsLib()).getOpsState(room); onOps(r.data); return r.data } catch { return opsRef.current } }, [room, onOps])
-  const [cityView, setCityView] = useState<CityView>('ops')
   const [opsOpen, setOpsOpen] = useState(false)
   const [opsBusy, setOpsBusy] = useState(false)
 
   const task = useMemo(() => ourTask(ops, ourPin?.id, isMock()), [ops, ourPin?.id])
-  const rejectMsg = useMemo(() => [...(ops?.chats.sanitation ?? [])].reverse().find((m) => m.verdict && m.verdict.result !== 'fixed' && (!task || !m.task_id || m.task_id === task.id)), [ops, task])
-  const rejected = Boolean(st.rejected || rejectMsg)
   const verified = taskAt(task, 'verified', 'closed')
   const closed = Boolean(st.closed || (ourPin?.status === 'closed'))
-  useEffect(() => { if (rejectMsg && !st.rejected) setSt((s) => ({ ...s, rejected: true })) }, [rejectMsg, st.rejected])
 
   // Your own thread's "Fixed" (the close notice with the crew's photo).
   const [fixedMsg, setFixedMsg] = useState<ChatMessage>()
@@ -407,26 +405,7 @@ export default function StoryPage() {
     return ok && alive(id)
   }
 
-  /** Approve Sanitation's proposal with the one edit (send 3), by tap: code only, no AI. */
-  const approveByTap = async (): Promise<boolean> => {
-    const s = await refreshOps()
-    const t = ourTask(s, pinRef.current?.id, isMock())
-    if (!s || !t) { note(5, { tone: 'info', text: 'Sanitation has not proposed a crew for your pin yet.' }); return false }
-    if (taskAt(t, ...AFTER_DISPATCH)) return true
-    const prop = s.proposals.find((p) => p.task_ids.includes(t.id) || p.id === t.proposal_id)
-    try {
-      const { opsAct } = await opsLib()
-      if (t.crew_size !== APPROVE_CREW) await opsAct({ room, action: 'edit', proposal_id: prop?.id, task_id: t.id, crew_size: APPROVE_CREW, lang: 'en' })
-      if (prop && prop.status === 'proposed') await opsAct({ room, action: 'approve', proposal_id: prop.id, lang: 'en' })
-      await opsAct({ room, action: 'dispatch', proposal_id: prop?.id, task_id: t.id, lang: 'en' })
-    } catch (e) {
-      note(5, { tone: 'error', text: `That did not go through: ${errText(e)}. Try again.` })
-      return false
-    }
-    await refreshOps()
-    return true
-  }
-  /** The same by voice: the line goes to the chief agent, whose spoken reply plays. */
+  /** "Approve, but send 3", one tap: the line goes to the chief agent, whose spoken reply plays. */
   const sayApprove = async () => {
     if (opsBusy) return
     unlockAudio()
@@ -436,62 +415,25 @@ export default function StoryPage() {
       // The chief's spoken reply is streamed, never stored: play it as it arrives, as City Ops' own mic does.
       await (await opsLib()).opsTurn({ room, text: APPROVE_LINE, lang: 'en', voice: true }, (e) => {
         if (e.type === 'audio') enqueue(e.audio_url)
-        if (e.type === 'error') note(5, { tone: 'error', text: `${e.message} Approve by tap instead.` })
+        if (e.type === 'error') note(5, { tone: 'error', text: `${e.message} Run the flow instead.` })
       })
-    } catch (e) { note(5, { tone: 'error', text: `City Ops did not answer (${errText(e)}). Approve by tap instead.` }) }
+    } catch (e) { note(5, { tone: 'error', text: `City Ops did not answer (${errText(e)}). Run the flow instead.` }) }
     await refreshOps()
     setOpsBusy(false)
   }
-  /** No proposal for your pin yet: ask the chief for a crew, in words. */
-  const askChief = async () => {
-    setOpsBusy(true)
-    try { await (await opsLib()).opsTurn({ room, text: 'Send Sanitation to the Rajwada food stalls now: the bins are overflowing.', lang: 'en', voice: false }, () => {}) } catch { /* the note below covers it */ }
-    await refreshOps()
-    setOpsBusy(false)
-  }
-  const crew = async (action: 'ack' | 'done', sample?: Sample) => {
-    const t = ourTask(await refreshOps(), pinRef.current?.id, isMock())
-    if (!t) return
-    setOpsBusy(true)
-    setCityView('crew')
-    try {
-      const r = await (await opsLib()).crewTurn({ room, agent: 'sanitation', action, task_id: t.id, sample, lang: 'en' })
-      if (r.data.task?.verify && r.data.task.verify.result !== 'fixed') setSt((s) => ({ ...s, rejected: true }))
-    } catch (e) { note(5, { tone: 'error', text: `The crew's message did not go through: ${errText(e)}` }) }
-    await refreshOps()
-    setOpsBusy(false)
-  }
-
+  /** B9: your Rajwada bins to "Fixed", by the sanitation flow on the server (POST /api/ops/flow): the card for your pin,
+   *  "Approve, but send 3" (spoken), the crew, the overflowing photo turned down, the cleared one verified, the close. */
   const ensureCityActs = async (id: number): Promise<boolean> => {
     if (stRef.current.closed) return true
     if (!(await ensureWatch(id))) return false
     mount(5)
     note(5, undefined)
-    // Sanitation proposes a crew once your garbage pin is verified (REPORT lane, from City Ops); wait for it.
-    let t = ourTask(await refreshOps(), pinRef.current?.id, isMock())
-    for (let i = 0; !t && i < 12 && alive(id); i++) { await sleep(1500); t = ourTask(await refreshOps(), pinRef.current?.id, isMock()) }
-    if (!t && alive(id)) {
-      await askChief()
-      for (let i = 0; !t && i < 8 && alive(id); i++) { await sleep(1500); t = ourTask(await refreshOps(), pinRef.current?.id, isMock()) }
-    }
-    if (!t || !alive(id)) { if (alive(id)) note(5, { tone: 'error', text: 'City Ops has no task for your pin yet. Try again in a moment.' }); return false }
-    if (!taskAt(t, ...AFTER_DISPATCH)) { if (!(await approveByTap())) return false; await sleep(1200) }
-    t = ourTask(await refreshOps(), pinRef.current?.id, isMock()) ?? t
+    const run = await (await flowLib()).startFlow(room, 'sanitation', { voice: true })
     if (!alive(id)) return false
-    if (!taskAt(t, ...AFTER_ACK)) { await crew('ack'); await sleep(1200) }
-    if (!stRef.current.rejected && !taskAt(ourTask(opsRef.current, pinRef.current?.id, isMock()), 'verified', 'closed') && alive(id)) {
-      await crew('done', 'overflowing')
-      await sleep(1800)
-    }
-    if (!taskAt(ourTask(opsRef.current, pinRef.current?.id, isMock()), 'verified', 'closed') && alive(id)) await crew('done', 'cleared')
+    if (run.status === 'error') { note(5, { tone: 'error', text: run.error ?? 'The flow stopped. Run it again.' }); return false }
+    await refreshOps()
     // The pin closes on the server's close action; wait for the map (on sample data the close is here).
-    await waitFor(() => Boolean(stRef.current.closed) || !alive(id), 20_000, 500)
-    if (!stRef.current.closed && alive(id)) {
-      const v = ourTask(opsRef.current, pinRef.current?.id, isMock())?.verify
-      note(5, { tone: 'error', text: v && v.result !== 'fixed'
-        ? `The photo check did not accept the cleared photo: ${v.reason} Send the cleared sample again.`
-        : 'The pin has not closed yet. Send the cleared sample again, or wait a moment.' })
-    }
+    await waitFor(() => Boolean(stRef.current.closed) || !alive(id), 15_000, 500)
     return Boolean(stRef.current.closed) && alive(id)
   }
 
@@ -576,56 +518,11 @@ export default function StoryPage() {
     : n === 4 ? watchDone(st.watch) || watchCount >= 4 : n === 5 ? closed : (st.decided?.length ?? 0) > 0
   const locked = (n: number) => (n === 4 || n === 5) && !reported
 
-  // Chapter 5's steps, as the tour's checklist.
-  const briefIn = Boolean(ops?.group.some((m) => m.part === 'brief'))
-  const steps5: Step4[] = [
-    {
-      id: 'propose', title: 'Sanitation proposes a crew', done: Boolean(task),
-      detail: <p>{briefIn ? 'The chief’s brief lists your pin.' : 'Opening City Ops.'}</p>,
-      action: task ? undefined : <button type="button" className="tc-skip" onClick={() => void askChief()} disabled={opsBusy || !reported}>No proposal yet? Ask the chief</button>,
-    },
-    {
-      id: 'approve', title: `Approve, with one edit: send ${APPROVE_CREW}`, done: taskAt(task, ...AFTER_DISPATCH),
-      detail: <p>Say it, or tap.</p>,
-      action: (
-        <>
-          <button type="button" className="btn primary os-say" onClick={() => void sayApprove()} disabled={opsBusy || !task}>
-            <Icon name="mic" size={17} /><span>“{APPROVE_LINE}”</span>
-          </button>
-          <button type="button" className="tc-skip" onClick={async () => { setOpsBusy(true); await approveByTap(); setOpsBusy(false) }} disabled={opsBusy || !task}>Or approve by tap</button>
-        </>
-      ),
-    },
-    {
-      id: 'ack', title: 'The crew acknowledges', done: taskAt(task, ...AFTER_ACK) || rejected || verified,
-      detail: <p>Sanitation posts “on it”.</p>,
-      action: <button type="button" className="btn ghost" onClick={() => void crew('ack')} disabled={opsBusy}>Reply as the crew: on the way</button>,
-    },
-    {
-      id: 'reject', title: 'The overflowing photo is turned down', done: rejected || verified,
-      detail: <p>Done, with the overflowing sample.</p>,
-      action: <button type="button" className="btn ghost" onClick={() => void crew('done', 'overflowing')} disabled={opsBusy}>Send the overflowing sample</button>,
-    },
-    {
-      id: 'verify', title: 'The cleared photo closes the pin', done: verified,
-      detail: <>{rejectMsg?.verdict && <p className="os-bad"><b>Not accepted:</b> {rejectMsg.verdict.reason}</p>}<p>Done, with the cleared sample.</p></>,
-      action: <button type="button" className="btn ghost" onClick={() => void crew('done', 'cleared')} disabled={opsBusy}>Send the cleared sample</button>,
-    },
-    {
-      id: 'fixed', title: 'Your chat shows Fixed', done: Boolean(fixedMsg),
-      detail: <p className="wait">Telling everyone who reported it</p>,
-    },
-  ]
-  const crewSuggest: Sample | undefined = verified ? undefined : rejected ? 'cleared' : 'overflowing'
-  const cityStates: Record<'chief' | 'agent' | 'crew' | 'check' | 'fixed', NodeState> = !reported
-    ? { chief: 'todo', agent: 'todo', crew: 'todo', check: 'todo', fixed: 'todo' }
-    : {
-      chief: briefIn || task ? 'done' : 'now',
-      agent: task ? 'done' : briefIn ? 'now' : 'todo',
-      crew: taskAt(task, ...AFTER_ACK) || verified ? 'done' : taskAt(task, 'dispatched') ? 'now' : 'todo',
-      check: verified ? 'done' : rejected ? 'bad' : taskAt(task, 'acknowledged', 'done') ? 'now' : 'todo',
-      fixed: closed ? 'done' : verified ? 'now' : 'todo',
-    }
+  // Chapter 5: your pin's Sanitation card waits for the official (the one-tap "Approve, but send 3").
+  const approveWaits = Boolean(task && taskAt(task, 'proposed', 'approved'))
+  // Start over (a new generation): the flows' checklists start fresh too.
+  useEffect(() => { if (gen > 0) void flowLib().then((m) => m.resetFlows()) }, [gen])
+
   const fc = forecast?.data
   const decidedN = (st.decided?.length ?? 0) || (fc?.decisions.filter((d) => d.status === 'approved').length ?? 0)
   const learnStates: Record<'history' | 'issue' | 'risk' | 'decide' | 'tasks', NodeState> = {
@@ -741,13 +638,17 @@ export default function StoryPage() {
           ) : wait('map')} />
 
         {/* ---- 5 The city acts ---- */}
-        <Chapter n={5} graphic={<CityFlow states={cityStates} />} note={noteLine(5)}
-          actions={<>{doBtn(5)}{phone && !locked(5) && <button type="button" className="btn ghost" onClick={() => setOpsOpen(true)}><Icon name="layers" size={17} />Open City Ops</button>}</>}
-          panel={locked(5) ? lockCard() : near.has(5) ? (
+        <Chapter n={5} note={noteLine(5)}
+          graphic={near.has(5) ? (
+            <PanelBoundary name="city-tree"><Suspense fallback={<div className="s-panel-wait" style={{ minHeight: 300 }} role="status"><p className="wait">Loading</p></div>}>
+              <CityGraphic room={room} ops={ops} />
+            </Suspense></PanelBoundary>
+          ) : <div className="s-panel-wait" style={{ minHeight: 300 }} role="status"><p className="wait">Loading</p></div>}
+          actions={<>{doBtn(5)}{phone && <button type="button" className="btn ghost" onClick={() => setOpsOpen(true)}><Icon name="layers" size={17} />Open City Ops</button>}</>}
+          panel={near.has(5) ? (
             <PanelBoundary name="city"><Suspense fallback={wait('tall')}>
-              <CityPanel room={room} gen={gen} view={cityView} onView={setCityView} onState={onOps} steps={steps5} fixed={fixedMsg}
-                suggest={crewSuggest} sheet={phone} open={opsOpen} onClose={() => setOpsOpen(false)}
-                task={task} ops={ops} closed={closed} />
+              <CityPanel room={room} gen={gen} onState={onOps} ops={ops} fixed={fixedMsg} sheet={phone} open={opsOpen} onClose={() => setOpsOpen(false)}
+                ourPinId={ourPin?.id} onSayApprove={() => void sayApprove()} sayBusy={opsBusy} canSay={approveWaits} />
             </Suspense></PanelBoundary>
           ) : wait('tall')} />
 

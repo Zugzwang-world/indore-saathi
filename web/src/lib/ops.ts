@@ -2,11 +2,13 @@
 // lead. Like lib/api.ts, every call falls back to a small local simulation of the fixtures when the route is missing
 // (plain `vite`, or a preview without the API lanes yet) or the page carries ?mock=1, so the UI lanes can build first.
 import type {
-  AgentConfig, AgentId, AgentsFile, CrewTurnResponse, Lang, OpsActRequest, OpsActResponse, OpsEvent, OpsMessage,
-  OpsStateResponse, Task,
+  ActivityDetail, ActivityVerb, ActorId, AgentConfig, AgentId, AgentsFile, CrewTurnResponse, FlowId, Lang, OpsActRequest,
+  OpsActResponse, OpsEvent, OpsMessage, OpsStateResponse, Proposal, Task, TraceStep,
 } from '../../shared/types'
 import { fixtureOpsState } from '../../shared/opsFixtures'
 import agentsJson from '../../content/agents.json'
+import { FLOW_BY_ID } from '../../server/ops/flowFixtures'
+import type { FlowCheckId } from '../../server/ops/flowPlan'
 import { fetchJSON, forceMock, Missing, readNdjson, withFallback, type Source } from './api'
 
 export const AGENTS_FILE = agentsJson as unknown as AgentsFile
@@ -216,4 +218,157 @@ export const TASK_TONE: Record<Task['status'], string> = {
 }
 export const TASK_WORD: Record<Task['status'], string> = {
   proposed: 'Proposed', approved: 'Approved', dispatched: 'Dispatched', acknowledged: 'Acknowledged', done: 'Done, checking photo', verified: 'Verified', closed: 'Verified and closed',
+}
+
+// ---- B9 OPS: chapter 5's flows (POST /api/ops/flow), the activity they make, and the push to every open phone ----
+
+export { FLOWS, FLOW_BY_ID } from '../../server/ops/flowFixtures'
+export { flowChecks, STORY_CREW, type FlowCheck, type FlowCheckId } from '../../server/ops/flowPlan'
+
+/** POST /api/ops/flow: run one flow in the room. NDJSON OpsEvents; each act is a `step` with step 'flow'. Sample data
+ *  (plain vite, ?mock=1) runs a small local version of the same acts. */
+export async function runFlowStream(i: { room: string; flow: FlowId; lang?: Lang; voice?: boolean }, onEvent: (e: OpsEvent, source: Source) => void): Promise<Source> {
+  const source = await streamOps('/api/ops/flow', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(i) }, onEvent, () => [])
+  if (source === 'fixture') await simFlow(i.room, i.flow, (e) => onEvent(e, 'fixture'))
+  return source
+}
+
+/** One act as the activity bus carries it, plus the flow's own extras (the checklist item, the reply's words, a photo). */
+export type FlowAct = Omit<ActivityDetail, 'id' | 'at'> & { check?: FlowCheckId; text?: string; image?: string; own?: boolean }
+/** A flow `step`'s detail as an act (null for any other step). */
+export function activityOfStep(step: TraceStep): FlowAct | null {
+  const d = step.detail
+  if (step.step !== 'flow' || !d || typeof d.actor !== 'string' || typeof d.verb !== 'string') return null
+  const to = typeof d.to === 'string' && d.to ? (d.to.split(',') as ActorId[]) : undefined
+  const actor = d.actor
+  const agent = AGENT_BY_ID.has(actor as AgentId) ? (actor as AgentId) : actor.startsWith('crew:') ? (actor.split(':')[1] as AgentId) : undefined
+  return {
+    actor: actor as ActorId, verb: d.verb as ActivityVerb, label: String(d.label ?? ''), ...(to ? { to } : {}),
+    ...(agent ? { agent } : {}), ...(typeof d.flow === 'string' ? { flow: d.flow as FlowId } : {}),
+    ...(typeof d.task_id === 'string' ? { task_id: d.task_id } : {}), ...(typeof d.pin_id === 'string' ? { pin_id: d.pin_id } : {}),
+    ...(typeof d.check === 'string' ? { check: d.check as FlowCheckId } : {}),
+    ...(typeof d.text === 'string' ? { text: d.text } : {}), ...(typeof d.image === 'string' ? { image: d.image } : {}),
+    ...(d.own === true ? { own: true } : {}),
+  }
+}
+
+const plainCrew = (n?: string) => (n ?? '').replace(/\s*\(simulated\)\s*$/i, '').trim()
+const crewNo = (agent: AgentId, name?: string): 1 | 2 | 3 => {
+  const i = (AGENT_BY_ID.get(agent)?.crew ?? []).findIndex((c) => plainCrew(c.name) === plainCrew(name))
+  return (i >= 0 && i < 3 ? i + 1 : 1) as 1 | 2 | 3
+}
+/** What a City Ops message shows happening, for the tree (the ops poll's diff: changes no flow stream carried). */
+export function activityOfMessage(m: OpsMessage, tasks: Task[] = []): Omit<ActivityDetail, 'id' | 'at'> | null {
+  const task = m.task_id ? tasks.find((t) => t.id === m.task_id) : undefined
+  const ofTask: ActorId[] = task ? [task.agent, ...(task.with ?? [])] : []
+  const base = { ...(m.task_id ? { task_id: m.task_id } : {}), ...(m.pin_id ? { pin_id: m.pin_id } : {}) }
+  const text = (m.text ?? '').slice(0, 90)
+  if (m.channel === 'group') {
+    if (m.from === 'official') return null
+    if (m.from === 'system') return { actor: 'chief', ...(ofTask.length ? { to: ofTask } : {}), verb: 'approve', label: text, ...base }
+    if (m.from === 'chief') {
+      if (m.part === 'risk') return { actor: 'model', to: ['chief'], verb: 'forecast', label: 'The model: tonight’s risk', ...base }
+      if (m.part === 'lessons') return { actor: 'chief', verb: 'learn', label: 'Lessons from stored reports', ...base }
+      if (m.part === 'flag') return { actor: 'chief', ...(ofTask.length ? { to: ofTask } : {}), verb: 'reject', label: text, ...base }
+      return { actor: 'chief', ...(ofTask.length ? { to: ofTask } : {}), verb: 'propose', label: text, ...base }
+    }
+    if (AGENT_BY_ID.has(m.from as AgentId)) {
+      const a = m.from as AgentId
+      const verb: ActivityVerb = m.type === 'proposal' ? 'propose' : a === 'emergency' && m.type === 'task' ? 'track'
+        : /acknowledged/i.test(text) ? 'ack' : /verified|handled/i.test(text) ? 'verify' : /on it|coordinating/i.test(text) ? 'dispatch' : 'propose'
+      return { actor: a, to: verb === 'dispatch' ? [`crew:${a}:1`] : ['chief'], verb, label: text, agent: a, ...base }
+    }
+    return null
+  }
+  const a = m.channel
+  if (m.from === 'crew') {
+    const verb: ActivityVerb = m.type === 'photo' ? (m.verdict?.result === 'fixed' ? 'verify' : m.verdict ? 'reject' : 'photo') : 'ack'
+    return { actor: `crew:${a}:${crewNo(a, m.crew_name)}`, to: [a], verb, label: `${plainCrew(m.crew_name) || 'Crew'}: ${text}`, agent: a, ...base }
+  }
+  if (m.from === a) {
+    const verb: ActivityVerb = m.type === 'task' ? 'dispatch' : /verified|handled/i.test(text) ? 'verify' : 'reject'
+    return { actor: a, to: [`crew:${a}:1`], verb, label: text, agent: a, ...base }
+  }
+  return null
+}
+
+/** Messages and tasks a flow streamed: every open City Ops phone in the page shows them at once (before its poll). */
+export const OPS_PUSH_EVENT = 'saathi:ops-push'
+export interface OpsPush { room: string; messages?: OpsMessage[]; tasks?: Task[]; proposals?: Proposal[] }
+export function pushOps(p: OpsPush) {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent<OpsPush>(OPS_PUSH_EVENT, { detail: p }))
+}
+export function onOpsPush(fn: (p: OpsPush) => void): () => void {
+  if (typeof window === 'undefined') return () => {}
+  const h = (e: Event) => fn((e as CustomEvent<OpsPush>).detail)
+  window.addEventListener(OPS_PUSH_EVENT, h)
+  return () => window.removeEventListener(OPS_PUSH_EVENT, h)
+}
+
+// Sample data only: the same acts, paced, on the local simulation (no photo check: the samples' verdicts are fixed).
+async function simFlow(room: string, flow: FlowId, emit: (e: OpsEvent) => void) {
+  const f = FLOW_BY_ID.get(flow)
+  if (!f) return
+  const s = simState(room)
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+  const withs = f.with ?? []
+  const fin = f.close === 'visit_log' ? withs[0] ?? f.agent : f.agent
+  const crewOf = (a: AgentId, n = 1) => AGENT_BY_ID.get(a)?.crew[n - 1]?.name ?? 'Crew'
+  const step = async (verb: string, actor: string, to: string[], label: string, check?: FlowCheckId, extra: Record<string, string | boolean> = {}) => {
+    emit({ type: 'step', step: { step: 'flow', ms: 0, ok: true, detail: { flow, verb, actor, to: to.join(','), label, ...(check ? { check } : {}), ...extra } } })
+    await wait(800)
+  }
+  const post = (m: Omit<OpsMessage, 'id' | 'at'>) => { const x = simMsg(m); simPost(s, x); emit({ type: 'message', message: x }) }
+  const name = (a: AgentId) => agentName(a)
+  await step('report', 'citizen', ['saathi'], `“${f.report.text}” (sample report)`, 'report')
+  if (f.close === 'tracked') await step('track', 'saathi', ['citizen'], 'Please call 112 now.', 'reply112', { text: 'Please call 112 now.' })
+  await step('understand', 'saathi', ['chief'], `Sorted: ${f.report.kind}`)
+  await step('route', 'chief', [f.agent, ...withs], `Routed: ${[f.agent, ...withs].map(name).join(' + ')}`, 'route')
+  const a = AGENT_BY_ID.get(f.agent)
+  const t: Task = {
+    id: simId('t'), room, agent: f.agent, ...(withs.length ? { with: withs } : {}), kind: f.report.kind, place_id: f.place_id, place_name: f.title_en,
+    lat: 22.718, lon: 75.855, what_en: `${f.id === 'sanitation' ? 3 : 1} ${a?.unit_en ?? 'crew'} to ${f.title_en}`, crew_size: f.id === 'sanitation' ? 3 : 1,
+    unit_en: a?.unit_en ?? 'crew', source: 'pin', order: 1, status: 'proposed', notes: [], created_at: new Date().toISOString(),
+  }
+  s.tasks.push(t)
+  emit({ type: 'tasks', tasks: s.tasks, proposals: s.proposals })
+  if (f.close !== 'tracked') {
+    post({ channel: 'group', from: f.agent, type: 'proposal', text: `${name(f.agent)}: proposed ${t.what_en}.`, task_id: t.id })
+    await step('propose', f.agent, ['chief'], `${name(f.agent)} proposes: ${t.what_en}`, 'propose')
+    await step('approve', 'chief', [f.agent], f.id === 'sanitation' ? 'Approved, but send 3' : 'Approved', 'approve')
+  }
+  t.status = 'dispatched'; t.dispatched_at = new Date().toISOString()
+  post({ channel: 'group', from: f.agent, type: 'system', text: `${name(f.agent)}: on it. ${t.what_en}.`, task_id: t.id })
+  post({ channel: f.agent, from: f.agent, type: 'task', text: `New task: ${t.what_en}.`, task_id: t.id })
+  await step('dispatch', f.agent, [`crew:${f.agent}:1`, ...withs.map((w) => `crew:${w}:1`)], `${name(f.agent)} → crew`)
+  emit({ type: 'tasks', tasks: s.tasks, proposals: s.proposals })
+  let first = true
+  for (const l of f.crew_lines.filter((x) => x.step !== 'done')) {
+    const n = l.crew ?? 1
+    post({ channel: f.agent, from: 'crew', type: 'text', text: l.text, crew_name: crewOf(f.agent, n), task_id: t.id })
+    t.status = 'acknowledged'
+    await step(l.step === 'visit' ? 'visit' : 'ack', `crew:${f.agent}:${n}`, [f.agent], `${plainCrew(crewOf(f.agent, n))}: ${l.text}`, l.step === 'visit' ? 'visit' : first ? 'ack' : undefined)
+    if (l.step !== 'visit') first = false
+  }
+  emit({ type: 'tasks', tasks: s.tasks, proposals: s.proposals })
+  if (f.close === 'ack' || f.close === 'tracked') {
+    post({ channel: 'group', from: f.agent, type: 'system', text: `${name(f.agent)}: ${f.close_note_en}`, task_id: t.id })
+    await step(f.close === 'ack' ? 'close' : 'track', f.agent, ['chief'], f.close === 'ack' ? 'Closed on the crew’s word' : 'Tracked, never “fixed” by us', f.close === 'ack' ? 'closed_ack' : 'tracked')
+    emit({ type: 'done', trace: [], total_ms: 0 })
+    return
+  }
+  if (f.photos?.rejected) {
+    await step('photo', `crew:${fin}:1`, [fin], 'Done, with a photo (sample)')
+    post({ channel: fin, from: 'crew', type: 'photo', text: 'Done (sample photo)', crew_name: crewOf(fin), photo_url: f.photos.rejected, verdict: { result: 'not_fixed', reason: 'The bins are still overflowing.' }, task_id: t.id })
+    await step('reject', fin, [`crew:${fin}:1`, 'chief'], 'Turned down: the bins are still overflowing', 'reject')
+  }
+  const ph = f.photos?.verified ?? f.photos?.after
+  await step('photo', `crew:${fin}:1`, [fin], 'Done, with a photo (sample)')
+  post({ channel: fin, from: 'crew', type: 'photo', text: 'Done (sample photo)', crew_name: crewOf(fin), photo_url: ph, verdict: { result: 'fixed', reason: 'It looks fixed.' }, task_id: t.id })
+  t.status = 'closed'; t.closed_at = new Date().toISOString()
+  t.verify = { result: 'fixed', reason: 'It looks fixed.', at: t.closed_at }
+  await step('verify', fin, ['chief'], 'Verified: it looks fixed', 'verify')
+  emit({ type: 'tasks', tasks: s.tasks, proposals: s.proposals })
+  await step('fixed', 'saathi', ['citizen'], f.id === 'sanitation' ? 'Fixed, in your chat' : 'Fixed, in the reporter’s chat', 'fixed', { text: 'Fixed: verified by photo check', ...(ph ? { image: ph } : {}) })
+  emit({ type: 'done', trace: [], total_ms: 0 })
 }
