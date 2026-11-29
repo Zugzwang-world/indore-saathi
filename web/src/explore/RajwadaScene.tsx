@@ -121,6 +121,13 @@ function paintMission(c: HTMLCanvasElement) {
   g.fill()
 }
 
+/** Typing in a field is never a game key; Enter and Space on a focused link or button activate it, as usual. */
+function skipKey(code: string, target: EventTarget | null) {
+  const el = target as HTMLElement | null
+  if (el?.closest?.('input, textarea, select')) return true
+  return (code === 'Enter' || code === 'Space') && !!el?.closest?.('a, button')
+}
+
 function Key({ k }: { k: string }) {
   return <kbd className="rz-key">{k}</kbd>
 }
@@ -316,7 +323,7 @@ export default function RajwadaScene({ embedded, onMission, offerUnlocked }: Raj
 
   useEffect(() => {
     if (embedded) return
-    const down = (e: KeyboardEvent) => { if (!(e.target as HTMLElement)?.closest?.('input, textarea, select')) onKey(e.code, true, e) }
+    const down = (e: KeyboardEvent) => { if (!skipKey(e.code, e.target)) onKey(e.code, true, e) }
     const up = (e: KeyboardEvent) => onKey(e.code, false, e)
     addEventListener('keydown', down)
     addEventListener('keyup', up)
@@ -359,7 +366,7 @@ export default function RajwadaScene({ embedded, onMission, offerUnlocked }: Raj
       className={cls}
       tabIndex={embedded ? 0 : -1}
       aria-label="Rajwada in 3D: walk the square, talk to the stall owner, find the mission marker"
-      onKeyDown={embedded ? (e: ReactKeyboardEvent) => { if (active) onKey(e.code, true, e) } : undefined}
+      onKeyDown={embedded ? (e: ReactKeyboardEvent) => { if (active && !skipKey(e.code, e.target)) onKey(e.code, true, e) } : undefined}
       onKeyUp={embedded ? (e: ReactKeyboardEvent) => onKey(e.code, false, e) : undefined}
       onBlur={embedded ? (e) => { if (!root.current?.contains(e.relatedTarget as Node)) setActive(false) } : undefined}
     >
