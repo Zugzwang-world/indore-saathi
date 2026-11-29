@@ -33,6 +33,10 @@ export interface CrewInput {
   lang?: Lang
   /** Set by the auto crew (the /presenter toggle, simulated): marked in the task's notes. */
   auto?: boolean
+  /** B9 (chapter 5's flows): which of the agent's three simulated crew members speaks (1 is the crew lead, the default). */
+  crew?: 1 | 2 | 3
+  /** B9: the uploaded `photo` is one of the flows' sample photos: labelled "sample photo" like a `sample`. */
+  photo_sample?: boolean
 }
 
 export type CrewOutcome =
@@ -52,7 +56,7 @@ function wordsLang(text: string, sttLanguage?: string | null): Lang {
   return 'en'
 }
 
-const crewName = (a: AgentConfig) => a.crew[0]?.name ?? 'Crew'
+const crewName = (a: AgentConfig, n?: number) => a.crew[(n ?? 1) - 1]?.name ?? a.crew[0]?.name ?? 'Crew'
 const agentName = (a: AgentConfig, l: 'en' | 'hi') => (l === 'hi' ? a.name_hi : a.name_en)
 /** The task's place in the line's language (our places list has the Hindi name). */
 function placeName(t: Task, l: 'en' | 'hi'): string {
@@ -104,15 +108,15 @@ async function findTask(room: string, agent: AgentId, taskId?: string): Promise<
 }
 
 /** A `dispatched` task becomes `acknowledged`; the agent says so in City Ops. Null when it was not `dispatched`. */
-async function acknowledge(room: string, task: Task, a: AgentConfig, lang: Lang | undefined, auto: boolean): Promise<{ task: Task; message: OpsMessage } | null> {
+async function acknowledge(room: string, task: Task, a: AgentConfig, lang: Lang | undefined, auto: boolean, n?: number): Promise<{ task: Task; message: OpsMessage } | null> {
   const now = new Date().toISOString()
   const updated = await modifyTask(room, task.id, (t) =>
     t.status !== 'dispatched'
       ? null
-      : { ...t, status: 'acknowledged', ack_at: now, notes: [...t.notes, note(`${auto ? `${AUTO_MARK}: ` : ''}${crewName(a)} acknowledged`)] },
+      : { ...t, status: 'acknowledged', ack_at: now, notes: [...t.notes, note(`${auto ? `${AUTO_MARK}: ` : ''}${crewName(a, n)} acknowledged`)] },
   )
   if (!updated) return null
-  const message = agentMsg('group', a.id, 'acknowledged', lang, (l) => ({ crew: crewName(a), place: placeName(updated, l) }), { task_id: updated.id, ...(updated.pin_id ? { pin_id: updated.pin_id } : {}) })
+  const message = agentMsg('group', a.id, 'acknowledged', lang, (l) => ({ crew: crewName(a, n), place: placeName(updated, l) }), { task_id: updated.id, ...(updated.pin_id ? { pin_id: updated.pin_id } : {}) })
   return { task: updated, message }
 }
 
@@ -165,13 +169,13 @@ export async function runCrewTurn(i: CrewInput): Promise<CrewOutcome> {
         type: i.audio ? 'voice' : 'text',
         text: said,
         lang: crewLang ?? l,
-        crew_name: crewName(a),
+        crew_name: crewName(a, i.crew),
         ...(task ? { task_id: task.id, ...(task.pin_id ? { pin_id: task.pin_id } : {}) } : {}),
       })
       await postMessages(i.room, [crewMsg])
       out.push(crewMsg)
       if (task?.status === 'dispatched') {
-        const acked = await acknowledge(i.room, task, a, lang, Boolean(i.auto))
+        const acked = await acknowledge(i.room, task, a, lang, Boolean(i.auto), i.crew)
         if (acked) {
           task = acked.task
           await postMessages(i.room, [acked.message])
@@ -197,7 +201,7 @@ export async function runCrewTurn(i: CrewInput): Promise<CrewOutcome> {
     // "Done" straight from dispatched still acknowledges first, so the timeline stays whole (a resend after a
     // rejection goes straight to done: it was acknowledged before).
     if (task.status === 'dispatched' && !task.ack_at) {
-      const acked = await acknowledge(i.room, task, a, lang, Boolean(i.auto))
+      const acked = await acknowledge(i.room, task, a, lang, Boolean(i.auto), i.crew)
       if (acked) {
         task = acked.task
         await postMessages(i.room, [acked.message])
@@ -210,7 +214,7 @@ export async function runCrewTurn(i: CrewInput): Promise<CrewOutcome> {
     const attempt = (task.attempts ?? 0) + 1
     const photoKey = `photo:task:${task.id}:${attempt}`
     const now = new Date().toISOString()
-    const label = i.sample ? ' (sample photo)' : ''
+    const label = i.sample || i.photo_sample ? ' (sample photo)' : ''
     const doneTask = await modifyTask(i.room, task.id, (t) =>
       !OPEN.includes(t.status) || (t.attempts ?? 0) + 1 !== attempt
         ? null
@@ -220,7 +224,7 @@ export async function runCrewTurn(i: CrewInput): Promise<CrewOutcome> {
             done_at: now,
             photo_key: photoKey,
             attempts: attempt,
-            notes: [...t.notes, note(`${i.auto ? `${AUTO_MARK}: ` : ''}Done photo ${attempt}${label} from ${crewName(a)}`)],
+            notes: [...t.notes, note(`${i.auto ? `${AUTO_MARK}: ` : ''}Done photo ${attempt}${label} from ${crewName(a, i.crew)}`)],
           },
     )
     if (!doneTask) return { ok: false, status: 409, error: 'this task changed meanwhile: reload and try again' }
@@ -235,7 +239,7 @@ export async function runCrewTurn(i: CrewInput): Promise<CrewOutcome> {
         type: 'photo',
         text: words || (i.sample ? (l === 'hi' ? 'काम पूरा (नमूना फ़ोटो)' : 'Done (sample photo)') : l === 'hi' ? 'काम पूरा' : 'Done'),
         lang: crewLang ?? l,
-        crew_name: crewName(a),
+        crew_name: crewName(a, i.crew),
         photo_url: `/api/crew/photo?room=${encodeURIComponent(i.room)}&key=${encodeURIComponent(photoKey)}`,
         task_id: task.id,
         ...(task.pin_id ? { pin_id: task.pin_id } : {}),
