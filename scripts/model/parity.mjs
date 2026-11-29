@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const { predict, rawScore } = await import(join(root, 'web/server/model/gbm.ts'))
-const arg = process.argv[2]
+const arg = process.argv.slice(2).find((a) => !a.startsWith('--'))
 const dir = arg ? resolve(arg) : join(root, 'web/content/model')
 for (const f of ['bundle.json', 'parity.json']) if (!existsSync(join(dir, f))) { console.error(`missing ${join(dir, f)}`); process.exit(2) }
 const bundle = JSON.parse(readFileSync(join(dir, 'bundle.json'), 'utf8'))
