@@ -32,15 +32,20 @@ function fromRaw(r: Raw, i = 0): DarkLane | undefined {
   return { id: s(r.id) ?? `darklane-${i}`, text, lang, audio: audio && audio.startsWith('/') ? audio : undefined, place_id: s(r.place_id) ?? STAND_IN.place_id, synthetic: true }
 }
 
-/** Every version DATA gives (English first), else the stand-in. */
+/** Every version DATA gives (English first), else the stand-in. DATA's file (b9-data, 30 Nov 2026) is
+ *  `{ report: { text, lang, place_id }, notes: [{ id, lang, text, audio, synthetic }], label, simulated }`. */
 function load(): DarkLane[] {
   const raw = Object.values(files)[0]
   if (!raw) return [STAND_IN]
+  const top = raw as Raw
+  const report = (top.report && typeof top.report === 'object' ? top.report : {}) as Raw
   const list: Raw[] = Array.isArray(raw)
     ? (raw as Raw[])
-    : Array.isArray((raw as Raw).notes) ? ((raw as Raw).notes as Raw[])
-      : Array.isArray((raw as Raw).reports) ? ((raw as Raw).reports as Raw[]) : [raw as Raw]
-  const out = list.map((r, i) => (r && typeof r === 'object' ? fromRaw(r, i) : undefined)).filter((x): x is DarkLane => !!x)
+    : Array.isArray(top.notes) ? (top.notes as Raw[])
+      : Array.isArray(top.reports) ? (top.reports as Raw[]) : [report.text ? report : top]
+  const out = list
+    .map((r, i) => (r && typeof r === 'object' ? fromRaw({ place_id: report.place_id, ...r }, i) : undefined))
+    .filter((x): x is DarkLane => !!x)
   out.sort((a, b) => Number(b.lang === 'en') - Number(a.lang === 'en'))
   return out.length ? out : [STAND_IN]
 }
@@ -49,3 +54,8 @@ export const DARK_LANES = load()
 /** The one the story sends: English, as the brief says it. */
 export const DARK_LANE: DarkLane = DARK_LANES[0]
 export const DARK_LANE_FROM_DATA = Object.keys(files).length > 0
+/** DATA's honest label for the synthetic voices, when the file has one. */
+export const DARK_LANE_LABEL: string | undefined = (() => {
+  const raw = Object.values(files)[0] as Raw | undefined
+  return raw && !Array.isArray(raw) ? s(raw.label) : undefined
+})()
