@@ -54,7 +54,7 @@ export function FlowSide({ room, ops, ourPinId, fixedMsg, onSayApprove, sayBusy,
             <span>{agents.map((a) => AGENT_BY_ID.get(a)?.name_en).join(' + ')}{f.full ? '' : ' · short flow'}</span>
           </span>
           {running ? <span className="fs-running" role="status"><i aria-hidden="true" />Running</span> : (
-            <button type="button" className={`btn ${doneAll ? 'ghost' : 'primary'} fs-run`} disabled={Boolean(s.running)} onClick={() => void startFlow(room, id, { voice: own })}>
+            <button type="button" className={`btn ${doneAll ? 'ghost' : 'primary'} fs-run`} disabled={Boolean(s.running) || (own && sayBusy)} onClick={() => void startFlow(room, id, { voice: own })}>
               <G name={doneAll ? 'loop' : 'spark'} size={16} />{doneAll ? 'Again' : 'Run'}
             </button>
           )}
