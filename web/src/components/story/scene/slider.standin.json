@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "id": "walk", "title_en": "Tourism you can walk", "line_en": "Walk Rajwada in 3D before you go." },
+    { "id": "ask", "title_en": "Ask the place anything", "line_en": "In your language, by voice or text." },
+    { "id": "local", "title_en": "Local shops, offers, events", "line_en": "Inside the game, labelled simulated." },
+    { "id": "civic", "title_en": "One tap to civic duty", "line_en": "From fun to the mission." }
+  ]
+}

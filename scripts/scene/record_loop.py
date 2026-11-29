@@ -129,6 +129,39 @@ async def shots(base: str, out: Path) -> None:
     print("shots in", out)
 
 
+async def guide(base: str, out: Path, ask: str) -> None:
+    """B9: the arrival (the palace in frame), the default camera, and the hero's phone: a tapped question, then a free
+    one (`ask`; it needs /api, so run it against `vercel dev` or a preview)."""
+    out.mkdir(parents=True, exist_ok=True)
+    dt = 1 / 30
+    async with async_playwright() as p:
+        browser, page, s = await open_scene(p, base, 1440, 900, "")
+        for i, t in enumerate((0.6, 2.4, 4.0)):
+            await s.until(lambda st, t=t: st["time"] > t, dt, 12)
+            (out / f"guide-0{i}-arrival.png").write_bytes(await s.png())
+        await s.until(lambda st: st["mode"] == "free", dt, 15)
+        for _ in range(30):
+            await s.step(dt)
+        (out / "guide-1-default.png").write_bytes(await s.png())
+        await page.keyboard.press("Space")
+        for _ in range(60):
+            await s.step(dt)
+        (out / "guide-2-phone.png").write_bytes(await s.png())
+        await page.get_by_role("button", name="What's the history?").click()
+        for _ in range(40):
+            await s.step(dt)
+        (out / "guide-3-history.png").write_bytes(await s.png())
+        if ask:
+            await page.get_by_label("Ask Saathi anything about Rajwada").fill(ask)
+            await page.keyboard.press("Enter")
+            await page.wait_for_function("() => !document.querySelector('.gp-b.wait')", timeout=30000)
+            for _ in range(20):
+                await s.step(dt)
+            (out / "guide-4-ask.png").write_bytes(await s.png())
+        await browser.close()
+    print("guide shots in", out)
+
+
 async def loop(base: str, out: Path, fps: int, crf: int) -> None:
     w, h = 720, 900
     raw = out.with_suffix(".raw.mp4")
@@ -200,16 +233,19 @@ async def fps(base: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["shots", "loop", "fps"])
+    ap.add_argument("cmd", choices=["shots", "loop", "fps", "guide"])
     ap.add_argument("--base", default="http://127.0.0.1:5199")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--fps", type=int, default=24)
     ap.add_argument("--crf", type=int, default=27)
+    ap.add_argument("--ask", default="", help="guide: a free question to type (needs /api)")
     a = ap.parse_args()
     if not shutil.which("ffmpeg"):
         sys.exit("record_loop: needs ffmpeg on PATH")
     if a.cmd == "shots":
         asyncio.run(shots(a.base, a.out or Path("out/3d")))
+    elif a.cmd == "guide":
+        asyncio.run(guide(a.base, a.out or Path("out/3d"), a.ask))
     elif a.cmd == "loop":
         asyncio.run(loop(a.base, a.out or Path("web/public/3d/story-loop.mp4"), a.fps, a.crf))
     else:

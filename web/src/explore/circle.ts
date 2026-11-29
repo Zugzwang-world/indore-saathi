@@ -8,7 +8,7 @@ import { DRACOLoader, DRACO_GLTF_CONFIG } from 'three/addons/loaders/DRACOLoader
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js'
 
 export type Near = 'story' | 'stall' | null
-type Mode = 'arrival' | 'free' | 'talk' | 'story' | 'mission'
+type Mode = 'arrival' | 'free' | 'talk' | 'story' | 'guide' | 'mission'
 
 export interface WorldEvents {
   onProgress: (fraction: number) => void
@@ -489,6 +489,26 @@ export class RajwadaWorld {
     this.modeT = 0
   }
 
+  /** The hero's phone (Saathi as a tour guide): he stops, turns to the palace and lifts his phone; the camera frames
+   *  him on the left with Rajwada beyond. Asked during the arrival, it opens once he has stepped out. */
+  setGuide(open: boolean) {
+    if (open && this.mode === 'arrival') { this.guidePending = true; return }
+    if (open && this.mode === 'free') {
+      this.mode = 'guide'
+      this.goal = undefined
+      if (this.goalRing) this.goalRing.visible = false
+      this.heroRig?.play('phone', 0.35)
+    } else if (!open) {
+      this.guidePending = false
+      if (this.mode === 'guide') { this.mode = 'free'; this.heroRig?.play('idle', 0.35) }
+    }
+    this.modeT = 0
+  }
+  /** A question was asked: a small nod of the camera toward the palace. */
+  guideAsk() { if (this.mode === 'guide') this.guideNudge = this.time }
+  private guidePending = false
+  private guideNudge = -10
+
   /** The title card was dismissed: the hero puts his phone away and the walk goes on. */
   endMission() {
     if (this.mode !== 'mission') return
@@ -535,6 +555,10 @@ export class RajwadaWorld {
       this.heroRig?.play(moving ? 'walk' : 'idle', 0.25)
       if (this.heroRig?.actions.walk) this.heroRig.actions.walk.timeScale = 1.3
       this.checkZones()
+    } else if (this.mode === 'guide') {
+      const g = this.palaceLook()
+      this.heroYaw += wrap(Math.atan2(g.x - hero.x, g.z - hero.z) - this.heroYaw) * damp(4, dt)
+      this.heroRig?.play('phone', 0.35)
     } else if (this.mode === 'talk' || this.mode === 'story') {
       // at the stall he steps up to the counter first, then faces the owner; at the gate he looks up at it
       const spot = this.mode === 'talk' ? this.pos('at_talk') : undefined
@@ -576,7 +600,11 @@ export class RajwadaWorld {
       a.t += dt
       if (a.t > 2.0) a.s += Math.min(8, (a.t - 2.0) * 3.2) * dt // it pulls away along the palace front
       if (this.modeT > 1.6 && this.heroRig?.state === 'wave') this.heroRig.play('idle', 0.4)
-      if (this.modeT > 2.2) { this.mode = 'free'; this.ev.onArrived() }
+      if (this.modeT > 2.2) {
+        this.mode = 'free'
+        this.ev.onArrived()
+        if (this.guidePending) { this.guidePending = false; this.setGuide(true) }
+      }
     }
     if (a.s < a.len) this.placeAuto()
     else a.obj.visible = false
@@ -686,6 +714,13 @@ export class RajwadaWorld {
       const u = THREE.MathUtils.smootherstep(Math.min(1, this.modeT / 12), 0, 1)
       want.set(h.x * 0.85 + 0.8, 1.5 + u * 3.0, h.z - 3.6 - u * 5.4)
       look.set(h.x * 0.4, 4 + u * 9, -33.6)
+    } else if (this.mode === 'guide') {
+      // over the hero's right shoulder toward the palace: he stands in the left third, Rajwada fills the rest (the
+      // phone panel takes the right edge); a question nudges the view up the facade a little
+      const g = this.palaceLook(), f = g.clone().sub(h).setY(0).normalize(), right = new THREE.Vector3(-f.z, 0, f.x)
+      const nod = Math.max(0, 1 - Math.abs(this.time - this.guideNudge - 1.2) / 1.2)
+      want.copy(h).addScaledVector(f, -3.9).addScaledVector(right, 1.9).setY(1.9)
+      look.copy(h).addScaledVector(f, 9).addScaledVector(right, 3.2).setY(4.2 + nod * 1.5)
     } else if (this.mode === 'mission') {
       const f = this.fwd(this.heroYaw), right = new THREE.Vector3(-f.z, 0, f.x)
       want.copy(h).addScaledVector(f, 2.3).addScaledVector(right, -0.9).setY(1.65)
@@ -699,6 +734,12 @@ export class RajwadaWorld {
     this.camLook.lerp(look, damp(k * 1.4, dt))
     this.camera.position.copy(this.camPos)
     this.camera.lookAt(this.camLook)
+  }
+
+  /** The point the hero faces in guide mode: the palace's gate, at his own x within the gate block. */
+  private palaceLook() {
+    const gate = this.at.get('at_gate')!.getWorldPosition(new THREE.Vector3())
+    return new THREE.Vector3(THREE.MathUtils.clamp(this.hero.position.x * 0.5, -8, 8), 0, gate.z + 6)
   }
 
   /** Behind the hero's right shoulder. */

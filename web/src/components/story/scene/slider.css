@@ -1,0 +1,110 @@
+/* Chapter 2's slider: four motion infographics on what the game solves (B9 SCENE lane). Look A; calm motion, ease-out,
+   no bounce. Every drawing's resting state is its final state, so reduced motion simply shows it still. */
+.gs { --gs-ease: cubic-bezier(.2, .7, .2, 1); display: grid; gap: 12px; width: 100%; max-width: 460px; }
+.gs-stage { position: relative; aspect-ratio: 360 / 262; border-radius: 22px; background: linear-gradient(180deg, rgba(36, 27, 59, 0.9), rgba(27, 20, 48, 0.9)); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.gs-slide { position: absolute; inset: 0; margin: 0; display: grid; grid-template-rows: 1fr auto; opacity: 0; transform: translateX(14px); transition: opacity 520ms var(--gs-ease), transform 620ms var(--gs-ease); pointer-events: none; }
+.gs-slide.on { opacity: 1; transform: none; }
+.gs-art { min-height: 0; padding: 14px 14px 0; }
+.gs-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.gs figcaption { display: grid; gap: 2px; padding: 0 20px 16px; }
+.gs figcaption b { font: 800 19px/1.2 var(--font-display); color: var(--fg); }
+.gs figcaption span { font: 15px/1.35 var(--font-text); color: var(--muted); }
+.gs-dots { display: flex; gap: 8px; padding-left: 6px; }
+.gs-dots button { position: relative; width: 26px; height: 6px; padding: 0; border: 0; border-radius: 3px; background: rgba(255, 236, 220, 0.18); overflow: hidden; cursor: pointer; }
+.gs-dots button.on { width: 44px; background: rgba(255, 181, 71, 0.3); transition: width 360ms var(--gs-ease); }
+.gs-dots button.on i { position: absolute; inset: 0; background: var(--accent); transform-origin: left; animation: gs-fill linear both; }
+.gs-dots button:not(.on) i, .gs.still .gs-dots i { display: none; }
+.gs-dots button:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+/* the shared drawing parts */
+.gs-ground { stroke: rgba(255, 236, 220, 0.18); stroke-width: 2; }
+.gs-t { fill: var(--fg); font: 700 11px var(--font-text); text-anchor: middle; }
+.gs-hi { font-family: var(--font-hi); }
+.pl-stone { fill: #a79478; }
+.pl-wood { fill: #8f3f33; }
+.pl-wing { fill: #d9cdb6; opacity: 0.75; }
+.pl-line { stroke: #f1e4cc; stroke-width: 1.4; opacity: 0.8; }
+.pl-win { fill: #ffcf86; }
+.pl-gate { fill: #3a2116; }
+
+/* 1 tourism you can walk */
+.gs-trail { fill: none; stroke: rgba(255, 181, 71, 0.55); stroke-width: 2.5; stroke-dasharray: 0.012 0.02; stroke-linecap: round; }
+.gs-walker { offset-distance: 100%; offset-rotate: 0deg; }
+.gs-me { fill: var(--accent); }
+.gs-me-halo { fill: rgba(255, 181, 71, 0.2); }
+.gs-pin path { fill: var(--accent); } .gs-pin circle { fill: var(--accent-ink); }
+.gs-cube path { fill: none; stroke: var(--ring); stroke-width: 2; stroke-linejoin: round; }
+.gs-slide.on .gs-walker { animation: gs-walk 3.8s 0.3s var(--gs-ease) both; }
+.gs-slide.on .gs-pin { animation: gs-drop 700ms 3.6s var(--gs-ease) both; }
+.gs-slide.on .gs-cube { animation: gs-in 800ms 0.2s var(--gs-ease) both; }
+.gs-slide.on .gs-palace { animation: gs-rise 900ms var(--gs-ease) both; }
+
+/* 2 ask the place anything */
+.gs-phone { fill: var(--chat-bg); stroke: rgba(255, 236, 220, 0.3); stroke-width: 3; }
+.gs-you { fill: var(--bubble-citizen); }
+.gs-saathi { fill: var(--bubble-saathi); stroke: var(--line); }
+.gs-bar { fill: rgba(255, 236, 220, 0.55); }
+.gs-wave rect { fill: var(--accent); transform-box: fill-box; transform-origin: center; }
+.gs-lang rect { fill: transparent; stroke: rgba(255, 236, 220, 0.3); stroke-width: 1.5; }
+.gs-lang text { fill: var(--muted); font: 700 12px var(--font-text); text-anchor: middle; }
+.gs-slide.on .gs-b1 { animation: gs-in 500ms 0.3s var(--gs-ease) both; }
+.gs-slide.on .gs-b2 { animation: gs-in 500ms 1.2s var(--gs-ease) both; }
+.gs-slide.on .gs-b3 { animation: gs-in 500ms 2.5s var(--gs-ease) both; }
+.gs-slide.on .gs-b4 { animation: gs-in 500ms 3.4s var(--gs-ease) both; }
+.gs-slide.on .gs-wave rect { animation: gs-wave 1.1s ease-in-out infinite; }
+.gs-slide.on .gs-lang.l1 { animation: gs-lit 2.2s 0.3s ease both; }
+.gs-slide.on .gs-lang.l2 { animation: gs-lit 2.2s 2.5s ease both; }
+.gs-slide.on .gs-lang.l3 { animation: gs-lit 2.2s 4.4s ease both; }
+
+/* 3 local shops, offers and events */
+.aw-a { fill: #e8892c; } .aw-b { fill: #f1e6d2; }
+.st-counter { fill: #6e4426; } .st-band { fill: #e8892c; } .st-post { fill: #5a3a22; }
+.st-pan { fill: #2a2a2a; } .st-tray { fill: #f3c64a; }
+.gs-tag rect { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.gs-tag rect.offer { fill: rgba(255, 181, 71, 0.16); }
+.gs-tag rect.event { stroke: var(--kind-event); fill: rgba(245, 139, 208, 0.1); }
+.gs-tag text { fill: var(--fg); font: 800 13px var(--font-text); text-anchor: middle; }
+.gs-sim { fill: var(--ring); font: 600 11px var(--font-text); letter-spacing: 0.14em; text-transform: uppercase; text-anchor: middle; }
+.gs-slide.on .gs-stall { animation: gs-rise 800ms var(--gs-ease) both; }
+.gs-slide.on .gs-tag1 { animation: gs-side 600ms 0.8s var(--gs-ease) both; }
+.gs-slide.on .gs-tag2 { animation: gs-side-r 600ms 1.8s var(--gs-ease) both; }
+.gs-slide.on .gs-tag3 { animation: gs-side-r 600ms 2.8s var(--gs-ease) both; }
+.gs-slide.on .gs-sim { animation: gs-in 600ms 3.6s var(--gs-ease) both; }
+
+/* 4 one tap from fun to civic duty */
+.mk-ring { fill: rgba(255, 208, 74, 0.18); stroke: #ffd04a; stroke-width: 2.5; }
+.mk-beam { fill: rgba(255, 208, 74, 0.16); stroke: none; }
+.mk-tap { fill: none; stroke: #ffd04a; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.gs-arrow { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.gs-arrow-head { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.gs-map rect { fill: #1d1633; stroke: rgba(255, 236, 220, 0.2); stroke-width: 1.5; }
+.mp-grid { stroke: rgba(255, 236, 220, 0.08); stroke-width: 1.5; fill: none; }
+.mp-road { stroke: #5e4870; stroke-width: 6; fill: none; stroke-linecap: round; }
+.mp-pin path { fill: var(--kind-garbage); } .mp-pin circle { fill: var(--accent-ink); }
+.mp-shadow { fill: rgba(0, 0, 0, 0.35); }
+.gs-slide.on .mk-beam { animation: gs-glow 2.4s ease-in-out infinite; }
+.gs-slide.on .mk-tap { animation: gs-tap 1.1s 0.8s var(--gs-ease) both; }
+.gs-slide.on .gs-arrow { animation: gs-draw 800ms 1.6s var(--gs-ease) both; }
+.gs-slide.on .gs-arrow-head { animation: gs-in 300ms 2.3s var(--gs-ease) both; }
+.gs-slide.on .mp-pin { animation: gs-pin 700ms 2.5s var(--gs-ease) both; }
+.gs-slide.on .mp-shadow { animation: gs-in 700ms 2.5s var(--gs-ease) both; }
+
+@keyframes gs-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes gs-walk { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes gs-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes gs-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes gs-drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes gs-side { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes gs-side-r { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes gs-wave { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
+@keyframes gs-lit { 0% { opacity: 0.6; } 20%, 70% { opacity: 1; } 100% { opacity: 0.6; } }
+@keyframes gs-glow { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@keyframes gs-tap { from { opacity: 0.9; transform: scale(0.7); } to { opacity: 0; transform: scale(1.8); } }
+@keyframes gs-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes gs-pin { from { opacity: 0; transform: translateY(-26px); } to { opacity: 1; transform: none; } }
+
+.gs-lang.l1 rect, .gs-lang.l2 rect, .gs-lang.l3 rect { stroke: rgba(255, 181, 71, 0.7); }
+.gs-lang text { fill: var(--fg); }
+.gs.still .gs-slide { transition: none; transform: none; }
+.gs.still *, .gs.still *::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .gs-slide { transition: none; transform: none; } .gs * { animation: none !important; } }

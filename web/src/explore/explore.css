@@ -50,6 +50,19 @@
 }
 .rz-prompt .rz-key { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
+/* B9: the way into the hero's phone (Saathi as a tour guide), bottom right */
+.rz-ask {
+  position: absolute; right: 18px; bottom: 18px; z-index: 4; display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px 6px 6px; border: 0; border-radius: 999px; background: rgba(23, 17, 42, 0.86); color: var(--fg); cursor: pointer;
+  font: 600 15px/1 var(--rz-display); letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 0 0 1px rgba(255, 181, 71, 0.4);
+  animation: rz-in 500ms var(--rz-ease) both; transition: background 180ms var(--rz-ease);
+}
+.rz-ask:hover { background: rgba(43, 31, 72, 0.95); }
+.rz-ask-ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 800 15px/1 var(--font-display); letter-spacing: 0; }
+.rajwada-scene.full .rz-ask { right: 24px; bottom: 24px; }
+.rajwada-scene.reel .rz-ask { display: none; }
+.rajwada-scene.reel .gp { top: auto; left: 16px; right: 16px; bottom: 16px; width: auto; height: 62%; }
+
 /* panels: the owner's talk and Rajwada's story */
 .rz-panel {
   position: absolute; left: 18px; bottom: 18px; z-index: 5; width: min(420px, calc(100% - 36px)); max-height: calc(100% - 90px);
