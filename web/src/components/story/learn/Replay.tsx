@@ -28,7 +28,7 @@ export function ReplayPlate() {
               rows={rp.map((r) => ({ key: String(r.checkpoint), label: `Day ${r.checkpoint}`, a: r.fcfs.hotspots_missed, b: r.chief.hotspots_missed }))} />
           </figure>
         </div>
-        <p className="ln-legend"><span className="ln-key a" />First come, first served<span className="ln-key b" />The chief, on its agents’ forecasts</p>
+        <p className="ln-legend"><span><i className="ln-key a" />First come, first served</span><span><i className="ln-key b" />The chief, on its agents’ forecasts</span></p>
         <p className="ln-foot">Same {last.chief.crews} crews, same simulated issues, {last.test.days} test days from {dayMonth(last.test.from)}.</p>
         <NumbersTable caption="The chief's replay" head={['Days of history', 'Chief: hours to fix', 'First come: hours', 'Chief: missed', 'First come: missed', 'Hotspots']}
           rows={rp.map((r) => [r.checkpoint, fix1(r.chief.avg_ttf_h), fix1(r.fcfs.avg_ttf_h), r.chief.hotspots_missed, r.fcfs.hotspots_missed, r.chief.hotspots])} />

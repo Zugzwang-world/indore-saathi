@@ -1,4 +1,5 @@
-// The static architecture card: channels, one assistant core (AI steps beside code steps), the store, and what reads it.
+// The static architecture card: channels, one assistant core (AI steps beside code steps), the store, what reads it, and
+// (B9) the City Ops agents and the learning model.
 export function Architecture() {
   return (
     <figure className="arch" aria-label="How Indore Saathi is built">
@@ -49,6 +50,11 @@ export function Architecture() {
         <div className="arch-box"><b>Live city map</b><span>Merged pins, shared by everyone</span></div>
         <div className="arch-box"><b>Officials’ dashboard</b><span>Assign, close, tell the reporters</span></div>
         <div className="arch-box"><b>The city’s memory</b><span>Replay the last event, plan the next</span></div>
+      </div>
+      <div className="arch-join" aria-hidden="true" />
+      <div className="arch-row arch-channels">
+        <div className="arch-box"><b>City Ops agents</b><span>The chief and 8 department agents, with simulated crews</span></div>
+        <div className="arch-box"><b>The learning model</b><span>Gradient-boosted trees per agent, trained on simulated history, run live on every report and fix</span></div>
       </div>
     </figure>
   )

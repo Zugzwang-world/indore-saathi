@@ -42,15 +42,12 @@ function Features({ u }: { u: LiveUpdate }) {
   return (
     <ul className="ln-feat-d" aria-label="The features your issue changed">
       {u.features.map((f) => {
-        const max = Math.max(Math.abs(f.before), Math.abs(f.after), 1e-9)
+        const d = Math.round((f.after - f.before) * 100) / 100
         return (
           <li key={f.name} title={FEATURE[f.name] ?? f.name}>
             <code>{f.name}</code>
             <span className="ln-fd-w">{FEATURE[f.name] ?? ''}</span>
-            <span className="ln-fd-bar" aria-hidden="true">
-              <span className="b" style={{ width: `${(100 * Math.abs(f.before)) / max}%` }} />
-              <span className="a" style={{ width: `${(100 * Math.abs(f.after)) / max}%` }} key={f.after} />
-            </span>
+            <span className={`ln-fd-d ${d > 0 ? 'up' : 'down'}`} key={`${f.name}:${f.after}`} aria-hidden="true">{d > 0 ? '+' : '−'}{Math.abs(d)}</span>
             <span className="ln-fd-v">{f.before} <i>→</i> <b key={f.after}>{f.after}</b></span>
           </li>
         )
