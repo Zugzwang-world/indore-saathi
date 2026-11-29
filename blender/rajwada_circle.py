@@ -362,15 +362,17 @@ def main():
 
     # the idle crowd: spots and facings (the runtime picks the citizen and the clip)
     crowd = [  # (x, y, facing target x, y, clip)
-        (*polar(30, 3.4), *polar(58, 3.4), "chat"), (*polar(58, 3.4), *polar(30, 3.4), "chat"),
+        (*polar(30, 1.9), *polar(62, 1.9), "chat"), (*polar(62, 1.9), *polar(30, 1.9), "chat"),  # up on the chabutra
         (*polar(116, 10.4), *polar(118, 12.8), "idle"), (*polar(127, 10.9), *polar(118, 12.8), "chat"),
         (*polar(84, 12.6), *polar(84, 0), "idle"), (5.5, 40.6, 5.0, 33.0, "idle"), (-6.0, 41.2, -5.0, 33.0, "chat"),
         (*polar(200, 10.4), *polar(174, 12.8), "idle"), (*polar(248, 10.6), *polar(268, 10.8), "chat"),
         (*polar(268, 10.8), *polar(248, 10.6), "chat"),
     ]
     for k, (x, y, tx, ty, clip) in enumerate(crowd):
-        empty(f"at_crowd_{k}", x, y, yaw=yaw3(tx - x, ty - y), clip=clip)
-        obstacles.append((f"crowd_{k}", x, y, 0.45))
+        on_platform = math.hypot(x - CX, y - CY) < 2.6
+        empty(f"at_crowd_{k}", x, y, 0.52 if on_platform else 0.0, yaw=yaw3(tx - x, ty - y), clip=clip)
+        if not on_platform:
+            obstacles.append((f"crowd_{k}", x, y, 0.45))
     for name, x, y, r in obstacles:
         empty(f"ob_{name}", x, y, r=r)
     empty("at_center", CX, CY, r=R_WALK)

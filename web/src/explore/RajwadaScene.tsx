@@ -261,7 +261,11 @@ export default function RajwadaScene({ embedded, onMission, offerUnlocked }: Raj
     const el = root.current
     if (!el || !ready) return
     let visible = true
-    const apply = () => world.current?.setRunning(visible && !document.hidden)
+    const apply = () => {
+      const on = visible && !document.hidden
+      world.current?.setRunning(on)
+      if (!on) audio.current?.pause() // scrolled away or hidden: the voice stops with the picture
+    }
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; apply() }, { threshold: 0.08 })
     io.observe(el)
     const ro = new ResizeObserver(() => world.current?.resize())
@@ -330,8 +334,10 @@ export default function RajwadaScene({ embedded, onMission, offerUnlocked }: Raj
     if (!reel || !arrived) return
     after(0.5, () => world.current?.walkToSpot('stall'))
   }, [reel, arrived, after])
+  const talked = useRef(false)
   useEffect(() => {
-    if (!reel || near !== 'stall' || panel) return
+    if (!reel || near !== 'stall' || panel || talked.current) return
+    talked.current = true
     after(0.4, () => {
       openPanel('talk')
       after(3.8, () => { closePanel(); after(0.5, () => world.current?.walkToSpot('marker')) })

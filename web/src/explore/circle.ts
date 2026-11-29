@@ -524,7 +524,9 @@ export class RajwadaWorld {
         const before = hero.clone()
         hero.addScaledVector(dir, WALK * dt)
         this.collide(hero)
-        if (this.goal && hero.distanceTo(before) < WALK * dt * 0.2) { this.goal = undefined; if (this.goalRing) this.goalRing.visible = false }
+        // a goal that cannot be reached (walled in for a moment) is dropped after half a second, not at the first bump
+        this.stuckT = this.goal && hero.distanceTo(before) < WALK * dt * 0.25 ? this.stuckT + dt : 0
+        if (this.stuckT > 0.5) { this.goal = undefined; this.stuckT = 0; if (this.goalRing) this.goalRing.visible = false }
         this.heroYaw += wrap(Math.atan2(dir.x, dir.z) - this.heroYaw) * damp(10, dt)
         // the camera drifts back behind the hero while he walks (not while he walks toward it, nor just after a drag)
         const diff = wrap(this.heroYaw - this.camYaw)
@@ -648,6 +650,7 @@ export class RajwadaWorld {
     this.inMarker = inside
   }
   private waveBack = 0
+  private stuckT = 0
   private missionAt = 0
   private painted: THREE.Texture[] = []
 
@@ -671,8 +674,13 @@ export class RajwadaWorld {
       // in the right half of the frame (the panel sits on the left)
       const st = this.pos('at_stall'), f = this.fwd(Number(this.at.get('at_stall')!.userData.yaw) || 0)
       const away = new THREE.Vector3(f.z, 0, -f.x) // the stall's left as you face it
-      want.copy(st).addScaledVector(f, 5.5).addScaledVector(away, 2.4).setY(2.15)
-      look.copy(st).addScaledVector(f, 1.2).addScaledVector(away, -1.15).setY(1.6)
+      if (this.camera.aspect < 1) { // a tall frame (the phone loop): the panel takes the bottom, so the pair sits high
+        want.copy(st).addScaledVector(f, 6.4).addScaledVector(away, 1.2).setY(2.9)
+        look.copy(st).addScaledVector(f, 1.6).addScaledVector(away, -0.3).setY(0.15)
+      } else {
+        want.copy(st).addScaledVector(f, 5.5).addScaledVector(away, 2.4).setY(2.15)
+        look.copy(st).addScaledVector(f, 1.2).addScaledVector(away, -1.15).setY(1.6)
+      }
     } else if (this.mode === 'story') {
       // a slow crane back and up from behind the hero, from the gate's door to its top
       const u = THREE.MathUtils.smootherstep(Math.min(1, this.modeT / 12), 0, 1)

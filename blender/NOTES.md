@@ -256,3 +256,83 @@ It found nothing that breaks the build, `/`, `/chat`, `/tour` or the API. It als
 - **Auto-rickshaw:** `scripts/blender/run_blender.sh auto blender/auto_rickshaw.py --out web/public/3d`.
 - **Opening shot,** from a frozen worktree: `scripts/blender/run_blender.sh opening blender/opening_shot.py --out <main>/out/3d/frames`, then `scripts/blender/encode_opening.sh <main>/out/3d/frames <main>/out/3d/opening.mp4`.
 - **Data:** `python3 -I blender/osm_fetch.py` (OSM), `python3 -I blender/route.py` (the route), and `uv run blender/hero_fal.py image|mesh N|rig` (the hero, paid).
+
+---
+
+# B8 SCENE lane: the compact Rajwada circle (29 Nov 2026, branch `story-scene`)
+
+Built from `docs/briefs/B8-story-site.md` ("The 3D scene (SCENE lane)", S2). It replaces B5's two-place `/explore`
+(`world.ts` and `minimap.ts` are gone; `bcc.*`, `rajwada.*`, `route.json`, `people_*.glb` and `tex/` other than
+`paving.jpg` are no longer loaded by anything, and stay in the folder only as B5's record).
+
+## What it is
+
+- `web/src/explore/RajwadaScene.tsx` (default export, props `{ embedded?, onMission?, offerUnlocked? }`, unchanged) and
+  `web/src/explore/circle.ts` (the three.js world, a dynamic import, so three and every model load only when the scene
+  mounts). `/explore` renders it full screen; a phone gets the recorded loop and "Start the mission" (`/?chapter=3`).
+  `/explore?embed=1` rehearses the embedded mode inside a scrolling page; `?offer=unlocked` shows the unlocked offer.
+- The circle (`blender/rajwada_circle.py` → `web/public/3d/rajwada_circle.glb`): Rajwada's landmark mesh and baked
+  texture reused from `rajwada.glb` (the OSM city dropped), the square (15 m walkable radius, 52 m north of the palace
+  point), a chabutra with a peepal tree, four shopfronts, two carts, the one stall with a signboard and menu board,
+  seven lamp posts, trees, benches, bollards with a chain and hedges as the soft edge, light fog, a dusk sky. The layout
+  travels in the GLB as empties (`at_*` points with yaw, `ob_*` obstacles with radius). No bins, litter, pins, counts
+  or complaint props anywhere.
+- The stall's words come from `web/content/story/stall.json` at runtime: the signboard (Hindi and English) and the menu
+  board are canvases painted in the browser, so a name change needs no Blender run.
+- The owner (Vitthal Kaka in stall.json): an original, fictional vendor of about 50 (cream kurta, maroon apron, checked
+  gamchha), made on fal: Flux 3 Klein concept (2 images, picked 1) → Meshy 7.1 image-to-3D (9k faces) → Meshy
+  multi-animation rig with Idle (0), Talk with Hands Open (313), Big Wave Hello (28), Agree Gesture (25; not shipped).
+  He waves when you walk up and talks while the panel is open. `blender/owner_fal.py`, files in `<main>/out/3d/owner/`.
+- Look A "Dusk over Indore": the palace re-graded in a shader (warm floodlight at its foot fading to mauve at the
+  top), a hemisphere light, seven warm lamp lights and one at the stall, halos, an unlit glow material for lamps, shop
+  interiors, windows and bulbs. The display type is Oswald (SIL OFL 1.1, Google Fonts), else a system condensed face.
+
+## fal (re-verified 29 Nov 2026, 17:30 IST: `scripts/fal_call.py verify` and `price`; schemas from fal's OpenAPI)
+
+| Use | fal id | Price | Status |
+| --- | --- | --- | --- |
+| Owner concept | `blackforestlabs/flux-3/klein/text-to-image` | 0.009 USD per megapixel | active, updated 19 Nov 2026 |
+| Owner mesh | `meshy/v7.1/image-to-3d` | 0.8 USD per generation | active, updated 23 Nov 2026 |
+| Owner rig | `meshy/rigging/multi-animation` | 0.8 USD per generation | active, updated 23 Nov 2026 |
+
+Meshy action ids from `https://api.meshy.ai/web/public/animations/resources` (680 presets, read 29 Nov 2026): Idle 0,
+Talk with Hands Open 313, Big Wave Hello 28, Agree Gesture 25.
+
+**Spend (ledger rows noted "b8 scene"): 1.618 USD** of this lane's 5.5 (concept 0.018, mesh 0.8, rig 0.8), all on
+29 Nov 2026 12:00 to 12:04 UTC, none failed. The shared ledger stood at 13.256 of 20 USD afterwards.
+
+## Download (measured from the production build, `vite preview`, cold cache, 29 Nov 2026 18:05 IST)
+
+- In all about 3.1 MB for `/explore`, of which the chapter's own 3D is about 3.0 MB: GLB 2.59 MB, three.js chunk
+  171 KB gzipped, the Draco decoder 193 KB (64 KB gzipped), the paving texture 20 KB.
+- GLBs: `rajwada_circle.glb` 0.44 MB (palace texture as WebP), `hero.glb` 0.49 MB, `auto.glb` 4 KB, then after the
+  scene is up `owner.glb` 0.42 MB and the five `citizen_*.glb` 0.24 to 0.26 MB each. So the first frame needs about
+  1.3 MB; the people stream in after.
+- How it got small: the city round the palace dropped; WebP textures; the hero at 1024 px with idle, walk, wave and
+  phone only (was 2048 px with six clips, 1.14 MB); the citizens at 512 px, 4.2k faces, idle, chat and walk (were
+  0.6 MB each); animation keys every second frame and lighter Draco quantisation (`prep_people.py --only b8`).
+- The phone loop `story-loop.mp4`: 720x900 (4:5), 24 fps, 18.6 s, H.264 High, muted, +faststart, 1.50 MB; poster
+  `story-loop.jpg` 111 KB (the stall panel).
+
+## Frame rate (this Mac: Apple M4, Chrome 1248 via Playwright, ANGLE Metal, 1440x900, pixel ratio 1)
+
+- 60 fps standing and 60 fps walking (requestAnimationFrame over 5 s each), 45 draw calls, 86k triangles, with 13
+  animated people and 8 point lights. `uv run scripts/scene/record_loop.py fps`.
+- The embedded scene renders at a pixel ratio of at most 1.25 and stops rendering when scrolled out of view.
+
+## Rebuild
+
+- Circle: `scripts/blender/run_blender.sh circle blender/rajwada_circle.py --out web/public/3d` (seconds).
+- People: `scripts/blender/run_blender.sh people blender/prep_people.py --only b8 --out web/public/3d` (owner, hero,
+  citizens), from the fal outputs in `<main>/out/3d/`.
+- Owner (paid): `KIT_FAL_CAP_USD=20 uv run blender/owner_fal.py concept|mesh 1|rig`.
+- Screenshots, the loop, the frame rate: `uv run scripts/scene/record_loop.py shots|loop|fps --base <url>` against
+  `cd web && npx vite build && npx vite preview --port 5199` (plain `vite` dev cannot serve three's Draco decoder from
+  a worktree whose `node_modules` is a symlink to the main checkout: Vite's fs allow list refuses it with a 403).
+
+## Notes and decisions
+
+- The disk had 11 GB free (the lock's floor is 20 GB), so these small export runs used `KIT_DISK_FLOOR_GB=8`; no
+  Cycles render ran. The floor still guards every other run.
+- The owner is a man of about 50, made before DATA named him; DATA's "Vitthal Kaka" and its male premade voice fit.
+- Walking into the marker triggers the mission; click-to-walk steers round the marker unless you clicked on it.

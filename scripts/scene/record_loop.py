@@ -137,15 +137,23 @@ async def loop(base: str, out: Path, fps: int, crf: int) -> None:
                             "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-vf", vf, str(raw)], stdin=subprocess.PIPE)
     poster = None
     n = 0
+    walk: list[bytes] = []  # the walks are cut down to their last moments (a jump cut), so the loop stays short
+    keep = int(fps * 1.8)
     async with async_playwright() as p:
         browser, page, s = await open_scene(p, base, w, h, "&reel=1")
         st = {}
-        for _ in range(fps * 40):
+        for _ in range(fps * 60):
             st = await s.step(1 / fps)
-            enc.stdin.write(await s.png())
-            n += 1
+            png = await s.png()
+            if st.get("mode") == "free" and not st.get("panel") and not st.get("card"):
+                walk = (walk + [png])[-keep:]
+                continue
+            for f in walk + [png]:
+                enc.stdin.write(f)
+                n += 1
+            walk = []
             if st.get("panel") == "talk" and poster is None:
-                poster = n + int(fps * 1.2)
+                poster = n + int(fps * 1.4)
             if poster == n:
                 (out.parent / "story-loop.jpg").write_bytes(await s.png("jpeg"))
             if await page.evaluate("window.__rajwada.reelDone"):
@@ -175,13 +183,19 @@ async def fps(base: str) -> None:
           const d = g.getExtension('WEBGL_debug_renderer_info'); return d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : 'unknown' }""")
         count = """async (ms) => { let n = 0; const t0 = performance.now();
           await new Promise((r) => { const f = () => { n++; performance.now() - t0 < ms ? requestAnimationFrame(f) : r() }; requestAnimationFrame(f) });
-          return { fps: n / ((performance.now() - t0) / 1000), ...window.__rajwada.state() } }"""
+          const { calls, triangles } = window.__rajwada.state();
+          return { raf_fps: Math.round(n * 10000 / (performance.now() - t0)) / 10, calls, triangles } }"""
         stand = await page.evaluate(count, 5000)
         await page.keyboard.down("KeyW")
         walk = await page.evaluate(count, 5000)
         await page.keyboard.up("KeyW")
+        # what the page downloaded (same-origin transfer sizes; the Google font is cross-origin and not counted)
+        net = await page.evaluate("""() => { const by = {}; let all = 0;
+          for (const e of performance.getEntriesByType('resource')) {
+            const k = (new URL(e.name).pathname.match(/\\.(\\w+)$/) || [, 'other'])[1]; by[k] = (by[k] || 0) + e.transferSize; all += e.transferSize }
+          return { total_mb: Math.round(all / 1e4) / 100, by_type_kb: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, Math.round(v / 1e3)])) } }""")
         await browser.close()
-    print(json.dumps({"gpu": info, "standing": stand, "walking": walk}, indent=1))
+    print(json.dumps({"gpu": info, "standing": stand, "walking": walk, "download": net}, indent=1))
 
 
 def main() -> None:

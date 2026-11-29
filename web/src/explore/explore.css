@@ -132,17 +132,17 @@
 .rajwada-scene.reel .rz-badge { font-size: 16px; padding: 4px 12px; }
 .rajwada-scene.reel .rz-objective, .rajwada-scene.reel .rz-help { display: none; }
 .rajwada-scene.reel .rz-panel { left: 16px; right: 16px; bottom: 16px; width: auto; }
+.rajwada-scene.reel .rz-trans, .rajwada-scene.reel .rz-says, .rajwada-scene.reel .rz-close { display: none; }
 .rajwada-scene.reel .rz-prompt { font-size: 22px; }
+.rajwada-scene.reel ~ .back-story { display: none; }
 
 @keyframes rz-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.rz-prompt, .rz-help { --rz-x: -50%; }
 @keyframes rz-slide { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
 @keyframes rz-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes rz-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes rz-kick { from { opacity: 0; letter-spacing: 0.9em; } to { opacity: 1; letter-spacing: 0.42em; } }
 @keyframes rz-title { from { opacity: 0; transform: translateY(14px) scale(1.04); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
-.rz-prompt { animation-name: rz-in-c; }
-.rz-help { animation-name: rz-in-c; }
+.rz-prompt, .rz-help { animation-name: rz-in-c; } /* centred with translateX(-50%): keep it while fading in */
 @keyframes rz-in-c { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -156,3 +156,9 @@
 .ex-loop p { color: var(--muted); font-size: 15px; line-height: 1.45; }
 .ex-loop .rz-badge { align-self: flex-start; }
 .ex-loop .rz-go { align-self: stretch; text-align: center; margin-top: 4px; animation: none; }
+
+/* /explore?embed=1: the scene inside a scrolling page, as in the story's chapter 2 */
+.ex-embed { max-width: 1180px; margin: 0 auto; padding: 48px 24px 60vh; color: var(--fg); }
+.ex-embed-note { padding: 40vh 0 24px; color: var(--muted); }
+.ex-embed-note:first-child { padding-top: 24px; }
+.ex-embed-log { margin-top: 16px; padding-left: 18px; font: 13px/1.5 var(--font-mono); color: var(--accent2); }
