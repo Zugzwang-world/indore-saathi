@@ -56,7 +56,8 @@ export default {
     const pinOk = lat !== undefined && lon !== undefined && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
     if ((latRaw || lonRaw) && !pinOk) return bad('lat and lon: both numbers')
     const p = form.get('photo')
-    const photoBlob = p instanceof Blob && p.size > 0 ? p : null
+    // B8: the labelled sample photo stands in on sandboxes only; the public city room takes real photos alone.
+    const photoBlob = p instanceof Blob && p.size > 0 && !(room === 'city' && str(form.get('photo_sample')) === '1') ? p : null
     if (!text && !audioBlob && !pinOk && !photoBlob) return bad('send text, audio, a photo or a location pin')
 
     let photo: string | undefined
