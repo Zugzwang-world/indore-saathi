@@ -33,6 +33,8 @@
 
 12. **Disk, second pass** (about 02:00 IST): swap grew to 16 GB with seven lanes running and the disk fell to 18 GB, under the Blender lock's 20 GB floor, so SCENE could not export. Removed Whisper's large-v3-turbo and small weights from `~/.cache/whisper` (re-downloadable; base kept), and the Atlas, Cursor-updater, ollama-updater and Telegram caches (none running). 21 GB free. Docker Desktop's VM (45 GB disk image) and Chrome's caches are left alone: they belong to other work and are in use.
 
+13. **Spec change: monotone demand models** (about 02:40 IST). LEARN found that on MODEL's first run the sanitation trees predicted less at the Rajwada stalls' night cells as their counts rose (4 of 336 rows, exactly the story's), so "Updated from your issue" fell after the visitor's report. Tree extrapolation, not a runtime bug (parity worst 9.5e-9 on 3,400 rows). Decision: every demand model, at every checkpoint and live, trains with LightGBM monotone +1 constraints on c1, c7, c14, c28, c7_place, neigh_c7 and backlog (method "advanced"): more recent reports and more open issues never mean less demand. Set from domain knowledge before training, never tuned on the test window; the export gains a check that no state row falls when its counts rise.
+
 ---
 
 # B8 the story site: the lead's log
