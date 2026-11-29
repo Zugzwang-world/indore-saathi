@@ -37,7 +37,7 @@ export default function LearnPanel({ room, forecast, source, ourPin, onApproved,
         </div>
       </div>
       <div className="s-learn-row">
-        <div className="s-learned"><LearnedCard learned={forecast.learned} />{!forecast.learned && <p className="s-muted">Report the bins in chapter 3, and this shows how your issue changed tonight’s risk.</p>}</div>
+        <div className="s-learned"><LearnedCard learned={forecast.learned} ttf={forecast.ttf} />{!forecast.learned && <p className="s-muted">Report the bins in chapter 3, and this shows how your issue changed tonight’s risk.</p>}</div>
         <div><TtfByArea rows={forecast.ttf} /></div>
         <div><BacktestCard backtest={forecast.backtest} /></div>
       </div>
