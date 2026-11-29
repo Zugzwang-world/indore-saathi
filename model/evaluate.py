@@ -16,8 +16,11 @@ from train import Fitted, fit_demand, fit_doubt, fit_ttf
 
 EPS = 0.01  # floor on any prediction inside the Poisson deviance (the same for the model and the baselines)
 AGENT_TOP_K = 5  # per-agent hit rate: the top 5 of an agent's own place-slots each night
-_RNG = np.random.default_rng(SEED + 7)
-TIEBREAK = _RNG.permutation(A * P * S)  # a fixed random order for ties (the blind day-1 model ranks on it)
+def tie_orders(T: int, N: int, tag: int) -> np.ndarray:
+    """A random order per day for ties (a model that knows nothing ranks at random, differently each night, the same way
+    every run)."""
+    rng = np.random.default_rng([SEED + 7, tag])
+    return np.stack([rng.permutation(N) for _ in range(T)])
 
 
 def count_forecast(rate: np.ndarray) -> np.ndarray:
@@ -36,14 +39,14 @@ def poisson_dev(pred: np.ndarray, y: np.ndarray) -> float:
     return float(np.mean(2 * (t - (y - mu))))
 
 
-def hits_topk(pred: np.ndarray, y: np.ndarray, k: int, secondary: np.ndarray | None = None, tiebreak: np.ndarray | None = None) -> int:
-    """pred, y: (T, N). Per day rank the N cells by pred (ties: secondary, then the fixed random order); count the top k
-    that had at least one report."""
+def hits_topk(pred: np.ndarray, y: np.ndarray, k: int, secondary: np.ndarray | None = None, tag: int = 0) -> int:
+    """pred, y: (T, N). Per day rank the N cells by pred (ties: secondary, then a random order); count the top k that had
+    at least one report."""
     T, N = pred.shape
-    tb = (TIEBREAK if tiebreak is None else tiebreak)[:N]
+    tb = tie_orders(T, N, tag)
     hits = 0
     for t in range(T):
-        keys = (tb, -secondary[t], -pred[t]) if secondary is not None else (tb, -pred[t])
+        keys = (tb[t], -secondary[t], -pred[t]) if secondary is not None else (tb[t], -pred[t])
         order = np.lexsort(keys)[:k]
         hits += int((y[t][order] > 0).sum())
     return hits
@@ -68,10 +71,7 @@ def agent_metric_set(pred: np.ndarray, y: np.ndarray, a: int, secondary: np.ndar
     pf = pa.reshape(T, -1)
     yf = ya.reshape(T, -1)
     sf = None if secondary is None else secondary[a].reshape(T, -1)
-    # tiebreak: slice of the shared random order, offset per agent so agents do not share a pattern
-    tb = TIEBREAK[a * P * S:(a + 1) * P * S]
-    tb = np.argsort(np.argsort(tb))
-    h = hits_topk(pf, yf, AGENT_TOP_K, sf, tb)
+    h = hits_topk(pf, yf, AGENT_TOP_K, sf, tag=100 + a)
     return {"mae": float(np.mean(np.abs((count_forecast(pa) if rate else pa) - ya))), "poisson_dev": poisson_dev(pa, ya), "hit_rate_top": h / (AGENT_TOP_K * T),
             "top_k": AGENT_TOP_K, "hits": h, "of": AGENT_TOP_K * T, "n": int(pa.size)}
 

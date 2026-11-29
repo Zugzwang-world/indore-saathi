@@ -42,6 +42,8 @@ def build(ev: dict, cards: list) -> dict:
         out[f"MODEL_DAY{c}_HITS_M"] = str(cp["model"]["of"])
         out[f"MODEL_DAY{c}_HITS_PCT"] = f1(100 * cp["model"]["hit_rate_top"])
         out[f"MODEL_DAY{c}_DEVIANCE"] = f4(cp["model"]["poisson_dev"])
+        out[f"MODEL_DAY{c}_SKILL_DEV_PCT"] = f1(ev["notes"]["skill_dev"][str(c)])
+        out[f"MODEL_DAY{c}_BEST_BASELINE_DEVIANCE"] = f4(min(v["poisson_dev"] for v in cp["baselines"].values()))
         out[f"MODEL_DAY{c}_TTF_MAE_H"] = f2(cp["ttf_mae_h"])
         out[f"MODEL_DAY{c}_TTF_BASELINE_MAE_H"] = f2(cp["ttf_baseline_mae_h"])
         out[f"MODEL_DAY{c}_BEST_BASELINE"] = best_mae
@@ -82,6 +84,7 @@ def build(ev: dict, cards: list) -> dict:
     out["MODEL_BACKTEST_DAYS_EACH"] = str(bt["test_days"])
     out["MODEL_BACKTEST_SKILL_PCT"] = f1(bt["skill_pct"])
     out["MODEL_BACKTEST_MAE"] = f4(bt["model"]["mae"])
+    out["MODEL_BACKTEST_SKILL_DEV_PCT"] = f1(ev["notes"]["backtest_skill_dev"])
     out["MODEL_BACKTEST_BEST_BASELINE"] = bbest
     out["MODEL_BACKTEST_BEST_BASELINE_MAE"] = f4(bbb[bbest]["mae"])
     out["MODEL_BACKTEST_HITS_N"] = str(bt["model"]["hits"])

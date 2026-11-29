@@ -22,7 +22,10 @@ from sim import SHIFT, TRAVEL_H, earliest_start, next_eligible
 
 NEAR_H = 0.3
 WAIT_LIMIT_H = 4.0
-_PLACE_ORDER = np.random.default_rng(SEED + 11).permutation(P)  # ties in the ranking break on a fixed random order
+def _tie_order(a: int, d: int, s: int) -> np.ndarray:
+    """Ties in a ranking break on a random order that is fixed for (agent, day, slot): a model that knows nothing places its
+    crews at random, the same way every time the run is repeated."""
+    return np.random.default_rng([SEED + 11, a, d, s]).permutation(P)
 
 
 def _slot_of(t: float) -> int:
@@ -51,7 +54,7 @@ def fcfs(issues: list[dict], cap: np.ndarray, free0: list[float]) -> dict[int, t
 
 
 def chief(issues: list[dict], cap: np.ndarray, free0: list[float], pred_a: np.ndarray, sev: float,
-          background: list[dict], place_posts: bool = True) -> tuple[dict[int, tuple[float, float, float]], dict[int, bool]]:
+          background: list[dict], place_posts: bool = True, agent: int = 0) -> tuple[dict[int, tuple[float, float, float]], dict[int, bool]]:
     """pred_a: (TEST_DAYS, P, S) predicted demand for this agent. Returns {issue id: (start, arrive, finish)} and, per
     issue, whether a crew was placed at its place when it opened.
 
@@ -135,7 +138,7 @@ def chief(issues: list[dict], cap: np.ndarray, free0: list[float], pred_a: np.nd
             if o["open"] <= now and (o.get("finish") is None or o["finish"] > now):
                 bl[o["place"]] += 1
         score = pred_a[d - TEST_START, :, s] * sev * (1 + bl / 5.0)
-        order = np.lexsort((_PLACE_ORDER, -score))
+        order = np.lexsort((_tie_order(agent, d, s), -score))
         taken = {posted[k] for k in range(3) if posted[k] is not None}
         j = 0
         for k in ids:
@@ -219,7 +222,7 @@ def run_policy(sim: dict, C: np.ndarray, pred: np.ndarray | None, per, bg, check
                     st, arr, fin = out[it["id"]]
                     assert abs(st - it["sim_start"]) < 1e-6 and abs(fin - it["sim_finish"]) < 1e-6, ("FCFS replay differs from history", a, it)
         else:
-            out, pl = chief(per[a], cap, list(free0[a]), pred[a], SEVERITY[AGENTS[a]], bg[a])
+            out, pl = chief(per[a], cap, list(free0[a]), pred[a], SEVERITY[AGENTS[a]], bg[a], agent=a)
             placed.update(pl)
         res.update(out)
     ttf = np.array([res[i][2] - o for a in range(A) for i, o in ((it["id"], it["open"]) for it in per[a])])
@@ -231,8 +234,10 @@ def run_policy(sim: dict, C: np.ndarray, pred: np.ndarray | None, per, bg, check
         opn = next(it["open"] for it in per[a] if it["id"] == iid)
         if (not was_placed) and (arrive - opn) > WAIT_LIMIT_H:
             missed += 1
+    by_agent = {AGENTS[a]: {"avg_ttf_h": float(np.mean([res[it["id"]][2] - it["open"] for it in per[a]])), "n": len(per[a])}
+                for a in range(A) if per[a]}
     return {"avg_ttf_h": float(ttf.mean()), "hotspots_missed": int(missed), "hotspots": len(hot), "crews": 3 * A,
-            "n_issues": int(len(ttf)), "res": res}
+            "n_issues": int(len(ttf)), "by_agent": by_agent, "res": res}
 
 
 def replay_checkpoint(sim: dict, C: np.ndarray, pred: np.ndarray, c: int, cache: dict) -> dict:

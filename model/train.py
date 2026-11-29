@@ -53,6 +53,8 @@ class Fitted:
 def fit_demand(X: np.ndarray, y: np.ndarray, n_days: int, seed: int = SEED, features: list[str] | None = None) -> Fitted:
     """X, y: rows ordered by day (all places x slots of day 0, then day 1, ...). `n_days`: days in the window."""
     features = features or DEMAND_ALL
+    if float(y.sum()) == 0.0:  # nothing reported yet: the rate estimate is zero (floored so the log is finite)
+        return Fitted(None, "poisson", const_raw=math.log(1e-4), n_rows=len(y), features=features)
     per_day = len(y) // n_days
     p = dict(objective="poisson", num_leaves=15, learning_rate=0.05, feature_fraction=0.9,
              min_data_in_leaf=5 if n_days <= 7 else 20, **_base_params(seed))
@@ -115,7 +117,7 @@ def _flatten(tree: dict) -> dict:
         i = len(f)
         f.append(-1); t.append(0.0); l.append(-1); r.append(-1); v.append(0.0)
         if "leaf_value" in node:
-            v[i] = sig(node["leaf_value"])
+            v[i] = sig(node["leaf_value"], 9)  # 9 digits: the first tree holds the initial score, 7 digits left 6e-7 of error
             return i
         assert node["decision_type"] == "<=", node["decision_type"]
         f[i] = int(node["split_feature"])

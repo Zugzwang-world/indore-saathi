@@ -156,17 +156,15 @@ def ref_inputs(sim: dict, res: dict, c: int) -> dict:
 
 
 def night_top(pred_a: np.ndarray, n: int = 3) -> list[tuple[int, int, float]]:
-    """Top place-slots over the night slots (18-21, 21-24, 00-06) for one agent."""
-    cells = []
-    for s in (4, 5, 0):
-        for p in range(P):
-            cells.append((float(pred_a[p, s]), p, s))
-    cells.sort(key=lambda x: (-x[0], x[1], x[2]))
-    return [(p, s, v) for v, p, s in cells[:n]]
+    """Top places for one agent over the night (18-21, 21-24, 00-06): (place, its peak slot, the night's expected reports)."""
+    night = [4, 5, 0]
+    tot = pred_a[:, night].sum(axis=1)
+    order = sorted(range(P), key=lambda p: (-float(tot[p]), p))[:n]
+    return [(p, night[int(np.argmax(pred_a[p, night]))], float(tot[p])) for p in order]
 
 
 def crews_for(top: list[tuple[int, int, float]]) -> int:
-    return int(min(3, max(1, math.ceil(sum(v for _, _, v in top) / 1.5))))
+    return int(min(3, max(1, math.ceil(sum(v for _, _, v in top) / 2.0))))
 
 
 def playbook_inputs(sim: dict, res: dict, c: int, ref: dict, a: int, replay: dict) -> dict:
@@ -180,36 +178,47 @@ def playbook_inputs(sim: dict, res: dict, c: int, ref: dict, a: int, replay: dic
         "hit_rate_hits": str(pa["model"]["hits"]),
         "hit_rate_of": str(pa["model"]["of"]),
         "hit_rate_top_k": str(pa["model"]["top_k"]),
-        "skill_pct": f1(pa["skill_pct"]),
         "ttf_error_h": f1(ttf_m),
         "ttf_baseline_error_h": f1(ttf_b),
     }
     for i, (f, g) in enumerate(imp, 1):
         nums[f"feature{i}"] = f
         nums[f"feature{i}_gain_pct"] = f1(g)
-    for kind, label in (("weekend", "weekend"), ("festival", "festival")):
-        top = night_top(ref[kind]["pred"][a])
-        nums[f"{label}_crews"] = str(crews_for(top))
+    for kind in ("weekend", "festival"):
+        pred_a = ref[kind]["pred"][a]
+        top = night_top(pred_a)
+        nums[f"{kind}_crews"] = str(crews_for(top))
+        nums[f"{kind}_city_night_reports"] = f1(float(pred_a[:, [4, 5, 0]].sum()))
         for i, (p, s, v) in enumerate(top, 1):
-            nums[f"{label}{i}_place"] = PNAME[p]
-            nums[f"{label}{i}_slot"] = HOUR_BANDS[HOUR_BANDS.index(SLOTS[s])]
-            nums[f"{label}{i}_reports"] = f1(v)
+            nums[f"{kind}{i}_place"] = PNAME[p]
+            nums[f"{kind}{i}_slot"] = SLOTS[s]
+            nums[f"{kind}{i}_night_reports"] = f1(v)
+    nums["festival_ttf_h"] = f1(ref["festival"]["ttf_h"][a][5])
     return nums
 
 
 def chief_inputs(sim: dict, res: dict, c: int, ref: dict, replay_pt: dict, curve_pt: dict) -> dict:
     nums: dict = {"day": str(c), "date": "27 Mar 2027", "crew_count": "3"}
-    pred = ref["festival"]["pred"]
+    pf, pw = ref["festival"]["pred"], ref["weekend"]["pred"]
     ttf = ref["festival"]["ttf_h"]
-    near = np.nonzero(NEIGH15[RAJWADA])[0]
+    area = np.zeros(P, dtype=bool)
+    area[RAJWADA] = True
+    area |= NEIGH15[RAJWADA]
+    big = []
     for a, ag in enumerate(AGENTS):
-        s = int(np.argmax(pred[a, RAJWADA]))
-        key = ag
-        nums[f"{key}_slot"] = HOUR_BANDS[HOUR_BANDS.index(SLOTS[s])]
-        nums[f"{key}_reports_rajwada"] = f1(float(pred[a, RAJWADA, s]))
-        nums[f"{key}_reports_neighbours"] = f1(float(pred[a, near, s].sum()))
-        nums[f"{key}_ttf_h"] = f1(ttf[a][s])
-    nums["neighbours_n"] = str(len(near))
+        by_slot = pf[a][area].sum(axis=0)  # expected reports in Rajwada and its neighbours, per slot
+        s = int(np.argmax(by_slot))
+        fest = float(by_slot[s])
+        usual = float(pw[a][area][:, s].sum())
+        nums[f"{ag}_slot"] = SLOTS[s]
+        nums[f"{ag}_reports_area"] = f1(fest)
+        nums[f"{ag}_reports_area_usual"] = f1(usual)
+        nums[f"{ag}_times_usual"] = f1(fest / max(usual, 0.2))
+        nums[f"{ag}_ttf_h"] = f1(ttf[a][s])
+        big.append((fest, AGENT_NAME[ag]))
+    big.sort(key=lambda x: -x[0])
+    nums["busiest_agents"] = ", ".join(n for _, n in big[:3])
+    nums["area_places_n"] = str(int(area.sum()))
     nums["chief_ttf_h"] = f1(replay_pt["chief"]["avg_ttf_h"])
     nums["fcfs_ttf_h"] = f1(replay_pt["fcfs"]["avg_ttf_h"])
     nums["missed_chief"] = str(replay_pt["chief"]["hotspots_missed"])
@@ -229,17 +238,18 @@ def chief_inputs(sim: dict, res: dict, c: int, ref: dict, replay_pt: dict, curve
 
 def template_playbook(n: dict) -> str:
     return (f"Day {n['day']}, {n['agent']}. On a weekend night, send {n['weekend_crews']} crews to {n['weekend1_place']} "
-            f"({n['weekend1_slot']}), about {n['weekend1_reports']} reports expected. On a festival night with a large crowd at Rajwada, "
-            f"send {n['festival_crews']} crews to {n['festival1_place']} ({n['festival1_slot']}), about {n['festival1_reports']} expected. "
-            f"On simulated history this model found {n['hit_rate_hits']} of {n['hit_rate_of']} top hotspots.")
+            f"(peak {n['weekend1_slot']}), about {n['weekend1_night_reports']} reports expected overnight. On a festival night with a large "
+            f"crowd at Rajwada, send {n['festival_crews']} crews to {n['festival1_place']} (peak {n['festival1_slot']}), "
+            f"about {n['festival1_night_reports']} expected. On simulated history this model found {n['hit_rate_hits']} of {n['hit_rate_of']} "
+            f"top hotspots.")
 
 
 def template_chief(n: dict) -> str:
-    lead = max(AGENTS, key=lambda ag: float(n[f"{ag}_reports_rajwada"]))
-    return (f"Day {n['day']} model, {n['date']} (simulated). The busiest agent at Rajwada is {AGENT_NAME[lead]}, in {n[f'{lead}_slot']}, "
-            f"about {n[f'{lead}_reports_rajwada']} reports expected there and {n[f'{lead}_reports_neighbours']} nearby; "
-            f"the fix is expected to take about {n[f'{lead}_ttf_h']} hours. Sending crews on the chief's ranking averaged "
-            f"{n['chief_ttf_h']} hours to fix against {n['fcfs_ttf_h']} for first come, first served on simulated history.")
+    lead = max(AGENTS, key=lambda ag: float(n[f"{ag}_reports_area"]))
+    return (f"Day {n['day']} model, {n['date']} (simulated). Prepare {AGENT_NAME[lead]} first: about {n[f'{lead}_reports_area']} reports expected "
+            f"around Rajwada in {n[f'{lead}_slot']}, {n[f'{lead}_times_usual']} times a usual weekend, and a fix takes about "
+            f"{n[f'{lead}_ttf_h']} hours. In the replay, sending crews on the chief's ranking averaged {n['chief_ttf_h']} hours to fix "
+            f"against {n['fcfs_ttf_h']} for first come, first served.")
 
 
 SYSTEM = (
@@ -256,16 +266,16 @@ SYSTEM = (
 def prompt_playbook(n: dict) -> str:
     day = int(n["day"])
     honesty = ""
-    if day <= 7:
-        honesty = f" The model has seen only {n['day']} day of reports, so say plainly how little that can tell and keep the advice modest."
     if day == 1:
         honesty = " The model has seen only 1 day of reports, so say plainly how little that can tell and keep the advice modest."
+    elif day <= 7:
+        honesty = f" The model has seen only {n['day']} days of reports, so keep the advice modest."
     return (
         f"Write the playbook for the {n['agent']} agent as of day {n['day']} of the simulated history, at most 90 words: what to prepare, "
-        f"where, when, and how many crews, for two reference nights, an ordinary weekend night and a festival night with a large crowd at "
-        f"Rajwada (the weekend{{i}} and festival{{i}} entries below). Mention how much to trust it using the hit rate (hits of the top "
+        f"where, when, and how many crews, for two reference nights, an ordinary weekend night (the weekend entries below) and a festival "
+        f"night with a large crowd at Rajwada (the festival entries below). Say how far to trust it, using the hit rate (hits of the top "
         f"hotspots) or the time-to-fix error in hours.{honesty}\n\nNumbers (the only numbers you may use):\n{json.dumps(n, ensure_ascii=False, indent=1)}"
-    ).replace("{i}", "N")
+    )
 
 
 def prompt_chief(n: dict) -> str:
@@ -275,9 +285,10 @@ def prompt_chief(n: dict) -> str:
                " The model has learned from 90 days of simulated reports: say what it expects and which agents matter most, using the numbers for those agents.")
     return (
         f"The chief of Indore Saathi is asked: \"{QUESTION}\" (the Ger procession, 27 Mar 2027, a festival day with a procession-sized "
-        f"crowd). Answer from the day {n['day']} model in at most 120 words: the agents to prepare, in which slot, with how many crews "
-        f"(there are {n['crew_count']} crews per agent), and how the chief's ranking compares with first come, first served in the replay."
-        f"{honesty}\n\nNumbers (the only numbers you may use):\n{json.dumps(n, ensure_ascii=False, indent=1)}"
+        f"crowd). Answer from the day {n['day']} model in at most 120 words: which agents to prepare, in which slot, with how many crews "
+        f"(there are {n['crew_count']} crews per agent), how much more than a usual weekend is expected around Rajwada, and how the chief's "
+        f"ranking compares with first come, first served in the replay.{honesty}\n\nNumbers (the only numbers you may use):\n"
+        f"{json.dumps(n, ensure_ascii=False, indent=1)}"
     )
 
 

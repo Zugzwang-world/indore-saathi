@@ -163,6 +163,13 @@ def eval_json(sim: dict, curve: dict, backtest: dict, replay: dict, doubt: dict)
             "hit_rate": "Each test day, the top 20 agent x place x slot cells by forecast; a hit is a cell with at least one report. "
                         "Ties break on a fixed random order (baselines first on `average`).",
             "replay": "The same 28 days of simulated issues and the same crews, twice. FCFS is the dispatcher that wrote the history.",
+            "replay_by_agent": {str(c): {ag: {"fcfs_ttf_h": r(replay[c]["fcfs"]["by_agent"][ag]["avg_ttf_h"], 3),
+                                              "chief_ttf_h": r(replay[c]["chief"]["by_agent"][ag]["avg_ttf_h"], 3),
+                                              "issues": replay[c]["chief"]["by_agent"][ag]["n"]}
+                                        for ag in AGENTS if ag in replay[c]["chief"]["by_agent"]} for c in CHECKPOINTS},
+            "skill_dev_pct": "Poisson deviance skill, 100 x (1 - model deviance / best baseline deviance): the proper score for counts this sparse.",
+            "skill_dev": {str(c): r(100.0 * (1 - curve[c]["pooled"]["poisson_dev"] / min(v["poisson_dev"] for v in curve[c]["pooled_base"].values())), 2) for c in CHECKPOINTS},
+            "backtest_skill_dev": r(100.0 * (1 - backtest["model"]["poisson_dev"] / min(v["poisson_dev"] for v in backtest["baselines"].values())), 2),
         },
         "label": LABEL,
     }

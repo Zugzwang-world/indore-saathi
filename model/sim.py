@@ -25,13 +25,13 @@ from common import (A, AGENTS, AIDX, DIST, KIDX, KINDS, LANGS, MERGE_RULES, N_DA
 # ---------------------------------------------------------------------------------------------------------------------
 # Tunables (calibrated once by hand against MODEL-SPEC section 1: about 100 to 140 reports a day, the category mix).
 # ---------------------------------------------------------------------------------------------------------------------
-INC_PER_DAY = {"sanitation": 16.0, "streetlights": 7.6, "roads": 4.4, "water": 5.8, "traffic": 5.3, "women_safety": 3.8,
-               "event_ops": 2.2, "emergency": 2.0}
+INC_PER_DAY = {"sanitation": 8.8, "streetlights": 3.4, "roads": 2.7, "water": 3.6, "traffic": 3.3, "women_safety": 2.6,
+               "event_ops": 1.8, "emergency": 2.0}
 # Repeat reports per open-issue hour (times the stream's slot profile, scaled so its peak slot is 1).
 REPEAT = {"sanitation": 0.055, "streetlights": 0.30, "roads": 0.25, "water": 0.035, "traffic": 0.12,
           "women_safety": 0.05, "event_ops": 0.04, "emergency": 0.15}
 # Mean on-site service time in hours, before the multipliers.
-SERVICE = {"sanitation": 1.5, "streetlights": 2.4, "roads": 4.5, "water": 2.3, "traffic": 0.8, "women_safety": 0.9,
+SERVICE = {"sanitation": 1.5, "streetlights": 5.5, "roads": 7.0, "water": 2.3, "traffic": 0.8, "women_safety": 0.9,
            "event_ops": 1.2, "emergency": 0.5}
 TRAVEL_H = 1.2
 PHOTO = {"sanitation": 0.50, "streetlights": 0.25, "roads": 0.55, "water": 0.50, "traffic": 0.20, "women_safety": 0.12,
@@ -58,6 +58,21 @@ STALL_PROFILE = {  # sanitation at the food-stall places: nights, not mornings
 STALLS = ["sarafa", "56-dukan", "rajwada-stalls"]
 STALL_BOOST = {"sarafa": 8.0, "56-dukan": 6.0, "rajwada-stalls": 8.0}
 CW = np.array([0.7, 0.5, 0.5, 0.6, 1.0, 1.0])  # how much of a place's crowd shows in each slot
+# Weekly rhythm, Monday first: complaints are not even across the week.
+DOW = {
+    "sanitation": [1.20, 1.00, 0.95, 0.95, 1.00, 1.00, 0.90],
+    "roads": [1.10, 1.10, 1.10, 1.10, 1.10, 0.85, 0.70],
+    "water": [1.25, 1.15, 0.95, 0.95, 0.95, 0.90, 0.90],
+    "women_safety": [0.85, 0.85, 0.85, 0.90, 1.20, 1.40, 1.10],
+    "streetlights": [1.0] * 7,
+    "traffic": [1.10, 1.10, 1.10, 1.10, 1.10, 0.85, 0.85],
+    "emergency": [1.0, 1.0, 1.0, 1.0, 1.0, 1.2, 1.2],
+    "event_ops": [0.9, 0.9, 0.9, 1.0, 1.2, 1.2, 1.0],
+}
+# Local episodes: a chronic defect (a broken drain, a failing transformer, a bad junction) keeps one agent's reports at one
+# place high for a while, then goes away. New episodes per day (each lasts 5 to 25 days, rate x about 4).
+EPISODES = {"sanitation": 0.35, "streetlights": 0.25, "roads": 0.20, "water": 0.25, "traffic": 0.15, "women_safety": 0.10,
+            "event_ops": 0.04, "emergency": 0.02}
 
 TYPE_W = {
     "sanitation": {"market": 2.0, "heritage": 1.2, "venue": 1.0, "road": 0.6, "square": 0.8, "landmark": 0.8, "transport": 1.3, "area": 1.0},
@@ -206,7 +221,7 @@ def place_tables(rng: np.random.Generator):
     prof = np.zeros((A, P, S))
     for a, ag in enumerate(AGENTS):
         for p in range(P):
-            w = TYPE_W[ag][PTYPE[p]] * float(np.exp(rng.normal(0, 0.9)))
+            w = TYPE_W[ag][PTYPE[p]] * float(np.exp(rng.normal(0, 1.0)))
             pid = PID[p]
             if ag == "sanitation" and pid in STALL_BOOST:
                 w *= STALL_BOOST[pid]
@@ -260,7 +275,7 @@ def multipliers(ag: str, d: int, s: int, cal: dict, light_here: np.ndarray, ligh
         m *= 1.15 if rain1 else 1.0
         m *= 1 + np.minimum(0.25 * light_here + 0.3 * light_near, 1.5)  # outages cluster in neighbouring places
     elif ag == "roads":
-        m *= 1 + 0.2 * rain7  # potholes a week after rain
+        m *= 1 + 0.3 * rain7  # potholes a week after rain
         m *= 1.1 if rain1 else 1.0
     elif ag == "water":
         low = np.zeros(P)
@@ -270,7 +285,7 @@ def multipliers(ag: str, d: int, s: int, cal: dict, light_here: np.ndarray, ligh
             m *= 1 + 0.8 * (22 - d) / 22  # the early-June shortage
     elif ag == "traffic":
         w = np.array([0.3, 0.3, 0.3, 0.5, 1.0, 0.8])[s]
-        m *= 1 + (0.6 * crowd + 0.8 * event) * w
+        m *= 1 + (1.0 * crowd + 1.2 * event) * w
         m *= 0.85 if weekend else 1.0
         m *= 1.15 if fest else 1.0
     elif ag == "women_safety":
@@ -404,6 +419,19 @@ def simulate(seed: int = SEED) -> dict:
 
     prof_norm = {ag: np.array(PROFILE[ag]) / max(PROFILE[ag]) for ag in AGENTS}
 
+    # local episodes (hidden): the multiplier on an agent's rate at a place, per day
+    ep = np.ones((A, N_DAYS, P))
+    for a, ag in enumerate(AGENTS):
+        wts = W[a] / W[a].sum()
+        for d0 in range(-25, N_DAYS):  # episodes already running when the history starts
+            for _ in range(int(rng.poisson(EPISODES[ag]))):
+                place = int(rng.choice(P, p=wts)) if rng.random() < 0.5 else int(rng.integers(P))
+                dur = int(rng.integers(5, 26))
+                mult = float(np.exp(rng.normal(np.log(4.0), 0.35)))
+                lo, hi = max(d0, 0), min(d0 + dur, N_DAYS)
+                if hi > lo:
+                    ep[a, lo:hi, place] = np.maximum(ep[a, lo:hi, place], mult)
+
     free = [[0.0, 0.0, 0.0] for _ in range(A)]  # crews' free-at times (hours since 00:00 of day 1)
     free_snapshot = None
     open_issues: list[dict] = []
@@ -413,6 +441,7 @@ def simulate(seed: int = SEED) -> dict:
                                            "lang", "people", "photo", "photo_ver", "verified", "false", "issue",
                                            "first", "stream"]}
     daily_cnt = np.zeros((A, N_DAYS, P), dtype=np.int32)  # reports per agent at a place per day (all slots)
+    cell_cnt = np.zeros((A, N_DAYS, P, S), dtype=np.int32)  # the same per slot (the c28 feature of the doubt model)
     mu_store = np.zeros((A, N_DAYS, P, S), dtype=np.float32)  # the true new-incident rate (for the oracle check only)
 
     def add_report(d, t, s, place, stream_a, kind, sigs, urgency, lang, people, photo, photo_ver, verified, false,
@@ -430,8 +459,10 @@ def simulate(seed: int = SEED) -> dict:
         R["photo_ver"].append(int(photo_ver)); R["verified"].append(int(verified)); R["false"].append(int(false))
         R["issue"].append(issue_id); R["first"].append(int(first)); R["stream"].append(stream_a)
         daily_cnt[AIDX[prim], d, place] += 1
+        cell_cnt[AIDX[prim], d, place, s] += 1
         for x in sec:
             daily_cnt[AIDX[x], d, place] += 1
+            cell_cnt[AIDX[x], d, place, s] += 1
 
     def draw_urgency(ag: str) -> int:
         u = rng.random()
@@ -478,7 +509,8 @@ def simulate(seed: int = SEED) -> dict:
             # 1. new incidents
             incidents = []
             for a, ag in enumerate(AGENTS):
-                mu = base[a, :, s] * multipliers(ag, d, s, cal, light_here, light_near) * math.exp(level[a, d])
+                mu = (base[a, :, s] * multipliers(ag, d, s, cal, light_here, light_near) * math.exp(level[a, d])
+                      * ep[a, d] * DOW[ag][int(cal["dow"][d])])
                 mu = mu * np.exp(rng.normal(0, 0.2, P) - 0.02)  # cell-day overdispersion
                 mu_store[a, d, :, s] = mu
                 k = rng.poisson(mu)
@@ -535,8 +567,9 @@ def simulate(seed: int = SEED) -> dict:
                 single_unverified = n_people == 1 and not pv
                 false = False
                 if single_unverified:
-                    c28 = int(daily_cnt[a, max(0, d - 28):d, p].sum())
-                    z = -4.0 + 1.4 * (0 if photo else 1) + 0.9 * (1 if s == 0 else 0) + 0.7 * (1 if c28 <= 2 else 0) + 0.3 * cal["festival"][d]
+                    c28 = int(cell_cnt[a, max(0, d - 28):d, p, s].sum())
+                    z = (-4.6 + 1.8 * (0 if photo else 1) + 1.1 * (1 if s == 0 else 0) + 1.0 * (1 if c28 == 0 else 0)
+                         + 0.4 * cal["festival"][d])
                     false = bool(rng.random() < 1 / (1 + math.exp(-z)))
                 if false:
                     add_report(d, t, s, p, a, kind, sigs, urg, lang, 1, photo, False, False, True, -1, True)
@@ -582,7 +615,7 @@ def simulate(seed: int = SEED) -> dict:
         day=np.array([i["day"] for i in issues], dtype=np.int16),
         crew=np.array([i["crew"] for i in issues], dtype=np.int8),
     )
-    return dict(cal=cal, rep=rep, iss=iss_arr, free_snapshot=np.array(free_snapshot), eta=eta, level=level, base=base, mu=mu_store,
+    return dict(episodes=ep, cal=cal, rep=rep, iss=iss_arr, free_snapshot=np.array(free_snapshot), eta=eta, level=level, base=base, mu=mu_store,
                 n_reports=len(R["day"]), n_issues=n_i, seed=seed)
 
 

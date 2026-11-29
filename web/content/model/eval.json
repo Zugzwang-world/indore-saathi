@@ -5,7 +5,7 @@
   "from": "2026-06-03",
   "to": "2026-11-29",
   "days": 180,
-  "reports": 21856,
+  "reports": 19385,
   "places": 56,
   "agents": 8
  },
@@ -23,47 +23,47 @@
     "days": 28
    },
    "model": {
-    "mae": 0.03566,
-    "poisson_dev": 0.26805,
-    "hit_rate_top": 0.0607,
+    "mae": 0.03344,
+    "poisson_dev": 0.28762,
+    "hit_rate_top": 0.0571,
     "top_k": 20,
-    "hits": 34,
+    "hits": 32,
     "of": 560,
     "n": 75264
    },
    "baselines": {
     "yesterday": {
-     "mae": 0.06375,
-     "poisson_dev": 0.33639,
-     "hit_rate_top": 0.1625,
+     "mae": 0.05305,
+     "poisson_dev": 0.27289,
+     "hit_rate_top": 0.2589,
      "top_k": 20,
-     "hits": 91,
+     "hits": 145,
      "of": 560,
      "n": 75264
     },
     "last_week": {
-     "mae": 0.06004,
-     "poisson_dev": 0.34687,
-     "hit_rate_top": 0.1696,
+     "mae": 0.05312,
+     "poisson_dev": 0.3202,
+     "hit_rate_top": 0.2643,
      "top_k": 20,
-     "hits": 95,
+     "hits": 148,
      "of": 560,
      "n": 75264
     },
     "average": {
-     "mae": 0.04055,
-     "poisson_dev": 0.26277,
-     "hit_rate_top": 0.2839,
+     "mae": 0.03666,
+     "poisson_dev": 0.21467,
+     "hit_rate_top": 0.3857,
      "top_k": 20,
-     "hits": 159,
+     "hits": 216,
      "of": 560,
      "n": 75264
     }
    },
-   "ttf_mae_h": 2.011,
-   "ttf_baseline_mae_h": 1.999,
-   "ttf_n": 1207,
-   "skill_pct": 12.06
+   "ttf_mae_h": 1.74,
+   "ttf_baseline_mae_h": 1.702,
+   "ttf_n": 998,
+   "skill_pct": 8.77
   },
   {
    "checkpoint": 7,
@@ -78,47 +78,47 @@
     "days": 28
    },
    "model": {
-    "mae": 0.03929,
-    "poisson_dev": 0.25548,
-    "hit_rate_top": 0.1464,
+    "mae": 0.03688,
+    "poisson_dev": 0.22664,
+    "hit_rate_top": 0.3196,
     "top_k": 20,
-    "hits": 82,
+    "hits": 179,
     "of": 560,
     "n": 75264
    },
    "baselines": {
     "yesterday": {
-     "mae": 0.06375,
-     "poisson_dev": 0.33639,
-     "hit_rate_top": 0.1643,
+     "mae": 0.05305,
+     "poisson_dev": 0.27289,
+     "hit_rate_top": 0.2661,
      "top_k": 20,
-     "hits": 92,
+     "hits": 149,
      "of": 560,
      "n": 75264
     },
     "last_week": {
-     "mae": 0.06456,
-     "poisson_dev": 0.34747,
-     "hit_rate_top": 0.1625,
+     "mae": 0.05685,
+     "poisson_dev": 0.28796,
+     "hit_rate_top": 0.2393,
      "top_k": 20,
-     "hits": 91,
+     "hits": 134,
      "of": 560,
      "n": 75264
     },
     "average": {
-     "mae": 0.0369,
-     "poisson_dev": 0.24394,
-     "hit_rate_top": 0.3089,
+     "mae": 0.03388,
+     "poisson_dev": 0.20442,
+     "hit_rate_top": 0.3911,
      "top_k": 20,
-     "hits": 173,
+     "hits": 219,
      "of": 560,
      "n": 75264
     }
    },
-   "ttf_mae_h": 1.795,
-   "ttf_baseline_mae_h": 2.014,
-   "ttf_n": 1207,
-   "skill_pct": -6.48
+   "ttf_mae_h": 1.985,
+   "ttf_baseline_mae_h": 1.653,
+   "ttf_n": 998,
+   "skill_pct": -8.86
   },
   {
    "checkpoint": 30,
@@ -133,47 +133,47 @@
     "days": 28
    },
    "model": {
-    "mae": 0.03562,
-    "poisson_dev": 0.2255,
-    "hit_rate_top": 0.3411,
+    "mae": 0.03263,
+    "poisson_dev": 0.19953,
+    "hit_rate_top": 0.3571,
     "top_k": 20,
-    "hits": 191,
+    "hits": 200,
     "of": 560,
     "n": 75264
    },
    "baselines": {
     "yesterday": {
-     "mae": 0.06375,
-     "poisson_dev": 0.33639,
-     "hit_rate_top": 0.1625,
+     "mae": 0.05305,
+     "poisson_dev": 0.27289,
+     "hit_rate_top": 0.2661,
      "top_k": 20,
-     "hits": 91,
+     "hits": 149,
      "of": 560,
      "n": 75264
     },
     "last_week": {
-     "mae": 0.06456,
-     "poisson_dev": 0.34747,
-     "hit_rate_top": 0.1607,
+     "mae": 0.05685,
+     "poisson_dev": 0.28796,
+     "hit_rate_top": 0.2429,
      "top_k": 20,
-     "hits": 90,
+     "hits": 136,
      "of": 560,
      "n": 75264
     },
     "average": {
-     "mae": 0.03562,
-     "poisson_dev": 0.22737,
-     "hit_rate_top": 0.3125,
+     "mae": 0.03254,
+     "poisson_dev": 0.19312,
+     "hit_rate_top": 0.4286,
      "top_k": 20,
-     "hits": 175,
+     "hits": 240,
      "of": 560,
      "n": 75264
     }
    },
-   "ttf_mae_h": 1.417,
-   "ttf_baseline_mae_h": 2.138,
-   "ttf_n": 1207,
-   "skill_pct": 0.0
+   "ttf_mae_h": 1.551,
+   "ttf_baseline_mae_h": 1.719,
+   "ttf_n": 998,
+   "skill_pct": -0.29
   },
   {
    "checkpoint": 60,
@@ -188,47 +188,47 @@
     "days": 28
    },
    "model": {
-    "mae": 0.03524,
-    "poisson_dev": 0.21942,
-    "hit_rate_top": 0.3375,
+    "mae": 0.03057,
+    "poisson_dev": 0.18247,
+    "hit_rate_top": 0.4268,
     "top_k": 20,
-    "hits": 189,
+    "hits": 239,
     "of": 560,
     "n": 75264
    },
    "baselines": {
     "yesterday": {
-     "mae": 0.06375,
-     "poisson_dev": 0.33639,
-     "hit_rate_top": 0.1643,
+     "mae": 0.05305,
+     "poisson_dev": 0.27289,
+     "hit_rate_top": 0.2679,
      "top_k": 20,
-     "hits": 92,
+     "hits": 150,
      "of": 560,
      "n": 75264
     },
     "last_week": {
-     "mae": 0.06456,
-     "poisson_dev": 0.34747,
-     "hit_rate_top": 0.1607,
+     "mae": 0.05685,
+     "poisson_dev": 0.28796,
+     "hit_rate_top": 0.2429,
      "top_k": 20,
-     "hits": 90,
+     "hits": 136,
      "of": 560,
      "n": 75264
     },
     "average": {
-     "mae": 0.03599,
-     "poisson_dev": 0.22337,
-     "hit_rate_top": 0.3286,
+     "mae": 0.03351,
+     "poisson_dev": 0.19332,
+     "hit_rate_top": 0.3839,
      "top_k": 20,
-     "hits": 184,
+     "hits": 215,
      "of": 560,
      "n": 75264
     }
    },
-   "ttf_mae_h": 1.331,
-   "ttf_baseline_mae_h": 2.706,
-   "ttf_n": 1207,
-   "skill_pct": 2.1
+   "ttf_mae_h": 1.392,
+   "ttf_baseline_mae_h": 2.254,
+   "ttf_n": 998,
+   "skill_pct": 8.76
   },
   {
    "checkpoint": 90,
@@ -243,47 +243,47 @@
     "days": 28
    },
    "model": {
-    "mae": 0.03513,
-    "poisson_dev": 0.21647,
-    "hit_rate_top": 0.35,
+    "mae": 0.03132,
+    "poisson_dev": 0.17978,
+    "hit_rate_top": 0.4232,
     "top_k": 20,
-    "hits": 196,
+    "hits": 237,
     "of": 560,
     "n": 75264
    },
    "baselines": {
     "yesterday": {
-     "mae": 0.06375,
-     "poisson_dev": 0.33639,
-     "hit_rate_top": 0.1661,
+     "mae": 0.05305,
+     "poisson_dev": 0.27289,
+     "hit_rate_top": 0.2661,
      "top_k": 20,
-     "hits": 93,
+     "hits": 149,
      "of": 560,
      "n": 75264
     },
     "last_week": {
-     "mae": 0.06456,
-     "poisson_dev": 0.34747,
-     "hit_rate_top": 0.1643,
+     "mae": 0.05685,
+     "poisson_dev": 0.28796,
+     "hit_rate_top": 0.2411,
      "top_k": 20,
-     "hits": 92,
+     "hits": 135,
      "of": 560,
      "n": 75264
     },
     "average": {
-     "mae": 0.03651,
-     "poisson_dev": 0.223,
-     "hit_rate_top": 0.325,
+     "mae": 0.03308,
+     "poisson_dev": 0.19602,
+     "hit_rate_top": 0.3536,
      "top_k": 20,
-     "hits": 182,
+     "hits": 198,
      "of": 560,
      "n": 75264
     }
    },
-   "ttf_mae_h": 1.29,
-   "ttf_baseline_mae_h": 3.451,
-   "ttf_n": 1207,
-   "skill_pct": 3.78
+   "ttf_mae_h": 1.415,
+   "ttf_baseline_mae_h": 3.091,
+   "ttf_n": 998,
+   "skill_pct": 5.34
   }
  ],
  "replay": [
@@ -295,15 +295,15 @@
     "days": 28
    },
    "chief": {
-    "avg_ttf_h": 4.59,
-    "hotspots_missed": 33,
-    "hotspots": 192,
+    "avg_ttf_h": 4.238,
+    "hotspots_missed": 12,
+    "hotspots": 179,
     "crews": 24
    },
    "fcfs": {
-    "avg_ttf_h": 4.772,
-    "hotspots_missed": 34,
-    "hotspots": 192,
+    "avg_ttf_h": 4.43,
+    "hotspots_missed": 14,
+    "hotspots": 179,
     "crews": 24
    }
   },
@@ -315,15 +315,15 @@
     "days": 28
    },
    "chief": {
-    "avg_ttf_h": 4.607,
-    "hotspots_missed": 31,
-    "hotspots": 192,
+    "avg_ttf_h": 4.173,
+    "hotspots_missed": 12,
+    "hotspots": 179,
     "crews": 24
    },
    "fcfs": {
-    "avg_ttf_h": 4.772,
-    "hotspots_missed": 34,
-    "hotspots": 192,
+    "avg_ttf_h": 4.43,
+    "hotspots_missed": 14,
+    "hotspots": 179,
     "crews": 24
    }
   },
@@ -335,15 +335,15 @@
     "days": 28
    },
    "chief": {
-    "avg_ttf_h": 4.522,
-    "hotspots_missed": 31,
-    "hotspots": 192,
+    "avg_ttf_h": 4.102,
+    "hotspots_missed": 11,
+    "hotspots": 179,
     "crews": 24
    },
    "fcfs": {
-    "avg_ttf_h": 4.772,
-    "hotspots_missed": 34,
-    "hotspots": 192,
+    "avg_ttf_h": 4.43,
+    "hotspots_missed": 14,
+    "hotspots": 179,
     "crews": 24
    }
   },
@@ -355,15 +355,15 @@
     "days": 28
    },
    "chief": {
-    "avg_ttf_h": 4.552,
-    "hotspots_missed": 32,
-    "hotspots": 192,
+    "avg_ttf_h": 4.062,
+    "hotspots_missed": 12,
+    "hotspots": 179,
     "crews": 24
    },
    "fcfs": {
-    "avg_ttf_h": 4.772,
-    "hotspots_missed": 34,
-    "hotspots": 192,
+    "avg_ttf_h": 4.43,
+    "hotspots_missed": 14,
+    "hotspots": 179,
     "crews": 24
    }
   },
@@ -375,15 +375,15 @@
     "days": 28
    },
    "chief": {
-    "avg_ttf_h": 4.526,
-    "hotspots_missed": 31,
-    "hotspots": 192,
+    "avg_ttf_h": 4.068,
+    "hotspots_missed": 12,
+    "hotspots": 179,
     "crews": 24
    },
    "fcfs": {
-    "avg_ttf_h": 4.772,
-    "hotspots_missed": 34,
-    "hotspots": 192,
+    "avg_ttf_h": 4.43,
+    "hotspots_missed": 14,
+    "hotspots": 179,
     "crews": 24
    }
   }
@@ -392,63 +392,284 @@
   "origins": 6,
   "test_days": 14,
   "model": {
-   "mae": 0.04388,
-   "poisson_dev": 0.24214,
-   "hit_rate_top": 0.403,
+   "mae": 0.04002,
+   "poisson_dev": 0.20897,
+   "hit_rate_top": 0.4548,
    "top_k": 20,
-   "hits": 677,
+   "hits": 764,
    "of": 1680,
    "n": 225792
   },
   "baselines": {
    "yesterday": {
-    "mae": 0.07603,
-    "poisson_dev": 0.39786,
-    "hit_rate_top": 0.203,
+    "mae": 0.06379,
+    "poisson_dev": 0.32597,
+    "hit_rate_top": 0.2798,
     "top_k": 20,
-    "hits": 341,
+    "hits": 470,
     "of": 1680,
     "n": 225792
    },
    "last_week": {
-    "mae": 0.07902,
-    "poisson_dev": 0.40891,
-    "hit_rate_top": 0.1946,
+    "mae": 0.06815,
+    "poisson_dev": 0.34259,
+    "hit_rate_top": 0.2429,
     "top_k": 20,
-    "hits": 327,
+    "hits": 408,
     "of": 1680,
     "n": 225792
    },
    "average": {
-    "mae": 0.04384,
-    "poisson_dev": 0.24187,
-    "hit_rate_top": 0.3768,
+    "mae": 0.03994,
+    "poisson_dev": 0.21672,
+    "hit_rate_top": 0.3655,
     "top_k": 20,
-    "hits": 633,
+    "hits": 614,
     "of": 1680,
     "n": 225792
    }
   },
-  "skill_pct": -0.1
+  "skill_pct": -0.21
  },
  "doubt": {
-  "auc": 0.6822,
-  "n": 504,
-  "false_share": 0.0805,
+  "auc": 0.6856,
+  "n": 456,
+  "false_share": 0.0867,
   "label": "On simulated history: single, unverified reports, scored on the last 28 days."
  },
  "notes": {
   "mae": "MAE per place x slot x day. A rate forecast (the model, the average baseline) is scored as its median count, the MAE-optimal count; yesterday and last_week are counts already. A forecast of zero everywhere scores zero_mae.",
   "zero_mae": {
-   "1": 0.03566,
-   "7": 0.03566,
-   "30": 0.03566,
-   "60": 0.03566,
-   "90": 0.03566
+   "1": 0.03344,
+   "7": 0.03344,
+   "30": 0.03344,
+   "60": 0.03344,
+   "90": 0.03344
   },
-  "backtest_zero_mae": 0.04313,
+  "backtest_zero_mae": 0.039,
   "hit_rate": "Each test day, the top 20 agent x place x slot cells by forecast; a hit is a cell with at least one report. Ties break on a fixed random order (baselines first on `average`).",
-  "replay": "The same 28 days of simulated issues and the same crews, twice. FCFS is the dispatcher that wrote the history."
+  "replay": "The same 28 days of simulated issues and the same crews, twice. FCFS is the dispatcher that wrote the history.",
+  "replay_by_agent": {
+   "1": {
+    "sanitation": {
+     "fcfs_ttf_h": 4.962,
+     "chief_ttf_h": 4.838,
+     "issues": 301
+    },
+    "women_safety": {
+     "fcfs_ttf_h": 2.016,
+     "chief_ttf_h": 1.782,
+     "issues": 100
+    },
+    "traffic": {
+     "fcfs_ttf_h": 2.194,
+     "chief_ttf_h": 2.047,
+     "issues": 163
+    },
+    "emergency": {
+     "fcfs_ttf_h": 1.741,
+     "chief_ttf_h": 1.596,
+     "issues": 71
+    },
+    "roads": {
+     "fcfs_ttf_h": 8.927,
+     "chief_ttf_h": 8.702,
+     "issues": 90
+    },
+    "water": {
+     "fcfs_ttf_h": 3.885,
+     "chief_ttf_h": 3.661,
+     "issues": 131
+    },
+    "streetlights": {
+     "fcfs_ttf_h": 9.237,
+     "chief_ttf_h": 8.917,
+     "issues": 81
+    },
+    "event_ops": {
+     "fcfs_ttf_h": 3.024,
+     "chief_ttf_h": 2.675,
+     "issues": 61
+    }
+   },
+   "7": {
+    "sanitation": {
+     "fcfs_ttf_h": 4.962,
+     "chief_ttf_h": 4.543,
+     "issues": 301
+    },
+    "women_safety": {
+     "fcfs_ttf_h": 2.016,
+     "chief_ttf_h": 1.872,
+     "issues": 100
+    },
+    "traffic": {
+     "fcfs_ttf_h": 2.194,
+     "chief_ttf_h": 2.072,
+     "issues": 163
+    },
+    "emergency": {
+     "fcfs_ttf_h": 1.741,
+     "chief_ttf_h": 1.368,
+     "issues": 71
+    },
+    "roads": {
+     "fcfs_ttf_h": 8.927,
+     "chief_ttf_h": 8.721,
+     "issues": 90
+    },
+    "water": {
+     "fcfs_ttf_h": 3.885,
+     "chief_ttf_h": 3.672,
+     "issues": 131
+    },
+    "streetlights": {
+     "fcfs_ttf_h": 9.237,
+     "chief_ttf_h": 9.185,
+     "issues": 81
+    },
+    "event_ops": {
+     "fcfs_ttf_h": 3.024,
+     "chief_ttf_h": 2.699,
+     "issues": 61
+    }
+   },
+   "30": {
+    "sanitation": {
+     "fcfs_ttf_h": 4.962,
+     "chief_ttf_h": 4.604,
+     "issues": 301
+    },
+    "women_safety": {
+     "fcfs_ttf_h": 2.016,
+     "chief_ttf_h": 1.751,
+     "issues": 100
+    },
+    "traffic": {
+     "fcfs_ttf_h": 2.194,
+     "chief_ttf_h": 1.807,
+     "issues": 163
+    },
+    "emergency": {
+     "fcfs_ttf_h": 1.741,
+     "chief_ttf_h": 1.444,
+     "issues": 71
+    },
+    "roads": {
+     "fcfs_ttf_h": 8.927,
+     "chief_ttf_h": 8.751,
+     "issues": 90
+    },
+    "water": {
+     "fcfs_ttf_h": 3.885,
+     "chief_ttf_h": 3.673,
+     "issues": 131
+    },
+    "streetlights": {
+     "fcfs_ttf_h": 9.237,
+     "chief_ttf_h": 8.909,
+     "issues": 81
+    },
+    "event_ops": {
+     "fcfs_ttf_h": 3.024,
+     "chief_ttf_h": 2.382,
+     "issues": 61
+    }
+   },
+   "60": {
+    "sanitation": {
+     "fcfs_ttf_h": 4.962,
+     "chief_ttf_h": 4.573,
+     "issues": 301
+    },
+    "women_safety": {
+     "fcfs_ttf_h": 2.016,
+     "chief_ttf_h": 1.67,
+     "issues": 100
+    },
+    "traffic": {
+     "fcfs_ttf_h": 2.194,
+     "chief_ttf_h": 1.748,
+     "issues": 163
+    },
+    "emergency": {
+     "fcfs_ttf_h": 1.741,
+     "chief_ttf_h": 1.432,
+     "issues": 71
+    },
+    "roads": {
+     "fcfs_ttf_h": 8.927,
+     "chief_ttf_h": 8.663,
+     "issues": 90
+    },
+    "water": {
+     "fcfs_ttf_h": 3.885,
+     "chief_ttf_h": 3.618,
+     "issues": 131
+    },
+    "streetlights": {
+     "fcfs_ttf_h": 9.237,
+     "chief_ttf_h": 8.921,
+     "issues": 81
+    },
+    "event_ops": {
+     "fcfs_ttf_h": 3.024,
+     "chief_ttf_h": 2.416,
+     "issues": 61
+    }
+   },
+   "90": {
+    "sanitation": {
+     "fcfs_ttf_h": 4.962,
+     "chief_ttf_h": 4.596,
+     "issues": 301
+    },
+    "women_safety": {
+     "fcfs_ttf_h": 2.016,
+     "chief_ttf_h": 1.697,
+     "issues": 100
+    },
+    "traffic": {
+     "fcfs_ttf_h": 2.194,
+     "chief_ttf_h": 1.77,
+     "issues": 163
+    },
+    "emergency": {
+     "fcfs_ttf_h": 1.741,
+     "chief_ttf_h": 1.368,
+     "issues": 71
+    },
+    "roads": {
+     "fcfs_ttf_h": 8.927,
+     "chief_ttf_h": 8.681,
+     "issues": 90
+    },
+    "water": {
+     "fcfs_ttf_h": 3.885,
+     "chief_ttf_h": 3.573,
+     "issues": 131
+    },
+    "streetlights": {
+     "fcfs_ttf_h": 9.237,
+     "chief_ttf_h": 8.918,
+     "issues": 81
+    },
+    "event_ops": {
+     "fcfs_ttf_h": 3.024,
+     "chief_ttf_h": 2.445,
+     "issues": 61
+    }
+   }
+  },
+  "skill_dev_pct": "Poisson deviance skill, 100 x (1 - model deviance / best baseline deviance): the proper score for counts this sparse.",
+  "skill_dev": {
+   "1": -33.98,
+   "7": -10.87,
+   "30": -3.32,
+   "60": 5.61,
+   "90": 8.29
+  },
+  "backtest_skill_dev": 3.58
  },
  "label": "Simulated history, a real model: trained and validated for real on 180 simulated days of Indore. It proves the method, not the city's numbers."
 }
