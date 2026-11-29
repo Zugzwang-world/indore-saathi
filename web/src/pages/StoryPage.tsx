@@ -13,7 +13,7 @@ import type {
 import { MISSION_EVENT, POINTS, ROOM_RE, STORY_PLACE_ID } from '../../shared/types'
 import { decide, getForecast, getPoints, getThread, type Source, type TurnInput } from '../lib/api'
 import { stopAll, unlockAudio } from '../lib/audio'
-import { crewTurn, getOpsState, opsAct, opsTurn, resetOpsSim, SAMPLE_PHOTOS, type Sample } from '../lib/ops'
+import { agentName, crewTurn, getOpsState, opsAct, opsTurn, resetOpsSim, SAMPLE_PHOTOS, type Sample } from '../lib/ops'
 import { pollVisible } from '../lib/poll'
 import { getUserId, loadChat, saveChat } from '../lib/store'
 import { firstImage, isMock, loadTourMap, resetSandbox, sandboxRoom, tourSend } from '../lib/tour'
@@ -317,7 +317,7 @@ export default function StoryPage() {
   useEffect(() => { if (near6 && setup === 'ok') void loadForecast() }, [near6, setup, st.report?.pin.id, closed, st.decided?.length, loadForecast])
   const onApproved = useCallback((r: DecideResponse) => {
     setSt((s) => ({ ...s, decided: [...new Set([...(s.decided ?? []), r.decision.id])] }))
-    note(6, { tone: 'info', text: `Approved: ${r.tasks.length || 'its'} ${r.tasks.length === 1 ? 'task' : 'tasks'} created in City Ops.` })
+    note(6, { tone: 'info', text: `Approved: ${agentName(r.decision.agent)} has it in City Ops now.` })
     void refreshOps()
   }, [note, refreshOps])
 
