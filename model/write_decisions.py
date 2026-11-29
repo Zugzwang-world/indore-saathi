@@ -1,7 +1,7 @@
 """The decisions, written once by Opus 5.5 and stored (MODEL-SPEC section 6): each agent's playbook at day 1, 30, 60 and 90,
 and the chief's answer to "What should we prepare for Rang Panchami at Rajwada?" from the day-1 and the day-90 models.
 
-  uv run model/run.py decisions            # Opus 5.5 (claude-opus-5-5), effort max, adaptive thinking; spends (own ledger, 8 USD)
+  uv run model/run.py decisions            # Opus 5.5 (claude-opus-5-5): chief answers at effort max, playbooks at xhigh (see PLAYBOOK_EFFORT); own ledger, 8 USD
   uv run model/run.py decisions --template # no spend: plain templates from the numbers (model: "template")
 
 Every number in a text must appear in the `numbers` it was handed (numcheck.py, a port of web/server/memory/check.ts). On a
@@ -31,8 +31,15 @@ MODEL = "claude-opus-5-5"
 EFFORT = "max"
 CAP_USD = 8.0
 IN_PER_M, OUT_PER_M = 4.0, 20.0  # USD per million tokens (platform.claude.com, 30 Nov 2026)
-MAX_TOKENS = 12000
-EST_OUT_TOKENS = 6000  # what a call is assumed to spend when a call is estimated before it is sent
+MAX_TOKENS = 64000  # adaptive thinking spends tens of thousands of these before the text: 12000 returned no text at all, and
+#                     one Rang Panchami answer (120 words) took 27,000 output tokens at effort max
+EST_OUT_TOKENS = 25000  # what a call is assumed to spend when it is estimated before it is sent
+# Effort max for the chief's two answers (the side-by-side the page shows). Measured on the same 85-word playbook (30 Nov 2026):
+# high 1,100 output tokens (0.03 USD), xhigh 2,800 (0.06 USD), max 47,100 (0.95 USD, about 8 minutes). 32 playbooks at max would cost
+# about 30 USD against the 8 USD cap, so the playbooks run at xhigh, the highest effort that fits. Every WrittenDecision records the
+# effort it was written at (the one playbook written at max while measuring is kept as it is).
+PLAYBOOK_EFFORT = "xhigh"
+EFFORT_RANK = {"low": 0, "medium": 1, "high": 2, "xhigh": 3, "max": 4}
 QUESTION = "What should we prepare for Rang Panchami at Rajwada?"
 PLAYBOOK_DAYS = [1, 30, 60, 90]
 LABEL = "Written once by Opus 5.5 from the model's outputs on simulated history, then checked: every number comes from those outputs."
@@ -314,10 +321,11 @@ def client():
     return _client
 
 
-def call_opus(user: str, note: str) -> str | None:
-    """One Opus 5.5 call through the ledger. Returns the text, or None when the call failed or was refused."""
+def call_opus(user: str, note: str, expect_out: int = EST_OUT_TOKENS, effort: str = EFFORT) -> str | None:
+    """One Opus 5.5 call through the ledger (streamed: max effort thinks long). Returns the text, or None when the call
+    failed, was cut off by max_tokens, or was refused by the ledger."""
     in_tokens_est = int((len(SYSTEM) + len(user)) / 3.2) + 50
-    est = in_tokens_est * IN_PER_M / 1e6 + EST_OUT_TOKENS * OUT_PER_M / 1e6
+    est = in_tokens_est * IN_PER_M / 1e6 + expect_out * OUT_PER_M / 1e6
     spent = ledger_total()
     if spent + est > CAP_USD:
         ledger_add({"ts": datetime.now(timezone.utc).isoformat(), "model": MODEL, "est_usd": round(est, 5), "actual_usd": 0.0,
@@ -325,9 +333,10 @@ def call_opus(user: str, note: str) -> str | None:
         print(f"  refused by the ledger: {spent:.3f} + {est:.3f} > {CAP_USD}", file=sys.stderr)
         return None
     try:
-        msg = client().messages.create(model=MODEL, max_tokens=MAX_TOKENS, thinking={"type": "adaptive"},
-                                       output_config={"effort": EFFORT}, system=SYSTEM,
-                                       messages=[{"role": "user", "content": user}])
+        with client().messages.stream(model=MODEL, max_tokens=MAX_TOKENS, thinking={"type": "adaptive"},
+                                      output_config={"effort": effort}, system=SYSTEM,
+                                      messages=[{"role": "user", "content": user}]) as stream:
+            msg = stream.get_final_message()
     except Exception as e:  # network, rate limit after the SDK's own retries
         ledger_add({"ts": datetime.now(timezone.utc).isoformat(), "model": MODEL, "est_usd": round(est, 5), "actual_usd": 0.0,
                     "ok": False, "note": f"error {type(e).__name__}: {note}"})
@@ -338,40 +347,15 @@ def call_opus(user: str, note: str) -> str | None:
     text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
     ok = msg.stop_reason == "end_turn" and bool(text)
     ledger_add({"ts": datetime.now(timezone.utc).isoformat(), "model": MODEL, "est_usd": round(est, 5), "actual_usd": round(actual, 5),
-                "ok": ok, "note": f"{note}; stop={msg.stop_reason}; in={u.input_tokens}; out={u.output_tokens}"})
+                "ok": ok, "note": f"{note}; effort={effort}; stop={msg.stop_reason}; in={u.input_tokens}; out={u.output_tokens}"})
+    print(f"  {note}: {u.output_tokens} output tokens, {actual:.3f} USD, stop={msg.stop_reason}", flush=True)
     return text if ok else None
 
 
-def write_one(kind: str, n: dict, mode: str, key: str) -> dict:
-    """One decision: ask Opus, check the numbers and the length, retry once, else template. Returns a WrittenDecision body."""
-    limit = 90 if kind == "playbook" else 120
-    tmpl = template_playbook(n) if kind == "playbook" else template_chief(n)
+def finish(text: str, n: dict, model: str, effort: str, gen: str) -> dict:
     allowed = numcheck.allowed_runs([str(v) for v in n.values()])
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    if mode == "template":
-        text, model, effort, gen = tmpl, "template", "none", "2026-11-30"
-    else:
-        base = prompt_playbook(n) if kind == "playbook" else prompt_chief(n)
-        text = None
-        user = base
-        for attempt in range(2):
-            t = call_opus(user, f"{key} try {attempt + 1}")
-            if t is None:
-                break
-            c = numcheck.check_numbers(t, allowed)
-            if c["ok"] and words(t) <= limit:
-                text = t
-                break
-            problems = numcheck.describe_fail(c) if not c["ok"] else ""
-            if words(t) > limit:
-                problems = (problems + "; " if problems else "") + f"{words(t)} words, at most {limit}"
-            user = base + f"\n\nYour previous answer was rejected: {problems}. Write it again, fixing exactly that."
-        if text is None:
-            text, model, effort, gen = tmpl, "template", "none", now
-        else:
-            model, effort, gen = MODEL, EFFORT, now
     c = numcheck.check_numbers(text, allowed)
-    found = []
+    found: list[str] = []
     for r_ in numcheck.digit_runs(text):
         if r_ not in found:
             found.append(r_)
@@ -379,6 +363,37 @@ def write_one(kind: str, n: dict, mode: str, key: str) -> dict:
     if not c["ok"]:  # a template can only fail if the numbers handed over are themselves malformed
         check = {"ok": False, "numbers_found": found, "failed": c["bad_numbers"] + c["number_words"]}
     return {"text_en": text, "numbers": n, "check": check, "model": model, "effort": effort, "generated_at": gen}
+
+
+def template_body(kind: str, n: dict, gen: str) -> dict:
+    return finish(template_playbook(n) if kind == "playbook" else template_chief(n), n, "template", "none", gen)
+
+
+def accept(text: str, n: dict, limit: int) -> tuple[bool, str]:
+    """The number check plus the length limit. Returns (ok, why not)."""
+    c = numcheck.check_numbers(text, numcheck.allowed_runs([str(v) for v in n.values()]))
+    problems = numcheck.describe_fail(c) if not c["ok"] else ""
+    if words(text) > limit:
+        problems = (problems + "; " if problems else "") + f"{words(text)} words, at most {limit}"
+    return (not problems), problems
+
+
+def write_one(kind: str, n: dict, key: str, first: str | None = None) -> dict:
+    """One decision from Opus: check the numbers and the length, retry once naming what failed, else a template."""
+    limit = 90 if kind == "playbook" else 120
+    effort = PLAYBOOK_EFFORT if kind == "playbook" else EFFORT
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    base = prompt_playbook(n) if kind == "playbook" else prompt_chief(n)
+    user = base if first is None else base + f"\n\nA first attempt was rejected: {first}. Write it again, fixing exactly that."
+    for attempt in range(2 if first is None else 1):
+        t = call_opus(user, f"{key} try {attempt + 1}", effort=effort)
+        if t is None:
+            break
+        ok, why = accept(t, n, limit)
+        if ok:
+            return finish(t, n, MODEL, effort, now)
+        user = base + f"\n\nYour previous answer was rejected: {why}. Write it again, fixing exactly that."
+    return template_body(kind, n, now)
 
 
 def run(sim: dict, curve: dict, replay: dict, ev: dict, mode: str = "opus", only: list[str] | None = None) -> dict:
@@ -396,20 +411,38 @@ def run(sim: dict, curve: dict, replay: dict, ev: dict, mode: str = "opus", only
     for c in (1, 90):
         items.append((f"chief:rang-panchami:{c}", "chief", chief_inputs(sim, curve[c], c, refs[c], replay_pts[c], curve_pts[c]),
                       {"agent": "chief", "checkpoint": c}))
+
+    def key(iid: str, n: dict, kind: str) -> str:
+        return hashlib.sha256((mode + json.dumps(n, sort_keys=True)).encode()).hexdigest()[:16]
+
+    def good_enough(body: dict, kind: str) -> bool:
+        """A stored text counts when it was written at the wanted effort or higher (a template is not a text from Opus)."""
+        if mode == "template":
+            return True
+        want = PLAYBOOK_EFFORT if kind == "playbook" else EFFORT
+        return body["model"] != "template" and EFFORT_RANK.get(body["effort"], -1) >= EFFORT_RANK[want]
+
+    def selected(iid: str) -> bool:
+        # `day30` selects the items of one checkpoint; anything else is an id prefix
+        return not only or any(iid.endswith(":" + o[3:]) if (o.startswith("day") and o[3:].isdigit()) else iid.startswith(o) for o in only)
+
     done: dict[str, dict] = {}
+    pending_batches: dict[int, dict[str, dict]] = {}
     for iid, kind, n, meta in items:
-        if only and not any(iid.startswith(o) for o in only):
+        if not selected(iid):
             continue
-        h = hashlib.sha256((mode + json.dumps(n, sort_keys=True)).encode()).hexdigest()[:16]
         hit = cache.get(iid)
-        if hit and hit["hash"] == h:
+        if hit and hit["hash"] == key(iid, n, kind) and good_enough(hit["body"], kind):
             done[iid] = hit["body"]
             continue
-        print(f"  {iid} ...", flush=True)
-        body = write_one(kind, n, mode, iid)
-        done[iid] = body
-        cache[iid] = {"hash": h, "body": body}
-        cache_path.write_text(json.dumps(cache))
+        if mode == "template":
+            done[iid] = template_body(kind, n, "2026-11-30")
+        else:
+            print(f"  {iid} ...", flush=True)
+            done[iid] = write_one(kind, n, iid)
+        if not (mode == "opus" and done[iid]["model"] == "template"):  # a fallback is not kept: a rerun tries Opus again
+            cache[iid] = {"hash": key(iid, n, kind), "body": done[iid]}
+            cache_path.write_text(json.dumps(cache))
     # the file
     playbooks, chief = [], {}
     for iid, kind, n, meta in items:

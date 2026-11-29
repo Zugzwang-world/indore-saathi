@@ -86,6 +86,9 @@ def stage_decisions(template: bool) -> None:
     st = pickle.load(open(p, "rb"))
     ev = json.loads((EXPORT / "eval.json").read_text())
     only = [a for a in sys.argv[2:] if not a.startswith("--")]
+    for a in sys.argv[2:]:
+        if a.startswith("--playbook-effort="):
+            W.PLAYBOOK_EFFORT = a.split("=", 1)[1]
     out = W.run(st["sim"], st["curve"], st["replay"], ev, mode="template" if template else "opus", only=only or None)
     n_t = sum(1 for d in out["playbooks"] if d["model"] == "template") + sum(1 for k in ("day1", "day90") if k in out["chief"] and out["chief"][k]["model"] == "template")
     print(f"decisions: {len(out['playbooks'])} playbooks, {len(out['chief']) - 1} chief answers, {n_t} from templates; ledger total {W.ledger_total():.3f} USD")
