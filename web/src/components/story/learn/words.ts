@@ -8,6 +8,7 @@ export const FEATURE: Record<string, string> = {
   rain_1d: 'rain yesterday', rain_7d: 'rain days, last 7', backlog: 'open issues here', verified_28d: 'share verified, 28 days',
   backlog_agent: 'the agent’s open issues, city-wide', ttf_recent: 'the agent’s recent hours to fix', capacity: 'crews on shift',
   people: 'people who reported it', photo_verified: 'a verified photo', urgency: 'urgency', old_city: 'the old city’s lanes',
+  lights_out: 'streetlights out within 600 m',
 }
 export const hoursOf = (s: HourBand) => `${s.slice(0, 2)}:00 to ${s.slice(3, 5) === '24' ? '24' : s.slice(3, 5)}:00`
 export const AGENT_SHORT: Record<AgentId, string> = {

@@ -1,7 +1,8 @@
 // Plate: the learning curve (MODEL-SPEC.md, section 4). The same models retrained with 1, 7, 30, 60 and 90 days of
-// history, each scored on the same 28 test days, against the three baselines: the error per place-slot-day, and how
-// many of each day's top 20 predicted hotspots really had a report. All from eval.json's pooled curve.
-import { BASELINE_NAME, BASELINES, bestBaseline, dayMonth, EVAL, fix1, fix2, lastPoint, pct0 } from '../../model/files'
+// history, each scored on the same 28 test days, against the three baselines: how many of each day's top 20 predicted
+// hotspots really had a report, the error per place-slot-day, and the time-to-fix error. All from eval.json's pooled
+// curve. The hero is the hit count, the measure a crew is sent on.
+import { BASELINE_NAME, BASELINES, bestBaseline, dayMonth, EVAL, fix1, lastPoint, pct0 } from '../../model/files'
 import { LineChart, type Series } from './charts'
 import { NumbersTable, Plate } from './Plate'
 
@@ -11,6 +12,8 @@ export const GREYS = ['#67626F', '#94909D', '#DCD9E1']
 /** The learning model's colour across the story (story.css --s-model). */
 export const MODEL_COLOR = '#B89CFF'
 
+const fix3 = (x: number) => (x < 0.1 ? x.toFixed(3) : x.toFixed(2))
+
 export function CurvePlate() {
   const curve = EVAL.curve
   if (!curve.length) return null
@@ -18,35 +21,45 @@ export function CurvePlate() {
   const last = lastPoint(curve)
   const first = curve[0]
   const best = bestBaseline(last)
+  const bestHits = BASELINES.map((b) => last.baselines[b]).sort((a, b) => b.hits - a.hits)[0]
   const test = last.test
-  const mae: Series[] = [
-    { id: 'model', name: 'Model', values: curve.map((p) => p.model.mae), color: MODEL_COLOR, strong: true },
-    ...BASELINES.map((b, i) => ({ id: b, name: BASELINE_NAME[b], values: curve.map((p) => p.baselines[b].mae), color: GREYS[i] })),
-  ]
+  const grey = (b: (typeof BASELINES)[number], i: number, pick: (p: (typeof curve)[number]) => number): Series => ({ id: b, name: BASELINE_NAME[b], values: curve.map(pick), color: GREYS[i] })
   const hits: Series[] = [
     { id: 'model', name: 'Model', values: curve.map((p) => p.model.hit_rate_top), color: MODEL_COLOR, strong: true },
-    ...BASELINES.map((b, i) => ({ id: b, name: BASELINE_NAME[b], values: curve.map((p) => p.baselines[b].hit_rate_top), color: GREYS[i] })),
+    ...BASELINES.map((b, i) => grey(b, i, (p) => p.baselines[b].hit_rate_top)),
+  ]
+  const mae: Series[] = [
+    { id: 'model', name: 'Model', values: curve.map((p) => p.model.mae), color: MODEL_COLOR, strong: true },
+    ...BASELINES.map((b, i) => grey(b, i, (p) => p.baselines[b].mae)),
+  ]
+  const ttf: Series[] = [
+    { id: 'model', name: 'Model', values: curve.map((p) => p.ttf_mae_h), color: MODEL_COLOR, strong: true },
+    { id: 'average', name: BASELINE_NAME.average, values: curve.map((p) => p.ttf_baseline_mae_h), color: GREYS[2] },
   ]
   return (
     <Plate id="curve" title="It gets better with every day">
       <div className="ln-curve">
         <figure className="ln-hero">
-          <p className="ln-hero-n">{fix1(last.skill_pct)}%</p>
-          <figcaption>lower error than the best baseline ({BASELINE_NAME[best.id].toLowerCase()}) after {last.train.days} days; {fix1(first.skill_pct)}% after {first.train.days}</figcaption>
+          <p className="ln-hero-n">{last.model.hits}<span> of {last.model.of}</span></p>
+          <figcaption>top-{last.model.top_k} hotspots a day it called right after {last.train.days} days of reports; {first.model.hits} after {first.train.days}. The best baseline: {bestHits.hits}.</figcaption>
         </figure>
-        <div className="ln-two">
+        <div className="ln-three">
+          <figure>
+            <figcaption className="ln-fig-t">Top-{last.model.top_k} hotspots that had a report <span>higher is better</span></figcaption>
+            <LineChart x={x} xLabel="days of history" series={hits} fmt={pct0} zero label={`Share of each day's top ${last.model.top_k} predicted hotspots that had a report, by days of history: the model rises from ${pct0(first.model.hit_rate_top)} to ${pct0(last.model.hit_rate_top)}.`} />
+          </figure>
           <figure>
             <figcaption className="ln-fig-t">Error per place, slot and day <span>lower is better</span></figcaption>
-            <LineChart x={x} xLabel="days of history" series={mae} fmt={fix2} label={`Mean absolute error by days of history: the model falls from ${fix2(first.model.mae)} to ${fix2(last.model.mae)}; the best baseline ends at ${fix2(best.m.mae)}.`} />
+            <LineChart x={x} xLabel="days of history" series={mae} fmt={fix3} zero label={`Mean absolute error by days of history: the model ${fix3(first.model.mae)} at day ${first.checkpoint}, ${fix3(last.model.mae)} at day ${last.checkpoint}; the best baseline ${fix3(best.m.mae)}.`} />
           </figure>
           <figure>
-            <figcaption className="ln-fig-t">Top {last.model.top_k} hotspots a day that had a report <span>higher is better</span></figcaption>
-            <LineChart x={x} xLabel="days of history" series={hits} fmt={pct0} label={`Top ${last.model.top_k} hit rate by days of history: the model rises from ${pct0(first.model.hit_rate_top)} to ${pct0(last.model.hit_rate_top)}.`} />
+            <figcaption className="ln-fig-t">Time-to-fix error, hours <span>lower is better</span></figcaption>
+            <LineChart x={x} xLabel="days of history" series={ttf} fmt={fix1} zero label={`Time-to-fix error by days of history: the model ${fix1(first.ttf_mae_h)} hours at day ${first.checkpoint}, ${fix1(last.ttf_mae_h)} at day ${last.checkpoint}, against ${fix1(last.ttf_baseline_mae_h)} for the average.`} />
           </figure>
         </div>
-        <p className="ln-foot">Each model scored on the same {test.days} days, {dayMonth(test.from)} to {dayMonth(test.to)} {test.to.slice(0, 4)}, never trained on. {last.model.hits} of {last.model.of} top hotspots hit at day {last.train.days}, against {best.m.hits} for the best baseline.</p>
-        <NumbersTable caption="The learning curve (pooled over the agents)" head={['Days of history', 'Model error', ...BASELINES.map((b) => `${BASELINE_NAME[b]} error`), 'Model top hits', 'Skill']}
-          rows={curve.map((p) => [p.checkpoint, fix2(p.model.mae), ...BASELINES.map((b) => fix2(p.baselines[b].mae)), `${p.model.hits} of ${p.model.of}`, `${fix1(p.skill_pct)}%`])} />
+        <p className="ln-foot">Every model scored on the same {test.days} days, {dayMonth(test.from)} to {dayMonth(test.to)} {test.to.slice(0, 4)}, which none of them trained on.</p>
+        <NumbersTable caption="The learning curve, pooled over the agents" head={['Days of history', 'Top hits', ...BASELINES.map((b) => `${BASELINE_NAME[b]} hits`), 'Model error', 'Best baseline error', 'Skill', 'Fix-time error (h)', 'Average (h)']}
+          rows={curve.map((p) => [p.checkpoint, `${p.model.hits} of ${p.model.of}`, ...BASELINES.map((b) => String(p.baselines[b].hits)), fix3(p.model.mae), fix3(bestBaseline(p).m.mae), `${fix1(p.skill_pct)}%`, fix1(p.ttf_mae_h), fix1(p.ttf_baseline_mae_h)])} />
       </div>
     </Plate>
   )

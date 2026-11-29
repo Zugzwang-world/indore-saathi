@@ -14,8 +14,9 @@ function niceTicks(lo: number, hi: number, n = 4): number[] {
   const mag = 10 ** Math.floor(Math.log10(raw))
   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw
   const a = Math.floor(lo / step) * step
+  const z = Math.ceil(hi / step - 1e-9) * step
   const out: number[] = []
-  for (let v = a; v <= hi + step * 0.001; v += step) out.push(Math.round(v * 1e6) / 1e6)
+  for (let v = a; v <= z + step * 0.001; v += step) out.push(Math.round(v * 1e6) / 1e6)
   return out
 }
 

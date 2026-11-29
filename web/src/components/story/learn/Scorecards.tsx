@@ -1,22 +1,23 @@
-// Plate: each agent's scorecard (cards.json): its skill against its best baseline at every checkpoint, its top-20 hits
-// and time-to-fix error at the last one, and what its trees lean on most (gain). Tap a row for its playbook at day
+// Plate: each agent's scorecard (cards.json): its top-20 hotspot hits at every checkpoint (the bars), against its best
+// baseline at the last one, its error against that baseline (skill), its time-to-fix error, and what its trees lean on
+// most (gain). Tap a row for its playbook at day
 // 1, 30, 60 and 90 (decisions.json, written once from that checkpoint's card).
 import { useState, type CSSProperties } from 'react'
 import type { AgentId, ModelCard, WrittenDecision } from '../../../../shared/types'
 import { AGENT_BY_ID } from '../../../lib/ops'
-import { bestBaseline, CARDS, DECISIONS, fix1, lastPoint } from '../../model/files'
+import { CARDS, DECISIONS, fix1, lastPoint } from '../../model/files'
 import { NumbersTable, Plate } from './Plate'
 
 const FEAT_WORD: Record<string, string> = {
   c1: 'yesterday here', c7: 'last 7 days', c14: 'last 14 days', c28: 'last 28 days', c7_place: 'this place, all day', neigh_c7: 'neighbours',
-  hour: 'hour', dow: 'weekday', weekend: 'weekend', festival: 'festival', event: 'events', crowd: 'crowd size', monsoon: 'monsoon',
+  hour: 'hour', dow: 'weekday', weekend: 'weekend', festival: 'festival', event: 'events', crowd: 'crowd size', monsoon: 'monsoon', lights_out: 'lights out nearby',
   rain_1d: 'rain yesterday', rain_7d: 'rain this week', backlog: 'open issues', verified_28d: 'verified share',
 }
 
 function Bars({ card }: { card: ModelCard }) {
-  const vals = card.curve.map((p) => p.skill_pct)
-  const hi = Math.max(10, ...vals)
-  const lo = Math.min(0, ...vals)
+  const vals = card.curve.map((p) => p.model.hits)
+  const hi = Math.max(1, ...vals, ...card.curve.map((p) => Math.max(...Object.values(p.baselines).map((b) => b.hits))))
+  const lo = 0
   const w = 108
   const h = 34
   const bw = 12
@@ -28,7 +29,7 @@ function Bars({ card }: { card: ModelCard }) {
       {vals.map((v, i) => {
         const y = v >= 0 ? y0 - (v / (hi - lo)) * h : y0
         const bh = Math.max(1, (Math.abs(v) / (hi - lo)) * h)
-        return <rect key={i} className={i === vals.length - 1 ? 'last' : ''} x={i * (bw + gap)} y={y} width={bw} height={bh} rx={2} style={{ '--d': `${0.1 + i * 0.08}s` } as CSSProperties}><title>{`Day ${card.curve[i].checkpoint}: ${fix1(v)}%`}</title></rect>
+        return <rect key={i} className={i === vals.length - 1 ? 'last' : ''} x={i * (bw + gap)} y={y} width={bw} height={bh} rx={2} style={{ '--d': `${0.1 + i * 0.08}s` } as CSSProperties}><title>{`Day ${card.curve[i].checkpoint}: ${v} of ${card.curve[i].model.of}`}</title></rect>
       })}
     </svg>
   )
@@ -60,22 +61,22 @@ export function ScorecardsPlate() {
       <div className="ln-sc" role="table" aria-label="Each agent's model card">
         <div className="ln-sc-row ln-sc-head" role="row">
           <span role="columnheader">Agent</span>
-          <span role="columnheader">Skill, day {first} to {last}</span>
-          <span role="columnheader">Top 20 hits</span>
+          <span role="columnheader">Top-20 hits, day {first} to {last}</span>
+          <span role="columnheader">Error vs baseline</span>
           <span role="columnheader">Fix-time error</span>
           <span role="columnheader">Learned most from</span>
         </div>
         {CARDS.map((c) => {
           const a = AGENT_BY_ID.get(c.agent)
           const p = lastPoint(c.curve)
-          const bb = bestBaseline(p)
+          const bh = Math.max(...Object.values(p.baselines).map((b) => b.hits))
           const isOpen = open === c.agent
           return (
             <div key={c.agent} className={`ln-sc-item${isOpen ? ' open' : ''}`} style={{ '--c': a?.color ?? 'var(--accent)' } as CSSProperties}>
               <button type="button" className="ln-sc-row" role="row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : c.agent)}>
                 <span role="cell" className="ln-sc-agent"><i aria-hidden="true" />{a?.name_en ?? c.agent}</span>
-                <span role="cell" className="ln-sc-skill"><Bars card={c} /><b>{fix1(p.skill_pct)}%</b></span>
-                <span role="cell" className="ln-sc-hits"><b>{p.model.hits}</b><span> vs {bb.m.hits}</span></span>
+                <span role="cell" className="ln-sc-skill"><Bars card={c} /><b>{p.model.hits}</b><span> vs {bh}</span></span>
+                <span role="cell" className="ln-sc-hits"><b>{p.skill_pct > 0 ? '−' : p.skill_pct < 0 ? '+' : ''}{fix1(Math.abs(p.skill_pct))}%</b></span>
                 <span role="cell" className="ln-sc-ttf"><b>{fix1(p.ttf_mae_h)} h</b><span> vs {fix1(p.ttf_baseline_mae_h)} h</span></span>
                 <span role="cell" className="ln-sc-feat">{c.importance.slice(0, 3).map((f) => <em key={f.feature} title={`${f.feature}: ${fix1(f.gain_pct)}% of the gain`}>{FEAT_WORD[f.feature] ?? f.feature}</em>)}</span>
               </button>
@@ -84,9 +85,9 @@ export function ScorecardsPlate() {
           )
         })}
       </div>
-      <p className="ln-foot">Skill: how much lower its error is than its best baseline. Hits and errors at day {last}, against the best baseline. Tap an agent for its playbook.</p>
-      <NumbersTable caption="Each agent's model card at its last checkpoint" head={['Agent', 'Skill', 'Top 20 hits', 'Best baseline hits', 'Fix-time error (h)', 'Baseline (h)', 'Top feature']}
-        rows={CARDS.map((c) => { const p = lastPoint(c.curve); return [AGENT_BY_ID.get(c.agent)?.name_en ?? c.agent, `${fix1(p.skill_pct)}%`, `${p.model.hits} of ${p.model.of}`, `${bestBaseline(p).m.hits}`, fix1(p.ttf_mae_h), fix1(p.ttf_baseline_mae_h), c.importance[0]?.feature ?? ''] })} />
+      <p className="ln-foot">Bars: of each test day’s top 20 cells it predicted, how many had a report, at day {first} to {last}; then against its best baseline. Error: how far its error sits below (−) or above (+) its best baseline’s. Tap an agent for its playbook.</p>
+      <NumbersTable caption="Each agent's model card at its last checkpoint" head={['Agent', 'Top 20 hits by checkpoint', 'Best baseline hits', 'Skill', 'Fix-time error (h)', 'Baseline (h)', 'Top feature']}
+        rows={CARDS.map((c) => { const p = lastPoint(c.curve); return [AGENT_BY_ID.get(c.agent)?.name_en ?? c.agent, c.curve.map((q) => q.model.hits).join(', ') + ` of ${p.model.of}`, `${Math.max(...Object.values(p.baselines).map((b) => b.hits))}`, `${fix1(p.skill_pct)}%`, fix1(p.ttf_mae_h), fix1(p.ttf_baseline_mae_h), c.importance[0]?.feature ?? ''] })} />
     </Plate>
   )
 }

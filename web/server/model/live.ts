@@ -218,6 +218,17 @@ export function applyRoom(base: Rows, live: LiveReport[]): Applied {
       }
     }
   }
+  // MODEL's appended `lights_out`: open streetlight outages at or within 600 m of the place, in every agent's rows (so
+  // the women-safety model sees the dark lane that lives in Streetlights' backlog).
+  if (DI('lights_out') >= 0) {
+    for (const l of byPin.values()) {
+      if (l.pin.status === 'closed' || !l.params.categories.includes('streetlights')) continue
+      for (const place of [l.place, ...near600(l.place)]) {
+        for (const agent of AGENTS) for (const s of SLOTS) edit(rowKey(agent, place, s), (x) => add(x, 'lights_out', 1))
+      }
+    }
+  }
+
   const tBack = TI('backlog_agent')
   const tRecent = TI('ttf_recent')
   for (const [k] of base.ttf) {
@@ -237,6 +248,18 @@ export function applyRoom(base: Rows, live: LiveReport[]): Applied {
     })
   }
   return { rows: { demand, ttf }, touched, ttfTouched, liveIn, closes }
+}
+
+const AGENTS = [...new Set(ROWS.map((r) => r.agent))]
+const near = new Map<string, string[]>()
+/** The model's places within 600 m of a place (MODEL's NEIGH06, from the same places.json points). */
+function near600(place: string): string[] {
+  const hit = near.get(place)
+  if (hit) return hit
+  const p = PLACE_BY_ID.get(place)
+  const out = p ? PLACES.filter((q) => q.id !== place && STATE_PLACES.has(q.id) && haversineM(p.lat, p.lon, q.lat, q.lon) <= 600).map((q) => q.id) : []
+  near.set(place, out)
+  return out
 }
 
 const recentN = new Map<AgentId, number>()

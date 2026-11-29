@@ -13,7 +13,7 @@ const FAMILY: { name: string; test: (f: string) => boolean }[] = [
   { name: 'Recent counts', test: (f) => /^c\d+$/.test(f) },
   { name: 'Place and neighbours', test: (f) => f === 'c7_place' || f === 'neigh_c7' },
   { name: 'Calendar', test: (f) => ['hour', 'dow', 'weekend', 'festival', 'event', 'crowd', 'monsoon', 'rain_1d', 'rain_7d'].includes(f) },
-  { name: 'The city now', test: (f) => f === 'backlog' || f === 'verified_28d' },
+  { name: 'The city now', test: (f) => f === 'backlog' || f === 'verified_28d' || f === 'lights_out' },
 ]
 const HINT = FEATURE
 

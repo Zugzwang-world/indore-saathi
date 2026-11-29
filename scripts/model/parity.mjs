@@ -2,7 +2,6 @@
 // (web/server/model/gbm.ts, through Node's type stripping) on every row of parity.json and compares it with Python's
 // prediction: the relative error must be under 1e-6 on every row of every model, or it exits 1.
 //   node scripts/model/parity.mjs              # web/content/model/{bundle,parity}.json (MODEL's export)
-//   node scripts/model/parity.mjs --fixture    # LEARN's stand-in, web/server/model/fixture/
 //   node scripts/model/parity.mjs DIR          # bundle.json and parity.json in DIR
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -11,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const { predict, rawScore } = await import(join(root, 'web/server/model/gbm.ts'))
 const arg = process.argv[2]
-const dir = arg === '--fixture' ? join(root, 'web/server/model/fixture') : arg ? resolve(arg) : join(root, 'web/content/model')
+const dir = arg ? resolve(arg) : join(root, 'web/content/model')
 for (const f of ['bundle.json', 'parity.json']) if (!existsSync(join(dir, f))) { console.error(`missing ${join(dir, f)}`); process.exit(2) }
 const bundle = JSON.parse(readFileSync(join(dir, 'bundle.json'), 'utf8'))
 const parity = JSON.parse(readFileSync(join(dir, 'parity.json'), 'utf8'))
@@ -24,6 +23,14 @@ function rowsOf(p) {
   if (Array.isArray(p)) return p
   if (Array.isArray(p.rows)) return p.rows
   const out = []
+  // MODEL's shape: { version, tolerance, models: [{ id, objective, rows: number[][], expected: number[] }] }
+  if (Array.isArray(p.models)) {
+    for (const m of p.models) {
+      const ys = m.expected ?? m.pred ?? m.y
+      ;(m.rows ?? m.x ?? []).forEach((x, i) => out.push({ model: m.id, x, pred: ys[i] }))
+    }
+    return out
+  }
   const models = p.models && typeof p.models === 'object' && !Array.isArray(p.models) ? p.models : p
   for (const [id, v] of Object.entries(models)) {
     if (!v || typeof v !== 'object' || !byId.has(id)) continue

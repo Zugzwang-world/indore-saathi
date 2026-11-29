@@ -1,5 +1,6 @@
-// B8 MODEL: the model view on /memory (?view=model): tonight's risk layer on the map, the three decision cards with
-// Approve, what this room's reports changed, time to fix by area and the backtest. Polls the forecast every 6 s while
+// B8 MODEL, B9 LEARN: the model view on /memory (?view=model): tonight's risk layer on the map, the decision cards with
+// Approve, what this room's reports changed (the features and the trees' before and after), time to fix by area from the
+// time-to-fix models, and the learning curve's day-90 check. All from the B9 model (web/server/model/). Polls the forecast every 6 s while
 // the tab is visible (it is code over the simulated history plus the room's reports: no AI spend).
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { DayType, ForecastResponse, HourBand } from '../../../shared/types'
@@ -73,10 +74,11 @@ export function ModelView({ room }: { room: string }) {
         <div className="mdv-head">
           <h2>Tonight in central Indore</h2>
           <p>{dateWords(f.tonight.date)}, {NIGHT[f.tonight.day_type]}. {MODEL_LABEL}.</p>
+          {f.model && <p className="mdv-model">Model {f.model.version}: gradient-boosted trees per agent, trained on {f.model.trained_on.days} simulated days ({f.model.trained_on.from} to {f.model.trained_on.to}). <a className="link" href="/?chapter=6">How it learns</a></p>}
           <SourceNote source={source} />
         </div>
         <DecisionCards room={room} decisions={f.decisions} slots={f.slots} readOnly={isReadOnlyRoom(room)} onApproved={() => void load()} />
-        <LearnedCard learned={f.learned} ttf={f.ttf} />
+        <LearnedCard learned={f.learned} ttf={f.ttf} update={f.update} />
         <TtfByArea rows={f.ttf} />
         <BacktestCard backtest={f.backtest} />
       </div>

@@ -292,7 +292,8 @@ function ttfRows(pred: Pred, closes: Map<string, number>): (TtfRow & { agent: Ag
   const groups = new Map<string, { agent: AgentId; area: string; hs: number[] }>()
   for (const [k, h] of pred.ttf) {
     const [agent, place] = k.split('|') as [AgentId, string]
-    if (!PUBLIC(agent)) continue
+    // One row per area and kind: Women safety and Traffic share their kind with Streetlights and Roads, so they are left out.
+    if (!PUBLIC(agent) || agent === 'women_safety' || agent === 'traffic') continue
     const area = PLACE_BY_ID.get(place)?.area
     if (!area) continue
     const g = groups.get(`${agent}|${area}`) ?? { agent, area, hs: [] }

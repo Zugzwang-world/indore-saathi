@@ -1,10 +1,10 @@
 // B9 LEARN: the model's evaluation files for chapter 6 and /memory (docs/story/MODEL-SPEC.md, section 7). Every number
 // the deck shows is read from these three files or from the live forecast, never typed. They load with chapter 6's
 // own chunk, not with the page.
-// FIXTURE until MODEL's first run lands: then these three read '../../../content/model/*.json' (one line each).
-import evalJson from '../../../server/model/fixture/eval.json'
-import cardsJson from '../../../server/model/fixture/cards.json'
-import decisionsJson from '../../../server/model/fixture/decisions.json'
+// MODEL's export (web/content/model/, pulled from b9-model).
+import evalJson from '../../../content/model/eval.json'
+import cardsJson from '../../../content/model/cards.json'
+import decisionsJson from '../../../content/model/decisions.json'
 import type { BaselineId, Checkpoint, CurvePoint, DecisionsFile, MetricSet, ModelCard, ModelEval } from '../../../shared/types'
 
 export const EVAL = evalJson as unknown as ModelEval & { fixture?: boolean }

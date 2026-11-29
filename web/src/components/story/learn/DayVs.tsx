@@ -15,7 +15,7 @@ function Answer({ d, tone }: { d: WrittenDecision; tone: 'dim' | 'bright' }) {
         <p className="ln-ans-day"><b>Day {d.checkpoint}</b><span>{d.checkpoint === 1 ? '1 day of reports' : `${d.checkpoint} days of reports`}</span></p>
         {p && (
           <dl className="ln-ans-k">
-            <div><dt>skill</dt><dd>{fix1(p.skill_pct)}%</dd></div>
+            <div><dt>top-{p.model.top_k} hits</dt><dd>{p.model.hits}</dd></div>
             {r && <div><dt>chief’s fixes</dt><dd>{fix1(r.chief.avg_ttf_h)} h</dd></div>}
           </dl>
         )}
