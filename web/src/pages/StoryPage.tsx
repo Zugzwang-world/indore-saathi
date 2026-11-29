@@ -434,7 +434,7 @@ export default function StoryPage() {
     note(4, undefined)
     try {
       const { runDarkLane } = await togetherLib()
-      const r = await runDarkLane(room, (d: DarkRun) => setSt((s) => ({ ...s, dark: d })), () => alive(id))
+      const r = await runDarkLane(room, (d: DarkRun) => { setSt((s) => ({ ...s, dark: d })); emitCardActivity(d.cards, d.pin?.id) }, () => alive(id))
       if (r.status !== 'done' && alive(id)) note(4, { tone: 'error', text: `The dark-lane report did not go through${r.error ? `: ${r.error}` : ''}. Try again.` })
       return r.status === 'done' && alive(id)
     } catch (e) {
