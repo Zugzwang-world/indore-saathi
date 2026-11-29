@@ -1,100 +1,164 @@
-/* /explore (B5). Everything is scoped under .explore or .ex-*; the chat panel reuses chat.css's .phone. */
-.explore { position: fixed; inset: 0; overflow: hidden; background: #dce6ec; color: var(--ink); font-family: var(--font); }
-.ex-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; cursor: grab; }
-.ex-canvas:active { cursor: grabbing; }
+/* The compact Rajwada scene (B8 SCENE lane), embedded in the story's chapter 2 and full screen on /explore.
+   Look A, "Dusk over Indore" (design/look.json tokens as CSS custom properties). The display type is condensed and
+   bold in the spirit of a mission card: Oswald (SIL OFL 1.1, Google Fonts), else a system condensed face. */
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap');
 
-.explore kbd {
-  display: inline-block; min-width: 22px; padding: 1px 6px; margin: 0 1px; border-radius: 6px;
-  border: 1px solid #cfc6b6; border-bottom-width: 2px; background: var(--card); color: var(--ink);
-  font: 600 12px/18px var(--font); text-align: center;
+.rajwada-scene {
+  --rz-display: "Oswald", "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+  --rz-ease: cubic-bezier(.2, .7, .2, 1);
+  position: relative; overflow: hidden; background: #120d22; color: var(--fg); font-family: var(--font-text);
+  outline: none; isolation: isolate; user-select: none; -webkit-user-select: none;
 }
+.rajwada-scene.full { position: fixed; inset: 0; }
+.rajwada-scene.embedded {
+  width: 100%; aspect-ratio: 16 / 9; min-height: 420px; max-height: 82vh; border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card, 0 30px 80px rgba(6, 3, 18, 0.62));
+}
+.rajwada-scene.embedded.active { box-shadow: 0 0 0 2px var(--accent), 0 30px 80px rgba(6, 3, 18, 0.62); }
+.rz-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
 
-.ex-head {
-  position: absolute; top: 18px; left: 20px; z-index: 3; display: flex; gap: 12px; align-items: flex-start;
-  padding: 12px 18px 12px 12px; border-radius: var(--r-card); background: rgba(247, 244, 238, 0.92);
-  border: 1px solid var(--line); box-shadow: var(--shadow); max-width: min(560px, calc(100vw - 300px));
-}
-.ex-head h1 { font-size: 21px; line-height: 1.2; }
-.ex-head p { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 5px; font-size: 13px; color: var(--muted); }
-.ex-back {
-  width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%;
-  background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 18px;
-}
-.ex-badge { padding: 2px 9px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; }
-
-.ex-legend {
-  position: absolute; top: 18px; right: 20px; z-index: 3; display: grid; gap: 4px; padding: 10px 14px;
-  border-radius: var(--r-card); background: rgba(247, 244, 238, 0.92); border: 1px solid var(--line); font-size: 12.5px; color: #4b5563;
-}
-.ex-legend span { display: flex; align-items: center; gap: 8px; }
-.ex-legend i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
-.ex-legend .dot { background: var(--accent); }
-.ex-legend .ring { border: 2.5px solid var(--accent); }
-
-.ex-mini {
-  position: absolute; left: 20px; bottom: 20px; z-index: 3; width: 196px; height: 196px; border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.95); box-shadow: var(--shadow);
+.rz-key {
+  display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; margin: 0 2px;
+  border-radius: 6px; border: 1px solid rgba(255, 236, 220, 0.35); border-bottom-width: 3px; background: rgba(23, 17, 42, 0.85);
+  color: var(--fg); font: 600 12px/1 var(--rz-display); letter-spacing: 0.04em;
 }
 
-.ex-help {
-  position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 3; display: flex; gap: 16px;
-  padding: 9px 16px; border-radius: 999px; background: rgba(29, 36, 51, 0.82); color: #fff; font-size: 13px; white-space: nowrap;
+/* HUD: the place, the honest label, the objective */
+.rz-hud { position: absolute; top: 16px; left: 18px; z-index: 3; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.rz-place { font: 600 22px/1 var(--rz-display); letter-spacing: 0.04em; text-transform: uppercase; text-shadow: var(--shadow-caption, 0 2px 14px rgba(10, 6, 22, 0.9)); }
+.rz-badge {
+  align-self: flex-start; padding: 3px 9px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line);
+  font-size: 12px; color: var(--muted); backdrop-filter: blur(6px);
 }
-.ex-help span { display: flex; align-items: center; gap: 4px; }
+.rajwada-scene.full .rz-hud { top: 20px; left: 22px; }
+.rz-objective {
+  position: absolute; top: 18px; right: 18px; z-index: 3; max-width: 300px; padding: 10px 14px; border-radius: 12px;
+  background: var(--glass); border-left: 3px solid var(--accent); font-size: 14px; line-height: 1.35; pointer-events: none;
+  animation: rz-in 600ms var(--rz-ease) both;
+}
+.rz-objective span { display: block; font: 600 11px/1.4 var(--rz-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.rz-help {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 3; display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 8px 18px; padding: 9px 16px; border-radius: 999px; background: var(--glass); font-size: 13px; color: var(--muted);
+  pointer-events: none; white-space: nowrap; animation: rz-in 600ms var(--rz-ease) both;
+}
+.rz-prompt {
+  position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 8px;
+  padding: 10px 18px 10px 12px; border: 0; border-radius: 999px; background: rgba(23, 17, 42, 0.86); color: var(--fg); cursor: pointer;
+  font: 600 18px/1 var(--rz-display); letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 0 0 1px rgba(255, 181, 71, 0.5);
+  animation: rz-in 300ms var(--rz-ease) both;
+}
+.rz-prompt .rz-key { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-.ex-story {
-  position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 4; display: flex; gap: 10px; align-items: center;
-  padding: 12px 20px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: 700 16px var(--font);
-  box-shadow: 0 10px 30px -8px rgba(176, 83, 26, 0.6); cursor: pointer; animation: ex-pop 0.25s ease-out;
+/* panels: the owner's talk and Rajwada's story */
+.rz-panel {
+  position: absolute; left: 18px; bottom: 18px; z-index: 5; width: min(420px, calc(100% - 36px)); max-height: calc(100% - 90px);
+  overflow: auto; padding: 16px 18px 14px; border-radius: 16px; background: rgba(20, 14, 38, 0.9); border: 1px solid var(--line);
+  border-left: 4px solid var(--accent); box-shadow: 0 24px 60px rgba(6, 3, 18, 0.55); backdrop-filter: blur(8px);
+  animation: rz-slide 420ms var(--rz-ease) both; user-select: text; -webkit-user-select: text;
 }
-.ex-story kbd { background: rgba(255, 255, 255, 0.9); border-color: transparent; }
-@keyframes ex-pop { from { transform: translate(-50%, 8px); opacity: 0; } }
+.rajwada-scene.full .rz-panel { left: 24px; bottom: 76px; }
+.rz-panel header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rz-panel h3 { font: 700 26px/1 var(--rz-display); letter-spacing: 0.03em; text-transform: uppercase; color: var(--accent); }
+.rz-stallname { font-size: 13px; color: var(--muted); }
+.rz-panel blockquote { margin: 12px 0 10px; animation: rz-in 360ms var(--rz-ease) both; }
+.rz-line { font-size: 17px; line-height: 1.4; font-weight: 600; }
+.rz-trans { margin-top: 4px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.rz-says { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.rz-says > button:not(.rz-voice) { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 236, 220, 0.25); cursor: pointer; }
+.rz-says > button.on { background: var(--accent); }
+.rz-voice { margin-left: 8px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font-size: 12px; cursor: pointer; }
+.rz-menu { list-style: none; display: grid; gap: 2px; margin: 4px 0 10px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.rz-menu li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14.5px; }
+.rz-menu b { font-family: var(--font-hi); font-weight: 600; margin-right: 6px; }
+.rz-menu em { font: 600 17px/1.3 var(--rz-display); font-style: normal; color: var(--accent2); }
+.rz-offer { padding: 10px 12px; border-radius: 12px; border: 1px dashed rgba(201, 174, 220, 0.6); color: var(--muted); }
+.rz-offer p { font-size: 14px; line-height: 1.35; }
+.rz-offer-tag { display: inline-block; margin-bottom: 4px; font: 600 11px/1.4 var(--rz-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ring); }
+.rz-offer.open { border: 1px solid var(--accent); background: rgba(255, 181, 71, 0.12); color: var(--fg); }
+.rz-offer.open .rz-offer-tag { color: var(--accent); }
+.rz-hi { font-family: var(--font-hi); }
+.rz-panel > p { margin-top: 10px; font-size: 15.5px; line-height: 1.55; }
+.rz-panel footer { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.rz-sim { font-size: 11.5px; line-height: 1.4; color: var(--muted); opacity: 0.9; }
+.rz-close, .rz-lang {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px 5px 6px; border: 1px solid var(--line); border-radius: 999px;
+  background: transparent; color: var(--fg); font: 600 13px/1 var(--rz-display); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+}
+.rz-lang { padding: 5px 12px; font-family: var(--font-hi); text-transform: none; letter-spacing: 0; }
 
-.ex-chat { position: absolute; z-index: 5; top: 16px; right: 20px; bottom: 16px; display: flex; flex-direction: column; justify-content: center; }
-.ex-chat .phone { width: 384px; height: min(800px, 100%); }
-.ex-close {
-  position: absolute; top: 4px; left: -16px; z-index: 2; width: 36px; height: 36px; border-radius: 50%;
-  border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; box-shadow: var(--shadow);
+/* the mission title card: letterbox bars close in, the title settles; calm, no bounce */
+.rz-card { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(18, 11, 34, 0.35), rgba(8, 5, 16, 0.82)); animation: rz-fade 500ms var(--rz-ease) both; }
+.rz-bar { position: absolute; left: 0; right: 0; height: 13%; background: #07050d; animation: rz-bar 700ms var(--rz-ease) both; }
+.rz-bar.top { top: 0; transform-origin: top; }
+.rz-bar.bottom { bottom: 0; transform-origin: bottom; }
+.rz-card-body { position: relative; text-align: center; padding: 0 24px; }
+.rz-card-kicker {
+  font: 600 clamp(15px, 2vw, 22px)/1 var(--rz-display); letter-spacing: 0.42em; text-transform: uppercase; color: var(--accent);
+  animation: rz-kick 900ms 150ms var(--rz-ease) both;
 }
-.ex-chat-loading { display: grid; place-items: center; height: 100%; color: var(--muted); }
+.rz-card h2 {
+  margin-top: 10px; font: 700 clamp(40px, 7.2vw, 96px)/0.95 var(--rz-display); letter-spacing: 0.01em; text-transform: uppercase; color: #fff7ea;
+  text-shadow: 0 4px 30px rgba(255, 181, 71, 0.35), 0 2px 0 rgba(0, 0, 0, 0.5); animation: rz-title 900ms 250ms var(--rz-ease) both;
+}
+.rz-card-sub { margin-top: 12px; font-size: clamp(14px, 1.6vw, 18px); color: var(--muted); animation: rz-in 700ms 650ms var(--rz-ease) both; }
+.rz-card-actions { display: flex; gap: 12px; justify-content: center; margin-top: 22px; animation: rz-in 700ms 900ms var(--rz-ease) both; }
+.rz-go {
+  display: inline-block; margin-top: 22px; padding: 12px 24px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+  font: 600 17px/1 var(--rz-display); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  box-shadow: var(--shadow-glow, 0 0 34px rgba(255, 181, 71, 0.75)); animation: rz-in 700ms 900ms var(--rz-ease) both;
+}
+.rz-card-actions .rz-go { margin-top: 0; animation: none; }
+.rz-stay { padding: 12px 20px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: 600 15px/1 var(--rz-display); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
 
-.ex-travel { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(29, 36, 51, 0.35); }
-.ex-travel-card {
-  width: min(640px, calc(100vw - 40px)); padding: 20px 22px; border-radius: 18px; background: var(--paper);
-  border: 1px solid var(--line); box-shadow: 0 30px 60px -20px rgba(29, 36, 51, 0.5);
+/* embedded: click to play */
+.rz-play { position: absolute; inset: 0; z-index: 6; display: grid; place-items: end center; padding-bottom: 9%; border: 0; background: linear-gradient(to top, rgba(10, 6, 20, 0.55), rgba(10, 6, 20, 0) 45%); cursor: pointer; }
+.rz-play-pill {
+  padding: 12px 22px; border-radius: 999px; background: rgba(23, 17, 42, 0.88); border: 1px solid rgba(255, 181, 71, 0.6); color: var(--fg);
+  font: 600 17px/1 var(--rz-display); letter-spacing: 0.1em; text-transform: uppercase; transition: background 180ms var(--rz-ease);
 }
-.ex-travel-card h2 { font-size: 20px; }
-.ex-travel-card p { margin: 4px 0 12px; color: #4b5563; font-size: 14px; }
-.ex-route { display: block; width: 100%; height: 380px; border-radius: 12px; border: 1px solid var(--line); }
-.ex-travel-actions { display: flex; gap: 16px; align-items: center; margin-top: 14px; }
-.ex-travel-actions .btn { background: var(--accent); color: #fff; border-color: transparent; }
-.ex-travel-actions .btn kbd { background: rgba(255, 255, 255, 0.92); border-color: transparent; margin-left: 6px; }
-.ex-travel-actions .link { background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.rz-play:hover .rz-play-pill, .rz-play:focus-visible .rz-play-pill { background: var(--accent); color: var(--accent-ink); }
 
-.ex-fade { position: absolute; inset: 0; z-index: 7; background: #0f1420; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
-.ex-fade.on { opacity: 0.92; }
-.ex-travel:has(+ .ex-fade.on) { z-index: 8; background: transparent; }
+/* loading and the fallback */
+.rz-load { position: absolute; inset: 0; z-index: 9; display: grid; place-content: center; gap: 14px; background: #120d22; text-align: center; }
+.rz-load p { font: 600 18px/1 var(--rz-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.rz-bar-track { width: 220px; height: 3px; border-radius: 3px; background: rgba(255, 236, 220, 0.14); overflow: hidden; }
+.rz-bar-track i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 240ms var(--rz-ease); }
+.rz-error video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+.rz-error p { position: relative; padding: 8px 14px; border-radius: 999px; background: var(--glass); font: 500 14px/1.3 var(--font-text); letter-spacing: 0; text-transform: none; color: var(--fg); }
 
-.ex-loading {
-  position: absolute; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 10px;
-  background: var(--paper); text-align: center;
-}
-.ex-loading b { font-size: 20px; }
-.ex-loading span { color: var(--muted); font-size: 14px; }
-.ex-bar { width: 280px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.ex-bar i { display: block; height: 100%; background: var(--accent); transition: width 0.2s ease; }
-.ex-fps { position: absolute; right: 20px; bottom: 20px; z-index: 3; padding: 3px 9px; border-radius: 8px; background: rgba(0, 0, 0, 0.6); color: #fff; font: 600 12px var(--mono); }
+/* the recorder's reel (a phone-sized frame): larger HUD type */
+.rajwada-scene.reel .rz-place { font-size: 30px; }
+.rajwada-scene.reel .rz-badge { font-size: 16px; padding: 4px 12px; }
+.rajwada-scene.reel .rz-objective, .rajwada-scene.reel .rz-help { display: none; }
+.rajwada-scene.reel .rz-panel { left: 16px; right: 16px; bottom: 16px; width: auto; }
+.rajwada-scene.reel .rz-trans, .rajwada-scene.reel .rz-says, .rajwada-scene.reel .rz-close { display: none; }
+.rajwada-scene.reel .rz-prompt { font-size: 22px; }
+.rajwada-scene.reel ~ .back-story { display: none; }
 
-.ex-phone { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--paper); }
-.ex-phone-card {
-  max-width: 420px; display: grid; gap: 12px; padding: 24px; border-radius: 18px; background: var(--card);
-  border: 1px solid var(--line); box-shadow: var(--shadow);
+@keyframes rz-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes rz-slide { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+@keyframes rz-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rz-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes rz-kick { from { opacity: 0; letter-spacing: 0.9em; } to { opacity: 1; letter-spacing: 0.42em; } }
+@keyframes rz-title { from { opacity: 0; transform: translateY(14px) scale(1.04); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.rz-prompt, .rz-help { animation-name: rz-in-c; } /* centred with translateX(-50%): keep it while fading in */
+@keyframes rz-in-c { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rajwada-scene *, .rajwada-scene *::before { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
-.ex-phone-card h1 { font-size: 22px; }
-.ex-phone-card p { color: #4b5563; }
-.ex-phone-card .btn { justify-self: start; background: var(--accent); color: #fff; border-color: transparent; }
-.ex-legend[hidden] { display: none; }
-.ex-riding {
-  position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 3; display: flex; gap: 8px; align-items: center;
-  padding: 10px 18px; border-radius: 999px; background: #2f8a3a; color: #fff; font: 600 14px var(--font); white-space: nowrap;
-}
+
+/* /explore on a phone: the recorded loop and the way into the mission */
+.ex-loop { min-height: 100svh; display: flex; flex-direction: column; gap: 16px; padding: 16px 16px 88px; background: var(--bg); color: var(--fg); }
+.ex-loop video { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-card); background: #120d22; }
+.ex-loop h1 { font: 600 28px/1.05 "Oswald", "Avenir Next Condensed", "Arial Narrow", Impact, sans-serif; letter-spacing: 0.03em; text-transform: uppercase; }
+.ex-loop p { color: var(--muted); font-size: 15px; line-height: 1.45; }
+.ex-loop .rz-badge { align-self: flex-start; }
+.ex-loop .rz-go { align-self: stretch; text-align: center; margin-top: 4px; animation: none; }
+
+/* /explore?embed=1: the scene inside a scrolling page, as in the story's chapter 2 */
+.ex-embed { max-width: 1180px; margin: 0 auto; padding: 48px 24px 60vh; color: var(--fg); }
+.ex-embed-note { padding: 40vh 0 24px; color: var(--muted); }
+.ex-embed-note:first-child { padding-top: 24px; }
+.ex-embed-log { margin-top: 16px; padding-left: 18px; font: 13px/1.5 var(--font-mono); color: var(--accent2); }
