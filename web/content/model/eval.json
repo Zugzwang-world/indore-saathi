@@ -1,0 +1,454 @@
+{
+ "generated_at": "2026-11-30",
+ "seed": 2036,
+ "history": {
+  "from": "2026-06-03",
+  "to": "2026-11-29",
+  "days": 180,
+  "reports": 21856,
+  "places": 56,
+  "agents": 8
+ },
+ "curve": [
+  {
+   "checkpoint": 1,
+   "train": {
+    "from": "2026-11-01",
+    "to": "2026-11-01",
+    "days": 1
+   },
+   "test": {
+    "from": "2026-11-02",
+    "to": "2026-11-29",
+    "days": 28
+   },
+   "model": {
+    "mae": 0.03566,
+    "poisson_dev": 0.26805,
+    "hit_rate_top": 0.0607,
+    "top_k": 20,
+    "hits": 34,
+    "of": 560,
+    "n": 75264
+   },
+   "baselines": {
+    "yesterday": {
+     "mae": 0.06375,
+     "poisson_dev": 0.33639,
+     "hit_rate_top": 0.1625,
+     "top_k": 20,
+     "hits": 91,
+     "of": 560,
+     "n": 75264
+    },
+    "last_week": {
+     "mae": 0.06004,
+     "poisson_dev": 0.34687,
+     "hit_rate_top": 0.1696,
+     "top_k": 20,
+     "hits": 95,
+     "of": 560,
+     "n": 75264
+    },
+    "average": {
+     "mae": 0.04055,
+     "poisson_dev": 0.26277,
+     "hit_rate_top": 0.2839,
+     "top_k": 20,
+     "hits": 159,
+     "of": 560,
+     "n": 75264
+    }
+   },
+   "ttf_mae_h": 2.011,
+   "ttf_baseline_mae_h": 1.999,
+   "ttf_n": 1207,
+   "skill_pct": 12.06
+  },
+  {
+   "checkpoint": 7,
+   "train": {
+    "from": "2026-10-26",
+    "to": "2026-11-01",
+    "days": 7
+   },
+   "test": {
+    "from": "2026-11-02",
+    "to": "2026-11-29",
+    "days": 28
+   },
+   "model": {
+    "mae": 0.03929,
+    "poisson_dev": 0.25548,
+    "hit_rate_top": 0.1464,
+    "top_k": 20,
+    "hits": 82,
+    "of": 560,
+    "n": 75264
+   },
+   "baselines": {
+    "yesterday": {
+     "mae": 0.06375,
+     "poisson_dev": 0.33639,
+     "hit_rate_top": 0.1643,
+     "top_k": 20,
+     "hits": 92,
+     "of": 560,
+     "n": 75264
+    },
+    "last_week": {
+     "mae": 0.06456,
+     "poisson_dev": 0.34747,
+     "hit_rate_top": 0.1625,
+     "top_k": 20,
+     "hits": 91,
+     "of": 560,
+     "n": 75264
+    },
+    "average": {
+     "mae": 0.0369,
+     "poisson_dev": 0.24394,
+     "hit_rate_top": 0.3089,
+     "top_k": 20,
+     "hits": 173,
+     "of": 560,
+     "n": 75264
+    }
+   },
+   "ttf_mae_h": 1.795,
+   "ttf_baseline_mae_h": 2.014,
+   "ttf_n": 1207,
+   "skill_pct": -6.48
+  },
+  {
+   "checkpoint": 30,
+   "train": {
+    "from": "2026-10-03",
+    "to": "2026-11-01",
+    "days": 30
+   },
+   "test": {
+    "from": "2026-11-02",
+    "to": "2026-11-29",
+    "days": 28
+   },
+   "model": {
+    "mae": 0.03562,
+    "poisson_dev": 0.2255,
+    "hit_rate_top": 0.3411,
+    "top_k": 20,
+    "hits": 191,
+    "of": 560,
+    "n": 75264
+   },
+   "baselines": {
+    "yesterday": {
+     "mae": 0.06375,
+     "poisson_dev": 0.33639,
+     "hit_rate_top": 0.1625,
+     "top_k": 20,
+     "hits": 91,
+     "of": 560,
+     "n": 75264
+    },
+    "last_week": {
+     "mae": 0.06456,
+     "poisson_dev": 0.34747,
+     "hit_rate_top": 0.1607,
+     "top_k": 20,
+     "hits": 90,
+     "of": 560,
+     "n": 75264
+    },
+    "average": {
+     "mae": 0.03562,
+     "poisson_dev": 0.22737,
+     "hit_rate_top": 0.3125,
+     "top_k": 20,
+     "hits": 175,
+     "of": 560,
+     "n": 75264
+    }
+   },
+   "ttf_mae_h": 1.417,
+   "ttf_baseline_mae_h": 2.138,
+   "ttf_n": 1207,
+   "skill_pct": 0.0
+  },
+  {
+   "checkpoint": 60,
+   "train": {
+    "from": "2026-09-03",
+    "to": "2026-11-01",
+    "days": 60
+   },
+   "test": {
+    "from": "2026-11-02",
+    "to": "2026-11-29",
+    "days": 28
+   },
+   "model": {
+    "mae": 0.03524,
+    "poisson_dev": 0.21942,
+    "hit_rate_top": 0.3375,
+    "top_k": 20,
+    "hits": 189,
+    "of": 560,
+    "n": 75264
+   },
+   "baselines": {
+    "yesterday": {
+     "mae": 0.06375,
+     "poisson_dev": 0.33639,
+     "hit_rate_top": 0.1643,
+     "top_k": 20,
+     "hits": 92,
+     "of": 560,
+     "n": 75264
+    },
+    "last_week": {
+     "mae": 0.06456,
+     "poisson_dev": 0.34747,
+     "hit_rate_top": 0.1607,
+     "top_k": 20,
+     "hits": 90,
+     "of": 560,
+     "n": 75264
+    },
+    "average": {
+     "mae": 0.03599,
+     "poisson_dev": 0.22337,
+     "hit_rate_top": 0.3286,
+     "top_k": 20,
+     "hits": 184,
+     "of": 560,
+     "n": 75264
+    }
+   },
+   "ttf_mae_h": 1.331,
+   "ttf_baseline_mae_h": 2.706,
+   "ttf_n": 1207,
+   "skill_pct": 2.1
+  },
+  {
+   "checkpoint": 90,
+   "train": {
+    "from": "2026-08-04",
+    "to": "2026-11-01",
+    "days": 90
+   },
+   "test": {
+    "from": "2026-11-02",
+    "to": "2026-11-29",
+    "days": 28
+   },
+   "model": {
+    "mae": 0.03513,
+    "poisson_dev": 0.21647,
+    "hit_rate_top": 0.35,
+    "top_k": 20,
+    "hits": 196,
+    "of": 560,
+    "n": 75264
+   },
+   "baselines": {
+    "yesterday": {
+     "mae": 0.06375,
+     "poisson_dev": 0.33639,
+     "hit_rate_top": 0.1661,
+     "top_k": 20,
+     "hits": 93,
+     "of": 560,
+     "n": 75264
+    },
+    "last_week": {
+     "mae": 0.06456,
+     "poisson_dev": 0.34747,
+     "hit_rate_top": 0.1643,
+     "top_k": 20,
+     "hits": 92,
+     "of": 560,
+     "n": 75264
+    },
+    "average": {
+     "mae": 0.03651,
+     "poisson_dev": 0.223,
+     "hit_rate_top": 0.325,
+     "top_k": 20,
+     "hits": 182,
+     "of": 560,
+     "n": 75264
+    }
+   },
+   "ttf_mae_h": 1.29,
+   "ttf_baseline_mae_h": 3.451,
+   "ttf_n": 1207,
+   "skill_pct": 3.78
+  }
+ ],
+ "replay": [
+  {
+   "checkpoint": 1,
+   "test": {
+    "from": "2026-11-02",
+    "to": "2026-11-29",
+    "days": 28
+   },
+   "chief": {
+    "avg_ttf_h": 4.59,
+    "hotspots_missed": 33,
+    "hotspots": 192,
+    "crews": 24
+   },
+   "fcfs": {
+    "avg_ttf_h": 4.772,
+    "hotspots_missed": 34,
+    "hotspots": 192,
+    "crews": 24
+   }
+  },
+  {
+   "checkpoint": 7,
+   "test": {
+    "from": "2026-11-02",
+    "to": "2026-11-29",
+    "days": 28
+   },
+   "chief": {
+    "avg_ttf_h": 4.607,
+    "hotspots_missed": 31,
+    "hotspots": 192,
+    "crews": 24
+   },
+   "fcfs": {
+    "avg_ttf_h": 4.772,
+    "hotspots_missed": 34,
+    "hotspots": 192,
+    "crews": 24
+   }
+  },
+  {
+   "checkpoint": 30,
+   "test": {
+    "from": "2026-11-02",
+    "to": "2026-11-29",
+    "days": 28
+   },
+   "chief": {
+    "avg_ttf_h": 4.522,
+    "hotspots_missed": 31,
+    "hotspots": 192,
+    "crews": 24
+   },
+   "fcfs": {
+    "avg_ttf_h": 4.772,
+    "hotspots_missed": 34,
+    "hotspots": 192,
+    "crews": 24
+   }
+  },
+  {
+   "checkpoint": 60,
+   "test": {
+    "from": "2026-11-02",
+    "to": "2026-11-29",
+    "days": 28
+   },
+   "chief": {
+    "avg_ttf_h": 4.552,
+    "hotspots_missed": 32,
+    "hotspots": 192,
+    "crews": 24
+   },
+   "fcfs": {
+    "avg_ttf_h": 4.772,
+    "hotspots_missed": 34,
+    "hotspots": 192,
+    "crews": 24
+   }
+  },
+  {
+   "checkpoint": 90,
+   "test": {
+    "from": "2026-11-02",
+    "to": "2026-11-29",
+    "days": 28
+   },
+   "chief": {
+    "avg_ttf_h": 4.526,
+    "hotspots_missed": 31,
+    "hotspots": 192,
+    "crews": 24
+   },
+   "fcfs": {
+    "avg_ttf_h": 4.772,
+    "hotspots_missed": 34,
+    "hotspots": 192,
+    "crews": 24
+   }
+  }
+ ],
+ "backtest": {
+  "origins": 6,
+  "test_days": 14,
+  "model": {
+   "mae": 0.04388,
+   "poisson_dev": 0.24214,
+   "hit_rate_top": 0.403,
+   "top_k": 20,
+   "hits": 677,
+   "of": 1680,
+   "n": 225792
+  },
+  "baselines": {
+   "yesterday": {
+    "mae": 0.07603,
+    "poisson_dev": 0.39786,
+    "hit_rate_top": 0.203,
+    "top_k": 20,
+    "hits": 341,
+    "of": 1680,
+    "n": 225792
+   },
+   "last_week": {
+    "mae": 0.07902,
+    "poisson_dev": 0.40891,
+    "hit_rate_top": 0.1946,
+    "top_k": 20,
+    "hits": 327,
+    "of": 1680,
+    "n": 225792
+   },
+   "average": {
+    "mae": 0.04384,
+    "poisson_dev": 0.24187,
+    "hit_rate_top": 0.3768,
+    "top_k": 20,
+    "hits": 633,
+    "of": 1680,
+    "n": 225792
+   }
+  },
+  "skill_pct": -0.1
+ },
+ "doubt": {
+  "auc": 0.6822,
+  "n": 504,
+  "false_share": 0.0805,
+  "label": "On simulated history: single, unverified reports, scored on the last 28 days."
+ },
+ "notes": {
+  "mae": "MAE per place x slot x day. A rate forecast (the model, the average baseline) is scored as its median count, the MAE-optimal count; yesterday and last_week are counts already. A forecast of zero everywhere scores zero_mae.",
+  "zero_mae": {
+   "1": 0.03566,
+   "7": 0.03566,
+   "30": 0.03566,
+   "60": 0.03566,
+   "90": 0.03566
+  },
+  "backtest_zero_mae": 0.04313,
+  "hit_rate": "Each test day, the top 20 agent x place x slot cells by forecast; a hit is a cell with at least one report. Ties break on a fixed random order (baselines first on `average`).",
+  "replay": "The same 28 days of simulated issues and the same crews, twice. FCFS is the dispatcher that wrote the history."
+ },
+ "label": "Simulated history, a real model: trained and validated for real on 180 simulated days of Indore. It proves the method, not the city's numbers."
+}

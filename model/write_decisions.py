@@ -1,0 +1,419 @@
+"""The decisions, written once by Opus 5.5 and stored (MODEL-SPEC section 6): each agent's playbook at day 1, 30, 60 and 90,
+and the chief's answer to "What should we prepare for Rang Panchami at Rajwada?" from the day-1 and the day-90 models.
+
+  uv run model/run.py decisions            # Opus 5.5 (claude-opus-5-5), effort max, adaptive thinking; spends (own ledger, 8 USD)
+  uv run model/run.py decisions --template # no spend: plain templates from the numbers (model: "template")
+
+Every number in a text must appear in the `numbers` it was handed (numcheck.py, a port of web/server/memory/check.ts). On a
+fail the call is retried once with the failed numbers named; on a second fail a plain template from the numbers is stored.
+The live site never calls Opus.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+import numcheck
+from common import (A, AGENTS, CONTENT, EXPORT, HOUR_BANDS, NEIGH15, OLD_CITY, P, PID, PIDX, PLACES, ROOT, S, SLOTS, SLOT_START,
+                    TEST_START, TTF_FEATURES, WORK, jdump)
+from features import demand_features, ttf_matrix
+
+MODEL = "claude-opus-5-5"
+EFFORT = "max"
+CAP_USD = 8.0
+IN_PER_M, OUT_PER_M = 4.0, 20.0  # USD per million tokens (platform.claude.com, 30 Nov 2026)
+MAX_TOKENS = 12000
+EST_OUT_TOKENS = 6000  # what a call is assumed to spend when a call is estimated before it is sent
+QUESTION = "What should we prepare for Rang Panchami at Rajwada?"
+PLAYBOOK_DAYS = [1, 30, 60, 90]
+LABEL = "Written once by Opus 5.5 from the model's outputs on simulated history, then checked: every number comes from those outputs."
+AGENT_NAME = {g["id"]: g["name_en"] for g in json.loads((CONTENT / "agents.json").read_text())["agents"]}
+PNAME = [p["name_en"] for p in PLACES]
+RAJWADA = PIDX["rajwada"]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The ledger and the key
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+def main_checkout() -> Path:
+    env = os.environ.get("KIT_REPO")
+    if env:
+        return Path(env)
+    try:
+        common = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        return (ROOT / common).resolve().parent
+    except Exception:
+        return ROOT
+
+
+LEDGER = main_checkout() / "out" / "spend" / "anthropic-model.jsonl"
+
+
+def ledger_total() -> float:
+    if not LEDGER.exists():
+        return 0.0
+    tot = 0.0
+    for line in LEDGER.read_text().splitlines():
+        if line.strip():
+            try:
+                tot += float(json.loads(line).get("actual_usd") or 0.0)
+            except Exception:
+                pass
+    return tot
+
+
+def ledger_add(entry: dict) -> None:
+    LEDGER.parent.mkdir(parents=True, exist_ok=True)
+    with LEDGER.open("a") as f:
+        f.write(json.dumps(entry) + "\n")
+
+
+def load_key() -> str | None:
+    """ANTHROPIC_API_KEY from the environment, else the main checkout's .env. Never printed."""
+    k = os.environ.get("ANTHROPIC_API_KEY")
+    if k:
+        return k
+    env = main_checkout() / ".env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            line = line.strip()
+            if line.startswith("ANTHROPIC_API_KEY="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return None
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The inputs: what each checkpoint's models say, from the model outputs only
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+def f1(x: float) -> str:
+    return f"{x:.1f}"
+
+
+def scenario_features(base: np.ndarray, kind: str) -> np.ndarray:
+    """base: (A, P, S, F) the checkpoint's state at the end of its training window. kind: 'weekend' or 'festival'."""
+    from common import DEMAND_ALL
+    X = base.copy()
+    ix = {n: i for i, n in enumerate(DEMAND_ALL)}
+    X[..., ix["dow"]] = 5
+    X[..., ix["weekend"]] = 1
+    X[..., ix["monsoon"]] = 0
+    X[..., ix["rain_1d"]] = 0
+    X[..., ix["rain_7d"]] = 0
+    X[..., ix["festival"]] = 0
+    X[..., ix["event"]] = 0
+    X[..., ix["crowd"]] = 0
+    if kind == "festival":
+        X[..., ix["festival"]] = 1
+        near = np.zeros(P, dtype=bool)
+        near[RAJWADA] = True
+        near |= NEIGH15[RAJWADA]
+        X[:, near, :, ix["event"]] = 1
+        X[:, near, :, ix["crowd"]] = 3
+    return X
+
+
+def ref_inputs(sim: dict, res: dict, c: int) -> dict:
+    """Predictions of the checkpoint-c models on the two reference nights and at Rajwada for 27 Mar 2027."""
+    X = demand_features(sim, res["launch"])
+    base = X[:, TEST_START]
+    out: dict = {"weekend": {}, "festival": {}}
+    for kind in ("weekend", "festival"):
+        Xs = scenario_features(base, kind)
+        pred = np.zeros((A, P, S))
+        for a in range(A):
+            pred[a] = res["models"][a].predict(Xs[a].reshape(-1, Xs.shape[-1])).reshape(P, S)
+        out[kind]["pred"] = pred
+    # time to fix at Rajwada, festival scenario: the checkpoint's own ttf models on a festival-day issue there
+    iss = sim["iss"]
+    t0 = TEST_START * 24.0
+    ttf = iss["finish"] - iss["open"]
+    ttf_h = {}
+    for a in range(A):
+        m = (iss["agent"] == a) & (iss["open"] >= res["launch"] * 24.0) & (iss["open"] < t0)
+        backlog = int(((iss["agent"] == a) & (iss["open"] >= res["launch"] * 24.0) & (iss["open"] < t0) & (iss["finish"] > t0)).sum())
+        rec_idx = np.nonzero(m & (iss["finish"] <= t0) & (iss["finish"] > t0 - 168.0))[0]
+        recent = float(ttf[rec_idx].mean()) if len(rec_idx) else res["ttf_fill"][a]
+        out["festival"].setdefault("ttf_h", {})
+        slot_h = {}
+        for s in range(S):
+            x = np.array([[SLOT_START[s] + 1, 1, 1, 3, 0, backlog, 3, 2, 0, 1, int(OLD_CITY[RAJWADA]), recent]], dtype=float)
+            slot_h[s] = float(res["ttf_models"][a].predict(x)[0])
+        out["festival"]["ttf_h"][a] = slot_h
+    return out
+
+
+def night_top(pred_a: np.ndarray, n: int = 3) -> list[tuple[int, int, float]]:
+    """Top place-slots over the night slots (18-21, 21-24, 00-06) for one agent."""
+    cells = []
+    for s in (4, 5, 0):
+        for p in range(P):
+            cells.append((float(pred_a[p, s]), p, s))
+    cells.sort(key=lambda x: (-x[0], x[1], x[2]))
+    return [(p, s, v) for v, p, s in cells[:n]]
+
+
+def crews_for(top: list[tuple[int, int, float]]) -> int:
+    return int(min(3, max(1, math.ceil(sum(v for _, _, v in top) / 1.5))))
+
+
+def playbook_inputs(sim: dict, res: dict, c: int, ref: dict, a: int, replay: dict) -> dict:
+    ag = AGENTS[a]
+    pa = res["per_agent"][a]
+    ttf_m, ttf_b, ttf_n = res["ttf"]["per_agent"][a]
+    imp = res["models"][a].importance()[:3]
+    nums: dict = {
+        "day": str(c),
+        "agent": AGENT_NAME[ag],
+        "hit_rate_hits": str(pa["model"]["hits"]),
+        "hit_rate_of": str(pa["model"]["of"]),
+        "hit_rate_top_k": str(pa["model"]["top_k"]),
+        "skill_pct": f1(pa["skill_pct"]),
+        "ttf_error_h": f1(ttf_m),
+        "ttf_baseline_error_h": f1(ttf_b),
+    }
+    for i, (f, g) in enumerate(imp, 1):
+        nums[f"feature{i}"] = f
+        nums[f"feature{i}_gain_pct"] = f1(g)
+    for kind, label in (("weekend", "weekend"), ("festival", "festival")):
+        top = night_top(ref[kind]["pred"][a])
+        nums[f"{label}_crews"] = str(crews_for(top))
+        for i, (p, s, v) in enumerate(top, 1):
+            nums[f"{label}{i}_place"] = PNAME[p]
+            nums[f"{label}{i}_slot"] = HOUR_BANDS[HOUR_BANDS.index(SLOTS[s])]
+            nums[f"{label}{i}_reports"] = f1(v)
+    return nums
+
+
+def chief_inputs(sim: dict, res: dict, c: int, ref: dict, replay_pt: dict, curve_pt: dict) -> dict:
+    nums: dict = {"day": str(c), "date": "27 Mar 2027", "crew_count": "3"}
+    pred = ref["festival"]["pred"]
+    ttf = ref["festival"]["ttf_h"]
+    near = np.nonzero(NEIGH15[RAJWADA])[0]
+    for a, ag in enumerate(AGENTS):
+        s = int(np.argmax(pred[a, RAJWADA]))
+        key = ag
+        nums[f"{key}_slot"] = HOUR_BANDS[HOUR_BANDS.index(SLOTS[s])]
+        nums[f"{key}_reports_rajwada"] = f1(float(pred[a, RAJWADA, s]))
+        nums[f"{key}_reports_neighbours"] = f1(float(pred[a, near, s].sum()))
+        nums[f"{key}_ttf_h"] = f1(ttf[a][s])
+    nums["neighbours_n"] = str(len(near))
+    nums["chief_ttf_h"] = f1(replay_pt["chief"]["avg_ttf_h"])
+    nums["fcfs_ttf_h"] = f1(replay_pt["fcfs"]["avg_ttf_h"])
+    nums["missed_chief"] = str(replay_pt["chief"]["hotspots_missed"])
+    nums["missed_fcfs"] = str(replay_pt["fcfs"]["hotspots_missed"])
+    nums["hotspots"] = str(replay_pt["chief"]["hotspots"])
+    nums["hits"] = str(curve_pt["model"]["hits"])
+    nums["hits_of"] = str(curve_pt["model"]["of"])
+    nums["top_k"] = str(curve_pt["model"]["top_k"])
+    nums["test_days"] = str(curve_pt["test"]["days"])
+    return nums
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Templates (the fallback) and the prompts
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+def template_playbook(n: dict) -> str:
+    return (f"Day {n['day']}, {n['agent']}. On a weekend night, send {n['weekend_crews']} crews to {n['weekend1_place']} "
+            f"({n['weekend1_slot']}), about {n['weekend1_reports']} reports expected. On a festival night with a large crowd at Rajwada, "
+            f"send {n['festival_crews']} crews to {n['festival1_place']} ({n['festival1_slot']}), about {n['festival1_reports']} expected. "
+            f"On simulated history this model found {n['hit_rate_hits']} of {n['hit_rate_of']} top hotspots.")
+
+
+def template_chief(n: dict) -> str:
+    lead = max(AGENTS, key=lambda ag: float(n[f"{ag}_reports_rajwada"]))
+    return (f"Day {n['day']} model, {n['date']} (simulated). The busiest agent at Rajwada is {AGENT_NAME[lead]}, in {n[f'{lead}_slot']}, "
+            f"about {n[f'{lead}_reports_rajwada']} reports expected there and {n[f'{lead}_reports_neighbours']} nearby; "
+            f"the fix is expected to take about {n[f'{lead}_ttf_h']} hours. Sending crews on the chief's ranking averaged "
+            f"{n['chief_ttf_h']} hours to fix against {n['fcfs_ttf_h']} for first come, first served on simulated history.")
+
+
+SYSTEM = (
+    "You write short operational advice for a city's department agents. The advice comes from the outputs of a forecasting "
+    "model that was trained and validated on SIMULATED history of Indore (never real citizens' data), and the numbers you "
+    "are given are the model's outputs. Rules: use only the numbers in the JSON you are given, copied exactly as written; "
+    "never invent, round, add up or convert a number; write every number as digits and never as a word (so write 2, never "
+    "'two', and avoid phrases like 'no one' or 'one of'); plain text only, no markdown, no lists, no headings, no quotation "
+    "marks around the whole answer; plain, direct sentences a duty officer can act on; never claim the model learned from "
+    "real citizens' reports."
+)
+
+
+def prompt_playbook(n: dict) -> str:
+    day = int(n["day"])
+    honesty = ""
+    if day <= 7:
+        honesty = f" The model has seen only {n['day']} day of reports, so say plainly how little that can tell and keep the advice modest."
+    if day == 1:
+        honesty = " The model has seen only 1 day of reports, so say plainly how little that can tell and keep the advice modest."
+    return (
+        f"Write the playbook for the {n['agent']} agent as of day {n['day']} of the simulated history, at most 90 words: what to prepare, "
+        f"where, when, and how many crews, for two reference nights, an ordinary weekend night and a festival night with a large crowd at "
+        f"Rajwada (the weekend{{i}} and festival{{i}} entries below). Mention how much to trust it using the hit rate (hits of the top "
+        f"hotspots) or the time-to-fix error in hours.{honesty}\n\nNumbers (the only numbers you may use):\n{json.dumps(n, ensure_ascii=False, indent=1)}"
+    ).replace("{i}", "N")
+
+
+def prompt_chief(n: dict) -> str:
+    day = int(n["day"])
+    honesty = (" The model has seen only 1 day of reports: say honestly how little that can tell, and which parts of the answer are guesses."
+               if day == 1 else
+               " The model has learned from 90 days of simulated reports: say what it expects and which agents matter most, using the numbers for those agents.")
+    return (
+        f"The chief of Indore Saathi is asked: \"{QUESTION}\" (the Ger procession, 27 Mar 2027, a festival day with a procession-sized "
+        f"crowd). Answer from the day {n['day']} model in at most 120 words: the agents to prepare, in which slot, with how many crews "
+        f"(there are {n['crew_count']} crews per agent), and how the chief's ranking compares with first come, first served in the replay."
+        f"{honesty}\n\nNumbers (the only numbers you may use):\n{json.dumps(n, ensure_ascii=False, indent=1)}"
+    )
+
+
+def words(s: str) -> int:
+    return len(s.split())
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The Opus call
+# ---------------------------------------------------------------------------------------------------------------------
+
+_client = None
+
+
+def client():
+    global _client
+    if _client is None:
+        import anthropic
+        key = load_key()
+        if not key:
+            raise RuntimeError("ANTHROPIC_API_KEY not found in the environment or the main checkout's .env")
+        _client = anthropic.Anthropic(api_key=key, max_retries=2)
+    return _client
+
+
+def call_opus(user: str, note: str) -> str | None:
+    """One Opus 5.5 call through the ledger. Returns the text, or None when the call failed or was refused."""
+    in_tokens_est = int((len(SYSTEM) + len(user)) / 3.2) + 50
+    est = in_tokens_est * IN_PER_M / 1e6 + EST_OUT_TOKENS * OUT_PER_M / 1e6
+    spent = ledger_total()
+    if spent + est > CAP_USD:
+        ledger_add({"ts": datetime.now(timezone.utc).isoformat(), "model": MODEL, "est_usd": round(est, 5), "actual_usd": 0.0,
+                    "ok": False, "note": f"refused: {spent:.3f} spent + {est:.3f} estimated would pass the {CAP_USD} cap ({note})"})
+        print(f"  refused by the ledger: {spent:.3f} + {est:.3f} > {CAP_USD}", file=sys.stderr)
+        return None
+    try:
+        msg = client().messages.create(model=MODEL, max_tokens=MAX_TOKENS, thinking={"type": "adaptive"},
+                                       output_config={"effort": EFFORT}, system=SYSTEM,
+                                       messages=[{"role": "user", "content": user}])
+    except Exception as e:  # network, rate limit after the SDK's own retries
+        ledger_add({"ts": datetime.now(timezone.utc).isoformat(), "model": MODEL, "est_usd": round(est, 5), "actual_usd": 0.0,
+                    "ok": False, "note": f"error {type(e).__name__}: {note}"})
+        print(f"  call failed: {type(e).__name__}", file=sys.stderr)
+        return None
+    u = msg.usage
+    actual = (u.input_tokens * IN_PER_M + u.output_tokens * OUT_PER_M) / 1e6
+    text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
+    ok = msg.stop_reason == "end_turn" and bool(text)
+    ledger_add({"ts": datetime.now(timezone.utc).isoformat(), "model": MODEL, "est_usd": round(est, 5), "actual_usd": round(actual, 5),
+                "ok": ok, "note": f"{note}; stop={msg.stop_reason}; in={u.input_tokens}; out={u.output_tokens}"})
+    return text if ok else None
+
+
+def write_one(kind: str, n: dict, mode: str, key: str) -> dict:
+    """One decision: ask Opus, check the numbers and the length, retry once, else template. Returns a WrittenDecision body."""
+    limit = 90 if kind == "playbook" else 120
+    tmpl = template_playbook(n) if kind == "playbook" else template_chief(n)
+    allowed = numcheck.allowed_runs([str(v) for v in n.values()])
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if mode == "template":
+        text, model, effort, gen = tmpl, "template", "none", "2026-11-30"
+    else:
+        base = prompt_playbook(n) if kind == "playbook" else prompt_chief(n)
+        text = None
+        user = base
+        for attempt in range(2):
+            t = call_opus(user, f"{key} try {attempt + 1}")
+            if t is None:
+                break
+            c = numcheck.check_numbers(t, allowed)
+            if c["ok"] and words(t) <= limit:
+                text = t
+                break
+            problems = numcheck.describe_fail(c) if not c["ok"] else ""
+            if words(t) > limit:
+                problems = (problems + "; " if problems else "") + f"{words(t)} words, at most {limit}"
+            user = base + f"\n\nYour previous answer was rejected: {problems}. Write it again, fixing exactly that."
+        if text is None:
+            text, model, effort, gen = tmpl, "template", "none", now
+        else:
+            model, effort, gen = MODEL, EFFORT, now
+    c = numcheck.check_numbers(text, allowed)
+    found = []
+    for r_ in numcheck.digit_runs(text):
+        if r_ not in found:
+            found.append(r_)
+    check = {"ok": True, "numbers_found": found}
+    if not c["ok"]:  # a template can only fail if the numbers handed over are themselves malformed
+        check = {"ok": False, "numbers_found": found, "failed": c["bad_numbers"] + c["number_words"]}
+    return {"text_en": text, "numbers": n, "check": check, "model": model, "effort": effort, "generated_at": gen}
+
+
+def run(sim: dict, curve: dict, replay: dict, ev: dict, mode: str = "opus", only: list[str] | None = None) -> dict:
+    WORK.mkdir(parents=True, exist_ok=True)
+    cache_path = WORK / "decisions_cache.json"
+    cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
+    refs = {c: ref_inputs(sim, curve[c], c) for c in sorted({*PLAYBOOK_DAYS, 1, 90})}
+    curve_pts = {cp["checkpoint"]: cp for cp in ev["curve"]}
+    replay_pts = {x["checkpoint"]: x for x in ev["replay"]}
+    items: list[tuple[str, str, dict, dict]] = []  # (id, kind, numbers, meta)
+    for c in PLAYBOOK_DAYS:
+        for a, ag in enumerate(AGENTS):
+            items.append((f"playbook:{ag}:{c}", "playbook", playbook_inputs(sim, curve[c], c, refs[c], a, replay_pts[c]),
+                          {"agent": ag, "checkpoint": c}))
+    for c in (1, 90):
+        items.append((f"chief:rang-panchami:{c}", "chief", chief_inputs(sim, curve[c], c, refs[c], replay_pts[c], curve_pts[c]),
+                      {"agent": "chief", "checkpoint": c}))
+    done: dict[str, dict] = {}
+    for iid, kind, n, meta in items:
+        if only and not any(iid.startswith(o) for o in only):
+            continue
+        h = hashlib.sha256((mode + json.dumps(n, sort_keys=True)).encode()).hexdigest()[:16]
+        hit = cache.get(iid)
+        if hit and hit["hash"] == h:
+            done[iid] = hit["body"]
+            continue
+        print(f"  {iid} ...", flush=True)
+        body = write_one(kind, n, mode, iid)
+        done[iid] = body
+        cache[iid] = {"hash": h, "body": body}
+        cache_path.write_text(json.dumps(cache))
+    # the file
+    playbooks, chief = [], {}
+    for iid, kind, n, meta in items:
+        if iid not in done:
+            continue
+        body = done[iid]
+        wd = {"id": iid, "agent": meta["agent"], "checkpoint": meta["checkpoint"]}
+        if kind == "chief":
+            wd["question"] = QUESTION
+        wd.update(body)
+        if kind == "playbook":
+            playbooks.append(wd)
+        else:
+            chief[f"day{meta['checkpoint']}"] = wd
+    out = {"playbooks": playbooks, "chief": {"question": QUESTION, **chief}, "label": LABEL}
+    if len(playbooks) == len(PLAYBOOK_DAYS) * A and len(chief) == 2:
+        jdump(out, EXPORT / "decisions.json", indent=1)
+    return out
