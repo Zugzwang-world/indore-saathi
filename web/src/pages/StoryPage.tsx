@@ -702,9 +702,9 @@ export default function StoryPage() {
     return out
   }, [ourPin, st.watch, st.dark])
   const tail4 = useMemo(() => {
-    const t: { id: string; kind: 'assigned' | 'pin'; text: string; sub?: string }[] = []
+    const t: { id: string; kind: 'assigned' | 'pin'; text: string; sub?: string; ownerOf?: PublicPin['kind'] }[] = []
     if (st.dark?.status === 'done') t.push({ id: 'tail-queue', kind: 'assigned', text: 'Into the agents’ queue', sub: 'urgency, then people, then age' })
-    if (tab4 === 'conversation' && ourPin) t.push({ id: 'tail-conv', kind: 'pin', text: 'The issue’s conversation', sub: 'owned by one agent, for the city' })
+    if (tab4 === 'conversation' && ourPin) t.push({ id: 'tail-conv', kind: 'pin', text: 'The issue’s conversation', sub: 'owned by one agent, for the city', ownerOf: ourPin.kind })
     return t
   }, [st.dark?.status, tab4, ourPin])
   const together4Done = watchDone(st.watch) && st.dark?.status === 'done'

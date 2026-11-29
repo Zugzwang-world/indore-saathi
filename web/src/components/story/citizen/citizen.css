@@ -233,3 +233,4 @@
   .cz-phone .phone { padding: 6px; border-radius: 30px; border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); background: var(--bezel); }
   .cz-phone .phone-screen { border-radius: 24px; }
 }
+.cz-prio-sub { margin: 2px 0 0; font: 700 10.5px/1.2 var(--font-text); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }

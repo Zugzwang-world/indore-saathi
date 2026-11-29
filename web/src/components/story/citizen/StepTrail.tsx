@@ -3,11 +3,15 @@
 // the earlier ones stepping back. Read from the same motion cards the chat shows, so the two never disagree. Loaded
 // with its chapter (it brings the cards' agents file), never in chapter 1's download.
 import './citizen.css'
-import type { MotionCard, MotionCardKind } from '../../../../shared/types'
-import { agentLook, byLine } from '../../../lib/cards'
+import type { Kind, MotionCard, MotionCardKind } from '../../../../shared/types'
+import { agentLook, byLine, routeOf } from '../../../lib/cards'
 import { CardGlyph } from '../../cards'
 
-export interface TrailItem { id: string; kind: MotionCardKind; text: string; sub?: string; color?: string }
+export interface TrailItem {
+  id: string; kind: MotionCardKind; text: string; sub?: string; color?: string
+  /** The caption names the agent that owns a pin of this kind ("owned by Sanitation, for the city"). */
+  ownerOf?: Kind
+}
 
 /** The captions a list of cards makes, in the order the chat shows them. */
 export function trailFrom(cards: MotionCard[], keep: MotionCardKind[]): TrailItem[] {
@@ -34,7 +38,12 @@ export interface StepTrailProps {
 export default function StepTrail({ cards, keep, lead = [], tail = [], empty, label }: StepTrailProps) {
   const fromCards = trailFrom(cards, keep)
   // The place set from the mission gives way to the place step's own caption once the report is placed.
-  const items = [...lead.filter((l) => !fromCards.some((c) => c.kind === l.kind)), ...fromCards, ...tail]
+  const owned = (t: TrailItem): TrailItem => {
+    if (!t.ownerOf) return t
+    const a = agentLook(routeOf(t.ownerOf)[0])
+    return { ...t, sub: `owned by ${a.name}, for the city`, color: a.color }
+  }
+  const items = [...lead.filter((l) => !fromCards.some((c) => c.kind === l.kind)), ...fromCards, ...tail.map(owned)]
   if (!items.length) return empty ? <p className="cz-trail-empty">{empty}</p> : null
   return (
     <ol className="cz-trail" aria-label={label} aria-live="polite">

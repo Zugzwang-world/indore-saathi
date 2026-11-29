@@ -138,7 +138,6 @@ export default function TogetherPanel({ room, user, pins, ourPin, notes, dark, c
 
           {(dark?.status === 'done' || (ourPin && landed >= 3)) && (
             <div className="cz-sec">
-              <p className="cz-sec-h">The agents’ priority list</p>
               <PriorityList room={room} ours={ourPin?.id} dark={darkPin?.id} bump={`${ourPin?.count ?? 0}:${darkPin?.id ?? ''}`} />
               {conv && <button type="button" className="btn ghost cz-open-conv" onClick={() => onTab('conversation')}>Open the issue’s conversation</button>}
             </div>
