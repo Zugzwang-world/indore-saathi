@@ -334,3 +334,8 @@
 .pc-ver span { font-weight: 600; }
 .pc-ver.ok { color: var(--kind-place); }
 
+
+/* B9 (CITIZEN): a turn's motion cards in the chat (components/cards). They take most of the row, Saathi's side. */
+.row.cards-row { margin: 2px 0; }
+.row.cards-row > .mc-stack, .row.cards-row > .mc-card { width: min(92%, 360px); }
+.row.cards-row + .row.saathi { margin-top: 2px; }
