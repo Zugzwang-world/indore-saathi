@@ -49,9 +49,10 @@ export async function storeFlowReport(room: string, f: FlowFixture, pins: Stored
   const j = () => (Math.random() - 0.5) * 0.0003
   const lat = Math.round((place.lat + j()) * 1e6) / 1e6
   const lon = Math.round((place.lon + j()) * 1e6) / 1e6
-  // It joins a citizen's open pin like any report; never a seeded pin of the city's background (closing one would
-  // change the room's simulated picture), nor an earlier flow's sample pin.
-  const m = findMerge(pins.filter((p) => !p.simulated), { kind, lat, lon, at, place_id: place.id })
+  // A full flow joins a citizen's open pin like any report (the story's own pin at Rajwada); never a seeded pin of the
+  // city's background, nor an earlier flow's sample pin. A short flow always starts its own sample pin: it closes with
+  // a sample photo, so it must never tell a real citizen "Fixed" (the lead, after OPS's review).
+  const m = f.full ? findMerge(pins.filter((p) => !p.simulated), { kind, lat, lon, at, place_id: place.id }) : null
   const key = reporterKey(user, id)
 
   const report: Report = {

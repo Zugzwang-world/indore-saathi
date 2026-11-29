@@ -484,7 +484,10 @@ export default function StoryPage() {
     if (!(await ensureWatch(id))) return false
     mount(5)
     note(5, undefined)
-    const run = await (await flowLib()).startFlow(room, 'sanitation', { voice: true })
+    const lib = await flowLib()
+    // Another flow tapped meanwhile: let it finish first, so this run is the sanitation flow's own (OPS review).
+    await waitFor(() => !lib.flowsNow().running || !alive(id), 60_000, 500)
+    const run = await lib.startFlow(room, 'sanitation', { voice: true })
     if (!alive(id)) return false
     if (run.status === 'error') { note(5, { tone: 'error', text: run.error ?? 'The flow stopped. Run it again.' }); return false }
     await refreshOps()
