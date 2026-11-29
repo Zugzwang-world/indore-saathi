@@ -166,6 +166,10 @@ export async function runFlow(i: FlowInput, emit: (e: OpsEvent) => void): Promis
       task = await findTask(room, p, f)
       await showPosted(['group'], p.id)
     }
+    if (!task && p.kind === 'garbage' && !(await insertIfAbsent(room, `ops:verified:${p.id}`, { at: new Date().toISOString(), by: 'flow' }).catch(() => true))) {
+      // The verified-report card for this pin is being made right now (sanitation.ts): use it, never a second one.
+      for (let k = 0; k < 6 && !task; k++) { await sleep(500); task = await findTask(room, p, f) }
+    }
     if (!task) task = await propose(room, p, f, say)
     if (task.status === 'closed' || task.status === 'verified') {
       await act('close', f.agent, ['chief'], `${agentOf(f.agent).name_en}: already done here`, { task_id: task.id })
@@ -324,8 +328,6 @@ async function propose(room: string, pin: Pin, f: FlowFixture, say: (m: OpsMessa
     id: proposalId, room, source: 'auto', title_en: `${a.name_en}: ${t.what_en}`, title_hi: `${a.name_hi}: ${t.what_hi}`,
     task_ids: [t.id], status: 'proposed', created_at: t.created_at,
   }
-  // The verified-report card for this pin must not come again later (sanitation.ts posts it once per pin).
-  if (pin.kind === 'garbage') await insertIfAbsent(room, `ops:verified:${pin.id}`, { at: t.created_at, by: 'flow' }).catch(() => false)
   await putTask(room, t)
   await putProposal(room, proposal)
   const summary = summaryWithoutPlace(pin.summary, pin).replace(/[.]+$/, '')
