@@ -62,7 +62,7 @@ export function IssueSheet({ room, pinId, onClose, inline }: IssueSheetProps) {
           <span className="is-kind"><span className={p.simulated ? 'is-icon sim' : 'is-icon'}><KindIcon kind={p.kind} size={15} /></span>{KIND_NAME[p.kind]}</span>
         ) : <span className="is-kind">The issue</span>}
         {p && <span className={`is-status s-${p.status}`}>{p.status === 'closed' ? 'Fixed' : STATUS_NAME[p.status]}</span>}
-        <button type="button" className="icon-btn is-close" onClick={onClose} aria-label="Close the issue">
+        <button type="button" className="is-close" onClick={onClose} aria-label="Close the issue">
           <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </header>

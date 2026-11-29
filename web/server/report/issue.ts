@@ -22,7 +22,8 @@ function mainTask(tasks: Task[]): Task | undefined {
   return moved[0] ?? [...tasks].sort((a, b) => b.created_at.localeCompare(a.created_at))[0]
 }
 
-const VERIFIED_NOTE = { photo: 'Matching live photo', reporters: 'Reported by 2 or more people', crew: "Crew's photo verified" } as const
+const VERIFIED_NOTE = { photo: 'a matching live photo', reporters: '2 or more people reported it', crew: "the crew's photo" } as const
+const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 
 export function timelineOf(pin: StoredPin, task: Task | undefined): IssueStep[] {
   const crewClosed = pin.close_note === CREW_VERIFIED_NOTE
@@ -30,7 +31,7 @@ export function timelineOf(pin: StoredPin, task: Task | undefined): IssueStep[] 
   const fixedTask = task?.verify?.result === 'fixed'
   const at: Partial<Record<IssueStage, { at?: string; note?: string } | null>> = {
     reported: { at: pin.first_at, note: pin.count > 1 ? `${pin.count} reports` : undefined },
-    confirmed: pin.verified ? { at: pin.verified_at, note: (pin.verified_by ?? []).map((b) => VERIFIED_NOTE[b]).join(', ') || undefined } : null,
+    confirmed: pin.verified ? { at: pin.verified_at, note: cap((pin.verified_by ?? []).map((b) => VERIFIED_NOTE[b]).join(', and ')) || undefined } : null,
     assigned: pin.assigned_at || task?.dispatched_at ? { at: pin.assigned_at ?? task?.dispatched_at, note: pin.assigned_to } : null,
     on_the_way: task?.ack_at ? { at: task.ack_at, note: 'The crew is on the way' } : null,
     done: task?.done_at ? { at: task.done_at, note: rejected ? `${rejected === 1 ? 'A photo was' : `${rejected} photos were`} rejected, then a new one was sent` : 'The crew sent a photo' } : null,

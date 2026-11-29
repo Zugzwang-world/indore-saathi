@@ -38,7 +38,14 @@
 .is-icon.sim { background: transparent; color: var(--k); box-shadow: inset 0 0 0 2px var(--ring); }
 .is-status { padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 10%, transparent); font: 700 12.5px/1.2 var(--font-text); white-space: nowrap; }
 .is-status.s-closed { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
-.is-close { margin-left: auto; flex: none; }
+/* Its own close button: the chat's .icon-btn is not loaded on /map. */
+.is-close {
+  margin-left: auto; flex: none; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: none; color: var(--fg); cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease);
+}
+.is-close:hover { background: color-mix(in srgb, var(--fg) 10%, transparent); }
+.is-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .is-wait, .is-err { color: var(--muted); font-size: 15px; }
 .is-err { color: var(--danger); }
 
@@ -57,7 +64,7 @@
 .is-why { font-size: 13.5px; line-height: 1.45; color: var(--muted); }
 
 .is-photos { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0 6px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
-.is-photo { flex: none; width: 168px; scroll-snap-align: start; display: grid; gap: 5px; }
+.is-photo { flex: none; width: 168px; margin: 0; scroll-snap-align: start; display: grid; gap: 5px; }
 .is-ph-btn { position: relative; display: block; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--bg); cursor: zoom-in; }
 .is-ph-btn img { display: block; width: 168px; height: 124px; object-fit: cover; }
 .is-photo.fixed .is-ph-btn { box-shadow: 0 0 0 2px var(--ok); }
@@ -82,7 +89,7 @@
 
 .is-big { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; }
 .is-big-scrim { position: absolute; inset: 0; border: 0; background: rgba(6, 3, 16, 0.86); cursor: zoom-out; }
-.is-big figure { position: relative; display: grid; gap: 8px; max-width: min(960px, 100%); pointer-events: none; }
+.is-big figure { position: relative; display: grid; gap: 8px; max-width: min(960px, 100%); margin: 0; pointer-events: none; }
 .is-big img { display: block; max-width: 100%; max-height: 80dvh; border-radius: 16px; object-fit: contain; }
 .is-big figcaption { text-align: center; font: 700 14px/1.3 var(--font-text); color: var(--fg); }
 
