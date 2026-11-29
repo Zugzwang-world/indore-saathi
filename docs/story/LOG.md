@@ -29,6 +29,8 @@
 
 10. **Lanes dispatched** (about 01:20 IST), all at once on `story` at ee396c6, each with `docs/story/lanes/README.md` as its rules: MODEL (builder-fast, Sonnet 5.5 xhigh), LEARN, CITIZEN, OPS, LANDING (builder, Opus 5.5 xhigh), SCENE (scene-builder, Opus 5.5 xhigh), DATA (builder-fast). Cross-lane files travel by `git checkout origin/b9-<lane> -- <path>` (identical files merge cleanly): MODEL's files to LEARN, DATA's flows to OPS, the guide and slider to SCENE, the dark lane to CITIZEN, the hook to LANDING, CITIZEN's cards to OPS. Shares: fal SCENE 7 and DATA 3.5 USD; voices DATA 2, LANDING 2, SCENE 1 USD; preview testing 1.5 USD of Anthropic per lane. Merge order: MODEL, DATA, CITIZEN, then LEARN, OPS, SCENE, LANDING; the reel last.
 
+11. **DATA merged** (8cd73fc, after a reviewer's pass: builds, checks pass, types match field by field, honest, in its folders). From its log: the dark lane resolves to the existing `rajwada` place (no 57th place, so the model's place set holds); Rajwada's daily hours and today's fee are left out because no official page confirms them, and the guide says to check at the gate; 1747 for the palace's founding (two sources agree); flow photos at 640 px; the owner's offer audio re-recorded in place without points; `FlowFixture.crew_lines` gains optional `agent` and `photo` (added to the types, 30240a0). The lead dropped one guide clause ("about two centuries ago") that contradicted 1747 (3814131). DATA spent 0.32 USD of fal (ledger 13.58) and 0.03 of voices.
+
 ---
 
 # B8 the story site: the lead's log

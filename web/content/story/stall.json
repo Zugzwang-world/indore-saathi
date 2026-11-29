@@ -7,8 +7,8 @@
   "lines": [
     { "id": "greet", "lang": "hinglish", "text": "Aaiye aaiye! Neem Chhaon ke thele par swagat hai. Garma garam poha aur jalebi, abhi nikli hai.", "audio": "/audio/story/owner-greet.mp3" },
     { "id": "greet-en", "lang": "en", "text": "Come on over! Welcome to Neem Chhaon. Hot poha and fresh jalebi, straight from the pan.", "audio": "/audio/story/owner-greet-en.mp3" },
-    { "id": "offer", "lang": "hinglish", "text": "Aaj raat poha ki plate ke saath ek garam jalebi meri taraf se." },
-    { "id": "offer-en", "lang": "en", "text": "Tonight, a hot jalebi is on me with any plate of poha." },
+    { "id": "offer", "lang": "hinglish", "text": "Aaj raat poha ki plate ke saath ek garam jalebi meri taraf se.", "audio": "/audio/story/owner-offer.mp3" },
+    { "id": "offer-en", "lang": "en", "text": "Tonight, a hot jalebi is on me with any plate of poha.", "audio": "/audio/story/owner-offer-en.mp3" },
     { "id": "bins", "lang": "hinglish", "text": "Raat ko yahan dustbin jaldi bhar jaate hain. Kuch dikhe to Saathi ko bata dena.", "audio": "/audio/story/owner-bins.mp3" },
     { "id": "bins-en", "lang": "en", "text": "The bins here fill up fast at night. If you see a mess, tell Saathi.", "audio": "/audio/story/owner-bins-en.mp3" }
   ],

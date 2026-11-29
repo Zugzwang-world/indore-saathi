@@ -1,0 +1,32 @@
+{
+  "report": {
+    "text": "The lane behind Rajwada is dark at night, unsafe for girls.",
+    "lang": "en",
+    "place_id": "rajwada"
+  },
+  "notes": [
+    {
+      "id": "dark-en",
+      "lang": "en",
+      "text": "The lane behind Rajwada is dark at night, unsafe for girls.",
+      "audio": "/audio/story/dark-en.mp3",
+      "synthetic": true
+    },
+    {
+      "id": "dark-hinglish",
+      "lang": "hinglish",
+      "text": "Rajwada ke peeche wali gali raat ko andheri rehti hai, ladkiyon ke liye safe nahi hai.",
+      "audio": "/audio/story/dark-hinglish.mp3",
+      "synthetic": true
+    },
+    {
+      "id": "dark-hi",
+      "lang": "hi",
+      "text": "राजवाड़ा के पीछे की गली रात में अँधेरी रहती है और लड़कियों के लिए असुरक्षित है।",
+      "audio": "/audio/story/dark-hi.mp3",
+      "synthetic": true
+    }
+  ],
+  "label": "Simulated citizen report with synthetic voices (ElevenLabs premade voices Bella, Jessica and Lily), not real people.",
+  "simulated": true
+}
