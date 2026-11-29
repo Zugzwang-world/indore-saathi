@@ -1,0 +1,235 @@
+/* B9 (CITIZEN): chapters 3 and 4: the phone and, beside it, the live map that mirrors it; the steps around the phone;
+   the time callout by your pin. Look A on the dusk. Motion is calm and purposeful (no bounce); reduced motion stills
+   it. Phone sizes stack: the steps, the map, then the phone. */
+
+/* ---- The chapters' proportions: a narrower copy column, so the phone and the map sit side by side ---- */
+.s-ch-3 .s-grid, .s-ch-4 .s-grid { grid-template-columns: minmax(250px, 0.52fr) minmax(0, 1.62fr); gap: clamp(20px, 2.6vw, 44px); }
+.s-ch-3 .s-copy h2, .s-ch-4 .s-copy h2 { font-size: clamp(32px, 2.9vw, 44px); }
+.s-ch-3 .s-graphic, .s-ch-4 .s-graphic { margin-top: 22px; }
+
+.cz-stage { display: grid; grid-template-columns: minmax(300px, 372px) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+.cz-phone { display: flex; justify-content: center; min-width: 0; }
+.cz-phone .phone { width: 100%; height: min(760px, calc(100svh - 96px)); min-height: 600px; }
+.cz-mapbox {
+  position: relative; min-width: 0; height: min(760px, calc(100svh - 96px)); min-height: 600px; border-radius: var(--radius-card); overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-card); background: var(--map-land);
+}
+.cz-map-head {
+  position: absolute; z-index: 2; left: 12px; top: 12px; right: 56px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none;
+}
+.cz-map-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; pointer-events: auto;
+  background: var(--surface-glass); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line), var(--shadow-bar);
+  font: 800 12.5px/1.2 var(--font-text);
+}
+.cz-map-chip .live { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); animation: cz-live 2s ease-in-out infinite; }
+.cz-map-chip.quiet { font-weight: 700; color: var(--muted); }
+.cz-map-foot { position: absolute; z-index: 2; left: 12px; bottom: 34px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+
+/* ---- The live map (LiveMap.tsx) ---- */
+.lm { position: absolute; inset: 0; }
+.lm-map { position: relative; width: 100%; height: 100%; isolation: isolate; }
+.lm-map .maplibregl-ctrl-top-right { top: 8px; right: 8px; }
+.lm-wrap { cursor: pointer; }
+.lm-pin { position: relative; display: grid; justify-items: center; }
+.lm-dot {
+  display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border-radius: 50%; cursor: pointer; overflow: hidden;
+  background: var(--k); color: var(--pin-ink); border: 1.5px solid color-mix(in srgb, var(--fg) 70%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--k) 45%, transparent), var(--shadow-pin);
+}
+.lm-pin.bg { margin-bottom: -9px; }
+.lm-pin.sim .lm-dot { background: color-mix(in srgb, var(--bg) 60%, transparent); color: var(--k); border-color: var(--ring); box-shadow: none; }
+.lm-pin.closed .lm-dot { filter: saturate(0.3) brightness(0.8); opacity: 0.6; }
+.lm-pin.bg .lm-count { top: -8px; right: -10px; min-width: 16px; height: 16px; font-size: 10px; line-height: 16px; }
+.lm-sim { display: none; }
+
+/* Your pin: a teardrop on a stem, ringed, with its badges */
+.lm-pin.mine { animation: lm-drop 720ms var(--motion-ease) both; }
+.lm-pin.mine .lm-dot {
+  width: 46px; height: 46px; border-width: 3px; border-color: var(--fg);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--k) 35%, transparent), 0 0 30px color-mix(in srgb, var(--k) 60%, transparent), var(--shadow-lift);
+}
+.lm-pin.mine.photo .lm-dot { width: 64px; height: 64px; border-radius: 18px; background: var(--bg); animation: lm-photo 620ms var(--motion-ease) both; }
+.lm-dot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lm-stem { width: 3px; height: 14px; border-radius: 2px; background: linear-gradient(var(--fg), color-mix(in srgb, var(--fg) 10%, transparent)); margin-top: -1px; }
+.lm-ring { position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; margin: -30px 0 0 -23px; border-radius: 50%; border: 2px solid var(--k); opacity: 0; animation: lm-halo 2.4s 600ms ease-out infinite; pointer-events: none; }
+.lm-pin.mine.photo .lm-ring { width: 64px; height: 64px; margin: -40px 0 0 -32px; border-radius: 20px; }
+.lm-kind {
+  position: absolute; top: -8px; left: -8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  color: var(--pin-ink); background: var(--k); box-shadow: 0 0 0 2px var(--bg);
+}
+.lm-count {
+  position: absolute; top: -10px; right: -12px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
+  background: var(--fg); color: var(--bg); font: 900 12.5px/22px var(--font-display); text-align: center; font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--k), var(--shadow-pin); pointer-events: none; animation: lm-pop 520ms var(--motion-ease) both;
+}
+.lm-pin.mine.photo .lm-count { top: -10px; right: -14px; }
+.lm-voice {
+  position: absolute; bottom: 10px; left: -14px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  color: var(--off-ink); background: var(--off); box-shadow: 0 0 0 2px var(--bg), 0 0 14px color-mix(in srgb, var(--off) 70%, transparent);
+  animation: lm-attach 560ms var(--motion-ease) both;
+}
+.lm-ok {
+  position: absolute; bottom: 10px; right: -12px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  color: var(--ok-ink); background: var(--ok); font: 900 13px/1 var(--font-display); box-shadow: 0 0 0 2px var(--bg); animation: lm-attach 560ms var(--motion-ease) both;
+}
+.lm-pin.urgent .lm-dot { box-shadow: 0 0 0 4px color-mix(in srgb, var(--kind-safety) 40%, transparent), 0 0 34px color-mix(in srgb, var(--kind-safety) 70%, transparent), var(--shadow-lift); }
+.lm-tags { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); display: grid; gap: 3px; justify-items: center; pointer-events: none; }
+.lm-tag {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 5px; border-radius: 999px; white-space: nowrap;
+  color: var(--bg); background: var(--a); font: 800 11px/1.3 var(--font-display); box-shadow: var(--shadow-pin);
+  animation: lm-tag 460ms calc(var(--i) * 260ms + 200ms) var(--motion-ease) both;
+}
+.lm-tag:not(.first) { color: var(--a); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--a), var(--shadow-pin); }
+.lm-join {
+  position: absolute; top: 12px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ok);
+  box-shadow: 0 0 12px var(--ok); pointer-events: none; animation: lm-join 1100ms calc(var(--i) * 160ms) var(--motion-ease) both;
+}
+.lm-join:nth-of-type(2n) { --dx: 70px; --dy: -50px; }
+.lm-join:nth-of-type(2n+1) { --dx: -80px; --dy: -30px; }
+
+/* The time callout beside your pin */
+.lm-callout {
+  position: absolute; left: calc(100% + 16px); top: 2px; display: grid; gap: 2px; padding: 7px 11px 8px; border-radius: 12px; white-space: nowrap;
+  background: var(--surface-glass); box-shadow: inset 0 0 0 1px var(--line), var(--shadow-bar); pointer-events: none;
+  animation: cz-in 520ms 500ms var(--motion-ease) both;
+}
+.lm-callout::before { content: ''; position: absolute; left: -10px; top: 16px; width: 10px; height: 1.5px; background: var(--line-strong); }
+.cz-times { display: grid; gap: 2px; font: 700 12px/1.3 var(--font-text); color: var(--muted); }
+.cz-times b { font: 900 15px/1.2 var(--font-display); color: var(--accent); margin-right: 4px; }
+.cz-times small { font-size: 10.5px; color: var(--muted); opacity: 0.85; }
+
+/* ---- The steps around the phone (StepTrail.tsx) ---- */
+.cz-trail { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: 100%; max-width: 340px; }
+.cz-trail li {
+  --c: var(--ring); position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, var(--line));
+  animation: cz-step 560ms var(--motion-ease) both; transition: opacity var(--motion-slow) ease, transform var(--motion-slow) ease;
+}
+.cz-trail li.old { opacity: 0.62; }
+.cz-trail li.now { box-shadow: inset 0 0 0 1.5px var(--c), 0 0 22px -8px var(--c); }
+.cz-trail li::after {
+  content: ''; position: absolute; right: -18px; top: 50%; width: 14px; height: 2px; border-radius: 1px; background: var(--c); opacity: 0;
+}
+.cz-trail li.now::after { animation: cz-point 1400ms 300ms ease-in-out 2 both; }
+.cz-trail .cz-ic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+.cz-trail .cz-tx { display: grid; min-width: 0; }
+.cz-trail b { font: 800 15px/1.25 var(--font-display); overflow-wrap: anywhere; }
+.cz-trail small { font: 700 11.5px/1.3 var(--font-text); color: var(--muted); }
+.cz-trail .k-understood { --c: var(--ring); }
+.cz-trail .k-placed { --c: var(--kind-place); }
+.cz-trail .k-pin { --c: var(--accent); }
+.cz-trail .k-voice { --c: var(--off); }
+.cz-trail .k-photo_verified { --c: var(--ok); }
+.cz-trail .k-merged { --c: var(--ok); }
+.cz-trail .k-category, .cz-trail .k-routed { --c: var(--a, var(--ring)); }
+.cz-trail .k-params { --c: var(--accent2); }
+.cz-trail .k-assigned { --c: var(--off); }
+.cz-trail-empty { font: 600 14px/1.45 var(--font-text); color: var(--muted); max-width: 30ch; }
+
+/* ---- Chapter 3's phone at phone size: the status card over the chat's button, the sheet with a map strip ---- */
+.cz-status {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 18px; text-align: left; cursor: pointer;
+  color: var(--fg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), var(--shadow-bar); font: inherit;
+}
+.cz-status b { display: block; font: 800 16px/1.25 var(--font-display); }
+.cz-status span span { display: block; font-size: 13px; color: var(--muted); }
+.cz-status .cz-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; color: var(--accent-ink); background: var(--accent); }
+.cz-sheet-map { position: relative; flex: none; height: 30svh; min-height: 170px; border-bottom: 1px solid var(--line); background: var(--map-land); }
+.cz-sheet-map .cz-map-head { left: 10px; top: 54px; right: 10px; }
+.cz-sheet-map .lm-callout { display: none; }
+
+/* ---- Chapter 4's phone: the city's side, as the reports arrive ---- */
+.cz-feed-screen { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--chat-bg); }
+.cz-feed-head { display: flex; align-items: center; gap: 10px; padding: 16px 14px 10px; border-bottom: 1px solid var(--line); }
+.cz-feed-head b { display: block; font: 800 16px/1.2 var(--font-display); }
+.cz-feed-head span span { display: block; font-size: 12px; color: var(--muted); }
+.cz-tabs { display: flex; gap: 4px; padding: 8px 10px 0; }
+.cz-tabs button {
+  flex: 1; min-height: 34px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer;
+  font: 800 12.5px/1 var(--font-text); box-shadow: inset 0 0 0 1px var(--line);
+}
+.cz-tabs button[aria-selected='true'] { color: var(--accent-ink); background: var(--accent); box-shadow: none; }
+.cz-feed { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 10px 16px; display: grid; gap: 10px; align-content: start; scroll-behavior: smooth; }
+.cz-sec { display: grid; gap: 6px; animation: cz-in 460ms var(--motion-ease) both; }
+.cz-sec-h { display: flex; align-items: center; gap: 8px; margin: 4px 2px 0; font: 800 11px/1.2 var(--font-text); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.cz-sec-h::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.cz-inbound { display: grid; gap: 4px; max-width: 92%; padding: 8px 11px 9px; border-radius: 16px; border-bottom-left-radius: 5px; background: var(--bubble-saathi); box-shadow: inset 0 0 0 1px var(--line); }
+.cz-inbound p { margin: 0; font: 500 14px/1.45 var(--font-text); }
+.cz-inbound .cz-meta { display: flex; align-items: center; gap: 6px; font: 700 11px/1.2 var(--font-text); color: var(--muted); }
+.cz-inbound .cz-meta .fd-tag { font-size: 10.5px; }
+.cz-play { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 0; cursor: pointer; color: var(--off-ink); background: var(--off); }
+.cz-notes { display: grid; gap: 4px; }
+.cz-note { display: flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 12px; font: 600 12px/1.35 var(--font-text); color: var(--muted); background: color-mix(in srgb, var(--fg) 4%, transparent); min-width: 0; }
+.cz-note span.t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); }
+.cz-note .st { flex: none; font-weight: 800; }
+.cz-note .st.ok { color: var(--ok); }
+.cz-note .st.bad { color: var(--danger); }
+.cz-wait { font: 600 13px/1.4 var(--font-text); color: var(--muted); padding: 4px 2px; }
+.cz-conv { min-height: 360px; display: grid; }
+
+/* The agents' priority list */
+.cz-prio { display: grid; gap: 6px; padding: 10px 11px; border-radius: 16px; background: color-mix(in srgb, var(--surface) 92%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.cz-prio-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; }
+.cz-prio-h b { font: 800 13px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent2); }
+.cz-prio-h span { font: 700 11px/1.3 var(--font-text); color: var(--muted); }
+.cz-prio ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.cz-prio li {
+  --a: var(--ring); display: grid; grid-template-columns: 20px 26px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 50%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  animation: cz-in 420ms calc(var(--i) * 140ms + 100ms) var(--motion-ease) both;
+}
+.cz-prio li.urgent { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--kind-safety) 65%, transparent); }
+.cz-prio li.ours { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 65%, transparent); }
+.cz-prio .n { font: 900 14px/1 var(--font-display); color: var(--muted); text-align: center; }
+.cz-prio .ag { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--bg); background: var(--a); }
+.cz-prio .w { display: grid; min-width: 0; }
+.cz-prio .w b { font: 800 13px/1.25 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cz-prio .w small { font: 600 11px/1.3 var(--font-text); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cz-prio .u { font: 800 10.5px/1 var(--font-text); text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 7px; border-radius: 999px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-strong); white-space: nowrap; }
+.cz-prio li.urgent .u { color: var(--bg); background: var(--kind-safety); box-shadow: none; }
+
+/* ---- Motion ---- */
+@keyframes cz-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes cz-step { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes cz-point { 0% { opacity: 0; transform: translateX(-6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateX(6px); } }
+@keyframes cz-live { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes lm-drop { 0% { opacity: 0; transform: translateY(-26px); } 70% { opacity: 1; } 100% { transform: none; } }
+@keyframes lm-photo { from { transform: scale(0.7); border-radius: 50%; } to { transform: none; } }
+@keyframes lm-halo { 0% { transform: scale(0.9); opacity: 0.8; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes lm-pop { from { opacity: 0; transform: translateY(5px) scale(0.8); } to { opacity: 1; transform: none; } }
+@keyframes lm-attach { from { opacity: 0; transform: translate(8px, -8px) scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes lm-tag { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes lm-join { 0% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(0, 0) scale(0.5); } }
+
+/* ---- Sizes ---- */
+@media (max-width: 1180px) {
+  .s-ch-3 .s-grid, .s-ch-4 .s-grid { grid-template-columns: minmax(0, 1fr); }
+  .s-ch-3 .s-copy, .s-ch-4 .s-copy { position: static; }
+  .cz-trail { max-width: none; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .cz-trail li::after { display: none; }
+}
+@media (max-width: 767px) {
+  .cz-stage { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .cz-mapbox { height: 52svh; min-height: 320px; border-radius: 22px; order: -1; }
+  .cz-phone .phone { height: min(700px, calc(100svh - 120px)); min-height: 0; }
+  .cz-trail { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .cz-trail li { padding: 6px 12px 6px 6px; }
+  .cz-trail b { font-size: 14px; }
+  .lm-callout { left: 50%; top: auto; bottom: calc(100% + 24px); transform: translateX(-50%); }
+  .lm-callout::before { display: none; }
+  .lm-pin.mine.photo .lm-dot { width: 54px; height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lm-pin.mine, .lm-pin.mine.photo .lm-dot, .lm-count, .lm-voice, .lm-ok, .lm-tag, .lm-callout, .cz-trail li, .cz-sec, .cz-prio li { animation: none !important; }
+  .lm-ring, .lm-join, .cz-trail li.now::after, .cz-map-chip .live { animation: none !important; opacity: 0; }
+}
+
+/* Small pieces */
+.cz-inbound .fd-tag, .cz-meta .fd-tag { padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ring) 18%, transparent); color: var(--fg); font-weight: 700; }
+.cz-open-conv { justify-self: start; min-height: 40px; font-size: 14px; }
+.lm-pin.k-place.mine .lm-dot { background: color-mix(in srgb, var(--kind-place) 22%, var(--bg)); color: var(--kind-place); border: 2.5px dashed var(--kind-place); }
+@media (max-width: 767px) {
+  .cz-phone .phone { padding: 6px; border-radius: 30px; border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); background: var(--bezel); }
+  .cz-phone .phone-screen { border-radius: 24px; }
+}

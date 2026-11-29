@@ -10,7 +10,7 @@ import '../components/story/story.css'
 import type {
   ChatMessage, DecideResponse, ForecastResponse, MissionDetail, OpsStateResponse, PublicPin, TurnEvent,
 } from '../../shared/types'
-import { MISSION_EVENT, ROOM_RE, STORY_PLACE_ID } from '../../shared/types'
+import { MISSION_EVENT, ROOM_RE, STORY_PLACE_ID, STORY_PLACE_LABEL } from '../../shared/types'
 import { decide, getForecast, getThread, type Source, type TurnInput } from '../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import type { Sample } from '../lib/ops'
@@ -29,11 +29,19 @@ import { PanelBoundary } from '../components/story/PanelBoundary'
 import { Icon } from '../components/bits'
 import type { Step4 } from '../components/tour/Ops'
 import type { CityView } from '../components/story/CityPanel'
+// B9 (CITIZEN): chapters 3 and 4 mirror the chat's motion cards on the live map and in the steps beside the phone.
+import type { MotionCard } from '../../shared/types'
+import { emitCardActivity, latestTurn, storedTurnCards, type TurnCards } from '../components/story/citizen/mirror'
+import type { TogetherTab } from '../components/story/TogetherPanel'
+import type { DarkRun } from '../components/story/citizen/together'
 
 const ReportPanel = lazy(() => import('../components/story/ReportPanel'))
 const TogetherPanel = lazy(() => import('../components/story/TogetherPanel'))
 const CityPanel = lazy(() => import('../components/story/CityPanel'))
 const LearnPanel = lazy(() => import('../components/story/LearnPanel'))
+const StepTrail = lazy(() => import('../components/story/citizen/StepTrail'))
+/** B9, chapter 4: the dark-lane report's sender, loaded only when it runs. */
+const togetherLib = () => import('../components/story/citizen/together')
 const Qr = lazy(() => import('../components/Qr').then((m) => ({ default: m.Qr })))
 /** City Ops' client (and its agents file) loads only when the story first talks to City Ops, not with chapter 1. */
 const opsLib = () => import('../lib/ops')
@@ -195,8 +203,17 @@ export default function StoryPage() {
   const [ask, setAsk] = useState<{ text: string; n: number; photoSample?: boolean }>()
   const [chatOpen, setChatOpen] = useState(false)
   const [pathLive, setPathLive] = useState<PathLive>()
-  // Chapter 4's issue page, open on a pin.
+  // Chapter 4's issue page, open on a pin (B9: the conversation the phone shows).
   const [issueOpen, setIssueOpen] = useState<string | null>(null)
+  // B9: every turn's motion cards (the chat's; saved with it), mirrored on chapter 3's map and in its steps.
+  const [turnCards, setTurnCards] = useState<TurnCards>(() => storedTurnCards(room, user))
+  useEffect(() => { if (gen > 0) setTurnCards(storedTurnCards(room, user)) }, [gen, room, user])
+  const onCards = useCallback((turn: string, cards: MotionCard[]) => {
+    setTurnCards((t) => ({ ...t, [turn]: cards }))
+    emitCardActivity(cards)
+  }, [])
+  // B9, chapter 4: the phone's tab (the city's side as reports arrive, or the issue's conversation).
+  const [tab4, setTab4] = useState<TogetherTab>('reports')
   const reportPath: PathLive | undefined = pathLive ?? (st.report ? {
     steps: (st.report.steps ?? []).map((s) => ({ step: s.step, ms: s.ms })), pinned: true, voice: Boolean(st.report.steps?.some((s) => s.step === 'transcribe')),
     photo: st.report.photo?.matches as PathLive['photo'], pinMs: st.report.to_pin_ms,
@@ -407,6 +424,38 @@ export default function StoryPage() {
     return ok && alive(id)
   }
 
+  /** B9, chapter 4: the dark-lane report, from a simulated neighbour, through the real pipeline. */
+  const darkBusy = useRef(false)
+  const darkDone = () => stRef.current.dark?.status === 'done'
+  const ensureDark = async (id: number): Promise<boolean> => {
+    if (darkDone()) return true
+    if (darkBusy.current) { await waitFor(() => !darkBusy.current || !alive(id), 60_000); return darkDone() }
+    darkBusy.current = true
+    note(4, undefined)
+    try {
+      const { runDarkLane } = await togetherLib()
+      const r = await runDarkLane(room, (d: DarkRun) => setSt((s) => ({ ...s, dark: d })), () => alive(id))
+      if (r.status !== 'done' && alive(id)) note(4, { tone: 'error', text: `The dark-lane report did not go through${r.error ? `: ${r.error}` : ''}. Try again.` })
+      return r.status === 'done' && alive(id)
+    } catch (e) {
+      note(4, { tone: 'error', text: `The dark-lane report did not go through: ${errText(e)}` })
+      return false
+    } finally { darkBusy.current = false }
+  }
+  /** B9, chapter 4 in order: the others join (Watch), the dark lane is sorted and routed, then the conversation. */
+  const ensureTogether = async (id: number): Promise<boolean> => {
+    if (!(await ensureWatch(id))) return false
+    setTab4('reports')
+    await sleep(900)
+    if (!(await ensureDark(id))) return false
+    await sleep(5200)
+    if (!alive(id)) return false
+    if (stRef.current.report) setIssueOpen(stRef.current.report.pin.id)
+    setTab4('conversation')
+    await sleep(1200)
+    return alive(id)
+  }
+
   /** Approve Sanitation's proposal with the one edit (send 3), by tap: code only, no AI. */
   const approveByTap = async (): Promise<boolean> => {
     const s = await refreshOps()
@@ -512,7 +561,7 @@ export default function StoryPage() {
     return alive(id)
   }
 
-  const RUN: Record<number, (id: number) => Promise<boolean>> = { 3: ensureReport, 4: ensureWatch, 5: ensureCityActs, 6: ensureLearn }
+  const RUN: Record<number, (id: number) => Promise<boolean>> = { 3: ensureReport, 4: ensureTogether, 5: ensureCityActs, 6: ensureLearn }
   const runChapter = async (n: number) => {
     if (running !== null) return
     unlockAudio()
@@ -636,6 +685,30 @@ export default function StoryPage() {
     tasks: decidedN ? 'done' : fc ? 'now' : 'todo',
   }
 
+  // ---- B9 (CITIZEN): what chapters 3 and 4 show ----
+  const myPhotoUrl = st.report?.photo?.public && st.report.report_id
+    ? `/api/issue/photo?room=${encodeURIComponent(room)}&id=${encodeURIComponent(st.report.report_id)}` : undefined
+  const trail4: MotionCard[] = useMemo(() => {
+    const out: MotionCard[] = []
+    const landed = st.watch?.notes.filter(noteLanded).length ?? 0
+    if (ourPin && (landed > 0 || ourPin.count > 1)) {
+      out.push({ id: 'together:merged', kind: 'merged', at: '', title: `Joined: ${ourPin.count} reports`, detail: `${ourPin.reporters ?? ourPin.count} people on one pin`, tone: 'ok', count: ourPin.count })
+    }
+    const d = st.dark?.cards ?? []
+    for (const k of ['understood', 'category', 'params', 'routed'] as const) {
+      const c = d.find((x) => x.kind === k)
+      if (c) out.push(k === 'params' ? { ...c, title: 'The parameter card', detail: 'what the model learns from' } : k === 'category' ? { ...c, detail: 'primary agent first' } : c)
+    }
+    return out
+  }, [ourPin, st.watch, st.dark])
+  const tail4 = useMemo(() => {
+    const t: { id: string; kind: 'assigned' | 'pin'; text: string; sub?: string }[] = []
+    if (st.dark?.status === 'done') t.push({ id: 'tail-queue', kind: 'assigned', text: 'Into the agents’ queue', sub: 'urgency, then people, then age' })
+    if (tab4 === 'conversation' && ourPin) t.push({ id: 'tail-conv', kind: 'pin', text: 'The issue’s conversation', sub: 'owned by one agent, for the city' })
+    return t
+  }, [st.dark?.status, tab4, ourPin])
+  const together4Done = watchDone(st.watch) && st.dark?.status === 'done'
+
   // ---- The chapters ----
   const doBtn = (n: number, label = 'Do it for me') => (
     <button type="button" className={`btn primary s-do-btn${running === n ? ' running' : ''}`} onClick={() => void runChapter(n)} disabled={running !== null || setup === 'busy'}>
@@ -712,31 +785,44 @@ export default function StoryPage() {
           panel={<ExplorePanel phone={phone} live={sceneOn} onMission={onMission} />} />
 
         {/* ---- 3 Report ---- */}
-        <Chapter n={3} graphic={<ReportPath live={reportPath} />} note={noteLine(3)}
+        {/* B9 (CITIZEN): no step flow. The phone and the live map that mirrors it; the steps appear beside the phone. */}
+        <Chapter n={3} note={noteLine(3)}
+          graphic={near.has(3) ? (
+            <Suspense fallback={null}>
+              <StepTrail cards={latestTurn(turnCards)} keep={['voice', 'understood', 'placed', 'pin', 'merged', 'photo_verified', 'routed']}
+                lead={[{ id: 'lead-placed', kind: 'placed', text: `Placed: ${STORY_PLACE_LABEL}`, sub: 'the place is set from the mission' }]}
+                label="What happens to your report, step by step" />
+            </Suspense>
+          ) : null}
           actions={<>{doBtn(3)}{phone && <button type="button" className="btn ghost" onClick={() => { mount(3); setChatOpen(true) }}><Icon name="mic" size={17} />Open the chat</button>}</>}
           panel={
-            <>
-              {phone && <ReportStatus pin={ourPin} photo={st.report?.photo} onOpen={() => { mount(3); setChatOpen(true) }} />}
-              {(near.has(3) || chatOpen) && setup !== 'busy' ? (
-                <PanelBoundary name="report"><Suspense fallback={phone ? null : wait('tall')}>
-                  <ReportPanel room={room} user={user} chatKey={`${room}:${user}:${gen}:${chatGen}`} ask={ask} send={sendTurn}
-                    onTurnEvent={onTurnEvent} onPinLink={() => { setChatOpen(false); go(4) }} sheet={phone} open={chatOpen} onClose={() => setChatOpen(false)} />
-                </Suspense></PanelBoundary>
-              ) : !phone && wait('tall')}
-            </>
+            (near.has(3) || chatOpen) && setup !== 'busy' ? (
+              <PanelBoundary name="report"><Suspense fallback={phone ? null : wait('tall')}>
+                <ReportPanel room={room} user={user} chatKey={`${room}:${user}:${gen}:${chatGen}`} ask={ask} send={sendTurn}
+                  onTurnEvent={onTurnEvent} onPinLink={() => { setChatOpen(false); go(4) }} onCards={onCards} turns={turnCards}
+                  pins={mapPins} ourPin={ourPin} photoUrl={myPhotoUrl}
+                  sheet={phone} open={chatOpen} onOpen={() => { mount(3); setChatOpen(true) }} onClose={() => setChatOpen(false)} />
+              </Suspense></PanelBoundary>
+            ) : wait('tall')
           } />
 
         {/* ---- 4 Together ---- */}
-        <Chapter n={4} graphic={<FourToOne count={watchCount} verified={ourPin?.verified} />} note={noteLine(4)}
-          actions={locked(4) ? doBtn(4) : (
-            <button type="button" className={`btn primary s-do-btn${watchDone(st.watch) ? ' done' : ''}`} onClick={() => void runChapter(4)} disabled={running !== null || watchDone(st.watch)}>
-              <G name={watchDone(st.watch) ? 'check' : 'people'} size={18} />
-              {watchDone(st.watch) ? 'Three more reported it' : running === 4 ? 'Watching…' : st.watch?.notes.some(noteLanded) ? 'Send the rest' : 'Watch'}
-            </button>
-          )}
+        {/* B9 (CITIZEN): the same phone and live map, no flow diagram: the others join, the dark lane is sorted into two
+            agents (primary first, Sonnet 5.5 named), the parameter card, routing, the priority list, the conversation. */}
+        <Chapter n={4} note={noteLine(4)}
+          graphic={near.has(4) && reported ? (
+            <Suspense fallback={null}>
+              <StepTrail cards={trail4} keep={['merged', 'understood', 'category', 'params', 'routed', 'assigned']} tail={tail4}
+                label="From your report to the city's agents, step by step" />
+            </Suspense>
+          ) : null}
+          actions={locked(4) ? doBtn(4) : together4Done ? (
+            <button type="button" className="btn primary s-do-btn done" disabled><G name="check" size={18} />Sorted, routed, in its conversation</button>
+          ) : doBtn(4)}
           panel={locked(4) ? lockCard() : near.has(4) ? (
             <PanelBoundary name="together"><Suspense fallback={wait('map')}>
-              <TogetherPanel room={room} pins={mapPins} ourPin={ourPin} notes={st.watch?.notes} issueOpen={issueOpen} onIssue={setIssueOpen} />
+              <TogetherPanel room={room} user={user} pins={mapPins} ourPin={ourPin} notes={st.watch?.notes} dark={st.dark}
+                convPin={issueOpen} onConv={setIssueOpen} tab={tab4} onTab={setTab4} photoUrl={myPhotoUrl} />
             </Suspense></PanelBoundary>
           ) : wait('map')} />
 

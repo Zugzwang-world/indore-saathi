@@ -1,117 +1,164 @@
-// Chapter 4's live panel: the room's map with your pin (tap it: the issue page opens in the panel), Watch's three notes
-// as they join it and the live counts by category. Loads MapLibre only when near.
-import { useMemo, useRef, useState } from 'react'
-import '../tour/tour.css'
-import type { Category, PublicPin } from '../../../shared/types'
-import { CATEGORIES, categoryOf } from '../../../shared/types'
+// Chapter 4's live panel (B9, CITIZEN): from your report to the city's data and agents, on the same phone and live
+// map, no flow diagrams. In order: the others join (the merge as one step on the map: each report flies into your pin
+// and the count rises); the dark-lane report arrives (a simulated neighbour's synthetic voice note) and Sonnet 5.5
+// sorts it into two tags, the primary agent first, named honestly with its effort; the parameter card (what a report
+// becomes, the fields chapter 6's model learns from); routing to its agents; the agents' priority list (urgency,
+// people, age, as the officials' queue orders it); and the issue's conversation, owned by one agent on the
+// corporation's side, which locks once the pin is fixed. The phone shows the city's side as it happens; the map mirrors
+// it. Loads MapLibre only when near.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import '../../pages/chat.css'
+import './citizen/citizen.css'
+import type { MotionCard, PublicPin } from '../../../shared/types'
+import { byLine, LANG_WORD } from '../../lib/cards'
 import { enqueue, stopAll, unlockAudio } from '../../lib/audio'
 import type { WatchRun } from '../../lib/story'
-import { IssueSheet } from '../issue/IssueSheet'
-import { MergeCount } from '../tour/Merge'
-import { Icon } from '../bits'
-import StoryMap from './StoryMap'
+import { Mark } from '../bits'
+import { CardStack, MotionCardView } from '../cards'
+import { IssueChat } from '../issue/IssueChat'
 import { G } from './glyphs'
+import { DARK_LANE } from './citizen/darklane'
+import LiveMap from './citizen/LiveMap'
+import { PriorityList } from './citizen/PriorityList'
+import { toLivePins } from './citizen/pins'
+import type { DarkRun } from './citizen/together'
 
-const LANG_NAME = { hi: 'Hindi', en: 'English', hinglish: 'Hinglish' } as const
-const CAT_NAME: Record<Category, string> = {
-  garbage: 'Garbage', safety: 'Safety', traffic: 'Traffic', water: 'Water', road: 'Roads', crowd: 'Crowds', event: 'Events', place: 'Places', other: 'Other',
-}
-const MAIN: Category[] = ['garbage', 'safety', 'traffic', 'water', 'road']
-const CAT_KIND: Record<Category, string> = {
-  garbage: 'garbage', safety: 'safety', traffic: 'road', water: 'water', road: 'road', crowd: 'crowd', event: 'event', place: 'place', other: 'other',
-}
+export type TogetherTab = 'reports' | 'conversation'
 
-export default function TogetherPanel({ room, pins, ourPin, notes, issueOpen, onIssue }: {
+export interface TogetherPanelProps {
   room: string
+  user: string
   pins: PublicPin[]
   ourPin?: PublicPin
   notes?: WatchRun[]
-  issueOpen: string | null
-  onIssue: (id: string | null) => void
-}) {
-  // The issue page opens under the map; it scrolls into view the first time each pin's page opens.
-  const seen = useRef(new Set<string>())
-  const counts = useMemo(() => {
-    const by = new Map<Category, { pins: number; live: number }>()
-    for (const p of pins) {
-      if (p.status === 'closed') continue
-      const c = p.category ?? categoryOf(p.kind)
-      const cur = by.get(c) ?? { pins: 0, live: 0 }
-      cur.pins++
-      if (!p.simulated) cur.live++
-      by.set(c, cur)
-    }
-    // The main categories always show, at zero too, so traffic reads as its own category; the rest when present.
-    return CATEGORIES.filter((c) => MAIN.includes(c) || by.has(c)).map((c) => ({ c, ...(by.get(c) ?? { pins: 0, live: 0 }) }))
-  }, [pins])
-
-  return (
-    <div className="s-together">
-      <div className="s-mapbox">
-        <StoryMap pins={pins} focusId={ourPin?.id} onSelect={(id) => onIssue(id)} label="The sandbox map around Rajwada. Tap a pin to open its issue page." />
-        {ourPin && (
-          <button type="button" className="s-map-chip" onClick={() => onIssue(ourPin.id)}>
-            <span className={`dot${ourPin.verified ? ' ok' : ''}`} aria-hidden="true" />
-            {ourPin.count} {ourPin.count === 1 ? 'report' : 'reports'}, {ourPin.verified ? 'verified' : 'unconfirmed'}: open the issue
-          </button>
-        )}
-      </div>
-      {issueOpen && (
-        <div className="s-issue" ref={(el) => { if (el && !seen.current.has(issueOpen)) { seen.current.add(issueOpen); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) } }}>
-          <IssueSheet room={room} pinId={issueOpen} onClose={() => onIssue(null)} inline />
-        </div>
-      )}
-      <div className="s-together-side">
-        <div className="s-together-col">
-          <MergeCount count={ourPin?.count ?? 0} started={Boolean(ourPin)} />
-          {notes && notes.length > 0 && <WatchFeed notes={notes} />}
-        </div>
-        <div className="s-together-col">
-          <section className="s-counts" aria-label="Open pins on this map by category">
-            <h3>Open pins by category</h3>
-            <ul>
-              {counts.map(({ c, pins: n, live }) => (
-                <li key={c} style={{ ['--k' as string]: `var(--kind-${CAT_KIND[c]})` }} className={c === 'garbage' ? 'ours' : n === 0 ? 'zero' : undefined}>
-                  <span className="sc-name">{CAT_NAME[c]}</span><b>{n}</b>{live > 0 && <span className="sc-live">{live} live</span>}
-                </li>
-              ))}
-            </ul>
-            <p className="honest-tag">Simulated background included</p>
-          </section>
-        </div>
-      </div>
-    </div>
-  )
+  dark?: DarkRun
+  /** The conversation open on the phone (your pin by default; a pin tapped on the map). */
+  convPin: string | null
+  onConv: (id: string | null) => void
+  tab: TogetherTab
+  onTab: (t: TogetherTab) => void
+  /** A small callout by your pin (the measured times), from chapter 3. */
+  photoUrl?: string
 }
 
-function WatchFeed({ notes }: { notes: WatchRun[] }) {
+export default function TogetherPanel({ room, user, pins, ourPin, notes, dark, convPin, onConv, tab, onTab, photoUrl }: TogetherPanelProps) {
+  const darkPin = dark?.pin ? (pins.find((p) => p.id === dark.pin!.id) ?? dark.pin) : undefined
+  const darkTags = dark?.params?.categories ?? dark?.cards.find((c) => c.kind === 'routed')?.agents
+  const live = useMemo(() => toLivePins(pins, ourPin, undefined, {
+    photoUrl,
+    focus: darkPin ? [{ pin: darkPin, tags: darkTags, urgent: dark?.params?.urgency === 'high' }] : [],
+  }), [pins, ourPin, darkPin, darkTags, dark?.params?.urgency, photoUrl])
+
+  // The merge as one card: your pin's count of reports and people, as the notes join.
+  const landed = (notes ?? []).filter((n) => n.status === 'pinned' || n.status === 'done').length
+  const merged: MotionCard | undefined = ourPin && (landed > 0 || ourPin.count > 1) ? {
+    id: 'together:merged', kind: 'merged', at: '', title: `Joined: ${ourPin.count} reports`,
+    detail: `${ourPin.reporters ?? ourPin.count} people on one pin · ${ourPin.verified ? 'verified' : 'unconfirmed'}`, tone: 'ok', count: ourPin.count, people: ourPin.reporters, pin_id: ourPin.id,
+  } : undefined
+  const understood = dark?.cards.find((c) => c.kind === 'understood')
+  const darkCards = (dark?.cards ?? []).filter((c) => c.kind !== 'voice' && c.kind !== 'placed' && c.kind !== 'pin' && c.kind !== 'understood')
+
+  // The feed follows the newest moment.
+  const feedRef = useRef<HTMLDivElement>(null)
+  const sig = `${landed}:${dark?.cards.length ?? 0}:${dark?.status ?? ''}`
+  useEffect(() => {
+    const el = feedRef.current
+    if (el && tab === 'reports') el.scrollTo({ top: el.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [sig, tab])
+
+  const conv = convPin ?? ourPin?.id ?? null
   const [playing, setPlaying] = useState<string | null>(null)
-  const play = (n: WatchRun) => {
-    if (!n.audio) return
+  const play = (id: string, src?: string) => {
+    if (!src) return
     unlockAudio()
     stopAll()
-    enqueue(n.audio, { onStart: () => setPlaying(n.id), onEnd: () => setPlaying((p) => (p === n.id ? null : p)) })
+    enqueue(src, { onStart: () => setPlaying(id), onEnd: () => setPlaying((p) => (p === id ? null : p)) })
   }
+
+  const phoneScreen = (
+    <div className="cz-feed-screen">
+      <header className="cz-feed-head">
+        <Mark size={36} />
+        <span><b>Rajwada tonight</b><span>The city’s side, as reports arrive</span></span>
+      </header>
+      <div className="cz-tabs" role="tablist" aria-label="What the phone shows">
+        <button type="button" role="tab" aria-selected={tab === 'reports'} onClick={() => onTab('reports')}>Reports</button>
+        <button type="button" role="tab" aria-selected={tab === 'conversation'} onClick={() => onTab('conversation')} disabled={!conv}>Conversation</button>
+      </div>
+      {tab === 'reports' || !conv ? (
+        <div className="cz-feed" ref={feedRef}>
+          {!ourPin && <p className="cz-wait">Your report comes first, in chapter 3.</p>}
+          {ourPin && !merged && !(notes?.length) && <p className="cz-wait">Three neighbours are about to report the same bins.</p>}
+
+          {(merged || (notes && notes.length > 0)) && (
+            <div className="cz-sec">
+              <p className="cz-sec-h">The others join</p>
+              {notes && notes.length > 0 && (
+                <div className="cz-notes">
+                  {notes.map((n) => (
+                    <span key={n.id} className="cz-note">
+                      {n.audio && <button type="button" className="cz-play" onClick={() => play(n.id, n.audio)} aria-label={`Hear the ${LANG_WORD[n.lang]} note`}><G name={playing === n.id ? 'sound' : 'play'} size={12} /></button>}
+                      <span className="t" lang={n.lang === 'hi' ? 'hi' : undefined}>{n.text}</span>
+                      <span className={`st${n.status === 'pinned' || n.status === 'done' ? ' ok' : n.status === 'error' ? ' bad' : ''}`}>
+                        {n.status === 'error' ? 'Not sent' : n.status === 'pinned' || n.status === 'done' ? (n.merged ? 'joined' : 'pinned') : n.status === 'sending' ? 'sorting…' : 'waiting'}
+                      </span>
+                    </span>
+                  ))}
+                  <span className="honest-tag">synthetic voices, three simulated neighbours</span>
+                </div>
+              )}
+              {merged && <MotionCardView card={merged} />}
+            </div>
+          )}
+
+          {dark && (
+            <div className="cz-sec">
+              <p className="cz-sec-h">A new report</p>
+              <div className="cz-inbound">
+                <span className="cz-meta">
+                  {DARK_LANE.audio && <button type="button" className="cz-play" onClick={() => play('dark', DARK_LANE.audio)} aria-label="Hear the dark-lane note"><G name={playing === 'dark' ? 'sound' : 'play'} size={12} /></button>}
+                  <span className="fd-tag">synthetic voice</span>a simulated neighbour
+                </span>
+                <p>{DARK_LANE.text}</p>
+              </div>
+              {understood ? (
+                <MotionCardView card={{ ...understood, detail: understood.model ? `Understood by ${byLine(understood.model, understood.effort)}` : understood.detail }} />
+              ) : dark.status === 'sending' ? <p className="cz-wait">Sorting it…</p> : null}
+              <CardStack cards={darkCards} size="md" label="What the dark-lane report became" />
+              {dark.status === 'error' && <p className="cz-wait">{dark.error ?? 'It did not go through.'} Try again.</p>}
+            </div>
+          )}
+
+          {(dark?.status === 'done' || (ourPin && landed >= 3)) && (
+            <div className="cz-sec">
+              <p className="cz-sec-h">The agents’ priority list</p>
+              <PriorityList room={room} ours={ourPin?.id} dark={darkPin?.id} bump={`${ourPin?.count ?? 0}:${darkPin?.id ?? ''}`} />
+              {conv && <button type="button" className="btn ghost cz-open-conv" onClick={() => onTab('conversation')}>Open the issue’s conversation</button>}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="cz-conv">
+          <IssueChat room={room} pinId={conv} phone user={user} />
+        </div>
+      )}
+    </div>
+  )
+
   return (
-    <ol className="feed s-feed" aria-label="Three more reports about the same bins">
-      {notes.map((n) => (
-        <li key={n.id} className={n.status === 'error' ? 'error' : undefined}>
-          <span className="fd-meta">
-            <span className="fd-tag">synthetic voice</span>{LANG_NAME[n.lang]}
-            {n.audio && (
-              <button type="button" className="s-feed-play" onClick={() => play(n)} aria-label={`Hear the ${LANG_NAME[n.lang]} note`}>
-                <G name={playing === n.id ? 'sound' : 'play'} size={14} />
-              </button>
-            )}
-          </span>
-          <span className="fd-text" lang={n.lang === 'hi' ? 'hi' : undefined}>{n.text}</span>
-          <span className={`fd-state${n.status === 'pinned' || n.status === 'done' ? ' ok' : n.status === 'error' ? ' bad' : ''}`}>
-            {n.status === 'error' ? n.error ?? 'Not sent'
-              : n.status === 'pinned' || n.status === 'done' ? <><Icon name="check" size={15} />{n.count ? (n.merged ? `Joined, now ${n.count}` : `New pin, ${n.count}`) : 'Sent'}</>
-                : n.status === 'sending' ? <><span className="dots" aria-hidden="true"><i /><i /><i /></span>Sorting</> : 'Waiting'}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <div className="cz-stage">
+      <div className="s-phone cz-phone">
+        <div className="phone"><div className="phone-screen">{phoneScreen}</div></div>
+      </div>
+      <div className="cz-mapbox">
+        <LiveMap pins={live} focusId={darkPin?.id ?? ourPin?.id ?? null} onSelect={(id) => { if (id !== 'ghost-spot') { onConv(id); onTab('conversation') } }}
+          label="The live map around Rajwada: your pin, the reports joining it, and the dark lane with its two agents. Tap a pin to open its conversation." />
+        <div className="cz-map-head">
+          <span className="cz-map-chip"><span className="live" aria-hidden="true" />Live map{ourPin ? `: your pin, ${ourPin.count} ${ourPin.count === 1 ? 'report' : 'reports'}` : ''}</span>
+          {darkPin && darkTags && darkTags.length > 1 && <span className="cz-map-chip quiet">The dark lane: {darkTags.length} agents</span>}
+        </div>
+        <div className="cz-map-foot"><span className="honest-tag">Simulated background pins</span></div>
+      </div>
+    </div>
   )
 }

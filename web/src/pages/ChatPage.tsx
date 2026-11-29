@@ -331,7 +331,8 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     return ask > citizen
   }, [items])
 
-  const hasCitizen = items.some((it) => it.t === 'msg' && it.from === 'citizen' && !it.asked)
+  // B9: a report on the map also puts the suggested lines away (the story's "Do it for me" sends an asked line).
+  const hasCitizen = items.some((it) => (it.t === 'msg' && it.from === 'citizen' && !it.asked) || (it.t === 'cards' && it.cards.some((c) => c.kind === 'pin')))
 
   const runTurn = useCallback(async (input: { via: 'voice' | 'text' | 'location' | 'photo'; text?: string; audio?: Blob; audioName?: string; seconds?: number; loc?: Loc; asked?: boolean; photo?: StagedPhoto | null }) => {
     if (busyRef.current) return
