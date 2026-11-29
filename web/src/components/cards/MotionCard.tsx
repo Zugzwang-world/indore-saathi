@@ -164,7 +164,7 @@ export function MotionCardView({ card: c, size = 'md', compactParams, onOpen }: 
       )}
     </>
   )
-  const extra = c.kind === 'category' && c.agents?.length
+  const extra = c.kind === 'category' && c.agents && c.agents.length > 1
     ? <AgentTags agents={c.agents} size={size === 'lg' ? 'lg' : 'md'} lead="primary" />
     : c.kind === 'routed' && c.agents?.length
       ? <RouteFlow agents={c.agents} />

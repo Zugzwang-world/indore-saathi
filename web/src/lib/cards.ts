@@ -130,7 +130,7 @@ export function cardsFromTurn(e: TurnEvent, ctx: TurnCtx): MotionCard[] {
 export function cardsFromParams(p: ReportParams, turn = p.report_id): MotionCard[] {
   const [lead, ...rest] = p.categories
   return [
-    card(`${turn}:category`, 'category', rest.length ? `${agentWord(lead)} + ${rest.map((a) => agentWord(a)).join(' + ')}` : agentWord(lead), {
+    card(`${turn}:category`, 'category', rest.length ? `${agentWord(lead)} + ${rest.map((a) => agentWord(a)).join(' + ')}` : `Category: ${agentWord(lead)}`, {
       agents: p.categories, pin_id: p.pin_id, tone: p.urgency === 'high' ? 'urgent' : 'info',
       ...(p.understood_by ? { model: p.understood_by.model, effort: p.understood_by.effort } : {}),
     }),
