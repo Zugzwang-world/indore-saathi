@@ -1,0 +1,302 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb3d02",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "s2",
+ "started": "2026-11-29T13:53:49.108Z",
+ "checks": [
+  {
+   "line": "S2",
+   "id": "nothing of 3D at first open (before scrolling)",
+   "status": "pass",
+   "detail": "17 requests, no circle/glb/loop"
+  },
+  {
+   "line": "S2",
+   "id": "chapter 2 loads the Rajwada circle only as it nears (not at first open)",
+   "status": "pass",
+   "detail": "circle-*.js absent while chapter 2's top was at 56% of the screen height, requested once it reached 44%; steps: 0.89 0.78 0.67 0.56 0.44"
+  },
+  {
+   "line": "S2",
+   "id": "3D scene rendered (not the \"could not load\" fallback)",
+   "status": "pass",
+   "detail": "ready=true error=false; load 224 ms after the canvas mounted"
+  },
+  {
+   "line": "S2",
+   "id": "the auto arrives and drops the hero off (arrival mode, then the hero steps out and the scene is free)",
+   "status": "pass",
+   "detail": "modes arrival -> free; hero hidden during arrival true, visible after true; fps 60"
+  },
+  {
+   "line": "S2",
+   "id": "\"Stylised 3D, not to scale\" shown once",
+   "status": "pass",
+   "detail": "1 occurrence(s) in chapter 2's text; scene box 703x640 px"
+  },
+  {
+   "line": "S2",
+   "id": "Click to play, then W walks the hero (real key presses)",
+   "status": "pass",
+   "detail": "\"Click to play\" shown true; hero [13.4,-52] -> [11.68,-52.26] after holding W 0.9 s"
+  },
+  {
+   "line": "S2",
+   "id": "no pin, count or complaint UI in the 3D scene (walking)",
+   "status": "pass",
+   "detail": "RAJWADA, INDORE Stylised 3D, not to scale OBJECTIVE Find the yellow marker by the food stalls"
+  },
+  {
+   "line": "S2",
+   "id": "\"E: Talk\" prompt at the stall",
+   "status": "pass",
+   "detail": "near=stall; prompt \"E TALK\""
+  },
+  {
+   "line": "S2",
+   "id": "E opens the owner's talk panel: the line with voice",
+   "status": "pass",
+   "detail": "voice playing: /audio/story/owner-greet.mp3 dur 7.12; panel: VITTHAL KAKA नीम छाँव पोहा जलेबी · Neem Chhaon Poha Jalebi “Aaiye aaiye! Neem Chhaon ke thele par swagat hai. Garma garam poha aur jalebi, abhi nikli hai.” Come on over! Welcome to Neem Chhaon. Hot poha and fresh jalebi,"
+  },
+  {
+   "line": "S2",
+   "id": "talk panel: the menu with ₹ prices",
+   "status": "pass",
+   "detail": " Poha ₹30 |  Jalebi ₹40 |  Bhutte ka kees ₹60 |  Dahi bada ₹50"
+  },
+  {
+   "line": "S2",
+   "id": "talk panel: the offer (locked before any points) and \"Simulated stall and offer\"",
+   "status": "pass",
+   "detail": "LOCKED · 15 SAATHI POINTS A free hot jalebi with any plate of poha  | true | Synthetic voice (ElevenLabs premade voice Brian)"
+  },
+  {
+   "line": "S2",
+   "id": "no pin, count or complaint UI in the talk panel",
+   "status": "pass",
+   "detail": "VITTHAL KAKA नीम छाँव पोहा जलेबी · Neem Chhaon Poha Jalebi “Aaiye aaiye! Neem Chhaon ke thele par swagat hai. Garma gara"
+  },
+  {
+   "line": "S2",
+   "id": "E closes the talk panel",
+   "status": "pass",
+   "detail": "panel count 0"
+  },
+  {
+   "line": "S2",
+   "id": "Rajwada's story plays near the gate (prompt, text and voice)",
+   "status": "pass",
+   "detail": "prompt \"E HEAR RAJWADA’S STORY\"; voice /audio/story/rajwada-story-en.mp3 dur 26.72; text: RAJWADA हिन्दी Rajwada, also called the Holkar Palace, stands in Khajuri Bazaar, in the heart of Indore. Malhar Rao Holkar, who founded the Holkar dynasty, bega"
+  },
+  {
+   "line": "S2",
+   "id": "the yellow marker: title card \"MISSION: Register a complaint\"",
+   "status": "pass",
+   "detail": "MISSION REGISTER A COMPLAINT At the Rajwada food stalls START THE MISSION; scene mode mission"
+  },
+  {
+   "line": "S2",
+   "id": "no pin or count in the mission card (the card names the mission only)",
+   "status": "pass",
+   "detail": "MISSION REGISTER A COMPLAINT At the Rajwada food stalls START THE MISSION"
+  },
+  {
+   "line": "S2",
+   "id": "the mission moves the page to chapter 3, with the chip \"You're at Rajwada, by the food stalls\"",
+   "status": "pass",
+   "detail": "{\"y\":1800,\"ch3\":0,\"cur\":\"Report\",\"chip\":\"You're at Rajwada, by the food stalls\"}"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "3D requests with the chapter top (% of screen height) at the time: [{\"n\":\"RajwadaScene-Jb96sK4h.js\",\"start\":3428,\"chapter_top_pct_of_screen\":89},{\"n\":\"RajwadaScene-DZylMgRH.css\",\"start\":3428,\"chapter_top_pct_of_screen\":89},{\"n\":\"circle-Ba1Zcg3-.js\",\"start\":3762,\"chapter_top_pct_of_screen\":67}]",
+  "scene requests after load: [\"/assets/rolldown-runtime-XKyaHtl9.js\",\"/assets/poll-DlGaD-yr.js\",\"/assets/fixtures-waviFuHv.js\",\"/assets/audio-BzUkXJD1.js\",\"/assets/content-Nx3215ZO.js\",\"/assets/store-C2HL-xRu.js\",\"/assets/story-CtodMALb.js\",\"/assets/story-CBhvVRnD.js\",\"/assets/glyphs-txqhaASp.js\",\"/assets/stall-CqvuF-pJ.js\",\"/assets/Qr-HO93CBN3.js\",\"/assets/ChatPage-BtUvHHzJ.js\",\"/assets/ReportPanel-DG_TVGAv.js\",\"/assets/Trace-D69GED9h.js\",\"/assets/counts-DEKPKL5d.js\",\"/assets/photo-DYI0F4p5.js\",\"/assets/RajwadaScene-Jb96sK4h.js\",\"/assets/circle-Ba1Zcg3-.js\",\"/3d/rajwada_circle.glb\",\"/3d/hero.glb\",\"/3d/auto.glb\",\"/assets/draco_wasm_wrapper-fZCQGLGb.js\",\"/assets/draco_decoder-Z1_iN-Ht.wasm\"]",
+  "scene box 703x640 at (679, 73)"
+ ],
+ "timings": {
+  "circle_trace": "0.89 0.78 0.67 0.56 0.44",
+  "scene_requests_vs_scroll": [
+   {
+    "n": "RajwadaScene-Jb96sK4h.js",
+    "start": 3428,
+    "chapter_top_pct_of_screen": 89
+   },
+   {
+    "n": "RajwadaScene-DZylMgRH.css",
+    "start": 3428,
+    "chapter_top_pct_of_screen": 89
+   },
+   {
+    "n": "circle-Ba1Zcg3-.js",
+    "start": 3762,
+    "chapter_top_pct_of_screen": 67
+   }
+  ],
+  "scene_ready_ms": 224,
+  "scene_requests": [
+   "/assets/rolldown-runtime-XKyaHtl9.js",
+   "/assets/poll-DlGaD-yr.js",
+   "/assets/fixtures-waviFuHv.js",
+   "/assets/audio-BzUkXJD1.js",
+   "/assets/content-Nx3215ZO.js",
+   "/assets/store-C2HL-xRu.js",
+   "/assets/story-CtodMALb.js",
+   "/assets/story-CBhvVRnD.js",
+   "/assets/glyphs-txqhaASp.js",
+   "/assets/stall-CqvuF-pJ.js",
+   "/assets/Qr-HO93CBN3.js",
+   "/assets/ChatPage-BtUvHHzJ.js",
+   "/assets/ReportPanel-DG_TVGAv.js",
+   "/assets/Trace-D69GED9h.js",
+   "/assets/counts-DEKPKL5d.js",
+   "/assets/photo-DYI0F4p5.js",
+   "/assets/RajwadaScene-Jb96sK4h.js",
+   "/assets/circle-Ba1Zcg3-.js",
+   "/3d/rajwada_circle.glb",
+   "/3d/hero.glb",
+   "/3d/auto.glb",
+   "/assets/draco_wasm_wrapper-fZCQGLGb.js",
+   "/assets/draco_decoder-Z1_iN-Ht.wasm"
+  ],
+  "arrival": [
+   {
+    "i": 0,
+    "mode": "arrival",
+    "near": null,
+    "hero": [
+     13.4,
+     -52
+    ],
+    "vis": false,
+    "fps": 0
+   },
+   {
+    "i": 1,
+    "mode": "arrival",
+    "near": null,
+    "hero": [
+     13.4,
+     -52
+    ],
+    "vis": false,
+    "fps": 0
+   },
+   {
+    "i": 2,
+    "mode": "arrival",
+    "near": null,
+    "hero": [
+     13.4,
+     -52
+    ],
+    "vis": false,
+    "fps": 57.7
+   },
+   {
+    "i": 3,
+    "mode": "arrival",
+    "near": null,
+    "hero": [
+     13.4,
+     -52
+    ],
+    "vis": false,
+    "fps": 60
+   },
+   {
+    "i": 4,
+    "mode": "arrival",
+    "near": null,
+    "hero": [
+     13.4,
+     -52
+    ],
+    "vis": false,
+    "fps": 60
+   },
+   {
+    "i": 5,
+    "mode": "arrival",
+    "near": null,
+    "hero": [
+     13.4,
+     -52
+    ],
+    "vis": false,
+    "fps": 60
+   },
+   {
+    "i": 6,
+    "mode": "arrival",
+    "near": null,
+    "hero": [
+     13.4,
+     -52
+    ],
+    "vis": true,
+    "fps": 60
+   },
+   {
+    "i": 7,
+    "mode": "arrival",
+    "near": null,
+    "hero": [
+     13.4,
+     -52
+    ],
+    "vis": true,
+    "fps": 60
+   },
+   {
+    "i": 8,
+    "mode": "arrival",
+    "near": null,
+    "hero": [
+     13.4,
+     -52
+    ],
+    "vis": true,
+    "fps": 60
+   },
+   {
+    "i": 9,
+    "mode": "free",
+    "near": null,
+    "hero": [
+     13.4,
+     -52
+    ],
+    "vis": true,
+    "fps": 60
+   }
+  ],
+  "overflow:s2": "none"
+ },
+ "shots": [
+  "out/verify-img/gateS-B/desktop-s2-s2-arrival-1.jpg",
+  "out/verify-img/gateS-B/desktop-s2-s2-arrival-2.jpg",
+  "out/verify-img/gateS-B/desktop-s2-s2-hero-large.jpg",
+  "out/verify-img/gateS-B/desktop-s2-s2-stall-prompt.jpg",
+  "out/story-shots/03-ch2-stall-1440.png",
+  "out/verify-img/gateS-B/desktop-s2-s2-talk-panel.jpg",
+  "out/verify-img/gateS-B/desktop-s2-s2-story-panel.jpg",
+  "out/story-shots/05-ch2-mission-1440.png",
+  "out/verify-img/gateS-B/desktop-s2-s2-mission-card.jpg",
+  "out/verify-img/gateS-B/desktop-s2-s2-after-mission.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.2786,
+  "elevenlabs": 0.2586
+ },
+ "spend_after": {
+  "anthropic": 1.2786,
+  "elevenlabs": 0.2586
+ },
+ "finished": "2026-11-29T13:54:46.074Z"
+}

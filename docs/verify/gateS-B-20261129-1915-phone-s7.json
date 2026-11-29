@@ -1,0 +1,82 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb8p07",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "s7",
+ "started": "2026-11-29T14:03:13.464Z",
+ "checks": [
+  {
+   "line": "S7",
+   "id": "Do it all for me runs chapters 3 to 6 end to end (phone)",
+   "status": "pass",
+   "detail": "total 44.4 s; stages (s): {\"report\":4.1,\"photo\":5.8,\"watch\":21.8,\"closed\":38.6,\"decided\":42.7}"
+  },
+  {
+   "line": "S7",
+   "id": "no typing: no key pressed and nothing typed during the run",
+   "status": "pass",
+   "detail": "keydown/input events seen: 0"
+  },
+  {
+   "line": "S7",
+   "id": "end state on the server: the pin has 4 reports, 4 people, verified, closed; one decision task in City Ops",
+   "status": "pass",
+   "detail": "count 4, people 4, verified true, closed; stages reported,confirmed,assigned,on_the_way,done,verified,fixed; model tasks 1"
+  },
+  {
+   "line": "S7",
+   "id": "no sideways scroll during/after the run",
+   "status": "pass",
+   "detail": "none"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "do_it_all_s": 44.4,
+  "stages_s": {
+   "report": 4.1,
+   "photo": 5.8,
+   "watch": 21.8,
+   "closed": 38.6,
+   "decided": 42.7
+  },
+  "ticks": [
+   {
+    "s": 0.5,
+    "now": "Doing it for you: 3. Report Stop"
+   },
+   {
+    "s": 7.4,
+    "now": "Doing it for you: 4. Together Stop"
+   },
+   {
+    "s": 23.4,
+    "now": "Doing it for you: 5. The city acts Stop"
+   },
+   {
+    "s": 40.3,
+    "now": "Doing it for you: 6. The city learns Stop"
+   }
+  ],
+  "overflow:s7-end": "none"
+ },
+ "shots": [
+  "out/verify-img/gateS-B/phone-s7-s7-start.jpg",
+  "out/verify-img/gateS-B/phone-s7-s7-end-viewport.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.5252,
+  "elevenlabs": 0.3412
+ },
+ "spend_after": {
+  "anthropic": 1.5957,
+  "elevenlabs": 0.3677
+ },
+ "finished": "2026-11-29T14:04:02.835Z"
+}

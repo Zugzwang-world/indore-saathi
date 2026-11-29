@@ -1,0 +1,96 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb3d02",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "pack",
+ "started": "2026-11-29T14:09:05.386Z",
+ "checks": [
+  {
+   "line": "S7",
+   "id": "1440: the rail shows chapters 1, 3, 4, 5 and 6 done after the run",
+   "status": "pass",
+   "detail": "Chapter 1: Land, done | Chapter 2: Explore, done | Chapter 3: Report, done | Chapter 4: Together, done | Chapter 5: The city acts, done | Chapter 6: The city learns, done (chapter 2 is done only when the mission marker was reached: it was in this room)"
+  },
+  {
+   "line": "S5",
+   "id": "1440: after the run, the talk panel shows the offer unlocked",
+   "status": "pass",
+   "detail": "₹60 दही बड़ा Dahi bada ₹50 OFFER UNLOCKED A free hot jalebi with any plate of poha पोहे की हर प्लेट के साथ एक गरम जलेबी मुफ़्त Simulated stall and offer Synthetic voice (ElevenLabs premade voice Brian), not a real person"
+  },
+  {
+   "line": "S3",
+   "id": "1440: chapter 3 infographic keeps its measured times and the photo check result after the run",
+   "status": "pass",
+   "detail": "Voice or typed , done Text transcribe 724 ms , done Understand kind, place words 2.2 s , done Place our Indore list 1 ms , done Merge same bins nearby? 0 ms , done Pin yours, on the shared map 3.3 s , done Photo check, beside it The photo matches: verified 2.6 s to the pin 4.1 s to the spoken reply "
+  },
+  {
+   "line": "S4",
+   "id": "1440: after the run the pin shows 4 reports, the issue page lists 4 people, a timeline all done to Fixed",
+   "status": "pass",
+   "detail": "chip \"4 reports, verified: open the issue\"; timeline [\"done:Reported 4 reports 19:24\",\"done:Confirmed A matching liv\",\"done:Assigned Sanitation 19:2\",\"done:On the way The crew is o\",\"done:Done A photo was rejecte\",\"done:Verified Photo check pas\",\"done:Fixed Verified by photo \"]"
+  },
+  {
+   "line": "S4",
+   "id": "1440: points read 15, simulated",
+   "status": "pass",
+   "detail": "15 Saathi points +10 when your report is verified, +5 when it is fixed. Simulated."
+  },
+  {
+   "line": "S5",
+   "id": "1440: chapter 5 done state: six steps done, \"Fixed\" card with the photo, the stall offer unlocked",
+   "status": "pass",
+   "detail": "steps done,done,done,done,done,done; In your chat Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई Simulated crew; its photos here;  offer A free hot jalebi with any plate of poha Unlocked with your Saathi points"
+  },
+  {
+   "line": "S6",
+   "id": "1440: three cards (one approved), because lines, \"Updated from your issue\" after the fix",
+   "status": "pass",
+   "detail": "cards [{\"done\":false,\"because\":true},{\"done\":true,\"because\":true},{\"done\":false,\"because\":true}]; deltas [\"Chance of a garbage report at Rajwada food stalls, 21:00 to 24:00 78% → 83%\",\"Reports expected tonight 1.6 → 1.9\",\"Time to fix garbage in the Old City 12.5 h → 12.4 h\"]"
+  },
+  {
+   "line": "S6",
+   "id": "1440: Under the hood shows the loop with measured numbers and simulated labels",
+   "status": "pass",
+   "detail": "Channels The story’s chat today; WhatsApp is a thin adapter on the same core, later. Assistant core Transcribe scribe_v3 Understand claude-sonnet-5-5 Photo check claude-sonnet-5-5 Spoken reply eleven_v4_turbo Scrub personal details out Plac"
+  },
+  {
+   "line": "S1",
+   "id": "1440: no sideways scroll across the finished story (all chapters in their done state)",
+   "status": "pass",
+   "detail": "{\"sw\":1440,\"bw\":1440,\"iw\":1440}"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/story-shots/03b-ch2-arrival-done-1440.png",
+  "out/story-shots/04-ch2-offer-1440.png",
+  "out/story-shots/07-ch3-report-1440.png",
+  "out/story-shots/07b-ch3-chat-end-1440.png",
+  "out/story-shots/09-ch4-together-1440.png",
+  "out/story-shots/11-ch5-city-1440.png",
+  "out/story-shots/13-ch6-learns-1440.png",
+  "out/story-shots/15-ch6-hood-1440.png",
+  "out/verify-img/gateS-B/desktop-pack-pack-top-after-run.jpg",
+  "out/verify-img/gateS-B/desktop-pack-view-ch1.jpg",
+  "out/verify-img/gateS-B/desktop-pack-view-ch3.jpg",
+  "out/verify-img/gateS-B/desktop-pack-view-ch4.jpg",
+  "out/verify-img/gateS-B/desktop-pack-view-ch5.jpg",
+  "out/verify-img/gateS-B/desktop-pack-view-ch6.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.5957,
+  "elevenlabs": 0.3677
+ },
+ "spend_after": {
+  "anthropic": 1.5957,
+  "elevenlabs": 0.3677
+ },
+ "finished": "2026-11-29T14:10:06.498Z"
+}
