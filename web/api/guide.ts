@@ -174,7 +174,7 @@ async function run(input: GuideInput, emit: (ev: GuideEvent) => void, t0: number
       const usage = (e as { usage?: Parameters<typeof claudeCost>[0] }).usage
       if (usage) ledger.add('anthropic', claudeCost(usage))
       trace.push({ step: 'guide', model: GUIDE_MODEL, effort: GUIDE_EFFORT, ms: 0, ok: false, detail: { error: errText(e).slice(0, 120) } })
-      answerWith({ text: dontKnow(lang), lang, known: false, fact_ids: [], from: 'none', model: GUIDE_MODEL, effort: GUIDE_EFFORT })
+      answerWith({ text: dontKnow(lang), lang, known: false, fact_ids: [], from: 'none' })
     }
   } finally {
     await ledger.flush().catch((e) => console.error(`[guide] spend write: ${errText(e)}`))

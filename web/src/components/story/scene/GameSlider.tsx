@@ -4,7 +4,17 @@
 // while pointed at or focused, and stays still under prefers-reduced-motion (the dots still switch slides).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import sliderRaw from '../../../../content/story/slider.json'
+import guideRaw from '../../../../content/story/guide.json'
+import stallRaw from '../../../../content/story/stall.json'
 import './slider.css'
+
+// The tags' numbers come from the content files, never typed (the lead, after SCENE's review).
+const PRICE = `₹${(stallRaw as { menu: { price_inr: number }[] }).menu[0]?.price_inr ?? ''}`
+const WALK = (() => {
+  const t = (guideRaw as { events: { text_en: string }[] }).events.find((e) => /walk/i.test(e.text_en))?.text_en ?? ''
+  const m = t.match(/(\d{1,2})\s*(AM|PM)/i)
+  return m ? `${m[1]} ${m[2].toLowerCase()} walk` : 'Heritage walk'
+})()
 
 interface SliderItem { id: string; title_en: string; line_en: string }
 interface SliderFile { items: SliderItem[] }
@@ -122,9 +132,9 @@ function Local() {
         <ellipse cx="146" cy="110" rx="18" ry="5" className="st-pan" />
         <ellipse cx="210" cy="110" rx="16" ry="4" className="st-tray" />
       </g>
-      <g transform="translate(72 110)"><g className="gs-tag gs-tag1"><rect x="-30" y="-15" width="60" height="30" rx="8" /><text y="5">₹30</text></g></g>
+      <g transform="translate(72 110)"><g className="gs-tag gs-tag1"><rect x="-30" y="-15" width="60" height="30" rx="8" /><text y="5">{PRICE}</text></g></g>
       <g transform="translate(296 70)"><g className="gs-tag gs-tag2"><rect x="-44" y="-15" width="88" height="30" rx="15" className="offer" /><text y="5">Offer</text></g></g>
-      <g transform="translate(296 124)"><g className="gs-tag gs-tag3"><rect x="-40" y="-15" width="80" height="30" rx="8" className="event" /><text y="5">7 pm walk</text></g></g>
+      <g transform="translate(296 124)"><g className="gs-tag gs-tag3"><rect x="-40" y="-15" width="80" height="30" rx="8" className="event" /><text y="5">{WALK}</text></g></g>
       <text x="180" y="196" className="gs-sim">simulated</text>
     </svg>
   )
