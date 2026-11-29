@@ -3,7 +3,7 @@
 // writes the site's files: web/public/reel/ { reel.mp4 (one H.264 file, -preset veryfast, under 8 MB), poster.jpg,
 // stills/ch2..6.jpg (the montage's), hook-voice.mp3, reel-voice.mp3, reel.json (the manifest the page reads) }.
 //
-//   node scripts/reel/make.mjs [--take out/reel/<stamp>] [--url <site, for the 3D loop fallback>] [--no-voice] [--no-video]
+//   node scripts/reel/make.mjs [--take out/reel/<stamp>] [--url <site, for the 3D loop fallback>] [--no-voice] [--no-video] [--keep] [--pub dir]
 //
 // --no-video writes the stills, the voices and a manifest without a video, so the page plays the montage (the fallback).
 // Voices: KIT_ELEVENLABS_CAP_USD=5.77 (the B9 cap) unless already set; each line is a few hundred characters at most.
@@ -21,7 +21,8 @@ const flag = (k) => process.argv.includes(`--${k}`);
 const OUTS = [join(REPO, 'out', 'reel'), join(MAIN, 'out', 'reel')].filter(existsSync);
 const newest = () => OUTS.flatMap((d) => readdirSync(d).filter((x) => /^\d{8}T\d{4}$/.test(x)).map((x) => join(d, x))).sort((a, b) => a.split('/').pop().localeCompare(b.split('/').pop())).pop();
 const TAKE = resolve(arg('take', newest() || ''));
-const PUB = join(REPO, 'web', 'public', 'reel');
+// --pub writes somewhere else (a dry run that leaves the site's reel alone).
+const PUB = resolve(arg('pub', join(REPO, 'web', 'public', 'reel')));
 const WORK = join(TAKE, 'work');
 const VOICE_CACHE = join(MAIN, 'out', 'reel', 'voice');
 const FPS = 30, OW = 1280, OH = 720, X = 0.5; // output size, crossfade seconds
@@ -60,6 +61,13 @@ if (B?.frames && B.seen?.length) {
     segs.push({ chapter: n, take: 'takeB', t0, t1 });
   }
 }
+// A chapter "Do it all for me" did not reach: the last seconds of its own "Do it for me" take.
+for (const n of [3, 4, 5]) {
+  const T = marks.takes?.[`B${n}`];
+  if (segs.some((s) => s.chapter === n) || !T?.frames) continue;
+  segs.push({ chapter: n, take: `takeB${n}`, t0: Math.max(T.t0 + 0.8, T.t1 - SEG[n]), t1: T.t1 });
+}
+segs.sort((a, b) => a.chapter - b.chapter);
 if (C?.frames) segs.push({ chapter: 6, take: 'takeC', t0: C.t0 + 0.4, t1: Math.min(C.t1 - 0.2, C.t0 + 0.4 + SEG[6] + 1.5) });
 log(`segments: ${segs.map((s) => `${s.chapter}${s.loop ? ' (loop)' : ` ${(s.t1 - s.t0).toFixed(1)} s`}`).join(', ')}`);
 
@@ -258,5 +266,5 @@ const manifest = {
   })),
 };
 writeFileSync(join(PUB, 'reel.json'), JSON.stringify(manifest, null, 1) + '\n');
-log(`wrote web/public/reel/reel.json: ${manifest.segments.length} segments, ${TOTAL.toFixed(1)} s, video ${videoOut ? `${mb(join(PUB, 'reel.mp4'))} MB` : 'none (montage)'}, voice ${manifest.voice ? 'yes' : 'no'}`);
-if (!flag('keep')) { rmSync(WORK, { recursive: true, force: true }); for (const t of ['takeA', 'takeB', 'takeC']) rmSync(join(TAKE, t), { recursive: true, force: true }); log(`removed the frames under ${TAKE} (pass --keep to keep them)`); }
+log(`wrote ${join(PUB, 'reel.json').replace(REPO + '/', '')}: ${manifest.segments.length} segments, ${TOTAL.toFixed(1)} s, video ${videoOut ? `${mb(join(PUB, 'reel.mp4'))} MB` : 'none (montage)'}, voice ${manifest.voice ? 'yes' : 'no'}`);
+if (!flag('keep')) { rmSync(WORK, { recursive: true, force: true }); for (const t of readdirSync(TAKE).filter((x) => /^take/.test(x))) rmSync(join(TAKE, t), { recursive: true, force: true }); log(`removed the frames under ${TAKE} (pass --keep to keep them)`); }

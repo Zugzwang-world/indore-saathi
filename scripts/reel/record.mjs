@@ -10,7 +10,8 @@
 // Takes, in one fresh `t-*` sandbox room (spends a live run's worth of preview budget: one "Do it all for me"):
 //   A  chapter 2: `?chapter=2`, the 3D arrival, cropped to the scene (make.mjs falls back to the site's own loop,
 //      /3d/story-loop.mp4, when the capture is blank: headless WebGL is not guaranteed).
-//   B  chapters 3 to 5 (and 6's approve): chapter 1's "Do it all for me", the page moving through the chapters on its own.
+//   B  chapters 3 to 5 (and 6's approve): chapter 1's "Do it all for me", the page moving through the chapters on its own;
+//      a chapter it never reached is filmed by its own "Do it for me" (takes B3 to B5).
 //   C  chapter 6: the learning model, scrolled through slowly, so the reel ends on it.
 // Then a still of every chapter that has no take (for the montage), by `?chapter=N`.
 // Output: out/reel/<stamp>/ { takeA,takeB,takeC }/ frames + frames.json, marks.json, stills/. Prints the folder.
@@ -148,6 +149,32 @@ try {
     const frames = await stop();
     marks.takes.B = { t0, t1: now(), seen, frames };
     note(`take B: ${frames} frames, ${seen.length} marks`);
+    saveMarks();
+  }
+
+  // ---- Takes B3 to B5: a chapter "Do it all for me" did not reach, by its own "Do it for me" ----
+  for (const n of [3, 4, 5]) {
+    if (SKIP.has(`B${n}`) || marks.takes.B?.seen?.some((x) => x.ch === n)) continue;
+    note(`chapter ${n} was not reached by Do it all for me: filming its own Do it for me`);
+    await page.goto(url(`&chapter=${n}`), { waitUntil: 'domcontentloaded' });
+    await waitSetup();
+    await sleep(1500);
+    await page.evaluate((k) => document.getElementById(`ch-${k}`)?.scrollIntoView({ block: 'start' }), n);
+    const stop = await cast(page, join(OUT, `takeB${n}`));
+    const t0 = now();
+    await page.locator(`#ch-${n} .s-do-btn`).first().click({ timeout: 5000 }).catch(() => note(`chapter ${n}: no Do it for me button`));
+    let ran = false;
+    for (let i = 0; i < 360; i++) {
+      // Busy while its label says it is working ("Doing it for you…", "Watching…").
+      const label = await page.locator(`#ch-${n} .s-do-btn`).first().innerText().catch(() => '');
+      const busy = /…|\.\.\./.test(label);
+      if (busy) ran = true; else if (ran || i > 12) break;
+      await sleep(250);
+    }
+    await page.evaluate((k) => document.getElementById(`ch-${k}`)?.scrollIntoView({ block: 'start' }), n);
+    await sleep(1500);
+    const frames = await stop();
+    marks.takes[`B${n}`] = { chapter: n, t0, t1: now(), frames, ran };
     saveMarks();
   }
 
