@@ -1,0 +1,96 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb0000",
+ "size": "1440x900",
+ "label": "demo",
+ "phase": "g1recheck",
+ "started": "2026-11-29T14:11:09.887Z",
+ "checks": [
+  {
+   "line": "G1",
+   "id": "n01: a garbage pin at BCC food court, first to report",
+   "status": "pass",
+   "detail": "Garbage Open Unconfirmed until a photo or a second person confirms it BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. See it on the live map; reply: आपकी रिपोर्ट नक्शे पर दर्ज हो गई है, Brilliant Convention Center के पास भरे हुए dustbin की जानकारी सबको दिख रही है।"
+  },
+  {
+   "line": "G1",
+   "id": "n02 joins the same pin: the card says \"2 reports, 1 person\"",
+   "status": "pass",
+   "detail": "Garbage Open Unconfirmed until a photo or a second person confirms it BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre 2 reports, 1 person. Yours joined the same pin. See it on the live map"
+  },
+  {
+   "line": "G1",
+   "id": "n02's reply does NOT say \"2 people\" / \"2 लोग\" (recheck of 7f53f11)",
+   "status": "pass",
+   "detail": "धन्यवाद। आपकी बात BCC Food Court वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। || धन्यवाद। आपकी बात BCC Food Court वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 07:41 pm"
+  },
+  {
+   "line": "G1",
+   "id": "n02's reply says it was added to your report",
+   "status": "pass",
+   "detail": "धन्यवाद। आपकी बात BCC Food Court वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। || धन्यवाद। आपकी बात BCC Food Court वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 07:41 pm"
+  },
+  {
+   "line": "G1",
+   "id": "server holds one live pin with 2 reports",
+   "status": "pass",
+   "detail": "[{\"id\":\"p_rrzcaihn\",\"place\":\"BCC Food Court\",\"count\":2,\"verified\":false}]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/gateS-B/demo-g1recheck-g1-n01.jpg",
+  "out/verify-img/gateS-B/demo-g1recheck-g1-n02.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.5957,
+  "elevenlabs": 0.3677
+ },
+ "reset_before": {
+  "status": 200,
+  "live_pins": 0
+ },
+ "n01": {
+  "id": "n01",
+  "heard": "Brilliant Convention Center के food court के पास dustbin भर गए हैं।",
+  "card": "Garbage Open Unconfirmed until a photo or a second person confirms it BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre You are the first to report this here. It is on the map now. See it on the live map",
+  "replyEv": [
+   "आपकी रिपोर्ट नक्शे पर दर्ज हो गई है, Brilliant Convention Center के पास भरे हुए dustbin की जानकारी सबको दिख रही है।"
+  ],
+  "pointsEv": [],
+  "lastBubble": "आपकी रिपोर्ट नक्शे पर दर्ज हो गई है, Brilliant Convention Center के पास भरे हुए dustbin की जानकारी सबको दिख रही है। Playing 07:41 pm",
+  "ms": {
+   "pin": 4033,
+   "done": 5442
+  }
+ },
+ "n02": {
+  "id": "n02",
+  "heard": "Brilliant Convention Centre के food court के पास कचरा बाहर फैल रहा है। Dustbin पूरे भर गए हैं।",
+  "card": "Garbage Open Unconfirmed until a photo or a second person confirms it BCC Food Court, Vijay Nagar Bins overflowing near the food court at Brilliant Convention Centre 2 reports, 1 person. Yours joined the same pin. See it on the live map",
+  "replyEv": [
+   "धन्यवाद। आपकी बात BCC Food Court वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है।"
+  ],
+  "pointsEv": [],
+  "lastBubble": "धन्यवाद। आपकी बात BCC Food Court वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 07:41 pm",
+  "ms": {
+   "pin": 2994,
+   "done": 4295
+  }
+ },
+ "reset_after": {
+  "status": 200,
+  "live_pins": 0
+ },
+ "spend_after": {
+  "anthropic": 1.615,
+  "elevenlabs": 0.3733
+ },
+ "finished": "2026-11-29T14:11:33.905Z"
+}

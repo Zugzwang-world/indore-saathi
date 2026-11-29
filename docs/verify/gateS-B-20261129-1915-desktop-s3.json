@@ -1,0 +1,145 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb3d02",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "s3",
+ "started": "2026-11-29T13:54:47.102Z",
+ "checks": [
+  {
+   "line": "S3",
+   "id": "chapter 3: the chat shows the chip \"You're at Rajwada, by the food stalls\"",
+   "status": "pass",
+   "detail": "You're at Rajwada, by the food stalls"
+  },
+  {
+   "line": "S3",
+   "id": "chapter 3: three suggested lines (Hinglish, Hindi, English)",
+   "status": "pass",
+   "detail": "[{\"text\":\"Rajwada ke paas khaane ke thelon ke paas dustbin bhar gaye hain\",\"lang\":null},{\"text\":\"राजवाड़ा के पास खाने के ठेलों के पास कूड़ेदान भर गए हैं\",\"lang\":\"hi\"},{\"text\":\"The bins by the food stalls near Rajwada are overflowing\",\"lang\":null}]"
+  },
+  {
+   "line": "S3",
+   "id": "chat has the camera button and a labelled \"Sample photo\" button (laptop sandbox)",
+   "status": "pass",
+   "detail": "camera buttons 1; sample button visible true"
+  },
+  {
+   "line": "S3",
+   "id": "staged photo is labelled sample",
+   "status": "pass",
+   "detail": "Your photo goes with your next message sample photo Send it now"
+  },
+  {
+   "line": "S3",
+   "id": "the filler plays at once",
+   "status": "pass",
+   "detail": "/audio/fillers/hg-1.mp3 at 364 ms after release"
+  },
+  {
+   "line": "S3",
+   "id": "the spoken Hinglish line was heard (transcribed)",
+   "status": "fail",
+   "detail": "heard: \"राजवाड़ा के पास खाने के थैलों के पास dustbin भर गए हैं।\" (2257 ms)"
+  },
+  {
+   "line": "S3",
+   "id": "the pin lands at the Rajwada stalls",
+   "status": "pass",
+   "detail": "Garbage Open Verified by your live photo Rajwada food stalls, Old City Dustbins overflowing near Rajwada You are the first to report this here. It is on the map now. Show it on the map | pin event 4596 ms after release (server says 3337 ms)"
+  },
+  {
+   "line": "S3",
+   "id": "the photo is then marked verified, \"taken live, hh:mm\"",
+   "status": "pass",
+   "detail": "taken live, 19:24 sample photo verified | photo check \"yes\" 7201 ms after release; pin card: Garbage Open Verified by your live photo Rajwada food stalls, Old City Dustbins overflowing near Rajwada You are the first to report this here. It is on the map now. Show it on the map"
+  },
+  {
+   "line": "S3",
+   "id": "the photo check lands after the pin (never delays it)",
+   "status": "pass",
+   "detail": "4596 then 7201 ms"
+  },
+  {
+   "line": "S3",
+   "id": "points: +10 simulated notice in the chat",
+   "status": "pass",
+   "detail": "+10 साथी पॉइंट: आपकी रिपोर्ट की पुष्टि हो गई\nsimulated"
+  },
+  {
+   "line": "S3",
+   "id": "the reply is spoken",
+   "status": "pass",
+   "detail": "reply audio data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAA at 5907 ms; replies: "
+  },
+  {
+   "line": "S3",
+   "id": "the report's path infographic shows measured times",
+   "status": "pass",
+   "detail": "Voice or typed , done Text transcribe 724 ms , done Understand kind, place words 2.2 s , done Place our Indore list 1 ms , done Merge same bins nearby? 0 ms , done Pin yours, on the shared map 3.3 s , done Photo check, beside it The photo matches: verified 2.6 s to the pin 4.1 s to the spoken reply medians of 30 test voice notes, 27 Nov 2026 AI step Code step"
+  },
+  {
+   "line": "S3",
+   "id": "the photo is public on the issue page (read with no user id)",
+   "status": "pass",
+   "detail": "{\"pinId\":\"p_48uxyzry\",\"status\":200,\"people\":1,\"verified\":true,\"photos\":[{\"badge\":\"taken live, 19:24\",\"source\":\"citizen\",\"sample\":true}],\"stages\":[\"reported:true\",\"confirmed:true\",\"assigned:false\",\"on_the_way:false\",\"done:false\",\"verified:false\",\"fixed:false\"]}"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "held the mic 4142 ms (fake microphone playing the Hinglish suggested line; the sample photo staged)"
+ ],
+ "timings": {
+  "s3": {
+   "filler_ms": 364,
+   "heard_ms": 2257,
+   "pin_ms": 4596,
+   "photo_check_ms": 7201,
+   "done_ms": 7460,
+   "reply_audio_ms": 5907,
+   "server_pin_ms": 3337
+  },
+  "overflow:s3": "none"
+ },
+ "shots": [
+  "out/verify-img/gateS-B/desktop-s3-s3-chat-before.jpg",
+  "out/verify-img/gateS-B/desktop-s3-s3-photo-staged.jpg",
+  "out/verify-img/gateS-B/desktop-s3-s3-recording.jpg",
+  "out/verify-img/gateS-B/desktop-s3-s3-chat-after.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.2786,
+  "elevenlabs": 0.2586
+ },
+ "s3_issue": {
+  "pinId": "p_48uxyzry",
+  "status": 200,
+  "people": 1,
+  "verified": true,
+  "photos": [
+   {
+    "badge": "taken live, 19:24",
+    "source": "citizen",
+    "sample": true
+   }
+  ],
+  "stages": [
+   "reported:true",
+   "confirmed:true",
+   "assigned:false",
+   "on_the_way:false",
+   "done:false",
+   "verified:false",
+   "fixed:false"
+  ]
+ },
+ "spend_after": {
+  "anthropic": 1.2935,
+  "elevenlabs": 0.263
+ },
+ "finished": "2026-11-29T13:55:05.833Z"
+}
