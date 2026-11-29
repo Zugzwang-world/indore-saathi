@@ -128,7 +128,7 @@ export async function decide(room: string, decisionId: string, lang: Lang | unde
           await modifyProposal(room, propId, (cur) => (cur.task_ids.includes(t.id) ? null : { ...cur, task_ids: [...cur.task_ids, t.id] }))
         }
         messages.push(opsMessage({
-          channel: 'group', from: 'chief', type: 'text', part: 'risk', decision_ids: [dec.id],
+          channel: 'group', from: 'chief', type: 'text', part: 'risk',
           ...bilingual(lang, (l) => (l === 'hi' ? `मिलते-जुलते आयोजनों से जोड़ा गया: ${t.what_hi}${fromWords(t.from_time, 'hi')}` : `Added from similar events: ${t.what_en}${fromWords(t.from_time, 'en')}. ${dec.because_en}`)),
         }))
       }

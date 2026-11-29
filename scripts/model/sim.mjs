@@ -108,7 +108,7 @@ export function buildSpots(places) {
     } else if (id === 'sarafa-lane') {
       const r = byId.get('sarafa')
       // About 115 m south-west of Sarafa Bazaar's point: a simulated lane, named only "a lane near Sarafa".
-      s = { id, name: 'a lane near Sarafa', name_hi: 'सराफ़ा के पास की एक गली', area, lat: Math.round((r.lat - 0.00084) * 1e5) / 1e5, lon: Math.round((r.lon - 0.00066) * 1e5) / 1e5, place_id: 'sarafa' }
+      s = { id, name: 'a lane near Sarafa', name_hi: 'सराफ़ा के पास की गली', area, lat: Math.round((r.lat - 0.00084) * 1e5) / 1e5, lon: Math.round((r.lon - 0.00066) * 1e5) / 1e5, place_id: 'sarafa' }
     } else throw new Error(`spot ${id}: not in places.json`)
     if (placeId && !s.place_id) s.place_id = placeId
     if (signals) s.signals = signals

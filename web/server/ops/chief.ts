@@ -141,7 +141,7 @@ const OPS_TOOLS: Anthropic.Beta.BetaTool[] = [
 OPS_TOOLS.push({
   name: 'forecast',
   description:
-    "Tonight's risk in central Indore from the learning model (code over SIMULATED history plus this room's own reports and closes): the top risk slots with expected reports and the chance of at least one in percent, the three decision cards (what, when, because, approved or not), what this room's reports changed, time to fix by area (median and 80th percentile hours, slow areas flagged) and the backtest. Use it for tonight, risk, what to prepare, or time to fix.",
+    "Tonight's risk in central Indore from the learning model (code over SIMULATED history plus this room's own reports and closes): the top risk slots with expected reports and the chance of a report or more in percent, the decision cards for tonight's actions (what, when, because, approved or not), what this room's reports changed, time to fix by area (median and 80th percentile hours, slow areas flagged) and the backtest. Use it for tonight, risk, what to prepare, or time to fix.",
   strict: true,
   input_schema: {
     type: 'object',

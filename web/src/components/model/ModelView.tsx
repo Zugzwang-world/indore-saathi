@@ -58,7 +58,8 @@ export function ModelView({ room }: { room: string }) {
           ))}
           <span>Brighter: more likely tonight. No complaints shown.</span>
         </div>
-        <ul className="mdv-list" aria-label="Top risks tonight">
+        <h3 className="mdv-list-head">Top risks tonight, ranked</h3>
+        <ul className="mdv-list" aria-label="Top risks tonight, ranked">
           {top.map((s) => (
             <li key={s.key} style={{ '--k': s.kind === 'road' && s.signals?.includes('congestion') ? kindVar('crowd') : kindVar(s.kind) } as CSSProperties}>
               <i />
@@ -75,7 +76,7 @@ export function ModelView({ room }: { room: string }) {
           <SourceNote source={source} />
         </div>
         <DecisionCards room={room} decisions={f.decisions} slots={f.slots} readOnly={isReadOnlyRoom(room)} onApproved={() => void load()} />
-        <LearnedCard learned={f.learned} />
+        <LearnedCard learned={f.learned} ttf={f.ttf} />
         <TtfByArea rows={f.ttf} />
         <BacktestCard backtest={f.backtest} />
       </div>
