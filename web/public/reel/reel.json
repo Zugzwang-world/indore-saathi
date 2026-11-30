@@ -1,17 +1,17 @@
 {
  "version": 1,
- "made_at": "2026-11-30T14:12:55.960Z",
- "source": "indore-saathi-git-b10-hrizzup.vercel.app",
- "room": "t-qfb3q7",
- "commit": "157c065",
+ "made_at": "2026-11-30T15:11:26.837Z",
+ "source": "indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "t-3mc427",
+ "commit": "fd571b5",
  "video": "/reel/reel.mp4",
  "poster": "/reel/poster.jpg",
  "portrait": {
   "video": "/reel/reel-portrait.mp4",
   "poster": "/reel/poster-portrait.jpg",
-  "room": "t-t4d09k"
+  "room": "t-t9u08p"
  },
- "duration": 41.133,
+ "duration": 41.167,
  "voice": {
   "hook": "/reel/hook-voice.mp3",
   "reel": "/reel/reel-voice.mp3"
@@ -66,7 +66,7 @@
    "chapter": 6,
    "name": "The city learns",
    "start": 30.25,
-   "end": 41.133,
+   "end": 41.167,
    "caption": "The city learns. A real model, trained on simulated data.",
    "still": "/reel/stills/ch6.jpg",
    "still_portrait": "/reel/stills/portrait/ch6.jpg",
