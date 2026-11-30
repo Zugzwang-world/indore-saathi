@@ -580,6 +580,8 @@
   transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease;
 }
 /* A phone: the highlight only, no dim and no lift. */
+/* A phone lights the element with its own outline instead (spot.tsx): an overlay layer there blanked the page. */
+.is-spot-ring { outline: 2px solid var(--accent); outline-offset: 3px; }
 .spot-dim.phone { z-index: 92; }
 .spot-dim.phone .spot-hole { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent); }
 .is-spot { transition: scale .32s cubic-bezier(.2, .8, .2, 1); }

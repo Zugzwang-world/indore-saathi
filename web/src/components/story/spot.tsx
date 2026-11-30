@@ -95,7 +95,7 @@ function track(el: Element | null, my: number) {
 }
 
 function unlight() {
-  if (lit) { lit.classList.remove('is-spot', 'is-spot-lift'); (lit as HTMLElement).style?.removeProperty('--spot-scale'); }
+  if (lit) { lit.classList.remove('is-spot', 'is-spot-lift', 'is-spot-ring'); (lit as HTMLElement).style?.removeProperty('--spot-scale'); }
   lit = null;
 }
 
@@ -103,7 +103,7 @@ function clearAll() {
   token++;
   cancelAnimationFrame(raf);
   unlight();
-  document.querySelectorAll('.is-spot').forEach((n) => n.classList.remove('is-spot', 'is-spot-lift'));
+  document.querySelectorAll('.is-spot').forEach((n) => n.classList.remove('is-spot', 'is-spot-lift', 'is-spot-ring'));
   if (dim) dim.classList.remove('on', 'phone');
   if (cap) cap.classList.remove('on');
 }
@@ -174,8 +174,9 @@ async function runSpot(b: Beat, who: object): Promise<void> {
       (el as HTMLElement).style?.setProperty('--spot-scale', big ? '1.012' : '1.035');
       el.classList.add('is-spot-lift');
     }
-    n.dim.classList.toggle('phone', phone);
-    track(el, my);
+    // A phone: the ring is the element's own outline (no overlay layer over the page), and nothing else.
+    if (phone) el.classList.add('is-spot-ring');
+    else track(el, my);
   }
   const line = entry?.line ?? '';
   n.cap.textContent = line;
