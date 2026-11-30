@@ -55,7 +55,11 @@ export function StoryBar() {
     let t = 0
     const io = new IntersectionObserver(([e]) => {
       window.clearTimeout(t)
-      if (e.isIntersecting) t = window.setTimeout(() => { io.disconnect(); if (run.current === 0) void play(0) }, 700)
+      // B11 review: never auto-start while "Do it all for me" or a chapter's "Do it for me" runs, or while another part
+      // holds the spotlight (the same guard as the journey's), so the two never fight for the caption or the scroll.
+      const busy = () => !!document.querySelector('.s-auto, .s-do-btn.running') ||
+        [...document.querySelectorAll('.is-spot')].some((n) => !el.contains(n))
+      if (e.isIntersecting) t = window.setTimeout(() => { if (busy()) return; io.disconnect(); if (run.current === 0) void play(0) }, 700)
     }, { rootMargin: '0px 0px -50% 0px' })
     io.observe(el)
     return () => { window.clearTimeout(t); io.disconnect() }
