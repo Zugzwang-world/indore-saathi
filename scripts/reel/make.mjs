@@ -174,7 +174,8 @@ const reelCaps = clips.map((c) => reelCapsAll[[2, 3, 4, 5, 6].indexOf(c.chapter)
 log(`captions from ${existsSync(dataHook) ? 'web/content/story/hook.json' : 'the stand-in'}`);
 
 const voiceCfg = (() => { try { return JSON.parse(readFileSync(join(REPO, 'web', 'content', 'voice.json'), 'utf8')); } catch { return {}; } })();
-const VOICE = voiceCfg.voice_id, MODEL = voiceCfg.model_premade || 'eleven_flash_v2_5';
+// B11 R5: the narrator's voice when the lead has chosen one (narrator_voice_id), else Saathi's own (voice_id).
+const VOICE = voiceCfg.narrator_voice_id || voiceCfg.voice_id, MODEL = (voiceCfg.narrator_voice_id && voiceCfg.narrator_model) || voiceCfg.model_premade || 'eleven_flash_v2_5';
 function say(text) {
   const h = createHash('sha1').update(`${VOICE}|${MODEL}|${text}`).digest('hex').slice(0, 16);
   const out = join(VOICE_CACHE, `${h}.mp3`);
