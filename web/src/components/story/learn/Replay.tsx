@@ -11,7 +11,7 @@ export function ReplayPlate() {
   const last = rp[rp.length - 1]
   const first = rp[0]
   return (
-    <Plate id="replay" title="The chief sends crews before the complaints">
+    <Plate id="replay" beat="c6-chief" title="The chief sends crews before the complaints">
       <div className="ln-replay">
         <figure className="ln-hero">
           <p className="ln-hero-n">{fix1(last.chief.avg_ttf_h)} h</p>
