@@ -567,3 +567,37 @@
 .s-snap-verdict { display: flex; gap: 6px; align-items: flex-start; }
 .s-snap-verdict.ok { color: var(--ok); }
 .s-snap-verdict.bad { color: var(--danger); }
+
+/* ---- B11 spot(): the spotlight and the caption (web/src/components/story/spot.tsx) ---- */
+.spot-dim {
+  position: fixed; z-index: 85; left: 0; top: 0; width: 0; height: 0; overflow: hidden; pointer-events: none;
+  opacity: 0; transition: opacity .28s ease;
+}
+.spot-dim.on { opacity: 1; }
+.spot-hole {
+  position: absolute; border-radius: 18px; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 0 200vmax color-mix(in srgb, #05070e 52%, transparent);
+  transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease;
+}
+/* A phone: the highlight only, no dim and no lift. */
+.spot-dim.phone { z-index: 92; }
+.spot-dim.phone .spot-hole { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent); }
+.is-spot { transition: transform .32s cubic-bezier(.2, .8, .2, 1), box-shadow .32s ease; }
+.is-spot-lift { transform: scale(1.035); box-shadow: var(--shadow-lift); position: relative; z-index: 2; }
+.spot-cap {
+  position: fixed; z-index: 95; left: 50%; bottom: 84px; transform: translate(-50%, 12px);
+  width: max-content; max-width: min(900px, calc(100vw - 32px)); padding: 14px 22px 16px; border-radius: 18px;
+  background: color-mix(in srgb, #070a14 88%, transparent); color: #fff;
+  font: 700 clamp(19px, 1.9vw, 30px)/1.25 var(--font-display, var(--font-text)); text-align: center; text-wrap: balance;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), var(--shadow-lift);
+  pointer-events: none; opacity: 0; transition: opacity .25s ease, transform .3s ease;
+}
+.spot-cap.top { bottom: auto; top: 24px; }
+.spot-cap.on { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 760px) {
+  .spot-cap { bottom: 78px; font-size: 18px; padding: 11px 16px 13px; }
+  .spot-cap.top { top: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot-dim, .spot-hole, .spot-cap, .is-spot { transition: none; }
+}
