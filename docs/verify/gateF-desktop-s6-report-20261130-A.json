@@ -1,0 +1,104 @@
+{
+ "url": "https://indore-saathi-n597gtrbo-hrizzup.vercel.app",
+ "room": "t-fd3e01",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "s6-report",
+ "started": "2026-11-30T07:49:56.105Z",
+ "checks": [
+  {
+   "line": "F6",
+   "id": "\"Updated from your issue\" after your report shows before -> after (the model reruns on your report)",
+   "status": "pass",
+   "detail": "27% 56% chance of a report | reports expected 0.31 → 0.81 ; the chief’s rank #24 → #8 ; hours to fix a new one 5.7 → 7.2 | features: c1 reports in this slot, yesterday and today +5 0 → 5 ; c7 in this slot, last 7 days +5 1 → 6 ; c14 in this slot, last 14 days +5 3 → 8 ; c28 in this slot, last 28 days +5 11 → 16"
+  }
+ ],
+ "issues": {
+  "console": [
+   "s6: Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "failed": [
+   "s6: HTTP 404 /api/issue/photo?room=t-fd3e01&id=r_lagsoy07"
+  ],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:ch6-report": "none"
+ },
+ "shots": [
+  "out/verify-img/gateF/1440-F6-updated-from-your-issue-report.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 2.6548,
+  "elevenlabs": 1.436
+ },
+ "forecast_update": {
+  "place": "Rajwada food stalls",
+  "agent": "sanitation",
+  "slot": "10-14",
+  "p_any": {
+   "before": 0.27,
+   "after": 0.56
+  },
+  "demand": {
+   "before": 0.31,
+   "after": 0.81
+  },
+  "rank": {
+   "before": 24,
+   "after": 8
+  },
+  "ttf_h": {
+   "before": 5.7,
+   "after": 7.2
+  },
+  "features": [
+   "c1 0->5",
+   "c7 1->6",
+   "c14 3->8",
+   "c28 11->16",
+   "c7_place 53->58",
+   "backlog 1->2",
+   "lights_out 0->1",
+   "backlog_agent 3->4"
+  ]
+ },
+ "forecast_model": {
+  "version": "b9-model-1",
+  "trained_on": {
+   "from": "2026-06-03",
+   "to": "2026-11-29",
+   "days": 180
+  },
+  "label": "Simulated history, a real model: trained and validated for real on 180 simulated days of Indore. It proves the method, not the city's numbers."
+ },
+ "you_report": {
+  "text": "Updated from your issue Your report Your fix Rajwada food stalls, garbage, 10:00 to 14:00 27% 56% chance of a report reports expected 0.31 → 0.81 the chief’s rank #24 → #8 hours to fix a new one 5.7 → 7.2 c1 reports in this slot, yesterday and today +5 0 → 5 c7 in this slot, last 7 days +5 1 → 6 c14 in this slot, last 14 days +5 3 → 8 c28 in this slot, last 28 days +5 11 → 16 c7_place at this place, all day, 7 days +5 53 → 58 backlog open issues here +1 1 → 2 lights_out streetlights out within 600 m +1 0 → 1 backlog_agent the agent’s open issues, city-wide +1 3 → 4 Garbage · Rajwada food stalls · from 21:00 Includes your issue An extra bin and a sweep at Rajwada food stalls 86% chance tonigh",
+  "big": "27% 56% chance of a report",
+  "pairs": [
+   "reports expected 0.31 → 0.81",
+   "the chief’s rank #24 → #8",
+   "hours to fix a new one 5.7 → 7.2"
+  ],
+  "feats": [
+   "c1 reports in this slot, yesterday and today +5 0 → 5",
+   "c7 in this slot, last 7 days +5 1 → 6",
+   "c14 in this slot, last 14 days +5 3 → 8",
+   "c28 in this slot, last 28 days +5 11 → 16",
+   "c7_place at this place, all day, 7 days +5 53 → 58",
+   "backlog open issues here +1 1 → 2",
+   "lights_out streetlights out within 600 m +1 0 → 1",
+   "backlog_agent the agent’s open issues, city-wide +1 3 → 4"
+  ],
+  "steps": [
+   "Your report [done]",
+   "Your fix"
+  ]
+ },
+ "spend_after": {
+  "anthropic": 2.6548,
+  "elevenlabs": 1.436
+ },
+ "finished": "2026-11-30T07:50:08.459Z"
+}

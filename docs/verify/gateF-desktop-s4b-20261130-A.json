@@ -1,0 +1,131 @@
+{
+ "url": "https://indore-saathi-n597gtrbo-hrizzup.vercel.app",
+ "room": "t-fd3e01",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "s4b",
+ "started": "2026-11-30T07:50:13.400Z",
+ "checks": [
+  {
+   "line": "F4",
+   "id": "chapter 4 shows the same phone and live map, no flow diagram",
+   "status": "pass",
+   "detail": "4 Together From your report to the city’s agents Others join it, the city reads what it means, and the right agents take it. Sorted, routed, in its conversation Joined: 5 reports 4 people on one pin · merged in code: same kind, within 120 m and 12 hours Unders"
+  },
+  {
+   "line": "F4",
+   "id": "the merged step names the rule (code: same kind, within 120 m and 12 hours)",
+   "status": "pass",
+   "detail": "merged in code: same kind, within 120 m and 12 hours Understood: safety by Sonnet 5.5, medium effort Wom"
+  },
+  {
+   "line": "F4",
+   "id": "the three neighbours are labelled synthetic voices",
+   "status": "pass",
+   "detail": "ra bhar gaya, badbu aa rahi hai. joined synthetic voices, three simulated neighbours Joined: 5 reports 4 people on o"
+  },
+  {
+   "line": "F4",
+   "id": "the dark-lane report (\"the lane behind Rajwada is dark at night, unsafe for girls\") arrives, labelled synthetic voice, simulated neighbour",
+   "status": "pass",
+   "detail": "e behind Rajwada is dark at night, unsafe for girls. Understood by Sonnet 5.5, medium effort safety · women’s saf"
+  },
+  {
+   "line": "F4",
+   "id": "it is sorted into two tags, Streetlights and Women safety, the primary first (labelled PRIMARY, the other JOINS)",
+   "status": "pass",
+   "detail": "category card tags: [\"Women safety PRIMARY\",\"Streetlights JOINS\"]; on the map: [\"Women safety\",\"Streetlights\"]; card: Women safety + Streetlights Sonnet 5.5, medium effort Women safety PRIMARY Streetlights JOINS"
+  },
+  {
+   "line": "F4",
+   "id": "\"Understood by Sonnet 5.5, medium effort\" is on screen",
+   "status": "pass",
+   "detail": "Understood by Sonnet 5.5, medium effort safety · women’s safety, dark spot"
+  },
+  {
+   "line": "F4",
+   "id": "the parameter card shows the fields the model learns from (kind and categories, place, hour, day type, urgency, language, people, photo verified, time to fix)",
+   "status": "pass",
+   "detail": "WHAT THE CITY LEARNS FROM IT KIND AND CATEGORIES Safety Women safety Streetlights JOINS PLACE Rajwada HOUR 13:00 slot 10-14 DAY TYPE Weekday URGENCY High LANGUAGE English PEOPLE 1 PHOTO VERIFIED Not yet TIME TO FIX Once fixed Understood by Sonnet 5.5, medium effort"
+  },
+  {
+   "line": "F4",
+   "id": "the report flows to its agents (routed card)",
+   "status": "pass",
+   "detail": "Sent to Women safety with Streetlights Women safety Streetlights"
+  },
+  {
+   "line": "F4",
+   "id": "the agents' priority list orders urgency, then people, then age (header; yours first by urgency, then the simulated background in the same order)",
+   "status": "pass",
+   "detail": "THE AGENTS’ QUEUE urgency, then people, then age 1 The dark lane: Dark lane behind Rajwada feels uns | live urgency order 3>2, background 3>3 | rows: 1 The dark lane: Dark lane behind Rajwada feels unsafe for girls at night Women safety · 1 person · 4 min ago URGENT || 2 Your bins: Dustbins overflowing near the food stalls close to Rajwada Sanitation · 4 people · 5 min ago NORMAL || 3 Water problem reported at Bhawarkua Square Water · 2 people · 3 days ago · simulated URGENT || 4 Road problem reported at Radisson Square Roads · 2 people · 1 days ago · simulated URGENT"
+  },
+  {
+   "line": "F4",
+   "id": "the issue's conversation opens, owned by one agent on the corporation's side, Open",
+   "status": "pass",
+   "detail": "Sanitation owns this issue, for the city Open Dustbins overflowing near the food stalls close to Rajwada Rajwada food stalls · 4 people · 5 reports Sanitation CITY 13:15 Sanitation has this issue for the city. Every step shows here, and this conversation closes once it is fixed. Post Every message is checked first: no "
+  },
+  {
+   "line": "F4",
+   "id": "each step appears beside the phone (trail: Joined, Understood by Sonnet 5.5, categories, the parameter card, routed, queue, conversation)",
+   "status": "pass",
+   "detail": "Placed: Rajwada food stalls the place is set from the mission | Photo verified live photo, shown on the issue | Joined: 5 reports 4 people on one pin · merged in code: same kind, within 120 m and 12 hours | Understood: safety by Sonnet 5.5, medium effort | Women safety + Streetlights primary agent first | The parameter card what the model learns from | Sent to Women safety with Streetlights | Into the agents’ queue urgency, then people, then age"
+  },
+  {
+   "line": "F4",
+   "id": "no points or coins on chapter 4",
+   "status": "pass",
+   "detail": "[]"
+  }
+ ],
+ "issues": {
+  "console": [
+   "s4: Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "failed": [
+   "s4: HTTP 404 /api/issue/photo?room=t-fd3e01&id=r_lagsoy07"
+  ],
+  "pageerrors": []
+ },
+ "notes": [
+  "server pins: [{\"kind\":\"safety\",\"place\":\"Rajwada\",\"count\":1,\"verified\":false},{\"kind\":\"garbage\",\"place\":\"Rajwada food stalls\",\"count\":5,\"verified\":true}]"
+ ],
+ "timings": {
+  "f4_total_ms": 2504,
+  "points:ch4": "none",
+  "overflow:ch4": "none"
+ },
+ "shots": [
+  "out/verify-img/gateF/1440-F4-before.jpg",
+  "out/verify-img/gateF/1440-F4-feed-top.jpg",
+  "out/verify-img/gateF/1440-F4-dark-lane-tags.jpg",
+  "out/verify-img/gateF/1440-F4-parameter-card.jpg",
+  "out/verify-img/gateF/1440-F4-priority-list.jpg",
+  "out/verify-img/gateF/1440-F4-conversation.jpg",
+  "out/verify-img/gateF/1440-F4-chapter-end.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 2.6548,
+  "elevenlabs": 1.436
+ },
+ "server_pins": [
+  {
+   "kind": "safety",
+   "place": "Rajwada",
+   "count": 1,
+   "verified": false
+  },
+  {
+   "kind": "garbage",
+   "place": "Rajwada food stalls",
+   "count": 5,
+   "verified": true
+  }
+ ],
+ "spend_after": {
+  "anthropic": 2.6548,
+  "elevenlabs": 1.436
+ },
+ "finished": "2026-11-30T07:50:30.641Z"
+}
