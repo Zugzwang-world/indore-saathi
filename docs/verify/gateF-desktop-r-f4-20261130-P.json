@@ -1,0 +1,74 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-fpd301",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "r-f4",
+ "started": "2026-11-30T08:55:42.611Z",
+ "checks": [
+  {
+   "line": "F4r",
+   "id": "the photo joined a later report than the first (the gate order), so the old bug would have bitten",
+   "status": "pass",
+   "detail": "{\"report_id\":\"r_4zw3o2dv\",\"photo_report_id\":\"r_dti1i904\",\"photo_public\":true}"
+  },
+  {
+   "line": "F3r",
+   "id": "chapter 3's map shows the photo pin's thumbnail after a fresh load",
+   "status": "pass",
+   "detail": "[{\"complete\":true,\"w\":240,\"h\":180,\"src\":\"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAAB\"}]"
+  },
+  {
+   "line": "F4r",
+   "id": "chapter 4's map shows the own pin's photo thumbnail (before Do it for me)",
+   "status": "pass",
+   "detail": "[{\"complete\":true,\"w\":1280,\"h\":960,\"src\":\"/api/issue/photo?room=t-fpd301&id=r_dti1i904\"}]"
+  },
+  {
+   "line": "F4r",
+   "id": "after a reload, chapter 4's map shows the photo thumbnail",
+   "status": "pass",
+   "detail": "[{\"complete\":true,\"w\":1280,\"h\":960,\"src\":\"/api/issue/photo?room=t-fpd301&id=r_dti1i904\"}]"
+  },
+  {
+   "line": "F3r",
+   "id": "after a reload, chapter 3's map shows the photo thumbnail",
+   "status": "pass",
+   "detail": "[{\"complete\":true,\"w\":240,\"h\":180,\"src\":\"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAAB\"}]"
+  },
+  {
+   "line": "F4r",
+   "id": "no 404 (or any failed request) on /api/issue/photo through the whole walk, reload included",
+   "status": "pass",
+   "detail": "[] | all failed: []"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/gateF-prod/1440-F4R-ch3-after-load.jpg",
+  "out/verify-img/gateF-prod/1440-F4R-ch4-before-run.jpg",
+  "out/verify-img/gateF-prod/1440-F4R-ch4-after-reload.jpg",
+  "out/verify-img/gateF-prod/1440-F4R-ch3-after-reload.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 0.6112,
+  "elevenlabs": 0.2832
+ },
+ "issue_photos": [],
+ "story_report": {
+  "report_id": "r_4zw3o2dv",
+  "photo_report_id": "r_dti1i904",
+  "photo_public": true
+ },
+ "spend_after": {
+  "anthropic": 0.6404,
+  "elevenlabs": 0.2995
+ },
+ "finished": "2026-11-30T08:56:22.663Z"
+}

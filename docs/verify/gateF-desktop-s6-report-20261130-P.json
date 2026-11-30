@@ -1,0 +1,98 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-fpd302",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "s6-report",
+ "started": "2026-11-30T09:25:13.269Z",
+ "checks": [
+  {
+   "line": "F6",
+   "id": "\"Updated from your issue\" after your report shows before -> after (the model reruns on your report)",
+   "status": "pass",
+   "detail": "38% 53% chance of a report | reports expected 0.48 → 0.76 ; the chief’s rank #18 → #8 ; hours to fix a new one 5.7 → 7.2 | features: c1 reports in this slot, yesterday and today +2 0 → 2 ; c7 in this slot, last 7 days +2 2 → 4 ; c14 in this slot, last 14 days +2 13 → 15 ; c28 in this slot, last 28 days +2 36 → 38"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:ch6-report": "none"
+ },
+ "shots": [
+  "out/verify-img/gateF-prod/1440-F6-updated-from-your-issue-report.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.1468,
+  "elevenlabs": 0.4098
+ },
+ "forecast_update": {
+  "place": "Rajwada food stalls",
+  "agent": "sanitation",
+  "slot": "14-18",
+  "p_any": {
+   "before": 0.38,
+   "after": 0.53
+  },
+  "demand": {
+   "before": 0.48,
+   "after": 0.76
+  },
+  "rank": {
+   "before": 18,
+   "after": 8
+  },
+  "ttf_h": {
+   "before": 5.7,
+   "after": 7.2
+  },
+  "features": [
+   "c1 0->2",
+   "c7 2->4",
+   "c14 13->15",
+   "c28 36->38",
+   "c7_place 53->55",
+   "backlog 1->2",
+   "backlog_agent 3->4"
+  ]
+ },
+ "forecast_model": {
+  "version": "b9-model-1",
+  "trained_on": {
+   "from": "2026-06-03",
+   "to": "2026-11-29",
+   "days": 180
+  },
+  "label": "Simulated history, a real model: trained and validated for real on 180 simulated days of Indore. It proves the method, not the city's numbers."
+ },
+ "you_report": {
+  "text": "Updated from your issue Your report Your fix Running the model on this room… Live: it reruns on every report and fix.",
+  "big": "38% 53% chance of a report",
+  "pairs": [
+   "reports expected 0.48 → 0.76",
+   "the chief’s rank #18 → #8",
+   "hours to fix a new one 5.7 → 7.2"
+  ],
+  "feats": [
+   "c1 reports in this slot, yesterday and today +2 0 → 2",
+   "c7 in this slot, last 7 days +2 2 → 4",
+   "c14 in this slot, last 14 days +2 13 → 15",
+   "c28 in this slot, last 28 days +2 36 → 38",
+   "c7_place at this place, all day, 7 days +2 53 → 55",
+   "backlog open issues here +1 1 → 2",
+   "backlog_agent the agent’s open issues, city-wide +1 3 → 4"
+  ],
+  "steps": [
+   "Your report [done]",
+   "Your fix"
+  ]
+ },
+ "spend_after": {
+  "anthropic": 1.1468,
+  "elevenlabs": 0.4098
+ },
+ "finished": "2026-11-30T09:25:24.599Z"
+}

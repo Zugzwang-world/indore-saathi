@@ -47,7 +47,9 @@ try {
   }
   res.f4_timeline = tl;
   }
-  await sleep(2500);
+  // After "Do it for me" the chapter switches the phone to the conversation tab by itself, a few seconds after the button turns done: wait for that, then read the Reports tab.
+  if (!NORUN) { for (let k = 0; k < 30; k++) { const sel = await page.locator('#ch-4 [role=tab][aria-selected=true]').first().innerText().catch(() => ''); if (/Conversation/i.test(sel)) break; await sleep(500); } }
+  await sleep(1500);
   const fin = await snap(); const trFin = await trail();
   res.timings.f4_total_ms = Date.now() - tapAt;
   await page.getByRole('tab', { name: 'Reports' }).click().catch(() => {});

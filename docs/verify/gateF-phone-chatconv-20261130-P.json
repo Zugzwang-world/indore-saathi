@@ -1,0 +1,51 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-fpp301",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "chatconv",
+ "started": "2026-11-30T09:16:45.876Z",
+ "checks": [
+  {
+   "line": "F7",
+   "id": "/chat: the report's moments are motion cards (understood, placed, pin, category, routed, params), not plain bubbles",
+   "status": "pass",
+   "detail": "understood, placed, pin, merged, category, routed, params"
+  },
+  {
+   "line": "F7",
+   "id": "/chat: the pin card opens the issue and its conversation, owned by one agent on the corporation's side (Open)",
+   "status": "pass",
+   "detail": "Traffic owns this issue, for the city Open No messages yet. Seen it too? Say so here. Post Every message is checked first: no names, numbers or abuse."
+  },
+  {
+   "line": "F7",
+   "id": "/chat: no points or coins",
+   "status": "pass",
+   "detail": "[]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "points:chat": "none",
+  "overflow:chat": "none"
+ },
+ "shots": [
+  "out/verify-img/gateF-prod/390-F7-chat-cards.jpg",
+  "out/verify-img/gateF-prod/390-F7-chat-issue-conversation.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 0.8824,
+  "elevenlabs": 0.349
+ },
+ "spend_after": {
+  "anthropic": 0.8915,
+  "elevenlabs": 0.3526
+ },
+ "finished": "2026-11-30T09:16:57.816Z"
+}
