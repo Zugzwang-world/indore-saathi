@@ -103,8 +103,8 @@ export function YourIssue({ room, forecast, source, error, reported, fixed, onRe
           {card.length > 0 && <div className="ln-you-card"><DecisionCards room={room} decisions={card} slots={forecast.slots} onApproved={onApproved} heading={false} /></div>}
         </>
       )}
-      <p className="ln-you-foot">
-        {forecast?.model ? `Model ${forecast.model.version}, trained on ${forecast.model.trained_on.days} simulated days. ` : ''}
+      <p className="ln-you-foot" title={forecast?.model ? `Model ${forecast.model.version}` : undefined}>
+        {forecast?.model ? `The model was trained on ${forecast.model.trained_on.days} simulated days. ` : ''}
         {source === 'fixture' ? 'Sample data: the API is not running here.' : 'Live: your report and your fix update the model’s inputs, and its forecast reruns.'}
       </p>
     </section>
