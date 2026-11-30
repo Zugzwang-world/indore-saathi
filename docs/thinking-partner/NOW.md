@@ -2,7 +2,7 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 30 Nov 2026, afternoon IST. **B8 and B9 are on production, tagged `final-freeze`** (main 61a0fff). The B9 lead did the production step (docs/briefs/B9-final-build.md); the main Coordinator held main still until then.
+Updated: 30 Nov 2026, evening IST. **B8 and B9 are on production, tagged `final-freeze`** (main 61a0fff); since then only `/privacy` and the WhatsApp keys (DECISIONS 200). The B9 lead did the production step (docs/briefs/B9-final-build.md); the main Coordinator held main still until then.
 
 ## For the kit, later
 
@@ -17,12 +17,13 @@ Updated: 30 Nov 2026, afternoon IST. **B8 and B9 are on production, tagged `fina
 - **Decisions:** DECISIONS 132 to 199 (B8 and B9, folded from docs/story/LOG.md, whose summary sits at its top).
 - **Spend this run:** Anthropic about 10.2 of 20 USD (preview testing 3.45, production gate 1.41, the model's Opus calls 5.38), ElevenLabs about 2.3 of 10, fal 0.58 of 10. Production's live ledger: 7.80 of 30 USD Anthropic and 2.40 of 10 ElevenLabs; no daily limit (refinement C), the totals are the hard stop.
 - **`city`** reseeded after the merge (52 pins, 126 reports, 2 events, with reporter data).
-- **Blocked:** nothing.
+- **WhatsApp** (DECISIONS 200): all five keys on Vercel, room `demo`, `/api/whatsapp` passes Meta's verify, `/privacy` live, a 1024 px स icon on the founder's Desktop for Meta. Not yet receiving: the app is not subscribed to the WABA's messages, and Meta delivers only dashboard test webhooks while the app is unpublished.
+- **Blocked:** Meta health says BLOCKED: payment method error on the WABA, business not verified, business profile missing legal name, country and website. Replies inside the 24-hour window are not blocked by these.
 
 ## Next
 
 1. **Tomorrow, the deliverables pass** (not in B9): the README, deck, submission video, form and leave-behind describe none of B8 or B9 yet; `README.md` and `docs/submission.md` still call `/` the live map and `/tour` the tour, and the AI evaluation reads them. Lead with the hit rate and deviance skill, never MAE; quote the model's +8 to +28 percent range; numbers only from `web/content/numbers.json` (the `MODEL_*` and `REPLAY_*` keys are new).
-2. Then B4 part B with the founder: Meta and the WhatsApp clip, uploads, the repo public, the form.
+2. Then B4 part B with the founder: finish Meta (Verify and save in the webhook form, subscribe the `messages` field, subscribe our app to the WABA, publish the app with /privacy as the privacy URL and the icon), the WhatsApp clip, uploads, the repo public, the form.
 
 ## Founder asks
 
