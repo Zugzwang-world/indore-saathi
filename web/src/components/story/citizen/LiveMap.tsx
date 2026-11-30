@@ -53,13 +53,15 @@ export interface LiveMapProps {
   zoom?: number
   label: string
   className?: string
+  /** B11 (R7): a report's locate button was tapped: fly to this pin and pulse it (a new `n` flies again). */
+  locate?: { pinId: string; n: number } | null
 }
 
 const RAJWADA_CENTER: [number, number] = [75.8551, 22.7183]
 
 interface Entry { marker: Marker; el: HTMLDivElement }
 
-export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7, label, className }: LiveMapProps) {
+export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7, label, className, locate }: LiveMapProps) {
   const boxRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MlMap | null>(null)
   const entries = useRef(new Map<string, Entry>())
@@ -121,6 +123,21 @@ export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7,
     map.easeTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), zoom + 0.3), offset: [-30, 50], duration: reduce ? 0 : 1100, essential: true })
   }, [focusId, pins, ready, zoom])
 
+  // B11 (R7): the locate button. Fly to the pin, close in, and pulse it, so it is plainly a real pin.
+  const [pulse, setPulse] = useState<{ pinId: string; n: number } | null>(null)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready || !locate) return
+    const p = pins.find((x) => x.id === locate.pinId)
+    if (!p) return
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    map.flyTo({ center: [p.lon, p.lat], zoom: Math.min(17.6, Math.max(map.getZoom() + 0.6, zoom + 1.2)), offset: [0, 50], duration: reduce ? 0 : 1300, essential: true })
+    setPulse(locate)
+    const t = setTimeout(() => setPulse((x) => (x && x.n === locate.n ? null : x)), 3600)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locate?.n, ready])
+
   const byId = useMemo(() => new Map(pins.map((p) => [p.id, p])), [pins])
 
   return (
@@ -129,13 +146,13 @@ export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7,
       {[...entries.current.entries()].map(([id, e]) => {
         const p = byId.get(id)
         if (!p) return null
-        return createPortal(<PinView pin={p} callout={callout?.pinId === id ? callout.content : undefined} />, e.el, id)
+        return createPortal(<PinView pin={p} callout={callout?.pinId === id ? callout.content : undefined} pulse={pulse?.pinId === id ? pulse.n : undefined} />, e.el, id)
       })}
     </div>
   )
 }
 
-function PinView({ pin: p, callout }: { pin: LivePin; callout?: ReactNode }) {
+function PinView({ pin: p, callout, pulse }: { pin: LivePin; callout?: ReactNode; pulse?: number }) {
   // The count rises: each new report flies into the pin.
   const last = useRef(p.count)
   const [joins, setJoins] = useState<number[]>([])
@@ -162,6 +179,7 @@ function PinView({ pin: p, callout }: { pin: LivePin; callout?: ReactNode }) {
   return (
     <div className={cls} style={{ ['--k' as string]: `var(--kind-${p.kind})` }}>
       {p.mine && <span className="lm-ring" aria-hidden="true" />}
+      {pulse !== undefined && <span key={pulse} className="lm-locate" aria-hidden="true"><i /><i /><i /></span>}
       <button type="button" className="lm-dot" aria-label={aria} title={p.label}>
         {p.photo ? <img src={p.photo} alt="" /> : glyph}
       </button>
