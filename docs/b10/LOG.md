@@ -31,9 +31,9 @@
 
 **Spend, by ledger** (the founder's limits: Anthropic 6 USD more and ElevenLabs 2 more on the preview; fal nothing):
 - **The preview ledger:** Anthropic 8.13 → 10.87 USD (+2.74), ElevenLabs 2.91 → 3.94 (+1.03), for the lanes' testing, the reel, the snapshots and the three walks.
-- **Production's ledger:** Anthropic 8.11 → 9.76 USD (+1.65) and ElevenLabs 2.54 → 3.17 (+0.63) for the three production walks; then the founder's pack (two full story runs): PACK_SPEND.
+- **Production's ledger:** Anthropic 8.11 → 9.76 USD (+1.65) and ElevenLabs 2.54 → 3.17 (+0.63) for the three production walks; then the founder's pack (two full story runs): +0.16 USD Anthropic and +0.07 ElevenLabs (production 9.76 → 9.92 and 3.17 → 3.24).
 - **The TTS ledger:** 0.845 → 0.852 USD (the chief's three fillers). **fal:** nothing.
-- **One full walk of the story on production** ("Do it all for me", chapters 3 to 6 with voice): STORY_COST. Sized to 14 Dec: production has PROD_LEFT.
+- **One full walk of the story on production** ("Do it all for me", chapters 3 to 6 with voice): about 0.08 USD Anthropic and 0.03 USD ElevenLabs (one "Do it all for me" with voice, measured on production's ledger over two runs). Sized to 14 Dec: production has about 20.1 USD Anthropic (of 30) and 6.8 USD ElevenLabs (of 10) left, roughly 250 full walks before the totals stop it; the ElevenLabs account balance itself was never checked.
 
 **Dropped:** nothing on the priority list but CI (10), which GitHub's billing blocked. Streaming the chief's final Claude round was not done: it sits behind a number check that needs the whole answer, so his first sentence is voiced on its own instead.
 
