@@ -49,7 +49,7 @@ Functions run in Mumbai (`bom1`, `web/vercel.json`), next to the Supabase projec
 
 | Route | Phase | In | Out |
 | --- | --- | --- | --- |
-| `POST /api/turn` | 1 | `multipart/form-data`: `room`, `user`, `text` or `audio` (File, at most 4 MB), optional `lat` and `lon` (a shared pin), optional `photo` (image, at most 1.5 MB), optional `voice=1` (speak the reply) | `application/x-ndjson`: `TurnEvent` lines |
+| `POST /api/turn` | 1 | `multipart/form-data`: `room`, `user`, `text` or `audio` (File, at most 4 MB), optional `lat` and `lon` (a shared pin), optional `photo` (image, at most 1.5 MB), optional `voice=1` (speak the reply), optional `lang_hint` (`hi`, `en` or `hinglish`; B10) | `application/x-ndjson`: `TurnEvent` lines |
 | `GET /api/map?room=` | 1 | | `MapResponse` (public pins only) |
 | `GET /api/thread?room=&user=` | 1 | | `ThreadResponse` (the citizen's conversation, notices from officials included); `no-store` |
 | `POST /api/reset?room=` | 1 | `demo`, `t-*` or `bench-*`; `city` only with the header `x-reset-key` equal to the server's `CITY_RESET_KEY` (sent by `scripts/seed/`, never by the browser); `&seed=none` clears a room without seeding it (bare benchmark rooms) | `ResetResponse` |
@@ -340,3 +340,30 @@ Everything is in MODEL-SPEC.md. The files: `web/content/model/bundle.json`, `sta
 ### Spend for the run (B9; docs/story/LOG.md, decision 3)
 
 Previews: `SAATHI_DAILY_CAP_ANTHROPIC_USD=12`, `SAATHI_TOTAL_CAP_ANTHROPIC_USD=16.7`, `SAATHI_DAILY_CAP_ELEVENLABS_USD=5`, `SAATHI_TOTAL_CAP_ELEVENLABS_USD=6.2` (Vercel Preview only; `spend.ts` honours the totals only on a preview ledger). Local: `KIT_FAL_CAP_USD=24`, `KIT_ELEVENLABS_CAP_USD=5.77`, the model ledger 8 USD. Production is unchanged: no daily limit, 30 and 10 USD totals.
+
+## B10: the core code freeze (on branch `b10`; docs/briefs/B10-core-freeze.md)
+
+The last technical round: after it, changes are user flow, look and words only. The lead's log is `docs/b10/LOG.md`, gate C is `docs/b10/DEMO-C.md`.
+
+### `lang_hint` on `POST /api/turn` (the lead; PHONE sends it, API honours it)
+
+- Optional form field, `hi` | `en` | `hinglish` (`LangHint`, `LANG_HINTS`): the language of the sample line the visitor picked on the page before speaking. Any other value is ignored. The browser's `streamTurn` sends it from `TurnInput.langHint`.
+- It settles one question only. A voice turn that would be classed Hindi or Hinglish is stored as Hinglish when the hint is `hinglish`, so its reply and notices ("Fixed" among them) come in Latin script; with `hi`, as Hindi, in Devanagari. It never turns English into Hindi or Hindi into English, and a turn without it behaves exactly as before.
+- Kept on the report as `lang_hint` (`Report.lang_hint`), next to `place_hint`.
+
+### Warm-ups (API adds the routes; PHONE calls them)
+
+`GET /api/ops/turn` and `GET /api/ops/flow` warm their functions, as `GET /api/turn` and `GET /api/guide` already do: no paid call, no store write. The story calls `GET /api/turn` when chapter 3 comes into view and the two ops GETs when chapter 5 does.
+
+### The spoken approve (API)
+
+The first sound comes within 1.5 s of the tap: a short neutral filler in the chief's voice, one per language the chief speaks, made once through the TTS ledger and labelled synthetic like the rest, never saying the plan is approved before the chief has answered; none when the voice is off or at the cap. The chief's first sentence is spoken as soon as it exists, the rest after it. New shapes go in the B10 block at the end of `web/shared/types.ts`.
+
+### The messaging adapter, parked (API)
+
+WhatsApp is the next channel, not live: nothing about it shows on the site (`/presenter`'s room switch and outbox only with `?wa=1`; `/privacy` speaks of "a messaging channel, when one is connected"). The adapter's code stays: a plain greeting gets the greeting alone (the quick "placing it on the map" line goes out only for a report or a voice note), and status webhooks are logged with their error code and title, the outbox record showing delivered or failed. Tested in dry-run and `bench-*` rooms only.
+
+### Spend for the run (B10)
+
+Previews: `SAATHI_TOTAL_CAP_ANTHROPIC_USD=14.13` (the preview ledger's 8.13 plus 6) and `SAATHI_TOTAL_CAP_ELEVENLABS_USD=4.91` (its 2.91 plus 2), the daily fuses unchanged at 12 and 5. Local: `KIT_ELEVENLABS_CAP_USD=3` (the TTS ledger at 0.85), `KIT_FAL_CAP_USD=13.84` (the fal ledger's total: no fal this run). Production is unchanged: no daily limit, 30 and 10 USD totals.
+

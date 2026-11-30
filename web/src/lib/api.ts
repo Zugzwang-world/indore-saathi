@@ -3,7 +3,7 @@
 // page carries ?mock=1. Once a route has answered for real, it never falls back again: a later failure keeps the last
 // values on screen instead of swapping in sample data.
 import type {
-  ChatMessage, DecideResponse, ForecastResponse, HealthResponse, IssueResponse, Lang, MapResponse, PublicPin,
+  ChatMessage, DecideResponse, ForecastResponse, HealthResponse, IssueResponse, Lang, LangHint, MapResponse, PublicPin,
   ResetResponse, ThreadResponse, TurnEvent,
 } from '../../shared/types'
 import { fixturePins, fixtureTrace, fixtureTurn } from '../../shared/fixtures'
@@ -154,6 +154,8 @@ export interface TurnInput {
   photoSample?: boolean
   /** B8: the place handed from the 3D mission or the story (a places.json id, e.g. 'rajwada-stalls'). */
   placeId?: string
+  /** B10: the language of the sample line the visitor chose before speaking (contract/README.md, B10). */
+  langHint?: LangHint
 }
 
 export async function streamTurn(input: TurnInput, onTurnEvent: (e: TurnEvent, source: Source) => void, signal?: AbortSignal): Promise<Source> {
@@ -172,6 +174,7 @@ export async function streamTurn(input: TurnInput, onTurnEvent: (e: TurnEvent, s
     if (input.photo) fd.set('photo', input.photo, input.photoName ?? 'photo.jpg')
     if (input.photoSample) fd.set('photo_sample', '1')
     if (input.placeId) fd.set('place_id', input.placeId)
+    if (input.langHint) fd.set('lang_hint', input.langHint)
     let r: Response
     try {
       r = await fetch('/api/turn', { method: 'POST', body: fd, signal })
