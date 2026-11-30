@@ -1004,3 +1004,19 @@ export interface LiveUpdate {
 // docs/briefs/B10-core-freeze.md. New event or response shapes for the spoken approve's filler, the warm-ups and the
 // adapter's delivery status go in this block only, so lanes never collide elsewhere in this file.
 
+/** B10 (API): the spoken approve's filler is an ordinary OpsEvent `audio` with this message_id and a static URL
+ *  (web/public/audio/fillers/chief-*.mp3, synthetic), sent at once on a voice=1 turn unless the voice is at its cap. */
+export const OPS_FILLER_ID = 'filler'
+
+/** B10 (API): a sent WhatsApp message's delivery, from Meta's status webhooks, kept on its outbox entry
+ *  (`WaOutboxEntry & WaDelivery` in GET /api/wa-outbox). A failed status also sets the entry's `ok: false` and `error`
+ *  ("131031 Business Account locked"), so the presenter's outbox shows it as it shows a failed send. */
+export interface WaDelivery {
+  /** The message id Meta returned ('wamid.…'; 'wamid.dry-run-…' in dry-run). Not on media uploads. */
+  wamid?: string
+  status?: 'sent' | 'delivered' | 'read' | 'failed'
+  status_at?: string
+  error_code?: number | string
+  error_title?: string
+}
+

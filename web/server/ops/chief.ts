@@ -7,7 +7,7 @@
 // template from the tool results. Department agents' lines are templates (no AI) and post after the chief's reply.
 import type Anthropic from '@anthropic-ai/sdk'
 import { waitUntil } from '@vercel/functions'
-import { AGENT_IDS, TASK_FLOW, type AgentId, type Lang, type OpsEvent, type OpsMessage, type Proposal, type Task, type TraceStep } from '../../shared/types.js'
+import { AGENT_IDS, OPS_FILLER_ID, TASK_FLOW, type AgentId, type Lang, type OpsEvent, type OpsMessage, type Proposal, type Task, type TraceStep } from '../../shared/types.js'
 import { PLACES, PLACE_BY_ID } from '../content.js'
 import { runAutoCrew } from '../crew/auto.js'
 import { ElevenCapError, STT_MODEL, stt } from '../eleven.js'
@@ -311,7 +311,7 @@ export async function runChief(i: ChiefInput, emit: (e: OpsEvent) => void): Prom
   if (i.voice) {
     const typed = (i.text ?? '').trim()
     const filler = chiefFiller(typed ? officialLang(typed, null) : i.lang, ledger)
-    if (filler) emit({ type: 'audio', message_id: 'filler', audio_url: filler, ms: since() })
+    if (filler) emit({ type: 'audio', message_id: OPS_FILLER_ID, audio_url: filler, ms: since() })
   }
 
   try {

@@ -45,8 +45,10 @@ async function call(o: {
 }): Promise<CallResult> {
   const base = { endpoint: o.endpoint, type: o.type, to_user: o.to.user, summary: o.summary, ...(o.audio ? { audio: o.audio } : {}), body: o.shown }
   if (dryRun()) {
-    const fake = o.type === 'media_upload' ? `dry-media-${Date.now().toString(36)}` : `wamid.dry-run-${Date.now().toString(36)}`
-    const entry = await recordOutbox({ ...base, dry_run: true, ok: true })
+    const uniq = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+    const fake = o.type === 'media_upload' ? `dry-media-${uniq}` : `wamid.dry-run-${uniq}`
+    // B10: a message's wamid is kept on its outbox entry, so a status webhook can find it (markDelivery, db.ts).
+    const entry = await recordOutbox({ ...base, dry_run: true, ok: true, ...(o.type === 'media_upload' ? {} : { wamid: fake }) })
     return { ok: true, dry_run: true, id: fake, entry }
   }
   let ok = false
@@ -67,7 +69,7 @@ async function call(o: {
   } catch (e) {
     error = errOf(e)
   }
-  const entry = await recordOutbox({ ...base, dry_run: false, ok, ...(error ? { error } : {}) })
+  const entry = await recordOutbox({ ...base, dry_run: false, ok, ...(error ? { error } : {}), ...(id && o.type !== 'media_upload' ? { wamid: id } : {}) })
   return { ok, dry_run: false, id, error, entry }
 }
 
