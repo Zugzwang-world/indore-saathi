@@ -33,10 +33,12 @@ function layout(W: number) {
   const edges: Edge[] = []
   const add = (n: Node) => nodes.set(n.id, n)
   const topY = 32
-  const rt = cols === 8 ? 15 : 14
+  // B11 CITY (R12): a wider tree (chapter 5 gives it more of the screen) draws larger bubbles.
+  const big = W >= 540
+  const rt = big ? 17 : cols === 8 ? 15 : 14
   add({ id: 'citizen', x: Math.max(rt + 4, W * 0.08), y: topY, r: rt, kind: 'top', color: 'var(--fg)', icon: GLYPH.citizen, label: ['Citizen'] })
   add({ id: 'saathi', x: W * 0.29, y: topY, r: rt, kind: 'top', color: 'var(--accent2)', icon: GLYPH.saathi, label: ['Saathi'] })
-  add({ id: 'chief', x: W * 0.5, y: topY, r: cols === 8 ? 22 : 21, kind: 'chief', color: CHIEF.color, icon: CHIEF.icon, label: ['Chief'] })
+  add({ id: 'chief', x: W * 0.5, y: topY, r: big ? 26 : cols === 8 ? 22 : 21, kind: 'chief', color: CHIEF.color, icon: CHIEF.icon, label: ['Chief'] })
   add({ id: 'model', x: Math.min(W - rt - 4, W * 0.86), y: topY, r: rt, kind: 'top', color: 'var(--ring)', icon: GLYPH.model, label: ['Model'] })
   const c = nodes.get('chief')!
   const line = (a: string, b: string) => {
@@ -48,9 +50,9 @@ function layout(W: number) {
   line('saathi', 'chief')
   line('model', 'chief')
 
-  const ra = cols === 8 ? 17 : 19
-  const cr = cols === 8 ? 5 : 5.5
-  const dx = cols === 8 ? 12.5 : 15
+  const ra = big ? 21 : cols === 8 ? 17 : 19
+  const cr = big ? 6 : cols === 8 ? 5 : 5.5
+  const dx = big ? 15 : cols === 8 ? 12.5 : 15
   const rowH = 142
   AGENT_IDS.forEach((id, i) => {
     const a = AGENT_BY_ID.get(id)
@@ -207,7 +209,7 @@ export default function OpsTree({ ops, steps }: { ops: OpsStateResponse | null; 
   const all = [...nodes.values()]
 
   return (
-    <figure className="ot" aria-label="City Ops as a family tree: the chief, the 8 department agents and their 3 simulated crews each">
+    <figure className={`ot${W >= 540 ? " big" : ""}`} aria-label="City Ops as a family tree: the chief, the 8 department agents and their 3 simulated crews each">
       <div className="ot-box" ref={box}>
         <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-hidden="true">
           <g className="ot-edges">
