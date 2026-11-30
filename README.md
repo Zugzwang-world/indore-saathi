@@ -1,11 +1,11 @@
 # Indore Saathi
 
-**Indore's AI companion for visitors, citizens and the city.** Built for Build 2036 (Hack2skill, the 11th TiE Global Summit 2026, Indore), challenge The Rise of New India, team Indore Saathi, solo. Any citizen of Indore can talk to it in Hindi, English or Hinglish, by voice or text; what people report becomes a live, shared city map, the city's agents act on it, and the city learns from what happened.
+**Indore's AI companion for visitors, citizens and the city.** Built for Build 2036 (Hack2skill, the 11th TiE Global Summit 2026, Indore), challenge The Rise of New India, team Indore Saathi, solo. Any citizen of Indore can talk to it in Hindi, English or Hinglish, by voice or text; an AI, self-learning city: it talks with citizens in their own language, what people report becomes a live, shared city map, AI agents handle each report, officials approve, and the city gets better with use.
 
 **Live, no login: https://indore-saathi.vercel.app** (the six-chapter story opens at `/`)
 
-- **The problem.** Cities are putting complaint bots on WhatsApp (Indore's city corporation announced one in July 2026), and every report goes into a private one-to-one chat. Citizens cannot see what others reported or whether it was fixed, officials get a pile of messages instead of a picture, and nothing carries over to the next event.
-- **Fit with The Rise of New India.** Our fit is a fast-growing regional hub, starting with Indore and Madhya Pradesh, in civic governance and clean urban infrastructure. Indore Saathi is built for Indore itself: a report becomes a pin on a shared map, eight department agents with their crews act on it, a photo check closes it, every reporter is told, and the city's model learns from each report and fix. A rollout plan, one ward and then the city and other Madhya Pradesh cities, is [below](#rollout-a-plan-not-built).
+- **The problem.** Indore's city website is a page to read and its helpline bot is a fixed menu: it takes a complaint and never learns from it. A complaint goes into a private chat. Citizens cannot see what others reported or whether it was fixed, officials get a pile of messages instead of a picture, and nothing carries over to the next event.
+- **Fit with The Rise of New India.** Our fit is civic governance and clean urban infrastructure for a fast-rising regional hub, starting with Indore and Madhya Pradesh. Indore Saathi is built for Indore itself: a report becomes a pin on a shared map, eight department agents with their simulated crews act on it, a photo check closes it, every reporter is told, and the city's model learns from each report and fix. What comes next, a city that learns from its own data, is [below](#whats-next-a-plan-not-built).
 - **Architecture.** One assistant core handles every turn, voice or text. Claude Sonnet 5.5 and ElevenLabs do the AI steps (hear, understand, word, speak, check a photo); plain code does everything that must be exact (scrub, place, merge, count, route, check the AI's numbers). A chief agent and eight department agents with simulated crews run the city's side, and a gradient-boosted model (LightGBM, trained in Python, run by a TypeScript evaluator) forecasts where reports will come. The web app, one Supabase table and Vercel Functions in Mumbai sit around that core (the diagram is [below](#architecture)).
 - **Working proof.** It is live and works end to end in your browser. Gate F, our walk of the whole path at 1440x900 and 390x844 with voice, passed 18 of 18 lines on the preview and on production ([details](#working-proof)). On 30 labelled test notes in Hindi, English and Hinglish (synthetic voices, so a best case), 27 of 28 reports were sorted into the right kind, the pin appeared a median 2.6 s after the note arrived and the spoken reply a median 4.1 s, at 0.0132 USD a report; the learning model, trained and validated for real on simulated history, hits 222 of 560 top-20 hotspot cells at day 90 against the best baseline's 174 ([the learning model](#the-learning-model)).
 
@@ -58,7 +58,7 @@ The story at `/` has six chapters. The snapshots are of the live site, taken by 
 
 ## The problem
 
-Indian cities are putting complaint bots on WhatsApp, and Indore's city corporation announced one in July 2026. Each report goes into a private one-to-one chat. Three things follow:
+Indore's city website is a page to read, and its helpline bot is a fixed menu: it takes your complaint and never learns from it. Across India, citizen assistants take complaints in private one-to-one chats. Each report goes into a private chat. Three things follow:
 
 1. **Citizens cannot see the city.** They do not know what others reported near them, or whether it was fixed.
 2. **Officials get a pile of messages, not a picture.** Ten people reporting the same overflowing bin can look like ten tickets.
@@ -68,11 +68,11 @@ A complaint bot alone is a commodity. The public sources we checked on 26 Novemb
 
 | What exists | What it does | What it lacks that Saathi shows | Source |
 | --- | --- | --- | --- |
-| Indore Municipal Corporation WhatsApp chatbot, announced July 2026 | Complaints by WhatsApp | No shared map, no memory, no crowd view | patrika.com, 27 Jul 2026 |
-| Mana Mitra, Andhra Pradesh | 1,126 services on WhatsApp across 35 departments | Delivers services; no shared city picture, no learning across events | deccanchronicle.com; letsdatascience.com |
+| Indore Municipal Corporation's helpline bot (a complaints bot was announced July 2026) | A fixed menu that takes the complaint | No shared map, no memory, no learning | patrika.com, 27 Jul 2026 |
+| Mana Mitra, Andhra Pradesh | 1,126 services on a messaging app across 35 departments | Delivers services; no shared city picture, no learning across events | deccanchronicle.com; letsdatascience.com |
 | CCRS 2.0, Ahmedabad, March 2026 | AI voice agent for complaints; groups duplicates, checks photos | A back-office system: no public map, no proactive planning | english.gujaratsamachar.com |
-| Hello A Ward, Mumbai, October 2026 | AI WhatsApp assistant for civic complaints | Same | freepressjournal.in |
-| Boti, Buenos Aires | City WhatsApp assistant since 2019, generative AI since 2024 | No shared map or memory | buenosaires.gob.ar; aws.amazon.com |
+| Hello A Ward, Mumbai, October 2026 | AI assistant on a messaging app for civic complaints | Same | freepressjournal.in |
+| Boti, Buenos Aires | City assistant on a messaging app since 2019, generative AI since 2024 | No shared map or memory | buenosaires.gob.ar; aws.amazon.com |
 | FixMyStreet, Ushahidi | Public maps of citizen reports | Not AI-native: no voice, no memory | github.com |
 | Talk to the City | Open-source tool that clusters many citizens' views | Not live, not on a map | ai.objectives.institute |
 
@@ -80,25 +80,26 @@ A GitHub search on 26 November 2026 also found about 4,800 repositories updated 
 
 ## Fit with The Rise of New India
 
-The Rise of New India is the challenge we chose, and our fit, in our own words, is a fast-growing regional hub: Indore first, then Madhya Pradesh. The table reads it row by row.
+The Rise of New India is the challenge we chose, and our fit, in our own words, is a fast-rising regional hub: Indore first, then Madhya Pradesh. The table reads it row by row.
+The challenge's own text, as the organisers give it: Starting with Indore and Madhya Pradesh, build practical innovations for fast-rising regional hubs—across AgriTech, civic governance, MSME digitization, skilling, and clean urban infrastructure.
 
 | What we take the challenge to ask for | What Indore Saathi does | Where to see it |
 | --- | --- | --- |
-| A fast-growing regional hub, starting with Indore and Madhya Pradesh | Everything is Indore: our list of 56 Indore places (Rajwada, Sarafa, the Brilliant Convention Centre and others), reports placed on Indore's streets, a past and a next event at the summit venue, a simulated half year of Indore's festivals and monsoon for the model. Madhya Pradesh comes after Indore, in the rollout plan below | `/map`, `/explore`, `/memory` |
+| A fast-rising regional hub, starting with Indore and Madhya Pradesh | Everything is Indore: our list of 56 Indore places (Rajwada, Sarafa, the Brilliant Convention Centre and others), reports placed on Indore's streets, a past and a next event at the summit venue, a simulated half year of Indore's festivals and monsoon for the model. Madhya Pradesh comes after Indore, in the plan below | `/map`, `/explore`, `/memory` |
 | Civic governance | The loop between citizen and official: a report becomes a pin, the right agent takes it, a crew's photo is checked by AI before the pin closes, and every person who reported it is told | `/ops`, `/official`, the thread in `/chat` |
 | Urban infrastructure | Reports are sorted into garbage, safety (dark spots, unsafe roads), water, road, crowd, event, place, emergency or other, merged so the same problem is one pin with a count, and routed to eight department agents (Sanitation, Women safety, Traffic, Emergency, Roads, Water, Streetlights, Event operations) | `/map` with the kind filters, `/ops` |
-| Practical | It runs in a browser from a voice note, with no app to install, on free or low-cost services at 0.0132 USD a report (measured, see Working proof). The next channel is the one cities already use, WhatsApp, as a thin adapter on the same assistant core | the cost per report in Working proof below |
+| Practical | It runs in a browser from a voice note, with no app to install, on free or low-cost services at 0.0132 USD a report (measured, see Working proof). Nothing to install | the cost per report in Working proof below |
 | Innovation | The city learns: a real gradient-boosted model, trained and validated on a simulated half year, forecasts where reports will come, ranks where the chief places crews, and updates from every report and fix; the memory replays the last event and posts a counted plan for the next | chapter 6 at `/`, `/memory` |
 
-### Rollout (a plan, not built)
+### What's next (a plan, not built)
 
-This is a plan, not something we have built or tested. It says how Saathi would grow from the demo to a city, one step at a time, so that each step can be checked before the next.
+This is a plan, not something we have built or tested. It leads with the self-learning city, and says how Saathi would grow from the demo to a city, one step at a time, so that each step can be checked before the next.
 
-1. **One event.** Run it at one event at the Brilliant Convention Centre, the venue the demo is built around.
-2. **One ward.** Feed it from the city corporation's WhatsApp bot, which keeps taking complaints as it does today: Saathi sits on top of it, turns one ward's reports into pins on the shared map, and sends each closed pin back to the city's grievance system so the original complaint is closed there too.
+1. **A city that learns from its own data.** Real reports from one ward replace the simulated history. The model's hit rate and deviance are re-checked on them, against the same baselines, before anyone relies on it; until then it proves the method, not the city's numbers.
+2. **One event, then one ward.** Run it at one event at the Brilliant Convention Centre, the venue the demo is built around, then in one ward, with the department agents connected to real crews and each closed pin sent back to the city's own grievance system so the original complaint is closed there too.
 3. **The whole city, then Madhya Pradesh.** Widen from one ward to the whole city, then to other Madhya Pradesh cities.
 
-What the prototype lacks for this, and says so in the honest notes below: official logins (today anyone can assign or close a pin in the demo), a Supabase project of its own instead of a table in an existing one, a live messaging channel on a verified business number, and real data for the model (it learns from simulated history only).
+What the prototype lacks for this, and says so in the honest notes below: official logins (today anyone can assign or close a pin in the demo), a Supabase project of its own instead of a table in an existing one, real crews, and real data for the model (it learns from simulated history only).
 
 ## Architecture
 
@@ -145,7 +146,7 @@ flowchart TB
     class DB data
 ```
 
-The browser talks only to our own `/api`; the Supabase key never leaves the server. A messaging channel such as WhatsApp would be one more thin adapter in front of the same core; see the honest notes.
+The browser talks only to our own `/api`; the Supabase key never leaves the server.
 
 ### One turn, step by step
 
@@ -317,7 +318,7 @@ The seed data behind the demo, all simulated: 56 Indore places, 58 background re
 
 ## Honest notes
 
-- **WhatsApp is the next channel; the adapter is built and a real message has reached the map; replies go live once Meta verifies the business.** Nothing on the site depends on it: the browser chat is our own design and talks to the same assistant core. The adapter's code is in `web/server/whatsapp/` and `web/api/whatsapp.ts`, parked.
+- **The repo holds one parked adapter.** `web/server/whatsapp/` and `web/api/whatsapp.ts` are code from an earlier plan for a messaging-app adapter. It is not live, not part of the story and not the next step; nothing on the site depends on it, and the browser chat talks to the same assistant core without it.
 - **The background data is simulated.** Seeded reports carry `simulated: true`, are drawn hollow on the map and are labelled so. The learning model's history, the crews, the department agents' crews and the past event are simulated too, and every chapter-6 screen says so. Live reports come from the builder and people invited to try it. Nothing personal is on the map: no names, no phone numbers, and a citizen's photo is shown to officials only.
 - **The model proves the method, not the city's numbers.** It is trained on simulated history and was never trained on any citizen's data. The simulated world was reshaped once after the first run, and most of the replay's gain is the policy, not the model; both are stated in the learning model above and in `model/NOTES.md`.
 - **The test voices are synthetic, so the transcription numbers are a best case.** The audio of the 30 test notes is made with ElevenLabs voices and transcribed by ElevenLabs Scribe, the same vendor. A real person on a real street will be harder to transcribe. The voice path has been walked with recorded audio fed to the browser's microphone, not yet from a stranger's phone in the street.

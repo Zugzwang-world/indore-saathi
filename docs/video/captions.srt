@@ -1,107 +1,119 @@
 1
-00:00:00,250 --> 00:00:06,124
-Indian cities, Indore too, move complaints to WhatsApp, each in a private chat.
+00:00:00,250 --> 00:00:04,679
+This is how Indore talks to its city today. A website to read.
 
 2
-00:00:06,124 --> 00:00:14,750
-For The Rise of New India, starting with Indore and Madhya Pradesh, Indore Saathi puts every report on one live map.
+00:00:04,679 --> 00:00:10,750
+And a helpline bot: a fixed menu that takes your complaint, and never learns from it.
 
 3
-00:00:15,250 --> 00:00:19,536
-Each pin is a problem people reported; the number on it counts them.
+00:00:11,250 --> 00:00:13,058
+Indore Saathi changes that.
 
 4
-00:00:19,536 --> 00:00:22,750
-The hollow ones are simulated, and the map says so.
+00:00:13,058 --> 00:00:16,607
+One AI companion for visitors, citizens and the city.
 
 5
-00:00:23,250 --> 00:00:36,750
-Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain.
+00:00:16,607 --> 00:00:18,750
+Built for The Rise of New India.
 
 6
-00:00:37,250 --> 00:00:41,072
-In Hindi: the bins near the food court are full.
+00:00:19,250 --> 00:00:20,881
+Land at Rajwada, in 3D.
 
 7
-00:00:41,072 --> 00:00:46,486
-Within seconds the pin lands on the map, and a spoken reply follows.
+00:00:20,881 --> 00:00:24,922
+Ask Saathi about its history, its food, tonight's events.
 
 8
-00:00:46,486 --> 00:00:52,139
-Three more people report the same bins, in Hindi, English and Hinglish.
+00:00:24,922 --> 00:00:28,750
+One tap turns a visitor into a citizen with a mission.
 
 9
-00:00:52,139 --> 00:00:57,712
-Saathi does not draw four pins. It merges them into one, with a count.
+00:00:29,250 --> 00:00:32,177
+Report in your own voice, in your language:
 
 10
-00:00:57,712 --> 00:01:02,250
-Merging is code, not AI: same kind, close by, and recent.
+00:00:32,177 --> 00:00:34,015
+Hindi, Hinglish or English.
 
 11
-00:01:02,750 --> 00:01:06,635
-The official sees the queue, with the merged pin on top.
+00:00:34,015 --> 00:00:40,074
+Saathi understands your words and your photo, sorts it, and pins it on the live city map.
 
 12
-00:01:06,635 --> 00:01:09,618
-They assign it, then close it with a photo.
+00:00:40,074 --> 00:00:43,750
+On our test notes, the median is 2.6 seconds to a pin.
 
 13
-00:01:09,618 --> 00:01:13,226
-Everyone who reported it is told, in their own chat.
+00:00:44,250 --> 00:00:49,360
+Neighbours report the same bins, and four reports become one pin.
 
 14
-00:01:13,226 --> 00:01:17,250
-The photo goes to officials only, never to the public map.
+00:00:49,360 --> 00:00:56,750
+A dark lane is read as two problems, women's safety and streetlights, and goes to both agents.
 
 15
-00:01:17,750 --> 00:01:22,750
-Back in the chat, the reporter sees it: fixed, with the official's note.
+00:00:57,250 --> 00:00:58,993
+Now the city acts.
 
 16
-00:01:23,250 --> 00:01:24,964
-Then the city remembers.
+00:00:58,993 --> 00:01:04,029
+A chief agent and 8 department agents plan the work.
 
 17
-00:01:24,964 --> 00:01:33,679
-The replay shows a simulated past event's reports in time order, and garbage gathers at the food court after ten at night.
+00:01:04,029 --> 00:01:07,613
+The official approves, even by voice.
 
 18
-00:01:33,679 --> 00:01:37,964
-Without being asked, Saathi posts a plan for the next event.
+00:01:07,613 --> 00:01:15,941
+A crew's photo is checked by AI before the pin closes, and the citizen is told: fixed.
 
 19
-00:01:37,964 --> 00:01:44,321
-Each line carries the count it rests on: 23 garbage reports after ten at night last time.
+00:01:15,941 --> 00:01:18,750
+The crews here are simulated.
 
 20
-00:01:44,321 --> 00:01:48,321
-The numbers are counted in code. The AI only words them.
+00:01:19,250 --> 00:01:21,327
+And the city learns.
 
 21
-00:01:48,321 --> 00:01:51,250
-The official accepts the plan in one tap.
+00:01:21,327 --> 00:01:26,937
+A real model, trained on 180 simulated days of Indore.
 
 22
-00:01:51,750 --> 00:01:59,653
-Under the hood, every report keeps a trace: each step, its model, its effort and its milliseconds.
+00:01:26,937 --> 00:01:35,870
+With one day of history it picks 23 of 560 hotspots right, worse than a plain average.
 
 23
-00:01:59,653 --> 00:02:08,605
-Claude Sonnet 5.5 sorts and words, ElevenLabs transcribes and speaks, and plain code places, merges and counts.
+00:01:35,870 --> 00:01:42,310
+With ninety, 222 of 560, against 174 for the best simple rule.
 
 24
-00:02:08,605 --> 00:02:16,750
-On 30 test notes, the median time to a pin was 2.6 seconds, and to the first spoken word 4.1 seconds.
+00:01:42,310 --> 00:01:48,750
+Your report updates tonight's forecast, so crews go out first.
 
 25
-00:02:16,750 --> 00:02:21,750
-The test voices are synthetic, so those are best-case numbers.
+00:01:49,250 --> 00:01:58,142
+Under the hood, every report takes one path: heard, understood, checked, placed, merged, routed, learned from.
 
 26
-00:02:22,250 --> 00:02:25,821
-Everything you saw is live, and it needs no login.
+00:01:58,142 --> 00:02:02,750
+AI reads and words. Code counts, and checks every number.
 
 27
-00:02:25,821 --> 00:02:30,750
-Open the link, take the tour, and report something in your own voice.
+00:02:03,250 --> 00:02:07,419
+For citizens, one voice note. For officials, one clear picture.
+
+28
+00:02:07,419 --> 00:02:10,728
+For the city, a memory that gets better every day.
+
+29
+00:02:10,728 --> 00:02:13,971
+Indore showed India what a clean city looks like.
+
+30
+00:02:13,971 --> 00:02:16,750
+Now Indore can do it again. Indore Saathi.

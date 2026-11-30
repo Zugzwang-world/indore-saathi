@@ -1,43 +1,48 @@
-# The deck, on the organizers' template (docs/deck/template.pptx), one slide per section of CHECKLIST 11.
+# The deck, on the organizers' template (docs/deck/template.pptx), one slide per section of CHECKLIST 11, plus two slides on a copy of the
+# template's slide 11 (the agents; the learning model's performance).
 #
 #   uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --content docs/deck/deck.yaml \
-#       --numbers web/content/numbers.json --numbers docs/deck/facts.json --out out/deck/deck.pptx
+#       --numbers web/content/numbers.json --numbers docs/deck/facts.json --out out/deck/deck.pptx --strict
 #   uv run scripts/deck/render_deck.py out/deck/deck.pptx --max-mb 5 \
 #       --google-font "Poppins:400;600;700" --google-font "Poppins Medium=Poppins:500"
+#
+# B11 (30 Nov 2026): rewritten for the final product, the AI, self-learning city: it talks with citizens in a better way, AI agents
+# handle each report, officials and the government benefit, and it gets better with use. No messaging-app story. The
+# pictures are B10's snapshots of the live site (docs/readme/1-landing.jpg to 6-city-learns.jpg, scripts/reel/shots.mjs --readme).
 #
 # `base: N` copies the organizers' example slide N (their header, logos and footer bar). The slide's text box is set with `fields`
 # (the shape names come from `build_deck.py --list-layouts`); our own text, diagrams, table and pictures are `boxes`, `shapes`,
 # `flows`, `table` and `images` (see the docstring of build_deck.py). Positions are inches on a 10 x 5.625 in slide.
 #
-# Every number is a {{KEY}}: the measured ones come from web/content/numbers.json (written by scripts/bench/run.py), plain facts
-# (TEAM_LEADER, VIDEO_URL) from docs/deck/facts.json, which the founder fills. A key with no value stays as {{KEY}} and is listed
-# by the build, except TEAM_LEADER and VIDEO_URL, which sit in {{#KEY}} blocks or `when:` parts: their lines are left out until the
-# value exists, so no placeholder ever shows on a slide. Build the submitted file with --strict (it refuses while a {{KEY}} is
-# unfilled or a picture is missing). Seeded data is called simulated wherever it is mentioned. Pictures are made in phase 4 under
-# out/shots/ (live screenshots of the site at 1440x900 and 390x844); until then a dashed frame stands in and the build lists them.
+# Every number is a {{KEY}}: the measured ones come from web/content/numbers.json (written by scripts/bench/run.py and model/run.py),
+# plain facts (TEAM_LEADER, VIDEO_URL, CHALLENGE_TEXT, the seven-worlds range) from docs/deck/facts.json. A key with no value stays as
+# {{KEY}} and is listed by the build, except TEAM_LEADER and VIDEO_URL, which sit in {{#KEY}} blocks or `when:` parts: their lines are
+# left out until the value exists, so no placeholder ever shows on a slide. Build the submitted file with --strict (it refuses while a
+# {{KEY}} is unfilled or a picture is missing). Seeded data, crews and history are called simulated wherever they are mentioned.
+# Never mean absolute error as a headline: the model's measures are the hit rate and the deviance skill.
 slides:
   # 1. Team Name, Problem Statement, Team Leader Name
   - base: 1
     fields:
       "Google Shape;55;p13": "Team Name : Indore Saathi"
       "Google Shape;57;p13": "{{#TEAM_LEADER}}Team Leader Name : {{TEAM_LEADER}}{{/TEAM_LEADER}}"
-      "Google Shape;56;p13": "Problem Statement : Indore's complaints sit in private chats: no shared map"
+      "Google Shape;56;p13": "Problem Statement : Pages and menus that never learn from a complaint"
     images:
       - {src: docs/deck/art/rajwada-cover.jpg, at: [7.25, 3.45, 2.45, 1.25], caption: "AI-generated image: Rajwada at dusk"}
-    notes: "Open with the problem, not the product. Indore Saathi, for The Rise of New India: a voice assistant any citizen of Indore can talk to, a live shared map, a closed loop with officials, and a memory. The team leader's line appears when TEAM_LEADER is set in docs/deck/facts.json."
+    notes: "Open with the problem, not the product. Indore Saathi, for The Rise of New India: an AI, self-learning city. It talks with citizens in their own language, AI agents handle each report, officials approve, and the city gets better with use. The team leader's line appears when TEAM_LEADER is set in docs/deck/facts.json."
 
   # 2. Brief about the Prototype
   - base: 2
     boxes:
       - at: [0.55, 1.75, 8.9, 3.55]
-        size: 11.5
+        size: 11
         lines:
-          - "**Problem.** Indore's city corporation announced a WhatsApp complaints bot in July 2026, but every report sits in a private chat. Citizens cannot see the city, officials get a pile of messages, and nothing carries over to the next event."
-          - "**Challenge.** The Rise of New India. Our fit: fast-growing regional hubs, starting with Indore and Madhya Pradesh. Indore Saathi turns reports into one live map that officials act on and the city learns from."
-          - "**Indore Saathi** is a voice assistant any citizen of Indore can talk to, by voice or text, in Hindi, English or Hinglish. Each report is sorted, placed and merged with reports about the same thing into one pin on a live map that citizens and officials share."
-          - "Officials assign a pin and close it with a photo, and everyone who reported it is told. The city remembers: stored reports replay the last event and plan the next, every number counted in code; the AI only words it."
-          - "Working today, no login: https://indore-saathi.vercel.app/tour (chat, live map, officials' dashboard, memory). Seeded background reports are labelled simulated."
-    notes: "The same moves as the form's Prototype Brief: the problem, the challenge and our fit, what it does, what works today."
+          - "**Problem.** Indore's city website is a page to read and its helpline bot is a fixed menu. A complaint goes into a private chat: citizens cannot see what others reported or whether it was fixed, officials get a pile of messages, and the city learns nothing from them."
+          - "**Challenge.** The Rise of New India: “{{CHALLENGE_TEXT}}” Our fit is civic governance and clean urban infrastructure for a fast-rising regional hub, starting with Indore."
+          - "**Indore Saathi** is an AI, self-learning city. Citizens report by voice or text, in Hindi, Hinglish or English, with a photo; Saathi sorts it and pins it on one live map shared with officials, merging repeats. A chief agent and {{MODEL_AGENTS_N}} department agents act on it with simulated crews, an AI checks the crew's photo before the pin closes, and every reporter is told."
+          - "**It learns.** A real model, trained and validated on {{MODEL_HISTORY_DAYS}} simulated days of Indore, forecasts tonight's hotspots so crews go out first, and each report updates the forecast."
+          - "Working today, no login: https://indore-saathi.vercel.app/ (six chapters: Land, Explore, Report, Together, The city acts, The city learns). Seeded data and crews are labelled simulated."
+    notes: "The same moves as the form's Prototype Brief: the problem, the challenge and our fit, what it does, what works today. The challenge text is the organisers' own, from the portal."
 
   # 3. Opportunity: how different, how it solves the problem, the USP
   - base: 3
@@ -49,47 +54,45 @@ slides:
         fill: "F6F6F6"
         lines:
           - "# How is it different from existing ideas?"
-          - "- Indore's city corporation announced a WhatsApp complaints bot in July 2026. Ahmedabad (CCRS 2.0), Mumbai (Hello A Ward), Andhra Pradesh (Mana Mitra) and Buenos Aires (Boti) run similar assistants."
-          - "- They take reports in private one-to-one chats. The public sources we found show no shared live map and no memory across events."
-          - "- FixMyStreet and Ushahidi show public maps, but have no voice, no AI sorting and no memory."
+          - "- Indore's website is a page to read and its helpline bot is a fixed menu. Ahmedabad (CCRS 2.0), Mumbai (Hello A Ward), Andhra Pradesh (Mana Mitra) and Buenos Aires (Boti) run complaint assistants."
+          - "- Those take reports in private one-to-one chats. The public sources we found show no shared live map and no model that learns from the reports."
+          - "- FixMyStreet and Ushahidi show public maps, but have no voice, no AI sorting, no agents and no learning."
       - at: [3.55, 1.6, 2.95, 3.75]
         size: 10
         fill: "F6F6F6"
         lines:
           - "# How will it solve the problem?"
           - "- Everyone sees one picture: reports about the same thing merge into one pin with a count."
-          - "- The loop closes: an official assigns a pin and closes it with a photo, and every reporter is told."
-          - "- The city remembers: stored reports replay the last event and plan the next, with every number counted in code."
+          - "- AI agents handle each report: routed to the right department, a crew proposed, the official approves, a photo check closes it and the reporter is told."
+          - "- The city learns: a model trained on simulated history forecasts tonight's hotspots, so crews go out first."
       - at: [6.7, 1.6, 2.95, 3.75]
         size: 10
         fill: "F6F6F6"
         lines:
           - "# USP of the proposed solution"
-          - "- The shared map, the closed loop and the memory on top of a complaint bot, not one more bot."
-          - "- Voice first, in Hindi, English and Hinglish; no app to install."
-          - "- Traceable: every report keeps a trace of each step's model, effort and time. Seeded data is labelled simulated."
-    notes: "Prior art with sources is in the README (problem.md, checked 26 Nov 2026)."
+          - "- A city that listens, acts and learns, not one more bot."
+          - "- Citizens speak in their own language and get a spoken reply; officials get one clear picture; the government gets a city that improves with use."
+          - "- Traceable: every report keeps a trace of each step's model, effort and time. Seeded data, crews and history are labelled simulated."
+    notes: "Prior art with sources is in the README (checked 26 Nov 2026)."
 
-  # 4. List of features
+  # 4. List of features: the six chapters
   - base: 4
     fields:
-      "Google Shape;75;p16": "List of features offered by the solution"
+      "Google Shape;75;p16": "List of features offered by the solution: the six chapters"
     boxes:
       - at: [0.4, 1.55, 4.55, 3.85]
-        size: 10.5
+        size: 10
         lines:
-          - "- **Voice and text** in Hindi, English or Hinglish: hold to talk or type; Saathi answers in the language spoken."
-          - "- **Sorted and placed:** garbage, safety, water, road, crowd, event, place or other; the spot comes from our list of places, a shared location pin or a cached geocoder."
-          - "- **Personal details removed:** phone numbers, emails and long digit runs are scrubbed before anything is stored."
-          - "- **Merged pins:** same kind, close by and recent become one pin, \"N people reported this\"."
-          - "- **Live shared map** with filters; simulated pins are drawn hollow."
+          - "- **1 Land, 2 Explore:** a one-minute pitch; Rajwada in 3D (stylised, not to scale) with a guide that answers from a fact sheet; one tap starts a mission."
+          - "- **3 Report:** voice or text with a photo, in Hindi, Hinglish or English; Saathi sorts it, scrubs personal details, places it and pins it on the live shared map."
+          - "- **4 Together:** same kind, close by and recent become one pin with a count; a dark lane gets two tags and goes to two agents."
       - at: [5.1, 1.55, 4.55, 3.85]
-        size: 10.5
+        size: 10
         lines:
-          - "- **Officials' dashboard:** queue, assign, close with a photo; every reporter's thread shows the notice. Photos stay with officials."
-          - "- **Ask the dashboard** \"what is urgent near the venue?\": answered from tools over the stored reports, with the tool calls shown."
-          - "- **City memory:** replay the last event in time order; a plan for the next event, counted in code, accepted in one tap."
-          - "- **Under the hood:** every step's model, effort and milliseconds, and a guided judges' tour with one sandbox per judge."
+          - "- **5 The city acts:** a chief agent and {{MODEL_AGENTS_N}} department agents with simulated crews; the official approves by tap or by voice; AI checks the crew's photo; Fixed reaches the citizen's chat. Emergencies get a fixed call-112 reply."
+          - "- **6 The city learns:** the learning curve from day 1 to day 90, each agent's scorecard, the chief's replay against first come, first served, and \"Updated from your issue\"."
+          - "- **How it is built:** every step of a report with its model, effort and time."
+    notes: "The six chapters of the story at the root of the site, in order."
 
   # 5. Process flow diagram
   - base: 5
@@ -97,15 +100,15 @@ slides:
       "Google Shape;81;p17": "Process flow diagram"
     boxes:
       - {at: [0.35, 1.42, 6.0, 0.28], size: 9, lines: ["# 1. A citizen reports"]}
-      - {at: [0.35, 2.62, 6.0, 0.28], size: 9, lines: ["# 2. An official closes the loop"]}
-      - {at: [0.35, 3.8, 6.0, 0.28], size: 9, lines: ["# 3. The city remembers"]}
+      - {at: [0.35, 2.62, 6.0, 0.28], size: 9, lines: ["# 2. The city acts"]}
+      - {at: [0.35, 3.8, 6.0, 0.28], size: 9, lines: ["# 3. The city learns"]}
     flows:
       - at: [0.35, 1.72, 9.3, 0.62]
         size: 8
         items:
-          - {t: "Citizen speaks or types", k: person}
+          - {t: "Citizen speaks or types, adds a photo", k: person}
           - {t: "Transcribe", k: ai}
-          - {t: "Understand: kind and place words", k: ai}
+          - {t: "Understand: kind, place, photo", k: ai}
           - {t: "Scrub personal details", k: code}
           - {t: "Place on the map", k: code}
           - {t: "Merge with same pin", k: code}
@@ -114,109 +117,126 @@ slides:
       - at: [0.35, 2.92, 9.3, 0.62]
         size: 8.5
         items:
-          - {t: "Official opens the queue", k: person}
-          - {t: "Asks: what is urgent near the venue?", k: ai}
-          - {t: "Assigns the pin", k: person}
-          - {t: "Closes it with a photo", k: person}
-          - {t: "Every reporter's thread shows Fixed", k: code}
+          - {t: "Route to the department agents", k: code}
+          - {t: "Chief proposes a crew", k: ai}
+          - {t: "Official approves, by tap or voice", k: person}
+          - {t: "Crew goes out (simulated)", k: data}
+          - {t: "AI checks the crew's photo", k: ai}
+          - {t: "Pin closes, citizen told: Fixed", k: code}
       - at: [0.35, 4.1, 9.3, 0.62]
         size: 8
         items:
-          - {t: "Stored reports", k: data}
-          - {t: "Replay in time order", k: code}
-          - {t: "Counts per place and hour", k: code}
-          - {t: "Plan worded by the AI", k: ai}
+          - {t: "Simulated history", k: data}
+          - {t: "A model per agent", k: code}
+          - {t: "Tonight's forecast", k: code}
+          - {t: "Chief ranks, crews go out first", k: ai}
+          - {t: "Each report and fix updates the forecast", k: code}
           - {t: "Every number checked", k: code}
-          - {t: "Official accepts in one tap", k: person}
     shapes:
       - {type: box, at: [0.35, 4.92, 0.9, 0.24], text: "AI step", fill: "FDECEC", line: "D90000", size: 7.5}
       - {type: box, at: [1.35, 4.92, 0.9, 0.24], text: "Code step", fill: "EDEDED", line: "8C8C8C", size: 7.5}
       - {type: box, at: [2.35, 4.92, 0.9, 0.24], text: "Store", fill: "E7EEF8", line: "4A6FA5", size: 7.5}
       - {type: box, at: [3.35, 4.92, 0.9, 0.24], text: "A person", fill: "FFFFFF", line: "000000", size: 7.5}
-    notes: "Merging, placing and counting are code. The AI sorts, words and answers."
+    notes: "Merging, placing, routing and counting are code. The AI hears, sorts, words, checks photos and runs the chief. The model is trees, run in code."
 
-  # 6. Wireframes / mock diagrams (optional): the three main screens at phone size (390 x 844), made by scripts/video/capture.py shots
+  # 5b. The agents (on a copy of the template's slide 11, whose picture has no stray boxes, unlike slide 14's)
+  - base: 11
+    fields:
+      "Google Shape;117;p23": "The chief and the {{MODEL_AGENTS_N}} department agents"
+    boxes:
+      - at: [0.4, 1.45, 4.5, 2.0]
+        size: 9.5
+        fill: "F6F6F6"
+        lines:
+          - "# The chief agent"
+          - "- Claude Sonnet 5.5 with tools over the stored reports: it reads the city's picture, proposes a crew plan and waits for the official's approval, by tap or by voice."
+          - "- Every number it says must come from a tool or the official's words; a check in code enforces it."
+      - at: [5.1, 1.45, 4.55, 2.0]
+        size: 9.5
+        fill: "F6F6F6"
+        lines:
+          - "# What an agent does with a report"
+          - "- Routed by code from the pin's kind and signals: a dark lane goes to Women safety and Streetlights."
+          - "- A priority list orders urgency, then people affected, then age. A simulated crew goes out and sends a photo; AI checks it before the pin closes."
+          - "- Emergency gives a fixed call-112 reply and is tracked, never marked fixed."
+    shapes:
+      - {type: box, at: [0.4, 3.62, 2.2, 0.52], text: "Sanitation: sweepers", fill: "FFFFFF", line: "8C8C8C", size: 9}
+      - {type: box, at: [2.7, 3.62, 2.2, 0.52], text: "Women safety: patrol", fill: "FFFFFF", line: "8C8C8C", size: 9}
+      - {type: box, at: [5.0, 3.62, 2.2, 0.52], text: "Traffic: marshals", fill: "FFFFFF", line: "8C8C8C", size: 9}
+      - {type: box, at: [7.3, 3.62, 2.2, 0.52], text: "Emergency: responders", fill: "FFFFFF", line: "8C8C8C", size: 9}
+      - {type: box, at: [0.4, 4.25, 2.2, 0.52], text: "Roads: workers", fill: "FFFFFF", line: "8C8C8C", size: 9}
+      - {type: box, at: [2.7, 4.25, 2.2, 0.52], text: "Water: plumbers", fill: "FFFFFF", line: "8C8C8C", size: 9}
+      - {type: box, at: [5.0, 4.25, 2.2, 0.52], text: "Streetlights: electricians", fill: "FFFFFF", line: "8C8C8C", size: 9}
+      - {type: box, at: [7.3, 4.25, 2.2, 0.52], text: "Event operations: volunteers", fill: "FFFFFF", line: "8C8C8C", size: 9}
+      - {type: box, at: [0.4, 4.9, 9.1, 0.3], text: "Crews are simulated: no real department is connected in this prototype.", fill: "FDECEC", line: "D90000", size: 8.5}
+    notes: "Eight department agents with fixed lines and simulated crews, under one chief agent that is the AI. The chief and the official always decide together: the agent proposes, the official approves."
+
+  # 6. Wireframes / mock diagrams (optional): the first two chapters of the story, at 1440 x 900
   - base: 6
     images:
-      - {src: out/shots/wireframe-map.png, at: [0.35, 1.45, 1.8, 4.0], caption: "Live map, demo room"}
-      - {src: out/shots/wireframe-chat.png, at: [3.5, 1.45, 1.8, 4.0], caption: "Saathi chat"}
-      - {src: out/shots/wireframe-official.png, at: [6.65, 1.45, 1.8, 4.0], caption: "Officials' dashboard"}
+      - {src: docs/readme/1-landing.jpg, at: [0.4, 1.5, 4.4, 2.75], caption: "Chapter 1: the landing and the one-minute pitch"}
+      - {src: docs/readme/2-explore.jpg, at: [5.2, 1.5, 4.4, 2.75], caption: "Chapter 2: Rajwada in 3D, stylised and not to scale"}
     boxes:
-      - at: [2.2, 1.6, 1.25, 3.5]
-        size: 8
+      - at: [0.4, 4.45, 9.2, 0.9]
+        size: 9.5
         lines:
-          - "# One shared map"
-          - "- One pin per problem, with the count of people who reported it"
-          - "- Colour by kind; filters"
-          - "- Hollow pins are simulated"
-          - "- Shown: the demo room, {{CITY_SEED_REPORTS_N}} simulated reports plus the few just made"
-      - at: [5.35, 1.6, 1.25, 3.5]
-        size: 8
-        lines:
-          - "# Talk or type"
-          - "- Hold to talk, or type, in Hindi, English or Hinglish"
-          - "- Spoken reply in the same language"
-          - "- The thread shows Fixed when an official closes it"
-      - at: [8.5, 1.6, 1.15, 3.5]
-        size: 8
-        lines:
-          - "# For officials"
-          - "- Queue, the merged pin first"
-          - "- Assign, close with a photo"
-          - "- Ask what is urgent; the tool calls are shown"
+          - "- The whole product is one scrolling story with a left rail of six chapters; each chapter has \"Do it for me\" and one \"Do it all for me\" runs the story end to end."
+          - "- The same chat, map and city screens are open as their own pages for citizens and officials."
+    notes: "Wireframes are the live screens, not mock-ups."
 
   # 7. Architecture diagram
   - base: 7
     boxes:
-      - {at: [0.35, 1.47, 2.0, 0.26], size: 8.5, lines: ["# Channels"]}
+      - {at: [0.35, 1.47, 2.0, 0.26], size: 8.5, lines: ["# People"]}
       - {at: [2.45, 1.47, 4.1, 0.26], size: 8.5, lines: ["# One assistant core"]}
       - {at: [6.9, 1.47, 2.75, 0.26], size: 8.5, lines: ["# Store and screens"]}
     shapes:
-      - {type: box, at: [0.35, 1.72, 1.75, 0.85], text: "Saathi chat in the browser: voice and text", fill: "FFFFFF", line: "000000", size: 8.5}
-      - {type: box, at: [0.35, 2.85, 1.75, 0.85], text: "WhatsApp, Meta Cloud API: optional adapter", fill: "FFFFFF", line: "000000", size: 8.5}
+      - {type: box, at: [0.35, 1.72, 1.75, 0.85], text: "Citizen in the browser: voice, text and a photo", fill: "FFFFFF", line: "000000", size: 8.5}
+      - {type: box, at: [0.35, 2.85, 1.75, 0.85], text: "Official in the browser: approves, asks the chief", fill: "FFFFFF", line: "000000", size: 8.5}
       - {type: rect, at: [2.45, 1.7, 4.1, 2.9], fill: "FFFFFF", line: "8C8C8C", dash: true, text: ""}
       - {type: box, at: [2.55, 1.76, 1.95, 0.22], text: "AI steps", size: 8, bold: true, color: "D90000"}
       - {type: box, at: [4.6, 1.76, 1.85, 0.22], text: "Code steps", size: 8, bold: true, color: "616161"}
       - {type: box, at: [2.55, 2.02, 1.95, 0.5], text: "Transcribe: ElevenLabs Scribe v3", fill: "FDECEC", line: "D90000", size: 7.5}
-      - {type: box, at: [2.55, 2.58, 1.95, 0.5], text: "Understand: Claude Sonnet 5.5, medium effort", fill: "FDECEC", line: "D90000", size: 7.5}
-      - {type: box, at: [2.55, 3.14, 1.95, 0.5], text: "Reply: one sentence written ahead, Claude Sonnet 5.5, low", fill: "FDECEC", line: "D90000", size: 7.5}
-      - {type: box, at: [2.55, 3.7, 1.95, 0.5], text: "Voice: ElevenLabs Eleven v4 Turbo", fill: "FDECEC", line: "D90000", size: 7.5}
+      - {type: box, at: [2.55, 2.58, 1.95, 0.5], text: "Understand and check photos: Claude Sonnet 5.5, medium", fill: "FDECEC", line: "D90000", size: 7.5}
+      - {type: box, at: [2.55, 3.14, 1.95, 0.5], text: "Reply: Claude Sonnet 5.5, low; voice: ElevenLabs Eleven v4 Turbo", fill: "FDECEC", line: "D90000", size: 7.5}
+      - {type: box, at: [2.55, 3.7, 1.95, 0.5], text: "Chief agent: Claude Sonnet 5.5, medium or high", fill: "FDECEC", line: "D90000", size: 7.5}
       - {type: box, at: [4.6, 2.02, 1.85, 0.5], text: "Scrub: phone numbers, emails, long digit runs removed", fill: "EDEDED", line: "8C8C8C", size: 8}
       - {type: box, at: [4.6, 2.58, 1.85, 0.5], text: "Place: our list, shared pin, cached Nominatim", fill: "EDEDED", line: "8C8C8C", size: 8}
       - {type: box, at: [4.6, 3.14, 1.85, 0.5], text: "Merge: same kind, distance, time window", fill: "EDEDED", line: "8C8C8C", size: 8}
-      - {type: box, at: [4.6, 3.7, 1.85, 0.5], text: "Count: every number the memory shows", fill: "EDEDED", line: "8C8C8C", size: 8}
-      - {type: box, at: [2.55, 4.27, 3.9, 0.26], text: "Memory plan: counted in code, worded by Claude (high), checked", fill: "FFFFFF", line: "D90000", size: 7.5}
+      - {type: box, at: [4.6, 3.7, 1.85, 0.5], text: "Route to agents; check every number the AI words", fill: "EDEDED", line: "8C8C8C", size: 8}
+      - {type: box, at: [2.55, 4.27, 3.9, 0.26], text: "Learning model: LightGBM per agent, trees run in TypeScript", fill: "FFFFFF", line: "8C8C8C", size: 7.5}
       - {type: box, at: [6.9, 1.72, 2.75, 0.85], text: "Store: one Supabase table, behind our own API, key on the server", fill: "E7EEF8", line: "4A6FA5", size: 8.5}
-      - {type: box, at: [6.9, 2.85, 2.75, 0.85], text: "Live map: MapLibre, OpenFreeMap tiles, polls /api", fill: "FFFFFF", line: "000000", size: 8.5}
-      - {type: box, at: [6.9, 3.98, 2.75, 0.62], text: "Officials' dashboard: queue, assign, close, ask", fill: "FFFFFF", line: "000000", size: 8.5}
+      - {type: box, at: [6.9, 2.85, 2.75, 0.85], text: "Live map: MapLibre, OpenFreeMap tiles; Rajwada in 3D with three.js", fill: "FFFFFF", line: "000000", size: 8.5}
+      - {type: box, at: [6.9, 3.98, 2.75, 0.62], text: "City screens: the chief, {{MODEL_AGENTS_N}} agents and their simulated crews", fill: "FFFFFF", line: "000000", size: 8.5}
       - {type: arrow, from: [2.12, 2.15], to: [2.43, 2.15]}
       - {type: arrow, from: [2.12, 3.27], to: [2.43, 3.27]}
       - {type: arrow, from: [6.57, 2.15], to: [6.88, 2.15]}
       - {type: arrow, from: [6.57, 3.27], to: [6.88, 3.27]}
       - {type: arrow, from: [6.57, 4.29], to: [6.88, 4.29]}
       - {type: box, at: [0.35, 4.78, 9.3, 0.46], text: "App: React, Vite and TypeScript. Hosting: Vercel Functions for /api, running in Mumbai next to the store. Every report keeps a trace of each step's name, model, effort and milliseconds.", fill: "F6F6F6", line: "BFBFBF", size: 8}
-    notes: "One assistant core behind channel adapters; the demo works with WhatsApp off. Merging is code; every memory number is counted in code and the wording is checked."
+    notes: "One assistant core: AI steps and code steps kept apart. Merging, placing, routing and counting are code; the AI hears, sorts, words, checks photos and runs the chief; the learning model is trees run in code."
 
   # 8. Technologies
   - base: 8
     boxes:
-      - at: [0.4, 1.5, 4.5, 3.85]
-        size: 11
+      # the template's picture has two empty rounded boxes at the centre of this slide: a white box, drawn first, covers them
+      - {at: [4.5, 2.45, 2.05, 1.3], fill: "FFFFFF", lines: [" "]}
+      - at: [0.4, 1.5, 4.1, 3.85]
+        size: 10
         lines:
           - "# Assistant and voice"
           - "- Claude Sonnet 5.5 (claude-sonnet-5-5) through the Anthropic SDK, with structured outputs; low, medium or high effort by step."
-          - "- ElevenLabs Scribe v3 for speech to text; Eleven v4 Turbo for live voice and Eleven v4 for pre-made lines."
-          - "# Map and places"
-          - "- MapLibre GL on OpenFreeMap tiles (OpenStreetMap data), with raised 3D buildings."
-          - "- Our list of {{PLACES_N}} Indore places; Nominatim behind a cache as the fallback."
+          - "- ElevenLabs Scribe v3 for speech to text; Eleven v4 Turbo for live voice."
+          - "# The learning model"
+          - "- LightGBM (Python) per agent for demand and time to fix, exported as trees and run live in TypeScript; Claude Opus 5.5 wrote the playbooks once, offline."
       - at: [5.1, 1.5, 4.55, 3.85]
-        size: 11
+        size: 10
         lines:
+          - "# Map, places and 3D"
+          - "- MapLibre GL on OpenFreeMap tiles; three.js for the 3D Rajwada; our list of {{PLACES_N}} Indore places, Nominatim behind a cache as the fallback."
           - "# App and store"
-          - "- React, Vite and TypeScript; Vercel Functions for the API, running in Mumbai beside the Supabase project; a daily keep-alive on Vercel Schedules."
+          - "- React, Vite and TypeScript; Vercel Functions for the API, running in Mumbai beside the Supabase project."
           - "- One Supabase Postgres table behind our own API; the key never reaches the browser."
-          - "# Channels"
-          - "- The Saathi chat in the browser; WhatsApp through Meta's Cloud API (test number), both on the same assistant core."
           - "# Built with"
           - "- Claude Code: a coordinator and builder agents, each on its own git branch."
 
@@ -228,29 +248,27 @@ slides:
         size: 10
         lines:
           - "- **Cost per report: {{COST_PER_REPORT_USD}} USD**, measured: the change in the app's own spend ledger over the run of {{BENCH_N}} test notes on {{BENCH_DATE}}, divided by the notes."
-          - "- **A city's month, an assumption:** at {{COST_VOLUME_REPORTS_PER_MONTH}} reports a month, which we assume for a city of Indore's size, the figure is about **{{COST_MONTHLY_USD}} USD**, or about **{{COST_MONTHLY_INR}} INR** at {{COST_USD_INR_RATE}} INR to the dollar (the RBI reference rate of {{COST_USD_INR_RATE_DATE}}, from the Mumbai Stock Exchange's archive, read 27 Nov 2026). The volume is not measured."
-          - "- **What the figure includes:** transcription (ElevenLabs Scribe), understanding and wording (Claude Sonnet 5.5) and the spoken reply (ElevenLabs Eleven v4 Turbo). **What it leaves out:** hosting and the store, which run on free plans (Vercel Hobby, one borrowed Supabase table, OpenFreeMap tiles with no key); WhatsApp messages beyond the free tier; and the people who run it."
-          - "- **WhatsApp:** Meta gives each business number 1,000 free service messages a month, and keeps service messages free beyond that for eligible government and non-profit accounts until 31 December 2027 (Meta, WhatsApp pricing page, read 26 Nov 2026)."
-          - "- **Spend caps in code:** Anthropic 3 USD a day and 30 USD in all; ElevenLabs 1 USD a day and 10 USD in all. At a cap a typed report still makes a pin and the reply says so."
+          - "- **A city's month, an assumption:** at {{COST_VOLUME_REPORTS_PER_MONTH}} reports a month, which we assume for a city of Indore's size, the figure is about **{{COST_MONTHLY_USD}} USD**, or about **{{COST_MONTHLY_INR}} INR** at {{COST_USD_INR_RATE}} INR to the dollar (the RBI reference rate of {{COST_USD_INR_RATE_DATE}}). The volume is not measured."
+          - "- **What the figure includes:** transcription (ElevenLabs Scribe), understanding and wording (Claude Sonnet 5.5) and the spoken reply (ElevenLabs Eleven v4 Turbo). **What it leaves out:** the chief agent's conversations, and hosting and the store, which run on free plans (Vercel Hobby, one borrowed Supabase table, OpenFreeMap tiles with no key), and the people who run it."
+          - "- **The learning model has no AI-service cost:** it is trees evaluated in code; training ran once offline on simulated history."
+          - "- **Spend caps in code:** Anthropic 30 USD and ElevenLabs 10 USD in all. At a cap a typed report still makes a pin and the reply says so."
           - "- **Not a quote:** this is the prototype's running cost scaled by an assumed volume, not a price for a city rollout."
 
-  # 10. Snapshots of the prototype
+  # 10. Snapshots of the prototype: four chapters of the live site
   - base: 10
-    # Four larger shots, each with a caption that makes a claim. The live map and the officials' dashboard are on slide 6; /how and
-    # the tour's other chapters are in the README's snapshots.
     images:
-      - {src: out/shots/snap-merge-tour.png, at: [0.4, 1.5, 2.95, 1.85]}
-      - {src: out/shots/snap-chat.png, at: [5.1, 1.5, 2.95, 1.85]}
-      - {src: out/shots/snap-official-fixed.png, at: [0.4, 3.5, 2.95, 1.85]}
-      - {src: out/shots/snap-memory.png, at: [5.1, 3.5, 2.95, 1.85]}
+      - {src: docs/readme/3-report.jpg, at: [0.4, 1.5, 2.95, 1.85]}
+      - {src: docs/readme/4-together.jpg, at: [5.1, 1.5, 2.95, 1.85]}
+      - {src: docs/readme/5-city-acts.jpg, at: [0.4, 3.5, 2.95, 1.85]}
+      - {src: docs/readme/6-city-learns.jpg, at: [5.1, 3.5, 2.95, 1.85]}
     boxes:
-      - {at: [3.4, 1.5, 1.6, 1.85], size: 9.5, anchor: middle, lines: ["**Four reports, one pin, count 4.**", "Hindi, English and Hinglish notes merge in the judges' tour."]}
-      - {at: [8.1, 1.5, 1.55, 1.85], size: 9.5, anchor: middle, lines: ["**A Hindi voice note becomes a pin.**", "Sorted, placed and answered in Hindi, with a spoken reply."]}
-      - {at: [3.4, 3.5, 1.6, 1.85], size: 9.5, anchor: middle, lines: ["**An official closes it with a photo.**", "Every reporter is told; the photo goes to officials only."]}
-      - {at: [8.1, 3.5, 1.55, 1.85], size: 9.5, anchor: middle, lines: ["**The city remembers.**", "A plan for the next event, each line with the count it rests on."]}
+      - {at: [3.4, 1.5, 1.6, 1.85], size: 9.5, anchor: middle, lines: ["**3 Report.**", "A voice note and a photo become a pin on the live map."]}
+      - {at: [8.1, 1.5, 1.55, 1.85], size: 9.5, anchor: middle, lines: ["**4 Together.**", "Repeat reports merge into one pin; a dark lane gets two tags."]}
+      - {at: [3.4, 3.5, 1.6, 1.85], size: 9.5, anchor: middle, lines: ["**5 The city acts.**", "The chief, the agents and their simulated crews act on one pin."]}
+      - {at: [8.1, 3.5, 1.55, 1.85], size: 9.5, anchor: middle, lines: ["**6 The city learns.**", "Your report updates tonight's forecast. Simulated history."]}
+    notes: "Live screenshots of the story at 1440 x 900. Chapter 6 says Simulated history, a real model on every screen."
 
-  # 11. Prototype Performance report / Benchmarking
-  # The test voices are synthetic (B4 item 2): said on this slide. The real-voice rows appear only when REAL_N is in numbers.json.
+  # 11. Prototype Performance report / Benchmarking: the report path. The test voices are synthetic (said on this slide).
   - base: 11
     table:
       at: [0.4, 1.45, 9.2]
@@ -277,7 +295,44 @@ slides:
         lines:
           - "**Honest note:** the set is small and written by the builder, and its audio is made with ElevenLabs voices and transcribed by ElevenLabs Scribe, the same vendor. Transcription, and every number that depends on it, is a best case. The timings are real: each note goes through the live site."
       - {at: [0.4, 5.14, 9.2, 0.34], size: 7.5, lines: ["Run with scripts/bench/run.py against the live site; every number here is read from web/content/numbers.json. Seed data behind the demo, all simulated: {{PLACES_N}} places, {{CITY_SEED_REPORTS_N}} city reports, {{LAST_EVENT_REPORTS_N}} reports at the last event."]}
-    notes: "Say the synthetic-voices caveat out loud: the test audio is made with ElevenLabs voices and transcribed by ElevenLabs Scribe, so transcription is a best case. Real-voice rows appear only when the founder's recorded notes have been run."
+    notes: "Say the synthetic-voices caveat out loud: the test audio is made with ElevenLabs voices and transcribed by ElevenLabs Scribe, so transcription is a best case."
+
+  # 11b. Performance of the learning model: the hit rate, the deviance skill, the range across seven simulated worlds, the replay's
+  # honest split (on a copy of the template's slide 11, whose picture has no stray boxes, unlike slide 14's). Simulated history, a real model; never MAE.
+  - base: 11
+    fields:
+      "Google Shape;117;p23": "Performance: the learning model, on simulated history"
+    boxes:
+      - {at: [0.4, 1.42, 9.2, 0.4], size: 9, lines: ["**Simulated history, a real model:** trained and validated for real on {{MODEL_HISTORY_DAYS}} simulated days of Indore. It proves the method, not the city's numbers. Test window: the last {{MODEL_TEST_DAYS}} days, which the curve's models never train on."]}
+      - at: [0.4, 3.7, 4.5, 1.7]
+        size: 8.5
+        fill: "F6F6F6"
+        lines:
+          - "# Is it luck? Seven simulated worlds"
+          - "- On {{MODEL_WORLDS_OTHER_N}} other simulated worlds the day-90 model beats the best baseline's deviance in every world."
+          - "- Across all {{MODEL_WORLDS_N}} worlds it gets +{{MODEL_WORLDS_GAIN_LOW_PCT}} to +{{MODEL_WORLDS_GAIN_HIGH_PCT}} percent more top-{{MODEL_TOP_K}} hits than the best baseline; the released world is the highest. Deviance is {{MODEL_WORLDS_DEV_LOW_PCT}} to {{MODEL_WORLDS_DEV_HIGH_PCT}} percent better in all of them."
+          - "- With one or seven days of history the model is worse than a running average; it crosses between 7 and 30 days."
+      - at: [5.1, 3.7, 4.55, 1.7]
+        size: 8.5
+        fill: "F6F6F6"
+        lines:
+          - "# The chief's replay: the honest split"
+          - "- The same {{MODEL_TTF_TEST_N}} simulated issues and {{REPLAY_CREWS_N}} crews under each policy. Average time to fix: first come, first served {{REPLAY_DAY90_FCFS_TTF_H}} h; the chief with day-1 models {{REPLAY_DAY1_CHIEF_TTF_H}} h; with day-90 models {{REPLAY_DAY90_CHIEF_TTF_H}} h."
+          - "- Hotspots missed, of {{REPLAY_HOTSPOTS_N}}: {{REPLAY_DAY90_MISSED_FCFS}}, then {{REPLAY_DAY1_MISSED_CHIEF}}, then {{REPLAY_DAY90_MISSED_CHIEF}}."
+          - "- Most of the gain is the policy, placing crews ahead, not the model. Hotspots missed is lower in only {{MODEL_WORLDS_MISSED_LOWER_N}} of the {{MODEL_WORLDS_OTHER_N}} other worlds."
+    table:
+      at: [0.4, 1.9, 9.2]
+      col_w: [2.6, 2.4, 2.1, 2.1]
+      row_h: 0.25
+      size: 8.5
+      rows:
+        - ["Days of history", "Model: top-{{MODEL_TOP_K}} hits", "Best baseline's hits", "Deviance skill"]
+        - ["1", "{{MODEL_DAY1_HITS_N}} of {{MODEL_DAY1_HITS_M}}", "{{MODEL_DAY1_BASELINE_HITS_N}}", "{{MODEL_DAY1_SKILL_DEV_PCT}} percent"]
+        - ["7", "{{MODEL_DAY7_HITS_N}} of {{MODEL_DAY7_HITS_M}}", "{{MODEL_DAY7_BASELINE_HITS_N}}", "{{MODEL_DAY7_SKILL_DEV_PCT}} percent"]
+        - ["30", "{{MODEL_DAY30_HITS_N}} of {{MODEL_DAY30_HITS_M}}", "{{MODEL_DAY30_BASELINE_HITS_N}}", "{{MODEL_DAY30_SKILL_DEV_PCT}} percent"]
+        - ["60", "{{MODEL_DAY60_HITS_N}} of {{MODEL_DAY60_HITS_M}}", "{{MODEL_DAY60_BASELINE_HITS_N}}", "{{MODEL_DAY60_SKILL_DEV_PCT}} percent"]
+        - ["90", "{{MODEL_DAY90_HITS_N}} of {{MODEL_DAY90_HITS_M}}", "{{MODEL_DAY90_BASELINE_HITS_N}}", "{{MODEL_DAY90_SKILL_DEV_PCT}} percent"]
+    notes: "A hit is a cell (agent, place, time slot) the model put in its top 20 for a night that did have a report; M is 20 cells times the 28 test nights. The deviance skill is the Poisson deviance against the best baseline's (the average of that slot since launch): above zero is better. We do not headline mean absolute error: most cells have no report, so a forecast of zero scores as well on it as the day-1 model. The simulated world was reshaped after the first run to hold more learnable structure, which model/NOTES.md states plainly."
 
   # 12. Additional details / future development
   - base: 12
@@ -286,21 +341,20 @@ slides:
         size: 10
         lines:
           - "# Honest notes"
-          - "- Seeded background reports are simulated and labelled so, in the data and on the map."
-          - "- Live reports come from the builder and invited people; nothing personal is shown on the map."
+          - "- Seeded background reports, the crews and the {{MODEL_HISTORY_DAYS}}-day history are simulated and labelled so, in the data and on screen."
+          - "- The model is real; the history it learns from is not: it proves the method, not the city's numbers."
           - "- The {{BENCH_N}} benchmark notes are spoken by synthetic ElevenLabs voices and transcribed by ElevenLabs Scribe: a best case for transcription."
-          - "- The store is one table borrowed in an existing Supabase project; the demo has spend caps."
-          - "- WhatsApp runs on Meta's test number for the builder's phone. Judges use the browser chat, and the whole demo works with WhatsApp off."
-          - "- The deck cover and the video's title cards are AI-generated pictures (FLUX.3 through fal), labelled so; no real people or logos."
+          - "- Anyone can approve or close a pin in the demo: there are no official logins yet. The store is one table borrowed in an existing Supabase project; the demo has spend caps."
+          - "- The 3D Rajwada is stylised and not to scale; the deck cover is an AI-generated picture (FLUX.3 through fal), labelled so. No real people or logos."
       - at: [5.1, 1.5, 4.55, 3.85]
         size: 10
         lines:
-          - "# Rollout (a plan, not built)"
-          - "- **One event:** run it at one event at the Brilliant Convention Centre, the venue the demo is built around."
-          - "- **One ward:** fed from the city corporation's WhatsApp bot, which keeps taking complaints; Saathi sits on top of it, and closed pins go back to the city's grievance system."
-          - "- **The whole city, then other Madhya Pradesh cities.**"
+          - "# Future development (a plan, not built)"
+          - "- **A city that learns from its own data:** real reports from one ward replace the simulated history, and the model's results are re-checked on them before anyone relies on it."
+          - "- **Rollout in steps:** one event at the Brilliant Convention Centre, one ward, the whole city, then other Madhya Pradesh cities; closed pins go back to the city's own grievance system."
           - "# Also planned"
-          - "- Official accounts and logins (today anyone can assign or close a pin in the demo), a store of its own, WhatsApp on a production number, a venue template for any event, more places, an interface language switch."
+          - "- Official accounts and logins, a store of its own, real crews connected to the department agents, more agents and places, an interface language switch."
+    notes: "Lead the future with the self-learning city: real data in place of the simulation."
 
   # 13. GitHub & Demo video URL
   - base: 13
@@ -312,7 +366,7 @@ slides:
           - "https://github.com/Zugzwang-world/indore-saathi"
           - " "
           - "# Live prototype (no login)"
-          - "https://indore-saathi.vercel.app/tour, the guided judges' tour"
+          - "https://indore-saathi.vercel.app/"
           # The video's lines appear only once the link exists (VIDEO_URL in docs/deck/facts.json, after the upload).
           - {when: VIDEO_URL, text: " "}
           - {when: VIDEO_URL, text: "# Demo video"}
