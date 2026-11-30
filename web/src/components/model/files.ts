@@ -29,6 +29,5 @@ export const lastPoint = (curve: CurvePoint[]) => curve[curve.length - 1]
 export const dayMonth = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 export const pct0 = (x: number) => `${Math.round(x * 100)}%`
 export const fix1 = (x: number) => (Math.round(x * 10) / 10).toFixed(1)
-export const fix2 = (x: number) => (Math.round(x * 100) / 100).toFixed(2)
 /** Thousands with commas, as numbers.json prints them. */
 export const int = (x: number) => Math.round(x).toLocaleString('en-IN')

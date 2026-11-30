@@ -213,7 +213,6 @@ export function storableCards(list: MotionCard[]): MotionCard[] {
 }
 
 /** The last card of a kind in a list. */
-export const lastOf = (list: MotionCard[], kind: MotionCardKind) => [...list].reverse().find((c) => c.kind === kind)
 
 // ---- Routing, as the server does it (web/server/ops/route.ts), for views that only have a public pin ----
 

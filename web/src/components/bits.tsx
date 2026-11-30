@@ -1,5 +1,5 @@
 import type { Kind } from '../../shared/types'
-import { KIND_GLYPH, kindVar } from '../lib/look'
+import { KIND_GLYPH } from '../lib/look'
 import type { Source } from '../lib/api'
 
 /** Saathi's mark: स, the first letter of साथी, in the film's sand on a dusk tile. */
@@ -18,10 +18,6 @@ export function KindIcon({ kind, size = 16 }: { kind: Kind; size?: number }) {
       <path d={KIND_GLYPH[kind]} />
     </svg>
   )
-}
-
-export function KindSwatch({ kind }: { kind: Kind }) {
-  return <span className="swatch" style={{ background: kindVar(kind) }} aria-hidden="true" />
 }
 
 /** A quiet line that says when the page is showing sample data instead of the live API. */
