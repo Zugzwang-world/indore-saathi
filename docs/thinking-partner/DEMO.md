@@ -55,6 +55,10 @@ Preview: https://indore-saathi-git-b10-hrizzup.vercel.app (protected: `vercel cu
 
 **C10 CI,** if kept: green on the pushed commit.
 
+## Gate R (B11, the final site; docs/final/DEMO-R.md)
+
+On the frozen build's fixed deployment URL, at 1440x900 and 390x844, in a fresh sandbox room: (1) "Do it all for me" reaches the end of chapter 6 with every chapter done; (2) no WhatsApp, coins or channels on the story, no code name in chapter 6 except on hover or under "Under the hood"; (3) every honest label; (4) no sideways scroll; (5) chapter 5 fits 1440x900; (6) each merged refinement does what the B11 brief says; (7) `/how` reads as before; (8) each step of chapters 3 to 5 pauses on its lit moment with a large caption. Passed on `final-rc` (5158751) on 30 Nov 2026 at both sizes and on production at 1440x900 (DECISIONS 240). Open for Demo Day: `/how` and `/privacy` still say "channel"; chapter 6's story pill stays on screen after scrolling away on a phone; one chapter 4 beat lights an element off screen.
+
 ## Gate 1 (phase 1)
 
 G1. Reset `demo` (`/presenter`), then open `/chat?room=demo` (phone). Hold the talk button and say "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain" (or send the test note `n01` with the file button). A Hindi filler plays at once; the first card reads "On the map" with "first to report"; the spoken reply starts within about 5 seconds (4.4 to 5.5 s measured on production, 26 Nov). Then send `n02` (the same bins, in Hindi): the card reads "Joined: 2 reports" (one device sent both, so 1 person; unconfirmed until a photo or a second person).

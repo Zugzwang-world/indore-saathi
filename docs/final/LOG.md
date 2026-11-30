@@ -21,6 +21,14 @@ Brief: docs/briefs/B11-final-site-and-submission.md. Lead: Opus 5.5 xhigh, workt
 | T+73 | 23:25 | Deck rebuilt with the link, fill.py, form updated |
 | T+75 | 23:27 | **Hard stop** |
 
+## Summary (at the hard stop)
+
+- **Production serves the final build** (`final-rc` 5158751 via main 0c8e5e3, tag `final`); smoke 22 of 22, "Do it all for me" about 101 s on production; gate R passed at 1440x900 and 390x844. **The repo is public.**
+- **Live refinements:** R1, R3, R4, R5, R6 (runners and some by hand), R7, R8, R10, R11, R12 (in part), R13, R14, R15, R16, R17, R18. **For Demo Day:** R2, R9, the rest of R12.
+- **The submission:** the form is filled in the founder's Chrome (final text, final deck); the video field carries the safety link until the founder uploads the final HD video himself and its link goes in. The folder is on the Desktop.
+- **Narrator:** Monika (ElevenLabs library voice), the founder's pick. **The closing's claim** is true as of today (Swachh Survekshan 2025-26 put Navi Mumbai first).
+- **What went wrong:** the Opus sub-agents stopped at 22:33 on an API billing error; the safety video's 9.4 MB YouTube copy was blurry (browser upload cap); the final video's beat cut failed and its last two shots show older plates.
+
 ## Log
 
 - 22:12 Start. Worktree `final` cut from main `10f22fa`; brief saved.
