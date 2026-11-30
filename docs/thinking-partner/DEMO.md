@@ -1,58 +1,52 @@
 # Demo path
 
-<!-- The path a judge walks, as numbered lines. The verifier walks them on the live preview and reports pass or fail per line. Each line: one action, then what must be visible. Keep the opening moment first. Lines O1 to O7 came from docs/ops/DEMO-O.md when B7 City Ops merged (28 Nov 2026, DECISIONS 95 to 129); lines 5 to 7 moved from the tour's chapter 4 to `/official`, keeping their numbers. -->
+<!-- The path a judge walks, as numbered lines. The verifier walks them on the live preview and reports pass or fail per line. Each line: one action, then what must be visible. Keep the opening moment first. Lines O1 to O7 came from docs/ops/DEMO-O.md when B7 City Ops merged (28 Nov 2026, DECISIONS 95 to 129). B8 (the story site, gate S, docs/story/DEMO-S.md) and B9 (the final build, gate F, docs/story/DEMO-F.md) were folded in on 30 Nov 2026 at the production step: the judges' path is now the story at `/` (F1 to F9); the old tour's lines 1 to 4, 8 to 11 and O7 retired with `/tour` (it lands on `/`), and B8's S1 to S7 are superseded by F1 to F9. -->
 
-Live URL: https://indore-saathi.vercel.app. Walk at 1440x900, and the lines marked (phone) at 390x844 too. The judges' path is the tour (`/tour`). The full gate is G1 to G3, lines 1 to 14 and O1 to O7, at both sizes, with voice. Walk in a fresh room: reset `demo` from `/presenter` first, or use the tour's own sandbox.
+Live URL: https://indore-saathi.vercel.app. Walk at **1440x900 and 390x844, with voice**, in a fresh sandbox room (`/?room=t-xxxxxx`, reset first) unless a line says otherwise. **The full gate:** F1 to F9, G1 to G3, lines 5 to 7, O1 to O6 and lines 12 to 14. **No points or coins anywhere** is checked on every page walked.
+
+## The story (`/`): gate F
+
+**F1 Landing.** Open `/`. In the top fifth: the header "Indore Saathi", its line "Indore's AI companion for visitors, citizens and the city", and the QR code that opens the site on a phone. The four removed lines are gone ("A layer built to plug into IMC's site and its 311 app"; the cleanest-city line and its source; the 311 line and its source; "Everything here runs live, in your own sandbox room"). Below, the one-minute pitch plays on its own, muted, with short captions: the hook (the city's portal redrawn as a static page of text and photos, no logo or screenshot; the helpline bot redrawn as its menu flow: choose an option, municipal complaint or suggestion, share location, type; then, set large, "Explore a city that listens, acts and learns" / "in a cool way."), then the reel of chapters 2 to 6 ending on the learning model (or, if the reel is missing, the hook then the montage of chapter stills). One tap turns on sound (the synthetic narration is labelled). At 390x844 it stacks, the reel plays inline, no sideways scroll.
+
+**F2 Explore.** (desktop) Chapter 2: Rajwada is recognisable (seven storeys, stone lower floors, wooden upper floors with jharokhas, the great gate) and in frame from the arrival and in the default camera. "Stylised 3D, not to scale" is visible. Space opens the hero's phone, Saathi as a tour guide: each of the five tappable questions ("What's the history?", "What's good to eat here?", "Where can I buy a souvenir or a saree near here?", "When is it open?", "What's happening here tonight?") answers from the fact sheet (or the in-game stall and events, labelled simulated), with voice; a typed or spoken off-sheet question (for example "Who designed the metro?") gets "I don't know". The stall shows its menu and a plain offer, labelled simulated, with no points. The mission marker moves the page to chapter 3 with the place set. The slider of four motion infographics plays (tourism you can walk; ask the place anything, in your language; local shops, offers and events inside the game; one tap from fun to civic duty). No how-to-play infographic. No complaints, pins or counts inside 3D. (phone) The loop plays, the slider shows, and "Start the mission" moves to chapter 3.
+
+**F3 Report.** Chapter 3: the phone and, beside it, the live 2D map mirroring it. Name or keep the place: a pin appears. Record a voice note: a voice badge attaches to the pin. Take the photo (the labelled sample on a laptop): the pin becomes a photo pin with its thumbnail. The city's other pins are around it. Each step appears in the space around the phone as it happens ("understood: garbage", "placed: Rajwada food stalls", "photo verified"). The chat shows motion cards (the pin, the photo verified, the category), not plain bubbles. One small callout by the pin reads the two measured times from numbers.json (2.6 s to the pin, 4.1 s to the spoken reply). No step flow and no legend. The chapter ends on your own pin.
+
+**F4 Together.** Chapter 4, the same phone and map, no flow diagram. The others join: the merge plays as one step on the map (the count rises on your pin). The dark-lane report arrives ("the lane behind Rajwada is dark at night, unsafe for girls", synthetic voice, labelled): it is sorted into two tags, Streetlights and Women safety, the primary first, with "Understood by Sonnet 5.5, medium effort" on screen. The parameter card shows the fields the model learns from (kind and categories, place, hour, day type, urgency, language, the count of people, photo verified, and the time to fix once fixed). The report flows to its agents; their priority list orders urgency, then the count of people, then age. The issue's conversation opens, owned by one agent on the corporation's side, and locks once closed.
+
+**F5 The city acts.** Chapter 5: no City Ops / Sanitation toggle. The phone shows big agents in a row that scrolls sideways (City Ops, Sanitation, Women safety, Traffic, Emergency, Roads, Water, Streetlights, Event operations); tapping one opens its whole chat. On the left, the family tree (the chief, the 8 agents, each agent's 3 simulated crews) blinks as each one acts, with the data moving between them. The four full flows reach their honest close: Sanitation continues your Rajwada bins to "Fixed" (the overflowing sample rejected, the cleared one verified); Women safety with Streetlights on the dark lane closes with the patrol's logged visit (no photo of people) and the lit lamp's photo at night; Traffic closes with the marshal's acknowledgement; Emergency gives the 112 reply and is tracked, never "fixed". The four short flows (Roads, Water, Event operations, a second Sanitation case) each run with one tap. The checklist on the right ticks in step with the tree, and "Fixed, in your chat" shows. `/ops` has the same agent row.
+
+**F6 The city learns.** Chapter 6, read from the model's files: the configuration as a loop with the real features and objectives; the learning curve, day 1 to day 90, against the baselines; day 1 against day 90 (the chief's two stored answers to "What should we prepare for Rang Panchami at Rajwada?"); each agent's scorecard improving; the chief's replay (faster fixes, fewer missed hotspots than first come, first served). "Updated from your issue" shows before and after, and changes after your report and your fix. The architecture, and the closing ("designed for any Indian city", mapped to IS 18006 Part 5 Section 1). "Simulated history" labels are visible. Every number on the chapter matches `web/content/model/eval.json`, `cards.json` or `decisions.json`.
+
+**F7 The app.** `/chat`, `/ops` and `/crew` carry the upgrades: the motion cards, the big scrolling agents, the issue conversation, and no points. G1 to G3 and O1 to O6 pass as updated. The one-tap "Approve, but send 3" speaks its reply. A Hinglish reporter's "Fixed" comes in Hinglish, in Latin script. `/map`, `/official`, `/memory` (with its model view), `/how`, `/explore` and `/presenter` keep working; `/presenter`'s run-sheet points at the new chapters.
+
+**F8 Phone and speed.** Every chapter at 390x844 with no sideways scroll. First paint of `/` no slower than B8's (S1: 0.7 to 0.8 s).
+
+**F9 At the total cap** (forced locally with `SAATHI_FORCE_CAP=all` under `vercel dev`): a typed report still pins, with the notice that Saathi "has used its demo budget"; an emergency still gets the fixed 112 reply with its button; the guide's tappable questions still answer.
 
 ## Gate 1 (phase 1)
 
-G1. Reset `demo` (`/presenter`), then open `/chat?room=demo` (phone). Hold the talk button and say "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain" (or send the test note `n01` with the file button). A Hindi filler plays at once; the pin card says "first to report"; the spoken reply starts within about 5 seconds (4.4 to 5.5 s measured on production, 26 Nov). Then send `n02` (the same bins, in Hindi): the card says "2 people reported this".
-G2. Open `/?room=demo` in a second tab before sending `n02`. The live garbage pin at the BCC food court is the topmost, readable marker (filled, not a hollow simulated ring) and its badge goes from 1 to 2 within a few seconds, without reloading.
+G1. Reset `demo` (`/presenter`), then open `/chat?room=demo` (phone). Hold the talk button and say "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain" (or send the test note `n01` with the file button). A Hindi filler plays at once; the first card reads "On the map" with "first to report"; the spoken reply starts within about 5 seconds (4.4 to 5.5 s measured on production, 26 Nov). Then send `n02` (the same bins, in Hindi): the card reads "Joined: 2 reports" (one device sent both, so 1 person; unconfirmed until a photo or a second person).
+G2. Open `/map?room=demo` in a second tab before sending `n02`. The live garbage pin at the BCC food court is the topmost, readable marker (filled, not a hollow simulated ring) and its badge goes from 1 to 2 within a few seconds, without reloading.
 G3. Open `/how?room=demo`. The last turn lists transcribe, understand, scrub, place, merge, store, reply and voice, each with its model (where one ran) and milliseconds.
-
-## Chapter 1: the problem
-
-1. Open `/tour`. Within 2 seconds a card states the problem in two lines (complaints go into private one-to-one chats; nobody sees the city's picture; nothing is learned for the next event) and shows a Next button. The map of Indore is behind it with simulated pins drawn hollow; it tilts into 3D from chapter 2.
-
-## Chapter 2: your turn, report by voice or text
-
-2. The tour opens the Saathi chat beside the map (phone frame on a desktop). Tap the talk button and speak, or tap a suggested line. A filler plays at once ("Haan ji, sun liya..."); the reply plays in the same language within about 5 seconds.
-3. The new pin drops on the map, placed at the right spot, in the colour of its kind.
-
-## Chapter 3: watch the map merge
-
-4. Press "Watch". Three more reports about the same bins arrive (one Hindi, one English, one Hinglish); the pin's count goes 1, 2, 3, 4 instead of four pins. A caption says merging is code: same kind, within 120 metres and 12 hours.
-
-## Chapter 4: you're the official (City Ops)
-
-O7. The tour's chapter 4 ("You're the official") opens `/ops` in the sandbox: the chief posts the brief and the plan card; approve with one edit ("make it 5 sweepers"); the agents acknowledge; switch to the crew; the overflowing photo is rejected; the cleared photo is verified and closes the pin; the judge's own chat shows "Fixed". Chapter 5 then adds the chief's plan and lessons after the replay (lines 8 and 9). Both pass at both sizes. With WhatsApp off everything still works, and `/official?room=demo` shows the same tasks and links to `/ops`.
-
-## Chapter 5: the city remembers
-
-8. Press Replay. The past event's reports appear on the map in time order, with a clock; garbage bunches at the food court after 22:00.
-9. The plan for the next event appears unasked: each line has a number and the count it rests on (for example "4 extra sweepers at the food court from 22:00, because 23 garbage reports came after 22:00 last time"). Press Accept; the plan shows accepted. Then the chief's plan and lessons follow (O7): the sweepers "edited by the official, counted 4", verified and closed.
-
-## Chapter 6: under the hood
-
-10. The judge's own report from chapter 2 is shown step by step: model, effort and milliseconds per step, time to pin and time to first audio.
-11. The architecture card shows the channels, the one assistant core, the code steps (merge, place, counts) and the AI steps (sort, words, summary), the store, and the measured numbers from the benchmark.
 
 ## The officials' dashboard (`/official`, the desktop control room)
 
 Setup for lines 5 to 7: reset `demo` (`/presenter`), then G1 (`n01` and `n02`), so the food court's garbage pin is open with 2 reports.
 
 5. Open `/official?room=demo`. The queue opens with the merged garbage pin on top. On a fresh room nothing is urgent; an urgent pin, such as O6's, sorts above it. Press Assign; the pin turns "assigned" on the map.
-6. Press Close, add the sample photo, confirm. The pin turns "closed"; in the chat, the citizen's thread shows "Fixed" (in English, then Hindi for Hindi and Hinglish reporters) with the official's note and the photo; on a phone the confirmation stays in view. The photo appears on the dashboard only, never on the public map.
+6. Press Close, add the sample photo, confirm. The pin turns "closed"; in the chat, the citizen's thread shows "Fixed" (in English; in Hindi for Hindi reporters; in Hinglish, in Latin script, for Hinglish reporters) with the official's note and the photo; on a phone the confirmation stays in view. The photo appears on the dashboard only, never on the public map.
 7. Ask the dashboard "What is urgent near the venue?" (best right after Assign, before Close, while the merged pin is still active). The answer lists active pins near the venue with counts, and the tool calls are shown.
 
 ## City Ops (`/ops` and `/crew`)
 
 Setup for O1 to O4: reset `demo` (`/presenter`), then in `/chat?room=demo` report "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain" (or send `n01` and `n02`), so the food court's garbage pin is open with your own thread on it.
 
-O1. Open `/ops?room=demo` at 390x844. Without asking, the chief posts three things, in English or Hindi as chosen, and the brief's voice plays:
+O1. Open `/ops?room=demo` at 390x844. Without asking, the chief posts four things, in English or Hindi as chosen, and the brief's voice plays:
 - the brief: the 3 most urgent open pins, each with its count and place;
 - the event plan as a card with Approve and Edit: 4 sweepers at the food court from 22:00, lights and 1 patrol on the parking road from 21:00, 2 volunteers at Gate 2 from 18:00, each with the count it rests on;
-- two lessons counted from stored reports: a repeat hotspot and a peak hour.
+- two lessons counted from stored reports: a repeat hotspot and a peak hour;
+- "Tonight's risk": the learned model's top risks with their decision cards.
 O2. Hold to talk and say "Approve the plan, but make it 5 sweepers" (or type it). The sweepers item shows 5, marked "edited by the official", with the counted 4 still visible. Sanitation, Women safety and Traffic each post their acknowledgement in City Ops. Task markers (agent icon, status colour) appear on the map: on a desktop beside the phone, on a phone through the Map button.
 O3. Open `/crew?room=demo&team=sanitation` (a second tab or phone). The task card shows the food court with its map pin. Send "Done" with the overflowing sample photo: it is rejected with a one-line reason, the task stays open, and the chief flags it in City Ops.
 O4. Send "Done" with the cleared sample photo: it is verified, the food court pin closes, City Ops shows "Sanitation: done and verified", and the citizen's chat from the setup shows "Fixed" with that photo.
@@ -61,6 +55,6 @@ O6. In `/chat?room=demo`, share a location (or name the place when asked) and sa
 
 ## Always
 
-12. (phone) `/` shows a QR code on desktop and a "Talk to Saathi" button on a phone; the QR opens `/chat` on a phone.
+12. (phone) `/map` shows a QR code on desktop and a "Talk to Saathi" button on a phone; the QR opens `/chat` on a phone.
 13. `/presenter`: step 1, one tap, resets the `demo` room to its seed; the map shows only the seeded pins afterwards. Step 3 is the auto crew toggle (simulated; it acts in `demo` and `bench-*` rooms only).
-14. At the spend cap, a typed report still makes a pin, and the reply says Saathi has used today's demo budget. An emergency at the cap still gets the fixed "call 112" reply with its button.
+14. At the spend cap, a typed report still makes a pin, and the reply says Saathi has used its demo budget. An emergency at the cap still gets the fixed "call 112" reply with its button.
