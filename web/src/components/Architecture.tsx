@@ -8,9 +8,9 @@ export function Architecture() {
           <b>Saathi chat</b>
           <span>Voice or text, in the browser or on a phone</span>
         </div>
-        <div className="arch-box">
-          <b>WhatsApp</b>
-          <span>A thin adapter on the same core</span>
+        <div className="arch-box" style={{ borderStyle: 'dashed', background: 'transparent' }}>
+          <b>Messaging channels (next)</b>
+          <span>Thin adapters on the same core. Not live yet.</span>
         </div>
       </div>
       <div className="arch-join" aria-hidden="true" />

@@ -1,5 +1,5 @@
 // Plate: each agent's scorecard (cards.json): its top-k hotspot hits at every checkpoint (the bars), against its best
-// baseline at the last one, its error against that baseline (skill), its time-to-fix error, and what its trees lean on
+// baseline at the last one (B10: both numbers are labelled, the day-90 model against its best baseline, not day 1 against day 90), its error against that baseline (skill), its time-to-fix error, and what its trees lean on
 // most (gain). Tap a row for its playbook at day
 // 1, 30, 60 and 90 (decisions.json, written once from that checkpoint's card).
 import { useState, type CSSProperties } from 'react'
@@ -76,7 +76,12 @@ export function ScorecardsPlate() {
             <div key={c.agent} className={`ln-sc-item${isOpen ? ' open' : ''}`} style={{ '--c': a?.color ?? 'var(--accent)' } as CSSProperties}>
               <button type="button" className="ln-sc-row" role="row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : c.agent)}>
                 <span role="cell" className="ln-sc-agent"><i aria-hidden="true" />{a?.name_en ?? c.agent}</span>
-                <span role="cell" className="ln-sc-skill"><Bars card={c} /><b>{p.model.hits}</b><span> vs {bh}</span></span>
+                <span role="cell" className="ln-sc-skill">
+                  <Bars card={c} />
+                  <span className="ln-sc-n"><b>{p.model.hits}</b><small>day-{p.checkpoint} model</small></span>
+                  <span className="ln-sc-vs" aria-hidden="true">vs</span>
+                  <span className="ln-sc-n base"><b>{bh}</b><small>best baseline</small></span>
+                </span>
                 <span role="cell" className="ln-sc-hits"><b>{p.model.poisson_dev.toFixed(3)}</b><span> vs {Math.min(...Object.values(p.baselines).map((b) => b.poisson_dev)).toFixed(3)}</span></span>
                 <span role="cell" className="ln-sc-ttf"><b>{fix1(p.ttf_mae_h)} h</b><span> vs {fix1(p.ttf_baseline_mae_h)} h</span></span>
                 <span role="cell" className="ln-sc-feat">{c.importance.slice(0, 3).map((f) => <em key={f.feature} title={`${f.feature}: ${fix1(f.gain_pct)}% of the gain`}>{FEAT_WORD[f.feature] ?? f.feature}</em>)}</span>
@@ -86,7 +91,7 @@ export function ScorecardsPlate() {
           )
         })}
       </div>
-      <p className="ln-foot">Bars: of each test day’s top {TOPK} cells it predicted, how many had a report, at day {first} to {last}; then against its best baseline. Deviance: its forecast error, lower is better, against its best baseline’s. Tap an agent for its playbook.</p>
+      <p className="ln-foot">Bars: of each test day’s top {TOPK} cells it predicted, how many had a report, at day {first} to {last}. The two numbers: the day-{last} model’s hits, against its best baseline’s hits on the same days. Deviance: its forecast error, lower is better, against its best baseline’s. Tap an agent for its playbook.</p>
       <NumbersTable caption="Each agent's model card at its last checkpoint" head={['Agent', `Top ${TOPK} hits by checkpoint`, 'Best baseline hits', 'Deviance', 'Best baseline deviance', 'Fix-time error (h)', 'Baseline (h)', 'Top feature']}
         rows={CARDS.map((c) => { const p = lastPoint(c.curve); return [AGENT_BY_ID.get(c.agent)?.name_en ?? c.agent, c.curve.map((q) => q.model.hits).join(', ') + ` of ${p.model.of}`, `${Math.max(...Object.values(p.baselines).map((b) => b.hits))}`, p.model.poisson_dev.toFixed(3), Math.min(...Object.values(p.baselines).map((b) => b.poisson_dev)).toFixed(3), fix1(p.ttf_mae_h), fix1(p.ttf_baseline_mae_h), c.importance[0]?.feature ?? ''] })} />
     </Plate>
