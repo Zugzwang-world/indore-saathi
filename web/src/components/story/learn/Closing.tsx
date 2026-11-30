@@ -1,63 +1,29 @@
-// Plate: the closing (MODEL-SPEC.md, section 10, item 8). The same design suits any Indian city: Saathi's agents mapped
-// onto the national municipal grievance taxonomy, IS 18006 (Part 5/Sec 1):2025 (BIS, Aug 2025; its nine grievance
-// functions, clause 5.1.10, read by the lead's scout on 30 Nov 2026; docs/story/LOG.md, decision 6). Only the top-level
-// functions are used. The mapping is ours, and the page says "designed for", never "deployed".
-import type { CSSProperties } from 'react'
-import type { AgentId } from '../../../../shared/types'
-import { AGENT_BY_ID } from '../../../lib/ops'
-import { Plate } from './Plate'
+// The closing (B11 R18, docs/briefs/B11-final-site-and-submission.md): one statement in motion and nothing else. Two
+// lines, then the name and its promise, then the small print: who it was built for, the one source line for the
+// cleanest-city claim, and the three links. The function list, the standard's paragraph and the prototype line left in B11.
+import { useReveal } from './reveal'
 
-const FUNCTIONS: { name: string; agents: AgentId[] }[] = [
-  { name: 'Civic services', agents: ['sanitation', 'roads', 'water'] },
-  { name: 'License and permits', agents: [] },
-  { name: 'Certificates', agents: [] },
-  { name: 'Taxation', agents: [] },
-  { name: 'Right to information', agents: [] },
-  { name: 'Abatement of nuisance', agents: ['event_ops'] },
-  { name: 'Public convenience and utility services', agents: ['streetlights'] },
-  { name: 'Maintenance of stadium, grounds and public buildings', agents: [] },
-  { name: 'Municipal office and administration', agents: [] },
-]
-const HANDED_ON: AgentId[] = ['women_safety', 'traffic', 'emergency']
-
-function Chip({ id, i }: { id: AgentId; i: number }) {
-  const a = AGENT_BY_ID.get(id)
-  return <span className="ln-chip" style={{ '--c': a?.color ?? 'var(--accent)', '--d': `${0.2 + i * 0.09}s` } as CSSProperties}><i aria-hidden="true" />{a?.name_en ?? id}</span>
-}
+/** The one source line for the cleanest-city claim. The lead's correction (B11, 30 Nov 2026): Swachh Survekshan 2025-26
+ *  is out (awards 11 Nov 2026, Navi Mumbai first), so the line must not say Indore is the cleanest today. */
+export const CLEAN_SOURCE = "India's cleanest city eight years in a row, up to Swachh Survekshan 2024-25."
 
 export function ClosingPlate({ room }: { room: string }) {
-  let n = 0
+  const [ref, seen] = useReveal<HTMLElement>('0px 0px -25% 0px')
   return (
-    <Plate id="close" title="Designed for any Indian city" sim={false}>
-      <div className="ln-close">
-        <div className="ln-say">
-          <p className="ln-say-1">You say it in your words.</p>
-          <p className="ln-say-2">Saathi maps it to the city’s own functions.</p>
-          <p className="ln-std">The national municipal grievance taxonomy, <b>IS 18006 (Part 5/Sec 1):2025</b> (BIS, 2025), says the same: its functions are the official’s mapping, not the citizen’s menu.</p>
-        </div>
-        <ol className="ln-funcs" aria-label="The standard's nine grievance functions, and Saathi's agents on them">
-          {FUNCTIONS.map((f) => (
-            <li key={f.name} className={f.agents.length ? 'lit' : ''}>
-              <span className="ln-fn">{f.name}</span>
-              {f.agents.length > 0 && <span className="ln-fa">{f.agents.map((a) => <Chip key={a} id={a} i={n++} />)}</span>}
-            </li>
-          ))}
-          <li className="lit beyond">
-            <span className="ln-fn">Handed on: police and 112</span>
-            <span className="ln-fa">{HANDED_ON.map((a) => <Chip key={a} id={a} i={n++} />)}</span>
-          </li>
-        </ol>
-      </div>
-      <div className="ln-end">
-        <p className="ln-end-1">Built for The Rise of New India.</p>
-        <p className="ln-end-2">A working prototype: designed for any Indian city, not yet deployed in one.</p>
+    <section ref={ref} id="ln-close" data-beat="c6-close" className={`ln-fin${seen ? ' on' : ''}`} aria-labelledby="ln-fin-name">
+      <p className="ln-fin-1">Indore showed India what a clean city looks like.</p>
+      <p className="ln-fin-2">Now Indore can do it again.</p>
+      <h3 id="ln-fin-name" className="ln-fin-name">Indore Saathi</h3>
+      <p className="ln-fin-tag">A city that listens, acts and learns.</p>
+      <div className="ln-fin-small">
+        <p>Built for The Rise of New India.</p>
+        <p className="ln-fin-src">{CLEAN_SOURCE}</p>
         <p className="ln-end-links">
           <a className="link" href={`/map${room === 'demo' ? '?room=demo' : ''}`}>The live city map</a>
           <a className="link" href="/memory?view=model">The model view</a>
           <a className="link" href="https://github.com/Zugzwang-world/indore-saathi" target="_blank" rel="noopener">The code</a>
         </p>
-        <p className="ln-src">Mapping: ours, to the standard’s nine top-level functions (clause 5.1.10). IS 18006 (Part 5/Sec 1):2025, Bureau of Indian Standards, Aug 2025, read 30 Nov 2026.</p>
       </div>
-    </Plate>
+    </section>
   )
 }

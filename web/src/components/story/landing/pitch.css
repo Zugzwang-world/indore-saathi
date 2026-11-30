@@ -15,10 +15,11 @@
   --pt-glyph: #918aa1;
 }
 .pitch.paused *, .pitch.paused *::before, .pitch.paused *::after { animation-play-state: paused !important; }
-.pt-stage { position: absolute; inset: 0; --pt-band: 56px; }
+.pt-stage { position: absolute; inset: 0; --pt-band: 56px; --pt-cap: clamp(100px, 16cqh, 128px); }
 
 /* ---- The layers ---- */
-.pt-hook, .pt-reel { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 600ms ease, visibility 0s linear 600ms; }
+/* B11 R1: the pictures end above the caption's own band, so the large caption sits under the picture, never on it. */
+.pt-hook, .pt-reel { position: absolute; inset: 0 0 var(--pt-cap) 0; opacity: 0; visibility: hidden; transition: opacity 600ms ease, visibility 0s linear 600ms; }
 .pt-hook.on, .pt-reel.on { opacity: 1; visibility: visible; transition: opacity 600ms ease, visibility 0s; }
 .pt-reel { background: var(--bg); }
 .pt-scene {
@@ -49,12 +50,13 @@
 .pt-cap-src { display: flex; align-items: center; gap: 6px; margin-top: 4px; font: 700 10.5px/1.2 var(--font-text); color: var(--muted); }
 .pt-cap-src::before { content: ''; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--ring); flex: none; }
 .pt-caption {
-  position: absolute; left: 18px; bottom: 34px; max-width: min(68%, 46ch); margin: 0;
-  padding: 9px 14px 10px; border-radius: 14px; background: rgba(23, 17, 42, 0.8);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--line);
-  font: 700 clamp(15px, 1.55cqw, 21px)/1.35 var(--font-text); color: var(--fg); text-wrap: balance;
+  /* B11 R1: large (at least 28 px in a 1440 px window, 18 px on a phone), two lines at most, in its band under the picture. */
+  position: absolute; left: 24px; right: 24px; top: calc(100% - var(--pt-cap)); bottom: 26px; margin: 0;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  font: 800 clamp(18px, 2.45cqw, 34px)/1.22 var(--font-text); letter-spacing: -0.01em; color: var(--fg); text-wrap: balance;
   animation: pt-cap 420ms var(--pt-ease) both;
 }
+.pt-caption > span:first-child { display: block; max-width: 100%; }
 @keyframes pt-cap { from { opacity: 0; transform: translateY(6px); } }
 
 .pt-controls { position: absolute; z-index: 5; right: 16px; top: 14px; display: flex; gap: 8px; align-items: center; }
@@ -104,7 +106,7 @@
 .pt-still-card span { font: 900 clamp(22px, 3cqw, 38px)/1.1 var(--font-display); }
 
 /* ================= Scene 1: the portal, a page to read ================= */
-.hk-portal { display: grid; place-items: center; padding: 8cqh 6cqw 15cqh; }
+.hk-portal { display: grid; place-items: center; padding: 8cqh 6cqw 2cqh; }
 .hp-window {
   width: min(64cqw, 112cqh); height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr);
   border-radius: 14px; overflow: hidden; background: var(--pt-paper); color: var(--pt-ink);
@@ -158,7 +160,7 @@
 @keyframes hp-tap { from { opacity: 0.85; transform: scale(0.5); } to { opacity: 0; transform: scale(1.9); } }
 
 /* ================= Scene 2: the helpline bot, a menu flow ================= */
-.hk-bot { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 6cqw; padding: 8cqh 9cqw 19cqh 14cqw; }
+.hk-bot { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 6cqw; padding: 8cqh 9cqw 2cqh 14cqw; }
 .hb-phone {
   width: min(24cqw, 44cqh); height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   border-radius: 26px; padding: 8px; background: #0e0a1a; box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.1);
@@ -205,7 +207,7 @@
 .hb-stop.done .hb-reply::before { content: 'You: '; color: color-mix(in srgb, var(--muted) 70%, transparent); }
 
 /* ================= Scene 3: the bold line ================= */
-.hk-bold { display: grid; place-content: center; justify-items: start; gap: 2.4cqh; padding: 0 9cqw 8cqh; }
+.hk-bold { display: grid; place-content: center; justify-items: start; gap: 2.4cqh; padding: 0 9cqw 2cqh; }
 .hk-line1 { margin: 0; max-width: 15ch; font: 900 clamp(34px, 6.4cqw, 96px)/1 var(--font-display); letter-spacing: -0.035em; text-wrap: balance; }
 .hk-w { display: inline-block; }
 .hk-w.citizen { color: var(--accent); }
@@ -222,7 +224,7 @@
 
 /* ================= A portrait frame (the phone) ================= */
 @container pitch (max-aspect-ratio: 1 / 1) {
-  .pt-stage { --pt-band: 46px; }
+  .pt-stage { --pt-band: 46px; --pt-cap: 96px; }
   .pt-top { left: 12px; top: 12px; right: 12px; gap: 6px; }
   .pt-top .pt-chip { margin-right: 150px; }
   .pt-top .pt-honest { white-space: normal; max-width: 100%; min-height: 22px; padding-block: 3px; }
@@ -232,13 +234,13 @@
   .pt-sound, .pt-icon { min-height: 32px; font-size: 12.5px; }
   .pt-icon { width: 32px; }
   .pt-sound { padding: 0 11px 0 9px; }
-  .pt-caption { left: 12px; right: 12px; bottom: 28px; max-width: none; padding: 8px 12px 9px; font-size: 15px; }
+  .pt-caption { left: 14px; right: 14px; bottom: 24px; font-size: 18px; line-height: 1.25; }
   .pt-progress { left: 12px; right: 12px; bottom: 6px; gap: 3px; }
   .pt-progress li.gap { margin-left: 4px; }
 
   .pt-reel { background: radial-gradient(90% 60% at 50% 40%, color-mix(in srgb, var(--haze) 24%, transparent), transparent 70%), var(--bg); }
 
-  .hk-portal { padding: 15cqh 5cqw 23cqh; }
+  .hk-portal { padding: 13cqh 5cqw 3cqh; }
   .hp-window { width: 100%; border-radius: 12px; }
   .hp-bar { height: 22px; padding: 0 9px; gap: 5px; }
   .hp-bar i { width: 7px; height: 7px; }
@@ -250,7 +252,7 @@
   .hp-block b { font-size: 11px; }
   .hp-block li { font-size: 10px; }
 
-  .hk-bot { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 13cqh 6cqw 22cqh; }
+  .hk-bot { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 12cqh 6cqw 3cqh; }
   .hb-phone { width: min(84cqw, 70cqh); border-radius: 22px; padding: 6px; }
   .hb-head { border-radius: 16px 16px 0 0; padding: 8px; }
   .hb-input { border-radius: 0 0 16px 16px; padding: 7px; }
@@ -258,7 +260,7 @@
   .hb-msg { font-size: 12px; }
   .hb-flow { display: none; }
 
-  .hk-bold { padding: 0 7cqw 14cqh; gap: 3cqh; }
+  .hk-bold { padding: 0 7cqw 4cqh; gap: 3cqh; }
   .hk-line1 { font-size: 10.6cqw; max-width: none; }
   .hk-line2 { font-size: 7.4cqw; }
 

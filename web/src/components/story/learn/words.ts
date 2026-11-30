@@ -14,3 +14,13 @@ export const hoursOf = (s: HourBand) => `${s.slice(0, 2)}:00 to ${s.slice(3, 5) 
 export const AGENT_SHORT: Record<AgentId, string> = {
   sanitation: 'garbage', women_safety: 'women safety', traffic: 'traffic', emergency: 'emergency', roads: 'roads', water: 'water', streetlights: 'streetlights', event_ops: 'event crowds',
 }
+
+/** A feature's short plain name, for the screen; the code name stays in the title and under the hood (B11 R15). */
+export const FEAT_WORD: Record<string, string> = {
+  c1: 'reports here last night', c7: 'last 7 days here', c14: 'last 14 days here', c28: 'last 28 days here', c7_place: 'this place, all day', neigh_c7: 'neighbours nearby',
+  hour: 'time of day', dow: 'weekday', weekend: 'weekend', festival: 'festival', event: 'events', crowd: 'crowd size', monsoon: 'monsoon', lights_out: 'lights out nearby',
+  rain_1d: 'rain yesterday', rain_7d: 'rain this week', backlog: 'open issues here', verified_28d: 'verified share',
+  backlog_agent: 'open issues city-wide', ttf_recent: 'recent hours to fix', capacity: 'crews on shift', people: 'people who reported it',
+  photo_verified: 'a verified photo', urgency: 'urgency', old_city: 'old city lanes',
+}
+export const featWord = (f: string) => FEAT_WORD[f] ?? FEATURE[f] ?? f.replace(/_/g, ' ')

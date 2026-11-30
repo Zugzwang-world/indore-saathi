@@ -3,7 +3,7 @@
 // (lib/activity.ts): when a participant acts its bubble blinks, and a pulse carries the data along the tree to whoever
 // receives it, with a short caption. Agents with a live task keep a slow ring. Drawn in one SVG sized to its box: one
 // row of 8 on a desktop, two rows of 4 on a phone. Calm motion; with reduced motion only the bubbles change.
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { ActivityDetail, AgentId, OpsStateResponse, Task } from '../../../../shared/types'
 import { AGENT_IDS } from '../../../../shared/types'
 import { onActivity } from '../../../lib/activity'
@@ -28,15 +28,17 @@ const LIVE: Task['status'][] = ['dispatched', 'acknowledged', 'done']
 const ACK_CLOSES = new Set(FLOWS.filter((f) => f.close === 'ack').map((f) => f.close_note_en))
 
 function layout(W: number) {
-  const cols = W >= 430 ? 8 : 4
+  const cols = W >= 380 ? 8 : 4
   const nodes = new Map<string, Node>()
   const edges: Edge[] = []
   const add = (n: Node) => nodes.set(n.id, n)
   const topY = 32
-  const rt = cols === 8 ? 15 : 14
+  // B11 CITY (R12): a wider tree (chapter 5 gives it more of the screen) draws larger bubbles.
+  const big = W >= 540
+  const rt = big ? 17 : cols === 8 ? 15 : 14
   add({ id: 'citizen', x: Math.max(rt + 4, W * 0.08), y: topY, r: rt, kind: 'top', color: 'var(--fg)', icon: GLYPH.citizen, label: ['Citizen'] })
   add({ id: 'saathi', x: W * 0.29, y: topY, r: rt, kind: 'top', color: 'var(--accent2)', icon: GLYPH.saathi, label: ['Saathi'] })
-  add({ id: 'chief', x: W * 0.5, y: topY, r: cols === 8 ? 22 : 21, kind: 'chief', color: CHIEF.color, icon: CHIEF.icon, label: ['Chief'] })
+  add({ id: 'chief', x: W * 0.5, y: topY, r: big ? 26 : cols === 8 ? 22 : 21, kind: 'chief', color: CHIEF.color, icon: CHIEF.icon, label: ['Chief'] })
   add({ id: 'model', x: Math.min(W - rt - 4, W * 0.86), y: topY, r: rt, kind: 'top', color: 'var(--ring)', icon: GLYPH.model, label: ['Model'] })
   const c = nodes.get('chief')!
   const line = (a: string, b: string) => {
@@ -48,9 +50,9 @@ function layout(W: number) {
   line('saathi', 'chief')
   line('model', 'chief')
 
-  const ra = cols === 8 ? 17 : 19
-  const cr = cols === 8 ? 5 : 5.5
-  const dx = cols === 8 ? 12.5 : 15
+  const ra = big ? 21 : cols === 8 ? 17 : 19
+  const cr = big ? 6 : cols === 8 ? 5 : 5.5
+  const dx = big ? 15 : cols === 8 ? 12.5 : 15
   const rowH = 142
   AGENT_IDS.forEach((id, i) => {
     const a = AGENT_BY_ID.get(id)
@@ -104,7 +106,7 @@ function pathBetween(edges: Edge[], from: string, to: string): Pt[] | null {
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const SVGNS = 'http://www.w3.org/2000/svg'
 
-export default function OpsTree({ ops }: { ops: OpsStateResponse | null }) {
+export default function OpsTree({ ops, steps }: { ops: OpsStateResponse | null; steps?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
   const [W, setW] = useState(460)
   useEffect(() => {
@@ -207,7 +209,7 @@ export default function OpsTree({ ops }: { ops: OpsStateResponse | null }) {
   const all = [...nodes.values()]
 
   return (
-    <figure className="ot" aria-label="City Ops as a family tree: the chief, the 8 department agents and their 3 simulated crews each">
+    <figure className={`ot${W >= 540 ? " big" : ""}`} aria-label="City Ops as a family tree: the chief, the 8 department agents and their 3 simulated crews each">
       <div className="ot-box" ref={box}>
         <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-hidden="true">
           <g className="ot-edges">
@@ -237,6 +239,7 @@ export default function OpsTree({ ops }: { ops: OpsStateResponse | null }) {
           <g ref={fx} className="ot-fx" />
         </svg>
       </div>
+      {steps}
       <figcaption className="ot-cap">
         <span key={caption?.n ?? 0} className="ot-cap-line" aria-live="polite" style={{ '--c': caption?.color ?? 'var(--muted)' } as CSSProperties}>
           <i aria-hidden="true" />{caption?.label ?? 'Run a flow: watch who acts, and where the data goes.'}

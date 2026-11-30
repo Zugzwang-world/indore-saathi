@@ -1,142 +1,145 @@
-# The demo video's edit list for Indore Saathi: the one source for docs/video/script.md, shot_list.md, the captions
-# and scripts/video/make_video.sh (via scripts/video/video_kit.py). Plan: up to 3 minutes (DECISIONS 19; the form states no
-# length), about 2:20 here, opening on B5's stylised 3D shot (Rajwada to the venue), then the live map.
+# The demo video's edit list for Indore Saathi (B11, the final cut): the one source for docs/video/script.md, shot_list.md, the captions
+# and scripts/video/make_video.sh (via scripts/video/video_kit.py). The video is the site explaining itself: the site's own scenes,
+# narrated, with yellow burnt-in captions. Up to 3 minutes (the form states no limit); about 2:20 here.
+#
+# The crux of every line: an AI, self-learning city. It talks with citizens in a better way, AI agents handle each report, officials
+# and the government benefit, and it gets better with use. No messaging-app story anywhere in this file.
 #
 # kinds:
 #   card    a generated title card (colours optional); voice-over optional
-#   camera  the founder on camera or on his phone, own sound (alias: desk); matched from inbox/ in recording order, or by name (D1.mov)
 #   screen  a recorded segment (src); voice-over
 #   still   an image with a slow push-in (src); voice-over
-# seconds: the planned length; a voice-over or camera clip that runs longer stretches the shot
+#   (camera / desk shots exist in the kit but this cut has none: nothing is filmed on a phone)
+# seconds: the planned length; a voice-over that runs longer stretches the shot
 # say:     the exact spoken words, also the burnt-in captions. {{KEY}} is filled from web/content/numbers.json (then
 #          docs/deck/facts.json); a shot whose key has no value yet is left out of a real build and shown in a --placeholders build
-# pending: true for a shot whose source does not exist yet; the build uses a labelled slate until it does
 # caption: top | raised moves that shot's captions out of the way of something on screen
 # trim:    [from, to] seconds of the source segment to use (video_kit.py cuts it into out/video/trim_<id>.mp4 first)
 #
-# Numbers: never type a measured number into a `say`; use {{KEY}}. The benchmark (uv run scripts/bench/run.py) writes
-# web/content/numbers.json, the one source (DECISIONS 28).
+# Numbers: never type a measured number into a `say`; use {{KEY}}. Every key below is in web/content/numbers.json.
 #
-# Sources (phase 4 makes them):
-#   * Screen segments are recordings of the live site at https://indore-saathi.vercel.app, 1920x1080, made with
-#     uv run scripts/video/capture.py segments into out/video/segments/ (real time, Playwright, a cursor dot added; each is cut
-#     and retimed to its voice-over). They walk the same steps as docs/thinking-partner/DEMO.md; the shot's `shows` says which.
-#   * O1 is B5's opening shot, out/3d/opening.mp4 (15 s, stylised 3D, "Stylised 3D" burnt in by the 3D lane; made by the 3D lane,
-#     not by this lane, and gitignored like every output: it must be in out/3d/ for the build; without it O1 is a labelled slate).
-#   * D1 is real footage on the founder's phone: a WhatsApp voice note to the Meta test number. It is filmed later, once the
-#     WhatsApp adapter works (PLAN 16 and 20, DECISIONS 29). Until then a slate stands in. If WhatsApp is not working by then,
-#     replace D1 with a screen recording of the Saathi chat on a phone, in the same slot.
+# Sources: every `screen` shot is a recording of the site, made by VIDEO into out/video/segments/<name>.mp4 (1920x1080, filmed from
+# a fixed deployment URL). Shot ids and src names follow the scenes of the brief (docs/briefs/B11-final-site-and-submission.md):
+#   H1, H2   the landing's hook: today's website and bot, then "Indore Saathi changes that"
+#   X1       chapter 2's four moments (the scene's own recorded walkthrough, cut to about 10 s)
+#   R1       chapter 3 (report), T1 chapter 4 (together), A1 chapter 5 (the city acts): "Do it all for me" in a fresh sandbox room
+#   L1       chapter 6's story (the city learns)
+#   B1       how it is built (one report's journey)
+#   C1       the closing
+#   E1       the end card
 #
-# Voice-over: ElevenLabs eleven_v4, Saathi's voice (Sarah, web/content/voice.json), one file per shot named after the shot, made
-# by `uv run scripts/video/make_vo.py` (it fills the numbers, goes through scripts/tts.py's ledger, caps itself at 0.50 USD and
-# writes out/video/vo/VO_S1.mp3 and so on). The video kit matches VO_S1.mp3 to shot S1; a file of the founder's in inbox/ wins
-# if it is newer. The lines below are about 150 words a minute.
+# Voice-over: ElevenLabs eleven_v4, the narrator's voice (web/content/voice.json: narrator_voice_id when present, else the voice_id),
+# one file per shot named after the shot, made by `uv run scripts/video/make_vo.py` (it fills the numbers, goes through
+# scripts/tts.py's ledger, caps itself at 0.50 USD). The lines below are about 150 words a minute. The narration is a synthetic voice
+# and the end card says so.
 
 version: 1
 shots:
-  # 0. The opening: B5's stylised 3D shot from Rajwada to the venue, with the problem and the challenge in two sentences: it names
-  # Indore, WhatsApp, The Rise of New India and Madhya Pradesh (B6 J1). The shot is 15 s, so the line must stay under 15 s spoken.
-  - id: O1
+  # 1. The hook: today's website and the helpline bot's fixed menu. Names Indore in the first words.
+  - id: H1
     kind: screen
-    seconds: 15
-    src: out/3d/opening.mp4
-    caption: top
-    shows: "B5's opening shot (stylised 3D, labelled as such on screen): Rajwada at dusk, over the city, down to the Brilliant Convention Centre."
+    seconds: 11
+    src: out/video/segments/hook.mp4
+    shows: "The landing's first scenes: a city portal as a page to read; the helpline bot as a fixed menu (redrawn, labelled)."
     say: >-
-      Indian cities, Indore too, move complaints to WhatsApp, each in a private chat.
-      For The Rise of New India, starting with Indore and Madhya Pradesh,
-      Indore Saathi puts every report on one live map.
+      This is how Indore talks to its city today. A website to read.
+      And a helpline bot: a fixed menu that takes your complaint, and never learns from it.
 
-  # 1. The live map: the end of the fly-over, with the pins (the voice-over is 7.8 s, so the trim takes the last 8 s of the 13 s segment)
-  - id: S1
+  # 2. The turn: names the product and the challenge.
+  - id: H2
     kind: screen
     seconds: 8
-    src: out/video/segments/flyover.mp4
-    trim: [5.0, 13.0]
-    shows: "The live map `/`, tilted over raised buildings: the last part of the fly-over from Rajwada to the Brilliant Convention Centre. Pins in their colours; simulated pins hollow."
-    say: "Each pin is a problem people reported; the number on it counts them. The hollow ones are simulated, and the map says so."
-
-  # 2. A real WhatsApp voice note on the founder's phone. Until his clip arrives (D1.mov in inbox/) the build shows the marked slot card.
-  - id: D1
-    kind: camera
-    seconds: 14
-    slot:
-      label: SLOT
-      title: "WhatsApp on a real phone (recorded 27 Nov)"
-      subtitle: "The founder's clip goes here: a Hindi voice note to Saathi on WhatsApp, Saathi's spoken reply, and later the notice Fixed."
-      seconds: 5
-      image: docs/deck/art/rajwada-dusk.jpg
-      shade: [0.78, 0.6]
-    framing: "Over the shoulder, the founder's phone held steady, the WhatsApp chat with Saathi readable on its screen."
-    action: "Hold the microphone button, say the line in Hindi, release. Saathi's spoken reply arrives and plays on the speaker."
-    say: "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain."
-    note: "PENDING: to film later on the founder's phone (Meta test number, DECISIONS 29). Marked so it is not forgotten. The spoken line is the one in DEMO.md G1 and the next shot's voice-over translates it."
-
-  # 3. The pin lands and merges
-  - id: S2
-    kind: screen
-    seconds: 25.5
-    src: out/video/segments/pin-merge.mp4
-    shows: "The Saathi chat beside the map (tour chapters 2 and 3): the voice note's pin drops at the food court; the Watch button adds three more reports, in Hindi, English and Hinglish; the pin's count goes 1, 2, 3, 4."
+    src: out/video/segments/hook-turn.mp4
+    shows: "The landing's turn: 'Indore Saathi changes that', the one AI companion for visitors, citizens and the city."
     say: >-
-      In Hindi: the bins near the food court are full. Within seconds the pin lands on the map, and a spoken reply follows.
-      Three more people report the same bins, in Hindi, English and Hinglish.
-      Saathi does not draw four pins. It merges them into one, with a count.
-      Merging is code, not AI: same kind, close by, and recent.
+      Indore Saathi changes that. One AI companion for visitors, citizens and the city.
+      Built for The Rise of New India.
 
-  # 4. The official closes it with a photo
-  - id: S3
+  # 3. Explore (chapter 2): the four moments of the 3D scene, ending on the mission marker.
+  - id: X1
+    kind: screen
+    seconds: 10
+    src: out/video/segments/ch2-explore.mp4
+    shows: "Chapter 2, cut from the scene's own walkthrough: the drop-off at Rajwada, the stall owner, the phone asking about Rajwada, the mission marker. Stylised 3D, labelled."
+    say: >-
+      Land at Rajwada, in 3D. Ask Saathi about its history, its food, tonight's events.
+      One tap turns a visitor into a citizen with a mission.
+
+  # 4. Report (chapter 3): voice or text, a photo, the pin.
+  - id: R1
     kind: screen
     seconds: 15
-    src: out/video/segments/official-close.mp4
-    shows: "The officials' dashboard `/official` (tour chapter 4): the queue with the merged pin on top; Assign; Close with the sample photo; the pin turns closed on the map."
+    src: out/video/segments/ch3-report.mp4
+    shows: "Chapter 3 through 'Do it all for me': a Hindi voice note and a sample photo; understood, sorted, pinned on the live map; the card 'Sent to Sanitation'."
     say: >-
-      The official sees the queue, with the merged pin on top. They assign it, then close it with a photo.
-      Everyone who reported it is told, in their own chat. The photo goes to officials only, never to the public map.
+      Report in your own voice, in your language: Hindi, Hinglish or English.
+      Saathi understands your words and your photo, sorts it, and pins it on the live city map.
+      On our test notes, the median is {{TIME_TO_PIN_MEDIAN_S}} seconds to a pin.
 
-  - id: S4
+  # 5. Together (chapter 4): merging and the dark lane's two tags.
+  - id: T1
     kind: screen
-    seconds: 5.5
-    src: out/video/segments/chat-fixed.mp4
-    shows: "The citizen's thread in the Saathi chat: the notice 'Fixed' with the official's note."
-    say: "Back in the chat, the reporter sees it: fixed, with the official's note."
-
-  # 5. The city remembers: the replay and the plan
-  - id: S5
-    kind: screen
-    seconds: 28.5
-    src: out/video/segments/memory.mp4
-    shows: "The memory page `/memory` (tour chapter 5): Replay of the simulated past event in time order with the clock; the plan appears unasked; each line shows its count; Accept."
+    seconds: 13
+    src: out/video/segments/ch4-together.mp4
+    shows: "Chapter 4: three neighbours report the same bins and the count on one pin rises to four; a dark-lane report gets two tags and goes to two agents."
     say: >-
-      Then the city remembers. The replay shows a simulated past event's reports in time order, and garbage gathers at the food court after ten at night.
-      Without being asked, Saathi posts a plan for the next event. Each line carries the count it rests on:
-      {{FOOD_COURT_GARBAGE_AFTER_22_N}} garbage reports after ten at night last time.
-      The numbers are counted in code. The AI only words them. The official accepts the plan in one tap.
+      Neighbours report the same bins, and four reports become one pin.
+      A dark lane is read as two problems, women's safety and streetlights, and goes to both agents.
 
-  # 6. Under the hood
-  - id: S6
+  # 6. The city acts (chapter 5): the chief, the agents, the approve, the photo check, Fixed.
+  - id: A1
     kind: screen
-    seconds: 30.5
-    src: out/video/segments/under-the-hood.mp4
-    shows: "`/how` (tour chapter 6): the last turn's steps with model, effort and milliseconds; then the architecture card with the measured numbers."
+    seconds: 22
+    src: out/video/segments/ch5-acts.mp4
+    shows: "Chapter 5: the tree of the chief and the department agents blinks as each acts; the official approves; a crew's sample photo is checked and, once cleared, the pin closes and the citizen's chat shows Fixed. 'Crews simulated' stays in view."
     say: >-
-      Under the hood, every report keeps a trace: each step, its model, its effort and its milliseconds.
-      Claude Sonnet 5.5 sorts and words, ElevenLabs transcribes and speaks, and plain code places, merges and counts.
-      On {{BENCH_N}} test notes, the median time to a pin was {{TIME_TO_PIN_MEDIAN_S}} seconds,
-      and to the first spoken word {{TIME_TO_FIRST_AUDIO_MEDIAN_S}} seconds.
-      The test voices are synthetic, so those are best-case numbers.
+      Now the city acts. A chief agent and {{MODEL_AGENTS_N}} department agents plan the work.
+      The official approves, even by voice. A crew's photo is checked by AI before the pin closes,
+      and the citizen is told: fixed. The crews here are simulated.
 
-  # 7. The close
+  # 7. The city learns (chapter 6): the model, the curve, the honest day 1.
+  - id: L1
+    kind: screen
+    seconds: 30
+    src: out/video/segments/ch6-learns.mp4
+    shows: "Chapter 6's story: simulated history pours in as reports; the learning curve from day 1 to day 90; the chief sends crews ahead; the same question on day 1 and on day 90; your report updates tonight's forecast. 'Simulated history' stays on screen."
+    say: >-
+      And the city learns. A real model, trained on {{MODEL_HISTORY_DAYS}} simulated days of Indore.
+      With one day of history it picks {{MODEL_DAY1_HITS_N}} of {{MODEL_DAY1_HITS_M}} hotspots right, worse than a plain average.
+      With ninety, {{MODEL_DAY90_HITS_N}} of {{MODEL_DAY90_HITS_M}}, against {{MODEL_DAY90_BASELINE_HITS_N}} for the best simple rule.
+      Your report updates tonight's forecast, so crews go out first.
+
+  # 8. How it is built: one report's journey.
+  - id: B1
+    kind: screen
+    seconds: 14
+    src: out/video/segments/how-built.mp4
+    shows: "How it is built: one report's journey, each box lighting as the report reaches it, with the model and effort on the lit box."
+    say: >-
+      Under the hood, every report takes one path: heard, understood, checked, placed, merged, routed, learned from.
+      AI reads and words. Code counts, and checks every number.
+
+  # 9. The closing
   - id: C1
+    kind: screen
+    seconds: 14
+    src: out/video/segments/closing.mp4
+    shows: "The closing: 'Indore showed India what a clean city looks like. Now Indore can do it again.' then the name, Indore Saathi, 'A city that listens, acts and learns.'"
+    say: >-
+      For citizens, one voice note. For officials, one clear picture. For the city, a memory that gets better every day.
+      Indore showed India what a clean city looks like. Now Indore can do it again. Indore Saathi.
+
+  # 10. The end card: the live link, the repo, the event and the challenge, the team, the honest label for the voice.
+  - id: E1
     kind: card
-    seconds: 9
+    seconds: 7
     card:
       title: Indore Saathi
-      subtitle: indore-saathi.vercel.app/tour
-      foot: Build 2036 · The Rise of New India · Team Indore Saathi
+      subtitle: indore-saathi.vercel.app
+      lines:
+        - github.com/Zugzwang-world/indore-saathi
+        - Build 2036 · The Rise of New India · Team Indore Saathi
+      foot: "Narration: synthetic voice"
       bg: "#0f1016"
       image: docs/deck/art/city-map-motif.jpg
       shade: [0.9, 0.15]
-    say: >-
-      Everything you saw is live, and it needs no login.
-      Open the link, take the tour, and report something in your own voice.

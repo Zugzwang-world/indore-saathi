@@ -236,3 +236,17 @@
 .cz-prio-sub { margin: 2px 0 0; font: 700 10.5px/1.2 var(--font-text); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 /* On a phone the steps keep only the newest three, so the map and the phone stay near. */
 @media (max-width: 767px) { .cz-trail li.old { display: none; } }
+
+/* B11 (CITIZEN, R7): the locate pulse: three rings ripple out from the pin the chat's locate button flew to. */
+.lm-locate { position: absolute; top: 50%; left: 50%; width: 0; height: 0; pointer-events: none; z-index: 5; }
+.lm-locate i {
+  position: absolute; left: -55px; top: -75px; width: 110px; height: 110px; border-radius: 50%;
+  border: 5px solid var(--accent2); box-shadow: 0 0 26px var(--accent2), inset 0 0 18px color-mix(in srgb, var(--accent2) 60%, transparent);
+  opacity: 0; animation: lm-locate 1.2s ease-out 3 both;
+}
+.lm-locate i:nth-child(2) { animation-delay: 0.3s; }
+.lm-locate i:nth-child(3) { animation-delay: 0.6s; }
+.lm-pin:has(.lm-locate) .lm-dot { animation: lm-bump 0.6s ease-out 3; }
+@keyframes lm-locate { 0% { transform: scale(0.3); opacity: 1; } 60% { opacity: 0.85; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes lm-bump { 0%, 100% { transform: none; } 40% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .lm-locate i { animation-duration: 0.01s; animation-iteration-count: 1; opacity: 0.8; } .lm-pin:has(.lm-locate) .lm-dot { animation: none; } }

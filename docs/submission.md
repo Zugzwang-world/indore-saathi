@@ -6,18 +6,19 @@ The Rise of New India
 
 ## Prototype Brief (max 1024 characters)
 
-Problem: Indian cities, Indore included (a WhatsApp complaints bot was announced in July 2026), take complaints in private chats. Citizens cannot see what others reported or whether it was fixed, officials get a pile of messages, not a picture, and nothing carries over to the next event.
+Problem: Indore's city website is a page to read; its helpline bot is a fixed menu. Complaints go into private chats: citizens cannot see what others reported or if it was fixed, officials get a pile of messages, and the city learns nothing.
 
-Fit: Indore Saathi is our answer to The Rise of New India for a fast-growing regional hub: Indore first, then Madhya Pradesh. Any Indore citizen can report in Hindi, English or Hinglish; reports are sorted, placed and merged into one pin on a live map shared with officials, who assign and close it with a photo; every reporter is told. The city remembers: stored reports replay the last event and plan the next, every number counted in code.
+Fit: for The Rise of New India, Indore Saathi brings civic governance to a fast-rising regional hub: a city that listens, acts and learns. Visitors explore Rajwada in 3D. Citizens report by voice or text, in Hindi, Hinglish or English, with a photo; Saathi sorts it and pins it on a live shared map, merging repeats. A chief agent and 8 department agents with simulated crews act; AI checks the fix photo; every reporter is told. A real model trained on 180 simulated days forecasts tonight's hotspots.
 
-Working proof: live, no login: indore-saathi.vercel.app (the story; chat, map, officials, memory). On 30 synthetic-voice test notes (27 Nov 2026): 27 of 28 reports sorted right, 2.6 s median to a pin, 4.1 s to first audio, 0.0132 USD a report. Seeded pins are labelled simulated.
+Working proof: live, no login: indore-saathi.vercel.app. On 30 synthetic-voice notes (27 Nov 2026): 27 of 28 sorted right, 2.6 s median to a pin, 4.1 s to a spoken reply. Model, day 90: 222 of 560 hotspot picks right; best simple rule 174. Crews and history: simulated.
 
 ## Tech stack (max 1024 characters)
 
-Architecture: one assistant core behind thin channel adapters: the Saathi chat (browser, voice and text) calls it; WhatsApp is the next adapter, built, not yet live.
-AI steps: ElevenLabs Scribe v3 transcribes Hindi, English and Hinglish. Claude Sonnet 5.5 sorts each report and writes its summary (medium effort), speaks a one-sentence reply written ahead (low) and words the memory's plan and officials' answers (high). ElevenLabs Eleven v4 Turbo speaks.
-Code steps: scrub personal details; place from our list of Indore places, a shared pin or cached Nominatim; merge by kind, distance and time window; count every number the memory shows. A number in the AI's wording that is not in the counts fails a check.
-Map: MapLibre on OpenFreeMap tiles. Store: one Supabase table behind our own API, key on the server. App: React, Vite, TypeScript. Hosting: Vercel Functions in Mumbai. Every report keeps a trace of each step's model, effort and milliseconds. Measured cost: 0.0132 USD a report. Built with Claude Code.
+Architecture: one assistant core, AI steps and code steps kept apart; a chief agent, 8 department agents, a learning model.
+AI steps: ElevenLabs Scribe v3 hears Hindi, English and Hinglish. Claude Sonnet 5.5 sorts each report and checks photos (medium effort), words the spoken reply (low) and runs the chief agent. ElevenLabs Eleven v4 Turbo speaks. Claude Opus 5.5 wrote the playbooks once.
+Code steps: scrub personal details; place on the map; merge by kind, distance and time; route to agents; check every number the AI words.
+Learning: LightGBM per agent (demand, time to fix), trained on 180 simulated days, exported as trees, run live in TypeScript; each report updates tonight's forecast.
+App: React, Vite, TypeScript; three.js (3D Rajwada); MapLibre on OpenFreeMap. Store: one Supabase table behind our own API. Hosting: Vercel Functions in Mumbai. Every report keeps a trace of each step's model, effort and time. Cost: 0.0132 USD a report, measured. Built with Claude Code.
 
 ## GitHub repository link
 
@@ -25,7 +26,7 @@ https://github.com/Zugzwang-world/indore-saathi
 
 ## Demo video link
 
-{{VIDEO_URL}}
+https://youtu.be/gEesAaSel-0
 
 ## Deployed link
 

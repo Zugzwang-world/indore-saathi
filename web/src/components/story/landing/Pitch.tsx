@@ -37,6 +37,20 @@ function phaseAt(t: number, m: ReelManifest): Phase {
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/** B11 R1: on a phone a caption keeps to two lines at 18 px (about 58 characters): a longer one of several sentences
+ *  shows in parts, one after the other, across its scene, so every word still shows and none runs to a third line. */
+const PHONE_CAP_CHARS = 58
+function captionParts(text: string, phone: boolean): string[] {
+  if (!phone || text.length <= PHONE_CAP_CHARS) return [text]
+  const parts: string[] = []
+  for (const s of text.split(/(?<=[.!?])\s+/).filter(Boolean)) {
+    const last = parts[parts.length - 1]
+    if (last && last.length + 1 + s.length <= PHONE_CAP_CHARS) parts[parts.length - 1] = `${last} ${s}`
+    else parts.push(s)
+  }
+  return parts.length ? parts : [text]
+}
+
 function PauseIcon() {
   return <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2" /><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" /></svg>
 }
@@ -212,6 +226,9 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
   const hookCaps = useMemo(() => hookCaptions(manifest ?? undefined), [manifest])
   const caption = phase.kind === 'hook' ? hookCaps[phase.i] : phase.kind === 'reel' ? segmentCaption(m, phase.i) : ''
   const seg = phase.kind === 'reel' ? m.segments[phase.i] : undefined
+  const capParts = captionParts(caption, portraitFrame)
+  const phaseMs = phase.kind === 'hook' ? SCENES[phase.i].ms : seg ? (seg.end - seg.start) * 1000 : 1
+  const capPart = Math.min(capParts.length - 1, Math.floor(Math.max(0, phase.local) / Math.max(1, phaseMs / capParts.length)))
   const sceneLocal = (i: number) => Math.max(0, Math.min(SCENES[i].ms, t - SCENE_START[i]))
   const parts = [
     ...SCENES.map((s, i) => ({ key: `h${i}`, label: s.label, start: SCENE_START[i], ms: s.ms })),
@@ -273,8 +290,8 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
             {honest && <span className="pt-honest">{honest}</span>}
           </div>
           {caption && (
-            <p className="pt-caption" key={`${phase.kind}-${phase.i}-${gen}`}>
-              {caption}
+            <p className="pt-caption" key={`${phase.kind}-${phase.i}-${capPart}-${gen}`}>
+              <span>{capParts[capPart]}</span>
               {honestInCaption && <span className="pt-cap-src">{honestRaw}</span>}
             </p>
           )}

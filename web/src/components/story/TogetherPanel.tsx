@@ -25,6 +25,9 @@ import type { DarkRun } from './citizen/together'
 
 export type TogetherTab = 'reports' | 'conversation'
 
+/** B11: the story's beats on the dark lane's cards (the two tags, the parameter card, routing to both agents). */
+const BEAT4: Partial<Record<MotionCard['kind'], string>> = { category: 'c4-tags', params: 'c4-params', routed: 'c4-sent' }
+
 export interface TogetherPanelProps {
   room: string
   user: string
@@ -109,7 +112,7 @@ export default function TogetherPanel({ room, user, pins, ourPin, notes, dark, c
                   <span className="honest-tag">synthetic voices, three simulated neighbours</span>
                 </div>
               )}
-              {merged && <MotionCardView card={merged} />}
+              {merged && <div data-beat="c4-joined"><MotionCardView card={merged} /></div>}
             </div>
           )}
 
@@ -124,27 +127,27 @@ export default function TogetherPanel({ room, user, pins, ourPin, notes, dark, c
                 <p>{DARK_LANE.text}</p>
               </div>
               {understood ? (
-                <MotionCardView card={understood.model ? {
+                <div data-beat="c4-understood"><MotionCardView card={understood.model ? {
                   ...understood, title: `Understood by ${byLine(understood.model, understood.effort)}`, model: undefined, effort: undefined,
                   detail: [understood.title.replace(/^Understood:\s*/, ''), understood.detail].filter(Boolean).join(' · '),
-                } : understood} />
+                } : understood} /></div>
               ) : dark.status === 'sending' ? <p className="cz-wait">Sorting it…</p> : null}
               <ol className="mc-stack md" aria-label="What the dark-lane report became">
-                {darkCards.map((c) => <li key={c.id}><MotionCardView card={c} compactParams={false} /></li>)}
+                {darkCards.map((c) => <li key={c.id} data-beat={BEAT4[c.kind]}><MotionCardView card={c} compactParams={false} /></li>)}
               </ol>
               {dark.status === 'error' && <p className="cz-wait">{dark.error ?? 'It did not go through.'} Try again.</p>}
             </div>
           )}
 
           {(dark?.status === 'done' || (ourPin && landed >= 3)) && (
-            <div className="cz-sec">
+            <div className="cz-sec" data-beat="c4-queue">
               <PriorityList room={room} ours={ourPin?.id} dark={darkPin?.id} bump={`${ourPin?.count ?? 0}:${darkPin?.id ?? ''}`} />
               {conv && <button type="button" className="btn ghost cz-open-conv" onClick={() => onTab('conversation')}>Open the issue’s conversation</button>}
             </div>
           )}
         </div>
       ) : (
-        <div className="cz-conv">
+        <div className="cz-conv" data-beat="c4-conversation">
           <IssueChat room={room} pinId={conv} phone user={user} />
         </div>
       )}

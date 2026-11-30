@@ -1,18 +1,19 @@
-// B9 OPS: chapter 5's left side: the family tree in motion and, under it, one button per flow (the four full flows big,
-// the four short ones small). One tap runs that agent's flow in the room; the tree, the phone and the checklist follow
-// it. Loaded with chapter 5 (it brings City Ops' agents file), never with chapter 1.
+// B9 OPS, B11 CITY: chapter 5's left side: the family tree in motion and, on it, the chosen flow's steps (R13: the
+// right-hand checklist is gone). The flow buttons are one row above the City Ops phone (FlowButtons, in CityPanel: R11),
+// the chapter's only hands-on controls. One tap runs that agent's flow in the room; the tree, its steps and the phone
+// follow it. Loaded with chapter 5 (it brings City Ops' agents file), never with chapter 1.
 import type { CSSProperties } from 'react'
 import type { FlowId, OpsStateResponse } from '../../../../shared/types'
 import { AGENT_BY_ID, FLOWS, flowChecks, flowTitle } from '../../../lib/ops'
 import OpsTree from './OpsTree'
+import { FlowSteps } from './FlowSide'
 import { selectFlow, startFlow, useFlows } from './flowStore'
 import './city.css'
 
-export default function CityGraphic({ room, ops, onRun }: { room: string; ops: OpsStateResponse | null; onRun?: (id: FlowId) => void }) {
+export default function CityGraphic({ ops }: { room: string; ops: OpsStateResponse | null; onRun?: (id: FlowId) => void }) {
   return (
     <div className="cg">
-      <OpsTree ops={ops} />
-      <FlowButtons room={room} onRun={onRun} />
+      <OpsTree ops={ops} steps={<FlowSteps ops={ops} />} />
     </div>
   )
 }
@@ -30,6 +31,8 @@ export function FlowButtons({ room, onRun }: { room: string; onRun?: (id: FlowId
   const tile = (id: FlowId, big: boolean) => {
     const f = FLOWS.find((x) => x.id === id)!
     const a = AGENT_BY_ID.get(f.agent)
+    // A short flow of an agent that already has a full one (Sanitation's second) shows its own title, not the name twice.
+    const twin = !big && full.some((x) => x.agent === f.agent)
     const r = s.runs[id]
     const total = flowChecks(f).length
     const n = r?.ticks.length ?? 0
@@ -47,8 +50,8 @@ export function FlowButtons({ room, onRun }: { room: string; onRun?: (id: FlowId
             </span>
           ))}
         </span>
-        <span className="cg-words">
-          <b>{a?.name_en}</b>
+        <span className="cg-words" title={flowTitle(f)}>
+          <b>{twin ? flowTitle(f) : !big && f.agent === 'event_ops' ? 'Event ops' : a?.name_en}</b>
           {big && <span>{flowTitle(f)}</span>}
         </span>
         <span className="cg-state" aria-hidden="true">
@@ -61,7 +64,8 @@ export function FlowButtons({ room, onRun }: { room: string; onRun?: (id: FlowId
     )
   }
   return (
-    <div className="cg-flows" role="group" aria-label="Run an agent's flow">
+    <div className="cg-flows row" role="group" aria-label="Run an agent's flow">
+      <p className="cg-flows-h">Run a flow</p>
       <div className="cg-full">{full.map((f) => tile(f.id, true))}</div>
       <div className="cg-short">{short.map((f) => tile(f.id, false))}</div>
     </div>
