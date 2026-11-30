@@ -1,0 +1,81 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "always",
+ "started": "2026-11-29T13:34:52.767Z",
+ "checks": [
+  {
+   "line": "Hindi",
+   "id": "/ops in Hindi: the screen's words and the chief's cards switch (brief, plan, lessons, buttons); \"simulated\" stays English",
+   "status": "pass",
+   "detail": {
+    "devanagari_words": 350,
+    "sample": "स मुख्य सहायक और एजेंट हिंदी स सफ़ाई महिला सुरक्षा ट्रैफ़िक आपातकाल सड़क जल स्ट्रीटलाइट आयोजन टीम आज मुख्य सहायक ब्रीफ़ अभी के सबसे ज़रूरी बीसीसी फूड कोर्ट ब्रिलियंट कन्वेंशन सेंटर के फूड कोर्ट के पास",
+    "approve_label": true,
+    "still_english": 0
+   }
+  },
+  {
+   "line": "Hindi",
+   "id": "/crew in Hindi: the task card and the buttons are in Hindi; \"simulated\" stays English",
+   "status": "pass",
+   "detail": {
+    "devanagari_words": 112,
+    "quick": "",
+    "sample": "आज दल के नाम simulated हैं। नया काम जाँचा और बंद बीसीसी फूड कोर्ट पर 5 अतिरिक्त सफ़ाईकर्मी BCC Food Court 5 सफ़ाईकर्मी, 22:00 से अधिकारी ने तय किया, गिनती 4 नया काम: बीसीसी फूड कोर्ट पर 5 अतिरिक्त सफ़ाईकर्मी 22:00 बजे से"
+   }
+  },
+  {
+   "line": "12",
+   "id": "/ shows a \"Talk to Saathi\" button, no QR card",
+   "status": "pass",
+   "detail": {
+    "qrVisible": false,
+    "ctaVisible": true
+   }
+  },
+  {
+   "line": "12",
+   "id": "the phone button opens /chat",
+   "status": "pass",
+   "detail": "https://indore-saathi.vercel.app/chat"
+  },
+  {
+   "line": "13",
+   "id": "NOT CLICKED on /presenter (it resets `demo`, in use elsewhere): the button is visible and Auto crew reads Off; the same reset call on the bench room leaves only the seeded pins",
+   "status": "pass",
+   "detail": {
+    "reset_status": 200,
+    "live_pins_before": 2,
+    "after": 0,
+    "six_s_later": 0,
+    "live_markers_on_map": 0,
+    "auto_crew": "Off",
+    "deviation": "presenter button not pressed"
+   }
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:hi-ops": "none",
+  "overflow:hi-crew": "none",
+  "overflow:home": "none",
+  "overflow:presenter": "none"
+ },
+ "spend_before": {
+  "anthropic": 0.6623,
+  "elevenlabs": 0.1904
+ },
+ "hi_ops_text": "स City Ops मुख्य सहायक और 8 एजेंट EN हिंदी 2 स City Ops सफ़ाई महिला सुरक्षा ट्रैफ़िक आपातकाल सड़क जल स्ट्रीटलाइट आयोजन टीम आज मुख्य सहायक ब्रीफ़ अभी के सबसे ज़रूरी 3: 1. बीसीसी फूड कोर्ट: ब्रिलियंट कन्वेंशन सेंटर के फूड कोर्ट के पास कूड़ेदान भरे हुए हैं (2 रिपोर्ट)। 2. रेडिसन चौराहा: रेडिसन चौराहे पर रोड बीच में टूटी हुई है, गाड़ियाँ धीमी चल रही हैं (2 रिपोर्ट)। 3. भँवरकुआँ चौराहा: पानी की समस्या (2 रिपोर्ट)। 07:02 pm योजना, पिछली रिपोर्टों से गिनकर TiE Global Summit 2026 Demo Day (simulated data) की योजना, Indore Startup Night (simulated) की रिपोर्टों से गिनकर: सफ़ाई बीसीसी फूड कोर्ट पर 5 अतिरिक्त सफ़ाईकर्मी 22:00 से जाँचा और बंद 5 सफ़ाईकर्मी अधिकारी ने बदला गिनती 4 सफ़ाईकर्मी महिला सुरक्षा स्ट्रीटलाइट बीसीसी पार्किंग रोड पर लाइटों की जाँच, और 1 गश्ती दल 21:00 से भेजा गया 1 गश्ती दल ट्रैफ़िक बीसीसी गेट 2 पर 2 स्वयंसेवक 18:00 से भेजा गया 2 स्वयंसेवक मंज़ूर और भेजा गया, 07:02 pm 07:02 pm सबक, पिछली रिपोर्टों से गिनकर पिछली रिपोर्टों से दो सबक: • पलासिया चौराहा पर सड़क: पिछले 7 दिनों में से 3 दिन रिपोर्टें आईं। • बीसीसी पार्किंग रोड पर सुरक्षा की रिपोर्टें 21:00 बजे सबसे ज़्यादा आती हैं। 07:02 pm Approve the plan, but make it five sweepers. Approve the plan, but make it 07:02 pm मुख्य सहायक The plan is approved and sent to all 3 teams. I changed Sanitation to 5 sweepers at BCC Food Court, up from the 4 counted. 07:02 pm अधिकारी ने बदला: बीसीसी फूड कोर्ट पर 5 अतिरिक्त सफ़ाईकर्मी (गिनती 4) 07:02 pm अधिकारी ने स्वीकृति दी: TiE Global Summit 2026 Demo Day (simulated data) की योजना,",
+ "spend_after": {
+  "anthropic": 0.6623,
+  "elevenlabs": 0.1904
+ },
+ "finished": "2026-11-29T13:35:45.156Z"
+}

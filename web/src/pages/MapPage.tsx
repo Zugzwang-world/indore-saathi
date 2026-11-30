@@ -2,6 +2,8 @@
 // (polled every 2 s while visible) by kind, merged counts, simulated pins hollow and labelled, a Rajwada-to-venue
 // fly-over, the QR code to the chat on a desktop and a Talk to Saathi button on a phone.
 // The map itself is <CityMap>, which the tour (/tour) embeds with its own room, pins and camera moves.
+// B8 (REPORT lane): every pin's card says verified or unconfirmed and opens the issue page (IssueSheet); `?issue=<pin>`
+// opens it directly. The story's map can open the issue on the pin tap itself (`issueOnTap`).
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
 import { Map as MlMap, Marker, NavigationControl, Popup, setWorkerUrl, type Offset } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
@@ -14,18 +16,20 @@ import { Link, navigate, useLocation, useRoom, withRoom } from '../lib/router'
 import { placeById, places } from '../lib/content'
 import { storyAsk, storyLang } from '../components/tour/story'
 import {
-  esc, glyphSvg, KIND_CHIP, KIND_NAME, kindVar, LOOK, MAP_CENTER, MAP_PITCH, MAP_STYLE, MAP_ZOOM, peopleReported,
+  esc, glyphSvg, KIND_CHIP, KIND_NAME, kindVar, LOOK, MAP_CENTER, MAP_PITCH, MAP_STYLE, MAP_ZOOM,
   STATUS_NAME, timeAgo,
 } from '../lib/look'
 import { addHaze, duskStyle } from '../lib/duskMap'
 import { Icon, Mark, SourceNote } from '../components/bits'
 import { Qr } from '../components/Qr'
+import { IssueSheet } from '../components/issue/IssueSheet'
+import { whoReported } from '../components/issue/counts'
 
 setWorkerUrl(workerUrl)
 
 interface Entry { marker: Marker; el: HTMLDivElement; inner: HTMLDivElement; popup: Popup; sig: string; pin: PublicPin }
 
-const sigOf = (p: PublicPin) => [p.count, p.status, p.kind, p.summary, p.summary_hi, p.lat, p.lon, p.simulated, p.place_name].join('|')
+const sigOf = (p: PublicPin) => [p.count, p.status, p.kind, p.summary, p.summary_hi, p.lat, p.lon, p.simulated, p.place_name, p.verified, p.reporters].join('|')
 
 const CHECK = '<svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.3l2.2 2.2 4.8-5"/></svg>'
 const CLOCK = '<svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="4.3"/><path d="M6 3.6V6l1.7 1.1"/></svg>'
@@ -35,14 +39,14 @@ function paint(inner: HTMLDivElement, p: PublicPin) {
   const motion = ['drop', 'bump'].filter((c) => inner.classList.contains(c)).map((c) => ` ${c}`).join('')
   inner.className = `pin s-${p.status}${p.simulated ? ' sim' : ' live'}${motion}`
   inner.style.setProperty('--k', kindVar(p.kind))
-  const label = `${KIND_NAME[p.kind]} at ${p.place_name}: ${p.summary}. ${peopleReported(p.count)}. ${STATUS_NAME[p.status]}.${p.simulated ? ' Simulated.' : ''}`
+  const label = `${KIND_NAME[p.kind]} at ${p.place_name}: ${p.summary}. ${whoReported(p.count, p.reporters)}. ${STATUS_NAME[p.status]}.${p.simulated ? ' Simulated.' : ''}`
   inner.innerHTML =
     `<button type="button" class="pin-dot" aria-label="${esc(label)}">${glyphSvg(p.kind, p.simulated ? 14 : 17, p.simulated ? 1.8 : 2)}</button>` +
     (p.count > 1 ? `<span class="pin-count">${p.count}</span>` : '') +
     (p.status === 'assigned' ? `<span class="pin-state">${CLOCK}</span>` : p.status === 'closed' ? `<span class="pin-state">${CHECK}</span>` : '') +
     (p.simulated ? '<span class="pin-sim">simulated</span>'
       // A live report carries its name and count beside it, like the film's captions.
-      : `<span class="pin-cap" aria-hidden="true"><b><span class="tag">${p.status === 'closed' ? 'Fixed' : 'Live'}</span>${esc(p.place_name)}</b><small>${esc(peopleReported(p.count))}</small></span>`)
+      : `<span class="pin-cap" aria-hidden="true"><b><span class="tag">${p.status === 'closed' ? 'Fixed' : 'Live'}</span>${esc(p.place_name)}</b><small>${esc(whoReported(p.count, p.reporters))}</small></span>`)
 }
 
 /** Places with a sourced story (places.json story_en): the voice guide's landmarks (B3 item 2a). */
@@ -61,15 +65,17 @@ function storyPopupHtml(place: Place): string {
   </div>`
 }
 
-function popupHtml(p: PublicPin, story?: Place): string {
+function popupHtml(p: PublicPin, story?: Place, issue = false): string {
   return `<div class="pp" style="--k:${kindVar(p.kind)}">
     <p class="pp-kind"><span class="pp-sw"></span>${esc(KIND_NAME[p.kind])}<span class="pp-status s-${p.status}">${esc(STATUS_NAME[p.status])}</span></p>
     <p class="pp-sum">${esc(p.summary)}</p>
     ${p.summary_hi ? `<p class="pp-hi" lang="hi">${esc(p.summary_hi)}</p>` : ''}
     <p class="pp-place">${esc(p.place_name)}${p.area && p.area !== p.place_name ? `, ${esc(p.area)}` : ''}</p>
-    <p class="pp-count"><b>${esc(peopleReported(p.count))}</b>${p.last_at ? `, latest ${esc(timeAgo(p.last_at))}` : ''}</p>
+    <p class="pp-count"><b>${esc(whoReported(p.count, p.reporters))}</b>${p.last_at ? `, latest ${esc(timeAgo(p.last_at))}` : ''}</p>
+    ${p.verified === undefined ? '' : `<p class="pp-ver${p.verified ? ' ok' : ''}">${p.verified ? `${CHECK} Verified` : 'Unconfirmed'}</p>`}
     ${p.simulated ? '<p class="pp-sim">Simulated: part of the seeded background, not a live report.</p>' : ''}
     ${story ? storyButton(story) : ''}
+    ${issue ? `<button type="button" class="pp-issue" data-issue="${esc(p.id)}">Open the issue</button>` : ''}
   </div>`
 }
 
@@ -153,15 +159,21 @@ export interface CityMapProps {
   /** The voice guide: landmarks for the places with a sourced story, and "Hear its story" in their popups and in the
    *  popups of pins at those places. Without it, no landmarks and no story buttons. */
   onStory?: (place: Place) => void
+  /** B8: the issue page behind a pin. With it, every pin's card has "Open the issue". */
+  onIssue?: (pin: PublicPin) => void
+  /** B8: the pin tap opens the issue at once instead of the card (the story's map). Read once, when the map starts. */
+  issueOnTap?: boolean
   ref?: Ref<CityMapHandle>
 }
 
 /** The map canvas, its pins and the fly-over caption. Renders into its parent, which must be positioned. */
 export function CityMap({
   room, focusPinId = null, openOnFocus = true, hiddenKinds, showPast = false, extraPins, load,
-  framePadding = PAGE_FRAME, focusPadding = PAGE_FOCUS, controls = true, absolutePadding = false, onData, onFlying, onStory, ref,
+  framePadding = PAGE_FRAME, focusPadding = PAGE_FOCUS, controls = true, absolutePadding = false, onData, onFlying, onStory, onIssue, issueOnTap = false, ref,
 }: CityMapProps) {
   const stories = Boolean(onStory)
+  const issues = Boolean(onIssue)
+  const tapIssue = useRef(issueOnTap && issues).current
   const focusId = focusPinId
   const boxRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MlMap | null>(null)
@@ -172,8 +184,8 @@ export function CityMap({
   const [polled, setPolled] = useState<PublicPin[] | null>(null)
   const [events, setEvents] = useState<CityEvent[]>([])
   const [caption, setCaption] = useState<{ en: string; hi: string; sub: string } | null>(null)
-  const cb = useRef({ load, onData, onFlying, framePadding, focusPadding, onStory })
-  cb.current = { load, onData, onFlying, framePadding, focusPadding, onStory }
+  const cb = useRef({ load, onData, onFlying, framePadding, focusPadding, onStory, onIssue })
+  cb.current = { load, onData, onFlying, framePadding, focusPadding, onStory, onIssue }
   const off = useMemo(() => hiddenKinds ?? new Set<Kind>(), [hiddenKinds])
 
   const setFlying = (on: boolean) => cb.current.onFlying?.(on)
@@ -294,7 +306,18 @@ export function CityMap({
     // "Hear its story" buttons live in popups, which MapLibre puts inside the map's container.
     const box = boxRef.current!
     const onClick = (e: MouseEvent) => {
-      const b = (e.target as Element | null)?.closest<HTMLElement>('[data-story]')
+      // B8: "Open the issue" in a pin's card, or (the story's map) the pin itself.
+      const target = e.target as Element | null
+      const ib = target?.closest<HTMLElement>('[data-issue]') ?? (tapIssue ? target?.closest<HTMLElement>('.pin-wrap[data-pin]') : null)
+      const issueId = ib?.dataset.issue ?? ib?.dataset.pin
+      const issuePin = issueId ? markers.current.get(issueId)?.pin : undefined
+      if (issuePin && cb.current.onIssue) {
+        e.preventDefault()
+        for (const x of markers.current.values()) if (x.popup.isOpen()) x.marker.togglePopup()
+        cb.current.onIssue(issuePin)
+        return
+      }
+      const b = target?.closest<HTMLElement>('[data-story]')
       const place = b?.dataset.story ? placeById(b.dataset.story) : undefined
       if (!place) return
       e.preventDefault()
@@ -360,18 +383,22 @@ export function CityMap({
       if (!e) {
         const el = document.createElement('div')
         el.className = 'pin-wrap'
+        el.dataset.pin = p.id
         const inner = document.createElement('div')
         el.appendChild(inner)
         paint(inner, p)
-        const popup = new Popup({ offset: popupOffset(0, 0, 18, liftOf(p)), closeButton: true, maxWidth: '300px', className: 'pin-popup' }).setHTML(popupHtml(p, stories ? storyAt(p) : undefined))
-        const marker = new Marker({ element: el, anchor: 'center' }).setLngLat([p.lon, p.lat]).setPopup(popup).addTo(map)
+        const popup = new Popup({ offset: popupOffset(0, 0, 18, liftOf(p)), closeButton: true, maxWidth: '300px', className: 'pin-popup' }).setHTML(popupHtml(p, stories ? storyAt(p) : undefined, issues))
+        const marker = new Marker({ element: el, anchor: 'center' }).setLngLat([p.lon, p.lat])
+        // On the story's map the tap opens the issue, so the card is not attached there.
+        if (!tapIssue) marker.setPopup(popup)
+        marker.addTo(map)
         e = { marker, el, inner, popup, sig, pin: p }
         markers.current.set(p.id, e)
         if (!firstSync.current) flash(inner, 'drop')
       } else if (e.sig !== sig) {
         const changed = e.pin.count !== p.count || e.pin.status !== p.status
         paint(e.inner, p)
-        e.popup.setHTML(popupHtml(p, stories ? storyAt(p) : undefined))
+        e.popup.setHTML(popupHtml(p, stories ? storyAt(p) : undefined, issues))
         e.marker.setLngLat([p.lon, p.lat])
         e.sig = sig
         e.pin = p
@@ -408,7 +435,7 @@ export function CityMap({
       }
     }
     spreadRef.current()
-  }, [pins, off, focusId, pastIds, showPast, openOnFocus, absolutePadding, stories])
+  }, [pins, off, focusId, pastIds, showPast, openOnFocus, absolutePadding, stories, issues, tapIssue])
 
   const flyover = async () => {
     const map = mapRef.current
@@ -488,6 +515,8 @@ export default function MapPage() {
   const { search } = useLocation()
   const focusId = search.get('pin')
   const mapApi = useRef<CityMapHandle>(null)
+  // B8: the issue page behind a pin (?issue=<pin id> opens it at once).
+  const [issueId, setIssueId] = useState<string | null>(() => search.get('issue'))
   const [pins, setPins] = useState<PublicPin[] | null>(null)
   const [events, setEvents] = useState<CityEvent[]>([])
   const [showPast, setShowPast] = useState(false)
@@ -524,7 +553,7 @@ export default function MapPage() {
 
   const chatPath = withRoom('/chat', room)
   const chatUrl = `${location.origin}/chat${room !== 'city' ? `?room=${room}` : ''}`
-  const tourPath = withRoom('/tour', 'city')
+  const tourPath = withRoom('/', 'city')
   // "Hear its story": the chat asks Saathi about the place, in this browser's last language (a new tab on a desktop,
   // where the map stays open; the same tab on a phone).
   const hearStory = (place: Place) => {
@@ -537,6 +566,7 @@ export default function MapPage() {
     <div className="map-page">
       <CityMap
         ref={mapApi} room={room} focusPinId={focusId} hiddenKinds={off} showPast={showPast} onFlying={setFlying} onStory={hearStory}
+        onIssue={(p) => setIssueId(p.id)}
         onData={(d) => { setSource(d.source); setEvents(d.events); setPins(d.pins) }}
       />
 
@@ -554,7 +584,7 @@ export default function MapPage() {
             <><b>{stats.pins}</b> {stats.pins === 1 ? 'pin' : 'pins'} from <b>{stats.reports}</b> {stats.reports === 1 ? 'report' : 'reports'}, {stats.open} still open</>
           )}
         </p>
-        <p className="map-explain">Reports about the same thing in the same spot merge into one pin. The number on a pin is how many people reported it.</p>
+        <p className="map-explain">Reports about the same thing in the same spot merge into one pin. The number on a pin is how many reports it holds.</p>
 
         {stats.kinds.length > 0 && (
           <div className="chips" role="group" aria-label="Show kinds">
@@ -575,7 +605,7 @@ export default function MapPage() {
         )}
 
         <div className="map-actions">
-          <Link className="btn primary tour-btn" href={tourPath}>Take the tour</Link>
+          <Link className="btn primary tour-btn" href={tourPath}>See the story</Link>
           {flying ? (
             <button type="button" className="btn ghost" onClick={() => mapApi.current?.stopFly()}>Stop the fly-over</button>
           ) : (
@@ -588,7 +618,7 @@ export default function MapPage() {
         <ul className={showKey ? 'key open' : 'key'}>
           <li><span className="kp live" />A live report</li>
           <li><span className="kp sim" />Simulated, from the seeded background</li>
-          <li><span className="kp live"><span className="kp-count">4</span></span>Reported by 4 people</li>
+          <li><span className="kp live"><span className="kp-count">4</span></span>4 reports on one pin</li>
           <li><span className="kp live"><span className="kp-state" dangerouslySetInnerHTML={{ __html: CLOCK }} /></span>Assigned to a team</li>
           <li><span className="kp live closed"><span className="kp-state ok" dangerouslySetInnerHTML={{ __html: CHECK }} /></span>Closed</li>
         </ul>
@@ -605,9 +635,11 @@ export default function MapPage() {
       </aside>
 
       <div className="phone-cta">
-        <Link className="btn ghost big tour-btn" href={tourPath}>Take the tour</Link>
+        <Link className="btn ghost big tour-btn" href={tourPath}>See the story</Link>
         <Link className="btn primary big" href={chatPath}><Icon name="mic" size={20} />Talk to Saathi</Link>
       </div>
+
+      {issueId && <IssueSheet room={room} pinId={issueId} onClose={() => setIssueId(null)} />}
     </div>
   )
 }

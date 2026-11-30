@@ -66,8 +66,8 @@ export const UNCLEAR_REPLY =
   "I couldn't hear that clearly. Please say it again, a little closer to the phone, or type it."
 
 /** The spend-cap notice (contract/README.md, Spend caps). */
-export const CAP_NOTICE = "Saathi has used today's demo budget, so this reply is short. Your report is on the map."
-const CAP_NOTICE_NO_PIN = "Saathi has used today's demo budget, so this reply is short. Please type your report, with a landmark nearby."
+export const CAP_NOTICE = "Saathi has used its demo budget, so this reply is short. Your report is on the map."
+const CAP_NOTICE_NO_PIN = "Saathi has used its demo budget, so this reply is short. Please type your report, with a landmark nearby."
 const CAP_NOTICE_TOUR = 'This tour room has used its 30 turns for today. Open a new tour to keep going.'
 export const capNotice = (pinned: boolean) => (pinned ? CAP_NOTICE : CAP_NOTICE_NO_PIN)
 export const TOUR_LIMIT_NOTICE = CAP_NOTICE_TOUR
@@ -92,6 +92,12 @@ export function templateReply(lang: Lang, o: { outcome: string; place?: string; 
 
 function templateReplyBase(lang: Lang, o: { outcome: string; place?: string; count?: number; reason?: string }): string {
   const place = o.place ?? ''
+  // B8: `count` is people (distinct reporters). The same person again adds to their own report.
+  if (o.outcome === 'merged' && (o.count ?? 0) < 2) {
+    if (lang === 'hi') return `धन्यवाद। आपकी बात ${place} वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है।`
+    if (lang === 'hinglish') return `Shukriya. Aapki baat ${place} wali aapki report mein jod di gayi hai, yeh map par hai.`
+    return `Thank you. This is added to your report at ${place}; it is on the map.`
+  }
   if (o.outcome === 'merged' && o.count) {
     if (lang === 'hi') return `धन्यवाद। ${place} पर अब ${o.count} लोगों ने यह बताया है, यह नक्शे पर है।`
     if (lang === 'hinglish') return `Shukriya. ${place} par ab ${o.count} logon ne yeh bataya hai, yeh map par hai.`
@@ -143,4 +149,17 @@ export function plainSummary(kind: Kind, place: string): string {
     other: 'Report',
   }
   return place ? `${what[kind]} at ${place}` : what[kind]
+}
+
+/** B8: a photo sent with no words found the user's latest report (within 10 minutes) and joined it. */
+export function photoJoinedLine(lang: Lang, place: string): string {
+  if (lang === 'hi') return `फ़ोटो मिल गई। इसे ${place} वाली आपकी रिपोर्ट में जोड़ दिया है।`
+  if (lang === 'hinglish') return `Photo mil gayi. Ise ${place} wali aapki report mein jod diya hai.`
+  return `Got the photo. It is added to your report at ${place}.`
+}
+/** B8: a photo sent with no words and no recent report: it waits 10 minutes for the next one. */
+export function photoWaitLine(lang: Lang): string {
+  if (lang === 'hi') return 'फ़ोटो मिल गई। अब बताइए वहाँ क्या समस्या है, यह फ़ोटो आपकी रिपोर्ट के साथ जाएगी।'
+  if (lang === 'hinglish') return 'Photo mil gayi. Ab bataiye wahan kya samasya hai, yeh photo aapki report ke saath jayegi.'
+  return 'Got the photo. Now tell me what is wrong there, and it goes with your report.'
 }

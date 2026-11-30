@@ -38,7 +38,7 @@ export default function HowPage() {
       <header className="how-top">
         <Link className="brand" href={withRoom('/', room)}><Mark size={32} /><b>Indore Saathi</b></Link>
         <nav>
-          <Link className="link" href={withRoom('/', room)}>Live map</Link>
+          <Link className="link" href={withRoom('/map', room)}>Live map</Link>
           <Link className="link" href={withRoom('/chat', room)}>Saathi chat</Link>
         </nav>
       </header>

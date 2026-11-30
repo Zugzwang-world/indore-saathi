@@ -1,0 +1,272 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "tour",
+ "started": "2026-11-29T13:28:35.633Z",
+ "checks": [
+  {
+   "line": "1",
+   "id": "within 2 s: a card states the problem in two lines with a Next button; the map is behind it with hollow simulated pins",
+   "status": "pass",
+   "detail": {
+    "ms_to_card_and_next": 1107,
+    "sim_pins": 52,
+    "dot": {
+     "bg": "color(srgb 0.0901961 0.0666667 0.164706 / 0.58)",
+     "border": "rgb(201, 174, 220) 2px solid"
+    },
+    "card": "The judges’ tour · 1 of 6 Every complaint goes into a private chat हर शिकायत एक अलग चैट में Complaints go into private one-to-one chats, so nobody sees the city’s picture. And nothing is learned for the next event. Indore’s own WhatsApp complaint bot works thi"
+   }
+  },
+  {
+   "line": "2",
+   "id": "the Saathi chat opens beside the map in a phone frame",
+   "status": "pass",
+   "detail": {
+    "chat": {
+     "x": 1024,
+     "y": 24,
+     "w": 384,
+     "h": 852
+    },
+    "map": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 900
+    }
+   }
+  },
+  {
+   "line": "2",
+   "id": "a tapped suggested line: the reply comes in the same language, spoken within about 5 s",
+   "status": "pass",
+   "detail": {
+    "suggested": "Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain",
+    "pin_event_ms": 2105,
+    "reply_text_ms": 3369,
+    "reply_audio_playing_ms": 4410,
+    "reply": "Shukriya, aapki report map par aa gayi hai, Brilliant Convention Centre ke paas bhare dustbin ka pehla pin ban gaya hai. Playing 06:58 pm"
+   }
+  },
+  {
+   "line": "3",
+   "id": "the new pin is on the map at the food court (within 120 m), garbage, live (not hollow)",
+   "status": "pass",
+   "detail": {
+    "api_pin": [
+     {
+      "place": "BCC Food Court",
+      "count": 1
+     }
+    ],
+    "metres_from_food_court": 4,
+    "label": "Garbage at BCC Food Court: Bins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open."
+   }
+  },
+  {
+   "line": "4",
+   "id": "Watch: three more reports; the count goes 1, 2, 3, 4 on one pin (not four pins)",
+   "status": "pass",
+   "detail": {
+    "series": "1@95ms, 2@2840ms, 3@4002ms, 4@4482ms",
+    "live_pins": 1,
+    "count": 4
+   }
+  },
+  {
+   "line": "4",
+   "id": "a caption says merging is code: same kind, within 120 metres and 12 hours",
+   "status": "pass",
+   "detail": "The judges’ tour · 3 of 6 Watch the map merge एक जगह, एक पिन 4 reports on this one pin चार रिपोर्ट, एक पिन test note Hindi ब्रिलियंट कन्वेंशन सेंटर के फूड कोर्ट के पास कचरा बाहर फैल रहा है, डस्टबिन पूरे भर गए हैं। Joined, now 2 test note English The bins at the BCC food court are overflowing and the"
+  },
+  {
+   "line": "O7",
+   "id": "chapter 4 \"You're the official\": City Ops opens in the sandbox; the chief posts the brief, the plan card and the lessons unasked",
+   "status": "pass",
+   "detail": {
+    "ms_to_plan_card": 453,
+    "brief": "Your top 3 right now: 1. Bins overflowing at BCC Food Court (reports: 4). 2. Road problem reported at Radisson Square (reports: 2). 3. Water problem reported at Bhawarkua Square (reports: 2). 06:58 pm PLAN, COUNTED FROM STORED REPORTS The plan for TiE Global Summit 2026 Demo Day (simulated data), counted from"
+   }
+  },
+  {
+   "line": "O7",
+   "id": "approve with one edit (5 sweepers, counted 4); Sanitation, Women safety and Traffic acknowledge",
+   "status": "pass",
+   "detail": {
+    "ms_to_acks": 6596,
+    "sanitation": {
+     "n": 5,
+     "counted": 4,
+     "status": "dispatched"
+    },
+    "acks": [
+     true,
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "line": "O7",
+   "id": "switch to the crew: the task card with its place; the overflowing sample photo is rejected with a reason; the chief flags it",
+   "status": "pass",
+   "detail": {
+    "crew_card": "New task Dispatched 5 extra sweepers at BCC Food Court BCC Food Court 5 sweepers, from 22:00 set by the official, counted 4 New task: 5 extra sweepers at BCC Fo",
+    "verdict_ms": 2379,
+    "turned_down": "Turned down: The bins are still overflowing and litter is scattered across the ground. The task went back to the crew, and the chief flagged it in City Ops.",
+    "simulated_label": true,
+    "sample_photo_label": true
+   }
+  },
+  {
+   "line": "O7",
+   "id": "the cleared sample photo is verified and closes the pin; the finale says so; the judge's own chat shows \"Fixed\" with the photo",
+   "status": "pass",
+   "detail": {
+    "verdict_ms": 3629,
+    "task": "closed",
+    "pin": "closed",
+    "finale": "Verified. The food court’s pin closed on the map, and your own chat shows Fixed with the crew’s photo. The overflowing photo was turned down first: a pin does not close on a photo that does not show t",
+    "strip": "",
+    "fixed_chat": {
+     "text": " on the map Shukriya, aapki report map par aa gayi hai, Brilliant Convention Centre ke paas bhare dustbin ka pehla pin ban gaya hai. Play the spoken reply 06:58 pm City team आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है। 06:59 pm City team Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई 06:59 pm",
+     "imgs": [
+      {
+       "w": 1024
+      }
+     ],
+     "in_view": true
+    }
+   }
+  },
+  {
+   "line": "8",
+   "id": "Replay: the past event's reports appear on the map in time order, with a clock; garbage bunches at the food court after 22:00",
+   "status": "pass",
+   "detail": {
+    "ms_to_clock": 602,
+    "clock": "1081 to 1410 (min of day)",
+    "tally_before_22": 5,
+    "tally_end": 28,
+    "replay_button": true
+   }
+  },
+  {
+   "line": "8",
+   "id": "press Replay: the clock restarts",
+   "status": "pass",
+   "detail": {
+    "clock_2_5s_after_press_min": 1121
+   }
+  },
+  {
+   "line": "9",
+   "id": "the plan appears unasked: each line has a number and the count it rests on; 4 extra sweepers at the food court from 22:00",
+   "status": "pass",
+   "detail": {
+    "lines": [
+     "4 4 Extra sweepers at BCC Food Court from 22:00",
+     "1 1 Lights checked on BCC Parking Road before the event; 1 patrol from 21:00",
+     "2 2 Volunteers at BCC Gate 2 from 18:00"
+    ],
+    "evidence": [
+     "23 garbage reports at BCC Food Court in the busiest 2-hour window, 22:00 to midnight",
+     "6 safety reports on BCC Parking Road, the first in the 21:00 hour",
+     "10 crowd reports at BCC Gate 2, the peak in the 18:00 hour"
+    ],
+    "tag": "Worded by AI, numbers counted in code"
+   }
+  },
+  {
+   "line": "9",
+   "id": "Accept: the plan shows accepted",
+   "status": "pass",
+   "detail": {
+    "text": "Accepted at 18:59 today",
+    "tags": 3
+   }
+  },
+  {
+   "line": "O7",
+   "id": "chapter 5, second part: the chief's plan and lessons: the sweepers \"edited by the official, counted 4\", the lessons, \"verified and closed\"",
+   "status": "pass",
+   "detail": {
+    "memo": "From City Ops, posted unasked The chief’s plan and lessons The plan for TiE Global Summit 2026 Demo Day (simulated data), counted from Indore Startup Night (simulated): 5 5 extra sweepers at BCC Food Court, from 22:00 Sanitation edited by the official · counted 4 Verified and closed 1 Lights checked on BCC Parking Road before the event; 1 patrol, from 21:00 Women safety Dispatched 2 2 volunteers at BCC Gate 2, from 18:00 Traffic Dispatched Two lessons from stored reports: Road at Palasia Square: reported on 3 of the last 7 days. Safety reports on BCC Parking Road peak at 21:00. Every number is counted in code from this room’s stored reports. Learning from outcomes is on the roadmap."
+   }
+  },
+  {
+   "line": "10",
+   "id": "the judge's own report is shown step by step: model, effort, milliseconds; time to pin and to first audio",
+   "status": "pass",
+   "detail": {
+    "head": "Your report, step by step",
+    "steps": "understand:claude-sonnet-5-5:effort medium:1.67 s | scrub:code::0 ms | place:code::1 ms | merge:code::0 ms | store:code::38 ms | route:code::0 ms | reply:claude-sonnet-5-5:effort low:2.93 s | voice:eleven_v4_turbo::942 ms",
+    "moments": "The pin was on the map 1.74 s after Saathi got the message; the first spoken word played at 3.90 s."
+   }
+  },
+  {
+   "line": "11",
+   "id": "the architecture card (channels, one core, AI steps, code steps, store) and the benchmark numbers equal web/content/numbers.json",
+   "status": "pass",
+   "detail": {
+    "arch": "Saathi chat Voice or text, in the browser or on a phone WhatsApp A thin adapter on the same core One assistant core Every turn, from any channel, runs the same steps and keeps a trace of each one AI steps Transcribe scribe_v3 Sort, place words, summary claude-",
+    "bench": "Measured, not claimed The benchmark ran on 27 Nov 2026 over 30 test voice notes (12 Hindi, 9 English, 9 Hinglish), through the live pipeline. Time to the pin on the map 2.6 smedian, p90 3.1 s Time to the first spoken word 4.1 smedian, p90 4.8 s Sorted into the right kind 96% Placed at the right spot",
+    "expected": [
+     "2.6",
+     "4.1",
+     "96",
+     "100",
+     "100",
+     "0.0132",
+     "30"
+    ]
+   }
+  },
+  {
+   "line": "always",
+   "id": "the tour wrote only to its own sandbox (every POST carried the t- room); demo and city are unchanged",
+   "status": "pass",
+   "detail": {
+    "rooms": [
+     "t-40jt05"
+    ],
+    "paths": [
+     "POST /api/reset",
+     "POST /api/turn",
+     "POST /api/ops/open",
+     "POST /api/ops/turn",
+     "POST /api/crew/turn",
+     "POST /api/memory/accept"
+    ]
+   }
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:ch1": "none",
+  "sandbox_room": "t-40jt05",
+  "overflow:ch2": "none",
+  "overflow:ch3": "none",
+  "overflow:ch4-open": "none",
+  "overflow:ch4-approved": "none",
+  "overflow:ch4-verified": "none",
+  "overflow:ch5": "none",
+  "overflow:ch6": "none"
+ },
+ "spend_start": {
+  "anthropic": 0.3265,
+  "elevenlabs": 0.1076
+ },
+ "spend_end": {
+  "anthropic": 0.4223,
+  "elevenlabs": 0.1266
+ },
+ "finished": "2026-11-29T13:29:55.853Z"
+}

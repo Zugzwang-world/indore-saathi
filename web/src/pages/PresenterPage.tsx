@@ -1,7 +1,8 @@
 // `/presenter` the Demo Day run-sheet (B3 item 2e; docs/DEMO-DAY.md). Three lights from /api/health (spend, the store,
-// the last keep-alive), then the six steps in order, each with its button or links: reset the demo room, the room
+// the last keep-alive), then the steps in order, each with its button or links: reset the demo room, the room
 // WhatsApp reports land in, the auto crew (B7, simulated), the QR code full screen, the tour or the scripted path, and
-// the fallback video's path. Under them, the last 20 WhatsApp outbox entries (hidden while /api/wa-outbox does not exist).
+// the fallback video's path. B8: step 5 opens the story at `/` in the demo room, with a link per chapter; step 6 is the
+// scripted path through the tools if the story misbehaves. B9: step 5's run-sheet follows the final build's chapters. Under them, the last 20 WhatsApp outbox entries (hidden while /api/wa-outbox does not exist).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './presenter.css'
 import type { HealthResponse, OutboxResponse, ResetResponse, WaOutboxEntry } from '../../shared/types'
@@ -11,11 +12,25 @@ import { pollVisible } from '../lib/poll'
 import { withRoom } from '../lib/router'
 import { Icon, Mark } from '../components/bits'
 import { Qr } from '../components/Qr'
+import { CHAPTERS } from '../lib/story'
+
+/** B9: what the presenter shows in each chapter of the final build (docs/briefs/B9-final-build.md; gate F in
+ *  docs/story/DEMO-F.md). */
+const STORY_SAY: Record<number, string> = {
+  1: 'The one-minute pitch plays on its own: the portal and the menu bot redrawn, the bold line, then the reel; tap for sound',
+  2: 'Rajwada in 3D: Space opens the guide, ask it anything; the stall’s offer; the four-card slider; the mission marker',
+  3: 'Report the bins: the map mirrors the phone (pin, voice badge, photo pin); the steps around the phone; the time callout',
+  4: 'The others join; the dark lane splits into Streetlights and Women safety; the parameter card, routing, the priority list, the issue’s conversation',
+  5: 'Tap any agent for its chat; run a flow: the tree blinks, the checklist ticks, the overflowing photo is turned down, then Fixed',
+  6: 'The learning model: its loop, the curve, day 1 against day 90, the scorecards, the chief’s replay, updated from your issue',
+}
 
 type Tone = 'green' | 'amber' | 'red' | 'grey'
 interface Light { tone: Tone; word: string; detail: string }
 
 const VIDEO = '~/Desktop/indore-saathi-demo.mp4'
+/** The story's chapters (lib/story.ts), each with what the presenter shows there. */
+const STORY_CHAPTERS = CHAPTERS.map((c) => ({ n: c.n, name: c.name, say: STORY_SAY[c.n] ?? c.title }))
 const LAST_RESET = 'saathi.presenter.last_reset'
 const KEEPALIVE_FRESH_H = 26
 
@@ -26,12 +41,19 @@ const dayMonth = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', mo
 
 function spendLight(h: HealthResponse | undefined): Light {
   if (!h || !Array.isArray(h.spend) || h.spend.length === 0) return { tone: 'grey', word: 'Unknown', detail: 'The budget could not be read.' }
-  const parts = h.spend.map((s) => `${s.provider === 'anthropic' ? 'Claude' : 'ElevenLabs'} ${s.today_usd.toFixed(2)} of ${s.daily_cap_usd} USD`)
-  const share = Math.max(...h.spend.map((s) => s.today_usd / Math.max(s.daily_cap_usd, 0.0001)))
-  const atCap = h.capped || h.spend.some((s) => s.today_usd >= s.daily_cap_usd || s.total_usd >= s.total_cap_usd)
-  if (atCap) return { tone: 'red', word: 'At the cap', detail: `${parts.join(', ')} today. Typed reports still pin; replies are short notices without voice.` }
-  if (share >= 0.8) return { tone: 'amber', word: 'Near the cap', detail: `${parts.join(', ')} today, over 80 percent of a daily cap.` }
-  return { tone: 'green', word: 'Fine', detail: `${parts.join(', ')} today.` }
+  // B8 refinement C: production has no daily limit, so the light reads the totals (the hard stop) first.
+  const name = (p: string) => (p === 'anthropic' ? 'Claude' : 'ElevenLabs')
+  const parts = h.spend.map((s) => `${name(s.provider)} ${s.total_usd.toFixed(2)} of ${s.total_cap_usd} USD`)
+  const fuses = h.spend.filter((s) => s.daily_cap_usd !== null).map((s) => `${name(s.provider)} ${s.today_usd.toFixed(2)} of ${s.daily_cap_usd} USD today`)
+  const share = Math.max(...h.spend.map((s) => Math.max(
+    s.total_usd / Math.max(s.total_cap_usd, 0.0001),
+    s.daily_cap_usd !== null ? s.today_usd / Math.max(s.daily_cap_usd, 0.0001) : 0,
+  )))
+  const atCap = h.capped || h.spend.some((s) => s.total_usd >= s.total_cap_usd || (s.daily_cap_usd !== null && s.today_usd >= s.daily_cap_usd))
+  const tail = fuses.length ? ` Daily fuse on this preview: ${fuses.join(', ')}.` : ''
+  if (atCap) return { tone: 'red', word: 'At the cap', detail: `${parts.join(', ')} in all.${tail} Typed reports still pin; replies are short notices without voice.` }
+  if (share >= 0.8) return { tone: 'amber', word: 'Near the cap', detail: `${parts.join(', ')} in all, over 80 percent of a cap.${tail}` }
+  return { tone: 'green', word: 'Fine', detail: `${parts.join(', ')} in all.${tail}` }
 }
 
 function storeLight(h: HealthResponse | undefined): Light {
@@ -291,27 +313,43 @@ export default function PresenterPage() {
         <li className="step">
           <span className="step-no" aria-hidden="true">5</span>
           <div className="step-body">
-            <h2>Open the tour in a second tab</h2>
-            <p className="pr-help">Start at chapter 1. If the tour misbehaves, walk the scripted path instead, page by page, all in the demo room.</p>
+            <h2>Open the story in a second tab</h2>
+            <p className="pr-help">The story at <code>/</code>, in the demo room: one example, the bins by the Rajwada food stalls, from landing in Indore to a city that learns. Reset the demo room first (step 1). Chapter 1 opens with the one-minute pitch (tap it once for sound); it has Do it all for me, and each chapter has Do it for me. Keep the auto crew off (step 3), so chapter 5 shows the overflowing photo turned down.</p>
             <div className="step-act">
-              <a className="btn primary big" href="/tour" target="_blank" rel="noopener">Open the tour<Icon name="arrowOut" size={18} /></a>
+              <a className="btn primary big" href={withRoom('/', 'demo')} target="_blank" rel="noopener">Open the story<Icon name="arrowOut" size={18} /></a>
             </div>
-            <ol className="script">
-              <li><a className="link" href={withRoom('/chat', 'demo')} target="_blank" rel="noopener">The chat</a><span>Chapters 1 and 2: the problem, then a voice note</span></li>
-              <li><a className="link" href={withRoom('/', 'demo')} target="_blank" rel="noopener">The live map</a><span>Chapter 3: three more notes, the count goes up</span></li>
-              <li>
-                <a className="link" href={withRoom('/ops', 'demo')} target="_blank" rel="noopener">City Ops</a>{' and '}
-                <a className="link" href={withRoom('/crew', 'demo', { team: 'sanitation' })} target="_blank" rel="noopener">the crew’s phone</a>
-                <span>Chapter 4: approve the plan with one edit; the overflowing photo is rejected, the cleared one closes the pin. <a className="link" href={withRoom('/official', 'demo')} target="_blank" rel="noopener">The officials’ dashboard</a> shows the same tasks.</span>
-              </li>
-              <li><a className="link" href={withRoom('/memory', 'demo')} target="_blank" rel="noopener">The memory</a><span>Chapter 5: Replay, then Accept</span></li>
-              <li><a className="link" href={withRoom('/how', 'demo')} target="_blank" rel="noopener">Under the hood</a><span>Chapter 6: the last turn’s trace and the architecture</span></li>
+            <ol className="script story-chapters">
+              {STORY_CHAPTERS.map((c) => (
+                <li key={c.n}>
+                  <a className="link" href={withRoom('/', 'demo', { chapter: String(c.n) })} target="_blank" rel="noopener">{c.n}. {c.name}</a>
+                  <span>{c.say}</span>
+                </li>
+              ))}
             </ol>
           </div>
         </li>
 
         <li className="step">
           <span className="step-no" aria-hidden="true">6</span>
+          <div className="step-body">
+            <h2>If the story misbehaves, walk the tools</h2>
+            <p className="pr-help">The same loop, page by page, all in the demo room.</p>
+            <ol className="script">
+              <li><a className="link" href={withRoom('/chat', 'demo')} target="_blank" rel="noopener">The chat</a><span>Report the bins by voice, with a photo</span></li>
+              <li><a className="link" href={withRoom('/map', 'demo')} target="_blank" rel="noopener">The live map</a><span>Three more notes, the count goes up; tap the pin for its issue page</span></li>
+              <li>
+                <a className="link" href={withRoom('/ops', 'demo')} target="_blank" rel="noopener">City Ops</a>{' and '}
+                <a className="link" href={withRoom('/crew', 'demo', { team: 'sanitation' })} target="_blank" rel="noopener">the crew’s phone</a>
+                <span>Approve with one edit; the overflowing photo is rejected, the cleared one closes the pin. <a className="link" href={withRoom('/official', 'demo')} target="_blank" rel="noopener">The officials’ dashboard</a> shows the same tasks.</span>
+              </li>
+              <li><a className="link" href={withRoom('/memory', 'demo')} target="_blank" rel="noopener">The memory</a><span>Tonight’s risk and the decision cards</span></li>
+              <li><a className="link" href={withRoom('/how', 'demo')} target="_blank" rel="noopener">Under the hood</a><span>The last turn’s trace and the architecture</span></li>
+            </ol>
+          </div>
+        </li>
+
+        <li className="step">
+          <span className="step-no" aria-hidden="true">7</span>
           <div className="step-body">
             <h2>Keep the video ready</h2>
             <p className="pr-help">If the network fails, play it full screen with sound. It is a local file and needs no network. Open it in its player on the first frame, in another window.</p>

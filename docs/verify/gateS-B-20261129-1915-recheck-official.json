@@ -1,0 +1,125 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb3d02",
+ "size": "1440x900",
+ "label": "recheck",
+ "phase": "official",
+ "started": "2026-11-29T14:11:52.329Z",
+ "checks": [
+  {
+   "line": "official",
+   "id": "1440: \"Back to the story\" covers no queue card or text",
+   "status": "fail",
+   "detail": "link at (452, 862) 136x26 fixed; queue {\"x\":20,\"w\":399,\"right\":419,\"cls\":\"queue\"}; overlapping text/media elements: [{\"tag\":\"canvas\",\"cls\":\"maplibregl-canvas\",\"text\":\"\",\"area\":3599,\"z\":\"auto\",\"pos\":\"absolute\"},{\"tag\":\"p\",\"cls\":\"pd-r-text\",\"text\":\"Broken road surface at Radisson Square, two accide\",\"area\":2992,\"z\":\"auto\",\"pos\":\"static\"}]; topmost under link at its corners and centre: [\"aside.ov-drawer > canvas.maplibregl-canvas\",\"p.pd-r-text > li.pd-report\",\"canvas.maplibregl-canvas > div.rm-map\",\"canvas.maplibregl-canvas > div.rm-map\",\"p.pd-r-text > li.pd-report\"]"
+  },
+  {
+   "line": "official",
+   "id": "390: \"Back to the story\" covers no queue card or text",
+   "status": "fail",
+   "detail": "link at (0, 407) 18x31 fixed; queue {\"x\":16,\"w\":358,\"right\":374,\"cls\":\"queue\"}; overlapping text/media elements: [{\"tag\":\"button\",\"cls\":\"plan-fold\",\"text\":\"Ready before anyone asked Open the plan Plan for T\",\"area\":37,\"z\":\"auto\",\"pos\":\"static\"}]; topmost under link at its corners and centre: [\"div.ov-side > div.ov\",\"button.plan-fold > section.plan\",\"div.ov-side > div.ov\",\"button.plan-fold > section.plan\",\"div.ov-side > div.ov\"]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "official-1440": {
+   "link": {
+    "x": 452,
+    "y": 862,
+    "w": 136,
+    "h": 26,
+    "pos": "fixed",
+    "cls": "back-story at-official"
+   },
+   "queue": {
+    "x": 20,
+    "w": 399,
+    "right": 419,
+    "cls": "queue"
+   },
+   "hits": [
+    {
+     "tag": "canvas",
+     "cls": "maplibregl-canvas",
+     "text": "",
+     "area": 3599,
+     "z": "auto",
+     "pos": "absolute"
+    },
+    {
+     "tag": "p",
+     "cls": "pd-r-text",
+     "text": "Broken road surface at Radisson Square, two accide",
+     "area": 2992,
+     "z": "auto",
+     "pos": "static"
+    }
+   ],
+   "under": [
+    "aside.ov-drawer > canvas.maplibregl-canvas",
+    "p.pd-r-text > li.pd-report",
+    "canvas.maplibregl-canvas > div.rm-map",
+    "canvas.maplibregl-canvas > div.rm-map",
+    "p.pd-r-text > li.pd-report"
+   ],
+   "vw": 1440,
+   "vh": 900
+  },
+  "overflow:official-1440": "none",
+  "official-390": {
+   "link": {
+    "x": 0,
+    "y": 407,
+    "w": 18,
+    "h": 31,
+    "pos": "fixed",
+    "cls": "back-story at-official"
+   },
+   "queue": {
+    "x": 16,
+    "w": 358,
+    "right": 374,
+    "cls": "queue"
+   },
+   "hits": [
+    {
+     "tag": "button",
+     "cls": "plan-fold",
+     "text": "Ready before anyone asked Open the plan Plan for T",
+     "area": 37,
+     "z": "auto",
+     "pos": "static"
+    }
+   ],
+   "under": [
+    "div.ov-side > div.ov",
+    "button.plan-fold > section.plan",
+    "div.ov-side > div.ov",
+    "button.plan-fold > section.plan",
+    "div.ov-side > div.ov"
+   ],
+   "vw": 390,
+   "vh": 844
+  },
+  "overflow:official-390": "none"
+ },
+ "shots": [
+  "out/verify-img/gateS-B/recheck-official-official-1440.jpg",
+  "out/verify-img/gateS-B/recheck-official-official-1440-link-crop.jpg",
+  "out/verify-img/gateS-B/recheck-official-official-390.jpg",
+  "out/verify-img/gateS-B/recheck-official-official-390-link-crop.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.615,
+  "elevenlabs": 0.3733
+ },
+ "spend_after": {
+  "anthropic": 1.615,
+  "elevenlabs": 0.3733
+ },
+ "finished": "2026-11-29T14:12:03.458Z"
+}

@@ -1,20 +1,24 @@
 {
-  "_note": "Officials' notices to reporters (B2 item 1). {team} and {note} are filled in code ({team} with the Hindi name from teams_hi in a Hindi notice). Hindi refined by the Data lane, 26 Nov 2026: polite, short, no gendered forms for the reader. The Hindi close notices start with the English word \"Fixed\" so every reporter sees it (gate 2, DECISIONS 68).",
+  "_note": "Officials' notices to reporters (B2 item 1). {team} and {note} are filled in code ({team} with the Hindi name from teams_hi in a Hindi notice, the Hinglish one from teams_hinglish in a Hinglish notice). Hindi refined by the Data lane, 26 Nov 2026: polite, short, no gendered forms for the reader. The Hindi close notices start with the English word \"Fixed\" so every reporter sees it (gate 2, DECISIONS 68). B9 (CITIZEN, 30 Nov 2026): `hinglish` lines for Hinglish reporters, in Latin script; they start with \"Fixed\" too. known_notes_hinglish translates the notes the server itself writes on a close.",
   "assigned_safety": {
     "en": "A patrol is on the way.",
-    "hi": "पुलिस का गश्ती दल रास्ते में है।"
+    "hi": "पुलिस का गश्ती दल रास्ते में है।",
+    "hinglish": "Police ki patrol team raste mein hai."
   },
   "assigned": {
     "en": "{team} has been assigned to your report.",
-    "hi": "आपकी रिपोर्ट {team} को सौंप दी गई है।"
+    "hi": "आपकी रिपोर्ट {team} को सौंप दी गई है।",
+    "hinglish": "Aapki report {team} ko saunp di gayi hai."
   },
   "closed": {
     "en": "Fixed.",
-    "hi": "Fixed: समस्या ठीक कर दी गई है।"
+    "hi": "Fixed: समस्या ठीक कर दी गई है।",
+    "hinglish": "Fixed: problem theek kar di gayi hai."
   },
   "closed_with_note": {
     "en": "Fixed: {note}",
-    "hi": "Fixed: समस्या ठीक कर दी गई है: {note}"
+    "hi": "Fixed: समस्या ठीक कर दी गई है: {note}",
+    "hinglish": "Fixed: problem theek kar di gayi hai, {note}."
   },
   "teams_hi": {
     "Sanitation": "सफ़ाई विभाग",
@@ -25,5 +29,18 @@
     "Event operations": "आयोजन टीम",
     "Traffic police": "ट्रैफ़िक पुलिस",
     "Emergency response": "आपातकालीन सेवा दल"
+  },
+  "teams_hinglish": {
+    "Sanitation": "Safai vibhag",
+    "Streetlights": "Streetlight vibhag",
+    "Police patrol": "Police patrol team",
+    "Water": "Jal vibhag",
+    "Roads": "Sadak vibhag",
+    "Event operations": "Event team",
+    "Traffic police": "Traffic police",
+    "Emergency response": "Emergency team"
+  },
+  "known_notes_hinglish": {
+    "Verified by photo check": "photo check se pakka hua"
   }
 }

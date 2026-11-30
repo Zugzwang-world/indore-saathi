@@ -1,0 +1,47 @@
+/* B9 OPS: chapter 5's family tree in motion (OpsTree.tsx). Tokens only (styles.css, story.css). */
+
+.ot { margin: 0; display: grid; gap: 10px; width: 100%; }
+.ot-box { width: 100%; min-width: 0; }
+.ot-box svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.ot-edges polyline { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.ot-edges polyline.crew { stroke-dasharray: 2 3.5; stroke: color-mix(in srgb, var(--fg) 22%, transparent); }
+
+.ot-node .ot-bg { fill: color-mix(in srgb, var(--c) 10%, var(--surface)); stroke: var(--c); stroke-width: 2; transition: fill 420ms var(--motion-ease); }
+.ot-node.chief .ot-bg { stroke-width: 2.5; fill: color-mix(in srgb, var(--c) 16%, var(--surface)); }
+.ot-node.top .ot-bg { stroke-width: 1.6; }
+.ot-node.crew .ot-bg { fill: var(--surface); stroke-width: 1.5; }
+.ot-node.crew.busy .ot-bg { fill: color-mix(in srgb, var(--c) 55%, var(--surface)); }
+.ot-glyph { fill: none; stroke: var(--c); stroke-linecap: round; stroke-linejoin: round; }
+.ot-label { fill: var(--muted); font: 700 10.5px/1 var(--font-text); text-anchor: middle; letter-spacing: 0.01em; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.ot-node.chief .ot-label { fill: var(--fg); font-weight: 900; font-size: 11.5px; }
+
+/* A blink: the bubble fills with its colour, and a halo rings out once. */
+.ot-halo { fill: none; stroke: var(--c); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ot-node.blink .ot-halo { animation: ot-halo 1000ms var(--motion-ease); }
+.ot-node.blink .ot-bg { fill: color-mix(in srgb, var(--c) 58%, var(--surface)); }
+.ot-node.blink .ot-glyph { stroke: var(--bg); }
+.ot-node.blink .ot-label { fill: var(--fg); }
+.ot-node.crew.blink .ot-bg { fill: var(--c); }
+@keyframes ot-halo { 0% { opacity: 0.95; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+
+/* An agent with a live task: a slow dashed ring in its colour. */
+.ot-ring { fill: none; stroke: var(--c); stroke-width: 1.6; stroke-dasharray: 3 5; opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity 400ms var(--motion-ease); }
+.ot-node.busy .ot-ring { opacity: 0.85; animation: ot-turn 9s linear infinite; }
+@keyframes ot-turn { to { transform: rotate(360deg); } }
+
+/* The data moving: a trail drawn along the tree, and a pulse riding it. */
+.ot-trail { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; filter: drop-shadow(0 0 5px var(--c)); }
+.ot-trail.fade { transition: opacity 800ms ease-out; opacity: 0; }
+.ot-pulse { fill: var(--c); filter: drop-shadow(0 0 7px var(--c)); }
+
+/* The caption: who just acted, in their colour. */
+.ot-cap { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-height: 26px; }
+.ot-cap-line { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font: 700 13.5px/1.35 var(--font-text); color: var(--fg); animation: ot-cap 360ms var(--motion-ease); }
+.ot-cap-line i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); flex: none; }
+@keyframes ot-cap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ot-node.blink .ot-halo, .ot-node.busy .ot-ring, .ot-cap-line { animation: none; }
+  .ot-node.busy .ot-ring { opacity: 0.7; }
+}

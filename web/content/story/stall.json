@@ -1,0 +1,26 @@
+{
+  "id": "rajwada-stall",
+  "name_en": "Neem Chhaon Poha Jalebi",
+  "name_hi": "नीम छाँव पोहा जलेबी",
+  "owner_name": "Vitthal Kaka",
+  "place_id": "rajwada-stalls",
+  "lines": [
+    { "id": "greet", "lang": "hinglish", "text": "Aaiye aaiye! Neem Chhaon ke thele par swagat hai. Garma garam poha aur jalebi, abhi nikli hai.", "audio": "/audio/story/owner-greet.mp3" },
+    { "id": "greet-en", "lang": "en", "text": "Come on over! Welcome to Neem Chhaon. Hot poha and fresh jalebi, straight from the pan.", "audio": "/audio/story/owner-greet-en.mp3" },
+    { "id": "offer", "lang": "hinglish", "text": "Aaj raat poha ki plate ke saath ek garam jalebi meri taraf se.", "audio": "/audio/story/owner-offer.mp3" },
+    { "id": "offer-en", "lang": "en", "text": "Tonight, a hot jalebi is on me with any plate of poha.", "audio": "/audio/story/owner-offer-en.mp3" },
+    { "id": "bins", "lang": "hinglish", "text": "Raat ko yahan dustbin jaldi bhar jaate hain. Kuch dikhe to Saathi ko bata dena.", "audio": "/audio/story/owner-bins.mp3" },
+    { "id": "bins-en", "lang": "en", "text": "The bins here fill up fast at night. If you see a mess, tell Saathi.", "audio": "/audio/story/owner-bins-en.mp3" }
+  ],
+  "menu": [
+    { "name_en": "Poha", "name_hi": "पोहा", "price_inr": 30 },
+    { "name_en": "Jalebi", "name_hi": "जलेबी", "price_inr": 40 },
+    { "name_en": "Bhutte ka kees", "name_hi": "भुट्टे का कीस", "price_inr": 60 },
+    { "name_en": "Dahi bada", "name_hi": "दही बड़ा", "price_inr": 50 }
+  ],
+  "offer": { "text_en": "A free hot jalebi with any plate of poha", "text_hi": "पोहे की हर प्लेट के साथ एक गरम जलेबी मुफ़्त" },
+  "simulated": true,
+  "label": "Simulated stall and offer",
+  "voice_label": "Synthetic voice (ElevenLabs premade voice Brian), not a real person",
+  "name_check": "Web search, 29 Nov 2026 (English and Hindi queries for \"Neem Chhaon\" with poha, jalebi, thela, stall, corner, Indore and Rajwada, and for \"Vitthal Kaka\" with Indore, poha, chaat, thela and stall): no stall, shop or listing in Indore uses the name, and the owner is an invented person. The nearest hits were other Indore poha and chaat stalls, none with this name."
+}

@@ -1,0 +1,122 @@
+{
+ "url": "https://indore-saathi-n597gtrbo-hrizzup.vercel.app",
+ "room": "t-fd2b03",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "f2d-stall",
+ "started": "2026-11-30T07:05:46.854Z",
+ "checks": [
+  {
+   "line": "F2",
+   "id": "3D scene rendered (no error card)",
+   "status": "pass",
+   "detail": "ready 8 ms after the canvas"
+  },
+  {
+   "line": "F2",
+   "id": "\"Stylised 3D, not to scale\" is visible",
+   "status": "pass",
+   "detail": "RAJWADA, INDORE Stylised 3D, not to scale"
+  },
+  {
+   "line": "F2",
+   "id": "no complaints, pins or counts inside 3D",
+   "status": "pass",
+   "detail": "RAJWADA, INDORE Stylised 3D, not to scale OBJECTIVE Find the yellow marker by the food stalls S ASK SAATHI SPACE CLICK TO PLAY"
+  },
+  {
+   "line": "F2",
+   "id": "the stall shows its menu (₹ prices) and a plain offer labelled simulated, with no points",
+   "status": "pass",
+   "detail": "VITTHAL KAKA नीम छाँव पोहा जलेबी · Neem Chhaon Poha Jalebi “Aaiye aaiye! Neem Chhaon ke thele par swagat hai. Garma garam poha aur jalebi, abhi nikli hai.” Come on over! Welcome to Neem Chhaon. Hot poha and fresh jalebi, straight from the pan. ▶ Hear it again पोहा Poha ₹30 जलेबी Jalebi ₹40 भुट्टे का कीस Bhutte ka kees ₹60 दही बड़ा Dahi bada ₹50 TONIGHT'S OFFER · SIMULATED A free hot jalebi with any plate of poha पोहे की हर प्लेट के साथ एक गरम जलेबी मुफ़्त Simulated stall and offer Synthetic voice (ElevenLabs premade voice Brian), not a real person E CLOSE"
+  },
+  {
+   "line": "F2",
+   "id": "the yellow mission marker shows its card (\"Register a complaint\")",
+   "status": "pass",
+   "detail": "MISSION REGISTER A COMPLAINT At the Rajwada food stalls START THE MISSION"
+  },
+  {
+   "line": "F2",
+   "id": "the mission marker moves the page to chapter 3 with the place set",
+   "status": "pass",
+   "detail": "chapter 3 top 0px; chip \"You're at Rajwada, by the food stalls\""
+  },
+  {
+   "line": "F2",
+   "id": "the slider of four motion infographics",
+   "status": "pass",
+   "detail": "[\"1 of 4: Tourism you can walk\",\"2 of 4: Ask the place anything\",\"3 of 4: Shops, offers and events\",\"4 of 4: From fun to civic duty\"]"
+  },
+  {
+   "line": "F2",
+   "id": "slider copy: tourism you can walk; ask the place anything; shops, offers, events; fun to civic duty",
+   "status": "pass",
+   "detail": "[\"Tourism you can walk Step into Rajwada in 3D.\",\"History? इतिहास? EN हिन्दी Hinglish Ask the place anything Speak or type, in your language.\",\"₹30 Offer 7 pm walk SIMULATED Shops, offers and events Right inside the game. Simulated.\",\"From fun to civic duty One tap turns a walk into a report.\"]"
+  },
+  {
+   "line": "F2",
+   "id": "the slider plays on its own",
+   "status": "pass",
+   "detail": "after 7.6 s with the pointer away the open slide is \"Ask the place anything\""
+  },
+  {
+   "line": "F2",
+   "id": "no how-to-play infographic",
+   "status": "pass",
+   "detail": "2 Explore Explore Rajwada at night Walk the square, meet a stall owner, then step into the yellow mission marker. Start the mission Tourism you can walk Step into Rajwada in 3D. History? इतिहास? EN हिन्दी Hinglish Ask the place anything Speak or type, in your language. ₹30 Offer 7 pm walk SIMULATED "
+  },
+  {
+   "line": "F2",
+   "id": "no points or coins on chapter 2",
+   "status": "pass",
+   "detail": "[]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "arrival state {\"fps\":0,\"calls\":23,\"triangles\":17443,\"mode\":\"arrival\",\"people\":0,\"time\":0.64,\"near\":null,\"panel\":null,\"card\":false,\"hero\":[13.4,-52],\"heroVisible\":false}",
+  "free-mode state {\"fps\":60,\"calls\":52,\"triangles\":87419,\"mode\":\"free\",\"people\":13,\"time\":8.26,\"near\":null,\"panel\":null,\"card\":false,\"hero\":[13.4,-52],\"heroVisible\":true}"
+ ],
+ "timings": {
+  "scene_ready_ms": 8,
+  "fps": 60,
+  "stall_opened_by_key_E": true,
+  "points:ch2": "none",
+  "overflow:ch2": "none"
+ },
+ "shots": [
+  "out/verify-img/gateF/1440-F2-arrival-1.jpg",
+  "out/verify-img/gateF/1440-F2-arrival-2.jpg",
+  "out/verify-img/gateF/1440-F2-default-camera.jpg",
+  "out/verify-img/gateF/1440-F2-hud-full.jpg",
+  "out/verify-img/gateF/1440-F2-stall-talk.jpg",
+  "out/verify-img/gateF/1440-F2-mission-card.jpg",
+  "out/verify-img/gateF/1440-F2-moved-to-ch3.jpg",
+  "out/verify-img/gateF/1440-F2-slider-1.jpg",
+  "out/verify-img/gateF/1440-F2-slider-2.jpg",
+  "out/verify-img/gateF/1440-F2-slider-3.jpg",
+  "out/verify-img/gateF/1440-F2-slider-4.jpg",
+  "out/verify-img/gateF/1440-F2-chapter-top.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.9146,
+  "elevenlabs": 1.1061
+ },
+ "stall_near": "stall",
+ "slider_text": [
+  "Tourism you can walk Step into Rajwada in 3D.",
+  "History? इतिहास? EN हिन्दी Hinglish Ask the place anything Speak or type, in your language.",
+  "₹30 Offer 7 pm walk SIMULATED Shops, offers and events Right inside the game. Simulated.",
+  "From fun to civic duty One tap turns a walk into a report."
+ ],
+ "spend_after": {
+  "anthropic": 1.9146,
+  "elevenlabs": 1.1061
+ },
+ "finished": "2026-11-30T07:06:36.884Z"
+}

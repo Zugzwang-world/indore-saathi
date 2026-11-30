@@ -1,5 +1,6 @@
 // The officials' view of a room: every pin with its reports, the room's events, and the queue's order (B2 item 1).
 import type { CityEvent, Pin, QueueResponse, Report, Urgency } from '../../shared/types.js'
+import { forOfficials, peopleOf, type StoredPin } from '../merge.js'
 import { listPrefix } from '../sharedState.js'
 
 export interface RoomData {
@@ -40,9 +41,21 @@ export function pinReports(pin: Pin, reportById: Map<string, Report>): Report[] 
 const DAY_MS = 86_400_000
 const active = (p: Pin) => p.status === 'open' || p.status === 'assigned'
 
-/** Urgency high first, then the count, then the latest report. */
+/** Distinct reporters on a pin (B8: "the count of people"); the number of reports for pins without it. */
+const peopleOn = (p: Pin) => peopleOf(p as StoredPin)
+
+/** B9: the priority order the officials' queue and the agents' list share (docs/briefs/B9-final-build.md, chapter 4):
+ *  urgency high first, then the count of people, then age (the oldest first report first). Within the same count of
+ *  people a verified pin goes before an unconfirmed one (B8: unconfirmed sorted lower, never deleted); the latest
+ *  report breaks what is left. */
 export function byPriority(a: { pin: Pin; urgency: Urgency }, b: { pin: Pin; urgency: Urgency }): number {
-  return RANK[b.urgency] - RANK[a.urgency] || b.pin.count - a.pin.count || b.pin.last_at.localeCompare(a.pin.last_at)
+  return (
+    RANK[b.urgency] - RANK[a.urgency] ||
+    peopleOn(b.pin) - peopleOn(a.pin) ||
+    Number(!!b.pin.verified) - Number(!!a.pin.verified) ||
+    a.pin.first_at.localeCompare(b.pin.first_at) ||
+    b.pin.last_at.localeCompare(a.pin.last_at)
+  )
 }
 
 /** The queue's order: live pins (a citizen reported them) before simulated ones, then by priority. */
@@ -63,7 +76,7 @@ export function aliasReporters(reports: Report[]): Report[] {
 }
 
 /** The queue: open and assigned pins first, then pins closed in the last 24 hours; within each, live pins before
- *  simulated ones, then urgency high first, count, the latest report. Each pin carries its reports (original text and
+ *  simulated ones, then byPriority (urgency, the count of people, age). Each pin carries its reports (original text and
  *  language, channel, time, has_photo, a per-pin reporter alias). Simulated pins are included and marked. */
 export function buildQueue(room: string, d: RoomData, now = Date.now()): QueueResponse {
   const rows = d.pins
@@ -73,6 +86,6 @@ export function buildQueue(room: string, d: RoomData, now = Date.now()): QueueRe
   const closed = rows.filter((r) => !active(r.pin)).sort(queueOrder)
   return {
     room,
-    pins: [...open, ...closed].map(({ pin, urgency }) => ({ ...pin, urgency, reports: aliasReporters(pinReports(pin, d.reportById)) })),
+    pins: [...open, ...closed].map(({ pin, urgency }) => ({ ...forOfficials(pin), urgency, reports: aliasReporters(pinReports(pin, d.reportById)) })),
   }
 }

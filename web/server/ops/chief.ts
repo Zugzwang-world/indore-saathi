@@ -23,7 +23,10 @@ import { computeLessons, lessonLines } from './lessons.js'
 import { routePin } from './route.js'
 import { getState } from '../sharedState.js'
 import { agentOf, AGENTS_FILE, listProposals, listTasks, OPENED_KEY, opsId, opsMessage, postMessages, putProposal, putTask } from './store.js'
+import { isVerifiedReportProposal } from './sanitation.js'
 import { approve, dispatch, edit, taskForPin, type ActOut } from './tasks.js'
+import { computeForecast } from '../model/forecast.js'
+import { FOCI, forecastSummary, forecastView } from '../model/tool.js'
 import { speakLine } from './voice.js'
 
 export interface ChiefInput {
@@ -135,6 +138,19 @@ const OPS_TOOLS: Anthropic.Beta.BetaTool[] = [
     },
   },
 ]
+// B8 MODEL: tonight's risk from the learning model (code over simulated history plus this room's reports).
+OPS_TOOLS.push({
+  name: 'forecast',
+  description:
+    "Tonight's risk in central Indore from the learning model (code over SIMULATED history plus this room's own reports and closes): the top risk slots with expected reports and the chance of a report or more in percent, the decision cards for tonight's actions (what, when, because, approved or not), what this room's reports changed, time to fix by area (median and 80th percentile hours, slow areas flagged) and the backtest. Use it for tonight, risk, what to prepare, or time to fix.",
+  strict: true,
+  input_schema: {
+    type: 'object',
+    properties: { focus: { type: 'string', enum: [...FOCI], description: 'One part of the forecast, or all.' } },
+    required: ['focus'],
+    additionalProperties: false,
+  },
+})
 const TOOLS = [...OFFICIAL_TOOLS, ...OPS_TOOLS]
 
 function systemPrompt(room: string, d: RoomData): string {
@@ -154,7 +170,9 @@ You act only through tools, which run in code:
 - To act: edit_item (a task's crew size), approve (a proposal), dispatch (send a proposal's tasks to their agents, optionally in a new order), propose_tasks (a new proposal from pins).
 - "Approve the plan, but make it 5 sweepers": edit_item on the sanitation task with crew_size 5, then approve the plan's proposal, then dispatch it. Approving in words means the plan goes out now, so approve and dispatch in the same turn.
 - "Pehle police bhejo" (send police first): dispatch the proposal with order starting with women_safety; the rest follow as they were.
+- A proposal marked "for_verified_report": true is Sanitation's crew for one citizen's verified report. When the official approves or edits without naming the plan, an event, a place or an agent ("Approve, but send 3", "haan, 2 bhejo"), it means the newest such proposal still proposed: edit_item on its task, approve it, dispatch it. Never apply that to an urgent card (a women-safety arrival) or to the plan; only "the plan" (or the event's name) means the event plan.
 - A question ("kitne", "how many", "what is open"): answer from the tools.
+- Tonight, risk, what to prepare, or time to fix: forecast. Say it is from simulated history (it proves the method, not the city's numbers); never say it predicts crime or was trained on citizens' data. The official approves a card by tapping Approve on it.
 - Use ids from the tasks you are given or from tool results; never invent one. When the ids are already in the tasks you are given, make all the action calls together in one step, in the order they must run (edit_item, then approve, then dispatch); code runs them in that order.
 
 Your reply is spoken aloud and shown in the chat:
@@ -195,6 +213,8 @@ function tasksView(tasks: Task[], proposals: Proposal[], status?: string | null)
       source: p.source,
       status: p.status,
       ...(p.urgent ? { urgent: true } : {}),
+      // B8 REPORT: Sanitation's proposal for a verified citizen report (ops/sanitation.ts).
+      ...(isVerifiedReportProposal(p, tasks) ? { for_verified_report: true } : {}),
       tasks: shown.filter((t) => p.task_ids.includes(t.id)).sort((a, b) => a.order - b.order).map(line),
     })),
     other_tasks: shown.filter((t) => !t.proposal_id || !proposals.some((p) => p.id === t.proposal_id)).map(line),
@@ -257,7 +277,7 @@ function capAnswer(tasks: Task[], hi: boolean): string {
   const out = tasks.filter((t) => !['proposed', 'approved'].includes(t.status)).length
   return hi
     ? `आज का डेमो बजट पूरा हो गया है, इसलिए मुख्य सहायक गिनती से जवाब दे रहा है: ${proposed} काम स्वीकृति के लिए, ${out} भेजे जा चुके। Approve और Edit बटन काम करते हैं।`
-    : `The chief has used today's demo budget, so it answers from the counts: ${proposed} tasks waiting for approval, ${out} already dispatched. The Approve and Edit buttons still work.`
+    : `Saathi has used its demo budget, so the chief answers from the counts: ${proposed} tasks waiting for approval, ${out} already dispatched. The Approve and Edit buttons still work.`
 }
 
 /** A turn that lands while City Ops is still opening (the plan card is posted about half a second after the open mark)
@@ -343,6 +363,12 @@ export async function runChief(i: ChiefInput, emit: (e: OpsEvent) => void): Prom
         const [t, p] = await Promise.all([listTasks(room), listProposals(room)])
         const v = tasksView(t, p, s(input.status))
         return { result: v, summary: `${v.proposals.length} proposals, ${t.length} tasks` }
+      }
+      if (name === 'forecast') {
+        const t = performance.now()
+        const f = computeForecast(room, { ...d, tasks: await listTasks(room) })
+        step({ step: 'forecast', ms: Math.round(performance.now() - t), ok: true, detail: { day_type: f.tonight.day_type, decisions: f.decisions.length, slots: f.slots.length, source: 'code' } })
+        return { result: forecastView(f, s(input.focus)), summary: forecastSummary(f) }
       }
       if (name === 'lessons') {
         const l = computeLessons(d.reports, d.events, d.pinById)

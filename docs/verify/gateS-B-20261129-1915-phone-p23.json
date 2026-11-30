@@ -1,0 +1,110 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb4p14",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "p23",
+ "started": "2026-11-29T14:02:20.267Z",
+ "checks": [
+  {
+   "line": "S2",
+   "id": "phone: no loop, poster or 3D at first open",
+   "status": "fail",
+   "detail": "17 requests"
+  },
+  {
+   "line": "S2",
+   "id": "phone: the loop plays (muted, autoplay) with its poster; requested only as chapter 2 nears",
+   "status": "pass",
+   "detail": "loop requested when chapter 2's top was at 33% of the screen (trace 118p 104p 90p 76p 62p 47p 33pL); video {\"paused\":false,\"t\":3.4931,\"dur\":18.583333,\"w\":720,\"h\":900,\"ready\":4,\"muted\":true} then t=4.9989; poster {\"ok\":true,\"w\":720}"
+  },
+  {
+   "line": "S2",
+   "id": "phone: no three.js, no 3D model (loop only)",
+   "status": "pass",
+   "detail": "/3d/story-loop.jpg, /3d/story-loop.mp4"
+  },
+  {
+   "line": "S2",
+   "id": "phone: the stall card (menu with ₹, the offer, \"Simulated stall and offer\")",
+   "status": "pass",
+   "detail": "Neem Chhaon Poha Jalebi नीम छाँव पोहा जलेबी Vitthal Kaka, by Rajwada Simulated stall and offer “Aaiye aaiye! Neem Chhaon ke thele par swagat hai. Garma garam poha aur jalebi, abhi nikli hai.” Come on over! Welcome to Neem Chhaon. Hot poha and fresh jalebi, straight from the pan. Hear it Poha पोहा ₹30 Jalebi जलेबी ₹40 Bhutte ka kees भुट्टे का कीस ₹60 Dahi bad"
+  },
+  {
+   "line": "S2",
+   "id": "phone: \"Stylised 3D, not to scale\" shown once",
+   "status": "pass",
+   "detail": "1 occurrence(s)"
+  },
+  {
+   "line": "S2",
+   "id": "phone: \"Start the mission\" moves to chapter 3 (the chat sheet opens with the chip)",
+   "status": "pass",
+   "detail": "{\"ch3\":0,\"sheet\":true,\"chip\":\"You're at Rajwada, by the food stalls\",\"cur\":\"Report\"}"
+  },
+  {
+   "line": "S3",
+   "id": "phone (touch): the laptop-only \"Sample photo\" chip is hidden; the camera button is there",
+   "status": "pass",
+   "detail": "sample chips 0"
+  },
+  {
+   "line": "S3",
+   "id": "phone: the in-app camera opens at once (getUserMedia, here a fake camera device)",
+   "status": "pass",
+   "detail": "{\"live\":true,\"w\":1920,\"h\":1080,\"text\":\"Add a photo It goes with your next message. Saathi checks it shows the problem; only photos with no people or number plates are shown publicly. Take the photo Use the phone’s camera Choose a photo Use the sample photo instead\"}"
+  },
+  {
+   "line": "S3",
+   "id": "phone: the photo is staged in the composer (labelled sample)",
+   "status": "pass",
+   "detail": "via the labelled \"Use the sample photo instead\" link; Your photo goes with your next message sample photo Send it now"
+  },
+  {
+   "line": "S3",
+   "id": "phone: filler at once, then the pin at the Rajwada stalls, then the photo verified with \"taken live, hh:mm\"",
+   "status": "pass",
+   "detail": "filler 99 ms; pin 5079 ms; photo check 6778 ms; heard \"राजवाड़ा के पास खाने के थेलों के पास dustbin भर गए हैं।\"; Garbage Open Verified by your live photo Rajwada food stalls, Old City Dustbins overflowing near food stalls close to Rajwada You are the first to report this here. It is on the map now. Show it on the map | taken live, 19:32 sample photo verified"
+  },
+  {
+   "line": "S3",
+   "id": "phone: the sheet closes by itself and chapter 3 shows \"Your pin is on the map\"",
+   "status": "pass",
+   "detail": "Your pin is on the map Dustbins overflowing near food stalls close to Rajwada at Rajwada food stalls, verified, photo matches"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "loop_trace": "118p 104p 90p 76p 62p 47p 33pL",
+  "overflow:p-s2": "none",
+  "p3": {
+   "filler_ms": 99,
+   "pin_ms": 5079,
+   "photo_ms": 6778
+  },
+  "overflow:p-s3": "none"
+ },
+ "shots": [
+  "out/verify-img/gateS-B/phone-p23-p-s2-loop-top.jpg",
+  "out/verify-img/gateS-B/phone-p23-p-s2-stall-card.jpg",
+  "out/verify-img/gateS-B/phone-p23-p-s3-sheet-open.jpg",
+  "out/verify-img/gateS-B/phone-p23-p-s3-camera.jpg",
+  "out/verify-img/gateS-B/phone-p23-p-s3-staged.jpg",
+  "out/verify-img/gateS-B/phone-p23-p-s3-sheet-after.jpg",
+  "out/verify-img/gateS-B/phone-p23-p-s3-back-in-story.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.5102,
+  "elevenlabs": 0.3369
+ },
+ "spend_after": {
+  "anthropic": 1.5252,
+  "elevenlabs": 0.3412
+ },
+ "finished": "2026-11-29T14:02:51.932Z"
+}

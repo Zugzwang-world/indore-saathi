@@ -92,7 +92,7 @@ export async function ask(room: string, question: string, t0: number = performan
 
   if (ledger.blocked('anthropic', ROUND_ESTIMATE_USD)) {
     trace.push({ step: 'cap', ms: Math.round(performance.now() - t0), ok: true, detail: { provider: 'anthropic' } })
-    return done("Saathi has used today's demo budget for questions, so this one waits until midnight in Indore. The queue and the map still work.")
+    return done("Saathi has used its demo budget for questions. The queue and the map still work.")
   }
 
   const system = systemPrompt(room, d)

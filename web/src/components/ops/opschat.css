@@ -21,33 +21,37 @@
 .oc-lang button[lang='hi'] { font: 600 12.5px/1 var(--font-hi); }
 .oc-lang button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
 
-/* ---- The agents: City Ops first, then each department agent; one tap opens its chat with the crew ---- */
+/* ---- The agents (B9: bigger): City Ops first, then each department agent, in a row that scrolls sideways (snapping, a
+   wheel scrolls it too); one tap opens that agent's whole chat ---- */
 .oc-agents {
-  display: flex; gap: 2px; padding: 8px 8px 6px; flex: none; overflow-x: auto; overscroll-behavior-x: contain;
+  display: flex; gap: 4px; padding: 10px 10px 8px; flex: none; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity; scroll-padding-inline: 10px;
   border-bottom: 1px solid var(--line); scrollbar-width: none;
-  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
 }
 .oc-agents::-webkit-scrollbar { display: none; }
 .oc-ag {
-  flex: none; width: 64px; display: grid; justify-items: center; gap: 5px; padding: 4px 2px 3px;
-  border: 0; border-radius: 14px; background: none; cursor: pointer; color: var(--muted);
-  transition: background-color var(--motion-fast) var(--motion-ease);
+  flex: none; width: 76px; display: grid; justify-items: center; gap: 6px; padding: 6px 2px 4px; scroll-snap-align: start;
+  border: 0; border-radius: 18px; background: none; cursor: pointer; color: var(--muted);
+  transition: background-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
 }
 .oc-ag:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.oc-ag:active { transform: scale(0.97); }
 .oc-ag > span:last-child {
-  max-width: 62px; height: 2.4em; font: 700 11.5px/1.2 var(--font-text); text-align: center; overflow: hidden;
+  max-width: 74px; height: 2.4em; font: 800 12.5px/1.2 var(--font-text); text-align: center; overflow: hidden;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
 }
-.oc-ag > span[lang='hi']:last-child { font: 600 11.5px/1.25 var(--font-hi); }
-.oc-ag.on { color: var(--fg); }
+.oc-ag > span[lang='hi']:last-child { font: 600 12.5px/1.25 var(--font-hi); }
+.oc-ag.on { color: var(--fg); background: color-mix(in srgb, var(--a, var(--fg)) 10%, transparent); }
 .oc-ag.on > span:last-child { font-weight: 900; }
 .oc-ag.on .mark, .oc-ag.on .oc-av { box-shadow: 0 0 0 2px var(--chat-bg), 0 0 0 4px var(--fg); }
-.oc-ag.minor .oc-av:not(.ringed) { opacity: 0.78; }
+.oc-ag.minor .oc-av:not(.ringed) { opacity: 0.82; }
 .oc-ag-av { position: relative; display: grid; }
 .oc-unread {
-  position: absolute; top: -1px; right: -2px; width: 12px; height: 12px; border-radius: 50%;
+  position: absolute; top: 0; right: -1px; width: 13px; height: 13px; border-radius: 50%;
   background: var(--accent); box-shadow: 0 0 0 2px var(--chat-bg), var(--shadow-glow);
 }
+@media (prefers-reduced-motion: reduce) { .oc-ag:active { transform: none; } }
 
 /* An agent's avatar: its glyph in its colour on a dusk disc, ringed in the colour of its live task. */
 .oc-av {

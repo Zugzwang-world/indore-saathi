@@ -1,0 +1,309 @@
+{
+ "url": "https://indore-saathi-n597gtrbo-hrizzup.vercel.app",
+ "room": "t-fx0000",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "g1g3",
+ "started": "2026-11-30T07:58:05.220Z",
+ "checks": [
+  {
+   "line": "G1",
+   "id": "n01 filler plays at once",
+   "status": "pass",
+   "detail": "521 ms after the file was chosen"
+  },
+  {
+   "line": "G1",
+   "id": "n01 first pin card reads \"On the map\" with \"first to report\" (since B9; garbage, BCC food court)",
+   "status": "pass",
+   "detail": "Understood: garbage Sonnet 5.5, medium effort | Placed: BCC Food Court | On the map BCC Food Court · first to report | pin card in DOM at 4037 ms"
+  },
+  {
+   "line": "G1",
+   "id": "n01 server holds one live food-court garbage pin, count 1",
+   "status": "pass",
+   "detail": [
+    {
+     "id": "p_pntsmm4q",
+     "kind": "garbage",
+     "place": "BCC Food Court",
+     "count": 1,
+     "status": "open",
+     "summary": "Dustbins overflowing near the food court at Brilliant Convention Centre"
+    }
+   ]
+  },
+  {
+   "line": "G1",
+   "id": "n01 spoken reply starts within about 5 s",
+   "status": "pass",
+   "detail": "first audio 5647 ms (reply text 4538 ms); heard: \"Brilliant Convention Center के food court के पास dustbin भर गए हैं।\""
+  },
+  {
+   "line": "G1",
+   "id": "n01: the spoken reply plays with no autoplay override (a real click on the file button was the only gesture); no play() was blocked by the autoplay policy",
+   "status": "pass",
+   "detail": "reply audio data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAM; user activation undefined; blocked plays (NotAllowedError): []; other play() interruptions (the filler replaced by the reply): [\"/audio/fillers/hg-1.mp3 AbortError: The play() request was interrupted by a new load request. https://goo.gl/LdLk2\"]"
+  },
+  {
+   "line": "G2",
+   "id": "second tab, opened before n02: live food-court pin at count 1",
+   "status": "pass",
+   "detail": {
+    "label": "Garbage at BCC Food Court: Dustbins overflowing near the food court at Brilliant Convention Centre. 1 person reported this. Open.",
+    "count": 1,
+    "cls": "pin s-open live grouped"
+   }
+  },
+  {
+   "line": "G1",
+   "id": "n02 same pin: the second card reads \"Joined: 2 reports\" (since B9; 1 person, since n01 and n02 come from one chat)",
+   "status": "pass",
+   "detail": "Understood: garbage Sonnet 5.5, medium effort | Placed: BCC Food Court | On the map BCC Food Court | Joined: 2 reports 1 person on one pin 2 reports | card at 2951 ms"
+  },
+  {
+   "line": "G1",
+   "id": "n02 server holds one live food-court pin, count 2",
+   "status": "pass",
+   "detail": [
+    {
+     "id": "p_pntsmm4q",
+     "kind": "garbage",
+     "place": "BCC Food Court",
+     "count": 2,
+     "status": "open",
+     "summary": "Dustbins overflowing near the food court at Brilliant Convention Centre"
+    }
+   ]
+  },
+  {
+   "line": "G1",
+   "id": "n02 spoken reply starts within about 5 s",
+   "status": "pass",
+   "detail": "first audio 4610 ms, filler 151 ms"
+  },
+  {
+   "line": "G2",
+   "id": "badge goes 1 to 2 within a few seconds, no reload",
+   "status": "pass",
+   "detail": "2 seen 3444 ms after n02 was sent (same page, 1 navigation)"
+  },
+  {
+   "line": "G2",
+   "id": "still one live pin, drawn filled (live), topmost and readable",
+   "status": "pass",
+   "detail": {
+    "n": 1,
+    "cls": "pin s-open live grouped",
+    "bg": "rgba(0, 0, 0, 0)",
+    "border": "rgb(23, 17, 42) 0px none",
+    "topmost": true,
+    "simRings": 52
+   }
+  },
+  {
+   "line": "G3",
+   "id": "/how last turn lists transcribe, understand, scrub, place, merge, store, reply, voice with model and ms",
+   "status": "pass",
+   "detail": "transcribe:scribe_v3:1.14 s | understand:claude-sonnet-5-5:1.52 s | scrub:code:0 ms | place:code:2 ms | merge:code:0 ms | store:code:45 ms | route:code:0 ms | reply:code:0 ms | voice:eleven_v4_turbo:264 ms"
+  },
+  {
+   "line": "G3",
+   "id": "time to pin and first audio are stated",
+   "status": "pass",
+   "detail": "The pin was on the map 2.71 s after Saathi got the voice note; the first spoken word played at 2.71 s."
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "chat_load_ms": 684,
+  "overflow:chat-open": "none",
+  "overflow:map": "none",
+  "overflow:how": "none"
+ },
+ "shots": [
+  "out/verify-img/gateF/390-G1G3-01-chat-open.jpg",
+  "out/verify-img/gateF/390-G1G3-02-n01-a-just-sent.jpg",
+  "out/verify-img/gateF/390-G1G3-02-n01-b-reply.jpg",
+  "out/verify-img/gateF/390-G1G3-03-map-before-n02.jpg",
+  "out/verify-img/gateF/390-G1G3-04-n02-a-just-sent.jpg",
+  "out/verify-img/gateF/390-G1G3-04-n02-b-reply.jpg",
+  "out/verify-img/gateF/390-G1G3-05-map-after-n02-count2.jpg",
+  "out/verify-img/gateF/390-G1G3-05b-pin-crop.jpg",
+  "out/verify-img/gateF/390-G1G3-06-how.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 2.7795,
+  "elevenlabs": 1.4558
+ },
+ "auto_crew_before": false,
+ "reset": {
+  "status": 200,
+  "body": {
+   "room": "demo",
+   "pins": 52,
+   "reports": 126,
+   "events": 2,
+   "skipped": 0
+  },
+  "map": {
+   "total": 52,
+   "simulated": 52,
+   "live": []
+  }
+ },
+ "n01": {
+  "noteId": "n01",
+  "heard": "Brilliant Convention Center के food court के पास dustbin भर गए हैं।",
+  "card": "Understood: garbage Sonnet 5.5, medium effort | Placed: BCC Food Court | On the map BCC Food Court · first to report",
+  "ms": {
+   "filler_playing": 521,
+   "heard": 1914,
+   "pin_event": 4034,
+   "pin_card_in_dom": 4037,
+   "reply_text": 4538,
+   "reply_audio_playing": 5647,
+   "done": 5629
+  },
+  "rejected": [],
+  "interrupted": [
+   "/audio/fillers/hg-1.mp3 AbortError: The play() request was interrupted by a new load request. https://goo.gl/LdLk2"
+  ],
+  "reply_src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAM",
+  "server_timings": {
+   "to_pin_ms": 3011,
+   "to_first_audio_ms": 4545,
+   "total_ms": 4545
+  },
+  "bubbles": [
+   "Listening to your voice note",
+   "आपकी शिकायत दर्ज हो गई है, Brilliant Convention Center के पास भरे डस्टबिन का पिन अब शहर के नक्शे पर दिख रहा है। 01:28 pm"
+  ],
+  "filler_src": "/audio/fillers/hg-1.mp3",
+  "tSend": 1796025487765
+ },
+ "map_after_n01": {
+  "total": 53,
+  "simulated": 52,
+  "live": [
+   {
+    "id": "p_pntsmm4q",
+    "kind": "garbage",
+    "place": "BCC Food Court",
+    "count": 1,
+    "status": "open",
+    "summary": "Dustbins overflowing near the food court at Brilliant Convention Centre"
+   }
+  ]
+ },
+ "n02": {
+  "noteId": "n02",
+  "heard": "Brilliant Convention Centre के food court के पास कचरा बाहर फैल रहा है। Dustbin पूरे भर गए हैं।",
+  "card": "Understood: garbage Sonnet 5.5, medium effort | Placed: BCC Food Court | On the map BCC Food Court | Joined: 2 reports 1 person on one pin 2 reports",
+  "ms": {
+   "filler_playing": 151,
+   "heard": 1386,
+   "pin_event": 2949,
+   "pin_card_in_dom": 2951,
+   "reply_text": 2954,
+   "reply_audio_playing": 4610,
+   "done": 3691
+  },
+  "rejected": [],
+  "interrupted": [
+   "/audio/fillers/hi-2.mp3 AbortError: The play() request was interrupted by a new load request. https://goo.gl/LdLk2"
+  ],
+  "reply_src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAI",
+  "server_timings": {
+   "to_pin_ms": 2709,
+   "to_first_audio_ms": 2710,
+   "total_ms": 2710
+  },
+  "bubbles": [
+   "Listening to your voice note",
+   "धन्यवाद। आपकी बात BCC Food Court वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 01:28 pm"
+  ],
+  "filler_src": "/audio/fillers/hi-2.mp3",
+  "tSend": 1796025505473
+ },
+ "map_after_n02": {
+  "total": 53,
+  "simulated": 52,
+  "live": [
+   {
+    "id": "p_pntsmm4q",
+    "kind": "garbage",
+    "place": "BCC Food Court",
+    "count": 2,
+    "status": "open",
+    "summary": "Dustbins overflowing near the food court at Brilliant Convention Centre"
+   }
+  ]
+ },
+ "g2": {
+  "count2_seen_ms_after_n02_send": 3444,
+  "same_page": true,
+  "navEntries": 1
+ },
+ "g3": {
+  "steps": [
+   {
+    "step": "transcribe",
+    "model": "scribe_v3",
+    "ms": "1.14 s"
+   },
+   {
+    "step": "understand",
+    "model": "claude-sonnet-5-5",
+    "ms": "1.52 s"
+   },
+   {
+    "step": "scrub",
+    "model": "code",
+    "ms": "0 ms"
+   },
+   {
+    "step": "place",
+    "model": "code",
+    "ms": "2 ms"
+   },
+   {
+    "step": "merge",
+    "model": "code",
+    "ms": "0 ms"
+   },
+   {
+    "step": "store",
+    "model": "code",
+    "ms": "45 ms"
+   },
+   {
+    "step": "route",
+    "model": "code",
+    "ms": "0 ms"
+   },
+   {
+    "step": "reply",
+    "model": "code",
+    "ms": "0 ms"
+   },
+   {
+    "step": "voice",
+    "model": "eleven_v4_turbo",
+    "ms": "264 ms"
+   }
+  ],
+  "moments": "The pin was on the map 2.71 s after Saathi got the voice note; the first spoken word played at 2.71 s."
+ },
+ "spend_after": {
+  "anthropic": 2.7987,
+  "elevenlabs": 1.4612
+ },
+ "auto_crew_after": false,
+ "finished": "2026-11-30T07:58:33.417Z"
+}

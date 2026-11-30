@@ -1,0 +1,217 @@
+[
+  {
+    "id": "sanitation",
+    "agent": "sanitation",
+    "title_en": "Sanitation: the Rajwada bins",
+    "title_hi": "सफ़ाई: राजवाड़ा के कूड़ेदान",
+    "full": true,
+    "place_id": "rajwada-stalls",
+    "report": {
+      "text": "The dustbins at the Rajwada food stalls are overflowing again tonight. There are paper plates and cups all over the ground.",
+      "lang": "en",
+      "kind": "garbage",
+      "signals": []
+    },
+    "crew_lines": [
+      { "step": "ack", "crew": 1, "lang": "hinglish", "text": "Rajwada ke thelon ke liye nikal gaye hain, do safaikarmi saath hain. Das minute mein pahunchenge." },
+      { "step": "note", "crew": 2, "lang": "en", "text": "Reached the stalls. Every bin is full, and plates and cups are all over the ground. Starting now." },
+      { "step": "done", "crew": 3, "lang": "hinglish", "photo": "rejected", "text": "Done. Kachra utha liya, photo bhej di hai." },
+      { "step": "note", "crew": 1, "lang": "en", "text": "Understood: one bin was still overflowing. Emptying it and sweeping the ground again, new photo in a few minutes." },
+      { "step": "done", "crew": 2, "lang": "hi", "photo": "verified", "text": "काम पूरा। सभी कूड़ेदान खाली हैं और ढक्कन बंद हैं, ज़मीन साफ़ है। नई फ़ोटो भेज दी है।" }
+    ],
+    "photos": {
+      "rejected": "/samples/story-crew-overflowing.jpg",
+      "verified": "/samples/story-crew-cleared.jpg",
+      "before": "/samples/story-bins.jpg",
+      "after": "/samples/story-crew-cleared.jpg"
+    },
+    "close": "photo",
+    "close_note_en": "Fixed: the first photo was rejected because a bin was still overflowing; the second passed the photo check, and every reporter was told in their own chat.",
+    "close_note_hi": "ठीक हुआ: पहली फ़ोटो में एक कूड़ेदान अब भी भरा था, इसलिए वह स्वीकार नहीं हुई; दूसरी फ़ोटो जाँच में पास हुई, और हर रिपोर्ट करने वाले को उसकी अपनी चैट में बताया गया।",
+    "simulated": true
+  },
+  {
+    "id": "women_safety",
+    "agent": "women_safety",
+    "with": ["streetlights"],
+    "title_en": "Women safety with Streetlights: the dark lane",
+    "title_hi": "महिला सुरक्षा और स्ट्रीटलाइट: अँधेरी गली",
+    "full": true,
+    "place_id": "rajwada",
+    "report": {
+      "text": "The lane behind Rajwada is dark at night, unsafe for girls.",
+      "lang": "en",
+      "kind": "safety",
+      "signals": ["women_safety", "dark_spot"]
+    },
+    "crew_lines": [
+      { "step": "ack", "crew": 1, "lang": "en", "text": "Patrol lead here. This lane goes on tonight's rounds, and we will walk it end to end." },
+      { "step": "ack", "agent": "streetlights", "crew": 1, "lang": "hinglish", "text": "Streetlight team nikal gayi hai. Gali ki ek batti band hai, usse check karte hain." },
+      { "step": "note", "agent": "streetlights", "crew": 2, "lang": "en", "text": "Found the fault: the lamp's fuse had blown. Replacing it now." },
+      { "step": "done", "agent": "streetlights", "crew": 1, "lang": "hi", "photo": "verified", "text": "बत्ती चालू हो गई है और गली में रोशनी है। रात की फ़ोटो भेज दी है।" },
+      { "step": "visit", "crew": 2, "lang": "en", "text": "Patrol visit logged: walked the lane end to end, the lamp is on and the lane is clear. We will pass again later tonight." }
+    ],
+    "photos": {
+      "rejected": "/samples/flows/women-safety-lamp-off.jpg",
+      "verified": "/samples/flows/women-safety-lamp-lit.jpg",
+      "before": "/samples/flows/women-safety-lamp-off.jpg",
+      "after": "/samples/flows/women-safety-lamp-lit.jpg"
+    },
+    "close": "visit_log",
+    "close_note_en": "Closed by the patrol's logged visit and the lit lamp's photo at night. No photo of people is used.",
+    "close_note_hi": "गश्ती दल की दर्ज की गई गश्त और रात में जलती बत्ती की फ़ोटो से बंद। किसी व्यक्ति की फ़ोटो इस्तेमाल नहीं होती।",
+    "simulated": true
+  },
+  {
+    "id": "traffic",
+    "agent": "traffic",
+    "title_en": "Traffic: a jam at Vijay Nagar Square",
+    "title_hi": "ट्रैफ़िक: विजय नगर चौराहे पर जाम",
+    "full": true,
+    "place_id": "vijay-nagar-square",
+    "report": {
+      "text": "Heavy traffic jam at Vijay Nagar Square, vehicles are stuck in every direction.",
+      "lang": "en",
+      "kind": "road",
+      "signals": ["congestion"]
+    },
+    "crew_lines": [
+      { "step": "ack", "crew": 1, "lang": "hinglish", "text": "Marshal Vijay Nagar chauraha ki taraf nikle hain. Signal par do log lag rahe hain." },
+      { "step": "note", "crew": 2, "lang": "en", "text": "Reached the square. Holding the right turn for a minute so the straight lane can clear first." },
+      { "step": "done", "crew": 1, "lang": "hi", "text": "ट्रैफ़िक फिर से चल रहा है। चारों तरफ़ की गाड़ियाँ निकल रही हैं और मार्शल चौराहे पर तैनात हैं।" }
+    ],
+    "close": "ack",
+    "close_note_en": "Closed by the marshal lead's acknowledgement that traffic is moving. No photo is asked for.",
+    "close_note_hi": "मार्शल प्रमुख की इस पुष्टि से बंद कि ट्रैफ़िक चल रहा है। फ़ोटो नहीं माँगी जाती।",
+    "simulated": true
+  },
+  {
+    "id": "emergency",
+    "agent": "emergency",
+    "title_en": "Emergency: an accident, the 112 reply, tracked",
+    "title_hi": "आपात स्थिति: दुर्घटना, 112 का जवाब, निगरानी",
+    "full": true,
+    "place_id": "bhawarkua-square",
+    "report": {
+      "text": "Bhawarkua chauraha par accident ho gaya hai, ek bike wala ghayal hai. Jaldi madad chahiye.",
+      "lang": "hinglish",
+      "kind": "emergency",
+      "signals": ["accident"]
+    },
+    "crew_lines": [
+      { "step": "ack", "crew": 1, "lang": "en", "text": "Control room: the 112 number has been given to the citizen. Responders are requested for Bhawarkua Square, and the case is open on our board." },
+      { "step": "note", "crew": 2, "lang": "hinglish", "text": "Dispatch ko khabar de di gayi hai. 112 ki gaadi Bhawarkua chauraha ke liye nikal chuki hai." },
+      { "step": "note", "crew": 3, "lang": "en", "text": "Medical liaison: the responders have reached the spot and the injured rider is being taken to hospital. We keep tracking until the responders close the case." }
+    ],
+    "close": "tracked",
+    "close_note_en": "Tracked, never fixed by Saathi: the 112 reply went out at once, and the case stays open while the emergency services handle it.",
+    "close_note_hi": "निगरानी में, Saathi इसे कभी \"ठीक हुआ\" नहीं कहता: 112 का जवाब तुरंत भेजा गया, और आपात सेवाओं के संभालने तक मामला खुला रहता है।",
+    "simulated": true
+  },
+  {
+    "id": "roads",
+    "agent": "roads",
+    "title_en": "Roads: a pothole on AB Road",
+    "title_hi": "सड़क: एबी रोड पर गड्ढा",
+    "full": false,
+    "place_id": "ab-road",
+    "report": {
+      "text": "There is a big pothole on AB Road. Two-wheelers swerve around it.",
+      "lang": "en",
+      "kind": "road",
+      "signals": []
+    },
+    "crew_lines": [
+      { "step": "ack", "crew": 1, "lang": "en", "text": "Road crew on the way with patching mix. We will fill it today." },
+      { "step": "done", "crew": 2, "lang": "hinglish", "photo": "verified", "text": "Gadda bhar diya hai aur roller phira diya hai. Photo bhej di hai." }
+    ],
+    "photos": {
+      "rejected": "/samples/flows/roads-before.jpg",
+      "verified": "/samples/flows/roads-after.jpg",
+      "before": "/samples/flows/roads-before.jpg",
+      "after": "/samples/flows/roads-after.jpg"
+    },
+    "close": "photo",
+    "close_note_en": "Fixed: the crew's photo shows the pothole filled and level, and it passed the photo check.",
+    "close_note_hi": "ठीक हुआ: दल की फ़ोटो में गड्ढा भरा और बराबर दिखता है, और वह फ़ोटो जाँच में पास हुई।",
+    "simulated": true
+  },
+  {
+    "id": "water",
+    "agent": "water",
+    "title_en": "Water: a blocked drain at Choithram Mandi",
+    "title_hi": "पानी: चोइथराम मंडी में बंद नाली",
+    "full": false,
+    "place_id": "choithram-mandi",
+    "report": {
+      "text": "Paani sadak par jama hai, naali band hai. Baarish ke baad se paani nahi nikal raha.",
+      "lang": "hinglish",
+      "kind": "water",
+      "signals": []
+    },
+    "crew_lines": [
+      { "step": "ack", "crew": 1, "lang": "hinglish", "text": "Plumber ki team nikal gayi hai. Choithram Mandi ki naali check karte hain." },
+      { "step": "done", "crew": 3, "lang": "hi", "photo": "verified", "text": "नाली साफ़ कर दी है और पानी निकल गया है। सड़क सूखी है, फ़ोटो भेज दी है।" }
+    ],
+    "photos": {
+      "rejected": "/samples/flows/water-before.jpg",
+      "verified": "/samples/flows/water-after.jpg",
+      "before": "/samples/flows/water-before.jpg",
+      "after": "/samples/flows/water-after.jpg"
+    },
+    "close": "photo",
+    "close_note_en": "Fixed: the crew's photo shows the drain clear and the road dry, and it passed the photo check.",
+    "close_note_hi": "ठीक हुआ: दल की फ़ोटो में नाली साफ़ और सड़क सूखी दिखती है, और वह फ़ोटो जाँच में पास हुई।",
+    "simulated": true
+  },
+  {
+    "id": "event_ops",
+    "agent": "event_ops",
+    "title_en": "Event operations: a pushing queue at the stadium gate",
+    "title_hi": "आयोजन संचालन: स्टेडियम गेट पर धक्का-मुक्की",
+    "full": false,
+    "place_id": "holkar-stadium",
+    "report": {
+      "text": "The entry queue at Holkar Stadium has no barricade and people are pushing at the gate. Volunteers are needed.",
+      "lang": "en",
+      "kind": "event",
+      "signals": []
+    },
+    "crew_lines": [
+      { "step": "ack", "crew": 1, "lang": "en", "text": "Volunteers are heading to the stadium gate with barricades." },
+      { "step": "done", "crew": 3, "lang": "hinglish", "text": "Gate par barricade lag gaya hai aur do line ban gayi hain. Queue aaram se chal rahi hai." }
+    ],
+    "close": "ack",
+    "close_note_en": "Closed by the venue steward's acknowledgement that the queue is moving. No photo is asked for.",
+    "close_note_hi": "व्यवस्थापक की इस पुष्टि से बंद कि कतार आराम से चल रही है। फ़ोटो नहीं माँगी जाती।",
+    "simulated": true
+  },
+  {
+    "id": "sanitation_2",
+    "agent": "sanitation",
+    "title_en": "Sanitation: a second case at the BCC food court",
+    "title_hi": "सफ़ाई: बीसीसी फ़ूड कोर्ट का दूसरा मामला",
+    "full": false,
+    "place_id": "bcc-food-court",
+    "report": {
+      "text": "The bins at the BCC food court are overflowing after the evening rush, with plates and cups on the floor.",
+      "lang": "en",
+      "kind": "garbage",
+      "signals": []
+    },
+    "crew_lines": [
+      { "step": "ack", "crew": 1, "lang": "en", "text": "Sweepers are on the way to the food court." },
+      { "step": "done", "crew": 2, "lang": "hinglish", "photo": "verified", "text": "Dustbin khaali kar diye hain aur floor saaf hai. Photo bhej di hai." }
+    ],
+    "photos": {
+      "rejected": "/samples/crew-overflowing.jpg",
+      "verified": "/samples/crew-cleared.jpg",
+      "before": "/samples/crew-overflowing.jpg",
+      "after": "/samples/crew-cleared.jpg"
+    },
+    "close": "photo",
+    "close_note_en": "Fixed: the crew's photo shows the bins emptied and the floor clear, and it passed the photo check.",
+    "close_note_hi": "ठीक हुआ: दल की फ़ोटो में कूड़ेदान खाली और फ़र्श साफ़ दिखता है, और वह फ़ोटो जाँच में पास हुई।",
+    "simulated": true
+  }
+]

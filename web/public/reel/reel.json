@@ -1,0 +1,66 @@
+{
+ "version": 1,
+ "made_at": "2026-11-30T06:56:39.680Z",
+ "source": "indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-r3inhp",
+ "commit": "a23a08f",
+ "video": "/reel/reel.mp4",
+ "poster": "/reel/poster.jpg",
+ "duration": 41.067,
+ "voice": {
+  "hook": "/reel/hook-voice.mp3",
+  "reel": "/reel/reel-voice.mp3"
+ },
+ "hook_captions": [
+  "Today, the city's portal is a page to read.",
+  "Its helpline bot is a menu: an option, a complaint, your location, then type.",
+  "Indore Saathi changes that."
+ ],
+ "segments": [
+  {
+   "chapter": 2,
+   "name": "Explore",
+   "start": 0,
+   "end": 7.75,
+   "caption": "Walk Rajwada in 3D. Ask it anything.",
+   "still": "/reel/stills/ch2.jpg",
+   "focus": 0.5
+  },
+  {
+   "chapter": 3,
+   "name": "Report",
+   "start": 7.75,
+   "end": 15.25,
+   "caption": "Speak, snap, and it is on the live map.",
+   "still": "/reel/stills/ch3.jpg",
+   "focus": 0.643
+  },
+  {
+   "chapter": 4,
+   "name": "Together",
+   "start": 15.25,
+   "end": 22.75,
+   "caption": "One report finds the right agents.",
+   "still": "/reel/stills/ch4.jpg",
+   "focus": 0.643
+  },
+  {
+   "chapter": 5,
+   "name": "The city acts",
+   "start": 22.75,
+   "end": 30.25,
+   "caption": "Agents act, and your report is fixed. Simulated crews.",
+   "still": "/reel/stills/ch5.jpg",
+   "focus": 0.712
+  },
+  {
+   "chapter": 6,
+   "name": "The city learns",
+   "start": 30.25,
+   "end": 41.067,
+   "caption": "The city learns. A real model, trained on simulated data.",
+   "still": "/reel/stills/ch6.jpg",
+   "focus": 0.5
+  }
+ ]
+}

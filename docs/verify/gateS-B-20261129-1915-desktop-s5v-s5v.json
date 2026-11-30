@@ -1,0 +1,41 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb5v05",
+ "size": "1440x900",
+ "label": "desktop-s5v",
+ "phase": "s5v",
+ "started": "2026-11-29T13:57:59.643Z",
+ "checks": [
+  {
+   "line": "S5v",
+   "id": "Sanitation proposes (precondition)",
+   "status": "pass",
+   "detail": "proposed, crew 1"
+  },
+  {
+   "line": "S5v",
+   "id": "by voice (chief's hold-to-talk): heard, plan edited to 3 and dispatched, the chief's reply spoken",
+   "status": "pass",
+   "detail": "mic \"Hold to talk, or tap to start\"; heard \"Approve, but send three.\"; task dispatched crew 3; spoken reply started 9025 ms after release"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/gateS-B/desktop-s5v-s5v-s5v-voice-approved.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.3774,
+  "elevenlabs": 0.2906
+ },
+ "spend_after": {
+  "anthropic": 1.4401,
+  "elevenlabs": 0.3103
+ },
+ "finished": "2026-11-29T13:58:24.689Z"
+}

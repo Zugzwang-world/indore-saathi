@@ -3,20 +3,34 @@
 // /api/turn and renders the NDJSON events as they arrive; a filler plays at once while a voice turn is worked on.
 // Notices from officials arrive by polling /api/thread every 3 s while the tab is visible.
 // The chat itself is <Chat>, which the tour (/tour) embeds with its own room, suggested lines and turn callbacks.
+// B8 (REPORT lane): the live photo (the in-app camera, the phone's camera as the fallback, the labelled sample photo on a
+// laptop), staged in the composer and sent with the next voice or text turn (alone, it joins the latest report); its
+// badge ("taken live, hh:mm", "sample photo", "verified"); the story's place chip, whose place_id goes with every turn
+// while it shows; the `photo` event.
+// B9 (CITIZEN): the chat is not a plain chatbot. Each turn's moments are motion cards (components/cards, built by
+// lib/cards.ts from the turn's events): the voice note, understood (with the model and effort), placed, the pin,
+// merged, the photo verified, the categories (primary agent first), routed and the parameter card; an official's
+// notice is an assigned or Fixed card. A pin card opens the issue and its conversation. No points anywhere.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react'
 import './chat.css'
-import type { ChatMessage, Lang, PublicPin, TurnEvent } from '../../shared/types'
+import type { ChatMessage, Lang, MotionCard, MotionCardKind, PublicPin, TurnEvent } from '../../shared/types'
 import { getThread, streamTurn, type Source } from '../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { pickFiller } from '../lib/content'
-import { DOING_AFTER, KIND_NAME, kindVar, peopleReported, STATUS_NAME } from '../lib/look'
+import { DOING_AFTER } from '../lib/look'
 import { pollVisible } from '../lib/poll'
 import { Link, useRoom, withRoom } from '../lib/router'
 import { getUserId, loadChat, loadLastHeard, loadSpeaker, saveChat, saveLastHeard, saveSpeaker, saveTurn, useTurns, type StoredTurn } from '../lib/store'
-import { Icon, KindIcon, Mark } from '../components/bits'
+import { Icon, Mark } from '../components/bits'
 import { Qr } from '../components/Qr'
 import { TraceTimeline } from '../components/Trace'
 import { isStoryAsk } from '../components/tour/story'
+import { CameraSheet } from '../components/issue/CameraSheet'
+import { hhmm, samplePhoto, type StagedPhoto } from '../components/issue/photo'
+import { whoReported } from '../components/issue/counts'
+import { IssueSheet } from '../components/issue/IssueSheet'
+import { CardStack, MotionCardView } from '../components/cards'
+import { cardFromNotice, cardsFromTurn, photoSentCard, storableCards, upsertCards } from '../lib/cards'
 
 type Loc = { lat: number; lon: number }
 type Item =
@@ -27,10 +41,18 @@ type Item =
       asked?: boolean
       /** B7: buttons under the bubble (ChatMessage.actions, only tel: links), e.g. "Call 112" on an emergency reply. */
       actions?: { label: string; href: string }[]
+      /** B8: the citizen's live photo: a small thumbnail, and its check once the `photo` event arrives. */
+      photo?: ChatPhoto
       voice?: { seconds?: number; name?: string; url?: string; pending?: boolean } }
   | { t: 'pin'; id: string; at: string; pin: PublicPin; merged: boolean }
+  /** B9: one turn's motion cards, kept in place after the citizen's message (later events update them). */
+  | { t: 'cards'; id: string; at: string; turn: string; cards: MotionCard[] }
   | { t: 'askpin'; id: string; at: string; text: string }
   | { t: 'note'; id: string; at: string; text: string; tone: 'cap' | 'error' | 'info' }
+
+/** B8: a photo in the citizen's bubble. `at` is the server's receive time; `matches` and `public` come from the check. */
+interface ChatPhoto { thumb?: string; sample: boolean; checking: boolean; at?: string; matches?: 'yes' | 'no' | 'unsure'; public?: boolean }
+const CAMERA_D = 'M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.4-2h5.8l1.4 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM12 16a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z'
 
 const MAX_AUDIO = 4 * 1024 * 1024
 const now = () => new Date().toISOString()
@@ -63,11 +85,13 @@ const PHONE_D = 'M5 3.5h3.2l1.6 4.2-2.1 1.4a11 11 0 0 0 7.2 7.2l1.4-2.1 4.2 1.6v
 
 /** What goes into localStorage: no object URLs, no large data: audio. */
 function storable(it: Item): Item {
+  if (it.t === 'cards') return { ...it, cards: storableCards(it.cards) }
   if (it.t !== 'msg') return it
   const out = { ...it }
   if (out.audio?.startsWith('data:')) delete out.audio
   if (out.image?.startsWith('data:')) delete out.image
   if (out.voice) out.voice = { ...out.voice, url: undefined, pending: false }
+  if (out.photo) out.photo = { ...out.photo, checking: false }
   return out
 }
 
@@ -190,11 +214,25 @@ export interface ChatProps {
   showMapLink?: boolean
   /** The pin card's map link: open the live map in a new tab (default), or this instead. */
   onPinLink?: (pin: PublicPin) => void
-  /** A line to send as the citizen once ("Tell me about Rajwada" from "Hear its story"); a new `n` sends again. */
-  ask?: { text: string; n: number }
+  /** A line to send as the citizen once ("Tell me about Rajwada" from "Hear its story"); a new `n` sends again.
+   *  B8: with `photoSample`, the labelled sample photo goes with it (the story's "Do it for me"). */
+  ask?: { text: string; n: number; photoSample?: boolean }
+  /** B8: the place handed from the 3D mission or the story: a chip ("You're at Rajwada, by the food stalls") above the
+   *  composer, and `place_id` sent with every turn while it shows. The REPORT lane builds it. */
+  placeHint?: { place_id: string; chip: string }
+  /** B8: the camera button and the labelled "Sample photo" button (REPORT lane). Default true. */
+  allowPhoto?: boolean
+  /** B9: a turn's motion cards, each time they change (the story's map and step captions mirror them). */
+  onCards?: (turn: string, cards: MotionCard[]) => void
+  /** B9: what a pin card does when tapped: open the issue (the default, a sheet over the chat), or this instead. */
+  onOpenPin?: (pinId: string) => void
 }
 
-export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTurnSaved, send, subtitle, showMapLink = true, onPinLink, ask }: ChatProps) {
+/** B9: the order a turn's cards read in, whatever order their events arrive. */
+const CARD_ORDER: MotionCardKind[] = ['voice', 'understood', 'placed', 'pin', 'merged', 'photo_verified', 'category', 'routed', 'params', 'assigned', 'rejected', 'fixed', 'tracked']
+const byOrder = (a: MotionCard, b: MotionCard) => CARD_ORDER.indexOf(a.kind) - CARD_ORDER.indexOf(b.kind)
+
+export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTurnSaved, send, subtitle, showMapLink = true, onPinLink, ask, placeHint, allowPhoto = true, onCards, onOpenPin }: ChatProps) {
   const [items, setItems] = useState<Item[]>(() => loadChat<Item>(room, user))
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -205,20 +243,46 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
   const [drawer, setDrawer] = useState(false)
   const [playing, setPlaying] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
+  // B8: the photo staged for the next turn, the "Add a photo" sheet, and the story's place chip (dismissable).
+  const [staged, setStaged] = useState<StagedPhoto | null>(null)
+  const [camOpen, setCamOpen] = useState(false)
+  const [hintOff, setHintOff] = useState<string | null>(null)
+  const hintOn = !!placeHint && hintOff !== placeHint.place_id
+  // The labelled sample photo stands in on sandboxes, never in the public city room.
+  const allowSample = room !== 'city'
   const busyRef = useRef(false)
+  const turnSeq = useRef(0)
   const listRef = useRef<HTMLDivElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const downAt = useRef<number | null>(null)
   const threadFirst = useRef(true)
   const turns = useTurns()
-  const hooks = useRef({ onTurnEvent, onTurnSaved, send })
-  hooks.current = { onTurnEvent, onTurnSaved, send }
+  const hooks = useRef({ onTurnEvent, onTurnSaved, send, onCards })
+  hooks.current = { onTurnEvent, onTurnSaved, send, onCards }
+  // B9: the issue sheet opened from a pin card (when the page gives no onOpenPin), and the pins this chat has seen.
+  const [issuePin, setIssuePin] = useState<string | null>(null)
+  const pinsSeen = useRef(new Map<string, PublicPin>())
 
   useEffect(() => { saveChat(room, user, items.map(storable)) }, [items, room, user])
 
   const add = useCallback((it: Item) => setItems((cur) => (cur.some((x) => x.id === it.id) ? cur : [...cur, it])), [])
   const update = useCallback((id: string, f: (it: Item) => Item) => setItems((cur) => cur.map((x) => (x.id === id ? f(x) : x))), [])
   const note = useCallback((textMsg: string, tone: 'cap' | 'error' | 'info' = 'info') => add({ t: 'note', id: rid('note'), at: now(), text: textMsg, tone }), [add])
+  /** B9: add or update a turn's motion cards (one 'cards' item per turn, created by its first card). */
+  const pushCards = useCallback((turn: string, more: MotionCard[]) => {
+    if (!more.length) return
+    const id = `cards-${turn}`
+    setItems((cur) => {
+      const i = cur.findIndex((x) => x.id === id)
+      const prev = i >= 0 && cur[i].t === 'cards' ? (cur[i] as Extract<Item, { t: 'cards' }>).cards : []
+      const cards = upsertCards(prev, more).sort(byOrder)
+      queueMicrotask(() => hooks.current.onCards?.(turn, cards))
+      if (i < 0) return [...cur, { t: 'cards', id, at: now(), turn, cards }]
+      const next = [...cur]
+      next[i] = { t: 'cards', id, at: cur[i].at, turn, cards }
+      return next
+    })
+  }, [])
 
   // Keep the newest line in view, also when the last line grows in place (its text, a photo, or the "Call 112" button).
   const tail = items[items.length - 1]
@@ -267,41 +331,69 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     return ask > citizen
   }, [items])
 
-  const hasCitizen = items.some((it) => it.t === 'msg' && it.from === 'citizen' && !it.asked)
+  // B9: a report on the map also puts the suggested lines away (the story's "Do it for me" sends an asked line).
+  const hasCitizen = items.some((it) => (it.t === 'msg' && it.from === 'citizen' && !it.asked) || (it.t === 'cards' && it.cards.some((c) => c.kind === 'pin')))
 
-  const runTurn = useCallback(async (input: { via: 'voice' | 'text' | 'location'; text?: string; audio?: Blob; audioName?: string; seconds?: number; loc?: Loc; asked?: boolean }) => {
+  const runTurn = useCallback(async (input: { via: 'voice' | 'text' | 'location' | 'photo'; text?: string; audio?: Blob; audioName?: string; seconds?: number; loc?: Loc; asked?: boolean; photo?: StagedPhoto | null }) => {
     if (busyRef.current) return
     busyRef.current = true
     setBusy(true)
+    const seq = ++turnSeq.current
+    // B8: the staged photo goes with this turn (or the one the caller passes, e.g. the story's sample).
+    const photo = input.photo !== undefined ? input.photo : staged
+    if (photo) setStaged(null)
+    // A turn with a photo frees the composer at its reply: only the photo check is still running.
+    let released = false
+    const release = () => {
+      if (released) return
+      released = true
+      if (turnSeq.current !== seq) return
+      setWorking(null)
+      busyRef.current = false
+      setBusy(false)
+    }
     // A new turn cuts the last spoken reply short, so this turn's filler plays at once instead of queueing behind it.
     stopAll()
     unlockAudio()
     const loc = input.loc ?? attached ?? undefined
     setAttached(null)
     const citizenId = rid('c')
+    const chatPhoto: ChatPhoto | undefined = photo ? { thumb: photo.thumb, sample: photo.sample, checking: true } : undefined
     if (input.via === 'voice') {
       add({
-        t: 'msg', id: citizenId, at: now(), from: 'citizen', text: '', loc,
+        t: 'msg', id: citizenId, at: now(), from: 'citizen', text: '', loc, photo: chatPhoto,
         voice: { seconds: input.seconds, name: input.seconds === undefined ? input.audioName : undefined, url: input.audio ? URL.createObjectURL(input.audio) : undefined, pending: true },
       })
     } else {
-      add({ t: 'msg', id: citizenId, at: now(), from: 'citizen', text: input.via === 'location' ? 'Shared my location' : input.text ?? '', loc, asked: input.asked })
+      add({ t: 'msg', id: citizenId, at: now(), from: 'citizen', text: input.via === 'location' ? 'Shared my location' : input.text ?? '', loc, asked: input.asked, photo: chatPhoto })
     }
+    if (photo) pushCards(citizenId, [photoSentCard(citizenId, photo.thumb, photo.sample)])
     const voice = input.via === 'voice' || speaker
     if (input.via === 'voice' && speaker) {
       const f = pickFiller(loadLastHeard())
       if (f) enqueue(f.src)
     }
-    setWorking(input.via === 'voice' ? 'Listening to your voice note' : input.via === 'location' ? 'Placing it' : 'Reading your message')
+    setWorking(input.via === 'voice' ? 'Listening to your voice note' : input.via === 'location' ? 'Placing it' : input.via === 'photo' ? 'Adding your photo' : 'Reading your message')
 
     let said = input.via === 'text' ? input.text : undefined
     let pinInfo: StoredTurn['pin']
+    const placeId = hintOn ? placeHint?.place_id : undefined
     await (hooks.current.send ?? streamTurn)({
       room, user, voice,
-      text: input.via === 'location' ? 'Shared my location' : input.text,
+      text: input.via === 'location' ? 'Shared my location' : input.via === 'photo' ? undefined : input.text,
       audio: input.audio, audioName: input.audioName,
       lat: loc?.lat, lon: loc?.lon,
+      ...(photo ? { photo: photo.blob, photoName: 'photo.jpg', photoSample: photo.sample } : {}),
+      ...(placeId ? { placeId } : {}),
     }, (e, source) => {
+      // B9: this event's motion cards (the photo's card keeps its thumbnail when the check updates it).
+      pushCards(citizenId, cardsFromTurn(e, { turn: citizenId, via: input.via }))
+      if (e.type === 'pin' || e.type === 'photo') pinsSeen.current.set(e.pin.id, e.pin)
+      if (released && (e.type === 'step' || e.type === 'error')) {
+        if (e.type === 'error') add({ t: 'note', id: rid('err'), at: now(), text: e.message, tone: 'error' })
+        hooks.current.onTurnEvent?.(e, source)
+        return
+      }
       switch (e.type) {
         case 'heard':
           said = e.text
@@ -314,7 +406,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
           break
         case 'pin':
           pinInfo = { kind: e.pin.kind, place_name: e.pin.place_name, count: e.pin.count, merged: e.merged }
-          add({ t: 'pin', id: `pin-${e.report_id}`, at: now(), pin: e.pin, merged: e.merged })
+          // B9: the pin is a motion card now (pushCards above), not the B8 pin card.
           setWorking(DOING_AFTER.pin ?? null)
           break
         case 'ask_pin':
@@ -324,6 +416,12 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
         case 'reply':
           add(fromMessage(e.message))
           setWorking(null)
+          if (photo) release()
+          break
+        case 'photo':
+          // B8: the photo check came back: the badge, and the pin card's verified state.
+          update(citizenId, (it) => (it.t === 'msg' && it.photo ? { ...it, photo: { ...it.photo, checking: false, at: e.at, matches: e.check.matches, public: e.public, sample: e.sample } } : it))
+          update(`pin-${e.report_id}`, (it) => (it.t === 'pin' ? { ...it, pin: { ...it.pin, ...e.pin } } : it))
           break
         case 'audio':
           update(e.message_id, (it) => (it.t === 'msg' ? { ...it, audio: e.audio_url } : it))
@@ -337,9 +435,10 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
           setWorking(null)
           break
         case 'done':
+          update(citizenId, (it) => (it.t === 'msg' && it.photo?.checking ? { ...it, photo: { ...it.photo, checking: false } } : it))
           if (e.trace?.length) {
             const t: StoredTurn = {
-              id: e.report_id ?? rid('turn'), at: now(), room, via: input.via, said,
+              id: e.report_id ?? rid('turn'), at: now(), room, via: input.via === 'photo' ? 'text' : input.via, said,
               trace: e.trace, timings: e.timings, pin: pinInfo, source,
             }
             saveTurn(t)
@@ -350,10 +449,13 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
       hooks.current.onTurnEvent?.(e, source)
     })
     update(citizenId, (it) => (it.t === 'msg' && it.voice?.pending ? { ...it, voice: { ...it.voice, pending: false } } : it))
-    setWorking(null)
-    busyRef.current = false
-    setBusy(false)
-  }, [add, attached, room, speaker, update, user])
+    if (!released) {
+      released = true
+      setWorking(null)
+      busyRef.current = false
+      setBusy(false)
+    }
+  }, [add, attached, room, speaker, update, user, staged, hintOn, placeHint, pushCards])
 
   // An ask from outside ("Hear its story"): sent once, as a typed line, as soon as no other turn is running.
   const runTurnRef = useRef(runTurn)
@@ -365,7 +467,13 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     const tryAsk = () => {
       if (busyRef.current) { t = setTimeout(tryAsk, 500); return }
       askDone.current = ask.n
-      void runTurnRef.current({ via: 'text', text: ask.text, asked: true })
+      // B8: the story's "Do it for me" sends the labelled sample photo with the line.
+      if (ask.photoSample) {
+        void samplePhoto().then(
+          (ph) => runTurnRef.current({ via: 'text', text: ask.text, asked: true, photo: ph }),
+          () => runTurnRef.current({ via: 'text', text: ask.text, asked: true, photo: null }),
+        )
+      } else void runTurnRef.current({ via: 'text', text: ask.text, asked: true })
     }
     tryAsk()
     return () => { if (t) clearTimeout(t) }
@@ -449,6 +557,15 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     enqueue(src, { onStart: () => setPlaying(id), onEnd: () => setPlaying(null) })
   }
 
+  /** B9: a pin card opens the issue (its conversation, its parameter card), or the page's own handler. */
+  const openCard = (c: MotionCard) => {
+    if (!c.pin_id) return
+    const pin = pinsSeen.current.get(c.pin_id)
+    if (onOpenPin) onOpenPin(c.pin_id)
+    else if (onPinLink && pin) onPinLink(pin)
+    else setIssuePin(c.pin_id)
+  }
+
   const lastTurn = turns.find((t) => t.room === room) ?? turns[0]
   const rec = recorder.state
   const recSecs = rec ? (Date.now() - rec.startedAt) / 1000 : 0
@@ -470,7 +587,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
             <Icon name="layers" />
           </button>
           {showMapLink && (
-            <a className="icon-btn" href={withRoom('/', room)} target="_blank" rel="noopener" aria-label="Open the live map" title="Open the live map">
+            <a className="icon-btn" href={withRoom('/map', room)} target="_blank" rel="noopener" aria-label="Open the live map" title="Open the live map">
               <Icon name="map" />
             </a>
           )}
@@ -487,6 +604,25 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
         </div>
 
         {items.map((it) => {
+          // B9: a turn's moments, as motion cards.
+          if (it.t === 'cards') {
+            return (
+              <div key={it.id} className="row saathi cards-row">
+                <CardStack cards={it.cards} label="What Saathi did with your report" onOpen={openCard} />
+              </div>
+            )
+          }
+          // B9: an official's notice is an assigned or Fixed card (with the crew's photo), in the reporter's language.
+          if (it.t === 'msg' && it.from === 'official') {
+            const c = cardFromNotice({ id: it.id, at: it.at, from: 'official', text: it.text, image_url: it.image, lang: it.lang })
+            if (c) {
+              return (
+                <div key={it.id} className="row saathi cards-row" lang={it.lang === 'hi' ? 'hi' : undefined}>
+                  <MotionCardView card={c} />
+                </div>
+              )
+            }
+          }
           if (it.t === 'msg') {
             const audioSrc = it.audio
             const bubble = (
@@ -505,6 +641,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
                       <span className="vn-len">{it.voice.seconds !== undefined ? clock(it.voice.seconds) : (it.voice.name ?? 'Audio')}</span>
                     </div>
                   )}
+                  {it.photo && <PhotoInBubble photo={it.photo} />}
                   {it.voice?.pending && !it.text && <p className="heard pending">Turning your voice into words…</p>}
                   {it.text && <p className={it.voice ? 'heard' : undefined} lang={it.lang === 'hi' ? 'hi' : undefined}>{it.text}</p>}
                   {it.image && (
@@ -540,34 +677,10 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
             )
           }
           if (it.t === 'pin') {
+            // A B8 pin card kept in this browser's history: drawn as the motion card now.
             const p = it.pin
-            return (
-              <div key={it.id} className="row saathi">
-                <div className="pin-card" style={{ ['--k' as string]: kindVar(p.kind) }}>
-                  <div className="pc-top">
-                    <span className={p.simulated ? 'pc-icon sim' : 'pc-icon'}><KindIcon kind={p.kind} size={15} /></span>
-                    <b>{KIND_NAME[p.kind]}</b>
-                    <span className="pc-status">{STATUS_NAME[p.status]}</span>
-                  </div>
-                  <p className="pc-place">{p.place_name}{p.area && p.area !== p.place_name ? `, ${p.area}` : ''}</p>
-                  <p className="pc-sum">{p.summary}</p>
-                  <p className="pc-count">
-                    {it.merged && p.count > 1
-                      ? <><b>{peopleReported(p.count)}</b>. Yours joined the same pin.</>
-                      : <>You are the first to report this here. It is on the map now.</>}
-                  </p>
-                  {onPinLink ? (
-                    <button type="button" className="pc-link as-btn" onClick={() => onPinLink(p)}>
-                      Show it on the map<Icon name="pin" size={14} />
-                    </button>
-                  ) : (
-                    <a className="pc-link" href={withRoom('/', room, { pin: p.id })} target="_blank" rel="noopener">
-                      See it on the live map<Icon name="arrowOut" size={14} />
-                    </a>
-                  )}
-                </div>
-              </div>
-            )
+            const c: MotionCard = { id: it.id, kind: it.merged && p.count > 1 ? 'merged' : 'pin', at: it.at, title: it.merged && p.count > 1 ? `Joined: ${p.count} reports` : 'On the map', detail: `${p.place_name} · ${whoReported(p.count, p.reporters)}`, tone: 'info', pin_id: p.id, count: p.count, people: p.reporters ?? p.count }
+            return <div key={it.id} className="row saathi cards-row"><MotionCardView card={c} onOpen={openCard} /></div>
           }
           if (it.t === 'askpin') {
             return (
@@ -610,6 +723,35 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
         </div>
       )}
 
+      {(hintOn || (allowPhoto && allowSample && !staged && !rec)) && (
+        <div className="hint-row">
+          {hintOn && placeHint && (
+            <span className="place-chip" role="status">
+              <Icon name="pin" size={15} />
+              <span>{placeHint.chip}</span>
+              <button type="button" onClick={() => setHintOff(placeHint.place_id)} aria-label="Remove the place"><Icon name="x" size={14} /></button>
+            </span>
+          )}
+          {allowPhoto && allowSample && !staged && !rec && !isTouchNow() && (
+            <button type="button" className="sample-chip" disabled={busy} onClick={() => void samplePhoto().then(setStaged, () => note('The sample photo could not be loaded.'))}>
+              <CameraGlyph size={15} />Sample photo
+            </button>
+          )}
+        </div>
+      )}
+
+      {staged && (
+        <div className="staged">
+          <img src={staged.thumb} alt={staged.sample ? 'The sample photo' : 'Your photo'} />
+          <span className="st-text">
+            <b>Your photo goes with your next message</b>
+            {staged.sample && <small>sample photo</small>}
+          </span>
+          <button type="button" className="st-send" disabled={busy} onClick={() => void runTurn({ via: 'photo' })}>Send it now</button>
+          <button type="button" className="st-x" onClick={() => setStaged(null)} aria-label="Remove the photo"><Icon name="x" size={16} /></button>
+        </div>
+      )}
+
       {attached && (
         <div className="attached">
           <Icon name="pin" size={16} />
@@ -634,6 +776,12 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
               aria-label="Share my location" title="Share my location">
               <Icon name="pin" />
             </button>
+            {allowPhoto && (
+              <button type="button" className="icon-btn" onClick={() => { unlockAudio(); setCamOpen(true) }} disabled={busy}
+                aria-label="Add a photo" title="Add a photo">
+                <CameraGlyph />
+              </button>
+            )}
             <div className="field">
               <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type what you see" aria-label="Your message"
                 enterKeyHint="send" autoComplete="off" maxLength={600} />
@@ -669,6 +817,12 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
         </div>
       </form>
 
+      {camOpen && (
+        <CameraSheet allowSample={allowSample} onClose={() => setCamOpen(false)} onPhoto={(ph) => { setStaged(ph); setCamOpen(false) }} />
+      )}
+
+      {issuePin && <IssueSheet room={room} pinId={issuePin} onClose={() => setIssuePin(null)} />}
+
       {drawer && (
         <div className="drawer" role="dialog" aria-modal="true" aria-label="Under the hood">
           <button type="button" className="drawer-scrim" aria-label="Close" onClick={() => setDrawer(false)} />
@@ -689,6 +843,41 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+/** B8: the camera glyph (the shared icon set has none). */
+function CameraGlyph({ size = 22 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={CAMERA_D} />
+    </svg>
+  )
+}
+const isTouchNow = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+
+/** B8: the photo in the citizen's bubble with its badges: "taken live, hh:mm" from the server's receive time, "sample
+ *  photo" for the stand-in, "verified" once the check passes; or what the check found. */
+function PhotoInBubble({ photo }: { photo: ChatPhoto }) {
+  const state = photo.checking
+    ? 'Checking the photo…'
+    : photo.matches === 'yes'
+      ? photo.public === false ? 'Kept for officials only: people or a number plate are in view' : null
+      : photo.matches === 'no'
+        ? 'The photo check did not match it to the report'
+        : photo.matches === 'unsure'
+          ? 'The photo check could not confirm it'
+          : null
+  return (
+    <div className="bubble-photo">
+      {photo.thumb ? <img src={photo.thumb} alt={photo.sample ? 'The sample photo' : 'Your photo'} /> : <span className="bp-none">Photo</span>}
+      <p className="bp-badges">
+        {photo.at && <span className="bp-live">taken live, {hhmm(photo.at)}</span>}
+        {photo.sample && <span className="bp-tag">sample photo</span>}
+        {photo.matches === 'yes' && <span className="bp-tag ok">verified</span>}
+      </p>
+      {state && <p className={photo.checking ? 'bp-state wait' : 'bp-state'}>{state}</p>}
     </div>
   )
 }
@@ -717,7 +906,7 @@ export default function ChatPage() {
         <p>Hold the mic and say what you see on the street, in Hindi, English or Hinglish, or type it. Saathi sorts it, finds the spot, and puts it on the live city map, joined with everyone who reported the same thing.</p>
         <p>Nothing personal goes on the map: no names, no numbers, no photos.</p>
         <nav className="aside-links">
-          <a className="link" href={withRoom('/', room)} target="_blank" rel="noopener">Open the live map</a>
+          <a className="link" href={withRoom('/map', room)} target="_blank" rel="noopener">Open the live map</a>
           <Link className="link" href={withRoom('/how', room)}>See how a turn works</Link>
         </nav>
         <div className="aside-qr">

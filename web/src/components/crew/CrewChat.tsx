@@ -6,7 +6,7 @@
 // with a photo (an upload, resized in the browser to 1280 px JPEG at most 1.5 MB, or one of the two sample photos).
 // Crew names are simulated, and it says so; "simulated" and "sample photo" stay in English in both languages (OPS-UI's
 // rule: they are honesty labels). English or Hindi, switched in the header.
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import '../../pages/chat.css'
 import '../ops/opschat.css'
 import './crew-chat.css'
@@ -33,6 +33,8 @@ export interface CrewChatProps {
   className?: string
   /** The tour: which sample photo to point at next ("Try this one"). */
   suggest?: Sample
+  /** B9: the row of crews under the header (/crew: every agent's crew, big, scrolling sideways). */
+  teams?: ReactNode
 }
 
 type UiLang = 'en' | 'hi'
@@ -102,7 +104,7 @@ function Photo({ src, alt, label }: { src?: string; alt: string; label?: string 
   )
 }
 
-export function CrewChat({ room, agent, lang = 'en', onState, className, suggest }: CrewChatProps) {
+export function CrewChat({ room, agent, lang = 'en', onState, className, suggest, teams }: CrewChatProps) {
   const [ui, setUi] = useState<UiLang>(lang === 'hi' ? 'hi' : 'en')
   const t = S[ui]
   const cfg = AGENT_BY_ID.get(agent)
@@ -331,6 +333,7 @@ export function CrewChat({ room, agent, lang = 'en', onState, className, suggest
           ))}
         </div>
       </header>
+      {teams}
 
       {active && (
         <div className="cc-strip" aria-label={t.status}>

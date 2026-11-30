@@ -1,0 +1,104 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb3d02",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "s4",
+ "started": "2026-11-29T13:55:12.151Z",
+ "checks": [
+  {
+   "line": "S4",
+   "id": "chapter 4 is open (not locked) after the report, count starts at 1",
+   "status": "pass",
+   "detail": "1 report, verified: open the issue; button \"Watch\""
+  },
+  {
+   "line": "S4",
+   "id": "count rose while Watch ran",
+   "status": "pass",
+   "detail": "series [{\"ms\":0,\"n\":1},{\"ms\":2905,\"n\":2},{\"ms\":7585,\"n\":3},{\"ms\":11505,\"n\":4}]; at reload: null feed null"
+  },
+  {
+   "line": "S4",
+   "id": "Watch: the count goes 1, 2, 3, 4 on one pin",
+   "status": "pass",
+   "detail": "series [{\"ms\":0,\"n\":1},{\"ms\":2905,\"n\":2},{\"ms\":7585,\"n\":3},{\"ms\":11505,\"n\":4}]; chip \"4 reports, verified: open the issue\"; server count 4, people 4; button now \"Three more reported it\""
+  },
+  {
+   "line": "S4",
+   "id": "the three notes are labelled synthetic voices, Hindi, English, Hinglish",
+   "status": "pass",
+   "detail": "[{\"lang\":\"synthetic voice\\nHindi\",\"tag\":\"synthetic voice\",\"state\":\"Joined, now 2\"},{\"lang\":\"synthetic voice\\nEnglish\",\"tag\":\"synthetic voice\",\"state\":\"Joined, now 3\"},{\"lang\":\"synthetic voice\\nHinglish\",\"tag\":\"synthetic voice\",\"state\":\"Joined, now 4\"}]"
+  },
+  {
+   "line": "S4",
+   "id": "the issue page: summary, verified, the count of people, the timeline",
+   "status": "pass",
+   "detail": "opened by itself: true; Garbage Open Dustbins overflowing near Rajwada राजवाड़ा के पास डस्टबिन भरकर बाहर छलक रहे हैं Rajwada food stalls, Old City Verified 4 people reported this latest just now Verified by a matching live photo and 2 or more people. taken live, 19:24 sample photo Reported 4 reports 19:24 done Confirmed A matching live photo, and 2 or more people reported it 19:25 done Assigned … not yet On the way … not yet Done … not yet Verified … not yet Fixed … not yet Talk about this issue No "
+  },
+  {
+   "line": "S4",
+   "id": "the issue page: photos with their \"taken live\" times",
+   "status": "pass",
+   "detail": "[\"taken live, 19:24 sample photo\"]"
+  },
+  {
+   "line": "S4",
+   "id": "live counts by category (garbage ours; a traffic category is there)",
+   "status": "fail",
+   "detail": "[\"Garbage 6 1 live\",\"Safety 8\",\"Water 3\",\"Roads 7\",\"Events 3\",\"Places 3\"]; er 3 Roads 7 Events 3 Places 3 Simulated background included"
+  },
+  {
+   "line": "S4",
+   "id": "your points: +10, simulated",
+   "status": "pass",
+   "detail": "10 Saathi points +10 when your report is verified, +5 when it is fixed. Simulated."
+  },
+  {
+   "line": "S4",
+   "id": "the infographic: four reports become one pin (120 m, 12 hours), verified vs unconfirmed",
+   "status": "pass",
+   "detail": "You Hinglish Someone Hindi Someone English Someone Hinglish 4 Verified Same kind Within 120 m Within 12 hours Verified a live photo that matches, 2 or more people, or the crew’s photo Unconfirmed shown with its label, sorted lower, never deleted"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "series": [
+   {
+    "ms": 0,
+    "n": 1
+   },
+   {
+    "ms": 2905,
+    "n": 2
+   },
+   {
+    "ms": 7585,
+    "n": 3
+   },
+   {
+    "ms": 11505,
+    "n": 4
+   }
+  ],
+  "overflow:s4": "none"
+ },
+ "shots": [
+  "out/verify-img/gateS-B/desktop-s4-s4-before-watch.jpg",
+  "out/verify-img/gateS-B/desktop-s4-s4-final-viewport.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.2935,
+  "elevenlabs": 0.263
+ },
+ "spend_after": {
+  "anthropic": 1.3372,
+  "elevenlabs": 0.2838
+ },
+ "finished": "2026-11-29T13:55:32.201Z"
+}

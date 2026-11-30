@@ -307,3 +307,13 @@
   font: 800 14px/1 var(--font-text);
 }
 .pp-story:hover { background: color-mix(in srgb, var(--kind-place) 84%, var(--fg)); }
+
+/* B8 (REPORT lane): verified or unconfirmed on a pin's card, and the way to its issue page. */
+.pp-ver { display: inline-flex; align-items: center; gap: 4px; font: 800 12.5px/1.3 var(--font-text); color: var(--muted); }
+.pp-ver.ok { color: var(--kind-place); }
+.pp-issue {
+  display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 8px; min-height: 40px; padding: 0 14px;
+  border: 1.5px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--fg); cursor: pointer;
+  font: 800 14px/1 var(--font-text);
+}
+.pp-issue:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }

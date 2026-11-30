@@ -1,0 +1,57 @@
+{
+ "url": "https://indore-saathi-n597gtrbo-hrizzup.vercel.app",
+ "room": "t-fd6f01",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "s6-fresh",
+ "started": "2026-11-30T07:18:03.309Z",
+ "checks": [
+  {
+   "line": "F6",
+   "id": "\"Updated from your issue\" in a fresh room asks for the report first (before)",
+   "status": "pass",
+   "detail": "Updated from your issue Your report Your fix Report the bins in chapter 3, and the model reruns on your report. Report in chapter 3 Model b9-model-1, trained on 180 simulated days. Live: it reruns on every report and fix."
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:ch6-fresh": "none"
+ },
+ "shots": [
+  "out/verify-img/gateF/1440-F6-updated-from-your-issue-fresh.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 2.0753,
+  "elevenlabs": 1.1926
+ },
+ "forecast_update": null,
+ "forecast_model": {
+  "version": "b9-model-1",
+  "trained_on": {
+   "from": "2026-06-03",
+   "to": "2026-11-29",
+   "days": 180
+  },
+  "label": "Simulated history, a real model: trained and validated for real on 180 simulated days of Indore. It proves the method, not the city's numbers."
+ },
+ "you_fresh": {
+  "text": "Updated from your issue Your report Your fix Report the bins in chapter 3, and the model reruns on your report. Report in chapter 3 Model b9-model-1, trained on 180 simulated days. Live: it reruns on every report and fix.",
+  "big": "",
+  "pairs": [],
+  "feats": [],
+  "steps": [
+   "Your report",
+   "Your fix"
+  ]
+ },
+ "spend_after": {
+  "anthropic": 2.0903,
+  "elevenlabs": 1.2012
+ },
+ "finished": "2026-11-30T07:18:46.315Z"
+}

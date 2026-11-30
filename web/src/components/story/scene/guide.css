@@ -1,0 +1,100 @@
+/* The hero's phone in chapter 2: Saathi as a tour guide (B9 SCENE lane). Look A tokens; calm motion, no bounce. */
+.gp {
+  --gp-ease: cubic-bezier(.2, .7, .2, 1);
+  position: absolute; z-index: 6; top: 14px; right: 14px; bottom: 14px; width: min(330px, calc(100% - 28px));
+  max-height: 640px; margin-block: auto; padding: 7px; border-radius: 36px; background: var(--bezel);
+  box-shadow: 0 0 0 1px rgba(255, 236, 220, 0.12), 0 30px 70px rgba(6, 3, 18, 0.6);
+  animation: gp-rise 460ms var(--gp-ease) both; user-select: text; -webkit-user-select: text;
+}
+.rajwada-scene.full .gp { top: 20px; right: 24px; bottom: 20px; width: 360px; max-height: 720px; }
+.gp-screen {
+  display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 30px; background: var(--chat-bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.gp-top { display: flex; align-items: center; gap: 8px; padding: 14px 12px 10px 14px; border-bottom: 1px solid var(--line); }
+.gp-av {
+  display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd58a, var(--accent) 60%, #d5832a); color: var(--accent-ink);
+}
+.gp-who { display: grid; min-width: 0; margin-right: auto; }
+.gp-who b { font: 800 15px/1.1 var(--font-display); }
+.gp-who span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-ic {
+  display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 50%;
+  background: transparent; color: var(--muted); font: 700 13px/1 var(--font-hi); cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+.gp-ic:hover { color: var(--fg); border-color: rgba(255, 236, 220, 0.35); }
+.gp-ic.on { color: var(--accent); border-color: rgba(255, 181, 71, 0.5); }
+.gp-ic:last-child { font: 400 20px/1 var(--font-text); }
+
+.gp-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 8px; scrollbar-width: thin; }
+.gp-b {
+  max-width: 88%; padding: 9px 12px; border-radius: var(--radius-bubble); font: var(--type-chat); font-family: var(--font-text);
+  animation: gp-in 300ms var(--gp-ease) both;
+}
+.gp-b[lang="hi"] { font-family: var(--font-hi); }
+.gp-b.you { align-self: flex-end; background: var(--bubble-citizen); border-bottom-right-radius: 6px; display: flex; gap: 6px; align-items: baseline; }
+.gp-b.you.wait { color: var(--muted); font-style: italic; }
+.gp-b.saathi { align-self: flex-start; background: var(--bubble-saathi); border-bottom-left-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); }
+.gp-b.saathi.unknown { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px rgba(201, 174, 220, 0.35); }
+.gp-b p { margin: 0; }
+.gp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin-top: 7px; }
+.gp-tag {
+  padding: 2px 8px; border-radius: 999px; background: rgba(255, 236, 220, 0.07); border: 1px solid var(--line);
+  font: 600 11px/1.5 var(--font-text); color: var(--accent2); text-decoration: none; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+a.gp-tag:hover { color: var(--fg); border-color: rgba(255, 236, 220, 0.3); }
+.gp-tag.sim { color: var(--ring); border-color: rgba(201, 174, 220, 0.4); border-style: dashed; }
+.gp-by { font-size: 11px; color: var(--haze); }
+.gp-play {
+  display: grid; place-items: center; width: 24px; height: 24px; margin-left: auto; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255, 181, 71, 0.16); color: var(--accent); cursor: pointer;
+}
+.gp-play.on { background: var(--accent); color: var(--accent-ink); }
+.gp-dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
+.gp-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: 0.35; animation: gp-dot 1.1s ease-in-out infinite; }
+.gp-dots i:nth-child(2) { animation-delay: 0.15s; }
+.gp-dots i:nth-child(3) { animation-delay: 0.3s; }
+
+.gp-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 4px; border-top: 1px solid var(--line); }
+.gp-chip {
+  padding: 6px 11px; border: 1px solid rgba(255, 181, 71, 0.45); border-radius: var(--radius-chip); background: rgba(255, 181, 71, 0.08);
+  color: var(--fg); font: 600 12.5px/1.3 var(--font-text); text-align: left; cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms var(--gp-ease);
+}
+.gp-chip[lang="hi"] { font-family: var(--font-hi); }
+.gp-chip:hover { background: rgba(255, 181, 71, 0.18); border-color: var(--accent); }
+.gp-chip:active { transform: scale(0.98); }
+
+.gp-ask { display: flex; align-items: center; gap: 6px; margin: 8px 10px 4px; padding: 4px 4px 4px 14px; border-radius: 999px; background: rgba(255, 236, 220, 0.06); box-shadow: inset 0 0 0 1px var(--line); }
+.gp-ask:focus-within { box-shadow: inset 0 0 0 1px rgba(255, 181, 71, 0.6); }
+.gp-ask input { flex: 1; min-width: 0; height: 34px; border: 0; background: transparent; color: var(--fg); font: 15px/1.2 var(--font-text); outline: none; }
+.gp-ask input::placeholder { color: var(--haze); }
+.gp-rec { flex: 1; display: flex; align-items: center; gap: 8px; height: 34px; font: 600 14px/1 var(--font-text); color: var(--fg); }
+.gp-rec i { width: 9px; height: 9px; border-radius: 50%; background: #ff6b5e; animation: gp-dot 1s ease-in-out infinite; }
+.gp-mic, .gp-send {
+  display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255, 236, 220, 0.1); color: var(--fg); font: 700 17px/1 var(--font-text); cursor: pointer;
+  transition: background 160ms ease, opacity 160ms ease;
+}
+.gp-send { background: var(--accent); color: var(--accent-ink); }
+.gp-mic.on { background: #ff6b5e; color: #2a0a06; }
+.gp-mic:disabled, .gp-send:disabled { opacity: 0.4; cursor: default; }
+.gp-foot { margin: 2px 0 10px; text-align: center; font-size: 10.5px; color: var(--haze); }
+
+@keyframes gp-rise { from { opacity: 0; transform: translateY(24px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes gp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes gp-dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+/* the phone's sheet (GuideSheet): the guide over the page */
+.gp-sheet { position: fixed; inset: 0; z-index: 80; background: rgba(8, 5, 16, 0.6); backdrop-filter: blur(4px); animation: gp-in 240ms ease both; }
+.gp-sheet .gp { position: absolute; inset: auto 8px 8px; top: max(12px, env(safe-area-inset-top)); width: auto; max-height: none; margin: 0; border-radius: 30px; }
+.gp-sheet .gp-screen { border-radius: 24px; }
+.s-ask-guide { justify-content: center; gap: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gp, .gp-b, .gp-sheet { animation: none; }
+  .gp-dots i, .gp-rec i { animation: none; opacity: 0.8; }
+}

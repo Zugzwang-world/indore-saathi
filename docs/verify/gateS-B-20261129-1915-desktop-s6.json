@@ -1,0 +1,119 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb3d02",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "s6",
+ "started": "2026-11-29T13:56:53.170Z",
+ "checks": [
+  {
+   "line": "S6",
+   "id": "\"Tonight in central Indore\" with the simulated-history label",
+   "status": "pass",
+   "detail": "Tonight in central Indore: a weekend night On simulated history: it proves the method, not the city's numbers"
+  },
+  {
+   "line": "S6",
+   "id": "the risk layer on the map (a map is drawn in the panel; judged by the screenshot)",
+   "status": "pass",
+   "detail": "canvases 1, box 703x380"
+  },
+  {
+   "line": "S6",
+   "id": "three decision cards, each with a \"because\" line and an Approve button",
+   "status": "pass",
+   "detail": "Dark spot, women safety · a lane near Sarafa · before 21:00 Lights checked and 1 patrol in a lane near Sarafa 36% chance tonight Because Dark-spot and || BECAUSE Because Dark-spot and women-safety reports in this lane come from 21:00 to 24:00 (85% of them), most on event nights: a 36% chance of a report or more tonight. 57 such reports in 90 simulated days. ### Garbage · Rajwada food stalls · from 22:00 Includes your issue An extra bin and a sweep at the Rajwada food stalls 83% chance tonight Because Garbage  || BECAUSE Because Garbage by the food stalls peaks from 22:00, most on festival nights: a 83% chance tonight, about 1.9 reports expected. Your report is counted in. ### From similar events · Brilliant Convention Centre · from 18:00 The TiE Summit plan at BCC, 14 Dec 4 extra sweepers at BCC Food Court from 22:00 Lights || BECAUSE Because Counted from Indore Startup Night (68 reports) and 3 similar large event nights at BCC in the simulated history, which add 1 marshal on BCC Parking Road for traffic from 19:00 (3.7 reports a night on average)."
+  },
+  {
+   "line": "S6",
+   "id": "cards: the Sarafa lane (lights + one patrol before 21:00), the Rajwada stalls after 22:00 (includes your issue), the TiE Summit plan at BCC",
+   "status": "pass",
+   "detail": "Dark spot, women safety · a lane near Sarafa · before 21:00 Lights checked and 1 patrol in | [yours] Garbage · Rajwada food stalls · from 22:00 Includes your issue An extra bin and a sweep at | From similar events · Brilliant Convention Centre · from 18:00 The TiE Summit plan at BCC,"
+  },
+  {
+   "line": "S6",
+   "id": "\"Updated from your issue\": before → after for the slot's risk and for Rajwada's time to fix",
+   "status": "pass",
+   "detail": "Updated from your issue simulated history Chance of a garbage report at Rajwada food stalls, 21:00 to 24:00 78% → 83% Reports expected tonight 1.6 → 1.9 Time to fix garbage in the Old City 12.5 h → 12.4 h Your reports and fixes are counted on top of the history, live. | deltas [\"Chance of a garbage report at Rajwada food stalls, 21:00 to 24:00 78% → 83%\",\"Reports expected tonight 1.6 → 1.9\",\"Time to fix garbage in the Old City 12.5 h → 12.4 h\"]"
+  },
+  {
+   "line": "S6",
+   "id": "time to fix by area, with the slowest flagged",
+   "status": "pass",
+   "detail": "[\"Old City SLOW 12.4 h\",\"Bhawarkua 10.8 h\",\"Khajrana 10.1 h\",\"Palasia 9.4 h\",\"Vijay Nagar 7.9 h\",\"Station area 7.2 h\"]"
+  },
+  {
+   "line": "S6",
+   "id": "the backtest: N of M against the baseline, in simulated history",
+   "status": "pass",
+   "detail": "62 of 140 | 48 of 140 | 6.4 h || Tested on nights it had not seen simulated history 62 of 140 top-10 risk slots had a report, over 14 nights 48 of 140 baseline: the same slot last week 6.4 h time-to-fix error, against 7.2 h for the city median Top-10 hit rate, by days of history 30% 40% 50% 30 d 45 d 60 d 76 d 44.3% model 34.3% baseline Sharpness: skill against the city-wide rate 22% 25% 27% 30 d 45 d 60 d 76 d 25.1% model Trained on days 1 to 76, tested on the next 14. On simulated history: it proves the method, not the city's numbers."
+  },
+  {
+   "line": "S6",
+   "id": "the chart of forecasts getting sharper with more history",
+   "status": "pass",
+   "detail": "2 chart(s); Top-10 hit rate, by days of history: model 43.6%, 42.1%, 44.3%, 44.3%; baseline 34.3%, 34.3%, 34.3%, 34.3%"
+  },
+  {
+   "line": "S6",
+   "id": "approving a card creates tasks in City Ops",
+   "status": "pass",
+   "detail": "card: \"Approved: 1 task in City Ops\"; chapter note: \"Approved: Sanitation has it in City Ops now.\"; model tasks in City Ops 0 -> 1: sanitation:dispatched:An extra bin and a sweep at the Rajwada food stalls"
+  },
+  {
+   "line": "S6",
+   "id": "Under the hood: the loop (channels → assistant core → AI and code steps → store → City Ops agents → learning model → decisions) with measured numbers",
+   "status": "pass",
+   "detail": "Channels The story’s chat today; WhatsApp is a thin adapter on the same core, later. Assistant core Transcribe scribe_v3 Understand claude-sonnet-5-5 Photo check claude-sonnet-5-5 Spoken reply eleven_v4_turbo Scrub personal details out Place our Indore list Merge 120 m, 12 hours Verify photo or 2 people Store Anonymous reports and pins; every number is counted from here. City Ops agents Routing in code; the chief agent is AI; crews close with a checked photo. Learning model Code, no AI: rates by place and hour, time to fix, similar events. Decisions Proposed tasks with a because line; approved ones go back to City Ops. to the pin, median 2.6 s to the spoken reply 4.1 s sorted right 27 of 28 placed right 28 of 28 merged right 7 of 7 per report 0.0132 USD top-10 risk slots a night that had a report, over 14 nights, simulated 62 of 140 same slot last week: 48 forecast skill over the city-wi"
+  },
+  {
+   "line": "S6",
+   "id": "simulated labels are visible in chapter 6",
+   "status": "pass",
+   "detail": "[\"On simulated history: it proves the method, not the city's numbers\",\"simulated history\"]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:s6": "none"
+ },
+ "shots": [
+  "out/verify-img/gateS-B/desktop-s6-s6-risk-map.jpg",
+  "out/verify-img/gateS-B/desktop-s6-s6-cards-and-learned.jpg",
+  "out/verify-img/gateS-B/desktop-s6-s6-approved.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.3774,
+  "elevenlabs": 0.2906
+ },
+ "s6_cards": [
+  {
+   "text": "Dark spot, women safety · a lane near Sarafa · before 21:00 Lights checked and 1 patrol in a lane near Sarafa 36% chance tonight Because Dark-spot and women-safety reports in this lane come from 21:00 to 24:00 (85% of them), most on event nights: a 36% chance of a report or more tonight. 57 such reports in 90 simulated days. Women safety Streetlights Approve",
+   "because": "Because Dark-spot and women-safety reports in this lane come from 21:00 to 24:00 (85% of them), most on event nights: a 36% chance of a report or more tonight. 57 such reports in 90 simulated days.",
+   "yours": false,
+   "approve": true
+  },
+  {
+   "text": "Garbage · Rajwada food stalls · from 22:00 Includes your issue An extra bin and a sweep at the Rajwada food stalls 83% chance tonight Because Garbage by the food stalls peaks from 22:00, most on festival nights: a 83% chance tonight, about 1.9 reports expected. Your report is counted in. Sanitation Approve",
+   "because": "Because Garbage by the food stalls peaks from 22:00, most on festival nights: a 83% chance tonight, about 1.9 reports expected. Your report is counted in.",
+   "yours": true,
+   "approve": true
+  },
+  {
+   "text": "From similar events · Brilliant Convention Centre · from 18:00 The TiE Summit plan at BCC, 14 Dec 4 extra sweepers at BCC Food Court from 22:00 Lights checked on BCC Parking Road and 1 patrol from 21:00 2 volunteers at BCC Gate 2 from 18:00 1 marshal on BCC Parking Road for traffic from 19:00added from similar events Because Counted from Indore Startup Night (68 reports) and 3 similar large event nights at BCC in the simulated history, which add 1 marshal on BCC Parking Road for traffic from 19:00 (3.7 reports a night on average). Event operations Sanitation Women safety Traffic Streetlights Approve",
+   "because": "Because Counted from Indore Startup Night (68 reports) and 3 similar large event nights at BCC in the simulated history, which add 1 marshal on BCC Parking Road for traffic from 19:00 (3.7 reports a night on average).",
+   "yours": false,
+   "approve": true
+  }
+ ],
+ "spend_after": {
+  "anthropic": 1.3774,
+  "elevenlabs": 0.2906
+ },
+ "finished": "2026-11-29T13:57:02.192Z"
+}

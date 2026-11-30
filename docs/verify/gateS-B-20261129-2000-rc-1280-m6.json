@@ -1,0 +1,153 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-mk6s05",
+ "size": "1280x800",
+ "label": "rc-1280",
+ "phase": "m6",
+ "started": "2026-11-29T14:25:02.855Z",
+ "checks": [
+  {
+   "line": "S6m",
+   "id": "1280: \"Do it all for me\" ran to the end on sample data",
+   "status": "pass",
+   "detail": "23 s; stages {\"report\":2.6,\"watch\":11.6,\"closed\":18.5,\"decided\":21.4}"
+  },
+  {
+   "line": "S6m",
+   "id": "1280: bottom row, nothing is cut: no element runs past its card, no chart label is cut",
+   "status": "pass",
+   "detail": "panel 615px, columns 614.875px; cards [{\"w\":615,\"scrollW\":615,\"clientW\":615,\"over\":0,\"worst\":\"\"},{\"w\":615,\"scrollW\":615,\"clientW\":615,\"over\":0,\"worst\":\"\"},{\"w\":615,\"scrollW\":615,\"clientW\":615,\"over\":0,\"worst\":\"\"}]; chart svgs [{\"w\":271,\"right\":916,\"cardRight\":1215},{\"w\":271,\"right\":1198,\"cardRight\":1215}]; cut chart labels []"
+  },
+  {
+   "line": "S6m",
+   "id": "1280: bottom row, nothing overlaps",
+   "status": "pass",
+   "detail": "0 overlapping text pairs among 3 cards"
+  },
+  {
+   "line": "S6m",
+   "id": "1280: bottom row is readable (learned label 403px wide, \"SLOW\" 48x17)",
+   "status": "pass",
+   "detail": "{\"labelW\":403,\"labelH\":20,\"slow\":{\"w\":48,\"h\":17,\"text\":\"slow\"},\"cards\":\"0 cards wider than their box\"}"
+  },
+  {
+   "line": "S6m",
+   "id": "1280: no sideways scroll on the page",
+   "status": "pass",
+   "detail": "false"
+  },
+  {
+   "line": "S6m",
+   "id": "1280: no paid or server write call during the whole run",
+   "status": "pass",
+   "detail": "0 /api requests, POSTs []"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "do_it_all_mock_s": 23,
+  "stages": {
+   "report": 2.6,
+   "watch": 11.6,
+   "closed": 18.5,
+   "decided": 21.4
+  }
+ },
+ "shots": [
+  "out/verify-img/gateS-B/rc-1280-m6-m6-bottom-row-view.jpg",
+  "out/verify-img/gateS-B/rc-1280-m6-m6-bottom-row-clip.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.6866,
+  "elevenlabs": 0.4003
+ },
+ "layout": {
+  "vw": 1280,
+  "panelW": 615,
+  "cols": "614.875px",
+  "kids": [
+   {
+    "x": 614,
+    "y": -36,
+    "w": 615,
+    "h": 239,
+    "right": 1229,
+    "bottom": 203,
+    "cls": "s-learned",
+    "scrollW": 615,
+    "clientW": 615,
+    "maxOverflowPx": 0,
+    "worst": ""
+   },
+   {
+    "x": 614,
+    "y": 217,
+    "w": 615,
+    "h": 219,
+    "right": 1229,
+    "bottom": 436,
+    "cls": "md-ttf",
+    "scrollW": 615,
+    "clientW": 615,
+    "maxOverflowPx": 0,
+    "worst": ""
+   },
+   {
+    "x": 614,
+    "y": 450,
+    "w": 615,
+    "h": 386,
+    "right": 1229,
+    "bottom": 837,
+    "cls": "md-backtest",
+    "scrollW": 615,
+    "clientW": 615,
+    "maxOverflowPx": 0,
+    "worst": ""
+   }
+  ],
+  "overlaps": [],
+  "labelW": 403,
+  "labelH": 20,
+  "slow": {
+   "w": 48,
+   "h": 17,
+   "text": "slow"
+  },
+  "svgs": [
+   {
+    "w": 271,
+    "right": 916,
+    "cardRight": 1215
+   },
+   {
+    "w": 271,
+    "right": 1198,
+    "cardRight": 1215
+   }
+  ],
+  "chartTextCut": [],
+  "cards": [
+   {
+    "over": false
+   },
+   {
+    "over": false
+   },
+   {
+    "over": false
+   }
+  ],
+  "pageOverflow": false
+ },
+ "spend_after": {
+  "anthropic": 1.6866,
+  "elevenlabs": 0.4003
+ },
+ "finished": "2026-11-29T14:25:36.346Z"
+}

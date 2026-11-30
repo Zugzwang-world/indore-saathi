@@ -3,6 +3,12 @@
 //
 //   transcribe (audio) → heard → understand → scrub → place → merge → store → pin → reply → voice → audio → done
 //
+// B8 (contract/README.md, Story, "POST /api/turn additions"): a place hint from the story (`placeHint`, a places.json
+// id) wins the place step unless the text names a listed place more than 500 m away; a live photo is stamped with the
+// server's receive time and checked by Claude after the pin event (never delaying the pin or the reply), which emits
+// `photo`; a pin is verified by a matching photo or by 2 distinct reporters; the Sanitation proposal follows.
+// A photo with no words joins the user's latest report (within 10 minutes) or waits as `pending_photo:<user>`.
+//
 // Every step pushes a TraceStep and emits it as it finishes. Time to pin is request arrival to the pin event; time to
 // first audio is request arrival to the audio event. Paid calls go through the spend ledger; at a cap the turn runs
 // without them (rules sorter, no voice, the notice) and emits a `cap` event.
@@ -10,8 +16,10 @@ import { waitUntil } from '@vercel/functions'
 import type {
   Channel,
   ChatMessage,
+  CityEvent,
   Kind,
   Lang,
+  PhotoCheck,
   Pin,
   Report,
   Signal,
@@ -19,16 +27,21 @@ import type {
   TurnEvent,
   Urgency,
 } from '../../shared/types.js'
+import { photoIsPublic } from '../../shared/types.js'
 import { CLAUDE_MODEL, ClaudeStepError, firstSentenceOf, reply as claudeReply, replyVariants, SELF_CORRECTION_ERROR, understand, type EarlyUnderstanding, type ReplyFacts, type ReplyVariants, type Understanding } from '../claude.js'
-import { PLACES, VOICE } from '../content.js'
+import { PLACE_BY_ID, PLACES, VOICE } from '../content.js'
 import { ElevenCapError, STT_MODEL, stt, tts } from '../eleven.js'
-import { findMerge, haversineM, joinPin, toPublic } from '../merge.js'
+import { addReporter, findMerge, haversineM, joinPin, markVerified, peopleOf, reporterKey, toPublic, type StoredPin } from '../merge.js'
 import { fromList, geocode, matchList, type Placed } from '../places.js'
-import { casModify, deleteKeys, getMany, listPrefix, upsertMany } from '../sharedState.js'
+import { casModify, deleteKeys, getMany, getState, listPrefix, upsertMany } from '../sharedState.js'
 import { appendThread } from '../thread.js'
 import { claudeCost, peekSpend, readSpendCached, scribeCost, SpendLedger, TOUR_TURNS_PER_DAY, ttsCost, ZERO_SPEND, type Provider } from '../spend.js'
-import { askPinText, call112Action, capNotice, emergencyReply, guessLang, plainSummary, rulesSort, scrub, templateReply, TOUR_LIMIT_NOTICE, UNCLEAR_REPLY, unclearTranscript } from '../text.js'
+import { askPinText, call112Action, capNotice, emergencyReply, guessLang, photoJoinedLine, photoWaitLine, plainSummary, rulesSort, scrub, templateReply, TOUR_LIMIT_NOTICE, UNCLEAR_REPLY, unclearTranscript } from '../text.js'
 import { routeArrival } from '../ops/arrive.js'
+import { proposeForVerified } from '../ops/sanitation.js'
+import { checkCitizenPhoto } from '../report/check.js'
+import { buildParams } from '../report/params.js'
+import { ownerHello } from '../report/chat.js'
 import { EMERGENCY_SIGNALS, routePin, signalsFromText, unionSignals, urgencyWith } from '../ops/route.js'
 import { errText, istDate, newId } from '../util.js'
 
@@ -40,8 +53,14 @@ export interface TurnInput {
   audio?: { bytes: Blob; mime: string }
   lat?: number
   lon?: number
-  /** A citizen's photo as a data URL (officials only, stored as `photo:<report id>`). */
+  /** A citizen's photo as a data URL (officials only, stored as `photo:<report id>`; B8: public on the issue page only
+   *  by photoIsPublic). */
   photo?: string
+  /** B8: the server's receive time of the photo ("taken live, hh:mm"), and the labelled sample stand-in. */
+  photoAt?: string
+  photoSample?: boolean
+  /** B8: a places.json id handed from the story or the 3D mission. */
+  placeHint?: string
   /** Speak the reply (the turn was audio, or the client asked for voice=1). */
   voice: boolean
   /** performance.now() at the request's arrival; defaults to the call time. */
@@ -61,6 +80,9 @@ interface Pending {
   summary_en: string
   summary_hi: string
   has_photo: boolean
+  /** B8: the photo's receive time and the sample label, kept until the report is placed. */
+  photo_at?: string
+  photo_sample?: boolean
   channel: Channel
   trace: TraceStep[]
   /** B7: the understand step's signals plus the keyword rules'. */
@@ -71,6 +93,15 @@ const NEAR_PLACE_M = 400
 // How long a placed report's reply waits for the variants written ahead before a fresh reply starts to race them.
 const VARIANTS_WAIT_MS = 500
 const LOCATION_ONLY = /^(shared my location|my location|location)\.?$/i
+/** B8: a photo sent alone joins the latest report this long after it; a waiting photo waits this long. */
+const PHOTO_JOIN_MS = 10 * 60_000
+/** B8: the story's place hint wins unless the text names a listed place further than this from it. */
+const HINT_KEEP_M = 500
+
+/** B8: a photo waiting for its report (`pending_photo:<user>`). */
+interface PendingPhoto { data_url: string; at: string; sample: boolean }
+/** B8: the user's latest placed report in the room (`latest:<user>`), for a photo sent alone. */
+interface LatestRef { report_id: string; pin_id: string; at: string }
 
 export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
   const t0 = input.t0 ?? performance.now()
@@ -82,6 +113,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
   const now = new Date().toISOString()
   const hasPin = Number.isFinite(input.lat) && Number.isFinite(input.lon)
   const wantVoice = input.voice || !!input.audio
+  // B8: the story's place hint, when it names a listed place.
+  const hint = input.placeHint ? PLACE_BY_ID.get(input.placeHint) : undefined
   const step = (s: TraceStep) => {
     trace.push(s)
     emit({ type: 'step', step: s })
@@ -99,8 +132,15 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
   const capped = new Set<Provider>()
 
   // Per-user state and the turn count load while speech-to-text runs; pins load while Claude understands.
-  const userP = getMany(room, [`pending:${user}`, `turns:${day}`])
+  const userP = getMany(room, [`pending:${user}`, `turns:${day}`, `pending_photo:${user}`])
   userP.catch(() => {})
+  // B9: the room's events, for the parameter card's day type (read once, beside the pins; never delays the pin).
+  let eventsP: Promise<Pick<CityEvent, 'starts_at'>[]> | null = null
+  const roomEvents = () =>
+    (eventsP ??= listPrefix(room, 'event:').then(
+      (rows) => rows.map((r) => r.value as CityEvent),
+      () => [],
+    ))
   // Spend: a warm instance checks its last read (no round trip); a cold one starts the read now and lets
   // speech-to-text run alongside it, then checks before anything else is paid for (at most one transcription over a cap).
   const known = peekSpend(day)
@@ -129,10 +169,17 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     }
     const turns = Number(userState?.get(`turns:${day}`) ?? 0) || 0
     const rows = [...extraRows, { room, key: `turns:${day}`, value: turns + 1 }]
-    if (finalReport) rows.push({ room, key: `report:${finalReport.id}`, value: { ...finalReport, trace, timings } })
+    if (finalReport) {
+      rows.push({ room, key: `report:${finalReport.id}`, value: { ...finalReport, trace, timings } })
+      // B8: where a photo sent alone in the next 10 minutes goes.
+      rows.push({ room, key: `latest:${user}`, value: { report_id: finalReport.id, pin_id: finalReport.pin_id, at: new Date().toISOString() } satisfies LatestRef })
+    }
     // The thread is appended by compare-and-set on the latest version, never rewritten from what this turn read at its
     // start, so an official's notice written meanwhile stays.
-    const threadWrite = appendThread(room, user, threadAdd).catch((e) => console.error(`[turn] thread: ${errText(e)}`))
+    const stamp = new Date().toISOString()
+    const threadWrite = appendThread(room, user, threadAdd).catch((e) =>
+      console.error(`[turn] thread: ${errText(e)}`),
+    )
     // The Hindi summary arrives after the pin was stored: set only that field on the latest pin, by compare-and-set,
     // and only if the pin still has none (a report that joined meanwhile is never overwritten).
     const hindiWrite = (async () => {
@@ -148,6 +195,17 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       ledger.flush().catch((e) => console.error(`[turn] spend write: ${errText(e)}`)),
     ])
     emit({ type: 'done', report_id: reportId, trace, timings: { ...timings, total_ms: timings.total_ms } })
+  }
+
+  /** B9: the parameter card (contract/README.md, B9): emitted after `pin`, and again after `photo` with photo_verified
+   *  set. The understand step is read from the report's trace (this turn's, when the report carries none yet). */
+  const emitParams = async (rep: Report, pin: StoredPin) => {
+    try {
+      const events = await Promise.race([roomEvents(), new Promise<[]>((r) => setTimeout(() => r([]), 400))])
+      emit({ type: 'params', params: buildParams(rep.trace?.length ? rep : { ...rep, trace }, pin, events) })
+    } catch (e) {
+      console.error(`[turn] params: ${errText(e)}`)
+    }
   }
 
   const saathiMsg = (text: string, lang: Lang, kind: ChatMessage['kind'], pin_id?: string): ChatMessage => {
@@ -229,6 +287,11 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         threadAdd.push(msg)
         return await finish()
       }
+    }
+
+    // ---- B8: a photo with no words joins the latest report, or waits for the next one ----
+    if (input.photo && !(input.text ?? '').trim() && !(input.audio && input.audio.bytes.size > 0) && !hasPin) {
+      return await photoOnly()
     }
 
     // ---- 1. transcribe (audio only) → heard ----
@@ -318,12 +381,16 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       emit({ type: 'reply', message: msg })
       threadAdd.push(msg)
       await speak(msg)
-      return await finish()
+      // B8: a photo sent with only a location (no waiting report) waits for the next report, like a photo sent alone.
+      const keep: PendingPhoto | null = input.photo ? { data_url: input.photo, at: input.photoAt ?? now, sample: !!input.photoSample } : null
+      if (keep) step({ step: 'store', ms: 0, ok: true, detail: { pending_photo: true, sample: keep.sample } })
+      return await finish(keep ? [{ room, key: `pending_photo:${user}`, value: keep }] : [])
     }
 
     // ---- 2. understand (Claude, medium effort), or the rules sorter at a cap ----
     pinsP = listPrefix(room, 'pin:')
     pinsP.catch(() => {})
+    void roomEvents()
     // B7: the keyword rules' signals (agents.json signal_words), added to whatever the understand step finds.
     const codeSignals = signalsFromText(text)
     // Words of a medical emergency or a fire: the reply will be the fixed "call 112 now" text, so no reply is written ahead.
@@ -457,8 +524,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
      *  uses this reply only when its own facts come out the same. */
     function startEarlyReply(e: EarlyUnderstanding) {
       if (!e.is_report || !e.publishable || capMode() || e.kind === 'emergency') return
-      const lm = matchList(e.place_words, text)
-      const placed = lm ? fromList(lm.place, newReportId, lm.how) : hasPin ? fromPin(input.lat!, input.lon!) : null
+      const placed = listPlace(e.place_words, text, newReportId) ?? (hasPin ? fromPin(input.lat!, input.lon!) : null)
       if (!placed) return
       early = (async () => {
         const pins = ((await pinsOrEmpty()) ?? []).map((r) => r.value as Pin)
@@ -469,7 +535,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           outcome: m ? 'merged' : 'new_pin',
           kind: e.kind,
           place_name: placed.place_name,
-          count: m ? m.pin.count + 1 : 1,
+          // B8: the people after this report (distinct reporters), as the card shows them.
+          count: m ? peopleOf(addReporter(m.pin as StoredPin, reporterKey(user, newReportId), now)) : 1,
           urgency: urgencyWith(e.kind, unionSignals(e.signals, codeSignals), e.urgency),
           ...secondIssue(e),
         }
@@ -515,7 +582,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
      *  the variants are not in after a short wait, a reply written now from the facts races them and the first line
      *  wins; when they come back empty or do not fit, the fresh reply is used. */
     async function replyFor(facts: ReplyFacts, lang: Lang, pin_id: string): Promise<ReplyOut> {
-      if (!variantsP || facts.after_location || facts.second_issue || (facts.outcome !== 'new_pin' && facts.outcome !== 'merged')) return makeReply(facts, lang, pin_id)
+      if (!variantsP || facts.after_location || facts.second_issue || (facts.outcome !== 'new_pin' && facts.outcome !== 'merged') || sameReporter(facts)) return makeReply(facts, lang, pin_id)
       const fromVariants: Promise<ReplyOut | null> = variantsP.then((v) => {
         if (!v) return null
         const line = facts.outcome === 'merged' ? (v.merged.includes('{count}') && facts.count ? v.merged.replaceAll('{count}', String(facts.count)) : '') : v.new_pin
@@ -543,6 +610,11 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       const template = () =>
         templateReply(lang, { outcome: facts.outcome, place: facts.place_name, count: facts.count, reason: facts.reason, second: facts.second_issue?.words })
       const voice: { p: Promise<VoiceOut> | null } = { p: null }
+      // B8: the same person adding to their own pin gets the plain line (no AI): "N people" would not be true.
+      if (sameReporter(facts) && !ledger.blocked('anthropic', 0)) {
+        const line = template()
+        return { msg: msgOf(line), voice: startVoice(firstSentenceOf(line)), step: { step: 'reply', ms: 0, ok: true, detail: { template: true, reason: 'same reporter' } } }
+      }
       if (ledger.blocked('anthropic', 0.01)) {
         capped.add('anthropic')
         return { msg: msgOf(template()), voice: null, step: { step: 'reply', model: CLAUDE_MODEL, effort: 'low', ms: 0, ok: false, detail: { reason: 'cap', template: true } } }
@@ -591,10 +663,10 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       {
         const t = performance.now()
         let detail: TraceStep['detail'] = {}
-        const lm = matchList(placeWords, placeText) ?? (pd ? matchList(pd.place_words, pd.text) : null)
-        if (lm) placed = fromList(lm.place, id, lm.how)
-        else if (hasPin) placed = fromPin(input.lat!, input.lon!)
-        else if (!capMode() && uu?.geocode_query) {
+        // Our list (with the story's place hint, B8), then the shared pin, then the geocoder.
+        placed = listPlace(placeWords, placeText, id, pd ? matchList(pd.place_words, pd.text) : null)
+        if (!placed && hasPin) placed = fromPin(input.lat!, input.lon!)
+        if (!placed && !hasPin && !capMode() && uu?.geocode_query) {
           try {
             const g = await geocode(uu.geocode_query)
             if (g.hit) placed = { source: 'geocoder', lat: g.hit.lat, lon: g.hit.lon, place_name: g.hit.name, area: g.hit.area, how: g.cached ? 'cache' : 'live' }
@@ -607,12 +679,21 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           step: 'place',
           ms: Math.round(performance.now() - t),
           ok: !!placed,
-          detail: placed ? { place: placed.place_name, source: placed.source, how: placed.how ?? null } : { asked_for_pin: true, ...detail },
+          detail: placed
+            ? { place: placed.place_name, source: placed.source, how: placed.how ?? null, ...(hint ? { hint: hint.id, hint_used: placed.how === 'hint' } : {}) }
+            : { asked_for_pin: true, ...detail },
         })
       }
 
-      const hasPhoto = !!input.photo || !!pd?.has_photo
-      const photoRows = input.photo ? [{ room, key: `photo:${id}`, value: { data_url: input.photo, at: now } }] : []
+      // B8: this turn's photo, else a photo that waited for this report (within 10 minutes), else the waiting report's.
+      const userNow = await userP.catch(() => new Map<string, unknown>())
+      const waitingPhoto = freshPhoto(userNow.get(`pending_photo:${user}`))
+      const photoIn: PendingPhoto | null = input.photo ? { data_url: input.photo, at: input.photoAt ?? now, sample: !!input.photoSample } : waitingPhoto
+      if (!input.photo && waitingPhoto) background.push(deleteKeys(room, [`pending_photo:${user}`]).catch(() => {}))
+      const hasPhoto = !!photoIn || !!pd?.has_photo
+      const photoAt = photoIn?.at ?? pd?.photo_at
+      const photoSample = photoIn ? photoIn.sample : !!pd?.photo_sample
+      const photoRows = photoIn ? [{ room, key: `photo:${id}`, value: { data_url: photoIn.data_url, at: photoIn.at } }] : []
 
       if (!placed) {
         // ---- ask for a pin; the report waits as pending:<user> ----
@@ -636,6 +717,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
           summary_en: pd?.summary_en ?? uu!.summary_en,
           summary_hi: pd?.summary_hi ?? ((hindiSummary ? await hindiSummary : '') || uu!.summary_hi),
           has_photo: hasPhoto,
+          ...(photoAt ? { photo_at: photoAt } : {}),
+          ...(photoSample ? { photo_sample: true } : {}),
           channel: input.channel,
           trace: [...(pd?.trace ?? []), ...trace],
           ...(signals.length ? { signals } : {}),
@@ -665,8 +748,9 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         })
         return found
       })()
-      const makeNewPin = (): Pin => {
-        const p: Pin = {
+      const myKey = reporterKey(user, id)
+      const makeNewPin = (): StoredPin => {
+        const p: StoredPin = {
           id: newPinId,
           room,
           kind,
@@ -687,7 +771,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         if (placed.area) p.area = placed.area
         if (placed.place_id) p.place_id = placed.place_id
         if (signals.length) p.signals = signals
-        return p
+        // B8: the first reporter (2 distinct reporters verify a pin).
+        return addReporter(p, myKey, at, id)
       }
 
       const report: Report = {
@@ -710,27 +795,37 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         trace: [],
         timings: {},
       }
+      if (photoAt) report.photo_at = photoAt
+      if (photoSample) report.photo_sample = true
+      if (hint) report.place_hint = hint.id
       if (placed.place_id) report.place_id = placed.place_id
       if (signals.length) report.signals = signals
       finalReport = report
 
       // ---- 6. store: the pin by compare-and-set (simultaneous reports all count), the report beside it ----
-      let pin: Pin
+      let pin: StoredPin
       let merged = !!m
+      // B8: the pin as it was before this report joined (null for a new pin), for the proposal.
+      let joinBefore: StoredPin | null = null
       {
         const t = performance.now()
         const reportRow = () => ({ room, key: `report:${id}`, value: { ...report, trace: [...(pd?.trace ?? []), ...trace], timings } })
         try {
-          const pinWrite = (async (): Promise<Pin> => {
+          const pinWrite = (async (): Promise<StoredPin> => {
             if (m) {
               const listed = pinRows.find((r) => (r.value as Pin).id === m.pin.id)
-              const joined = await casModify<Pin>(
+              const joined = await casModify<StoredPin>(
                 room,
                 `pin:${m.pin.id}`,
-                (cur) => (cur.status === 'open' || cur.status === 'assigned' ? withPinSignals(joinPin(cur, { id, at, simulated: false }), signals) : null),
+                (cur) => {
+                  if (cur.status !== 'open' && cur.status !== 'assigned') return null
+                  joinBefore = cur
+                  return addReporter(withPinSignals(joinPin(cur, { id, at, simulated: false }), signals), myKey, at, id)
+                },
                 listed,
               )
               if (joined) return joined
+              joinBefore = null
               merged = false // the pin was closed meanwhile: this report starts a new one
             }
             const fresh = makeNewPin()
@@ -781,7 +876,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         ...(pd ? { after_location: true } : {}),
         kind,
         place_name: placed.place_name,
-        count: pin.count,
+        count: peopleOf(pin as StoredPin),
         urgency: report.urgency,
         ...(uu ? secondIssue(uu) : {}),
       }
@@ -795,6 +890,26 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       // ---- pin event (not for an emergency: officials-only, so the citizen's own map never draws it) ----
       timings.to_pin_ms = since()
       if (!emergency) emit({ type: 'pin', pin: toPublic(pin), merged, report_id: id, ms: timings.to_pin_ms })
+      if (!emergency) background.push(emitParams({ ...report, trace: [...(pd?.trace ?? []), ...trace] }, pin))
+
+      // ---- B8: after the pin (never delaying it or the reply): the proposal this join earned, and the
+      // citizen photo check with what follows it. Emergencies skip both: they are never delayed or gated. ----
+      if (!emergency) {
+        const pinNow = pin
+        const before = joinBefore as StoredPin | null
+        const photoData = photoIn ? Promise.resolve(photoIn.data_url) : pd?.has_photo ? photoOf(id) : Promise.resolve(null)
+        const post = Promise.all([
+          afterChange(before, pinNow, 'join'),
+          photoData.then((dataUrl) =>
+            dataUrl
+              ? checkAndApply(report, pinNow, dataUrl, { at: photoAt ?? now, sample: photoSample }, (c) => {
+                  report.photo_check = c
+                })
+              : undefined,
+          ),
+        ]).catch((e) => console.error(`[turn] after the pin: ${errText(e)}`))
+        background.push(post)
+      }
 
       // ---- B7: an emergency's reply is the fixed "call 112 now" text with tap-to-call, never AI, at once ----
       if (emergency) {
@@ -816,6 +931,115 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       }
       if (capMode()) threadAdd.push(emitCap(true, lang, pin.id))
       return await finish()
+    }
+
+    /** B8: our list, with the story's place hint: the hint wins unless the text names a listed place more than 500 m
+     *  from it (then the text wins). */
+    function listPlace(words: string[], full: string, id: string, alt?: { place: (typeof PLACES)[number]; how: string } | null): Placed | null {
+      const lm = matchList(words, full) ?? alt ?? null
+      if (hint && (!lm || haversineM(lm.place.lat, lm.place.lon, hint.lat, hint.lon) <= HINT_KEEP_M)) return fromList(hint, id, 'hint')
+      return lm ? fromList(lm.place, id, lm.how) : null
+    }
+
+    /** B8: a photo sent with no words. It joins the user's latest report in the room within 10 minutes (stored as that
+     *  report's photo, then checked); with none, it waits as `pending_photo:<user>` for the next report. */
+    async function photoOnly() {
+      const t = performance.now()
+      const photo: PendingPhoto = { data_url: input.photo!, at: input.photoAt ?? now, sample: !!input.photoSample }
+      threadAdd.push({ id: newId('m'), at: now, from: 'citizen', text: photo.sample ? 'Sent the sample photo' : 'Sent a photo' })
+      let rep: Report | undefined
+      let pinRow: StoredPin | undefined
+      try {
+        const ref = (await getState(room, `latest:${user}`)) as LatestRef | undefined
+        if (ref && Date.now() - Date.parse(ref.at) <= PHOTO_JOIN_MS) {
+          const got = await getMany(room, [`report:${ref.report_id}`, `pin:${ref.pin_id}`])
+          rep = got.get(`report:${ref.report_id}`) as Report | undefined
+          pinRow = got.get(`pin:${ref.pin_id}`) as StoredPin | undefined
+        }
+      } catch (e) {
+        console.error(`[turn] latest report: ${errText(e)}`)
+      }
+      const lang: Lang = rep?.lang ?? 'en'
+      if (!rep || !pinRow) {
+        step({ step: 'store', ms: Math.round(performance.now() - t), ok: true, detail: { pending_photo: true, sample: photo.sample } })
+        const msg = saathiMsg(photoWaitLine(lang), lang, 'reply')
+        emit({ type: 'reply', message: msg })
+        threadAdd.push(msg)
+        await speak(msg)
+        return await finish([{ room, key: `pending_photo:${user}`, value: photo }])
+      }
+      const r0 = rep
+      const p0 = pinRow
+      reportId = r0.id
+      try {
+        await Promise.all([
+          upsertMany([{ room, key: `photo:${r0.id}`, value: { data_url: photo.data_url, at: photo.at } }]),
+          casModify<Report>(room, `report:${r0.id}`, (cur) => ({ ...cur, has_photo: true, photo_at: photo.at, ...(photo.sample ? { photo_sample: true } : {}) })),
+        ])
+        step({ step: 'store', ms: Math.round(performance.now() - t), ok: true, detail: { photo_joined: r0.id, pin: p0.id, sample: photo.sample } })
+      } catch (e) {
+        step({ step: 'store', ms: Math.round(performance.now() - t), ok: false, detail: { error: errText(e).slice(0, 120) } })
+        emit({ type: 'error', message: 'Could not save the photo. Please try again.' })
+        return await finish()
+      }
+      const msg = saathiMsg(photoJoinedLine(lang, p0.place_name), lang, 'reply', p0.id)
+      emit({ type: 'reply', message: msg })
+      threadAdd.push(msg)
+      const voice = speak(msg)
+      // An emergency's photo goes to officials only, unchecked: emergencies are never gated.
+      if (r0.kind !== 'emergency' && p0.status !== 'closed') {
+        await checkAndApply(r0, p0, photo.data_url, { at: photo.at, sample: photo.sample }, async (c) => {
+          await casModify<Report>(room, `report:${r0.id}`, (cur) => ({ ...cur, photo_check: c })).catch((e) => console.error(`[turn] photo check write: ${errText(e)}`))
+        })
+      }
+      await voice
+      return await finish()
+    }
+
+    /** B8: the citizen photo check and what follows it: the pin's verified state and public photo count (by
+     *  compare-and-set), the `photo` event and the Sanitation proposal. Never throws. */
+    async function checkAndApply(rep: Report, pin: StoredPin, dataUrl: string, photo: { at: string; sample: boolean }, onCheck: (c: PhotoCheck) => unknown) {
+      try {
+        const r = await checkCitizenPhoto({ kind: rep.kind, place_name: pin.place_name, summary: pin.summary }, dataUrl, ledger)
+        step(r.step)
+        await onCheck(r.check)
+        const pub = photoIsPublic(r.check)
+        const matched = r.check.matches === 'yes'
+        let before: StoredPin = pin
+        let after: StoredPin = pin
+        try {
+          const w = await casModify<StoredPin>(room, `pin:${pin.id}`, (cur) => {
+            before = cur
+            if (!pub && !matched) return null
+            let next: StoredPin = pub ? { ...cur, public_photos: (cur.public_photos ?? 0) + 1 } : { ...cur }
+            if (matched) next = markVerified(next, 'photo', r.check.at)
+            return next
+          })
+          after = w ?? before
+        } catch (e) {
+          console.error(`[turn] photo verify: ${errText(e)}`)
+        }
+        emit({ type: 'photo', report_id: rep.id, pin: toPublic(after), at: photo.at, check: r.check, public: pub, sample: photo.sample })
+        await emitParams({ ...rep, photo_check: r.check }, after)
+        await afterChange(before, after, 'photo')
+      } catch (e) {
+        console.error(`[turn] photo check: ${errText(e)}`)
+      }
+    }
+
+    /** The Sanitation proposal when a garbage pin just became verified (B9: no points). Never throws. */
+    async function afterChange(before: StoredPin | null, after: StoredPin, _cause: 'join' | 'photo') {
+      try {
+        if (after.verified && !before?.verified) await Promise.all([proposeForVerified(room, after), ownerHello(room, after)])
+      } catch (e) {
+        console.error(`[turn] proposal: ${errText(e)}`)
+      }
+    }
+
+    /** The photo stored for a report (a waiting report's, sent with its first turn). */
+    async function photoOf(reportId: string): Promise<string | null> {
+      const v = (await getState(room, `photo:${reportId}`).catch(() => undefined)) as { data_url?: string } | undefined
+      return typeof v?.data_url === 'string' ? v.data_url : null
     }
 
     async function pinsOrEmpty() {
@@ -921,6 +1145,9 @@ function withPinSignals(pin: Pin, signals: Signal[]): Pin {
   return all.length ? { ...pin, signals: all } : pin
 }
 
+/** B8: a merge where the pin still has one person (the same device again). */
+const sameReporter = (f: ReplyFacts): boolean => f.outcome === 'merged' && (f.count ?? 0) < 2
+
 function sameFacts(a: ReplyFacts, b: ReplyFacts): boolean {
   return (
     a.outcome === b.outcome &&
@@ -937,4 +1164,11 @@ function sameFacts(a: ReplyFacts, b: ReplyFacts): boolean {
 function secondIssue(e: Pick<Understanding, 'second_issue_kind' | 'second_issue_words'>): { second_issue?: { kind: Kind; words: string } } {
   if (!e.second_issue_kind || e.second_issue_kind === 'none') return {}
   return { second_issue: { kind: e.second_issue_kind, words: (e.second_issue_words || e.second_issue_kind).trim() } }
+}
+
+/** B8: a waiting photo, when it is still within its 10 minutes. */
+function freshPhoto(v: unknown): PendingPhoto | null {
+  const p = v as PendingPhoto | undefined
+  if (!p || typeof p.data_url !== 'string' || !p.at) return null
+  return Date.now() - Date.parse(p.at) <= PHOTO_JOIN_MS ? p : null
 }

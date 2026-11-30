@@ -1,0 +1,199 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb0000",
+ "size": "1440x900",
+ "label": "s1",
+ "phase": "s1",
+ "started": "2026-11-29T13:42:45.251Z",
+ "checks": [
+  {
+   "line": "S1",
+   "id": "1440: everything visible within 2 s",
+   "status": "pass",
+   "detail": "{\"h1\":770,\"oneline\":773,\"versus\":774,\"facts\":774,\"rail\":774} (all at 774 ms from navigation commit, through the OIDC route)"
+  },
+  {
+   "line": "S1",
+   "id": "1440: the one line",
+   "status": "pass",
+   "detail": "headline \"Indore’s living map\"; sentence \"Explore the city, report in your own voice, and a city that learns to fix things before you complain.\""
+  },
+  {
+   "line": "S1",
+   "id": "1440: Today vs Saathi both lanes",
+   "status": "pass",
+   "detail": "Today the city’s helpline bot, redrawn Choose an option Complaint or suggestion Share location Type it A private chat Nobody sees the city’s picture Nothing is learned Saathi one message, in your own words Say it once Hindi, Hinglish or English, with a live photo A shared map everyone sees one pin T"
+  },
+  {
+   "line": "S1",
+   "id": "1440: two facts with source lines",
+   "status": "pass",
+   "detail": "Ranked India's cleanest city since 2016 Indore Municipal Corporation, Tourism page, read 29 Nov 2026 About 9.7 lakh people on Indore 311 Indore Municipal Corporation, home page counter \"311 App Subscriber\", read 29 Nov 2026"
+  },
+  {
+   "line": "S1",
+   "id": "1440: six-chapter rail",
+   "status": "pass",
+   "detail": "Chapter 1: Land | Chapter 2: Explore | Chapter 3: Report | Chapter 4: Together, after an earlier chapter | Chapter 5: The city acts, after an earlier chapter | Chapter 6: The city learns"
+  },
+  {
+   "line": "S1",
+   "id": "1440: no 3D code, model or loop at first open",
+   "status": "pass",
+   "detail": "17 requests, none of circle-*.js, three, *.glb, *.mp4; scripts: rolldown-runtime-XKyaHtl9.js, index-B-QN2akZ.js, poll-DlGaD-yr.js, StoryPage-BcQKNGQ8.js, audio-BzUkXJD1.js, fixtures-waviFuHv.js, content-Nx3215ZO.js, store-C2HL-xRu.js, story-CtodMALb.js, story-CBhvVRnD.js, stall-CqvuF-pJ.js, glyphs-txqhaASp.js, Qr-HO93CBN3.js"
+  },
+  {
+   "line": "S1",
+   "id": "1440: no sideways scroll",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "S1",
+   "id": "390: everything visible within 2 s",
+   "status": "pass",
+   "detail": "{\"h1\":693,\"oneline\":696,\"versus\":698,\"facts\":698,\"rail\":699} (all at 699 ms from navigation commit, through the OIDC route)"
+  },
+  {
+   "line": "S1",
+   "id": "390: the one line",
+   "status": "pass",
+   "detail": "headline \"Indore’s living map\"; sentence \"Explore the city, report in your own voice, and a city that learns to fix things before you complain.\""
+  },
+  {
+   "line": "S1",
+   "id": "390: Today vs Saathi both lanes",
+   "status": "pass",
+   "detail": "Today the city’s helpline bot, redrawn Choose an option Complaint or suggestion Share location Type it A private chat Nobody sees the city’s picture Nothing is learned Saathi one message, in your own words Say it once Hindi, Hinglish or English, with a live photo A shared map everyone sees one pin T"
+  },
+  {
+   "line": "S1",
+   "id": "390: two facts with source lines",
+   "status": "pass",
+   "detail": "Ranked India's cleanest city since 2016 Indore Municipal Corporation, Tourism page, read 29 Nov 2026 About 9.7 lakh people on Indore 311 Indore Municipal Corporation, home page counter \"311 App Subscriber\", read 29 Nov 2026"
+  },
+  {
+   "line": "S1",
+   "id": "390: six-chapter rail",
+   "status": "pass",
+   "detail": "Chapter 1: Land | Chapter 2: Explore | Chapter 3: Report | Chapter 4: Together, after an earlier chapter | Chapter 5: The city acts, after an earlier chapter | Chapter 6: The city learns"
+  },
+  {
+   "line": "S1",
+   "id": "390: no 3D code, model or loop at first open",
+   "status": "pass",
+   "detail": "17 requests, none of circle-*.js, three, *.glb, *.mp4; scripts: index-B-QN2akZ.js, rolldown-runtime-XKyaHtl9.js, StoryPage-BcQKNGQ8.js, poll-DlGaD-yr.js, fixtures-waviFuHv.js, audio-BzUkXJD1.js, content-Nx3215ZO.js, store-C2HL-xRu.js, stall-CqvuF-pJ.js, story-CBhvVRnD.js, glyphs-txqhaASp.js, story-CtodMALb.js"
+  },
+  {
+   "line": "S1",
+   "id": "390: no sideways scroll",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "S1",
+   "id": "390: first screen shows the one line and the start of both lanes",
+   "status": "pass",
+   "detail": "{\"h1\":{\"top\":132,\"bottom\":211},\"one\":{\"top\":221,\"bottom\":289},\"today\":{\"top\":402,\"bottom\":422},\"saathi\":{\"top\":642,\"bottom\":662},\"vh\":844}"
+  },
+  {
+   "line": "S1",
+   "id": "360: everything visible within 2 s",
+   "status": "pass",
+   "detail": "{\"h1\":746,\"oneline\":748,\"versus\":750,\"facts\":751,\"rail\":751} (all at 751 ms from navigation commit, through the OIDC route)"
+  },
+  {
+   "line": "S1",
+   "id": "360: the one line",
+   "status": "pass",
+   "detail": "headline \"Indore’s living map\"; sentence \"Explore the city, report in your own voice, and a city that learns to fix things before you complain.\""
+  },
+  {
+   "line": "S1",
+   "id": "360: Today vs Saathi both lanes",
+   "status": "pass",
+   "detail": "Today the city’s helpline bot, redrawn Choose an option Complaint or suggestion Share location Type it A private chat Nobody sees the city’s picture Nothing is learned Saathi one message, in your own words Say it once Hindi, Hinglish or English, with a live photo A shared map everyone sees one pin T"
+  },
+  {
+   "line": "S1",
+   "id": "360: two facts with source lines",
+   "status": "pass",
+   "detail": "Ranked India's cleanest city since 2016 Indore Municipal Corporation, Tourism page, read 29 Nov 2026 About 9.7 lakh people on Indore 311 Indore Municipal Corporation, home page counter \"311 App Subscriber\", read 29 Nov 2026"
+  },
+  {
+   "line": "S1",
+   "id": "360: six-chapter rail",
+   "status": "pass",
+   "detail": "Chapter 1: Land | Chapter 2: Explore | Chapter 3: Report | Chapter 4: Together, after an earlier chapter | Chapter 5: The city acts, after an earlier chapter | Chapter 6: The city learns"
+  },
+  {
+   "line": "S1",
+   "id": "360: no 3D code, model or loop at first open",
+   "status": "pass",
+   "detail": "17 requests, none of circle-*.js, three, *.glb, *.mp4; scripts: index-B-QN2akZ.js, rolldown-runtime-XKyaHtl9.js, StoryPage-BcQKNGQ8.js, poll-DlGaD-yr.js, fixtures-waviFuHv.js, store-C2HL-xRu.js, audio-BzUkXJD1.js, content-Nx3215ZO.js, story-CtodMALb.js, stall-CqvuF-pJ.js, story-CBhvVRnD.js, glyphs-txqhaASp.js"
+  },
+  {
+   "line": "S1",
+   "id": "360: no sideways scroll",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "S1",
+   "id": "/tour lands on / with the room kept",
+   "status": "pass",
+   "detail": "landed on /?room=t-sb1t04&x=1; headline \"Indore’s living map\"; setup line \"Everything here runs live, in your own sandbox room.\""
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "s1-1440-visible-ms": {
+   "h1": 770,
+   "oneline": 773,
+   "versus": 774,
+   "facts": 774,
+   "rail": 774
+  },
+  "overflow:s1-1440": "none",
+  "s1-390-visible-ms": {
+   "h1": 693,
+   "oneline": 696,
+   "versus": 698,
+   "facts": 698,
+   "rail": 699
+  },
+  "overflow:s1-390": "none",
+  "s1-360-visible-ms": {
+   "h1": 746,
+   "oneline": 748,
+   "versus": 750,
+   "facts": 751,
+   "rail": 751
+  },
+  "overflow:s1-360": "none"
+ },
+ "shots": [
+  "out/verify-img/gateS-B/s1-s1-s1-1440-first-screen.jpg",
+  "out/verify-img/gateS-B/s1-s1-s1-1440-full.jpg",
+  "out/story-shots/01-ch1-land-1440.png",
+  "out/verify-img/gateS-B/s1-s1-s1-390-first-screen.jpg",
+  "out/story-shots/02-ch1-land-390.png",
+  "out/verify-img/gateS-B/s1-s1-s1-360-first-screen.jpg",
+  "out/verify-img/gateS-B/s1-s1-s1-360-full.jpg",
+  "out/verify-img/gateS-B/s1-s1-s1-tour-redirect.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.2267,
+  "elevenlabs": 0.2249
+ },
+ "spend_after": {
+  "anthropic": 1.2267,
+  "elevenlabs": 0.2249
+ },
+ "finished": "2026-11-29T13:43:00.647Z"
+}

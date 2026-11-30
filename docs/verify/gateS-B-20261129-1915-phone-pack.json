@@ -1,0 +1,115 @@
+{
+ "url": "https://indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-sb8p07",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "pack",
+ "started": "2026-11-29T14:08:24.543Z",
+ "checks": [
+  {
+   "line": "S7",
+   "id": "390: the rail shows chapters 1, 3, 4, 5 and 6 done after the run",
+   "status": "pass",
+   "detail": "Chapter 1: Land, done | Chapter 2: Explore | Chapter 3: Report, done | Chapter 4: Together, done | Chapter 5: The city acts, done | Chapter 6: The city learns, done (chapter 2 is done only when the mission marker was reached: not in a Do it all run, which starts at chapter 3)"
+  },
+  {
+   "line": "S5",
+   "id": "390: chapter 2 shows the stall offer unlocked after the run",
+   "status": "pass",
+   "detail": "Poha पोहा ₹30 Jalebi जलेबी ₹40 Bhutte ka kees भुट्टे का कीस ₹60 Dahi bada दही बड़ा ₹50 A free hot jalebi with any plate of poha Unlocked with your Saathi points"
+  },
+  {
+   "line": "S3",
+   "id": "390: chapter 3 infographic keeps its measured times and the photo check result after the run",
+   "status": "pass",
+   "detail": "Voice or typed , done Text typed, so skipped , done Understand kind, place words 2.0 s , done Place our Indore list 1 ms , done Merge same bins nearby? 0 ms , done Pin yours, on the shared map 2.1 s , done Photo check, beside it The photo matches: verified 2.6 s to the pin 4.1 s to the spoken reply "
+  },
+  {
+   "line": "S3",
+   "id": "390: chapter 3 card reads \"Your pin is on the map … verified, photo matches\"",
+   "status": "pass",
+   "detail": "Your pin is on the map Dustbins overflowing near the food stalls close to Rajwada at Rajwada food stalls, verified, photo matches"
+  },
+  {
+   "line": "S5",
+   "id": "390: your chat sheet shows \"Fixed\" with the photo, and the points notices",
+   "status": "pass",
+   "detail": "fixed photo 1; notes [\"+10 Saathi points: aapki report verify ho gayi simulated\",\"+5 Saathi points: aapki shikayat theek ho gayi simulated\"]"
+  },
+  {
+   "line": "S4",
+   "id": "390: after the run the pin shows 4 reports, the issue page lists 4 people, a timeline all done to Fixed",
+   "status": "pass",
+   "detail": "chip \"4 reports, verified: open the issue\"; timeline [\"done:Reported 4 reports 19:33\",\"done:Confirmed A matching liv\",\"done:Assigned Sanitation 19:3\",\"done:On the way The crew is o\",\"done:Done A photo was rejecte\",\"done:Verified Photo check pas\",\"done:Fixed Verified by photo \"]"
+  },
+  {
+   "line": "S4",
+   "id": "390: points read 15, simulated",
+   "status": "pass",
+   "detail": "15 Saathi points +10 when your report is verified, +5 when it is fixed. Simulated."
+  },
+  {
+   "line": "S5",
+   "id": "390: \"Open City Ops\" opens the sheet: the chief's brief lists your pin; the plan is dispatched/done",
+   "status": "pass",
+   "detail": "City Ops Sanitation crew Story स City Ops The chief and 8 agents EN हिंदी स City Ops Sanitation Women safety Traffic Emergency Roads Water Streetlights Event operations Today Sanitation PLAN, COUNTED FROM STORED REPORTS Sanitation: 1 sweeper to Rajwada food stalls now Sanitation 3 sweepers to Rajwada food stalls now Verified and closed 3 sweepers edited by t"
+  },
+  {
+   "line": "S5",
+   "id": "390: chapter 5 done state: six steps done, \"Fixed\" card with the photo, the stall offer unlocked",
+   "status": "pass",
+   "detail": "steps done,done,done,done,done,done; In your chat Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई Simulated crew; its photos here;  offer A free hot jalebi with any plate of poha Unlocked with your Saathi points"
+  },
+  {
+   "line": "S6",
+   "id": "390: three cards (one approved), because lines, \"Updated from your issue\" after the fix",
+   "status": "pass",
+   "detail": "cards [{\"done\":false,\"because\":true},{\"done\":true,\"because\":true},{\"done\":false,\"because\":true}]; deltas [\"Chance of a garbage report at Rajwada food stalls, 21:00 to 24:00 78% → 83%\",\"Reports expected tonight 1.6 → 1.9\",\"Time to fix garbage in the Old City 12.5 h → 12.4 h\"]"
+  },
+  {
+   "line": "S6",
+   "id": "390: Under the hood shows the loop with measured numbers and simulated labels",
+   "status": "pass",
+   "detail": "Channels The story’s chat today; WhatsApp is a thin adapter on the same core, later. Assistant core Transcribe scribe_v3 Understand claude-sonnet-5-5 Photo check claude-sonnet-5-5 Spoken reply eleven_v4_turbo Scrub personal details out Plac"
+  },
+  {
+   "line": "S1",
+   "id": "390: no sideways scroll across the finished story (all chapters in their done state)",
+   "status": "pass",
+   "detail": "{\"sw\":390,\"bw\":390,\"iw\":390}"
+  },
+  {
+   "line": "S1",
+   "id": "360: no sideways scroll across the finished story (all chapters in their done state)",
+   "status": "pass",
+   "detail": "{\"sw\":360,\"bw\":360,\"iw\":360}"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/story-shots/06-ch2-phone-390.png",
+  "out/story-shots/08-ch3-report-390.png",
+  "out/story-shots/08b-ch3-chat-sheet-390.png",
+  "out/story-shots/10-ch4-together-390.png",
+  "out/story-shots/12b-ch5-cityops-sheet-390.png",
+  "out/story-shots/12-ch5-city-390.png",
+  "out/story-shots/14-ch6-learns-390.png",
+  "out/story-shots/16-ch6-hood-390.png",
+  "out/verify-img/gateS-B/phone-pack-pack-top-after-run.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.5957,
+  "elevenlabs": 0.3677
+ },
+ "spend_after": {
+  "anthropic": 1.5957,
+  "elevenlabs": 0.3677
+ },
+ "finished": "2026-11-29T14:09:04.308Z"
+}

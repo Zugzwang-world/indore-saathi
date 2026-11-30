@@ -5,6 +5,12 @@ import { DEFAULT_TEAM, TEAMS, type ActionRequest, type ActionResponse, type Pin,
 import { casModify, getMany, getRow, setState } from '../sharedState.js'
 import { notifyReporters, type Delivery } from './notices.js'
 import type { Report } from '../../shared/types.js'
+import { forOfficials, markVerified, type StoredPin } from '../merge.js'
+import { chatStatus } from '../report/chat.js'
+import { errText } from '../util.js'
+
+/** The note the crew's verified photo closes a pin with (web/server/crew/turn.ts): B8 marks the pin verified by 'crew'. */
+export const CREW_VERIFIED_NOTE = 'Verified by photo check'
 
 export const MAX_PHOTO_BYTES = 1.5 * 1024 * 1024
 const DATA_URL = /^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/
@@ -76,7 +82,9 @@ export async function runAction(req: ActionRequest): Promise<ActionOutcome> {
       key,
       (cur) => {
         if (cur.status === 'closed') return null
-        const next: Pin = { ...cur, status: 'closed', closed_at: now, has_close_photo: true }
+        let next: Pin = { ...cur, status: 'closed', closed_at: now, has_close_photo: true }
+        // B8: the crew's verified photo is the third way a pin becomes verified.
+        if (req.note === CREW_VERIFIED_NOTE) next = markVerified(next, 'crew', now)
         if (req.note) next.close_note = req.note
         else delete next.close_note
         return next
@@ -91,6 +99,10 @@ export async function runAction(req: ActionRequest): Promise<ActionOutcome> {
   const reportRows = await getMany(room, updated.report_ids.map((id) => `report:${id}`))
   const reports = [...reportRows.values()] as Report[]
   const delivery = await notifyReporters(room, updated, reports, notice)
+  // B8: the status update in the issue's chat (which locks once the pin is closed).
+  if (updated.kind !== 'emergency') {
+    await chatStatus(room, updated.id, notice.action === 'assign' ? `Assigned to ${notice.team}.` : `Fixed${req.note ? `: ${req.note}` : ''}.`)
+  }
   const { step, ...summary } = delivery
-  return { ok: true, body: { pin: updated, notified: delivery.notified, delivery: summary, trace: [step] } }
+  return { ok: true, body: { pin: forOfficials(updated), notified: delivery.notified, delivery: summary, trace: [step] } }
 }
