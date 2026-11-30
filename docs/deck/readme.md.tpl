@@ -17,7 +17,7 @@ are not in the output. Run-it steps marked "to be confirmed" in docs/b10/lanes/d
 - **The problem.** Cities are putting complaint bots on WhatsApp (Indore's city corporation announced one in July 2026), and every report goes into a private one-to-one chat. Citizens cannot see what others reported or whether it was fixed, officials get a pile of messages instead of a picture, and nothing carries over to the next event.
 - **Fit with The Rise of New India.** Our fit is a fast-growing regional hub, starting with Indore and Madhya Pradesh, in civic governance and clean urban infrastructure. Indore Saathi is built for Indore itself: a report becomes a pin on a shared map, eight department agents with their crews act on it, a photo check closes it, every reporter is told, and the city's model learns from each report and fix. A rollout plan, one ward and then the city and other Madhya Pradesh cities, is [below](#rollout-a-plan-not-built).
 - **Architecture.** One assistant core handles every turn, voice or text. Claude Sonnet 5.5 and ElevenLabs do the AI steps (hear, understand, word, speak, check a photo); plain code does everything that must be exact (scrub, place, merge, count, route, check the AI's numbers). A chief agent and eight department agents with simulated crews run the city's side, and a gradient-boosted model (LightGBM, trained in Python, run by a TypeScript evaluator) forecasts where reports will come. The web app, one Supabase table and Vercel Functions in Mumbai sit around that core (the diagram is [below](#architecture)).
-- **Working proof.** It is live and works end to end in your browser. Gate F, our walk of the whole path at 1440x900 and 390x844 with voice, passed {{GATE_F_PASS_N}} of {{GATE_F_LINES_N}} lines on the preview and on production ([details](#working-proof)). On {{BENCH_N}} labelled test notes in Hindi, English and Hinglish, {{SORT_RIGHT_N}} of {{SORT_N}} reports were sorted into the right kind, the pin appeared a median {{TIME_TO_PIN_MEDIAN_S}} s after the note arrived and the spoken reply a median {{TIME_TO_FIRST_AUDIO_MEDIAN_S}} s, at {{COST_PER_REPORT_USD}} USD a report; the learning model, trained and validated on simulated history, puts {{MODEL_DAY90_HITS_N}} of {{MODEL_DAY90_HITS_M}} real hotspots in its top {{MODEL_TOP_K}} at day 90 against the best baseline's {{MODEL_DAY90_BASELINE_HITS_N}} ([the learning model](#the-learning-model)).
+- **Working proof.** It is live and works end to end in your browser. Gate F, our walk of the whole path at 1440x900 and 390x844 with voice, passed {{GATE_F_PASS_N}} of {{GATE_F_LINES_N}} lines on the preview and on production ([details](#working-proof)). On {{BENCH_N}} labelled test notes in Hindi, English and Hinglish (synthetic voices, so a best case), {{SORT_RIGHT_N}} of {{SORT_N}} reports were sorted into the right kind, the pin appeared a median {{TIME_TO_PIN_MEDIAN_S}} s after the note arrived and the spoken reply a median {{TIME_TO_FIRST_AUDIO_MEDIAN_S}} s, at {{COST_PER_REPORT_USD}} USD a report; the learning model, trained and validated for real on simulated history, hits {{MODEL_DAY90_HITS_N}} of {{MODEL_DAY90_HITS_M}} top-{{MODEL_TOP_K}} hotspot cells at day 90 against the best baseline's {{MODEL_DAY90_BASELINE_HITS_N}} ([the learning model](#the-learning-model)).
 
 ![The landing: Indore Saathi, the line under it, the one-minute pitch and the QR code that opens the site on a phone](docs/readme/1-landing.jpg)
 
@@ -122,44 +122,38 @@ What the prototype lacks for this, and says so in the honest notes below: offici
 One assistant core takes a turn (a voice note or text, optionally a location pin or a photo) and does all the work. The web app is a thin client over it. Red boxes are AI, grey boxes are plain code.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph WEB["Web app: React, Vite, MapLibre, Three.js"]
+        direction LR
         STORY["The story at /<br/>six chapters"]
         PAGES["/map /chat /ops /crew /official<br/>/memory /how /explore /presenter"]
     end
     subgraph CORE["Assistant core: web/server/assistant, one turn"]
         direction LR
-        T["Transcribe<br/>ElevenLabs Scribe v3"] --> U["Understand<br/>Claude Sonnet 5.5, medium<br/>kind, place words, signals, summary"]
+        T["Transcribe<br/>ElevenLabs Scribe v3"] --> U["Understand<br/>Claude Sonnet 5.5, medium"]
         U --> C["Scrub, place, merge, count<br/>plain code"]
         C --> R["Reply, one sentence<br/>Claude Sonnet 5.5, low"]
         R --> V["Voice<br/>ElevenLabs Eleven v4 Turbo"]
     end
-    DB[("Store<br/>one Supabase table, shared_state<br/>key stays on the server")]
+    DB[("Store: one Supabase table, shared_state<br/>key on the server; the web app<br/>polls it through our own /api")]
     subgraph OPS["City Ops: web/server/ops"]
-        ROUTE["Routing by kind and signals<br/>plain code"]
-        CHIEF["The chief agent<br/>Claude Sonnet 5.5, medium or high<br/>tools count in code"]
-        AGENTS["Eight department agents<br/>fixed lines, simulated crews"]
-        PHOTO["Photo check<br/>Claude Sonnet 5.5, vision, medium"]
-        ROUTE --> AGENTS
-        CHIEF <--> AGENTS
-        AGENTS --> PHOTO
+        direction LR
+        ROUTE["Routing by kind and signals<br/>plain code"] --> AGENTS["Eight department agents<br/>fixed lines, simulated crews"]
+        CHIEF["The chief agent<br/>Claude Sonnet 5.5, tools count in code"] <--> AGENTS
+        AGENTS --> PHOTO["Photo check<br/>Claude Sonnet 5.5, vision, medium"]
     end
     subgraph LEARN["The learning model: simulated history, a real model"]
-        SIM["model/: 180 simulated days<br/>LightGBM per agent, Python"]
-        TREES["Exported trees<br/>web/content/model/*.json"]
-        EVAL["TypeScript evaluator<br/>web/server/model/gbm.ts<br/>reruns on every report and fix"]
-        SIM --> TREES --> EVAL
+        direction LR
+        SIM["model/: {{MODEL_HISTORY_DAYS}} simulated days<br/>LightGBM per agent, Python"] --> TREES["Exported trees<br/>web/content/model/"]
+        TREES --> EVAL["TypeScript evaluator<br/>web/server/model/gbm.ts<br/>reruns on every report and fix"]
     end
     DEC["Stored decisions<br/>written once by Claude Opus 5.5,<br/>numbers checked in code"]
     WEB -->|"voice, text, photo, place"| CORE
     CORE --> DB
-    DB -->|"polled through our own /api"| WEB
-    DB --> ROUTE
-    PHOTO -->|"verified: pin closes,<br/>reporters get Fixed"| DB
-    EVAL -->|"forecast, ranking, risk cards"| CHIEF
-    EVAL -->|"/api/model/forecast"| WEB
-    SIM --> DEC
-    DEC -->|"playbooks, the chief's answers"| WEB
+    WEB -->|"chapter 6 and /memory read<br/>the forecast and the decisions"| LEARN
+    LEARN --> DEC
+    LEARN -->|"forecast, ranking, risk cards"| OPS
+    DB <-->|"a report becomes a pin and an issue;<br/>a verified photo closes it, reporters get Fixed"| OPS
     classDef ai fill:#fdecec,stroke:#d90000
     classDef code fill:#ededed,stroke:#8c8c8c
     classDef data fill:#e7eef8,stroke:#4a6fa5
