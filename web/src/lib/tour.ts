@@ -58,7 +58,9 @@ export function warm(...paths: string[]) {
   for (const p of paths) {
     if (warmed.has(p)) continue
     warmed.add(p)
-    fetch(p, { cache: 'no-store' }).then((r) => { r.body?.cancel().catch(() => {}) }, () => {})
+    // The small answer is read, never cancelled: cancelling it stalled the sandbox reset in flight beside it under the
+    // verifier's intercepting browser (B10 PHONE log).
+    fetch(p, { cache: 'no-store' }).then((r) => r.text()).catch(() => {})
   }
 }
 
