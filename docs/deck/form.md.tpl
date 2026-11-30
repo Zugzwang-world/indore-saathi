@@ -17,7 +17,7 @@ The Rise of New India
 
 Problem: Indore's city website is a page to read; its helpline bot is a fixed menu. Complaints go into private chats: citizens cannot see what others reported or if it was fixed, officials get a pile of messages, and the city learns nothing.
 
-Fit: for The Rise of New India, Indore Saathi makes a fast-growing regional hub a city that listens, acts and learns. Visitors explore Rajwada in 3D. Citizens report by voice or text, in Hindi, Hinglish or English, with a photo; Saathi sorts it and pins it on a live shared map, merging repeats. A chief agent and {{MODEL_AGENTS_N}} department agents with simulated crews act; AI checks the fix photo; every reporter is told. A real model trained on {{MODEL_HISTORY_DAYS}} simulated days forecasts tonight's hotspots.
+Fit: for The Rise of New India, Indore Saathi brings civic governance to a fast-rising regional hub: a city that listens, acts and learns. Visitors explore Rajwada in 3D. Citizens report by voice or text, in Hindi, Hinglish or English, with a photo; Saathi sorts it and pins it on a live shared map, merging repeats. A chief agent and {{MODEL_AGENTS_N}} department agents with simulated crews act; AI checks the fix photo; every reporter is told. A real model trained on {{MODEL_HISTORY_DAYS}} simulated days forecasts tonight's hotspots.
 
 Working proof: live, no login: indore-saathi.vercel.app. On {{BENCH_N}} synthetic-voice notes ({{BENCH_DATE}}): {{SORT_RIGHT_N}} of {{SORT_N}} sorted right, {{TIME_TO_PIN_MEDIAN_S}} s median to a pin, {{TIME_TO_FIRST_AUDIO_MEDIAN_S}} s to a spoken reply. Model, day 90: {{MODEL_DAY90_HITS_N}} of {{MODEL_DAY90_HITS_M}} hotspot picks right; best simple rule {{MODEL_DAY90_BASELINE_HITS_N}}. Crews and history: simulated.
 

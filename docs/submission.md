@@ -8,7 +8,7 @@ The Rise of New India
 
 Problem: Indore's city website is a page to read; its helpline bot is a fixed menu. Complaints go into private chats: citizens cannot see what others reported or if it was fixed, officials get a pile of messages, and the city learns nothing.
 
-Fit: for The Rise of New India, Indore Saathi makes a fast-growing regional hub a city that listens, acts and learns. Visitors explore Rajwada in 3D. Citizens report by voice or text, in Hindi, Hinglish or English, with a photo; Saathi sorts it and pins it on a live shared map, merging repeats. A chief agent and 8 department agents with simulated crews act; AI checks the fix photo; every reporter is told. A real model trained on 180 simulated days forecasts tonight's hotspots.
+Fit: for The Rise of New India, Indore Saathi brings civic governance to a fast-rising regional hub: a city that listens, acts and learns. Visitors explore Rajwada in 3D. Citizens report by voice or text, in Hindi, Hinglish or English, with a photo; Saathi sorts it and pins it on a live shared map, merging repeats. A chief agent and 8 department agents with simulated crews act; AI checks the fix photo; every reporter is told. A real model trained on 180 simulated days forecasts tonight's hotspots.
 
 Working proof: live, no login: indore-saathi.vercel.app. On 30 synthetic-voice notes (27 Nov 2026): 27 of 28 sorted right, 2.6 s median to a pin, 4.1 s to a spoken reply. Model, day 90: 222 of 560 hotspot picks right; best simple rule 174. Crews and history: simulated.
 
