@@ -1,0 +1,39 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-fpd301",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "s4-locked",
+ "started": "2026-11-30T09:15:39.349Z",
+ "checks": [
+  {
+   "line": "script",
+   "id": "error",
+   "status": "fail",
+   "detail": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /^Chapter 4: Together/ })\n\n    at /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b9-verify/docs/verify/gateF-s4.mjs:28:68"
+  }
+ ],
+ "issues": {
+  "console": [
+   "s4: Failed to load resource: net::ERR_NETWORK_CHANGED"
+  ],
+  "failed": [],
+  "pageerrors": [
+   "s4: Failed to fetch dynamically imported module: https://indore-saathi.vercel.app/assets/Qr-BKneAgDp.js"
+  ]
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/gateF-prod/1440-F4-error.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 0.8108,
+  "elevenlabs": 0.3332
+ },
+ "spend_after": {
+  "anthropic": 0.8824,
+  "elevenlabs": 0.349
+ },
+ "finished": "2026-11-30T09:16:21.753Z"
+}

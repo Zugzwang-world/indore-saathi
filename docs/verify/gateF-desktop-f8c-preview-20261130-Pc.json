@@ -1,0 +1,188 @@
+{
+ "url": "https://indore-saathi-7onokjoc1-hrizzup.vercel.app",
+ "room": "t-fx0000",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "f8c-preview",
+ "started": "2026-11-30T08:43:53.839Z",
+ "checks": [
+  {
+   "line": "F8",
+   "id": "first paint of `/` (header, line and QR visible; median of 5 cold loads) is no slower than B8's 0.7 to 0.8 s",
+   "status": "fail",
+   "detail": "median 1273 ms (runs 1262, 1272, 1273, 1541, 1329); FCP median 904 ms; first-screen transfer 159/159/159/170/159 KB"
+  },
+  {
+   "line": "F8",
+   "id": "chapter 1 at 1440px: no sideways scroll (scrollWidth <= innerWidth)",
+   "status": "pass",
+   "detail": "scrollWidth 1440, body 1440, innerWidth 1440"
+  },
+  {
+   "line": "F8",
+   "id": "chapter 2 at 1440px: no sideways scroll (scrollWidth <= innerWidth)",
+   "status": "pass",
+   "detail": "scrollWidth 1440, body 1440, innerWidth 1440"
+  },
+  {
+   "line": "F8",
+   "id": "chapter 3 at 1440px: no sideways scroll (scrollWidth <= innerWidth)",
+   "status": "pass",
+   "detail": "scrollWidth 1440, body 1440, innerWidth 1440"
+  },
+  {
+   "line": "F8",
+   "id": "chapter 4 at 1440px: no sideways scroll (scrollWidth <= innerWidth)",
+   "status": "pass",
+   "detail": "scrollWidth 1440, body 1440, innerWidth 1440; wide elements: div.lm-wrap maplibregl-marker maplibregl-mar right=2581, div.lm-pin k-safety bg sim right=2581, button.lm-dot right=2581, svg.[object SVGAnimatedString] right=2578"
+  },
+  {
+   "line": "F8",
+   "id": "chapter 5 at 1440px: no sideways scroll (scrollWidth <= innerWidth)",
+   "status": "pass",
+   "detail": "scrollWidth 1440, body 1440, innerWidth 1440; wide elements: div.lm-wrap maplibregl-marker maplibregl-mar right=2581, div.lm-pin k-safety bg sim right=2581, button.lm-dot right=2581, svg.[object SVGAnimatedString] right=2578"
+  },
+  {
+   "line": "F8",
+   "id": "chapter 6 at 1440px: no sideways scroll (scrollWidth <= innerWidth)",
+   "status": "pass",
+   "detail": "scrollWidth 1440, body 1440, innerWidth 1440; wide elements: div.lm-wrap maplibregl-marker maplibregl-mar right=2581, div.lm-pin k-safety bg sim right=2581, button.lm-dot right=2581, svg.[object SVGAnimatedString] right=2578"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "5 cold loads: header+line+QR visible 1262, 1272, 1273, 1541, 1329 ms (median 1273); FCP 924, 904, 900, 856, 944 ms (median 904); first-screen transfer 159, 159, 159, 170, 159 KB, 16 requests"
+ ],
+ "timings": {
+  "first_paint_runs": [
+   {
+    "i": 0,
+    "all_visible_ms_from_commit": 1262,
+    "fcp": 924,
+    "resp_start": 428,
+    "dcl": 900,
+    "requests": 16,
+    "kb": 159,
+    "js": 13
+   },
+   {
+    "i": 1,
+    "all_visible_ms_from_commit": 1272,
+    "fcp": 904,
+    "resp_start": 405,
+    "dcl": 882,
+    "requests": 16,
+    "kb": 159,
+    "js": 13
+   },
+   {
+    "i": 2,
+    "all_visible_ms_from_commit": 1273,
+    "fcp": 900,
+    "resp_start": 385,
+    "dcl": 865,
+    "requests": 16,
+    "kb": 159,
+    "js": 13
+   },
+   {
+    "i": 3,
+    "all_visible_ms_from_commit": 1541,
+    "fcp": 856,
+    "resp_start": 283,
+    "dcl": 833,
+    "requests": 18,
+    "kb": 170,
+    "js": 14
+   },
+   {
+    "i": 4,
+    "all_visible_ms_from_commit": 1329,
+    "fcp": 944,
+    "resp_start": 301,
+    "dcl": 920,
+    "requests": 16,
+    "kb": 159,
+    "js": 13
+   }
+  ],
+  "first_paint_median_ms": {
+   "header_line_qr_visible": 1273,
+   "fcp": 904
+  },
+  "chapter_scrollwidth": {
+   "1": {
+    "sw": 1440,
+    "bw": 1440,
+    "iw": 1440,
+    "over": []
+   },
+   "2": {
+    "sw": 1440,
+    "bw": 1440,
+    "iw": 1440,
+    "over": []
+   },
+   "3": {
+    "sw": 1440,
+    "bw": 1440,
+    "iw": 1440,
+    "over": []
+   },
+   "4": {
+    "sw": 1440,
+    "bw": 1440,
+    "iw": 1440,
+    "over": [
+     "div.lm-wrap maplibregl-marker maplibregl-mar right=2581",
+     "div.lm-pin k-safety bg sim right=2581",
+     "button.lm-dot right=2581",
+     "svg.[object SVGAnimatedString] right=2578"
+    ]
+   },
+   "5": {
+    "sw": 1440,
+    "bw": 1440,
+    "iw": 1440,
+    "over": [
+     "div.lm-wrap maplibregl-marker maplibregl-mar right=2581",
+     "div.lm-pin k-safety bg sim right=2581",
+     "button.lm-dot right=2581",
+     "svg.[object SVGAnimatedString] right=2578"
+    ]
+   },
+   "6": {
+    "sw": 1440,
+    "bw": 1440,
+    "iw": 1440,
+    "over": [
+     "div.lm-wrap maplibregl-marker maplibregl-mar right=2581",
+     "div.lm-pin k-safety bg sim right=2581",
+     "button.lm-dot right=2581",
+     "svg.[object SVGAnimatedString] right=2578"
+    ]
+   }
+  }
+ },
+ "shots": [
+  "out/verify-img/gateF-prod/1440-F8-chapter-1.jpg",
+  "out/verify-img/gateF-prod/1440-F8-chapter-2.jpg",
+  "out/verify-img/gateF-prod/1440-F8-chapter-3.jpg",
+  "out/verify-img/gateF-prod/1440-F8-chapter-4.jpg",
+  "out/verify-img/gateF-prod/1440-F8-chapter-5.jpg",
+  "out/verify-img/gateF-prod/1440-F8-chapter-6.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 3.3936,
+  "elevenlabs": 1.6792
+ },
+ "spend_after": {
+  "anthropic": 3.3936,
+  "elevenlabs": 1.6878
+ },
+ "finished": "2026-11-30T08:44:20.026Z"
+}

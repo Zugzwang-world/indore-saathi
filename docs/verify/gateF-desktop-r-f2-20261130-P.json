@@ -1,0 +1,88 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-fpr201",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "r-f2",
+ "started": "2026-11-30T09:36:01.421Z",
+ "checks": [
+  {
+   "line": "F2r",
+   "id": "Space opens the guide; no \"Click to play\" pill over it",
+   "status": "pass",
+   "detail": "pill false"
+  },
+  {
+   "line": "F2r",
+   "id": "after a typed question and a click on the send arrow, focus stays in the guide (the input, right after the click, after 0.3 s and after the answer)",
+   "status": "pass",
+   "detail": "{\"f0\":{\"tag\":\"INPUT\",\"cls\":\"\",\"inGuide\":true,\"isInput\":true},\"f1\":{\"tag\":\"INPUT\",\"cls\":\"\",\"inGuide\":true,\"isInput\":true},\"f2\":{\"tag\":\"INPUT\",\"cls\":\"\",\"inGuide\":true,\"isInput\":true}}"
+  },
+  {
+   "line": "F2r",
+   "id": "no \"Click to play\" pill over the guide, and nothing but the input on top of the input's left half",
+   "status": "pass",
+   "detail": "pill after click false, after answer false; top element on the input: {\"hit\":\"INPUT\",\"isInput\":true}; answer: I don't know that one; ask me about its history, food, shopping or hours. Sonnet 5.5, low effort"
+  },
+  {
+   "line": "F2r",
+   "id": "a second typed question: focus still in the guide, still no pill",
+   "status": "pass",
+   "detail": "{\"f3\":{\"tag\":\"INPUT\",\"cls\":\"\",\"inGuide\":true,\"isInput\":true},\"pill\":false}"
+  },
+  {
+   "line": "F2r",
+   "id": "Esc closes the guide",
+   "status": "pass",
+   "detail": "guide panels left: 0"
+  },
+  {
+   "line": "F2r",
+   "id": "Esc also closes it after tapping a question chip (focus on the chip)",
+   "status": "pass",
+   "detail": "guide panels left: 0"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "focus": {
+   "right_after_click": {
+    "tag": "INPUT",
+    "cls": "",
+    "inGuide": true,
+    "isInput": true
+   },
+   "after_300ms": {
+    "tag": "INPUT",
+    "cls": "",
+    "inGuide": true,
+    "isInput": true
+   },
+   "after_answer": {
+    "tag": "INPUT",
+    "cls": "",
+    "inGuide": true,
+    "isInput": true
+   }
+  }
+ },
+ "shots": [
+  "out/verify-img/gateF-prod/1440-F2R-after-send.jpg",
+  "out/verify-img/gateF-prod/1440-F2R-after-second-send.jpg",
+  "out/verify-img/gateF-prod/1440-F2R-after-escape.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.3997,
+  "elevenlabs": 0.4853
+ },
+ "spend_after": {
+  "anthropic": 1.4105,
+  "elevenlabs": 0.4938
+ },
+ "finished": "2026-11-30T09:36:26.586Z"
+}

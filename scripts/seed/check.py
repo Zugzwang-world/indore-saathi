@@ -188,7 +188,8 @@ def check_notices() -> None:
         return
     teams = ts_list(r"export const TEAMS: Team\[\] = \[([^\]]*)\]")
     msgs = ("assigned_safety", "assigned", "closed", "closed_with_note")
-    want = {"_note", *msgs, "teams_hi"}
+    # B9 (CITIZEN): Hinglish notices in Latin script, their team names and known close notes.
+    want = {"_note", *msgs, "teams_hi", "teams_hinglish", "known_notes_hinglish"}
     if set(n) != want:
         fail(f"notices.json keys are {sorted(n)}, expected {sorted(want)}")
         return
@@ -197,7 +198,7 @@ def check_notices() -> None:
     before = len(failures)
     for k in msgs:
         m = n[k]
-        if not isinstance(m, dict) or set(m) != {"en", "hi"} or not all(isinstance(v, str) and v.strip() for v in m.values()):
+        if not isinstance(m, dict) or set(m) != {"en", "hi", "hinglish"} or not all(isinstance(v, str) and v.strip() for v in m.values()):
             fail(f"notices.json {k} must be {{en, hi}} with non-empty strings")
             continue
         if m["en"] != exact_en[k]:

@@ -10,12 +10,14 @@ export const REPO = '/Users/hrishikesh/code/indore-saathi';
 export const WT = '/Users/hrishikesh/code/indore-saathi/.claude/worktrees/b9-verify';
 export const BASE = process.env.GATE_URL || 'https://indore-saathi-7onokjoc1-hrizzup.vercel.app';
 export const HOST = new URL(BASE).host;
-export const IMG = join(REPO, 'out', 'verify-img', 'gateF');
+export const IMGDIR = process.env.GATE_IMGDIR || 'gateF'; // production walk: GATE_IMGDIR=gateF-prod
+export const IMG = join(REPO, 'out', 'verify-img', IMGDIR);
 export const OUT = join(WT, 'docs', 'verify');
 export const NOTES = join(WT, 'web', 'content', 'test-notes', 'audio');
 export const SAMPLES = join(WT, 'web', 'public', 'samples');
-const TOK = process.env.VERCEL_OIDC_TOKEN || '';
-if (!TOK) { console.error('VERCEL_OIDC_TOKEN missing: run through `vercel env run -- node ...`'); process.exit(2); }
+const NOAUTH = process.env.GATE_NOAUTH === '1'; // production is public: no token is read or sent at all
+const TOK = NOAUTH ? '' : (process.env.VERCEL_OIDC_TOKEN || '');
+if (!TOK && !NOAUTH) { console.error('VERCEL_OIDC_TOKEN missing: run through `vercel env run -- node ...` (or GATE_NOAUTH=1 with GATE_URL for a public site)'); process.exit(2); }
 mkdirSync(IMG, { recursive: true });
 
 export const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -27,8 +29,9 @@ export const SZ = phone ? '390' : '1440';                 // the size tag in scr
 export const LABEL = arg('label', phone ? 'phone' : 'desktop');
 export const PHASE = arg('phase', 'x');
 export const ROOM = arg('room', 't-fx0000');
+if (!/^(demo|t-[a-z0-9]{6})$/.test(ROOM)) { console.error(`room "${ROOM}" is not a valid room (t- plus exactly 6 lowercase letters or digits, or demo): the story would invent its own and the API would answer 400`); process.exit(2); }
 
-export const pf = (path, init = {}) => fetch(`${BASE}${path}`, { ...init, headers: { ...(init.headers || {}), 'x-vercel-trusted-oidc-idp-token': TOK } });
+export const pf = (path, init = {}) => fetch(`${BASE}${path}`, { ...init, headers: { ...(init.headers || {}), ...(TOK ? { 'x-vercel-trusted-oidc-idp-token': TOK } : {}) } });
 export const pj = async (path, init) => { const r = await pf(path, init); return { status: r.status, body: await r.json().catch(() => null) }; };
 export const spend = async () => { try { const { body } = await pj('/api/health'); return Object.fromEntries(body.spend.map((s) => [s.provider, s.today_usd])); } catch { return null; } };
 
@@ -44,7 +47,7 @@ export const note = (s) => { res.notes.push(s); console.log('NOTE', s); };
 export const shot = async (page, a, b, c) => {
   let line, step, opts;
   if (typeof b === 'string') { line = a; step = b; opts = c || {}; } else { line = PHASE.toUpperCase(); step = a; opts = b || {}; }
-  const rel = `out/verify-img/gateF/${SZ}-${line}-${step}.jpg`;
+  const rel = `out/verify-img/${IMGDIR}/${SZ}-${line}-${step}.jpg`;
   try { await page.screenshot({ path: join(REPO, rel), type: 'jpeg', quality: 76, ...opts }); res.shots.push(rel); } catch (e) { console.log('shot failed', step, String(e).slice(0, 100)); }
   return rel;
 };
@@ -151,7 +154,7 @@ export async function newCtx(browser, { w = W, h = H, mobile = phone, storageSta
   if (geolocation) opts.geolocation = geolocation;
   if (storageState && existsSync(storageState)) opts.storageState = storageState;
   const ctx = await browser.newContext(opts);
-  await ctx.route((u) => u.host === HOST, (route) => route.continue({ headers: { ...route.request().headers(), 'x-vercel-trusted-oidc-idp-token': TOK } }));
+  if (TOK) await ctx.route((u) => u.host === HOST, (route) => route.continue({ headers: { ...route.request().headers(), 'x-vercel-trusted-oidc-idp-token': TOK } }));
   await ctx.addInitScript(INSTRUMENT);
   return ctx;
 }

@@ -4,7 +4,36 @@
 
 ## Summary
 
-(written at hand-back)
+**B9, the final build, is live on production and tagged `final-freeze`** (main 61a0fff, https://indore-saathi.vercel.app). Built from docs/briefs/B9-final-build.md by the B9 lead (Opus 5.5), unattended overnight with one restart of the Mac late in the morning.
+
+**Merged into `story`, then main,** each lane after a reviewer's pass (decisions 11 to 19):
+- **The lead first:** the contract (the parameter card, the motion cards, the activity bus, the flows, the guide, the model's export), MODEL-SPEC.md, gate F (DEMO-F.md), the run's spend caps, and points and coins removed everywhere.
+- **MODEL:** 180 simulated days of Indore (3 Jun to 29 Nov 2026, seed 2036, about 20,000 reports, 56 places, Ganesh Chaturthi, Navratri, Diwali, the monsoon), LightGBM per agent (demand with monotone counts, time to fix, a doubt score), the fixed-window learning curve at day 1, 7, 30, 60 and 90 against three baselines, a rolling-origin backtest, the chief's replay, 34 decisions written by Opus 5.5 (the chief's Rang Panchami answers at max effort, the playbooks at xhigh) through the number check, byte-reproducible.
+- **LEARN:** chapter 6 as an infographic deck read from the model's files; the tree evaluator in TypeScript (parity 9e-9); "Updated from your issue" through real features; the chief's tool, Tonight's risk and /memory on the new model.
+- **LANDING:** the header, line and QR in the top fifth; the one-minute pitch (the hook, then a 41-second reel recorded from the final preview, muted with captions, one tap for a labelled synthetic voice); the rail; /presenter's run-sheet.
+- **SCENE:** Rajwada rebuilt to its proportions with fal textures, the palace framed from the arrival; Space opens Saathi as a tour guide answering only from a checked fact sheet; the slider of four infographics; the new phone loop; 60 fps.
+- **CITIZEN:** chapters 3 and 4 on a live map that mirrors the phone; the shared motion cards; the dark-lane report splitting into Women safety and Streetlights; the parameter card; the agents' priority list; the issue's conversation; Hinglish "Fixed" in Latin script; /chat upgraded.
+- **OPS:** chapter 5's family tree in motion on the activity bus; the 9-agent row; eight flows through the real engine with honest closes; the checklist; /ops and /crew upgraded; the spoken one-tap approve.
+- **DATA:** flow fixtures and sample photos, the Rajwada fact sheet (21 sourced facts), the dark-lane voices, the owner's offer re-recorded without points, the slider and hook copy.
+
+**Gate F:** on the preview 18 of 18 lines at 1440x900 and 18 of 18 at 390x844 with voice, after two minor fixes (docs/verify/gateF-A-20261130-1345.md with its Recheck); **on production 18 of 18 at both sizes** (docs/verify/gateF-prod-20261130-1510.md, F8 rechecked back to back against B8's own deploy in gateF-prod-F8-recheck-20261130.md). G1 to G3, lines 5 to 7 and O1 to O6 pass too.
+
+**The model's headline numbers** (simulated history; the test window is the last 28 days, 2 to 29 Nov, Diwali in it):
+- Top-20 hotspot hits: **222 of 560 at day 90** against the best baseline's 174 (a running average since launch); 23 of 560 at day 1 against 164. Across seven simulated worlds day 90 beats the best baseline by +8 to +28 percent; this seed is the highest.
+- Poisson deviance skill against the best baseline: −19.6 % at day 1, +9.0 % at day 90 (it crosses between day 7 and day 30).
+- Time to fix: mean absolute error 1.32 h at day 90 against 3.38 h for the training mean (963 test issues).
+- The chief's replay: **4.01 h** average time to fix against **4.41 h** first come, first served; 19 of 157 hotspots missed against 25. Placing crews ahead already gives 4.17 h with the day-1 models; what the models learned takes it to 4.01 h.
+- Rolling-origin backtest: 746 of 1,680 hits against the best baseline's 560. Doubt score AUC 0.71 on 428 single unverified reports.
+
+**Spend, by ledger, for this run** (the founder's limits: Anthropic 20, ElevenLabs 10, fal 10):
+- **Anthropic: about 10.2 USD.** Preview testing 3.45 (the preview ledger 4.68 → 8.13); the production gate 1.41 (the live ledger 6.39 → 7.80 of its 30); the model pipeline 5.38 on its own ledger (about 1.06 of it on three early calls that failed).
+- **ElevenLabs: about 2.3 USD.** Preview testing 1.71, the production gate 0.49, the TTS ledger 0.08.
+- **fal: 0.58 USD** (the ledger 13.26 → 13.84 of the raised 24).
+- No cap was reached and none was raised beyond the founder's.
+
+**Dropped:** nothing from the brief's priority list. **Known and logged, not fixed** (decision 24): a Hinglish line spoken (not typed) gets "Fixed" in Devanagari, because the transcript comes back in mixed script; on a phone chapter 3's chat sheet closes itself after the first pin; the spoken one-tap approve starts about 9.5 s after the tap; at 390 the landing's reel is cropped to the map side. **For tomorrow's pass:** `README.md` and `docs/submission.md` still call `/` the live map and `/tour` the tour.
+
+**The founder's pack:** screenshots of every chapter at both sizes and the reel in `out/final-shots/`, on the Desktop in `indore-saathi-final/`, numbered in story order.
 
 ## Decisions
 
@@ -56,6 +85,8 @@
 24. **Gate F on the preview** (docs/verify/gateF-A-20261130-1345.md, the verifier on deployment n597gtrbo, `story` at 24f19f3, 1440x900 and 390x844 with voice): **16 of 18 lines pass at 1440, 17 of 18 at 390**, with lines 5 to 7 and "Do it all for me" (64.7 s desktop, 62.6 s phone, every chapter done on the rail) as extras. F1's hook and reel, F2's guide (five questions with voice, "I don't know" off the sheet), F3 to F6 (all eight flows, the conversation locking, every chapter 6 number matching the model's files), F7, F8 (first paint 711 ms at 1440 and 696 ms at 390, B8's was 0.7 to 0.8 s; no sideways scroll), F9 (forced cap), G1 to G3 and O1 to O6 pass. **Two minor fails, both fixed by the lead:** F4 at both sizes: your own photo pin's thumbnail was a blank frame and `/api/issue/photo` 404'd, because a photo sent after a voice note joins the voice report while the story kept the first report's id (the story now keeps the photo's own report id); F2 at 1440: after a typed guide question the disabled send button dropped focus, so "Click to play" came back over the guide and Esc stopped closing it (focus stays in the guide's input, Esc closes it from anywhere, the pill never shows over an open panel). **Known, not fixed, logged for the founder:** a Hinglish line spoken (not typed) gets "Fixed" in Devanagari Hindi, because the transcript comes back in mixed script and the report is classed Hindi; on a phone the chat sheet closes itself after the first pin; the spoken "Approve, but send 3" starts 9.3 to 9.8 s after the tap; at 390 the landing's reel is cropped to the map side. The verifier reset `demo` once by mistake and put it back to its seed. Its walk spent about 1.3 USD of Anthropic and 0.6 of ElevenLabs on the preview ledger.
 
 25. **Gate F passes on the preview: 18 of 18 lines at 1440x900 and 18 of 18 at 390x844**, with voice (the recheck on deployment 7onokjoc1, `story` at 1ca06c3, in docs/verify/gateF-A-20261130-1345.md's Recheck section: F4's photo pin thumbnail shows before and after a reload with no 404; F2's guide keeps focus and Esc closes it). Then a reviewer's pass on everything changed since the whole-diff review (efea74a to b1db15a) before production.
+
+26. **Production** (30 Nov, afternoon IST). A reviewer's pass on everything since the whole-diff review (efea74a to b1db15a: clean; the guide's document-level Esc also closes a guide left open off screen, accepted for a prototype). `story` merged into main as a merge commit (61a0fff, so `git revert -m 1` could undo it), pushed; production deployed with no daily limit and the 30 and 10 USD totals as the hard stop. **Gate F on production** (docs/verify/gateF-prod-20261130-1510.md): 17 of 18 at both sizes, all but F8's first paint, which read 0.91 s (1440) and 0.99 s (390) on a slow afternoon network, while the verifier's own control read the preview the same. Since F8 is "no slower than B8's", the lead measured B8's final story deploy (98f402a) and production alternately, 7 cold loads each (docs/verify/gateF-prod-F8-recheck-20261130.md): production 604 ms against B8's 672 at 1440, 692 against 668 at 390 (and 612 against 688 in a first run). **F8 passes: gate F is 18 of 18 at 1440x900 and 18 of 18 at 390x844 on production.** F9 was re-run, not reused, on main's identical tree. The production walk spent 1.41 USD of Anthropic and 0.49 of ElevenLabs on the live ledger; `city` was never written by it. **Tagged `final-freeze`** on 61a0fff. **`city` reseeded** with scripts/seed (52 pins, 126 reports, 2 events, all with reporter data, 27 verified) after the lead updated `scripts/seed/check.py` to accept the Hinglish notice keys CITIZEN added.
 
 ---
 
