@@ -1,0 +1,113 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "t-fx0000",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "official-n01n02",
+ "started": "2026-11-30T15:21:39.840Z",
+ "checks": [
+  {
+   "line": "5",
+   "id": "dashboard opens with the queue, the merged food-court garbage pin first or on top",
+   "status": "pass",
+   "detail": "queue top: Dustbins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first just now 2 reports; heading: Open and assigned\n30; 8 cards"
+  },
+  {
+   "line": "5",
+   "id": "Assign: the pin turns \"assigned\" (server, and the dashboard map)",
+   "status": "pass",
+   "detail": "server: assigned to undefined, count 2; dashboard map assigned pins: [\"Garbage: Dustbins overflowing near the food court at Brilliant Convention Centre, BCC Food Court, 2 reports, Assigned to a team\",\"Water: Water problem reported at Bhawarkua Square, Bhawarkua Square,; assign took 1325 ms; Told the 1 person who reported it, in their language."
+  },
+  {
+   "line": "7",
+   "id": "Ask \"What is urgent near the venue?\": active pins near the venue with counts, tool calls shown",
+   "status": "pass",
+   "detail": "6362 ms; answer: First to act on: BCC Food Court, garbage, 2 reports, assigned to Sanitation (normal urgency). Dustbins are overflowing there. The other 3 pins are open and low urgency, and all 3 are simulated: Brilliant Convention Centre, event: summit preparations are blocking a lane. Brilliant Convention Centre, place: a general problem report. Brilliant Convention Centre, event: an event up; 1 tool calls: list_pins status: active, near_place_id: bcc, radius_m: 500 "
+  },
+  {
+   "line": "6",
+   "id": "Close with the sample photo: the pin turns \"closed\"; the photo is on the dashboard only, never in /api/map",
+   "status": "pass",
+   "detail": "server pin: closed; close took 54 ms; photo visible on the dashboard: true; /api/map mentions a photo: false"
+  },
+  {
+   "line": "6",
+   "id": "the citizen's thread shows \"Fixed\" (Hindi for a Hindi or Hinglish reporter) with the official's note and the photo",
+   "status": "pass",
+   "detail": "Fixed समस्या ठीक कर दी गई है: Bins emptied and the area swept | images [{\"w\":1280,\"src\":\"/api/official/photo?room=bench-b10p&id=close%3Ap_r02zc47d&v=1796052119\"}] | latest photo fully in view: null"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "official_load_ms": 1157,
+  "assign_ms": 1325,
+  "ask_ms": 6362,
+  "close_ms": 54,
+  "overflow:official": "none",
+  "overflow:chat-l6": "none"
+ },
+ "shots": [
+  "out/verify-img/prev-full-phone/390-OFFICIAL-N01N02-l5-1-queue.jpg",
+  "out/verify-img/prev-full-phone/390-OFFICIAL-N01N02-l5-2-pin-selected.jpg",
+  "out/verify-img/prev-full-phone/390-OFFICIAL-N01N02-l5-3-assigned.jpg",
+  "out/verify-img/prev-full-phone/390-OFFICIAL-N01N02-l7-1-ask.jpg",
+  "out/verify-img/prev-full-phone/390-OFFICIAL-N01N02-l6-1-photo-picked.jpg",
+  "out/verify-img/prev-full-phone/390-OFFICIAL-N01N02-l6-2-closed.jpg",
+  "out/verify-img/prev-full-phone/390-OFFICIAL-N01N02-l6-3-citizen-fixed.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 5.5077,
+  "elevenlabs": 2.4663
+ },
+ "auto_crew_before": false,
+ "map_before": [
+  {
+   "id": "p_r02zc47d",
+   "kind": "garbage",
+   "place": "BCC Food Court",
+   "count": 2,
+   "status": "open",
+   "summary": "Dustbins overflowing near the food court at Brilliant Convention Centre"
+  }
+ ],
+ "queue_top": [
+  "Dustbins overflowing near the food court at Brilliant Convention Centre BCC Food Court, Vijay Nagar Open first just now 2 reports",
+  "Water problem reported at Bhawarkua Square Bhawarkua Square, Bhawarkua Assigned, Ward team (simulated) first 4 days ago Urgent simulated 2 reports",
+  "Road problem reported at Radisson Square Radisson Square, Ring Road Open first 2 days ago Urgent simulated 2 reports",
+  "Safety concern reported at Indore Junction Railway Station Indore Junction Railway Station, Chhoti Gwaltoli Open first 3 days ago Urgent simulated 1 report",
+  "Garbage reported at C21 Mall C21 Mall, Vijay Nagar Open first 3 days ago Urgent simulated 1 report",
+  "Safety concern reported at Palasia Square Palasia Square, Palasia Open first 2 days ago Urgent simulated 1 report",
+  "Safety concern reported at Rajendra Nagar Rajendra Nagar, Vaishali Nagar Open first 2 days ago Urgent simulated 1 report",
+  "Safety concern reported at Vijay Nagar Square Vijay Nagar Square, Vijay Nagar Open first 2 days ago Urgent simulated 1 report"
+ ],
+ "ask": {
+  "answer": "First to act on: BCC Food Court, garbage, 2 reports, assigned to Sanitation (normal urgency). Dustbins are overflowing there. The other 3 pins are open and low urgency, and all 3 are simulated: Brilliant Convention Centre, event: summit preparations are blocking a lane. Brilliant Convention Centre, place: a general problem report. Brilliant Convention Centre, event: an event update.",
+  "tools": [
+   "list_pins status: active, near_place_id: bcc, radius_m: 500 gave4 pins: BCC Food Court garbage (2), Brilliant Convention Centre event (1), …"
+  ],
+  "meta": "claude-sonnet-5-5, effort high, 2.54 s Tools run in code; every number in the answer is checked against their results."
+ },
+ "l6_cit": {
+  "fixedLines": [
+   "Fixed समस्या ठीक कर दी गई है: Bins emptied and the area swept"
+  ],
+  "imgs": [
+   {
+    "w": 1280,
+    "src": "/api/official/photo?room=bench-b10p&id=close%3Ap_r02zc47d&v=1796052119"
+   }
+  ],
+  "inView": null
+ },
+ "spend_after": {
+  "anthropic": 5.5659,
+  "elevenlabs": 2.4749
+ },
+ "auto_crew_after": false,
+ "finished": "2026-11-30T15:22:04.608Z"
+}

@@ -1,0 +1,1109 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "t-b10d01",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "s5",
+ "started": "2026-11-30T15:13:23.410Z",
+ "checks": [
+  {
+   "line": "F5",
+   "id": "no City Ops / Sanitation toggle",
+   "status": "pass",
+   "detail": "no tabs or toggle controls in chapter 5"
+  },
+  {
+   "line": "F5",
+   "id": "the family tree: the chief, the 8 agents, each agent's 3 simulated crews",
+   "status": "pass",
+   "detail": "{\"chief\":1,\"agents\":8,\"crews\":24,\"labels\":[\"Chief\",\"Sanitation\",\"Women\",\"safety\",\"Traffic\",\"Emergency\",\"Roads\",\"Water\",\"Street-\",\"lights\",\"Event\",\"ops\"],\"cap\":\"Run a flow: watch who acts, and where the data goes.\\nCrews simulated\"}"
+  },
+  {
+   "line": "F5",
+   "id": "the phone shows big agents in a row: City Ops, Sanitation, Women safety, Traffic, Emergency, Roads, Water, Streetlights, Event operations",
+   "status": "pass",
+   "detail": "row: स City Ops | Sanitation | Women safety | Traffic | Emergency | Roads | Water | Streetlights | Event operations; avatars 52px"
+  },
+  {
+   "line": "F5",
+   "id": "the agent row scrolls sideways",
+   "status": "pass",
+   "detail": "scrollWidth 736 > clientWidth 362; scrollLeft 0 -> 240"
+  },
+  {
+   "line": "F5",
+   "id": "tapping an agent opens its whole chat (its own header, back button, its messages)",
+   "status": "pass",
+   "detail": "Women safety Crew: Sunita, Kavita, Rakesh · simulated EN हिंदी | messages: Today Women safety PROPOSED FOR A REPORT Urgent: 1 patrol to Rajwada now, with Streetlights to check the lights Women safety Streetlights Urgent 1 patrol to Rajwada now, with Streetlights to check the"
+  },
+  {
+   "line": "F5",
+   "id": "the one-tap \"Approve, but send 3\" is offered on the checklist; a short filler plays at once (within 1.5 s), then the chief answers out loud in two clips",
+   "status": "pass",
+   "detail": "button \"“Approve, but send 3”\"; first audio (filler) 126 ms after the tap (/audio/fillers/chief-en.mp3, 2.24 s); chief first word 7420 ms; second clip 15123 ms; events [{\"ev\":\"play-rejected\",\"ms\":41,\"src\":\"/audio/fillers/chief-en.mp3\",\"err\":\"AbortError: The play() request was interrupted by a call to pause(). https://goo.gl/LdLk22\"},{\"ev\":\"playing\",\"ms\":126,\"src\":\"/audio/fillers/chief-en.mp3\",\"dur\":2.24},{\"ev\":\"ended\",\"ms\":2448,\"src\":\"/audio/fillers/chief-en.mp3\",\"dur\":2.24},{\"ev\":\"playing\",\"ms\":7420,\"src\":\"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzL\",\"dur\":7},{\"ev\":\"ended\",\"ms\":14501,\"src\":\"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzL\",\"dur\":7},{\"ev\":\"playing\",\"ms\":15123,\"src\":\"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzL\",\"dur\":5.07}]; checklist after: Your report Routed to Sanitation Sanitation proposes a crew Approve, but send 3 The crew is on the way A photo turned down The photo, verified Fixed, in your chat"
+  },
+  {
+   "line": "F5",
+   "id": "the tree blinks as each participant acts (activity bus events and blinking nodes during every flow)",
+   "status": "pass",
+   "detail": "sanitation: 15 acts, 7 actors, 41 blinks; women_safety: 14 acts, 9 actors, 40 blinks; traffic: 10 acts, 6 actors, 21 blinks; emergency: 10 acts, 7 actors, 19 blinks; roads: 11 acts, 6 actors, 17 blinks; water: 11 acts, 6 actors, 23 blinks; event_ops: 9 acts, 6 actors, 16 blinks; sanitation_2: 11 acts, 6 actors, 18 blinks"
+  },
+  {
+   "line": "F5",
+   "id": "Sanitation (full): the story's own flow reaches \"Fixed, in your chat\" through the checked photo: the overflowing sample rejected, the cleared one verified",
+   "status": "pass",
+   "detail": "done, 8/8; verbs report>understand>route>propose>approve>ack>ack>photo>photo>reject>ack>photo>photo>verify>fixed; chat: Fixed, in your chat Fixed: problem theek kar di gayi hai, photo check se pakka hua. Simulated crew; its photo is a sampl"
+  },
+  {
+   "line": "F5",
+   "id": "Women safety with Streetlights (full): closes with the patrol's logged visit (no photo of people) and the lit lamp's photo at night",
+   "status": "pass",
+   "detail": "done, 8/8; verbs report>understand>route>propose>approve>dispatch>ack>ack>ack>photo>verify>verify>visit>fixed; labels Routed: Women safety + Streetlights | Women safety proposes: 1 patrol to Rajwada now, with Streetlights to check the… | Women safety → crew: 1 patrol | Sunita: Patrol lead here. This lane goes on tonight's round… | Prakash: Streetlight team nikal gayi hai. Gali ki ek batti b… | Farhan: Found the fault: the lamp's fuse had blown. Replaci… | Verified: A streetlight is glowing and the narrow lane at night is clearl… | Kavita: visit logged, no photo of people; chat: Fixed, in your chat Fixed: Verified by photo check Simulated crew; its photo is a sample"
+  },
+  {
+   "line": "F5",
+   "id": "Traffic (full): closes with the marshal's acknowledgement",
+   "status": "pass",
+   "detail": "done, 6/6; items: [x] A report comes in / [x] Routed to Traffic / [x] Traffic proposes a crew / [x] Approved and dispatched / [x] The crew is on the way / [x] Closed on the marshal’s word; chat: "
+  },
+  {
+   "line": "F5",
+   "id": "Emergency (full): the 112 reply and tracked, never \"fixed\"",
+   "status": "fail",
+   "detail": "done, 5/5; chats: fs-chat urgent: In the reporter’s chat simulated Abhi 112 par call kijiye. Aapki report sheher ke Emergency desk tak pahunch gayi hai, wahan ise track kiya ja raha hai. Call 11"
+  },
+  {
+   "line": "F5",
+   "id": "short flow roads runs with one tap and ticks its checklist",
+   "status": "pass",
+   "detail": "done, 7/7 in 13738 ms; items: [x] A report comes in / [x] Routed to Roads / [x] Roads proposes a crew / [x] Approved and dispatched / [x] The crew is on the way / [x] The photo, verified / [x] Fixed, in the reporter’s chat"
+  },
+  {
+   "line": "F5",
+   "id": "short flow water runs with one tap and ticks its checklist",
+   "status": "pass",
+   "detail": "done, 7/7 in 14244 ms; items: [x] A report comes in / [x] Routed to Water / [x] Water proposes a crew / [x] Approved and dispatched / [x] The crew is on the way / [x] The photo, verified / [x] Fixed, in the reporter’s chat"
+  },
+  {
+   "line": "F5",
+   "id": "short flow event_ops runs with one tap and ticks its checklist",
+   "status": "pass",
+   "detail": "done, 6/6 in 10711 ms; items: [x] A report comes in / [x] Routed to Event operations / [x] Event operations proposes a crew / [x] Approved and dispatched / [x] The crew is on the way / [x] Closed on the crew’s word"
+  },
+  {
+   "line": "F5",
+   "id": "short flow sanitation_2 runs with one tap and ticks its checklist",
+   "status": "pass",
+   "detail": "done, 7/7 in 13747 ms; items: [x] A report comes in / [x] Routed to Sanitation / [x] Sanitation proposes a crew / [x] Approved and dispatched / [x] The crew is on the way / [x] The photo, verified / [x] Fixed, in the reporter’s chat"
+  },
+  {
+   "line": "F5",
+   "id": "the checklist ticks in step with the tree (each flow: ticks arrive while activity events arrive)",
+   "status": "pass",
+   "detail": "sanitation: ticks at 540,2089,3099,4613,10172,17743,18754 ms; women_safety: ticks at 537,2088,3099,4612,7140,12701,13709 ms; traffic: ticks at 541,2092,3104,4620,7149,10176 ms; emergency: ticks at 539,1588,3102,6645,9673 ms; roads: ticks at 541,2087,3604,4611,7137,11181 ms; water: ticks at 540,2593,3604,4616,7141,11681,12186 ms; event_ops: ticks at 540,2085,3602,4609,7137,9159 ms; sanitation_2: ticks at 538,2090,3102,4615,7141,11184,12193 ms"
+  },
+  {
+   "line": "F5",
+   "id": "\"Fixed, in your chat\" shows on the right (the Sanitation flow's card with the crew's checked photo)",
+   "status": "pass",
+   "detail": "The Rajwada bins Sanitation Running Your report Routed to Sanitation Sanitation proposes a crew Approve, but send 3 The crew is on the way A photo turned down The photo, verified Fixed, in your chat “The dustbins at the Rajwada food stalls are overflowing again t…” (sample report) Simulated crews an"
+  },
+  {
+   "line": "F5",
+   "id": "no points or coins on chapter 5",
+   "status": "pass",
+   "detail": "[]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "server after: {\"tasks\":[{\"agent\":\"sanitation\",\"status\":\"closed\",\"crew\":3},{\"agent\":\"sanitation\",\"status\":\"proposed\",\"crew\":4},{\"agent\":\"women_safety\",\"status\":\"proposed\",\"crew\":1},{\"agent\":\"traffic\",\"status\":\"proposed\",\"crew\":2},{\"agent\":\"women_safety\",\"status\":\"closed\",\"crew\":1},{\"agent\":\"traffic\",\"status\":\"acknowledged\",\"crew\":2},{\"agent\":\"emergency\",\"status\":\"acknowledged\",\"crew\":1},{\"agent\":\"roads\",\"status\":\"closed\",\"crew\":1},{\"agent\":\"water\",\"status\":\"closed\",\"crew\":1},{\"agent\":\"event_ops\",\"status\":\"acknowledged\",\"crew\":1},{\"agent\":\"sanitation\",\"status\":\"closed\",\"crew\":1}],\"pins\":[{\"kind\":\"safety\",\"place\":\"Rajwada\",\"status\":\"closed\",\"count\":1},{\"kind\":\"garbage\",\"place\":\"Rajwada food stalls\",\"status\":\"closed\",\"count\":5}]}"
+ ],
+ "timings": {
+  "tree": {
+   "chief": 1,
+   "agents": 8,
+   "crews": 24,
+   "labels": [
+    "Chief",
+    "Sanitation",
+    "Women",
+    "safety",
+    "Traffic",
+    "Emergency",
+    "Roads",
+    "Water",
+    "Street-",
+    "lights",
+    "Event",
+    "ops"
+   ],
+   "cap": "Run a flow: watch who acts, and where the data goes.\nCrews simulated"
+  },
+  "agent_row": {
+   "labels": [
+    "स City Ops",
+    "Sanitation",
+    "Women safety",
+    "Traffic",
+    "Emergency",
+    "Roads",
+    "Water",
+    "Streetlights",
+    "Event operations"
+   ],
+   "sw": 736,
+   "cw": 362,
+   "size": [
+    76,
+    76,
+    76
+   ],
+   "avatar": 52
+  },
+  "approve_audio_events": [
+   {
+    "ev": "play-rejected",
+    "ms": 41,
+    "src": "/audio/fillers/chief-en.mp3",
+    "err": "AbortError: The play() request was interrupted by a call to pause(). https://goo.gl/LdLk22"
+   },
+   {
+    "ev": "playing",
+    "ms": 126,
+    "src": "/audio/fillers/chief-en.mp3",
+    "dur": 2.24
+   },
+   {
+    "ev": "ended",
+    "ms": 2448,
+    "src": "/audio/fillers/chief-en.mp3",
+    "dur": 2.24
+   },
+   {
+    "ev": "playing",
+    "ms": 7420,
+    "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzL",
+    "dur": 7
+   },
+   {
+    "ev": "ended",
+    "ms": 14501,
+    "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzL",
+    "dur": 7
+   },
+   {
+    "ev": "playing",
+    "ms": 15123,
+    "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzL",
+    "dur": 5.07
+   }
+  ],
+  "approve_filler_ms": 126,
+  "approve_chief_first_word_ms": 7420,
+  "approve_chief_second_clip_ms": 15123,
+  "approve_one_tap": {
+   "visible": true,
+   "label": "“Approve, but send 3”",
+   "first_audio_ms": 126,
+   "dur": 2.24,
+   "src": "/audio/fillers/chief-en.mp3"
+  },
+  "points:ch5": "none",
+  "overflow:ch5": "none"
+ },
+ "shots": [
+  "out/verify-img/prev-full-desk/1440-F5-chapter-top.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-agent-row.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-agent-row-scrolled.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-agent-chat.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-before-approve.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-approved-spoken.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-sanitation-1-start.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-sanitation-4-done.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-women_safety-1-start.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-women_safety-4-done.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-traffic-1-start.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-traffic-4-done.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-emergency-1-start.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-emergency-4-done.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-roads-1-start.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-roads-4-done.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-water-1-start.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-water-4-done.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-event_ops-1-start.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-event_ops-4-done.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-sanitation_2-1-start.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-sanitation_2-4-done.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-checklist-and-fixed.jpg",
+  "out/verify-img/prev-full-desk/1440-F5-chapter-end.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 4.7372,
+  "elevenlabs": 2.2378
+ },
+ "f5_flows": [
+  {
+   "id": "sanitation",
+   "full": true,
+   "label": "Sanitation: The Rajwada bins",
+   "state": "done",
+   "ms": 20807,
+   "ticks_done": 8,
+   "ticks_of": 8,
+   "items": [
+    "[x] Your report",
+    "[x] Routed to Sanitation",
+    "[x] Sanitation proposes a crew",
+    "[x] Approve, but send 3",
+    "[x] The crew is on the way",
+    "[x] A photo turned down",
+    "[x] The photo, verified",
+    "[x] Fixed, in your chat"
+   ],
+   "chats": [
+    {
+     "cls": "fs-chat ok",
+     "text": "Fixed, in your chat Fixed: problem theek kar di gayi hai, photo check se pakka hua. Simulated crew; its photo is a sample",
+     "img": true
+    }
+   ],
+   "title": "The Rajwada bins\nSanitation",
+   "acts": 15,
+   "actors": [
+    "citizen",
+    "saathi",
+    "chief",
+    "sanitation",
+    "crew:sanitation:1",
+    "crew:sanitation:2",
+    "crew:sanitation:3"
+   ],
+   "verbs": [
+    "report",
+    "understand",
+    "route",
+    "propose",
+    "approve",
+    "ack",
+    "ack",
+    "photo",
+    "photo",
+    "reject",
+    "ack",
+    "photo",
+    "photo",
+    "verify",
+    "fixed"
+   ],
+   "labels": [
+    "Your report: Dustbins overflowing near the food carts",
+    "Sorted: garbage",
+    "Routed: Sanitation",
+    "Sanitation proposes: 3 sweepers to Rajwada food stalls now",
+    "Approved already: 3 sweepers",
+    "Ramesh: Rajwada ke thelon ke liye nikal gaye hain, do safai…",
+    "Savita: Reached the stalls. Every bin is full, and plates a…",
+    "Dinesh: Done, with a photo (sample)",
+    "Dinesh: Done. Kachra utha liya, photo bhej di hai. (sample photo)",
+    "Turned down: Bins are still overflowing and plates, cups and bags are scatte…",
+    "Ramesh: Understood: one bin was still overflowing. Emptying…",
+    "Savita: Done, with a photo (sample)",
+    "Savita: काम पूरा। सभी कूड़ेदान खाली हैं और ढक्कन बंद हैं, ज़मीन साफ़ है। नई फ़ोटो भेज दी है। (samp",
+    "Verified: Two closed bins stand upright, and the ground around them is cl…",
+    "Fixed, in your chat"
+   ],
+   "busy": 41,
+   "sawSay": false,
+   "sayAt": null,
+   "tick_times": [
+    {
+     "at": 540,
+     "done": 1,
+     "of": 8
+    },
+    {
+     "at": 2089,
+     "done": 2,
+     "of": 8
+    },
+    {
+     "at": 3099,
+     "done": 4,
+     "of": 8
+    },
+    {
+     "at": 4613,
+     "done": 5,
+     "of": 8
+    },
+    {
+     "at": 10172,
+     "done": 6,
+     "of": 8
+    },
+    {
+     "at": 17743,
+     "done": 7,
+     "of": 8
+    },
+    {
+     "at": 18754,
+     "done": 8,
+     "of": 8
+    }
+   ]
+  },
+  {
+   "id": "women_safety",
+   "full": true,
+   "label": "Women safety: The dark lane",
+   "state": "done",
+   "ms": 16273,
+   "ticks_done": 8,
+   "ticks_of": 8,
+   "items": [
+    "[x] A report comes in",
+    "[x] Routed to Women safety + Streetlights",
+    "[x] Women safety proposes a crew",
+    "[x] Approved and dispatched",
+    "[x] The crew is on the way",
+    "[x] The lit lamp, verified",
+    "[x] Patrol visit logged, no photo of people",
+    "[x] Fixed, in the reporter’s chat"
+   ],
+   "chats": [
+    {
+     "cls": "fs-chat ok",
+     "text": "Fixed, in your chat Fixed: Verified by photo check Simulated crew; its photo is a sample",
+     "img": true
+    }
+   ],
+   "title": "The dark lane\nWomen safety + Streetlights",
+   "acts": 14,
+   "actors": [
+    "citizen",
+    "saathi",
+    "chief",
+    "women_safety",
+    "crew:women_safety:1",
+    "crew:streetlights:1",
+    "crew:streetlights:2",
+    "streetlights",
+    "crew:women_safety:2"
+   ],
+   "verbs": [
+    "report",
+    "understand",
+    "route",
+    "propose",
+    "approve",
+    "dispatch",
+    "ack",
+    "ack",
+    "ack",
+    "photo",
+    "verify",
+    "verify",
+    "visit",
+    "fixed"
+   ],
+   "labels": [
+    "Your report: Dark, unsafe lane behind Rajwada at night, especially for girls",
+    "Sorted: safety · women safety, dark spot",
+    "Routed: Women safety + Streetlights",
+    "Women safety proposes: 1 patrol to Rajwada now, with Streetlights to check the…",
+    "Approved",
+    "Women safety → crew: 1 patrol",
+    "Sunita: Patrol lead here. This lane goes on tonight's round…",
+    "Prakash: Streetlight team nikal gayi hai. Gali ki ek batti b…",
+    "Farhan: Found the fault: the lamp's fuse had blown. Replaci…",
+    "Prakash: Done, with a photo (sample)",
+    "Prakash: बत्ती चालू हो गई है और गली में रोशनी है। रात की फ़ोटो भेज दी है। (sample photo)",
+    "Verified: A streetlight is glowing and the narrow lane at night is clearl…",
+    "Kavita: visit logged, no photo of people",
+    "Fixed, in your chat"
+   ],
+   "busy": 40,
+   "sawSay": false,
+   "sayAt": null,
+   "tick_times": [
+    {
+     "at": 537,
+     "done": 1,
+     "of": 8
+    },
+    {
+     "at": 2088,
+     "done": 2,
+     "of": 8
+    },
+    {
+     "at": 3099,
+     "done": 3,
+     "of": 8
+    },
+    {
+     "at": 4612,
+     "done": 4,
+     "of": 8
+    },
+    {
+     "at": 7140,
+     "done": 5,
+     "of": 8
+    },
+    {
+     "at": 12701,
+     "done": 6,
+     "of": 8
+    },
+    {
+     "at": 13709,
+     "done": 8,
+     "of": 8
+    }
+   ]
+  },
+  {
+   "id": "traffic",
+   "full": true,
+   "label": "Traffic: A jam at Vijay Nagar Square",
+   "state": "done",
+   "ms": 11726,
+   "ticks_done": 6,
+   "ticks_of": 6,
+   "items": [
+    "[x] A report comes in",
+    "[x] Routed to Traffic",
+    "[x] Traffic proposes a crew",
+    "[x] Approved and dispatched",
+    "[x] The crew is on the way",
+    "[x] Closed on the marshal’s word"
+   ],
+   "chats": [],
+   "title": "A jam at Vijay Nagar Square\nTraffic",
+   "acts": 10,
+   "actors": [
+    "citizen",
+    "saathi",
+    "chief",
+    "traffic",
+    "crew:traffic:1",
+    "crew:traffic:2"
+   ],
+   "verbs": [
+    "report",
+    "understand",
+    "route",
+    "propose",
+    "approve",
+    "dispatch",
+    "ack",
+    "ack",
+    "ack",
+    "close"
+   ],
+   "labels": [
+    "“Heavy traffic jam at Vijay Nagar Square, vehicles are stuck in…” (sample report)",
+    "Sorted: road · congestion",
+    "Routed: Traffic",
+    "Traffic proposes: 2 marshals to Vijay Nagar Square now",
+    "Approved",
+    "Traffic → crew: 2 marshals",
+    "Imran: Marshal Vijay Nagar chauraha ki taraf nikle hain. S…",
+    "Pooja: Reached the square. Holding the right turn for a mi…",
+    "Imran: ट्रैफ़िक फिर से चल रहा है। चारों तरफ़ की गाड़ियाँ न…",
+    "Closed on the marshal’s word"
+   ],
+   "busy": 21,
+   "sawSay": false,
+   "sayAt": null,
+   "tick_times": [
+    {
+     "at": 541,
+     "done": 1,
+     "of": 6
+    },
+    {
+     "at": 2092,
+     "done": 2,
+     "of": 6
+    },
+    {
+     "at": 3104,
+     "done": 3,
+     "of": 6
+    },
+    {
+     "at": 4620,
+     "done": 4,
+     "of": 6
+    },
+    {
+     "at": 7149,
+     "done": 5,
+     "of": 6
+    },
+    {
+     "at": 10176,
+     "done": 6,
+     "of": 6
+    }
+   ]
+  },
+  {
+   "id": "emergency",
+   "full": true,
+   "label": "Emergency: An accident, the 112 reply, tracked",
+   "state": "done",
+   "ms": 11222,
+   "ticks_done": 5,
+   "ticks_of": 5,
+   "items": [
+    "[x] A report comes in",
+    "[x] Call 112 now: the fixed reply",
+    "[x] Routed to Emergency",
+    "[x] The control room has it",
+    "[x] Tracked, never “fixed” by us"
+   ],
+   "chats": [
+    {
+     "cls": "fs-chat urgent",
+     "text": "In the reporter’s chat simulated Abhi 112 par call kijiye. Aapki report sheher ke Emergency desk tak pahunch gayi hai, wahan ise track kiya ja raha hai. Call 112 Fixed text, no AI. The city tracks it; it never says it is fixed.",
+     "img": false
+    }
+   ],
+   "title": "An accident, the 112 reply, tracked\nEmergency",
+   "acts": 10,
+   "actors": [
+    "citizen",
+    "saathi",
+    "chief",
+    "emergency",
+    "crew:emergency:1",
+    "crew:emergency:2",
+    "crew:emergency:3"
+   ],
+   "verbs": [
+    "report",
+    "track",
+    "understand",
+    "route",
+    "track",
+    "dispatch",
+    "ack",
+    "ack",
+    "ack",
+    "track"
+   ],
+   "labels": [
+    "“Bhawarkua chauraha par accident ho gaya hai, ek bike wala ghaya…” (sample report)",
+    "Abhi 112 par call kijiye. Aapki report sheher ke Emergency desk tak pahunch gayi hai, wahan ise track kiya ja raha hai.",
+    "Sorted: emergency · medical, accident",
+    "Routed: Emergency",
+    "Emergency: tracking, the citizen was told to call 112",
+    "Emergency → control room",
+    "Control room: Control room: the 112 number has been given to the…",
+    "Vikram: Dispatch ko khabar de di gayi hai. 112 ki gaadi Bha…",
+    "Anjali: Medical liaison: the responders have reached the sp…",
+    "Tracked with the control room: never “fixed” by us"
+   ],
+   "busy": 19,
+   "sawSay": false,
+   "sayAt": null,
+   "tick_times": [
+    {
+     "at": 539,
+     "done": 1,
+     "of": 5
+    },
+    {
+     "at": 1588,
+     "done": 2,
+     "of": 5
+    },
+    {
+     "at": 3102,
+     "done": 3,
+     "of": 5
+    },
+    {
+     "at": 6645,
+     "done": 4,
+     "of": 5
+    },
+    {
+     "at": 9673,
+     "done": 5,
+     "of": 5
+    }
+   ]
+  },
+  {
+   "id": "roads",
+   "full": false,
+   "label": "Roads: A pothole on AB Road",
+   "state": "done",
+   "ms": 13738,
+   "ticks_done": 7,
+   "ticks_of": 7,
+   "items": [
+    "[x] A report comes in",
+    "[x] Routed to Roads",
+    "[x] Roads proposes a crew",
+    "[x] Approved and dispatched",
+    "[x] The crew is on the way",
+    "[x] The photo, verified",
+    "[x] Fixed, in the reporter’s chat"
+   ],
+   "chats": [
+    {
+     "cls": "fs-chat ok",
+     "text": "Fixed, in the reporter’s chat simulated Fixed: Verified by photo check Simulated crew; its photo is a sample",
+     "img": true
+    }
+   ],
+   "title": "A pothole on AB Road\nRoads · short flow",
+   "acts": 11,
+   "actors": [
+    "citizen",
+    "saathi",
+    "chief",
+    "roads",
+    "crew:roads:1",
+    "crew:roads:2"
+   ],
+   "verbs": [
+    "report",
+    "understand",
+    "route",
+    "propose",
+    "approve",
+    "dispatch",
+    "ack",
+    "photo",
+    "photo",
+    "verify",
+    "fixed"
+   ],
+   "labels": [
+    "“There is a big pothole on AB Road. Two-wheelers swerve around i…” (sample report)",
+    "Sorted: road",
+    "Routed: Roads",
+    "Roads proposes: 1 worker to AB Road now",
+    "Approved",
+    "Roads → crew: 1 worker",
+    "Mahesh: Road crew on the way with patching mix. We will fil…",
+    "Geeta: Done, with a photo (sample)",
+    "Geeta: Gadda bhar diya hai aur roller phira diya hai. Photo bhej di hai. (sample photo)",
+    "Verified: A pothole on the road is now filled with fresh black asphalt pa…",
+    "Fixed, in the reporter’s chat"
+   ],
+   "busy": 17,
+   "sawSay": false,
+   "sayAt": null,
+   "tick_times": [
+    {
+     "at": 541,
+     "done": 1,
+     "of": 7
+    },
+    {
+     "at": 2087,
+     "done": 2,
+     "of": 7
+    },
+    {
+     "at": 3604,
+     "done": 3,
+     "of": 7
+    },
+    {
+     "at": 4611,
+     "done": 4,
+     "of": 7
+    },
+    {
+     "at": 7137,
+     "done": 5,
+     "of": 7
+    },
+    {
+     "at": 11181,
+     "done": 7,
+     "of": 7
+    }
+   ]
+  },
+  {
+   "id": "water",
+   "full": false,
+   "label": "Water: A blocked drain at Choithram Mandi",
+   "state": "done",
+   "ms": 14244,
+   "ticks_done": 7,
+   "ticks_of": 7,
+   "items": [
+    "[x] A report comes in",
+    "[x] Routed to Water",
+    "[x] Water proposes a crew",
+    "[x] Approved and dispatched",
+    "[x] The crew is on the way",
+    "[x] The photo, verified",
+    "[x] Fixed, in the reporter’s chat"
+   ],
+   "chats": [
+    {
+     "cls": "fs-chat ok",
+     "text": "Fixed, in the reporter’s chat simulated Fixed: problem theek kar di gayi hai, photo check se pakka hua. Simulated crew; its photo is a sample",
+     "img": true
+    }
+   ],
+   "title": "A blocked drain at Choithram Mandi\nWater · short flow",
+   "acts": 11,
+   "actors": [
+    "citizen",
+    "saathi",
+    "chief",
+    "water",
+    "crew:water:1",
+    "crew:water:3"
+   ],
+   "verbs": [
+    "report",
+    "understand",
+    "route",
+    "propose",
+    "approve",
+    "dispatch",
+    "ack",
+    "photo",
+    "photo",
+    "verify",
+    "fixed"
+   ],
+   "labels": [
+    "“Paani sadak par jama hai, naali band hai. Baarish ke baad se pa…” (sample report)",
+    "Sorted: water",
+    "Routed: Water",
+    "Water proposes: 1 plumber to Choithram Mandi now",
+    "Approved",
+    "Water → crew: 1 plumber",
+    "Anil: Plumber ki team nikal gayi hai. Choithram Mandi ki…",
+    "Deepak: Done, with a photo (sample)",
+    "Deepak: नाली साफ़ कर दी है और पानी निकल गया है। सड़क सूखी है, फ़ोटो भेज दी है। (sample photo)",
+    "Verified: Street with closed shops shows a clean drain grate, no leaking…",
+    "Fixed, in the reporter’s chat"
+   ],
+   "busy": 23,
+   "sawSay": false,
+   "sayAt": null,
+   "tick_times": [
+    {
+     "at": 540,
+     "done": 1,
+     "of": 7
+    },
+    {
+     "at": 2593,
+     "done": 2,
+     "of": 7
+    },
+    {
+     "at": 3604,
+     "done": 3,
+     "of": 7
+    },
+    {
+     "at": 4616,
+     "done": 4,
+     "of": 7
+    },
+    {
+     "at": 7141,
+     "done": 5,
+     "of": 7
+    },
+    {
+     "at": 11681,
+     "done": 6,
+     "of": 7
+    },
+    {
+     "at": 12186,
+     "done": 7,
+     "of": 7
+    }
+   ]
+  },
+  {
+   "id": "event_ops",
+   "full": false,
+   "label": "Event operations: A pushing queue at the stadium gate",
+   "state": "done",
+   "ms": 10711,
+   "ticks_done": 6,
+   "ticks_of": 6,
+   "items": [
+    "[x] A report comes in",
+    "[x] Routed to Event operations",
+    "[x] Event operations proposes a crew",
+    "[x] Approved and dispatched",
+    "[x] The crew is on the way",
+    "[x] Closed on the crew’s word"
+   ],
+   "chats": [],
+   "title": "A pushing queue at the stadium gate\nEvent operations · short flow",
+   "acts": 9,
+   "actors": [
+    "citizen",
+    "saathi",
+    "chief",
+    "event_ops",
+    "crew:event_ops:1",
+    "crew:event_ops:3"
+   ],
+   "verbs": [
+    "report",
+    "understand",
+    "route",
+    "propose",
+    "approve",
+    "dispatch",
+    "ack",
+    "ack",
+    "close"
+   ],
+   "labels": [
+    "“The entry queue at Holkar Stadium has no barricade and people a…” (sample report)",
+    "Sorted: event · blocked road, venue crowd",
+    "Routed: Event operations",
+    "Event operations proposes: 1 volunteer to Holkar Stadium now",
+    "Approved",
+    "Event operations → crew: 1 volunteer",
+    "Neha: Volunteers are heading to the stadium gate with bar…",
+    "Kunal: Gate par barricade lag gaya hai aur do line ban gay…",
+    "Closed on the crew’s word"
+   ],
+   "busy": 16,
+   "sawSay": false,
+   "sayAt": null,
+   "tick_times": [
+    {
+     "at": 540,
+     "done": 1,
+     "of": 6
+    },
+    {
+     "at": 2085,
+     "done": 2,
+     "of": 6
+    },
+    {
+     "at": 3602,
+     "done": 3,
+     "of": 6
+    },
+    {
+     "at": 4609,
+     "done": 4,
+     "of": 6
+    },
+    {
+     "at": 7137,
+     "done": 5,
+     "of": 6
+    },
+    {
+     "at": 9159,
+     "done": 6,
+     "of": 6
+    }
+   ]
+  },
+  {
+   "id": "sanitation_2",
+   "full": false,
+   "label": "Sanitation: A second case at the BCC food court",
+   "state": "done",
+   "ms": 13747,
+   "ticks_done": 7,
+   "ticks_of": 7,
+   "items": [
+    "[x] A report comes in",
+    "[x] Routed to Sanitation",
+    "[x] Sanitation proposes a crew",
+    "[x] Approved and dispatched",
+    "[x] The crew is on the way",
+    "[x] The photo, verified",
+    "[x] Fixed, in the reporter’s chat"
+   ],
+   "chats": [
+    {
+     "cls": "fs-chat ok",
+     "text": "Fixed, in the reporter’s chat simulated Fixed: Verified by photo check Simulated crew; its photo is a sample",
+     "img": true
+    }
+   ],
+   "title": "A second case at the BCC food court\nSanitation · short flow",
+   "acts": 11,
+   "actors": [
+    "citizen",
+    "saathi",
+    "chief",
+    "sanitation",
+    "crew:sanitation:1",
+    "crew:sanitation:2"
+   ],
+   "verbs": [
+    "report",
+    "understand",
+    "route",
+    "propose",
+    "approve",
+    "dispatch",
+    "ack",
+    "photo",
+    "photo",
+    "verify",
+    "fixed"
+   ],
+   "labels": [
+    "“The bins at the BCC food court are overflowing after the evenin…” (sample report)",
+    "Sorted: garbage",
+    "Routed: Sanitation",
+    "Sanitation proposes: 1 sweeper to BCC Food Court now",
+    "Approved",
+    "Sanitation → crew: 1 sweeper",
+    "Ramesh: Sweepers are on the way to the food court.",
+    "Savita: Done, with a photo (sample)",
+    "Savita: Dustbin khaali kar diye hain aur floor saaf hai. Photo bhej di hai. (sample photo)",
+    "Verified: Two bins with closed lids stand clean; the wet floor around the…",
+    "Fixed, in the reporter’s chat"
+   ],
+   "busy": 18,
+   "sawSay": false,
+   "sayAt": null,
+   "tick_times": [
+    {
+     "at": 538,
+     "done": 1,
+     "of": 7
+    },
+    {
+     "at": 2090,
+     "done": 2,
+     "of": 7
+    },
+    {
+     "at": 3102,
+     "done": 3,
+     "of": 7
+    },
+    {
+     "at": 4615,
+     "done": 4,
+     "of": 7
+    },
+    {
+     "at": 7141,
+     "done": 5,
+     "of": 7
+    },
+    {
+     "at": 11184,
+     "done": 6,
+     "of": 7
+    },
+    {
+     "at": 12193,
+     "done": 7,
+     "of": 7
+    }
+   ]
+  }
+ ],
+ "server_after": {
+  "tasks": [
+   {
+    "agent": "sanitation",
+    "status": "closed",
+    "crew": 3
+   },
+   {
+    "agent": "sanitation",
+    "status": "proposed",
+    "crew": 4
+   },
+   {
+    "agent": "women_safety",
+    "status": "proposed",
+    "crew": 1
+   },
+   {
+    "agent": "traffic",
+    "status": "proposed",
+    "crew": 2
+   },
+   {
+    "agent": "women_safety",
+    "status": "closed",
+    "crew": 1
+   },
+   {
+    "agent": "traffic",
+    "status": "acknowledged",
+    "crew": 2
+   },
+   {
+    "agent": "emergency",
+    "status": "acknowledged",
+    "crew": 1
+   },
+   {
+    "agent": "roads",
+    "status": "closed",
+    "crew": 1
+   },
+   {
+    "agent": "water",
+    "status": "closed",
+    "crew": 1
+   },
+   {
+    "agent": "event_ops",
+    "status": "acknowledged",
+    "crew": 1
+   },
+   {
+    "agent": "sanitation",
+    "status": "closed",
+    "crew": 1
+   }
+  ],
+  "pins": [
+   {
+    "kind": "safety",
+    "place": "Rajwada",
+    "status": "closed",
+    "count": 1
+   },
+   {
+    "kind": "garbage",
+    "place": "Rajwada food stalls",
+    "status": "closed",
+    "count": 5
+   }
+  ]
+ },
+ "spend_after": {
+  "anthropic": 4.9775,
+  "elevenlabs": 2.2764
+ },
+ "finished": "2026-11-30T15:15:49.846Z"
+}

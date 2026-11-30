@@ -1,0 +1,26 @@
+{
+ "url": "https://indore-saathi-4giye5zee-hrizzup.vercel.app",
+ "room": "t-b10c05",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "dbg5",
+ "started": "2026-11-30T15:30:44.162Z",
+ "checks": [],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [],
+ "spend_before": {
+  "anthropic": 5.8591,
+  "elevenlabs": 2.6012
+ },
+ "spend_after": {
+  "anthropic": 5.8856,
+  "elevenlabs": 2.6148
+ },
+ "finished": "2026-11-30T15:32:47.613Z"
+}

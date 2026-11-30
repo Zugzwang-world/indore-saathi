@@ -1,0 +1,148 @@
+{
+ "url": "https://indore-saathi-4giye5zee-hrizzup.vercel.app",
+ "room": "t-b10c08",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "flowhi2",
+ "started": "2026-11-30T15:34:19.040Z",
+ "checks": [
+  {
+   "line": "C5",
+   "id": "the Sanitation flow reaches its close (all steps ticked, \"Fixed, in your chat\")",
+   "status": "pass",
+   "detail": "done; 8/8; Fixed, in your chat Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई Simulated crew; its photo is a sam"
+  },
+  {
+   "line": "C5",
+   "id": "the approve button appeared during the flow",
+   "status": "fail",
+   "detail": "the \"Approve, but send 3\" button never showed"
+  },
+  {
+   "line": "C4",
+   "id": "Hindi: the citizen's \"Fixed\" is in Devanagari",
+   "status": "pass",
+   "detail": "thread: [{\"from\":\"official\",\"text\":\"आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है।\"},{\"from\":\"official\",\"text\":\"Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई\"}]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "\"Fixed\" text in the thread: [{\"from\":\"official\",\"text\":\"आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है।\"},{\"from\":\"official\",\"text\":\"Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई\"}]"
+ ],
+ "timings": {
+  "info": {
+   "pin": "p_wc8o47kc",
+   "user": "u-rov…",
+   "ukey": "saathi.user",
+   "keys": [
+    "saathi.last_heard",
+    "saathi.user",
+    "saathi.story.state.t-b10c08",
+    "saathi.turns",
+    "saathi.chat.t-b10c08.u-rovxe8p2ha"
+   ]
+  },
+  "flow": {
+   "state": "done",
+   "ms": 22706,
+   "ticks": [
+    {
+     "at": 542,
+     "done": 0,
+     "of": 8
+    },
+    {
+     "at": 1549,
+     "done": 1,
+     "of": 8
+    },
+    {
+     "at": 3056,
+     "done": 2,
+     "of": 8
+    },
+    {
+     "at": 4564,
+     "done": 3,
+     "of": 8
+    },
+    {
+     "at": 6074,
+     "done": 4,
+     "of": 8
+    },
+    {
+     "at": 9094,
+     "done": 5,
+     "of": 8
+    },
+    {
+     "at": 13622,
+     "done": 6,
+     "of": 8
+    },
+    {
+     "at": 19156,
+     "done": 8,
+     "of": 8
+    }
+   ],
+   "items": [
+    "[x] Your report",
+    "[x] Routed to Sanitation",
+    "[x] Sanitation proposes a crew",
+    "[x] Approve, but send 3",
+    "[x] The crew is on the way",
+    "[x] A photo turned down",
+    "[x] The photo, verified",
+    "[x] Fixed, in your chat"
+   ],
+   "chats": [
+    {
+     "cls": "fs-chat ok",
+     "text": "Fixed, in your chat Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई Simulated crew; its photo is a sample",
+     "img": true
+    }
+   ]
+  },
+  "thread_official": [
+   {
+    "from": "official",
+    "text": "आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है।"
+   },
+   {
+    "from": "official",
+    "text": "Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई"
+   }
+  ],
+  "citizen_chat_tail": [
+   "On the map Rajwada food stalls",
+   "Joined: 2 reports 1 person on one pin 2 reports",
+   "Category: Sanitation Sonnet 5.5, medium effort",
+   "Sent to Sanitation Sanitation",
+   "WHAT THE CITY LEARNS FROM IT KIND AND CATEGORIES Garbage Sanitation HOUR 21:00 slot 21-24 URGENCY Normal PEOPLE 1 Understood by Sonnet 5.5, medium effort All 9 fields",
+   "धन्यवाद। आपकी बात Rajwada food stalls वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। 09:03 pm",
+   "Assigned आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है।",
+   "Fixed समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई"
+  ],
+  "overflow:flow": "none"
+ },
+ "shots": [
+  "out/verify-img/prev-gateC/390-C5-hi-chapter5.jpg",
+  "out/verify-img/prev-gateC/390-C4-hi-flow-done.jpg",
+  "out/verify-img/prev-gateC/390-C4-hi-citizen-chat.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 6.1247,
+  "elevenlabs": 2.7156
+ },
+ "spend_after": {
+  "anthropic": 6.1689,
+  "elevenlabs": 2.7316
+ },
+ "finished": "2026-11-30T15:35:55.110Z"
+}

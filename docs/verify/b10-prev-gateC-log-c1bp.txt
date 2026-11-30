@@ -1,0 +1,6 @@
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+PASS  [C1] /explore (after the 3D scene loads): no "WhatsApp"; the honest label shows: 193 chars: RAJWADA, INDORE Stylised 3D, not to scale The walk round Rajwada is in 3D on a laptop. Here, the square at night, the food stall, and the mission marker. START THE MISSION ← Back to the story; overflow none
+PASS  [C1] an issue page for an open pin (p_66xtsmuu): loads (API 200), no "WhatsApp": LiveRajwada food stalls 1 person reported this 4 2 2 2 2 2 3 2 2 2 2 3 3 2 2 3 2 OpenFreeMap © OpenMapTiles Data from OpenStreetMap स Indore Saathi इंदौर साथी room t-b10c05 What people across Indore are reporting, live 36 pins from 59 reports, 30 still open Garbage 8 Safety 8 Water 3 Roads 7 Crowds 
+wrote /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prev-gateC-phone-c1b-20261130-gateC.json
+console errors: [] failed: [] pageerrors: []
+spend {"anthropic":5.9311,"elevenlabs":2.6442} -> {"anthropic":6.061,"elevenlabs":2.7047}

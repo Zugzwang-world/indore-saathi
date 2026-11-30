@@ -1,0 +1,56 @@
+{
+ "target": "http://localhost:3060 (build) -> :3055 (vercel dev API)",
+ "forced": "SAATHI_FORCE_CAP=all (vercel dev)",
+ "size": "1440x900",
+ "room": "t-b10d10",
+ "started": "2026-11-30T15:14:13.759Z",
+ "checks": [
+  {
+   "line": "F9",
+   "id": "the local server is at the forced cap (health says capped: true)",
+   "status": "pass",
+   "detail": "capped=true"
+  },
+  {
+   "line": "F9",
+   "id": "a typed report still pins at the forced cap",
+   "status": "pass",
+   "detail": "pin event: {\"kind\":\"water\",\"place\":\"Bhawarkua Square\",\"count\":1}; cards: understood: Understood: water sorted by the keyword rules | placed: Placed: Bhawarkua Square | pin: On the map Bhawarkua Square · first to report | category: Category: Water | routed: Sent to Water Water | params: WHAT THE CITY LEARNS FROM IT KIND AND CATEGORIES Water Water HOUR 20:00 slot 18-21 URGENCY Normal PE"
+  },
+  {
+   "line": "F9",
+   "id": "the reply says Saathi \"has used its demo budget\"",
+   "status": "pass",
+   "detail": "-21 URGENCY Normal PEOPLE 1 Sorted by the keyword rules All 9 fields Saathi has used its demo budget, so this reply is short. Your report is on the map."
+  },
+  {
+   "line": "F9",
+   "id": "no paid voice at the cap (no audio event on the report turn)",
+   "status": "pass",
+   "detail": "events: step, pin, cap, params, done"
+  },
+  {
+   "line": "F9",
+   "id": "an emergency still gets the fixed 112 reply with its button (tel:112)",
+   "status": "pass",
+   "detail": "button [{\"href\":\"tel:112\",\"text\":\"Call 112\",\"visible\":true}]; pin event: none; reply:  emergency medical Placed: Brilliant Convention Centre Sent to Emergency Emergency Abhi 112 par call kijiye. Aapki report sheher ke Emergency desk tak pahunch gayi hai, wahan ise track kiya ja raha hai. 08:44 pm Call 112"
+  },
+  {
+   "line": "F9",
+   "id": "the guide's tappable questions still answer (five questions, each with its stored answer)",
+   "status": "pass",
+   "detail": "[\"Rajwada, also called the Holkar Palace, was begun in 1747 by Malhar Ra\",\"Sarafa Bazaar, just behind Rajwada, is a silver jewellery market by da\",\"Rajwada is the hub of the old bazaars. Sarafa Bazaar, close by, is kno\",\"Rajwada reopened to the public on 1 March 2023, but I could not confir\",\"In the game tonight, all simulated: the Neem Chhaon stall gives a hot \"]"
+  },
+  {
+   "line": "F9",
+   "id": "a typed free question at the cap says it does not know (no model call)",
+   "status": "pass",
+   "detail": "I don't know that one; ask me about its history, food, shopping or hours. Saathi has used its demo budget, so for now it answers the questions below."
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": []
+ },
+ "finished": "2026-11-30T15:14:38.224Z"
+}

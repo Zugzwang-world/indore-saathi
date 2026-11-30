@@ -1,0 +1,25 @@
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+smoke: https://indore-saathi-4giye5zee-hrizzup.vercel.app (live rooms, GETs only), 11 routes at 1440x900 and 390x844
+PASS 1440x900 /           16.1 s, 2 paid calls refused
+PASS 1440x900 /map        6.3 s
+PASS 1440x900 /chat       5.0 s
+PASS 1440x900 /ops        4.7 s
+PASS 1440x900 /crew       4.5 s
+PASS 1440x900 /official   8.9 s
+PASS 1440x900 /memory     8.9 s
+PASS 1440x900 /how        3.7 s
+PASS 1440x900 /explore    9.2 s
+PASS 1440x900 /presenter  4.5 s
+PASS 1440x900 /privacy    4.6 s
+PASS 390x844  /           14.7 s, 2 paid calls refused
+PASS 390x844  /map        5.3 s
+PASS 390x844  /chat       3.9 s
+PASS 390x844  /ops        4.4 s
+PASS 390x844  /crew       4.3 s
+PASS 390x844  /official   5.9 s
+PASS 390x844  /memory     5.9 s
+PASS 390x844  /how        3.7 s
+PASS 390x844  /explore    9.2 s
+PASS 390x844  /presenter  4.1 s
+PASS 390x844  /privacy    4.1 s
+smoke: all lines pass

@@ -1,0 +1,184 @@
+{
+ "url": "https://indore-saathi-4giye5zee-hrizzup.vercel.app",
+ "room": "t-b10c04",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "flow",
+ "started": "2026-11-30T15:27:57.288Z",
+ "checks": [
+  {
+   "line": "C4",
+   "id": "hi: the sample line, then the voice note, make the report (voice card, heard text)",
+   "status": "pass",
+   "detail": "heard \"राजवाड़ा के पास गली में कचरे का ढेर लगा है। कई दिनों से किसी ने नहीं उठाया।\""
+  },
+  {
+   "line": "C4",
+   "id": "hi: Saathi's reply to the voice note is Devanagari",
+   "status": "pass",
+   "detail": "धन्यवाद। आपकी बात Rajwada food stalls वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 08:58 pm"
+  },
+  {
+   "line": "C5",
+   "id": "the Sanitation flow reaches its close (all steps ticked, \"Fixed, in your chat\")",
+   "status": "pass",
+   "detail": "done; 8/8; Fixed, in your chat Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई Simulated crew; its photo is a sam"
+  },
+  {
+   "line": "C5",
+   "id": "the approve button appeared during the flow",
+   "status": "fail",
+   "detail": "the \"Approve, but send 3\" button never showed"
+  },
+  {
+   "line": "C4",
+   "id": "Hindi: the citizen's \"Fixed\" is in Devanagari",
+   "status": "pass",
+   "detail": "thread: [{\"from\":\"official\",\"text\":\"आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है।\"},{\"from\":\"official\",\"text\":\"Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई\"}]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "voice note heard: \"राजवाड़ा के पास गली में कचरे का ढेर लगा है। कई दिनों से किसी ने नहीं उठाया।\"; Saathi's last bubbles: [\"धन्यवाद, राजवाड़ा के पास भरे कूड़ेदानों की आपकी शिकायत हमने नक्शे पर दर्ज कर दी है। Play the spoken reply 08:58 pm\",\"धन्यवाद। आपकी बात Rajwada food stalls वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 08:58 pm\"]",
+  "\"Fixed\" text in the thread: [{\"from\":\"official\",\"text\":\"आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है।\"},{\"from\":\"official\",\"text\":\"Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई\"}]"
+ ],
+ "timings": {
+  "reset": 200,
+  "suggestions": [
+   "Rajwada ke paas khaane ke thelon ke paas dustbin bhar gaye hain",
+   "राजवाड़ा के पास खाने के ठेलों के पास कूड़ेदान भर गए हैं",
+   "The bins by the food stalls near Rajwada are overflowing"
+  ],
+  "voice": {
+   "heard": "राजवाड़ा के पास गली में कचरे का ढेर लगा है। कई दिनों से किसी ने नहीं उठाया।",
+   "saathi_bubbles": [
+    "Namaste! I’m Saathi, Indore’s city assistant. Tell me what you see: an overflowing bin, a dark road, a pothole, a crowd. Speak or type in Hindi, English or Hinglish, and I’ll put it on the city’s live map. बोलिए या लिखिए, मैं इसे शहर के नक्शे पर डाल दूँगा।",
+    "धन्यवाद, राजवाड़ा के पास भरे कूड़ेदानों की आपकी शिकायत हमने नक्शे पर दर्ज कर दी है। Play the spoken reply 08:58 pm",
+    "धन्यवाद। आपकी बात Rajwada food stalls वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 08:58 pm"
+   ],
+   "sheet_open": true
+  },
+  "info": {
+   "pin": "p_6ghfrb9c",
+   "user": "u-mnp…",
+   "ukey": "saathi.user",
+   "keys": [
+    "saathi.last_heard",
+    "saathi.user",
+    "saathi.chat.t-b10c04.u-mnp16di1nn",
+    "saathi.story.state.t-b10c04",
+    "saathi.turns"
+   ]
+  },
+  "flow": {
+   "state": "done",
+   "ms": 21712,
+   "ticks": [
+    {
+     "at": 543,
+     "done": 0,
+     "of": 8
+    },
+    {
+     "at": 1047,
+     "done": 1,
+     "of": 8
+    },
+    {
+     "at": 3061,
+     "done": 2,
+     "of": 8
+    },
+    {
+     "at": 4573,
+     "done": 3,
+     "of": 8
+    },
+    {
+     "at": 6079,
+     "done": 4,
+     "of": 8
+    },
+    {
+     "at": 9105,
+     "done": 5,
+     "of": 8
+    },
+    {
+     "at": 13133,
+     "done": 6,
+     "of": 8
+    },
+    {
+     "at": 18160,
+     "done": 7,
+     "of": 8
+    },
+    {
+     "at": 18664,
+     "done": 8,
+     "of": 8
+    }
+   ],
+   "items": [
+    "[x] Your report",
+    "[x] Routed to Sanitation",
+    "[x] Sanitation proposes a crew",
+    "[x] Approve, but send 3",
+    "[x] The crew is on the way",
+    "[x] A photo turned down",
+    "[x] The photo, verified",
+    "[x] Fixed, in your chat"
+   ],
+   "chats": [
+    {
+     "cls": "fs-chat ok",
+     "text": "Fixed, in your chat Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई Simulated crew; its photo is a sample",
+     "img": true
+    }
+   ]
+  },
+  "thread_official": [
+   {
+    "from": "official",
+    "text": "आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है।"
+   },
+   {
+    "from": "official",
+    "text": "Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई"
+   }
+  ],
+  "citizen_chat_tail": [
+   "On the map Rajwada food stalls",
+   "Joined: 2 reports 1 person on one pin 2 reports",
+   "Category: Sanitation Sonnet 5.5, medium effort",
+   "Sent to Sanitation Sanitation",
+   "WHAT THE CITY LEARNS FROM IT KIND AND CATEGORIES Garbage Sanitation HOUR 20:00 slot 18-21 URGENCY Normal PEOPLE 1 Understood by Sonnet 5.5, medium effort All 9 fields",
+   "धन्यवाद। आपकी बात Rajwada food stalls वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 08:58 pm",
+   "Assigned आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है।",
+   "Fixed समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई"
+  ],
+  "overflow:flow": "none"
+ },
+ "shots": [
+  "out/verify-img/prev-gateC/1440-C4-hi-before-line.jpg",
+  "out/verify-img/prev-gateC/1440-C4-hi-line-pinned.jpg",
+  "out/verify-img/prev-gateC/1440-C4-hi-voice-done.jpg",
+  "out/verify-img/prev-gateC/1440-C5-hi-chapter5.jpg",
+  "out/verify-img/prev-gateC/1440-C4-hi-flow-done.jpg",
+  "out/verify-img/prev-gateC/1440-C4-hi-citizen-chat.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 5.7005,
+  "elevenlabs": 2.5347
+ },
+ "spend_after": {
+  "anthropic": 5.8591,
+  "elevenlabs": 2.6012
+ },
+ "finished": "2026-11-30T15:30:00.976Z"
+}

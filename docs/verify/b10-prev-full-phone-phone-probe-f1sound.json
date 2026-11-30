@@ -1,0 +1,24 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "t-b10p03",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "probe-f1sound",
+ "started": "2026-11-30T15:13:27.959Z",
+ "checks": [],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/prev-full-phone/390-F1PROBE-after-tap.jpg"
+ ],
+ "spend_after": {
+  "anthropic": 4.7783,
+  "elevenlabs": 2.248
+ },
+ "finished": "2026-11-30T15:13:35.794Z"
+}

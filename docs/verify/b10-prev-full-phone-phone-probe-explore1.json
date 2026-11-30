@@ -1,0 +1,40 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "t-b10p07",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "probe-explore1",
+ "started": "2026-11-30T15:19:38.714Z",
+ "checks": [
+  {
+   "line": "F7",
+   "id": "/explore on a phone: load time",
+   "status": "pass",
+   "detail": "{\"load_ms\":381,\"paint\":[[\"first-paint\",372]],\"text\":\"RAJWADA, INDORE Stylised 3D, not to scale The walk round Rajwada is in 3D on a laptop. Here, the square at night, the food stall, and the mission marker. START \"}"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "explore": {
+   "load_ms": 381,
+   "paint": [
+    [
+     "first-paint",
+     372
+    ]
+   ],
+   "text": "RAJWADA, INDORE Stylised 3D, not to scale The walk round Rajwada is in 3D on a laptop. Here, the square at night, the food stall, and the mission marker. START "
+  }
+ },
+ "shots": [],
+ "spend_after": {
+  "anthropic": 5.3278,
+  "elevenlabs": 2.402
+ },
+ "finished": "2026-11-30T15:19:42.828Z"
+}

@@ -1,0 +1,32 @@
+{
+ "url": "https://indore-saathi-4giye5zee-hrizzup.vercel.app",
+ "room": "t-b10c04",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "how",
+ "started": "2026-11-30T15:36:24.689Z",
+ "checks": [],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "how: 2754 chars; lang mentions:  transcribe Turn the voice note into words 967 ms scribe_v3 lang: hin seconds: 5.7 language probability: 0.99 mean logprob: -0.003 understand So ||  publishable: yes place words: राजवाड़ा, Rajwada, गली, lane lang: hi urgency: normal full ms: 2300 scrub Remove phone numbers and personal detai || code, no model place: Rajwada food stalls source: list how: hint hint: rajwada-stalls hint used: yes merge Join a pin about the same thing nearb"
+ ],
+ "timings": {
+  "how_text": "स Indore Saathi Live map Saathi chat Under the hood Every report takes the same path. AI sorts it, finds the place words and writes the words; code places it, merges it and counts. Each step is timed. Your recent turns Latest 08:58:14 pm “राजवाड़ा के पास गली में कचरे का ढेर लगा है। कई दिनों से किसी ने नहीं उठाया।” A voice note, filed as garbage at Rajwada food stalls; 2 people reported it, at 08:58:29 pm. The pin was on the map 3.07 s after Saathi got the voice note; the first spoken word played at 3.07 s. transcribe Turn the voice note into words 967 ms scribe_v3 lang: hin seconds: 5.7 language probability: 0.99 mean logprob: -0.003 understand Sort it, find the place words, write the summary 2.02 s claude-sonnet-5-5 effort medium kind: garbage is report: yes intent: report publishable: yes place words: राजवाड़ा, Rajwada, गली, lane lang: hi urgency: normal full ms: 2300 scrub Remove phone numbers and personal details 0 ms code, no model removed: 0 place Find the spot on the map 0 ms code, no model place: Rajwada food stalls source: list how: hint hint: rajwada-stalls hint used: yes merge Join a pin about the same thing nearby 0 ms code, no model merged into: p_6ghfrb9c distance m: 0 count: 2 store Save the report 37 ms code, no model pin: p_6ghfrb9c report: r_bftqzia4 count: 2 route Pick the department agent 0 ms code, no model agent: sanitation reply Write the reply 0 ms code, no model template: yes reason: same reporter voice Speak the reply 284 ms eleven_v4_turbo chars: 8 bytes: 7985 AI step Code step Pin on the map First spoken word How it is built One assistant core behind every channel. The map, the officials and the memory all read the same store. Saathi chat Voice or text, in the browser or on a phone Messaging channels (next) Thin adapters on the same core. Not live yet. One assistant core Every turn, from any channel, runs the same steps and keeps a trace of each one AI steps Transcribe scribe_v3 Sort, place words, summary claude-sonnet-5-5 effort medium Reply wording claude-sonnet-5-5 effort low Spoken reply eleven_v4_turbo Code steps Scrub phone numbers and personal details out Place our Indore list, then the shared pin, then a geocoder Merge same kind, within the distance and the time window Counts every number the memory shows The store One table of anonymous reports and pins; the key stays on the server, browsers read it through /api Live city map Merged pins, shared by everyone Officials’ dashboard Assign, close, tell the reporters The city"
+ },
+ "shots": [
+  "out/verify-img/prev-gateC/1440-C4-how.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 6.1689,
+  "elevenlabs": 2.7316
+ },
+ "spend_after": {
+  "anthropic": 6.1689,
+  "elevenlabs": 2.7316
+ },
+ "finished": "2026-11-30T15:36:31.940Z"
+}

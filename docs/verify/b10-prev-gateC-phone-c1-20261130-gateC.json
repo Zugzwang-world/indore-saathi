@@ -1,0 +1,234 @@
+{
+ "url": "https://indore-saathi-4giye5zee-hrizzup.vercel.app",
+ "room": "t-b10c01",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "c1",
+ "started": "2026-11-30T15:28:48.562Z",
+ "checks": [
+  {
+   "line": "C1",
+   "id": "/: no \"WhatsApp\" in rendered text, labels, titles or alts",
+   "status": "pass",
+   "detail": "none (2450 chars of text)"
+  },
+  {
+   "line": "C1",
+   "id": "/map: no \"WhatsApp\" in rendered text, labels, titles or alts",
+   "status": "pass",
+   "detail": "none (401 chars of text)"
+  },
+  {
+   "line": "C1",
+   "id": "/chat: no \"WhatsApp\" in rendered text, labels, titles or alts",
+   "status": "pass",
+   "detail": "none (541 chars of text)"
+  },
+  {
+   "line": "C1",
+   "id": "/ops: no \"WhatsApp\" in rendered text, labels, titles or alts",
+   "status": "pass",
+   "detail": "none (2097 chars of text)"
+  },
+  {
+   "line": "C1",
+   "id": "/crew: no \"WhatsApp\" in rendered text, labels, titles or alts",
+   "status": "pass",
+   "detail": "none (286 chars of text)"
+  },
+  {
+   "line": "C1",
+   "id": "/official: no \"WhatsApp\" in rendered text, labels, titles or alts",
+   "status": "pass",
+   "detail": "none (4376 chars of text)"
+  },
+  {
+   "line": "C1",
+   "id": "/official: no \"WhatsApp\" badge",
+   "status": "pass",
+   "detail": "badges/classes seen: [\"rm-tbadge ts-proposed quiet:\",\"rm-tbadge ts-proposed quiet:\",\"rm-tbadge ts-proposed quiet:\"]"
+  },
+  {
+   "line": "C1",
+   "id": "/memory: no \"WhatsApp\" in rendered text, labels, titles or alts",
+   "status": "pass",
+   "detail": "none (728 chars of text)"
+  },
+  {
+   "line": "C1",
+   "id": "/how: no \"WhatsApp\" in rendered text, labels, titles or alts",
+   "status": "pass",
+   "detail": "none (2506 chars of text)"
+  },
+  {
+   "line": "C1",
+   "id": "/how shows \"Messaging channels (next)\", \"thin adapters on the same core\", marked not live",
+   "status": "pass",
+   "detail": "ls and the memory all read the same store. Saathi chat Voice or text, in the browser or on a phone Messaging channels (next) Thin adapters on the same core. Not live yet. One assistant core Every turn, from any channel, runs the same steps and keeps a trace of each one AI steps Transcribe scribe_v3 Sort, place words,"
+  },
+  {
+   "line": "C1",
+   "id": "/explore: no \"WhatsApp\" in rendered text, labels, titles or alts",
+   "status": "fail",
+   "detail": "none (193 chars of text)"
+  },
+  {
+   "line": "C1",
+   "id": "/presenter: no \"WhatsApp\" in rendered text, labels, titles or alts",
+   "status": "pass",
+   "detail": "none (3055 chars of text)"
+  },
+  {
+   "line": "C1",
+   "id": "/privacy: no \"WhatsApp\" in rendered text, labels, titles or alts",
+   "status": "pass",
+   "detail": "none (1503 chars of text)"
+  },
+  {
+   "line": "C1",
+   "id": "/privacy loads, its first line is the site's own line",
+   "status": "pass",
+   "detail": "first line: \"Indore’s AI companion for visitors, citizens and the city\"; h1: Privacy"
+  },
+  {
+   "line": "C1",
+   "id": "/privacy speaks of \"a messaging channel, when one is connected\"",
+   "status": "fail",
+   "detail": "can go on the map. An anonymous id per phone number: when a messaging channel is connected, your number is turned into a short code that cannot be turned back into the number. Saat"
+  },
+  {
+   "line": "C1",
+   "id": "/map?issue=p_s2wnu0y9 (an issue page): no \"WhatsApp\" in rendered text, labels, titles or alts",
+   "status": "pass",
+   "detail": "none (438 chars of text)"
+  },
+  {
+   "line": "C1",
+   "id": "/presenter without ?wa=1: no room switch and no outbox",
+   "status": "pass",
+   "detail": "switch:false outbox:false; steps: स Presenter The Demo Day run-sheet, top to bottom, before the judges arrive Spend Fine Claude 10.53 of 14.13 USD, ElevenLabs 3.79 of 4.91 USD in all. Daily fuse on this preview: Claude 5.85 of 12 USD today, ElevenLabs 2.58 of 5 USD today. The store Answers The"
+  },
+  {
+   "line": "C1",
+   "id": "/presenter with ?wa=1: the room switch and the outbox show",
+   "status": "pass",
+   "detail": "switch:true outbox:true; requests: /api/state?room=_config&key=whatsapp_room, /api/wa-outbox?limit=20; text: स Presenter The Demo Day run-sheet, top to bottom, before the judges arrive Spend Fine Claude 10.53 of 14.13 USD, ElevenLabs 3.79 of 4.91 USD in all. Daily fuse on this preview: Claude 5.85 of 12 USD today, ElevenLabs 2."
+  },
+  {
+   "line": "C1",
+   "id": "chapter 6's stack: \"Messaging channels (next)\", \"thin adapters on the same core\", marked not live",
+   "status": "pass",
+   "detail": "box: Messaging channels (next) thin adapters on the same core; not live yet"
+  }
+ ],
+ "issues": {
+  "console": [
+   "c1: Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "failed": [
+   "c1: HTTP 404 /api/issue/pin?room=t-b10c01&id=p_s2wnu0y9"
+  ],
+  "pageerrors": []
+ },
+ "notes": [
+  "overflow: {\"overflow:/\":\"none\",\"overflow:/map\":\"none\",\"overflow:/chat\":\"none\",\"overflow:/ops\":\"none\",\"overflow:/crew\":\"none\",\"overflow:/official\":\"none\",\"overflow:/memory\":\"none\",\"overflow:/how\":\"none\",\"overflow:/explore\":\"none\",\"overflow:/presenter\":\"none\",\"overflow:/privacy\":\"none\",\"overflow:/map?issue=p_s2wnu0y9\":\"none\",\"overflow:ch6\":\"none\"}"
+ ],
+ "timings": {
+  "overflow:/": "none",
+  "overflow:/map": "none",
+  "overflow:/chat": "none",
+  "overflow:/ops": "none",
+  "overflow:/crew": "none",
+  "overflow:/official": "none",
+  "official_badges": [
+   "rm-tbadge ts-proposed quiet:",
+   "rm-tbadge ts-proposed quiet:",
+   "rm-tbadge ts-proposed quiet:"
+  ],
+  "overflow:/memory": "none",
+  "overflow:/how": "none",
+  "overflow:/explore": "none",
+  "overflow:/presenter": "none",
+  "overflow:/privacy": "none",
+  "privacy_lede": "Indore’s AI companion for visitors, citizens and the city",
+  "overflow:/map?issue=p_s2wnu0y9": "none",
+  "presenter_wa1": {
+   "text": "स Presenter The Demo Day run-sheet, top to bottom, before the judges arrive Spend Fine Claude 10.53 of 14.13 USD, ElevenLabs 3.79 of 4.91 USD in all. Daily fuse on this preview: Claude 5.85 of 12 USD today, ElevenLabs 2.58 of 5 USD today. The store Answers The shared store answered just now. Last keep-alive Recent Last run 12 h ago (30 Nov, 09:00). 1 Reset the demo room Puts the demo room back to its seeded reports. The public city map is not touched. Afterwards, open the memory once so the plan is stored before the judges arrive. Reset the demo room WhatsApp reports land in Pick the demo room only if WhatsApp is on for this demo, meaning a judge’s number was added by hand in Meta’s test recipients. Switch back to the city map at the end of the day. The city map The demo room Now: messages to the WhatsApp number go to the demo room. 3 Auto crew (simulated) When on, the crew of each task ",
+   "reqs": [
+    "/api/state?room=_config&key=whatsapp_room",
+    "/api/wa-outbox?limit=20"
+   ]
+  },
+  "overflow:ch6": "none",
+  "found": {
+   "/": {
+    "len": 2450,
+    "wa": null
+   },
+   "/map": {
+    "len": 401,
+    "wa": null
+   },
+   "/chat": {
+    "len": 541,
+    "wa": null
+   },
+   "/ops": {
+    "len": 2097,
+    "wa": null
+   },
+   "/crew": {
+    "len": 286,
+    "wa": null
+   },
+   "/official": {
+    "len": 4376,
+    "wa": null
+   },
+   "/memory": {
+    "len": 728,
+    "wa": null
+   },
+   "/how": {
+    "len": 2506,
+    "wa": null
+   },
+   "/explore": {
+    "len": 193,
+    "wa": null
+   },
+   "/presenter": {
+    "len": 3055,
+    "wa": null
+   },
+   "/privacy": {
+    "len": 1503,
+    "wa": null
+   },
+   "/map?issue=p_s2wnu0y9": {
+    "len": 438,
+    "wa": null
+   }
+  }
+ },
+ "shots": [
+  "out/verify-img/prev-gateC/390-C1-route_.jpg",
+  "out/verify-img/prev-gateC/390-C1-route_official.jpg",
+  "out/verify-img/prev-gateC/390-C1-route_how.jpg",
+  "out/verify-img/prev-gateC/390-C1-route_presenter.jpg",
+  "out/verify-img/prev-gateC/390-C1-route_privacy.jpg",
+  "out/verify-img/prev-gateC/390-C1-route_map_issue_p_s2wnu0y9.jpg",
+  "out/verify-img/prev-gateC/390-C1-presenter-plain.jpg",
+  "out/verify-img/prev-gateC/390-C1-presenter-wa1.jpg",
+  "out/verify-img/prev-gateC/390-C1-ch6-stack.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 5.7797,
+  "elevenlabs": 2.564
+ },
+ "spend_after": {
+  "anthropic": 5.8591,
+  "elevenlabs": 2.6012
+ },
+ "finished": "2026-11-30T15:30:00.608Z"
+}

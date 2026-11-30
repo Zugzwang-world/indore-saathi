@@ -1,0 +1,320 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "t-b10d03",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "f1",
+ "started": "2026-11-30T15:12:32.174Z",
+ "checks": [
+  {
+   "line": "F1",
+   "id": "the header \"Indore Saathi\" is in the top fifth (< 180px)",
+   "status": "pass",
+   "detail": "{\"top\":36,\"bottom\":92,\"left\":156,\"right\":500,\"text\":\"Indore Saathi\"}"
+  },
+  {
+   "line": "F1",
+   "id": "its line \"Indore’s AI companion for visitors, citizens and the city\" is in the top fifth",
+   "status": "pass",
+   "detail": "{\"top\":102,\"bottom\":128,\"left\":156,\"right\":672,\"text\":\"Indore’s AI companion for visitors, citizens and the city\"}"
+  },
+  {
+   "line": "F1",
+   "id": "the QR code is in the top fifth",
+   "status": "pass",
+   "detail": "{\"top\":40,\"bottom\":124,\"left\":1165,\"right\":1249,\"text\":\"\"} / aside {\"top\":24,\"bottom\":140,\"left\":1149,\"right\":1382,\"text\":\"On your phone Scan to open the site there\"}"
+  },
+  {
+   "line": "F1",
+   "id": "the four removed lines are gone (IMC layer, cleanest-city + source, 311 + source, \"runs live in your own sandbox room\")",
+   "status": "pass",
+   "detail": "none of the four in the page text"
+  },
+  {
+   "line": "F1",
+   "id": "the pitch plays on its own (no tap) with short captions",
+   "status": "pass",
+   "detail": "8 distinct captions: [\"Today, the city's portal is a page to read.\",\"Its helpline bot is a menu: an option, a complaint, your location, then type.\",\"Indore Saathi changes that.\",\"Walk Rajwada in 3D. Ask it anything.\",\"Speak, snap, and it is on the live map.\",\"One report finds the right agents.\",\"Agents act, and your report is fixed. Simulated crews.\",\"The city learns. A real model, trained on simulated data.\"]"
+  },
+  {
+   "line": "F1",
+   "id": "the hook plays three scenes in order (portal, menu bot, bold line) before the reel",
+   "status": "pass",
+   "detail": "scenes 0,1,2; honest labels: [\"A generic city portal, redrawn in our own words\",\"A helpline bot's menu flow, redrawn in our own words\",\"Recorded from the live site\"]"
+  },
+  {
+   "line": "F1",
+   "id": "the reel (video, not the montage fallback) runs muted after the hook, on its own",
+   "status": "pass",
+   "detail": "mode video; video muted in all 6 polls of the reel before any tap; duration 41.1s, 1280px wide, currentTime advanced to 7.9s"
+  },
+  {
+   "line": "F1",
+   "id": "the reel covers chapters 2 to 6 and ends on the learning model",
+   "status": "pass",
+   "detail": "[\"2 Explore\",\"3 Report\",\"4 Together\",\"5 The city acts\",\"6 The city learns\"]"
+  },
+  {
+   "line": "F1",
+   "id": "the reel plays inline in the pitch frame",
+   "status": "pass",
+   "detail": "{\"playsInline\":true,\"w\":1226,\"h\":634,\"l\":156,\"r\":1382,\"controls\":false,\"fullscreen\":false}"
+  },
+  {
+   "line": "F1",
+   "id": "no sideways scroll",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "F1",
+   "id": "no points or coins on the landing",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "F1",
+   "id": "one tap turns the sound on in the hook; the button says \"Synthetic voice\" (labelled)",
+   "status": "pass",
+   "detail": "before \"Tap for sound\", after \"Synthetic voice\", aria \"Sound on, a synthetic voice: tap to mute\", audio events [{\"ev\":\"playing\",\"src\":\"/reel/hook-voice.mp3\",\"dur\":20}]"
+  },
+  {
+   "line": "F1",
+   "id": "in the reel the video itself carries the narration once sound is on (unmuted, playing)",
+   "status": "pass",
+   "detail": "{\"vplay\":{\"muted\":false,\"paused\":false,\"t\":3.939244},\"chip\":\"2\\nExplore\",\"cap\":\"Walk Rajwada in 3D. Ask it anything.\"}"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "landing geometry {\"h1\":{\"top\":36,\"bottom\":92,\"left\":156,\"right\":500,\"text\":\"Indore Saathi\"},\"line\":{\"top\":102,\"bottom\":128,\"left\":156,\"right\":672,\"text\":\"Indore’s AI companion for visitors, citizens and the city\"},\"qr\":{\"top\":24,\"bottom\":140,\"left\":1149,\"right\":1382,\"text\":\"On your phone Scan to open the site there\"},\"qrimg\":{\"top\":40,\"bottom\":124,\"left\":1165,\"right\":1249,\"text\":\"\"},\"pitch\":{\"top\":158,\"bottom\":848,\"left\":156,\"right\":1382,\"text\":\"City Portal Home About the city Departments Services News Notices Contact News Ward meetin\"},\"act\":{\"top\":60,\"bottom\":104,\"left\":700,\"right\":1121,\"text\":\"Start Do it all for me Start over\"}}",
+  "QR element: QR code that opens Indore Saathi on a phone, in this sandbox",
+  "hook scenes seen [0,1,2]; reel started at 19.1s; end card at 60.5s; reel chips [\"2 Explore\",\"3 Report\",\"4 Together\",\"5 The city acts\",\"6 The city learns\"]",
+  "reel manifest null"
+ ],
+ "timings": {
+  "h1_visible_ms": 1155,
+  "landing_geo": {
+   "h1": {
+    "top": 36,
+    "bottom": 92,
+    "left": 156,
+    "right": 500,
+    "text": "Indore Saathi"
+   },
+   "line": {
+    "top": 102,
+    "bottom": 128,
+    "left": 156,
+    "right": 672,
+    "text": "Indore’s AI companion for visitors, citizens and the city"
+   },
+   "qr": {
+    "top": 24,
+    "bottom": 140,
+    "left": 1149,
+    "right": 1382,
+    "text": "On your phone Scan to open the site there"
+   },
+   "qrimg": {
+    "top": 40,
+    "bottom": 124,
+    "left": 1165,
+    "right": 1249,
+    "text": ""
+   },
+   "pitch": {
+    "top": 158,
+    "bottom": 848,
+    "left": 156,
+    "right": 1382,
+    "text": "City Portal Home About the city Departments Services News Notices Contact News Ward meetin"
+   },
+   "act": {
+    "top": 60,
+    "bottom": 104,
+    "left": 700,
+    "right": 1121,
+    "text": "Start Do it all for me Start over"
+   }
+  },
+  "overflow:landing": "none",
+  "points:landing": "none",
+  "reel_duration_s": 41.1
+ },
+ "shots": [
+  "out/verify-img/prev-full-desk/1440-F1-first-screen.jpg",
+  "out/verify-img/prev-full-desk/1440-F1-hook-scene1.jpg",
+  "out/verify-img/prev-full-desk/1440-F1-hook-scene2.jpg",
+  "out/verify-img/prev-full-desk/1440-F1-hook-scene3.jpg",
+  "out/verify-img/prev-full-desk/1440-F1-reel-01.jpg",
+  "out/verify-img/prev-full-desk/1440-F1-reel-02.jpg",
+  "out/verify-img/prev-full-desk/1440-F1-reel-03.jpg",
+  "out/verify-img/prev-full-desk/1440-F1-reel-04.jpg",
+  "out/verify-img/prev-full-desk/1440-F1-reel-05.jpg",
+  "out/verify-img/prev-full-desk/1440-F1-end-card.jpg",
+  "out/verify-img/prev-full-desk/1440-F1-sound-on.jpg",
+  "out/verify-img/prev-full-desk/1440-F1-reel-with-sound.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 4.703,
+  "elevenlabs": 2.2224
+ },
+ "pitch_timeline": [
+  {
+   "at": 0,
+   "hookOn": true,
+   "scene": 0,
+   "reelOn": false,
+   "cap": "Today, the city's portal is a page to read.",
+   "chip": "",
+   "honest": "A generic city portal, redrawn in our own words",
+   "end": false,
+   "vt": null,
+   "vmuted": null,
+   "vdur": null,
+   "vw": null,
+   "mode": "video"
+  },
+  {
+   "at": 6.4,
+   "hookOn": true,
+   "scene": 1,
+   "reelOn": false,
+   "cap": "Its helpline bot is a menu: an option, a complaint, your location, then type.",
+   "chip": "",
+   "honest": "A helpline bot's menu flow, redrawn in our own words",
+   "end": false,
+   "vt": 0,
+   "vmuted": true,
+   "vdur": 41.1,
+   "vw": 1280,
+   "mode": "video"
+  },
+  {
+   "at": 13.2,
+   "hookOn": true,
+   "scene": 2,
+   "reelOn": false,
+   "cap": "Indore Saathi changes that.",
+   "chip": "",
+   "honest": "",
+   "end": false,
+   "vt": 0,
+   "vmuted": true,
+   "vdur": 41.1,
+   "vw": 1280,
+   "mode": "video"
+  },
+  {
+   "at": 19.1,
+   "hookOn": false,
+   "scene": -1,
+   "reelOn": true,
+   "cap": "Walk Rajwada in 3D. Ask it anything.",
+   "chip": "2\nExplore",
+   "honest": "Recorded from the live site",
+   "end": false,
+   "vt": 0.1,
+   "vmuted": true,
+   "vdur": 41.1,
+   "vw": 1280,
+   "mode": "video"
+  },
+  {
+   "at": 27,
+   "hookOn": false,
+   "scene": -1,
+   "reelOn": true,
+   "cap": "Speak, snap, and it is on the live map.",
+   "chip": "3\nReport",
+   "honest": "Recorded from the live site",
+   "end": false,
+   "vt": 7.9,
+   "vmuted": true,
+   "vdur": 41.1,
+   "vw": 1280,
+   "mode": "video"
+  },
+  {
+   "at": 34.5,
+   "hookOn": false,
+   "scene": -1,
+   "reelOn": true,
+   "cap": "One report finds the right agents.",
+   "chip": "4\nTogether",
+   "honest": "Recorded from the live site",
+   "end": false,
+   "vt": 15.4,
+   "vmuted": true,
+   "vdur": 41.1,
+   "vw": 1280,
+   "mode": "video"
+  },
+  {
+   "at": 42,
+   "hookOn": false,
+   "scene": -1,
+   "reelOn": true,
+   "cap": "Agents act, and your report is fixed. Simulated crews.",
+   "chip": "5\nThe city acts",
+   "honest": "Recorded from the live site",
+   "end": false,
+   "vt": 22.9,
+   "vmuted": true,
+   "vdur": 41.1,
+   "vw": 1280,
+   "mode": "video"
+  },
+  {
+   "at": 49.4,
+   "hookOn": false,
+   "scene": -1,
+   "reelOn": true,
+   "cap": "The city learns. A real model, trained on simulated data.",
+   "chip": "6\nThe city learns",
+   "honest": "Recorded from the live site",
+   "end": false,
+   "vt": 30.4,
+   "vmuted": true,
+   "vdur": 41.1,
+   "vw": 1280,
+   "mode": "video"
+  },
+  {
+   "at": 60.5,
+   "hookOn": false,
+   "scene": -1,
+   "reelOn": true,
+   "cap": "",
+   "chip": "",
+   "honest": "Recorded from the live site",
+   "end": true,
+   "vt": 41.1,
+   "vmuted": true,
+   "vdur": 41.1,
+   "vw": 1280,
+   "mode": "video"
+  }
+ ],
+ "captions_seen": [
+  "Today, the city's portal is a page to read.",
+  "Its helpline bot is a menu: an option, a complaint, your location, then type.",
+  "Indore Saathi changes that.",
+  "Walk Rajwada in 3D. Ask it anything.",
+  "Speak, snap, and it is on the live map.",
+  "One report finds the right agents.",
+  "Agents act, and your report is fixed. Simulated crews.",
+  "The city learns. A real model, trained on simulated data."
+ ],
+ "reel_manifest": null,
+ "spend_after": {
+  "anthropic": 4.8274,
+  "elevenlabs": 2.2599
+ },
+ "finished": "2026-11-30T15:13:45.843Z"
+}

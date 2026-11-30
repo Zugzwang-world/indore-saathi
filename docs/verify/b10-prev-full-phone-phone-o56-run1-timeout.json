@@ -1,0 +1,60 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "t-fx0000",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "o56",
+ "started": "2026-11-30T15:11:19.378Z",
+ "checks": [
+  {
+   "line": "script",
+   "id": "error",
+   "status": "fail",
+   "detail": "locator.innerText: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('section.oc')\n\n    at /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prev-full-phone-chat56.mjs:52:53"
+  }
+ ],
+ "issues": {
+  "console": [
+   "chat: Failed to load resource: net::ERR_TIMED_OUT"
+  ],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/prev-full-phone/390-O56-o5-1-sent.jpg",
+  "out/verify-img/prev-full-phone/390-O56-o5-2-reply.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 4.5164,
+  "elevenlabs": 2.1351
+ },
+ "auto_crew_before": false,
+ "o5": {
+  "tSend": 1796051489477,
+  "ms": {
+   "reply_text": 34,
+   "reply_event": null,
+   "pin_event": null,
+   "reply_audio_playing": null,
+   "done": null
+  },
+  "bubbles": [
+   "Reading your message"
+  ],
+  "tel": [],
+  "stream": [
+   {
+    "at": 32,
+    "type": "fetch-start"
+   }
+  ]
+ },
+ "spend_after": {
+  "anthropic": 4.7309,
+  "elevenlabs": 2.233
+ },
+ "auto_crew_after": false,
+ "finished": "2026-11-30T15:13:11.729Z"
+}

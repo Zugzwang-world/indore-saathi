@@ -1,0 +1,17 @@
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+NOTE start: {"sound":{"text":"Tap for sound","pressed":"false","label":"Tap for sound (a synthetic voice)"},"audios":[],"vid":{"src":"/reel/reel-portrait.mp4","vw":0,"vh":0,"muted":true,"paused":true,"t":0,"portrait":true}}
+PASS  [C3] it plays muted at the start ("Tap for sound" shown, nothing audible): {"sound":{"text":"Tap for sound","pressed":"false","label":"Tap for sound (a synthetic voice)"},"audios":[]}
+PASS  [C3] phone: the portrait cut, whole picture visible (ch3): src /reel/reel-portrait.mp4 720x900; frame {"x":16,"y":157,"w":358,"h":448,"b":604,"r":374}; picture {"x":34,"y":203,"w":321,"h":402}; whole=true
+PASS  [C3] phone: the chapter chip is clear of the recorded picture and its heading (ch3): chip "3 Report" {"x":28,"y":169,"w":84,"h":26,"b":195,"r":112} (bottom 195) vs picture top 203
+PASS  [C3] phone: the caption is readable (inside the frame, font size, text) (ch3): "Speak, snap, and it is on the live map. Recorded from the live site" 15px rgb(255, 243, 230); box {"x":28,"y":522,"w":334,"h":54,"b":576,"r":362}; honest: null
+PASS  [C3] phone: the portrait cut, whole picture visible (ch5): src /reel/reel-portrait.mp4 720x900; frame {"x":16,"y":157,"w":358,"h":448,"b":604,"r":374}; picture {"x":34,"y":203,"w":321,"h":402}; whole=true
+PASS  [C3] phone: the chapter chip is clear of the recorded picture and its heading (ch5): chip "5 The city acts" {"x":28,"y":169,"w":118,"h":26,"b":195,"r":146} (bottom 195) vs picture top 203
+PASS  [C3] phone: the caption is readable (inside the frame, font size, text) (ch5): "Agents act, and your report is fixed. Simulated crews. Recorded from the live site" 15px rgb(255, 243, 230); box {"x":28,"y":502,"w":334,"h":74,"b":576,"r":362}; honest: null
+PASS  [C3] phone: the portrait cut, whole picture visible (ch6): src /reel/reel-portrait.mp4 720x900; frame {"x":16,"y":157,"w":358,"h":448,"b":604,"r":374}; picture {"x":34,"y":203,"w":321,"h":402}; whole=true
+PASS  [C3] phone: the chapter chip is clear of the recorded picture and its heading (ch6): chip "6 The city learns" {"x":28,"y":169,"w":131,"h":26,"b":195,"r":159} (bottom 195) vs picture top 203
+PASS  [C3] phone: the caption is readable (inside the frame, font size, text) (ch6): "The city learns. A real model, trained on simulated data. Recorded from the live site" 15px rgb(255, 243, 230); box {"x":28,"y":502,"w":334,"h":74,"b":576,"r":362}; honest: null
+PASS  [C3] one tap turns the sound on: the button reads "Synthetic voice" (pressed) and a voice track plays: {"sound":{"text":"Synthetic voice","pressed":"true","label":"Sound on, a synthetic voice: tap to mute"},"audios":[],"videoMuted":false,"playing":["/reel/reel-portrait.mp4","/reel/reel-portrait.mp4","/reel/reel-portrait.mp4"]}
+NOTE overflow "none"
+wrote /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prev-gateC-phone-c3-20261130-gateC.json
+console errors: [] failed: [] pageerrors: []
+spend {"anthropic":5.8144,"elevenlabs":2.5812} -> {"anthropic":5.8514,"elevenlabs":2.5812}

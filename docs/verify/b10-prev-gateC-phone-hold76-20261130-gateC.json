@@ -1,0 +1,62 @@
+{
+ "url": "https://indore-saathi-4giye5zee-hrizzup.vercel.app",
+ "room": "t-b10c09",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "hold76",
+ "started": "2026-11-30T15:34:29.875Z",
+ "checks": [
+  {
+   "line": "C4",
+   "id": "hi: the sample line, then the voice note, make the report (voice card, heard text)",
+   "status": "pass",
+   "detail": "heard \"राजवाड़ा के पास गली में कचरे का ढेर लगा है। कई दिनों से किसी ने नहीं उठाया।\""
+  },
+  {
+   "line": "C4",
+   "id": "hi: Saathi's reply to the voice note is Devanagari",
+   "status": "pass",
+   "detail": "धन्यवाद। आपकी बात Rajwada food stalls वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 09:04 pm"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "voice note heard: \"राजवाड़ा के पास गली में कचरे का ढेर लगा है। कई दिनों से किसी ने नहीं उठाया।\"; Saathi's last bubbles: [\"राजवाड़ा के पास भरे कूड़ेदानों की आपकी शिकायत नक्शे पर दर्ज हो गई है, यह इस जगह की पहली शिकायत है। Play the spoken reply 09:04 pm\",\"धन्यवाद। आपकी बात Rajwada food stalls वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 09:04 pm\"]"
+ ],
+ "timings": {
+  "reset": 200,
+  "suggestions": [
+   "Rajwada ke paas khaane ke thelon ke paas dustbin bhar gaye hain",
+   "राजवाड़ा के पास खाने के ठेलों के पास कूड़ेदान भर गए हैं",
+   "The bins by the food stalls near Rajwada are overflowing"
+  ],
+  "voice": {
+   "heard": "राजवाड़ा के पास गली में कचरे का ढेर लगा है। कई दिनों से किसी ने नहीं उठाया।",
+   "saathi_bubbles": [
+    "Namaste! I’m Saathi, Indore’s city assistant. Tell me what you see: an overflowing bin, a dark road, a pothole, a crowd. Speak or type in Hindi, English or Hinglish, and I’ll put it on the city’s live map. बोलिए या लिखिए, मैं इसे शहर के नक्शे पर डाल दूँगा।",
+    "राजवाड़ा के पास भरे कूड़ेदानों की आपकी शिकायत नक्शे पर दर्ज हो गई है, यह इस जगह की पहली शिकायत है। Play the spoken reply 09:04 pm",
+    "धन्यवाद। आपकी बात Rajwada food stalls वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 09:04 pm"
+   ],
+   "sheet_open": true
+  }
+ },
+ "shots": [
+  "out/verify-img/prev-gateC/390-C4-hi-before-line.jpg",
+  "out/verify-img/prev-gateC/390-C4-hi-line-pinned.jpg",
+  "out/verify-img/prev-gateC/390-C4-hi-recording.jpg",
+  "out/verify-img/prev-gateC/390-C4-hi-voice-done.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 6.1247,
+  "elevenlabs": 2.7156
+ },
+ "spend_after": {
+  "anthropic": 6.1611,
+  "elevenlabs": 2.7288
+ },
+ "finished": "2026-11-30T15:35:03.428Z"
+}
