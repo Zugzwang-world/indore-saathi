@@ -95,7 +95,7 @@ function track(el: Element | null, my: number) {
 }
 
 function unlight() {
-  if (lit) lit.classList.remove('is-spot', 'is-spot-lift');
+  if (lit) { lit.classList.remove('is-spot', 'is-spot-lift'); (lit as HTMLElement).style?.removeProperty('--spot-scale'); }
   lit = null;
 }
 
@@ -135,7 +135,13 @@ async function runSpot(b: Beat): Promise<void> {
   if (el) {
     lit = el;
     el.classList.add('is-spot');
-    if (!phone && !reduced()) el.classList.add('is-spot-lift');
+    if (!phone && !reduced()) {
+      // A large element lifts less, so it never spills past its chapter's edge.
+      const r = el.getBoundingClientRect();
+      const big = r.width > innerWidth * 0.4 || r.height > innerHeight * 0.5;
+      (el as HTMLElement).style?.setProperty('--spot-scale', big ? '1.012' : '1.035');
+      el.classList.add('is-spot-lift');
+    }
     n.dim.classList.toggle('phone', phone);
     track(el, my);
   }

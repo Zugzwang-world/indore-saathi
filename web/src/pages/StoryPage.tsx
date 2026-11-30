@@ -26,6 +26,7 @@ import { Landing } from '../components/story/landing/Landing'
 import { ExploreGraphic, ExplorePanel, startMission } from '../components/story/Explore'
 import { G } from '../components/story/glyphs'
 import { PanelBoundary } from '../components/story/PanelBoundary'
+import { useSpot } from '../components/story/spot'
 import { Icon } from '../components/bits'
 // B9 (CITIZEN): chapters 3 and 4 mirror the chat's motion cards on the live map and in the steps beside the phone.
 import type { MotionCard } from '../../shared/types'
@@ -45,6 +46,17 @@ const StepTrail = lazy(() => import('../components/story/citizen/StepTrail'))
 const togetherLib = () => import('../components/story/citizen/together')
 /** City Ops' client (and its agents file) loads only when the story first talks to City Ops, not with chapter 1. */
 const opsLib = () => import('../lib/ops')
+
+/** B11 (R6): where a beat looks when no element carries its data-beat yet (parts that exist today). */
+const BEAT_FALLBACK: Record<string, string> = {
+  'c3-understood': '#ch-3 .cz-phone', 'c3-placed': '#ch-3 .cz-map-chip', 'c3-onmap': '#ch-3 .cz-mapbox', 'c3-photo': '#ch-3 .cz-phone', 'c3-sent': '#ch-3 .cz-status',
+  'c4-joined': '#ch-4 .cz-notes', 'c4-conversation': '#ch-4 .cz-conv',
+  'c5-routed': '#ch-5 .cg', 'c5-proposed': '#ch-5 .cg', 'c5-approved': '#ch-5 .cg', 'c5-onway': '#ch-5 .cg', 'c5-rejected': '#ch-5 .cg', 'c5-verified': '#ch-5 .cg', 'c5-fixed': '#ch-5 .cg',
+}
+const C3_BEATS = ['c3-understood', 'c3-placed', 'c3-onmap', 'c3-photo', 'c3-sent']
+/** Chapter 5: the sanitation flow's ticks and their beats, in order. */
+const C5_BEATS: [string, string][] = [['route', 'c5-routed'], ['propose', 'c5-proposed'], ['approve', 'c5-approved'], ['ack', 'c5-onway'],
+  ['reject', 'c5-rejected'], ['verify', 'c5-verified'], ['fixed', 'c5-fixed']]
 
 export { CHAPTERS }
 
@@ -213,6 +225,41 @@ export default function StoryPage() {
   const runId = useRef(0)
   const alive = (id: number) => runId.current === id
 
+  // B11 (R6): every step of a run gets its moment. Each beat lights its part (data-beat="<id>", else the fallback
+  // that exists today), captions it, and the run moves on only when the beat is over: nothing races.
+  const { spot, clear: clearSpot } = useSpot()
+  const spotBeat = useCallback((bid: string, fallback?: string) => {
+    const own = document.querySelector(`[data-beat="${bid}"]`)
+    return spot({ id: bid, el: own ? undefined : fallback ?? BEAT_FALLBACK[bid] })
+  }, [spot])
+  const beat = async (id: number, ...bs: (string | [string, string])[]): Promise<boolean> => {
+    for (const b of bs) {
+      if (!alive(id)) return false
+      const [bid, fallback] = typeof b === 'string' ? [b, undefined] : b
+      await spotBeat(bid, fallback)
+    }
+    return alive(id)
+  }
+  // R6 by hand: the same beats when the visitor does the step themselves, one after another, each set once; never
+  // while a run is going (a run that starts takes the spotlight over).
+  const runningRef = useRef(running)
+  runningRef.current = running
+  const handQ = useRef<string[]>([])
+  const handBusy = useRef(false)
+  const handFired = useRef(new Set<string>())
+  const handBeat = useCallback((key: string, ...ids: string[]) => {
+    if (runningRef.current !== null || handFired.current.has(key)) return
+    handFired.current.add(key)
+    handQ.current.push(...ids)
+    if (handBusy.current) return
+    handBusy.current = true
+    void (async () => {
+      try {
+        while (handQ.current.length && runningRef.current === null) await spotBeat(handQ.current.shift()!)
+      } finally { handQ.current = []; handBusy.current = false }
+    })()
+  }, [spotBeat])
+
   // ---- Chapter 3: your report, through the real chat ----
   const [ask, setAsk] = useState<{ text: string; n: number; photoSample?: boolean }>()
   const [chatOpen, setChatOpen] = useState(false)
@@ -264,6 +311,8 @@ export default function StoryPage() {
       case 'done':
         setSt((s) => (s.report && (!e.report_id || e.report_id === s.report.report_id) && !s.report.steps
           ? { ...s, report: { ...s.report, steps: e.trace, total_ms: e.timings.total_ms } } : s))
+        // B11 (R6) by hand: your own report, typed or spoken, gets chapter 3's beats once (a run plays its own).
+        setTimeout(() => { const r = stRef.current.report; if (r) handBeat(`c3:${r.pin.id}`, ...C3_BEATS) }, 400)
         // B10 (PHONE): on a phone the chat sheet stays open after a turn, so the pin, the voice note and the photo
         // happen in one go; it closes when the visitor closes it (or when a "Do it for me" run moves past chapter 3).
         break
@@ -373,8 +422,14 @@ export default function StoryPage() {
     // (Sample data has no photo check, so it does not wait there.)
     if (ok && turnSource.current === 'live') await waitFor(() => Boolean(stRef.current.report?.photo) || !alive(id), 15_000)
     if (!stRef.current.report && alive(id)) note(3, { tone: 'error', text: 'Your report did not reach the map. Try again, or type the line in the chat.' })
+    // B11 (R6): what Saathi understood (the sorting is the powerful part), then where, the pin, the photo, the department.
+    if (ok && stRef.current.report && alive(id)) {
+      await sleep(400)
+      await beat(id, ['c3-understood', '#ch-3 .cz-phone'], ['c3-placed', '#ch-3 .cz-map-chip'], ['c3-onmap', '#ch-3 .cz-mapbox'],
+        ['c3-photo', '#ch-3 .cz-phone'], ['c3-sent', '#ch-3 .cz-status'])
+    }
     if (!stay && phoneRef.current && stRef.current.report && alive(id)) {
-      await sleep(1800)
+      await sleep(600)
       if (alive(id)) setChatOpen(false)
     }
     return ok && Boolean(stRef.current.report) && alive(id)
@@ -460,14 +515,19 @@ export default function StoryPage() {
     if (!(await ensureWatch(id))) return false
     setTab4('reports')
     await sleep(900)
+    // B11 (R6): the neighbours' reports joined your pin.
+    if (!(await beat(id, ['c4-joined', '#ch-4 .cz-notes']))) return false
     // The dark lane is the cross-category example; if its turn fails, "Do it all for me" still goes on to chapters 5 and 6.
     const dark = await ensureDark(id)
     if (!alive(id)) return false
-    if (dark) await sleep(5200)
+    // B11 (R6): the new report, step by step: understood, its two tags, the details, sent to its agents, the queue.
+    if (dark && !(await beat(id, ['c4-understood', '#ch-4 .cz-feed'], ['c4-tags', '#ch-4 .cz-feed'], ['c4-params', '#ch-4 .cz-feed'],
+      ['c4-sent', '#ch-4 .cz-feed'], ['c4-queue', '#ch-4 .cz-feed']))) return false
     if (!alive(id)) return false
     if (stRef.current.report) setIssueOpen(stRef.current.report.pin.id)
     setTab4('conversation')
-    await sleep(1200)
+    await sleep(700)
+    await beat(id, ['c4-conversation', '#ch-4 .cz-conv'])
     return alive(id)
   }
 
@@ -502,7 +562,19 @@ export default function StoryPage() {
     const lib = await flowLib()
     // Another flow tapped meanwhile: let it finish first, so this run is the sanitation flow's own (OPS review).
     await waitFor(() => !lib.flowsNow().running || !alive(id), 60_000, 500)
-    const run = await lib.startFlow(room, 'sanitation', { voice: true })
+    const going = lib.startFlow(room, 'sanitation', { voice: true })
+    // B11 (R6): each act of the flow gets its beat, in order, as its tick lands (the flow may run ahead; the beats
+    // follow it one at a time, and the run waits for the last one before it moves on).
+    let ended = false
+    void going.finally(() => { ended = true })
+    for (const [tick, bid] of C5_BEATS) {
+      const has = () => Boolean(lib.flowsNow().runs.sanitation?.ticks.includes(tick as never))
+      await waitFor(() => has() || ended || !alive(id), 60_000, 250)
+      if (!alive(id)) return false
+      if (!has()) continue
+      await beat(id, bid)
+    }
+    const run = await going
     if (!alive(id)) return false
     if (run.status === 'error') { note(5, { tone: 'error', text: run.error ?? 'The flow stopped. Run it again.' }); return false }
     await refreshOps()
@@ -527,6 +599,8 @@ export default function StoryPage() {
       try { onApproved((await decide(room, d.id)).data) } catch (e) { note(6, { tone: 'error', text: `Approve did not go through: ${errText(e)}` }); return false }
     }
     await loadForecast()
+    // B11 (R6): your report moved tonight's forecast (chapter 6's own story plays its other beats).
+    await beat(id, 'c6-yours')
     return alive(id)
   }
 
@@ -548,6 +622,7 @@ export default function StoryPage() {
     setAuto(true)
     // It starts from here and goes past chapter 2 on its way to 3: both show as visited on the rail.
     pass(1, 2)
+    let through = 0
     for (const n of [3, 4, 5, 6]) {
       if (!alive(id)) break
       setRunning(n)
@@ -558,11 +633,46 @@ export default function StoryPage() {
       const ok = await RUN[n](id)
       if (!ok || !alive(id)) break
       pass(n)
+      through = n
       await sleep(1600)
     }
+    // B11 (R6): the loop ends on the closing line, at the end of chapter 6.
+    if (through === 6) await beat(id, 'c6-close')
     if (alive(id)) { setRunning(null); setAuto(false) }
   }
-  const stop = () => { runId.current++; watching.current = false; setRunning(null); setAuto(false) }
+  const stop = () => { runId.current++; watching.current = false; clearSpot(); setRunning(null); setAuto(false) }
+
+  // B11 (R6) by hand, chapter 5: the sanitation flow tapped by the visitor gets the same beats as its ticks land.
+  // Ticks already there when this starts (a run that just ended, a reload) never replay.
+  useEffect(() => {
+    if (current !== 5 || running !== null) return
+    let off = false
+    let timer = 0
+    void flowLib().then((lib) => {
+      if (off) return
+      let seen = new Set<string>(lib.flowsNow().runs.sanitation?.ticks ?? [])
+      let was = lib.flowsNow().runs.sanitation?.status
+      let n = 0
+      timer = window.setInterval(() => {
+        const r = lib.flowsNow().runs.sanitation
+        if (!r) return
+        if (r.status === 'running' && was !== 'running') { seen = new Set(); n = Date.now() }
+        was = r.status
+        for (const t of r.ticks) {
+          if (seen.has(t)) continue
+          seen.add(t)
+          const b = C5_BEATS.find(([k]) => k === t)
+          if (b) handBeat(`c5:${gen}:${n}:${t}`, b[1])
+        }
+      }, 300)
+    })
+    return () => { off = true; clearInterval(timer) }
+  }, [current, running, gen, handBeat])
+  // B11 (R6) by hand, chapter 4: opening the report's conversation yourself gets its beat (once per room).
+  const onTab4 = useCallback((t: TogetherTab) => {
+    setTab4(t)
+    if (t === 'conversation') setTimeout(() => handBeat(`c4conv:${gen}`, 'c4-conversation'), 350)
+  }, [gen, handBeat])
 
   /** Forget this browser's progress in the room (the server's room is reset separately). */
   function forgetProgress(seeded = true) {
@@ -707,7 +817,7 @@ export default function StoryPage() {
           panel={locked(4) ? lockCard() : near.has(4) ? (
             <PanelBoundary name="together"><Suspense fallback={wait('map')}>
               <TogetherPanel room={room} user={user} pins={mapPins} ourPin={ourPin} notes={st.watch?.notes} dark={st.dark}
-                convPin={issueOpen} onConv={setIssueOpen} tab={tab4} onTab={setTab4} photoUrl={myPhotoUrl} />
+                convPin={issueOpen} onConv={setIssueOpen} tab={tab4} onTab={onTab4} photoUrl={myPhotoUrl} />
             </Suspense></PanelBoundary>
           ) : wait('map')} />
 
