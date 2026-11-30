@@ -209,7 +209,7 @@ export default function OpsTree({ ops, steps }: { ops: OpsStateResponse | null; 
   const all = [...nodes.values()]
 
   return (
-    <figure className="ot" aria-label="City Ops as a family tree: the chief, the 8 department agents and their 3 simulated crews each">
+    <figure className={`ot${W >= 540 ? " big" : ""}`} aria-label="City Ops as a family tree: the chief, the 8 department agents and their 3 simulated crews each">
       <div className="ot-box" ref={box}>
         <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-hidden="true">
           <g className="ot-edges">

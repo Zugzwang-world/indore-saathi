@@ -9,6 +9,11 @@ Branch `final-city`, cut from `final` (f3897c6). Built in the isolated agent wor
 - **R13.** The right-hand checklist is gone. Its steps sit on the tree, under the agents, from the same store (`useFlowSteps` in `ops/FlowSide.tsx` reads `flowStore`, as the tree's motion does). Each step carries `data-beat`: `c5-routed`, `c5-proposed`, `c5-approved`, `c5-onway`, `c5-rejected`, `c5-verified`, `c5-fixed`.
 - "Crews simulated" stays under the tree; "Simulated crews and reports; sample photos" stays beside the phone, with the close ("Fixed, in your chat" with the crew's sample photo, or the 112 reply).
 
+## R12 (stretch), partly
+
+- Done: on a desktop at least 1181 px wide, the tree takes the larger share of chapter 5 (the phone's column is capped at 620 px), and a tree at least 540 px wide draws larger bubbles, labels and data trails. The data already moves along its lines on every act (the activity bus). Checked on ?mock=1: one tap on Sanitation ticks every step on the tree in order, in about 16 s, with the close beside the phone.
+- Not done: the tree at the chapter's full width. At 1440x900 that would push the phone below the fold and break R10; R10 won. A full-width tree with the phone beside it at a smaller size is the next step if the lead wants it.
+
 ## Calls made (small, logged here)
 
 - **The "Run"/"Again" button and the spoken "Approve, but send 3" button are gone from chapter 5's panel** (R11: the flows are the only hands-on controls). The Sanitation flow still speaks "Approve, but send 3" itself, and Do it for me still runs it. `CityPanel` keeps the `onSayApprove`, `sayBusy`, `canSay` props (unused) so StoryPage needs no change.
