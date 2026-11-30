@@ -35,7 +35,7 @@ export const STEPS: JourneyStep[] = [
   { id: 'understood', icon: 'spark', title: 'Understood and sorted', kind: 'ai', who: 'Claude Sonnet 5.5', effort: 'medium', ids: 'claude-sonnet-5-5',
     line: 'It reads what you mean: full bins, garbage, near Rajwada.' },
   { id: 'photo', icon: 'camera', title: 'Photo checked', kind: 'ai', who: 'Claude Sonnet 5.5', effort: 'medium', ids: 'claude-sonnet-5-5',
-    line: 'Your photo stays with the report; AI checks the crew’s fix photo.' },
+    line: 'AI checks your photo shows the problem, with no face or number plate.' },
   { id: 'scrub', icon: 'lock', title: 'Scrubbed', kind: 'code', who: 'code',
     line: 'Names and phone numbers come out before anything is kept.' },
   { id: 'placed', icon: 'pin', title: 'Placed', kind: 'code', who: 'code',
