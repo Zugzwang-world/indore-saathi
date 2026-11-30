@@ -49,6 +49,19 @@ let fellBack = false
 /** The tour plays on fixtures with ?mock=1, or when this server has no /api (plain `vite`). */
 export const isMock = () => forceMock() || fellBack
 
+/** B10 (PHONE): GET each route once per page load, so its function is warm before the visitor's first tap (the story
+ *  calls it as chapters 3 and 5 come into view; contract/README.md, B10 "Warm-ups"). Fire-and-forget: no paid call,
+ *  nothing waits on it, any answer (a 405 before the API lane's GETs land) is ignored. Never on fixtures. */
+const warmed = new Set<string>()
+export function warm(...paths: string[]) {
+  if (isMock()) return
+  for (const p of paths) {
+    if (warmed.has(p)) continue
+    warmed.add(p)
+    fetch(p, { cache: 'no-store' }).then((r) => { r.body?.cancel().catch(() => {}) }, () => {})
+  }
+}
+
 // ---- The tour's progress, kept per room so a reload carries on where the judge was ----
 
 export type NoteStatus = 'waiting' | 'sending' | 'pinned' | 'done' | 'error'
