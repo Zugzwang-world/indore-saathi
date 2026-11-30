@@ -116,3 +116,73 @@
   .cg-flow:active { transform: none; }
   .cg-spin, .fs-running i, .fs-items li.now .fs-tick, .fs-items li.done .fs-tick, .fs-chat, .fs-last { animation: none; }
 }
+
+/* ---- B11 CITY: chapter 5 on one screen (R10), the flows as one row above the phone (R11), the steps on the tree (R13) ---- */
+@media (min-width: 768px) {
+  .s-ch.s-ch-5 { padding-top: 28px; padding-bottom: 24px; }
+  .s-ch-5 .s-copy { top: 24px; }
+  .s-ch-5 .s-graphic { margin-top: 18px; }
+  .s-ch-5 .s-ops .phone { width: 100%; max-width: 424px; height: min(800px, calc(100svh - 150px)); min-height: 540px; }
+}
+.s-city.cp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.cp-stage { display: grid; grid-template-columns: minmax(0, 424px) minmax(140px, 1fr); gap: 18px; align-items: start; min-width: 0; }
+.cp-stage .s-ops { min-width: 0; }
+.cp-stage .cp-side { padding-top: 0; align-content: start; }
+.cp-stage .fs-bubble { max-width: 260px; }
+.cp-stage .cp-side { min-width: 0; }
+.cp-stage .honest-tag { width: auto; max-width: 100%; border-radius: 12px; padding-top: 4px; padding-bottom: 5px; }
+
+/* The flows: one row of eight, the four full flows a little wider. */
+.cg-flows.row { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1.15fr)) repeat(4, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+.cg-flows.row .cg-full, .cg-flows.row .cg-short { display: contents; }
+.cg-flows-h { align-self: center; width: 4.6em; font: 800 11.5px/1.25 var(--font-text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.cg-flows.row .cg-flow { flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 62px; padding: 7px 4px 9px; text-align: center; border-radius: 14px; }
+.cg-flows.row .cg-flow.small { background: color-mix(in srgb, var(--a) 4%, var(--surface)); }
+.cg-flows.row .cg-av { width: 30px; height: 30px; }
+.cg-flows.row .cg-flow.small .cg-av { width: 26px; height: 26px; }
+.cg-flows.row .cg-words { flex: none; justify-items: center; width: 100%; }
+.cg-flows.row .cg-words span { display: none; }
+.cg-flows.row .cg-words b, .cg-flows.row .cg-flow.small .cg-words b {
+  font: 800 12.5px/1.15 var(--font-text); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cg-flows.row .cg-flow.big .cg-words b { font-weight: 900; }
+.cg-flows.row .cg-state { position: absolute; top: 6px; right: 6px; width: 12px; }
+
+/* The steps, on the tree. */
+.fst { display: grid; gap: 8px; padding: 10px 12px 12px; border-radius: 18px; min-width: 0; background: color-mix(in srgb, var(--surface) 88%, var(--a) 5%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a) 22%, var(--line)); }
+.fst-head { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; min-width: 0; }
+.fst-head b { font: 900 15px/1.2 var(--font-display); }
+.fst-head > span:not(.fs-running) { font: 700 12px/1.2 var(--font-text); color: var(--muted); }
+.fst-head .fs-running { margin-left: auto; min-height: 26px; }
+.fst-items { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.fst-items li {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px 0 5px; border-radius: 999px;
+  font: 700 12.5px/1.2 var(--font-text); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line);
+  transition: color 300ms var(--motion-ease), background-color 300ms var(--motion-ease), box-shadow 300ms var(--motion-ease);
+}
+.fst-items .fs-tick { width: 18px; height: 18px; flex: none; }
+.fst-items li.done { color: var(--fg); background: color-mix(in srgb, var(--ok) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 45%, transparent); }
+.fst-items li.done .fs-tick { background: var(--ok); box-shadow: 0 0 0 2px var(--ok-soft); animation: fs-tick 420ms var(--motion-ease); }
+.fst-items li.now { color: var(--fg); background: color-mix(in srgb, var(--a) 12%, transparent); box-shadow: inset 0 0 0 1.5px var(--a); }
+.fst-items li.now .fs-tick { box-shadow: inset 0 0 0 2px var(--a); animation: fs-now 1.4s ease-in-out infinite; }
+.fst .s-note { margin-top: 0; max-width: none; }
+
+@media (max-width: 1180px) {
+  .cp-stage { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .cg-flows.row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cg-flows-h { grid-column: 1 / -1; width: auto; }
+  .cp-stage { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fst-items li.done .fs-tick, .fst-items li.now .fs-tick { animation: none; }
+}
+/* A shorter desktop (1280x800): a smaller title and tighter steps, so the chapter still fits one screen. */
+@media (min-width: 768px) and (max-height: 840px) {
+  .s-ch-5 .s-copy h2 { font-size: 38px; margin-top: 12px; }
+  .s-ch-5 .s-line { margin-top: 8px; font-size: 16.5px; }
+  .s-ch-5 .s-actions { margin-top: 14px; }
+  .s-ch-5 .s-graphic { margin-top: 12px; }
+  .fst-items li { min-height: 26px; font-size: 12px; }
+}
