@@ -18,6 +18,21 @@ Built from docs/briefs/B11-final-site-and-submission.md (BUILT, R16). Branch `fi
 - Desktop: two rows of six, the second row running right to left (a loop). Under 1000 px three columns, under 640 px
   two columns with the current line above the grid.
 
+## After the floor (LAST)
+
+- Stretch, "your own report's real step times": skipped. The turn's `done` event carries the trace, but only the chat
+  (ReportPanel, ChatPage: CITIZEN's files) sees it, and nothing keeps it where chapter 6 can read it; the issue route
+  returns only `understood_by` (model and effort), no step times. Wiring it needs CITIZEN (or story.ts) to keep the
+  last turn's trace; no route change. Logged for Demo Day.
+- In its place, the measured times from the one source: "Measured on 30 synthetic-voice notes (27 Nov 2026): a median
+  2.6 s from voice note to pin, 4.1 s to Saathi's spoken reply.", read from web/content/numbers.json (BENCH_N,
+  BENCH_DATE, TIME_TO_PIN_MEDIAN_S, TIME_TO_FIRST_AUDIO_MEDIAN_S), never typed; hidden if a number is missing.
+- The journey never takes the spotlight from another part of the page: when an `.is-spot` element outside the journey
+  is lit (a chapter's own beat, "Do it all for me"), the step lights itself instead of calling spot(). This assumes
+  PACE's final spot() keeps the stub's `.is-spot` class; if PACE renames it, update `spotHeldElsewhere` in Journey.tsx.
+- Checked with `?mock=1&capture=1&pace=0.2`: all twelve c6-j-* beats land in `window.__beats` in order, with rects;
+  Pause holds the lit step; Replay starts again from step 1.
+
 ## Where the models and efforts come from (read-only, today's code)
 
 - Heard: `scribe_v3` (web/server/eleven.ts STT_MODEL).

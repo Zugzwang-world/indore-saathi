@@ -5,6 +5,9 @@
 // web/server/model and web/content/model (gradient-boosted trees trained offline, run live in TypeScript).
 import { EVAL } from '../../../model/files'
 import type { GlyphName } from '../../glyphs'
+import numbersRaw from '../../../../../content/numbers.json'
+
+const NUM = numbersRaw as unknown as Record<string, string | undefined>
 
 export type StepId = 'heard' | 'understood' | 'photo' | 'scrub' | 'placed' | 'merged' | 'routed' | 'card' | 'store' | 'chief' | 'model' | 'forecast'
 
@@ -61,3 +64,8 @@ export const beatId = (s: StepId) => `c6-j-${s}`
 
 /** The report that travels (the story's English line, web/src/lib/story.ts). */
 export const REPORT_LINE = 'The bins by the food stalls near Rajwada are overflowing'
+
+/** The measured times, read from web/content/numbers.json (the benchmark; never typed): null when a number is missing. */
+export const MEASURED = NUM.BENCH_N && NUM.BENCH_DATE && NUM.TIME_TO_PIN_MEDIAN_S && NUM.TIME_TO_FIRST_AUDIO_MEDIAN_S
+  ? `Measured on ${NUM.BENCH_N} synthetic-voice notes (${NUM.BENCH_DATE}): a median ${NUM.TIME_TO_PIN_MEDIAN_S} s from voice note to pin, ${NUM.TIME_TO_FIRST_AUDIO_MEDIAN_S} s to Saathi’s spoken reply.`
+  : null

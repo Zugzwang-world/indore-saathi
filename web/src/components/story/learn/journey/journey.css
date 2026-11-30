@@ -83,6 +83,7 @@
 .jr-now-w { font: 700 12.5px/1.3 var(--font-text); color: var(--ink-2); }
 .jr-still .jr-now { display: none; }
 
+.jr-measured { margin: 0; font: 700 13px/1.45 var(--font-text); color: var(--ink-2); max-width: 78ch; text-wrap: pretty; }
 .jr-key { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0; font: 700 11.5px/1 var(--font-text); color: var(--ink-3); }
 .jr-key span { width: 10px; height: 10px; border-radius: 3px; }
 .jr-key .ai { background: var(--ai); }
@@ -105,6 +106,7 @@
   .jr-track { order: 2; }
   .jr-loop { order: 3; }
   .jr-key { order: 4; }
+  .jr-measured { order: 5; }
   .jr-still .jr-line { display: block; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {

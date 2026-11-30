@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { useSpot } from '../../spot'
 import { G } from '../../glyphs'
 import { reducedMotion } from '../reveal'
-import { REPORT_LINE, STEPS, beatId } from './steps'
+import { MEASURED, REPORT_LINE, STEPS, beatId } from './steps'
 import './journey.css'
 
 const STEP_MS = 2200
@@ -21,6 +21,9 @@ const onScreen = (el: Element | null) => {
   const r = el.getBoundingClientRect()
   return r.bottom > 0 && r.top < innerHeight
 }
+/** Another part of the page holds the spotlight (a chapter's own beat, "Do it all for me"): don't take it from it. */
+const spotHeldElsewhere = (root: Element | null) =>
+  [...document.querySelectorAll('.is-spot')].some((n) => !root?.contains(n))
 
 type Mode = 'idle' | 'playing' | 'paused' | 'done'
 
@@ -51,7 +54,7 @@ export function Journey() {
       atRef.current = i
       setAt(i)
       const el = rootRef.current?.querySelector(`[data-beat="${beatId(STEPS[i].id)}"]`) ?? null
-      if (onScreen(el)) {
+      if (onScreen(el) && !spotHeldElsewhere(rootRef.current)) {
         spotted.current = true
         await spot({ id: beatId(STEPS[i].id), el, ms: STEP_MS })
       } else {
@@ -138,6 +141,7 @@ export function Journey() {
       </p>
 
       <p className="jr-key"><span className="ai" />AI step<span className="code" />code step</p>
+      {MEASURED && <p className="jr-measured">{MEASURED}</p>}
     </div>
   )
 }
