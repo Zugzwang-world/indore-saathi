@@ -2,7 +2,7 @@
 // Hold to talk (or tap to start and tap to send), type, share a location, send an audio file. Each turn posts to
 // /api/turn and renders the NDJSON events as they arrive; a filler plays at once while a voice turn is worked on.
 // Notices from officials arrive by polling /api/thread every 3 s while the tab is visible.
-// The chat itself is <Chat>, which the tour (/tour) embeds with its own room, suggested lines and turn callbacks.
+// The chat itself is <Chat>, which the story at `/` embeds (chapter 3) with its own room, suggested lines and turn callbacks.
 // B8 (REPORT lane): the live photo (the in-app camera, the phone's camera as the fallback, the labelled sample photo on a
 // laptop), staged in the composer and sent with the next voice or text turn (alone, it joins the latest report); its
 // badge ("taken live, hh:mm", "sample photo", "verified"); the story's place chip, whose place_id goes with every turn

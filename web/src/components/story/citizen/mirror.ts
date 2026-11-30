@@ -52,8 +52,6 @@ export function latestTurn(turns: TurnCards): MotionCard[] {
   return all[all.length - 1] ?? []
 }
 
-/** One caption per moment, in the order they happened. */
-export interface Caption { id: string; kind: MotionCardKind; text: string; sub?: string; color?: string }
 
 // ---- The activity bus: the citizen's report moving through Saathi to its agents (chapter 5's tree listens) ----
 
