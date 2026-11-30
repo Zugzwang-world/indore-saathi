@@ -425,7 +425,22 @@ button.ln-sc-row:focus-visible { outline: 2px solid var(--ring); outline-offset:
 .ln-fin-src { font: 600 13px/1.45 var(--font-text); color: var(--ink-3); max-width: 60ch; }
 .ln-fin .ln-end-links { justify-content: center; }
 
+.ln-story { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 18px 22px; border-radius: 20px; background: var(--m-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m) 30%, transparent); margin-bottom: calc(-1 * clamp(36px, 5vw, 72px)); }
+.ln-story-t { margin: 0; font: 700 16px/1.4 var(--font-text); color: var(--fg); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ln-story-n { font: 900 15px/1 var(--font-display); color: var(--m); padding: 6px 10px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.ln-story-bar { position: fixed; z-index: 96; right: 20px; bottom: 20px; display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 10px; border-radius: 999px; background: color-mix(in srgb, #070a14 90%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, #B89CFF 40%, transparent), 0 10px 30px rgba(0,0,0,.35); }
+.ln-story-bar .ln-sim { white-space: nowrap; }
+.ln-story-bar button { font: 800 13px/1 var(--font-text); color: #fff; background: color-mix(in srgb, #B89CFF 22%, transparent); border: 0; border-radius: 999px; padding: 8px 12px; min-height: 32px; cursor: pointer; }
+.ln-story-bar button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ln-story-dots { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ln-story-dots li { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.22); }
+.ln-story-dots li.done { background: #B89CFF; }
+.ln-story-dots li.now { background: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, #B89CFF 45%, transparent); }
+
 @media (max-width: 767px) {
+  .ln-story { padding: 14px 16px; margin-bottom: -32px; }
+  .ln-story-bar { left: 12px; right: 12px; bottom: 12px; justify-content: space-between; }
+  .ln-story-dots { display: none; }
   .ln-hist { grid-template-columns: minmax(0, 1fr); }
   .ln-hist-n dd { font-size: 40px; }
   .ln-sc.lean .ln-sc-row { grid-template-columns: minmax(0, 1fr); }
