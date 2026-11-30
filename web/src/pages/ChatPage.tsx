@@ -13,7 +13,7 @@
 // notice is an assigned or Fixed card. A pin card opens the issue and its conversation. No points anywhere.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react'
 import './chat.css'
-import type { ChatMessage, Lang, LangHint, MotionCard, MotionCardKind, PublicPin, TurnEvent } from '../../shared/types'
+import type { AgentId, ChatMessage, Kind, Lang, LangHint, MotionCard, MotionCardKind, PublicPin, TurnEvent } from '../../shared/types'
 import { LANG_HINTS } from '../../shared/types'
 import { getThread, streamTurn, type Source } from '../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
@@ -30,8 +30,8 @@ import { CameraSheet } from '../components/issue/CameraSheet'
 import { hhmm, samplePhoto, type StagedPhoto } from '../components/issue/photo'
 import { whoReported } from '../components/issue/counts'
 import { IssueSheet } from '../components/issue/IssueSheet'
-import { CardStack, MotionCardView } from '../components/cards'
-import { cardFromNotice, cardsFromTurn, photoSentCard, storableCards, upsertCards } from '../lib/cards'
+import { AgentGlyph, MotionCardView } from '../components/cards'
+import { agentLook, cardFromNotice, cardsFromTurn, KIND_WORD, photoSentCard, routeOf, storableCards, upsertCards } from '../lib/cards'
 
 type Loc = { lat: number; lon: number }
 type Item =
@@ -227,13 +227,16 @@ export interface ChatProps {
   onCards?: (turn: string, cards: MotionCard[]) => void
   /** B9: what a pin card does when tapped: open the issue (the default, a sheet over the chat), or this instead. */
   onOpenPin?: (pinId: string) => void
+  /** B11 (R7): each report's locate button: fly the map beside the chat to that pin and pulse it. Without it, the
+   *  button opens the live map on the pin in a new tab. */
+  onLocate?: (pinId: string) => void
 }
 
 /** B9: the order a turn's cards read in, whatever order their events arrive. */
 const CARD_ORDER: MotionCardKind[] = ['voice', 'understood', 'placed', 'pin', 'merged', 'photo_verified', 'category', 'routed', 'params', 'assigned', 'rejected', 'fixed', 'tracked']
 const byOrder = (a: MotionCard, b: MotionCard) => CARD_ORDER.indexOf(a.kind) - CARD_ORDER.indexOf(b.kind)
 
-export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTurnSaved, send, subtitle, showMapLink = true, onPinLink, ask, placeHint, allowPhoto = true, onCards, onOpenPin }: ChatProps) {
+export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTurnSaved, send, subtitle, showMapLink = true, onPinLink, ask, placeHint, allowPhoto = true, onCards, onOpenPin, onLocate }: ChatProps) {
   const [items, setItems] = useState<Item[]>(() => loadChat<Item>(room, user))
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -586,6 +589,14 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     else setIssuePin(c.pin_id)
   }
 
+  /** B11 (R7): fly the map to a report's pin (the story's map), else open the live map on it. */
+  const locate = (pinId: string) => {
+    if (onLocate) onLocate(pinId)
+    else window.open(withRoom(`/map?pin=${encodeURIComponent(pinId)}`, room), '_blank', 'noopener')
+  }
+  /** The newest turn's cards carry the story's beats (data-beat), so a spotlight finds this report's moments. */
+  const latestCards = [...items].reverse().find((x) => x.t === 'cards')?.id
+
   const lastTurn = turns.find((t) => t.room === room) ?? turns[0]
   const rec = recorder.state
   const recSecs = rec ? (Date.now() - rec.startedAt) / 1000 : 0
@@ -628,7 +639,8 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
           if (it.t === 'cards') {
             return (
               <div key={it.id} className="row saathi cards-row">
-                <CardStack cards={it.cards} label="What Saathi did with your report" onOpen={openCard} />
+                <TurnCards cards={it.cards} latest={it.id === latestCards} onOpen={openCard} locate={locate}
+                  kindOf={(id) => pinsSeen.current.get(id)?.kind} />
               </div>
             )
           }
@@ -899,6 +911,69 @@ function PhotoInBubble({ photo }: { photo: ChatPhoto }) {
       </p>
       {state && <p className={photo.checking ? 'bp-state wait' : 'bp-state'}>{state}</p>}
     </div>
+  )
+}
+
+// ---- B11: a turn's cards in the chat (R7 locate, R8 "Sent to", the story's beats) ----
+
+/** The story's beat for each moment of the newest report (chapter 3). */
+const BEAT: Partial<Record<MotionCardKind, string>> = { understood: 'c3-understood', placed: 'c3-placed', pin: 'c3-onmap', photo_verified: 'c3-photo' }
+const KIND_OF_WORD = new Map(Object.entries(KIND_WORD).map(([k, w]) => [w, k as Kind]))
+
+/** The agent a report went to: the route step's card, else the same routing table the server uses, from its kind. */
+function sentTo(cards: MotionCard[], kindOf: (pinId: string) => Kind | undefined): { agents: AgentId[]; pinId?: string } | null {
+  const routed = cards.find((c) => c.kind === 'routed' && c.agents?.length)
+  const pin = cards.find((c) => (c.kind === 'pin' || c.kind === 'merged') && c.pin_id)
+  if (routed?.agents?.length) return { agents: routed.agents, pinId: pin?.pin_id }
+  if (!pin?.pin_id) return null
+  const said = cards.find((c) => c.kind === 'understood')?.title.replace(/^Understood:\s*/, '')
+  const kind = kindOf(pin.pin_id) ?? (said ? KIND_OF_WORD.get(said) : undefined)
+  if (!kind) return null
+  const agents = routeOf(kind)
+  return agents.length ? { agents, pinId: pin.pin_id } : null
+}
+
+/** R8: one clear card for where the report went and what happens next. */
+function SentCard({ agents, beat }: { agents: AgentId[]; beat?: string }) {
+  const a = agentLook(agents[0])
+  const withs = agents.slice(1).map((id) => agentLook(id).name)
+  return (
+    <div className="sent-card" style={{ ['--a' as string]: a.color }} data-beat={beat}>
+      <span className="sent-ic" aria-hidden="true"><AgentGlyph id={agents[0]} size={22} /></span>
+      <span className="sent-words">
+        <b>Sent to {a.name}{withs.length ? ` and ${withs.join(' and ')}` : ''}</b>
+        <span>Next: its agent plans a crew, an official approves it, and you hear here when it’s fixed.</span>
+      </span>
+    </div>
+  )
+}
+
+function TurnCards({ cards, latest, onOpen, locate, kindOf }: {
+  cards: MotionCard[]; latest: boolean; onOpen: (c: MotionCard) => void; locate: (pinId: string) => void
+  kindOf: (pinId: string) => Kind | undefined
+}) {
+  const shown = cards.filter((c) => c.kind !== 'routed')
+  const sent = sentTo(cards, kindOf)
+  // The locate button sits on the turn's last pin card (the pin, or the merge that joined it).
+  const pinCard = [...shown].reverse().find((c) => (c.kind === 'pin' || c.kind === 'merged') && c.pin_id)
+  if (!shown.length && !sent) return null
+  return (
+    <ol className="mc-stack md" aria-label="What Saathi did with your report">
+      {shown.map((c) => (
+        <li key={c.id} data-beat={latest ? BEAT[c.kind] : undefined} className={c === pinCard ? 'has-locate' : undefined}>
+          <MotionCardView card={c} size="md" onOpen={c.pin_id ? onOpen : undefined} />
+          {c === pinCard && c.pin_id && (
+            <button type="button" className="locate-btn" onClick={() => locate(c.pin_id!)} aria-label="Show this report’s pin on the map" title="Show it on the map">
+              <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+              </svg>
+              <span>Locate</span>
+            </button>
+          )}
+        </li>
+      ))}
+      {sent && <li><SentCard agents={sent.agents} beat={latest ? 'c3-sent' : undefined} /></li>}
+    </ol>
   )
 }
 

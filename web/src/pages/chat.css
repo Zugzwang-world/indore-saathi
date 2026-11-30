@@ -339,3 +339,33 @@
 .row.cards-row { margin: 2px 0; }
 .row.cards-row > .mc-stack, .row.cards-row > .mc-card { width: min(92%, 360px); }
 .row.cards-row + .row.saathi { margin-top: 2px; }
+
+/* B11 (CITIZEN, R7): each report's locate button, under its pin card. A tap flies the map to the pin and pulses it. */
+.mc-stack > li.has-locate { display: grid; gap: 5px; }
+.locate-btn {
+  justify-self: end; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 13px 5px 10px;
+  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent2) 55%, transparent); cursor: pointer;
+  background: color-mix(in srgb, var(--accent2) 14%, var(--surface)); color: var(--fg); font: 800 13px/1 var(--font-text);
+  transition: background-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
+}
+.locate-btn svg { color: var(--accent2); }
+.locate-btn:hover { background: color-mix(in srgb, var(--accent2) 26%, var(--surface)); }
+.locate-btn:active { transform: scale(0.96); }
+
+/* B11 (CITIZEN, R8): where the report went, as one clear card: the agent's icon, its name and what happens next. */
+.sent-card {
+  --a: var(--ring);
+  display: grid; grid-template-columns: auto 1fr; gap: 11px; align-items: center; padding: 12px 13px 12px 11px; border-radius: 16px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 84%, var(--a) 16%), color-mix(in srgb, var(--surface) 94%, var(--a) 6%));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--a) 60%, transparent);
+  animation: sent-in 420ms var(--motion-ease) both;
+}
+.sent-ic {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: var(--bg);
+  background: var(--a); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a) 22%, transparent);
+}
+.sent-words { display: grid; gap: 3px; min-width: 0; }
+.sent-words b { font: 800 16px/1.25 var(--font-display); color: var(--fg); }
+.sent-words span { font: 600 13px/1.4 var(--font-text); color: var(--muted); }
+@keyframes sent-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sent-card { animation: none; } }

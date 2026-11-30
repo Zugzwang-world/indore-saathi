@@ -36,7 +36,7 @@ export interface Chapter { n: number; name: string; title: string; line: string 
 export const CHAPTERS: Chapter[] = [
   { n: 1, name: 'Land', title: 'Indore Saathi', line: 'Indore’s AI companion for visitors, citizens and the city' },
   { n: 2, name: 'Explore', title: 'Explore Rajwada at night', line: 'Walk the square, meet a stall owner, then step into the yellow mission marker.' },
-  { n: 3, name: 'Report', title: 'Say it once, in your voice', line: 'In Hindi, Hinglish or English, with a live photo, Saathi sorts it and pins it on the map.' },
+  { n: 3, name: 'Report', title: 'Report your issue, in your voice, in your language', line: 'In Hindi, Hinglish or English. Saathi sorts it and pins it on the map.' },
   { n: 4, name: 'Together', title: 'From your report to the city’s agents', line: 'Others join it, the city reads what it means, and the right agents take it.' },
   { n: 5, name: 'The city acts', title: 'The city acts on your pin', line: 'Sanitation proposes a crew, you approve, and a photo check closes the pin.' },
   { n: 6, name: 'The city learns', title: 'A city that learns from you', line: 'Your issue updates tonight’s forecast, so crews go out before anyone has to complain.' },

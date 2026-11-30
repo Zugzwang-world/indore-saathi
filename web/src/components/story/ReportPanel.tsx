@@ -4,7 +4,7 @@
 // pins around it; one small callout by the pin with the two measured times (numbers.json). The steps themselves
 // appear beside the phone (the page's StepTrail). On a phone the chat opens as a full-screen sheet with a strip of
 // the same live map on top. Loaded only when chapter 3 comes near.
-import { useMemo } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import './citizen/citizen.css'
 import type { MotionCard, PublicPin, TurnEvent } from '../../../shared/types'
 import { STORY_CHIP, STORY_PLACE_ID } from '../../../shared/types'
@@ -60,15 +60,26 @@ export default function ReportPanel(props: ReportPanelProps) {
   const { room, user, chatKey, ask, send, onTurnEvent, onTurnSaved, onPinLink, onCards, turns, pins, ourPin, photoUrl, sheet, open, onOpen, onClose } = props
   const mirror = useMemo(() => mirrorOf(turns, ourPin?.id), [turns, ourPin?.id])
   const live = useMemo(() => toLivePins(pins, ourPin, mirror, { ghost: true, photoUrl }), [pins, ourPin, mirror, photoUrl])
+  // B11 (R7): a report's locate button flies the map to its pin and pulses it. On a phone the chat sheet closes first,
+  // so the map opens on the pin.
+  const [locate, setLocate] = useState<{ pinId: string; n: number } | null>(null)
+  const mapRef = useRef<HTMLDivElement>(null)
+  const onLocate = (pinId: string) => {
+    if (sheet && open) {
+      onClose()
+      setTimeout(() => mapRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80)
+    }
+    setLocate({ pinId, n: Date.now() })
+  }
 
   const chat = (
     <Chat key={chatKey} room={room} user={user} suggestions={STORY_LINES} send={send} ask={ask}
-      onTurnEvent={onTurnEvent} onTurnSaved={onTurnSaved} onPinLink={onPinLink} showMapLink={false} onCards={onCards}
+      onTurnEvent={onTurnEvent} onTurnSaved={onTurnSaved} onPinLink={onPinLink} showMapLink={false} onCards={onCards} onLocate={onLocate}
       subtitle="At Rajwada, on your own sandbox map" placeHint={{ place_id: STORY_PLACE_ID, chip: STORY_CHIP }} allowPhoto />
   )
   const map = (strip: boolean) => (
     <>
-      <LiveMap pins={live} focusId={ourPin?.id ?? null} zoom={strip ? 15.5 : 15.7}
+      <LiveMap pins={live} focusId={ourPin?.id ?? null} zoom={strip ? 15.5 : 15.7} locate={locate}
         callout={ourPin ? { pinId: ourPin.id, content: <Times /> } : undefined}
         label="The live map around Rajwada: it mirrors the phone. Your spot, then your pin with its voice and photo badges." />
       <div className="cz-map-head">
@@ -84,14 +95,14 @@ export default function ReportPanel(props: ReportPanelProps) {
         <div className="s-phone cz-phone">
           <div className="phone"><div className="phone-screen">{chat}</div></div>
         </div>
-        <div className="cz-mapbox">{map(false)}</div>
+        <div className="cz-mapbox" data-beat="c3-map">{map(false)}</div>
       </div>
     )
   }
   return (
     <>
       <div className="cz-stage">
-        {!open && <div className="cz-mapbox">{map(false)}</div>}
+        {!open && <div className="cz-mapbox" data-beat="c3-map" ref={mapRef}>{map(false)}</div>}
         <button type="button" className="cz-status" onClick={onOpen}>
           <span className="cz-ic" aria-hidden="true"><Icon name={ourPin ? 'pin' : 'mic'} size={22} /></span>
           <span>
