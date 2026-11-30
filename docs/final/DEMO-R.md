@@ -8,6 +8,6 @@ On the frozen build's **fixed deployment URL** (never the branch alias), at **14
 4. No sideways scroll on any route (the smoke also checks this).
 5. Chapter 5 fits one screen at 1440x900: nothing cut on the left, no scroll inside it.
 6. Each merged refinement does what its lines in the brief say. The lead lists the merged ones here before the walks:
-   - (filled at the freeze)
+   - Merged at the freeze (35a80bb): R1, R3, R4, R5 (LAND floor); R6 in the runners plus spot() guards (PACE); R7, R8, R17 and the c3/c4 beats (CITIZEN floor); R10, R11, R13, R12 in part (CITY); R14, R15, R18 (LEARN); R16 (BUILT). Not merged: R2 (LAND stopped), R9 (CITIZEN stopped), R6 by hand beyond PACE's LAST.
 7. `/how` reads as before (its wording is not changed by this run).
 8. Each step of chapters 3 to 5 in "Do it for me" pauses on its moment: the part that matters is lit, a large caption says what happened, then the run moves on (only if PACE's R6 merged).
