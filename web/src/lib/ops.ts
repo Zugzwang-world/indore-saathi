@@ -155,6 +155,8 @@ export function opsTurn(i: OpsTurnInput, onEvent: (e: OpsEvent, source: Source) 
   if (i.audio) fd.set('audio', i.audio, i.audioName ?? 'voice.webm')
   if (i.lang) fd.set('lang', i.lang)
   if (i.voice) fd.set('voice', '1')
+  // B10: the server answers a spoken turn with the chief's filler at once; fetch it beside the turn so it plays at once.
+  if (i.voice && !forceMock()) void fetch(`/audio/fillers/chief-${i.lang === 'hi' || i.lang === 'hinglish' ? i.lang : 'en'}.mp3`).catch(() => {})
   // B10: the chief's reply can come as two clips (the first sentence, then `<id>#2`, the rest). Callers play each audio
   // event at once (the story stops anything playing first), so the second is handed on only when the first has about
   // finished: its length is read from the MP3's size (64 kbps, web/content/voice.json).
