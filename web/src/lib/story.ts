@@ -66,7 +66,8 @@ export interface StoryState {
     pin: PublicPin
     report_id?: string
     at: string
-    photo?: { public: boolean; at: string; sample: boolean; matches: string }
+    /** `report_id`: the report the photo joined (a photo sent after a voice note joins that report, not the first). */
+    photo?: { public: boolean; at: string; sample: boolean; matches: string; report_id?: string }
     to_pin_ms?: number
     total_ms?: number
     steps?: TraceStep[]

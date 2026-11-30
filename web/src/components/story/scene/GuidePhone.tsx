@@ -115,7 +115,16 @@ export function GuidePhone({ room, onClose, onAsk, tapNow, quiet }: {
     if (!t) return
     setText('')
     ask({ text: t })
+    // Keep the keyboard in the guide: the send button is disabled while it answers, which would drop focus to the page
+    // (gate F, F2: the scene's "Click to play" came back and Esc stopped closing the guide).
+    input.current?.focus({ preventScroll: true })
   }
+  // Esc closes the guide wherever focus is, while it is open.
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', h)
+    return () => document.removeEventListener('keydown', h)
+  }, [onClose])
 
   // ---- the mic: tap to start, tap again to send (at most 20 s)
   const stopRec = (drop = false) => {

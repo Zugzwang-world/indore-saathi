@@ -244,7 +244,7 @@ export default function StoryPage() {
       case 'photo':
         setPathLive((p) => (p ? { ...p, photo: e.check.matches } : p))
         setSt((s) => (s.report ? {
-          ...s, report: { ...s.report, pin: e.pin.id === s.report.pin.id ? e.pin : s.report.pin, photo: { public: e.public, at: e.at, sample: e.sample, matches: e.check.matches } },
+          ...s, report: { ...s.report, pin: e.pin.id === s.report.pin.id ? e.pin : s.report.pin, photo: { public: e.public, at: e.at, sample: e.sample, matches: e.check.matches, report_id: e.report_id } },
         } : s))
         break
       case 'done':
@@ -587,8 +587,10 @@ export default function StoryPage() {
   const fc = forecast?.data
 
   // ---- B9 (CITIZEN): what chapters 3 and 4 show ----
-  const myPhotoUrl = st.report?.photo?.public && st.report.report_id
-    ? `/api/issue/photo?room=${encodeURIComponent(room)}&id=${encodeURIComponent(st.report.report_id)}` : undefined
+  // The photo is served under the report it joined (a photo after a voice note joins that report; gate F, F4).
+  const photoReportId = st.report?.photo?.report_id ?? st.report?.report_id
+  const myPhotoUrl = st.report?.photo?.public && photoReportId
+    ? `/api/issue/photo?room=${encodeURIComponent(room)}&id=${encodeURIComponent(photoReportId)}` : undefined
   const trail4: MotionCard[] = useMemo(() => {
     const out: MotionCard[] = []
     const landed = st.watch?.notes.filter(noteLanded).length ?? 0

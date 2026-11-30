@@ -514,7 +514,7 @@ export default function RajwadaScene({ embedded, onMission, room }: RajwadaScene
         </div>
       )}
 
-      {embedded && ready && !active && !card && (
+      {embedded && ready && !active && !card && !panel && (
         <button className="rz-play" onClick={play} aria-label="Click to play">
           <span className="rz-play-pill">Click to play</span>
         </button>
