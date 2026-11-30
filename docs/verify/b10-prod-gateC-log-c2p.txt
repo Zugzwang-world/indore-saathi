@@ -1,0 +1,27 @@
+PASS  [F3] the phone and the live 2D map beside it (map drawn, labelled "mirroring the phone"): {"dots":53,"sim":52,"mine":1,"voice":0,"ok":0,"callout":"","thumb":false,"canvas":true,"chips":["Live map, mirroring the phone"]}
+PASS  [F3] the place is kept: chip "You're at Rajwada, by the food stalls": You're at Rajwada, by the food stalls
+PASS  [F3] the city's other pins are around it (simulated background pins on the map): 53 pins on the live map, 52 marked simulated; foot: Live map, mirroring the phone
+PASS  [F3] no step flow and no legend (no "step flow", "legend", numbered path infographic): 3 Report Say it once, in your voice In Hindi, Hinglish or English, with a live photo, Saathi sorts it and pins it on the map. Do it for me Open the chat Placed: Rajwada food stalls the place is set from the mission Tell Saathi what you see Hold the mic, or tap
+PASS  [F3] the pin appears on the map (your pin, ringed) when the report is placed: your pins on the map: 2; pin event 5504 ms after the tap
+PASS  [F3] the chat shows motion cards (pin, understood, placed, category), not plain bubbles: cards: understood: Understood: garbage Sonnet 5.5, medium effort | placed: Placed: Rajwada food stalls | pin: On the map Rajwada food stalls · first to report | category: Category: Sanitation Sonnet 5.5, medium effort | routed: Sent to Sanitation Sanitation | params: WHAT THE CITY LEARNS FROM IT KIND AND CATEGORIES Garbage Sanitation HO
+PASS  [F3] each step appears around the phone as it happens ("Understood: garbage", "Placed: Rajwada food stalls"): ["Understood: garbageby Sonnet 5.5, medium effort","Placed: Rajwada food stalls","On the map Rajwada food stalls · first to report","Sent to Sanitation"]
+PASS  [F3] the pin card reads "On the map", first to report: On the map Rajwada food stalls · first to report
+PASS  [C2] chat sheet still open ~5.5 s after the pin (old build closed it at 2.2 s): true
+PASS  [C2] chat sheet still open ~5 s after the voice note: true
+PASS  [F3] a voice note: the filler plays at once, the note is heard, and a voice card shows: filler 300 ms; heard "राजबाधा के पास खाने के थेलों के पास dustbin भर गए हैं।"; voice card: Voice note heard Hindi Scribe v3
+PASS  [F3] a voice badge attaches to your pin on the map: voice badges on the map: 1
+PASS  [F3] the voice note's reply is spoken: first non-filler audio 4114 ms after release (data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU)
+PASS  [C2] chat sheet still open ~5 s after the photo: true
+PASS  [F3] the photo (labelled sample) is staged: Your photo goes with your next message sample photo Send it now
+PASS  [F3] the photo is verified: a "photo verified" card in the chat and a step beside the phone: card: Photo verified live photo, shown on the issue Sonnet 5.5; trail: Photo verified live photo, shown on the issue; verdict yes in 2557 ms
+PASS  [F3] the pin becomes a photo pin with its thumbnail on the map: verified ticks 1; thumbnail element: true
+PASS  [F3] one small callout by the pin reads the two measured times from numbers.json (2.6 s to the pin, 4.1 s to the spoken reply): 2.6 sto the pin4.1 sto the spoken replymedian of 30 live runs, 27 Nov 2026
+PASS  [F3] no points or coins on chapter 3: []
+PASS  [C2] closing the sheet by hand works (composer hidden, status "Your pin is on the map"): closed=true; status: Your pin is on the map Rajwada food stalls, voice note, photo verified
+PASS  [C2] "Your pin is on the map" reopens the sheet: true
+PASS  [F3] the chapter ends on your own pin: story state pin Rajwada food stalls; 3 Report Say it once, in your voice In Hindi, Hinglish or English, with a live photo, Saathi sorts it and pins it on the map. Do it for me Open the chat Placed:
+NOTE room t-b1pc02: [{"kind":"garbage","place":"Rajwada food stalls","count":2,"verified":true}]
+wrote /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prod-gateC-phone-c2-20261130-gateC.json
+console errors: [] failed: [] pageerrors: []
+spend {"anthropic":1.7656,"elevenlabs":0.6548} -> {"anthropic":1.9601,"elevenlabs":0.7974}
+exit 0

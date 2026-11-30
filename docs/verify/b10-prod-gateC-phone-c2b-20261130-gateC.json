@@ -1,0 +1,36 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-b1pc02",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "c2b",
+ "started": "2026-11-30T15:54:38.441Z",
+ "checks": [
+  {
+   "line": "C2",
+   "id": "\"Your pin is on the map\" is a button on the closed chapter and reopens the sheet",
+   "status": "pass",
+   "detail": "status \"Your pin is on the map Rajwada food stalls, voice note, photo verified\" box {\"x\":16,\"y\":390.234375,\"width\":358,\"height\":64}; closed before tap true; open after true"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/prod-gateC/390-C2-status-button-sheet-closed.jpg",
+  "out/verify-img/prod-gateC/390-C2-status-button-reopened.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 3.0526,
+  "elevenlabs": 1.143
+ },
+ "spend_after": {
+  "anthropic": 3.0619,
+  "elevenlabs": 1.1556
+ },
+ "finished": "2026-11-30T15:54:47.972Z"
+}

@@ -1,0 +1,35 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "bench-b10-prod-c",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "outbox",
+ "started": "2026-11-30T15:54:30.226Z",
+ "checks": [
+  {
+   "line": "C6",
+   "id": "the presenter's outbox (?wa=1) lists the failed dry-run message with its code and title",
+   "status": "pass",
+   "detail": "19:35 text self-test: a message whose delivery fails Failed: 131031 Business Account locked (status failed) dry run wa-d1772434cc"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/prod-gateC/1440-C6-presenter-outbox.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 3.0526,
+  "elevenlabs": 1.143
+ },
+ "spend_after": {
+  "anthropic": 3.0526,
+  "elevenlabs": 1.143
+ },
+ "finished": "2026-11-30T15:54:38.400Z"
+}

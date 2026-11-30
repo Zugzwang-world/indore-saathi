@@ -1,0 +1,47 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-b1pd05",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "ch6text",
+ "started": "2026-11-30T15:50:34.277Z",
+ "checks": [
+  {
+   "line": "B10",
+   "id": "chapter 6 shows \"Messaging channels (next)\", marked not live, and no \"WhatsApp\"",
+   "status": "pass",
+   "detail": "[\"ls Saathi chat voice or text, any phone Messaging channels (next) thin adapters on the same core; not live yet One assistant core Transcribe scribe_\"]"
+  },
+  {
+   "line": "B10",
+   "id": "chapter 6's scorecards label \"day-90 model\" and \"best baseline\"",
+   "status": "pass",
+   "detail": "[\"85 day-90 model vs 91 best baseline\",\"19 day-90 model vs 18 best baseline\",\"40 day-90 model vs 42 best baseline\"]"
+  },
+  {
+   "line": "B10",
+   "id": "chapter 6 architecture legend: AI step / code step",
+   "status": "pass",
+   "detail": "{\"ai_steps_plural\":false,\"code_steps_plural\":false,\"snippet\":[\"meter card Check every number AI step code step The store Reports and pins an\"]}"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/prod-full-desk/1440-B10-ch6-top.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 2.4279,
+  "elevenlabs": 0.9976
+ },
+ "spend_after": {
+  "anthropic": 2.4841,
+  "elevenlabs": 1.0263
+ },
+ "finished": "2026-11-30T15:50:42.416Z"
+}

@@ -1,0 +1,23 @@
+PASS  [C1] /: no "WhatsApp" in rendered text, labels, titles or alts: none (2077 chars of text)
+PASS  [C1] /map: no "WhatsApp" in rendered text, labels, titles or alts: none (668 chars of text)
+PASS  [C1] /chat: no "WhatsApp" in rendered text, labels, titles or alts: none (945 chars of text)
+PASS  [C1] /ops: no "WhatsApp" in rendered text, labels, titles or alts: none (2437 chars of text)
+PASS  [C1] /crew: no "WhatsApp" in rendered text, labels, titles or alts: none (697 chars of text)
+PASS  [C1] /official: no "WhatsApp" in rendered text, labels, titles or alts: none (5440 chars of text)
+PASS  [C1] /official: no "WhatsApp" badge: badges/classes seen: ["rm-tbadge ts-proposed quiet:","rm-tbadge ts-proposed quiet:","rm-tbadge ts-proposed quiet:"]
+PASS  [C1] /memory: no "WhatsApp" in rendered text, labels, titles or alts: none (744 chars of text)
+PASS  [C1] /how: no "WhatsApp" in rendered text, labels, titles or alts: none (2520 chars of text)
+PASS  [C1] /how shows "Messaging channels (next)", "thin adapters on the same core", marked not live: ls and the memory all read the same store. Saathi chat Voice or text, in the browser or on a phone Messaging channels (next) Thin adapters on the same core. Not live yet. One assistant core Every turn, from any channel, runs the same steps and keeps a trace of each one AI steps Transcribe scribe_v3 Sort, place words,
+FAIL  [C1] /explore: no "WhatsApp" in rendered text, labels, titles or alts: none (61 chars of text)
+PASS  [C1] /presenter: no "WhatsApp" in rendered text, labels, titles or alts: none (2960 chars of text)
+PASS  [C1] /privacy: no "WhatsApp" in rendered text, labels, titles or alts: none (1503 chars of text)
+PASS  [C1] /privacy loads, its first line is the site's own line: first line: "Indore’s AI companion for visitors, citizens and the city"; h1: Privacy
+FAIL  [C1] /privacy speaks of "a messaging channel, when one is connected": can go on the map. An anonymous id per phone number: when a messaging channel is connected, your number is turned into a short code that cannot be turned back into the number. Saat
+PASS  [C1] /presenter without ?wa=1: no room switch and no outbox: switch:false outbox:false; steps: स Presenter The Demo Day run-sheet, top to bottom, before the judges arrive Spend Fine Claude 8.78 of 30 USD, ElevenLabs 2.88 of 10 USD in all. The store Answers The shared store answered just now. Last keep-alive Recent Last run 12 h ago (30 Nov, 09:00). 1 Re
+PASS  [C1] /presenter with ?wa=1: the room switch and the outbox show: switch:true outbox:true; requests: /api/state?room=_config&key=whatsapp_room, /api/wa-outbox?limit=20; text: स Presenter The Demo Day run-sheet, top to bottom, before the judges arrive Spend Fine Claude 8.81 of 30 USD, ElevenLabs 2.90 of 10 USD in all. The store Answers The shared store answered just now. Last keep-alive Recent
+PASS  [C1] chapter 6's stack: "Messaging channels (next)", "thin adapters on the same core", marked not live: box: Messaging channels (next) thin adapters on the same core; not live yet
+NOTE overflow: {"overflow:/":"none","overflow:/map":"none","overflow:/chat":"none","overflow:/ops":"none","overflow:/crew":"none","overflow:/official":"none","overflow:/memory":"none","overflow:/how":"none","overflow:/explore":"none","overflow:/presenter":"none","overflow:/privacy":"none","overflow:ch6":"none"}
+wrote /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prod-gateC-desktop-c1-20261130-gateC.json
+console errors: [] failed: [] pageerrors: []
+spend {"anthropic":2.0498,"elevenlabs":0.8285} -> {"anthropic":2.4938,"elevenlabs":1.0301}
+exit 0

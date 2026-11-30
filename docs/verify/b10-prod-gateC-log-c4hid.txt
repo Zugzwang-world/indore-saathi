@@ -1,0 +1,10 @@
+NOTE voice note heard: "राजवाड़ा के पास गली में कचरे का ढेर लगा है। कई दिनों से किसी ने नहीं उठाया।"; Saathi's last bubbles: ["धन्यवाद, राजवाड़ा के पास खाने के ठेलों पर भरे कूड़ेदान की आपकी शिकायत नक्शे पर दर्ज हो गई है। Play the spoken reply 09:22 pm","धन्यवाद। आपकी बात Rajwada food stalls वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 09:22 pm"]
+PASS  [C4] hi: the sample line, then the voice note, make the report (voice card, heard text): heard "राजवाड़ा के पास गली में कचरे का ढेर लगा है। कई दिनों से किसी ने नहीं उठाया।"
+PASS  [C4] hi: Saathi's reply to the voice note is Devanagari: धन्यवाद। आपकी बात Rajwada food stalls वाली आपकी रिपोर्ट में जोड़ दी गई है, यह नक्शे पर है। Play the spoken reply 09:22 pm
+PASS  [C5] the Sanitation flow reaches its close (all steps ticked, "Fixed, in your chat"): done; 8/8; Fixed, in your chat Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई Simulated crew; its photo is a sam
+NOTE "Fixed" text in the thread: [{"from":"official","text":"आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है।"},{"from":"official","text":"Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई"}]
+PASS  [C4] Hindi: the citizen's "Fixed" is in Devanagari: thread: [{"from":"official","text":"आपकी रिपोर्ट सफ़ाई विभाग को सौंप दी गई है।"},{"from":"official","text":"Fixed: समस्या ठीक कर दी गई है: फ़ोटो जाँच से पुष्टि हुई"}]
+wrote /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prod-gateC-desktop-c4hi-20261130-gateC.json
+console errors: [] failed: [] pageerrors: []
+spend {"anthropic":2.7282,"elevenlabs":1.0646} -> {"anthropic":2.9116,"elevenlabs":1.1157}
+exit 0

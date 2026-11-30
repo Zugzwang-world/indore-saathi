@@ -1,0 +1,259 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-b1pd00",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "o12-voice",
+ "started": "2026-11-30T15:56:02.698Z",
+ "checks": [
+  {
+   "line": "O1",
+   "id": "brief: top 3 open pins, each with count and place",
+   "status": "pass",
+   "detail": "Your top 3 right now: 1. Water problem reported at Bhawarkua Square (reports: 2). 2. Road problem reported at Radisson Square (reports: 2). 3. Safety concern reported at Indore Junction Railway Station (reports: 1). Playing 09:26 pm PLAN, COUNTED FROM STORED REPORTS The plan for TiE Global Summit 2026 Demo Day (simulated data), counted from Indore Startup Night (simulated): Sanitation 4 extra sweepers at BCC Food Cou"
+  },
+  {
+   "line": "O1",
+   "id": "plan card with Approve and Edit: 4 sweepers food court 22:00; lights + 1 patrol parking road 21:00; 2 volunteers Gate 2 18:00, each with its count",
+   "status": "pass",
+   "detail": "Edit buttons 3; counts \"4 sweepers\", \"1 patrol\", \"2 volunteers\""
+  },
+  {
+   "line": "O1",
+   "id": "two lessons counted from stored reports (repeat hotspot, peak hour)",
+   "status": "pass",
+   "detail": "Two lessons from stored reports: • Road at Palasia Square: reported on 3 of the last 7 days. • Safety reports on BCC Parking Road peak at 21:00. 09:26 pm TONIGHT'S ACTIONS, FROM SIMULATED HISTORY Actions for tonight (a weekday night; from the model learned on "
+  },
+  {
+   "line": "O1",
+   "id": "B8: a fourth post, \"Tonight's risk\" (tonight's actions from simulated history), follows the brief, the plan and the lessons, with three decision cards",
+   "status": "pass",
+   "detail": "post present: true, after the lessons: true, Approve buttons on screen: 3; heading: Actions for tonight (a weekday night; from the model learned on simulated history):"
+  },
+  {
+   "line": "O1",
+   "id": "opened unasked, cards in time",
+   "status": "pass",
+   "detail": "brief 911 ms, plan card 1000 ms, lessons 1082 ms after load"
+  },
+  {
+   "line": "O1",
+   "id": "the brief's voice plays",
+   "status": "pass",
+   "detail": "before any tap: playing; after the tap playing in null ms, undefined s of audio"
+  },
+  {
+   "line": "O2",
+   "id": "sweepers item shows 3, marked \"edited by the official\", counted 4 still visible",
+   "status": "fail",
+   "detail": "server task: 4 undefined; screen has \"edited by the official\": false, \"counted 4\": false"
+  },
+  {
+   "line": "O2",
+   "id": "Sanitation, Women safety and Traffic each post their acknowledgement in City Ops",
+   "status": "fail",
+   "detail": "none | none | none (in the stream at undefined ms after the send)"
+  },
+  {
+   "line": "O2",
+   "id": "task markers (agent icon, status colour) on the map",
+   "status": "pass",
+   "detail": "3 task markers + 0 pin badges: Sanitation task: 4 extra sweepers at BCC Food Court, Proposed | Women safety task: Lights checked on BCC Parking Road before the event; 1 patrol, Proposed | Traffic task: 2 volunteers at BCC Gate 2, Proposed"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "mode": "voice",
+  "o1_cards_ms": {
+   "brief": 911,
+   "plan_card": 1000,
+   "lessons": 1082,
+   "voice_ready": 2631
+  },
+  "o1_before_tap": {
+   "audio_events": 1,
+   "hear_button": 0
+  },
+  "o1_voice": {
+   "before_tap_playing": true,
+   "tap_to_playing_ms": null,
+   "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAA"
+  },
+  "overflow:ops-o1": "none",
+  "o2": {
+   "send_to_first_event_ms": null,
+   "heard_ms": 1122,
+   "first_reply_ms": 5832,
+   "done_ms": 6861
+  },
+  "overflow:ops-o2": "none"
+ },
+ "shots": [
+  "out/verify-img/prod-full-desk/1440-O12-VOICE-o1-1-opened.jpg",
+  "out/verify-img/prod-full-desk/1440-O12-VOICE-o1-2-voice.jpg",
+  "out/verify-img/prod-full-desk/1440-O12-VOICE-o2-0-holding.jpg",
+  "out/verify-img/prod-full-desk/1440-O12-VOICE-o2-1-sent.jpg",
+  "out/verify-img/prod-full-desk/1440-O12-VOICE-o2-2-after.jpg",
+  "out/verify-img/prod-full-desk/1440-O12-VOICE-o2-3-map.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 3.1067,
+  "elevenlabs": 1.1684
+ },
+ "auto_crew_before": false,
+ "o1_text": "स\nCity Ops\nThe chief and 8 agents\nEN\nहिंदी\nस\nCity Ops\nSanitation\nWomen safety\nTraffic\nEmergency\nRoads\nWater\nStreetlights\nEvent operations\nToday\nChief\n\nBRIEF\n\nYour top 3 right now:\n1. Water problem reported at Bhawarkua Square (reports: 2).\n2. Road problem reported at Radisson Square (reports: 2).\n3. Safety concern reported at Indore Junction Railway Station (reports: 1).\n\nPlaying\n09:26 pm\n\nPLAN, COUNTED FROM STORED REPORTS\n\nThe plan for TiE Global Summit 2026 Demo Day (simulated data), counted from Indore Startup Night (simulated):\n\nSanitation\n4 extra sweepers at BCC Food Court\nfrom 22:00\n4\nsweepers\nEdit\nWomen safety\nStreetlights\nLights checked on BCC Parking Road before the event; 1 patrol\nfrom 21:00\n1\npatrol\nEdit\nTraffic\n2 volunteers at BCC Gate 2\nfrom 18:00\n2\nvolunteers\nEdit\nApprove and dispatch\n09:26 pm\n\nLESSONS, COUNTED FROM STORED REPORTS\n\nTwo lessons from stored reports:\n• Road at Palasia Square: reported on 3 of the last 7 days.\n• Safety reports on BCC Parking Road peak at 21:00.\n\n09:26 pm\n\nTONIGHT'S ACTIONS, FROM SIMULATED HISTORY\n\nActions for tonight (a weekday night; from the model learned on simulated history):\n\nTraffic · Rajendra Nagar · from 18:00\n\nMarshals at Rajendra Nagar\n\n79%\nchance tonight\n\nBecause The model expects about 1.6 reports here from 18:00 tonight: a 79% chance of a traffic report or more. Rank 1 of 2352 on the chief's score.\n\nTraffic\nApprove\nGarbage · Rajwada food stalls · from 21:00\n\nAn extra bin and a sweep at Rajwada food stalls\n\n84%\nchance tonight\n\nBecause The model expects about 1.9 reports here from 21:00 tonight: a 84% chance of a garbage report or more. Rank 2 of 2352 on the chief's score.\n\nSanitation\nApprove\nStreetlights · Bengali Square · before 21:00\n\nLights checked at Bengali Square\n\n72%\nchance tonight\n\nBecause The model expects about 1.3 reports here from 21:00 tonight: a 72% chance of a streetlight report or more. Rank 4 of 2352 on the chief's score.\n\nStreetlights\nApprove\n09:26 pm\n\nTry saying\n\nApprove the plan, but make it 5 sweepers\nPehle police bhejo\nWhat is still open at BCC?\nHold to talk",
+ "ops_state_after_open": {
+  "status": 200,
+  "keys": [
+   "room",
+   "group",
+   "chats",
+   "tasks",
+   "proposals",
+   "auto_crew",
+   "opened",
+   "updated_at"
+  ],
+  "tasks": [
+   {
+    "agent": "sanitation",
+    "status": "proposed",
+    "n": 4,
+    "what": "4 extra sweepers at BCC Food Court"
+   },
+   {
+    "agent": "women_safety",
+    "status": "proposed",
+    "n": 1,
+    "what": "Lights checked on BCC Parking Road before the event; 1 patrol"
+   },
+   {
+    "agent": "traffic",
+    "status": "proposed",
+    "n": 2,
+    "what": "2 volunteers at BCC Gate 2"
+   }
+  ]
+ },
+ "o2_stream": [
+  {
+   "at": 21,
+   "type": "fetch-start"
+  },
+  {
+   "at": 213,
+   "type": "fetch-headers",
+   "status": 200
+  },
+  {
+   "at": 220,
+   "type": "audio"
+  },
+  {
+   "at": 1110,
+   "type": "step"
+  },
+  {
+   "at": 1122,
+   "type": "heard"
+  },
+  {
+   "at": 1203,
+   "type": "message",
+   "who": "official",
+   "text": "Approve, but send three. Approve, but send three. Approve."
+  },
+  {
+   "at": 5713,
+   "type": "step"
+  },
+  {
+   "at": 5733,
+   "type": "step"
+  },
+  {
+   "at": 5832,
+   "type": "message",
+   "who": "chief",
+   "text": "There's no single verified-report crew waiting for approval, only the plan for the TiE Global Summit Demo Day. Do you want me to approve that plan, and if so, which team should get 3: sweepers, patrol"
+  },
+  {
+   "at": 5895,
+   "type": "tasks"
+  },
+  {
+   "at": 6471,
+   "type": "step"
+  },
+  {
+   "at": 6506,
+   "type": "audio"
+  },
+  {
+   "at": 6795,
+   "type": "step"
+  },
+  {
+   "at": 6813,
+   "type": "audio"
+  },
+  {
+   "at": 6861,
+   "type": "done"
+  },
+  {
+   "at": 6861,
+   "type": "stream-closed"
+  }
+ ],
+ "o2_text": "स City Ops The chief and 8 agents EN हिंदी स City Ops Sanitation Women safety Traffic Emergency Roads Water Streetlights Event operations Today Chief BRIEF Your top 3 right now: 1. Water problem reported at Bhawarkua Square (reports: 2). 2. Road problem reported at Radisson Square (reports: 2). 3. Safety concern reported at Indore Junction Railway Station (reports: 1). Hear the brief 09:26 pm PLAN, COUNTED FROM STORED REPORTS The plan for TiE Global Summit 2026 Demo Day (simulated data), counted from Indore Startup Night (simulated): Sanitation 4 extra sweepers at BCC Food Court from 22:00 4 sweepers Edit Women safety Streetlights Lights checked on BCC Parking Road before the event; 1 patrol from 21:00 1 patrol Edit Traffic 2 volunteers at BCC Gate 2 from 18:00 2 volunteers Edit Approve and dispatch 09:26 pm LESSONS, COUNTED FROM STORED REPORTS Two lessons from stored reports: • Road at Palasia Square: reported on 3 of the last 7 days. • Safety reports on BCC Parking Road peak at 21:00. 09:26 pm TONIGHT'S ACTIONS, FROM SIMULATED HISTORY Actions for tonight (a weekday night; from the model learned on simulated history): Traffic · Rajendra Nagar · from 18:00 Marshals at Rajendra Nagar 79% chance tonight Because The model expects about 1.6 reports here from 18:00 tonight: a 79% chance of a traffic report or more. Rank 1 of 2352 on the chief's score. Traffic Approve Garbage · Rajwada food stalls · from 21:00 An extra bin and a sweep at Rajwada food stalls 84% chance tonight Because The model expects about 1.9 reports here from 21:00 tonight: a 84% chance of a garbage report or more. Rank 2 of 2352 on the chief's score. Sanitation Approve Streetlights · Bengali Square · before 21:00 Lights checked at Bengali Square 72% chance tonight Because The model expects about 1.3 reports here from 21:00 tonight: a 72% chance of a streetlight report or more. Rank 4 of 2352 on the chief's score. Streetlights Approve 09:26 pm Approve, but send three. Approve, but send three. Approve. 09:26 pm Chief There's no single verified-report crew waiting for approval, only the plan for the TiE Global Summit Demo Day. Do you want me to approve that plan, and if so, which team should get 3: sweepers, patrol or volunteers? I haven't approved or sent anything yet. Playing 09:26 pm Hold to talk",
+ "o2_tasks": [
+  {
+   "agent": "sanitation",
+   "status": "proposed",
+   "crew_size": 4,
+   "counted": 4,
+   "what": "4 extra sweepers at BCC Food Court"
+  },
+  {
+   "agent": "women_safety",
+   "status": "proposed",
+   "crew_size": 1,
+   "counted": 1,
+   "what": "Lights checked on BCC Parking Road before the event; 1 patrol"
+  },
+  {
+   "agent": "traffic",
+   "status": "proposed",
+   "crew_size": 2,
+   "counted": 2,
+   "what": "2 volunteers at BCC Gate 2"
+  }
+ ],
+ "o2_ack_snips": {
+  "sanitation": "Sanitation Women safety Traffic Emergency Roads Water Streetlights Event operations Today Chief BRIEF Your top 3 right now: 1",
+  "women": "Women safety Traffic Emergency Roads Water Streetlights Event operations Today Chief BRIEF Your top 3 right now: 1",
+  "traffic": "Traffic Emergency Roads Water Streetlights Event operations Today Chief BRIEF Your top 3 right now: 1"
+ },
+ "o2_ready": true,
+ "o2_markers": {
+  "tpins": [
+   "Sanitation task: 4 extra sweepers at BCC Food Court, Proposed",
+   "Women safety task: Lights checked on BCC Parking Road before the event; 1 patrol, Proposed",
+   "Traffic task: 2 volunteers at BCC Gate 2, Proposed"
+  ],
+  "badges": [],
+  "legend": "Proposed\nDispatched\nAcknowledged\nDone, checking photo\nVerified"
+ },
+ "spend_after": {
+  "anthropic": 3.1616,
+  "elevenlabs": 1.1961
+ },
+ "auto_crew_after": false,
+ "finished": "2026-11-30T15:56:24.768Z"
+}

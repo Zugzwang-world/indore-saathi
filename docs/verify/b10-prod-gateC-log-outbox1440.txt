@@ -1,0 +1,5 @@
+PASS  [C6] the presenter's outbox (?wa=1) lists the failed dry-run message with its code and title: 19:35 text self-test: a message whose delivery fails Failed: 131031 Business Account locked (status failed) dry run wa-d1772434cc
+wrote /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prod-gateC-desktop-outbox-20261130-gateC.json
+console errors: [] failed: [] pageerrors: []
+spend {"anthropic":3.0526,"elevenlabs":1.143} -> {"anthropic":3.0526,"elevenlabs":1.143}
+exit 0

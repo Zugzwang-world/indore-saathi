@@ -1,0 +1,330 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "bench-b10-prod-c",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "c3",
+ "started": "2026-11-30T15:48:44.640Z",
+ "checks": [
+  {
+   "line": "C3",
+   "id": "it plays muted at the start (\"Tap for sound\" shown, nothing audible)",
+   "status": "pass",
+   "detail": "{\"sound\":{\"text\":\"Tap for sound\",\"pressed\":\"false\",\"label\":\"Tap for sound (a synthetic voice)\"},\"audios\":[]}"
+  },
+  {
+   "line": "C3",
+   "id": "1440: the landscape cut, whole picture visible (ch3)",
+   "status": "pass",
+   "detail": "src /reel/reel.mp4 1280x720; frame {\"x\":156,\"y\":158,\"w\":1226,\"h\":690,\"b\":848,\"r\":1382}; picture {\"x\":206,\"y\":214,\"w\":1127,\"h\":634}; whole=true"
+  },
+  {
+   "line": "C3",
+   "id": "1440: the chapter chip is clear of the recorded picture and its heading (ch3)",
+   "status": "pass",
+   "detail": "chip \"3 Report\" {\"x\":174,\"y\":174,\"w\":91,\"h\":30,\"b\":204,\"r\":265} (bottom 204) vs picture top 214"
+  },
+  {
+   "line": "C3",
+   "id": "1440: the caption is readable (inside the frame, font size, text) (ch3)",
+   "status": "pass",
+   "detail": "\"Speak, snap, and it is on the live map.\" 19.0093px rgb(255, 243, 230); box {\"x\":174,\"y\":769,\"w\":359,\"h\":45,\"b\":814,\"r\":533}; honest: Recorded from the live site"
+  },
+  {
+   "line": "C3",
+   "id": "1440: the landscape cut, whole picture visible (ch5)",
+   "status": "pass",
+   "detail": "src /reel/reel.mp4 1280x720; frame {\"x\":156,\"y\":158,\"w\":1226,\"h\":690,\"b\":848,\"r\":1382}; picture {\"x\":206,\"y\":214,\"w\":1127,\"h\":634}; whole=true"
+  },
+  {
+   "line": "C3",
+   "id": "1440: the chapter chip is clear of the recorded picture and its heading (ch5)",
+   "status": "pass",
+   "detail": "chip \"5 The city acts\" {\"x\":174,\"y\":174,\"w\":128,\"h\":30,\"b\":204,\"r\":302} (bottom 204) vs picture top 214"
+  },
+  {
+   "line": "C3",
+   "id": "1440: the caption is readable (inside the frame, font size, text) (ch5)",
+   "status": "pass",
+   "detail": "\"Agents act, and your report is fixed. Simulated crews.\" 19.0093px rgb(255, 243, 230); box {\"x\":174,\"y\":769,\"w\":500,\"h\":45,\"b\":814,\"r\":674}; honest: Recorded from the live site"
+  },
+  {
+   "line": "C3",
+   "id": "1440: the landscape cut, whole picture visible (ch6)",
+   "status": "pass",
+   "detail": "src /reel/reel.mp4 1280x720; frame {\"x\":156,\"y\":158,\"w\":1226,\"h\":690,\"b\":848,\"r\":1382}; picture {\"x\":206,\"y\":214,\"w\":1127,\"h\":634}; whole=true"
+  },
+  {
+   "line": "C3",
+   "id": "1440: the chapter chip is clear of the recorded picture and its heading (ch6)",
+   "status": "pass",
+   "detail": "chip \"6 The city learns\" {\"x\":174,\"y\":174,\"w\":142,\"h\":30,\"b\":204,\"r\":316} (bottom 204) vs picture top 214"
+  },
+  {
+   "line": "C3",
+   "id": "1440: the caption is readable (inside the frame, font size, text) (ch6)",
+   "status": "pass",
+   "detail": "\"The city learns. A real model, trained on simulated data.\" 19.0093px rgb(255, 243, 230); box {\"x\":174,\"y\":769,\"w\":524,\"h\":45,\"b\":814,\"r\":698}; honest: Recorded from the live site"
+  },
+  {
+   "line": "C3",
+   "id": "one tap turns the sound on: the button reads \"Synthetic voice\" (pressed) and a voice track plays",
+   "status": "pass",
+   "detail": "{\"sound\":{\"text\":\"Synthetic voice\",\"pressed\":\"true\",\"label\":\"Sound on, a synthetic voice: tap to mute\"},\"audios\":[],\"videoMuted\":false,\"playing\":[\"/reel/reel.mp4\",\"/reel/reel.mp4\",\"/reel/reel.mp4\"]}"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "start: {\"sound\":{\"text\":\"Tap for sound\",\"pressed\":\"false\",\"label\":\"Tap for sound (a synthetic voice)\"},\"audios\":[],\"vid\":{\"src\":\"/reel/reel.mp4\",\"vw\":1280,\"vh\":720,\"muted\":true,\"paused\":true,\"t\":0,\"portrait\":false}}",
+  "overflow \"none\""
+ ],
+ "timings": {
+  "progress_labels": [
+   "Jump to The city’s portal today",
+   "Jump to The helpline bot today",
+   "Jump to Saathi",
+   "Jump to 2. Explore",
+   "Jump to 3. Report",
+   "Jump to 4. Together",
+   "Jump to 5. The city acts",
+   "Jump to 6. The city learns"
+  ],
+  "reel_geo": {
+   "ch3": {
+    "video": {
+     "src": "/reel/reel.mp4",
+     "vw": 1280,
+     "vh": 720,
+     "muted": true,
+     "paused": false,
+     "t": 12.2,
+     "portrait": false
+    },
+    "frame": {
+     "x": 156,
+     "y": 158,
+     "w": 1226,
+     "h": 690,
+     "b": 848,
+     "r": 1382
+    },
+    "pic": {
+     "x": 206,
+     "y": 214,
+     "w": 1127,
+     "h": 634
+    },
+    "chip": {
+     "x": 174,
+     "y": 174,
+     "w": 91,
+     "h": 30,
+     "b": 204,
+     "r": 265
+    },
+    "chipText": "3 Report",
+    "top": {
+     "x": 174,
+     "y": 174,
+     "w": 988,
+     "h": 30,
+     "b": 204,
+     "r": 1162
+    },
+    "honest": "Recorded from the live site",
+    "cap": {
+     "x": 174,
+     "y": 769,
+     "w": 359,
+     "h": 45,
+     "b": 814,
+     "r": 533
+    },
+    "capText": "Speak, snap, and it is on the live map.",
+    "capFont": "19.0093px",
+    "capColor": "rgb(255, 243, 230)",
+    "sound": {
+     "text": "Tap for sound",
+     "pressed": "false",
+     "label": "Tap for sound (a synthetic voice)"
+    },
+    "audios": [],
+    "vp": {
+     "w": 1440,
+     "h": 900
+    }
+   },
+   "ch5": {
+    "video": {
+     "src": "/reel/reel.mp4",
+     "vw": 1280,
+     "vh": 720,
+     "muted": true,
+     "paused": false,
+     "t": 27.3,
+     "portrait": false
+    },
+    "frame": {
+     "x": 156,
+     "y": 158,
+     "w": 1226,
+     "h": 690,
+     "b": 848,
+     "r": 1382
+    },
+    "pic": {
+     "x": 206,
+     "y": 214,
+     "w": 1127,
+     "h": 634
+    },
+    "chip": {
+     "x": 174,
+     "y": 174,
+     "w": 128,
+     "h": 30,
+     "b": 204,
+     "r": 302
+    },
+    "chipText": "5 The city acts",
+    "top": {
+     "x": 174,
+     "y": 174,
+     "w": 988,
+     "h": 30,
+     "b": 204,
+     "r": 1162
+    },
+    "honest": "Recorded from the live site",
+    "cap": {
+     "x": 174,
+     "y": 769,
+     "w": 500,
+     "h": 45,
+     "b": 814,
+     "r": 674
+    },
+    "capText": "Agents act, and your report is fixed. Simulated crews.",
+    "capFont": "19.0093px",
+    "capColor": "rgb(255, 243, 230)",
+    "sound": {
+     "text": "Tap for sound",
+     "pressed": "false",
+     "label": "Tap for sound (a synthetic voice)"
+    },
+    "audios": [],
+    "vp": {
+     "w": 1440,
+     "h": 900
+    }
+   },
+   "ch6": {
+    "video": {
+     "src": "/reel/reel.mp4",
+     "vw": 1280,
+     "vh": 720,
+     "muted": true,
+     "paused": false,
+     "t": 34.8,
+     "portrait": false
+    },
+    "frame": {
+     "x": 156,
+     "y": 158,
+     "w": 1226,
+     "h": 690,
+     "b": 848,
+     "r": 1382
+    },
+    "pic": {
+     "x": 206,
+     "y": 214,
+     "w": 1127,
+     "h": 634
+    },
+    "chip": {
+     "x": 174,
+     "y": 174,
+     "w": 142,
+     "h": 30,
+     "b": 204,
+     "r": 316
+    },
+    "chipText": "6 The city learns",
+    "top": {
+     "x": 174,
+     "y": 174,
+     "w": 988,
+     "h": 30,
+     "b": 204,
+     "r": 1162
+    },
+    "honest": "Recorded from the live site",
+    "cap": {
+     "x": 174,
+     "y": 769,
+     "w": 524,
+     "h": 45,
+     "b": 814,
+     "r": 698
+    },
+    "capText": "The city learns. A real model, trained on simulated data.",
+    "capFont": "19.0093px",
+    "capColor": "rgb(255, 243, 230)",
+    "sound": {
+     "text": "Tap for sound",
+     "pressed": "false",
+     "label": "Tap for sound (a synthetic voice)"
+    },
+    "audios": [],
+    "vp": {
+     "w": 1440,
+     "h": 900
+    }
+   }
+  },
+  "after_tap": {
+   "sound": {
+    "text": "Synthetic voice",
+    "pressed": "true",
+    "label": "Sound on, a synthetic voice: tap to mute"
+   },
+   "audios": [],
+   "video": {
+    "src": "/reel/reel.mp4",
+    "vw": 1280,
+    "vh": 720,
+    "muted": false,
+    "paused": false,
+    "t": 37.4,
+    "portrait": false
+   },
+   "aud": [
+    "/reel/reel.mp4",
+    "/reel/reel.mp4",
+    "/reel/reel.mp4"
+   ]
+  },
+  "overflow:landing": "none"
+ },
+ "shots": [
+  "out/verify-img/prod-gateC/1440-C3-start-hook.jpg",
+  "out/verify-img/prod-gateC/1440-C3-reel-ch3.jpg",
+  "out/verify-img/prod-gateC/1440-C3-reel-ch5.jpg",
+  "out/verify-img/prod-gateC/1440-C3-reel-ch6.jpg",
+  "out/verify-img/prod-gateC/1440-C3-sound-on.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.8527,
+  "elevenlabs": 0.7061
+ },
+ "spend_after": {
+  "anthropic": 1.9409,
+  "elevenlabs": 0.7798
+ },
+ "finished": "2026-11-30T15:49:06.059Z"
+}

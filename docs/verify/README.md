@@ -10,8 +10,9 @@ Every time a build was walked on a live preview or on production like a judge, t
 | [gateF-prod-20261130-1510.md](gateF-prod-20261130-1510.md) | **Gate F on production** (30 Nov 2026): the same 18 lines on https://indore-saathi.vercel.app. One line, first paint, was marked failed on a slow afternoon network |
 | [gateF-prod-F8-recheck-20261130.md](gateF-prod-F8-recheck-20261130.md) | That one line rechecked back to back against the earlier build's own deployment: it passes, so production is 18 of 18 at both sizes |
 | [b10-secrets-scan.md](b10-secrets-scan.md) | **The secrets scan** (30 Nov 2026): gitleaks over every branch, tag and commit and over the tree; no leak |
-| `gateC-*.md` | **This run's gate (B10, the core code freeze)**, on the preview and on production: lines C1 to C10 of [../b10/DEMO-C.md](../b10/DEMO-C.md) with the full gate. The files are added when the gate has run; their names are in the README's working proof |
-| `b10-audit.md` | The B10 audit: unused files, stale lines and what a stranger would trip on, with what was closed |
+| [b10-prev-gateC-20261130.md](b10-prev-gateC-20261130.md), [b10-prev-full-desk-20261130.md](b10-prev-full-desk-20261130.md), [b10-prev-full-phone-20261130.md](b10-prev-full-phone-20261130.md) | **B10, the core code freeze, on the preview** (30 Nov 2026): gate C ([../b10/DEMO-C.md](../b10/DEMO-C.md)) at both sizes, and the full gate 24 of 24 lines at 1440x900 and 24 of 24 at 390x844, with voice |
+| [b10-prod-gateC-20261130.md](b10-prod-gateC-20261130.md), [b10-prod-full-desk-20261130.md](b10-prod-full-desk-20261130.md), [b10-prod-full-phone-20261130.md](b10-prod-full-phone-20261130.md) | **B10 on production** (30 Nov 2026): gate C 12 of 12 at both sizes; the full gate at both sizes, every line walked there passing (the forced-cap lines F9 and 14 were walked on the same build locally) |
+| [b10-audit.md](b10-audit.md) | The B10 audit: unused files, stale lines and what a stranger would trip on, with what was closed |
 
 The lines each gate walks are in [../thinking-partner/DEMO.md](../thinking-partner/DEMO.md).
 

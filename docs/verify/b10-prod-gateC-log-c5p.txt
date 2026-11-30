@@ -1,0 +1,14 @@
+NOTE voice note heard: "राजवाड़ा के पास खाने के थेलों के पास dustbin भर गए हैं।"; Saathi's last bubbles: ["Aapki shikayat map par daal di gayi hai, Rajwada ke thelon ke paas bhare dustbin ki pehli report hai. Play the spoken reply 09:19 pm","Shukriya. Aapki baat Rajwada food stalls wali aapki report mein jod di gayi hai, yeh map par hai. Play the spoken reply 09:20 pm"]
+PASS  [C4] hinglish: the sample line, then the voice note, make the report (voice card, heard text): heard "राजवाड़ा के पास खाने के थेलों के पास dustbin भर गए हैं।"
+PASS  [C4] hinglish: Saathi's reply to the voice note is in Latin script: Shukriya. Aapki baat Rajwada food stalls wali aapki report mein jod di gayi hai, yeh map par hai. Play the spoken reply 09:20 pm
+NOTE chapter 4 done: {"ms":20071,"watch":true,"dark":"done","notes":["done","done","done"]}
+NOTE approve: {"label":"“Approve, but send 3”","tap_to_first_sound_ms":87,"first_src":"/audio/fillers/chief-en.mp3","filler_ms":87,"chief_first_word_ms":7238,"chief_src":"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU","playing":[{"at_ms":87,"src":"/audio/fillers/chief-en.mp3","dur":2.24},{"at_ms":7238,"src":"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAA","dur":6.43}]}
+PASS  [C5] the Sanitation flow reaches its close (all steps ticked, "Fixed, in your chat"): done; 8/8; Fixed, in your chat Fixed: problem theek kar di gayi hai, photo check se pakka hua. Simulated crew; its photo 
+PASS  [C5] a sound within 1.5 s of the tap (the neutral filler): tap to first sound 87 ms (/audio/fillers/chief-en.mp3); filler 87 ms
+PASS  [C5] the chief's first word: time from the tap (B9 baseline 9.3 to 9.8 s): 7238 ms (data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU); audio plays: 87ms /audio/fillers/chief-en.mp3 | 7238ms data:audio/mpeg;base64,SUQzB
+NOTE "Fixed" text in the thread: [{"from":"official","text":"Aapki report Safai vibhag ko saunp di gayi hai."},{"from":"official","text":"Fixed: problem theek kar di gayi hai, photo check se pakka hua."}]
+PASS  [C4] Hinglish: the citizen's "Fixed" is in Latin script (no Devanagari): thread: [{"from":"official","text":"Aapki report Safai vibhag ko saunp di gayi hai."},{"from":"official","text":"Fixed: problem theek kar di gayi hai, photo check se pakka hua."}]
+wrote /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prod-gateC-phone-c5-20261130-gateC.json
+console errors: [] failed: [] pageerrors: []
+spend {"anthropic":2.0498,"elevenlabs":0.8285} -> {"anthropic":2.6418,"elevenlabs":1.0532}
+exit 0

@@ -1,0 +1,25 @@
+smoke: https://indore-saathi.vercel.app (live rooms, GETs only), 11 routes at 1440x900 and 390x844
+PASS 1440x900 /           14.7 s, 2 paid calls refused
+PASS 1440x900 /map        4.9 s
+PASS 1440x900 /chat       4.2 s
+PASS 1440x900 /ops        4.6 s
+PASS 1440x900 /crew       4.0 s
+PASS 1440x900 /official   7.1 s
+PASS 1440x900 /memory     5.0 s
+PASS 1440x900 /how        3.7 s
+PASS 1440x900 /explore    8.5 s
+PASS 1440x900 /presenter  3.8 s
+PASS 1440x900 /privacy    4.3 s
+PASS 390x844  /           14.6 s, 2 paid calls refused
+PASS 390x844  /map        6.1 s
+PASS 390x844  /chat       3.8 s
+PASS 390x844  /ops        3.8 s
+PASS 390x844  /crew       3.9 s
+PASS 390x844  /official   4.5 s
+PASS 390x844  /memory     5.4 s
+PASS 390x844  /how        3.6 s
+PASS 390x844  /explore    7.9 s
+PASS 390x844  /presenter  3.8 s
+PASS 390x844  /privacy    3.8 s
+smoke: all lines pass
+exit 0
