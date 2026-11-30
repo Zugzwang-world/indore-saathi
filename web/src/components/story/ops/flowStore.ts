@@ -29,6 +29,8 @@ export interface FlowsState {
   runs: Partial<Record<FlowId, FlowRun>>
   /** Where the phone should look: the City Ops group, or one agent's chat (with a counter so the same view re-applies). */
   focus: { view: 'group' | AgentId; n: number }
+  /** Your own pin in the room (CityPanel sets it), so the steps on the tree follow your report's task. */
+  ourPinId?: string
 }
 
 let state: FlowsState = { selected: 'sanitation', running: null, runs: {}, focus: { view: 'group', n: 0 } }
@@ -48,6 +50,7 @@ export function useFlows(): FlowsState {
   return useSyncExternalStore((cb) => { subs.add(cb); return () => { subs.delete(cb) } }, () => state, () => state)
 }
 export const flowsNow = () => state
+export function setOurPin(id?: string) { set((s) => (s.ourPinId === id ? s : { ...s, ourPinId: id })) }
 export function selectFlow(id: FlowId) { set((s) => (s.selected === id ? s : { ...s, selected: id })) }
 /** Start over: every run forgotten (the room was reset). */
 export function resetFlows() { set((s) => ({ ...s, running: null, runs: {}, selected: 'sanitation' })) }

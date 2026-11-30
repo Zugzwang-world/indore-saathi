@@ -3,7 +3,7 @@
 // (lib/activity.ts): when a participant acts its bubble blinks, and a pulse carries the data along the tree to whoever
 // receives it, with a short caption. Agents with a live task keep a slow ring. Drawn in one SVG sized to its box: one
 // row of 8 on a desktop, two rows of 4 on a phone. Calm motion; with reduced motion only the bubbles change.
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { ActivityDetail, AgentId, OpsStateResponse, Task } from '../../../../shared/types'
 import { AGENT_IDS } from '../../../../shared/types'
 import { onActivity } from '../../../lib/activity'
@@ -28,7 +28,7 @@ const LIVE: Task['status'][] = ['dispatched', 'acknowledged', 'done']
 const ACK_CLOSES = new Set(FLOWS.filter((f) => f.close === 'ack').map((f) => f.close_note_en))
 
 function layout(W: number) {
-  const cols = W >= 430 ? 8 : 4
+  const cols = W >= 380 ? 8 : 4
   const nodes = new Map<string, Node>()
   const edges: Edge[] = []
   const add = (n: Node) => nodes.set(n.id, n)
@@ -104,7 +104,7 @@ function pathBetween(edges: Edge[], from: string, to: string): Pt[] | null {
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const SVGNS = 'http://www.w3.org/2000/svg'
 
-export default function OpsTree({ ops }: { ops: OpsStateResponse | null }) {
+export default function OpsTree({ ops, steps }: { ops: OpsStateResponse | null; steps?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
   const [W, setW] = useState(460)
   useEffect(() => {
@@ -237,6 +237,7 @@ export default function OpsTree({ ops }: { ops: OpsStateResponse | null }) {
           <g ref={fx} className="ot-fx" />
         </svg>
       </div>
+      {steps}
       <figcaption className="ot-cap">
         <span key={caption?.n ?? 0} className="ot-cap-line" aria-live="polite" style={{ '--c': caption?.color ?? 'var(--muted)' } as CSSProperties}>
           <i aria-hidden="true" />{caption?.label ?? 'Run a flow: watch who acts, and where the data goes.'}
