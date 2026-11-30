@@ -576,14 +576,15 @@
 .spot-dim.on { opacity: 1; }
 .spot-hole {
   position: absolute; border-radius: 18px; pointer-events: none;
-  box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 0 200vmax color-mix(in srgb, #05070e 52%, transparent);
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 0 200vmax color-mix(in srgb, #04060c 62%, transparent);
   transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease;
 }
 /* A phone: the highlight only, no dim and no lift. */
 .spot-dim.phone { z-index: 92; }
 .spot-dim.phone .spot-hole { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent); }
-.is-spot { transition: transform .32s cubic-bezier(.2, .8, .2, 1), box-shadow .32s ease; }
-.is-spot-lift { transform: scale(1.035); box-shadow: var(--shadow-lift); position: relative; z-index: 2; }
+.is-spot { transition: scale .32s cubic-bezier(.2, .8, .2, 1); }
+/* The individual `scale` property composes with an element's own transform, so a lifted element keeps its place. */
+.is-spot-lift { scale: var(--spot-scale, 1.035); }
 .spot-cap {
   position: fixed; z-index: 95; left: 50%; bottom: 84px; transform: translate(-50%, 12px);
   width: max-content; max-width: min(900px, calc(100vw - 32px)); padding: 14px 22px 16px; border-radius: 18px;
