@@ -34,8 +34,10 @@ PLAN = {
     "T1": ("B", "ch:4", ["live4", "g4", "live4"]),
     "A1": ("B", "ch:5", ["live5", "g5", "live5"]),
     "L1": ("C", "all", [None]),
-    "B1": ("D", "all", ["core", "agents", "mod"]),
-    "C1": ("E", "all", ["close", "say"]),
+    "B1": ("D", "all", ["core<", "agents", "mod"]),
+    # The closing on production before B11 still has the function list: the safety cut closes on the fixed pin, the
+    # learning chapter's head and the name instead.
+    "C1": [("B", "ch:5", ["live5"]), ("C", "head:0.12", [None]), ("H", "tail:0.15", ["brand"])],
 }
 # Beat ids per shot, for the final cut (the site's window.__beats).
 BEATS = {"R1": "c3-", "T1": "c4-", "A1": "c5-", "L1": "c6-", "B1": "c6-j-", "C1": "c6-close"}
@@ -55,7 +57,7 @@ def frame_size(p: Path) -> tuple[int, int]:
     return int(w), int(h)
 
 
-def crop_box(rect, fw: int, fh: int, scale: float) -> tuple[int, int, int, int]:
+def crop_box(rect, fw: int, fh: int, scale: float, left_align: bool = False) -> tuple[int, int, int, int]:
     """A CSS-pixel rect [x, y, w, h] padded, grown to 16:9 and clamped to the frame, in frame pixels."""
     if not rect:
         return 0, 0, fw, fh
@@ -72,7 +74,7 @@ def crop_box(rect, fw: int, fh: int, scale: float) -> tuple[int, int, int, int]:
     # Tall element: keep its top in view rather than its middle.
     if h > ch:
         cy = y + ch / 2
-    left = min(max(0, cx - cw / 2), fw - cw)
+    left = min(max(0, (x - w * 0.02) if left_align else cx - cw / 2), fw - cw)
     top = min(max(0, cy - ch / 2), fh - ch)
     cw, ch = int(cw) & ~1, int(ch) & ~1
     return int(left), int(top), cw, ch
@@ -137,6 +139,7 @@ def main() -> None:
     marks = json.loads((film / "marks.json").read_text())
     only = set(a.only.split(",")) if a.only else None
     srcs: dict[str, Path] = {}
+    secs: dict[str, float] = {}
     if a.edit:  # no yaml module needed: ids and srcs are one-liners in the edit list
         cur = None
         for line in Path(a.edit).read_text().splitlines():
@@ -146,63 +149,68 @@ def main() -> None:
             m = re.match(r"\s+src:\s*(\S+)", line)
             if m and cur:
                 srcs[cur] = Path(a.root) / m.group(1)
+            m = re.match(r"\s+seconds:\s*([0-9.]+)", line)
+            if m and cur:
+                secs[cur] = float(m.group(1))
 
-    for sid, (take, window, rects) in PLAN.items():
+    for sid, plan in PLAN.items():
         if only and sid not in only:
             continue
+        segs = plan if isinstance(plan, list) else [plan]
         v = vo / f"VO_{sid}.mp3"
-        total = (probe_dur(v) + 0.6) if v.is_file() else 10.0
+        total = max((probe_dur(v) + 0.6) if v.is_file() else 10.0, secs.get(sid, 0.0))  # the shot's planned length, or its line's
         dst = srcs.get(sid, out / f"{sid}.mp4")
         dst.parent.mkdir(parents=True, exist_ok=True)
         ok = False
         try:
-            if take == "loop":
+            if segs[0][0] == "loop":
                 s0, s1 = (float(x) for x in a.loop_window.split(","))
                 ok = piece_from_video(Path(a.loop), s0, s1, total, dst)
             else:
-                tdir = film / f"take{take}"
-                frames = json.loads((tdir / "frames.json").read_text())
-                track = json.loads((tdir / "track.json").read_text()) if (tdir / "track.json").is_file() else []
-                beats = json.loads((tdir / "beats.json").read_text()) if (tdir / "beats.json").is_file() else []
-                fw, fh = frame_size(tdir / frames[0]["f"])
-                scale = fw / CSS_W
-                t0, t1 = frames[0]["ts"], frames[-1]["ts"]
-                if window.startswith("head:"):
-                    t1 = t0 + (t1 - t0) * float(window[5:])
-                elif window.startswith("tail:"):
-                    t0 = t1 - (t1 - t0) * float(window[5:])
-                elif window.startswith("ch:"):
-                    n = int(window[3:])
-                    ts = [s["t"] for s in track if s["ch"] == n]
-                    if not ts:
-                        raise RuntimeError(f"chapter {n} never ran in take {take}")
-                    t0, t1 = ts[0], ts[-1] + 1.0
-                # Beats (the final cut): one piece per beat inside the window, on its rect.
-                mine = [bt for bt in beats if sid in BEATS and str(bt.get("id", "")).startswith(BEATS[sid])]
-                if mine:
-                    bt_t = [float(bt["t"]) / (1000.0 if float(bt["t"]) > 1e11 else 1.0) for bt in mine]
-                    pieces = []
-                    for i, bt in enumerate(mine):
-                        a0 = bt_t[i]
-                        a1 = bt_t[i + 1] if i + 1 < len(mine) else min(t1, a0 + 4.0)
-                        r = bt.get("rect")
-                        rect = [r["x"], r["y"], r["width"], r["height"]] if isinstance(r, dict) else r
-                        pieces.append((a0, max(a1, a0 + 0.8), rect))
-                    print(f"{sid}: {len(pieces)} beats")
-                else:
-                    k = len(rects)
-                    pieces = []
-                    for i, name in enumerate(rects):
-                        a0, a1 = t0 + (t1 - t0) * i / k, t0 + (t1 - t0) * (i + 1) / k
-                        mid = (a0 + a1) / 2
-                        near = [s for s in track if name and name in s["rects"]]
-                        rect = min(near, key=lambda s: abs(s["t"] - mid))["rects"][name] if near else None
-                        pieces.append((a0, a1, rect))
+                pieces = []  # (take dir, frames, a0, a1, rect, size)
+                for take, window, rects in segs:
+                    tdir = film / f"take{take}"
+                    frames = json.loads((tdir / "frames.json").read_text())
+                    track = json.loads((tdir / "track.json").read_text()) if (tdir / "track.json").is_file() else []
+                    beats = json.loads((tdir / "beats.json").read_text()) if (tdir / "beats.json").is_file() else []
+                    fw, fh = frame_size(tdir / frames[0]["f"])
+                    t0, t1 = frames[0]["ts"], frames[-1]["ts"]
+                    if window.startswith("head:"):
+                        t1 = t0 + (t1 - t0) * float(window[5:])
+                    elif window.startswith("tail:"):
+                        t0 = t1 - (t1 - t0) * float(window[5:])
+                    elif window.startswith("ch:"):
+                        n = int(window[3:])
+                        ts = [s["t"] for s in track if s["ch"] == n]
+                        if not ts:
+                            raise RuntimeError(f"chapter {n} never ran in take {take}")
+                        t0, t1 = ts[0], ts[-1] + 1.0
+                    # Beats (the final cut): one piece per beat inside the window, on its rect.
+                    mine = [bt for bt in beats if sid in BEATS and str(bt.get("id", "")).startswith(BEATS[sid])]
+                    if mine and len(segs) == 1:
+                        bt_t = [float(bt["t"]) / (1000.0 if float(bt["t"]) > 1e11 else 1.0) for bt in mine]
+                        for i, bt in enumerate(mine):
+                            a0 = bt_t[i]
+                            a1 = bt_t[i + 1] if i + 1 < len(mine) else min(t1, a0 + 4.0)
+                            r = bt.get("rect")
+                            rect = [r["x"], r["y"], r["width"], r["height"]] if isinstance(r, dict) else r
+                            pieces.append((tdir, frames, a0, max(a1, a0 + 0.8), rect, (fw, fh), False))
+                        print(f"{sid}: {len(mine)} beats")
+                    else:
+                        k = len(rects)
+                        for i, name in enumerate(rects):
+                            left = bool(name) and name.endswith("<")
+                            name = name.rstrip("<") if name else name
+                            a0, a1 = t0 + (t1 - t0) * i / k, t0 + (t1 - t0) * (i + 1) / k
+                            mid = (a0 + a1) / 2
+                            near = [s for s in track if name and name in s["rects"]]
+                            rect = min(near, key=lambda s: abs(s["t"] - mid))["rects"][name] if near else None
+                            pieces.append((tdir, frames, a0, a1, rect, (fw, fh), left))
                 outs = []
                 per = total / len(pieces)
-                for i, (a0, a1, rect) in enumerate(pieces):
+                for i, (tdir, frames, a0, a1, rect, (fw, fh), left) in enumerate(pieces):
                     p = work / f"{sid}_{i:02d}.mp4"
-                    if piece_from_frames(frames, tdir, a0, a1, per, crop_box(rect, fw, fh, scale), p, work):
+                    if piece_from_frames(frames, tdir, a0, a1, per, crop_box(rect, fw, fh, fw / CSS_W, left), p, work):
                         outs.append(p)
                 if outs:
                     lst = work / f"{sid}.txt"
