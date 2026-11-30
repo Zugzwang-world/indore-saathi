@@ -7,7 +7,7 @@
 #       --google-font "Poppins:400;600;700" --google-font "Poppins Medium=Poppins:500"
 #
 # B11 (30 Nov 2026): rewritten for the final product, the AI, self-learning city: it talks with citizens in a better way, AI agents
-# handle each report, officials and the government benefit, and it gets better with use. No WhatsApp and no channels story. The
+# handle each report, officials and the government benefit, and it gets better with use. No messaging-app story. The
 # pictures are B10's snapshots of the live site (docs/readme/1-landing.jpg to 6-city-learns.jpg, scripts/reel/shots.mjs --readme).
 #
 # `base: N` copies the organizers' example slide N (their header, logos and footer bar). The slide's text box is set with `fields`
