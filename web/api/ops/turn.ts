@@ -4,7 +4,8 @@
 import { runChief } from '../../server/ops/chief.js'
 import { asLang, ndjson } from '../../server/ops/http.js'
 import { CITY_READ_ONLY, mayWrite } from '../../server/officials/guard.js'
-import { bad, preflight, validRoom } from '../../server/util.js'
+import { readSpendCached } from '../../server/spend.js'
+import { bad, json, preflight, validRoom } from '../../server/util.js'
 
 const MAX_AUDIO = 4 * 1024 * 1024
 const MAX_TEXT = 1000
@@ -14,6 +15,12 @@ export default {
   async fetch(request: Request): Promise<Response> {
     const t0 = performance.now()
     if (request.method === 'OPTIONS') return preflight()
+    // B10: GET warms this function and the spend cache (the story calls it as chapter 5 nears); no paid call, no write.
+    if (request.method === 'GET') {
+      const t = performance.now()
+      await readSpendCached().catch(() => null)
+      return json({ ok: true, warm_ms: Math.round(performance.now() - t) })
+    }
     if (request.method !== 'POST') return bad('method not allowed: POST multipart/form-data', 405)
     let form: FormData
     try {

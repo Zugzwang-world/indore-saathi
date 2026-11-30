@@ -169,6 +169,16 @@ export function opsTurn(i: OpsTurnInput, onEvent: (e: OpsEvent, source: Source) 
   })
 }
 
+/** B10: warm City Ops before the official's first tap (the story calls it as chapter 5 nears): GET /api/ops/turn and
+ *  GET /api/ops/flow wake the functions and their spend cache (no paid call, no write), and the chief's English filler
+ *  lands in the browser's cache so it plays at once. Fire and forget; never on fixtures. */
+let warmed = 0
+export function warmOps(): void {
+  if (forceMock() || Date.now() - warmed < 60_000) return
+  warmed = Date.now()
+  for (const u of ['/api/ops/turn', '/api/ops/flow', '/audio/fillers/chief-en.mp3']) void fetch(u).catch(() => {})
+}
+
 /** POST /api/ops/act: Approve, Edit, Dispatch or Reorder by tap (code only). */
 export async function opsAct(req: OpsActRequest): Promise<{ data: OpsActResponse; source: Source }> {
   return withFallback('ops-act', () => fetchJSON<OpsActResponse>('ops-act', '/api/ops/act', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) }), () => simAct(req))

@@ -1,6 +1,6 @@
 // B7: one spoken clip for City Ops (the unasked brief, the chief's reply), through the same TTS as the citizen's turn
 // (web/server/eleven.ts, the voice in web/content/voice.json) and through the spend ledger.
-import type { TraceStep } from '../../shared/types.js'
+import type { Lang, TraceStep } from '../../shared/types.js'
 import { VOICE } from '../content.js'
 import { ElevenCapError, tts } from '../eleven.js'
 import { ttsCost, type SpendLedger } from '../spend.js'
@@ -19,6 +19,17 @@ function spoken(text: string): string {
   const cut = t.slice(0, MAX_CHARS)
   const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('। '), cut.lastIndexOf('? '))
   return end > 80 ? cut.slice(0, end + 1) : cut
+}
+
+/** B10: the chief's neutral filler (web/public/audio/fillers/chief.json: synthetic, made once through the TTS ledger),
+ *  so the official hears a sound within about a second of a spoken turn, before the chief has answered. It never says
+ *  the plan is approved. None when the voice has no id or the ElevenLabs ledger is at its cap (a short reply's cost). */
+const FILLER: Record<Lang, string> = { en: '/audio/fillers/chief-en.mp3', hi: '/audio/fillers/chief-hi.mp3', hinglish: '/audio/fillers/chief-hinglish.mp3' }
+export function chiefFiller(lang: Lang | undefined, ledger: SpendLedger): string | null {
+  const model = VOICE.model_live || 'eleven_v4_turbo'
+  const voiceId = VOICE.voice_id || (process.env.SAATHI_VOICE_ID ?? '').trim()
+  if (!voiceId || ledger.blocked('elevenlabs', ttsCost(120, model))) return null
+  return FILLER[lang ?? 'en'] ?? FILLER.en
 }
 
 export async function speakLine(text: string, ledger: SpendLedger): Promise<{ audio_url?: string; step: TraceStep }> {

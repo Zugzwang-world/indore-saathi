@@ -27,7 +27,7 @@ import { isVerifiedReportProposal } from './sanitation.js'
 import { approve, dispatch, edit, taskForPin, type ActOut } from './tasks.js'
 import { computeForecast } from '../model/forecast.js'
 import { FOCI, forecastSummary, forecastView } from '../model/tool.js'
-import { speakLine } from './voice.js'
+import { chiefFiller, speakLine } from './voice.js'
 
 export interface ChiefInput {
   room: string
@@ -305,6 +305,14 @@ export async function runChief(i: ChiefInput, emit: (e: OpsEvent) => void): Prom
   const [spend, roomP] = [readSpendCached().catch(() => ZERO_SPEND()), loadRoom(room)]
   roomP.catch(() => {})
   const ledger = new SpendLedger(await spend)
+
+  // B10: a spoken turn hears the chief's neutral filler at once (never "approved"; none when the voice is off or at the
+  // cap); the chief's own reply follows as before. A typed line's language picks it, else the UI's choice.
+  if (i.voice) {
+    const typed = (i.text ?? '').trim()
+    const filler = chiefFiller(typed ? officialLang(typed, null) : i.lang, ledger)
+    if (filler) emit({ type: 'audio', message_id: 'filler', audio_url: filler, ms: since() })
+  }
 
   try {
     // ---- transcribe (audio) → heard ----
