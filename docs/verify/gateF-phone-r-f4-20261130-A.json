@@ -1,0 +1,86 @@
+{
+ "url": "https://indore-saathi-7onokjoc1-hrizzup.vercel.app",
+ "room": "t-fr4p01",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "r-f4",
+ "started": "2026-11-30T08:21:46.247Z",
+ "checks": [
+  {
+   "line": "F4r",
+   "id": "the photo joined a later report than the first (the gate order), so the old bug would have bitten",
+   "status": "pass",
+   "detail": "{\"report_id\":\"r_8m68imrr\",\"photo_report_id\":\"r_d3l50wj5\",\"photo_public\":true}"
+  },
+  {
+   "line": "F3r",
+   "id": "chapter 3's map shows the photo pin's thumbnail after a fresh load",
+   "status": "pass",
+   "detail": "[{\"complete\":true,\"w\":240,\"h\":180,\"src\":\"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAAB\"}]"
+  },
+  {
+   "line": "F4r",
+   "id": "chapter 4's map shows the own pin's photo thumbnail (before Do it for me)",
+   "status": "pass",
+   "detail": "[{\"complete\":true,\"w\":1280,\"h\":960,\"src\":\"/api/issue/photo?room=t-fr4p01&id=r_d3l50wj5\"}]"
+  },
+  {
+   "line": "F4r",
+   "id": "chapter 4's map still shows the photo thumbnail after the others join and the dark lane (5 reports)",
+   "status": "pass",
+   "detail": "[{\"complete\":true,\"w\":1280,\"h\":960,\"src\":\"/api/issue/photo?room=t-fr4p01&id=r_d3l50wj5\"}]"
+  },
+  {
+   "line": "F4r",
+   "id": "after a reload, chapter 4's map shows the photo thumbnail",
+   "status": "pass",
+   "detail": "[{\"complete\":true,\"w\":1280,\"h\":960,\"src\":\"/api/issue/photo?room=t-fr4p01&id=r_d3l50wj5\"}]"
+  },
+  {
+   "line": "F3r",
+   "id": "after a reload, chapter 3's map shows the photo thumbnail",
+   "status": "pass",
+   "detail": "[{\"complete\":true,\"w\":240,\"h\":180,\"src\":\"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAAB\"}]"
+  },
+  {
+   "line": "F4r",
+   "id": "no 404 (or any failed request) on /api/issue/photo through the whole walk, reload included",
+   "status": "pass",
+   "detail": "[] | all failed: []"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/gateF/390-F4R-ch3-after-load.jpg",
+  "out/verify-img/gateF/390-F4R-ch4-before-run.jpg",
+  "out/verify-img/gateF/390-F4R-ch4-after-run.jpg",
+  "out/verify-img/gateF/390-F4R-ch4-after-reload.jpg",
+  "out/verify-img/gateF/390-F4R-ch3-after-reload.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 3.3228,
+  "elevenlabs": 1.6404
+ },
+ "issue_photos": [
+  {
+   "badge": "taken live, 13:51",
+   "url": "/api/issue/photo?room=t-fr4p01&id=r_d3l50wj5"
+  }
+ ],
+ "story_report": {
+  "report_id": "r_8m68imrr",
+  "photo_report_id": "r_d3l50wj5",
+  "photo_public": true
+ },
+ "spend_after": {
+  "anthropic": 3.3657,
+  "elevenlabs": 1.6602
+ },
+ "finished": "2026-11-30T08:22:33.412Z"
+}

@@ -8,7 +8,7 @@ import { launch } from '/Users/hrishikesh/code/indore-saathi/.claude/skills/kit/
 
 export const REPO = '/Users/hrishikesh/code/indore-saathi';
 export const WT = '/Users/hrishikesh/code/indore-saathi/.claude/worktrees/b9-verify';
-export const BASE = process.env.GATE_URL || 'https://indore-saathi-n597gtrbo-hrizzup.vercel.app';
+export const BASE = process.env.GATE_URL || 'https://indore-saathi-7onokjoc1-hrizzup.vercel.app';
 export const HOST = new URL(BASE).host;
 export const IMG = join(REPO, 'out', 'verify-img', 'gateF');
 export const OUT = join(WT, 'docs', 'verify');
