@@ -269,16 +269,15 @@ The mission marker's title card dispatches `MISSION_EVENT` (`'saathi:mission'`) 
 
 A pin is **verified** when it has a report whose photo matches (`photo`), or 2 or more distinct reporters (`reporters`), or the crew's verified close photo (`crew`). Otherwise it is **unconfirmed**: shown with that label, sorted lower in the officials' queue (after urgency, before count), never deleted. `Pin.verified`, `verified_by`, `verified_at`, `reporters` (distinct users), `category` (`categoryOf(kind, signals)`: traffic is crowd or road with `congestion` or `blocked_road`) and `public_photos` are set in code and served on `/api/map` as part of `PublicPin`.
 
-### Issue page, points (REPORT lane)
+### Issue page (REPORT lane; B9: points removed)
 
 | Route | In | Out |
 | --- | --- | --- |
 | `GET /api/issue/pin?room=&id=` | | `IssueResponse`: the public pin, `people`, public photos (citizens' by the rule; the crew's verified close photo last), the timeline `ISSUE_STAGES` from the pin, its tasks and close; `no-store`. Emergency pins 404. |
 | `GET /api/issue/photo?room=&id=<report id>` | | The image, only when that report's photo is public; else 404. |
-| `GET /api/issue/points?room=&user=` | | `PointsResponse` (room key `points:<user>`). |
 | `GET, POST /api/issue/chat` | drop order 6 | `{ room, pin_id, text, user }` through the existing abuse and personal-data filter; officials' status updates appear in it; locked once the pin closes. |
 
-Points, per device, labelled simulated, no leaderboard: +10 when your report's pin becomes verified, +2 when your report confirms someone else's pin, +5 when your issue is fixed (the close action, crew or official). Each award is a `notice` in the reporter's thread ("+10 Saathi points: your report is verified") and, inside a turn, a `points` event. The stall's offer unlocks at `OFFER_UNLOCK_POINTS` (15).
+B9 removed points and coins entirely (see "B9: the final build", below): no awards, no `/api/issue/points`, no `points` event; the stall keeps a plain offer, labelled simulated.
 
 **From City Ops:** a garbage pin that becomes verified gets a Sanitation proposal (one crew to the place, now; `taskForPin` and the proposal cards; `source: 'auto'`), once per pin, so chapter 5 needs one approve. "Approve, but send 3" edits the crew size, then approves and dispatches. The chief's brief lists the pin as before.
 

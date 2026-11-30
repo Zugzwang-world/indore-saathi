@@ -2,11 +2,10 @@
 // progress per room, and the steps "Do it for me" runs. The sandbox, the reset and the fixture fallback are the tour's
 // (lib/tour.ts), so a judge's story room behaves exactly like a tour room: `t-` + 6, reset on first open.
 import type {
-  Lang, OpsStateResponse, PublicPin, StallContent, StoryFact, Task, TraceStep, WatchNote,
+  Lang, OpsStateResponse, PublicPin, StallContent, Task, TraceStep, WatchNote,
 } from '../../shared/types'
 import { STORY_PLACE_ID } from '../../shared/types'
 import stallRaw from '../../content/story/stall.json'
-import factsRaw from '../../content/story/facts.json'
 import watchRaw from '../../content/story/watch.json'
 import numbersRaw from '../../content/numbers.json'
 import type { Suggestion } from '../pages/ChatPage'
@@ -15,13 +14,11 @@ import type { DarkRun } from '../components/story/citizen/together'
 // ---- Content (the DATA lane fills these files; the page reads them as they are) ----
 
 export const STALL = stallRaw as unknown as StallContent
-export const FACTS = (factsRaw as unknown as StoryFact[]).filter((f) => f && f.text_en)
 export const WATCH = (watchRaw as unknown as WatchNote[]).filter((n) => n && n.text)
 /** The one source of every measured number on the page. */
 export const NUM = numbersRaw as unknown as Record<string, string | undefined>
 
 /** B8's one line (chapter 1 until B9). B9's landing shows the name and its line instead (LANDING_LINE). */
-export const ONE_LINE = 'Explore the city, report in your own voice, and a city that learns to fix things before you complain.'
 
 /** Chapter 3's three suggested lines: the same bins in Hinglish (sent by "Do it for me"), Hindi and English. */
 export const STORY_LINES: Suggestion[] = [

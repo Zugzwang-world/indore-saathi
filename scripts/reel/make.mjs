@@ -120,7 +120,9 @@ const clips = [];
 for (const s of segs) {
   const out = join(WORK, `seg${s.chapter}.mp4`);
   try {
-    if (s.loop) await loopClip(out);
+    // Chapter 2 always uses the scene's own loop (recorded by SCENE from the final desktop scene, the palace in frame):
+    // headless Chromium spends most of an 8 s capture on the 3D loading screen (the lead, B9).
+    if (s.loop || s.chapter === 2) await loopClip(out);
     else {
       clipFromFrames(s, out);
       if (s.chapter === 2) {
@@ -223,7 +225,7 @@ if (!flag('no-video')) {
     log(`reel.mp4 at crf ${crf}: ${mb(final)} MB, ${probeDur(final).toFixed(1)} s`);
     if (statSync(final).size / 1048576 <= MAX_MB) break;
   }
-  ff(['-ss', '0.9', '-i', final, '-frames:v', '1', '-q:v', '4', join(PUB, 'poster.jpg')]);
+  ff(['-ss', '2.5', '-i', final, '-frames:v', '1', '-q:v', '4', join(PUB, 'poster.jpg')]); // the palace, past the first crossfade
   videoOut = '/reel/reel.mp4';
 } else if (existsSync(join(PUB, 'reel.mp4'))) {
   rmSync(join(PUB, 'reel.mp4'));
