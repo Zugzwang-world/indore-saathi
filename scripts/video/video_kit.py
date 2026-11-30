@@ -241,7 +241,7 @@ def write_ass(events: list[tuple[float, float, str]], path: Path) -> None:
         "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        f"Style: Cap,{font},46,&H00FFFFFF,&H00FFFFFF,&H64000000,&H64000000,1,0,0,0,100,100,0,0,3,14,0,2,220,220,56,1\n\n"
+        f"Style: Cap,{font},46,&H0000FFFF,&H00FFFFFF,&H64000000,&H64000000,1,0,0,0,100,100,0,0,3,14,0,2,220,220,56,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )  # fmt: skip
     body = "".join(f"Dialogue: 0,{ts(a)},{ts(b)},Cap,,0,0,0,,{text.replace(chr(10), ' ')}\n" for a, b, text in events)

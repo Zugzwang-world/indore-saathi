@@ -38,13 +38,25 @@ VOICE = "EXAVITQu4vr4xnSDxMaL"
 MODEL = "eleven_v4"
 
 
+def narrator_voice(path: Path) -> tuple[str, str]:
+    """B11: the narrator's voice (`narrator_voice_id` in web/content/voice.json) when the lead has chosen one, else Saathi's."""
+    try:
+        v = json.loads(path.read_text())
+    except Exception:
+        return VOICE, "Sarah (default)"
+    if v.get("narrator_voice_id"):
+        return v["narrator_voice_id"], v.get("narrator_voice_name", v["narrator_voice_id"])
+    return v.get("voice_id", VOICE), v.get("voice_name", "Saathi's voice")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", default=str(HERE.parents[1]))
     ap.add_argument("--edit")
     ap.add_argument("--numbers", action="append")
     ap.add_argument("--out", help="default out/video/vo")
-    ap.add_argument("--voice", default=VOICE)
+    ap.add_argument("--voice", help="a voice id (default: the narrator in --voice-json, else Saathi's)")
+    ap.add_argument("--voice-json", help="default ROOT/web/content/voice.json")
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--budget", type=float, default=0.50, help="USD for the whole narration (default 0.50)")
     ap.add_argument("--only", help="comma-separated shot ids")
@@ -52,6 +64,9 @@ def main() -> None:
     a = ap.parse_args()
 
     root = Path(a.root).resolve()
+    if not a.voice:
+        a.voice, name = narrator_voice(Path(a.voice_json) if a.voice_json else root / "web/content/voice.json")
+        print(f"make_vo: voice {name}")
     vk.Ctx.root = root
     vk.Ctx.edit = Path(a.edit) if a.edit else root / "docs/video/edit.yaml"
     vk.Ctx.numbers = [Path(n) for n in a.numbers] if a.numbers else [root / "web/content/numbers.json", root / "docs/deck/facts.json"]

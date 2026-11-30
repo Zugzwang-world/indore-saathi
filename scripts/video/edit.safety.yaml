@@ -1,0 +1,80 @@
+# The safety cut's edit list (B11 VIDEO): appendix B of docs/briefs/B11-final-site-and-submission.md, word for word, until
+# WORDS commits docs/video/edit.yaml. Each screen shot's src is cut by scripts/video/cut.py from the takes that
+# scripts/video/film.mjs filmed, retimed to that shot's voice-over. Numbers are {{KEY}}s from web/content/numbers.json.
+version: 1
+shots:
+  - id: V1
+    kind: screen
+    seconds: 12
+    src: out/video/clips/V1.mp4
+    say: >-
+      This is how Indore talks to its city today. A website to read. And a helpline bot: a fixed menu that takes your
+      complaint, and never learns from it.
+  - id: V2
+    kind: screen
+    seconds: 8
+    src: out/video/clips/V2.mp4
+    say: >-
+      Indore Saathi changes that. One AI companion for visitors, citizens and the city. Built for The Rise of New India.
+  - id: V3
+    kind: screen
+    seconds: 10
+    src: out/video/clips/V3.mp4
+    say: >-
+      Land at Rajwada, in 3D. Ask Saathi about its history, its food, tonight's events. One tap turns a visitor into a
+      citizen with a mission.
+  - id: V4
+    kind: screen
+    seconds: 12
+    src: out/video/clips/V4.mp4
+    say: >-
+      Report in your own voice, in your language. Saathi understands your words and your photo, sorts it, and pins it
+      on the live city map, in {{TIME_TO_PIN_MEDIAN_S}} seconds.
+  - id: V5
+    kind: screen
+    seconds: 12
+    src: out/video/clips/V5.mp4
+    say: >-
+      Neighbours report the same bins, and four reports become one pin. A dark lane is read as two problems, women's
+      safety and streetlights, and goes to both agents.
+  - id: V6
+    kind: screen
+    seconds: 16
+    src: out/video/clips/V6.mp4
+    say: >-
+      Now the city acts. A chief agent and eight department agents plan the work. The official approves by voice. A
+      crew's photo is checked by AI before the pin closes, and the citizen hears: fixed. The crews here are simulated.
+  - id: V7
+    kind: screen
+    seconds: 22
+    src: out/video/clips/V7.mp4
+    say: >-
+      And the city learns. A real model, trained on {{MODEL_HISTORY_DAYS}} simulated days of Indore. After one day it
+      knows little. After ninety, it calls {{MODEL_DAY90_HITS_N}} of {{MODEL_DAY90_HITS_M}} hotspots right, against
+      {{MODEL_DAY90_BASELINE_HITS_N}} for the best simple rule. Your report updates tonight's forecast, so crews go out
+      before the complaints.
+  - id: V8
+    kind: screen
+    seconds: 12
+    src: out/video/clips/V8.mp4
+    say: >-
+      Under the hood, every report takes one path: heard, understood, checked, placed, merged, routed, learned from.
+      AI reads and words. Code counts, and checks every number.
+  - id: V9
+    kind: screen
+    seconds: 16
+    src: out/video/clips/V9.mp4
+    say: >-
+      For citizens, one voice note. For officials, one clear picture. For the city, a memory that gets better every
+      day. Indore showed India what a clean city looks like. Now Indore can do it again. Indore Saathi.
+  - id: V10
+    kind: card
+    seconds: 7
+    card:
+      title: Indore Saathi
+      subtitle: indore-saathi.vercel.app
+      lines:
+        - github.com/Zugzwang-world/indore-saathi
+        - "Build 2036 · The Rise of New India · Team Indore Saathi"
+      foot: "Narration: synthetic voice"
+      bg: "#0f1016"
