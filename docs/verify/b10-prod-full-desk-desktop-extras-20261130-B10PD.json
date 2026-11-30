@@ -1,0 +1,83 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-b1pd05",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "extras",
+ "started": "2026-11-30T15:50:16.940Z",
+ "checks": [
+  {
+   "line": "B10",
+   "id": "/how shows \"Messaging channels (next)\", marked not live",
+   "status": "pass",
+   "detail": "[\"ll read the same store. Saathi chat Voice or text, in the browser or on a phone Messaging channels (next) Thin adapters on the same core. Not live yet. One assistant core Every turn, from any channel, runs the same steps and keeps a trace of each one AI step\"]"
+  },
+  {
+   "line": "B10",
+   "id": "/how: no \"WhatsApp\" in the rendered text",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "B10",
+   "id": "how: no points or coins",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "B10",
+   "id": "/presenter without ?wa=1: no WhatsApp text, no room switch, no outbox",
+   "status": "pass",
+   "detail": "{\"wa\":[],\"steps\":[\"1:Reset the demo room\",\"2:Auto crew (simulated)\",\"3:Put the QR code on the screen\",\"4:Open the story in a second tab\",\"5:If the story misbehaves, walk the tools\",\"6:Keep the video ready\"]}"
+  },
+  {
+   "line": "B10",
+   "id": "/presenter: the auto crew toggle is step 2 (renumbered without ?wa=1)",
+   "status": true,
+   "detail": "{\"auto\":{\"no\":\"2\",\"h\":\"Auto crew (simulated)\"},\"story_text\":\"Keep the auto crew off (step 2), so chapter 5 shows the overflowing photo turned down.\"}"
+  },
+  {
+   "line": "B10",
+   "id": "presenter: no points or coins",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "B10",
+   "id": "/presenter?wa=1: the room switch and the outbox show (WhatsApp text only here)",
+   "status": "pass",
+   "detail": "{\"wa\":[\"red before the judges arrive. Reset the demo room WhatsApp reports land in Pick the demo room only if WhatsA\",\". The city map The demo room Now: messages to the WhatsApp number go to the demo room. 3 Auto crew (simulate\"],\"steps\":[\"1:Reset the demo room\",\":WhatsApp reports land in\",\"3:Auto crew (simulated)\",\"4:Put the QR code on the screen\",\"5:Open the story in a second tab\",\"6:If the story misbehaves, walk the tools\",\"7:Keep the video ready\"]}"
+  },
+  {
+   "line": "B10",
+   "id": "presenter-wa: no points or coins",
+   "status": "pass",
+   "detail": "[]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "points:how": "none",
+  "points:presenter": "none",
+  "points:presenter-wa": "none"
+ },
+ "shots": [
+  "out/verify-img/prod-full-desk/1440-EXTRA-how-top.jpg",
+  "out/verify-img/prod-full-desk/1440-EXTRA-presenter-top.jpg",
+  "out/verify-img/prod-full-desk/1440-EXTRA-presenter-wa-top.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 2.2951,
+  "elevenlabs": 0.9328
+ },
+ "spend_after": {
+  "anthropic": 2.4095,
+  "elevenlabs": 0.9882
+ },
+ "finished": "2026-11-30T15:50:30.739Z"
+}

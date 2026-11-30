@@ -1,0 +1,101 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-b1pp01",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "f2p",
+ "started": "2026-11-30T15:48:06.994Z",
+ "checks": [
+  {
+   "line": "F2",
+   "id": "(phone) the recorded loop plays (muted, advancing)",
+   "status": "pass",
+   "detail": "{\"v1\":{\"t\":1.6283,\"paused\":false,\"muted\":true,\"ready\":4,\"w\":720,\"h\":900,\"dur\":25.916667},\"v2\":{\"t\":4.13,\"paused\":false}}"
+  },
+  {
+   "line": "F2",
+   "id": "(phone) no 3D downloaded on a phone (no three.js chunk, glb, draco)",
+   "status": "pass",
+   "detail": "/3d/story-loop.jpg, /3d/story-loop.mp4"
+  },
+  {
+   "line": "F2",
+   "id": "(phone) \"Stylised 3D, not to scale\" shows",
+   "status": "pass",
+   "detail": "2 Explore Explore Rajwada at night Walk the square, meet a stall owner, then step into the yellow mission marker. Start the mission Tourism you can walk Step into Rajwada in 3D. History? इतिहास? EN हि"
+  },
+  {
+   "line": "F2",
+   "id": "(phone) the slider of four infographics shows",
+   "status": "pass",
+   "detail": "[\"Tourism you can walk Step into Rajwada in 3D.\",\"History? इतिहास? EN हिन्दी Hinglish Ask the place anything Speak or type, in your language.\",\"₹30 Offer 7 pm walk SIMULATED Shops, offers and events Right inside the game. Simulated.\",\"From fun to civic duty One tap turns a walk into a report.\"]"
+  },
+  {
+   "line": "F2",
+   "id": "no how-to-play infographic",
+   "status": "pass",
+   "detail": "none in chapter 2 text"
+  },
+  {
+   "line": "F2",
+   "id": "(phone) the stall card: menu and a plain offer, simulated, no points",
+   "status": "pass",
+   "detail": "2 Explore Explore Rajwada at night Walk the square, meet a stall owner, then step into the yellow mission marker. Start the mission Tourism you can walk Step into Rajwada in 3D. History? इतिहास? EN हिन्दी Hinglish Ask the place anything Speak or type, in your language. ₹30 Offer 7 pm walk SIMULATED Shops, offers and events Right inside the game. Simulated. From fun to civic duty One tap turns a wa"
+  },
+  {
+   "line": "F2",
+   "id": "(phone) the guide sheet opens, five questions, a tapped one answers (with voice)",
+   "status": "pass",
+   "detail": "5 chips; \"Rajwada reopened to the public on 1 March 2023, but I could not confirm its daily opening hours on an official page, so please check at the gate. Entry was repo\"; voice true"
+  },
+  {
+   "line": "F2",
+   "id": "no points or coins on chapter 2 (phone)",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "F2",
+   "id": "(phone) \"Start the mission\" moves to chapter 3 with the place set",
+   "status": "pass",
+   "detail": "chapter 3 top 0px; chip \"You're at Rajwada, by the food stalls\""
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "points:ch2": "none",
+  "overflow:ch2": "none"
+ },
+ "shots": [
+  "out/verify-img/prod-full-phone/390-F2-chapter-top.jpg",
+  "out/verify-img/prod-full-phone/390-F2-loop-playing.jpg",
+  "out/verify-img/prod-full-phone/390-F2-slider-1.jpg",
+  "out/verify-img/prod-full-phone/390-F2-slider-2.jpg",
+  "out/verify-img/prod-full-phone/390-F2-slider-3.jpg",
+  "out/verify-img/prod-full-phone/390-F2-slider-4.jpg",
+  "out/verify-img/prod-full-phone/390-F2-guide-sheet.jpg",
+  "out/verify-img/prod-full-phone/390-F2-guide-sheet-answer.jpg",
+  "out/verify-img/prod-full-phone/390-F2-start-mission.jpg",
+  "out/verify-img/prod-full-phone/390-F2-moved-to-ch3.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.7656,
+  "elevenlabs": 0.6548
+ },
+ "slider_text": [
+  "Tourism you can walk Step into Rajwada in 3D.",
+  "History? इतिहास? EN हिन्दी Hinglish Ask the place anything Speak or type, in your language.",
+  "₹30 Offer 7 pm walk SIMULATED Shops, offers and events Right inside the game. Simulated.",
+  "From fun to civic duty One tap turns a walk into a report."
+ ],
+ "spend_after": {
+  "anthropic": 1.8865,
+  "elevenlabs": 0.7312
+ },
+ "finished": "2026-11-30T15:48:58.561Z"
+}

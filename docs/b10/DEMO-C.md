@@ -4,7 +4,7 @@
 
 Preview: https://indore-saathi-git-b10-hrizzup.vercel.app (protected: `vercel curl`, or the OIDC header route of `docs/verify/gateF-lib.mjs`). Production: https://indore-saathi.vercel.app. Walk in a fresh sandbox room (`/?room=t-xxxxxx`, reset first) unless a line says otherwise. **No WhatsApp, coins or reward points** on any page walked.
 
-**C1 No WhatsApp on the site.** No route shows the word "WhatsApp" in its rendered text at either size: `/`, `/map`, `/chat`, `/ops`, `/crew`, `/official`, `/memory`, `/how`, `/explore`, `/presenter`, `/privacy`, an issue page. `/how` and chapter 6's stack show "Messaging channels (next)", "thin adapters on the same core", marked not live. `/presenter` shows no room switch and no outbox without `?wa=1` (with it, both show). `/privacy` loads, its first line is the site's own line, and it speaks of "a messaging channel, when one is connected".
+**C1 No WhatsApp on the site.** No route shows the word "WhatsApp" in its rendered text at either size: `/`, `/map`, `/chat`, `/ops`, `/crew`, `/official`, `/memory`, `/how`, `/explore`, `/presenter`, `/privacy`, an issue page. `/how` and chapter 6's stack show "Messaging channels (next)", "thin adapters on the same core", marked not live. `/presenter` shows no room switch and no outbox without `?wa=1` (with it, both show). `/privacy` loads, its first line is the site's own line, and it speaks of a messaging channel only "when a messaging channel is connected".
 
 **C2 Chapter 3 on a phone.** At 390x844: the pin, the voice note and the photo in one go, with the chat sheet open throughout. Closing it by hand works, and "Your pin is on the map" reopens it. At 1440x900 the layout is as before.
 

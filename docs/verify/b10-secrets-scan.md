@@ -21,3 +21,7 @@ Run by the B10 lead on 30 Nov 2026, 19:03 IST, over the whole history of Zugzwan
 - **Agrees with the thinking partner's pattern scan** of 519 commits on 30 Nov (no Anthropic, ElevenLabs, fal, Meta, Supabase, Vercel, GitHub or Twilio key, token or private key; its only matches were image data and a third party's public Sentry key inside two verify reports, which gitleaks does not flag).
 
 Nothing was found, so no key needs replacing and history is not rewritten. The repo stays private in this run; the founder makes it public when he submits.
+
+## Rerun before the tag
+
+30 Nov 2026, 21:34 IST, on `b10` with the gate reports committed: `gitleaks git . --log-opts="--all -m"` over every ref, 582 commits (579 with a patch), 89.9 MB: **no leaks**. `gitleaks dir .` over the tree, including the 359 new gate files in docs/verify (scripts, results and reports): **no leaks**.

@@ -1,0 +1,203 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-b1pd01",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "s6-fixed",
+ "started": "2026-11-30T15:54:16.695Z",
+ "checks": [
+  {
+   "line": "F6",
+   "id": "\"Updated from your issue\" changes again after your fix (steps both done, after values differ from the report-only reading)",
+   "status": "pass",
+   "detail": "84% 94% chance of a report | reports expected 1.85 → 2.84 ; the chief’s rank #2 → #1 ; hours to fix a new one 5.7 → 5.7 | steps Your report [done] / Your fix [done]"
+  },
+  {
+   "line": "F6",
+   "id": "the configuration as a loop with the real features and objectives (a loop plate listing features, Poisson objective)",
+   "status": "pass",
+   "detail": "ln-loop: How it learns | ln-curve: It gets better with every day | ln-dayvs: Same question, day 1 and day 90 | ln-cards: Every agent, its own scorecard | ln-replay: The chief sends crews before the complaints | ln-stack: How it is built | ln-close: Designed for any Indian city"
+  },
+  {
+   "line": "F6",
+   "id": "the learning curve, day 1 to day 90, against the baselines",
+   "status": "pass",
+   "detail": "It gets better with every day Simulated history 222 of 560 top-20 hotspots a day it called right after 90 days of reports; 23 after 1. The best baseline: 174. Top-20 hotspots that had a report higher is better 0% 20% 40% 60% 1 7 30 60 90 days of history Model 40% Average so far Last week Yesterday Forecast error (Poisson deviance) lower is better 0.000 0.10 0.20 0.30 0.40 1 7 30 60 90 days of hist"
+  },
+  {
+   "line": "F6",
+   "id": "day 1 against day 90: the chief's two stored answers to \"What should we prepare for Rang Panchami at Rajwada?\"",
+   "status": "pass",
+   "detail": "Same question, day 1 and day 90 Simulated history “What should we prepare for Rang Panchami at Rajwada?” Day 1 1 day of reports top-20 hits 23 chief’s fixes 4.2 h Prepare Event operations for 18-21, and Women safety and Sanitation for 21-24, each with all 3 crews on duty. Around Rajwada, the model expects Event operations at 5.6 times a usual weekend and Women safety at 3.2 times, while Sanitation stays at 1.0 times but has the most reports. In the replay, time to fix was 4.2 hours under the chi"
+  },
+  {
+   "line": "F6",
+   "id": "each agent's scorecard improving (8 agents)",
+   "status": "pass",
+   "detail": "Every agent, its own scorecard Simulated history Agent Top-5 hits, day 1 to 90 Deviance vs baseline Fix-time error Learned most from Sanitation 85 day-90 model vs 91 best baseline 0.318 vs 0.391 1.4 h vs 2.4 h last 28 days last 7 days this place, all day Women safety 19 day-90 model vs 18 best baseline 0.136 vs 0.132 0.8 h vs 0.7 h last 28 days hour this place, all day Traffic 40 day-90 model vs 4"
+  },
+  {
+   "line": "F6",
+   "id": "the chief's replay: faster fixes and fewer missed hotspots than first come, first served",
+   "status": "pass",
+   "detail": "The chief sends crews before the complaints Simulated history 4.0 h to fix, on average, with the chief at day 90, against 4.4 h first come, first served; 19 hotspots missed, against 25 Average time to fix 3.8 4.0 4.2 4.4 4.6 hours Day 1 4.4 4.2 Day 7 4.4 4.1 Day 30 4.4 4.0 Day 60 4.4 4.0 Day 90 4.4 4.0 Hotspots missed, of 157 15 18 20 23 25 28 missed Day 1 25 23 Day 7 25 19 Day 30 25 18 Day 60 25 "
+  },
+  {
+   "line": "F6",
+   "id": "the architecture (channels, assistant core, AI steps and code steps, the store, the agents, the model)",
+   "status": "fail",
+   "detail": "How it is built Channels Saathi chat voice or text, any phone Messaging channels (next) thin adapters on the same core; not live yet One assistant core Transcribe scribe_v3 Understand and sort claude-sonnet-5-5 medium Check the photo claude-sonnet-5-5 medium Word the reply claude-sonnet-5-5 low Speak it eleven_v4_turbo Scrub personal details Place on the map Merge into one pin Route to agents The "
+  },
+  {
+   "line": "F6",
+   "id": "the closing: designed for any Indian city, mapped to IS 18006 Part 5 Section 1 (designed for, not deployed)",
+   "status": "pass",
+   "detail": "Designed for any Indian city You say it in your words. Saathi maps it to the city’s own functions. The national municipal grievance taxonomy, IS 18006 (Part 5/Sec 1):2025 (BIS, 2025), says the same: its functions are the official’s mapping, not the citizen’s menu. Civic services Sanitation Roads Water License and permits Certificates Taxation Right to information Abatement of nuisance Event operations Public convenience and utility services Streetlights Maintenance of stadium, grounds and public"
+  },
+  {
+   "line": "F6",
+   "id": "\"Simulated history\" labels are visible",
+   "status": "pass",
+   "detail": "14 occurrences of \"simulated\"; Simulated history, a real model: trained and validated for real on 180 simulated days of Indore"
+  },
+  {
+   "line": "F6",
+   "id": "no claim of trained on citizens' data",
+   "status": "pass",
+   "detail": "no mention"
+  },
+  {
+   "line": "F6",
+   "id": "no points or coins on chapter 6",
+   "status": "pass",
+   "detail": "[]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "points:ch6": "none",
+  "overflow:ch6": "none",
+  "overflow:ch6-fixed": "none"
+ },
+ "shots": [
+  "out/verify-img/prod-full-desk/1440-F6-updated-from-your-issue-fixed.jpg",
+  "out/verify-img/prod-full-desk/1440-F6-plate-loop.jpg",
+  "out/verify-img/prod-full-desk/1440-F6-plate-curve.jpg",
+  "out/verify-img/prod-full-desk/1440-F6-plate-dayvs.jpg",
+  "out/verify-img/prod-full-desk/1440-F6-plate-cards.jpg",
+  "out/verify-img/prod-full-desk/1440-F6-plate-replay.jpg",
+  "out/verify-img/prod-full-desk/1440-F6-plate-stack.jpg",
+  "out/verify-img/prod-full-desk/1440-F6-plate-close.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 3.0526,
+  "elevenlabs": 1.143
+ },
+ "forecast_update": {
+  "place": "Rajwada food stalls",
+  "agent": "sanitation",
+  "slot": "21-24",
+  "p_any": {
+   "before": 0.84,
+   "after": 0.94
+  },
+  "demand": {
+   "before": 1.85,
+   "after": 2.84
+  },
+  "rank": {
+   "before": 2,
+   "after": 1
+  },
+  "ttf_h": {
+   "before": 5.7,
+   "after": 5.7
+  },
+  "features": [
+   "c1 4->9",
+   "c7 23->28",
+   "c14 37->42",
+   "c28 194->199",
+   "c7_place 53->58",
+   "ttf_recent 5.42->5.38"
+  ]
+ },
+ "forecast_model": {
+  "version": "b9-model-1",
+  "trained_on": {
+   "from": "2026-06-03",
+   "to": "2026-11-29",
+   "days": 180
+  },
+  "label": "Simulated history, a real model: trained and validated for real on 180 simulated days of Indore. It proves the method, not the city's numbers."
+ },
+ "you_fixed": {
+  "text": "Updated from your issue Your report Your fix Rajwada food stalls, garbage, 21:00 to 24:00 84% 94% chance of a report reports expected 1.85 → 2.84 the chief’s rank #2 → #1 hours to fix a new one 5.7 → 5.7 c1 reports in this slot, yesterday and today +5 4 → 9 c7 in this slot, last 7 days +5 23 → 28 c14 in this slot, last 14 days +5 37 → 42 c28 in this slot, last 28 days +5 194 → 199 c7_place at this place, all day, 7 days +5 53 → 58 ttf_recent the agent’s recent hours to fix −0.04 5.42 → 5.38 Garbage · Rajwada food stalls · from 21:00 Includes your issue An extra bin and a sweep at Rajwada food stalls 94% chance tonight Because The model expects about 2.8 reports here from 21:00 tonight: a 94%",
+  "big": "84% 94% chance of a report",
+  "pairs": [
+   "reports expected 1.85 → 2.84",
+   "the chief’s rank #2 → #1",
+   "hours to fix a new one 5.7 → 5.7"
+  ],
+  "feats": [
+   "c1 reports in this slot, yesterday and today +5 4 → 9",
+   "c7 in this slot, last 7 days +5 23 → 28",
+   "c14 in this slot, last 14 days +5 37 → 42",
+   "c28 in this slot, last 28 days +5 194 → 199",
+   "c7_place at this place, all day, 7 days +5 53 → 58",
+   "ttf_recent the agent’s recent hours to fix −0.04 5.42 → 5.38"
+  ],
+  "steps": [
+   "Your report [done]",
+   "Your fix [done]"
+  ]
+ },
+ "plates": [
+  {
+   "id": "ln-loop",
+   "h": "How it learns",
+   "chars": 689
+  },
+  {
+   "id": "ln-curve",
+   "h": "It gets better with every day",
+   "chars": 731
+  },
+  {
+   "id": "ln-dayvs",
+   "h": "Same question, day 1 and day 90",
+   "chars": 1636
+  },
+  {
+   "id": "ln-cards",
+   "h": "Every agent, its own scorecard",
+   "chars": 1350
+  },
+  {
+   "id": "ln-replay",
+   "h": "The chief sends crews before the complaints",
+   "chars": 657
+  },
+  {
+   "id": "ln-stack",
+   "h": "How it is built",
+   "chars": 818
+  },
+  {
+   "id": "ln-close",
+   "h": "Designed for any Indian city",
+   "chars": 915
+  }
+ ],
+ "ch6_text_len": 8000,
+ "spend_after": {
+  "anthropic": 3.0526,
+  "elevenlabs": 1.143
+ },
+ "finished": "2026-11-30T15:54:40.615Z"
+}

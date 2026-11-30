@@ -1,0 +1,41 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-b1pp03",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "approve",
+ "started": "2026-11-30T15:57:49.094Z",
+ "checks": [
+  {
+   "line": "F7",
+   "id": "the one-tap \"Approve, but send 3\" plays a filler at once, then the chief in two clips",
+   "status": "fail",
+   "detail": "{\"visible\":false,\"plays\":[]}"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/prod-full-phone/390-APPROVE-state.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 3.2929,
+  "elevenlabs": 1.2273
+ },
+ "dbg": {
+  "items": "Your report\nRouted to Sanitation\nSanitation proposes a crew\nApprove, but send 3\nThe crew is on the way\nA photo turned down\nThe photo, verified\nFixed, in your chat",
+  "title": "The Rajwada bins\nSanitation",
+  "story": "{\"seeded\":true,\"report\":{\"pin\":{\"id\":\"p_5a32m19w\",\"kind\":\"garbage\",\"lat\":22.718532,\"lon\":75.855646,\"place_name\":\"Rajwada food stalls\",\"summary\":\"Dustbins overflowing near food stalls close to Rajwada\",\"count\":1,\"first_at\":\"2026-11-30T15:57:58.251Z\",\"last_at\":\"2026-11-30T15:57:58.251Z\",\"status\":\"open\",\"simulated\":false,\"verified\":false,\"reporters\":1,\"category\":\"garbage\",\"public_photos\":0,\"area\":\"Old City\"},\"report_id\":\"r_15gdcnsy\",\"at\":\"2026-11-30T15:58:00.188Z\",\"to_pin_ms\":1997,\"own\":1,\"steps\":[{\"step\":\"understand\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"medium\",\"ms\":1916,\"ok\":true,\"detail\":{\"kind\":\"garbage\",\"is_report\":true,\"intent\":\"report\",\"publishable\":true,\"place_words\":\"Rajwada, khaane ke thelon, food stalls\",\"lang\":\"hinglish\",\"urgency\":\"normal\",\"signals\":null,\"full_ms\":2170}},{\"step\":\"scrub\",\"ms\":0,\"ok\":true,\"detail\":{\"removed\":0}},{\"step\":\"place\",\"ms\":0,\"ok\":true,\"detail\":{\"place\":\"Rajwada food stalls\",\"source\":\"list\",\"how\":\"hint\",\"hint\":\"rajwada-stalls\",\"hint_used\":true}},{\"step\":\"merge\",\"ms\":0,\"ok\":true,\"detail\":{\"new_pin\":\"p_5a32m19w\",\"candidates\":52}},{\"step\":\"store\",\"ms\":51,\"ok\":true,\"detail\":{\"pin\":\"p_5a32m19w\",\"report\":\"r_15gdcnsy\",\"count\":1}},{\"step\":\"route\",\"ms\":0,\"ok\":true,\"detail\":{\"agent\":\"sanitation\",\"with\":null,\"signals\":null}},{\"step\":\"reply\",\"model\":\"claude-sonnet-5-5\",\"effort\":\"low\",\"ms\":2556,\"ok\":true,\"detail\":{\"chars\":89,\"written_ahead\":true}},{\"step\":\"voice\",\"model\":\"eleven_v4_turbo\",\"ms\":601,\"ok\":true,\"detail\":{\"chars\":89,\"bytes\":46437}}],\"total_ms\":3186}}"
+ },
+ "audio": [],
+ "spend_after": {
+  "anthropic": 3.3741,
+  "elevenlabs": 1.2646
+ },
+ "finished": "2026-11-30T15:58:43.737Z"
+}

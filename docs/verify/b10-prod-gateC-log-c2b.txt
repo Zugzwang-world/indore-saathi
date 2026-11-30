@@ -1,0 +1,5 @@
+PASS  [C2] "Your pin is on the map" is a button on the closed chapter and reopens the sheet: status "Your pin is on the map Rajwada food stalls, voice note, photo verified" box {"x":16,"y":390.234375,"width":358,"height":64}; closed before tap true; open after true
+wrote /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prod-gateC-phone-c2b-20261130-gateC.json
+console errors: [] failed: [] pageerrors: []
+spend {"anthropic":3.0526,"elevenlabs":1.143} -> {"anthropic":3.0619,"elevenlabs":1.1556}
+exit 0

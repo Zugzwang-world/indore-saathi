@@ -1,0 +1,30 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-b1pd05",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "qr",
+ "started": "2026-11-30T15:50:11.942Z",
+ "checks": [
+  {
+   "line": "12",
+   "id": "the QR on /map decodes (macOS Vision) to the chat URL",
+   "status": "pass",
+   "detail": {
+    "decoded": "https://indore-saathi.vercel.app/chat",
+    "expected": "https://indore-saathi.vercel.app/chat"
+   }
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/prod-full-desk/1440-QR-map-with-qr.jpg"
+ ],
+ "finished": "2026-11-30T15:50:16.895Z"
+}

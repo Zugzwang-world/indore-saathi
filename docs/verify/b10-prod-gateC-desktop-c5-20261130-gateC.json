@@ -1,0 +1,287 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-b1pc03",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "c5",
+ "started": "2026-11-30T15:49:41.772Z",
+ "checks": [
+  {
+   "line": "C4",
+   "id": "hinglish: the sample line, then the voice note, make the report (voice card, heard text)",
+   "status": "pass",
+   "detail": "heard \"राजवाड़ा के पास खाने के थेलों के पास dustbin भर गए हैं।\""
+  },
+  {
+   "line": "C4",
+   "id": "hinglish: Saathi's reply to the voice note is in Latin script",
+   "status": "pass",
+   "detail": "Shukriya. Aapki baat Rajwada food stalls wali aapki report mein jod di gayi hai, yeh map par hai. Play the spoken reply 09:20 pm"
+  },
+  {
+   "line": "C5",
+   "id": "the Sanitation flow reaches its close (all steps ticked, \"Fixed, in your chat\")",
+   "status": "pass",
+   "detail": "done; 8/8; Fixed, in your chat Fixed: problem theek kar di gayi hai, photo check se pakka hua. Simulated crew; its photo "
+  },
+  {
+   "line": "C5",
+   "id": "a sound within 1.5 s of the tap (the neutral filler)",
+   "status": "pass",
+   "detail": "tap to first sound 92 ms (/audio/fillers/chief-en.mp3); filler 92 ms"
+  },
+  {
+   "line": "C5",
+   "id": "the chief's first word: time from the tap (B9 baseline 9.3 to 9.8 s)",
+   "status": "pass",
+   "detail": "6099 ms (data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU); audio plays: 92ms /audio/fillers/chief-en.mp3 | 6099ms data:audio/mpeg;base64,SUQzB"
+  },
+  {
+   "line": "C4",
+   "id": "Hinglish: the citizen's \"Fixed\" is in Latin script (no Devanagari)",
+   "status": "pass",
+   "detail": "thread: [{\"from\":\"official\",\"text\":\"Aapki report Safai vibhag ko saunp di gayi hai.\"},{\"from\":\"official\",\"text\":\"Fixed: problem theek kar di gayi hai, photo check se pakka hua.\"}]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "voice note heard: \"राजवाड़ा के पास खाने के थेलों के पास dustbin भर गए हैं।\"; Saathi's last bubbles: [\"Aapki shikayat map par daal di gayi hai, Rajwada ke thelon ke paas bhare dustbin ki yeh pehli report hai. Play the spoken reply 09:19 pm\",\"Shukriya. Aapki baat Rajwada food stalls wali aapki report mein jod di gayi hai, yeh map par hai. Play the spoken reply 09:20 pm\"]",
+  "chapter 4 done: {\"ms\":20087,\"watch\":true,\"dark\":\"done\",\"notes\":[\"done\",\"done\",\"done\"]}",
+  "approve: {\"label\":\"“Approve, but send 3”\",\"tap_to_first_sound_ms\":92,\"first_src\":\"/audio/fillers/chief-en.mp3\",\"filler_ms\":92,\"chief_first_word_ms\":6099,\"chief_src\":\"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU\",\"playing\":[{\"at_ms\":92,\"src\":\"/audio/fillers/chief-en.mp3\",\"dur\":2.24},{\"at_ms\":6099,\"src\":\"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAA\",\"dur\":6.27}]}",
+  "\"Fixed\" text in the thread: [{\"from\":\"official\",\"text\":\"Aapki report Safai vibhag ko saunp di gayi hai.\"},{\"from\":\"official\",\"text\":\"Fixed: problem theek kar di gayi hai, photo check se pakka hua.\"}]"
+ ],
+ "timings": {
+  "reset": 200,
+  "suggestions": [
+   "Rajwada ke paas khaane ke thelon ke paas dustbin bhar gaye hain",
+   "राजवाड़ा के पास खाने के ठेलों के पास कूड़ेदान भर गए हैं",
+   "The bins by the food stalls near Rajwada are overflowing"
+  ],
+  "voice": {
+   "heard": "राजवाड़ा के पास खाने के थेलों के पास dustbin भर गए हैं।",
+   "saathi_bubbles": [
+    "Namaste! I’m Saathi, Indore’s city assistant. Tell me what you see: an overflowing bin, a dark road, a pothole, a crowd. Speak or type in Hindi, English or Hinglish, and I’ll put it on the city’s live map. बोलिए या लिखिए, मैं इसे शहर के नक्शे पर डाल दूँगा।",
+    "Aapki shikayat map par daal di gayi hai, Rajwada ke thelon ke paas bhare dustbin ki yeh pehli report hai. Play the spoken reply 09:19 pm",
+    "Shukriya. Aapki baat Rajwada food stalls wali aapki report mein jod di gayi hai, yeh map par hai. Play the spoken reply 09:20 pm"
+   ],
+   "sheet_open": true
+  },
+  "info": {
+   "pin": "p_ozrul2qt",
+   "user": "u-log…",
+   "ukey": "saathi.user",
+   "keys": [
+    "saathi.last_heard",
+    "saathi.user",
+    "saathi.chat.t-b1pc03.u-logsef6f87",
+    "saathi.turns",
+    "saathi.story.state.t-b1pc03"
+   ]
+  },
+  "together": {
+   "ms": 20087,
+   "watch": true,
+   "dark": "done",
+   "notes": [
+    "done",
+    "done",
+    "done"
+   ]
+  },
+  "approve": {
+   "label": "“Approve, but send 3”",
+   "tap_to_first_sound_ms": 92,
+   "first_src": "/audio/fillers/chief-en.mp3",
+   "filler_ms": 92,
+   "chief_first_word_ms": 6099,
+   "chief_src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU",
+   "playing": [
+    {
+     "at_ms": 92,
+     "src": "/audio/fillers/chief-en.mp3",
+     "dur": 2.24
+    },
+    {
+     "at_ms": 6099,
+     "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAA",
+     "dur": 6.27
+    }
+   ],
+   "events": [
+    {
+     "at_ms": 16,
+     "type": "fetch-start"
+    },
+    {
+     "at_ms": 82,
+     "type": "fetch-headers"
+    },
+    {
+     "at_ms": 88,
+     "type": "audio"
+    },
+    {
+     "at_ms": 165,
+     "type": "message"
+    },
+    {
+     "at_ms": 3364,
+     "type": "step",
+     "step": "chief"
+    },
+    {
+     "at_ms": 3904,
+     "type": "step",
+     "step": "route"
+    },
+    {
+     "at_ms": 5347,
+     "type": "step",
+     "step": "chief"
+    },
+    {
+     "at_ms": 5350,
+     "type": "step",
+     "step": "chief"
+    },
+    {
+     "at_ms": 5414,
+     "type": "message"
+    },
+    {
+     "at_ms": 5414,
+     "type": "message"
+    },
+    {
+     "at_ms": 5414,
+     "type": "message"
+    },
+    {
+     "at_ms": 5414,
+     "type": "message"
+    },
+    {
+     "at_ms": 5414,
+     "type": "message"
+    },
+    {
+     "at_ms": 5414,
+     "type": "message"
+    },
+    {
+     "at_ms": 5444,
+     "type": "tasks"
+    },
+    {
+     "at_ms": 6073,
+     "type": "step",
+     "step": "voice"
+    }
+   ]
+  },
+  "flow": {
+   "state": "done",
+   "ms": 18194,
+   "ticks": [
+    {
+     "at": 542,
+     "done": 1,
+     "of": 8
+    },
+    {
+     "at": 2055,
+     "done": 2,
+     "of": 8
+    },
+    {
+     "at": 3061,
+     "done": 4,
+     "of": 8
+    },
+    {
+     "at": 4571,
+     "done": 5,
+     "of": 8
+    },
+    {
+     "at": 9603,
+     "done": 6,
+     "of": 8
+    },
+    {
+     "at": 14634,
+     "done": 7,
+     "of": 8
+    },
+    {
+     "at": 15644,
+     "done": 8,
+     "of": 8
+    }
+   ],
+   "items": [
+    "[x] Your report",
+    "[x] Routed to Sanitation",
+    "[x] Sanitation proposes a crew",
+    "[x] Approve, but send 3",
+    "[x] The crew is on the way",
+    "[x] A photo turned down",
+    "[x] The photo, verified",
+    "[x] Fixed, in your chat"
+   ],
+   "chats": [
+    {
+     "cls": "fs-chat ok",
+     "text": "Fixed, in your chat Fixed: problem theek kar di gayi hai, photo check se pakka hua. Simulated crew; its photo is a sample",
+     "img": true
+    }
+   ]
+  },
+  "thread_official": [
+   {
+    "from": "official",
+    "text": "Aapki report Safai vibhag ko saunp di gayi hai."
+   },
+   {
+    "from": "official",
+    "text": "Fixed: problem theek kar di gayi hai, photo check se pakka hua."
+   }
+  ],
+  "citizen_chat_tail": [
+   "On the map Rajwada food stalls",
+   "Joined: 2 reports 1 person on one pin 2 reports",
+   "Category: Sanitation Sonnet 5.5, medium effort",
+   "Sent to Sanitation Sanitation",
+   "WHAT THE CITY LEARNS FROM IT KIND AND CATEGORIES Garbage Sanitation HOUR 21:00 slot 21-24 URGENCY Normal PEOPLE 1 Understood by Sonnet 5.5, medium effort All 9 fields",
+   "Shukriya. Aapki baat Rajwada food stalls wali aapki report mein jod di gayi hai, yeh map par hai. Play the spoken reply 09:20 pm",
+   "Assigned Aapki report Safai vibhag ko saunp di gayi hai.",
+   "Fixed problem theek kar di gayi hai, photo check se pakka hua."
+  ],
+  "overflow:flow": "none"
+ },
+ "shots": [
+  "out/verify-img/prod-gateC/1440-C4-hinglish-before-line.jpg",
+  "out/verify-img/prod-gateC/1440-C4-hinglish-line-pinned.jpg",
+  "out/verify-img/prod-gateC/1440-C4-hinglish-recording.jpg",
+  "out/verify-img/prod-gateC/1440-C4-hinglish-voice-done.jpg",
+  "out/verify-img/prod-gateC/1440-C5-hinglish-chapter4-done.jpg",
+  "out/verify-img/prod-gateC/1440-C5-hinglish-chapter5.jpg",
+  "out/verify-img/prod-gateC/1440-C5-hinglish-before-approve.jpg",
+  "out/verify-img/prod-gateC/1440-C5-hinglish-approved-spoken.jpg",
+  "out/verify-img/prod-gateC/1440-C4-hinglish-flow-done.jpg",
+  "out/verify-img/prod-gateC/1440-C4-hinglish-citizen-chat.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 2.0498,
+  "elevenlabs": 0.8285
+ },
+ "spend_after": {
+  "anthropic": 2.6101,
+  "elevenlabs": 1.0474
+ },
+ "finished": "2026-11-30T15:51:15.589Z"
+}

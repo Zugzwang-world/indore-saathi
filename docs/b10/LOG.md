@@ -4,7 +4,42 @@
 
 ## Summary
 
-(Written at hand-back.)
+**B10, the core code freeze, is live on production and tagged `core-freeze`** (main, https://indore-saathi.vercel.app). Built from docs/briefs/B10-core-freeze.md by the B10 lead (Opus 5.5), unattended, 18:55 to about 22:00 IST; the first lead session handed the run to a second at 19:09 so the founder could keep talking in the first.
+
+**What merged, and what a visitor will notice** (decisions 13, 15, 22, 23; each code lane after a reviewer's pass):
+- **No WhatsApp on the site** (SURFACE): /how and chapter 6 say "Messaging channels (next)", not live; /presenter's room switch and outbox only with `?wa=1`; /privacy opens with the site's own line; the officials' samples and labels say chat or "Messaging channel".
+- **Chapter 3 on a phone** (PHONE): the chat sheet stays open through the pin, the voice note and the photo, until the visitor closes it.
+- **The reel uncropped** (REEL): a 4:5 portrait cut filmed from the phone layout, both cuts shown whole under a band that keeps the chapter chip off the recorded heading; re-recorded from the merged code.
+- **The spoken approve** (API): a neutral filler in the chief's voice 72 to 146 ms after the tap (it was silent for 9.3 to 9.8 s), and the chief's first word at 6.1 to 7.4 s (from 9.3 to 9.8 s), his first sentence voiced on its own.
+- **Hinglish by voice** (PHONE, API): the picked sample line's language goes with the voice note as `lang_hint`, so a Hinglish reporter's "Fixed" comes in Latin script.
+- **Warm-ups** (PHONE, API): the turn and City Ops functions are woken as chapters 3 and 5 come into view.
+- **The parked adapter** (API): a plain greeting gets the greeting alone; failed deliveries are logged with their code and show in the outbox.
+- **The repo** (DOCS, the lead): the README for the final product (the four explicit bullets, the six chapters with snapshots, a Mermaid architecture, the model's numbers, run steps checked from a clean clone, a repo map, the honest notes with the founder's WhatsApp line), docs/README.md, docs/verify/README.md, `.env.example` with every name the code reads, the share preview (og.jpg and the tags), the free smoke command, `vercel dev` serving the page, `engines`, the audit and its sweep.
+
+**The gates:**
+- **On the preview:** the full gate 24 of 24 at 1440x900 and 24 of 24 at 390x844 with voice; gate C passes at both sizes (`docs/verify/b10-prev-full-desk-20261130.md`, `b10-prev-full-phone-20261130.md`, `b10-prev-gateC-20261130.md`; decision 30).
+- **On production:** gate C passes at both sizes, 12 of 12 (`docs/verify/b10-prod-gateC-20261130.md`); the full gate at 1440x900 22 of 22 walked lines (F9 and line 14, at the forced cap, walked on the preview build locally; `b10-prod-full-desk-20261130.md`); the full gate at 390x844 24 of 24 (F9 and line 14 the same way; `b10-prod-full-phone-20261130.md`); decision 31.
+- **C7, the clean clone, and C8, the repo:** pass (decisions 26, 29). **C10, CI:** removed (decision 20).
+
+**The approve's times:** before, 9.3 to 9.8 s from the tap to the first word (gate F, observation 5) and 10.0 s in API's own warm measurement; after, the first sound at 72 to 146 ms and the chief's first word at 6.1 to 7.4 s, on the preview and on production. **First paint** of `/` at 1440 on production: a median of 688 ms over five cold loads (B9's `final-freeze`: 0.7 to 0.8 s).
+
+**The secrets scan:** gitleaks 8.30.1, every branch, tag and commit (521, merges included) and the tree: no leak (`docs/verify/b10-secrets-scan.md`). Rerun on the final branch before the tag (21:34 IST): 582 commits on every ref, 579 scanned with merges diffed, 89.9 MB, no leak; and the tree with the gate reports, no leak.
+
+**What the sweep removed** (decisions 17 and 24): the dead route `/api/hello`, the old tour's five components, `story/StoryMap.tsx`, `web/src/lib/sharedState.ts`, about twenty dead exports, the comments that still described the tour as a page or the map at `/`, and the tracked `.claude/skills/kit` link into the builder's home folder (now a local, ignored link). The audit's every row is closed or logged (`docs/verify/b10-audit.md`).
+
+**CI:** removed. GitHub would not start any job on the account ("recent account payments have failed or your spending limit needs to be increased"); restore it from 9b6b545 once Actions run (decision 20).
+
+**Spend, by ledger** (the founder's limits: Anthropic 6 USD more and ElevenLabs 2 more on the preview; fal nothing):
+- **The preview ledger:** Anthropic 8.13 → 10.87 USD (+2.74), ElevenLabs 2.91 → 3.94 (+1.03), for the lanes' testing, the reel, the snapshots and the three walks.
+- **Production's ledger:** Anthropic 8.11 → 9.76 USD (+1.65) and ElevenLabs 2.54 → 3.17 (+0.63) for the three production walks; then the founder's pack (two full story runs): +0.16 USD Anthropic and +0.07 ElevenLabs (production 9.76 → 9.92 and 3.17 → 3.24).
+- **The TTS ledger:** 0.845 → 0.852 USD (the chief's three fillers). **fal:** nothing.
+- **One full walk of the story on production** ("Do it all for me", chapters 3 to 6 with voice): about 0.08 USD Anthropic and 0.03 USD ElevenLabs (one "Do it all for me" with voice, measured on production's ledger over two runs). Sized to 14 Dec: production has about 20.1 USD Anthropic (of 30) and 6.8 USD ElevenLabs (of 10) left, roughly 250 full walks before the totals stop it; the ElevenLabs account balance itself was never checked.
+
+**Dropped:** nothing on the priority list but CI (10), which GitHub's billing blocked. Streaming the chief's final Claude round was not done: it sits behind a number check that needs the whole answer, so his first sentence is voiced on its own instead.
+
+**The production result:** the gate passes on production (decision 31); main is tagged `core-freeze`, `demo` is reset, the merged remote branches are deleted so the repo shows main and its tags.
+
+**The founder's pack:** `~/Desktop/indore-saathi-core-freeze/` (and `out/core-freeze/`): every chapter at both sizes and both cuts of the reel, numbered in story order.
 
 ## Decisions
 
@@ -48,3 +83,9 @@
    - **The spoken approve, measured by the walks:** the first sound 72 to 146 ms after the tap; the chief's first word 6.5 to 7.4 s (B9: 9.3 to 9.8 s).
    - **Spend:** the preview ledger at 10.87 of 14.13 USD Anthropic and 3.94 of 4.91 ElevenLabs after the walks (from 8.13 and 2.91 at the start of the run: +2.74 and +1.03 for the lanes' testing, the reel, the snapshots and the walks).
    - Observations kept for the founder's UI round: opening a room's story with no saved progress re-seeds that room; the one-tap "Approve, but send 3" appears only after chapter 4; at 390 the reel's caption pill overlaps the picture's lower edge and chapter 6's progress rail is see-through; on /official at 390 the "Back to the story" tab overlaps card edges by 2 px (as in B9).
+31. **Production: merged and gated** (21:11 to 21:32 IST). `b10` merged into main (4cf94f8, a merge commit, so a revert stays one command) and pushed; git removed the main checkout's `.claude/skills/kit` link as the untracking reached main, and the lead recreated it (now ignored). Production served the new build at once (`/og.jpg` 200, the share tags, `GET /api/ops/turn`). Three verifiers walked production at once, each in its own rooms (never `city`, never `demo`), with no push to main while they walked:
+   - **Gate C at both sizes: 12 of 12** (`docs/verify/b10-prod-gateC-20261130.md`): the smoke 22 of 22 on fixtures and live; the sheet; the reel; Hinglish "Fixed" in Latin, Hindi in Devanagari; the first sound at 87 to 92 ms and the chief's first word at 6.1 s (1440) and 7.2 s (390); the adapter's dry-run (four "dry run" rows it left show only on `/presenter?wa=1`); `/og.jpg` 1200x630, 64,772 bytes.
+   - **The full gate at 1440x900: 22 of 22 walked lines** (`b10-prod-full-desk-20261130.md`), F9 and line 14 as on the preview (not forced on the live site); first paint of `/` a median of 688 ms over five cold loads (FCP 372 ms); the filler at 113 ms, the chief's clips at 6.9 and 14.4 s; O2 typed and by voice.
+   - **The full gate at 390x844: 24 of 24** (F9 and line 14 as on the preview; `b10-prod-full-phone-20261130.md`); first paint 684 ms; no sideways scroll; the filler at 148 ms. One slip, logged in its report: a first notes run opened tool pages in a preview-style room on production (`t-b10p07`, a sandbox room, not `city` or `demo`), which cost one chief opening call; the clean rerun is what counts.
+   - So the production gate passes. Production's ledger: Anthropic 8.11 → 9.76 USD, ElevenLabs 2.54 → 3.17 for the three walks. `demo` reset at 21:32 (52 pins from 126 reports; the 16:35 WhatsApp test pin gone, no live pin left).
+32. **The production step's paperwork** (21:35 to 21:50 IST): the secrets scan rerun on every ref (582 commits) and the tree: clean. This log folded into DECISIONS 203 to 234 and gate C into DEMO.md (its own section after gate F, the full gate's header naming it, line 13's auto crew now step 2); CLAUDE.md's Purpose is the final one-liner with WhatsApp named as the next channel, and its lanes table gains B10's lanes (the deleted TourPage dropped from UI-2, the stale night-run lines replaced), with the smoke and reel commands; the same Purpose line in project/PROJECT_INSTRUCTIONS.md; BRIEF's Decided 17 (WhatsApp as the founder decided it), OPEN 2 and 11, CHECKLIST 5, 12 and 17; NOW.md rewritten for tonight's deadline; the README's working proof names this run's gate (facts `GATE_C_*`, `fill.py`). Then `b10` merged into main again (docs only), main tagged `core-freeze`, and the 66 merged remote branches deleted (b10, the B10 lanes, `story`, B9's and the earlier lanes', the old agent branches), so the repository shows main and its tags. The founder's pack: `scripts/reel/shots.mjs --out out/core-freeze` on production (one live "Do it all for me" at each size), the two reel cuts beside it, copied to `~/Desktop/indore-saathi-core-freeze/`.

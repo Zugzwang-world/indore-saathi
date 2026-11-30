@@ -1,0 +1,25 @@
+smoke: https://indore-saathi.vercel.app (fixtures, ?mock=1), 11 routes at 1440x900 and 390x844
+PASS 1440x900 /           14.6 s
+PASS 1440x900 /map        4.7 s
+PASS 1440x900 /chat       3.8 s
+PASS 1440x900 /ops        4.6 s
+PASS 1440x900 /crew       4.1 s
+PASS 1440x900 /official   5.0 s
+PASS 1440x900 /memory     4.3 s
+PASS 1440x900 /how        3.5 s
+PASS 1440x900 /explore    8.3 s
+PASS 1440x900 /presenter  3.6 s
+PASS 1440x900 /privacy    3.6 s
+PASS 390x844  /           14.6 s
+PASS 390x844  /map        4.4 s
+PASS 390x844  /chat       3.8 s
+PASS 390x844  /ops        3.6 s
+PASS 390x844  /crew       4.3 s
+PASS 390x844  /official   4.2 s
+PASS 390x844  /memory     4.5 s
+PASS 390x844  /how        3.5 s
+PASS 390x844  /explore    7.9 s
+PASS 390x844  /presenter  3.5 s
+PASS 390x844  /privacy    3.5 s
+smoke: all lines pass
+exit 0

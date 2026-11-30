@@ -1,0 +1,56 @@
+Gate C6 on the production walk: adapter self-tests run locally in dry-run (WHATSAPP_DRY_RUN=1, no WHATSAPP_TOKEN in the env: nothing can go to Meta), compiled fresh from the b10 worktree (web/ and scripts/ identical to main 4cf94f8) into a scratch folder, room bench-b10-prod-c (reset first via POST /api/reset on production), 30 Nov 2026 21:2x IST.
+
+=== greeting
+WHATSAPP_DRY_RUN= 1 token set: false
+[wa] text wamid.selftest-mx3g5mr0t → bench-b10-prod-c - in 4662 ms
+{
+ "kind": "greeting",
+ "pass": true,
+ "said": "hi",
+ "outcome": "turn",
+ "pin_id": null,
+ "sent_in_order": [
+  "Hello, I'm Saathi, and you can report any problem in Indore to me by voice or text."
+ ]
+}
+=== report
+WHATSAPP_DRY_RUN= 1 token set: false
+[wa] text wamid.selftest-mx3g5ql2j → bench-b10-prod-c p_ka20q7n7 in 3534 ms
+{
+ "kind": "report",
+ "pass": true,
+ "said": "Rajwada ke paas kachra pada hai, dustbin bhar gaye hain",
+ "outcome": "turn",
+ "pin_id": "p_ka20q7n7",
+ "sent_in_order": [
+  "मिल गया! इसे मैप पर लगा रहे हैं। Got it, placing it on the map.",
+  "Shukriya, aapki shikayat map par daal di gayi hai, Rajwada ke paas kachre ki baat sabko dikh rahi hai."
+ ]
+}
+=== status
+WHATSAPP_DRY_RUN= 1 token set: false
+[wa] status failed wamid.dry-run-mx3g5uqzhf0h: error 131031 Business Account locked
+{
+ "kind": "status",
+ "pass": true,
+ "wamid": "wamid.dry-run-mx3g5uqzhf0h",
+ "delivery": [
+  {
+   "wamid": "wamid.dry-run-mx3g5uqzhf0h",
+   "status": "failed",
+   "error_code": 131031,
+   "error_title": "Business Account locked",
+   "outbox": "o_mx3g5uqzaibc"
+  }
+ ],
+ "entry": {
+  "id": "o_mx3g5uqzaibc",
+  "type": "text",
+  "summary": "self-test: a message whose delivery fails",
+  "ok": false,
+  "status": "failed",
+  "error": "131031 Business Account locked (status failed)",
+  "error_code": 131031,
+  "error_title": "Business Account locked"
+ }
+}

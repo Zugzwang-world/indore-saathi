@@ -1,0 +1,70 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-b1pp20",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "g1voice",
+ "started": "2026-11-30T15:48:06.995Z",
+ "checks": [
+  {
+   "line": "G1",
+   "id": "hold to talk (n01 by the fake microphone): a Hindi filler plays at once",
+   "status": "pass",
+   "detail": "filler 407 ms after release: /audio/fillers/hi-3.mp3"
+  },
+  {
+   "line": "G1",
+   "id": "the note is heard (STT) as the food court bins line",
+   "status": "pass",
+   "detail": "Brilliant Convention Center के food court के पास dustbin भर गए हैं।"
+  },
+  {
+   "line": "G1",
+   "id": "the first card reads \"On the map\" with \"first to report\"",
+   "status": "pass",
+   "detail": "On the map BCC Food Court · first to report"
+  },
+  {
+   "line": "G1",
+   "id": "the spoken reply starts within about 5 s of the release",
+   "status": "pass",
+   "detail": "first spoken audio 5356 ms after release; pin event 4469 ms"
+  },
+  {
+   "line": "G1",
+   "id": "the server holds one open food-court garbage pin, count 1",
+   "status": "pass",
+   "detail": "[{\"id\":\"p_vsz1qpd9\",\"kind\":\"garbage\",\"place\":\"BCC Food Court\",\"count\":1,\"status\":\"open\",\"summary\":\"Dustbins overflowing near the food court at Brilliant Convention Centre\"}]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "g1_voice": {
+   "filler_ms": 407,
+   "pin_ms": 4469,
+   "first_audio_ms": 5356,
+   "filler_src": "/audio/fillers/hi-3.mp3",
+   "heard": "Brilliant Convention Center के food court के पास dustbin भर गए हैं।",
+   "card": "On the map BCC Food Court · first to report"
+  },
+  "overflow:g1v": "none"
+ },
+ "shots": [
+  "out/verify-img/prod-full-phone/390-G1V-recording.jpg",
+  "out/verify-img/prod-full-phone/390-G1V-reply.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.7656,
+  "elevenlabs": 0.6548
+ },
+ "spend_after": {
+  "anthropic": 1.7751,
+  "elevenlabs": 0.6678
+ },
+ "finished": "2026-11-30T15:48:22.880Z"
+}

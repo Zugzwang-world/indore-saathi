@@ -1,0 +1,121 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-b1pp06",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "b10notes",
+ "started": "2026-11-30T15:53:11.046Z",
+ "checks": [
+  {
+   "line": "F6 (B10)",
+   "id": "chapter 6's scorecards label \"day-90 model\" and \"best baseline\"",
+   "status": "pass",
+   "detail": "[\"its own scorecard Simulated history Sanitation 85 day-90 model vs 91 best baseline 0.318 vs 0.391 1.4 h vs 2.4 h\",\"s last 7 days this place, all day Women safety 19 day-90 model vs 18 best baseline 0.136 vs 0.132 0.8 h vs 0.7 h\",\" last 28 days hour this place, all day Traffic 40 day-90 model vs 42 best baseline 0.179 vs 0.174 0.7 h vs 0.7 h\",\", all day last 28 days verified share Emergency 7 day"
+  },
+  {
+   "line": "F6 (B10)",
+   "id": "chapter 6 shows \"Messaging channels (next)\" and no \"WhatsApp\" word",
+   "status": "pass",
+   "detail": "[\"w it is built Channels Saathi chat voice or text, any phone Messaging channels (next) thin adapters on the same core; not live yet One assistant core Transcri\"]"
+  },
+  {
+   "line": "F7 (B10)",
+   "id": "/how shows \"Messaging channels (next)\" and no \"WhatsApp\" word",
+   "status": "pass",
+   "detail": "re. Saathi chat Voice or text, in the browser or on a phone Messaging channels (next) Thin adapters on the same core. Not live yet. One assistant core Every turn, from any channe"
+  },
+  {
+   "line": "F7",
+   "id": "map: \"Back to the story\" lands on the story (/) and keeps a sandbox room",
+   "status": "pass",
+   "detail": "/?room=t-b1pp06 (href /?room=t-b1pp06)"
+  },
+  {
+   "line": "F7",
+   "id": "chat: \"Back to the story\" lands on the story (/) and keeps a sandbox room",
+   "status": "pass",
+   "detail": "/?room=t-b1pp06 (href /?room=t-b1pp06)"
+  },
+  {
+   "line": "F7",
+   "id": "ops: \"Back to the story\" lands on the story (/) and keeps a sandbox room",
+   "status": "pass",
+   "detail": "/?room=t-b1pp06 (href /?room=t-b1pp06)"
+  },
+  {
+   "line": "F7",
+   "id": "crew: \"Back to the story\" lands on the story (/) and keeps a sandbox room",
+   "status": "pass",
+   "detail": "/?room=t-b1pp06 (href /?room=t-b1pp06)"
+  },
+  {
+   "line": "F7",
+   "id": "official: \"Back to the story\" lands on the story (/) and keeps a sandbox room",
+   "status": "pass",
+   "detail": "/?room=t-b1pp06 (href /?room=t-b1pp06)"
+  },
+  {
+   "line": "F7",
+   "id": "memory: \"Back to the story\" lands on the story (/) and keeps a sandbox room",
+   "status": "pass",
+   "detail": "/?room=t-b1pp06 (href /?room=t-b1pp06)"
+  },
+  {
+   "line": "F7",
+   "id": "how: \"Back to the story\" lands on the story (/) and keeps a sandbox room",
+   "status": "pass",
+   "detail": "/?room=t-b1pp06 (href /?room=t-b1pp06)"
+  },
+  {
+   "line": "F7",
+   "id": "explore: \"Back to the story\" lands on the story (/) and keeps a sandbox room",
+   "status": "pass",
+   "detail": "/?room=t-b1pp06 (href /?room=t-b1pp06)"
+  },
+  {
+   "line": "F7",
+   "id": "presenter: \"Back to the story\" lands on the story (/) and keeps a sandbox room",
+   "status": "pass",
+   "detail": "/?room=t-b1pp06 (href /?room=t-b1pp06)"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:ch6": "none"
+ },
+ "shots": [
+  "out/verify-img/prod-full-phone/390-B10NOTES-ch6-bottom.jpg",
+  "out/verify-img/prod-full-phone/390-B10NOTES-how.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 2.9116,
+  "elevenlabs": 1.1157
+ },
+ "ch6_hits": {
+  "day90": [
+   "its own scorecard Simulated history Sanitation 85 day-90 model vs 91 best baseline 0.318 vs 0.391 1.4 h vs 2.4 h",
+   "s last 7 days this place, all day Women safety 19 day-90 model vs 18 best baseline 0.136 vs 0.132 0.8 h vs 0.7 h",
+   " last 28 days hour this place, all day Traffic 40 day-90 model vs 42 best baseline 0.179 vs 0.174 0.7 h vs 0.7 h",
+   ", all day last 28 days verified share Emergency 7 day-90 model vs 5 best baseline 0.106 vs 0.105 0.4 h vs 0.5 h "
+  ],
+  "baseline": [
+   "d right after 90 days of reports; 23 after 1. The best baseline: 174. Top-20 hotspots that had a report higher is",
+   "erday Average so far Model 0.18 Skill against the best baseline: −19.6% at day 1, +9.0% at day 90 Time-to-fix err",
+   "imulated history Sanitation 85 day-90 model vs 91 best baseline 0.318 vs 0.391 1.4 h vs 2.4 h last 28 days last 7",
+   "place, all day Women safety 19 day-90 model vs 18 best baseline 0.136 vs 0.132 0.8 h vs 0.7 h last 28 days hour t"
+  ],
+  "channels": [
+   "w it is built Channels Saathi chat voice or text, any phone Messaging channels (next) thin adapters on the same core; not live yet One assistant core Transcri"
+  ]
+ },
+ "spend_after": {
+  "anthropic": 3.0357,
+  "elevenlabs": 1.1364
+ },
+ "finished": "2026-11-30T15:53:58.009Z"
+}

@@ -1,0 +1,58 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-b1pp08",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "reelcut",
+ "started": "2026-11-30T15:59:30.068Z",
+ "checks": [
+  {
+   "line": "F1 (B10)",
+   "id": "the landing reel on a phone is the portrait cut (reel-portrait.mp4, 720x900), shown whole (object-fit contain, box inside the frame)",
+   "status": "pass",
+   "detail": "{\"info\":{\"src\":\"https://indore-saathi.vercel.app/reel/reel-portrait.mp4\",\"vw\":720,\"vh\":900,\"t\":1.149887,\"box\":[358,402],\"fit\":\"contain\",\"muted\":true,\"dur\":41.167007},\"portrait_head\":[200,\"4412534\"],\"landscape_head\":[200,\"4267445\"]}"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/prod-full-phone/390-REELCUT-whole.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 3.3741,
+  "elevenlabs": 1.2646
+ },
+ "reel": {
+  "info": {
+   "src": "https://indore-saathi.vercel.app/reel/reel-portrait.mp4",
+   "vw": 720,
+   "vh": 900,
+   "t": 1.149887,
+   "box": [
+    358,
+    402
+   ],
+   "fit": "contain",
+   "muted": true,
+   "dur": 41.167007
+  },
+  "portrait_head": [
+   200,
+   "4412534"
+  ],
+  "landscape_head": [
+   200,
+   "4267445"
+  ]
+ },
+ "spend_after": {
+  "anthropic": 3.3741,
+  "elevenlabs": 1.2646
+ },
+ "finished": "2026-11-30T15:59:53.536Z"
+}
