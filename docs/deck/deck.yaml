@@ -91,7 +91,7 @@ slides:
         lines:
           - "- **5 The city acts:** a chief agent and {{MODEL_AGENTS_N}} department agents with simulated crews; the official approves by tap or by voice; AI checks the crew's photo; Fixed reaches the citizen's chat. Emergencies get a fixed call-112 reply."
           - "- **6 The city learns:** the learning curve from day 1 to day 90, each agent's scorecard, the chief's replay against first come, first served, and \"Updated from your issue\"."
-          - "- **How it is built:** one report's journey, step by step, with each step's model and effort."
+          - "- **How it is built:** every step of a report with its model, effort and time."
     notes: "The six chapters of the story at the root of the site, in order."
 
   # 5. Process flow diagram
@@ -250,7 +250,7 @@ slides:
           - "- **Cost per report: {{COST_PER_REPORT_USD}} USD**, measured: the change in the app's own spend ledger over the run of {{BENCH_N}} test notes on {{BENCH_DATE}}, divided by the notes."
           - "- **A city's month, an assumption:** at {{COST_VOLUME_REPORTS_PER_MONTH}} reports a month, which we assume for a city of Indore's size, the figure is about **{{COST_MONTHLY_USD}} USD**, or about **{{COST_MONTHLY_INR}} INR** at {{COST_USD_INR_RATE}} INR to the dollar (the RBI reference rate of {{COST_USD_INR_RATE_DATE}}). The volume is not measured."
           - "- **What the figure includes:** transcription (ElevenLabs Scribe), understanding and wording (Claude Sonnet 5.5) and the spoken reply (ElevenLabs Eleven v4 Turbo). **What it leaves out:** the chief agent's conversations, and hosting and the store, which run on free plans (Vercel Hobby, one borrowed Supabase table, OpenFreeMap tiles with no key), and the people who run it."
-          - "- **The learning model costs nothing to run:** it is trees evaluated in code; training ran once offline on simulated history."
+          - "- **The learning model has no AI-service cost:** it is trees evaluated in code; training ran once offline on simulated history."
           - "- **Spend caps in code:** Anthropic 30 USD and ElevenLabs 10 USD in all. At a cap a typed report still makes a pin and the reply says so."
           - "- **Not a quote:** this is the prototype's running cost scaled by an assumed volume, not a price for a city rollout."
 
@@ -317,7 +317,7 @@ slides:
         fill: "F6F6F6"
         lines:
           - "# The chief's replay: the honest split"
-          - "- The same {{MODEL_TTF_TEST_N}} simulated issues and {{REPLAY_CREWS_N}} crews, twice. Average time to fix: first come, first served {{REPLAY_DAY90_FCFS_TTF_H}} h; the chief with day-1 models {{REPLAY_DAY1_CHIEF_TTF_H}} h; with day-90 models {{REPLAY_DAY90_CHIEF_TTF_H}} h."
+          - "- The same {{MODEL_TTF_TEST_N}} simulated issues and {{REPLAY_CREWS_N}} crews under each policy. Average time to fix: first come, first served {{REPLAY_DAY90_FCFS_TTF_H}} h; the chief with day-1 models {{REPLAY_DAY1_CHIEF_TTF_H}} h; with day-90 models {{REPLAY_DAY90_CHIEF_TTF_H}} h."
           - "- Hotspots missed, of {{REPLAY_HOTSPOTS_N}}: {{REPLAY_DAY90_MISSED_FCFS}}, then {{REPLAY_DAY1_MISSED_CHIEF}}, then {{REPLAY_DAY90_MISSED_CHIEF}}."
           - "- Most of the gain is the policy, placing crews ahead, not the model. Hotspots missed is lower in only {{MODEL_WORLDS_MISSED_LOWER_N}} of the {{MODEL_WORLDS_OTHER_N}} other worlds."
     table:
