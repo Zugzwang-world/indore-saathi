@@ -212,8 +212,6 @@ export function storableCards(list: MotionCard[]): MotionCard[] {
   return list.map((c) => (c.image_url?.startsWith('data:') && c.image_url.length > 60_000 ? { ...c, image_url: undefined } : c))
 }
 
-/** The last card of a kind in a list. */
-
 // ---- Routing, as the server does it (web/server/ops/route.ts), for views that only have a public pin ----
 
 /** Kind plus signals → the agents, primary first (the same rows of agents.json as the server's route()). */

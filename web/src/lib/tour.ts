@@ -164,9 +164,6 @@ export function makeRun(id: string, room: string, i: number): NoteRun {
   return { id: n.id, lang: n.lang, text: n.text, user: `u-tn${room.slice(2)}${i}`, status: 'waiting' }
 }
 
-// ---- Chapter 4 (B7): City Ops in the sandbox ----
-
-
 
 /** A photo URL that really is an image here (the dev server answers a missing file with the page itself). */
 export async function firstImage(urls: string[]): Promise<string | undefined> {
