@@ -9,7 +9,8 @@ import { AGENT_BY_ID } from '../../../lib/ops'
 import { DecisionCards } from '../../model'
 import { G } from '../glyphs'
 import { useTween } from './reveal'
-import { AGENT_SHORT, FEATURE, hoursOf } from './words'
+import { Hood } from './Plate'
+import { AGENT_SHORT, FEATURE, featWord, hoursOf } from './words'
 
 const pctOf = (p: number) => Math.round(p * 100)
 
@@ -44,9 +45,9 @@ function Features({ u }: { u: LiveUpdate }) {
       {u.features.map((f) => {
         const d = Math.round((f.after - f.before) * 100) / 100
         return (
-          <li key={f.name} title={FEATURE[f.name] ?? f.name}>
-            <code>{f.name}</code>
-            <span className="ln-fd-w">{FEATURE[f.name] ?? ''}</span>
+          <li key={f.name} title={`${f.name}: ${FEATURE[f.name] ?? featWord(f.name)}`}>
+            <span className="ln-fd-p">{featWord(f.name)}</span>
+            <code className="ln-fd-w">{f.name}</code>
             <span className={`ln-fd-d ${d > 0 ? 'up' : 'down'}`} key={`${f.name}:${f.after}`} aria-hidden="true">{d > 0 ? '+' : '−'}{Math.abs(d)}</span>
             <span className="ln-fd-v">{f.before} <i>→</i> <b key={f.after}>{f.after}</b></span>
           </li>
@@ -70,7 +71,7 @@ export function YourIssue({ room, forecast, source, error, reported, fixed, onRe
   const a = u ? AGENT_BY_ID.get(u.agent) : undefined
   const card = forecast?.decisions.filter((d) => d.includes_your_issue).slice(0, 1) ?? []
   return (
-    <section className={`ln-you${u ? ' has' : ''}`} aria-labelledby="ln-you-h" style={{ '--c': a?.color ?? 'var(--accent)' } as CSSProperties}>
+    <section data-beat="c6-yours" className={`ln-you${u ? ' has' : ''}`} aria-labelledby="ln-you-h" style={{ '--c': a?.color ?? 'var(--accent)' } as CSSProperties}>
       <header className="ln-you-head">
         <h3 id="ln-you-h"><span className="ln-live" aria-hidden="true" />Updated from your issue</h3>
         <ol className="ln-steps" aria-label="Your issue">
@@ -89,18 +90,22 @@ export function YourIssue({ room, forecast, source, error, reported, fixed, onRe
         <>
           <p className="ln-you-where"><i aria-hidden="true" />{u.place_name}, {AGENT_SHORT[u.agent]}, {hoursOf(u.slot)}</p>
           <Big before={u.p_any.before} after={u.p_any.after} />
-          <dl className="ln-pairs">
+          <dl className="ln-pairs two">
             <Pair label="reports expected" before={u.demand.before} after={u.demand.after} fmt={(v) => v.toFixed(2)} />
             <Pair label="the chief’s rank" before={u.rank.before} after={u.rank.after} fmt={(v) => `#${v}`} />
-            <Pair label="hours to fix a new one" before={u.ttf_h.before} after={u.ttf_h.after} fmt={(v) => v.toFixed(1)} good="down" />
           </dl>
-          <Features u={u} />
+          <Hood label="Under the hood: what your report changed">
+            <Features u={u} />
+            <dl className="ln-pairs one">
+              <Pair label="hours to fix a new one here (the model’s estimate for the next report)" before={u.ttf_h.before} after={u.ttf_h.after} fmt={(v) => v.toFixed(1)} />
+            </dl>
+          </Hood>
           {card.length > 0 && <div className="ln-you-card"><DecisionCards room={room} decisions={card} slots={forecast.slots} onApproved={onApproved} heading={false} /></div>}
         </>
       )}
       <p className="ln-you-foot">
         {forecast?.model ? `Model ${forecast.model.version}, trained on ${forecast.model.trained_on.days} simulated days. ` : ''}
-        {source === 'fixture' ? 'Sample data: the API is not running here.' : 'Live: it reruns on every report and fix.'}
+        {source === 'fixture' ? 'Sample data: the API is not running here.' : 'Live: your report and your fix update the model’s inputs, and its forecast reruns.'}
       </p>
     </section>
   )

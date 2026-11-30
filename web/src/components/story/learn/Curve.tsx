@@ -5,7 +5,7 @@
 // pooled curve. The hero is the hit count, the measure a crew is sent on.
 import { BASELINE_NAME, BASELINES, bestBaseline, dayMonth, EVAL, fix1, lastPoint, pct0 } from '../../model/files'
 import { LineChart, type Series } from './charts'
-import { NumbersTable, Plate } from './Plate'
+import { Hood, NumbersTable, Plate } from './Plate'
 
 /** Baselines in greys (the emphasis form: the model is the one coloured line). Checked with the dataviz validator on
  *  the page's ground: CVD and normal-vision separation pass against the model's violet. */
@@ -40,17 +40,19 @@ export function CurvePlate() {
     { id: 'average', name: BASELINE_NAME.average, values: curve.map((p) => p.ttf_baseline_mae_h), color: GREYS[2] },
   ]
   return (
-    <Plate id="curve" title="It gets better with every day">
+    <Plate id="curve" beat="c6-curve" title="It gets better with every day">
       <div className="ln-curve">
         <figure className="ln-hero">
           <p className="ln-hero-n">{last.model.hits}<span> of {last.model.of}</span></p>
-          <figcaption>top-{last.model.top_k} hotspots a day it called right after {last.train.days} days of reports; {first.model.hits} after {first.train.days}. The best baseline: {bestHits.hits}.</figcaption>
+          <figcaption>of the {last.model.top_k} busiest spots a day, called right after {last.train.days} days of reports; {first.model.hits} after {first.train.days}. The best simple rule: {bestHits.hits}.</figcaption>
         </figure>
-        <div className="ln-three">
-          <figure>
-            <figcaption className="ln-fig-t">Top-{last.model.top_k} hotspots that had a report <span>higher is better</span></figcaption>
-            <LineChart x={x} xLabel="days of history" series={hits} fmt={pct0} zero label={`Share of each day's top ${last.model.top_k} predicted hotspots that had a report, by days of history: the model rises from ${pct0(first.model.hit_rate_top)} to ${pct0(last.model.hit_rate_top)}.`} />
-          </figure>
+        <figure className="ln-curve-main">
+          <figcaption className="ln-fig-t">Of the {last.model.top_k} spots it called busiest each day, the share that really had a report <span>higher is better</span></figcaption>
+          <LineChart x={x} xLabel="days of history" series={hits} fmt={pct0} zero label={`Share of each day's top ${last.model.top_k} predicted hotspots that had a report, by days of history: the model rises from ${pct0(first.model.hit_rate_top)} to ${pct0(last.model.hit_rate_top)}.`} />
+        </figure>
+        <p className="ln-foot">Every model scored on the same {test.days} days, {dayMonth(test.from)} to {dayMonth(test.to)} {test.to.slice(0, 4)}, which none of them trained on.</p>
+        <Hood>
+        <div className="ln-two">
           <figure>
             <figcaption className="ln-fig-t">Forecast error (Poisson deviance) <span>lower is better</span></figcaption>
             <LineChart x={x} xLabel="days of history" series={dev} fmt={fix3} zero label={`Mean Poisson deviance by days of history: the model ${fix3(first.model.poisson_dev)} at day ${first.checkpoint}, ${fix3(last.model.poisson_dev)} at day ${last.checkpoint}; the best baseline ${fix3(bestDev)}.`} />
@@ -63,9 +65,9 @@ export function CurvePlate() {
             <LineChart x={x} xLabel="days of history" series={ttf} fmt={fix1} zero label={`Time-to-fix error by days of history: the model ${fix1(first.ttf_mae_h)} hours at day ${first.checkpoint}, ${fix1(last.ttf_mae_h)} at day ${last.checkpoint}, against ${fix1(last.ttf_baseline_mae_h)} for the average.`} />
           </figure>
         </div>
-        <p className="ln-foot">Every model scored on the same {test.days} days, {dayMonth(test.from)} to {dayMonth(test.to)} {test.to.slice(0, 4)}, which none of them trained on.</p>
         <NumbersTable caption="The learning curve, pooled over the agents" head={['Days of history', 'Top hits', ...BASELINES.map((b) => `${BASELINE_NAME[b]} hits`), 'Model deviance', 'Best baseline deviance', 'Model MAE', 'Best baseline MAE', 'Fix-time error (h)', 'Average (h)']}
           rows={curve.map((p) => [p.checkpoint, `${p.model.hits} of ${p.model.of}`, ...BASELINES.map((b) => String(p.baselines[b].hits)), fix3(p.model.poisson_dev), fix3(Math.min(...BASELINES.map((b) => p.baselines[b].poisson_dev))), fix3(p.model.mae), fix3(bestBaseline(p).m.mae), fix1(p.ttf_mae_h), fix1(p.ttf_baseline_mae_h)])} />
+        </Hood>
       </div>
     </Plate>
   )

@@ -6,7 +6,8 @@ import { CARDS, EVAL, int } from '../../model/files'
 import { GLYPH, type GlyphName } from '../glyphs'
 import { reducedMotion, usePhoneWidth } from './reveal'
 import { Plate } from './Plate'
-import { FEATURE } from './words'
+import { featWord } from './words'
+import { Hood } from './Plate'
 
 /** The demand features in families (names are the contract's; anything MODEL appends lands in "place type"). */
 const FAMILY: { name: string; test: (f: string) => boolean }[] = [
@@ -15,7 +16,6 @@ const FAMILY: { name: string; test: (f: string) => boolean }[] = [
   { name: 'Calendar', test: (f) => ['hour', 'dow', 'weekend', 'festival', 'event', 'crowd', 'monsoon', 'rain_1d', 'rain_7d'].includes(f) },
   { name: 'The city now', test: (f) => f === 'backlog' || f === 'verified_28d' || f === 'lights_out' },
 ]
-const HINT = FEATURE
 
 /** A station's glow as the pulse passes it (f: its place round the ring, 0 to 1). */
 function flash(f: number) {
@@ -38,7 +38,7 @@ export function LoopPlate() {
     { glyph: 'history', title: `${h.days} simulated days`, sub: `${int(h.reports)} reports, ${h.places} places` },
     { glyph: 'cards', title: 'Each report as parameters', sub: 'the card from chapter 4' },
     { glyph: 'agents', title: `${CARDS.length || h.agents} agent models`, sub: 'demand and time to fix' },
-    { glyph: 'chief', title: 'The chief ranks', sub: 'load × severity × backlog' },
+    { glyph: 'chief', title: 'The chief ranks', sub: 'load × severity × open issues' },
     { glyph: 'task', title: 'Decisions', sub: 'playbooks, tonight’s cards' },
     { glyph: 'fixed', title: 'Outcomes', sub: 'fixes and their hours' },
     { glyph: 'loop', title: 'Retrain', sub: `at day ${ck}` },
@@ -51,7 +51,7 @@ export function LoopPlate() {
   const phone = usePhoneWidth()
   const ring = `M ${C} ${C - R} A ${R} ${R} 0 1 1 ${C - 0.01} ${C - R} Z`
   return (
-    <Plate id="loop" title="How it learns">
+    <Plate id="loop" beat="c6-loop" title="How it learns">
       <div className="ln-loop">
         <svg className="ln-ring" viewBox={phone ? '40 40 480 480' : '-190 -24 940 620'} role="img" aria-label={`The loop: ${stations.map((s) => s.title).join(', then ')}, and round again.`}>
           <defs>
@@ -102,21 +102,25 @@ export function LoopPlate() {
           </ol>
         )}
 
-        <div className="ln-config">
-          <div className="ln-obj">
-            <p><b>Demand</b><span>Poisson, per agent, place, slot and day</span></p>
-            <p><b>Time to fix</b><span>regression on log hours, per agent</span></p>
-            <p><b>Doubt</b><span>binary, on single unverified reports</span></p>
-          </div>
-          <div className="ln-feats" aria-label="The demand models' features">
+        <div className="ln-config" data-beat="c6-models">
+          <p className="ln-config-t">What each agent’s model looks at</p>
+          <div className="ln-feats" aria-label="What the demand models look at">
             {fams.filter((f) => f.items.length).map((f) => (
               <div key={f.name} className="ln-fam">
                 <span className="ln-fam-n">{f.name}</span>
-                <ul>{f.items.map((x) => <li key={x} title={HINT[x] ?? x}><code>{x}</code></li>)}</ul>
+                <ul>{f.items.map((x) => <li key={x} title={x}>{featWord(x)}</li>)}</ul>
               </div>
             ))}
           </div>
-          <p className="ln-engine">LightGBM trees, run live in TypeScript</p>
+          <Hood>
+            <div className="ln-obj">
+              <p><b>Demand</b><span>Poisson, per agent, place, slot and day</span></p>
+              <p><b>Time to fix</b><span>regression on log hours, per agent</span></p>
+              <p><b>Doubt</b><span>binary, on single unverified reports</span></p>
+            </div>
+            <p className="ln-hood-codes">Feature names: {feats.map((x) => <code key={x}>{x} </code>)}</p>
+            <p className="ln-engine">LightGBM trees, run live in TypeScript</p>
+          </Hood>
         </div>
       </div>
     </Plate>

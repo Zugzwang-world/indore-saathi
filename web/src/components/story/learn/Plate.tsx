@@ -3,10 +3,10 @@ import type { ReactNode } from 'react'
 import { SIM_LABEL } from '../../model/files'
 import { useReveal } from './reveal'
 
-export function Plate({ id, title, children, className = '', aside, sim = true }: { id: string; title: string; children: ReactNode; className?: string; aside?: ReactNode; sim?: boolean }) {
+export function Plate({ id, title, children, className = '', aside, sim = true, beat }: { id: string; title: string; children: ReactNode; className?: string; aside?: ReactNode; sim?: boolean; beat?: string }) {
   const [ref, seen] = useReveal<HTMLElement>()
   return (
-    <section ref={ref} id={`ln-${id}`} className={`ln-plate ln-p-${id}${seen ? ' on' : ''} ${className}`} aria-labelledby={`ln-${id}-h`}>
+    <section ref={ref} id={`ln-${id}`} data-beat={beat} className={`ln-plate ln-p-${id}${seen ? ' on' : ''} ${className}`} aria-labelledby={`ln-${id}-h`}>
       <header className="ln-head">
         <h3 id={`ln-${id}-h`}>{title}</h3>
         {aside}
@@ -14,6 +14,16 @@ export function Plate({ id, title, children, className = '', aside, sim = true }
       </header>
       {children}
     </section>
+  )
+}
+
+/** "Under the hood": the code names, the error measures and the second-order figures, folded (B11 R15). */
+export function Hood({ children, label = 'Under the hood' }: { children: ReactNode; label?: string }) {
+  return (
+    <details className="ln-hood">
+      <summary>{label}</summary>
+      <div className="ln-hood-body">{children}</div>
+    </details>
   )
 }
 

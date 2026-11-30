@@ -380,3 +380,59 @@ button.ln-sc-row:focus-visible { outline: 2px solid var(--ring); outline-offset:
   .ln-line, .ln-ring-draw { stroke-dashoffset: 0 !important; animation: none !important; }
   .ln-link i, .ln-live { animation: none !important; }
 }
+
+/* ---- B11: under the hood, plain words, the opening scene and the closing statement ---- */
+.ln-hood { margin-top: 18px; border-top: 1px solid var(--grid); padding-top: 10px; }
+.ln-hood > summary { cursor: pointer; font: 800 14px/1.4 var(--font-text); color: var(--ink-2); list-style: none; display: inline-flex; gap: 8px; align-items: center; min-height: 32px; }
+.ln-hood > summary::before { content: '+'; font: 900 16px/1 var(--font-display); color: var(--m); }
+.ln-hood[open] > summary::before { content: '−'; }
+.ln-hood > summary::-webkit-details-marker { display: none; }
+.ln-hood-body { display: grid; gap: 18px; padding-top: 12px; }
+.ln-hood-codes { font: 600 13px/1.8 var(--font-text); color: var(--ink-3); }
+.ln-hood-codes code { color: var(--ink-2); }
+.ln-pairs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ln-pairs.one { grid-template-columns: minmax(0, 1fr); }
+.ln-fd-p { font: 800 14px/1.3 var(--font-text); color: var(--fg); }
+.ln-feat-d code.ln-fd-w { font-size: 12px; color: var(--ink-3); }
+.ln-config-t { font: 900 clamp(18px, 1.6vw, 22px)/1.2 var(--font-display); margin: 0 0 12px; }
+.ln-fam ul li { font: 700 15px/1.35 var(--font-text); }
+.ln-curve-main { max-width: 980px; }
+.ln-sc.lean .ln-sc-row { grid-template-columns: minmax(140px, 1fr) minmax(290px, 1.3fr) minmax(0, 1.6fr); }
+
+.ln-hist { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+.ln-hist-map { width: 100%; height: auto; display: block; }
+.ln-hist-dot { fill: var(--c); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ln-plate.on .ln-hist-dot { animation: ln-drop 700ms cubic-bezier(.2,.8,.2,1) var(--d) forwards; }
+@keyframes ln-drop { 0% { opacity: 0; transform: translateY(-14px) scale(2.2); } 100% { opacity: 0.85; transform: none; } }
+.ln-hist-n { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; margin: 0; }
+.ln-hist-n div { display: grid; gap: 4px; }
+.ln-hist-n dd { margin: 0; order: -1; font: 900 clamp(40px, 4.6vw, 68px)/1 var(--font-display); letter-spacing: -0.03em; color: var(--fg); font-variant-numeric: tabular-nums; }
+.ln-hist-n dt { font: 700 15px/1.3 var(--font-text); color: var(--ink-2); }
+
+.ln-fin { min-height: min(86vh, 820px); display: grid; align-content: center; justify-items: center; text-align: center; gap: 14px; padding: 40px 0; }
+.ln-fin > * { opacity: 0; transform: translateY(18px); }
+.ln-fin.on > * { animation: ln-fin-in 900ms cubic-bezier(.2,.8,.2,1) forwards; }
+.ln-fin.on .ln-fin-2 { animation-delay: 1.1s; }
+.ln-fin.on .ln-fin-name { animation-delay: 2.3s; }
+.ln-fin.on .ln-fin-tag { animation-delay: 2.9s; }
+.ln-fin.on .ln-fin-small { animation-delay: 3.6s; }
+@keyframes ln-fin-in { to { opacity: 1; transform: none; } }
+.ln-fin-1 { font: 900 clamp(30px, 4.4vw, 64px)/1.08 var(--font-display); letter-spacing: -0.025em; max-width: 20ch; text-wrap: balance; color: var(--fg); }
+.ln-fin-2 { font: 900 clamp(30px, 4.4vw, 64px)/1.08 var(--font-display); letter-spacing: -0.025em; max-width: 20ch; text-wrap: balance; color: var(--you); }
+.ln-fin-name { margin: clamp(28px, 5vw, 64px) 0 0; font: 900 clamp(52px, 9vw, 132px)/0.95 var(--font-display); letter-spacing: -0.04em; color: var(--fg); }
+.ln-fin-tag { font: 800 clamp(20px, 2.2vw, 30px)/1.25 var(--font-text); color: var(--m); }
+.ln-fin-small { display: grid; gap: 8px; justify-items: center; margin-top: clamp(24px, 4vw, 48px); font: 700 15px/1.45 var(--font-text); color: var(--ink-2); }
+.ln-fin-src { font: 600 13px/1.45 var(--font-text); color: var(--ink-3); max-width: 60ch; }
+.ln-fin .ln-end-links { justify-content: center; }
+
+@media (max-width: 767px) {
+  .ln-hist { grid-template-columns: minmax(0, 1fr); }
+  .ln-hist-n dd { font-size: 40px; }
+  .ln-sc.lean .ln-sc-row { grid-template-columns: minmax(0, 1fr); }
+  .ln-pairs.two { grid-template-columns: minmax(0, 1fr); }
+  .ln-fin { min-height: 0; padding: 24px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ln-hist-dot { opacity: 0.85 !important; animation: none !important; }
+  .ln-fin > * { opacity: 1 !important; transform: none !important; animation: none !important; }
+}
