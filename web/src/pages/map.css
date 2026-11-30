@@ -1,4 +1,4 @@
-/* `/` the live city map, and the map in the tour (CityMap). Tokens from styles.css (design/look.json): the city at dusk,
+/* `/map` the live city map, and the map in the story (CityMap). Tokens from styles.css (design/look.json): the city at dusk,
    a live report as a kind-coloured drop of light, everything simulated as a hollow mauve ring. */
 .map-page { position: fixed; inset: 0; overflow: hidden; background: var(--map-land); }
 .map-canvas { position: absolute; inset: 0; z-index: 0; } /* its own stack, so pin z-indexes stay under the panel */

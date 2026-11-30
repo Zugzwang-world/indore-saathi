@@ -1,6 +1,6 @@
 // The voice guide's ask (B3 item 2a): "Hear its story" sends "Tell me about Rajwada" to the chat, in the judge's
 // language. The server answers with the place's sourced story from places.json (intent place_story); the AI never
-// writes history. Shared by the live map (/), the tour and the chat's ?ask= link.
+// writes history. Shared by the live map (/map), the story and the chat's ?ask= link.
 import type { Lang, Place } from '../../../shared/types'
 import { places } from '../../lib/content'
 import { loadLastHeard } from '../../lib/store'

@@ -1,7 +1,7 @@
-// `/` the live city map: MapLibre on OpenFreeMap's positron repainted at dusk (lib/duskMap.ts), tilted, raised buildings; pins from /api/map
+// `/map` the live city map: MapLibre on OpenFreeMap's positron repainted at dusk (lib/duskMap.ts), tilted, raised buildings; pins from /api/map
 // (polled every 2 s while visible) by kind, merged counts, simulated pins hollow and labelled, a Rajwada-to-venue
 // fly-over, the QR code to the chat on a desktop and a Talk to Saathi button on a phone.
-// The map itself is <CityMap>, which the tour (/tour) embeds with its own room, pins and camera moves.
+// The map itself is <CityMap>, which the story at `/` embeds with its own room, pins and camera moves.
 // B8 (REPORT lane): every pin's card says verified or unconfirmed and opens the issue page (IssueSheet); `?issue=<pin>`
 // opens it directly. The story's map can open the issue on the pin tap itself (`issueOnTap`).
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'

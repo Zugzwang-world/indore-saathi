@@ -41,7 +41,7 @@ Claude calls use `@anthropic-ai/sdk` with server-side refusal fallbacks on (`fal
 | `README.md`, `docs/submission.md`, `docs/deck/`, `docs/video/`, `scripts/deck/`, `scripts/video/`, `scripts/tts.py` | Media | Words and the submission files; numbers only from `web/content/numbers.json` |
 | `web/shared/`, `contract/`, `design/`, `docs/` (rest), `CLAUDE.md`, `web/package.json`, `web/package-lock.json`, `web/vercel.json`, `web/vite.config.ts`, `web/tsconfig.json`, `web/api/tsconfig.json` | Coordinator | The contract and shared config |
 
-Dependencies are in `web/package.json` already (`@anthropic-ai/sdk`, `maplibre-gl`, `qrcode`, `zod`, `@vercel/schedules`). A lane that needs another package asks the Coordinator. Lane worktrees link `web/node_modules` to the main checkout's (`ln -s`).
+Dependencies are in `web/package.json` (among them `@anthropic-ai/sdk`, `@vercel/functions`, `@vercel/schedules`, `maplibre-gl`, `three`, `qrcode`, `zod`, and `opusscript` and `mpg123-decoder` for the parked WhatsApp voice path). A lane that needs another package asks the Coordinator. Lane worktrees link `web/node_modules` to the main checkout's (`ln -s`).
 
 ## Routes
 
@@ -162,7 +162,7 @@ Checked before every paid call; recorded after it from the response's usage. At 
 
 ## UI pages (UI lane)
 
-`/` the live city map with a QR code that opens `/chat` on a phone; `/chat` the Saathi chat (phone-sized, inside a phone frame on a desktop); `/how` under the hood (the last turn's trace, the architecture); `/presenter` the founder's controls (one-tap reset of `demo`, WhatsApp room switch, QR); `/official` and `/memory` (phase 2); `/tour` (phase 3). Every page takes `?room=`. The chat keeps an anonymous user id in `localStorage` (`u-` + 10 chars). The look comes from `design/look.json`. The chat is our own design with a familiar chat feel: no WhatsApp name, logo or screen copy.
+`/` the six-chapter story (B8, below); `/map` the live city map with a QR code that opens `/chat` on a phone; `/chat` the Saathi chat (phone-sized, inside a phone frame on a desktop); `/how` under the hood (the last turn's trace, the architecture); `/presenter` the founder's controls (one-tap reset of `demo`, the QR; the WhatsApp room switch and outbox only with `?wa=1`, B10); `/official` and `/memory` (phase 2); `/ops`, `/crew`, `/explore` and `/privacy`. The old `/tour` page is gone (B8); the address still opens the story. Every page takes `?room=`. The chat keeps an anonymous user id in `localStorage` (`u-` + 10 chars). The look comes from `design/look.json`. The chat is our own design with a familiar chat feel: no WhatsApp name, logo or screen copy.
 
 ## City Ops (B7, on branch `ops`; docs/briefs/B7-city-ops-agents.md)
 
@@ -210,6 +210,7 @@ All validate `room` with `ROOM_RE`; writes on `city` need `x-reset-key` (as for 
 | `POST /api/ops/act` | `OpsActRequest` | `OpsActResponse` (the tap path, code only) |
 | `POST /api/crew/turn` | multipart, see `CrewTurnResponse` | `CrewTurnResponse` |
 | `GET /api/crew/photo?room=&key=` | `photo:task:...` | the image |
+| `GET /api/crew/auto` | | `{ auto_crew }`, the current value |
 | `POST /api/crew/auto` | `{ on }` | `{ auto_crew }` (writes `_config`, which is global, so the presenter's toggle reaches every room) |
 
 ### The chief agent (`POST /api/ops/turn`, `web/server/ops/`)
@@ -241,7 +242,7 @@ The app's ledgers and caps stay as they are; every chief and photo-check call go
 
 ## Story (B8, on branch `story`; docs/briefs/B8-story-site.md)
 
-One story website at `/` that follows **one example** (bins overflowing by the food stalls at Rajwada, at night) from landing in Indore to a city that learns. Types: the B8 blocks at the end of `web/shared/types.ts`; fixtures in `web/shared/storyFixtures.ts`; the client in `web/src/lib/api.ts` (`getIssue`, `getPoints`, `getForecast`, `decide`, and `TurnInput.photo`, `photoSample`, `placeId`). Builds next to what works: every DEMO.md line keeps passing (G2 and line 12 now on `/map`), WhatsApp is untouched, and the whole run works with WhatsApp off.
+One story website at `/` that follows **one example** (bins overflowing by the food stalls at Rajwada, at night) from landing in Indore to a city that learns. Types: the B8 blocks at the end of `web/shared/types.ts`; fixtures in `web/shared/storyFixtures.ts`; the client in `web/src/lib/api.ts` (`getIssue`, `getForecast`, `decide`, and `TurnInput.photo`, `photoSample`, `placeId`). Builds next to what works: every DEMO.md line keeps passing (G2 and line 12 now on `/map`), WhatsApp is untouched, and the whole run works with WhatsApp off.
 
 ### Routes and pages
 
