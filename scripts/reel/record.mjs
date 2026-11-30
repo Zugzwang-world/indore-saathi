@@ -3,7 +3,7 @@
 // the takes and their marks for make.mjs, which cuts and stitches them with ffmpeg.
 //
 //   Protected preview (the token comes from the Vercel CLI and is only ever sent to that preview's host, never printed):
-//     cd /Users/hrishikesh/code/indore-saathi && vercel env run -- node scripts/reel/record.mjs --url https://indore-saathi-git-story-hrizzup.vercel.app
+//     cd <the Vercel-linked checkout> && vercel env run -- node scripts/reel/record.mjs --url https://indore-saathi-git-story-hrizzup.vercel.app
 //   Production or a local `vercel dev`: node scripts/reel/record.mjs --url https://indore-saathi.vercel.app
 //   (scripts/reel/run.sh does both steps.)
 //
@@ -15,32 +15,38 @@
 //   C  chapter 6: the learning model, scrolled through slowly, so the reel ends on it.
 // Then a still of every chapter that has no take (for the montage), by `?chapter=N`.
 // Output: out/reel/<stamp>/ { takeA,takeB,takeC }/ frames + frames.json, marks.json, stills/. Prints the folder.
+//
+// B10 (REEL), `--cut portrait`: the same takes filmed from the phone layout (a 400x500 viewport, 4:5, at 2x, as a
+// touch phone), so a portrait player shows the phone's own chat and panels whole instead of cropping the 16:9 reel.
+// Take A is skipped (chapter 2 is the site's own 3D loop, already 4:5); while each chapter runs, the page is scrolled
+// to that chapter's live part (chapter 3's chat sheet opens over it on its own). `--mock` films on the fixtures
+// (`?mock=1`, no spend), for testing the recorder only.
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO = resolve(HERE, '..', '..');
-const PW = '/Users/hrishikesh/code/indore-saathi/.claude/skills/kit/scripts/pw.mjs';
-const { launch } = await import(existsSync(PW) ? PW : join(REPO, '.claude/skills/kit/scripts/pw.mjs'));
+import { join, resolve } from 'node:path';
+import { REPO, launch } from './paths.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = (arg('url', process.env.REEL_URL || '') || '').replace(/\/+$/, '');
 if (!BASE) { console.error('usage: node scripts/reel/record.mjs --url <site> [--room t-xxxxxx] [--out dir] [--size 1600x900]'); process.exit(2); }
 const HOST = new URL(BASE).host;
 const TOK = process.env.VERCEL_OIDC_TOKEN || '';
-const [W, H] = arg('size', '1600x900').split('x').map(Number);
+const PORTRAIT = arg('cut', 'landscape') === 'portrait';
+const MOCK = process.argv.includes('--mock');
+const [W, H] = arg('size', PORTRAIT ? '400x500' : '1600x900').split('x').map(Number);
+const DPR = PORTRAIT ? 2 : 1;
+/** Portrait: what each chapter's run scrolls to once it is under way (the part of the phone layout that moves). */
+const FOCUS = { 3: '#ch-3 .s-live', 4: '#ch-4 .s-live', 5: '#ch-5 .s-graphic' };
 const STAMP = new Date().toISOString().replace(/[-:]/g, '').slice(0, 13);
 const OUT = resolve(arg('out', join(REPO, 'out', 'reel', STAMP)));
 const rnd = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
 const ROOM = arg('room', `t-${rnd()}`);
-const SKIP = new Set((arg('skip', '') || '').split(',').filter(Boolean));
+const SKIP = new Set([...(arg('skip', '') || '').split(',').filter(Boolean), ...(PORTRAIT ? ['A'] : [])]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const now = () => Date.now() / 1000;
 mkdirSync(OUT, { recursive: true });
 
-const marks = { url: BASE, room: ROOM, size: [W, H], started: new Date().toISOString(), takes: {}, notes: [], errors: [] };
+const marks = { url: BASE, room: ROOM, cut: PORTRAIT ? 'portrait' : 'landscape', size: [W, H], dpr: DPR, mock: MOCK || undefined, started: new Date().toISOString(), takes: {}, notes: [], errors: [] };
 const note = (s) => { marks.notes.push(s); console.log('reel:', s); };
 const saveMarks = () => writeFileSync(join(OUT, 'marks.json'), JSON.stringify(marks, null, 1));
 
@@ -57,7 +63,7 @@ async function cast(page, dir) {
     writes.push(writeFile(join(dir, f), Buffer.from(data, 'base64')));
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
   });
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 84, maxWidth: W, maxHeight: H, everyNthFrame: 1 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 84, maxWidth: W * DPR, maxHeight: H * DPR, everyNthFrame: 1 });
   return async () => {
     await cdp.send('Page.stopScreencast').catch(() => {});
     await Promise.all(writes);
@@ -76,8 +82,9 @@ async function cropBox(page, sel) {
   return w > 100 && h > 100 ? { x, y, w, h } : null;
 }
 
-const browser = await launch({ args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
-const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, locale: 'en-IN' });
+// Portrait: the screencast sends frames at the viewport's CSS size unless the browser itself runs at 2x.
+const browser = await launch({ args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', ...(PORTRAIT ? [`--force-device-scale-factor=${DPR}`] : [])] });
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR, isMobile: PORTRAIT, hasTouch: PORTRAIT, locale: 'en-IN' });
 if (TOK) await ctx.route((u) => u.host === HOST, (route) => route.continue({ headers: { ...route.request().headers(), 'x-vercel-trusted-oidc-idp-token': TOK } }));
 // While filming: the "Doing it for you" bar is hidden (still read for the marks) and the pitch stays still.
 await ctx.addInitScript(() => {
@@ -87,7 +94,19 @@ await ctx.addInitScript(() => {
 });
 const page = await ctx.newPage();
 page.on('pageerror', (e) => marks.errors.push(String(e.message).slice(0, 200)));
-const url = (q = '') => `${BASE}/?room=${ROOM}${q}`;
+const url = (q = '') => `${BASE}/?room=${ROOM}${q}${MOCK ? '&mock=1' : ''}`;
+/** Portrait: bring a chapter's live part into view, just under the phone's top bar. */
+const toFocus = async (n, smooth = true) => {
+  if (!PORTRAIT || !FOCUS[n]) return false;
+  return page.evaluate(([sel, smooth]) => {
+    const el = document.querySelector(sel);
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    if (r.height < 20) return false;
+    window.scrollTo({ top: Math.max(0, r.top + scrollY - 64), behavior: smooth ? 'smooth' : 'auto' });
+    return true;
+  }, [FOCUS[n], smooth]).catch(() => false);
+};
 const stillsDir = join(OUT, 'stills');
 mkdirSync(stillsDir, { recursive: true });
 const still = async (n) => { await page.screenshot({ path: join(stillsDir, `ch${n}.jpg`), type: 'jpeg', quality: 86 }).catch(() => {}); };
@@ -130,6 +149,7 @@ try {
     await page.getByRole('button', { name: 'Do it all for me' }).first().click();
     let started = false;
     let prev = '';
+    const chAt = {}, focused = new Set();
     for (let i = 0; i < 900; i++) {
       const s = await page.evaluate(() => ({
         running: document.querySelector('.s-auto b')?.textContent?.trim() || '',
@@ -141,6 +161,8 @@ try {
       const t = now();
       const ch = Number((s.running.match(/^(\d)\./) || [])[1]) || 0;
       if (ch) started = true;
+      if (ch && !chAt[ch]) chAt[ch] = t;
+      if (ch && !focused.has(ch) && t - chAt[ch] > 2.4) { focused.add(ch); if (await toFocus(ch)) note(`portrait: chapter ${ch} scrolled to its live part`); }
       const key = `${ch}|${s.done.join(',')}|${s.errors.join('/')}`;
       if (key !== prev) { seen.push({ t, ch, done: s.done, errors: s.errors, y: s.y }); prev = key; console.log(`reel: ${(t - t0).toFixed(1)} s running ${ch || '-'} done [${s.done}] ${s.errors.join(' / ')}`); }
       if (started && !ch) break;
@@ -164,6 +186,7 @@ try {
     const t0 = now();
     await page.locator(`#ch-${n} .s-do-btn`).first().click({ timeout: 5000 }).catch(() => note(`chapter ${n}: no Do it for me button`));
     let ran = false;
+    setTimeout(() => void toFocus(n), 2400);
     for (let i = 0; i < 360; i++) {
       // Busy while its label says it is working ("Doing it for you…", "Watching…").
       const label = await page.locator(`#ch-${n} .s-do-btn`).first().innerText().catch(() => '');
@@ -171,7 +194,7 @@ try {
       if (busy) ran = true; else if (ran || i > 12) break;
       await sleep(250);
     }
-    await page.evaluate((k) => document.getElementById(`ch-${k}`)?.scrollIntoView({ block: 'start' }), n);
+    if (!(await toFocus(n))) await page.evaluate((k) => document.getElementById(`ch-${k}`)?.scrollIntoView({ block: 'start' }), n);
     await sleep(1500);
     const frames = await stop();
     marks.takes[`B${n}`] = { chapter: n, t0, t1: now(), frames, ran };
@@ -188,7 +211,7 @@ try {
     await sleep(1200);
     // Down to the learning model's day 1 against day 90 (the last block that says "day 90"), never into "Under the
     // hood"; without one, a little over a screen.
-    const dist = await page.evaluate((vh) => {
+    let dist = await page.evaluate((vh) => {
       const ch = document.getElementById('ch-6');
       if (!ch) return 0;
       const top = ch.getBoundingClientRect().top + scrollY;
@@ -206,6 +229,8 @@ try {
       }
       return Math.max(0, Math.min(span, cap, best ?? vh * 1.2));
     }, H);
+    // Portrait: the phone's chapter 6 is long; the take ends on the forecast that your issue changed, about two screens in.
+    if (PORTRAIT) dist = Math.min(dist, H * 2.2);
     const steps = 150;
     for (let i = 1; i <= steps; i++) {
       const e = i / steps;
@@ -237,6 +262,8 @@ try {
     await waitSetup();
     await sleep(n === 2 ? 9000 : 4000);
     await page.evaluate((k) => document.getElementById(`ch-${k}`)?.scrollIntoView({ block: 'start' }), n);
+    await sleep(600);
+    await toFocus(n, false);
     await sleep(1200);
     await still(n);
   }

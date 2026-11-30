@@ -3,19 +3,21 @@
 // writes the site's files: web/public/reel/ { reel.mp4 (one H.264 file, -preset veryfast, under 8 MB), poster.jpg,
 // stills/ch2..6.jpg (the montage's), hook-voice.mp3, reel-voice.mp3, reel.json (the manifest the page reads) }.
 //
-//   node scripts/reel/make.mjs [--take out/reel/<stamp>] [--url <site, for the 3D loop fallback>] [--no-voice] [--no-video] [--keep] [--pub dir]
+//   node scripts/reel/make.mjs [--take out/reel/<stamp>] [--portrait <take>] [--url <site, for the 3D loop fallback>] [--no-voice] [--no-video] [--keep] [--pub dir]
+//
+// B10 (REEL): with a portrait take (record.mjs --cut portrait; by default <take>/portrait), it also writes the portrait
+// cut, reel-portrait.mp4 and poster-portrait.jpg (720x900, 4:5, filmed from the phone layout) and stills/portrait/,
+// on the landscape cut's own timeline (each chapter held or trimmed to the same length), so one manifest, one set of
+// captions and one voice serve both. Each file is kept to about 5 MB at most.
 //
 // --no-video writes the stills, the voices and a manifest without a video, so the page plays the montage (the fallback).
-// Voices: KIT_ELEVENLABS_CAP_USD=5.77 (the B9 cap) unless already set; each line is a few hundred characters at most.
+// Voices: KIT_ELEVENLABS_CAP_USD=3 (the shared TTS ledger's cap, B10) unless already set; each line is a few hundred characters at most.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, resolve } from 'node:path';
+import { MAIN, REPO } from './paths.mjs';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO = resolve(HERE, '..', '..');
-const MAIN = '/Users/hrishikesh/code/indore-saathi';
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const flag = (k) => process.argv.includes(`--${k}`);
 const OUTS = [join(REPO, 'out', 'reel'), join(MAIN, 'out', 'reel')].filter(existsSync);
@@ -26,16 +28,19 @@ const PUB = resolve(arg('pub', join(REPO, 'web', 'public', 'reel')));
 const WORK = join(TAKE, 'work');
 const VOICE_CACHE = join(MAIN, 'out', 'reel', 'voice');
 const FPS = 30, OW = 1280, OH = 720, X = 0.5; // output size, crossfade seconds
+const PW_ = 720, PH_ = 900; // the portrait cut's size (4:5, the phone frame's shape)
 const BG = '0x17112A';
 const SEG = { 2: 8, 3: 8, 4: 8, 5: 8, 6: 10 };
 const NAMES = { 2: 'Explore', 3: 'Report', 4: 'Together', 5: 'The city acts', 6: 'The city learns' };
-const MAX_MB = 7.6;
+const MAX_MB = 5;
 
 if (!TAKE || !existsSync(join(TAKE, 'marks.json'))) { console.error(`make: no take with marks.json (${TAKE || 'none'}); run record.mjs first`); process.exit(2); }
 mkdirSync(WORK, { recursive: true });
 mkdirSync(join(PUB, 'stills'), { recursive: true });
 mkdirSync(VOICE_CACHE, { recursive: true });
 const marks = JSON.parse(readFileSync(join(TAKE, 'marks.json'), 'utf8'));
+const PTAKE = resolve(arg('portrait', join(TAKE, 'portrait')));
+const pmarks = existsSync(join(PTAKE, 'marks.json')) ? JSON.parse(readFileSync(join(PTAKE, 'marks.json'), 'utf8')) : null;
 const BASE = (arg('url', marks.url || '') || '').replace(/\/+$/, '');
 const log = (s) => console.log('make:', s);
 const ff = (args) => { const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { encoding: 'utf8' }); if (r.status !== 0) throw new Error(`ffmpeg failed: ${(r.stderr || '').slice(-600)}`); };
@@ -43,7 +48,8 @@ const probeDur = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_en
 const mb = (f) => (statSync(f).size / 1048576).toFixed(2);
 
 // ---- 1. The segments: which take, which window, which crop ----
-const frames = (take) => { const f = join(TAKE, take, 'frames.json'); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : []; };
+const frames = (dir, take) => { const f = join(dir, take, 'frames.json'); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : []; };
+function pickSegs(marks, minLen = 3) {
 const segs = [];
 const A = marks.takes?.A, B = marks.takes?.B, C = marks.takes?.C;
 if (A?.frames && A.canvasAt) segs.push({ chapter: 2, take: 'takeA', t0: A.canvasAt + 0.4, t1: Math.min(A.t1, A.canvasAt + 0.4 + SEG[2]), region: A.region });
@@ -57,7 +63,7 @@ if (B?.frames && B.seen?.length) {
     const tEnd = after ? after.t : B.t1;
     const t1 = tEnd;
     const t0 = Math.max(tStart + 0.9, t1 - SEG[n]);
-    if (t1 - t0 < 3) { log(`chapter ${n}: only ${(t1 - t0).toFixed(1)} s, skipped`); continue; }
+    if (t1 - t0 < minLen) { log(`chapter ${n}: only ${(t1 - t0).toFixed(1)} s, skipped`); continue; }
     segs.push({ chapter: n, take: 'takeB', t0, t1 });
   }
 }
@@ -69,12 +75,17 @@ for (const n of [3, 4, 5]) {
 }
 segs.sort((a, b) => a.chapter - b.chapter);
 if (C?.frames) segs.push({ chapter: 6, take: 'takeC', t0: C.t0 + 0.4, t1: Math.min(C.t1 - 0.2, C.t0 + 0.4 + SEG[6] + 1.5) });
+return segs;
+}
+const segs = pickSegs(marks);
 log(`segments: ${segs.map((s) => `${s.chapter}${s.loop ? ' (loop)' : ` ${(s.t1 - s.t0).toFixed(1)} s`}`).join(', ')}`);
 
 // ---- 2. Each segment to a 1280x720, 30 fps clip ----
-const fit = `scale=${OW}:${OH}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${OW}:${OH}:(ow-iw)/2:(oh-ih)/2:color=${BG},setsar=1,fps=${FPS},format=yuv420p`;
-function clipFromFrames(s, out) {
-  const fr = frames(s.take);
+const fitTo = (w, h) => `scale=${w}:${h}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2:color=${BG},setsar=1,fps=${FPS},format=yuv420p`;
+const fit = fitTo(OW, OH);
+const fitP = fitTo(PW_, PH_);
+function clipFromFrames(s, out, dir = TAKE, vf = fit, hold = 0) {
+  const fr = frames(dir, s.take);
   if (!fr.length) throw new Error(`${s.take} has no frames`);
   let first = 0;
   for (let i = 0; i < fr.length; i++) if (fr[i].ts <= s.t0) first = i;
@@ -84,13 +95,16 @@ function clipFromFrames(s, out) {
     const start = Math.max(f.ts, s.t0);
     const end = i + 1 < pick.length ? pick[i + 1].ts : s.t1;
     const d = Math.max(0.001, end - start);
-    lines.push(`file '${join(TAKE, s.take, f.f)}'`, `duration ${d.toFixed(4)}`);
+    lines.push(`file '${join(dir, s.take, f.f)}'`, `duration ${d.toFixed(4)}`);
   });
-  lines.push(`file '${join(TAKE, s.take, pick[pick.length - 1].f)}'`);
-  const list = join(WORK, `seg${s.chapter}.txt`);
+  lines.push(`file '${join(dir, s.take, pick[pick.length - 1].f)}'`);
+  const list = join(WORK, `seg${s.chapter}${dir === TAKE ? '' : 'p'}.txt`);
   writeFileSync(list, lines.join('\n') + '\n');
   const crop = s.region ? `crop=${s.region.w}:${s.region.h}:${s.region.x}:${s.region.y},` : '';
-  ff(['-f', 'concat', '-safe', '0', '-i', list, '-vf', `${crop}${fit}`, '-t', (s.t1 - s.t0).toFixed(3), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15', '-an', out]);
+  // hold: the clip's exact length (the portrait cut follows the landscape timeline): the last frame is held, or cut.
+  const dur = hold || s.t1 - s.t0;
+  const pad = hold ? `,tpad=stop_mode=clone:stop_duration=${hold.toFixed(3)}` : '';
+  ff(['-f', 'concat', '-safe', '0', '-i', list, '-vf', `${crop}${vf}${pad}`, '-t', dur.toFixed(3), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15', '-an', out]);
 }
 /** Mean luma of a clip (0 to 255): a blank or failed 3D capture is near black or one flat colour. */
 function lumaStats(f) {
@@ -100,7 +114,7 @@ function lumaStats(f) {
   const avg = (a) => (a.length ? a.reduce((x, v) => x + v, 0) / a.length : 0);
   return { yavg: avg(y), ydif: avg(d) };
 }
-async function loopClip(out) {
+async function loopClip(out, vf = fit, dur = SEG[2]) {
   // The site's own 3D loop (the SCENE lane re-records it from the desktop scene): the deployed one, else the repo's.
   const dl = join(WORK, 'story-loop.mp4');
   if (BASE) {
@@ -112,7 +126,7 @@ async function loopClip(out) {
     } catch { /* the repo's copy below */ }
   }
   const src = existsSync(dl) ? dl : join(REPO, 'web', 'public', '3d', 'story-loop.mp4');
-  ff(['-i', src, '-t', String(SEG[2]), '-vf', fit, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15', '-an', out]);
+  ff(['-i', src, '-t', String(dur), '-vf', `${vf},tpad=stop_mode=clone:stop_duration=${dur}`, '-t', String(dur), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15', '-an', out]);
   log(`chapter 2 from the site's 3D loop (${src === dl ? 'deployed' : 'repo'} copy)`);
 }
 
@@ -169,7 +183,7 @@ function say(text) {
   writeFileSync(txt, text);
   const args = ['run', join(REPO, 'scripts', 'tts.py'), 'say', '--file', txt, '--out', out, '--model', MODEL, '--note', 'B9 reel narration'];
   if (VOICE) args.push('--voice', VOICE);
-  const r = spawnSync('uv', args, { encoding: 'utf8', cwd: REPO, env: { ...process.env, KIT_ELEVENLABS_CAP_USD: process.env.KIT_ELEVENLABS_CAP_USD || '5.77', KIT_REPO: MAIN } });
+  const r = spawnSync('uv', args, { encoding: 'utf8', cwd: REPO, env: { ...process.env, KIT_ELEVENLABS_CAP_USD: process.env.KIT_ELEVENLABS_CAP_USD || '3', KIT_REPO: MAIN } });
   if (r.status !== 0 || !existsSync(out)) { log(`voice refused or failed for "${text.slice(0, 40)}…": ${(r.stderr || r.stdout || '').trim().slice(-200)}`); return null; }
   log((r.stdout || '').trim().split('\n').pop());
   return out;
@@ -203,47 +217,80 @@ if (!flag('no-voice')) {
   if (track(reelLines, TOTAL, join(WORK, 'reel-voice.mp3'))) { copyFileSync(join(WORK, 'reel-voice.mp3'), join(PUB, 'reel-voice.mp3')); reelVoice = '/reel/reel-voice.mp3'; }
 }
 
-// ---- 5. The reel: crossfaded, encoded once, under the size cap ----
-let videoOut = null;
-if (!flag('no-video')) {
-  const ins = clips.flatMap((c) => ['-i', c.file]);
-  let fl = [], last = '0:v', acc = clips[0].dur;
-  for (let i = 1; i < clips.length; i++) {
+// ---- 5. The reel: crossfaded, encoded once, under the size cap; then the portrait cut on the same timeline ----
+/** Crossfade the clips, add the reel's voice, encode under MAX_MB; write the poster. */
+function encode(list, name, poster) {
+  const ins = list.flatMap((c) => ['-i', c.file]);
+  let fl = [], last = '0:v', acc = list[0].dur;
+  for (let i = 1; i < list.length; i++) {
     const tag = `v${i}`;
     fl.push(`[${last}][${i}:v]xfade=transition=fade:duration=${X}:offset=${(acc - X).toFixed(3)}[${tag}]`);
     last = tag;
-    acc = acc + clips[i].dur - X;
+    acc = acc + list[i].dur - X;
   }
   fl.push(`[${last}]fade=t=in:st=0:d=0.35:color=${BG},fade=t=out:st=${(TOTAL - 0.5).toFixed(3)}:d=0.5:color=${BG},format=yuv420p[vout]`);
-  const joined = join(WORK, 'joined.mp4');
+  const joined = join(WORK, `joined-${name}`);
   ff([...ins, '-filter_complex', fl.join(';'), '-map', '[vout]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-an', joined]);
-  const final = join(PUB, 'reel.mp4');
+  const final = join(PUB, name);
   const audio = reelVoice ? ['-i', join(WORK, 'reel-voice.mp3'), '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '64k', '-ac', '1'] : ['-map', '0:v'];
-  for (const [crf, rate] of [[21, 2600], [24, 1800], [27, 1300], [30, 900]]) {
+  for (const [crf, rate] of [[21, 2600], [24, 1800], [27, 1300], [30, 900], [33, 700]]) {
     ff(['-i', joined, ...audio, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(crf), '-maxrate', `${rate}k`, '-bufsize', `${rate * 2}k`,
       '-profile:v', 'high', '-level', '4.0', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-t', TOTAL.toFixed(3), final]);
-    log(`reel.mp4 at crf ${crf}: ${mb(final)} MB, ${probeDur(final).toFixed(1)} s`);
+    log(`${name} at crf ${crf}: ${mb(final)} MB, ${probeDur(final).toFixed(1)} s`);
     if (statSync(final).size / 1048576 <= MAX_MB) break;
   }
-  ff(['-ss', '2.5', '-i', final, '-frames:v', '1', '-q:v', '4', join(PUB, 'poster.jpg')]); // the palace, past the first crossfade
-  videoOut = '/reel/reel.mp4';
-} else if (existsSync(join(PUB, 'reel.mp4'))) {
-  rmSync(join(PUB, 'reel.mp4'));
-  log('--no-video: removed web/public/reel/reel.mp4, so the page plays the montage');
+  ff(['-ss', '2.5', '-i', final, '-frames:v', '1', '-q:v', '4', join(PUB, poster)]); // the palace, past the first crossfade
+  return `/reel/${name}`;
 }
 
-// ---- 6. The montage's stills (the recorder's screenshots, else a frame from the clip) ----
-const stills = {};
+// The portrait clips: each landscape clip's chapter from the portrait take, held or cut to the same length (so the
+// timeline, the captions and the voice are the landscape cut's); chapter 2 is the site's own 3D loop (4:5 already).
+// A chapter the portrait take lacks shows the landscape clip whole, on the dusk backdrop.
+const pclips = [];
+if (pmarks) {
+  const psegs = pickSegs(pmarks, 1.5);
+  log(`portrait segments: ${psegs.map((s) => `${s.chapter}${s.loop ? ' (loop)' : ` ${(s.t1 - s.t0).toFixed(1)} s`}`).join(', ')}`);
+  for (const c of clips) {
+    const out = join(WORK, `seg${c.chapter}p.mp4`);
+    const ps = psegs.find((x) => x.chapter === c.chapter);
+    try {
+      if (c.chapter === 2) await loopClip(out, fitP, c.dur);
+      else if (ps && !ps.loop) clipFromFrames(ps, out, PTAKE, fitP, c.dur);
+      else { ff(['-i', c.file, '-vf', fitP, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15', '-an', out]); log(`portrait chapter ${c.chapter}: the landscape clip, contained`); }
+      pclips.push({ chapter: c.chapter, file: out, dur: probeDur(out) });
+    } catch (e) { log(`portrait chapter ${c.chapter} failed: ${String(e.message).slice(0, 300)}`); }
+  }
+  if (pclips.length !== clips.length) { log('portrait cut incomplete: not written (a portrait player shows the landscape cut whole)'); pclips.length = 0; }
+}
+
+let videoOut = null, portraitOut = null;
+if (!flag('no-video')) {
+  videoOut = encode(clips, 'reel.mp4', 'poster.jpg');
+  if (pclips.length) portraitOut = encode(pclips, 'reel-portrait.mp4', 'poster-portrait.jpg');
+  else for (const f of ['reel-portrait.mp4', 'poster-portrait.jpg']) if (existsSync(join(PUB, f))) rmSync(join(PUB, f));
+} else {
+  for (const f of ['reel.mp4', 'reel-portrait.mp4']) if (existsSync(join(PUB, f))) rmSync(join(PUB, f));
+  log('--no-video: removed the reel videos, so the page plays the montage');
+}
+
+// ---- 6. The montage's stills (the recorder's screenshots, else a frame from the clip), landscape and portrait ----
+const stills = {}, pstills = {};
+mkdirSync(join(PUB, 'stills', 'portrait'), { recursive: true });
 for (const n of [2, 3, 4, 5, 6]) {
-  const src = join(TAKE, 'stills', `ch${n}.jpg`);
-  const out = join(PUB, 'stills', `ch${n}.jpg`);
-  const clip = clips.find((c) => c.chapter === n);
-  try {
-    if (existsSync(src)) ff(['-i', src, '-vf', fit.replace(`,fps=${FPS}`, ''), '-frames:v', '1', '-q:v', '5', out]);
-    else if (clip) ff(['-ss', (clip.dur * 0.7).toFixed(2), '-i', clip.file, '-frames:v', '1', '-q:v', '5', out]);
-    else continue;
-    stills[n] = `/reel/stills/ch${n}.jpg`;
-  } catch (e) { log(`still ${n}: ${String(e.message).slice(0, 160)}`); }
+  for (const [dir, list, vf, out, url, into] of [
+    [TAKE, clips, fit, join(PUB, 'stills', `ch${n}.jpg`), `/reel/stills/ch${n}.jpg`, stills],
+    [PTAKE, pclips, fitP, join(PUB, 'stills', 'portrait', `ch${n}.jpg`), `/reel/stills/portrait/ch${n}.jpg`, pstills],
+  ]) {
+    if (into === pstills && !pmarks) continue;
+    const src = join(dir, 'stills', `ch${n}.jpg`);
+    const clip = list.find((c) => c.chapter === n);
+    try {
+      if (existsSync(src) && !(into === pstills && n === 2)) ff(['-i', src, '-vf', vf.replace(`,fps=${FPS}`, ''), '-frames:v', '1', '-q:v', '5', out]);
+      else if (clip) ff(['-ss', (clip.dur * 0.7).toFixed(2), '-i', clip.file, '-frames:v', '1', '-q:v', '5', out]);
+      else continue;
+      into[n] = url;
+    } catch (e) { log(`still ${n}: ${String(e.message).slice(0, 160)}`); }
+  }
 }
 
 // ---- 7. The manifest the page reads ----
@@ -257,16 +304,18 @@ const manifest = {
   commit,
   video: videoOut ?? undefined,
   poster: videoOut ? '/reel/poster.jpg' : undefined,
+  // B10: the portrait cut (the phone layout, 4:5, the same timeline): a portrait player plays it.
+  portrait: portraitOut ? { video: portraitOut, poster: '/reel/poster-portrait.jpg', room: pmarks?.room } : undefined,
   duration: Number(TOTAL.toFixed(3)),
   voice: hookVoice || reelVoice ? { hook: hookVoice ?? undefined, reel: reelVoice ?? undefined } : undefined,
   hook_captions: hookCaps,
   segments: clips.map((c, i) => ({
     chapter: c.chapter, name: NAMES[c.chapter], start: Number(timeline[i].start.toFixed(3)), end: Number(timeline[i].end.toFixed(3)),
-    caption: reelCaps[i], still: stills[c.chapter], loop: c.loop ? true : undefined,
+    caption: reelCaps[i], still: stills[c.chapter], still_portrait: pstills[c.chapter], loop: c.loop ? true : undefined,
     // Across the frame (0 to 1), the part a portrait frame (a phone) keeps when it crops: the chapter's live panel.
     focus: c.chapter === 2 ? 0.5 : (marks.focus?.[c.chapter] ?? 0.5),
   })),
 };
 writeFileSync(join(PUB, 'reel.json'), JSON.stringify(manifest, null, 1) + '\n');
-log(`wrote ${join(PUB, 'reel.json').replace(REPO + '/', '')}: ${manifest.segments.length} segments, ${TOTAL.toFixed(1)} s, video ${videoOut ? `${mb(join(PUB, 'reel.mp4'))} MB` : 'none (montage)'}, voice ${manifest.voice ? 'yes' : 'no'}`);
-if (!flag('keep')) { rmSync(WORK, { recursive: true, force: true }); for (const t of readdirSync(TAKE).filter((x) => /^take/.test(x))) rmSync(join(TAKE, t), { recursive: true, force: true }); log(`removed the frames under ${TAKE} (pass --keep to keep them)`); }
+log(`wrote ${join(PUB, 'reel.json').replace(REPO + '/', '')}: ${manifest.segments.length} segments, ${TOTAL.toFixed(1)} s, video ${videoOut ? `${mb(join(PUB, 'reel.mp4'))} MB` : 'none (montage)'}, portrait ${portraitOut ? `${mb(join(PUB, 'reel-portrait.mp4'))} MB` : 'none'}, voice ${manifest.voice ? 'yes' : 'no'}`);
+if (!flag('keep')) { rmSync(WORK, { recursive: true, force: true }); for (const d of [TAKE, ...(pmarks ? [PTAKE] : [])]) for (const t of readdirSync(d).filter((x) => /^take/.test(x))) rmSync(join(d, t), { recursive: true, force: true }); log(`removed the frames under ${TAKE} (pass --keep to keep them)`); }
