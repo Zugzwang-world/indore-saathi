@@ -1,12 +1,12 @@
 {
  "version": 1,
- "made_at": "2026-11-29T19:52:32.293Z",
- "source": "indore-saathi-git-b9-landing-hrizzup.vercel.app",
- "room": "t-7ipteo",
- "commit": "0fc9bec",
+ "made_at": "2026-11-30T06:56:39.680Z",
+ "source": "indore-saathi-git-story-hrizzup.vercel.app",
+ "room": "t-r3inhp",
+ "commit": "a23a08f",
  "video": "/reel/reel.mp4",
  "poster": "/reel/poster.jpg",
- "duration": 41.133,
+ "duration": 41.067,
  "voice": {
   "hook": "/reel/hook-voice.mp3",
   "reel": "/reel/reel-voice.mp3"
@@ -33,7 +33,7 @@
    "end": 15.25,
    "caption": "Speak, snap, and it is on the live map.",
    "still": "/reel/stills/ch3.jpg",
-   "focus": 0.712
+   "focus": 0.643
   },
   {
    "chapter": 4,
@@ -42,7 +42,7 @@
    "end": 22.75,
    "caption": "One report finds the right agents.",
    "still": "/reel/stills/ch4.jpg",
-   "focus": 0.712
+   "focus": 0.643
   },
   {
    "chapter": 5,
@@ -57,10 +57,10 @@
    "chapter": 6,
    "name": "The city learns",
    "start": 30.25,
-   "end": 41.133,
+   "end": 41.067,
    "caption": "The city learns. A real model, trained on simulated data.",
    "still": "/reel/stills/ch6.jpg",
-   "focus": 0.712
+   "focus": 0.5
   }
  ]
 }
