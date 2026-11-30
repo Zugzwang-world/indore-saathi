@@ -12,8 +12,8 @@
 //       (a protected preview: run from the folder linked to the Vercel project; the OIDC token is sent only to that
 //        preview's own host and never printed)
 //
-// The browser comes from the kit's launcher (.claude/skills/kit/scripts/pw.mjs, the one scripts/reel/ uses; set
-// KIT_PW to point elsewhere), else from a `playwright` or `playwright-core` package installed where node can find it.
+// The browser comes from the kit's launcher, found the way scripts/reel/ finds it (scripts/reel/paths.mjs; set KIT_PW
+// to point elsewhere), else from a `playwright` or `playwright-core` package installed where node can find it.
 import { existsSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -55,8 +55,13 @@ const routes = ONLY ? ROUTES.filter((r) => ONLY.split(',').includes(r.path)) : R
 const BANNED = [/whats\s*app/i, /\bcoins?\b/i, /reward points?/i];
 
 async function launcher() {
-  const kit = process.env.KIT_PW || join(REPO, '.claude', 'skills', 'kit', 'scripts', 'pw.mjs');
-  if (existsSync(kit)) return (await import(pathToFileURL(kit).href)).launch;
+  // KIT_PW first; then the reel scripts' own lookup (scripts/reel/paths.mjs: the kit's launcher in this checkout, else
+  // in the main checkout); then a `playwright` or `playwright-core` package, for anyone without the builder's kit.
+  if (process.env.KIT_PW) return (await import(pathToFileURL(process.env.KIT_PW).href)).launch;
+  const rel = join('.claude', 'skills', 'kit', 'scripts', 'pw.mjs');
+  if (existsSync(join(REPO, rel)) || (await import('../reel/paths.mjs').then((m) => existsSync(join(m.MAIN, rel))).catch(() => false))) {
+    return (await import('../reel/paths.mjs')).launch;
+  }
   const req = createRequire(join(REPO, 'web', 'package.json'));
   for (const name of ['playwright', 'playwright-core']) {
     try {
