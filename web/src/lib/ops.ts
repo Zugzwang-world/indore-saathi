@@ -5,6 +5,7 @@ import type {
   ActivityDetail, ActivityVerb, ActorId, AgentConfig, AgentId, AgentsFile, CrewTurnResponse, FlowId, Lang, OpsActRequest,
   OpsActResponse, OpsEvent, OpsMessage, OpsStateResponse, Proposal, Task, TraceStep,
 } from '../../shared/types'
+import { OPS_FILLER_ID } from '../../shared/types'
 import { fixtureOpsState } from '../../shared/opsFixtures'
 import agentsJson from '../../content/agents.json'
 import { FLOW_BY_ID } from '../../server/ops/flowFixtures'
@@ -154,7 +155,22 @@ export function opsTurn(i: OpsTurnInput, onEvent: (e: OpsEvent, source: Source) 
   if (i.audio) fd.set('audio', i.audio, i.audioName ?? 'voice.webm')
   if (i.lang) fd.set('lang', i.lang)
   if (i.voice) fd.set('voice', '1')
-  return streamOps('/api/ops/turn', { method: 'POST', body: fd }, onEvent, () => {
+  // B10: the chief's reply can come as two clips (the first sentence, then `<id>#2`, the rest). Callers play each audio
+  // event at once (the story stops anything playing first), so the second is handed on only when the first has about
+  // finished: its length is read from the MP3's size (64 kbps, web/content/voice.json).
+  let firstEnds = 0
+  const relay = (e: OpsEvent, source: Source) => {
+    if (e.type === 'audio' && e.message_id.endsWith('#2')) {
+      setTimeout(() => onEvent(e, source), Math.max(0, firstEnds - Date.now()))
+      return
+    }
+    if (e.type === 'audio' && e.message_id !== OPS_FILLER_ID && e.audio_url.startsWith('data:')) {
+      const bytes = ((e.audio_url.length - e.audio_url.indexOf(',') - 1) * 3) / 4
+      firstEnds = Date.now() + (bytes * 8) / 64 + 350
+    }
+    onEvent(e, source)
+  }
+  return streamOps('/api/ops/turn', { method: 'POST', body: fd }, relay, () => {
     const s = simState(i.room)
     const said = i.text ?? '(voice note)'
     const events: OpsEvent[] = [{ type: 'message', message: simMsg({ channel: 'group', from: 'official', type: i.audio ? 'voice' : 'text', text: said }) }]

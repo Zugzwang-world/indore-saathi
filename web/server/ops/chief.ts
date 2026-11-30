@@ -27,7 +27,7 @@ import { isVerifiedReportProposal } from './sanitation.js'
 import { approve, dispatch, edit, taskForPin, type ActOut } from './tasks.js'
 import { computeForecast } from '../model/forecast.js'
 import { FOCI, forecastSummary, forecastView } from '../model/tool.js'
-import { chiefFiller, speakLine } from './voice.js'
+import { chiefFiller, speakLine, spokenParts } from './voice.js'
 
 export interface ChiefInput {
   room: string
@@ -507,17 +507,23 @@ export async function runChief(i: ChiefInput, emit: (e: OpsEvent) => void): Prom
 
     // ---- post: the chief's reply, then the agents' lines; then the tasks; the auto crew; the voice ----
     const reply = opsMessage({ channel: 'group', from: 'chief', type: 'text', text: answer, lang: guessLang(answer) })
-    const voiceP = i.voice ? speakLine(answer, ledger) : null
+    // B10: the first sentence is voiced on its own, beside the rest, so the chief's first word comes sooner; the rest
+    // follows as a second clip (message_id `<reply id>#2`, which the client plays after the first; lib/ops.ts).
+    const parts = i.voice ? spokenParts(answer) : []
+    const voiceP = parts.map((p) => speakLine(p, ledger))
     await postMessages(room, [reply, ...deferred])
     emit({ type: 'message', message: reply })
     for (const m of deferred) emit({ type: 'message', message: m })
     const [tasks, proposals] = await Promise.all([listTasks(room), listProposals(room)])
     emit({ type: 'tasks', tasks, proposals })
     if (dispatched.length) waitUntil(runAutoCrew(room, dispatched).catch((e) => console.error(`[chief] auto crew: ${errText(e)}`)))
-    if (voiceP) {
-      const v = await voiceP
+    let firstOk = false
+    for (const [k, p] of voiceP.entries()) {
+      const v = await p
       step(v.step)
-      if (v.audio_url) emit({ type: 'audio', message_id: reply.id, audio_url: v.audio_url, ms: since() })
+      if (!v.audio_url) continue
+      emit({ type: 'audio', message_id: k > 0 && firstOk ? `${reply.id}#2` : reply.id, audio_url: v.audio_url, ms: since() })
+      if (k === 0) firstOk = true
     }
   } catch (e) {
     console.error(`[chief] ${errText(e)}`)

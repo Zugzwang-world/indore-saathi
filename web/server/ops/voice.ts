@@ -32,6 +32,14 @@ export function chiefFiller(lang: Lang | undefined, ledger: SpendLedger): string
   return FILLER[lang ?? 'en'] ?? FILLER.en
 }
 
+/** B10: the chief's reply as one or two clips to voice: the first sentence alone (so its voice is ready sooner), then the
+ *  rest, when both are long enough to be worth two calls; else the whole reply. */
+export function spokenParts(text: string): string[] {
+  const t = spoken(text)
+  const m = /^(.{25,}?[.?!।])\s+(\S.*)$/su.exec(t)
+  return m && m[2].trim().length >= 20 ? [m[1].trim(), m[2].trim()] : [t]
+}
+
 export async function speakLine(text: string, ledger: SpendLedger): Promise<{ audio_url?: string; step: TraceStep }> {
   const model = VOICE.model_live || 'eleven_v4_turbo'
   const voiceId = VOICE.voice_id || (process.env.SAATHI_VOICE_ID ?? '').trim()
