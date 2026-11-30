@@ -146,7 +146,8 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
       return () => clearTimeout(tm)
     }
     v.pause()
-  }, [inReel, playing, mode, videoOn, gen])
+    // B10 (the reel's review): cut.video too, so a frame that changes shape mid-reel (a phone rotated) plays its new cut.
+  }, [inReel, playing, mode, videoOn, gen, cut.video])
 
   // At the end: the end card, then from the top again (while it is still on screen).
   useEffect(() => {
