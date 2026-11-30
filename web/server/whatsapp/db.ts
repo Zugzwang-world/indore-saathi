@@ -1,8 +1,8 @@
 // Room `_wa` (contract/README.md, Storage): `<user>` { phone, last_inbound_at }, `seen:<message id>` dedupe marks,
 // `outbox:<id>` recorded outbound calls. Reads and plain writes go through sharedState.ts; the two calls it has no
 // helper for (insert-if-absent for the dedupe mark, a limited newest-first listing) are made here the same way.
-import type { WaOutboxEntry } from '../../shared/types.js'
-import { getState, setState } from '../sharedState.js'
+import type { WaDelivery, WaOutboxEntry } from '../../shared/types.js'
+import { casModify, getState, setState } from '../sharedState.js'
 
 export const WA_ROOM = '_wa'
 const TABLE = 'shared_state'
@@ -48,7 +48,39 @@ export async function saveUser(user: string, u: WaUser): Promise<void> {
 
 /** One outbox row: the contract's entry plus the request body as it would go to Meta (the number replaced by the
  *  user id, so the public outbox never shows a phone number). */
-export type OutboxRow = WaOutboxEntry & { body?: unknown }
+export type OutboxRow = WaOutboxEntry & WaDelivery & { body?: unknown }
+
+const RANK: Record<string, number> = { sent: 1, delivered: 2, read: 3, failed: 4 }
+
+/** B10: a status webhook for one of our messages: find its outbox entry by wamid and record the delivery (never moving
+ *  back: sent < delivered < read; failed wins and sets ok false with "<code> <title>"). Returns the entry's id, or null
+ *  when no entry has that wamid (a message sent before B10, or by another tool). */
+export async function markDelivery(wamid: string, s: { status: string; at: string; error_code?: number | string; error_title?: string }): Promise<string | null> {
+  const status = s.status as NonNullable<WaDelivery['status']>
+  if (!RANK[status]) return null
+  const { url, headers } = cfg()
+  const q = encodeURIComponent
+  const r = await fetch(
+    `${url}/rest/v1/${TABLE}?room=eq.${q(WA_ROOM)}&key=like.${q('outbox:*')}&value->>wamid=eq.${q(wamid)}&select=key,value,updated_at&limit=1`,
+    { headers },
+  )
+  if (!r.ok) throw new Error(`markDelivery ${r.status}: ${(await r.text()).slice(0, 160)}`)
+  const row = ((await r.json()) as { key: string; value: OutboxRow; updated_at: string }[])[0]
+  if (!row) return null
+  await casModify<OutboxRow>(WA_ROOM, row.key, (cur) => {
+    if (cur.status && RANK[cur.status] >= RANK[status]) return null
+    const failed = status === 'failed'
+    return {
+      ...cur,
+      status,
+      status_at: s.at,
+      ...(failed
+        ? { ok: false, error_code: s.error_code ?? '?', error_title: s.error_title ?? 'delivery failed', error: `${s.error_code ?? '?'} ${s.error_title ?? 'delivery failed'} (status failed)` }
+        : {}),
+    }
+  }, { value: row.value, updated_at: row.updated_at })
+  return row.value.id
+}
 
 let lastAt = 0
 const ALPHA = 'abcdefghijklmnopqrstuvwxyz0123456789'

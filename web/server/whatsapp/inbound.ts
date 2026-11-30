@@ -11,8 +11,8 @@ import type { TurnEvent } from '../../shared/types.js'
 import { ROOM_RE } from '../../shared/types.js'
 import { runTurn, type TurnInput } from '../assistant/turn.js'
 import { getState } from '../sharedState.js'
-import { ERROR_TEXT, PHOTO_ONLY_TEXT, POLITE_TEXT, QUICK_TEXT, userIdFor } from './config.js'
-import { markSeen, saveUser } from './db.js'
+import { ERROR_TEXT, isPlainGreeting, PHOTO_ONLY_TEXT, POLITE_TEXT, QUICK_TEXT, userIdFor } from './config.js'
+import { markDelivery, markSeen, saveUser } from './db.js'
 import { downloadMedia, type Recipient } from './graph.js'
 import { Outbound, type SentLog } from './outbound.js'
 
@@ -27,12 +27,20 @@ interface WaMessage {
   location?: { latitude?: number; longitude?: number; name?: string; address?: string }
   image?: { id?: string; mime_type?: string; caption?: string }
 }
+/** B10: a delivery status for a message we sent (Meta's `statuses[]`: id is our message's wamid; a failed one carries
+ *  `errors[]` with code and title, as seen live on 30 Nov: 131031 "Business Account locked", DECISIONS 202). */
+interface WaStatus {
+  id?: string
+  status?: string
+  timestamp?: string
+  errors?: { code?: number | string; title?: string; message?: string }[]
+}
 interface WaValue {
   messaging_product?: string
   metadata?: { phone_number_id?: string }
   contacts?: { wa_id?: string; user_id?: string }[]
   messages?: WaMessage[]
-  statuses?: unknown[]
+  statuses?: WaStatus[]
 }
 export interface WaWebhook {
   object?: string
@@ -54,6 +62,8 @@ export interface MessageOutcome {
 export interface WebhookOutcome {
   messages: MessageOutcome[]
   statuses: number
+  /** B10: each status as logged, and whether its outbox entry was found and updated. */
+  delivery?: { wamid: string; status: string; error_code?: number | string; error_title?: string; outbox?: string | null }[]
 }
 
 const MAX_PHOTO = 1.5 * 1024 * 1024 // as the chat's /api/turn
@@ -78,8 +88,28 @@ export async function handleWebhook(body: WaWebhook, o: { roomOverride?: string 
     for (const change of entry.changes ?? []) {
       const v = change.value
       if (!v) continue
-      // Status updates (sent, delivered, read, failed) need nothing from us.
+      // B10: status updates (sent, delivered, read, failed) are logged, a failure with its error code and title, and the
+      // outbox entry of that message shows delivered or failed (a failed delivery is no longer invisible).
       out.statuses += v.statuses?.length ?? 0
+      for (const s of v.statuses ?? []) {
+        const wamid = typeof s.id === 'string' ? s.id : ''
+        const status = typeof s.status === 'string' ? s.status : 'unknown'
+        const err = s.errors?.[0]
+        const error_code = err?.code
+        const error_title = (err?.title || err?.message || '').slice(0, 160) || undefined
+        // Never the recipient: the log names the message id only.
+        if (err) console.error(`[wa] status ${status} ${wamid.slice(0, 40)}: error ${error_code ?? '?'} ${error_title ?? ''}`)
+        else console.log(`[wa] status ${status} ${wamid.slice(0, 40)}`)
+        let outbox: string | null = null
+        if (wamid) {
+          try {
+            outbox = await markDelivery(wamid, { status, at: inboundAt(s.timestamp), error_code, error_title })
+          } catch (e) {
+            console.error(`[wa] status ${wamid.slice(0, 40)}: outbox not updated: ${e instanceof Error ? e.message : String(e)}`)
+          }
+        }
+        ;(out.delivery ??= []).push({ wamid, status, ...(err ? { error_code, error_title } : {}), outbox })
+      }
       for (const m of v.messages ?? []) {
         try {
           out.messages.push(await handleMessage(m, v, o.roomOverride))
@@ -130,7 +160,8 @@ async function handleMessage(m: WaMessage, v: WaValue, roomOverride?: string): P
   let input: Omit<TurnInput, 'room' | 'user' | 'channel' | 't0'> | null = null
   const fromAudio = type === 'audio'
   if (type === 'text' && m.text?.body?.trim()) {
-    send.text(QUICK_TEXT)
+    // B10: a plain greeting gets the core's reply alone; anything else may be a report and gets the quick line first.
+    if (!isPlainGreeting(m.text.body)) send.text(QUICK_TEXT)
     input = { text: m.text.body.trim().slice(0, 2000), voice: false }
   } else if (type === 'audio' && m.audio?.id) {
     send.text(QUICK_TEXT)

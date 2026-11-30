@@ -25,6 +25,16 @@ export function phonePath(): string {
 
 /** The quick reply sent at once, before the turn runs (B2 item 3, Replies 1). */
 export const QUICK_TEXT = 'मिल गया! इसे मैप पर लगा रहे हैं। Got it, placing it on the map.'
+
+/** B10: a plain greeting or thanks ("hi", "namaste ji", "thank you 🙏") is not a report, so it gets no quick line, only
+ *  the core's own reply (NOW.md, "For the final brief"). A cheap rule in code before the quick line; voice notes, photos
+ *  and locations keep the quick line. */
+const PLAIN_GREETING =
+  /^(?:hi+|hello+|helo|hey+|hiya|namaste|namaskar|namaskaar|pranam|ram ram|jai shri krishna|jai shree krishna|radhe radhe|salaam|salam|assalamu alaikum|good (?:morning|afternoon|evening|night)|thanks?|thank you|thanks a lot|thx|ty|shukriya|dhanyavaad|dhanyawad|dhanyavad|ok|okay|okk|नमस्ते|नमस्कार|प्रणाम|राम राम|जय श्री कृष्ण|राधे राधे|हैलो|हेलो|हाय|धन्यवाद|शुक्रिया|ठीक है)(?:\s+(?:ji|जी|saathi|साथी|there|bhai|भाई|sir|सर|everyone|all))*$/iu
+export function isPlainGreeting(text: string): boolean {
+  const t = text.replace(/[\p{Extended_Pictographic}‍️!.,?।]+/gu, ' ').replace(/\s+/g, ' ').trim()
+  return t.length > 0 && t.length <= 40 && PLAIN_GREETING.test(t)
+}
 /** Anything we cannot read (stickers, video, documents, contacts). */
 export const POLITE_TEXT =
   'हम टेक्स्ट, वॉइस नोट, लोकेशन और फ़ोटो पढ़ सकते हैं। कृपया अपनी शिकायत लिखकर या बोलकर भेजें। I can read text, voice notes, locations and photos. Please send your report as a message or a voice note.'

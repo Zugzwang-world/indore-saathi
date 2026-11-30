@@ -10,7 +10,7 @@ import { TASK_FLOW } from '../../../shared/types'
 import { getForecast, type Source } from '../../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../../lib/audio'
 import { isReadOnlyRoom } from '../../lib/officials'
-import { AGENTS, getOpsState, onOpsPush, openOps, opsAct, opsTurn, TASK_TONE } from '../../lib/ops'
+import { AGENTS, getOpsState, onOpsPush, openOps, opsAct, opsTurn, TASK_TONE, warmOps } from '../../lib/ops'
 import { pollVisible } from '../../lib/poll'
 import { Link, withRoom } from '../../lib/router'
 import { fileNameFor, useRecorder } from '../../pages/ChatPage'
@@ -88,6 +88,8 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
   const [acting, setActing] = useState<string | null>(null)
   const [speaker, setSpeaker] = useState(voice)
   useEffect(() => setSpeaker(voice), [voice])
+  // B10: wake the chief's function and learn whether his filler may start at the tap (no paid call).
+  useEffect(() => { if (!readOnly) warmOps() }, [readOnly])
   const [tick, setTick] = useState(0)
 
   const busyRef = useRef(false)

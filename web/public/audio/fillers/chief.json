@@ -1,0 +1,12 @@
+{
+  "about": "B10: the chief agent's neutral fillers, played within about a second of the official's spoken turn (POST /api/ops/turn with voice=1), before the chief has answered. They never say the plan is approved. Synthetic voice (ElevenLabs), made once through the TTS ledger (scripts/tts.py), not at run time. Not played when the voice is off or at the ElevenLabs cap.",
+  "synthetic": true,
+  "voice_id": "EXAVITQu4vr4xnSDxMaL",
+  "model": "eleven_v4_turbo",
+  "output_format": "mp3_44100_64",
+  "lines": [
+    { "lang": "en", "text": "One moment, checking that now.", "src": "/audio/fillers/chief-en.mp3" },
+    { "lang": "hi", "text": "जी, एक पल। हम देख रहे हैं।", "src": "/audio/fillers/chief-hi.mp3" },
+    { "lang": "hinglish", "text": "Ji, ek pal. Hum dekh rahe hain.", "src": "/audio/fillers/chief-hinglish.mp3" }
+  ]
+}

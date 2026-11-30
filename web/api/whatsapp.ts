@@ -9,12 +9,14 @@
 //   POST ?test=notice         body { room, user, text, pin_id? }: sendNotice as an official's action would call it
 //   POST ?test=voice          the voice-note path on test note n01's audio (convert, upload, send), recorded in the outbox
 //   POST ?test=eleven-opus    one ledgered ElevenLabs call in opus_48000_32: is it Ogg, Opus, mono?
+//   POST ?test=greeting|report|status&room=bench-…   B10 gate C6 (selftest.ts): "hi" gets no quick line; a report gets it
+//                             first; a failed status is logged and shows on its outbox entry with code and title
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { waitUntil } from '@vercel/functions'
 import type { ChatMessage } from '../shared/types.js'
 import { dryRun } from '../server/whatsapp/config.js'
 import { handleWebhook, testRoom, type WaWebhook } from '../server/whatsapp/inbound.js'
-import { elevenOpusCheck, voiceSelfTest } from '../server/whatsapp/selftest.js'
+import { adapterSelfTest, elevenOpusCheck, voiceSelfTest } from '../server/whatsapp/selftest.js'
 import { sendNotice } from '../server/whatsapp/send.js'
 import { bad, CORS, errText, json, preflight, USER_RE } from '../server/util.js'
 
@@ -33,9 +35,15 @@ function signatureOk(raw: string, header: string | null): boolean {
   return same(header.slice(7), createHmac('sha256', secret).update(raw, 'utf8').digest('hex'))
 }
 
-async function test(kind: string, raw: string): Promise<Response> {
+async function test(kind: string, raw: string, url: string): Promise<Response> {
   if (kind === 'voice') return json({ ok: true, ...(await voiceSelfTest()) })
   if (kind === 'eleven-opus') return json(await elevenOpusCheck())
+  // B10 (gate C6): greeting, report and status, in a bench-* or t-* room (?room=), dry-run only.
+  if (kind === 'greeting' || kind === 'report' || kind === 'status') {
+    const room = testRoom(new URL(url).searchParams.get('room'))
+    if (!room) return bad('room: a bench-* or t-* test room')
+    return json(await adapterSelfTest(kind, room))
+  }
   if (kind === 'notice') {
     let b: { room?: string; user?: string; text?: string; pin_id?: string }
     try {
@@ -53,7 +61,7 @@ async function test(kind: string, raw: string): Promise<Response> {
     }
     return json({ ok: true, result: await sendNotice(room, b.user, message) })
   }
-  return bad('test: notice, voice or eleven-opus')
+  return bad('test: notice, voice, eleven-opus, greeting, report or status')
 }
 
 export default {
@@ -82,7 +90,7 @@ export default {
     if (testKind) {
       if (!dry) return bad('tests run only in dry-run mode', 403)
       try {
-        return await test(testKind, raw)
+        return await test(testKind, raw, request.url)
       } catch (e) {
         return json({ error: errText(e) }, 500)
       }
