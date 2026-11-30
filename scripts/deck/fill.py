@@ -20,6 +20,12 @@ Values, later files winning:
                                CHALLENGE_TEXT_IS_PARAPHRASE is "yes" the text appears nowhere, and the README states the fit in our
                                own words; remove that flag and the README quotes the text)
 
+Derived values (B10): MODEL_DAY{1,7,30,60,90}_HITS_GAIN_PCT (the model's top-20 hits against the best baseline's, in percent, from
+the _HITS_N keys) and REPLAY_PLACING_GAIN_H, REPLAY_LEARNED_GAIN_H, REPLAY_TOTAL_GAIN_H and REPLAY_TOTAL_GAIN_PCT (the chief's replay: how
+much of the time saved comes from placing crews ahead, and how much from what the model learned) are worked out here from
+numbers.json, never typed. The keys of the model (MODEL_*, REPLAY_*, written by `uv run model/run.py all`) and of the hard set (HARD_*)
+need no entry in KNOWN: any key with those prefixes is accepted when numbers.json or facts.json has it, and is a typo when not.
+
 A key with no value, or an empty one, stays as {{KEY}} in the output and is listed, so a number is never typed by hand: when the
 benchmark has run, run this again. A key the templates use that is not in KNOWN is a typo and stops the run. The deck reads the
 same two files (scripts/deck/build_deck.py), and so does the video (scripts/video/video_kit.py).
@@ -73,7 +79,15 @@ KNOWN = {
     "REAL_TIME_TO_FIRST_AUDIO_MEDIAN_S",
     # facts.json
     "TEAM_LEADER", "VIDEO_URL", "CHALLENGE_TEXT", "CHALLENGE_TEXT_IS_PARAPHRASE", "WHATSAPP_CLIP",
+    # facts.json (B10): the model's range across seven simulated worlds (from `uv run model/run.py seeds`, quoted in model/NOTES.md);
+    # gate F's counts; the B10 gate's reports and result, filled by the lead after the gate; the CI badge, only if CI is kept
+    "MODEL_WORLDS_N", "MODEL_WORLDS_GAIN_LOW_PCT", "MODEL_WORLDS_GAIN_HIGH_PCT", "MODEL_WORLDS_DEV_LOW_PCT",
+    "MODEL_WORLDS_DEV_HIGH_PCT", "MODEL_WORLDS_OTHER_N", "MODEL_WORLDS_MISSED_LOWER_N",
+    "GATE_F_DATE", "GATE_F_LINES_N", "GATE_F_PASS_N", "GATE_C_RESULT", "GATE_C_PREVIEW", "GATE_C_PROD", "CI_BADGE",
+    # derived below, from numbers.json
+    "REPLAY_PLACING_GAIN_H", "REPLAY_LEARNED_GAIN_H", "REPLAY_TOTAL_GAIN_H", "REPLAY_TOTAL_GAIN_PCT",
 }  # fmt: skip
+PREFIXED = re.compile(r"^(MODEL|REPLAY|HARD)_[A-Z0-9_]+$")  # the model's and the hard set's keys: known when a values file has them
 JOBS = [("docs/deck/readme.md.tpl", "README.md"), ("docs/deck/form.md.tpl", "docs/submission.md")]
 
 
@@ -98,9 +112,36 @@ def resolve_blocks(text: str, values: dict[str, str]) -> str:
     return re.sub(r"\n{3,}", "\n\n", out) if dropped else out
 
 
-def check_text(src: str, text: str) -> None:
+def derive(values: dict[str, str]) -> None:
+    """Work out the keys that are arithmetic on measured ones, so no sentence needs a number typed by hand."""
+
+    def num(k: str) -> float | None:
+        try:
+            return float(values[k].replace(",", ""))
+        except (KeyError, ValueError):
+            return None
+
+    for c in (1, 7, 30, 60, 90):
+        hits, base = num(f"MODEL_DAY{c}_HITS_N"), num(f"MODEL_DAY{c}_BASELINE_HITS_N")
+        if hits is not None and base:
+            values[f"MODEL_DAY{c}_HITS_GAIN_PCT"] = str(round((hits / base - 1) * 100))
+    fcfs, day1, day90 = num("REPLAY_DAY90_FCFS_TTF_H"), num("REPLAY_DAY1_CHIEF_TTF_H"), num("REPLAY_DAY90_CHIEF_TTF_H")
+    if fcfs is not None and day1 is not None and day90 is not None:
+        values["REPLAY_PLACING_GAIN_H"] = f"{fcfs - day1:.2f}"
+        values["REPLAY_LEARNED_GAIN_H"] = f"{day1 - day90:.2f}"
+        values["REPLAY_TOTAL_GAIN_H"] = f"{fcfs - day90:.2f}"
+        values["REPLAY_TOTAL_GAIN_PCT"] = str(round((fcfs - day90) / fcfs * 100))
+    # the range quoted from model/NOTES.md must still contain the released world's own gain
+    gain, high = num("MODEL_DAY90_HITS_GAIN_PCT"), num("MODEL_WORLDS_GAIN_HIGH_PCT")
+    if gain is not None and high is not None and gain != high:
+        print(f"fill: warning: day 90's gain is {gain:g} percent but MODEL_WORLDS_GAIN_HIGH_PCT is {high:g}; update facts.json from model/NOTES.md")
+
+
+def check_text(src: str, text: str, values: dict[str, str] | None = None) -> None:
     """The typo guard: every key and every block marker must be known, and the markers must pair up."""
-    unknown = sorted({k for k in KEY.findall(text) + MARK.findall(text) if k not in KNOWN})
+    values = values or {}
+    unknown = sorted({k for k in KEY.findall(text) + MARK.findall(text)
+                      if k not in KNOWN and not (PREFIXED.match(k) and k in values)})
     if unknown:
         sys.exit(f"fill: {src} uses keys that are not in KNOWN (typo?): {', '.join(unknown)}")
     peeled = text  # take the pairs off from the inside out; what is left is a stray marker
@@ -125,12 +166,13 @@ def main() -> None:
             values.update({k: str(v) for k, v in json.loads(p.read_text(encoding="utf-8")).items()})
         elif a.numbers:
             sys.exit(f"fill: {p} not found")
+    derive(values)
     missing: set[str] = set()
     braces: list[str] = []
     for src, dst in JOBS:
         text = COMMENT.sub("", (root / src).read_text(encoding="utf-8"))  # the editor's notes stay in the template only
         text = re.sub(r"\n{3,}", "\n\n", text)
-        check_text(src, text)
+        check_text(src, text, values)
         text = resolve_blocks(text, values)
 
         def sub(m: re.Match) -> str:

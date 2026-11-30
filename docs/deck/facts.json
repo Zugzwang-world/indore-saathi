@@ -2,5 +2,19 @@
   "TEAM_LEADER": "Hrishikesh Hundekari",
   "VIDEO_URL": "",
   "CHALLENGE_TEXT": "Practical innovation for fast-growing regional hubs, starting with Indore and Madhya Pradesh, across civic governance and clean urban infrastructure.",
-  "CHALLENGE_TEXT_IS_PARAPHRASE": "yes"
+  "CHALLENGE_TEXT_IS_PARAPHRASE": "yes",
+  "MODEL_WORLDS_N": "7",
+  "MODEL_WORLDS_OTHER_N": "6",
+  "MODEL_WORLDS_GAIN_LOW_PCT": "8",
+  "MODEL_WORLDS_GAIN_HIGH_PCT": "28",
+  "MODEL_WORLDS_DEV_LOW_PCT": "4.6",
+  "MODEL_WORLDS_DEV_HIGH_PCT": "13.2",
+  "MODEL_WORLDS_MISSED_LOWER_N": "3",
+  "GATE_F_DATE": "30 Nov 2026",
+  "GATE_F_LINES_N": "18",
+  "GATE_F_PASS_N": "18",
+  "GATE_C_RESULT": "",
+  "GATE_C_PREVIEW": "",
+  "GATE_C_PROD": "",
+  "CI_BADGE": ""
 }
