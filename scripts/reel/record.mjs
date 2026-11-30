@@ -229,8 +229,10 @@ try {
       }
       return Math.max(0, Math.min(span, cap, best ?? vh * 1.2));
     }, H);
-    // Portrait: the phone's chapter 6 is long; the take ends on the forecast that your issue changed, about two screens in.
-    if (PORTRAIT) dist = Math.min(dist, H * 2.2);
+    // B10: chapter 6 is now a deck of plates and its last "day 90" block is about 4300 px down on a desktop (7000 on a
+    // phone): a 10 s take would race past every plate. It ends about a screen in instead (two on the short phone
+    // viewport): the forecast your issue changed, then how the model learns.
+    dist = Math.min(dist, PORTRAIT ? H * 2.2 : H * 1.2);
     const steps = 150;
     for (let i = 1; i <= steps; i++) {
       const e = i / steps;
