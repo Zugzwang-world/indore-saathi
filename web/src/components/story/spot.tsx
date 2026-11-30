@@ -108,6 +108,15 @@ function clearAll() {
   if (cap) cap.classList.remove('on');
 }
 
+/** The nearest ancestor that scrolls its own content vertically (not the page). */
+function clipper(el: Element): HTMLElement | null {
+  for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    const oy = getComputedStyle(p).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p;
+  }
+  return null;
+}
+
 /** Off screen means less than a third of it (or of the screen, for a tall element) is in view. */
 function offScreen(el: Element): boolean {
   const r = el.getBoundingClientRect();
@@ -115,7 +124,10 @@ function offScreen(el: Element): boolean {
   return seen < Math.min(r.height, innerHeight) / 3;
 }
 
-async function runSpot(b: Beat): Promise<void> {
+/** Who started the spot on screen now: a hook's clear() ends only its own spot, never another part's. */
+let holder: object | null = null;
+
+async function runSpot(b: Beat, who: object): Promise<void> {
   if (typeof document === 'undefined') return;
   const entry = LINES[b.id];
   const pace = Math.max(0.05, Number(params().get('pace') || '1') || 1);
@@ -123,16 +135,36 @@ async function runSpot(b: Beat): Promise<void> {
   const start = performance.now();
   clearAll();
   const my = ++token;
+  holder = who;
   const el = resolveEl(b);
+  const rest = () => sleep(Math.max(0, ms - (performance.now() - start)));
   const phone = isPhone();
   const n = nodes();
 
   if (el && offScreen(el)) {
-    el.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+    // A tall part shows from its top; anything else is centred.
+    const tall = el.getBoundingClientRect().height > innerHeight * 0.8;
+    el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: reduced() ? 'auto' : 'smooth' });
     await sleep(Math.min(520, ms / 3));
-    if (my !== token) return;
+    // Another beat took over meanwhile: still resolve after this beat's ms, so a caller's pacing holds.
+    if (my !== token) return rest();
+  } else if (el) {
+    // On screen, but hidden inside its own scrolling box (a chat card under the phone's header): scroll that box only.
+    const box = clipper(el);
+    if (box) {
+      const r = el.getBoundingClientRect(), c = box.getBoundingClientRect();
+      const seen = Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top);
+      if (seen < Math.min(r.height, c.height) * 0.9) {
+        box.scrollTo({ top: box.scrollTop + (r.top - c.top) - Math.max(0, (c.height - r.height) / 2), behavior: reduced() ? 'auto' : 'smooth' });
+        await sleep(Math.min(380, ms / 4));
+        if (my !== token) return rest();
+      }
+    }
   }
-  if (el) {
+  // A part taller than the screen (the closing, say) is the whole view: the caption alone, no ring, no dim, no lift.
+  const whole = Boolean(el && el.getBoundingClientRect().height > innerHeight * 0.8);
+  if (el && whole) { lit = el; el.classList.add('is-spot'); }
+  else if (el) {
     lit = el;
     el.classList.add('is-spot');
     if (!phone && !reduced()) {
@@ -148,18 +180,19 @@ async function runSpot(b: Beat): Promise<void> {
   const line = entry?.line ?? '';
   n.cap.textContent = line;
   n.cap.classList.toggle('on', Boolean(line));
-  if (!el) n.cap.classList.remove('top');
+  if (!el || whole) n.cap.classList.remove('top');
 
   if (params().get('capture') === '1') {
     (window.__beats ||= []).push({ id: b.id, t: performance.now(), rect: el ? el.getBoundingClientRect() : null, line });
   }
 
-  await sleep(Math.max(0, ms - (performance.now() - start)));
+  await rest();
   if (my === token) clearAll();
 }
 
 export function useSpot(): { spot(b: Beat): Promise<void>; clear(): void } {
-  const clear = useCallback(() => { clearAll(); }, []);
-  const spot = useCallback((b: Beat) => runSpot(b), []);
+  const me = useMemo(() => ({}), []);
+  const clear = useCallback(() => { if (holder === me) clearAll(); }, [me]);
+  const spot = useCallback((b: Beat) => runSpot(b, me), [me]);
   return useMemo(() => ({ spot, clear }), [spot, clear]);
 }
