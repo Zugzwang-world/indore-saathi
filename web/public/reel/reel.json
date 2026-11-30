@@ -1,12 +1,17 @@
 {
  "version": 1,
- "made_at": "2026-11-30T06:56:39.680Z",
- "source": "indore-saathi-git-story-hrizzup.vercel.app",
- "room": "t-r3inhp",
- "commit": "a23a08f",
+ "made_at": "2026-11-30T14:12:55.960Z",
+ "source": "indore-saathi-git-b10-hrizzup.vercel.app",
+ "room": "t-qfb3q7",
+ "commit": "157c065",
  "video": "/reel/reel.mp4",
  "poster": "/reel/poster.jpg",
- "duration": 41.067,
+ "portrait": {
+  "video": "/reel/reel-portrait.mp4",
+  "poster": "/reel/poster-portrait.jpg",
+  "room": "t-t4d09k"
+ },
+ "duration": 41.133,
  "voice": {
   "hook": "/reel/hook-voice.mp3",
   "reel": "/reel/reel-voice.mp3"
@@ -24,6 +29,7 @@
    "end": 7.75,
    "caption": "Walk Rajwada in 3D. Ask it anything.",
    "still": "/reel/stills/ch2.jpg",
+   "still_portrait": "/reel/stills/portrait/ch2.jpg",
    "focus": 0.5
   },
   {
@@ -33,6 +39,7 @@
    "end": 15.25,
    "caption": "Speak, snap, and it is on the live map.",
    "still": "/reel/stills/ch3.jpg",
+   "still_portrait": "/reel/stills/portrait/ch3.jpg",
    "focus": 0.643
   },
   {
@@ -42,6 +49,7 @@
    "end": 22.75,
    "caption": "One report finds the right agents.",
    "still": "/reel/stills/ch4.jpg",
+   "still_portrait": "/reel/stills/portrait/ch4.jpg",
    "focus": 0.643
   },
   {
@@ -51,15 +59,17 @@
    "end": 30.25,
    "caption": "Agents act, and your report is fixed. Simulated crews.",
    "still": "/reel/stills/ch5.jpg",
+   "still_portrait": "/reel/stills/portrait/ch5.jpg",
    "focus": 0.712
   },
   {
    "chapter": 6,
    "name": "The city learns",
    "start": 30.25,
-   "end": 41.067,
+   "end": 41.133,
    "caption": "The city learns. A real model, trained on simulated data.",
    "still": "/reel/stills/ch6.jpg",
+   "still_portrait": "/reel/stills/portrait/ch6.jpg",
    "focus": 0.5
   }
  ]
