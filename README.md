@@ -360,7 +360,7 @@ uv run scripts/deck/fill.py             # write README.md and docs/submission.md
 uv run scripts/deck/cost.py             # derive the monthly cost keys in numbers.json
 ```
 
-The scripts that film or take screenshots (`scripts/reel/`, `scripts/video/`, the walks in `docs/verify/`) and the Blender and deck builders need the builder's private tooling and keys (a kit that is not in this repository); nothing needs them to run the site or the model.
+The scripts that film or take screenshots (`scripts/reel/`, `scripts/video/`, the walks in `docs/verify/`) and the Blender scripts need the builder's private tooling and keys (a kit that is not in this repository); nothing needs them to run the site or the model.
 
 ## Repo map
 
