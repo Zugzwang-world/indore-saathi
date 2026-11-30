@@ -3,10 +3,14 @@
 // auto-advancing montage of the chapters' stills. Muted with short captions; one tap for sound (a synthetic voice,
 // labelled). It pauses off screen and in a hidden tab, loops after an end card, and loads lazily: nothing here is in
 // the page's first paint, and the video downloads only once the hook is under way.
+// B10 (REEL): the player shows the cut that matches its own shape: a portrait frame (a phone) plays the portrait cut
+// (filmed from the phone layout, 4:5), a landscape frame the 16:9 one. Either is shown whole (contained, on the dusk
+// backdrop) under a band at the top that holds the chapter chip and the controls, so they never sit on the recorded
+// page's own heading. A portrait frame without a portrait cut shows the whole landscape frame, contained.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './pitch.css'
 import { BoldScene, BotScene, PortalScene } from './Hook'
-import { coverPosition, defaultManifest, HOOK, hookCaptions, HOOK_MS, loadManifest, SCENES, segmentCaption, type ReelManifest } from './content'
+import { defaultManifest, HOOK, hookCaptions, HOOK_MS, loadManifest, SCENES, segmentCaption, type ReelManifest } from './content'
 
 type Mode = 'video' | 'montage'
 type Phase = { kind: 'hook' | 'reel'; i: number; local: number } | { kind: 'end'; i: 0; local: 0 }
@@ -66,8 +70,22 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
   const [warm, setWarm] = useState(false)
   const [videoOn, setVideoOn] = useState(false)
   const [failed, setFailed] = useState<Record<string, boolean>>({})
+  // The frame's shape (width / height): it picks the cut (portrait or landscape).
+  const [aspect, setAspect] = useState(16 / 9)
+  useEffect(() => {
+    const el = frame.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => { const r = e.contentRect; if (r.width && r.height) setAspect(r.width / r.height) })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   const phase = phaseAt(t, m)
+  const portraitFrame = aspect < 1
+  // The cut for this frame's shape: the portrait one on a portrait frame when it exists, else the 16:9 one.
+  const cut = portraitFrame && manifest?.portrait?.video
+    ? { video: manifest.portrait.video, poster: manifest.portrait.poster, portrait: true }
+    : { video: manifest?.video, poster: manifest?.poster, portrait: false }
   const ended = phase.kind === 'end'
   const playing = userPlay && inView && tabOn
 
@@ -78,15 +96,6 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
     return () => ac.abort()
   }, [])
 
-  // The frame's shape: a portrait frame (a phone) crops the 16:9 reel around each chapter's live panel.
-  const [aspect, setAspect] = useState(16 / 9)
-  useEffect(() => {
-    const el = frame.current
-    if (!el) return
-    const ro = new ResizeObserver(([e]) => { const r = e.contentRect; if (r.width && r.height) setAspect(r.width / r.height) })
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
 
   // Plays while at least 40% of it is on screen and the tab is visible.
   useEffect(() => {
@@ -202,17 +211,19 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
   const hookCaps = useMemo(() => hookCaptions(manifest ?? undefined), [manifest])
   const caption = phase.kind === 'hook' ? hookCaps[phase.i] : phase.kind === 'reel' ? segmentCaption(m, phase.i) : ''
   const seg = phase.kind === 'reel' ? m.segments[phase.i] : undefined
-  const objectPosition = coverPosition(aspect, (seg ?? m.segments[0])?.focus)
   const sceneLocal = (i: number) => Math.max(0, Math.min(SCENES[i].ms, t - SCENE_START[i]))
   const parts = [
     ...SCENES.map((s, i) => ({ key: `h${i}`, label: s.label, start: SCENE_START[i], ms: s.ms })),
     ...m.segments.map((s, i) => ({ key: `r${i}`, label: `${s.chapter}. ${s.name}`, start: HOOK_MS + s.start * 1000, ms: (s.end - s.start) * 1000 })),
   ]
-  const honest = phase.kind === 'hook' ? (phase.i === 0 ? HOOK.labels?.portal ?? 'Redrawn by us, not a screenshot' : phase.i === 1 ? HOOK.labels?.bot ?? 'Redrawn by us, not a screenshot' : '')
+  const honestRaw = phase.kind === 'hook' ? (phase.i === 0 ? HOOK.labels?.portal ?? 'Redrawn by us, not a screenshot' : phase.i === 1 ? HOOK.labels?.bot ?? 'Redrawn by us, not a screenshot' : '')
     : mode === 'video' ? 'Recorded from the live site' : 'Stills from the live site'
+  // On a portrait frame the reel's honest label rides in the caption, so the band at the top holds one row only.
+  const honestInCaption = portraitFrame && phase.kind !== 'hook'
+  const honest = honestInCaption ? '' : honestRaw
 
   return (
-    <div className={`pitch${playing ? '' : ' paused'}${reduced() ? ' still' : ''}`} ref={frame}>
+    <div className={`pitch${playing ? '' : ' paused'}${reduced() ? ' still' : ''}${portraitFrame ? ' tall' : ''}`} ref={frame}>
       <div className="pt-stage" role="region" aria-roledescription="pitch" aria-label="A one-minute pitch of Indore Saathi, playing muted with captions">
         {/* The hook's scenes: mounted together, each animates while it is the one on. */}
         <div className={`pt-hook${phase.kind === 'hook' ? ' on' : ''}`} key={`hook-${gen}`} aria-hidden={phase.kind !== 'hook'}>
@@ -223,15 +234,20 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
 
         {/* The reel, or the montage of stills. */}
         <div className={`pt-reel${inReel || ended ? ' on' : ''}`} aria-hidden={!inReel}>
-          {mode === 'video' && manifest?.video && warm && (
-            <video ref={video} className="pt-video" src={manifest.video} poster={manifest.poster} muted playsInline preload="auto" style={{ objectPosition }}
-              aria-label="Footage recorded from the site: chapters 2 to 6"
+          {mode === 'video' && cut.video && warm && (
+            <video ref={video} className={`pt-video${cut.portrait ? ' portrait' : ''}`} src={cut.video} poster={cut.poster} muted playsInline preload="auto"
+              aria-label={`Footage recorded from the site${cut.portrait ? ' on a phone' : ''}: chapters 2 to 6`}
+              onLoadedMetadata={(e) => {
+                // A new cut (the frame turned): carry on from where the pitch is.
+                const at = tRef.current >= HOOK_MS ? (tRef.current - HOOK_MS) / 1000 : 0
+                if (at > 0.3) { try { e.currentTarget.currentTime = at } catch { /* not seekable yet */ } }
+              }}
               onPlaying={() => setVideoOn(true)} onEnded={() => { tRef.current = total; setT(total) }} onError={() => setMode('montage')} />
           )}
           {mode === 'montage' && (
             <div className="pt-montage" key={`m-${gen}`}>
               {m.segments.map((s, i) => {
-                const src = s.still ?? `/reel/stills/ch${s.chapter}.jpg`
+                const src = (portraitFrame && s.still_portrait) || s.still || `/reel/stills/ch${s.chapter}.jpg`
                 const on = phase.kind === 'reel' ? phase.i === i : ended && i === m.segments.length - 1
                 const near = phase.kind === 'reel' ? Math.abs(phase.i - i) <= 1 : t > HOOK_MS - 6000 && i === 0
                 return (
@@ -239,7 +255,7 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
                     {failed[src] ? (
                       <div className="pt-still-card"><b>{s.chapter}</b><span>{s.name}</span></div>
                     ) : (near || on) && (
-                      <img src={src} alt={`Chapter ${s.chapter}, ${s.name}, on the site`} decoding="async" style={{ objectPosition: coverPosition(aspect, s.focus) }} onError={() => setFailed((f) => ({ ...f, [src]: true }))} />
+                      <img src={src} alt={`Chapter ${s.chapter}, ${s.name}, on the site`} decoding="async" onError={() => setFailed((f) => ({ ...f, [src]: true }))} />
                     )}
                   </figure>
                 )
@@ -255,7 +271,12 @@ export default function Pitch({ onStart }: { onStart: () => void }) {
             {seg && <span className="pt-chip ch"><b>{seg.chapter}</b>{seg.name}</span>}
             {honest && <span className="pt-honest">{honest}</span>}
           </div>
-          {caption && <p className="pt-caption" key={`${phase.kind}-${phase.i}-${gen}`}>{caption}</p>}
+          {caption && (
+            <p className="pt-caption" key={`${phase.kind}-${phase.i}-${gen}`}>
+              {caption}
+              {honestInCaption && <span className="pt-cap-src">{honestRaw}</span>}
+            </p>
+          )}
         </div>
         <p className="sr-only" aria-live="polite">{caption}</p>
 

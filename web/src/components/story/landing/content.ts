@@ -45,6 +45,8 @@ export interface ReelSegment {
   chapter: number; name: string; start: number; end: number; caption?: string; still?: string
   /** Across the 16:9 frame (0 to 1), what a portrait frame keeps when it crops: the chapter's live panel. */
   focus?: number
+  /** The same chapter filmed from the phone layout (4:5), for the montage in a portrait frame. */
+  still_portrait?: string
 }
 export interface ReelManifest {
   version: 1
@@ -56,6 +58,8 @@ export interface ReelManifest {
   video?: string
   poster?: string
   duration: number
+  /** The portrait cut (B10): the same timeline filmed from the phone layout, 4:5, for a portrait player (a phone). */
+  portrait?: { video?: string; poster?: string }
   /** Synthetic narration: the hook's track, and the reel's (also muxed into the video). */
   voice?: { hook?: string; reel?: string }
   /** The captions the narration was made from (they match the voice): the hook's three, then one per segment. */
