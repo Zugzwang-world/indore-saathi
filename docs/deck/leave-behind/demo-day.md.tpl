@@ -4,6 +4,8 @@ every number); never type a measured number into the template. After a new bench
 uv run scripts/deck/leave_behind.py. Built from B6 job J4 (docs/briefs/B6-polish-round.md). -->
 # Demo Day runbook: Mon 14 Dec 2026, Brilliant Convention Centre
 
+**This runbook is rewritten for 14 Dec (B11, 30 Nov 2026): the story, the numbers and the video below describe the core freeze, before the final site. Read it after the rewrite, not before.**
+
 For the presenter. First written on 26 Nov 2026 from B4 part A item 7, B3 item 2e and DEMO.md; the spoken script, the judge questions and the leave-behind were added on 27 Nov 2026 (B6, job J4). Nothing is built after 30 Nov (DECISIONS 23), so on the day you only reset, switch and talk. Do not deploy, change a key or raise a cap in the room.
 
 The product is at {{LIVE_URL}}. The judges' tour is `/tour`. The presenter's page is `/presenter`. The fallback video is `~/Desktop/indore-saathi-demo.mp4`. The leave-behind to hand out is `out/deck/leave-behind.pdf`, one A4 page with a QR code that opens the tour (see the last section).

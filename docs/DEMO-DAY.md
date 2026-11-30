@@ -4,6 +4,8 @@ every number); never type a measured number into the template. After a new bench
 uv run scripts/deck/leave_behind.py. Built from B6 job J4 (docs/briefs/B6-polish-round.md). -->
 # Demo Day runbook: Mon 14 Dec 2026, Brilliant Convention Centre
 
+**This runbook is rewritten for 14 Dec (B11, 30 Nov 2026): the story, the numbers and the video below describe the core freeze, before the final site. Read it after the rewrite, not before.**
+
 For the presenter. First written on 26 Nov 2026 from B4 part A item 7, B3 item 2e and DEMO.md; the spoken script, the judge questions and the leave-behind were added on 27 Nov 2026 (B6, job J4). Nothing is built after 30 Nov (DECISIONS 23), so on the day you only reset, switch and talk. Do not deploy, change a key or raise a cap in the room.
 
 The product is at https://indore-saathi.vercel.app. The judges' tour is `/tour`. The presenter's page is `/presenter`. The fallback video is `~/Desktop/indore-saathi-demo.mp4`. The leave-behind to hand out is `out/deck/leave-behind.pdf`, one A4 page with a QR code that opens the tour (see the last section).
@@ -241,7 +243,7 @@ Twenty questions a judge may ask, with short answers you can say aloud. Each ans
 
 **19. What is the tech stack, and why those models?**
 
-**Claude Sonnet 5.5 for the thinking, ElevenLabs for the ears and the voice, Vercel and one Supabase table for the rest.** Sonnet 5.5 sorts the report, words the reply, words the memory's plan and answers an official's question, at low, medium or high effort depending on the step: speed for the reply, depth for the plan. Scribe v3 hears Hindi, Eleven v4 Turbo speaks. The app is React on Vercel, with functions in Mumbai next to the Supabase project in the same region; the map is MapLibre on OpenFreeMap tiles; places come from our own list of 52 Indore places, then a shared pin, then a cached geocoder.
+**Claude Sonnet 5.5 for the thinking, ElevenLabs for the ears and the voice, Vercel and one Supabase table for the rest.** Sonnet 5.5 sorts the report, words the reply, words the memory's plan and answers an official's question, at low, medium or high effort depending on the step: speed for the reply, depth for the plan. Scribe v3 hears Hindi, Eleven v4 Turbo speaks. The app is React on Vercel, with functions in Mumbai next to the Supabase project in the same region; the map is MapLibre on OpenFreeMap tiles; places come from our own list of 55 Indore places, then a shared pin, then a cached geocoder.
 *Shows in: README "Models and effort"; `contract/README.md`.*
 
 **20. How was it built, and what would you do with more time?**
