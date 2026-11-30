@@ -1,0 +1,37 @@
+[
+ {
+  "id": "ln-loop",
+  "h": "How it learns",
+  "text": "How it learns Simulated history 180 simulated days 20,155 reports, 56 places Each report as parameters the card from chapter 4 8 agent models demand and time to fix The chief ranks load × severity × backlog Decisions playbooks, tonight’s cards Outcomes fixes and their hours Retrain at day 1, 7, 30, 60, 90 8 agents, each learning Demand Poisson, per agent, place, slot and day Time to fix regression on log hours, per agent Doubt binary, on single unverified reports Recent counts c1 c7 c14 c28 Place and neighbours c7_place neigh_c7 Calendar hour dow weekend festival event crowd monsoon rain_1d rain_7d The city now backlog verified_28d lights_out LightGBM trees, run live in TypeScript"
+ },
+ {
+  "id": "ln-curve",
+  "h": "It gets better with every day",
+  "text": "It gets better with every day Simulated history 222 of 560 top-20 hotspots a day it called right after 90 days of reports; 23 after 1. The best baseline: 174. Top-20 hotspots that had a report higher is better 0% 20% 40% 60% 1 7 30 60 90 days of history Model 40% Average so far Last week Yesterday Forecast error (Poisson deviance) lower is better 0.000 0.10 0.20 0.30 0.40 1 7 30 60 90 days of history Last week Yesterday Average so far Model 0.18 Skill against the best baseline: −19.6% at day 1, +9.0% at day 90 Time-to-fix error, hours lower is better 0.0 1.0 2.0 3.0 4.0 1 7 30 60 90 days of history Average so far Model 1.3 Every model scored on the same 28 days, 2 Nov to 29 Nov 2026, which none of them trained on. Numbers"
+ },
+ {
+  "id": "ln-dayvs",
+  "h": "Same question, day 1 and day 90",
+  "text": "Same question, day 1 and day 90 Simulated history “What should we prepare for Rang Panchami at Rajwada?” Day 1 1 day of reports top-20 hits 23 chief’s fixes 4.2 h Prepare Event operations for 18-21, and Women safety and Sanitation for 21-24, each with all 3 crews on duty. Around Rajwada, the model expects Event operations at 5.6 times a usual weekend and Women safety at 3.2 times, while Sanitation stays at 1.0 times but has the most reports. In the replay, time to fix was 4.2 hours under the chief's ranking against 4.4 hours in arrival order, with 23 missed against 25. That is a small edge that may be chance. The model has seen only 1 day of simulated reports, which tells very little: only 23 of its 560 hotspot picks over 28 test days were right. So the slots, jumps and crew numbers are guesses. Written by Opus 5.5, effort max; 14 numbers, each checked against the model Day 90 90 days of reports top-20 hits 222 chief’s fixes 4.0 h The day 90 model, trained on 90 days of simulated reports, expects Sanitation to matter most on Rang Panchami: 55.2 reports around Rajwada against a usual 10.8, or 5.1 times a usual weekend. Put all 3 Sanitation crews on slot 21-24. Water and Streetlights are the next busiest, at 1.2 and 1.3 times usual respectively, so keep Water's 3 crews ready for 06-10 and Streetlights' 3 crews for 21-24. Alert Women Safety too, as it rises to 2.0 times usual in 21-24. In the replay, the chief's ranking had a time to fix of 4.0 hours and 19 misses, against 4.4 hours and 25 misses when reports were taken in arrival order. Written by Opus 5.5, effort max; 15 numbers, each checked against the model"
+ },
+ {
+  "id": "ln-cards",
+  "h": "Every agent, its own scorecard",
+  "text": "Every agent, its own scorecard Simulated history Agent Top-5 hits, day 1 to 90 Deviance vs baseline Fix-time error Learned most from Sanitation 85 vs 91 0.318 vs 0.391 1.4 h vs 2.4 h last 28 days last 7 days this place, all day Women safety 19 vs 18 0.136 vs 0.132 0.8 h vs 0.7 h last 28 days hour this place, all day Traffic 40 vs 42 0.179 vs 0.174 0.7 h vs 0.7 h this place, all day last 28 days verified share Emergency 7 vs 5 0.106 vs 0.105 0.4 h vs 0.5 h this place, all day verified share hour Roads 12 vs 12 0.207 vs 0.243 2.5 h vs 14.9 h last 28 days open issues hour Water 27 vs 30 0.153 vs 0.158 1.2 h vs 2.0 h last 28 days this place, all day hour Streetlights 43 vs 27 0.235 vs 0.260 2.8 h vs 8.4 h last 28 days open issues hour Event operations 25 vs 23 0.095 vs 0.107 0.8 h vs 1.5 h last 28 days events this place, all day Bars: of each test day’s top 5 cells it predicted, how many had a report, at day 1 to 90; then against its best baseline. Deviance: its forecast error, lower is better, against its best baseline’s. Tap an agent for its playbook. Numbers"
+ },
+ {
+  "id": "ln-replay",
+  "h": "The chief sends crews before the complaints",
+  "text": "The chief sends crews before the complaints Simulated history 4.0 h to fix, on average, with the chief at day 90, against 4.4 h first come, first served; 19 hotspots missed, against 25 Average time to fix 3.8 4.0 4.2 4.4 4.6 hours Day 1 4.4 4.2 Day 7 4.4 4.1 Day 30 4.4 4.0 Day 60 4.4 4.0 Day 90 4.4 4.0 Hotspots missed, of 157 15 18 20 23 25 28 missed Day 1 25 23 Day 7 25 19 Day 30 25 18 Day 60 25 19 Day 90 25 19 First come, first served The chief, on its agents’ forecasts Same 24 crews, same simulated issues, 28 test days from 2 Nov. Placing crews ahead already gives 4.2 h with the day-1 models; what they learned by day 90 takes it to 4.0 h. Numbers"
+ },
+ {
+  "id": "ln-stack",
+  "h": "How it is built",
+  "text": "How it is built Channels Saathi chat voice or text, any phone WhatsApp a thin adapter One assistant core Transcribe scribe_v3 Understand and sort claude-sonnet-5-5 medium Check the photo claude-sonnet-5-5 medium Word the reply claude-sonnet-5-5 low Speak it eleven_v4_turbo Scrub personal details Place on the map Merge into one pin Route to agents The parameter card Check every number AI step code step The store Reports and pins anonymous; one shared table The agents The chief 8 agents, 24 simulated crews The model Gradient-boosted trees demand and time to fix for each agent, run live on every request Trained offline LightGBM on 180 simulated days; Opus 5.5 (effort xhigh and max) wrote the playbooks once Forecasts go back to the chief, who ranks tomorrow’s crews"
+ },
+ {
+  "id": "ln-close",
+  "h": "Designed for any Indian city",
+  "text": "Designed for any Indian city You say it in your words. Saathi maps it to the city’s own functions. The national municipal grievance taxonomy, IS 18006 (Part 5/Sec 1):2025 (BIS, 2025), says the same: its functions are the official’s mapping, not the citizen’s menu. Civic services Sanitation Roads Water License and permits Certificates Taxation Right to information Abatement of nuisance Event operations Public convenience and utility services Streetlights Maintenance of stadium, grounds and public buildings Municipal office and administration Handed on: police and 112 Women safety Traffic Emergency Built for The Rise of New India. A working prototype: designed for any Indian city, not yet deployed in one. The live city map The model view The code Mapping: ours, to the standard’s nine top-level functions (clause 5.1.10). IS 18006 (Part 5/Sec 1):2025, Bureau of Indian Standards, Aug 2025, read 30 Nov 2026."
+ }
+]

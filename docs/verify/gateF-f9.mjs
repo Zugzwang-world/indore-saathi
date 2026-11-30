@@ -13,12 +13,13 @@ const BASE = 'http://localhost:3060'; // the production build (web/dist) with /a
 const REPO = '/Users/hrishikesh/code/indore-saathi';
 const OUT = join(REPO, '.claude/worktrees/b9-verify/docs/verify');
 const ROOM = arg('room', phone ? 't-f9p001' : 't-f9d001');
-mkdirSync(join(REPO, 'out/verify-img/gateF'), { recursive: true });
+const IMGDIR = process.env.GATE_IMGDIR || 'gateF';
+mkdirSync(join(REPO, `out/verify-img/${IMGDIR}`), { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const res = { target: BASE + " (build) -> :3055 (vercel dev API)", forced: 'SAATHI_FORCE_CAP=all (vercel dev)', size: `${W}x${H}`, room: ROOM, started: new Date().toISOString(), checks: [], issues: { console: [], failed: [] } };
 const check = (id, status, detail) => { res.checks.push({ line: 'F9', id, status, detail }); console.log(String(status).toUpperCase().padEnd(5), `[F9] ${id}:`, String(detail).slice(0, 420)); };
 const ok = (c) => (c ? 'pass' : 'fail');
-const shot = (page, step) => page.screenshot({ path: join(REPO, `out/verify-img/gateF/${SZ}-F9-${step}.jpg`), type: 'jpeg', quality: 76 }).catch(() => {});
+const shot = (page, step) => page.screenshot({ path: join(REPO, `out/verify-img/${IMGDIR}/${SZ}-F9-${step}.jpg`), type: 'jpeg', quality: 76 }).catch(() => {});
 const browser = await launch({ args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone, locale: 'en-IN' });
 await ctx.addInitScript(() => {
@@ -107,6 +108,6 @@ try {
 finally {
   await browser.close();
   res.finished = new Date().toISOString();
-  writeFileSync(join(OUT, `gateF-${phone ? 'phone' : 'desktop'}-f9-20261130-A.json`), JSON.stringify(res, null, 1));
+  writeFileSync(join(OUT, `gateF-${phone ? 'phone' : 'desktop'}-f9-${process.env.GATE_STAMP || '20261130-A'}.json`), JSON.stringify(res, null, 1));
   console.log('issues', JSON.stringify(res.issues).slice(0, 400));
 }

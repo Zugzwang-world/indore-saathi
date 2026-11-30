@@ -1,0 +1,589 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-fx0000",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "tools",
+ "started": "2026-11-30T08:55:40.184Z",
+ "checks": [
+  {
+   "line": "F7",
+   "id": "map: no points or coins anywhere on the page",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "F7",
+   "id": "map opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 4358,
+    "works": {
+     "canvas": true,
+     "pins": 54,
+     "header": "37 pins from 61 reports, 30 still open"
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "F7",
+   "id": "map: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 12,
+     "y": 862,
+     "w": 136,
+     "h": 26
+    },
+    "viewport": "1440x900",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 97
+   }
+  },
+  {
+   "line": "F7",
+   "id": "map: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "F7",
+   "id": "chat: no points or coins anywhere on the page",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "F7",
+   "id": "chat opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 608,
+    "works": {
+     "mic": 1,
+     "file": 1,
+     "chips": 3
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "F7",
+   "id": "chat: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 12,
+     "y": 862,
+     "w": 136,
+     "h": 26
+    },
+    "viewport": "1440x900",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 14
+   }
+  },
+  {
+   "line": "F7",
+   "id": "chat: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "F7",
+   "id": "ops: no points or coins anywhere on the page",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "F7",
+   "id": "ops opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 7729,
+    "works": {
+     "brief": true,
+     "plan_cards": 2,
+     "tonight": true
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "F7",
+   "id": "ops: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 12,
+     "y": 862,
+     "w": 136,
+     "h": 26
+    },
+    "viewport": "1440x900",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 61
+   }
+  },
+  {
+   "line": "F7",
+   "id": "ops: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "F7",
+   "id": "crew: no points or coins anywhere on the page",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "F7",
+   "id": "crew opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 2350,
+    "works": {
+     "list": "Today Crew names are simulated. New task Verified and closed 5 extra sweepers at BCC Food Court BCC Food Court 5 sweepers, from 22:00 set by the official, count"
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "F7",
+   "id": "crew: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 12,
+     "y": 862,
+     "w": 136,
+     "h": 26
+    },
+    "viewport": "1440x900",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 17
+   }
+  },
+  {
+   "line": "F7",
+   "id": "crew: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "F7",
+   "id": "official: no points or coins anywhere on the page",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "F7",
+   "id": "official opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 4085,
+    "works": {
+     "cards": 33,
+     "heading": "Open and assigned\n31",
+     "canvas": true
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "F7",
+   "id": "official: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "fail",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 652,
+     "y": 16,
+     "w": 136,
+     "h": 26
+    },
+    "viewport": "1440x900",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 91
+   }
+  },
+  {
+   "line": "F7",
+   "id": "official: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "F7",
+   "id": "memory: no points or coins anywhere on the page",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "F7",
+   "id": "memory opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 4382,
+    "works": {
+     "chars": 732,
+     "model_view": true,
+     "simulated": true,
+     "head": "स The city remembers room demo Officials City Ops Live map Saathi chat The last event Tonight: the learning model 8 3 OpenFreeMap © OpenMapTiles Data from OpenStreetMap 18:44 22 Oct, Indore Startup Ni",
+     "model_bits": [
+      " Saathi chat The last event Tonight: the learning model 8 3 OpenFreeMap © OpenMapTiles Data from OpenStreetMap 18:4"
+     ]
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "F7",
+   "id": "memory: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 12,
+     "y": 862,
+     "w": 136,
+     "h": 26
+    },
+    "viewport": "1440x900",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 19
+   }
+  },
+  {
+   "line": "F7",
+   "id": "memory: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "F7",
+   "id": "how: no points or coins anywhere on the page",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "F7",
+   "id": "how opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 3866,
+    "works": {
+     "chars": 2480,
+     "head": "स Indore Saathi Live map Saathi chat Under the hood Every report takes the same path. AI sorts it, finds the place words and writes the words; code places it, merges it and counts. Each step is timed."
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "F7",
+   "id": "how: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 12,
+     "y": 862,
+     "w": 136,
+     "h": 26
+    },
+    "viewport": "1440x900",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 4
+   }
+  },
+  {
+   "line": "F7",
+   "id": "how: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "F7",
+   "id": "explore: no points or coins anywhere on the page",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "F7",
+   "id": "explore opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 7177,
+    "works": {
+     "canvas": 1,
+     "stylised": true,
+     "loop_fallback": 0,
+     "head": "RAJWADA, INDORE Stylised 3D, not to scale ← Back to the story"
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "F7",
+   "id": "explore: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 12,
+     "y": 862,
+     "w": 136,
+     "h": 26
+    },
+    "viewport": "1440x900",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 0
+   }
+  },
+  {
+   "line": "F7",
+   "id": "explore: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "F7",
+   "id": "presenter: no points or coins anywhere on the page",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "F7",
+   "id": "presenter opens and works",
+   "status": "pass",
+   "detail": {
+    "loadMs": 3046,
+    "works": {
+     "steps": 7,
+     "auto_crew_radio": "Off",
+     "story_step": true,
+     "mentions_new_chapters": {
+      "explore": true,
+      "report": true,
+      "together": true,
+      "acts": true,
+      "learns": true
+     },
+     "run_sheet": [
+      "1 Reset the demo room Puts the demo room back to its seeded reports. The public city map is not touched. Afterwards, open the memory once so",
+      "WhatsApp reports land in Pick the demo room only if WhatsApp is on for this demo, meaning a judge’s number was added by hand in Meta’s test ",
+      "3 Auto crew (simulated) When on, the crew of each task dispatched in the demo room acknowledges it and sends Done with the cleared sample ph",
+      "4 Put the QR code on the screen It opens the Saathi chat in the demo room on a judge’s own phone. The address under the code is for anyone w",
+      "5 Open the story in a second tab The story at /, in the demo room: one example, the bins by the Rajwada food stalls, from landing in Indore ",
+      "6 If the story misbehaves, walk the tools The same loop, page by page, all in the demo room. The chat Report the bins by voice, with a photo",
+      "7 Keep the video ready If the network fails, play it full screen with sound. It is a local file and needs no network. Open it in its player "
+     ]
+    },
+    "overflow": "none",
+    "errors": {
+     "console": [],
+     "failed": [],
+     "pageerrors": []
+    }
+   }
+  },
+  {
+   "line": "F7",
+   "id": "presenter: \"Back to the story\" is present, on top, in the right place and covers no control",
+   "status": "pass",
+   "detail": {
+    "text": "← Back to the story",
+    "aria": "Back to the story",
+    "href": "/?room=demo",
+    "box": {
+     "x": 12,
+     "y": 862,
+     "w": 136,
+     "h": 26
+    },
+    "viewport": "1440x900",
+    "onTop": true,
+    "overControlsTop": [],
+    "overControlsBottom": [],
+    "overHeadingsTop": [],
+    "overHeadingsBottom": [],
+    "controlsChecked": 22
+   }
+  },
+  {
+   "line": "F7",
+   "id": "presenter: \"Back to the story\" lands on the story (/) and keeps the demo room",
+   "status": "pass",
+   "detail": "/?room=demo"
+  },
+  {
+   "line": "F7",
+   "id": "/tour?room=t-xxxxxx lands on /?room=t-xxxxxx (the story, query kept)",
+   "status": "pass",
+   "detail": {
+    "landed": "/?room=t-7semcp",
+    "h1": "Indore Saathi",
+    "sent": "/tour?room=t-7semcp"
+   }
+  },
+  {
+   "line": "F7",
+   "id": "/tour?room=t-xxxxxx&chapter=3 keeps both parameters",
+   "status": "pass",
+   "detail": "/?room=t-7semcp&chapter=3"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:map": "none",
+  "points:map": "none",
+  "overflow:chat": "none",
+  "points:chat": "none",
+  "overflow:ops": "none",
+  "points:ops": "none",
+  "overflow:crew": "none",
+  "points:crew": "none",
+  "overflow:official": "none",
+  "points:official": "none",
+  "overflow:memory": "none",
+  "points:memory": "none",
+  "overflow:how": "none",
+  "points:how": "none",
+  "overflow:explore": "none",
+  "points:explore": "none",
+  "overflow:presenter": "none",
+  "points:presenter": "none"
+ },
+ "shots": [
+  "out/verify-img/gateF-prod/1440-TOOLS-map-1-top.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-map-2-bottom.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-map-3-back-on-story.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-chat-1-top.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-chat-2-bottom.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-ops-1-top.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-ops-2-bottom.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-crew-1-top.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-crew-2-bottom.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-official-1-top.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-official-2-bottom.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-memory-1-top.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-memory-2-bottom.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-how-1-top.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-how-2-bottom.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-explore-1-top.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-explore-2-bottom.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-presenter-1-top.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-presenter-2-bottom.jpg",
+  "out/verify-img/gateF-prod/1440-TOOLS-tour-redirect.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 0.6112,
+  "elevenlabs": 0.2832
+ },
+ "auto_crew_before": false,
+ "spend_after": {
+  "anthropic": 0.6404,
+  "elevenlabs": 0.2995
+ },
+ "auto_crew_after": false,
+ "finished": "2026-11-30T08:57:00.123Z"
+}

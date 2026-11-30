@@ -1,0 +1,35 @@
+{
+ "url": "https://indore-saathi.vercel.app",
+ "room": "t-fpd302",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "lockcheck",
+ "started": "2026-11-30T09:27:42.948Z",
+ "checks": [
+  {
+   "line": "F4",
+   "id": "the issue's conversation is Locked once the pin is closed (state reads Locked, no composer)",
+   "status": "pass",
+   "detail": "state \"Locked\"; .ic.locked 1; inputs 0; text: Sanitation owns this issue, for the city Locked Dustbins overflowing near food carts close to Rajwada Rajwada food stalls · 1 person · 2 reports Sanitation CITY 14:55 Sanitation has this issue for the city. Every step shows here, and this c"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/gateF-prod/1440-F4-conversation-locked.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 1.2186,
+  "elevenlabs": 0.424
+ },
+ "spend_after": {
+  "anthropic": 1.2224,
+  "elevenlabs": 0.424
+ },
+ "finished": "2026-11-30T09:27:54.684Z"
+}
