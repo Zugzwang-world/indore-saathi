@@ -9,6 +9,11 @@ Updated: 30 Nov 2026, evening IST. **B8 and B9 are on production, tagged `final-
 - Absorb the founder's question rule (CLAUDE.md, Founder communication; DECISIONS 131) into the kit's template and skills.
 - Absorb his new drawing workflow: he draws the frontend story flow on paper and explains it by voice; Claude Code configures everything underneath.
 
+## For the final brief (founder, 30 Nov 2026)
+
+- On WhatsApp the quick acknowledgement "मिल गया! इसे मैप पर लगा रहे हैं। Got it, placing it on the map." fired on a plain "hi" before Saathi knew it was a greeting; it should go only when the turn is a report.
+- `/api/whatsapp` counts status webhooks but neither logs nor stores them, so a failed delivery is invisible from our side; log a failed status's error code and title at least.
+
 ## Where it stands
 
 - **Live:** https://indore-saathi.vercel.app is the six-chapter story at `/` (B8's structure, finished in B9): the landing's one-minute pitch and reel; Rajwada in 3D with Saathi as a tour guide; reporting by voice with a live photo on a map that mirrors the phone; the report becoming the city's data and splitting across agents; the city acting through a family tree of agents and crews with eight honest flows; and the city learning from a real model trained and validated on 180 simulated days. The app pages (`/map`, `/chat`, `/ops`, `/crew`, `/official`, `/memory`, `/how`, `/explore`, `/presenter`) carry the same upgrades. Points and coins are gone everywhere.
@@ -18,6 +23,7 @@ Updated: 30 Nov 2026, evening IST. **B8 and B9 are on production, tagged `final-
 - **Spend this run:** Anthropic about 10.2 of 20 USD (preview testing 3.45, production gate 1.41, the model's Opus calls 5.38), ElevenLabs about 2.3 of 10, fal 0.58 of 10. Production's live ledger: 7.80 of 30 USD Anthropic and 2.40 of 10 ElevenLabs; no daily limit (refinement C), the totals are the hard stop.
 - **`city`** reseeded after the merge (52 pins, 126 reports, 2 events, with reporter data).
 - **WhatsApp** (DECISIONS 200): all five keys on Vercel, room `demo`, `/api/whatsapp` passes Meta's verify, `/privacy` live, a 1024 px स icon on the founder's Desktop for Meta. Webhook configured in Meta (callback ours, `messages` field on) and our app subscribed to WABA 1860711665064071 (DECISIONS 201). Meta still delivers only dashboard test webhooks while the app is unpublished.
+- **WhatsApp replies are not delivered** (DECISIONS 202): the first real test (16:35 IST) reached Saathi and made a pin in `demo`, and Meta accepted all four replies, but every one then failed with 131031 "Business Account locked".
 - **Blocked:** Meta health says BLOCKED: payment method error on the WABA, business not verified, business profile missing legal name, country and website. Replies inside the 24-hour window are not blocked by these.
 
 ## Next
