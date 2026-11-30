@@ -248,7 +248,7 @@ Every report is anonymous knowledge with a place and a time. `/memory` replays t
 
 ## The learning model
 
-**Simulated history, a real model.** {{MODEL_LABEL}}. The model is real: LightGBM trees trained and validated for real. The history is simulated: no citizen's data is in it.
+**Simulated history, a real model: trained and validated for real on {{MODEL_HISTORY_DAYS}} simulated days of Indore. It proves the method, not the city's numbers.** The model is real: LightGBM trees, trained and validated for real. The history is simulated: no citizen's data is in it.
 
 | | Simulated | Real |
 | --- | --- | --- |
@@ -271,7 +271,7 @@ The test window is the last {{MODEL_TEST_DAYS}} simulated days (2 to 29 Nov 2026
 
 Read it plainly: with one or seven days of history the model is worse than a running average, it crosses between 7 and 30 days, and at day 90 it has {{MODEL_DAY90_HITS_GAIN_PCT}} percent more top-{{MODEL_TOP_K}} hits than the best baseline and a deviance {{MODEL_DAY90_SKILL_DEV_PCT}} percent lower. A rolling backtest of the live configuration (origins in the history, each scoring the next {{MODEL_BACKTEST_DAYS_EACH}} days) gives {{MODEL_BACKTEST_HITS_N}} hits of {{MODEL_BACKTEST_HITS_M}} possible against the best baseline's {{MODEL_BACKTEST_BASELINE_HITS_N}}. We do not headline mean absolute error: most cells have no report at all, so a forecast of zero everywhere scores as well on it as the day-1 model, and the hit rate and the deviance are the honest measures.
 
-**Is it luck?** The released history is one seed. On {{MODEL_WORLDS_OTHER_N}} other simulated worlds (`uv run model/run.py seeds`), the day-90 model beats the best baseline's deviance in every world, and **across all {{MODEL_WORLDS_N}} worlds it gets +{{MODEL_WORLDS_GAIN_LOW_PCT}} to +{{MODEL_WORLDS_GAIN_HIGH_PCT}} percent more top-{{MODEL_TOP_K}} hits than the best baseline; the released seed is the highest of the {{MODEL_WORLDS_N}}.** Quote the range, not only the top. The deviance is {{MODEL_WORLDS_DEV_LOW_PCT}} to {{MODEL_WORLDS_DEV_HIGH_PCT}} percent better in all of them.
+**Is it luck?** The released history is one seed. On {{MODEL_WORLDS_OTHER_N}} other simulated worlds (`uv run model/run.py seeds`), the day-90 model beats the best baseline's deviance in every world, and **across all {{MODEL_WORLDS_N}} worlds it gets +{{MODEL_WORLDS_GAIN_LOW_PCT}} to +{{MODEL_WORLDS_GAIN_HIGH_PCT}} percent more top-{{MODEL_TOP_K}} hits than the best baseline; the released seed is the highest of the {{MODEL_WORLDS_N}}.** The deviance is {{MODEL_WORLDS_DEV_LOW_PCT}} to {{MODEL_WORLDS_DEV_HIGH_PCT}} percent better in all of them.
 
 ### The chief's replay: the honest split
 

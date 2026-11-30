@@ -231,7 +231,7 @@ Every report is anonymous knowledge with a place and a time. `/memory` replays t
 
 ## The learning model
 
-**Simulated history, a real model.** On simulated history: it proves the method, not the city's numbers. The model is real: LightGBM trees trained and validated for real. The history is simulated: no citizen's data is in it.
+**Simulated history, a real model: trained and validated for real on 180 simulated days of Indore. It proves the method, not the city's numbers.** The model is real: LightGBM trees, trained and validated for real. The history is simulated: no citizen's data is in it.
 
 | | Simulated | Real |
 | --- | --- | --- |
@@ -254,7 +254,7 @@ The test window is the last 28 simulated days (2 to 29 Nov 2026, Diwali is in it
 
 Read it plainly: with one or seven days of history the model is worse than a running average, it crosses between 7 and 30 days, and at day 90 it has 28 percent more top-20 hits than the best baseline and a deviance 9.0 percent lower. A rolling backtest of the live configuration (origins in the history, each scoring the next 14 days) gives 746 hits of 1680 possible against the best baseline's 560. We do not headline mean absolute error: most cells have no report at all, so a forecast of zero everywhere scores as well on it as the day-1 model, and the hit rate and the deviance are the honest measures.
 
-**Is it luck?** The released history is one seed. On 6 other simulated worlds (`uv run model/run.py seeds`), the day-90 model beats the best baseline's deviance in every world, and **across all 7 worlds it gets +8 to +28 percent more top-20 hits than the best baseline; the released seed is the highest of the 7.** Quote the range, not only the top. The deviance is 4.6 to 13.2 percent better in all of them.
+**Is it luck?** The released history is one seed. On 6 other simulated worlds (`uv run model/run.py seeds`), the day-90 model beats the best baseline's deviance in every world, and **across all 7 worlds it gets +8 to +28 percent more top-20 hits than the best baseline; the released seed is the highest of the 7.** The deviance is 4.6 to 13.2 percent better in all of them.
 
 ### The chief's replay: the honest split
 
