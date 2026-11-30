@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Indore Saathi: one WhatsApp assistant for every citizen of Indore that turns what people say into a live, shared city map, and a memory that helps the government decide better. For the Build 2036 hackathon (Hack2skill, 11th TiE Global Summit 2026, Indore), The Rise of New India challenge (leaning, see OPEN.md).
+Indore Saathi: Indore's AI companion for visitors, citizens and the city. It turns what people say, by voice or text with a live photo, into a live, shared city map; department agents and simulated crews act on it; and a real learning model, trained and validated on simulated history, helps the city decide better. WhatsApp is the next channel: the adapter is built and a real message has reached the map; replies go live once Meta verifies the business. For the Build 2036 hackathon (Hack2skill, 11th TiE Global Summit 2026, Indore), The Rise of New India challenge.
 
 Repo Zugzwang-world/indore-saathi, started 26 Nov 2026, tempo **marathon**. Judging lens: no criteria are published; the portal shows an AI Evaluation Score, so the problem, the fit with the challenge, the architecture and the working proof must each be stated in explicit words in the brief, the deck and the README; the top 10 then demo in person on 14 Dec.
 
@@ -60,14 +60,19 @@ Each lane edits only its own folders. A lane that needs a contract change (a fil
 | API-2 | builder | web/api/whatsapp.ts, web/api/wa-outbox.ts, web/server/whatsapp/ |
 | API | builder | web/api/, web/server/, supabase/ (phase 1 and wave 2 fixes, when no API-1 or API-2 lane runs on the same files) |
 | UI-1 | builder | web/src/pages/OfficialPage.tsx, web/src/pages/MemoryPage.tsx, web/src/components/officials/, web/src/components/memory/, web/src/lib/officials.ts, web/src/lib/memory.ts |
-| UI-2 | builder | web/src/pages/TourPage.tsx, web/src/components/tour/, web/src/lib/tour.ts, web/src/pages/ChatPage.tsx, web/src/pages/chat.css, web/src/pages/MapPage.tsx, web/src/pages/map.css |
+| UI-2 | builder | web/src/components/tour/, web/src/lib/tour.ts, web/src/pages/ChatPage.tsx, web/src/pages/chat.css, web/src/pages/MapPage.tsx, web/src/pages/map.css |
 | UI | builder | web/src/, web/index.html (phase 1 and wave 2 fixes, when no UI-1 or UI-2 lane runs on the same files) |
 | Data | builder-fast | web/content/, web/public/, scripts/bench/, scripts/seed/ |
 | Media | builder-fast | README.md, docs/submission.md, docs/DEMO-DAY.md, docs/deck/, docs/video/, scripts/deck/, scripts/video/, scripts/tts.py |
+| PHONE (B10) | builder | web/src/pages/StoryPage.tsx, web/src/components/story/ReportPanel.tsx, web/src/components/story/citizen/, web/src/pages/ChatPage.tsx, web/src/pages/chat.css, web/src/lib/story.ts, web/src/lib/tour.ts |
+| REEL (B10) | builder | scripts/reel/, web/public/reel/, web/src/components/story/landing/ |
+| SURFACE (B10) | builder-fast | web/src/components/Architecture.tsx, web/src/components/story/learn/, web/src/components/story/LearnPanel.tsx, web/src/pages/PresenterPage.tsx, presenter.css, PrivacyPage.tsx, privacy.css, web/src/components/officials/fixtures.ts, web/src/lib/officials.ts, web/index.html, web/public/og.*, scripts/share/ |
+| API (B10) | builder | web/api/, web/server/, web/src/components/ops/, web/src/components/story/ops/, web/src/components/story/CityPanel.tsx, web/src/lib/ops.ts, web/public/audio/fillers/ |
+| DOCS (B10) | builder-fast | docs/deck/readme.md.tpl, docs/deck/facts.json, docs/deck/form.md.tpl, scripts/deck/fill.py, README.md (generated), docs/readme/, docs/README.md, docs/verify/README.md |
 
-Night run (26 to 27 Nov, `docs/briefs/N0-night-run.md`): API-1, API-2, UI-1, UI-2, Data and Media run in parallel; the 3D lane (B5) runs in its own session on branch `lane-3d` and merges only under B5's rule.
+Each run's lanes are in its brief (`docs/briefs/`); B10, the core code freeze (`docs/briefs/B10-core-freeze.md`), ran PHONE, REEL, SURFACE, API and DOCS in parallel, with a read-only AUDIT. After B10 the founder's changes are user flow, look and words only.
 
-The interfaces between lanes are in [contract/README.md](contract/README.md) and [web/shared/types.ts](web/shared/types.ts) (/kit:scope, 26 Nov 2026). The 3D lane is out until the Demo Day layer (DECISIONS 17).
+The interfaces between lanes are in [contract/README.md](contract/README.md) and [web/shared/types.ts](web/shared/types.ts) (/kit:scope, 26 Nov 2026).
 
 
 Only the Coordinator edits docs/thinking-partner/ and this file. The thinking partner writes briefs into docs/briefs/.
@@ -118,6 +123,8 @@ Check every CLI name, version, endpoint, model ID, frontmatter key and free-tier
 - Deck: `uv run scripts/deck/build_deck.py --template docs/deck/template.pptx --content docs/deck/deck.yaml --out out/deck/deck.pptx`, then `uv run scripts/deck/render_deck.py out/deck/deck.pptx --max-mb 5`
 - Smoke, per module: `$KIT_HOME/modules/<module>/smoke.sh --repo .`
 - Type-check the server code: `cd web && npx tsc --noEmit -p api`
+- Smoke, free (every route at 1440x900 and 390x844: loads, no error, no sideways scroll, no banned words, honest labels; no paid call): `node scripts/gate/smoke.mjs URL` (a protected preview: `vercel env run -- node scripts/gate/smoke.mjs URL`)
+- The reel, both cuts (one live run, about 0.4 USD of the site's budget): `scripts/reel/run.sh URL`; the README's snapshots: `vercel env run -- node scripts/reel/shots.mjs --url URL --readme`
 - Benchmark (writes `web/content/numbers.json`, the one source of numbers): `uv run scripts/bench/run.py --url https://indore-saathi.vercel.app`
 - Reset a room: `curl -X POST 'https://indore-saathi.vercel.app/api/reset?room=demo'` (the city room is reseeded with `scripts/seed/`)
 - Deck numbers: `build_deck.py ... --numbers web/content/numbers.json`

@@ -13,8 +13,8 @@
   "GATE_F_DATE": "30 Nov 2026",
   "GATE_F_LINES_N": "18",
   "GATE_F_PASS_N": "18",
-  "GATE_C_RESULT": "",
-  "GATE_C_PREVIEW": "",
-  "GATE_C_PROD": "",
+  "GATE_C_RESULT": "On 30 Nov 2026 the core freeze was walked again like a judge, on the preview and then on production, at 1440x900 and 390x844 with voice: the full gate (F1 to F9, G1 to G3, the officials' lines, O1 to O6, the always lines) passed every line at both sizes (the two lines at a forced spend cap were walked on the same build run locally, not by forcing the live site's cap), and gate C (no WhatsApp on the site, chapter 3 on a phone, the reel uncropped, Hinglish by voice, the spoken approve's first sound within 0.15 s, the parked adapter, the share preview) passed every line.",
+  "GATE_C_PREVIEW": "docs/verify/b10-prev-gateC-20261130.md",
+  "GATE_C_PROD": "docs/verify/b10-prod-gateC-20261130.md",
   "CI_BADGE": ""
 }
