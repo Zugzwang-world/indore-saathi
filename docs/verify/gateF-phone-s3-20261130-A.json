@@ -1,0 +1,175 @@
+{
+ "url": "https://indore-saathi-n597gtrbo-hrizzup.vercel.app",
+ "room": "t-fp3a03",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "s3",
+ "started": "2026-11-30T07:33:57.551Z",
+ "checks": [
+  {
+   "line": "F3",
+   "id": "the phone and the live 2D map beside it (map drawn, labelled \"mirroring the phone\")",
+   "status": "pass",
+   "detail": "{\"dots\":53,\"sim\":52,\"mine\":1,\"voice\":0,\"ok\":0,\"callout\":\"\",\"thumb\":false,\"canvas\":true,\"chips\":[\"Live map, mirroring the phone\"]}"
+  },
+  {
+   "line": "F3",
+   "id": "the place is kept: chip \"You're at Rajwada, by the food stalls\"",
+   "status": "pass",
+   "detail": "You're at Rajwada, by the food stalls"
+  },
+  {
+   "line": "F3",
+   "id": "the city's other pins are around it (simulated background pins on the map)",
+   "status": "pass",
+   "detail": "53 pins on the live map, 52 marked simulated; foot: Live map, mirroring the phone"
+  },
+  {
+   "line": "F3",
+   "id": "no step flow and no legend (no \"step flow\", \"legend\", numbered path infographic)",
+   "status": "pass",
+   "detail": "3 Report Say it once, in your voice In Hindi, Hinglish or English, with a live photo, Saathi sorts it and pins it on the map. Do it for me Open the chat Placed: Rajwada food stalls the place is set from the mission Tell Saathi what you see Hold the mic, or tap"
+  },
+  {
+   "line": "F3",
+   "id": "the pin appears on the map (your pin, ringed) when the report is placed",
+   "status": "pass",
+   "detail": "your pins on the map: 2; pin event 2561 ms after the tap"
+  },
+  {
+   "line": "F3",
+   "id": "the chat shows motion cards (pin, understood, placed, category), not plain bubbles",
+   "status": "pass",
+   "detail": "cards: understood: Understood: garbageSonnet 5.5, medium effort | placed: Placed: Rajwada food stalls | pin: On the mapRajwada food stalls · first to report | category: Category: SanitationSonnet 5.5, medium effort | routed: Sent to SanitationSanitation | params: What the city learns from itKind and categoriesGarbageSanitationHour13"
+  },
+  {
+   "line": "F3",
+   "id": "each step appears around the phone as it happens (\"Understood: garbage\", \"Placed: Rajwada food stalls\")",
+   "status": "pass",
+   "detail": "[\"Understood: garbageby Sonnet 5.5, medium effort\",\"Placed: Rajwada food stalls\",\"On the map Rajwada food stalls · first to report\",\"Sent to Sanitation\"]"
+  },
+  {
+   "line": "F3",
+   "id": "the pin card reads \"On the map\", first to report",
+   "status": "pass",
+   "detail": "On the mapRajwada food stalls · first to report"
+  },
+  {
+   "line": "F3",
+   "id": "a voice note: the filler plays at once, the note is heard, and a voice card shows",
+   "status": "pass",
+   "detail": "filler 73 ms; heard \"राजबाता के पास खाने के थेलों के पास dustbin भर गए हैं।\"; voice card: Voice note heardHindiScribe v3"
+  },
+  {
+   "line": "F3",
+   "id": "a voice badge attaches to your pin on the map",
+   "status": "pass",
+   "detail": "voice badges on the map: 1"
+  },
+  {
+   "line": "F3",
+   "id": "the voice note's reply is spoken",
+   "status": "pass",
+   "detail": "first non-filler audio 4472 ms after release (data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU)"
+  },
+  {
+   "line": "F3",
+   "id": "the photo (labelled sample) is staged",
+   "status": "pass",
+   "detail": "Your photo goes with your next message sample photo Send it now"
+  },
+  {
+   "line": "F3",
+   "id": "the photo is verified: a \"photo verified\" card in the chat and a step beside the phone",
+   "status": "pass",
+   "detail": "card: Photo verifiedlive photo, shown on the issueSonnet 5.5; trail: Photo verified live photo, shown on the issue; verdict yes in 3660 ms"
+  },
+  {
+   "line": "F3",
+   "id": "the pin becomes a photo pin with its thumbnail on the map",
+   "status": "pass",
+   "detail": "verified ticks 1; thumbnail element: true"
+  },
+  {
+   "line": "F3",
+   "id": "one small callout by the pin reads the two measured times from numbers.json (2.6 s to the pin, 4.1 s to the spoken reply)",
+   "status": "pass",
+   "detail": "2.6 sto the pin 4.1 sto the spoken reply median of 30 live runs, 27 Nov 2026"
+  },
+  {
+   "line": "F3",
+   "id": "no points or coins on chapter 3",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "line": "F3",
+   "id": "the chapter ends on your own pin",
+   "status": "pass",
+   "detail": "story state pin Rajwada food stalls; 3 Report Say it once, in your voice In Hindi, Hinglish or English, with a live photo, Saathi sorts it and pins it on the map. Do it for me Open the chat Placed:"
+  }
+ ],
+ "issues": {
+  "console": [
+   "s3: Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "failed": [
+   "s3: HTTP 404 /api/issue/photo?room=t-fp3a03&id=r_trx2lbcm"
+  ],
+  "pageerrors": []
+ },
+ "notes": [
+  "phone: the chat sheet closed by itself after the pin; reopening it from the status button (\"Your pin is on the map\")",
+  "phone: the chat sheet closed by itself after the pin; reopening it from the status button (\"Your pin is on the map\")",
+  "room t-fp3a03: [{\"kind\":\"garbage\",\"place\":\"Rajwada food stalls\",\"count\":2,\"verified\":true}]"
+ ],
+ "timings": {
+  "f3_text_turn": {
+   "pin_ms": 2561,
+   "server_pin_ms": 2444
+  },
+  "f3_voice_turn": {
+   "filler_ms": 73,
+   "pin_ms": 2867,
+   "first_audio_ms": 4472,
+   "heard": "राजबाता के पास खाने के थेलों के पास dustbin भर गए हैं।"
+  },
+  "f3_photo_turn": {
+   "photo_check_ms": 3660,
+   "verdict": "yes"
+  },
+  "numbers_json_check": "numbers.json not served at /numbers.json (read from the bundle)",
+  "points:ch3": "none",
+  "overflow:ch3": "none"
+ },
+ "shots": [
+  "out/verify-img/gateF/390-F3-chapter-top.jpg",
+  "out/verify-img/gateF/390-F3-before-report.jpg",
+  "out/verify-img/gateF/390-F3-pin-appears.jpg",
+  "out/verify-img/gateF/390-F3-sheet-closed-after-pin.jpg",
+  "out/verify-img/gateF/390-F3-recording.jpg",
+  "out/verify-img/gateF/390-F3-voice-badge.jpg",
+  "out/verify-img/gateF/390-F3-sheet-closed-after-pin.jpg",
+  "out/verify-img/gateF/390-F3-camera.jpg",
+  "out/verify-img/gateF/390-F3-photo-staged.jpg",
+  "out/verify-img/gateF/390-F3-photo-pin.jpg",
+  "out/verify-img/gateF/390-F3-chapter-end.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 2.3004,
+  "elevenlabs": 1.2949
+ },
+ "server_pins": [
+  {
+   "kind": "garbage",
+   "place": "Rajwada food stalls",
+   "count": 2,
+   "verified": true
+  }
+ ],
+ "spend_after": {
+  "anthropic": 2.3416,
+  "elevenlabs": 1.3108
+ },
+ "finished": "2026-11-30T07:35:24.192Z"
+}

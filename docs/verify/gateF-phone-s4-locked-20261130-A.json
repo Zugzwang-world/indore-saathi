@@ -1,0 +1,138 @@
+{
+ "url": "https://indore-saathi-n597gtrbo-hrizzup.vercel.app",
+ "room": "t-fp3a03",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "s4-locked",
+ "started": "2026-11-30T07:57:07.238Z",
+ "checks": [
+  {
+   "line": "F4",
+   "id": "chapter 4 shows the same phone and live map, no flow diagram",
+   "status": "pass",
+   "detail": "4 Together From your report to the city’s agents Others join it, the city reads what it means, and the right agents take it. Sorted, routed, in its conversation The parameter card what the model learns from Sent to Women safety with Streetlights Into the agent"
+  },
+  {
+   "line": "F4",
+   "id": "the merged step names the rule (code: same kind, within 120 m and 12 hours)",
+   "status": "pass",
+   "detail": "merged in code: same kind, within 120 m and 12 hours Understood: safetyby Sonnet 5.5, medium effort Wome"
+  },
+  {
+   "line": "F4",
+   "id": "the three neighbours are labelled synthetic voices",
+   "status": "pass",
+   "detail": "ra bhar gaya, badbu aa rahi hai. joined synthetic voices, three simulated neighbours Joined: 5 reports 4 people on o"
+  },
+  {
+   "line": "F4",
+   "id": "the dark-lane report (\"the lane behind Rajwada is dark at night, unsafe for girls\") arrives, labelled synthetic voice, simulated neighbour",
+   "status": "pass",
+   "detail": "e behind Rajwada is dark at night, unsafe for girls. Understood by Sonnet 5.5, medium effort safety · women’s saf"
+  },
+  {
+   "line": "F4",
+   "id": "it is sorted into two tags, Streetlights and Women safety, the primary first (labelled PRIMARY, the other JOINS)",
+   "status": "pass",
+   "detail": "category card tags: [\"Women safety PRIMARY\",\"Streetlights JOINS\"]; on the map: [\"Women safety\",\"Streetlights\"]; card: Women safety + Streetlights Sonnet 5.5, medium effort Women safety PRIMARY Streetlights JOINS"
+  },
+  {
+   "line": "F4",
+   "id": "\"Understood by Sonnet 5.5, medium effort\" is on screen",
+   "status": "pass",
+   "detail": "Understood by Sonnet 5.5, medium effort safety · women’s safety, dark spot"
+  },
+  {
+   "line": "F4",
+   "id": "the parameter card shows the fields the model learns from (kind and categories, place, hour, day type, urgency, language, people, photo verified, time to fix)",
+   "status": "pass",
+   "detail": "WHAT THE CITY LEARNS FROM IT KIND AND CATEGORIES Safety Women safety Streetlights JOINS PLACE Rajwada HOUR 13:00 slot 10-14 DAY TYPE Weekday URGENCY High LANGUAGE English PEOPLE 1 PHOTO VERIFIED Not yet TIME TO FIX Once fixed Understood by Sonnet 5.5, medium effort"
+  },
+  {
+   "line": "F4",
+   "id": "the report flows to its agents (routed card)",
+   "status": "pass",
+   "detail": "Sent to Women safety with Streetlights Women safety Streetlights"
+  },
+  {
+   "line": "F4",
+   "id": "the agents' priority list orders urgency, then people, then age (header; yours first by urgency, then the simulated background in the same order)",
+   "status": "fail",
+   "detail": "THE AGENTS’ QUEUE urgency, then people, then age SIMULATED BACKGROUND, SAME ORDER 1 Water problem re | live urgency order , background 3>3 | rows: 1 Water problem reported at Bhawarkua Square Water · 2 people · 3 days ago · simulated URGENT || 2 Road problem reported at Radisson Square Roads · 2 people · 1 days ago · simulated URGENT"
+  },
+  {
+   "line": "F4",
+   "id": "the issue's conversation opens, owned by one agent on the corporation's side, Open",
+   "status": "fail",
+   "detail": "Sanitation owns this issue, for the city Locked Dustbins overflowing near food stalls close to Rajwada Rajwada food stalls · 4 people · 5 reports Sanitation CITY 13:04 Sanitation has this issue for the city. Every step shows here, and this conversation closes once it is fixed. Sanitation CITY 13:25 Assigned to Sanitati"
+  },
+  {
+   "line": "F4",
+   "id": "the issue's conversation locks once the pin is closed (state reads Locked, no composer)",
+   "status": "pass",
+   "detail": "state \"Locked\"; .ic.locked 1; inputs in the conversation 0; text: Sanitation owns this issue, for the city Locked Dustbins overflowing near food stalls close to Rajwada Rajwada food stalls · 4 people · 5 reports Sanitation CITY 13:04 Sanitation has this issue for the city. Every step shows here, and this conversation closes "
+  },
+  {
+   "line": "F4",
+   "id": "each step appears beside the phone (trail: Joined, Understood by Sonnet 5.5, categories, the parameter card, routed, queue, conversation)",
+   "status": "pass",
+   "detail": "Placed: Rajwada food stalls the place is set from the mission | Photo verified live photo, shown on the issue | Joined: 5 reports4 people on one pin · merged in code: same kind, within 120 m and 12 hours | Understood: safetyby Sonnet 5.5, medium effort | Women safety + Streetlightsprimary agent first | The parameter card what the model learns from | Sent to Women safety with Streetlights | Into the agents’ queue urgency, then people, then age"
+  },
+  {
+   "line": "F4",
+   "id": "no points or coins on chapter 4",
+   "status": "pass",
+   "detail": "[]"
+  }
+ ],
+ "issues": {
+  "console": [
+   "s4: Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "failed": [
+   "s4: HTTP 404 /api/issue/photo?room=t-fp3a03&id=r_trx2lbcm"
+  ],
+  "pageerrors": []
+ },
+ "notes": [
+  "server pins: [{\"kind\":\"safety\",\"place\":\"Rajwada\",\"count\":1,\"verified\":true},{\"kind\":\"garbage\",\"place\":\"Rajwada food stalls\",\"count\":5,\"verified\":true}]"
+ ],
+ "timings": {
+  "f4_total_ms": 2505,
+  "points:ch4": "none",
+  "overflow:ch4": "none"
+ },
+ "shots": [
+  "out/verify-img/gateF/390-F4-before.jpg",
+  "out/verify-img/gateF/390-F4-feed-top.jpg",
+  "out/verify-img/gateF/390-F4-dark-lane-tags.jpg",
+  "out/verify-img/gateF/390-F4-parameter-card.jpg",
+  "out/verify-img/gateF/390-F4-priority-list.jpg",
+  "out/verify-img/gateF/390-F4-conversation.jpg",
+  "out/verify-img/gateF/390-F4-conversation-locked.jpg",
+  "out/verify-img/gateF/390-F4-chapter-end.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 2.7717,
+  "elevenlabs": 1.453
+ },
+ "server_pins": [
+  {
+   "kind": "safety",
+   "place": "Rajwada",
+   "count": 1,
+   "verified": true
+  },
+  {
+   "kind": "garbage",
+   "place": "Rajwada food stalls",
+   "count": 5,
+   "verified": true
+  }
+ ],
+ "spend_after": {
+  "anthropic": 2.7795,
+  "elevenlabs": 1.4558
+ },
+ "finished": "2026-11-30T07:57:25.904Z"
+}
