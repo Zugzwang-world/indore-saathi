@@ -15,6 +15,7 @@ const MemoryPage = lazy(() => import('./pages/MemoryPage'))
 const ExplorePage = lazy(() => import('./explore/ExplorePage'))
 const OpsPage = lazy(() => import('./pages/OpsPage'))
 const CrewPage = lazy(() => import('./pages/CrewPage'))
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
 
 const TITLES: Record<string, string> = {
   '/': 'Indore Saathi: explore the city, report in your own voice',
@@ -27,6 +28,7 @@ const TITLES: Record<string, string> = {
   '/explore': 'Explore Rajwada in 3D: Indore Saathi',
   '/ops': 'City Ops: Indore Saathi',
   '/crew': 'Crew: Indore Saathi',
+  '/privacy': 'Privacy: Indore Saathi',
 }
 
 /** The tools that keep their URLs outside the story; each shows the small "Back to the story" link. */
@@ -84,6 +86,7 @@ export default function App() {
     case '/explore': page = <ExplorePage />; break
     case '/ops': page = <OpsPage />; break
     case '/crew': page = <CrewPage />; break
+    case '/privacy': page = <PrivacyPage />; break
     default: page = <NotFound />
   }
   return (

@@ -1,0 +1,9 @@
+/* /privacy: one readable column on the app's own tokens. */
+.privacy { max-width: 680px; margin: 0 auto; padding: 48px 16px 64px; line-height: 1.6; }
+.privacy header { display: grid; justify-items: start; gap: 12px; margin-bottom: 28px; }
+.privacy h1 { font-size: 32px; line-height: 1.2; }
+.privacy .lede { color: var(--muted); }
+.privacy section { margin-top: 28px; }
+.privacy h2 { font-size: 20px; line-height: 1.3; margin-bottom: 8px; }
+.privacy ul { padding-left: 20px; display: grid; gap: 10px; }
+.privacy footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; color: var(--muted); font-size: 14px; }
