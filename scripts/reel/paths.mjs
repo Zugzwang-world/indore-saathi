@@ -3,7 +3,7 @@
 //   REPO  the checkout these scripts sit in (scripts/reel/../..).
 //   MAIN  the main checkout (the first entry of `git worktree list`): the shared voice cache (out/reel/voice) and the
 //         TTS ledger live there, so every worktree reuses the same voiced lines. A plain clone: REPO itself.
-//   launch()  the kit's Playwright launcher, <repo>/.claude/skills/kit/scripts/pw.mjs (a tracked symlink to the
+//   launch()  the kit's Playwright launcher, <repo>/.claude/skills/kit/scripts/pw.mjs (a local, untracked symlink to the
 //         builder's kit), from this checkout, else from the main checkout.
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';

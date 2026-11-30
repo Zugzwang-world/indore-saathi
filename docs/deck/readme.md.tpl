@@ -412,7 +412,7 @@ The scripts that film or take screenshots (`scripts/reel/`, `scripts/video/`, th
 | `contract/` | The architecture rules and the routes, in words ([contract/README.md](contract/README.md)) |
 | `docs/` | The documents, indexed in [docs/README.md](docs/README.md): `thinking-partner/` (the brief, decisions, the demo path), `briefs/`, `story/` (the story site's and the model's specification and log), `ops/`, `b10/`, `verify/` (the walks, [docs/verify/README.md](docs/verify/README.md)), `deck/` (the deck and the sources of this README and the form), `readme/` (this README's snapshots), `video/` |
 | `project/` | The instructions and setup steps for the claude.ai project used as the thinking partner during the build |
-| `.claude/` | The Claude Code setup for the build: the domain expert's agent (`agents/expert.md`) and a link to the builder's private kit |
+| `.claude/` | The Claude Code setup for the build: the domain expert's agent (`agents/expert.md`); the builder's private kit is linked in here on the builder's machine and is not part of the repository |
 | `CLAUDE.md` | The working rules of the build: roles, lanes, shipping, commands |
 
 ## How it was built

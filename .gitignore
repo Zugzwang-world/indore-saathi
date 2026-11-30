@@ -56,3 +56,6 @@ supabase/.temp/
 
 # Verifier screenshots stay local (B6 J5): archived in out/verify-img/
 docs/verify/img/
+
+# The builder's private kit, linked here locally (ln -s <kit>/plugins/kit .claude/skills/kit); not part of the repo
+.claude/skills/kit
