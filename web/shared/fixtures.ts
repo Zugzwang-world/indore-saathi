@@ -1,6 +1,6 @@
 // Fixture data in the contract's shapes, for UI work under plain `vite` (no /api there) and for stubs.
 // Owned by the Coordinator. Venue points sit around the real BCC (OSM way 439506066, 22.7628, 75.8822); the rest are approximate.
-import type { MapResponse, PublicPin, TraceStep, TurnEvent } from './types'
+import type { PublicPin, TraceStep, TurnEvent } from './types'
 
 const now = new Date().toISOString()
 
@@ -11,7 +11,6 @@ export const fixturePins: PublicPin[] = [
   { id: 'p_fix00004', kind: 'garbage', lat: 22.7186, lon: 75.8553, place_name: 'Rajwada', area: 'Old City', summary: 'Garbage pile behind the palace', count: 3, first_at: now, last_at: now, status: 'closed', simulated: true },
 ]
 
-export const fixtureMap: MapResponse = { room: 'city', pins: fixturePins, events: [], updated_at: now }
 
 export const fixtureTrace: TraceStep[] = [
   { step: 'transcribe', model: 'scribe_v3', ms: 640, ok: true, detail: { lang: 'hi', seconds: 6 } },

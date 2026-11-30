@@ -1,0 +1,9 @@
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+NOTE chapter 4 done: {"ms":22067,"watch":true,"dark":"done","notes":["done","done","done"]}
+NOTE approve: {"label":"“Approve, but send 3”","tap_to_first_sound_ms":115,"first_src":"/audio/fillers/chief-en.mp3","filler_ms":115,"chief_first_word_ms":6495,"chief_src":"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU","playing":[{"at_ms":115,"src":"/audio/fillers/chief-en.mp3","dur":2.24},{"at_ms":6495,"src":"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAA","dur":5.56}]}
+PASS  [C5] a sound within 1.5 s of the tap (the neutral filler): tap to first sound 115 ms (/audio/fillers/chief-en.mp3); filler 115 ms
+PASS  [C5] the chief's first word: time from the tap (B9 baseline 9.3 to 9.8 s): 6495 ms (data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU); audio plays: 115ms /audio/fillers/chief-en.mp3 | 6495ms data:audio/mpeg;base64,SUQzB
+NOTE "Fixed" text in the thread: [{"from":"official","text":"Aapki report Safai vibhag ko saunp di gayi hai."}]
+wrote /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prev-gateC-desktop-c5-20261130-gateC.json
+console errors: [] failed: [] pageerrors: []
+spend {"anthropic":5.8856,"elevenlabs":2.6148} -> {"anthropic":6.1247,"elevenlabs":2.7156}

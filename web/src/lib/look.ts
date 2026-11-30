@@ -105,12 +105,6 @@ export const KIND: Record<Kind, string> = { ...LOOK.kind, other: LOOK.colors.mut
 /** A kind's colour as its token, for inline styles: `var(--kind-garbage)`. */
 export const kindVar = (k: Kind): string => `var(--kind-${k})`
 
-/** The old light palette, for light surfaces only: /explore's 3D labels (that page keeps its own look). */
-export const KIND_COLOR: Record<Kind, string> = {
-  garbage: '#b7791f', safety: '#c53030', water: '#2b6cb0', road: '#6b4f3a',
-  crowd: '#805ad5', event: '#d53f8c', place: '#2c7a7b', emergency: '#c0392b', other: '#4a5568',
-}
-
 /** One report's kind, as a word. */
 export const KIND_NAME: Record<Kind, string> = {
   garbage: 'Garbage', safety: 'Dark spot or safety', water: 'Water', road: 'Road',

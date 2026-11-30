@@ -1,4 +1,4 @@
-// The judges' tour (/tour, B3 item 1): the sandbox room, the tour's saved progress, the test notes chapter 3 sends,
+// The story's sandbox (born as the judges' tour, B3 item 1; the /tour page is gone since B8): the sandbox room, the test notes,
 // and a fixture sandbox for ?mock=1 (or plain `vite`, which has no /api) that behaves like a freshly reset room:
 // the seeded background hollow, the judge's report a new pin, the test notes joining it 1, 2, 3, 4.
 import type { CityEvent, Kind, Lang, MapResponse, PublicPin, TraceStep, TurnEvent } from '../../shared/types'
@@ -49,6 +49,21 @@ let fellBack = false
 /** The tour plays on fixtures with ?mock=1, or when this server has no /api (plain `vite`). */
 export const isMock = () => forceMock() || fellBack
 
+/** B10 (PHONE): GET each route once per page load, so its function is warm before the visitor's first tap (the story
+ *  calls it as chapters 3 and 5 come into view; contract/README.md, B10 "Warm-ups"). Fire-and-forget: no paid call,
+ *  nothing waits on it, any answer (a 405 before the API lane's GETs land) is ignored. Never on fixtures. */
+const warmed = new Set<string>()
+export function warm(...paths: string[]) {
+  if (isMock()) return
+  for (const p of paths) {
+    if (warmed.has(p)) continue
+    warmed.add(p)
+    // The small answer is read, never cancelled: cancelling it stalled the sandbox reset in flight beside it under the
+    // verifier's intercepting browser (B10 PHONE log).
+    fetch(p, { cache: 'no-store' }).then((r) => r.text()).catch(() => {})
+  }
+}
+
 // ---- The tour's progress, kept per room so a reload carries on where the judge was ----
 
 export type NoteStatus = 'waiting' | 'sending' | 'pinned' | 'done' | 'error'
@@ -92,20 +107,6 @@ export interface TourState {
 const stateKey = (room: string) => `saathi.tour.state.${room}`
 export const FRESH: TourState = { chapter: 1, seeded: false }
 
-export function loadTour(room: string): TourState {
-  const s = read<TourState>(stateKey(room), FRESH)
-  const chapter = Number.isInteger(s.chapter) && s.chapter >= 1 && s.chapter <= 7 ? s.chapter : 1
-  // Watch sends once per sandbox. A reload while it ran ends that watch: a note on its way counts as sent (the server
-  // has it), one still waiting as not sent. Pressing Watch again would push the count past 4.
-  const watch = s.watch && !s.watch.done ? {
-    ...s.watch,
-    done: true,
-    notes: s.watch.notes.map((n): NoteRun => (n.status === 'sending' ? { ...n, status: 'done', interrupted: true }
-      : n.status === 'waiting' ? { ...n, status: 'error', error: 'Not sent' } : n)),
-  } : s.watch
-  return { ...FRESH, ...s, chapter, watch }
-}
-export function saveTour(room: string, s: TourState) { write(stateKey(room), s) }
 
 // ---- Reset: seed the room with the city background and the past event ----
 
@@ -158,33 +159,11 @@ export function joinsFoodCourt(pin: PublicPin | undefined): boolean {
     && metres(pin.lat, pin.lon, FOOD_COURT.lat, FOOD_COURT.lon) <= 110)
 }
 
-/** Chapter 3's notes: n02, n03, n04 (Hindi, English, Hinglish) when the judge's pin is the food-court bins, so the
- *  count runs 1 (theirs), 2, 3, 4; otherwise n01 first, so the run starts at 1 on a new pin. */
-export function watchPlan(judge: PublicPin | undefined, room: string): NoteRun[] {
-  const ids = joinsFoodCourt(judge) ? ['n02', 'n03', 'n04'] : ['n01', 'n02', 'n03', 'n04']
-  return ids.map((id, i) => makeRun(id, room, i))
-}
 export function makeRun(id: string, room: string, i: number): NoteRun {
   const n = noteById(id)!
   return { id: n.id, lang: n.lang, text: n.text, user: `u-tn${room.slice(2)}${i}`, status: 'waiting' }
 }
 
-// ---- Chapter 4 (B7): City Ops in the sandbox ----
-
-/** The line the judge says (or taps) to the chief: approve with one edit. */
-export const OPS_LINE = 'Approve the plan, but make it 5 sweepers'
-
-/** Fixture sandbox only. The crew's cleared photo was verified: close the open garbage pin at the food court, as the
- *  server's close action does live (the judge's own first, else a live one, else any). Returns its id. */
-export function mockCloseFoodCourt(room: string, preferId?: string): string | undefined {
-  const r = mockGet(room)
-  const near = r.pins.filter((p) => p.kind === 'garbage' && p.status !== 'closed' && metres(p.lat, p.lon, FOOD_COURT.lat, FOOD_COURT.lon) <= 110)
-  const pin = near.find((p) => p.id === preferId) ?? near.find((p) => !p.simulated) ?? near[0]
-  if (!pin) return undefined
-  pin.status = 'closed'
-  mockPut(room, r)
-  return pin.id
-}
 
 /** A photo URL that really is an image here (the dev server answers a missing file with the page itself). */
 export async function firstImage(urls: string[]): Promise<string | undefined> {

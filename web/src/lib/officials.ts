@@ -182,7 +182,7 @@ function drawnSample(): { dataUrl: string; w: number; h: number; bytes: number }
 
 // ---- Words ----
 
-export const CHANNEL_NAME = { chat: 'Saathi chat', whatsapp: 'WhatsApp', seed: 'Simulated', bench: 'Test note' } as const
+export const CHANNEL_NAME = { chat: 'Saathi chat', whatsapp: 'Messaging channel', seed: 'Simulated', bench: 'Test note' } as const
 export const LANG_NAME = { hi: 'Hindi', en: 'English', hinglish: 'Hinglish' } as const
 
 const IST = 'Asia/Kolkata'

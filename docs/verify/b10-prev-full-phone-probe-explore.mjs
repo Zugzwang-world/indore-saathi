@@ -1,0 +1,13 @@
+import { BASE, startBrowser, newCtx, watch, res, sleep, finish, check, ok } from './b10-prev-full-phone-lib.mjs';
+const browser = await startBrowser({ gl: false });
+const ctx = await newCtx(browser);
+const page = await ctx.newPage(); watch(page, 'x');
+const t0 = Date.now();
+await page.goto(`${BASE}/explore?room=t-b10p07`, { waitUntil: 'load', timeout: 60000 });
+const load = Date.now() - t0;
+const fp = await page.evaluate(() => performance.getEntriesByType('paint').map((p) => [p.name, Math.round(p.startTime)]));
+await sleep(3000);
+const txt = (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 160);
+res.timings.explore = { load_ms: load, paint: fp, text: txt };
+check('F7', '/explore on a phone: load time', ok(load < 15000), JSON.stringify(res.timings.explore));
+await finish(browser);

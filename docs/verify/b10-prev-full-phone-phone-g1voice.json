@@ -1,0 +1,70 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "bench-b10p",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "g1voice",
+ "started": "2026-11-30T15:17:47.473Z",
+ "checks": [
+  {
+   "line": "G1",
+   "id": "hold to talk (n01 by the fake microphone): a Hindi filler plays at once",
+   "status": "pass",
+   "detail": "filler 256 ms after release: /audio/fillers/hi-2.mp3"
+  },
+  {
+   "line": "G1",
+   "id": "the note is heard (STT) as the food court bins line",
+   "status": "pass",
+   "detail": "Brilliant Convention Centre के food court के पास dustbin भर गए हैं।"
+  },
+  {
+   "line": "G1",
+   "id": "the first card reads \"On the map\" with \"first to report\"",
+   "status": "pass",
+   "detail": "On the map BCC Food Court · first to report"
+  },
+  {
+   "line": "G1",
+   "id": "the spoken reply starts within about 5 s of the release",
+   "status": "pass",
+   "detail": "first spoken audio 5227 ms after release; pin event 3773 ms"
+  },
+  {
+   "line": "G1",
+   "id": "the server holds one open food-court garbage pin, count 1",
+   "status": "pass",
+   "detail": "[{\"id\":\"p_hp9xrpjg\",\"kind\":\"garbage\",\"place\":\"BCC Food Court\",\"count\":1,\"status\":\"open\",\"summary\":\"Bins overflowing near the food court at Brilliant Convention Centre\"}]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "g1_voice": {
+   "filler_ms": 256,
+   "pin_ms": 3773,
+   "first_audio_ms": 5227,
+   "filler_src": "/audio/fillers/hi-2.mp3",
+   "heard": "Brilliant Convention Centre के food court के पास dustbin भर गए हैं।",
+   "card": "On the map BCC Food Court · first to report"
+  },
+  "overflow:g1v": "none"
+ },
+ "shots": [
+  "out/verify-img/prev-full-phone/390-G1V-recording.jpg",
+  "out/verify-img/prev-full-phone/390-G1V-reply.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 5.1281,
+  "elevenlabs": 2.3265
+ },
+ "spend_after": {
+  "anthropic": 5.1379,
+  "elevenlabs": 2.3485
+ },
+ "finished": "2026-11-30T15:18:03.401Z"
+}

@@ -41,7 +41,7 @@ Claude calls use `@anthropic-ai/sdk` with server-side refusal fallbacks on (`fal
 | `README.md`, `docs/submission.md`, `docs/deck/`, `docs/video/`, `scripts/deck/`, `scripts/video/`, `scripts/tts.py` | Media | Words and the submission files; numbers only from `web/content/numbers.json` |
 | `web/shared/`, `contract/`, `design/`, `docs/` (rest), `CLAUDE.md`, `web/package.json`, `web/package-lock.json`, `web/vercel.json`, `web/vite.config.ts`, `web/tsconfig.json`, `web/api/tsconfig.json` | Coordinator | The contract and shared config |
 
-Dependencies are in `web/package.json` already (`@anthropic-ai/sdk`, `maplibre-gl`, `qrcode`, `zod`, `@vercel/schedules`). A lane that needs another package asks the Coordinator. Lane worktrees link `web/node_modules` to the main checkout's (`ln -s`).
+Dependencies are in `web/package.json` (among them `@anthropic-ai/sdk`, `@vercel/functions`, `@vercel/schedules`, `maplibre-gl`, `three`, `qrcode`, `zod`, and `opusscript` and `mpg123-decoder` for the parked WhatsApp voice path). A lane that needs another package asks the Coordinator. Lane worktrees link `web/node_modules` to the main checkout's (`ln -s`).
 
 ## Routes
 
@@ -49,7 +49,7 @@ Functions run in Mumbai (`bom1`, `web/vercel.json`), next to the Supabase projec
 
 | Route | Phase | In | Out |
 | --- | --- | --- | --- |
-| `POST /api/turn` | 1 | `multipart/form-data`: `room`, `user`, `text` or `audio` (File, at most 4 MB), optional `lat` and `lon` (a shared pin), optional `photo` (image, at most 1.5 MB), optional `voice=1` (speak the reply) | `application/x-ndjson`: `TurnEvent` lines |
+| `POST /api/turn` | 1 | `multipart/form-data`: `room`, `user`, `text` or `audio` (File, at most 4 MB), optional `lat` and `lon` (a shared pin), optional `photo` (image, at most 1.5 MB), optional `voice=1` (speak the reply), optional `lang_hint` (`hi`, `en` or `hinglish`; B10) | `application/x-ndjson`: `TurnEvent` lines |
 | `GET /api/map?room=` | 1 | | `MapResponse` (public pins only) |
 | `GET /api/thread?room=&user=` | 1 | | `ThreadResponse` (the citizen's conversation, notices from officials included); `no-store` |
 | `POST /api/reset?room=` | 1 | `demo`, `t-*` or `bench-*`; `city` only with the header `x-reset-key` equal to the server's `CITY_RESET_KEY` (sent by `scripts/seed/`, never by the browser); `&seed=none` clears a room without seeding it (bare benchmark rooms) | `ResetResponse` |
@@ -162,7 +162,7 @@ Checked before every paid call; recorded after it from the response's usage. At 
 
 ## UI pages (UI lane)
 
-`/` the live city map with a QR code that opens `/chat` on a phone; `/chat` the Saathi chat (phone-sized, inside a phone frame on a desktop); `/how` under the hood (the last turn's trace, the architecture); `/presenter` the founder's controls (one-tap reset of `demo`, WhatsApp room switch, QR); `/official` and `/memory` (phase 2); `/tour` (phase 3). Every page takes `?room=`. The chat keeps an anonymous user id in `localStorage` (`u-` + 10 chars). The look comes from `design/look.json`. The chat is our own design with a familiar chat feel: no WhatsApp name, logo or screen copy.
+`/` the six-chapter story (B8, below); `/map` the live city map with a QR code that opens `/chat` on a phone; `/chat` the Saathi chat (phone-sized, inside a phone frame on a desktop); `/how` under the hood (the last turn's trace, the architecture); `/presenter` the founder's controls (one-tap reset of `demo`, the QR; the WhatsApp room switch and outbox only with `?wa=1`, B10); `/official` and `/memory` (phase 2); `/ops`, `/crew`, `/explore` and `/privacy`. The old `/tour` page is gone (B8); the address still opens the story. Every page takes `?room=`. The chat keeps an anonymous user id in `localStorage` (`u-` + 10 chars). The look comes from `design/look.json`. The chat is our own design with a familiar chat feel: no WhatsApp name, logo or screen copy.
 
 ## City Ops (B7, on branch `ops`; docs/briefs/B7-city-ops-agents.md)
 
@@ -210,6 +210,7 @@ All validate `room` with `ROOM_RE`; writes on `city` need `x-reset-key` (as for 
 | `POST /api/ops/act` | `OpsActRequest` | `OpsActResponse` (the tap path, code only) |
 | `POST /api/crew/turn` | multipart, see `CrewTurnResponse` | `CrewTurnResponse` |
 | `GET /api/crew/photo?room=&key=` | `photo:task:...` | the image |
+| `GET /api/crew/auto` | | `{ auto_crew }`, the current value |
 | `POST /api/crew/auto` | `{ on }` | `{ auto_crew }` (writes `_config`, which is global, so the presenter's toggle reaches every room) |
 
 ### The chief agent (`POST /api/ops/turn`, `web/server/ops/`)
@@ -241,7 +242,7 @@ The app's ledgers and caps stay as they are; every chief and photo-check call go
 
 ## Story (B8, on branch `story`; docs/briefs/B8-story-site.md)
 
-One story website at `/` that follows **one example** (bins overflowing by the food stalls at Rajwada, at night) from landing in Indore to a city that learns. Types: the B8 blocks at the end of `web/shared/types.ts`; fixtures in `web/shared/storyFixtures.ts`; the client in `web/src/lib/api.ts` (`getIssue`, `getPoints`, `getForecast`, `decide`, and `TurnInput.photo`, `photoSample`, `placeId`). Builds next to what works: every DEMO.md line keeps passing (G2 and line 12 now on `/map`), WhatsApp is untouched, and the whole run works with WhatsApp off.
+One story website at `/` that follows **one example** (bins overflowing by the food stalls at Rajwada, at night) from landing in Indore to a city that learns. Types: the B8 blocks at the end of `web/shared/types.ts`; fixtures in `web/shared/storyFixtures.ts`; the client in `web/src/lib/api.ts` (`getIssue`, `getForecast`, `decide`, and `TurnInput.photo`, `photoSample`, `placeId`). Builds next to what works: every DEMO.md line keeps passing (G2 and line 12 now on `/map`), WhatsApp is untouched, and the whole run works with WhatsApp off.
 
 ### Routes and pages
 
@@ -340,3 +341,32 @@ Everything is in MODEL-SPEC.md. The files: `web/content/model/bundle.json`, `sta
 ### Spend for the run (B9; docs/story/LOG.md, decision 3)
 
 Previews: `SAATHI_DAILY_CAP_ANTHROPIC_USD=12`, `SAATHI_TOTAL_CAP_ANTHROPIC_USD=16.7`, `SAATHI_DAILY_CAP_ELEVENLABS_USD=5`, `SAATHI_TOTAL_CAP_ELEVENLABS_USD=6.2` (Vercel Preview only; `spend.ts` honours the totals only on a preview ledger). Local: `KIT_FAL_CAP_USD=24`, `KIT_ELEVENLABS_CAP_USD=5.77`, the model ledger 8 USD. Production is unchanged: no daily limit, 30 and 10 USD totals.
+
+## B10: the core code freeze (on branch `b10`; docs/briefs/B10-core-freeze.md)
+
+The last technical round: after it, changes are user flow, look and words only. The lead's log is `docs/b10/LOG.md`, gate C is `docs/b10/DEMO-C.md`.
+
+### `lang_hint` on `POST /api/turn` (the lead; PHONE sends it, API honours it)
+
+- Optional form field, `hi` | `en` | `hinglish` (`LangHint`, `LANG_HINTS`): the language of the sample line the visitor picked on the page before speaking. Any other value is ignored. The browser's `streamTurn` sends it from `TurnInput.langHint`.
+- It settles one question only. A voice turn that would be classed Hindi or Hinglish is stored as Hinglish when the hint is `hinglish`, so its reply and notices ("Fixed" among them) come in Latin script; with `hi`, as Hindi, in Devanagari. It never turns English into Hindi or Hindi into English, and a turn without it behaves exactly as before.
+- Kept on the report as `lang_hint` (`Report.lang_hint`), next to `place_hint`.
+
+### Warm-ups (API adds the routes; PHONE calls them)
+
+`GET /api/ops/turn` and `GET /api/ops/flow` warm their functions, as `GET /api/turn` and `GET /api/guide` already do: no paid call, no store write. The story calls `GET /api/turn` when chapter 3 comes into view and the two ops GETs when chapter 5 does.
+
+### The spoken approve (API)
+
+The first sound comes within 1.5 s of the tap: a short neutral filler in the chief's voice, one per language the chief speaks, made once through the TTS ledger and labelled synthetic like the rest, never saying the plan is approved before the chief has answered; none when the voice is off or at the cap. The chief's first sentence is spoken as soon as it exists, the rest after it. New shapes go in the B10 block at the end of `web/shared/types.ts`.
+
+As built (API, merged 758ecff): the filler files are `web/public/audio/fillers/chief-en.mp3`, `chief-hi.mp3` and `chief-hinglish.mp3`, labelled in `chief.json`; the server sends one at once on a spoken turn as an `audio` event with `message_id` `OPS_FILLER_ID`. `GET /api/ops/turn` answers `{ ok, warm_ms, voice }`, where `voice` is true when the chief's voice is not at its cap; when a warm-up said so within the last two minutes, the browser starts the filler at the tap itself and drops the server's copy. The chief's reply is voiced as two clips: the first sentence under the reply's own `message_id`, then the rest as `<message_id>#2`, which `opsTurn` hands on only when the first has about finished. `GET /api/ops/flow` answers `{ ok, warm_ms }`.
+
+### The messaging adapter, parked (API)
+
+WhatsApp is the next channel, not live: nothing about it shows on the site (`/presenter`'s room switch and outbox only with `?wa=1`; `/privacy` speaks of "a messaging channel, when one is connected"). The adapter's code stays: a plain greeting gets the greeting alone (the quick "placing it on the map" line goes out only for a report or a voice note), and status webhooks are logged with their error code and title, the outbox record showing delivered or failed. Tested in dry-run and `bench-*` rooms only.
+
+### Spend for the run (B10)
+
+Previews: `SAATHI_TOTAL_CAP_ANTHROPIC_USD=14.13` (the preview ledger's 8.13 plus 6) and `SAATHI_TOTAL_CAP_ELEVENLABS_USD=4.91` (its 2.91 plus 2), the daily fuses unchanged at 12 and 5. Local: `KIT_ELEVENLABS_CAP_USD=3` (the TTS ledger at 0.85), `KIT_FAL_CAP_USD=13.84` (the fal ledger's total: no fal this run). Production is unchanged: no daily limit, 30 and 10 USD totals.
+

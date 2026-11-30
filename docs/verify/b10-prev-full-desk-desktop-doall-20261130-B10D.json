@@ -1,0 +1,84 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "t-b10d05",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "doall",
+ "started": "2026-11-30T15:18:46.055Z",
+ "checks": [
+  {
+   "line": "DOALL",
+   "id": "\"Do it all for me\" runs through chapter 6 with nothing typed",
+   "status": "pass",
+   "detail": "60.9 s; pins [{\"kind\":\"safety\",\"place\":\"Rajwada\",\"count\":1,\"status\":\"open\",\"verified\":false},{\"kind\":\"garbage\",\"place\":\"Rajwada food stalls\",\"count\":4,\"status\":\"closed\",\"verified\":true}]"
+  },
+  {
+   "line": "DOALL",
+   "id": "every chapter it passed shows as visited on the rail (chapters 2 to 6)",
+   "status": "pass",
+   "detail": "rail after: [\"Chapter 1: Land, done\",\"Chapter 2: Explore, done\",\"Chapter 3: Report, done\",\"Chapter 4: Together, done\",\"Chapter 5: The city acts, done\",\"Chapter 6: The city learns, done\"]"
+  },
+  {
+   "line": "DOALL",
+   "id": "no points or coins on the finished story",
+   "status": "pass",
+   "detail": "[]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "do_it_all_ms": 60921,
+  "points:doall": "none",
+  "overflow:doall-finished": "none"
+ },
+ "shots": [
+  "out/verify-img/prev-full-desk/1440-DOALL-running.jpg",
+  "out/verify-img/prev-full-desk/1440-DOALL-finished.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 5.2181,
+  "elevenlabs": 2.3707
+ },
+ "rail_before": [
+  "Chapter 1: Land",
+  "Chapter 2: Explore",
+  "Chapter 3: Report",
+  "Chapter 4: Together, after an earlier chapter",
+  "Chapter 5: The city acts, after an earlier chapter",
+  "Chapter 6: The city learns"
+ ],
+ "rail_after": [
+  "Chapter 1: Land, done",
+  "Chapter 2: Explore, done",
+  "Chapter 3: Report, done",
+  "Chapter 4: Together, done",
+  "Chapter 5: The city acts, done",
+  "Chapter 6: The city learns, done"
+ ],
+ "server_pins": [
+  {
+   "kind": "safety",
+   "place": "Rajwada",
+   "count": 1,
+   "status": "open",
+   "verified": false
+  },
+  {
+   "kind": "garbage",
+   "place": "Rajwada food stalls",
+   "count": 4,
+   "status": "closed",
+   "verified": true
+  }
+ ],
+ "spend_after": {
+  "anthropic": 5.3409,
+  "elevenlabs": 2.409
+ },
+ "finished": "2026-11-30T15:19:55.135Z"
+}

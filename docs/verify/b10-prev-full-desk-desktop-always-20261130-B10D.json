@@ -1,0 +1,82 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "t-fx0000",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "always",
+ "started": "2026-11-30T15:17:51.231Z",
+ "checks": [
+  {
+   "line": "Hindi",
+   "id": "/ops in Hindi: the screen's words and the chief's cards switch (brief, plan, lessons, buttons); \"simulated\" stays English",
+   "status": "pass",
+   "detail": {
+    "devanagari_words": 294,
+    "sample": "स हिंदी स सफ़ाई महिला सुरक्षा ट्रैफ़िक आपातकाल सड़क जल स्ट्रीटलाइट आयोजन टीम आज मुख्य सहायक ब्रीफ़ अभी के सबसे ज़रूरी भँवरकुआँ चौराहा पानी की समस्या रिपोर्ट । रेडिसन चौराहा रेडिसन चौराहे पर रोड बीच मे",
+    "approve_label": true,
+    "still_english": 0
+   }
+  },
+  {
+   "line": "Hindi",
+   "id": "/crew in Hindi: the task card and the buttons are in Hindi; \"simulated\" stays English",
+   "status": "pass",
+   "detail": {
+    "devanagari_words": 20,
+    "quick": "",
+    "sample": "आज दल के नाम simulated हैं। अभी कोई काम नहीं। City Ops से सफ़ाई को काम मिलते ही यहाँ जगह के साथ दिखेगा।"
+   }
+  },
+  {
+   "line": "12",
+   "id": "/map shows the QR card, no phone button",
+   "status": "pass",
+   "detail": {
+    "qrVisible": true,
+    "ctaVisible": false
+   }
+  },
+  {
+   "line": "12",
+   "id": "the QR on /map opens /chat (the page's QR picture compared with the library's QR for /chat; its \"Try Saathi in this browser\" link is /chat)",
+   "status": "pass",
+   "detail": {
+    "exact_match": false,
+    "link": "/chat",
+    "note": "the QR colours follow the look, so the picture is compared by its paths"
+   }
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {
+  "overflow:hi-ops": "none",
+  "overflow:hi-crew": "none",
+  "overflow:home": "none"
+ },
+ "shots": [
+  "out/verify-img/prev-full-desk/1440-ALWAYS-hi-ops.jpg",
+  "out/verify-img/prev-full-desk/1440-ALWAYS-hi-crew.jpg",
+  "out/verify-img/prev-full-desk/1440-ALWAYS-12-map.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 5.1281,
+  "elevenlabs": 2.3265
+ },
+ "auto_crew_before": false,
+ "hi_ops_text": "स City Ops The chief is reading the room… EN हिंदी स City Ops सफ़ाई महिला सुरक्षा ट्रैफ़िक आपातकाल सड़क जल स्ट्रीटलाइट आयोजन टीम आज मुख्य सहायक ब्रीफ़ अभी के सबसे ज़रूरी 3: 1. भँवरकुआँ चौराहा: पानी की समस्या (2 रिपोर्ट)। 2. रेडिसन चौराहा: रेडिसन चौराहे पर रोड बीच में टूटी हुई है, गाड़ियाँ धीमी चल रही हैं (2 रिपोर्ट)। 3. इंदौर जंक्शन रेलवे स्टेशन: सुरक्षा की चिंता (1 रिपोर्ट)। चल रहा है 08:47 pm योजना, पिछली रिपोर्टों से गिनकर TiE Global Summit 2026 Demo Day (simulated data) की योजना, Indore Startup Night (simulated) की रिपोर्टों से गिनकर: सफ़ाई बीसीसी फूड कोर्ट पर 4 अतिरिक्त सफ़ाईकर्मी 22:00 से 4 सफ़ाईकर्मी बदलें महिला सुरक्षा स्ट्रीटलाइट बीसीसी पार्किंग रोड पर लाइटों की जाँच, और 1 गश्ती दल 21:00 से 1 गश्ती दल बदलें ट्रैफ़िक बीसीसी गेट 2 पर 2 स्वयंसेवक 18:00 से 2 स्वयंसेवक बदलें मंज़ूर करें और भेजें 08:47 pm सबक, पिछली रिपोर्टों से गिनकर पिछली रिपोर्टों से दो सबक: • पलासिया चौराहा पर सड़क: पिछले 7 दिनों में से 3 दिन रिपोर्टें आईं। • बीसीसी पार्किंग रोड पर सुरक्षा की रिपोर्टें 21:00 बजे सबसे ज़्यादा आती हैं। 08:47 pm आज रात के कदम, सिम्युलेटेड इतिहास से आज रात के लिए कदम (सामान्य दिन की रात; सिम्युलेटेड इतिहास पर सीखे मॉडल से): ट्रैफ़िक · 18:00 से राजेंद्र नगर पर ट्रैफ़िक मार्शल 79% आज रात संभावना क्योंकि मॉडल के अनुसार आज रात 18:00 से यहाँ लगभग 1.6 रिपोर्ट: ट्रैफ़िक की रिपोर्ट आने की संभावना 79%। मुख्य सहायक की सूची में 2352 में से 1वाँ। ट्रैफ़िक मंज़ूर करें कचरा · 21:00 से राजवाड़ा के खाने के ठेले पर अतिरिक्त डस्टबिन और सफ़ाई 84% आज रात संभावना क्योंकि मॉडल के अनुसार आज रात ",
+ "qr": {
+  "same_as_library_for_chat_dark1d2433": false,
+  "href": "/chat"
+ },
+ "spend_after": {
+  "anthropic": 5.1903,
+  "elevenlabs": 2.3657
+ },
+ "auto_crew_after": false,
+ "finished": "2026-11-30T15:18:33.958Z"
+}

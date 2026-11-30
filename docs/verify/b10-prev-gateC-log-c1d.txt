@@ -1,0 +1,24 @@
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+PASS  [C1] /: no "WhatsApp" in rendered text, labels, titles or alts: none (2077 chars of text)
+PASS  [C1] /map: no "WhatsApp" in rendered text, labels, titles or alts: none (668 chars of text)
+PASS  [C1] /chat: no "WhatsApp" in rendered text, labels, titles or alts: none (945 chars of text)
+PASS  [C1] /ops: no "WhatsApp" in rendered text, labels, titles or alts: none (2430 chars of text)
+PASS  [C1] /crew: no "WhatsApp" in rendered text, labels, titles or alts: none (697 chars of text)
+PASS  [C1] /official: no "WhatsApp" in rendered text, labels, titles or alts: none (5438 chars of text)
+PASS  [C1] /official: no "WhatsApp" badge: badges/classes seen: ["rm-tbadge ts-proposed quiet:","rm-tbadge ts-proposed quiet:","rm-tbadge ts-proposed quiet:"]
+PASS  [C1] /memory: no "WhatsApp" in rendered text, labels, titles or alts: none (744 chars of text)
+PASS  [C1] /how: no "WhatsApp" in rendered text, labels, titles or alts: none (2520 chars of text)
+PASS  [C1] /how shows "Messaging channels (next)", "thin adapters on the same core", marked not live: ls and the memory all read the same store. Saathi chat Voice or text, in the browser or on a phone Messaging channels (next) Thin adapters on the same core. Not live yet. One assistant core Every turn, from any channel, runs the same steps and keeps a trace of each one AI steps Transcribe scribe_v3 Sort, place words,
+FAIL  [C1] /explore: no "WhatsApp" in rendered text, labels, titles or alts: none (61 chars of text)
+PASS  [C1] /presenter: no "WhatsApp" in rendered text, labels, titles or alts: none (3055 chars of text)
+PASS  [C1] /privacy: no "WhatsApp" in rendered text, labels, titles or alts: none (1503 chars of text)
+PASS  [C1] /privacy loads, its first line is the site's own line: first line: "Indore’s AI companion for visitors, citizens and the city"; h1: Privacy
+FAIL  [C1] /privacy speaks of "a messaging channel, when one is connected": can go on the map. An anonymous id per phone number: when a messaging channel is connected, your number is turned into a short code that cannot be turned back into the number. Saat
+PASS  [C1] /map?issue=p_drlo0okb (an issue page): no "WhatsApp" in rendered text, labels, titles or alts: none (705 chars of text)
+PASS  [C1] /presenter without ?wa=1: no room switch and no outbox: switch:false outbox:false; steps: स Presenter The Demo Day run-sheet, top to bottom, before the judges arrive Spend Fine Claude 10.53 of 14.13 USD, ElevenLabs 3.79 of 4.91 USD in all. Daily fuse on this preview: Claude 5.85 of 12 USD today, ElevenLabs 2.58 of 5 USD today. The store Answers The
+PASS  [C1] /presenter with ?wa=1: the room switch and the outbox show: switch:true outbox:true; requests: /api/state?room=_config&key=whatsapp_room, /api/wa-outbox?limit=20; text: स Presenter The Demo Day run-sheet, top to bottom, before the judges arrive Spend Fine Claude 10.53 of 14.13 USD, ElevenLabs 3.79 of 4.91 USD in all. Daily fuse on this preview: Claude 5.85 of 12 USD today, ElevenLabs 2.
+PASS  [C1] chapter 6's stack: "Messaging channels (next)", "thin adapters on the same core", marked not live: box: Messaging channels (next) thin adapters on the same core; not live yet
+NOTE overflow: {"overflow:/":"none","overflow:/map":"none","overflow:/chat":"none","overflow:/ops":"none","overflow:/crew":"none","overflow:/official":"none","overflow:/memory":"none","overflow:/how":"none","overflow:/explore":"none","overflow:/presenter":"none","overflow:/privacy":"none","overflow:/map?issue=p_drlo0okb":"none","overflow:ch6":"none"}
+wrote /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prev-gateC-desktop-c1-20261130-gateC.json
+console errors: ["c1: Failed to load resource: the server responded with a status of 404 ()"] failed: ["c1: HTTP 404 /api/issue/pin?room=t-b10c02&id=p_drlo0okb"] pageerrors: []
+spend {"anthropic":5.7797,"elevenlabs":2.564} -> {"anthropic":5.8591,"elevenlabs":2.6012}

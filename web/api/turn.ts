@@ -5,7 +5,7 @@
 // B8 (contract/README.md, Story): optional `place_id` (a places.json id from the story; ignored when not listed),
 // `photo_sample=1` (the labelled sample stand-in); the photo is stamped with this function's receive time; a turn with
 // only a photo joins the user's latest report within 10 minutes.
-import type { TurnEvent } from '../shared/types.js'
+import { LANG_HINTS, type LangHint, type TurnEvent } from '../shared/types.js'
 import { runTurn, type TurnInput } from '../server/assistant/turn.js'
 import { PLACE_BY_ID } from '../server/content.js'
 import { readSpendCached } from '../server/spend.js'
@@ -82,6 +82,8 @@ export default {
       ...(photo ? { photoAt: receivedAt, photoSample: str(form.get('photo_sample')) === '1' } : {}),
       ...(PLACE_BY_ID.has(placeId) ? { placeHint: placeId } : {}),
       voice: str(form.get('voice')) === '1',
+      // B10: optional `lang_hint` (hi, en or hinglish); anything else is ignored, so the turn behaves as before.
+      ...((LANG_HINTS as string[]).includes(str(form.get('lang_hint'))) ? { langHint: str(form.get('lang_hint')) as LangHint } : {}),
       t0,
     }
 

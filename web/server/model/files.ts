@@ -20,7 +20,6 @@ export function modelOf(id: string): GbmModel | undefined {
 
 export const rowKey = (agent: AgentId, place: string, slot: HourBand) => `${agent}|${place}|${slot}`
 export const ROWS: ModelStateRow[] = STATE.rows
-export const ROW_BY_KEY = new Map(ROWS.map((r) => [rowKey(r.agent, r.place_id, r.slot), r]))
 export const TTF_BY_KEY = new Map(STATE.ttf_rows.map((r) => [`${r.agent}|${r.place_id}`, r]))
 export const STATE_PLACES = new Set(ROWS.map((r) => r.place_id))
 

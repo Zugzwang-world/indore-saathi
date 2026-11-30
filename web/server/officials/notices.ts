@@ -105,7 +105,7 @@ export async function notifyReporters(room: string, pin: Pin, reports: Report[],
     step: 'notify',
     ms: Math.round(performance.now() - t0),
     ok: out.failed === 0,
-    detail: { reporters: latest.size, notified: out.notified, chat: out.chat, ...Object.fromEntries(Object.entries(out.whatsapp).map(([k, v]) => [`whatsapp_${k}`, v])) },
+    detail: { reporters: latest.size, notified: out.notified, chat: out.chat, ...Object.fromEntries(Object.entries(out.whatsapp).map(([k, v]) => [`messaging_${k}`, v])) },
   }
   return out
 }

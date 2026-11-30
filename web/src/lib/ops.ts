@@ -5,6 +5,7 @@ import type {
   ActivityDetail, ActivityVerb, ActorId, AgentConfig, AgentId, AgentsFile, CrewTurnResponse, FlowId, Lang, OpsActRequest,
   OpsActResponse, OpsEvent, OpsMessage, OpsStateResponse, Proposal, Task, TraceStep,
 } from '../../shared/types'
+import { OPS_FILLER_ID } from '../../shared/types'
 import { fixtureOpsState } from '../../shared/opsFixtures'
 import agentsJson from '../../content/agents.json'
 import { FLOW_BY_ID } from '../../server/ops/flowFixtures'
@@ -154,7 +155,30 @@ export function opsTurn(i: OpsTurnInput, onEvent: (e: OpsEvent, source: Source) 
   if (i.audio) fd.set('audio', i.audio, i.audioName ?? 'voice.webm')
   if (i.lang) fd.set('lang', i.lang)
   if (i.voice) fd.set('voice', '1')
-  return streamOps('/api/ops/turn', { method: 'POST', body: fd }, onEvent, () => {
+  // B10: the server answers a spoken turn with the chief's filler at once; fetch it beside the turn so it plays at once.
+  if (i.voice && !forceMock()) void fetch(fillerUrl(i.lang, i.text)).catch(() => {})
+  // B10: the chief's reply can come as two clips (the first sentence, then `<id>#2`, the rest). Callers play each audio
+  // event at once (the story stops anything playing first), so the second is handed on only when the first has about
+  // finished: its length is read from the MP3's size (64 kbps, web/content/voice.json).
+  let firstEnds = 0
+  // B10 (the API review): a newer turn makes this one's late second clip stale, so it can't cut into the newer audio.
+  const gen = ++opsTurnGen
+  // B10: when the warm-up has said the voice is available, the filler starts at the tap, and the server's copy is dropped.
+  const localFiller = Boolean(i.voice && !forceMock() && Date.now() - voiceOkAt < VOICE_OK_MS)
+  if (localFiller) onEvent({ type: 'audio', message_id: OPS_FILLER_ID, audio_url: fillerUrl(i.lang, i.text), ms: 0 }, 'live')
+  const relay = (e: OpsEvent, source: Source) => {
+    if (localFiller && e.type === 'audio' && e.message_id === OPS_FILLER_ID) return
+    if (e.type === 'audio' && e.message_id.endsWith('#2')) {
+      setTimeout(() => { if (gen === opsTurnGen) onEvent(e, source) }, Math.max(0, firstEnds - Date.now()))
+      return
+    }
+    if (e.type === 'audio' && e.message_id !== OPS_FILLER_ID && e.audio_url.startsWith('data:')) {
+      const bytes = ((e.audio_url.length - e.audio_url.indexOf(',') - 1) * 3) / 4
+      firstEnds = Date.now() + (bytes * 8) / 64 + 700 // a phone can start playback late; a short pause beats a cut word
+    }
+    onEvent(e, source)
+  }
+  return streamOps('/api/ops/turn', { method: 'POST', body: fd }, relay, () => {
     const s = simState(i.room)
     const said = i.text ?? '(voice note)'
     const events: OpsEvent[] = [{ type: 'message', message: simMsg({ channel: 'group', from: 'official', type: i.audio ? 'voice' : 'text', text: said }) }]
@@ -168,6 +192,25 @@ export function opsTurn(i: OpsTurnInput, onEvent: (e: OpsEvent, source: Source) 
     return events
   })
 }
+
+/** B10: warm City Ops before the official's first tap (the story calls it as chapter 5 nears): GET /api/ops/turn and
+ *  GET /api/ops/flow wake the functions and their spend cache (no paid call, no write), and the chief's English filler
+ *  lands in the browser's cache so it plays at once. Fire and forget; never on fixtures. */
+let warmed = 0
+/** When the warm-up last said the chief's voice is available (not at the ElevenLabs cap): the filler can then start at
+ *  the tap itself, before the turn reaches the server. Trusted for two minutes (the API review: a long-stale "yes" could
+ *  play the filler after the voice reached its cap); after that the server sends the filler itself, at about 1.4 s. */
+let voiceOkAt = 0
+const VOICE_OK_MS = 120_000
+let opsTurnGen = 0
+export function warmOps(): void {
+  if (forceMock() || Date.now() - warmed < 60_000) return
+  warmed = Date.now()
+  void fetch('/api/ops/turn').then((r) => r.json()).then((j: { voice?: unknown }) => { voiceOkAt = j?.voice === true ? Date.now() : 0 }).catch(() => {})
+  for (const u of ['/api/ops/flow', '/audio/fillers/chief-en.mp3']) void fetch(u).catch(() => {})
+}
+const fillerUrl = (lang?: Lang, text?: string) =>
+  `/audio/fillers/chief-${text ? (/[ऀ-ॿ]/.test(text) ? 'hi' : 'en') : lang === 'hi' || lang === 'hinglish' ? lang : 'en'}.mp3`
 
 /** POST /api/ops/act: Approve, Edit, Dispatch or Reorder by tap (code only). */
 export async function opsAct(req: OpsActRequest): Promise<{ data: OpsActResponse; source: Source }> {

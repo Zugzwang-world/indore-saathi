@@ -11,7 +11,7 @@ const TABLE = 'shared_state'
 function config(): { url: string; key: string } {
   const url = process.env.SUPABASE_URL
   const key = process.env.SUPABASE_ANON_KEY
-  if (!url || !key) throw new Error('SUPABASE_URL and SUPABASE_ANON_KEY are not set (machine/key-pull --vercel)')
+  if (!url || !key) throw new Error('SUPABASE_URL and SUPABASE_ANON_KEY are not set (copy .env.example to .env, or set them on Vercel)')
   return { url: url.replace(/\/$/, ''), key }
 }
 

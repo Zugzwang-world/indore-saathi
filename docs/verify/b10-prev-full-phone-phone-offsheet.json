@@ -1,0 +1,35 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "t-b10p09",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "offsheet",
+ "started": "2026-11-30T15:20:00.151Z",
+ "checks": [
+  {
+   "line": "F2",
+   "id": "(phone) an off-sheet typed question gets \"I don't know\"",
+   "status": "pass",
+   "detail": "2044 ms: I don't know that one; ask me about its history, food, shopping or hours. Sonnet 5.5, low effort"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [
+  "out/verify-img/prev-full-phone/390-F2-guide-offsheet.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 5.3409,
+  "elevenlabs": 2.409
+ },
+ "spend_after": {
+  "anthropic": 5.3608,
+  "elevenlabs": 2.4155
+ },
+ "finished": "2026-11-30T15:20:09.616Z"
+}

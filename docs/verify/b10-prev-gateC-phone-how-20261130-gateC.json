@@ -1,0 +1,32 @@
+{
+ "url": "https://indore-saathi-4giye5zee-hrizzup.vercel.app",
+ "room": "t-b10c01",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "how",
+ "started": "2026-11-30T15:36:16.303Z",
+ "checks": [],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "how: 1856 chars; lang mentions: "
+ ],
+ "timings": {
+  "how_text": "स Live map Saathi chat Under the hood Every report takes the same path. AI sorts it, finds the place words and writes the words; code places it, merges it and counts. Each step is timed. Your recent turns Latest 08:54:00 pm A typed message, at 08:54:27 pm. The first spoken word played at 1.06 s. store Save the report 265 ms code, no model photo joined: r_bawgf01l pin: p_s2wnu0y9 sample: yes voice Speak the reply 746 ms eleven_v4_turbo chars: 76 bytes: 42675 photo_check Check the crew’s photo 1.66 s claude-sonnet-5-5 effort medium who: citizen matches: yes people or plates: no stop: end_turn in tokens: 2361 out tokens: 58 AI step Code step First spoken word How it is built One assistant core behind every channel. The map, the officials and the memory all read the same store. Saathi chat Voice or text, in the browser or on a phone Messaging channels (next) Thin adapters on the same core. Not live yet. One assistant core Every turn, from any channel, runs the same steps and keeps a trace of each one AI steps Transcribe scribe_v3 Sort, place words, summary claude-sonnet-5-5 effort medium Reply wording claude-sonnet-5-5 effort low Spoken reply eleven_v4_turbo Code steps Scrub phone numbers and personal details out Place our Indore list, then the shared pin, then a geocoder Merge same kind, within the distance and the time window Counts every number the memory shows The store One table of anonymous reports and pins; the key stays on the server, browsers read it through /api Live city map Merged pins, shared by everyone Officials’ dashboard Assign, close, tell the reporters The city’s memory Replay the last event, plan the next City Ops agents The chief and 8 department agents, with simulated crews The learning model Gradient-boosted trees per agent, trained on simulated history, run live on every report and fix ← Back to the story"
+ },
+ "shots": [
+  "out/verify-img/prev-gateC/390-C4-how.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 6.1689,
+  "elevenlabs": 2.7316
+ },
+ "spend_after": {
+  "anthropic": 6.1689,
+  "elevenlabs": 2.7316
+ },
+ "finished": "2026-11-30T15:36:23.583Z"
+}

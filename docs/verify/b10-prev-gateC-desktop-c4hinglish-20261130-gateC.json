@@ -1,0 +1,136 @@
+{
+ "url": "https://indore-saathi-4giye5zee-hrizzup.vercel.app",
+ "room": "t-b10c06",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "c4hinglish",
+ "started": "2026-11-30T15:37:32.502Z",
+ "checks": [
+  {
+   "line": "C5",
+   "id": "the Sanitation flow reaches its close (all steps ticked, \"Fixed, in your chat\")",
+   "status": "pass",
+   "detail": "done; 8/8; Fixed, in your chat Fixed: problem theek kar di gayi hai, photo check se pakka hua. Simulated crew; its photo "
+  },
+  {
+   "line": "C4",
+   "id": "Hinglish: the citizen's \"Fixed\" is in Latin script (no Devanagari)",
+   "status": "pass",
+   "detail": "thread: [{\"from\":\"official\",\"text\":\"Aapki report Safai vibhag ko saunp di gayi hai.\"},{\"from\":\"official\",\"text\":\"Fixed: problem theek kar di gayi hai, photo check se pakka hua.\"}]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "\"Fixed\" text in the thread: [{\"from\":\"official\",\"text\":\"Aapki report Safai vibhag ko saunp di gayi hai.\"},{\"from\":\"official\",\"text\":\"Fixed: problem theek kar di gayi hai, photo check se pakka hua.\"}]"
+ ],
+ "timings": {
+  "info": {
+   "pin": "p_2xo84w89",
+   "user": "u-6pc…",
+   "ukey": "saathi.user",
+   "keys": [
+    "saathi.story.state.t-b10c06",
+    "saathi.chat.t-b10c06.u-6pcx7fd2ng",
+    "saathi.user",
+    "saathi.turns"
+   ]
+  },
+  "flow": {
+   "state": "done",
+   "ms": 18215,
+   "ticks": [
+    {
+     "at": 542,
+     "done": 1,
+     "of": 8
+    },
+    {
+     "at": 2053,
+     "done": 2,
+     "of": 8
+    },
+    {
+     "at": 3059,
+     "done": 4,
+     "of": 8
+    },
+    {
+     "at": 5081,
+     "done": 5,
+     "of": 8
+    },
+    {
+     "at": 9608,
+     "done": 6,
+     "of": 8
+    },
+    {
+     "at": 14651,
+     "done": 7,
+     "of": 8
+    },
+    {
+     "at": 15153,
+     "done": 8,
+     "of": 8
+    }
+   ],
+   "items": [
+    "[x] Your report",
+    "[x] Routed to Sanitation",
+    "[x] Sanitation proposes a crew",
+    "[x] Approve, but send 3",
+    "[x] The crew is on the way",
+    "[x] A photo turned down",
+    "[x] The photo, verified",
+    "[x] Fixed, in your chat"
+   ],
+   "chats": [
+    {
+     "cls": "fs-chat ok",
+     "text": "Fixed, in your chat Fixed: problem theek kar di gayi hai, photo check se pakka hua. Simulated crew; its photo is a sample",
+     "img": true
+    }
+   ]
+  },
+  "thread_official": [
+   {
+    "from": "official",
+    "text": "Aapki report Safai vibhag ko saunp di gayi hai."
+   },
+   {
+    "from": "official",
+    "text": "Fixed: problem theek kar di gayi hai, photo check se pakka hua."
+   }
+  ],
+  "citizen_chat_tail": [
+   "Placed: Rajwada food stalls",
+   "On the map Rajwada food stalls · first to report",
+   "Category: Sanitation Sonnet 5.5, medium effort",
+   "Sent to Sanitation Sanitation",
+   "WHAT THE CITY LEARNS FROM IT KIND AND CATEGORIES Garbage Sanitation HOUR 21:00 slot 21-24 URGENCY Normal PEOPLE 1 Understood by Sonnet 5.5, medium effort All 9 fields",
+   "Aapki baat Rajwada ke paas bhare dustbin ke roop mein map par daal di gayi hai, shukriya batane ke liye. 09:03 pm",
+   "Assigned Aapki report Safai vibhag ko saunp di gayi hai.",
+   "Fixed problem theek kar di gayi hai, photo check se pakka hua."
+  ],
+  "overflow:flow": "none"
+ },
+ "shots": [
+  "out/verify-img/prev-gateC/1440-C5-hinglish-chapter5.jpg",
+  "out/verify-img/prev-gateC/1440-C4-hinglish-flow-done.jpg",
+  "out/verify-img/prev-gateC/1440-C4-hinglish-citizen-chat.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 6.1689,
+  "elevenlabs": 2.7316
+ },
+ "spend_after": {
+  "anthropic": 6.1842,
+  "elevenlabs": 2.7316
+ },
+ "finished": "2026-11-30T15:38:00.705Z"
+}

@@ -1,0 +1,8 @@
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+PASS  [C5] the Sanitation flow reaches its close (all steps ticked, "Fixed, in your chat"): done; 8/8; Fixed, in your chat Fixed: problem theek kar di gayi hai, photo check se pakka hua. Simulated crew; its photo 
+FAIL  [C5] the approve button appeared during the flow: the "Approve, but send 3" button never showed
+NOTE "Fixed" text in the thread: []
+FAIL  [C4] Hinglish: the citizen's "Fixed" is in Latin script (no Devanagari): thread: []
+wrote /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prev-gateC-desktop-flow-20261130-gateC.json
+console errors: [] failed: [] pageerrors: []
+spend {"anthropic":5.6662,"elevenlabs":2.5197} -> {"anthropic":5.7005,"elevenlabs":2.5347}

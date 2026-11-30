@@ -219,7 +219,7 @@
 /* ---- scorecards ---- */
 .ln-sc { display: grid; }
 .ln-sc-row {
-  display: grid; grid-template-columns: minmax(150px, 1.1fr) minmax(160px, 1fr) 110px 150px minmax(0, 1.6fr); align-items: center; gap: 16px;
+  display: grid; grid-template-columns: minmax(140px, 1fr) minmax(290px, 1.15fr) 110px 150px minmax(0, 1.6fr); align-items: center; gap: 16px;
   width: 100%; padding: 12px 8px; border: 0; border-top: 1px solid var(--grid); background: none; color: inherit; text-align: left; font: inherit; border-radius: 0;
 }
 button.ln-sc-row { cursor: pointer; }
@@ -230,7 +230,10 @@ button.ln-sc-row:focus-visible { outline: 2px solid var(--ring); outline-offset:
 .ln-sc-agent i { width: 12px; height: 12px; border-radius: 4px; background: var(--c); flex: none; }
 .ln-sc-skill { display: inline-flex; align-items: center; gap: 12px; }
 .ln-sc-skill b { font: 900 18px/1 var(--font-display); color: var(--m); }
-.ln-sc-skill > span { font: 700 12.5px/1 var(--font-text); color: var(--ink-3); margin-left: -6px; }
+.ln-sc-n { display: grid; gap: 4px; justify-items: start; }
+.ln-sc-n small { font: 700 11.5px/1 var(--font-text); color: var(--ink-3); white-space: nowrap; }
+.ln-sc-n.base b { color: var(--ink-2); }
+.ln-sc-vs { font: 700 12.5px/1 var(--font-text); color: var(--ink-3); }
 .ln-bars line.ln-zero { stroke: var(--grid); stroke-width: 1; }
 .ln-bars rect { fill: color-mix(in srgb, var(--m) 42%, transparent); transform-box: fill-box; transform-origin: bottom; }
 .ln-bars rect.last { fill: var(--m); }
@@ -360,9 +363,9 @@ button.ln-sc-row:focus-visible { outline: 2px solid var(--ring); outline-offset:
   .ln-ans-text, .ln-ans.bright .ln-ans-text { font-size: 16px; }
   .ln-sc-head { display: none; }
   .ln-sc-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 4px; }
-  .ln-sc-agent { grid-column: 1; }
-  .ln-sc-skill { grid-column: 2; grid-row: 1; justify-self: end; }
-  .ln-sc-hits, .ln-sc-ttf { grid-row: 2; }
+  .ln-sc-agent { grid-column: 1 / -1; }
+  .ln-sc-skill { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
+  .ln-sc-hits, .ln-sc-ttf { grid-row: 3; }
   .ln-sc-hits::before { content: 'deviance '; font: 700 12px/1 var(--font-text); color: var(--ink-3); }
   .ln-sc-ttf { justify-self: end; }
   .ln-sc-ttf::before { content: 'fix error '; font: 700 12px/1 var(--font-text); color: var(--ink-3); }

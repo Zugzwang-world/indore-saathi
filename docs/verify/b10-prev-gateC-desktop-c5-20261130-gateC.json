@@ -1,0 +1,204 @@
+{
+ "url": "https://indore-saathi-4giye5zee-hrizzup.vercel.app",
+ "room": "t-b10c06",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "c5",
+ "started": "2026-11-30T15:32:50.436Z",
+ "checks": [
+  {
+   "line": "C5",
+   "id": "a sound within 1.5 s of the tap (the neutral filler)",
+   "status": "pass",
+   "detail": "tap to first sound 115 ms (/audio/fillers/chief-en.mp3); filler 115 ms"
+  },
+  {
+   "line": "C5",
+   "id": "the chief's first word: time from the tap (B9 baseline 9.3 to 9.8 s)",
+   "status": "pass",
+   "detail": "6495 ms (data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU); audio plays: 115ms /audio/fillers/chief-en.mp3 | 6495ms data:audio/mpeg;base64,SUQzB"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "chapter 4 done: {\"ms\":22067,\"watch\":true,\"dark\":\"done\",\"notes\":[\"done\",\"done\",\"done\"]}",
+  "approve: {\"label\":\"“Approve, but send 3”\",\"tap_to_first_sound_ms\":115,\"first_src\":\"/audio/fillers/chief-en.mp3\",\"filler_ms\":115,\"chief_first_word_ms\":6495,\"chief_src\":\"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU\",\"playing\":[{\"at_ms\":115,\"src\":\"/audio/fillers/chief-en.mp3\",\"dur\":2.24},{\"at_ms\":6495,\"src\":\"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAA\",\"dur\":5.56}]}",
+  "\"Fixed\" text in the thread: [{\"from\":\"official\",\"text\":\"Aapki report Safai vibhag ko saunp di gayi hai.\"}]"
+ ],
+ "timings": {
+  "reset": 200,
+  "suggestions": [
+   "Rajwada ke paas khaane ke thelon ke paas dustbin bhar gaye hain",
+   "राजवाड़ा के पास खाने के ठेलों के पास कूड़ेदान भर गए हैं",
+   "The bins by the food stalls near Rajwada are overflowing"
+  ],
+  "info": {
+   "pin": "p_2xo84w89",
+   "user": "u-6pc…",
+   "ukey": "saathi.user",
+   "keys": [
+    "saathi.story.state.t-b10c06",
+    "saathi.chat.t-b10c06.u-6pcx7fd2ng",
+    "saathi.user",
+    "saathi.turns"
+   ]
+  },
+  "together": {
+   "ms": 22067,
+   "watch": true,
+   "dark": "done",
+   "notes": [
+    "done",
+    "done",
+    "done"
+   ]
+  },
+  "approve": {
+   "label": "“Approve, but send 3”",
+   "tap_to_first_sound_ms": 115,
+   "first_src": "/audio/fillers/chief-en.mp3",
+   "filler_ms": 115,
+   "chief_first_word_ms": 6495,
+   "chief_src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU",
+   "playing": [
+    {
+     "at_ms": 115,
+     "src": "/audio/fillers/chief-en.mp3",
+     "dur": 2.24
+    },
+    {
+     "at_ms": 6495,
+     "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAA",
+     "dur": 5.56
+    }
+   ],
+   "events": [
+    {
+     "at_ms": 15,
+     "type": "fetch-start"
+    },
+    {
+     "at_ms": 114,
+     "type": "fetch-headers"
+    },
+    {
+     "at_ms": 115,
+     "type": "audio"
+    },
+    {
+     "at_ms": 206,
+     "type": "message"
+    },
+    {
+     "at_ms": 3483,
+     "type": "step",
+     "step": "chief"
+    },
+    {
+     "at_ms": 4251,
+     "type": "step",
+     "step": "route"
+    },
+    {
+     "at_ms": 5849,
+     "type": "step",
+     "step": "chief"
+    },
+    {
+     "at_ms": 5849,
+     "type": "step",
+     "step": "chief"
+    },
+    {
+     "at_ms": 5924,
+     "type": "message"
+    },
+    {
+     "at_ms": 5924,
+     "type": "message"
+    },
+    {
+     "at_ms": 5924,
+     "type": "message"
+    },
+    {
+     "at_ms": 5924,
+     "type": "message"
+    },
+    {
+     "at_ms": 5924,
+     "type": "message"
+    },
+    {
+     "at_ms": 5924,
+     "type": "message"
+    },
+    {
+     "at_ms": 5943,
+     "type": "tasks"
+    },
+    {
+     "at_ms": 6444,
+     "type": "step",
+     "step": "voice"
+    }
+   ]
+  },
+  "flow": {
+   "state": "skipped",
+   "ms": 2544,
+   "ticks": [],
+   "items": [
+    "[x] Your report",
+    "[x] Routed to Sanitation",
+    "[x] Sanitation proposes a crew",
+    "[x] Approve, but send 3",
+    "[ ] The crew is on the way",
+    "[ ] A photo turned down",
+    "[ ] The photo, verified",
+    "[ ] Fixed, in your chat"
+   ],
+   "chats": []
+  },
+  "thread_official": [
+   {
+    "from": "official",
+    "text": "Aapki report Safai vibhag ko saunp di gayi hai."
+   }
+  ],
+  "citizen_chat_tail": [
+   "Understood: garbage Sonnet 5.5, medium effort",
+   "Placed: Rajwada food stalls",
+   "On the map Rajwada food stalls · first to report",
+   "Category: Sanitation Sonnet 5.5, medium effort",
+   "Sent to Sanitation Sanitation",
+   "WHAT THE CITY LEARNS FROM IT KIND AND CATEGORIES Garbage Sanitation HOUR 21:00 slot 21-24 URGENCY Normal PEOPLE 1 Understood by Sonnet 5.5, medium effort All 9 fields",
+   "Aapki baat Rajwada ke paas bhare dustbin ke roop mein map par daal di gayi hai, shukriya batane ke liye. Play the spoken reply 09:03 pm",
+   "Assigned Aapki report Safai vibhag ko saunp di gayi hai."
+  ],
+  "overflow:flow": "none"
+ },
+ "shots": [
+  "out/verify-img/prev-gateC/1440-C4-line-before-line.jpg",
+  "out/verify-img/prev-gateC/1440-C4-line-line-pinned.jpg",
+  "out/verify-img/prev-gateC/1440-C5-hinglish-chapter4-done.jpg",
+  "out/verify-img/prev-gateC/1440-C5-hinglish-chapter5.jpg",
+  "out/verify-img/prev-gateC/1440-C5-hinglish-before-approve.jpg",
+  "out/verify-img/prev-gateC/1440-C5-hinglish-approved-spoken.jpg",
+  "out/verify-img/prev-gateC/1440-C4-hinglish-flow-done.jpg",
+  "out/verify-img/prev-gateC/1440-C4-hinglish-citizen-chat.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 5.8856,
+  "elevenlabs": 2.6148
+ },
+ "spend_after": {
+  "anthropic": 6.1247,
+  "elevenlabs": 2.7156
+ },
+ "finished": "2026-11-30T15:33:58.874Z"
+}

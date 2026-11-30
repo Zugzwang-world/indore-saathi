@@ -1,0 +1,9 @@
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+Loaded env from /Users/hrishikesh/code/indore-saathi/.env.local
+Loaded env from /Users/hrishikesh/code/indore-saathi/.env
+PASS  [C5] the Sanitation flow reaches its close (all steps ticked, "Fixed, in your chat"): done; 8/8; Fixed, in your chat Fixed: problem theek kar di gayi hai, photo check se pakka hua. Simulated crew; its photo 
+NOTE "Fixed" text in the thread: [{"from":"official","text":"Aapki report Safai vibhag ko saunp di gayi hai."},{"from":"official","text":"Fixed: problem theek kar di gayi hai, photo check se pakka hua."}]
+PASS  [C4] Hinglish: the citizen's "Fixed" is in Latin script (no Devanagari): thread: [{"from":"official","text":"Aapki report Safai vibhag ko saunp di gayi hai."},{"from":"official","text":"Fixed: problem theek kar di gayi hai, photo check se pakka hua."}]
+wrote /Users/hrishikesh/code/indore-saathi/.claude/worktrees/b10/docs/verify/b10-prev-gateC-desktop-c4hinglish-20261130-gateC.json
+console errors: [] failed: [] pageerrors: []
+spend {"anthropic":6.1689,"elevenlabs":2.7316} -> {"anthropic":6.1842,"elevenlabs":2.7316}

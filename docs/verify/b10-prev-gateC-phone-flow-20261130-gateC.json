@@ -1,0 +1,78 @@
+{
+ "url": "https://indore-saathi-4giye5zee-hrizzup.vercel.app",
+ "room": "t-b10c03",
+ "size": "390x844",
+ "label": "phone",
+ "phase": "flow",
+ "started": "2026-11-30T15:27:57.288Z",
+ "checks": [
+  {
+   "line": "C4",
+   "id": "hi: the sample line, then the voice note, make the report (voice card, heard text)",
+   "status": "fail",
+   "detail": "heard \"\""
+  },
+  {
+   "line": "C4",
+   "id": "hi: Saathi's reply to the voice note is Devanagari",
+   "status": "pass",
+   "detail": "आपकी शिकायत राजवाड़ा के पास भरे कूड़ेदानों की पहली रिपोर्ट के रूप में नक्शे पर दर्ज हो गई है। Play the spoken reply 08:58 pm"
+  },
+  {
+   "line": "script",
+   "id": "error",
+   "status": "fail",
+   "detail": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /^Chapter 5: The city acts/ })\n    - locator resolved to <button type=\"button\" aria-label=\"Chapter 5: The city acts\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <button type=\"button\" class=\"s-sheet-close\" aria-label=\"Close the chat and go back to the story\">…</button> from <main class=\"s-main\">…</main> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <button type=\"button\" class=\"s-sheet-close\" aria-label=\"Close the cha"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "voice note heard: \"\"; Saathi's last bubbles: [\"Namaste! I’m Saathi, Indore’s city assistant. Tell me what you see: an overflowing bin, a dark road, a pothole, a crowd. Speak or type in Hindi, English or Hinglish, and I’ll put it on the city’s live map. बोलिए या लिखिए, मैं इसे शहर के नक्शे पर डाल दूँगा।\",\"आपकी शिकायत राजवाड़ा के पास भरे कूड़ेदानों की पहली रिपोर्ट के रूप में नक्शे पर दर्ज हो गई है। Play the spoken reply 08:58 pm\"]"
+ ],
+ "timings": {
+  "reset": 200,
+  "suggestions": [
+   "Rajwada ke paas khaane ke thelon ke paas dustbin bhar gaye hain",
+   "राजवाड़ा के पास खाने के ठेलों के पास कूड़ेदान भर गए हैं",
+   "The bins by the food stalls near Rajwada are overflowing"
+  ],
+  "voice": {
+   "heard": "",
+   "saathi_bubbles": [
+    "Namaste! I’m Saathi, Indore’s city assistant. Tell me what you see: an overflowing bin, a dark road, a pothole, a crowd. Speak or type in Hindi, English or Hinglish, and I’ll put it on the city’s live map. बोलिए या लिखिए, मैं इसे शहर के नक्शे पर डाल दूँगा।",
+    "आपकी शिकायत राजवाड़ा के पास भरे कूड़ेदानों की पहली रिपोर्ट के रूप में नक्शे पर दर्ज हो गई है। Play the spoken reply 08:58 pm"
+   ],
+   "sheet_open": true
+  },
+  "info": {
+   "pin": "p_27oa0xos",
+   "user": "u-z6n…",
+   "ukey": "saathi.user",
+   "keys": [
+    "saathi.user",
+    "saathi.chat.t-b10c03.u-z6nplvwu0m",
+    "saathi.turns",
+    "saathi.story.state.t-b10c03"
+   ]
+  }
+ },
+ "shots": [
+  "out/verify-img/prev-gateC/390-C4-hi-before-line.jpg",
+  "out/verify-img/prev-gateC/390-C4-hi-line-pinned.jpg",
+  "out/verify-img/prev-gateC/390-C4-hi-voice-done.jpg",
+  "out/verify-img/prev-gateC/390-C4-error.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 5.7005,
+  "elevenlabs": 2.5347
+ },
+ "spend_after": {
+  "anthropic": 5.8591,
+  "elevenlabs": 2.6012
+ },
+ "finished": "2026-11-30T15:30:24.665Z"
+}

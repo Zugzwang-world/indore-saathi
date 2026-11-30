@@ -13,6 +13,12 @@ export type Signal = 'women_safety' | 'dark_spot' | 'congestion' | 'blocked_road
 export const SIGNALS: Signal[] = ['women_safety', 'dark_spot', 'congestion', 'blocked_road', 'venue_crowd', 'medical', 'fire', 'accident']
 
 export type Lang = 'hi' | 'en' | 'hinglish'
+/** B10: the turn's optional `lang_hint` form field: the language of the sample line the visitor chose on the page before
+ *  speaking. It settles only Hindi against Hinglish for a voice turn (`hinglish` stores it as Hinglish, so its notices
+ *  come in Latin script; `hi` the reverse). It never turns English into Hindi or Hindi into English, and a turn without
+ *  it behaves exactly as before (contract/README.md, B10). */
+export type LangHint = Lang
+export const LANG_HINTS: LangHint[] = ['hi', 'en', 'hinglish']
 export type Channel = 'chat' | 'whatsapp' | 'seed' | 'bench'
 export type PinStatus = 'open' | 'assigned' | 'closed'
 /** How a report found its spot, in the order tried: our places list, the shared location pin, the cached geocoder. */
@@ -109,6 +115,8 @@ export interface Report {
   photo_sample?: boolean
   /** B8: the place handed from the 3D mission or the story (a places.json id), when the turn carried one. */
   place_hint?: string
+  /** B10: the turn's `lang_hint`, when it carried one (kept for the trace; `lang` is what the hint settled). */
+  lang_hint?: LangHint
   simulated: boolean
   event_id?: string
   /** B7: from the understand step, plus the keyword rules in code (seeds and the at-cap path get them from code only). */
@@ -991,3 +999,24 @@ export interface LiveUpdate {
   /** The place-slot's position in the chief's ranking for tonight, 1 first. */
   rank: { before: number; after: number }
 }
+
+// ---------------------------------------------------------------- B10 (API adds here, additively; the lead reviews) ----
+// docs/briefs/B10-core-freeze.md. New event or response shapes for the spoken approve's filler, the warm-ups and the
+// adapter's delivery status go in this block only, so lanes never collide elsewhere in this file.
+
+/** B10 (API): the spoken approve's filler is an ordinary OpsEvent `audio` with this message_id and a static URL
+ *  (web/public/audio/fillers/chief-*.mp3, synthetic), sent at once on a voice=1 turn unless the voice is at its cap. */
+export const OPS_FILLER_ID = 'filler'
+
+/** B10 (API): a sent WhatsApp message's delivery, from Meta's status webhooks, kept on its outbox entry
+ *  (`WaOutboxEntry & WaDelivery` in GET /api/wa-outbox). A failed status also sets the entry's `ok: false` and `error`
+ *  ("131031 Business Account locked"), so the presenter's outbox shows it as it shows a failed send. */
+export interface WaDelivery {
+  /** The message id Meta returned ('wamid.…'; 'wamid.dry-run-…' in dry-run). Not on media uploads. */
+  wamid?: string
+  status?: 'sent' | 'delivered' | 'read' | 'failed'
+  status_at?: string
+  error_code?: number | string
+  error_title?: string
+}
+

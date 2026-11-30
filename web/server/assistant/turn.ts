@@ -19,6 +19,7 @@ import type {
   CityEvent,
   Kind,
   Lang,
+  LangHint,
   PhotoCheck,
   Pin,
   Report,
@@ -63,6 +64,8 @@ export interface TurnInput {
   placeHint?: string
   /** Speak the reply (the turn was audio, or the client asked for voice=1). */
   voice: boolean
+  /** B10: the language of the sample line the visitor chose before speaking (form field `lang_hint`). */
+  langHint?: LangHint
   /** performance.now() at the request's arrival; defaults to the call time. */
   t0?: number
 }
@@ -304,6 +307,10 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     }
     let sttLanguage: string | null = null
     const isAudio = !text && !!input.audio && input.audio.bytes.size > 0
+    // B10: the visitor's lang_hint (the sample line chosen before speaking) settles only Hindi against Hinglish on a voice
+    // turn: Scribe writes spoken Hinglish in mixed script, which reads as Hindi. Never English to or from either.
+    const langHint = isAudio && (input.langHint === 'hi' || input.langHint === 'hinglish') ? input.langHint : undefined
+    const hintLang = (l: Lang): Lang => (langHint && (l === 'hi' || l === 'hinglish') ? langHint : l)
     if (isAudio) {
       const audio = input.audio!
       const est = scribeCost(audio.bytes.size / 16_000)
@@ -489,6 +496,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         }
       }
     }
+    // (The report keeps the hint as `lang_hint`; `lang` is what it settled.)
+    if (langHint) u = { ...u, lang: hintLang(u.lang) }
     if (citizenMsg.lang !== u.lang) citizenMsg.lang = u.lang
 
     // ---- 3. scrub (code) ----
@@ -522,7 +531,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
     /** From the understand stream's early fields (kind, place words, language), place and merge in code exactly as
      *  place_and_store will, and start the reply call while the summaries are still being written. place_and_store
      *  uses this reply only when its own facts come out the same. */
-    function startEarlyReply(e: EarlyUnderstanding) {
+    function startEarlyReply(e0: EarlyUnderstanding) {
+      const e = langHint ? { ...e0, lang: hintLang(e0.lang) } : e0
       if (!e.is_report || !e.publishable || capMode() || e.kind === 'emergency') return
       const placed = listPlace(e.place_words, text, newReportId) ?? (hasPin ? fromPin(input.lat!, input.lon!) : null)
       if (!placed) return
@@ -587,6 +597,8 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
         if (!v) return null
         const line = facts.outcome === 'merged' ? (v.merged.includes('{count}') && facts.count ? v.merged.replaceAll('{count}', String(facts.count)) : '') : v.new_pin
         if (!line || line.includes('{')) return null
+        // B10: a hinted voice turn (lang_hint) takes a written-ahead line only in its settled script.
+        if (langHint && lang !== 'en' && (lang === 'hinglish') === /[ऀ-ॿ]/.test(line)) return null
         return {
           msg: saathiMsg(line, lang, 'reply', pin_id),
           voice: startVoice(firstSentenceOf(line)),
@@ -798,6 +810,7 @@ export async function runTurn(input: TurnInput, emit: Emit): Promise<void> {
       if (photoAt) report.photo_at = photoAt
       if (photoSample) report.photo_sample = true
       if (hint) report.place_hint = hint.id
+      if (input.langHint) report.lang_hint = input.langHint
       if (placed.place_id) report.place_id = placed.place_id
       if (signals.length) report.signals = signals
       finalReport = report

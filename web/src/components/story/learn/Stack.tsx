@@ -37,7 +37,7 @@ export function StackPlate() {
         <div className="ln-col ln-chan">
           <h4>Channels</h4>
           <div className="ln-box"><G name="mic" size={18} /><b>Saathi chat</b><span>voice or text, any phone</span></div>
-          <div className="ln-box"><G name="channels" size={18} /><b>WhatsApp</b><span>a thin adapter</span></div>
+          <div className="ln-box off"><G name="channels" size={18} /><b>Messaging channels (next)</b><span>thin adapters on the same core; not live yet</span></div>
         </div>
         <Link i={0} />
         <div className="ln-col ln-core">

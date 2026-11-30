@@ -275,4 +275,3 @@ function recentReports(agent: AgentId): number {
   return n
 }
 
-export const dayTypeOfDate = dayTypeOn

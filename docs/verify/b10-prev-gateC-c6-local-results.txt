@@ -1,0 +1,23 @@
+Gate C6, adapter self-tests, local dry-run, room bench-wa-b10 (reset first with POST /api/reset on the preview), 30 Nov 2026 about 21:00 IST.
+WHATSAPP_DRY_RUN=1, token set: false (nothing went to Meta).
+
+=== greeting
+[wa] text wamid.selftest-mx3f8uyec -> bench-wa-b10 - in 6242 ms
+kind greeting, pass true, said "hi", outcome turn, pin_id null,
+sent_in_order: ["Hello, I'm Saathi; you can report any problem in Indore to me by voice or text."]      <- the greeting alone, no quick line
+
+=== report
+[wa] text wamid.selftest-mx3f8zyib -> bench-wa-b10 p_1ywpjt82 in 5032 ms
+kind report, pass true, said "Rajwada ke paas kachra pada hai, dustbin bhar gaye hain", outcome turn, pin_id p_1ywpjt82,
+sent_in_order: ["मिल गया! इसे मैप पर लगा रहे हैं। Got it, placing it on the map.",                       <- the quick line first
+                "Shukriya, Rajwada ke paas kachre ki shikayat hamne map par daal di hai, sabko dikh rahi hai."]   <- then the confirmation
+
+=== status
+[wa] status failed wamid.dry-run-mx3f93z90fjd: error 131031 Business Account locked
+kind status, pass true, wamid wamid.dry-run-mx3f93z90fjd,
+delivery: [{wamid, status failed, error_code 131031, error_title "Business Account locked", outbox o_mx3f93z9c56u}]
+entry: {id o_mx3f93z9c56u, type text, summary "self-test: a message whose delivery fails", ok false, status failed,
+        error "131031 Business Account locked (status failed)", error_code 131031, error_title "Business Account locked"}
+
+Outbox, read back through the preview (GET /api/wa-outbox?limit=30, 200): o_mx3f93z9c56u ok:false status:failed code 131031 title "Business Account locked";
+the entries before it are the report's two messages and the greeting. The presenter with ?wa=1 lists the failed one ("Failed: 131031 Business Account locked (status failed)", screenshot 1440-C6-presenter-outbox.jpg).

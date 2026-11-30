@@ -1,7 +1,7 @@
 // B9 (CITIZEN): chapter 4's cross-category report: "the lane behind Rajwada is dark at night, unsafe for girls". Its text
-// and synthetic voice notes come from DATA (web/content/story/darklane.json, with audio under /audio/story/); until that
-// file lands this stand-in carries the brief's sentence, and the report goes through the real pipeline as text. The
-// file is read with an eager glob, so the build never fails while it is missing, and any reasonable shape is accepted.
+// and synthetic voice notes come from DATA (web/content/story/darklane.json, with audio under /audio/story/); a stand-in
+// with the brief's sentence fills in only if that file has no usable line. The file is read with an eager glob, and any
+// reasonable shape is accepted.
 import type { Lang } from '../../../../shared/types'
 
 export interface DarkLane {
@@ -53,9 +53,3 @@ function load(): DarkLane[] {
 export const DARK_LANES = load()
 /** The one the story sends: English, as the brief says it. */
 export const DARK_LANE: DarkLane = DARK_LANES[0]
-export const DARK_LANE_FROM_DATA = Object.keys(files).length > 0
-/** DATA's honest label for the synthetic voices, when the file has one. */
-export const DARK_LANE_LABEL: string | undefined = (() => {
-  const raw = Object.values(files)[0] as Raw | undefined
-  return raw && !Array.isArray(raw) ? s(raw.label) : undefined
-})()

@@ -110,7 +110,7 @@ Check every CLI name, version, endpoint, model ID, frontmatter key and free-tier
 - Run: `cd web && npm run dev` (plain Vite; `/api` runs only under `vercel dev` or on Vercel)
 - Build: `cd web && npm run build` (tsc, then vite build)
 - Deploy: Vercel project `indore-saathi`, root `web/`, linked to this repo: every push to main deploys, every branch gets a preview
-- Shared live state: `supabase/schema.sql` on the linked Supabase project (`supabase db query --remote -f supabase/schema.sql`); client in `web/src/lib/sharedState.ts`
+- Shared live state: `supabase/schema.sql` on the linked Supabase project (`supabase db query --remote -f supabase/schema.sql`); the server reads and writes it through `web/server/sharedState.ts`, and the browser reaches it only through `/api` (`web/src/lib/api.ts`)
 - Voice: `uv run scripts/tts.py say "One line." --out out/tts/line.mp3` (spend ledger, cap 3 USD)
 - fal: `uv run scripts/fal_call.py run MODEL --input @payload.json --est-usd auto --out out/fal` (spend ledger, cap 5 USD)
 - Blender: `scripts/blender/run_blender.sh LABEL blender/SCRIPT.py -- ARGS` (one Blender at a time, machine-wide)

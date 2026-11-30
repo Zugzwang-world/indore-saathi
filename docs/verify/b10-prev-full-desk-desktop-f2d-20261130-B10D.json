@@ -1,0 +1,252 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "t-b10d01",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "f2d",
+ "started": "2026-11-30T15:10:24.787Z",
+ "checks": [
+  {
+   "line": "F2",
+   "id": "3D scene rendered (no error card)",
+   "status": "pass",
+   "detail": "ready 343 ms after the canvas"
+  },
+  {
+   "line": "F2",
+   "id": "\"Stylised 3D, not to scale\" is visible",
+   "status": "pass",
+   "detail": "RAJWADA, INDORE Stylised 3D, not to scale"
+  },
+  {
+   "line": "F2",
+   "id": "no complaints, pins or counts inside 3D",
+   "status": "pass",
+   "detail": "RAJWADA, INDORE Stylised 3D, not to scale OBJECTIVE Find the yellow marker by the food stalls S ASK SAATHI SPACE CLICK TO PLAY"
+  },
+  {
+   "line": "F2",
+   "id": "Space opens the hero's phone (Saathi, tour guide)",
+   "status": "pass",
+   "detail": "Saathi Tour guide · Rajwada हिं ×"
+  },
+  {
+   "line": "F2",
+   "id": "five tappable questions, word for word",
+   "status": "pass",
+   "detail": "[\"What's the history?\",\"What's good to eat here?\",\"Where can I buy a souvenir or a saree near here?\",\"When is it open?\",\"What's happening here tonight?\"]"
+  },
+  {
+   "line": "F2",
+   "id": "guide answers \"What's the history?\" from the fact sheet, with voice",
+   "status": "pass",
+   "detail": "Rajwada, also called the Holkar Palace, was begun in 1747 by Malhar Rao Holkar, the founder of the Holkar dynasty. It has seven storeys: stone on the lower three floors and wood above. After a fire, i | meta: Indore district website MP Tourism Stored answer | voice true [{\"ev\":\"playing\",\"src\":\"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAI\",\"dur\":27.72,\"dt\":3175}]"
+  },
+  {
+   "line": "F2",
+   "id": "guide answers \"What's good to eat here?\" from the fact sheet, with voice",
+   "status": "pass",
+   "detail": "Sarafa Bazaar, just behind Rajwada, is a silver jewellery market by day and a hotspot for food lovers at night, with snacks and savoury sweets. Indore's signature dishes are poha jalebi, mawa bati and | meta: MP Tourism Indore district website Stored answer | voice true [{\"ev\":\"playing\",\"src\":\"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAA\",\"dur\":27.32,\"dt\":3063}]"
+  },
+  {
+   "line": "F2",
+   "id": "guide answers \"Where can I buy a souvenir or a saree near here?\" from the fact sheet, with voice",
+   "status": "pass",
+   "detail": "Rajwada is the hub of the old bazaars. Sarafa Bazaar, close by, is known for silver jewellery and namkeen, and saree shops nearby are where you may find Maheshwari, Chanderi and Bagh-printed sarees. M | meta: MP Tourism Stored answer | voice true [{\"ev\":\"playing\",\"src\":\"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAI\",\"dur\":26.36,\"dt\":2494}]"
+  },
+  {
+   "line": "F2",
+   "id": "guide answers \"When is it open?\" from the fact sheet, with voice",
+   "status": "pass",
+   "detail": "Rajwada reopened to the public on 1 March 2023, but I could not confirm its daily opening hours on an official page, so please check at the gate. Entry was reported at Rs 20 for Indian visitors in Mar | meta: Free Press Journal Wikipedia Stored answer | voice true [{\"ev\":\"playing\",\"src\":\"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAJ\",\"dur\":23.64,\"dt\":2506}]"
+  },
+  {
+   "line": "F2",
+   "id": "guide answers \"What's happening here tonight?\" from the fact sheet, with voice",
+   "status": "pass",
+   "detail": "In the game tonight, all simulated: the Neem Chhaon stall gives a hot jalebi free with any plate of poha, a folk-music evening starts in the garden in front of Rajwada, and a volunteer-led heritage wa | meta: Simulated, in the game Stored answer | voice true [{\"ev\":\"playing\",\"src\":\"data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAI\",\"dur\":14.92,\"dt\":1532}]"
+  },
+  {
+   "line": "F2",
+   "id": "typed off-sheet question (\"Who designed the metro?\") gets \"I don't know\"",
+   "status": "pass",
+   "detail": "I don't know that one; ask me about its history, food, shopping or hours. Sonnet 5.5, low effort"
+  },
+  {
+   "line": "F2",
+   "id": "the stall shows its menu (₹ prices) and a plain offer labelled simulated, with no points",
+   "status": "pass",
+   "detail": "VITTHAL KAKA नीम छाँव पोहा जलेबी · Neem Chhaon Poha Jalebi “Aaiye aaiye! Neem Chhaon ke thele par swagat hai. Garma garam poha aur jalebi, abhi nikli hai.” Come on over! Welcome to Neem Chhaon. Hot poha and fresh jalebi, straight from the pan. ▶ Hear it again पोहा Poha ₹30 जलेबी Jalebi ₹40 भुट्टे का कीस Bhutte ka kees ₹60 दही बड़ा Dahi bada ₹50 TONIGHT'S OFFER · SIMULATED A free hot jalebi with any plate of poha पोहे की हर प्लेट के साथ एक गरम जलेबी मुफ़्त Simulated stall and offer Synthetic voice (ElevenLabs premade voice Brian), not a real person E CLOSE"
+  },
+  {
+   "line": "F2",
+   "id": "the yellow mission marker shows its card (\"Register a complaint\")",
+   "status": "pass",
+   "detail": "MISSION REGISTER A COMPLAINT At the Rajwada food stalls START THE MISSION"
+  },
+  {
+   "line": "F2",
+   "id": "the mission marker moves the page to chapter 3 with the place set",
+   "status": "pass",
+   "detail": "chapter 3 top 0px; chip \"You're at Rajwada, by the food stalls\""
+  },
+  {
+   "line": "F2",
+   "id": "the slider of four motion infographics",
+   "status": "pass",
+   "detail": "[\"1 of 4: Tourism you can walk\",\"2 of 4: Ask the place anything\",\"3 of 4: Shops, offers and events\",\"4 of 4: From fun to civic duty\"]"
+  },
+  {
+   "line": "F2",
+   "id": "slider copy: tourism you can walk; ask the place anything; shops, offers, events; fun to civic duty",
+   "status": "pass",
+   "detail": "[\"Tourism you can walk Step into Rajwada in 3D.\",\"History? इतिहास? EN हिन्दी Hinglish Ask the place anything Speak or type, in your language.\",\"₹30 Offer 7 pm walk SIMULATED Shops, offers and events Right inside the game. Simulated.\",\"From fun to civic duty One tap turns a walk into a report.\"]"
+  },
+  {
+   "line": "F2",
+   "id": "the slider plays on its own",
+   "status": "pass",
+   "detail": "after 7.6 s with the pointer away the open slide is \"Ask the place anything\""
+  },
+  {
+   "line": "F2",
+   "id": "no how-to-play infographic",
+   "status": "pass",
+   "detail": "2 Explore Explore Rajwada at night Walk the square, meet a stall owner, then step into the yellow mission marker. Start the mission Tourism you can walk Step into Rajwada in 3D. History? इतिहास? EN हिन्दी Hinglish Ask the place anything Speak or type, in your language. ₹30 Offer 7 pm walk SIMULATED "
+  },
+  {
+   "line": "F2",
+   "id": "no points or coins on chapter 2",
+   "status": "pass",
+   "detail": "[]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "arrival state {\"fps\":0,\"calls\":42,\"triangles\":74134,\"mode\":\"arrival\",\"people\":13,\"time\":0.54,\"near\":null,\"panel\":null,\"card\":false,\"hero\":[13.4,-52],\"heroVisible\":false}",
+  "free-mode state {\"fps\":60,\"calls\":52,\"triangles\":87419,\"mode\":\"free\",\"people\":13,\"time\":8.04,\"near\":null,\"panel\":null,\"card\":false,\"hero\":[13.4,-52],\"heroVisible\":true}"
+ ],
+ "timings": {
+  "scene_ready_ms": 343,
+  "fps": 60,
+  "guide_offsheet_ms": 3388,
+  "click_to_play_pill_visible_after_guide_closed": false,
+  "stall_opened_by_key_E": true,
+  "points:ch2": "none",
+  "overflow:ch2": "none"
+ },
+ "shots": [
+  "out/verify-img/prev-full-desk/1440-F2-arrival-1.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-arrival-2.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-default-camera.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-hud-full.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-guide-open.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-guide-q1.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-guide-q2.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-guide-q3.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-guide-q4.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-guide-q5.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-guide-offsheet.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-guide-closed.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-stall-talk.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-mission-card.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-moved-to-ch3.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-slider-1.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-slider-2.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-slider-3.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-slider-4.jpg",
+  "out/verify-img/prev-full-desk/1440-F2-chapter-top.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 4.3431,
+  "elevenlabs": 2.014
+ },
+ "guide_answers": [
+  {
+   "q": "What's the history?",
+   "ans": "Rajwada, also called the Holkar Palace, was begun in 1747 by Malhar Rao Holkar, the founder of the Holkar dynasty. It has seven storeys: stone on the lower three floors and wood above. After a fire, its southern part was rebuilt between 1811 and 1833. A renova",
+   "meta": "Indore district website MP Tourism Stored answer",
+   "voice": true,
+   "audio": [
+    {
+     "ev": "playing",
+     "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAI",
+     "dur": 27.72,
+     "dt": 3175
+    }
+   ]
+  },
+  {
+   "q": "What's good to eat here?",
+   "ans": "Sarafa Bazaar, just behind Rajwada, is a silver jewellery market by day and a hotspot for food lovers at night, with snacks and savoury sweets. Indore's signature dishes are poha jalebi, mawa bati and bhutte ka kees, and garadu is a late-night Sarafa treat. In",
+   "meta": "MP Tourism Indore district website Stored answer",
+   "voice": true,
+   "audio": [
+    {
+     "ev": "playing",
+     "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAA",
+     "dur": 27.32,
+     "dt": 3063
+    }
+   ]
+  },
+  {
+   "q": "Where can I buy a souvenir or a saree near here?",
+   "ans": "Rajwada is the hub of the old bazaars. Sarafa Bazaar, close by, is known for silver jewellery and namkeen, and saree shops nearby are where you may find Maheshwari, Chanderi and Bagh-printed sarees. Maheshwar, 95 km away, is best known for Maheshwari saris. Fo",
+   "meta": "MP Tourism Stored answer",
+   "voice": true,
+   "audio": [
+    {
+     "ev": "playing",
+     "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAI",
+     "dur": 26.36,
+     "dt": 2494
+    }
+   ]
+  },
+  {
+   "q": "When is it open?",
+   "ans": "Rajwada reopened to the public on 1 March 2023, but I could not confirm its daily opening hours on an official page, so please check at the gate. Entry was reported at Rs 20 for Indian visitors in March 2023. After it closes to regular visitors, a sound and li",
+   "meta": "Free Press Journal Wikipedia Stored answer",
+   "voice": true,
+   "audio": [
+    {
+     "ev": "playing",
+     "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAJ",
+     "dur": 23.64,
+     "dt": 2506
+    }
+   ]
+  },
+  {
+   "q": "What's happening here tonight?",
+   "ans": "In the game tonight, all simulated: the Neem Chhaon stall gives a hot jalebi free with any plate of poha, a folk-music evening starts in the garden in front of Rajwada, and a volunteer-led heritage walk leaves the palace gate. Simulated, in the game Stored ans",
+   "meta": "Simulated, in the game Stored answer",
+   "voice": true,
+   "audio": [
+    {
+     "ev": "playing",
+     "src": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DEAAI",
+     "dur": 14.92,
+     "dt": 1532
+    }
+   ]
+  }
+ ],
+ "stall_near": "stall",
+ "slider_text": [
+  "Tourism you can walk Step into Rajwada in 3D.",
+  "History? इतिहास? EN हिन्दी Hinglish Ask the place anything Speak or type, in your language.",
+  "₹30 Offer 7 pm walk SIMULATED Shops, offers and events Right inside the game. Simulated.",
+  "From fun to civic duty One tap turns a walk into a report."
+ ],
+ "spend_after": {
+  "anthropic": 4.5164,
+  "elevenlabs": 2.1351
+ },
+ "finished": "2026-11-30T15:11:35.221Z"
+}

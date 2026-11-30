@@ -1,0 +1,254 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "t-b10d06",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "s4",
+ "started": "2026-11-30T15:20:13.869Z",
+ "checks": [
+  {
+   "line": "F4",
+   "id": "chapter 4 shows the same phone and live map, no flow diagram",
+   "status": "pass",
+   "detail": "4 Together From your report to the city’s agents Others join it, the city reads what it means, and the right agents take it. Do it for me Joined: 2 reports 1 people on one pin · merged in code: same kind, within 120 m and 12 hours स Rajwada tonight The city’s "
+  },
+  {
+   "line": "F4",
+   "id": "the others join: the merge plays as one step (a \"Joined\" card) and the count rises on your pin",
+   "status": "pass",
+   "detail": "count on your pin over time: 2 -> 3 -> 4 -> 5; Joined card: 2 -> 3 -> 4 -> 5 reports; merged card at 43 ms; notes "
+  },
+  {
+   "line": "F4",
+   "id": "the merged step names the rule (code: same kind, within 120 m and 12 hours)",
+   "status": "pass",
+   "detail": "merged in code: same kind, within 120 m and 12 hours Understood: safety by Sonnet 5.5, medium effort Wom"
+  },
+  {
+   "line": "F4",
+   "id": "the three neighbours are labelled synthetic voices",
+   "status": "pass",
+   "detail": "ra bhar gaya, badbu aa rahi hai. joined synthetic voices, three simulated neighbours Joined: 5 reports 4 people on o"
+  },
+  {
+   "line": "F4",
+   "id": "the dark-lane report (\"the lane behind Rajwada is dark at night, unsafe for girls\") arrives, labelled synthetic voice, simulated neighbour",
+   "status": "pass",
+   "detail": "e behind Rajwada is dark at night, unsafe for girls. Understood by Sonnet 5.5, medium effort safety · women’s saf"
+  },
+  {
+   "line": "F4",
+   "id": "it is sorted into two tags, Streetlights and Women safety, the primary first (labelled PRIMARY, the other JOINS)",
+   "status": "pass",
+   "detail": "category card tags: [\"Women safety PRIMARY\",\"Streetlights JOINS\"]; on the map: [\"Women safety\",\"Streetlights\"]; card: Women safety + Streetlights Sonnet 5.5, medium effort Women safety PRIMARY Streetlights JOINS"
+  },
+  {
+   "line": "F4",
+   "id": "\"Understood by Sonnet 5.5, medium effort\" is on screen",
+   "status": "pass",
+   "detail": "Understood by Sonnet 5.5, medium effort safety · women’s safety, dark spot"
+  },
+  {
+   "line": "F4",
+   "id": "the parameter card shows the fields the model learns from (kind and categories, place, hour, day type, urgency, language, people, photo verified, time to fix)",
+   "status": "pass",
+   "detail": "WHAT THE CITY LEARNS FROM IT KIND AND CATEGORIES Safety Women safety Streetlights JOINS PLACE Rajwada HOUR 20:00 slot 18-21 DAY TYPE Weekday URGENCY High LANGUAGE English PEOPLE 1 PHOTO VERIFIED Not yet TIME TO FIX Once fixed Understood by Sonnet 5.5, medium effort"
+  },
+  {
+   "line": "F4",
+   "id": "the report flows to its agents (routed card)",
+   "status": "pass",
+   "detail": "Sent to Women safety with Streetlights Women safety Streetlights"
+  },
+  {
+   "line": "F4",
+   "id": "the agents' priority list orders urgency, then people, then age (header; yours first by urgency, then the simulated background in the same order)",
+   "status": "pass",
+   "detail": "THE AGENTS’ QUEUE urgency, then people, then age 1 The dark lane: Dark, unsafe lane behind Rajwada a | live urgency order 2>2, background 3>3 | rows: 1 The dark lane: Dark, unsafe lane behind Rajwada at night, especially for girls Women safety · 1 person · just now URGE || 2 Your bins: Dustbins overflowing near food stalls close to Rajwada Sanitation · 4 people · 1 min ago NORMAL || 3 Water problem reported at Bhawarkua Square Water · 2 people · 4 days ago · simulated URGENT || 4 Road problem reported at Radisson Square Roads · 2 people · 2 days ago · simulated URGENT"
+  },
+  {
+   "line": "F4",
+   "id": "the issue's conversation opens, owned by one agent on the corporation's side, Open",
+   "status": "pass",
+   "detail": "Sanitation owns this issue, for the city Open Dustbins overflowing near food stalls close to Rajwada Rajwada food stalls · 4 people · 5 reports Sanitation CITY 20:50 Sanitation has this issue for the city. Every step shows here, and this conversation closes once it is fixed. Post Every message is checked first: no name"
+  },
+  {
+   "line": "F4",
+   "id": "each step appears beside the phone (trail: Joined, Understood by Sonnet 5.5, categories, the parameter card, routed, queue, conversation)",
+   "status": "pass",
+   "detail": "Placed: Rajwada food stalls the place is set from the mission | Photo verified live photo, shown on the issue | Joined: 5 reports 4 people on one pin · merged in code: same kind, within 120 m and 12 hours | Understood: safety by Sonnet 5.5, medium effort | Women safety + Streetlights primary agent first | The parameter card what the model learns from | Sent to Women safety with Streetlights | Into the agents’ queue urgency, then people, then age | The issue’s conversation owned by Sanitation, for the city"
+  },
+  {
+   "line": "F4",
+   "id": "no points or coins on chapter 4",
+   "status": "pass",
+   "detail": "[]"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [
+  "server pins: [{\"kind\":\"safety\",\"place\":\"Rajwada\",\"count\":1,\"verified\":false},{\"kind\":\"garbage\",\"place\":\"Rajwada food stalls\",\"count\":5,\"verified\":true}]"
+ ],
+ "timings": {
+  "f4_total_ms": 24842,
+  "points:ch4": "none",
+  "overflow:ch4": "none"
+ },
+ "shots": [
+  "out/verify-img/prev-full-desk-r2/1440-F4-before.jpg",
+  "out/verify-img/prev-full-desk-r2/1440-F4-feed-top.jpg",
+  "out/verify-img/prev-full-desk-r2/1440-F4-dark-lane-tags.jpg",
+  "out/verify-img/prev-full-desk-r2/1440-F4-parameter-card.jpg",
+  "out/verify-img/prev-full-desk-r2/1440-F4-priority-list.jpg",
+  "out/verify-img/prev-full-desk-r2/1440-F4-conversation.jpg",
+  "out/verify-img/prev-full-desk-r2/1440-F4-chapter-end.jpg"
+ ],
+ "spend_before": {
+  "anthropic": 5.3608,
+  "elevenlabs": 2.4155
+ },
+ "f4_timeline": [
+  {
+   "at": 43,
+   "count": 2,
+   "joined": 2,
+   "cards": [
+    "merged"
+   ],
+   "tags": [],
+   "notes": 3,
+   "prio": false,
+   "trail": [
+    "Placed: Rajwada food stalls the place is set from the mission",
+    "Photo verified live photo, shown on the issue",
+    "Joined: 2 reports 1 people on one pin · merged in code: same kind, within 120 m and 12 hours"
+   ]
+  },
+  {
+   "at": 4097,
+   "count": 3,
+   "joined": 3,
+   "cards": [
+    "merged"
+   ],
+   "tags": [],
+   "notes": 3,
+   "prio": false,
+   "trail": [
+    "Placed: Rajwada food stalls the place is set from the mission",
+    "Photo verified live photo, shown on the issue",
+    "Joined: 3 reports 1 people on one pin · merged in code: same kind, within 120 m and 12 hours"
+   ]
+  },
+  {
+   "at": 8149,
+   "count": 4,
+   "joined": 4,
+   "cards": [
+    "merged"
+   ],
+   "tags": [],
+   "notes": 3,
+   "prio": false,
+   "trail": [
+    "Placed: Rajwada food stalls the place is set from the mission",
+    "Photo verified live photo, shown on the issue",
+    "Joined: 4 reports 2 people on one pin · merged in code: same kind, within 120 m and 12 hours"
+   ]
+  },
+  {
+   "at": 12706,
+   "count": 5,
+   "joined": 5,
+   "cards": [
+    "merged"
+   ],
+   "tags": [],
+   "notes": 3,
+   "prio": true,
+   "trail": [
+    "Placed: Rajwada food stalls the place is set from the mission",
+    "Photo verified live photo, shown on the issue",
+    "Joined: 5 reports 4 people on one pin · merged in code: same kind, within 120 m and 12 hours"
+   ]
+  },
+  {
+   "at": 17265,
+   "count": 5,
+   "joined": 5,
+   "cards": [
+    "merged",
+    "understood",
+    "category",
+    "params",
+    "routed"
+   ],
+   "tags": [
+    "Women safety",
+    "Streetlights"
+   ],
+   "notes": 3,
+   "prio": true,
+   "trail": [
+    "Placed: Rajwada food stalls the place is set from the mission",
+    "Photo verified live photo, shown on the issue",
+    "Joined: 5 reports 4 people on one pin · merged in code: same kind, within 120 m and 12 hours",
+    "Understood: safety by Sonnet 5.5, medium effort",
+    "Women safety + Streetlights primary agent first",
+    "The parameter card what the model learns from",
+    "Sent to Women safety with Streetlights"
+   ]
+  },
+  {
+   "at": 18274,
+   "count": 5,
+   "joined": 5,
+   "cards": [
+    "merged",
+    "understood",
+    "category",
+    "params",
+    "routed"
+   ],
+   "tags": [
+    "Women safety",
+    "Streetlights"
+   ],
+   "notes": 3,
+   "prio": true,
+   "trail": [
+    "Placed: Rajwada food stalls the place is set from the mission",
+    "Photo verified live photo, shown on the issue",
+    "Joined: 5 reports 4 people on one pin · merged in code: same kind, within 120 m and 12 hours",
+    "Understood: safety by Sonnet 5.5, medium effort",
+    "Women safety + Streetlights primary agent first",
+    "The parameter card what the model learns from",
+    "Sent to Women safety with Streetlights",
+    "Into the agents’ queue urgency, then people, then age"
+   ]
+  }
+ ],
+ "server_pins": [
+  {
+   "kind": "safety",
+   "place": "Rajwada",
+   "count": 1,
+   "verified": false
+  },
+  {
+   "kind": "garbage",
+   "place": "Rajwada food stalls",
+   "count": 5,
+   "verified": true
+  }
+ ],
+ "spend_after": {
+  "anthropic": 5.4357,
+  "elevenlabs": 2.4477
+ },
+ "finished": "2026-11-30T15:20:54.602Z"
+}

@@ -7,7 +7,7 @@
 // template from the tool results. Department agents' lines are templates (no AI) and post after the chief's reply.
 import type Anthropic from '@anthropic-ai/sdk'
 import { waitUntil } from '@vercel/functions'
-import { AGENT_IDS, TASK_FLOW, type AgentId, type Lang, type OpsEvent, type OpsMessage, type Proposal, type Task, type TraceStep } from '../../shared/types.js'
+import { AGENT_IDS, OPS_FILLER_ID, TASK_FLOW, type AgentId, type Lang, type OpsEvent, type OpsMessage, type Proposal, type Task, type TraceStep } from '../../shared/types.js'
 import { PLACES, PLACE_BY_ID } from '../content.js'
 import { runAutoCrew } from '../crew/auto.js'
 import { ElevenCapError, STT_MODEL, stt } from '../eleven.js'
@@ -27,7 +27,7 @@ import { isVerifiedReportProposal } from './sanitation.js'
 import { approve, dispatch, edit, taskForPin, type ActOut } from './tasks.js'
 import { computeForecast } from '../model/forecast.js'
 import { FOCI, forecastSummary, forecastView } from '../model/tool.js'
-import { speakLine } from './voice.js'
+import { chiefFiller, speakLine, spokenParts } from './voice.js'
 
 export interface ChiefInput {
   room: string
@@ -306,6 +306,14 @@ export async function runChief(i: ChiefInput, emit: (e: OpsEvent) => void): Prom
   roomP.catch(() => {})
   const ledger = new SpendLedger(await spend)
 
+  // B10: a spoken turn hears the chief's neutral filler at once (never "approved"; none when the voice is off or at the
+  // cap); the chief's own reply follows as before. A typed line's language picks it, else the UI's choice.
+  if (i.voice) {
+    const typed = (i.text ?? '').trim()
+    const filler = chiefFiller(typed ? officialLang(typed, null) : i.lang, ledger)
+    if (filler) emit({ type: 'audio', message_id: OPS_FILLER_ID, audio_url: filler, ms: since() })
+  }
+
   try {
     // ---- transcribe (audio) → heard ----
     let text = (i.text ?? '').trim()
@@ -499,17 +507,23 @@ export async function runChief(i: ChiefInput, emit: (e: OpsEvent) => void): Prom
 
     // ---- post: the chief's reply, then the agents' lines; then the tasks; the auto crew; the voice ----
     const reply = opsMessage({ channel: 'group', from: 'chief', type: 'text', text: answer, lang: guessLang(answer) })
-    const voiceP = i.voice ? speakLine(answer, ledger) : null
+    // B10: the first sentence is voiced on its own, beside the rest, so the chief's first word comes sooner; the rest
+    // follows as a second clip (message_id `<reply id>#2`, which the client plays after the first; lib/ops.ts).
+    const parts = i.voice ? spokenParts(answer) : []
+    const voiceP = parts.map((p) => speakLine(p, ledger))
     await postMessages(room, [reply, ...deferred])
     emit({ type: 'message', message: reply })
     for (const m of deferred) emit({ type: 'message', message: m })
     const [tasks, proposals] = await Promise.all([listTasks(room), listProposals(room)])
     emit({ type: 'tasks', tasks, proposals })
     if (dispatched.length) waitUntil(runAutoCrew(room, dispatched).catch((e) => console.error(`[chief] auto crew: ${errText(e)}`)))
-    if (voiceP) {
-      const v = await voiceP
+    let firstOk = false
+    for (const [k, p] of voiceP.entries()) {
+      const v = await p
       step(v.step)
-      if (v.audio_url) emit({ type: 'audio', message_id: reply.id, audio_url: v.audio_url, ms: since() })
+      if (!v.audio_url) continue
+      emit({ type: 'audio', message_id: k > 0 && firstOk ? `${reply.id}#2` : reply.id, audio_url: v.audio_url, ms: since() })
+      if (k === 0) firstOk = true
     }
   } catch (e) {
     console.error(`[chief] ${errText(e)}`)

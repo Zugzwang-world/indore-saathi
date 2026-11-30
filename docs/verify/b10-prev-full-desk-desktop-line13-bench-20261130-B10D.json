@@ -1,0 +1,33 @@
+{
+ "url": "https://indore-saathi-7iug3fexr-hrizzup.vercel.app",
+ "room": "bench-b10d",
+ "size": "1440x900",
+ "label": "desktop",
+ "phase": "line13-bench",
+ "started": "2026-11-30T15:17:02.939Z",
+ "checks": [
+  {
+   "line": "13",
+   "id": "the reset request (what the presenter button sends) puts a bench room back to its seed: the map shows only the seeded pins",
+   "status": "pass",
+   "detail": "{\"status\":200,\"live_before\":1,\"live_after\":0,\"simulated_after\":52,\"ops_tasks_after\":0,\"body\":{\"room\":\"bench-b10d\",\"pins\":52,\"reports\":126,\"events\":2,\"skipped\":0}}"
+  }
+ ],
+ "issues": {
+  "console": [],
+  "failed": [],
+  "pageerrors": []
+ },
+ "notes": [],
+ "timings": {},
+ "shots": [],
+ "spend_before": {
+  "anthropic": 5.093,
+  "elevenlabs": 2.3265
+ },
+ "spend_after": {
+  "anthropic": 5.1098,
+  "elevenlabs": 2.3265
+ },
+ "finished": "2026-11-30T15:17:05.851Z"
+}

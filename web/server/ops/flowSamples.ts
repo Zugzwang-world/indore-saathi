@@ -33,7 +33,3 @@ export function flowPhoto(f: FlowFixture, which: FlowPhoto): string | null {
   return ok(s) ? s : null
 }
 
-/** The photo a flow ends with when no Done line names one: `verified`, else `after`. */
-export function finalPhoto(f: FlowFixture): string | null {
-  return flowPhoto(f, 'verified') ?? flowPhoto(f, 'after')
-}

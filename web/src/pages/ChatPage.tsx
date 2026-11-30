@@ -2,7 +2,7 @@
 // Hold to talk (or tap to start and tap to send), type, share a location, send an audio file. Each turn posts to
 // /api/turn and renders the NDJSON events as they arrive; a filler plays at once while a voice turn is worked on.
 // Notices from officials arrive by polling /api/thread every 3 s while the tab is visible.
-// The chat itself is <Chat>, which the tour (/tour) embeds with its own room, suggested lines and turn callbacks.
+// The chat itself is <Chat>, which the story at `/` embeds (chapter 3) with its own room, suggested lines and turn callbacks.
 // B8 (REPORT lane): the live photo (the in-app camera, the phone's camera as the fallback, the labelled sample photo on a
 // laptop), staged in the composer and sent with the next voice or text turn (alone, it joins the latest report); its
 // badge ("taken live, hh:mm", "sample photo", "verified"); the story's place chip, whose place_id goes with every turn
@@ -13,7 +13,8 @@
 // notice is an assigned or Fixed card. A pin card opens the issue and its conversation. No points anywhere.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react'
 import './chat.css'
-import type { ChatMessage, Lang, MotionCard, MotionCardKind, PublicPin, TurnEvent } from '../../shared/types'
+import type { ChatMessage, Lang, LangHint, MotionCard, MotionCardKind, PublicPin, TurnEvent } from '../../shared/types'
+import { LANG_HINTS } from '../../shared/types'
 import { getThread, streamTurn, type Source } from '../lib/api'
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { pickFiller } from '../lib/content'
@@ -334,6 +335,22 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
   // B9: a report on the map also puts the suggested lines away (the story's "Do it for me" sends an asked line).
   const hasCitizen = items.some((it) => (it.t === 'msg' && it.from === 'citizen' && !it.asked) || (it.t === 'cards' && it.cards.some((c) => c.kind === 'pin')))
 
+  // B10 (PHONE): the language hint. The citizen's latest written line decides it: a suggested line (tapped, or sent by
+  // the story's "Do it for me") gives its language, which the next voice notes carry as `lang_hint`; their own typed
+  // words clear it. Voice notes, a shared location and a photo alone leave it as it is. Kept with the chat, so a
+  // reload keeps it too.
+  const langHint = useMemo((): LangHint | undefined => {
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i]
+      if (it.t !== 'msg' || it.from !== 'citizen' || it.voice || !it.text.trim() || (it.loc && it.text === 'Shared my location')) continue
+      const lang = suggestions.find((s) => s.text.trim() === it.text.trim())?.lang
+      return LANG_HINTS.includes(lang as LangHint) ? (lang as LangHint) : undefined
+    }
+    return undefined
+  }, [items, suggestions])
+  const langHintRef = useRef(langHint)
+  langHintRef.current = langHint
+
   const runTurn = useCallback(async (input: { via: 'voice' | 'text' | 'location' | 'photo'; text?: string; audio?: Blob; audioName?: string; seconds?: number; loc?: Loc; asked?: boolean; photo?: StagedPhoto | null }) => {
     if (busyRef.current) return
     busyRef.current = true
@@ -378,6 +395,8 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
     let said = input.via === 'text' ? input.text : undefined
     let pinInfo: StoredTurn['pin']
     const placeId = hintOn ? placeHint?.place_id : undefined
+    // B10: only a spoken turn carries the picked line's language (the server settles Hindi or Hinglish with it).
+    const langHint = input.via === 'voice' ? langHintRef.current : undefined
     await (hooks.current.send ?? streamTurn)({
       room, user, voice,
       text: input.via === 'location' ? 'Shared my location' : input.via === 'photo' ? undefined : input.text,
@@ -385,6 +404,7 @@ export function Chat({ room, user, suggestions = SUGGESTIONS, onTurnEvent, onTur
       lat: loc?.lat, lon: loc?.lon,
       ...(photo ? { photo: photo.blob, photoName: 'photo.jpg', photoSample: photo.sample } : {}),
       ...(placeId ? { placeId } : {}),
+      ...(langHint ? { langHint } : {}),
     }, (e, source) => {
       // B9: this event's motion cards (the photo's card keeps its thumbnail when the check updates it).
       pushCards(citizenId, cardsFromTurn(e, { turn: citizenId, via: input.via }))
