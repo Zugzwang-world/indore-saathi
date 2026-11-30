@@ -15,7 +15,7 @@ import { decide, getForecast, getThread, type Source, type TurnInput } from '../
 import { enqueue, stopAll, unlockAudio } from '../lib/audio'
 import { pollVisible } from '../lib/poll'
 import { getUserId, loadChat, saveChat } from '../lib/store'
-import { firstImage, isMock, loadTourMap, resetSandbox, sandboxRoom, tourSend } from '../lib/tour'
+import { firstImage, isMock, loadTourMap, resetSandbox, sandboxRoom, tourSend, warm } from '../lib/tour'
 import {
   APPROVE_LINE, askedChapter, autoResets, CHAPTERS, errText, FRESH, loadStory,
   noteAudio, noteLanded, ourTask, reconcileWatch, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchDone, watchRuns, type StoryState, type WatchRun,
@@ -115,6 +115,20 @@ export default function StoryPage() {
     secs.forEach((s) => { mid.observe(s); soon.observe(s) })
     return () => { mid.disconnect(); soon.disconnect() }
   }, [mount])
+  // B10 (PHONE): warm the functions before the first tap. Chapter 3 in view: GET /api/turn; chapter 5 in view: the ops
+  // routes' GETs. Each once per page load (lib/tour.ts warm), after first paint, never waited on.
+  useEffect(() => {
+    const WARM: Record<number, string[]> = { 3: ['/api/turn'], 5: ['/api/ops/turn', '/api/ops/flow'] }
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) {
+        if (!e.isIntersecting) continue
+        warm(...(WARM[Number(e.target.getAttribute('data-ch'))] ?? []))
+        io.unobserve(e.target)
+      }
+    })
+    for (const n of [3, 5]) { const el = document.getElementById(`ch-${n}`); if (el) io.observe(el) }
+    return () => io.disconnect()
+  }, [])
   // The 3D scene (and the phone's loop) loads only as chapter 2 comes into view, never at first open: on when the
   // chapter's top passes 85% of the screen's height; off again once it is more than a screen away (it renders every
   // frame).
@@ -250,8 +264,8 @@ export default function StoryPage() {
       case 'done':
         setSt((s) => (s.report && (!e.report_id || e.report_id === s.report.report_id) && !s.report.steps
           ? { ...s, report: { ...s.report, steps: e.trace, total_ms: e.timings.total_ms } } : s))
-        // On a phone the story comes back, so you see your pin land in the next chapter.
-        if (phoneRef.current && e.report_id) setTimeout(() => setChatOpen(false), 2200)
+        // B10 (PHONE): on a phone the chat sheet stays open after a turn, so the pin, the voice note and the photo
+        // happen in one go; it closes when the visitor closes it (or when a "Do it for me" run moves past chapter 3).
         break
       case 'cap':
         note(3, { tone: 'cap', text: e.message.text })
@@ -344,7 +358,9 @@ export default function StoryPage() {
 
   // ================= "Do it for me": each chapter's step, and everything before it =================
 
-  const ensureReport = async (id: number): Promise<boolean> => {
+  /** `stay`: chapter 3's own Do it for me keeps the phone's chat sheet open (the visitor closes it). A later chapter's
+   *  run that reports first closes it once the report is on the map, so its own chapter shows (B10, PHONE). */
+  const ensureReport = async (id: number, stay = false): Promise<boolean> => {
     if (stRef.current.report) return true
     mount(3)
     if (phoneRef.current) setChatOpen(true)
@@ -357,6 +373,10 @@ export default function StoryPage() {
     // (Sample data has no photo check, so it does not wait there.)
     if (ok && turnSource.current === 'live') await waitFor(() => Boolean(stRef.current.report?.photo) || !alive(id), 15_000)
     if (!stRef.current.report && alive(id)) note(3, { tone: 'error', text: 'Your report did not reach the map. Try again, or type the line in the chat.' })
+    if (!stay && phoneRef.current && stRef.current.report && alive(id)) {
+      await sleep(1800)
+      if (alive(id)) setChatOpen(false)
+    }
     return ok && Boolean(stRef.current.report) && alive(id)
   }
 
@@ -510,7 +530,7 @@ export default function StoryPage() {
     return alive(id)
   }
 
-  const RUN: Record<number, (id: number) => Promise<boolean>> = { 3: ensureReport, 4: ensureTogether, 5: ensureCityActs, 6: ensureLearn }
+  const RUN: Record<number, (id: number) => Promise<boolean>> = { 3: (id) => ensureReport(id, true), 4: ensureTogether, 5: ensureCityActs, 6: ensureLearn }
   const runChapter = async (n: number) => {
     if (running !== null) return
     unlockAudio()
@@ -531,6 +551,8 @@ export default function StoryPage() {
     for (const n of [3, 4, 5, 6]) {
       if (!alive(id)) break
       setRunning(n)
+      // The whole loop moves the page on: past chapter 3 the phone's chat sheet makes way for the chapter.
+      if (n > 3 && phoneRef.current) setChatOpen(false)
       go(n)
       await sleep(900)
       const ok = await RUN[n](id)
