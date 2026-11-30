@@ -161,18 +161,20 @@ export function opsTurn(i: OpsTurnInput, onEvent: (e: OpsEvent, source: Source) 
   // event at once (the story stops anything playing first), so the second is handed on only when the first has about
   // finished: its length is read from the MP3's size (64 kbps, web/content/voice.json).
   let firstEnds = 0
+  // B10 (the API review): a newer turn makes this one's late second clip stale, so it can't cut into the newer audio.
+  const gen = ++opsTurnGen
   // B10: when the warm-up has said the voice is available, the filler starts at the tap, and the server's copy is dropped.
-  const localFiller = Boolean(i.voice && !forceMock() && Date.now() - voiceOkAt < 600_000)
+  const localFiller = Boolean(i.voice && !forceMock() && Date.now() - voiceOkAt < VOICE_OK_MS)
   if (localFiller) onEvent({ type: 'audio', message_id: OPS_FILLER_ID, audio_url: fillerUrl(i.lang, i.text), ms: 0 }, 'live')
   const relay = (e: OpsEvent, source: Source) => {
     if (localFiller && e.type === 'audio' && e.message_id === OPS_FILLER_ID) return
     if (e.type === 'audio' && e.message_id.endsWith('#2')) {
-      setTimeout(() => onEvent(e, source), Math.max(0, firstEnds - Date.now()))
+      setTimeout(() => { if (gen === opsTurnGen) onEvent(e, source) }, Math.max(0, firstEnds - Date.now()))
       return
     }
     if (e.type === 'audio' && e.message_id !== OPS_FILLER_ID && e.audio_url.startsWith('data:')) {
       const bytes = ((e.audio_url.length - e.audio_url.indexOf(',') - 1) * 3) / 4
-      firstEnds = Date.now() + (bytes * 8) / 64 + 350
+      firstEnds = Date.now() + (bytes * 8) / 64 + 700 // a phone can start playback late; a short pause beats a cut word
     }
     onEvent(e, source)
   }
@@ -196,8 +198,11 @@ export function opsTurn(i: OpsTurnInput, onEvent: (e: OpsEvent, source: Source) 
  *  lands in the browser's cache so it plays at once. Fire and forget; never on fixtures. */
 let warmed = 0
 /** When the warm-up last said the chief's voice is available (not at the ElevenLabs cap): the filler can then start at
- *  the tap itself, before the turn reaches the server (fresh for 10 minutes). */
+ *  the tap itself, before the turn reaches the server. Trusted for two minutes (the API review: a long-stale "yes" could
+ *  play the filler after the voice reached its cap); after that the server sends the filler itself, at about 1.4 s. */
 let voiceOkAt = 0
+const VOICE_OK_MS = 120_000
+let opsTurnGen = 0
 export function warmOps(): void {
   if (forceMock() || Date.now() - warmed < 60_000) return
   warmed = Date.now()
