@@ -61,7 +61,8 @@
   .ld-qr { grid-template-columns: auto; padding: 6px; border-radius: 14px; align-self: start; }
   .ld-qr .qr { border-radius: 8px; }
   .ld-qr p { display: none; }
-  .ld-pitch { width: 100%; aspect-ratio: 4 / 5; max-height: calc(100svh - 300px); min-height: 380px; justify-self: stretch; }
+  /* B11 R1: taller than the 4:5 picture, so the caption has its own band under it. */
+  .ld-pitch { width: 100%; aspect-ratio: 2 / 3; max-height: calc(100svh - 300px); min-height: 420px; justify-self: stretch; }
   .ld-pitch-wait, .ld-pitch > .pitch { border-radius: 22px; }
   .ld-act { gap: 8px; justify-content: stretch; }
   .ld-act .btn { min-height: 46px; padding: 0 14px; font-size: 15px; }

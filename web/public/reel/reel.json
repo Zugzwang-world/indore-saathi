@@ -1,6 +1,6 @@
 {
  "version": 1,
- "made_at": "2026-11-30T15:11:26.837Z",
+ "made_at": "2026-11-30T16:49:29.254Z",
  "source": "indore-saathi-7iug3fexr-hrizzup.vercel.app",
  "room": "t-3mc427",
  "commit": "fd571b5",
@@ -11,14 +11,14 @@
   "poster": "/reel/poster-portrait.jpg",
   "room": "t-t9u08p"
  },
- "duration": 41.167,
+ "duration": 42.667,
  "voice": {
   "hook": "/reel/hook-voice.mp3",
   "reel": "/reel/reel-voice.mp3"
  },
  "hook_captions": [
   "Today, the city's portal is a page to read.",
-  "Its helpline bot is a menu: an option, a complaint, your location, then type.",
+  "Its helpline bot is a fixed menu. It takes your complaint, and never learns from it.",
   "Indore Saathi changes that."
  ],
  "segments": [
@@ -26,7 +26,7 @@
    "chapter": 2,
    "name": "Explore",
    "start": 0,
-   "end": 7.75,
+   "end": 9.75,
    "caption": "Walk Rajwada in 3D. Ask it anything.",
    "still": "/reel/stills/ch2.jpg",
    "still_portrait": "/reel/stills/portrait/ch2.jpg",
@@ -35,8 +35,8 @@
   {
    "chapter": 3,
    "name": "Report",
-   "start": 7.75,
-   "end": 15.25,
+   "start": 9.75,
+   "end": 16.75,
    "caption": "Speak, snap, and it is on the live map.",
    "still": "/reel/stills/ch3.jpg",
    "still_portrait": "/reel/stills/portrait/ch3.jpg",
@@ -45,8 +45,8 @@
   {
    "chapter": 4,
    "name": "Together",
-   "start": 15.25,
-   "end": 22.75,
+   "start": 16.75,
+   "end": 24.25,
    "caption": "One report finds the right agents.",
    "still": "/reel/stills/ch4.jpg",
    "still_portrait": "/reel/stills/portrait/ch4.jpg",
@@ -55,8 +55,8 @@
   {
    "chapter": 5,
    "name": "The city acts",
-   "start": 22.75,
-   "end": 30.25,
+   "start": 24.25,
+   "end": 31.75,
    "caption": "Agents act, and your report is fixed. Simulated crews.",
    "still": "/reel/stills/ch5.jpg",
    "still_portrait": "/reel/stills/portrait/ch5.jpg",
@@ -65,12 +65,35 @@
   {
    "chapter": 6,
    "name": "The city learns",
-   "start": 30.25,
-   "end": 41.167,
+   "start": 31.75,
+   "end": 42.667,
    "caption": "The city learns. A real model, trained on simulated data.",
    "still": "/reel/stills/ch6.jpg",
    "still_portrait": "/reel/stills/portrait/ch6.jpg",
    "focus": 0.5
   }
- ]
+ ],
+ "voice_name": "B10 voices (shifted)",
+ "recut": {
+  "base": "core-freeze",
+  "chapter2_from": "/3d/story-loop.mp4",
+  "moments": [
+   [
+    5.8,
+    7
+   ],
+   [
+    10.2,
+    12.8
+   ],
+   [
+    14.5,
+    17.5
+   ],
+   [
+    21.6,
+    24.8
+   ]
+  ]
+ }
 }
