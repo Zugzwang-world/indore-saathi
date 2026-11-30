@@ -81,6 +81,7 @@ A GitHub search on 26 November 2026 also found about 4,800 repositories updated 
 ## Fit with The Rise of New India
 
 The Rise of New India is the challenge we chose, and our fit, in our own words, is a fast-growing regional hub: Indore first, then Madhya Pradesh. The table reads it row by row.
+The challenge's own text, as the organisers give it: Starting with Indore and Madhya Pradesh, build practical innovations for fast-rising regional hubs—across AgriTech, civic governance, MSME digitization, skilling, and clean urban infrastructure.
 
 | What we take the challenge to ask for | What Indore Saathi does | Where to see it |
 | --- | --- | --- |
