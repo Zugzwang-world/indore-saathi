@@ -10,11 +10,11 @@ Problem: Indian cities, Indore included (a WhatsApp complaints bot was announced
 
 Fit: Indore Saathi is our answer to The Rise of New India for a fast-growing regional hub: Indore first, then Madhya Pradesh. Any Indore citizen can report in Hindi, English or Hinglish; reports are sorted, placed and merged into one pin on a live map shared with officials, who assign and close it with a photo; every reporter is told. The city remembers: stored reports replay the last event and plan the next, every number counted in code.
 
-Working proof: live, no login: indore-saathi.vercel.app/tour (chat, map, officials, memory). On 30 synthetic-voice test notes (27 Nov 2026): 27 of 28 reports sorted right, 2.6 s median to a pin, 4.1 s to first audio, 0.0132 USD a report. Seeded pins are labelled simulated.
+Working proof: live, no login: indore-saathi.vercel.app (the story; chat, map, officials, memory). On 30 synthetic-voice test notes (27 Nov 2026): 27 of 28 reports sorted right, 2.6 s median to a pin, 4.1 s to first audio, 0.0132 USD a report. Seeded pins are labelled simulated.
 
 ## Tech stack (max 1024 characters)
 
-Architecture: one assistant core behind channel adapters: the Saathi chat (browser, voice and text) and WhatsApp (Meta Cloud API, optional) call the same code.
+Architecture: one assistant core behind thin channel adapters: the Saathi chat (browser, voice and text) calls it; WhatsApp is the next adapter, built, not yet live.
 AI steps: ElevenLabs Scribe v3 transcribes Hindi, English and Hinglish. Claude Sonnet 5.5 sorts each report and writes its summary (medium effort), speaks a one-sentence reply written ahead (low) and words the memory's plan and officials' answers (high). ElevenLabs Eleven v4 Turbo speaks.
 Code steps: scrub personal details; place from our list of Indore places, a shared pin or cached Nominatim; merge by kind, distance and time window; count every number the memory shows. A number in the AI's wording that is not in the counts fails a check.
 Map: MapLibre on OpenFreeMap tiles. Store: one Supabase table behind our own API, key on the server. App: React, Vite, TypeScript. Hosting: Vercel Functions in Mumbai. Every report keeps a trace of each step's model, effort and milliseconds. Measured cost: 0.0132 USD a report. Built with Claude Code.
@@ -29,7 +29,7 @@ https://github.com/Zugzwang-world/indore-saathi
 
 ## Deployed link
 
-https://indore-saathi.vercel.app/tour
+https://indore-saathi.vercel.app/
 
 ## Deck
 
