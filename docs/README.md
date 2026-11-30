@@ -21,7 +21,7 @@ Indore Saathi was built in five days (26 to 30 November 2026) by one person with
 | [b10/](b10/) | The core code freeze, the last run: [LOG.md](b10/LOG.md), the gate's lines in [DEMO-C.md](b10/DEMO-C.md), and `lanes/` with the rules every lane followed and each lane's log |
 | [verify/](verify/) | The verifier's walks of the live site, with scripts and raw results; [verify/README.md](verify/README.md) says which reports are the final gates and that the rest is the working record |
 | [deck/](deck/) | The submission deck on the organisers' template (`template.pptx`, `deck.yaml`), the sources this README and the form are generated from (`readme.md.tpl`, `form.md.tpl`) and the one file of plain facts they read (`facts.json`), the deck's pictures (`art/`, `shots/`) and the leave-behind |
-| [readme/](readme/) | The six snapshots the README shows, one for each chapter of the story, taken from the live site |
+| [readme/](readme/) | The six snapshots the README shows, one for each chapter of the story, taken from the live site by `scripts/reel/shots.mjs --readme` |
 | [video/](video/) | The demo video's edit list, script, shot list and captions |
 | [DEMO-DAY.md](DEMO-DAY.md) | The runbook for the in-person Demo Day on 14 December (generated from `deck/leave-behind/demo-day.md.tpl`) |
 | [submission.md](submission.md) | The text pasted into the Hack2skill form, field by field (generated from `deck/form.md.tpl`) |

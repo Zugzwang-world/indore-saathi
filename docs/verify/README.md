@@ -24,4 +24,6 @@ Everything else is how we got here, kept so a reader can check the history of a 
 - **Results** (`*.json`, `*.txt`): the raw numbers behind a report, one file for each run, named by line and date.
 - **Scripts** (`*.mjs`, `*.sh`, `*.swift`): the Playwright walks and helpers the reports were made with (`gateF-lib.mjs` is the shared one).
 
-**The older scripts are not meant to run from a clean clone.** Many carry the builder's home paths (`/Users/...`) and import the builder's private browser launcher from a kit that is not in this repository; they reach protected previews with a Vercel token and spend on the preview's budget. They are here as the record of how each report was made, not as a test suite.
+**The older gate scripts ran on the builder's machine, with the builder's private kit, and are not meant to run from a clean clone.** Many carry the builder's home paths (`/Users/...`, which are the record of where they ran) and import the kit's browser launcher through `.claude/skills/kit`, a link to a folder that is not in this repository; they reach protected previews with a Vercel token and spend on the preview's budget. They are here as the record of how each report was made, not as a test suite.
+
+**The screenshots the reports mention are local only.** They were written to `docs/verify/img/`, which is gitignored (the builder keeps them outside the repository), so the image names in a report point at files you will not find here. The reports' words and the `*.json` results are the evidence that is kept.

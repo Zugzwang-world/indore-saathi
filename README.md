@@ -1,6 +1,6 @@
 # Indore Saathi
 
-**Indore's AI companion for visitors, citizens and the city.** Built for Build 2036 (Hack2skill, the 11th TiE Global Summit 2026, Indore), challenge The Rise of New India, team Indore 2036, solo. Any citizen of Indore can talk to it in Hindi, English or Hinglish, by voice or text; what people report becomes a live, shared city map, the city's agents act on it, and the city learns from what happened.
+**Indore's AI companion for visitors, citizens and the city.** Built for Build 2036 (Hack2skill, the 11th TiE Global Summit 2026, Indore), challenge The Rise of New India, team Indore Saathi, solo. Any citizen of Indore can talk to it in Hindi, English or Hinglish, by voice or text; what people report becomes a live, shared city map, the city's agents act on it, and the city learns from what happened.
 
 **Live, no login: https://indore-saathi.vercel.app** (the six-chapter story opens at `/`)
 
@@ -32,7 +32,7 @@ Every page takes `?room=`: `city` is the public map (read-only for actions), `de
 
 ## What it does
 
-The story at `/` has six chapters. The snapshots are of the live site.
+The story at `/` has six chapters. The snapshots are of the live site, taken by `scripts/reel/shots.mjs --readme`.
 
 **1. Land.** The header, the line "Indore's AI companion for visitors, citizens and the city", a QR code that opens the site on a phone, and a one-minute pitch that plays on its own: how a city's portal and complaint bot work today (redrawn in our own words, no logo), then a reel of the chapters that follow. One tap turns on the narration, which is a synthetic voice and says so.
 
@@ -320,7 +320,7 @@ The seed data behind the demo, all simulated: 56 Indore places, 58 background re
 - **The model proves the method, not the city's numbers.** It is trained on simulated history and was never trained on any citizen's data. The simulated world was reshaped once after the first run, and most of the replay's gain is the policy, not the model; both are stated in the learning model above and in `model/NOTES.md`.
 - **The test voices are synthetic, so the transcription numbers are a best case.** The audio of the 30 test notes is made with ElevenLabs voices and transcribed by ElevenLabs Scribe, the same vendor. A real person on a real street will be harder to transcribe. The voice path has been walked with recorded audio fed to the browser's microphone, not yet from a stranger's phone in the street.
 - **The benchmark is small and written by the builder.** The test notes are our own, in three languages. The hard cases are a regression check on a set the fixes were written for. The numbers show how the system does on them, not how it would do across a city.
-- **Some pictures are AI-generated.** The 3D assets (the Rajwada and Brilliant Convention Centre scenes' textures, the hero and the citizens' figures) are made with AI models through fal and built with Blender, from OpenStreetMap footprints, and are labelled "Stylised 3D, not to scale". The sample photos used to close a pin and for the crews' "Done" are AI-generated too, and the pages say "sample photo". The deck cover and the video's title cards are AI-generated and labelled (`docs/deck/art/art.json` has the model and prompts). The narration and the voices of the sample reporters are synthetic and labelled. Every other picture, the screenshots and the screen recordings, is of the live site.
+- **The 3D models, their textures and the sample photos are AI-generated.** The 3D scenes of Rajwada and the Brilliant Convention Centre, the hero and the citizens' figures are built in Blender, partly from OpenStreetMap footprints, with textures and meshes made by AI models through fal; the site labels them only "Stylised 3D, not to scale". The sample photos used to close a pin and for the crews' "Done" are AI-generated too, and the pages label them only "Sample photo". The deck cover and the video's title cards are AI-generated and labelled (`docs/deck/art/art.json` has the model and prompts). The narration and the voices of the sample reporters are synthetic and labelled. Every other picture, the screenshots and the screen recordings, is of the live site.
 - **The store is one table in an existing project.** To stay on the free plan, the live data sits in one table (`shared_state`) of an existing Supabase project, with the key on the server and a daily keep-alive. A city rollout would get its own project.
 - **Places come from a short list.** A place outside our list of Indore places or a casual name the geocoder cannot find makes the assistant ask for a location pin.
 - **Spend is capped.** Each provider has a total cap; past it a typed report still becomes a pin, but the reply is a short notice and there is no voice.
@@ -388,6 +388,8 @@ The scripts that film or take screenshots (`scripts/reel/`, `scripts/video/`, th
 Indore Saathi was built from 26 to 30 November 2026 by one person with Claude Code. A coordinator session (Claude Opus 5.5) planned the work, wrote the contract and merged; builder agents (Opus 5.5 and Sonnet 5.5) each worked on one lane in their own git worktree and branch (API, UI, data, the 3D scenes, the model, words and media); a reviewer and a verifier agent checked the work before it merged and walked the demo path on the live site, and a scout looked up every external fact with its date and source. Every decision, with its date and source, is in [docs/thinking-partner/DECISIONS.md](docs/thinking-partner/DECISIONS.md); each run's brief is in [docs/briefs/](docs/briefs/). Claude Sonnet 5.5 also runs inside the product, as described above, and Claude Opus 5.5 wrote the model's stored decisions.
 
 ## Credits
+
+- **Licence:** there is no open-source licence. All rights are reserved by the author; under the Build 2036 rules, participants keep ownership of their work.
 
 - Map data and tiles: &copy; [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the ODbL, served by [OpenFreeMap](https://openfreemap.org/) and drawn with MapLibre.
 - Files derived from OpenStreetMap data: `blender/data/osm_rajwada.json`, `blender/data/osm_bcc.json`, `blender/data/osm_corridor.json` and the outlines `blender/data/outline_rajwada.json`, `blender/data/outline_bcc.json` (extracts of building footprints and roads); `web/public/3d/rajwada.json`, `web/public/3d/bcc.json` and `web/public/3d/route.json` (the footprints and the 7.1 km route between the two places, from them); the 3D scenes built from them (`web/public/3d/rajwada.glb`, `bcc.glb`, `rajwada_circle.glb`); and many coordinates in `web/content/places.json`, which were looked up in OpenStreetMap through Nominatim. The place names and the places' radii are ours.
