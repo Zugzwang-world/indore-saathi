@@ -28,6 +28,8 @@ Open **https://indore-saathi.vercel.app**. `/` is the story, six chapters, each 
 | [`/explore`](https://indore-saathi.vercel.app/explore) | Rajwada and the Brilliant Convention Centre in 3D, walkable on a laptop (stylised, not to scale) |
 | [`/presenter`](https://indore-saathi.vercel.app/presenter) | The presenter's page: reset the demo room, the run sheet, the QR code |
 
+The demo video: https://youtu.be/gEesAaSel-0
+
 Every page takes `?room=`: `city` is the public map (read-only for actions), `demo` is the presenting room, and `t-` plus six characters is your own sandbox. The step-by-step path, each line saying what must be visible, is [docs/thinking-partner/DEMO.md](docs/thinking-partner/DEMO.md).
 
 ## What it does
