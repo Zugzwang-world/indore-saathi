@@ -1,7 +1,9 @@
 <!-- Source of docs/submission.md. Edit this file, then run: uv run scripts/deck/fill.py && uv run scripts/deck/check_form.py --crlf
      Numbers are double-brace keys filled from web/content/numbers.json (the benchmark writes it) and docs/deck/facts.json.
      Never type a measured number here. Plain ASCII only, so a browser counts the same characters as Python.
-     Comments are stripped from docs/submission.md. -->
+     Comments are stripped from docs/submission.md.
+     B11 (30 Nov 2026): the crux is an AI, self-learning city (talks with citizens better, AI agents handle each report, officials and
+     the government benefit, it gets better with use). No WhatsApp and no channels story in any field. -->
 # Submission form
 
 <!-- One heading per form field, named as the portal names it, with its limit. Under each heading, the field's text exactly as it will be pasted. -->
@@ -13,18 +15,19 @@ The Rise of New India
 
 ## Prototype Brief (max 1024 characters)
 
-Problem: Indian cities, Indore included (a WhatsApp complaints bot was announced in July 2026), take complaints in private chats. Citizens cannot see what others reported or whether it was fixed, officials get a pile of messages, not a picture, and nothing carries over to the next event.
+Problem: Indore's city website is a page to read; its helpline bot is a fixed menu. Complaints go into private chats: citizens cannot see what others reported or if it was fixed, officials get a pile of messages, and the city learns nothing.
 
-Fit: Indore Saathi is our answer to The Rise of New India for a fast-growing regional hub: Indore first, then Madhya Pradesh. Any Indore citizen can report in Hindi, English or Hinglish; reports are sorted, placed and merged into one pin on a live map shared with officials, who assign and close it with a photo; every reporter is told. The city remembers: stored reports replay the last event and plan the next, every number counted in code.
+Fit: for The Rise of New India, Indore Saathi makes a fast-growing regional hub a city that listens, acts and learns. Visitors explore Rajwada in 3D. Citizens report by voice or text, in Hindi, Hinglish or English, with a photo; Saathi sorts it and pins it on a live shared map, merging repeats. A chief agent and {{MODEL_AGENTS_N}} department agents with simulated crews act; AI checks the fix photo; every reporter is told. A real model trained on {{MODEL_HISTORY_DAYS}} simulated days forecasts tonight's hotspots.
 
-Working proof: live, no login: indore-saathi.vercel.app (the story; chat, map, officials, memory). On {{BENCH_N}} synthetic-voice test notes ({{BENCH_DATE}}): {{SORT_RIGHT_N}} of {{SORT_N}} reports sorted right, {{TIME_TO_PIN_MEDIAN_S}} s median to a pin, {{TIME_TO_FIRST_AUDIO_MEDIAN_S}} s to first audio, {{COST_PER_REPORT_USD}} USD a report. Seeded pins are labelled simulated.
+Working proof: live, no login: indore-saathi.vercel.app. On {{BENCH_N}} synthetic-voice notes ({{BENCH_DATE}}): {{SORT_RIGHT_N}} of {{SORT_N}} sorted right, {{TIME_TO_PIN_MEDIAN_S}} s median to a pin, {{TIME_TO_FIRST_AUDIO_MEDIAN_S}} s to a spoken reply. Model, day 90: {{MODEL_DAY90_HITS_N}} of {{MODEL_DAY90_HITS_M}} hotspot picks right; best simple rule {{MODEL_DAY90_BASELINE_HITS_N}}. Crews and history: simulated.
 
 ## Tech stack (max 1024 characters)
 
-Architecture: one assistant core behind thin channel adapters: the Saathi chat (browser, voice and text) calls it; WhatsApp is the next adapter, built, not yet live.
-AI steps: ElevenLabs Scribe v3 transcribes Hindi, English and Hinglish. Claude Sonnet 5.5 sorts each report and writes its summary (medium effort), speaks a one-sentence reply written ahead (low) and words the memory's plan and officials' answers (high). ElevenLabs Eleven v4 Turbo speaks.
-Code steps: scrub personal details; place from our list of Indore places, a shared pin or cached Nominatim; merge by kind, distance and time window; count every number the memory shows. A number in the AI's wording that is not in the counts fails a check.
-Map: MapLibre on OpenFreeMap tiles. Store: one Supabase table behind our own API, key on the server. App: React, Vite, TypeScript. Hosting: Vercel Functions in Mumbai. Every report keeps a trace of each step's model, effort and milliseconds. Measured cost: {{COST_PER_REPORT_USD}} USD a report. Built with Claude Code.
+Architecture: one assistant core, AI steps and code steps kept apart; a chief agent, {{MODEL_AGENTS_N}} department agents, a learning model.
+AI steps: ElevenLabs Scribe v3 hears Hindi, English and Hinglish. Claude Sonnet 5.5 sorts each report and checks photos (medium effort), words the spoken reply (low) and runs the chief agent. ElevenLabs Eleven v4 Turbo speaks. Claude Opus 5.5 wrote the playbooks once.
+Code steps: scrub personal details; place on the map; merge by kind, distance and time; route to agents; check every number the AI words.
+Learning: LightGBM per agent (demand, time to fix), trained on {{MODEL_HISTORY_DAYS}} simulated days, exported as trees, run live in TypeScript; each report updates tonight's forecast.
+App: React, Vite, TypeScript; three.js (3D Rajwada); MapLibre on OpenFreeMap. Store: one Supabase table behind our own API. Hosting: Vercel Functions in Mumbai. Every report keeps a trace of each step's model, effort and time. Cost: {{COST_PER_REPORT_USD}} USD a report, measured. Built with Claude Code.
 
 ## GitHub repository link
 
