@@ -1,6 +1,6 @@
 // Chapter 1's one-minute pitch (B9; docs/briefs/B9-final-build.md, "the landing"): its content and its timeline.
-// The hook's redrawn diagrams come from DATA's web/content/story/hook.json; until that file lands, LANDING's stand-in
-// (same shape) fills in. The reel's manifest (web/public/reel/reel.json) is written by scripts/reel/ and read at run
+// The hook's redrawn diagrams come from DATA's web/content/story/hook.json; LANDING's stand-in (same shape) fills any
+// field it lacks, and scripts/reel/make.mjs reads the stand-in's captions as its own fallback. The reel's manifest (web/public/reel/reel.json) is written by scripts/reel/ and read at run
 // time, so a missing reel falls back to the montage of stills without a rebuild.
 import standin from './hook.standin.json'
 
@@ -29,7 +29,6 @@ function pick(): HookContent {
   }
 }
 export const HOOK: HookContent = pick()
-export const HOOK_FROM_DATA = Boolean(fromData)
 
 /** The hook's three scenes, about 20 seconds in all. */
 export type SceneId = 'portal' | 'bot' | 'bold'
@@ -101,12 +100,4 @@ export function hookCaptions(m?: ReelManifest): string[] {
 /** A reel segment's caption: the manifest's (it matches the voice), else the content's in order. */
 export function segmentCaption(m: ReelManifest, i: number): string {
   return m.segments[i]?.caption || splitCaptions(HOOK.captions).reel[i] || ''
-}
-
-/** object-position for a 16:9 picture covering a frame of the given aspect (w / h), centred on `focus` across it. */
-export function coverPosition(frameAspect: number, focus = 0.5): string {
-  const v = Math.min(1, frameAspect / (16 / 9))
-  if (v >= 0.999) return '50% 50%'
-  const p = Math.max(0, Math.min(1, (focus - v / 2) / (1 - v)))
-  return `${(p * 100).toFixed(1)}% 50%`
 }
