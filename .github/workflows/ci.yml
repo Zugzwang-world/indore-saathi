@@ -1,0 +1,47 @@
+# CI (B10): the web app installs, type-checks and builds; the learning model reproduces byte for byte.
+# Actions pinned by major version, checked on 30 Nov 2026 (docs/b10/LOG.md): checkout v7, setup-node v7, setup-uv v10.
+name: CI
+on:
+  push:
+    branches: [main, b10]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Type-check the server functions
+        run: npx tsc --noEmit -p api
+      - name: Build (tsc, then vite build)
+        run: npm run build
+  model:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.13.1"
+          enable-cache: true
+      - name: Rebuild the model from the simulated history (no spend)
+        run: uv run model/run.py all
+      - name: The committed model files are reproduced exactly
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+      - name: The number check and the tree parity
+        run: uv run model/run.py check
