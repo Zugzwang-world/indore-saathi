@@ -1,7 +1,9 @@
-// /privacy: a plain privacy note for Meta's app review and for anyone who messages Saathi on WhatsApp.
+// /privacy: a plain privacy note for Meta's app review and for anyone who messages Saathi once a messaging channel is connected.
+// B10: WhatsApp is the next channel, not live, so the page speaks of "a messaging channel" and opens with the site's own line.
 // Plain words, no legal boilerplate; contact is the GitHub repo, never a personal email (founder, 30 Nov 2026).
 import { Link } from '../lib/router'
 import { Mark } from '../components/bits'
+import { CHAPTERS } from '../lib/story'
 import './privacy.css'
 
 const REPO = 'https://github.com/Zugzwang-world/indore-saathi'
@@ -12,7 +14,7 @@ export default function PrivacyPage() {
       <header>
         <Mark size={44} />
         <h1>Privacy</h1>
-        <p className="lede">Indore Saathi, the WhatsApp assistant that turns what people say into a shared city map.</p>
+        <p className="lede">{CHAPTERS[0].line}</p>
       </header>
 
       <section>
@@ -30,9 +32,9 @@ export default function PrivacyPage() {
           <li><strong>The voice transcript</strong>: when you send a voice note, the text of what you said.</li>
           <li><strong>The place</strong>: the spot in Indore the report is about, so it can go on the map.</li>
           <li>
-            <strong>An anonymous id per phone number</strong>: your number is turned into a short code that cannot be turned
-            back into the number. Saathi uses it to keep your conversation together and to tell you when your report is
-            fixed. Your number itself is not shown on the map or to officials.
+            <strong>An anonymous id per phone number</strong>: when a messaging channel is connected, your number is turned
+            into a short code that cannot be turned back into the number. Saathi uses it to keep your conversation together
+            and to tell you when your report is fixed. Your number itself is not shown on the map or to officials.
           </li>
           <li>
             <strong>Photos</strong>: a photo you send is seen by officials only. It appears on that issue's public page only
@@ -45,8 +47,8 @@ export default function PrivacyPage() {
       <section>
         <h2>What Saathi does not do</h2>
         <p>
-          It does not sell or share your data with advertisers, it does not ask for your name, and it does not message you
-          unless you wrote to it first.
+          It does not sell or share your data with advertisers, it does not ask for your name, and on a messaging channel it
+          does not message you unless you wrote to it first.
         </p>
       </section>
 

@@ -3,6 +3,7 @@
 // WhatsApp reports land in, the auto crew (B7, simulated), the QR code full screen, the tour or the scripted path, and
 // the fallback video's path. B8: step 5 opens the story at `/` in the demo room, with a link per chapter; step 6 is the
 // scripted path through the tools if the story misbehaves. B9: step 5's run-sheet follows the final build's chapters. Under them, the last 20 WhatsApp outbox entries (hidden while /api/wa-outbox does not exist).
+// B10: WhatsApp is the next channel, not live, so the room switch (step 2) and the outbox show, and fetch, only with `?wa=1` on the address.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './presenter.css'
 import type { HealthResponse, OutboxResponse, ResetResponse, WaOutboxEntry } from '../../shared/types'
@@ -31,6 +32,8 @@ interface Light { tone: Tone; word: string; detail: string }
 const VIDEO = '~/Desktop/indore-saathi-demo.mp4'
 /** The story's chapters (lib/story.ts), each with what the presenter shows there. */
 const STORY_CHAPTERS = CHAPTERS.map((c) => ({ n: c.n, name: c.name, say: STORY_SAY[c.n] ?? c.title }))
+/** B10: the WhatsApp room switch and outbox are hidden unless the address carries ?wa=1 (the next channel is not live). */
+function readShowWa(): boolean { try { return new URLSearchParams(location.search).get('wa') === '1' } catch { return false } }
 const LAST_RESET = 'saathi.presenter.last_reset'
 const KEEPALIVE_FRESH_H = 26
 
@@ -99,6 +102,7 @@ type ResetState =
   | { s: 'error'; message: string }
 
 export default function PresenterPage() {
+  const [showWa] = useState(readShowWa)
   const [health, setHealth] = useState<HealthResponse | undefined>()
   const [healthRead, setHealthRead] = useState(false)
   const [reset, setReset] = useState<ResetState>({ s: 'idle' })
@@ -125,7 +129,7 @@ export default function PresenterPage() {
   // The lights and the outbox, every 30 s while the tab is visible.
   useEffect(() => pollVisible(async () => {
     await readHealth()
-    if (forceMock()) { setOutbox(null); return }
+    if (!showWa || forceMock()) { setOutbox(null); return }
     try {
       const r = await fetchJSON<OutboxResponse>('wa-outbox', '/api/wa-outbox?limit=20', { cache: 'no-store' })
       setOutbox(Array.isArray(r.entries) ? r.entries.slice(0, 20) : [])
@@ -134,13 +138,13 @@ export default function PresenterPage() {
       if (e instanceof Missing || (e instanceof Error && /404/.test(e.message))) setOutbox(null)
       else setOutboxError('Could not read the WhatsApp outbox just now.')
     }
-  }, 30_000), [readHealth])
+  }, 30_000), [readHealth, showWa])
 
   useEffect(() => {
-    getWhatsappRoom().then(setWa).catch(() => setWaError('Could not read the setting. Try again in a moment.'))
+    if (showWa) getWhatsappRoom().then(setWa).catch(() => setWaError('Could not read the setting. Try again in a moment.'))
     // The auto crew is global (_config), so any room's state carries it.
     getOpsState('demo').then((r) => setAuto({ on: r.data.auto_crew, source: r.source })).catch(() => setAutoError('Could not read the setting. Try again in a moment.'))
-  }, [])
+  }, [showWa])
 
   const pickAuto = async (on: boolean) => {
     if (autoBusy || auto?.on === on) return
@@ -199,6 +203,8 @@ export default function PresenterPage() {
 
   const resetDone = reset.s === 'done'
   const waDemo = wa?.room === 'demo'
+  /** The step's number: without the WhatsApp step (step 2) the later steps count up from 2. */
+  const no = (n: number) => (showWa || n < 2 ? n : n - 1)
 
   return (
     <div className="presenter">
@@ -248,32 +254,34 @@ export default function PresenterPage() {
           </div>
         </li>
 
-        <li className={waDemo ? 'step done' : 'step'}>
-          <span className="step-no" aria-hidden="true">{waDemo ? <Icon name="check" size={18} /> : '2'}</span>
-          <div className="step-body">
-            <h2 id="wa-h">WhatsApp reports land in</h2>
-            <p className="pr-help">Pick the demo room only if WhatsApp is on for this demo, meaning a judge’s number was added by hand in Meta’s test recipients. Switch back to the city map at the end of the day.</p>
-            <div className="step-act">
-              <div className="seg" role="radiogroup" aria-labelledby="wa-h">
-                {(['city', 'demo'] as const).map((r) => (
-                  <button key={r} type="button" role="radio" aria-checked={wa?.room === r} disabled={waBusy || !wa} onClick={() => pickWa(r)}>
-                    {r === 'city' ? 'The city map' : 'The demo room'}
-                  </button>
-                ))}
+        {showWa && (
+          <li className={waDemo ? 'step done' : 'step'}>
+            <span className="step-no" aria-hidden="true">{waDemo ? <Icon name="check" size={18} /> : '2'}</span>
+            <div className="step-body">
+              <h2 id="wa-h">WhatsApp reports land in</h2>
+              <p className="pr-help">Pick the demo room only if WhatsApp is on for this demo, meaning a judge’s number was added by hand in Meta’s test recipients. Switch back to the city map at the end of the day.</p>
+              <div className="step-act">
+                <div className="seg" role="radiogroup" aria-labelledby="wa-h">
+                  {(['city', 'demo'] as const).map((r) => (
+                    <button key={r} type="button" role="radio" aria-checked={wa?.room === r} disabled={waBusy || !wa} onClick={() => pickWa(r)}>
+                      {r === 'city' ? 'The city map' : 'The demo room'}
+                    </button>
+                  ))}
+                </div>
               </div>
+              <p className="pr-help small">
+                {wa === null ? 'Reading the setting…' : wa.room === 'city'
+                  ? 'Now: messages to the WhatsApp number go on the public city map.'
+                  : 'Now: messages to the WhatsApp number go to the demo room.'}
+                {wa?.source === 'fixture' && ' Saved in this browser only: /api/state is not reachable from this page.'}
+              </p>
+              {waError && <p className="err-line">{waError}</p>}
             </div>
-            <p className="pr-help small">
-              {wa === null ? 'Reading the setting…' : wa.room === 'city'
-                ? 'Now: messages to the WhatsApp number go on the public city map.'
-                : 'Now: messages to the WhatsApp number go to the demo room.'}
-              {wa?.source === 'fixture' && ' Saved in this browser only: /api/state is not reachable from this page.'}
-            </p>
-            {waError && <p className="err-line">{waError}</p>}
-          </div>
-        </li>
+          </li>
+        )}
 
         <li className="step">
-          <span className="step-no" aria-hidden="true">3</span>
+          <span className="step-no" aria-hidden="true">{no(3)}</span>
           <div className="step-body">
             <h2 id="auto-h">Auto crew (simulated)</h2>
             <p className="pr-help">When on, the crew of each task dispatched in the demo room acknowledges it and sends Done with the cleared sample photo by itself, so City Ops runs without a second phone. It never acts in a judge’s tour room.</p>
@@ -297,7 +305,7 @@ export default function PresenterPage() {
         </li>
 
         <li className="step">
-          <span className="step-no" aria-hidden="true">4</span>
+          <span className="step-no" aria-hidden="true">{no(4)}</span>
           <div className="step-body">
             <h2>Put the QR code on the screen</h2>
             <p className="pr-help">It opens the Saathi chat in the demo room on a judge’s own phone. The address under the code is for anyone who cannot scan.</p>
@@ -311,10 +319,10 @@ export default function PresenterPage() {
         </li>
 
         <li className="step">
-          <span className="step-no" aria-hidden="true">5</span>
+          <span className="step-no" aria-hidden="true">{no(5)}</span>
           <div className="step-body">
             <h2>Open the story in a second tab</h2>
-            <p className="pr-help">The story at <code>/</code>, in the demo room: one example, the bins by the Rajwada food stalls, from landing in Indore to a city that learns. Reset the demo room first (step 1). Chapter 1 opens with the one-minute pitch (tap it once for sound); it has Do it all for me, and each chapter has Do it for me. Keep the auto crew off (step 3), so chapter 5 shows the overflowing photo turned down.</p>
+            <p className="pr-help">The story at <code>/</code>, in the demo room: one example, the bins by the Rajwada food stalls, from landing in Indore to a city that learns. Reset the demo room first (step 1). Chapter 1 opens with the one-minute pitch (tap it once for sound); it has Do it all for me, and each chapter has Do it for me. Keep the auto crew off (step {no(3)}), so chapter 5 shows the overflowing photo turned down.</p>
             <div className="step-act">
               <a className="btn primary big" href={withRoom('/', 'demo')} target="_blank" rel="noopener">Open the story<Icon name="arrowOut" size={18} /></a>
             </div>
@@ -330,7 +338,7 @@ export default function PresenterPage() {
         </li>
 
         <li className="step">
-          <span className="step-no" aria-hidden="true">6</span>
+          <span className="step-no" aria-hidden="true">{no(6)}</span>
           <div className="step-body">
             <h2>If the story misbehaves, walk the tools</h2>
             <p className="pr-help">The same loop, page by page, all in the demo room.</p>
@@ -349,7 +357,7 @@ export default function PresenterPage() {
         </li>
 
         <li className="step">
-          <span className="step-no" aria-hidden="true">7</span>
+          <span className="step-no" aria-hidden="true">{no(7)}</span>
           <div className="step-body">
             <h2>Keep the video ready</h2>
             <p className="pr-help">If the network fails, play it full screen with sound. It is a local file and needs no network. Open it in its player on the first frame, in another window.</p>
@@ -363,7 +371,7 @@ export default function PresenterPage() {
         </li>
       </ol>
 
-      {(outbox !== null || outboxError) && (
+      {showWa && (outbox !== null || outboxError) && (
         <section className="outbox" aria-labelledby="ob-h">
           <h2 id="ob-h">WhatsApp outbox</h2>
           <p className="pr-help">The last 20 messages Saathi sent or would have sent on WhatsApp, newest first.</p>

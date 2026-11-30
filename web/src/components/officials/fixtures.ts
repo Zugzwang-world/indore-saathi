@@ -26,7 +26,7 @@ const SPECS: PSpec[] = [
     reports: [
       { m: 26, lang: 'hinglish', user: 'u-fx3k9q2m1a', text: 'Brilliant Convention Centre ke food court ke paas dustbin bhar gaye hain' },
       { m: 18, lang: 'hi', user: 'u-fx7p0w4n2b', text: 'फ़ूड कोर्ट के बगल वाले डस्टबिन पूरे भर गए हैं, कचरा नीचे गिर रहा है।' },
-      { m: 9, lang: 'en', user: 'wa-3f9a0c11d2', channel: 'whatsapp', text: 'The bins by the BCC food court are overflowing, plates and cups all over the floor.' },
+      { m: 9, lang: 'en', user: 'u-fx6h2d8s7g', channel: 'chat', text: 'The bins by the BCC food court are overflowing, plates and cups all over the floor.' },
       { m: 3, lang: 'hinglish', user: 'u-fx1z8r5t3c', photo: true, text: 'food court ke bins full ho gaye, kachra bahar gir raha hai, photo bheji hai' },
     ],
   },
@@ -35,7 +35,7 @@ const SPECS: PSpec[] = [
     summary: 'The road to the parking is dark', summary_hi: 'पार्किंग की सड़क पर अँधेरा है',
     reports: [
       { m: 47, lang: 'en', user: 'u-fx5c2v8b4d', text: 'The road from BCC to the parking has no lights at all, it feels unsafe to walk.' },
-      { m: 21, lang: 'hi', user: 'wa-8b21e7f405', channel: 'whatsapp', text: 'पार्किंग वाली सड़क पर एक भी लाइट नहीं जल रही, बहुत अँधेरा है।' },
+      { m: 21, lang: 'hi', user: 'u-fx4j1n9v3h', channel: 'chat', text: 'पार्किंग वाली सड़क पर एक भी लाइट नहीं जल रही, बहुत अँधेरा है।' },
     ],
   },
   {
