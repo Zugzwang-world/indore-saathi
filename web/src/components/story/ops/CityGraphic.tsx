@@ -51,7 +51,7 @@ export function FlowButtons({ room, onRun }: { room: string; onRun?: (id: FlowId
           ))}
         </span>
         <span className="cg-words" title={flowTitle(f)}>
-          <b>{twin ? flowTitle(f) : a?.name_en}</b>
+          <b>{twin ? flowTitle(f) : !big && f.agent === 'event_ops' ? 'Event ops' : a?.name_en}</b>
           {big && <span>{flowTitle(f)}</span>}
         </span>
         <span className="cg-state" aria-hidden="true">
