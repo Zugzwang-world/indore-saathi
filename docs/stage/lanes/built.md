@@ -39,6 +39,7 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`, "BUILT: how it is buil
 
 1. Done: "Eleven v4 Turbo" is off "Placed". None of the twelve stops is the spoken reply, so Saathi's voice hangs under "Heard" on a short dashed stem (the voice that answers), and "Heard"'s line reads "ElevenLabs Scribe v2 hears you, Eleven v4 Turbo speaks Saathi's answer, both through fal." "Placed" is plain code with no model line. The stop lines that would sit over the voice chip (Heard, The forecast) start right of it; the return line to the chief is one line.
 2. Done: the closing is one screen at 1280x720, 1440x900 and 1920x1080, centred in its frame (its body keeps the frame's full-height row now that the heading is out of the flow); the three links stay the smallest type on it.
+3. Done (14:32, d07fb62): everything in frame 8 is 18 px or more at 1440x900, the hood's body and its model ids included (they counted even while the fold was closed). The "Eleven v4 Turbo" chip left "Placed" in 16749c0; a walk on a build before that commit still shows it there.
 
 ## For the lead at merge
 
