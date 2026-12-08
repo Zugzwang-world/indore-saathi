@@ -427,7 +427,7 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
           </>
         ) : (
           <>
-            <Mark size={38} />
+            {chief ? <Avatar who="chief" size={38} /> : <Mark size={38} />}
             <div className="ch-title">
               <b>{tr(ui, chief ? 'chief' : 'cityOps')}</b>
               <span>{working ? `${working}…` : tr(ui, chief ? 'chiefSub' : 'groupSub', { n: AGENTS.length })}</span>
@@ -452,7 +452,7 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
         if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY
       }}>
         <button type="button" className={`oc-ag${view === 'group' ? ' on' : ''}`} aria-current={view === 'group' ? 'page' : undefined} onClick={() => setView('group')}>
-          <Mark size={52} />
+          {chief ? <Avatar who="chief" size={52} /> : <Mark size={52} />}
           <span>{tr(ui, chief ? 'chief' : 'cityOps')}</span>
         </button>
         {AGENTS.map((a) => {
