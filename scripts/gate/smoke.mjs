@@ -38,7 +38,7 @@ const TOK = process.env.VERCEL_OIDC_TOKEN || '';
 // Every route of web/src/App.tsx, with the honest labels each must still show (case-insensitive patterns, all
 // required). The story's labels are read after each chapter has been scrolled into view.
 const ROUTES = [
-  { path: '/', labels: [/simulated/i, /synthetic/i, /not to scale/i] },
+  { path: '/', labels: [/simulated/i, /not to scale/i] }, // B12: "synthetic" left with the landing's narration; the bins note's label shows when it plays
   { path: '/map', labels: [/simulated/i] },
   { path: '/chat', labels: [] },
   { path: '/ops', labels: [/simulated/i], phone: [] }, // on a phone the agents' row comes first; the crews' labels are a tap away
