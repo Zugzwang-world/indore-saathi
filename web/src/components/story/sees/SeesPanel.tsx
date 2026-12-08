@@ -97,7 +97,7 @@ export function SeesPanel({ room, mine, pins, onStandIn, onNext, onBack }: SeesP
 
   // A stand-in he asked for: the button waits until its report is in.
   const [asked, setAsked] = useState<AgentId[]>([])
-  useEffect(() => { setAsked((a) => a.filter((x) => !byAgent.has(x))) }, [byAgent])
+  useEffect(() => { setAsked((a) => (a.some((x) => byAgent.has(x)) ? a.filter((x) => !byAgent.has(x)) : a)) }, [byAgent])
   // An example that came back sorted into another category (the sorter decides, not the button): show it there.
   const seenCases = useRef(cases.length)
   useEffect(() => {
