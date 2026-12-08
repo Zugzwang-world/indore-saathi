@@ -46,6 +46,24 @@
   display: flex; flex-direction: column; gap: 26px; padding: 22px 0 22px 22px;
 }
 .sr-brand { display: inline-flex; text-decoration: none; }
+/* B12 (C6): the presenter's menu on the mark: Start over, Do it all for me, the keys. */
+.sr-menu-box { position: relative; }
+.s-rail .sr-brand { width: auto; min-height: 0; padding: 0; border-radius: 12px; }
+.s-rail .sr-brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.sr-menu {
+  position: absolute; z-index: 60; top: calc(100% + 10px); left: 0; width: 280px; padding: 8px;
+  display: grid; gap: 2px; border-radius: 16px; background: var(--surface, var(--bg)); color: var(--fg);
+  box-shadow: 0 18px 48px -16px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--line-strong);
+}
+.s-rail .sr-menu button {
+  display: block; width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 10px; color: var(--fg);
+  font: 700 17px/1.2 var(--font-text); text-align: left;
+}
+.s-rail .sr-menu button:hover:not(:disabled), .s-rail .sr-menu button:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+.s-rail .sr-menu button:disabled { opacity: 0.45; cursor: default; }
+.sr-keys { margin: 6px 0 0; padding: 10px 14px 6px; border-top: 1px solid var(--line); font: 600 14px/1.6 var(--font-text); color: var(--muted); }
+.sr-keys b { color: var(--fg); font-weight: 800; margin-right: 6px; }
+
 .s-rail ol { list-style: none; margin: auto 0; padding: 0; position: relative; display: grid; gap: 6px; }
 .s-rail ol::before {
   content: ''; position: absolute; left: 7px; top: 14px; bottom: 14px; width: 2px; border-radius: 2px;
@@ -77,6 +95,9 @@
 .s-ch + .s-ch { border-top: 1px solid var(--line); }
 .s-grid { display: grid; grid-template-columns: minmax(330px, 0.86fr) minmax(0, 1.3fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
 .s-copy { position: sticky; top: 48px; display: grid; justify-items: start; }
+/* B12: chapter 4 is a dashboard: the copy on top, the city's picture and its map across the whole width. */
+.s-grid.wide { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.s-grid.wide .s-copy { position: static; max-width: 72ch; }
 .s-num { display: inline-flex; align-items: center; gap: 10px; font: 800 14px/1 var(--font-text); color: var(--accent2); }
 .s-num span {
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 30%;
