@@ -234,7 +234,9 @@ export function SeesPanel({ room, mine, pins, onStandIn, onNext, onBack }: SeesP
             <Hook onNext={onNext} />
           ) : !tab ? (
             <div className="sees-empty">
-              <p className="sees-lead">{cases.length === 1 ? 'Your report' : `Your ${cases.length} reports`}, sorted into {lit.length === 1 ? 'one category' : `${lit.length} categories`}.</p>
+              <p className="sees-lead">
+                {cases.some((r) => r.standIn) ? (cases.length === 1 ? 'One report' : `${cases.length} reports`) : cases.length === 1 ? 'Your report' : `Your ${cases.length} reports`}, sorted into {lit.length === 1 ? 'one category' : `${lit.length} categories`}.
+              </p>
               <p className="sees-sub">Open a category to see who else reported it.</p>
             </div>
           ) : open.length === 0 ? (
