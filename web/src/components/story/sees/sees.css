@@ -11,8 +11,10 @@
 
 /* ---- The categories, in chapter 5's order ---- */
 .sees-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+/* A tile: the icon on top, the name on its own full-width line under it, the count badge pinned to the top-right
+   corner, so a count never takes room from the name at any width. */
 .sees-cat {
-  position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 8px 10px;
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px;
   min-height: 92px; padding: 10px 12px 12px; min-width: 0;
   border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent);
   color: var(--muted); font: 800 18px/1.15 var(--font-display); text-align: left; cursor: pointer;
@@ -25,14 +27,14 @@
 .sees-cat.lit:hover { border-color: var(--accent); }
 .sees-cat.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); opacity: 1; }
 .sees-cat-ic {
-  grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px;
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px;
   background: color-mix(in srgb, var(--fg) 8%, transparent);
 }
 .sees-cat.lit .sees-cat-ic { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--accent); }
 .sees-cat.on .sees-cat-ic { background: color-mix(in srgb, var(--accent-ink) 14%, transparent); color: var(--accent-ink); }
-.sees-cat-name { grid-column: 1 / -1; min-width: 0; hyphens: none; overflow-wrap: normal; word-break: normal; }
+.sees-cat-name { display: block; width: 100%; min-width: 0; hyphens: none; overflow-wrap: break-word; word-break: normal; }
 .sees-cat-n {
-  grid-column: 2; grid-row: 1; justify-self: end; min-width: 36px; height: 36px; padding: 0 8px; display: grid; place-items: center; border-radius: 999px;
+  position: absolute; top: 10px; right: 10px; min-width: 36px; height: 36px; padding: 0 8px; display: grid; place-items: center; border-radius: 999px;
   background: var(--accent); color: var(--accent-ink); font: 900 20px/1 var(--font-display);
   animation: sees-bump 360ms ease-out;
 }
