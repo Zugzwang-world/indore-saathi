@@ -1,10 +1,11 @@
-// The hook (about 20 seconds), a motion infographic in three scenes, all our own drawing: no logo, no screenshot, no
-// real photo (grey blocks stand for the portal's photos). 1. The city's portal redrawn as a static page of text and
-// photos: it only scrolls. 2. The city's WhatsApp helpline bot redrawn as its menu flow: choose an option, complaint or
-// suggestion, share location, then type. 3. The founder's bold line, set large. Discrete beats follow the pitch's
-// clock (`t`, ms into the scene); continuous motion is CSS, paused with the pitch.
-import { Fragment, useMemo } from 'react'
-import { HOOK } from './content'
+// The problem's scenes (B12 R24), all our own drawing: no logo, no screenshot, no real photo (grey blocks stand for
+// the portal's photos). 1. A city portal redrawn as a static page of text and photos: it only scrolls. 2. A helpline
+// bot redrawn as its menu flow: choose an option, complaint or suggestion, share location, then type. 3. A complaint
+// log: the same complaint on three nights, each closed and filed, nothing connecting them. 4. The founder's bold
+// line, set large. The bot's beats follow the player's clock (`t`, ms into the scene); the rest is CSS.
+// Parts 1 and 2 may play a capture of their own instead (MediaScene, hook.json's `media`).
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { HOOK, type HookMedia } from './content'
 
 /** A "photo" on the redrawn portal: a grey block with a small picture glyph. */
 function PhotoBlock({ className = '' }: { className?: string }) {
@@ -73,8 +74,8 @@ export function stopLabel(text: string): string {
   return (sentences[sentences.length - 1] ?? '').replace(/[.:]\s*$/, '')
 }
 const STEP_AT = 380
-/** The scene's beats fit its 7 seconds, however many steps the flow has. */
-const stepMs = (n: number) => Math.min(680, Math.max(420, (7000 - STEP_AT - 1000) / Math.max(1, n)))
+/** The scene's beats fit its 8 seconds, however many steps the flow has. */
+const stepMs = (n: number) => Math.min(720, Math.max(420, (7600 - STEP_AT - 1000) / Math.max(1, n)))
 
 /** Scene 2: the helpline bot as its menu flow. The chat on the left; on a wide frame, the flow it forces on the right,
  *  one numbered stop per menu, lighting as the chat reaches it, with your reply under it. */
@@ -118,6 +119,80 @@ export function BotScene({ t }: { t: number }) {
           )
         })}
       </ol>
+    </figure>
+  )
+}
+
+function Moon() {
+  return (
+    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+      <path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z" />
+    </svg>
+  )
+}
+
+/** Scene 3: a complaint log. The same complaint comes in on three nights; each is stamped closed and filed in its
+ *  own drawer; a line tries to join them and breaks. Nothing connects them. */
+export function LogScene() {
+  const l = HOOK.log
+  const nights = l.nights.slice(0, 3)
+  return (
+    <figure className="hk-scene hk-log" aria-label={`${HOOK.labels?.log ?? 'A complaint log, drawn by us'}: the same complaint on three nights, each closed and filed, none connected`}>
+      <ol className="hl-nights">
+        {nights.map((n, i) => (
+          <li key={n} className="hl-night" style={{ ['--i' as string]: i }}>
+            <span className="hl-when"><Moon />{n}</span>
+            <div className="hl-box">
+              <div className="hl-slip">
+                <span className="hl-kind">Complaint</span>
+                <b>{l.complaint}</b>
+                <span className="hl-stamp">{l.stamp}</span>
+              </div>
+              <div className="hl-drawer"><span>{l.filed}</span></div>
+            </div>
+            {i > 0 && <span className="hl-link" aria-hidden="true"><i /><i /></span>}
+          </li>
+        ))}
+      </ol>
+    </figure>
+  )
+}
+
+/** Parts 1 and 2's own capture (hook.json `media`): a muted clip played once and held on its last frame, or stills in
+ *  turn with a cursor that moves along its path. `on` starts it; leaving resets it. */
+export function MediaScene({ media, label, on }: { media: HookMedia; label: string; on: boolean }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const stills = media.stills ?? []
+  const [k, setK] = useState(0)
+  useEffect(() => {
+    const v = video.current
+    if (v) {
+      if (on) { try { v.currentTime = 0 } catch { /* not loaded yet */ } v.play().catch(() => {}) } else v.pause()
+    }
+    setK(0)
+    if (!on || media.video || stills.length < 2) return
+    let i = 0
+    let tm = 0
+    const step = () => { if (i >= stills.length - 1) return; tm = window.setTimeout(() => { i += 1; setK(i); step() }, stills[i].ms ?? 2500) }
+    step()
+    return () => clearTimeout(tm)
+  }, [on]) // eslint-disable-line react-hooks/exhaustive-deps
+  const s = stills[Math.min(k, stills.length - 1)]
+  const path = s?.cursor ?? []
+  return (
+    <figure className="hk-scene hk-media" aria-label={media.label ?? label}>
+      {media.video ? (
+        <video ref={video} className="hm-video" src={media.video} poster={media.poster} muted playsInline preload="auto" />
+      ) : s ? (
+        <div className="hm-still" key={k}>
+          <img src={s.src} alt={s.alt ?? ''} decoding="async" />
+          {path.length > 0 && (
+            <span className="hm-cursor" style={{ ['--x0' as string]: path[0][0], ['--y0' as string]: path[0][1], ['--x1' as string]: path[path.length - 1][0], ['--y1' as string]: path[path.length - 1][1], ['--ms' as string]: `${s.ms ?? 2500}ms` }}>
+              <svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 3l13 8.2-5.6 1.3 3.4 6.6-2.6 1.3-3.4-6.7L5 17.5z" fill="#fff" stroke="#17112A" strokeWidth="1.4" strokeLinejoin="round" /></svg>
+            </span>
+          )}
+        </div>
+      ) : null}
     </figure>
   )
 }
