@@ -9,6 +9,11 @@ export const uiLang = (l?: Lang | string | null): UiLang => (l === 'hi' ? 'hi' :
 const S = {
   cityOps: { en: 'City Ops', hi: 'City Ops' },
   groupSub: { en: 'The chief and {n} agents', hi: 'मुख्य सहायक और {n} एजेंट' },
+  chief: { en: 'Chief', hi: 'चीफ़' },
+  chiefSub: { en: 'One chief, {n} agents', hi: 'एक चीफ़, {n} एजेंट' },
+  backChief: { en: 'Back to the chief', hi: 'चीफ़ पर वापस' },
+  waiting: { en: '{agent} has a plan waiting', hi: '{agent} की योजना मंज़ूरी का इंतज़ार कर रही है' },
+  openWaiting: { en: 'Open {agent}’s chat to approve it', hi: '{agent} की चैट खोलकर मंज़ूर करें' },
   crewSub: { en: 'With its crew', hi: 'अपने दल के साथ' },
   today: { en: 'Today', hi: 'आज' },
   you: { en: 'You', hi: 'आप' },
@@ -94,6 +99,18 @@ const TASK_WORD_HI: Record<TaskStatus, string> = {
   done: 'पूरा, फ़ोटो की जाँच', verified: 'जाँचा गया', closed: 'जाँचा और बंद',
 }
 export const taskWordHi = (s: TaskStatus) => TASK_WORD_HI[s]
+
+/** B12 (R32): the chief's chips in the story, each shown until it is asked. Hinglish in Hindi mode, as people speak. */
+export const CHIEF_SUGGESTIONS: Record<UiLang, { text: string; lang: Lang }[]> = {
+  en: [
+    { text: 'Which cases are still open?', lang: 'en' },
+    { text: 'What needs my approval?', lang: 'en' },
+  ],
+  hi: [
+    { text: 'Abhi kaun se cases khule hain?', lang: 'hinglish' },
+    { text: 'Mujhe kya approve karna hai?', lang: 'hinglish' },
+  ],
+}
 
 /** Lines to send to the chief, shown until the official has said something; the plan's lines only while a plan waits.
  *  Hinglish in Hindi mode, as people speak. */
