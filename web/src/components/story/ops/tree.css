@@ -64,3 +64,10 @@
 .ot-cap-line { flex: 1 1 auto; }
 .ot-cap-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ot-cap .honest-tag { flex: none; }
+.ot-label.side.left { text-anchor: end; }
+/* B12 (rule 5): stage sizes. Names at 16 px, the official and the two sides at 18 px. */
+.ot .ot-label, .ot.big .ot-label { font-size: 16px; font-weight: 800; stroke-width: 5px; }
+.ot .ot-node.chief .ot-label, .ot.big .ot-node.chief .ot-label { font-size: 17px; }
+.ot .ot-label.side, .ot.big .ot-label.side { font-size: 18px; }
+.ot .ot-zone-label, .ot.big .ot-zone-label { font-size: 18px; }
+.ot-cap-line { font-size: 16px; }

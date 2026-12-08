@@ -13,7 +13,7 @@ import { AGENT_BY_ID, CHIEF, FLOWS } from '../../../lib/ops'
 import './tree.css'
 
 type Kind = 'top' | 'chief' | 'agent' | 'crew'
-interface Node { id: string; x: number; y: number; r: number; kind: Kind; color: string; icon?: string; label: string[]; agent?: AgentId; side?: boolean }
+interface Node { id: string; x: number; y: number; r: number; kind: Kind; color: string; icon?: string; label: string[]; agent?: AgentId; side?: boolean; ly?: number }
 type Pt = [number, number]
 interface Edge { a: string; b: string; pts: Pt[]; crew?: boolean }
 
@@ -36,8 +36,8 @@ function layout(W: number) {
   const edges: Edge[] = []
   const add = (n: Node) => nodes.set(n.id, n)
   // B12 (R30): the official's row above the chief's.
-  const offY = 34
-  const topY = 108
+  const offY = 46
+  const topY = 114
   // B11 CITY (R12): a wider tree (chapter 5 gives it more of the screen) draws larger bubbles.
   const big = W >= 540
   const rt = big ? 17 : cols === 8 ? 15 : 14
@@ -68,20 +68,25 @@ function layout(W: number) {
     const row = Math.floor(i / cols)
     const col = i % cols
     const busY = bus0 + row * rowH
-    const x = (W / cols) * (col + 0.5)
+    const pad = cols === 8 ? 26 : 8
+    const x = pad + ((W - 2 * pad) / cols) * (col + 0.5)
     const y = busY + 36
-    add({ id, x, y, r: ra, kind: 'agent', color: a?.color ?? 'var(--muted)', icon: a?.icon, label: SHORT[id], agent: id })
+    // B12 (rule 5): one row of eight sets its names in one line at stage size, every other one a line lower, so
+    // each name has two columns of room.
+    const stagger = cols === 8
+    add({ id, x, y, r: ra, kind: 'agent', color: a?.color ?? 'var(--muted)', icon: a?.icon, label: stagger ? [SHORT[id].join(' ').replace('- ', '')] : SHORT[id], agent: id,
+      ly: ra + 30 + 18 + (stagger && col % 2 === 1 ? 19 : 0) })
     edges.push({ a: 'chief', b: id, pts: [[c.x, c.y + c.r], [c.x, busY], [x, busY], [x, y - ra]] })
     for (let k = 1; k <= 3; k++) {
       const cid = `crew:${id}:${k}`
       const cx = x + (k - 2) * dx
-      const cy = y + ra + 28
+      const cy = y + ra + 20
       add({ id: cid, x: cx, y: cy, r: cr, kind: 'crew', color: a?.color ?? 'var(--muted)', label: [], agent: id })
       edges.push({ a: id, b: cid, pts: [[x, y + ra], [cx, cy - cr]], crew: true })
     }
   })
   const rows = Math.ceil(AGENT_IDS.length / cols)
-  const H = bus0 + (rows - 1) * rowH + 36 + ra + 28 + cr + 44
+  const H = bus0 + (rows - 1) * rowH + 36 + ra + 30 + 18 + (cols === 8 ? 19 : 17) + 14
   // The two sides: the citizen's (top left, round the citizen and Saathi) and the government's (the rest).
   const sv = nodes.get('saathi')!
   const zx = sv.x + rt + 16
@@ -257,9 +262,9 @@ export default function OpsTree({ ops, steps }: { ops: OpsStateResponse | null; 
                 <circle className="ot-bg" cx={n.x} cy={n.y} r={n.r} />
                 {glyph(n)}
                 {n.label.map((l, i) => (n.side ? (
-                  <text key={l} x={n.x + n.r + 9} y={n.y + 5 + i * 14} className="ot-label side">{l}</text>
+                  <text key={l} x={n.x + n.r + 9} y={n.y + 6 + i * 18} className="ot-label side">{l}</text>
                 ) : (
-                  <text key={l} x={n.x} y={n.kind === 'agent' ? n.y + n.r + 50 + i * 13 : n.y + n.r + 15 + i * 13} className="ot-label">{l}</text>
+                  <text key={l} x={n.x} y={n.kind === 'agent' ? n.y + (n.ly ?? n.r + 48) + i * 17 : n.y + n.r + 19 + i * 17} className="ot-label">{l}</text>
                 )))}
               </g>
             ))}
