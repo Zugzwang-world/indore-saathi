@@ -18,6 +18,18 @@ Built from docs/briefs/B12-stage-round-1.md (section "STAGE: the frame every cha
 - **The rail's names** are appendix A's; the chapter's heading shows its side by the number ("3 For citizens"); chapter 1 has no side.
 - **Chapters 4 and 5 no longer lock**: `locked` is always false; the lock card is gone.
 
+## Stretch calls
+
+- **Stand-ins on sample data.** The fixture turn sends no route or params, so a stand-in carries its case's own agent until a live turn's route and params name them; his own typed reports fall back to `routeOf(kind, guessSignals(summary))` (a dark lane goes to Women safety, a jam to Traffic), as the server routes them. Live, the turn's params win.
+- **Stand-ins queue.** "Add example reports" asks for three at once; they go one at a time, each with his own user id and the Rajwada place.
+- **`OwnReport.text`** (added, optional): his words, typed or heard; a stand-in's case line. SEES reads it for the report's line.
+- **Chapter 4's run** ends on SEES's `showHook()`. When it had to report first, it comes back to chapter 4 after chapter 3's beats.
+- **Chapter 5's run** gives the chief's brief about 2.6 s on screen (it sets `arrived` itself) before the Sanitation flow starts.
+- **Chapter 6's run** no longer runs chapter 5 first or approves a decision by itself: his report, the forecast, then `playFrames`. The decision's Approve stays his, on frame 1.
+- **Stage keys.** StoryPage registers chapter 6's keys on LEARN's `framesNext` and `framesPrev` (loaded with chapter 6). Two presses while the page still scrolls count from where the first one went.
+- **The look.** Chapter titles are 56 px at 1440 (clamp 36 to 64), lines 22 px, the side 18 px. Chapter 3's and 5's own CSS (REPORT, CITY) still set their titles smaller.
+- **The phone's chapter 5 button** reads "Open the chief's chat".
+
 ## For the lead
 
 - TogetherPanel, citizen/together.ts and the Watch notes are no longer imported by StoryPage (StepTrail still is, for chapter 3). `lib/story.ts` keeps the Watch helpers for old saved progress; they can go with TogetherPanel at the freeze.
