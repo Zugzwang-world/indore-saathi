@@ -139,6 +139,9 @@ export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7,
         const k = Math.min(1, (now - t0) / 900)
         const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2
         en.marker.setLngLat([from.lng + (to.lng - from.lng) * e, from.lat + (to.lat - from.lat) * e])
+        // Land in the pin itself, wherever it shows (a fanned pin sits above its spot).
+        const o = entries.current.get(into)?.marker.getOffset()
+        en.marker.setOffset([(o?.x ?? 0) * e, ((o?.y ?? 0) - 30) * e])
         if (k < 1) requestAnimationFrame(step)
         else gone()
       }
@@ -247,6 +250,8 @@ export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7,
   }, [locate?.n, ready])
 
   const byId = useMemo(() => new Map(pins.map((p) => [p.id, p])), [pins])
+  // Pins that neighbours are travelling into: their own travel is the join, so the pin does not fly dots in too.
+  const absorbing = useMemo(() => new Set(pins.map((p) => p.mergeInto).filter(Boolean) as string[]), [pins])
 
   return (
     <div className={`lm${className ? ` ${className}` : ''}`}>
@@ -254,25 +259,25 @@ export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7,
       {[...entries.current.entries()].map(([id, e]) => {
         const p = byId.get(id)
         if (!p) return null
-        return createPortal(<PinView pin={p} callout={callout?.pinId === id ? callout.content : undefined} pulse={pulse?.pinId === id ? pulse.n : undefined} />, e.el, id)
+        return createPortal(<PinView pin={p} absorbing={absorbing.has(id)} callout={callout?.pinId === id ? callout.content : undefined} pulse={pulse?.pinId === id ? pulse.n : undefined} />, e.el, id)
       })}
     </div>
   )
 }
 
-function PinView({ pin: p, callout, pulse }: { pin: LivePin; callout?: ReactNode; pulse?: number }) {
-  // The count rises: each new report flies into the pin.
+function PinView({ pin: p, callout, pulse, absorbing }: { pin: LivePin; callout?: ReactNode; pulse?: number; absorbing?: boolean }) {
+  // The count rises: each new report flies into the pin (unless neighbours' own pins are travelling into it).
   const last = useRef(p.count)
   const [joins, setJoins] = useState<number[]>([])
   useEffect(() => {
-    if (p.count > last.current && p.mine) {
+    if (p.count > last.current && p.mine && !absorbing) {
       const n = p.count - last.current
       const stamp = Date.now()
       setJoins((j) => [...j, ...Array.from({ length: Math.min(n, 3) }, (_, i) => stamp + i)])
       setTimeout(() => setJoins((j) => j.filter((x) => x < stamp)), 1400)
     }
     last.current = p.count
-  }, [p.count, p.mine])
+  }, [p.count, p.mine, absorbing])
 
   const glyph = (
     <svg viewBox="0 0 16 16" width={p.mine ? (p.photo ? 18 : 26) : 12} height={p.mine ? (p.photo ? 18 : 26) : 12} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
