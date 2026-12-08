@@ -71,8 +71,16 @@ Each lane edits only its own folders. A lane that needs a contract change (a fil
 | SURFACE (B10) | builder-fast | web/src/components/Architecture.tsx, web/src/components/story/learn/, web/src/components/story/LearnPanel.tsx, web/src/pages/PresenterPage.tsx, presenter.css, PrivacyPage.tsx, privacy.css, web/src/components/officials/fixtures.ts, web/src/lib/officials.ts, web/index.html, web/public/og.*, scripts/share/ |
 | API (B10) | builder | web/api/, web/server/, web/src/components/ops/, web/src/components/story/ops/, web/src/components/story/CityPanel.tsx, web/src/lib/ops.ts, web/public/audio/fillers/ |
 | DOCS (B10) | builder-fast | docs/deck/readme.md.tpl, docs/deck/facts.json, docs/deck/form.md.tpl, scripts/deck/fill.py, README.md (generated), docs/readme/, docs/README.md, docs/verify/README.md |
+| STAGE (B12) | builder | web/src/pages/StoryPage.tsx, web/src/components/story/story.css, spot.tsx, stage.ts, Rail.tsx, web/src/lib/story.ts, web/src/lib/cards.ts, web/src/components/cards/, web/content/story/beats.json, web/content/story/cases.json |
+| LAND (B12) | builder | web/src/components/story/landing/, web/content/story/hook.json, scene/GameSlider.tsx, scene/slider.css, web/content/story/slider.json, the model label in scene/GuidePhone.tsx |
+| REPORT (B12) | builder | ReportPanel.tsx, citizen/LiveMap.tsx, citizen/pins.ts, citizen/StepTrail.tsx, citizen/mirror.ts, citizen/citizen.css, web/src/pages/ChatPage.tsx, chat.css |
+| SEES (B12) | builder | web/src/components/story/sees/ |
+| ROOM (B12) | builder | web/api/story/join.ts, web/server/story/, web/content/story/neighbours.json, web/content/flows.json, web/src/lib/storyRoom.ts, web/src/lib/tour.ts, the route's types in web/shared/types.ts and its section in contract/README.md |
+| CITY (B12) | builder | CityPanel.tsx, web/src/components/story/ops/, web/src/components/ops/, web/src/lib/ops.ts, web/src/pages/CrewPage.tsx, crew.css, web/src/components/crew/ |
+| LEARN (B12) | builder | LearnPanel.tsx, web/src/components/story/learn/ except BUILT's files, helpers in web/src/components/model/files.ts |
+| BUILT (B12) | builder | learn/Stack.tsx, learn/journey/, learn/Closing.tsx, learn/tech/ |
 
-Each run's lanes are in its brief (`docs/briefs/`); B10, the core code freeze (`docs/briefs/B10-core-freeze.md`), ran PHONE, REEL, SURFACE, API and DOCS in parallel, with a read-only AUDIT. After B10 the founder's changes are user flow, look and words only.
+Each run's lanes are in its brief (`docs/briefs/`); B10, the core code freeze (`docs/briefs/B10-core-freeze.md`), ran PHONE, REEL, SURFACE, API and DOCS in parallel, with a read-only AUDIT. After B10 the founder's changes are user flow, look and words only. B12, the stage cut round 1 (`docs/briefs/B12-stage-round-1.md`, log `docs/stage/LOG.md`), ran STAGE, LAND, REPORT, SEES, ROOM, CITY, LEARN and BUILT in parallel on branch `stage`, with ROOM's join route as the one exception to the finals freeze (DECISIONS 247).
 
 The interfaces between lanes are in [contract/README.md](contract/README.md) and [web/shared/types.ts](web/shared/types.ts) (/kit:scope, 26 Nov 2026).
 

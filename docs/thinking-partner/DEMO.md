@@ -4,6 +4,20 @@
 
 Live URL: https://indore-saathi.vercel.app. Walk at **1440x900 and 390x844, with voice**, in a fresh sandbox room (`/?room=t-xxxxxx`, reset first) unless a line says otherwise. **The full gate:** F1 to F9, G1 to G3, lines 5 to 7, O1 to O6 and lines 12 to 14; since B10, with gate C (C1 to C9, below). **No WhatsApp, coins or reward points** anywhere (WhatsApp only behind `/presenter?wa=1`). **No points or coins anywhere** is checked on every page walked.
 
+## The stage (`/`): gate S (B12, round 1; docs/stage/DEMO-S.md)
+
+Folded in on 8 Dec 2026 at B12's production step. The site is the founder's stage (DECISIONS 248: 5 minutes of demo, then 2 of questions). Walked live, by hand as the presenter would, in a fresh room (the mark's menu, Start over), at 1440x900 and 1920x1080, on the frozen build's fixed deployment URL. Typed reports stand in for his voice.
+
+- **S1 The landing.** The three problems and the turn play once, muted, and step with the keys (→ and ←). No reel, narration, sound button or QR.
+- **S2 Chapter 2.** The infographics move only when stepped. No model's name. The 3D is as before.
+- **S3 Chapter 3.** The bins by "Do it for me", then a typed women's-safety report and a typed traffic report: three raised pins, none hidden, the two-agent pin with two amber tags. Each report's captions name its own category. The parameter card shows nine fields.
+- **S4 Chapter 4.** Each of the three categories shows his report; the neighbours join; the count ends where the map's pin ends. Nothing says agent before the hook. The hook leads to chapter 5.
+- **S5 Chapter 5.** The chief's first message lists his Rajwada cases, with chapter 4's counts when ROOM's route is in (if the joins fell back to the browser, REPORT.md says so). Its chat holds no approve card, plan, lessons or risk. Sanitation's and Women safety's chats hold their cards. One case runs to its honest close. The chapter fits 1440x900.
+- **S6 Chapter 6.** Every frame fits the screen and builds on the next key. The ring's side picture changes with the pointer. The charts draw. Five numbers picked at random equal the model's files. The models named equal `/api/health`.
+- **S7 Everywhere.** No floating bar. No "Sonnet", "Opus", "Scribe", "ElevenLabs" or "effort" on chapters 1 to 5 or `/crew`. No WhatsApp or coins. Every honest label that applies. No sideways scroll at 1920x1080, 1440x900, 1280x720 and 390x844. Nothing makes a sound unasked. "Do it all for me", if it is on the menu, reaches the closing.
+
+Gate S retires these lines of gate F: F1 (the QR and the header's line left the landing; the QR stays on `/presenter`), F4 (chapter 4 is now the city's picture by category, not the shared phone and the dark-lane voice), F5 (the row of agents and "City Ops" gave way to the chief and the column of cases) and F6 (chapter 6 is nine stepped frames). F3 stands where S3 does not speak (the voice note and the photo). F2 and F7 to F9 stand. In gate R, clause (2)'s "no code name in chapter 6 except on hover or under 'Under the hood'" is retired: the names now live in chapter 6's frame 8 (R20).
+
 ## The story (`/`): gate F
 
 **F1 Landing.** Open `/`. In the top fifth: the header "Indore Saathi", its line "Indore's AI companion for visitors, citizens and the city", and the QR code that opens the site on a phone. The four removed lines are gone ("A layer built to plug into IMC's site and its 311 app"; the cleanest-city line and its source; the 311 line and its source; "Everything here runs live, in your own sandbox room"). Below, the one-minute pitch plays on its own, muted, with short captions: the hook (the city's portal redrawn as a static page of text and photos, no logo or screenshot; the helpline bot redrawn as its menu flow: choose an option, municipal complaint or suggestion, share location, type; then, set large, "Explore a city that listens, acts and learns" / "in a cool way."), then the reel of chapters 2 to 6 ending on the learning model (or, if the reel is missing, the hook then the montage of chapter stills). One tap turns on sound (the synthetic narration is labelled). At 390x844 it stacks, the reel plays inline, no sideways scroll.

@@ -2,6 +2,27 @@
 
 Built from brief B12 (`docs/briefs/B12-stage-round-1.md`). Lead: Opus 5.5 xhigh, worktree `.claude/worktrees/stage`, branch `stage` cut from main at `ae66ee2`.
 
+## Summary
+
+- **Outcome.** Production serves the stage cut, round 1: main 95134f0 merges `stage` 90c2f64, and tag `stage1` marks it.
+  - It is the frozen build `stage1-rc` (0481485) plus the reviewer's two fixes.
+  - R19 to R38 landed; R38's logos are monogram slots for now.
+  - Gate S passed live on the frozen build at 1440x900 and at 1920x1080, then S3 to S5 again on production.
+  - The reviewer's max read said ship with notes.
+  - The free smoke passes on the preview and on production.
+- **The pack** for the founder is ~/Desktop/indore-saathi-stage-1/: REPORT.md, 25 screens at 1920x1080 in story order, and LINKS.txt. A copy is in out/stage-1/.
+- **The one exception to the freeze:** `POST /api/story/join` (DECISIONS 247). The neighbours join his pins on the server, so chapter 5's chief shows chapter 4's counts. It was checked live.
+- **The fallback** is `finals-baseline` (e744bb5): `git revert -m 1 95134f0`, then push.
+- **For round 2:**
+  - A hand approve doesn't run its flow to the close.
+  - flowReport.ts has no traffic case in `ownPin`.
+  - The chief's chat sits scrolled on arrival at 1920x1080.
+  - The open-cases answer runs its last sentence on.
+  - Chapter 3's "Do it for me" sends no voice note.
+  - check_b9.py expects five landing captions.
+  - On a phone, a frame taller than about 2.2 screens never builds.
+  - The founder's own material and words (NOW.md).
+
 ## The clock (IST, 8 Dec 2026)
 
 - Start (T+0): 13:55
@@ -61,3 +82,15 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`). Lead: Opus 5.5 xhigh,
 - 14:35 LEARN 7d02a09 merged (one press, one visible step; the race ends apart, the chief's 4.0 h in violet; the ring names the retrain days). Call: the freeze moves up to 14:41 (the brief's cut-off is 'by' 14:57) to leave room for gate S at two sizes, the review, production and the pack. REPORT, SEES and LAND told to hand back by 14:40; every floor and every fix already merged.
 - 14:39 Freeze. Every lane handed back (STAGE, LAND, REPORT, SEES, ROOM, CITY, LEARN, BUILT: floors, stretches and every fix merged). Deleted, nothing imports them: `TogetherPanel.tsx`, `citizen/PriorityList.tsx`, `learn/Story.tsx` (the StoryBar). Kept: `citizen/together.ts` and `citizen/darklane.ts` (lib/story.ts still imports them), `learn/journey/Journey.tsx` (Stack.tsx imports it). The build, both type-checks and the free smoke (22 of 22, 1440x900 and 390x844) pass on the frozen build. Tag `stage1-rc`.
 - REPORT's lane log was not written (the harness refused the file to that lane); its calls are here: without `mine` ReportPanel reads his reports from the chat's cards; the routed card no longer says "agent", so it does not pre-empt chapter 4's hook. LAND notes `scripts/seed/check_b9.py` still expects five landing captions (four now): a B9 check, not on any gate; left for round 2.
+- 14:42 The frozen build's fixed URL: https://indore-saathi-1tskso869-hrizzup.vercel.app (Ready 14:38:38, from the `stage1-rc` push). The free smoke passes on it (11 routes at 1440x900 and 390x844). Gate S dispatched to two verifiers (Opus 5.5, xhigh), live, one at 1440x900 and one at 1920x1080 (with /ops, /chat, /map, /official, /memory, /how and /presenter, C11).
+- 14:43 The reviewer's read at max, of `main...stage1-rc` (0481485): SHIP WITH NOTES. It builds and type-checks; only ROOM's files changed among the frozen ones; the join route's guards hold (t-*, demo and bench-* rooms only, city 403, simulated, emergency or closed pins 409, at most 12 joins, no AI call); five numbers equal eval.json. Two fixes: (1) after a click or drag on the live map the map's canvas kept focus, so → and PageDown (the clicker) panned the map instead of stepping the story; (2) chapter 4 showed the sample photo without "Sample photo". Notes: a browser that ran the old site keeps its seeded room until Start over (REPORT.md says to press Start over before every run); a frame taller than about 2.2 screens never builds on a phone (stage sizes are fine); `forgetRoom` is never called (harmless).
+- 14:44 Both fixes made by the lead (90c2f64, within the 5-minute rule): the map takes no keyboard and its canvas no longer blocks the keys; chapter 4's photo mark reads "Sample photo" for the sample. Checked locally: a click on chapter 3's map, then →, steps the story. Builds and type-checks. The final build's fixed URL: https://indore-saathi-7f6gwcxff-hrizzup.vercel.app; the free smoke passes on it.
+- 14:48 Gate S at 1440x900, live on the frozen build: S1 to S7 pass. The joins ran on the route (no "Counted in this browser"); the chief's brief listed the three Rajwada cases at 10 reports each; the bins case closed ("Fixed, in your chat", sample photo, the AI's photo check); five numbers equal numbers.json (20,155, 56, 174, 222, 214 of 560); frame 8's names equal /api/health (Scribe v2, Eleven v4 Turbo, Sonnet 5.5). Spend: Anthropic +0.16, voice +0.07 USD. Notes, round 2: the chief's open-cases answer runs its closing sentence on after the third item; chapter 3's "Do it for me" sends a photo and text, no voice note, so the bins note's synthetic label never shows (nothing unlabelled plays); the ring frame's side chart was caught mid-build at day 60 (the same data as the line; not a defect). "Sanitation has a plan waiting" in the chief's chat is R32's own link row, not a card.
+- Spend watch: the preview's own voice ledger has 0.55 USD left of its 4.91 total cap (production's is separate and untouched).
+- 14:52 Gate S at 1920x1080, live on the frozen build: S1 to S7 pass, and C11 (/ops, /chat, /map, /official, /memory, /how, /presenter load with no error). "Do it all for me" reached the closing in about 165 s. Spend: Anthropic +0.24, voice +0.09 USD (the shared preview ledger). Notes, round 2: on arrival in chapter 5 at 1920x1080 the chief's chat is scrolled so the top of his brief is out of view, while about 300 px below the phone stay empty (CITY); during "Do it all for me" three tiny built-in clips played, two of them the known silent unlock clip, the third not traced (asked for by the button, so not a gate fail).
+- 14:52 Production: gitleaks on `main..stage` (122 commits) finds no leaks; no inbox/, private/ or key file in the diff; the frozen files touched are ROOM's exception only. `stage` (90c2f64) merged into main as a merge commit (95134f0) and pushed.
+- 14:52 Production deployment `pwdr6tm5g` Ready (created 14:52:18) on https://indore-saathi.vercel.app; it serves the same bundle as the stage build (index-Mfiq6dfd.js). The free smoke passes on production (11 routes at 1440x900 and 390x844).
+- 14:58 The pack's screens ran live on the final build's fixed URL at 1920x1080 (25 shots in story order, no errors, no sideways scroll): out/stage-1/screens and ~/Desktop/indore-saathi-stage-1/screens. Chapter 4 shows "Sample photo" (the reviewer's fix, live).
+- 15:03 One live walk of S3 to S5 on production at 1440x900 (verifier, fresh room): S3, S4 and S5 pass. Three raised pins, the two amber tags, each caption naming its own category, nine fields. Each category climbs from 1 to 10 on the route (no "Counted in this browser"), and the map ends at 10. The chief's brief lists the three cases at 10, 10 and 10, with no approve card. Chapters 3 to 5 name no model or partner, and say nothing of WhatsApp or coins. The run to the close, by the case's tile, was shown in a second, empty room; in his room the script clicked the agent's tab and stopped at "Approved and dispatched". Both preview walks closed it in his room. Production spend: Anthropic +0.04, voice +0.02 USD.
+- 15:04 Tag `stage1` (annotated) on 95134f0, pushed.
+- Spend for the whole run: Anthropic about 0.4 USD and voice about 0.17 USD (preview today plus production's rise). The limits were 3 and 1 USD. No cap was raised.
