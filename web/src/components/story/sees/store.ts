@@ -60,10 +60,20 @@ const people = (p: PublicPin) => p.reporters ?? p.count
 /** His neighbours join this report's pin, one by one, to about ten people. Safe to call again: a pin joins once.
  *  The small pins set out a little apart and overlap on their way in; the joins go to the server one at a time, and
  *  the count climbs as each neighbour lands, in order. */
-export async function runJoin(room: string, r: OwnReport): Promise<void> {
+export function runJoin(room: string, r: OwnReport): Promise<void> {
   const id = r.pin.id
-  const cur = state.joins[id]
-  if (cur?.running || cur?.done) return
+  const had = inFlight.get(id)
+  if (had) return had
+  if (state.joins[id]?.done) return Promise.resolve()
+  const p = joinPin(room, r).finally(() => { if (inFlight.get(id) === p) inFlight.delete(id) })
+  inFlight.set(id, p)
+  return p
+}
+/** A join in flight, per pin: a second caller (the page's runner, the open category) waits for the same one. */
+const inFlight = new Map<string, Promise<void>>()
+
+async function joinPin(room: string, r: OwnReport): Promise<void> {
+  const id = r.pin.id
   const my = gen
   const start = state.pins[id] && people(state.pins[id]) > people(r.pin) ? state.pins[id] : r.pin
   const of = Math.max(0, Math.min(MAX_JOINS, SEES_TARGET - people(start)))
@@ -110,4 +120,4 @@ export async function runJoin(room: string, r: OwnReport): Promise<void> {
 }
 
 /** Start over: every join forgotten (the room was reset). A join in flight stops. */
-export function resetSees(): void { gen++; hurry = false; set(() => empty()) }
+export function resetSees(): void { gen++; hurry = false; inFlight.clear(); set(() => empty()) }

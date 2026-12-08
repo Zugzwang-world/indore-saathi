@@ -98,8 +98,48 @@ export function SeesPanel({ room, mine, pins, onStandIn, onNext, onBack }: SeesP
   // A stand-in he asked for: the button waits until its report is in.
   const [asked, setAsked] = useState<AgentId[]>([])
   useEffect(() => { setAsked((a) => a.filter((x) => !byAgent.has(x))) }, [byAgent])
+  // An example that came back sorted into another category (the sorter decides, not the button): show it there.
+  const seenCases = useRef(cases.length)
+  useEffect(() => {
+    const was = seenCases.current
+    seenCases.current = cases.length
+    if (cases.length <= was) return
+    const fresh = cases[cases.length - 1]
+    const t = seesNow().tab
+    if (fresh?.standIn && t && !fresh.agents.includes(t) && !byAgent.has(t)) {
+      setAsked((a) => a.filter((x) => x !== t))
+      openTab(fresh.agents[0])
+    }
+  }, [cases, byAgent])
+  // A stand-in that never came: its button comes back after 15 s.
+  useEffect(() => {
+    if (!asked.length) return
+    const t = setTimeout(() => setAsked([]), 15_000)
+    return () => clearTimeout(t)
+  }, [asked])
   const standIn = (a: AgentId) => { setAsked((x) => (x.includes(a) ? x : [...x, a])); openTab(a); onStandIn(a) }
-  const standInAll = () => { for (const a of STAND_INS) if (!byAgent.has(a)) { setAsked((x) => (x.includes(a) ? x : [...x, a])); onStandIn(a) } }
+  // "Add example reports": one at a time, the next when the one before is in (or after 15 s, if it never came).
+  const [queue, setQueue] = useState<AgentId[]>([])
+  const standInAll = () => {
+    const todo = STAND_INS.filter((a) => !byAgent.has(a))
+    setAsked((x) => [...new Set([...x, ...todo])])
+    setQueue(todo)
+  }
+  const head = queue[0]
+  const sentHead = useRef<AgentId | null>(null)
+  useEffect(() => {
+    if (!head) { sentHead.current = null; return }
+    if (byAgent.has(head)) { setQueue((q) => q.slice(1)); return }
+    if (sentHead.current === head) return
+    sentHead.current = head
+    onStandIn(head)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [head, byAgent])
+  useEffect(() => {
+    if (!head) return
+    const t = setTimeout(() => setQueue((q) => (q[0] === head ? q.slice(1) : q)), 15_000)
+    return () => clearTimeout(t)
+  }, [head])
   const back = () => {
     if (onBack) return onBack()
     document.getElementById('ch-3')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })
