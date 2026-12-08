@@ -1,0 +1,35 @@
+/* Chapter 6's frames (B12 LEARN). A frame fills one screen at 1920x1080, 1440x900 and 1280x720 with no scroll
+   inside it: the title (at most 7 words), at most one line, then the picture at full size on the ground. Violet is
+   the model, greys the baselines, amber the one accent. Reduced motion shows every build's end state. */
+.lf {
+  --m: #B89CFF;
+  --m-soft: color-mix(in srgb, #B89CFF 16%, transparent);
+  --base: color-mix(in srgb, var(--muted) 78%, var(--bg));
+  --base-2: color-mix(in srgb, var(--muted) 50%, var(--bg));
+  --grid: rgba(255, 236, 220, 0.09);
+  position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh; height: 100svh; min-height: 560px; overflow: hidden;
+  padding: clamp(36px, 5.5vh, 72px) 0 clamp(20px, 3vh, 40px);
+  scroll-snap-align: start;
+}
+.lf-head { display: grid; justify-items: start; gap: 10px; max-width: 1400px; }
+.lf-head h3 {
+  font: 900 clamp(40px, 3.9vw, 76px)/1.02 var(--font-display); letter-spacing: -0.025em; text-wrap: balance; max-width: 22ch;
+}
+.lf-line { font: 600 clamp(19px, 1.55vw, 30px)/1.35 var(--font-text); color: var(--muted); max-width: 52ch; text-wrap: pretty; }
+.lf-sim {
+  position: absolute; top: clamp(36px, 5.5vh, 72px); right: 0; padding: 6px 12px; border-radius: 999px;
+  font: 800 clamp(14px, 0.95vw, 18px)/1 var(--font-text); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line);
+}
+.lf-body { position: relative; min-height: 0; display: grid; padding-top: clamp(18px, 3vh, 40px); }
+.lf-steps { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; justify-self: center; }
+.lf-steps li { width: 26px; height: 5px; border-radius: 3px; background: var(--line); transition: background 300ms; }
+.lf-steps li.on { background: var(--m); }
+.lf-count { font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) {
+  .lf { height: auto; min-height: 100svh; overflow: visible; }
+  .lf-sim { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf *, .lf *::before, .lf *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
