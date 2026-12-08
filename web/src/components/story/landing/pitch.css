@@ -111,7 +111,7 @@
 .lg-drawer span { padding: 0.2em 0.9em; border-radius: 6px; background: var(--pt-paper); font: 800 clamp(12px, 1.55cqw, 22px)/1.2 var(--font-text); color: var(--pt-ink-2); }
 /* The line that tries to join two nights, and breaks in the middle. */
 .lg-link { position: absolute; z-index: 3; right: 100%; top: 58%; width: 5cqw; display: flex; justify-content: space-between; pointer-events: none; }
-.lg-link i { display: block; width: 38%; height: 0; border-top: 3px dashed color-mix(in srgb, var(--fg) 60%, transparent); }
+.lg-link i { display: block; width: 40%; height: 0; border-top: 4px dashed color-mix(in srgb, var(--fg) 70%, transparent); }
 .lg-link i:first-child { transform-origin: left center; }
 .lg-link i:last-child { transform-origin: right center; }
 
