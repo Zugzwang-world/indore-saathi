@@ -118,6 +118,8 @@ export default function StoryPage() {
   const [current, setCurrent] = useState(asked ?? 1)
   // B12: chapter 5 has been the chapter on screen (the chief's chat opens, and posts its brief, only then).
   const [arrived, setArrived] = useState(false)
+  const arrivedRef = useRef(arrived)
+  arrivedRef.current = arrived
   useEffect(() => { if (current === 5) setArrived(true) }, [current])
   // B12: the presenter's keys know the chapter on screen.
   useEffect(() => { setStageChapter(current) }, [current])
@@ -172,7 +174,15 @@ export default function StoryPage() {
     setTimeout(() => { if (el && Math.abs(el.getBoundingClientRect().top) > 24) el.scrollIntoView({ behavior: 'auto', block: 'start' }) }, 900)
   }, [mount])
   // B12: the presenter's keys (stage.ts): when the chapter on screen has nothing left to step, the page moves.
-  useStageRoot((dir, from) => { if (from + dir >= 1 && from + dir <= 6) go(from + dir) })
+  // Two presses in a row while the page is still scrolling count from where the first one went.
+  const keyGo = useRef({ to: 0, at: 0 })
+  useStageRoot((dir, from) => {
+    const base = Date.now() - keyGo.current.at < 1400 ? keyGo.current.to : from
+    const to = Math.max(1, Math.min(6, base + dir))
+    if (to === base) return
+    keyGo.current = { to, at: Date.now() }
+    go(to)
+  })
   // ?chapter=N: jump there once the page has its layout (and again after the first lazy panels settle).
   useEffect(() => {
     if (!asked) return
@@ -383,7 +393,8 @@ export default function StoryPage() {
     if (!c || standInBusy.current.has(agent)) return undefined
     standInBusy.current.add(agent)
     try {
-      const t = { voice: false, photo: false, standIn: true } as typeof turnRef.current
+      // The case's own agent until the live turn's route and params name them (sample data names none).
+      const t = { voice: false, photo: false, standIn: true, agents: [c.agent] } as typeof turnRef.current
       const onEvent = (e: TurnEvent) => {
         const keep = turnRef.current
         turnRef.current = t
@@ -561,6 +572,10 @@ export default function StoryPage() {
     if (!(await ensureReport(id))) return false
     mount(5)
     note(5, undefined)
+    // B12 (C5): the chief's brief first: it is posted when he arrives at chapter 5; a run that brings him gives it a
+    // moment on screen before the Sanitation flow starts.
+    if (!arrivedRef.current) { setArrived(true); await sleep(2600) }
+    if (!alive(id)) return false
     const lib = await flowLib()
     // Another flow tapped meanwhile: let it finish first, so this run is the sanitation flow's own (OPS review).
     await waitFor(() => !lib.flowsNow().running || !alive(id), 60_000, 500)
@@ -587,22 +602,15 @@ export default function StoryPage() {
 
   // B9: "Updated from your issue" moves with your report and again with your fix, so chapter 6's Do it for me makes
   // both (chapter 5's run, which reports first when needed), then approves the card the chief proposes for your place.
+  // B12: chapter 6's run: his report (the frames start from it), tonight's forecast, then every frame to its end
+  // (LEARN's playFrames). The decision's Approve stays his, on frame 1.
   const ensureLearn = async (id: number): Promise<boolean> => {
-    await ensureCityActs(id)
-    if (!alive(id)) return false
+    if (!(await ensureReport(id))) return false
     mount(6)
     note(6, undefined)
-    const f = forecastRef.current?.data ?? (await loadForecast())
-    if (!f) { note(6, { tone: 'error', text: 'The forecast did not load. Try again.' }); return false }
-    const done = new Set(stRef.current.decided ?? [])
-    const d = f.decisions.find((x) => x.includes_your_issue && x.status !== 'approved' && !done.has(x.id))
-      ?? f.decisions.find((x) => x.status !== 'approved' && !done.has(x.id))
-    if (d) {
-      try { onApproved((await decide(room, d.id)).data) } catch (e) { note(6, { tone: 'error', text: `Approve did not go through: ${errText(e)}` }); return false }
-    }
-    await loadForecast()
+    if (!forecastRef.current) await loadForecast()
     if (!alive(id)) return false
-    // B12: chapter 6's frames, each to its end (LEARN's playFrames).
+    await sleep(600)
     try { await (await framesLib()).playFrames() } catch { /* the frames not there yet: the chapter shows as it is */ }
     return alive(id)
   }

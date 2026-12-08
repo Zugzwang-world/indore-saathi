@@ -2,7 +2,7 @@
 // progress per room, and the steps "Do it for me" runs. The sandbox, the reset and the fixture fallback are the tour's
 // (lib/tour.ts), so a judge's story room behaves exactly like a tour room: `t-` + 6, reset on first open.
 import type {
-  AgentId, Lang, OpsStateResponse, PublicPin, ReportParams, StallContent, Task, TraceStep, WatchNote,
+  AgentId, Lang, OpsStateResponse, PublicPin, ReportParams, Signal, StallContent, Task, TraceStep, WatchNote,
 } from '../../shared/types'
 import { STORY_PLACE_ID } from '../../shared/types'
 import stallRaw from '../../content/story/stall.json'
@@ -113,7 +113,7 @@ export function upsertMine(list: OwnReport[] | undefined, pin: PublicPin, f: Par
   const i = out.findIndex((r) => r.pin.id === pin.id)
   const agents = f.agents?.length ? f.agents : undefined
   if (i < 0) {
-    out.push({ pin, at: f.at ?? new Date().toISOString(), ...f, agents: agents ?? routeOf(pin.kind) })
+    out.push({ pin, at: f.at ?? new Date().toISOString(), ...f, agents: agents ?? routeOf(pin.kind, guessSignals(pin.summary)) })
     return out
   }
   const cur = out[i]
@@ -122,6 +122,16 @@ export function upsertMine(list: OwnReport[] | undefined, pin: PublicPin, f: Par
     at: cur.at, agents: agents ?? cur.agents, voice: cur.voice || f.voice, report_id: cur.report_id ?? f.report_id,
     photo: f.photo ? { ...cur.photo, ...f.photo } : cur.photo,
   }
+  return out
+}
+/** Until the turn's route or params name the agents (and on sample data, which sends neither): the signals the words
+ *  carry, so a dark lane goes to Women safety and a jam to Traffic, as the server routes them. */
+export function guessSignals(text = ''): Signal[] {
+  const t = text.toLowerCase()
+  const out: Signal[] = []
+  if (/girl|women|woman|unsafe|harass|ladki|mahila|लड़कि|महिला/.test(t)) out.push('women_safety')
+  if (/dark|andher|light|अंधेर/.test(t)) out.push('dark_spot')
+  if (/traffic|jam|gaadi|congest|ट्रैफिक|जाम/.test(t)) out.push('congestion')
   return out
 }
 function stripUndef<T extends object>(o: T): Partial<T> {
