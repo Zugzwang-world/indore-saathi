@@ -51,3 +51,4 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`). Lead: Opus 5.5 xhigh,
 - 14:20 Chapter 6 looked at, frame by frame: lists for LEARN (frame 4's legend under the step dots; frame 6's end state) and BUILT (Eleven v4 Turbo's chip sits on 'Placed').
 - 14:23 The smoke's / line no longer requires "synthetic" on load: the narration it labelled left (R24) and TogetherPanel's synthetic voices left with chapter 4's rebuild. The bins note in chapter 3 still carries its label when it plays (checked at the walk).
 - 14:25 T+30: every lane's floor was merged by 14:18. STAGE finished (floor, stretch, fixes) at 89b2489.
+- 14:27 Merge round: STAGE 89b2489+, REPORT d64b180, SEES 9a6733c (the hook has its own place), CITY e2e560d (chapter 5 fits 1280x720, the chief's avatar), LEARN, BUILT, LAND. Builds, type-checks.
