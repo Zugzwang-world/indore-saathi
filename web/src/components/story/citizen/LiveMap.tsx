@@ -109,7 +109,8 @@ export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7,
         const marker = new Marker({ element: el, anchor: 'bottom' }).setLngLat([p.lon, p.lat]).addTo(map)
         entries.current.set(p.id, { marker, el })
         added = true
-      } else {
+      } else if (!merging.current.has(p.id)) {
+        // A neighbour's pin on its way into another keeps its own path (the pins prop changes mid-trip).
         const ll = e.marker.getLngLat()
         if (Math.abs(ll.lat - p.lat) > 1e-7 || Math.abs(ll.lng - p.lon) > 1e-7) e.marker.setLngLat([p.lon, p.lat])
       }
