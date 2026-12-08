@@ -94,7 +94,7 @@ export async function playFrames(): Promise<void> {
 /** Stops a playFrames() run (the presenter took the keys). */
 export function stopFrames() { playing++ }
 
-export function Frame(p: { id: string; title: string; line?: string; sim?: boolean; steps?: number; children: ReactNode }): JSX.Element {
+export function Frame(p: { id: string; title: string; line?: string; sim?: boolean; steps?: number; children: ReactNode; /** Steps on by itself this long after each step's build ends. */ auto?: number; className?: string }): JSX.Element {
   const steps = Math.max(1, p.steps ?? 1)
   const ref = useRef<HTMLElement>(null)
   const [active, setActive] = useState(false)
@@ -134,6 +134,13 @@ export function Frame(p: { id: string; title: string; line?: string; sim?: boole
     const id = window.setInterval(() => { if (!running()) setDone(true) }, 250)
     return () => window.clearInterval(id)
   }, [active, done, step, build, running])
+
+  // Steps on by itself (the ring), unless the presenter's key already did.
+  useEffect(() => {
+    if (!p.auto || !active || !done || step >= steps - 1) return
+    const id = window.setTimeout(() => { t0.current = performance.now(); setDone(reducedMotion()); setStep((s) => Math.min(steps - 1, s + 1)) }, p.auto)
+    return () => window.clearTimeout(id)
+  }, [p.auto, active, done, step, steps])
 
   const finish = useCallback(() => {
     const el = ref.current
@@ -175,7 +182,7 @@ export function Frame(p: { id: string; title: string; line?: string; sim?: boole
 
   const ctx = useMemo<Ctx>(() => ({ active, step, done, build, busy }), [active, step, done, build, busy])
   return (
-    <section ref={ref} className={`lf${active ? ' is-on' : ''}${done ? ' is-done' : ''}`} id={`lf-${p.id}`} data-frame={p.id} data-step={step}
+    <section ref={ref} className={`lf${active ? ' is-on' : ''}${done ? ' is-done' : ''}${p.className ? ` ${p.className}` : ''}`} id={`lf-${p.id}`} data-frame={p.id} data-step={step}
       aria-labelledby={`lf-${p.id}-h`}>
       <header className="lf-head">
         <h3 id={`lf-${p.id}-h`}>{p.title}</h3>
@@ -194,30 +201,42 @@ export function Frame(p: { id: string; title: string; line?: string; sim?: boole
   )
 }
 
-/** A number that counts from `from` to `to` as the frame builds; it lands at once when the build is finished early,
- * and under reduced motion. */
-export function CountUp(p: { to: number; from?: number; ms?: number; fmt?: (n: number) => string }): JSX.Element {
-  const { active, done, build, busy } = useContext(FrameCtx)
-  const from = p.from ?? 0
-  const ms = p.ms ?? 1400
-  const fmt = p.fmt ?? ((n: number) => Math.round(n).toLocaleString('en-IN'))
-  const [v, setV] = useState(reducedMotion() ? p.to : from)
+/** The build's progress, 0 to 1, for a picture that draws itself: it runs once the frame is on screen and its step
+ * is `at` (default 0), after `delay` ms, over `ms`; it is 1 at once when the build is finished early, for a step already
+ * passed, and under reduced motion; 0 off screen. `ease: false` runs it linearly (a day counter). */
+export function useBuild(ms: number, o: { delay?: number; at?: number; ease?: boolean } = {}): number {
+  const { active, step, done, build, busy } = useContext(FrameCtx)
+  const at = o.at ?? 0
+  const delay = o.delay ?? 0
+  const ease = o.ease ?? true
+  const end = done || reducedMotion() || step > at
+  const [k, setK] = useState(end && active ? 1 : 0)
   useEffect(() => {
-    if (!active) { setV(from); return }
-    if (done || reducedMotion()) { setV(p.to); return }
+    if (!active || step < at) { setK(0); return }
+    if (end) { setK(1); return }
     busy(true)
     let raf = 0
     let live = true
-    const t0 = performance.now()
+    const t0 = performance.now() + delay
+    setK(0)
     const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / ms)
-      setV(from + (p.to - from) * (1 - (1 - k) ** 3))
-      if (k < 1) raf = requestAnimationFrame(tick)
+      const x = Math.max(0, Math.min(1, (t - t0) / ms))
+      setK(ease ? 1 - (1 - x) ** 3 : x)
+      if (x < 1) raf = requestAnimationFrame(tick)
       else if (live) { live = false; busy(false) }
     }
     raf = requestAnimationFrame(tick)
     return () => { cancelAnimationFrame(raf); if (live) { live = false; busy(false) } }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, done, build, p.to, from, ms])
-  return <span className="lf-count">{fmt(v)}</span>
+  }, [active, step, end, build, at, ms, delay, ease])
+  return k
+}
+
+/** A number that counts from `from` to `to` as the frame builds; it lands at once when the build is finished early,
+ * and under reduced motion. `delay` and `at` (the step it runs on) as useBuild. */
+export function CountUp(p: { to: number; from?: number; ms?: number; fmt?: (n: number) => string; delay?: number; at?: number }): JSX.Element {
+  const from = p.from ?? 0
+  const k = useBuild(p.ms ?? 1400, { delay: p.delay, at: p.at })
+  const fmt = p.fmt ?? ((n: number) => Math.round(n).toLocaleString('en-IN'))
+  return <span className="lf-count">{fmt(from + (p.to - from) * k)}</span>
 }
