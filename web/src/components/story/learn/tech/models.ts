@@ -29,7 +29,7 @@ interface ChipsFile {
   models: Record<string, ModelEntry>
   fallback: Record<Slot, string>
   via_fal_when_stt: string
-  ai: { stop: string; model: Slot; role: string }[]
+  ai: { stop: string; model: Slot; role: string; below?: boolean }[]
   stack: StackEntry[]
 }
 
