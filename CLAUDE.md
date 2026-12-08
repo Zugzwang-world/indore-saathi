@@ -33,6 +33,8 @@ The kit plugin supplies the agents; the idea's own expert lives in `.claude/agen
 
 The advisor is Opus 5.5. Text work (decks, copy) runs on Sonnet 5.5 xhigh.
 
+**Finals roster (founder, 8 Dec 2026, until Demo Day on 14 Dec): this overrides the table above.** Every role runs on Opus 5.5 at xhigh: the Coordinator, builder, builder-fast, reviewer, verifier, scout, scene-builder, expert and all text work. Max effort only for the reviewer's last read before a production push. It is set **per dispatch**: every Agent call passes `model: "opus"` and `effort: "xhigh"` (the reviewer's last read: `effort: "max"`), which override the kit's agent files; the kit itself is not edited and no project agent file is added. Never Fable or Mythos; never set `CLAUDE_CODE_EFFORT_LEVEL`.
+
 ## Sizing
 
 - **S**: one file or a small fix; the Coordinator does it directly, no brief.

@@ -2,22 +2,29 @@
 
 <!-- Rewritten by the Coordinator after every merge and at the end of every session, then pushed. The thinking partner reads this first. -->
 
-Updated: 30 Nov 2026, about 23:00 IST. **B11, the final site, is on production, tagged `final`; the repo is public; the form is filled and waits for the founder's Submit.** Built from docs/briefs/B11-final-site-and-submission.md by the B11 lead; the log, with its summary at the top, is docs/final/LOG.md (DECISIONS 235 to 241).
+Updated: 8 Dec 2026, about 12:45 IST. **Finals mode: Indore Saathi is in the top 10.** On 14 Dec the founder presents in person: 7 minutes, then 3 minutes of judges' questions and 2 of feedback. Until then only flow, look, words, infographics and the presentation change; the refinements come as one brief from the thinking partner (DECISIONS 242).
 
 ## Where it stands
 
-- **Live:** https://indore-saathi.vercel.app serves the frozen build `final-rc` (5158751) through main 0c8e5e3 (tag `final`). Smoke 22 of 22 and "Do it all for me" about 101 s on production.
-- **What B11 changed, as a visitor sees it:** every step of chapters 3 to 5 pauses on its moment with a large caption (`spot()`); larger landing captions and the fixed-menu line; chapter 2's reel cut to four moments; the narrator's voice is Monika (young Indian woman, Eleven v4); chapter 3's new title, the "Sent to Sanitation" card and a locate button per report; chapter 5 on one screen with the flows as its only controls and the steps under the tree; chapter 6 in plain words as one 66 s story, the journey of one report through the system, and a closing that is one statement.
-- **Gates:** gate R (docs/final/DEMO-R.md, folded into DEMO.md) passed at 1440x900 and 390x844 on the frozen build; the reviewer found one risk (fixed before the freeze) and nothing changed under "Leave alone".
-- **The submission:** the folder ~/Desktop/indore-saathi-submission (and out/submission/): 1-form.md, 2-deck.pdf (16 slides, new snapshots), 3-demo-video.mp4 (final, filmed on the final site) and 3-captions.srt, 4-links.txt, READ-BEFORE-SUBMIT.md, safety/. The form in the founder's Chrome is complete; its video field holds the safety link until the founder's own HD upload of the final video gives its link.
-- **The repo:** public since 22:53 IST, gitleaks clean.
+- **Live:** https://indore-saathi.vercel.app serves B11's final build (main 0c8e5e3, tags `final` and `finals-baseline`; the frozen build `final-rc` 5158751). Smoke 22 of 22 on 8 Dec.
+- **B11's outcome** (docs/final/LOG.md, DECISIONS 235 to 241): the six-chapter story with `spot()` (each step of chapters 3 to 5 lit and captioned), the narrator Monika, chapter 5 on one screen, chapter 6 in plain words as one story, the report's journey, the one-statement closing. Gate R passed at 1440x900 and 390x844. Not built, for this layer: R2 (the real IMC site scene), R9 (chapter 4 hands-on), the rest of R12. Known: `/how` and `/privacy` still say "channel"; chapter 6's story pill stays on screen after scrolling away on a phone; one chapter 4 beat lights an element off screen; the video's "how it is built" and closing shots show older plates.
+- **What was submitted:** the form carries the founder's upload of the final video (https://www.youtube.com/watch?v=VcGtyrTB0cI, 2:29, plays logged out), the final deck, the public repo and the live link. The folder is ~/Desktop/indore-saathi-submission.
+- **The AI works; the voice does not.** A live typed report on production is understood and answered by the AI with no notice. **The ElevenLabs account has 0 credits** (quota 171,111 used; Creator plan, renews 17 Mar 2027), so any spoken reply fails and the site shows "Saathi has used its demo budget, so this reply is short." Voice notes (Scribe, the same account) will fail too. Production's own ledger: Anthropic 10.15 of 30 USD, ElevenLabs 3.36 of 10 USD. The caps were **not** raised (DECISIONS 243).
+- **Fallback site for 14 Dec:** https://indore-saathi-od5two3q7-hrizzup.vercel.app (tag `finals-baseline`, the deployment production serves now). It is behind Vercel's login: open it in a browser signed in to Vercel, or roll production back to it.
+- **Finals roster:** every role on Opus 5.5 at xhigh, max only for the reviewer's last read before production, set per dispatch (CLAUDE.md, DECISIONS 245).
+- **Claude plan (Ultra):** the weekly limit (all models) is 29% used and resets 11 Dec 2026, 21:30 IST; usage credits are off.
 
 ## Next
 
-- The founder presses Submit (he does it himself); a screenshot of the submitted form goes to private/.
-- Merge these docs into main after the submission (code unchanged).
-- Demo Day layer (14 Dec), from the branches that did not hand back or were cut: R2 the real IMC site scene (final-land), R9 chapter 4 hands-on (final-citizen); the video's "how it is built" and closing shots (film selectors for the journey and the closing); the chapter 6 story's caption pill after scrolling away on a phone; one chapter 4 beat lit off screen; `/how` and `/privacy` still say "channel".
+- The thinking partner's finals brief (flow, look, words, infographics, the presentation).
+- Before 14 Dec: ElevenLabs credits back (a top-up or the plan's extra usage), then raise the caps to 75 and 25 USD and re-tag `finals-baseline`.
+
+## Founder asks
+
+- Add credits to the ElevenLabs account (elevenlabs.io, Subscription): without them Saathi cannot speak or hear on stage.
+- Sign in to the Claude Console (platform.claude.com) in Chrome, so the Anthropic credit balance can be read.
+- claude.ai Settings > Usage: Claude in Chrome is not allowed to open claude.ai's Settings pages, so whether a limit reset is offered and whether a billing notice is open are unread; a glance there settles it.
 
 ## Blockers
 
-- None for the submission. The Opus sub-agents stopped at 22:33 IST on an API billing error ("payment past due"); Sonnet agents and this session kept working.
+- The voice, until the ElevenLabs account has credits.
