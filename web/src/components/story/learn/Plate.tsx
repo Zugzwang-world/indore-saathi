@@ -3,8 +3,10 @@ import type { ReactNode } from 'react'
 import { SIM_LABEL } from '../../model/files'
 import { useReveal } from './reveal'
 
-export function Plate({ id, title, children, className = '', aside, sim = true, beat }: { id: string; title: string; children: ReactNode; className?: string; aside?: ReactNode; sim?: boolean; beat?: string }) {
+export function Plate({ id, title, children, className = '', aside, sim = true, beat, bare = false }: { id: string; title: string; children: ReactNode; className?: string; aside?: ReactNode; sim?: boolean; beat?: string; bare?: boolean }) {
   const [ref, seen] = useReveal<HTMLElement>()
+  // B12: inside a chapter-6 Frame, the plate keeps only its picture (the Frame has the title and the label).
+  if (bare) return <section ref={ref} className={`ln-plate ln-bare ln-p-${id}${seen ? ' on' : ''} ${className}`}>{children}</section>
   return (
     <section ref={ref} id={`ln-${id}`} data-beat={beat} className={`ln-plate ln-p-${id}${seen ? ' on' : ''} ${className}`} aria-labelledby={`ln-${id}-h`}>
       <header className="ln-head">

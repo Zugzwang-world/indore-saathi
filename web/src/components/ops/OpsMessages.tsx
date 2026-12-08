@@ -134,7 +134,8 @@ function RiskBody({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
 
 function TextBubble({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
   const { lang } = ctx
-  const kicker = partKicker(m, lang)
+  // The story's chief chat (rule 4): no capitals label over the brief.
+  const kicker = ctx.chief && m.part === 'brief' ? null : partKicker(m, lang)
   const src = ctx.audio[m.id] ?? m.audio_url
   return (
     <div className={`bubble saathi oc-bubble${m.part ? ` part-${m.part}` : ''}`}>
