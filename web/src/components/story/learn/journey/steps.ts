@@ -1,5 +1,6 @@
 // R16 (B11): one report's journey, the Rajwada bins report, step by step. Every model id and effort below is the one
-// the server code calls today (read-only): web/server/eleven.ts (scribe_v3, eleven_v4_turbo), web/server/claude.ts
+// the server code calls today (read-only): web/server/eleven.ts (scribe_v2 and eleven_v4_turbo through fal since 8 Dec
+// 2026, DECISIONS 246; frame 8 reads the running names from /api/health, learn/tech/models.ts), web/server/claude.ts
 // (claude-sonnet-5-5, medium to understand, low for the spoken reply), web/server/crew/check.ts (photo check,
 // medium), web/server/ops/chief.ts (the chief: medium, high when it edits the plan; the agents' lines are templates),
 // web/server/model and web/content/model (gradient-boosted trees trained offline, run live in TypeScript).
@@ -30,7 +31,7 @@ export interface JourneyStep {
 }
 
 export const STEPS: JourneyStep[] = [
-  { id: 'heard', icon: 'mic', title: 'Heard', kind: 'ai', who: 'ElevenLabs Scribe v3', ids: 'scribe_v3',
+  { id: 'heard', icon: 'mic', title: 'Heard', kind: 'ai', who: 'ElevenLabs Scribe v2, through fal', ids: 'scribe_v2',
     line: 'Your voice note becomes text: Hindi, Hinglish or English.' },
   { id: 'understood', icon: 'spark', title: 'Understood and sorted', kind: 'ai', who: 'Claude Sonnet 5.5', effort: 'medium', ids: 'claude-sonnet-5-5',
     line: 'It reads what you mean: full bins, garbage, near Rajwada.' },
@@ -66,6 +67,6 @@ export const beatId = (s: StepId) => `c6-j-${s}`
 export const REPORT_LINE = 'The bins by the food stalls near Rajwada are overflowing'
 
 /** The measured times, read from web/content/numbers.json (the benchmark; never typed): null when a number is missing. */
-export const MEASURED = NUM.BENCH_N && NUM.BENCH_DATE && NUM.TIME_TO_PIN_MEDIAN_S && NUM.TIME_TO_FIRST_AUDIO_MEDIAN_S
-  ? `Measured on ${NUM.BENCH_N} synthetic-voice notes (${NUM.BENCH_DATE}): a median ${NUM.TIME_TO_PIN_MEDIAN_S} s from voice note to pin, ${NUM.TIME_TO_FIRST_AUDIO_MEDIAN_S} s to Saathi’s spoken reply.`
+export const MEASURED = NUM.BENCH_N && NUM.BENCH_DATE === '27 Nov 2026' && NUM.TIME_TO_PIN_MEDIAN_S && NUM.TIME_TO_FIRST_AUDIO_MEDIAN_S
+  ? `Measured on ${NUM.BENCH_N} synthetic-voice notes (${NUM.BENCH_DATE}, ElevenLabs direct): a median ${NUM.TIME_TO_PIN_MEDIAN_S} s from voice note to pin, ${NUM.TIME_TO_FIRST_AUDIO_MEDIAN_S} s to Saathi’s spoken reply.`
   : null
