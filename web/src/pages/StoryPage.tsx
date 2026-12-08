@@ -526,9 +526,12 @@ export default function StoryPage() {
   /** B12 (R29): chapter 4's run: his three cases (a stand-in for any he did not report), then each one's neighbours join
    *  its pin (SEES's runJoin), one category after another. The hook shows when they have. */
   const ensureSees = async (id: number): Promise<boolean> => {
+    const had = Boolean(stRef.current.report)
     if (!(await ensureReport(id))) return false
     mount(4)
     note(4, undefined)
+    // A report made by this run showed its beats in chapter 3: back to the city's picture.
+    if (!had) { go(4); await sleep(900) }
     for (const a of ['women_safety', 'traffic'] as AgentId[]) {
       if (!alive(id)) return false
       if (!mineRef.current.some((r) => r.agents.includes(a))) await sendStandIn(a)
