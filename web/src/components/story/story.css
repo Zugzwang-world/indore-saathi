@@ -645,3 +645,32 @@
 @media (prefers-reduced-motion: reduce) {
   .spot-dim, .spot-hole, .spot-cap, .is-spot { transition: none; }
 }
+
+/* ---- B12, the lead's fix list (rule 5 at 1440x900): every chapter's title 56 px, its line 22 px, its side and its
+   own buttons 18 px. Written here over the chapters' own sizes (citizen.css, city.css). ---- */
+.story .s-ch .s-copy h2 { font-size: clamp(36px, 3.9vw, 64px); }
+.story .s-ch .s-line { font-size: clamp(18px, 1.53vw, 25px); }
+.story .s-ch .s-actions .btn { font-size: 18px; min-height: 50px; padding: 0 24px; }
+.story .s-ch-3 .s-grid { grid-template-columns: minmax(340px, 0.78fr) minmax(0, 1.62fr); }
+.story .s-ch-3 .s-copy h2 { max-width: 16ch; }
+.story .s-ch-5 .s-copy h2 { max-width: 20ch; }
+.story .s-ch-5 .s-line { max-width: 44ch; }
+/* A shorter desktop (1280x720, 1280x800): chapter 5 still fits one screen. */
+@media (min-width: 768px) and (max-height: 840px) {
+  .story .s-ch-5 .s-copy h2 { font-size: 40px; }
+  .story .s-ch-5 .s-line { font-size: 18px; }
+}
+@media (max-width: 767px) {
+  .story .s-ch .s-copy h2 { font-size: 32px; }
+  .story .s-ch .s-line { font-size: 17px; }
+  .story .s-ch .s-actions .btn { font-size: 16px; min-height: 46px; }
+  .story .s-ch-3 .s-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* Chapter 5 at 1440x900: the 56 px title over three lines, the copy's spacing tightened so the chapter fits. */
+@media (min-width: 768px) {
+  .story .s-ch-5 { padding-top: 18px; padding-bottom: 12px; }
+  .story .s-ch-5 .s-copy h2 { margin-top: 8px; line-height: 0.98; }
+  .story .s-ch-5 .s-line { margin-top: 8px; line-height: 1.38; }
+  .story .s-ch-5 .s-actions { margin-top: 12px; }
+  .story .s-ch-5 .s-graphic { margin-top: 10px; }
+}

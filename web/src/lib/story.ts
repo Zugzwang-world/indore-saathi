@@ -9,7 +9,7 @@ import stallRaw from '../../content/story/stall.json'
 import watchRaw from '../../content/story/watch.json'
 import numbersRaw from '../../content/numbers.json'
 import type { Suggestion } from '../pages/ChatPage'
-import { agentWord, routeOf } from './cards'
+import { categoryWords, routeOf } from './cards'
 import type { DarkRun } from '../components/story/citizen/together'
 
 // ---- Content (the DATA lane fills these files; the page reads them as they are) ----
@@ -150,9 +150,9 @@ export function freshMine(list: OwnReport[] | undefined, pins: PublicPin[]): Own
 /** The words a beat's line takes from one of his reports (R26): its category, its agents, its place. */
 export function reportVars(r: OwnReport | undefined): Record<string, string | undefined> {
   if (!r) return {}
-  const names = r.agents.map((a) => agentWord(a))
-  const join = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0])
-  return { category: join(names), agents: join(names), place: r.params?.place_name ?? r.pin.place_name }
+  // The report's own params first (its categories, primary first), else the agents its turn was routed to.
+  const words = categoryWords(r.params?.categories?.length ? r.params.categories : r.agents)
+  return { category: words, agents: words, place: r.params?.place_name ?? r.pin.place_name }
 }
 const stateKey = (room: string) => `saathi.story.state.${room}`
 
