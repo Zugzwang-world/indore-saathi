@@ -68,7 +68,7 @@ function Act({ room, d, onApproved }: { room: string; d: Decision; onApproved: (
     <div className="lf1-act">
       <p><b>The decision:</b> {d.what_en.replace(/\.$/, '')}, {d.by ? 'before' : 'from'} {d.from_time}.</p>
       {st === 'done' ? <p className="lf1-ok"><G name="check" size={20} />Approved. Crews are on it.</p>
-        : <button type="button" className="btn" onClick={() => void go()} disabled={st === 'busy'}>{st === 'busy' ? 'Approving' : st === 'error' ? 'Try again' : 'Approve'}</button>}
+        : <button type="button" className="btn primary big" onClick={() => void go()} disabled={st === 'busy'}>{st === 'busy' ? 'Approving' : st === 'error' ? 'Try again' : 'Approve'}</button>}
     </div>
   )
 }
@@ -76,7 +76,9 @@ function Act({ room, d, onApproved }: { room: string; d: Decision; onApproved: (
 export function YoursFrame(p: { room: string; forecast?: ForecastResponse; source?: Source; error?: string; mine?: OwnReport[]; onReport: () => void; onApproved: (r: DecideResponse) => void }) {
   const g = gaugeOf(p.forecast, p.source)
   const own = Boolean(p.forecast?.update) && p.source !== 'fixture'
-  const d = p.forecast?.decisions.find((x) => x.includes_your_issue) ?? (own ? undefined : p.forecast?.decisions[0])
+  // His own decision; else, for the sample, the first risk card on his side of the city (R22: never the event plan at BCC).
+  const decs = p.forecast?.decisions ?? []
+  const d = decs.find((x) => x.includes_your_issue) ?? (own ? undefined : decs.find((x) => x.source === 'risk' && !/brilliant|bcc|vijay nagar/i.test(x.place_name)))
   const line = !p.forecast ? undefined : own && g ? `${g.place}, ${g.what}.` : 'No report of yours here yet, so this is a sample.'
   return (
     <Frame id="yours" title="Your report moved tonight’s forecast" line={line} sim>

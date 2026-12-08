@@ -182,7 +182,7 @@ export function Frame(p: { id: string; title: string; line?: string; sim?: boole
 
   const ctx = useMemo<Ctx>(() => ({ active, step, done, build, busy }), [active, step, done, build, busy])
   return (
-    <section ref={ref} className={`lf${active ? ' is-on' : ''}${done ? ' is-done' : ''}${p.className ? ` ${p.className}` : ''}`} id={`lf-${p.id}`} data-frame={p.id} data-step={step}
+    <section ref={ref} className={`lf${active ? ' is-on' : ''}${done ? ' is-done' : ''}${p.className ? ` ${p.className}` : ''}`} id={`lf-${p.id}`} data-frame={p.id} data-beat={`c6-${p.id}`} data-step={step}
       aria-labelledby={`lf-${p.id}-h`}>
       <header className="lf-head">
         <h3 id={`lf-${p.id}-h`}>{p.title}</h3>

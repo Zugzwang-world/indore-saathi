@@ -43,7 +43,7 @@ function RingBody({ parts, forecast, mine }: { parts: Part[]; forecast?: Forecas
     const a = (-90 + (360 * i) / n) * (Math.PI / 180)
     return { x: C + R * Math.cos(a), y: C + R * Math.sin(a), a }
   }
-  const pics = [<Calendar key="0" />, <Fields key="1" mine={mine} />, <Models key="2" />, <Sorting key="3" forecast={forecast} />, <Writing key="4" />, <Closing key="5" />, <Steps key="6" />]
+  const pics = [<Calendar key="0" />, <Fields key="1" mine={mine} />, <Models key="2" />, <Sorting key="3" forecast={forecast} mine={mine} />, <Writing key="4" />, <Closing key="5" />, <Steps key="6" />]
   return (
     <div className="lf3">
       <svg className="lf3-ring" viewBox="0 0 520 520" role="img" aria-label={`The loop: ${parts.map((x) => x.title).join(', then ')}, and round again. Now: ${parts[step].title}.`}>
@@ -131,13 +131,19 @@ function Models() {
 }
 
 /** 4. The chief's bars sorting: tonight's top spots from the live forecast, shuffled, then in the chief's order. */
-function Sorting({ forecast }: { forecast?: ForecastResponse }) {
+function Sorting({ forecast, mine }: { forecast?: ForecastResponse; mine?: OwnReport[] }) {
   const k = useStepBuild(1200, { delay: 500 })
-  const rows: { id: string; label: string; v: number }[] = forecast?.slots.length
-    ? forecast.slots.slice(0, 6).map((s) => ({ id: s.key, label: `${s.place_name}, ${s.kind}`, v: s.p_any }))
+  // His own part of the city first (R22: nothing unrelated on his path, so no event-night or Vijay Nagar slots).
+  const area = mine?.find((x) => x.params?.area)?.params?.area ?? 'Old City'
+  const ok = (forecast?.slots ?? []).filter((s) => s.day_type !== 'event_night' && !/vijay nagar/i.test(s.area) && !/brilliant|bcc/i.test(s.place_name))
+  const near = ok.filter((s) => s.area === area)
+  const slots = (near.length >= 3 ? near : ok).slice(0, 6)
+  const rows: { id: string; label: string; v: number }[] = slots.length >= 2
+    ? slots.map((s) => ({ id: s.key, label: `${s.place_name}, ${s.kind}`, v: s.p_any }))
     : CARDS.map((c) => ({ id: c.agent, label: AGENT_BY_ID.get(c.agent)?.name_en ?? c.agent, v: lastPoint(c.curve).model.hits / Math.max(1, lastPoint(c.curve).model.of) })).slice(0, 6)
   const sorted = rows.slice().sort((a, b) => b.v - a.v)
   const mixed = [2, 5, 0, 4, 1, 3].map((i) => sorted[i]).filter(Boolean)
+  for (const r of sorted) if (!mixed.includes(r)) mixed.push(r)
   const hi = Math.max(...rows.map((r) => r.v), 0.01)
   const pos = (id: string) => (k > 0.5 ? sorted : mixed).findIndex((r) => r.id === id)
   return (
