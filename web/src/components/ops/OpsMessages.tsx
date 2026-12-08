@@ -132,6 +132,18 @@ function RiskBody({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
   )
 }
 
+/** B12: the chief's answer reaches the page on one line (the server joins its whitespace), so in the story's chief chat
+ *  a list it wrote ("- a - b", "1. a 2. b") is set one item per line again. Only when there are two items or more. */
+function listLines(t: string): string {
+  // A list: three items or more, or two after a colon (so a dash in a sentence stays where it is).
+  const isList = (n: number, afterColon: RegExp) => n >= 3 || (n >= 2 && afterColon.test(t))
+  const dashes = (t.match(/(^|\s)[-•]\s+\S/g) ?? []).length
+  if (isList(dashes, /(^|:)\s*[-•]\s/)) return t.replace(/\s+([-•])\s+(?=\S)/g, '\n$1 ')
+  const numbers = (t.match(/(^|\s)\d{1,2}[.)]\s+\S/g) ?? []).length
+  if (isList(numbers, /(^|:)\s*\d{1,2}[.)]\s/)) return t.replace(/\s+(\d{1,2}[.)])\s+(?=\S)/g, '\n$1 ')
+  return t
+}
+
 function TextBubble({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
   const { lang } = ctx
   // The story's chief chat (rule 4): no capitals label over the brief.
@@ -141,7 +153,7 @@ function TextBubble({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
     <div className={`bubble saathi oc-bubble${m.part ? ` part-${m.part}` : ''}`}>
       {kicker && <p className="oc-kicker" lang={lang === 'hi' ? 'hi' : undefined}>{m.part === 'flag' && <Icon name="close" size={13} />}{kicker}</p>}
       {m.type === 'voice' && <VoiceLine id={m.id} ctx={ctx} />}
-      {m.part === 'risk' && m.decision_ids?.length ? <RiskBody m={m} ctx={ctx} /> : <p className={`oc-text${m.type === 'voice' ? ' heard' : ''}`} lang={isHi(m, lang) ? 'hi' : undefined}>{txt(m, lang)}</p>}
+      {m.part === 'risk' && m.decision_ids?.length ? <RiskBody m={m} ctx={ctx} /> : <p className={`oc-text${m.type === 'voice' ? ' heard' : ''}`} lang={isHi(m, lang) ? 'hi' : undefined}>{ctx.chief && m.from === 'chief' && !m.part ? listLines(txt(m, lang)) : txt(m, lang)}</p>}
       {m.type === 'photo' || !src ? null : <PlayButton id={m.id} src={src} ctx={ctx} brief={m.part === 'brief'} />}
       <time>{hhmm(m.at)}</time>
     </div>
