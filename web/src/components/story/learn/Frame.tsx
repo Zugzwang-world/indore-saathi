@@ -1,0 +1,223 @@
+// Chapter 6 as frames (B12 LEARN; docs/briefs/B12-stage-round-1.md, "The contracts" and "LEARN: chapter 6 as
+// frames"). A frame fills one screen. It builds when it comes on screen and builds again when he comes back to it.
+// Next: finish the build that is running, else the frame's next step, else the next frame. Every frame registers
+// itself here in document order, so the chapter's keys and playFrames() can walk them.
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import type { JSX, ReactNode } from 'react'
+import { reducedMotion } from './reveal'
+import './frames.css'
+
+interface Ctx { active: boolean; step: number; done: boolean; build: number; busy: (on: boolean) => void }
+const FrameCtx = createContext<Ctx>({ active: true, step: 0, done: true, build: 0, busy: () => {} })
+
+/** The frame this component stands in: whether it is on screen, its step, and whether the step's build has ended. */
+export function useFrame(): { active: boolean; step: number; done: boolean; build: number } {
+  const { active, step, done, build } = useContext(FrameCtx)
+  return { active, step, done, build }
+}
+
+interface Ctl {
+  id: string
+  el: HTMLElement
+  /** true: it did something (finished a build or stepped); false: nothing left in this frame. */
+  next: () => boolean
+  prev: () => boolean
+  /** Runs the frame's steps to their ends, at their own pace. */
+  play: (stop: () => boolean) => Promise<void>
+  running: () => boolean
+}
+const frames: Ctl[] = []
+const ordered = () => frames.slice().sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+
+/** Animations inside the frame that are still running (CSS and the Web Animations API); endless ones never count. */
+function runningAnims(el: HTMLElement): Animation[] {
+  if (typeof el.getAnimations !== 'function') return []
+  return el.getAnimations({ subtree: true }).filter((a) => {
+    if (a.playState !== 'running') return false
+    const t = a.effect?.getComputedTiming()
+    return !(t && t.iterations === Infinity)
+  })
+}
+
+/** The frame most on screen, if one is (the chapter's keys act on it). */
+function current(): Ctl | null {
+  const vh = window.innerHeight || 1
+  let best: Ctl | null = null
+  let bestSeen = 0
+  for (const f of frames) {
+    const r = f.el.getBoundingClientRect()
+    const seen = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) / Math.min(vh, Math.max(1, r.height))
+    if (seen > bestSeen) { best = f; bestSeen = seen }
+  }
+  return bestSeen >= 0.5 ? best : null
+}
+
+function show(f: Ctl) {
+  f.el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })
+}
+
+/** Chapter 6's next key. Returns false when the last frame has nothing left: the page moves on. */
+export function framesNext(): boolean {
+  const f = current()
+  const list = ordered()
+  if (!f) { if (list[0] && list[0].el.getBoundingClientRect().top > 0) { show(list[0]); return true } return false }
+  if (f.next()) return true
+  const i = list.indexOf(f)
+  if (i < list.length - 1) { show(list[i + 1]); return true }
+  return false
+}
+
+/** Chapter 6's previous key. Returns false on the first frame's first step: the page moves back. */
+export function framesPrev(): boolean {
+  const f = current()
+  if (!f) return false
+  if (f.prev()) return true
+  const list = ordered()
+  const i = list.indexOf(f)
+  if (i > 0) { show(list[i - 1]); return true }
+  return false
+}
+
+let playing = 0
+/** Every frame to its end, in order: chapter 6's "Do it for me". A newer call, or the presenter's own key, stops it. */
+export async function playFrames(): Promise<void> {
+  const my = ++playing
+  const stop = () => my !== playing
+  for (const f of ordered()) {
+    if (stop()) return
+    show(f)
+    await sleep(reducedMotion() ? 200 : 900)
+    await f.play(stop)
+  }
+}
+/** Stops a playFrames() run (the presenter took the keys). */
+export function stopFrames() { playing++ }
+
+export function Frame(p: { id: string; title: string; line?: string; sim?: boolean; steps?: number; children: ReactNode }): JSX.Element {
+  const steps = Math.max(1, p.steps ?? 1)
+  const ref = useRef<HTMLElement>(null)
+  const [active, setActive] = useState(false)
+  const [step, setStep] = useState(0)
+  const [done, setDone] = useState(false)
+  const [build, setBuild] = useState(0)
+  const jsBusy = useRef(0)
+  const t0 = useRef(0)
+  const st = useRef({ active, step, done })
+  st.current = { active, step, done }
+
+  const busy = useCallback((on: boolean) => { jsBusy.current = Math.max(0, jsBusy.current + (on ? 1 : -1)) }, [])
+  const running = useCallback(() => {
+    const el = ref.current
+    if (!el || st.current.done) return false
+    return jsBusy.current > 0 || runningAnims(el).length > 0 || performance.now() - t0.current < 350
+  }, [])
+
+  // A build starts each time the frame comes on screen (and at each step).
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver !== 'function') { setActive(true); setDone(true); return }
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && e.intersectionRatio >= 0.45) {
+        if (!st.current.active) { t0.current = performance.now(); setStep(0); setDone(reducedMotion()); setBuild((b) => b + 1); setActive(true) }
+      } else if (!e.isIntersecting || e.intersectionRatio < 0.15) {
+        if (st.current.active) setActive(false)
+      }
+    }, { threshold: [0, 0.15, 0.45, 0.7] })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  // The build has ended when nothing in the frame moves any more.
+  useEffect(() => {
+    if (!active || done) return
+    const id = window.setInterval(() => { if (!running()) setDone(true) }, 250)
+    return () => window.clearInterval(id)
+  }, [active, done, step, build, running])
+
+  const finish = useCallback(() => {
+    const el = ref.current
+    if (el) for (const a of runningAnims(el)) { try { a.finish() } catch { /* an animation with no end */ } }
+    jsBusy.current = 0
+    setDone(true)
+  }, [])
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ctl: Ctl = {
+      id: p.id,
+      el,
+      running,
+      next: () => {
+        if (running()) { finish(); return true }
+        if (st.current.step < steps - 1) { t0.current = performance.now(); setDone(reducedMotion()); setStep((s) => s + 1); return true }
+        return false
+      },
+      prev: () => {
+        if (st.current.step > 0) { setStep((s) => s - 1); setDone(true); return true }
+        return false
+      },
+      play: async (stop) => {
+        for (let s = 0; s < steps; s++) {
+          if (stop()) return
+          if (s > 0) { t0.current = performance.now(); setDone(false); setStep(s) }
+          await sleep(400)
+          const until = performance.now() + 25000
+          while (running() && performance.now() < until) { if (stop()) return; await sleep(200) }
+          await sleep(reducedMotion() ? 300 : 1400)
+        }
+      },
+    }
+    frames.push(ctl)
+    return () => { const i = frames.indexOf(ctl); if (i >= 0) frames.splice(i, 1) }
+  }, [p.id, steps, running, finish])
+
+  const ctx = useMemo<Ctx>(() => ({ active, step, done, build, busy }), [active, step, done, build, busy])
+  return (
+    <section ref={ref} className={`lf${active ? ' is-on' : ''}${done ? ' is-done' : ''}`} id={`lf-${p.id}`} data-frame={p.id} data-step={step}
+      aria-labelledby={`lf-${p.id}-h`}>
+      <header className="lf-head">
+        <h3 id={`lf-${p.id}-h`}>{p.title}</h3>
+        {p.line && <p className="lf-line">{p.line}</p>}
+        {p.sim && <p className="lf-sim">Simulated history</p>}
+      </header>
+      <div className="lf-body" key={build}>
+        <FrameCtx.Provider value={ctx}>{p.children}</FrameCtx.Provider>
+      </div>
+      {steps > 1 && (
+        <ol className="lf-steps" aria-label={`Step ${step + 1} of ${steps}`}>
+          {Array.from({ length: steps }, (_, i) => <li key={i} className={i <= step ? 'on' : ''} />)}
+        </ol>
+      )}
+    </section>
+  )
+}
+
+/** A number that counts from `from` to `to` as the frame builds; it lands at once when the build is finished early,
+ * and under reduced motion. */
+export function CountUp(p: { to: number; from?: number; ms?: number; fmt?: (n: number) => string }): JSX.Element {
+  const { active, done, build, busy } = useContext(FrameCtx)
+  const from = p.from ?? 0
+  const ms = p.ms ?? 1400
+  const fmt = p.fmt ?? ((n: number) => Math.round(n).toLocaleString('en-IN'))
+  const [v, setV] = useState(reducedMotion() ? p.to : from)
+  useEffect(() => {
+    if (!active) { setV(from); return }
+    if (done || reducedMotion()) { setV(p.to); return }
+    busy(true)
+    let raf = 0
+    let live = true
+    const t0 = performance.now()
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms)
+      setV(from + (p.to - from) * (1 - (1 - k) ** 3))
+      if (k < 1) raf = requestAnimationFrame(tick)
+      else if (live) { live = false; busy(false) }
+    }
+    raf = requestAnimationFrame(tick)
+    return () => { cancelAnimationFrame(raf); if (live) { live = false; busy(false) } }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, done, build, p.to, from, ms])
+  return <span className="lf-count">{fmt(v)}</span>
+}

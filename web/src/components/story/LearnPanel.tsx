@@ -10,7 +10,6 @@ import { ClosingPlate } from './learn/Closing'
 import { CurvePlate } from './learn/Curve'
 import { DayVsPlate } from './learn/DayVs'
 import { HistoryPlate } from './learn/History'
-import { StoryBar } from './learn/Story'
 import { LoopPlate } from './learn/Loop'
 import { ReplayPlate } from './learn/Replay'
 import { ScorecardsPlate } from './learn/Scorecards'
@@ -30,6 +29,8 @@ export default function LearnPanel(props: {
   fixed: boolean
   onReport: () => void
   onApproved: (r: DecideResponse) => void
+  /** Every report the presenter made in this room (STAGE's OwnReport; tightened once it lands). */
+  mine?: unknown[]
 }) {
   const { room, head } = props
   return (
@@ -46,7 +47,6 @@ export default function LearnPanel(props: {
         </div>
         <YourIssue room={room} forecast={props.forecast} source={props.source} error={props.error} reported={props.reported} fixed={props.fixed} onReport={props.onReport} onApproved={props.onApproved} />
       </div>
-      <StoryBar />
       <HistoryPlate />
       <LoopPlate />
       <CurvePlate />
