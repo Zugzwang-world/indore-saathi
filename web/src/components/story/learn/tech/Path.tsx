@@ -162,7 +162,8 @@ export function Path() {
   const row1 = at < 6
   const lineStyle: CSSProperties | undefined = g
     ? {
-        left: Math.max(0, Math.min(g.W - Math.min(620, g.W * 0.48), cx - 40)),
+        // Left of the turn on the right, so the line never crosses the path.
+        left: Math.max(0, Math.min(g.xR - 16 - Math.min(620, g.W * 0.48), cx - 40)),
         ...(row1 ? { top: g.y1 + 40 } : { bottom: g.H - g.y2 + (end ? 92 : 40) }),
         width: Math.min(620, g.W * 0.48),
       }

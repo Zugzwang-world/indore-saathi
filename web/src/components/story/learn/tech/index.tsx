@@ -50,7 +50,7 @@ function Hood() {
 export function BuiltFrame(): JSX.Element {
   const [still] = useState(reducedMotion)
   return (
-    <Frame id="built" title="How one report travels" line="Your report, from your voice to tonight’s forecast." steps={STEPS.length}>
+    <Frame id="built" title="How one report travels" line="Your bins report, from your voice to tonight’s forecast." steps={STEPS.length}>
       <div className={`bt${still ? ' bt-still' : ''}`}>
         <Path />
         <div className="bt-foot">
