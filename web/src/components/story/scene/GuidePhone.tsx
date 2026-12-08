@@ -237,7 +237,8 @@ function Bubble({ m, playing, onPlay }: { m: Msg; playing: boolean; onPlay: () =
         <div className="gp-meta">
           {a.known && (a.from === 'stall' || a.from === 'events') && <span className="gp-tag sim">Simulated, in the game</span>}
           {sources.map((s) => <a key={s.id} className="gp-tag" href={s.url} target="_blank" rel="noopener noreferrer" title={`${s.full}, checked ${s.checked}`}>{s.source}</a>)}
-          {a.model ? <span className="gp-by">{a.model === 'claude-sonnet-5-5' ? `Sonnet 5.5, ${a.effort ?? 'low'} effort` : a.model}</span> : a.from !== 'none' && <span className="gp-by">Stored answer</span>}
+          {/* B12 R20/R25: the answer names no model (they belong to chapter 6's last frames). */}
+          {!a.model && a.from !== 'none' && <span className="gp-by">Stored answer</span>}
           {m.audio && <button type="button" className={`gp-play${playing ? ' on' : ''}`} onClick={onPlay} aria-label="Hear it again"><G name={playing ? 'sound' : 'play'} size={13} /></button>}
         </div>
       )}
