@@ -47,14 +47,14 @@ function Playbook({ agent }: { agent: AgentId }) {
   )
 }
 
-export function ScorecardsPlate() {
+export function ScorecardsPlate({ bare = false }: { bare?: boolean } = {}) {
   const [open, setOpen] = useState<AgentId | null>(null)
   if (!CARDS.length) return null
   const first = CARDS[0].curve[0]?.checkpoint
   const last = lastPoint(CARDS[0].curve)?.checkpoint
   const TOPK = lastPoint(CARDS[0].curve)?.model.top_k
   return (
-    <Plate id="cards" beat="c6-cards" title="Every agent, its own scorecard">
+    <Plate id="cards" beat="c6-cards" title="Every agent, its own scorecard" bare={bare}>
       <div className="ln-sc lean" role="table" aria-label="Each agent's model card">
         <div className="ln-sc-row ln-sc-head" role="row">
           <span role="columnheader">Agent</span>
@@ -83,11 +83,11 @@ export function ScorecardsPlate() {
           )
         })}
       </div>
-      <p className="ln-foot">Bars: of each test day’s top {TOPK} cells it predicted, how many had a report, at day {first} to {last}. The two numbers: the day-{last} model’s hits, against its best baseline’s hits on the same days. Tap an agent for its playbook; its error measures are under the hood.</p>
+      {!bare && <><p className="ln-foot">Bars: of each test day’s top {TOPK} cells it predicted, how many had a report, at day {first} to {last}. The two numbers: the day-{last} model’s hits, against its best baseline’s hits on the same days. Tap an agent for its playbook; its error measures are under the hood.</p>
       <Hood>
       <NumbersTable caption="Each agent's model card at its last checkpoint" head={['Agent', `Top ${TOPK} hits by checkpoint`, 'Best baseline hits', 'Deviance', 'Best baseline deviance', 'Fix-time error (h)', 'Baseline (h)', 'Top feature']}
         rows={CARDS.map((c) => { const p = lastPoint(c.curve); return [AGENT_BY_ID.get(c.agent)?.name_en ?? c.agent, c.curve.map((q) => q.model.hits).join(', ') + ` of ${p.model.of}`, `${Math.max(...Object.values(p.baselines).map((b) => b.hits))}`, p.model.poisson_dev.toFixed(3), Math.min(...Object.values(p.baselines).map((b) => b.poisson_dev)).toFixed(3), fix1(p.ttf_mae_h), fix1(p.ttf_baseline_mae_h), c.importance[0]?.feature ?? ''] })} />
-      </Hood>
+      </Hood></>}
     </Plate>
   )
 }

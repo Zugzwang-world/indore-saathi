@@ -1,10 +1,14 @@
 // The story's sandbox (born as the judges' tour, B3 item 1; the /tour page is gone since B8): the sandbox room, the test notes,
 // and a fixture sandbox for ?mock=1 (or plain `vite`, which has no /api) that behaves like a freshly reset room:
 // the seeded background hollow, the judge's report a new pin, the test notes joining it 1, 2, 3, 4.
-import type { CityEvent, Kind, Lang, MapResponse, PublicPin, TraceStep, TurnEvent } from '../../shared/types'
+import type { CityEvent, DayType, HourBand, Kind, Lang, MapResponse, PublicPin, ReportParams, Signal, TraceStep, TurnEvent, Urgency } from '../../shared/types'
+import { categoryOf, SIGNALS } from '../../shared/types'
 import notesRaw from '../../content/test-notes/notes.json'
 import rulesRaw from '../../content/rules.json'
+import agentsRaw from '../../content/agents.json'
+import casesRaw from '../../content/story/cases.json'
 import { fetchJSON, forceMock, getMap, Missing, streamTurn, type Source, type TurnInput } from './api'
+import { routeOf } from './cards'
 import { places, placeById } from './content'
 import { langOf } from '../components/tour/story'
 import type { StoredTurn } from './store'
@@ -276,6 +280,50 @@ function mockMap(room: string): MapResponse {
 }
 
 const RULES = rulesRaw as unknown as Record<Kind, string[]>
+
+// B12 (ROOM, the lead's fix): the fixture turn routes as a live one does, so chapter 4 on fixtures opens the same
+// categories: the keyword signals of web/server/ops/route.ts (agents.json's signal_words, a Latin word at a word's
+// start, a Devanagari word anywhere), then routeOf (the same rows of agents.json as the server's route()).
+const SIGNAL_WORDS = (agentsRaw as unknown as { signal_words?: Partial<Record<Signal, string[]>> }).signal_words ?? {}
+const SIGNAL_RULES = SIGNALS.flatMap((s) => (SIGNAL_WORDS[s] ?? []).map((w) => {
+  const word = w.normalize('NFC').toLowerCase().trim()
+  if (!word) return { s, test: () => false }
+  if (/[a-z]/.test(word)) {
+    const re = new RegExp(`(^|[^a-z])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
+    return { s, test: (t: string) => re.test(t) }
+  }
+  return { s, test: (t: string) => t.includes(word) }
+}))
+function signalsOf(text: string): Signal[] {
+  const t = text.normalize('NFC').toLowerCase()
+  const found = new Set(SIGNAL_RULES.filter((r) => r.test(t)).map((r) => r.s))
+  return SIGNALS.filter((s) => found.has(s))
+}
+
+/** The story's own bins line (web/content/story/cases.json), the fixture's transcript for a voice note. */
+const STORY_BINS = (casesRaw as unknown as { agent: string; text: string }[]).find((c) => c.agent === 'sanitation')?.text
+  ?? 'Rajwada ke paas khaane ke thelon ke paas dustbin bhar gaye hain'
+/** The fixture's place when the words name none: Rajwada (the story's place; never BCC on the presenter's path). */
+const STORY_FALLBACK = placeById('rajwada') ?? { id: 'rajwada', lat: 22.71802, lon: 75.85476, name_en: 'Rajwada', area: 'Old City' }
+
+const istParts = (at: string) => {
+  const d = new Date(Date.parse(at) + 5.5 * 3_600_000)
+  return { hour: d.getUTCHours(), dow: d.getUTCDay() }
+}
+const slotOf = (h: number): HourBand => (h < 6 ? '00-06' : h < 10 ? '06-10' : h < 14 ? '10-14' : h < 18 ? '14-18' : h < 21 ? '18-21' : '21-24')
+
+/** The parameter card a live turn sends after its pin (web/server/report/params.ts), built here for the fixture turn.
+ *  A bare room has no events, so the day is a weekday or the weekend. */
+function fixtureParams(a: { reportId: string; pin: MockPin; kind: Kind; signals: Signal[]; agents: ReturnType<typeof routeOf>; urgency: Urgency; lang: Lang; at: string }): ReportParams {
+  const { hour, dow } = istParts(a.at)
+  const day: DayType = dow === 0 || dow === 6 ? 'weekend' : 'weekday'
+  return {
+    report_id: a.reportId, pin_id: a.pin.id, kind: a.kind, signals: a.signals, categories: a.agents,
+    ...(a.pin.place_id ? { place_id: a.pin.place_id } : {}), place_name: a.pin.place_name, ...(a.pin.area ? { area: a.pin.area } : {}),
+    hour, slot: slotOf(hour), day_type: day, urgency: a.urgency, lang: a.lang, people: a.pin.reporters ?? a.pin.count,
+    photo_verified: false, time_to_fix_h: null, understood_by: { model: 'claude-sonnet-5-5', effort: 'medium' }, simulated: false,
+  }
+}
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim()
 
 function sortKind(text: string): Kind {
@@ -311,7 +359,7 @@ async function mockTurn(input: TurnInput, onEvent: (e: TurnEvent) => void, signa
   const jitter = 0.8 + Math.random() * 0.5
   const at = (ms: number) => new Promise<void>((res) => setTimeout(res, Math.max(0, ms * jitter - (performance.now() - t0))))
   const audio = Boolean(input.audio)
-  const text = input.text ?? (audio ? TOUR_SUGGESTIONS[0].text : '')
+  const text = input.text ?? (audio ? STORY_BINS : '')
   const lang = langOf(text)
   const trace: TraceStep[] = []
   const step = (s: TraceStep) => { trace.push(s); onEvent({ type: 'step', step: s }) }
@@ -336,15 +384,18 @@ async function mockTurn(input: TurnInput, onEvent: (e: TurnEvent) => void, signa
     return
   }
   const kind = sortKind(text)
-  const place = findPlace(text) ?? (input.lat !== undefined ? undefined : placeById('bcc'))
+  const place = findPlace(text) ?? (input.placeId ? placeById(input.placeId) : undefined) ?? (input.lat !== undefined ? undefined : placeById('rajwada'))
+  const signals = signalsOf(text)
+  const agents = routeOf(kind, signals)
+  const urgency: Urgency = kind === 'emergency' || (kind === 'safety' && signals.includes('women_safety')) ? 'high' : 'normal'
   clock += 930
   await at(clock)
   if (signal?.aborted) return
-  step({ step: 'understand', model: 'claude-sonnet-5-5', effort: 'medium', ms: 930, ok: true, detail: { kind, place_words: place?.name_en ?? '', publishable: true } })
+  step({ step: 'understand', model: 'claude-sonnet-5-5', effort: 'medium', ms: 930, ok: true, detail: { kind, place_words: place?.name_en ?? '', publishable: true, signals: signals.join(', ') || null } })
   step({ step: 'scrub', ms: 1, ok: true, detail: { removed: 0 } })
   step({ step: 'place', ms: 3, ok: true, detail: { place: place?.name_en ?? 'shared pin', source: place ? 'list' : 'pin' } })
-  const lat = place?.lat ?? input.lat ?? VENUE.lat
-  const lon = place?.lon ?? input.lon ?? VENUE.lon
+  const lat = place?.lat ?? input.lat ?? STORY_FALLBACK.lat
+  const lon = place?.lon ?? input.lon ?? STORY_FALLBACK.lon
   const room = mockGet(input.room)
   const now = new Date().toISOString()
   const rule: Partial<Record<Kind, number>> = { garbage: 120, safety: 200, water: 150, road: 100, crowd: 200 }
@@ -359,22 +410,24 @@ async function mockTurn(input: TurnInput, onEvent: (e: TurnEvent) => void, signa
   let pin: MockPin
   const joined = match && latest.pins.find((p) => p.id === match.id)
   if (joined) {
-    pin = { ...joined, count: joined.count + 1, last_at: now, simulated: false }
+    pin = { ...joined, count: joined.count + 1, last_at: now, simulated: false, category: joined.category ?? categoryOf(kind, signals) }
     latest.pins = latest.pins.map((p) => (p.id === pin.id ? pin : p))
   } else {
     pin = {
       id: mockId('p'), kind, lat, lon, place_name: place?.name_en ?? 'Shared location', area: place?.area,
-      summary: kind === 'garbage' ? 'Bins overflowing near the food court' : text.slice(0, 70), count: 1,
-      first_at: now, last_at: now, status: 'open', simulated: false, place_id: place?.id,
+      summary: kind === 'garbage' ? `Bins overflowing near ${place?.name_en ?? 'the shared location'}` : text.slice(0, 70), count: 1,
+      first_at: now, last_at: now, status: 'open', simulated: false, place_id: place?.id, category: categoryOf(kind, signals),
     }
     latest.pins = [...latest.pins, pin]
   }
   mockPut(input.room, latest)
   step({ step: 'store', ms: 84, ok: true, detail: { pin: pin.id, count: pin.count } })
+  step({ step: 'route', ms: 1, ok: true, detail: { agent: agents[0], with: agents.slice(1).join(', ') || null, signals: signals.join(', ') || null } })
   const toPin = Math.round(clock * jitter)
   const reportId = mockId('r')
   const { place_id: _p, ...pub } = pin
   onEvent({ type: 'pin', pin: pub, merged: Boolean(joined), report_id: reportId, ms: toPin })
+  onEvent({ type: 'params', params: fixtureParams({ reportId, pin, kind, signals, agents, urgency, lang, at: now }) })
   clock += 700
   await at(clock)
   if (signal?.aborted) return
