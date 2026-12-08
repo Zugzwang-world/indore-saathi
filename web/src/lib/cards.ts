@@ -34,8 +34,11 @@ export function modelLabel(id?: string | null): string | undefined {
   if (id.startsWith('eleven_')) return 'ElevenLabs'
   return id
 }
-/** "Sonnet 5.5, medium effort", for the cards an AI step made (named on screen, honestly). */
-export function byLine(model?: string, effort?: string): string | undefined {
+/** "Sonnet 5.5, medium effort", for the cards an AI step made. B12 (R20): a model is named only when asked,
+ *  `byLine(model, effort, { tech: true })`: chapter 6's last frames, /how and the chat's layers drawer. Every other
+ *  caller gets undefined, so no model, effort or partner name reaches chapters 1 to 5, the chat's cards, /ops or /crew. */
+export function byLine(model?: string, effort?: string, opts?: { tech?: boolean }): string | undefined {
+  if (!opts?.tech) return undefined
   const m = modelLabel(model)
   if (!m) return undefined
   return effort ? `${m}, ${effort} effort` : m
