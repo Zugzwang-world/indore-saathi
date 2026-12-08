@@ -121,7 +121,7 @@
 @media (min-width: 768px) {
   .s-ch.s-ch-5 { padding-top: 28px; padding-bottom: 24px; }
   .s-ch-5 .s-copy { top: 24px; }
-  .s-ch-5 .s-graphic { margin-top: 18px; }
+  .s-ch-5 .s-graphic { margin-top: 10px; }
   .s-ch-5 .s-ops .phone { width: 100%; max-width: 424px; height: min(800px, calc(100svh - 150px)); min-height: 540px; }
 }
 .s-city.cp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -151,10 +151,10 @@
 .cg-flows.row .cg-state { position: absolute; top: 6px; right: 6px; width: 12px; }
 
 /* The steps, on the tree. */
-.fst { display: grid; gap: 8px; padding: 10px 12px 12px; border-radius: 18px; min-width: 0; background: color-mix(in srgb, var(--surface) 88%, var(--a) 5%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a) 22%, var(--line)); }
+.fst { display: grid; gap: 8px; padding: 10px 12px 12px; border-radius: 18px; min-width: 0; background: color-mix(in srgb, var(--surface) 88%, var(--off) 5%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--off) 22%, var(--line)); }
 .fst-head { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; min-width: 0; }
 .fst-head b { font: 900 15px/1.2 var(--font-display); }
-.fst-head > span:not(.fs-running) { font: 700 12px/1.2 var(--font-text); color: var(--muted); }
+.fst-head > span:not(.fs-running):not(.tag) { font: 700 12px/1.2 var(--font-text); color: var(--muted); }
 .fst-head .fs-running { margin-left: auto; min-height: 26px; }
 .fst-items { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .fst-items li {
@@ -165,16 +165,14 @@
 .fst-items .fs-tick { width: 18px; height: 18px; flex: none; }
 .fst-items li.done { color: var(--fg); background: color-mix(in srgb, var(--ok) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 45%, transparent); }
 .fst-items li.done .fs-tick { background: var(--ok); box-shadow: 0 0 0 2px var(--ok-soft); animation: fs-tick 420ms var(--motion-ease); }
-.fst-items li.now { color: var(--fg); background: color-mix(in srgb, var(--a) 12%, transparent); box-shadow: inset 0 0 0 1.5px var(--a); }
-.fst-items li.now .fs-tick { box-shadow: inset 0 0 0 2px var(--a); animation: fs-now 1.4s ease-in-out infinite; }
+.fst-items li.now { color: var(--fg); background: color-mix(in srgb, var(--off) 14%, transparent); box-shadow: inset 0 0 0 1.5px var(--off); }
+.fst-items li.now .fs-tick { --a: var(--off); box-shadow: inset 0 0 0 2px var(--off); animation: fs-now 1.4s ease-in-out infinite; }
 .fst .s-note { margin-top: 0; max-width: none; }
 
 /* R12: the tree is the chapter's main animation: on a wide desktop it gets the larger share of the screen. */
 @media (min-width: 1181px) {
-  .s-ch-5 .s-grid { grid-template-columns: minmax(330px, 1fr) minmax(0, 620px); }
+  .s-ch-5 .s-grid { grid-template-columns: minmax(330px, 1fr) minmax(0, 660px); }
 }
-.ot.big .ot-label { font-size: 11.5px; }
-.ot.big .ot-node.chief .ot-label { font-size: 12.5px; }
 .ot.big .ot-trail { stroke-width: 3.5; }
 .ot.big .ot-pulse { r: 5.5; }
 @media (max-width: 1180px) {
@@ -196,3 +194,75 @@
   .s-ch-5 .s-graphic { margin-top: 12px; }
   .fst-items li { min-height: 26px; font-size: 12px; }
 }
+
+/* ---- B12 CITY (R31): the phone as tall as chapter 3's, the flows one column to its right ---- */
+@media (min-width: 768px) {
+  .s-ch-5 .s-ops .phone { width: 100%; max-width: 384px; height: min(760px, calc(100svh - 96px)); min-height: 600px; }
+}
+.cp-col .cp-stage { grid-template-columns: minmax(0, 384px) minmax(210px, 1fr); gap: 16px; }
+.cp-col .cp-side { display: grid; gap: 14px; align-content: start; }
+.cg-flows.col { display: grid; gap: 8px; min-width: 0; }
+.cg-flows.col .cg-flows-h { width: auto; font: 900 18px/1.2 var(--font-display); letter-spacing: 0; text-transform: none; color: var(--fg); margin: 2px 0 2px; }
+.cg-flows.col .cg-full { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.cg-flows.col .cg-short { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+/* Agent colours only on the agents' own icons: the tiles are plain. */
+.cg-flows.col .cg-flow { background: color-mix(in srgb, var(--fg) 4%, var(--surface)); box-shadow: inset 0 0 0 1px var(--line); }
+.cg-flows.col .cg-flow:hover { background: color-mix(in srgb, var(--fg) 8%, var(--surface)); }
+.cg-flows.col .cg-flow:focus-visible { outline: 2px solid var(--fg); }
+.cg-flows.col .cg-flow.sel { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fg) 70%, transparent), var(--shadow-lift); }
+.cg-flows.col .cg-flow.big { min-height: 70px; padding: 10px 12px 12px 10px; }
+.cg-flows.col .cg-words b { font: 900 18px/1.2 var(--font-display); }
+.cg-flows.col .cg-words span { font: 700 15px/1.3 var(--font-text); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cg-flows.col .cg-flow.own .cg-words span { color: var(--fg); }
+.cg-flows.col .cg-flow.small .cg-words b { font: 800 16px/1.2 var(--font-text); white-space: normal; }
+.cg-flows.col .cg-flow.small .cg-state { display: grid; }
+.cg-flows.col .cg-state { color: var(--muted); }
+.cg-flows.col .cg-flow.done .cg-state { color: var(--ok); }
+.cg-flows.col .cg-bar { background: var(--off); box-shadow: none; }
+.cg-flows.col .cg-flow.done .cg-bar { background: var(--ok); }
+.cg-flows.col .cg-spin { border-color: color-mix(in srgb, var(--off) 30%, transparent); border-top-color: var(--off); }
+.cg-more summary {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 14px; cursor: pointer; list-style: none;
+  font: 800 16px/1 var(--font-text); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line);
+}
+.cg-more summary::-webkit-details-marker { display: none; }
+.cg-more summary::after { content: ''; width: 8px; height: 8px; margin-left: auto; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform var(--motion-fast) var(--motion-ease); }
+.cg-more[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+.cg-more summary:hover { color: var(--fg); }
+.cg-more summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.cp-col .fs-bubble { max-width: 100%; }
+.cp-col .fs-bubble img { aspect-ratio: 16 / 10; }
+@media (max-width: 1180px) {
+  .cp-col .cp-stage { grid-template-columns: minmax(0, 384px) minmax(200px, 1fr); }
+}
+@media (max-width: 767px) {
+  .cp-col .cp-stage { grid-template-columns: minmax(0, 1fr); }
+  .cg-flows.col .cg-full { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cg-flows.col .cg-short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* B12: the steps: the agents as amber tags (R21); compact enough that a long flow still fits 1440x900. */
+.fst { padding: 9px 12px 10px; gap: 7px; }
+.fst-head b { font-size: 17px; }
+.fst-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 10px; }
+.fst-items li { min-height: 26px; font-size: 14px; padding: 0 8px 0 4px; border-radius: 10px; box-shadow: none; }
+.fst-items li.done { background: none; box-shadow: none; }
+.fst-items .fs-tick { width: 17px; height: 17px; }
+@media (max-width: 767px) { .fst-items { grid-template-columns: minmax(0, 1fr); } }
+.s-ch-5 .ot { gap: 8px; }
+/* A smaller laptop (1280 wide): a narrower phone and column, so the tree keeps its one row of eight. */
+@media (min-width: 1181px) and (max-width: 1400px) {
+  .s-ch-5 .s-grid { grid-template-columns: minmax(330px, 1fr) minmax(0, 566px); }
+  .cp-col .cp-stage { grid-template-columns: minmax(0, 344px) minmax(200px, 1fr); gap: 14px; }
+  .cg-flows.col .cg-words span { font-size: 14px; }
+}
+/* B12 (rule 5): the steps as a row of ticks; only the current step's words show, at stage size. */
+.fst .fst-head b { font-size: 20px; }
+.fst .fst-head > .tag { font-size: 15px; }
+.fst .fst-head .fs-running { font-size: 15px; }
+.fst ol.fst-items { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; }
+.fst ol.fst-items li { padding: 0; min-height: 28px; background: none; box-shadow: none; gap: 8px; font: 800 18px/1.25 var(--font-text); color: var(--fg); }
+.fst ol.fst-items li .fs-tick { width: 22px; height: 22px; }
+.fst ol.fst-items li:not(.cur) .fst-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fst ol.fst-items li.cur { padding: 2px 12px 2px 3px; border-radius: 999px; background: color-mix(in srgb, var(--off) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--off) 55%, transparent); }
+.fst ol.fst-items li.cur.done { background: color-mix(in srgb, var(--ok) 10%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ok) 50%, transparent); }

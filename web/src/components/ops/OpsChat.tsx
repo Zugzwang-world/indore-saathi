@@ -17,7 +17,7 @@ import { fileNameFor, useRecorder } from '../../pages/ChatPage'
 import { Icon, Mark } from '../bits'
 import { Avatar, whoName } from './bits'
 import { MessageList, type MsgCtx } from './OpsMessages'
-import { OPS_SUGGESTIONS, tr, uiLang, type UiLang } from './strings'
+import { CHIEF_SUGGESTIONS, OPS_SUGGESTIONS, tr, uiLang, type UiLang } from './strings'
 import './opschat.css'
 
 export interface OpsChatProps {
@@ -39,6 +39,12 @@ export interface OpsChatProps {
   onLang?: (lang: 'en' | 'hi') => void
   /** B9: the page points the phone at a chat (a flow running): the group or one agent's whole chat. `n` re-applies it. */
   focus?: { view: 'group' | AgentId; n: number }
+  /** B12 (R32), the story only: the group is "Chief", the intelligence layer. Its unasked posts show only the brief,
+   *  posted silent; a plan that waits shows as one line that opens its agent's chat, where Approve lives; the chips are
+   *  the chief's two questions. /ops keeps the default 'ops'. */
+  mode?: 'ops' | 'chief'
+  /** B12 (R33): the chat on screen (the group or one agent's), for a page whose steps follow it. */
+  onView?: (view: 'group' | AgentId) => void
 }
 
 type Local =
@@ -68,7 +74,8 @@ function liveTone(tasks: Task[], agent: AgentId): string | undefined {
   return best < 0 ? undefined : TASK_TONE[TASK_FLOW[best]]
 }
 
-export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCrew, voice = true, className, tools, onLang, focus }: OpsChatProps) {
+export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCrew, voice = true, className, tools, onLang, focus, mode = 'ops', onView }: OpsChatProps) {
+  const chief = mode === 'chief'
   const readOnly = isReadOnlyRoom(room)
   const [ui, setUi] = useState<UiLang>(() => uiLang(lang))
   useEffect(() => setUi(uiLang(lang)), [lang])
@@ -101,8 +108,8 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
   uiRef.current = ui
   const speakerRef = useRef(speaker)
   speakerRef.current = speaker
-  const cb = useRef({ onState, onOpenCrew, onLang })
-  cb.current = { onState, onOpenCrew, onLang }
+  const cb = useRef({ onState, onOpenCrew, onLang, onView })
+  cb.current = { onState, onOpenCrew, onLang, onView }
 
   const addNote = useCallback((t: string, tone: 'error' | 'info' = 'error') => setLocal((cur) => [...cur, { t: 'note', id: rid('note'), at: now(), text: t, tone }]), [])
 
@@ -176,12 +183,12 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
     const stop = pollVisible(pull, 2000)
     if (autoOpen && !readOnly) {
       setWorking(tr(uiRef.current, 'opening'))
-      void openOps(room, uiRef.current, speakerRef.current, (e) => { if (alive) onEvent(e) })
+      void openOps(room, uiRef.current, chief ? false : speakerRef.current, (e) => { if (alive) onEvent(e) })
         .catch(() => { /* the poll still shows what is there */ })
         .finally(() => { if (alive) { setWorking((w) => (w === tr(uiRef.current, 'opening') ? null : w)); void refresh.current() } })
     }
     return () => { alive = false; stop(); stopAll() }
-  }, [room, autoOpen, readOnly, onEvent])
+  }, [room, autoOpen, readOnly, onEvent, chief])
 
   // B9: a flow's messages and tasks arrive here as they stream (lib/ops.ts pushOps), before the next poll.
   useEffect(() => onOpsPush((p) => {
@@ -221,19 +228,27 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
     if (view === 'group') {
       const base = state?.group ?? []
       const ids = new Set(base.map((m) => m.id))
-      return [...base, ...streamed.filter((m) => m.channel === 'group' && !ids.has(m.id))]
+      const all = [...base, ...streamed.filter((m) => m.channel === 'group' && !ids.has(m.id))]
+      // The chief's chat (R32): of the unasked posts only the brief; no plan, lessons or tonight's risk.
+      return chief ? all.filter((m) => m.part !== 'plan' && m.part !== 'lessons' && m.part !== 'risk') : all
     }
     const mineTask = (id?: string) => {
       const t = id ? tasks.get(id) : undefined
       return Boolean(t && (t.agent === view || t.with?.includes(view)))
     }
+    // The chief's chat sends a plan that waits to its agent's chat: a proposal the chief wrote shows there too.
+    const mineProp = (m: OpsMessage) => {
+      if (!chief || m.type !== 'proposal' || m.part === 'plan' || m.part === 'risk' || !m.proposal_id) return false
+      const p = proposals.get(m.proposal_id)
+      return Boolean(p && p.source !== 'plan' && p.source !== 'model' && p.task_ids.some((id) => mineTask(id)))
+    }
     const all = [...(state?.chats[view] ?? []), ...(state?.group ?? []), ...streamed]
     const seen = new Set<string>()
     return all
-      .filter((m) => (m.channel === view || (m.channel === 'group' && m.from !== 'official' && (m.from === view || mineTask(m.task_id)))))
+      .filter((m) => (m.channel === view || (m.channel === 'group' && m.from !== 'official' && (m.from === view || mineTask(m.task_id) || mineProp(m)))))
       .filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)))
       .sort((a, b) => a.at.localeCompare(b.at))
-  }, [state, streamed, view, tasks])
+  }, [state, streamed, view, tasks, proposals, chief])
 
   // B8 MODEL: the "Tonight's risk" post's cards come from the forecast; it is read once the post is there and again when
   // the room's tasks change (an Approve here or anywhere else).
@@ -254,6 +269,8 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
 
   const officialSpoke = messages.some((m) => m.from === 'official') || local.some((x) => x.t === 'pending')
   const planWaiting = (state?.proposals ?? []).some((p) => p.status !== 'dispatched')
+
+  useEffect(() => { cb.current.onView?.(view) }, [view])
 
   // Keep the newest line in view; jump (no glide) when switching chats.
   const lastView = useRef(view)
@@ -378,18 +395,22 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
 
   const ctx: MsgCtx = {
     lang: ui, tasks, proposals, readOnly, audio, voiceUrls, playing, needTap, onPlay: play, acting,
-    onApprove: (p) => void approve(p), onEdit: edit, onCrew: openAgent, view, forecast, room, onDecided,
+    onApprove: (p) => void approve(p), onEdit: edit, onCrew: openAgent, view, forecast, room, onDecided, chief,
   }
+  // The chief's chips (R32): each until it is asked, never while a turn runs.
+  const asked = new Set([...messages.filter((m) => m.from === 'official').map((m) => m.text.trim()), ...local.filter((x) => x.t === 'pending').map((x) => (x.t === 'pending' ? x.text.trim() : ''))])
+  const chips = chief ? CHIEF_SUGGESTIONS[ui].filter((s) => !asked.has(s.text)) : OPS_SUGGESTIONS[ui].filter((s) => !s.plan || planWaiting)
+  const showChips = chief ? !busy && !rec && Boolean(state) && chips.length > 0 : !officialSpoke && !busy && !rec && Boolean(state)
 
   const agent = view === 'group' ? null : AGENTS.find((a) => a.id === view) ?? null
   const crewHref = agent ? withRoom('/crew', room, { team: agent.id }) : ''
 
   return (
-    <section className={`chat oc${className ? ` ${className}` : ''}`} aria-label="City Ops">
+    <section className={`chat oc${chief ? ' oc-chief' : ''}${className ? ` ${className}` : ''}`} aria-label={chief ? 'Chief' : 'City Ops'}>
       <header className="chat-head oc-head">
         {agent ? (
           <>
-            <button type="button" className="icon-btn oc-back" onClick={() => setView('group')} aria-label={tr(ui, 'back')} title={tr(ui, 'back')}>
+            <button type="button" className="icon-btn oc-back" onClick={() => setView('group')} aria-label={tr(ui, chief ? 'backChief' : 'back')} title={tr(ui, chief ? 'backChief' : 'back')}>
               <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
             <Avatar who={agent.id} size={38} />
@@ -402,8 +423,8 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
           <>
             <Mark size={38} />
             <div className="ch-title">
-              <b>{tr(ui, 'cityOps')}</b>
-              <span>{working ? `${working}…` : tr(ui, 'groupSub', { n: AGENTS.length })}</span>
+              <b>{tr(ui, chief ? 'chief' : 'cityOps')}</b>
+              <span>{working ? `${working}…` : tr(ui, chief ? 'chiefSub' : 'groupSub', { n: AGENTS.length })}</span>
             </div>
           </>
         )}
@@ -426,7 +447,7 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
       }}>
         <button type="button" className={`oc-ag${view === 'group' ? ' on' : ''}`} aria-current={view === 'group' ? 'page' : undefined} onClick={() => setView('group')}>
           <Mark size={52} />
-          <span>{tr(ui, 'cityOps')}</span>
+          <span>{tr(ui, chief ? 'chief' : 'cityOps')}</span>
         </button>
         {AGENTS.map((a) => {
           const n = state?.chats[a.id]?.length ?? 0
@@ -501,10 +522,10 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
         </div>
       ) : (
         <>
-          {!officialSpoke && !busy && !rec && state && (
+          {showChips && (
             <div className="suggest oc-suggest" role="group" aria-label={tr(ui, 'tryHead')}>
               <p className="sg-head" aria-hidden="true">{tr(ui, 'tryHead')}</p>
-              {OPS_SUGGESTIONS[ui].filter((s) => !s.plan || planWaiting).map((s) => (
+              {chips.map((s) => (
                 <button key={s.text} type="button" className="sg" lang={s.lang === 'hi' ? 'hi' : undefined}
                   onClick={() => void runTurn({ via: 'text', text: s.text })}>
                   <span>{s.text}</span>

@@ -12,6 +12,7 @@ const BASE = (argv.find((a) => /^https?:\/\//.test(a)) || '').replace(/\/+$/, ''
 const LIVE = argv.includes('--live');
 const [W, H] = opt('size', '1440x900').split('x').map(Number);
 const OUT = opt('out', 'out/stage/look');
+const RUN = opt('run', '').split(',').filter(Boolean).map(Number);
 const TOK = process.env.VERCEL_OIDC_TOKEN || '';
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,6 +40,13 @@ for (let c = 1; c <= 6; c++) {
   if (!ok) continue;
   await sleep(c === 2 ? 4000 : 2500);
   await shot(`ch${c}`);
+  if (RUN.includes(c)) {
+    const b = page.locator(`#ch-${c} button`, { hasText: 'Do it for me' }).first();
+    if (await b.count()) {
+      await b.click().catch(() => {});
+      for (let k = 1; k <= (c === 4 ? 4 : 3); k++) { await sleep(c === 3 ? 9000 : 7000); await page.evaluate((c) => document.getElementById(`ch-${c}`)?.scrollIntoView({ block: 'start' }), c); await shot(`ch${c}-run${k}`); }
+    }
+  }
   if (c === 6) {
     const frames = await page.evaluate(() => [...document.querySelectorAll('#ch-6 [data-frame]')].map((e) => e.getAttribute('data-frame')));
     for (const id of frames) {
