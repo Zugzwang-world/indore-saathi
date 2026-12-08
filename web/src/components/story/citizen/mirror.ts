@@ -1,8 +1,9 @@
 // B9 (CITIZEN): what chapters 3 and 4's map and step captions mirror: the chat's motion cards, turn by turn (live from
 // the chat, and from this browser's saved chat after a reload), and the activity bus for chapter 5's tree.
-import type { ActorId, AgentId, MotionCard, MotionCardKind } from '../../../../shared/types'
+import type { ActorId, AgentId, MotionCard, MotionCardKind, PublicPin } from '../../../../shared/types'
 import { emitActivity } from '../../../lib/activity'
 import { loadChat } from '../../../lib/store'
+import type { OwnReport } from '../../../lib/story'
 
 export type TurnCards = Record<string, MotionCard[]>
 
@@ -38,12 +39,40 @@ export function mirrorOf(turns: TurnCards, pinId?: string): Mirror {
     const ph = cards.find((c) => c.kind === 'photo_verified')
     if (ph) {
       if (ph.image_url) m.photo = ph.image_url
-      m.photoState = ph.tone === 'ok' ? 'yes' : ph.title.startsWith('Checking') ? 'checking' : ph.title.includes('did not') ? 'no' : 'unsure'
+      m.photoState = photoStateOf(ph)
     }
     const placed = cards.find((c) => c.kind === 'placed')
     if (placed) m.placed = placed.title
   }
   return m
+}
+
+const photoStateOf = (ph: MotionCard): NonNullable<Mirror['photoState']> =>
+  ph.tone === 'ok' ? 'yes' : ph.title.startsWith('Checking') ? 'checking' : ph.title.includes('did not') ? 'no' : 'unsure'
+
+/** B12 (R27): his reports as the chat's cards tell them, for when the page has not passed its `mine`: one per turn that
+ *  made or joined a pin, with that turn's agents (primary first), voice note and photo. A photo turn without a pin
+ *  card belongs to the report before it. */
+export function ownFromTurns(turns: TurnCards, pins: PublicPin[]): OwnReport[] {
+  const out: OwnReport[] = []
+  for (const cards of Object.values(turns)) {
+    const pc = cards.find((c) => c.kind === 'pin' && c.pin_id)
+    const ph = cards.find((c) => c.kind === 'photo_verified')
+    const photo = ph ? { url: ph.image_url, state: photoStateOf(ph) } : undefined
+    const pin = pc && pins.find((p) => p.id === pc.pin_id)
+    if (!pin) {
+      const to = (ph?.pin_id && out.find((r) => r.pin.id === ph.pin_id)) || out[out.length - 1]
+      if (to && photo && !pc) to.photo = photo
+      continue
+    }
+    const routed = cards.find((c) => c.kind === 'routed' && c.agents?.length)
+    const params = cards.find((c) => c.kind === 'params' && c.params)?.params
+    out.push({
+      pin, at: pc!.at, agents: (params?.categories?.length ? params.categories : routed?.agents) ?? [], params,
+      voice: cards.some((c) => c.kind === 'voice'), photo,
+    })
+  }
+  return out
 }
 
 /** The newest turn's cards (the one the captions follow). */

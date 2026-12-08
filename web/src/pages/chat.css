@@ -369,3 +369,30 @@
 .sent-words span { font: 600 13px/1.4 var(--font-text); color: var(--muted); }
 @keyframes sent-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sent-card { animation: none; } }
+/* B12 (R21): the sent card carries the amber category tags, not the agent's colour. */
+.sent-card { grid-template-columns: 1fr; background: var(--surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
+.sent-to { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.sent-to b { font: 800 17px/1.25 var(--font-display); color: var(--fg); }
+.sent-words > span:last-child { font-size: 14px; }
+.sent-words .sent-to .tag { color: var(--tag-ink); font: 800 15px/1.25 var(--font-display); }
+.sent-words .sent-to { color: var(--fg); font-size: inherit; }
+
+/* B12 (lead's fix, R20's freed space): in the story's phone (chapter 3, desktop) the chat's own words are larger, so
+   they read on a projector: messages and suggestions at 16 px or more, the routed card's title at 18 px. */
+.cz-phone .chat { --type-chat: 16.5px/1.5; }
+.cz-phone .ch-title span { font-size: 14px; }
+.cz-phone .bubble time { font-size: 12.5px; }
+.cz-phone .from-line, .cz-phone .loc-line { font-size: 14px; }
+.cz-phone .sg-head { font-size: 14px; }
+.cz-phone .sg { font-size: 16px; padding: 8px 13px 9px; }
+.cz-phone .place-chip, .cz-phone .sample-chip, .cz-phone .attached { font-size: 15px; }
+.cz-phone .typing-label { font-size: 15px; }
+.cz-phone .st-text b { font-size: 15px; }
+.cz-phone .st-text small { font-size: 13px; }
+.cz-phone .locate-btn { font-size: 14.5px; }
+.cz-phone .mc-title { font-size: 16.5px; }
+.cz-phone .mc-detail { font-size: 14px; }
+.cz-phone .sent-to b { font-size: 18px; }
+.cz-phone .sent-words .sent-to .tag { font-size: 16px; }
+.cz-phone .sent-words > span:last-child { font-size: 15.5px; }
+.cz-phone .row.cards-row > .mc-stack, .cz-phone .row.cards-row > .mc-card { width: min(94%, 380px); }

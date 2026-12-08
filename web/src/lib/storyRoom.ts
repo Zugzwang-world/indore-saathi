@@ -5,6 +5,7 @@
 import type { PublicPin, StoryJoinResponse } from '../../shared/types'
 import { fetchJSON, forceMock, Missing } from './api'
 import { fixturePins } from '../../shared/fixtures'
+import { mockJoinPin } from './tour'
 
 /** At most this many simulated neighbours join one pin (the route refuses more; the browser count stops here too). */
 export const MAX_JOINS = 12
@@ -39,6 +40,13 @@ function joinInBrowser(room: string, pinId: string): { pin: PublicPin; source: '
   const base = known.get(k) ?? stubPin(pinId)
   const n = browserJoins.get(k) ?? 0
   if (n >= MAX_JOINS) return { pin: base, source: 'fixture' }
+  // The fixture sandbox's own pin (the story on ?mock=1 or plain vite): bump it there, so the map's poll agrees.
+  const sandbox = mockJoinPin(room, pinId)
+  if (sandbox) {
+    browserJoins.set(k, n + 1)
+    known.set(k, sandbox)
+    return { pin: sandbox, source: 'fixture' }
+  }
   const now = new Date().toISOString()
   const reporters = (base.reporters ?? base.count) + 1
   const pin: PublicPin = {

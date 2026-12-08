@@ -1,4 +1,5 @@
 {
+  "_media": "Parts 1 and 2 (portal, bot) each take an optional media: { \"video\": \"/landing/portal.mp4\" } (a muted clip, played once and held on its last frame) or { \"stills\": [{ \"src\": \"/landing/portal-1.jpg\", \"ms\": 2500, \"cursor\": [[0.42, 0.3], [0.6, 0.55]] }] } (stills in turn, each with an optional cursor path in fractions of the frame). With no media, the redrawn scene plays.",
   "portal": {
     "title": "City Portal",
     "nav": ["Home", "About the city", "Departments", "Services", "News", "Notices", "Contact"],
@@ -43,19 +44,23 @@
       { "from": "bot", "text": "Thank you. Your complaint has been noted." }
     ]
   },
+  "log": {
+    "complaint": "Garbage is overflowing near the market",
+    "nights": ["Monday, 11 pm", "Thursday, 10 pm", "Sunday, 11 pm"],
+    "stamp": "Closed",
+    "filed": "Filed"
+  },
   "bold": ["Explore a city that listens, acts and learns", "in a cool way."],
   "captions": [
-    "Today, the city's portal is a page to read.",
-    "Its helpline bot is a fixed menu. It takes your complaint, and never learns from it.",
-    "Indore Saathi changes that.",
-    "Walk Rajwada in 3D. Ask it anything.",
-    "Speak, snap, and it is on the live map.",
-    "One report finds the right agents.",
-    "Agents act, and your report is fixed. Simulated crews.",
-    "The city learns. A real model, trained on simulated data."
+    "Today, the city's website is a page to read.",
+    "To report a problem, you follow a fixed menu.",
+    "Each complaint is closed and filed. What it could teach the city is lost.",
+    ""
   ],
   "labels": {
     "portal": "A generic city portal, redrawn in our own words",
-    "bot": "A helpline bot's menu flow, redrawn in our own words"
-  }
+    "bot": "A helpline bot's menu flow, redrawn in our own words",
+    "log": "A complaint log, drawn by us"
+  },
+  "media": {}
 }
