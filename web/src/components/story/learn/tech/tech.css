@@ -63,6 +63,11 @@
   font: 900 18px/1 var(--font-display); letter-spacing: -0.04em; color: var(--accent-ink); background: var(--ai);
 }
 
+/* Saathi's voice under "Heard": a short dashed stem down to its chip (the answer going back out). */
+.bt-under { position: absolute; left: 0; top: 24px; translate: -50% 0; display: grid; justify-items: center; padding-top: 16px; }
+.bt-under::before { content: ""; position: absolute; top: 0; left: 50%; height: 16px; border-left: 2px dashed color-mix(in srgb, var(--ai) 60%, transparent); }
+.bt-stop.is-at .bt-chip-voice { color: var(--ai); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ai) 45%, transparent); }
+
 /* The report: an amber dot that travels the path. */
 .bt-dot {
   position: absolute; left: 0; top: 0; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; z-index: 1;
@@ -78,7 +83,7 @@
 .bt-say-w { margin: 0; font: 700 clamp(18px, 1.3vw, 24px)/1.35 var(--font-text); color: var(--ai); text-wrap: pretty; }
 .bt-say-n { margin: 0; font: 700 clamp(18px, 1.3vw, 24px)/1.35 var(--font-text); color: var(--muted); }
 .bt-say-n b { font: 900 clamp(26px, 2vw, 38px)/1 var(--font-display); color: var(--you); }
-.bt-backline { position: absolute; z-index: 3; margin: 0; max-width: 34ch; font: 800 clamp(20px, 1.5vw, 28px)/1.3 var(--font-display); color: var(--m); }
+.bt-backline { position: absolute; z-index: 3; margin: 0; white-space: nowrap; font: 800 clamp(20px, 1.5vw, 28px)/1.3 var(--font-display); color: var(--m); }
 .bt:not(.bt-still) .bt-backline { animation: bt-say 500ms 900ms cubic-bezier(.2,.8,.2,1) both; }
 
 /* ---- the foot: the key, the rest of the stack, under the hood ---- */
@@ -113,7 +118,9 @@
 
 /* ---- frame 9, the closing: one statement, built line by line each time it comes on screen ---- */
 #lf-closing .lf-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.bt-fin { display: grid; align-content: center; justify-items: center; text-align: center; gap: clamp(6px, 1.4vh, 16px); min-height: 0; height: 100%; }
+/* With the heading out of the flow, the body keeps the frame's full-height row. */
+#lf-closing .lf-body { grid-row: 2; }
+.bt-fin { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; text-align: center; gap: clamp(6px, 1.4vh, 16px); min-height: 0; }
 .bt-fin > * { margin: 0; }
 .bt-fin-1, .bt-fin-2 { font: 900 clamp(40px, 4.4vw, 84px)/1.06 var(--font-display); letter-spacing: -0.025em; max-width: 21ch; text-wrap: balance; color: var(--fg); }
 .bt-fin-2 { color: var(--you); }
@@ -140,7 +147,7 @@
 .bt-list-l { font: 600 18px/1.4 var(--font-text); color: var(--fg); }
 .bt-list-w { font: 600 18px/1.4 var(--font-text); color: var(--ai); }
 @media (max-width: 767px) {
-  .bt { position: relative; inset: auto; }
+  .bt, .bt-fin { position: relative; inset: auto; }
   .bt-hood { margin-left: 0; }
   .bt-hood-body { position: static; width: auto; max-height: none; margin-top: 10px; }
   .bt-stack { padding-left: 0; border-left: 0; }

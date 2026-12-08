@@ -75,6 +75,25 @@ export function ownFromTurns(turns: TurnCards, pins: PublicPin[]): OwnReport[] {
   return out
 }
 
+/** B12 (R27): each pin's own marks from the chat's cards, strictly: only the turns that made or joined that pin (a
+ *  pin card, a merge card or a photo card naming it). */
+export function marksByPin(turns: TurnCards): Map<string, Mirror> {
+  const out = new Map<string, Mirror>()
+  for (const cards of Object.values(turns)) {
+    const id = cards.find((c) => (c.kind === 'pin' || c.kind === 'merged' || c.kind === 'photo_verified') && c.pin_id)?.pin_id
+    if (!id) continue
+    const m = out.get(id) ?? { pinId: id, voice: false }
+    if (cards.some((c) => c.kind === 'voice')) m.voice = true
+    const ph = cards.find((c) => c.kind === 'photo_verified')
+    if (ph) {
+      if (ph.image_url) m.photo = ph.image_url
+      m.photoState = photoStateOf(ph)
+    }
+    out.set(id, m)
+  }
+  return out
+}
+
 /** The newest turn's cards (the one the captions follow). */
 export function latestTurn(turns: TurnCards): MotionCard[] {
   const all = Object.values(turns)

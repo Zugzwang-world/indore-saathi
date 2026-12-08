@@ -15,7 +15,13 @@ Built from docs/briefs/B12-stage-round-1.md, section "SEES: chapter 4, the city'
 - **Runner.** `runJoin` returns the same promise to every caller while a pin's join runs, so STAGE's "Do it for me" waits for each category's neighbours.
 - **Smoke.** On `vite` dev the smoke fails at 1440x900 on a 403 for three's draco files under the symlinked `node_modules` (not chapter 4). On `vite preview` of the build it passes at both sizes.
 - **Pace.** Each neighbour's small pin sets out 420 ms after the one before and lands in about 950 ms (overlapping), so nine neighbours take about 4.5 s. The next key while a join runs finishes it at once (`hurryJoins`). Reduced motion: the joins run with no trips and the count lands at its end.
+- **The hook (lead's fix 1, 14:16).** The hook no longer sits under the open category as a band. Once every case has its neighbours, the last count holds for about 2 s, then the hook takes the report card's place, set large, while a wave runs across all eight categories. Opening a category after that shows its case again; the next key brings the hook back. Nothing is covered at 1440x900 or 1280x720; the count column's labels wrap inside it at 1280x720.
+- **Debug marks.** The panel's root carries `data-cases` (pin:done for each case) and `data-hook`, for the walks.
 - **Stage keys.** Next: the next lit category (its neighbours join), then the hook, then false (the page moves to chapter 5). Previous walks back, then closes the category, then false.
+
+- **Live route (stretch).** Off fixtures the joins go through ROOM's `POST /api/story/join` (`joinNeighbour` without `?mock=1`), and "Counted in this browser" shows only when a join fell back. Not walked live from this lane: making his pin live needs a paid turn, which the lane may not spend. The lead's live walk covers it.
+- **Checked after ROOM's routing fix (14:23).** On `?mock=1`, chapter 4's "Do it for me" lights Sanitation, Women safety, Traffic and Streetlights, each to 10, then the hook. The runner takes about 45 s on fixtures, mostly the page's stand-in waits.
+- **Smoke.** The `/` smoke's "synthetic" label pattern no longer matches: chapter 4 plays no synthetic voice now (the old dark-lane note and the neighbours' voice notes left with `TogetherPanel`). Told the lead.
 
 ## For the lead at merge
 

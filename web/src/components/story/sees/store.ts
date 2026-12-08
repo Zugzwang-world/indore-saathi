@@ -13,8 +13,8 @@ import type { OwnReport } from './types'
 
 /** About ten people on his pin when the neighbours are done. */
 export const SEES_TARGET = 10
-/** The small pin's trip into his pin (LiveMap's mergeInto takes about 900 ms). */
-const TRIP_MS = 950
+/** The small pin's trip into his pin: LiveMap's mergeInto shows it at its spot for 380 ms, then travels for 900 ms. */
+const TRIP_MS = 1300
 /** The next neighbour sets out this long after the one before: their trips overlap. */
 const STAGGER_MS = 420
 

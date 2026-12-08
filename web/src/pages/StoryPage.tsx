@@ -607,7 +607,7 @@ export default function StoryPage() {
       await waitFor(() => has() || ended || !alive(id), 60_000, 250)
       if (!alive(id)) return false
       if (!has()) continue
-      await beat(id, bid)
+      await beat(id, [bid, BEAT_FALLBACK[bid], { agents: 'Sanitation' }])
     }
     const run = await going
     if (!alive(id)) return false
@@ -665,8 +665,11 @@ export default function StoryPage() {
       through = n
       await sleep(1600)
     }
-    // B11 (R6): the loop ends on the closing line, at the end of chapter 6.
-    if (through === 6) await beat(id, 'c6-close')
+    // The loop ends on the closing, at the end of chapter 6: its own words are on screen, so no caption over them.
+    if (through === 6 && alive(id)) {
+      const fin = document.querySelector('[data-beat="c6-close"]')
+      fin?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+    }
     if (alive(id)) { setRunning(null); setAuto(false) }
   }
   const stop = () => { runId.current++; watching.current = false; clearSpot(); setRunning(null); setAuto(false); void framesLib().then((m) => m.stopFrames()).catch(() => undefined) }
@@ -691,7 +694,7 @@ export default function StoryPage() {
           if (seen.has(t)) continue
           seen.add(t)
           const b = C5_BEATS.find(([k]) => k === t)
-          if (b) handBeat(`c5:${gen}:${n}:${t}`, b[1])
+          if (b) handBeat(`c5:${gen}:${n}:${t}`, { id: b[1], vars: { agents: 'Sanitation' } })
         }
       }, 300)
     })
@@ -813,7 +816,7 @@ export default function StoryPage() {
               <CityGraphic room={room} ops={ops} />
             </Suspense></PanelBoundary>
           ) : <div className="s-panel-wait" style={{ minHeight: 300 }} role="status"><p className="wait">Loading</p></div>}
-          actions={<>{doBtn(5)}{phone && <button type="button" className="btn ghost" onClick={() => setOpsOpen(true)}><Icon name="layers" size={17} />Open the chief's chat</button>}</>}
+          actions={<>{doBtn(5)}{phone && <button type="button" className="btn ghost" onClick={() => setOpsOpen(true)}><Icon name="layers" size={17} />Talk to the chief</button>}</>}
           panel={near.has(5) ? (
             <PanelBoundary name="city"><Suspense fallback={wait('tall')}>
               <CityPanel room={room} gen={gen} onState={onOps} ops={ops} fixed={fixedMsg} sheet={phone} open={opsOpen} onClose={() => setOpsOpen(false)}

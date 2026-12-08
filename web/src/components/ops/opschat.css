@@ -115,6 +115,9 @@
 
 /* B12 (R32): the story's chief chat. A plan that waits is one amber line that opens its agent's chat. */
 .oc-chief .oc-kicker { text-transform: none; letter-spacing: 0; font-size: 13px; }
+/* The look's rule 6 in the story: agent colours only on the agents' own icons; their names are plain. */
+.oc-chief .oc-name, .oc-chief .op-agent b, .oc-chief .ot-top b { color: var(--fg); }
+.oc-chief .oc-bubble.part-brief { box-shadow: inset 3px 0 0 var(--off); }
 .oc-chief .oc-wait-btn { font-size: 15px; }
 .oc-chief .oc-sys.oc-wait { background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
 .oc-wait-btn {

@@ -17,14 +17,17 @@ const N = STEPS.length
 const HOP_MS = 650
 const AUTO_MS = 650
 const LEAD = 56
+/** Half the width of the voice chip under "Heard" ("Eleven v4 Turbo" at 18 px with its logo slot). */
+const VOICE_HALF = 100
 
 interface Geo { W: number; H: number; x0: number; xR: number; sp: number; y1: number; y2: number; r: number; arc: number; total: number }
 
 function geo(W: number, H: number): Geo {
-  const y1 = Math.round(H * 0.3)
+  const y1 = Math.round(Math.min(H * 0.3, 176))
   const y2 = Math.round(H * 0.72)
   const r = (y2 - y1) / 2
-  const x0 = Math.round(Math.max(LEAD + 40, Math.min(110, W * 0.075)))
+  // Wide enough on the left for the voice chip under "Heard".
+  const x0 = Math.round(Math.max(VOICE_HALF + 8, Math.min(124, W * 0.08)))
   const xR = Math.round(W - r - 28)
   const sp = (xR - x0) / 5
   const arc = Math.PI * r
@@ -46,15 +49,21 @@ function pointAt(g: Geo, L: number): [number, number] {
 
 const stopXY = (g: Geo, i: number) => pointAt(g, lenAt(g, i))
 
-/** The chip at each AI stop (chips.json `ai`), by stop id. */
-const CHIP_AT = new Map(CHIPS.ai.map((c) => [c.stop, c]))
+/** The chips at each AI stop (chips.json `ai`), by stop id, nearest the stop first. Saathi's spoken voice sits with
+ *  "Heard" (the voice that answers): none of the twelve stops is the reply itself (the lead's fix, 14:20). */
+const CHIPS_AT = new Map<string, typeof CHIPS.ai>()
+for (const c of CHIPS.ai) CHIPS_AT.set(c.stop, [...(CHIPS_AT.get(c.stop) ?? []), c])
 
 function who(s: JourneyStep, m: Record<Slot, Named>): string | null {
   switch (s.id) {
-    case 'heard': return fullName(m.stt)
+    case 'heard': {
+      const both = m.stt.via && m.stt.via === m.tts_live.via
+      return both
+        ? `${m.stt.name} hears you, ${m.tts_live.name} speaks Saathi’s answer, both through ${m.stt.via}.`
+        : `${fullName(m.stt)} hears you; ${fullName(m.tts_live)} speaks Saathi’s answer.`
+    }
     case 'understood':
     case 'photo': return `${m.understand.name}, ${s.effort ?? 'medium'} effort`
-    case 'placed': return `Then Saathi answers you: ${m.reply.name} words it, ${fullName(m.tts_live)} speaks it`
     case 'chief': {
       // steps.ts: "medium, high to edit the plan"
       const [first, ...rest] = (s.effort ?? 'medium').split(', ')
@@ -163,7 +172,8 @@ export function Path() {
   const lineStyle: CSSProperties | undefined = g
     ? {
         // Left of the turn on the right, so the line never crosses the path.
-        left: Math.max(0, Math.min(g.xR - 16 - Math.min(620, g.W * 0.48), cx - 40)),
+        // ...and clear of the voice chip under "Heard" for the stops whose line would sit over it.
+        left: Math.max(at === 0 || at === N - 1 ? g.x0 + VOICE_HALF + 16 : 0, Math.min(g.xR - 16 - Math.min(620, g.W * 0.48), cx - 40)),
         ...(row1 ? { top: g.y1 + 40 } : { bottom: g.H - g.y2 + (end ? 92 : 40) }),
         width: Math.min(620, g.W * 0.48),
       }
@@ -181,14 +191,13 @@ export function Path() {
       {narrow && (
         <ol className="bt-list">
           {STEPS.map((s) => {
-            const chip = CHIP_AT.get(s.id)
-            const m = chip ? models[chip.model] : null
             const line = who(s, models)
             return (
               <li key={s.id} className={`bt-${s.kind}${s.id === 'model' ? ' bt-model' : ''}`}>
                 <span className="bt-node"><G name={s.icon} size={18} /></span>
                 <span>
-                  <b>{s.title}</b>{m && <span className="bt-chip"><span className="bt-logo" aria-hidden="true">{m.mono}</span>{m.short}</span>}
+                  <b>{s.title}</b>
+                  {(CHIPS_AT.get(s.id) ?? []).map((c) => { const m = models[c.model]; return <span key={c.model} className="bt-chip"><span className="bt-logo" aria-hidden="true">{m.mono}</span>{m.short}</span> })}
                   <span className="bt-list-l">{s.line}</span>
                   {line && <span className="bt-list-w">{line}</span>}
                 </span>
@@ -209,8 +218,6 @@ export function Path() {
           <ol className="bt-stops">
             {STEPS.map((s, i) => {
               const [x, y] = stopXY(g, i)
-              const chip = CHIP_AT.get(s.id)
-              const m = chip ? models[chip.model] : null
               const state = i === at ? ' is-at' : i < at ? ' is-past' : ''
               return (
                 <li key={s.id} data-beat={beatId(s.id)} className={`bt-stop bt-${s.kind}${s.id === 'model' ? ' bt-model' : ''}${i < 6 ? ' bt-up' : ' bt-down'}${state}`}
@@ -218,13 +225,28 @@ export function Path() {
                   <span className="bt-node"><G name={s.icon} size={i === at ? 24 : 20} /></span>
                   <span className="bt-lab" style={{ width: Math.max(120, g.sp - 14) }}>
                     <b>{s.title}</b>
-                    {m && (
-                      <span className="bt-chip" title={`${fullName(m)}: ${chip!.role}`}>
-                        <span className="bt-logo" data-logo={m.logo ?? ''} aria-hidden="true">{m.mono}</span>
-                        {m.short}
-                      </span>
-                    )}
+                    {(CHIPS_AT.get(s.id) ?? []).filter((c) => !c.below).map((c) => {
+                      const m = models[c.model]
+                      return (
+                        <span key={c.model} className="bt-chip" title={`${fullName(m)}: ${c.role}`}>
+                          <span className="bt-logo" data-logo={m.logo ?? ''} aria-hidden="true">{m.mono}</span>
+                          {m.short}
+                        </span>
+                      )
+                    })}
                   </span>
+                  {/* Saathi's voice: the answer goes back out from "Heard", so its chip hangs under the stop on a stem. */}
+                  {(CHIPS_AT.get(s.id) ?? []).filter((c) => c.below).map((c) => {
+                    const m = models[c.model]
+                    return (
+                      <span key={c.model} className="bt-under">
+                        <span className="bt-chip bt-chip-voice" title={`${fullName(m)}: ${c.role}`}>
+                          <span className="bt-logo" data-logo={m.logo ?? ''} aria-hidden="true">{m.mono}</span>
+                          {m.short}
+                        </span>
+                      </span>
+                    )
+                  })}
                 </li>
               )
             })}
@@ -240,7 +262,7 @@ export function Path() {
             )}
           </div>
           {end && (
-            <p className="bt-backline" style={{ left: stopXY(g, 9)[0] + 36, top: g.y2 - Math.min(70, (g.y2 - g.y1) * 0.36) - 44 }}>
+            <p className="bt-backline" style={{ left: stopXY(g, 9)[0] + 36, top: g.y2 - 74 }}>
               Then back to the chief, who ranks tomorrow’s crews.
             </p>
           )}

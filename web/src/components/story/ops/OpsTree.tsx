@@ -63,6 +63,8 @@ function layout(W: number) {
   const dx = big ? 15 : cols === 8 ? 12.5 : 15
   const rowH = 142
   const bus0 = topY + 58
+  // Names one line lower every other agent only where a column is too narrow for a name at stage size.
+  const staggered = cols === 8 && (W - 52) / 8 < 112
   AGENT_IDS.forEach((id, i) => {
     const a = AGENT_BY_ID.get(id)
     const row = Math.floor(i / cols)
@@ -73,7 +75,7 @@ function layout(W: number) {
     const y = busY + 36
     // B12 (rule 5): one row of eight sets its names in one line at stage size, every other one a line lower, so
     // each name has two columns of room.
-    const stagger = cols === 8
+    const stagger = staggered
     add({ id, x, y, r: ra, kind: 'agent', color: a?.color ?? 'var(--muted)', icon: a?.icon, label: stagger ? [SHORT[id].join(' ').replace('- ', '')] : SHORT[id], agent: id,
       ly: ra + 30 + 18 + (stagger && col % 2 === 1 ? 19 : 0) })
     edges.push({ a: 'chief', b: id, pts: [[c.x, c.y + c.r], [c.x, busY], [x, busY], [x, y - ra]] })
@@ -86,7 +88,7 @@ function layout(W: number) {
     }
   })
   const rows = Math.ceil(AGENT_IDS.length / cols)
-  const H = bus0 + (rows - 1) * rowH + 36 + ra + 30 + 18 + (cols === 8 ? 19 : 17) + 14
+  const H = bus0 + (rows - 1) * rowH + 36 + ra + 30 + 18 + (staggered ? 19 : cols === 8 ? 0 : 17) + 14
   // The two sides: the citizen's (top left, round the citizen and Saathi) and the government's (the rest).
   const sv = nodes.get('saathi')!
   const zx = sv.x + rt + 16
@@ -240,7 +242,7 @@ export default function OpsTree({ ops, steps }: { ops: OpsStateResponse | null; 
   const all = [...nodes.values()]
 
   return (
-    <figure className={`ot${W >= 540 ? " big" : ""}`} aria-label="The city's AI team as a family tree. For citizens: the citizen and Saathi. For the government: the official, who talks only to the chief; the chief, the 8 department agents and their 3 simulated crews each">
+    <figure className={`ot${W >= 540 ? " big" : ""}${W >= 380 && W < 480 ? " tight" : ""}`} aria-label="The city's AI team as a family tree. For citizens: the citizen and Saathi. For the government: the official, who talks only to the chief; the chief, the 8 department agents and their 3 simulated crews each">
       <div className="ot-box" ref={box}>
         <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-hidden="true">
           <g className="ot-zones">

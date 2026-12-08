@@ -34,7 +34,7 @@
 .sees-cat-n {
   grid-column: 2; grid-row: 1; justify-self: end; min-width: 36px; height: 36px; padding: 0 8px; display: grid; place-items: center; border-radius: 999px;
   background: var(--accent); color: var(--accent-ink); font: 900 20px/1 var(--font-display);
-  animation: sees-pop 420ms cubic-bezier(.2, .9, .3, 1.3);
+  animation: sees-bump 360ms ease-out;
 }
 .sees-cat.on .sees-cat-n { background: var(--accent-ink); color: var(--accent); }
 
@@ -65,9 +65,13 @@
 .sees-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .sees-tags .tag { font-size: 18px; }
 
-.sees-count { display: grid; justify-items: start; align-content: start; gap: 6px; padding: 14px 6px 6px; }
+.sees-count { display: grid; justify-items: start; align-content: start; gap: 6px; padding: 14px 6px 6px; min-width: 0; }
+.sees-count > * { max-width: 100%; }
+.sees-count .sees-dots { justify-self: stretch; }
+.sees-count .honest-tag { width: auto; white-space: normal; }
 .sees-num { font: 900 clamp(96px, 11cqi, 132px)/0.9 var(--font-display); color: var(--accent); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.sees-num.pop { animation: sees-pop 420ms cubic-bezier(.2, .9, .3, 1.3); }
+.sees-num { transform-origin: 20% 70%; }
+.sees-num.pop { animation: sees-bump 360ms ease-out; }
 .sees-unit { font: 800 24px/1.2 var(--font-display); color: var(--fg); }
 .sees-dots { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; padding: 0 0 0 4px; max-width: 100%; }
 .sees-dots li { width: 16px; height: 16px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 70%, transparent); animation: sees-pop 380ms cubic-bezier(.2, .9, .3, 1.3) both; }
@@ -79,11 +83,21 @@
 /* ---- The hook ---- */
 .sees-hook { display: grid; align-content: center; justify-items: start; gap: 22px; flex: 1; padding: 8px 4px; animation: sees-in 520ms ease both; }
 .sees-hook p { font: 900 clamp(40px, 5.2cqi, 64px)/1.06 var(--font-display); letter-spacing: -0.02em; color: var(--fg); max-width: 18ch; text-wrap: balance; }
-.sees-hook.small {
-  flex: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 18px 22px; border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+
+/* The hook: a wave runs across all eight categories, quiet ones too, and each wakes as one of the city's agents. */
+.sees.hooked .sees-cat {
+  opacity: 1; color: var(--fg); border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  animation: sees-wake 700ms ease both; animation-delay: calc(var(--i, 0) * 110ms);
 }
-.sees-hook.small p { font-size: clamp(26px, 3.2cqi, 36px); max-width: none; }
+.sees.hooked .sees-cat .sees-cat-ic { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--accent); }
+.sees.hooked .sees-cat.on { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); color: var(--fg); }
+.sees.hooked .sees-cat.on .sees-cat-n { background: var(--accent); color: var(--accent-ink); }
+@keyframes sees-wake {
+  0% { opacity: 0.5; box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); transform: none; }
+  45% { opacity: 1; box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent); transform: translateY(-3px); }
+  100% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); transform: none; }
+}
 
 /* ---- The live map ---- */
 .sees-map {
@@ -95,14 +109,9 @@
 .sees-map-foot .honest-tag { font-size: 14px; }
 
 @keyframes sees-pop { 0% { transform: scale(0.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+/* A count that climbs: it swells a little and settles, never fades (it is read from the back of the room). */
+@keyframes sees-bump { 0% { transform: scale(1.14); } 100% { transform: scale(1); } }
 @keyframes sees-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-/* A wide dashboard: each category on one line (icon, name, count), so the picture keeps its height. */
-@container (min-width: 1100px) {
-  .sees-cat { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto; min-height: 64px; padding: 8px 12px 8px 8px; }
-  .sees-cat-name { grid-column: 2; grid-row: 1; font-size: 20px; }
-  .sees-cat-n { grid-column: 3; }
-}
 
 /* Narrower dashboards: the categories in two rows of four stay; the count sits under the report. */
 @container (max-width: 760px) {
@@ -118,10 +127,9 @@
   .sees-map { height: 360px; }
   .sees-lead { font-size: 26px; }
   .sees-hook p { font-size: 32px; }
-  .sees-hook.small { grid-template-columns: minmax(0, 1fr); }
   .sees-num { font-size: 88px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sees-cat-n, .sees-num.pop, .sees-dots li, .sees-case, .sees-hook { animation: none; }
+  .sees-cat-n, .sees-num.pop, .sees-dots li, .sees-case, .sees-hook, .sees.hooked .sees-cat { animation: none; }
 }
