@@ -230,7 +230,13 @@ export function OpsChat({ room, lang = 'en', autoOpen = true, onState, onOpenCre
       const ids = new Set(base.map((m) => m.id))
       const all = [...base, ...streamed.filter((m) => m.channel === 'group' && !ids.has(m.id))]
       // The chief's chat (R32): of the unasked posts only the brief; no plan, lessons or tonight's risk.
-      return chief ? all.filter((m) => m.part !== 'plan' && m.part !== 'lessons' && m.part !== 'risk') : all
+      if (!chief) return all
+      const kept = all.filter((m) => m.part !== 'plan' && m.part !== 'lessons' && m.part !== 'risk')
+      // A card proposed before he arrived (his verified pin's Sanitation card) reads after the brief, not above it.
+      const brief = kept.findIndex((m) => m.part === 'brief')
+      if (brief < 0) return kept
+      const early = kept.slice(0, brief).filter((m) => m.type === 'proposal')
+      return early.length ? [...kept.slice(0, brief).filter((m) => m.type !== 'proposal'), kept[brief], ...early, ...kept.slice(brief + 1)] : kept
     }
     const mineTask = (id?: string) => {
       const t = id ? tasks.get(id) : undefined

@@ -26,8 +26,28 @@ Built from docs/briefs/B12-stage-round-1.md, section CITY.
   chief's two questions, each shown until it is asked; a turn is spoken as before (the speaker is on by default).
 - **R21 in these files.** The steps' agents and a plan item's co-agent are amber `tag sm`. The flow tiles and the
   steps lost their agent tints: agent colours stay on the agents' icons; the steps' "now" uses the city's periwinkle.
-- **R33 (started).** The steps under the tree follow the agent chat open on the phone (OpsChat `onView` into the
-  flow store), else the chosen flow.
+- **R33.** The steps under the tree follow the agent chat open on the phone (OpsChat `onView` into the flow store),
+  else the chosen flow. On sample data (`?mock=1`) the story's room starts bare, like the live story room (C2):
+  `setStorySim` in lib/ops.ts (called by CityPanel only; /ops never calls it) makes the simulated room empty, and the
+  sample `/api/ops/open` builds the chief's brief from `mine` at the moment it is posted (the chief's own templates
+  from agents.json: "Your top N right now", one line per case with its count; none: "Nothing urgent is open right
+  now."). His Sanitation and Women safety cases get a waiting card in their own chats, as the live server's auto
+  proposals do (the Sanitation card for a verified pin, Women safety's urgent patrol). A card proposed before he
+  arrived reads after the brief in the chief chat, not above it.
+- **The lead's first look (14:16).** No "BRIEF" label in the chief chat; card labels in sentence case there. The tree's
+  names at 16 px (the eight agents' names in one line each, every other one a line lower, so each has two columns of
+  room), the official and both sides at 18 px; the steps are a row of ticks and only the current step (running, else
+  the last done) shows its words, at 18 px; each step keeps its `data-beat` and its words for screen readers. With
+  STAGE's three-line title chapter 5 is 900 px tall at 1440x900 with about 100 px to spare. 1280-wide laptops get a
+  narrower phone (344) and column, so the tree keeps its row of eight.
+- **An approve by hand: the gap.** Today's routes cannot resume a flow from a hand approve. `POST /api/ops/flow` runs
+  its own report, proposal and approve every time, and after a hand Approve and dispatch only the auto crew acts, and
+  only in `demo` and `bench-*` rooms with the /presenter toggle on (for Sanitation it then sends Done with the cleared
+  sample photo through the photo check; other agents only acknowledge). Not changed (no server change in this lane):
+  in a `t-*` story room the task stays dispatched, and the flow's tile stays the way to run a case to its close. Round 2
+  should check live what the Sanitation flow does to his pin's task once it was dispatched by hand.
+- **For STAGE.** On a phone chapter 5's second button still reads "Open City Ops" (StoryPage); "Open the chief's chat"
+  would match. The sheet itself is labelled "Chief".
 - **R34.** /crew says "the chief" where it said City Ops (the empty line in both languages, the aside, its link).
 - **The smoke on the local dev server** fails `/` at 1440x900 on a 403 for the 3D scene's draco decoder under
   `/@fs/.../web/node_modules/...`: the worktree's `node_modules` is a symlink to the main checkout's, outside Vite's
