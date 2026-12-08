@@ -16,7 +16,7 @@ import { STORY_LINES, type OwnReport } from '../../lib/story'
 import { Chat } from '../../pages/ChatPage'
 import { Icon } from '../bits'
 import LiveMap from './citizen/LiveMap'
-import { mirrorOf, ownFromTurns, type TurnCards } from './citizen/mirror'
+import { marksByPin, mirrorOf, ownFromTurns, type TurnCards } from './citizen/mirror'
 import { toLivePins } from './citizen/pins'
 
 export interface ReportPanelProps {
@@ -51,7 +51,8 @@ export default function ReportPanel(props: ReportPanelProps) {
   const mirror = useMemo(() => mirrorOf(turns, ourPin?.id), [turns, ourPin?.id])
   // His reports: the page's `mine` (STAGE), else read from the chat's own cards.
   const own = useMemo(() => mine ?? ownFromTurns(turns, pins), [mine, turns, pins])
-  const live = useMemo(() => toLivePins(pins, ourPin, mirror, { ghost: true, photoUrl, own }), [pins, ourPin, mirror, photoUrl, own])
+  const marks = useMemo(() => marksByPin(turns), [turns])
+  const live = useMemo(() => toLivePins(pins, ourPin, mirror, { ghost: true, photoUrl, own, marks }), [pins, ourPin, mirror, photoUrl, own, marks])
   const simulated = live.some((p) => p.simulated && !p.mine)
   const focusId = ourPin?.id ?? own[0]?.pin.id ?? null
   // B11 (R7): a report's locate button flies the map to its pin and pulses it. On a phone the chat sheet closes first,
