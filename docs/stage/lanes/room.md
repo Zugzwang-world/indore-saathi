@@ -23,6 +23,8 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`), section "ROOM", calls
 
 The server module bundled with vite and run against the shared store in room `bench-b12room` (cleared before and after): a person's garbage pin took 12 joins (count 1 to 13, reporters 1 to 13, verified from the first join), the 13th answered `capped: true`, the Sanitation card's once-key `ops:verified:<pin>` was written, 13 report rows; a traffic pin (crowd + congestion) took a traffic line; a seeded pin 409, room `city` 403, a missing pin 404. `npm run build` and `npx tsc --noEmit -p api` pass.
 
+The fixture path, in a headless browser on local vite with `?mock=1` (room `t-fixtst`): the bare reset leaves 0 pins; a fixture turn pins the bins at Rajwada; 13 calls to `joinNeighbour` give counts 2 to 13 (`source: 'fixture'`, verified), the 13th stays at 13; the sandbox map's poll then shows the same pin at count 13 with 13 reporters. The free smoke passes on the local production build (`vite preview`, fixtures): all lines.
+
 ## The live checks for the lead (on the `stage` deployment after ROOM is merged)
 
 Run from the main checkout (the linked folder). `D` is the stage build's fixed URL. Step 2 is one live turn (one Sonnet understand and reply, about 0.01 to 0.02 USD, no voice); everything else is code.
