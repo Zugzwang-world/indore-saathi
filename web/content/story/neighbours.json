@@ -1,0 +1,80 @@
+{
+  "_about": "B12 (ROOM): the simulated neighbours' words for POST /api/story/join. Nine short lines for each category (three each in Hindi, Hinglish and English), in the voice of the test notes, naming no place so they fit any pin. The route picks the next line in turn; each join is a simulated report from its own simulated reporter.",
+  "garbage": [
+    { "lang": "hinglish", "text": "Yahan dustbin kal se bhare pade hain, koi uthane nahi aaya" },
+    { "lang": "hi", "text": "यहाँ कचरा सड़क तक फैल गया है, बदबू आ रही है।" },
+    { "lang": "en", "text": "The bins here are full and the rubbish is spilling onto the road." },
+    { "lang": "hinglish", "text": "Kachre ka dher lag gaya hai, gaay bhi aa gayi hai" },
+    { "lang": "hi", "text": "डस्टबिन पूरे भर गए हैं, सफ़ाई वाला नहीं दिख रहा।" },
+    { "lang": "en", "text": "Same here, the garbage has not been picked up since yesterday." },
+    { "lang": "hinglish", "text": "Bins overflow ho rahe hain, plastic udd ke dukaanon tak aa raha hai" },
+    { "lang": "hi", "text": "कचरे के ढेर की वजह से लोग सड़क पर चल रहे हैं।" },
+    { "lang": "en", "text": "Overflowing bins again, and the smell is bad near the shops." }
+  ],
+  "safety": [
+    { "lang": "hinglish", "text": "Raat ko yeh gali bilkul andheri hai, ladkiyan yahan se jaane se darti hain" },
+    { "lang": "hi", "text": "यहाँ स्ट्रीट लाइट बंद है, शाम के बाद महिलाओं को डर लगता है।" },
+    { "lang": "en", "text": "This lane is dark after eight, women avoid walking here alone." },
+    { "lang": "hinglish", "text": "Kuch ladke yahan khade rehte hain aur comment karte hain" },
+    { "lang": "hi", "text": "मेरी बेटी कोचिंग से इसी रास्ते से आती है, यहाँ बहुत अंधेरा रहता है।" },
+    { "lang": "en", "text": "I felt unsafe here last night, there was no light and no one around." },
+    { "lang": "hinglish", "text": "Light kharab hai kab se, raat mein yahan koi patrolling nahi hoti" },
+    { "lang": "hi", "text": "रात को यहाँ से गुज़रना ठीक नहीं लगता, पुलिस भी नहीं दिखती।" },
+    { "lang": "en", "text": "Please send a patrol, the street is dark and women feel unsafe." }
+  ],
+  "traffic": [
+    { "lang": "hinglish", "text": "Yahan bahut jam hai, gaadiyan aage hi nahi badh rahi" },
+    { "lang": "hi", "text": "यहाँ भारी जाम लगा है, बीस मिनट से एक जगह खड़े हैं।" },
+    { "lang": "en", "text": "Heavy traffic here, we have not moved for fifteen minutes." },
+    { "lang": "hinglish", "text": "Signal ke paas sab atka hua hai, koi traffic police nahi hai" },
+    { "lang": "hi", "text": "सड़क पूरी जाम है, एम्बुलेंस भी नहीं निकल पा रही।" },
+    { "lang": "en", "text": "Total jam near the square, the buses are stuck too." },
+    { "lang": "hinglish", "text": "Do-pahiya wale footpath pe chadh rahe hain, itna jam hai" },
+    { "lang": "hi", "text": "गलत तरफ़ खड़ी गाड़ियों से रास्ता बंद हो गया है।" },
+    { "lang": "en", "text": "The road is blocked by parked cars and nothing is moving." }
+  ],
+  "road": [
+    { "lang": "hinglish", "text": "Yahan bada gaddha hai, bike wale gir rahe hain" },
+    { "lang": "hi", "text": "सड़क में गड्ढा है, बारिश के बाद और बड़ा हो गया है।" },
+    { "lang": "en", "text": "There is a deep pothole here and cars keep swerving around it." },
+    { "lang": "hinglish", "text": "Road toot gayi hai, raat ko dikhta bhi nahi" },
+    { "lang": "hi", "text": "यहाँ सड़क धँस गई है, गाड़ियाँ फँस रही हैं।" },
+    { "lang": "en", "text": "The road surface is broken here, it is dangerous for two-wheelers." },
+    { "lang": "hinglish", "text": "Gaddhe ki wajah se auto wale ulta chal rahe hain" },
+    { "lang": "hi", "text": "गड्ढे में पानी भरा है, कोई भी गिर सकता है।" },
+    { "lang": "en", "text": "Same pothole, still not fixed, a scooter fell this morning." }
+  ],
+  "water": [
+    { "lang": "hinglish", "text": "Pipeline leak ho rahi hai, subah se paani beh raha hai" },
+    { "lang": "hi", "text": "यहाँ नल में गंदा पानी आ रहा है।" },
+    { "lang": "en", "text": "Water has been leaking onto the road here since morning." },
+    { "lang": "hinglish", "text": "Do din se paani nahi aaya, tanker bhi nahi aaya" },
+    { "lang": "hi", "text": "पाइप फटा है, सड़क पर पानी भर गया है।" },
+    { "lang": "en", "text": "The water here smells bad, we cannot drink it." },
+    { "lang": "hinglish", "text": "Naali band hai, paani ghar ke saamne bhar gaya hai" },
+    { "lang": "hi", "text": "पीने का पानी बहुत कम आ रहा है।" },
+    { "lang": "en", "text": "The drain is blocked and the water is standing on the street." }
+  ],
+  "crowd": [
+    { "lang": "hinglish", "text": "Yahan bahut bheed hai, chalne ki jagah nahi hai" },
+    { "lang": "hi", "text": "यहाँ बहुत भीड़ है, धक्का-मुक्की हो रही है।" },
+    { "lang": "en", "text": "It is very crowded here, people are pushing at the gate." },
+    { "lang": "hinglish", "text": "Bheed badhti ja rahi hai, koi line nahi lagwa raha" },
+    { "lang": "hi", "text": "बाज़ार में इतनी भीड़ है कि बच्चे खो सकते हैं।" },
+    { "lang": "en", "text": "Too many people at once, someone should manage the queue." },
+    { "lang": "hinglish", "text": "Entry pe bahut rush hai, volunteers chahiye" },
+    { "lang": "hi", "text": "भीड़ की वजह से रास्ता बंद हो गया है।" },
+    { "lang": "en", "text": "The crowd is spilling onto the road here." }
+  ],
+  "other": [
+    { "lang": "hinglish", "text": "Haan yahan yahi problem hai, kab se koi dekh nahi raha" },
+    { "lang": "hi", "text": "मैंने भी यही देखा है, कोई ध्यान नहीं दे रहा।" },
+    { "lang": "en", "text": "I see the same problem here, nobody has looked at it yet." },
+    { "lang": "hinglish", "text": "Mere ghar ke paas bhi yahi haal hai" },
+    { "lang": "hi", "text": "यहाँ यह समस्या कई दिनों से है।" },
+    { "lang": "en", "text": "Same issue here, it has been like this for days." },
+    { "lang": "hinglish", "text": "Please jaldi kuch karo, sab pareshan hain" },
+    { "lang": "hi", "text": "कृपया जल्दी ठीक करवाइए।" },
+    { "lang": "en", "text": "Please fix it soon, everyone here is affected." }
+  ]
+}

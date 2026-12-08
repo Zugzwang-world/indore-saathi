@@ -52,7 +52,8 @@ Functions run in Mumbai (`bom1`, `web/vercel.json`), next to the Supabase projec
 | `POST /api/turn` | 1 | `multipart/form-data`: `room`, `user`, `text` or `audio` (File, at most 4 MB), optional `lat` and `lon` (a shared pin), optional `photo` (image, at most 1.5 MB), optional `voice=1` (speak the reply), optional `lang_hint` (`hi`, `en` or `hinglish`; B10) | `application/x-ndjson`: `TurnEvent` lines |
 | `GET /api/map?room=` | 1 | | `MapResponse` (public pins only) |
 | `GET /api/thread?room=&user=` | 1 | | `ThreadResponse` (the citizen's conversation, notices from officials included); `no-store` |
-| `POST /api/reset?room=` | 1 | `demo`, `t-*` or `bench-*`; `city` only with the header `x-reset-key` equal to the server's `CITY_RESET_KEY` (sent by `scripts/seed/`, never by the browser); `&seed=none` clears a room without seeding it (bare benchmark rooms) | `ResetResponse` |
+| `POST /api/reset?room=` | 1 | `demo`, `t-*` or `bench-*`; `city` only with the header `x-reset-key` equal to the server's `CITY_RESET_KEY` (sent by `scripts/seed/`, never by the browser); `&seed=none` clears a room without seeding it (bare benchmark rooms; B12: the story's room) | `ResetResponse` |
+| `POST /api/story/join` | B12 | `{ room, pin_id }`: one simulated neighbour joins a person's pin through the merge code; `demo`, `t-*` or `bench-*` only, at most 12 joins a pin, no AI call (B12 section below) | `StoryJoinResponse` |
 | `GET /api/health` | 1 | | `HealthResponse` (models, spend against caps) |
 | `GET /api/turn` | 1 | | warms the function (the chat may call it when it opens); no paid calls |
 | `GET /api/official/queue?room=` | 2 | | `QueueResponse` |
@@ -370,3 +371,19 @@ WhatsApp is the next channel, not live: nothing about it shows on the site (`/pr
 
 Previews: `SAATHI_TOTAL_CAP_ANTHROPIC_USD=14.13` (the preview ledger's 8.13 plus 6) and `SAATHI_TOTAL_CAP_ELEVENLABS_USD=4.91` (its 2.91 plus 2), the daily fuses unchanged at 12 and 5. Local: `KIT_ELEVENLABS_CAP_USD=3` (the TTS ledger at 0.85), `KIT_FAL_CAP_USD=13.84` (the fal ledger's total: no fal this run). Production is unchanged: no daily limit, 30 and 10 USD totals.
 
+
+## B12: the stage cut (on branch `stage`; docs/briefs/B12-stage-round-1.md)
+
+### The neighbours join (ROOM; the one server exception to the finals freeze, DECISIONS 242)
+
+`POST /api/story/join { room, pin_id }` → `StoryJoinResponse { pin, joins, capped?, text?, lang? }` (`web/api/story/join.ts`, `web/server/story/join.ts`; types in the B12 block at the end of `web/shared/types.ts`).
+
+- One simulated neighbour's report joins that pin through the merge code, as `web/server/ops/flowReport.ts` stores a flow's report: `joinPin`, `addReporter` and `casModify` on `pin:<id>`, then a `report:<id>` row. No AI call, no spend.
+- Only in `t-*`, `demo` and `bench-*` rooms (`city` answers 403), only on a pin a person made (a seeded or flow sample pin, or an emergency, answers 409; a closed pin 409; a missing pin 404), at most 12 joins a pin. The 13th answers 200 with `capped: true` and the pin unchanged. The count of joins is the room key `story:joins:<pin id>` (`{ n }`); a reset clears it.
+- The report is `simulated: true`, `channel: 'chat'`, from its own simulated reporter (`u-nb<n>x<pin id>`, so each join is one more distinct reporter and the second verifies the pin), with the pin's kind, place and signals. Its words are the next of nine lines for the pin's category in `web/content/story/neighbours.json` (Hindi, Hinglish and English, no place named).
+- When the join makes the pin verified, the Sanitation card (`proposeForVerified`, garbage pins only) and the owning agent's first line (`ownerHello`) follow, as on a live turn. The pin's `count` (what the chief's brief shows) counts the neighbours. The forecast's live inputs do not: `liveReports` skips simulated reports, as it skips seeds.
+- The browser: `joinNeighbour(room, pinId, pin?)` in `web/src/lib/storyRoom.ts` returns `{ pin, source }`. On `?mock=1`, or when the route is missing (404 or 405 without JSON, a network error), it counts in the browser: the pin's count + 1, at most 12 joins a pin, and on the story's fixture sandbox it bumps the sandbox's own pin so the map's poll agrees. `source: 'fixture'` says so.
+
+### The story's room starts bare (ROOM, C2)
+
+`resetSandbox` in `web/src/lib/tour.ts` resets the story's `t-*` room with `/api/reset?room=…&seed=none`: no background pins and no events. The fixture sandbox's reset is bare too. `BARE_ROOM` in the same file turns the seeded reset back on (the brief's fallback).
