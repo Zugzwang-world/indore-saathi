@@ -32,3 +32,4 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`). Lead: Opus 5.5 xhigh,
 - 14:01 Contracts merged into `stage` (ahead of T+12): STAGE 216166a, REPORT 73c914d, SEES f3a71bb, LAND c096195, ROOM 1ca9e20, CITY d67d25b, LEARN 88b8f4b. BUILT's `learn/tech/index.tsx` follows. Branch names corrected: LEARN commits on `stage-learn-agent`, BUILT on `worktree-agent-ac2a74210cc93ef69`. It builds and type-checks.
 - Call: ROOM's `joinNeighbour` takes an optional third argument, the page's copy of the pin, so the browser's count starts from the real count. Kept.
 - Call: lanes are told of `stage` changes by message as well as by the clock.
+- 14:03 The stage preview answers (fixed URL https://indore-saathi-8z2xjqlla-hrizzup.vercel.app, /api/health ok, same models as production). Protected: walks run under `vercel env run` from the main checkout (the linked folder).
