@@ -71,3 +71,5 @@
 .ot .ot-label.side, .ot.big .ot-label.side { font-size: 18px; }
 .ot .ot-zone-label, .ot.big .ot-zone-label { font-size: 18px; }
 .ot-cap-line { font-size: 16px; }
+/* A narrow row of eight (a 1280-wide laptop): the agents' names a little smaller, so neighbours never touch. */
+.ot.tight .ot-node.agent .ot-label { font-size: 13.5px; }

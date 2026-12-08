@@ -242,7 +242,7 @@ export default function OpsTree({ ops, steps }: { ops: OpsStateResponse | null; 
   const all = [...nodes.values()]
 
   return (
-    <figure className={`ot${W >= 540 ? " big" : ""}`} aria-label="The city's AI team as a family tree. For citizens: the citizen and Saathi. For the government: the official, who talks only to the chief; the chief, the 8 department agents and their 3 simulated crews each">
+    <figure className={`ot${W >= 540 ? " big" : ""}${W >= 380 && W < 480 ? " tight" : ""}`} aria-label="The city's AI team as a family tree. For citizens: the citizen and Saathi. For the government: the official, who talks only to the chief; the chief, the 8 department agents and their 3 simulated crews each">
       <div className="ot-box" ref={box}>
         <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-hidden="true">
           <g className="ot-zones">
