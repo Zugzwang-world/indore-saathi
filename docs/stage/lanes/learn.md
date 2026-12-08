@@ -30,6 +30,10 @@ Built from `docs/briefs/B12-stage-round-1.md` (LEARN). Branch `stage-learn-agent
 - **Keys.** `LearnPanel` registers `useStageKeys(6, ...)`: next finishes a running build (every CSS or Web Animations
   animation in the frame and every `useBuild`), else steps, else scrolls to the next frame; the last frame returns false.
   A key press stops a `playFrames()` run. An interim listener of the lane's own was removed once STAGE's root landed.
+- **One press, one visible action (the lead's walk, 14:30).** A press finishes the running build only when more than
+  450 ms of it is left (so the jump shows); in its last 450 ms the build ends at once and the same press steps on. A
+  press while the page is still scrolling to a frame lands on that frame at once with its build at the end, instead of
+  being spent on the frame before. Checked at a 260 ms and a 900 ms cadence through frames 1 to 4 on fixtures.
 - **Frame 6's split line** is worded from eval.json's replay: placing crews ahead gives most of the gain from day 1 (a
   dashed mark on the chief's bar at day 1's hours), the learning adds the rest; the amber box marks the chief's lead
   (first come's hours minus the chief's, day 90).
