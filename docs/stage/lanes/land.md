@@ -23,4 +23,7 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`), section "LAND". Lane:
 
 ## For the lead
 
+- `scripts/seed/check_b9.py`'s hook check (not this lane's file) still asks for five captions; `hook.json` had eight before this run and has four now (one per part, the last empty), so that B9 check failed before and fails now. Retire it or let it read four.
+- Checked on the build: the landing requests nothing under `/reel/` (`performance.getEntriesByType('resource')` is empty for it); no sideways scroll at 1920x1080, 1440x900, 1280x720 and 390x844; under reduced motion each part shows its end state.
+
 - The local smoke on `vite` dev fails only on HTTP 403 for three's draco files (`/@fs/…/web/node_modules/three/…`): the lane's `web/node_modules` is a symlink to the main checkout, outside Vite's allowed root. On `vite preview` of the build, `node scripts/gate/smoke.mjs http://localhost:5182 --only /,/explore` passes all four lines. The `/` route's `/synthetic/i` label still passes (the 3D's "Synthetic voice" label carries it), though the landing's own narration label left.
