@@ -97,7 +97,7 @@ export function SeesPanel({ room, mine, pins, onStandIn, onNext, onBack }: SeesP
 
   // A stand-in he asked for: the button waits until its report is in.
   const [asked, setAsked] = useState<AgentId[]>([])
-  useEffect(() => { setAsked((a) => a.filter((x) => !byAgent.has(x))) }, [byAgent])
+  useEffect(() => { setAsked((a) => (a.some((x) => byAgent.has(x)) ? a.filter((x) => !byAgent.has(x)) : a)) }, [byAgent])
   // An example that came back sorted into another category (the sorter decides, not the button): show it there.
   const seenCases = useRef(cases.length)
   useEffect(() => {
@@ -126,15 +126,16 @@ export function SeesPanel({ room, mine, pins, onStandIn, onNext, onBack }: SeesP
     setQueue(todo)
   }
   const head = queue[0]
-  const sentHead = useRef<AgentId | null>(null)
+  const sentHead = useRef<{ a: AgentId; at: number } | null>(null)
   useEffect(() => {
     if (!head) { sentHead.current = null; return }
-    if (byAgent.has(head)) { setQueue((q) => q.slice(1)); return }
-    if (sentHead.current === head) return
-    sentHead.current = head
+    // In: its category lit, or a new case came back (the sorter may file the example under another category).
+    if (byAgent.has(head) || (sentHead.current?.a === head && cases.length > sentHead.current.at)) { setQueue((q) => q.slice(1)); return }
+    if (sentHead.current?.a === head) return
+    sentHead.current = { a: head, at: cases.length }
     onStandIn(head)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [head, byAgent])
+  }, [head, byAgent, cases.length])
   useEffect(() => {
     if (!head) return
     const t = setTimeout(() => setQueue((q) => (q[0] === head ? q.slice(1) : q)), 15_000)
@@ -196,21 +197,30 @@ export function SeesPanel({ room, mine, pins, onStandIn, onNext, onBack }: SeesP
   const background = pins.some((p) => p.simulated && !cases.some((r) => r.pin.id === p.id))
   const focusPin = open[0]?.pin.id ?? cases[cases.length - 1]?.pin.id ?? null
 
+  // The hook takes the report's place once every case has its neighbours: a short beat on the last count first, then
+  // the hook, set large. A category opened after it shows its case again; the next key brings the hook back.
   const hookBig = allDone && (sees.hook || !tab)
-  const hookSmall = allDone && !!tab && !sees.hook
+  const wasDone = useRef(allDone)
+  useEffect(() => {
+    const was = wasDone.current
+    wasDone.current = allDone
+    if (!allDone || was) return
+    const t = setTimeout(() => { if (seesNow().tab) showHook() }, reduced() ? 900 : 2200)
+    return () => clearTimeout(t)
+  }, [allDone])
 
   return (
-    <div className="sees" data-beat="c4-sees">
+    <div className={`sees${hookBig ? ' hooked' : ''}`} data-beat="c4-sees" data-cases={cases.map((r) => `${r.pin.id}:${sees.joins[r.pin.id]?.done ? 1 : 0}`).join(" ")} data-hook={sees.hook ? 1 : 0}>
       <div className="sees-pic">
         <div className="sees-cats" role="tablist" aria-label="Categories">
-          {AGENT_IDS.map((a) => {
+          {AGENT_IDS.map((a, i) => {
             const rs = byAgent.get(a) ?? []
             const n = rs.reduce((t, r) => t + people(freshPin(r, pins, sees)), 0)
             const can = rs.length > 0 || (STAND_INS.includes(a) && cases.length > 0)
             const look = agentLook(a)
             return (
               <button key={a} type="button" role="tab" aria-selected={tab === a} disabled={!can}
-                className={`sees-cat${rs.length ? ' lit' : ' quiet'}${tab === a ? ' on' : ''}`}
+                className={`sees-cat${rs.length ? ' lit' : ' quiet'}${tab === a ? ' on' : ''}`} style={{ ['--i' as string]: i }}
                 onClick={() => (tab === a ? closeTab() : openTab(a))}
                 aria-label={rs.length ? `${look.name}: ${n} ${n === 1 ? 'person' : 'people'}` : `${look.name}: no report yet`}>
                 <span className="sees-cat-ic"><AgentGlyph id={a} size={24} /></span>
@@ -234,7 +244,9 @@ export function SeesPanel({ room, mine, pins, onStandIn, onNext, onBack }: SeesP
             <Hook onNext={onNext} />
           ) : !tab ? (
             <div className="sees-empty">
-              <p className="sees-lead">{cases.length === 1 ? 'Your report' : `Your ${cases.length} reports`}, sorted into {lit.length === 1 ? 'one category' : `${lit.length} categories`}.</p>
+              <p className="sees-lead">
+                {cases.some((r) => r.standIn) ? (cases.length === 1 ? 'One report' : `${cases.length} reports`) : cases.length === 1 ? 'Your report' : `Your ${cases.length} reports`}, sorted into {lit.length === 1 ? 'one category' : `${lit.length} categories`}.
+              </p>
               <p className="sees-sub">Open a category to see who else reported it.</p>
             </div>
           ) : open.length === 0 ? (
@@ -252,8 +264,6 @@ export function SeesPanel({ room, mine, pins, onStandIn, onNext, onBack }: SeesP
             </div>
           )}
         </div>
-
-        {hookSmall && <Hook onNext={onNext} small />}
       </div>
 
       <div className="sees-map">
@@ -307,9 +317,9 @@ function CaseView({ r, pin, sees }: { r: OwnReport; pin: PublicPin; sees: SeesSt
   )
 }
 
-function Hook({ onNext, small }: { onNext: () => void; small?: boolean }) {
+function Hook({ onNext }: { onNext: () => void }) {
   return (
-    <div className={`sees-hook${small ? ' small' : ''}`} data-beat="c4-hook">
+    <div className="sees-hook" data-beat="c4-hook">
       <p>These are more than categories. Each one is an AI agent.</p>
       <button type="button" className="btn primary" onClick={onNext}>Meet the agents</button>
     </div>
