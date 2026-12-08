@@ -25,3 +25,17 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`, "BUILT: how it is buil
 - Frame 9: Frame needs a title; the closing's statement is the picture, so the Frame's own heading is visually hidden for `#lf-closing` only (still read by screen readers). The statement builds line by line on each arrival (CSS animations, which the Frame counts as its build). `data-beat="c6-close"` and `id="ln-close"` kept for StoryPage's runner.
 - `StackPlate` and `ClosingPlate` stay as they were for any caller left; LEARN renders `BuiltFrame` and `ClosingFrame` instead.
 - Local smoke: `vite` dev on a symlinked `node_modules` 403s the 3D's draco files (`/@fs` outside the worktree); the smoke runs on `vite preview` of the build instead, and passes.
+
+## Checked (local, fixtures, with LearnPanel wired to the two frames in the working tree only, never committed)
+
+- 1920x1080, 1440x900, 1280x720: frame 8 and the closing fit the screen, no scroll inside either, no sideways scroll; no text under 18 px outside "Under the hood" (the phone's list aside).
+- Auto-run: twelve stops in about 21 s; the last stop draws the violet return to the chief.
+- `framesNext()` by hand: a press during a hop finishes it, a press after steps one stop, and after his first press the frame no longer moves by itself.
+- `playFrames()`: frame 8's step only goes forward (0 to 11 in about 21 s), then the closing; done in 31 s.
+- Reduced motion: no motion, no auto-run; the frame steps by key.
+- `/api/health` is not served by plain Vite, so the fixtures show chips.json's fallback names and the hood says so.
+
+## For the lead at merge
+
+- LearnPanel (LEARN's) must render `<BuiltFrame />` and `<ClosingFrame room={room} />` from `./learn/tech` in place of `StackPlate` and `ClosingPlate`. Rendering both would show the old plate too and duplicate `id="ln-close"`.
+- Once nothing imports them, `learn/Stack.tsx`'s `StackPlate`, `learn/Closing.tsx`'s `ClosingPlate` and `learn/journey/Journey.tsx` with `journey.css` can go (frame 8 still uses `journey/steps.ts`, `Stack.tsx`'s `WRITER` and `Closing.tsx`'s `CLEAN_SOURCE`).

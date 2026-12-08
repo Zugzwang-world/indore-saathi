@@ -138,7 +138,7 @@
 .bt-list li > span:last-child { display: grid; justify-items: start; gap: 6px; }
 .bt-list b { font: 800 19px/1.2 var(--font-display); color: var(--fg); }
 .bt-list-l { font: 600 18px/1.4 var(--font-text); color: var(--fg); }
-.bt-list-w { font: 600 16px/1.4 var(--font-text); color: var(--ai); }
+.bt-list-w { font: 600 18px/1.4 var(--font-text); color: var(--ai); }
 @media (max-width: 767px) {
   .bt { position: relative; inset: auto; }
   .bt-hood { margin-left: 0; }
