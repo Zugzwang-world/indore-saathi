@@ -416,19 +416,23 @@ async function simFlow(room: string, flow: FlowId, emit: (e: OpsEvent) => void) 
   await step('understand', 'saathi', ['chief'], `Sorted: ${f.report.kind}`)
   await step('route', 'chief', [f.agent, ...withs], `Routed: ${[f.agent, ...withs].map(name).join(' + ')}`, 'route')
   const a = AGENT_BY_ID.get(f.agent)
-  const t: Task = {
+  // B12 CITY: in the story's sample room the flow acts on his own case's waiting card (as the live flow acts on his pin).
+  const own = story?.room === room ? s.tasks.find((x) => x.agent === f.agent && x.source === 'auto' && x.status === 'proposed') : undefined
+  const t: Task = own ?? {
     id: simId('t'), room, agent: f.agent, ...(withs.length ? { with: withs } : {}), kind: f.report.kind, place_id: f.place_id, place_name: f.title_en,
     lat: 22.718, lon: 75.855, what_en: `${f.id === 'sanitation' ? 3 : 1} ${a?.unit_en ?? 'crew'} to ${f.title_en}`, crew_size: f.id === 'sanitation' ? 3 : 1,
     unit_en: a?.unit_en ?? 'crew', source: 'pin', order: 1, status: 'proposed', notes: [], created_at: new Date().toISOString(),
   }
-  s.tasks.push(t)
+  if (!own) s.tasks.push(t)
   emit({ type: 'tasks', tasks: s.tasks, proposals: s.proposals })
   if (f.close !== 'tracked') {
-    post({ channel: 'group', from: f.agent, type: 'proposal', text: `${name(f.agent)}: proposed ${t.what_en}.`, task_id: t.id })
+    if (!own) post({ channel: 'group', from: f.agent, type: 'proposal', text: `${name(f.agent)}: proposed ${t.what_en}.`, task_id: t.id })
     await step('propose', f.agent, ['chief'], `${name(f.agent)} proposes: ${t.what_en}`, 'propose')
     await step('approve', 'chief', [f.agent], f.id === 'sanitation' ? 'Approved, but send 3' : 'Approved', 'approve')
   }
   t.status = 'dispatched'; t.dispatched_at = new Date().toISOString()
+  const ownProp = own?.proposal_id ? s.proposals.find((p) => p.id === own.proposal_id) : undefined
+  if (ownProp) { ownProp.status = 'dispatched'; ownProp.dispatched_at = t.dispatched_at }
   post({ channel: 'group', from: f.agent, type: 'system', text: `${name(f.agent)}: on it. ${t.what_en}.`, task_id: t.id })
   post({ channel: f.agent, from: f.agent, type: 'task', text: `New task: ${t.what_en}.`, task_id: t.id })
   await step('dispatch', f.agent, [`crew:${f.agent}:1`, ...withs.map((w) => `crew:${w}:1`)], `${name(f.agent)} → crew`)
