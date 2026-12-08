@@ -17,7 +17,7 @@ const bgLabel = (p: PublicPin) => `${p.summary || KIND_NAME[p.kind]} at ${p.plac
 
 /** Every pin of the room; yours (and any focus pin, the dark lane) raised with their badges. Before your first
  *  report, while the place is set, a ghost pin marks your spot. */
-export function toLivePins(pins: PublicPin[], ours: PublicPin | undefined, mirror: Mirror | undefined, opts: { ghost?: boolean; photoUrl?: string; focus?: Focus[]; own?: OwnReport[] } = {}): LivePin[] {
+export function toLivePins(pins: PublicPin[], ours: PublicPin | undefined, mirror: Mirror | undefined, opts: { ghost?: boolean; photoUrl?: string; focus?: Focus[]; own?: OwnReport[]; marks?: Map<string, Mirror> } = {}): LivePin[] {
   const focus = new Map((opts.focus ?? []).map((f) => [f.pin.id, f]))
   const own = (opts.own ?? []).filter((r) => r.pin?.id)
   const ownIds = new Set(own.map((r) => r.pin.id))
@@ -44,12 +44,18 @@ export function toLivePins(pins: PublicPin[], ours: PublicPin | undefined, mirro
     const photo = same.map((x) => x.photo).filter(Boolean).pop()
     const isOurs = ours && ours.id === p.id
     const agents = same.find((x) => x.agents?.length > 1)?.agents ?? r.agents ?? []
+    // The chat's own cards for this pin's turns (strict: only turns that made or joined this pin); ours also has the
+    // page's mirror (a photo sent after the voice note).
+    const m = opts.marks?.get(p.id)
+    const late = (st?: Mirror['photoState']) => st && st !== 'checking'
+    const state = [photo?.state, m?.photoState, isOurs ? mirror?.photoState : undefined]
+    const photoState = state.find(late) ?? state.find(Boolean)
     out.push({
       id: p.id, kind: p.kind, lat: p.lat, lon: p.lon, count: isOurs ? Math.max(p.count, ours.count) : p.count, simulated: false,
       status: isOurs ? ours.status : p.status, label: `Your report: ${bgLabel(p)}`, mine: true,
-      voice: same.some((x) => x.voice) || (isOurs && mirror?.voice) || undefined,
-      photo: photo?.url ?? (isOurs ? mirror?.photo ?? opts.photoUrl : undefined),
-      photoState: photo?.state ?? (isOurs ? mirror?.photoState : undefined),
+      voice: same.some((x) => x.voice) || m?.voice || (isOurs && mirror?.voice) || undefined,
+      photo: photo?.url ?? m?.photo ?? (isOurs ? mirror?.photo ?? opts.photoUrl : undefined),
+      photoState,
       tags: agents.length > 1 ? agents.slice(0, 2) : undefined, people: p.reporters, verified: p.verified,
     })
   }
