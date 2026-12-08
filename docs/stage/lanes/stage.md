@@ -43,3 +43,5 @@ Built from docs/briefs/B12-stage-round-1.md (section "STAGE: the frame every cha
 
 - TogetherPanel, citizen/together.ts and the Watch notes are no longer imported by StoryPage (StepTrail still is, for chapter 3). `lib/story.ts` keeps the Watch helpers for old saved progress; they can go with TogetherPanel at the freeze.
 - `CityPanel`'s `onSayApprove`, `sayBusy` and `canSay` are no longer passed.
+- **The smoke.** The full smoke (`node scripts/gate/smoke.mjs http://localhost:5197`, `vite preview` of the build, 14:23) passes every route at both sizes except one line on `/`: "honest label missing: synthetic". Both things that carried it left on purpose: the landing's narration and "Tap for sound" (LAND, R24) and chapter 4's Watch notes, "synthetic voices, three simulated neighbours" (TogetherPanel, R22 and R29). The smoke's `/` labels should drop `/synthetic/i` (the guide phone's "Synthetic voice" shows only once chapter 2's phone is open).
+- **Vite dev in a lane worktree** fails the smoke on three's draco files (a 403 under the symlinked `node_modules`); `vite preview` of the build passes.
