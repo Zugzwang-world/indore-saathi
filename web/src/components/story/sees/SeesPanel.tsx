@@ -126,15 +126,16 @@ export function SeesPanel({ room, mine, pins, onStandIn, onNext, onBack }: SeesP
     setQueue(todo)
   }
   const head = queue[0]
-  const sentHead = useRef<AgentId | null>(null)
+  const sentHead = useRef<{ a: AgentId; at: number } | null>(null)
   useEffect(() => {
     if (!head) { sentHead.current = null; return }
-    if (byAgent.has(head)) { setQueue((q) => q.slice(1)); return }
-    if (sentHead.current === head) return
-    sentHead.current = head
+    // In: its category lit, or a new case came back (the sorter may file the example under another category).
+    if (byAgent.has(head) || (sentHead.current?.a === head && cases.length > sentHead.current.at)) { setQueue((q) => q.slice(1)); return }
+    if (sentHead.current?.a === head) return
+    sentHead.current = { a: head, at: cases.length }
     onStandIn(head)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [head, byAgent])
+  }, [head, byAgent, cases.length])
   useEffect(() => {
     if (!head) return
     const t = setTimeout(() => setQueue((q) => (q[0] === head ? q.slice(1) : q)), 15_000)
