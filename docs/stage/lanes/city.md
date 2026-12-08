@@ -46,6 +46,13 @@ Built from docs/briefs/B12-stage-round-1.md, section CITY.
   sample photo through the photo check; other agents only acknowledge). Not changed (no server change in this lane):
   in a `t-*` story room the task stays dispatched, and the flow's tile stays the way to run a case to its close. Round 2
   should check live what the Sanitation flow does to his pin's task once it was dispatched by hand.
+- **After the fixes.** The chief chat wears the chief's own avatar (the tree's); agent names there are plain, the
+  agents' colours stay on their icons (rule 6). In the story's sample room a flow acts on his own waiting card (as
+  the live flow acts on his pin), so the waiting line clears when the flow dispatches it; the Sanitation tile runs to
+  "Fixed, in your chat" with the close in the column, still one screen at 1440x900.
+- **The smoke at 14:25** on `vite preview` of this branch (stage merged in): /ops and /crew pass at both sizes; `/`
+  fails at both on "honest label missing: synthetic", which came with `stage` (the landing's narration left the page,
+  R24), not from CITY's files. The smoke's label list is the lead's to update.
 - **For STAGE.** On a phone chapter 5's second button still reads "Open City Ops" (StoryPage); "Open the chief's chat"
   would match. The sheet itself is labelled "Chief".
 - **R34.** /crew says "the chief" where it said City Ops (the empty line in both languages, the aside, its link).
