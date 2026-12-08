@@ -291,3 +291,13 @@
   .cz-trail-box .cz-trail small { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .cz-trail-head { animation: none; } }
+/* A short stage (1280x720): the newest three steps, a little tighter, so they stay on the screen. */
+@media (min-width: 768px) and (max-height: 820px) {
+  .cz-trail-box { gap: 10px; }
+  .cz-trail-head { font-size: 24px; }
+  .cz-trail-box .cz-trail li.old { display: none; }
+  .cz-trail-box .cz-trail li { padding: 8px 14px 8px 8px; }
+  .cz-trail-box .cz-trail .cz-ic { width: 36px; height: 36px; }
+  .cz-trail-box .cz-trail b { font-size: 19px; }
+  .cz-trail-box .cz-trail small { font-size: 16px; }
+}
