@@ -143,7 +143,7 @@
 .mc-params.anim .mc-pf { animation: mc-field 420ms calc(var(--i) * 110ms + 100ms) var(--motion-ease, ease-out) both; }
 .mc-pf.wide { grid-column: 1 / -1; }
 .mc-pf.hot { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kind-safety) 60%, transparent); background: color-mix(in srgb, var(--kind-safety) 12%, transparent); }
-.mc-pf dt { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.mc-pf dt { font-size: 13px; font-weight: 700; color: var(--muted); }
 .mc-pf dd { margin: 0; font: 800 13.5px/1.3 var(--font-display); overflow-wrap: anywhere; }
 .mc-pf dd small { font: 600 11px/1 var(--font-text); color: var(--muted); margin-left: 4px; }
 .mc-pv-cats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
