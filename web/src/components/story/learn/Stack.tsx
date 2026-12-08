@@ -6,7 +6,7 @@ import { Journey } from './journey/Journey'
 import { Plate } from './Plate'
 
 /** Who wrote the stored playbooks, read from decisions.json (never typed): Opus 5.5 once it has run, else the template. */
-const WRITER = (() => {
+export const WRITER = (() => {
   const all = [...DECISIONS.playbooks, DECISIONS.chief.day1, DECISIONS.chief.day90]
   const opus = all.filter((d) => d.model.startsWith('claude-opus-5-5'))
   const efforts = [...new Set(opus.map((d) => d.effort))].join(' and ')
