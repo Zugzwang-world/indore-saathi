@@ -166,7 +166,9 @@ export function loadStory(room: string): StoryState {
   })() : s.watch
   // B9: a dark-lane send cut short by a reload is sent again (it joins its own pin if it had landed).
   const dark = s.dark && s.dark.status === 'sending' && !s.dark.pin ? undefined : s.dark && s.dark.status === 'sending' ? { ...s.dark, status: 'done' as const } : s.dark
-  return { ...FRESH, ...s, watch, dark }
+  // B12: progress saved before `mine` existed: his report is his first own report.
+  const mine = s.mine ?? (s.report ? upsertMine(undefined, s.report.pin, { at: s.report.at, report_id: s.report.report_id }) : undefined)
+  return { ...FRESH, ...s, watch, dark, mine }
 }
 /** A Watch note that went through the pipeline. Waiting and failed notes are sent again. */
 export const noteSent = (n: WatchRun) => n.status === 'pinned' || n.status === 'done'
