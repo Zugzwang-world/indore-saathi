@@ -20,6 +20,9 @@ interface Part { glyph: GlyphName; title: string }
 
 export function RingFrame(p: { forecast?: ForecastResponse; mine?: OwnReport[] }) {
   const h = EVAL.history
+  // Never "it retrains as you use it": the retrains are the checkpoints on simulated history (B12, Leave alone).
+  const cps = EVAL.curve.map((p) => p.checkpoint)
+  const ck = cps.length > 1 ? `${cps.slice(0, -1).join(', ')} and ${cps[cps.length - 1]}` : String(cps[0] ?? '')
   const parts: Part[] = [
     { glyph: 'history', title: `${h.days} simulated days` },
     { glyph: 'cards', title: 'Each report, nine fields' },
@@ -30,7 +33,7 @@ export function RingFrame(p: { forecast?: ForecastResponse; mine?: OwnReport[] }
     { glyph: 'loop', title: 'Retrain' },
   ]
   return (
-    <Frame id="ring" title="How it learns" line="Seven parts, round and round: every fix teaches the next forecast." sim steps={parts.length} auto={PER}>
+    <Frame id="ring" title="How it learns" line={`Seven parts in a loop; on simulated history the models were retrained at day ${ck}.`} sim steps={parts.length} auto={PER}>
       <RingBody parts={parts} forecast={p.forecast} mine={p.mine} />
     </Frame>
   )
