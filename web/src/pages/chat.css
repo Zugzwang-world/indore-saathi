@@ -369,3 +369,10 @@
 .sent-words span { font: 600 13px/1.4 var(--font-text); color: var(--muted); }
 @keyframes sent-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sent-card { animation: none; } }
+/* B12 (R21): the sent card carries the amber category tags, not the agent's colour. */
+.sent-card { grid-template-columns: 1fr; background: var(--surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
+.sent-to { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.sent-to b { font: 800 17px/1.25 var(--font-display); color: var(--fg); }
+.sent-words > span:last-child { font-size: 14px; }
+.sent-words .sent-to .tag { color: var(--tag-ink); font: 800 15px/1.25 var(--font-display); }
+.sent-words .sent-to { color: var(--fg); font-size: inherit; }
