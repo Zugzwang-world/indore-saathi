@@ -2,7 +2,10 @@
 // your own; your pin is raised and ringed and grows as the phone moves: the pin appears when the place is set or said,
 // a voice badge attaches when the voice note is heard, it becomes a photo pin with its thumbnail when the photo goes,
 // the count rises as others join (each joining report flies in), and a pin can carry its agents' tags (the dark lane:
-// Women safety, then Streetlights). One small callout by your pin holds the two measured times from numbers.json.
+// Women safety, then Streetlights).
+// B12 (REPORT, R27): every one of his pins is raised and ringed; pins that would overlap on screen fan apart, each with a
+// short stem to its true spot, so none hides another; when a new one lands the map eases to frame all of his. A pin
+// with `mergeInto` (SEES's neighbours) appears at its own spot, travels into that pin in about 900 ms, and goes.
 // MapLibre with the dusk style (lib/duskMap.ts); each pin's contents are React, portalled into its marker.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -12,8 +15,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import type { AgentId, Kind, PinStatus } from '../../../../shared/types'
 import { KIND_GLYPH, KIND_NAME, MAP_STYLE } from '../../../lib/look'
 import { addHaze, duskStyle } from '../../../lib/duskMap'
-import { agentLook } from '../../../lib/cards'
-import { AgentGlyph } from '../../cards'
+import { Tag } from '../../cards'
 
 setWorkerUrl(workerUrl)
 
@@ -73,6 +75,9 @@ export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7,
   const flown = useRef<string | null>(null)
   const selectRef = useRef(onSelect)
   selectRef.current = onSelect
+  const pinsRef = useRef(pins)
+  pinsRef.current = pins
+  const merging = useRef(new Set<string>())
 
   useEffect(() => {
     const map = new MlMap({
@@ -109,11 +114,88 @@ export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7,
         if (Math.abs(ll.lat - p.lat) > 1e-7 || Math.abs(ll.lng - p.lon) > 1e-7) e.marker.setLngLat([p.lon, p.lat])
       }
       const en = entries.current.get(p.id)!
-      en.el.style.zIndex = String(p.mine ? 3000 + (p.urgent ? 100 : 0) : p.simulated ? 10 : 1000)
+      en.el.style.zIndex = String(p.mine ? 3000 + (p.urgent ? 100 : 0) : p.mergeInto ? 2500 : p.simulated ? 10 : 1000)
+      if (p.mergeInto && !merging.current.has(p.id)) { merging.current.add(p.id); travel(en, p, p.mergeInto) }
     }
-    for (const [id, e] of entries.current) if (!seen.has(id)) { e.marker.remove(); entries.current.delete(id); added = true }
+    for (const [id, e] of entries.current) if (!seen.has(id)) { e.marker.remove(); entries.current.delete(id); merging.current.delete(id); added = true }
     if (added) force((n) => n + 1)
+    fan()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pins])
+
+  // A neighbour's small pin: it shows at its own spot, then travels into its pin (~900 ms) and goes.
+  const travel = (en: Entry, p: LivePin, into: string) => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const gone = () => en.el.classList.add('lm-gone')
+    if (reduce) { gone(); return }
+    setTimeout(() => {
+      const t = pinsRef.current.find((x) => x.id === into)
+      if (!t) { gone(); return }
+      const from = { lng: p.lon, lat: p.lat }
+      const to = { lng: t.lon, lat: t.lat }
+      const t0 = performance.now()
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / 900)
+        const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2
+        en.marker.setLngLat([from.lng + (to.lng - from.lng) * e, from.lat + (to.lat - from.lat) * e])
+        if (k < 1) requestAnimationFrame(step)
+        else gone()
+      }
+      requestAnimationFrame(step)
+    }, 380)
+  }
+
+  // R27: his pins that would overlap on screen fan apart above their spots, each with a short stem down to its true
+  // spot. Run on every move of the map (projected positions change with zoom and pitch).
+  const fanRaf = useRef(0)
+  const fan = () => {
+    const map = mapRef.current
+    if (!map || fanRaf.current) return
+    fanRaf.current = requestAnimationFrame(() => {
+      fanRaf.current = 0
+      const own = pinsRef.current.filter((p) => p.mine && !p.mergeInto && entries.current.has(p.id))
+      const pts = own.map((p) => ({ p, at: map.project([p.lon, p.lat]) }))
+      const groups: (typeof pts)[] = []
+      for (const q of pts) {
+        const g = groups.find((gg) => gg.some((o) => Math.hypot(o.at.x - q.at.x, o.at.y - q.at.y) < 84))
+        if (g) g.push(q)
+        else groups.push([q])
+      }
+      for (const g of groups) {
+        if (g.length === 1) { place(g[0].p.id, 0, 0); continue }
+        g.sort((a, b) => a.at.x - b.at.x || a.p.id.localeCompare(b.p.id))
+        const cx = g.reduce((s, o) => s + o.at.x, 0) / g.length
+        const cy = g.reduce((s, o) => s + o.at.y, 0) / g.length
+        const r = Math.max(64, 26 + 24 * g.length)
+        const spread = Math.min(150, 60 * (g.length - 1))
+        g.forEach((o, i) => {
+          const deg = -90 - spread / 2 + (g.length > 1 ? (spread * i) / (g.length - 1) : 0)
+          const rad = (deg * Math.PI) / 180
+          place(o.p.id, cx + r * Math.cos(rad) - o.at.x, cy + r * Math.sin(rad) - o.at.y)
+        })
+      }
+    })
+  }
+  const place = (id: string, dx: number, dy: number) => {
+    const e = entries.current.get(id)
+    if (!e) return
+    const o = e.marker.getOffset()
+    if (Math.abs(o.x - dx) < 0.5 && Math.abs(o.y - dy) < 0.5) return
+    e.marker.setOffset([dx, dy])
+    const len = Math.hypot(dx, dy)
+    e.el.classList.toggle('lm-fanned', len > 1)
+    e.el.style.setProperty('--fl', `${len}px`)
+    e.el.style.setProperty('--fa', `${Math.atan2(-dy, -dx)}rad`)
+  }
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    const on = () => fan()
+    map.on('move', on)
+    fan()
+    return () => { map.off('move', on) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready])
 
   // Fly to the focus pin the first time it is on the map.
   useEffect(() => {
@@ -125,6 +207,28 @@ export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7,
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     map.easeTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), zoom + 0.3), offset: [-30, 50], duration: reduce ? 0 : 1100, essential: true })
   }, [focusId, pins, ready, zoom])
+
+  // R27: when a new pin of his lands and he has more than one, the map eases to frame all of them.
+  const framed = useRef<Set<string>>(new Set())
+  const ownKey = pins.filter((p) => p.mine && !p.mergeInto && p.id !== 'ghost-spot').map((p) => p.id).join('|')
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready || !ownKey) return
+    const ids = ownKey.split('|')
+    const fresh = ids.some((id) => !framed.current.has(id))
+    ids.forEach((id) => framed.current.add(id))
+    if (!fresh || ids.length < 2) return
+    const own = pinsRef.current.filter((p) => ids.includes(p.id))
+    const lons = own.map((p) => p.lon)
+    const lats = own.map((p) => p.lat)
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const box = boxRef.current?.getBoundingClientRect()
+    const pad = Math.max(40, Math.min(110, (box?.width ?? 600) / 7))
+    map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], {
+      padding: { top: pad + 110, bottom: pad + 30, left: pad, right: pad }, maxZoom: Math.max(zoom + 0.6, 16.4),
+      pitch: map.getPitch(), bearing: map.getBearing(), duration: reduce ? 0 : 1300, essential: true,
+    })
+  }, [ownKey, ready, zoom])
 
   // B11 (R7): the locate button. Fly to the pin, close in, and pulse it, so it is plainly a real pin.
   const [pulse, setPulse] = useState<{ pinId: string; n: number } | null>(null)
@@ -170,12 +274,12 @@ function PinView({ pin: p, callout, pulse }: { pin: LivePin; callout?: ReactNode
   }, [p.count, p.mine])
 
   const glyph = (
-    <svg viewBox="0 0 16 16" width={p.mine ? 18 : 12} height={p.mine ? 18 : 12} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 16 16" width={p.mine ? (p.photo ? 18 : 26) : 12} height={p.mine ? (p.photo ? 18 : 26) : 12} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={KIND_GLYPH[p.kind]} />
     </svg>
   )
   const cls = [
-    'lm-pin', `k-${p.kind}`, p.mine ? 'mine' : 'bg', p.simulated ? 'sim' : 'live', p.photo ? 'photo' : '', p.voice ? 'voice' : '',
+    'lm-pin', `k-${p.kind}`, p.mine ? 'mine' : 'bg', p.mergeInto ? 'merging' : '', p.simulated ? 'sim' : 'live', p.photo ? 'photo' : '', p.voice ? 'voice' : '',
     p.status === 'closed' ? 'closed' : '', p.urgent ? 'urgent' : '', p.photoState ? `ph-${p.photoState}` : '',
   ].filter(Boolean).join(' ')
   const aria = `${KIND_NAME[p.kind]}: ${p.label}${p.count > 1 ? `, ${p.count} reports` : ''}${p.voice ? ', voice note attached' : ''}${p.photo ? ', with a photo' : ''}${p.simulated ? ', simulated' : ''}`
@@ -196,17 +300,14 @@ function PinView({ pin: p, callout, pulse }: { pin: LivePin; callout?: ReactNode
       {p.mine && p.photoState === 'yes' && <span className="lm-ok" aria-hidden="true">✓</span>}
       {p.tags && p.tags.length > 0 && (
         <span className="lm-tags" aria-hidden="true">
-          {p.tags.map((a, i) => (
-            <span key={a} className={i === 0 ? 'lm-tag first' : 'lm-tag'} style={{ ['--a' as string]: agentLook(a).color, ['--i' as string]: i }}>
-              <AgentGlyph id={a} size={11} />{agentLook(a).name}
-            </span>
-          ))}
+          {p.tags.map((a, i) => <Tag key={a} agent={a} size="sm" className={i === 0 ? 'lm-tag first' : 'lm-tag'} />)}
         </span>
       )}
       {joins.map((j, i) => <span key={j} className="lm-join" style={{ ['--i' as string]: i }} aria-hidden="true" />)}
       {p.simulated && !p.mine && <span className="lm-sim" aria-hidden="true" />}
       {callout && <span className="lm-callout">{callout}</span>}
       {p.mine && <span className="lm-stem" aria-hidden="true" />}
+      {p.mine && <span className="lm-fan" aria-hidden="true"><i /></span>}
     </div>
   )
 }

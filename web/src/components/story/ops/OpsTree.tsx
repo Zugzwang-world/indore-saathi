@@ -1,5 +1,7 @@
 // B9 OPS: chapter 5's family tree in motion. The chief at the top (Saathi feeding it your report, the model beside it),
-// the 8 department agents below, each agent's 3 simulated crews below them. It listens to the activity bus
+// the 8 department agents below, each agent's 3 simulated crews below them. B12 (R30): the official sits above the
+// chief, with one line to the chief and none to the agents; the citizen's side (the citizen, Saathi) and the
+// government's side (the official, the chief, its agents and crews, the model) are two marked areas. It listens to the activity bus
 // (lib/activity.ts): when a participant acts its bubble blinks, and a pulse carries the data along the tree to whoever
 // receives it, with a short caption. Agents with a live task keep a slow ring. Drawn in one SVG sized to its box: one
 // row of 8 on a desktop, two rows of 4 on a phone. Calm motion; with reduced motion only the bubbles change.
@@ -11,7 +13,7 @@ import { AGENT_BY_ID, CHIEF, FLOWS } from '../../../lib/ops'
 import './tree.css'
 
 type Kind = 'top' | 'chief' | 'agent' | 'crew'
-interface Node { id: string; x: number; y: number; r: number; kind: Kind; color: string; icon?: string; label: string[]; agent?: AgentId }
+interface Node { id: string; x: number; y: number; r: number; kind: Kind; color: string; icon?: string; label: string[]; agent?: AgentId; side?: boolean }
 type Pt = [number, number]
 interface Edge { a: string; b: string; pts: Pt[]; crew?: boolean }
 
@@ -23,6 +25,7 @@ const GLYPH = {
   citizen: 'M8 7.2a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8ZM3.4 13.8c0-2.6 2-4.6 4.6-4.6s4.6 2 4.6 4.6',
   saathi: 'M2.6 3.6h10.8v7H8.2l-3 2.6v-2.6H2.6z',
   model: 'M2.4 13.4h11.2M3.8 10.8l3-3.4 2.4 1.9 3.6-4.6',
+  official: 'M8 6.6a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4ZM3.4 13.8c0-2.5 2.1-4.4 4.6-4.4s4.6 1.9 4.6 4.4M8 9.4l-0.9 2.1L8 13l0.9-1.5z',
 }
 const LIVE: Task['status'][] = ['dispatched', 'acknowledged', 'done']
 const ACK_CLOSES = new Set(FLOWS.filter((f) => f.close === 'ack').map((f) => f.close_note_en))
@@ -32,10 +35,13 @@ function layout(W: number) {
   const nodes = new Map<string, Node>()
   const edges: Edge[] = []
   const add = (n: Node) => nodes.set(n.id, n)
-  const topY = 32
+  // B12 (R30): the official's row above the chief's.
+  const offY = 34
+  const topY = 108
   // B11 CITY (R12): a wider tree (chapter 5 gives it more of the screen) draws larger bubbles.
   const big = W >= 540
   const rt = big ? 17 : cols === 8 ? 15 : 14
+  add({ id: 'official', x: W * 0.5, y: offY, r: rt + 2, kind: 'top', color: 'var(--off)', icon: GLYPH.official, label: ['Official'], side: true })
   add({ id: 'citizen', x: Math.max(rt + 4, W * 0.08), y: topY, r: rt, kind: 'top', color: 'var(--fg)', icon: GLYPH.citizen, label: ['Citizen'] })
   add({ id: 'saathi', x: W * 0.29, y: topY, r: rt, kind: 'top', color: 'var(--accent2)', icon: GLYPH.saathi, label: ['Saathi'] })
   add({ id: 'chief', x: W * 0.5, y: topY, r: big ? 26 : cols === 8 ? 22 : 21, kind: 'chief', color: CHIEF.color, icon: CHIEF.icon, label: ['Chief'] })
@@ -49,16 +55,19 @@ function layout(W: number) {
   line('citizen', 'saathi')
   line('saathi', 'chief')
   line('model', 'chief')
+  const o = nodes.get('official')!
+  edges.push({ a: 'official', b: 'chief', pts: [[o.x, o.y + o.r], [c.x, c.y - c.r]] })
 
   const ra = big ? 21 : cols === 8 ? 17 : 19
   const cr = big ? 6 : cols === 8 ? 5 : 5.5
   const dx = big ? 15 : cols === 8 ? 12.5 : 15
   const rowH = 142
+  const bus0 = topY + 58
   AGENT_IDS.forEach((id, i) => {
     const a = AGENT_BY_ID.get(id)
     const row = Math.floor(i / cols)
     const col = i % cols
-    const busY = 98 + row * rowH
+    const busY = bus0 + row * rowH
     const x = (W / cols) * (col + 0.5)
     const y = busY + 36
     add({ id, x, y, r: ra, kind: 'agent', color: a?.color ?? 'var(--muted)', icon: a?.icon, label: SHORT[id], agent: id })
@@ -72,8 +81,19 @@ function layout(W: number) {
     }
   })
   const rows = Math.ceil(AGENT_IDS.length / cols)
-  const H = 98 + (rows - 1) * rowH + 36 + ra + 28 + cr + 44
-  return { nodes, edges, H, cols }
+  const H = bus0 + (rows - 1) * rowH + 36 + ra + 28 + cr + 44
+  // The two sides: the citizen's (top left, round the citizen and Saathi) and the government's (the rest).
+  const sv = nodes.get('saathi')!
+  const zx = sv.x + rt + 16
+  const zy0 = topY - rt - 30
+  const zy1 = topY + rt + 26
+  const zones = {
+    cit: `M6,${zy0} H${zx} V${zy1} H6 Z`,
+    gov: `M${zx + 8},4 H${W - 4} V${H - 4} H4 V${zy1 + 8} H${zx + 8} Z`,
+    citLabel: { x: 14, y: zy0 + 17 },
+    govLabel: { x: W - 12, y: 22 },
+  }
+  return { nodes, edges, H, cols, zones }
 }
 
 /** The tree path between two nodes (through the chief, the agent): a polyline. */
@@ -116,7 +136,7 @@ export default function OpsTree({ ops, steps }: { ops: OpsStateResponse | null; 
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const { nodes, edges, H } = useMemo(() => layout(W), [W])
+  const { nodes, edges, H, zones } = useMemo(() => layout(W), [W])
   const geo = useRef({ nodes, edges })
   geo.current = { nodes, edges }
 
@@ -187,6 +207,12 @@ export default function OpsTree({ ops, steps }: { ops: OpsStateResponse | null; 
     let n = 0
     const off = onActivity((a: ActivityDetail) => {
       const g = geo.current
+      // R30: an approval comes from the official, down the one line to the chief.
+      if (a.verb === 'approve' && g.nodes.has('official')) {
+        blink('official')
+        const pts = pathBetween(g.edges, 'official', 'chief')
+        if (pts) travel(pts, colorOf('official'), () => blink('chief'))
+      }
       if (!g.nodes.has(a.actor)) return
       blink(a.actor)
       setCaption({ label: a.label, color: colorOf(a.actor), n: ++n })
@@ -209,9 +235,15 @@ export default function OpsTree({ ops, steps }: { ops: OpsStateResponse | null; 
   const all = [...nodes.values()]
 
   return (
-    <figure className={`ot${W >= 540 ? " big" : ""}`} aria-label="City Ops as a family tree: the chief, the 8 department agents and their 3 simulated crews each">
+    <figure className={`ot${W >= 540 ? " big" : ""}`} aria-label="The city's AI team as a family tree. For citizens: the citizen and Saathi. For the government: the official, who talks only to the chief; the chief, the 8 department agents and their 3 simulated crews each">
       <div className="ot-box" ref={box}>
         <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-hidden="true">
+          <g className="ot-zones">
+            <path d={zones.gov} className="ot-zone gov" />
+            <path d={zones.cit} className="ot-zone cit" />
+            <text x={zones.citLabel.x} y={zones.citLabel.y} className="ot-zone-label cit">For citizens</text>
+            <text x={zones.govLabel.x} y={zones.govLabel.y} className="ot-zone-label gov">For the government</text>
+          </g>
           <g className="ot-edges">
             {edges.map((e) => (
               <polyline key={`${e.a}-${e.b}`} points={e.pts.map((p) => p.join(',')).join(' ')} className={e.crew ? 'crew' : undefined} />
@@ -224,9 +256,11 @@ export default function OpsTree({ ops, steps }: { ops: OpsStateResponse | null; 
                 {n.kind === 'agent' && <circle className="ot-ring" cx={n.x} cy={n.y} r={n.r + 5} />}
                 <circle className="ot-bg" cx={n.x} cy={n.y} r={n.r} />
                 {glyph(n)}
-                {n.label.map((l, i) => (
-                  <text key={l} x={n.x} y={n.kind === 'agent' ? n.y + n.r + 50 + i * 12 : n.y + n.r + 14 + i * 12} className="ot-label">{l}</text>
-                ))}
+                {n.label.map((l, i) => (n.side ? (
+                  <text key={l} x={n.x + n.r + 9} y={n.y + 5 + i * 14} className="ot-label side">{l}</text>
+                ) : (
+                  <text key={l} x={n.x} y={n.kind === 'agent' ? n.y + n.r + 50 + i * 13 : n.y + n.r + 15 + i * 13} className="ot-label">{l}</text>
+                )))}
               </g>
             ))}
             {all.filter((n) => n.kind === 'crew').map((n) => (
@@ -242,7 +276,7 @@ export default function OpsTree({ ops, steps }: { ops: OpsStateResponse | null; 
       {steps}
       <figcaption className="ot-cap">
         <span key={caption?.n ?? 0} className="ot-cap-line" aria-live="polite" style={{ '--c': caption?.color ?? 'var(--muted)' } as CSSProperties}>
-          <i aria-hidden="true" />{caption?.label ?? 'Run a flow: watch who acts, and where the data goes.'}
+          <i aria-hidden="true" /><span className="ot-cap-text" title={caption?.label}>{caption?.label ?? 'Run a case: watch who acts, and where the data goes.'}</span>
         </span>
         <span className="honest-tag">Crews simulated</span>
       </figcaption>

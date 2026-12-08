@@ -48,13 +48,13 @@ export default function CrewPage() {
         <h1>The crew’s phone</h1>
         <p className="ca-hi" lang="hi">{agentName(team, 'hi')} क्रू</p>
         <p>
-          {agentName(team)}’s field crew talks to its department agent here. A task from City Ops arrives with its place and a
+          {agentName(team)}’s field crew talks to its department agent here. A task from the chief arrives with its place and a
           map pin. The crew replies by voice or text, and sends Done with a photo.
         </p>
         <p>An AI checks the photo before the pin closes. If it passes, the citizens who reported it are told it is fixed, with that photo.</p>
         <p className="crew-sim">Crew names are simulated.</p>
         <nav className="aside-links" aria-label="Other pages">
-          <Link className="link" href={withRoom('/ops', room)}>Open City Ops</Link>
+          <Link className="link" href={withRoom('/ops', room)}>Open the chief’s chat</Link>
           <Link className="link" href={withRoom('/official', room)}>The officials’ dashboard</Link>
         </nav>
       </aside>
