@@ -607,7 +607,7 @@ export default function StoryPage() {
       await waitFor(() => has() || ended || !alive(id), 60_000, 250)
       if (!alive(id)) return false
       if (!has()) continue
-      await beat(id, bid)
+      await beat(id, [bid, BEAT_FALLBACK[bid], { agents: 'Sanitation' }])
     }
     const run = await going
     if (!alive(id)) return false
@@ -691,7 +691,7 @@ export default function StoryPage() {
           if (seen.has(t)) continue
           seen.add(t)
           const b = C5_BEATS.find(([k]) => k === t)
-          if (b) handBeat(`c5:${gen}:${n}:${t}`, b[1])
+          if (b) handBeat(`c5:${gen}:${n}:${t}`, { id: b[1], vars: { agents: 'Sanitation' } })
         }
       }, 300)
     })
