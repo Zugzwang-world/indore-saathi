@@ -30,6 +30,15 @@ Built from docs/briefs/B12-stage-round-1.md (section "STAGE: the frame every cha
 - **The look.** Chapter titles are 56 px at 1440 (clamp 36 to 64), lines 22 px, the side 18 px. Chapter 3's and 5's own CSS (REPORT, CITY) still set their titles smaller.
 - **The phone's chapter 5 button** reads "Open the chief's chat".
 
+## The lead's fix list (14:16)
+
+- **Stage sizes.** In story.css, over citizen.css and city.css (higher specificity, so the chapters' own files are untouched): titles `clamp(36px, 3.9vw, 64px)` (56 px at 1440), lines `clamp(18px, 1.53vw, 25px)` (22 px), the side 18 px, the chapters' own buttons 18 px. Phones keep 32 px titles and 17 px lines.
+- **Chapter 5 fits 1440x900** (measured: the section is 900 high, the copy ends at 872): the copy's spacing is tightened, no words cut. At 1280x720 the copy column (title, line, tree, steps) is about 980 px and does not fit; it did not before either. CITY can fold the steps or shrink the tree under `max-height: 760px`.
+- **Chapter 3** gets a wider copy column (`minmax(340px, 0.78fr)`) for the larger title; its steps (REPORT) still run below the fold at 1440x900.
+- **"Understood: garbage"** is gone: the understood card names the categories the kind and signals route to (`routeOf`, the server's rows), and the beats read the report's params first, else its routed agents. Cards saved before this change keep their old title until the room is started over.
+- **"Sent to Sanitation" after a roads report** was an older build: a typed pothole report on fixtures now captions "Understood: Roads", "Placed where you said: Rajwada", "Sent to Roads, the team that can fix it", and skips the photo beat.
+- **Do it all for me** ends on the closing by scrolling to it, with no caption over its own words (the old `c6-close` beat duplicated them).
+
 ## For the lead
 
 - TogetherPanel, citizen/together.ts and the Watch notes are no longer imported by StoryPage (StepTrail still is, for chapter 3). `lib/story.ts` keeps the Watch helpers for old saved progress; they can go with TogetherPanel at the freeze.

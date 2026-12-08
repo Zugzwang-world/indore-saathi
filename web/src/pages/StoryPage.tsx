@@ -665,8 +665,11 @@ export default function StoryPage() {
       through = n
       await sleep(1600)
     }
-    // B11 (R6): the loop ends on the closing line, at the end of chapter 6.
-    if (through === 6) await beat(id, 'c6-close')
+    // The loop ends on the closing, at the end of chapter 6: its own words are on screen, so no caption over them.
+    if (through === 6 && alive(id)) {
+      const fin = document.querySelector('[data-beat="c6-close"]')
+      fin?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+    }
     if (alive(id)) { setRunning(null); setAuto(false) }
   }
   const stop = () => { runId.current++; watching.current = false; clearSpot(); setRunning(null); setAuto(false); void framesLib().then((m) => m.stopFrames()).catch(() => undefined) }
