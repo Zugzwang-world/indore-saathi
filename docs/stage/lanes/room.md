@@ -23,6 +23,8 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`), section "ROOM", calls
 
 The server module bundled with vite and run against the shared store in room `bench-b12room` (cleared before and after): a person's garbage pin took 12 joins (count 1 to 13, reporters 1 to 13, verified from the first join), the 13th answered `capped: true`, the Sanitation card's once-key `ops:verified:<pin>` was written, 13 report rows; a traffic pin (crowd + congestion) took a traffic line; a seeded pin 409, room `city` 403, a missing pin 404. `npm run build` and `npx tsc --noEmit -p api` pass.
 
+The fixture path, in a headless browser on local vite with `?mock=1` (room `t-fixtst`): the bare reset leaves 0 pins; a fixture turn pins the bins at Rajwada; 13 calls to `joinNeighbour` give counts 2 to 13 (`source: 'fixture'`, verified), the 13th stays at 13; the sandbox map's poll then shows the same pin at count 13 with 13 reporters. The free smoke passes on the local production build (`vite preview`, fixtures): all lines.
+
 ## The live checks for the lead (on the `stage` deployment after ROOM is merged)
 
 Run from the main checkout (the linked folder). `D` is the stage build's fixed URL. Step 2 is one live turn (one Sonnet understand and reply, about 0.01 to 0.02 USD, no voice); everything else is code.
@@ -75,6 +77,10 @@ vercel curl "/api/map?room=$R" --deployment $D | jq -c '[.pins[] | select(.categ
 ## The DECISIONS entry (for the lead to paste; this lane does not edit docs/thinking-partner/)
 
 | 247 | 8 Dec 2026 | **B12's one exception to the finals freeze (DECISIONS 242): `POST /api/story/join`.** One simulated neighbour's report joins the presenter's own open pin through the merge code (as a flow's report is stored: `joinPin`, `addReporter`, `casModify`), with no AI call and no spend: only in `t-*`, `demo` and `bench-*` rooms, only on a pin a person made, at most 12 joins a pin. Each report is marked simulated, from its own simulated reporter, with words from `web/content/story/neighbours.json` (nine lines for each category in Hindi, Hinglish and English). A garbage pin the join verifies gets its Sanitation card, as on a live turn. The neighbours raise the pin's count, which chapter 4 and the chief's brief show; the forecast's live inputs skip them, as they skip every simulated report. The story's room now resets bare (`seed=none`, the fixture's reset too; `BARE_ROOM` in `web/src/lib/tour.ts` turns the seed back on). New files only: `web/api/story/join.ts`, `web/server/story/join.ts`, the route's types in the B12 block of `web/shared/types.ts`, its section in `contract/README.md`. | Brief B12 (C2, C3); the ROOM lane |
+
+## The lead's fix (14:16): the fixture turn routes as live
+
+`mockTurn` in `web/src/lib/tour.ts` (4f069ad) now finds the keyword signals with agents.json's `signal_words` (the rules of `server/ops/route.ts`), routes with `routeOf` (`web/src/lib/cards.ts`), and sends a `route` step and a `params` card as a live turn does; the pin carries its `category`. In a headless browser on `?mock=1`, `cases.json`'s three lines: the bins to Sanitation at Rajwada food stalls; the dark lane to Women safety then Streetlights (women_safety, dark_spot); the traffic line to Traffic (kind road, category traffic, congestion) at Rajwada. A turn naming no place takes its place hint (`placeId`), else Rajwada, never BCC; a fixture voice note's transcript is the story's bins line; the bins pin's summary names its own place.
 
 ## Calls this lane made
 

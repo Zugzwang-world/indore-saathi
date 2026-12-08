@@ -121,7 +121,7 @@
 @media (min-width: 768px) {
   .s-ch.s-ch-5 { padding-top: 28px; padding-bottom: 24px; }
   .s-ch-5 .s-copy { top: 24px; }
-  .s-ch-5 .s-graphic { margin-top: 18px; }
+  .s-ch-5 .s-graphic { margin-top: 10px; }
   .s-ch-5 .s-ops .phone { width: 100%; max-width: 424px; height: min(800px, calc(100svh - 150px)); min-height: 540px; }
 }
 .s-city.cp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -249,3 +249,20 @@
 .fst-items li.done { background: none; box-shadow: none; }
 .fst-items .fs-tick { width: 17px; height: 17px; }
 @media (max-width: 767px) { .fst-items { grid-template-columns: minmax(0, 1fr); } }
+.s-ch-5 .ot { gap: 8px; }
+/* A smaller laptop (1280 wide): a narrower phone and column, so the tree keeps its one row of eight. */
+@media (min-width: 1181px) and (max-width: 1400px) {
+  .s-ch-5 .s-grid { grid-template-columns: minmax(330px, 1fr) minmax(0, 566px); }
+  .cp-col .cp-stage { grid-template-columns: minmax(0, 344px) minmax(200px, 1fr); gap: 14px; }
+  .cg-flows.col .cg-words span { font-size: 14px; }
+}
+/* B12 (rule 5): the steps as a row of ticks; only the current step's words show, at stage size. */
+.fst .fst-head b { font-size: 20px; }
+.fst .fst-head > .tag { font-size: 15px; }
+.fst .fst-head .fs-running { font-size: 15px; }
+.fst ol.fst-items { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; }
+.fst ol.fst-items li { padding: 0; min-height: 28px; background: none; box-shadow: none; gap: 8px; font: 800 18px/1.25 var(--font-text); color: var(--fg); }
+.fst ol.fst-items li .fs-tick { width: 22px; height: 22px; }
+.fst ol.fst-items li:not(.cur) .fst-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fst ol.fst-items li.cur { padding: 2px 12px 2px 3px; border-radius: 999px; background: color-mix(in srgb, var(--off) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--off) 55%, transparent); }
+.fst ol.fst-items li.cur.done { background: color-mix(in srgb, var(--ok) 10%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ok) 50%, transparent); }

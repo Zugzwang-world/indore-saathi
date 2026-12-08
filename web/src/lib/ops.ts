@@ -2,7 +2,7 @@
 // lead. Like lib/api.ts, every call falls back to a small local simulation of the fixtures when the route is missing
 // (plain `vite`, or a preview without the API lanes yet) or the page carries ?mock=1, so the UI lanes can build first.
 import type {
-  ActivityDetail, ActivityVerb, ActorId, AgentConfig, AgentId, AgentsFile, CrewTurnResponse, FlowId, Lang, OpsActRequest,
+  ActivityDetail, ActivityVerb, ActorId, AgentConfig, AgentId, AgentsFile, CrewTurnResponse, FlowId, Kind, Lang, OpsActRequest,
   OpsActResponse, OpsEvent, OpsMessage, OpsStateResponse, Proposal, Task, TraceStep,
 } from '../../shared/types'
 import { OPS_FILLER_ID } from '../../shared/types'
@@ -32,7 +32,50 @@ const live: Record<string, boolean> = {}
 let sim: OpsStateResponse | null = null
 /** Fixture mode only: forget the simulated City Ops (the tour's Start over calls it). */
 export function resetOpsSim() { sim = null }
-const simState = (room: string): OpsStateResponse => (sim ??= structuredClone({ ...fixtureOpsState, room }))
+const simState = (room: string): OpsStateResponse => (sim ??= story && story.room === room
+  ? { room, group: [], chats: {}, tasks: [], proposals: [], auto_crew: false, opened: false, updated_at: new Date().toISOString() }
+  : structuredClone({ ...fixtureOpsState, room }))
+
+// ---- B12 CITY: the story's chapter 5 on sample data: a bare room (C2) whose brief and cards are his own cases ----
+
+/** One of the presenter's own reports, as the chief's sample brief and its agents' cards need it. */
+export interface StoryCase { pin_id: string; agent: AgentId; with?: AgentId[]; kind: Kind; place_name: string; summary: string; count: number; lat: number; lon: number }
+let story: { room: string; cases: () => StoryCase[] } | null = null
+/** The story page (CityPanel) only: on sample data its room starts bare, like the live story room, and the chief's
+ *  brief (posted when he arrives at chapter 5) is about his own cases, read at that moment. /ops never calls it. */
+export function setStorySim(room: string, cases: () => StoryCase[]) {
+  if (story?.room !== room) sim = null
+  story = { room, cases }
+}
+/** The agents that propose by themselves on a live turn (the Sanitation card for a verified garbage pin, Women
+ *  safety's urgent patrol): on sample data their cards wait the same way. */
+const AUTO_PROPOSERS: AgentId[] = ['sanitation', 'women_safety']
+function storyOpen(s: OpsStateResponse): OpsMessage[] {
+  const cases = story?.cases() ?? []
+  const T = AGENTS_FILE.chief.templates as unknown as Record<string, { en: string; hi: string }>
+  const fill = (k: string, l: 'en' | 'hi', v: Record<string, string | number>) => Object.entries(v).reduce((t, [a, b]) => t.replaceAll(`{${a}}`, String(b)), T[k]?.[l] ?? '')
+  const brief = (l: 'en' | 'hi') => (cases.length
+    ? [fill('brief_head', l, { n: cases.length }), ...cases.map((c, i) => fill('brief_item', l, { i: i + 1, summary: c.summary, place: c.place_name, count: c.count }))].join('\n')
+    : fill('brief_none', l, {}))
+  const out: OpsMessage[] = [simMsg({ channel: 'group', from: 'chief', type: 'text', part: 'brief', text: brief('en'), text_hi: brief('hi') })]
+  for (const c of cases) {
+    if (!AUTO_PROPOSERS.includes(c.agent) || s.tasks.some((t) => t.pin_id === c.pin_id && t.agent === c.agent)) continue
+    const a = AGENT_BY_ID.get(c.agent)
+    const n = c.agent === 'sanitation' ? 3 : 1
+    const now = new Date().toISOString()
+    const pid = simId('p')
+    const t: Task = {
+      id: simId('t'), room: s.room, pin_id: c.pin_id, agent: c.agent, ...(c.with?.length ? { with: c.with } : {}), kind: c.kind, place_name: c.place_name,
+      lat: c.lat, lon: c.lon, what_en: `${n} ${a?.unit_en ?? 'crew'} to ${c.place_name}`, crew_size: n, unit_en: a?.unit_en ?? 'crew', source: 'auto',
+      proposal_id: pid, urgent: c.agent === 'women_safety', order: 1, status: 'proposed', notes: [], created_at: now,
+    }
+    s.tasks.push(t)
+    s.proposals.push({ id: pid, room: s.room, source: 'auto', title_en: `${a?.name_en ?? c.agent}: ${t.what_en}`, task_ids: [t.id], status: 'proposed', urgent: t.urgent, created_at: now })
+    out.push(simMsg({ channel: 'group', from: c.agent, type: 'proposal', proposal_id: pid, task_id: t.id, pin_id: c.pin_id, text: `${a?.name_en}: proposed ${t.what_en}.` }))
+  }
+  s.opened = true
+  return out
+}
 let seq = 0
 const simId = (p: string) => `${p}_sim${(seq++).toString(36).padStart(5, '0')}`
 const simMsg = (m: Omit<OpsMessage, 'id' | 'at'>): OpsMessage => ({ id: simId('m'), at: new Date().toISOString(), ...m })
@@ -142,6 +185,11 @@ async function streamOps(route: string, init: RequestInit, onEvent: (e: OpsEvent
 export function openOps(room: string, lang: Lang, voice: boolean, onEvent: (e: OpsEvent, source: Source) => void): Promise<Source> {
   return streamOps('/api/ops/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room, lang, voice }) }, onEvent, () => {
     const s = simState(room)
+    if (story?.room === room) {
+      const fresh = s.opened ? [] : storyOpen(s)
+      for (const m of fresh) simPost(s, m)
+      return [...fresh.map((message) => ({ type: 'message' as const, message })), { type: 'tasks' as const, tasks: s.tasks, proposals: s.proposals }, { type: 'done' as const, trace: [], total_ms: 0 }]
+    }
     return [...s.group.map((message) => ({ type: 'message' as const, message })), { type: 'done' as const, trace: [], total_ms: 0 }]
   })
 }
