@@ -52,20 +52,25 @@ function Lines() {
     return pts.map((q, i) => `${i ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' ')
   }
   const mv = curve.map((p) => p.model.hit_rate_top)
+  // The rules' end labels, spread so none overlaps another.
+  const ends = BASELINES.map((b) => ({ b, y: py(last.baselines[b].hit_rate_top) })).sort((a, z) => a.y - z.y)
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 26) ends[i].y = ends[i - 1].y + 26
+  const labelY = Object.fromEntries(ends.map((e) => [e.b, e.y])) as Record<string, number>
   const ticks = Array.from({ length: Math.round(hi * 10) + 1 }, (_, i) => i / 10).filter((_, i, a) => i % (a.length > 6 ? 2 : 1) === 0)
   return (
     <div className="lf4" ref={box}>
-      <p className="lf4-day"><span>Day</span><b>{model > 0 ? dayNow : 1}</b><small>of history</small></p>
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`Share of each day's top ${last.model.top_k} predicted spots that had a report, by days of history. The model: ${curve.map((p) => `day ${p.checkpoint} ${pct0(p.model.hit_rate_top)}`).join(', ')}. Best simple rule at day ${last.checkpoint}: ${pct0(Math.max(...BASELINES.map((b) => last.baselines[b].hit_rate_top)))}.`}>
         {ticks.map((t) => <g key={t}><line className="lf4-grid" x1={P.l} x2={W - P.r} y1={py(t)} y2={py(t)} /><text className="lf4-tick" x={P.l - 12} y={py(t) + 6} textAnchor="end">{pct0(t)}</text></g>)}
         {days.map((d) => <text key={d} className="lf4-tick" x={px(d)} y={H - P.b + 30} textAnchor="middle">{d}</text>)}
+        <text className="lf4-dayn" x={W - P.r - 8} y={py(0) - 52} textAnchor="end">{model > 0 ? dayNow : 1}</text>
+        <text className="lf4-dayl" x={W - P.r - 8} y={py(0) - 18} textAnchor="end">days of history</text>
         <text className="lf4-axis" x={(P.l + W - P.r) / 2} y={H - 6} textAnchor="middle">days of history</text>
         {BASELINES.map((b, i) => {
           const vals = curve.map((p) => p.baselines[b].hit_rate_top)
           return (
             <g key={b} className="lf4-base" style={{ stroke: GREYS[i] }}>
               <path d={upto(vals, greys)} />
-              {greys >= 1 && <text x={W - P.r + 14} y={py(vals[vals.length - 1]) + 6 + (i - 1) * 4} style={{ fill: GREYS[i] }}>{BASELINE_NAME[b]}</text>}
+              {greys >= 1 && <text x={W - P.r + 14} y={labelY[b] + 7} style={{ fill: GREYS[i] }}>{BASELINE_NAME[b]}</text>}
             </g>
           )
         })}

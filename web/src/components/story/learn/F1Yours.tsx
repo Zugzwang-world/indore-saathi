@@ -38,11 +38,10 @@ function Dial({ g }: { g: Gauge }) {
         <path className="lf1-before" d={ARC} pathLength={100} strokeDasharray={`${g.before * 100} 100`} />
         <path className="lf1-fill" d={ARC} pathLength={100} strokeDasharray={`${v * 100} 100`} />
         <path className="lf1-mark" d={tick(g.before, R - 34, R + 34)} />
-        <text className="lf1-was" x={Math.cos(ang(g.before)) * (R + 46)} y={-Math.sin(ang(g.before)) * (R + 46)} textAnchor={g.before > 0.5 ? 'start' : 'end'}>before {Math.round(g.before * 100)}%</text>
       </svg>
       <figcaption>
         <b className="lf1-big"><CountUp from={g.before * 100} to={g.after * 100} ms={1800} delay={350} fmt={(n) => `${Math.round(n)}%`} /></b>
-        <span>chance of a report tonight</span>
+        <span>chance of a report tonight{g.after !== g.before ? `, from ${Math.round(g.before * 100)}%` : ''}</span>
       </figcaption>
     </figure>
   )
@@ -67,7 +66,7 @@ function Act({ room, d, onApproved }: { room: string; d: Decision; onApproved: (
   }
   return (
     <div className="lf1-act">
-      <p><b>The decision:</b> {d.what_en}, {d.place_name}, from {d.from_time}.</p>
+      <p><b>The decision:</b> {d.what_en.replace(/\.$/, '')}, {d.by ? 'before' : 'from'} {d.from_time}.</p>
       {st === 'done' ? <p className="lf1-ok"><G name="check" size={20} />Approved. Crews are on it.</p>
         : <button type="button" className="btn" onClick={() => void go()} disabled={st === 'busy'}>{st === 'busy' ? 'Approving' : st === 'error' ? 'Try again' : 'Approve'}</button>}
     </div>

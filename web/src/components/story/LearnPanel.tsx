@@ -9,7 +9,6 @@ import type { Source } from '../../lib/api'
 import type { OwnReport } from '../../lib/story'
 import { FIXTURE, SIM_LABEL } from '../model/files'
 import { useStageKeys } from './stage'
-import { ClosingPlate } from './learn/Closing'
 import { CurvePlate } from './learn/Curve'
 import { DayVsPlate } from './learn/DayVs'
 import { YoursFrame } from './learn/F1Yours'
@@ -20,7 +19,7 @@ import { Frame, framesNext, framesPrev, stopFrames } from './learn/Frame'
 import { LoopPlate } from './learn/Loop'
 import { ReplayPlate } from './learn/Replay'
 import { ScorecardsPlate } from './learn/Scorecards'
-import { StackPlate } from './learn/Stack'
+import { BuiltFrame, ClosingFrame } from './learn/tech'
 import './learn/learn.css'
 
 export default function LearnPanel(props: {
@@ -60,8 +59,8 @@ export default function LearnPanel(props: {
       <Frame id="agents" title="Eight agents, eight models" sim><ScorecardsPlate bare /></Frame>
       <Frame id="race" title="Crews go out first" sim><ReplayPlate bare /></Frame>
       <Frame id="question" title="The same question, day 1 and 90" sim><DayVsPlate bare /></Frame>
-      <StackPlate />
-      <ClosingPlate room={room} />
+      <BuiltFrame />
+      <ClosingFrame room={room} />
       <details className="ln-hood lf-hood">
         <summary>Under the hood</summary>
         <div className="ln-hood-body">

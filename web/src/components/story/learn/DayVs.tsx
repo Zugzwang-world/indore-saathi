@@ -6,7 +6,7 @@ import { Plate } from './Plate'
 
 const writer = (d: WrittenDecision) => (d.model === 'template' ? 'a template from the model’s numbers' : d.model.startsWith('claude-opus-5-5') ? `Opus 5.5, effort ${d.effort}` : d.model)
 
-function Answer({ d, tone }: { d: WrittenDecision; tone: 'dim' | 'bright' }) {
+function Answer({ d, tone, bare = false }: { d: WrittenDecision; tone: 'dim' | 'bright'; bare?: boolean }) {
   const p = pointAt(EVAL.curve, d.checkpoint)
   const r = EVAL.replay.find((x) => x.checkpoint === d.checkpoint)
   return (
@@ -21,7 +21,7 @@ function Answer({ d, tone }: { d: WrittenDecision; tone: 'dim' | 'bright' }) {
         )}
       </header>
       <p className="ln-ans-text">{d.text_en}</p>
-      <footer>Written by {writer(d)}; {d.check.ok ? `${d.check.numbers_found.length} ${d.check.numbers_found.length === 1 ? 'number' : 'numbers'}, each checked against the model` : 'number check failed'}</footer>
+      {!bare && <footer>Written by {writer(d)}; {d.check.ok ? `${d.check.numbers_found.length} ${d.check.numbers_found.length === 1 ? 'number' : 'numbers'}, each checked against the model` : 'number check failed'}</footer>}
     </article>
   )
 }
@@ -33,9 +33,9 @@ export function DayVsPlate({ bare = false }: { bare?: boolean } = {}) {
     <Plate id="dayvs" beat="c6-question" title="Same question, day 1 and day 90" bare={bare}>
       <p className="ln-q">“{c.question}”</p>
       <div className="ln-answers">
-        <Answer d={c.day1} tone="dim" />
+        <Answer d={c.day1} tone="dim" bare={bare} />
         <span className="ln-vs" aria-hidden="true" />
-        <Answer d={c.day90} tone="bright" />
+        <Answer d={c.day90} tone="bright" bare={bare} />
       </div>
     </Plate>
   )
