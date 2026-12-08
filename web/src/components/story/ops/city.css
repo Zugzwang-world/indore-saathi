@@ -266,3 +266,17 @@
 .fst ol.fst-items li:not(.cur) .fst-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .fst ol.fst-items li.cur { padding: 2px 12px 2px 3px; border-radius: 999px; background: color-mix(in srgb, var(--off) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--off) 55%, transparent); }
 .fst ol.fst-items li.cur.done { background: color-mix(in srgb, var(--ok) 10%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ok) 50%, transparent); }
+
+/* C12: the phone's frame follows its column (story.css gives .s-ops a fixed 384 px track). */
+.cp-col .s-ops { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+/* C12: a 720-tall laptop (1280x720). The steps fold to the category and the current step, on one row, and the tree
+   sits closer under the copy, so chapter 5 still fits one screen. */
+@media (min-width: 768px) and (max-height: 780px) {
+  .s-ch.s-ch-5 { padding-top: 20px; padding-bottom: 12px; }
+  .s-ch-5 .s-graphic { margin-top: 4px; }
+  .s-ch-5 .ot { gap: 6px; }
+  .s-ch-5 .fst { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 7px 10px; }
+  .s-ch-5 .fst .fst-head b { display: none; }
+  .s-ch-5 .fst ol.fst-items li:not(.cur) { display: none; }
+  .s-ch-5 .s-ops .phone { min-height: 0; }
+}
