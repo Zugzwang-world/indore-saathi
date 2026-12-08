@@ -38,3 +38,4 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`). Lead: Opus 5.5 xhigh,
 - 14:05 STAGE's floor 9f19285 merged: R20, R21, R26, R28, appendix A's words, `mine` to chapters 3 to 6, chapters 4 and 5 unlocked, SeesPanel wired, the presenter menu on the mark, the stage keys, `cases.json`.
 - 14:06 REPORT's floor b02b933 merged: R27 (raised pins, fanned with stems, two amber tags, the map frames his pins), `mergeInto`, C7 off the map. StoryPage already passes `mine` to ReportPanel.
 - Call (lanes): `vite` dev in a lane worktree 403s three's draco files because `web/node_modules` is a symlink (Vite's fs.allow); lanes smoke on `vite preview` of their build instead.
+- 14:08 LAND's floor 7a08590 merged (R24, R25). Floors merge as they land; the brief's merge order holds at the freeze.
