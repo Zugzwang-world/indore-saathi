@@ -21,7 +21,7 @@ import {
   ourTask, reconcileWatch, reportVars, saveStory, sleep, STORY_LINES, taskAt, upsertMine, waitFor, watchDone, type OwnReport, type StoryState,
 } from '../lib/story'
 import casesRaw from '../../content/story/cases.json'
-import { setStageChapter, useStageRoot } from '../components/story/stage'
+import { setStageChapter, useStageKeys, useStageRoot } from '../components/story/stage'
 import { openTab, resetSees, runJoin, showHook, useSees } from '../components/story/sees/store'
 import { Rail } from '../components/story/Rail'
 import type { PathLive } from '../components/story/graphics'
@@ -174,6 +174,10 @@ export default function StoryPage() {
     setTimeout(() => { if (el && Math.abs(el.getBoundingClientRect().top) > 24) el.scrollIntoView({ behavior: 'auto', block: 'start' }) }, 900)
   }, [mount])
   // B12: the presenter's keys (stage.ts): when the chapter on screen has nothing left to step, the page moves.
+  // Chapter 6's frames step on the keys (LEARN's framesNext and framesPrev), once its module is loaded.
+  const frames = useRef<typeof import('../components/story/learn/Frame') | null>(null)
+  useEffect(() => { if (near.has(6) && !frames.current) void framesLib().then((m) => { frames.current = m }).catch(() => undefined) }, [near])
+  useStageKeys(6, { next: () => frames.current?.framesNext() ?? false, prev: () => frames.current?.framesPrev() ?? false })
   // Two presses in a row while the page is still scrolling count from where the first one went.
   const keyGo = useRef({ to: 0, at: 0 })
   useStageRoot((dir, from) => {
@@ -809,7 +813,7 @@ export default function StoryPage() {
               <CityGraphic room={room} ops={ops} />
             </Suspense></PanelBoundary>
           ) : <div className="s-panel-wait" style={{ minHeight: 300 }} role="status"><p className="wait">Loading</p></div>}
-          actions={<>{doBtn(5)}{phone && <button type="button" className="btn ghost" onClick={() => setOpsOpen(true)}><Icon name="layers" size={17} />Open City Ops</button>}</>}
+          actions={<>{doBtn(5)}{phone && <button type="button" className="btn ghost" onClick={() => setOpsOpen(true)}><Icon name="layers" size={17} />Open the chief's chat</button>}</>}
           panel={near.has(5) ? (
             <PanelBoundary name="city"><Suspense fallback={wait('tall')}>
               <CityPanel room={room} gen={gen} onState={onOps} ops={ops} fixed={fixedMsg} sheet={phone} open={opsOpen} onClose={() => setOpsOpen(false)}
