@@ -85,21 +85,30 @@
 /* ---- Agent tags ---- */
 .mc-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .mc-tag {
-  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border-radius: 999px; min-width: 0;
-  color: var(--fg); background: color-mix(in srgb, var(--a) 15%, var(--surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a) 50%, transparent);
-  font: 800 13px/1.2 var(--font-display);
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 5px; border-radius: 999px; min-width: 0;
+  color: var(--accent-ink); background: var(--accent);
+  font: 800 14px/1.2 var(--font-display);
 }
 .mc-tags.anim .mc-tag { animation: mc-in 420ms calc(var(--i, 0) * 220ms + 120ms) var(--motion-ease, ease-out) both; }
-.mc-tag.first { box-shadow: inset 0 0 0 1.5px var(--a), 0 0 16px -6px var(--a); }
-.mc-tag-ic { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--bg); background: var(--a); flex: none; }
+.mc-tag.first { box-shadow: 0 0 16px -6px var(--accent); }
+.mc-tag-ic { display: grid; place-items: center; width: 20px; height: 20px; flex: none; color: var(--accent-ink); }
 .mc-tag-name { white-space: nowrap; }
-.mc-tag-lead { font: 700 10px/1 var(--font-text); text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 6px; border-radius: 999px; color: var(--bg); background: var(--a); }
-.mc-tag-lead.quiet { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
-.mc-tags.sm .mc-tag { padding: 2px 7px 2px 3px; font-size: 11.5px; gap: 4px; }
-.mc-tags.sm .mc-tag-ic { width: 17px; height: 17px; }
-.mc-tags.lg .mc-tag { padding: 6px 13px 6px 6px; font-size: 15px; gap: 8px; }
-.mc-tags.lg .mc-tag-ic { width: 28px; height: 28px; }
+.mc-tag-lead { font: 700 12px/1 var(--font-text); padding: 3px 7px; border-radius: 999px; color: var(--accent); background: var(--accent-ink); }
+.mc-tag-lead.quiet { color: var(--accent-ink); background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 40%, transparent); }
+.mc-tags.sm .mc-tag { padding: 2px 8px 2px 3px; font-size: 13px; gap: 4px; }
+.mc-tags.sm .mc-tag-ic { width: 16px; height: 16px; }
+.mc-tags.lg .mc-tag { padding: 6px 15px 6px 7px; font-size: 18px; gap: 8px; }
+.mc-tags.lg .mc-tag-ic { width: 26px; height: 26px; }
+/* B12 (R21): the one tag look, for pages that do not load story.css. */
+.tag {
+  --tag: var(--accent); --tag-ink: var(--accent-ink);
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 6px; border-radius: 999px;
+  background: var(--tag); color: var(--tag-ink); font: 800 15px/1.25 var(--font-display);
+  white-space: nowrap; width: max-content; max-width: 100%; min-width: 0;
+}
+.tag > svg { flex: none; color: var(--tag-ink); }
+.tag.sm { font-size: 13px; padding: 2px 8px 2px 4px; gap: 4px; }
+.tag.lg { font-size: 20px; padding: 5px 15px 5px 8px; gap: 8px; }
 
 /* ---- Routed: the pulse from the report to each agent ---- */
 .mc-route { display: grid; gap: 5px; padding-left: 16px; position: relative; }

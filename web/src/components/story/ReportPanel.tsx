@@ -40,6 +40,8 @@ export interface ReportPanelProps {
   open: boolean
   onOpen: () => void
   onClose: () => void
+  /** B12 (R27): every report the presenter made in this room, in order (STAGE's OwnReport; tightened at the merge). */
+  mine?: unknown[]
 }
 
 /** The two measured times, from numbers.json only. */
