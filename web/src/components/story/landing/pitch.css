@@ -73,7 +73,7 @@
 
 /* ---- A part's own capture (hook.json `media`, round 2) ---- */
 .hk-media { display: grid; place-items: center; padding: 9cqh 6cqw 2cqh; }
-.hm-video, .hm-still { width: 100%; height: 100%; border-radius: 14px; overflow: hidden; background: var(--pt-paper); }
+.hm-video, .hm-still { width: 100%; height: 100%; border-radius: 14px; overflow: hidden; background: var(--bezel); }
 .hm-video { object-fit: contain; display: block; }
 .hm-still { position: relative; animation: hk-fade 420ms ease both; }
 .hm-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -183,7 +183,7 @@
 @keyframes hp-tap { from { opacity: 0.85; transform: scale(0.5); } to { opacity: 0; transform: scale(1.9); } }
 
 /* ================= Scene 2: the helpline bot, a menu flow ================= */
-.hk-bot { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 6cqw; padding: 8cqh 9cqw 2cqh 14cqw; }
+.hk-bot { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 6cqw; padding: 11cqh 9cqw 2cqh 14cqw; }
 .hb-phone {
   width: min(24cqw, 44cqh); height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   border-radius: 26px; padding: 8px; background: #0e0a1a; box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.1);
@@ -279,14 +279,14 @@
   .lg-nights { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 2cqh; }
   .lg-night { grid-template-columns: 28% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 3cqw; }
   .lg-when { font-size: 13px; flex-wrap: wrap; }
-  .lg-slip { padding: 1.4cqh 3cqw 2cqh; gap: 0.6cqh; }
+  .lg-slip { padding: 1.4cqh 3cqw 5cqh; gap: 0.6cqh; }
   .lg-slip b { font-size: 13px; }
   .lg-kind { font-size: 10px; }
-  .lg-stamp { font-size: 12px; border-width: 2px; }
-  .lg-drawer { height: 4cqh; margin-top: -1.5cqh; }
+  .lg-stamp { top: -1.2cqh; right: 2cqw; font-size: 11px; border-width: 2px; background: var(--pt-paper); }
+  .lg-drawer { height: 4cqh; margin-top: -3cqh; }
   .lg-drawer span { font-size: 10px; }
   .lg-link { display: none; }
-  .lg-slip { --lg-file: 1.5cqh; }
+  .lg-slip { --lg-file: 1cqh; }
 
   .hk-bold { padding: 0 7cqw 4cqh; gap: 3cqh; }
   .hk-line1 { font-size: 10.6cqw; max-width: none; }
