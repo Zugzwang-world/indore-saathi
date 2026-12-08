@@ -16,7 +16,7 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`, "BUILT: how it is buil
 - Frame 8 uses the Frame's steps as the stops (`steps={12}`): the frame's step is the stop the dot is on. Left alone it moves on by itself through `framesNext()` (about 1.7 s a stop, about 20 s in all); any step it did not ask for (his key, his back key, "Do it for me") hands it to him and it stops moving by itself. The last stop waits for his key.
 - The path is two rows joined by a turn on the right (a single path, read left to right, then back), so twelve stops fit 1280 to 1920 wide with their names at 20 px. Positions are computed in CSS pixels from the measured box, so type keeps its size.
 - A phone (width under 700 px or a box under 300 px tall) gets the stops as a list with every line shown (C12: loads, no sideways scroll; polish waits).
-- Chips sit at the AI stops and at "Placed" for Saathi's spoken voice (Eleven v4 Turbo), which runs there alongside the code step. The chip shows the short name ("Sonnet 5.5"); the stop's line names it in full with its effort and "through fal" where it applies.
+- Chips sit at the AI stops; Saathi's spoken voice (Eleven v4 Turbo) hangs under "Heard" (the lead's fix below). The chip shows the short name ("Sonnet 5.5"); the stop's line names it in full with its effort and "through fal" where it applies.
 - Model names: `/api/health` `models` first; when it does not answer, `chips.json` `fallback` (production on 8 Dec 2026: Scribe v2 and Eleven v4 Turbo through fal, Sonnet 5.5). "Through fal" is inferred from `stt === scribe_v2` (one switch in `web/server/eleven.ts` sets both); health has no `via` field.
 - C7: the measured times are only under the hood, with "27 Nov 2026, ElevenLabs direct", and only while numbers.json's `BENCH_DATE` is 27 Nov 2026. The legacy `journey/steps.ts` `MEASURED` got the same rule and label.
 - The sorter's result (27 of 28, 27 Nov 2026) counts up at the "Understood" stop.
@@ -34,6 +34,11 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`, "BUILT: how it is buil
 - `playFrames()`: frame 8's step only goes forward (0 to 11 in about 21 s), then the closing; done in 31 s.
 - Reduced motion: no motion, no auto-run; the frame steps by key.
 - `/api/health` is not served by plain Vite, so the fixtures show chips.json's fallback names and the hood says so.
+
+## The lead's fixes (docs/stage/fixes/built.md, 14:20)
+
+1. Done: "Eleven v4 Turbo" is off "Placed". None of the twelve stops is the spoken reply, so Saathi's voice hangs under "Heard" on a short dashed stem (the voice that answers), and "Heard"'s line reads "ElevenLabs Scribe v2 hears you, Eleven v4 Turbo speaks Saathi's answer, both through fal." "Placed" is plain code with no model line. The stop lines that would sit over the voice chip (Heard, The forecast) start right of it; the return line to the chief is one line.
+2. Done: the closing is one screen at 1280x720, 1440x900 and 1920x1080, centred in its frame (its body keeps the frame's full-height row now that the heading is out of the flow); the three links stay the smallest type on it.
 
 ## For the lead at merge
 
