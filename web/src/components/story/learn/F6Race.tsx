@@ -31,7 +31,11 @@ function RaceBody() {
   ]
   return (
     <div className="lf6">
-      <p className="lf6-clock"><b>{fix1(clock)}</b><span>hours</span></p>
+      {/* The large number is the chief's own (the lead, 14:27): first come's hours are its comparison. */}
+      <div className="lf6-clock">
+        <p><b>{fix1(Math.min(clock, last.chief.avg_ttf_h))}</b><span>hours to fix, with the chief</span></p>
+        <p className="lf6-vs">first come, first served: {fix1(Math.min(clock, last.fcfs.avg_ttf_h))} h</p>
+      </div>
       {lanes.map((l) => (
         <div key={l.id} className={`lf6-lane ${l.id}`}>
           <p className="lf6-name">{l.name}</p>

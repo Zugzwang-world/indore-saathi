@@ -182,10 +182,12 @@
 .lf5-x { grid-column: 1 / -1; margin: 0; font: 700 18px/1.2 var(--font-text); color: var(--muted); }
 
 /* ---- frame 6: crews go out first ---- */
-.lf6 { position: relative; display: grid; align-content: center; gap: clamp(20px, 4vh, 48px); min-height: 0; }
-.lf6-clock { position: absolute; top: 0; right: 0; display: flex; align-items: baseline; gap: 10px; margin: 0; }
-.lf6-clock b { font: 900 clamp(64px, 5.5vw, 108px)/0.9 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
-.lf6-clock span { font: 800 clamp(22px, 1.55vw, 28px)/1 var(--font-text); color: var(--muted); }
+.lf6 { position: relative; display: grid; align-content: center; gap: clamp(14px, 3.2vh, 44px); min-height: 0; }
+.lf6-clock { justify-self: end; display: grid; justify-items: end; gap: 6px; }
+.lf6-clock p { display: flex; align-items: baseline; gap: 12px; margin: 0; }
+.lf6-clock b { font: 900 clamp(64px, 5.5vw, 108px)/0.9 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; color: var(--m); }
+.lf6-clock span { font: 800 clamp(22px, 1.55vw, 28px)/1 var(--font-text); color: var(--m); }
+.lf6-clock .lf6-vs { font: 700 clamp(20px, 1.45vw, 26px)/1 var(--font-text); color: #DCD9E1; font-variant-numeric: tabular-nums; }
 .lf6-lane { display: grid; gap: 10px; }
 .lf6-name { margin: 0; font: 800 clamp(24px, 1.8vw, 34px)/1.1 var(--font-text); }
 .lf6-lane.fcfs .lf6-name { color: #DCD9E1; }
