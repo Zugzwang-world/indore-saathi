@@ -34,7 +34,7 @@
 .sees-cat-n {
   grid-column: 2; grid-row: 1; justify-self: end; min-width: 36px; height: 36px; padding: 0 8px; display: grid; place-items: center; border-radius: 999px;
   background: var(--accent); color: var(--accent-ink); font: 900 20px/1 var(--font-display);
-  animation: sees-pop 420ms cubic-bezier(.2, .9, .3, 1.3);
+  animation: sees-bump 360ms ease-out;
 }
 .sees-cat.on .sees-cat-n { background: var(--accent-ink); color: var(--accent); }
 
@@ -67,7 +67,8 @@
 
 .sees-count { display: grid; justify-items: start; align-content: start; gap: 6px; padding: 14px 6px 6px; }
 .sees-num { font: 900 clamp(96px, 11cqi, 132px)/0.9 var(--font-display); color: var(--accent); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.sees-num.pop { animation: sees-pop 420ms cubic-bezier(.2, .9, .3, 1.3); }
+.sees-num { transform-origin: 20% 70%; }
+.sees-num.pop { animation: sees-bump 360ms ease-out; }
 .sees-unit { font: 800 24px/1.2 var(--font-display); color: var(--fg); }
 .sees-dots { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; padding: 0 0 0 4px; max-width: 100%; }
 .sees-dots li { width: 16px; height: 16px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 70%, transparent); animation: sees-pop 380ms cubic-bezier(.2, .9, .3, 1.3) both; }
@@ -110,6 +111,8 @@
 .sees-map-foot .honest-tag { font-size: 14px; }
 
 @keyframes sees-pop { 0% { transform: scale(0.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+/* A count that climbs: it swells a little and settles, never fades (it is read from the back of the room). */
+@keyframes sees-bump { 0% { transform: scale(1.14); } 100% { transform: scale(1); } }
 @keyframes sees-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* Narrower dashboards: the categories in two rows of four stay; the count sits under the report. */
