@@ -66,7 +66,7 @@ export interface OwnReport {
   agents: AgentId[]         // who it goes to, primary first: the turn's params.categories, else routeOf(kind, signals)
   params?: ReportParams
   voice?: boolean
-  photo?: { url?: string; state: 'checking' | 'yes' | 'no' | 'unsure' }
+  photo?: { url?: string; state: 'checking' | 'yes' | 'no' | 'unsure'; sample?: boolean }
   standIn?: boolean         // an example the page sent because he made no report of this kind
   /** B12 (STAGE, added): his own words, typed or heard (the first turn that made the pin). */
   text?: string

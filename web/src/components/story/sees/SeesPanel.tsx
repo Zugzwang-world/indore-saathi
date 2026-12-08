@@ -294,7 +294,7 @@ function CaseView({ r, pin, sees }: { r: OwnReport; pin: PublicPin; sees: SeesSt
           <b>{r.standIn ? 'An example report' : 'Your report'}</b>
           {t && <span>{t}</span>}
           {r.voice && <span className="sees-mark" title="Voice note"><Mic />Voice</span>}
-          {r.photo && r.photo.state !== 'no' && <span className="sees-mark" title="Photo"><Cam />Photo</span>}
+          {r.photo && r.photo.state !== 'no' && <span className="sees-mark" title={r.photo.sample ? 'Sample photo' : 'Photo'}><Cam />{r.photo.sample ? 'Sample photo' : 'Photo'}</span>}
         </p>
         <div className="sees-words">
           {r.photo?.url && <img className="sees-photo" src={r.photo.url} alt="" />}

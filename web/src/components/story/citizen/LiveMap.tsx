@@ -83,6 +83,7 @@ export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7,
     const map = new MlMap({
       container: boxRef.current!, style: MAP_STYLE, transformStyle: duskStyle, center: RAJWADA_CENTER, zoom,
       pitch: 46, bearing: -12, maxPitch: 70, attributionControl: { compact: true }, cooperativeGestures: false,
+      keyboard: false, // B12: the presenter's → and PageDown step the story, never pan the map
     })
     addHaze(map, 'quiet')
     map.addControl(new NavigationControl({ showCompass: false }), 'top-right')

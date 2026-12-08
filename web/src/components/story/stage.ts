@@ -15,8 +15,9 @@ let onScreen = 1
 export function setStageChapter(n: number) { onScreen = n }
 export const stageChapter = () => onScreen
 
-/** Where the keys never act: text fields, the 3D scene, a phone's composer, and anything marked data-stage-keys="off". */
-const SKIP = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], canvas, .s-scene, [data-stage-keys="off"]'
+/** Where the keys never act: text fields, the 3D scene, a phone's composer, and anything marked data-stage-keys="off".
+ *  The live map's canvas is not skipped (the map has no keyboard handler), so a click on the map keeps the clicker working. */
+const SKIP = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], .s-scene, [data-stage-keys="off"]'
 function focusBlocks(t: EventTarget | null): boolean {
   const el = (t instanceof Element ? t : null) ?? (document.activeElement instanceof Element ? document.activeElement : null)
   return Boolean(el && el !== document.body && el.closest(SKIP))

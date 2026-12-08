@@ -331,7 +331,7 @@ export default function StoryPage() {
     }
     if (e.type === 'photo') {
       const url = e.public ? `/api/issue/photo?room=${encodeURIComponent(room)}&id=${encodeURIComponent(e.report_id)}` : undefined
-      setSt((s) => ({ ...s, mine: upsertMine(s.mine, e.pin, { photo: { state: e.check.matches, url } }) }))
+      setSt((s) => ({ ...s, mine: upsertMine(s.mine, e.pin, { photo: { state: e.check.matches, url, sample: e.sample } }) }))
     }
   }, [room])
 
