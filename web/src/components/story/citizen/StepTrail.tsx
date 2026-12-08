@@ -4,7 +4,7 @@
 // with its chapter (it brings the cards' agents file), never in chapter 1's download.
 import './citizen.css'
 import type { Kind, MotionCard, MotionCardKind } from '../../../../shared/types'
-import { agentLook, byLine, routeOf } from '../../../lib/cards'
+import { agentLook, routeOf } from '../../../lib/cards'
 import { CardGlyph } from '../../cards'
 
 export interface TrailItem {
@@ -19,8 +19,7 @@ export function trailFrom(cards: MotionCard[], keep: MotionCardKind[]): TrailIte
     id: c.id,
     kind: c.kind,
     text: c.title,
-    sub: c.kind === 'understood' ? (byLine(c.model, c.effort) ? `by ${byLine(c.model, c.effort)}` : c.detail) : c.kind === 'photo_verified' ? c.detail : c.detail,
-    color: c.agents?.[0] ? agentLook(c.agents[0]).color : undefined,
+    sub: c.detail,
   }))
 }
 
@@ -41,7 +40,7 @@ export default function StepTrail({ cards, keep, lead = [], tail = [], empty, la
   const owned = (t: TrailItem): TrailItem => {
     if (!t.ownerOf) return t
     const a = agentLook(routeOf(t.ownerOf)[0])
-    return { ...t, sub: `owned by ${a.name}, for the city`, color: a.color }
+    return { ...t, sub: `owned by ${a.name}, for the city` }
   }
   const items = [...lead.filter((l) => !fromCards.some((c) => c.kind === l.kind)), ...fromCards, ...tail.map(owned)]
   if (!items.length) return empty ? <p className="cz-trail-empty">{empty}</p> : null

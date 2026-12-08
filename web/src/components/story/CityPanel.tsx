@@ -7,6 +7,7 @@
 import { useEffect } from 'react'
 import '../tour/tour.css'
 import type { ChatMessage, OpsStateResponse } from '../../../shared/types'
+import type { OwnReport } from '../../lib/story'
 import { OpsChat } from '../ops/OpsChat'
 import { FlowButtons } from './ops/CityGraphic'
 import { FlowClose } from './ops/FlowSide'
@@ -14,7 +15,7 @@ import { setOurPin, useFlows } from './ops/flowStore'
 import { useOpsActivity } from './ops/useOpsActivity'
 import './ops/city.css'
 
-export default function CityPanel({ room, gen, onState, ops, fixed, sheet, open, onClose, ourPinId }: {
+export default function CityPanel({ room, gen, onState, ops, fixed, sheet, open, onClose, ourPinId, mine, arrived }: {
   room: string
   gen: number
   onState: (s: OpsStateResponse) => void
@@ -26,6 +27,10 @@ export default function CityPanel({ room, gen, onState, ops, fixed, sheet, open,
   open: boolean
   onClose: () => void
   ourPinId?: string
+  /** B12 (contract): every report the presenter made in this room, in order (StoryState.mine). */
+  mine?: OwnReport[]
+  /** B12 (contract): chapter 5 has been the chapter on screen; the chief's chat opens (and posts its brief) then. */
+  arrived?: boolean
   /** B11: no longer shown (R11, the flows are the chapter's only controls; the sanitation flow speaks the approve). Kept
    *  in the props so StoryPage needs no change. */
   onSayApprove?: () => void
@@ -34,6 +39,7 @@ export default function CityPanel({ room, gen, onState, ops, fixed, sheet, open,
 }) {
   const flows = useFlows()
   useOpsActivity(ops, room)
+  void mine; void arrived
   useEffect(() => { setOurPin(ourPinId) }, [ourPinId])
   const phoneFrame = (
     <div className="s-ops cp-ops">

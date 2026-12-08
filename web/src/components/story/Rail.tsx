@@ -1,16 +1,49 @@
 // The progress rail: six stops on one line, like a route through the city at night. The stop in view glows amber,
-// passed stops are filled, a stop that waits on an earlier one is hollow. A tap jumps there. On a desktop it runs down
-// the left edge; on a phone it sits across the top with the chapter's name.
+// passed stops are filled. A tap jumps there. On a desktop it runs down the left edge; on a phone it sits across the
+// top with the chapter's name. B12 (C6): the mark opens the presenter's menu: Start over, Do it all for me, the keys.
+import { useEffect, useRef, useState } from 'react'
 import { CHAPTERS } from '../../lib/story'
 import { Mark } from '../bits'
 
-export function Rail({ at, done, locked, onJump }: { at: number; done: (n: number) => boolean; locked: (n: number) => boolean; onJump: (n: number) => void }) {
+export interface PresenterMenu { running: boolean; onStartOver: () => void; onRunAll: () => void }
+
+export function Rail({ at, done, locked, onJump, menu }: {
+  at: number; done: (n: number) => boolean; locked: (n: number) => boolean; onJump: (n: number) => void; menu?: PresenterMenu
+}) {
   const cur = CHAPTERS[at - 1]
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const off = (e: Event) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    addEventListener('pointerdown', off)
+    addEventListener('keydown', esc)
+    return () => { removeEventListener('pointerdown', off); removeEventListener('keydown', esc) }
+  }, [open])
+  const pick = (f: () => void) => () => { setOpen(false); f() }
   return (
     <nav className="s-rail" aria-label="Chapters">
-      <a className="sr-brand" href="#ch-1" onClick={(e) => { e.preventDefault(); onJump(1) }} aria-label="Indore Saathi, back to the start">
-        <Mark size={30} />
-      </a>
+      {menu ? (
+        <div className="sr-menu-box" ref={box}>
+          <button type="button" className="sr-brand" aria-haspopup="menu" aria-expanded={open} aria-label="Indore Saathi, the presenter's menu"
+            onClick={() => setOpen((v) => !v)}>
+            <Mark size={30} />
+          </button>
+          {open && (
+            <div className="sr-menu" role="menu" aria-label="Presenter">
+              <button type="button" role="menuitem" onClick={pick(() => onJump(1))}>Back to the start</button>
+              <button type="button" role="menuitem" onClick={pick(menu.onStartOver)} disabled={menu.running}>Start over</button>
+              <button type="button" role="menuitem" onClick={pick(menu.onRunAll)} disabled={menu.running}>Do it all for me</button>
+              <p className="sr-keys"><b>Next</b> right arrow or Page Down<br /><b>Back</b> left arrow or Page Up</p>
+            </div>
+          )}
+        </div>
+      ) : (
+        <a className="sr-brand" href="#ch-1" onClick={(e) => { e.preventDefault(); onJump(1) }} aria-label="Indore Saathi, back to the start">
+          <Mark size={30} />
+        </a>
+      )}
       <ol>
         {CHAPTERS.map((c) => {
           const cls = [c.n === at ? 'current' : '', done(c.n) ? 'done' : '', locked(c.n) ? 'locked' : ''].filter(Boolean).join(' ')
