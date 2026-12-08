@@ -4,7 +4,8 @@ import type { WrittenDecision } from '../../../../shared/types'
 import { DECISIONS, EVAL, fix1, pointAt } from '../../model/files'
 import { Plate } from './Plate'
 
-const writer = (d: WrittenDecision) => (d.model === 'template' ? 'a template from the model’s numbers' : d.model.startsWith('claude-opus-5-5') ? `Opus 5.5, effort ${d.effort}` : d.model)
+// B12: no model's name outside chapter 6's last frames, so the writer is said plainly.
+const writer = (d: WrittenDecision) => (d.model === 'template' ? 'a template from the model’s numbers' : 'AI, once, from the model’s numbers')
 
 function Answer({ d, tone, bare = false }: { d: WrittenDecision; tone: 'dim' | 'bright'; bare?: boolean }) {
   const p = pointAt(EVAL.curve, d.checkpoint)

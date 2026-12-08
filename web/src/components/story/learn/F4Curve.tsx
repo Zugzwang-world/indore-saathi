@@ -100,7 +100,7 @@ function Picks() {
     <div className="lf4p">
       <div className="lf4p-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }} role="img"
         aria-label={`${of} test picks: the best simple rule (${BASELINE_NAME[best.b]}) hit ${best.hits}, the model ${last.model.hits}.`}>
-        {Array.from({ length: of }, (_, i) => <i key={i} className={i < m ? 'm' : i < g ? 'g' : ''} />)}
+        {Array.from({ length: of }, (_, i) => <i key={i} className={`${i < m ? 'm' : ''}${i < g ? ' g' : ''}`.trim()} />)}
       </div>
       <div className="lf4p-n">
         <p className="g"><b><CountUp to={best.hits} ms={1400} delay={200} at={1} /></b><span>{BASELINE_NAME[best.b]}, the best simple rule</span></p>
