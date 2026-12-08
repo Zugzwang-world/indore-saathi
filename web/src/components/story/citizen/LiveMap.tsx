@@ -158,24 +158,36 @@ export default function LiveMap({ pins, focusId, onSelect, callout, zoom = 15.7,
     fanRaf.current = requestAnimationFrame(() => {
       fanRaf.current = 0
       const own = pinsRef.current.filter((p) => p.mine && !p.mergeInto && entries.current.has(p.id))
-      const pts = own.map((p) => ({ p, at: map.project([p.lon, p.lat]) }))
+      // Each pin's footprint: its dot, or its tags under it when they are wider, so neighbours' tags never overlap.
+      const pts = own.map((p) => {
+        const el = entries.current.get(p.id)!.el
+        const w = Math.max(el.querySelector<HTMLElement>('.lm-dot')?.offsetWidth ?? 52, el.querySelector<HTMLElement>('.lm-tags')?.offsetWidth ?? 0)
+        return { p, at: map.project([p.lon, p.lat]), w: w + 10 }
+      })
+      const near = (a: (typeof pts)[number], b: (typeof pts)[number]) =>
+        Math.abs(a.at.x - b.at.x) < (a.w + b.w) / 2 + 8 && Math.abs(a.at.y - b.at.y) < 84
       const groups: (typeof pts)[] = []
       for (const q of pts) {
-        const g = groups.find((gg) => gg.some((o) => Math.hypot(o.at.x - q.at.x, o.at.y - q.at.y) < 84))
-        if (g) g.push(q)
-        else groups.push([q])
+        const hit = groups.filter((gg) => gg.some((o) => near(o, q)))
+        if (!hit.length) { groups.push([q]); continue }
+        // A pin that touches two groups joins them into one.
+        const [g, ...rest] = hit
+        g.push(q)
+        for (const r of rest) { g.push(...r); groups.splice(groups.indexOf(r), 1) }
       }
       for (const g of groups) {
         if (g.length === 1) { place(g[0].p.id, 0, 0); continue }
+        // Side by side above their spots, each as wide as its footprint, the middle a little higher (a shallow arc).
         g.sort((a, b) => a.at.x - b.at.x || a.p.id.localeCompare(b.p.id))
         const cx = g.reduce((s, o) => s + o.at.x, 0) / g.length
         const cy = g.reduce((s, o) => s + o.at.y, 0) / g.length
-        const r = Math.max(64, 26 + 24 * g.length)
-        const spread = Math.min(150, 60 * (g.length - 1))
+        const total = g.reduce((s, o) => s + o.w, 0)
+        let x = cx - total / 2
         g.forEach((o, i) => {
-          const deg = -90 - spread / 2 + (g.length > 1 ? (spread * i) / (g.length - 1) : 0)
-          const rad = (deg * Math.PI) / 180
-          place(o.p.id, cx + r * Math.cos(rad) - o.at.x, cy + r * Math.sin(rad) - o.at.y)
+          const t = g.length > 1 ? (i / (g.length - 1)) * 2 - 1 : 0
+          const px = x + o.w / 2
+          x += o.w
+          place(o.p.id, px - o.at.x, cy - 58 - 18 * (1 - Math.abs(t)) - o.at.y)
         })
       }
     })
