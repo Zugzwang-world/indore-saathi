@@ -1,12 +1,11 @@
-/* Chapter 1, the landing (B9): the top fifth (the name, its line, the QR and the two buttons), then the pitch's frame,
-   sized so all of it is in the first screen. The frame's size is set here (in the first paint), so the lazy pitch
-   never moves the page when it arrives. */
+/* Chapter 1, the landing (B12): the name, its line and Start on top, then the problem's frame, sized so all of it is
+   in the first screen. The frame's size is set here (in the first paint), so the lazy player never moves the page. */
 
 .s-land {
   --ld-pad-top: 24px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas: "brand act qr" "pitch pitch pitch";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "brand act" "pitch pitch";
   align-items: center;
   gap: 18px 28px;
   padding: var(--ld-pad-top) clamp(24px, 4vw, 64px) 28px 8px;
@@ -14,24 +13,17 @@
 }
 .ld-brand { grid-area: brand; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 14px; min-width: 0; }
 .ld-brand h1 { margin: 0; font: 900 clamp(40px, 3.9vw, 58px)/1 var(--font-display); letter-spacing: -0.03em; }
-.ld-hi { font: 600 clamp(16px, 1.3vw, 19px)/1 var(--font-hi); color: var(--accent2); }
-.ld-line { grid-column: 1 / -1; margin-top: 10px; font: 600 clamp(17px, 1.35vw, 20px)/1.35 var(--font-text); color: color-mix(in srgb, var(--fg) 82%, var(--muted)); text-wrap: balance; }
+.ld-hi { font: 600 clamp(18px, 1.4vw, 22px)/1 var(--font-hi); color: var(--accent2); }
+.ld-line { grid-column: 1 / -1; margin-top: 10px; font: 600 clamp(18px, 1.55vw, 24px)/1.35 var(--font-text); color: color-mix(in srgb, var(--fg) 82%, var(--muted)); text-wrap: balance; }
 
 .ld-act { grid-area: act; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; }
-.ld-act .btn { gap: 9px; }
-.ld-act .btn svg { flex: none; }
-.ld-act .btn.primary { min-width: 112px; }
-.ld-act .s-note { flex-basis: 100%; margin-top: 4px; }
+.ld-act .btn.primary { min-width: 148px; min-height: 56px; font-size: 20px; }
+.ld-act .s-note { flex-basis: 100%; margin-top: 4px; max-width: 36ch; }
 
-.ld-qr { grid-area: qr; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 14px 10px 10px; border-radius: 20px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); }
-.ld-qr .qr { border-radius: 10px; overflow: hidden; }
-.ld-qr p { display: grid; gap: 3px; max-width: 13ch; font: 600 13px/1.35 var(--font-text); color: var(--muted); }
-.ld-qr p b { font: 800 15px/1.2 var(--font-display); color: var(--fg); }
-
-/* The pitch's frame: 16:9, as large as the first screen allows under the top band. */
+/* The problem's frame: 16:9, as large as the first screen allows under the top band. */
 .ld-pitch {
   grid-area: pitch; position: relative; justify-self: start;
-  width: min(100%, calc((100svh - 196px) * 16 / 9)); aspect-ratio: 16 / 9; min-width: 0;
+  width: min(100%, calc((100svh - 170px) * 16 / 9)); aspect-ratio: 16 / 9; min-width: 0;
 }
 .ld-pitch-wait, .ld-pitch > .pitch {
   position: absolute; inset: 0; border-radius: 28px;
@@ -42,35 +34,24 @@
 }
 
 @media (max-width: 1180px) {
-  .s-land { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand qr" "act qr" "pitch pitch"; row-gap: 14px; }
-  .ld-act { justify-content: flex-start; }
-  .ld-pitch { width: min(100%, calc((100svh - 250px) * 16 / 9)); }
+  .ld-pitch { width: min(100%, calc((100svh - 200px) * 16 / 9)); }
 }
 
-/* Phone: the name, its line and the QR on top; the pitch (4:5, for its portrait scenes); then the buttons. */
+/* Phone: the name and its line, Start, then the frame (taller, for its portrait scenes). Its polish waits (C12). */
 @media (max-width: 767px) {
   .s-land {
     --ld-pad-top: calc(66px + env(safe-area-inset-top));
-    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand qr" "pitch pitch" "act act";
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "act" "pitch";
     gap: 14px 12px; padding: var(--ld-pad-top) 16px 32px; min-height: auto;
   }
   .ld-brand { column-gap: 8px; }
   .ld-brand h1 { font-size: 31px; }
-  .ld-hi { font-size: 14px; }
-  .ld-line { margin-top: 6px; font-size: 15px; line-height: 1.32; }
-  .ld-qr { grid-template-columns: auto; padding: 6px; border-radius: 14px; align-self: start; }
-  .ld-qr .qr { border-radius: 8px; }
-  .ld-qr p { display: none; }
-  /* B11 R1: taller than the 4:5 picture, so the caption has its own band under it. */
-  .ld-pitch { width: 100%; aspect-ratio: 2 / 3; max-height: calc(100svh - 300px); min-height: 420px; justify-self: stretch; }
+  .ld-hi { font-size: 15px; }
+  .ld-line { margin-top: 6px; font-size: 16px; line-height: 1.32; }
+  .ld-act { justify-content: flex-start; }
+  .ld-act .btn.primary { min-height: 48px; min-width: 0; padding: 0 26px; font-size: 17px; }
+  .ld-pitch { width: 100%; aspect-ratio: 2 / 3; max-height: calc(100svh - 260px); min-height: 440px; justify-self: stretch; }
   .ld-pitch-wait, .ld-pitch > .pitch { border-radius: 22px; }
-  .ld-act { gap: 8px; justify-content: stretch; }
-  .ld-act .btn { min-height: 46px; padding: 0 14px; font-size: 15px; }
-  .ld-act .btn.primary { flex: 0 0 auto; min-width: 0; padding: 0 22px; }
-  .ld-act .btn.ghost { flex: 1 1 auto; min-width: 0; }
-  .ld-act .restart { flex: none; width: 46px; padding: 0; justify-content: center; min-height: 46px; }
-  .ld-act .restart .ld-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .ld-act .s-note { flex-basis: auto; }
 }
 @media (max-width: 380px) {
   .s-land { padding-left: 14px; padding-right: 14px; }
