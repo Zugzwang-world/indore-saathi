@@ -1,0 +1,23 @@
+# SEES lane log (B12, chapter 4: the city's picture)
+
+Built from docs/briefs/B12-stage-round-1.md, section "SEES: chapter 4, the city's picture".
+
+## Calls
+
+- **Branch.** The harness isolates this lane in `.claude/worktrees/agent-abc630702d9edd72a` and refuses git work in the `stage-sees` worktree or taking its branch. The lane's commits are on **`stage-sees-agent`** (cut from `stage` at 4b40515). The lead was told at 13:58.
+- **His words.** `OwnReport` has no text field. The report's line is `text` when STAGE adds one (read structurally), else the pin's one-line summary, else its category and place.
+- **Back to chapter 3.** The props have no back callback. `SeesPanel` takes an optional `onBack()`; without it the button scrolls to `#ch-3`.
+- **Stand-ins.** "Add an example report" shows only on Sanitation, Women safety and Traffic (the three stand-ins in the brief's appendix A). The other quiet categories cannot be opened. "Add example reports" (no report at all) calls `onStandIn` once for each of the three, in that order: STAGE's handler should queue them.
+- **The count.** The large count is people on the pin (`reporters`, else `count`). The neighbours stop when about ten people are on it (`SEES_TARGET = 10`, at most ROOM's `MAX_JOINS`). A category's count on its tile is the people on its reports' pins, so a two-category report shows the same count under both.
+- **Honest labels.** "Simulated neighbours" by the count; "Counted in this browser" beside it when the joins fell back to the browser (fixtures or no route). "Simulated background pins" under the map only when the room has some.
+- **Width.** STAGE lays chapter 4 out as a `wide` chapter; the panel takes what it is given (no layout rule of its own) and fits the screen under the title: `clamp(540px, 100svh - 290px, 760px)` tall. At 1100 px of panel and up each category sits on one line.
+- **Fixtures route the stand-ins elsewhere.** On `?mock=1` the fixture turn sorts the dark lane into Streetlights only and the traffic line into Roads, so Women safety and Traffic stay quiet on fixtures. Live, the sorter gives the brief's categories. When an example comes back in another category, the panel opens that category.
+- **Runner.** `runJoin` returns the same promise to every caller while a pin's join runs, so STAGE's "Do it for me" waits for each category's neighbours.
+- **Smoke.** On `vite` dev the smoke fails at 1440x900 on a 403 for three's draco files under the symlinked `node_modules` (not chapter 4). On `vite preview` of the build it passes at both sizes.
+- **Pace.** Each neighbour's small pin sets out 420 ms after the one before and lands in about 950 ms (overlapping), so nine neighbours take about 4.5 s. The next key while a join runs finishes it at once (`hurryJoins`). Reduced motion: the joins run with no trips and the count lands at its end.
+- **Stage keys.** Next: the next lit category (its neighbours join), then the hook, then false (the page moves to chapter 5). Previous walks back, then closes the category, then false.
+
+## For the lead at merge
+
+- STAGE wires `SeesPanel` (default export or named) in place of `TogetherPanel` with `{ room, user, mine, pins, onStandIn, onNext }`, optionally `onBack`. On Start over call `resetSees()` from `sees/store.ts`.
+- Chapter 4's "Do it for me" can call `openTab(a)` and `runJoin(room, r)` for each case, then `showHook()`.

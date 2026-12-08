@@ -43,7 +43,7 @@ const ACTIVE: Task['status'][] = ['dispatched', 'acknowledged', 'done']
 const S = {
   en: {
     crewOf: (n: string) => `Crew: ${n}, simulated`, namesNote: 'Crew names are simulated.',
-    empty: (a: string) => `No task yet. When City Ops dispatches a task to ${a}, it arrives here with its place.`,
+    empty: (a: string) => `No task yet. When the chief dispatches a task to ${a}, it arrives here with its place.`,
     newTask: 'New task', from: (t: string) => `from ${t}`, setBy: (n: number) => `set by the official, counted ${n}`,
     onWay: 'On the way', done: 'Done, with a photo', sheetTitle: 'Send Done with a photo',
     sheetHelp: 'An AI checks the photo before the pin closes and citizens are told it is fixed.',
@@ -57,7 +57,7 @@ const S = {
   },
   hi: {
     crewOf: (n: string) => `दल: ${n}, simulated`, namesNote: 'दल के नाम simulated हैं।',
-    empty: (a: string) => `अभी कोई काम नहीं। City Ops से ${a} को काम मिलते ही यहाँ जगह के साथ दिखेगा।`,
+    empty: (a: string) => `अभी कोई काम नहीं। चीफ़ से ${a} को काम मिलते ही यहाँ जगह के साथ दिखेगा।`,
     newTask: 'नया काम', from: (t: string) => `${t} से`, setBy: (n: number) => `अधिकारी ने तय किया, गिनती ${n}`,
     onWay: 'रास्ते में हूँ', done: 'काम पूरा, फ़ोटो के साथ', sheetTitle: 'फ़ोटो के साथ काम पूरा भेजें',
     sheetHelp: 'पिन बंद होने और नागरिकों को बताने से पहले AI फ़ोटो जाँचता है।',

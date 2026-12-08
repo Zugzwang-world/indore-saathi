@@ -108,7 +108,12 @@ const stateKey = (room: string) => `saathi.tour.state.${room}`
 export const FRESH: TourState = { chapter: 1, seeded: false }
 
 
-// ---- Reset: seed the room with the city background and the past event ----
+// ---- Reset: B12 (ROOM, C2): the story's room starts bare ----
+
+/** B12 C2: the story's room resets bare (`/api/reset?seed=none`): no background pins and no events, so chapters 4 to 6
+ *  carry on from the presenter's own reports only. Set to false to go back to the seeded room (the city background and
+ *  the past event), the brief's fallback if a bare room ever breaks the forecast or the chief. */
+export const BARE_ROOM = true
 
 const resets = new Map<string, Promise<void>>()
 /** POST /api/reset on the sandbox (once per call site; StrictMode's second effect shares the first one's call). */
@@ -118,7 +123,7 @@ export function resetSandbox(room: string, force = false): Promise<void> {
   const p = (async () => {
     if (isMock()) { await mockReset(room); return }
     try {
-      await fetchJSON('reset', `/api/reset?room=${encodeURIComponent(room)}`, { method: 'POST' })
+      await fetchJSON('reset', `/api/reset?room=${encodeURIComponent(room)}${BARE_ROOM ? '&seed=none' : ''}`, { method: 'POST' })
     } catch (e) {
       if (!(e instanceof Missing)) throw e
       fellBack = true
@@ -217,6 +222,8 @@ const mockId = (p: string) => `${p}_${Date.now().toString(36).slice(-5)}${(pinSe
 /** The city background from web/content/seed/city.json, grouped the way the server's reset merges it (same kind,
  *  same place), dates moved up to this week; every pin simulated. Loaded only in fixture mode. */
 async function mockReset(room: string) {
+  // B12 C2: the fixture's reset is bare too, as the server's `seed=none`.
+  if (BARE_ROOM) { mockPut(room, { pins: [], events: [] }); return }
   const seed = (await import('../../content/seed/city.json')).default as unknown as {
     seed_today: string
     reports: { at: string; kind: Kind; place_id: string; status?: string; text: string }[]
@@ -244,6 +251,23 @@ async function mockReset(room: string) {
     }
   }
   mockPut(room, { pins: [...groups.values()], events: [] })
+}
+
+/** B12 (ROOM): one simulated neighbour joins a pin of the fixture sandbox, so the fixture map's poll shows the same
+ *  count as chapter 4 (web/src/lib/storyRoom.ts keeps the cap). Undefined when the pin is not in this fixture room. */
+export function mockJoinPin(room: string, pinId: string): PublicPin | undefined {
+  const r = mockGet(room)
+  const cur = r.pins.find((p) => p.id === pinId)
+  if (!cur || cur.status === 'closed') return undefined
+  const now = new Date().toISOString()
+  const reporters = (cur.reporters ?? cur.count) + 1
+  const next: MockPin = {
+    ...cur, count: cur.count + 1, reporters, last_at: now,
+    ...(reporters >= 2 && !cur.verified ? { verified: true, verified_by: [...(cur.verified_by ?? []), 'reporters' as const], verified_at: now } : {}),
+  }
+  mockPut(room, { ...r, pins: r.pins.map((p) => (p.id === pinId ? next : p)) })
+  const { place_id: _p, ...pub } = next
+  return pub
 }
 
 function mockMap(room: string): MapResponse {

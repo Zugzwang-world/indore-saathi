@@ -1,11 +1,13 @@
-// Chapter 2's infographic (B9 SCENE lane): a slider of four motion infographics on what the game solves, in place of
-// the how-to-play plan. Very few words: each slide is one title and one line (DATA's web/content/story/slider.json),
-// and a small drawing in calm motion. It advances on its own every few seconds, pauses
-// while pointed at or focused, and stays still under prefers-reduced-motion (the dots still switch slides).
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+// Chapter 2's infographic: a slider of four motion infographics on what the game solves. Very few words: each slide is
+// one title and one line (DATA's web/content/story/slider.json), and a drawing that builds when its slide comes on.
+// B12 R25: no timer. The presenter steps it: the large previous and next buttons, or → and ← while chapter 2 is on
+// screen and the focus is outside the 3D (the stage keys); past the last slide the keys move the page on. Under
+// prefers-reduced-motion each drawing shows its end state.
+import { type ReactNode, useState } from 'react'
 import sliderRaw from '../../../../content/story/slider.json'
 import guideRaw from '../../../../content/story/guide.json'
 import stallRaw from '../../../../content/story/stall.json'
+import { useStageKeys } from '../stage'
 import './slider.css'
 
 // The tags' numbers come from the content files, never typed (the lead, after SCENE's review).
@@ -22,49 +24,36 @@ interface SliderFile { items: SliderItem[] }
 const ITEMS: SliderItem[] = (sliderRaw as SliderFile).items.slice(0, 4)
 const ART: Record<string, () => ReactNode> = { walk: Walk, ask: Ask, shops: Local, local: Local, mission: Civic, civic: Civic }
 const ORDER = [Walk, Ask, Local, Civic]
-const EVERY_MS = 6500
+const LAST = ITEMS.length - 1
 
 export function GameSlider() {
   const [i, setI] = useState(0)
-  const [hold, setHold] = useState(false)
+  // A slide's drawing builds again each time it comes on.
+  const [gen, setGen] = useState(0)
   const [still] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [seen, setSeen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-
-  // only once it is on screen (the first slide starts from its beginning), and never while held
-  useEffect(() => {
-    const el = box.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.3 })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-  useEffect(() => {
-    if (still || hold || !seen) return
-    const t = window.setTimeout(() => setI((n) => (n + 1) % ITEMS.length), EVERY_MS)
-    return () => clearTimeout(t)
-  }, [i, hold, still, seen])
+  const go = (k: number) => { setI(Math.max(0, Math.min(LAST, k))); setGen((g) => g + 1) }
+  useStageKeys(2, {
+    next: () => { if (i >= LAST) return false; go(i + 1) },
+    prev: () => { if (i <= 0) return false; go(i - 1) },
+  })
 
   return (
-    <div ref={box} className={`gs${still ? ' still' : ''}${seen ? ' seen' : ''}`} role="region" aria-roledescription="carousel" aria-label="What the game solves"
-      onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+    <div className={`gs${still ? ' still' : ''}`} role="region" aria-roledescription="carousel" aria-label="What the game solves">
       <div className="gs-stage">
         {ITEMS.map((it, k) => {
           const Art = ART[it.id] ?? ORDER[k] ?? Walk
           return (
             <figure key={it.id} className={`gs-slide${k === i ? ' on' : ''}`} aria-hidden={k !== i} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${ITEMS.length}: ${it.title_en}`}>
-              <div className="gs-art" key={k === i && seen ? `on-${i}` : 'off'}><Art /></div>
+              <div className="gs-art" key={k === i ? `on-${gen}` : 'off'}><Art /></div>
               <figcaption><b>{it.title_en}</b><span>{it.line_en}</span></figcaption>
             </figure>
           )
         })}
       </div>
-      <div className="gs-dots" role="tablist" aria-label="Slides">
-        {ITEMS.map((it, k) => (
-          <button key={it.id} type="button" role="tab" aria-selected={k === i} aria-label={it.title_en} className={k === i ? 'on' : ''} onClick={() => setI(k)}>
-            <i style={k === i && !still && !hold && seen ? { animationDuration: `${EVERY_MS}ms` } : undefined} />
-          </button>
-        ))}
+      <div className="gs-nav">
+        <button type="button" className="btn ghost gs-step" onClick={() => go(i - 1)} disabled={i <= 0} aria-label="Previous slide">Previous</button>
+        <span className="gs-count" aria-live="polite">{i + 1} of {ITEMS.length}</span>
+        <button type="button" className="btn ghost gs-step" onClick={() => go(i + 1)} disabled={i >= LAST} aria-label="Next slide">Next</button>
       </div>
     </div>
   )
