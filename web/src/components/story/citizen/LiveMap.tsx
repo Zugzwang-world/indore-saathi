@@ -40,6 +40,9 @@ export interface LivePin {
   /** Distinct reporters, for the "people" line. */
   people?: number
   verified?: boolean
+  /** B12 (SEES): a small simulated pin that appears at its own spot, travels into the pin with this id in about
+   *  900 ms, and goes. */
+  mergeInto?: string
 }
 
 export interface LiveMapProps {

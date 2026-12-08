@@ -23,6 +23,17 @@
   font: 700 11.5px/1.25 var(--font-text); width: max-content; max-width: 100%;
 }
 .honest-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--ring); flex: none; }
+/* B12 (R21): one tag look for every category tag: ochre amber, dark ink, the category's own icon. The same rule
+   is in cards.css for the pages that do not load this file (/chat, /ops, /crew). */
+.tag {
+  --tag: var(--accent); --tag-ink: var(--accent-ink);
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 6px; border-radius: 999px;
+  background: var(--tag); color: var(--tag-ink); font: 800 15px/1.25 var(--font-display);
+  white-space: nowrap; width: max-content; max-width: 100%; min-width: 0;
+}
+.tag > svg { flex: none; color: var(--tag-ink); }
+.tag.sm { font-size: 13px; padding: 2px 8px 2px 4px; gap: 4px; }
+.tag.lg { font-size: 20px; padding: 5px 15px 5px 8px; gap: 8px; }
 .s-note { font-size: 14px; line-height: 1.45; padding: 9px 12px; border-radius: 14px; margin-top: 12px; max-width: 44ch; }
 .s-note.info { background: color-mix(in srgb, var(--ring) 12%, transparent); color: var(--muted); }
 .s-note.cap { background: var(--accent-soft); color: var(--accent2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }

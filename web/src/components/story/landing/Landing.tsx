@@ -13,15 +13,17 @@ const Qr = lazy(() => import('../../Qr').then((m) => ({ default: m.Qr })))
 export const LANDING_NAME = 'Indore Saathi'
 export const LANDING_LINE = 'Indore’s AI companion for visitors, citizens and the city'
 
-export function Landing({ qrUrl, phone, setup, setupError, running, onStart, onRunAll, onStartOver }: {
-  qrUrl: string
-  phone: boolean
+export function Landing({ qrUrl = '', phone = false, setup, setupError, running = false, onStart, onRunAll, onStartOver }: {
   setup: 'busy' | 'ok' | 'error'
   setupError: string
-  running: boolean
   onStart: () => void
-  onRunAll: () => void
-  onStartOver: () => void
+  /** B12 contract: the props below leave the landing (the QR, "Do it all for me" and "Start over" go to STAGE's
+   *  presenter menu). Optional now so STAGE can stop passing them; LAND removes them with the new landing. */
+  qrUrl?: string
+  phone?: boolean
+  running?: boolean
+  onRunAll?: () => void
+  onStartOver?: () => void
 }) {
   // The pitch loads once the page has painted (and the browser is idle), never in the first paint.
   const [load, setLoad] = useState(false)
@@ -53,10 +55,10 @@ export function Landing({ qrUrl, phone, setup, setupError, running, onStart, onR
 
       <div className="ld-act">
         <button type="button" className="btn primary" onClick={onStart}>Start</button>
-        <button type="button" className="btn ghost" onClick={onRunAll} disabled={running || setup === 'busy'}>
+        <button type="button" className="btn ghost" onClick={() => onRunAll?.()} disabled={running || setup === 'busy'}>
           <G name="spark" size={18} />Do it all for me
         </button>
-        <button type="button" className="restart" onClick={onStartOver} disabled={setup === 'busy'} title="Start over in a fresh sandbox">
+        <button type="button" className="restart" onClick={() => onStartOver?.()} disabled={setup === 'busy'} title="Start over in a fresh sandbox">
           <Icon name="reset" size={15} /><span className="ld-word">{setup === 'busy' ? 'Setting up…' : 'Start over'}</span>
         </button>
         {setup === 'error' && <p className="s-note error" role="alert">Your sandbox could not be set up ({setupError}). Start over tries again.</p>}

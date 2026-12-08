@@ -44,6 +44,17 @@ export function AgentGlyph({ id, size = 16 }: { id: AgentId | 'chief'; size?: nu
   )
 }
 
+// ---- B12 (R21): one category tag, class `tag`: amber, dark ink, the category's own icon ----
+
+export function Tag({ agent, size = 'md', className }: { agent: AgentId; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  const a = agentLook(agent)
+  return (
+    <span className={`tag${size === 'md' ? '' : ` ${size}`}${className ? ` ${className}` : ''}`}>
+      <AgentGlyph id={agent} size={size === 'lg' ? 20 : size === 'sm' ? 13 : 16} />{a.name}
+    </span>
+  )
+}
+
 // ---- Agent tags: the categories, primary first ----
 
 export interface AgentTagsProps {
@@ -60,8 +71,8 @@ export function AgentTags({ agents, lead = 'leads', size = 'md', animate = true 
       {agents.map((id, i) => {
         const a = agentLook(id)
         return (
-          <li key={id} className={i === 0 ? 'mc-tag first' : 'mc-tag'} style={{ ['--a' as string]: a.color, ['--i' as string]: i }}>
-            <span className="mc-tag-ic"><AgentGlyph id={id} size={size === 'lg' ? 18 : size === 'sm' ? 12 : 14} /></span>
+          <li key={id} className={i === 0 ? 'mc-tag first' : 'mc-tag'} style={{ ['--i' as string]: i }}>
+            <span className="mc-tag-ic"><AgentGlyph id={id} size={size === 'lg' ? 20 : size === 'sm' ? 13 : 16} /></span>
             <span className="mc-tag-name">{a.name}</span>
             {i === 0 && lead && agents.length > 1 && <span className="mc-tag-lead">{lead}</span>}
             {i > 0 && <span className="mc-tag-lead quiet">joins</span>}
