@@ -19,6 +19,10 @@ Built from docs/briefs/B12-stage-round-1.md, section "SEES: chapter 4, the city'
 - **Debug marks.** The panel's root carries `data-cases` (pin:done for each case) and `data-hook`, for the walks.
 - **Stage keys.** Next: the next lit category (its neighbours join), then the hook, then false (the page moves to chapter 5). Previous walks back, then closes the category, then false.
 
+- **Live route (stretch).** Off fixtures the joins go through ROOM's `POST /api/story/join` (`joinNeighbour` without `?mock=1`), and "Counted in this browser" shows only when a join fell back. Not walked live from this lane: making his pin live needs a paid turn, which the lane may not spend. The lead's live walk covers it.
+- **Checked after ROOM's routing fix (14:23).** On `?mock=1`, chapter 4's "Do it for me" lights Sanitation, Women safety, Traffic and Streetlights, each to 10, then the hook. The runner takes about 45 s on fixtures, mostly the page's stand-in waits.
+- **Smoke.** The `/` smoke's "synthetic" label pattern no longer matches: chapter 4 plays no synthetic voice now (the old dark-lane note and the neighbours' voice notes left with `TogetherPanel`). Told the lead.
+
 ## For the lead at merge
 
 - STAGE wires `SeesPanel` (default export or named) in place of `TogetherPanel` with `{ room, user, mine, pins, onStandIn, onNext }`, optionally `onBack`. On Start over call `resetSees()` from `sees/store.ts`.
