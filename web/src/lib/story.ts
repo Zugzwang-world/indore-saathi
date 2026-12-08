@@ -2,7 +2,7 @@
 // progress per room, and the steps "Do it for me" runs. The sandbox, the reset and the fixture fallback are the tour's
 // (lib/tour.ts), so a judge's story room behaves exactly like a tour room: `t-` + 6, reset on first open.
 import type {
-  Lang, OpsStateResponse, PublicPin, StallContent, Task, TraceStep, WatchNote,
+  AgentId, Lang, OpsStateResponse, PublicPin, ReportParams, StallContent, Task, TraceStep, WatchNote,
 } from '../../shared/types'
 import { STORY_PLACE_ID } from '../../shared/types'
 import stallRaw from '../../content/story/stall.json'
@@ -57,11 +57,25 @@ function write(key: string, value: unknown) {
 export type NoteStatus = 'waiting' | 'sending' | 'pinned' | 'done' | 'error'
 export interface WatchRun { id: string; lang: Lang; text: string; audio?: string; user: string; status: NoteStatus; count?: number; merged?: boolean; error?: string }
 
+/** B12 (STAGE): every report the presenter made in this room, in order. */
+export interface OwnReport {
+  pin: PublicPin            // kept fresh from the map poll: count, status
+  report_id?: string
+  at: string
+  agents: AgentId[]         // who it goes to, primary first: the turn's params.categories, else routeOf(kind, signals)
+  params?: ReportParams
+  voice?: boolean
+  photo?: { url?: string; state: 'checking' | 'yes' | 'no' | 'unsure' }
+  standIn?: boolean         // an example the page sent because he made no report of this kind
+}
+
 export interface StoryState {
   seeded: boolean
+  /** B12: every report the presenter made in this room, in order (chapters 3 to 6 carry on from them). */
+  mine?: OwnReport[]
   /** Chapter 2: the mission marker was reached (or "Start the mission" tapped). */
   mission?: boolean
-  /** Chapter 3: your report, its pin, its photo check and its measured times. */
+  /** Chapter 3: your report (the bins, else the first of `mine`), its pin, its photo check and its measured times. */
   report?: {
     pin: PublicPin
     report_id?: string
