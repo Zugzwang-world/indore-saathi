@@ -7,7 +7,7 @@ import type { JSX, ReactNode } from 'react'
 import { reducedMotion } from './reveal'
 import './frames.css'
 
-interface Ctx { active: boolean; step: number; done: boolean; build: number; busy: (on: boolean) => void }
+interface Ctx { active: boolean; step: number; done: boolean; build: number; busy: (on: boolean, end?: number) => void }
 const FrameCtx = createContext<Ctx>({ active: true, step: 0, done: true, build: 0, busy: () => {} })
 
 /** The frame this component stands in: whether it is on screen, its step, and whether the step's build has ended. */
@@ -25,20 +25,28 @@ interface Ctl {
   /** Runs the frame's steps to their ends, at their own pace. */
   play: (stop: () => boolean) => Promise<void>
   running: () => boolean
+  isActive: () => boolean
+  /** Lands on the frame at once with its build at the end (a key pressed while the page was still scrolling to it). */
+  arrive: () => void
 }
 const frames: Ctl[] = []
 const ordered = () => frames.slice().sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
-/** Animations inside the frame that are still running (CSS and the Web Animations API); endless ones never count. */
-function runningAnims(el: HTMLElement): Animation[] {
+/** Animations inside the frame that are still running (CSS and the Web Animations API) with more than `left` ms to go;
+ *  endless ones never count. */
+function runningAnims(el: HTMLElement, left = 0): Animation[] {
   if (typeof el.getAnimations !== 'function') return []
   return el.getAnimations({ subtree: true }).filter((a) => {
     if (a.playState !== 'running') return false
     const t = a.effect?.getComputedTiming()
-    return !(t && t.iterations === Infinity)
+    if (t && t.iterations === Infinity) return false
+    if (left > 0 && t && typeof t.endTime === 'number' && typeof t.localTime === 'number') return t.endTime - t.localTime > left
+    return true
   })
 }
+/** A key pressed this close to a build's end steps on instead: finishing it would show nothing (the lead's walk, 14:30). */
+const TAIL = 450
 
 /** The frame most on screen, if one is (the chapter's keys act on it). */
 function current(): Ctl | null {
@@ -53,14 +61,23 @@ function current(): Ctl | null {
   return bestSeen >= 0.5 ? best : null
 }
 
+/** The frame the keys last scrolled to: while the page is still scrolling there, the keys act on it. */
+let target: { f: Ctl; at: number } | null = null
 function show(f: Ctl) {
+  target = { f, at: performance.now() }
   f.el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })
+}
+function focus(): Ctl | null {
+  if (target && frames.includes(target.f) && performance.now() - target.at < 1400) return target.f
+  return current()
 }
 
 /** Chapter 6's next key. Returns false when the last frame has nothing left: the page moves on. */
 export function framesNext(): boolean {
-  const f = current()
+  const f = focus()
   const list = ordered()
+  // Still scrolling to it and its build has not begun: land there at once, built.
+  if (f && !f.isActive()) { target = null; f.arrive(); return true }
   if (!f) { if (list[0] && list[0].el.getBoundingClientRect().top > 0) { show(list[0]); return true } return false }
   if (f.next()) return true
   const i = list.indexOf(f)
@@ -70,7 +87,7 @@ export function framesNext(): boolean {
 
 /** Chapter 6's previous key. Returns false on the first frame's first step: the page moves back. */
 export function framesPrev(): boolean {
-  const f = current()
+  const f = focus()
   if (!f) return false
   if (f.prev()) return true
   const list = ordered()
@@ -102,16 +119,30 @@ export function Frame(p: { id: string; title: string; line?: string; sim?: boole
   const [done, setDone] = useState(false)
   const [build, setBuild] = useState(0)
   const jsBusy = useRef(0)
+  const endAt = useRef(0)
+  const arriving = useRef(false)
   const t0 = useRef(0)
   const st = useRef({ active, step, done })
   st.current = { active, step, done }
 
-  const busy = useCallback((on: boolean) => { jsBusy.current = Math.max(0, jsBusy.current + (on ? 1 : -1)) }, [])
+  const busy = useCallback((on: boolean, end?: number) => {
+    jsBusy.current = Math.max(0, jsBusy.current + (on ? 1 : -1))
+    if (on && end) endAt.current = Math.max(endAt.current, end)
+  }, [])
+  /** Anything still moving in this step's build. */
   const running = useCallback(() => {
     const el = ref.current
     if (!el || st.current.done) return false
     return jsBusy.current > 0 || runningAnims(el).length > 0 || performance.now() - t0.current < 350
   }, [])
+  /** Enough of the build left that finishing it shows: the next key's first job. */
+  const worthFinishing = useCallback(() => {
+    const el = ref.current
+    if (!el || st.current.done) return false
+    const now = performance.now()
+    return now - t0.current < 350 || (jsBusy.current > 0 && endAt.current - now > TAIL) || runningAnims(el, TAIL).length > 0
+  }, [])
+  const restart = () => { t0.current = performance.now(); endAt.current = 0 }
 
   // A build starts each time the frame comes on screen (and at each step).
   useEffect(() => {
@@ -119,7 +150,7 @@ export function Frame(p: { id: string; title: string; line?: string; sim?: boole
     if (!el || typeof IntersectionObserver !== 'function') { setActive(true); setDone(true); return }
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting && e.intersectionRatio >= 0.45) {
-        if (!st.current.active) { t0.current = performance.now(); setStep(0); setDone(reducedMotion()); setBuild((b) => b + 1); setActive(true) }
+        if (!st.current.active) { restart(); setStep(0); setDone(reducedMotion() || arriving.current); arriving.current = false; setBuild((b) => b + 1); setActive(true) }
       } else if (!e.isIntersecting || e.intersectionRatio < 0.15) {
         if (st.current.active) setActive(false)
       }
@@ -138,7 +169,7 @@ export function Frame(p: { id: string; title: string; line?: string; sim?: boole
   // Steps on by itself (the ring), unless the presenter's key already did.
   useEffect(() => {
     if (!p.auto || !active || !done || step >= steps - 1) return
-    const id = window.setTimeout(() => { t0.current = performance.now(); setDone(reducedMotion()); setStep((s) => Math.min(steps - 1, s + 1)) }, p.auto)
+    const id = window.setTimeout(() => { restart(); setDone(reducedMotion()); setStep((s) => Math.min(steps - 1, s + 1)) }, p.auto)
     return () => window.clearTimeout(id)
   }, [p.auto, active, done, step, steps])
 
@@ -156,9 +187,17 @@ export function Frame(p: { id: string; title: string; line?: string; sim?: boole
       id: p.id,
       el,
       running,
+      isActive: () => st.current.active,
+      arrive: () => {
+        arriving.current = true
+        el.scrollIntoView({ behavior: 'auto', block: 'start' })
+      },
       next: () => {
-        if (running()) { finish(); return true }
-        if (st.current.step < steps - 1) { t0.current = performance.now(); setDone(reducedMotion()); setStep((s) => s + 1); return true }
+        // First: finish the build that is running, so it visibly jumps to its end.
+        if (worthFinishing()) { finish(); return true }
+        // Its last moments (under TAIL ms) are not worth a press: they end at once and the key steps on.
+        if (running()) finish()
+        if (st.current.step < steps - 1) { restart(); setDone(reducedMotion()); setStep((s) => s + 1); return true }
         return false
       },
       prev: () => {
@@ -168,7 +207,7 @@ export function Frame(p: { id: string; title: string; line?: string; sim?: boole
       play: async (stop) => {
         for (let s = 0; s < steps; s++) {
           if (stop()) return
-          if (s > 0) { t0.current = performance.now(); setDone(false); setStep(s) }
+          if (s > 0) { restart(); setDone(false); setStep(s) }
           await sleep(400)
           const until = performance.now() + 25000
           while (running() && performance.now() < until) { if (stop()) return; await sleep(200) }
@@ -178,7 +217,7 @@ export function Frame(p: { id: string; title: string; line?: string; sim?: boole
     }
     frames.push(ctl)
     return () => { const i = frames.indexOf(ctl); if (i >= 0) frames.splice(i, 1) }
-  }, [p.id, steps, running, finish])
+  }, [p.id, steps, running, worthFinishing, finish])
 
   const ctx = useMemo<Ctx>(() => ({ active, step, done, build, busy }), [active, step, done, build, busy])
   return (
@@ -214,10 +253,10 @@ export function useBuild(ms: number, o: { delay?: number; at?: number; ease?: bo
   useEffect(() => {
     if (!active || step < at) { setK(0); return }
     if (end) { setK(1); return }
-    busy(true)
+    const t0 = performance.now() + delay
+    busy(true, t0 + ms)
     let raf = 0
     let live = true
-    const t0 = performance.now() + delay
     setK(0)
     const tick = (t: number) => {
       const x = Math.max(0, Math.min(1, (t - t0) / ms))
