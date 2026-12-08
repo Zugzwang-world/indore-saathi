@@ -3,9 +3,9 @@
 // the tree's motion, so they can't fall out of step; each step carries its data-beat for the spotlight (spot.tsx).
 // The close, as the reporter sees it ("Fixed, in your chat" with the crew's checked photo, or an emergency's fixed 112
 // reply), sits beside the City Ops phone (FlowClose, in CityPanel).
-import type { CSSProperties } from 'react'
 import type { ChatMessage, OpsStateResponse } from '../../../../shared/types'
-import { AGENT_BY_ID, FLOW_BY_ID, flowChecks, flowTitle, type FlowCheckId } from '../../../lib/ops'
+import type { FlowId } from '../../../../shared/types'
+import { AGENT_BY_ID, FLOW_BY_ID, FLOWS, flowChecks, flowTitle, type FlowCheckId } from '../../../lib/ops'
 import { derivedTicks, flowTask, useFlows } from './flowStore'
 import { G } from '../glyphs'
 
@@ -17,7 +17,12 @@ const BEAT: Partial<Record<FlowCheckId, string>> = {
 /** The selected flow's steps and which are done, from this page's runs and from the room's state (a reload, a step by hand). */
 export function useFlowSteps(ops: OpsStateResponse | null) {
   const s = useFlows()
-  const id = s.selected
+  // B12 (R33): the steps follow the case in view: the agent's chat open on the phone, else the chosen flow.
+  const v = s.view
+  const viewFlow: FlowId | undefined = v === 'group' ? undefined
+    : s.running && FLOW_BY_ID.get(s.running)?.agent === v ? s.running
+      : (FLOWS.find((x) => x.full && x.agent === v) ?? FLOWS.find((x) => x.agent === v) ?? FLOWS.find((x) => x.full && x.with?.includes(v)))?.id
+  const id = viewFlow ?? s.selected
   const f = FLOW_BY_ID.get(id)
   if (!f) return null
   const run = s.runs[id]
@@ -38,10 +43,15 @@ export function FlowSteps({ ops }: { ops: OpsStateResponse | null }) {
   if (!st) return null
   const { f, run, running, ticks, items, now, agents } = st
   return (
-    <section className={`fst${running ? ' running' : ''}`} aria-label={`${flowTitle(f)}: the steps`} style={{ '--a': AGENT_BY_ID.get(f.agent)?.color } as CSSProperties}>
+    <section className={`fst${running ? ' running' : ''}`} aria-label={`${flowTitle(f)}: the steps`}>
       <p className="fst-head">
         <b>{flowTitle(f)}</b>
-        <span>{agents.map((a) => AGENT_BY_ID.get(a)?.name_en).join(' + ')}</span>
+        {agents.map((a) => (
+          <span key={a} className="tag sm fst-tag">
+            <svg viewBox="0 0 16 16" width={14} height={14} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={AGENT_BY_ID.get(a)?.icon ?? ''} /></svg>
+            {AGENT_BY_ID.get(a)?.name_en}
+          </span>
+        ))}
         {running && <span className="fs-running" role="status"><i aria-hidden="true" />Running</span>}
       </p>
       <ol className="fst-items">
