@@ -8,9 +8,11 @@
 import { useCallback, useMemo } from 'react';
 import beats from '../../../content/story/beats.json';
 
-export interface Beat { id: string; el?: Element | string | null; ms?: number }
+/** B12 (R26): `vars` fill the line's {placeholders} with the report's own words ("Understood: {category}"). A line
+ *  whose placeholder has no value falls back to the beat's `plain` line, else shows no caption: never a wrong word. */
+export interface Beat { id: string; el?: Element | string | null; ms?: number; vars?: Record<string, string | undefined> }
 
-type BeatLine = { line: string; ms?: number };
+type BeatLine = { line: string; plain?: string; ms?: number };
 const LINES = beats as Record<string, BeatLine>;
 
 declare global { interface Window { __beats?: { id: string; t: number; rect: DOMRect | null; line: string }[] } }
@@ -178,7 +180,7 @@ async function runSpot(b: Beat, who: object): Promise<void> {
     if (phone) el.classList.add('is-spot-ring');
     else track(el, my);
   }
-  const line = entry?.line ?? '';
+  const line = fillLine(entry, b.vars);
   n.cap.textContent = line;
   n.cap.classList.toggle('on', Boolean(line));
   if (!el || whole) n.cap.classList.remove('top');
@@ -189,6 +191,18 @@ async function runSpot(b: Beat, who: object): Promise<void> {
 
   await rest();
   if (my === token) clearAll();
+}
+
+/** The beat's line with its {placeholders} filled; the plain line (or none) when a value is missing. */
+export function fillLine(entry: BeatLine | undefined, vars?: Beat['vars']): string {
+  if (!entry) return '';
+  let missing = false;
+  const out = entry.line.replace(/\{(\w+)\}/g, (_, k: string) => {
+    const v = vars?.[k];
+    if (!v) { missing = true; return ''; }
+    return v;
+  });
+  return missing ? entry.plain ?? '' : out;
 }
 
 export function useSpot(): { spot(b: Beat): Promise<void>; clear(): void } {

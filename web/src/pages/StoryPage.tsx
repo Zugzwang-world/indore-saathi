@@ -8,7 +8,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import '../components/story/story.css'
 import type {
-  ChatMessage, DecideResponse, ForecastResponse, MissionDetail, OpsStateResponse, PublicPin, TurnEvent,
+  AgentId, ChatMessage, DecideResponse, ForecastResponse, Lang, MissionDetail, OpsStateResponse, PublicPin, TurnEvent,
 } from '../../shared/types'
 import { MISSION_EVENT, ROOM_RE, STORY_PLACE_ID, STORY_PLACE_LABEL } from '../../shared/types'
 import { decide, getForecast, getThread, type Source, type TurnInput } from '../lib/api'
@@ -17,9 +17,12 @@ import { pollVisible } from '../lib/poll'
 import { getUserId, loadChat, saveChat } from '../lib/store'
 import { firstImage, isMock, loadTourMap, resetSandbox, sandboxRoom, tourSend, warm } from '../lib/tour'
 import {
-  APPROVE_LINE, askedChapter, autoResets, CHAPTERS, errText, FRESH, loadStory,
-  noteAudio, noteLanded, ourTask, reconcileWatch, saveStory, sleep, STORY_LINES, taskAt, waitFor, watchDone, watchRuns, type StoryState, type WatchRun,
+  APPROVE_LINE, askedChapter, autoResets, CHAPTERS, errText, FRESH, freshMine, loadStory,
+  ourTask, reconcileWatch, reportVars, saveStory, sleep, STORY_LINES, taskAt, upsertMine, waitFor, watchDone, type OwnReport, type StoryState,
 } from '../lib/story'
+import casesRaw from '../../content/story/cases.json'
+import { setStageChapter, useStageKeys, useStageRoot } from '../components/story/stage'
+import { openTab, resetSees, runJoin, showHook, useSees } from '../components/story/sees/store'
 import { Rail } from '../components/story/Rail'
 import type { PathLive } from '../components/story/graphics'
 import { Landing } from '../components/story/landing/Landing'
@@ -31,26 +34,26 @@ import { Icon } from '../components/bits'
 // B9 (CITIZEN): chapters 3 and 4 mirror the chat's motion cards on the live map and in the steps beside the phone.
 import type { MotionCard } from '../../shared/types'
 import { emitCardActivity, latestTurn, storedTurnCards, type TurnCards } from '../components/story/citizen/mirror'
-import type { TogetherTab } from '../components/story/TogetherPanel'
-import type { DarkRun } from '../components/story/citizen/together'
 
 const ReportPanel = lazy(() => import('../components/story/ReportPanel'))
-const TogetherPanel = lazy(() => import('../components/story/TogetherPanel'))
+/** B12 (SEES): chapter 4, the city's picture, in place of B9's TogetherPanel. */
+const SeesPanel = lazy(() => import('../components/story/sees/SeesPanel'))
+const framesLib = () => import('../components/story/learn/Frame')
 const CityPanel = lazy(() => import('../components/story/CityPanel'))
 /** B9 OPS: chapter 5's family tree and its flow buttons (they bring City Ops' agents file, so they load with chapter 5). */
 const CityGraphic = lazy(() => import('../components/story/ops/CityGraphic'))
 const flowLib = () => import('../components/story/ops/flowStore')
 const LearnPanel = lazy(() => import('../components/story/LearnPanel'))
 const StepTrail = lazy(() => import('../components/story/citizen/StepTrail'))
-/** B9, chapter 4: the dark-lane report's sender, loaded only when it runs. */
-const togetherLib = () => import('../components/story/citizen/together')
+/** B12 (R22): the stand-in reports, one per case he may not have reported (the bins, the dark lane, traffic). */
+const CASES = casesRaw as { agent: AgentId; lang: Lang; text: string }[]
 /** City Ops' client (and its agents file) loads only when the story first talks to City Ops, not with chapter 1. */
 const opsLib = () => import('../lib/ops')
 
 /** B11 (R6): where a beat looks when no element carries its data-beat yet (parts that exist today). */
 const BEAT_FALLBACK: Record<string, string> = {
   'c3-understood': '#ch-3 .cz-phone', 'c3-placed': '#ch-3 .cz-map-chip', 'c3-onmap': '#ch-3 .cz-mapbox', 'c3-photo': '#ch-3 .cz-phone', 'c3-sent': '#ch-3 .cz-status',
-  'c4-joined': '#ch-4 .cz-notes', 'c4-conversation': '#ch-4 .cz-conv',
+  'c4-joined': '#ch-4 .sees',
   'c5-routed': '#ch-5 .cg', 'c5-proposed': '#ch-5 .cg', 'c5-approved': '#ch-5 .cg', 'c5-onway': '#ch-5 .cg', 'c5-rejected': '#ch-5 .cg', 'c5-verified': '#ch-5 .cg', 'c5-fixed': '#ch-5 .cg',
 }
 const C3_BEATS = ['c3-understood', 'c3-placed', 'c3-onmap', 'c3-photo', 'c3-sent']
@@ -113,6 +116,13 @@ export default function StoryPage() {
   // ---- Where you are: the chapter crossing the middle of the screen; panels mount as their chapter nears ----
   const asked = useMemo(askedChapter, [])
   const [current, setCurrent] = useState(asked ?? 1)
+  // B12: chapter 5 has been the chapter on screen (the chief's chat opens, and posts its brief, only then).
+  const [arrived, setArrived] = useState(false)
+  const arrivedRef = useRef(arrived)
+  arrivedRef.current = arrived
+  useEffect(() => { if (current === 5) setArrived(true) }, [current])
+  // B12: the presenter's keys know the chapter on screen.
+  useEffect(() => { setStageChapter(current) }, [current])
   // Chapter 1 (and the chapter asked for); the others mount as they come near.
   const [near, setNear] = useState<Set<number>>(() => new Set(asked ? [1, asked] : [1]))
   const mount = useCallback((n: number) => setNear((s) => (s.has(n) ? s : new Set([...s, n]))), [])
@@ -163,6 +173,20 @@ export default function StoryPage() {
     // Panels above may still be loading and push the chapter down while the page scrolls: land on it once settled.
     setTimeout(() => { if (el && Math.abs(el.getBoundingClientRect().top) > 24) el.scrollIntoView({ behavior: 'auto', block: 'start' }) }, 900)
   }, [mount])
+  // B12: the presenter's keys (stage.ts): when the chapter on screen has nothing left to step, the page moves.
+  // Chapter 6's frames step on the keys (LEARN's framesNext and framesPrev), once its module is loaded.
+  const frames = useRef<typeof import('../components/story/learn/Frame') | null>(null)
+  useEffect(() => { if (near.has(6) && !frames.current) void framesLib().then((m) => { frames.current = m }).catch(() => undefined) }, [near])
+  useStageKeys(6, { next: () => frames.current?.framesNext() ?? false, prev: () => frames.current?.framesPrev() ?? false })
+  // Two presses in a row while the page is still scrolling count from where the first one went.
+  const keyGo = useRef({ to: 0, at: 0 })
+  useStageRoot((dir, from) => {
+    const base = Date.now() - keyGo.current.at < 1400 ? keyGo.current.to : from
+    const to = Math.max(1, Math.min(6, base + dir))
+    if (to === base) return
+    keyGo.current = { to, at: Date.now() }
+    go(to)
+  })
   // ?chapter=N: jump there once the page has its layout (and again after the first lazy panels settle).
   useEffect(() => {
     if (!asked) return
@@ -228,34 +252,40 @@ export default function StoryPage() {
   // B11 (R6): every step of a run gets its moment. Each beat lights its part (data-beat="<id>", else the fallback
   // that exists today), captions it, and the run moves on only when the beat is over: nothing races.
   const { spot, clear: clearSpot } = useSpot()
-  const spotBeat = useCallback((bid: string, fallback?: string) => {
+  type Vars = Record<string, string | undefined>
+  const spotBeat = useCallback((bid: string, fallback?: string, vars?: Vars) => {
     const own = document.querySelector(`[data-beat="${bid}"]`)
-    return spot({ id: bid, el: own ? undefined : fallback ?? BEAT_FALLBACK[bid] })
+    return spot({ id: bid, el: own ? undefined : fallback ?? BEAT_FALLBACK[bid], vars })
   }, [spot])
-  const beat = async (id: number, ...bs: (string | [string, string])[]): Promise<boolean> => {
+  const beat = async (id: number, ...bs: (string | [string, string] | [string, string, Vars])[]): Promise<boolean> => {
     for (const b of bs) {
       if (!alive(id)) return false
-      const [bid, fallback] = typeof b === 'string' ? [b, undefined] : b
-      await spotBeat(bid, fallback)
+      const [bid, fallback, vars] = typeof b === 'string' ? [b, undefined, undefined] : b
+      await spotBeat(bid, fallback, vars)
     }
     return alive(id)
+  }
+  /** Chapter 3's beats for one of his reports: its own words; the photo's beat only when a photo went (R26). */
+  const c3Beats = (r?: OwnReport): [string, string, Vars][] => {
+    const v = reportVars(r)
+    return C3_BEATS.filter((b) => b !== 'c3-photo' || Boolean(r?.photo)).map((b) => [b, BEAT_FALLBACK[b], v])
   }
   // R6 by hand: the same beats when the visitor does the step themselves, one after another, each set once; never
   // while a run is going (a run that starts takes the spotlight over).
   const runningRef = useRef(running)
   runningRef.current = running
-  const handQ = useRef<string[]>([])
+  const handQ = useRef<{ id: string; vars?: Vars }[]>([])
   const handBusy = useRef(false)
   const handFired = useRef(new Set<string>())
-  const handBeat = useCallback((key: string, ...ids: string[]) => {
+  const handBeat = useCallback((key: string, ...ids: (string | { id: string; vars?: Vars })[]) => {
     if (runningRef.current !== null || handFired.current.has(key)) return
     handFired.current.add(key)
-    handQ.current.push(...ids)
+    handQ.current.push(...ids.map((b) => (typeof b === 'string' ? { id: b } : b)))
     if (handBusy.current) return
     handBusy.current = true
     void (async () => {
       try {
-        while (handQ.current.length && runningRef.current === null) await spotBeat(handQ.current.shift()!)
+        while (handQ.current.length && runningRef.current === null) { const b = handQ.current.shift()!; await spotBeat(b.id, undefined, b.vars) }
       } finally { handQ.current = []; handBusy.current = false }
     })()
   }, [spotBeat])
@@ -264,8 +294,6 @@ export default function StoryPage() {
   const [ask, setAsk] = useState<{ text: string; n: number; photoSample?: boolean }>()
   const [chatOpen, setChatOpen] = useState(false)
   const [pathLive, setPathLive] = useState<PathLive>()
-  // Chapter 4's issue page, open on a pin (B9: the conversation the phone shows).
-  const [issueOpen, setIssueOpen] = useState<string | null>(null)
   // B9: every turn's motion cards (the chat's; saved with it), mirrored on chapter 3's map and in its steps.
   const [turnCards, setTurnCards] = useState<TurnCards>(() => storedTurnCards(room, user))
   useEffect(() => { if (gen > 0) setTurnCards(storedTurnCards(room, user)) }, [gen, room, user])
@@ -273,17 +301,44 @@ export default function StoryPage() {
     setTurnCards((t) => ({ ...t, [turn]: cards }))
     emitCardActivity(cards)
   }, [])
-  // B9, chapter 4: the phone's tab (the city's side as reports arrive, or the issue's conversation).
-  const [tab4, setTab4] = useState<TogetherTab>('reports')
+  // B12: what the turn on its way carries (its voice, its photo, the agents it was routed to), for `mine`.
+  const turnRef = useRef<{ voice: boolean; photo: boolean; agents?: AgentId[]; pinId?: string; standIn?: boolean; text?: string }>({ voice: false, photo: false })
 
   const sendTurn = useCallback((input: TurnInput, onEvent: (e: TurnEvent, source: Source) => void, signal?: AbortSignal) => {
     setPathLive({ steps: [], pinned: false, voice: Boolean(input.audio) })
+    turnRef.current = { voice: Boolean(input.audio), photo: Boolean(input.photo), text: input.text?.trim() || undefined }
     return tourSend(input, onEvent, signal)
   }, [])
+  /** B12: one of his turn's events into `mine` (every pin his own chat makes, in order). */
+  const mineEvent = useCallback((e: TurnEvent) => {
+    const t = turnRef.current
+    if (e.type === 'heard') { t.voice = true; if (e.text) t.text = e.text }
+    if (e.type === 'step' && e.step.step === 'route' && e.step.ok && typeof e.step.detail?.agent === 'string') {
+      const withs = String(e.step.detail?.with ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+      t.agents = [e.step.detail.agent as AgentId, ...(withs as AgentId[])]
+      if (t.pinId) { const id = t.pinId; setSt((s) => { const r = s.mine?.find((x) => x.pin.id === id); return r ? { ...s, mine: upsertMine(s.mine, r.pin, { agents: t.agents }) } : s }) }
+    }
+    if (e.type === 'pin') {
+      t.pinId = e.pin.id
+      setSt((s) => ({ ...s, mine: upsertMine(s.mine, e.pin, {
+        report_id: e.report_id, voice: t.voice || undefined, agents: t.agents, standIn: t.standIn || undefined, text: t.text,
+        photo: t.photo && !s.mine?.find((x) => x.pin.id === e.pin.id)?.photo ? { state: 'checking' } : undefined,
+      }) }))
+    }
+    if (e.type === 'params') {
+      const p = e.params
+      setSt((s) => { const r = s.mine?.find((x) => x.pin.id === p.pin_id); return r ? { ...s, mine: upsertMine(s.mine, r.pin, { params: p, agents: p.categories }) } : s })
+    }
+    if (e.type === 'photo') {
+      const url = e.public ? `/api/issue/photo?room=${encodeURIComponent(room)}&id=${encodeURIComponent(e.report_id)}` : undefined
+      setSt((s) => ({ ...s, mine: upsertMine(s.mine, e.pin, { photo: { state: e.check.matches, url, sample: e.sample } }) }))
+    }
+  }, [room])
 
   const turnSource = useRef<Source>('live')
   const onTurnEvent = useCallback((e: TurnEvent, source?: Source) => {
     if (source) turnSource.current = source
+    mineEvent(e)
     switch (e.type) {
       case 'step':
         setPathLive((p) => (p ? { ...p, steps: [...p.steps, { step: e.step.step, ms: e.step.ms }] } : p))
@@ -311,8 +366,13 @@ export default function StoryPage() {
       case 'done':
         setSt((s) => (s.report && (!e.report_id || e.report_id === s.report.report_id) && !s.report.steps
           ? { ...s, report: { ...s.report, steps: e.trace, total_ms: e.timings.total_ms } } : s))
-        // B11 (R6) by hand: your own report, typed or spoken, gets chapter 3's beats once (a run plays its own).
-        setTimeout(() => { const r = stRef.current.report; if (r) handBeat(`c3:${r.pin.id}`, ...C3_BEATS) }, 400)
+        // B11 (R6) by hand, B12 (R26): each of his reports, typed or spoken, gets chapter 3's beats once, in its own
+        // words (a run plays its own).
+        setTimeout(() => {
+          const pid = turnRef.current.pinId
+          const r = pid ? stRef.current.mine?.find((x) => x.pin.id === pid) : undefined
+          if (r) handBeat(`c3:${r.pin.id}`, ...c3Beats(r).map(([id, , vars]) => ({ id, vars })))
+        }, 400)
         // B10 (PHONE): on a phone the chat sheet stays open after a turn, so the pin, the voice note and the photo
         // happen in one go; it closes when the visitor closes it (or when a "Do it for me" run moves past chapter 3).
         break
@@ -323,7 +383,44 @@ export default function StoryPage() {
         note(3, { tone: 'error', text: `${e.message} Try again, or tap Do it for me.` })
         break
     }
-  }, [note]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [note, mineEvent]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** B12 (R22): his reports with fresh pins; and a stand-in for a case he did not report, through the real pipeline. */
+  const mine = useMemo(() => freshMine(st.mine, pins), [st.mine, pins])
+  const mineRef = useRef(mine)
+  mineRef.current = mine
+  const standInBusy = useRef(new Set<AgentId>())
+  // One at a time: "Add example reports" asks for all three at once, and each lands before the next is sent.
+  const standInQ = useRef<Promise<unknown>>(Promise.resolve())
+  const sendStandIn = useCallback((agent: AgentId): Promise<OwnReport | undefined> => {
+    const next = standInQ.current.then(() => sendStandInNow(agent), () => sendStandInNow(agent))
+    standInQ.current = next
+    return next
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const sendStandInNow = async (agent: AgentId): Promise<OwnReport | undefined> => {
+    const has = () => mineRef.current.find((r) => r.agents.includes(agent))
+    if (has()) return has()
+    const c = CASES.find((x) => x.agent === agent)
+    if (!c || standInBusy.current.has(agent)) return undefined
+    standInBusy.current.add(agent)
+    try {
+      // The case's own agent until the live turn's route and params name them (sample data names none).
+      const t = { voice: false, photo: false, standIn: true, agents: [c.agent], text: c.text } as typeof turnRef.current
+      const onEvent = (e: TurnEvent) => {
+        const keep = turnRef.current
+        turnRef.current = t
+        try { mineEvent(e) } finally { turnRef.current = keep }
+        if (e.type === 'cap') note(4, { tone: 'cap', text: e.message.text })
+        if (e.type === 'error') note(4, { tone: 'error', text: `The example report did not go through: ${e.message}` })
+      }
+      await tourSend({ room, user, text: c.text, voice: false, placeId: STORY_PLACE_ID }, onEvent)
+      await waitFor(() => Boolean(has()), 4000, 200)
+      return has()
+    } catch (e) {
+      note(4, { tone: 'error', text: `The example report did not go through: ${errText(e)}` })
+      return undefined
+    } finally { standInBusy.current.delete(agent) }
+  }
 
   // ---- Chapter 2: the mission marker hands the place to chapter 3 ----
   const lastMission = useRef(0)
@@ -425,8 +522,10 @@ export default function StoryPage() {
     // B11 (R6): what Saathi understood (the sorting is the powerful part), then where, the pin, the photo, the department.
     if (ok && stRef.current.report && alive(id)) {
       await sleep(400)
-      await beat(id, ['c3-understood', '#ch-3 .cz-phone'], ['c3-placed', '#ch-3 .cz-map-chip'], ['c3-onmap', '#ch-3 .cz-mapbox'],
-        ['c3-photo', '#ch-3 .cz-phone'], ['c3-sent', '#ch-3 .cz-status'])
+      await sleep(300)
+      const r = mineRef.current.find((x) => x.pin.id === stRef.current.report?.pin.id) ?? mineRef.current[0]
+      handFired.current.add(`c3:${r?.pin.id}`)
+      await beat(id, ...c3Beats(r))
     }
     if (!stay && phoneRef.current && stRef.current.report && alive(id)) {
       await sleep(600)
@@ -435,99 +534,31 @@ export default function StoryPage() {
     return ok && Boolean(stRef.current.report) && alive(id)
   }
 
-  const patchNote = (nid: string, f: Partial<WatchRun>) => setSt((s) => (s.watch
-    ? { ...s, watch: { ...s.watch, notes: s.watch.notes.map((n) => (n.id === nid ? { ...n, ...f } : n)) } } : s))
-  const bumpPin = (p: PublicPin) => setSt((s) => (s.report && s.report.pin.id === p.id && p.count >= s.report.pin.count ? { ...s, report: { ...s.report, pin: p } } : s))
-
-  const ensureWatch = async (id: number): Promise<boolean> => {
+  /** B12 (R29): chapter 4's run: his three cases (a stand-in for any he did not report), then each one's neighbours join
+   *  its pin (SEES's runJoin), one category after another. The hook shows when they have. */
+  const ensureSees = async (id: number): Promise<boolean> => {
+    const had = Boolean(stRef.current.report)
     if (!(await ensureReport(id))) return false
-    if (watchDone(stRef.current.watch)) return true
-    if (watching.current) {
-      await waitFor(() => watchDone(stRef.current.watch) || !watching.current || !alive(id), 90_000)
-      return watchDone(stRef.current.watch)
-    }
-    // After a reload, the live pin first says which notes really landed (at most a few seconds).
-    if (!reconciled.current) await waitFor(() => reconciled.current || !alive(id), 8000)
-    reconciled.current = true
-    if (watchDone(stRef.current.watch)) return true
-    watching.current = true
     mount(4)
     note(4, undefined)
-    // Resume: notes already through stay; waiting and failed ones are sent (again).
-    const runs = stRef.current.watch?.notes.length ? stRef.current.watch.notes : watchRuns(room)
-    setSt((s) => ({ ...s, watch: { notes: runs, done: false } }))
-    // One at a time: each note lands on the pin before the next, so the count reads 2, 3, 4.
-    for (const r of runs) {
-      if (!alive(id)) break
-      if (noteLanded(r)) continue
-      patchNote(r.id, { status: 'sending', error: undefined })
-      // The note's synthetic voice goes through the real pipeline (Scribe, then the same steps as yours); its text
-      // stands in on sample data, when the file is missing, or when the voice did not make a pin (the voice budget
-      // spent, say). Every send carries the note's own user and the place.
-      const audio = isMock() ? undefined : await noteAudio(r.audio)
-      let pinned = false
-      const onEvent = (e: TurnEvent) => {
-        if (e.type === 'pin') { pinned = true; patchNote(r.id, { status: 'pinned', count: e.pin.count, merged: e.merged }); bumpPin(e.pin) }
-        if (e.type === 'cap') note(4, { tone: 'cap', text: e.message.text })
-        if (e.type === 'error') note(4, { tone: 'error', text: `A note did not go through: ${e.message}` })
-      }
-      try {
-        if (audio) await tourSend({ room, user: r.user, audio, audioName: `${r.id}.mp3`, voice: false, placeId: STORY_PLACE_ID }, onEvent)
-        if (!pinned && alive(id)) await tourSend({ room, user: r.user, text: r.text, voice: false, placeId: STORY_PLACE_ID }, onEvent)
-        patchNote(r.id, pinned ? { status: 'done' } : { status: 'error', error: 'Not placed' })
-      } catch (e) {
-        patchNote(r.id, { status: 'error', error: 'Connection dropped' })
-        note(4, { tone: 'error', text: `A note did not go through: ${errText(e)}` })
-      }
-      await sleep(250)
+    // A report made by this run showed its beats in chapter 3: back to the city's picture.
+    if (!had) { go(4); await sleep(900) }
+    for (const a of ['women_safety', 'traffic'] as AgentId[]) {
+      if (!alive(id)) return false
+      if (!mineRef.current.some((r) => r.agents.includes(a))) await sendStandIn(a)
     }
-    // Watch is done only when every note went through; otherwise "Send the rest" (or Do it for me) carries on.
-    setSt((s) => (s.watch ? { ...s, watch: { ...s.watch, done: watchDone(s.watch) } } : s))
-    watching.current = false
-    await sleep(50)
-    const ok = watchDone(stRef.current.watch)
-    // The issue page opens on your pin: the count of people, the photos, verified, the timeline.
-    if (ok && stRef.current.report) setIssueOpen(stRef.current.report.pin.id)
-    if (!ok && alive(id)) note(4, { tone: 'error', text: 'Not every note went through. Send the rest to finish.' })
-    return ok && alive(id)
-  }
 
-  /** B9, chapter 4: the dark-lane report, from a simulated neighbour, through the real pipeline. */
-  const darkBusy = useRef(false)
-  const darkDone = () => stRef.current.dark?.status === 'done'
-  const ensureDark = async (id: number): Promise<boolean> => {
-    if (darkDone()) return true
-    if (darkBusy.current) { await waitFor(() => !darkBusy.current || !alive(id), 60_000); return darkDone() }
-    darkBusy.current = true
-    note(4, undefined)
-    try {
-      const { runDarkLane } = await togetherLib()
-      const r = await runDarkLane(room, (d: DarkRun) => { setSt((s) => ({ ...s, dark: d })); emitCardActivity(d.cards, d.pin?.id) }, () => alive(id))
-      if (r.status !== 'done' && alive(id)) note(4, { tone: 'error', text: `The dark-lane report did not go through${r.error ? `: ${r.error}` : ''}. Try again.` })
-      return r.status === 'done' && alive(id)
-    } catch (e) {
-      note(4, { tone: 'error', text: `The dark-lane report did not go through: ${errText(e)}` })
-      return false
-    } finally { darkBusy.current = false }
-  }
-  /** B9, chapter 4 in order: the others join (Watch), the dark lane is sorted and routed, then the conversation. */
-  const ensureTogether = async (id: number): Promise<boolean> => {
-    if (!(await ensureWatch(id))) return false
-    setTab4('reports')
-    await sleep(900)
-    // B11 (R6): the neighbours' reports joined your pin.
-    if (!(await beat(id, ['c4-joined', '#ch-4 .cz-notes']))) return false
-    // The dark lane is the cross-category example; if its turn fails, "Do it all for me" still goes on to chapters 5 and 6.
-    const dark = await ensureDark(id)
+    for (const r of mineRef.current) {
+      if (!alive(id)) return false
+      openTab(r.agents[0])
+      await sleep(500)
+      await runJoin(room, r)
+      await sleep(700)
+    }
     if (!alive(id)) return false
-    // B11 (R6): the new report, step by step: understood, its two tags, the details, sent to its agents, the queue.
-    if (dark && !(await beat(id, ['c4-understood', '#ch-4 .cz-feed'], ['c4-tags', '#ch-4 .cz-feed'], ['c4-params', '#ch-4 .cz-feed'],
-      ['c4-sent', '#ch-4 .cz-feed'], ['c4-queue', '#ch-4 .cz-feed']))) return false
-    if (!alive(id)) return false
-    if (stRef.current.report) setIssueOpen(stRef.current.report.pin.id)
-    setTab4('conversation')
-    await sleep(700)
-    await beat(id, ['c4-conversation', '#ch-4 .cz-conv'])
+    // Then the hook: each category is an AI agent.
+    showHook()
+    await sleep(1800)
     return alive(id)
   }
 
@@ -556,9 +587,13 @@ export default function StoryPage() {
    *  "Approve, but send 3" (spoken), the crew, the overflowing photo turned down, the cleared one verified, the close. */
   const ensureCityActs = async (id: number): Promise<boolean> => {
     if (stRef.current.closed) return true
-    if (!(await ensureWatch(id))) return false
+    if (!(await ensureReport(id))) return false
     mount(5)
     note(5, undefined)
+    // B12 (C5): the chief's brief first: it is posted when he arrives at chapter 5; a run that brings him gives it a
+    // moment on screen before the Sanitation flow starts.
+    if (!arrivedRef.current) { setArrived(true); await sleep(2600) }
+    if (!alive(id)) return false
     const lib = await flowLib()
     // Another flow tapped meanwhile: let it finish first, so this run is the sanitation flow's own (OPS review).
     await waitFor(() => !lib.flowsNow().running || !alive(id), 60_000, 500)
@@ -572,7 +607,7 @@ export default function StoryPage() {
       await waitFor(() => has() || ended || !alive(id), 60_000, 250)
       if (!alive(id)) return false
       if (!has()) continue
-      await beat(id, bid)
+      await beat(id, [bid, BEAT_FALLBACK[bid], { agents: 'Sanitation' }])
     }
     const run = await going
     if (!alive(id)) return false
@@ -585,26 +620,20 @@ export default function StoryPage() {
 
   // B9: "Updated from your issue" moves with your report and again with your fix, so chapter 6's Do it for me makes
   // both (chapter 5's run, which reports first when needed), then approves the card the chief proposes for your place.
+  // B12: chapter 6's run: his report (the frames start from it), tonight's forecast, then every frame to its end
+  // (LEARN's playFrames). The decision's Approve stays his, on frame 1.
   const ensureLearn = async (id: number): Promise<boolean> => {
-    await ensureCityActs(id)
-    if (!alive(id)) return false
+    if (!(await ensureReport(id))) return false
     mount(6)
     note(6, undefined)
-    const f = forecastRef.current?.data ?? (await loadForecast())
-    if (!f) { note(6, { tone: 'error', text: 'The forecast did not load. Try again.' }); return false }
-    const done = new Set(stRef.current.decided ?? [])
-    const d = f.decisions.find((x) => x.includes_your_issue && x.status !== 'approved' && !done.has(x.id))
-      ?? f.decisions.find((x) => x.status !== 'approved' && !done.has(x.id))
-    if (d) {
-      try { onApproved((await decide(room, d.id)).data) } catch (e) { note(6, { tone: 'error', text: `Approve did not go through: ${errText(e)}` }); return false }
-    }
-    await loadForecast()
-    // B11 (R6): your report moved tonight's forecast (chapter 6's own story plays its other beats).
-    await beat(id, 'c6-yours')
+    if (!forecastRef.current) await loadForecast()
+    if (!alive(id)) return false
+    await sleep(600)
+    try { await (await framesLib()).playFrames() } catch { /* the frames not there yet: the chapter shows as it is */ }
     return alive(id)
   }
 
-  const RUN: Record<number, (id: number) => Promise<boolean>> = { 3: (id) => ensureReport(id, true), 4: ensureTogether, 5: ensureCityActs, 6: ensureLearn }
+  const RUN: Record<number, (id: number) => Promise<boolean>> = { 3: (id) => ensureReport(id, true), 4: ensureSees, 5: ensureCityActs, 6: ensureLearn }
   const runChapter = async (n: number) => {
     if (running !== null) return
     unlockAudio()
@@ -636,11 +665,14 @@ export default function StoryPage() {
       through = n
       await sleep(1600)
     }
-    // B11 (R6): the loop ends on the closing line, at the end of chapter 6.
-    if (through === 6) await beat(id, 'c6-close')
+    // The loop ends on the closing, at the end of chapter 6: its own words are on screen, so no caption over them.
+    if (through === 6 && alive(id)) {
+      const fin = document.querySelector('[data-beat="c6-close"]')
+      fin?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+    }
     if (alive(id)) { setRunning(null); setAuto(false) }
   }
-  const stop = () => { runId.current++; watching.current = false; clearSpot(); setRunning(null); setAuto(false) }
+  const stop = () => { runId.current++; watching.current = false; clearSpot(); setRunning(null); setAuto(false); void framesLib().then((m) => m.stopFrames()).catch(() => undefined) }
 
   // B11 (R6) by hand, chapter 5: the sanitation flow tapped by the visitor gets the same beats as its ticks land.
   // Ticks already there when this starts (a run that just ended, a reload) never replay.
@@ -662,17 +694,12 @@ export default function StoryPage() {
           if (seen.has(t)) continue
           seen.add(t)
           const b = C5_BEATS.find(([k]) => k === t)
-          if (b) handBeat(`c5:${gen}:${n}:${t}`, b[1])
+          if (b) handBeat(`c5:${gen}:${n}:${t}`, { id: b[1], vars: { agents: 'Sanitation' } })
         }
       }, 300)
     })
     return () => { off = true; clearInterval(timer) }
   }, [current, running, gen, handBeat])
-  // B11 (R6) by hand, chapter 4: opening the report's conversation yourself gets its beat (once per room).
-  const onTab4 = useCallback((t: TogetherTab) => {
-    setTab4(t)
-    if (t === 'conversation') setTimeout(() => handBeat(`c4conv:${gen}`, 'c4-conversation'), 350)
-  }, [gen, handBeat])
 
   /** Forget this browser's progress in the room (the server's room is reset separately). */
   function forgetProgress(seeded = true) {
@@ -684,8 +711,9 @@ export default function StoryPage() {
     setPathLive(undefined)
     setOps(null)
     setFixedMsg(undefined)
-    setIssueOpen(null)
     setForecast(undefined)
+    resetSees()
+    setArrived(false)
     setAsk(undefined)
     setNotes({})
     setGen((g) => g + 1)
@@ -706,10 +734,12 @@ export default function StoryPage() {
   }
 
   // ---- What is done, and what waits ----
-  const watchCount = ourPin?.count ?? 0
+  const sees = useSees()
+  const seen4 = mine.length > 0 && mine.every((r) => sees.joins[r.pin.id]?.done)
   const done = (n: number) => Boolean(st.passed?.includes(n)) || (n === 1 ? current > 1 || reported : n === 2 ? Boolean(st.mission) : n === 3 ? reported
-    : n === 4 ? watchDone(st.watch) || watchCount >= 4 : n === 5 ? closed : (st.decided?.length ?? 0) > 0)
-  const locked = (n: number) => (n === 4 || n === 5) && !reported
+    : n === 4 ? seen4 : n === 5 ? closed : (st.decided?.length ?? 0) > 0)
+  // B12 (R22): no chapter locks; chapters 4 and 5 each show their own empty state.
+  const locked = (_n: number) => false
 
   // Chapter 5: your pin's Sanitation card waits for the official (the one-tap "Approve, but send 3").
   const approveWaits = Boolean(task && taskAt(task, 'proposed', 'approved'))
@@ -723,26 +753,6 @@ export default function StoryPage() {
   const photoReportId = st.report?.photo?.report_id ?? st.report?.report_id
   const myPhotoUrl = st.report?.photo?.public && photoReportId
     ? `/api/issue/photo?room=${encodeURIComponent(room)}&id=${encodeURIComponent(photoReportId)}` : undefined
-  const trail4: MotionCard[] = useMemo(() => {
-    const out: MotionCard[] = []
-    const landed = st.watch?.notes.filter(noteLanded).length ?? 0
-    if (ourPin && (landed > 0 || ourPin.count > 1)) {
-      out.push({ id: 'together:merged', kind: 'merged', at: '', title: `Joined: ${ourPin.count} reports`, detail: `${ourPin.reporters ?? ourPin.count} people on one pin · merged in code: same kind, within 120 m and 12 hours`, tone: 'ok', count: ourPin.count })
-    }
-    const d = st.dark?.cards ?? []
-    for (const k of ['understood', 'category', 'params', 'routed'] as const) {
-      const c = d.find((x) => x.kind === k)
-      if (c) out.push(k === 'params' ? { ...c, title: 'The parameter card', detail: 'what the model learns from' } : k === 'category' ? { ...c, detail: 'primary agent first' } : c)
-    }
-    return out
-  }, [ourPin, st.watch, st.dark])
-  const tail4 = useMemo(() => {
-    const t: { id: string; kind: 'assigned' | 'pin'; text: string; sub?: string; ownerOf?: PublicPin['kind'] }[] = []
-    if (st.dark?.status === 'done') t.push({ id: 'tail-queue', kind: 'assigned', text: 'Into the agents’ queue', sub: 'urgency, then people, then age' })
-    if (tab4 === 'conversation' && ourPin) t.push({ id: 'tail-conv', kind: 'pin', text: 'The issue’s conversation', sub: 'owned by one agent, for the city', ownerOf: ourPin.kind })
-    return t
-  }, [st.dark?.status, tab4, ourPin])
-  const together4Done = watchDone(st.watch) && st.dark?.status === 'done'
 
   // ---- The chapters ----
   const doBtn = (n: number, label = 'Do it for me') => (
@@ -751,28 +761,16 @@ export default function StoryPage() {
     </button>
   )
   const noteLine = (n: number) => notes[n] && <p className={`s-note ${notes[n]!.tone}`} role={notes[n]!.tone === 'error' ? 'alert' : undefined}>{notes[n]!.text}</p>
-  // A chapter that waits on your report: Do it for me (beside the headline) reports first, then does this chapter.
-  const lockCard = () => (
-    <div className="s-lock">
-      <G name="lock" size={26} />
-      <p><b>This needs your report first.</b> The city can’t act before someone reports it. Do it for me reports for you, then carries on.</p>
-      <div className="s-lock-act">
-        <button type="button" className="btn ghost" onClick={() => go(3)}>Report in chapter 3</button>
-      </div>
-    </div>
-  )
   const wait = (h: string) => <div className={`s-panel-wait ${h}`} role="status"><p className="wait">Loading</p></div>
-
-  const qrUrl = `${location.origin}/?room=${room}`
 
   return (
     <div className="story">
-      <Rail at={current} done={done} locked={locked} onJump={go} />
+      <Rail at={current} done={done} locked={locked} onJump={go}
+        menu={{ running: running !== null || setup === 'busy', onStartOver: () => void startOver(), onRunAll: () => void runAll() }} />
 
       <main className="s-main">
-        {/* ---- 1 Land in Indore: the name, its line and the QR on top; the one-minute pitch below (LANDING) ---- */}
-        <Landing qrUrl={qrUrl} phone={phone} setup={setup} setupError={setupError} running={running !== null}
-          onStart={() => { unlockAudio(); go(2) }} onRunAll={() => void runAll()} onStartOver={() => void startOver()} />
+        {/* ---- 1 The problem (LAND). Start over and Do it all for me are on the presenter menu, on the mark (C6). ---- */}
+        <Landing setup={setup} setupError={setupError} onStart={() => { unlockAudio(); go(2) }} />
 
         {/* ---- 2 Explore ---- */}
         <Chapter n={2} graphic={<ExploreGraphic />}
@@ -795,29 +793,19 @@ export default function StoryPage() {
               <PanelBoundary name="report"><Suspense fallback={phone ? null : wait('tall')}>
                 <ReportPanel room={room} user={user} chatKey={`${room}:${user}:${gen}:${chatGen}`} ask={ask} send={sendTurn}
                   onTurnEvent={onTurnEvent} onPinLink={() => { setChatOpen(false); go(4) }} onCards={onCards} turns={turnCards}
-                  pins={mapPins} ourPin={ourPin} photoUrl={myPhotoUrl}
+                  pins={mapPins} ourPin={ourPin} photoUrl={myPhotoUrl} mine={mine}
                   sheet={phone} open={chatOpen} onOpen={() => { mount(3); setChatOpen(true) }} onClose={() => setChatOpen(false)} />
               </Suspense></PanelBoundary>
             ) : wait('tall')
           } />
 
-        {/* ---- 4 Together ---- */}
-        {/* B9 (CITIZEN): the same phone and live map, no flow diagram: the others join, the dark lane is sorted into two
-            agents (primary first, Sonnet 5.5 named), the parameter card, routing, the priority list, the conversation. */}
-        <Chapter n={4} note={noteLine(4)}
-          graphic={near.has(4) && reported ? (
-            <Suspense fallback={null}>
-              <StepTrail cards={trail4} keep={['merged', 'understood', 'category', 'params', 'routed', 'assigned']} tail={tail4}
-                label="From your report to the city's agents, step by step" />
-            </Suspense>
-          ) : null}
-          actions={locked(4) ? doBtn(4) : together4Done ? (
-            <button type="button" className="btn primary s-do-btn done" disabled><G name="check" size={18} />Sorted, routed, in its conversation</button>
-          ) : doBtn(4)}
-          panel={locked(4) ? lockCard() : near.has(4) ? (
-            <PanelBoundary name="together"><Suspense fallback={wait('map')}>
-              <TogetherPanel room={room} user={user} pins={mapPins} ourPin={ourPin} notes={st.watch?.notes} dark={st.dark}
-                convPin={issueOpen} onConv={setIssueOpen} tab={tab4} onTab={onTab4} photoUrl={myPhotoUrl} />
+        {/* ---- 4 The city sees (SEES): the city's picture, sorted by category, from his own reports (R29) ---- */}
+        <Chapter n={4} wide note={noteLine(4)} graphic={null}
+          actions={doBtn(4)}
+          panel={near.has(4) && setup !== 'busy' ? (
+            <PanelBoundary name="sees"><Suspense fallback={wait('map')}>
+              <SeesPanel room={room} user={user} mine={mine} pins={mapPins}
+                onStandIn={(a) => { void sendStandIn(a) }} onNext={() => go(5)} onBack={() => go(3)} />
             </Suspense></PanelBoundary>
           ) : wait('map')} />
 
@@ -828,11 +816,11 @@ export default function StoryPage() {
               <CityGraphic room={room} ops={ops} />
             </Suspense></PanelBoundary>
           ) : <div className="s-panel-wait" style={{ minHeight: 300 }} role="status"><p className="wait">Loading</p></div>}
-          actions={<>{doBtn(5)}{phone && <button type="button" className="btn ghost" onClick={() => setOpsOpen(true)}><Icon name="layers" size={17} />Open City Ops</button>}</>}
+          actions={<>{doBtn(5)}{phone && <button type="button" className="btn ghost" onClick={() => setOpsOpen(true)}><Icon name="layers" size={17} />Talk to the chief</button>}</>}
           panel={near.has(5) ? (
             <PanelBoundary name="city"><Suspense fallback={wait('tall')}>
               <CityPanel room={room} gen={gen} onState={onOps} ops={ops} fixed={fixedMsg} sheet={phone} open={opsOpen} onClose={() => setOpsOpen(false)}
-                ourPinId={ourPin?.id} onSayApprove={() => void sayApprove()} sayBusy={opsBusy} canSay={approveWaits} />
+                ourPinId={ourPin?.id} mine={mine} arrived={arrived} />
             </Suspense></PanelBoundary>
           ) : wait('tall')} />
 
@@ -840,13 +828,13 @@ export default function StoryPage() {
         <section id="ch-6" data-ch="6" className="s-ch s-ch-6" aria-labelledby="ch-6-h">
           {(() => {
             const c6 = CHAPTERS[5]
-            const num = <p className="s-num"><span>6</span>{c6.name}</p>
+            const num = <p className="s-num"><span>6</span>{c6.side ?? c6.name}</p>
             const head = <div className="s-copy">{num}<h2 id="ch-6-h">{c6.title}</h2><p className="s-line">{c6.line}</p><div className="s-actions">{doBtn(6)}</div>{noteLine(6)}</div>
             return near.has(6) ? (
               <PanelBoundary name="learn"><Suspense fallback={head}>
                 <LearnPanel room={room} head={{ num, title: c6.title, line: c6.line }} actions={doBtn(6)} note={noteLine(6)}
                   forecast={fc} source={forecast?.source} error={fcError} reported={reported} fixed={closed}
-                  onReport={() => go(3)} onApproved={onApproved} />
+                  onReport={() => go(3)} onApproved={onApproved} mine={mine} />
               </Suspense></PanelBoundary>
             ) : head
           })()}
@@ -866,18 +854,18 @@ export default function StoryPage() {
 
 /** A chapter: its number and name, a headline, one sentence, the infographic and the action on the left; the live
  *  panel on the right (stacked on a phone). */
-function Chapter({ n, graphic, actions, note, panel, after }: { n: number; graphic: ReactNode; actions?: ReactNode; note?: ReactNode; panel: ReactNode; after?: ReactNode }) {
+function Chapter({ n, graphic, actions, note, panel, after, wide }: { n: number; graphic: ReactNode; actions?: ReactNode; note?: ReactNode; panel: ReactNode; after?: ReactNode; wide?: boolean }) {
   const c = CHAPTERS[n - 1]
   return (
     <section id={`ch-${n}`} data-ch={n} className={`s-ch s-ch-${n}`} aria-labelledby={`ch-${n}-h`}>
-      <div className="s-grid">
+      <div className={wide ? 's-grid wide' : 's-grid'}>
         <div className="s-copy">
-          <p className="s-num"><span>{n}</span>{c.name}</p>
+          <p className="s-num"><span>{n}</span>{c.side ?? c.name}</p>
           <h2 id={`ch-${n}-h`}>{c.title}</h2>
           <p className="s-line">{c.line}</p>
           {actions && <div className="s-actions">{actions}</div>}
           {note}
-          <div className="s-graphic">{graphic}</div>
+          {graphic && <div className="s-graphic">{graphic}</div>}
         </div>
         <div className="s-live">{panel}</div>
       </div>

@@ -23,6 +23,17 @@
   font: 700 11.5px/1.25 var(--font-text); width: max-content; max-width: 100%;
 }
 .honest-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--ring); flex: none; }
+/* B12 (R21): one tag look for every category tag: ochre amber, dark ink, the category's own icon. The same rule
+   is in cards.css for the pages that do not load this file (/chat, /ops, /crew). */
+.tag {
+  --tag: var(--accent); --tag-ink: var(--accent-ink);
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 6px; border-radius: 999px;
+  background: var(--tag); color: var(--tag-ink); font: 800 15px/1.25 var(--font-display);
+  white-space: nowrap; width: max-content; max-width: 100%; min-width: 0;
+}
+.tag > svg { flex: none; color: var(--tag-ink); }
+.tag.sm { font-size: 13px; padding: 2px 8px 2px 4px; gap: 4px; }
+.tag.lg { font-size: 20px; padding: 5px 15px 5px 8px; gap: 8px; }
 .s-note { font-size: 14px; line-height: 1.45; padding: 9px 12px; border-radius: 14px; margin-top: 12px; max-width: 44ch; }
 .s-note.info { background: color-mix(in srgb, var(--ring) 12%, transparent); color: var(--muted); }
 .s-note.cap { background: var(--accent-soft); color: var(--accent2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
@@ -35,6 +46,24 @@
   display: flex; flex-direction: column; gap: 26px; padding: 22px 0 22px 22px;
 }
 .sr-brand { display: inline-flex; text-decoration: none; }
+/* B12 (C6): the presenter's menu on the mark: Start over, Do it all for me, the keys. */
+.sr-menu-box { position: relative; }
+.s-rail .sr-brand { width: auto; min-height: 0; padding: 0; border-radius: 12px; }
+.s-rail .sr-brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.sr-menu {
+  position: absolute; z-index: 60; top: calc(100% + 10px); left: 0; width: 280px; padding: 8px;
+  display: grid; gap: 2px; border-radius: 16px; background: var(--surface, var(--bg)); color: var(--fg);
+  box-shadow: 0 18px 48px -16px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--line-strong);
+}
+.s-rail .sr-menu button {
+  display: block; width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 10px; color: var(--fg);
+  font: 700 17px/1.2 var(--font-text); text-align: left;
+}
+.s-rail .sr-menu button:hover:not(:disabled), .s-rail .sr-menu button:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+.s-rail .sr-menu button:disabled { opacity: 0.45; cursor: default; }
+.sr-keys { margin: 6px 0 0; padding: 10px 14px 6px; border-top: 1px solid var(--line); font: 600 14px/1.6 var(--font-text); color: var(--muted); }
+.sr-keys b { color: var(--fg); font-weight: 800; margin-right: 6px; }
+
 .s-rail ol { list-style: none; margin: auto 0; padding: 0; position: relative; display: grid; gap: 6px; }
 .s-rail ol::before {
   content: ''; position: absolute; left: 7px; top: 14px; bottom: 14px; width: 2px; border-radius: 2px;
@@ -66,13 +95,25 @@
 .s-ch + .s-ch { border-top: 1px solid var(--line); }
 .s-grid { display: grid; grid-template-columns: minmax(330px, 0.86fr) minmax(0, 1.3fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
 .s-copy { position: sticky; top: 48px; display: grid; justify-items: start; }
-.s-num { display: inline-flex; align-items: center; gap: 10px; font: 800 14px/1 var(--font-text); color: var(--accent2); }
+/* B12: chapter 4 is a dashboard: the copy on top, the city's picture and its map across the whole width. */
+.s-ch .s-grid.wide { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+/* Its copy is one header row: the side, the title and the line on the left, the chapter's action on the right. */
+.s-ch .s-grid.wide .s-copy { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: end; }
+.s-ch .s-grid.wide .s-copy > * { grid-column: 1; }
+.s-ch .s-grid.wide .s-copy > .s-actions { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin-top: 0; }
+.s-ch .s-grid.wide .s-copy h2 { max-width: 32ch; font-size: clamp(36px, 3.9vw, 64px); }
+.s-ch .s-grid.wide .s-line { max-width: 60ch; }
+@media (max-width: 767px) {
+  .s-ch .s-grid.wide .s-copy { display: block; }
+}
+.s-num { display: inline-flex; align-items: center; gap: 10px; font: 800 clamp(16px, 1.25vw, 20px)/1 var(--font-text); color: var(--accent2); }
 .s-num span {
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 30%;
   background: var(--mark-bg); box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); font: 900 14px/1 var(--font-display);
 }
-.s-copy h2 { margin-top: 18px; font: 900 clamp(34px, 3.3vw, 48px)/1.04 var(--font-display); letter-spacing: -0.022em; text-wrap: balance; max-width: 14ch; }
-.s-line { margin-top: 14px; font: 500 18px/1.5 var(--font-text); color: var(--muted); max-width: 36ch; text-wrap: pretty; }
+/* B12 (the look, 5): at 1440x900 the title is 56 px and the line 22 px. */
+.s-copy h2 { margin-top: 18px; font: 900 clamp(36px, 3.9vw, 64px)/1.04 var(--font-display); letter-spacing: -0.022em; text-wrap: balance; max-width: 14ch; }
+.s-line { margin-top: 14px; font: 500 clamp(18px, 1.53vw, 25px)/1.45 var(--font-text); color: var(--muted); max-width: 36ch; text-wrap: pretty; }
 .s-graphic { margin-top: 28px; width: 100%; container-type: inline-size; }
 .s-graphic figure, .s-hood figure, .s-hero figure { margin: 0; }
 .s-actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -603,4 +644,33 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .spot-dim, .spot-hole, .spot-cap, .is-spot { transition: none; }
+}
+
+/* ---- B12, the lead's fix list (rule 5 at 1440x900): every chapter's title 56 px, its line 22 px, its side and its
+   own buttons 18 px. Written here over the chapters' own sizes (citizen.css, city.css). ---- */
+.story .s-ch .s-copy h2 { font-size: clamp(36px, 3.9vw, 64px); }
+.story .s-ch .s-line { font-size: clamp(18px, 1.53vw, 25px); }
+.story .s-ch .s-actions .btn { font-size: 18px; min-height: 50px; padding: 0 24px; }
+.story .s-ch-3 .s-grid { grid-template-columns: minmax(340px, 0.78fr) minmax(0, 1.62fr); }
+.story .s-ch-3 .s-copy h2 { max-width: 16ch; }
+.story .s-ch-5 .s-copy h2 { max-width: 20ch; }
+.story .s-ch-5 .s-line { max-width: 44ch; }
+/* A shorter desktop (1280x720, 1280x800): chapter 5 still fits one screen. */
+@media (min-width: 768px) and (max-height: 840px) {
+  .story .s-ch-5 .s-copy h2 { font-size: 40px; }
+  .story .s-ch-5 .s-line { font-size: 18px; }
+}
+@media (max-width: 767px) {
+  .story .s-ch .s-copy h2 { font-size: 32px; }
+  .story .s-ch .s-line { font-size: 17px; }
+  .story .s-ch .s-actions .btn { font-size: 16px; min-height: 46px; }
+  .story .s-ch-3 .s-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* Chapter 5 at 1440x900: the 56 px title over three lines, the copy's spacing tightened so the chapter fits. */
+@media (min-width: 768px) {
+  .story .s-ch-5 { padding-top: 18px; padding-bottom: 12px; }
+  .story .s-ch-5 .s-copy h2 { margin-top: 8px; line-height: 0.98; }
+  .story .s-ch-5 .s-line { margin-top: 8px; line-height: 1.38; }
+  .story .s-ch-5 .s-actions { margin-top: 12px; }
+  .story .s-ch-5 .s-graphic { margin-top: 10px; }
 }

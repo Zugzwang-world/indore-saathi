@@ -3,7 +3,7 @@
 // the photo verified, the category with the primary agent first, the parameter card, routed, merged, assigned, fixed,
 // rejected, tracked). Build the cards with web/src/lib/cards.ts; draw them here. Calm motion, no bounce; reduced
 // motion turns it off.
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import './cards.css'
 import type { AgentId, MotionCard, MotionCardKind, ReportParams } from '../../../shared/types'
 import { agentLook, byLine, KIND_WORD, LANG_WORD } from '../../lib/cards'
@@ -44,6 +44,17 @@ export function AgentGlyph({ id, size = 16 }: { id: AgentId | 'chief'; size?: nu
   )
 }
 
+// ---- B12 (R21): one category tag, class `tag`: amber, dark ink, the category's own icon ----
+
+export function Tag({ agent, size = 'md', className }: { agent: AgentId; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  const a = agentLook(agent)
+  return (
+    <span className={`tag${size === 'md' ? '' : ` ${size}`}${className ? ` ${className}` : ''}`}>
+      <AgentGlyph id={agent} size={size === 'lg' ? 20 : size === 'sm' ? 13 : 16} />{a.name}
+    </span>
+  )
+}
+
 // ---- Agent tags: the categories, primary first ----
 
 export interface AgentTagsProps {
@@ -60,8 +71,8 @@ export function AgentTags({ agents, lead = 'leads', size = 'md', animate = true 
       {agents.map((id, i) => {
         const a = agentLook(id)
         return (
-          <li key={id} className={i === 0 ? 'mc-tag first' : 'mc-tag'} style={{ ['--a' as string]: a.color, ['--i' as string]: i }}>
-            <span className="mc-tag-ic"><AgentGlyph id={id} size={size === 'lg' ? 18 : size === 'sm' ? 12 : 14} /></span>
+          <li key={id} className={i === 0 ? 'mc-tag first' : 'mc-tag'} style={{ ['--i' as string]: i }}>
+            <span className="mc-tag-ic"><AgentGlyph id={id} size={size === 'lg' ? 20 : size === 'sm' ? 13 : 16} /></span>
             <span className="mc-tag-name">{a.name}</span>
             {i === 0 && lead && agents.length > 1 && <span className="mc-tag-lead">{lead}</span>}
             {i > 0 && <span className="mc-tag-lead quiet">joins</span>}
@@ -80,15 +91,14 @@ const hour2 = (h: number) => `${String(h).padStart(2, '0')}:00`
 
 export interface ParamsCardProps {
   params: ReportParams
-  /** Four key fields and a "show all" toggle (the chat); the full card otherwise (chapter 4). */
+  /** B12 (R28): ignored. The card always shows all nine fields. */
   compact?: boolean
   /** The fields arrive one by one. */
   animate?: boolean
   /** A heading above the grid; default "What the city learns from it". */
   title?: string
 }
-export function ParamsCard({ params: p, compact = false, animate = true, title = 'What the city learns from it' }: ParamsCardProps) {
-  const [all, setAll] = useState(!compact)
+export function ParamsCard({ params: p, animate = true, title = 'What the city learns from it' }: ParamsCardProps) {
   const fields: { k: string; label: string; value: ReactNode; hot?: boolean; wide?: boolean }[] = [
     { k: 'kind', label: 'Kind and categories', wide: true, value: <span className="mc-pv-cats"><b>{cap(KIND_WORD[p.kind] ?? p.kind)}</b><AgentTags agents={p.categories} size="sm" animate={false} lead={null} /></span> },
     { k: 'place', label: 'Place', value: p.place_name },
@@ -100,8 +110,8 @@ export function ParamsCard({ params: p, compact = false, animate = true, title =
     { k: 'photo', label: 'Photo verified', value: p.photo_verified ? <span className="mc-yes">Yes</span> : <span className="mc-no">Not yet</span> },
     { k: 'ttf', label: 'Time to fix', value: p.time_to_fix_h === null ? <span className="mc-no">Once fixed</span> : <b className="mc-pv-num">{p.time_to_fix_h} h</b> },
   ]
-  const KEY = new Set(['kind', 'hour', 'urgency', 'people'])
-  const shown = all ? fields : fields.filter((f) => KEY.has(f.k))
+  // B12 (R28): all nine fields, always.
+  const shown = fields
   return (
     <div className={`mc-params${animate ? ' anim' : ''}`} aria-label="The parameter card">
       <p className="mc-params-head">
@@ -116,14 +126,6 @@ export function ParamsCard({ params: p, compact = false, animate = true, title =
           </div>
         ))}
       </dl>
-      <p className="mc-params-foot">
-        <span>{p.understood_by ? <>Understood by <b>{byLine(p.understood_by.model, p.understood_by.effort)}</b></> : 'Sorted by the keyword rules'}</span>
-        {compact && (
-          <button type="button" className="mc-more" onClick={() => setAll((v) => !v)} aria-expanded={all}>
-            {all ? 'Fewer' : `All ${fields.length} fields`}
-          </button>
-        )}
-      </p>
     </div>
   )
 }
@@ -143,7 +145,8 @@ export interface MotionCardViewProps {
 
 export function MotionCardView({ card: c, size = 'md', compactParams, onOpen }: MotionCardViewProps) {
   const tone = c.tone ?? 'info'
-  const agentColor = c.agents?.[0] ? agentLook(c.agents[0]).color : undefined
+  // B12 (R21): the category's colour is the one amber; agents' own colours stay on their own icons only.
+  const agentColor = c.agents?.[0] ? 'var(--accent)' : undefined
   const by = byLine(c.model, c.effort)
   const body = (
     <>
@@ -152,7 +155,7 @@ export function MotionCardView({ card: c, size = 'md', compactParams, onOpen }: 
         {c.kind === 'voice' && <span className="mc-wave"><i /><i /><i /><i /></span>}
       </span>
       <span className="mc-words">
-        <b className="mc-title">{c.title}</b>
+        <b className="mc-title">{c.kind === 'category' && c.agents?.length === 1 ? <Tag agent={c.agents[0]} size={size === 'sm' ? 'md' : 'lg'} /> : c.title}</b>
         {c.detail && <span className="mc-detail">{c.detail}</span>}
         {by && <span className="mc-by">{by}</span>}
       </span>
@@ -165,7 +168,7 @@ export function MotionCardView({ card: c, size = 'md', compactParams, onOpen }: 
     </>
   )
   const extra = c.kind === 'category' && c.agents && c.agents.length > 1
-    ? <AgentTags agents={c.agents} size={size === 'lg' ? 'lg' : 'md'} lead="primary" />
+    ? <AgentTags agents={c.agents} size={size === 'sm' ? 'md' : 'lg'} lead="primary" />
     : c.kind === 'routed' && c.agents?.length
       ? <RouteFlow agents={c.agents} />
       : c.kind === 'merged' && c.count
@@ -192,9 +195,9 @@ function RouteFlow({ agents }: { agents: AgentId[] }) {
     <span className="mc-route" aria-hidden="true">
       <span className="mc-route-src" />
       {agents.map((id, i) => (
-        <span key={id} className="mc-route-leg" style={{ ['--a' as string]: agentLook(id).color, ['--i' as string]: i }}>
+        <span key={id} className="mc-route-leg" style={{ ['--i' as string]: i }}>
           <span className="mc-route-line"><i /></span>
-          <span className="mc-route-ag"><AgentGlyph id={id} size={13} />{agentLook(id).name}</span>
+          <span className="mc-route-ag tag sm"><AgentGlyph id={id} size={13} />{agentLook(id).name}</span>
         </span>
       ))}
     </span>

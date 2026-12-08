@@ -31,6 +31,8 @@
 .mc-card.k-photo_verified.t-info { --c: var(--accent2); }
 .mc-card.k-photo_verified.t-warn { --c: var(--danger); }
 .mc-card.k-category { --c: var(--a, var(--ring)); }
+.mc-card.k-category .mc-title { font-size: 19px; }
+.mc-card.k-category.lg .mc-title { font-size: 22px; }
 .mc-card.k-params { --c: var(--accent2); padding: 0; }
 .mc-card.k-routed { --c: var(--a, var(--ring)); }
 .mc-card.k-merged { --c: var(--ok); }
@@ -85,29 +87,39 @@
 /* ---- Agent tags ---- */
 .mc-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .mc-tag {
-  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border-radius: 999px; min-width: 0;
-  color: var(--fg); background: color-mix(in srgb, var(--a) 15%, var(--surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a) 50%, transparent);
-  font: 800 13px/1.2 var(--font-display);
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 5px; border-radius: 999px; min-width: 0;
+  color: var(--accent-ink); background: var(--accent);
+  font: 800 14px/1.2 var(--font-display);
 }
 .mc-tags.anim .mc-tag { animation: mc-in 420ms calc(var(--i, 0) * 220ms + 120ms) var(--motion-ease, ease-out) both; }
-.mc-tag.first { box-shadow: inset 0 0 0 1.5px var(--a), 0 0 16px -6px var(--a); }
-.mc-tag-ic { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--bg); background: var(--a); flex: none; }
+.mc-tag.first { box-shadow: 0 0 16px -6px var(--accent); }
+.mc-tag-ic { display: grid; place-items: center; width: 20px; height: 20px; flex: none; color: var(--accent-ink); }
 .mc-tag-name { white-space: nowrap; }
-.mc-tag-lead { font: 700 10px/1 var(--font-text); text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 6px; border-radius: 999px; color: var(--bg); background: var(--a); }
-.mc-tag-lead.quiet { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
-.mc-tags.sm .mc-tag { padding: 2px 7px 2px 3px; font-size: 11.5px; gap: 4px; }
-.mc-tags.sm .mc-tag-ic { width: 17px; height: 17px; }
-.mc-tags.lg .mc-tag { padding: 6px 13px 6px 6px; font-size: 15px; gap: 8px; }
-.mc-tags.lg .mc-tag-ic { width: 28px; height: 28px; }
+.mc-tag-lead { font: 700 12px/1 var(--font-text); padding: 3px 7px; border-radius: 999px; color: var(--accent); background: var(--accent-ink); }
+.mc-tag-lead.quiet { color: var(--accent-ink); background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 40%, transparent); }
+.mc-tags.sm .mc-tag { padding: 2px 8px 2px 3px; font-size: 13px; gap: 4px; }
+.mc-tags.sm .mc-tag-ic { width: 16px; height: 16px; }
+.mc-tags.lg .mc-tag { padding: 6px 15px 6px 7px; font-size: 18px; gap: 8px; }
+.mc-tags.lg .mc-tag-ic { width: 26px; height: 26px; }
+/* B12 (R21): the one tag look, for pages that do not load story.css. */
+.tag {
+  --tag: var(--accent); --tag-ink: var(--accent-ink);
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 6px; border-radius: 999px;
+  background: var(--tag); color: var(--tag-ink); font: 800 15px/1.25 var(--font-display);
+  white-space: nowrap; width: max-content; max-width: 100%; min-width: 0;
+}
+.tag > svg { flex: none; color: var(--tag-ink); }
+.tag.sm { font-size: 13px; padding: 2px 8px 2px 4px; gap: 4px; }
+.tag.lg { font-size: 20px; padding: 5px 15px 5px 8px; gap: 8px; }
 
 /* ---- Routed: the pulse from the report to each agent ---- */
 .mc-route { display: grid; gap: 5px; padding-left: 16px; position: relative; }
 .mc-route-src { position: absolute; left: 6px; top: -6px; bottom: 12px; width: 2px; border-radius: 1px; background: linear-gradient(var(--line-strong), transparent); }
 .mc-route-leg { display: flex; align-items: center; gap: 8px; min-width: 0; animation: mc-in 380ms calc(var(--i) * 260ms + 200ms) var(--motion-ease, ease-out) both; }
+.mc-route-leg { --a: var(--accent); }
 .mc-route-line { position: relative; width: 44px; height: 2px; flex: none; border-radius: 1px; background: color-mix(in srgb, var(--a) 35%, transparent); overflow: visible; }
 .mc-route-line i { position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--a); box-shadow: 0 0 10px var(--a); animation: mc-run 1100ms calc(var(--i) * 260ms + 260ms) ease-in-out 2 both; }
-.mc-route-ag { display: inline-flex; align-items: center; gap: 5px; color: var(--a); font: 800 12.5px/1.2 var(--font-display); white-space: nowrap; }
+.mc-route-ag { display: inline-flex; align-items: center; gap: 5px; font: 800 13px/1.2 var(--font-display); white-space: nowrap; }
 
 /* ---- Merged: the dots gathering into one pin ---- */
 .mc-merge { position: relative; display: block; height: 26px; margin: 0 4px; }
@@ -121,7 +133,7 @@
 /* ---- The parameter card ---- */
 .mc-params { display: grid; gap: 8px; padding: 11px 12px 10px; min-width: 0; }
 .mc-params-head { display: flex; align-items: center; gap: 8px; margin: 0; }
-.mc-params-title { font: 800 13px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent2); }
+.mc-params-title { font: 800 15px/1.2 var(--font-display); color: var(--accent2); }
 .mc-sim { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .mc-params-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 0; }
 .mc-pf {
@@ -131,7 +143,7 @@
 .mc-params.anim .mc-pf { animation: mc-field 420ms calc(var(--i) * 110ms + 100ms) var(--motion-ease, ease-out) both; }
 .mc-pf.wide { grid-column: 1 / -1; }
 .mc-pf.hot { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kind-safety) 60%, transparent); background: color-mix(in srgb, var(--kind-safety) 12%, transparent); }
-.mc-pf dt { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.mc-pf dt { font-size: 13px; font-weight: 700; color: var(--muted); }
 .mc-pf dd { margin: 0; font: 800 13.5px/1.3 var(--font-display); overflow-wrap: anywhere; }
 .mc-pf dd small { font: 600 11px/1 var(--font-text); color: var(--muted); margin-left: 4px; }
 .mc-pv-cats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }

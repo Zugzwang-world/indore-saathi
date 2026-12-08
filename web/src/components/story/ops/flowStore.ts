@@ -7,6 +7,7 @@ import type { AgentId, FlowId, Lang, OpsStateResponse, Task } from '../../../../
 import { emitActivity } from '../../../lib/activity'
 import { enqueue, stopAll, unlockAudio } from '../../../lib/audio'
 import { activityOfStep, FLOW_BY_ID, flowChecks, pushOps, runFlowStream, type FlowCheckId } from '../../../lib/ops'
+import type { OwnReport } from '../../../lib/story'
 
 export interface FlowRun {
   id: FlowId
@@ -31,9 +32,13 @@ export interface FlowsState {
   focus: { view: 'group' | AgentId; n: number }
   /** Your own pin in the room (CityPanel sets it), so the steps on the tree follow your report's task. */
   ourPinId?: string
+  /** B12: the presenter's own reports (StoryState.mine), so the flows are named for them. */
+  mine?: OwnReport[]
+  /** B12 (R33): the chat open on the phone: the steps follow that agent's case, else the chosen flow. */
+  view: 'group' | AgentId
 }
 
-let state: FlowsState = { selected: 'sanitation', running: null, runs: {}, focus: { view: 'group', n: 0 } }
+let state: FlowsState = { selected: 'sanitation', running: null, runs: {}, focus: { view: 'group', n: 0 }, view: 'group' }
 const subs = new Set<() => void>()
 const set = (f: (s: FlowsState) => FlowsState) => { state = f(state); subs.forEach((s) => s()) }
 const patchRun = (id: FlowId, p: Partial<FlowRun>) => set((s) => {
@@ -51,6 +56,8 @@ export function useFlows(): FlowsState {
 }
 export const flowsNow = () => state
 export function setOurPin(id?: string) { set((s) => (s.ourPinId === id ? s : { ...s, ourPinId: id })) }
+export function setMine(mine?: OwnReport[]) { set((s) => (s.mine === mine ? s : { ...s, mine })) }
+export function setView(view: 'group' | AgentId) { set((s) => (s.view === view ? s : { ...s, view })) }
 export function selectFlow(id: FlowId) { set((s) => (s.selected === id ? s : { ...s, selected: id })) }
 /** Start over: every run forgotten (the room was reset). */
 export function resetFlows() { set((s) => ({ ...s, running: null, runs: {}, selected: 'sanitation' })) }

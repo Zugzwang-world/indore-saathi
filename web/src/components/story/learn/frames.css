@@ -1,0 +1,250 @@
+/* Chapter 6's frames (B12 LEARN). A frame fills one screen at 1920x1080, 1440x900 and 1280x720 with no scroll
+   inside it: the title (at most 7 words), at most one line, then the picture at full size on the ground. Violet is
+   the model, greys the baselines, amber the one accent. At 1440x900 titles are at least 56 px, body at least 22 px,
+   nothing under 18 px. Reduced motion shows every build's end state. */
+.lf {
+  --m: #B89CFF;
+  --m-soft: color-mix(in srgb, #B89CFF 16%, transparent);
+  --base: color-mix(in srgb, var(--muted) 78%, var(--bg));
+  --base-2: color-mix(in srgb, var(--muted) 45%, var(--bg));
+  --grid: rgba(255, 236, 220, 0.1);
+  position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh; height: 100svh; min-height: 560px; overflow: hidden;
+  padding: clamp(32px, 5vh, 72px) 0 clamp(16px, 2.6vh, 36px);
+}
+.lf-head { display: grid; justify-items: start; gap: 8px; max-width: 1400px; padding-right: 220px; }
+.lf-head h3 {
+  font: 900 clamp(44px, 3.95vw, 80px)/1.02 var(--font-display); letter-spacing: -0.025em; text-wrap: balance; max-width: 24ch;
+}
+.lf-line { font: 600 clamp(20px, 1.56vw, 30px)/1.35 var(--font-text); color: var(--muted); max-width: 56ch; text-wrap: pretty; }
+.lf-sim {
+  position: absolute; top: clamp(32px, 5vh, 72px); right: 0; padding: 7px 14px; border-radius: 999px;
+  font: 800 18px/1 var(--font-text); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line);
+}
+.lf-body { position: relative; min-height: 0; display: grid; padding-top: clamp(16px, 3vh, 40px); }
+.lf-steps { display: flex; gap: 8px; margin: clamp(12px, 2vh, 20px) 0 0; padding: 0; list-style: none; justify-self: center; }
+.lf-steps li { width: 28px; height: 6px; border-radius: 3px; background: var(--line); transition: background 300ms; }
+.lf-steps li.on { background: var(--m); }
+.lf-count { font-variant-numeric: tabular-nums; }
+
+/* ---- the chapter's stack of frames ---- */
+.ln.ln-frames { gap: 0; }
+.ln-intro { display: grid; justify-items: start; padding-bottom: clamp(24px, 4vh, 48px); }
+.ln-intro h2 { margin-top: 14px; font: 900 clamp(48px, 4.2vw, 84px)/1.02 var(--font-display); letter-spacing: -0.025em; max-width: 18ch; text-wrap: balance; }
+.lf-wait { align-self: center; font: 600 clamp(22px, 1.6vw, 30px)/1.4 var(--font-text); color: var(--muted); }
+.lf-hood { margin-top: 48px; }
+.lf .ln-bare { gap: 18px; min-height: 0; overflow: hidden; }
+
+/* ---- frame 1: your report moved tonight's forecast ---- */
+.lf1 { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr); gap: clamp(24px, 4vw, 80px); align-items: center; min-height: 0; }
+.lf1-sample {
+  position: absolute; top: 0; left: 0; z-index: 1; padding: 7px 14px; border-radius: 999px; font: 800 clamp(18px, 1.25vw, 22px)/1 var(--font-text);
+  color: var(--accent-ink); background: var(--accent);
+}
+.lf1-dial { position: relative; display: grid; justify-items: center; align-content: center; min-height: 0; }
+.lf1-dial svg { width: 100%; max-height: 52vh; overflow: visible; }
+.lf1-track { fill: none; stroke: var(--grid); stroke-width: 44; stroke-linecap: round; }
+.lf1-before { fill: none; stroke: var(--base-2); stroke-width: 44; stroke-linecap: round; }
+.lf1-fill { fill: none; stroke: var(--m); stroke-width: 44; stroke-linecap: round; filter: drop-shadow(0 0 18px color-mix(in srgb, #B89CFF 45%, transparent)); }
+.lf1-mark { stroke: var(--fg); stroke-width: 3; stroke-linecap: round; }
+.lf1-was { fill: var(--muted); font: 800 22px/1 var(--font-text); }
+.lf1-dial figcaption { position: absolute; left: 0; right: 0; bottom: 4%; display: grid; justify-items: center; }
+.lf1-big { font: 900 clamp(84px, 8.5vw, 168px)/0.9 var(--font-display); color: var(--fg); letter-spacing: -0.04em; }
+.lf1-dial figcaption > span { font: 700 clamp(22px, 1.55vw, 30px)/1.2 var(--font-text); color: var(--muted); }
+.lf1-side { display: grid; gap: clamp(20px, 3.5vh, 40px); justify-items: start; }
+.lf1-rank { display: grid; gap: 6px; }
+.lf1-rank-l, .lf1-rank-of { font: 700 clamp(22px, 1.55vw, 28px)/1.2 var(--font-text); color: var(--muted); }
+.lf1-rank p { display: flex; align-items: center; gap: 18px; }
+.lf1-rank-was { font: 900 clamp(44px, 4vw, 72px)/1 var(--font-display); color: var(--base); }
+.lf1-rank b { font: 900 clamp(64px, 6.2vw, 116px)/1 var(--font-display); color: var(--accent); letter-spacing: -0.03em; }
+.lf1-arr { width: 56px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lf1-act { display: grid; gap: 14px; justify-items: start; max-width: 30ch; }
+.lf1-act p { font: 600 clamp(22px, 1.55vw, 28px)/1.35 var(--font-text); }
+.lf1-act .btn { min-height: 60px; font-size: clamp(22px, 1.55vw, 28px); padding: 0 34px; }
+.lf1-side > .btn.ghost { min-height: 48px; font-size: clamp(18px, 1.3vw, 22px); padding: 0 20px; }
+.lf1-ok { display: inline-flex; align-items: center; gap: 10px; color: var(--ok); font-weight: 800; }
+
+/* ---- frame 2: six months of a city ---- */
+.lf2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.6fr); gap: clamp(24px, 4vw, 72px); align-items: center; min-height: 0; }
+.lf2-map { position: relative; min-height: 0; display: grid; gap: 8px; }
+.lf2-map svg { width: 100%; max-height: 58vh; }
+.lf2-ring { fill: none; stroke: var(--grid); stroke-width: 0.3; }
+.lf2-dot { r: 1.15; fill: color-mix(in srgb, var(--fg) 62%, transparent); }
+.lf2-dot.new { fill: var(--accent); }
+.lf2-per { justify-self: start; font: 700 18px/1.2 var(--font-text); color: var(--muted); }
+.lf2-side { display: grid; gap: clamp(20px, 4vh, 44px); }
+.lf2-day { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: baseline; }
+.lf2-day span { font: 800 clamp(22px, 1.6vw, 30px)/1 var(--font-text); color: var(--muted); }
+.lf2-day b { font: 900 clamp(80px, 7.5vw, 140px)/0.9 var(--font-display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.lf2-day small { grid-column: 2; font: 700 clamp(22px, 1.55vw, 28px)/1.2 var(--font-text); color: var(--muted); }
+.lf2-n { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin: 0; opacity: 0.2; transition: opacity 500ms; }
+.lf2-n.on { opacity: 1; }
+.lf2-n div { display: flex; flex-direction: column-reverse; gap: 2px; }
+.lf2-n dt { font: 700 clamp(18px, 1.3vw, 24px)/1.2 var(--font-text); color: var(--muted); }
+.lf2-n dd { margin: 0; font: 900 clamp(40px, 3.4vw, 64px)/1 var(--font-display); letter-spacing: -0.02em; }
+
+/* ---- frame 3: the ring ---- */
+.lf3 { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 80px); align-items: center; min-height: 0; }
+.lf3-ring { width: 100%; max-height: 60vh; }
+.lf3-track { fill: none; stroke: var(--grid); stroke-width: 6; }
+.lf3-done { fill: none; stroke: var(--m); stroke-width: 6; transition: stroke-dasharray 800ms cubic-bezier(.2,.7,.2,1); }
+.lf3-st circle { fill: var(--surface, #241a3a); stroke: var(--line); stroke-width: 2; transition: r 400ms, fill 400ms; }
+.lf3-st path { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lf3-st.past circle { stroke: var(--m); }
+.lf3-st.on circle { fill: var(--m); stroke: var(--m); }
+.lf3-st.on path { stroke: #1b1230; }
+.lf3-ptr { transition: transform 900ms cubic-bezier(.3,.7,.2,1); }
+.lf3-halo { fill: none; stroke: var(--m); stroke-width: 3; opacity: 0.7; }
+.lf3-core-n { fill: var(--fg); font: 900 64px/1 var(--font-display); }
+.lf3-core-l { fill: var(--muted); font: 700 24px/1 var(--font-text); }
+.lf3-side { display: grid; gap: clamp(16px, 3vh, 32px); align-content: center; min-height: 0; animation: lf-in 500ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes lf-in { from { opacity: 0; transform: translateX(24px); } }
+.lf3-t { font: 900 clamp(36px, 3vw, 60px)/1.05 var(--font-display); color: var(--m); letter-spacing: -0.02em; }
+.lf3-pic { min-height: 0; }
+.lf3-n { font: 700 clamp(22px, 1.55vw, 28px)/1.3 var(--font-text); color: var(--muted); }
+.lf3-n b { color: var(--fg); font: 900 clamp(32px, 2.6vw, 48px)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.lf3-cal { display: grid; gap: 18px; }
+.lf3-cal-g { display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; max-width: 640px; }
+.lf3-cal-g i { aspect-ratio: 1; border-radius: 3px; background: var(--grid); }
+.lf3-cal-g i.on { background: var(--m); }
+.lf3-src { font: 800 clamp(20px, 1.4vw, 26px)/1 var(--font-text); color: var(--accent); margin-bottom: 12px; }
+.lf3-fields dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.lf3-fields dl div { padding: 10px 14px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); opacity: 0.08; transform: translateY(8px); transition: opacity 300ms, transform 300ms; min-width: 0; }
+.lf3-fields dl div.on { opacity: 1; transform: none; }
+.lf3-fields dt { font: 700 18px/1.2 var(--font-text); color: var(--muted); }
+.lf3-fields dd { margin: 0; font: 800 clamp(20px, 1.5vw, 26px)/1.25 var(--font-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf3-models { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lf3-models li { display: grid; grid-template-columns: 30px minmax(0, 200px) 1fr; align-items: center; gap: 12px; font: 700 clamp(18px, 1.3vw, 24px)/1.2 var(--font-text); }
+.lf3-models svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.lf3-models i, .lf3-sort-r i { display: block; height: 18px; border-radius: 9px; background: var(--m); }
+.lf3-sort { position: relative; }
+.lf3-sort-r { position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: minmax(0, 320px) 1fr; gap: 14px; align-items: center; height: 44px; transition: transform 700ms cubic-bezier(.4,.1,.2,1); font: 700 clamp(18px, 1.3vw, 24px)/1.2 var(--font-text); }
+.lf3-sort-r span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf3-write { font: 600 clamp(24px, 1.75vw, 34px)/1.4 var(--font-text); max-width: 34ch; min-height: 5.6em; }
+.lf3-caret { display: inline-block; width: 3px; height: 1.1em; margin-left: 3px; vertical-align: -0.15em; background: var(--m); }
+.lf3-pin { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
+.lf3-pin svg { width: 120px; height: 150px; }
+.lf3-pin svg path:first-child { fill: var(--accent); transition: fill 400ms; }
+.lf3-pin.closed svg path:first-child { fill: var(--ok); }
+.lf3-tick { fill: none; stroke: #13241a; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.lf3-steps { display: grid; gap: 14px; }
+.lf3-steps svg { width: 100%; max-width: 620px; overflow: visible; }
+.lf3-step { fill: none; stroke: var(--m); stroke-width: 5; stroke-linejoin: round; }
+.lf3-step-d { fill: var(--m); }
+.lf3-step-x { fill: var(--muted); font: 700 18px/1 var(--font-text); }
+
+/* ---- frame 4: the curve, then the picks ---- */
+.lf4 { position: relative; display: grid; grid-template-rows: auto auto; align-content: center; min-height: 0; gap: clamp(8px, 1.6vh, 16px); padding-bottom: clamp(4px, 1vh, 12px); }
+.lf4 svg { width: 100%; height: auto; max-height: 52vh; overflow: visible; }
+.lf4-dayn { fill: var(--fg); font: 900 104px/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.lf4-dayl { fill: var(--muted); font: 800 24px/1 var(--font-text); }
+.lf4-day { position: absolute; top: -8px; right: 0; display: grid; grid-template-columns: auto auto; column-gap: 12px; align-items: baseline; justify-items: end; }
+.lf4-day span, .lf4-day small { font: 800 clamp(22px, 1.55vw, 28px)/1 var(--font-text); color: var(--muted); }
+.lf4-day b { font: 900 clamp(64px, 5.5vw, 108px)/0.9 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.lf4-day small { grid-column: 1 / -1; }
+.lf4-grid { stroke: var(--grid); }
+.lf4-tick { fill: var(--muted); font: 700 20px/1 var(--font-text); }
+.lf4-axis { fill: var(--muted); font: 700 20px/1 var(--font-text); }
+.lf4-base path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.lf4-base text { font: 700 20px/1 var(--font-text); stroke: none; }
+.lf4-model path { fill: none; stroke: var(--m); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 12px color-mix(in srgb, #B89CFF 50%, transparent)); }
+.lf4-model circle { fill: var(--m); }
+.lf4-model text { fill: var(--m); font: 900 26px/1 var(--font-display); }
+.lf4-key { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; font: 700 clamp(18px, 1.3vw, 24px)/1.2 var(--font-text); color: var(--muted); }
+.lf4-key .g::before, .lf4-key .m::before { content: ''; display: inline-block; width: 26px; height: 5px; margin-right: 10px; vertical-align: middle; border-radius: 3px; background: #94909D; }
+.lf4-key .m::before { background: var(--m); height: 7px; }
+.lf4p { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.6fr); gap: clamp(24px, 4vw, 72px); align-items: center; min-height: 0; }
+.lf4p-grid { display: grid; gap: clamp(3px, 0.35vw, 6px); width: min(100%, 60vh * 1.4); }
+.lf4p-grid i { border-radius: 50%; background: var(--grid); aspect-ratio: 1; }
+.lf4p-grid i.g { background: #94909D; }
+.lf4p-grid i.m { background: var(--m); }
+.lf4p-grid i.m.g { box-shadow: inset 0 0 0 3px #94909D; }
+.lf4p-n { display: grid; gap: clamp(16px, 3vh, 32px); }
+.lf4p-n p { display: grid; gap: 4px; margin: 0; }
+.lf4p-n b { font: 900 clamp(64px, 5.5vw, 112px)/0.9 var(--font-display); letter-spacing: -0.03em; }
+.lf4p-n .g b { color: #94909D; }
+.lf4p-n .m b { color: var(--m); }
+.lf4p-n p > span, .lf4p-of { font: 700 clamp(22px, 1.55vw, 28px)/1.3 var(--font-text); color: var(--muted); }
+
+/* ---- frame 5: eight agents, eight models ---- */
+.lf5 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)) auto; gap: clamp(14px, 2.4vh, 28px) clamp(16px, 2vw, 36px); min-height: 0; }
+.lf5-p { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; min-height: 0; margin: 0; }
+.lf5-p figcaption { display: flex; align-items: center; gap: 10px; font: 800 clamp(20px, 1.5vw, 28px)/1.1 var(--font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lf5-p figcaption svg { flex: none; width: 28px; height: 28px; fill: none; stroke: var(--c, var(--fg)); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.lf5-bars { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: end; min-height: 60px; border-bottom: 1px solid var(--line); }
+.lf5-bars i { display: block; border-radius: 4px 4px 0 0; background: color-mix(in srgb, #B89CFF 55%, transparent); }
+.lf5-bars i.last { background: var(--m); }
+.lf5-tick { position: absolute; left: -6px; right: -6px; height: 0; border-top: 4px solid #DCD9E1; transition: opacity 400ms; }
+.lf5-n { display: flex; align-items: baseline; gap: 12px; margin: 0; transition: opacity 400ms; }
+.lf5-n b { font: 900 clamp(32px, 2.6vw, 48px)/1 var(--font-display); color: var(--m); }
+.lf5-n span { font: 700 clamp(20px, 1.4vw, 26px)/1 var(--font-text); color: #DCD9E1; }
+.lf5-p.under .lf5-n span { color: var(--fg); }
+.lf5-x { grid-column: 1 / -1; margin: 0; font: 700 18px/1.2 var(--font-text); color: var(--muted); }
+
+/* ---- frame 6: crews go out first ---- */
+.lf6 { position: relative; display: grid; align-content: center; gap: clamp(14px, 3.2vh, 44px); min-height: 0; }
+.lf6-clock { justify-self: end; display: grid; justify-items: end; gap: 6px; }
+.lf6-clock p { display: flex; align-items: baseline; gap: 12px; margin: 0; }
+.lf6-clock b { font: 900 clamp(64px, 5.5vw, 108px)/0.9 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; color: var(--m); }
+.lf6-clock span { font: 800 clamp(22px, 1.55vw, 28px)/1 var(--font-text); color: var(--m); }
+.lf6-clock .lf6-vs { font: 700 clamp(20px, 1.45vw, 26px)/1 var(--font-text); color: #DCD9E1; font-variant-numeric: tabular-nums; }
+.lf6-lane { display: grid; gap: 10px; }
+.lf6-name { margin: 0; font: 800 clamp(24px, 1.8vw, 34px)/1.1 var(--font-text); }
+.lf6-lane.fcfs .lf6-name { color: #DCD9E1; }
+.lf6-lane.chief .lf6-name { color: var(--m); }
+.lf6-track { position: relative; height: clamp(40px, 6vh, 64px); margin-right: 120px; border-radius: 12px; background: var(--grid); }
+.lf6-bar { position: absolute; inset: 0 auto 0 0; border-radius: 12px; }
+.lf6-lane.fcfs .lf6-bar { background: #94909D; }
+.lf6-lane.chief .lf6-bar { background: var(--m); }
+.lf6-end { position: absolute; top: 50%; transform: translate(calc(-100% - 16px), -50%); color: #1b1230; font: 900 clamp(28px, 2.3vw, 44px)/1 var(--font-display); white-space: nowrap; transition: opacity 300ms; }
+.lf6-gap { position: absolute; top: -8px; bottom: -8px; border-radius: 10px; box-shadow: inset 0 0 0 3px var(--accent); transition: opacity 400ms; }
+.lf6-gap em { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 8px; font: 900 clamp(22px, 1.6vw, 30px)/1 var(--font-display); font-style: normal; color: var(--accent); white-space: nowrap; }
+.lf6-lane.fcfs .lf6-end { transform: translate(14px, -50%); color: var(--fg); }
+.lf6-mark { position: absolute; top: -10px; bottom: -10px; border-left: 3px dashed var(--fg); }
+.lf6-mark em { position: absolute; top: 100%; left: 0; transform: translateX(-50%); margin-top: 6px; font: 700 20px/1 var(--font-text); font-style: normal; color: var(--fg); white-space: nowrap; }
+.lf6-missed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+.lf6-missed i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line); }
+.lf6-lane.fcfs .lf6-missed i.on { background: #94909D; box-shadow: none; }
+.lf6-lane.chief .lf6-missed i.on { background: var(--m); box-shadow: none; }
+.lf6-missed span { margin-left: 12px; font: 700 clamp(20px, 1.45vw, 26px)/1 var(--font-text); color: var(--muted); }
+.lf6-foot { margin: 0; font: 700 18px/1.3 var(--font-text); color: var(--muted); }
+
+/* ---- frame 7: the same question, day 1 and day 90 ---- */
+.lf7 { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(16px, 3vh, 36px); min-height: 0; }
+.lf7-q { margin: 0; font: 900 clamp(34px, 3vw, 58px)/1.1 var(--font-display); color: var(--accent); max-width: 30ch; text-wrap: balance; }
+.lf7-two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 72px); min-height: 0; }
+.lf7-a { display: grid; align-content: start; gap: clamp(12px, 2vh, 22px); min-height: 0; animation: lf-in 600ms cubic-bezier(.2,.7,.2,1) both; }
+.lf7-day { margin: 0; font: 900 clamp(40px, 3.4vw, 64px)/1 var(--font-display); }
+.lf7-a.dim .lf7-day { color: #94909D; }
+.lf7-a.bright .lf7-day { color: var(--m); }
+.lf7-text { margin: 0; font: 600 clamp(22px, 1.75vw, 34px)/1.35 var(--font-text); text-wrap: pretty; }
+.lf7-a.dim .lf7-text { color: color-mix(in srgb, var(--fg) 72%, transparent); }
+.lf7-k { display: flex; gap: 32px; margin: 0; }
+.lf7-k div { display: flex; flex-direction: column-reverse; gap: 4px; }
+.lf7-k dt { font: 700 18px/1.2 var(--font-text); color: var(--muted); max-width: 16ch; }
+.lf7-k dd { margin: 0; font: 900 clamp(40px, 3.4vw, 64px)/1 var(--font-display); }
+.lf7-a.bright .lf7-k dd { color: var(--m); }
+.lf7-full summary { cursor: pointer; font: 700 18px/1.2 var(--font-text); color: var(--muted); }
+.lf7-full[open] { position: relative; z-index: 2; }
+.lf7-full p { margin-top: 10px; padding: 16px 18px; border-radius: 14px; background: var(--surface, #241a3a); font: 500 18px/1.45 var(--font-text); max-height: 34vh; overflow: auto; }
+
+@media (max-width: 900px) {
+  .lf5 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
+  .lf5-bars { height: 120px; }
+  .lf7-two { grid-template-columns: 1fr; }
+  .lf6-track { margin-right: 90px; }
+  .lf-head { padding-right: 0; }
+  .lf1, .lf2, .lf3, .lf4p { grid-template-columns: 1fr; }
+  .lf3-models li { grid-template-columns: 26px minmax(0, 130px) 1fr; }
+  .lf3-sort-r { grid-template-columns: minmax(0, 150px) 1fr; }
+}
+@media (max-width: 767px) {
+  .lf { height: auto; min-height: 100svh; overflow: visible; }
+  .lf-sim { position: static; justify-self: start; }
+  .lf-head h3 { font-size: 36px; }
+  .lf1-big { font-size: 72px; }
+  .lf4-dayn, .lf4-dayl { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf *, .lf *::before, .lf *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}

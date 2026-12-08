@@ -39,6 +39,8 @@ export interface MsgCtx {
   forecast?: ForecastResponse | null
   room?: string
   onDecided?: (r: DecideResponse) => void
+  /** B12 (R32): the story's chief chat: a plan card shows here as one line that opens its agent's chat. */
+  chief?: boolean
 }
 
 const txt = (m: OpsMessage, lang: UiLang) => (lang === 'hi' && m.text_hi ? m.text_hi : m.text)
@@ -73,6 +75,7 @@ function MessageRow({ m, first, ctx }: { m: OpsMessage; first: boolean; ctx: Msg
       </div>
     )
   }
+  if (ctx.chief && ctx.view === 'group' && m.type === 'proposal') return <WaitingLine m={m} ctx={ctx} />
   const crewSide = m.from === 'crew'
   const who: Who | null = m.from === 'chief' ? 'chief' : isAgent(m.from) ? m.from : null
   // In an agent's chat the crew is on the right; in the group the crew never posts.
@@ -129,15 +132,28 @@ function RiskBody({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
   )
 }
 
+/** B12: the chief's answer reaches the page on one line (the server joins its whitespace), so in the story's chief chat
+ *  a list it wrote ("- a - b", "1. a 2. b") is set one item per line again. Only when there are two items or more. */
+function listLines(t: string): string {
+  // A list: three items or more, or two after a colon (so a dash in a sentence stays where it is).
+  const isList = (n: number, afterColon: RegExp) => n >= 3 || (n >= 2 && afterColon.test(t))
+  const dashes = (t.match(/(^|\s)[-•]\s+\S/g) ?? []).length
+  if (isList(dashes, /(^|:)\s*[-•]\s/)) return t.replace(/\s+([-•])\s+(?=\S)/g, '\n$1 ')
+  const numbers = (t.match(/(^|\s)\d{1,2}[.)]\s+\S/g) ?? []).length
+  if (isList(numbers, /(^|:)\s*\d{1,2}[.)]\s/)) return t.replace(/\s+(\d{1,2}[.)])\s+(?=\S)/g, '\n$1 ')
+  return t
+}
+
 function TextBubble({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
   const { lang } = ctx
-  const kicker = partKicker(m, lang)
+  // The story's chief chat (rule 4): no capitals label over the brief.
+  const kicker = ctx.chief && m.part === 'brief' ? null : partKicker(m, lang)
   const src = ctx.audio[m.id] ?? m.audio_url
   return (
     <div className={`bubble saathi oc-bubble${m.part ? ` part-${m.part}` : ''}`}>
       {kicker && <p className="oc-kicker" lang={lang === 'hi' ? 'hi' : undefined}>{m.part === 'flag' && <Icon name="close" size={13} />}{kicker}</p>}
       {m.type === 'voice' && <VoiceLine id={m.id} ctx={ctx} />}
-      {m.part === 'risk' && m.decision_ids?.length ? <RiskBody m={m} ctx={ctx} /> : <p className={`oc-text${m.type === 'voice' ? ' heard' : ''}`} lang={isHi(m, lang) ? 'hi' : undefined}>{txt(m, lang)}</p>}
+      {m.part === 'risk' && m.decision_ids?.length ? <RiskBody m={m} ctx={ctx} /> : <p className={`oc-text${m.type === 'voice' ? ' heard' : ''}`} lang={isHi(m, lang) ? 'hi' : undefined}>{ctx.chief && m.from === 'chief' && !m.part ? listLines(txt(m, lang)) : txt(m, lang)}</p>}
       {m.type === 'photo' || !src ? null : <PlayButton id={m.id} src={src} ctx={ctx} brief={m.part === 'brief'} />}
       <time>{hhmm(m.at)}</time>
     </div>
@@ -181,6 +197,27 @@ export function SystemLine({ m, lang }: { m: OpsMessage; lang: UiLang }) {
     <div className={`oc-sys${who ? ' agent' : ''}${urgent ? ' urgent' : ''}`} style={who ? ({ '--a': whoColor(who) } as CSSProperties) : undefined}>
       {who && <Avatar who={who} size={22} />}
       <span lang={isHi(m, lang) ? 'hi' : undefined}>{txt(m, lang)}</span>
+      <time>{hhmm(m.at)}</time>
+    </div>
+  )
+}
+
+// ---- B12 (R32): in the chief's chat, a plan that waits is one line; Approve lives in its agent's own chat ----
+
+function WaitingLine({ m, ctx }: { m: OpsMessage; ctx: MsgCtx }) {
+  const { lang } = ctx
+  const p = m.proposal_id ? ctx.proposals.get(m.proposal_id) : undefined
+  const items = (p?.task_ids ?? (m.task_id ? [m.task_id] : [])).map((id) => ctx.tasks.get(id)).filter((t): t is Task => Boolean(t)).sort((a, b) => a.order - b.order)
+  const agent: AgentId | undefined = items[0]?.agent ?? (isAgent(m.from) ? m.from : undefined)
+  const waiting = p ? p.status !== 'dispatched' : items.some((t) => t.status === 'proposed' || t.status === 'approved')
+  if (!agent || !waiting) return null
+  const name = whoName(agent, lang)
+  return (
+    <div className="oc-sys agent oc-wait" style={{ '--a': whoColor(agent) } as CSSProperties}>
+      <Avatar who={agent} size={22} />
+      <button type="button" className="oc-wait-btn" onClick={() => ctx.onCrew?.(agent)} aria-label={tr(lang, 'openWaiting', { agent: name })}>
+        <span lang={lang === 'hi' ? 'hi' : undefined}>{tr(lang, 'waiting', { agent: name })}</span>
+      </button>
       <time>{hhmm(m.at)}</time>
     </div>
   )
@@ -239,7 +276,7 @@ function PlanItem({ t, ctx, editable }: { t: Task; ctx: MsgCtx; editable: boolea
       <div className="op-main">
         <span className="op-agent">
           <b>{whoName(t.agent, lang)}</b>
-          {t.with?.map((w) => <span key={w} className="op-with" style={{ '--a': whoColor(w) } as CSSProperties}><Glyph d={AGENT_BY_ID.get(w)?.icon ?? ''} size={11} />{whoName(w, lang)}</span>)}
+          {t.with?.map((w) => <span key={w} className="tag sm op-with"><Glyph d={AGENT_BY_ID.get(w)?.icon ?? ''} size={12} />{whoName(w, lang)}</span>)}
           {t.urgent && <span className="oc-urgent">{tr(lang, 'urgent')}</span>}
         </span>
         <span className="op-what" lang={lang === 'hi' && t.what_hi ? 'hi' : undefined}>{what(t, lang)}</span>

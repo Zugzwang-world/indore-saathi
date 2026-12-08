@@ -45,3 +45,31 @@
   .ot-node.blink .ot-halo, .ot-node.busy .ot-ring, .ot-cap-line { animation: none; }
   .ot-node.busy .ot-ring { opacity: 0.7; }
 }
+
+/* B12 (R30): the two sides. Warm sand is the citizen's, cool periwinkle the government's (story.css's rule). */
+.ot-zone { stroke-width: 1.5; stroke-linejoin: round; }
+.ot-zone.cit { fill: color-mix(in srgb, var(--accent2) 7%, transparent); stroke: color-mix(in srgb, var(--accent2) 45%, transparent); stroke-dasharray: 5 4; }
+.ot-zone.gov { fill: color-mix(in srgb, var(--off) 5%, transparent); stroke: color-mix(in srgb, var(--off) 32%, transparent); }
+.ot-zone-label { font: 900 15px/1 var(--font-display); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.ot-zone-label.cit { fill: var(--accent2); }
+.ot-zone-label.gov { fill: var(--off); text-anchor: end; }
+.ot-label.side { text-anchor: start; fill: var(--fg); font-weight: 900; font-size: 13px; }
+.ot.big .ot-label { font-size: 12.5px; }
+.ot.big .ot-node.chief .ot-label { font-size: 14px; }
+.ot.big .ot-zone-label { font-size: 17px; }
+.ot.big .ot-label.side { font-size: 14px; }
+/* One line for the caption, so a long act never pushes the chapter past one screen. */
+.ot { grid-template-columns: minmax(0, 1fr); }
+.ot-cap { flex-wrap: nowrap; min-width: 0; }
+.ot-cap-line { flex: 1 1 auto; }
+.ot-cap-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ot-cap .honest-tag { flex: none; }
+.ot-label.side.left { text-anchor: end; }
+/* B12 (rule 5): stage sizes. Names at 16 px, the official and the two sides at 18 px. */
+.ot .ot-label, .ot.big .ot-label { font-size: 16px; font-weight: 800; stroke-width: 5px; }
+.ot .ot-node.chief .ot-label, .ot.big .ot-node.chief .ot-label { font-size: 17px; }
+.ot .ot-label.side, .ot.big .ot-label.side { font-size: 18px; }
+.ot .ot-zone-label, .ot.big .ot-zone-label { font-size: 18px; }
+.ot-cap-line { font-size: 16px; }
+/* A narrow row of eight (a 1280-wide laptop): the agents' names a little smaller, so neighbours never touch. */
+.ot.tight .ot-node.agent .ot-label { font-size: 13.5px; }

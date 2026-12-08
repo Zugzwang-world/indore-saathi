@@ -2,13 +2,14 @@
 // progress per room, and the steps "Do it for me" runs. The sandbox, the reset and the fixture fallback are the tour's
 // (lib/tour.ts), so a judge's story room behaves exactly like a tour room: `t-` + 6, reset on first open.
 import type {
-  Lang, OpsStateResponse, PublicPin, StallContent, Task, TraceStep, WatchNote,
+  AgentId, Lang, OpsStateResponse, PublicPin, ReportParams, Signal, StallContent, Task, TraceStep, WatchNote,
 } from '../../shared/types'
 import { STORY_PLACE_ID } from '../../shared/types'
 import stallRaw from '../../content/story/stall.json'
 import watchRaw from '../../content/story/watch.json'
 import numbersRaw from '../../content/numbers.json'
 import type { Suggestion } from '../pages/ChatPage'
+import { categoryWords, routeOf } from './cards'
 import type { DarkRun } from '../components/story/citizen/together'
 
 // ---- Content (the DATA lane fills these files; the page reads them as they are) ----
@@ -31,15 +32,15 @@ export const STORY_LINES: Suggestion[] = [
 export const APPROVE_LINE = 'Approve, but send 3'
 export const APPROVE_CREW = 3
 
-export interface Chapter { n: number; name: string; title: string; line: string }
-/** Each chapter: a headline of at most 8 words and one sentence of at most 20. */
+/** B12 (appendix A): the rail's name, the side shown by the number, the title and the line. */
+export interface Chapter { n: number; name: string; side?: string; title: string; line: string }
 export const CHAPTERS: Chapter[] = [
-  { n: 1, name: 'Land', title: 'Indore Saathi', line: 'Indore’s AI companion for visitors, citizens and the city' },
-  { n: 2, name: 'Explore', title: 'Explore Rajwada at night', line: 'Walk the square, meet a stall owner, then step into the yellow mission marker.' },
-  { n: 3, name: 'Report', title: 'Report your issue, in your voice, in your language', line: 'In Hindi, Hinglish or English. Saathi sorts it and pins it on the map.' },
-  { n: 4, name: 'Together', title: 'From your report to the city’s agents', line: 'Others join it, the city reads what it means, and the right agents take it.' },
-  { n: 5, name: 'The city acts', title: 'The city acts on your pin', line: 'Sanitation proposes a crew, you approve, and a photo check closes the pin.' },
-  { n: 6, name: 'The city learns', title: 'A city that learns from you', line: 'Your issue updates tonight’s forecast, so crews go out before anyone has to complain.' },
+  { n: 1, name: 'The problem', title: 'Indore Saathi', line: 'Indore’s AI companion for visitors, citizens and the city' },
+  { n: 2, name: 'Explore', side: 'For visitors', title: 'Explore Rajwada at night', line: 'Walk the square, meet a stall owner, then step into the yellow mission marker.' },
+  { n: 3, name: 'Report', side: 'For citizens', title: 'Report your issue, in your voice, in your language', line: 'In Hindi, Hinglish or English. Saathi sorts it and pins it on the map.' },
+  { n: 4, name: 'The city sees', side: 'The city’s view', title: 'Every report, sorted as it arrives', line: 'Neighbours report the same thing. The city sees one issue, and how many people it matters to.' },
+  { n: 5, name: 'The city acts', side: 'For the government', title: 'One chief agent runs the city’s AI team', line: 'Officials talk to one chief. It coordinates the agents that handle every citizen’s report.' },
+  { n: 6, name: 'The city learns', side: 'Under the hood', title: 'A city that learns from every report', line: 'Your report updates tonight’s forecast, so crews go out before anyone has to complain.' },
 ]
 
 // ---- Saved progress, per room (a blocked localStorage never stops the story) ----
@@ -57,11 +58,27 @@ function write(key: string, value: unknown) {
 export type NoteStatus = 'waiting' | 'sending' | 'pinned' | 'done' | 'error'
 export interface WatchRun { id: string; lang: Lang; text: string; audio?: string; user: string; status: NoteStatus; count?: number; merged?: boolean; error?: string }
 
+/** B12 (STAGE): every report the presenter made in this room, in order. */
+export interface OwnReport {
+  pin: PublicPin            // kept fresh from the map poll: count, status
+  report_id?: string
+  at: string
+  agents: AgentId[]         // who it goes to, primary first: the turn's params.categories, else routeOf(kind, signals)
+  params?: ReportParams
+  voice?: boolean
+  photo?: { url?: string; state: 'checking' | 'yes' | 'no' | 'unsure'; sample?: boolean }
+  standIn?: boolean         // an example the page sent because he made no report of this kind
+  /** B12 (STAGE, added): his own words, typed or heard (the first turn that made the pin). */
+  text?: string
+}
+
 export interface StoryState {
   seeded: boolean
+  /** B12: every report the presenter made in this room, in order (chapters 3 to 6 carry on from them). */
+  mine?: OwnReport[]
   /** Chapter 2: the mission marker was reached (or "Start the mission" tapped). */
   mission?: boolean
-  /** Chapter 3: your report, its pin, its photo check and its measured times. */
+  /** Chapter 3: your report (the bins, else the first of `mine`), its pin, its photo check and its measured times. */
   report?: {
     pin: PublicPin
     report_id?: string
@@ -89,6 +106,54 @@ export interface StoryState {
 }
 
 export const FRESH: StoryState = { seeded: false }
+
+// ---- B12: his own reports (`mine`), from his chat's pin, params and photo events ----
+
+/** Add or update one of his reports, keyed by its pin. A new pin goes to the end, so the order is his. */
+export function upsertMine(list: OwnReport[] | undefined, pin: PublicPin, f: Partial<Omit<OwnReport, 'pin'>> = {}): OwnReport[] {
+  const out = [...(list ?? [])]
+  const i = out.findIndex((r) => r.pin.id === pin.id)
+  const agents = f.agents?.length ? f.agents : undefined
+  if (i < 0) {
+    out.push({ pin, at: f.at ?? new Date().toISOString(), ...f, agents: agents ?? routeOf(pin.kind, guessSignals(pin.summary)) })
+    return out
+  }
+  const cur = out[i]
+  out[i] = {
+    ...cur, ...stripUndef(f), pin: pin.count >= cur.pin.count ? { ...cur.pin, ...pin } : { ...pin, count: cur.pin.count },
+    at: cur.at, agents: agents ?? cur.agents, voice: cur.voice || f.voice, report_id: cur.report_id ?? f.report_id, text: cur.text ?? f.text,
+    photo: f.photo ? { ...cur.photo, ...f.photo } : cur.photo,
+  }
+  return out
+}
+/** Until the turn's route or params name the agents (and on sample data, which sends neither): the signals the words
+ *  carry, so a dark lane goes to Women safety and a jam to Traffic, as the server routes them. */
+export function guessSignals(text = ''): Signal[] {
+  const t = text.toLowerCase()
+  const out: Signal[] = []
+  if (/girl|women|woman|unsafe|harass|ladki|mahila|लड़कि|महिला/.test(t)) out.push('women_safety')
+  if (/dark|andher|light|अंधेर/.test(t)) out.push('dark_spot')
+  if (/traffic|jam|gaadi|congest|ट्रैफिक|जाम/.test(t)) out.push('congestion')
+  return out
+}
+function stripUndef<T extends object>(o: T): Partial<T> {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>
+}
+/** His reports with each pin as fresh as the map's poll (its count and status), never counting down. */
+export function freshMine(list: OwnReport[] | undefined, pins: PublicPin[]): OwnReport[] {
+  if (!list?.length) return []
+  return list.map((r) => {
+    const q = pins.find((p) => p.id === r.pin.id)
+    return q ? { ...r, pin: { ...r.pin, ...q, count: Math.max(q.count, r.pin.count) } } : r
+  })
+}
+/** The words a beat's line takes from one of his reports (R26): its category, its agents, its place. */
+export function reportVars(r: OwnReport | undefined): Record<string, string | undefined> {
+  if (!r) return {}
+  // The report's own params first (its categories, primary first), else the agents its turn was routed to.
+  const words = categoryWords(r.params?.categories?.length ? r.params.categories : r.agents)
+  return { category: words, agents: words, place: r.params?.place_name ?? r.pin.place_name }
+}
 const stateKey = (room: string) => `saathi.story.state.${room}`
 
 export function loadStory(room: string): StoryState {
@@ -101,7 +166,9 @@ export function loadStory(room: string): StoryState {
   })() : s.watch
   // B9: a dark-lane send cut short by a reload is sent again (it joins its own pin if it had landed).
   const dark = s.dark && s.dark.status === 'sending' && !s.dark.pin ? undefined : s.dark && s.dark.status === 'sending' ? { ...s.dark, status: 'done' as const } : s.dark
-  return { ...FRESH, ...s, watch, dark }
+  // B12: progress saved before `mine` existed: his report is his first own report.
+  const mine = s.mine ?? (s.report ? upsertMine(undefined, s.report.pin, { at: s.report.at, report_id: s.report.report_id }) : undefined)
+  return { ...FRESH, ...s, watch, dark, mine }
 }
 /** A Watch note that went through the pipeline. Waiting and failed notes are sent again. */
 export const noteSent = (n: WatchRun) => n.status === 'pinned' || n.status === 'done'

@@ -34,14 +34,23 @@ export function modelLabel(id?: string | null): string | undefined {
   if (id.startsWith('eleven_')) return 'ElevenLabs'
   return id
 }
-/** "Sonnet 5.5, medium effort", for the cards an AI step made (named on screen, honestly). */
-export function byLine(model?: string, effort?: string): string | undefined {
+/** "Sonnet 5.5, medium effort", for the cards an AI step made. B12 (R20): a model is named only when asked,
+ *  `byLine(model, effort, { tech: true })`: chapter 6's last frames, /how and the chat's layers drawer. Every other
+ *  caller gets undefined, so no model, effort or partner name reaches chapters 1 to 5, the chat's cards, /ops or /crew. */
+export function byLine(model?: string, effort?: string, opts?: { tech?: boolean }): string | undefined {
+  if (!opts?.tech) return undefined
   const m = modelLabel(model)
   if (!m) return undefined
   return effort ? `${m}, ${effort} effort` : m
 }
 
-/** One report's kind as the cards say it: "Understood: garbage". */
+/** A report's categories as words, primary first: "Sanitation", "Women safety and Streetlights". */
+export function categoryWords(agents: AgentId[], lang: Lang = 'en'): string {
+  const n = agents.map((a) => agentWord(a, lang))
+  return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0] ?? ''
+}
+
+/** One report's kind as a word (the parameter card's kind field). */
 export const KIND_WORD: Record<Kind, string> = {
   garbage: 'garbage', safety: 'safety', water: 'water', road: 'road', crowd: 'crowd', event: 'event', place: 'place', emergency: 'emergency', other: 'other',
 }
@@ -85,7 +94,8 @@ export function cardsFromTurn(e: TurnEvent, ctx: TurnCtx): MotionCard[] {
         const kind = d.kind as Kind
         const signals = (str(d.signals) ?? '').split(',').map((x) => x.trim()).filter(Boolean) as Signal[]
         const rules = d.sorter === 'rules'
-        return [card(`${t}:understood`, 'understood', `Understood: ${KIND_WORD[kind] ?? kind}`, {
+        // B12 (R26): the category's own name, as it will be routed ("Understood: Women safety"), never the kind's code.
+        return [card(`${t}:understood`, 'understood', `Understood: ${categoryWords(routeOf(kind, signals))}`, {
           detail: signals.length ? signals.map((x) => SIGNAL_WORD[x] ?? x).join(', ') : rules ? 'sorted by the keyword rules' : undefined,
           ...(rules ? {} : { model: s.model, effort: s.effort }),
           tone: kind === 'emergency' ? 'urgent' : 'info',
@@ -130,7 +140,7 @@ export function cardsFromTurn(e: TurnEvent, ctx: TurnCtx): MotionCard[] {
 export function cardsFromParams(p: ReportParams, turn = p.report_id): MotionCard[] {
   const [lead, ...rest] = p.categories
   return [
-    card(`${turn}:category`, 'category', rest.length ? `${agentWord(lead)} + ${rest.map((a) => agentWord(a)).join(' + ')}` : `Category: ${agentWord(lead)}`, {
+    card(`${turn}:category`, 'category', rest.length ? `${agentWord(lead)} and ${rest.map((a) => agentWord(a)).join(' and ')}` : agentWord(lead), {
       agents: p.categories, pin_id: p.pin_id, tone: p.urgency === 'high' ? 'urgent' : 'info',
       ...(p.understood_by ? { model: p.understood_by.model, effort: p.understood_by.effort } : {}),
     }),
