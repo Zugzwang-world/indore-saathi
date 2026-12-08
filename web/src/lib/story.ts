@@ -2,14 +2,14 @@
 // progress per room, and the steps "Do it for me" runs. The sandbox, the reset and the fixture fallback are the tour's
 // (lib/tour.ts), so a judge's story room behaves exactly like a tour room: `t-` + 6, reset on first open.
 import type {
-  AgentId, Lang, OpsStateResponse, PublicPin, ReportParams, StallContent, Task, TraceStep, WatchNote,
+  AgentId, Lang, OpsStateResponse, PublicPin, ReportParams, Signal, StallContent, Task, TraceStep, WatchNote,
 } from '../../shared/types'
 import { STORY_PLACE_ID } from '../../shared/types'
 import stallRaw from '../../content/story/stall.json'
 import watchRaw from '../../content/story/watch.json'
 import numbersRaw from '../../content/numbers.json'
 import type { Suggestion } from '../pages/ChatPage'
-import { agentWord, routeOf } from './cards'
+import { categoryWords, routeOf } from './cards'
 import type { DarkRun } from '../components/story/citizen/together'
 
 // ---- Content (the DATA lane fills these files; the page reads them as they are) ----
@@ -68,6 +68,8 @@ export interface OwnReport {
   voice?: boolean
   photo?: { url?: string; state: 'checking' | 'yes' | 'no' | 'unsure' }
   standIn?: boolean         // an example the page sent because he made no report of this kind
+  /** B12 (STAGE, added): his own words, typed or heard (the first turn that made the pin). */
+  text?: string
 }
 
 export interface StoryState {
@@ -113,15 +115,25 @@ export function upsertMine(list: OwnReport[] | undefined, pin: PublicPin, f: Par
   const i = out.findIndex((r) => r.pin.id === pin.id)
   const agents = f.agents?.length ? f.agents : undefined
   if (i < 0) {
-    out.push({ pin, at: f.at ?? new Date().toISOString(), ...f, agents: agents ?? routeOf(pin.kind) })
+    out.push({ pin, at: f.at ?? new Date().toISOString(), ...f, agents: agents ?? routeOf(pin.kind, guessSignals(pin.summary)) })
     return out
   }
   const cur = out[i]
   out[i] = {
     ...cur, ...stripUndef(f), pin: pin.count >= cur.pin.count ? { ...cur.pin, ...pin } : { ...pin, count: cur.pin.count },
-    at: cur.at, agents: agents ?? cur.agents, voice: cur.voice || f.voice, report_id: cur.report_id ?? f.report_id,
+    at: cur.at, agents: agents ?? cur.agents, voice: cur.voice || f.voice, report_id: cur.report_id ?? f.report_id, text: cur.text ?? f.text,
     photo: f.photo ? { ...cur.photo, ...f.photo } : cur.photo,
   }
+  return out
+}
+/** Until the turn's route or params name the agents (and on sample data, which sends neither): the signals the words
+ *  carry, so a dark lane goes to Women safety and a jam to Traffic, as the server routes them. */
+export function guessSignals(text = ''): Signal[] {
+  const t = text.toLowerCase()
+  const out: Signal[] = []
+  if (/girl|women|woman|unsafe|harass|ladki|mahila|लड़कि|महिला/.test(t)) out.push('women_safety')
+  if (/dark|andher|light|अंधेर/.test(t)) out.push('dark_spot')
+  if (/traffic|jam|gaadi|congest|ट्रैफिक|जाम/.test(t)) out.push('congestion')
   return out
 }
 function stripUndef<T extends object>(o: T): Partial<T> {
@@ -138,9 +150,9 @@ export function freshMine(list: OwnReport[] | undefined, pins: PublicPin[]): Own
 /** The words a beat's line takes from one of his reports (R26): its category, its agents, its place. */
 export function reportVars(r: OwnReport | undefined): Record<string, string | undefined> {
   if (!r) return {}
-  const names = r.agents.map((a) => agentWord(a))
-  const join = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0])
-  return { category: join(names), agents: join(names), place: r.params?.place_name ?? r.pin.place_name }
+  // The report's own params first (its categories, primary first), else the agents its turn was routed to.
+  const words = categoryWords(r.params?.categories?.length ? r.params.categories : r.agents)
+  return { category: words, agents: words, place: r.params?.place_name ?? r.pin.place_name }
 }
 const stateKey = (room: string) => `saathi.story.state.${room}`
 
@@ -154,7 +166,9 @@ export function loadStory(room: string): StoryState {
   })() : s.watch
   // B9: a dark-lane send cut short by a reload is sent again (it joins its own pin if it had landed).
   const dark = s.dark && s.dark.status === 'sending' && !s.dark.pin ? undefined : s.dark && s.dark.status === 'sending' ? { ...s.dark, status: 'done' as const } : s.dark
-  return { ...FRESH, ...s, watch, dark }
+  // B12: progress saved before `mine` existed: his report is his first own report.
+  const mine = s.mine ?? (s.report ? upsertMine(undefined, s.report.pin, { at: s.report.at, report_id: s.report.report_id }) : undefined)
+  return { ...FRESH, ...s, watch, dark, mine }
 }
 /** A Watch note that went through the pipeline. Waiting and failed notes are sent again. */
 export const noteSent = (n: WatchRun) => n.status === 'pinned' || n.status === 'done'
