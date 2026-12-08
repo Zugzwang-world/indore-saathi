@@ -22,7 +22,7 @@ function RaceBody() {
   const first = rp[0]
   const last = rp[rp.length - 1]
   const top = last.fcfs.avg_ttf_h * 1.08
-  const k = useBuild(3600, { delay: 300, ease: false })
+  const k = useBuild(2400, { delay: 200, ease: false })
   const clock = k * last.fcfs.avg_ttf_h
   const pct = (h: number) => `${(Math.min(h, clock) / top) * 100}%`
   const lanes = [
@@ -41,10 +41,15 @@ function RaceBody() {
               <span className="lf6-mark" style={{ left: `${(first.chief.avg_ttf_h / top) * 100}%` }}><em>day {first.checkpoint}: {fix1(first.chief.avg_ttf_h)} h</em></span>
             )}
             <b className="lf6-end" style={{ left: pct(l.h), opacity: clock >= l.h ? 1 : 0 }}>{fix1(l.h)} h</b>
+            {l.id === 'fcfs' && (
+              <span className="lf6-gap" style={{ left: `${(last.chief.avg_ttf_h / top) * 100}%`, width: `${((l.h - last.chief.avg_ttf_h) / top) * 100}%`, opacity: k >= 1 ? 1 : 0 }}>
+                <em>the chief: {fix1(l.h - last.chief.avg_ttf_h)} h sooner</em>
+              </span>
+            )}
           </div>
           <div className="lf6-missed" aria-label={`${l.missed} hotspots missed of ${last.chief.hotspots}`}>
             {Array.from({ length: l.missed }, (_, i) => <i key={i} className={i < Math.round(k * l.missed) ? 'on' : ''} />)}
-            <span><CountUp to={l.missed} ms={3600} delay={300} /> hotspots missed</span>
+            <span><CountUp to={l.missed} ms={2400} delay={200} /> hotspots missed</span>
           </div>
         </div>
       ))}

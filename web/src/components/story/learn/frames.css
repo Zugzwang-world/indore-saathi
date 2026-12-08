@@ -22,7 +22,7 @@
   font: 800 18px/1 var(--font-text); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line);
 }
 .lf-body { position: relative; min-height: 0; display: grid; padding-top: clamp(16px, 3vh, 40px); }
-.lf-steps { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; justify-self: center; }
+.lf-steps { display: flex; gap: 8px; margin: clamp(12px, 2vh, 20px) 0 0; padding: 0; list-style: none; justify-self: center; }
 .lf-steps li { width: 28px; height: 6px; border-radius: 3px; background: var(--line); transition: background 300ms; }
 .lf-steps li.on { background: var(--m); }
 .lf-count { font-variant-numeric: tabular-nums; }
@@ -134,8 +134,8 @@
 .lf3-step-x { fill: var(--muted); font: 700 18px/1 var(--font-text); }
 
 /* ---- frame 4: the curve, then the picks ---- */
-.lf4 { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; gap: 8px; }
-.lf4 svg { width: 100%; height: 100%; max-height: 54vh; overflow: visible; }
+.lf4 { position: relative; display: grid; grid-template-rows: auto auto; align-content: center; min-height: 0; gap: clamp(8px, 1.6vh, 16px); padding-bottom: clamp(4px, 1vh, 12px); }
+.lf4 svg { width: 100%; height: auto; max-height: 52vh; overflow: visible; }
 .lf4-dayn { fill: var(--fg); font: 900 104px/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .lf4-dayl { fill: var(--muted); font: 800 24px/1 var(--font-text); }
 .lf4-day { position: absolute; top: -8px; right: 0; display: grid; grid-template-columns: auto auto; column-gap: 12px; align-items: baseline; justify-items: end; }
@@ -195,6 +195,9 @@
 .lf6-lane.fcfs .lf6-bar { background: #94909D; }
 .lf6-lane.chief .lf6-bar { background: var(--m); }
 .lf6-end { position: absolute; top: 50%; transform: translate(calc(-100% - 16px), -50%); color: #1b1230; font: 900 clamp(28px, 2.3vw, 44px)/1 var(--font-display); white-space: nowrap; transition: opacity 300ms; }
+.lf6-gap { position: absolute; top: -8px; bottom: -8px; border-radius: 10px; box-shadow: inset 0 0 0 3px var(--accent); transition: opacity 400ms; }
+.lf6-gap em { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 8px; font: 900 clamp(22px, 1.6vw, 30px)/1 var(--font-display); font-style: normal; color: var(--accent); white-space: nowrap; }
+.lf6-lane.fcfs .lf6-end { transform: translate(14px, -50%); color: var(--fg); }
 .lf6-mark { position: absolute; top: -10px; bottom: -10px; border-left: 3px dashed var(--fg); }
 .lf6-mark em { position: absolute; top: 100%; left: 0; transform: translateX(-50%); margin-top: 6px; font: 700 20px/1 var(--font-text); font-style: normal; color: var(--fg); white-space: nowrap; }
 .lf6-missed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }

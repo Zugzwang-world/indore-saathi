@@ -27,7 +27,7 @@ function Lines() {
   const last = lastPoint(curve)
   const [box, W0] = useWidth<HTMLDivElement>(1100)
   const W = Math.max(520, W0)
-  const H = Math.round(Math.max(300, Math.min(W * 0.45, (typeof window === 'undefined' ? 900 : window.innerHeight) * 0.54)))
+  const H = Math.round(Math.max(300, Math.min(W * 0.45, (typeof window === 'undefined' ? 900 : window.innerHeight) * 0.5)))
   const P = { l: 76, r: 250, t: 24, b: 60 }
   const days = curve.map((p) => p.checkpoint)
   const maxD = days[days.length - 1]
