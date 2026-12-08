@@ -94,7 +94,7 @@
 .lg-when svg { color: var(--accent2); }
 .lg-box { position: relative; display: grid; }
 .lg-slip {
-  position: relative; z-index: 1; display: grid; gap: 1.4cqh; margin: 0 1.2cqw; padding: 2.6cqh 1.6cqw 7cqh;
+  position: relative; z-index: 1; display: grid; gap: 1.4cqh; margin: 0 1.2cqw; padding: 2.6cqh 1.6cqw 10cqh;
   border-radius: 10px 10px 4px 4px; background: var(--pt-paper); color: var(--pt-ink);
   box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.8);
 }
@@ -231,12 +231,12 @@
 
 /* ================= Scene 3: the bold line ================= */
 .hk-bold { display: grid; place-content: center; justify-items: start; gap: 2.4cqh; padding: 0 9cqw 2cqh; }
-.hk-line1 { margin: 0; max-width: 15ch; font: 900 clamp(34px, 6.4cqw, 96px)/1 var(--font-display); letter-spacing: -0.035em; text-wrap: balance; }
+.hk-line1 { margin: 0; max-width: 15ch; font: 900 clamp(34px, 7.2cqw, 120px)/1 var(--font-display); letter-spacing: -0.035em; text-wrap: balance; }
 .hk-w { display: inline-block; }
 .hk-w.citizen { color: var(--accent); }
 .hk-w.city { color: var(--off); }
 .hk-w.model { color: var(--kind-crowd); }
-.hk-line2 { position: relative; margin: 0; padding-bottom: 0.32em; font: 800 clamp(24px, 3.6cqw, 54px)/1.05 var(--font-display); letter-spacing: -0.02em; color: var(--accent2); }
+.hk-line2 { position: relative; margin: 0; padding-bottom: 0.32em; font: 800 clamp(24px, 4cqw, 64px)/1.05 var(--font-display); letter-spacing: -0.02em; color: var(--accent2); }
 .hk-swoosh { position: absolute; left: -2%; right: -4%; bottom: -0.08em; width: 106%; height: 0.42em; color: var(--accent); overflow: visible; }
 .hk-swoosh path { stroke-dasharray: 1; stroke-dashoffset: 1; }
 .pt-scene.on .hk-w { animation: hk-word 560ms var(--pt-ease) both; }
