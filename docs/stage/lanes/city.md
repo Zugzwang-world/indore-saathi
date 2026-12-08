@@ -50,6 +50,11 @@ Built from docs/briefs/B12-stage-round-1.md, section CITY.
   agents' colours stay on their icons (rule 6). In the story's sample room a flow acts on his own waiting card (as
   the live flow acts on his pin), so the waiting line clears when the flow dispatches it; the Sanitation tile runs to
   "Fixed, in your chat" with the close in the column, still one screen at 1440x900.
+- **C12, the lead's ask (14:25).** At a height of 780 or less (1280x720) the steps fold to the category tag and the
+  current step on one row and the tree sits closer under the copy; the phone's frame follows its column (story.css
+  gave `.s-ops` a fixed 384 px track, so at 1280 the phone overlapped the flows); a narrow row of eight sets the
+  agents' names at 13.5 px. Measured: 720 tall at 1280x720, 900 at 1440x900, 1080 at 1920x1080. At 1920 the
+  names are one line (the stagger is only for narrow columns).
 - **The smoke at 14:25** on `vite preview` of this branch (stage merged in): /ops and /crew pass at both sizes; `/`
   fails at both on "honest label missing: synthetic", which came with `stage` (the landing's narration left the page,
   R24), not from CITY's files. The smoke's label list is the lead's to update.
