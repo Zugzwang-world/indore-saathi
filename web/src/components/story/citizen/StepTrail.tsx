@@ -4,6 +4,7 @@
 // with its chapter (it brings the cards' agents file), never in chapter 1's download.
 // B12 (REPORT, stretch): for a presenter. At most five steps, larger, headed by the report they describe ("Your
 // traffic report"), no model line; where the report went shows as the amber category tags, primary first.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './citizen.css'
 import type { AgentId, Kind, MotionCard, MotionCardKind, Signal } from '../../../../shared/types'
 import { agentLook, KIND_WORD, routeOf, SIGNAL_WORD } from '../../../lib/cards'
@@ -71,11 +72,35 @@ export default function StepTrail({ cards, keep, lead = [], tail = [], empty, la
     const a = agentLook(routeOf(t.ownerOf)[0])
     return { ...t, sub: `owned by ${a.name}, for the city` }
   }
-  const items = [...lead.filter((l) => !fromCards.some((c) => c.kind === l.kind)), ...fromCards, ...tail.map(owned)].slice(-MAX_STEPS)
+  const all = [...lead.filter((l) => !fromCards.some((c) => c.kind === l.kind)), ...fromCards, ...tail.map(owned)].slice(-MAX_STEPS)
+  // B12 (lead's fix): the list always fits its chapter's screen: when the newest steps would run past the bottom, the
+  // oldest leave, one at a time, until the rest fit (1440x900 and 1280x720 keep fewer than five).
+  const boxRef = useRef<HTMLDivElement>(null)
+  const [fit, setFit] = useState(MAX_STEPS)
+  useEffect(() => {
+    const on = () => setFit(MAX_STEPS)
+    addEventListener('resize', on)
+    return () => removeEventListener('resize', on)
+  }, [])
+  const key = all.map((i) => i.id).join('|')
+  const lastKey = useRef(key)
+  useLayoutEffect(() => {
+    if (lastKey.current !== key) {
+      lastKey.current = key
+      if (fit !== MAX_STEPS) { setFit(MAX_STEPS); return }
+    }
+    const box = boxRef.current
+    const ch = box?.closest<HTMLElement>('.s-ch')
+    if (!box || !ch || innerWidth < 768) return
+    const b = box.getBoundingClientRect()
+    const c = ch.getBoundingClientRect()
+    if (b.bottom - c.top > Math.min(c.height, innerHeight) - 36 && fit > 1) setFit(fit - 1)
+  })
+  const items = all.slice(-fit)
   if (!items.length) return empty ? <p className="cz-trail-empty">{empty}</p> : null
   const head = reportHead(cards)
   return (
-    <div className="cz-trail-box">
+    <div className="cz-trail-box" ref={boxRef}>
       {head && <p className="cz-trail-head" key={head}>{head}</p>}
       <ol className="cz-trail" aria-label={head ? `${label}: ${head}` : label} aria-live="polite">
         {items.map((it, i) => (
