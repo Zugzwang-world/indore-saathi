@@ -19,7 +19,7 @@
     { "stop": "heard", "model": "stt", "role": "Speech to text" },
     { "stop": "understood", "model": "understand", "role": "Reads and sorts the report" },
     { "stop": "photo", "model": "understand", "role": "Checks the photo" },
-    { "stop": "placed", "model": "tts_live", "role": "Saathi's spoken reply" },
+    { "stop": "heard", "model": "tts_live", "role": "Saathi's spoken reply: the voice that answers", "below": true },
     { "stop": "chief", "model": "plan", "role": "The chief plans the work" }
   ],
   "stack": [
