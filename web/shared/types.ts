@@ -1020,3 +1020,23 @@ export interface WaDelivery {
   error_title?: string
 }
 
+// ---------------------------------------------------------------- B12 (ROOM: the story's neighbours) ----
+// docs/briefs/B12-stage-round-1.md, C3. The one route added in the finals freeze (DECISIONS 242's exception).
+
+/** POST /api/story/join: one simulated neighbour's report joins the presenter's own open pin through the merge code.
+ *  Only in 't-*', 'demo' and 'bench-*' rooms, only on a pin a person made (not a seeded one), at most 12 joins a pin.
+ *  No AI call. The report is marked simulated, has its own reporter key, and its words come from
+ *  web/content/story/neighbours.json. */
+export interface StoryJoinRequest { room: string; pin_id: string }
+export interface StoryJoinResponse {
+  /** The pin as the map now shows it (count and reporters up by one, verified from the second reporter on). */
+  pin: PublicPin
+  /** How many simulated neighbours have joined this pin so far, this one included. */
+  joins: number
+  /** True when the pin already had 12 joins: nothing was added and `pin` is unchanged. */
+  capped?: boolean
+  /** The neighbour's line that joined (absent when capped). */
+  text?: string
+  lang?: Lang
+}
+
