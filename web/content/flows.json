@@ -65,20 +65,20 @@
   {
     "id": "traffic",
     "agent": "traffic",
-    "title_en": "Traffic: a jam at Vijay Nagar Square",
-    "title_hi": "ट्रैफ़िक: विजय नगर चौराहे पर जाम",
+    "title_en": "Traffic: a jam at Rajwada",
+    "title_hi": "ट्रैफ़िक: राजवाड़ा पर जाम",
     "full": true,
-    "place_id": "vijay-nagar-square",
+    "place_id": "rajwada",
     "report": {
-      "text": "Heavy traffic jam at Vijay Nagar Square, vehicles are stuck in every direction.",
+      "text": "Heavy traffic jam at Rajwada, vehicles are stuck on every side of the square.",
       "lang": "en",
       "kind": "road",
       "signals": ["congestion"]
     },
     "crew_lines": [
-      { "step": "ack", "crew": 1, "lang": "hinglish", "text": "Marshal Vijay Nagar chauraha ki taraf nikle hain. Signal par do log lag rahe hain." },
-      { "step": "note", "crew": 2, "lang": "en", "text": "Reached the square. Holding the right turn for a minute so the straight lane can clear first." },
-      { "step": "done", "crew": 1, "lang": "hi", "text": "ट्रैफ़िक फिर से चल रहा है। चारों तरफ़ की गाड़ियाँ निकल रही हैं और मार्शल चौराहे पर तैनात हैं।" }
+      { "step": "ack", "crew": 1, "lang": "hinglish", "text": "Marshal Rajwada ki taraf nikle hain. Chauraha par do log lag rahe hain." },
+      { "step": "note", "crew": 2, "lang": "en", "text": "Reached Rajwada. Moving the cars parked by the stalls and holding one turn for a minute so the square can clear first." },
+      { "step": "done", "crew": 1, "lang": "hi", "text": "राजवाड़ा पर ट्रैफ़िक फिर से चल रहा है। चारों तरफ़ की गाड़ियाँ निकल रही हैं और मार्शल चौराहे पर तैनात हैं।" }
     ],
     "close": "ack",
     "close_note_en": "Closed by the marshal lead's acknowledgement that traffic is moving. No photo is asked for.",

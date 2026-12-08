@@ -52,6 +52,26 @@ vercel curl /api/story/join --deployment $D -- --request POST --header 'content-
 
 If step 2, 5 or 6 fails on the bare room: set `BARE_ROOM = false` in `web/src/lib/tour.ts` (the seeded reset), and tell CITY to hide the unrelated parts in the UI.
 
+## C4: the Traffic flow at Rajwada (stretch)
+
+`web/content/flows.json`'s `traffic` flow now plays at Rajwada: place `rajwada`, title "Traffic: a jam at Rajwada" (Hindi "ट्रैफ़िक: राजवाड़ा पर जाम"), report "Heavy traffic jam at Rajwada, vehicles are stuck on every side of the square." (kind `road`, signal `congestion`, as before), and the marshals' three lines name Rajwada. The close stays `ack` (no photo).
+
+How it reaches his pin: the flow runner (`server/ops/flow.ts`) uses `ownPin` only for Sanitation and Women safety, so the Traffic flow stores its sample report with `storeFlowReport`, which joins an open, non-simulated pin of the same kind at the same place (`findMerge`). Proved locally in `bench-b12flow` (cleared after): his pin at `rajwada`, kind `road` with congestion: the flow's report **merged into his pin** (count 2, still his). His pin as kind `crowd`: **not merged**, the flow made its own sample pin. So the join depends on the understand step sorting his traffic report as `road` (the prompt's road is "broken or blocked roads", crowd is "crowding"; `rules.json` lists "traffic jam" under road). Unverified until the live check below.
+
+Two things outside this lane, for the lead to decide (not made):
+
+- The flow's first step reads "“Heavy traffic jam at Rajwada …” (sample report)" even when it joined his pin, because `ownPin` (`server/ops/flowReport.ts`) has no traffic case. Adding `traffic` there (kind `road` or `crowd`, the congestion signal, within 200 m of Rajwada) would make it say "Your report: …" and skip the sample report. About four lines in a frozen file.
+- If his traffic pin comes back as `crowd`, the flow will not join it; the same `ownPin` case would fix that too.
+
+Live check (after his typed traffic report in the room `R` above; the Traffic flow has no photo check, so it should make no paid call, unverified):
+
+```sh
+vercel curl /api/turn --deployment $D -- --request POST --form-string room=$R --form-string user=u-b12room02 --form-string 'text=Rajwada ke paas bahut traffic jam hai, gaadiyan phansi hui hain.'
+vercel curl "/api/map?room=$R" --deployment $D | jq -c '[.pins[] | {id,kind,category,place_name,count}]'   # expect a road pin, category traffic, at Rajwada
+vercel curl /api/ops/flow --deployment $D -- --request POST --header 'content-type: application/json' --data "{\"room\":\"$R\",\"flow\":\"traffic\",\"lang\":\"en\"}" | grep -m3 '"flow"'
+vercel curl "/api/map?room=$R" --deployment $D | jq -c '[.pins[] | select(.category=="traffic") | {id,count,status}]'   # expect one traffic pin, his, count up by one (closed once the flow ends)
+```
+
 ## The DECISIONS entry (for the lead to paste; this lane does not edit docs/thinking-partner/)
 
 | 247 | 8 Dec 2026 | **B12's one exception to the finals freeze (DECISIONS 242): `POST /api/story/join`.** One simulated neighbour's report joins the presenter's own open pin through the merge code (as a flow's report is stored: `joinPin`, `addReporter`, `casModify`), with no AI call and no spend: only in `t-*`, `demo` and `bench-*` rooms, only on a pin a person made, at most 12 joins a pin. Each report is marked simulated, from its own simulated reporter, with words from `web/content/story/neighbours.json` (nine lines for each category in Hindi, Hinglish and English). A garbage pin the join verifies gets its Sanitation card, as on a live turn. The neighbours raise the pin's count, which chapter 4 and the chief's brief show; the forecast's live inputs skip them, as they skip every simulated report. The story's room now resets bare (`seed=none`, the fixture's reset too; `BARE_ROOM` in `web/src/lib/tour.ts` turns the seed back on). New files only: `web/api/story/join.ts`, `web/server/story/join.ts`, the route's types in the B12 block of `web/shared/types.ts`, its section in `contract/README.md`. | Brief B12 (C2, C3); the ROOM lane |
