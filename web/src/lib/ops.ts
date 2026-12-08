@@ -54,8 +54,15 @@ function storyOpen(s: OpsStateResponse): OpsMessage[] {
   const cases = story?.cases() ?? []
   const T = AGENTS_FILE.chief.templates as unknown as Record<string, { en: string; hi: string }>
   const fill = (k: string, l: 'en' | 'hi', v: Record<string, string | number>) => Object.entries(v).reduce((t, [a, b]) => t.replaceAll(`{${a}}`, String(b)), T[k]?.[l] ?? '')
+  // A case as the brief lists it: his words without their closing stop; in English, when they already name the place,
+  // the place is not said twice.
+  const item = (c: StoryCase, i: number, l: 'en' | 'hi') => {
+    const summary = c.summary.trim().replace(/[\s.!?\u0964]+$/u, '')
+    if (l === 'en' && summary.toLowerCase().includes(c.place_name.toLowerCase())) return `${i}. ${summary} (reports: ${c.count}).`
+    return fill('brief_item', l, { i, summary, place: c.place_name, count: c.count })
+  }
   const brief = (l: 'en' | 'hi') => (cases.length
-    ? [fill('brief_head', l, { n: cases.length }), ...cases.map((c, i) => fill('brief_item', l, { i: i + 1, summary: c.summary, place: c.place_name, count: c.count }))].join('\n')
+    ? [fill('brief_head', l, { n: cases.length }), ...cases.map((c, i) => item(c, i + 1, l))].join('\n')
     : fill('brief_none', l, {}))
   const out: OpsMessage[] = [simMsg({ channel: 'group', from: 'chief', type: 'text', part: 'brief', text: brief('en'), text_hi: brief('hi') })]
   for (const c of cases) {
