@@ -101,7 +101,7 @@
 .s-ch .s-grid.wide .s-copy { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: end; }
 .s-ch .s-grid.wide .s-copy > * { grid-column: 1; }
 .s-ch .s-grid.wide .s-copy > .s-actions { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin-top: 0; }
-.s-ch .s-grid.wide .s-copy h2 { max-width: 24ch; font-size: clamp(36px, 3.9vw, 64px); }
+.s-ch .s-grid.wide .s-copy h2 { max-width: 32ch; font-size: clamp(36px, 3.9vw, 64px); }
 .s-ch .s-grid.wide .s-line { max-width: 60ch; }
 @media (max-width: 767px) {
   .s-ch .s-grid.wide .s-copy { display: block; }

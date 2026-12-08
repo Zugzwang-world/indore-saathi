@@ -22,7 +22,7 @@ import {
 } from '../lib/story'
 import casesRaw from '../../content/story/cases.json'
 import { setStageChapter, useStageRoot } from '../components/story/stage'
-import { openTab, resetSees, runJoin, useSees } from '../components/story/sees/store'
+import { openTab, resetSees, runJoin, showHook, useSees } from '../components/story/sees/store'
 import { Rail } from '../components/story/Rail'
 import type { PathLive } from '../components/story/graphics'
 import { Landing } from '../components/story/landing/Landing'
@@ -298,17 +298,17 @@ export default function StoryPage() {
     emitCardActivity(cards)
   }, [])
   // B12: what the turn on its way carries (its voice, its photo, the agents it was routed to), for `mine`.
-  const turnRef = useRef<{ voice: boolean; photo: boolean; agents?: AgentId[]; pinId?: string; standIn?: boolean }>({ voice: false, photo: false })
+  const turnRef = useRef<{ voice: boolean; photo: boolean; agents?: AgentId[]; pinId?: string; standIn?: boolean; text?: string }>({ voice: false, photo: false })
 
   const sendTurn = useCallback((input: TurnInput, onEvent: (e: TurnEvent, source: Source) => void, signal?: AbortSignal) => {
     setPathLive({ steps: [], pinned: false, voice: Boolean(input.audio) })
-    turnRef.current = { voice: Boolean(input.audio), photo: Boolean(input.photo) }
+    turnRef.current = { voice: Boolean(input.audio), photo: Boolean(input.photo), text: input.text?.trim() || undefined }
     return tourSend(input, onEvent, signal)
   }, [])
   /** B12: one of his turn's events into `mine` (every pin his own chat makes, in order). */
   const mineEvent = useCallback((e: TurnEvent) => {
     const t = turnRef.current
-    if (e.type === 'heard') t.voice = true
+    if (e.type === 'heard') { t.voice = true; if (e.text) t.text = e.text }
     if (e.type === 'step' && e.step.step === 'route' && e.step.ok && typeof e.step.detail?.agent === 'string') {
       const withs = String(e.step.detail?.with ?? '').split(',').map((x) => x.trim()).filter(Boolean)
       t.agents = [e.step.detail.agent as AgentId, ...(withs as AgentId[])]
@@ -317,7 +317,7 @@ export default function StoryPage() {
     if (e.type === 'pin') {
       t.pinId = e.pin.id
       setSt((s) => ({ ...s, mine: upsertMine(s.mine, e.pin, {
-        report_id: e.report_id, voice: t.voice || undefined, agents: t.agents, standIn: t.standIn || undefined,
+        report_id: e.report_id, voice: t.voice || undefined, agents: t.agents, standIn: t.standIn || undefined, text: t.text,
         photo: t.photo && !s.mine?.find((x) => x.pin.id === e.pin.id)?.photo ? { state: 'checking' } : undefined,
       }) }))
     }
@@ -386,7 +386,14 @@ export default function StoryPage() {
   const mineRef = useRef(mine)
   mineRef.current = mine
   const standInBusy = useRef(new Set<AgentId>())
-  const sendStandIn = useCallback(async (agent: AgentId): Promise<OwnReport | undefined> => {
+  // One at a time: "Add example reports" asks for all three at once, and each lands before the next is sent.
+  const standInQ = useRef<Promise<unknown>>(Promise.resolve())
+  const sendStandIn = useCallback((agent: AgentId): Promise<OwnReport | undefined> => {
+    const next = standInQ.current.then(() => sendStandInNow(agent), () => sendStandInNow(agent))
+    standInQ.current = next
+    return next
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const sendStandInNow = async (agent: AgentId): Promise<OwnReport | undefined> => {
     const has = () => mineRef.current.find((r) => r.agents.includes(agent))
     if (has()) return has()
     const c = CASES.find((x) => x.agent === agent)
@@ -394,7 +401,7 @@ export default function StoryPage() {
     standInBusy.current.add(agent)
     try {
       // The case's own agent until the live turn's route and params name them (sample data names none).
-      const t = { voice: false, photo: false, standIn: true, agents: [c.agent] } as typeof turnRef.current
+      const t = { voice: false, photo: false, standIn: true, agents: [c.agent], text: c.text } as typeof turnRef.current
       const onEvent = (e: TurnEvent) => {
         const keep = turnRef.current
         turnRef.current = t
@@ -409,7 +416,7 @@ export default function StoryPage() {
       note(4, { tone: 'error', text: `The example report did not go through: ${errText(e)}` })
       return undefined
     } finally { standInBusy.current.delete(agent) }
-  }, [room, user, mineEvent, note])
+  }
 
   // ---- Chapter 2: the mission marker hands the place to chapter 3 ----
   const lastMission = useRef(0)
@@ -544,6 +551,10 @@ export default function StoryPage() {
       await runJoin(room, r)
       await sleep(700)
     }
+    if (!alive(id)) return false
+    // Then the hook: each category is an AI agent.
+    showHook()
+    await sleep(1800)
     return alive(id)
   }
 
@@ -787,7 +798,7 @@ export default function StoryPage() {
           panel={near.has(4) && setup !== 'busy' ? (
             <PanelBoundary name="sees"><Suspense fallback={wait('map')}>
               <SeesPanel room={room} user={user} mine={mine} pins={mapPins}
-                onStandIn={(a) => { void sendStandIn(a) }} onNext={() => go(5)} />
+                onStandIn={(a) => { void sendStandIn(a) }} onNext={() => go(5)} onBack={() => go(3)} />
             </Suspense></PanelBoundary>
           ) : wait('map')} />
 

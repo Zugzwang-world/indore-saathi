@@ -68,6 +68,8 @@ export interface OwnReport {
   voice?: boolean
   photo?: { url?: string; state: 'checking' | 'yes' | 'no' | 'unsure' }
   standIn?: boolean         // an example the page sent because he made no report of this kind
+  /** B12 (STAGE, added): his own words, typed or heard (the first turn that made the pin). */
+  text?: string
 }
 
 export interface StoryState {
@@ -119,7 +121,7 @@ export function upsertMine(list: OwnReport[] | undefined, pin: PublicPin, f: Par
   const cur = out[i]
   out[i] = {
     ...cur, ...stripUndef(f), pin: pin.count >= cur.pin.count ? { ...cur.pin, ...pin } : { ...pin, count: cur.pin.count },
-    at: cur.at, agents: agents ?? cur.agents, voice: cur.voice || f.voice, report_id: cur.report_id ?? f.report_id,
+    at: cur.at, agents: agents ?? cur.agents, voice: cur.voice || f.voice, report_id: cur.report_id ?? f.report_id, text: cur.text ?? f.text,
     photo: f.photo ? { ...cur.photo, ...f.photo } : cur.photo,
   }
   return out
