@@ -35,3 +35,6 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`). Lead: Opus 5.5 xhigh,
 - 14:01 The stage preview answers (fixed URL https://indore-saathi-8z2xjqlla-hrizzup.vercel.app, /api/health ok, same models as production). Protected: walks run under `vercel env run` from the main checkout (the linked folder).
 - 14:04 BUILT's contract fbf28ee merged. Every contract is on `stage` (T+12 met at T+9). It builds and type-checks.
 - 14:06 ROOM's floor 56d7d29 merged (the route, the bare room, contract/README). Read from the code: a bare room breaks neither the forecast nor the chief's brief; the neighbours raise the pin's count and the brief, not the forecast (live inputs skip simulated reports, as designed). Live checks next, on the stage deployment.
+- 14:05 STAGE's floor 9f19285 merged: R20, R21, R26, R28, appendix A's words, `mine` to chapters 3 to 6, chapters 4 and 5 unlocked, SeesPanel wired, the presenter menu on the mark, the stage keys, `cases.json`.
+- 14:06 REPORT's floor b02b933 merged: R27 (raised pins, fanned with stems, two amber tags, the map frames his pins), `mergeInto`, C7 off the map. StoryPage already passes `mine` to ReportPanel.
+- Call (lanes): `vite` dev in a lane worktree 403s three's draco files because `web/node_modules` is a symlink (Vite's fs.allow); lanes smoke on `vite preview` of their build instead.
