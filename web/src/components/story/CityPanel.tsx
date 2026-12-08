@@ -5,9 +5,10 @@
 // silent, only once chapter 5 has been the chapter on screen (`arrived`), so the brief counts what chapters 3 and 4
 // made. The steps sit on the tree (FlowSteps, CityGraphic). The phone follows a running flow to the agent that acts;
 // the ops poll's changes go onto the activity bus, so the tree blinks with every act. Loaded only when chapter 5 nears.
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import '../tour/tour.css'
 import type { ChatMessage, OpsStateResponse } from '../../../shared/types'
+import { setStorySim, type StoryCase } from '../../lib/ops'
 import type { OwnReport } from '../../lib/story'
 import { OpsChat } from '../ops/OpsChat'
 import { FlowColumn } from './ops/CityGraphic'
@@ -39,6 +40,14 @@ export default function CityPanel({ room, gen, onState, ops, fixed, sheet, open,
   canSay?: boolean
 }) {
   const flows = useFlows()
+  // B12 (R33, C2): on sample data the story's room starts bare and the chief's brief is about his own cases, read when
+  // it is posted (at arrival). Set before the phone's first poll (a child's effect runs before this panel's).
+  const cases = useRef<StoryCase[]>([])
+  cases.current = (mine ?? []).filter((r) => r.pin && r.agents.length > 0).map((r) => ({
+    pin_id: r.pin.id, agent: r.agents[0], with: r.agents.slice(1), kind: r.pin.kind, place_name: r.pin.place_name,
+    summary: r.pin.summary, count: r.pin.count, lat: r.pin.lat, lon: r.pin.lon,
+  }))
+  setStorySim(room, () => cases.current)
   useOpsActivity(ops, room)
   useEffect(() => { setOurPin(ourPinId) }, [ourPinId])
   useEffect(() => { setMine(mine) }, [mine])

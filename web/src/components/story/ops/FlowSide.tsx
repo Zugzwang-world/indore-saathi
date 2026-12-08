@@ -42,12 +42,16 @@ export function FlowSteps({ ops }: { ops: OpsStateResponse | null }) {
   const st = useFlowSteps(ops)
   if (!st) return null
   const { f, run, running, ticks, items, now, agents } = st
+  // B12 (rule 5): the steps as a row of ticks; the step that is happening (else the last done, else the first) says
+  // its words at stage size. Every step keeps its words for a screen reader and its data-beat for the spotlight.
+  const lastDone = [...items].reverse().find((c) => ticks.has(c.id))?.id
+  const cur = now ?? lastDone ?? items[0]?.id
   return (
     <section className={`fst${running ? ' running' : ''}`} aria-label={`${flowTitle(f)}: the steps`}>
       <p className="fst-head">
         <b>{flowTitle(f)}</b>
         {agents.map((a) => (
-          <span key={a} className="tag sm fst-tag">
+          <span key={a} className="tag fst-tag">
             <svg viewBox="0 0 16 16" width={14} height={14} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={AGENT_BY_ID.get(a)?.icon ?? ''} /></svg>
             {AGENT_BY_ID.get(a)?.name_en}
           </span>
@@ -58,7 +62,7 @@ export function FlowSteps({ ops }: { ops: OpsStateResponse | null }) {
         {items.map((c) => {
           const done = ticks.has(c.id)
           return (
-            <li key={c.id} data-beat={BEAT[c.id]} className={done ? 'done' : c.id === now ? 'now' : undefined}>
+            <li key={c.id} data-beat={BEAT[c.id]} title={c.en} className={`${done ? 'done' : c.id === now ? 'now' : ''}${c.id === cur ? ' cur' : ''}`}>
               <span className="fs-tick" aria-hidden="true">{done && <svg viewBox="0 0 16 16" width={11} height={11} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5l3.2 3L13 4.5" /></svg>}</span>
               <span className="fst-word">{c.en}</span>
             </li>
