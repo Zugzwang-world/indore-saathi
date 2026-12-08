@@ -53,7 +53,7 @@ const opsLib = () => import('../lib/ops')
 /** B11 (R6): where a beat looks when no element carries its data-beat yet (parts that exist today). */
 const BEAT_FALLBACK: Record<string, string> = {
   'c3-understood': '#ch-3 .cz-phone', 'c3-placed': '#ch-3 .cz-map-chip', 'c3-onmap': '#ch-3 .cz-mapbox', 'c3-photo': '#ch-3 .cz-phone', 'c3-sent': '#ch-3 .cz-status',
-  'c4-joined': '#ch-4 .cz-notes', 'c4-conversation': '#ch-4 .cz-conv',
+  'c4-joined': '#ch-4 .sees',
   'c5-routed': '#ch-5 .cg', 'c5-proposed': '#ch-5 .cg', 'c5-approved': '#ch-5 .cg', 'c5-onway': '#ch-5 .cg', 'c5-rejected': '#ch-5 .cg', 'c5-verified': '#ch-5 .cg', 'c5-fixed': '#ch-5 .cg',
 }
 const C3_BEATS = ['c3-understood', 'c3-placed', 'c3-onmap', 'c3-photo', 'c3-sent']
