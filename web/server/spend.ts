@@ -45,6 +45,8 @@ export const CAPS: Record<'anthropic' | 'elevenlabs', { daily_usd: number | null
 export const PRICES = {
   'claude-sonnet-5-5': { input_per_m: 2, output_per_m: 10, cache_read_per_m: 0.1, cache_write_per_m: 2.5 },
   scribe_v3: { per_hour: 0.2 },
+  /** Finals (DECISIONS 246): Scribe v2 through fal, 0.008 USD a minute (fal pricing API, 8 Dec 2026). */
+  scribe_v2_fal: { per_hour: 0.48 },
   eleven_v4_turbo: { per_1k_chars: 0.04 },
   eleven_v4: { per_1k_chars: 0.08 },
 } as const
@@ -157,6 +159,7 @@ export function claudeCost(usage: { input_tokens?: number | null; output_tokens?
     1_000_000
   )
 }
-export const scribeCost = (seconds: number) => (seconds / 3600) * PRICES.scribe_v3.per_hour
+export const scribeCost = (seconds: number) =>
+  (seconds / 3600) * ((process.env.SAATHI_ELEVEN_VIA ?? '').trim().toLowerCase() === 'fal' ? PRICES.scribe_v2_fal.per_hour : PRICES.scribe_v3.per_hour)
 export const ttsCost = (chars: number, model: string) =>
   (chars / 1000) * (model === 'eleven_v4' ? PRICES.eleven_v4.per_1k_chars : PRICES.eleven_v4_turbo.per_1k_chars)
