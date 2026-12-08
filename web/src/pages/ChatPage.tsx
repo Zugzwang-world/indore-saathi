@@ -30,7 +30,7 @@ import { CameraSheet } from '../components/issue/CameraSheet'
 import { hhmm, samplePhoto, type StagedPhoto } from '../components/issue/photo'
 import { whoReported } from '../components/issue/counts'
 import { IssueSheet } from '../components/issue/IssueSheet'
-import { AgentGlyph, MotionCardView } from '../components/cards'
+import { MotionCardView, Tag } from '../components/cards'
 import { agentLook, cardFromNotice, cardsFromTurn, KIND_WORD, photoSentCard, routeOf, storableCards, upsertCards } from '../lib/cards'
 
 type Loc = { lat: number; lon: number }
@@ -933,16 +933,15 @@ function sentTo(cards: MotionCard[], kindOf: (pinId: string) => Kind | undefined
   return agents.length ? { agents, pinId: pin.pin_id } : null
 }
 
-/** R8: one clear card for where the report went and what happens next. */
+/** R8: one clear card for where the report went and what happens next. B12 (R21): where it went is the amber
+ *  category tags, primary first; no agent colour on the card. */
 function SentCard({ agents, beat }: { agents: AgentId[]; beat?: string }) {
-  const a = agentLook(agents[0])
-  const withs = agents.slice(1).map((id) => agentLook(id).name)
+  const names = agents.map((id) => agentLook(id).name).join(' and ')
   return (
-    <div className="sent-card" style={{ ['--a' as string]: a.color }} data-beat={beat}>
-      <span className="sent-ic" aria-hidden="true"><AgentGlyph id={agents[0]} size={22} /></span>
+    <div className="sent-card" data-beat={beat} aria-label={`Sent to ${names}`}>
       <span className="sent-words">
-        <b>Sent to {a.name}{withs.length ? ` and ${withs.join(' and ')}` : ''}</b>
-        <span>Next: its agent plans a crew, an official approves it, and you hear here when it’s fixed.</span>
+        <span className="sent-to"><b>Sent to</b>{agents.slice(0, 2).map((id) => <Tag key={id} agent={id} />)}</span>
+        <span>Next: a crew is planned, an official approves it, and you hear here when it’s fixed.</span>
       </span>
     </div>
   )
