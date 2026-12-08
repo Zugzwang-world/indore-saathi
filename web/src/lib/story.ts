@@ -9,6 +9,7 @@ import stallRaw from '../../content/story/stall.json'
 import watchRaw from '../../content/story/watch.json'
 import numbersRaw from '../../content/numbers.json'
 import type { Suggestion } from '../pages/ChatPage'
+import { agentWord, routeOf } from './cards'
 import type { DarkRun } from '../components/story/citizen/together'
 
 // ---- Content (the DATA lane fills these files; the page reads them as they are) ----
@@ -31,15 +32,15 @@ export const STORY_LINES: Suggestion[] = [
 export const APPROVE_LINE = 'Approve, but send 3'
 export const APPROVE_CREW = 3
 
-export interface Chapter { n: number; name: string; title: string; line: string }
-/** Each chapter: a headline of at most 8 words and one sentence of at most 20. */
+/** B12 (appendix A): the rail's name, the side shown by the number, the title and the line. */
+export interface Chapter { n: number; name: string; side?: string; title: string; line: string }
 export const CHAPTERS: Chapter[] = [
-  { n: 1, name: 'Land', title: 'Indore Saathi', line: 'Indore’s AI companion for visitors, citizens and the city' },
-  { n: 2, name: 'Explore', title: 'Explore Rajwada at night', line: 'Walk the square, meet a stall owner, then step into the yellow mission marker.' },
-  { n: 3, name: 'Report', title: 'Report your issue, in your voice, in your language', line: 'In Hindi, Hinglish or English. Saathi sorts it and pins it on the map.' },
-  { n: 4, name: 'Together', title: 'From your report to the city’s agents', line: 'Others join it, the city reads what it means, and the right agents take it.' },
-  { n: 5, name: 'The city acts', title: 'The city acts on your pin', line: 'Sanitation proposes a crew, you approve, and a photo check closes the pin.' },
-  { n: 6, name: 'The city learns', title: 'A city that learns from you', line: 'Your issue updates tonight’s forecast, so crews go out before anyone has to complain.' },
+  { n: 1, name: 'The problem', title: 'Indore Saathi', line: 'Indore’s AI companion for visitors, citizens and the city' },
+  { n: 2, name: 'Explore', side: 'For visitors', title: 'Explore Rajwada at night', line: 'Walk the square, meet a stall owner, then step into the yellow mission marker.' },
+  { n: 3, name: 'Report', side: 'For citizens', title: 'Report your issue, in your voice, in your language', line: 'In Hindi, Hinglish or English. Saathi sorts it and pins it on the map.' },
+  { n: 4, name: 'The city sees', side: 'The city’s view', title: 'Every report, sorted as it arrives', line: 'Neighbours report the same thing. The city sees one issue, and how many people it matters to.' },
+  { n: 5, name: 'The city acts', side: 'For the government', title: 'One chief agent runs the city’s AI team', line: 'Officials talk to one chief. It coordinates the agents that handle every citizen’s report.' },
+  { n: 6, name: 'The city learns', side: 'Under the hood', title: 'A city that learns from every report', line: 'Your report updates tonight’s forecast, so crews go out before anyone has to complain.' },
 ]
 
 // ---- Saved progress, per room (a blocked localStorage never stops the story) ----
@@ -103,6 +104,44 @@ export interface StoryState {
 }
 
 export const FRESH: StoryState = { seeded: false }
+
+// ---- B12: his own reports (`mine`), from his chat's pin, params and photo events ----
+
+/** Add or update one of his reports, keyed by its pin. A new pin goes to the end, so the order is his. */
+export function upsertMine(list: OwnReport[] | undefined, pin: PublicPin, f: Partial<Omit<OwnReport, 'pin'>> = {}): OwnReport[] {
+  const out = [...(list ?? [])]
+  const i = out.findIndex((r) => r.pin.id === pin.id)
+  const agents = f.agents?.length ? f.agents : undefined
+  if (i < 0) {
+    out.push({ pin, at: f.at ?? new Date().toISOString(), ...f, agents: agents ?? routeOf(pin.kind) })
+    return out
+  }
+  const cur = out[i]
+  out[i] = {
+    ...cur, ...stripUndef(f), pin: pin.count >= cur.pin.count ? { ...cur.pin, ...pin } : { ...pin, count: cur.pin.count },
+    at: cur.at, agents: agents ?? cur.agents, voice: cur.voice || f.voice, report_id: cur.report_id ?? f.report_id,
+    photo: f.photo ? { ...cur.photo, ...f.photo } : cur.photo,
+  }
+  return out
+}
+function stripUndef<T extends object>(o: T): Partial<T> {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>
+}
+/** His reports with each pin as fresh as the map's poll (its count and status), never counting down. */
+export function freshMine(list: OwnReport[] | undefined, pins: PublicPin[]): OwnReport[] {
+  if (!list?.length) return []
+  return list.map((r) => {
+    const q = pins.find((p) => p.id === r.pin.id)
+    return q ? { ...r, pin: { ...r.pin, ...q, count: Math.max(q.count, r.pin.count) } } : r
+  })
+}
+/** The words a beat's line takes from one of his reports (R26): its category, its agents, its place. */
+export function reportVars(r: OwnReport | undefined): Record<string, string | undefined> {
+  if (!r) return {}
+  const names = r.agents.map((a) => agentWord(a))
+  const join = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0])
+  return { category: join(names), agents: join(names), place: r.params?.place_name ?? r.pin.place_name }
+}
 const stateKey = (room: string) => `saathi.story.state.${room}`
 
 export function loadStory(room: string): StoryState {

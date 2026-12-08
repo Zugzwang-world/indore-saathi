@@ -1,47 +1,166 @@
 {
-  "c3-understood": { "line": "Understood from your words and your photo: garbage", "ms": 3200 },
-  "c3-placed": { "line": "Filed as garbage, and placed where you said it is", "ms": 2600 },
-  "c3-onmap": { "line": "Your report is now a live pin on the city's shared map", "ms": 2800 },
-  "c3-photo": { "line": "Your photo goes with it, so the city can see the problem", "ms": 2400 },
-  "c3-sent": { "line": "Sent to Sanitation, the department that can fix it", "ms": 2600 },
-
-  "c4-joined": { "line": "Neighbours report the same bins, and they join one pin", "ms": 2800 },
-  "c4-understood": { "line": "A new report comes in, and Saathi understands it", "ms": 2400 },
-  "c4-tags": { "line": "One report, two tags: it matters to two departments", "ms": 2800 },
-  "c4-params": { "line": "The details each agent needs are pulled from the words", "ms": 2600 },
-  "c4-sent": { "line": "Sent to both departments' agents at once", "ms": 2400 },
-  "c4-queue": { "line": "It joins each agent's queue, the most urgent on top", "ms": 2600 },
-  "c4-conversation": { "line": "Every report keeps its conversation, for the city to read", "ms": 2600 },
-
-  "c5-routed": { "line": "The chief routes it to the Sanitation agent", "ms": 2400 },
-  "c5-proposed": { "line": "The agent proposes a crew (crews here are simulated)", "ms": 2800 },
-  "c5-approved": { "line": "An official says yes, and the crew is sent", "ms": 2600 },
-  "c5-onway": { "line": "The simulated crew is on its way to the spot", "ms": 2400 },
-  "c5-rejected": { "line": "The first photo is turned down: the job is not closed yet", "ms": 2800 },
-  "c5-verified": { "line": "The new photo is checked: the bins are really cleared", "ms": 2600 },
-  "c5-fixed": { "line": "Marked fixed on the shared map, for everyone to see", "ms": 2800 },
-
-  "c6-data": { "line": "Simulated history pours in, as reports on the map", "ms": 2800 },
-  "c6-models": { "line": "Each department's agent learns from its own reports", "ms": 2600 },
-  "c6-curve": { "line": "Its forecasts get better as the simulated days go by", "ms": 2800 },
-  "c6-chief": { "line": "The chief sends crews ahead, to where trouble is likely", "ms": 2800 },
-  "c6-cards": { "line": "Each agent's scorecard: how often it called it right", "ms": 2600 },
-  "c6-question": { "line": "The same question, asked on the first day and the last", "ms": 2800 },
-  "c6-yours": { "line": "Your report updates tonight's forecast", "ms": 2600 },
-  "c6-loop": { "line": "It listens, acts and learns: better with every report", "ms": 2800 },
-
-  "c6-j-heard": { "line": "Saathi hears your report, by voice or by text", "ms": 2000 },
-  "c6-j-understood": { "line": "AI understands it and sorts it into a category", "ms": 2000 },
-  "c6-j-photo": { "line": "AI checks the photo matches what you said", "ms": 2000 },
-  "c6-j-scrub": { "line": "Personal details are scrubbed before it is stored", "ms": 2000 },
-  "c6-j-placed": { "line": "It is placed on the map, from the place you named", "ms": 2000 },
-  "c6-j-merged": { "line": "Reports of the same problem merge into one pin", "ms": 2000 },
-  "c6-j-routed": { "line": "It is routed to the right department's agent", "ms": 2000 },
-  "c6-j-card": { "line": "A card for the city: what, where and how urgent", "ms": 2000 },
-  "c6-j-store": { "line": "Saved to the shared store, so everyone sees one city", "ms": 2000 },
-  "c6-j-chief": { "line": "The chief agent weighs it against the whole city", "ms": 2000 },
-  "c6-j-model": { "line": "The learning model takes it in as fresh input", "ms": 2000 },
-  "c6-j-forecast": { "line": "The forecast goes back to the chief, for the next crews", "ms": 2000 },
-
-  "c6-close": { "line": "A city that listens, acts and learns", "ms": 3000 }
+  "c3-understood": {
+    "line": "Understood: {category}",
+    "plain": "Saathi understood your report from your own words",
+    "ms": 3000
+  },
+  "c3-placed": {
+    "line": "Placed where you said: {place}",
+    "plain": "Placed where you said it is",
+    "ms": 2600
+  },
+  "c3-onmap": {
+    "line": "Your report is now a live pin on the city's shared map",
+    "ms": 2800
+  },
+  "c3-photo": {
+    "line": "Your photo goes with it, so the city can see the problem",
+    "ms": 2400
+  },
+  "c3-sent": {
+    "line": "Sent to {agents}, the team that can fix it",
+    "plain": "Sent to the team that can fix it",
+    "ms": 2600
+  },
+  "c4-joined": {
+    "line": "Neighbours report the same thing, and they join one pin",
+    "ms": 2800
+  },
+  "c4-understood": {
+    "line": "A new report comes in, and Saathi understands it",
+    "ms": 2400
+  },
+  "c4-tags": {
+    "line": "One report, two tags: it matters to two departments",
+    "ms": 2800
+  },
+  "c4-params": {
+    "line": "The details each agent needs are pulled from the words",
+    "ms": 2600
+  },
+  "c4-sent": {
+    "line": "Sent to both departments' agents at once",
+    "ms": 2400
+  },
+  "c4-queue": {
+    "line": "It joins each agent's queue, the most urgent on top",
+    "ms": 2600
+  },
+  "c4-conversation": {
+    "line": "Every report keeps its conversation, for the city to read",
+    "ms": 2600
+  },
+  "c5-routed": {
+    "line": "The chief routes it to the {agents} agent",
+    "plain": "The chief routes it to the right agent",
+    "ms": 2400
+  },
+  "c5-proposed": {
+    "line": "The agent proposes a crew (crews here are simulated)",
+    "ms": 2800
+  },
+  "c5-approved": {
+    "line": "An official says yes, and the crew is sent",
+    "ms": 2600
+  },
+  "c5-onway": {
+    "line": "The simulated crew is on its way to the spot",
+    "ms": 2400
+  },
+  "c5-rejected": {
+    "line": "The first photo is turned down: the job is not closed yet",
+    "ms": 2800
+  },
+  "c5-verified": {
+    "line": "The new photo is checked: the bins are really cleared",
+    "ms": 2600
+  },
+  "c5-fixed": {
+    "line": "Marked fixed on the shared map, for everyone to see",
+    "ms": 2800
+  },
+  "c6-data": {
+    "line": "Simulated history pours in, as reports on the map",
+    "ms": 2800
+  },
+  "c6-models": {
+    "line": "Each department's agent learns from its own reports",
+    "ms": 2600
+  },
+  "c6-curve": {
+    "line": "Its forecasts get better as the simulated days go by",
+    "ms": 2800
+  },
+  "c6-chief": {
+    "line": "The chief sends crews ahead, to where trouble is likely",
+    "ms": 2800
+  },
+  "c6-cards": {
+    "line": "Each agent's scorecard: how often it called it right",
+    "ms": 2600
+  },
+  "c6-question": {
+    "line": "The same question, asked on the first day and the last",
+    "ms": 2800
+  },
+  "c6-yours": {
+    "line": "Your report updates tonight's forecast",
+    "ms": 2600
+  },
+  "c6-loop": {
+    "line": "It listens, acts and learns: better with every report",
+    "ms": 2800
+  },
+  "c6-j-heard": {
+    "line": "Saathi hears your report, by voice or by text",
+    "ms": 2000
+  },
+  "c6-j-understood": {
+    "line": "AI understands it and sorts it into a category",
+    "ms": 2000
+  },
+  "c6-j-photo": {
+    "line": "AI checks the photo matches what you said",
+    "ms": 2000
+  },
+  "c6-j-scrub": {
+    "line": "Personal details are scrubbed before it is stored",
+    "ms": 2000
+  },
+  "c6-j-placed": {
+    "line": "It is placed on the map, from the place you named",
+    "ms": 2000
+  },
+  "c6-j-merged": {
+    "line": "Reports of the same problem merge into one pin",
+    "ms": 2000
+  },
+  "c6-j-routed": {
+    "line": "It is routed to the right department's agent",
+    "ms": 2000
+  },
+  "c6-j-card": {
+    "line": "A card for the city: what, where and how urgent",
+    "ms": 2000
+  },
+  "c6-j-store": {
+    "line": "Saved to the shared store, so everyone sees one city",
+    "ms": 2000
+  },
+  "c6-j-chief": {
+    "line": "The chief agent weighs it against the whole city",
+    "ms": 2000
+  },
+  "c6-j-model": {
+    "line": "The learning model takes it in as fresh input",
+    "ms": 2000
+  },
+  "c6-j-forecast": {
+    "line": "The forecast goes back to the chief, for the next crews",
+    "ms": 2000
+  },
+  "c6-close": {
+    "line": "A city that listens, acts and learns",
+    "ms": 3000
+  }
 }
