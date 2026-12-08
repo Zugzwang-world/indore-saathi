@@ -26,7 +26,7 @@ https://github.com/Zugzwang-world/indore-saathi
 
 ## Demo video link
 
-https://youtu.be/gEesAaSel-0
+https://youtu.be/gEesAaSeI-0
 
 ## Deployed link
 
