@@ -65,7 +65,10 @@
 .sees-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .sees-tags .tag { font-size: 18px; }
 
-.sees-count { display: grid; justify-items: start; align-content: start; gap: 6px; padding: 14px 6px 6px; }
+.sees-count { display: grid; justify-items: start; align-content: start; gap: 6px; padding: 14px 6px 6px; min-width: 0; }
+.sees-count > * { max-width: 100%; }
+.sees-count .sees-dots { justify-self: stretch; }
+.sees-count .honest-tag { width: auto; white-space: normal; }
 .sees-num { font: 900 clamp(96px, 11cqi, 132px)/0.9 var(--font-display); color: var(--accent); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .sees-num { transform-origin: 20% 70%; }
 .sees-num.pop { animation: sees-bump 360ms ease-out; }
@@ -80,11 +83,6 @@
 /* ---- The hook ---- */
 .sees-hook { display: grid; align-content: center; justify-items: start; gap: 22px; flex: 1; padding: 8px 4px; animation: sees-in 520ms ease both; }
 .sees-hook p { font: 900 clamp(40px, 5.2cqi, 64px)/1.06 var(--font-display); letter-spacing: -0.02em; color: var(--fg); max-width: 18ch; text-wrap: balance; }
-.sees-hook.small {
-  flex: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 18px 22px; border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
-}
-.sees-hook.small p { font-size: clamp(26px, 3.2cqi, 36px); max-width: none; }
 
 /* The hook: a wave runs across all eight categories, quiet ones too, and each wakes as one of the city's agents. */
 .sees.hooked .sees-cat {
@@ -129,7 +127,6 @@
   .sees-map { height: 360px; }
   .sees-lead { font-size: 26px; }
   .sees-hook p { font-size: 32px; }
-  .sees-hook.small { grid-template-columns: minmax(0, 1fr); }
   .sees-num { font-size: 88px; }
 }
 

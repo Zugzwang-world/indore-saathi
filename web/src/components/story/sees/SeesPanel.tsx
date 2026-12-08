@@ -197,11 +197,20 @@ export function SeesPanel({ room, mine, pins, onStandIn, onNext, onBack }: SeesP
   const background = pins.some((p) => p.simulated && !cases.some((r) => r.pin.id === p.id))
   const focusPin = open[0]?.pin.id ?? cases[cases.length - 1]?.pin.id ?? null
 
+  // The hook takes the report's place once every case has its neighbours: a short beat on the last count first, then
+  // the hook, set large. A category opened after it shows its case again; the next key brings the hook back.
   const hookBig = allDone && (sees.hook || !tab)
-  const hookSmall = allDone && !!tab && !sees.hook
+  const wasDone = useRef(allDone)
+  useEffect(() => {
+    const was = wasDone.current
+    wasDone.current = allDone
+    if (!allDone || was) return
+    const t = setTimeout(() => { if (seesNow().tab) showHook() }, reduced() ? 900 : 2200)
+    return () => clearTimeout(t)
+  }, [allDone])
 
   return (
-    <div className={`sees${hookBig ? ' hooked' : ''}`} data-beat="c4-sees">
+    <div className={`sees${hookBig ? ' hooked' : ''}`} data-beat="c4-sees" data-cases={cases.map((r) => `${r.pin.id}:${sees.joins[r.pin.id]?.done ? 1 : 0}`).join(" ")} data-hook={sees.hook ? 1 : 0}>
       <div className="sees-pic">
         <div className="sees-cats" role="tablist" aria-label="Categories">
           {AGENT_IDS.map((a, i) => {
@@ -255,8 +264,6 @@ export function SeesPanel({ room, mine, pins, onStandIn, onNext, onBack }: SeesP
             </div>
           )}
         </div>
-
-        {hookSmall && <Hook onNext={onNext} small />}
       </div>
 
       <div className="sees-map">
@@ -310,9 +317,9 @@ function CaseView({ r, pin, sees }: { r: OwnReport; pin: PublicPin; sees: SeesSt
   )
 }
 
-function Hook({ onNext, small }: { onNext: () => void; small?: boolean }) {
+function Hook({ onNext }: { onNext: () => void }) {
   return (
-    <div className={`sees-hook${small ? ' small' : ''}`} data-beat="c4-hook">
+    <div className="sees-hook" data-beat="c4-hook">
       <p>These are more than categories. Each one is an AI agent.</p>
       <button type="button" className="btn primary" onClick={onNext}>Meet the agents</button>
     </div>
