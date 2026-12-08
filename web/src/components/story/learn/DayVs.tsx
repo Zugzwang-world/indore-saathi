@@ -26,11 +26,11 @@ function Answer({ d, tone }: { d: WrittenDecision; tone: 'dim' | 'bright' }) {
   )
 }
 
-export function DayVsPlate() {
+export function DayVsPlate({ bare = false }: { bare?: boolean } = {}) {
   const c = DECISIONS.chief
   if (!c?.day1 || !c?.day90) return null
   return (
-    <Plate id="dayvs" beat="c6-question" title="Same question, day 1 and day 90">
+    <Plate id="dayvs" beat="c6-question" title="Same question, day 1 and day 90" bare={bare}>
       <p className="ln-q">“{c.question}”</p>
       <div className="ln-answers">
         <Answer d={c.day1} tone="dim" />
