@@ -138,19 +138,19 @@ export function LogScene() {
   const nights = l.nights.slice(0, 3)
   return (
     <figure className="hk-scene hk-log" aria-label={`${HOOK.labels?.log ?? 'A complaint log, drawn by us'}: the same complaint on three nights, each closed and filed, none connected`}>
-      <ol className="hl-nights">
+      <ol className="lg-nights">
         {nights.map((n, i) => (
-          <li key={n} className="hl-night" style={{ ['--i' as string]: i }}>
-            <span className="hl-when"><Moon />{n}</span>
-            <div className="hl-box">
-              <div className="hl-slip">
-                <span className="hl-kind">Complaint</span>
+          <li key={n} className="lg-night" style={{ ['--i' as string]: i }}>
+            <span className="lg-when"><Moon />{n}</span>
+            <div className="lg-box">
+              <div className="lg-slip">
+                <span className="lg-kind">Complaint</span>
                 <b>{l.complaint}</b>
-                <span className="hl-stamp">{l.stamp}</span>
+                <span className="lg-stamp">{l.stamp}</span>
               </div>
-              <div className="hl-drawer"><span>{l.filed}</span></div>
+              <div className="lg-drawer"><span>{l.filed}</span></div>
             </div>
-            {i > 0 && <span className="hl-link" aria-hidden="true"><i /><i /></span>}
+            {i > 0 && <span className="lg-link" aria-hidden="true"><i /><i /></span>}
           </li>
         ))}
       </ol>

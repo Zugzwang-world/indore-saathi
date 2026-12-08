@@ -87,51 +87,51 @@
 }
 
 /* ================= Scene 3: the complaint log, three nights, nothing connected ================= */
-.hk-log { display: grid; align-items: center; padding: 11cqh 6cqw 3cqh; }
-.hl-nights { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5cqw; height: 100%; }
-.hl-night { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 2cqh; min-width: 0; --d: calc(var(--i) * 2000ms); }
-.hl-when { display: inline-flex; align-items: center; gap: 0.5em; font: 800 clamp(16px, 1.75cqw, 26px)/1.1 var(--font-text); color: var(--muted); }
-.hl-when svg { color: var(--accent2); }
-.hl-box { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
-.hl-slip {
-  position: relative; z-index: 1; align-self: end; display: grid; gap: 1.2cqh; margin: 0 1.2cqw; padding: 2.4cqh 1.4cqw 3.4cqh;
+.hk-log { display: grid; align-items: center; padding: 12cqh 5cqw 2cqh; }
+.lg-nights { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 5cqw; }
+.lg-night { position: relative; display: grid; gap: 2.4cqh; min-width: 0; --d: calc(var(--i) * 2000ms); }
+.lg-when { display: inline-flex; align-items: center; gap: 0.5em; font: 800 clamp(16px, 1.9cqw, 30px)/1.1 var(--font-text); color: var(--muted); }
+.lg-when svg { color: var(--accent2); }
+.lg-box { position: relative; display: grid; }
+.lg-slip {
+  position: relative; z-index: 1; display: grid; gap: 1.4cqh; margin: 0 1.2cqw; padding: 2.6cqh 1.6cqw 7cqh;
   border-radius: 10px 10px 4px 4px; background: var(--pt-paper); color: var(--pt-ink);
   box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.8);
 }
-.hl-kind { font: 800 clamp(11px, 1.05cqw, 15px)/1 var(--font-text); color: var(--pt-ink-2); }
-.hl-slip b { font: 800 clamp(15px, 1.7cqw, 25px)/1.2 var(--font-text); }
-.hl-stamp {
-  position: absolute; right: 1cqw; top: 1.6cqh; padding: 0.15em 0.45em; border: 3px solid var(--pt-ink); border-radius: 6px;
-  font: 900 clamp(14px, 1.5cqw, 22px)/1 var(--font-display); color: var(--pt-ink); transform: rotate(-9deg); opacity: 0.85;
+.lg-kind { font: 800 clamp(11px, 1.25cqw, 18px)/1 var(--font-text); color: var(--pt-ink-2); }
+.lg-slip b { font: 800 clamp(15px, 2.05cqw, 32px)/1.18 var(--font-text); }
+.lg-stamp {
+  position: absolute; right: 1cqw; top: 1.8cqh; padding: 0.12em 0.4em; border: 3px solid var(--pt-ink); border-radius: 6px;
+  font: 900 clamp(14px, 1.8cqw, 28px)/1 var(--font-display); color: var(--pt-ink); transform: rotate(-9deg); opacity: 0.85;
 }
-.hl-drawer {
-  position: relative; z-index: 2; display: grid; place-items: center; height: 11cqh; margin-top: -4cqh;
+.lg-drawer {
+  position: relative; z-index: 2; display: grid; place-items: center; height: 10cqh; margin-top: -6cqh;
   border-radius: 6px 6px 12px 12px; background: var(--pt-paper-2); box-shadow: inset 0 -6px 0 var(--pt-block), 0 20px 40px -24px rgba(0, 0, 0, 0.8);
 }
-.hl-drawer span { padding: 0.2em 0.9em; border-radius: 6px; background: var(--pt-paper); font: 800 clamp(12px, 1.2cqw, 17px)/1.2 var(--font-text); color: var(--pt-ink-2); }
+.lg-drawer span { padding: 0.2em 0.9em; border-radius: 6px; background: var(--pt-paper); font: 800 clamp(12px, 1.4cqw, 21px)/1.2 var(--font-text); color: var(--pt-ink-2); }
 /* The line that tries to join two nights, and breaks in the middle. */
-.hl-link { position: absolute; z-index: 3; right: 100%; top: 52%; width: 5cqw; display: flex; justify-content: space-between; pointer-events: none; }
-.hl-link i { display: block; width: 38%; height: 0; border-top: 3px dashed color-mix(in srgb, var(--fg) 55%, transparent); }
-.hl-link i:first-child { transform-origin: left center; }
-.hl-link i:last-child { transform-origin: right center; }
+.lg-link { position: absolute; z-index: 3; right: 100%; top: 58%; width: 5cqw; display: flex; justify-content: space-between; pointer-events: none; }
+.lg-link i { display: block; width: 38%; height: 0; border-top: 3px dashed color-mix(in srgb, var(--fg) 60%, transparent); }
+.lg-link i:first-child { transform-origin: left center; }
+.lg-link i:last-child { transform-origin: right center; }
 
-.pt-scene.on .hl-when { animation: hk-fade 380ms calc(var(--d) + 150ms) ease both; }
-.pt-scene.on .hl-slip { animation: hl-arrive 520ms calc(var(--d) + 300ms) var(--pt-ease) both, hl-file 620ms calc(var(--d) + 1450ms) var(--pt-move) forwards; }
-.pt-scene.on .hl-stamp { animation: hl-stamp 300ms calc(var(--d) + 1000ms) cubic-bezier(.3, 1.4, .5, 1) both; }
-.pt-scene.on .hl-drawer { animation: hk-fade 380ms calc(var(--d) + 200ms) ease both; }
-.pt-scene.on .hl-link i { animation: hl-reach 520ms 6400ms var(--pt-ease) both; }
-.pt-scene.on .hl-link { animation: hl-fade-part 700ms 7000ms ease both; }
-@keyframes hl-arrive { from { opacity: 0; transform: translateY(-5cqh); } }
-@keyframes hl-file { from { transform: none; } to { transform: translateY(var(--hl-file, 6cqh)); } }
-@keyframes hl-stamp { from { opacity: 0; transform: rotate(-9deg) scale(1.8); } }
-@keyframes hl-reach { from { transform: scaleX(0); } }
-@keyframes hl-fade-part { to { opacity: 0.45; } }
+.pt-scene.on .lg-when { animation: hk-fade 380ms calc(var(--d) + 150ms) ease both; }
+.pt-scene.on .lg-slip { animation: lg-arrive 520ms calc(var(--d) + 300ms) var(--pt-ease) both, lg-file 620ms calc(var(--d) + 1450ms) var(--pt-move) forwards; }
+.pt-scene.on .lg-stamp { animation: lg-stamp 300ms calc(var(--d) + 1000ms) cubic-bezier(.3, 1.4, .5, 1) both; }
+.pt-scene.on .lg-drawer { animation: hk-fade 380ms calc(var(--d) + 200ms) ease both; }
+.pt-scene.on .lg-link i { animation: lg-reach 520ms 6400ms var(--pt-ease) both; }
+.pt-scene.on .lg-link { animation: lg-fade-part 700ms 7000ms ease both; }
+@keyframes lg-arrive { from { opacity: 0; transform: translateY(-5cqh); } }
+@keyframes lg-file { from { transform: none; } to { transform: translateY(var(--lg-file, 3cqh)); } }
+@keyframes lg-stamp { from { opacity: 0; transform: rotate(-9deg) scale(1.8); } }
+@keyframes lg-reach { from { transform: scaleX(0); } }
+@keyframes lg-fade-part { to { opacity: 0.45; } }
 
 
 /* ================= Scene 1: the portal, a page to read ================= */
 .hk-portal { display: grid; place-items: center; padding: 8cqh 6cqw 2cqh; }
 .hp-window {
-  width: min(64cqw, 112cqh); height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr);
+  width: min(78cqw, 140cqh); height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr);
   border-radius: 14px; overflow: hidden; background: var(--pt-paper); color: var(--pt-ink);
   box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
   transform-origin: 50% 100%;
@@ -276,17 +276,17 @@
   .hb-flow { display: none; }
 
   .hk-log { padding: 18cqh 5cqw 3cqh; }
-  .hl-nights { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 2cqh; }
-  .hl-night { grid-template-columns: 28% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 3cqw; }
-  .hl-when { font-size: 13px; flex-wrap: wrap; }
-  .hl-slip { padding: 1.4cqh 3cqw 2cqh; gap: 0.6cqh; }
-  .hl-slip b { font-size: 13px; }
-  .hl-kind { font-size: 10px; }
-  .hl-stamp { font-size: 12px; border-width: 2px; }
-  .hl-drawer { height: 4cqh; margin-top: -1.5cqh; }
-  .hl-drawer span { font-size: 10px; }
-  .hl-link { display: none; }
-  .hl-slip { --hl-file: 1.5cqh; }
+  .lg-nights { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 2cqh; }
+  .lg-night { grid-template-columns: 28% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 3cqw; }
+  .lg-when { font-size: 13px; flex-wrap: wrap; }
+  .lg-slip { padding: 1.4cqh 3cqw 2cqh; gap: 0.6cqh; }
+  .lg-slip b { font-size: 13px; }
+  .lg-kind { font-size: 10px; }
+  .lg-stamp { font-size: 12px; border-width: 2px; }
+  .lg-drawer { height: 4cqh; margin-top: -1.5cqh; }
+  .lg-drawer span { font-size: 10px; }
+  .lg-link { display: none; }
+  .lg-slip { --lg-file: 1.5cqh; }
 
   .hk-bold { padding: 0 7cqw 4cqh; gap: 3cqh; }
   .hk-line1 { font-size: 10.6cqw; max-width: none; }
