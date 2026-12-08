@@ -200,17 +200,17 @@ export function SeesPanel({ room, mine, pins, onStandIn, onNext, onBack }: SeesP
   const hookSmall = allDone && !!tab && !sees.hook
 
   return (
-    <div className="sees" data-beat="c4-sees">
+    <div className={`sees${hookBig ? ' hooked' : ''}`} data-beat="c4-sees">
       <div className="sees-pic">
         <div className="sees-cats" role="tablist" aria-label="Categories">
-          {AGENT_IDS.map((a) => {
+          {AGENT_IDS.map((a, i) => {
             const rs = byAgent.get(a) ?? []
             const n = rs.reduce((t, r) => t + people(freshPin(r, pins, sees)), 0)
             const can = rs.length > 0 || (STAND_INS.includes(a) && cases.length > 0)
             const look = agentLook(a)
             return (
               <button key={a} type="button" role="tab" aria-selected={tab === a} disabled={!can}
-                className={`sees-cat${rs.length ? ' lit' : ' quiet'}${tab === a ? ' on' : ''}`}
+                className={`sees-cat${rs.length ? ' lit' : ' quiet'}${tab === a ? ' on' : ''}`} style={{ ['--i' as string]: i }}
                 onClick={() => (tab === a ? closeTab() : openTab(a))}
                 aria-label={rs.length ? `${look.name}: ${n} ${n === 1 ? 'person' : 'people'}` : `${look.name}: no report yet`}>
                 <span className="sees-cat-ic"><AgentGlyph id={a} size={24} /></span>
