@@ -33,15 +33,14 @@ Built from `docs/briefs/B12-stage-round-1.md` (LEARN). Branch `stage-learn-agent
 - **Frame 6's split line** is worded from eval.json's replay: placing crews ahead gives most of the gain from day 1 (a
   dashed mark on the chief's bar at day 1's hours), the learning adds the rest; the amber box marks the chief's lead
   (first come's hours minus the chief's, day 90).
+- **Frame 6's large number** is the chief's own hours (violet), with first come's hours as its comparison under it
+  (the lead, 14:27); both read from eval.json's replay.
 - **No model names in frames 1 to 7 or the fold.** The stored answers' writer line now says "AI, once, from the model's
   numbers" instead of the model's name.
 - **Frame 5** draws each agent to its own scale (said on the frame), so the small agents read.
 
 ## For the lead
 
-- **Smoke on `/` fails on "synthetic" after merging `stage`:** the label lived in the landing's narration, which LAND's
-  R24 removed. The smoke's `/` label list (`scripts/gate/smoke.mjs` line 41) needs the lead's update; chapter 6 is not
-  the cause (it passed before the merge).
 - **Smoke on a dev server fails on chapter 2's 3D** in a lane worktree: `web/node_modules` is a symlink to the main
   checkout, so Vite's dev server refuses the draco decoder (403). Not a code fault: the smoke passes on `vite preview`.
 - **BUILT's frame 8** shows text at 13.8 to 15 px at 1440x900 (its details list: "Speech to text", "scribe_v2", the
