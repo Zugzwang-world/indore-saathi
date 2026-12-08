@@ -24,3 +24,8 @@ Built from brief B12 (`docs/briefs/B12-stage-round-1.md`). Lead: Opus 5.5 xhigh,
 
 ## Events
 - 13:58 Eight lanes dispatched (Opus 5.5, xhigh). The harness put each lane in its own worktree, not the `stage-<lane>` ones the lead cut, so lanes commit on: STAGE `worktree-agent-a56970181ac2f5e38`, LAND `worktree-agent-a48cc9e021a3f2fda`, REPORT `worktree-agent-a2ecad94b33f1dc4d`, SEES `stage-sees-agent`, ROOM `stage-room-agent`, CITY `worktree-agent-a3d216564c20732e0`, LEARN `worktree-agent-af62bd9e27ef2b244`, BUILT `worktree-agent-ac2a74210cc93ef69`. The lead merges those; the empty `stage-<lane>` branches stay unused.
+- 13:59 `stage` pushed; its preview builds from the branch (walks use the fixed deployment URL, never the alias).
+- 13:59 Spend, from production's `/api/health`: Anthropic 10.33 of 30 USD, voice 3.41 of 10 USD. This run's ceiling: Anthropic 13.33, voice 4.41. Lanes on fixtures.
+- 14:00 B11's leftovers: `final-land` and `final-citizen` hold nothing main lacks. Nothing taken.
+- 14:00 `docs/stage/DEMO-S.md` written (gate S).
+- Call: the lanes' `.kit/lane.json` guards were not written (the harness's own worktrees replaced the lead's); each lane's prompt names the files it owns.
