@@ -1,0 +1,25 @@
+# B12 stage cut, round 1: the lead's log
+
+Built from brief B12 (`docs/briefs/B12-stage-round-1.md`). Lead: Opus 5.5 xhigh, worktree `.claude/worktrees/stage`, branch `stage` cut from main at `ae66ee2`.
+
+## The clock (IST, 8 Dec 2026)
+
+- Start (T+0): 13:55
+- T+5 dispatch, branch, preview: 14:00
+- T+12 contracts merged into `stage`: 14:07
+- T+30 every lane's floor handed back and merged: 14:25
+- T+40 the lead's first look and the fix lists: 14:35
+- T+58 lanes' last hand-back: 14:53
+- T+62 freeze, tag `stage1-rc`: 14:57
+- T+76 gate S walked, reviewer's read done: 15:11
+- T+82 production serves the frozen build, tag `stage1`: 15:17
+- T+87 the pack on the Desktop, NOW.md and DECISIONS pushed: 15:22
+- T+90 hard stop, one message to the founder: 15:25
+
+## Calls the lead made
+
+- The brief says it was written at about 14:25 IST; the run started at 13:55 IST by the machine's clock. The clock above follows the machine.
+- Lanes push nothing, so they have no Vercel preview of their own. Each hand-back builds, type-checks and passes `scripts/gate/smoke.mjs` against its own local server (`vite` on fixtures, `?mock=1`); the lead smokes the merged `stage` on its Vercel preview.
+- Contracts: each contract owner commits its contract files first, as a commit whose message starts `contract:`; the lead cherry-picks those into `stage` by 14:07 and lanes then `git merge stage`.
+
+## Events
