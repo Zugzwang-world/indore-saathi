@@ -21,7 +21,7 @@ const LEAD = 56
 interface Geo { W: number; H: number; x0: number; xR: number; sp: number; y1: number; y2: number; r: number; arc: number; total: number }
 
 function geo(W: number, H: number): Geo {
-  const y1 = Math.round(H * 0.3)
+  const y1 = Math.round(Math.min(H * 0.3, 176))
   const y2 = Math.round(H * 0.72)
   const r = (y2 - y1) / 2
   const x0 = Math.round(Math.max(LEAD + 40, Math.min(110, W * 0.075)))
