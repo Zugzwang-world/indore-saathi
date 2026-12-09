@@ -8,7 +8,7 @@
 // lamp is the warmest light in the dawn, so the eye starts there; the woman of beat 1 stands in its pool.
 import type { ReactElement } from 'react'
 import type { CitizenWho } from '../../cast'
-import { GROUND, SAFE_W } from '../../engine/kit'
+import { GROUND, SAFE_H, SAFE_W } from '../../engine/kit'
 import type { View } from '../../engine/kit'
 import type { Summit } from '../../data'
 import { Glow, Lights } from '../../kit'
@@ -343,9 +343,26 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
         return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={y} s={WS * sAt(y) * CHEAT} flip={to.x < from.x} light={CROWD_LIGHT}
           walk={k < 1 ? (t - start) / 125 : undefined} pose={{ ease: 0.7, breath: life > 0 ? 0.5 + 0.5 * sway(90 + j, life, 0.3) : 0 }} />
       })}
+      {/* The rope line at the gate: the crowd is held behind it, the crews stand clear in front. */}
+      <g opacity={shown(t, R.open + 500, 400)}>
+        {ROPE.slice(1).map((x, j) => (
+          <path key={`r${j}`} d={`M${ROPE[j]} ${ROPE_Y - 30} Q${(ROPE[j] + x) / 2} ${ROPE_Y - 14} ${x} ${ROPE_Y - 30}`} stroke="#B3263A" strokeWidth={4} fill="none" />
+        ))}
+        {ROPE.map((x) => (
+          <g key={x}>
+            <rect x={x - 3.5} y={ROPE_Y - 36} width={7} height={36} rx={2} fill="#3A2A1E" />
+            <circle cx={x} cy={ROPE_Y - 37} r={5} fill={GOLD.rim} />
+            <ellipse cx={x} cy={ROPE_Y} rx={10} ry={3} fill="#3A2A1E" />
+          </g>
+        ))}
+      </g>
     </g>
   )
 }
+
+/** The rope line's posts (BCC units), in front of the forecourt and the walkers, behind the crews at the gate. */
+const ROPE_Y = 762
+const ROPE = [440, 600, 760, 920, 1080, 1240]
 
 /** The forecourt's crowd, back row first: where each row stands (BCC units), its scale (with the stage cheat), its width and count. */
 const FORECOURT = [0, 1, 2, 3, 4].map((r) => {
@@ -386,35 +403,33 @@ const HOLD = new Set(['crowd', 'light'])
 /** The two figures drawn at all (the brief's fallback): garbage's and traffic's crews act with no figure. */
 const SHOWN = (k: string) => HOLD.has(k)
 
-/** Each action's one figure, over its own crew and tied to it by a line of light; the model's order. */
+
+/**
+ * The figures, one at a time, each pinned to its crew's thing by a short leader: the light's as the lamp comes on, then
+ * the crowd's (the one large number) as the crowd walks in, the light's dimming as it arrives. The brief's fallback:
+ * only these two.
+ */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
-  // Each label sits on the thing it counts (BCC units, on screen through the resting shot), with no leader: the
-  // crowd's over the crowd's heads at Gate 2, the light's over the relit lamp, garbage's over the bins, traffic's on
-  // the road by the cone.
-  const on = (x: number, y: number): [number, number] => { const [sx, sy] = cam(x, y); return [Math.min(SAFE_W - 200, Math.max(200, sx)), sy] }
-  const at: Record<string, { p: [number, number]; t: number }> = {
-    crowd: { p: on(A.gate2.x + 10, 598), t: R.crowd + 700 },
-    garbage: { p: on(A.bins.x + 36, A.bins.y - 170), t: R.garbage + 640 },
-    light: { p: on(BULB.x, BULB.y - 64), t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K },
-    traffic: { p: on(A.gate2.x - 170, 884), t: R.traffic + CONE_SET },
+  const at: Record<string, { p: [number, number]; to: [number, number]; t: number }> = {
+    light: { p: cam(BULB.x + 230, BULB.y + 10), to: cam(BULB.x + 24, BULB.y + 4), t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K },
+    crowd: { p: cam(A.gate2.x + 40, 560), to: cam(A.gate2.x + 40, 640), t: R.arrive + 700 },
   }
+  const crowdAt = at.crowd.t
   return (
     <g>
       {order.filter(SHOWN).map((k) => {
         const a = at[k]
         if (!a) return null
         const [l1, l2] = twoLines(say(k))
-        // The brief's fallback (step 3: keep the crowd's and the light's figures): garbage's and traffic's figures
-        // name their action as it happens, then leave; their crews keep acting with no figure in the hold.
-        const o = HOLD.has(k) ? shown(t, a.t, 320) : shown(t, a.t, 320, a.t + 1900, 500)
-        // The hierarchy: the crowd's figure the largest (the step's subject), the other three a step down.
+        const o = shown(t, a.t, 320) * (k === 'light' ? mix(1, 0.45, ph(t, crowdAt, 400, SMALL)) : 1)
         const z = k === 'crowd' ? FIG_SIZE.lead : FIG_SIZE.rest
-        const [x, y] = a.p
+        const [x, y] = [Math.min(SAFE_W - 220, Math.max(220, a.p[0])), a.p[1]]
         const y1 = l2 ? y - z[1] * 0.9 : y
+        const y2 = y1 + z[0] * 0.5 + z[1] * 0.75
         return (
           <g key={k}>
             <Label x={x} y={y1} size={z[0]} o={o}>{l1}</Label>
-            {l2 && <Label x={x} y={y1 + z[0] * 0.5 + z[1] * 0.75} size={z[1]} o={o}>{l2}</Label>}
+            {l2 ? <Label x={x} y={y2} size={z[1]} o={o} to={a.to}>{l2}</Label> : null}
           </g>
         )
       })}
@@ -422,44 +437,41 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
   )
 }
 
-/** A long line in two, at its first sentence's end when it has one, else at the space nearest its middle. */
-function lines(s: string): [string, string] {
-  const at = s.indexOf('. ')
-  if (at > 12 && at < s.length - 12) return [s.slice(0, at + 1), s.slice(at + 2)]
-  return twoLines(s)
-}
-
 /**
- * The place and the clock, named once (a low sun on its horizon and the crowd's hour, 18:00, so "first" can be seen);
- * what the plan is; then, after the crowd, the honest line large in its own beat; it steps down and the proof line
- * comes in. Never two of those lines at once.
+ * The place, named once; a clock face that ticks from 17:30 as the crews arrive to 18:00 as the crowd sets off, so
+ * "first" reads in a still, its hour named when it gets there; what the plan is; then one caption at a time in its own
+ * band at the foot: the honest line, then the proof line.
  */
 function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k: string) => string }): ReactElement {
-  const honest = lines(say('honest')), proof = lines(say('proof'))
   const hO = shown(t, R.honest, 450, R.proof, 420)
-  const down = ph(t, R.proof, 420, LEAVE)
   const pO = shown(t, R.proof + 300, 450)
   const cO = shown(t, R.place, 380)
-  const Y = GROUND + 58
+  const m = 30 + 30 * ph(t, R.open + 300, R.arrive - R.open - 300) // minutes past five: 17:30 to 18:00
+  const C0 = { x: 1384, y: 156, r: 30 }
+  const hand = (deg: number, len: number, w: number) => {
+    const a = ((deg - 90) * Math.PI) / 180
+    return <path d={`M${C0.x} ${C0.y} L${(C0.x + len * Math.cos(a)).toFixed(1)} ${(C0.y + len * Math.sin(a)).toFixed(1)}`} stroke="#2A1E2E" strokeWidth={w} strokeLinecap="round" />
+  }
+  const band = Math.max(hO, pO)
   return (
     <g>
       <Label x={SAFE_W - 40} y={66} size={34} anchor="end" o={cO}>{say('next_summit')}</Label>
       <Label x={SAFE_W - 40} y={104} size={30} anchor="end" dim o={shown(t, R.words, 380, R.arrive, 500)}>{say('prepare')}</Label>
       <g opacity={cO}>
-        <path d="M1352 146 H1432" stroke={GOLD.rim} strokeWidth={2.4} strokeLinecap="round" opacity={0.8} />
-        <path d="M1374 146 A18 18 0 0 1 1410 146 Z" fill={GOLD.rim} />
-        {[-60, -30, 0, 30, 60].map((a) => {
-          const r = (a - 90) * (Math.PI / 180)
-          return <path key={a} d={`M${1392 + 24 * Math.cos(r)} ${146 + 24 * Math.sin(r)} L${1392 + 31 * Math.cos(r)} ${146 + 31 * Math.sin(r)}`} stroke={GOLD.rim} strokeWidth={2.4} strokeLinecap="round" />
+        <circle cx={C0.x} cy={C0.y} r={C0.r + 6} fill={GOLD.rim} opacity={0.35} />
+        <circle cx={C0.x} cy={C0.y} r={C0.r} fill="#FFF3E6" />
+        {Array.from({ length: 12 }, (_, j) => {
+          const a = (j * 30 * Math.PI) / 180
+          return <circle key={j} cx={C0.x + (C0.r - 6) * Math.sin(a)} cy={C0.y - (C0.r - 6) * Math.cos(a)} r={j % 3 ? 1.4 : 2.4} fill="#2A1E2E" />
         })}
+        {hand(((5 + m / 60) / 12) * 360, C0.r * 0.52, 4)}
+        {hand((m / 60) * 360, C0.r * 0.8, 2.6)}
+        <circle cx={C0.x} cy={C0.y} r={3} fill="#2A1E2E" />
       </g>
-      <Label x={SAFE_W - 40} y={150} size={38} anchor="end" o={cO}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
-      <g transform={`translate(0 ${(26 * down).toFixed(1)})`}>
-        <Label x={SAFE_W / 2} y={Y} size={44} tone="amber" o={hO}>{honest[0]}</Label>
-        {honest[1] && <Label x={SAFE_W / 2} y={Y + 52} size={44} tone="amber" o={hO}>{honest[1]}</Label>}
-      </g>
-      <Label x={SAFE_W / 2} y={Y} size={42} o={pO}>{proof[0]}</Label>
-      {proof[1] && <Label x={SAFE_W / 2} y={Y + 50} size={42} o={pO}>{proof[1]}</Label>}
+      <Label x={SAFE_W - 40} y={164} size={38} anchor="end" o={cO * mix(0, 1, shown(t, R.arrive - 150, 300))}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
+      {band > 0.01 && <rect x={0} y={GROUND + 70} width={SAFE_W} height={SAFE_H - GROUND - 70} fill="#120E1E" opacity={0.72 * band} />}
+      <Label x={SAFE_W / 2} y={GROUND + 108} size={34} tone="amber" o={hO}>{say('honest')}</Label>
+      <Label x={SAFE_W / 2} y={GROUND + 108} size={32} o={pO}>{say('proof')}</Label>
     </g>
   )
 }
