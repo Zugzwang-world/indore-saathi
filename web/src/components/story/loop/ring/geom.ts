@@ -62,14 +62,22 @@ export function ringGeom(k: number): RingGeom {
  *  of every stop and rests there a moment (DWELL of each leg at each end), so each stop has its beat. */
 export const PERIOD = 9000
 export const DWELL = 0.14
-const LEG = PERIOD / 5
+/** Each lap: the light rests at stop i for HOLD[i] ms (its held answer; Forecast longest, while the crews go out to
+ *  BCC), then travels to the next stop in TRAVEL[i] ms, easing out and in. */
+export const HOLD = [600, 500, 500, 500, 2500]
+export const TRAVEL = [800, 800, 800, 800, 1200]
+/** When the light reaches stop i in its lap (ms). */
+export const ARRIVE = [0, 1400, 2700, 4000, 5300]
+const easeC = (x: number) => { const c = clamp01(x); return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2 }
 export const lightDeg = (life: number, speed = 1) => {
-  const t = frac((life * speed) / PERIOD) * 5
-  const i = Math.floor(t)
-  return -90 + 72 * (i + smooth((t - i - DWELL) / (1 - 2 * DWELL)))
+  const t = frac((life * speed) / PERIOD) * PERIOD
+  for (let i = 4; i >= 0; i--) {
+    if (t >= ARRIVE[i]) return -90 + 72 * (i + easeC((t - ARRIVE[i] - HOLD[i]) / TRAVEL[i]))
+  }
+  return -90
 }
 /** ms (of the light's own time) since the light last reached stop i (0 Report to 4 Forecast). */
-export const sinceStop = (life: number, speed: number, i: number) => ((((life * speed) - (i - DWELL) * LEG) % PERIOD) + PERIOD) % PERIOD
+export const sinceStop = (life: number, speed: number, i: number) => ((((life * speed) - ARRIVE[i]) % PERIOD) + PERIOD) % PERIOD
 
 /** How near (0 to 1) an angle is to another, by degrees, as a soft bell `w` degrees wide. */
 export function near(deg: number, to: number, w: number) {

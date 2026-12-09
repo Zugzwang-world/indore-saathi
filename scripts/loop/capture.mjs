@@ -15,7 +15,11 @@
 //   node scripts/loop/capture.mjs still --beat N [--step K] | --arrival | --closing | (nothing: all 16 screens)   end frames
 //   node scripts/loop/capture.mjs perf [--beat N] [--step K]               each step's work per frame (median, p95, worst) and
 //                                                                          the gaps between frames, at 1920x1080 (KIT's measure)
-//   node scripts/loop/capture.mjs mp4 --beat N --step K | --beat N | --chapter [--hold 2000]   30 fps, silent
+//   node scripts/loop/capture.mjs mp4 --beat N --step K | --beat N | --chapter [--hold 2000]   30 fps, silent; each screen
+//                                                                          plays its build to its end (gate M8's measure:
+//                                                                          the arrival's hook line whole on the life clock, a
+//                                                                          step's CSS build), then holds --hold ms
+//   node scripts/loop/capture.mjs flight [--move arrival,grow,shrink,closing]   the floating ring's moves: ghosts and paths
 //   node scripts/loop/capture.mjs words [--sizes 1280x720,1440x900,1920x1080] [--steps all|1.1,...] [--arrival] [--closing]
 //                                                                          gate M3: every visible word's drawn size on each
 //                                                                          screen's end frame; words.json; exit 1 if any < 18 px
@@ -432,7 +436,41 @@ async function shoot(page, dir, i, sinceChange) {
   return i + 1
 }
 
-/** Play the step on screen from its start to its end at 30 fps, then hold (life going on) for holdMs. */
+/** The end (ms since the screen changed) of the last finite CSS animation on screen, outside the dev page's controls:
+ *  gate M8's measure of a build in CSS (check.mjs --timing reads the closing page's the same way). */
+const cssBuild = (page) => page.evaluate(() => document.getAnimations().reduce((m, a) => {
+  const el = a.effect?.target
+  if (el && el.closest && el.closest('.dv-bar, .dv-note, .dv-steps, .dv-links, [data-dev]')) return m
+  const end = Number(a.effect?.getComputedTiming().endTime)
+  return Number.isFinite(end) ? Math.max(m, end) : m
+}, 0))
+
+/**
+ * The arrival's build, gate M8's way (check.mjs --timing): on the capture clock, step its life from 0 by 50 ms to 6 s and
+ * take the first time from which the hook line (.lp-a-hook) stays whole (opacity 0.999 or more); the later of that and
+ * its CSS build. Its own page, so the film's clocks are not touched. null when there is no hook line.
+ */
+async function arrivalBuild(w, h) {
+  const { ctx, page } = await open(w, h, 'chapter&capture')
+  const life = await page.evaluate(async () => {
+    const op = () => { const e = document.querySelector('.lp-a-hook'); return e ? Number(getComputedStyle(e).opacity) : null }
+    let whole = null
+    for (let t = 0; t <= 6000; t += 50) {
+      window.__seek(0, t)
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      const o = op()
+      if (o === null) return null
+      if (o >= 0.999) { if (whole === null) whole = t } else whole = null
+    }
+    return whole
+  })
+  const css = await cssBuild(page)
+  await ctx.close()
+  return life === null ? null : Math.max(life, css)
+}
+
+/** Play the step on screen from its start to its end at 30 fps; if its build outlasts that (a CSS build still running,
+ *  gate M8's measure), play on, life going, until it is whole; then hold for holdMs. */
 async function filmStep(page, dir, i, holdMs) {
   await page.evaluate(() => window.__start())
   let since = 0
@@ -443,6 +481,13 @@ async function filmStep(page, dir, i, holdMs) {
     await page.evaluate((d) => window.__tick(d), FRAME)
     since += FRAME
     i = await shoot(page, dir, i, since)
+  }
+  const built = await cssBuild(page)
+  const snap = await page.evaluate(() => window.__loop.snap())
+  ;(report.builds ??= []).push({ screen: `${snap.at}.${snap.step + 1}`, played: Math.round(since), built: Math.round(Math.max(since, built)) })
+  if (built > since) {
+    i = await holdFor(page, dir, i, built - since, since)
+    since = built
   }
   return holdFor(page, dir, i, holdMs, since)
 }
@@ -485,9 +530,13 @@ async function mp4() {
     }
     await ctx.close()
   } else {
+    // The arrival plays its build to its end (gate M8's measure: the hook line whole on the life clock), then holds.
+    const built = await arrivalBuild(w, h)
+    if (built === null) console.error('mp4: the arrival has no hook line (.lp-a-hook); it holds holdMs from its start')
+    ;(report.builds ??= []).push({ screen: 'arrival', played: 0, built: built ?? 0 })
     const { ctx, page, errors } = await open(w, h, 'chapter&capture')
     errs = errors
-    i = await holdFor(page, dir, i, holdMs, 0)
+    i = await holdFor(page, dir, i, (built ?? 0) + holdMs, 0)
     for (let guard = 0; guard < 16; guard++) {
       await page.evaluate(() => window.__loop.next())
       const s = await page.evaluate(() => window.__loop.snap())
@@ -777,7 +826,13 @@ async function flight() {
       past = Math.max(past, ((p.x - a.x) * cx + (p.y - a.y) * cy) / L - L)
     }
     const dEnd = b.d, dMax = Math.max(...pts.map((p) => p.d)), dMin = Math.min(...pts.map((p) => p.d))
-    const side = dEnd >= a.d ? (dMax / dEnd - 1) * 100 : (1 - dMin / dEnd) * 100
+    // In place (the ring jumps from one place to the other between two frames): the overshoot is the last ring's, at its
+    // own place, the way it approaches (a growth from 40% of a thumbnail overshoots above its side).
+    const jump = pts.some((p, j) => j > 0 && Math.hypot(p.x - pts[j - 1].x, p.y - pts[j - 1].y) > L / 2)
+    const atEnd = pts.filter((p) => Math.hypot(p.x - b.x, p.y - b.y) < 1)
+    const side = jump
+      ? (atEnd[0].d <= dEnd ? (Math.max(...atEnd.map((p) => p.d)) / dEnd - 1) * 100 : (1 - Math.min(...atEnd.map((p) => p.d)) / dEnd) * 100)
+      : dEnd >= a.d ? (dMax / dEnd - 1) * 100 : (1 - dMin / dEnd) * 100
     const sum = {
       move: mv, frames: count, every, from: { x: +a.x.toFixed(1), y: +a.y.toFixed(1), d: +a.d.toFixed(1) }, to: { x: +b.x.toFixed(1), y: +b.y.toFixed(1), d: +b.d.toFixed(1) },
       way: +L.toFixed(1), bow: +bow.toFixed(1), bowShare: +(Math.abs(bow) / L).toFixed(3), past: +past.toFixed(1), sideOver: +side.toFixed(1),

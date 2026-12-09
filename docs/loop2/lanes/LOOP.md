@@ -45,6 +45,18 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
 
 - List 1 (00:15): `ring-v3.png` (k 0, 0.5, 1), `council-zoom.png` (the council at 2.5 times), `arrival-1920.mp4` and `arrival-1280.mp4` with `-sheet.png` and `-end.png`, `closing-1920.mp4` and `closing-1280.mp4` with sheets and end frames, `move/in-1920-sheet.png` and `move/in-1280-sheet.png` (the move in, frames under `move/1920/` and `move/1280/`), `b6s1-with-orbit-1920.png` (beat 6 step 1 with S4's orbit round the ring), `phone-closing.png`. The old `move/in-sheet.png` is gone (it was round 1's ring).
 
+## Hand-back 6: list 5 (about 02:05 IST)
+
+- The arrival opens on a person: CAST-P's citizen (foodcourt) stands at Report with her lit phone, draws back a beat, presses send at 0.72 s (her phone flares), and the report springs off her phone and builds the ring. Then her own small life (`alive`, seed 7). The ring is built at 2.52 s, the years at 2.85 s, the hook lands by 3.25 s.
+- The council steps in one by one (the chief first, then each agent 80 ms apart) with a rise, a small dip past its place and a settle. Each agent has its own breath and weight shift on its own period, never in step; the chief still follows the light.
+- Forecast at the arrival: BCC now stands on the horizon over Forecast (left); Rajwada and the mast moved right. Each lap Forecast holds 2.5 s: its beam swings up and lands on BCC (the warmest light in the frame), and three crews walk out of the ring along the beam to the hall's door, 0.32 s apart, smaller as they go; then the light runs the return arc home. The crews on the return arc are off (`lapCrews`, default off): they did not read.
+- The lap rests at every stop every lap (geom `HOLD`/`TRAVEL`/`ARRIVE`, period still 9 s): Report 0.6 s, Signals, History and Models 0.5 s, Forecast 2.5 s; travel eases out and in. The ghost bunches at the stops.
+- The year row is quiet: 2026 lit but small, the other two a dim dot and a dim number, the line at a third.
+- The closing page: the loop's ring lifts off and flies to 2026's ward (it lands as 2026's ring, its words wipe in with it); 2026's ring flies on and widens round BCC as 2027's crowd walks in from both sides (its words step up); 2036's rings drop onto the roofs one after another, quickening, windows lighting under each (its words drop in). The sunrise is behind 2036 (the skyline's sun is off on this page). The loop has its column, centred and 52 units clear of the edge (labels at least 57 px from the frame at 1280x720); the hook, the name and the tagline sit centred under the timeline. The wordmark's glow is a tight shadow. 2026's ground line is gone.
+- New on the Ring for S4: `quiet` (0 to 1, default 0) dims the stop names and the year marks and lowers the stations' glow and the current stop's warm glow, so a scene's own thing can outshine the Ring at a hold.
+- Checks: `node scripts/loop/check.mjs --timing http://localhost:5408/` passes (the closing page 7.3 s by its animations, settled 7.4 s); `node scripts/loop/capture.mjs words --arrival --closing --port 5408` gives 0 under 20 px.
+- Films in `out/loop-2/loop/`: arrival and closing at 1920 and 1280, each an mp4, a sheet (24 frames on the arrival), a ghost and an end frame.
+
 ## Hand-back 5: list 4 (about 01:50 IST)
 
 - Films in `$OUT2/loop/`: `arrival-1920.mp4` (12 s: the build and one full lap, so the crews walk home), `-sheet.png`, `-ghost.png`, `-end.png`; the same for `closing-1920` (8.5 s); both again at 1280.
