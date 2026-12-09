@@ -1349,3 +1349,8 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - Every word on the arrival is settled by 3.9 s: the stop names as reached, the council's label at 2.6 to 2.9 s, the hook and "BCC" by 3.35 s, the years in place at 3.6 to 3.9 s with 2026 lit.
   - After 4 s only motion and light change.
   - LOOP's copy of the gate's two reads (5.5 s and 2.5 s later) finds the same 16 words both times. Timing, words and overlap pass.
+- 04:44 **S4's list 12 merged** (`9b7e2be`).
+  - **6.2:** Day 90 says what it learned during the step: "Garbage: 1.9 times", and the dark lamp with "A light out: 1.9 times the women's safety reports". Day 1 answers "Garbage as on any evening" and "A light out changes nothing". The words come from FIGS's brief lines; they leave before the hold, and the step stays 9 s.
+  - **6.1:** the count reads "180 nights" to "181 nights" from `HISTORY_NIGHTS_WITH_TONIGHT`. check.mjs: every beat 6 number is from the files.
+  - S4 added two words keys to loop.json at the lead's request. `figs.py --check` is still current.
+- 04:44 **Round 13 stranger on the arrival and the closing page: 2 of 2.** The arrival: "the forecast sends glowing dots and figures toward a building marked BCC, under a 2026 to 2036 timeline and the line 'Tonight the summit is at BCC.'"
