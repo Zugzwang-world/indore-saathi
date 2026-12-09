@@ -308,35 +308,39 @@ function Traffic({ t, life, n }: { t: number; life: number; n: number }): ReactE
  * fills the forecourt edge to edge, a few on foot leading in on the near path. Against it, a usual evening's crowd stands
  * faint at the gate: the drawn crowd over the figure (12.6 times as many).
  */
+/** A usual evening's people, as a faint ghost at the gate; the crowd drawn is this times PLAN_DAY90_CROWD_TIMES. */
+const USUAL = 4
+/** The waves: each forecourt row sets off at its own moment and its own pace (back row 0 to front row 4). */
+const WAVE = [{ at: 1100, period: 1250 }, { at: 400, period: 1000 }, { at: 1500, period: 1150 }, { at: 0, period: 900 }, { at: 750, period: 1060 }]
 function Arrivals({ t, life, times }: { t: number; life: number; times: number }): ReactElement {
-  const lead = 12
-  const total = FORECOURT.reduce((a, r) => a + r.n, 0) + lead
-  const usual = Math.max(1, Math.round(total / times))
-  const wait = shown(t, R.open + 500, 500)
+  // No visitor before 18:00: the street is empty until the clock gets there. First the ghost of a usual evening (four
+  // people), then the real crowd, the ghost's number times the figure (about 50), in waves at their own speeds.
+  const total = Math.round(USUAL * times)
+  const lead = Math.min(8, Math.round(total * 0.16))
+  const rest = total - lead
+  const rowN = FORECOURT.map((_, r) => Math.floor(rest / 5) + (r >= 5 - (rest % 5) ? 1 : 0))
+  const go = R.arrive + 700
   return (
     <g>
-      <g opacity={0.3 * ph(t, R.arrive - 400, 500, SMALL)}>
-        <Crowd x={A.gate2.x - 20} y={712} s={WS * sAt(712) * CHEAT} count={usual} seed={5} rows={1} w={90 * usual} facing={0} light={CROWD_LIGHT} />
+      <g opacity={0.32 * ph(t, R.arrive, 500, SMALL)}>
+        <Crowd x={A.gate2.x - 20} y={712} s={WS * sAt(712) * CHEAT} count={USUAL} seed={5} rows={1} w={90 * USUAL} facing={0} light={CROWD_LIGHT} />
       </g>
       {FORECOURT.flatMap((row, r) => ([-1, 1] as const).map((side) => {
-        // Each half row waits held at its edge of the frame; then CAST-P's WalkingCrowd brings it in from just past that
-        // edge, in loose groups of two to four, each walker on their own gait, to their places across the forecourt.
-        const start = R.arrive + 150 + (4 - r) * 160 + (side > 0 ? 110 : 0) // the front rows first, the far rows later and slower
-        const n = side < 0 ? Math.ceil(row.n / 2) : Math.floor(row.n / 2)
+        // CAST-P's WalkingCrowd brings each half row in from past its edge of the frame, in loose groups of two or three,
+        // each walker on their own gait and straying either side, each row its own wave and pace.
+        const start = go + WAVE[r].at + (side > 0 ? 260 : 0)
+        const n = side < 0 ? Math.ceil(rowN[r] / 2) : Math.floor(rowN[r] / 2)
         const seed = 60 + r * 2 + (side > 0 ? 1 : 0)
-        const held = 1 - ph(t, start + 200, 1300, SMALL)
-        const hx = side < 0 ? 310 + 24 * r : 1330 - 24 * r
         return (
           <g key={`${r}${side}`}>
-            {held > 0.01 && <Crowd x={hx} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(22 * n) / row.s} facing={0} life={life} light={CROWD_LIGHT} o={wait * held * 0.9} />}
-            {t >= start && <WalkingCrowd x={row.x + (side * row.w) / 4} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(row.w * 0.46) / row.s}
-              t={t - start} life={life} from={{ x: side < 0 ? 170 : 1470, y: row.y }} stagger={190} period={900 + (4 - r) * 110} cluster={3} bob={2} overshoot={12} spread={14} light={CROWD_LIGHT} />}
+            {t >= start && n > 0 && <WalkingCrowd x={row.x + (side * row.w) / 4} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(row.w * 0.46) / row.s}
+              t={t - start} life={life} from={{ x: side < 0 ? 120 : 1520, y: row.y }} stagger={420} period={WAVE[r].period} cluster={3} bob={2} overshoot={12} spread={30} light={CROWD_LIGHT} />}
           </g>
         )
       }))}
       {BCC_CROWD.slice(0, lead).map((sp, j) => {
         const group = Math.floor(j / 3), side = group % 2 ? 1 : -1
-        const start = R.arrive + 500 + group * 380 + (j % 3) * 120
+        const start = R.arrive + 900 + group * 520 + (j % 3) * 120
         const k = ph(t, start, 1900, (u) => u * (2 - u) * 0.6 + u * 0.4)
         if (k <= 0) return null
         const to = { x: mix(A.gate2.x - 200, A.gate2.x + 260, ((j * 7) % lead + 0.5) / lead), y: 732 + (j % 3) * 10 }
@@ -378,7 +382,7 @@ const FORECOURT = [0, 1, 2, 3, 4].map((r) => {
  * roadWomanAtEase and walkBeside): wary in the dark, she eases once they are in the light, glances across and smiles.
  * The stride's clock stops on a whole stride (feet together), so they stand in the pool; only the breath goes on.
  */
-const SAFE = { at: R.light + 2050, ease: 2400, stop: 4400 }
+const SAFE = { at: R.arrive + 200, ease: 2400, stop: 4400, skip: 2400 } // she comes after 18:00, already mid-road
 const SAFE_GO = roadWomanAtEase(SAFE.stop).x
 function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp: number }): ReactElement | null {
   if (t < SAFE.at) return null
