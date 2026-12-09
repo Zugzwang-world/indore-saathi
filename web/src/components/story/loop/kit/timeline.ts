@@ -30,6 +30,7 @@ export function useTimeline(
   const ref = useRef<SVGGElement>(null)
   const tl = useRef<gsap.core.Timeline | null>(null)
   const now = useRef(t)
+  const last = useRef(0)
   now.current = t
 
   useGSAP(
@@ -38,9 +39,10 @@ export function useTimeline(
       if (!root) return
       const line = gsap.timeline({ paused: true, defaults: { lazy: false } })
       build(line, root)
-      // Record every tween's start values now, in order, so that any seek afterwards, in any order, draws the same.
+      // Record every tween's start values now, in order, then go to the clock's time from 0.
       line.totalTime(line.totalDuration(), true).totalTime(0, true)
-      line.totalTime(Math.max(0, now.current) / 1000, true)
+      last.current = Math.max(0, now.current) / 1000
+      line.totalTime(last.current, true)
       tl.current = line
       return () => {
         line.kill()
@@ -51,7 +53,15 @@ export function useTimeline(
   )
 
   useLayoutEffect(() => {
-    tl.current?.totalTime(Math.max(0, t) / 1000, true)
+    const line = tl.current
+    if (!line) return
+    const s = Math.max(0, t) / 1000
+    if (s === last.current) return
+    // Every frame is the timeline played forwards to t. Going back, it starts again from 0: in a gap between two tweens
+    // of one property, the one that ended is the one that drew last, whatever order the frames are asked in.
+    if (s < last.current) line.totalTime(0, true)
+    line.totalTime(s, true)
+    last.current = s
   })
 
   return ref as RefObject<SVGGElement>
