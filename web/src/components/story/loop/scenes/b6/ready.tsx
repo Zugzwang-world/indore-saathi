@@ -11,10 +11,11 @@ import type { CitizenWho } from '../../cast'
 import { GROUND, SAFE_W } from '../../engine/kit'
 import type { View } from '../../engine/kit'
 import type { Summit } from '../../data'
-import { Glow, Lights, warmUp } from '../../kit'
-import { Haze, LAMP, RimFilter, TIME } from '../../art'
+import { Glow, Lights } from '../../kit'
+import { LAMP, RimFilter, TIME } from '../../art'
 import { BCC_ANCHORS, BCC_CROWD, BccSet } from '../../sets'
 import { Bin, Cart, Cone, Crew, LightOf, Person, type Light } from './cast'
+import { Ladder, RELIGHT, guideAtGate, relight, setCone, standReady } from '../../cast'
 import { ARRIVE, CAM, LEAVE, SMALL, landing, mix, ph, rush, shown, sway } from './ease'
 import { Label, WORLD, archPath, sAt } from './props'
 import { ARCH, ARCH_X, Day90People, FOCUS, INSIDE } from './question'
@@ -54,22 +55,31 @@ function twoLines(s: string): [string, string] {
   return at < 0 ? [s, ''] : [s.slice(0, at), s.slice(at + 1)]
 }
 
-/** ART's first gold, its sun (BCC units: low behind the hall, right of the gate, so it backlights the crews and leaves
- * the relit lamp on the left the warmest point of light), and where the sky meets the far city. */
+/** ART's first gold (SETS draws its sky and its sun, low behind the city on the left: TIME.gold.key at x 0.25). The
+ * people's rim comes from there: low, from the left (ART's degrees: 180 the left, 270 above). */
 const GOLD = TIME.gold
-const HORIZON = 560
-const SUN = { x: 1180, y: 548, light: 300 }
-/** Where the sky grade ends (of its run from the top of the resting shot to the ground): it fades out below the horizon, no edge. */
-const SKY_TOP = 330
-const FADE = (HORIZON - SKY_TOP) / (GROUND - SKY_TOP)
-/** The people at the first gold: the low sun behind the hall rims them (one RimFilter for the frame), colours a little lit. */
+const SUN = { light: 196 }
+/** The people at the first gold: the low sun rims them (one RimFilter for the frame, named in each figure's Light). */
 const GOLD_LIGHT: Light = { time: 'gold', angle: SUN.light, k: 0.5, rim: 0.85 }
 /** In the relit lamp's pool: lit from above in the lamp's amber, raised to 0.75 (CAST-P: people read dark otherwise). */
 const POOL_LIGHT: Light = { time: 'gold', angle: 270, k: 0.75, rim: 0.9, color: LAMP.amber }
 
 /** The relit lamp: the light leaving its head (BCC units). */
 const BULB = { x: A.deadLampHead.x, y: A.deadLampHead.y + 16 }
-const lampOf = (t: number) => warmUp(t, R.light + 380, 1000, 6)
+/** relight's clock: from just after the arch opens, a little brisker than CAST-P's (1.3), so the lamp comes on as the light's figure lands. */
+const RELIGHT_AT = R.open + 200
+const relightT = (t: number) => Math.max(0, (t - RELIGHT_AT) * 1.3)
+const lampOf = (t: number) => Math.min(1.1, relight(relightT(t)).lamp)
+/** The ladder rests on the lamp's arm just under its head; k stretches CAST-P's ladder (and the climb) to reach it. */
+const LADDER = (() => {
+  const y = A.ladder.y, s = WS * sAt(A.ladder.y)
+  const lean = (RELIGHT.ladder.lean * Math.PI) / 180
+  const len = (y - (BULB.y + 44)) / Math.cos(lean)
+  return { x: BULB.x - 30 - len * Math.sin(lean), y, s, k: len / (RELIGHT.ladder.h * s) }
+})()
+/** setCone: where he ends (body units from his start) and when the cone touches the ground. */
+const CONE_END = setCone(4000).x
+const CONE_SET = 2000
 
 export interface RArgs { t: number; life: number; view: View; uid: string; fig: (k: string) => string; say: (k: string) => string; summit: Summit }
 type Breath = (seed: number) => number
@@ -80,7 +90,8 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
   // The arch passes beyond the frame faster than the picture grows: we go through it. The clip lives in BCC's units.
   const g = mix(1, 3.6, p * p)
   const footB = FOCUS.y + (ARCH.foot - INSIDE.ground) / INSIDE.k
-  const clip = archPath(FOCUS.x, FOCUS.y + (footB - FOCUS.y) * g, (ARCH.w / INSIDE.k) * g, (ARCH.h / INSIDE.k) * g)
+  const footY = FOCUS.y + (footB - FOCUS.y) * g
+  const clip = archPath(FOCUS.x, footY,(ARCH.w / INSIDE.k) * g, (ARCH.h / INSIDE.k) * g)
   const crews = summit.plan.crews
   const order = summit.plan.shown.length ? summit.plan.shown : ['crowd', 'garbage', 'light', 'traffic']
   const breath: Breath = (seed) => (life > 0 ? 0.5 + 0.5 * sway(seed, life, 0.35) : 0)
@@ -89,7 +100,11 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
   return (
     <g>
       <defs>
-        <clipPath id={`${uid}-open`}><path d={clip} /></clipPath>
+        <clipPath id={`${uid}-open`}>
+          <path d={clip} />
+          {/* The doorway opens to the floor as we go through: its jambs run on down, so no sill crosses the frame. */}
+          <rect x={FOCUS.x - (ARCH.w / INSIDE.k) * g / 2} y={footY - 1} width={(ARCH.w / INSIDE.k) * g} height={2000 * ph(t, R.open + 150, 700, SMALL)} />
+        </clipPath>
         <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={LAMP.glass} stopOpacity={0.5} />
           <stop offset="1" stopColor={LAMP.glass} stopOpacity={0} />
@@ -98,9 +113,8 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
       </defs>
       <g transform={pushOf(t)}>
         <g clipPath={p < 1 ? `url(#${uid}-open)` : undefined}>
-          <BccSet time="dawn" lamp={lamp} calm={1} view={view} uid={`${uid}-dawn`} />
+          <BccSet time="dawn" lamp={Math.min(1, lamp)} calm={1} view={view} uid={`${uid}-dawn`} />
           {night > 0.001 && <g opacity={night}><BccSet time="night" lamp={1} calm={1} view={view} uid={`${uid}-a1`} /></g>}
-          <FirstGold k={1 - night} uid={uid} />
           <Day90People t={Math.min(t, R.open)} life={life} fig={fig} summit={summit} o={1 - ph(t, R.open, 500, LEAVE)} />
           {/* The gate's own soft light, behind the volunteers: the focal point, a step below the lamp. */}
           <Glow x={A.gate2.x + 20} y={GROUND - 40} r={260} color={GOLD.rim} k={0.32 * shown(t, R.crowd, 600)} />
@@ -108,11 +122,11 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
           <LampLight lamp={lamp} uid={uid} />
           <LightOf.Provider value={{ ...GOLD_LIGHT, filter: `${uid}-rim` }}>
             <Arrivals t={t} life={life} />
-            {order.includes('crowd') && <Volunteers t={t} n={crews.event_ops ?? 1} breath={breath} />}
-            {order.includes('garbage') && <Garbage t={t} n={crews.sanitation ?? 1} breath={breath} />}
-            {order.includes('light') && <Light t={t} nE={crews.streetlights ?? 1} nP={crews.women_safety ?? 1} breath={breath} />}
+            {order.includes('crowd') && <Volunteers t={t} life={life} n={crews.event_ops ?? 1} breath={breath} />}
+            {order.includes('garbage') && <Garbage t={t} life={life} n={crews.sanitation ?? 1} breath={breath} />}
+            {order.includes('light') && <Light t={t} life={life} nE={crews.streetlights ?? 1} nP={crews.women_safety ?? 1} lamp={lamp} breath={breath} />}
             <Woman t={t} />
-            {order.includes('traffic') && <Traffic t={t} n={crews.traffic ?? 1} breath={breath} />}
+            {order.includes('traffic') && <Traffic t={t} life={life} n={crews.traffic ?? 1} />}
           </LightOf.Provider>
           <Lights blur={16} strength={0.85 * Math.min(1, lamp)} mode="add">
             {/* An empty square widens the blur's box, so the bloom is never cut square. */}
@@ -124,40 +138,6 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
       </g>
       <Figures t={t} say={say} order={order} />
       <Words t={t} say={say} />
-    </g>
-  )
-}
-
-/**
- * The first gold (ART's `gold`, held back until here): the sky graded to TIME.gold, the sun about to rise low behind the
- * hall (the key light: it rims everyone from behind and lays long warm light down the road), haze at the horizon.
- * SETS's dawn is drawn beneath; this is laid over it in BCC's units, so it moves with the push.
- */
-function FirstGold({ k, uid }: { k: number; uid: string }): ReactElement | null {
-  if (k <= 0.01) return null
-  const sky = GOLD.sky
-  return (
-    <g opacity={k} pointerEvents="none">
-      <defs>
-        <linearGradient id={`${uid}-gold`} x1="0" y1={SKY_TOP} x2="0" y2={GROUND} gradientUnits="userSpaceOnUse">
-          {sky.map(([o, c], i) => <stop key={i} offset={o * FADE} stopColor={c} />)}
-          <stop offset={1} stopColor={sky[sky.length - 1][1]} stopOpacity={0} />
-        </linearGradient>
-        <linearGradient id={`${uid}-road`} x1="0" y1={HORIZON} x2="0" y2="920" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={GOLD.rim} stopOpacity={0.5} />
-          <stop offset="1" stopColor={GOLD.rim} stopOpacity={0} />
-        </linearGradient>
-      </defs>
-      {/* The sky's colour, graded to the first gold (the set's light and shade kept: a colour blend). */}
-      <rect x={-600} y={-400} width={2800} height={GROUND + 400} fill={`url(#${uid}-gold)`} style={{ mixBlendMode: 'color' }} opacity={0.85} />
-      {/* The sun, low behind the hall: a wide soft glow that the far city stands against. */}
-      <g style={{ mixBlendMode: 'screen' }}>
-        <Glow x={SUN.x} y={SUN.y} r={720} color={GOLD.key.color} k={0.4} />
-        <Glow x={SUN.x} y={SUN.y} r={220} color="#FFF1C8" k={0.5} />
-      </g>
-      <Haze time="gold" y={HORIZON + 20} h={240} o={0.2} x={-600} w={2800} />
-      {/* Long warm light down the road from the sun. */}
-      <rect x={-600} y={HORIZON + 60} width={2800} height={920 - HORIZON - 60} fill={`url(#${uid}-road)`} style={{ mixBlendMode: 'soft-light' }} opacity={0.8} />
     </g>
   )
 }
@@ -210,8 +190,8 @@ function LampLight({ lamp, uid }: { lamp: number; uid: string }): ReactElement |
   )
 }
 
-/** Crowd: the volunteers come out to Gate 2's mouth and take their places in a loose line, the last one late. */
-function Volunteers({ t, n, breath }: { t: number; n: number; breath: Breath }): ReactElement {
+/** Crowd: the volunteers come out to Gate 2's mouth, take their places in a loose line and guide people in (guideAtGate). */
+function Volunteers({ t, life, n, breath }: { t: number; life: number; n: number; breath: Breath }): ReactElement {
   return (
     <g>
       {Array.from({ length: n }, (_, j) => {
@@ -219,15 +199,16 @@ function Volunteers({ t, n, breath }: { t: number; n: number; breath: Breath }):
         const q = ph(t, start, 640, ARRIVE)
         const x = mix(A.gate2.x + 30 + j * 20, A.gate2.x + 20 + (j - (n - 1) / 2) * 110, q)
         const y = mix(GROUND - 30, GROUND + 6 + (j % 2) * 10, q)
+        const there = start + 640
         return <Crew key={j} kind="volunteer" x={x} y={y} s={WS * sAt(y)} walk={t > start && q < 1 ? (t - start) / 115 : undefined} o={shown(t, start, 140)}
-          pose={{ breath: breath(40 + j), wave: j === n - 1 ? ph(t, start + 700, 320, SMALL) * (1 - ph(t, start + 1500, 400, SMALL)) : 0 }} />
+          pose={{ breath: breath(40 + j) }} act={t >= there ? guideAtGate(t - there + life, j + 1) : undefined} />
       })}
     </g>
   )
 }
 
-/** Garbage: the bin crew wheels an extra bin to the food court and sets it down beside the first. */
-function Garbage({ t, n, breath }: { t: number; n: number; breath: Breath }): ReactElement {
+/** Garbage: the bin crew wheels an extra bin to the food court, sets it down beside the first, and stands ready. */
+function Garbage({ t, life, n, breath }: { t: number; life: number; n: number; breath: Breath }): ReactElement {
   const bx = A.bins.x, by = A.bins.y
   const q = ph(t, R.garbage, 600, ARRIVE)
   const cx = mix(bx + 420, bx + 120, q)
@@ -246,51 +227,63 @@ function Garbage({ t, n, breath }: { t: number; n: number; breath: Breath }): Re
       <Cart x={cx} y={by + 8} s={bs} roll={(cx - bx) * 0.9} load={t < down ? 1 : 0} o={shown(t, R.garbage, 160)} flip />
       {Array.from({ length: n }, (_, j) => (
         <Crew key={j} kind="sanitation" x={cx - 70 - j * 50} y={by + 14} s={WS * sAt(by + 14)} flip walk={q > 0 && q < 1 ? (t - R.garbage) / 120 : undefined}
-          o={shown(t, R.garbage, 160)} pose={{ breath: breath(50 + j) }} />
+          o={shown(t, R.garbage, 160)} pose={{ breath: breath(50 + j) }} act={t >= down + 160 ? standReady(900 + t - down - 160, life, 3 + j).pose : undefined} />
       ))}
     </g>
   )
 }
 
-/** The light: the electrician props his ladder on the parking road's lamp and reaches; the patrol walks in under it. */
-function Light({ t, nE, nP, breath }: { t: number; nE: number; nP: number; breath: Breath }): ReactElement {
-  const lx = A.ladder.x, ly = A.ladder.y
-  const walkE = ph(t, R.light, 450, ARRIVE)
-  const reach = ph(t, R.light + 420, 300, SMALL) * (1 - ph(t, R.light + 1400, 400, SMALL))
+/**
+ * The light: CAST-P's relight. The electrician is at the ladder's foot as the arch opens (the crews are there first),
+ * climbs, reaches into the lantern and the lamp comes on, warming past full and settling. SETS's lamp stands 3.6
+ * people tall, so the ladder (resting on the lamp's arm, just under its head) and his climb are drawn LADDER.k times
+ * longer than CAST-P's, rung for rung. The patrol walks in under it; both stand in its pool once it is lit.
+ */
+function Light({ t, life, nE, nP, lamp, breath }: { t: number; life: number; nE: number; nP: number; lamp: number; breath: Breath }): ReactElement {
+  const e = relight(relightT(t), life)
   const walkP = ph(t, R.light + 320, 560, ARRIVE)
+  const inPool = lamp > 0.5 ? POOL_LIGHT : undefined
+  const se = LADDER.s, k = LADDER.k
   return (
-    <LightOf.Provider value={POOL_LIGHT}>
+    <g>
+      <Ladder x={LADDER.x} y={LADDER.y} s={se * k} h={RELIGHT.ladder.h} lean={RELIGHT.ladder.lean} o={shown(t, R.open, 300)} />
       {Array.from({ length: nE }, (_, j) => (
-        <Crew key={`e${j}`} kind="electrician" x={mix(lx - 260, lx + 46 - j * 60, walkE)} y={ly + 8} s={WS * sAt(ly + 8)} ladder={walkE}
-          walk={walkE > 0 && walkE < 1 ? (t - R.light) / 120 : undefined} o={shown(t, R.light, 140)} pose={{ reach, breath: breath(60 + j) }} />
+        j === 0
+          ? <Crew key={`e${j}`} kind="electrician" x={LADDER.x + (-16 + (e.x + 16) * k) * se} y={LADDER.y + e.y * k * se} lift={-e.y * k} s={se}
+              act={e.pose} light={inPool} />
+          : <Crew key={`e${j}`} kind="electrician" x={LADDER.x - 70 * j} y={LADDER.y + 6} s={se} light={inPool}
+              act={standReady(1800, life, 7 + j).pose} />
       ))}
       {Array.from({ length: nP }, (_, j) => (
-        <Crew key={`p${j}`} kind="patrol" x={mix(A.woman.x + 380, A.woman.x + 150 + j * 60, walkP)} y={A.woman.y + 10} s={WS * sAt(A.woman.y + 10)} flip
+        <Crew key={`p${j}`} kind="patrol" x={mix(A.woman.x + 380, A.woman.x + 150 + j * 60, walkP)} y={A.woman.y + 10} s={WS * sAt(A.woman.y + 10)} flip light={inPool}
           walk={walkP > 0 && walkP < 1 ? (t - R.light - 320) / 120 : undefined} o={shown(t, R.light + 320, 140)} pose={{ breath: breath(70 + j) }} />
       ))}
-    </LightOf.Provider>
+    </g>
   )
 }
 
-/** Traffic: in the foreground, on the road before Gate 2, an officer sets a cone and holds up a hand. */
-function Traffic({ t, n, breath }: { t: number; n: number; breath: Breath }): ReactElement {
+/** Traffic: in the foreground, on the road before Gate 2, an officer walks in with a cone, sets it down, pats it and points the lane on (setCone). */
+function Traffic({ t, life, n }: { t: number; life: number; n: number }): ReactElement {
   const px = A.gate2.x - 170, py = 836
-  const q = ph(t, R.traffic, 460, ARRIVE)
-  const cone = ph(t, R.traffic + 320, 140, SMALL)
-  const [sx, sy] = landing(t, R.traffic + 460)
-  const cx = px + 90, cy = py + 14
+  const sp = WS * sAt(py)
   return (
     <g>
-      {cone > 0 && (
-        <g transform={`translate(${cx} ${cy}) scale(${sx} ${sy}) translate(${-cx} ${-cy})`}>
-          <Cone x={cx} y={cy - 24 * (1 - cone)} s={WS * sAt(cy)} />
-        </g>
-      )}
-      {Array.from({ length: n }, (_, j) => (
-        <Crew key={j} kind="traffic" x={mix(px - 260, px - j * 70, q)} y={py} s={WS * sAt(py)}
-          walk={q > 0 && q < 1 ? (t - R.traffic) / 110 : undefined} o={shown(t, R.traffic, 140)}
-          pose={{ stop: ph(t, R.traffic + 520, 260, SMALL), breath: breath(80 + j) }} />
-      ))}
+      {Array.from({ length: n }, (_, j) => {
+        const c = setCone(Math.max(0, t - R.traffic - 160 * j), life)
+        const x0 = px - 70 * j - CONE_END * sp
+        const [sx, sy] = landing(t, R.traffic + 160 * j + CONE_SET)
+        const cx = x0 + c.cone.x * sp, cy = py + c.cone.y * sp
+        return (
+          <g key={j} opacity={shown(t, R.traffic + 160 * j, 140)}>
+            {!c.cone.held && (
+              <g transform={`translate(${cx} ${cy}) scale(${sx} ${sy}) translate(${-cx} ${-cy})`}>
+                <Cone x={cx} y={cy} s={sp} />
+              </g>
+            )}
+            <Crew kind="traffic" x={x0 + c.x * sp} y={py} s={sp} act={c.pose} cone={c.cone.held} />
+          </g>
+        )
+      })}
     </g>
   )
 }
@@ -331,7 +324,7 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
     crowd: { lx: 930, ly: 250, to: [870, 640], t: R.crowd + 700 },
     garbage: { lx: 1400, ly: 372, to: [A.bins.x - 20, A.bins.y - 40], t: R.garbage + 640 },
     light: { lx: 470, ly: 214, to: [BULB.x + 10, BULB.y - 4], t: R.light + 900 },
-    traffic: { lx: 560, ly: 700, to: [A.gate2.x - 186, 836 - 90], t: R.traffic + 520 },
+    traffic: { lx: 560, ly: 700, to: [A.gate2.x - 186, 836 - 90], t: R.traffic + CONE_SET },
   }
   return (
     <g>

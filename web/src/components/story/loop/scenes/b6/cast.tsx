@@ -69,15 +69,21 @@ export function Person({ who, pose, walk, light, ...at }: Placed & { who: Citize
   return <Citizen who={who} {...at} light={light ?? lit} pose={castPose(pose, walk)} />
 }
 
-/** A crew member of an agent, in its colour. */
-export function Crew({ kind, pose, walk, ladder = 0, torch = 0, light, ...placed }: Placed & { kind: CrewKind; pose?: Pose; walk?: number; ladder?: number; torch?: number }): ReactElement {
+/**
+ * A crew member of an agent, in its uniform. `act` is a pose straight from CAST-P's crew acts (standReady, setCone,
+ * guideAtGate, relight), used instead of the beat's pose words; `cone` puts the cone in the traffic officer's hand;
+ * `lift` is how high the feet stand above the ground (units at s 1: on a ladder).
+ */
+export function Crew({ kind, pose, act, walk, ladder = 0, torch = 0, cone = false, lift, light, ...placed }: Placed & {
+  kind: CrewKind; pose?: Pose; act?: CastPose; walk?: number; ladder?: number; torch?: number; cone?: boolean; lift?: number
+}): ReactElement {
   const lit = useContext(LightOf)
-  const p = castPose(pose, walk)
-  const at = { ...placed, light: light ?? lit }
+  const p = act ?? castPose(pose, walk)
+  const at = { ...placed, light: light ?? lit, lift }
   if (kind === 'sanitation') return <SanitationCrew {...at} pose={p} />
   if (kind === 'electrician') return <Electrician {...at} pose={p} ladder={ladder} />
   if (kind === 'patrol') return <Patrol {...at} pose={p} torch={torch} />
-  if (kind === 'traffic') return <TrafficPolice {...at} pose={p} />
+  if (kind === 'traffic') return <TrafficPolice {...at} pose={p} cone={cone} />
   return <Volunteer {...at} pose={p} />
 }
 
