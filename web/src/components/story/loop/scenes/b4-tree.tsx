@@ -5,20 +5,21 @@ import type { ReactElement } from 'react'
 import { C, FONT_TEXT, clamp01, ph, smooth } from '../engine/kit'
 import { figs } from '../figs'
 
-export interface TNode { id: number; level: number; q?: string; yes?: number; no?: number; leaf?: number }
+export interface TNode { id: number; level: number; q?: string; yes?: number; no?: number; leaf?: number; share?: number }
 
 /** When each level grows (ms): the edges into it draw from here, its plates rise in 350 ms later, words 200 ms after. */
 export const LEVEL_AT = (level: number) => (level <= 1 ? 150 : level === 2 ? 2000 : level === 3 ? 2800 : 3600 + (level - 4) * 350)
 export const FILL_AT = 4800
-export const FILL_STEP = 70
-const Q_SIZE = 32
-const Q_LINE = 38
+export const FILL_STEP = 85
+const Q_SIZE = 34
+const Q_LINE = 40
 const CH = 0.53 * Q_SIZE
-const LEFT = 80
-const RIGHT = 1120
-const MAX_W = [0, 920, 520, 380]
-const BAR_MAX = 190
-const TUBE_W = 34
+const LEFT = 70
+const RIGHT = 1130
+const MAX_W = [0, 1000, 540, 390]
+const TOP = 92
+const BOTTOM = 870
+const TUBE_W = 38
 
 export interface Placed extends TNode { x: number; y: number; w: number; h: number; lines: string[]; order: number }
 
@@ -47,13 +48,13 @@ function linesFor(q: string, level: number): string[] {
   return wrap(q, 3)
 }
 
-export interface Layout { nodes: Placed[]; byId: Map<number, Placed>; root?: Placed; base: number; leaves: Placed[]; cx: number; cy: number }
+export interface Layout { nodes: Placed[]; byId: Map<number, Placed>; root?: Placed; base: number; bar: number; leaves: Placed[]; cx: number; cy: number }
 
 /** The whole first tree, placed: leaves evenly on one baseline in reading order ("no" left, "yes" right). */
 export const TREE: Layout = (() => {
   const raw = ((figs as unknown as { tree?: { nodes?: TNode[] } }).tree?.nodes ?? []) as TNode[]
   const byId = new Map<number, Placed>()
-  if (!raw.length) return { nodes: [], byId, base: 600, leaves: [], cx: 600, cy: 450 }
+  if (!raw.length) return { nodes: [], byId, base: 600, bar: 200, leaves: [], cx: 600, cy: 450 }
   for (const n of raw) {
     const lines = n.q && n.level <= 3 ? linesFor(n.q, n.level) : []
     const w = lines.length ? Math.max(...lines.map((l) => l.length)) * CH + 36 : n.leaf !== undefined ? TUBE_W : 44
@@ -84,9 +85,10 @@ export const TREE: Layout = (() => {
   const internal = [...byId.values()].filter((n) => n.leaf === undefined)
   const depth = Math.max(...internal.map((n) => n.level))
   const tall = (l: number) => Math.max(22, ...internal.filter((n) => n.level === l).map((n) => n.h))
-  const ys = [0, 150]
-  for (let l = 2; l <= depth; l++) ys[l] = ys[l - 1] + tall(l - 1) / 2 + (l <= 3 ? 44 : 30) + tall(l) / 2
-  const base = ys[depth] + tall(depth) / 2 + 44
+  const ys = [0, TOP]
+  for (let l = 2; l <= depth; l++) ys[l] = ys[l - 1] + tall(l - 1) / 2 + (l <= 3 ? 58 : 38) + tall(l) / 2
+  const base = ys[depth] + tall(depth) / 2 + 46
+  const bar = Math.max(120, Math.min(230, BOTTOM - base))
   for (const n of byId.values()) {
     if (n.leaf !== undefined) n.y = base
     else {
@@ -94,7 +96,7 @@ export const TREE: Layout = (() => {
       n.x = Math.max(20 + n.w / 2, Math.min(1180 - n.w / 2, n.x))
     }
   }
-  return { nodes: [...byId.values()], byId, root, base, leaves, cx: 600, cy: (150 + base + BAR_MAX) / 2 }
+  return { nodes: [...byId.values()], byId, root, base, bar, leaves, cx: 600, cy: (TOP + base + bar) / 2 }
 })()
 
 const kids = (n: Placed) => (n.no !== undefined && n.yes !== undefined ? [TREE.byId.get(n.no)!, TREE.byId.get(n.yes)!] : [])
@@ -120,10 +122,11 @@ function Rows({ t }: { t: number }) {
   const out: ReactElement[] = []
   for (const p of TREE.nodes) {
     for (const c of kids(p)) {
-      const n = p.level === 1 ? 4 : p.level === 2 ? 3 : p.level === 3 ? 2 : 1
+      const all = p.level === 1 ? 8 : p.level === 2 ? 6 : p.level === 3 ? 4 : 2
+      const n = Math.max(1, Math.round((all * (c.share ?? 0.5)) / Math.max(1e-6, p.share ?? 1)))
       const at = LEVEL_AT(p.level + 1)
       for (let k = 0; k < n; k++) {
-        const s = at + 60 + k * 110 + (c === kids(p)[1] ? 50 : 0)
+        const s = at + 60 + (k * 420) / n + (c === kids(p)[1] ? 50 : 0)
         const u = smooth(t, s, 520)
         if (u <= 0 || u >= 1) continue
         const [x, y] = onEdge(p, c, u)
@@ -135,7 +138,7 @@ function Rows({ t }: { t: number }) {
 }
 
 /** The first tree at time t. `words`: the questions' opacity (they leave first when the tree shrinks). */
-export function Tree({ t, words = 1 }: { t: number; words?: number }): ReactElement | null {
+export function Tree({ t, words = 1, glow }: { t: number; words?: number; glow?: string }): ReactElement | null {
   if (!TREE.root) return null
   const edges: ReactElement[] = []
   const plates: ReactElement[] = []
@@ -144,7 +147,7 @@ export function Tree({ t, words = 1 }: { t: number; words?: number }): ReactElem
     for (const c of kids(p)) {
       const d = ph(t, LEVEL_AT(p.level + 1), c.leaf !== undefined ? 520 : 400)
       if (d <= 0) continue
-      edges.push(<path key={`e${c.id}`} d={edgeD(p, c)} fill="none" stroke={C.model} strokeWidth={c.leaf !== undefined ? 2.5 : 3.5} strokeOpacity={0.75} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - d} />)
+      edges.push(<path key={`e${c.id}`} d={edgeD(p, c)} fill="none" stroke={C.model} strokeWidth={2.5 + 13 * (c.share ?? 0)} strokeOpacity={0.6} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - d} />)
     }
   }
   for (const n of TREE.nodes) {
@@ -153,10 +156,11 @@ export function Tree({ t, words = 1 }: { t: number; words?: number }): ReactElem
       const appear = ph(t, LEVEL_AT((parent?.level ?? 1) + 1) + 420, 300)
       if (appear <= 0) continue
       const f = ph(t, FILL_AT + n.order * FILL_STEP + (n.leaf >= 0.99 ? 200 : 0), n.leaf >= 0.99 ? 900 : 600)
-      const len = Math.max(6, n.leaf * BAR_MAX)
+      const len = Math.max(6, n.leaf * TREE.bar)
       leaves.push(
         <g key={`l${n.id}`} opacity={appear}>
-          <rect x={n.x - TUBE_W / 2} y={TREE.base} width={TUBE_W} height={BAR_MAX} rx={8} fill={C.map.building} />
+          {glow && n.leaf >= 0.99 && f > 0 && <ellipse cx={n.x} cy={TREE.base + len * 0.55} rx={80} ry={len * 0.75} fill={`url(#${glow})`} opacity={f} />}
+          <rect x={n.x - TUBE_W / 2} y={TREE.base} width={TUBE_W} height={TREE.bar} rx={8} fill={C.map.building} />
           {f > 0 && <rect x={n.x - TUBE_W / 2 + 5} y={TREE.base + 5} width={TUBE_W - 10} height={Math.max(0, len * f - 10)} rx={5} fill={C.model} />}
         </g>,
       )

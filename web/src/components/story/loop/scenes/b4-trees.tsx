@@ -1,104 +1,87 @@
 // Beat 4 (B13, lane S3): "Decision trees learn the patterns". Rows leave the history's sheet and pour into the top of
 // one tree, the real first tree of the Sanitation model, which grows level by level: its first questions in plain words,
-// rows falling to one side or the other, each leaf filling as a bar as long as the tree's own answer there. The tree
-// shrinks to a mark; more trees grow beside it, faster and faster, while "Still wrong" shortens; the field of trees
-// gathers into 17 seals, one model at a time, in three groups. Poster: the seals, the count, "Trained once".
+// rows falling to one side or the other by the real split, each leaf filling as a bar as long as the tree's own answer.
+// The tree shrinks to a mark; a row of trees grows beside it, faster and faster, while "Still wrong" shortens on the
+// model's real error; the row gathers into the first seal and each other model forms from its own trees, one at a time,
+// in three groups, the tree count climbing to the files' total. Poster: the 17 seals, the count, "Trained once".
 // Timeline and calls: docs/loop/lanes/s3.md.
 import type { ReactElement } from 'react'
 import type { AgentId } from '../../../../../shared/types'
 import { Seal } from '../cast'
 import { Big, twoLines } from '../engine/common'
-import { C, FONT_DISPLAY, FONT_TEXT, arc, cam, lerp, ph, seeded, shown, smooth } from '../engine/kit'
+import { C, FONT_DISPLAY, FONT_TEXT, arc, cam, lerp, ph, shown, smooth } from '../engine/kit'
 import type { SceneArgs, SceneModule } from '../engine/types'
 import { figs } from '../figs'
 import { MarkDef, TREE, Tree } from './b4-tree'
 
 const DURATION = 15000
-const KEYS: [number, number, number, number, number] = [1500, 6600, 9900, 12400, 15000]
+const KEYS: [number, number, number, number, number] = [1500, 6600, 9800, 12700, 15000]
 
-// --- the pour: the sheet carried in from beat 3, its rows leaving one after another into the root
-const SHEET = { x: 250, y: 360, w: 360, rows: 16, pitch: 17 }
+// --- the pour: the sheet carried in from beat 3, its rows peeling off one after another into the root
+const SHEET = { x: 250, y: 380, w: 360, rows: 16, pitch: 17 }
 const POUR_AT = 150
 const POUR_N = 15
 const POUR_STEP = 105
 const POUR_FLY = 700
 const SHEET_OUT = 1900
 
-// --- the forest: a field of cells, each model owning a run as long as its share of the trees
-const COLS = 22
-const ROWS = 7
-const DX = 43
-const DY = 56
-const FX = 600 - ((COLS - 1) * DX) / 2
-const FY = 232
-const N = COLS * ROWS
-const JIT = (() => {
-  const r = seeded(4)
-  return Array.from({ length: COLS * ROWS }, () => [(r() - 0.5) * 10, (r() - 0.5) * 10, Math.floor(r() * 3)])
-})()
-const cellXY = (i: number): [number, number] => [FX + (i % COLS) * DX + (i ? JIT[i][0] : 0), FY + Math.floor(i / COLS) * DY + (i ? JIT[i][1] : 0)]
+// --- each new tree corrects the last: a row of marks, the first model's trees, faster and faster
 const SHRINK = 7200
-const FIRST = [7800, 7950, 8150, 8330, 8490, 8630]
-const RUSH = [8750, 9800]
-const cellAt = (i: number) => (i < FIRST.length ? FIRST[i] : RUSH[0] + (RUSH[1] - RUSH[0]) * Math.pow((i - FIRST.length + 1) / (N - FIRST.length), 0.6))
-const MARK_S = 0.064
+const MARK = 2.1
+const ROW = { y: 400, x0: 118, dx: 88 }
+const BAR = { x: 300, y: 560, w: 520, h: 30 }
+const ROW_N = (() => {
+  const last = ((figs as unknown as { models?: { trees: number }[] }).models ?? [])[0]?.trees ?? 0
+  return [...[1, 2, 3, 4, 5, 6, 10, 20, 40, 80, 140].filter((n) => n < last), last]
+})()
+const ROW_AT = [7800, 8050, 8280, 8490, 8680, 8850, 9000, 9130, 9240, 9330, 9400, 9460].slice(0, ROW_N.length)
+const rowXY = (i: number): [number, number] => [ROW.x0 + i * ROW.dx, ROW.y]
 
-// --- the seals: eight demand, eight time-to-fix in the same agent columns, the doubt set apart
+// --- the seals: the row gathers into the first; each other model forms from its own few trees, one at a time
 const GATHER = 10400
-const GATHER_STEP = 80
-const GATHER_FLY = 500
+const FLY = 500
+const SPRIG = GATHER + 400
+const SPRIG_STEP = 80
 type Kind = 'demand' | 'ttf' | 'doubt'
 interface Model { id: string; agent?: AgentId; kind: Kind; trees: number }
 const RAW = ((figs as unknown as { models?: Model[] }).models ?? []) as Model[]
 const AGENTS = [...new Set(RAW.filter((m) => m.kind === 'demand').map((m) => m.agent))]
 const MODELS: Model[] = [...RAW.filter((m) => m.kind === 'demand'), ...RAW.filter((m) => m.kind === 'ttf'), ...RAW.filter((m) => m.kind === 'doubt')]
-const TOTAL = MODELS.reduce((s, m) => s + m.trees, 0)
-const SEAL_S = 1.4
-const ROW_Y = { demand: 215, ttf: 445 }
-const DOUBT: [number, number] = [1045, 335]
+const CUM = MODELS.reduce<number[]>((a, m) => [...a, (a[a.length - 1] ?? 0) + m.trees], [])
+const ROWS_Y = { demand: 210, ttf: 478 }
+const DOUBT: [number, number] = [1075, 344]
 const sealXY = (m: Model): [number, number] =>
-  m.kind === 'doubt' ? DOUBT : [92 + Math.max(0, AGENTS.indexOf(m.agent)) * 104, ROW_Y[m.kind]]
+  m.kind === 'doubt' ? DOUBT : [88 + Math.max(0, AGENTS.indexOf(m.agent)) * 110, ROWS_Y[m.kind]]
+/** When seal j starts forming: the first from the row, the others from their sprigs. */
+const formAt = (j: number) => (j === 0 ? GATHER : SPRIG + (j - 1) * SPRIG_STEP)
+const sealAt = (j: number) => formAt(j) + (j === 0 ? FLY * 0.6 : 330)
+const SPRIG_AT: [number, number][] = [[-30, 44], [0, 54], [30, 44]]
 
-/** Each model's run of cells (at least one), in group order, the runs filling the field exactly. */
-const RUNS = (() => {
-  if (!MODELS.length) return [] as { a: number; b: number; before: number }[]
-  const out: { a: number; b: number; before: number }[] = []
-  let a = 0
-  let before = 0
-  MODELS.forEach((m, j) => {
-    const left = MODELS.length - j - 1
-    const want = Math.round(((before + m.trees) / TOTAL) * N)
-    const b = j === MODELS.length - 1 ? N : Math.max(a + 1, Math.min(N - left, want))
-    out.push({ a, b, before })
-    a = b
-    before += m.trees
-  })
-  return out
-})()
-const modelOf = (i: number) => RUNS.findIndex((r) => i >= r.a && i < r.b)
-
-/** Trees grown once cell i has filled: 1 to 6 for the first six, then each model's true count at the end of its run. */
-function treesAt(i: number): number {
-  const j = modelOf(i)
-  if (j < 0) return 0
-  const r = RUNS[j]
-  const m = MODELS[j]
-  if (j === 0 && i < FIRST.length) return i + 1
-  const from = j === 0 ? FIRST.length : 0
-  const k = i - r.a + 1 - from
-  const n = r.b - r.a - from
-  return r.before + from + Math.round(((m.trees - from) * k) / Math.max(1, n))
+/** The tree count: 1 to 6 with the first trees, then faster to the first model's count; then each model's true count
+ *  as its seal forms, at an even pace, landing on the files' total. */
+function treeCount(t: number): number {
+  if (!ROW_N.length || t < ROW_AT[0]) return ROW_N.length && t >= SHRINK + 600 ? ROW_N[0] : 0
+  if (t < formAt(1) + 120) {
+    let i = 0
+    while (i + 1 < ROW_N.length && t >= ROW_AT[i + 1]) i++
+    const next = ROW_AT[i + 1]
+    if (next === undefined || ROW_N[i + 1] - ROW_N[i] <= 1) return ROW_N[i]
+    return Math.round(lerp(ROW_N[i], ROW_N[i + 1], (t - ROW_AT[i]) / (next - ROW_AT[i])))
+  }
+  let n = CUM[0] ?? 0
+  for (let j = 1; j < MODELS.length; j++) {
+    const at = formAt(j) + 120
+    if (t < at) break
+    n = Math.round(lerp(CUM[j - 1], CUM[j], Math.min(1, (t - at) / 260)))
+  }
+  return n
 }
 
-/** "Still wrong": shorter with each new tree of the first model, by less each time. No number: a picture of the error. */
-function wrong(t: number): number {
-  const n = RUNS.length ? RUNS[0].b : FIRST.length
-  let e = 1
-  for (let k = 1; k < n; k++) e -= (Math.pow(0.7, k - 1) - Math.pow(0.7, k)) * 0.9 * ph(t, cellAt(k), 240)
-  return e
-}
+/** "Still wrong": the first model's real error after its n-th tree (loop.figs.json `tree.still_wrong`; 1 = the first
+ *  tree's), so the bar shortens with each new tree. No number is drawn on it. */
+const SW = ((figs as unknown as { tree?: { still_wrong?: number[] } }).tree?.still_wrong ?? []) as number[]
+const wrong = (n: number) => (SW.length ? SW[Math.max(0, Math.min(SW.length, n) - 1)] : 1)
 
-const digits = (s: string) => Number(s.replace(/[^0-9]/g, '')) || 0
 const count = (n: number, final: string, done: boolean) => (done ? final : n.toLocaleString('en-IN'))
 
 /** A row of the history: the five buckets' cells and the last column, as one strip of segments. */
@@ -127,7 +110,7 @@ function Sheet({ t }: { t: number }) {
       <rect x={SHEET.x - SHEET.w / 2 - 14} y={SHEET.y - 34} width={SHEET.w + 28} height={SHEET.rows * SHEET.pitch + 46} rx={14} fill={C.surface} />
       <Row x={SHEET.x} y={SHEET.y - 16} w={SHEET.w} h={12} fill={C.map.major} />
       {Array.from({ length: SHEET.rows }, (_, i) => (
-        <Row key={i} x={SHEET.x} y={SHEET.y + 4 + i * SHEET.pitch} w={SHEET.w} h={10} o={0.55 + 0.45 * ((i * 7) % 5) / 4} />
+        <Row key={i} x={SHEET.x} y={SHEET.y + 4 + i * SHEET.pitch} w={SHEET.w} h={10} o={0.55 + (0.45 * ((i * 7) % 5)) / 4} />
       ))}
     </g>
   )
@@ -141,9 +124,15 @@ function Pour({ t }: { t: number }) {
   for (let i = 0; i < POUR_N; i++) {
     const s = POUR_AT + i * POUR_STEP
     if (t < s || t > s + POUR_FLY) continue
+    // an even arc (smooth, not the ease), so the rows read as a stream rather than a pile at the plate
     const p = smooth(t, s, POUR_FLY)
-    const [x, y] = arc(t, s, POUR_FLY, [SHEET.x, SHEET.y + 4], [root.x + (i % 3 - 1) * 60, root.y - root.h / 2 + 4], 120)
-    out.push(<Row key={i} x={x} y={y} w={lerp(SHEET.w, 70, p)} h={lerp(10, 7, p)} o={1 - ph(t, s + POUR_FLY - 150, 150)} />)
+    const [x0, y0, x1, y1] = [SHEET.x, SHEET.y + 4, root.x + ((i % 3) - 1) * 50, root.y - root.h / 2 + 6]
+    const cx = (x0 + x1) / 2
+    const cy = Math.min(y0, y1) - 50
+    const u = 1 - p
+    const x = u * u * x0 + 2 * u * p * cx + p * p * x1
+    const y = u * u * y0 + 2 * u * p * cy + p * p * y1
+    out.push(<Row key={i} x={x} y={y} w={lerp(SHEET.w * 0.8, 60, p)} h={lerp(10, 6, p)} o={1 - ph(t, s + POUR_FLY - 220, 220)} />)
   }
   return <g>{out}</g>
 }
@@ -154,51 +143,55 @@ function Trees(a: SceneArgs): ReactElement {
   const glow = `${uid}-glow`
   const root = TREE.root
 
-  // the first tree, then its shrink into the field's first cell
+  // the first tree, then its shrink into the row's first mark
   const sh = smooth(t, SHRINK + 250, 550)
-  const [c0x, c0y] = cellXY(0)
-  const s = lerp(1, MARK_S, sh)
-  const tx = lerp(TREE.cx, c0x, sh)
-  const ty = lerp(TREE.cy, c0y, sh)
+  const [r0x, r0y] = rowXY(0)
+  const treeH = TREE.base + TREE.bar - 60
+  const s = lerp(1, (MARK * 46) / treeH, sh)
   const treeO = 1 - ph(t, SHRINK + 700, 150)
   const words = 1 - ph(t, SHRINK, 250)
 
-  // the field, and its gather into the seals
-  const filled = (() => {
-    let k = -1
-    for (let i = 0; i < N; i++) if (t >= cellAt(i)) k = i
-    return k
-  })()
-  const cells: ReactElement[] = []
-  for (let i = 1; i < N && RUNS.length; i++) {
-    const g = ph(t, cellAt(i), 260)
-    if (g <= 0) continue
-    const j = modelOf(i)
-    const gs = GATHER + j * GATHER_STEP + Math.min(150, (i - RUNS[j].a) * 10)
-    const fly = smooth(t, gs, GATHER_FLY)
-    if (fly >= 1) continue
-    const [x, y] = fly > 0 ? arc(t, gs, GATHER_FLY, cellXY(i), sealXY(MODELS[j]), 40) : cellXY(i)
-    const sc = lerp(0.55, 1, g) * lerp(1, 0.4, fly)
-    cells.push(<use key={i} href={`#${mk}${JIT[i][2]}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc.toFixed(3)})`} opacity={g * (1 - ph(t, gs + GATHER_FLY * 0.6, GATHER_FLY * 0.4))} />)
-  }
-  // the first cell: the shrunk tree's own mark, gathered with the first model
-  const g0 = GATHER + Math.min(0, 0)
-  const fly0 = smooth(t, g0, GATHER_FLY)
-  const mark0 = ph(t, SHRINK + 600, 200) * (1 - ph(t, g0 + GATHER_FLY * 0.6, GATHER_FLY * 0.4))
-  const [m0x, m0y] = fly0 > 0 && MODELS.length ? arc(t, g0, GATHER_FLY, cellXY(0), sealXY(MODELS[0]), 40) : cellXY(0)
+  // the row: each new tree corrects the last, faster and faster; then it gathers into the first seal
+  const marks: ReactElement[] = []
+  ROW_N.forEach((_, i) => {
+    const g = i === 0 ? ph(t, SHRINK + 600, 200) : ph(t, ROW_AT[i], 260)
+    if (g <= 0) return
+    const go = GATHER + i * 25
+    const fly = smooth(t, go, FLY)
+    if (fly >= 1) return
+    const [x, y] = fly > 0 && MODELS.length ? arc(t, go, FLY, rowXY(i), sealXY(MODELS[0]), 50) : rowXY(i)
+    const sc = MARK * (i === 0 ? 1 : lerp(0.5, 1, g)) * lerp(1, 0.25, fly)
+    marks.push(<use key={i} href={`#${mk}${i % 3}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc.toFixed(3)})`} opacity={g * (1 - ph(t, go + FLY * 0.6, FLY * 0.4))} />)
+  })
+  // each other model's own few trees, sprouting at its seal and folding into it
+  const sprigs: ReactElement[] = []
+  MODELS.forEach((m, j) => {
+    if (j === 0) return
+    const at = formAt(j)
+    const [sx, sy] = sealXY(m)
+    SPRIG_AT.forEach(([dx, dy], k) => {
+      const g = ph(t, at + k * 30, 180)
+      const fold = smooth(t, at + 190, 220)
+      if (g <= 0 || fold >= 1) return
+      const x = lerp(sx + dx, sx, fold)
+      const y = lerp(sy + dy, sy, fold)
+      sprigs.push(<use key={`${j}-${k}`} href={`#${mk}${(j + k) % 3}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1.1 * lerp(0.6, 1, g) * lerp(1, 0.4, fold)).toFixed(3)})`} opacity={g * (1 - fold)} />)
+    })
+  })
 
-  const landed = MODELS.filter((_, j) => t >= GATHER + j * GATHER_STEP + GATHER_FLY).length
-  const allIn = MODELS.length > 0 && landed === MODELS.length
-  const treesNow = filled >= 0 ? treesAt(filled) : 0
+  const n = treeCount(t)
+  const landed = MODELS.filter((_, j) => t >= sealAt(j) + 200).length
   const treesFig = fig('TREES_TOTAL')
   const modelsFig = fig('MODELS_N')
-  const treesDone = filled === N - 1 && treesNow === digits(treesFig)
-
-  const field = shown(t, SHRINK + 500, 400, GATHER, 400)
-  const counts = shown(t, SHRINK + 600, 400, 13000, 500)
-  const poster = (k: number) => ph(t, 13000 + k * 150, 500)
-  const label = (j0: number) => ph(t, GATHER + j0 * GATHER_STEP + 450, 400)
-  const firstOf = (k: Kind) => MODELS.findIndex((m) => m.kind === k)
+  const allIn = MODELS.length > 0 && landed === MODELS.length
+  const row = shown(t, SHRINK + 500, 400, GATHER, 400)
+  const counts = shown(t, SHRINK + 600, 400, 13300, 500)
+  const poster = (k: number) => ph(t, 13300 + k * 150, 500)
+  const heading = (k: Kind) => {
+    const j = MODELS.findIndex((m) => m.kind === k)
+    return j < 0 ? 0 : ph(t, sealAt(j) + 150, 400)
+  }
+  const H = { fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 36, fill: C.fg } as const
 
   return (
     <g transform={cam(t, v, DURATION, 600, 0.03)}>
@@ -212,61 +205,59 @@ function Trees(a: SceneArgs): ReactElement {
 
       {/* 1. the pour */}
       <Sheet t={t} />
-      {root && <ellipse cx={root.x} cy={root.y} rx={340} ry={150} fill={`url(#${glow})`} opacity={shown(t, 400, 600, 2400, 900)} />}
+      {root && <ellipse cx={root.x} cy={root.y} rx={360} ry={130} fill={`url(#${glow})`} opacity={shown(t, 300, 600, 2400, 900)} />}
       <Pour t={t} />
 
-      {/* 2. the first tree, then 3. its shrink to a mark */}
+      {/* 2. the first tree, then 3. its shrink to the row's first mark */}
       {treeO > 0 && (
-        <g opacity={treeO} transform={sh > 0 ? `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-TREE.cx} ${-TREE.cy})` : undefined}>
-          <Tree t={t} words={words} />
+        <g opacity={treeO} transform={sh > 0 ? `translate(${lerp(TREE.cx, r0x, sh).toFixed(1)} ${lerp(TREE.cy, r0y, sh).toFixed(1)}) scale(${s.toFixed(4)}) translate(${-TREE.cx} ${-TREE.cy})` : undefined}>
+          <Tree t={t} words={words} glow={glow} />
         </g>
       )}
 
-      {/* 3. the field: more trees, faster and faster */}
-      {mark0 > 0 && <use href={`#${mk}0`} transform={`translate(${m0x.toFixed(1)} ${m0y.toFixed(1)}) scale(${lerp(1, 0.4, fly0).toFixed(3)})`} opacity={mark0} />}
-      {cells}
-      <Big x={600} y={150} text={say('corrects')} v={v} o={field} k={1.15} />
-      <g opacity={field}>
-        <text x={330} y={694} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={34} fill={C.fg}>{say('wrong')}</text>
-        <rect x={352} y={672} width={560} height={26} rx={8} fill={C.map.building} />
-        <rect x={352} y={672} width={560 * wrong(t)} height={26} rx={8} fill={C.muted} />
+      {/* 3. each new tree corrects the last */}
+      <Big x={600} y={262} text={say('corrects')} v={v} o={row} k={1.2} />
+      {marks}
+      <g opacity={row}>
+        <text x={BAR.x - 22} y={BAR.y + BAR.h / 2 + 12} textAnchor="end" {...H}>{say('wrong')}</text>
+        <rect x={BAR.x} y={BAR.y} width={BAR.w} height={BAR.h} rx={9} fill={C.map.building} />
+        <rect x={BAR.x} y={BAR.y} width={BAR.w * wrong(n)} height={BAR.h} rx={9} fill={C.muted} />
       </g>
 
       {/* the counts: trees, then models; they settle on the files' figures */}
       <g opacity={counts}>
         {treesFig && (
           <g>
-            <use href={`#${mk}0`} transform="translate(1000 682) scale(1.15)" />
-            <text x={1040} y={696} fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={40} fill={C.fg} style={{ fontVariantNumeric: 'tabular-nums' }}>{count(treesNow, treesFig, treesDone)}</text>
+            <use href={`#${mk}0`} transform={`translate(${BAR.x + BAR.w + 70} ${BAR.y + 12}) scale(1.3)`} />
+            <text x={BAR.x + BAR.w + 108} y={BAR.y + BAR.h / 2 + 15} {...H} fontSize={44} style={{ fontVariantNumeric: 'tabular-nums' }}>{count(n, treesFig, allIn)}</text>
           </g>
         )}
         {modelsFig && landed > 0 && (
-          <g opacity={ph(t, GATHER + GATHER_FLY, 300)}>
-            <Seal x={790} y={682} s={0.55} kind="demand" k={1} />
-            <text x={826} y={696} fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={40} fill={C.fg} style={{ fontVariantNumeric: 'tabular-nums' }}>{count(landed, modelsFig, allIn)}</text>
+          <g opacity={ph(t, sealAt(0) + 200, 300)}>
+            <Seal x={BAR.x + 250} y={BAR.y + 14} s={0.45} kind="demand" k={1} />
+            <text x={BAR.x + 284} y={BAR.y + BAR.h / 2 + 15} {...H} fontSize={44} style={{ fontVariantNumeric: 'tabular-nums' }}>{count(landed, modelsFig, allIn)}</text>
           </g>
         )}
       </g>
 
-      {/* 4. the seals, one model at a time, in their three groups */}
+      {/* 4. the seals, one model at a time, in three groups under their questions */}
+      {sprigs}
       {MODELS.map((m, j) => {
-        const k = ph(t, GATHER + j * GATHER_STEP + GATHER_FLY * 0.7, 350)
+        const k = ph(t, sealAt(j), 380)
         if (k <= 0) return null
         const [x, y] = sealXY(m)
-        return <Seal key={m.id} x={x} y={y} s={SEAL_S} kind={m.kind} agent={m.agent} k={k} />
+        return <Seal key={m.id} x={x} y={y} s={1} kind={m.kind} agent={m.agent} k={k} />
       })}
-      {firstOf('demand') >= 0 && <text x={44} y={ROW_Y.demand - 76} fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={34} fill={C.fg} opacity={label(firstOf('demand'))}>{say('demand')}</text>}
-      {firstOf('ttf') >= 0 && <text x={44} y={ROW_Y.ttf - 76} fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={34} fill={C.fg} opacity={label(firstOf('ttf'))}>{say('ttf')}</text>}
-      {firstOf('doubt') >= 0 && (
-        <text textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={34} fill={C.fg} opacity={label(firstOf('doubt'))}>
-          {twoLines(say('doubt'), true).map((l, i, all) => <tspan key={i} x={DOUBT[0]} y={DOUBT[1] - 70 - (all.length - 1 - i) * 40}>{l}</tspan>)}
-        </text>
-      )}
+      <text x={40} y={ROWS_Y.demand - 74} {...H} opacity={heading('demand')}>{say('demand')}</text>
+      <text x={40} y={ROWS_Y.ttf - 74} {...H} opacity={heading('ttf')}>{say('ttf')}</text>
+      <text textAnchor="middle" {...H} fontSize={34} opacity={heading('doubt')}>
+        {twoLines(say('doubt'), true).map((l, i, all) => <tspan key={i} x={DOUBT[0]} y={DOUBT[1] - 74 - (all.length - 1 - i) * 40}>{l}</tspan>)}
+      </text>
 
       {/* 5. the poster's words */}
-      <Big x={600} y={640} text={say('total')} v={v} o={poster(0)} k={1.4} />
-      <text x={600} y={694} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={30} fill={C.muted} opacity={poster(1)}>{say('lgbm')}</text>
-      <Big x={600} y={810} text={say('once')} v={v} o={poster(2)} k={1.05} />
+      <Big x={600} y={662} text={say('total')} v={v} o={poster(0)} k={1.5} />
+      <text x={600} y={716} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={32} fill={C.muted} opacity={poster(1)}>{say('lgbm')}</text>
+      <Big x={600} y={822} text={say('once')} v={v} o={poster(2)} k={1.1} />
     </g>
   )
 }
@@ -275,8 +266,8 @@ const mod: SceneModule = {
   duration: DURATION,
   Scene: Trees,
   keys: KEYS,
-  figureAt: 12400,
+  figureAt: 12700,
   handIn: { x: SHEET.x, y: SHEET.y + (SHEET.rows * SHEET.pitch) / 2, s: 1 },
-  handOut: { x: 560, y: 335, s: 1 },
+  handOut: { x: 560, y: 344, s: 1 },
 }
 export default mod
