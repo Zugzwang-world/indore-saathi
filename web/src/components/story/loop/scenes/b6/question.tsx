@@ -9,8 +9,8 @@ import { C, GROUND, SAFE_W } from '../../engine/kit'
 import type { View } from '../../engine/kit'
 import type { Summit } from '../../data'
 import { BCC_ANCHORS, BccSet } from '../../sets'
-import { CREW_COLOR, Chief, Crew, LightOf, Person, type Light } from './cast'
-import { Crowd, ThoughtDots, chiefHeadAt, chiefLook, crowdPhones, type CrowdProps } from '../../cast'
+import { Bin, Chief, Crew, LightOf, Person, type Light } from './cast'
+import { Crowd, Pin, StreetLamp, ThoughtDots, chiefHeadAt, chiefLook, crowdPhones, type CrowdProps } from '../../cast'
 import { Glow, Lights, anticipate } from '../../kit'
 import { ARCH as ART_ARCH, BRASS, LAMP, mixLab } from '../../art'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, rush, shown, sway } from './ease'
@@ -87,6 +87,8 @@ export function Day90People({ t, life, fig, summit, o = 1 }: { t: number; life: 
       <Lights blur={7} strength={0.9} mode="add">
         {rows.flatMap(({ r, dy, props }) => crowdPhones(props).map((p, i) => <circle key={`${r}-${i}`} cx={p.x} cy={p.y + dy} r={5} fill={LAMP.amber} />))}
       </Lights>
+      {/* And each report is a pin over its sender: nineteen pins on Day 90's evening. */}
+      {rows.flatMap(({ r, dy, props }) => crowdPhones(props).map((p, i) => <Pin key={`p${r}-${i}`} x={p.x} y={p.y + dy - 46 - r * 4} s={0.3} />))}
       {Array.from({ length: c90 }, (_, j) => {
         const start = Q.crews90 + rush(j, c90, 420, 3)
         const p = ph(t, start, 560, ARRIVE)
@@ -135,16 +137,20 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
       </defs>
       <g transform={awayT} opacity={goneO}>
         <Arch side={0} t={t} uid={uid} view={view} dim={dim1}>
-          {/* The guess: a faint crowd in the wrong place, away from Gate 2 (Day 1 has seen one event night). */}
-          <g opacity={0.3 * shown(t, Q.guesses - 200, 500)}>
-            <Crowd x={FOCUS.x - 330} y={GROUND - 46} s={WS * sAt(GROUND - 46)} count={1} seed={11} rows={1} w={60 / (WS * sAt(GROUND - 46))} facing={1} light={NIGHT_LIGHT} />
-          </g>
           {Array.from({ length: n1 }, (_, j) => {
             const p = ph(t, Q.day1, 600, ARRIVE)
             const up = ph(t, Q.day1 + 600, 300, SMALL)
             const y = GROUND + 4
-            return <Person key={j} who={4} x={mix(FOCUS.x - 420, FOCUS.x - 70, p)} y={y} s={WS * sAt(y)} walk={p > 0 && p < 1 ? (t - Q.day1) / 130 : undefined}
-              pose={{ phone: up, glow: up, breath: breathOf(j, life) }} o={shown(t, Q.day1, 200)} />
+            const x = mix(FOCUS.x - 420, FOCUS.x - 70, p)
+            // Day 1's one report: one pin over its one sender, as the phone lights.
+            const pin = ph(t, Q.day1 + 800, 260, ARRIVE)
+            return (
+              <g key={j}>
+                <Person who={4} x={x} y={y} s={WS * sAt(y)} walk={p > 0 && p < 1 ? (t - Q.day1) / 130 : undefined}
+                  pose={{ phone: up, glow: up, breath: breathOf(j, life) }} o={shown(t, Q.day1, 200)} />
+                {pin > 0 && <Pin x={x} y={y - 150} s={0.42 * pin} squash={0.5 * Math.sin(Math.PI * ph(t, Q.day1 + 1060, 240))} />}
+              </g>
+            )
           })}
           {Array.from({ length: c1 }, (_, j) => {
             const p = ph(t, Q.day1 + 450, 550, ARRIVE)
@@ -153,7 +159,6 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
               pose={{ breath: breathOf(j + 7, life) }} o={shown(t, Q.day1 + 450, 200)} />
           })}
         </Arch>
-        <Label x={ARCH_X[0]} y={ARCH.crown + 150} size={44} o={shown(t, Q.guesses, 260) * 0.92}>{say('guesses')}</Label>
         <Heading side={0} t={t} title={say('day1')} seen={fig('PLAN_DAY1_NIGHTS')} count={SEEN1.length ? 1 : 0} />
       </g>
       {!step3 && (
@@ -161,6 +166,7 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
           <Day90People t={t} life={life} fig={fig} summit={summit} />
         </Arch>
       )}
+      {!step3 && <Knows t={t} say={say} />}
       <g opacity={goneO}>
         <Heading side={1} t={t} title={say('day90')} seen={fig('PLAN_DAY90_NIGHTS')} count={SEEN90.length} />
         <Answer side={0} t={t} say={say} />
@@ -242,36 +248,60 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
  * `day1_answer`. Day 90: `day90_answer`, then the one thing Day 1 could not know (a light out on the parking road, with
  * its times-as-much), and garbage small. Women's safety (1.4) gets no figure (C30: under 1.5 times), so it is not drawn.
  */
-const PAIRS = [{ name: 'light_name', x: 'light_x', size: 30 }, { name: 'bins_name', x: 'bins_x', size: 24 }] as const
 function Answer({ side, t, say }: { side: 0 | 1; t: number; say: (k: string) => string }): ReactElement | null {
-  const at = Q.lookR + 120 * SEEN90.length + 700 + side * 350
-  const o = shown(t, at, 360)
+  // Day 1 answers as soon as its one crew is in (a plain fade: it has little to say); Day 90 last, rising out of its
+  // cloud once the thirteen have landed.
+  const at = side ? Q.lookR + 120 * SEEN90.length + 900 : Q.day1 + 1200
+  const o = shown(t, at, side ? 360 : 500)
   if (o <= 0.01) return null
   const x = ARCH_X[side]
-  const rise = 10 * (1 - ph(t, at, 420, ARRIVE))
+  const rise = side ? 18 * (1 - ph(t, at, 520, ARRIVE)) : 0
   return (
-    <g opacity={o} transform={`translate(0 ${rise.toFixed(1)})`}>
-      <Label x={x} y={ARCH.foot + 48} size={34} dim={side === 0} tone={side ? 'amber' : undefined}>{say(side ? 'day90_answer' : 'day1_answer')}</Label>
-      {side === 1 && PAIRS.map((p, j) => (
-        <g key={p.name} opacity={shown(t, at + 350 + j * 300, 300)}>
-          <Label x={x + (j ? 190 : -90)} y={ARCH.foot + 92} size={p.size} tone={j ? undefined : 'amber'} dim={j > 0}>{`${say(p.name)} ${say(p.x)}`}</Label>
-        </g>
-      ))}
+    <g opacity={o} transform={`translate(0 ${-rise.toFixed(1)})`}>
+      <Label x={x - (side ? 24 : 0)} y={ARCH.foot + 80} size={36} dim={side === 0} tone={side ? 'amber' : undefined}>{say(side ? 'day90_answer' : 'day1_answer')}</Label>
+    </g>
+  )
+}
+
+/**
+ * What only Day 90 knows, as things in its cloud: the light out on the parking road (a lamp, its women's-safety pins
+ * round it) and the bins, each tagged with its times-as-much, small. Women's safety (1.4) gets pins but no figure (C30).
+ */
+const KNOWS = { lamp: { x: ARCH_X[1] - 196, y: ARCH.foot - 64 }, bin: { x: ARCH_X[1] + 206, y: ARCH.foot - 40 } }
+const SAFETY_PIN = '#B79CF0'
+function Knows({ t, say }: { t: number; say: (k: string) => string }): ReactElement | null {
+  const at = Q.day90 + 900
+  const a = ph(t, at, 420, ARRIVE), b = ph(t, at + 500, 420, ARRIVE)
+  if (a <= 0) return null
+  const tag = (k: number) => shown(t, Q.lookR + 120 * SEEN90.length + 400 + k * 250, 320)
+  return (
+    <g>
+      <g opacity={a}>
+        <StreetLamp x={KNOWS.lamp.x} y={KNOWS.lamp.y} s={0.42} on={0} pool={false} face={false} />
+        {[[-40, -10, 0], [34, -4, 1], [-8, 14, 2]].map(([dx, dy, k]) => (
+          <Pin key={k} x={KNOWS.lamp.x + dx} y={KNOWS.lamp.y + dy} s={0.3 * ph(t, at + 250 + k * 140, 240, ARRIVE)} color={SAFETY_PIN} />
+        ))}
+        <Label x={KNOWS.lamp.x + 92} y={KNOWS.lamp.y - 128} size={26} tone="amber" o={tag(0)}>{say('light_x')}</Label>
+      </g>
+      <g opacity={b}>
+        <Bin x={KNOWS.bin.x} y={KNOWS.bin.y} s={0.62} full={1} />
+        <Label x={KNOWS.bin.x - 8} y={KNOWS.bin.y - 96} size={26} tone="amber" o={tag(1)}>{say('bins_x')}</Label>
+      </g>
     </g>
   )
 }
 
 /** A crown's tile size: the nights as separate tiles, the large events larger (NightWindow is TILE.w wide at s 1). */
-const CROWN_S = 2.4 // NightTile about 1.18: as tall as the "Day 90" label, the same window as 6.1's
+const CROWN_S = 2.55 // the nights larger than in the ring: each a picture of its evening
 const tileW = (size: number) => TILE.w * CROWN_S * (size === 3 ? 1.3 : size === 2 ? 1.15 : 1)
-const CROWN_GAP = 8
+const CROWN_GAP = 8; const LANTERN = { x: SAFE_W / 2 - 28, y: GROUND - 165 } // the chief's lantern, stepped down
 
 /** Where night j of a crown's row lands: a row of separate tiles centred over its arch, each its own width apart. */
 export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: number } {
   const row = side === 1 ? SEEN90 : SEEN90.slice(-1)
   const sizes = row.length === n ? row.map((r) => r.size) : Array.from({ length: n }, () => 1)
   const total = sizes.reduce((a, s) => a + tileW(s), 0) + CROWN_GAP * (n - 1)
-  let x = ARCH_X[side] - total / 2
+  let x = ARCH_X[side] - total / 2 - (side ? 44 : 0) // Day 90's row a little left, its count clear of the edge
   for (let k = 0; k < j; k++) x += tileW(sizes[k]) + CROWN_GAP
   // Feet on one line: a larger tile stands taller, not lower.
   const h = (tileW(sizes[j] ?? 1) / TILE.w) * TILE.h * 0.5
@@ -290,16 +320,16 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
       const q = orbitAt(n.i)
       const x = q.x, y = q.y
       return n.tonight
-        ? <NightWindow key={n.i} x={x} y={y} s={q.s} tonight scene={1} o={1 - ph(t, Q.arches + 120, 300)} sky={sky} />
-        : <NightWindow key={n.i} i={n.i} x={x} y={y} s={q.s} lit={REST.lit} ev={n.size > 0 ? 0.25 : 0} size={n.size} o={mix(REST.o, 0.25, go) * (1 - ph(t, Q.lookR + 120 * SEEN90.length + 520, 500))} halo={0.4} sky={sky} />
+        ? <NightWindow key={n.i} x={x} y={y} s={q.s} tonight scene={1} o={1 - go} sky={sky} />
+        : <NightWindow key={n.i} i={n.i} x={x} y={y} s={q.s} lit={REST.lit} ev={n.size > 0 ? 0.25 : 0} size={n.size} o={mix(REST.o, 0, go)} halo={0.4} sky={sky} />
     })
     : null
   const fly = (i: number, side: 0 | 1, j: number, count: number, start: number, key: string) => {
     const n = NIGHTS[i]
     const p = ph(t, start, 520, ARRIVE)
-    const a = orbitAt(i)
+    const a = { ...LANTERN, s: 0.8 } // out of the chief's lantern: the memory he carries
     const b = crownAt(side, j, count)
-    const at = arcAt([a.x, a.y], [b.x, b.y], p, 0.22)
+    const at = arcAt([a.x, a.y], [b.x, b.y], p, 0.3 + 0.04 * ((j * 5) % 3))
     const [sx, sy] = landing(t, start + 520)
     return (
       <g key={key} transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`}>
