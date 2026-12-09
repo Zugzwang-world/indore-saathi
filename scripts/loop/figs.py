@@ -235,13 +235,20 @@ def question(feat: str, t: float) -> tuple[str, dict]:
              "event": "An event at or next to it?"}
     if feat in flags:
         return flags[feat], extra
+    # The report counts (model/features.py): c1, c7, c14 and c28 count this place in this time-of-day slot over 1, 7, 14
+    # and 28 days; c7_place counts this place at every hour over 7 days; neigh_c7 its neighbours at every hour. The
+    # question is a short lead and the part that tells the counts apart (`diff`), so the scene can set that part large.
+    slot = {"c1": "yesterday", "c7": "last 7 days", "c14": "last 14 days", "c28": "last 28 days"}
+    if feat in slot:
+        lead = "Any reports here" if zero else f"More than {n} reports here"
+        diff = f"at this time of day, {slot[feat]}?"
+        return f"{lead} {diff}", {"q_lead": lead, "q_diff": diff}
+    if feat in ("c7_place", "neigh_c7"):
+        where = "here" if feat == "c7_place" else "nearby"
+        lead = f"Any reports {where}" if zero else f"More than {n} reports {where}"
+        diff = "at any hour, last 7 days?"
+        return f"{lead} {diff}", {"q_lead": lead, "q_diff": diff}
     counts = {
-        "c1": ("Any reports here last night?", "reports here last night?"),
-        "c7": ("Any reports here in the last 7 days?", "reports here in the last 7 days?"),
-        "c14": ("Any reports here in the last 14 days?", "reports here in the last 14 days?"),
-        "c28": ("Any reports here in the last 28 days?", "reports here in the last 28 days?"),
-        "c7_place": ("Any reports here this week, at any hour?", "reports here at any hour this week?"),
-        "neigh_c7": ("Any reports nearby this week?", "reports nearby this week?"),
         "rain_7d": ("Any rain this week?", "rain days this week?"),
         "backlog": ("Any open issues here?", "open issues here?"),
         "lights_out": ("Any streetlights out nearby?", "streetlights out nearby?"),
@@ -278,6 +285,8 @@ def tree_nodes(model: dict, names: dict[str, str]) -> list[dict]:
         node = {"id": i, "level": level[i], "yes": r[i], "no": l[i], "signal": key, "name": names[key], "at": th[i]}
         if level[i] <= 3:
             node["q"] = q
+        else:  # the words are for levels 1 to 3 only
+            extra = {k: x for k, x in extra.items() if k not in ("q_lead", "q_diff")}
         node.update(extra)
         nodes.append(node)
     return nodes
