@@ -6,7 +6,7 @@ import { AUTO_SEAT, Auto, Bin, Car, Citizen, type Pose } from '../../cast'
 import { Layer, sway } from '../../kit'
 import { BccSet } from '../../sets'
 import type { View } from '../../engine/kit'
-import { DEPTH, SPOT, sAt } from './staging'
+import { CHEAT, DEPTH, SPOT, sAt } from './staging'
 
 export interface Who { pose: Pose; dx?: number }
 
@@ -31,7 +31,7 @@ export interface BccState {
   uid?: string
 }
 
-const CAR_COLOR = ['#C8D2E0', '#D35F5F', '#5E7FA8']
+const CAR_COLOR = ['#D35F5F', '#5E7FA8']
 
 export function Bcc(s: BccState) {
   const n = Math.max(0, Math.min(1, s.night))
@@ -58,7 +58,7 @@ export function Bcc(s: BccState) {
         <Bin {...at(SPOT.bins, 12)} full={s.heap} />
         <Bin {...at(SPOT.bins, 34)} full={s.heap * 0.8} />
         {s.man && <Citizen who="foodcourt" {...at(SPOT.man, s.man.dx)} pose={posed(s.man, 11)} />}
-        {s.woman && <Citizen who="road" {...at(SPOT.woman, s.woman.dx)} pose={posed(s.woman, 23)} />}
+        {s.woman && <Citizen who="road" {...at(SPOT.woman, s.woman.dx)} s={sAt(SPOT.woman) * CHEAT} pose={posed(s.woman, 23)} />}
         {s.add}
       </Layer>
     </g>

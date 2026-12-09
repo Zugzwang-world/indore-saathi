@@ -15,18 +15,35 @@ export const DEPTH = { near: 0.5, hall: 0.68, sky: 1 }
 /** A person or thing's CAST scale at an anchor (CAST's s 1 is an adult 220 units; an anchor's s 1 is 90 units, the wide). */
 export const sAt = (a: { s: number }) => SHOT.wide * a.s
 
-/** People and places on the near ground (feet or wheels on y). */
+/** The stage cheat: the woman is drawn 1.4 times true size, so she is the warm focal point at the near road in the wide
+ * hold (about 170 units there) and a true close shot in hers. The patrol beside her in beat 5 is cheated the same. */
+export const CHEAT = 1.4
+
+/** People and places on the near ground (feet or wheels on y). Gate 2's queue: the auto and two cars (the third car,
+ * queue2, would stand in the woman's close shot, so it is left out). */
 export const SPOT = {
   woman: A.woman, womanFrom: A.womanFrom, womanTo: A.womanTo, lamp: A.deadLamp, lampHead: A.deadLampHead,
-  auto: A.auto, queue: [A.queue2, A.queue0, A.queue3], gate: A.gate2, police: A.police,
+  auto: A.auto, queue: [A.queue0, A.queue3], gate: A.gate2, police: A.police,
   man: A.bins, manBack: A.binsMan, bins: A.bins, ladder: A.ladder, hall: A.hall, chief: A.chief,
 }
 
-/** The three cards' places above their places (SETS's card anchors), and where their threads end, all on the near ground. */
-export const CARD: Record<SummitReportId, { x: number; y: number; to: [number, number]; depth: number }> = {
-  garbage: { x: A.cardFood.x, y: A.cardFood.y, to: [A.bins.x, A.bins.y - 46], depth: DEPTH.near },
-  traffic: { x: A.cardGate.x, y: A.cardGate.y, to: [A.auto.x, A.auto.y - 60], depth: DEPTH.near },
-  dark: { x: A.cardRoad.x, y: A.cardRoad.y, to: [A.woman.x, A.woman.y - 96], depth: DEPTH.near },
+/** Beat 1's four framings (beat 5 comes back through the last two): the food court, Gate 2, close on the woman, the hold. */
+export const FRAME = {
+  food: { x: 1170, y: 640, zoom: 2.2 },
+  gate: { x: 840, y: 660, zoom: 2.2 },
+  close: { x: 420, y: 690, zoom: 3.4 },
+  hold: { x: 790, y: 590, zoom: 1.35 },
+}
+const toWorld = (f: { x: number; y: number; zoom: number }, sx: number, sy: number) => ({ x: f.x + (sx - W / 2) / f.zoom, y: f.y + (sy - H / 2) / f.zoom })
+
+/** Each report's phone (where its light leaves, near ground), where its card opens in its own shot (`near`, readable beside
+ * the one who wrote it) and where it hangs in the hold (`x`, `y`), with its size on the frame there (`s`). In the hold the
+ * three are not a row: the dark road's is nearest and largest and lowest, the bins' farthest, smallest and highest, each
+ * tied to its own place by its thread of light. */
+export const CARD: Record<SummitReportId, { x: number; y: number; s: number; near: { x: number; y: number; s: number }; phone: [number, number]; depth: number }> = {
+  garbage: { ...toWorld(FRAME.hold, 1318, 214), s: 0.82, near: { ...toWorld(FRAME.food, 1170, 250), s: 0.9 }, phone: [A.binsMan.x + 9, A.binsMan.y - 62], depth: DEPTH.near },
+  traffic: { ...toWorld(FRAME.hold, 836, 282), s: 0.95, near: { ...toWorld(FRAME.gate, 1120, 240), s: 0.9 }, phone: [A.auto.x - 30, A.auto.y - 70], depth: DEPTH.near },
+  dark: { ...toWorld(FRAME.hold, 340, 350), s: 1.15, near: { ...toWorld(FRAME.close, 1110, 270), s: 1.15 }, phone: [A.woman.x + 12 * CHEAT, A.woman.y - 72 * CHEAT], depth: DEPTH.near },
 }
 
 /** The shot that puts (x, y) of the layer at `depth` in the middle of the frame, that layer seen at `zoom` (KIT's layers
