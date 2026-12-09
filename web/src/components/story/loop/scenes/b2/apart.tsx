@@ -8,7 +8,7 @@ import type { ReactNode } from 'react'
 import type { Summit } from '../../data'
 import { phase } from '../../kit'
 import { landOf } from './beads'
-import { AMBER3, CARD, HOVER, PASSES, TARGET, WINDOW, STEP1_END, arcPt, fall, flyEnd, mouth } from './model'
+import { AMBER3, CARD, HOVER, PASSES, TARGET, WINDOW, STEP1_END, arcPt, fall, flyEnd, jarX, mouth } from './model'
 import { GLASS, PAPER } from '../../art'
 import { Callout, Label, MUTED, RED } from './props'
 
@@ -46,6 +46,7 @@ const KEEP = 'backlog'
 const CITY_CAP = { x: WINDOW.x - 80, y: 178 }
 /** The two headings, one size (list 9). */
 const HEAD = 40
+const HEAD_Y = CARD.y + 164
 
 /** The city adds what it knows, as an act (the lead's list 4): an object leaves the window on an arc, lands on its
  *  vessel's mouth with a small squash and bounce, and sinks in. `dur` the flight; `lift` the arc; `drift` eases it like
@@ -104,8 +105,10 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
   return (
     <g>
       <CityAct t={t} />
-      <Label x={CARD.x} y={CARD.y + 164} text={say('from_report')} size={HEAD} weight={900} o={leave * phase(t, 2700, 400, 'out')} />
-      <Label x={CITY_CAP.x} y={CITY_CAP.y} text={say('from_city')} size={HEAD} weight={900} o={leave * phase(t, PASSES.dark.city - 500, 360, 'out')} />
+      {/* the two headings over their own vessels only (list 11): the report's over Recent reports and Time, the city's over
+          its calendar and Weather; The city right now holds both kinds, so it keeps its own name and no heading */}
+      <Label x={(jarX('recent') + jarX('time')) / 2} y={HEAD_Y} text={say('from_report')} size={HEAD} weight={900} o={leave * phase(t, 2700, 400, 'out')} />
+      <Label x={(jarX('calendar') + jarX('weather')) / 2} y={HEAD_Y} text={say('from_city')} size={HEAD} weight={900} o={leave * phase(t, PASSES.dark.city - 500, 360, 'out')} />
       {/* the card's three red tags stay, resting on the lips of the vessels their pieces went into */}
       {PASSES.dark.pieces.map((p) => {
         const m = mouth(TARGET[p.from])
