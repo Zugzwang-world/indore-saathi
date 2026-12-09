@@ -63,10 +63,10 @@ function Mini({ x, y, r, life, draw = 1, on = 1, half, still }: { x: number; y: 
  *  raises it, watches her light leave it (5.6 s), then turns to the 2036 sunrise. */
 function Her({ u, life }: { u: number; life: number }) {
   const t = u + 1400
-  const raise = smooth((t - 4800) / 600), watch = smooth((t - 5600) / 300), look = smooth((t - 6300) / 700)
+  const raise = smooth((t - 2700) / 600), watch = smooth((t - 5600) / 300), look = smooth((t - 6300) / 700)
   const pose = alive({ ...POSE.phoneInDark, phone: 0.6 + 0.4 * raise, glow: 0.7 + 0.5 * raise, armF: 6 + 110 * raise, elbowF: 8 + 14 * raise,
     tilt: 6 - 12 * watch - 8 * look, eyesY: 0.7 - 1.2 * watch - 0.4 * look, eyes: 0.9, brow: 0.9 - 0.4 * look, mouth: -0.2 + 0.5 * look }, life, 7)
-  const x = 112, s = 0.36
+  const x = 100 + 18 * smooth((u - 800) / 700), s = 0.36
   const ph = phoneSpot({ x, y: GROUND, s, pose })
   return (
     <g opacity={smooth(u / 400)}>
@@ -120,7 +120,8 @@ function One({ life, u }: ArtProps) {
       <Her u={u} life={life} />
       {/* the crew, sweeping in the lamp's pool */}
       <g opacity={ward}>
-        <SanitationCrew x={172} y={GROUND} s={0.36} flip broom={false} bag={1} life={life} seed={3} />
+        <SanitationCrew x={186 - 16 * smooth((u - 800) / 700)} y={GROUND} s={0.36} flip broom={false} bag={1} life={life} seed={3}
+          pose={{ armF: 150 * smooth((u - 1300) / 500) * (1 - 0.15 * Math.sin(life / 900)), elbowF: 12 }} />
       </g>
     </g>
   )
@@ -133,11 +134,14 @@ function Hall({ life, u }: ArtProps) {
   return (
     <g transform={`translate(150 ${GROUND}) scale(1.22) translate(-150 ${-GROUND})`}>
       <Glow x={150} y={GROUND - 40} r={130} color={RC.amber} k={0.45 * lit} />
-      {/* the hall under its curved roof, its glass front lit */}
-      <path d={`M 84 ${GROUND - 50} Q 150 ${GROUND - 78} 216 ${GROUND - 50} L 216 ${GROUND - 45} Q 150 ${GROUND - 70} 84 ${GROUND - 45} Z`} fill={SIL} />
-      <rect x={92} y={GROUND - 50} width={116} height={50} fill={SIL} />
-      <rect x={98} y={GROUND - 40} width={104} height={22} rx={2} fill={WIN} opacity={0.15 + 0.85 * lit} />
-      {Array.from({ length: 7 }, (_, i) => <rect key={i} x={110 + i * 13} y={GROUND - 40} width={2} height={22} fill={SIL} />)}
+      {/* the hall: the arrival's BCC silhouette exactly (ring/skyline's, at half size), its glass front lit */}
+      <g transform={`translate(150 ${GROUND - 1}) scale(0.5) translate(-330 0)`}>
+        <path d="M 170 -52 Q 330 -104 490 -52 L 490 -44 Q 330 -92 170 -44 Z" fill={SIL} />
+        <rect x={186} y={-52} width={288} height={54} fill={SIL} />
+        <rect x={198} y={-40} width={264} height={26} rx={3} fill={WIN} opacity={0.15 + 0.85 * lit} />
+        {Array.from({ length: 11 }, (_, i) => <rect key={i} x={208 + i * 24} y={-40} width={3} height={26} fill={SIL} />)}
+        <rect x={198} y={-14} width={264} height={8} fill={LAMP.amber} opacity={0.2 + 0.7 * lit} />
+      </g>
       {/* the crowd, stepping in */}
       {crowd.map((p, i) => {
         const e = smooth((u - 200 - (i % 8) * 50) / 600)
@@ -177,7 +181,7 @@ function Many({ life, u }: ArtProps) {
         const dy = -46 * (1 - e) * (1 - e) * (1 - e)
         const ring = (half: 'back' | 'front') => e > 0 ? (
           <g opacity={Math.min(1, e * 2.5)} transform={`translate(0 ${dy.toFixed(1)})`}>
-            <Mini x={cx} y={y} r={WARD_R} life={life + i * 977} draw={1} on={1} half={half} still />
+            <Mini x={cx} y={y} r={WARD_R} life={life + i * 977} draw={1} on={0.3 + 0.7 * lit} half={half} still />
           </g>
         ) : null
         return (

@@ -162,7 +162,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
               const ms = AT.step(i)
               return (
                 <li key={i} className="lp-f-step">
-                  {i === 2 && <div className="lp-f-sun" style={at(AT.sky + 300)} aria-hidden="true" />}
+                  {i === 2 && <div className="lp-f-sunbox" aria-hidden="true"><div className="lp-f-sun" style={at(AT.sky + 200)} /></div>}
                   <div className="lp-f-art" aria-hidden="true">
                     <Art i={i} ms={ms} born={build ? born : null} />
                   </div>
