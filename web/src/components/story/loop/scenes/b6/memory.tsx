@@ -33,27 +33,26 @@ const WIN = { w: 440, h: (440 * 38) / 30 }
 /** Tonight's glass width on the stage at NightWindow's s (tonight is drawn 1.4 times). */
 const glassW = (s: number) => 30 * TILE.k * 1.4 * s
 /** Tonight's size once it is one night: a little larger than its place in the wall's gap. */
-const BORN_S = 4.4 // one small lit night (about 78 units of glass), a little larger than where it lands
 
-/** Where tonight is at t (its centre) and its size (NightWindow's s, tonight's), and how far the fold has closed. */
-/** Where tonight waits once it is one small night: under the loop, clear of its floor, while the loop grows. */
-const BORN = { x: 1360, y: 640 }
+/**
+ * Where tonight is at t (its centre) and its size. No wait and no jump: from the moment the street has folded into its
+ * window, the window shrinks into one glowing night tile while it travels on one arc, out and over, straight into the
+ * ribbon at the History stop (the loop already growing behind it); a hair past its slot, then it settles in.
+ */
 function tonightAt(t: number): { x: number; y: number; s: number } {
   const q = orbitAt(NIGHTS_N)
-  if (t < M.fly) {
-    const shrink = ph(t, M.foldB, M.born - M.foldB, CAM)
-    // The lift before the flight: a small dip and a swell (anticipation), then it goes.
-    const lift = ph(t, M.fly - 300, 300)
-    return { x: mix(FOLD.x, BORN.x, shrink), y: mix(FOLD.y, BORN.y, shrink) + 12 * Math.sin(Math.PI * lift), s: mix(WIN.w / glassW(1), BORN_S, shrink) * (1 + 0.08 * ARRIVE(lift)) }
-  }
-  // One arc into the ribbon at the History stop: up, a little past its slot, back into it with a bounce (Tonight's squash).
-  const p = ph(t, M.fly, M.landed - M.fly, CAM)
-  const P = [[BORN.x, BORN.y], [BORN.x + 40, BORN.y - 120], [q.x + 30, q.y - 140], [q.x, q.y - 10]] as const
+  const s0 = WIN.w / glassW(1)
+  const p = ph(t, M.foldB, M.landed - M.foldB, CAM)
+  if (p <= 0) return { x: FOLD.x, y: FOLD.y, s: s0 }
+  const ps = ph(t, M.foldB, (M.landed - M.foldB) * 0.7, CAM) // it is one small night well before it lands
+  const P = [[FOLD.x, FOLD.y], [FOLD.x + 220, FOLD.y - 170], [q.x + 90, q.y - 190], [q.x, q.y]] as const
   const u = 1 - p
   const x = u * u * u * P[0][0] + 3 * u * u * p * P[1][0] + 3 * u * p * p * P[2][0] + p * p * p * P[3][0]
   const y = u * u * u * P[0][1] + 3 * u * u * p * P[1][1] + 3 * u * p * p * P[2][1] + p * p * p * P[3][1]
-  const bounce = -10 * Math.sin(Math.PI * ph(t, M.landed + 60, 260))
-  return { x, y: y + 10 * ph(t, M.landed - 60, 160, CAM) + bounce, s: mix(BORN_S, q.s, p) }
+  // The overshoot and settle: down past its slot by a hair and back, a small swell as it clicks in.
+  const settle = 9 * Math.sin(Math.PI * ph(t, M.landed - 40, 320))
+  const swell = 1 + 0.12 * Math.sin(Math.PI * ph(t, M.landed - 120, 420))
+  return { x, y: y + settle, s: Math.exp(mix(Math.log(s0), Math.log(q.s), ps)) * swell }
 }
 
 /**
@@ -168,7 +167,7 @@ function ripple(i: number, t: number): number {
 
 /** When the lap's front of light reaches night i (it goes once round, clockwise from tonight). */
 const LAP_MS = M.figure - M.lap - 200
-const lapAt = (i: number) => M.lap + (thetaOf(i) / TAU) * LAP_MS
+const lapAt = (i: number) => M.lap + (Math.acos(1 - 2 * (thetaOf(i) / TAU)) / Math.PI) * LAP_MS // one eased lap
 
 /** The memory round the loop, the lap of light, and tonight flying into it. */
 export function Memory({ t, life, view, uid }: { t: number; life: number; view: View; uid: string }): ReactElement {
@@ -182,7 +181,7 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
     // Each turn of the light leaves a few more beads lit (brief 1.2): about one in four once it has passed.
     const lit = gold ? 0.9 : (after && hash(n.i, 7) < 0.28 ? 0.62 : 0.26) + 0.35 * pass
     const flare = Math.max(ripple(n.i, t), gold ? 0.35 + pass * (n.size === 3 ? 1.3 : 0.9) : 0.4 * pass)
-    const tw = life > 0 && t >= M.figure ? 0.05 * sway(n.i, life, 0.6) : 0
+    const tw = gold && life > 0 && t >= M.figure ? 0.05 * sway(n.i, life, 0.6) : 0 // only the event nights twinkle (frame budget)
     return (
       <NightWindow key={n.i} i={n.i} x={at.x} y={at.y} s={at.s} lit={Math.min(1, lit) + tw} ev={gold ? 1 : 0}
         size={n.size} flare={flare} o={at.o * (gold ? 1 : 0.7)} scene={gold ? 1 : 0} halo={gold ? 1 : 0.3} />
@@ -191,12 +190,11 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
   const tn = tonightAt(t)
   const half = (glassW(tn.s) * 1.27) / 2
   // Its name while it is one small night waiting under the loop; gone as it flies into the memory.
-  const nameO = shown(t, M.born, 300, M.fly - 100, 200)
+  void half
   return (
     <g>
       {nights}
       <Tonight t={t} life={life} view={view} uid={uid} />
-      {nameO > 0.01 && <Label x={tn.x} y={tn.y + half + 40} size={34} tone="amber" o={nameO}>{TONIGHT}</Label>}
     </g>
   )
 }

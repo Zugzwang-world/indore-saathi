@@ -132,3 +132,62 @@ The rules are in `docs/loop2/ART.md` ("The machine's things are things"); the pl
 ## Chapter colour, round 4 (02:03 to 02:08)
 
 The note is in `docs/loop2/ART.md` under "Chapter colour, round 4" (per screen: the stage and its value, the key light, the one warm accent, the rim, as token names with values). The mock of the five screens is `$OUT2/art/round4.png`; the strip, filmed again with the new tokens, is `$OUT2/art/strip/chapter-strip-640.png`. Through the tokens alone, 6.1 is now a blue hour (violet pixels 44% to 8%) and 5.1's pools are warm (86% to 71%; its land is S1's own). Beat 4's trees use S3's own violet palette (`b4/TreeArt.tsx` `TP`), so they change only when S3 takes the note. New in `loop/art`: `STAGE`, `MOON`, `litEdge`, `nightStage`, `<NightStage>`; `BARK` warm, `Branch` lit by the lantern, `GroundPool` warm, `TIME.firstLight` blue, the forecast warm (the lead's call; my earlier violet forecast is gone).
+
+## Chapter pass, 03:44 (loop2 at a9c522d; strip `out/loop-2/chapter/chapter-strip-1280.png`)
+
+Token change (committed 578bbf6): `TIME.machine` is warm neutral black instead of indigo. It moved 2.1, 2.2, 3.1, 3.2, 4.1, 4.2 and 4.3: the share of dark purple pixels fell from 0.51 to 0.80 down to 0.15 to 0.44, with brightness and contrast unchanged. No other screen moved (before and after: `$OUT2/art/strip-before/`, `$OUT2/art/strip-after/`).
+
+**S1**, worst first
+1. 5.2 (`b5/crews.tsx` 217 to 219): the relit lamp blows out the top left and outshines the crews. Make the three glows `r 230 k 0.85` to `r 150 k 0.5`, `r 120 k 1` to `r 90 k 0.8`, and `r 300 k 0.9` to `r 220 k 0.45`.
+2. 1.2 (`b1/chief.tsx` 229 to 234): the agents float in the flat night sky (the purple bottom is `TIME.night`'s `#4A2458` stop).
+   - Put the forecourt under their feet: a rect from the feet down in `TIME.night.ground #1A1226`, with the city's far line in `TIME.night.far` behind.
+   - Raise `s1-night-sky`'s bottom stop from 0.4 to 0.8.
+   - Change the grey ellipse stage to the chief lantern's pool: `LAMP.pool`, opacity 0.15.
+3. 1.2 (`b1/chief.tsx` 337): the four report tags are cream pills with coloured borders. Make them paper slips: rx 3, `PAPER.base #EADBC0`, no stroke, and an 8-unit band of `REPORT_LIGHT[id]` on the left edge.
+4. 5.2's time of day: later the same night is `late` (cold and deep), but its sky is 1.1's `night`. Pass the late time to the Bcc set in `b5/crews.tsx` (SETS has it: `bcc-late-wide`).
+5. 5.1 (`b5/forecast.tsx`): BCC's row of nine square tiles with lantern icons reads as badges and competes with BCC's pool. Make it a `<Rail>` of marbles, or drop it. The chief standing on the map is at figure scale: take him off, or 0.6.
+
+**S2**
+1. 2.1 and 2.2 (`b2/room.tsx`): the room's hanging lantern is unlit, a dark shape at top centre, so nothing leads. Light it (`LAMP.glass #FFD98A`, heart `LAMP.core`) with its cone and pool over the vessels: `<NightStage stage="machine" at={[0.5, 0.05]} floor={0.78} />`, or a Glow of r 260 at k 0.5 on the counter.
+2. 3.2 (`b3/ledger.tsx` 97 and 112): the tracks and the date strip are `GLASS.dark #2A3550` with a `GLASS.reflect` stroke. They are the one blue-navy thing in the warm room: make them `WOOD.shade #3A1F10` rails with a `WOOD.base` top.
+3. 3.1 to 3.2 jump: 3.1 is a lit diorama at mean 0.135, and 3.2 drops to 0.105 on a dark board. Keep 3.1's warm light behind the ledger (`LAMP.warm` at 0.15 in the arch), and hang the lantern over tonight's three rows.
+4. 3.2: the rows are dots in a table. Use `<Rail>`s with `<Marble>`s (amber for tonight) so the ledger is a thing on the counter.
+5. 2.1: "open issues here 0 1" is a small glyph in a circle beside the number. Show the beads arriving in the jar instead.
+
+**S3**
+1. 4.3 (`b4/index.tsx` 511): the lanterns are about 20 px at 1280 under violet pads, and nothing leads. Scale the lanterns by 1.6. Change the pads from `opacity 0.26 * lk` to `0.12 * lk`, `rx p.w / 2 + 24` to `p.w / 2 + 8`, and `ry 10` to `ry 6`.
+2. 4.3 and 4.1: the key is not over the subject. 4.3 has two grey cones at the far left and right: use one, over the centre or over the one apart (`at={[0.5, 0.04]}`, k 0.7). 4.1's cone falls beside the path's end: centre it on the end.
+3. 4.2: amber leaves among the violet in the canopy (amber is the citizen's). Make all leaves `MODEL.glow` marbles; amber only for the heap of errors left.
+4. 4.2: the dashed trapezoid from "After the first tree" to the heap is a diagram line. Drop it, or make it the heap's own pool (`LAMP.pool` at 0.12).
+5. 4.1 to 4.3: the lantern's warmth differs from step to step, warmest in 4.2. Use the same cone, k 0.6, in all three, so the beat holds one light.
+
+**S4**
+1. 6.1 (`b6/memory.tsx`): nothing leads in the blue hour, because the windows and the ring are small and grey. Tonight's window at `k 1`, `warm LAMP.amber`, 1.5 times the others; the other nights at `k 0.5` (`LAMP.warm`); the ring 1.2 times larger.
+2. 6.3: the caption "It has not seen this summit..." sits in a dark translucent box. A label is never a box: use `Label` from `loop/art` with no backing rect.
+3. 6.3: five labels compete with the crews in place. Keep BCC's crowd number and the time; the rest at `o 0.7`, or drop them.
+4. 6.3: the women's safety lamp at top left blooms as bright as the gold. Halve its glow k.
+5. 6.2 works; keep Day 1 grey against Day 90's gold.
+
+**LOOP**
+1. The closing page: the sunrise is a band in the top fifth (horizon about 150 of 720) that climbs from the site's ground to `#FFD18C` in about 40 px. Lower the horizon to about 0.3 of the page and ramp the sky over that whole band (`<Sky time="sunrise" h={0.3 * H} />`), so the title sits in the glow, not on its edge. The top edge already meets `C.bg`; keep it.
+2. The ring's violet track glows along the whole ellipse in the arrival and the closing page: cap it at `MODEL.glow` 0.25, so BCC's warm lamp and the report lead.
+3. The arrival works as it is.
+
+## Posters, 03:44 (does the end frame work as a poster in the colour script?)
+
+- The arrival: yes. The site's ground, with BCC's warm lamp and the report on the ring leading, as panel 00.
+- 1.1: yes. Night at BCC, the gate's lamps lead, the three reports are labelled; busy with cars, but one light.
+- 1.2: no. The agents float in a flat purple sky with no ground. The chief's lantern is the only key, and the cream pills compete with it.
+- 2.1: no. The vessels sit in the dark with the hanging lantern unlit, so nothing leads. Things now, not icons.
+- 2.2: yes, just. The rails of marbles lead, but the room's lantern is unlit.
+- 3.1: yes. A lit diorama in the arch, with the string lights and the rain cloud: warm and readable.
+- 3.2: no. A dark table of dots on navy tracks: the one cold UI panel in a warm room.
+- 4.1: yes, just. The tree is drawn and the path leads, but the cone falls off the subject and the room is dim.
+- 4.2: yes. The heap of errors left leads, and the grove is drawn trees; the amber leaves and the dashed lines spoil it.
+- 4.3: no. Seventeen tiny lanterns over violet pads, two stray cones, no lead.
+- 5.1: yes. A night city with warm pools and BCC on top; the badge row and the giant chief compete.
+- 5.2: no, until the lamp is tamed. The blown top-left lamp beats the crews; otherwise the street at night is the chapter's best.
+- 6.1: no. A blue hour with a small grey ring; tonight does not lead.
+- 6.2: yes. Day 1 grey against Day 90 gold, in the blue hour: the clearest contrast in the chapter.
+- 6.3: yes. The gold at BCC with the crews in place; five labels and a boxed caption crowd it.
+- The closing page: yes. The sunrise with the title and the ring; it would sit better with the horizon lower.

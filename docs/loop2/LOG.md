@@ -1011,3 +1011,76 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - 1.1: the lamp dies on screen; cards rise out of phones; a triangle end frame.
   - 5.1: landmarks and larger strips on the four other pools; an uneven pin rhythm; the chief points at BCC.
   - KIT's perf items come last.
+- 03:42 **ENGINE's pre-mount merged** (`8655cfc`). The stage's beats are keyed slots (live, hidden next, leaving). The next beat mounts hidden 600 ms into the last step's hold, and beat 1 does the same from the built arrival. The leaving frame is the live beat itself, so a hand-off no longer mounts a second copy.
+  - First frame after the press, before → after (ms, 1920x1080, GPU):
+    - into 1.1: 134 to 147 → 27 to 99
+    - 2.1: 51 to 60 → 8 to 10
+    - 3.1: 24 to 33 → 6 to 11
+    - 4.1: 18 to 22 → 5 to 8
+    - 5.1: 27 → 9 to 13
+    - 6.1: 40 to 60 → 7 to 10
+  - The mount costs 13 to 39 ms inside a still hold.
+  - `capture.mjs slots` passes on the merged code from the lead's server:
+    - the hidden beat is inert and changes nothing over 30 ticks;
+    - ← and PageUp still step back;
+    - reduced motion keeps one slot;
+    - at most two slots are mounted.
+  - `ring.yearsLit` is in. It defaults to 1 and later steps keep it; S4 adds it to 6.1's ring.
+  - The closing page is not pre-mounted: it waits on a one-line change in LOOP's `Future.tsx`.
+- 03:44 **Round 7 critics on beats 2 and 3** (S2's list 7 films, 03:29 to 03:37; A: Fanproof 5 and 2, X round 1's beat 1, scored X 2, 2, 2, 2; B: Fanproof 1 and 6, X round 1's beat 3, scored X 2, 1, 3, 1; both honest).
+  - **Scores:**
+    - 2.1: A 2, 2, 2, 3, 3, 3, 2, 2, **3**. B 2, 2, 2, 3, 2, 3, 2, 2, 4.
+    - 2.2: A 3, 2, 2, 3, 3, 3, 3, 2, 4. B 3, 2, 2, 2, 2, 3, 3, 2, 4.
+    - 3.1: A 2, 2, 2, 3, 3, 3, 2, 2, 4. B 2, 2, 2, 3, 2, 2, 2, 2, 4.
+    - 3.2: A 3, 2, **1**, 2, 2, 3, 3, 2, 4. B 3, 2, **1**, 3, 2, 3, 3, 2, 4.
+  - These are the lowest beats on the board.
+  - **A's true 3 on 2.1.** "Street lights are off" flies into The city right now, which sits under "From the city". The flight follows the brief and the code, so the labels change instead: "From the report" and "From the city" now name the tokens, not the buckets.
+  - **Both critics call 3.2's end frame a dashboard.** The brief keeps its ribbon, counts and tonight's rows. The fix is to zoom into the wall so the table is the same grid seen close, and to drop any bars.
+  - **Keep:**
+    - A, 2.1: "the words visibly become data".
+    - B, 2.2: "'The same 18' is visible as sameness".
+    - Both, 3.2: the one row labelled "A place / A time slot / A night".
+- 03:44 **List 8 to S2** (back by 04:40).
+  - First, the end frames that M7 judges:
+    - 2.2: dots twice the size, the groups apart, and one row counted 1 to 18;
+    - 3.2: reached by zooming into the wall, tonight in gold, no bars.
+  - Then:
+    - 3.2: no empty frame, no stray window, 35 against 180 days in proportion;
+    - 2.1: the From labels on tokens, the card large, labels arriving with their buckets;
+    - 2.2: dots lifting out in a wave, cards on their own lane;
+    - 3.1: the brief's six, open since list 7 (56 pins in a cascade, festival dates as text, the four cause-and-effect pairs one at a time).
+- 03:45 **The chapter pass started early** (planned for T+320, 04:29). With the lanes on their latest lists, ART is resumed on the 16-screen strip (`out/loop-2/chapter/chapter-strip-1280.png`, loop2 at 03:44, made with `capture.mjs strip`). It is asked for ranked colour-and-light lists of five items per lane, given as value changes, any token change in loop/art/ that fixes several screens (strip before and after), and a poster yes or no per screen. Back by 04:30. One fresh critic reads the same sixteen as one piece: world, colour script, rhythm, the three weakest and strongest posters, the five changes that lift the chapter most, and slop.
+- 03:47 **S3's list 8 merged** (`b2a1251`).
+  - Gate M6 holds: "Trained once, on the simulated half year." captions the lit strip, and "LightGBM" sits small beside "8 + 8 + 1 = 17 models".
+  - 4.3: the questions are row headers at 44, with one tree size for every model. One sweep runs along the strip, then all 17 light at once.
+  - 4.2: wrong guesses turn orange where they sit and hold 0.7 s. The count doubles every 300 ms after the fifth tree, and newer trees are smaller and darker.
+  - 4.1: the pulled row stays a strip of its 18 dots.
+  - Beat 4 opens on beat 3's own ledger, read directly from b3/ledger, so `SHEET_OUT` is no longer needed.
+  - Overlap is 0 at every end frame and mid-step at three sizes; words 0; perf inside the budget.
+- 03:47 **LOOP's list 12 merged** (`cd4a797`).
+  - **The council is back**, on both the arrival and the closing page. CAST-T's own eight agents, in FIGS order with their headgear and tools, stand round a lit chief who turns to the light, at least 55% lit.
+  - The closing page: the orbs, the ember and the rim line are gone. The pictures are about 1.5 times larger; 2 times runs them into each other at 1280x720. The 2036 ward rings are spread across the skyline.
+  - The arrival: the crews are twice the size and step out of Forecast's cone, BCC brightens as they arrive, and the woman looks up. Her tap squashes the phone and the report leaves as a note on an arc. Chevrons in the trail. Legs of 480 ms with a hold and a reaction at each stop; the lap is 7.37 s, was 9 s.
+  - The closing page's clock starts when the loop enters it, so ENGINE can pre-mount it.
+  - Timing passes on the lead's server (closing settled at 7.2 s); overlap 0, words 0.
+- 03:47 **Round 7 stranger on beat 4: 3 of 3.** 4.2: "the pile shrinks… 'After the first tree: 100%, After 199 trees: 57%'". 4.3: "ending on '17 models, 1,927 decision trees', trained once on a simulated half year from 3 Jun to 29 Nov".
+- 03:48 **S4's list 9 merged** (`a3fc6e0`).
+  - **Gate items:** "What the forecast tells the chief to prepare." stays on 6.3's hold. 2027 rises as 6.1's hold lands (`yearsLit`) and stays lit through 6.3. The nights are named "1 event night seen" and "13 event nights seen".
+  - **6.1:** tonight shrinks to one tile on one arc into the ribbon at History; one eased lap; the ring at 1.35, clear at 1280x720.
+  - **6.2:** Day 1's cloud blooms from the raised lantern; the nights are 40 px tiles flown one by one into a pile, one against thirteen; the crews are 1.6 times larger.
+  - **6.3:** a large 17:30 clock that shrinks to its corner; the crews come one, pause, two, one; one label at a time on its object; the woman's foreground phone beat; the end lines at 24.9 and 25.3 s.
+  - **Perf on the production build:** 6.1 has 0 of 420 frames over 33 ms, 6.2 has 0 of 541, and **6.3 has 0 of 600** (was 22). The fix: no rim on small people or crews, and `NightScene` memoised.
+  - Overlap 0 on all nine screens at three sizes, mid-step included; words 0.
+  - **Open:** the stops reacting as the light passes are drawn by LOOP's Ring, not by the scene.
+- 03:48 **Round 10 stranger on the arrival and the closing page: 2 of 2.** The arrival: "the report moves as a glowing dot around a loop of stages (Signals, History, Models, Forecast) until the forecast lights up the venue, marked BCC, and a crew of workers walks out to it". The closing page: "the skyline grows from one person and a street lamp, to a lit-up stadium full of people, to a whole glowing city".
+- 03:48 **The fresh chapter critic on all sixteen end frames.**
+  - **Strongest posters:** 5.2 ("the payoff"), 6.2 (grey against gold) and 4.1 ("the cleanest single focal point").
+  - **Weakest:** 3.2 (a dashboard), 4.3 (a grid of tiny lanterns) and 1.2 (agents floating in a void).
+  - **Its world breaks:** 1.2 has no place. The tree is drawn four ways (the arrival, 4.1, 4.2, 4.3). 2.1 to 4.3 run as seven screens in one dark room with few people. 6.3 is flat lavender where the colour script has a warm sunset.
+  - **Calls:**
+    - 1.2 back on the BCC street (already in S1's list 9).
+    - One tree, 4.1's, reused in 4.2 and 4.3, and the arrival's Models icon to match (S3, LOOP).
+    - 3.2's end frame in the script's warm gold windows (S2, already on its zoom into the wall).
+    - 6.3 warmed toward the script's sunset (S4).
+  - **Refused:** cutting the closing page's year columns (appendix A), and the header, footer and honest line on every screen (M4 and the site's frame).
+  - BCC drawn as both hall and gate is the same place seen from two sides, so it stays.

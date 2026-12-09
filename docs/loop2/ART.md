@@ -144,6 +144,12 @@ The parts, one line each:
 - 2.1 to 3.2 have the right stage (warm wood) but are too flat (chroma 0.08): put the room's lantern over the vessel or row the step is about (`<NightStage stage="machine" at={...} />`).
 - The arrival's and the closing page's violet is the site's own ground (`C.bg`): keep it.
 
+**Chapter pass (03:50).** `TIME.machine` is now warm neutral black (sky `#0C0A10`, `#141017`, `#1C151A`, `#241A1E`; haze `#3A2E34`; far `#15101A`; shadow tint `#0C0A10`; it was indigo).
+- SETS's machine room mixes its walls from these with the wooden floor, so 2.1 to 4.3 no longer read grey-purple.
+- The share of dark purple pixels fell from 0.51 to 0.80 to 0.15 to 0.44, with brightness and contrast unchanged. No other screen moved.
+- Strips: `$OUT2/art/strip-before/` and `$OUT2/art/strip-after/`.
+- The lanes' lists are in `docs/loop2/lanes/ART.md`, "Chapter pass, 03:44".
+
 ## Labels (`labels.png`)
 
 `<Label x y text size tone anchor to long />`: Nunito 800, **cream or amber on the dark**, **at least 30 units** (the lead's change from 28), sentence case, **at most four words** for a name (a line appendix A gives may be longer: pass `long`), a **leader** (a hairline to a small dot on the thing) when it does not touch its thing, a **soft halo** of night behind (two strokes, no filter), **never a box**, no arrows or "A · B" strings, no small capitals. In development a label that breaks a rule warns in the console. In HTML: `labelCss(size, tone)`. Text and numbers never bounce or squash.

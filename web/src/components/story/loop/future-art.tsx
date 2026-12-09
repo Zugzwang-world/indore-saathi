@@ -163,11 +163,11 @@ function Hall({ life, u }: ArtProps) {
 
 /** 2036: every ward on the loop. Three wards, each a cluster of blocks; one ring of the same size drops and settles
  *  round each, one after another, quickening, and the ward's windows light under it. */
-const WARDS = [26, 85, 144]
+const WARDS = [18, 85, 152]
 const WARD_BLOCKS: [number, number, number][][] = [
   [[-19, 12, 72], [-6, 13, 108], [8, 11, 84]], [[-18, 13, 94], [-4, 12, 128], [9, 11, 76]], [[-19, 12, 86], [-6, 14, 116], [9, 11, 70]],
 ]
-const WARD_R = 27
+const WARD_R = 34
 /** When ward i's ring lands (ms after the drawing arrives): one after another, quickening. */
 const DROP = (i: number) => 150 + 800 * Math.pow(i / 2, 0.6)
 function Many({ life, u }: ArtProps) {
@@ -181,12 +181,13 @@ function Many({ life, u }: ArtProps) {
         const dy = -46 * (1 - e) * (1 - e) * (1 - e)
         const ring = (half: 'back' | 'front') => e > 0 ? (
           <g opacity={Math.min(1, e * 2.5)} transform={`translate(0 ${dy.toFixed(1)})`}>
-            <Mini x={cx} y={y} r={WARD_R} life={life + i * 977} draw={1} on={0.3 + 0.7 * lit} half={half} still />
+            <Mini x={cx} y={y} r={WARD_R} life={life + i * 977} draw={1} on={0.55 + 0.45 * lit} half={half} still />
           </g>
         ) : null
         return (
           <g key={i}>
             <Glow x={cx} y={GROUND - 50} r={70} color={RC.amber} k={0.7 * lit} />
+            <Glow x={cx} y={y} r={WARD_R + 14} color={RC.amberHot} k={0.55 * lit} />
             {ring('back')}
             <g opacity={city}>{WARD_BLOCKS[i].map(([dx, w, h], j) => <Block key={j} x={cx + dx} w={w} h={h} n={1} lit={lit} warm={lit} />)}</g>
             {ring('front')}
@@ -198,4 +199,4 @@ function Many({ life, u }: ArtProps) {
 }
 
 const wrap = (Draw: (p: ArtProps) => ReactElement, vb: string) => (p: ArtProps) => <Svg id={p.id} vb={vb}><Draw {...p} /></Svg>
-export const ARTS: ((p: ArtProps) => ReactElement)[] = [wrap(One, '72 0 156 150'), wrap(Hall, '0 0 300 150'), wrap(Many, '-4 0 178 150')]
+export const ARTS: ((p: ArtProps) => ReactElement)[] = [wrap(One, '72 0 156 150'), wrap(Hall, '40 0 220 150'), wrap(Many, '-4 0 178 150')]

@@ -50,7 +50,8 @@ export const FIELD: Slot[] = (() => {
       const k = j >> 1
       const u = side * (AISLE + k * GAP + (r % 2 ? 0.14 : 0)) + (hash(r, j + 11) - 0.5) * 0.14
       const dd = Math.min(1, d + (hash(j + 5, r) - 0.5) * 0.012)
-      out.push(place(u, dd, GROVE_SIZE))
+      // Round 6: each newer tree a little smaller than the last, so the grove recedes instead of standing as one wall.
+      out.push(place(u, dd, GROVE_SIZE * (1 - 0.62 * Math.pow(out.length / Math.max(1, N_SAN), 0.4))))
     }
   }
   // Drawn far to near by the caller; kept here nearest first (the order they grow in).
@@ -99,13 +100,13 @@ export const PER_TREE = 20
 // many reports tonight?" in front, "How long to fix?" behind, smaller and dimmer (depth); "Is this report real?" apart
 // at the right. Each model a bundle of trees side by side, one for every 20 of its own trees, so the bundles' widths
 // add up to the 1,927 and the Sanitation bundle is visibly one of seventeen different sizes.
-export const TREE_S = 0.1
-const BACK_S = 0.08
+export const TREE_S = 0.12
+const BACK_S = 0.12
 const SP = 6
-export const COLW = 146, COL0 = 400
-export const TERRACE = { ttf: 470, demand: 690 }
+export const COLW = 148, COL0 = 380
+export const TERRACE = { ttf: 440, demand: 690 }
 const drawnOf = (trees: number) => Math.max(1, Math.round(trees / PER_TREE))
-const widthOf = (n: number, s: number) => (n - 1) * SP * (s / TREE_S) + 60 * (s / TREE_S)
+const widthOf = (n: number, s: number) => (n - 1) * SP * (s / 0.1) + 60 * (s / 0.1)
 export const PATCHES: Patch[] = (() => {
   const out: Patch[] = []
   for (const kind of ['ttf', 'demand'] as const) {
@@ -113,13 +114,13 @@ export const PATCHES: Patch[] = (() => {
     for (const m of MODELS.filter((mm) => mm.kind === kind)) {
       const i = Math.max(0, ORDER_AGENT.indexOf(m.agent))
       const n = drawnOf(m.trees)
-      out.push({ id: m.id, kind, agent: m.agent, trees: m.trees, x: COL0 + i * COLW, y: TERRACE[kind], s, ds: kind === 'ttf' ? 0.5 : 0.6, order: 0, n, w: widthOf(n, s) })
+      out.push({ id: m.id, kind, agent: m.agent, trees: m.trees, x: COL0 + i * COLW, y: TERRACE[kind], s, ds: 0.6, order: 0, n, w: widthOf(n, s) })
     }
   }
   const doubt = MODELS.find((m) => m.kind === 'doubt')
   if (doubt) {
     const n = drawnOf(doubt.trees)
-    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: COL0 + 7 * COLW + 115, y: (TERRACE.ttf + TERRACE.demand) / 2, s: TREE_S, ds: 0.6, order: 0, n, w: widthOf(n, TREE_S) })
+    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: COL0 + 7 * COLW + 125, y: TERRACE.demand, s: TREE_S, ds: 0.6, order: 0, n, w: widthOf(n, TREE_S) })
   }
   // Arrival: the Sanitation model first (the forest we watched grow), then the front terrace left to right, then the
   // back terrace, then the one apart, last.
@@ -135,8 +136,8 @@ export const SAN_PATCH = PATCHES.find((p) => p.id === figs.tree?.model) ?? PATCH
 export function groveTree(p: Patch, j: number): { x: number; y: number; s: number; far: boolean } {
   // List 7: one row, side by side, so a bundle's width is its count; the back row is the dark tree (depth).
   const s = p.s
-  const x = p.x + (j - (p.n - 1) / 2) * SP * (s / TREE_S)
-  return { x: x + CROWN_DX * s * NARROW, y: p.y, s, far: p.kind === 'ttf' }
+  const x = p.x + (j - (p.n - 1) / 2) * SP * (s / 0.1)
+  return { x: x + CROWN_DX * s * NARROW, y: p.y, s, far: false }
 }
 
 /** Where a model's lantern hangs: just over its grove's crowns, in the middle. */

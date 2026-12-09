@@ -10,7 +10,7 @@ export const S2 = {
   start: 8000,
   end: 15000,
   keys: [9600, 11000, 13200, 15000],
-  figureAt: 13000,
+  figureAt: 13750,
 }
 
 /** The true series: what is still wrong after each tree, against the first tree's. */
@@ -21,21 +21,20 @@ export const N_TREES = Math.max(1, STILL.length || FIELD.length)
 export const back2 = (t: number) => anticipate(t, 8250, 1500, 0.05)
 
 /** The pool: it gathers from the tree's foot, then holds its size (the first tree's error, 1 by the file's scale). */
-export const pool2 = (t: number) => phase(t, 8850, 500, 'out')
+export const pool2 = (t: number) => phase(t, 9300, 500, 'out')
 
 /**
  * When tree i (0 the one tree) appears. The first four one at a time, each gap shorter than the last (each is its own
  * moment: its sip is large enough to see), then the rest faster and faster, the last of them at G1.
  */
-const FIRST = [10350, 11250, 11850, 12200, 12450]
-const G1 = 13000, POW = 1.7
+const FIRST = [10350, 11150, 11700, 12100]
+// Round 6: after the fifth, the count doubles every D2 ms (5, 10, 20, 40, 80, 160, 199): a ramp, the newest smallest.
+const D2 = 300
 const T: number[] = (() => {
   const out = [0]
   for (let i = 1; i < N_TREES; i++) {
     if (i <= FIRST.length) { out.push(FIRST[i - 1]); continue }
-    const u = (i - FIRST.length) / Math.max(1, N_TREES - 1 - FIRST.length)
-    const a = FIRST[FIRST.length - 1] + 220
-    out.push(a + (G1 - a) * Math.pow(u, 1 / POW))
+    out.push(FIRST[FIRST.length - 1] + D2 * Math.log2((i + 1) / (FIRST.length + 1)))
   }
   return out
 })()
@@ -103,7 +102,7 @@ export function lift2(t: number, b: number): number {
 /** The heap gathers in the pit row by row from the floor up, as the pit opens. */
 /** Bead b falls from one of the first tree's leaves into its place in the heap (list 4: the heap is that tree's
  *  mistakes, dropping off it, the floor of the heap first); 0 on the leaf, 1 in place. */
-export const fall2 = (t: number, b: number) => phase(t, 8950 + (PILE_N - 1 - b) * 5, 450, "in")
+export const fall2 = (t: number, b: number) => phase(t, 9400 + (PILE_N - 1 - b) * 5, 450, "in")
 /** List 6: before it falls, a wrong guess turns orange where it lies, at its own leaf (not out of the whole canopy). */
 export const warm2 = (t: number, b: number) => phase(t, 8300 + (PILE_N - 1 - b) * 5, 350, "out")
 export const heap2 = (t: number, b: number) => (fall2(t, b) > 0 ? 1 : 0)
@@ -112,12 +111,12 @@ export const left2 = (t: number) => PILE.reduce((a, _, b) => a + (lift2(t, b) > 
 
 /** "Each new tree corrects the last", once, as the second tree drinks; "Still wrong" with the pool. */
 export const label2 = (t: number) => phase(t, 10150, 420, 'out')
-export const wrongLabel2 = (t: number) => phase(t, 9500, 400, 'out')
+export const wrongLabel2 = (t: number) => phase(t, 9950, 400, 'out')
 
 /** The camera's one idea: down to the floor with the stepping tree, so the grove stands over its pool. */
 export const SHOTS2: Shot[] = [
   { at: 8000, x: 790, y: 402, zoom: 0.97 },
-  { at: 8250, x: 800, y: 406, zoom: 1.015, ease: 'inOut' },
+  { at: 8700, x: 800, y: 406, zoom: 1.015, ease: 'inOut' },
   { at: 9800, x: 798, y: 631, zoom: 1.53, ease: 'inOut' },
   { at: 13200, x: 798, y: 631, zoom: 1.53, ease: 'inOut' },
 ]

@@ -92,9 +92,9 @@ export function Day90People({ t, life, fig, summit, o = 1 }: { t: number; life: 
       {Array.from({ length: c90 }, (_, j) => {
         const start = Q.crews90 + rush(j, c90, 420, 3)
         const p = ph(t, start, 560, ARRIVE)
-        const x = mix(FOCUS.x + (j - 1) * 40, FOCUS.x + (j - 1) * 120, p)
+        const x = mix(FOCUS.x + (j - 1) * 60, FOCUS.x + (j - 1) * 170, p)
         const y = mix(GROUND - 60, GROUND - 34, p)
-        return <Crew key={j} kind="volunteer" x={x} y={y} s={WS * sAt(y)} walk={p > 0 && p < 1 ? (t - start) / 110 : undefined}
+        return <Crew key={j} kind="volunteer" x={x} y={y} s={WS * sAt(y) * CREW_K} walk={p > 0 && p < 1 ? (t - start) / 110 : undefined}
           pose={{ breath: breathOf(j + 30, life), wave: j === c90 - 1 ? ph(t, start + 600, 300, SMALL) : 0 }} o={shown(t, start, 160)} />
       })}
     </g>
@@ -103,7 +103,7 @@ export function Day90People({ t, life, fig, summit, o = 1 }: { t: number; life: 
 }
 
 /** BCC at night inside the arches: the hall's glass is the key on the right; the forecourt is lit, so faces read (k 0.6). */
-export const NIGHT_LIGHT: Light = { time: 'night', side: 1, k: 0.6, night: 0.1, rim: 0.8 }
+export const NIGHT_LIGHT: Light = { time: 'night', side: 1, k: 0.6, night: 0.1, rim: 0 } // small people: no rim (KIT's frame budget)
 
 /** Step 2 whole. In step 3 (`away` 0..1) Day 1, the chief and the words slide off, and Day 90's arch is step 3's to open. */
 export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3 = false }: QArgs & { away?: number; step3?: boolean }): ReactElement {
@@ -155,11 +155,11 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
           {Array.from({ length: c1 }, (_, j) => {
             const p = ph(t, Q.day1 + 450, 550, ARRIVE)
             const y = GROUND - 30
-            return <Crew key={j} kind="volunteer" x={mix(FOCUS.x + 420, FOCUS.x + 80, p)} y={y} s={WS * sAt(y)} walk={p > 0 && p < 1 ? (t - Q.day1) / 120 : undefined} flip
+            return <Crew key={j} kind="volunteer" x={mix(FOCUS.x + 420, FOCUS.x + 110, p)} y={y} s={WS * sAt(y) * CREW_K} walk={p > 0 && p < 1 ? (t - Q.day1) / 120 : undefined} flip
               pose={{ breath: breathOf(j + 7, life) }} o={shown(t, Q.day1 + 450, 200)} />
           })}
         </Arch>
-        <Heading side={0} t={t} title={say('day1')} seen={fig('PLAN_DAY1_NIGHTS')} count={SEEN1.length ? 1 : 0} />
+        <Heading side={0} t={t} title={say('day1')} seen={say('seen1')} count={SEEN1.length ? 1 : 0} />
       </g>
       {!step3 && (
         <Arch side={1} t={t} uid={uid} view={view} dim={0} warm={ph(t, Q.day90, 400, SMALL)}>
@@ -168,7 +168,7 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
       )}
       {!step3 && <Knows t={t} say={say} />}
       <g opacity={goneO}>
-        <Heading side={1} t={t} title={say('day90')} seen={fig('PLAN_DAY90_NIGHTS')} count={SEEN90.length} />
+        <Heading side={1} t={t} title={say('day90')} seen={say('seen90')} count={SEEN90.length} />
         <Answer side={0} t={t} say={say} />
         <Answer side={1} t={t} say={say} />
       </g>
@@ -191,7 +191,7 @@ function Arch({ side, t, uid, view, dim, warm = 0, children }: { side: 0 | 1; t:
   // then a squash on arrival and a settle.
   const u = ph(t, at, 640)
   const g = u >= 1 ? 1 : ARRIVE(u)
-  const o0 = { x: SAFE_W / 2 - 20, y: GROUND - 150 }
+  const o0 = side === 0 ? LANTERN : { x: SAFE_W / 2 - 20, y: GROUND - 150 } // Day 1 out of his raised lantern, Day 90 out of his head
   const mid = ARCH.foot - ARCH.h / 2
   const puff = u >= 1 ? 1 : mix(0.04, 1, g)
   const sq = 0.07 * Math.sin(Math.PI * ph(t, at + 560, 320))
@@ -232,12 +232,9 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
   const x = ARCH_X[side]
   return (
     <g>
-      <Label x={x} y={ARCH.crown - 190} size={50} dim={side === 0} o={t >= Q.arches + side * Q.archGap + 380 ? 1 : 0}>{title}</Label>
-      {/* One short number beside its pile of nights, no sentence on the rim. */}
-      {count > 0 && (() => {
-        const c = crownAt(side, count - 1, count)
-        return <Label x={c.x + tileW(1) / 2 + 22} y={c.y + 20} size={60} anchor="start" dim={side === 0} o={shown(t, side ? Q.lookR + 120 * SEEN90.length + 500 : Q.nights + 600, 300)}>{seen}</Label>
-      })()}
+      <Label x={x - 16} y={TITLE_Y} size={50} anchor="end" dim={side === 0} o={t >= Q.arches + side * Q.archGap + 380 ? 1 : 0}>{title}</Label>
+      {/* The pile named as nights in words (FIGS's seen1 / seen90), so nobody reads 13 as crews. */}
+      {count > 0 && <Label x={x + 16} y={SEEN_Y} size={30} anchor="start" dim={side === 0} o={shown(t, side ? Q.lookR + 120 * SEEN90.length + 500 : Q.nights + 600, 300)}>{seen}</Label>}
     </g>
   )
 }
@@ -292,20 +289,31 @@ function Knows({ t, say }: { t: number; say: (k: string) => string }): ReactElem
 }
 
 /** A crown's tile size: the nights as separate tiles, the large events larger (NightWindow is TILE.w wide at s 1). */
-const CROWN_S = 2.55 // the nights larger than in the ring: each a picture of its evening
+const CROWN_S = 4 // each night a readable tile: about 60 units wide, 40 px at 1280
 const tileW = (size: number) => TILE.w * CROWN_S * (size === 3 ? 1.3 : size === 2 ? 1.15 : 1)
-const CROWN_GAP = 8; const LANTERN = { x: SAFE_W / 2 - 28, y: GROUND - 165 } // the chief's lantern, stepped down
+const CROWN_GAP = 8; const LANTERN = { x: SAFE_W / 2 - 28, y: GROUND - 175 } // the chief's lantern, raised
+/** The crews in the clouds, larger than the crowd so they count: one against three. */
+const CREW_K = 1.6
+/** The piles of nights: Day 90's two rows of seven and six above its cloud (feet lines), Day 1's one on the lower line. */
+const PILE_FEET = [268, 346]
+const TITLE_Y = 142, SEEN_Y = 140
 
 /** Where night j of a crown's row lands: a row of separate tiles centred over its arch, each its own width apart. */
 export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: number } {
-  const row = side === 1 ? SEEN90 : SEEN90.slice(-1)
-  const sizes = row.length === n ? row.map((r) => r.size) : Array.from({ length: n }, () => 1)
-  const total = sizes.reduce((a, s) => a + tileW(s), 0) + CROWN_GAP * (n - 1)
-  let x = ARCH_X[side] - total / 2 - (side ? 44 : 0) // Day 90's row a little left, its count clear of the edge
-  for (let k = 0; k < j; k++) x += tileW(sizes[k]) + CROWN_GAP
+  const all = side === 1 ? SEEN90 : SEEN90.slice(-1)
+  const sizesAll = all.length === n ? all.map((r) => r.size) : Array.from({ length: n }, () => 1)
+  // Two rows over Day 90's cloud (the first seven behind, the rest in front); Day 1's one tile on the front line.
+  const split = n > 7 ? Math.ceil(n / 2) : n
+  const r = side === 1 && n > 7 && j < split ? 0 : 1
+  const lo = r === 0 || n <= 7 ? 0 : split
+  const sizes = sizesAll.slice(lo, r === 0 ? split : n)
+  const k0 = j - lo
+  const total = sizes.reduce((a, s) => a + tileW(s), 0) + CROWN_GAP * (sizes.length - 1)
+  let x = ARCH_X[side] - total / 2 + (r === 0 ? -14 : 14)
+  for (let k = 0; k < k0; k++) x += tileW(sizes[k]) + CROWN_GAP
   // Feet on one line: a larger tile stands taller, not lower.
-  const h = (tileW(sizes[j] ?? 1) / TILE.w) * TILE.h * 0.5
-  return { x: x + tileW(sizes[j] ?? 1) / 2, y: ARCH.crown - 112 - h } // above its cloud: the memory it draws on
+  const h = (tileW(sizes[k0] ?? 1) / TILE.w) * TILE.h * 0.5
+  return { x: x + tileW(sizes[k0] ?? 1) / 2, y: PILE_FEET[r] - h } // above its cloud: the memory it draws on
 }
 
 /** The orbit letting go (the loop shrinks back), and the two memories flying to their crowns. */
@@ -329,7 +337,7 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
     const p = ph(t, start, 520, ARRIVE)
     const a = { ...LANTERN, s: 0.8 } // out of the chief's lantern: the memory he carries
     const b = crownAt(side, j, count)
-    const at = arcAt([a.x, a.y], [b.x, b.y], p, 0.3 + 0.04 * ((j * 5) % 3))
+    const at = arcAt([a.x, a.y], [b.x, b.y], p, 0.1 + 0.03 * ((j * 5) % 3))
     const [sx, sy] = landing(t, start + 520)
     return (
       <g key={key} transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`}>
@@ -378,7 +386,9 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
   // He acts the comparison: to Day 1 a blank shrug (both hands up a little, palms open, and down), to Day 90 a nod.
   const shrug = Math.sin(Math.PI * ph(t, Q.lookL + 380, 700))
   const nod = Math.sin(Math.PI * ph(t, Q.lookR + 520, 420)) + 0.6 * Math.sin(Math.PI * ph(t, Q.lookR + 940, 360))
-  const armB = 12 + 30 * shrug + 66 * clamp01(toL) * (1 - ph(t, Q.lookR, 360, SMALL)) * (1 - shrug)
+  // As the loop shrinks away he raises his lantern, and Day 1's cloud blooms out of it on that beat.
+  const raise = ph(t, Q.letGo + 450, 350, SMALL) * (1 - ph(t, Q.arches + 700, 400, SMALL))
+  const armB = 12 + 30 * shrug + 66 * clamp01(toL) * (1 - ph(t, Q.lookR, 360, SMALL)) * (1 - shrug) + 70 * raise
   const armF = 12 + 30 * shrug + 72 * clamp01(toR) - 22 * ph(t, Q.figure, 600, SMALL)
   // He steps out of the loop's centre as it lets go (no entrance from nowhere): from its middle down to his place, growing.
   const out = ph(t, Q.letGo + 100, 1000, CAM)
@@ -394,6 +404,8 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
       <ThoughtDots t={t} start={Q.lookR + 150} from={chiefHeadAt(c, look)} to={cloud(1)} />
       {/* The light warms on him as he turns to Day 90. */}
       <Glow x={c.x} y={y - 90} r={150} color={LAMP.amber} k={0.12 + 0.3 * ph(t, Q.lookR, 900, SMALL)} />
+      {/* The lantern flares as Day 1 blooms out of it, and as each night leaves it for Day 90. */}
+      <Glow x={LANTERN.x} y={LANTERN.y} r={90} color={LAMP.amber} k={0.6 * Math.sin(Math.PI * ph(t, Q.arches - 150, 600)) + 0.3 * Math.sin(Math.PI * ph(t, Q.lookR - 100, 120 * SEEN90.length + 300))} />
       <Chief x={c.x} y={y} s={c.s} look={look} lean={Number(turn.lean ?? 0)} dip={0.5 * nod} read={read} armF={armF} armB={armB} o={clamp01(out * 3)} />
     </g>
   )

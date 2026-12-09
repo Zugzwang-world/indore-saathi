@@ -4,7 +4,7 @@
 // Sanitation model, the stream of rows its lead (step 1); the tree steps back and a grove grows over the dark pool of
 // what is still wrong, each new tree drinking from it (step 2); the grove gathers into one tree with its lantern, and
 // sixteen more grow beside it in three beds, each its true size, 1,927 trees in all (step 3).
-import type { ReactElement } from 'react'
+import { memo, type ComponentProps, type ReactElement } from 'react'
 import { BEAD, BRASS, LABEL, LAMP, Label, MODEL, NIGHT, SHADOW, mixLab } from '../../art'
 import { AGENT_COLOR, AGENT_ICON, Icon, RowStrip } from '../../cast'
 import type { SceneArgs, SceneModule } from '../../engine/types'
@@ -12,18 +12,21 @@ import { Camera, Lights, phase, sway } from '../../kit'
 import { MachineSet, SHEET_BOX, grovePoint } from '../../sets'
 import { say as sayIn } from '../../figs'
 import { cellsOf } from '../b2/model'
-import { TONIGHT_ROWS } from '../b3/geom'
+import { B3_LAST_SHOT } from '../b3/geom'
+import { Ledger, rowY } from '../b3/ledger'
 import { COL0, COLW, FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, groveTree, lanternAt, type Patch } from './grove'
-import { ASKED, CHOSEN, ask1, bead1, beads1, pour1, grow1, piles1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1 } from './s1-one-tree'
+import { ASKED, CHOSEN, LAND, seek1, ask1, bead1, beads1, pour1, grow1, piles1, HX, LEAVING, LS, LX, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1 } from './s1-one-tree'
 import { back2, count2, drop, fall2, left2, warm2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
-import { flare3, gatherMid3, gather3, ground3, groupLabel3, landAt, litAt, lantern3, leave3, lgbm3, lit3, once3, patch3, S3, SHOTS3, shrink3, swap3, total3 } from './s3-seventeen'
+import { RUN0, RUN1, flare3, gatherMid3, gather3, ground3, groupLabel3, landAt, litAt, lantern3, leave3, lgbm3, lit3, once3, patch3, S3, SHOTS3, shrink3, swap3, total3 } from './s3-seventeen'
 import { CHANNEL_Y, FLOOR, INFLOW, LEAVES, ROOT, SHEET_EDGE, TRUNK } from './tree'
 import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, TreeArt, YesNo } from './TreeArt'
 
-// Lead, 00:57: S2's beat 3 moved tonight's rows into geom.ts (TONIGHT_ROWS, with SHEET_OUT for the hand-in). This shim
-// keeps beat 4 building on the new geometry until S3 picks up SHEET_OUT.lifted.
-const TONIGHT_Y = [TONIGHT_ROWS.y.garbage, TONIGHT_ROWS.y.traffic, TONIGHT_ROWS.y.dark]
-const TONIGHT = { row: (i: number) => ({ x: TONIGHT_ROWS.x, y: TONIGHT_Y[i], s: TONIGHT_ROWS.s }) }
+// List 8: beat 3 now ends on its ledger (b3/ledger), tonight's three rows inside the table under the six history rows.
+// Beat 4 opens on that same ledger and lifts from where its rows sit: each row's eighteen beads are a RowStrip at the
+// ledger's row height, centred on the ledger's bead columns (LX), at the scale that matches their spacing (LS).
+const TONIGHT = { row: (i: number) => ({ x: LX, y: rowY(6 + i), s: LS }) }
+// KIT's perf pass (3996fde): a RowStrip is about 30 elements that never change; redraw one only when its props do.
+const StillRow = memo(RowStrip, (a: ComponentProps<typeof RowStrip>, b: ComponentProps<typeof RowStrip>) => a.x === b.x && a.y === b.y && a.s === b.s && a.shown === b.shown && a.o === b.o && String(a.changed ?? '') === String(b.changed ?? ''))
 
 const SHOTS = [...SHOTS1, ...SHOTS2.slice(1), ...SHOTS3.slice(1)]
 const RX = ROOT?.x ?? 800
@@ -54,31 +57,37 @@ const IDS = ['garbage', 'traffic', 'dark'] as const
 /** The sheet as beat 3 leaves it: the texture of thousands of rows, seven history rows, tonight's three at its foot.
  *  The history rows leave as beads into the stream; tonight's stay (the trees were trained once, on the simulated half
  *  year, never on tonight: S3.md, call 3). */
-function Sheet({ t, sm, uid }: { t: number; sm: SceneArgs['summit']; uid: string }) {
-  const cx = HX + SHEET_BOX.x + SHEET_BOX.w / 2
+function Sheet({ t, sm, uid, fig }: { t: number; sm: SceneArgs['summit']; uid: string; fig: (k: string) => string }) {
+  const cx = HX + LX
+  // List 8: the first frame is beat 3's last (its ledger, as it stands); the ledger's words and dots give way to the
+  // same rows as strips, in place, as the one row lifts.
+  const lo = 1 - phase(t, 120, 480, 'inOut'), so = 1 - lo
   return (
     <g opacity={1 - 0.55 * row1(t).focus}>
-      <defs>
-        <pattern id={`${uid}-rows`} width={14} height={7} patternUnits="userSpaceOnUse">
-          <rect x={0} y={0} width={10} height={3} rx={1.5} fill="#B8A8D0" opacity={0.18} />
-        </pattern>
-      </defs>
-      <rect x={HX + SHEET_BOX.x + 6} y={SHEET_BOX.y + 6} width={SHEET_BOX.w - 12} height={SHEET_BOX.h - 3 * 36 - 30} fill={`url(#${uid}-rows)`} />
+      {lo > 0 && (
+        <g transform={`translate(${HX} 0)`} opacity={lo.toFixed(3)}>
+          <Ledger t={1e6} at={0} tonightAt={0} names={['recent', 'time', 'calendar', 'weather', 'now'].map((k) => sayIn(2, k))} col={sayIn(3, 'col')}
+            tonight={sayIn(3, 'tonight')} sm={sm} fig={fig} say={(k) => sayIn(3, k)} />
+        </g>
+      )}
+      {so > 0 && <g opacity={so.toFixed(3)}>
       {LEAVING.map((at, j) => {
-        const y = SHEET_BOX.y + 30 + j * 36
+        if (j === ROW.j) return null
+        const y = rowY(j)
         const p = phase(t, at, 520, 'in')
         if (p >= 1) return null
-        if (p <= 0) return <RowStrip key={j} x={cx} y={y} s={0.8} shown={18} />
+        if (p <= 0) return <StillRow key={j} x={cx} y={y} s={LS} shown={18} />
         // The row slides to the sheet's edge, narrowing to a bead where the stream begins.
         const x = cx + (SHEET_EDGE.x - cx) * p
         const yy = y + (SHEET_EDGE.y - y) * p * p
-        return <g key={j} transform={`translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(1 - 0.985 * p).toFixed(3)} ${(1 - 0.75 * p).toFixed(3)})`}><RowStrip x={0} y={0} s={0.8} shown={18} /></g>
+        return <g key={j} transform={`translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(1 - 0.985 * p).toFixed(3)} ${(1 - 0.75 * p).toFixed(3)})`}><StillRow x={0} y={0} s={LS} shown={18} /></g>
       })}
       {IDS.map((id, i) => {
         const r = TONIGHT.row(i)
         const moved = cellsOf(sm, id).filter((c) => c.moved).map((c) => c.i)
-        return <RowStrip key={id} x={HX + r.x} y={r.y} s={r.s} shown={18} changed={moved} />
+        return <StillRow key={id} x={HX + r.x} y={r.y} s={r.s} shown={18} changed={moved} />
       })}
+      </g>}
     </g>
   )
 }
@@ -93,6 +102,9 @@ const CELLS: number[] = (() => {
   }
   return out
 })()
+/** Round 6: the row rides the stream and the trunk as a small strip (RIDE_S), its beads centred on the path (CELL_MID). */
+const CELL_MID = -(CELLS[0] + CELLS[CELLS.length - 1]) / 2
+const RIDE_S = 0.32
 
 /**
  * One row, shown as a row once: lifted out of the sheet and drawn large over a soft shadow, its place and its eighteen
@@ -107,11 +119,11 @@ function CarriedRow({ t, uid }: { t: number; uid: string }) {
       {gather < 1 && (
         <g>
           <rect x={ROW.x - 400 * s} y={ROW.y - 10 * s} width={800 * s} height={40 * s} rx={14 * s} fill={SHADOW} opacity={0.5 * lift * (1 - gather)} />
-          <RowStrip x={ROW.x} y={ROW.y} s={s} shown={gather > 0 ? 0 : 18} o={1 - gather} />
-          {gather > 0 && CELLS.map((c, i) => <circle key={i} cx={(ROW.x + c * s * (1 - gather)).toFixed(1)} cy={ROW.y} r={(9 * s).toFixed(1)} fill={`url(#${uid}-bead)`} />)}
+          {/* Round 6: the row never becomes a plain dot: it shrinks, still a strip of the same dots in the same order. */}
+          <StillRow x={ROW.x + CELL_MID * RIDE_S * gather} y={ROW.y} s={s * (1 - gather) + RIDE_S * gather} shown={18} />
         </g>
       )}
-      {gather >= 1 && b.k > 0 && <circle cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r={12} fill={`url(#${uid}-bead)`} opacity={b.k} />}
+      {gather >= 1 && b.k > 0 && <StillRow x={b.x + CELL_MID * RIDE_S} y={b.y} s={RIDE_S} shown={18} o={b.k} />}
     </g>
   )
 }
@@ -171,7 +183,7 @@ function RowQueue({ t, k }: { t: number; k: number }) {
     if (go >= 1) continue
     const x = 60 + (330 - 60) * go
     const yy = y + (CHANNEL_Y - y) * go * go
-    out.push(<g key={j} transform={`translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(1 - 0.9 * go).toFixed(3)} ${(1 - 0.6 * go).toFixed(3)})`}><RowStrip x={0} y={0} s={0.46} shown={15} /></g>)
+    out.push(<g key={j} transform={`translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(1 - 0.9 * go).toFixed(3)} ${(1 - 0.6 * go).toFixed(3)})`}><StillRow x={0} y={0} s={0.46} shown={15} /></g>)
   }
   return <g opacity={(0.85 * k).toFixed(3)}>{out}</g>
 }
@@ -240,7 +252,7 @@ function Grove({ t, uid }: { t: number; uid: string }) {
     const x = slot.x, y = slot.y, s = slot.s * g
     // List 4 (the blind comparison): the trees are crisp and opaque, in rows of depth; the back rows are the dark
     // version of the tree, not more transparent (overlapping transparent trees made a haze).
-    const far = slot.s / STEP_BACK.s < 0.62
+    const far = slot.s / STEP_BACK.s < 0.62 || i > 20
     const o = stage * (0.6 + 0.4 * g) * (q < 0.8 ? 1 : 1 - (q - 0.8) / 0.2)
     if (o < 0.04) continue
     out.push(<use key={i} href={`#${uid}-mini${far ? '-far' : ''}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={o.toFixed(3)} />)
@@ -373,9 +385,11 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   // The heap and its words shrink aside as the camera pulls back, and go (they are what is left, not the models).
   const aside = leave3(t)
   // List 6: the errors left shrink into the model's own lantern (they are what it still gets wrong), not off the stage.
-  const SAN_L = lanternAt(SAN_PATCH), PIV = { x: POOL.x, y: POOL.y - 60 }
-  const heapT = aside > 0 ? `translate(${(PIV.x + (SAN_L.x - PIV.x) * aside).toFixed(1)} ${(PIV.y + (SAN_L.y - PIV.y) * aside).toFixed(1)}) scale(${Math.exp(Math.log(0.05) * aside).toFixed(4)}) translate(${-PIV.x} ${-PIV.y})` : ''
-  const heapO = 1 - phase(t, 16150, 450, 'inOut')
+  const PIV = { x: POOL.x, y: POOL.y - 60 }
+  const heapT = aside > 0 ? `translate(${(PIV.x + (MID.x - PIV.x) * aside).toFixed(1)} ${(PIV.y + (MID.y - 70 - PIV.y) * aside).toFixed(1)}) scale(${Math.exp(Math.log(0.12) * aside).toFixed(4)}) translate(${-PIV.x} ${-PIV.y})` : ''
+  const heapO = 1 - phase(t, 15750, 500, 'inOut')
+  // Round 6: the pile's words cut cleanly before anything moves; the pile itself pours into the gathering forest.
+  const cut3 = 1 - phase(t, 15000, 200)
   // The 199 becomes the first grove's tag ("199 trees"), pinned under that grove for the rest of the step (list 6).
   // List 6: in 4.2 the count stands left of the pile, on the floor, not stacked over "Still wrong".
   const C0 = { x: POOL.x - 205, y: POOL.y - 4 }
@@ -387,18 +401,23 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   // List 7: each question pinned to its row's first lantern, at the lantern's height, in two lines; the one apart's
   // over its own lantern, in its own light.
   const rowLantern = (kind: 'demand' | 'ttf') => lanternAt(PATCHES.filter((p) => p.kind === kind).sort((a, b) => a.x - b.x)[0] ?? SAN_PATCH)
+  // Round 6: two large rows, each question large as its row's header, above its row at the left; the one apart's over
+  // its own lantern at the right of the front row.
   const groups: { kind: 'demand' | 'ttf' | 'doubt'; x: number; y: number; anchor: 'middle' | 'start' | 'end'; two: boolean }[] = [
-    { kind: 'demand', x: rowLantern('demand').x - 44, y: rowLantern('demand').y - 6, anchor: 'end', two: true },
-    { kind: 'ttf', x: rowLantern('ttf').x - 44, y: rowLantern('ttf').y - 6, anchor: 'end', two: true },
-    { kind: 'doubt', x: 1594, y: lanternAt(DOUBT).y - 46, anchor: 'end', two: false },
+    { kind: 'demand', x: COL0 - 70, y: rowLantern('demand').y - 72, anchor: 'start', two: false },
+    { kind: 'ttf', x: COL0 - 70, y: rowLantern('ttf').y - 80, anchor: 'start', two: false },
+    { kind: 'doubt', x: 1590, y: rowLantern('demand').y - 72, anchor: 'end', two: false },
   ]
   const halves = (s: string): [string, string] => { const w = s.split(" "); let best = 1, bl = 1e9; for (let h = 1; h < w.length; h++) { const l = Math.max(w.slice(0, h).join(" ").length, w.slice(h).join(" ").length); if (l < bl) { bl = l; best = h } } return [w.slice(0, best).join(" "), w.slice(best).join(" ")] }
   // "Trained once" as a picture (list 7): one strip of the history, 3 Jun to 29 Nov, under all seventeen; one light runs
   // along it once, lighting each lantern as it passes, and then the strip goes dark.
-  const STRIP = { x0: COL0 - 40, x1: lanternAt(DOUBT).x + 50, y: SAN_PATCH.y + 122 }
-  const stripK = phase(t, 15700, 700, 'out') * (1 - 0.35 * phase(t, 21300, 600, 'inOut'))
-  const runX = 1600 * Math.max(0, Math.min(1.08, (t - 19650) / 1500))
-  const runK = t > 19650 && t < 21350 ? 1 - phase(t, 21000, 350) : 0
+  // Round 6: the strip stays inside the margins at every size; one bright sweep runs along it, leaves it lit (locked).
+  const STRIP = { x0: COL0 - 60, x1: Math.min(1490, lanternAt(DOUBT).x + 40), y: SAN_PATCH.y + 122 }
+  const stripK = phase(t, 17300, 600, 'out')
+  const runU = Math.max(0, Math.min(1, (t - RUN0) / (RUN1 - RUN0)))
+  const runX = STRIP.x0 + (STRIP.x1 - STRIP.x0) * runU
+  const runK = t > RUN0 && t < RUN1 + 500 ? 1 - phase(t, RUN1, 450) : 0
+  const lockK = t > RUN0 ? 1 : 0
   const sum = say('models_sum')
 
   return (
@@ -414,7 +433,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {(() => {
           // List 7: in 4.3 the cone first holds the one model in the centre (m), then follows it to its place (c).
           const e = phase(t, 2300, 1300, 'inOut'), a = phase(t, 8200, 1500, 'inOut'), m = gatherMid3(t), c = shrink3(t), d = phase(t, 17500, 1600, 'inOut')
-          const x1 = 560 + (TRUNK.pts[0][0] - 560) * e
+          // Round 6: the light moves along the path towards the leaf the row lands on.
+          const x0 = 560 + (TRUNK.pts[0][0] - 560) * e, x1 = x0 + (LAND.x - x0) * 0.85 * seek1(t)
           const x2 = x1 + (800 - x1) * a, y2 = 70 + 290 * a, f2 = FLOOR - 116 * a
           const x3 = x2 + (MID.x - x2) * m, y3 = y2 + (-40 - y2) * m, f3 = f2 + (MID.y + 12 - f2) * m
           const x = (x3 * (1 - c) + SAN_PATCH.x * c) * (1 - d) + 640 * d
@@ -424,30 +444,30 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         })()}
         {/* List 6: "Is this report real?" stands in its own light, a second lamp over the one apart. */}
         {t >= S3.start && ground3(t, 'doubt') > 0 && <RoomLamp uid={`${uid}-d`} x={DOUBT.x} y={-40} floor={DOUBT.y + 12} k={0.7 * ground3(t, 'doubt')} />}
-        {t < 3000 && <Sheet t={t} sm={summit} uid={uid} />}
+        {t < 3000 && <Sheet t={t} sm={summit} uid={uid} fig={fig} />}
         {inS1 && <Inflow g={grow1(t, -2)} k={1 - dim} />}
         {inS1 && <RowQueue t={t} k={phase(t, 1300, 500, 'out') * (1 - dim)} />}
         {heapO > 0 && (
           <g transform={heapT} opacity={heapO.toFixed(3)}>
             <Pool k={pool2(t)} still={still} life={life} />
             {/* List 5: the start's dashed outline stays where the first pile stood; the pile drains inside it. */}
-            {t >= 9600 && <path d={HEAP_OUTLINE} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 9600, 400, 'out')).toFixed(3)} />}
+            {t >= 10000 && <path d={HEAP_OUTLINE} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 10000, 400, 'out')).toFixed(3)} />}
             {t >= S2.start && <Heap t={t} uid={uid} sink={0} from={leafOf} />}
             {/* List 6: the first wrong one named where it turns orange, at its leaf. */}
-            {t >= 8300 && t < 9800 && (() => { const [lx, ly] = leafOf(PILE.length - 1); return <Label x={lx - 22} y={ly + 8} text={say('wrong_guess')} size={LABEL.size.name} anchor="end" o={warm2(t, PILE.length - 1) * (1 - phase(t, 9300, 400))} /> })()}
+            {t >= 8300 && t < 9950 && (() => { const [lx, ly] = leafOf(PILE.length - 1); return <Label x={lx - 22} y={ly + 8} text={say('wrong_guess')} size={LABEL.size.big} anchor="end" o={warm2(t, PILE.length - 1) * (1 - phase(t, 9550, 350))} /> })()}
             {/* List 7: one name for the pile, "Errors left", in 4.2 and 4.3. */}
-            {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('errors_left')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t)} />}
+            {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('errors_left')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * cut3} />}
             {/* List 7, the curve's two numbers (FIGS): the first tree's error by its dashed outline, 199 trees' by the pile.
                 The pile ends at 57 % of its first size (round(100 x still_wrong)), never smaller. */}
-            {t >= 13500 && <Label x={POOL.x - 112} y={POOL.y - 128} text={say('errors_first')} size={22} anchor="end" o={phase(t, 13600, 500, 'out')} />}
-            {t >= 13500 && <Label x={POOL.x - 205} y={POOL.y + 46} text={say('errors_last')} size={22} anchor="end" o={phase(t, 13900, 500, 'out')} />}
+            {t >= 13750 && <Label x={POOL.x - 112} y={POOL.y - 136} text={say('errors_first')} size={26} anchor="end" o={phase(t, 13800, 450, 'out') * cut3} />}
+            {t >= 13750 && <Label x={POOL.x - 152} y={POOL.y - 64} text={say('errors_last')} size={26} anchor="end" o={phase(t, 14050, 450, 'out') * cut3} />}
           </g>
         )}
         {t >= S2.start && t < S3.start && <Sips t={t} />}
         {t >= S2.start && fo > 0 && <g transform={ft} opacity={foH.toFixed(3)}><Grove t={t} uid={uid} /></g>}
         {q0 < 1 && fo > 0 && (
           <g transform={ft} opacity={foH.toFixed(3)}><g transform={tree0}>
-            <TreeArt grow={grow} stream={stream1(t) * (1 - 0.6 * dim) * (1 - 0.7 * phase(t, 9700, 600, 'inOut'))} flow={flow} beads={beads1(t) * (1 - dim)}
+            <TreeArt grow={grow} stream={stream1(t) * (1 - 0.15 * dim) * (1 - 0.7 * phase(t, 9700, 600, 'inOut'))} flow={flow} beads={beads1(t) * (1 - dim)}
               ask={(id) => ask1(t, id)} light={light} dim={0} beadFill={`url(#${uid}-bead)`}
               queue={t < S2.start ? queue1(t) : undefined} main={onMain} front={pour1(t)} piles={piles1(t) * (1 - dim)} />
             {t < S2.start + 600 && (
@@ -465,8 +485,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {t >= S3.start && groups.map((g) => {
           const [a, b] = g.two ? halves(say(g.kind)) : [say(g.kind), '']
           return <g key={g.kind}>
-            <Label x={g.x} y={b ? g.y - 25 : g.y} text={a} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />
-            {b && <Label x={g.x} y={g.y + 25} text={b} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />}
+            <Label x={g.x} y={b ? g.y - 25 : g.y} text={a} size={LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />
+            {b && <Label x={g.x} y={g.y + 25} text={b} size={LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />}
           </g>
         })}
         {/* The history strip, 3 Jun to 29 Nov, under all seventeen (list 7: "Trained once" as a picture). */}
@@ -491,14 +511,14 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         <Lights blur={12} strength={0.9} mode="screen">
           {q0 < 1 && fo > 0 && (
             <g transform={ft} opacity={foH.toFixed(3)}><g transform={tree0}>
-              <StreamLights grow={grow} k={0.4 * stream1(t) * (1 - dim) * (1 - phase(t, 9700, 600, 'inOut')) * (0.86 + 0.14 * sway(7, life, 0.25))} />
-              <BlossomLights grow={grow} light={(id) => light(id) * (1 - 0.5 * dim)} />
+              <StreamLights grow={grow} k={0.4 * stream1(t) * (1 - 0.25 * dim) * (1 - phase(t, 9700, 600, 'inOut')) * (0.86 + 0.14 * sway(7, life, 0.25))} />
+              <BlossomLights grow={grow} light={(id) => light(id)} />
             </g></g>
           )}
           {t < 3100 && (() => {
             // The row's bead: its light gathers as its signals do, and goes with it.
             const g = row1(t).gather, bd = bead1(t)
-            return g > 0 && bd.k > 0 ? <circle cx={bd.x.toFixed(1)} cy={bd.y.toFixed(1)} r={18} fill={BEAD.pale[0]} opacity={0.9 * g * bd.k} /> : null
+            return g > 0 && bd.k > 0 ? <ellipse cx={bd.x.toFixed(1)} cy={bd.y.toFixed(1)} rx={92} ry={12} fill={BEAD.pale[0]} opacity={0.4 * g * bd.k} /> : null
           })()}
           {pool2(t) * heapO > 0 && <g transform={heapT}><ellipse cx={POOL.x} cy={POOL.y - 44} rx={(195 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} ry={(60 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} fill={LAMP.amber} opacity={0.32 * pool2(t) * heapO} /></g>}
           {t >= S3.start && PATCHES.map((p) => {
@@ -519,10 +539,12 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             const y = STRIP.y - (STRIP.y - top) * u
             return <rect key={`r-${p.id}`} x={p.x - 10} y={y.toFixed(1)} width={20} height={(STRIP.y - y).toFixed(1)} rx={10} fill={`url(#${uid}-pass)`} opacity={(0.9 * Math.sin(Math.PI * u)).toFixed(3)} />
           })}
-          {runK > 0 && runX > STRIP.x0 && runX < STRIP.x1 + 120 &&<rect x={(Math.min(runX, STRIP.x1) - 110).toFixed(1)} y={STRIP.y - 6} width={110} height={12} rx={6} fill={LABEL.cream} opacity={(0.95 * runK).toFixed(3)} />}
+          {/* Round 6: the sweep leaves the half year lit behind it, and the strip stays lit (locked). */}
+          {lockK > 0 && runX > STRIP.x0 + 14 && <rect x={STRIP.x0} y={STRIP.y - 6} width={(runX - STRIP.x0).toFixed(1)} height={12} rx={6} fill={LABEL.cream} opacity={0.5} />}
+          {runK > 0 && runX > STRIP.x0 + 60 && <rect x={(runX - 110).toFixed(1)} y={STRIP.y - 7} width={110} height={14} rx={7} fill={LABEL.cream} opacity={(0.95 * runK).toFixed(3)} />}
         </Lights>
         {/* Step 2's count, "199 trees" (list 6: the unit in words); in step 3 it becomes the Sanitation grove's own tag, under it. */}
-        {t >= S2.start && <Label x={cAt.x} y={cAt.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={Math.round(LABEL.size.big + (LABEL.size.name - LABEL.size.big) * sh)} anchor="end" o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - 0.15 * sh)} />}
+        {t >= S2.start && <Label x={cAt.x} y={cAt.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={Math.round(LABEL.size.big + (LABEL.min - LABEL.size.big) * sh)} anchor="end" o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - 0.15 * sh)} />}
       </Camera>
 
 
@@ -549,7 +571,7 @@ const mod: SceneModule = {
   Scene,
   // In safe-area units on the frame: tonight's middle row on the first frame (beat 3's camera, 800 470 at 1.05); the
   // garden's middle (the lantern set apart) on the last.
-  handIn: { x: 800, y: 450 + (TONIGHT.row(1).y - 470) * 1.05, s: TONIGHT.row(1).s * 1.05 },
+  handIn: { x: 800 + (LX - B3_LAST_SHOT.x) * B3_LAST_SHOT.zoom, y: 450 + (TONIGHT.row(1).y - B3_LAST_SHOT.y) * B3_LAST_SHOT.zoom, s: LS * B3_LAST_SHOT.zoom },
   // List 5: step 3 ends at zoom 1 over the terraces, so the one apart's lantern is where it stands.
   handOut: { x: lanternAt(DOUBT).x, y: lanternAt(DOUBT).y, s: 1 },
 }

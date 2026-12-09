@@ -1,7 +1,7 @@
 // Beat 6's own props (B14 S4): the memory (the half year's nights plus tonight, as a ribbon and as an orbit round the
 // loop), the night window, the scalloped arch, the label. Every count comes from the files: the nights from
 // figs.history (from, to, days), BCC's event nights from summit.history.events, the models' windows from summit.plan.train.
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
 import { LAMP, Label as ArtLabel, NightWindow as ArtNightWindow, WOOD, mixLab } from '../../art'
 import { GROUND, SAFE_H, SAFE_W } from '../../engine/kit'
 import { RING_STAGE } from '../../engine/types'
@@ -146,7 +146,7 @@ export function ribbonAt(i: number, open = 1): { x: number; y: number; s: number
 /** LOOP's ring track on the stage at its large size (ring/geom.ts at k 1, RING_STAGE's box 2r across 1,000 units). */
 const RU = RING_STAGE.r / 500
 /** ENGINE's `ring.scale` on 6.1: the large loop at 1.25 times RING_STAGE, so the track (and the nights on it) scale with it. */
-export const RING_SCALE = 1.25
+export const RING_SCALE = 1.35
 const TRACK = { cx: RING_STAGE.x, cy: RING_STAGE.y + 22 * RU * RING_SCALE, rx: 410 * RU * RING_SCALE, ry: 410 * 0.585 * RU * RING_SCALE }
 /** The orbit round the large loop: close round its track, clear of its stations and names, at the track's tilt. */
 export const ORBIT = { cx: TRACK.cx, cy: TRACK.cy + 6, rx: TRACK.rx + 50, ry: TRACK.ry + 36 } // the nights ring the loop just outside its floor, inside its stop names
@@ -238,7 +238,7 @@ const FEST = ['#FFC861', '#FF7A8A', '#7FE0C0', '#FFE6A0']
  * three people), rain (a darker sky, slanting rain, umbrellas, the lamp's light smeared on the wet ground), a festival
  * (strings of coloured lights, diyas along the ground, people out), a match (a floodlight's beam, a row of watchers).
  */
-function NightScene({ x, y, w, h, i, kind, k }: { x: number; y: number; w: number; h: number; i: number; kind: NightKind; k: number }): ReactElement {
+function NightSceneRaw({ x, y, w, h, i, kind, k }: { x: number; y: number; w: number; h: number; i: number; kind: NightKind; k: number }): ReactElement {
   const r = (n: number) => hash(i, n)
   const gy = y + h * 0.72 // the ground line
   const hx0 = x + w * 0.12, hx1 = x + w * 0.88, ht = gy - h * 0.2
@@ -304,6 +304,8 @@ function NightScene({ x, y, w, h, i, kind, k }: { x: number; y: number; w: numbe
     </g>
   )
 }
+/** Memoised (KIT's frame budget): its caller rounds x, y, w, h and k, so a still or slow window re-renders rarely. */
+const NightScene = memo(NightSceneRaw)
 
 
 /**
@@ -336,7 +338,7 @@ export function NightWindow({ x, y, s = 1, i = 0, lit = 0, ev = 0, size = 0, ton
       {sceneK > 0.02 ? (
         <g>
           <g opacity={sceneK}>
-            <NightScene x={x - w / 2} y={y - h / 2} w={w} h={h} i={i} kind={tonight ? "bcc" : kindOf(i)} k={Math.min(1, on * vary + flare * 0.3)} />
+            <NightScene x={Math.round(x - w / 2)} y={Math.round(y - h / 2)} w={Math.round(w)} h={Math.round(h)} i={i} kind={tonight ? "bcc" : kindOf(i)} k={Math.round(Math.min(1, on * vary + flare * 0.3) * 50) / 50} />
           </g>
           {/* The panes' wood over the evening, as ART's window has it. */}
           <rect x={x - f * 0.3} y={y - h / 2} width={f * 0.6} height={h} fill={WOOD.shade} opacity={sceneK} />

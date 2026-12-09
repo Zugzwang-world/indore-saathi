@@ -436,16 +436,31 @@ async function perf() {
 
 /** perf --handoffs: each hand-off into a beat's first step on the chapter page (from the arrival or beat n-1's held end
  *  frame, then next), its first 24 frames measured the way perf measures a step, the first frame (the mount of the new
- *  beat, the outgoing frame and its words) counted too. */
+ *  beat, the outgoing frame and its words) counted too; and the hold's first second before it (life 5000 to 6000 ms),
+ *  where the next beat is mounted ahead, its worst frame. */
 async function perfHandoffs(w, h, beats) {
   const { ctx, page, errors } = await open(w, h, 'chapter&capture', false)
   for (const at of beats) {
     const res = await page.evaluate(async ([a, fr]) => {
-      if (a === 1) { window.__loop.go(0, 0, false); window.__seek(0, 6000) } else {
+      // The hold before the press, its life ticked from 5000 to 6000 ms: the frame that mounts the next beat is in it.
+      let hold = () => window.__seek(0, 5000)
+      if (a === 1) window.__loop.go(0, 0, false); else {
         window.__loop.go(a - 1, 0, false)
         const ends = (window.__scene?.steps ?? []).map((s) => s.end)
         window.__loop.go(a - 1, ends.length - 1, false)
-        window.__seek(ends[ends.length - 1], 6000, ends.length - 1)
+        hold = (l) => window.__seek(ends[ends.length - 1], l ?? 5000, ends.length - 1)
+      }
+      hold(5000)
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      const held = []
+      for (let l = 5000 + fr; l <= 6000; l += fr) {
+        await new Promise((done) => requestAnimationFrame(() => {
+          const t0 = performance.now()
+          if (a === 1) window.__seek(0, l); else hold(l)
+          const ch = new MessageChannel()
+          ch.port1.onmessage = () => { held.push(performance.now() - t0); done() }
+          ch.port2.postMessage(0)
+        }))
       }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
       const work = []
@@ -459,9 +474,10 @@ async function perfHandoffs(w, h, beats) {
         }))
       }
       const b = [...work].sort((x, y) => x - y)
-      return { first: +work[0].toFixed(1), median: +b[Math.floor(b.length / 2)].toFixed(1), worst: +b[b.length - 1].toFixed(1), over: work.filter((x) => x > 33).length }
+      const hb = [...held].sort((x, y) => x - y)
+      return { hold: +hb[hb.length - 1].toFixed(1), holdAt: Math.round(held.indexOf(hb[hb.length - 1]) * fr), first: +work[0].toFixed(1), median: +b[Math.floor(b.length / 2)].toFixed(1), worst: +b[b.length - 1].toFixed(1), over: work.filter((x) => x > 33).length, worstAt: work.indexOf(b[b.length - 1]), frames: work.map((x) => +x.toFixed(1)) }
     }, [at, 1000 / 60])
-    const line = `hand-off into ${at}.1 at ${w}x${h}: first frame ${res.first} ms, median ${res.median}, worst ${res.worst}, ${res.over} of 24 over 33 ms`
+    const line = `hand-off into ${at}.1 at ${w}x${h}: the hold's worst frame ${res.hold} ms (${res.holdAt} ms in); first frame ${res.first} ms, median ${res.median}, worst ${res.worst} (frame ${res.worstAt + 1}), ${res.over} of 24 over 33 ms`
     console.log(line)
     report.perf.push({ into: at, line, ...res })
   }
@@ -480,7 +496,7 @@ async function shoot(page, dir, i, sinceChange) {
  *  gate M8's measure of a build in CSS (check.mjs --timing reads the closing page's the same way). */
 const cssBuild = (page) => page.evaluate(() => document.getAnimations().reduce((m, a) => {
   const el = a.effect?.target
-  if (el && el.closest && el.closest('.dv-bar, .dv-note, .dv-steps, .dv-links, [data-dev]')) return m
+  if (el && el.closest && el.closest('.dv-bar, .dv-note, .dv-steps, .dv-links, [data-dev], .lp-slot-pre')) return m
   const end = Number(a.effect?.getComputedTiming().endTime)
   return Number.isFinite(end) ? Math.max(m, end) : m
 }, 0))
@@ -1135,11 +1151,11 @@ async function overlap() {
     for (let at = 1; at <= 6; at++) {
       if (!handInto(at)) continue
       const from = await page.evaluate((a) => {
-        if (a === 1) { window.__loop.go(0, 0, false); window.__seek(0, 6000); return 'arrival' }
+        if (a === 1) { window.__loop.go(0, 0, false); window.__seek(0, 5000); window.__seek(0, 6000); return 'arrival' }
         window.__loop.go(a - 1, 0, false)
         const ends = (window.__scene?.steps ?? []).map((s) => s.end)
         window.__loop.go(a - 1, ends.length - 1, false)
-        window.__seek(ends[ends.length - 1], 6000, ends.length - 1)
+        window.__seek(ends[ends.length - 1], 5000, ends.length - 1); window.__seek(ends[ends.length - 1], 6000, ends.length - 1)
         return `${a - 1}.${ends.length}`
       }, at)
       const name = `${from}>${at}.1`
@@ -1197,9 +1213,112 @@ async function overlap() {
   if (atEnd > 0) process.exitCode = 1
 }
 
-const RUN = { frames, ghost, still, perf, mp4, board, sitting, strip, words, flight, overlap }
+/**
+ * slots: the pre-mount's checks on the chapter page (1440x900). At each beat's last step held: two slots, the next beat's
+ * hidden (visibility hidden, inert, its CSS animations paused at 0) and unchanged over 30 ticks of the clocks (no DOM
+ * mutation: it runs no clock). Pressed on: the leaving and the live slot, then only the live one after the hand-off. ← and
+ * PageUp each step back (the step or the beat changes). Under reduced motion one slot at every hold. Exits 1 on a failure.
+ */
+async function slots() {
+  const lines = []
+  const fail = (s) => { lines.push(`FAIL ${s}`); process.exitCode = 1 }
+  const ok = (s) => lines.push(`ok   ${s}`)
+  const { ctx, page, errors } = await open(1440, 900, 'chapter&capture', false)
+  let most = 0
+  // The arrival: nothing mounted while it builds; beat 1 hidden from PRE_AFTER_MS after it has built; shown on the press.
+  const arr = await page.evaluate(() => {
+    window.__loop.go(0, 0, false)
+    const n = (life) => { window.__seek(0, life); return document.querySelectorAll('.lp-slot-pre').length }
+    const out = { building: n(2000), due: n(4500), built: n(5200) }
+    const pre = document.querySelector('.lp-slot-pre')
+    out.vis = pre ? getComputedStyle(pre).visibility : ''
+    window.__loop.next()
+    window.__seek(0, 5300, 0)
+    out.live = document.querySelectorAll('.lp-slot-live').length
+    out.slots = document.querySelectorAll('.lp-slot').length
+    return out
+  })
+  if (arr.building === 0 && arr.due === 0 && arr.built === 1 && arr.vis === 'hidden' && arr.live === 1 && arr.slots === 1) ok(`arrival: none while it builds, 1.1 hidden 600 ms after it has built, live on the press`)
+  else fail(`arrival: ${JSON.stringify(arr)}`)
+  for (let at = 1; at <= 5; at++) {
+    const r = await page.evaluate(async (a) => {
+      window.__loop.go(a, 0, false)
+      const ends = (window.__scene?.steps ?? []).map((s) => s.end)
+      window.__loop.go(a, ends.length - 1, false)
+      window.__seek(ends[ends.length - 1], 5000, ends.length - 1); window.__seek(ends[ends.length - 1], 6000, ends.length - 1)
+      await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d)))
+      const pre = document.querySelector('.lp-slot-pre')
+      const out = { slots: document.querySelectorAll('.lp-slot').length, pre: Boolean(pre), vis: '', inert: false, anims: 0, moving: 0, muts: 0, words: 0 }
+      if (pre) {
+        out.vis = getComputedStyle(pre).visibility
+        out.inert = pre.hasAttribute('inert')
+        const an = document.getAnimations().filter((x) => pre.contains(x.effect?.target))
+        out.anims = an.length
+        out.moving = an.filter((x) => x.playState !== 'paused' || (x.currentTime ?? 0) > 0).length
+        const mo = new MutationObserver((m) => { out.muts += m.length })
+        mo.observe(pre, { subtree: true, attributes: true, childList: true, characterData: true })
+        for (let i = 0; i < 30; i++) window.__seek(ends[ends.length - 1], 6000 + 16 * (i + 1), ends.length - 1)
+        await new Promise((d) => setTimeout(d, 0))
+        mo.disconnect()
+      }
+      out.words = document.querySelector('.lp-slot-live .lp-slot-words')?.querySelectorAll('text').length ?? 0
+      window.__loop.next()
+      window.__seek(0, 6000, 0)
+      out.handSlots = document.querySelectorAll('.lp-slot').length
+      out.handLeaving = Boolean(document.querySelector('.lp-slot-leaving'))
+      window.__seek(400, 6400, 0)
+      out.afterSlots = document.querySelectorAll('.lp-slot').length
+      return out
+    }, at)
+    most = Math.max(most, r.slots, r.handSlots, r.afterSlots)
+    const name = `${at}.last held`
+    if (r.slots === 2 && r.pre && r.vis === 'hidden' && r.inert && r.moving === 0 && r.muts === 0) ok(`${name}: 2 slots, ${at + 1}.1 hidden, inert, ${r.anims} CSS animations paused at 0, no DOM change over 30 ticks; words clone ${r.words} texts`)
+    else fail(`${name}: ${JSON.stringify(r)}`)
+    if (r.handSlots === 2 && r.handLeaving && r.afterSlots === 1) ok(`${at} > ${at + 1}.1: leaving and live, then the live one alone at 400 ms`)
+    else fail(`${at} > ${at + 1}.1: ${JSON.stringify(r)}`)
+  }
+  // ← and PageUp step back (the page's key listener, as a presenter's clicker sends them).
+  for (const key of ['ArrowLeft', 'PageUp']) {
+    const before = await page.evaluate(() => { window.__loop.go(3, 0, false); window.__loop.go(3, 1, false); return window.__loop.snap() })
+    await page.keyboard.press(key)
+    const after = await page.evaluate(() => window.__loop.snap())
+    if (after.at !== before.at || after.step !== before.step) ok(`${key}: ${before.at}.${before.step + 1} to ${after.at}.${after.step + 1}`)
+    else fail(`${key}: stayed at ${before.at}.${before.step + 1}`)
+    await page.evaluate(() => { const s = window.__loop.snap(); window.__loop.go(s.at, s.step, false) })
+    const n = await page.evaluate(() => document.querySelectorAll('.lp-slot').length)
+    most = Math.max(most, n)
+  }
+  await ctx.close()
+  // Reduced motion: nothing mounted ahead.
+  const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce' })
+  const rp = await rctx.newPage()
+  await rp.goto(`${BASE}?chapter&capture`, { waitUntil: 'networkidle' })
+  await rp.evaluate(() => Promise.all([window.__ready, document.fonts?.ready]))
+  const red = await rp.evaluate(async () => {
+    const n = []
+    for (let a = 1; a <= 5; a++) {
+      window.__loop.go(a, 0, false)
+      const ends = (window.__scene?.steps ?? []).map((s) => s.end)
+      window.__loop.go(a, ends.length - 1, false)
+      window.__seek(ends[ends.length - 1], 5000, ends.length - 1); window.__seek(ends[ends.length - 1], 6000, ends.length - 1)
+      await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d)))
+      n.push(document.querySelectorAll('.lp-slot').length)
+    }
+    return n
+  })
+  await rctx.close()
+  if (red.every((x) => x === 1)) ok(`reduced motion: one slot at each beat's last hold (${red.join(', ')})`)
+  else fail(`reduced motion: slots ${red.join(', ')}`)
+  lines.push(`at most ${most} slots mounted`)
+  if (most > 2) fail(`more than two slots mounted (${most})`)
+  if (errors.length) fail(`${errors.length} page errors: ${errors[0]}`)
+  for (const l of lines) console.log(l)
+  report.slots = lines
+}
+
+const RUN = { frames, ghost, still, perf, mp4, board, sitting, strip, words, flight, overlap, slots }
 if (!RUN[what]) {
-  console.error(`capture: unknown "${what}" (frames, ghost, sitting, strip, words, flight, overlap, still, perf, mp4, board, pair)`)
+  console.error(`capture: unknown "${what}" (frames, ghost, sitting, strip, words, flight, overlap, slots, still, perf, mp4, board, pair)`)
   process.exitCode = 2
 } else {
   try {
