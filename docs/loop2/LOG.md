@@ -1400,3 +1400,19 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **Checks:** every word is still settled by 3.9 s, and the two reads match. Timing, words and overlap pass.
   - BCC is not moved: the hall is shared with the closing page.
 - 04:53 **Round 9 stranger on beats 2 and 3: 4 of 4.** 3.2: "a single row of signals for one place, time slot and night ... multiplies into a growing grid until it reaches 180 days, 56 places and 20,155 reports".
+- 04:54 **S1's list 10 merged** (`2205170`).
+  - **5.2:** BCC's history row gains one marble for tonight, fed by the three fixes as sparks (a marble is an evening, the lead's truth call). The flare is tamed and the gate title dropped.
+  - **1.2:** the card tears in the chief's hands into the two agents' slips, which are held apart a beat, then thrown on two arcs. The M7 end frame is unchanged.
+  - **1.1:** the three spots spread left, centre and right.
+  - **5.1:** BCC is Gate 2 on the map.
+  - **Checks:** timing on loop2 is 110.9 s, with the closing page settled at 7.6 s.
+- 04:54 **List 11 to S1, one item:** keep 1.2's Streetlights slip inside the frame in flight.
+- 04:54 **Round 9 critic B on beats 2 and 3:**
+  - 2.1: 2,2,2,3,2,3,2,2,3
+  - 2.2: 2,2,1,3,2,2,2,2,3
+  - 3.1: 3,3,2,3,2,2,3,2,4
+  - 3.2: 3,2,1,3,2,2,3,2,3
+- 04:54 **List 10 to S2:**
+  - 2.2's count never shows fewer than the beads on screen;
+  - 7 and 11 brackets, if the split falls on vessel boundaries;
+  - 3.2's axis words checked against what a row is.
