@@ -16,7 +16,7 @@ From the thinking partner, 9 Dec 2026, about 23:00 IST, written against main at 
 - **The stepping.** Every beat is cut into steps. Motion runs to the end of a step and holds. He presses to go on. Fourteen steps in all.
 - **Five things leave the screen:** the "28 nights kept for the test" bar; the "hidden from the models" cards; the time-to-fix panel; "222 of 560" and its meter; the last page's source line, "Built for" line and links.
 - **The bar.** Round 1 is clear and true, and he finds it basic. This round is about drawing, light, acting, motion and infographics: the most appealing and most coherent chapter this team can make, better than Fanproof.
-- **The time is for looking.** Round 1 froze at T+66 of 240 because nothing in its gate asked whether it was good. This run has a gate for that, and it cannot freeze early.
+- **The time is for looking.** Round 1 froze at 19:22, 66 minutes into a run of 240, because every lane had handed back and nothing in its gate asked whether it was good. This run has a gate for that, and it cannot freeze early.
 
 ## Why round 1 looks basic
 
