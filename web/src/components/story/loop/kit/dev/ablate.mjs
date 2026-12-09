@@ -26,6 +26,7 @@ const QUERY = {
   blend: 'kitoff=blend',
   still: 'kitoff=still',
   motes: 'kitoff=motes',
+  oldglow: 'kitoff=sharedglow',
   noskin: 'noskin',
   all: 'kitoff=lights,glow,filters,blend,motes&noskin',
 }

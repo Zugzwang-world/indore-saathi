@@ -80,7 +80,7 @@ export function Glow(p: { x: number; y: number; r: number; color: string; k?: nu
   const k = Math.max(0, Math.min(1, p.k ?? 1))
   if (k <= 0 || p.r <= 0 || OFF.has('glow')) return null
   if (OFF.has('sharedglow')) return <GlowEach {...p} k={k} />
-  return <circle cx={p.x} cy={p.y} r={p.r} fill={glowFill(p.color)} opacity={k < 1 ? +k.toFixed(4) : undefined} pointerEvents="none" aria-hidden="true" />
+  return <circle cx={p.x} cy={p.y} r={p.r} fill={glowFill(p.color)} fillOpacity={k < 1 ? +k.toFixed(4) : undefined} pointerEvents="none" aria-hidden="true" />
 }
 
 /** The Glow before B14's frame budget (its own gradient, the strength in the stops): ?kitoff=sharedglow, to compare. */
