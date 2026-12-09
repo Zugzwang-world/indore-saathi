@@ -674,3 +674,12 @@
   .story .s-ch-5 .s-actions { margin-top: 12px; }
   .story .s-ch-5 .s-graphic { margin-top: 10px; }
 }
+
+/* ---- B13: chapter 6 is one screen. The loop's stage fills it (loop/loop.css); nothing scrolls inside it. ---- */
+.story .s-ch-6 { height: 100svh; min-height: 560px; padding: 0 clamp(20px, 2.4vw, 40px) 0 clamp(8px, 1vw, 16px); }
+.story .s-ch-6 > .lp-chapter, .story .s-ch-6 > .s-copy { height: 100%; }
+.story .s-ch-6 > .s-copy { position: static; align-content: center; }
+.story .s-ch-6 .lp-chapter > .lp-root { height: 100%; }
+@media (max-width: 699px) {
+  .story .s-ch-6 { height: auto; min-height: 100svh; padding: 56px 16px 80px; }
+}

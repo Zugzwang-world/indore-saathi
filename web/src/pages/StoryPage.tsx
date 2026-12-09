@@ -38,7 +38,7 @@ import { emitCardActivity, latestTurn, storedTurnCards, type TurnCards } from '.
 const ReportPanel = lazy(() => import('../components/story/ReportPanel'))
 /** B12 (SEES): chapter 4, the city's picture, in place of B9's TogetherPanel. */
 const SeesPanel = lazy(() => import('../components/story/sees/SeesPanel'))
-const framesLib = () => import('../components/story/learn/Frame')
+const framesLib = () => import('../components/story/loop/engine/stage')
 const CityPanel = lazy(() => import('../components/story/CityPanel'))
 /** B9 OPS: chapter 5's family tree and its flow buttons (they bring City Ops' agents file, so they load with chapter 5). */
 const CityGraphic = lazy(() => import('../components/story/ops/CityGraphic'))
@@ -174,10 +174,10 @@ export default function StoryPage() {
     setTimeout(() => { if (el && Math.abs(el.getBoundingClientRect().top) > 24) el.scrollIntoView({ behavior: 'auto', block: 'start' }) }, 900)
   }, [mount])
   // B12: the presenter's keys (stage.ts): when the chapter on screen has nothing left to step, the page moves.
-  // Chapter 6's frames step on the keys (LEARN's framesNext and framesPrev), once its module is loaded.
-  const frames = useRef<typeof import('../components/story/learn/Frame') | null>(null)
+  // B13: chapter 6's loop steps on the keys (loopNext and loopPrev, components/story/loop/engine/stage.tsx), once loaded.
+  const frames = useRef<typeof import('../components/story/loop/engine/stage') | null>(null)
   useEffect(() => { if (near.has(6) && !frames.current) void framesLib().then((m) => { frames.current = m }).catch(() => undefined) }, [near])
-  useStageKeys(6, { next: () => frames.current?.framesNext() ?? false, prev: () => frames.current?.framesPrev() ?? false })
+  useStageKeys(6, { next: () => frames.current?.loopNext() ?? false, prev: () => frames.current?.loopPrev() ?? false })
   // Two presses in a row while the page is still scrolling count from where the first one went.
   const keyGo = useRef({ to: 0, at: 0 })
   useStageRoot((dir, from) => {
@@ -620,8 +620,8 @@ export default function StoryPage() {
 
   // B9: "Updated from your issue" moves with your report and again with your fix, so chapter 6's Do it for me makes
   // both (chapter 5's run, which reports first when needed), then approves the card the chief proposes for your place.
-  // B12: chapter 6's run: his report (the frames start from it), tonight's forecast, then every frame to its end
-  // (LEARN's playFrames). The decision's Approve stays his, on frame 1.
+  // B13: chapter 6's run: his report (the loop's thread starts from it), tonight's forecast, then every beat in order
+  // with 1.2 s on each poster, then the future page (the loop's playLoop).
   const ensureLearn = async (id: number): Promise<boolean> => {
     if (!(await ensureReport(id))) return false
     mount(6)
@@ -629,7 +629,7 @@ export default function StoryPage() {
     if (!forecastRef.current) await loadForecast()
     if (!alive(id)) return false
     await sleep(600)
-    try { await (await framesLib()).playFrames() } catch { /* the frames not there yet: the chapter shows as it is */ }
+    try { await (await framesLib()).playLoop() } catch { /* the loop not there yet: the chapter shows as it is */ }
     return alive(id)
   }
 
@@ -665,14 +665,11 @@ export default function StoryPage() {
       through = n
       await sleep(1600)
     }
-    // The loop ends on the closing, at the end of chapter 6: its own words are on screen, so no caption over them.
-    if (through === 6 && alive(id)) {
-      const fin = document.querySelector('[data-beat="c6-close"]')
-      fin?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
-    }
+    // B13: the run ends on chapter 6's future page, which fills the chapter's one screen: it is already in view.
+    if (through === 6 && alive(id)) document.getElementById('ch-6')?.scrollIntoView({ behavior: 'auto', block: 'start' })
     if (alive(id)) { setRunning(null); setAuto(false) }
   }
-  const stop = () => { runId.current++; watching.current = false; clearSpot(); setRunning(null); setAuto(false); void framesLib().then((m) => m.stopFrames()).catch(() => undefined) }
+  const stop = () => { runId.current++; watching.current = false; clearSpot(); setRunning(null); setAuto(false); void framesLib().then((m) => m.stopLoop()).catch(() => undefined) }
 
   // B11 (R6) by hand, chapter 5: the sanitation flow tapped by the visitor gets the same beats as its ticks land.
   // Ticks already there when this starts (a run that just ended, a reload) never replay.
@@ -704,6 +701,7 @@ export default function StoryPage() {
   /** Forget this browser's progress in the room (the server's room is reset separately). */
   function forgetProgress(seeded = true) {
     stop()
+    void framesLib().then((m) => m.resetLoop()).catch(() => undefined)
     stopAll()
     saveChat(room, user, [])
     void opsLib().then((m) => m.resetOpsSim())
@@ -824,7 +822,7 @@ export default function StoryPage() {
             </Suspense></PanelBoundary>
           ) : wait('tall')} />
 
-        {/* ---- 6 The city learns: the model's deck (B9 LEARN; components/story/LearnPanel.tsx and learn/) ---- */}
+        {/* ---- 6 The city learns: one loop, stepped by hand, then the future page (B13; components/story/LearnPanel.tsx and loop/) ---- */}
         <section id="ch-6" data-ch="6" className="s-ch s-ch-6" aria-labelledby="ch-6-h">
           {(() => {
             const c6 = CHAPTERS[5]
