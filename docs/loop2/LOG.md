@@ -1140,3 +1140,19 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
     - gaps between the scenes, with CAST's crowd;
     - the small icons above the year marks dropped;
     - the wordmark settling instead of sliding.
+- 03:53 **Round 8 on beat 6** (S4's list 9 films, 03:43 to 03:44; A: Fanproof 2 and 5, X round 1's beat 3, scored X 2, 1, 2, 2; B: Fanproof 1 and 3, X round 1's beat 6, scored X 2, 2, 3, 2; both honest). **Stranger 3 of 3**; the 13 now reads as "a stack of 13 event-night cards".
+  - 6.1: A 2, 2, 2, 3, 2, 3, 2, 3, 3. B 2, 2, 2, 3, 2, 3, 2, 2, 4.
+  - 6.2: A 3, 3, 2, 3, 2, 3, 3, 2, 4. B 3, 3, 2, 3, 3, **4**, 3, 2, 4.
+  - 6.3: A 2, 2, 3, 3, 3, 3, 2, 2, 4. B 3, 3, 3, 3, 3, 3, 2, 2, 4.
+  - **Both critics:**
+    - 6.1: tonight is never seen landing in History; the labels dim together at 5300; a dot creeps round for four seconds.
+    - 6.2: the ring collapses to a badge over empty sky; the ×1.9 tags read as rival crowd numbers.
+    - 6.3: a clock disc covers the building; the crowd swamps the crews in the end frame.
+  - **The lead's check against the brief.** List 9's "one label at a time" took the light's figure off 6.3's hold. The brief's hold keeps the four figures, or at least the crowd's and the light's, so it comes back.
+- 03:53 **List 10 to S4** (back by 04:50):
+  - the light's figure back on 6.3's hold;
+  - 6.1's landing as the event, labels bright on the hold, and ART's values;
+  - 6.2's ring into the lantern, 1 against 13 in one place, a large 12.6× with the crews walking in, and the ×1.9s named on their things;
+  - 6.3's clock in the world, the light acted out, the crews in a foreground row, and a warmer frame.
+  - LOOP is asked to make the stop pop a Ring option (`ring.react`) so that 6.1 can use it.
+- 03:53 **Dry M7 #6 sitting**: the explaining frames filmed from loop2 `51e073e` on the lead's server (`out/loop-2/m7f6/`), with balanced seeds 11000/11002 (6 L; 3 L among the round 1 pairs) and two fresh jurors.
