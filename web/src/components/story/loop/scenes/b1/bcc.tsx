@@ -41,6 +41,8 @@ export interface BccState {
   night: number
   /** The dead lamp on the parking road: 0 dead, 1 lit. */
   lamp: number
+  /** S1 list 9: the overhead lamps' bloom read at this hour instead (an earlier hour is dimmer); default the set's own. */
+  lampHour?: number
   /** The food court's bins: 1 overflowing, 0 emptied. */
   heap: number
   /** Gate 2's queue: how far the auto has rolled on (units); 0 stuck. */
@@ -137,7 +139,7 @@ export function Bcc(s: BccState) {
       </Layer>
       </BccSet>
       <Lights mode={LIGHT.bloom.world} blur={LIGHT.bloom.blur}>
-        <BccLights hour={hour} lamp={s.lamp} />
+        <BccLights hour={s.lampHour ?? hour} lamp={s.lamp} />
         {s.glow}
       </Lights>
     </g>

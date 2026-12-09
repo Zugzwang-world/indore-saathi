@@ -21,17 +21,19 @@ const GATE_LIGHT = { k: 0.72, side: 1, color: LAMP.warm, rim: 0.8 }
 import { Bcc } from '../b1/bcc'
 import { CHEAT, DEPTH, FRAME, SPOT, onFrame, sAt } from '../b1/staging'
 import { railEdgeOnStage } from '../../engine/stage'
+import { REPORT_LIGHT } from '../../art'
 import { BccNights, CityNight, END_SHOT, Forecast, LEN as STEP1, MAP } from './forecast'
 import { HomeSparks, type Fixed } from './home'
 
-export const LEN = 8000
+export const LEN = 9000
 export const FIGURE_AT = 6500
 export const KEYS = [1600, 4200, 6500]
 
 /** The placing (S1 list 4): the chief sets one crew at a time, PLACE_GAP apart from PLACE_AT; each is in the air for FLY. */
 // S1 list 7: the first crew comes slow, the next three quicker (the patrol last, so the push follows it)
-const PLACE_T = [750, 1600, 2100, 2600]
-const FLY_T = [750, 420, 420, 420]
+// list 9: he sends them on a rhythm (one, a pause, two, one); each walks out of his light to its glow, an eased stop
+const PLACE_T = [450, 1250, 1400, 2050]
+const FLY_T = [1000, 900, 900, 850]
 /** The match-cut: the city pushes in through the parking road's pool from PUSH until its patrol token is the patrol. */
 const PUSH = 3050
 const CUT = 3700
@@ -79,8 +81,8 @@ const GATE_AT = 4500
 const HOME_AT = 5450
 const FIXED: Fixed[] = [
   { id: 'dark', x: LANTERN.x, y: LANTERN.y - 10, tick: LAMP_ON, go: LAMP_ON + 200 },
-  { id: 'garbage', x: BIN.x0 + EMPTY_BIN.bin * BIN.s, y: BIN.y - 60, tick: HOME_AT, go: LAMP_ON + 900 },
-  { id: 'traffic', x: SPOT.gate.x, y: SPOT.gate.y - 80, tick: HOME_AT, go: LAMP_ON + 1600 },
+  { id: 'garbage', x: BIN.x0 + EMPTY_BIN.bin * BIN.s, y: BIN.y - 60, tick: HOME_AT, go: LAMP_ON + 700 },
+  { id: 'traffic', x: SPOT.gate.x, y: SPOT.gate.y - 80, tick: HOME_AT, go: LAMP_ON + 1200 },
 ]
 
 const CREW: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = {
@@ -89,7 +91,7 @@ const CREW: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = 
 /** A crew's word or two beside it once it has landed (the product's own words show large first). */
 const SHORT: Partial<Record<AgentId, string>> = { event_ops: 'Volunteers', sanitation: 'Sweep', traffic: 'Marshals', women_safety: 'Patrol' }
 /** The chief on the map: at the near right, his mint lantern-head the light that places the crews (frame units). */
-const CHIEF_AT = { x: 1515, y: 860, s: 0.98 }
+const CHIEF_AT = { x: 1515, y: 860, s: 0.6 }
 /** Where each crew stands at its place (frame offsets, so BCC's two crews stand apart) and which side its tag sits. */
 const STAND: Record<string, { dx: number; dy: number; side: 1 | -1 }> = {
   bcc: { dx: -34, dy: -2, side: -1 }, 'bcc-parking-road': { dx: 30, dy: 16, side: 1 },
@@ -163,7 +165,7 @@ export function CrewsFirst(a: SceneArgs) {
               arc to its pool, where it lands with a small hop; its words show large once, then a word or two by it. */}
           <g opacity={1 - phase(u, 250, 400, 'inOut')}><BccNights a={a} t={STEP1} lens={lens} /></g>
           <g opacity={others}>
-            <Chief x={CHIEF_AT.x} y={CHIEF_AT.y} s={CHIEF_AT.s} pose={act ? act.pose : { look: -0.5, glow: 0.65 }} />
+            <Chief x={CHIEF_AT.x} y={CHIEF_AT.y} s={CHIEF_AT.s} pose={u < PLACE_T[3] + 600 ? { armF: 30, armB: 120, look: -0.8, glow: 0.95 } : act ? act.pose : { look: -0.5, glow: 0.65 }} />
             <Glow x={hand.x} y={hand.y} r={70} color={CHIEF} k={0.6 * gest} />
           </g>
           {placed.map(({ d, j }) => {
@@ -172,17 +174,18 @@ export function CrewsFirst(a: SceneArgs) {
             const pl = CITY_ANCHORS[d.place_id] ?? CITY_ANCHORS.bcc
             const sd = STAND[d.place_id] ?? { dx: 0, dy: 0, side: 1 as const }
             const at = onFrame(lens, 0.5, pl.x, pl.y)
-            const end = { x: at.x + sd.dx * grow, y: at.y + sd.dy * grow }
-            const q = phase(u, T, FLY, 'inOut')
-            const m = 1 - q
-            const cx = (hand.x + end.x) / 2, cy = Math.min(hand.y, end.y) - 140
-            const x = m * m * hand.x + 2 * m * q * cx + q * q * end.x
-            const hop = 14 * bump(u, T + FLY, 260) + 5 * bump(u, T + FLY + 260, 180)
-            const y = m * m * hand.y + 2 * m * q * cy + q * q * end.y - hop
             const lead = d.place_id === 'bcc-parking-road'
             const s0 = d.place_id === 'bcc' || lead ? 1.25 : 1.05
             // list 7: no giant token on the roof: the patrol keeps its size and steps out as the camera goes into BCC's glow
             const s = s0 * Math.min(grow, 1.5)
+            const end = { x: at.x + sd.dx * grow, y: at.y + sd.dy * grow }
+            // list 9: every figure stands below the header rule (its head under 135 units), never across it
+            end.y += Math.max(0, 135 + 155 * s - end.y) * (lead ? 1 - push : 1)
+            const q = phase(u, T, FLY, 'out')
+            const foot = { x: CHIEF_AT.x - 70 * CHIEF_AT.s, y: CHIEF_AT.y - 6 }
+            const x = foot.x + (end.x - foot.x) * q
+            const y = foot.y + (end.y - foot.y) * q + 18 * Math.sin(Math.PI * q)
+            void bump; void hand
             const o = lead ? 1 - phase(u, PUSH + 250, 350, 'inOut') : others
             const Piece = CREW[d.agent] ?? Volunteer
             const landed = phase(u, T + FLY, 200, 'out')
@@ -190,11 +193,11 @@ export function CrewsFirst(a: SceneArgs) {
             const tag = landed * (lead ? 1 - phase(u, PUSH + 150, 250, 'inOut') : 1 - phase(u, nextAt, 200, 'in'))
             return (
               <g key={d.place_id + j}>
-                <Glow x={x} y={y - 40 * s} r={110 * Math.max(0.5, s)} color={CHIEF} k={(0.9 * (1 - landed) + 0.25) * o * (lead ? 1 - push : 1)} />
-                <g opacity={o}><Piece x={x} y={y} s={s} pose={lead && push > 0 ? walkBeside(u - WALK.at, WALK.ease, a.life).pose : walkBeside(u - T + 300 * j, 0, a.life).pose}
+                <Glow x={x} y={y - 40 * s} r={110 * Math.max(0.5, s)} color={CHIEF} k={(0.5 * (1 - landed) + 0.2) * o * (lead ? 1 - push : 1)} />
+                <g opacity={o}><Piece x={x} y={y} s={s} pose={lead && push > 0 ? walkBeside(u - WALK.at, WALK.ease, a.life).pose : q < 0.97 ? walkBeside(u - T + 300 * j, 0, a.life).pose : undefined}
                   light={{ k: 0.8 - (lead ? 0.38 * push : 0), side: 1, color: CHIEF, rim: 0.9 - (lead ? 0.3 * push : 0) }} /></g>
                 {/* one crew per beat: its time and a word, at its place */}
-                <Label x={end.x + sd.side * 44} y={end.y - 150 * s0} text={`${d.from} ${SHORT[d.agent] ?? ''}`} size={36} anchor={sd.side > 0 ? 'start' : 'end'} o={tag} />
+                <Label x={end.x + sd.side * 30} y={end.y + 46} text={`${d.from} ${SHORT[d.agent] ?? ''}`} size={36} anchor={sd.side > 0 ? 'start' : 'end'} o={tag} />
 
               </g>
             )
@@ -214,9 +217,9 @@ export function CrewsFirst(a: SceneArgs) {
               add={
                 <g>
                   {/* The relit lamp: the warmest light in the frame, on her and on the road. */}
-                  <Glow x={LANTERN.x} y={LANTERN.y} r={230} color={LAMP.amber} k={0.85 * lamp} />
-                  <Glow x={LANTERN.x} y={LANTERN.y} r={120} color={LAMP.glass} k={lamp} />
-                  <Glow x={LANTERN.x - 20} y={SPOT.woman.y - 50} r={300} color={LAMP.warm} k={0.9 * lamp} />
+                  <Glow x={LANTERN.x} y={LANTERN.y} r={150} color={LAMP.amber} k={0.5 * lamp} />
+                  <Glow x={LANTERN.x} y={LANTERN.y} r={90} color={LAMP.glass} k={0.8 * lamp} />
+                  <Glow x={LANTERN.x - 20} y={SPOT.woman.y - 50} r={220} color={LAMP.warm} k={0.45 * lamp} />
                   {/* Streetlights: on the ladder at the lantern, facing left; the lamp comes on under his hand. */}
                   <g transform={`translate(${FOOT_X} ${FOOT_Y}) scale(-1 1)`}>
                     <Ladder x={0} y={0} s={S_CLOSE} h={RELIGHT.ladder.h} lean={RELIGHT.ladder.lean} />
@@ -247,21 +250,25 @@ export function CrewsFirst(a: SceneArgs) {
           <HomeSparks u={u} life={a.life} view={a.view} shots={BCC_SHOTS_2} fixed={FIXED} words={a.say('fixed')} />
         </g>
       )}
-      {/* list 8: "first" as a visible before and after: a large 18:00 clock, then the 19:10 report it beats */}
+      {/* list 9: "before" as the big thing: a clock at BCC, figure-sized, reading 18:00, the 19:10 report still ahead */}
       {(() => {
-        const k = phase(u, PLACE_T[0] + FLY_T[0], 350, 'out') * (1 - phase(u, PUSH - 350, 300, 'inOut'))
+        const k = phase(u, PLACE_T[0], 400, 'out') * (1 - phase(u, PUSH - 350, 300, 'inOut'))
         if (k <= 0 || !firstReport) return null
-        const L = Math.max(40, railEdgeOnStage() + 30)
+        const B = endOf('bcc')
+        const C = { x: Math.max(railEdgeOnStage() + 130, B.x - 330), y: Math.max(250, B.y + 30) }
+        const R = 86
+        const ang = ((7 + 10 / 60) / 12) * 2 * Math.PI
+        const tx = Math.sin(ang), ty = -Math.cos(ang)
         return (
           <g opacity={k}>
-            <g transform={`translate(${L + 50} 210)`}>
-              <Glow x={0} y={0} r={90} color={LAMP.warm} k={0.4} />
-              <circle r={46} fill="#F4E6CC" stroke="#9C8668" strokeWidth={4} />
-              <path d="M0 0 V-32 M0 0 V22" stroke="#2A1A10" strokeWidth={5} strokeLinecap="round" />
-              <circle r={5} fill="#2A1A10" />
-            </g>
-            <Label x={L + 116} y={206} text={placed[0]?.d.from ?? ''} size={48} anchor="start" />
-            <Label x={L + 116} y={252} text={`before the ${firstReport.at} report`} size={34} anchor="start" />
+            <Glow x={C.x} y={C.y} r={R * 2} color={LAMP.warm} k={0.35} />
+            <circle cx={C.x} cy={C.y} r={R} fill="#F4E6CC" stroke="#9C8668" strokeWidth={5} />
+            {Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * 2 * Math.PI; return <path key={i} d={`M${C.x + Math.sin(t) * R * 0.82} ${C.y - Math.cos(t) * R * 0.82} L${C.x + Math.sin(t) * R * 0.92} ${C.y - Math.cos(t) * R * 0.92}`} stroke="#9C8668" strokeWidth={4} /> })}
+            <path d={`M${C.x + tx * R * 0.7} ${C.y + ty * R * 0.7} L${C.x + tx * R} ${C.y + ty * R}`} stroke={REPORT_LIGHT.garbage} strokeWidth={9} strokeLinecap="round" />
+            <path d={`M${C.x} ${C.y} V${C.y - R * 0.72} M${C.x} ${C.y} V${C.y + R * 0.5}`} stroke="#2A1A10" strokeWidth={7} strokeLinecap="round" />
+            <circle cx={C.x} cy={C.y} r={7} fill="#2A1A10" />
+            <Label x={C.x + tx * (R + 18) - 6} y={C.y + ty * (R + 18) + 14} text={firstReport.at} size={34} anchor="end" />
+            <Label x={C.x + R + 22} y={C.y + 16} text={placed[0]?.d.from ?? ''} size={48} anchor="start" />
           </g>
         )
       })()}

@@ -44,6 +44,8 @@ export const FRAME = {
   close: { x: 420, y: 704, zoom: 3.4 },
   // S1 list 6 (M7 dry run): closer, so the three who report read as people and each problem as a thing
   hold: { x: 782, y: 625, zoom: 1.85 },
+  /** S1 list 9: beat 1's hold, a little wider and higher, so she stands in from the edge and the three places read apart. */
+  hold1: { x: 752, y: 600, zoom: 1.62 },
 }
 const toWorld = (f: { x: number; y: number; zoom: number }, sx: number, sy: number) => ({ x: f.x + (sx - W / 2) / f.zoom, y: f.y + (sy - H / 2) / f.zoom })
 
