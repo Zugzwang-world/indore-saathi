@@ -7,10 +7,11 @@ import { C, GROUND, SAFE_W } from '../../engine/kit'
 import type { View } from '../../engine/kit'
 import { BCC_ANCHORS, BccSet } from '../../sets'
 import { CREW_COLOR, Tick } from './cast'
-import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, sway } from './ease'
+import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, shown, sway } from './ease'
 import { Haze, LAMP, Sky, TIME } from '../../art'
 import { Glow } from '../../kit'
-import { NIGHTS, NIGHTS_N, NightWindow, ORBIT, orbitAt, ribbonAt, thetaOf } from './props'
+import { Label, NIGHTS, NIGHTS_N, NightWindow, ORBIT, TILE, orbitAt, ribbonAt, thetaOf } from './props'
+import { say as sayIn } from '../../figs'
 import { M } from './time'
 
 /** Where the evening folds to: the hall's door. */
@@ -157,9 +158,26 @@ function Tonight({ t, life }: { t: number; life: number }): ReactElement | null 
   const [sx, sy] = landing(t, M.landed)
   const [bx, by] = landing(t, M.born)
   const breathe = life > 0 && t >= M.figure ? 1 + 0.05 * sway(99, life, 0.4) : 1
+  // Its name, beat 3's word for it, wherever it rests: under it when born (the ribbon is above), beside it at the ribbon's end, over it at the
+  // front of the orbit; never while it flies.
+  const half = (TILE.h * 1.4 * s) / 2
+  const o = Math.max(
+    shown(t, M.born + 120, 260, M.fly, 160),
+    shown(t, M.landed + 220, 260, M.wrap, 160),
+    shown(t, M.figure, 400),
+  )
+  const inRow = t >= M.landed && t < M.wrap + 200
   return (
-    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(2)}) scale(${(sx * bx).toFixed(3)} ${(sy * by).toFixed(3)})`}>
-      <NightWindow x={0} y={0} s={s * breathe} tonight flare={t < M.born + 300 ? 0.8 * (1 - ph(t, M.born, 300)) : 0.2} />
+    <g>
+      <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(2)}) scale(${(sx * bx).toFixed(3)} ${(sy * by).toFixed(3)})`}>
+        <NightWindow x={0} y={0} s={s * breathe} tonight flare={t < M.born + 300 ? 0.8 * (1 - ph(t, M.born, 300)) : 0.2} />
+      </g>
+      {o > 0.01 && (inRow
+        ? <Label x={x + 34} y={y + 11} size={30} tone="amber" anchor="start" o={o}>{TONIGHT}</Label>
+        : <Label x={x} y={t < M.fly ? y + half + 40 : y - half - 18} size={30} tone="amber" o={o}>{TONIGHT}</Label>)}
     </g>
   )
 }
+
+/** Tonight's name: beat 3's word for it (its wall labels tonight's rows the same way). */
+const TONIGHT = sayIn(3, 'tonight')
