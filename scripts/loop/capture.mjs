@@ -21,7 +21,7 @@
 //                                                                          seed; the mapping is written to a JSON beside it
 // Options: --url (default $LOOP_URL or http://localhost:5401/), --port P (http://localhost:P/), --out (default
 //          $OUT2/<lane> or out/loop-2/<lane>; the lane from --lane, else .kit/lane.json, else "lead"), --size WxH,
-//          --nowords (the band's words hidden), --bare (the drawing alone), --reduced (reduced motion), --name (file prefix).
+//          --nowords (the band's words hidden), --noskin [grain|edge] (the stage's grain and edge off, or one), --bare (the drawing alone), --reduced (reduced motion), --name (file prefix).
 // Deterministic: every frame comes from the capture clocks (?capture: window.__start, __tick, __seek), never real time. The
 // stage's own CSS motion (the band's fade, the arrival's and the closing page's builds) is paused and set to each frame's ms.
 import { execFileSync } from 'node:child_process'
@@ -50,6 +50,7 @@ const stepArg = opt('step', undefined)
 const bare = Boolean(opt('bare', false))
 const nowords = Boolean(opt('nowords', false))
 const reduced = Boolean(opt('reduced', false))
+const noskin = opt('noskin', false)
 const prefix = opt('name', undefined)
 const FPS = 30
 const FRAME = 1000 / FPS
@@ -89,7 +90,7 @@ async function open(w, h, query, nw = nowords) {
   const errors = []
   page.on('pageerror', (e) => errors.push(String(e)))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-  const qs = `${query}${nw ? '&nowords' : ''}`
+  const qs = `${query}${nw ? '&nowords' : ''}${noskin === true ? '&noskin' : noskin ? `&noskin=${noskin}` : ''}`
   await page.goto(`${BASE}?${qs}`, { waitUntil: 'networkidle' })
   await page.evaluate(() => Promise.all([window.__ready, document.fonts?.ready]))
   await page.waitForTimeout(200)

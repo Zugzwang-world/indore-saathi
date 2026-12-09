@@ -15,6 +15,8 @@ import { MODEL_LABEL } from '../../model'
 import Arrival from './Arrival'
 import { useReduced } from './engine/clock'
 import { BeatDrawing, stageView, toPx, useBox } from './engine/drawing'
+import { EdgeBox, GrainBox, edgeOf } from './engine/skin'
+import { setArrivalGeom } from './engine/arrival'
 import {
   CLOSING, beatOf, handoffOf, holdLife, ringStop, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK,
@@ -63,6 +65,7 @@ function LiveScene({ w, h, inset }: { w: number; h: number; inset: { l: number; 
     <>
       <BeatDrawing key={s.at} at={s.at} t={s.t} step={s.step} life={life} view={view} uid={`lp${s.at}`} />
       {hand !== null && <Leaving from={s.at - 1} to={s.at} p={hand} life={life} view={view} w={w} />}
+      <EdgeBox k={edgeOf(s)} />
     </>
   )
 }
@@ -222,6 +225,9 @@ export default function LoopPanel(p: { head?: LoopHead }) {
   // The large box: the arrival's ring for the arrival and beat 1's first step (it shrinks from there), the closing page's
   // ring there, and the stage's own place (RING_STAGE) inside a beat.
   const large = at === 0 || (at === 1 && step === 0) ? arrBox ?? arrFallback : at >= CLOSING ? futBox ?? stageRing : stageRing
+  // Where the large ring's box stands on beat 1's first frame, in the scene box's px, with beat 1's view: the arrival's
+  // three report lights map from it into beat 1's units (engine/arrival.ts, arrivalLightsOnStage).
+  if (at === 0 || (at === 1 && step === 0)) setArrivalGeom({ x: large.x + railL, y: large.y, d: large.d, view: sv.view, boxW: sceneW })
 
   return (
     <div ref={setRoot} className={`lp-root lp-stage lp-${mode}`} data-at={at} data-step={step} data-state={state}
@@ -231,6 +237,8 @@ export default function LoopPanel(p: { head?: LoopHead }) {
           <LiveScene w={sceneW} h={H} inset={inset} />
         </div>
       )}
+      {/* ART's grain, once over the whole stage (and the strip under the rail), under the band, the ring and the words. */}
+      <GrainBox style={{ left: -railL, width: sceneW }} />
       {beat && (
         <div className="lp-band" key={`band${at}`}>
           <div className="lp-band-words" key={`w${at}-${step}`}>
@@ -249,12 +257,14 @@ export default function LoopPanel(p: { head?: LoopHead }) {
           )}
           <div ref={arrRef} className="lp-arrivalbox" style={{ left: m.headW }}>
             <LiveArrival />
+            <EdgeBox k={1} />
           </div>
         </>
       )}
       {at >= CLOSING && (
         <div ref={futRef} className="lp-futurebox">
           <Future arrived={!again} still={reduced || again} />
+          <EdgeBox k={1} />
         </div>
       )}
       <FloatingRing thumb={thumb} large={large} at={at} own={own} />
