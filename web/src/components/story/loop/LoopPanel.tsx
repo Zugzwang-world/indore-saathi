@@ -20,7 +20,7 @@ import { setArrivalGeom } from './engine/arrival'
 import { setStageGeom } from './engine/ringstop'
 import { ringBox } from './engine/flight'
 import {
-  CLOSING, HANDOFF_MS, WORDS_OUT_MS, beatOf, handoffOf, holdLife, preOf, PRE_AFTER_MS, ringWords, ringYearsLit, ringQuiet, ringScale, ringStop, ringYears, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
+  CLOSING, HANDOFF_MS, WORDS_OUT_MS, beatOf, handoffOf, holdLife, ringReact, preOf, PRE_AFTER_MS, closingDue, LifeHold, useLifeWhile, ringWords, ringYearsLit, ringQuiet, ringScale, ringStop, ringYears, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK, useRingMove,
 } from './engine/store'
 import type { View } from './engine/kit'
@@ -144,6 +144,42 @@ function Slot(p: { at: number; mode: 'live' | 'pre' | 'leaving'; t: number; step
   )
 }
 
+/** LOOP's Ring, rendered again only when its props change (the floating ring parked on the arrival costs nothing). */
+const RingM = memo(Ring)
+const stopGo = (n: number) => loopGo(n, 0, true)
+
+/** Future, rendered again only when its props change (its own clocks are useLife and useLoopAt inside it). */
+const FutureM = memo(Future)
+
+/**
+ * The closing page's box. On the closing page, shown; from PRE_AFTER_MS of life into 6.3's hold (beat 6's last step),
+ * mounted ahead the same way as a beat: hidden, inert, its CSS animations paused at their start, and its life held
+ * (LifeHold: Future's useLife there subscribes to nothing). Future starts its own clock when the loop enters the closing
+ * page (LOOP's `entered`), so the press only shows it. Not under reduced motion.
+ */
+function ClosingBox(p: { at: number; boxRef: React.RefObject<HTMLDivElement | null>; again: boolean; reduced: boolean }) {
+  const due = useLoopFact((s) => closingDue(s))
+  const far = useLoopFact((s) => s.far)
+  const pre = useRef<{ since: number; life: number | null } | null>(null)
+  const life = useLifeWhile(due && pre.current?.life == null)
+  if (!due) pre.current = null
+  else if (!pre.current) pre.current = { since: life, life: null }
+  else if (pre.current.life === null && life - pre.current.since >= PRE_AFTER_MS) pre.current.life = life
+  const show = p.at >= CLOSING
+  const ahead = !show && pre.current?.life != null
+  if (!show && !ahead) return null
+  // Mounted ahead, it is the closing page as it will be entered: again if it has been reached before.
+  const again = ahead ? far >= CLOSING : p.again
+  return (
+    <div ref={p.boxRef} className={`lp-futurebox${ahead ? ' lp-pre' : ''}`} aria-hidden={ahead || undefined} inert={ahead || undefined}>
+      <LifeHold.Provider value={ahead ? pre.current?.life ?? 0 : null}>
+        <FutureM arrived={!again} still={p.reduced || again} />
+      </LifeHold.Provider>
+      <EdgeBox k={1} />
+    </div>
+  )
+}
+
 /** LOOP's arrival on the life clock. */
 function LiveArrival() {
   const life = useLife()
@@ -180,6 +216,7 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   const yearsShown = useLoopFact((s) => ringYears(s))
   const yearsLit = useLoopFact((s) => ringYearsLit(s))
   const named = useLoopFact((s) => ringWords(s))
+  const react = ringReact(useLoop())
   const settled = k >= 0.999
   // On the arrival and the closing page their own ring is the loop once k has landed. A closing page with no ring of its
   // own (round 1's Future) gets none: the loop never sits over its words.
@@ -188,7 +225,13 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   useLayoutEffect(() => {
     if (p.own) p.own.style.visibility = (p.at === 0 || p.at >= CLOSING) && !settled ? 'hidden' : ''
   }, [p.own, p.at, settled])
-  if (hidden) return null
+  // On the arrival the floating ring stays mounted while hidden, parked where the arrival's ring stands, its life held and
+  // its drawing memoized (no work per frame): the press into 1.1 then only redraws it, it does not build it.
+  const park = hidden && p.at === 0
+  const held = useRef<number | null>(null)
+  if (!park) held.current = null
+  else if (held.current === null) held.current = life
+  if (hidden && !park) return null
   // The box on its path (flight.ts): an arc with an overshoot and a settle, or a growth in place inside a beat.
   // A step's ring.scale sizes the large loop about its centre (inside the beats; 1 by default).
   const large = scale === 1 ? p.large : { ...p.large, d: p.large.d * scale }
@@ -200,9 +243,11 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   const yearRow = p.at >= CLOSING ? 0 : yearsShown * named >= 1 ? undefined : yearsShown * named
   return (
     <div className={`lp-ring${small ? ' small' : ''}${named < 1 ? ' lp-wout' : ''}`}
-      style={{ left: x - d / 2, top: y - d / 2, width: d, height: d, opacity: o < 1 ? o : undefined, ['--lp-w' as string]: named < 1 ? named.toFixed(3) : undefined }}
+      style={{ left: x - d / 2, top: y - d / 2, width: d, height: d, opacity: o < 1 ? o : undefined, visibility: park ? 'hidden' : undefined, ['--lp-w' as string]: named < 1 ? named.toFixed(3) : undefined }}
+      aria-hidden={park || undefined} inert={park || undefined}
       onClick={small ? () => loopGo(0, 0, false) : undefined} role={small ? 'button' : undefined} aria-label={small ? 'Back to the loop' : undefined}>
-      <Ring k={k} at={lit} state={state} life={life} years={years} yearsLit={yearsLit} yearRow={yearRow} quiet={quiet} onStop={k > 0.9 ? (n) => loopGo(n, 0, true) : undefined} />
+      <RingM k={k} at={lit} state={state} life={park ? held.current ?? life : life} years={years} yearsLit={yearsLit} yearRow={yearRow} quiet={quiet} onStop={k > 0.9 ? stopGo : undefined}
+        react={react.react || undefined} {...(react.hits ? ({ hits: react.hits } as object) : {})} />
     </div>
   )
 }
@@ -320,12 +365,7 @@ export default function LoopPanel(p: { head?: LoopHead }) {
           </div>
         </>
       )}
-      {at >= CLOSING && (
-        <div ref={futRef} className="lp-futurebox">
-          <Future arrived={!again} still={reduced || again} />
-          <EdgeBox k={1} />
-        </div>
-      )}
+      <ClosingBox at={at} boxRef={futRef} again={again} reduced={reduced} />
       <FloatingRing thumb={thumb} large={large} at={at} own={own} />
       <p className="lp-foot">{MODEL_LABEL}</p>
     </div>

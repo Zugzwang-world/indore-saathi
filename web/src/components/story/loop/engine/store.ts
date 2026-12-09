@@ -13,12 +13,12 @@
 // start, window.__tick(ms) adds wall ms to life and (times the step's rate) to t, window.__seek(ms, life?) puts the beat at
 // its own ms (and life at `life`, default ms). window.__scene = { beat, step, steps, duration, rate, time() };
 // window.__loop = { next, prev, go, snap }.
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore, createContext, useContext } from 'react'
 import { flushSync } from 'react-dom'
 import { fill, words } from '../figs'
 import { BEATS } from '../scenes'
 import { CAPTURE, fontsReady } from './clock'
-import type { SceneModule, Step } from './types'
+import type { SceneModule, Step, RingReact } from './types'
 
 export type LoopState = 'idle' | 'playing' | 'held'
 /** `far`: the furthest screen (`at`) shown since the arrival. `again`: the screen on now was shown before (he stepped
@@ -162,9 +162,20 @@ export function lifeVisible(v: boolean) {
   if (v) lifeStart()
 }
 /** The life clock's ms: 0 under reduced motion. Re-renders on every frame while it runs. */
+const lifeSub = (f: () => void) => { life.subs.add(f); return () => { life.subs.delete(f) } }
+const lifeGet = () => life.t
+const noSub = () => () => {}
+/** A subtree mounted ahead, hidden (the closing page from 6.3's hold): useLife there gives this life and subscribes to
+ *  nothing, so it runs no clock until the value is null again. */
+export const LifeHold = createContext<number | null>(null)
 export function useLife(): number {
-  const t = useSyncExternalStore((f) => { life.subs.add(f); return () => { life.subs.delete(f) } }, () => life.t, () => life.t)
+  const hold = useContext(LifeHold)
+  const t = useSyncExternalStore(hold === null ? lifeSub : noSub, hold === null ? lifeGet : () => hold, hold === null ? lifeGet : () => hold)
   return reducedNow() ? 0 : t
+}
+/** The life clock only while `on` (the closing page's pre-mount waits PRE_AFTER_MS of it into 6.3's hold). */
+export function useLifeWhile(on: boolean): number {
+  return useSyncExternalStore(on ? lifeSub : noSub, lifeGet, lifeGet)
 }
 export const lifeNow = () => (reducedNow() ? 0 : life.t)
 
@@ -239,6 +250,10 @@ export function ringWords(s: LoopSnap): number {
  *  mounts it PRE_AFTER_MS of life later, so the mount never lands on the frame the hold lands. */
 export const ARRIVAL_BUILT_MS = 4400
 export const PRE_AFTER_MS = 600
+/** The closing page is due to mount ahead (LoopPanel's ClosingBox): beat 6's last step holds, not under reduced motion. */
+export function closingDue(s: LoopSnap): boolean {
+  return s.at === 6 && s.state === 'held' && s.step === stepsOf(6).length - 1 && !reducedNow()
+}
 export function preOf(s: LoopSnap, lifeMs: number): number | null {
   if (reducedNow()) return null
   if (s.at === 0) return lifeMs >= ARRIVAL_BUILT_MS ? 1 : null
@@ -323,6 +338,28 @@ export function ringYears(s: LoopSnap): number {
  *  step's `ring.yearsLit` says otherwise, which every later step keeps (6.1 rising to 2 keeps 2027 lit on 6.2 and 6.3's
  *  thumbnail); a number holds from its step's start, { at, dur?, to } rises to `to` over `dur` (YEARS_LIT_MS) from `at`
  *  ms into its step. A step with only `ring.year` (the older switch) adds one mark at `year`. 3 on the closing page. */
+/** The stops' pops on screen now (LOOP's Ring `react` and `hits`), a picture of t: with a step's `ring.react` true, the
+ *  Ring's own light times them (react, no hits); as an object (types.ts RingReact), `hits` gives each stop's ms since
+ *  the scene's light reached it in this step (1e9 before it does). Off outside beats and when the step says nothing. */
+export const REACT_TURN_MS = 2100
+const REACT_FROM: Record<string, number> = { report: 0, signals: 1, history: 2, models: 3, forecast: 4 }
+export function popsOf(r: RingReact): (number | null)[] {
+  if (r.pops) return [0, 1, 2, 3, 4].map((i) => r.pops?.[i] ?? null)
+  const from = REACT_FROM[r.from ?? 'history'] ?? 2
+  const at = r.at ?? 0, dur = r.dur ?? REACT_TURN_MS
+  const out: (number | null)[] = [null, null, null, null, null]
+  for (let k = 1; k <= 5; k++) out[(from + k) % 5] = at + (k * dur) / 5
+  return out
+}
+export function ringReact(s: LoopSnap): { react: boolean; hits?: number[] } {
+  if (s.at < 1 || s.at > 6) return { react: false }
+  const r = stepsOf(s.at)[s.step]?.ring?.react
+  if (!r) return { react: false }
+  if (r === true) return { react: true }
+  const t = s.t - spanOf(s.at, s.step)[0]
+  return { react: true, hits: popsOf(r).map((p) => (p === null || t < p ? 1e9 : t - p)) }
+}
+
 export const YEARS_LIT_MS = 600
 export function ringYearsLit(s: LoopSnap): number {
   if (s.at >= CLOSING) return 3

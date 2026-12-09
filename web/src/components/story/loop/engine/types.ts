@@ -49,6 +49,7 @@ export interface Step {
     large: boolean; at?: number; dur?: number; year?: number; quiet?: { at: number; dur?: number; k: number }
     scale?: number | { at: number; dur?: number; k: number }; years?: boolean
     yearsLit?: number | { at: number; dur?: number; to: number }
+    react?: boolean | RingReact
   }
 }
 
@@ -72,3 +73,16 @@ export const RING_STAGE = { x: SAFE_W / 2, y: SAFE_H * 0.47, r: SAFE_H * 0.36 }
 
 /** Where the scene's safe area sits in its box: the view (viewBox) and px per unit. */
 export interface StageView { view: View; s: number }
+
+/** A step's `ring.react` as an object: the stops pop when the scene's own light reaches them (LOOP's Ring `react`, timed
+ *  by ENGINE through the Ring's `hits`), not by the Ring's own lap. `at`: ms into the step the light leaves `from`
+ *  (default 'history'); `dur`: one turn (default 2100); the five stops 72 degrees apart are reached at even fifths of it,
+ *  in the light's direction (Report, Signals, History, Models, Forecast), `from` last, when the light comes home. Or
+ *  `pops`: each stop's own ms into the step, by stop (0 Report, 1 Signals, 2 History, 3 Models, 4 Forecast; null for
+ *  none), which wins over at/dur/from. */
+export interface RingReact {
+  at?: number
+  dur?: number
+  from?: 'report' | 'signals' | 'history' | 'models' | 'forecast'
+  pops?: (number | null)[]
+}
