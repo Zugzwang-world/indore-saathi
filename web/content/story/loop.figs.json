@@ -1,0 +1,12 @@
+{
+  "_note": "B13 stub by the lead so every lane compiles; FIGS's scripts/loop/figs.* writes this file (never by hand).",
+  "made_at": "", "from": [],
+  "keys": {},
+  "signals": { "buckets": [], "names": {} },
+  "places": [],
+  "history": { "from": "", "to": "", "slots": 6, "rows_per_agent": 0, "calendar": [], "rows": [] },
+  "tree": { "model": "demand:sanitation", "index": 0, "nodes": [] },
+  "models": [], "trees_total": 0,
+  "curve": [],
+  "rang": { "question": "", "date": "", "day1": { "times_usual": "", "word": "" }, "day90": { "times_usual": "", "reports": "", "usual": "", "crews": "", "slot": "" }, "seen": [], "in_test": [] }
+}
