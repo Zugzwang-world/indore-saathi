@@ -28,9 +28,9 @@ export function windowAt(t: number, sm: Summit): { tip: number; ticks: number } 
 
 /** The three moved signals the brief names, each with its before and after, landing as its bead does. */
 const CALLOUTS: { key: string; x: number; y: number }[] = [
-  { key: 'c1', x: 300, y: 432 },
-  { key: 'lights_out', x: 1170, y: 432 },
-  { key: 'backlog', x: 1432, y: 432 },
+  { key: 'c1', x: 300, y: 486 },
+  { key: 'lights_out', x: 1170, y: 486 },
+  { key: 'backlog', x: 1432, y: 486 },
 ]
 
 export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) => string }) {
@@ -42,9 +42,9 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
   const words = PASSES.dark.pieces[2]
   return (
     <g>
-      <Label x={CARD.x - 260} y={124} text={say('from_report')} size={34} anchor="start" o={leave * phase(t, place.lift, 320, 'out')} />
+      <Label x={CARD.x - 260} y={160} text={say('from_report')} size={34} anchor="start" o={leave * phase(t, place.lift, 320, 'out')} />
       <Label x={WINDOW.x - 210} y={150} text={say('from_city')} size={34} anchor="end" o={leave * phase(t, PASSES.dark.city - 100, 320, 'out')} />
-      <Label x={CARD.x + 260} y={414} text={say('reads')} size={30} anchor="end" fill={MUTED} o={leave * phase(t, words.red - 200, 320, 'out')} />
+      <Label x={CARD.x + 260} y={CARD.y + 152} text={say('reads')} size={30} anchor="end" fill={MUTED} o={leave * phase(t, words.red - 200, 320, 'out')} />
       {CALLOUTS.map((c) => {
         const m = dark.moved.find((q) => q.key === c.key)
         if (!m) return null

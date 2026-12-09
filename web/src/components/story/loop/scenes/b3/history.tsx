@@ -63,7 +63,7 @@ export function WallLights({ t }: { t: number }) {
     <g>
       {WINDOWS.map((w) => {
         const k = w.i === TONIGHT_WIN ? tonight : c01(lit - w.i)
-        return k > 0 ? <rect key={w.i} x={w.x - 10} y={w.y - 10} width={20} height={20} fill={w.i === TONIGHT_WIN ? '#FFB547' : '#E6DCFF'} opacity={k * (w.i === TONIGHT_WIN ? 0.9 : 0.35)} /> : null
+        return k > 0 ? <rect key={w.i} x={w.x - 9} y={w.y - 11} width={18} height={22} fill={w.i === TONIGHT_WIN ? '#FFB547' : '#FFE7B8'} opacity={k * (w.i === TONIGHT_WIN ? 0.9 : 0.3)} /> : null
       })}
     </g>
   )

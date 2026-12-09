@@ -5,6 +5,7 @@ import type { BucketId, Summit, SummitReportId } from '../../data'
 import { figs } from '../../figs'
 import { rush } from '../../kit'
 import { MACHINE_BAYS } from '../../sets'
+import { VESSEL_GEOM, bucketSlot } from '../../cast'
 
 /** The jars' feet: SETS's niches (MACHINE_BAYS.buckets.bucket_*: the floor less 10). */
 export const GROUND_Y = MACHINE_BAYS.buckets.bucket_recent.y
@@ -13,15 +14,16 @@ export const GROUND_Y = MACHINE_BAYS.buckets.bucket_recent.y
 export const JARS: { id: BucketId; x: number }[] = (['recent', 'time', 'calendar', 'weather', 'now'] as const).map((id) => ({ id, x: MACHINE_BAYS.buckets[`bucket_${id}`].x }))
 export const jarX = (b: BucketId) => JARS.find((j) => j.id === b)?.x ?? 800
 /** A jar's mouth (where things drop in). */
-export const mouth = (b: BucketId) => ({ x: jarX(b), y: GROUND_Y - 196 })
+/** Where beads drop into a vessel, and where bead k rests in it: CAST-T's VESSEL_GEOM and bucketSlot, from its feet. */
+export const mouth = (b: BucketId) => ({ x: jarX(b) + VESSEL_GEOM[b].mouth.x, y: GROUND_Y + VESSEL_GEOM[b].mouth.y })
 /** Slot k of a jar (rows of three from the bottom; CAST-T's bucketSlot, in scene units). */
 export function slotAt(b: BucketId, k: number) {
-  const row = Math.floor(k / 3), col = k % 3
-  return { x: jarX(b) + (col - 1) * 46, y: GROUND_Y - 40 - row * 44 }
+  const p = bucketSlot(k, b)
+  return { x: jarX(b) + p.x, y: GROUND_Y + p.y }
 }
 
 /** The card's place (the dark road's, large) and the smaller place the bins and the jam open at. */
-export const CARD = { x: 560, y: 262, s: 1.3 }
+export const CARD = { x: 560, y: 298, s: 1.3 }
 export const CARD2 = { x: 480, y: 160, s: 0.92 }
 /** The perch at the top left where the bins and the jam wait. */
 export const PERCH: Record<'garbage' | 'traffic', { x: number; y: number }> = { garbage: { x: -260, y: 150 }, traffic: { x: -260, y: 250 } }
@@ -169,6 +171,8 @@ export const STEP2_END = 14000
 
 // ---------------------------------------------------------------- a bead's path through both steps
 
+/** A bead's size resting in a vessel (CAST-T's bucketSlot spaces them for 0.8 of its pitch). */
+export const IN_VESSEL = 0.76
 export interface BeadAt { x: number; y: number; s: number; o: number; sx: number; sy: number; shown: boolean; inRow: number }
 
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p
@@ -214,7 +218,7 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
   const sp = spawnOf(pass, c, cells)
   const slot = slotAt(c.bucket, c.k)
   const cell = rowCell(pass.id, c.i)
-  const hidden: BeadAt = { x: slot.x, y: slot.y, s: 1, o: 0, sx: 1, sy: 1, shown: false, inRow: 0 }
+  const hidden: BeadAt = { x: slot.x, y: slot.y, s: IN_VESSEL, o: 0, sx: 1, sy: 1, shown: false, inRow: 0 }
   if (t < sp.at) return hidden
   // rising into the row: by bucket, as a group (Recent first), each bead 400 ms (or 300 for the faster passes)
   const b = JARS.findIndex((q) => q.id === c.bucket)
@@ -224,7 +228,7 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
     const p = c01((t - riseAt) / riseDur)
     const u = 1 - (1 - p) ** 3
     const pt = arcPt(slot, cell, u, 0.12)
-    const s = lerp(1, ROW.bead * ROW.s, u)
+    const s = lerp(IN_VESSEL, ROW.bead * ROW.s, u)
     return { x: pt.x, y: pt.y, s, o: 1, sx: 1, sy: 1, shown: true, inRow: u }
   }
   const p = c01((t - sp.at) / sp.dur)
@@ -232,7 +236,7 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
     const local = sp.from === mouth(c.bucket) || (sp.from.x === mouth(c.bucket).x && sp.from.y === mouth(c.bucket).y)
     const pt = local ? { x: lerp(sp.from.x, slot.x, p), y: lerp(sp.from.y, slot.y, fall(p)) } : arcPt(sp.from, slot, fall(p), 0.22)
     const st = 1 + 0.12 * Math.sin(Math.PI * p) // stretched at top speed
-    return { x: pt.x, y: pt.y, s: 1, o: c01(p * 4), sx: 1 / Math.sqrt(st), sy: st, shown: true, inRow: 0 }
+    return { x: pt.x, y: pt.y, s: IN_VESSEL, o: c01(p * 4), sx: 1 / Math.sqrt(st), sy: st, shown: true, inRow: 0 }
   }
   // landed: squash 60, rebound 80, rest by 220
   const dt = t - (sp.at + sp.dur)
@@ -240,7 +244,7 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
   if (dt < 60) sy = lerp(1, 0.84, dt / 60)
   else if (dt < 140) sy = lerp(0.84, 1.05, (dt - 60) / 80)
   else if (dt < 220) sy = lerp(1.05, 1, (dt - 140) / 80)
-  return { x: slot.x, y: slot.y, s: 1, o: 1, sx: 1 / sy, sy, shown: true, inRow: 0 }
+  return { x: slot.x, y: slot.y, s: IN_VESSEL, o: 1, sx: 1 / sy, sy, shown: true, inRow: 0 }
 }
 
 
@@ -251,10 +255,10 @@ export interface Shot { at: number; x: number; y: number; zoom: number; ease?: E
 /** Step 1: close on the card; down with the place to the first vessels; across with the words to the city's window;
  *  back to all five for the hold. Step 2: in on the rows as they form, a slow push for the hold. */
 export const SHOTS: Shot[] = [
-  { at: 0, x: 640, y: 300, zoom: 1.72 },
-  { at: 1500, x: 640, y: 300, zoom: 1.72 },
-  { at: 2350, x: 540, y: 455, zoom: 1.3, ease: 'inOut' },
-  { at: 4250, x: 540, y: 455, zoom: 1.3 },
+  { at: 0, x: 640, y: 330, zoom: 1.72 },
+  { at: 1500, x: 640, y: 330, zoom: 1.72 },
+  { at: 2350, x: 540, y: 460, zoom: 1.25, ease: 'inOut' },
+  { at: 4250, x: 540, y: 460, zoom: 1.25 },
   { at: 5250, x: 940, y: 430, zoom: 1.2, ease: 'inOut' },
   { at: 6050, x: 940, y: 430, zoom: 1.2 },
   { at: 7000, x: 820, y: 460, zoom: 1.12, ease: 'inOut' },

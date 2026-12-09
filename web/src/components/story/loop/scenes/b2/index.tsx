@@ -20,7 +20,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
   const dim = dimAt(t)
   const win = windowAt(t, sm)
   const inJar = new Map<string, number>()
-  for (const b of beadsAt(t, sm)) if (b.s > 0.95) inJar.set(b.c.bucket, (inJar.get(b.c.bucket) ?? 0) + 1)
+  for (const b of beadsAt(t, sm)) if (b.inVessel) inJar.set(b.c.bucket, (inJar.get(b.c.bucket) ?? 0) + 1)
   return (
     <g>
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
@@ -33,8 +33,8 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
         <Beads t={t} life={life} sm={sm} />
         <Apart t={t} sm={sm} say={say} />
         {/* honest: these are sample reports; the label stays beside whichever card is in play */}
-        <Label x={CARD.x + 260} y={124} text={say('sample')} size={30} anchor="end" fill={MUTED} o={0.9 * (1 - phase(t, STEP1_END, 400, 'inOut'))} />
-        <Label x={CARD2.x + 190} y={66} text={say('sample')} size={30} anchor="end" fill={MUTED} o={0.9 * phase(t, STEP1_END + 400, 400, 'inOut')} />
+        <Label x={CARD.x + 260} y={160} text={say('sample')} size={30} anchor="end" fill={MUTED} o={0.9 * (1 - phase(t, STEP1_END, 400, 'inOut'))} />
+        <Label x={CARD2.x + 200} y={200} text={say('sample')} size={30} anchor="start" fill={MUTED} o={0.9 * phase(t, STEP1_END + 400, 400, 'inOut') * (1 - phase(t, 11700, 400, 'inOut'))} />
         <Lights blur={12} strength={0.9} mode="screen">
           <LanternLight x={LANTERN.x} y={LANTERN.y} k={0.9} />
           <BeadLights t={t} sm={sm} />

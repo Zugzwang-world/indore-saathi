@@ -8,7 +8,7 @@ import { Bead, BeadLight, Label, MUTED } from './props'
 const IDS: SummitReportId[] = ['dark', 'garbage', 'traffic']
 export const stateOf = (c: Cell): 'dark' | 'lit' | 'amber' => (!c.lit ? 'dark' : c.moved ? 'amber' : 'lit')
 
-export interface BeadView { id: SummitReportId; c: Cell; x: number; y: number; s: number; o: number; sx: number; sy: number; state: 'dark' | 'lit' | 'amber' }
+export interface BeadView { id: SummitReportId; c: Cell; x: number; y: number; s: number; o: number; sx: number; sy: number; state: 'dark' | 'lit' | 'amber'; inVessel: boolean }
 
 /** Every bead at t. */
 export function beadsAt(t: number, sm: Summit): BeadView[] {
@@ -19,7 +19,7 @@ export function beadsAt(t: number, sm: Summit): BeadView[] {
     for (const c of cells) {
       const b = beadAt(t, pass, c, cells)
       if (!b.shown) continue
-      out.push({ id, c, x: b.x, y: b.y, s: b.s, o: b.o, sx: b.sx, sy: b.sy, state: stateOf(c) })
+      out.push({ id, c, x: b.x, y: b.y, s: b.s, o: b.o, sx: b.sx, sy: b.sy, state: stateOf(c), inVessel: b.inRow === 0 })
     }
   }
   return out

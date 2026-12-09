@@ -17,8 +17,8 @@ export function halfWidthAt(y: number): number {
   return (ARCH_IN.w / 2) * (1 - a)
 }
 
-/** A night's window: CAST-T's NightTile at s 0.78 (28 units), 31 apart. */
-export const NIGHT = { pitch: 31, s: 0.78, half: 14, bottom: 700, margin: 16, count: 181 }
+/** A night's window: CAST-T's NightTile (36 by 42) at s 0.7, 28 apart across and 33 down. */
+export const NIGHT = { pitch: 28, pitchY: 33, s: 0.7, half: 12.6, halfY: 14.7, bottom: 702, margin: 12, count: 181 }
 export interface Win { i: number; x: number; y: number; row: number }
 
 /** The 181 windows, in time order: the history's 180 nights (index 0 the first), then tonight (index 180). */
@@ -27,8 +27,8 @@ export const WINDOWS: Win[] = (() => {
   const rows: { y: number; n: number }[] = []
   let total = 0
   for (let r = 0; total < NIGHT.count && r < 20; r++) {
-    const y = NIGHT.bottom - r * NIGHT.pitch
-    const n = Math.floor((2 * (halfWidthAt(y - NIGHT.half) - NIGHT.margin)) / NIGHT.pitch)
+    const y = NIGHT.bottom - r * NIGHT.pitchY
+    const n = Math.floor((2 * (halfWidthAt(y - NIGHT.halfY) - NIGHT.margin)) / NIGHT.pitch)
     if (n <= 0) break
     const take = Math.min(n, NIGHT.count - total)
     rows.push({ y, n: take })
@@ -47,7 +47,7 @@ export const TONIGHT_WIN = NIGHT.count - 1
 export const WALL = (() => {
   const xs = WINDOWS.map((w) => w.x), ys = WINDOWS.map((w) => w.y)
   const x0 = Math.min(...xs) - NIGHT.half, x1 = Math.max(...xs) + NIGHT.half
-  const y0 = Math.min(...ys) - NIGHT.half, y1 = Math.max(...ys) + NIGHT.half
+  const y0 = Math.min(...ys) - NIGHT.halfY, y1 = Math.max(...ys) + NIGHT.halfY
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
 })()
 
@@ -63,7 +63,7 @@ export const SHEET_OUT = {
   frame: 'history' as const,
   wall: WALL,
   arch: ARCH_IN,
-  night: { pitch: NIGHT.pitch, s: NIGHT.s, count: NIGHT.count, tonight: TONIGHT_WIN },
+  night: { pitch: NIGHT.pitch, pitchY: NIGHT.pitchY, s: NIGHT.s, count: NIGHT.count, tonight: TONIGHT_WIN },
   windows: WINDOWS,
   rows: TONIGHT_ROWS,
   rowH: 34 * TONIGHT_ROWS.s,
