@@ -145,19 +145,23 @@ export function ribbonAt(i: number, open = 1): { x: number; y: number; s: number
 
 /** LOOP's ring track on the stage at its large size (ring/geom.ts at k 1, RING_STAGE's box 2r across 1,000 units). */
 const RU = RING_STAGE.r / 500
-const TRACK = { cx: RING_STAGE.x, cy: RING_STAGE.y + 22 * RU, rx: 410 * RU, ry: 410 * 0.585 * RU }
+/** ENGINE's `ring.scale` on 6.1: the large loop at 1.25 times RING_STAGE, so the track (and the nights on it) scale with it. */
+export const RING_SCALE = 1.25
+const TRACK = { cx: RING_STAGE.x, cy: RING_STAGE.y + 22 * RU * RING_SCALE, rx: 410 * RU * RING_SCALE, ry: 410 * 0.585 * RU * RING_SCALE }
 /** The orbit round the large loop: close round its track, clear of its stations and names, at the track's tilt. */
-export const ORBIT = { cx: TRACK.cx, cy: TRACK.cy + 10, rx: TRACK.rx + 196, ry: TRACK.ry + 138 }
+export const ORBIT = { cx: TRACK.cx, cy: TRACK.cy + 6, rx: TRACK.rx + 40, ry: TRACK.ry + 30 } // the nights ring the loop just outside its floor, inside its stop names
 /** Where tonight comes to rest: at the History stop's angle (54 degrees on LOOP's ring), so it joins the history. */
-const TH0 = -(50 * Math.PI) / 180
+const TH0 = -(36 * Math.PI) / 180
+/** Tonight parks just past the History stop, outside the track, so the stop and its name stay clear of its picture. */
+const TONIGHT_TH = -(62 * Math.PI) / 180, TONIGHT_OFF = 160
 
 /**
  * The orbit in depth: each night's window is large at the front and small at the back, spaced by its size, so every
  * night of the half year is on it. Angles are measured clockwise from tonight; the depth is the screen's. Solved once.
  */
-const DEPTH = { min: 0.3, pow: 1.5, gap: 4, steps: 1440, tonight: 11 }
+const DEPTH = { min: 0.17, pow: 1, gap: 3, steps: 1440, tonight: 10 }
 /** Two bands of nights round the loop, side by side: each window twice the size one band would allow. */
-const BAND_N = Math.ceil(NIGHTS_N / 2)
+const BAND_N = NIGHTS_N // one band, evenly spaced along the track
 const depthAt = (phi: number) => (1 + Math.cos(phi)) / 2
 const ORBIT_TABLE = (() => {
   const TAU = Math.PI * 2
@@ -172,7 +176,7 @@ const ORBIT_TABLE = (() => {
     }
     return out
   }
-  let lo = 0.1, hi = 3
+  let lo = 0.02, hi = 3
   for (let n = 0; n < 28; n++) {
     const mid = (lo + hi) / 2
     if (per(mid).reduce((a, b) => a + b, 0) > slots) lo = mid
@@ -197,31 +201,26 @@ const ORBIT_TABLE = (() => {
  * window nearest the centre stays nearest tonight. No window crosses another on the way.
  */
 const SLOT = (() => {
+  // One ordered stream: the half year round the loop by date, the newest night next to tonight, the oldest on its
+  // other side, so the windows fill the track in one sweep from tonight.
   const out = new Array<number>(NIGHTS_N).fill(0)
-  let left = 0, right = NIGHTS_N - 1
-  for (let r = 0; r < ROWS; r++) {
-    const row = NIGHTS.filter((n) => !n.tonight && rowOf(n.i) === r).map((n) => ({ i: n.i, x: ribbonAt(n.i).x }))
-    const l = row.filter((q) => q.x < WALL.x).sort((a, b) => b.x - a.x)
-    const rt = row.filter((q) => q.x >= WALL.x).sort((a, b) => a.x - b.x)
-    for (const q of l) out[q.i] = left++
-    for (const q of rt) out[q.i] = right--
-  }
+  for (let i = 0; i < NIGHTS_N; i++) out[i] = NIGHTS_N - 1 - i
   return out
 })()
 
 /** The night's angle on the orbit, clockwise on screen from tonight (tonight 0). */
-export const thetaOf = (i: number) => (i >= NIGHTS_N ? 0 : ORBIT_TABLE.theta[Math.floor(SLOT[i] / 2)])
+export const thetaOf = (i: number) => (i >= NIGHTS_N ? 0 : ORBIT_TABLE.theta[SLOT[i]])
 /** Tonight on the orbit: about two and a half times the nights beside it (NightWindow draws tonight 1.4 times). */
-const TONIGHT_S = (6.4 / 1.4) * (DEPTH.min + (ORBIT_TABLE.max - DEPTH.min) * Math.pow(depthAt(TH0), DEPTH.pow)) / TILE.k
+const TONIGHT_S = 6.8 // the largest thing in the frame: about 120 units of glass
 /** Where night i sits on the orbit; s in NightWindow's units, d 1 at the front, 0 at the back. */
 export function orbitAt(i: number): { x: number; y: number; s: number; d: number } {
-  const phi = thetaOf(i) + TH0
+  const phi = i >= NIGHTS_N ? TONIGHT_TH : thetaOf(i) + TH0
   const d = depthAt(phi)
   const tile = DEPTH.min + (ORBIT_TABLE.max - DEPTH.min) * Math.pow(d, DEPTH.pow)
   const s = i >= NIGHTS_N ? TONIGHT_S : tile / TILE.k
   // Tonight stands just outside the track's line of nights, so its larger window clears the History station.
   // The two bands: the even slots inside, the odd outside, half a window's height either side of the line; tonight on it.
-  const off = i >= NIGHTS_N ? 30 : (SLOT[i] % 2 ? 1 : -1) * 0.62 * 42 * tile
+  const off = i >= NIGHTS_N ? TONIGHT_OFF : 0
   return { x: ORBIT.cx - (ORBIT.rx + off) * Math.sin(phi), y: ORBIT.cy + (ORBIT.ry + off * 0.75) * Math.cos(phi), s, d }
 }
 /** The memory at rest round the loop: every other night dimmed, so tonight is the brightest thing. */
