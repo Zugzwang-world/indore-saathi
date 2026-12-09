@@ -67,7 +67,7 @@ export interface DialProps {
   landed: boolean
   /** The furthest screen shown since the arrival: a stop passed keeps its figure when he steps back. */
   far: number
-  /** Beat 6: only the ring, its stops and their names; inside the ring is the beat's own (kit.ts DIAL6). */
+  /** Only the ring, its stops and their names, with nothing inside the ring. */
   hollow?: boolean
   /** Large (the arrival, beat 6): bigger names, and each figure carries its few words. */
   big: boolean

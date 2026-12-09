@@ -4,6 +4,7 @@
 //   node scripts/loop/capture.mjs frames --beat N [--size 1280x720] [--at ms,ms,...]   12 frames (or --at) to one contact sheet
 //   node scripts/loop/capture.mjs frames --beat 0                                     the arrival (12 frames over 6 s, real time)
 //   node scripts/loop/capture.mjs frames --chapter                                    the chapter stepped: arrival, six posters, future
+//   node scripts/loop/capture.mjs handoff [--beat N] [--size 1280x720]                 N's poster, then N+1's first 600 ms (all five)
 //   node scripts/loop/capture.mjs perf [--beat N] [--size 1920x1080]                  live play: frames over 50 ms (all beats by default)
 //   node scripts/loop/capture.mjs still [--beat N|--future] [--size 1920x1080]        the poster (all six by default)
 //   node scripts/loop/capture.mjs mp4 --beat N [--size 1920x1080] [--hold 2000]       one beat at 30 fps, held on its poster
@@ -99,6 +100,36 @@ const setAnimations = (page, ms) => page.evaluate((t) => {
     a.currentTime = t
   }
 }, ms)
+
+/** The hand-offs: beat N's poster, then N+1's first 600 ms after the press, every CSS animation at the same ms. */
+async function handoff() {
+  const [w, h] = sizeOf('1280x720')
+  const list = beatArg !== undefined ? [Number(beatArg)] : [1, 2, 3, 4, 5]
+  const at = [0, 60, 120, 180, 240, 300, 400, 600]
+  report.handoffs = []
+  for (const n of list) {
+    const { ctx, page, errors } = await open(w, h, 'chapter&capture')
+    await page.evaluate((k) => window.__loop.go(k, false), n)
+    await page.waitForTimeout(900)
+    const shots = []
+    let f = join(OUT, `handoff${n}-${w}-before.png`)
+    await page.screenshot({ path: f })
+    shots.push({ f, label: `beat ${n}, its poster` })
+    await page.evaluate(() => window.__loop.next())
+    await page.waitForTimeout(120)
+    for (const ms of at) {
+      await page.evaluate((t) => window.__seek(t), ms)
+      await setAnimations(page, ms)
+      await page.waitForTimeout(40)
+      f = join(OUT, `handoff${n}-${w}-${pad(ms, 4)}.png`)
+      await page.screenshot({ path: f })
+      shots.push({ f, label: `beat ${n + 1} at ${ms} ms` })
+    }
+    await ctx.close()
+    const png = await sheet(shots, `handoff${n}-${w}-sheet`, `Hand-off ${n} to ${n + 1}, ${w}x${h}`, w, h)
+    report.handoffs.push({ from: n, sheet: png, errors })
+  }
+}
 
 async function frames() {
   const [w, h] = sizeOf('1280x720')
@@ -307,9 +338,9 @@ async function board() {
   await ctx.close()
 }
 
-const RUN = { frames, perf, still, mp4, board }
+const RUN = { frames, handoff, perf, still, mp4, board }
 if (!RUN[what]) {
-  console.error(`capture: unknown "${what}" (frames, perf, still, mp4, board)`)
+  console.error(`capture: unknown "${what}" (frames, handoff, perf, still, mp4, board)`)
   process.exitCode = 2
 } else {
   await RUN[what]()
