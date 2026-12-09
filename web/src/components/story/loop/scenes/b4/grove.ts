@@ -103,7 +103,7 @@ export const PER_TREE = 20
 export const TREE_S = 0.12
 const BACK_S = 0.12
 const SP = 6
-export const COLW = 144, COL0 = 300
+export const COLW = 147, COL0 = 295
 export const TERRACE = { ttf: 440, demand: 767 }
 // List 9 (one tree for the chapter): each model is one of 4.1's trees in miniature, its size by its own tree count (by the
 // square root, so area follows the count): Traffic's 264 the largest, then Sanitation's 199; the smallest still a tree.
@@ -124,7 +124,7 @@ export const PATCHES: Patch[] = (() => {
   const doubt = MODELS.find((m) => m.kind === 'doubt')
   if (doubt) {
     const n = 1
-    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: COL0 + 7 * COLW + 190, y: (TERRACE.ttf + TERRACE.demand) / 2 + 40, s: oneS(doubt.trees), ds: 0.6, order: 0, n, w: widthOf(n, oneS(doubt.trees)) })
+    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: COL0 + 7 * COLW + 175, y: (TERRACE.ttf + TERRACE.demand) / 2 + 40, s: oneS(doubt.trees), ds: 0.6, order: 0, n, w: widthOf(n, oneS(doubt.trees)) })
   }
   // Arrival: the Sanitation model first (the forest we watched grow), then the front terrace left to right, then the
   // back terrace, then the one apart, last.
