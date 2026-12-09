@@ -35,7 +35,7 @@ export const CHIEF = { x: 800, y: -230, s: 1.35 }
 /** Addendum A: the poster's lens, and the four that wait as a back rank either side of the chief (world units). */
 const POSTER_AT = 5300
 const BACK: Partial<Record<AgentId, { x: number; y: number }>> = {
-  water: { x: 434, y: -385 }, roads: { x: 601, y: -385 }, emergency: { x: 1061, y: -385 }, event_ops: { x: 1252, y: -385 },
+  water: { x: 434, y: -385 }, roads: { x: 601, y: -385 }, emergency: { x: 1070, y: -385 }, event_ops: { x: 1261, y: -385 },
 }
 const BACK_S = 0.78
 /** Gate 2's left pillar top in step 1's hold (world units): the chief stands on it, solid, before he rises. */
@@ -293,7 +293,7 @@ export function OneChief(a: SceneArgs) {
               <g filter="url(#s1-far)" transform={`translate(${x} ${y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
                 <Agent id={g.id} x={0} y={0} s={sc} lit={0} o={m} gear={m > 0.5} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
               </g>
-              {m > 0 && <Label x={B.x} y={B.y + 30} text={a.say(`agent_${g.id}`)} size={29} anchor="middle" o={0.75 * phase(u, POSTER_AT + 600, 400, 'out')} />}
+              {m > 0 && <Label x={B.x} y={B.y + 30} text={a.say(`agent_${g.id}`)} size={32} anchor="middle" o={0.75 * phase(u, POSTER_AT + 600, 400, 'out')} />}
             </g>
           )
         })}

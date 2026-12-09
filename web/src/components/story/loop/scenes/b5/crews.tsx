@@ -180,7 +180,7 @@ export function CrewsFirst(a: SceneArgs) {
             const s = s0 * Math.min(grow, 1.5)
             const end = { x: at.x + sd.dx * grow, y: at.y + sd.dy * grow }
             // list 9: every figure stands below the header rule (its head under 135 units), never across it
-            if (!lead) end.y = Math.max(end.y, 135 + 155 * s)
+            end.y += Math.max(0, 135 + 155 * s - end.y) * (lead ? 1 - push : 1)
             const q = phase(u, T, FLY, 'out')
             const foot = { x: CHIEF_AT.x - 70 * CHIEF_AT.s, y: CHIEF_AT.y - 6 }
             const x = foot.x + (end.x - foot.x) * q
