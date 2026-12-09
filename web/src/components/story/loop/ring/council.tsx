@@ -141,7 +141,7 @@ export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, su
       {sun > 0.01 && <SunRim x={g.x} y={g.y} s={g.s} o={sun} at={sunAt} />}
       <Shadow x={g.x} y={g.y + 2} w={68 * g.s} k={0.5} />
       <g transform={`translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${(g.lean * 0.6).toFixed(2)})`}>
-        <Agent id={g.id} x={0} y={0} s={g.s * (1 + 0.012 * Math.sin(life / (3100 + 370 * g.i) + g.i * 2.3))} lit={0.55 + 0.45 * g.w} gear
+        <Agent id={g.id} x={0} y={0} s={g.s * (1 + 0.012 * Math.sin(life / (3100 + 370 * g.i) + g.i * 2.3))} lit={0.22 + 0.25 * g.w} gear
           {...HOLD[g.id]} pose={{ ...(HOLD[g.id].pose ?? {}), look: g.look, blink: blink(life, g.i + 1) }} />
       </g>
     </g>
@@ -151,13 +151,13 @@ export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, su
     <g>
       {/* the floor: a pool of the chief's light on the ground, and his lantern's glow */}
       <g transform={`translate(0 ${cy.toFixed(1)}) scale(1 ${(ry / rx).toFixed(3)})`} opacity={chiefIn}>
-        <Glow x={0} y={0} r={rx + 130} color={RC.floor} k={0.95} />
-        <Glow x={0} y={0} r={rx + 40} color={CHIEF} k={0.3} />
+        <Glow x={0} y={0} r={rx + 130} color={RC.floor} k={0.5} />
+        <Glow x={0} y={0} r={rx + 40} color={CHIEF} k={0.1} />
       </g>
       {agents.filter((g) => g.d < 0.5).sort((p, q) => p.d - q.d).map(fig)}
       {step(chiefIn, 'chief', (
         <g>
-          <Glow x={0} y={cy - 132} r={170} color={CHIEF} k={0.8 + 0.08 * breathe} />
+          <Glow x={0} y={cy - 132} r={110} color={CHIEF} k={0.2 + 0.04 * breathe} />
           {sun > 0.01 && <SunRim x={0} y={cy + 2} s={0.6} o={sun} at={sunAt} chief />}
           <ChiefFigure x={0} y={cy + 2} s={0.6} look={chiefLook} breathe={breathe} eyes={blink(life, 0)} />
         </g>

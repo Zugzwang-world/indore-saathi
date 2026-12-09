@@ -35,7 +35,7 @@ const NEAR: [number, number, number, number][] = [
   [-160, 58, 74, 2], [-70, 70, 56, 3], [560, 64, 92, 2], [660, 52, 60, 2], [820, 84, 78, 3], [1000, 60, 112, 2], [1140, 90, 54, 4],
 ]
 
-export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky?: [number, number]; at?: number; style?: CSSProperties; hall?: boolean; pulse?: number; sun?: boolean }): ReactElement {
+export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky?: [number, number]; at?: number; style?: CSSProperties; hall?: boolean; pulse?: number; sun?: boolean; skyTop?: number }): ReactElement {
   const id = useId().replace(/:/g, '')
   const dawn = p.tone === 'dawn'
   const D = TIME.arrival.sky
@@ -75,8 +75,8 @@ export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky
         <mask id={`m${id}`} maskUnits="userSpaceOnUse" x={x0} y={-3000} width={x1 - x0} height={6000}>
           <rect x={x0} y={-3000} width={x1 - x0} height={6000} fill={`url(#fade${id})`} />
         </mask>
-        <linearGradient id={`sky${id}`} x1={0} x2={0} y1={-1500} y2={H} gradientUnits="userSpaceOnUse">
-          {(dawn ? S : D).map(([o, c], i) => <stop key={i} offset={o} stopColor={c} stopOpacity={o < 0.4 ? 0 : 1} />)}
+        <linearGradient id={`sky${id}`} x1={0} x2={0} y1={p.skyTop ?? -1500} y2={H} gradientUnits="userSpaceOnUse">
+          {(dawn ? S : D).map(([o, c], i) => <stop key={i} offset={p.skyTop === undefined ? o : o < 0.4 ? o * 0.5 : 0.2 + (o - 0.4) * (0.8 / 0.6)} stopColor={c} stopOpacity={o < 0.4 ? 0 : 1} />)}
         </linearGradient>
         <linearGradient id={`gr${id}`} x1={0} x2={0} y1={H} y2={H + 700} gradientUnits="userSpaceOnUse">
           {dawn && <stop offset="0" stopColor={mixLab(S[3][1], ground, 0.45)} />}
