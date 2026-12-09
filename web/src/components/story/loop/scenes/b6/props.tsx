@@ -50,11 +50,16 @@ export const SEEN90 = inside(summit.plan.train?.day90)
 
 // ------------------------------------------------------------------ where the nights stand
 
-/** The ribbon (beat 3's): left to right, oldest to tonight, on the ground band. */
-export const RIBBON = { x0: SAFE_W * 0.0625, x1: SAFE_W * 0.94, y: GROUND + 50 }
+/**
+ * The half year before it wraps: the nights in rows of 30, oldest at the top left, the newest at the bottom right, and
+ * tonight in the last row's empty slot. Large enough to read as nights (each window 28 x 40 at the grid's scale).
+ */
+export const RIBBON = { cols: 30, x0: SAFE_W * 0.5 - 15 * 42, pitchX: 42, y0: 240, pitchY: 64, s: 1.85 }
 export function ribbonAt(i: number): { x: number; y: number; s: number } {
-  const n = NIGHTS.length
-  return { x: RIBBON.x0 + ((RIBBON.x1 - RIBBON.x0) * i) / (n - 1), y: RIBBON.y, s: i === NIGHTS_N ? 1.5 : 0.62 }
+  const last = i >= NIGHTS_N
+  const row = last ? Math.floor((NIGHTS_N - 1) / RIBBON.cols) : Math.floor(i / RIBBON.cols)
+  const col = last ? RIBBON.cols : i % RIBBON.cols
+  return { x: RIBBON.x0 + col * RIBBON.pitchX, y: RIBBON.y0 + row * RIBBON.pitchY, s: i === NIGHTS_N ? RIBBON.s * 1.15 : RIBBON.s }
 }
 
 /** The orbit round the large loop: an ellipse seen a little from above, tonight at the front (bottom centre). */
@@ -81,8 +86,8 @@ export const NIGHT_COLOR = {
  * One night: a small arched window, 14 x 20 at s 1, centred. lit 0..1 lights it cream; ev 0..1 turns an event night to
  * the event colour (size sets how big it stands: small 1, medium 1.25, large 1.6); flare 0..1 a passing burst of light.
  */
-export function NightWindow({ x, y, s = 1, lit = 0, ev = 0, size = 0, tonight, flare = 0, o = 1 }: {
-  x: number; y: number; s?: number; lit?: number; ev?: number; size?: number; tonight?: boolean; flare?: number; o?: number
+export function NightWindow({ x, y, s = 1, lit = 0, ev = 0, size = 0, tonight, flare = 0, o = 1, halo = 1 }: {
+  x: number; y: number; s?: number; lit?: number; ev?: number; size?: number; tonight?: boolean; flare?: number; o?: number; halo?: number
 }): ReactElement | null {
   if (o <= 0.001) return null
   const big = tonight ? 1.4 : size === 3 ? 1.6 : size === 2 ? 1.25 : 1
@@ -92,7 +97,7 @@ export function NightWindow({ x, y, s = 1, lit = 0, ev = 0, size = 0, tonight, f
   const w = 7 * k, h = 10 * k
   return (
     <g opacity={o}>
-      {(on > 0.05 || flare > 0) && <circle cx={x} cy={y} r={(13 + 10 * flare) * k} fill={color} opacity={0.16 * on + 0.3 * flare} />}
+      {(on > 0.05 || flare > 0) && halo > 0 && <circle cx={x} cy={y} r={(13 * halo + 10 * flare) * k} fill={color} opacity={0.16 * on + 0.3 * flare} />}
       <path d={`M${x - w} ${y + h} L${x - w} ${y - h + w} A${w} ${w} 0 0 1 ${x + w} ${y - h + w} L${x + w} ${y + h} Z`}
         fill={on > 0.02 ? color : NIGHT_COLOR.dark} fillOpacity={on > 0.02 ? 0.35 + 0.65 * on : 1} stroke={NIGHT_COLOR.frame} strokeWidth={1.2 * k} />
     </g>
@@ -122,15 +127,48 @@ export function archPath(x: number, y: number, w: number, h: number, lobes = 5):
   return `${d} L${x + r} ${y} Z`
 }
 
-/** One label in the beat's style: Nunito, cream on the dark, at least 28 units tall, with a soft dark halo. */
-export function Label({ x, y, size = 30, children, color = C.fg, anchor = 'middle', weight = 800, o = 1, rotate = 0 }: {
+/** The beat's text colours (until ART's type tokens land): warm cream, never an outline. */
+export const TEXT = { warm: C.fg, soft: '#EADCCB', cool: '#C9C3DC', gold: '#FFD08A' }
+export const HALO_ID = 'b6-halo'
+
+/** The soft dark glow behind every label, drawn once in the scene's defs. */
+export function LabelDefs(): ReactElement {
+  return (
+    <defs>
+      <filter id={HALO_ID} x="-20%" y="-60%" width="140%" height="220%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="fat" />
+        <feGaussianBlur in="fat" stdDeviation="8" result="soft" />
+        <feFlood floodColor="#0d0919" floodOpacity="0.6" />
+        <feComposite in2="soft" operator="in" result="halo" />
+        <feMerge><feMergeNode in="halo" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+    </defs>
+  )
+}
+
+/** One label in the beat's style: Nunito, warm cream, at least 28 units tall, on a soft dark glow. */
+export function Label({ x, y, size = 30, children, color = TEXT.warm, anchor = 'middle', weight = 800, o = 1, rotate = 0 }: {
   x: number; y: number; size?: number; children: ReactNode; color?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number; o?: number; rotate?: number
 }): ReactElement | null {
   if (o <= 0.001) return null
   return (
     <text x={x} y={y} fontFamily={FONT_DISPLAY} fontWeight={weight} fontSize={size} fill={color} textAnchor={anchor} opacity={o}
-      stroke="#140e26" strokeWidth={size * 0.16} strokeLinejoin="round" paintOrder="stroke" transform={rotate ? `rotate(${rotate} ${x} ${y})` : undefined}>
+      filter={`url(#${HALO_ID})`} transform={rotate ? `rotate(${rotate} ${x} ${y})` : undefined}>
       {children}
     </text>
+  )
+}
+
+/** A short line of light from a figure to its own thing: a thin warm stroke, a bright dot where it touches. */
+export function Leader({ x1, y1, x2, y2, o = 1, color = TEXT.gold }: { x1: number; y1: number; x2: number; y2: number; o?: number; color?: string }): ReactElement | null {
+  if (o <= 0.001) return null
+  const ex = x1 + (x2 - x1) * o, ey = y1 + (y2 - y1) * o
+  return (
+    <g opacity={Math.min(1, o * 1.5)}>
+      <line x1={x1} y1={y1} x2={ex} y2={ey} stroke={color} strokeWidth={6} strokeOpacity={0.14} strokeLinecap="round" />
+      <line x1={x1} y1={y1} x2={ex} y2={ey} stroke={color} strokeWidth={2} strokeOpacity={0.8} strokeLinecap="round" />
+      <circle cx={ex} cy={ey} r={9} fill={color} opacity={0.25 * o} />
+      <circle cx={ex} cy={ey} r={4} fill={color} opacity={o} />
+    </g>
   )
 }

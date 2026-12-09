@@ -8,7 +8,7 @@ import type { View } from '../../engine/kit'
 import { BCC_ANCHORS, BccSet } from '../../sets'
 import { CREW_COLOR, Tick } from './cast'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, sway } from './ease'
-import { NIGHTS, NIGHTS_N, NightWindow, orbitAt, ribbonAt, thetaOf } from './props'
+import { NIGHTS, NIGHTS_N, NightWindow, ORBIT, orbitAt, ribbonAt, thetaOf } from './props'
 import { M } from './time'
 
 /** Where the evening folds to: the hall's door. */
@@ -60,14 +60,17 @@ export function MemorySky({ view, uid, k = 1 }: { view: View; uid: string; k?: n
 /** Where one night is at t (step 1): rising ribbon, then the wrap to the orbit. */
 function placeOf(i: number, t: number): { x: number; y: number; s: number; o: number } {
   const r = ribbonAt(i)
-  const rise = ph(t, M.ribbonIn, 400, ARRIVE)
-  if (t < M.wrap) return { x: r.x, y: r.y + 60 * (1 - rise), s: r.s, o: rise }
+  // The half year comes up row by row, oldest first, a small rise each (a sweep, not a pop).
+  const rise = ph(t, M.ribbonIn + Math.min(1, i / NIGHTS_N) * 520, 360, ARRIVE)
+  if (t < M.wrap) return { x: r.x, y: r.y + 22 * (1 - rise), s: r.s, o: rise }
   // The wrap: tonight first, the newest next, the oldest last; each 700 ms, spread over 400.
   const order = i === NIGHTS_N ? 0 : (NIGHTS_N - i) / NIGHTS_N
   const p = ph(t, M.wrap + 400 * Math.pow(order, 0.8), M.wrapDur - 400, ARRIVE)
   const q = orbitAt(i)
-  const bump = Math.sin(Math.PI * p) * 50
-  return { x: mix(r.x, q.x, p), y: mix(r.y, q.y, p) - bump, s: mix(r.s, q.s, p), o: 1 }
+  // Out from the loop's centre on the way (an arc, never a straight slide), clear of the growing Ring.
+  const dx = q.x - ORBIT.cx, dy = q.y - ORBIT.cy, d = Math.hypot(dx, dy) || 1
+  const out = Math.sin(Math.PI * p) * 70
+  return { x: mix(r.x, q.x, p) + (dx / d) * out, y: mix(r.y, q.y, p) + (dy / d) * out, s: mix(r.s, q.s, p), o: 1 }
 }
 
 /** The memory: tonight's night, the ribbon, the orbit, the two laps of light. */
@@ -80,8 +83,9 @@ export function Memory({ t, life }: { t: number; life: number }): ReactElement {
     if (n.tonight) return null
     const at = placeOf(n.i, t)
     const th = thetaOf(n.i)
-    const lit = clamp01((lap1 - th) / 0.35)
-    const ev = n.size > 0 ? clamp01((lap2 - th) / 0.12) : 0
+    // Before the laps the half year is softly lit, its event nights faintly in their colour; the laps bring it all up.
+    const lit = Math.max(0.32, clamp01((lap1 - th) / 0.35))
+    const ev = n.size > 0 ? Math.max(0.45, clamp01((lap2 - th) / 0.12)) : 0
     const flare = n.size > 0 && lap2 > th ? Math.max(0, 1 - (lap2 - th) / 0.9) * (n.size === 3 ? 1.4 : 0.8) : 0
     const rip = ripple >= 0 ? Math.max(0, 1 - Math.abs(ripple - (NIGHTS_N - n.i) / NIGHTS_N) * 8) : 0
     const tw = life > 0 && t >= M.figure ? 0.08 * sway(n.i, life, 0.6) : 0
