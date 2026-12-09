@@ -1,18 +1,19 @@
 #!/usr/bin/env node
-// B13 FIGS: the number check (gate L4). Opens chapter 6 on a URL, shows each beat's poster and the future page through the
-// stage's own window.__loop, collects every number on screen (HTML and SVG text, visible, inside the window) and fails
-// on one that is not in numbers.json, loop.figs.json, the thread (the live forecast's update, read off the page's own
-// /api/model/forecast response) or, on fixtures, the forecast fixture. Free: no paid call.
+// B14 FIGS: the number check (gate M5), by step. Opens chapter 6's arrival, every step's end frame (held) and the closing
+// page, collects every number on screen (HTML and SVG text, visible, inside the window) and fails on one that is not in
+// numbers.json or loop.figs.json. A number inside one of `summit`'s own strings (a time, a place's name, a decision's
+// words) counts as held; a chance of tonight's may be written as a percent beside its ten evenings. Free: no paid call.
 //
 //   node scripts/loop/check.mjs URL [--size 1920x1080] [--shots DIR] [--wait MS] [--json]
 //
-//   URL  the site (https://…vercel.app, http://localhost:5173): chapter 6 is opened with ?chapter=6 (add &mock=1 yourself
-//        for fixtures); or the loop's dev page (http://localhost:5302/?chapter): used as given.
-//   --size     the window (default 1920x1080).   --shots DIR   a PNG of each screen checked (poster-1.png … future.png).
-//   --wait MS  how long the future page builds before it is read (default 9000).   --json   the full report as JSON.
+//   URL  the loop's dev page (http://localhost:5403/): each step is opened as ?beat=N&step=K&still, the arrival and the
+//        closing page as ?chapter (the closing page through window.__loop.go(7)); or the site (https://…vercel.app,
+//        http://localhost:5173): chapter 6 is opened with ?chapter=6 and every screen is reached through window.__loop.go.
+//   --size     the window (default 1920x1080).   --shots DIR   a PNG of each screen checked (arrival.png, b1-s1.png …, closing.png).
+//   --wait MS  how long the closing page builds before it is read (default 9000).   --json   the full report as JSON.
 // A protected preview: `vercel env run -- node scripts/loop/check.mjs URL` (the bypass header, as the smoke does).
-// Exit 0: every number is from a file. Exit 1: the strays, each with its screen and its text.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Exit 0: every number is from a file. Exit 1: the strays, each with its screen and its text. Exit 2: no stage.
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, REPO } from '../reel/paths.mjs';
 
@@ -22,7 +23,7 @@ const url0 = args.find((a) => /^https?:\/\//.test(a));
 if (!url0) { console.error('usage: node scripts/loop/check.mjs URL [--size WxH] [--shots DIR] [--wait MS] [--json]'); process.exit(2); }
 const [W, H] = opt('--size', '1920x1080').split('x').map(Number);
 const shots = opt('--shots', '');
-const futureWait = Number(opt('--wait', '9000'));
+const closingWait = Number(opt('--wait', '9000'));
 const asJson = args.includes('--json');
 
 // ---- what the files allow ----
@@ -32,8 +33,8 @@ const canon = (tok) => { const v = Number(String(tok).replace(/,/g, '')); return
 const allowed = new Map(); // canonical value -> where it comes from
 const allow = (v, from) => { const c = canon(v); if (c !== null && !allowed.has(c)) allowed.set(c, from); };
 // Geometry and machinery never drawn as digits: the map's positions, the tree's raw thresholds and leaf sizes, made_at.
-const SKIP = new Set(['x', 'y', 'u', 'v', 'at', 'leaf', 'made_at', 'id', 'yes', 'no', 'index', 'lat', 'lon']);
-/** pct: a chance (0 to 1) may be written as a percent (the thread and the forecast only). */
+const SKIP = new Set(['x', 'y', 'u', 'v', 'at', 'leaf', 'made_at', 'id', 'yes', 'no', 'index', 'lat', 'lon', 'read', 'share', 'still_wrong']);
+/** pct: a chance (0 to 1) may be written as a percent. */
 const walk = (o, from, pct = false) => {
   if (typeof o === 'number') {
     allow(o, from); allow(Math.round(o * 10) / 10, from);
@@ -44,44 +45,40 @@ const walk = (o, from, pct = false) => {
   if (Array.isArray(o)) { o.forEach((x) => walk(x, from, pct)); return; }
   if (o && typeof o === 'object') for (const [k, x] of Object.entries(o)) {
     if (SKIP.has(k) && typeof x === 'number') continue;
+    if (SKIP.has(k) && k !== 'at' && typeof x === 'object') continue;
     walk(x, from, pct);
   }
 };
 for (const v of Object.values(read('web/content/numbers.json'))) walk(String(v), 'numbers.json');
 const FIGS = read('web/content/story/loop.figs.json');
-walk(FIGS, 'loop.figs.json');
+const { summit, ...rest } = FIGS;
+walk(rest, 'loop.figs.json');
 for (const r of FIGS.history?.rows ?? []) { walk(r.x, 'loop.figs.json history.rows'); if (r.y !== null) walk(r.y, 'loop.figs.json history.rows'); }
-const words = read('web/content/story/loop.json');
-walk(words.future?.source ?? '', 'loop.json future.source (survey years)');
-// The forecast fixture (mock=1 and a failed live call): the numbers of its slots and its learned delta.
-const fixture = readFileSync(join(REPO, 'web/shared/storyFixtures.ts'), 'utf8');
-const fx = fixture.slice(fixture.indexOf('export const fixtureSlots'), fixture.indexOf('const decision ='))
-  + fixture.slice(fixture.indexOf('export const fixtureForecast'));
-for (const t of fx.match(/\b\d+(?:\.\d+)?\b/g) ?? []) { allow(t, 'forecast fixture'); const v = Number(t); if (v > 0 && v < 1) allow(Math.round(v * 100), 'forecast fixture (percent)'); }
+if (summit) {
+  const { tonight, ...s } = summit;
+  walk(s, 'loop.figs.json summit');
+  walk(tonight, 'loop.figs.json summit.tonight', true);
+  for (const r of summit.reports ?? []) walk(r.at, 'loop.figs.json summit.reports'); // the times, "19:10"
+}
+const WORDS = read('web/content/story/loop.json');
+const stepsN = WORDS.beats.map((b) => b.steps?.length ?? 1);
 
 // ---- the page ----
-const target = (() => {
-  const u = new URL(url0);
-  if (!u.searchParams.has('chapter') && !u.searchParams.has('beat')) u.searchParams.set('chapter', '6');
-  return u.toString();
-})();
+const base = new URL(url0);
+const dev = !/vercel\.app$/.test(base.hostname) && !base.searchParams.has('chapter') && base.port !== '5173' && base.port !== '3000';
+const urlFor = (q) => { const u = new URL(base); for (const [k, v] of Object.entries(q)) u.searchParams.set(k, v); return u.toString().replace(/=(?=&|$)/g, ''); };
 const headers = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ? { 'x-vercel-protection-bypass': process.env.VERCEL_AUTOMATION_BYPASS_SECRET } : {};
 const browser = await launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: W, height: H }, extraHTTPHeaders: headers, reducedMotion: 'no-preference' });
-let thread = 0;
-page.on('response', async (r) => {
-  if (!/\/api\/model\/forecast/.test(r.url())) return;
-  try { const j = await r.json(); if (j?.update) { walk(j.update, 'the thread (live update)', true); thread++; } walk(j?.slots ?? [], 'the live forecast', true); } catch { /* not JSON */ }
-});
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
-await page.goto(target, { waitUntil: 'networkidle', timeout: 60000 });
-await page.waitForFunction(() => Boolean(window.__loop), null, { timeout: 30000 }).catch(() => {});
-if (!(await page.evaluate(() => Boolean(window.__loop)))) {
-  console.error(`check: no stage on ${target} (window.__loop is missing)`);
-  await browser.close();
-  process.exit(2);
-}
+const open = async (u) => {
+  await page.goto(u, { waitUntil: 'networkidle', timeout: 60000 });
+  await page.waitForFunction(() => Boolean(window.__loop), null, { timeout: 30000 }).catch(() => {});
+  return page.evaluate(() => Boolean(window.__loop));
+};
+/** window.__loop.go(at, step, play): round 2's signature; round 1's was go(at, play). */
+const go = (at, step) => page.evaluate(([a, s]) => (window.__loop.go.length >= 3 ? window.__loop.go(a, s, false) : window.__loop.go(a, false)), [at, step]);
 
 /** Every visible text on screen: its numbers, with the text they sit in. */
 const onScreen = () => page.evaluate(() => {
@@ -104,6 +101,7 @@ const onScreen = () => page.evaluate(() => {
     if (!s || !/\d/.test(s)) continue;
     const el = n.parentElement;
     if (!el || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TITLE', 'title'].includes(el.tagName)) continue;
+    if (el.closest('[data-dev], .dv-bar, .dv-note')) continue; // the dev page's own controls (scrub bar, beat and step picker)
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) continue;
     if (r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) continue;
@@ -113,39 +111,59 @@ const onScreen = () => page.evaluate(() => {
   return out;
 });
 
-const screens = [1, 2, 3, 4, 5, 6, 7];
 const report = [];
 let bad = 0;
 if (shots) mkdirSync(shots, { recursive: true });
-for (const at of screens) {
-  await page.evaluate((a) => window.__loop.go(a, false), at);
-  await page.waitForTimeout(at === 7 ? futureWait : 900);
+const look = async (name) => {
   const texts = await onScreen();
   const strays = [];
   const seen = [];
   for (const s of texts) {
-    for (const tok of s.match(/\d[\d,]*(?:\.\d+)?/g) ?? []) {
+    for (const tok of s.match(NUM) ?? []) {
       const c = canon(tok);
       seen.push(tok);
       if (c !== null && !allowed.has(c)) strays.push({ number: tok, text: s.slice(0, 120) });
     }
   }
-  const name = at === 7 ? 'future' : `poster-${at}`;
   if (shots) await page.screenshot({ path: join(shots, `${name}.png`) });
   bad += strays.length;
   report.push({ screen: name, numbers: seen.length, strays });
+};
+
+const chapterUrl = dev ? urlFor({ chapter: '' }) : urlFor({ chapter: '6' });
+if (!(await open(chapterUrl))) {
+  console.error(`check: no stage on ${chapterUrl} (window.__loop is missing)`);
+  await browser.close();
+  process.exit(2);
 }
+await go(0, 0);
+await page.waitForTimeout(900);
+await look('arrival');
+for (let b = 1; b <= 6; b++) {
+  for (let k = 0; k < stepsN[b - 1]; k++) {
+    if (dev) {
+      if (!(await open(urlFor({ beat: String(b), step: String(k), still: '' })))) { report.push({ screen: `b${b}-s${k + 1}`, numbers: 0, strays: [], missing: true }); continue; }
+    } else await go(b, k);
+    await page.waitForTimeout(dev ? 600 : 900);
+    await look(`b${b}-s${k + 1}`);
+  }
+}
+if (dev) await open(chapterUrl);
+await go(7, 0);
+await page.waitForTimeout(closingWait);
+await look('closing');
 const snap = await page.evaluate(() => window.__loop.snap());
 await browser.close();
 
-if (asJson) console.log(JSON.stringify({ url: target, size: `${W}x${H}`, thread_updates: thread, errors, report }, null, 1));
+const missing = report.filter((r) => r.missing).length;
+if (asJson) console.log(JSON.stringify({ url: base.toString(), dev, size: `${W}x${H}`, errors, report }, null, 1));
 else {
-  console.log(`check: ${target} at ${W}x${H}${thread ? ', with a live update (his own report)' : ', no live update (the sample)'}`);
+  console.log(`check: ${base} (${dev ? 'the dev page, by step' : 'the site, chapter 6'}) at ${W}x${H}`);
   for (const r of report) {
-    console.log(`  ${r.screen.padEnd(9)} ${String(r.numbers).padStart(3)} numbers${r.strays.length ? `, ${r.strays.length} not from a file:` : ', all from the files'}`);
+    console.log(`  ${r.screen.padEnd(9)} ${r.missing ? 'NOT OPENED' : `${String(r.numbers).padStart(3)} numbers${r.strays.length ? `, ${r.strays.length} not from a file:` : ', all from the files'}`}`);
     for (const s of r.strays) console.log(`            ${s.number}  in "${s.text}"`);
   }
   if (errors.length) console.log(`  page errors: ${errors.length}: ${errors.slice(0, 3).join(' | ')}`);
   console.log(`  ended on screen ${snap.at} (${snap.state})${shots ? `; shots in ${shots}` : ''}`);
 }
-process.exit(bad ? 1 : 0);
+process.exit(bad || missing ? 1 : 0);

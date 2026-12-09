@@ -1,184 +1,264 @@
-// Chapter 6's stage (B13 ENGINE; docs/briefs/B13-the-loop.md, "The page"): one screen, everything in place.
-//   The arrival (at 0): the chapter's head on the left, the dial large on the right, the ring's light travelling.
-//   Beats 1 to 5: the dial docked on the left (about a quarter of the stage), the beat's title and line over its scene.
-//   Beat 6: the scene across the whole stage; beat 6 draws its own loop, so the dial fades out where it stands.
-//   The future page (at 7): S4's Future, building by itself.
-//   Under 700 px wide: the head, the model's label, the six posters as a list (Posters.tsx), then the future page.
-// The model's label (MODEL_LABEL) is HTML text under the dial, and over the phone's list, always.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import type { ForecastResponse } from '../../../../shared/types'
-import type { Source } from '../../../lib/api'
+// Chapter 6's stage (B14 ENGINE; docs/briefs/B14-loop-round-2.md, "The page", R53): one screen, everything in place.
+//   The arrival (at 0): the chapter's head on the left ("Start" bright, "Do it for me" quiet), LOOP's Arrival on the right.
+//   Beats 1 to 5 (and 6): a band at the top (the loop as a thumbnail, the beat's title, the step's line, a mark per step,
+//   a hairline for what is left of the step); under it the scene takes the whole stage, edge to edge, running behind the
+//   band and under the story's rail so the picture meets the window's left edge. The scene box clips.
+//   The closing page (at 7): LOOP's Future, building by itself.
+//   The model's label (MODEL_LABEL): HTML text, one line at the foot of the stage, on every screen.
+//   Under 700 px wide: the head, the label, the six beats' last frames as a list (Posters.tsx), then the closing page.
+// The loop is one Ring for the whole chapter: ENGINE places its box and drives `k` (0 the thumbnail, 1 large), so the move
+// between the arrival and beat 1, beat 6's growth and the closing page are one picture of k. No frame shows two loops: when
+// Arrival or Future draw their own ring (marked data-loop-ring, or LOOP's svg), the floating one hides once k reaches 1 and
+// theirs hides while k moves.
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { MODEL_LABEL } from '../../model'
-import type { Thread } from './data'
-import Dial, { dialReach } from './Dial'
-import { BeatDrawing, useBox, SceneBox } from './engine/drawing'
-import { viewFor } from './engine/kit'
-import { CAPTURE } from './engine/clock'
+import Arrival from './Arrival'
 import { useReduced } from './engine/clock'
-import { FUTURE, beatOf, lineOf, loopGo, loopSnap, titleOf, useLoop, useLoopAt, useLoopFact } from './engine/store'
-import { say } from './figs'
+import { BeatDrawing, stageView, toPx, useBox } from './engine/drawing'
+import {
+  CLOSING, beatOf, handoffOf, holdLife, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
+  useLoopFact, useRingK,
+} from './engine/store'
+import type { View } from './engine/kit'
+import { RING_STAGE } from './engine/types'
+import { say, words } from './figs'
 import Future from './Future'
 import Posters from './Posters'
-import Ride, { rideTimes } from './engine/ride'
+import { Ring } from './ring'
 import './loop.css'
 
 export interface LoopHead { num?: ReactNode; title: string; line: string; actions?: ReactNode; note?: ReactNode }
 
 interface Box { x: number; y: number; d: number }
-
-/** Where the dial's ring sits (px, its box's centre and side) for each screen, from the stage's size. */
-function dialBox(at: number, W: number, H: number, headW: number, col: number): Box {
-  if (at === 0 || at >= FUTURE) {
-    const r = dialReach(true)
-    const areaW = W - headW
-    const d = Math.max(160, Math.min(areaW - 2 * r.side - 32, H - r.top - r.bottom - 150))
-    const block = r.top + d + r.bottom + 56
-    return { x: headW + areaW / 2, y: Math.max(16, (H - block) / 2) + r.top + d / 2, d }
-  }
-  const r = dialReach(false)
-  const d = Math.max(130, Math.min(col - 2 * r.side - 8, H * 0.4))
-  return { x: col / 2, y: Math.max(r.top + 24 + d / 2, H * 0.4), d }
+/** The stage's measures, in px, from its size. */
+export function stageMeasures(W: number, H: number) {
+  const band = Math.round(Math.min(H / 7, 140))
+  const thumb = Math.round(band * 0.78)
+  const foot = 44
+  const headW = Math.min(Math.max(W * 0.38, 380), 620)
+  return { band, thumb, foot, headW }
 }
 
-/** The beat's drawing, re-rendered every frame while it plays (the rest of the stage re-renders only on a step). */
-function LiveScene({ thread }: { thread: Thread }) {
+const W8 = words as unknown as { arrival?: { hook?: string }; labels?: Record<string, string> }
+const hookOf = () => {
+  const h = W8.arrival?.hook
+  return typeof h === 'string' ? h : undefined
+}
+const startWord = () => {
+  try { return say(0, 'start') || 'Start' } catch { return 'Start' }
+}
+
+/** The ring element LOOP's Arrival or Future draw, if any. */
+const ringIn = (el: HTMLElement | null): HTMLElement | null =>
+  (el?.querySelector('[data-loop-ring]') as HTMLElement | null) ?? (el?.querySelector('svg[aria-label="The loop"]') as HTMLElement | null)
+
+/** The beat's drawing, re-rendered every frame while it plays and on the life clock while it holds. */
+function LiveScene({ w, h, inset }: { w: number; h: number; inset: { l: number; t: number; b: number } }) {
   const s = useLoop()
-  if (!beatOf(s.at)) return null
-  return <SceneBox key={s.at} thread={thread} at={s.at} t={s.t} state={s.state} />
+  const life = useLife()
+  if (!beatOf(s.at) || w <= 0) return null
+  const { view } = stageView(w, h, inset)
+  const hand = handoffOf(s)
+  return (
+    <>
+      <BeatDrawing key={s.at} at={s.at} t={s.t} step={s.step} life={life} view={view} uid={`lp${s.at}`} />
+      {hand !== null && <Leaving from={s.at - 1} to={s.at} p={hand} life={life} view={view} w={w} />}
+    </>
+  )
 }
 
 /**
- * The hand-off between two beats played in a row (1 to 6; reduced motion has none): the last beat's poster stays a moment
- * over the next beat's first frame and fades out in 300 ms. When both beats name their anchors (the last one's handOut,
- * the next one's handIn) and MOVES allows it, the poster also moves and scales so the thing it ends on lands where the
- * next beat takes it up. From 5 to 6 the stage changes layout: beat 5's poster fades where it stood (the scene box of the
- * docked stage, kept in stage px) while beat 6 builds across the stage, and the dial fades out where it stands.
+ * The hand-off (B14 ENGINE): beat `from`'s end frame over beat `to`'s first 300 ms, fading out; a picture of `t`, so the
+ * capture films it exactly. When both beats name their anchors (from's handOut, to's handIn) the frame also moves and
+ * scales so the thing it ends on lands where the next beat takes it up. It sits in the scene box, under the band.
  */
-function useLeaving(at: number): [{ from: number; to: number } | null, () => void] {
-  const [leaving, setLeaving] = useState<{ from: number; to: number } | null>(null)
-  const prev = useRef(at)
-  useEffect(() => {
-    const from = prev.current
-    prev.current = at
-    if (at === from + 1 && at <= 6 && beatOf(from) && loopSnap().state === 'playing') {
-      setLeaving({ from, to: at })
-      // Ends on the layer's animationend; this is the net if no animation runs (a hidden tab). The capture holds it.
-      if (CAPTURE) return
-      const id = window.setTimeout(() => setLeaving(null), 1500)
-      return () => window.clearTimeout(id)
-    }
-    setLeaving(null)
-  }, [at])
-  return [leaving, () => setLeaving(null)]
-}
-
-/**
- * Which hand-offs move the poster (B13 ENGINE, round 2, the lead's call to judge). 1 to 2: the sanitation agent's report
- * card lands on beat 2's card. 2 to 3: the same place, so a fade. 3 to 4: beat 3's handOut (430, 430) and beat 4's handIn
- * (the sheet, about 250, 560) are far apart and of different sizes: the whole year's sheet would slide a third of the
- * stage, so it fades in place while beat 4's sheet builds. 4 to 5: the 17 models shrink into beat 5's row of seals.
- * 5 to 6: a fade (the layout changes; see useLeaving).
- */
-const MOVES: Record<number, boolean> = { 1: true, 2: true, 3: false, 4: true, 5: false }
-
-function Leaving({ from, to, thread, w, h, done }: { from: number; to: number; thread: Thread; w: number; h: number; done: () => void }) {
+function Leaving({ from, to, p, life, view, w }: { from: number; to: number; p: number; life: number; view: View; w: number }) {
   const a = beatOf(from)
   const b = beatOf(to)
-  if (!a || !b || w <= 0) return null
-  const v = viewFor(w, h)
-  const k = w / v.w
-  const P = (u: { x: number; y: number }) => [(u.x - v.x) * k, (u.y - v.y) * k]
-  let style: CSSProperties | undefined
-  if (MOVES[from] && a.handOut && b.handIn) {
-    const [ox, oy] = P(a.handOut)
-    const [ix, iy] = P(b.handIn)
-    const sc = a.handOut.s > 0 ? b.handIn.s / a.handOut.s : 1
-    style = { transformOrigin: `${ox.toFixed(1)}px ${oy.toFixed(1)}px`, ['--lp-to' as string]: `translate(${(ix - ox).toFixed(1)}px, ${(iy - oy).toFixed(1)}px) scale(${sc.toFixed(3)})` }
+  if (!a || !b) return null
+  const e = p * p * (3 - 2 * p)
+  let transform: string | undefined
+  if (a.handOut && b.handIn) {
+    const [ox, oy] = toPx(view, w, a.handOut.x, a.handOut.y)
+    const [ix, iy] = toPx(view, w, b.handIn.x, b.handIn.y)
+    const sc = a.handOut.s > 0 ? 1 + (b.handIn.s / a.handOut.s - 1) * e : 1
+    transform = `translate(${((ix - ox) * e).toFixed(1)}px, ${((iy - oy) * e).toFixed(1)}px) scale(${sc.toFixed(4)})`
+    return (
+      <div className="lp-leaving" style={{ opacity: 1 - e, transform, transformOrigin: `${ox.toFixed(1)}px ${oy.toFixed(1)}px` }} aria-hidden="true">
+        <BeatDrawing at={from} t={lengthOf(from)} step={a.steps.length - 1} life={life} view={view} uid={`lpl${from}`} />
+      </div>
+    )
   }
   return (
-    <div className={`lp-leaving${style ? ' moves' : ''}`} style={style} aria-hidden="true" onAnimationEnd={(e) => e.target === e.currentTarget && done()}>
-      <BeatDrawing at={from} t={a.duration} thread={thread} view={v} uid={`lpl${from}`} />
+    <div className="lp-leaving" style={{ opacity: 1 - e }} aria-hidden="true">
+      <BeatDrawing at={from} t={lengthOf(from)} step={a.steps.length - 1} life={life} view={view} uid={`lpl${from}`} />
     </div>
   )
 }
 
-export default function LoopPanel(p: { thread: Thread; forecast?: ForecastResponse; source?: Source; head?: LoopHead }) {
-  const { at, state } = useLoopAt()
-  const landed = useLoopFact((s) => {
-    const b = beatOf(s.at)
-    return Boolean(b && b.figureAt != null && s.t >= b.figureAt)
-  })
-  const far = useLoopFact((s) => s.far)
+/** LOOP's arrival on the life clock. */
+function LiveArrival() {
+  const life = useLife()
+  return <Arrival life={life} years={1} onStop={(n) => loopGo(n, 0, true)} hook={hookOf()} />
+}
+
+/** One small mark per step, and the hairline: how much of the step is left. */
+function Marks({ at }: { at: number }) {
+  const s = useLoop()
+  const b = beatOf(at)
+  if (!b) return null
+  const [start, end] = spanOf(at, s.step)
+  const left = s.state === 'playing' && end > start ? Math.max(0, Math.min(1, (end - s.t) / (end - start))) : 0
+  return (
+    <>
+      <ol className="lp-marks" aria-label={`Step ${s.step + 1} of ${b.steps.length}`}>
+        {b.steps.map((_, i) => <li key={i} className={i < s.step ? 'done' : i === s.step ? (s.state === 'held' ? 'done on' : 'on') : ''} />)}
+      </ol>
+      <div className="lp-hair" aria-hidden="true"><i style={{ transform: `scaleX(${left.toFixed(4)})` }} /></div>
+    </>
+  )
+}
+
+/** The one Ring, placed between its thumbnail box and its large box by k. */
+function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement | null; years: 1 | 2 | 3 }) {
+  const k = useRingK()
+  const life = useLife()
+  const { state } = useLoopAt()
+  const settled = k >= 0.999
+  // On the arrival and the closing page their own ring is the loop once k has landed. A closing page with no ring of its
+  // own (round 1's Future) gets none: the loop never sits over its words.
+  const hidden = ((p.at === 0 || p.at >= CLOSING) && settled && Boolean(p.own)) || (p.at >= CLOSING && !p.own)
+  // Their own ring hides while ours moves (no frame shows two loops).
+  useLayoutEffect(() => {
+    if (p.own) p.own.style.visibility = (p.at === 0 || p.at >= CLOSING) && !settled ? 'hidden' : ''
+  }, [p.own, p.at, settled])
+  if (hidden) return null
+  const x = p.thumb.x + (p.large.x - p.thumb.x) * k
+  const y = p.thumb.y + (p.large.y - p.thumb.y) * k
+  const d = p.thumb.d + (p.large.d - p.thumb.d) * k
+  const stop = p.at >= 1 && p.at <= 5 ? p.at : p.at === 0 ? 0 : 6
+  const small = k < 0.5
+  return (
+    <div className={`lp-ring${small ? ' small' : ''}`} style={{ left: x - d / 2, top: y - d / 2, width: d, height: d }}
+      onClick={small ? () => loopGo(0, 0, false) : undefined} role={small ? 'button' : undefined} aria-label={small ? 'Back to the loop' : undefined}>
+      <Ring k={k} at={stop} state={state} life={life} years={p.years} onStop={k > 0.9 ? (n) => loopGo(n, 0, true) : undefined} />
+    </div>
+  )
+}
+
+export default function LoopPanel(p: { head?: LoopHead }) {
+  const { at, step, state } = useLoopAt()
   const again = useLoopFact((s) => s.again)
-  /** Beat 5's token is back on Report (the ride has landed, or the poster is up): Report softly lit. */
-  const home = useLoopFact((s) => {
-    const T = rideTimes()
-    return s.at === 5 && !!T && (s.state === 'held' || s.t >= T.t2)
-  })
   const reduced = useReduced()
-  const [leaving, leftDone] = useLeaving(at)
-  const dock = useRef<{ left: number; top: number; w: number; h: number } | null>(null)
   const [ref, [W, H]] = useBox<HTMLDivElement>()
-  const [sceneRef, [sw, sh]] = useBox<HTMLDivElement>()
+  const root = useRef<HTMLDivElement | null>(null)
+  const [railL, setRailL] = useState(0)
+  const arrRef = useRef<HTMLDivElement | null>(null)
+  const futRef = useRef<HTMLDivElement | null>(null)
+  const [own, setOwn] = useState<HTMLElement | null>(null)
+  const [arrBox, setArrBox] = useState<Box | null>(null)
+  const [futBox, setFutBox] = useState<Box | null>(null)
   const narrow = W > 0 && W < 700
 
-  if (W === 0) return <div ref={ref} className="lp-root" />
+  // Life runs while the chapter is mounted and in view.
+  useEffect(() => {
+    holdLife(true)
+    const el = root.current
+    let io: IntersectionObserver | undefined
+    if (el && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver((e) => lifeVisible(e.some((x) => x.isIntersecting)), { threshold: 0.05 })
+      io.observe(el)
+    }
+    return () => { holdLife(false); io?.disconnect() }
+  }, [])
+
+  // How far the stage stands from the window's left edge (the rail): the scene reaches back to it.
+  useLayoutEffect(() => {
+    const el = root.current
+    if (!el) return
+    const l = Math.max(0, Math.round(el.getBoundingClientRect().left + (window.scrollX || 0)))
+    setRailL((v) => (v === l ? v : l))
+  }, [W, H])
+
+  // Where the arrival's and the closing page's own ring stand (the large box the floating ring moves to and from).
+  useLayoutEffect(() => {
+    const host = at === 0 ? arrRef.current : at >= CLOSING ? futRef.current : null
+    const el = ringIn(host)
+    setOwn(el)
+    const r0 = root.current?.getBoundingClientRect()
+    if (el && r0) {
+      const r = el.getBoundingClientRect()
+      const box = { x: r.left - r0.left + r.width / 2, y: r.top - r0.top + r.height / 2, d: Math.min(r.width, r.height) }
+      if (box.d > 0) (at === 0 ? setArrBox : setFutBox)((b) => (b && Math.abs(b.x - box.x) < 1 && Math.abs(b.y - box.y) < 1 && Math.abs(b.d - box.d) < 1 ? b : box))
+    }
+  }, [at, W, H])
+
+  const setRoot = (el: HTMLDivElement | null) => { root.current = el; ref(el) }
+
+  if (W === 0) return <div ref={setRoot} className="lp-root" />
   if (narrow) {
     return (
-      <div ref={ref} className="lp-root lp-narrow">
+      <div ref={setRoot} className="lp-root lp-narrow">
         {p.head && <Head head={p.head} />}
         <p className="lp-sim">{MODEL_LABEL}</p>
-        <Posters thread={p.thread} />
-        <Future arrived={false} still />
+        <Posters />
+        <div className="lp-narrow-future"><Future arrived={false} still /></div>
       </div>
     )
   }
 
-  const headW = Math.min(Math.max(W * 0.4, 380), 640)
-  const col = Math.min(Math.max(W * 0.33, 360), 560)
-  const mode = at === 0 ? 'arrival' : at >= FUTURE ? 'future' : at === 6 ? 'centre' : 'docked'
-  const sceneLeft = mode === 'docked' ? col : 0
-  const box = dialBox(at, W, H, headW, col)
-  // The docked scene box in stage px, kept for beat 5's poster as beat 6 takes the whole stage.
-  if (mode === 'docked' && sw > 0 && !leaving) dock.current = { left: col, top: H - sh, w: sw, h: sh }
-  const wide = leaving?.to === 6 ? dock.current : null
-  const big = mode === 'arrival' || mode === 'future'
-  const reach = dialReach(big)
+  const m = stageMeasures(W, H)
+  const beat = Boolean(beatOf(at))
+  const mode = at === 0 ? 'arrival' : at >= CLOSING ? 'closing' : 'beat'
+  // The scene box: the whole stage plus the strip under the rail.
+  const sceneW = W + railL
+  const inset = { l: railL + 12, t: m.band, b: m.foot }
+  const sv = stageView(sceneW, H, inset)
+  const [rcx, rcy] = toPx(sv.view, sceneW, RING_STAGE.x, RING_STAGE.y)
+  const stageRing: Box = { x: rcx - railL, y: rcy, d: 2 * RING_STAGE.r * sv.s }
+  const thumb: Box = { x: 18 + m.thumb / 2, y: m.band / 2, d: m.thumb }
+  const arrFallback: Box = { x: m.headW + (W - m.headW) / 2, y: (H - m.foot) * 0.46, d: Math.min(W - m.headW - 48, (H - m.foot) * 0.72) }
+  // The large box: the arrival's ring for the arrival and beat 1's first step (it shrinks from there), the closing page's
+  // ring there, and the stage's own place (RING_STAGE) inside a beat.
+  const large = at === 0 || (at === 1 && step === 0) ? arrBox ?? arrFallback : at >= CLOSING ? futBox ?? stageRing : stageRing
+  const years: 1 | 2 | 3 = at >= CLOSING ? 3 : at === 6 ? 2 : 1
+
   return (
-    <div ref={ref} className={`lp-root lp-stage lp-${mode}`} data-at={at} data-state={state}>
-      {p.head && (
-        <div className={`lp-head${at === 0 ? '' : ' aside'}`} style={{ width: headW }} inert={at !== 0}>
-          <Head head={p.head} start={() => loopGo(1, true)} />
+    <div ref={setRoot} className={`lp-root lp-stage lp-${mode}`} data-at={at} data-step={step} data-state={state}
+      style={{ ['--lp-band' as string]: `${m.band}px`, ['--lp-thumb' as string]: `${m.thumb}px`, ['--lp-foot' as string]: `${m.foot}px` }}>
+      {beat && (
+        <div className="lp-scenebox" style={{ left: -railL, width: sceneW }}>
+          <LiveScene w={sceneW} h={H} inset={inset} />
         </div>
       )}
-      <div className="lp-beat" style={{ left: sceneLeft }} aria-hidden={!beatOf(at)}>
-        {beatOf(at) && (
-          <div className="lp-words" key={at}>
+      {beat && (
+        <div className="lp-band" key={`band${at}`}>
+          <div className="lp-band-words" key={`w${at}-${step}`}>
             <h3 className="lp-title">{titleOf(at)}</h3>
-            <p className="lp-line">{lineOf(at)}</p>
+            <p className="lp-line">{lineOf(at, step)}</p>
           </div>
-        )}
-        <div ref={sceneRef} className="lp-scenebox">
-          <LiveScene thread={p.thread} />
-          {leaving && !wide && !reduced && <Leaving from={leaving.from} to={leaving.to} thread={p.thread} w={sw} h={sh} done={leftDone} />}
-        </div>
-        {mode === 'centre' && <p className="lp-strip">{MODEL_LABEL}</p>}
-      </div>
-      {mode === 'docked' && <Ride dial={box} scene={{ left: sceneLeft, top: H - sh, w: sw, h: sh }} />}
-      {leaving && wide && !reduced && (
-        <div className="lp-leavebox" style={{ left: wide.left, top: wide.top, width: wide.w, height: wide.h }}>
-          <Leaving from={leaving.from} to={leaving.to} thread={p.thread} w={wide.w} h={wide.h} done={leftDone} />
+          <Marks at={at} />
         </div>
       )}
-      <div className="lp-dialwrap" style={{ left: box.x - box.d / 2, top: box.y - box.d / 2, width: box.d, height: box.d }}>
-        <Dial at={at} state={state} landed={landed} far={far} big={big} wordy={mode === 'arrival'} home={home || at === 6} />
-        <p className="lp-sim" key={mode === 'docked' ? 'docked' : 'big'} style={{ top: `calc(100% + ${reach.bottom}px)`, width: mode === 'docked' ? col - 32 : Math.max(box.d + 2 * reach.side - 40, 320) }}>{MODEL_LABEL}</p>
-      </div>
-      {at >= FUTURE && (
-        <div className="lp-futurebox">
+      {at === 0 && (
+        <>
+          {p.head && (
+            <div className="lp-head" style={{ width: m.headW }}>
+              <Head head={p.head} start={() => loopGo(1, 0, true)} />
+            </div>
+          )}
+          <div ref={arrRef} className="lp-arrivalbox" style={{ left: m.headW }}>
+            <LiveArrival />
+          </div>
+        </>
+      )}
+      {at >= CLOSING && (
+        <div ref={futRef} className="lp-futurebox">
           <Future arrived={!again} still={reduced || again} />
         </div>
       )}
+      <FloatingRing thumb={thumb} large={large} at={at} own={own} years={years} />
+      <p className="lp-foot">{MODEL_LABEL}</p>
     </div>
   )
 }
@@ -190,7 +270,7 @@ function Head({ head, start }: { head: LoopHead; start?: () => void }) {
       <h2 id="ch-6-h">{head.title}</h2>
       <p className="s-line">{head.line}</p>
       <div className="s-actions">
-        {start && <button type="button" className="btn" onClick={start}>{say(0, 'start')}</button>}
+        {start && <button type="button" className="btn primary lp-start" onClick={start}>{startWord()}</button>}
         {head.actions}
       </div>
       {head.note}

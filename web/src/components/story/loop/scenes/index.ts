@@ -1,10 +1,37 @@
-// The six beats in order (B13; the lead's registry). Each lane owns its beat's file and keeps its default export.
+// The six beats in order (B14 ENGINE). Each scene lane adds its beat as a folder with an index.tsx whose default export is a
+// SceneModule (loop/scenes/b1/index.tsx ... b6/index.tsx): found here by glob, so no lane edits this file. A beat not yet
+// there is a stub with its steps at their natural lengths (the brief's "The steps") and the step ids from loop.json.
+import { words } from '../figs'
 import type { SceneModule } from '../engine/types'
-import b1 from './b1-reports'
-import b2 from './b2-signals'
-import b3 from './b3-history'
-import b4 from './b4-trees'
-import b5 from './b5-crews'
-import b6 from './b6-ninety'
+import { stubBeat, stubSteps } from './stub'
 
-export const BEATS: SceneModule[] = [b1, b2, b3, b4, b5, b6]
+const found = import.meta.glob<{ default?: SceneModule }>('./b*/index.tsx', { eager: true })
+
+/** Natural lengths (ms, at rate 1) and fallback ids for each beat's steps (appendix A). */
+const STUBS: { name: string; lens: number[]; ids: string[] }[] = [
+  { name: 'Summit night at BCC', lens: [8000, 7000], ids: ['three-reports', 'one-chief'] },
+  { name: 'Each report becomes signals', lens: [8000, 6000], ids: ['taken-apart', 'same-18'] },
+  { name: 'Six months of Indore, simulated', lens: [8000, 8000], ids: ['what-we-put-in', 'the-history'] },
+  { name: 'Decision trees learn the patterns', lens: [8000, 7000, 7000], ids: ['one-tree', 'each-corrects', 'seventeen'] },
+  { name: 'Crews go out before the complaints', lens: [8000, 8000], ids: ['tonight', 'crews-first'] },
+  { name: 'Ask it about the next summit', lens: [7000, 9000, 8000], ids: ['joins-memory', 'day1-day90', 'in-place'] },
+]
+
+const W = words as unknown as { beats?: { steps?: { id?: string }[] }[] }
+
+function stub(n: number): SceneModule {
+  const s = STUBS[n - 1]
+  const ids = s.ids.map((id, i) => W.beats?.[n - 1]?.steps?.[i]?.id || id)
+  const steps = stubSteps(s.lens, ids)
+  // Beat 6 step 1: the loop grows large at the stage's centre (the lead's Step.ring).
+  if (n === 6) steps[0] = { ...steps[0], ring: { large: true, at: 1500, dur: 1200 } }
+  return stubBeat(n, s.name, steps)
+}
+
+/** Whether beat n (1 to 6) is its lane's own, not the stub. */
+export const LANDED: boolean[] = [1, 2, 3, 4, 5, 6].map((n) => Boolean(found[`./b${n}/index.tsx`]?.default?.steps?.length))
+
+export const BEATS: SceneModule[] = [1, 2, 3, 4, 5, 6].map((n) => {
+  const m = found[`./b${n}/index.tsx`]?.default
+  return m && m.steps?.length ? m : stub(n)
+})
