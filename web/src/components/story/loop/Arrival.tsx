@@ -11,7 +11,7 @@ import { TIME } from './art'
 import { useReduced } from './engine/clock'
 import { say } from './figs'
 import { Ring } from './ring'
-import { HOOK_B, crane } from './ring'
+import { BCC_B, HOOK_B, crane } from './ring'
 import { smooth } from './ring/geom'
 import { Skyline } from './ring/skyline'
 import './future.css'
@@ -53,14 +53,14 @@ export function Arrival(p: ArrivalProps) {
   const h = b === undefined ? 1 : smooth((b - HOOK_B + 500) / 600)
   // the hook lands and BCC's windows on the horizon pulse the same warm colour, once a lap of the light after that too
   // (list 6: the hall warms with the hook and stays warm, a little lower after the flare)
-  const pulse = b === undefined ? 0.65 : smooth((b - HOOK_B - 500) / 500) * (1 - 0.35 * smooth((b - HOOK_B - 1200) / 800))
+  const pulse = b === undefined ? 0.65 : smooth((b - BCC_B + 150) / 450) * (1 - 0.35 * smooth((b - BCC_B - 700) / 800))
   return (
     <div className="lp-arrival">
       <div className="lp-a-dusk" style={DUSK} aria-hidden="true" />
       <div className="lp-a-stage" style={zoomAt(b)}>
         <Skyline tone="dusk" span={[-1500, 1500]} pulse={pulse} style={{ opacity: b === undefined ? 1 : 0.35 + 0.65 * smooth(b / 900) }} />
         <div className="lp-a-ring" data-loop-ring="">
-          <Ring k={1} at={0} state="idle" life={p.life} years={p.years} onStop={p.onStop} build={b} />
+          <Ring k={1} at={0} state="idle" life={p.life} years={p.years} onStop={p.onStop} build={b} council={false} />
         </div>
       </div>
       {hook ? <Hook text={hook} pulse={pulse} style={{ opacity: h, transform: h < 1 ? `translateY(${((1 - h) * 12).toFixed(1)}px)` : undefined }} /> : null}

@@ -14,7 +14,7 @@ import { say, words } from '../figs'
 import { BRASS, LABEL, NIGHT, WOOD, mixLab } from '../art'
 import { Glow, Lights } from '../kit'
 import { ARRIVE, BOX, PERIOD, band, clamp01, lerp, lightDeg, near, ringGeom, sinceStop, smooth, stopDeg, STOPS_N, YEARS_X, YEARS_Y } from './geom'
-import { Citizen, POSE, alive, phoneSpot, walkersAt } from '../cast'
+import { Citizen, POSE, SanitationCrew, alive, phoneSpot, walkersAt } from '../cast'
 import { HALL } from './skyline'
 import { RC } from './palette'
 import { AgentFigure, Council, blink } from './council'
@@ -52,6 +52,8 @@ export interface RingProps {
   dawn?: number
   /** The arrival's older beat: three crews walking the return arc (off since list 5: they walk out to BCC). */
   lapCrews?: boolean
+  /** LOOP's own: draw the chief and his agents in the ring's middle (default true; the arrival passes false). */
+  council?: boolean
   /** 0 to 1 (default 0): the Ring steps back so a scene's own thing can be the brightest at a hold. Dims the stop
    *  names and the year marks and lowers the stations' glow and the current stop's warm glow. */
   quiet?: number
@@ -71,15 +73,18 @@ const COUNCIL_B = 1300
 /** The year plates: last and quiet, after Forecast's first hold (the crews are out) (list 7). */
 const PLATES_B = HOME_B + 6000 + 2200
 /** BCC's name and its warm hall: a beat after the hook. */
-const BCC_B = 3950
+export const BCC_B = 2550
+/** The arrival's years come last: after the first crews settle at BCC (Forecast's first visit plus their walk). */
+const YEARS_LAST = BUILD_END + 6000 + 3600
 const YEARS_B = 2850
 /** When the arrival's hook lands (Arrival lights BCC's windows with it). */
 export const HOOK_B = 3250
 /** The citizen at Report on the arrival: her pose at build time b (she holds her lit phone; a beat of anticipation, a
  *  small draw-back; she presses send at PHONE_B; then her small life). */
-function citizenPose(b: number, life: number) {
+function citizenPose(b: number, life: number, look = 0) {
   const base = { ...POSE.phoneInDark, glow: 1 }
-  if (b >= PHONE_B + 500) return alive({ ...base, glow: 0.75 }, life, 7)
+  // `up`: she looks up from her phone (to the hall, as the crews reach it)
+  if (b >= PHONE_B + 500) return alive({ ...base, glow: 0.75, tilt: 8 - 16 * look, eyesY: 0.7 - 1.4 * look, turn: -0.4 * look, brow: 0.9 - 0.4 * look }, life, 7)
   const up = smooth(b / 380)
   const back = smooth((b - 300) / 220) * (1 - smooth((b - PHONE_B + 120) / 120))
   const press = Math.max(0, Math.sin(Math.PI * clamp01((b - PHONE_B + 110) / 220)))
@@ -267,7 +272,7 @@ export function Ring(p: RingProps): ReactElement {
   const sc0 = lerp(0.95, 1.08, pt0.d) * big
   const hop = b !== undefined && b < HOP_B ? ease((b - PHONE_B) / (HOP_B - PHONE_B)) : 1
   // the citizen at Report (the arrival only): she stands just left of the big phone, turned to it
-  const cit = at === 0 && b !== undefined ? { x: pt0.x - 84 * sc0, y: pt0.y + 60, s: 0.7 * sc0, pose: citizenPose(b, life) } : null
+  const cit = at === 0 && b !== undefined ? { x: pt0.x - 84 * sc0, y: pt0.y + 60, s: 0.7 * sc0, pose: citizenPose(b, life, smooth((sl - ARRIVE[4] - 3000) / 500) * (1 - smooth((sl - ARRIVE[4] - 6500) / 700))) } : null
   const citPhone = cit ? phoneSpot({ x: cit.x, y: cit.y, s: cit.s, pose: cit.pose }) : null
   const hopPt = (() => {
     const p2 = g.at(-84)
@@ -298,7 +303,7 @@ export function Ring(p: RingProps): ReactElement {
     const here = at >= 1 && at <= 5 ? clamp01(1 - Math.abs(at - (i + 1))) : 0
     const sc = lerp(0.95, 1.08, pt.d) * big * (1 + 0.16 * here)
     const lit = stopLight(i, at, light)
-    const ge = b === undefined ? 1 : clamp01(i === 0 ? (b - 200) / 420 : (b - reachB(i) + 30) / 420)
+    const ge = b === undefined ? 1 : clamp01(i === 0 ? (b - 200) / 420 : (b - reachB(i)) / 380)
     const gi = Math.min(1, ge * 3)
     const bob = i === 0 && at === 0 ? 0 : bump(light - stopDeg(i))
     const drop = i % 2 === 0 ? -46 * (1 - ge) * (1 - ge) : 0
@@ -373,12 +378,12 @@ export function Ring(p: RingProps): ReactElement {
     const w = 84
     const t4 = sl - ARRIVE[4]
     // the road: from under Forecast's lamp, out to the left of the ring and round to the hall's door
-    const A = { x: f.pt.x - 12, y: f.pt.y + 8 }, C = { x: f.pt.x - 150, y: f.pt.y - 120 }, D = { x: HALL.x + 70, y: HALL.y + 84 }
+    const A = { x: f.pt.x - 12, y: f.pt.y + 8 }, C = { x: f.pt.x - 130, y: f.pt.y - 120 }, D = { x: HALL.x + 40, y: HALL.y + 84 }
     const road = (u: number) => ({ x: (1 - u) * (1 - u) * A.x + 2 * (1 - u) * u * C.x + u * u * D.x, y: (1 - u) * (1 - u) * A.y + 2 * (1 - u) * u * C.y + u * u * D.y })
     const fs4 = f.gi
     // the walk is CAST-P's walkersAt: small clusters, each on its own pace, a step bob, a stray either side of the road, an
     // overshoot and settle at the door; LOOP draws its own crews on it
-    const ws = t4 > 250 ? walkersAt({ x: D.x + 15, y: D.y, s: 1, count: 4, seed: 8, t: t4 - 250, life, rows: 1, w: 140, cluster: 2, bob: 2,
+    const ws = t4 > 250 ? walkersAt({ x: D.x + 10, y: D.y, s: 1, count: 4, seed: 8, t: t4 - 250, life, rows: 1, w: 120, cluster: 2, bob: 2,
       overshoot: 10, spread: 8, path: [A, road(0.35), road(0.7)], stagger: 650, period: 1000, light: { time: 'night', side: -1 } }).sort((a, z) => a.y - z.y) : []
     return (
       <g>
@@ -386,7 +391,7 @@ export function Ring(p: RingProps): ReactElement {
         {fs4 > 0.01 && <path d={`M${A.x} ${A.y} Q${C.x} ${C.y} ${D.x} ${D.y}`} fill="none" stroke={RC.amber} strokeWidth={30} strokeLinecap="round" opacity={0.12 * fs4} />}
         {fs4 > 0.01 && <path d={`M${A.x} ${A.y} Q${C.x} ${C.y} ${D.x} ${D.y}`} fill="none" stroke={RC.amber} strokeWidth={3.5} strokeDasharray="3 13" strokeLinecap="round" opacity={0.7 * fs4} />}
         {beam > 0.01 && <path d={`M${lamp.x} ${lamp.y} L${HALL.x - w} ${HALL.y + 30} L${HALL.x + w} ${HALL.y + 30} Z`} fill={RC.amber} opacity={0.22 * beam} />}
-        <Glow x={HALL.x} y={HALL.y + 10} r={180} color={RC.amber} k={0.35 + 0.45 * beam} />
+        <Glow x={HALL.x} y={HALL.y + 10} r={180} color={RC.amber} k={0.35 + 0.45 * beam + 0.12 * ws.filter((a) => !a.walking).length} />
         {ws.map((a) => {
           // they stay at the door in its light; the first there points at the hall (the arrival beat); each later lap the
           // beam finds them and a hand goes up
@@ -396,15 +401,16 @@ export function Ring(p: RingProps): ReactElement {
           const wave = a.walking ? 0 : swing * Math.max(0, Math.sin((h4 - 300 - j * 180) / 260))
           return (
             <g key={j} opacity={smooth((t4 - 250) / 200)}>
-              <Glow x={a.x + 30 * a.s * lerp(0.72, 0.46, prog)} y={a.y - 70 * a.s * lerp(0.72, 0.46, prog)} r={30} color={RC.amber} k={0.5} />
-              <AgentFigure id="sanitation" x={a.x} y={a.y - Math.abs(a.step) * 6 + (a.walking ? 0 : 1.2 * Math.sin(life / (2300 + 300 * j) + j))} s={a.s * lerp(0.72, 0.46, prog) * big}
-                look={a.walking ? (a.flip ? -0.5 : 0.5) : (0.3 - 0.25 * j) * (0.4 + 0.6 * Math.cos(life / (3100 + 400 * j) + j))} lean={a.walking ? 3 : 1.5 * Math.sin(life / (2900 + 250 * j) + 2 * j)}
-                arm={a.walking ? 14 + 24 * a.step : 10 + Math.max(120 * point, 110 * wave)} lit={0.95} rimDx={0} rimDy={-3} eyes={blink(life, j + 4)} dark={0.05} />
+              <SanitationCrew x={a.x} y={a.y} s={a.s * lerp(0.55, 0.38, prog) * big} flip={a.walking ? a.flip : true} broom={j % 2 === 0} bag={j % 2 === 1 ? 1 : 0}
+                pose={a.walking ? a.pose : { turn: -0.6 + 0.3 * Math.sin(life / (3100 + 400 * j) + j), armF: Math.max(120 * point, 110 * wave), lean: 1.5 * Math.sin(life / (2900 + 250 * j) + 2 * j) }}
+                life={life} seed={j + 3} />
             </g>
           )
         })}
         {/* the hall's own name, a lit sign on its roof, from the hook on */}
-        {hook > 0.01 && <Tag x={HALL.x} y={HALL.y - 80} text="BCC" size={Math.max(fs * 1.05, 40)} anchor="middle" warm o={hook} weight={800} />}
+        {hook > 0.01 && <g transform={`translate(${HALL.x} ${HALL.y - 80}) scale(${popOut(hook).toFixed(4)}) translate(${-HALL.x} ${-(HALL.y - 80)})`}>
+          <Tag x={HALL.x} y={HALL.y - 80} text="BCC" size={Math.max(fs * 1.05, 40)} anchor="middle" warm o={Math.min(1, hook * 1.6)} weight={800} />
+        </g>}
       </g>
     )
   }
@@ -451,7 +457,7 @@ export function Ring(p: RingProps): ReactElement {
           <Citizen who="foodcourt" x={cit.x} y={cit.y} s={cit.s} pose={cit.pose} life={life} seed={7} />
         </g>
       )}
-      {council()}
+      {p.council !== false && council()}
       {/* the thumbnail's hub: the chief's light, small */}
       {small > 0.01 && <circle cx={g.cx} cy={g.cy} r={70} fill={RC.chief} opacity={0.5 * small} />}
       {track(trackFront)}
@@ -498,9 +504,9 @@ export function Ring(p: RingProps): ReactElement {
         const top = [at === 0 ? 128 : 146, 112, 0, 0, 150][s.i]
         const side = Math.sign(s.pt.x)
         const leftOf = at === 0 && s.i === 4
-        const y = front ? s.pt.y + 30 + fs * 0.75 : leftOf ? s.pt.y + 52 + fs * 0.75 : s.pt.y - top * s.sc - 10
-        const x = front ? s.pt.x + side * 26 : leftOf ? s.pt.x + 8 : s.pt.x
-        const o = say1 * (b === undefined ? 1 : s.i === 0 && at === 0 ? smooth((b - 150) / 400) : smooth((b - reachB(s.i) - 120) / 420))
+        const y = front ? s.pt.y + 30 + fs * 0.75 : leftOf ? s.pt.y + 4 : s.pt.y - top * s.sc - 10
+        const x = front ? s.pt.x + side * 26 : leftOf ? s.pt.x + 66 : s.pt.x
+        const o = say1 * (b === undefined ? 1 : s.i === 0 && at === 0 ? smooth((b - 150) / 400) : smooth((b - reachB(s.i) - 260) / 400))
         const z = at === 0 && s.i === 0 ? crane(b) : 1
         const tag = <Tag key={`n${s.i}`} x={x} y={y} text={stopName(s.i)} size={fs} anchor={leftOf ? 'start' : front ? (side < 0 ? 'end' : 'start') : 'middle'}
           warm={s.here > 0.5 && qz < 0.5} o={o * (s.here > 0.5 ? 1 : 0.8) * (1 - 0.6 * qz)} />
@@ -508,18 +514,22 @@ export function Ring(p: RingProps): ReactElement {
       })}
       {/* the three year marks: 2026, 2027, 2036 */}
       {say1 > 0.01 && yrow > 0.001 && (
-        <g opacity={say1 * yrow * (b === undefined ? 0.85 : 0.85 * smooth((b - 1300) / 700)) * (1 - 0.7 * qz)}>
+        <g opacity={say1 * yrow * (b === undefined ? 0.85 : 0.85 * smooth((b - YEARS_LAST) / 300)) * (1 - 0.7 * qz)}>
           {(() => {
             // a ground line in front of the ring; on it 2026 a small lit lamp, 2027 the hall, 2036 a skyline, each lighting in turn
             const gy = 338, xs = [-150, 0, 140]
-            const on = (i: number) => (i > 0 ? 0 : b === undefined ? 1 : smooth((b - 1500) / 500))
+            const run = b === undefined ? 1 : clamp01((b - YEARS_LAST) / 1500)
+            const headX = xs[0] - 90 + run * (xs[2] + 190 - xs[0])
+            const past = (i: number) => (b === undefined ? 1 : smooth((headX - xs[i] + 30) / 60))
+            const on = (i: number) => (i > 0 ? 0 : past(0))
             const ink = mixLab(NIGHT, '#3A2C52', 0.5)
             const win = (k: number) => mixLab('#3A3050', LAMP_WIN, k)
             return (
               <g>
-                <path d={`M${xs[0] - 90} ${gy} H${xs[2] + 100}`} stroke={RC.dim} strokeWidth={2} opacity={0.5} />
+                <path d={`M${xs[0] - 90} ${gy} H${headX.toFixed(1)}`} stroke={RC.dim} strokeWidth={2} opacity={0.5} />
+                {run > 0 && run < 1 && <Glow x={headX} y={gy} r={40} color={RC.cream} k={0.8} />}
                 {/* 2026: one lamp, lit */}
-                <g transform={`translate(${xs[0]} ${gy}) scale(1.15) translate(${-xs[0]} ${-gy})`}>
+                <g opacity={past(0)} transform={`translate(${xs[0]} ${gy}) scale(1.15) translate(${-xs[0]} ${-gy})`}>
                   <Glow x={xs[0] + 6} y={gy - 50} r={40} color={RC.amber} k={0.8 * on(0)} />
                   <rect x={xs[0] - 1.5} y={gy - 50} width={3} height={50} fill={ink} />
                   <path d={`M${xs[0]} ${gy - 48} Q${xs[0]} ${gy - 54} ${xs[0] + 8} ${gy - 54}`} stroke={ink} strokeWidth={2.5} fill="none" />
@@ -527,13 +537,13 @@ export function Ring(p: RingProps): ReactElement {
                   <ellipse cx={xs[0] + 6} cy={gy} rx={26} ry={4} fill={RC.amber} opacity={0.35 * on(0)} />
                 </g>
                 {/* 2027: the hall */}
-                <g transform={`translate(${xs[1]} ${gy}) scale(1.15) translate(${-xs[1]} ${-gy})`} fill="none" stroke={RC.dim} strokeWidth={1.6} opacity={0.8}>
+                <g transform={`translate(${xs[1]} ${gy}) scale(1.15) translate(${-xs[1]} ${-gy})`} fill="none" stroke={RC.dim} strokeWidth={1.6} opacity={0.8 * past(1)}>
                                     <path d={`M${xs[1] - 40} ${gy - 26} Q${xs[1]} ${gy - 42} ${xs[1] + 40} ${gy - 26} Z`} />
                   <rect x={xs[1] - 36} y={gy - 27} width={72} height={27} />
                   <rect x={xs[1] - 31} y={gy - 21} width={62} height={12} rx={1.5} opacity={0.5} />
                 </g>
                 {/* 2036: a skyline */}
-                <g transform={`translate(${xs[2]} ${gy}) scale(1.15) translate(${-xs[2]} ${-gy})`} fill="none" stroke={RC.dim} strokeWidth={1.6} opacity={0.8}>
+                <g transform={`translate(${xs[2]} ${gy}) scale(1.15) translate(${-xs[2]} ${-gy})`} fill="none" stroke={RC.dim} strokeWidth={1.6} opacity={0.8 * past(2)}>
                                     {[[-46, 16, 40], [-28, 14, 58], [-12, 18, 46], [8, 14, 66], [24, 18, 44], [44, 14, 54]].map(([dx, w, h], k) => (
                     <g key={k}>
                       <rect x={xs[2] + dx} y={gy - h} width={w} height={h} />
@@ -543,7 +553,7 @@ export function Ring(p: RingProps): ReactElement {
                   ))}
                 </g>
                 {xs.map((x, i) => (
-                  <Tag key={i} x={x + (i === 0 ? 8 : i === 2 ? 10 : 0)} y={gy + 8 + yfs * 0.95} text={yearName(i)} size={yfs} anchor="middle" weight={800} warm={i === 0} o={i === 0 ? 0.45 + 0.55 * on(0) : 0.5} />
+                  <Tag key={i} x={x + (i === 0 ? 8 : i === 2 ? 10 : 0)} y={gy + 8 + yfs * 0.95} text={yearName(i)} size={yfs} anchor="middle" weight={800} warm={i === 0} o={past(i) * (i === 0 ? 0.45 + 0.55 * on(0) : 0.5)} />
                 ))}
               </g>
             )

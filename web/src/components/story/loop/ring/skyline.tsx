@@ -11,7 +11,7 @@ import { Glow } from '../kit'
 export const HORIZON = -262
 const H = HORIZON
 /** BCC's door on the horizon, in the ring's units: over Forecast, so Forecast's beam and the crews reach it. */
-const HALL_DX = -690
+const HALL_DX = -610
 export const HALL = { x: 330 + HALL_DX, y: H - 8 }
 
 /** A fixed far skyline: blocks of the city, low, as one silhouette row (a seed, the same every time). */
