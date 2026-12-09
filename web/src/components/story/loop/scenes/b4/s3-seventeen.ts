@@ -1,7 +1,7 @@
-// Beat 4, step 3, "17 models" (7 s): the grove gathers into the Sanitation model's patch under its lantern, and the
-// other sixteen grow beside it one at a time, as a group: the rest of "How many reports tonight?" in front, "How long to
-// fix?" behind, and "Is this report real?" last and set apart. Each patch holds its model's true number of trees. The
-// tree count settles on 1,927 and the model count on 17.
+// Beat 4, step 3, "17 models" (7 s): the grove gathers into one tree, the Sanitation model, and its lantern lights; the
+// other sixteen grow beside it one at a time, as a group: the rest of "How many reports tonight?" in the left bed, "How
+// long to fix?" in the right, and "Is this report real?" last and set apart in front. Each tree's size is its model's
+// true tree count. The tree count settles on 1,927 and the model count on 17.
 import type { Shot } from '../../kit'
 import { phase, rush } from '../../kit'
 import { PATCHES, type Patch } from './grove'
@@ -39,9 +39,9 @@ export const total3 = (t: number) => phase(t, TOTAL_AT, 320, 'out')
 export const lgbm3 = (t: number) => phase(t, 19500, 400, 'out')
 export const once3 = (t: number) => phase(t, 19750, 450, 'out')
 
-/** The camera's one idea: a rise, so the garden opens out over the seventeen. */
+/** The camera's one idea: it settles over the three beds, the lanterns at the frame's middle. */
 export const SHOTS3: Shot[] = [
-  { at: 15000, x: 812, y: 466, zoom: 0.92 },
-  { at: 17600, x: 800, y: 470, zoom: 1, ease: 'inOut' },
-  { at: 19600, x: 800, y: 462, zoom: 1, ease: 'out' },
+  { at: 15000, x: 800, y: 504, zoom: 1.13 },
+  { at: 17600, x: 800, y: 686, zoom: 1.1, ease: 'inOut' },
+  { at: 19600, x: 800, y: 690, zoom: 1.1, ease: 'out' },
 ]
