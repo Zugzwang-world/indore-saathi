@@ -204,10 +204,10 @@ function Volunteers({ t, life, n, breath }: { t: number; life: number; n: number
     <g>
       {Array.from({ length: n }, (_, j) => {
         const start = R.crowd + rush(j, n, 520, 2)
-        const q = ph(t, start, 640, ARRIVE)
-        const x = mix(A.gate2.x + 30 + j * 20, A.gate2.x - 30 + (j - (n - 1) / 2) * 120, q)
-        const y = mix(GROUND - 30, GROUND + 6 + (j % 2) * 10, q)
-        const there = start + 640
+        const q = ph(t, start, 1000, ARRIVE)
+        const x = mix(A.gate2.x + 560 + j * 70, A.gate2.x - 30 + (j - (n - 1) / 2) * 120, q) // from the right edge
+        const y = mix(GROUND - 30, GROUND + 6 + (j % 2) * 10, q) + 26 * Math.sin(Math.PI * q) // an arc, down the forecourt and up to the gate
+        const there = start + 1000
         // The stop: the last step, then a small squash and settle on the spot before the action.
         const [lx, ly] = landing(t, there)
         return <g key={j} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${lx} ${ly}) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})`}><Crew kind="volunteer" x={x} y={y} s={WC * sAt(y)} walk={t > start && q < 1 ? (t - start) / 115 : undefined} o={shown(t, start, 140)}
@@ -222,7 +222,7 @@ function Garbage({ t, life, n, breath }: { t: number; life: number; n: number; b
   const bx = A.bins.x, by = A.bins.y
   const q = ph(t, R.garbage, 600, ARRIVE)
   const [gx, gy] = landing(t, R.garbage + 600)
-  const cx = mix(bx + 420, bx + 120, q)
+  const cx = mix(bx + 640, bx + 120, q) // from the right edge, braking to a stop
   const down = R.garbage + 640
   const set = ph(t, down, 160, SMALL)
   const [sx, sy] = landing(t, down + 160)
@@ -321,7 +321,7 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
       {FORECOURT.flatMap((row, r) => ([-1, 1] as const).map((side) => {
         // Each half row waits held at its edge of the frame; then CAST-P's WalkingCrowd brings it in from just past that
         // edge, in loose groups of two to four, each walker on their own gait, to their places across the forecourt.
-        const start = R.arrive + 150 + (4 - r) * 260 + (side > 0 ? 110 : 0) // the front rows first, the far rows later and slower
+        const start = R.arrive + 150 + (4 - r) * 160 + (side > 0 ? 110 : 0) // the front rows first, the far rows later and slower
         const n = side < 0 ? Math.ceil(row.n / 2) : Math.floor(row.n / 2)
         const seed = 60 + r * 2 + (side > 0 ? 1 : 0)
         const held = 1 - ph(t, start + 200, 1300, SMALL)

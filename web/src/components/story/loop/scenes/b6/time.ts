@@ -44,15 +44,15 @@ export const Q = {
 export const R = {
   open: 16000, // the camera pushes through Day 90's arch into BCC at 18:00, low sun (to 16,800)
   open_ms: 800,
-  light: 16150, // the first crew: the electrician already walking in from the left; the ladder, the climb; lit about 20,000
+  light: 16900, // once the arch has opened (no arrival hidden by the push-in): the electrician walks in from the left edge with the ladder
   place: 16700, // "The next summit at BCC, 2027" and the clock: a low sun, 18:00
   words: 17100, // "What the forecast tells the chief to prepare." under the place (gone when the crowd comes)
-  crowd: 16900, // three volunteers come out to Gate 2
-  garbage: 17550, // the bin crew wheels the extra bins in from the right (one crew a beat: ladder, volunteers, cart, patrol, cone)
-  traffic: 18400, // the officer at Gate 2 (his cone is down at +2,000); the crowd waits at the frame's edges, held
+  crowd: 17600, // three volunteers walk in from the right on an arc to Gate 2 and settle
+  garbage: 18300, // the bin crew wheels the extra bins in from the right (one crew a beat: ladder, volunteers, cart, patrol, cone)
+  traffic: 19000, // the officer at Gate 2 (his cone is down at +2,000); the crowd waits at the frame's edges, held
   still: 17900, // kept for the spot: every crew at its post, lit
-  arrive: 21500, // after the lamp, the cone, the broom and the clock to 18:00: the crowd walks in from the edges in staggered groups, filling the forecourt
-  figure: 22100,
-  honest: 22900, // once the crowd has settled: one caption line, large, clear of the honest label
-  proof: 24000, // the honest line steps down; the proof line comes in
+  arrive: 22000, // after the lamp, the cone, the broom and the clock to 18:00: the crowd walks in from the edges in staggered groups, filling the forecourt
+  figure: 22600,
+  honest: 24000, // once the crowd has settled: one caption line, large, clear of the honest label
+  proof: 24400, // the honest line steps down; the proof line comes in
 } as const
