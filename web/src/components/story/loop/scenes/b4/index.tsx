@@ -128,6 +128,25 @@ const POOL = { x: 906, y: 850, rx: 230, ry: 26 }
 const BEAD_R = 10.5
 /** The first heap's outline, dashed, kept as the before beside the after (list 4: the end must not read as failure). */
 const HEAP_OUTLINE = `M${POOL.x - 181} ${POOL.y + 6} L${POOL.x + 181} ${POOL.y + 6} L${POOL.x + 100} ${POOL.y - 144} L${POOL.x - 100} ${POOL.y - 144} Z`
+/** The room's hanging lantern (ART round 4, after NightStage): its cone to the floor, its warm pool, its lamp. */
+function RoomLamp({ uid, x, y, floor, k }: { uid: string; x: number; y: number; floor: number; k: number }) {
+  const w = 260
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-cone`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={LAMP.warm} stopOpacity={0.18 * k} /><stop offset="1" stopColor={LAMP.warm} stopOpacity={0.03 * k} /></linearGradient>
+        <radialGradient id={`${uid}-fall`}><stop offset="0" stopColor={LAMP.warm} stopOpacity={0.32 * k} /><stop offset="1" stopColor={LAMP.warm} stopOpacity={0} /></radialGradient>
+      </defs>
+      <path d={`M${x - 24} ${y} L${x + 24} ${y} L${x + w} ${floor} L${x - w} ${floor} Z`} fill={`url(#${uid}-cone)`} />
+      <ellipse cx={x} cy={floor + 10} rx={w * 1.2} ry={36} fill={`url(#${uid}-fall)`} />
+      <path d={`M${x} ${y - 60} V${y - 14}`} stroke={BRASS.shade} strokeWidth={2} />
+      <path d={`M${x - 16} ${y - 12} L${x - 10} ${y - 20} H${x + 10} L${x + 16} ${y - 12} Z`} fill={BRASS.base} />
+      <circle cx={x} cy={y} r={11} fill={LAMP.glass} opacity={0.6 + 0.4 * k} />
+      <circle cx={x} cy={y} r={6} fill={LAMP.core} />
+    </g>
+  )
+}
+
 /** The pit: a dark hollow in the floor that holds the heap (a contact, not the figure: the beads are the figure). */
 function Pool({ k }: { k: number; still: number; life: number }) {
   if (k <= 0) return null
@@ -354,6 +373,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
       <defs><linearGradient id={`${uid}-pass`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={LABEL.cream} stopOpacity={0} /><stop offset="0.5" stopColor={LABEL.cream} stopOpacity={0.55} /><stop offset="1" stopColor={LABEL.cream} stopOpacity={0} /></linearGradient></defs>
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={2.5}>
         <MachineSet part="grove" view={view} uid={uid} />
+        {/* ART round 4: the room's key, one hanging lantern (NightStage's light without its background, which would cover SETS's room): upper left over the one tree in 4.1, over the newest trees at the front in 4.2, at half in 4.3. */}
+        {(() => { const a = phase(t, 8200, 1500, 'inOut'), c = phase(t, 15250, 1350, 'inOut'); const x = 560 + 240 * a - 620 * c, y = 70 + 290 * a - 240 * c, f = FLOOR - 116 * a + 50 * c; return <RoomLamp uid={uid} x={x} y={y} floor={f} k={1 - 0.5 * c} /> })()}
         {t < 3000 && <Sheet t={t} sm={summit} uid={uid} />}
         {inS1 && <Inflow g={grow1(t, -2)} k={1 - dim} />}
         {inS1 && <RowQueue t={t} k={phase(t, 1300, 500, 'out') * (1 - dim)} />}
@@ -390,7 +411,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         <Lights blur={12} strength={0.9} mode="screen">
           {q0 < 1 && fo > 0 && (
             <g transform={ft} opacity={fo.toFixed(3)}><g transform={tree0}>
-              <StreamLights grow={grow} k={stream1(t) * (1 - dim) * (1 - phase(t, 9700, 600, 'inOut')) * (0.86 + 0.14 * sway(7, life, 0.25))} />
+              <StreamLights grow={grow} k={0.4 * stream1(t) * (1 - dim) * (1 - phase(t, 9700, 600, 'inOut')) * (0.86 + 0.14 * sway(7, life, 0.25))} />
               <BlossomLights grow={grow} light={(id) => light(id) * (1 - 0.5 * dim)} />
             </g></g>
           )}
@@ -406,7 +427,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             const L = lanternAt(p)
             const sc = lanternScale(p)
             // A lantern's light breathes a little on idle life (its glow only; the lantern itself stands still).
-            return <ellipse key={p.id} cx={L.x} cy={L.y} rx={20 * sc} ry={25 * sc} fill={MODEL.core} opacity={(0.55 + 0.08 * sway(p.order + 50, life, 0.2)) * lk} />
+            // ART round 4: a lantern throws a small pool on the counter (no glow pad, no haze); a little glow at its glass.
+            return <g key={p.id}><ellipse cx={p.x} cy={p.y + 4} rx={46} ry={8} fill={MODEL.glow} opacity={(0.16 * lk * 1.6).toFixed(3)} /><ellipse cx={L.x} cy={L.y} rx={9 * sc} ry={11 * sc} fill={MODEL.core} opacity={(0.4 + 0.05 * sway(p.order + 50, life, 0.2)) * lk} /></g>
           })}
         </Lights>
         {/* Step 2's count: plain text beside the grove (list 4: no chip, no icon; the band says "each new tree corrects"). */}
