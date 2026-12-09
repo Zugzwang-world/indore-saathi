@@ -183,15 +183,14 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
         const act = c01((t - g.at - 200) / 1300)
         const pr = POUR[i]
         const pu = c01((t - pr.at) / pr.dur)
-        // the pour: the thing gathers into a drop of light and arcs into the one row that forms from them
+        // the pour: the thing stays (it dims) and drops its dot of light into its slot of the one row, a quick cascade
         // straight into its slots of the one row (the row is built from them): its group's middle on the rail
         const to = { x: U.rx + U.rs * (cellDx(Math.floor(POUR[i].cell)) + (POUR[i].cell % 1) * 36), y: UNIT.y }
         const u = fall(pu)
         const cx = (g.x + to.x) / 2, cy = Math.min(g.y, to.y) - pr.lift * Math.hypot(to.x - g.x, to.y - g.y)
         const v = 1 - u
         const px = v * v * g.x + 2 * v * u * cx + u * u * to.x, py = v * v * g.y + 2 * v * u * cy + u * u * to.y
-        const shrink = lerp(1, 0.08, c01(pu * 1.6))
-        const drop = c01((pu - 0.3) * 3) * (pu < 1 ? 1 : 0)
+        const drop = pu > 0 && pu < 1 ? c01(pu * 6) : 0
         const rise = (1 - p) * 30
         const draw = () => {
           switch (g.key) {
@@ -206,7 +205,7 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
         return (
           <g key={g.key} opacity={1 - 0.5 * back}>
             {lead > 0 && <ellipse cx={g.x} cy={g.y + 70} rx={170} ry={46} fill="url(#s2-lead)" opacity={lead} />}
-            <g opacity={p * (1 - c01(pu * 2))} transform={`translate(${pu > 0 ? px : g.x} ${(pu > 0 ? py : g.y) + rise}) scale(${shrink * big})`}>{draw()}</g>
+            <g opacity={p * (1 - c01(pu * 1.3))} transform={`translate(${g.x} ${g.y + rise}) scale(${big})`}>{draw()}</g>
             {drop > 0 && <circle cx={px} cy={py} r={10} fill={LAMP.amber} opacity={drop} />}
             <Label x={g.lx} y={g.ly} text={say(g.key)} size={32} weight={800} o={p * (1 - phase(t, 8000, 300, 'in'))} />
           </g>

@@ -11,7 +11,7 @@ import { LAMP } from '../../art'
 import { Apart, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
-import { ARRIVE, CARD, PASSES, ROW, SHOTS, STEP1_END, STEP2_END, WINDOW, flyEnd, onStage } from './model'
+import { ARRIVE, CARD, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, flyEnd, onStage } from './model'
 import { BeadDefs, Label, MUTED, WindowLight } from './props'
 import { Room } from './room'
 import { Same18 } from './same18'
@@ -44,7 +44,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
         {/* the vessels and the window's things belong to the set: the near arcade passes in front of them */}
         <MachineSet part="buckets" view={view} uid={uid} focus={0.35 + 0.65 * lamp}>
-          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} names={phase(t, 700, 500, 'out')} held={0.3 + 0.7 * phase(t, PASSES.dark.city - 600, 500, 'inOut')} />
+          <Room say={say} life={life} uid={uid} dim={dim * (1 - 0.55 * phase(t, SIGNALS_AT, 600, 'inOut'))} fill={inJar} win={win} names={phase(t, 700, 500, 'out')} held={0.12 + 0.88 * phase(t, PASSES.dark.city - 600, 500, 'inOut')} />
         </MachineSet>
         {lamp < 1 && <Depth depth={0.5}><path d={DEAD_GLASS} fill={LAMP.dead} opacity={1 - lamp} /></Depth>}
         <Same18 t={t} say={say} />

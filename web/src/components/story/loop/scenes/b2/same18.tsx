@@ -18,7 +18,7 @@ export function SignalsFig({ k, text, o = 1 }: { k: number; text: string; o?: nu
   return (
     <g opacity={o}>
       <path d={`M${x0} ${by + 8}V${by}H${x0 + (x1 - x0) * k}${k >= 1 ? `V${by + 8}` : ''}`} fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" opacity={0.8} />
-      <Label x={(x0 + x1) / 2} y={by - 16} text={text} size={40} o={k} />
+      <Label x={(x0 + x1) / 2} y={by - 18} text={text} size={60} weight={900} o={k} />
     </g>
   )
 }

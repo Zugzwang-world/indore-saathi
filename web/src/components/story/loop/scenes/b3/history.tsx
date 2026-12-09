@@ -18,8 +18,8 @@ export const UNIT = { at: 8500, x: 800, y: U.y }
  *  row's slots (`cell`: the group's middle): the places into Recent, the festivals and the events into the calendar,
  *  the rain into Weather, how a city behaves and its people and crews into the city right now. */
 export const POUR = [
-  { at: 8100, dur: 700, lift: 0.3, cell: 2.5 }, { at: 8260, dur: 900, lift: 0.18, cell: 10 }, { at: 8340, dur: 600, lift: 0.36, cell: 13 },
-  { at: 8420, dur: 820, lift: 0.24, cell: 9 }, { at: 8480, dur: 1000, lift: 0.14, cell: 16 }, { at: 8700, dur: 760, lift: 0.3, cell: 15 },
+  { at: 8100, dur: 460, lift: 0.3, cell: 2.5 }, { at: 8210, dur: 520, lift: 0.18, cell: 10 }, { at: 8320, dur: 440, lift: 0.36, cell: 13 },
+  { at: 8430, dur: 500, lift: 0.24, cell: 9 }, { at: 8540, dur: 560, lift: 0.14, cell: 16 }, { at: 8650, dur: 480, lift: 0.3, cell: 15 },
 ]
 const end = (i: number) => POUR[i].at + POUR[i].dur
 /** When bead i of the one row lights: as the pour into its group lands (the time slot's three last, from the slot). */
