@@ -240,10 +240,8 @@ export default function LoopPanel(p: { head?: LoopHead }) {
           <LiveScene w={sceneW} h={H} inset={inset} />
         </div>
       )}
-      {/* The grain, once over the whole stage (and the strip under the rail), under the band, the ring and the words: on the
-          arrival and the closing page only. On the moving steps it cost too many late frames even blended normally
-          (list 4; docs/loop2/lanes/ENGINE.md). */}
-      {!beat && <GrainBox style={{ left: -railL, width: sceneW }} />}
+      {/* The grain, once over the whole stage (and the strip under the rail), under the band, the ring and the words. */}
+      <GrainBox style={{ left: -railL, width: sceneW }} />
       {beat && (
         <div className="lp-band" key={`band${at}`}>
           <div className="lp-band-words" key={`w${at}-${step}`}>
