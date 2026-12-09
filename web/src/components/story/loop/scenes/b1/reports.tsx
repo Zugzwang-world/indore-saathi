@@ -90,7 +90,7 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
     view,
     man: { pose: man, dx: track(t, [[300, SPOT.man.x - 45 - SPOT.bins.x], [650, SPOT.manBack.x - SPOT.bins.x, 'snap']]) },
     passenger: { pose: passenger, dx: track(t, [[2400, 0], [2550, -4, 'in'], [2950, 10, 'snap']]) },
-    woman: { pose: striding(woman, stride, going), dx: track(t, [[3300, SPOT.womanFrom.x - SPOT.woman.x], [4100, -60, 'linear'], [4500, 0, 'out']]) },
+    woman: { pose: { ...striding(woman, stride, going), cloth: 10 * going + 4 * Math.sin(stride) * going }, dx: track(t, [[3300, SPOT.womanFrom.x - SPOT.woman.x], [4100, -60, 'linear'], [4500, 0, 'out']]) },
   }
 }
 

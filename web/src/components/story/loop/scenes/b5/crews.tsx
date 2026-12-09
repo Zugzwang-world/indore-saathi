@@ -11,6 +11,9 @@ import { LIGHT, Label, LAMP, PHONE, REPORT_LIGHT } from '../../art'
 import { Electrician, POSE, Patrol, SanitationCrew, TrafficPolice, Volunteer, type PersonProps } from '../../cast'
 import { Camera, Glow, Lights, lensAt, phase, pose, track, warmUp, type Shot } from '../../kit'
 import { CITY_ANCHORS, CITY_SHOTS, CitySet } from '../../sets'
+
+/** The crews at Gate 2 and the bins stand under the gate's lanterns. */
+const GATE_LIGHT = { k: 0.72, side: 1, color: LAMP.warm, rim: 0.8 }
 import { Bcc } from '../b1/bcc'
 import { CARD, CHEAT, FRAME, SPOT, sAt } from '../b1/staging'
 import { FIGURE_AT as F1, Forecast, LEN as STEP1, MAP } from './forecast'
@@ -72,6 +75,8 @@ export function CrewsFirst(a: SceneArgs) {
     [4500, { tilt: 0, shrug: 0 }, 'inOut'],
   ], { turn: 80, brow: 60, mouth: 80 })
   const ticks = (i: number) => phase(u, 5300 + i * 120, 320, 'snap')
+  // In the relit lamp's pool a figure rises from the dark road's 0.4 to about 0.78 (CAST-P's 0.75), its rim from the lamp.
+  const inLamp = (x: number) => ({ k: 0.4 + 0.38 * lamp, side: SPOT.lampHead.x >= x ? 1 : -1, color: LAMP.warm, rim: 0.5 + 0.45 * lamp })
 
   const spots = labelSpots(tn.decisions)
   const words = 1 - phase(u, 2100, 300, 'in')
@@ -104,17 +109,18 @@ export function CrewsFirst(a: SceneArgs) {
         <g opacity={dis}>
           <Camera t={u} view={a.view} shots={BCC_SHOTS_2} life={a.life} drift={u >= FIGURE_AT ? 3 : 0}>
             <Bcc night={1} lamp={lamp} heap={1 - phase(u, 4300, 600, 'inOut')} roll={140 * phase(u, 4500, 800, 'inOut')}
+              rollCars={680 * phase(u, 4500, 1400, 'inOut')}
               calm={phase(u, 4500, 800)} life={a.life} view={a.view} uid="s1-b5b"
-              woman={{ pose: woman }}
+              woman={{ pose: woman, light: inLamp(SPOT.woman.x) }}
               add={
                 <g>
                   {/* The relit lamp: the warmest light in the frame, on her and on the road. */}
                   <Glow x={SPOT.lampHead.x} y={SPOT.lampHead.y + 20} r={150} color={LAMP.glass} k={lamp} />
                   <Glow x={SPOT.woman.x + 20} y={SPOT.woman.y - 60} r={260} color={LAMP.warm} k={0.8 * lamp} />
-                  <Electrician x={SPOT.ladder.x} y={SPOT.ladder.y} s={sAt(SPOT.ladder)} ladder={1 - phase(u, 4300, 400)} pose={u < 3700 ? POSE.reachUp : {}} />
-                  <Patrol x={SPOT.woman.x + track(u, [[3300, -170], [4300, 58, 'out']])} y={SPOT.woman.y} s={sAt(SPOT.woman) * CHEAT} torch={0.4} pose={u > 4300 ? { look: -0.4 } : {}} />
-                  <SanitationCrew x={SPOT.bins.x - 30} y={SPOT.bins.y} s={sAt(SPOT.bins)} pose={u > 4300 && u < 4900 ? POSE.liftBin : {}} />
-                  <TrafficPolice x={SPOT.police.x} y={SPOT.police.y} s={sAt(SPOT.police)} pose={u > 4400 ? POSE.wave : {}} />
+                  <Electrician x={SPOT.ladder.x} y={SPOT.ladder.y} s={sAt(SPOT.ladder)} ladder={1 - phase(u, 4300, 400)} pose={u < 3700 ? POSE.reachUp : {}} light={inLamp(SPOT.ladder.x)} />
+                  <Patrol x={SPOT.woman.x + track(u, [[3300, -170], [4300, 58, 'out']])} y={SPOT.woman.y} s={sAt(SPOT.woman) * CHEAT} torch={0.4} pose={u > 4300 ? { turn: -0.3 } : {}} light={inLamp(SPOT.woman.x + 58)} />
+                  <SanitationCrew x={SPOT.bins.x - 30} y={SPOT.bins.y} s={sAt(SPOT.bins)} pose={u > 4300 && u < 4900 ? POSE.liftBin : {}} light={GATE_LIGHT} />
+                  <TrafficPolice x={SPOT.police.x} y={SPOT.police.y} s={sAt(SPOT.police)} pose={u > 4400 ? POSE.wave : {}} light={GATE_LIGHT} />
                   {(['garbage', 'traffic', 'dark'] as const).map((id, i) => {
                     const col = REPORT_LIGHT[id]
                     const up = phase(u, 5700 + i * 90, 700, 'in')
