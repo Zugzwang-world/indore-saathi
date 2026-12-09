@@ -824,3 +824,39 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 - 03:16 **Calls.**
   - The frame budget is now the second risk after M7. KIT, which built the light layer and the perf tool, gets a perf pass: find what costs on the failing steps, fix what is in the kit, and give each lane its own hot spots. The lanes fix their scenes in their next lists.
   - "Each new tree corrects the last" and "How long to fix?" are appendix A's own words (brief lines 812 and 825), not the banned claim "correct" or the time-to-fix panel. GATE's check allows both phrases.
+- 03:19 **S2's partial list 6 merged** (`9e9e9db`), handed back early with the two end frames the gate needs.
+  - **3.2's end frame:**
+    - a strip from 3 Jun to 29 Nov with BCC's event nights marked, and tonight (14 Dec) just past its end;
+    - no test band (M4);
+    - a table of six real rows, one night each, with place, the 18 lights, the time slot and that night's reports, plus tonight's three rows at the foot;
+    - only the day count ticks, while "56 places" stands and "20,155 reports" lands once.
+  - **2.2's end frame:** each row starts with its place, the open-issues column is lit down all three rows, the dark road's card sits right of the rail, and Dec 14 stays inside the frame.
+  - Overlap 0 at every end frame at three sizes; words 0.
+  - Not done: 3.2's labelled row, 2.1's vessels and badge, all of 3.1, and `perf --gpu` (the Mac never went quiet).
+  - S3 told: 3.2's tonight rows moved, so `SHEET_OUT.rows` no longer matches.
+- 03:19 **LOOP's list 10 merged** (`1226254`, `8a84ee9`).
+  - **The arrival:** the council is gone (`Ring.council` false); BCC is whole and lit from 2.4 s with its label before the hook (whole at 3.35 s); each stop and its name grow only as the dot arrives, with "Forecast" beside its lamp; the crews are CAST's sanitation crew in hi-vis with brooms and bags, the hall brightening as each arrives and the woman looking up; the years drawn last by the ring's light at about 12.1 s.
+  - **The closing page:** the sun rises over 4.6 s; the lamp is lit by the light, with the crew member reaching up and her phone raised; 2027 is the arrival's BCC silhouette; ward rings light in turn for 2036; the founder's lines at 75%.
+  - Not done: the large loop (112% of its column), the horizon out of the rim, the handcart.
+- 03:19 **Round 6 critics on beats 1 and 5** (S1's list 7 films, 03:08; A: Fanproof 2 and 1, X round 1's beat 6, scored X 2, 2, 3, 2; B: Fanproof 6 and 4, X round 1's beat 5, scored X 2, 2, 2, 2; both honest).
+  - **Scores:**
+    - 1.1: A 3, 2, 2, 3, 2, 3, 2, 2, 4. B 3, 3, 3, **4**, 3, 3, 3, 3, 4.
+    - 1.2: A 3, 2, 3, 3, 2, 2, 3, 2, 3. B 3, 2, 3, 3, 2, 3, 2, 2, 4.
+    - 5.1: A 3, 3, 2, 3, 2, 3, 3, 2, 4. B 3, 3, 2, 3, 2, 3, 3, 3, 4.
+    - 5.2: A 2, 2, 3, 3, 2, 2, 2, 2, 4. B 2, 3, 3, 3, 2, 2, 2, 2, 3.
+  - Both critics call 1.2's left column of cards and its line fan slop. A: "A column of rounded pills on the left, joined by lines to nodes". B: "rounded label boxes on the left, joined by a fan of coloured lines through a hub".
+  - B on 5.2's history: the 21:40 card's "Nothing is moving" "argues against 'before the complaints'" (true 3).
+  - Both on 5.2: the orange wash at 3670 reads as a fault; the crews slide and the chief never sends them.
+  - Keep: A, 5.2's end frame "mirrors P1's end frame with every problem fixed... a real before and after"; B, 5.1's "row of ten evenings with nine lit pins, a unit you can count".
+- 03:19 **The lead's reading:**
+  - Round 6 is a step down from round 5 on 1.2 and 5.2, because S1's gate-poster rebuild added the diagram the critics hate.
+  - The brief's own holds already answer it. 1.2.4: "four agents lit, each holding its card; four waiting". 5.1.2: every pool with its ten evenings. 5.2.3: three ticks and three lights back along the loop's last arc, not a stack of cards.
+  - **List 8 to S1 follows the brief:**
+    - 1.2's hold with each agent holding its card, no column and no line fan, BCC below with its places so the flow still reads;
+    - 1.2 stays night with the camera tilting up;
+    - every 5.1 pool with its own ten evenings, sized by chance;
+    - 5.2's history as ticks and lights;
+    - the chief sending the crews from his lamp.
+- 03:19 **List 11 to LOOP:** the arrival's years at 12.1 s would never be seen before a presenter presses Start, so they are now whole by about 5 s, right after the hook, kept quiet. The closing page's loop is large, at least half the page's height. Columns 1.2, 2.4 and 1.1 accepted.
+- 03:19 **Correction to the 03:16 entry:** M8 does not decide production. DEMO-M.md and brief line 756: "M1 to M6, M9 and M10 decide production. M7 and M8 are reported in REPORT.md". The frame budget is still worked (KIT's pass) and reported honestly, but it is not a stop.
+- 03:19 **Round 6 stranger on beats 2 and 3: 4 of 4.** 2.2: "each becomes a row of glowing dots across the same jars until the three places together show '18 signals'". 3.2: "that row multiplies into a growing grid (35 days, then 180 days, across 56 places), ending as a table of 20,155 reports with tonight's rows highlighted".
