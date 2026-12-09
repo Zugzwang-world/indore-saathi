@@ -293,8 +293,11 @@ function Walls() {
       <rect x={PAINT.x0} y={FLOOR} width={3 * BAY + PAINT.x1 - PAINT.x0} height={PAINT.y1 - FLOOR} fill="url(#mach-floor)" />
       {/* The garden's floor, one plane from the frame's bottom to the horizon, its rows receding. */}
       <path d={`M${2 * BAY} ${GROVE.horizon}H${3 * BAY + PAINT.x1}V${PAINT.y1}H${2 * BAY}Z`} fill="url(#mach-grass)" />
-      <path d={rows} stroke={PAL.leafRim} strokeWidth={1.4} opacity={0.5} />
-      <path d={runs} stroke={PAL.leafRim} strokeWidth={1} opacity={0.22} />
+      <clipPath id="mach-garden"><rect x={2 * BAY} y={GROVE.horizon} width={BAY + PAINT.x1} height={PAINT.y1 - GROVE.horizon} /></clipPath>
+      <g clipPath="url(#mach-garden)">
+        <path d={rows} stroke={PAL.leafRim} strokeWidth={1.4} opacity={0.5} />
+        <path d={runs} stroke={PAL.leafRim} strokeWidth={1} opacity={0.22} />
+      </g>
       <ellipse cx={2 * BAY + 800} cy={(GROVE.horizon + FLOOR) / 2 + 30} rx={820} ry={170} fill="url(#mach-lawn)" />
       <path d={`M${PAINT.x0} ${FLOOR}H${2 * BAY}`} stroke={PAL.stoneHi} strokeWidth={2} />
       <Haze color={PAL.haze} o={0.35} y={GROVE.horizon} h={120} x={2 * BAY} w={BAY + PAINT.x1} />
@@ -304,12 +307,37 @@ function Walls() {
   )
 }
 
-/** Each bay's focal glow, 0..1: the report's light over the table, the sheet's arch, the garden's middle opening. */
+/** The one hanging lantern over the table (ART: the machine's key light), its glass's middle at (800, LANTERN_Y). */
+const LANTERN_Y = 94
+const LANTERN_S = 54
+function lanternPaths(x: number, y: number, s: number) {
+  const w = s * 0.62
+  return {
+    iron: `M${f1(x - w * 0.65)} ${f1(y - s * 0.5)}L${f1(x)} ${f1(y - s * 0.82)}L${f1(x + w * 0.65)} ${f1(y - s * 0.5)}Z`
+      + `M${f1(x - w * 0.45)} ${f1(y + s * 0.3)}L${f1(x + w * 0.45)} ${f1(y + s * 0.3)}L${f1(x + w * 0.2)} ${f1(y + s * 0.45)}L${f1(x - w * 0.2)} ${f1(y + s * 0.45)}Z`,
+    glass: `M${f1(x - w / 2)} ${f1(y - s * 0.5)}L${f1(x + w / 2)} ${f1(y - s * 0.5)}L${f1(x + w * 0.38)} ${f1(y + s * 0.3)}L${f1(x - w * 0.38)} ${f1(y + s * 0.3)}Z`,
+    chain: `M${x} ${PAINT.y0}V${f1(y - s * 0.82)}`,
+  }
+}
+function Lantern() {
+  const l = lanternPaths(800, LANTERN_Y, LANTERN_S)
+  return (
+    <>
+      <path d={l.chain} stroke={PAL.counter} strokeWidth={2.5} />
+      <ellipse cx={800} cy={LANTERN_Y} rx={130} ry={130} fill="url(#mach-warm)" />
+      <path d={l.iron} fill={PAL.counter} />
+      <path d={l.glass} fill={LAMP.glass} />
+      <path d={`M800 ${LANTERN_Y - LANTERN_S * 0.5}V${LANTERN_Y + LANTERN_S * 0.3}`} stroke={PAL.counter} strokeWidth={1.5} />
+    </>
+  )
+}
+
+/** Each bay's focal glow, 0..1: the hanging lantern's light on the table, the sheet's arch, the garden's middle. */
 function Focus({ k }: { k: number }) {
   if (k < 0.01) return null
   return (
     <g opacity={k}>
-      <ellipse cx={800} cy={420} rx={520} ry={380} fill="url(#mach-warm)" />
+      <ellipse cx={800} cy={360} rx={560} ry={420} fill="url(#mach-warm)" />
       <ellipse cx={800} cy={FLOOR + 30} rx={420} ry={60} fill="url(#mach-warm)" />
       <ellipse cx={BAY + 800} cy={480} rx={620} ry={440} fill="url(#mach-great)" />
       <ellipse cx={BAY + 800} cy={FLOOR + 30} rx={520} ry={60} fill="url(#mach-warm)" opacity={0.6} />
@@ -344,12 +372,15 @@ function Near() {
   )
 }
 
-/** The small light sources alone, for the scene's KIT `Lights`: the city's lit windows in the frame, and the floor channel. */
+/** The small light sources alone, for the scene's KIT `Lights`: the hanging lantern's glass and the floor channel. */
 export function MachineLights(p: { part: MachinePart; at?: number }) {
   const ox = -(p.at ?? PART_AT[p.part]) * BAY
   return (
     <Depth depth={0.5}>
-      <path d={`M120 ${FLOOR + 60}H${3 * BAY - 200}`} transform={`translate(${f1(ox)} 0)`} stroke={PAL.warm} strokeWidth={2} opacity={0.3} />
+      <g transform={`translate(${f1(ox)} 0)`}>
+        <path d={`M120 ${FLOOR + 60}H${3 * BAY - 200}`} stroke={PAL.warm} strokeWidth={2} opacity={0.3} />
+        <path d={lanternPaths(800, LANTERN_Y, LANTERN_S).glass} fill={LAMP.glass} />
+      </g>
     </Depth>
   )
 }
@@ -365,6 +396,7 @@ export function MachineSet(p: { part: MachinePart; view: View; at?: number; focu
         <g transform={`translate(${f1(ox)} 0)`}>
           <Still k="walls" draw={() => <Walls />} />
           <Still k={`focus-${focus}`} draw={() => <Focus k={focus} />} />
+          <Still k="lantern" draw={() => <Lantern />} />
         </g>
       </Depth>
       {p.children}
