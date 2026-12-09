@@ -17,13 +17,14 @@ Lane file (docs/loop2/LANES.md). Built from docs/briefs/B14-loop-round-2.md ("Th
 7. The capture: `frames` (by step, 12 or `--dense` 36; `--arrival`; `--chapter`), `ghost` (every 100 ms, lighten or average), `still` (a step's end, the arrival, the closing page, or all 16 screens), `perf` (median and worst frame's work per step), `mp4` (a step, a beat, the chapter; holds rendered live on the life clock, `--copyhold` to copy), `board`, `pair` (seeded sides, mapping JSON), `--nowords`, `--out`, `--port`, `--lane`.
 8. Deleted, as the lead said: round 1's `scenes/b*.tsx`, `map.tsx`, `engine/ride.tsx`, `Dial.tsx`, `future-dev.*`.
 
-## Open (the "then" list, in order)
+## The "then" list
 
-- The hand-offs between beats (handOut meets handIn; the thumbnail carries its light; else a 300 ms cross-fade under the band).
-- The phone's list under 700 px (done in shape: `Posters.tsx` shows each beat's last frame, its title and last step's line, then the closing page still; to check at 390x844).
-- Reduced motion (end frames only, by the same keys: in the store; to check).
-- 1920x1080, 1440x900 and 1280x720 whole, no word under 18 px.
-- The smoke still finds "simulated" on chapter 6.
+- Done: the hand-off between beats: the last beat's end frame fades over the next beat's first 300 ms inside the scene box (under the band), a picture of `t`; when beat n names `handOut` and beat n+1 `handIn`, the frame also moves and scales so the one lands on the other. Only when he steps forward from a beat's last step (not on a jump or a step back).
+- Open: the thumbnail carrying its light from one stop to the next. The Ring's `at` is an integer; a fractional `at` (n - 1 + p over beat n's first 600 ms) would let LOOP draw the light travelling. Needs LOOP's Ring to accept it: the lead's call.
+- Checked: the phone's list at 390x844 (six beats' last frames with title and line, then the closing page; no sideways scroll; "simulated" as text).
+- Checked: reduced motion on the site (each press shows the next step's end frame, life 0).
+- Checked: 1920x1080, 1440x900 and 1280x720 on the site with ?mock=1: no sideways scroll, no text under 18 px in chapter 6, "simulated" present, no page errors.
+- Checked: `node scripts/gate/smoke.mjs http://localhost:5442/ --only /` on a local build (vite preview): PASS at 1440x900 and 390x844. (Under plain `vite` dev the 3D's draco files are refused by fs.allow through the node_modules link: dev only.)
 
 ## For other lanes
 
@@ -44,4 +45,5 @@ Lane file (docs/loop2/LANES.md). Built from docs/briefs/B14-loop-round-2.md ("Th
 
 ## Hand-back notes
 
-- Floor, 9 Dec, about 23:30 IST: see the report in the session; films under `$OUT2/engine/`.
+- Floor and most of the "then" list, 9 Dec, 23:31 IST. Films under `$OUT2/engine/`: `b1-1280.mp4` (beat 1's two stub steps, each held 2 s), `loop-1280.mp4` (the chapter, arrival to closing page, 1 s holds), `b1s1-1280-sheet.png`, `b1s2-1280-sheet.png`, `b1s1-1280-ghost.png`, `chapter-1440-sheet.png` (every screen's end frame), `board-1440.png`, `b1s1-1440-end.png`, `b1s2-1440-end.png`, `handoff-1to2-*.png`, `site-*.png` (the real story page at three sizes, reduced motion, the phone).
+- Perf (stub beat 1, 1920x1080, JS plus layout): 1.1 median 0.2 ms, worst 1.8 ms; 1.2 median 0.3 ms, worst 2.2 ms.

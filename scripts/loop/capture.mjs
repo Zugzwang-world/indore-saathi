@@ -374,6 +374,7 @@ async function filmStep(page, dir, i, holdMs) {
 
 async function holdFor(page, dir, i, holdMs, since) {
   if (opt('copyhold', false)) {
+    if (i === 0) i = await shoot(page, dir, i, since)
     const last = join(dir, `f${pad(i - 1, 6)}.jpg`)
     for (let k = 0; k < Math.round(holdMs / FRAME); k++) copyFileSync(last, join(dir, `f${pad(i++, 6)}.jpg`))
     return i
