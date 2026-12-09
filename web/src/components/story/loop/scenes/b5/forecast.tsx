@@ -332,7 +332,7 @@ export function TonightsForecast(a: SceneArgs) {
         return (
           <g key={w.place_id}>
             <Label x={lx} y={f.y + dy} text={a.say(`next${i}_place`)} size={30} anchor={an} to={[f.x, f.y]} o={o} />
-            <Label x={lx} y={f.y + dy + 36} text={a.say(`next${i}_in10`)} size={30} anchor={an} o={o * phase(t, 3700, 400, 'out')} />
+            <Label x={lx} y={f.y + dy + 56} text={a.say(`next${i}_in10`)} size={30} anchor={an} o={o * phase(t, 3700, 400, 'out')} />
           </g>
         )
       })}

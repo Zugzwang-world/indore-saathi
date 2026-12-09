@@ -257,7 +257,7 @@ export function CrewsFirst(a: SceneArgs) {
       )}
       {/* list 7: one push into BCC's warm glow and out of it on the street (no hard cut on a mismatched frame) */}
       {(() => {
-        const k = u < CUT ? phase(u, CUT - 520, 520, 'in') : 1 - phase(u, CUT, 520, 'out')
+        const k = u < CUT ? phase(u, CUT - 650, 400, 'inOut') : 1 - phase(u, CUT, 520, 'out')
         return k > 0 ? <rect x={-200} y={-200} width={2000} height={1300} fill={LAMP.warm} opacity={0.9 * k} /> : null
       })()}
       {/* On the dark road's foot, clear of the lamps and the crews. */}
