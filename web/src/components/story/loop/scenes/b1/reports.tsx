@@ -10,6 +10,7 @@ import { LIGHT, Label, PHONE, REPORT_LIGHT } from '../../art'
 import { POSE, ReportCard, walk, type Pose } from '../../cast'
 import { Camera, Glow, Layer, Lights, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc, type BccState } from './bcc'
+import { Carry } from './carry'
 import { CARD, FRAME, SPOT } from './staging'
 
 export const LEN = 8000
@@ -176,6 +177,7 @@ export function ThreeReports(a: SceneArgs) {
         <Bcc {...evening(t, a.life, a.view)} />
         <Cards t={t} shots={SHOTS} view={a.view} life={a.life} />
       </Camera>
+      <Carry t={t} life={a.life} view={a.view} shots={SHOTS} dips={{ garbage: FLIGHT.garbage.dip, traffic: FLIGHT.traffic.dip, dark: FLIGHT.dark.dip }} />
       {named > 0 && (
         <g>
           <Label x={64} y={214} text={a.say('place')} size={46} o={named} />
