@@ -30,8 +30,8 @@ export const POSE: Record<string, Pose> = {
   shift: { hip: 1, legF: 6, legB: -2 },
 
   // beat 1, the food court: the man steps back from the overflowing bins, then reports
-  recoil: { lean: -9, legF: 14, legB: -10, armF: 30, elbowF: 70, armB: -20, elbowB: 30, brow: 0.8, mouth: -0.7, eyes: 0.6 },
-  phoneUp: { phone: 1, glow: 1, eyes: 0.4, eyesY: 0.6, tilt: 6, brow: 0.2 },
+  recoil: { lean: -9, legF: 14, legB: -10, armF: 34, elbowF: 112, armB: -24, elbowB: 26, brow: 0.8, mouth: -0.75, lid: 0.35, tilt: -7, turn: -0.15, eyes: 0.8 },
+  phoneUp: { phone: 1, glow: 1, eyes: 0.8, eyesY: 0.7, tilt: 7, brow: 0.2 },
   phoneDown: { phone: 0, glow: 0, mouth: 0.2 },
 
   // beat 1, Gate 2: the passenger leans out of the auto and reports
@@ -39,8 +39,8 @@ export const POSE: Record<string, Pose> = {
 
   // beat 1, the parking road: she slows under the dead lamp, looks behind her, lifts her phone
   wary: { shrug: 0.6, brow: 0.8, mouth: -0.4, armB: 8, elbowB: 30 },
-  lookBack: { turn: -1, eyes: -1, shrug: 1, brow: 1, mouth: -0.5, hip: -0.6, tilt: -4 },
-  phoneInDark: { phone: 1, glow: 1, shrug: 0.8, brow: 0.9, mouth: -0.3, eyesY: 0.7, tilt: 8 },
+  lookBack: { turn: -1, eyes: -1, shrug: 1, brow: 1, mouth: -0.5, jaw: 0.12, hip: -0.6, tilt: -4, armB: 10, elbowB: 62 },
+  phoneInDark: { phone: 1, glow: 1, shrug: 0.8, brow: 0.9, mouth: -0.3, eyes: 0.9, eyesY: 0.7, tilt: 8, armB: 12, elbowB: 74 },
 
   // beat 5 and 6: the same woman, at ease in the light, beside the patrol
   atEase: { brow: -0.7, mouth: 0.8, shrug: 0, turn: 0.3, eyes: -0.4 },
