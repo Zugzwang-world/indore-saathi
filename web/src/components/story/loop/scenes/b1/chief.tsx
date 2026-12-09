@@ -1,64 +1,70 @@
 // Beat 1, step 2: "One chief, four agents" (7 s). One chief hands each report to the right AI agents.
-// The camera rises from BCC into the night above it, where the chief stands with the eight agents round him (as at the
-// loop's centre); BCC sinks to a lit roof at the foot of the frame. The three cards lift on arcs and gather by him; he reads
-// each (its telling words light), then hands it on: the bins to Sanitation, the jam to Traffic, the dark road, divided in
-// two, to Women safety and Streetlights. Four agents lit, each holding its card; four wait. Timeline: docs/loop2/lanes/S1.md.
+// The camera rises from BCC's hold into the night above it, where the chief stands, large, the focal point, with the eight
+// agents round him (as at the loop's centre); BCC sinks to a lit strip at the foot of the frame. The three cards lift on
+// arcs and gather in a fan at his side; he reads each (its telling words light), then hands it on. Each agent takes its card
+// with a gesture (a dip, a reach, a small hop on the catch, then holds it up); the dark road's card is torn in two in plain
+// sight and goes two ways, to Women safety on the left and Streetlights on the right. The four that wait are unlit but
+// alive: they breathe and glance at what passes. Timeline: docs/loop2/lanes/S1.md.
 import type { AgentId } from '../../../../../../shared/types'
 import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
-import { C, FONT_DISPLAY } from '../../engine/kit'
+import { C } from '../../engine/kit'
+import { Label } from '../../art'
 import { AGENT_NAME, Agent, Chief, ReportCard } from '../../cast'
 import { Camera, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
-import { LEN as STEP1, SHOTS as R1_SHOTS, evening } from './reports'
-import { CARD, SPOT, onFrame } from './staging'
+import { LEN as STEP1, evening } from './reports'
+import { CARD, FRAME, onFrame } from './staging'
 
 export const LEN = 7000
 export const FIGURE_AT = 4900
-export const KEYS = [1600, 3600]
+export const KEYS = [1600, 3700]
 
-/** The rise: from step 1's hold up into the night above BCC, wider, BCC a lit strip at the foot of the frame. */
-const HOLD = R1_SHOTS[R1_SHOTS.length - 1]
+/** The rise: from step 1's hold up into the night above BCC; the chief large, BCC a lit strip at the foot. */
 export const SHOTS: Shot[] = [
-  { at: 0, x: HOLD.x, y: HOLD.y, zoom: HOLD.zoom },
-  { at: 200, x: HOLD.x, y: HOLD.y, zoom: HOLD.zoom },
-  { at: 1700, x: 800, y: -170, zoom: 0.8, ease: 'inOut' },
+  { at: 0, ...FRAME.hold },
+  { at: 200, ...FRAME.hold },
+  { at: 1700, x: 800, y: -200, zoom: 0.95, ease: 'inOut' },
 ]
 
-export const CHIEF = { x: SPOT.chief.x, y: SPOT.chief.y, s: 1 }
-/** The eight round him on a ring seen in perspective: the four that light at the front, the four that wait behind. */
-export const AGENTS: { id: AgentId; x: number; y: number; s: number }[] = [
-  { id: 'water', x: 300, y: -250, s: 0.8 },
-  { id: 'roads', x: 500, y: -290, s: 0.8 },
-  { id: 'emergency', x: 1100, y: -290, s: 0.8 },
-  { id: 'event_ops', x: 1300, y: -250, s: 0.8 },
-  { id: 'sanitation', x: 420, y: -96, s: 1 },
-  { id: 'traffic', x: 650, y: -60, s: 1 },
-  { id: 'women_safety', x: 950, y: -60, s: 1 },
-  { id: 'streetlights', x: 1180, y: -96, s: 1 },
+export const CHIEF = { x: 800, y: -230, s: 1.15 }
+/** The four that light stand at the front, the dark road's two at the outer ends (so its card goes two ways); the four
+ * that wait stand behind, smaller. */
+export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: boolean }[] = [
+  { id: 'water', x: 200, y: -250, s: 0.85, front: false },
+  { id: 'roads', x: 420, y: -290, s: 0.85, front: false },
+  { id: 'emergency', x: 1180, y: -290, s: 0.85, front: false },
+  { id: 'event_ops', x: 1400, y: -250, s: 0.85, front: false },
+  { id: 'women_safety', x: 330, y: -40, s: 1.25, front: true },
+  { id: 'sanitation', x: 620, y: -10, s: 1.25, front: true },
+  { id: 'traffic', x: 980, y: -10, s: 1.25, front: true },
+  { id: 'streetlights', x: 1270, y: -40, s: 1.25, front: true },
 ]
 const at = (id: AgentId) => AGENTS.find((a) => a.id === id)!
-/** An agent's front hand holding a card up (Agent's armF 100), in the scene. */
-const handOf = (id: AgentId) => { const a = at(id); return { x: a.x + 75 * a.s, y: a.y - 104 * a.s - 28 * a.s } }
+/** An agent's front hand holding a card up (Agent's armF 100: hand at 30 + 45, -96 - 8), with the card above it. */
+const handOf = (id: AgentId) => { const a = at(id); return { x: a.x + 75 * a.s, y: a.y - 104 * a.s - 30 * a.s } }
 
 const ORDER: SummitReportId[] = ['garbage', 'traffic', 'dark']
-/** The fan by the chief's side where the cards gather, and the place beside him where he reads one. */
+/** The fan at the chief's side where the cards gather, and the place at his other side where he reads one. */
 const FAN: Record<SummitReportId, { x: number; y: number; r: number }> = {
-  garbage: { x: 520, y: -520, r: -9 },
-  traffic: { x: 548, y: -500, r: -3 },
-  dark: { x: 576, y: -480, r: 3 },
+  garbage: { x: 540, y: -500, r: -10 },
+  traffic: { x: 566, y: -484, r: -4 },
+  dark: { x: 592, y: -468, r: 2 },
 }
-const READ = { x: 1070, y: -520, s: 0.8 }
+const READ = { x: 1060, y: -440, s: 0.86 }
 const FAN_S = 0.5
+const HOLD_S = 0.8
 
-/** Each card's moments (step 2's ms): leave, reach the fan, go to the reading place, read, hand on. */
+/** Each card's moments (step 2's ms): leave, reach the fan, go to the reading place, read, hand on, land. */
 const PLAN: Record<SummitReportId, { lift: number; fan: number; toRead: number; read: number; hand: number; land: number; to: AgentId[] }> = {
   garbage: { lift: 120, fan: 1300, toRead: 1700, read: 1900, hand: 2200, land: 2520, to: ['sanitation'] },
   traffic: { lift: 220, fan: 1450, toRead: 2520, read: 2640, hand: 2840, land: 3160, to: ['traffic'] },
-  dark: { lift: 360, fan: 1600, toRead: 3160, read: 3320, hand: 4160, land: 4460, to: ['women_safety', 'streetlights'] },
+  dark: { lift: 360, fan: 1600, toRead: 3160, read: 3320, hand: 3980, land: 4460, to: ['women_safety', 'streetlights'] },
 }
+/** The dark road's card is torn in two before it goes: from TEAR to the hand-on, its halves move apart. */
+const TEAR = 3700
 
-/** The word ranges [from, to) that tell what is wrong in a report's words. */
+/** The word ranges that tell what is wrong in a report's words. */
 const TELLING: Record<SummitReportId, string[][]> = {
   garbage: [['bins'], ['overflowing']],
   traffic: [['stuck'], ['nothing', 'is', 'moving']],
@@ -80,77 +86,94 @@ function quad(p: number, a: { x: number; y: number }, b: { x: number; y: number 
   return { x: u * u * a.x + 2 * u * p * cx + p * p * b.x, y: u * u * a.y + 2 * u * p * cy + p * p * b.y }
 }
 
-/** Card `id` at u (step 2's ms): where, how large, how tilted, how lit; `twin` the dark road's second copy. */
+/** Card `id` at u (step 2's ms): where, how large, how tilted; `twin` the dark road's second half. */
 function cardAt(id: SummitReportId, u: number, twin = false) {
   const P = PLAN[id]
-  const home = { x: CARD[id].x, y: CARD[id].y }
   const fan = FAN[id]
   if (u < P.toRead) {
+    const s0 = CARD[id].s / FRAME.hold.zoom
     const dip = u < P.lift ? 6 * Math.sin(Math.PI * (u / Math.max(1, P.lift))) : 0
     const p = phase(u, P.lift, P.fan - P.lift, 'inOut')
-    const q = quad(p, home, fan, 260)
-    const s0 = 1 / R1_SHOTS[R1_SHOTS.length - 1].zoom
+    const q = quad(p, CARD[id], fan, 90)
     return { x: q.x, y: q.y + dip, s: s0 + (FAN_S - s0) * p, r: fan.r * p, compact: false }
   }
   if (u < P.hand) {
     const p = phase(u, P.toRead, P.read - P.toRead, 'snap')
     const q = quad(p, fan, READ, 60)
-    return { x: q.x, y: q.y, s: FAN_S + (READ.s - FAN_S) * p, r: fan.r * (1 - p), compact: false }
+    const tear = id === 'dark' ? phase(u, TEAR, P.hand - TEAR, 'out') : 0
+    const side = twin ? 1 : -1
+    return { x: q.x + side * 120 * tear, y: q.y - 20 * Math.sin(Math.PI * tear), s: FAN_S + (READ.s - FAN_S) * p - 0.1 * tear, r: fan.r * (1 - p) + side * 7 * tear, compact: false }
   }
+  const side = twin ? 1 : -1
+  const from = id === 'dark' ? { x: READ.x + side * 120, y: READ.y } : READ
   const target = handOf(P.to[twin ? 1 : 0])
-  const split = id === 'dark' ? phase(u, P.hand - 200, 200, 'out') * (twin ? 1 : -1) * 40 : 0
-  const from = { x: READ.x + split, y: READ.y - Math.abs(split) * 0.3 }
   const p = phase(u, P.hand, P.land - P.hand, 'snap')
   const q = quad(p, from, target, 140)
-  return { x: q.x, y: q.y, s: READ.s + (0.8 - READ.s) * p, r: (twin ? 6 : -6) * Math.sin(Math.PI * p), compact: p > 0.5 }
+  const s1 = id === 'dark' ? READ.s - 0.1 : READ.s
+  return { x: q.x, y: q.y, s: s1 + (HOLD_S - s1) * p, r: (id === 'dark' ? side * 7 : -6) * (1 - p) + 6 * Math.sin(Math.PI * p), compact: p > 0.55 }
+}
+
+/** An agent that takes its card: a dip (anticipation), a reach up and lean towards it, a small hop on the catch, then it
+ * holds the card up. Before and after, it breathes. */
+function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitReportId; u: number; life: number }) {
+  const land = PLAN[card].land
+  const dip = phase(u, land - 420, 120, 'out') * (1 - phase(u, land - 300, 160, 'out'))
+  const reach = phase(u, land - 300, 220, 'out')
+  const hop = Math.sin(Math.PI * phase(u, land, 260, 'out'))
+  const holds = u >= land
+  const lit = track(u, [[land - 100, 0], [land + 220, 1, 'out']])
+  const lean = (g.x < 800 ? 1 : -1) * (5 * reach * (1 - phase(u, land + 100, 300, 'inOut')))
+  const breath = 1 + 0.012 * sway(g.x, life, 0.3)
+  const arm = holds ? 150 - 50 * phase(u, land + 60, 260, 'out') : 14 + 136 * reach
+  return (
+    <g transform={`translate(${g.x} ${g.y + 6 * dip - 10 * hop}) rotate(${lean}) scale(1 ${breath})`}>
+      <Agent id={g.id} x={0} y={0} s={g.s} lit={lit} pose={{ armF: arm, look: holds ? 0.5 : 0.3 * reach }}
+        holding={holds ? <ReportCard id={card} x={0} y={-30} s={HOLD_S / g.s} compact /> : undefined} />
+    </g>
+  )
 }
 
 export function OneChief(a: SceneArgs) {
   const u = a.t - STEP1
   const reading = ORDER.find((id) => u >= PLAN[id].toRead && u < PLAN[id].hand)
   const chief = pose(u, [
-    [0, { look: 0, read: 0, armF: 12, armB: 12, glow: 0.6 }],
+    [0, { look: 0, armF: 12, armB: 12, glow: 0.6 }],
     [1500, { glow: 0.9 }, 'out'],
     [1700, { look: 0.6, armF: 40 }, 'inOut'],
     [2100, { armF: 30 }],
-    [2200, { armF: 70, look: -0.3 }, 'snap'],
+    [2200, { armF: 70, look: -0.4 }, 'snap'],
     [2520, { armF: 24, look: 0.6 }, 'inOut'],
-    [2840, { armF: 70, look: -0.2 }, 'snap'],
+    [2840, { armF: 70, look: 0.3 }, 'snap'],
     [3160, { armF: 30, look: 0.7 }, 'inOut'],
-    [4160, { armF: 44, armB: 44 }, 'inOut'],
-    [4460, { armF: 80, armB: 80, look: 0 }, 'snap'],
+    [3700, { armF: 50, armB: 40, look: 0.5 }, 'inOut'],
+    [3980, { armF: 90, armB: 90, look: 0 }, 'snap'],
     [4900, { armF: 12, armB: 12, glow: 0.7 }, 'inOut'],
   ], { armF: 80, look: 60 })
-  const lit = (id: AgentId) => {
-    const card = ORDER.find((r) => PLAN[r].to.includes(id))
-    if (!card) return 0
-    const l = PLAN[card].land
-    return track(u, [[l - 100, 0], [l + 220, 1, 'out']])
-  }
   const named = phase(u, 1500, 400, 'out')
-  const breathe = (seed: number) => 0.5 + 0.5 * sway(seed, a.life, 0.25)
+  // The four that wait: unlit, breathing, glancing at the card in the chief's hands.
+  const glance = reading ? 0.6 : 0
   return (
     <g>
       <Camera t={u} view={a.view} shots={SHOTS} life={a.life} drift={u >= FIGURE_AT ? 3 : 0}>
         <Bcc {...evening(STEP1, a.life, a.view)} />
-        <ellipse cx={CHIEF.x} cy={-170} rx={640} ry={150} fill={C.kind.place} opacity={0.06 * named} />
-        {AGENTS.filter((g) => g.s < 1).map((g) => (
-          <Agent key={g.id} id={g.id} x={g.x} y={g.y} s={g.s} lit={0} o={0.75} pose={{ look: 0.4 * sway(g.x, a.life, 0.1) }} />
+        <ellipse cx={CHIEF.x} cy={-60} rx={720} ry={130} fill={C.kind.place} opacity={0.07 * named} />
+        {AGENTS.filter((g) => !g.front).map((g, i) => (
+          <g key={g.id} transform={`translate(${g.x} ${g.y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
+            <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.85} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
+          </g>
         ))}
-        <Chief x={CHIEF.x} y={CHIEF.y} s={CHIEF.s} pose={{ ...chief, glow: chief.glow + 0.08 * breathe(5) }} />
+        <Chief x={CHIEF.x} y={CHIEF.y} s={CHIEF.s} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
-          <text x={CHIEF.x - 110} y={CHIEF.y - 230} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={900} fontSize={40} fill={C.fg} opacity={named}>{a.say('chief')}</text>
+          <Label x={CHIEF.x - 96} y={CHIEF.y - 150} text={a.say('chief')} size={44} anchor="end" o={named} />
         )}
-        {AGENTS.filter((g) => g.s >= 1).map((g) => {
-          const l = lit(g.id)
+        {AGENTS.filter((g) => g.front).map((g) => {
           const card = ORDER.find((r) => PLAN[r].to.includes(g.id))!
-          const holds = u >= PLAN[card].land
+          const l = phase(u, PLAN[card].land - 100, 320, 'out')
           return (
             <g key={g.id}>
-              <Agent id={g.id} x={g.x} y={g.y} s={g.s} lit={l} pose={{ armF: holds ? 100 : 14 + 80 * phase(u, PLAN[card].land - 240, 240, 'out'), look: holds ? 0.5 : 0 }}
-                holding={holds ? <ReportCard id={card} x={0} y={-28} s={0.8} compact /> : undefined} />
+              <Taker g={g} card={card} u={u} life={a.life} />
               {l > 0 && (
-                <text x={g.x} y={g.y + 46} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={34} fill={C.agent[g.id]} opacity={Math.min(1, l)}>{AGENT_NAME[g.id]}</text>
+                <Label x={g.x} y={g.y + 52} text={AGENT_NAME[g.id]} size={36} anchor="middle" o={l} />
               )}
             </g>
           )
@@ -160,10 +183,10 @@ export function OneChief(a: SceneArgs) {
           if (!rep) return []
           const P = PLAN[id]
           if (u >= P.land) return []
-          const copies = id === 'dark' && u >= P.hand - 200 ? [false, true] : [false]
+          const copies = id === 'dark' && u >= TEAR ? [false, true] : [false]
           const dim = reading && reading !== id && u < P.toRead ? 0.6 : 1
           const hot = telling(id, rep.text)
-          const hotK = phase(u, P.read, Math.max(200, (P.hand - P.read) * 0.7), 'out')
+          const hotK = phase(u, P.read, Math.max(200, (P.hand - P.read) * 0.5), 'out')
           return copies.map((twin) => {
             const c = cardAt(id, u, twin)
             return (
@@ -173,7 +196,7 @@ export function OneChief(a: SceneArgs) {
           })
         })}
       </Camera>
-      <text x={1560} y={876} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={28} fill={C.muted}>{a.say('sample')}</text>
+      <Label x={1560} y={874} text={a.say('sample')} size={30} anchor="end" o={0.85} />
     </g>
   )
 }
@@ -183,5 +206,5 @@ export function handOut() {
   const lens = lensAt(LEN, SHOTS)
   const h = handOf('women_safety')
   const p = onFrame(lens, 0.5, h.x, h.y)
-  return { x: Math.round(p.x), y: Math.round(p.y), s: Math.round(p.z * 0.8 * 1000) / 1000 }
+  return { x: Math.round(p.x), y: Math.round(p.y), s: Math.round(p.z * HOLD_S * 1000) / 1000 }
 }
