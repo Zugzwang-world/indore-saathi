@@ -156,7 +156,7 @@ export function openingWords(id: SummitReportId, text: string): string {
 }
 /** Each report's one word in the hold: the step line's own words ("Bins at the food court. A jam at Gate 2. A dark parking
  * road."). It sits in the dark sky over its writer (frame units, y), above the lamps, never over them. */
-const WORD: Record<SummitReportId, string> = { garbage: 'Bins overflowing', traffic: 'Jam at Gate 2', dark: 'Dark road' }
+export const WORD: Record<SummitReportId, string> = { garbage: 'Bins overflowing', traffic: 'Jam at Gate 2', dark: 'Dark road' }
 /** Across the width, each over its own place in the hold (frame x): the dark road at left, the gate, the stalls. */
 const WORD_X: Record<SummitReportId, number> = { dark: 330, traffic: 790, garbage: 1290 }
 const WORD_Y = 84

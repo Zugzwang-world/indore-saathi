@@ -302,7 +302,7 @@ function Calendar({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   return (
     <g>
       {/* S1 list 6: no calendar page (it sat on these words); "Summit tonight" rises over BCC and stays */}
-      <Label x={T1.x} y={T1.y + 30 * (1 - go)} text={a.say('summit_tonight')} size={34} anchor="middle" o={ribbon * (1 - phase(t, 3300, 300, 'inOut'))} />
+      <Label x={T1.x} y={T1.y + 30 * (1 - go)} text={a.say('summit_tonight')} size={34} anchor="middle" o={ribbon * (1 - phase(t, 3150, 300, 'inOut'))} />
     </g>
   )
 }

@@ -13,7 +13,8 @@ import { Label, REPORT_LIGHT } from '../../art'
 import { AGENT_COLOR, Agent, Chief, ReportCard, agentAct, agentHold, chiefThrow } from '../../cast'
 import { Camera, Glow, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
-import { LEN as STEP1, evening } from './reports'
+import { LEN as STEP1, WORD, evening } from './reports'
+import { railEdgeOnStage } from '../../engine/stage'
 import { CARD, FRAME, onFrame } from './staging'
 
 export const LEN = 7400
@@ -27,7 +28,7 @@ export const SHOTS: Shot[] = [
   { at: 1200, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
   { at: 5300, x: 800, y: -250, zoom: 1.12 },
   // addendum A: the end frame pulls back to the whole flow (reports, the chief, all eight agents in two ranks)
-  { at: 6100, x: 700, y: -230, zoom: 0.9, ease: 'inOut' },
+  { at: 6100, x: 580, y: -322, zoom: 0.9, ease: 'inOut' },
 ]
 
 export const CHIEF = { x: 800, y: -230, s: 1.35 }
@@ -144,7 +145,7 @@ function cardAt(id: SummitReportId, u: number, twin = false) {
     const M = { x: 800, y: Math.min(A.y, B.y) + 30 }
     const qm = quad(p, READ, M, 120), qo = quad(p, READ, twin ? B : A, 120)
     const k = phase(u, TEAR, dur * 0.5, 'inOut')
-    return { x: qm.x + (qo.x - qm.x) * k, y: qm.y + (qo.y - qm.y) * k, s: READ.s + (HOLD_S - READ.s) * p, r: side * 16 * k * (1 - k) + 4 * Math.sin(Math.PI * p), compact: k > 0.4 }
+    return { x: qm.x + (qo.x - qm.x) * k, y: qm.y + (qo.y - qm.y) * k, s: READ.s + (HOLD_S - READ.s) * p, r: side * 16 * k * (1 - k) + 4 * Math.sin(Math.PI * p), compact: u >= TEAR }
   }
   const p = phase(u, P.hand, P.land - P.hand, 'inOut')
   const q = quad(p, READ, handOf(P.to[0]), 140)
@@ -314,15 +315,16 @@ function Flow({ a, u }: { a: SceneArgs; u: number }) {
   const F = (x: number, y: number) => onFrame(lens, 0.5, x, y)
   const hand = F(CHIEF.x + 10, CHIEF.y - 130 * CHIEF.s)
   const line = a.say('agents_line')
+  const L = Math.max(24, railEdgeOnStage() + 18), CW = 280
   return (
     <g>
       {ORDER.map((id, i) => {
         const rep = a.summit.reports.find((r) => r.id === id)
         if (!rep) return null
-        const y = 300 + 150 * i
+        const y = 300 + 150 * i, cxC = L + CW / 2
         const draw = phase(u, POSTER_AT + 700 + 180 * i, 600, 'inOut')
         const col = REPORT_LIGHT[id]
-        const P0 = { x: 240, y }, cx = (P0.x + hand.x) / 2, cy = (P0.y + hand.y) / 2 - 30
+        const P0 = { x: L + CW + 6, y }, cx = (P0.x + hand.x) / 2, cy = (P0.y + hand.y) / 2 - 30
         return (
           <g key={id} opacity={k}>
             <path d={`M${P0.x} ${P0.y} Q${cx} ${cy} ${hand.x} ${hand.y}`} fill="none" stroke={col} strokeWidth={4} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} opacity={0.8} />
@@ -336,12 +338,13 @@ function Flow({ a, u }: { a: SceneArgs; u: number }) {
                 </g>
               )
             })}
-            <ReportCard id={id} x={150} y={y} s={1.2} compact />
-            <Label x={150} y={y + 78} text={rep.place} size={30} anchor="middle" />
+            <rect x={L} y={y - 34} width={CW} height={68} rx={12} fill="#F4E6CC" stroke={col} strokeWidth={5} />
+            <text x={cxC} y={y + 11} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={32} fill="#2A1A10">{WORD[id]}</text>
+            <Label x={cxC} y={y + 76} text={rep.place} size={30} anchor="middle" />
           </g>
         )
       })}
-      {line && <Label x={800} y={836} text={line} size={40} anchor="middle" o={phase(u, POSTER_AT + 1500, 500, 'out')} />}
+      {line && <Label x={860} y={864} text={line} size={40} anchor="middle" o={phase(u, POSTER_AT + 1500, 500, 'out')} />}
     </g>
   )
 }
