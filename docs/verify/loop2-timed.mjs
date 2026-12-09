@@ -8,7 +8,10 @@
 //   2. The frame budget, KIT's measure, by calling `scripts/loop/capture.mjs perf --gpu` at 1920x1080 on the loop's dev
 //      page (each step's work per frame on the capture clock: median at most 12 ms and no frame over 33 ms). The dev page is
 //      started from this worktree on --dev-port (default 5430) unless --dev-url names one already running; --no-perf skips.
-//   node docs/verify/loop2-timed.mjs --base http://localhost:5831 --size 1920x1080 [--tag freeze] [--dev-url URL | --dev-port 5430 | --no-perf]
+//      By default the dev page is a production build (the lead's call, 10 Dec 03:40: React's development build under
+//      `vite dev` in StrictMode runs 2 to 3 times slower than what ships): `vite build` of the dev page's config into
+//      out/loop/dev-dist, served by `vite preview`. --dev measures the old way, on `vite dev`.
+//   node docs/verify/loop2-timed.mjs --base http://localhost:5831 --size 1920x1080 [--tag freeze] [--dev-url URL | --dev-port 5430 | --dev | --no-perf]
 // (--size defaults to 1440x900 in loop2-lib.mjs: pass 1920x1080, M8's size. The budget part is always 1920x1080.)
 // Writes docs/verify/loop2-timed-<tag>-<size>.json.
 import { spawn, spawnSync } from 'node:child_process';
@@ -84,9 +87,16 @@ if (!flag('no-perf')) {
   const port = Number(arg('dev-port', '5430'));
   let devUrl = arg('dev-url', '');
   let vite = null;
+  const CFG = 'src/components/story/loop/dev/vite.config.ts';
+  const DIST = join(WT, 'out', 'loop', 'dev-dist');
+  const mode = devUrl ? `the page at ${devUrl}` : flag('dev') ? 'vite dev (React development build)' : 'a production build (vite build + vite preview)';
   if (!devUrl) {
     devUrl = `http://localhost:${port}/`;
-    vite = spawn('npx', ['vite', '--config', 'src/components/story/loop/dev/vite.config.ts', '--port', String(port), '--strictPort'], { cwd: join(WT, 'web'), stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+    if (!flag('dev')) {
+      const b = spawnSync('npx', ['vite', 'build', '--config', CFG, '--outDir', DIST, '--emptyOutDir'], { cwd: join(WT, 'web'), encoding: 'utf8', timeout: 300000 });
+      if (b.status !== 0) note(`the dev page's production build failed (exit ${b.status}): ${String(b.stderr || b.stdout || '').trim().split('\n').slice(-3).join(' / ').slice(0, 300)}`);
+    }
+    vite = spawn('npx', flag('dev') ? ['vite', '--config', CFG, '--port', String(port), '--strictPort'] : ['vite', 'preview', '--config', CFG, '--outDir', DIST, '--port', String(port), '--strictPort'], { cwd: join(WT, 'web'), stdio: ['ignore', 'pipe', 'pipe'], detached: true });
     vite.stdout.on('data', () => {}); vite.stderr.on('data', () => {});
     const up = await (async () => { for (let i = 0; i < 120; i++) { try { const r = await fetch(devUrl); if (r.ok) return true; } catch { /* not yet */ } await sleep(500); } return false; })();
     if (!up) note(`the dev page did not answer on ${devUrl} within 60 s`);
@@ -110,7 +120,7 @@ if (!flag('no-perf')) {
   } else {
     perf.sort((a, b) => a.beat - b.beat || a.step - b.step);
     const over = perf.filter((p) => !(p.work.median <= MEDIAN_MS && p.work.worst <= WORST_MS));
-    check('M8', `every step inside the frame budget at 1920x1080: work median at most ${MEDIAN_MS} ms, no frame over ${WORST_MS} ms (capture.mjs perf --gpu, KIT's measure, ${perf.length} steps)`, perf.length === 14 && over.length === 0,
+    check('M8', `every step inside the frame budget at 1920x1080: work median at most ${MEDIAN_MS} ms, no frame over ${WORST_MS} ms (capture.mjs perf --gpu, KIT's measure, ${perf.length} steps, on ${mode})`, perf.length === 14 && over.length === 0,
       `${over.length ? `OVER: ${over.map((p) => `${p.beat}.${p.step} median ${p.work.median} ms, worst ${p.work.worst} ms`).join('; ')}. ` : ''}All: ${perf.map((p) => `${p.beat}.${p.step} ${p.work.median}/${p.work.worst} ms`).join(', ')}`);
     const dropped = perf.filter((p) => p.over33 > 0);
     check('M8', 'frame gaps over 33 ms during the perf pass (raster included; for the eye)', null, dropped.map((p) => `${p.beat}.${p.step}: ${p.over33} of ${p.frames}, worst gap ${p.gaps.worst} ms`).join('; ') || 'none');

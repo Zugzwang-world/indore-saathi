@@ -19,13 +19,17 @@ const P = (s) => `${NAME}-${s}`;
 const norm = (s) => String(s).replace(/\s+/g, ' ').replace(/[’‘]/g, "'").trim();
 const MODEL_LABEL_RX = /Simulated history, a real model/;
 const LARGE = 0.35; // a loop is large when its height is at least this share of the window's height
+// Appendix A's own words (brief lines 812 and 825; the lead's call, 10 Dec 03:16), allowed exactly as written: masked
+// before the banned words and the near-M4 words are looked for.
+const ALLOWED = [/Each new tree corrects the last\.?/g, /Each new tree corrects the ones before it\.?/g, /How long to fix\?/g];
+const allow = (t) => ALLOWED.reduce((x, rx) => x.replace(rx, '[appendix A]'), String(t));
 const ctxOf = (t, rx) => { const m = t.match(rx); if (!m) return ''; const s = Math.max(0, m.index - 30); return t.slice(s, m.index + m[0].length + 30).replace(/ \| /g, ' / '); };
 const STEPS_N = (LOOP.beats || []).reduce((n, b) => n + (b.steps || []).length, 0);
 
 // M4: what he removed. M6: words that must appear nowhere.
 const M4_GONE = ['28 nights kept for the test', 'hidden from the models', 'time to fix', '222 of 560', 'Rang Panchami', 'Built for'];
 const M6_BANNED = [
-  ['retrains', /retrain/i], ['accurate', /accura/i], ['correct', /\bcorrect(ly)?\b/i], ['right (whole word; "right now", appendix A\'s label, left out)', /\bright\b(?!\s+now\b)/i],
+  ['retrains', /retrain/i], ['accurate', /accura/i], ['correct (anywhere; appendix A\'s two tree lines allowed)', /correct/i], ['right (whole word; "right now", appendix A\'s label, left out)', /\bright\b(?!\s+now\b)/i],
   ["trained on citizens' data", /trained on (the )?citizens/i], ['MAE', /\bMAE\b/], ['a percentage', /\d\s?%|\bper ?cent\b/i],
   ["the chief's answer", /chief'?s answer/i], ['TiE 2027', /TiE\s*2027/i], ['cleanest', /cleanest/i],
 ];
@@ -133,9 +137,10 @@ if (phone) {
   const dom = await ch6Dom(page);
   const gone = M4_GONE.filter((w) => t.text.toLowerCase().includes(w.toLowerCase()));
   check('M4', 'phone: none of the removed words in chapter 6', gone.length === 0, gone.join('; ') || 'none');
-  const ban = M6_BANNED.filter(([, rx]) => rx.test(t.text)).map(([k, rx]) => `${k}: "…${ctxOf(t.text, rx)}…"`);
+  const tA = allow(t.text);
+  const ban = M6_BANNED.filter(([, rx]) => rx.test(tA)).map(([k, rx]) => `${k}: "…${ctxOf(tA, rx)}…"`);
   check('M6', 'phone: none of the banned words in chapter 6', ban.length === 0, ban.join('; ') || 'none');
-  const domBan = M6_BANNED.filter(([, rx]) => rx.test(`${dom.text} ${dom.labels}`) && !rx.test(t.text)).map(([k]) => k);
+  const domBan = M6_BANNED.filter(([, rx]) => rx.test(allow(`${dom.text} ${dom.labels}`)) && !rx.test(tA)).map(([k]) => k);
   if (domBan.length) check('M6', 'phone: banned words only in the DOM (hidden text or labels), for the eye', null, domBan.join('; '));
   for (let i = 0; i < 9; i++) {
     await page.evaluate((k) => { const c = document.getElementById('ch-6'); window.scrollTo(0, c.getBoundingClientRect().top + scrollY + k * 700); }, i);
@@ -169,8 +174,48 @@ const arrWords = (arr.words?.items || []).filter((i) => i.where === 'arrival' ||
 const arrText = norm(arrWords.map((i) => i.text).join(' '));
 const hook = norm(LOOP.arrival?.hook || '');
 check('M1', 'the arrival shows the hook', hook && arrText.replace(/\s+/g, '').includes(hook.replace(/\s+/g, '')), `want "${hook}"; arrival words: ${arrText.slice(0, 200)}`, arr.rel);
-const years = [...new Set(arrWords.map((i) => i.text).filter((x) => /^20\d\d$/.test(x)))];
-check('M1', 'the arrival shows the three years', years.length === 3, years.join(', ') || 'none');
+// The three years on the arrival's end frame (the lead's call, 10 Dec 03:16): 2026, 2027 and 2036 readable at 18 px or
+// more, only 2026 lit. Read apart from stageWords, which leaves out text with no fill (LOOP draws the unlit years as
+// outlines). Lit (the lead's call, 10 Dec 04:20): 2026 warm (red over blue by 40 or more) and at least 1.5 times as bright
+// (its fill's effective opacity) as 2027 and 2036. Readable: at least
+// 18 px, on screen, and its fill or a light stroke at 0.3 or more.
+const yr = await page.evaluate(() => {
+  const root = document.querySelector('#ch-6 .lp-root');
+  const rgb = (c) => { const m = String(c).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null; };
+  const lum = (c) => (c ? (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255 : 0);
+  const out = [];
+  const tw = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    const text = (n.textContent || '').trim();
+    if (!/^20\d\d$/.test(text)) continue;
+    const el = n.parentElement;
+    if (!el || el.closest('.lp-head, .lp-band, .lp-foot')) continue;
+    if (el.checkVisibility && !el.checkVisibility({ checkVisibilityCSS: true, visibilityProperty: true })) continue;
+    let op = 1;
+    for (let e = el; e && e !== document.body; e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
+    const cs = getComputedStyle(el);
+    const svg = el instanceof SVGElement;
+    const r = el.getBoundingClientRect();
+    const fs = parseFloat(cs.fontSize);
+    let px = fs;
+    if (svg) { const m = el.getScreenCTM?.(); if (m) px = fs * Math.hypot(m.c, m.d); }
+    else { const k = el.offsetHeight > 0 ? r.height / el.offsetHeight : 1; px = fs * (k > 0 ? k : 1); }
+    const fill = svg ? (cs.fill === 'none' ? null : rgb(cs.fill)) : rgb(cs.color);
+    const fillEff = fill ? op * fill.a * (svg ? Number(cs.fillOpacity) : 1) : 0;
+    const stroke = svg ? (cs.stroke === 'none' ? null : rgb(cs.stroke)) : (parseFloat(cs.webkitTextStrokeWidth) > 0 ? rgb(cs.webkitTextStrokeColor) : null);
+    const strokeEff = stroke ? op * stroke.a * (svg ? Number(cs.strokeOpacity) : 1) * ((svg ? parseFloat(cs.strokeWidth) : parseFloat(cs.webkitTextStrokeWidth)) > 0 ? 1 : 0) : 0;
+    const on = r.width > 2 && r.height > 2 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight;
+    const readable = on && px >= 17.95 && (fillEff >= 0.3 || (strokeEff >= 0.3 && lum(stroke) > 0.25));
+    const lit = Boolean(fill && fill.r - fill.b >= 40); // warm; how bright against the others is judged below
+    out.push({ year: text, px: Math.round(px * 10) / 10, readable, lit, fill: fill ? `rgb(${fill.r},${fill.g},${fill.b})` : 'none', fillEff: Math.round(fillEff * 100) / 100, stroke: stroke ? `rgb(${stroke.r},${stroke.g},${stroke.b})` : 'none', strokeEff: Math.round(strokeEff * 100) / 100, where: el.closest('.lp-arrivalbox') ? 'arrival' : el.closest('.lp-ring') ? 'ring' : 'other' });
+  }
+  return out;
+});
+const best = (y) => yr.filter((x) => x.year === y).sort((a, b) => Number(b.readable) - Number(a.readable) || b.fillEff + b.strokeEff - a.fillEff - a.strokeEff)[0];
+const Y = ['2026', '2027', '2036'].map((y) => [y, best(y)]);
+const yDesc = Y.map(([y, x]) => (x ? `${y} ${x.px}px ${x.readable ? 'readable' : 'NOT READABLE'} ${x.lit ? 'warm' : 'not warm'} (fill ${x.fill} at ${x.fillEff}, stroke ${x.stroke} at ${x.strokeEff}, ${x.where})` : `${y} missing`)).join('; ');
+check('M1', 'the arrival shows 2026, 2027 and 2036, each readable at 18 px or more', Y.every(([, x]) => x && x.readable), yDesc, arr.rel);
+check('M1', 'only 2026 is lit (warm, and at least 1.5 times as bright as 2027 and 2036)', Y.every(([, x]) => x) && Y[0][1].lit && Y[0][1].fillEff >= 1.5 * Math.max(Y[1][1].fillEff, Y[2][1].fillEff), yDesc, arr.rel);
 const arrLoop = arr.loops.find((l) => l.holder === 'arrival');
 check('M1', 'the loop is large on the arrival (M3 too)', arr.loops.length === 1 && arrLoop && arrLoop.h >= LARGE * H, `${arr.loops.map((l) => `${l.holder} ${l.w}x${l.h}`).join('; ')}; large means height >= ${Math.round(LARGE * H)}px`, arr.rel);
 const rail = await page.evaluate(() => [...document.querySelectorAll('nav.s-rail ol li')].length);
@@ -335,14 +380,14 @@ const on6 = await onChapter(page, 6); const sB = await snap(page);
 check('M2', '→ from chapter 5 comes back to chapter 6\'s arrival', on6 && sB?.at === 0, `chapter 6 on screen ${on6}; ${JSON.stringify(sB)}`);
 
 // ---- M4 and M6 over every frame seen
-const vis = allText.map(([n, t]) => `[${n}] ${t}`).join(' || ');
-const dom = domText.map(([n, t]) => `[${n}] ${t}`).join(' || ');
-const where = (txt, rx) => allText.filter(([, t]) => (typeof rx === 'string' ? t.toLowerCase().includes(rx.toLowerCase()) : rx.test(t))).map(([n]) => n);
+const vis = allow(allText.map(([n, t]) => `[${n}] ${t}`).join(' || '));
+const dom = allow(domText.map(([n, t]) => `[${n}] ${t}`).join(' || '));
+const where = (txt, rx) => allText.filter(([, t]) => (typeof rx === 'string' ? allow(t).toLowerCase().includes(rx.toLowerCase()) : rx.test(allow(t)))).map(([n]) => n);
 const gone = M4_GONE.filter((w) => vis.toLowerCase().includes(w.toLowerCase()));
 check('M4', `none of the removed words on any frame (${M4_GONE.map((w) => `"${w}"`).join(', ')})`, gone.length === 0, gone.map((w) => `"${w}" on ${where(vis, w).join(', ')}`).join('; ') || `none on the arrival, the 14 end frames or the closing page`);
 // Near the removed things, not the exact words (for the lead's eye): hidden or kept-back nights, the simple rule, time to fix.
 const NEAR = /nights? (kept|held) (back|for)|to fix\b|Panchami/i; // the proof line (hidden nights, the simple rule) stays: C33
-const near = allText.filter(([, t]) => NEAR.test(t)).map(([n, t]) => `${n}: "…${ctxOf(t, NEAR)}…"`);
+const near = allText.map(([n, t]) => [n, allow(t)]).filter(([, t]) => NEAR.test(t)).map(([n, t]) => `${n}: "…${ctxOf(t, NEAR)}…"`);
 if (near.length) check('M4', 'near the removed things (nights kept back, time to fix): for the eye', null, near.join('; '));
 const goneDom = M4_GONE.filter((w) => dom.toLowerCase().includes(w.toLowerCase()) && !gone.includes(w));
 if (goneDom.length) check('M4', 'removed words present only in the DOM (hidden text or labels), for the eye', null, goneDom.join('; '));
@@ -350,8 +395,6 @@ const ban = M6_BANNED.filter(([, rx]) => rx.test(vis));
 check('M6', `none of the banned words on any frame (${M6_BANNED.map((b) => b[0]).join(', ')})`, ban.length === 0, ban.map(([k, rx]) => `${k}: "…${ctxOf(vis, rx)}…" on ${where(vis, rx).join(', ')}`).join('; ') || 'none');
 const banDom = M6_BANNED.filter(([, rx]) => rx.test(dom) && !rx.test(vis));
 if (banDom.length) check('M6', 'banned words present only in the DOM (hidden text or labels), for the eye', null, banDom.map(([k, rx]) => `${k}: "${dom.match(rx)[0]}"`).join('; '));
-const corrects = /\bcorrects\b/i.test(vis) ? where(vis, /\bcorrects\b/i) : [];
-if (corrects.length) check('M6', '"corrects" (each new tree corrects the ones before it: boosting, not a claim about a forecast), for the eye', null, `on ${corrects.join(', ')}`);
 const beatText = (b) => [...frames.values()].filter((f) => f.snap?.at === b).map((f) => f.notFoot).join(' | ');
 const need = (id, b, rx) => { const t = beatText(b); check('M6', id, rx.test(t), (t.match(rx) || ['missing'])[0]); };
 need('"Simulated" on beat 3 (besides the model\'s label)', 3, /Simulated[^|]*/);
