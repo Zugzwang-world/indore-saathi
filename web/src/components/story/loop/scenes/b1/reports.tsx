@@ -45,6 +45,12 @@ export const OPENED: Record<SummitReportId, number> = {
   dark: FLIGHT.dark.rise + FLIGHT.dark.dur + OPEN,
 }
 
+/** S1 list 6: the near cars crawl stop-start through the food court and the gate, and stop for good on screen at 3,300
+ * (their brake lights come on each time they stop); 0 is where they stand jammed. */
+function carsAt(t: number) {
+  return track(t, [[0, -330], [700, -250, 'inOut'], [1100, -240], [1700, -150, 'inOut'], [2100, -140], [2700, -50, 'inOut'], [2950, -40], [3300, 0, 'out']])
+}
+
 /** Two poses mixed, k of the way from a to b. */
 function blend(a: Pose, b: Pose, k: number): Pose {
   if (k <= 0) return a
@@ -108,6 +114,8 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
     lamp: flick,
     heap: 1,
     roll: 0,
+    rollCars: carsAt(t),
+    brakes: 1 - Math.max(0, Math.min(1, (carsAt(t + 60) - carsAt(t)) / 3)),
     life,
     view,
     man: { pose: man, dx: track(t, [[300, SPOT.man.x - 45 - SPOT.bins.x], [650, SPOT.manBack.x - SPOT.bins.x, 'snap']]) },
@@ -152,6 +160,14 @@ const WORD: Record<SummitReportId, string> = { garbage: 'Bins overflowing', traf
 /** Across the width, each over its own place in the hold (frame x): the dark road at left, the gate, the stalls. */
 const WORD_X: Record<SummitReportId, number> = { dark: 330, traffic: 790, garbage: 1290 }
 const WORD_Y = 84
+/** Where each card ends: it shrinks to a pin on its place (world, the thing it is about) before the next rises. */
+const PIN_AT: Record<SummitReportId, number> = { garbage: 2500, traffic: 4150, dark: BACK.at + 150 }
+const PIN_DUR = 380
+const PLACE_OF: Record<SummitReportId, { x: number; y: number }> = {
+  garbage: { x: SPOT.bins.x, y: SPOT.bins.y - 70 },
+  traffic: { x: SPOT.gate.x, y: SPOT.gate.y - 40 },
+  dark: { x: SPOT.woman.x, y: SPOT.woman.y - 150 },
+}
 /** Where each slip's words sat in the hold (list 3; kept for the record, not drawn). */
 const WORDS_AT: Record<SummitReportId, { dx: number; anchor: 'middle' | 'end' }> = {
   garbage: { dx: 80, anchor: 'end' }, traffic: { dx: 0, anchor: 'middle' }, dark: { dx: 0, anchor: 'middle' },
@@ -187,7 +203,7 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
         const col = REPORT_LIGHT[id]
         const P = map(CARD[id].phone[0], CARD[id].phone[1])
         const raw = map(c.x, c.y)
-        const full = c.open * (1 - phase(c.back, 0.72, 0.28, 'linear'))
+        const full = c.open
         const slip = 0
         // the card's size on the frame now: the full card folding into its slip as the camera pulls back
         const w = (400 * (1 - slip) + 120 * SLIP_S * slip) * c.s * (0.2 + 0.8 * c.open)
@@ -198,15 +214,20 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
           x: Math.max(MARGIN.x + w / 2, Math.min(1600 - MARGIN.x - w / 2, raw.x)),
           y: Math.max(MARGIN.top + h / 2, Math.min(900 - MARGIN.bottom - h / 2, raw.y)),
         }
-        const b = c.back
-        const C = b <= 0 ? Cn : { x: Cn.x + (W.x - Cn.x) * b, y: Cn.y + (W.y + 30 - Cn.y) * b - 60 * Math.sin(Math.PI * b) }
-        const word = phase(c.back, 0.7, 0.3, 'out')
+        const b = 0
+        const pin = phase(t, PIN_AT[id], PIN_DUR, 'inOut')
+        const PL = map(PLACE_OF[id].x, PLACE_OF[id].y)
+        const C = pin <= 0 ? Cn : { x: Cn.x + (PL.x - Cn.x) * pin, y: Cn.y + (PL.y - Cn.y) * pin - 50 * Math.sin(Math.PI * pin) }
+        const word = phase(t, BACK.at + BACK.dur * 0.6, 400, 'out')
+        // its word just above its thing in the hold, kept inside the frame
+        const half = 0.27 * 46 * WORD[id].length
+        const WL = { x: Math.max(40 + half, Math.min(1560 - half, PL.x)), y: PL.y - (id === "garbage" ? 70 : 34) }
         // held at the margin through a short pan; when the camera has gone well away (her close shot), it fades out
-        const off = b > 0 ? 0 : Math.hypot(C.x - raw.x, C.y - raw.y)
+        const off = b > 0 || pin > 0 ? 0 : Math.hypot(C.x - raw.x, C.y - raw.y)
         const edge = 1 - Math.max(0, Math.min(1, (off - 90) / 220))
-        const thread = phase(t, OPENED[id] - 120, 300, 'out')
+        const thread = phase(t, OPENED[id] - 120, 300, 'out') * (1 - pin)
         const card0 = { x: C.x - w * 0.28 * (1 - slip), y: C.y + h / 2 }
-        const word0 = phase(c.back, 0.7, 0.3, "out")
+        const word0 = 0
         const bottom = { x: card0.x + (W.x - card0.x) * word0, y: card0.y + (W.y + 14 - card0.y) * word0 }
         const bow = (bottom.y - P.y) * 0.3
         const pulse = 0.75 + 0.25 * sway(60 + id.length, life, 0.4)
@@ -231,12 +252,28 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
               </g>
             )}
             {/* The full card, paper dimmed (to 0.8) so the phones and the lamps lead. */}
-            {full > 0 && <g filter="url(#s1-card-dim)"><ReportCard id={id} x={C.x} y={C.y} s={c.s * (0.2 + 0.8 * c.open) * (1 - 0.78 * b)} r={c.r + 6 * Math.sin(Math.PI * b)} o={full} /></g>}
-            {/* its one word, large, in the dark sky over its writer: a soft night behind it, never a box */}
+            {full > 0 && pin < 1 && <g filter="url(#s1-card-dim)"><ReportCard id={id} x={C.x} y={C.y} s={c.s * (0.2 + 0.8 * c.open) * (1 - 0.94 * pin)} r={c.r * (1 - pin)} o={full * (1 - 0.3 * pin)} /></g>}
+            {/* the pin: a lit spot on its place, in its colour */}
+            {pin > 0.6 && (
+              <g opacity={phase(pin, 0.6, 0.4, 'out')}>
+                <Glow x={PL.x} y={PL.y} r={70 * Math.min(1.4, zNear / 1.5)} color={col} k={0.9 * pulse} />
+                <circle cx={PL.x} cy={PL.y} r={9} fill="#FFF6E4" />
+                <circle cx={PL.x} cy={PL.y} r={5} fill={col} />
+              </g>
+            )}
+            {/* in the hold: a bright beam from its reporter's phone to its words */}
+            {word > 0 && (
+              <g fill="none" strokeLinecap="round" opacity={word * pulse}>
+                <path d={`M${P.x} ${P.y} Q${(P.x + WL.x) / 2} ${Math.min(P.y, WL.y) - 40} ${WL.x} ${WL.y + 12}`} stroke={col} strokeWidth={16} opacity={0.3} />
+                <path d={`M${P.x} ${P.y} Q${(P.x + WL.x) / 2} ${Math.min(P.y, WL.y) - 40} ${WL.x} ${WL.y + 12}`} stroke={col} strokeWidth={5} />
+                <path d={`M${P.x} ${P.y} Q${(P.x + WL.x) / 2} ${Math.min(P.y, WL.y) - 40} ${WL.x} ${WL.y + 12}`} stroke="#FFF6E4" strokeWidth={1.6} opacity={0.8} />
+              </g>
+            )}
+            {/* in the hold: its words, large, just above its thing (a soft night behind them, never a box) */}
             {word > 0 && (
               <g>
-                <Glow x={W.x} y={W.y - 14} r={150} color={NIGHT} k={0.75 * word} />
-                <Label x={W.x} y={W.y} text={WORD[id]} size={56} anchor="middle" o={word} />
+                <Glow x={WL.x} y={WL.y - 14} r={130} color={NIGHT} k={0.7 * word} />
+                <Label x={WL.x} y={WL.y} text={WORD[id]} size={46} anchor="middle" o={word} />
               </g>
             )}
             {/* In the hold: its slip, and its opening words large above it. */}
@@ -275,7 +312,7 @@ export function CardSparks({ t, shots, view }: { t: number; shots: Shot[]; view:
 
 export function ThreeReports(a: SceneArgs) {
   const t = a.t
-  const named = Math.min(phase(t, 200, 500, 'out'), 1 - phase(t, 2600, 500, 'in'))
+  const named = Math.min(phase(t, 200, 500, 'out'), 1 - phase(t, 1150, 350, 'in'))
   return (
     <g>
       <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 3 : 0}>
@@ -286,8 +323,8 @@ export function ThreeReports(a: SceneArgs) {
       <Carry t={t} life={a.life} view={a.view} shots={SHOTS} dips={{ garbage: FLIGHT.garbage.dip, traffic: FLIGHT.traffic.dip, dark: FLIGHT.dark.dip }} />
       {named > 0 && (
         <g>
-          <Label x={64} y={214} text={a.say('place')} size={46} o={named} />
-          <Label x={64} y={262} text={a.say('date')} size={32} tone="amber" o={named} />
+          <Label x={1540} y={168} text={a.say('place')} size={46} anchor="end" o={named} />
+          <Label x={1540} y={212} text={a.say('date')} size={32} tone="amber" anchor="end" o={named} />
         </g>
       )}
       <Label x={1560} y={874} text={a.say('sample')} size={30} anchor="end" o={0.85 * phase(t, 1500, 400)} />

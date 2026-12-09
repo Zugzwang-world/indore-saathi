@@ -9,8 +9,8 @@
 // river are schematic and unnamed (the lead's truth call, 01:52): no file the loop reads holds Indore's streets.
 import type { SceneArgs } from '../../engine/types'
 import { GroundPool, LAMP, Label, MODEL, MOON, NightWindow, STAGE, mixLab, nightStage } from '../../art'
-import { CalendarPage, Chief } from '../../cast'
-import { Camera, Glow, lensAt, phase, sway, type Lens, type Shot } from '../../kit'
+import { Chief, chiefHandAt } from '../../cast'
+import { Camera, Glow, lensAt, phase, pose, sway, type Lens, type Shot } from '../../kit'
 import { CITY_ANCHORS, cityPoint } from '../../sets'
 import { onFrame } from '../b1/staging'
 
@@ -135,13 +135,27 @@ function Nights({ x, y, s, lit, o = 1, flash = -1, life = 0 }: { x: number; y: n
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o}>
       <rect x={x0 - 14} y={-h / 2 - 16} width={10 * W + 16} height={h + 40} rx={4} fill={STAGE.city.far} />
       <rect x={x0 - 14} y={-h / 2 - 16} width={10 * W + 16} height={5} fill={mixLab(STAGE.city.road, MOON, 0.2)} />
+      {/* S1 list 6: ten small evenings (a night sky, the moon, the city's line), a report pin dropping into each that had one */}
       {Array.from({ length: 10 }, (_, i) => {
         const k = Math.max(0, Math.min(1, lit - i))
+        const cx = x0 + i * W + w / 2
+        const drop = k > 0 ? Math.min(1, k * 1.25) : 0
+        const py = -h / 2 - 30 + (h / 2 + 30 + 6) * drop * drop
         return (
           <g key={i}>
-            {/* the evening that has just lit swells once */}
-            {i === flash && <Glow x={x0 + i * W + w / 2} y={0} r={56} color={LAMP.warm} k={0.8 * (1 - k * 0.6)} />}
-            <NightWindow x={x0 + i * W} y={-h / 2} w={w} h={h} k={k * (0.92 + 0.08 * sway(80 + i, life, 0.4))} warm={LAMP.core} />
+            {/* the evening that has just had its pin swells once */}
+            {i === flash && <Glow x={cx} y={0} r={56} color={LAMP.warm} k={0.8 * (1 - k * 0.6)} />}
+            <rect x={cx - w / 2} y={-h / 2} width={w} height={h} rx={5} fill="#1C2645" />
+            <circle cx={cx + w * 0.24} cy={-h * 0.26} r={4.5} fill={MOON} opacity={0.75} />
+            <path d={`M${cx - w / 2} ${h * 0.2} L${cx - w * 0.3} ${h * 0.2} L${cx - w * 0.3} ${h * 0.06} L${cx - w * 0.08} ${h * 0.06} L${cx - w * 0.08} ${h * 0.14} L${cx + w * 0.16} ${h * 0.14} L${cx + w * 0.16} ${h * 0.02} L${cx + w * 0.34} ${h * 0.02} L${cx + w * 0.34} ${h * 0.2} L${cx + w / 2} ${h * 0.2} L${cx + w / 2} ${h / 2} L${cx - w / 2} ${h / 2} Z`} fill={STAGE.city.block} />
+            {k > 0 && (
+              <g transform={`translate(${cx} ${py.toFixed(1)})`} opacity={Math.min(1, k * 3)}>
+                <Glow x={0} y={-8} r={22} color={LAMP.amber} k={0.6 * drop} />
+                <path d="M0 6 C-3 0 -9 -6 -9 -12 A9 9 0 0 1 9 -12 C9 -6 3 0 0 6 Z" fill={LAMP.amber} stroke="#2A1A10" strokeWidth={1.2} />
+                <circle cx={0} cy={-12} r={3.4} fill={LAMP.core} />
+              </g>
+            )}
+            <NightWindow x={-9999} y={0} w={0} h={0} k={0 * sway(80 + i, life, 0.4)} warm={LAMP.core} />
           </g>
         )
       })}
@@ -214,8 +228,18 @@ function BccNights({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   const pop = phase(t, TICK_AT + FILL - 250, 450, 'out')
   const flash = t < TICK_AT ? -1 : n >= bcc.in10 - 0.02 ? (pop < 1 ? bcc.in10 - 1 : -1) : Math.floor(n)
   const sNine = 1 + 0.08 * Math.sin(Math.PI * pop)
-  return <Nights x={B.x} y={B.y + 70 * g} s={0.62 * g * (flash === bcc.in10 - 1 ? sNine : 1)} lit={t < TICK_AT ? 0 : lit} flash={flash} o={phase(t, ROW_IN, 350, 'out')} life={a.life} />
+  return <Nights x={B.x} y={B.y + 82 * g} s={0.82 * g * (flash === bcc.in10 - 1 ? sNine : 1)} lit={t < TICK_AT ? 0 : lit} flash={flash} o={phase(t, ROW_IN, 350, 'out')} life={a.life} />
 }
+
+/** The chief on the map (frame units): he raises his lantern hand and the forecast's light goes out from it to the places. */
+const CHIEF_ON = { x: 1440, y: 822, s: 1.05 }
+const chiefPose = (t: number, life: number) => pose(t, [
+  [0, { armF: 14, look: -0.3, glow: 0.65 }],
+  [550, { armF: 165, look: -0.6, glow: 0.95 }, 'out'],
+  [2700, { armF: 165, look: -0.5, glow: 0.9 }],
+  [3300, { armF: 30, look: -0.4, glow: 0.7 + 0.1 * sway(5, life, 0.25) }, 'inOut'],
+])
+const CHIEF_HAND = chiefHandAt(CHIEF_ON, { armF: 165, look: -0.6 })
 
 /** The forecast falls as light onto the places (list 5: no row of coins first): each a warm light dropping from the top of
  * the frame onto the place it predicts, where its pool blooms with a ring (frame units, outside the camera). */
@@ -228,9 +252,10 @@ function Dive({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
         if (t < start || t > land + 700) return null
         const p = place(w.place_id)
         const P1 = fr(lens, p.x, p.y - 6)
-        const P0 = { x: P1.x + (P1.x - 800) * 0.12, y: 40 }
+        const P0 = CHIEF_HAND
         const q = phase(t, start, DIVE, 'in')
-        const x = P0.x + (P1.x - P0.x) * q, y = P0.y + (P1.y - P0.y) * q
+        const qa = 1 - q, ax = (P0.x + P1.x) / 2, ay = Math.min(P0.y, P1.y) - 160
+        const x = qa * qa * P0.x + 2 * qa * q * ax + q * q * P1.x, y = qa * qa * P0.y + 2 * qa * q * ay + q * q * P1.y
         const lead = w.place_id === 'bcc'
         const done = phase(t, land, 220, 'out')
         const ring = phase(t, land, 650, 'out')
@@ -267,18 +292,12 @@ function Calendar({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   const go = phase(t, 2450, 650, 'inOut')
   const down = gone
   const m = 1 - go
-  const T0 = { x: C.x, y: C.y + 136 }, T1 = { x: B.x, y: B.y - 64 }, cx = (T0.x + T1.x) / 2, cy = Math.min(T0.y, T1.y) - 110
-  const wx = m * m * T0.x + 2 * m * go * cx + go * go * T1.x, wy = m * m * T0.y + 2 * m * go * cy + go * go * T1.y
+  const T1 = { x: B.x, y: B.y - 64 }
+  void m; void down; void C; void day; void cal
   return (
     <g>
-      {/* hinged at its top: the page flips down into view, then lifts away once its words have gone to BCC */}
-      {down < 1 && (
-        <g opacity={1 - down} transform={`translate(${C.x} ${C.y - 90 - 60 * down}) scale(1 ${Math.max(0.02, cal).toFixed(3)}) translate(0 90)`}>
-          <CalendarPage x={0} y={0} s={0.95} day={day[0]} month={day[1]} mark={ribbon} />
-        </g>
-      )}
-      {/* "Summit tonight" goes to BCC and stays over it */}
-      <Label x={wx} y={wy} text={a.say('summit_tonight')} size={36 - 4 * go} anchor="middle" o={ribbon} />
+      {/* S1 list 6: no calendar page (it sat on these words); "Summit tonight" rises over BCC and stays */}
+      <Label x={T1.x} y={T1.y + 30 * (1 - go)} text={a.say('summit_tonight')} size={34} anchor="middle" o={ribbon} />
     </g>
   )
 }
@@ -298,13 +317,20 @@ export function TonightsForecast(a: SceneArgs) {
       {a.summit.tonight.with.map((w, i) => {
         if (w.place_id === 'bcc') return null
         const p = place(w.place_id), f = fr(lens, p.x, p.y)
-        const west = a.summit.tonight.with.some((v) => v.place_id !== w.place_id && v.place_id !== 'bcc' && Math.abs(place(v.place_id).y - p.y) < 40 && place(v.place_id).x > p.x && place(v.place_id).x - p.x < 90)
-        return <Label key={w.place_id} x={f.x + (west ? -46 : 46)} y={f.y + 10} text={w.place} size={30} anchor={west ? 'end' : 'start'} o={0.85 * phase(t, LAND(i) + 300, 400, "out") * (1 - phase(t, 3600, 500, "inOut"))} />
+        const close = (v: { place_id: string }, east: boolean) => v.place_id !== w.place_id && v.place_id !== 'bcc' && Math.abs(place(v.place_id).y - p.y) < 40 && (east ? place(v.place_id).x > p.x : place(v.place_id).x < p.x) && Math.abs(place(v.place_id).x - p.x) < 90
+        const west = a.summit.tonight.with.some((v) => close(v, true))
+        const east = a.summit.tonight.with.some((v) => close(v, false))
+        // list 6: a close pair is split, one name above-left and one below-right, each with a leader to its pool
+        const dy = west ? -48 : east ? 58 : 10
+        return <Label key={w.place_id} x={f.x + (west ? -40 : 46)} y={f.y + dy} text={w.place} size={30} anchor={west ? 'end' : 'start'}
+          to={west || east ? [f.x, f.y] : undefined} o={0.85 * phase(t, LAND(i) + 300, 400, "out") * (1 - phase(t, 3600, 500, "inOut"))} />
       })}
       <Calendar a={a} t={t} lens={lens} />
       {/* the chief at the near right, looking over the forecast (step 2 starts with him there) */}
-      <g opacity={phase(t, 1300, 500, 'out') * (1 - phase(t, 3700, 500, 'inOut'))}>
-        <Chief x={1440} y={822} s={1.05} pose={{ look: -0.5, glow: 0.65 + 0.1 * sway(5, a.life, 0.25) }} />
+      {/* S1 list 6: in frame from the start; he raises his lantern and the pools go out from it, then lowers it */}
+      <g opacity={phase(t, 150, 300, 'out')}>
+        <Chief x={CHIEF_ON.x} y={CHIEF_ON.y} s={CHIEF_ON.s} pose={chiefPose(t, a.life)} />
+        <Glow x={CHIEF_HAND.x} y={CHIEF_HAND.y} r={90} color={LAMP.warm} k={0.7 * phase(t, 550, 300, 'out') * (1 - phase(t, 2700, 500, 'inOut'))} />
       </g>
       <BccNights a={a} t={t} lens={lens} />
       <Dive a={a} t={t} lens={lens} />

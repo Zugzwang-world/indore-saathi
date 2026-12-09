@@ -29,11 +29,11 @@ export const KEYS = [1600, 4200, 6500]
 
 /** The placing (S1 list 4): the chief sets one crew at a time, PLACE_GAP apart from PLACE_AT; each is in the air for FLY. */
 const PLACE_AT = 150
-const PLACE_GAP = 700
+const PLACE_GAP = 800
 const FLY = 480
 /** The match-cut: the city pushes in through the parking road's pool from PUSH until its patrol token is the patrol. */
-const PUSH = 2650
-const CUT = 3500
+const PUSH = 3050
+const CUT = 3700
 /** On the city: hold while the chief places the crews, then in through the parking road's pool (built in the scene, so the
  * token lands on the street's patrol at the cut). */
 const cityShots = (end: { x: number; y: number; zoom: number }): Shot[] => [
@@ -44,8 +44,9 @@ const cityShots = (end: { x: number; y: number; zoom: number }): Shot[] => [
 /** At BCC: beat 1's close on the woman walking with the patrol (they cross the frame; the street passes slower behind
  * them) while the lamp over her is relit, then beat 1's pull back to its hold. */
 const BCC_SHOTS_2: Shot[] = [
-  { at: CUT, ...FRAME.close, x: FRAME.close.x - 70, zoom: FRAME.close.zoom * 1.08 },
-  { at: 5000, ...FRAME.close, x: FRAME.close.x + 40, zoom: FRAME.close.zoom * 1.04 },
+  // list 6: the camera holds still, so she and the patrol cross the frame (they walked on the spot under a moving camera)
+  { at: CUT, ...FRAME.close, x: FRAME.close.x - 40, zoom: FRAME.close.zoom * 1.04 },
+  { at: 5000, ...FRAME.close, x: FRAME.close.x - 40, zoom: FRAME.close.zoom * 1.04 },
   { at: 5800, ...FRAME.hold, ease: 'inOut' },
 ]
 
@@ -54,9 +55,9 @@ const BCC_SHOTS_2: Shot[] = [
 /** The close shot's people (the woman, the patrol, the electrician) at beat 1's cheat. */
 const S_CLOSE = sAt(SPOT.woman) * CHEAT
 /** She and the patrol walk the parking road together from the moment we arrive; she passes under the lamp as it comes on. */
-const WALK = { at: 2900, x0: SPOT.woman.x - 30, ease: 1500 }
+const WALK = { at: 3300, x0: SPOT.woman.x - 120, ease: 2200 }
 /** The lamp comes on at 3,300: relight is picked up near its top (the climb happened before we arrived). */
-const LAMP_ON = 3900
+const LAMP_ON = 4250
 const RL_SHIFT = RELIGHT.on - LAMP_ON
 /** The electrician faces left on the ladder, its foot to the right of the lamp, so she walks in front of it. Where his hand
  * reaches the lantern (from relight's own pose at the reach), and how far up the ladder that puts him. */
@@ -67,16 +68,16 @@ const REACH = handAt({ x: 0, y: 0, s: S_CLOSE, pose: relight(RELIGHT.on - 550).p
 const UP = (FOOT_Y + REACH.y - LANTERN.y) / S_CLOSE
 const FOOT_X = LANTERN.x - REACH.x + (-16 + UP * SLOPE) * S_CLOSE
 /** Sanitation empties the near bin from 3,000 (its bin at the set's bins, its cart behind him). */
-const BIN = { at: 3600, s: sAt(SPOT.bins), x0: SPOT.bins.x + 12 - EMPTY_BIN.bin * sAt(SPOT.bins), y: SPOT.bins.y }
+const BIN = { at: 3900, s: sAt(SPOT.bins), x0: SPOT.bins.x + 12 - EMPTY_BIN.bin * sAt(SPOT.bins), y: SPOT.bins.y }
 /** Traffic opens Gate 2 from 3,900: the cars flow as he sweeps them on. */
-const GATE_AT = 4300
+const GATE_AT = 4500
 /** What gets fixed becomes history: each fix closes with a tick where it happened (the lamp as it lights; the bin and the
  * gate as the camera reaches the hold), then from HOME_AT its light rises out of BCC and goes home round the loop (./home). */
-const HOME_AT = 5500
+const HOME_AT = 5450
 const FIXED: Fixed[] = [
-  { id: 'dark', x: LANTERN.x - 70, y: LANTERN.y + 20, tick: LAMP_ON + 350, go: HOME_AT },
-  { id: 'garbage', x: BIN.x0 + EMPTY_BIN.cart * BIN.s, y: BIN.y - 70, tick: HOME_AT - 200, go: HOME_AT + 200 },
-  { id: 'traffic', x: SPOT.gate.x, y: SPOT.gate.y - 80, tick: HOME_AT - 50, go: HOME_AT + 400 },
+  { id: 'dark', x: LANTERN.x, y: LANTERN.y - 10, tick: LAMP_ON, go: LAMP_ON + 500 },
+  { id: 'garbage', x: BIN.x0 + EMPTY_BIN.bin * BIN.s, y: BIN.y - 60, tick: HOME_AT, go: HOME_AT },
+  { id: 'traffic', x: SPOT.gate.x, y: SPOT.gate.y - 80, tick: HOME_AT, go: HOME_AT + 150 },
 ]
 
 const CREW: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = {
@@ -97,7 +98,8 @@ export function CrewsFirst(a: SceneArgs) {
   const u = a.t - STEP1
   const tn = a.summit.tonight
   // the dissolve is slow and centred on the moment the token stands where the patrol stands (list 5: a held middle)
-  const dis = phase(u, CUT - 260, 520, 'inOut')
+  // list 6: a clean match cut on the patrol's pose (no dissolve): the token ends the push in her stride, where she stands
+  const dis = u >= CUT ? 1 : 0
   const rl = relight(u + RL_SHIFT, a.life)
   const lamp = rl.lamp
   const up = (-rl.y / Math.max(1, -relight(RELIGHT.on).y)) * UP
@@ -105,7 +107,9 @@ export function CrewsFirst(a: SceneArgs) {
   const her = roadWomanAtEase(wt, WALK.ease, a.life)
   // As the lamp comes on over her she looks up into it, then on to the patrol (roadWomanAtEase's glance and smile).
   const look = phase(u, LAMP_ON + 80, 260, 'out') * (1 - phase(u, LAMP_ON + 650, 300, 'inOut'))
-  const woman = { ...her.pose, eyesY: (her.pose.eyesY ?? 0) - 0.9 * look, tilt: (her.pose.tilt ?? 0) - 8 * look, brow: (her.pose.brow ?? 0) - 0.5 * look, mouth: (her.pose.mouth ?? 0) + 0.3 * look }
+  const toPat = phase(u, LAMP_ON + 420, 320, 'out')
+  const woman = { ...her.pose, eyesY: (her.pose.eyesY ?? 0) - 0.9 * look, tilt: (her.pose.tilt ?? 0) - 8 * look, brow: (her.pose.brow ?? 0) - 0.5 * look, mouth: (her.pose.mouth ?? 0) + 0.3 * look + 0.3 * toPat,
+    turn: (her.pose.turn ?? 0) * (1 - toPat) + 0.6 * toPat, eyes: (her.pose.eyes ?? 0) * (1 - toPat) + 0.9 * toPat }
   const pat = walkBeside(wt, WALK.ease, a.life)
   const wx = WALK.x0 + her.x * S_CLOSE
   const bin = emptyBin(u - BIN.at, a.life)
@@ -118,8 +122,8 @@ export function CrewsFirst(a: SceneArgs) {
   }
   const gateLight = inPool({ side: 1, color: LAMP.warm }, 0.72)
 
-  // BCC's decisions first (the venue, then its parking road), the rest after
-  const rank = (id: string) => (id === 'bcc' ? 0 : id.startsWith('bcc') ? 1 : 2)
+  // BCC's venue first, the other places, then the parking road's patrol last (the push follows it into the street)
+  const rank = (id: string) => (id === 'bcc' ? 0 : id.startsWith('bcc') ? 2 : 1)
   const placed = tn.decisions.map((d, i) => ({ d, i })).sort((x, y) => rank(x.d.place_id) - rank(y.d.place_id) || x.i - y.i).map((e, j) => ({ ...e, j }))
   // The match-cut: where the patrol stands on the street at the cut, so the city camera ends with its token there.
   const bccLens = lensAt(CUT, BCC_SHOTS_2, a.view)
@@ -176,15 +180,14 @@ export function CrewsFirst(a: SceneArgs) {
             const o = lead ? 1 : others
             const Piece = CREW[d.agent] ?? Volunteer
             const landed = phase(u, T + FLY, 200, 'out')
-            const words = phase(u, T + 120, 200, 'out') * (1 - phase(u, T + PLACE_GAP - 60, 160, 'in'))
-            const tag = landed * others
+            const nextAt = T + PLACE_GAP - 80
+            const tag = landed * (lead ? 1 - phase(u, PUSH + 150, 250, 'inOut') : 1 - phase(u, nextAt, 200, 'in'))
             return (
               <g key={d.place_id + j}>
-                <Glow x={x} y={y - 40 * s} r={110 * Math.max(0.5, s)} color={CHIEF} k={(0.9 * (1 - landed) + 0.25) * o} />
-                <g opacity={o}><Piece x={x} y={y} s={s} light={{ k: 0.8, side: 1, color: CHIEF, rim: 0.9 }} /></g>
-                {/* its decision in the product's words, large, once */}
-                <Label x={790} y={792} text={d.what} size={38} anchor="middle" long o={words * others} />
-                {/* then its time and a word or two, by it */}
+                <Glow x={x} y={y - 40 * s} r={110 * Math.max(0.5, s)} color={CHIEF} k={(0.9 * (1 - landed) + 0.25) * o * (lead ? 1 - push : 1)} />
+                <g opacity={o}><Piece x={x} y={y} s={s} pose={lead && push > 0 ? walkBeside(u - WALK.at, WALK.ease, a.life).pose : undefined}
+                  light={{ k: 0.8 - (lead ? 0.38 * push : 0), side: 1, color: CHIEF, rim: 0.9 - (lead ? 0.3 * push : 0) }} /></g>
+                {/* one crew per beat: its time and a word, at its place */}
                 <Label x={end.x + sd.side * 34} y={end.y - 150 * s0} text={`${d.from} ${SHORT[d.agent] ?? ''}`} size={30} anchor={sd.side > 0 ? 'start' : 'end'} o={tag} />
               </g>
             )
@@ -238,7 +241,7 @@ export function CrewsFirst(a: SceneArgs) {
         </g>
       )}
       {/* On the dark road's foot, clear of the lamps and the crews. */}
-      <Label x={800} y={236} text={a.say('crews')} size={46} anchor="middle" o={phase(u, HOME_AT - 400, 500, 'out')} />
+      <Label x={800} y={200} text={a.say('crews')} size={58} anchor="middle" o={phase(u, 5300, 500, 'out')} />
       <Label x={1560} y={874} text={a.say('label')} size={30} anchor="end" long o={0.85} />
     </g>
   )

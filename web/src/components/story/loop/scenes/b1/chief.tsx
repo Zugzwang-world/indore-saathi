@@ -9,8 +9,8 @@ import type { AgentId } from '../../../../../../shared/types'
 import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
 import { C } from '../../engine/kit'
-import { LAMP, Label, REPORT_LIGHT } from '../../art'
-import { AGENT_COLOR, AGENT_NAME, Agent, Chief, ReportCard, agentAct, chiefThrow } from '../../cast'
+import { Label, REPORT_LIGHT } from '../../art'
+import { AGENT_NAME, Agent, Chief, ReportCard, agentAct, agentHold, chiefThrow } from '../../cast'
 import { Camera, Glow, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
 import { LEN as STEP1, evening } from './reports'
@@ -27,7 +27,7 @@ export const SHOTS: Shot[] = [
   { at: 1200, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
 ]
 
-export const CHIEF = { x: 800, y: -230, s: 1.15 }
+export const CHIEF = { x: 800, y: -230, s: 1.35 }
 /** Gate 2's left lamp in step 1's hold (world units): the chief's lantern head starts there. */
 const GATE_LAMP = { x: 825, y: 485 }
 const S0 = 0.3
@@ -43,12 +43,14 @@ export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: bool
   // the four that light: one ground line, closer to the chief, larger than the waiting ones but under him
   // S1 list 4: twice round 2's size, down in the lower third of the frame
   // S1 list 5: staggered in depth (the outer two nearer and larger, the inner two a step back)
-  { id: 'women_safety', x: 300, y: 70, s: 2.2, front: true },
+  { id: 'women_safety', x: 340, y: 70, s: 2.2, front: true },
   { id: 'sanitation', x: 590, y: 10, s: 1.9, front: true },
   { id: 'traffic', x: 1010, y: 20, s: 1.95, front: true },
-  { id: 'streetlights', x: 1290, y: 60, s: 2.15, front: true },
+  { id: 'streetlights', x: 1240, y: 60, s: 2.15, front: true },
 ]
 const at = (id: AgentId) => AGENTS.find((a) => a.id === id)!
+/** The four names on one baseline (list 6), under the nearest's feet. */
+const NAME_Y = 112
 /** An agent's front hand holding a card up (Agent's armF 100: hand at 30 + 45, -96 - 8), with the card above it. */
 const handOf = (id: AgentId) => { const a = at(id); return { x: a.x + 75 * a.s, y: a.y - 104 * a.s - 30 * a.s } }
 
@@ -132,45 +134,11 @@ function cardAt(id: SummitReportId, u: number, twin = false) {
     const M = { x: 800, y: Math.min(A.y, B.y) + 30 }
     const qm = quad(p, READ, M, 120), qo = quad(p, READ, twin ? B : A, 120)
     const k = phase(u, TEAR, dur * 0.5, 'inOut')
-    return { x: qm.x + (qo.x - qm.x) * k, y: qm.y + (qo.y - qm.y) * k, s: READ.s + (HOLD_S - READ.s) * p, r: side * 16 * k * (1 - k) + 4 * Math.sin(Math.PI * p), compact: u > P.hand + 0.78 * dur }
+    return { x: qm.x + (qo.x - qm.x) * k, y: qm.y + (qo.y - qm.y) * k, s: READ.s + (HOLD_S - READ.s) * p, r: side * 16 * k * (1 - k) + 4 * Math.sin(Math.PI * p), compact: k > 0.4 }
   }
   const p = phase(u, P.hand, P.land - P.hand, 'inOut')
   const q = quad(p, READ, handOf(P.to[0]), 140)
   return { x: q.x, y: q.y, s: READ.s + (HOLD_S - READ.s) * p, r: -6 * (1 - p) + 6 * Math.sin(Math.PI * p), compact: p > 0.55 }
-}
-
-/** Each front agent's own silhouette (S1 list 5): a hard hat with a lamp, a peaked cap, a cap with a brim and a beret
-. Agent units, over CAST-T's hood (its top at y -136). */
-function Gear({ id }: { id: AgentId }) {
-  const col = AGENT_COLOR[id] ?? '#888'
-  const dark = '#1A1830'
-  if (id === 'streetlights') return (
-    <g>
-      <path d="M-31 -128 Q-30 -166 0 -168 Q30 -166 31 -128 Z" fill={col} stroke={dark} strokeWidth={3} />
-      <path d="M-40 -127 H40" stroke={dark} strokeWidth={7} strokeLinecap="round" />
-      <path d="M-6 -166 V-150 M6 -166 V-150" stroke={dark} strokeWidth={2.5} />
-      <circle cx={0} cy={-150} r={7} fill={LAMP.core} stroke={dark} strokeWidth={2.5} />
-    </g>
-  )
-  if (id === 'traffic') return (
-    <g>
-      <path d="M-24 -130 L-36 -156 Q0 -170 36 -156 L24 -130 Z" fill="#ECE8F4" stroke={dark} strokeWidth={3} />
-      <path d="M-25 -132 H25" stroke={col} strokeWidth={7} />
-      <path d="M-26 -128 Q4 -114 34 -126" stroke={dark} strokeWidth={6} fill="none" strokeLinecap="round" />
-    </g>
-  )
-  if (id === 'sanitation') return (
-    <g>
-      <path d="M-27 -130 Q-26 -158 0 -159 Q26 -158 27 -130 Z" fill={col} stroke={dark} strokeWidth={3} />
-      <path d="M18 -131 L50 -126" stroke={dark} strokeWidth={7} strokeLinecap="round" />
-    </g>
-  )
-  if (id === 'women_safety') return (
-    <g>
-      <path d="M-30 -134 Q-20 -160 14 -156 Q34 -150 28 -134 Z" fill={col} stroke={dark} strokeWidth={3} />
-    </g>
-  )
-  return null
 }
 
 /** An agent that takes its card: a dip (anticipation), a reach up and lean towards it, a small hop on the catch, then it
@@ -194,7 +162,8 @@ function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitR
   // then a second in character (CAST-T's agentAct): a broom, a whistle, a bulb up its ladder, a torch; Women safety
   // keeps the dark road's half in hand (beat 2 opens on it)
   const ACT = land + 420
-  const act = u >= ACT ? agentAct(g.id, u, ACT) : null
+  // list 6: a held action with its tool (CAST-T's agentHold after the act), so the four read as four different workers
+  const act = u < ACT ? null : u < ACT + 520 ? agentAct(g.id, u, ACT) : agentHold(g.id)
   const keep = g.id === 'women_safety'
   // the report's own colour stays with it to the end of its route: an agent whose colour is not the report's (Streetlights
   // with the dark road's half) lights only a little in its own colour and glows in the report's
@@ -205,8 +174,7 @@ function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitR
       {!own && lit > 0 && <Glow x={0} y={-70 * g.s} r={150 * g.s} color={REPORT_LIGHT[card]} k={0.75 * lit} />}
       <Agent id={g.id} x={0} y={0} s={g.s} lit={Math.max(0.22 * wake, own ? l0 : 0.35 * l0)} {...(act ?? {})}
         pose={act ? (keep ? { ...act.pose, armF: 100 } : act.pose) : { armF: arm, look: holds ? 0.5 : 0.3 * reach + 0.2 * stretch, brow: 0.5 * stretch }}
-        holding={holds && (!act || keep) ? <ReportCard id={card} x={0} y={-30} s={HOLD_S / g.s} compact /> : undefined} />
-      <g transform={`scale(${g.s})`}><Gear id={g.id} /></g>
+        holding={holds && (!act || keep) ? <ReportCard id={card} x={0} y={-30} s={HOLD_S / g.s} compact /> : undefined} gear />
     </g>
   )
 }
@@ -254,16 +222,22 @@ export function OneChief(a: SceneArgs) {
         {/* His own mint lantern light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
         <Chief x={GATE_LAMP.x + (CHIEF.x - GATE_LAMP.x) * rise} y={GATE_LAMP.y + 252 * S0 + (CHIEF.y - GATE_LAMP.y - 252 * S0) * rise} s={S0 + (CHIEF.s - S0) * rise} pose={{ ...thrown, glow: (chief.glow ?? 0.7) + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
-          <Label x={CHIEF.x - 86} y={CHIEF.y - 250} text={a.say('chief')} size={44} anchor="end" o={named} />
+          <Label x={CHIEF.x - 100} y={CHIEF.y - 300} text={a.say('chief')} size={44} anchor="end" o={named} />
         )}
-        {AGENTS.filter((g) => g.front).map((g) => {
+        {AGENTS.filter((g) => g.front).map((g, i) => {
           const card = ORDER.find((r) => PLAN[r].to.includes(g.id))!
           const l = phase(u, PLAN[card].land - 100, 320, 'out')
+          // list 6: they step up one after another (not ghosts fading in), each landing with a small squash
+          const at = 1050 + i * 130
+          const up = phase(u, at, 280, 'out')
+          const sq = 0.09 * Math.sin(Math.PI * phase(u, at + 280, 240, 'out'))
           return (
             <g key={g.id}>
-              <g opacity={phase(u, 850, 400, 'out')}><Taker g={g} card={card} u={u} life={a.life} /></g>
+              <g opacity={phase(u, at, 140, 'out')} transform={`translate(${g.x} ${g.y + 90 * (1 - up)}) scale(${1 + sq} ${1 - sq}) translate(${-g.x} ${-g.y})`}>
+                <Taker g={g} card={card} u={u} life={a.life} />
+              </g>
               {l > 0 && (
-                <Label x={g.x} y={g.y + 80} text={AGENT_NAME[g.id]} size={36} anchor="middle" o={l} />
+                <Label x={g.x} y={NAME_Y} text={AGENT_NAME[g.id]} size={36} anchor="middle" o={l} />
               )}
             </g>
           )

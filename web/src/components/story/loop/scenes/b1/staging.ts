@@ -42,7 +42,8 @@ export const FRAME = {
   // wide enough for Gate 2's arch over the jam (list 3)
   gate: { x: 900, y: 625, zoom: 1.75 },
   close: { x: 420, y: 704, zoom: 3.4 },
-  hold: { x: 705, y: 600, zoom: 1.52 },
+  // S1 list 6 (M7 dry run): closer, so the three who report read as people and each problem as a thing
+  hold: { x: 782, y: 625, zoom: 1.85 },
 }
 const toWorld = (f: { x: number; y: number; zoom: number }, sx: number, sy: number) => ({ x: f.x + (sx - W / 2) / f.zoom, y: f.y + (sy - H / 2) / f.zoom })
 
