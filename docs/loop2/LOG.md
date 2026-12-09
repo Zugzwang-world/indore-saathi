@@ -898,3 +898,17 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - A's true 3: "the second row of models is bare lanterns with no trees under them, and every bowl is the same size even though one says 199 trees". The current end frame draws the back row's trees, but faintly.
   - Keep, A: "the 199-tree forest packing into one bowl, then the shelves counting up 3, 8, 16, 17 to make 8 + 8 + 1". B: "The 8 + 8 + 1 structure... and the single odd one out for 'Is this report real?'".
 - 03:23 **The lead's reading.** The gate poster (4.3) traded the critics' look for the jurors' structure. Both can be had: make the grid large, give every model its own visible bowl of trees, and have one bright training sweep. These notes go to S3 as the rest of list 8, after the M6 fix: the grid filling the frame, the forest gathering into Sanitation's slot, 4.2's trees ramping and receding while the pile drains with 100% against 57% on it, and 4.1's row staying a strip that splits at each fork.
+- 03:26 **Dry M7 #5, a pre-test with two fresh jurors, logged honestly** (seeds 9157 and 9201; ours 6 left and 6 right, and 3 left and 3 right against round 1). The explaining frames 1.2, 2.2, 3.2, 4.3, 5.1 and 6.2 were filmed by the lead at 03:24 on the lead's dev page from loop2 `0a79fc7`, not from the lanes' folders, which were mid-change. The jurors had the gate's one question and nothing else.
+  - **Against round 1: ours 3 (beats 3, 4 and 6), split 3 (beats 1, 2 and 5), round 1 0.** In #4 round 1 won 3, at the stop line; it now wins none.
+  - **Against Fanproof:** ours 2 (beats 3 and 6), split 1 (beat 5), Fanproof 3 (beats 1, 2 and 4).
+  - **The jurors' lines for ours:**
+    - 4.3: "It actually draws the trees, spells out 8 + 8 + 1 = 17 and puts the training period on a timeline" (juror 2). "names each department's model, shows 199 trees for one model and the training window on a timeline" (juror 1).
+    - 3.2: "Real rows of places, dates, time slots and signals ending in tonight's blanks show exactly what the data is" (juror 1).
+    - 6.2: "The grey guess against the golden, crowded day-90 scene makes the point without reading" (juror 1).
+    - 1.2, juror 1: "Three named reports are traced by matching colours through the chief to named agent characters".
+  - **The jurors' lines against ours:**
+    - 1.2, juror 2: "the crossing route lines from reports to chief to agents are hard to follow".
+    - 5.1, juror 1: "never shows a crew going out".
+    - 2.2, juror 1: "the left's baskets and jars are decoration and its labels run into the lights".
+    - Against Fanproof's 4: "a dim grid of lantern icons with hard-to-read tree shapes".
+  - **The lead's reading.** The explaining frames now carry the mechanism with figs numbers, and that is what the jurors reward. 1.2's line fan splits both the jurors and the critics: S1's list 8 gives each agent its card to hold and keeps the street, the chief and the agents in one picture. That should keep juror 1's "traced through the chief" without juror 2's "crossing route lines". M7's stop is round 1 winning 3 of 6 with a fresh jury of three; this pre-test is 0 of 6 with two jurors. The gate's jury is a new set of three, chosen after the freeze, with the same frames.
