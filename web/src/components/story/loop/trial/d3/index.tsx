@@ -257,7 +257,8 @@ function Woman({ pen, id, p }: { pen: Pen; id: string; p: Pose }) {
           <Ink d={pen.ell(fxp + 9, -7 - lf, 16, 7.5, s + 5, 0.8)} fill={C.marigold} w={4} />
         </g>
       ))}
-      {/* kurta */}
+      {/* kurta, with the lamp behind her catching its back edge */}
+      <path d={pen.line([[-36, -232 + bob], [-34, -165 + bob], [-58 + sw, -60]], 41)} transform="translate(-4 0)" fill="none" stroke={C.marigold} strokeWidth={5} opacity={0.7} strokeLinecap="round" />
       <Ink d={pen.poly([[12, -252 + bob], [32, -240 + bob + breathe * 0.3], [36, -206 + bob], [30, -165 + bob], [56 + sw, -62], [-54 + sw, -58], [-32, -165 + bob], [-34, -236 + bob], [-12, -254 + bob]], 23, 1.5)} fill={C.indigo} pat={`${id}-butti`} />
       <path d={pen.line([[-52 + sw, -70], [-2 + sw, -73], [54 + sw, -74]], 24)} stroke={C.marigold} strokeWidth={10} fill="none" />
       <path d={pen.line([[-52 + sw, -70], [-2 + sw, -73], [54 + sw, -74]], 24)} stroke={INK} strokeWidth={2} fill="none" strokeDasharray="2 7" />
@@ -268,6 +269,7 @@ function Woman({ pen, id, p }: { pen: Pen; id: string; p: Pose }) {
       <g transform={`translate(${hx} ${hy}) scale(${sq} 1) translate(${-hx} ${-hy})`}>
         <Ink d={pen.ell(hx - side * 40, hy - 26, 26, 24, 27)} fill={C.hair} w={5} />
         {[0, 1, 2, 3, 4, 5, 6].map((i) => { const a = -2.6 + i * 0.55; return <circle key={i} cx={hx - side * 40 + Math.cos(a) * 26 * side} cy={hy - 26 + Math.sin(a) * 24} r={5.5} fill={C.marigold} stroke={INK} strokeWidth={2} /> })}
+        <path d={headD} transform="translate(-5 -1)" fill="none" stroke={C.marigold} strokeWidth={5} opacity={0.75} />
         <Ink d={headD} fill={C.skin} />
         {/* the lit side: the screen's light on her face, inside the head's own line */}
         <clipPath id={`${id}-hd`}><path d={headD} transform={`translate(${REG[0]} ${REG[1]})`} /></clipPath>
@@ -646,6 +648,25 @@ function FrameB({ t, life, id }: { t: number; life: number; id: string }) {
       </g>
     )
   })
+  const trails = PIECES.map((pc, pi) => {
+    const k = st[pi]
+    if (pi === 1 || k.fly <= 0) return null
+    const fade = 1 - ramp(k.r, 2.4, 3.0)
+    if (fade <= 0) return null
+    const sx = pc.x + pc.w / 2, sy = pc.y - 14
+    const c1: P = [lerp(sx, pc.to[0], 0.3), Math.min(sy, pc.to[1]) - 200]
+    const ex = pc.to[0], ey = pc.to[1] - 120
+    const e = eio(k.fly)
+    const dots: ReactNode[] = []
+    for (let i = 1; i < 22; i++) {
+      const u = i / 22
+      if (u > e - 0.06) break
+      const x = (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * c1[0] + u * u * ex, y = (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * c1[1] + u * u * ey
+      if (x > CARD.x - 14 && y < CARD.y + CARD.h + 10) continue
+      dots.push(<circle key={i} cx={x} cy={y} r={4.5} fill={C.cream} />)
+    }
+    return <g key={pi} opacity={0.75 * fade}>{dots}</g>
+  })
   const lantern: P = [600, -8]
   const lights: Light[] = [
     { x: 800, y: 260, rx: 620, ry: 260, k: 0.95 }, { x: 800, y: 600, rx: 820, ry: 200, k: 0.75 },
@@ -706,6 +727,7 @@ function FrameB({ t, life, id }: { t: number; life: number; id: string }) {
       <Wash id={id} lights={lights} top={1} cam="" />
       <path d={`M${lantern[0] - 30} ${lantern[1] + 70} L${lantern[0] + 30} ${lantern[1] + 70} L1180 640 L340 640Z`} fill="#FFD27A" opacity={0.07} style={{ mixBlendMode: 'screen' }} />
       <Glow id={id} x={lantern[0]} y={lantern[1] + 46} rx={190} ry={150} k={0.9 + 0.08 * Math.sin(life / 1000 * 1.7)} />
+      {trails}
       {flying}
       {PIECES.map((pc, pi) => st[pi].ring > 0 && st[pi].peel < 1 && pi !== 1 ? <Glow key={pi} id={id} x={pc.x + pc.w / 2} y={pc.y - 14} rx={pc.w / 2 + 90} ry={80} k={0.5 * st[pi].ring} g="red" /> : null)}
       {/* the labels on the counter's face */}
