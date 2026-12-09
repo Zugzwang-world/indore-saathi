@@ -24,15 +24,20 @@ export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 }
   return (
     <g>
       <g opacity={dim}>
-        {JARS.map((j) => (
-          // the report's three vessels lead; the city's two (its calendar, its weather) are held back for its own act
-          <g key={j.id} opacity={(j.id === 'calendar' || j.id === 'weather' ? held : 1) * (arrive ? arrive(j.id) : 1)}
-            transform={arrive ? `translate(0 ${30 * (1 - arrive(j.id))})` : undefined}>
-            <Bucket x={j.x} y={760 - 10} id={j.id} lit={0.3 + 0.12 * (fill?.get(j.id) ?? 0)} gulp={gulp ? gulp(j.id) : 0} />
-            {/* one <text>, its lines as tspans, so a two-line name reads as one piece */}
-            <Text x={j.x} y={headY(j.id)} lines={lines(say(j.id))} size={34} o={names} lead={38 / 34} />
-          </g>
-        ))}
+        {JARS.map((j) => {
+          const a = arrive ? arrive(j.id) : 1
+          const o = j.id === 'calendar' || j.id === 'weather' ? held : 1
+          return (
+            // the report's three vessels lead; the city's two (its calendar, its weather) are held back for its own act
+            <g key={j.id}>
+              <g opacity={o * a} transform={a < 1 ? `translate(0 ${30 * (1 - a)})` : undefined}>
+                <Bucket x={j.x} y={760 - 10} id={j.id} lit={0.3 + 0.12 * (fill?.get(j.id) ?? 0)} gulp={gulp ? gulp(j.id) : 0} />
+              </g>
+              {/* its name comes up as it lands, at its final size and place (list 8): never flies on its own */}
+              <Text x={j.x} y={headY(j.id)} lines={lines(say(j.id))} size={34} o={names * o * Math.max(0, (a - 0.85) / 0.15)} lead={38 / 34} />
+            </g>
+          )
+        })}
         {winO > 0 && <g opacity={winO}><CityWindow x={WINDOW.x} y={WINDOW.y} tip={win.tip} ticks={win.ticks} moon={win.moon} /></g>}
       </g>
     </g>

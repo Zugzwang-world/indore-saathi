@@ -47,8 +47,11 @@ export const SHOTS = [
   { at: PULL.at + PULL.dur, x: 800, y: 478, zoom: 1.3, ease: 'inOut' as const },
   { at: 8800, x: 800, y: 478, zoom: 1.3 },
   { at: 9500, x: 800, y: 430, zoom: 1.25, ease: 'inOut' as const },
+  // the wall fills about half the frame while the nights tick (list 8: no near-empty frame), then the view goes into it
   { at: SHRINK.at, x: 800, y: 430, zoom: 1.25 },
-  { at: SHRINK.at + SHRINK.dur, ...B3_LAST_SHOT, ease: 'inOut' as const },
+  { at: SHRINK.at + SHRINK.dur, x: 800, y: 460, zoom: 1.2, ease: 'inOut' as const },
+  { at: FILL.at + FILL.dur - 400, x: 800, y: 460, zoom: 1.2 },
+  { at: FILL.at + FILL.dur + 700, ...B3_LAST_SHOT, ease: 'inOut' as const },
 ]
 
 function SheetAxes({ say, o }: { say: (k: string) => string; o: number }) {
@@ -104,7 +107,7 @@ function Scene({ t, life, view, say, fig, summit: sm, uid }: SceneArgs) {
         <g opacity={xf}>
           <MachineSet part="history" view={view} uid={uid}>
             {/* the sheet of row strips comes up as the one row shrinks into its first strip */}
-            <g transform={about(zoom)}><Sheet k={fillAt(t)} o={wallO} tonight={phase(t, TONIGHT_AT, 400, 'out')} uid={uid} /></g>
+            <g transform={about(zoom)}><Sheet k={fillAt(t)} o={wallO} tonight={phase(t, TONIGHT_AT, 400, 'out')} hero={phase(t, SHRINK.at + 200, 400, 'out') * (1 - phase(t, FILL.at + FILL.dur - 400, 400, 'inOut'))} uid={uid} /></g>
             {/* the sheet's axes, named faintly while the counts run: nights running down, places and time slots across */}
             <SheetAxes say={say} o={0.6 * phase(t, FILL.at, 400, 'out') * (1 - phase(t, ledgerAt, 400, 'inOut'))} />
             <g transform={about(zoom / ZOOM_IN)}>

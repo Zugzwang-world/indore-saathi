@@ -5,7 +5,7 @@
 //   Tonight's three rows land at the foot (index.tsx).
 import type { Summit } from '../../data'
 import { say as sayBeat } from '../../figs'
-import { Count, phase } from '../../kit'
+import { Count, countText, phase } from '../../kit'
 import { cellDx } from '../b2/model'
 import { Bead, INK, Label, MUTED } from '../b2/props'
 import { Rail } from '../b2/rows'
@@ -30,7 +30,10 @@ const beadOn = (i: number) => (i < 6 ? end(0) : i < 9 ? 9600 : i < 12 ? Math.min
 export const SHRINK = { at: 11700, dur: 800 }
 export const FILL = { at: SHRINK.at + SHRINK.dur, dur: 1700 }
 /** The sheet's fill at t: its first strip (the one row) lit as the shrink ends, all of it by FILL's end. */
-export const fillAt = (t: number) => (t < FILL.at ? 0 : 1 / STRIP_N + (1 - 1 / STRIP_N) * phase(t, FILL.at, FILL.dur, 'linear'))
+/** The block starts at about a fifth of the half year (list 8: it grows about five times as the nights tick), there as
+ *  the one row shrinks into it, so the wall fills its half of the frame from the first. */
+const F0 = 0.2
+export const fillAt = (t: number) => (t < SHRINK.at ? 0 : F0 + (1 - F0) * phase(t, FILL.at, FILL.dur, 'linear'))
 /** Tonight's rows stay hidden until the sheet is full. */
 export const TONIGHT_AT = FILL.at + FILL.dur + 100
 export { LIFT }
@@ -103,6 +106,11 @@ function Hairline({ t }: { t: number }) {
   return <rect x={s0.x - w / 2} y={s0.y - 2.5} width={w} height={5} rx={2.5} fill="#FFE2A8" opacity={Math.sin(Math.PI * u)} />
 }
 
+const daysAt = (to: string, k: number) => {
+  const c = countText(to, k)
+  return c.before + (c.num?.shown ?? '') + c.after
+}
+
 export function History({ t, say }: { t: number; say: (k: string) => string; sm: Summit }) {
   if (t < 8000) return null
   const k = fillAt(t)
@@ -111,10 +119,11 @@ export function History({ t, say }: { t: number; say: (k: string) => string; sm:
       <Unit t={t} say={say} />
       <Hairline t={t} />
       {k > 0 && (
-        <g opacity={phase(t, FILL.at - 200, 300, 'out')}>
+        <g opacity={phase(t, SHRINK.at + 300, 400, 'out')}>
           {/* only the nights tick as the sheet fills; the places stand; the reports land once, when it is full */}
           {/* the headline (M7 #6): large */}
-          <Count to={say('days')} k={k} x={390} y={234} size={62} anchor="middle" />
+          {/* the nights in proportion to the block: the count is the block's own share of the half year */}
+          <Label x={390} y={234} text={daysAt(say('days'), k)} size={62} weight={800} />
           <Count to={say('places')} k={1} x={800} y={234} size={62} anchor="middle" />
           {k >= 1 && <g opacity={phase(t, FILL.at + FILL.dur, 350, 'out')}><Count to={say('reports')} k={1} x={1240} y={234} size={62} anchor="middle" /></g>}
         </g>
