@@ -11,23 +11,26 @@ import { Bcc, type BccState } from './bcc'
 import { CARD, DEPTH, SPOT, aim, onFrame } from './staging'
 
 export const LEN = 8000
-export const FIGURE_AT = 6000
-export const KEYS = [1400, 3300, 4800]
+export const FIGURE_AT = 7200
+export const KEYS = [1300, 3100, 4800]
 
-/** The camera: framed on the food court, then Gate 2 with it, then the whole evening from the parking road. */
+/** The camera, right to left along the evening as its clock runs: the food court, Gate 2, in close on the woman under the
+ * dead lamp (the card leaves the top of the frame), then back to see the three cards over their three places. */
 export const SHOTS: Shot[] = [
-  aim(0, 1250, 560, DEPTH.food, 2.0),
-  aim(1500, 1250, 560, DEPTH.food, 2.0),
-  aim(2900, 1120, 600, DEPTH.gate, 1.5, 'inOut'),
-  aim(3100, 1120, 600, DEPTH.gate, 1.5),
-  { at: 4700, x: 800, y: 450, zoom: 1, ease: 'inOut' },
+  { at: 0, x: 1170, y: 640, zoom: 2.2 },
+  { at: 1300, x: 1170, y: 640, zoom: 2.2 },
+  { at: 2600, x: 840, y: 660, zoom: 2.2, ease: 'inOut' },
+  { at: 3000, x: 840, y: 660, zoom: 2.2 },
+  { at: 4300, x: SPOT.woman.x + 20, y: 690, zoom: 4, ease: 'inOut' },
+  { at: 5900, x: SPOT.woman.x + 20, y: 690, zoom: 4 },
+  { at: 7200, x: 790, y: 580, zoom: 1.3, ease: 'inOut' },
 ]
 
 /** Each card's moments: the dip off the phone, the rise and its length, and where it starts (the phone, in its layer). */
 const FLIGHT: Record<SummitReportId, { dip: number; rise: number; dur: number; from: [number, number] }> = {
-  garbage: { dip: 1240, rise: 1360, dur: 500, from: [SPOT.man.x - 26 + 24, SPOT.man.y - 78] },
-  traffic: { dip: 3000, rise: 3120, dur: 320, from: [SPOT.passenger.x + 10, SPOT.passenger.y - 120] },
-  dark: { dip: 5500, rise: 5620, dur: 380, from: [SPOT.woman.x + 100, SPOT.woman.y - 360] },
+  garbage: { dip: 1240, rise: 1360, dur: 500, from: [SPOT.manBack.x + 10, SPOT.manBack.y - 70] },
+  traffic: { dip: 3000, rise: 3120, dur: 320, from: [SPOT.auto.x - 30, SPOT.auto.y - 70] },
+  dark: { dip: 5500, rise: 5620, dur: 600, from: [SPOT.woman.x + 12, SPOT.woman.y - 72] },
 }
 /** When each card has landed. */
 export const LANDED: Record<SummitReportId, number> = {
@@ -84,9 +87,9 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
     roll: 0,
     life,
     view,
-    man: { pose: man, dx: track(t, [[380, 0], [800, -26, 'snap']]) },
-    passenger: { pose: passenger, dx: track(t, [[2300, 0], [2500, -4, 'in'], [3000, 24, 'snap']]) },
-    woman: { pose: striding(woman, stride, going), dx: track(t, [[2900, -600], [3800, -140, 'linear'], [4300, 0, 'out']]) },
+    man: { pose: man, dx: track(t, [[380, SPOT.man.x - 45 - SPOT.bins.x], [800, SPOT.manBack.x - SPOT.bins.x, 'snap']]) },
+    passenger: { pose: passenger, dx: track(t, [[2300, 0], [2500, -4, 'in'], [3000, 10, 'snap']]) },
+    woman: { pose: striding(woman, stride, going), dx: track(t, [[2900, SPOT.womanFrom.x - SPOT.woman.x], [3800, -70, 'linear'], [4300, 0, 'out']]) },
   }
 }
 
@@ -98,7 +101,7 @@ export function cardAt(id: SummitReportId, t: number): { x: number; y: number; s
   const dip = t < f.rise ? 6 * Math.sin(Math.PI * Math.min(1, (t - f.dip) / (f.rise - f.dip))) : 0
   const p = phase(t, f.rise, f.dur, 'snap')
   const [x0, y0] = f.from
-  const lift = Math.hypot(to.x - x0, to.y - y0) * 0.24
+  const lift = Math.hypot(to.x - x0, to.y - y0) * 0.3
   const cx = (x0 + to.x) / 2, cy = Math.min(y0, to.y) - lift
   const u = 1 - p
   const x = u * u * x0 + 2 * u * p * cx + p * p * to.x

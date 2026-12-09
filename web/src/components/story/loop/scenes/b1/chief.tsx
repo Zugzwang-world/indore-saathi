@@ -10,21 +10,22 @@ import { C, FONT_DISPLAY } from '../../engine/kit'
 import { AGENT_NAME, Agent, Chief, ReportCard } from '../../cast'
 import { Camera, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
-import { LEN as STEP1, evening } from './reports'
-import { CARD, onFrame } from './staging'
+import { LEN as STEP1, SHOTS as R1_SHOTS, evening } from './reports'
+import { CARD, SPOT, onFrame } from './staging'
 
 export const LEN = 7000
 export const FIGURE_AT = 4900
 export const KEYS = [1600, 3600]
 
-/** The rise: from step 1's wide frame up to the chief, a little wider. */
+/** The rise: from step 1's hold up into the night above BCC, wider, BCC a lit strip at the foot of the frame. */
+const HOLD = R1_SHOTS[R1_SHOTS.length - 1]
 export const SHOTS: Shot[] = [
-  { at: 0, x: 800, y: 450, zoom: 1 },
-  { at: 200, x: 800, y: 450, zoom: 1 },
-  { at: 1700, x: 800, y: -300, zoom: 0.86, ease: 'inOut' },
+  { at: 0, x: HOLD.x, y: HOLD.y, zoom: HOLD.zoom },
+  { at: 200, x: HOLD.x, y: HOLD.y, zoom: HOLD.zoom },
+  { at: 1700, x: 800, y: -170, zoom: 0.8, ease: 'inOut' },
 ]
 
-export const CHIEF = { x: 800, y: -340, s: 1 }
+export const CHIEF = { x: SPOT.chief.x, y: SPOT.chief.y, s: 1 }
 /** The eight round him on a ring seen in perspective: the four that light at the front, the four that wait behind. */
 export const AGENTS: { id: AgentId; x: number; y: number; s: number }[] = [
   { id: 'water', x: 300, y: -250, s: 0.8 },
@@ -88,7 +89,8 @@ function cardAt(id: SummitReportId, u: number, twin = false) {
     const dip = u < P.lift ? 6 * Math.sin(Math.PI * (u / Math.max(1, P.lift))) : 0
     const p = phase(u, P.lift, P.fan - P.lift, 'inOut')
     const q = quad(p, home, fan, 260)
-    return { x: q.x, y: q.y + dip, s: 1 + (FAN_S - 1) * p, r: fan.r * p, compact: false }
+    const s0 = 1 / R1_SHOTS[R1_SHOTS.length - 1].zoom
+    return { x: q.x, y: q.y + dip, s: s0 + (FAN_S - s0) * p, r: fan.r * p, compact: false }
   }
   if (u < P.hand) {
     const p = phase(u, P.toRead, P.read - P.toRead, 'snap')
