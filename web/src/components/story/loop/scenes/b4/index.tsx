@@ -5,7 +5,7 @@
 // what is still wrong, each new tree drinking from it (step 2); the grove gathers into one tree with its lantern, and
 // sixteen more grow beside it in three beds, each its true size, 1,927 trees in all (step 3).
 import type { ReactElement } from 'react'
-import { LABEL, Label, MODEL, NIGHT, SHADOW, mixLab } from '../../art'
+import { BEAD, LABEL, Label, MODEL, NIGHT, SHADOW, mixLab } from '../../art'
 import { AGENT_COLOR, AGENT_ICON, Icon, RowStrip } from '../../cast'
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { Camera, Lights, phase, sway } from '../../kit'
@@ -13,7 +13,7 @@ import { MachineSet, SHEET_BOX } from '../../sets'
 import { cellsOf } from '../b2/model'
 import { TONIGHT } from '../b3/history'
 import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, lanternAt, type Patch } from './grove'
-import { ASKED, ask1, beads1, grow1, LEAVING, light1, onMain, queue1, question1, S1, SHOTS1, stream1 } from './s1-one-tree'
+import { ASKED, ask1, bead1, beads1, grow1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1, YES_NO_AT } from './s1-one-tree'
 import { back2, count2, drop, label2, pool2, S2, SHOTS2, still2, treeAt, wrongLabel2 } from './s2-corrects'
 import { gather3, groupLabel3, lantern3, leave3, lgbm3, once3, patch3, S3, SHOTS3, total3 } from './s3-seventeen'
 import { FLOOR, INFLOW, ROOT, SHEET_EDGE } from './tree'
@@ -22,8 +22,6 @@ import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, Tre
 const SHOTS = [...SHOTS1, ...SHOTS2.slice(1), ...SHOTS3.slice(1)]
 const RX = ROOT?.x ?? 800
 const DOUBT = PATCHES.find((p) => p.kind === 'doubt') ?? PATCHES[PATCHES.length - 1]
-/** The history bay sits one bay to the left of the grove's: beat 3's world, moved. */
-const HX = -1600
 const IDS = ['garbage', 'traffic', 'dark'] as const
 
 /** The sheet as beat 3 leaves it: the texture of thousands of rows, seven history rows, tonight's three at its foot.
@@ -32,7 +30,7 @@ const IDS = ['garbage', 'traffic', 'dark'] as const
 function Sheet({ t, sm, uid }: { t: number; sm: SceneArgs['summit']; uid: string }) {
   const cx = HX + SHEET_BOX.x + SHEET_BOX.w / 2
   return (
-    <g>
+    <g opacity={1 - 0.55 * row1(t).focus}>
       <defs>
         <pattern id={`${uid}-rows`} width={14} height={7} patternUnits="userSpaceOnUse">
           <rect x={0} y={0} width={10} height={3} rx={1.5} fill="#B8A8D0" opacity={0.18} />
@@ -54,6 +52,39 @@ function Sheet({ t, sm, uid }: { t: number; sm: SceneArgs['summit']; uid: string
         const moved = cellsOf(sm, id).filter((c) => c.moved).map((c) => c.i)
         return <RowStrip key={id} x={HX + r.x} y={r.y} s={r.s} shown={18} changed={moved} />
       })}
+    </g>
+  )
+}
+
+/** A RowStrip's eighteen signal beads, about its centre (its five buckets: 6, 3, 3, 3, 3, 30 apart, 12 between). */
+const CELLS: number[] = (() => {
+  const out: number[] = []
+  let x = -318
+  for (const n of [6, 3, 3, 3, 3]) {
+    for (let i = 0; i < n; i++) out.push((x += i ? 30 : 0))
+    x += 42
+  }
+  return out
+})()
+
+/**
+ * One row, shown as a row once: lifted out of the sheet and drawn large over a soft shadow, its place and its eighteen
+ * signals; the signals gather into one bead, and that bead rides the stream's front to the tree and up its trunk.
+ */
+function CarriedRow({ t, uid }: { t: number; uid: string }) {
+  const { lift, gather } = row1(t)
+  const s = ROW.s + (ROW.big - ROW.s) * lift
+  const b = bead1(t)
+  return (
+    <g>
+      {gather < 1 && (
+        <g>
+          <rect x={ROW.x - 400 * s} y={ROW.y - 10 * s} width={800 * s} height={40 * s} rx={14 * s} fill={SHADOW} opacity={0.5 * lift * (1 - gather)} />
+          <RowStrip x={ROW.x} y={ROW.y} s={s} shown={gather > 0 ? 0 : 18} o={1 - gather} />
+          {gather > 0 && CELLS.map((c, i) => <circle key={i} cx={(ROW.x + c * s * (1 - gather)).toFixed(1)} cy={ROW.y} r={(9 * s).toFixed(1)} fill={`url(#${uid}-bead)`} />)}
+        </g>
+      )}
+      {gather >= 1 && b.k > 0 && <circle cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r={12} fill={`url(#${uid}-bead)`} opacity={b.k} />}
     </g>
   )
 }
@@ -223,11 +254,12 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             {t < S2.start + 600 && (
               <g opacity={1 - phase(t, 8000, 450, 'in')}>
                 <Questions ids={ASKED.map((a) => a.id)} q={(id) => question1(t, id)} />
-                <YesNo k={phase(t, 3150, 350, 'out')} say={say} />
+                <YesNo k={phase(t, YES_NO_AT, 350, 'out')} say={say} />
               </g>
             )}
           </g>
         )}
+        {t < 3100 && <CarriedRow t={t} uid={uid} />}
         {t >= S3.start && <Garden t={t} uid={uid} />}
         {/* Step 3's bed names, in the world beside their beds. */}
         {t >= S3.start && groups.map((g) => <Label key={g.kind} x={g.x} y={g.y} text={say(g.kind)} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />)}
@@ -239,6 +271,11 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
               <BlossomLights grow={grow} light={(id) => light(id) * (1 - 0.5 * dim)} />
             </g>
           )}
+          {t < 3100 && (() => {
+            // The row's bead: its light gathers as its signals do, and goes with it.
+            const g = row1(t).gather, bd = bead1(t)
+            return g > 0 && bd.k > 0 ? <circle cx={bd.x.toFixed(1)} cy={bd.y.toFixed(1)} r={18} fill={BEAD.pale[0]} opacity={0.9 * g * bd.k} /> : null
+          })()}
           {pool2(t) * (1 - lv) > 0 && <ellipse cx={POOL.x} cy={POOL.y} rx={POOL.rx * Math.sqrt(still)} ry={POOL.ry * Math.sqrt(still)} fill="none" stroke={MODEL.glow} strokeWidth={8} opacity={(0.7 + 0.3 * phase(t, 13050, 400, 'out')) * pool2(t) * (1 - lv)} />}
           {t >= S3.start && PATCHES.map((p) => {
             const lk = lantern3(t, p)
