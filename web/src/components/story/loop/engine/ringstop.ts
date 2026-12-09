@@ -39,6 +39,17 @@ function fallback(): StageGeom {
   return { thumb: { x: 18 + thumb / 2, y: band / 2, d: thumb }, large, railL: 0, view, boxW: W }
 }
 
+/**
+ * Where the story's rail ends, in the beat's safe-area units (x): left of it the rail covers the stage (the site's
+ * --s-rail, 148 px wide at 768 px and over), so a scene keeps its words right of it, while its art may run on under the
+ * rail to the window's edge (R53). From the stage as LoopPanel last laid it out (no rail: the scene box's left edge).
+ * Add your own margin.
+ */
+export function railEdgeOnStage(): number {
+  const g = geom ?? fallback()
+  return g.view.x + (g.railL * g.view.w) / g.boxW
+}
+
 export type StopName = 'Report' | 'Signals' | 'History' | 'Models' | 'Forecast'
 const STOP_IX: Record<string, number> = { report: 0, signals: 1, history: 2, models: 3, forecast: 4 }
 

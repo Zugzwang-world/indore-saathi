@@ -52,6 +52,13 @@ for (const spec of (q.get('ring') ?? '').split('|').filter(Boolean)) {
   const st = BEATS[n - 1]?.steps?.[k - 1]
   try { if (st && json) st.ring = { large: false, ...st.ring, ...JSON.parse(json) } } catch { console.warn(`dev: ring=${spec} is not JSON`) }
 }
+// &rail[=N]: the story's rail as the site has it (--s-rail, 148 px): the stage stands N px from the window's left edge and
+// a rail covers that strip, so the scene reaches back under it as on the site.
+if (q.has('rail')) {
+  const n = Number(q.get('rail')) || 148
+  document.documentElement.classList.add('dv-railed')
+  document.documentElement.style.setProperty('--dv-rail', `${n}px`)
+}
 if (q.has('nowords')) document.documentElement.classList.add('dv-nowords')
 if (q.has('noskin')) { const v = q.get('noskin'); document.documentElement.classList.add(v === 'grain' ? 'dv-nograin' : v === 'edge' ? 'dv-noedge' : 'dv-noskin') }
 

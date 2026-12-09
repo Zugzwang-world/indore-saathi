@@ -23,7 +23,7 @@
 //   node scripts/loop/capture.mjs words [--sizes 1280x720,1440x900,1920x1080] [--steps all|1.1,...] [--arrival] [--closing]
 //                                                                          gate M3: every visible word's drawn size on each
 //                                                                          screen's end frame; words.json; exit 1 if any < 18 px
-//   node scripts/loop/capture.mjs overlap [--steps 1.1,... | --arrival | --closing] [--sizes 1280x720,1920x1080] [--every 250] [--gap 4|auto]
+//   node scripts/loop/capture.mjs overlap [--steps 1.1,... | --arrival | --closing] [--sizes 1280x720,1920x1080] [--every 250] [--gap 4|auto] [--rail 148]
 //                                                                          craft: every --every ms and the end frame, text
 //                                                                          too close (<4 px), off the frame, over a band;
 //                                                                          overlap.json; exit 1 if any at an end frame
@@ -859,7 +859,9 @@ const COLLECT = () => {
   if (!root) return null
   const rr = root.getBoundingClientRect()
   const box = (r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })
-  const frame = { l: Math.max(0, rr.left), t: Math.max(0, rr.top), r: Math.min(vw, rr.right), b: Math.min(vh, rr.bottom) }
+  // The frame runs to the window's left edge: the strip left of the stage is the rail's (a band, below), not off the frame.
+  const frame = { l: 0, t: Math.max(0, rr.top), r: Math.min(vw, rr.right), b: Math.min(vh, rr.bottom) }
+  const rail = rr.left > 0.5 ? { l: 0, t: 0, r: rr.left, b: vh } : null
   const bandEl = root.querySelector('.lp-band'), footEl = root.querySelector('.lp-foot')
   const SKIP = 'defs, clipPath, mask, symbol, marker, pattern, title, desc, style, script, noscript, .dv-bar, .dv-note, figcaption, .sr-only, .lp-ring.small'
   const ids = (window.__ovIds ??= new WeakMap())
@@ -926,7 +928,7 @@ const COLLECT = () => {
     }
     pieces.set(host, { text: svg ? (host.textContent ?? '').replace(/\s+/g, ' ').trim() : text, px: Math.round(px * 10) / 10, op: Math.round(op * 100) / 100, svg, own, pid: idOf(host.parentElement), box: box(r), clip })
   }
-  return { frame, band: bandEl ? box(bandEl.getBoundingClientRect()) : null, foot: footEl ? box(footEl.getBoundingClientRect()) : null, items: [...pieces.values()] }
+  return { frame, rail, band: bandEl ? box(bandEl.getBoundingClientRect()) : null, foot: footEl ? box(footEl.getBoundingClientRect()) : null, items: [...pieces.values()] }
 }
 
 /** Words a scene set one to an SVG <text> (single words, one size, one parent, on one line, a space or so apart) put
@@ -966,8 +968,8 @@ const gapOf = (a, b) => {
 const hits = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5
 
 /** One sample's findings: (a) two pieces overlapping or under 4 px apart (not ENGINE's own band, head or label words,
- *  not a paragraph's own lines, not a halo's twin); (b) a piece partly outside the stage's frame; (c) a scene's piece
- *  over the title band or the bottom band. */
+ *  not a paragraph's own lines, not a halo's twin); (b) a piece partly outside the window or clipped; (c) a scene's piece
+ *  over the title band, the bottom band or the story's rail. */
 /** The "too close" gap for two pieces: --gap N (default 4) px; --gap auto: 4 px, or for labels at 18 px or larger half
  *  the smaller font's size (the critics read 18 px labels 4 to 9 px apart as touching). */
 const GAP = String(opt('gap', 4))
@@ -1010,6 +1012,7 @@ function findings(snap) {
     if (over > 0.5) out.push({ kind: 'b', a: x.text.slice(0, 40), px: [x.px], out: r1(over) })
     if (snap.band && hits(x.box, snap.band)) out.push({ kind: 'c', a: x.text.slice(0, 40), b: 'the title band', px: [x.px], into: r1(x.box.b - snap.band.b < 0 ? x.box.b - snap.band.t : snap.band.b - x.box.t) })
     if (snap.foot && hits(x.box, snap.foot)) out.push({ kind: 'c', a: x.text.slice(0, 40), b: 'the honest label', px: [x.px], into: r1(x.box.b - snap.foot.t) })
+    if (snap.rail && hits(x.box, snap.rail)) out.push({ kind: 'c', a: x.text.slice(0, 40), b: 'the rail', px: [x.px], into: r1(snap.rail.r - x.box.l) })
   }
   return out
 }
@@ -1019,7 +1022,8 @@ function findings(snap) {
  * [--sizes 1280x720,1920x1080] [--every 250]`. Each screen sampled every --every ms from its start to its end, then its
  * end frame (built: life on, CSS animations done). At each sample, every visible piece of text (opacity 0.35 or more
  * through its ancestors, with area) is checked for (a) two pieces overlapping or under 4 px apart, (b) a piece partly
- * outside the stage's frame or cut by something that clips it (its <svg>'s viewport, an overflow, an SVG clip-path's box), (c) a scene's piece over the title band or the bottom band (the honest label). ENGINE's own
+ * outside the window or cut by something that clips it (its <svg>'s viewport, an overflow, an SVG clip-path's box), (c) a scene's piece over the title band, the bottom band (the honest label) or the story's rail (the dev page stands
+ * the stage --rail px from the left under one, 148 by default, as the site does; --rail 0 for none). ENGINE's own
  * band, head and label words are left out of (a), and so are words of one set text (an SVG parent's <text>s at one size
  * with a single word among them) and a paragraph's own lines; (a) measures each piece's ink band (0.8 of its font size
  * about the middle of its box), not its em box. Text a scene draws in a canvas (a map's labels) is not seen. Prints each
@@ -1039,7 +1043,9 @@ async function overlap() {
   let atEnd = 0
   const KIND = { a: 'too close', b: 'cut off', c: 'over a band' }
   for (const [w, h] of sizes) {
-    const { ctx, page, errors } = await open(w, h, 'chapter&capture', false)
+    // The site's rail (--s-rail, 148 px) over the window's left strip, unless --rail 0.
+    const railPx = Number(opt('rail', 148))
+    const { ctx, page, errors } = await open(w, h, `chapter&capture${railPx > 0 && w >= 768 ? `&rail=${railPx}` : ''}`, false)
     const screens = []
     const sample = async (name, ms, end) => {
       const snap = await page.evaluate(COLLECT)
