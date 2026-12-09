@@ -55,6 +55,12 @@
   background: linear-gradient(to top, color-mix(in srgb, var(--bg) 82%, transparent), transparent); }
 
 @keyframes lp-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lp-out { from { opacity: 1; } to { opacity: 0; } }
+/* A step change crosses only the line: the old one out, the new one in, in the same place (BandLine). */
+.lp-lines { display: grid; grid-template-columns: minmax(0, 1fr); }
+.lp-lines > .lp-line { grid-area: 1 / 1; }
+.lp-line-in { animation: lp-in 360ms ease both; }
+.lp-line-out { animation: lp-out 360ms ease both; pointer-events: none; }
 
 /* The phone: the head, the label, the six beats' last frames, the closing page. */
 .lp-narrow { display: grid; gap: 22px; height: auto; }
@@ -68,6 +74,7 @@
 .lp-narrow-future { position: relative; min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-band-words, .lp-head, .lp-arrivalbox, .lp-futurebox { animation: none; }
+  .lp-band-words, .lp-head, .lp-arrivalbox, .lp-futurebox, .lp-line-in { animation: none; }
+  .lp-line-out { display: none; }
   .lp-marks li { transition: none; }
 }
