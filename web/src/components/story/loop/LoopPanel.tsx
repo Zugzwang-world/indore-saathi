@@ -16,6 +16,7 @@ import Arrival from './Arrival'
 import { useReduced } from './engine/clock'
 import { BeatDrawing, stageView, toPx, useBox } from './engine/drawing'
 import { EdgeBox, GrainBox, edgeOf } from './engine/skin'
+import { setArrivalGeom } from './engine/arrival'
 import {
   CLOSING, beatOf, handoffOf, holdLife, ringStop, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK,
@@ -224,6 +225,9 @@ export default function LoopPanel(p: { head?: LoopHead }) {
   // The large box: the arrival's ring for the arrival and beat 1's first step (it shrinks from there), the closing page's
   // ring there, and the stage's own place (RING_STAGE) inside a beat.
   const large = at === 0 || (at === 1 && step === 0) ? arrBox ?? arrFallback : at >= CLOSING ? futBox ?? stageRing : stageRing
+  // Where the large ring's box stands on beat 1's first frame, in the scene box's px, with beat 1's view: the arrival's
+  // three report lights map from it into beat 1's units (engine/arrival.ts, arrivalLightsOnStage).
+  if (at === 0 || (at === 1 && step === 0)) setArrivalGeom({ x: large.x + railL, y: large.y, d: large.d, view: sv.view, boxW: sceneW })
 
   return (
     <div ref={setRoot} className={`lp-root lp-stage lp-${mode}`} data-at={at} data-step={step} data-state={state}
