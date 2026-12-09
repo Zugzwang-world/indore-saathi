@@ -8,7 +8,7 @@
 // places.json's lat and lon); only BCC and the five pools are named, by the loop's own place names. The streets and the
 // river are schematic and unnamed (the lead's truth call, 01:52): no file the loop reads holds Indore's streets.
 import type { SceneArgs } from '../../engine/types'
-import { GroundPool, LAMP, Label, MODEL, MOON, NightWindow, STAGE, mixLab, nightStage } from '../../art'
+import { CHIEF, GroundPool, LAMP, Label, MODEL, MOON, Marble, Rail, STAGE, mixLab, nightStage, type MarbleKind } from '../../art'
 import { Chief, chiefHandAt } from '../../cast'
 import { Camera, Glow, lensAt, phase, pose, sway, type Lens, type Shot } from '../../kit'
 import { CITY_ANCHORS, cityPoint } from '../../sets'
@@ -126,38 +126,50 @@ function Lines({ z, o }: { z: number; o: number }) {
  * Ten evenings as ten nights in a wall (ART's things: never a grid of squares): a strip of wall with ten windows in a row,
  * `lit` of them lit (fractional: the next one warming), in the models' violet-white. x, y: the row's centre.
  */
-function Nights({ x, y, s, lit, o = 1, flash = -1, life = 0 }: { x: number; y: number; s: number; lit: number; o?: number; flash?: number; life?: number }) {
+function Nights({ x, y, s, count, t, drops, darkAt, o = 1 }: { x: number; y: number; s: number; count: number; t: number; drops: number[]; darkAt: number; o?: number }) {
   if (o <= 0) return null
-  const W = 52, w = 40, h = 54
-  const x0 = -(10 * W) / 2 + (W - w) / 2
+  const pitch = 30, r = 11, W = 10 * pitch + r * 1.2
+  const FALL = 170, SET = 330
+  const beads: (MarbleKind | null)[] = Array.from({ length: 10 }, (_, i) => (i < count ? (t - drops[i] >= SET ? 'amber' : null) : t >= darkAt ? 'dark' : null))
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o}>
-      <rect x={x0 - 14} y={-h / 2 - 16} width={10 * W + 16} height={h + 40} rx={4} fill={STAGE.city.far} />
-      <rect x={x0 - 14} y={-h / 2 - 16} width={10 * W + 16} height={5} fill={mixLab(STAGE.city.road, MOON, 0.2)} />
-      {/* S1 list 6: ten small evenings (a night sky, the moon, the city's line), a report pin dropping into each that had one */}
-      {Array.from({ length: 10 }, (_, i) => {
-        const k = Math.max(0, Math.min(1, lit - i))
-        const cx = x0 + i * W + w / 2
-        const drop = k > 0 ? Math.min(1, k * 1.25) : 0
-        const py = -h / 2 - 30 + (h / 2 + 30 + 6) * drop * drop
+      <Rail x={-W / 2} y={0} beads={beads} pitch={pitch} r={r} />
+      {/* the one dropping now: it falls into its socket, squashes, bounces once and settles */}
+      {drops.slice(0, count).map((d, i) => {
+        const lt = t - d
+        if (lt < 0 || lt >= SET) return null
+        const cx = -W / 2 + r * 0.6 + pitch * (i + 0.5)
+        const fall = phase(lt, 0, FALL, 'in')
+        const sq = lt > FALL ? Math.sin(Math.PI * Math.min(1, (lt - FALL) / 70)) : 0
+        const hop = lt > FALL + 50 ? 7 * Math.sin(Math.PI * Math.min(1, (lt - FALL - 50) / (SET - FALL - 50))) : 0
         return (
-          <g key={i}>
-            {/* the evening that has just had its pin swells once */}
-            {i === flash && <Glow x={cx} y={0} r={56} color={LAMP.warm} k={0.8 * (1 - k * 0.6)} />}
-            <rect x={cx - w / 2} y={-h / 2} width={w} height={h} rx={5} fill="#1C2645" />
-            <circle cx={cx + w * 0.22} cy={-h * 0.24} r={7} fill={MOON} opacity={0.85} />
-            <path d={`M${cx - w / 2} ${h * 0.2} L${cx - w * 0.3} ${h * 0.2} L${cx - w * 0.3} ${h * 0.06} L${cx - w * 0.08} ${h * 0.06} L${cx - w * 0.08} ${h * 0.14} L${cx + w * 0.16} ${h * 0.14} L${cx + w * 0.16} ${h * 0.02} L${cx + w * 0.34} ${h * 0.02} L${cx + w * 0.34} ${h * 0.2} L${cx + w / 2} ${h * 0.2} L${cx + w / 2} ${h / 2} L${cx - w / 2} ${h / 2} Z`} fill={STAGE.city.block} />
-            {k > 0 && (
-              <g transform={`translate(${cx} ${py.toFixed(1)})`} opacity={Math.min(1, k * 3)}>
-                <Glow x={0} y={-8} r={22} color={LAMP.amber} k={0.6 * drop} />
-                <path d="M0 6 C-3 0 -9 -6 -9 -12 A9 9 0 0 1 9 -12 C9 -6 3 0 0 6 Z" fill={LAMP.amber} stroke="#2A1A10" strokeWidth={1.2} />
-                <circle cx={0} cy={-12} r={3.4} fill={LAMP.core} />
-              </g>
-            )}
-            <NightWindow x={-9999} y={0} w={0} h={0} k={0 * sway(80 + i, life, 0.4)} warm={LAMP.core} />
+          <g key={i} transform={`translate(${cx} ${(-46 * (1 - fall) - hop).toFixed(1)}) scale(${1 + 0.16 * sq} ${1 - 0.2 * sq})`}>
+            <Marble x={0} y={0} r={r} kind="amber" />
           </g>
         )
       })}
+    </g>
+  )
+}
+
+/** Each place's own outline on the map (list 9: the four others looked alike), the way BCC has its hall; frame units. */
+function Landmark({ id, x, y, s }: { id: string; x: number; y: number; s: number }) {
+  const ink = mixLab(STAGE.city.road, MOON, 0.55)
+  const D: Record<string, string> = {
+    // Rajwada: the tiered palace gate, its arched door
+    'rajwada-stalls': 'M-34 0 V-52 H-25 V-62 H-14 V-72 H14 V-62 H25 V-52 H34 V0 Z M-9 0 V-18 A9 9 0 0 1 9 -18 V0 M-24 -38 H24 M-24 -24 H-14 M14 -24 H24',
+    // Rajendra Nagar: two houses with pitched roofs
+    'rajendra-nagar': 'M-38 0 V-28 L-22 -44 L-6 -28 V0 Z M2 0 V-34 L19 -52 L36 -34 V0 Z M-26 -18 H-18 V-10 H-26 Z M14 -24 H24 V-14 H14 Z',
+    // Sarafa: the night market's stalls under a scalloped awning
+    'sarafa': 'M-34 0 V-28 M34 0 V-28 M0 0 V-28 M-40 -28 L-32 -46 H32 L40 -28 Q35 -20 30 -28 Q25 -20 20 -28 Q15 -20 10 -28 Q5 -20 0 -28 Q-5 -20 -10 -28 Q-15 -20 -20 -28 Q-25 -20 -30 -28 Q-35 -20 -40 -28 Z M-28 -10 H28',
+    // Bengali Square: the roundabout and its clock tower
+    'bengali-square': 'M-38 -2 A38 9 0 1 0 38 -2 A38 9 0 1 0 -38 -2 Z M-7 -6 V-50 H7 V-6 M-11 -50 L0 -63 L11 -50 Z M-4 -38 A4 4 0 1 0 4 -38 A4 4 0 1 0 -4 -38 Z',
+  }
+  const d = D[id]
+  if (!d) return null
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d={d} fill={STAGE.city.block} fillOpacity={0.85} stroke={ink} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
     </g>
   )
 }
@@ -221,22 +233,18 @@ export function Forecast({ a, t, fade = 0, zoom }: { a: SceneArgs; t: number; fa
 }
 
 /** BCC's own ten evenings, on the frame under BCC: each window 30 units wide or more; one lit at a time in the hold. */
+const BCC_DROPS = [0, 90, 170, 240, 320, 430, 570, 750, 990]
 export function BccNights({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   const bcc = a.summit.tonight.with.find((w) => w.place_id === 'bcc')
   if (!bcc) return null
   const B = fr(lens, place('bcc').x, place('bcc').y)
   const g = lens.zoom / MAP.zoom
-  const n = bcc.in10 * phase(t, TICK_AT, FILL, 'inOut')
-  const lit = Math.floor(n) + Math.min(1, (n % 1) * 2.5)
-  const pop = phase(t, TICK_AT + FILL - 250, 450, 'out')
-  const flash = t < TICK_AT ? -1 : n >= bcc.in10 - 0.02 ? (pop < 1 ? bcc.in10 - 1 : -1) : Math.floor(n)
-  const sNine = 1 + 0.08 * Math.sin(Math.PI * pop)
-  return <Nights x={B.x} y={B.y + 112 * g} s={1.2 * g * (flash === bcc.in10 - 1 ? sNine : 1)} lit={t < TICK_AT ? 0 : lit} flash={flash} o={phase(t, ROW_IN, 350, 'out')} life={a.life} />
+  return <Nights x={B.x} y={B.y + 112 * g} s={1.9 * g} count={bcc.in10} t={t - TICK_AT} drops={BCC_DROPS} darkAt={BCC_DROPS[8] + 330 + 420} o={phase(t, ROW_IN, 350, 'out')} />
 }
 
 /** The chief on the map (frame units): he raises his lantern hand and the forecast's light goes out from it to the places. */
 // list 7: further into the corner, clear of Bengali Square (step 2 finds him here)
-const CHIEF_ON = { x: 1515, y: 860, s: 0.98 }
+const CHIEF_ON = { x: 1515, y: 860, s: 0.6 }
 const chiefPose = (t: number, life: number) => pose(t, [
   [0, { armF: 14, look: -0.3, glow: 0.65 }],
   [550, { armF: 165, look: -0.6, glow: 0.95 }, 'out'],
@@ -245,6 +253,7 @@ const chiefPose = (t: number, life: number) => pose(t, [
   [5600, { armF: 30, look: -0.4, glow: 0.75 }],
   [6300, { armF: 30, armB: 120, look: -0.8, glow: 0.95 }, 'inOut'],
 ])
+const STAFF_AT = 5600
 const CHIEF_SEND = chiefHandAt(CHIEF_ON, { armF: 30, armB: 120, look: -0.8 }, -1)
 const CHIEF_HAND = chiefHandAt(CHIEF_ON, { armF: 165, look: -0.6 })
 
@@ -332,10 +341,11 @@ export function TonightsForecast(a: SceneArgs) {
         const dy = west ? -96 : east ? 70 : low ? -150 : -70
         const lx = f.x + (west ? -64 : 70), an = west ? 'end' : 'start'
         const o = phase(t, LAND(i) + 300, 400, 'out')
-        const SW = 250, sx = west ? lx - SW / 2 : lx + SW / 2
+        const SW = 344, sx = west ? lx - SW / 2 : lx + SW / 2
         return (
           <g key={w.place_id}>
-            <Nights x={sx} y={f.y + dy + 96} s={SW / 536} lit={w.in10 * phase(t, LAND(i) + 500, 900, 'inOut')} o={o} life={a.life} />
+            <Nights x={sx} y={f.y + dy + 92} s={SW / 313.2} count={w.in10} t={t - LAND(i) - 500} drops={Array.from({ length: 10 }, (_, k) => k * 80)} darkAt={w.in10 * 80 + 400} o={o} />
+            <Landmark id={w.place_id} x={f.x} y={f.y - 8} s={1.25 * lens.zoom / MAP.zoom} />
             <Label x={lx} y={f.y + dy} text={a.say(`next${i}_place`)} size={36} anchor={an} to={[f.x, f.y]} o={o} />
             <Label x={lx} y={f.y + dy + 48} text={a.say(`next${i}_in10`)} size={34} anchor={an} o={o} />
           </g>
@@ -345,9 +355,25 @@ export function TonightsForecast(a: SceneArgs) {
       {/* the chief at the near right, looking over the forecast (step 2 starts with him there) */}
       {/* S1 list 6: in frame from the start; he raises his lantern and the pools go out from it, then lowers it */}
       <g opacity={phase(t, 150, 300, 'out')}>
-        <Chief x={CHIEF_ON.x} y={CHIEF_ON.y} s={CHIEF_ON.s} pose={chiefPose(t, a.life)} />
+        <Chief x={CHIEF_ON.x} y={CHIEF_ON.y} s={CHIEF_ON.s} pose={chiefPose(t, a.life)} staff={t < STAFF_AT} />
+        {t >= STAFF_AT && (() => {
+          // his staff taken up from its place at his back and held out at BCC, its lantern at the tip
+          const k = phase(t, STAFF_AT, 500, 'inOut')
+          const dx = B.x - CHIEF_SEND.x, dy = B.y - CHIEF_SEND.y, L = Math.hypot(dx, dy) || 1
+          const ang = Math.atan2(dy, dx) * k + -Math.PI / 2 * (1 - k)
+          const ux = Math.cos(ang), uy = Math.sin(ang), S = CHIEF_ON.s
+          const P0 = { x: CHIEF_SEND.x - ux * 90 * S, y: CHIEF_SEND.y - uy * 90 * S }, P1 = { x: CHIEF_SEND.x + ux * 200 * S, y: CHIEF_SEND.y + uy * 200 * S }
+          void L
+          return (
+            <g>
+              <path d={`M${P0.x} ${P0.y} L${P1.x} ${P1.y}`} stroke="#6E4A2E" strokeWidth={7 * S} strokeLinecap="round" />
+              <Glow x={P1.x} y={P1.y} r={60 * S} color={CHIEF} k={0.7} />
+              <rect x={P1.x - 11 * S} y={P1.y - 4 * S} width={22 * S} height={28 * S} rx={3 * S} fill={mixLab(CHIEF, '#FFFFFF', 0.4)} stroke="#20202A" strokeWidth={2.5 * S} />
+            </g>
+          )
+        })()}
         <Glow x={CHIEF_HAND.x} y={CHIEF_HAND.y} r={90} color={LAMP.warm} k={0.7 * phase(t, 550, 300, 'out') * (1 - phase(t, 2700, 500, 'inOut'))} />
-        <Glow x={CHIEF_SEND.x} y={CHIEF_SEND.y} r={80} color={LAMP.warm} k={0.6 * phase(t, 5900, 500, 'inOut')} />
+
       </g>
       <BccNights a={a} t={t} lens={lens} />
       <Dive a={a} t={t} lens={lens} />

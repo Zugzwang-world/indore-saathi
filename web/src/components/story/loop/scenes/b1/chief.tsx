@@ -9,7 +9,7 @@ import type { AgentId } from '../../../../../../shared/types'
 import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
 import { C } from '../../engine/kit'
-import { Label, REPORT_LIGHT } from '../../art'
+import { LAMP, Label, PAPER, REPORT_LIGHT, TIME } from '../../art'
 import { AGENT_COLOR, Agent, Chief, ReportCard, agentAct, agentHold, chiefThrow } from '../../cast'
 import { Camera, Glow, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
@@ -85,6 +85,15 @@ const PLAN: Record<SummitReportId, { lift: number; fan: number; toRead: number; 
 /** List 5: the dark road's card is thrown whole towards the two, and splits mid-air (at SPLIT of its flight), each half
  * going on to its own agent. */
 const SPLIT = 0.02
+/** The city's far line behind the forecourt (world units): low roofs, a dome and a tower, standing on its horizon. */
+const FAR_LINE = (() => {
+  const H = -344
+  const tops = [[-1400, 40], [-1150, 70], [-950, 52], [-700, 90], [-480, 60], [-260, 110], [-60, 64], [160, 84], [380, 58], [560, 120], [760, 70], [980, 96], [1180, 62], [1420, 104], [1640, 66], [1880, 88], [2120, 56], [2400, 76], [2700, 50], [3000, 0]]
+  let d = `M-1600 ${H} V${H - 40}`
+  for (const [x, h] of tops) d += ` H${x - 40} V${H - h}`
+  d += ` V${H} Z M520 ${H - 120} A44 44 0 0 1 608 ${H - 120} Z M1440 ${H - 104} V${H - 168} H1458 V${H - 104} Z`
+  return d
+})()
 const TEAR = PLAN.dark.hand + SPLIT * (PLAN.dark.land - PLAN.dark.hand)
 /** The tear's ragged line through the card's middle (card units), and the two halves it leaves. */
 const RAG = 'L6 -300 L-7 -70 L8 -36 L-6 -2 L9 30 L-5 64 L4 300'
@@ -212,10 +221,12 @@ export function OneChief(a: SceneArgs) {
   let thrown = chief
   for (const id of ORDER) {
     const P = PLAN[id]
-    if (u < P.hand - 300 || u > P.hand + 650) continue
+    // M7: after the last throw his hand stays out toward the last he sent to
+    const last = id === ORDER[ORDER.length - 1]
+    if (u < P.hand - 300 || (!last && u > P.hand + 650)) continue
     const A = handOf(P.to[0]), B = handOf(P.to[P.to.length - 1])
     const tg = { x: (A.x + B.x) / 2, y: Math.min(A.y, B.y) }
-    thrown = { ...chief, ...chiefThrow(u, P.hand - 300, CHIEF, tg).pose, ...(u < P.hand ? { look: tg.x < CHIEF.x ? -0.8 : 0.8 } : {}) }
+    thrown = { ...chief, ...chiefThrow(last ? Math.min(u, P.hand + 330) : u, P.hand - 300, CHIEF, tg).pose, ...(u < P.hand ? { look: tg.x < CHIEF.x ? -0.8 : 0.8 } : {}) }
   }
   const named = phase(u, 1500, 400, 'out')
   const rise = phase(u, 450, 750, 'inOut')
@@ -228,10 +239,20 @@ export function OneChief(a: SceneArgs) {
         <linearGradient id="s1-night-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0D111C" stopOpacity={0} />
           <stop offset="0.55" stopColor="#0D111C" stopOpacity={0.3} />
-          <stop offset="1" stopColor="#0D111C" stopOpacity={0.4} />
+          <stop offset="1" stopColor="#0D111C" stopOpacity={0.8} />
         </linearGradient>
         <rect x={-3000} y={-1400} width={7000} height={1800} fill="url(#s1-night-sky)" opacity={phase(u, 300, 700, 'inOut')} />
-        <ellipse cx={CHIEF.x} cy={-60} rx={720} ry={130} fill={C.kind.place} opacity={0.07 * named} />
+        {/* ART's chapter pass: the forecourt under their feet, the city's far line behind them, the same night */}
+        <g opacity={phase(u, 300, 700, 'inOut')}>
+          <path d={FAR_LINE} fill={TIME.night.far} />
+          <linearGradient id="s1-forecourt-edge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={TIME.night.ground} stopOpacity={1} />
+            <stop offset="1" stopColor={TIME.night.ground} stopOpacity={0.6} />
+          </linearGradient>
+          <rect x={-3000} y={-344} width={7000} height={540} fill={TIME.night.ground} />
+          <rect x={-3000} y={196} width={7000} height={700} fill="url(#s1-forecourt-edge)" />
+        </g>
+        <ellipse cx={CHIEF.x} cy={-60} rx={720} ry={130} fill={LAMP.pool} opacity={0.15 * named} />
         {AGENTS.filter((g) => !g.front).map((g, i) => {
           const m = phase(u, POSTER_AT, 800, 'inOut'), B = BACK[g.id] ?? g
           const x = g.x + (B.x - g.x) * m, y = g.y + (B.y - g.y) * m, sc = g.s + (BACK_S - g.s) * m
@@ -270,6 +291,26 @@ export function OneChief(a: SceneArgs) {
               )}
             </g>
           )
+        })}
+        {/* M7: each card's flight from his hand leaves a soft trail in its report's colour that stays, faint, on the hold,
+            the route drawn by the throw itself; the dark road's two halves split from one point */}
+        {ORDER.flatMap((id) => {
+          const P = PLAN[id]
+          if (u < P.hand) return []
+          return (id === 'dark' ? [false, true] : [false]).map((twin) => {
+            const end = Math.min(u, P.land)
+            const pts: string[] = []
+            for (let i = 0; i <= 28; i++) { const c = cardAt(id, P.hand + ((end - P.hand) * i) / 28, twin); pts.push(`${c.x.toFixed(1)} ${c.y.toFixed(1)}`) }
+            if (u >= P.land) { const g = at(P.to[twin ? P.to.length - 1 : 0]); pts.push(`${(g.x + 30 * g.s).toFixed(1)} ${(g.y - 46 * g.s).toFixed(1)}`) }
+            const k = u < P.land ? 0.65 : 0.65 - 0.37 * phase(u, P.land, 800, 'inOut')
+            const d = `M${pts.join(' L')}`
+            return (
+              <g key={id + (twin ? '2' : '')} fill="none" strokeLinecap="round" strokeLinejoin="round">
+                <path d={d} stroke={REPORT_LIGHT[id]} strokeWidth={22} opacity={0.22 * k} />
+                <path d={d} stroke={REPORT_LIGHT[id]} strokeWidth={6} opacity={k} />
+              </g>
+            )
+          })
         })}
         {u >= TEAR && u < TEAR + 500 && (() => {
           const c = cardAt('dark', TEAR)
@@ -333,17 +374,12 @@ function Flow({ a, u }: { a: SceneArgs; u: number }) {
         return (
           <g key={ag} transform={`translate(${H.x.toFixed(1)} ${(H.y - up).toFixed(1)})`}>
             {up > 0 && <path d={`M0 34 V${34 + up}`} stroke="#9C8668" strokeWidth={4} />}
-            <rect x={-w / 2} y={-28} width={w} height={56} rx={11} fill="#F4E6CC" stroke={REPORT_LIGHT[id]} strokeWidth={5} />
+            <rect x={-w / 2} y={-28} width={w} height={56} rx={3} fill={PAPER.base} />
+            <rect x={-w / 2} y={-28} width={8} height={56} fill={REPORT_LIGHT[id]} />
             <text x={0} y={10} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={28} fill="#2A1A10">{WORD[id]}</text>
           </g>
         )
       })}
-      <linearGradient id="s1-street-veil" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#0D111C" stopOpacity={0} />
-        <stop offset="0.55" stopColor="#0D111C" stopOpacity={0.75} />
-        <stop offset="1" stopColor="#0D111C" stopOpacity={0.97} />
-      </linearGradient>
-      <rect x={-400} y={740} width={2400} height={400} fill="url(#s1-street-veil)" />
       {line && <Label x={800} y={864} text={line} size={40} anchor="middle" o={phase(u, POSTER_AT + 900, 500, 'out')} />}
     </g>
   )

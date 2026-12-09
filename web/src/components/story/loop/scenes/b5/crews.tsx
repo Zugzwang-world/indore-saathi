@@ -91,7 +91,7 @@ const CREW: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = 
 /** A crew's word or two beside it once it has landed (the product's own words show large first). */
 const SHORT: Partial<Record<AgentId, string>> = { event_ops: 'Volunteers', sanitation: 'Sweep', traffic: 'Marshals', women_safety: 'Patrol' }
 /** The chief on the map: at the near right, his mint lantern-head the light that places the crews (frame units). */
-const CHIEF_AT = { x: 1515, y: 860, s: 0.98 }
+const CHIEF_AT = { x: 1515, y: 860, s: 0.6 }
 /** Where each crew stands at its place (frame offsets, so BCC's two crews stand apart) and which side its tag sits. */
 const STAND: Record<string, { dx: number; dy: number; side: 1 | -1 }> = {
   bcc: { dx: -34, dy: -2, side: -1 }, 'bcc-parking-road': { dx: 30, dy: 16, side: 1 },
@@ -174,16 +174,18 @@ export function CrewsFirst(a: SceneArgs) {
             const pl = CITY_ANCHORS[d.place_id] ?? CITY_ANCHORS.bcc
             const sd = STAND[d.place_id] ?? { dx: 0, dy: 0, side: 1 as const }
             const at = onFrame(lens, 0.5, pl.x, pl.y)
+            const lead = d.place_id === 'bcc-parking-road'
+            const s0 = d.place_id === 'bcc' || lead ? 1.25 : 1.05
+            // list 7: no giant token on the roof: the patrol keeps its size and steps out as the camera goes into BCC's glow
+            const s = s0 * Math.min(grow, 1.5)
             const end = { x: at.x + sd.dx * grow, y: at.y + sd.dy * grow }
+            // list 9: every figure stands below the header rule (its head under 135 units), never across it
+            if (!lead) end.y = Math.max(end.y, 135 + 155 * s)
             const q = phase(u, T, FLY, 'out')
             const foot = { x: CHIEF_AT.x - 70 * CHIEF_AT.s, y: CHIEF_AT.y - 6 }
             const x = foot.x + (end.x - foot.x) * q
             const y = foot.y + (end.y - foot.y) * q + 18 * Math.sin(Math.PI * q)
             void bump; void hand
-            const lead = d.place_id === 'bcc-parking-road'
-            const s0 = d.place_id === 'bcc' || lead ? 1.25 : 1.05
-            // list 7: no giant token on the roof: the patrol keeps its size and steps out as the camera goes into BCC's glow
-            const s = s0 * Math.min(grow, 1.5)
             const o = lead ? 1 - phase(u, PUSH + 250, 350, 'inOut') : others
             const Piece = CREW[d.agent] ?? Volunteer
             const landed = phase(u, T + FLY, 200, 'out')
@@ -215,8 +217,9 @@ export function CrewsFirst(a: SceneArgs) {
               add={
                 <g>
                   {/* The relit lamp: the warmest light in the frame, on her and on the road. */}
-                  <Glow x={LANTERN.x} y={LANTERN.y} r={170} color={LAMP.amber} k={0.3 * lamp} />
-                  <Glow x={LANTERN.x - 20} y={SPOT.woman.y - 50} r={300} color={LAMP.warm} k={0.9 * lamp} />
+                  <Glow x={LANTERN.x} y={LANTERN.y} r={150} color={LAMP.amber} k={0.5 * lamp} />
+                  <Glow x={LANTERN.x} y={LANTERN.y} r={90} color={LAMP.glass} k={0.8 * lamp} />
+                  <Glow x={LANTERN.x - 20} y={SPOT.woman.y - 50} r={220} color={LAMP.warm} k={0.45 * lamp} />
                   {/* Streetlights: on the ladder at the lantern, facing left; the lamp comes on under his hand. */}
                   <g transform={`translate(${FOOT_X} ${FOOT_Y}) scale(-1 1)`}>
                     <Ladder x={0} y={0} s={S_CLOSE} h={RELIGHT.ladder.h} lean={RELIGHT.ladder.lean} />
