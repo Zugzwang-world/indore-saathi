@@ -5,16 +5,16 @@
 //   The future page (at 7): S4's Future, building by itself.
 //   Under 700 px wide: the head, the model's label, the six posters as a list (Posters.tsx), then the future page.
 // The model's label (MODEL_LABEL) is HTML text under the dial, and over the phone's list, always.
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { ForecastResponse } from '../../../../shared/types'
 import type { Source } from '../../../lib/api'
 import { MODEL_LABEL } from '../../model'
 import type { Thread } from './data'
 import Dial, { dialReach } from './Dial'
-import { useBox, SceneBox } from './engine/drawing'
+import { BeatDrawing, useBox, SceneBox } from './engine/drawing'
 import { DIAL6, viewFor } from './engine/kit'
 import { useReduced } from './engine/clock'
-import { FUTURE, beatOf, lineOf, loopGo, titleOf, useLoop, useLoopAt, useLoopFact } from './engine/store'
+import { FUTURE, beatOf, lineOf, loopGo, loopSnap, titleOf, useLoop, useLoopAt, useLoopFact } from './engine/store'
 import { say } from './figs'
 import Future from './Future'
 import Posters from './Posters'
@@ -49,6 +49,48 @@ function LiveScene({ thread }: { thread: Thread }) {
   return <SceneBox key={s.at} thread={thread} at={s.at} t={s.t} state={s.state} />
 }
 
+/**
+ * The hand-off between two beats played in a row (1 to 5; reduced motion has none): the last beat's poster stays a moment
+ * over the next beat's first frame and fades out in 300 ms. When both beats name their anchors (the last one's handOut,
+ * the next one's handIn) the poster also moves and scales so the thing it ends on lands where the next beat takes it up.
+ */
+function useLeaving(at: number): { from: number; to: number } | null {
+  const [leaving, setLeaving] = useState<{ from: number; to: number } | null>(null)
+  const prev = useRef(at)
+  useEffect(() => {
+    const from = prev.current
+    prev.current = at
+    if (at === from + 1 && at <= 5 && beatOf(from) && loopSnap().state === 'playing') {
+      setLeaving({ from, to: at })
+      const id = window.setTimeout(() => setLeaving(null), 420)
+      return () => window.clearTimeout(id)
+    }
+    setLeaving(null)
+  }, [at])
+  return leaving
+}
+
+function Leaving({ from, to, thread, w, h }: { from: number; to: number; thread: Thread; w: number; h: number }) {
+  const a = beatOf(from)
+  const b = beatOf(to)
+  if (!a || !b || w <= 0) return null
+  const v = viewFor(w, h)
+  const k = w / v.w
+  const P = (u: { x: number; y: number }) => [(u.x - v.x) * k, (u.y - v.y) * k]
+  let style: CSSProperties | undefined
+  if (a.handOut && b.handIn) {
+    const [ox, oy] = P(a.handOut)
+    const [ix, iy] = P(b.handIn)
+    const sc = a.handOut.s > 0 ? b.handIn.s / a.handOut.s : 1
+    style = { transformOrigin: `${ox.toFixed(1)}px ${oy.toFixed(1)}px`, ['--lp-to' as string]: `translate(${(ix - ox).toFixed(1)}px, ${(iy - oy).toFixed(1)}px) scale(${sc.toFixed(3)})` }
+  }
+  return (
+    <div className={`lp-leaving${style ? ' moves' : ''}`} style={style} aria-hidden="true">
+      <BeatDrawing at={from} t={a.duration} thread={thread} view={v} uid={`lpl${from}`} />
+    </div>
+  )
+}
+
 export default function LoopPanel(p: { thread: Thread; forecast?: ForecastResponse; source?: Source; head?: LoopHead }) {
   const { at, state } = useLoopAt()
   const landed = useLoopFact((s) => {
@@ -57,6 +99,7 @@ export default function LoopPanel(p: { thread: Thread; forecast?: ForecastRespon
   })
   const far = useLoopFact((s) => s.far)
   const reduced = useReduced()
+  const leaving = useLeaving(at)
   const [ref, [W, H]] = useBox<HTMLDivElement>()
   const [sceneRef, [sw, sh]] = useBox<HTMLDivElement>()
   const narrow = W > 0 && W < 700
@@ -96,6 +139,7 @@ export default function LoopPanel(p: { thread: Thread; forecast?: ForecastRespon
         )}
         <div ref={sceneRef} className="lp-scenebox">
           <LiveScene thread={p.thread} />
+          {leaving && !reduced && <Leaving from={leaving.from} to={leaving.to} thread={p.thread} w={sw} h={sh} />}
         </div>
       </div>
       <div className="lp-dialwrap" style={{ left: box.x - box.d / 2, top: box.y - box.d / 2, width: box.d, height: box.d }}>
