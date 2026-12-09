@@ -16,8 +16,10 @@ import Arrival from './Arrival'
 import { useReduced } from './engine/clock'
 import { BeatDrawing, stageView, toPx, useBox } from './engine/drawing'
 import {
-  CLOSING, beatOf, holdLife, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt, useLoopFact, useRingK,
+  CLOSING, beatOf, handoffOf, holdLife, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
+  useLoopFact, useRingK,
 } from './engine/store'
+import type { View } from './engine/kit'
 import { RING_STAGE } from './engine/types'
 import { say, words } from './figs'
 import Future from './Future'
@@ -56,7 +58,42 @@ function LiveScene({ w, h, inset }: { w: number; h: number; inset: { l: number; 
   const life = useLife()
   if (!beatOf(s.at) || w <= 0) return null
   const { view } = stageView(w, h, inset)
-  return <BeatDrawing key={s.at} at={s.at} t={s.t} step={s.step} life={life} view={view} uid={`lp${s.at}`} />
+  const hand = handoffOf(s)
+  return (
+    <>
+      <BeatDrawing key={s.at} at={s.at} t={s.t} step={s.step} life={life} view={view} uid={`lp${s.at}`} />
+      {hand !== null && <Leaving from={s.at - 1} to={s.at} p={hand} life={life} view={view} w={w} />}
+    </>
+  )
+}
+
+/**
+ * The hand-off (B14 ENGINE): beat `from`'s end frame over beat `to`'s first 300 ms, fading out; a picture of `t`, so the
+ * capture films it exactly. When both beats name their anchors (from's handOut, to's handIn) the frame also moves and
+ * scales so the thing it ends on lands where the next beat takes it up. It sits in the scene box, under the band.
+ */
+function Leaving({ from, to, p, life, view, w }: { from: number; to: number; p: number; life: number; view: View; w: number }) {
+  const a = beatOf(from)
+  const b = beatOf(to)
+  if (!a || !b) return null
+  const e = p * p * (3 - 2 * p)
+  let transform: string | undefined
+  if (a.handOut && b.handIn) {
+    const [ox, oy] = toPx(view, w, a.handOut.x, a.handOut.y)
+    const [ix, iy] = toPx(view, w, b.handIn.x, b.handIn.y)
+    const sc = a.handOut.s > 0 ? 1 + (b.handIn.s / a.handOut.s - 1) * e : 1
+    transform = `translate(${((ix - ox) * e).toFixed(1)}px, ${((iy - oy) * e).toFixed(1)}px) scale(${sc.toFixed(4)})`
+    return (
+      <div className="lp-leaving" style={{ opacity: 1 - e, transform, transformOrigin: `${ox.toFixed(1)}px ${oy.toFixed(1)}px` }} aria-hidden="true">
+        <BeatDrawing at={from} t={lengthOf(from)} step={a.steps.length - 1} life={life} view={view} uid={`lpl${from}`} />
+      </div>
+    )
+  }
+  return (
+    <div className="lp-leaving" style={{ opacity: 1 - e }} aria-hidden="true">
+      <BeatDrawing at={from} t={lengthOf(from)} step={a.steps.length - 1} life={life} view={view} uid={`lpl${from}`} />
+    </div>
+  )
 }
 
 /** LOOP's arrival on the life clock. */

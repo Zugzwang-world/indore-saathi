@@ -82,6 +82,9 @@ let snap: LoopSnap = { at: 0, step: 0, state: 'idle', t: 0, far: 0, again: false
 let pos: { at: number; step: number; state: LoopState } = { at: 0, step: 0, state: 'idle' }
 /** The ring's k when the screen last changed, and life then: the arrival and the closing page tween k on the life clock. */
 let ringFrom = { k: 1, life: 0 }
+/** The screen shown before the one on now (the hand-off between beats reads it). */
+let came: { at: number; step: number } = { at: 0, step: 0 }
+export const cameFrom = () => came
 const subs = new Set<() => void>()
 const sub = (f: () => void) => {
   subs.add(f)
@@ -93,7 +96,10 @@ function set(p: Partial<LoopSnap>) {
   snap = { ...snap, ...p }
   if (snap.at !== was.at) snap.again = snap.at > 0 && snap.at <= was.far
   if (snap.at > snap.far) snap.far = snap.at
-  if (snap.at !== was.at || snap.step !== was.step) ringFrom = { k: kWas, life: life.t }
+  if (snap.at !== was.at || snap.step !== was.step) {
+    ringFrom = { k: kWas, life: life.t }
+    came = { at: was.at, step: was.step }
+  }
   if (snap.at !== pos.at || snap.step !== pos.step || snap.state !== pos.state) pos = { at: snap.at, step: snap.step, state: snap.state }
   probe()
   subs.forEach((f) => f())
@@ -197,6 +203,16 @@ export function ringK(s: LoopSnap, lifeMs: number): number {
   if (reducedNow() || ringFrom.k === target) return target
   return ringFrom.k + (target - ringFrom.k) * ease((lifeMs - ringFrom.life) / RING_MS)
 }
+/** The hand-off between two beats played in a row: how far (0 to 1) beat `at`'s first step is through the 300 ms in
+ *  which the last beat's end frame fades over it, or null when there is none (a jump, a step back, reduced motion). */
+export const HANDOFF_MS = 300
+export function handoffOf(s: LoopSnap): number | null {
+  if (s.at < 2 || s.at > 6 || s.step !== 0 || s.t >= HANDOFF_MS || reducedNow()) return null
+  const prev = stepsOf(s.at - 1)
+  if (came.at !== s.at - 1 || came.step !== prev.length - 1) return null
+  return Math.max(0, s.t / HANDOFF_MS)
+}
+
 /** The ring's k now, re-rendering as it moves. */
 export function useRingK(): number {
   const l = useLife()

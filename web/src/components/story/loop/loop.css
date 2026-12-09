@@ -6,6 +6,8 @@
 /* The scene: the whole stage, back under the story's rail to the window's edge (left and width set inline). It clips. */
 .lp-scenebox { position: absolute; z-index: 0; top: 0; bottom: 0; overflow: hidden; contain: strict; }
 .lp-svg { display: block; width: 100%; height: 100%; }
+/* The hand-off: the last beat's end frame over the next beat's first 300 ms (opacity and move set inline from t). */
+.lp-leaving { position: absolute; inset: 0; pointer-events: none; will-change: opacity, transform; }
 
 /* The band: the thumbnail's place on the left, the beat's title and the step's line, a mark per step; a hairline under it.
    At most a seventh of the stage's height (--lp-band, set inline). The scene runs behind it. */
