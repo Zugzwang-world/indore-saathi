@@ -9,9 +9,9 @@ import type { AgentId } from '../../../../../shared/types'
 import type { BucketId } from '../data'
 import { C, FONT_TEXT, clamp01, lerp, tf } from '../engine/kit'
 import { BinG, CHIEF_ICON, ChipG, CitizenG, iconOf, LampG, RajwadaG, StallG, type Look } from './draw'
-import { box, circ, CUT, Glow, Limb, Part, RIM } from './paint'
+import { box, circ, CUT, Glow, Limb, Part, RIM, RIM_SOFT, RIM_SOFT_O } from './paint'
 
-export { box, circ, CUT, Glow, Limb, Part, RIM }
+export { box, circ, CUT, Glow, Limb, Part, RIM, RIM_SOFT, RIM_SOFT_O }
 export { wrap } from './draw'
 
 export interface At { x: number; y: number; s?: number }
@@ -23,12 +23,18 @@ const rad = (d: number) => (d * Math.PI) / 180
 /**
  * A citizen, feet at the origin, facing right (flip: left), about 236 units tall (48 px at s 0.25 on a 1280 x 720 stage).
  * look 0 kurta and pyjama, 1 saree, 2 salwar kameez with a dupatta, 3 shirt and satchel. phone 0..1 lifts the phone from
- * the hip to beside the face; glow 0..1 lights its screen. rim: the side the light comes from (-1 left, 1 right, 0 none).
+ * the hip to beside the face; glow 0..1 lights its screen, and its light rims the person amber on the phone's side.
+ * rim: the side a soft cream rim sits on (-1 left, 1 right, 0 none); lamp 0..1 warms that rim to amber (a lit lamp there).
  */
-export function Citizen({ x, y, s = 1, look, phone = 1, glow = 0, flip, rim = -1, o }: At & { look: Look; phone?: number; glow?: number; flip?: boolean; rim?: -1 | 0 | 1; o?: number }): ReactElement {
+export function Citizen({ x, y, s = 1, look, phone = 1, glow = 0, flip, rim = -1, lamp = 0, o }: At & { look: Look; phone?: number; glow?: number; flip?: boolean; rim?: -1 | 0 | 1; lamp?: number; o?: number }): ReactElement {
+  const side = flip ? -1 : 1
+  const g = clamp01(glow) * clamp01(phone)
+  const at = (dx: number) => tf(x + dx * 4 * s, y - 2 * s, s, 0, flip)
   return (
     <g opacity={o}>
-      {rim !== 0 && <g transform={tf(x + rim * 4 * s, y - 2 * s, s, 0, flip)}><CitizenG p={RIM} look={look} phone={phone} /></g>}
+      {rim !== 0 && lamp < 1 && <g transform={at(rim)} opacity={RIM_SOFT_O}><CitizenG p={RIM_SOFT} look={look} phone={phone} /></g>}
+      {rim !== 0 && lamp > 0 && <g transform={at(rim)} opacity={clamp01(lamp)}><CitizenG p={RIM} look={look} phone={phone} /></g>}
+      {g > 0 && <g transform={at(side)} opacity={g}><CitizenG p={RIM} look={look} phone={phone} /></g>}
       <g transform={tf(x, y, s, 0, flip)}><CitizenG p={CUT} look={look} phone={phone} glow={glow} /></g>
     </g>
   )
@@ -51,10 +57,11 @@ export function CrewWorker({ x, y, s = 1, walk, broom = true, flip, o }: At & { 
       <Limb p={p} r="cloth" d="M-12 -180 Q-18 -150 -12 -122" w={12} />
       <Part p={p} r="cloth" d="M-20 -190 Q0 -198 20 -190 L23 -98 L-23 -98 Z" />
       <Part p={p} r="drape" d="M-20 -186 L-8 -188 L-4 -104 L-22 -104 Z M20 -186 L8 -188 L4 -104 L22 -104 Z" />
-      <Part p={p} r="skin" d={box(-21, -142, 42, 8)} />
+      <Part p={p} r="bristle" d={box(-22, -146, 44, 14, 2)} />
       <Part p={p} r="skin" d={box(-4, -200, 11, 14)} />
       <Part p={p} r="skin" d={circ(4, -212, 18.5)} />
-      <Part p={p} r="hair" d="M-16 -212 Q-15 -236 6 -236 Q24 -235 24 -218 Q6 -224 -16 -212 Z" />
+      <Part p={p} r="hair" d="M-16 -208 Q-17 -218 -12 -224 L-14 -212 Z" />
+      <Part p={p} r="drape" d="M-17 -220 Q-14 -242 6 -242 Q24 -241 24 -222 L38 -220 Q40 -214 30 -214 L-17 -214 Z" />
       <Part p={p} r="eye" d={circ(11, -212, 2.3)} />
       <Part p={p} r="eye" d={circ(19.5, -211, 2.3)} />
       {broom && (
@@ -71,7 +78,7 @@ export function CrewWorker({ x, y, s = 1, walk, broom = true, flip, o }: At & { 
   )
   return (
     <g opacity={o}>
-      <g transform={tf(x - 4 * s, y + (bob - 2) * s, s, 0, flip)}>{body(RIM)}</g>
+      <g transform={tf(x - 4 * s, y + (bob - 2) * s, s, 0, flip)} opacity={RIM_SOFT_O}>{body(RIM_SOFT)}</g>
       <g transform={tf(x, y + bob * s, s, 0, flip)}>{body(CUT)}</g>
     </g>
   )
@@ -92,7 +99,7 @@ export const Lamp = ({ x, y, s = 1, on = 1, o }: At & { on?: number; o?: number 
 /** A food stall at night: counter, posts, the striped awning with its scalloped edge, one bulb. Base at the origin, 172 x 205. */
 export const Stall = ({ x, y, s = 1, bulb = 1, o, bin }: At & { bulb?: number; o?: number; bin?: boolean }) => (
   <g opacity={o}>
-    <g transform={tf(x - 3 * s, y - s, s)}><StallG p={RIM} bulb={0} /></g>
+    <g transform={tf(x - 3 * s, y - s, s)} opacity={RIM_SOFT_O}><StallG p={RIM_SOFT} bulb={0} /></g>
     <g transform={tf(x, y, s)}><StallG p={CUT} bulb={bulb} /></g>
     {bin && <g transform={tf(x + 122 * s, y, s)}><BinG p={CUT} /></g>}
   </g>
@@ -101,12 +108,19 @@ export const Stall = ({ x, y, s = 1, bulb = 1, o, bin }: At & { bulb?: number; o
 /** The overflowing bin by the stalls (the sample report). Base at the origin. */
 export const Bin = ({ x, y, s = 1, o }: At & { o?: number }) => <g transform={tf(x, y, s)} opacity={o}><BinG p={CUT} /></g>
 
+const SPOKES = Array.from({ length: 6 }, (_, i) => {
+  const a = (i / 6) * 2 * Math.PI
+  return `M0 0L${(Math.sin(a) * 18).toFixed(1)} ${(-Math.cos(a) * 18).toFixed(1)}`
+}).join('')
+
 /** The Sanitation crew's hand cart: a tub on two wheels with its handle. Base at the origin, about 200 x 120. roll: degrees. */
 export function CrewCart({ x, y, s = 1, roll = 0, flip, o }: At & { roll?: number; flip?: boolean; o?: number }): ReactElement {
   const wheel = (wx: number) => (
     <g transform={`translate(${wx} -24) rotate(${roll.toFixed(1)})`}>
       <Part p={CUT} r="wheel" d={circ(0, 0, 24)} />
-      <Part p={CUT} r="cart" d="M-3 -20 H3 V20 H-3 Z M-20 -3 H20 V3 H-20 Z" />
+      <Part p={CUT} r="legs" d={circ(0, 0, 17)} />
+      <path d={SPOKES} stroke={C.bezel} strokeWidth={3} strokeLinecap="round" />
+      <Part p={CUT} r="cart" d={circ(0, 0, 6)} />
     </g>
   )
   return (

@@ -47,6 +47,9 @@ export function cutPaper(id: string): Paint {
 /** The cast's one paint, and the warm rim it wears on the side of the light. */
 export const CUT = cutPaper('cast')
 export const RIM = flat(C.accent, ['screen', 'eye', 'glass', 'litHand'])
+/** The default rim: warm cream, drawn at RIM_SOFT_O. Amber (RIM) only where a lit thing lights a person: his phone, a lamp. */
+export const RIM_SOFT = flat(C.accent2, ['screen', 'eye', 'glass', 'litHand'])
+export const RIM_SOFT_O = 0.7
 
 /** One colour for every part: the rim on the side of the light, or the block print's offset second layer. */
 export function flat(color: string, skip: Role[] = []): Paint {
