@@ -80,6 +80,8 @@ export function palette(time: Time) {
   const tod = todOf(time)
   const T = TIME[tod]
   const lampK = LAMP_K[tod]
+  // The sun's times (gold, sunrise): the haze thins and the far city keeps three values (shade, body, roofs lit by the sun).
+  const day = tod === 'gold' || tod === 'sunrise'
   const L = (c: string, k: number) => inLight(c, tod, k)
   return {
     tod,
@@ -91,12 +93,12 @@ export function palette(time: Time) {
     key: T.key,
     sun: tod === 'gold' || tod === 'sunrise' ? 1 : tod === 'firstLight' ? 0.35 : 0,
     haze: T.haze,
-    hazeK: T.hazeO * (tod === 'gold' || tod === 'sunrise' ? 0.6 : 1),
-    far: T.far,
-    far2: mixLab(T.far, T.haze, 0.18),
-    farTop: mixLab(T.far, T.haze, 0.32),
+    hazeK: T.hazeO * (day ? 0.4 : 1),
+    far: day ? shade(T.far, -0.03) : T.far,
+    far2: day ? mixLab(T.far, T.ground, 0.25) : mixLab(T.far, T.haze, 0.18),
+    farTop: day ? mixLab(T.far, T.haze, 0.06) : mixLab(T.far, T.haze, 0.32),
     window: LAMP.warm,
-    windows: lampK,
+    windows: tod === 'gold' ? 0.12 : tod === 'sunrise' ? 0 : lampK,
     /** The hall: glass lit from inside (top to bottom), clad floors, roof, mullions. */
     glass: LAMP.hall,
     glassK: tod === 'gold' || tod === 'sunrise' ? 0.55 : 0.5 + 0.5 * lampK,

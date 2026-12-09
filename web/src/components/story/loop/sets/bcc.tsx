@@ -4,7 +4,7 @@
 // one dark source on the road), Gate 2 in the middle, the food court by the north-east corner on the right. Old-city
 // lanterns on iron arms, each with a warm pool; haze between the layers; rim light on whatever faces a lamp.
 // Layers, far to near: sky (1), far city (0.9), the hall (0.68), the forecourt (0.54), the near ground (0.5), the dead lamp
-// and the calm (0.5), a foreground (0.2). Everything static is drawn once per time of day (KIT's Layer still).
+// and the calm (0.5); no foreground (ART: the bollard read as a hole). Everything static is drawn once per time of day (KIT's Layer still).
 import type { ReactNode } from 'react'
 
 import type { View } from '../engine/kit'
@@ -99,6 +99,7 @@ export const BCC_SHOTS = {
 // ------------------------------------------------------------------------------------------------------------------ helpers
 const poly = (q: [number, number][]) => `M${pts(q).replace(/ /g, 'L')}Z`
 const line = (a: [number, number], b: [number, number]) => `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`
+const ell = (x: number, y: number, rx: number, ry: number) => `M${f1(x - rx)} ${f1(y)}a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(2 * rx)} 0a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(-2 * rx)} 0`
 const dot = (x: number, y: number, r: number) => `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2 * r)} 0`
 
 /** An old-city lantern (roof, glass, base), its glass's middle at (x, y), `s` its height. As three path strings. */
@@ -157,6 +158,11 @@ function Defs({ p, id }: { p: Palette; id: string }) {
       <linearGradient id={`${id}-ground`} x1="0" y1={HZ} x2="0" y2={PATH_Y} gradientUnits="userSpaceOnUse">
         <stop offset="0" stopColor={p.ground[0]} />
         <stop offset="1" stopColor={p.ground2} />
+      </linearGradient>
+      {/* The far city's own ground: it stays dark between the blocks (ART: not a pale slab), the forecourt's lightens to the footpath. */}
+      <linearGradient id={`${id}-cityground`} x1="0" y1={HZ} x2="0" y2={PATH_Y} gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor={p.ground[0]} />
+        <stop offset="1" stopColor={p.ground[1]} />
       </linearGradient>
       <linearGradient id={`${id}-verge`} x1="0" y1={ROAD_Y1} x2="0" y2={ROAD_Y1 + 300} gradientUnits="userSpaceOnUse">
         <stop offset="0" stopColor={p.ground[0]} />
@@ -235,7 +241,7 @@ function FarCity({ p, id }: { p: Palette; id: string }) {
       <path d={skyline} fill={p.far} />
       <path d={win} fill={p.window} opacity={p.windows * 0.55} />
       {/* The city's ground, down only as far as the forecourt can ever uncover it (the layers nearer cover the rest). */}
-      <rect x={PAINT.x0} y={HZ + 20} width={PAINT.x1 - PAINT.x0} height={420} fill={`url(#${id}-ground)`} />
+      <rect x={PAINT.x0} y={HZ + 20} width={PAINT.x1 - PAINT.x0} height={420} fill={`url(#${id}-cityground)`} />
       {Object.entries(roads).map(([k, d]) => <path key={k} d={d} fill="none" stroke={p.road[1]} strokeWidth={widths[k] ?? 2} strokeLinecap="round" strokeLinejoin="round" />)}
       <path d={pools} fill={p.glow[1]} opacity={0.18 * p.lampK} />
       {body.map((d, i) => (
@@ -246,21 +252,34 @@ function FarCity({ p, id }: { p: Palette; id: string }) {
           <path d={lit[i]} fill={p.window} opacity={p.windows * (0.45 + i * 0.09)} />
         </g>
       ))}
+      {/* At gold the far city keeps three values: its walls in shade, its bodies, its roofs catching the low sun. */}
+      {sunK(p) > 0 && <path d={wall.join('')} fill={p.ground[0]} opacity={0.3 * sunK(p)} />}
+      {sunK(p) > 0 && <path d={roof.join('')} fill={p.rim} opacity={0.2 * sunK(p)} />}
       <path d={lamps} fill={p.lamp} opacity={p.lampK} />
     </>
   )
 }
 
 /** A round tree of light and leaf: trunk, a rim of warm light on its top and lamp side, then the leaf. As path strings. */
-function treePaths(x: number, y: number, top: number, r: number, seed: number, rimDir: number, low = false) {
+function treePaths(x: number, y: number, top: number, r: number, seed: number, rimDir: number, low = false, flat = 1) {
   const q = rng(seed)
   const blobs: [number, number, number][] = [[0, 0, 1], [-0.55, 0.25, 0.72], [0.55, 0.2, 0.76], [0.1, -0.45, 0.7], [-0.3, -0.3, 0.6]]
   let rim = '', leaf = '', leaf2 = ''
+  const ox = rimDir * r * (low ? 0.11 : 0.07), oy = -r * (low ? 0.02 : 0.05)
   blobs.forEach(([dx, dy, k], j) => {
-    const cx = x + dx * r * (0.9 + q() * 0.2), cy = top + dy * r, rr = r * k * 0.62
-    rim += low ? dot(cx + rimDir * r * 0.11, cy - r * 0.02, rr) : dot(cx + rimDir * r * 0.06, cy - r * 0.05, rr)
-    if (j % 2) leaf2 += dot(cx, cy, rr)
-    else leaf += dot(cx, cy, rr)
+    const cx = x + dx * r * (0.9 + q() * 0.2), cy = top + dy * r * flat, rr = r * k * 0.56
+    // The blob and the leaf clumps round its edge, so the crown's outline is ragged, not a circle.
+    const parts: [number, number, number][] = [[cx, cy, rr]]
+    const n = 6 + Math.round(k * 6)
+    for (let i = 0; i < n; i++) {
+      const a = ((i + q() * 0.6) / n) * Math.PI * 2, d = rr * (0.78 + q() * 0.16), cr = rr * (0.2 + q() * 0.16)
+      parts.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d * flat, cr])
+    }
+    for (const [px, py, pr] of parts) {
+      rim += ell(px + ox, py + oy, pr, pr * flat)
+      if (j % 2) leaf2 += ell(px, py, pr, pr * flat)
+      else leaf += ell(px, py, pr, pr * flat)
+    }
   })
   const trunk = `M${f1(x - r * 0.07)} ${f1(y)}L${f1(x - r * 0.035)} ${f1(top + r * 0.5)}L${f1(x + r * 0.035)} ${f1(top + r * 0.5)}L${f1(x + r * 0.07)} ${f1(y)}Z`
   return { trunk, rim, leaf, leaf2 }
@@ -272,9 +291,9 @@ function Hall({ p, id, crowd }: { p: Palette; id: string; crowd: number }) {
   let trunks = '', rims = '', leaf = '', leaf2 = '', sunRims = ''
   const sk = sunK(p)
   for (const t of TREES) {
-    const tp = treePaths(t.foot[0], t.foot[1], t.top[1], t.r, t.seed, t.foot[0] < 860 ? 1 : -1)
+    const tp = treePaths(t.foot[0], t.foot[1], t.top[1] + t.r * 0.12, t.r * 0.88, t.seed, t.foot[0] < 860 ? 1 : -1, false, 0.74)
     trunks += tp.trunk; rims += tp.rim; leaf += tp.leaf; leaf2 += tp.leaf2
-    sunRims += treePaths(t.foot[0], t.foot[1], t.top[1], t.r, t.seed, -1, true).rim
+    sunRims += treePaths(t.foot[0], t.foot[1], t.top[1] + t.r * 0.12, t.r * 0.88, t.seed, -1, true, 0.74).rim
   }
   // The crowd at the hall's doors: small figures against the glow (backdrop scale), as many as `crowd` asks.
   const r = rng(3)
@@ -355,9 +374,9 @@ function Forecourt({ p, id }: { p: Palette; id: string }) {
   let trunks = '', rims = '', leaf = '', leaf2 = '', sunRims = ''
   const sk = sunK(p)
   for (const [x, y, rr, seed] of [[120, 690, 70, 1], [610, 686, 62, 2], [1190, 684, 58, 3], [-260, 692, 74, 4], [1880, 690, 70, 5]] as const) {
-    const tp = treePaths(x, y, y - rr * 2.3, rr, seed, x < LAMP_X ? 1 : -1)
+    const tp = treePaths(x, y, y - rr * 2.3, rr, seed, x < LAMP_X ? 1 : -1, false, 0.9)
     trunks += tp.trunk; rims += tp.rim; leaf += tp.leaf; leaf2 += tp.leaf2
-    sunRims += treePaths(x, y, y - rr * 2.3, rr, seed, -1, true).rim
+    sunRims += treePaths(x, y, y - rr * 2.3, rr, seed, -1, true, 0.9).rim
   }
   return (
     <>
@@ -527,20 +546,6 @@ function Calm({ p, calm, id }: { p: Palette; calm: number; id: string }) {
   )
 }
 
-/** The foreground at the lens: a dark bollard at the frame's left (one only: on the right it would stand in the food court's shot). */
-function Fore({ p }: { p: Palette }) {
-  return (
-    <>
-      {[[18, 968]].map(([x, y]) => (
-        <g key={x}>
-          <rect x={x - 40} y={y - 260} width={80} height={330} rx={34} fill={p.shadow} />
-          <rect x={x + 24} y={y - 250} width={6} height={230} rx={3} fill={p.ironHi} opacity={0.3} />
-        </g>
-      ))}
-    </>
-  )
-}
-
 /** The light sources alone, at their places and depths: put inside the scene's KIT `Lights` for bloom. */
 export function BccLights(p: { time?: Time; hour?: number; lamp?: number }) {
   const { a, b, f } = hourOf(p.time, p.hour)
@@ -563,7 +568,7 @@ export function BccLights(p: { time?: Time; hour?: number; lamp?: number }) {
 /**
  * BCC. `time` picks one of ART's times (dusk, night, gold...; SETS' `dawn` is `gold`); `hour`, a number in TIME's order
  * (SET_HOURS: dusk 1, night 2, late 4, firstLight 5, gold 6), runs one into the next inside the set: the two key times'
- * palettes blend in OKLab (ART's rule) and the set is drawn once, each layer redrawn only as the blend steps (64 a key). `children` are drawn between the near ground and the foreground (the cast stands there). `lamp` 0..1 relights the dead lamp; `calm` 0..1 clears the jam's brake glow;
+ * palettes blend in OKLab (ART's rule) and the set is drawn once, each layer redrawn only as the blend steps (64 a key). `children` are drawn last, over the near ground (the cast stands there). `lamp` 0..1 relights the dead lamp; `calm` 0..1 clears the jam's brake glow;
  * `crowd` 0..1 fills the hall's doors; `stalls` false leaves the food court's stalls to the scene.
  */
 export function BccSet(p: { time?: Time; hour?: number; calm?: number; lamp?: number; crowd?: number; view: View; uid?: string; stalls?: boolean; children?: ReactNode }) {
@@ -590,7 +595,6 @@ export function BccSet(p: { time?: Time; hour?: number; calm?: number; lamp?: nu
         <Calm p={near.p} id={near.id} calm={p.calm ?? 0} />
       </Depth>
       {p.children}
-      <Depth depth={0.2} still name="BCC: the foreground"><Still k={`${mix}-fg`} draw={() => <Fore p={near.p} />} /></Depth>
     </g>
   )
 }
