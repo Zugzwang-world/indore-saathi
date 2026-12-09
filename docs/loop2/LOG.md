@@ -1322,3 +1322,10 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
     - 4.1's beads all take one path;
     - 4.3's fold and its "trained once" sweep.
   - **Lists, the last before the freeze, back by 05:15:** list 10 to S1, list 10 to S3. Refused: changing the odds on 5.1 (data), relabelling "Still wrong" and dropping "LightGBM" (brief).
+- 04:36 **S4's list 11 merged** (`56c670f`).
+  - Beat 6 is 1 s shorter. The run is at 111.1 of 115 s on S4's server.
+  - **6.1:** History is a stack of framed nights. Tonight's card files on top, and the count ticks 180 to 181 (the figs history days, plus one). The light runs one eased lap, and the stops pop through `ring.react.pops`.
+  - **6.2:** the question comes first, alone. Day 90's cloud forms round its 13 nights. 1 against 13 holds before the answer.
+  - **6.3:** the crews arrive left to right while the clock face reads 17:30; the hands sweep to 18:00 before the crowd. All four figures sit beside their actions, with no leader lines.
+  - **Not done:** hi-vis crews (they need a CAST option); a written 17:30 (it needs a FIGS key); 6.2's nights in one row (they don't fit at 1280x720).
+- 04:36 **The lead's omission, list 12 to S4.** List 11 left 6.2 without what Day 90 learned: the brief's "Garbage at 1.9 times" and "a light out on the parking road means 1.9 times the women's safety reports", against Day 1's "changes nothing". S4 puts both back during the step, with no change to its length. Due 05:10.
