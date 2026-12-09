@@ -213,6 +213,37 @@ export function handoffOf(s: LoopSnap): number | null {
   return Math.max(0, s.t / HANDOFF_MS)
 }
 
+/** The thumbnail's light between stops (STUDY.md move 13): on beat n's first step, played on from beat n-1, the light
+ *  slides from stop n-1 to stop n over 600 ms, starting 120 ms in (the thumbnail answers the arrival 120 ms later).
+ *  Fractional: 1.4 is 40% of the way from stop 1 to stop 2. Beat 1 and beat 6 take their stop at once (beat 1 arrives with
+ *  the ring's shrink; 6 is the whole loop turning). The arrival is 0, the closing page 6. */
+export const LIGHT_DELAY = 120
+export const LIGHT_MS = 600
+export function ringStop(s: LoopSnap): number {
+  if (s.at <= 0) return 0
+  if (s.at >= 6) return 6
+  if (s.at === 1 || s.step !== 0 || reducedNow() || came.at !== s.at - 1) return s.at
+  return s.at - 1 + ease((s.t - LIGHT_DELAY) / LIGHT_MS)
+}
+
+/** How many year marks are lit (2026, 2027, 2036): 1 on the arrival; one more for each step with `ring.year` that has
+ *  passed, its own step from `year` ms after its start (a picture of t, so stepping back un-lights it); 3 on the closing
+ *  page. */
+export function yearsOf(s: LoopSnap): 1 | 2 | 3 {
+  if (s.at >= CLOSING) return 3
+  let n = 1
+  for (let a = 1; a <= Math.min(6, s.at); a++) {
+    const steps = stepsOf(a)
+    for (let i = 0; i < steps.length; i++) {
+      const y = steps[i].ring?.year
+      if (y === undefined) continue
+      if (a < s.at || i < s.step) n++
+      else if (i === s.step && s.t >= spanOf(a, i)[0] + y) n++
+    }
+  }
+  return Math.min(3, n) as 1 | 2 | 3
+}
+
 /** The ring's k now, re-rendering as it moves. */
 export function useRingK(): number {
   const l = useLife()
@@ -402,14 +433,18 @@ declare global {
     __seek?: (ms: number, life?: number, step?: number) => void
     __life?: () => number
     __loop?: {
-      next: () => boolean; prev: () => boolean; go: (at: number, step?: number, play?: boolean) => void; snap: () => LoopSnap
+      next: () => boolean; prev: () => boolean; go: (at: number, step?: number | boolean, play?: boolean) => void; snap: () => LoopSnap
       seek: (ms: number) => void; play: () => Promise<void>
     }
   }
 }
 
 if (typeof window !== 'undefined') {
-  window.__loop = { next: loopNext, prev: loopPrev, go: loopGo, snap: () => snap, seek: loopSeek, play: playLoop }
+  // go(at, step, play) has three declared parameters (go.length is 3, which FIGS's check reads); round 1's go(at, play)
+  // still works: a boolean second argument is `play`.
+  const go = (at: number, step?: number | boolean, play?: boolean) =>
+    typeof step === 'boolean' ? loopGo(at, 0, step) : loopGo(at, step ?? 0, play ?? true)
+  window.__loop = { next: loopNext, prev: loopPrev, go, snap: () => snap, seek: loopSeek, play: playLoop }
   window.__life = () => life.t
   probe()
   if (CAPTURE) {

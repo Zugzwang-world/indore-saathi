@@ -353,6 +353,22 @@ def in10(p: float) -> int:
     return int(math.floor(p * 10 + 0.5))
 
 
+def model_crews_for():
+    """model/write_decisions.py's crews_for, read from the file and compiled alone (the module itself is not imported: its
+    top level reaches for git and the spend ledger)."""
+    import ast
+    src = (ROOT / "model" / "write_decisions.py").read_text()
+    fn = next((n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "crews_for"), None)
+    if fn is None:
+        sys.exit("figs: crews_for not found in model/write_decisions.py")
+    fn.returns = None
+    for a in fn.args.args:
+        a.annotation = None
+    ns: dict = {"math": math}
+    exec(compile(ast.Module(body=[fn], type_ignores=[]), "model/write_decisions.py", "exec"), ns)
+    return ns["crews_for"]
+
+
 def room_read() -> dict:
     """scripts/loop/room.mjs, run with node; its JSON lands under out/loop-2/figs/ (gitignored)."""
     import subprocess
@@ -495,17 +511,32 @@ def summit_block(room: dict, ck: dict | None, feats: list[str], names: dict[str,
             return f"{round(x * 100)}%"
         return str(int(x)) if x == int(x) else f"{x:g}"
 
+    order = [k for _, ks in BUCKETS for k in ks]  # the order of figs.signals.names
+
+    def row_of(r: dict) -> list[dict]:
+        """All 18 signals of a report's own row (its agent, place and slot), as the room computes them: after, with that
+        report alone in the room and the summit on the calendar; before, the same room with no report."""
+        after = {c["key"]: c["x"] for c in r["row"]}
+        before = {c["key"]: c["x"] for c in r["row_before"]}
+        return [{"key": k, "bucket": bucket_of[k], "name": names[k], "value": value(k, after[k], r["slot"]), "x": after[k],
+                 "before": before[k], "from": FROM[k]} for k in order]
+
     reports = []
     for r in room["reports"]:
         moved = [{"key": f["name"], "bucket": bucket_of[f["name"]], "name": names[f["name"]], "before": f["before"], "after": f["after"]}
                  for f in r["moved"] if f["name"] in bucket_of]
+        cells = row_of(r)
+        # the room's two reads agree: every signal the update says moved has the same before and after in the row
+        for m in moved:
+            c = next(c for c in cells if c["key"] == m["key"])
+            if (round(c["before"], 2), round(c["x"], 2)) != (round(m["before"], 2), round(m["after"], 2)):
+                sys.exit(f"figs: {r['id']}'s row and its update disagree on {m['key']}: {c['before']} to {c['x']} against {m['before']} to {m['after']}")
         reports.append({"id": r["id"], "text": r["text"], "at": r["at"], "place_id": r["place_id"], "place": r["place"],
-                        "agents": r["agents"], "slot": r["slot"], "kind": r["kind"], "moved": moved,
-                        "rank": {"before": r["rank"]["before"], "after": r["rank"]["after"], "of": r["rank"]["of"]}})
+                        "agents": r["agents"], "slot": r["slot"], "kind": r["kind"], "row_agent": r["update_agent"], "moved": moved,
+                        "rank": {"before": r["rank"]["before"], "after": r["rank"]["after"], "of": r["rank"]["of"]},
+                        "row": cells, "values": {"before": [c["before"] for c in cells], "after": [c["x"] for c in cells]}})
+    row = [{k: v for k, v in c.items() if k != "before"} for c in next(x for x in reports if x["id"] == "dark")["row"]]
     dark = next(r for r in room["reports"] if r["id"] == "dark")
-    by_key = {c["key"]: c["x"] for c in dark["row"]}
-    row = [{"key": k, "bucket": bucket_of[k], "name": names[k], "value": value(k, by_key[k], dark["slot"]), "x": by_key[k], "from": FROM[k]}
-           for _, ks in BUCKETS for k in ks]
 
     def spots(xs: list[dict]) -> list[dict]:
         return [{"place_id": x["place_id"], "place": x["place"], "kind": x["kind"], "slot": x["slot"], "chance": x["chance"], "in10": in10(x["chance"])} for x in xs]
@@ -536,9 +567,11 @@ def summit_block(room: dict, ck: dict | None, feats: list[str], names: dict[str,
                 ("traffic", a90["traffic"]["times"]), ("safety", a90["women_safety"]["times"])]
         shown = [k for k, v in sorted(cand, key=lambda kv: -kv[1]) if r1(v) >= SHOWN_AT]
 
-        def crews(ag: str) -> int:  # model/write_decisions.py crews_for's rule, on the evening's expected reports
-            x = a90[ag]
-            return int(min(3, max(1, math.ceil(max(x["event"], x["light_out"]) / 2.0))))
+        crews_for = model_crews_for()
+
+        def crews(a: dict, ag: str) -> int:  # the model's own crews_for, on the evening's expected reports at BCC's four places
+            x = a[ag]
+            return crews_for([(0, 0, max(x["event"], x["light_out"]))])
 
         plan = {
             "nights": {"day1": d1["nights"]["all"], "day90": d90["nights"]["all"], "day90_large": d90["nights"]["3"]},
@@ -549,7 +582,9 @@ def summit_block(room: dict, ck: dict | None, feats: list[str], names: dict[str,
                                 "from": a90["event_ops"]["peak"].split("-")[0] + ":00"},
                       "garbage_times": r1(a90["sanitation"]["times"]), "traffic_times": r1(a90["traffic"]["times"]),
                       "safety_times": r1(a90["women_safety"]["times"]), "light_times": r1(a90["women_safety"]["light_out_times"])},
-            "crews": {ag: crews(ag) for ag in SHOWN_AGENTS},
+            "crews": {ag: crews(a90, ag) for ag in SHOWN_AGENTS},
+            "crews_day1": {ag: crews(a1, ag) for ag in SHOWN_AGENTS},
+            "crews_rule": "model/write_decisions.py crews_for: min(3, max(1, ceil(expected reports / 2))), on the evening's expected reports at BCC's four places (the event evening, or with the light out if more)",
             "shown": shown,
             "read": {c: {ag: {k: (round(v, 4) if isinstance(v, float) else v) for k, v in x.items()} for ag, x in ck["days"][c]["agents"].items()}
                      for c in ("1", "90")},
@@ -591,6 +626,7 @@ def summit_block(room: dict, ck: dict | None, feats: list[str], names: dict[str,
             "PLAN_DAY90_GARBAGE_TIMES": f"{p90['garbage_times']:.1f}", "PLAN_DAY90_LIGHT_TIMES": f"{p90['light_times']:.1f}",
             "PLAN_DAY90_TRAFFIC_TIMES": f"{p90['traffic_times']:.1f}", "PLAN_DAY90_SAFETY_TIMES": f"{p90['safety_times']:.1f}",
             "PLAN_DAY1_GARBAGE_TIMES": f"{p1['garbage_times']:.1f}", "PLAN_DAY1_LIGHT_TIMES": f"{p1['light_times']:.1f}",
+            "PLAN_DAY1_CROWD_CREWS": str(plan["crews_day1"]["event_ops"]), "PLAN_DAY90_CROWD_CREWS": str(plan["crews"]["event_ops"]),
         })
     return summit, keys
 
@@ -758,6 +794,8 @@ def main() -> None:
         print(f"            {r['at']} {r['place']} -> {' + '.join(r['agents'])} ({r['slot']}); moved "
               + ", ".join(f"{m['key']} {m['before']} to {m['after']}" for m in r["moved"])
               + f"; list {r['rank']['before']} to {r['rank']['after']} of {r['rank']['of']}")
+    for r in sm["reports"]:
+        print(f"  row {r['id']:7s}" + ", ".join(f"{c['key']} {c['before']:g}>{c['x']:g}" if c['before'] != c['x'] else f"{c['key']} {c['x']:g}" for c in r["row"]))
     print("  row       " + ", ".join(f"{c['key']}={c['value']} ({c['from']})" for c in sm["row"]))
     for k in ("without", "with"):
         print(f"  tonight   {k:7s} " + " | ".join(f"{x['place']} ({x['kind']}, {x['slot']}) {x['chance']} = {x['in10']} of 10" for x in sm["tonight"][k]))
@@ -770,7 +808,8 @@ def main() -> None:
         print(f"            day 1: crowd {pl['day1']['crowd']['event']} against {pl['day1']['crowd']['usual']}; garbage {pl['day1']['garbage_times']}x; light out {pl['day1']['light_times']}x")
         print(f"            day 90: crowd {pl['day90']['crowd']['event']} against {pl['day90']['crowd']['usual']}, {pl['day90']['crowd']['times']}x from {pl['day90']['crowd']['from']}; "
               f"garbage {pl['day90']['garbage_times']}x; traffic {pl['day90']['traffic_times']}x; women's safety {pl['day90']['safety_times']}x; light out {pl['day90']['light_times']}x")
-        print(f"            crews {pl['crews']}; shown (at least {SHOWN_AT}x, the model's order): {pl['shown']}")
+        print(f"            crews day 90 {pl['crews']}; day 1 {pl['crews_day1']} (crews_for from model/write_decisions.py)")
+        print(f"            shown (at least {SHOWN_AT}x, the model's order): {pl['shown']}")
     h2 = sm["history"]
     print(f"  bcc       event days in the half year: {h2['bcc_event_days']} ({h2['small']} small, {h2['medium']} medium, {h2['large']} large)")
     print(f"  keys      {len(keys)}: " + ", ".join(f"{k}={v}" for k, v in keys.items()))

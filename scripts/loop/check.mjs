@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// B14 FIGS: the number check (gate M5), by step. Opens chapter 6's arrival, every step's end frame (held) and the closing
+// B14 FIGS: the number check (gate M5), by step; and the words gate M6 forbids, and any {{KEY}} left unfilled. Opens chapter 6's arrival, every step's end frame (held) and the closing
 // page, collects every number on screen (HTML and SVG text, visible, inside the window) and fails on one that is not in
 // numbers.json or loop.figs.json. A number inside one of `summit`'s own strings (a time, a place's name, a decision's
 // words) counts as held; a chance of tonight's may be written as a percent beside its ten evenings. Free: no paid call.
@@ -26,6 +26,11 @@ const [W, H] = opt('--size', '1920x1080').split('x').map(Number);
 const shots = opt('--shots', '');
 const closingWait = Number(opt('--wait', '9000'));
 const asJson = args.includes('--json');
+
+// ---- what may never be on screen (gate M6, B10's smoke list, B14's "Leave alone") ----
+const BANNED = [/whats\s*app/i, /\bcoins?\b/i, /reward points?/i, /\bretrain(s|ed|ing)?\b/i, /\baccura(te|cy)\b/i, /\bcorrect(ly)?\b(?! the| the ones| the last)/i,
+  /\bright\b(?! now)/i, /trained on citizens/i, /\bMAE\b/, /chief's answer/i, /chief’s answer/i, /TiE 2027/i, /cleanest city (since|today)/i, /Rang Panchami/i,
+  /\b\d+ of 560\b/, /nights kept for the test/i, /hidden from the models/i, /time to fix/i, /Built for/i];
 
 // ---- what the files allow ----
 const read = (p) => JSON.parse(readFileSync(join(REPO, p), 'utf8'));
@@ -99,7 +104,7 @@ const onScreen = () => page.evaluate(() => {
   const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = tw.nextNode(); n; n = tw.nextNode()) {
     const s = n.textContent?.trim();
-    if (!s || !/\d/.test(s)) continue;
+    if (!s) continue;
     const el = n.parentElement;
     if (!el || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TITLE', 'title'].includes(el.tagName)) continue;
     if (el.closest('[data-dev], .dv-bar, .dv-note, .dv-steps, .dv-links, .dv-t')) continue; // the dev page's own controls (scrub bar, beat and step picker)
@@ -119,7 +124,10 @@ const look = async (name) => {
   const texts = await onScreen();
   const strays = [];
   const seen = [];
+  const words = [];
   for (const s of texts) {
+    for (const b of BANNED) { const m = s.match(b); if (m) words.push({ word: m[0], text: s.slice(0, 120) }); }
+    if (/\{\{\s*\w*\s*\}\}|\{\{|\}\}/.test(s)) words.push({ word: 'an unfilled {{KEY}}', text: s.slice(0, 120) });
     for (const tok of s.match(NUM) ?? []) {
       const c = canon(tok);
       seen.push(tok);
@@ -127,8 +135,8 @@ const look = async (name) => {
     }
   }
   if (shots) await page.screenshot({ path: join(shots, `${name}.png`) });
-  bad += strays.length;
-  report.push({ screen: name, numbers: seen.length, strays });
+  bad += strays.length + words.length;
+  report.push({ screen: name, numbers: seen.length, strays, words });
 };
 
 const chapterUrl = dev ? urlFor({ chapter: '' }) : urlFor({ chapter: '6' });
@@ -161,8 +169,9 @@ if (asJson) console.log(JSON.stringify({ url: base.toString(), dev, size: `${W}x
 else {
   console.log(`check: ${base} (${dev ? 'the dev page, by step' : 'the site, chapter 6'}) at ${W}x${H}`);
   for (const r of report) {
-    console.log(`  ${r.screen.padEnd(9)} ${r.missing ? 'NOT OPENED' : `${String(r.numbers).padStart(3)} numbers${r.strays.length ? `, ${r.strays.length} not from a file:` : ', all from the files'}`}`);
+    console.log(`  ${r.screen.padEnd(9)} ${r.missing ? 'NOT OPENED' : `${String(r.numbers).padStart(3)} numbers${r.strays.length ? `, ${r.strays.length} not from a file:` : ', all from the files'}${r.words?.length ? `; ${r.words.length} banned or unfilled` : '; no banned word'}`}`);
     for (const s of r.strays) console.log(`            ${s.number}  in "${s.text}"`);
+    for (const w of r.words ?? []) console.log(`            WORD ${w.word}  in "${w.text}"`);
   }
   if (errors.length) console.log(`  page errors: ${errors.length}: ${errors.slice(0, 3).join(' | ')}`);
   console.log(`  ended on screen ${snap.at} (${snap.state})${shots ? `; shots in ${shots}` : ''}`);
