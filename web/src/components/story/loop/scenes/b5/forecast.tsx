@@ -20,7 +20,9 @@ export const MODEL_LIGHT = MODEL.core
 export const AMBER = LAMP.amber
 
 /** From the lanterns down to the city, in on the pools with BCC up and right of centre. */
-export const MAP = { x: 830, y: 370, zoom: 1.6 }
+export const MAP = { x: 845, y: 385, zoom: 1.55 }
+/** Where BCC shows on the frame once the camera is on the map (the legend's leader ends there). */
+const MAP_BCC = { x: 800 + (CITY_ANCHORS.bcc.x - MAP.x) * MAP.zoom, y: 450 + (CITY_ANCHORS.bcc.y - MAP.y) * MAP.zoom }
 export const SHOTS: Shot[] = [
   { at: 0, x: 800, y: 300, zoom: 1 },
   { at: 200, x: 800, y: 300, zoom: 1 },
@@ -118,7 +120,8 @@ export function TonightsForecast(a: SceneArgs) {
         <CitySet time="night" view={a.view} uid="s1-b5" />
         <Forecast a={a} t={t} />
       </Camera>
-      <Label x={800} y={826} text={a.say('legend')} size={40} anchor="middle" long o={phase(t, 5600, 500, 'out')} />
+      <Label x={1560} y={822} text={a.say('legend')} size={40} anchor="end" long o={phase(t, 5600, 500, 'out')}
+        to={[MAP_BCC.x, MAP_BCC.y + 60]} />
       <Label x={1560} y={874} text={a.say('label')} size={30} anchor="end" long o={0.85} />
     </g>
   )

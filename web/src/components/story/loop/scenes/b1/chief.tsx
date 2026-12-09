@@ -31,10 +31,10 @@ export const CHIEF = { x: 800, y: -230, s: 1.15 }
 /** The four that light stand at the front, the dark road's two at the outer ends (so its card goes two ways); the four
  * that wait stand behind, smaller. */
 export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: boolean }[] = [
-  { id: 'water', x: 290, y: -250, s: 0.85, front: false },
-  { id: 'roads', x: 500, y: -280, s: 0.85, front: false },
-  { id: 'emergency', x: 1100, y: -280, s: 0.85, front: false },
-  { id: 'event_ops', x: 1310, y: -250, s: 0.85, front: false },
+  { id: 'water', x: 200, y: -250, s: 0.85, front: false },
+  { id: 'roads', x: 420, y: -290, s: 0.85, front: false },
+  { id: 'emergency', x: 1180, y: -290, s: 0.85, front: false },
+  { id: 'event_ops', x: 1400, y: -250, s: 0.85, front: false },
   { id: 'women_safety', x: 330, y: -40, s: 1.25, front: true },
   { id: 'sanitation', x: 620, y: -10, s: 1.25, front: true },
   { id: 'traffic', x: 980, y: -10, s: 1.25, front: true },
@@ -164,7 +164,7 @@ export function OneChief(a: SceneArgs) {
         ))}
         <Chief x={CHIEF.x} y={CHIEF.y} s={CHIEF.s} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
-          <Label x={CHIEF.x} y={CHIEF.y + 48} text={a.say('chief')} size={44} anchor="middle" o={named} />
+          <Label x={CHIEF.x - 96} y={CHIEF.y - 150} text={a.say('chief')} size={44} anchor="end" o={named} />
         )}
         {AGENTS.filter((g) => g.front).map((g) => {
           const card = ORDER.find((r) => PLAN[r].to.includes(g.id))!

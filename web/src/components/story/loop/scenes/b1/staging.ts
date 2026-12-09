@@ -32,7 +32,7 @@ export const FRAME = {
   food: { x: 1170, y: 640, zoom: 2.2 },
   gate: { x: 840, y: 660, zoom: 2.2 },
   close: { x: 420, y: 690, zoom: 3.4 },
-  hold: { x: 790, y: 590, zoom: 1.35 },
+  hold: { x: 785, y: 596, zoom: 1.45 },
 }
 const toWorld = (f: { x: number; y: number; zoom: number }, sx: number, sy: number) => ({ x: f.x + (sx - W / 2) / f.zoom, y: f.y + (sy - H / 2) / f.zoom })
 
