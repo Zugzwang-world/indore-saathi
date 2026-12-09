@@ -163,7 +163,7 @@ function RowQueue({ t, k }: { t: number; k: number }) {
   if (k <= 0) return null
   const out: ReactElement[] = []
   for (let j = 0; j < QUEUE_N; j++) {
-    const y = CHANNEL_Y - 40 - j * 30
+    const y = CHANNEL_Y - 30 - j * 22
     const go = j >= 2 ? phase(t, 5000 + (QUEUE_N - 1 - j) * 260, 420, 'in') : 0
     if (go >= 1) continue
     const x = 60 + (330 - 60) * go
@@ -362,6 +362,9 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const totalNow = t < TREES_AT || cut <= 0 ? modelsPart : full.replace(fig('MODELS_N'), models).replace(fig('TREES_TOTAL'), trees)
   // List 5: the forest shrinks as one into the first grove's place, then hands over to that grove.
   const sh = shrink3(t), ft = forestT(sh), fo = 1 - swap3(t)
+  // List 6: at 4.2's hold, once the last ball has left, the forest dims so the pile against its outline reads; it comes
+  // back as it gathers into its sheaf.
+  const foH = fo * (1 - 0.32 * phase(t, 13900, 700, 'inOut') * (1 - phase(t, 15250, 600, 'inOut')))
   // The heap and its words shrink aside as the camera pulls back, and go (they are what is left, not the models).
   const aside = leave3(t)
   // List 6: the errors left shrink into the model's own lantern (they are what it still gets wrong), not off the stage.
@@ -389,7 +392,16 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={2.5}>
         <MachineSet part="grove" view={view} uid={uid} />
         {/* ART round 4: the room's key, one hanging lantern (NightStage's light without its background, which would cover SETS's room): upper left over the one tree in 4.1, over the newest trees at the front in 4.2, at half in 4.3. */}
-        {(() => { const a = phase(t, 8200, 1500, 'inOut'), c = phase(t, 15250, 1350, 'inOut'); const x = (560 + 240 * a) * (1 - c) + 640 * c, y = (70 + 290 * a) * (1 - c) - 40 * c, f = (FLOOR - 116 * a) * (1 - c) + 740 * c; return <RoomLamp uid={uid} x={x} y={y} floor={f} k={1 - 0.35 * c} /> })()}
+        {/* List 6: the cone finds the trunk as it rises (4.1), stays on the forest (4.2), follows the forest into its one
+            model's place (4.3's start), then opens over the groves as they fill. */}
+        {(() => {
+          const e = phase(t, 2300, 1300, 'inOut'), a = phase(t, 8200, 1500, 'inOut'), c = phase(t, 15250, 1350, 'inOut'), d = phase(t, 17000, 1700, 'inOut')
+          const x1 = 560 + (TRUNK.pts[0][0] - 560) * e
+          const x = ((x1 + (800 - x1) * a) * (1 - c) + SAN_PATCH.x * c) * (1 - d) + 640 * d
+          const y = ((70 + 290 * a) * (1 - c) - 40 * c) * (1 - d) - 40 * d
+          const f = ((FLOOR - 116 * a) * (1 - c) + (SAN_PATCH.y + 12) * c) * (1 - d) + 740 * d
+          return <RoomLamp uid={uid} x={x} y={y} floor={f} k={1 - 0.35 * d} />
+        })()}
         {/* List 6: "Is this report real?" stands in its own light, a second lamp over the one apart. */}
         {t >= S3.start && ground3(t, 'doubt') > 0 && <RoomLamp uid={`${uid}-d`} x={DOUBT.x} y={-40} floor={DOUBT.y + 12} k={0.7 * ground3(t, 'doubt')} />}
         {t < 3000 && <Sheet t={t} sm={summit} uid={uid} />}
@@ -409,9 +421,9 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           </g>
         )}
         {t >= S2.start && t < S3.start && <Sips t={t} />}
-        {t >= S2.start && fo > 0 && <g transform={ft} opacity={fo.toFixed(3)}><Grove t={t} uid={uid} /></g>}
+        {t >= S2.start && fo > 0 && <g transform={ft} opacity={foH.toFixed(3)}><Grove t={t} uid={uid} /></g>}
         {q0 < 1 && fo > 0 && (
-          <g transform={ft} opacity={fo.toFixed(3)}><g transform={tree0}>
+          <g transform={ft} opacity={foH.toFixed(3)}><g transform={tree0}>
             <TreeArt grow={grow} stream={stream1(t) * (1 - 0.6 * dim) * (1 - 0.7 * phase(t, 9700, 600, 'inOut'))} flow={flow} beads={beads1(t) * (1 - dim)}
               ask={(id) => ask1(t, id)} light={light} dim={0} beadFill={`url(#${uid}-bead)`}
               queue={t < S2.start ? queue1(t) : undefined} main={onMain} front={pour1(t)} piles={piles1(t) * (1 - dim)} />
@@ -431,7 +443,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}
         <Lights blur={12} strength={0.9} mode="screen">
           {q0 < 1 && fo > 0 && (
-            <g transform={ft} opacity={fo.toFixed(3)}><g transform={tree0}>
+            <g transform={ft} opacity={foH.toFixed(3)}><g transform={tree0}>
               <StreamLights grow={grow} k={0.4 * stream1(t) * (1 - dim) * (1 - phase(t, 9700, 600, 'inOut')) * (0.86 + 0.14 * sway(7, life, 0.25))} />
               <BlossomLights grow={grow} light={(id) => light(id) * (1 - 0.5 * dim)} />
             </g></g>
