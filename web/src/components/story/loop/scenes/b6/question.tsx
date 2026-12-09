@@ -9,7 +9,7 @@ import { C, GROUND, SAFE_W } from '../../engine/kit'
 import type { View } from '../../engine/kit'
 import type { Summit } from '../../data'
 import { BCC_ANCHORS, BccSet } from '../../sets'
-import { Chief, Crew, LightOf, Person, type Light } from './cast'
+import { CREW_COLOR, Chief, Crew, LightOf, Person, type Light } from './cast'
 import { Crowd, ThoughtDots, chiefHeadAt, chiefLook, crowdPhones, type CrowdProps } from '../../cast'
 import { Glow, Lights, anticipate } from '../../kit'
 import { ARCH as ART_ARCH, BRASS, LAMP, mixLab } from '../../art'
@@ -163,6 +163,8 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
       )}
       <g opacity={goneO}>
         <Heading side={1} t={t} title={say('day90')} seen={fig('PLAN_DAY90_NIGHTS')} count={SEEN90.length} />
+        <Answer side={0} t={t} say={say} fig={fig} />
+        <Answer side={1} t={t} say={say} fig={fig} />
       </g>
       <g transform={awayT} opacity={goneO}>
         <Asked t={t} say={say} />
@@ -224,7 +226,7 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
   const x = ARCH_X[side]
   return (
     <g>
-      <Label x={x} y={ARCH.crown - 205} size={50} dim={side === 0} o={t >= Q.arches + side * Q.archGap + 380 ? 1 : 0}>{title}</Label>
+      <Label x={x} y={ARCH.crown - 190} size={50} dim={side === 0} o={t >= Q.arches + side * Q.archGap + 380 ? 1 : 0}>{title}</Label>
       {/* One short number beside its pile of nights, no sentence on the rim. */}
       {count > 0 && (() => {
         const c = crownAt(side, count - 1, count)
@@ -234,6 +236,42 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
   )
 }
 
+
+/**
+ * Each cloud's answer, under it, landing last (after Day 90's thirteen have arced in): one short line, large, and a row of
+ * small marks, each a department's colour and its times-as-much (summit.plan through FIGS). Day 1 answers as usual.
+ * The lines are FIGS's `answer1` and `answer90` once they exist (asked); until then the nearest labels already there.
+ */
+const MARKS: Record<0 | 1, { kind: 'sanitation' | 'electrician' | 'traffic' | 'patrol'; key: string }[]> = {
+  0: [{ kind: 'sanitation', key: 'PLAN_DAY1_GARBAGE_TIMES' }, { kind: 'electrician', key: 'PLAN_DAY1_LIGHT_TIMES' }],
+  1: [{ kind: 'sanitation', key: 'PLAN_DAY90_GARBAGE_TIMES' }, { kind: 'electrician', key: 'PLAN_DAY90_LIGHT_TIMES' },
+    { kind: 'traffic', key: 'PLAN_DAY90_TRAFFIC_TIMES' }, { kind: 'patrol', key: 'PLAN_DAY90_SAFETY_TIMES' }],
+}
+const sayOr = (say: (k: string) => string, k: string, alt: string) => { try { return say(k) || say(alt) } catch { return say(alt) } }
+function Answer({ side, t, say, fig }: { side: 0 | 1; t: number; say: (k: string) => string; fig: (k: string) => string }): ReactElement | null {
+  const at = Q.lookR + 120 * SEEN90.length + 700 + side * 350
+  const o = shown(t, at, 360)
+  if (o <= 0.01) return null
+  const x = ARCH_X[side]
+  const line = side ? sayOr(say, 'answer90', 'crowd') : sayOr(say, 'answer1', 'garbage1')
+  const marks = MARKS[side]
+  const gap = 132
+  const rise = 10 * (1 - ph(t, at, 420, ARRIVE))
+  return (
+    <g opacity={o} transform={`translate(0 ${rise.toFixed(1)})`}>
+      <Label x={x} y={ARCH.foot + 48} size={side ? 34 : 34} dim={side === 0} tone={side ? 'amber' : undefined}>{line}</Label>
+      {marks.map((m, j) => {
+        const mx = x + (j - (marks.length - 1) / 2) * gap
+        return (
+          <g key={m.kind} opacity={side ? 1 : 0.7}>
+            <circle cx={mx - 34} cy={ARCH.foot + 84} r={10} fill={side ? CREW_COLOR[m.kind] : '#9A98A8'} stroke="#FFF3E6" strokeOpacity={0.6} strokeWidth={2} />
+            <Label x={mx - 18} y={ARCH.foot + 93} size={26} anchor="start" dim={side === 0}>{`×${fig(m.key)}`}</Label>
+          </g>
+        )
+      })}
+    </g>
+  )
+}
 
 /** A crown's tile size: the nights as separate tiles, the large events larger (NightWindow is TILE.w wide at s 1). */
 const CROWN_S = 2.4 // NightTile about 1.18: as tall as the "Day 90" label, the same window as 6.1's
@@ -249,7 +287,7 @@ export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: numb
   for (let k = 0; k < j; k++) x += tileW(sizes[k]) + CROWN_GAP
   // Feet on one line: a larger tile stands taller, not lower.
   const h = (tileW(sizes[j] ?? 1) / TILE.w) * TILE.h * 0.5
-  return { x: x + tileW(sizes[j] ?? 1) / 2, y: ARCH.foot + 42 + h } // hung under its cloud: the memory it draws on
+  return { x: x + tileW(sizes[j] ?? 1) / 2, y: ARCH.crown - 112 - h } // above its cloud: the memory it draws on
 }
 
 /** The orbit letting go (the loop shrinks back), and the two memories flying to their crowns. */
