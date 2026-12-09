@@ -1,7 +1,7 @@
 // The people's colours and light (B14 CAST-P), read from ART's tokens (loop/art/, docs/loop2/ART.md) and nowhere else:
 // skin, cloth, the print, the face's parts, the phone's warm light, the rim by time of day, the crews' uniforms.
 // Every blend is in OKLab (mixLab, inLight). Pure: no clock.
-import { CANE, CLOTH, FACE, IRON, LAMP, LIGHT, NIGHT, PHONE, PRINT, SHADOW, SKIN, STEEL, TIME, WOOD, inLight, mixLab, uniform, type Tone, type TimeOfDay } from '../../art'
+import { CANE, CLAY, CLOTH, FACE, IRON, LAMP, LIGHT, NIGHT, PHONE, PRINT, SHADOW, SKIN, STEEL, TIME, WOOD, inLight, mixLab, uniform, type Tone, type TimeOfDay } from '../../art'
 
 export { inLight, mixLab, type TimeOfDay }
 
@@ -35,6 +35,7 @@ export const LOOK = {
   iron: IRON,
   steel: STEEL,
   cane: CANE,
+  clay: CLAY,
   /** A crew vest's reflective bands (ART's uniform). */
   reflect: uniform('sanitation').reflect,
   lampCore: LAMP.core,
