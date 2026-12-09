@@ -95,7 +95,8 @@ export function bead1(t: number): { x: number; y: number; k: number } {
 export function question1(t: number, id: number): { k: number; big: number } {
   const a = ASKED.find((q) => q.id === id)
   if (!a) return { k: 0, big: 0 }
-  return { k: phase(t, a.at, 360, 'out'), big: 1 - phase(t, a.until, 450, 'inOut') }
+  // Once all three are asked, they come back on the lit path at a readable size for the hold (the board critic).
+  return { k: phase(t, a.at, 360, 'out'), big: Math.max(1 - phase(t, a.until, 450, 'inOut'), 0.55 * phase(t, 6000, 500, 'inOut')) }
 }
 
 /** The gate's flash as its question is asked (the main way's forks only): up fast, held, down slow. */
@@ -143,7 +144,7 @@ export const SHOTS1: Shot[] = (() => {
   out.push({ at: Math.round(mid), x: m.x + 80, y: 560, zoom: 0.9, ease: 'in' })
   out.push({ at: TRAVEL[0] + TRAVEL[1], x: R.x + 40, y: 600, zoom: 1.04, ease: 'out' })
   // Up with the trunk to the whole tree, then still while the questions are asked (list 3: lock the camera).
-  out.push({ at: LEVEL[1][0] + LEVEL[1][1], x: 800, y: 458, zoom: 1, ease: 'inOut' })
-  out.push({ at: S1.figureAt, x: 800, y: 452, zoom: 1, ease: 'inOut' })
+  out.push({ at: LEVEL[1][0] + LEVEL[1][1], x: 800, y: 434, zoom: 0.92, ease: 'inOut' })
+  out.push({ at: S1.figureAt, x: 800, y: 430, zoom: 0.92, ease: 'inOut' })
   return out
 })()

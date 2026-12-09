@@ -7,6 +7,9 @@ import { LABEL, Label, MODEL, SHADOW, mixLab } from '../../art'
 import { measure } from '../../cast'
 import { hash } from '../../kit'
 import { EDGE_TO, EDGES, INFLOW, LEAF_MAX, LEAVES, NODES, ROOT, SPLITS, STREAM_W, TRUNK, at, pathOf, type TEdge } from './tree'
+import { MAIN } from './s1-one-tree'
+/** The lit path's leaf: the one blossom that glows brightest (list 3: the lit path ends in the brightest leaf). */
+const LEAD = MAIN[MAIN.length - 1]
 
 /** Beat 4's colours, all from ART's tokens: violet is the models' light only (limbs, forks, blossoms); the history's rows
  *  running through them are cream (amber is only tonight's and what a report changed, and tonight's rows do not enter). */
@@ -184,8 +187,8 @@ function Blossoms({ grow, light }: { grow: Grow; light: (id: number) => number }
         const v = leafK(n.leaf ?? 0)
         return (
           <g key={n.id}>
-            {l > 0 && <circle cx={n.x} cy={n.y - 6} r={(8 + 16 * v) * (0.6 + 0.4 * l)} fill={TP.blossom} opacity={0.1 * l * v} />}
-            <circle cx={n.x} cy={n.y - 6} r={6 + 7 * v} fill={l > 0 ? (v > 0.8 ? TP.blossomHot : TP.blossom) : TP.limbDim} opacity={0.35 + 0.6 * l * (0.35 + 0.65 * v)} />
+            {l > 0 && n.id === LEAD && <circle cx={n.x} cy={n.y - 6} r={20 * (0.6 + 0.4 * l)} fill={TP.blossom} opacity={0.14 * l} />}
+            <circle cx={n.x} cy={n.y - 6} r={n.id === LEAD ? 13 : 6 + 7 * v} fill={l > 0 ? (n.id === LEAD ? TP.blossomHot : TP.blossom) : TP.limbDim} opacity={n.id === LEAD ? 0.35 + 0.65 * l : 0.35 + 0.45 * l * (0.35 + 0.65 * v)} />
           </g>
         )
       })}
@@ -201,7 +204,7 @@ export function BlossomLights({ grow, light }: { grow: Grow; light: (id: number)
         const l = light(n.id)
         if (grow(n.id) < 1 || l <= 0) return null
         const v = leafK(n.leaf ?? 0)
-        return <circle key={n.id} cx={n.x} cy={n.y - 6} r={6 + 12 * v} fill={v > 0.8 ? TP.blossomHot : TP.blossom} opacity={l * 0.75 * Math.min(0.6, v) * Math.min(0.6, v)} />
+        return <circle key={n.id} cx={n.x} cy={n.y - 6} r={n.id === LEAD ? 16 : 6 + 12 * v} fill={n.id === LEAD ? TP.blossomHot : TP.blossom} opacity={n.id === LEAD ? l * 0.6 : l * 0.3 * Math.min(0.6, v) * Math.min(0.6, v)} />
       })}
     </g>
   )
@@ -257,8 +260,8 @@ export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: n
         const o = k * (0.78 + 0.22 * big)
         return (
           <g key={id} transform={`translate(${ax} ${(ay + (1 - k) * 10).toFixed(1)})`}>
-            {big > 0.02 && <Label x={0} y={0} text={l1} size={s1} anchor={root ? 'start' : 'end'} o={o * big} long />}
-            {rest.length > 0 && <Label x={0} y={(s1 * 0.28 + s2 * 0.92) * big} text={rest.join(' ')} size={s2} anchor={root ? 'start' : 'end'} o={o * (0.6 + 0.25 * big)} long />}
+            {big > 0.02 && <Label x={0} y={0} text={l1} size={s1} anchor={root ? 'start' : 'end'} o={o * Math.min(1, 2 * big)} long />}
+            {rest.length > 0 && <Label x={0} y={(s1 * 0.28 + s2 * 0.92) * Math.min(1, 2 * big)} text={rest.join(' ')} size={s2} anchor={root ? 'start' : 'end'} o={o * (0.6 + 0.25 * big)} long />}
           </g>
         )
       })}

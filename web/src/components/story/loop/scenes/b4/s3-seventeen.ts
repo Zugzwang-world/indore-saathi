@@ -21,20 +21,27 @@ export const leave3 = (t: number) => phase(t, 15000, 380, 'out')
  * trees, the nearest first) 65 ms apart, each tree a little after its neighbours, so they overlap and never all move
  * at once. Each flies on an arc (ARC3 units high at the front, less far back).
  */
-const GROUP = 18
-export const gather3 = (t: number, i: number, _n: number) => {
-  if (i <= 0) return phase(t, 15250, 850, 'inOut')
-  const g = Math.floor((i - 1) / GROUP)
-  return phase(t, 15250 + 80 + g * 65 + hash(i, 7) * 70, 850, 'inOut')
-}
-export const ARC3 = 90
-
 /** Patch p growing (its trees from the middle out), and its lantern forming after. */
 const P0 = 16400, SPREAD = 2500
 export function patchStart(p: Patch): number {
   if (p.order === 0) return 15250
   return P0 + rush(p.order - 1, PATCHES.length - 1, SPREAD, 5) + (p.kind === 'doubt' ? 250 : 0)
 }
+
+/**
+ * The forest gathers into the seventeen groves, never empties (list 3, the board critic): the grove's trees are dealt
+ * out to the seventeen in turn ("Together they make 17 models"), and each tree stays standing until its grove is about
+ * to land, then flies into it on an arc, so the stage is never bare.
+ */
+const BY_ORDER = [...PATCHES].sort((a, b) => a.order - b.order)
+export const gatherTo = (i: number): Patch => BY_ORDER[Math.max(0, i) % BY_ORDER.length] ?? PATCHES[0]
+export const gather3 = (t: number, i: number, _n: number) => {
+  if (i <= 0) return phase(t, 15250, 850, 'inOut')
+  const p = gatherTo(i)
+  const at = p.order === 0 ? 15250 + hash(i, 7) * 300 : patchStart(p) - 650 + hash(i, 7) * 180
+  return phase(t, at, 800, 'inOut')
+}
+export const ARC3 = 90
 export const patch3 = (t: number, p: Patch) => (p.order === 0 ? phase(t, 15250, 1500, 'inOut') : phase(t, patchStart(p), 650, 'out'))
 export const lantern3 = (t: number, p: Patch) => phase(t, patchStart(p) + (p.order === 0 ? 1300 : 450), 520, 'out')
 

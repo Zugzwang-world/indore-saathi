@@ -6,16 +6,16 @@
 // sixteen more grow beside it in three beds, each its true size, 1,927 trees in all (step 3).
 import type { ReactElement } from 'react'
 import { BEAD, LABEL, LAMP, Label, MODEL, NIGHT, SHADOW, mixLab } from '../../art'
-import { Lantern as CastLantern, RowStrip } from '../../cast'
+import { AGENT_COLOR, Lantern as CastLantern, RowStrip } from '../../cast'
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { Camera, Lights, phase, sway } from '../../kit'
 import { MachineSet, SHEET_BOX } from '../../sets'
 import { cellsOf } from '../b2/model'
 import { TONIGHT } from '../b3/history'
-import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, lanternAt, type Patch } from './grove'
+import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, bundleOf, lanternAt, type Patch } from './grove'
 import { ASKED, ask1, bead1, beads1, grow1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1, YES_NO_AT } from './s1-one-tree'
 import { back2, count2, drop, heap2, label2, left2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
-import { ARC3, gather3, groupLabel3, lantern3, leave3, lgbm3, once3, patch3, S3, SHOTS3, total3 } from './s3-seventeen'
+import { ARC3, gather3, gatherTo, groupLabel3, lantern3, leave3, lgbm3, once3, patch3, S3, SHOTS3, total3 } from './s3-seventeen'
 import { CHANNEL_Y, FLOOR, INFLOW, ROOT, SHEET_EDGE } from './tree'
 import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, TreeArt, YesNo } from './TreeArt'
 
@@ -159,9 +159,10 @@ function Grove({ t, uid }: { t: number; uid: string }) {
     // Further back is dimmer (haze in the dark room); the grove as a whole stays under the pool, the step's lead.
     const depth = Math.pow(slot.s / STEP_BACK.s, 1.5)
     // Gathering, each tree flies on an arc (lower far back), not along a straight smear; the far ones fade sooner.
-    const x = slot.x + (SAN_PATCH.x - slot.x) * q
-    const y = slot.y + (SAN_PATCH.y - slot.y) * q - ARC3 * (0.35 + 0.65 * Math.min(1, depth)) * Math.sin(Math.PI * q)
-    const s = Math.exp(Math.log(slot.s) + (Math.log(SAN_PATCH.s) - Math.log(slot.s)) * q) * g
+    const to = gatherTo(i)
+    const x = slot.x + (to.x - slot.x) * q
+    const y = slot.y + (to.y - slot.y) * q - ARC3 * (0.35 + 0.65 * Math.min(1, depth)) * Math.sin(Math.PI * q)
+    const s = Math.exp(Math.log(slot.s) + (Math.log(to.s) - Math.log(slot.s)) * q) * g
     out.push(<use key={i} href={`#${uid}-mini`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={(0.75 * stage * (0.12 + 0.88 * depth) * (0.45 + 0.55 * (1 - phase(t, treeAt(i) + 150, 700, 'inOut'))) * (0.6 + 0.4 * g) * (1 - Math.pow(q, 0.5 + Math.min(1, depth)))).toFixed(3)} />)
   }
   return <g>{out}</g>
@@ -186,17 +187,23 @@ function Sips({ t }: { t: number }) {
   return <g>{out}</g>
 }
 
-/** A model's lantern: CAST-T's, one violet family (the models' light), each agent only as its small icon's colour inside
- *  the glass; its shape says its kind (a globe for "How many", a tall lantern with clock ticks for "How long", a diamond
- *  with an eye for "Is this real"). Hung in the middle of its tree's crown. */
-const lanternScale = (p: Patch) => 1.25 * p.ds
+/** A model's lantern: CAST-T's, small, its shape its kind (a globe for "How many", a tall lantern with clock ticks for
+ *  "How long", a diamond with an eye for "Is this real"). No icon (the board critic: no badges on the trees): the agent's
+ *  mark is only the colour of its glass. Hung in its tree's crown, sized with the tree. */
+const lanternScale = (p: Patch) => p.ds * 0.15 + p.s * 0.9
 function Lantern({ p, k }: { p: Patch; k: number }) {
   if (k <= 0) return null
   const L = lanternAt(p)
-  return <CastLantern x={L.x} y={L.y} s={0.7 * lanternScale(p)} kind={p.kind} agent={p.agent ?? undefined} lit={k} k={k} />
+  const s = lanternScale(p) * (0.6 + 0.4 * Math.min(1, k))
+  return (
+    <g>
+      <CastLantern x={L.x} y={L.y} s={lanternScale(p)} kind={p.kind} lit={k} k={k} />
+      {p.agent && <ellipse cx={L.x} cy={L.y} rx={(22 * s).toFixed(1)} ry={(27 * s).toFixed(1)} fill={AGENT_COLOR[p.agent]} opacity={(0.62 * Math.min(1, k)).toFixed(3)} />}
+    </g>
+  )
 }
 
-/** The seventeen: each model one tree, its size its true tree count, its lantern lit at its foot. */
+/** The seventeen: each model a bundle of trees in proportion to its tree count, its lantern lit in its crown. */
 function Garden({ t, uid }: { t: number; uid: string }) {
   const sorted = [...PATCHES].sort((a, b) => a.y - b.y)
   return (
@@ -204,14 +211,16 @@ function Garden({ t, uid }: { t: number; uid: string }) {
       {sorted.map((p) => {
         const k = patch3(t, p)
         if (k <= 0) return null
-        const s = p.s * (p.order === 0 ? 1 : 0.15 + 0.85 * k)
-        // A model is many trees (list 3): its lantern tree with a bundle behind it, one more tree for about every 30 of
-        // its trees (1 to 7), fanned left and right and a little further back, smaller and dimmer.
-        const n = Math.max(1, Math.min(7, Math.round(p.trees / 30)))
+        // Each lands with a small pop and settles (list 3): up past its size by about 6 % at 0.8 of its way, then back.
+        const pop = k >= 1 ? 1 : 1 - (1 - k) * (1 - 1.6 * k)
+        const s = p.s * (p.order === 0 ? 1 : Math.max(0.15, pop))
+        // A model is many trees (list 3): its lantern tree with a bundle behind it, one more tree for about every 33 of
+        // its trees (1 to 8), fanned left and right and a little further back, smaller and dimmer.
+        const n = bundleOf(p.trees)
         const bundle: ReactElement[] = []
         for (let j = n - 1; j >= 1; j--) {
           const side = j % 2 ? -1 : 1, step = Math.ceil(j / 2)
-          const bx = p.x + side * step * 64 * s, by = p.y - step * 9 * s, bs = s * 0.74
+          const bx = p.x + side * step * 30 * s, by = p.y - step * 12 * s, bs = s * 0.8
           bundle.push(<use key={j} href={`#${uid}-mini`} transform={`translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${bs.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={(0.5 * k).toFixed(3)} />)
         }
         return (
@@ -319,7 +328,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             const L = lanternAt(p)
             const sc = lanternScale(p)
             // A lantern's light breathes a little on idle life (its glow only; the lantern itself stands still).
-            return <ellipse key={p.id} cx={L.x} cy={L.y} rx={16 * sc} ry={20 * sc} fill={MODEL.core} opacity={(0.55 + 0.08 * sway(p.order + 50, life, 0.2)) * lk} />
+            return <ellipse key={p.id} cx={L.x} cy={L.y} rx={20 * sc} ry={25 * sc} fill={MODEL.core} opacity={(0.55 + 0.08 * sway(p.order + 50, life, 0.2)) * lk} />
           })}
         </Lights>
       </Camera>

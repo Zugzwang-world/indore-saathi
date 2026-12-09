@@ -79,14 +79,21 @@ const ORDER_AGENT = MODELS.filter((m) => m.kind === 'demand').map((m) => m.agent
 const MOST = Math.max(1, ...MODELS.map((m) => m.trees))
 
 /** A tree's real size for its count: its area in proportion to the count (by the square root), the smallest still a tree. */
-export const sizeFor = (trees: number) => 0.15 + 0.3 * Math.sqrt(trees / MOST)
+export const sizeFor = (trees: number) => 0.1 + 0.16 * Math.sqrt(trees / MOST)
+
+/** How many trees a model's bundle shows: its lantern tree and one more for about every 33 of its trees (1 to 8). */
+export const bundleOf = (trees: number) => Math.max(1, Math.min(8, Math.round(trees / 33)))
 
 /**
- * The garden of seventeen: two beds running back into the garden on either side, four deep and two wide, "How many
- * reports tonight?" on the left and "How long to fix?" on the right, the same agent at the same place in each; "Is
- * this report real?" set apart in front, between them.
+ * The garden of seventeen (list 3: countable, spaced, no overlap): three groups under their questions, "How many
+ * reports tonight?" on the left and "How long to fix?" on the right, each two rows of four (the back row set between
+ * the front row's gaps), the same agent at the same place in each; "Is this report real?" alone in front, between them.
  */
-export const BED = { rows: [-0.02, 0.2, 0.4, 0.58], cols: [0.62, 0.3], doubt: { u: 0, d: -0.16 } }
+export const BED = {
+  rows: [0, 0.48],
+  cols: [[0.2, 0.4, 0.6, 0.8], [0.3, 0.5, 0.7, 0.9]],
+  doubt: { u: 0, d: -0.16 },
+}
 export const PATCHES: Patch[] = (() => {
   const out: Patch[] = []
   MODELS.forEach((m) => {
@@ -97,8 +104,9 @@ export const PATCHES: Patch[] = (() => {
     }
     const side = m.kind === 'demand' ? -1 : 1
     const i = Math.max(0, ORDER_AGENT.indexOf(m.agent))
-    const d = BED.rows[Math.floor(i / 2)] ?? 0.6
-    const u = side * (BED.cols[i % 2] ?? 0.3)
+    const row = Math.min(1, Math.floor(i / 4))
+    const d = BED.rows[row] ?? 0.48
+    const u = side * (BED.cols[row]?.[i % 4] ?? 0.5)
     const p = place(u, d, sizeFor(m.trees))
     out.push({ id: m.id, kind: m.kind, agent: m.agent, trees: m.trees, ...p, ds: grovePoint(u, d).s, order: 0 })
   })
@@ -114,11 +122,11 @@ export const SAN_PATCH = PATCHES.find((p) => p.id === figs.tree?.model) ?? PATCH
 
 /** Where a model's lantern hangs: in the middle of its tree's crown, so a model reads as one thing, its trees and its
  *  light (the crown's middle is 300 above the foot at s 1). */
-export const lanternAt = (p: Patch): { x: number; y: number } => ({ x: p.x - CROWN_DX * p.s * NARROW, y: p.y - 300 * p.s })
+export const lanternAt = (p: Patch): { x: number; y: number } => ({ x: p.x - CROWN_DX * p.s * NARROW, y: p.y - 380 * p.s })
 
-/** The bed's name sits on the floor in front of its front row, clear of the floor's channel (y 816). */
+/** The group's name sits on the floor in front of its front row, clear of the floor's channel (y 816). */
 export const bedFront = (kind: 'demand' | 'ttf') => {
-  const p = grovePoint((kind === 'demand' ? -1 : 1) * 0.46, 0)
+  const p = grovePoint((kind === 'demand' ? -1 : 1) * 0.5, 0)
   return { x: p.x, y: p.y + 26 }
 }
 

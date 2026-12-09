@@ -111,8 +111,8 @@ export const wrongLabel2 = (t: number) => phase(t, 9500, 400, 'out')
 
 /** The camera's one idea: down to the floor with the stepping tree, so the grove stands over its pool. */
 export const SHOTS2: Shot[] = [
-  { at: 8000, x: 800, y: 452, zoom: 1 },
-  { at: 8250, x: 800, y: 452, zoom: 1.015, ease: 'inOut' },
+  { at: 8000, x: 800, y: 430, zoom: 0.92 },
+  { at: 8250, x: 800, y: 434, zoom: 0.935, ease: 'inOut' },
   { at: 9800, x: 800, y: 500, zoom: 1.15, ease: 'inOut' },
   { at: 13200, x: 800, y: 504, zoom: 1.13, ease: 'out' },
 ]
