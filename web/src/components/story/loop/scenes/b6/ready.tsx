@@ -12,10 +12,11 @@ import { GROUND, SAFE_W } from '../../engine/kit'
 import type { View } from '../../engine/kit'
 import type { Summit } from '../../data'
 import { Glow, Lights, warmUp } from '../../kit'
+import { Haze, LAMP, RimFilter, TIME } from '../../art'
 import { BCC_ANCHORS, BCC_CROWD, BccSet } from '../../sets'
 import { Bin, Cart, Cone, Crew, Person } from './cast'
 import { ARRIVE, CAM, LEAVE, SMALL, landing, mix, ph, rush, shown, sway } from './ease'
-import { Label, Leader, TEXT, WORLD, archPath, sAt } from './props'
+import { Label, WORLD, archPath, sAt } from './props'
 import { ARCH, ARCH_X, Day90People, FOCUS, INSIDE } from './question'
 import { R } from './time'
 
@@ -50,6 +51,15 @@ function twoLines(s: string): [string, string] {
   return at < 0 ? [s, ''] : [s.slice(0, at), s.slice(at + 1)]
 }
 
+/** ART's first gold, its sun (BCC units: low behind the hall, right of the gate, so it backlights the crews and leaves
+ * the relit lamp on the left the warmest point of light), and where the sky meets the far city. */
+const GOLD = TIME.gold
+const HORIZON = 560
+const SUN = { x: 1180, y: 548, light: 300 }
+/** Where the sky grade ends (of its run from the top of the resting shot to the ground): it fades out below the horizon, no edge. */
+const SKY_TOP = 330
+const FADE = (HORIZON - SKY_TOP) / (GROUND - SKY_TOP)
+
 /** The relit lamp: the light leaving its head (BCC units). */
 const BULB = { x: A.deadLampHead.x, y: A.deadLampHead.y + 16 }
 const lampOf = (t: number) => warmUp(t, R.light + 380, 1000, 6)
@@ -74,24 +84,28 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
       <defs>
         <clipPath id={`${uid}-open`}><path d={clip} /></clipPath>
         <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={TEXT.gold} stopOpacity={0.5} />
-          <stop offset="1" stopColor={TEXT.gold} stopOpacity={0} />
+          <stop offset="0" stopColor={LAMP.glass} stopOpacity={0.5} />
+          <stop offset="1" stopColor={LAMP.glass} stopOpacity={0} />
         </linearGradient>
+        <RimFilter id={`${uid}-rim`} rim={GOLD.rim} w={1.8} light={SUN.light} />
       </defs>
       <g transform={pushOf(t)}>
         <g clipPath={p < 1 ? `url(#${uid}-open)` : undefined}>
           <BccSet time="dawn" lamp={lamp} calm={1} view={view} uid={`${uid}-dawn`} />
           {night > 0.001 && <g opacity={night}><BccSet time="night" lamp={1} calm={1} view={view} uid={`${uid}-a1`} /></g>}
+          <FirstGold k={1 - night} uid={uid} />
           <Day90People t={Math.min(t, R.open)} life={life} fig={fig} summit={summit} o={1 - ph(t, R.open, 500, LEAVE)} />
           {/* The gate's own soft light, behind the volunteers: the focal point, a step below the lamp. */}
-          <Glow x={A.gate2.x + 20} y={GROUND - 40} r={260} color="#FFD9A0" k={0.32 * shown(t, R.crowd, 600)} />
+          <Glow x={A.gate2.x + 20} y={GROUND - 40} r={260} color={GOLD.rim} k={0.32 * shown(t, R.crowd, 600)} />
           <LampLight lamp={lamp} uid={uid} />
-          <Arrivals t={t} life={life} />
-          {order.includes('crowd') && <Volunteers t={t} n={crews.event_ops ?? 1} breath={breath} />}
-          {order.includes('garbage') && <Garbage t={t} n={crews.sanitation ?? 1} breath={breath} />}
-          {order.includes('light') && <Light t={t} nE={crews.streetlights ?? 1} nP={crews.women_safety ?? 1} breath={breath} />}
-          <Woman t={t} />
-          {order.includes('traffic') && <Traffic t={t} n={crews.traffic ?? 1} breath={breath} />}
+          <g filter={`url(#${uid}-rim)`}>
+            <Arrivals t={t} life={life} />
+            {order.includes('crowd') && <Volunteers t={t} n={crews.event_ops ?? 1} breath={breath} />}
+            {order.includes('garbage') && <Garbage t={t} n={crews.sanitation ?? 1} breath={breath} />}
+            {order.includes('light') && <Light t={t} nE={crews.streetlights ?? 1} nP={crews.women_safety ?? 1} breath={breath} />}
+            <Woman t={t} />
+            {order.includes('traffic') && <Traffic t={t} n={crews.traffic ?? 1} breath={breath} />}
+          </g>
           <Lights blur={16} strength={0.85 * Math.min(1, lamp)} mode="add">
             {/* An empty square widens the blur's box, so the bloom is never cut square. */}
             <rect x={BULB.x - 160} y={BULB.y - 160} width={320} height={320} fill="none" />
@@ -102,6 +116,40 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
       </g>
       <Figures t={t} say={say} order={order} />
       <Words t={t} say={say} />
+    </g>
+  )
+}
+
+/**
+ * The first gold (ART's `gold`, held back until here): the sky graded to TIME.gold, the sun about to rise low behind the
+ * hall (the key light: it rims everyone from behind and lays long warm light down the road), haze at the horizon.
+ * SETS's dawn is drawn beneath; this is laid over it in BCC's units, so it moves with the push.
+ */
+function FirstGold({ k, uid }: { k: number; uid: string }): ReactElement | null {
+  if (k <= 0.01) return null
+  const sky = GOLD.sky
+  return (
+    <g opacity={k} pointerEvents="none">
+      <defs>
+        <linearGradient id={`${uid}-gold`} x1="0" y1={SKY_TOP} x2="0" y2={GROUND} gradientUnits="userSpaceOnUse">
+          {sky.map(([o, c], i) => <stop key={i} offset={o * FADE} stopColor={c} />)}
+          <stop offset={1} stopColor={sky[sky.length - 1][1]} stopOpacity={0} />
+        </linearGradient>
+        <linearGradient id={`${uid}-road`} x1="0" y1={HORIZON} x2="0" y2="920" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={GOLD.rim} stopOpacity={0.5} />
+          <stop offset="1" stopColor={GOLD.rim} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      {/* The sky's colour, graded to the first gold (the set's light and shade kept: a colour blend). */}
+      <rect x={-600} y={-400} width={2800} height={GROUND + 400} fill={`url(#${uid}-gold)`} style={{ mixBlendMode: 'color' }} opacity={0.85} />
+      {/* The sun, low behind the hall: a wide soft glow that the far city stands against. */}
+      <g style={{ mixBlendMode: 'screen' }}>
+        <Glow x={SUN.x} y={SUN.y} r={720} color={GOLD.key.color} k={0.5} />
+        <Glow x={SUN.x} y={SUN.y} r={220} color="#FFF1C8" k={0.5} />
+      </g>
+      <Haze time="gold" y={HORIZON + 30} h={280} x={-600} w={2800} />
+      {/* Long warm light down the road from the sun. */}
+      <rect x={-600} y={HORIZON + 60} width={2800} height={920 - HORIZON - 60} fill={`url(#${uid}-road)`} style={{ mixBlendMode: 'soft-light' }} opacity={0.8} />
     </g>
   )
 }
@@ -235,12 +283,12 @@ function Woman({ t }: { t: number }): ReactElement | null {
 
 /** Each action's one figure, small, in the sky over its own thing and tied to it by a line of light; the model's order. */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
-  // Label (screen), where its line starts (screen), and the thing it points at (BCC units).
-  const at: Record<string, { lx: number; ly: number; px: number; py: number; to: [number, number]; t: number }> = {
-    crowd: { lx: 930, ly: 250, px: 900, py: 298, to: [870, 640], t: R.crowd + 700 },
-    garbage: { lx: 1400, ly: 372, px: 1390, py: 388, to: [A.bins.x - 20, A.bins.y - 40], t: R.garbage + 640 },
-    light: { lx: 470, ly: 214, px: 330, py: 196, to: [BULB.x + 10, BULB.y - 4], t: R.light + 900 },
-    traffic: { lx: 560, ly: 700, px: 690, py: 690, to: [A.gate2.x - 186, 836 - 90], t: R.traffic + 520 },
+  // Label (screen) and the thing it points at (BCC units); ART's leader joins them, from the line nearest the thing.
+  const at: Record<string, { lx: number; ly: number; to: [number, number]; t: number }> = {
+    crowd: { lx: 930, ly: 250, to: [870, 640], t: R.crowd + 700 },
+    garbage: { lx: 1400, ly: 372, to: [A.bins.x - 20, A.bins.y - 40], t: R.garbage + 640 },
+    light: { lx: 470, ly: 214, to: [BULB.x + 10, BULB.y - 4], t: R.light + 900 },
+    traffic: { lx: 560, ly: 700, to: [A.gate2.x - 186, 836 - 90], t: R.traffic + 520 },
   }
   return (
     <g>
@@ -249,13 +297,12 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
         if (!a) return null
         const [l1, l2] = twoLines(say(k))
         const o = shown(t, a.t, 320)
-        const line = ph(t, a.t + 120, 420, SMALL)
-        const [tx, ty] = cam(a.to[0], a.to[1])
+        const to = cam(a.to[0], a.to[1])
+        const up = to[1] < a.ly
         return (
           <g key={k}>
-            <Leader x1={a.px} y1={a.py} x2={tx} y2={ty} o={line} />
-            <Label x={a.lx} y={a.ly + 6 * (1 - o)} size={30} o={o}>{l1}</Label>
-            {l2 && <Label x={a.lx} y={a.ly + 36 + 6 * (1 - o)} size={30} o={o}>{l2}</Label>}
+            <Label x={a.lx} y={a.ly} size={30} o={o} to={up || !l2 ? to : undefined}>{l1}</Label>
+            {l2 && <Label x={a.lx} y={a.ly + 36} size={30} o={o} to={up ? undefined : to}>{l2}</Label>}
           </g>
         )
       })}
@@ -268,9 +315,9 @@ function Words({ t, say }: { t: number; say: (k: string) => string }): ReactElem
   return (
     <g>
       <Label x={SAFE_W - 40} y={70} size={42} weight={900} anchor="end" o={shown(t, R.place, 380)}>{say('next_summit')}</Label>
-      <Label x={SAFE_W - 40} y={112} size={30} weight={700} anchor="end" color={TEXT.soft} o={shown(t, R.words, 380)}>{say('prepare')}</Label>
+      <Label x={SAFE_W - 40} y={112} size={30} weight={700} anchor="end" dim o={shown(t, R.words, 380)}>{say('prepare')}</Label>
       <Label x={SAFE_W / 2} y={GROUND + 92} size={30} weight={700} o={shown(t, R.words + 150, 380)}>{say('proof')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 130} size={30} weight={800} color={TEXT.gold} o={shown(t, R.words + 350, 380)}>{say('honest')}</Label>
+      <Label x={SAFE_W / 2} y={GROUND + 130} size={30} weight={800} tone="amber" o={shown(t, R.words + 350, 380)}>{say('honest')}</Label>
     </g>
   )
 }

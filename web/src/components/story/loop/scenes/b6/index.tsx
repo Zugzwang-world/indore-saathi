@@ -9,7 +9,6 @@ import { Evening, FOLD, Memory, MemorySky } from './memory'
 import { Question, leanOf } from './question'
 import { Ready, openOf } from './ready'
 import { LEAVE, ph } from './ease'
-import { LabelDefs } from './props'
 import { END, M, Q, R, START } from './time'
 
 const steps: Step[] = [
@@ -30,7 +29,6 @@ function Scene(a: SceneArgs): ReactElement {
   if (k === 0) {
     return (
       <g>
-        <LabelDefs />
         <MemorySky view={view} uid={uid} />
         <Evening t={t} view={view} uid={uid} />
         <Memory t={t} life={life} />
@@ -41,7 +39,6 @@ function Scene(a: SceneArgs): ReactElement {
   const away = k === 2 ? ph(t, R.open, 500, LEAVE) : 0
   return (
     <g>
-      <LabelDefs />
       <MemorySky view={view} uid={uid} />
       <g transform={leanOf(Math.min(t, END[1]), open)}>
         <Question t={Math.min(t, k === 2 ? R.open : t)} life={life} view={view} uid={uid} fig={fig} say={say} summit={summit} away={away} step3={k === 2} />

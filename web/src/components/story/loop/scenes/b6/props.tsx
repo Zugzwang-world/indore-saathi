@@ -1,8 +1,9 @@
 // Beat 6's own props (B14 S4): the memory (the half year's nights plus tonight, as a ribbon and as an orbit round the
 // loop), the night window, the scalloped arch, the label. Every count comes from the files: the nights from
 // figs.history (from, to, days), BCC's event nights from summit.history.events, the models' windows from summit.plan.train.
-import type { ReactElement, ReactNode } from 'react'
-import { C, FONT_DISPLAY, GROUND, SAFE_H, SAFE_W } from '../../engine/kit'
+import type { ReactElement } from 'react'
+import { Label as ArtLabel } from '../../art'
+import { C, GROUND, SAFE_H, SAFE_W } from '../../engine/kit'
 import { RING_STAGE } from '../../engine/types'
 import { figs } from '../../figs'
 import { summit } from '../../data'
@@ -99,7 +100,7 @@ export function NightWindow({ x, y, s = 1, lit = 0, ev = 0, size = 0, tonight, f
     <g opacity={o}>
       {(on > 0.05 || flare > 0) && halo > 0 && <circle cx={x} cy={y} r={(13 * halo + 10 * flare) * k} fill={color} opacity={0.16 * on + 0.3 * flare} />}
       <path d={`M${x - w} ${y + h} L${x - w} ${y - h + w} A${w} ${w} 0 0 1 ${x + w} ${y - h + w} L${x + w} ${y + h} Z`}
-        fill={on > 0.02 ? color : NIGHT_COLOR.dark} fillOpacity={on > 0.02 ? 0.35 + 0.65 * on : 1} stroke={NIGHT_COLOR.frame} strokeWidth={1.2 * k} />
+        fill={on > 0.02 ? color : NIGHT_COLOR.dark} fillOpacity={on > 0.02 ? 0.35 + 0.65 * on : 1} />
     </g>
   )
 }
@@ -127,48 +128,14 @@ export function archPath(x: number, y: number, w: number, h: number, lobes = 5):
   return `${d} L${x + r} ${y} Z`
 }
 
-/** The beat's text colours (until ART's type tokens land): warm cream, never an outline. */
-export const TEXT = { warm: C.fg, soft: '#EADCCB', cool: '#C9C3DC', gold: '#FFD08A' }
-export const HALO_ID = 'b6-halo'
-
-/** The soft dark glow behind every label, drawn once in the scene's defs. */
-export function LabelDefs(): ReactElement {
-  return (
-    <defs>
-      <filter id={HALO_ID} x="-20%" y="-60%" width="140%" height="220%">
-        <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="fat" />
-        <feGaussianBlur in="fat" stdDeviation="8" result="soft" />
-        <feFlood floodColor="#0d0919" floodOpacity="0.6" />
-        <feComposite in2="soft" operator="in" result="halo" />
-        <feMerge><feMergeNode in="halo" /><feMergeNode in="SourceGraphic" /></feMerge>
-      </filter>
-    </defs>
-  )
-}
-
-/** One label in the beat's style: Nunito, warm cream, at least 28 units tall, on a soft dark glow. */
-export function Label({ x, y, size = 30, children, color = TEXT.warm, anchor = 'middle', weight = 800, o = 1, rotate = 0 }: {
-  x: number; y: number; size?: number; children: ReactNode; color?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number; o?: number; rotate?: number
+/**
+ * One label: ART's one style (Nunito, cream or amber, a soft halo of night, at least 30 units, never a box or outline),
+ * centred by default. `dim` for the side that is not the lead (Day 1); `to` a thing it names, by ART's leader.
+ */
+export function Label({ x, y, size = 30, children, tone = 'cream', anchor = 'middle', weight, o = 1, dim = false, to }: {
+  x: number; y: number; size?: number; children: string; tone?: 'cream' | 'amber'; anchor?: 'start' | 'middle' | 'end'; weight?: number; o?: number; dim?: boolean; to?: [number, number]
 }): ReactElement | null {
   if (o <= 0.001) return null
-  return (
-    <text x={x} y={y} fontFamily={FONT_DISPLAY} fontWeight={weight} fontSize={size} fill={color} textAnchor={anchor} opacity={o}
-      filter={`url(#${HALO_ID})`} transform={rotate ? `rotate(${rotate} ${x} ${y})` : undefined}>
-      {children}
-    </text>
-  )
-}
-
-/** A short line of light from a figure to its own thing: a thin warm stroke, a bright dot where it touches. */
-export function Leader({ x1, y1, x2, y2, o = 1, color = TEXT.gold }: { x1: number; y1: number; x2: number; y2: number; o?: number; color?: string }): ReactElement | null {
-  if (o <= 0.001) return null
-  const ex = x1 + (x2 - x1) * o, ey = y1 + (y2 - y1) * o
-  return (
-    <g opacity={Math.min(1, o * 1.5)}>
-      <line x1={x1} y1={y1} x2={ex} y2={ey} stroke={color} strokeWidth={6} strokeOpacity={0.14} strokeLinecap="round" />
-      <line x1={x1} y1={y1} x2={ex} y2={ey} stroke={color} strokeWidth={2} strokeOpacity={0.8} strokeLinecap="round" />
-      <circle cx={ex} cy={ey} r={9} fill={color} opacity={0.25 * o} />
-      <circle cx={ex} cy={ey} r={4} fill={color} opacity={o} />
-    </g>
-  )
+  const text = String(children)
+  return <ArtLabel x={x} y={y} text={text} size={size} tone={tone} anchor={anchor} weight={weight} o={o * (dim ? 0.7 : 1)} to={to} long={text.trim().split(/\s+/).length > 4} />
 }

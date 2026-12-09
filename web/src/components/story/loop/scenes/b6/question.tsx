@@ -11,6 +11,7 @@ import type { Summit } from '../../data'
 import { BCC_ANCHORS, BccSet } from '../../sets'
 import { Chief, Crew, Person } from './cast'
 import { anticipate } from '../../kit'
+import { ARCH as ART_ARCH, BRASS, mixLab } from '../../art'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, rush, shown, sway } from './ease'
 import { Label, NIGHTS, NightWindow, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
 import { Q } from './time'
@@ -116,8 +117,8 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
               pose={{ breath: breathOf(j + 7, life) }} o={shown(t, Q.day1 + 450, 200)} />
           })}
         </Arch>
-        <Label x={ARCH_X[0]} y={ARCH.foot + 56} size={30} color={C.muted} o={shown(t, Q.day1 + 800, 300)}>{say('crowd1')}</Label>
-        <Label x={ARCH_X[0] - 30} y={ARCH.crown + 120} size={46} weight={900} color="#d8cbe6" rotate={-7} o={shown(t, Q.guesses, 260) * 0.95}>{say('guesses')}</Label>
+        <Label x={ARCH_X[0]} y={ARCH.foot + 56} size={30} dim o={shown(t, Q.day1 + 800, 300)}>{say('crowd1')}</Label>
+        <Label x={ARCH_X[0]} y={ARCH.crown + 150} size={44} weight={900} o={shown(t, Q.guesses, 260) * 0.92}>{say('guesses')}</Label>
         <Heading side={0} t={t} title={say('day1')} seen={say('seen1')} count={SEEN1.length ? 1 : 0} />
       </g>
       {!step3 && (
@@ -158,10 +159,16 @@ function Arch({ side, t, uid, view, dim, warm = 0, children }: { side: 0 | 1; t:
 }
 
 /** The arch's own stone frame, drawn on as a stroke. */
+/** The arch's brass frame (ART's ARCH): a band of brass, no outline; Day 90's catches the light on its inner edge. */
 export function ArchFrame({ side, draw = 1, o = 1 }: { side: 0 | 1; draw?: number; o?: number }): ReactElement {
+  const d = archPath(ARCH_X[side], ARCH.foot, ARCH.w, ARCH.h)
+  const dash = { pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - draw, strokeLinejoin: 'round' as const, fill: 'none' }
+  const lit = side === 1
   return (
-    <path d={archPath(ARCH_X[side], ARCH.foot, ARCH.w, ARCH.h)} fill="none" stroke={side === 1 ? '#e9c98f' : '#6d6488'} strokeWidth={9} opacity={o}
-      pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} strokeLinejoin="round" />
+    <g opacity={o}>
+      <path d={d} {...dash} stroke={lit ? BRASS.base : mixLab(BRASS.shade, '#2E3A7A', 0.35)} strokeWidth={16} />
+      <path d={d} {...dash} stroke={lit ? ART_ARCH.rim : BRASS.base} strokeOpacity={lit ? 0.9 : 0.35} strokeWidth={3} transform="translate(0 2)" />
+    </g>
   )
 }
 
@@ -170,8 +177,8 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
   const x = ARCH_X[side]
   return (
     <g>
-      <Label x={x} y={ARCH.crown - 185} size={50} weight={900} color={side === 1 ? C.fg : C.muted} o={shown(t, Q.nights + 300 + side * 400, 300)}>{title}</Label>
-      <Label x={x} y={ARCH.crown - 88} size={30} weight={700} color={side === 1 ? C.fg : C.muted} o={count > 0 ? shown(t, Q.nights + 700 + side * 400, 300) : 0}>{seen}</Label>
+      <Label x={x} y={ARCH.crown - 185} size={50} weight={900} dim={side === 0} o={shown(t, Q.nights + 300 + side * 400, 300)}>{title}</Label>
+      <Label x={x} y={ARCH.crown - 88} size={30} weight={700} dim={side === 0} o={count > 0 ? shown(t, Q.nights + 700 + side * 400, 300) : 0}>{seen}</Label>
     </g>
   )
 }

@@ -7,7 +7,8 @@ import { C, GROUND, SAFE_W } from '../../engine/kit'
 import type { View } from '../../engine/kit'
 import { BCC_ANCHORS, BccSet } from '../../sets'
 import { CREW_COLOR, Tick } from './cast'
-import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, sway } from './ease'
+import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, sway } from './ease'
+import { Haze, LAMP, Sky, TIME } from '../../art'
 import { NIGHTS, NIGHTS_N, NightWindow, ORBIT, orbitAt, ribbonAt, thetaOf } from './props'
 import { M } from './time'
 
@@ -36,23 +37,33 @@ export function Evening({ t, view, uid }: { t: number; view: View; uid: string }
       {TICKS.map((k, i) => (
         <Tick key={i} x={k.at.x} y={k.at.y - 6 * antic} color={k.color} />
       ))}
-      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={C.accent} opacity={0.85 * warm} />
+      {/* The band of light it folds into: amber only as it thins, brightest along the fold, soft at its edges. */}
+      <defs>
+        <linearGradient id={`${uid}-band`} x1="0" y1={view.y} x2="0" y2={view.y + view.h} gradientUnits="userSpaceOnUse">
+          <stop offset={0} stopColor={LAMP.amber} stopOpacity={0} />
+          <stop offset={clamp01((FOLD.y - view.y) / view.h)} stopColor={LAMP.glass} stopOpacity={1} />
+          <stop offset={1} stopColor={LAMP.amber} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={`url(#${uid}-band)`} opacity={0.9 * Math.pow(warm, 2.2)} />
     </g>
   )
 }
 
-/** The deep night the memory lives in: behind everything in step 1, the faintest warmth at the bottom. */
-export function MemorySky({ view, uid, k = 1 }: { view: View; uid: string; k?: number }): ReactElement {
+/** ART's blue hour (`firstLight`) the memory lives in, steps 1 and 2: the sky, a few last stars, haze low down. */
+const STARS = (() => {
+  const r = rand(616)
+  return Array.from({ length: 70 }, () => ({ x: r() * 1.2 - 0.1, y: r() * 0.55, s: 0.8 + r() * 1.6, o: 0.3 + r() * 0.7 }))
+})()
+export function MemorySky({ view, k = 1 }: { view: View; uid: string; k?: number }): ReactElement {
+  const T = TIME.firstLight
   return (
     <g opacity={k}>
-      <defs>
-        <linearGradient id={`${uid}-mem`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0e0a1f" />
-          <stop offset="0.75" stopColor="#1b1334" />
-          <stop offset="1" stopColor="#3a2340" />
-        </linearGradient>
-      </defs>
-      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={`url(#${uid}-mem)`} />
+      <Sky time="firstLight" x={view.x} y={view.y} w={view.w} h={view.h} />
+      <g fill="#FFF3E6" opacity={T.stars}>
+        {STARS.map((st, i) => <circle key={i} cx={view.x + st.x * view.w} cy={view.y + st.y * view.h} r={st.s} opacity={st.o} />)}
+      </g>
+      <Haze time="firstLight" y={view.y + view.h * 0.9} h={view.h * 0.35} x={view.x} w={view.w} />
     </g>
   )
 }
