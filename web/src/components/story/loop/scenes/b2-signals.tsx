@@ -65,7 +65,7 @@ function SignalsScene(a: SceneArgs): ReactElement {
   const { n: fullN, unit } = splitCount(full)
   const u = unit || 'signals'
   const num = t >= lastLand && Number.isFinite(fullN) ? fullN : landed
-  const countO = ph(t, 4100, 300)
+  const countO = ph(t, starts[0] + FLY - 150, 300)
 
   // his place and time slot over the chip, one line
   const place = thread.place

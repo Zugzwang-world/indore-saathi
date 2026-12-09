@@ -163,7 +163,7 @@ function HistoryScene(a: SceneArgs): ReactElement {
 
       {/* the counts climb, one after another, and settle */}
       {counts.map((c, i) => {
-        const o = ph(t, c.at - 200, 300)
+        const o = ph(t, c.at, 300)
         if (o <= 0 || !Number.isFinite(c.n) || c.n <= 0) return null
         const k = lin(t, c.at, 1000)
         const y = 334 + i * 166
