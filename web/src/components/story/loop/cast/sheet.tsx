@@ -133,12 +133,12 @@ function Beat1() {
       </Auto>
       <Car x={1330} y={g1} lights={1} brake={1} s={0.85} />
       <Name x={1050} y={g1 + 36} text="Gate 2: leans out of the auto and reports" />
-      <StreetLamp x={160} y={G} on={0} />
+      <StreetLamp x={150} y={G} s={0.72} on={0} />
       {[0.4, 1.3, 2.2].map((ph, i) => <Citizen key={i} who="road" x={260 + i * 110} y={G} pose={{ ...POSE.wary, ...walk(ph, 1 - i * 0.3) }} />)}
       <Citizen who="road" x={640} y={G} pose={POSE.lookBack} />
       <Citizen who="road" x={790} y={G} pose={POSE.phoneInDark} />
       <Name x={480} y={G + 40} text="parking road: walks, slows, looks behind her, lifts her phone" />
-      <StreetLamp x={1040} y={G} on={1} />
+      <StreetLamp x={1030} y={G} s={0.72} on={1} />
       <Citizen who="road" x={1150} y={G} pose={POSE.atEase} />
       <Patrol x={1290} y={G} pose={{ ...POSE.torch }} torch={0.6} flip />
       <Name x={1180} y={G + 40} text="beat 5: at ease, in the light" />
@@ -181,38 +181,38 @@ function Beat56() {
 
 /** Page 5: the things at the three shot sizes, a person beside them for scale. */
 function Things() {
-  const g1 = 470
+  const g1 = 530
   return (
     <Page title="Things at middle size, a citizen for scale; and at wide" ground={[g1, G]}>
-      <Citizen who={1} x={70} y={g1} />
-      <Bin x={170} y={g1} full={0} />
-      <StreetLamp x={290} y={g1} on={1} />
-      <Stall x={510} y={g1} />
-      <Car x={980} y={g1} />
-      <Auto x={1400} y={g1} />
-      <CrewCart x={720} y={g1} s={0.8} />
-      <Cone x={1250} y={g1} />
-      <Name x={170} y={g1 + 36} text="bin" />
-      <Name x={290} y={g1 + 36} text="lamp" />
-      <Name x={510} y={g1 + 36} text="stall" />
-      <Name x={720} y={g1 + 36} text="cart" />
-      <Name x={980} y={g1 + 36} text="car" />
-      <Name x={1250} y={g1 + 36} text="cone" />
-      <Name x={1400} y={g1 + 36} text="auto" />
+      <Citizen who={1} x={60} y={g1} />
+      <Bin x={160} y={g1} full={0} />
+      <StreetLamp x={250} y={g1} on={1} />
+      <Stall x={560} y={g1} />
+      <CrewCart x={820} y={g1} s={0.8} />
+      <Auto x={1090} y={g1} lights={1} />
+      <Cone x={1310} y={g1} lit={0.6} />
+      <Car x={1500} y={g1} s={0.42} lights={1} />
+      <Name x={160} y={g1 + 36} text="bin" />
+      <Name x={300} y={g1 + 36} text="lamp" />
+      <Name x={560} y={g1 + 36} text="stall" />
+      <Name x={820} y={g1 + 36} text="cart" />
+      <Name x={1090} y={g1 + 36} text="auto" />
+      <Name x={1310} y={g1 + 36} text="cone" />
+      <Name x={1500} y={g1 + 36} text="car (at 0.42)" />
       <g>
         <Citizen who={1} x={60} y={G} s={SHOT.wide} />
         <Bin x={100} y={G} s={SHOT.wide} full={1} />
         <StreetLamp x={140} y={G} s={SHOT.wide} on={1} />
-        <Stall x={220} y={G} s={SHOT.wide} />
-        <CrewCart x={310} y={G} s={SHOT.wide} />
-        <Car x={420} y={G} s={SHOT.wide} />
-        <Auto x={560} y={G} s={SHOT.wide} />
-        <Cone x={640} y={G} s={SHOT.wide} />
-        <Banner x={760} y={G} s={SHOT.wide} />
+        <Stall x={240} y={G} s={SHOT.wide} />
+        <CrewCart x={330} y={G} s={SHOT.wide} />
+        <Car x={450} y={G} s={SHOT.wide} lights={1} />
+        <Auto x={590} y={G} s={SHOT.wide} />
+        <Cone x={670} y={G} s={SHOT.wide} />
+        <Banner x={790} y={G} s={SHOT.wide} />
       </g>
-      <Name x={380} y={G + 40} text="wide (a person 90 tall)" />
-      <Banner x={1180} y={G} text="Summit night" sway={0.6} />
-      <Name x={1180} y={G + 40} text="banner (a label a beat names)" />
+      <Name x={400} y={G + 40} text="wide (a person 90 tall)" />
+      <Banner x={1250} y={G} s={0.6} text="Summit night" sway={0.6} />
+      <Name x={1250} y={G + 40} text="banner (plain words a beat names, no logo)" />
     </Page>
   )
 }
@@ -224,8 +224,8 @@ function States() {
     <Page title="States: bins fill, lamps die and wake, a report's words light" ground={[g1]}>
       {[0, 0.35, 0.65, 1].map((f, i) => <Bin key={f} x={90 + i * 130} y={g1} full={f} />)}
       <Name x={285} y={g1 + 36} text="bin: full 0, 0.35, 0.65, 1" />
-      {[0, 0.25, 0.6, 1].map((l, i) => <StreetLamp key={l} x={680 + i * 120} y={g1} on={l} s={0.85} />)}
-      <Name x={860} y={g1 + 36} text="lamp: dead, flicker, warming, on" />
+      {([[0, 0, 0], [0.3, 0.15, 0], [0.62, 0.6, 0.9], [1, 1, 0]] as const).map(([l, w, yw], i) => <StreetLamp key={i} x={620 + i * 132} y={g1} on={l} wake={w} yawn={yw} s={0.85} />)}
+      <Name x={860} y={g1 + 36} text="lamp: asleep (dead), flickering, warming up (a yawn), on" />
       {[0, 0.5, 1].map((g, i) => <Phone key={g} x={1180 + i * 70} y={g1 - 60} s={2.2} glow={g} />)}
       <Name x={1250} y={g1 + 36} text="phone: dark, waking, lit" />
       <CrewCart x={1480} y={g1} s={0.6} load={1} roll={30} />
