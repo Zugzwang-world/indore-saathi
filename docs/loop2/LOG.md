@@ -1439,3 +1439,8 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - 5.2: 2,3,3,4,3,3,2,3,4
   - A, like B, reads BCC's larger rail as a bigger quantity. Two critics independently is enough, so the lead reverses the call from 04:58. S1's list 11 item 2: BCC's marbles and rail at the others' size, winning by one marble and by light. Hard cut at 05:15.
 - 04:59 **S1's list 11, item 1 merged** (`e605ea2`): 1.2's Streetlights slip stays inside the frame. The pull-back starts as the halves fly, and the M7 end frame is unchanged. Overlap is 0 at 50 ms steps at three sizes, and timing is 110.9 s.
+- 05:01 **S2's list 10 merged** (`d8f1428`).
+  - **2.2:** the count ticks 1 to 18 as row 1's beads land, so it never shows fewer than the beads on screen. The step is about 2 s shorter, and the run is now 108.8 s.
+  - **3.2:** the wall names its unit: "Each line: one place, one time slot, one night", with "Nights" down and "Places and time slots" across (three new labels in loop.json).
+  - **Skipped, the 7 and 11 brackets.** By the data's `from` field the split is 10 from the report and 8 from the city, and "The city right now" holds both kinds. The screen never claims 7 or 11; those numbers were only in the lead's sentence for the critics, so nothing on screen is wrong.
+  - Words, overlap at end frames, timing and numbers pass.
