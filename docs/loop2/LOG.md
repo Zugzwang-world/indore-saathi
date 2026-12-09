@@ -1500,4 +1500,4 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - 4.3: 3,2,2,3,2,3,3,3,4
   - arrival: 3,2,3,4,3,3,2,2,4
   - closing: 3,2,2,3,2,3,3,3,4
-- 05:09 **The final record round in one line.** Strangers read all 16 screens. Critics put most lines at 3. Light reaches 4 on 1.1, 5.2 and the arrival, and is never below 2. Character and craft sit mostly at 2, and 3.2's character is 1 from both. No screen meets the pass rule (4 or more on every line from both critics in two rounds running), and neither did round 1.
+- 05:09 **The final record round in one line.** Strangers read all 16 screens. Critics put most lines at 3. Light reaches 4 on 1.1, 5.2 and the arrival, and is never below 2. Character and craft sit mostly at 2, and 3.2's character is 1 from both. No screen meets the pass rule (4 or more on every line from both critics in two rounds running). Round 1's control frame scored 1 to 3 on lines 2 to 5 in every sitting.
