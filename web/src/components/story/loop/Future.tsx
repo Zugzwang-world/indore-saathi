@@ -42,8 +42,8 @@ const AT = {
   /** the years step back so the name and the hook carry the last frame */
   dim: 5700,
   fly: 5600,
-  name: 6150,
-  tagline: 6400,
+  name: 6550,
+  tagline: 6850,
 } as const
 
 const w7 = (key: string, d = '') => {
@@ -169,7 +169,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
   }, [])
 
   return (
-    <section ref={sec} className={`lp-future${build ? ' is-build' : ''}`} aria-labelledby="lp-f-title">
+    <section ref={sec} className={`lp-future${build ? ' is-build' : ''}`} aria-labelledby="lp-f-title" style={{ ['--lp-f-nameat' as string]: `${AT.name}ms` }}>
       <div className="lp-f-in">
         <div className="lp-f-left">
           <FutureRing build={build} born={born} skyTop={skyTop} />

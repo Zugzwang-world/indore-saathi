@@ -638,7 +638,8 @@ export function Ring(p: RingProps): ReactElement {
                   </g>
                 ))}
                 {xs.map((x, i) => (
-                  <Tag key={i} x={x + (i === 0 ? 8 : i === 2 ? 10 : 0)} y={gy + 8 + yfs * 0.95} text={yearName(i)} size={yfs} anchor="middle" weight={800} warm={on(i) > 0.5} o={past(i) * (0.5 + 0.5 * on(i))} />
+                  <Tag key={i} x={x + (i === 0 ? 8 : i === 2 ? 10 : 0)} y={gy + 8 + yfs * 0.95} text={yearName(i)} size={p.yearIcons === false ? Math.max(yfs * 0.8, unit > 0 ? MIN_PX / unit : 0) : yfs} anchor="middle" weight={p.yearIcons === false ? 700 : 800}
+                    warm={p.yearIcons !== false && on(i) > 0.5} o={past(i) * (0.5 + 0.5 * on(i)) * (p.yearIcons === false ? 0.62 : 1)} />
                 ))}
               </g>
             )
