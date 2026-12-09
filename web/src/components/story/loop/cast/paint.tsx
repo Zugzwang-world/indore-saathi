@@ -32,7 +32,7 @@ export function cutPaper(id: string): Paint {
   const fill: Record<Role, string> = {
     cloth: C.map.labelDim, drape: C.map.label, legs: C.map.major, skin: C.accent2, litHand: C.accent, hair: C.bezel, eye: C.bezel, dark: C.bezel,
     screen: C.accent, stone: C.map.minor, wood: C.map.building, win: C.map.lit, trim: C.map.rail, gate: C.bezel,
-    metal: C.bezel, glass: C.accent, awn1: C.map.major, awn2: C.map.rail, counter: C.map.minor,
+    metal: C.map.rail, glass: C.accent, awn1: C.map.major, awn2: C.map.rail, counter: C.map.minor,
     chip: C.accent, chipPlain: C.haze, ink: C.accentInk, far: C.map.land2, farWin: C.map.minor, ground: C.map.land,
     stick: C.map.lit, bristle: C.accent2, cart: C.map.lit, wheel: C.bezel,
   }
@@ -47,6 +47,9 @@ export function cutPaper(id: string): Paint {
 /** The cast's one paint, and the warm rim it wears on the side of the light. */
 export const CUT = cutPaper('cast')
 export const RIM = flat(C.accent, ['screen', 'eye', 'glass', 'litHand'])
+/** The default rim: warm cream, drawn at RIM_SOFT_O. Amber (RIM) only where a lit thing lights a person: his phone, a lamp. */
+export const RIM_SOFT = flat(C.accent2, ['screen', 'eye', 'glass', 'litHand'])
+export const RIM_SOFT_O = 0.7
 
 /** One colour for every part: the rim on the side of the light, or the block print's offset second layer. */
 export function flat(color: string, skip: Role[] = []): Paint {

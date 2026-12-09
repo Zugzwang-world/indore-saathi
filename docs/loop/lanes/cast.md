@@ -34,3 +34,19 @@ Lane CAST of B13, "the loop" (brief: docs/briefs/B13-the-loop.md). Owns `web/src
 - Landed (`cast/index.tsx`, geometry in `cast/draw.tsx`, the paint in `cast/paint.tsx`): Citizen (four looks, phone down and up, lit), ReportChip (his: amber, tags, words; plain: haze), Chief, AgentNode (eight, waiting and lit), PlaceLamp, Rajwada, Lamp, Stall (and Bin), CrewWorker (still, walking, with or without broom), CrewCart, Pin (open, closed), Colour, SignalToken (five buckets, changed, label), Seal (demand, ttf, doubt, forming), StopIcon (five).
 - The sheet (`cast/sheet.tsx`, `SHEET_PAGES = 3`; `?cast` on the dev page): `out/loop/cast/sheet-1.png`, `sheet-2.png`, `sheet-3.png` at 1280x720 (the 16:9 view), `sheet-N-safe.png` at 1200x900, `sheet-N-1080.png` at 1920x1080; the dev page's own view: `out/loop/cast/dev-cast.png` (no console errors).
 - Hidden: nothing. Perf: not measured (no beat uses the cast yet); a citizen is about 50 nodes with its rim, a place lamp at most 6.
+
+## Calls after the cast landed
+
+- 18:41 The lead's list: the default rim is now warm cream (`C.accent2`) at 70 percent (`RIM_SOFT`, `RIM_SOFT_O`) on people, the crew and the stall. Amber stays for the lit phone and its hand, a rim on the phone's side while the phone is lit (its light), his own chip, changed tokens and lit lamps. A scene that puts a lit lamp beside a person passes `rim` (the side) and `lamp` (0..1, warms that rim to amber).
+- 18:41 The cart's wheels: a solid wheel, a lighter ring, six spokes and a hub (the "+" read as a cross at quarter size). The crew: a peaked cap in the vest's lilac and a wider cream vest band, so a crew reads apart from a citizen at 48 px with no label.
+- 18:43 Second poses and props the beats ask for: Citizen `walk` (a stride's phase, the kit's `stride()`) and `nophone` (empty hands: beat 3's "a woman walking alone"); `Rain` and `Pothole` (beat 3's second rule card, so it need not draw them in its own file); a Seal with no agent draws a small bar chart (demand) or a clock hand (ttf) instead of an empty disc (beat 4 draws one); the unlit Lamp's post and glass lighter, so a dark lamp reads on a card.
+- 18:44 Looked at every beat's board on a local, uncommitted merge of loop and the four beat lanes' branches (`cast-board-tmp`, never pushed or handed over). From it: his small chip keeps its agents' tags (beat 1's poster asks for "his chip at rest with its amber tag"); `spot` puts a small patch of ground under a person or a crew standing on the map; the bloom over Rajwada lifted and thinned so the façade shows through.
+- 18:45 PlaceLamp's halo tried as two soft discs to save nodes; at beat 1's scale they read as target rings, so it is back on the shared gradient (18:48). Beat 1's poster: 1,202 SVG nodes, under the 1,500 budget.
+- 18:49 The chief's ring takes its own green, dim (it read grey).
+- 18:49 fal: not used. The lead ruled at 18:43 that the code-drawn Rajwada does not fall short. Spend: 0 USD.
+
+### 3. The cast in use (18:50)
+
+- Contact sheet: `out/loop/cast/board-1920.png` (`node scripts/loop/capture.mjs board --size 1920x1080` against the local merge of loop and the four beat lanes): every beat's five key frames with the cast in use.
+- Perf (the same merge, `capture.mjs perf --size 1920x1080`): 0 frames over 50 ms in all six beats (worst 17 ms; beat 1 33 ms with the gradient halos). Nodes on the posters: beat 1 1,202, beat 2 155, beat 3 621, beat 4 127, beat 5 938, beat 6 362.
+- The sheet: four pages (`SHEET_PAGES = 4`), `out/loop/cast/sheet-1.png` to `sheet-4.png` at 1280x720.

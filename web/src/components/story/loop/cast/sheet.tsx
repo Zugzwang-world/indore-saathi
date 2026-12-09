@@ -4,9 +4,9 @@ import type { ReactElement, ReactNode } from 'react'
 import type { AgentId } from '../../../../../shared/types'
 import type { BucketId } from '../data'
 import { C, FONT_TEXT } from '../engine/kit'
-import { AgentNode, Bin, Chief, Citizen, Colour, CrewCart, CrewWorker, Lamp, Pin, PlaceLamp, Rajwada, ReportChip, Seal, SignalToken, Stall, StopIcon } from './index'
+import { AgentNode, Bin, Chief, Citizen, Colour, CrewCart, CrewWorker, Lamp, Pin, PlaceLamp, Pothole, Rain, Rajwada, ReportChip, Seal, SignalToken, Stall, StopIcon } from './index'
 
-export const SHEET_PAGES = 3
+export const SHEET_PAGES = 4
 
 const AGENTS: AgentId[] = ['sanitation', 'women_safety', 'traffic', 'emergency', 'roads', 'water', 'streetlights', 'event_ops']
 const BUCKETS: BucketId[] = ['recent', 'time', 'calendar', 'weather', 'now']
@@ -153,6 +153,45 @@ function System() {
   )
 }
 
+function More() {
+  const phases = [0, 0.8, 1.6, 2.4]
+  return (
+    <Page title="Second poses, more props, the colour blooming">
+      <Ground y={330} x0={20} x1={1180} />
+      {LOOKS.map((l, i) => <Citizen key={`w${l}`} x={90 + i * 130} y={330} s={0.85} look={l} walk={phases[i]} nophone={l === 1} phone={0} />)}
+      {LOOKS.slice(0, 3).map((l, i) => <Citizen key={`f${l}`} x={650 + i * 125} y={330} s={0.85} look={l} phone={1} glow={1} rim={1} lamp={1} flip />)}
+      <Name x={290} y={370} text="walking (the saree: empty hands)" />
+      <Name x={775} y={370} text="facing left, lit by a lamp" />
+      <Ground y={560} x0={20} x1={560} />
+      <Lamp x={70} y={560} s={0.6} on={0} />
+      <Citizen x={150} y={560} s={0.6} look={1} walk={1.2} nophone rim={0} />
+      <Rain x={300} y={470} s={0.8} />
+      <Pothole x={460} y={540} s={0.9} />
+      <Name x={280} y={600} text="dark lamp, alone; rain; pothole" />
+      <Citizen x={1050} y={320} s={0.4} look={2} phone={1} glow={1} spot />
+      <CrewWorker x={1120} y={320} s={0.4} spot />
+      <ReportChip x={1090} y={110} own tags={['sanitation']} />
+      <ReportChip x={1090} y={180} s={0.7} own tags={['sanitation', 'event_ops']} />
+      <Name x={1090} y={370} text="small tagged chips; spots" size={20} />
+      <Seal x={640} y={480} kind="demand" />
+      <Seal x={740} y={480} kind="ttf" />
+      <Seal x={840} y={480} kind="doubt" />
+      <Seal x={940} y={480} kind="demand" k={0.3} />
+      <Seal x={1040} y={480} kind="demand" agent="sanitation" k={0.7} />
+      <Name x={840} y={560} text="seals with no agent; forming" />
+      <Ground y={860} x0={20} x1={1180} />
+      {[0.25, 0.55, 1].map((k, i) => (
+        <g key={k}>
+          <Rajwada x={200 + i * 400} y={860} s={0.42} lit={0.8} />
+          <Colour x={200 + i * 400} y={740} s={0.5} k={k} />
+          <CrewCart x={330 + i * 400} y={860} s={0.3} />
+        </g>
+      ))}
+      <Name x={600} y={640} text="Rang Panchami: the colour blooming (k 0.25, 0.55, 1)" />
+    </Page>
+  )
+}
+
 export function CastSheet({ page = 0 }: { page?: number }): ReactElement {
-  return page === 1 ? <City /> : page === 2 ? <System /> : <People />
+  return page === 1 ? <City /> : page === 2 ? <System /> : page === 3 ? <More /> : <People />
 }
