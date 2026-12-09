@@ -85,7 +85,7 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 
 | Piece | Size at s 1 | States |
 | --- | --- | --- |
-| `Chief` | 292 tall with his finial, feet | a keeper in a long night-blue coat whose head is a lantern with eyes on its glass; the chief's mark glows on his chest. Pose: `look` −1..1, `read` 0..1 (both hands lift a card), `armF`, `armB` (degrees out from hanging), `glow` (default 0.6), `brow` (−1 worried, 1 lifted), `blink`; `holding` at the front hand |
+| `Chief` | 292 tall with his finial, feet | a keeper in a long coat (iron with the models' violet) whose head is his own mint lantern (the chief's colour), as LOOP's council draws him: its light falls on his shoulders, his hands and what he holds, and pools at his feet, so he leads the frame. Pose: `look` −1..1, `read` 0..1 (both hands lift a card), `armF`, `armB` (degrees out from hanging), `glow` (default 0.6), `brow` (−1 worried, 1 lifted), `blink`; `holding` at the front hand |
 | `Agent` | 150 tall, feet | a helper whose body is a lantern in its colour with its icon glowing in the glass, under an iron hood with eyes. `id`, `lit` 0..1 (dark glass waiting, alight at work); Pose: `armF` (100 holds a card up), `look`, `blink`, `brow`; `holding` |
 | `Token` | a bead 30 across (its glow about 60), centre; `BEAD_R` | `value` 0..1 its brightness (0 a dark glass bead), `changed` 0..1 amber (this report moved it; else pale violet), `squash` KIT's k about its foot (pass `impact(t, landedAt)`; −1 the stretch of a fall), `label` a figure; `bucket` kept and ignored |
 | `Bucket` | each vessel its own size (`VESSEL_GEOM[id]`: 164 to 224 wide, 128 to 206 tall), feet | `id` picks the vessel: `recent` a woven basket, `time` a brass lota, `calendar` a wooden box, `weather` a clay pot, `now` a glass jar. `n` beads inside (at s 0.8): the first `changed` amber (or one flag per bead), `values` each one's brightness, `land` each one's squash k; `lit` (default: brightens as it fills); `gulp` the vessel's own small squash as beads land; `open` the box's lid. `bucketSlot(i, id)` where bead i rests, `bucketMouth(id)` where beads drop in (both in bucket units) |
@@ -123,6 +123,8 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 - 00:05 Lanterns are the models, so they are violet (ART: violet is the models); the agent shows only as its icon's colour in the glass. The forecast's pool defaults to the models' violet; beat 5 already passes its own colours.
 - 00:38 (list 2) Ten evenings take a `tone`, 'model' by default, so beat 5's forecast is not amber on every place; one evening can be amber (`tones`). S1 can drop its stand-in.
 - 00:40 (list 2) The reading test in ART's night and machine (sheet pages 10 and 11: the wide shot, then 48 px): the only piece that vanished was the dead lamp's iron post and neck on the machine's dark. Its rim now holds when it is dead (the iron catches the other lamps), and every rim keeps at least ART's wide width on the stage (`rimW(s)` in `things/base.ts`), so a rim does not shrink away at the wide shot or at 48 px.
+- 00:41 (list 3) The chief carries his own light: his lantern head is mint (the chief's colour) and lights his shoulders, hands and the card he reads from above, with a mint pool at his feet; coat and head match LOOP's council (`ring/council.tsx`), so it is one chief. The chest mark is gone (the council has none); a mint stripe runs down his coat instead.
+- 00:41 (list 3) A card an agent holds (`ReportCard compact`) is a small glowing slip in its agent's colour: dim paper lit from within, its lines as light, its own glow. The full card stays warm paper with words.
 - 00:06 The vessels' measures are `VESSEL_GEOM`, so a scene can import ART's `VESSEL` (each bucket's vessel and tone) and the cast together.
 
 ## Commits
@@ -138,4 +140,5 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 - `84195c2` 23:58 follow-through (the lamp's and the lanterns' swing, the pin's and the agent's squash); `Spark` (a report in flight in its colour).
 - (merge of loop2 at `fcd206f`: ART) then `8618283` 00:05 every colour from ART's tokens, no ink outlines, ART's Bead, NightTile as panel 06's window, violet lanterns and pool, the warm phone.
 - `346a8fb` 00:06 the vessels' measures renamed `VESSEL_GEOM`.
+- (merge of loop2) then list 3: the chief under his own mint lantern; the agents' slips.
 - (merge of loop2) then list 2: ten evenings' `tone` and `tones`; rims that hold at small sizes; the dead lamp's rim; sheet pages 10 and 11 (the reading test in ART's night and machine).

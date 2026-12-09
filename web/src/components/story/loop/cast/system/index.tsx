@@ -8,7 +8,7 @@ import type { AgentId } from '../../../../../../shared/types'
 import AGENTS from '../../../../../../content/agents.json'
 import { summit } from '../../data'
 import { Glow, Shadow, squash as squashOf } from '../../kit'
-import { BEAD, LAMP, LIGHT, MODEL, RimShape, TIME, WOOD } from '../../art'
+import { BEAD, IRON, LAMP, LIGHT, MODEL, RimShape, TIME, WOOD } from '../../art'
 import { bone, box, clamp01, j, LOOK, mix, reach, smooth01, tf, tint, uid, type At, type Pose, rimW } from '../things/base'
 
 const FONT = "Nunito, 'Noto Sans Devanagari', system-ui, sans-serif"
@@ -59,6 +59,9 @@ function GlassEyes({ cx, cy, gap, r, gx = 0, blink = 0, brow = 0, color }: { cx:
  * and head turn), read 0..1 (both hands lift a card to the face), armF/armB (degrees, each arm outward from hanging),
  * glow 0..1 (default 0.6), brow (-1 worried .. 1 lifted), blink 0..1. holding: drawn at the front (right) hand.
  */
+/** The chief's coat: iron with the models' violet in it, as LOOP's council has it (one chief everywhere). */
+const CHIEF_COAT = tint(IRON.base, MODEL.dim, 0.45)
+
 export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; holding?: ReactNode }) {
   const id = uid(useId())
   const look = j(pose, 'look')
@@ -78,38 +81,43 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
   const F = arm(1, j(pose, 'armF', 12))
   const B = arm(-1, j(pose, 'armB', 12))
   const C = CHIEF_COLOR
-  const light = tint(LOOK.lampOn, C, 0.12)
   const hx = look * 8
   const coat = 'M-48 0 Q-56 -110 -40 -186 Q0 -200 40 -186 Q56 -110 48 0 Z'
+  // His own light: the mint lantern that is his head (as LOOP's council draws him) lights his shoulders, his hands and
+  // what he holds from above, and pools on the ground at his feet, so he leads the frame wherever he stands.
+  const coatLit = tint(CHIEF_COAT, C, 0.28)
+  const hand = tint(LOOK.skinHand, C, 0.22 + 0.2 * glow)
   return (
     <g transform={tf(x, y, s)} opacity={o}>
       <defs>
-        <VGrad id={`${id}c`} c={[LOOK.workwear.lit, LOOK.workwear.base, LOOK.workwear.shade]} />
+        <VGrad id={`${id}c`} c={[coatLit, CHIEF_COAT, tint(CHIEF_COAT, LOOK.night, 0.45)]} />
       </defs>
-      <Shadow x={0} y={2} w={110} />
-      <Glow x={hx} y={-226} r={170} color={light} k={0.25 + 0.55 * glow} />
-      <RimShape d={coat} fill={`url(#${id}c)`} rim={LOOK.rimMachine} w={rimW(s)} light={250} o={0.45 + 0.45 * glow} />
-      <path d="M-10 -190 L0 -60 L10 -190 Z" fill={C} opacity={0.18 + 0.2 * glow} />
-      <g transform="translate(0 -140)" opacity={0.5 + 0.5 * glow}>
-        <Icon d={CHIEF_ICON} size={30} color={C} w={1.6} />
+      <g transform="scale(1 0.18)">
+        <Glow x={0} y={0} r={190} color={C} k={0.2 + 0.25 * glow} />
       </g>
+      <Shadow x={0} y={2} w={110} />
+      <Glow x={hx} y={-226} r={250} color={C} k={0.3 + 0.4 * glow} />
+      <RimShape d={coat} fill={`url(#${id}c)`} rim={C} w={rimW(s, 3.5)} light={270} o={0.45 + 0.45 * glow} />
+      <path d="M-38 -182 Q0 -198 38 -182 Q44 -150 36 -120 Q0 -112 -36 -120 Q-44 -150 -38 -182 Z" fill={coatLit} opacity={0.3 + 0.35 * glow} />
+      <path d="M-10 -190 L0 -60 L10 -190 Z" fill={C} opacity={0.3 + 0.2 * glow} />
       {[B, F].map((a, i) => (
         <g key={i}>
-          <path d={a.d} stroke={LOOK.workwear.base} strokeWidth={17} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          <path d={a.d} stroke={LOOK.rimMachine} strokeWidth={2} strokeLinecap="round" fill="none" opacity={0.3} transform="translate(2 -3)" />
-          <circle cx={a.hx} cy={a.hy} r={9} fill={tint(LOOK.skinHand, LOOK.lampOn, 0.3 * glow)} />
+          <path d={a.d} stroke={CHIEF_COAT} strokeWidth={17} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <path d={a.d} stroke={C} strokeWidth={rimW(s, 2.2)} strokeLinecap="round" fill="none" opacity={0.25 + 0.3 * glow} transform="translate(0 -6)" />
+          <Glow x={a.hx} y={a.hy} r={26} color={C} k={0.35 * glow} />
+          <circle cx={a.hx} cy={a.hy} r={9} fill={hand} />
         </g>
       ))}
       <path d="M-8 -192 H8 V-200 H-8 Z" fill={LOOK.dark} />
       <g transform={`translate(${hx.toFixed(1)} 0)`}>
-        <path d="M-30 -200 H30 L34 -206 H-34 Z" fill={LOOK.dark} />
-        <path d="M-30 -252 H30 L25 -206 H-25 Z" fill={tint(LOOK.lampOff, light, 0.3 + 0.7 * glow)} />
-        <path d="M-17 -246 H17 L14 -212 H-14 Z" fill={LOOK.lampHot} opacity={0.6 * glow} />
-        <GlassEyes cx={0} cy={-230} gap={10} r={4.2} gx={look * 4} blink={j(pose, 'blink')} brow={j(pose, 'brow')} color={tint(LOOK.wood[2], LOOK.night, 1 - glow)} />
-        <path d="M-30 -252 L-25 -206 M30 -252 L25 -206" stroke={LOOK.dark} strokeWidth={3.5} />
+        <path d="M-30 -200 H30 L34 -206 H-34 Z" fill={LOOK.darkLit} />
+        <path d="M-30 -252 H30 L25 -206 H-25 Z" fill={tint(LOOK.lampOff, C, 0.35 + 0.65 * glow)} />
+        <path d="M-17 -246 H17 L14 -212 H-14 Z" fill={tint(C, LOOK.white, 0.65)} opacity={0.35 + 0.4 * glow} />
+        <GlassEyes cx={0} cy={-230} gap={10} r={4.2} gx={look * 4} blink={j(pose, 'blink')} brow={j(pose, 'brow')} color={LOOK.night} />
+        <path d="M-30 -252 L-25 -206 M30 -252 L25 -206" stroke={LOOK.darkLit} strokeWidth={3.5} />
         <path d="M-40 -252 L0 -280 L40 -252 Z" fill={LOOK.dark} />
-        <path d="M-36 -253 L0 -277" stroke={LOOK.rimMachine} strokeWidth={2} opacity={0.35 + 0.4 * glow} />
-        <circle cx={0} cy={-286} r={6} fill="none" stroke={LOOK.dark} strokeWidth={3} />
+        <path d="M-40 -252 Q0 -262 40 -252" stroke={C} strokeWidth={3} fill="none" opacity={0.45 + 0.3 * glow} />
+        <circle cx={0} cy={-286} r={6} fill={LOOK.ironLit} />
       </g>
       {holding && <g transform={`translate(${mix(F.hx, (F.hx + B.hx) / 2, smooth01(read)).toFixed(1)} ${mix(F.hy, (F.hy + B.hy) / 2 - 24, smooth01(read)).toFixed(1)})`}>{holding}</g>}
     </g>

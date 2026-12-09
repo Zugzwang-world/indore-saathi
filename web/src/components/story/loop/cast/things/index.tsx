@@ -7,7 +7,7 @@ import { useId, type ReactNode } from 'react'
 import type { AgentId } from '../../../../../../shared/types'
 import { summit, type SummitReportId } from '../../data'
 import { Glow, Shadow, hash, warmUp } from '../../kit'
-import { PHONE, RimShape } from '../../art'
+import { AGENT, PHONE, RimShape } from '../../art'
 import { box, clamp01, LOOK, mix, PAL, tf, tint, uid, type At, rimW } from './base'
 import { layoutWords, measure, type PlacedWord, type Weight } from './type'
 
@@ -92,7 +92,8 @@ export function CardWords({ x, y, s = 1, o, text, hot = 0, r = 0 }: At & { text:
  * words/time default to the summit's sample report (loop.figs.json). lit: how many words are lit (fractional: the next
  * word warming; undefined: all). hot: word ranges [from, to) marked in red, hotK 0..1 drawing the mark on like a
  * highlighter; gone: word ranges lifted off (left as gaps); empty 0..1 drains the card to an outline (beat 2's hold).
- * compact: a small card (120 x 70) with no words.
+ * compact: the card as an agent holds it, a small slip (120 x 70) in its agent's colour: dim paper lit from within, its
+ * lines of words as light, its own glow round it (no cream box).
  */
 export function ReportCard({ x, y, s = 1, o, r = 0, id, words, time, lit, hot, hotK = 1, gone, empty = 0, compact }: At & {
   id: SummitReportId; words?: string; time?: string; r?: number; lit?: number
@@ -111,14 +112,20 @@ export function ReportCard({ x, y, s = 1, o, r = 0, id, words, time, lit, hot, h
     </defs>
   )
   if (compact) {
+    const slip = AGENT[g.agent]
     return (
       <g transform={tf(x, y, s, r)} opacity={o}>
-        {paper}
-        <Glow x={0} y={0} r={110} color={LOOK.lampOn} k={0.4 * (1 - e)} />
-        <rect x={-60} y={-35} width={120} height={70} rx={12} fill={`url(#${pid}p)`} opacity={1 - e} />
-        {e > 0 && <rect x={-60} y={-35} width={120} height={70} rx={12} fill="none" stroke={LOOK.cream} strokeWidth={3} strokeDasharray="8 7" opacity={0.25 + 0.5 * e} />}
-        <path d={box(-60, -35, 12, 70, 6)} fill={col} opacity={1 - e} />
-        <path d="M-34 -6 H40 M-34 12 H16" stroke={LOOK.paperInk} strokeWidth={6} strokeLinecap="round" opacity={0.45 * (1 - e)} />
+        <defs>
+          <radialGradient id={`${pid}s`} cx="0.42" cy="0.4" r="0.75">
+            <stop offset="0" stopColor={tint(slip, LOOK.white, 0.42)} />
+            <stop offset="0.55" stopColor={tint(slip, LOOK.night, 0.18)} />
+            <stop offset="1" stopColor={tint(slip, LOOK.night, 0.5)} />
+          </radialGradient>
+        </defs>
+        <Glow x={0} y={0} r={120} color={slip} k={0.55 * (1 - e)} />
+        <rect x={-60} y={-35} width={120} height={70} rx={10} fill={`url(#${pid}s)`} opacity={1 - e} />
+        {e > 0 && <rect x={-60} y={-35} width={120} height={70} rx={10} fill="none" stroke={LOOK.cream} strokeWidth={3} strokeDasharray="8 7" opacity={0.25 + 0.5 * e} />}
+        <path d="M-36 -8 H38 M-36 10 H14" stroke={tint(slip, LOOK.white, 0.8)} strokeWidth={6} strokeLinecap="round" opacity={0.75 * (1 - e)} />
       </g>
     )
   }
