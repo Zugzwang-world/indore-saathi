@@ -68,18 +68,6 @@ function FutureRing({ build, born }: { build: boolean; born: number }) {
       <div className="lp-f-ring" data-loop-ring="">
         <Ring k={1} at={6} state="idle" life={life} years={3} yearsLit={lit} dawn={dawn} sun={build ? { at: AT.sky + 700 } : {}} />
       </div>
-      {/* the horizon drawn out of the ring's rim: from its far side up onto the horizon and out to the right, where the one
-          light walks it to the lamp, the hall and the city (in the ring's own units; the sky's horizon is at -262) */}
-      <svg className="lp-f-hz" viewBox="-500 -500 1000 1000" aria-hidden="true">
-        <defs>
-          <linearGradient id="lp-f-hzg" gradientUnits="userSpaceOnUse" x1={200} y1={0} x2={3400} y2={0}>
-            <stop offset={0} stopColor="#FFE6B0" stopOpacity={0.95} />
-            <stop offset={1} stopColor="#FFC27A" stopOpacity={0.2} />
-          </linearGradient>
-        </defs>
-        <path className="lp-f-hdraw" pathLength={1} d="M205 -186 C 240 -232, 272 -262, 336 -262 L 4200 -262" fill="none" stroke="url(#lp-f-hzg)"
-          strokeWidth={2} vectorEffect="non-scaling-stroke" style={build ? at(1000) : undefined} />
-      </svg>
     </div>
   )
 }
@@ -135,7 +123,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
       // the ring's flights: the loop's own ring to 2026's place over its ward, then 2026's ring widening round BCC (each
       // drawing's ring in its own viewBox, placed by xMidYMax meet)
       const arts = [...s.querySelectorAll('.lp-f-art')].map((e) => e.getBoundingClientRect())
-      const VB = [[72, 0, 156, 150], [0, 0, 300, 150], [-4, 0, 178, 150]]
+      const VB = [[72, 0, 156, 150], [40, 0, 220, 150], [-4, 0, 178, 150]]
       const ART_RING = [[150, 30, 4], [150, 112, 124], [85, 96, 0]]
       const inArt = (i: number) => {
         const A = arts[i], [vx, vy, vw, vh] = VB[i], [cx, cy, r] = ART_RING[i]
@@ -210,11 +198,6 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
           </div>
         </div>
       </div>
-      {build && <div className="lp-f-spark lp-f-spark0" style={{ ...fly.spark0, ...at(AT.spark0) }} aria-hidden="true" />}
-      {build && fly.legs.map((l, i) => <div key={`l${i}`} className="lp-f-spark lp-f-spark0" style={{ ...l, ...at(AT.legs[i]) }} aria-hidden="true" />)}
-      {build && [0, 1, 2, 3, 4].map((k) => (
-        <div key={`e${k}`} className={`lp-f-spark lp-f-ember${k ? ' lp-f-trail' : ''}`} style={{ ...fly.spark, ...at(AT.fly + 45 * k), ['--tk' as string]: (1 - 0.17 * k).toFixed(2) }} aria-hidden="true" />
-      ))}
     </section>
   )
 }

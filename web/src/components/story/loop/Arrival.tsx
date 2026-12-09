@@ -60,7 +60,7 @@ export function Arrival(p: ArrivalProps) {
       <div className="lp-a-stage" style={zoomAt(b)}>
         <Skyline tone="dusk" span={[-1500, 1500]} pulse={pulse} style={{ opacity: b === undefined ? 1 : 0.35 + 0.65 * smooth(b / 900) }} />
         <div className="lp-a-ring" data-loop-ring="">
-          <Ring k={1} at={0} state="idle" life={p.life} years={p.years} onStop={p.onStop} build={b} council={false} />
+          <Ring k={1} at={0} state="idle" life={p.life} years={p.years} onStop={p.onStop} build={b} />
         </div>
       </div>
       {hook ? <Hook text={hook} pulse={pulse} style={{ opacity: h, transform: h < 1 ? `translateY(${((1 - h) * 12).toFixed(1)}px)` : undefined }} /> : null}

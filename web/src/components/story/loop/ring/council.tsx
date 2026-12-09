@@ -9,9 +9,11 @@ import { AGENT, CHIEF, IRON, LAMP, MODEL, NIGHT, mixLab } from '../art'
 import { Glow, Shadow } from '../kit'
 import { near, smooth } from './geom'
 import { RC } from './palette'
-import { Chief } from '../cast'
+import { Agent, Chief, agentHold } from '../cast'
 
 const ORDER: AgentId[] = ['sanitation', 'women_safety', 'traffic', 'emergency', 'roads', 'water', 'streetlights', 'event_ops']
+/** Each agent's held action and tool (CAST-T's agentHold, as 1.2 holds them), once. */
+const HOLD = Object.fromEntries(ORDER.map((id) => [id, agentHold(id)])) as Record<AgentId, ReturnType<typeof agentHold>>
 /** Each agent's place round the chief (degrees on the council's ellipse, 90 = nearest us); none stands straight behind him. */
 const DEG = [118, 160, 202, 244, 296, 338, 20, 62]
 const COAT = mixLab(IRON.base, MODEL.dim, 0.45)
@@ -124,7 +126,7 @@ export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, su
     const n = Math.hypot(vx, vy) || 1
     return {
       id, x, y, d, i, look, w,
-      s: 0.42 + 0.1 * d,
+      s: 0.5 + 0.12 * d,
       rimDx: (vx / n) * 4.5, rimDy: (vy / n) * 4.5,
       // a slow weight shift, each on its own period, never in step
       lean: look * 2.5 + (x < 0 ? 1.2 : -1.2) + 1.8 * Math.sin(life / (2700 + 410 * i) + i * 1.9),
@@ -133,12 +135,15 @@ export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, su
   })
   // the chief follows the light; at sunrise he turns toward the sun with the others
   const ctw = sun > 0 ? 0.8 * (turn ?? 1) : 0
-  const chiefLook = Math.max(-1, Math.min(1, lightAt(0).x / 320)) * (1 - ctw) + Math.max(-1, Math.min(1, sunX / 120)) * ctw
+  const chiefLook = Math.max(-1, Math.min(1, lightAt(0).x / 200)) * (1 - ctw) + Math.max(-1, Math.min(1, sunX / 120)) * ctw
   const fig = (g: (typeof agents)[number]) => step(inAt(150 + 80 * g.i), g.id, (
     <g key={g.id}>
       {sun > 0.01 && <SunRim x={g.x} y={g.y} s={g.s} o={sun} at={sunAt} />}
-      <AgentFigure id={g.id} x={g.x} y={g.y} s={g.s * (1 + 0.012 * Math.sin(life / (3100 + 370 * g.i) + g.i * 2.3))} look={g.look} lean={g.lean} arm={g.arm} lit={0.45 + 0.55 * g.w}
-        rimDx={g.rimDx} rimDy={g.rimDy} eyes={blink(life, g.i + 1)} dark={0.25 * (1 - g.d)} />
+      <Shadow x={g.x} y={g.y + 2} w={68 * g.s} k={0.5} />
+      <g transform={`translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${(g.lean * 0.6).toFixed(2)})`}>
+        <Agent id={g.id} x={0} y={0} s={g.s * (1 + 0.012 * Math.sin(life / (3100 + 370 * g.i) + g.i * 2.3))} lit={0.55 + 0.45 * g.w} gear
+          {...HOLD[g.id]} pose={{ ...(HOLD[g.id].pose ?? {}), look: g.look, blink: blink(life, g.i + 1) }} />
+      </g>
     </g>
   ))
   const chiefIn = inAt(0)
@@ -152,7 +157,7 @@ export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, su
       {agents.filter((g) => g.d < 0.5).sort((p, q) => p.d - q.d).map(fig)}
       {step(chiefIn, 'chief', (
         <g>
-          <Glow x={0} y={cy - 132} r={150} color={CHIEF} k={0.55 + 0.08 * breathe} />
+          <Glow x={0} y={cy - 132} r={170} color={CHIEF} k={0.8 + 0.08 * breathe} />
           {sun > 0.01 && <SunRim x={0} y={cy + 2} s={0.6} o={sun} at={sunAt} chief />}
           <ChiefFigure x={0} y={cy + 2} s={0.6} look={chiefLook} breathe={breathe} eyes={blink(life, 0)} />
         </g>

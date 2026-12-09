@@ -449,3 +449,13 @@
 .lp-f-bottom { margin-top: calc(var(--u) * 6); }
 .lp-f-bottom .lp-f-hook { gap: calc(var(--u) * 3); }
 @media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-hdraw { animation: none; stroke-dasharray: none; } }
+
+/* list 12, round 9: the pictures lead. Each drawing is about half as large again (up to the columns' gaps), its box
+   centred over its column and allowed past it; the horizon sits lower to make the room, and the founder's body lines
+   are a step smaller (18 px at 1280x720). */
+.lp-f-steps .lp-f-art { --aw: calc(var(--u) * 200); width: var(--aw); margin-left: calc(50% - var(--aw) / 2);
+  height: calc(var(--u) * 210); margin-top: calc(var(--u) * -60); }
+.lp-f-steps > .lp-f-step:nth-child(2) .lp-f-art { --aw: calc(var(--u) * 290); }
+.lp-f-steps > .lp-f-step:nth-child(3) .lp-f-art { --aw: calc(var(--u) * 246); }
+.lp-f-sunbox { top: calc(var(--u) * (210 * 140 / 150 - 60 - 500)); }
+.lp-f-line { font-size: max(18.5px, calc(var(--u) * 15)); }
