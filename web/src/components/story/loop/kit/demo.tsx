@@ -10,7 +10,7 @@
 //   6.2 s  a count lands on its figure (Count). Under all of it: breath, a swaying dupatta, motes, the camera's drift
 //          (sway, burst and Camera drift, on `life`)
 //   Bloom: the lamp's head, the phone, the card and the motes are drawn again in Lights.
-import { memo } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { C, GROUND, SAFE_W, viewFor, type View } from '../engine/kit'
 import { seeded } from '../engine/motion'
 import {
@@ -146,7 +146,40 @@ function lampAt(t: number, life: number): number {
   return Math.min(1, warmUp(t, 600, 1100, 4) * (1 + 0.04 * sway(9, life, 3)))
 }
 
-export default function KitDemo(p: { t: number; life: number; view?: View }) {
+/**
+ * The demo. Given `t` (and `life`), it is a scene: SVG for the safe area, to put inside an <svg> whose viewBox is
+ * viewFor(w, h). Mounted bare (`<KitDemo />`, no t), it plays itself in its own <svg>, looping, as a page.
+ */
+export default function KitDemo(p: { t?: number; life?: number; view?: View }) {
+  if (p.t === undefined) return <KitDemoPlayer />
+  return <KitDemoScene t={p.t} life={p.life ?? 0} view={p.view} />
+}
+
+function KitDemoPlayer() {
+  const [[t, life], set] = useState<[number, number]>([0, 0])
+  const [box, setBox] = useState<[number, number]>([window.innerWidth, window.innerHeight])
+  useEffect(() => {
+    let raf = 0
+    const s = performance.now()
+    const tick = (now: number) => {
+      const e = now - s
+      set([e % (KIT_DEMO_MS + 1500), e])
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    const on = () => setBox([window.innerWidth, window.innerHeight])
+    window.addEventListener('resize', on)
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', on) }
+  }, [])
+  const v = viewFor(box[0], box[1])
+  return (
+    <svg style={{ display: 'block', width: '100%', height: '100vh' }} viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} aria-hidden="true">
+      <KitDemoScene t={Math.min(t, KIT_DEMO_MS)} life={life} view={v} />
+    </svg>
+  )
+}
+
+function KitDemoScene(p: { t: number; life: number; view?: View }) {
   const { t, life } = p
   const view = p.view ?? viewFor(1920, 1080)
   const her = pose(t, POSES, LATE)
