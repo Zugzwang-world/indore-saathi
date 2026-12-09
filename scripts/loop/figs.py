@@ -745,6 +745,8 @@ def main() -> None:
         "REPORTS_N": thousands(h["reports"]),
         "ROWS_PER_AGENT": thousands(h["days"] * h["places"] * len(slots)),
         "SLOTS_N": str(len(slots)),
+        # B14 6.1: tonight joins the memory, so History holds the half year's nights and one more.
+        "HISTORY_NIGHTS_WITH_TONIGHT": str(h["days"] + 1),
     }
     # B14: the summit night at BCC
     room = room_read()
