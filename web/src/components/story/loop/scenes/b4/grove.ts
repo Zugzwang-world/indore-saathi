@@ -72,6 +72,9 @@ export interface Patch {
   ds: number
   /** Its order of arrival in step 3 (0 the Sanitation model, the grove we watched grow). */
   order: number
+  /** How many trees it is drawn with (one for every PER_TREE of its trees) and its width. */
+  n: number
+  w: number
 }
 
 const MODELS = figs.models ?? []
@@ -85,51 +88,65 @@ export const sizeFor = (trees: number) => 0.1 + 0.16 * Math.sqrt(trees / MOST)
 export const bundleOf = (trees: number) => Math.max(1, Math.min(8, Math.round(trees / 33)))
 
 /**
- * The garden of seventeen (list 3: countable, spaced, no overlap): three groups under their questions, "How many
- * reports tonight?" on the left and "How long to fix?" on the right, each two rows of four (the back row set between
- * the front row's gaps), the same agent at the same place in each; "Is this report real?" alone in front, between them.
+ * The garden of seventeen (list 5, size in proportion): every grove is drawn with one tree for every 20 of its model's
+ * trees, all trees the same size, so a grove's size follows its tree count and the whole 1,927 stands visibly larger
+ * than the 199 we watched grow (that forest shrinks into the first grove). Two terraces: "How long to fix?" behind,
+ * "How many reports tonight?" in front, each a row of eight; "Is this report real?" alone at the back terrace's end.
+ * Each grove is up to three rows deep (the back rows the dark tree). In the step 3 camera's units (zoom 1).
  */
-export const BED = {
-  rows: [0, 0.48],
-  cols: [[0.28, 0.46, 0.64, 0.82], [0.37, 0.55, 0.73, 0.91]],
-  // List 4: the one apart stands in its own place between the two groups, a little back, with its name under it and
-  // above the floor's line (never under the baseline).
-  doubt: { u: 0, d: 0.3 },
-}
+export const PER_TREE = 20
+export const TREE_S = 0.1
+const COL = 44
+const GROVE_GAP = 72
+const TERRACE = { ttf: 400, demand: 680 }
+const drawnOf = (trees: number) => Math.max(1, Math.round(trees / PER_TREE))
+const colsOf = (n: number) => Math.ceil(n / 3)
 export const PATCHES: Patch[] = (() => {
   const out: Patch[] = []
-  MODELS.forEach((m) => {
-    if (m.kind === 'doubt') {
-      const p = place(BED.doubt.u, BED.doubt.d, sizeFor(m.trees))
-      out.push({ id: m.id, kind: m.kind, agent: null, trees: m.trees, ...p, ds: grovePoint(BED.doubt.u, BED.doubt.d).s, order: 0 })
-      return
+  const row = (kind: 'demand' | 'ttf') => MODELS.filter((m) => m.kind === kind)
+    .sort((a, b) => ORDER_AGENT.indexOf(a.agent) - ORDER_AGENT.indexOf(b.agent))
+  for (const kind of ['ttf', 'demand'] as const) {
+    const ms = row(kind)
+    const width = ms.reduce((a, m) => a + colsOf(drawnOf(m.trees)) * COL, 0) + GROVE_GAP * (ms.length - 1)
+    let x = (kind === 'ttf' ? 620 : 800) - width / 2
+    for (const m of ms) {
+      const n = drawnOf(m.trees), w = colsOf(n) * COL
+      out.push({ id: m.id, kind, agent: m.agent, trees: m.trees, x: x + w / 2, y: TERRACE[kind], s: TREE_S, ds: 0.42, order: 0, n, w })
+      x += w + GROVE_GAP
     }
-    const side = m.kind === 'demand' ? -1 : 1
-    const i = Math.max(0, ORDER_AGENT.indexOf(m.agent))
-    const row = Math.min(1, Math.floor(i / 4))
-    const d = BED.rows[row] ?? 0.48
-    const u = side * (BED.cols[row]?.[i % 4] ?? 0.5)
-    const p = place(u, d, sizeFor(m.trees))
-    out.push({ id: m.id, kind: m.kind, agent: m.agent, trees: m.trees, ...p, ds: grovePoint(u, d).s, order: 0 })
-  })
-  // Arrival: the Sanitation model first (it is the grove we watched grow), then its bed from the front back, then the
-  // other bed, then the one set apart, last.
+  }
+  const doubt = MODELS.find((m) => m.kind === 'doubt')
+  if (doubt) {
+    const n = drawnOf(doubt.trees)
+    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: 1420, y: TERRACE.ttf, s: TREE_S, ds: 0.42, order: 0, n, w: colsOf(n) * COL })
+  }
+  // Arrival: the Sanitation model first (the forest we watched grow), then the front terrace left to right, then the
+  // back terrace, then the one apart, last.
   const rank = (p: Patch) => (p.id === figs.tree?.model ? 0 : p.kind === 'demand' ? 1 : p.kind === 'ttf' ? 2 : 3)
-  out.sort((a, b) => rank(a) - rank(b) || b.y - a.y || a.x - b.x)
+  out.sort((a, b) => rank(a) - rank(b) || a.x - b.x)
   out.forEach((p, i) => (p.order = i))
   return out
 })()
 
 export const SAN_PATCH = PATCHES.find((p) => p.id === figs.tree?.model) ?? PATCHES[0]
 
-/** Where a model's lantern hangs: in the middle of its tree's crown, so a model reads as one thing, its trees and its
- *  light (the crown's middle is 300 above the foot at s 1). */
-export const lanternAt = (p: Patch): { x: number; y: number } => ({ x: p.x - CROWN_DX * p.s * NARROW, y: p.y - 380 * p.s })
+/** Tree j of grove p: its foot and scale (front row first; the back rows set between, a little up, smaller, dark). */
+export function groveTree(p: Patch, j: number): { x: number; y: number; s: number; far: boolean } {
+  const cols = Math.max(1, Math.ceil(p.n / 3))
+  const r = Math.floor(j / cols), c = j % cols
+  const x = p.x - p.w / 2 + COL / 2 + c * COL + (r % 2 ? COL / 2 : 0) - (r % 2 && c === cols - 1 ? COL : 0)
+  const s = p.s * (1 - 0.07 * r)
+  return { x: x + CROWN_DX * s * NARROW, y: p.y - 16 * r, s, far: r > 0 }
+}
 
-/** The group's name sits on the floor in front of its front row, clear of the floor's channel (y 816). */
+/** Where a model's lantern hangs: just over its grove's crowns, in the middle. */
+export const lanternAt = (p: Patch): { x: number; y: number } => ({ x: p.x, y: p.y - 32 - 600 * p.s - 26 })
+
+/** A terrace's name sits under its row, on the terrace's own ground. */
 export const bedFront = (kind: 'demand' | 'ttf') => {
-  const p = grovePoint((kind === 'demand' ? -1 : 1) * 0.55, 0)
-  return { x: p.x, y: p.y + 26 }
+  const ps = PATCHES.filter((p) => p.kind === kind)
+  const x0 = Math.min(...ps.map((p) => p.x - p.w / 2)), x1 = Math.max(...ps.map((p) => p.x + p.w / 2))
+  return { x: (x0 + x1) / 2, y: TERRACE[kind] + 46, x0, x1 }
 }
 
 /** The one tree's foot in step 1 (on the front line). */

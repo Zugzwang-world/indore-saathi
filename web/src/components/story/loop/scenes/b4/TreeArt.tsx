@@ -359,9 +359,9 @@ export function YesNo({ ids, k, say }: { ids: number[]; k: (j: number) => number
         return (['no', 'yes'] as const).map((side) => {
           const e = EDGE_TO.get(side === 'no' ? n.no! : n.yes!)
           if (!e) return null
-          const taken = MAIN.includes(e.to)
+          const taken = MAIN.includes(e.to) // list 5: Yes and No the same size; the side not taken at 60 % (both critics read 2x as Yes being invisible)
           const [x, y] = at(e, e.length * 0.42)
-          return <Label key={`${id}-${side}`} x={x} y={y - (taken ? 30 : 20)} text={say(side)} size={taken ? SMALL * 2 : SMALL} anchor="middle" o={o * (taken ? 1 : 0.5)} />
+          return <Label key={`${id}-${side}`} x={x} y={y - 26} text={say(side)} size={Math.round(SMALL * 1.4)} anchor="middle" o={o * (taken ? 1 : 0.6)} />
         })
       })}
     </g>

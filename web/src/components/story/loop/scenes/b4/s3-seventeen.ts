@@ -4,7 +4,7 @@
 // true tree count. The tree count settles on 1,927 and the model count on 17.
 import type { Shot } from '../../kit'
 import { hash, phase, rush } from '../../kit'
-import { FIELD, PATCHES, type Patch } from './grove'
+import { FIELD, PATCHES, lanternAt, type Patch } from './grove'
 
 export const S3 = {
   start: 15000,
@@ -14,7 +14,11 @@ export const S3 = {
 }
 
 /** The pool and step 2's words leave first. */
-export const leave3 = (t: number) => phase(t, 15000, 380, 'out')
+export const leave3 = (t: number) => phase(t, 15000, 1300, 'inOut')
+/** List 5: the forest is the first grove: it shrinks as one into the Sanitation grove's place while the camera pulls
+ *  back, then hands over to that grove drawn as the others are (one tree for every 20). */
+export const shrink3 = (t: number) => phase(t, 15250, 1350, 'inOut')
+export const swap3 = (t: number) => phase(t, 16450, 450, 'inOut')
 
 /**
  * Tree i of the grove gathering into the Sanitation model's one tree: in small groups (three rows of the avenue, 18
@@ -22,9 +26,9 @@ export const leave3 = (t: number) => phase(t, 15000, 380, 'out')
  * at once. Each flies on an arc (ARC3 units high at the front, less far back).
  */
 /** Patch p growing (its trees from the middle out), and its lantern forming after. */
-const P0 = 16400, SPREAD = 2500
+const P0 = 16800, SPREAD = 2200
 export function patchStart(p: Patch): number {
-  if (p.order === 0) return 15250
+  if (p.order === 0) return 16450
   return P0 + rush(p.order - 1, PATCHES.length - 1, SPREAD, 5) + (p.kind === 'doubt' ? 250 : 0)
 }
 
@@ -41,15 +45,14 @@ export const gatherTo = (i: number): Patch => {
   const c = Math.min(BY_ORDER.length - 1, Math.floor((Math.max(1, i) - 1) * BY_ORDER.length / (n - 1)))
   return BY_ORDER[c] ?? PATCHES[0]
 }
-export const gather3 = (t: number, i: number, _n: number) => {
-  if (i <= 0) return phase(t, 15250, 850, 'inOut')
-  const p = gatherTo(i)
-  const at = p.order === 0 ? 15250 + hash(i, 7) * 120 : patchStart(p) - 700 + hash(i, 7) * 120
-  return phase(t, at, 800, 'inOut')
-}
+/** List 5: the forest no longer flies apart (it shrinks as one, shrink3); kept at 0 for the grove's drawing. */
+export const gather3 = (_t: number, _i: number, _n: number) => 0
+void hash
 export const ARC3 = 90
-export const patch3 = (t: number, p: Patch) => (p.order === 0 ? phase(t, 15250, 1500, 'inOut') : phase(t, patchStart(p), 650, 'out'))
-export const lantern3 = (t: number, p: Patch) => phase(t, patchStart(p) + (p.order === 0 ? 1300 : 450), 520, 'out')
+export const patch3 = (t: number, p: Patch) => (p.order === 0 ? swap3(t) : phase(t, patchStart(p), 650, 'out'))
+export const lantern3 = (t: number, p: Patch) => patch3(t, p)
+/** "Trained once" (list 5): all seventeen lanterns light in one sweep, left to right, and stay lit (no band of light). */
+export const lit3 = (t: number, p: Patch) => phase(t, 19650 + 700 * Math.max(0, Math.min(1, lanternAt(p).x / 1600)), 380, 'out')
 
 /** The groups' names, as each group is mostly there. */
 /** List 4: a group's name arrives at full strength only once its group is complete (its last grove has landed). */
@@ -69,8 +72,9 @@ export const lgbm3 = (t: number) => phase(t, 19500, 400, 'out')
 export const once3 = (t: number) => phase(t, 20450, 450, 'out')
 
 /** The camera's one idea: it settles over the three beds, the lanterns at the frame's middle. */
+// List 5: 4.2's hold stays still to its end (no reframe at 7 s); then one pull back, as the forest shrinks into its grove.
 export const SHOTS3: Shot[] = [
-  { at: 15000, x: 800, y: 504, zoom: 1.13 },
-  { at: 17600, x: 800, y: 686, zoom: 1.1, ease: 'inOut' },
-  { at: 19600, x: 800, y: 690, zoom: 1.1, ease: 'out' },
+  { at: 15000, x: 798, y: 631, zoom: 1.53 },
+  { at: 15250, x: 798, y: 631, zoom: 1.53 },
+  { at: 16600, x: 800, y: 450, zoom: 1, ease: 'inOut' },
 ]
