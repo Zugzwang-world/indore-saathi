@@ -62,33 +62,43 @@ function GlassEyes({ cx, cy, gap, r, gx = 0, blink = 0, brow = 0, color }: { cx:
 /** The chief's coat: iron with the models' violet in it, as LOOP's council has it (one chief everywhere). */
 const CHIEF_COAT = tint(IRON.base, MODEL.dim, 0.45)
 
+/**
+ * The chief's arm, in his own units (feet at 0, 0; facing us, his front arm on the right): side 1 front, -1 back; a the
+ * angle out from hanging (degrees); read 0..1 brings the hand to the card held before him; pull 0..1 draws the two hands
+ * apart (a tear). Returns the arm's path and its hand. The acting helpers (./acting) use it to know where his hand is.
+ */
+export function chiefArm(side: 1 | -1, a: number, read = 0, pull = 0) {
+  const sx = side * 40, sy = -176
+  const r = (a * Math.PI) / 180
+  const free: [number, number] = [sx + side * Math.sin(r) * 76, sy + Math.cos(r) * 76]
+  const k = smooth01(read)
+  const tx = mix(free[0], side * (26 + 46 * pull), k), ty = mix(free[1], -170 + 8 * pull, k)
+  const [a1, rel] = reach(side * sx, sy, side * tx, ty, 42, 38, 1)
+  const m = bone(side * sx, sy, a1, 42), e = bone(m[0], m[1], a1 + rel, 38)
+  const d = `M${sx} ${sy} L${(side * m[0]).toFixed(1)} ${m[1].toFixed(1)} L${(side * e[0]).toFixed(1)} ${e[1].toFixed(1)}`
+  return { d, hx: side * e[0], hy: e[1] }
+}
+
+/** Pose keys: look −1..1 (head, eyes and a little of the body turn that way), lean (degrees, about his feet), dip (KIT's
+ * squash k about his feet), read, pull, armF, armB, glow, brow, blink. The acting helpers (./acting) return these. */
 export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; holding?: ReactNode }) {
   const id = uid(useId())
   const look = j(pose, 'look')
   const read = clamp01(j(pose, 'read'))
+  const pull = clamp01(j(pose, 'pull'))
   const glow = clamp01(j(pose, 'glow', 0.6))
-  const arm = (side: 1 | -1, a: number) => {
-    const sx = side * 40, sy = -176
-    const r = (a * Math.PI) / 180
-    const free: [number, number] = [sx + side * Math.sin(r) * 76, sy + Math.cos(r) * 76]
-    const k = smooth01(read)
-    const tx = mix(free[0], side * 26, k), ty = mix(free[1], -170, k)
-    const [a1, rel] = reach(side * sx, sy, side * tx, ty, 42, 38, 1)
-    const m = bone(side * sx, sy, a1, 42), e = bone(m[0], m[1], a1 + rel, 38)
-    const d = `M${sx} ${sy} L${(side * m[0]).toFixed(1)} ${m[1].toFixed(1)} L${(side * e[0]).toFixed(1)} ${e[1].toFixed(1)}`
-    return { d, hx: side * e[0], hy: e[1] }
-  }
-  const F = arm(1, j(pose, 'armF', 12))
-  const B = arm(-1, j(pose, 'armB', 12))
+  const F = chiefArm(1, j(pose, 'armF', 12), read, pull)
+  const B = chiefArm(-1, j(pose, 'armB', 12), read, pull)
+  const [dsx, dsy] = squashOf(j(pose, 'dip'), 0.12)
   const C = CHIEF_COLOR
-  const hx = look * 8
+  const hx = look * 15
   const coat = 'M-48 0 Q-56 -110 -40 -186 Q0 -200 40 -186 Q56 -110 48 0 Z'
   // His own light: the mint lantern that is his head (as LOOP's council draws him) lights his shoulders, his hands and
   // what he holds from above, and pools on the ground at his feet, so he leads the frame wherever he stands.
   const coatLit = tint(CHIEF_COAT, C, 0.28)
   const hand = tint(LOOK.skinHand, C, 0.22 + 0.2 * glow)
   return (
-    <g transform={tf(x, y, s)} opacity={o}>
+    <g transform={`${tf(x, y, s)} rotate(${j(pose, 'lean').toFixed(2)}) scale(${dsx.toFixed(3)} ${dsy.toFixed(3)})`} opacity={o}>
       <defs>
         <VGrad id={`${id}c`} c={[coatLit, CHIEF_COAT, tint(CHIEF_COAT, LOOK.night, 0.45)]} />
       </defs>
@@ -99,7 +109,7 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
       <Glow x={hx} y={-226} r={250} color={C} k={0.3 + 0.4 * glow} />
       <RimShape d={coat} fill={`url(#${id}c)`} rim={C} w={rimW(s, 3.5)} light={270} o={0.45 + 0.45 * glow} />
       <path d="M-38 -182 Q0 -198 38 -182 Q44 -150 36 -120 Q0 -112 -36 -120 Q-44 -150 -38 -182 Z" fill={coatLit} opacity={0.3 + 0.35 * glow} />
-      <path d="M-10 -190 L0 -60 L10 -190 Z" fill={C} opacity={0.3 + 0.2 * glow} />
+      <path d={`M${(-10 + look * 7).toFixed(1)} -190 L${(look * 4).toFixed(1)} -60 L${(10 + look * 7).toFixed(1)} -190 Z`} fill={C} opacity={0.3 + 0.2 * glow} />
       {[B, F].map((a, i) => (
         <g key={i}>
           <path d={a.d} stroke={CHIEF_COAT} strokeWidth={17} strokeLinecap="round" strokeLinejoin="round" fill="none" />
@@ -113,7 +123,7 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
         <path d="M-30 -200 H30 L34 -206 H-34 Z" fill={LOOK.darkLit} />
         <path d="M-30 -252 H30 L25 -206 H-25 Z" fill={tint(LOOK.lampOff, C, 0.35 + 0.65 * glow)} />
         <path d="M-17 -246 H17 L14 -212 H-14 Z" fill={tint(C, LOOK.white, 0.65)} opacity={0.35 + 0.4 * glow} />
-        <GlassEyes cx={0} cy={-230} gap={10} r={4.2} gx={look * 4} blink={j(pose, 'blink')} brow={j(pose, 'brow')} color={LOOK.night} />
+        <GlassEyes cx={0} cy={-230} gap={10} r={4.2} gx={look * 6} blink={j(pose, 'blink')} brow={j(pose, 'brow')} color={LOOK.night} />
         <path d="M-30 -252 L-25 -206 M30 -252 L25 -206" stroke={LOOK.darkLit} strokeWidth={3.5} />
         <path d="M-40 -252 L0 -280 L40 -252 Z" fill={LOOK.dark} />
         <path d="M-40 -252 Q0 -262 40 -252" stroke={C} strokeWidth={3} fill="none" opacity={0.45 + 0.3 * glow} />
@@ -131,18 +141,40 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
  * look (-1..1), blink, brow. holding: drawn at its front hand. squash: KIT's k about its feet (a little hop when it
  * takes a card, a settle when it lands).
  */
-export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding, squash = 0 }: At & { id: AgentId; lit?: number; pose?: Pose; holding?: ReactNode; squash?: number }) {
-  const l = clamp01(lit)
+/** Pose keys: armF, armB (degrees out from hanging; armB only drawn when given), look, blink, brow, bob (0..1 a walking
+ * step's phase: a lift and a sway), lean (degrees). flare 0..1 its lantern flares (a catch, a siren). tool: what its front
+ * hand holds (broom, whistle at its mouth, torch, bulb, flag, wrench, cone), toolR its own turn (degrees), toolK how much
+ * it is doing (the whistle's blast, the torch's and the bulb's light). ladder: a ladder leans beside it. */
+export type AgentTool = 'broom' | 'whistle' | 'torch' | 'bulb' | 'flag' | 'wrench' | 'cone'
+export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding, squash = 0, flare = 0, tool, toolR = 0, toolK = 1, ladder }: At & { id: AgentId; lit?: number; pose?: Pose; holding?: ReactNode; squash?: number; flare?: number; tool?: AgentTool; toolR?: number; toolK?: number; ladder?: boolean }) {
+  const f = clamp01(flare)
+  const l = clamp01(lit + 0.6 * f)
   const col = AGENT_COLOR[id] ?? LOOK.violet
-  const a = (j(pose, 'armF', 14) * Math.PI) / 180
+  const aDeg = j(pose, 'armF', 14)
+  const a = (aDeg * Math.PI) / 180
   const hx = 32 + Math.sin(a) * 44, hy = -88 + Math.cos(a) * 44
+  const bDeg = pose && pose.armB !== undefined ? pose.armB : undefined
+  const b = ((bDeg ?? 0) * Math.PI) / 180
+  const bx = -32 - Math.sin(b) * 44, by = -88 + Math.cos(b) * 44
   const look = j(pose, 'look')
   const glass = tint(LOOK.beadOff[1], col, 0.2 + 0.8 * l)
   const [sx, sy] = squashOf(squash, 0.14)
+  const bob = j(pose, 'bob')
+  const lift = -6 * Math.abs(Math.sin(Math.PI * bob))
+  const sway = 3 * Math.sin(2 * Math.PI * bob)
+  const hand = tint(LOOK.ironLit, tint(LOOK.skinHand, col, 0.2), l)
   return (
-    <g transform={`${tf(x, y, s)} scale(${sx.toFixed(3)} ${sy.toFixed(3)})`} opacity={o}>
+    <g transform={`${tf(x, y, s)} rotate(${(j(pose, 'lean') + sway).toFixed(2)}) translate(0 ${lift.toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`} opacity={o}>
+      {ladder && (
+        <g transform="translate(58 0) rotate(-12)">
+          <path d="M-12 0 L-12 -200 M12 0 L12 -200" stroke={LOOK.wood[0]} strokeWidth={5} strokeLinecap="round" />
+          <path d="M-12 -30 H12 M-12 -70 H12 M-12 -110 H12 M-12 -150 H12 M-12 -190 H12" stroke={LOOK.wood[1]} strokeWidth={4} />
+        </g>
+      )}
       <Shadow x={0} y={2} w={70} />
-      {l > 0 && <Glow x={0} y={-70} r={130} color={col} k={0.6 * l} />}
+      {l > 0 && <Glow x={0} y={-70} r={130 + 60 * f} color={col} k={0.6 * l + 0.3 * f} />}
+      {bDeg !== undefined && <path d={`M-30 -88 L${bx.toFixed(1)} ${by.toFixed(1)}`} stroke={LOOK.dark} strokeWidth={9} strokeLinecap="round" />}
+      {bDeg !== undefined && <circle cx={bx} cy={by} r={6.5} fill={hand} />}
       <path d={`M30 -88 L${hx.toFixed(1)} ${hy.toFixed(1)}`} stroke={LOOK.dark} strokeWidth={9} strokeLinecap="round" />
       <path d="M-34 0 H34 L28 -18 H-28 Z" fill={LOOK.dark} />
       <RimShape d="M-28 -18 L-33 -96 H33 L28 -18 Z" fill={glass} rim={LOOK.rimMachine} w={rimW(s)} light={250} o={0.4 + 0.4 * l} />
@@ -158,10 +190,75 @@ export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding, squash = 0 }
         <GlassEyes cx={0} cy={-114} gap={8} r={3.6} gx={look * 3} blink={j(pose, 'blink')} brow={j(pose, 'brow')} color={tint(LOOK.muted, LOOK.lampHot, l)} />
         <circle cx={0} cy={-142} r={4.5} fill="none" stroke={LOOK.dark} strokeWidth={2.5} />
       </g>
-      <circle cx={hx} cy={hy} r={6.5} fill={tint(LOOK.ironLit, tint(LOOK.skinHand, col, 0.2), l)} />
+      {f > 0 && <path d="M-16 -28 L-19 -86 H19 L16 -28 Z" fill={LOOK.lampHot} opacity={0.55 * f} />}
+      {tool === 'whistle' && (
+        <g transform={`translate(${(12 + look * 5).toFixed(1)} -104)`}>
+          <path d="M0 -4 H14 Q19 -4 19 1 Q19 6 14 6 H0 Z" fill={LOOK.brass[1]} />
+          {[0, 1].map((i) => <path key={i} d={`M${24 + i * 9} ${-8 - i * 4} Q${30 + i * 9} 1 ${24 + i * 9} ${10 + i * 4}`} stroke={col} strokeWidth={3} fill="none" strokeLinecap="round" opacity={clamp01(toolK * 1.4 - i * 0.4)} />)}
+        </g>
+      )}
+      {tool && tool !== 'whistle' && <g transform={`translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${(-aDeg + toolR).toFixed(2)})`}><AgentToolShape tool={tool} col={col} k={clamp01(toolK)} /></g>}
+      <circle cx={hx} cy={hy} r={6.5} fill={hand} />
       {holding && <g transform={`translate(${hx.toFixed(1)} ${hy.toFixed(1)})`}>{holding}</g>}
     </g>
   )
+}
+
+/** A tool in an agent's hand: drawn with the arm's direction as +y (from the shoulder through the hand), so it follows
+ * the arm; k how much it is doing. In ART's materials; light only where the tool gives light. */
+function AgentToolShape({ tool, col, k }: { tool: AgentTool; col: string; k: number }) {
+  switch (tool) {
+    case 'broom':
+      return (
+        <g>
+          <path d="M0 -24 V64" stroke={LOOK.wood[0]} strokeWidth={5} strokeLinecap="round" />
+          <path d="M-5 62 H5 L20 96 H-20 Z" fill={LOOK.cane[1]} />
+          <path d="M-12 80 L-14 94 M-4 80 L-5 95 M4 80 L5 95 M12 80 L14 94" stroke={LOOK.cane[2]} strokeWidth={2} />
+        </g>
+      )
+    case 'torch':
+      return (
+        <g>
+          <path d="M-36 22 L-120 170 Q0 196 120 170 L36 22 Z" transform="scale(0.5)" fill={LAMP.glass} opacity={0.16 * k} />
+          <Glow x={0} y={16} r={34} color={LAMP.glass} k={0.7 * k} />
+          <path d="M-5 -6 H5 V12 H-5 Z" fill={LOOK.dark} />
+          <circle cy={13} r={5} fill={tint(LOOK.lampOff, LAMP.core, k)} />
+        </g>
+      )
+    case 'bulb':
+      return (
+        <g>
+          <Glow x={0} y={16} r={60} color={LAMP.glass} k={0.8 * k} />
+          <path d="M-4 2 H4 V8 H-4 Z" fill={LOOK.steel.base} />
+          <circle cy={17} r={10} fill={tint(LOOK.lampOff, LAMP.glass, k)} />
+          <circle cx={-3} cy={14} r={3} fill={LAMP.core} opacity={0.8 * k} />
+        </g>
+      )
+    case 'flag':
+      return (
+        <g>
+          <path d="M0 -10 V70" stroke={LOOK.wood[0]} strokeWidth={4} strokeLinecap="round" />
+          <path d={`M0 70 Q${(18 + 8 * k).toFixed(1)} 62 36 72 L36 44 Q18 34 0 42 Z`} fill={col} />
+        </g>
+      )
+    case 'wrench':
+      return (
+        <g>
+          <path d="M-4 0 H4 V34 H-4 Z" fill={LOOK.steel.base} />
+          <path d="M-11 34 H11 V48 H4 V40 H-4 V48 H-11 Z" fill={LOOK.steel.lit} />
+        </g>
+      )
+    case 'cone':
+      return (
+        <g>
+          <path d="M-10 6 H10 L20 46 H-20 Z" fill={LOOK.clay[1]} />
+          <path d="M-14 22 H14 L16 30 H-16 Z" fill={LOOK.cream} opacity={0.85} />
+          <path d="M-24 46 H24 V52 H-24 Z" fill={LOOK.clay[0]} />
+        </g>
+      )
+    default:
+      return null
+  }
 }
 
 // ------------------------------------------------------------------ signals (system/vessels.tsx)
