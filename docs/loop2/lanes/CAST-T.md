@@ -95,7 +95,7 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 | `Pool` | radius 140 at chance 1 (soft, to where it fades), centre | the forecast as the models' light: `chance` (area in proportion), `k` (grows from nothing), `tilt`, `color` (default the forecast's violet; pass amber only where a report changed it) |
 | `TenEvenings` | 236 x 110 (two rows of five), centre | each evening a little sky over a lamp; `lit` (fractional) fills from the left, column by column; `rows` 2 (default) or 1; `tone` 'model' (default: the models' violet-white, a forecast) or 'amber' (the citizen's dusk); `tones[i]` overrides one evening (amber where a report changed it); `color` replaces the lamp's glow |
 | `Pin` | 48 x 66, tip | a drop of light with a bright heart; `closed` 0..1 turns it the chief's green and draws the tick; `color` |
-| `CalendarPage` | 160 x 180, centre | warm paper, the month on a rani band; `day`, `month`, `weekday` (default: the summit's evening), `mark` 0..1 rings the day in red, `r` (a swing) |
+| `CalendarPage` | 160 x 180, centre | warm paper, the month on a rani band; `day`, `month`, `weekday` (default: the summit's evening), `mark` 0..1 rings the day in `ring` (default the citizen's amber, `LAMP.amber`; red is only a report's mark), `r` (a swing) |
 | `StopIcon` | 48 across, centre | `stop` 0..4, `on` 0..1 (lights amber with a glow) |
 
 ## Calls
@@ -125,6 +125,7 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 - 00:40 (list 2) The reading test in ART's night and machine (sheet pages 10 and 11: the wide shot, then 48 px): the only piece that vanished was the dead lamp's iron post and neck on the machine's dark. Its rim now holds when it is dead (the iron catches the other lamps), and every rim keeps at least ART's wide width on the stage (`rimW(s)` in `things/base.ts`), so a rim does not shrink away at the wide shot or at 48 px.
 - 00:41 (list 3) The chief carries his own light: his lantern head is mint (the chief's colour) and lights his shoulders, hands and the card he reads from above, with a mint pool at his feet; coat and head match LOOP's council (`ring/council.tsx`), so it is one chief. The chest mark is gone (the council has none); a mint stripe runs down his coat instead.
 - 00:41 (list 3) A card an agent holds (`ReportCard compact`) is a small glowing slip in its agent's colour: dim paper lit from within, its lines as light, its own glow. The full card stays warm paper with words.
+- 00:50 (list 4) The calendar page's ring is amber by default (`ring` for any other colour): red belongs only to a report's mark. S1 can drop its own amber ring.
 - 00:06 The vessels' measures are `VESSEL_GEOM`, so a scene can import ART's `VESSEL` (each bucket's vessel and tone) and the cast together.
 
 ## Commits
@@ -140,5 +141,6 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 - `84195c2` 23:58 follow-through (the lamp's and the lanterns' swing, the pin's and the agent's squash); `Spark` (a report in flight in its colour).
 - (merge of loop2 at `fcd206f`: ART) then `8618283` 00:05 every colour from ART's tokens, no ink outlines, ART's Bead, NightTile as panel 06's window, violet lanterns and pool, the warm phone.
 - `346a8fb` 00:06 the vessels' measures renamed `VESSEL_GEOM`.
+- (merge of loop2) then list 4: the calendar's ring amber, with `ring`.
 - (merge of loop2) then list 3: the chief under his own mint lantern; the agents' slips.
 - (merge of loop2) then list 2: ten evenings' `tone` and `tones`; rims that hold at small sizes; the dead lamp's rim; sheet pages 10 and 11 (the reading test in ART's night and machine).

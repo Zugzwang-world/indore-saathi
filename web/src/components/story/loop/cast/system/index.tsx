@@ -409,8 +409,9 @@ export function Pin({ x, y, s = 1, o, closed = 0, color = LOOK.amber, squash = 0
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /** A page of the city's calendar, 160 x 180 about its centre: warm paper giving a soft light, the month on its rani band,
- * the day large, the weekday under it. Defaults to the summit's evening (loop.figs.json). mark 0..1 rings the day. */
-export function CalendarPage({ x, y, s = 1, o, r = 0, day, month, weekday, mark = 0 }: At & { r?: number; day?: string; month?: string; weekday?: string; mark?: number }) {
+ * the day large, the weekday under it. Defaults to the summit's evening (loop.figs.json). mark 0..1 rings the day, drawn on
+ * like a pen, in `ring` (default the citizen's amber, LAMP.amber; red is only ever a report's mark). */
+export function CalendarPage({ x, y, s = 1, o, r = 0, day, month, weekday, mark = 0, ring = LAMP.amber }: At & { r?: number; day?: string; month?: string; weekday?: string; mark?: number; ring?: string }) {
   const id = uid(useId())
   const date = summit.evening.date
   const dd = day ?? (date ? String(Number(date.slice(8, 10))) : '')
@@ -428,7 +429,7 @@ export function CalendarPage({ x, y, s = 1, o, r = 0, day, month, weekday, mark 
       <path d="M-80 -48 V-78 Q-80 -90 -68 -90 H68 Q80 -90 80 -78 V-48 Z" fill={LOOK.rani} />
       {[-44, 44].map((rx) => <rect key={rx} x={rx - 5} y={-102} width={10} height={24} rx={5} fill={LOOK.dark} />)}
       {mm && <text x={0} y={-58} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={28} fill={LOOK.cream}>{mm}</text>}
-      {m > 0 && <circle cx={0} cy={10} r={44} fill="none" stroke={LOOK.red} strokeWidth={6} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - m} strokeLinecap="round" transform="rotate(-90 0 10)" />}
+      {m > 0 && <circle cx={0} cy={10} r={44} fill="none" stroke={ring} strokeWidth={6} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - m} strokeLinecap="round" transform="rotate(-90 0 10)" />}
       {dd && <text x={0} y={34} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={68} fill={LOOK.paperInk}>{dd}</text>}
       {wd && <text x={0} y={74} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={22} fill={LOOK.paperInk}>{wd}</text>}
     </g>
