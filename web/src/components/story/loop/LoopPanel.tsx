@@ -19,6 +19,7 @@ import { FUTURE, beatOf, lineOf, loopGo, loopSnap, titleOf, useLoop, useLoopAt, 
 import { say } from './figs'
 import Future from './Future'
 import Posters from './Posters'
+import Ride, { rideTimes } from './engine/ride'
 import './loop.css'
 
 export interface LoopHead { num?: ReactNode; title: string; line: string; actions?: ReactNode; note?: ReactNode }
@@ -109,6 +110,11 @@ export default function LoopPanel(p: { thread: Thread; forecast?: ForecastRespon
   })
   const far = useLoopFact((s) => s.far)
   const again = useLoopFact((s) => s.again)
+  /** Beat 5's token is back on Report (the ride has landed, or the poster is up): Report softly lit. */
+  const home = useLoopFact((s) => {
+    const T = rideTimes()
+    return s.at === 5 && !!T && (s.state === 'held' || s.t >= T.t2)
+  })
   const reduced = useReduced()
   const [leaving, leftDone] = useLeaving(at)
   const dock = useRef<{ left: number; top: number; w: number; h: number } | null>(null)
@@ -158,13 +164,14 @@ export default function LoopPanel(p: { thread: Thread; forecast?: ForecastRespon
         </div>
         {mode === 'centre' && <p className="lp-strip">{MODEL_LABEL}</p>}
       </div>
+      {mode === 'docked' && <Ride dial={box} scene={{ left: sceneLeft, top: H - sh, w: sw, h: sh }} />}
       {leaving && wide && !reduced && (
         <div className="lp-leavebox" style={{ left: wide.left, top: wide.top, width: wide.w, height: wide.h }}>
           <Leaving from={leaving.from} to={leaving.to} thread={p.thread} w={wide.w} h={wide.h} done={leftDone} />
         </div>
       )}
       <div className="lp-dialwrap" style={{ left: box.x - box.d / 2, top: box.y - box.d / 2, width: box.d, height: box.d }}>
-        <Dial at={at} state={state} landed={landed} far={far} big={big} wordy={mode === 'arrival'} />
+        <Dial at={at} state={state} landed={landed} far={far} big={big} wordy={mode === 'arrival'} home={home} />
         <p className="lp-sim" key={mode === 'docked' ? 'docked' : 'big'} style={{ top: `calc(100% + ${reach.bottom}px)`, width: mode === 'docked' ? col - 32 : Math.max(box.d + 2 * reach.side - 40, 320) }}>{MODEL_LABEL}</p>
       </div>
       {at >= FUTURE && (

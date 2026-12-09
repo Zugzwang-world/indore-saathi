@@ -51,10 +51,12 @@ function arcPath(a0: number, a1: number, r = R): string {
 }
 
 /** How far the names reach beyond the ring's box, in px, so the stage can leave them room. */
-/** The ring's light: one lap is 30 s (loop.css lp-orbit); while a beat plays it holds still past that beat's stop. */
-function lightStyle(at: number, state: string): CSSProperties {
-  const park = at >= 1 && at <= 5 ? (at - 1) * 72 + 18 : 0
+/** The ring's light: one lap is 30 s (loop.css lp-orbit); while a beat plays it holds still past that beat's stop. In
+ *  beat 5 the ride (engine/ride.tsx) is the light: hidden while it plays, then it sets out again from Report. */
+function lightStyle(at: number, state: string, home?: boolean): CSSProperties {
+  const park = home ? 0 : at >= 1 && at <= 5 ? (at - 1) * 72 + 18 : 0
   const transform = `rotate(${park}deg)`
+  if (at === 5 && state === 'playing') return { animation: 'none', transform, opacity: 0 }
   return state === 'playing' ? { animation: 'none', transform } : { transform, animationDelay: `${(-(park / 360) * 30).toFixed(2)}s` }
 }
 
@@ -73,11 +75,13 @@ export interface DialProps {
   big: boolean
   /** The figures' words under the names (the arrival). */
   wordy?: boolean
+  /** Beat 5's token is back on Report (engine/ride.tsx): Report softly lit. */
+  home?: boolean
   className?: string
   style?: CSSProperties
 }
 
-export default function Dial({ at, state, landed, far, hollow, big, wordy, className, style }: DialProps) {
+export default function Dial({ at, state, landed, far, hollow, big, wordy, home, className, style }: DialProps) {
   const lit = at >= 1 && at <= 5 ? at - 1 : -1
   /** Beat n shown and left (he stepped on, or back). */
   const passed = (n: number) => far >= n && at !== n
@@ -106,7 +110,7 @@ export default function Dial({ at, state, landed, far, hollow, big, wordy, class
         <path d={arcPath(angleOf(4) + 12, angleOf(5) - 12)} fill="none" stroke={far >= 6 ? C.ring : C.map.major} strokeWidth={2.6} strokeLinecap="round" strokeDasharray="0.1 6" />
         {/* The light that travels the ring: parked just past the stop whose beat plays (no animation at all while it plays),
             and orbiting on from there while the poster holds. */}
-        <g className="lp-dial-light" style={lightStyle(at, state)}>
+        <g className="lp-dial-light" style={lightStyle(at, state, home)}>
           <circle cx={0} cy={-R} r={10} fill="url(#lpd-glow)" />
           <circle cx={0} cy={-R} r={2.8} fill={C.accent} />
         </g>
@@ -126,11 +130,13 @@ export default function Dial({ at, state, landed, far, hollow, big, wordy, class
           const [x, y] = pt(angleOf(i), R)
           const on = i === lit
           const seen = !on && passed(i + 1)
+          const back = !!home && i === 0
           return (
             <g key={i}>
               {on && <circle cx={x} cy={y} r={STOP_R * 2.2} fill="url(#lpd-glow)" />}
-              <circle cx={x} cy={y} r={STOP_R} fill={on ? C.accent : seen ? C.surface : C.bg} stroke={on ? C.accent : seen ? C.ring : C.map.major} strokeWidth={1.8} />
-              <g opacity={on || seen ? 1 : 0.75}>
+              {back && <circle cx={x} cy={y} r={STOP_R * 1.8} fill="url(#lpd-glow)" opacity={0.7} />}
+              <circle cx={x} cy={y} r={STOP_R} fill={on ? C.accent : seen || back ? C.surface : C.bg} stroke={on || back ? C.accent : seen ? C.ring : C.map.major} strokeWidth={back ? 2.4 : 1.8} />
+              <g opacity={on || seen || back ? 1 : 0.75}>
                 <StopIcon stop={i as 0 | 1 | 2 | 3 | 4} x={x} y={y} s={0.42} />
               </g>
             </g>
@@ -153,6 +159,7 @@ export default function Dial({ at, state, landed, far, hollow, big, wordy, class
         const vert = s < -0.5 ? 'above' : s > 0.5 ? 'below' : 'level'
         const on = i === lit
         const seen = !on && passed(i + 1)
+        const back = !!home && i === 0
         const key = FIG_KEYS[i]
         const f = key && reached(i + 1) ? label(key) : ''
         const w = f && wordy ? label(`${key}_words`) : ''
@@ -160,7 +167,7 @@ export default function Dial({ at, state, landed, far, hollow, big, wordy, class
           <button
             key={i}
             type="button"
-            className={`lp-stop ${side} ${vert}${on ? ' on' : seen ? ' seen' : ''}`}
+            className={`lp-stop ${side} ${vert}${on ? ' on' : back ? ' back' : seen ? ' seen' : ''}`}
             style={{ left: `${(50 + x / 2).toFixed(2)}%`, top: `${(50 + y / 2).toFixed(2)}%` }}
             onClick={() => loopGo(i + 1, true)}
             aria-label={`${name}: play this step`}
