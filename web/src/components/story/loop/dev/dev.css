@@ -1,0 +1,30 @@
+/* The loop's development page (B13 ENGINE): never in the production build. */
+html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-text); }
+a { color: var(--accent2); }
+.dv-note { padding: 40px; font-size: 22px; }
+
+.dv-beat { position: relative; height: 100vh; display: flex; flex-direction: column; }
+.dv-beat > .lp-stage { flex: 1; min-height: 0; }
+.dv-bare { flex: 1; min-height: 0; display: flex; }
+.dv-svg { display: block; width: 100%; height: 100%; }
+.dv-bar { flex: none; height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--surface); border-top: 1px solid var(--line); font: 600 13px/1 var(--font-text); overflow-x: auto; }
+.dv-bar input[type=range] { flex: 1; min-width: 200px; accent-color: var(--accent); }
+.dv-bar button, .dv-bar a { flex: none; font: 700 13px/1 var(--font-text); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); text-decoration: none; cursor: pointer; }
+.dv-bar a.on { background: var(--accent); color: var(--accent-ink); }
+.dv-t { flex: none; min-width: 230px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dv-cap .dv-bare, .dv-cap > .lp-stage { height: 100vh; }
+
+.dv-board { padding: 28px; }
+.dv-board h1 { font: 900 40px/1 var(--font-display); margin: 0 0 18px; }
+.dv-board h2 { font: 800 20px/1.2 var(--font-display); margin: 26px 0 10px; }
+.dv-board h2 span { font-weight: 500; color: var(--muted); font-size: 15px; margin-left: 8px; }
+.dv-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.dv-row figure, .dv-sizes figure, .dv-trial figure { margin: 0; background: var(--bg); outline: 1px solid var(--line); }
+.dv-row .dv-svg { aspect-ratio: 16 / 9; height: auto; }
+figcaption { padding: 5px 8px; font: 600 13px/1.3 var(--font-text); color: var(--muted); }
+.dv-sizes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.dv-sizes .dv-svg, .dv-trial .dv-svg { aspect-ratio: 4 / 3; height: auto; }
+.dv-trial { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 12px; }
+.dv-chapter { height: 100vh; display: flex; }
+.dv-chapter > .lp-stage { flex: 1; }
+.dv-links { font-size: 18px; line-height: 1.9; }
