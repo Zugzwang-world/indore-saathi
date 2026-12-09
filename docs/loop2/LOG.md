@@ -1050,3 +1050,17 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
     - 2.2: dots lifting out in a wave, cards on their own lane;
     - 3.1: the brief's six, open since list 7 (56 pins in a cascade, festival dates as text, the four cause-and-effect pairs one at a time).
 - 03:45 **The chapter pass started early** (planned for T+320, 04:29). With the lanes on their latest lists, ART is resumed on the 16-screen strip (`out/loop-2/chapter/chapter-strip-1280.png`, loop2 at 03:44, made with `capture.mjs strip`). It is asked for ranked colour-and-light lists of five items per lane, given as value changes, any token change in loop/art/ that fixes several screens (strip before and after), and a poster yes or no per screen. Back by 04:30. One fresh critic reads the same sixteen as one piece: world, colour script, rhythm, the three weakest and strongest posters, the five changes that lift the chapter most, and slop.
+- 03:47 **S3's list 8 merged** (`b2a1251`).
+  - Gate M6 holds: "Trained once, on the simulated half year." captions the lit strip, and "LightGBM" sits small beside "8 + 8 + 1 = 17 models".
+  - 4.3: the questions are row headers at 44, with one tree size for every model. One sweep runs along the strip, then all 17 light at once.
+  - 4.2: wrong guesses turn orange where they sit and hold 0.7 s. The count doubles every 300 ms after the fifth tree, and newer trees are smaller and darker.
+  - 4.1: the pulled row stays a strip of its 18 dots.
+  - Beat 4 opens on beat 3's own ledger, read directly from b3/ledger, so `SHEET_OUT` is no longer needed.
+  - Overlap is 0 at every end frame and mid-step at three sizes; words 0; perf inside the budget.
+- 03:47 **LOOP's list 12 merged** (`cd4a797`).
+  - **The council is back**, on both the arrival and the closing page. CAST-T's own eight agents, in FIGS order with their headgear and tools, stand round a lit chief who turns to the light, at least 55% lit.
+  - The closing page: the orbs, the ember and the rim line are gone. The pictures are about 1.5 times larger; 2 times runs them into each other at 1280x720. The 2036 ward rings are spread across the skyline.
+  - The arrival: the crews are twice the size and step out of Forecast's cone, BCC brightens as they arrive, and the woman looks up. Her tap squashes the phone and the report leaves as a note on an arc. Chevrons in the trail. Legs of 480 ms with a hold and a reaction at each stop; the lap is 7.37 s, was 9 s.
+  - The closing page's clock starts when the loop enters it, so ENGINE can pre-mount it.
+  - Timing passes on the lead's server (closing settled at 7.2 s); overlap 0, words 0.
+- 03:47 **Round 7 stranger on beat 4: 3 of 3.** 4.2: "the pile shrinks… 'After the first tree: 100%, After 199 trees: 57%'". 4.3: "ending on '17 models, 1,927 decision trees', trained once on a simulated half year from 3 Jun to 29 Nov".
