@@ -1,89 +1,108 @@
-// Beat 5, step 1: "Tonight's forecast" (8 s). Where a report is likely tonight, and how likely. The models (beat 4's
-// lanterns) pour their light on the city: first the four places that are likely on any evening like this one, in the models'
-// violet-white; then "Summit tonight" lands and BCC's pool grows from nothing, in amber, because the reports and the summit
-// changed it; the parking road's chance goes from about one evening in ten to about three. The legend says it once, large.
-// Every number is summit's own (summit.tonight) or fig(). Timeline: docs/loop2/lanes/S1.md. Blocking: the rank climb is
-// hidden until the storyboard.
+// Beat 5, step 1: "Tonight's forecast" (8 s). Where a report is likely tonight, and how likely.
+// The models (beat 4's lanterns) pour their light on the city at night. One comparison at a time: first an evening like
+// this one with no summit (summit.tonight.without: five places, in the models' violet-white, each with its ten evenings);
+// then "Summit tonight" lands on the calendar, the one place that drops out goes dark, and BCC's pool grows from nothing,
+// in amber (what the summit and the reports changed). BCC is the focal point: its hall and its parking road drawn on the
+// map, its ten evenings large beside it, nine lit; then the parking road's own evenings warm from one to three. The legend
+// says it once, large. Every number is summit's own or fig(). The rank climb is not drawn (S1's call, 00:00).
 import type { SceneArgs } from '../../engine/types'
 import { C, FONT_DISPLAY } from '../../engine/kit'
 import { CalendarPage, Lantern, Pool, StreetLamp, TenEvenings } from '../../cast'
-import { Camera, phase, sway, type Shot } from '../../kit'
+import { Camera, Glow, lensAt, phase, sway, type Shot } from '../../kit'
 import { CITY_ANCHORS, CitySet } from '../../sets'
 
 export const LEN = 8000
 export const FIGURE_AT = 6000
-export const KEYS = [1500, 4400, 5600]
+export const KEYS = [2400, 4400, 5800]
 
 export const MODEL_LIGHT = '#DCD2FF'
 export const AMBER = C.accent
 
-/** A tilt down from the lanterns to the city. */
+/** From the lanterns down to the city, in on the pools with BCC up and right of centre. */
+export const MAP = { x: 830, y: 370, zoom: 1.6 }
 export const SHOTS: Shot[] = [
-  { at: 0, x: 800, y: 360, zoom: 1 },
-  { at: 200, x: 800, y: 360, zoom: 1 },
-  { at: 1400, x: 800, y: 470, zoom: 1, ease: 'inOut' },
+  { at: 0, x: 800, y: 300, zoom: 1 },
+  { at: 200, x: 800, y: 300, zoom: 1 },
+  { at: 1500, ...MAP, ease: 'inOut' },
 ]
 
 export const LANTERNS = [
-  { x: 560, y: 40, kind: 'demand' as const, agent: 'event_ops' as const },
-  { x: 800, y: 20, kind: 'ttf' as const, agent: 'sanitation' as const },
-  { x: 1040, y: 40, kind: 'demand' as const, agent: 'women_safety' as const },
+  { x: 560, y: 60, kind: 'demand' as const, agent: 'event_ops' as const },
+  { x: 800, y: 40, kind: 'ttf' as const, agent: 'sanitation' as const },
+  { x: 1040, y: 60, kind: 'demand' as const, agent: 'women_safety' as const },
 ]
 
-const place = (id: string) => CITY_ANCHORS[id] ?? CITY_ANCHORS.bcc
-const CAL = { x: 1330, y: 250 }
+export const place = (id: string) => CITY_ANCHORS[id] ?? CITY_ANCHORS.bcc
+/** BCC's own ten evenings and the parking road's, beside it on the map (world units; drawn at a size fixed on the frame). */
+export const BCC_TALLY = { dx: 112, dy: -4 }
+export const ROAD_TALLY = { dx: 118, dy: 52 }
 
-/** The forecast's picture at t (step 1's ms); `fade` takes its extras (lanterns, calendar, legend) away in step 2. */
+/** BCC on the map: its long hall with lit glass, the parking road beside it with its one dead lamp. */
+export function BccOnMap({ x, y, z, lit = 1 }: { x: number; y: number; z: number; lit?: number }) {
+  const k = 1.6 / z
+  return (
+    <g transform={`translate(${x} ${y}) scale(${k})`}>
+      <path d="M-62 8 L-40 -6 L46 -6 L64 8 Z" fill="#2A2142" />
+      <path d="M-40 -6 L-40 -22 Q3 -34 46 -22 L46 -6 Z" fill="#3A2E5A" />
+      <path d="M-36 -9 L-36 -18 Q3 -28 42 -18 L42 -9 Z" fill="#FFE2B0" opacity={0.35 + 0.5 * lit} />
+      <path d="M-70 22 L-10 30" stroke="#4A3E68" strokeWidth={5} strokeLinecap="round" />
+      <circle cx={-46} cy={20} r={2.6} fill="#5A4E78" />
+    </g>
+  )
+}
+
+/** The forecast's picture at t (step 1's ms); `fade` takes its extras (lanterns, calendar, the road's tally) away. */
 export function Forecast({ a, t, fade = 0 }: { a: SceneArgs; t: number; fade?: number }) {
   const tn = a.summit.tonight
-  const shared = tn.with.filter((w) => w.place_id !== 'bcc' && tn.without.some((o) => o.place_id === w.place_id))
-  const bcc = tn.with.find((w) => w.place_id === 'bcc')
-  const B = place('bcc')
-  const road = tn.road
+  const z = lensAt(t, SHOTS, a.view).zoom
   const keep = 1 - fade
+  const B = place('bcc')
+  const bcc = tn.with.find((w) => w.place_id === 'bcc')
   const day = a.fig('SUMMIT_DAY').split(' ')
-  const cal = phase(t, 3300, 300, 'snap') * keep
+  const cal = phase(t, 3300, 300, 'snap')
   const ribbon = phase(t, 3600, 400, 'out')
-  const toBcc = phase(t, 4000, 400, 'inOut')
-  const drop = phase(t, 5000, 300, 'in')
+  const landed = phase(t, 3900, 400, 'inOut')
+  const swap = phase(t, 4100, 500, 'inOut')
+  const CAL = { x: B.x + 300, y: B.y - 10 }
+  const road = tn.road
   return (
     <g>
       {LANTERNS.map((l, i) => (
         <Lantern key={i} x={l.x} y={l.y + 4 * sway(30 + i, a.life, 0.3)} s={0.9} kind={l.kind} agent={l.agent}
           lit={0.4 + 0.6 * phase(t, 200 + i * 120, 1200, 'inOut')} k={keep} />
       ))}
-      {shared.map((w, i) => {
+      {/* Without the summit: five pools in the models' light, each with its ten evenings. */}
+      {tn.without.map((w, i) => {
         const p = place(w.place_id)
-        const start = 1400 + i * 150
+        const still = tn.with.find((v) => v.place_id === w.place_id)
+        const gone = still ? 0 : swap
+        const start = 1500 + i * 140
         return (
-          <g key={w.place_id}>
+          <g key={w.place_id} opacity={1 - gone}>
             <Pool x={p.x} y={p.y} s={p.s} chance={w.in10 / 10} k={phase(t, start, 700, 'out')} tilt={1} color={MODEL_LIGHT} />
-            <TenEvenings x={p.x} y={p.y + 52 * p.s} s={0.42 * p.s} rows={2} lit={w.in10 * phase(t, 2400 + i * 120, 600, 'inOut')} color={MODEL_LIGHT} o={phase(t, 2400 + i * 120, 200)} />
+            <TenEvenings x={p.x} y={p.y + 40 / z * 1.6} s={0.5 / z} rows={2} lit={w.in10 * phase(t, 2100 + i * 120, 500, 'inOut')} color={MODEL_LIGHT} o={phase(t, 2100 + i * 120, 200)} />
           </g>
         )
       })}
+      {/* BCC: the focal point. Dim until the summit lands; then its pool grows from nothing, in amber. */}
+      <Glow x={B.x} y={B.y} r={200 * (bcc ? Math.sqrt(bcc.in10 / 10) : 0) * swap} color={AMBER} k={0.9} />
+      {bcc && <Pool x={B.x} y={B.y} s={B.s} chance={bcc.in10 / 10} k={swap} tilt={1} color={AMBER} />}
+      <BccOnMap x={B.x} y={B.y} z={z} lit={0.4 + 0.6 * swap} />
       {bcc && (
-        <g>
-          <Pool x={B.x} y={B.y} s={B.s} chance={bcc.in10 / 10} k={phase(t, 4400, 500, 'snap')} tilt={1} color={AMBER} />
-          <TenEvenings x={B.x} y={B.y + 52 * B.s} s={0.42 * B.s} rows={2} lit={bcc.in10 * phase(t, 4600, 800, 'inOut')} color={AMBER} o={phase(t, 4600, 200)} />
-        </g>
+        <TenEvenings x={B.x + BCC_TALLY.dx} y={B.y + BCC_TALLY.dy} s={0.95 / z} rows={2} color={AMBER}
+          lit={bcc.in10 * phase(t, 4600, 700, 'inOut')} o={phase(t, 4500, 200)} />
       )}
-      {/* The three report lights drop onto BCC; the parking road's evenings warm from before to after. */}
-      {drop > 0 && drop < 1 && (['garbage', 'traffic', 'dark'] as const).map((id, i) => (
-        <circle key={id} cx={B.x - 20 + i * 20} cy={B.y - 200 * (1 - drop)} r={7} fill={C.agent[id === 'garbage' ? 'sanitation' : id === 'traffic' ? 'traffic' : 'women_safety']} />
-      ))}
-      {t >= 5000 && (
-        <g opacity={phase(t, 5000, 300)}>
-          <StreetLamp x={B.x - 150} y={B.y + 6} s={0.16} on={0} pool={false} />
-          <TenEvenings x={B.x - 150} y={B.y + 52 * B.s} s={0.42 * B.s} rows={2} color={AMBER}
-            lit={(road.in10_before ?? 0) + ((road.in10_after ?? 0) - (road.in10_before ?? 0)) * phase(t, 5300, 400, 'snap')} />
-        </g>
-      )}
+      {/* The parking road's own chance of another dark-road report: from about one evening in ten to about three. */}
+      <g opacity={phase(t, 5200, 250) * keep}>
+        <StreetLamp x={B.x + ROAD_TALLY.dx - 120 / z} y={B.y + ROAD_TALLY.dy + 22 / z} s={0.14 / z} on={0} pool={false} />
+        <TenEvenings x={B.x + ROAD_TALLY.dx} y={B.y + ROAD_TALLY.dy} s={0.6 / z} rows={1} color={AMBER}
+          lit={(road.in10_before ?? 0) + ((road.in10_after ?? 0) - (road.in10_before ?? 0)) * phase(t, 5400, 400, 'snap')} />
+      </g>
       {cal > 0 && (
-        <g opacity={cal * (1 - 0.5 * toBcc)}>
-          <CalendarPage x={CAL.x + (B.x + 90 - CAL.x) * toBcc} y={CAL.y + (B.y - 120 - CAL.y) * toBcc} s={0.8 - 0.3 * toBcc} r={-4 * (1 - toBcc)}
-            day={day[0]} month={day[1]} weekday={a.fig('SUMMIT_WEEKDAY')} mark={ribbon} />
-          <text x={CAL.x + (B.x + 90 - CAL.x) * toBcc} y={CAL.y + 110 + (B.y - 40 - CAL.y - 110) * toBcc} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={900} fontSize={34} fill={AMBER} opacity={ribbon}>{a.say('summit_tonight')}</text>
+        <g opacity={cal * keep} transform={`translate(${CAL.x} ${CAL.y + 30 * (1 - cal)}) scale(${1 / z})`}>
+          <CalendarPage x={0} y={0} s={0.95} r={-4 * (1 - landed)} day={day[0]} month={day[1]} weekday={a.fig('SUMMIT_WEEKDAY')} mark={ribbon} />
+          <text x={0} y={118} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={900} fontSize={40} fill={AMBER} opacity={ribbon}>{a.say('summit_tonight')}</text>
+          <path d={`M-40 140 Q-120 ${150 + 40 * landed} ${(B.x - CAL.x) * z + 20} ${(B.y - CAL.y) * z - 30}`} fill="none" stroke={AMBER} strokeWidth={3} strokeDasharray="2 9" strokeLinecap="round" opacity={landed} />
         </g>
       )}
     </g>
@@ -98,8 +117,8 @@ export function TonightsForecast(a: SceneArgs) {
         <CitySet time="night" view={a.view} uid="s1-b5" />
         <Forecast a={a} t={t} />
       </Camera>
-      <text x={800} y={836} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={36} fill={C.fg} opacity={phase(t, 5400, 600, 'out')}>{a.say('legend')}</text>
-      <text x={1560} y={876} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={28} fill={C.muted}>{a.say('label')}</text>
+      <text x={800} y={832} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={38} fill={C.fg} opacity={phase(t, 5600, 500, 'out')}>{a.say('legend')}</text>
+      <text x={1560} y={876} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={30} fill={C.muted}>{a.say('label')}</text>
     </g>
   )
 }
