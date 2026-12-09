@@ -9,9 +9,12 @@ import type { ReactNode } from 'react'
 
 import type { View } from '../engine/kit'
 import { APRON, BLOCKS, CANOPY, HALL_TOP, LENS, ROADS, ROOF, TREES, WALLS } from './bcc-geo'
-import { Depth, PAINT, SET_GROUND as GROUND, Still, f1, palette, pts, rng, zoomFor, type Palette, type SetAnchor, type SetShot, type Time } from './common'
+import { Haze } from '../art'
+import { Depth, PAINT, SET_GROUND as GROUND, Still, f1, hourOf, palette, pts, rng, zoomFor, type Palette, type SetAnchor, type SetShot, type Time } from './common'
 
 const HZ = LENS.hz
+/** Where the sun comes up at gold and sunrise: ART's key, low behind the city on the left (TIME.gold.key.x of the frame). */
+const SUN_X = 1600 * 0.25
 /** The near ground's lines (safe-area units): the footpath's back, the kerb, the road's far kerb. */
 const PATH_Y = 742
 const KERB_Y = 780
@@ -117,12 +120,8 @@ function postPath(x: number, side = 1) {
 function Defs({ p, id }: { p: Palette; id: string }) {
   return (
     <defs>
-      <linearGradient id={`${id}-sky`} x1="0" y1={-1500} x2="0" y2={HZ + 30} gradientUnits="userSpaceOnUse">
-        <stop offset="0" stopColor={p.sky[0]} />
-        <stop offset="0.5" stopColor={p.sky[1]} />
-        <stop offset="0.76" stopColor={p.sky[2]} />
-        <stop offset="0.9" stopColor={p.sky[3]} />
-        <stop offset="1" stopColor={p.sky[4]} />
+      <linearGradient id={`${id}-sky`} x1="0" y1={-260} x2="0" y2={HZ + 30} gradientUnits="userSpaceOnUse">
+        {p.sky.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />)}
       </linearGradient>
       <linearGradient id={`${id}-haze`} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor={p.haze} stopOpacity="0" />
@@ -181,6 +180,21 @@ function Sky({ p, id }: { p: Palette; id: string }) {
       <rect x={PAINT.x0} y={PAINT.y0} width={PAINT.x1 - PAINT.x0} height={HZ + 120 - PAINT.y0} fill={`url(#${id}-sky)`} />
       <path d={stars} fill={p.star} opacity={p.stars * 0.55} />
       <path d={bright} fill={p.star} opacity={p.stars * 0.9} />
+      {p.sun > 0 && (
+        <>
+          <defs>
+            <radialGradient id={`${id}-sun`}>
+              <stop offset="0" stopColor={p.glow[0]} stopOpacity={0.95 * p.sun} />
+              <stop offset="0.06" stopColor={p.glow[0]} stopOpacity={0.8 * p.sun} />
+              <stop offset="0.2" stopColor={p.glow[1]} stopOpacity={0.45 * p.sun} />
+              <stop offset="0.5" stopColor={p.glow[2]} stopOpacity={0.18 * p.sun} />
+              <stop offset="1" stopColor={p.glow[2]} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx={SUN_X} cy={HZ - 20} rx={1100} ry={520} fill={`url(#${id}-sun)`} />
+          <circle cx={SUN_X} cy={HZ - 28} r={34} fill={p.glow[0]} opacity={p.sun} />
+        </>
+      )}
     </>
   )
 }
@@ -232,8 +246,6 @@ function FarCity({ p, id }: { p: Palette; id: string }) {
         </g>
       ))}
       <path d={lamps} fill={p.lamp} opacity={p.lampK} />
-      {/* Haze between the city and the hall: the horizon's own light. */}
-      <rect x={PAINT.x0} y={HZ - 150} width={PAINT.x1 - PAINT.x0} height={300} fill={`url(#${id}-haze)`} />
     </>
   )
 }
@@ -281,6 +293,8 @@ function Hall({ p, id, crowd }: { p: Palette; id: string; crowd: number }) {
   }
   return (
     <>
+      {/* ART's haze at the horizon, between the far city and the hall. */}
+      <Haze color={p.haze} o={p.hazeK} y={HZ + 10} h={300} x={PAINT.x0} w={PAINT.x1 - PAINT.x0} />
       <path d={poly(APRON)} fill={p.ground2} />
       <path d={poly(ROOF)} fill={p.roof} />
       {WALLS.map((w, i) => (
@@ -516,15 +530,6 @@ function Fore({ p }: { p: Palette }) {
   )
 }
 
-const KEYS: Time[] = ['dusk', 'night', 'dawn']
-const HOUR: Record<Time, number> = { dusk: 0, night: 1, dawn: 2 }
-/** The evening as one number: 0 dusk, 1 night, 2 dawn, and between. The two key times either side and how far between. */
-function hourOf(time: Time | undefined, hour: number | undefined) {
-  const h = Math.max(0, Math.min(2, hour ?? HOUR[time ?? 'dusk']))
-  const i = Math.min(1, Math.floor(h))
-  return { a: KEYS[i], b: KEYS[i + 1], f: Math.round((h - i) * 64) / 64 }
-}
-
 /** The light sources alone, at their places and depths: put inside the scene's KIT `Lights` for bloom. */
 export function BccLights(p: { time?: Time; hour?: number; lamp?: number }) {
   const { a, b, f } = hourOf(p.time, p.hour)
@@ -545,12 +550,13 @@ export function BccLights(p: { time?: Time; hour?: number; lamp?: number }) {
 }
 
 /**
- * BCC. `time` picks dusk, night or dawn; `hour` (0 dusk, 1 night, 2 dawn, and between) runs one into the next inside the
- * set: each layer is drawn once per key time and the later one laid over the earlier at the fraction between (only while
- * between two keys does a layer paint twice). `lamp` 0..1 relights the dead lamp; `calm` 0..1 clears the jam's brake glow;
+ * BCC. `time` picks one of ART's times (dusk, night, gold...; SETS' `dawn` is `gold`); `hour`, a number in TIME's order
+ * (SET_HOURS: dusk 1, night 2, late 4, firstLight 5, gold 6), runs one into the next inside the set: each layer is drawn
+ * once per key time and the later laid over the earlier at the fraction between (only between two keys does a layer
+ * paint twice). `children` are drawn between the near ground and the foreground (the cast stands there). `lamp` 0..1 relights the dead lamp; `calm` 0..1 clears the jam's brake glow;
  * `crowd` 0..1 fills the hall's doors; `stalls` false leaves the food court's stalls to the scene.
  */
-export function BccSet(p: { time?: Time; hour?: number; calm?: number; lamp?: number; crowd?: number; view: View; uid?: string; stalls?: boolean }) {
+export function BccSet(p: { time?: Time; hour?: number; calm?: number; lamp?: number; crowd?: number; view: View; uid?: string; stalls?: boolean; children?: ReactNode }) {
   const { a, b, f } = hourOf(p.time, p.hour)
   const base = p.uid ?? 'bcc'
   const A = { p: palette(a), id: `${base}-${a}` }, B = { p: palette(b), id: `${base}-${b}` }
@@ -574,6 +580,7 @@ export function BccSet(p: { time?: Time; hour?: number; calm?: number; lamp?: nu
         <DeadLamp p={near.p} id={near.id} on={p.lamp ?? 0} />
         <Calm p={near.p} id={near.id} calm={p.calm ?? 0} />
       </Depth>
+      {p.children}
       <Depth depth={0.2} still name="BCC: the foreground"><Still k={`${near.id}-fg`} draw={() => <Fore p={near.p} />} /></Depth>
     </g>
   )

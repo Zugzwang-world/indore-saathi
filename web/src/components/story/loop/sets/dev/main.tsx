@@ -67,7 +67,7 @@ function Page() {
           flushSync(() => {
             setT(tt)
             const k = Math.min(1, tt / 6000)
-            setP((o) => ({ ...o, hour: k, lamp: Math.min(1, Math.max(0, (k - 0.5) * 3)), calm: k, at: 2 * k }))
+            setP((o) => ({ ...o, hour: 1 + k, lamp: Math.min(1, Math.max(0, (k - 0.5) * 3)), calm: k, at: 2 * k }))
           })
           const ch = new MessageChannel()
           ch.port1.onmessage = () => { work.push(performance.now() - s0); done() }

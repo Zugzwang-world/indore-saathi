@@ -1,7 +1,7 @@
-// SETS (B14): what the three sets share: the anchor and shot types, the shot sizes, depth layers, a seeded random and
-// the neutral palette (engine/kit.ts's C) until ART's tokens land. Units are the safe area's (SAFE_W x SAFE_H, ground at GROUND).
+// SETS (B14): what the three sets share: the anchor and shot types, the shot sizes, depth layers, a seeded random, the
+// times of day and the palette from ART's tokens (loop/art/). Units are the safe area's (1600 x 900, ground at 760).
 import { memo, type ReactNode } from 'react'
-import { C } from '../engine/kit'
+import { CLOTH, FOLIAGE, HALL, IRON, LAMP, ROAD, SET_TIME, SHADOW, STONE, TIME, WOOD, inLight, mixLab, shade, type TimeOfDay } from '../art'
 import { Layer } from '../kit'
 
 /** B14's safe area (the brief's contract for engine/kit.ts: SAFE_W 1600, SAFE_H 900, GROUND 760). The sets draw in these
@@ -54,59 +54,82 @@ export function rng(seed: number) {
 export const f1 = (v: number) => (Math.round(v * 10) / 10).toString()
 export const pts = (p: [number, number][]) => p.map(([x, y]) => `${f1(x)},${f1(y)}`).join(' ')
 
-export type Time = 'dusk' | 'night' | 'dawn'
+/** A set's time of day: one of ART's (TIME's keys) or SETS' three names for BCC (dawn is ART's `gold`). */
+export type Time = 'dusk' | 'night' | 'dawn' | TimeOfDay
+/** TIME's order (ART's colour script): arrival, dusk, night, machine, late, firstLight, gold, sunrise. */
+export const TIME_ORDER = Object.keys(TIME) as TimeOfDay[]
+/** Each time's place on one number in TIME's order (dusk 1, night 2, ... gold 6), for a set's `hour`: dusk into night is 1 to 2. */
+export const SET_HOURS = Object.fromEntries(TIME_ORDER.map((t, i) => [t, i])) as Record<TimeOfDay, number>
+export const todOf = (t: Time): TimeOfDay => (t === 'dawn' ? SET_TIME.dawn : t)
+/** An hour (a number in TIME's order) as the two key times either side and how far between them. */
+export function hourOf(time: Time | undefined, hour: number | undefined) {
+  const n = TIME_ORDER.length - 1
+  const h = Math.max(0, Math.min(n, hour ?? SET_HOURS[todOf(time ?? 'dusk')]))
+  const i = Math.min(n - 1, Math.floor(h))
+  return { a: TIME_ORDER[i], b: TIME_ORDER[i + 1], f: Math.round((h - i) * 64) / 64 }
+}
+
+/** How lit the lamps are at each time (the sun takes over at gold and sunrise). */
+const LAMP_K: Record<TimeOfDay, number> = { arrival: 1, dusk: 1, night: 1, machine: 1, late: 1, firstLight: 0.75, gold: 0.4, sunrise: 0.25 }
 
 /**
- * The look's palette for the sets (B14 pick, 23:38: direction 1, lamp-light; colours from loop/trial/d1/). One per time of
- * day. ART's tokens (loop/art/) replace these values when they land: every colour a set draws comes from here.
+ * The sets' palette at a time of day, from ART's tokens (loop/art/, docs/loop2/ART.md): the sky from TIME, materials
+ * (stone, iron, wood, foliage, the hall, the road) in that time's light (inLight), lamps from LAMP. Blends in OKLab.
  */
 export function palette(time: Time) {
-  const night = time === 'night', dawn = time === 'dawn'
+  const tod = todOf(time)
+  const T = TIME[tod]
+  const lampK = LAMP_K[tod]
+  const L = (c: string, k: number) => inLight(c, tod, k)
   return {
-    /** The sky's ramp, top to horizon: indigo, plum, ember (dusk); deeper at night; plum to pale gold at dawn. */
-    sky: night ? ['#07051A', '#120C2E', '#24184A', '#3E2352', '#6A3456'] : dawn ? ['#1C1840', '#3A2E62', '#7A4E78', '#D88A7A', '#FFD3A0'] : ['#120C2E', '#24184A', '#4A2458', '#8C3D5C', '#D2694A'],
-    star: C.fg,
-    stars: night ? 0.9 : dawn ? 0.12 : 0.45,
-    /** Haze between layers: the horizon's own colour, thinned. */
-    haze: night ? '#4A2A5A' : dawn ? '#F0A88A' : '#E07A5A',
-    hazeK: night ? 0.35 : dawn ? 0.5 : 0.42,
-    far: night ? '#1E1430' : dawn ? '#5A3E6A' : '#3A2048',
-    far2: night ? '#251838' : dawn ? '#6A4A74' : '#43264E',
-    farTop: night ? '#2E1E42' : dawn ? '#7E5A82' : '#4E2E58',
-    window: '#FFC27A',
-    windows: night ? 1 : dawn ? 0.25 : 0.75,
-    /** The hall: glass lit from inside (its gradient top to bottom), the clad floors, the fins, the roof. */
-    glass: dawn ? ['#C98A70', '#E8B08A', '#F6D2AE'] : ['#FFB45E', '#FFD69A', '#FFF0CF'],
-    glassK: night ? 1 : dawn ? 0.55 : 0.92,
-    clad: night ? '#2A1834' : dawn ? '#6A4A6C' : '#3A2240',
-    clad2: night ? '#22142C' : dawn ? '#5A3E60' : '#2E1A36',
-    finLit: night ? '#FFB45E' : dawn ? '#E8A882' : '#FFA552',
-    roof: night ? '#1A1024' : dawn ? '#4A3252' : '#22142C',
-    mullion: '#5A2E2A',
-    rim: '#FFC27A',
-    ground: night ? ['#1E1426', '#08060E'] : dawn ? ['#4A3450', '#1E1628'] : ['#2A1A30', '#0B0812'],
-    ground2: night ? '#1A1222' : dawn ? '#4A3654' : '#221828',
-    road: night ? ['#2A1C34', '#1A1222', '#0A0712'] : dawn ? ['#5A4262', '#3A2A46', '#1E1628'] : ['#3A2440', '#24182E', '#0E0A16'],
-    kerb: night ? '#2A2032' : dawn ? '#6A5470' : '#20172A',
-    kerbHi: night ? '#8A5E4A' : dawn ? '#C89A80' : '#B07A58',
-    paint: '#8E7A86',
-    iron: night ? '#0E0A14' : dawn ? '#2A1E30' : '#120C18',
-    ironHi: '#C98A4A',
-    stone: night ? '#2A1C30' : dawn ? '#6A5068' : '#3A2638',
-    stoneHi: night ? '#4A3040' : dawn ? '#9A7480' : '#5E3E48',
-    /** Lamps: the lantern's lit glass, its halo's three stops, and how strong lamps are at this hour. */
-    lamp: '#FFD98C',
-    glow: ['#FFE2A8', '#FFB547', '#E9784A'],
-    lampK: dawn ? 0.35 : 1,
-    deadGlass: '#2A2434',
-    leaf: night ? ['#0E1E20', '#122624'] : dawn ? ['#2A3A3A', '#344644'] : ['#142A2A', '#18302E'],
-    leafRim: '#8A5A3A',
-    trunk: '#1A1018',
-    awning: ['#E8A548', '#C8436A'],
-    stallIn: '#C9763C',
-    cloth: [C.kind.safety, C.accent, C.kind.water, C.kind.place, C.kind.event, C.accent2],
-    brake: '#FF3B4E',
-    shadow: '#05030A',
+    tod,
+    /** The sky, zenith to horizon (ART's stops). */
+    sky: T.sky,
+    star: '#FFF3E6',
+    stars: T.stars,
+    /** The key light (a thing in the picture) and how much of the sun is up: 1 at gold and sunrise. */
+    key: T.key,
+    sun: tod === 'gold' || tod === 'sunrise' ? 1 : tod === 'firstLight' ? 0.35 : 0,
+    haze: T.haze,
+    hazeK: T.hazeO,
+    far: T.far,
+    far2: mixLab(T.far, T.haze, 0.18),
+    farTop: mixLab(T.far, T.haze, 0.32),
+    window: LAMP.warm,
+    windows: lampK,
+    /** The hall: glass lit from inside (top to bottom), clad floors, roof, mullions. */
+    glass: LAMP.hall,
+    glassK: 0.5 + 0.5 * lampK,
+    clad: L(HALL.wall, 0.5),
+    clad2: L(HALL.roofEdge, 0.45),
+    finLit: LAMP.pool,
+    roof: L(HALL.roof, 0.4),
+    mullion: HALL.mullion,
+    rim: T.rim,
+    ground: [T.ground, shade(T.ground, -0.06)],
+    ground2: L(ROAD.pavement, 0.5),
+    road: [L(ROAD.pool, 0.55), L(ROAD.asphalt, 0.6), shade(L(ROAD.asphalt, 0.4), -0.04)],
+    kerb: L(ROAD.kerb, 0.5),
+    kerbHi: mixLab(STONE.lit, T.rim, 0.4),
+    paint: ROAD.marking,
+    iron: L(IRON.base, 0.3),
+    ironHi: T.rim,
+    stone: L(STONE.base, 0.3),
+    stoneHi: L(STONE.lit, 0.4),
+    /** Lamps: the lantern's lit glass, its halo's three stops, how strong lamps are at this hour; a dead lamp's glass. */
+    lamp: LAMP.glass,
+    glow: [LAMP.core, LAMP.amber, LAMP.ember],
+    lampK,
+    deadGlass: LAMP.dead,
+    leaf: [L(FOLIAGE.base, 0.45), L(FOLIAGE.shade, 0.45)],
+    leafRim: FOLIAGE.lampRim,
+    trunk: L(WOOD.shade, 0.3),
+    awning: [CLOTH.marigold.base, CLOTH.rose.base],
+    stallIn: mixLab(LAMP.pool, WOOD.base, 0.3),
+    cloth: [CLOTH.rose, CLOTH.marigold, CLOTH.sky, CLOTH.leaf, CLOTH.rani, CLOTH.cotton, CLOTH.indigo, CLOTH.maroon].map((c) => L(c.base, 0.35)),
+    /** The jam's tail lights: ember, not the red pen (ART: red marks a report and nothing else). */
+    brake: mixLab(LAMP.ember, CLOTH.maroon.lit, 0.35),
+    shadow: SHADOW,
   }
 }
 export type Palette = ReturnType<typeof palette>
