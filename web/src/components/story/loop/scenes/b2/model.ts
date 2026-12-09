@@ -93,7 +93,7 @@ const CATEGORICAL = new Set(['hour', 'dow'])
  *  carrying its before and after (a number never sits beside a pile it does not count). */
 export const AMBER3 = ['c1', 'lights_out', 'backlog'] as const
 export const HOVER: Record<string, { x: number; y: number }> = {
-  c1: { x: 300, y: 470 }, lights_out: { x: 1300, y: 428 }, backlog: { x: 1230, y: 330 },
+  c1: { x: 370, y: 470 }, lights_out: { x: 1300, y: 428 }, backlog: { x: 1230, y: 330 },
 }
 
 /** A report's 18 cells, true to the file: each report's own row (`summit.reports[].row`, FIGS list 2: after is the report
@@ -285,8 +285,8 @@ export interface Shot { at: number; x: number; y: number; zoom: number; ease?: E
 export const SHOTS: Shot[] = [
   { at: 0, x: 600, y: 262, zoom: 1.9 },
   { at: 600, x: 600, y: 262, zoom: 1.9 },
-  { at: 2600, x: 880, y: 450, zoom: 1.06, ease: 'inOut' },
-  { at: 8300, x: 880, y: 450, zoom: 1.06 },
+  { at: 2600, x: 820, y: 450, zoom: 1.06, ease: 'inOut' },
+  { at: 8300, x: 820, y: 450, zoom: 1.06 },
   { at: 9300, x: 730, y: 450, zoom: 1.12, ease: 'inOut' },
   { at: 12800, x: 730, y: 450, zoom: 1.12 },
   { at: 14200, x: 560, y: 470, zoom: 0.92, ease: 'inOut' },

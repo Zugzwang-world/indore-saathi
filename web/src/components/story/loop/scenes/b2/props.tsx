@@ -94,9 +94,9 @@ export function Callout({ x, y, name, before, after, k, o = 1, anchor = 'middle'
       {name && <Label x={x} y={y} text={name} size={36} fill={INK} weight={800} anchor={anchor} />}
       {pair ? (
         <g>
-          <Label x={x} y={y + 54} text={before} size={44} fill={MUTED} weight={800} o={1 - 0.35 * a} anchor={anchor} />
+          <Label x={x} y={y + 66} text={before} size={44} fill={MUTED} weight={800} o={1 - 0.35 * a} anchor={anchor} />
           <path d={`M${x - 4} ${y + 40} L${x + 30} ${y + 40}`} stroke={MUTED} strokeWidth={4} strokeLinecap="round" opacity={a} />
-          <Label x={x + 46} y={y + 54 + 16 * (1 - a)} text={after} size={50} fill={AMBER} weight={900} o={a} anchor={anchor} />
+          <Label x={x + 72} y={y + 66 + 16 * (1 - a)} text={after} size={50} fill={AMBER} weight={900} o={a} anchor={anchor} />
         </g>
       ) : (
         <g>

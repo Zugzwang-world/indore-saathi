@@ -1,6 +1,6 @@
 // Beat 3's end frame (B14 S2, list 6 and the lead's addendum): how the history is built, in one picture you can read.
 // Across the top, the half year as a strip from FIGS's first night to its last: BCC's event nights as lit marks sized by
-// the event, the last four weeks shaded and kept back to test the model, tonight one warm mark just past the end. Under
+// the event, tonight one warm mark just past the end (no test weeks: the founder removed them). Under
 // it, a ledger of FIGS's real rows, one night each (its date once), its place, its 18 lights lit or dark from its values,
 // its time slot and a warm bar for the reports there that night; tonight's three rows come in as the newest lines.
 // Every label is one <text> (two lines as tspans), so a name's lines read as one piece.
@@ -44,7 +44,7 @@ const yMax = Math.max(1, ...ROWS.map((q) => q.y ?? 0))
 export const rowY = (j: number) => LEDGER.y0 + j * LEDGER.pitch + (j >= ROWS.length ? LEDGER.tonightGap : 0)
 
 /** One label, one or two lines (two as tspans of one <text>), in the art's label style. */
-function Text({ x, y, lines, size = 30, anchor = 'middle', amber, muted, o = 1, weight = 800 }: {
+export function Text({ x, y, lines, size = 30, anchor = 'middle', amber, muted, o = 1, weight = 800 }: {
   x: number; y: number; lines: string[]; size?: number; anchor?: 'start' | 'middle' | 'end'; amber?: boolean; muted?: boolean; o?: number; weight?: number
 }) {
   if (o <= 0) return null
@@ -88,13 +88,11 @@ export function Ledger({ t, at, tonightAt, names, col, tonight, sm, fig, say }: 
     <g opacity={k}>
       {/* the board under it all, so the bay's arches do not cut the table */}
       <rect x={-30} y={268} width={1660} height={rowY(ROWS.length + 2) + 34 - 268} rx={10} fill={TIME.machine.far} opacity={0.94} />
-      {/* the strip: the half year, its event nights, its test weeks, and tonight past its end */}
+      {/* the strip: the half year, its event nights, and tonight past its end */}
       <rect x={S.l} y={S.y} width={S.r - S.l} height={S.h} rx={S.h / 2} fill={GLASS.dark} stroke={GLASS.reflect} strokeOpacity={0.4} strokeWidth={1} />
-      <rect x={xOf(H.test.from)} y={S.y - 6} width={S.r - xOf(H.test.from)} height={S.h + 12} rx={4} fill={LAMP.glass} opacity={0.22} />
       {(sm.history.events ?? []).map((e) => <circle key={e.date} cx={r1(xOf(e.date) + 2.4)} cy={S.y + S.h / 2} r={2 + 1.6 * e.size} fill="#FFE2A8" opacity={0.95} />)}
       <circle cx={tonightX} cy={S.y + S.h / 2} r={11} fill={LAMP.amber} />
       <circle cx={tonightX} cy={S.y + S.h / 2} r={22} fill={LAMP.amber} opacity={0.25} />
-      <Text x={S.r} y={S.above} lines={[say('test_band')]} anchor="end" muted />
       <Text x={tonightX} y={S.above} lines={[tonight]} amber />
       <Text x={S.l} y={S.below} lines={[fig('HISTORY_FROM_SHORT')]} anchor="start" muted />
       <Text x={S.r} y={S.below} lines={[fig('HISTORY_TO_SHORT')]} anchor="end" muted />
