@@ -1,7 +1,7 @@
 // Beat 3, step 2: "The history" (8,000 to 16,000 ms). One first, then many. One row comes forward, large: a place, a
 // time slot, a night, its 18 signals and the reports that night; it flies into its night's window. Then the wall of
 // nights lights night by night (festival nights gold, event nights pink, the monsoon's nights blue), each window a night
-// of such rows, while the counts run. Last, tonight's window lights amber and tonight's three rows land on the floor below
+// of such rows, while the counts run in the arch's head. Last, tonight's window lights amber and tonight's three rows land on the floor below
 // it, amber. The hold: the lit wall, the three counts, tonight's rows.
 import type { Summit } from '../../data'
 import { NightTile, Pin } from '../../cast'
@@ -63,7 +63,7 @@ export function WallLights({ t }: { t: number }) {
     <g>
       {WINDOWS.map((w) => {
         const k = w.i === TONIGHT_WIN ? tonight : c01(lit - w.i)
-        return k > 0 ? <rect key={w.i} x={w.x - 9} y={w.y - 11} width={18} height={22} fill={w.i === TONIGHT_WIN ? '#FFB547' : '#FFE7B8'} opacity={k * (w.i === TONIGHT_WIN ? 0.9 : 0.3)} /> : null
+        return k > 0 ? <rect key={w.i} x={w.x - 11} y={w.y - 13} width={22} height={26} fill={w.i === TONIGHT_WIN ? '#FFB547' : '#FFE7B8'} opacity={k * (w.i === TONIGHT_WIN ? 0.9 : 0.3)} /> : null
       })}
     </g>
   )
@@ -122,9 +122,9 @@ export function History({ t, say }: { t: number; say: (k: string) => string; sm:
       <Unit t={t} say={say} />
       {days > 0 && (
         <g>
-          <Count to={say('days')} k={days} x={520} y={372} size={36} anchor="middle" />
-          <Count to={say('places')} k={phase(t, WALL_LIGHT.at + 300, 1300, 'linear')} x={800} y={350} size={36} anchor="middle" />
-          <Count to={say('reports')} k={phase(t, WALL_LIGHT.at + 500, 1600, 'linear')} x={1080} y={372} size={36} anchor="middle" />
+          <Count to={say('days')} k={days} x={520} y={284} size={36} anchor="middle" />
+          <Count to={say('places')} k={phase(t, WALL_LIGHT.at + 300, 1300, 'linear')} x={800} y={274} size={36} anchor="middle" />
+          <Count to={say('reports')} k={phase(t, WALL_LIGHT.at + 500, 1600, 'linear')} x={1080} y={284} size={36} anchor="middle" />
         </g>
       )}
     </g>

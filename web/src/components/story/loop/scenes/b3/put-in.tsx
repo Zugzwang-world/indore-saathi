@@ -8,7 +8,7 @@ import { NightTile } from '../../cast'
 import { BRASS, CLAY, LAMP, alpha } from '../../art'
 import { hash, phase } from '../../kit'
 import { Label } from '../b2/props'
-import { ARCH_IN } from './geom'
+import { UNIT } from './history'
 
 /** The six, in the order they arrive (STUDY 11's group offsets over 2,400 ms from 1,700). Three over three. */
 export const INGREDIENTS = [
@@ -132,8 +132,8 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
         const act = c01((t - g.at - 200) / 1300)
         const pr = POUR[i]
         const pu = c01((t - pr.at) / pr.dur)
-        // the pour: the thing gathers into a drop of light and arcs into the arch's opening
-        const to = { x: ARCH_IN.cx + (i - 2.5) * 70, y: 560 }
+        // the pour: the thing gathers into a drop of light and arcs into the one row that forms from them
+        const to = { x: UNIT.x + (i - 2.5) * 96, y: UNIT.y }
         const u = fall(pu)
         const cx = (g.x + to.x) / 2, cy = Math.min(g.y, to.y) - pr.lift * Math.hypot(to.x - g.x, to.y - g.y)
         const v = 1 - u

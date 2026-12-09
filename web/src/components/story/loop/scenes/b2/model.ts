@@ -27,11 +27,9 @@ export const CARD = { x: 560, y: 298, s: 1.3 }
 export const CARD2 = { x: 480, y: 160, s: 0.92 }
 /** The perch at the top left where the bins and the jam wait. */
 export const PERCH: Record<'garbage' | 'traffic', { x: number; y: number }> = { garbage: { x: -260, y: 150 }, traffic: { x: -260, y: 250 } }
-/** The machine's one hanging lantern, its key light. */
-export const LANTERN = { x: 880, y: 118 }
 /** The city's side: the calendar page, the window of sky, the city's board. */
-export const WINDOW = { x: 1330, y: 262 }
-export const CITY = { calendar: { x: WINDOW.x - 92, y: WINDOW.y + 2 }, sky: { x: WINDOW.x + 30, y: WINDOW.y - 60 }, board: { x: WINDOW.x + 104, y: WINDOW.y + 70 } }
+export const WINDOW = { x: MACHINE_BAYS.buckets.cityArch.x, y: MACHINE_BAYS.buckets.cityArch.y }
+export const CITY = { calendar: { x: WINDOW.x - 30, y: WINDOW.y + 4 }, sky: { x: WINDOW.x + 34, y: WINDOW.y - 74 }, board: { x: WINDOW.x + 34, y: WINDOW.y + 70 } }
 
 /** The three rows (step 2): RowStrip-like, centre x, each report's y, cells at scale ROW_S. */
 export const ROW = { x: 720, s: 1.0, bead: 0.72, y: { garbage: 296, traffic: 356, dark: 416 } as Record<SummitReportId, number> }
@@ -255,10 +253,10 @@ export interface Shot { at: number; x: number; y: number; zoom: number; ease?: E
 /** Step 1: close on the card; down with the place to the first vessels; across with the words to the city's window;
  *  back to all five for the hold. Step 2: in on the rows as they form, a slow push for the hold. */
 export const SHOTS: Shot[] = [
-  { at: 0, x: 640, y: 330, zoom: 1.72 },
-  { at: 1500, x: 640, y: 330, zoom: 1.72 },
-  { at: 2350, x: 540, y: 460, zoom: 1.25, ease: 'inOut' },
-  { at: 4250, x: 540, y: 460, zoom: 1.25 },
+  { at: 0, x: 640, y: 262, zoom: 1.72 },
+  { at: 1500, x: 640, y: 262, zoom: 1.72 },
+  { at: 2350, x: 540, y: 440, zoom: 1.25, ease: 'inOut' },
+  { at: 4250, x: 540, y: 440, zoom: 1.25 },
   { at: 5250, x: 940, y: 430, zoom: 1.2, ease: 'inOut' },
   { at: 6050, x: 940, y: 430, zoom: 1.2 },
   { at: 7000, x: 820, y: 460, zoom: 1.12, ease: 'inOut' },

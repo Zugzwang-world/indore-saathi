@@ -43,7 +43,7 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
   return (
     <g>
       <Label x={CARD.x - 260} y={160} text={say('from_report')} size={34} anchor="start" o={leave * phase(t, place.lift, 320, 'out')} />
-      <Label x={WINDOW.x - 210} y={150} text={say('from_city')} size={34} anchor="end" o={leave * phase(t, PASSES.dark.city - 100, 320, 'out')} />
+      <Label x={WINDOW.x - 112} y={196} text={say('from_city')} size={34} anchor="end" o={leave * phase(t, PASSES.dark.city - 100, 320, 'out')} />
       <Label x={CARD.x + 260} y={CARD.y + 152} text={say('reads')} size={30} anchor="end" fill={MUTED} o={leave * phase(t, words.red - 200, 320, 'out')} />
       {CALLOUTS.map((c) => {
         const m = dark.moved.find((q) => q.key === c.key)

@@ -1,12 +1,13 @@
 // Beat 3's geometry (B14 S2), in the history bay's frame (MachineSet part 'history', 1600 by 900). One source for beat 3
 // and for S3's beat 4, which imports SHEET_OUT so its hand-in is exact.
-//   The wall of nights: the great arch's opening, filled with 181 windows (CAST-T's NightTile), the 180 nights of the
-//   history then tonight, top row first, left to right. Tonight's three rows lie on the floor below it, amber.
+//   The wall of nights: SETS's SHEET_BOX inside the great arch, a calendar of 180 windows (CAST-T's NightTile), one a
+//   night, top row first, left to right, and tonight's window after the last. Tonight's three rows lie on the floor below.
+import { SHEET_BOX } from '../../sets'
 import { ROW } from '../b2/model'
 
-/** The great arch's opening, as SETS draws it (sets/machine.tsx, Walls: width 960, springing at 680, rising 250 to its
- *  point, its foot on the plinth at 720). If SETS moves the arch, change these four and everything follows. */
-export const ARCH_IN = { cx: 800, w: 960, spring: 680, rise: 250, foot: 720 }
+/** The great arch's opening, as SETS draws it (sets/machine.tsx, GREAT: width 1100, springing at 340, rising 220 to its
+ *  point at 120, its foot on the plinth at 720). If SETS moves the arch, change these and everything follows. */
+export const ARCH_IN = { cx: 800, w: 1100, spring: 340, rise: 220, foot: 720 }
 
 /** Half the opening's width at height y (SETS's pointed head: y = spring - rise * sin(a pi/2)^0.8). */
 export function halfWidthAt(y: number): number {
@@ -17,30 +18,22 @@ export function halfWidthAt(y: number): number {
   return (ARCH_IN.w / 2) * (1 - a)
 }
 
-/** A night's window: CAST-T's NightTile (36 by 42) at s 0.7, 28 apart across and 33 down. */
-export const NIGHT = { pitch: 28, pitchY: 33, s: 0.7, half: 12.6, halfY: 14.7, bottom: 702, margin: 12, count: 181 }
+/** A night's window: CAST-T's NightTile (36 by 42) at s 0.88, in a calendar of 20 across and 9 down that fills SETS's
+ *  SHEET_BOX (780 by 380), 39 apart across and 42 down. Tonight is the 181st: the next window after the last row's end. */
+export const NIGHT = { cols: 20, rows: 9, pitch: 39, pitchY: 42, s: 0.88, half: 15.9, halfY: 18.5, count: 181 }
+const GRID = {
+  x0: SHEET_BOX.x + SHEET_BOX.w / 2 - ((NIGHT.cols - 1) / 2) * NIGHT.pitch,
+  y0: SHEET_BOX.y + (SHEET_BOX.h - (NIGHT.rows - 1) * NIGHT.pitchY) / 2,
+}
 export interface Win { i: number; x: number; y: number; row: number }
 
-/** The 181 windows, in time order: the history's 180 nights (index 0 the first), then tonight (index 180). */
-export const WINDOWS: Win[] = (() => {
-  // rows from the foot up until they hold every night; the top row takes the remainder, centred
-  const rows: { y: number; n: number }[] = []
-  let total = 0
-  for (let r = 0; total < NIGHT.count && r < 20; r++) {
-    const y = NIGHT.bottom - r * NIGHT.pitchY
-    const n = Math.floor((2 * (halfWidthAt(y - NIGHT.halfY) - NIGHT.margin)) / NIGHT.pitch)
-    if (n <= 0) break
-    const take = Math.min(n, NIGHT.count - total)
-    rows.push({ y, n: take })
-    total += take
-  }
-  rows.reverse()
-  const out: Win[] = []
-  rows.forEach((r, ri) => {
-    for (let j = 0; j < r.n; j++) out.push({ i: out.length, x: ARCH_IN.cx + (j - (r.n - 1) / 2) * NIGHT.pitch, y: r.y, row: ri })
-  })
-  return out
-})()
+/** The 181 windows, in time order: the history's 180 nights (index 0 the first, top left, read like a calendar), then
+ *  tonight (index 180), one window past the last night. */
+export const WINDOWS: Win[] = Array.from({ length: NIGHT.count }, (_, i) => {
+  const row = Math.min(NIGHT.rows - 1, Math.floor(i / NIGHT.cols))
+  const col = i - row * NIGHT.cols
+  return { i, x: GRID.x0 + col * NIGHT.pitch, y: GRID.y0 + row * NIGHT.pitchY, row }
+})
 export const TONIGHT_WIN = NIGHT.count - 1
 
 /** The wall's box (the windows' outer edges). */
@@ -54,8 +47,9 @@ export const WALL = (() => {
 /** Tonight's three rows on the floor below the wall: the bins, the jam, the dark road (their story order, top down). */
 export const TONIGHT_ROWS = { x: ARCH_IN.cx + 40, s: 0.9, y: { garbage: 790, traffic: 842, dark: 894 } as const }
 
-/** The camera's last shot in beat 3 (safe-area units; the stage's centre is 800 by 450). */
-export const B3_LAST_SHOT = { x: 800, y: 590, zoom: 1.22 }
+/** The camera's last shot in beat 3 (safe-area units; the stage's centre is 800 by 450): the counts in the arch's head
+ *  down to tonight's last row, inside the safe area. */
+export const B3_LAST_SHOT = { x: 800, y: 560, zoom: 1.22 }
 
 /** For S3's beat 4: everything its first frame needs to pick up where beat 3 leaves. Rows are ROW-shaped: 18 beads at
  *  b2/model's cellDx(i) times `s`, a bead's radius 15 x ROW.bead x s, the head chip 128 by 54 at x - 466 s. */
@@ -63,7 +57,8 @@ export const SHEET_OUT = {
   frame: 'history' as const,
   wall: WALL,
   arch: ARCH_IN,
-  night: { pitch: NIGHT.pitch, pitchY: NIGHT.pitchY, s: NIGHT.s, count: NIGHT.count, tonight: TONIGHT_WIN },
+  night: { cols: NIGHT.cols, rows: NIGHT.rows, pitch: NIGHT.pitch, pitchY: NIGHT.pitchY, s: NIGHT.s, count: NIGHT.count, tonight: TONIGHT_WIN },
+  sheet: SHEET_BOX,
   windows: WINDOWS,
   rows: TONIGHT_ROWS,
   rowH: 34 * TONIGHT_ROWS.s,
