@@ -10,6 +10,7 @@ import { LOOK } from './look'
 import { FIGURE_K, Figure, PhoneInHand, handAt, inPool, phoneSpot, type Dress, type Light } from './rig'
 
 export { FIGURE_K, Figure, PhoneInHand, handAt, inPool, phoneSpot, type Dress, type Light }
+export { keyAngle } from './rig'
 export { LOOK, mixC, toneOf } from './look'
 
 export interface PersonProps extends At {
@@ -217,4 +218,4 @@ export function Vendor(p: PersonProps) {
 export { POSE, walk } from './poses'
 export { autoPassenger, beckon, blinkAt, climb, foodcourtMan, idle, roadWoman, roadWomanAtEase, tipBin, vendorWork } from './acts'
 export { Crowd, crowdDress, crowdPhones, type CrowdProps } from './crowd'
-export { EMPTY_BIN, RELIGHT, emptyBin, guideAtGate, openGate, relight, setCone, standReady, walkBeside, type BagState, type ConeState } from './crews'
+export { EMPTY_BIN, RELIGHT, emptyBin, guideAtGate, openGate, relight, relightPlan, setCone, standReady, walkBeside, type BagState, type ConeState, type RelightPlan } from './crews'
