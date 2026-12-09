@@ -10,12 +10,12 @@ export const M = {
   antic: 0, // beat 5's scene dims as one layer (to 450)
   foldA: 450, // the dark closes round the summit night: it is seen through one window, its frame comes in
   foldB: 950, // the same picture, in its window, shrinks to one small lit night, settling under where the loop will be
-  born: 1800, // the panes are in: it is one glowing night tile, still travelling
+  born: 1500, // a card large enough to read, lifted clear of the footer
   ring: 600, // the loop grows in place (at RING_SCALE) with the memory round it, so the eye sees where tonight goes
   ringDur: 900,
-  fly: 950, // from the fold, no wait: tonight shrinks into one tile while it travels on one arc into the ribbon
-  landed: 2300, // in at the History stop: past its slot by a hair, settled; its neighbours flick on, the ribbon has gained one
-  lap: 2700, // one eased lap of light round the memory; the event nights flare gold, a few more beads stay lit
+  fly: 1900, // after the dip, one arc into History's ribbon
+  landed: 2700, // in: a hair past its slot and settled; the ribbon bounces, History pulses once
+  lap: 3000, // one lap of light, easing in and out at each stop
   figure: 5300, // the hold (about 1.7 s): the memory at rest round the loop, BCC's thirteen gold
 } as const
 
@@ -23,7 +23,7 @@ export const M = {
 export const Q = {
   letGo: 7000, // the loop shrinks back (ENGINE, 900 ms); the orbit lets go
   ask: 7300, // the question lands as 6.1 clears, and is read alone for about 800 ms before either picture starts
-  arches: 7800, // Day 1 puffs out with an overshoot, Day 90 a beat later
+  arches: 7550, // Day 1 puffs out with an overshoot, Day 90 a beat later
   archGap: 2900, // Day 90 only once Day 1 has guessed, just before the chief turns to it
   nights: 8500, // Day 1's one night, then Day 90's thirteen poured one by one, each landing with a tick (to 11,300)
   lookL: 8700, // the chief turns to Day 1

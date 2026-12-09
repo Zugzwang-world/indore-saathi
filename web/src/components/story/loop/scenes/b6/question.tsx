@@ -14,7 +14,7 @@ import { Crowd, Pin, StreetLamp, ThoughtDots, chiefHeadAt, chiefLook, crowdPhone
 import { Glow, Lights, anticipate } from '../../kit'
 import { ARCH as ART_ARCH, BRASS, LAMP, mixLab } from '../../art'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, rush, shown, sway } from './ease'
-import { Label, NIGHTS, NIGHTS_N, NightSky, NightWindow, REST, TILE, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
+import { Label, NIGHTS, NIGHTS_N, NightSky, NightWindow, REST, TILE, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt, RING_SCALE } from './props'
 import { RING_STAGE } from '../../engine/types'
 import { Q } from './time'
 
@@ -159,7 +159,7 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
               pose={{ breath: breathOf(j + 7, life) }} o={shown(t, Q.day1 + 450, 200)} />
           })}
         </Arch>
-        <Heading side={0} t={t} title={say('day1')} seen={say('seen1')} count={SEEN1.length ? 1 : 0} />
+        <Heading side={0} t={t} title={say('day1')} seen={say('seen1')} num={fig('PLAN_DAY1_NIGHTS')} count={SEEN1.length ? 1 : 0} />
       </g>
       {!step3 && (
         <Arch side={1} t={t} uid={uid} view={view} dim={0} warm={ph(t, Q.day90, 400, SMALL)}>
@@ -167,8 +167,10 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
         </Arch>
       )}
       {!step3 && <Knows t={t} say={say} />}
+      {/* The better guess, large on the gold cloud once its crowd has filled. */}
+      {!step3 && <Label x={ARCH_X[1]} y={ARCH.foot - ARCH.h + 150} size={64} tone="amber" o={shown(t, Q.crews90 + 400, 400)}>{`${fig('PLAN_DAY90_CROWD_TIMES')}×`}</Label>}
       <g opacity={goneO}>
-        <Heading side={1} t={t} title={say('day90')} seen={say('seen90')} count={SEEN90.length} />
+        <Heading side={1} t={t} title={say('day90')} seen={say('seen90')} num={fig('PLAN_DAY90_NIGHTS')} count={SEEN90.length} />
         <Answer side={0} t={t} say={say} />
         <Answer side={1} t={t} say={say} />
       </g>
@@ -228,13 +230,15 @@ export function ArchFrame({ side, draw = 1, o = 1 }: { side: 0 | 1; draw?: numbe
 }
 
 /** Above each arch: its title, the event nights it has seen (the very tiles from the orbit), and the words for them. */
-function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; title: string; seen: string; count: number }): ReactElement {
+function Heading({ side, t, title, seen, count, num }: { side: 0 | 1; t: number; title: string; seen: string; count: number; num: string }): ReactElement {
   const x = ARCH_X[side]
   return (
     <g>
       <Label x={x - 16} y={TITLE_Y} size={50} anchor="end" dim={side === 0} o={t >= Q.arches + side * Q.archGap + 380 ? 1 : 0}>{title}</Label>
       {/* The pile named as nights in words (FIGS's seen1 / seen90), so nobody reads 13 as crews. */}
       {count > 0 && <Label x={x + 16} y={SEEN_Y} size={30} anchor="start" dim={side === 0} o={shown(t, side ? Q.lookR + 120 * SEEN90.length + 500 : Q.nights + 600, 300)}>{seen}</Label>}
+      {/* The count in large type beside its pile: one against thirteen. */}
+      {count > 0 && (() => { return <Label x={ARCH_X[side] + FAN.dx} y={COUNT_Y} size={60} dim={side === 0} o={shown(t, side ? Q.lookR + 120 * SEEN90.length + 500 : Q.nights + 600, 300)}>{num}</Label> })()}
     </g>
   )
 }
@@ -270,7 +274,7 @@ function Knows({ t, say }: { t: number; say: (k: string) => string }): ReactElem
   const at = Q.day90 + 900
   const a = ph(t, at, 420, ARRIVE), b = ph(t, at + 500, 420, ARRIVE)
   if (a <= 0) return null
-  const tag = (k: number) => shown(t, Q.lookR + 120 * SEEN90.length + 400 + k * 250, 320)
+  const tag = (k: number) => shown(t, Q.lookR + 120 * SEEN90.length + 400 + k * 250, 320, Q.figure - 700, 400) // off the hold: no rival numbers
   return (
     <g>
       <g opacity={a}>
@@ -294,27 +298,20 @@ const tileW = (size: number) => TILE.w * CROWN_S * (size === 3 ? 1.3 : size === 
 const CROWN_GAP = 8; const LANTERN = { x: SAFE_W / 2 - 28, y: GROUND - 175 } // the chief's lantern, raised
 /** The crews in the clouds, larger than the crowd so they count: one against three. */
 const CREW_K = 1.6
-/** The piles of nights: Day 90's two rows of seven and six above its cloud (feet lines), Day 1's one on the lower line. */
-const PILE_FEET = [268, 346]
+/**
+ * The nights each day has seen, fanned round the top of its cloud like a halo, upright, with room between them and
+ * clear of the Day label: Day 90's thirteen along the arc, Day 1's one at the arc's top, the same size and place.
+ */
+export const FAN = { dx: 30, dy: 640, r: 400, span: (108 * Math.PI) / 180 } // a little right of centre, so its left end clears the chief
 const TITLE_Y = 142, SEEN_Y = 140
-
-/** Where night j of a crown's row lands: a row of separate tiles centred over its arch, each its own width apart. */
+/** The count, large, inside the halo just above the cloud's crown. */
+export const COUNT_Y = 318
 export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: number } {
-  const all = side === 1 ? SEEN90 : SEEN90.slice(-1)
-  const sizesAll = all.length === n ? all.map((r) => r.size) : Array.from({ length: n }, () => 1)
-  // Two rows over Day 90's cloud (the first seven behind, the rest in front); Day 1's one tile on the front line.
-  const split = n > 7 ? Math.ceil(n / 2) : n
-  const r = side === 1 && n > 7 && j < split ? 0 : 1
-  const lo = r === 0 || n <= 7 ? 0 : split
-  const sizes = sizesAll.slice(lo, r === 0 ? split : n)
-  const k0 = j - lo
-  const total = sizes.reduce((a, s) => a + tileW(s), 0) + CROWN_GAP * (sizes.length - 1)
-  let x = ARCH_X[side] - total / 2 + (r === 0 ? -14 : 14)
-  for (let k = 0; k < k0; k++) x += tileW(sizes[k]) + CROWN_GAP
-  // Feet on one line: a larger tile stands taller, not lower.
-  const h = (tileW(sizes[k0] ?? 1) / TILE.w) * TILE.h * 0.5
-  return { x: x + tileW(sizes[k0] ?? 1) / 2, y: PILE_FEET[r] - h } // above its cloud: the memory it draws on
+  const a = n <= 1 ? 0 : -FAN.span / 2 + (FAN.span * j) / (n - 1)
+  return { x: ARCH_X[side] + FAN.dx + FAN.r * Math.sin(a), y: FAN.dy - FAN.r * Math.cos(a) }
 }
+void CROWN_GAP; void tileW
+/** (Was: a row of separate tiles centred over its arch.) */
 
 /** The orbit letting go (the loop shrinks back), and the two memories flying to their crowns. */
 function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
@@ -403,6 +400,8 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
       <ThoughtDots t={t} start={Q.lookL + 150} from={chiefHeadAt(c, look)} to={cloud(0)} o={mix(1, 0.35, ph(t, Q.lookR, 400, SMALL))} />
       <ThoughtDots t={t} start={Q.lookR + 150} from={chiefHeadAt(c, look)} to={cloud(1)} />
       {/* The light warms on him as he turns to Day 90. */}
+      {/* The loop pours into his lantern as he steps out of its centre: the frame is never empty. */}
+      {(() => { const p = ph(t, Q.letGo + 60, 1000, CAM); if (p >= 1) return null; const RU = (RING_STAGE.r / 500) * RING_SCALE; return <ellipse cx={mix(RING_STAGE.x, LANTERN.x, p)} cy={mix(RING_STAGE.y + 22 * RU, LANTERN.y, p)} rx={410 * RU * (1 - p) + 6} ry={410 * 0.585 * RU * (1 - p) + 4} fill="none" stroke={LAMP.amber} strokeWidth={5} opacity={0.8 * (1 - p * p)} /> })()}
       <Glow x={c.x} y={y - 90} r={150} color={LAMP.amber} k={0.12 + 0.3 * ph(t, Q.lookR, 900, SMALL)} />
       {/* The lantern flares as Day 1 blooms out of it, and as each night leaves it for Day 90. */}
       <Glow x={LANTERN.x} y={LANTERN.y} r={90} color={LAMP.amber} k={0.6 * Math.sin(Math.PI * ph(t, Q.arches - 150, 600)) + 0.3 * Math.sin(Math.PI * ph(t, Q.lookR - 100, 120 * SEEN90.length + 300))} />

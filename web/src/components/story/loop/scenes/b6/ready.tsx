@@ -119,6 +119,7 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
         </linearGradient>
         <RimFilter id={`${uid}-rim`} rim={GOLD.rim} w={1.8} light={SUN.light} />
       </defs>
+      <g transform={nudgeOf(t)}>
       <g transform={pushOf(t)}>
         <g clipPath={p < 1 ? `url(#${uid}-open)` : undefined}>
           <BccSet time="dawn" lamp={Math.min(1, lamp)} calm={1} view={view} uid={`${uid}-dawn`} />
@@ -136,7 +137,7 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
             <Safe t={t} life={life} nP={order.includes('light') ? crews.women_safety ?? 1 : 0} lamp={lamp} />
             {order.includes('traffic') && <Traffic t={t} life={life} n={crews.traffic ?? 1} />}
           </LightOf.Provider>
-          <Lights blur={16} strength={0.85 * Math.min(1, lamp)} mode="add">
+          <Lights blur={16} strength={0.42 * Math.min(1, lamp)} mode="add">
             {/* An empty square widens the blur's box, so the bloom is never cut square. */}
             <rect x={BULB.x - 160} y={BULB.y - 160} width={320} height={320} fill="none" />
             <circle cx={BULB.x} cy={BULB.y} r={16} fill="#FFE2A8" />
@@ -144,6 +145,10 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
         </g>
         {p < 1 && <path d={clip} fill="none" stroke="#e9c98f" strokeWidth={9 / scale} opacity={1 - ph(t, R.open + 300, 450, LEAVE)} />}
       </g>
+      {/* The time is in the world: a clock on BCC's gate, until the corner clock lifts off it. */}
+      {t >= R.place && liftOf(t) < 1 && <ClockFace {...GATE_CLOCK} m={minuteOf(t)} o={shown(t, R.place, 380) * (1 - ph(t, R.crowd, 160))} />}
+      </g>
+      {t >= R.open + 400 && <Dusk t={t} uid={uid} />}
       <Figures t={t} say={say} order={order} />
       <Words t={t} say={say} fig={fig} />
     </g>
@@ -191,7 +196,7 @@ function LampLight({ lamp, uid }: { lamp: number; uid: string }): ReactElement |
   const k = Math.min(1, lamp)
   return (
     <g>
-      <Glow x={BULB.x} y={BULB.y} r={300} color="#FFC46B" k={k} />
+      <Glow x={BULB.x} y={BULB.y} r={300} color="#FFC46B" k={0.5 * k} />
       <path d={`M${BULB.x - 14} ${BULB.y} L${BULB.x - 170} ${GROUND + 10} L${BULB.x + 170} ${GROUND + 10} L${BULB.x + 14} ${BULB.y} Z`} fill={`url(#${uid}-beam)`} opacity={0.55 * k} />
       <ellipse cx={BULB.x} cy={GROUND + 8} rx={200} ry={34} fill="#FFC46B" opacity={0.28 * k} />
     </g>
@@ -210,7 +215,8 @@ function Volunteers({ t, life, n, breath }: { t: number; life: number; n: number
         const there = start + 1000
         // The stop: the last step, then a small squash and settle on the spot before the action.
         const [lx, ly] = landing(t, there)
-        return <g key={j} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${lx} ${ly}) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})`}><Crew kind="volunteer" x={x} y={y} s={WC * sAt(y)} walk={t > start && q < 1 ? (t - start) / 115 : undefined} o={shown(t, start, 140)}
+        // Picked out by a soft glow on the vest (no per-person rim filter), once at the post.
+        return <g key={j} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${lx} ${ly}) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})`}><Glow x={x} y={y - 60} r={64} color={GOLD.rim} k={0.32 * shown(t, there, 400)} /><Crew kind="volunteer" x={x} y={y} s={WC * sAt(y)} walk={t > start && q < 1 ? (t - start) / 115 : undefined} o={shown(t, start, 140)}
           pose={{ breath: breath(40 + j) }} act={t >= there ? guideAtGate(t - there + life, j + 1) : undefined} /></g>
       })}
     </g>
@@ -276,7 +282,7 @@ function Light({ t, life, nE, nP, lamp }: { t: number; life: number; nE: number;
       {Array.from({ length: nP }, (_, j) => {
         const x = LADDER.x + 150 + 56 * j + (from + 120) * (1 - w), y = A.woman.y - 4 - 6 * j
         return <Crew key={`p${j}`} kind="patrol" x={x} y={y} s={WC * sAt(y)} light={inPool} torch={0.4} flip
-          walk={walking} act={walking === undefined ? { ...standReady(2400, life, 11 + j).pose, tilt: 0.3 * Math.sin(Math.PI * ph(t, SAFE.at + SAFE.stop + 1000, 450)) } : undefined} />
+          walk={walking} act={walking === undefined ? { ...standReady(2400, life, 11 + j).pose, tilt: 0.3 * Math.sin(Math.PI * ph(t, SAFE.at + SAFE.stop + 550, 450)) } : undefined} />
       })}
     </g>
   )
@@ -300,6 +306,7 @@ function Traffic({ t, life, n }: { t: number; life: number; n: number }): ReactE
                 <Cone x={cx} y={cy} s={sp} />
               </g>
             )}
+            <Glow x={x0 + c.x * sp} y={py - 70} r={72} color={GOLD.rim} k={0.3 * shown(t, R.traffic + 600, 400)} />
             <Crew kind="traffic" x={x0 + c.x * sp} y={py} s={sp} act={c.pose} cone={c.cone.held} />
           </g>
         )
@@ -388,21 +395,28 @@ const FORECOURT = [0, 1, 2, 3, 4].map((r) => {
  * lamp, reaches for her phone, sees the lamp and the patrol (standing by it since the set-up), puts the phone away, and
  * the patrol nods. Then the captions. The stride's clock stops on a whole stride (feet together).
  */
-export const SAFE = { at: R.arrive + 1500, foreY: 800, stop: 1100 }
+export const SAFE = { at: R.arrive + 1500, foreY: 800, stop: 1100, rest: 1000 }
+/**
+ * Acting the light: she comes in wary, stops at the pool's edge and glances up at the lamp she knows as dark; it is lit,
+ * its pool warms round her, the patrol nods, and she walks on at ease (the beat's last motion). Her phone stays away.
+ */
 function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp: number }): ReactElement | null {
   if (t < SAFE.at || nP <= 0) return null
   const wy = SAFE.foreY, sw = WC * sAt(wy)
-  const w0 = roadWomanAtEase(Math.min(t - SAFE.at, SAFE.stop), 0, life)
-  const stop = SAFE.at + SAFE.stop
+  const stop = SAFE.at + SAFE.stop, on = stop + SAFE.rest
+  const k = t < stop ? t - SAFE.at : t < on ? SAFE.stop : SAFE.stop + (t - on)
+  const w0 = roadWomanAtEase(k, SAFE.stop, life)
   const x0 = BULB.x + 60 - roadWomanAtEase(SAFE.stop).x * sw
-  const phone = ph(t, stop + 100, 300, SMALL) * (1 - ph(t, stop + 1100, 350, SMALL))
-  const up = Math.sin(Math.PI * ph(t, stop + 350, 500)) // she looks up at the lit lamp
-  const across = Math.sin(Math.PI * ph(t, stop + 750, 450)) // and across at the patrol
-  const w = { ...w0, pose: { ...w0.pose, phone, glow: 0.6 * phone, eyes: -0.4 * up + 0.8 * across, eyesY: -0.8 * up } }
+  const up = Math.sin(Math.PI * ph(t, stop + 100, 600)) // she looks up at the lamp
+  const across = Math.sin(Math.PI * ph(t, stop + 600, 400)) // and across at the patrol
+  const w = { ...w0, pose: { ...w0.pose, phone: 0, glow: 0, eyes: -0.4 * up + 0.8 * across, eyesY: -0.8 * up } }
   const light = lamp > 0.5 ? POOL_LIGHT : undefined
+  const x = x0 + w.x * sw
   return (
     <g opacity={shown(t, SAFE.at, 240)}>
-      <Person who="road" x={x0 + w.x * sw} y={wy} s={sw} act={w.pose} light={light} />
+      {/* The pool warms round her as she sees it lit. */}
+      <ellipse cx={BULB.x + 60} cy={wy + 4} rx={150} ry={28} fill="#FFC46B" opacity={0.3 * ph(t, stop + 200, 500, SMALL)} />
+      <Person who="road" x={x} y={wy} s={sw} act={w.pose} light={light} />
     </g>
   )
 }
@@ -432,7 +446,7 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
         const a = at[k]
         if (!a) return null
         const [l1, l2] = twoLines(say(k))
-        const o = k === 'light' ? shown(t, a.t, 400, R.arrive - 400, 400) : shown(t, a.t, 320) // one label at a time // the brief's hold shows the figures together: each large in its moment, then small
+        const o = shown(t, a.t, k === 'light' ? 400 : 320) // one label at a time, and each stays on the hold, small, beside its action // the brief's hold shows the figures together: each large in its moment, then small
         const small = k === 'light' ? 1 : 0 // the light's line comes in small, once the lamp has glowed
         const z = [mix(FIG_SIZE.lead[0], FIG_SIZE.rest[0], small), mix(FIG_SIZE.lead[1], FIG_SIZE.rest[1], small)]
         const [x, y] = [Math.min(SAFE_W - 220, Math.max(220, a.p[0])), a.p[1]]
@@ -453,38 +467,78 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
  * The place, named once; a clock face that ticks from 17:30 as the crews arrive to 18:00 as the crowd sets off, so
  * "first" reads in a still, its hour named when it gets there; what the plan is; then one caption at a time in its own
  * band at the foot: the honest line, then the proof line.
+ * The time is in the world: the clock hangs on BCC's gate (stage units, the camera at rest), reading 17:30 through the
+ * set-up; as the crews come a small corner clock lifts off it on an eased arc and takes over, and sweeps to 18:00.
+ * The captions are ART's Label, no box.
  */
+const GATE_CLOCK = { x: 1062, y: 198, r: 30 }
+const CORNER_CLOCK = { x: 1376, y: 182, r: 44 }
+const minuteOf = (t: number) => 30 + 30 * ph(t, R.arrive - 200, 1100, CAM) // 17:30 through the set-up, 18:00 as the first visitors come
+const liftOf = (t: number) => ph(t, R.crowd, 800, CAM)
+/** The camera pushes in on the gate's clock once, as the set-up starts, and back out before the clock lifts off. */
+function nudgeOf(t: number): string {
+  const z = 1 + 0.3 * ph(t, R.place + 200, 600, CAM) * (1 - ph(t, R.crowd - 650, 650, CAM))
+  return `translate(${GATE_CLOCK.x} ${GATE_CLOCK.y}) scale(${z.toFixed(4)}) translate(${-GATE_CLOCK.x} ${-GATE_CLOCK.y})`
+}
+function ClockFace({ x, y, r, m, o = 1 }: { x: number; y: number; r: number; m: number; o?: number }): ReactElement {
+  const hand = (deg: number, len: number, w: number) => {
+    const a = ((deg - 90) * Math.PI) / 180
+    return <path d={`M${x} ${y} L${(x + len * Math.cos(a)).toFixed(1)} ${(y + len * Math.sin(a)).toFixed(1)}`} stroke="#2A1E2E" strokeWidth={w} strokeLinecap="round" />
+  }
+  const k = r / 44
+  return (
+    <g opacity={o}>
+      <circle cx={x} cy={y} r={r + 6 * k} fill={GOLD.rim} opacity={0.45} />
+      <circle cx={x} cy={y} r={r} fill="#FFF3E6" />
+      {Array.from({ length: 12 }, (_, j) => {
+        const a = (j * 30 * Math.PI) / 180
+        return <circle key={j} cx={x + (r - 6 * k) * Math.sin(a)} cy={y - (r - 6 * k) * Math.cos(a)} r={(j % 3 ? 1.4 : 2.4) * Math.max(0.6, k)} fill="#2A1E2E" />
+      })}
+      {hand(((5 + m / 60) / 12) * 360, r * 0.5, Math.max(2.5, 6 * k))}
+      {hand((m / 60) * 360, r * 0.8, Math.max(1.8, 4 * k))}
+      <circle cx={x} cy={y} r={3 * Math.max(0.6, k)} fill="#2A1E2E" />
+    </g>
+  )
+}
 function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k: string) => string }): ReactElement {
   const hO = shown(t, R.honest, 450) // both lines on the end frame (the brief's C33 and the gate's M6)
   const pO = shown(t, R.proof, 450)
   const cO = shown(t, R.place, 380)
-  const m = 30 + 30 * ph(t, R.arrive - 200, 1100, CAM) // 17:30 through the set-up; the hand sweeps to 18:00 as the first visitors come
-  const kc = ph(t, R.crowd - 500, 700, CAM) // large near the centre over the empty street at 17:30, then to its corner as the crews come
-  const C0 = { x: mix(SAFE_W / 2, 1376, kc), y: mix(330, 182, kc), r: mix(118, 44, kc) }
-  const hand = (deg: number, len: number, w: number) => {
-    const a = ((deg - 90) * Math.PI) / 180
-    return <path d={`M${C0.x} ${C0.y} L${(C0.x + len * Math.cos(a)).toFixed(1)} ${(C0.y + len * Math.sin(a)).toFixed(1)}`} stroke="#2A1E2E" strokeWidth={w} strokeLinecap="round" />
-  }
-  const band = Math.max(hO, pO)
+  const m = minuteOf(t)
+  const lift = liftOf(t) // the corner clock lifts off the gate and takes over on an eased arc
+  const C0 = { x: mix(GATE_CLOCK.x, CORNER_CLOCK.x, lift), y: mix(GATE_CLOCK.y, CORNER_CLOCK.y, lift) - 70 * Math.sin(Math.PI * lift), r: mix(GATE_CLOCK.r, CORNER_CLOCK.r, lift) }
   return (
     <g>
       <Label x={SAFE_W - 40} y={40} size={34} anchor="end" o={cO}>{say('next_summit')}</Label>
       <Label x={SAFE_W - 40} y={80} size={24} anchor="end" dim o={shown(t, R.words, 380)}>{say('prepare')}</Label>
-      <g opacity={cO}>
-        <circle cx={C0.x} cy={C0.y} r={C0.r + 6} fill={GOLD.rim} opacity={0.35} />
-        <circle cx={C0.x} cy={C0.y} r={C0.r} fill="#FFF3E6" />
-        {Array.from({ length: 12 }, (_, j) => {
-          const a = (j * 30 * Math.PI) / 180
-          return <circle key={j} cx={C0.x + (C0.r - 6) * Math.sin(a)} cy={C0.y - (C0.r - 6) * Math.cos(a)} r={j % 3 ? 1.4 : 2.4} fill="#2A1E2E" />
-        })}
-        {hand(((5 + m / 60) / 12) * 360, C0.r * 0.5, 6 * C0.r / 44)}
-        {hand((m / 60) * 360, C0.r * 0.8, 4 * C0.r / 44)}
-        <circle cx={C0.x} cy={C0.y} r={3} fill="#2A1E2E" />
-      </g>
-      <Label x={C0.x} y={C0.y + C0.r + 40} size={36} o={cO * shown(t, R.arrive + 800, 300)}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
-      {band > 0.01 && <rect x={0} y={GROUND + 6} width={SAFE_W} height={98} fill="#120E1E" opacity={0.72 * band} />}
+      {lift > 0 && <ClockFace {...C0} m={m} o={cO} />}
+      <Label x={CORNER_CLOCK.x} y={CORNER_CLOCK.y + CORNER_CLOCK.r + 40} size={36} o={cO * shown(t, R.arrive + 800, 300)}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
       <Label x={SAFE_W / 2} y={GROUND + 44} size={38} tone="amber" o={hO}>{say('honest')}</Label>
       <Label x={SAFE_W / 2} y={GROUND + 88} size={32} o={pO}>{say('proof')}</Label>
+    </g>
+  )
+}
+
+/** Toward 18:00 the sky darkens; the whole frame leans to the colour script's sunset (panel 14), warm at the horizon. */
+// Two static gradients (no stop changes per frame, for the frame budget): a warm band at the horizon, always on, and
+// a violet wash over the sky whose opacity alone rises toward 18:00.
+function Dusk({ t, uid }: { t: number; uid: string }): ReactElement {
+  const dk = ph(t, R.traffic, R.arrive + 800 - R.traffic, SMALL)
+  return (
+    <g pointerEvents="none">
+      <defs>
+        <linearGradient id={`${uid}-warm`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FF9A5C" stopOpacity={0} />
+          <stop offset="0.5" stopColor="#FF9A5C" stopOpacity={0.13} />
+          <stop offset="1" stopColor="#FF9A5C" stopOpacity={0} />
+        </linearGradient>
+        <linearGradient id={`${uid}-dark`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2B1C4E" stopOpacity={0.45} />
+          <stop offset="1" stopColor="#2B1C4E" stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <rect x={-400} y={180} width={SAFE_W + 800} height={560} fill={`url(#${uid}-warm)`} />
+      <rect x={-400} y={-200} width={SAFE_W + 800} height={560} fill={`url(#${uid}-dark)`} opacity={+(0.25 + 0.75 * dk).toFixed(3)} />
     </g>
   )
 }
