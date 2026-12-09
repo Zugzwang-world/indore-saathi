@@ -1333,3 +1333,15 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - figs.py now writes `HISTORY_NIGHTS_WITH_TONIGHT` (`0c697ff`), the only key that changed;
   - S4 reads that key and gives the number its unit word, "nights".
   - Every other step passes, with no banned word.
+- 04:39 **LOOP's list 15 merged** (`d317d44`).
+  - **The closing page:**
+    - a ball leaves the ring at Forecast and lands as the 2026 lamp lighting;
+    - the columns are centred under their pictures, with 2036 clear of the edge;
+    - the founder's lines are cream at 90%.
+  - **The Ring:** the nine years between 2027 and 2036 are marked by a wider gap with five dots.
+  - **The arrival:**
+    - one beat at a time;
+    - BCC's panes light as the crews arrive;
+    - the chief points the crews out.
+  - **Checks:** timing, words and overlap pass, and the closing page settles at 7.7 of 8 s.
+- 04:39 **List 16 to LOOP, a gate item.** List 15 moved the arrival's years to about 11.4 s and BCC's name to about 7.4 s. Gate M reads the arrival at about 5.5 s (M1 needs the years) and again 2.5 s later (M2 fails if a word is added). Every word must now be settled by about 4 s, with the years quiet right after the hook; after that only motion and light may change. Due 05:10.
