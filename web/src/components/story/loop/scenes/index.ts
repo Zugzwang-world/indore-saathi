@@ -24,7 +24,7 @@ function stub(n: number): SceneModule {
   const ids = s.ids.map((id, i) => W.beats?.[n - 1]?.steps?.[i]?.id || id)
   const steps = stubSteps(s.lens, ids)
   // Beat 6 step 1: the loop grows large at the stage's centre (the lead's Step.ring).
-  if (n === 6) steps[0] = { ...steps[0], ring: { large: true, at: 1500, dur: 1200 } }
+  if (n === 6) steps[0] = { ...steps[0], ring: { large: true, at: 1500, dur: 1200, year: 4800 } }
   return stubBeat(n, s.name, steps)
 }
 

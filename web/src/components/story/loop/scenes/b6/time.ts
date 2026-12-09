@@ -1,0 +1,52 @@
+// Beat 6's clock (B14 S4): every key moment in beat ms, from docs/loop2/lanes/S4.md. The scene is a picture of `t`;
+// these are the only times it knows. Steps: 1 "Tonight joins the memory" 0 to 7,000; 2 "The same question, day 1 and
+// day 90" 7,000 to 16,000; 3 "In place before the first report" 16,000 to 24,000.
+
+export const END = [7000, 16000, 24000] as const
+export const START = [0, 7000, 16000] as const
+
+/** Step 1: the fold, the flight to the ribbon, the wrap round the loop, two laps of light. */
+export const M = {
+  antic: 250, // the ticks lift, the lamps brighten
+  foldA: 450, // the evening squeezes upright into a band of light
+  foldB: 950, // the band pinches into one night
+  born: 1250, // one amber night
+  ribbonIn: 900, // beat 3's ribbon rises into the ground band
+  fly: 1500, // tonight flies to the ribbon's empty end
+  landed: 2000, // and lands (squash to 2,220)
+  ripple: 2000, // a ripple runs back along the ribbon (to 2,600)
+  wrap: 2600, // the loop grows (ENGINE) and the ribbon wraps round it
+  wrapDur: 1100,
+  lap1: 3700, // a front of light lights every night
+  lap2: 4400, // faster: the event nights flare
+  figure: 4800, // the memory lit; 2027
+} as const
+
+/** Step 2 (beat ms). */
+export const Q = {
+  letGo: 7000, // the loop shrinks back (ENGINE, 900 ms); the orbit lets go
+  arches: 7300, // the two arches draw on
+  nights: 7400, // the thirteen and the one fly to the crowns (to 8,500)
+  ask: 8500, // the question rises; the chief steps up and reads
+  lookL: 9300, // the chief turns to Day 1
+  day1: 9700, // one person, one lit phone, one volunteer
+  guesses: 10700,
+  lookR: 10900, // the chief turns to Day 90; Day 1 dims
+  day90: 11300, // the arch warms; nineteen arrive; phones light
+  crews90: 12600, // three volunteers stride in
+  figure: 13400,
+  lean: 11000, // the camera leans in to Day 90 (to 14,000)
+} as const
+
+/** Step 3 (beat ms). */
+export const R = {
+  open: 16000, // the camera pushes through Day 90's arch into BCC at first light (to 17,200)
+  place: 16900, // "The next summit at BCC, 2027"
+  crowd: 17300, // three volunteers
+  garbage: 18300, // the bin crew and the extra bin
+  light: 19100, // the electrician, the lamp, the patrol
+  traffic: 20000, // the officer at Gate 2
+  arrive: 20600, // the crowd, phones away
+  words: 21500, // "What the forecast tells the chief to prepare.", the proof line, the honest line
+  figure: 22000,
+} as const
