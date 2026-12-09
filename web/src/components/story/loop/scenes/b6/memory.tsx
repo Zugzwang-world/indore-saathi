@@ -8,7 +8,7 @@ import { C, GROUND, SAFE_W } from '../../engine/kit'
 import type { View } from '../../engine/kit'
 import { BCC_ANCHORS, BccSet } from '../../sets'
 import { CREW_COLOR, Tick } from './cast'
-import { ARRIVE, CAM, SMALL, arcAt, clamp01, landing, mix, ph, rand, shown, sway } from './ease'
+import { ARRIVE, CAM, SMALL, clamp01, landing, mix, ph, rand, shown, sway } from './ease'
 import { Haze, LAMP, Sky, TIME } from '../../art'
 import { Glow } from '../../kit'
 import { Label, NIGHTS, NIGHTS_N, NightSky, NightWindow, ORBIT, ROWS, TILE, orbitAt, ribbonAt, rowOf, thetaOf } from './props'
@@ -38,7 +38,8 @@ const WIN = { w: 430, h: 430 * (42 / 36) }
  */
 export function Evening({ t, view, uid }: { t: number; view: View; uid: string }): ReactElement | null {
   if (t >= M.born + 40) return null
-  const antic = ph(t, M.antic, M.foldA - M.antic, SMALL)
+  // Beat 5's scene dims as one layer first (nothing in it moves), then folds.
+  const dim = ph(t, M.antic, M.foldA - M.antic, SMALL)
   const close = ph(t, M.foldA, M.foldB - M.foldA, CAM)
   const shrink = ph(t, M.foldB, M.born - M.foldB, (u) => u * u * u)
   const W = mix(view.w * 1.2, WIN.w, close), H = mix(view.h * 1.2, WIN.h, close)
@@ -54,8 +55,9 @@ export function Evening({ t, view, uid }: { t: number; view: View; uid: string }
       <g clipPath={`url(#${uid}-win)`}>
         <BccSet time="night" lamp={1} calm={1} view={view} uid={`${uid}-eve`} />
         {TICKS.map((q, i) => (
-          <Tick key={i} x={q.at.x} y={q.at.y - 6 * antic} color={q.color} o={1 - close} />
+          <Tick key={i} x={q.at.x} y={q.at.y} color={q.color} o={1 - dim} />
         ))}
+        <rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} fill={TIME.firstLight.sky[0][1]} opacity={0.38 * dim * (1 - close)} />
         {/* The night warms to tonight's amber as the window shrinks to one night. */}
         <rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} fill={LAMP.amber} opacity={warm} />
       </g>
@@ -104,21 +106,19 @@ export function MemorySky({ view, k = 1 }: { view: View; uid: string; k?: number
   )
 }
 
-/** Tonight's size in the row: a little larger than the nights beside it (NightWindow draws tonight 1.4 times). */
-const ROW_TONIGHT = (s: number) => (s / 1.4) * 1.15
 
 /** Where one night is at t (step 1): its row rising, the row lifting and curving round to the orbit, nearest first. */
 function placeOf(i: number, t: number): { x: number; y: number; s: number; o: number } {
   const r = ribbonAt(i)
   const row = rowOf(i)
-  const rs = i >= NIGHTS_N ? ROW_TONIGHT(r.s) : r.s
+  const rs = r.s
   // The half year comes up row by row, oldest first, a small rise each (a sweep, not a pop).
   const rise = ph(t, M.ribbonIn + row * 70, 360, ARRIVE)
   if (t < M.wrap) return { x: r.x, y: r.y + 22 * (1 - rise), s: rs, o: i >= NIGHTS_N ? 1 : rise }
   // The wrap: the bottom row (tonight's) first, the top row last. A row lifts as one, then curves round to its arc.
   const p = ph(t, M.wrap + (ROWS - 1 - row) * M.rowGap, M.rowDur)
-  const m = CAM(clamp01((p - 0.18) / 0.82))
-  const lift = 26 * Math.sin(Math.PI * p)
+  const m = CAM(clamp01((p - 0.12) / 0.88))
+  const lift = 16 * Math.sin(Math.PI * p)
   const q = orbitAt(i)
   const dx = q.x - ORBIT.cx, dy = q.y - ORBIT.cy, d = Math.hypot(dx, dy) || 1
   const out = Math.sin(Math.PI * m) * 40
@@ -175,38 +175,41 @@ function Tonight({ t, life, sky }: { t: number; life: number; sky: string }): Re
   if (t < M.born) return null
   const born = ph(t, M.born, 300, ARRIVE)
   const end = ribbonAt(NIGHTS_N)
-  const endS = ROW_TONIGHT(end.s)
-  let x = FOLD.x, y = FOLD.y, s = mix(2.6, 1.9, born), r = 0
+  let x = FOLD.x, y = FOLD.y, s = mix(2.6, 2.1, born)
   if (t >= M.fly && t < M.wrap) {
-    const p = ph(t, M.fly, M.landed - M.fly, (u) => u * u * (1.6 - 0.6 * u)) // slow up, fast down
-    const a = arcAt([FOLD.x, FOLD.y], [end.x, end.y], p, 0.28)
-    x = a.x; y = a.y; r = Math.max(-8, Math.min(8, a.angle * 0.3)) * (1 - p) * (p > 0 ? 1 : 0)
-    s = mix(1.9, endS, p)
+    // One arc: a small dip first, then up and a little past the gap, then back into it.
+    const p = ph(t, M.fly, M.landed - M.fly, CAM)
+    const P = [[FOLD.x, FOLD.y], [FOLD.x - 70, FOLD.y + 70], [end.x - 40, end.y - 120], [end.x, end.y - 14]] as const
+    const u = 1 - p
+    x = u * u * u * P[0][0] + 3 * u * u * p * P[1][0] + 3 * u * p * p * P[2][0] + p * p * p * P[3][0]
+    y = u * u * u * P[0][1] + 3 * u * u * p * P[1][1] + 3 * u * p * p * P[2][1] + p * p * p * P[3][1]
+    s = mix(2.1, end.s, p)
+    // The overshoot settles back into the gap.
+    const q = ph(t, M.landed, 300, CAM)
+    y += 14 * q
   } else if (t >= M.wrap) {
     const q = placeOf(NIGHTS_N, t)
     x = q.x; y = q.y; s = q.s
   }
-  const [sx, sy] = landing(t, M.landed)
+  // One pulse once it has settled in the gap; a breath once the memory is lit.
+  const pulse = 1 + 0.12 * Math.sin(Math.PI * ph(t, M.landed + 300, 360))
   const [bx, by] = landing(t, M.born)
   const breathe = life > 0 && t >= M.figure ? 1 + 0.05 * sway(99, life, 0.4) : 1
-  // Its name, beat 3's word for it, wherever it rests: under it when born (the rows are above), beside it in its row
-  // through the beat of stillness, over it at the front of the orbit; never while it moves.
+  // Its name, beat 3's word for it, where it rests: under it when born, under it in the gap through the beat of
+  // stillness, over it at the front of the orbit; never while it moves.
   const half = (TILE.h * 1.4 * s) / 2
-  const halfW = (TILE.w * 1.4 * s) / 2
   const o = Math.max(
     shown(t, M.born + 120, 260, M.fly, 160),
-    shown(t, M.landed + 220, 300, M.wrap, 160),
+    shown(t, M.landed + 400, 300, M.wrap, 160),
     shown(t, M.figure, 400),
   )
-  const inRow = t >= M.landed && t < M.wrap + 200
+  const under = t < M.wrap
   return (
     <g>
-      <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(2)}) scale(${(sx * bx).toFixed(3)} ${(sy * by).toFixed(3)})`}>
-        <NightWindow x={0} y={0} s={s * breathe} tonight sky={sky} flare={t < M.born + 300 ? 0.8 * (1 - ph(t, M.born, 300)) : 0.2} />
+      <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(bx * pulse).toFixed(3)} ${(by * pulse).toFixed(3)})`}>
+        <NightWindow x={0} y={0} s={s * breathe} tonight sky={sky} flare={t < M.born + 300 ? 0.8 * (1 - ph(t, M.born, 300)) : 0.35 + 0.5 * (pulse - 1) / 0.12} />
       </g>
-      {o > 0.01 && (inRow
-        ? <Label x={x + halfW + 16} y={y + 11} size={32} tone="amber" anchor="start" o={o}>{TONIGHT}</Label>
-        : <Label x={x} y={t < M.fly ? y + half + 40 : y - half - 18} size={32} tone="amber" o={o}>{TONIGHT}</Label>)}
+      {o > 0.01 && <Label x={x} y={under ? y + half + 40 : y - half - 18} size={32} tone="amber" o={o}>{TONIGHT}</Label>}
     </g>
   )
 }
