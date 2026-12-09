@@ -9,11 +9,11 @@ import { C, GROUND, SAFE_W } from '../../engine/kit'
 import type { View } from '../../engine/kit'
 import type { Summit } from '../../data'
 import { BCC_ANCHORS, BccSet } from '../../sets'
-import { Chief, Crew, Person } from './cast'
+import { Chief, Crew, LightOf, Person, type Light } from './cast'
 import { anticipate } from '../../kit'
 import { ARCH as ART_ARCH, BRASS, mixLab } from '../../art'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, rush, shown, sway } from './ease'
-import { Label, NIGHTS, NightWindow, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
+import { Label, NIGHTS, NightWindow, TILE, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
 import { Q } from './time'
 
 /** The two arches, in safe units. Their insides show BCC at INSIDE.k of full size, FOCUS (Gate 2) at the arch's centre. */
@@ -59,6 +59,7 @@ export function Day90People({ t, life, fig, summit, o = 1 }: { t: number; life: 
   const n90 = Math.max(1, int(fig('PLAN_DAY90_CROWD')))
   const c90 = crewsOf(fig, 'PLAN_DAY90_CROWD_CREWS', summit.plan.crews.event_ops)
   return (
+    <LightOf.Provider value={NIGHT_LIGHT}>
     <g opacity={o}>
       {Array.from({ length: n90 }, (_, j) => j).sort((a, b) => crowdSpot(a, n90).y - crowdSpot(b, n90).y).map((j) => {
         const spot = crowdSpot(j, n90)
@@ -78,8 +79,12 @@ export function Day90People({ t, life, fig, summit, o = 1 }: { t: number; life: 
           pose={{ breath: breathOf(j + 30, life), wave: j === c90 - 1 ? ph(t, start + 600, 300, SMALL) : 0 }} o={shown(t, start, 160)} />
       })}
     </g>
+    </LightOf.Provider>
   )
 }
+
+/** BCC at night inside the arches: the hall's glass is the key on the right; the forecourt is lit, so faces read (k 0.6). */
+export const NIGHT_LIGHT: Light = { time: 'night', side: 1, k: 0.6, night: 0.1, rim: 0.8 }
 
 /** Step 2 whole. In step 3 (`away` 0..1) Day 1, the chief and the words slide off, and Day 90's arch is step 3's to open. */
 export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3 = false }: QArgs & { away?: number; step3?: boolean }): ReactElement {
@@ -151,7 +156,7 @@ function Arch({ side, t, uid, view, dim, warm = 0, children }: { side: 0 | 1; t:
         {warm > 0 && <rect x={ARCH_X[side] - ARCH.w / 2} y={ARCH.crown - 80} width={ARCH.w} height={ARCH.h + 80} fill={`url(#${uid}-warm)`} opacity={warm} />}
         {/* Day 1 is cool and dim: the set behind a blue veil, its one person and one crew in front of it, readable. */}
         {dim > 0 && <rect x={ARCH_X[side] - ARCH.w / 2} y={ARCH.crown - 80} width={ARCH.w} height={ARCH.h + 80} fill="#18244e" opacity={dim} />}
-        <g transform={insideOf(side)}>{children}</g>
+        <g transform={insideOf(side)}><LightOf.Provider value={NIGHT_LIGHT}>{children}</LightOf.Provider></g>
       </g>
       <ArchFrame side={side} draw={draw} />
     </g>
@@ -184,9 +189,9 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
 }
 
 
-/** A crown's tile size: the nights as separate tiles, the large events larger (NightWindow is 14 wide at s 1). */
+/** A crown's tile size: the nights as separate tiles, the large events larger (NightWindow is TILE.w wide at s 1). */
 const CROWN_S = 1.6
-const tileW = (size: number) => 14 * CROWN_S * (size === 3 ? 1.6 : size === 2 ? 1.25 : 1)
+const tileW = (size: number) => TILE.w * CROWN_S * (size === 3 ? 1.6 : size === 2 ? 1.25 : 1)
 const CROWN_GAP = 12
 
 /** Where night j of a crown's row lands: a row of separate tiles centred over its arch, each its own width apart. */
@@ -197,7 +202,7 @@ export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: numb
   let x = ARCH_X[side] - total / 2
   for (let k = 0; k < j; k++) x += tileW(sizes[k]) + CROWN_GAP
   // Feet on one line: a larger tile stands taller, not lower.
-  const h = (tileW(sizes[j] ?? 1) / 14) * 10
+  const h = (tileW(sizes[j] ?? 1) / TILE.w) * TILE.h * 0.5
   return { x: x + tileW(sizes[j] ?? 1) / 2, y: ARCH.crown - 120 - h }
 }
 

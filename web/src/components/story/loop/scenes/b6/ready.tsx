@@ -14,7 +14,7 @@ import type { Summit } from '../../data'
 import { Glow, Lights, warmUp } from '../../kit'
 import { Haze, LAMP, RimFilter, TIME } from '../../art'
 import { BCC_ANCHORS, BCC_CROWD, BccSet } from '../../sets'
-import { Bin, Cart, Cone, Crew, Person } from './cast'
+import { Bin, Cart, Cone, Crew, LightOf, Person, type Light } from './cast'
 import { ARRIVE, CAM, LEAVE, SMALL, landing, mix, ph, rush, shown, sway } from './ease'
 import { Label, WORLD, archPath, sAt } from './props'
 import { ARCH, ARCH_X, Day90People, FOCUS, INSIDE } from './question'
@@ -62,6 +62,10 @@ const SUN = { x: 1180, y: 548, light: 300 }
 /** Where the sky grade ends (of its run from the top of the resting shot to the ground): it fades out below the horizon, no edge. */
 const SKY_TOP = 330
 const FADE = (HORIZON - SKY_TOP) / (GROUND - SKY_TOP)
+/** The people at the first gold: the low sun behind the hall rims them (one RimFilter for the frame), colours a little lit. */
+const GOLD_LIGHT: Light = { time: 'gold', angle: SUN.light, k: 0.5, rim: 0.85 }
+/** In the relit lamp's pool: lit from above in the lamp's amber, raised to 0.75 (CAST-P: people read dark otherwise). */
+const POOL_LIGHT: Light = { time: 'gold', angle: 270, k: 0.75, rim: 0.9, color: LAMP.amber }
 
 /** The relit lamp: the light leaving its head (BCC units). */
 const BULB = { x: A.deadLampHead.x, y: A.deadLampHead.y + 16 }
@@ -101,14 +105,14 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
           {/* The gate's own soft light, behind the volunteers: the focal point, a step below the lamp. */}
           <Glow x={A.gate2.x + 20} y={GROUND - 40} r={260} color={GOLD.rim} k={0.32 * shown(t, R.crowd, 600)} />
           <LampLight lamp={lamp} uid={uid} />
-          <g filter={`url(#${uid}-rim)`}>
+          <LightOf.Provider value={{ ...GOLD_LIGHT, filter: `${uid}-rim` }}>
             <Arrivals t={t} life={life} />
             {order.includes('crowd') && <Volunteers t={t} n={crews.event_ops ?? 1} breath={breath} />}
             {order.includes('garbage') && <Garbage t={t} n={crews.sanitation ?? 1} breath={breath} />}
             {order.includes('light') && <Light t={t} nE={crews.streetlights ?? 1} nP={crews.women_safety ?? 1} breath={breath} />}
             <Woman t={t} />
             {order.includes('traffic') && <Traffic t={t} n={crews.traffic ?? 1} breath={breath} />}
-          </g>
+          </LightOf.Provider>
           <Lights blur={16} strength={0.85 * Math.min(1, lamp)} mode="add">
             {/* An empty square widens the blur's box, so the bloom is never cut square. */}
             <rect x={BULB.x - 160} y={BULB.y - 160} width={320} height={320} fill="none" />
@@ -219,7 +223,7 @@ function Light({ t, nE, nP, breath }: { t: number; nE: number; nP: number; breat
   const reach = ph(t, R.light + 420, 300, SMALL) * (1 - ph(t, R.light + 1400, 400, SMALL))
   const walkP = ph(t, R.light + 320, 560, ARRIVE)
   return (
-    <g>
+    <LightOf.Provider value={POOL_LIGHT}>
       {Array.from({ length: nE }, (_, j) => (
         <Crew key={`e${j}`} kind="electrician" x={mix(lx - 260, lx + 46 - j * 60, walkE)} y={ly + 8} s={WS * sAt(ly + 8)} ladder={walkE}
           walk={walkE > 0 && walkE < 1 ? (t - R.light) / 120 : undefined} o={shown(t, R.light, 140)} pose={{ reach, breath: breath(60 + j) }} />
@@ -228,7 +232,7 @@ function Light({ t, nE, nP, breath }: { t: number; nE: number; nP: number; breat
         <Crew key={`p${j}`} kind="patrol" x={mix(A.woman.x + 380, A.woman.x + 150 + j * 60, walkP)} y={A.woman.y + 10} s={WS * sAt(A.woman.y + 10)} flip
           walk={walkP > 0 && walkP < 1 ? (t - R.light - 320) / 120 : undefined} o={shown(t, R.light + 320, 140)} pose={{ breath: breath(70 + j) }} />
       ))}
-    </g>
+    </LightOf.Provider>
   )
 }
 
@@ -280,7 +284,7 @@ function Woman({ t }: { t: number }): ReactElement | null {
   const q = ph(t, start, 1800, ARRIVE)
   if (q <= 0) return null
   const x = mix(A.womanFrom.x + 60, A.woman.x + 40, q)
-  return <Person who="road" x={x} y={A.woman.y + 6} s={WS * sAt(A.woman.y + 6)} o={shown(t, start, 240)}
+  return <Person who="road" x={x} y={A.woman.y + 6} s={WS * sAt(A.woman.y + 6)} o={shown(t, start, 240)} light={POOL_LIGHT}
     walk={q < 1 ? (t - start) / 130 : undefined} pose={{ ease: q }} />
 }
 

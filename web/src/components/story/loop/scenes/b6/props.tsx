@@ -2,12 +2,13 @@
 // loop), the night window, the scalloped arch, the label. Every count comes from the files: the nights from
 // figs.history (from, to, days), BCC's event nights from summit.history.events, the models' windows from summit.plan.train.
 import type { ReactElement } from 'react'
-import { Label as ArtLabel } from '../../art'
-import { C, GROUND, SAFE_H, SAFE_W } from '../../engine/kit'
+import { LAMP, Label as ArtLabel } from '../../art'
+import { GROUND, SAFE_H, SAFE_W } from '../../engine/kit'
 import { RING_STAGE } from '../../engine/types'
 import { figs } from '../../figs'
 import { summit } from '../../data'
-import { SHOT } from '../../cast'
+import { NightTile, SHOT, type NightKind } from '../../cast'
+import { Glow, hash } from '../../kit'
 
 /** The world's scale at BCC in this beat: SETS's wide shot, a person 90 units tall on the ground line (CAST's SHOT.wide). */
 export const WORLD = { s: SHOT.wide }
@@ -75,40 +76,31 @@ export function orbitAt(i: number): { x: number; y: number; s: number; d: number
 
 // ------------------------------------------------------------------ the night window
 
-export const NIGHT_COLOR = {
-  dark: '#2a2142',
-  frame: '#4a3d68',
-  lit: '#F5E6C8',
-  event: C.kind.event,
-  tonight: C.accent,
-}
+/** A tile's size at s 1 (CAST-T's NightTile, 36 x 42, at the beat's scale): 15 wide, 17.6 tall. */
+export const TILE = { k: 0.42, w: 36 * 0.42, h: 42 * 0.42 }
 
 /**
- * One night: a small arched window, 14 x 20 at s 1, centred. lit 0..1 lights it cream; ev 0..1 turns an event night to
- * the event colour (size sets how big it stands: small 1, medium 1.25, large 1.6); flare 0..1 a passing burst of light.
+ * One night: CAST-T's NightTile (panel 06's window, the piece S2's wall uses), 15 x 17.6 at s 1, centred. lit 0..1 lights
+ * it; i varies a past night's brightness (panel 06: 0.55 to 0.95); ev 0..1 brings an event night forward (brighter, and
+ * as large as its size: small 1, medium 1.25, large 1.6) with a soft glow; flare 0..1 a passing burst of light.
  */
-export function NightWindow({ x, y, s = 1, lit = 0, ev = 0, size = 0, tonight, flare = 0, o = 1, halo = 1 }: {
-  x: number; y: number; s?: number; lit?: number; ev?: number; size?: number; tonight?: boolean; flare?: number; o?: number; halo?: number
+export function NightWindow({ x, y, s = 1, i = 0, lit = 0, ev = 0, size = 0, tonight, flare = 0, o = 1, halo = 1 }: {
+  x: number; y: number; s?: number; i?: number; lit?: number; ev?: number; size?: number; tonight?: boolean; flare?: number; o?: number; halo?: number
 }): ReactElement | null {
   if (o <= 0.001) return null
   const big = tonight ? 1.4 : size === 3 ? 1.6 : size === 2 ? 1.25 : 1
   const k = s * (1 + (big - 1) * (tonight ? 1 : ev))
-  const color = tonight ? NIGHT_COLOR.tonight : ev > 0.02 ? mixHex(NIGHT_COLOR.lit, NIGHT_COLOR.event, ev) : NIGHT_COLOR.lit
   const on = tonight ? 1 : Math.max(lit, ev)
-  const w = 7 * k, h = 10 * k
+  const kind: NightKind = tonight ? 'tonight' : size === 3 ? 'large' : size > 0 ? 'event' : 'plain'
+  const base = 0.55 + 0.35 * hash(i, 6)
+  const glow = base + (1 - base) * ev
   return (
     <g opacity={o}>
-      {(on > 0.05 || flare > 0) && halo > 0 && <circle cx={x} cy={y} r={(13 * halo + 10 * flare) * k} fill={color} opacity={0.16 * on + 0.3 * flare} />}
-      <path d={`M${x - w} ${y + h} L${x - w} ${y - h + w} A${w} ${w} 0 0 1 ${x + w} ${y - h + w} L${x + w} ${y + h} Z`}
-        fill={on > 0.02 ? color : NIGHT_COLOR.dark} fillOpacity={on > 0.02 ? 0.35 + 0.65 * on : 1} />
+      {!tonight && ev > 0.05 && halo > 0 && <Glow x={x} y={y} r={22 * k * halo} color={LAMP.glass} k={0.4 * ev} />}
+      {flare > 0.02 && <Glow x={x} y={y} r={30 * k} color={tonight ? LAMP.amber : LAMP.glass} k={0.6 * flare} />}
+      <NightTile x={x} y={y} s={k * TILE.k} kind={kind} lit={on} glow={tonight ? undefined : glow} />
     </g>
   )
-}
-
-function mixHex(a: string, b: string, p: number): string {
-  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16))
-  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16))
-  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * Math.max(0, Math.min(1, p)))).join(',')})`
 }
 
 // ------------------------------------------------------------------ the arch and the label

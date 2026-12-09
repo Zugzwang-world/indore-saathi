@@ -87,8 +87,8 @@ function placeOf(i: number, t: number): { x: number; y: number; s: number; o: nu
 /** The memory: tonight's night, the ribbon, the orbit, the two laps of light. */
 export function Memory({ t, life }: { t: number; life: number }): ReactElement {
   // Lap one: a front of light, once round, clockwise from tonight (a machine: linear). Lap two, faster.
-  const lap1 = ph(t, M.lap1, M.lap2 - M.lap1) * TAU
-  const lap2 = ph(t, M.lap2, M.figure - M.lap2 - 60) * TAU
+  const lap1 = ph(t, M.lap1, M.lap2 - M.lap1) * (TAU + 0.35) // past the end by its own width, so the newest nights light fully
+  const lap2 = ph(t, M.lap2, M.figure - M.lap2 - 60) * (TAU + 0.12)
   const ripple = t >= M.ripple && t < M.ripple + 800 ? (t - M.ripple) / 600 : -1
   const nights = NIGHTS.map((n) => {
     if (n.tonight) return null
@@ -101,7 +101,7 @@ export function Memory({ t, life }: { t: number; life: number }): ReactElement {
     const rip = ripple >= 0 ? Math.max(0, 1 - Math.abs(ripple - (NIGHTS_N - n.i) / NIGHTS_N) * 8) : 0
     const tw = life > 0 && t >= M.figure ? 0.08 * sway(n.i, life, 0.6) : 0
     return (
-      <NightWindow key={n.i} x={at.x} y={at.y} s={at.s} lit={Math.min(1, lit + 0.5 * rip) + tw} ev={ev} size={n.size} flare={flare} o={at.o} />
+      <NightWindow key={n.i} i={n.i} x={at.x} y={at.y} s={at.s} lit={Math.min(1, lit + 0.5 * rip) + tw} ev={ev} size={n.size} flare={flare} o={at.o} />
     )
   })
   return (

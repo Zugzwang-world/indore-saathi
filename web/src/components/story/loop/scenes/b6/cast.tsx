@@ -1,8 +1,8 @@
 // Beat 6's view of the cast (B14 S4). Every person and thing the beat draws goes through this one file, so CAST's pieces
 // (loop/cast: people, things, system) are mapped onto the beat's few needs here and nowhere else. A person is PERSON_H
 // (220) units tall at s 1, feet at the origin, facing right (flip: left). Joint names: docs/loop2/lanes/CAST-T.md.
-import type { ReactElement } from 'react'
-import { Bin as CastBin, Chief as CastChief, Citizen, Cone as CastCone, CrewCart, Electrician, Patrol, POSE, SanitationCrew, StreetLamp, TrafficPolice, Volunteer, walk as stride, type CitizenWho, type Pose as CastPose } from '../../cast'
+import { createContext, useContext, type ReactElement } from 'react'
+import { Bin as CastBin, Chief as CastChief, Citizen, Cone as CastCone, CrewCart, Electrician, Patrol, POSE, SanitationCrew, StreetLamp, TrafficPolice, Volunteer, walk as stride, type CitizenWho, type PersonProps, type Pose as CastPose } from '../../cast'
 import { C, tf } from '../../engine/kit'
 
 export { PERSON_H, SHOT } from '../../cast'
@@ -57,16 +57,23 @@ export function castPose(p: Pose = {}, walk?: number): CastPose {
   return q
 }
 
-interface Placed { x: number; y: number; s?: number; flip?: boolean; o?: number }
+/** The light the people stand in (CAST-P's Light). A scene sets it once round a group; a person may override it. */
+export type Light = NonNullable<PersonProps['light']>
+export const LightOf = createContext<Light | undefined>(undefined)
+
+interface Placed { x: number; y: number; s?: number; flip?: boolean; o?: number; light?: Light }
 
 /** A citizen: one of the story's three ('road' is the woman from beat 1) or one of six for the crowd. */
-export function Person({ who, pose, walk, ...at }: Placed & { who: CitizenWho; pose?: Pose; walk?: number }): ReactElement {
-  return <Citizen who={who} {...at} pose={castPose(pose, walk)} />
+export function Person({ who, pose, walk, light, ...at }: Placed & { who: CitizenWho; pose?: Pose; walk?: number }): ReactElement {
+  const lit = useContext(LightOf)
+  return <Citizen who={who} {...at} light={light ?? lit} pose={castPose(pose, walk)} />
 }
 
 /** A crew member of an agent, in its colour. */
-export function Crew({ kind, pose, walk, ladder = 0, torch = 0, ...at }: Placed & { kind: CrewKind; pose?: Pose; walk?: number; ladder?: number; torch?: number }): ReactElement {
+export function Crew({ kind, pose, walk, ladder = 0, torch = 0, light, ...placed }: Placed & { kind: CrewKind; pose?: Pose; walk?: number; ladder?: number; torch?: number }): ReactElement {
+  const lit = useContext(LightOf)
   const p = castPose(pose, walk)
+  const at = { ...placed, light: light ?? lit }
   if (kind === 'sanitation') return <SanitationCrew {...at} pose={p} />
   if (kind === 'electrician') return <Electrician {...at} pose={p} ladder={ladder} />
   if (kind === 'patrol') return <Patrol {...at} pose={p} torch={torch} />
