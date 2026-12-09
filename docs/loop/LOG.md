@@ -1,0 +1,26 @@
+# B13: the loop, the lead's log
+
+Brief: [docs/briefs/B13-the-loop.md](../briefs/B13-the-loop.md). Branch `loop` (worktree `.claude/worktrees/loop`), cut from main at `6cc209d`.
+
+**Start: 9 Dec 2026, 18:16 IST.** Hard stop **22:16 IST** (T+240).
+
+| By | IST | What must be true |
+| --- | --- | --- |
+| T+12 | 18:28 | Branch, preview, brief committed, engine copied and compiling, every lane dispatched |
+| T+30 | 18:46 | Contracts merged into `loop` |
+| T+45 | 19:01 | Style chosen |
+| T+80 | 19:36 | Cast sheet whole; every beat's storyboard; the stage in chapter 6; one list to each lane |
+| T+130 | 20:26 | Every beat's floor merged and playing; the future page's floor; filmstrips; stranger test, first pass |
+| T+170 | 21:06 | Lanes' last hand-back |
+| T+185 | 21:21 | Freeze; tag `loop1-rc` |
+| T+210 | 21:46 | Gate L walked; stranger test, second pass; timed run; reviewer's read |
+| T+220 | 21:56 | Production serves the frozen build; tag `loop1` (or revert to `stage1`) |
+| T+235 | 22:11 | The pack on the Desktop; NOW.md and DECISIONS pushed |
+| T+240 | 22:16 | Hard stop: one short message to the founder |
+
+## Events
+
+- 18:16 Start. `caffeinate -dimsu` for the run. Worktree `loop` from main; the brief committed (`4408386`) and pushed.
+- 18:18 No checkout of `make-it-count` on this Mac: cloned read only into `~/code/make-it-count` (HEAD `011b2de`). The kit's Stage module (`~/code/hrishikesh-kit/stage/`) is a different engine (a vanilla deck player with GL), not a newer copy of the React scenes: the Fanproof engine is taken.
+- 18:19 Engine copied into `web/src/components/story/loop/engine/` (kit, motion, clock, common, types): the look's colours, safe area 1200x900, ground 720, `arc()`, the clock with a rate and a held last frame. `keys`, `zoom` and `cam` moved into kit.ts (the brief keeps them there); common.tsx re-exports them. Compiles (TypeScript 7.0.2). `58210b1`.
+- 18:23 Contract stubs laid down by the lead so every lane compiles from T+0 and merges never conflict: data.ts, figs.ts (`fig`, `say(beat, key)` with `{{KEY}}` filled by `fig`), loop.json (appendix A verbatim, figures as `{{KEY}}`), an empty loop.figs.json, the cast's named stubs, the six beats as `stubBeat`, the registry `scenes/index.ts` (lead's), Future.tsx, cast/trial.tsx and cast/sheet.tsx. `4822234`.
