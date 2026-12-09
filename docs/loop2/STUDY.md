@@ -1,0 +1,36 @@
+# B14 study: twenty moves this run uses
+
+Folded by the lead on 9 Dec 2026 (23:30 IST) from three read-only studies, each opened and looked at, not remembered: Fanproof (`out/loop-2/study/fanproof.md`, its code and 11 scenes filmed live), motion as a craft (`out/loop-2/study/motion.md`), and a model in pictures (`out/loop-2/study/model.md`). Sources, line numbers and dates are in those pages. Every lane reads this page; the critics judge against it.
+
+## The world and the people
+
+1. **People are big, and they act on the beat.** Fanproof's people are about 400 px tall at 1080 (round 1's: about 110). Faces have eyes, brows and a mouth, and the mood changes at the start or end of a move, never mid-move. *Beat 1 step 1 (the woman: close shot, about 420 units), beat 5 step 2 (her face at ease), beat 6 step 3 (calm faces, phones in pockets).*
+2. **One cast, one silhouette and colour per role, the same in every beat.** Crews wear their agent's colour. *Beats 1, 5, 6; bar line 6.*
+3. **Light is the grammar.** Fanproof's only light is a lamp's tick or cross; here it is everything: the dead lamp is the problem, its relighting the fix, a report is a light that keeps its colour, the forecast is light falling on the city. Amber is only ever a citizen's light. *Beat 1, beat 5 steps 1 and 2.*
+4. **Before and after on one set, at one scale.** The same BCC, the same camera: lit in beat 5, ready at dawn in beat 6. Day 1 and Day 90 side by side at one scale. *Beat 5 step 2, beat 6 steps 2 and 3.*
+5. **Staging by light.** Before the lead moves, everything else dims to 55 to 65% brightness and 70% saturation in 300 ms; it comes back 400 ms after the lead settles. The highlight before a piece lifts is red and holds 600 ms. *Beat 2 step 1 above all.*
+
+## Motion
+
+6. **Five eases, each with a job; drop round 1's one curve.** Arriving `cubic-bezier(0.05, 0.7, 0.1, 1)`; leaving `cubic-bezier(0.3, 0, 0.8, 0.15)` at 0.65 of the arrival's length; the camera on Material's emphasized path; small things `cubic-bezier(0.2, 0, 0, 1)`; linear only for machines (the ribbon of nights, the loop's light). *Every step; check it on the ghost capture: dots bunch at both ends of a move.*
+7. **Anticipation: a small move the wrong way, about a fifth of the action.** Pull back 6 to 10% of the travel over 18 to 25% of the move. The man leans back 6° in 180 ms, then lifts his phone in 420 ms. The woman's stride slows from 1,000 to 1,400 ms, her head turns back 35° in 450 ms and holds 300 ms, her shoulders rise 4 units, then the phone. Each card dips 6 units in 120 ms before it rises. *Beat 1 step 1.*
+8. **Arcs.** Every card, word, token and light travels on a curve whose top is 18 to 30% of the distance above the straight line, tilting into the turn (at most 8°); up slowly, down fast (2 to 1). *Beat 1 step 2, beat 2 step 1, beat 5 step 2.*
+9. **Follow-through.** Late joints: head 60 ms, hands 80, hair 120, dupatta 140 to 200, bag 160. Soft things overshoot 8 to 12% and settle in two swings. On holds, people breathe on a 3 to 4 s cycle, 1.5 units, from `life`. *Beat 1 step 1, beat 5 step 2, every hold.*
+10. **Squash, keeping volume; springs by length and bounce.** A token lands at 0.84 by 1.19 for 60 ms, rebounds to 1.05 by 0.95 for 80 ms, rests by 220 ms; in flight it stretches to 1.12. Springs: bounce 0 for camera, text and digits; 0.15 for cards and the seventeen; 0.3 for props, people and crews; 0.4 for cloth and the lamp; never above 0.45. Nothing with words or digits squashes. *Beat 2 step 1, beat 4 step 1, beat 6 step 1.*
+11. **Rhythm from one ladder.** Lengths 120, 200, 320, 500, 800, 1,300 ms; two moves in a row never use neighbouring rungs; a hold of at least 600 ms after each key moment. A group arrives as a group: starts at 0, 0.32, 0.42, 0.50, 0.57 and 1.0 of the total, each moved up to 12% by a seed. *Beat 2 step 2, beat 3 step 1, beat 4 step 3.*
+12. **A layered camera with one idea per step.** Speeds against the camera: foreground 1.35, action 1.0, BCC's hall 0.6, skyline 0.25, sky 0.05; the camera trails its subject by 120 to 200 ms. Push (beat 1 step 1), rise (beat 1 step 2), locked (beat 2 step 1), track (beat 3 step 2), pull back (beat 4 step 2), push into BCC (beat 5 step 2), pull out into the loop (beat 6 step 1).
+13. **One carried object through every cut.** The three report lights. A step's last frame and the next step's first hold each light at the same place, size and colour; between beats the light stays solid while the world cross-fades behind it in 300 ms. Shape changes are 500 to 700 ms morphs on an arc: card to spark, token to row cell, row to falling strip, leaf to pool, the evening folding into one night. The thumbnail answers each arrival 120 ms later. *Every hand-off.*
+14. **The colour script: the night passes as the chapter does.** Dusk at BCC; the machine at under 15% brightness, lit only by what is in it; late night over the city; first light in beat 6 step 3; sunrise on the closing page. Gold dawn is held back until beat 6 step 3. Blend skies in Lab or HCL, not RGB. A lamp warms to 110% and settles at 100% over 600 ms. *`?board`.*
+
+## The model, in pictures
+
+15. **One picture, zoomed, never swapped.** The machine is one landscape: close on Sanitation's first tree, pull back to a grove, then to the seventeen, which turn to face the map in beat 5. *Beats 4 and 5.*
+16. **A signal is a bead that holds a value; the same object moves in stages.** The 18 tokens are beads whose brightness is their value; the moved ones flare amber with before and after. A report's beads line up by bucket, close into one row strip, slide to the foot of the sheet, and leave it as beads in beat 4. *Beat 2 to beat 4 step 1.*
+17. **A row is one unit you can picture.** Each strip is one place on one night: a place glyph, the 18 beads, and that night's reports as lit windows; 20,155 counts up only as strips land. *Beat 3 step 2.*
+18. **A split is a gate; branches are as wide as their share; leaves hold what fell in.** At the root, the beads line up and a gate drops at the true threshold; almost all fall one way. Each branch's stream is as thick as its true `share`; each leaf is a bowl of light sized by its share, glowing by its answer, no digits. *Beat 4 step 1.*
+19. **Each new tree is a smaller step that never closes the gap.** "Still wrong" is a dark pool at the grove's foot, its area in proportion to the true series; each new tree drinks its true drop, big at first, tiny later; it settles at the file's last value and never runs dry. The seventeen are groves, each its true number of trees, drawn as a texture. *Beat 4 steps 2 and 3.*
+20. **A chance is ten evenings, with the digit beside them.** Counts beat probabilities for lay readers; simple glyphs are enough. Each pool carries ten small evenings (a sky and a lamp) in a 2 by 5 block that fills from the left; BCC's evenings play through once (nine with phones lit, one dark), then the legend lands. The parking road's strip changes in place from 1 lit to 3, the two new ones amber. *Beat 5 step 1.*
+
+## What not to take from Fanproof
+
+Its flat single daylight, its capped easing and linear walks, its infographics that slide back into UI (lane pills, a counter in a box, bars), and its "mind" scene's fresh world wheeled in for the test: a picture of the test split, which this brief bans.
