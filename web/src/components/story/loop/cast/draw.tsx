@@ -27,7 +27,7 @@ export function CitizenG({ p, look, phone = 1, glow = 0, uid }: { p: Paint; look
   const ex = lerp(20, 36, phone), ey = lerp(-146, -160, phone)
   const hx = lerp(26, 40, phone), hy = lerp(-112, -204, phone)
   const arm = `M14 -180 L${ex.toFixed(1)} ${ey.toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)}`
-  const phoneAt = tf(hx, hy - 2, 1, lerp(60, -8, phone))
+  const phoneAt = tf(hx, hy - 2, 1, lerp(172, -8, phone))
   return (
     <g>
       {p.glows && glow > 0 && <Glow x={hx + 2} y={hy - 16} r={70} o={glow} />}
