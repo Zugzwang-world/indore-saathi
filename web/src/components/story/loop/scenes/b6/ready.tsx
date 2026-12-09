@@ -66,7 +66,7 @@ const SUN = { light: 196 }
 const GOLD_LIGHT: Light = { time: 'gold', angle: SUN.light, k: 0.5, rim: 0.85 }
 /** The crews lit full in the gold (the frame's subject); the crowd behind them a step down. */
 const CREW_LIGHT: Light = { time: 'gold', angle: SUN.light, k: 0.74, rim: 0 } // no rim at the wide shot (KIT's frame budget)
-const CROWD_LIGHT: Light = { time: 'gold', side: -1, k: 0.42, rim: 0 } // no rim on the crowd (KIT's frame budget: thirty rim filters)
+const CROWD_LIGHT: Light = { time: 'gold', side: -1, k: 0.5, rim: 0, color: '#9FB0CC' } // list 11: the crowd a cooler neutral, behind the warm crews; // no rim on the crowd (KIT's frame budget: thirty rim filters)
 /** In the relit lamp's pool: lit from above in the lamp's amber, raised to 0.75 (CAST-P: people read dark otherwise). */
 const POOL_LIGHT: Light = { time: 'gold', angle: 270, k: 0.75, rim: 0.9, color: LAMP.amber }
 
@@ -423,39 +423,36 @@ function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp
 
 /** The figures' sizes (line 1, line 2): the crowd's leads; the title, the proof line and the honest line sit under all four. */
 const FIG_SIZE = { lead: [40, 30], rest: [34, 28] } as const
-/** The two figures that stay in the hold. */
-const HOLD = new Set(['crowd', 'light'])
-/** The two figures drawn at all (the brief's fallback): garbage's and traffic's crews act with no figure. */
-const SHOWN = (k: string) => HOLD.has(k)
-
 
 /**
- * The figures, one at a time, each pinned to its crew's thing by a short leader: the light's as the lamp comes on, then
- * the crowd's (the one large number) as the crowd walks in, the light's dimming as it arrives. The brief's fallback:
- * only these two.
+ * The four actions' figures, one at a time as each action is done, and all four stay on the hold (the brief). No leader
+ * lines: each tag sits beside its action in a few words, FIGS's name and times ("Bins ×1.9", "Traffic ×1.5", "A light
+ * out ×1.9"); the crowd's keeps its two lines, since its figure needs "a usual evening".
  */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
-  const at: Record<string, { p: [number, number]; to: [number, number]; t: number }> = {
-    light: { p: [420, 214], to: cam(BULB.x + 22, BULB.y - 4), t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K + 300 },
-    crowd: { p: [980, 168], to: cam(A.gate2.x + 40, 610), t: R.arrive + 700 },
+  const at: Record<string, { p: [number, number]; t: number; anchor?: 'start' | 'end' }> = {
+    light: { p: [420, 214], t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K + 300 },
+    traffic: { p: [785, 545], t: R.traffic + 1400, anchor: 'end' }, // left of the officer, over the empty forecourt
+    garbage: { p: [1335, 455], t: R.garbage + 1500 }, // over the bins and their crew
+    crowd: { p: [980, 168], t: R.arrive + 700 },
   }
-  const crowdAt = at.crowd.t
+  const word = (k: string) => (k === 'garbage' ? 'bins' : k)
   return (
     <g>
-      {order.filter(SHOWN).map((k) => {
+      {order.map((k) => {
         const a = at[k]
         if (!a) return null
+        const o = shown(t, a.t, 360)
+        if (k !== 'crowd') {
+          return <Label key={k} x={a.p[0]} y={a.p[1]} size={FIG_SIZE.rest[0]} anchor={a.anchor} o={o}>{`${say(`${word(k)}_name`)} ${say(`${word(k)}_x`)}`}</Label>
+        }
         const [l1, l2] = twoLines(say(k))
-        const o = shown(t, a.t, k === 'light' ? 400 : 320) // one label at a time, and each stays on the hold, small, beside its action // the brief's hold shows the figures together: each large in its moment, then small
-        const small = k === 'light' ? 1 : 0 // the light's line comes in small, once the lamp has glowed
-        const z = [mix(FIG_SIZE.lead[0], FIG_SIZE.rest[0], small), mix(FIG_SIZE.lead[1], FIG_SIZE.rest[1], small)]
-        const [x, y] = [Math.min(SAFE_W - 220, Math.max(220, a.p[0])), a.p[1]]
-        const y1 = l2 ? y - z[1] * 0.9 : y
-        const y2 = y1 + z[0] * 0.66 + z[1] * 0.84
+        const z = FIG_SIZE.lead
+        const y1 = l2 ? a.p[1] - z[1] * 0.9 : a.p[1]
         return (
           <g key={k}>
-            <Label x={x} y={y1} size={z[0]} o={o}>{l1}</Label>
-            {l2 ? <Label x={x} y={y2} size={z[1]} o={o} to={a.to}>{l2}</Label> : null}
+            <Label x={a.p[0]} y={y1} size={z[0]} o={o}>{l1}</Label>
+            {l2 ? <Label x={a.p[0]} y={y1 + z[0] * 0.66 + z[1] * 0.84} size={z[1]} o={o}>{l2}</Label> : null}
           </g>
         )
       })}
@@ -473,7 +470,7 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
  */
 const GATE_CLOCK = { x: 1062, y: 198, r: 30 }
 const CORNER_CLOCK = { x: 1376, y: 182, r: 44 }
-const minuteOf = (t: number) => 30 + 30 * ph(t, R.arrive - 200, 1100, CAM) // 17:30 through the set-up, 18:00 as the first visitors come
+const minuteOf = (t: number) => 30 + 30 * ph(t, R.arrive - 900, 800, CAM) // 17:30 while the crews take their posts and a beat on the ready street; 18:00 as the crowd comes // 17:30 through the set-up, 18:00 as the first visitors come
 const liftOf = (t: number) => ph(t, R.crowd, 800, CAM)
 /** The camera pushes in on the gate's clock once, as the set-up starts, and back out before the clock lifts off. */
 function nudgeOf(t: number): string {
@@ -512,7 +509,7 @@ function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k
       <Label x={SAFE_W - 40} y={40} size={34} anchor="end" o={cO}>{say('next_summit')}</Label>
       <Label x={SAFE_W - 40} y={80} size={24} anchor="end" dim o={shown(t, R.words, 380)}>{say('prepare')}</Label>
       {lift > 0 && <ClockFace {...C0} m={m} o={cO} />}
-      <Label x={CORNER_CLOCK.x} y={CORNER_CLOCK.y + CORNER_CLOCK.r + 40} size={36} o={cO * shown(t, R.arrive + 800, 300)}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
+      <Label x={CORNER_CLOCK.x} y={CORNER_CLOCK.y + CORNER_CLOCK.r + 40} size={36} o={cO * shown(t, R.arrive - 100, 300)}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
       <Label x={SAFE_W / 2} y={GROUND + 44} size={38} tone="amber" o={hO}>{say('honest')}</Label>
       <Label x={SAFE_W / 2} y={GROUND + 88} size={32} o={pO}>{say('proof')}</Label>
     </g>

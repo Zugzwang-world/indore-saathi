@@ -252,7 +252,7 @@ function Heading({ side, t, title, seen, count, num }: { side: 0 | 1; t: number;
 function Answer({ side, t, say }: { side: 0 | 1; t: number; say: (k: string) => string }): ReactElement | null {
   // Day 1 answers as soon as its one crew is in (a plain fade: it has little to say); Day 90 last, rising out of its
   // cloud once the thirteen have landed.
-  const at = side ? Q.lookR + 120 * SEEN90.length + 900 : Q.day1 + 1200
+  const at = side ? Q.crews90 + 600 : Q.day1 + 1200
   const o = shown(t, at, side ? 360 : 500)
   if (o <= 0.01) return null
   const x = ARCH_X[side]
@@ -274,7 +274,7 @@ function Knows({ t, say }: { t: number; say: (k: string) => string }): ReactElem
   const at = Q.day90 + 900
   const a = ph(t, at, 420, ARRIVE), b = ph(t, at + 500, 420, ARRIVE)
   if (a <= 0) return null
-  const tag = (k: number) => shown(t, Q.lookR + 120 * SEEN90.length + 400 + k * 250, 320, Q.figure - 700, 400) // off the hold: no rival numbers
+  const tag = (_k: number) => 0 // list 11: the x1.9 tags are 6.3's; nothing rivals 1 against 13 and the answer here
   return (
     <g>
       <g opacity={a}>
@@ -338,7 +338,7 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
     const [sx, sy] = landing(t, start + 520)
     return (
       <g key={key} transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`}>
-        <NightWindow i={n.i} x={0} y={0} s={mix(a.s, CROWN_S, p)} lit={1} ev={1} scene={1} size={n.size} halo={mix(1, 0.3, p)} sky={sky} flare={t > start + 520 ? 0.9 * (1 - ph(t, start + 520, 280)) : 0.8 * Math.sin(Math.PI * ph(t, Q.letGo + 200, 700))} />
+        <NightWindow i={n.i} x={0} y={0} s={mix(a.s, CROWN_S, p)} lit={1} ev={1} scene={1} size={1} halo={mix(1, 0.3, p)} sky={sky} flare={t > start + 520 ? 0.9 * (1 - ph(t, start + 520, 280)) : 0.8 * Math.sin(Math.PI * ph(t, Q.letGo + 200, 700))} />
       </g>
     )
   }
@@ -396,7 +396,7 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
   const cloud = (side: 0 | 1) => ({ x: ARCH_X[side] + (side ? -1 : 1) * ARCH.w * 0.34, y: ARCH.foot - ARCH.h * 0.42 })
   return (
     <g>
-      <Label x={SAFE_W / 2} y={70 + 16 * (1 - rise)} size={42} o={shown(t, Q.ask, 350)}>{say('question')}</Label>
+      <Label x={SAFE_W / 2} y={70 + 16 * (1 - rise)} size={Math.round(mix(56, 44, ph(t, Q.arches, 500, SMALL)))} o={shown(t, Q.ask, 350)}>{say('question')}</Label>
       <ThoughtDots t={t} start={Q.lookL + 150} from={chiefHeadAt(c, look)} to={cloud(0)} o={mix(1, 0.35, ph(t, Q.lookR, 400, SMALL))} />
       <ThoughtDots t={t} start={Q.lookR + 150} from={chiefHeadAt(c, look)} to={cloud(1)} />
       {/* The light warms on him as he turns to Day 90. */}
