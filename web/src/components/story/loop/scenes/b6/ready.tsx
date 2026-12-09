@@ -208,8 +208,10 @@ function Volunteers({ t, life, n, breath }: { t: number; life: number; n: number
         const x = mix(A.gate2.x + 30 + j * 20, A.gate2.x - 30 + (j - (n - 1) / 2) * 120, q)
         const y = mix(GROUND - 30, GROUND + 6 + (j % 2) * 10, q)
         const there = start + 640
-        return <Crew key={j} kind="volunteer" x={x} y={y} s={WC * sAt(y)} walk={t > start && q < 1 ? (t - start) / 115 : undefined} o={shown(t, start, 140)}
-          pose={{ breath: breath(40 + j) }} act={t >= there ? guideAtGate(t - there + life, j + 1) : undefined} />
+        // The stop: the last step, then a small squash and settle on the spot before the action.
+        const [lx, ly] = landing(t, there)
+        return <g key={j} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${lx} ${ly}) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})`}><Crew kind="volunteer" x={x} y={y} s={WC * sAt(y)} walk={t > start && q < 1 ? (t - start) / 115 : undefined} o={shown(t, start, 140)}
+          pose={{ breath: breath(40 + j) }} act={t >= there ? guideAtGate(t - there + life, j + 1) : undefined} /></g>
       })}
     </g>
   )
@@ -219,6 +221,7 @@ function Volunteers({ t, life, n, breath }: { t: number; life: number; n: number
 function Garbage({ t, life, n, breath }: { t: number; life: number; n: number; breath: Breath }): ReactElement {
   const bx = A.bins.x, by = A.bins.y
   const q = ph(t, R.garbage, 600, ARRIVE)
+  const [gx, gy] = landing(t, R.garbage + 600)
   const cx = mix(bx + 420, bx + 120, q)
   const down = R.garbage + 640
   const set = ph(t, down, 160, SMALL)
@@ -234,8 +237,8 @@ function Garbage({ t, life, n, breath }: { t: number; life: number; n: number; b
       )}
       <Cart x={cx} y={by + 8} s={bs} roll={(cx - bx) * 0.9} load={t < down ? 1 : 0} o={shown(t, R.garbage, 160)} flip />
       {Array.from({ length: n }, (_, j) => (
-        <Crew key={j} kind="sanitation" x={cx - 84 - j * 60} y={by + 14} s={WC * sAt(by + 14)} flip walk={q > 0 && q < 1 ? (t - R.garbage) / 120 : undefined}
-          o={shown(t, R.garbage, 160)} pose={{ breath: breath(50 + j) }} act={t >= down + 160 ? standReady(900 + t - down - 160, life, 3 + j).pose : undefined} />
+        <g key={j} transform={`translate(${(cx - 84 - j * 60).toFixed(1)} ${by + 14}) scale(${gx} ${gy}) translate(${(-(cx - 84 - j * 60)).toFixed(1)} ${-(by + 14)})`}><Crew kind="sanitation" x={cx - 84 - j * 60} y={by + 14} s={WC * sAt(by + 14)} flip walk={q > 0 && q < 1 ? (t - R.garbage) / 120 : undefined}
+          o={shown(t, R.garbage, 160)} pose={{ breath: breath(50 + j) }} act={t >= down + 160 ? standReady(900 + t - down - 160, life, 3 + j).pose : undefined} /></g>
       ))}
     </g>
   )
@@ -375,7 +378,7 @@ const FORECOURT = [0, 1, 2, 3, 4].map((r) => {
  * roadWomanAtEase and walkBeside): wary in the dark, she eases once they are in the light, glances across and smiles.
  * The stride's clock stops on a whole stride (feet together), so they stand in the pool; only the breath goes on.
  */
-const SAFE = { at: R.light + 1400, ease: 2400, stop: 4400 }
+const SAFE = { at: R.light + 2050, ease: 2400, stop: 4400 }
 const SAFE_GO = roadWomanAtEase(SAFE.stop).x
 function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp: number }): ReactElement | null {
   if (t < SAFE.at) return null

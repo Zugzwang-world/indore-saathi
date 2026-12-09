@@ -48,8 +48,8 @@ export const R = {
   place: 16700, // "The next summit at BCC, 2027" and the clock: a low sun, 18:00
   words: 17100, // "What the forecast tells the chief to prepare." under the place (gone when the crowd comes)
   crowd: 16900, // three volunteers come out to Gate 2
-  garbage: 17400, // the bin crew wheels the extra bins in from the right
-  traffic: 17900, // the officer at Gate 2 (his cone is down at +2,000); the crowd waits at the frame's edges, held
+  garbage: 17550, // the bin crew wheels the extra bins in from the right (one crew a beat: ladder, volunteers, cart, patrol, cone)
+  traffic: 18400, // the officer at Gate 2 (his cone is down at +2,000); the crowd waits at the frame's edges, held
   still: 17900, // kept for the spot: every crew at its post, lit
   arrive: 20700, // after the lamp is lit: the crowd walks in from the edges in staggered groups, filling the forecourt
   figure: 21300,
