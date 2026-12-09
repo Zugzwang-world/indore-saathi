@@ -26,7 +26,7 @@ export function slotAt(b: BucketId, k: number) {
 
 /** The card's place (the dark road's, large) and the smaller place the bins and the jam open at. */
 export const CARD = { x: 560, y: 262, s: 1.1 }
-export const CARD2 = { x: 560, y: 196, s: 1.0 }
+export const CARD2 = { x: 560, y: 232, s: 1.0 }
 /** Where the bins and the jam come in from: down out of the lantern's light, as the first did (SETS's lantern, 800 by 94). */
 export const PERCH: Record<'garbage' | 'traffic', { x: number; y: number }> = { garbage: { x: 800, y: 60 }, traffic: { x: 800, y: 60 } }
 /** The city's side: the calendar page, the window of sky, the city's board. */

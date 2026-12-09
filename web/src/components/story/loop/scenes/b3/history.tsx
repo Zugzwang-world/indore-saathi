@@ -18,7 +18,17 @@ import { NIGHT, TONIGHT_WIN, WINDOWS } from './geom'
 import { GHOST_ROWS, LIFT, NIGHT_I, NIGHT_ROWS, ROW_IN_STACK, THE_ROW, U, beadState, dayOf, slotOf } from './row'
 
 /** The one row: where the pour lands (its rail's middle line). */
-export const UNIT = { at: 9200, x: 800, y: U.y }
+export const UNIT = { at: 8500, x: 800, y: U.y }
+/** Step 2's pour (put-in.tsx draws it): each ingredient on its own arc and speed, straight into its group of the one
+ *  row's slots (`cell`: the group's middle): the places into Recent, the festivals and the events into the calendar,
+ *  the rain into Weather, how a city behaves and its people and crews into the city right now. */
+export const POUR = [
+  { at: 8100, dur: 700, lift: 0.3, cell: 2.5 }, { at: 8260, dur: 900, lift: 0.18, cell: 10 }, { at: 8340, dur: 600, lift: 0.36, cell: 13 },
+  { at: 8420, dur: 820, lift: 0.24, cell: 9 }, { at: 8480, dur: 1000, lift: 0.14, cell: 16 }, { at: 8700, dur: 760, lift: 0.3, cell: 15 },
+]
+const end = (i: number) => POUR[i].at + POUR[i].dur
+/** When bead i of the one row lights: as the pour into its group lands (the time slot's three last, from the slot). */
+const beadOn = (i: number) => (i < 6 ? end(0) : i < 9 ? 9600 : i < 12 ? Math.min(end(1), end(3)) : i < 15 ? end(2) : Math.min(end(4), end(5))) + (i % 6) * 30
 /** That night's rows, stacked: the stack's rail centre x, first row y, pitch, scale; then the fold into the window. */
 const STACK = { at: 11500, morph: 450, x: 798, y0: 300, pitch: 50, s: 0.75, ghosts: 3, fold: 12350, foldDur: 600 }
 export const WALL_LIGHT = { at: 12950, dur: 1100 }
@@ -164,12 +174,12 @@ function Unit({ t, say }: { t: number; say: (k: string) => string }) {
   const show = phase(t, UNIT.at, 500, 'out')
   const e = phase(t, STACK.at, STACK.morph, 'inOut')
   if (show <= 0 || t >= STACK.at + STACK.morph) return null
-  const at = (k: number) => phase(t, UNIT.at + 200 + k * 250, 320, 'out')
+  const at = (k: number) => phase(t, 9800 + k * 250, 320, 'out')
   return (
     <g opacity={show}>
       <NamedRow say={say} cx={lerp(U.rx, STACK.x, e)} cy={lerp(U.y, STACK.y0 + ROW_IN_STACK * STACK.pitch, e)} f={lerp(1, STACK.s / U.rs, e)}
-        parts={[at(0), at(1), at(2)]} beads={(i) => phase(t, UNIT.at + 800 + i * 18, 200, 'out')}
-        signals={phase(t, UNIT.at + 1000, 320, 'out')} chip={phase(t, UNIT.at + 1250, 320, 'out')} words={1 - c01(e * 2.5)} />
+        parts={[at(0), at(1), at(2)]} beads={(i) => phase(t, beadOn(i), 200, 'out')}
+        signals={phase(t, 10500, 320, 'out')} chip={phase(t, 10750, 320, 'out')} words={1 - c01(e * 2.5)} />
     </g>
   )
 }

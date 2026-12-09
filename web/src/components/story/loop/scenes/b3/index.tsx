@@ -35,7 +35,7 @@ export const SHOTS = [
   { at: PULL.at, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
   { at: PULL.at + PULL.dur, x: 800, y: 470, zoom: 1.12, ease: 'inOut' as const },
   { at: 8800, x: 800, y: 470, zoom: 1.12 },
-  { at: UNIT.at + 400, x: 800, y: 430, zoom: 1.25, ease: 'inOut' as const },
+  { at: 9500, x: 800, y: 430, zoom: 1.25, ease: 'inOut' as const },
   { at: 12350, x: 800, y: 430, zoom: 1.25 },
   { at: 13300, x: 800, y: 540, zoom: 1.2, ease: 'inOut' as const },
   { at: TONIGHT_AT, x: 800, y: 540, zoom: 1.2 },

@@ -8,7 +8,9 @@ import { NightTile } from '../../cast'
 import { BRASS, CLAY, LAMP, alpha } from '../../art'
 import { hash, phase } from '../../kit'
 import { Label } from '../b2/props'
-import { UNIT } from './history'
+import { POUR, UNIT } from './history'
+import { U } from './row'
+import { cellDx } from '../b2/model'
 
 /** The six, in the order they arrive (STUDY 11's group offsets over 2,400 ms from 1,700). Three over three. */
 export const INGREDIENTS = [
@@ -21,10 +23,6 @@ export const INGREDIENTS = [
 ] as const
 
 /** Step 2's pour: each into the arch's opening on its own arc and at its own speed. */
-const POUR = [
-  { at: 8100, dur: 700, lift: 0.3 }, { at: 8260, dur: 900, lift: 0.18 }, { at: 8340, dur: 600, lift: 0.36 },
-  { at: 8420, dur: 820, lift: 0.24 }, { at: 8480, dur: 1000, lift: 0.14 }, { at: 8700, dur: 760, lift: 0.3 },
-]
 export const POUR_END = 9700
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p
 const c01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
@@ -145,7 +143,8 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
         const pr = POUR[i]
         const pu = c01((t - pr.at) / pr.dur)
         // the pour: the thing gathers into a drop of light and arcs into the one row that forms from them
-        const to = { x: UNIT.x + (i - 2.5) * 96, y: UNIT.y }
+        // straight into its slots of the one row (the row is built from them): its group's middle on the rail
+        const to = { x: U.rx + U.rs * (cellDx(Math.floor(POUR[i].cell)) + (POUR[i].cell % 1) * 36), y: UNIT.y }
         const u = fall(pu)
         const cx = (g.x + to.x) / 2, cy = Math.min(g.y, to.y) - pr.lift * Math.hypot(to.x - g.x, to.y - g.y)
         const v = 1 - u
