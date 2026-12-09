@@ -232,9 +232,9 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
   const x = ARCH_X[side]
   return (
     <g>
-      <Label x={x} y={TITLE_Y} size={50} dim={side === 0} o={t >= Q.arches + side * Q.archGap + 380 ? 1 : 0}>{title}</Label>
+      <Label x={x - 16} y={TITLE_Y} size={50} anchor="end" dim={side === 0} o={t >= Q.arches + side * Q.archGap + 380 ? 1 : 0}>{title}</Label>
       {/* The pile named as nights in words (FIGS's seen1 / seen90), so nobody reads 13 as crews. */}
-      {count > 0 && <Label x={x} y={SEEN_Y} size={30} dim={side === 0} o={shown(t, side ? Q.lookR + 120 * SEEN90.length + 500 : Q.nights + 600, 300)}>{seen}</Label>}
+      {count > 0 && <Label x={x + 16} y={SEEN_Y} size={30} anchor="start" dim={side === 0} o={shown(t, side ? Q.lookR + 120 * SEEN90.length + 500 : Q.nights + 600, 300)}>{seen}</Label>}
     </g>
   )
 }
@@ -289,14 +289,14 @@ function Knows({ t, say }: { t: number; say: (k: string) => string }): ReactElem
 }
 
 /** A crown's tile size: the nights as separate tiles, the large events larger (NightWindow is TILE.w wide at s 1). */
-const CROWN_S = 3.3 // each night a readable tile: about 50 units wide, 40 px at 1280
+const CROWN_S = 4 // each night a readable tile: about 60 units wide, 40 px at 1280
 const tileW = (size: number) => TILE.w * CROWN_S * (size === 3 ? 1.3 : size === 2 ? 1.15 : 1)
 const CROWN_GAP = 8; const LANTERN = { x: SAFE_W / 2 - 28, y: GROUND - 175 } // the chief's lantern, raised
 /** The crews in the clouds, larger than the crowd so they count: one against three. */
 const CREW_K = 1.6
 /** The piles of nights: Day 90's two rows of seven and six above its cloud (feet lines), Day 1's one on the lower line. */
-const PILE_FEET = [262, 336]
-const TITLE_Y = 128, SEEN_Y = 170
+const PILE_FEET = [268, 346]
+const TITLE_Y = 142, SEEN_Y = 140
 
 /** Where night j of a crown's row lands: a row of separate tiles centred over its arch, each its own width apart. */
 export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: number } {

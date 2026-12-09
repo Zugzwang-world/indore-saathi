@@ -13,7 +13,7 @@ import { END, M, Q, R, START } from './time'
 import { RING_SCALE } from './props'
 
 const steps: Step[] = [
-  { id: 'memory', end: END[0], keys: [M.born, M.landed + 300, M.lap + 1000, M.figure], figureAt: M.figure, ring: { large: true, at: M.ring, dur: M.ringDur, year: M.figure, quiet: { at: M.figure - 600, dur: 600, k: 0.75 }, scale: RING_SCALE } },
+  { id: 'memory', end: END[0], keys: [M.born, M.landed + 300, M.lap + 1000, M.figure], figureAt: M.figure, ring: { large: true, at: M.ring, dur: M.ringDur, year: M.figure, quiet: { at: M.figure - 600, dur: 600, k: 0.75 }, scale: RING_SCALE, yearsLit: { at: M.figure - 200, dur: 600, to: 2 } } },
   { id: 'day1-day90', end: END[1], keys: [Q.ask, Q.day1 + 1500, Q.figure], figureAt: Q.figure, ring: { large: false, at: 100, dur: 1000 } },
   { id: 'in-place', end: END[2], keys: [R.open + 900, R.traffic + 700, R.arrive + 900, R.honest + 500, R.proof + 800], figureAt: R.figure },
 ]
