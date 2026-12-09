@@ -103,7 +103,7 @@ export function Day90People({ t, life, fig, summit, o = 1 }: { t: number; life: 
 }
 
 /** BCC at night inside the arches: the hall's glass is the key on the right; the forecourt is lit, so faces read (k 0.6). */
-export const NIGHT_LIGHT: Light = { time: 'night', side: 1, k: 0.6, night: 0.1, rim: 0.8 }
+export const NIGHT_LIGHT: Light = { time: 'night', side: 1, k: 0.6, night: 0.1, rim: 0 } // small people: no rim (KIT's frame budget)
 
 /** Step 2 whole. In step 3 (`away` 0..1) Day 1, the chief and the words slide off, and Day 90's arch is step 3's to open. */
 export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3 = false }: QArgs & { away?: number; step3?: boolean }): ReactElement {

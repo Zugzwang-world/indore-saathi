@@ -181,7 +181,7 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
     // Each turn of the light leaves a few more beads lit (brief 1.2): about one in four once it has passed.
     const lit = gold ? 0.9 : (after && hash(n.i, 7) < 0.28 ? 0.62 : 0.26) + 0.35 * pass
     const flare = Math.max(ripple(n.i, t), gold ? 0.35 + pass * (n.size === 3 ? 1.3 : 0.9) : 0.4 * pass)
-    const tw = life > 0 && t >= M.figure ? 0.05 * sway(n.i, life, 0.6) : 0
+    const tw = gold && life > 0 && t >= M.figure ? 0.05 * sway(n.i, life, 0.6) : 0 // only the event nights twinkle (frame budget)
     return (
       <NightWindow key={n.i} i={n.i} x={at.x} y={at.y} s={at.s} lit={Math.min(1, lit) + tw} ev={gold ? 1 : 0}
         size={n.size} flare={flare} o={at.o * (gold ? 1 : 0.7)} scene={gold ? 1 : 0} halo={gold ? 1 : 0.3} />

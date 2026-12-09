@@ -43,12 +43,12 @@ export const R = {
   light: 16800, // once the arch has opened (no arrival hidden by the push-in): the electrician walks in from the left edge with the ladder
   place: 16700, // "The next summit at BCC, 2027" and the clock: a low sun, 18:00
   words: 17100, // "What the forecast tells the chief to prepare." under the place (gone when the crowd comes)
-  crowd: 17300, // three volunteers walk in from the right on an arc to Gate 2 and settle
-  garbage: 17800, // the bin crew wheels the extra bins in from the right (one crew a beat: ladder, volunteers, cart, patrol, cone)
-  traffic: 18300, // the officer at Gate 2 (his cone is down at +2,000); the crowd waits at the frame's edges, held
+  crowd: 18000, // three volunteers walk in from the right on an arc to Gate 2 and settle
+  garbage: 18150, // the bin crew wheels the extra bins in from the right (one crew a beat: ladder, volunteers, cart, patrol, cone)
+  traffic: 19000, // the officer at Gate 2 (his cone is down at +2,000); the crowd waits at the frame's edges, held
   still: 17900, // kept for the spot: every crew at its post, lit
   arrive: 21300, // after the lamp, the cone, the broom and the clock to 18:00: the crowd walks in from the edges in staggered groups, filling the forecourt
   figure: 21900,
-  honest: 24300, // once the crowd has settled: one caption line, large, clear of the honest label
-  proof: 24400, // the honest line steps down; the proof line comes in
+  honest: 24900, // once the crowd has settled: one caption line, large, clear of the honest label
+  proof: 25300, // the honest line steps down; the proof line comes in
 } as const
