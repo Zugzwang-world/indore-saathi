@@ -16,7 +16,7 @@ import Arrival from './Arrival'
 import { useReduced } from './engine/clock'
 import { BeatDrawing, stageView, toPx, useBox } from './engine/drawing'
 import {
-  CLOSING, beatOf, handoffOf, holdLife, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
+  CLOSING, beatOf, handoffOf, holdLife, ringStop, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK,
 } from './engine/store'
 import type { View } from './engine/kit'
@@ -124,6 +124,7 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   const k = useRingK()
   const life = useLife()
   const { state } = useLoopAt()
+  const lit = useLoopFact((s) => ringStop(s))
   const settled = k >= 0.999
   // On the arrival and the closing page their own ring is the loop once k has landed. A closing page with no ring of its
   // own (round 1's Future) gets none: the loop never sits over its words.
@@ -136,12 +137,11 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   const x = p.thumb.x + (p.large.x - p.thumb.x) * k
   const y = p.thumb.y + (p.large.y - p.thumb.y) * k
   const d = p.thumb.d + (p.large.d - p.thumb.d) * k
-  const stop = p.at >= 1 && p.at <= 5 ? p.at : p.at === 0 ? 0 : 6
   const small = k < 0.5
   return (
     <div className={`lp-ring${small ? ' small' : ''}`} style={{ left: x - d / 2, top: y - d / 2, width: d, height: d }}
       onClick={small ? () => loopGo(0, 0, false) : undefined} role={small ? 'button' : undefined} aria-label={small ? 'Back to the loop' : undefined}>
-      <Ring k={k} at={stop} state={state} life={life} years={p.years} onStop={k > 0.9 ? (n) => loopGo(n, 0, true) : undefined} />
+      <Ring k={k} at={lit} state={state} life={life} years={p.years} onStop={k > 0.9 ? (n) => loopGo(n, 0, true) : undefined} />
     </div>
   )
 }
