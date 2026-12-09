@@ -6,10 +6,10 @@ import type { ReactElement } from 'react'
 import { clamp01, frac, lerp, smooth } from './geom'
 import { RC } from './palette'
 
-interface StationProps { l: number; lit: number }
+interface StationProps { l: number; lit: number; wait?: number }
 
-
-
+/** The three sample reports' colours, in the story's order (their agents': Sanitation, Traffic, Women's safety). */
+const THREE = ['#FFB547', '#B89CFF', '#FF7B8C']
 
 /** A pad of light on the track where a station stands. */
 function Pad({ lit, w = 70 }: { lit: number; w?: number }) {
@@ -21,11 +21,12 @@ function Pad({ lit, w = 70 }: { lit: number; w?: number }) {
   )
 }
 
-/** 1. Report: a phone standing on the track, its screen lit, and a report rising from it as a small card, over and over. */
-export function ReportStation({ l, lit }: StationProps) {
+/** 1. Report: a phone standing on the track, its screen lit, and a report rising from it as a small card, over and over.
+ *  `wait` (the arrival): tonight's three reports hover over it as three lights in their agents' colours, about to go round. */
+export function ReportStation({ l, lit, wait = 0 }: StationProps) {
   const p = frac(l / 2800)
   const rise = smooth(p / 0.8)
-  const op = p < 0.12 ? p / 0.12 : p > 0.72 ? clamp01((1 - p) / 0.28) : 1
+  const op = (p < 0.12 ? p / 0.12 : p > 0.72 ? clamp01((1 - p) / 0.28) : 1) * (1 - wait)
   // the card leaves the screen on an arc, tilting into its turn
   const cx = lerp(0, 22, rise) + Math.sin(rise * Math.PI) * 10
   const cy = lerp(-78, -168, rise)
@@ -37,9 +38,12 @@ export function ReportStation({ l, lit }: StationProps) {
       <g transform="rotate(-7)">
         <rect x={-26} y={-104} width={52} height={96} rx={10} fill={RC.metalDark} />
         <rect x={-20} y={-96} width={40} height={76} rx={5} fill={RC.amber} opacity={0.35 + 0.6 * glow} />
+        <rect x={-20} y={-96} width={40} height={30} rx={5} fill={RC.amberHot} opacity={0.35 * glow} />
         <rect x={-14} y={-88} width={28} height={5} rx={2.5} fill={RC.paper} opacity={0.75} />
         <rect x={-14} y={-78} width={20} height={5} rx={2.5} fill={RC.paper} opacity={0.55} />
         <circle cy={-13} r={2.6} fill={RC.ink} />
+        {/* rim: the phone's edge catches its own light */}
+        <path d="M-26 -94 Q-26 -104 -16 -104 L16 -104" fill="none" stroke={RC.rim} strokeWidth={2.5} strokeLinecap="round" opacity={0.6} />
       </g>
       <g opacity={op} transform={`translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${r.toFixed(1)}) scale(${lerp(0.55, 1, smooth(p / 0.3)).toFixed(3)})`}>
         <rect x={-30} y={-19} width={60} height={38} rx={7} fill={RC.paper} />
@@ -51,33 +55,54 @@ export function ReportStation({ l, lit }: StationProps) {
         const q = clamp01(rise - d)
         return <circle key={i} cx={lerp(0, 22, q) + Math.sin(q * Math.PI) * 10} cy={lerp(-78, -168, q) + 22} r={4 - i} fill={RC.amber} opacity={op * (0.7 - i * 0.2) * (q > 0 ? 1 : 0)} />
       })}
+      {/* tonight's three, waiting: each bobs on its own breath */}
+      {wait > 0 && THREE.map((c, i) => {
+        const x = (i - 1) * 30
+        const y = -142 - (i === 1 ? 14 : 0) + 5 * Math.sin((l / 1700 + i * 0.37) * Math.PI * 2)
+        return (
+          <g key={i} opacity={wait}>
+            <circle cx={x} cy={y} r={20} fill={c} opacity={0.22} />
+            <circle cx={x} cy={y} r={9} fill={c} />
+            <circle cx={x - 2.5} cy={y - 2.5} r={3} fill={RC.cream} opacity={0.8} />
+          </g>
+        )
+      })}
     </g>
   )
 }
 
-/** 2. Signals: beads of light dropping into a bucket, one after another. */
+/** 2. Signals: a glass jar of beads of light; more beads drop into it, one after another, and it brightens as each lands. */
 export function SignalsStation({ l, lit }: StationProps) {
   const beads = [0, 1, 2].map((i) => {
     const p = frac(l / 2400 + i / 3)
-    const fall = clamp01(p / 0.55)
-    const y = lerp(-168, -66, fall * fall)
-    const x = [-16, 6, 18][i] * (1 - fall * 0.6)
-    const op = p < 0.55 ? clamp01(p / 0.1) : 0
-    return { x, y, op, i, landed: p >= 0.55 ? 1 - clamp01((p - 0.55) / 0.3) : 0 }
+    const fall = clamp01(p / 0.5)
+    const y = lerp(-176, -84, fall * fall)
+    const x = [-10, 4, 12][i] * (1 - fall * 0.8)
+    const op = p < 0.5 ? clamp01(p / 0.1) : 0
+    return { x, y, op, i, landed: p >= 0.5 ? 1 - clamp01((p - 0.5) / 0.3) : 0 }
   })
   const flash = Math.max(...beads.map((b) => b.landed))
   const cols = [RC.amber, RC.cream, RC.violet]
+  // the beads already inside: a fixed heap
+  const heap = Array.from({ length: 17 }, (_, i) => {
+    const row = i < 6 ? 0 : i < 11 ? 1 : i < 15 ? 2 : 3
+    const inRow = [6, 5, 4, 2][row]
+    const j = i - [0, 6, 11, 15][row]
+    return { x: (j - (inRow - 1) / 2) * 11.5 + (row % 2) * 2, y: -16 - row * 10.5, c: cols[(i * 5) % 3] }
+  })
   return (
     <g>
-      <Pad lit={lit} w={58} />
-      {/* back rim, the beads inside, the bucket's body, the front rim */}
-      <ellipse cy={-70} rx={40} ry={11} fill={RC.metalDark} />
-      <ellipse cy={-70} rx={33} ry={7} fill={RC.amber} opacity={0.15 + 0.5 * flash * (0.5 + lit / 2)} />
-      {beads.map((b) => b.op > 0 && <circle key={b.i} cx={b.x} cy={b.y} r={8.5} fill={cols[b.i]} opacity={b.op} />)}
-      <path d="M-40 -70 L-30 -4 Q0 6 30 -4 L40 -70 Q0 -56 -40 -70 Z" fill={RC.metal} />
-      <path d="M-35 -48 Q0 -36 35 -48" fill="none" opacity={0.5} />
-      <path d="M-32 -26 Q0 -15 32 -26" fill="none" opacity={0.5} />
-      {[-14, 0, 14].map((dx, i) => <circle key={i} cx={dx} cy={-63 + Math.abs(dx) * 0.12} r={6} fill={cols[i]} opacity={0.75} />)}
+      <Pad lit={lit} w={54} />
+      {/* the jar's back, its glow, the beads inside, the glass, the neck */}
+      <path d="M-34 -8 Q-42 -42 -26 -70 L-20 -80 L20 -80 L26 -70 Q42 -42 34 -8 Q0 2 -34 -8 Z" fill={RC.violetDim} opacity={0.35} />
+      <ellipse cy={-30} rx={30} ry={26} fill={RC.amber} opacity={0.08 + 0.25 * flash * (0.5 + lit / 2)} />
+      {heap.map((b, i) => <circle key={i} cx={b.x} cy={b.y} r={5.2} fill={b.c} opacity={0.55 + 0.35 * lit} />)}
+      {beads.map((b) => b.op > 0 && <circle key={`f${b.i}`} cx={b.x} cy={b.y} r={6.5} fill={cols[b.i]} opacity={b.op} />)}
+      <path d="M-34 -8 Q-42 -42 -26 -70 L-20 -80 L20 -80 L26 -70 Q42 -42 34 -8 Q0 2 -34 -8 Z" fill={RC.cream} opacity={0.07} />
+      <path d="M-30 -14 Q-37 -42 -23 -66" fill="none" stroke={RC.cream} strokeWidth={3} strokeLinecap="round" opacity={0.45} />
+      <path d="M30 -14 Q36 -36 28 -56" fill="none" stroke={RC.rim} strokeWidth={2} strokeLinecap="round" opacity={0.4} />
+      <rect x={-23} y={-88} width={46} height={10} rx={4} fill={RC.brass} />
+      <rect x={-23} y={-88} width={46} height={3} rx={1.5} fill={RC.rim} opacity={0.6} />
     </g>
   )
 }

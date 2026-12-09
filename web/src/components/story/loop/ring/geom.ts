@@ -36,8 +36,8 @@ export interface RingGeom {
 export function ringGeom(k: number): RingGeom {
   const e = smooth(k)
   const cx = 0
-  const cy = lerp(0, -12, e)
-  const rx = lerp(405, 410, e)
+  const cy = lerp(0, 22, e)
+  const rx = lerp(428, 410, e)
   const ry = rx * lerp(1, 0.585, e)
   const w = lerp(34, 20, e)
   const at = (deg: number) => {
@@ -70,5 +70,5 @@ export function near(deg: number, to: number, w: number) {
 }
 
 /** The year marks' places (k 1), under the ring. */
-export const YEARS_Y = 352
+export const YEARS_Y = 345
 export const YEARS_X = [-210, 0, 210]

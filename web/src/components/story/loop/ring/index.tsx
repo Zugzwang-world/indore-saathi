@@ -13,7 +13,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElemen
 import type { AgentId } from '../../../../../shared/types'
 import { Agent, CHIEF_COLOR, Chief } from '../cast'
 import { say, words } from '../figs'
-import { Glow } from '../kit'
+import { Glow, Lights } from '../kit'
 import { BOX, band, clamp01, lerp, lightDeg, near, ringGeom, stopDeg, STOPS_N, YEARS_X, YEARS_Y } from './geom'
 import { RC } from './palette'
 import { STATIONS } from './stations'
@@ -65,6 +65,15 @@ function useUnit(): [(el: SVGSVGElement | null) => void, number] {
   return [(x) => { el.current = x }, u]
 }
 
+/** A station's answer to the light reaching it, by how many degrees the light is past it: a small dip as it nears
+ *  (anticipation), then a lift that passes its mark and settles in two swings. */
+function bump(dx: number): number {
+  const x = ((dx % 360) + 540) % 360 - 180
+  if (x > -10 && x < 0) return -0.022 * Math.sin((Math.PI * (x + 10)) / 10)
+  if (x >= 0 && x < 60) return 0.07 * Math.exp(-x / 11) * Math.cos(x / 6.5)
+  return 0
+}
+
 /** How lit each stop is now (0 to 1): the current stop, the whole loop turning, or the light passing. */
 function stopLight(i: number, at: number, light: number): number {
   const pass = near(light, stopDeg(i), 26)
@@ -83,18 +92,19 @@ export function Ring(p: RingProps): ReactElement {
   const life = p.life
   const light = lightDeg(life, p.state === 'playing' ? 1.5 : 1)
   const at = p.at
-  const fs = unit > 0 ? Math.max(46, MIN_PX / unit) : 46
+  const fs = unit > 0 ? Math.max(38, MIN_PX / unit) : 38
 
   // ---- the track: back half, then (after the council) the front half. The return arc is beads, not road.
   const RET_A = stopDeg(4), RET_B = stopDeg(5) // Forecast (198) to Report (270)
-  const road = (a: number, b: number) => g.arc(a, b)
-  const trackBack = [road(180, RET_A), road(RET_B, 360)]
-  const trackFront = [road(0, 180)]
-  const track = (d: string[]) => (
+  const trackBack: [number, number][] = [[180, RET_A], [RET_B, 360]]
+  const trackFront: [number, number][] = [[0, 180]]
+  const track = (r: [number, number][]) => (
     <g>
-      {d.map((x, i) => <path key={`b${i}`} d={x} fill="none" stroke={RC.track} strokeWidth={g.w + 10 * big} strokeLinecap="round" />)}
-      {d.map((x, i) => <path key={`e${i}`} d={x} fill="none" stroke={RC.trackEdge} strokeWidth={g.w * 0.55} strokeLinecap="round" opacity={0.9} />)}
-      {d.map((x, i) => <path key={`l${i}`} d={x} fill="none" stroke={RC.trackLine} strokeWidth={lerp(5, 2.5, g.e)} strokeLinecap="round" opacity={0.45} />)}
+      {r.map(([a, b], i) => <path key={`b${i}`} d={g.arc(a, b)} fill="none" stroke={RC.track} strokeWidth={g.w + 10 * big} strokeLinecap="round" />)}
+      {r.map(([a, b], i) => <path key={`e${i}`} d={g.arc(a, b)} fill="none" stroke={RC.trackEdge} strokeWidth={g.w * 0.55} strokeLinecap="round" opacity={0.9} />)}
+      {/* the rim: the track's inner edge catches the chief's light */}
+      {big > 0.01 && r.map(([a, b], i) => <path key={`r${i}`} d={g.arc(a, b, (g.w + 10 * big) * 0.42)} fill="none" stroke={RC.rim} strokeWidth={2.5} strokeLinecap="round" opacity={0.4 * big} />)}
+      {r.map(([a, b], i) => <path key={`l${i}`} d={g.arc(a, b)} fill="none" stroke={RC.trackLine} strokeWidth={lerp(5, 2.5, g.e)} strokeLinecap="round" opacity={0.45} />)}
     </g>
   )
   // the return: amber beads flowing home, Forecast to Report
@@ -123,9 +133,9 @@ export function Ring(p: RingProps): ReactElement {
   // ---- stations in depth order
   const stations = Array.from({ length: STOPS_N }, (_, i) => {
     const pt = g.at(stopDeg(i))
-    const sc = lerp(0.92, 1.22, pt.d) * big
+    const sc = lerp(0.95, 1.1, pt.d) * big
     const lit = stopLight(i, at, light)
-    return { i, pt, sc, lit }
+    return { i, pt, sc: sc * (1 + bump(light - stopDeg(i))), lit }
   })
   const back = stations.filter((s) => s.pt.d < 0.5).sort((a, b) => a.pt.d - b.pt.d)
   const front = stations.filter((s) => s.pt.d >= 0.5).sort((a, b) => a.pt.d - b.pt.d)
@@ -140,7 +150,7 @@ export function Ring(p: RingProps): ReactElement {
         onClick={click ? go : undefined} onKeyDown={click ? key : undefined} role={click ? 'button' : undefined} tabIndex={click ? 0 : undefined}
         aria-label={click ? stopName(s.i) : undefined}>
         <Glow x={0} y={-70} r={170} color={s.i === 3 ? RC.violet : RC.amber} k={0.18 + 0.5 * s.lit} />
-        <Pic l={life} lit={s.lit} />
+        <Pic l={life} lit={s.lit} wait={s.i === 0 && at === 0 ? big : 0} />
         {click && <ellipse className="lr-hit" cx={0} cy={-70} rx={92} ry={100} fill="transparent" />}
       </g>
     )
@@ -171,7 +181,7 @@ export function Ring(p: RingProps): ReactElement {
 
   // ---- the year marks
   const litN = p.years === 3 && k < 0.999 ? 2 : p.years
-  const yfs = unit > 0 ? Math.max(42, MIN_PX / unit) : 42
+  const yfs = unit > 0 ? Math.max(38, MIN_PX / unit) : 38
 
   return (
     <svg ref={ref} viewBox={`${-BOX} ${-BOX} ${2 * BOX} ${2 * BOX}`} width="100%" height="100%" role="img" aria-label="The loop"
@@ -196,6 +206,12 @@ export function Ring(p: RingProps): ReactElement {
         <Glow x={head.x} y={head.y} r={lerp(170, 110, g.e)} color={onReturn ? RC.amber : RC.cream} k={0.85} />
         <circle cx={head.x} cy={head.y} r={lerp(34, 13, g.e)} fill={onReturn ? RC.amberHot : RC.cream} />
       </g>
+      {/* bloom on the moving lights: one blurred layer */}
+      <Lights blur={lerp(10, 16, g.e)} strength={0.85}>
+        {tail}
+        <circle cx={head.x} cy={head.y} r={lerp(40, 22, g.e)} fill={onReturn ? RC.amberHot : RC.cream} />
+        {beads}
+      </Lights>
       {front.map(station)}
       {/* the thumbnail's five points and the current stop's glow */}
       {small > 0.01 && (
@@ -203,7 +219,7 @@ export function Ring(p: RingProps): ReactElement {
           {Array.from({ length: STOPS_N }, (_, i) => {
             const pt = g.at(stopDeg(i))
             const on = at >= 6 ? 0.5 + 0.5 * near(light, stopDeg(i), 30) : at >= 1 ? clamp01(1 - Math.abs(at - (i + 1))) : 0
-            return <circle key={i} cx={pt.x} cy={pt.y} r={46 + 10 * on} fill={on > 0.5 ? RC.amberHot : RC.trackLine} opacity={0.7 + 0.3 * on} />
+            return <circle key={i} cx={pt.x} cy={pt.y} r={52 + 10 * on} fill={on > 0.5 ? RC.amberHot : RC.trackLine} opacity={0.7 + 0.3 * on} />
           })}
           {cur && <Glow x={cur.x} y={cur.y} r={190} color={RC.amber} k={0.95} />}
           {cur && <circle cx={cur.x} cy={cur.y} r={50} fill={RC.amberHot} />}

@@ -16,6 +16,7 @@ export const RC = {
   wall: '#2A2142',
   window: '#FFD98A',
   wood: '#6B4A3A',
+  brass: '#B98A3E',
   map: '#2B2448',
   mapLine: '#4A3D6C',
   cream: '#FFF3E6',
