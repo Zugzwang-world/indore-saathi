@@ -478,6 +478,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             <Label x={STRIP.x1} y={STRIP.y + 42} text={fig('HISTORY_TO_SHORT')} size={LABEL.min} anchor="end" o={1} />
           </g>
         )}
+        {/* List 8 (gate M6): the strip's caption, "Trained once, on the simulated half year.", as the light finishes its run. */}
+        {t >= S3.start && <Label x={(STRIP.x0 + STRIP.x1) / 2} y={STRIP.y + 42} text={say('once')} size={LABEL.min} anchor="middle" o={0.95 * once3(t)} long />}
         {/* List 7: each column's agent named once under the front row (FIGS's agent_* words, beat 1), staggered in two
             lines so the long names never touch; "199 trees" tied to Sanitation's bundle by a short leader. */}
         {t >= S3.start && PATCHES.filter((p) => p.kind === 'demand' && p.agent).map((p, i) => {
@@ -529,7 +531,9 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         <g>
           <Label x={800} y={110 + tickY} text={totalNow} size={LABEL.size.title} anchor="middle" o={total3(t)} long />
           {/* List 7: where the 17 comes from, under the headline; LightGBM and "Trained once" as words are gone (the strip is the picture). */}
-          <Label x={800} y={164} text={sum} size={LABEL.size.name} anchor="middle" o={0.9 * lgbm3(t)} long />
+          <Label x={786} y={164} text={sum} size={LABEL.size.name} anchor="end" o={0.9 * lgbm3(t)} long />
+          {/* List 8: LightGBM, small, beside the sum (the brief's 4.3 hold). */}
+          <Label x={816} y={164} text={say('lgbm')} size={LABEL.min} anchor="start" o={0.75 * lgbm3(t)} />
         </g>
       )}
     </g>
