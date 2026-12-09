@@ -19,7 +19,7 @@ import { Same18 } from './same18'
 
 const ids = stepsOf(2).map((s) => s.id)
 
-const END_CARD = { at: SIGNALS_AT - 300, x: -150, y: 372, s: 0.84 }
+const END_CARD = { at: SIGNALS_AT - 300, x: -175, y: 372, s: 1.1 }
 function EndCard({ t, say, text, uid }: { t: number; say: (k: string) => string; text: string; uid: string }) {
   const k = phase(t, END_CARD.at, 700, 'inOut')
   if (k <= 0) return null
@@ -33,7 +33,7 @@ function EndCard({ t, say, text, uid }: { t: number; say: (k: string) => string;
       {JARS.map((j) => <ellipse key={j.id} cx={j.x} cy={758} rx={150} ry={34} fill={`url(#s2-pool-${uid})`} opacity={k} />)}
       <g opacity={k}>
         <ReportCard x={x} y={y} s={0.3 + (END_CARD.s - 0.3) * k} id="dark" words={text} time="" />
-        <Label x={END_CARD.x} y={END_CARD.y - 112} text={say('reads')} size={32} weight={800} o={phase(t, END_CARD.at + 500, 400, 'out')} />
+        <Label x={END_CARD.x} y={END_CARD.y - 134} text={say('reads')} size={32} weight={800} o={phase(t, END_CARD.at + 500, 400, 'out')} />
       </g>
     </g>
   )
