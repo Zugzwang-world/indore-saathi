@@ -89,7 +89,7 @@ export function CastPage({ spec }: { spec: string }): ReactElement {
             <Tag x={60 + i * 106} y={762} t={w} />
           </g>
         ))}
-        <text x={1580} y={300} textAnchor="end" fontFamily={FONT} fontWeight={700} fontSize={14} fill="#CDBFD3">top row at 0.62 of close, to fit fifteen</text>
+        <text x={24} y={66} fontFamily={FONT} fontWeight={700} fontSize={14} fill="#CDBFD3">top row at 0.62 of close, to fit fifteen</text>
       </Sheet>
     )
   }
