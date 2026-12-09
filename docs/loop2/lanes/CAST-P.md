@@ -45,3 +45,12 @@ CAST-T's table (in `docs/loop2/lanes/CAST-T.md`) stands: `x, y, lean, hip, breat
 
 - `cb6df92` 23:50 the people in the lamp-light look with d3's faces; the throwaway page.
 - (next) acting helpers, details, the lane file.
+
+## Hand-back 1 (00:00 IST): the woman and the man first, the rest drawn too
+
+- Landed: `cb6df92`, `ad06382` and this note. The build, `tsc` and `tsc -p api` pass.
+- Frames under `$OUT2/cast-p/` (`OUT2=/Users/hrishikesh/code/indore-saathi/.claude/worktrees/loop2/out/loop-2`), each at 1280 and 1920 (`-1280.png`, `-1920.png`): `woman` (slows, looks back, her phone, at ease beside the patrol; close shot), `face` (the faces very close: worried, the phone's light, at ease; the man's disgust), `man` (stands, steps back, lifts his phone), `auto`, `sizes` (the three citizens at close, middle, wide), `crews`, `crowd`, `read` (48 px tall at 1280x720). Motion: `woman-motion-sheet.png` and `man-motion-sheet.png` (12 frames each of `roadWoman` and `foodcourtMan`, 1280x720 frames).
+- Filmed from the throwaway page: `cd web && npx vite src/components/story/loop/cast/people/dev --config src/components/story/loop/dev/vite.config.ts --port 5405`, then `node web/src/components/story/loop/cast/people/dev/shoot.mjs 5405 woman,man,...` (`page:t` for an act at t). No console errors.
+- Hidden: nothing; nothing ships from `people/dev/`.
+- Perf: nodes as in Calls (about 110 to 130 a person); no step uses them yet.
+- For the lead: merge `ad06382`. Ask CAST-T to re-export from `cast/index.tsx`: `phoneSpot`, `Light`, `LOOK`, `Broom`, `CITIZEN_HEIGHT` and the acts (`roadWoman`, `roadWomanAtEase`, `foodcourtMan`, `autoPassenger`, `idle`, `blinkAt`, `climb`, `beckon`, `tipBin`); until then scenes import them from `cast/people`.
