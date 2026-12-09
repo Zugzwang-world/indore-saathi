@@ -53,3 +53,15 @@ export function Glow(p: { x: number; y: number; r: number; color: string; k?: nu
     </g>
   )
 }
+
+/**
+ * A soft shadow on the ground at (x, y) under a thing `w` units wide that is `lift` units above the ground: it shrinks
+ * and fades as the thing rises, so a shadow answers the thing that casts it. `k` (0 to 1) is how strong the light is.
+ */
+export function Shadow(p: { x: number; y: number; w: number; lift?: number; k?: number }) {
+  const lift = Math.max(0, p.lift ?? 0)
+  const f = 1 / (1 + lift / Math.max(1, p.w))
+  const k = Math.max(0, Math.min(1, p.k ?? 1))
+  if (k <= 0) return null
+  return <ellipse cx={p.x} cy={p.y} rx={(p.w / 2) * (0.55 + 0.45 * f)} ry={(p.w / 9) * (0.55 + 0.45 * f)} fill="#07040D" opacity={0.42 * k * f} pointerEvents="none" />
+}

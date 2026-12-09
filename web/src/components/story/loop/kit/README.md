@@ -32,6 +32,8 @@ The safe area is 1600 x 900 units with the ground at 760 (`engine/kit.ts`: `SAFE
   `const [sx, sy] = squash(t < 6000 ? -0.9 * fall * fall : impact(t, 6000, 420), 0.3)`
 - **`pose(t, keys, late?)`**: the rig. Keys are `[ms, { joint: degrees or units }, ease?]`; a joint a key leaves out keeps its value. A joint in `late` runs that many ms behind and arrives on a soft ease that passes its mark a little: follow-through for a forearm, a head, a dupatta.
   `const her = pose(t, [[0, { shR: 8, elR: -10, dup: 0 }], [2500, { shR: 62, elR: -96, dup: -16 }, 'out']], { elR: 110, dup: 260 })`
+- **`warmUp(t, start, dur, seed?)`**: a lamp coming on: it catches, stutters in its own pattern (from the seed) and warms to 1 on an ease in. Lamps warm up; they never snap on.
+  `const lamp = Math.min(1, warmUp(t, 600, 1100, 4) * (1 + 0.04 * sway(9, life, 3)))`
 - **`sway(seed, t, speed = 0.5)`**: smooth noise from -1 to 1 for idle life: breath, weight, a leaf, a lamp's flicker. Feed it `life`, not `t`.
   `const breathe = 1 + 0.014 * sway(3, life, 0.22)`
 
@@ -47,6 +49,7 @@ The safe area is 1600 x 900 units with the ground at 760 (`engine/kit.ts`: `SAFE
 
 - **`<Camera t view shots>`**: shots are keys `{ at, x, y, zoom, ease? }`: at `at` the camera looks at (x, y) at `zoom`; from the shot before it eases there on that shot's `ease`. Give a shot twice to hold. One idea a step: a push, a pan, a rise.
   `<Camera t={t} view={view} shots={[{ at: 0, x: 800, y: 450, zoom: 1 }, { at: 3300, x: 860, y: 560, zoom: 1.4 }]}>`
+  Optional `life` and `drift` (units, keep it under about 6): on a held frame the camera wanders that far, slowly, and the layers part a little; exactly still when `life` is 0 (reduced motion). `<Camera ... life={life} drift={4}>`
 - **`<Layer depth still?>`**: depth 0 at the lens (moves 1.7 times the camera), 0.5 where the action is (1 time; anything in the Camera outside a Layer moves like this), 1 at the horizon (0.08 times). `still`: drawn once, then only moved (its children are compared by value, so `<Layer still><BccSet view={view} time="dusk" /></Layer>` is fine; measured: 0 redraws in 30 frames of a moving camera).
   `<Layer depth={0.95} still><Sky /></Layer> <Layer depth={0.5}>{actors}</Layer> <Layer depth={0.04} still><Railing /></Layer>`
 
@@ -56,6 +59,9 @@ The safe area is 1600 x 900 units with the ground at 760 (`engine/kit.ts`: `SAFE
   `<Lights blur={12}><Layer depth={0.5}><rect x={1020} y={362} width={44} height={20} rx={8} fill={LAMP} /></Layer></Lights>`
 - **`<Glow x y r color k?>`**: a pool of light: a wide radial gradient that falls off like real light, no filter. `k` 0 to 1: a lamp warming, a glow that breathes.
   `<Glow x={1040} y={760} r={300} color={LAMP} k={0.55 * lamp} />`
+
+- **`<Shadow x y w lift? k?>`**: a soft shadow on the ground under a thing `w` wide and `lift` above it: it shrinks and fades as the thing rises. A shadow answers the thing that casts it.
+  `<Shadow x={1240} y={GROUND} w={50} lift={GROUND - 22 - tokenY} />`
 
 ## Figures
 

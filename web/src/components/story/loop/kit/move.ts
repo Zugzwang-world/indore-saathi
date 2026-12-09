@@ -120,6 +120,23 @@ export function impact(t: number, at: number, dur = 360): number {
   return Math.exp(-4 * s) * Math.cos(s * Math.PI * 1.6) * (1 - s)
 }
 
+/**
+ * A lamp warming up from `start`: it catches, stutters a few times (its own pattern, from `seed`) and comes up to 1 over
+ * `dur` ms on an ease in, as a sodium lamp does. 0 before `start`. Multiply by a little `sway(seed, life, 3)` for life.
+ */
+export function warmUp(t: number, start: number, dur: number, seed = 1): number {
+  if (t <= start) return 0
+  const u = (t - start) / Math.max(1, dur)
+  if (u >= 1) return 1
+  const level = eased('in', u) * 0.85 + 0.15 * u
+  // The stutter: the first 55 % is cut into 9 slots, and some of them drop out.
+  if (u < 0.55) {
+    const slot = Math.floor((u / 0.55) * 9)
+    if (hash(seed, slot) < 0.42) return level * 0.12
+  }
+  return level
+}
+
 // ---------------------------------------------------------------- the rig
 
 /** Joint angles (degrees) and offsets (units), by name. */

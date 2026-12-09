@@ -2,7 +2,7 @@
 // at different depths move by different amounts (near ones faster than far ones), and a `still` layer is drawn once.
 import { Children, createContext, isValidElement, memo, useContext, type ReactNode } from 'react'
 import { SAFE_H, SAFE_W, type View } from '../engine/kit'
-import { eased, type EaseName } from './move'
+import { eased, sway, type EaseName } from './move'
 
 /**
  * One shot: at `at` ms the camera looks at (x, y), in safe-area units, at `zoom` (1 shows the safe area as the stage
@@ -51,10 +51,16 @@ const n = (v: number) => (Math.abs(v) < 1e-4 ? '0' : v.toFixed(3))
 
 /**
  * The camera. Things that are not in a Layer move as the action's layer does (depth 0.5). Give the camera at most a
- * few shots a step: one idea (a push, a pan, a rise, a move between layers).
+ * few shots a step: one idea (a push, a pan, a rise, a move between layers). `drift` (units, default 0) with `life`:
+ * the held frame breathes, the camera wandering that far and no further, slowly, so the layers part a little; it is
+ * exactly still when life is 0 (reduced motion). Keep it under about 6.
  */
-export function Camera(p: { t: number; view: View; shots: Shot[]; children: ReactNode }) {
+export function Camera(p: { t: number; view: View; shots: Shot[]; life?: number; drift?: number; children: ReactNode }) {
   const lens = lensAt(p.t, p.shots, p.view)
+  if (p.drift && p.life) {
+    lens.x += p.drift * (sway(71, p.life, 0.07) - sway(71, 0, 0.07))
+    lens.y += p.drift * 0.6 * (sway(72, p.life, 0.055) - sway(72, 0, 0.055))
+  }
   const { cx, cy, z } = lensFor(lens, 1)
   const tr = `translate(${n(lens.ox)} ${n(lens.oy)}) scale(${n(z)}) translate(${n(-cx)} ${n(-cy)})`
   return (

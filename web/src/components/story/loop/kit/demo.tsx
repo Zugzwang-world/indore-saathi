@@ -2,18 +2,19 @@
 // It returns SVG drawn in the 1600 x 900 safe area (ground at 760): mount it inside an <svg> whose viewBox is
 // viewFor(w, h), as a beat's Scene is. Nothing here ships in chapter 6; its colours are engine/kit.ts's C until ART lands.
 //
-//   0.0 s  dusk, wide. The lamp is dead.            0.6 s  the lamp stutters and warms up (Glow k, sway flicker)
+//   0.0 s  dusk, wide. The lamp is dead.            0.6 s  the lamp catches, stutters and warms (warmUp, Glow k, sway)
 //   1.2 s  she winds up (anticipate), lifts her phone: forearm, hand and dupatta arrive late (pose with `late`)
 //   2.6 s  her screen lights; 2.9 s a card springs out of it (spring), flies an arc (along) and lands (settle, burst)
 //   1.7 s to 5.4 s the camera pushes in on her, holds, then rises after the card, over three layers (Camera, Layer depth)
-//   5.4 s  a token falls, stretched, and lands with a squash (squash, impact)
-//   6.2 s  a count lands on its figure (Count). Under all of it: breath, a swaying dupatta, motes (sway, burst on `life`)
+//   5.4 s  a token falls, stretched, and lands with a squash (squash, impact); its shadow grows to meet it (Shadow)
+//   6.2 s  a count lands on its figure (Count). Under all of it: breath, a swaying dupatta, motes, the camera's drift
+//          (sway, burst and Camera drift, on `life`)
 //   Bloom: the lamp's head, the phone, the card and the motes are drawn again in Lights.
 import { memo } from 'react'
 import { C, GROUND, SAFE_W, viewFor, type View } from '../engine/kit'
 import { seeded } from '../engine/motion'
 import {
-  Camera, Count, Glow, Layer, Lights, along, anticipate, burst, impact, phase, pose, settle, spring, squash, sway,
+  Camera, Count, Glow, Layer, Lights, Shadow, along, anticipate, burst, impact, phase, pose, settle, spring, squash, sway, warmUp,
   type Pose, type PoseKey, type Shot,
 } from '.'
 
@@ -140,12 +141,9 @@ export function Her(p: { x: number; y: number; s: number; pose: Pose; life: numb
   )
 }
 
-/** The lamp, on the right: dead at first, then it stutters and warms. */
+/** The lamp, on the right: dead at first, then it catches, stutters and warms (warmUp), and lives a little (sway). */
 function lampAt(t: number, life: number): number {
-  if (t < 600) return 0
-  const warm = phase(t, 600, 900, 'in')
-  const stutter = t < 1500 ? (Math.sin(t * 0.045) > 0.2 ? 1 : 0.15) : 1
-  return Math.max(0, Math.min(1, warm * stutter * (1 + 0.04 * sway(9, life, 3))))
+  return Math.min(1, warmUp(t, 600, 1100, 4) * (1 + 0.04 * sway(9, life, 3)))
 }
 
 export default function KitDemo(p: { t: number; life: number; view?: View }) {
@@ -193,7 +191,7 @@ export default function KitDemo(p: { t: number; life: number; view?: View }) {
           <stop offset="1" stopColor={LAMP} stopOpacity="0" />
         </linearGradient>
       </defs>
-      <Camera t={t} view={view} shots={SHOTS}>
+      <Camera t={t} view={view} shots={SHOTS} life={life} drift={4}>
         <Layer depth={0.95} still>
           <rect x={-500} y={-400} width={2600} height={1100} fill="url(#kd-sky)" />
           <Skyline />
@@ -211,6 +209,7 @@ export default function KitDemo(p: { t: number; life: number; view?: View }) {
           {/* the bin, where the token lands */}
           <rect x={1300} y={GROUND - 92} width={76} height={92} rx={8} fill="#2E5A4A" />
           <rect x={1292} y={GROUND - 100} width={92} height={14} rx={6} fill="#3E7A62" />
+          {t >= 5400 && <Shadow x={1240} y={GROUND} w={50} lift={GROUND - 22 - tokenY} k={0.6 + 0.4 * lamp} />}
           {t >= 5400 && <g transform={`translate(1240 ${tokenY + 22}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(0 -22)`}>
             <circle r={22} fill={C.model} />
             <circle cx={-7} cy={-8} r={6} fill="#FFF3E6" opacity={0.5} />
