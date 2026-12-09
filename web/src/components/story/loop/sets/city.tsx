@@ -1,10 +1,10 @@
-// SETS (B14): Indore late at night, in the look (lamp-light), seen from the south and above, north at the far edge. The 56
+// SETS (B14): Indore late at night, on ART's STAGE.city (round 4), seen from the south and above, north at the far edge. The 56
 // places stand at their true positions (figs.places' u and v, at the places' true width to height); no street is drawn,
 // because no file the loop may read holds the city's streets: the ground is soft lit blocks, thickest round the places and
-// thinning between them, with the night's sky over the far edge and haze where the two meet.
+// thinning between them, with the stage's far dark over the far edge.
 import type { ReactNode } from 'react'
 
-import { HALL, Haze, LAMP, TIME, mixLab, shade } from '../art'
+import { LAMP, STAGE, mixLab, nightStage } from '../art'
 import type { View } from '../engine/kit'
 import { figs } from '../figs'
 import { Depth, PAINT, Still, f1, rng, type SetAnchor, type SetShot } from './common'
@@ -41,17 +41,17 @@ export const CITY_SHOTS = {
   oldCity: { x: CITY_ANCHORS.rajwada.x, y: CITY_ANCHORS.rajwada.y, zoom: 2.4 },
 } satisfies Record<string, SetShot>
 
-/** Late night over the city (ART's TIME.late): cold and deep, blocks in its light, warm windows, a warm light at each place. */
-const T = TIME.late
+/**
+ * ART's round 4 (ART.md, "Chapter colour, round 4"): the night city is STAGE.city, cool and dark, no speckle, no violet,
+ * no glow masses; its light is the forecast's warm pools (the scene's GroundPool), its rim a faint MOON on each block's
+ * far side. The blocks thicken round the places in the road's value, not in light.
+ */
+const NIGHT = nightStage('city', LAMP.pool, LAMP.core)
 const PAL = {
-  sky: T.sky,
-  star: '#FFF3E6',
-  haze: T.haze,
-  land: [shade(T.ground, -0.04), T.ground],
-  block: [mixLab(T.ground, T.far, 0.7), mixLab(T.far, HALL.wall, 0.2), mixLab(T.far, HALL.wall, 0.5), mixLab(T.far, HALL.wall, 0.85)],
-  rim: mixLab(HALL.wall, LAMP.warm, 0.25),
-  window: LAMP.warm,
-  glow: [LAMP.core, LAMP.amber, LAMP.ember],
+  far: STAGE.city.far,
+  bg: STAGE.city.bg,
+  block: [mixLab(STAGE.city.bg, STAGE.city.block, 0.55), STAGE.city.block, mixLab(STAGE.city.block, STAGE.city.road, 0.45), mixLab(STAGE.city.block, STAGE.city.road, 0.8)],
+  rim: NIGHT.rim,
   place: LAMP.core,
 }
 
@@ -63,18 +63,14 @@ function density(u: number, v: number) {
 }
 
 function Sky() {
-  const r = rng(57)
-  let stars = ''
-  for (let i = 0; i < 160; i++) { const x = PAINT.x0 + r() * (PAINT.x1 - PAINT.x0), y = PAINT.y0 + r() * (FAR - PAINT.y0 - 40), s = 0.5 + r() * 1.4; stars += `M${f1(x)} ${f1(y)}h${f1(s)}v${f1(s)}h${f1(-s)}z` }
   return (
     <>
       <defs>
-        <linearGradient id="city-sky" x1="0" y1={PAINT.y0} x2="0" y2={FAR + 40} gradientUnits="userSpaceOnUse">
-          {PAL.sky.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />)}
+        <linearGradient id="city-sky" x1="0" y1={FAR - 600} x2="0" y2={FAR + 40} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={PAL.far} /><stop offset="1" stopColor={PAL.bg} />
         </linearGradient>
       </defs>
       <rect x={PAINT.x0} y={PAINT.y0} width={PAINT.x1 - PAINT.x0} height={FAR + 200 - PAINT.y0} fill="url(#city-sky)" />
-      <path d={stars} fill={PAL.star} opacity={0.5} />
     </>
   )
 }
@@ -85,7 +81,7 @@ function Ground() {
   // thicker ones. A block is a ground quad (no extrusion), so nothing reads as a street: the gaps are only gaps.
   const r = rng(56)
   const tones = ['', '', '', '']
-  let win = '', rims = ''
+  let rims = ''
   const cu = 0.019, cv = cu * ASPECT
   let row = 0
   for (let v = -0.6; v < 1.25; v += cv, row++) for (let u = -0.35 + (row % 3) * cu * 0.33; u < 1.35; u += cu) {
@@ -99,34 +95,16 @@ function Ground() {
     const q = [at(-w / 2, -h / 2), at(w / 2, -h / 2), at(w / 2, h / 2), at(-w / 2, h / 2)]
     const i = k > 0.62 ? 3 : k > 0.4 ? 2 : k > 0.2 ? 1 : 0
     tones[i] += `M${f1(q[0].x)} ${f1(q[0].y)}L${f1(q[1].x)} ${f1(q[1].y)}L${f1(q[2].x)} ${f1(q[2].y)}L${f1(q[3].x)} ${f1(q[3].y)}Z`
-    if (i >= 2) rims += `M${f1(q[0].x)} ${f1(q[0].y)}L${f1(q[1].x)} ${f1(q[1].y)}`
+    rims += `M${f1(q[0].x)} ${f1(q[0].y)}L${f1(q[1].x)} ${f1(q[1].y)}`
+    // The same draws as before (so every block keeps its place and shape), now unused: the windows are gone (no speckle).
     const n = i === 3 ? 3 : i === 2 ? 2 : r() < 0.4 ? 1 : 0
-    for (let j = 0; j < n; j++) {
-      const a = at((r() - 0.5) * w, (r() - 0.5) * h), z = (0.9 + r() * 1.1) * a.s
-      win += `M${f1(a.x)} ${f1(a.y)}h${f1(z)}v${f1(z * 0.75)}h${f1(-z)}z`
-    }
+    for (let j = 0; j < n; j++) { r(); r(); r() }
   }
   return (
     <>
-      <defs>
-        <linearGradient id="city-land" x1="0" y1={FAR} x2="0" y2={900} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={PAL.haze} /><stop offset="0.18" stopColor={PAL.land[0]} /><stop offset="1" stopColor={PAL.land[1]} />
-        </linearGradient>
-        <radialGradient id="city-glow">
-          <stop offset="0" stopColor={PAL.glow[0]} stopOpacity="0.3" /><stop offset="0.3" stopColor={PAL.glow[1]} stopOpacity="0.12" /><stop offset="1" stopColor={PAL.glow[2]} stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect x={PAINT.x0} y={FAR} width={PAINT.x1 - PAINT.x0} height={PAINT.y1 - FAR} fill="url(#city-land)" />
+      <rect x={PAINT.x0} y={FAR} width={PAINT.x1 - PAINT.x0} height={PAINT.y1 - FAR} fill={PAL.bg} />
       {tones.map((d, i) => <path key={i} d={d} fill={PAL.block[i]} />)}
-      <path d={rims} stroke={PAL.rim} strokeWidth={0.7} opacity={0.4} />
-      {figs.places.map((p) => {
-        const a = CITY_ANCHORS[p.id]
-        const rx = (p.type === 'area' || p.type === 'square' ? 80 : 56) * a.s
-        return <ellipse key={p.id} cx={a.x} cy={a.y} rx={rx} ry={rx * CITY_SQUASH * 1.4} fill="url(#city-glow)" />
-      })}
-      <path d={win} fill={PAL.window} opacity={0.75} />
-      {/* Haze where the far city meets the sky. */}
-      <Haze color={PAL.haze} o={0.5} y={FAR + 10} h={220} x={PAINT.x0} w={PAINT.x1 - PAINT.x0} />
+      <path d={rims} stroke={PAL.rim} strokeWidth={0.6} opacity={0.2} />
     </>
   )
 }
@@ -146,6 +124,7 @@ export function CityLights() {
   return <Depth depth={0.5}><Places /></Depth>
 }
 
+/** Indore at night on ART's STAGE.city (`time` is kept for the contract; the city has one night now). */
 export function CitySet(p: { time?: 'night' | 'late'; view: View; uid?: string; children?: ReactNode }) {
   void p
   return (
