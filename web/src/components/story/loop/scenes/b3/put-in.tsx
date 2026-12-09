@@ -17,12 +17,12 @@ import { cellDx } from '../b2/model'
  *  cloud overhead, the venue at the street's end, a bin filling as people pass at the kerb, people and crews in front.
  *  (x, y) the thing; (lx, ly) its name, once. */
 export const INGREDIENTS = [
-  { key: 'places_real', at: 1700, x: 450, y: 420, lx: 450, ly: 548 },
-  { key: 'festivals', at: 2470, x: 800, y: 404, lx: 800, ly: 330 },
-  { key: 'monsoon', at: 2710, x: 1150, y: 270, lx: 1150, ly: 418 },
-  { key: 'events', at: 2900, x: 800, y: 548, lx: 800, ly: 640 },
-  { key: 'behaves', at: 3070, x: 560, y: 640, lx: 520, ly: 742 },
-  { key: 'people', at: 4100, x: 1080, y: 600, lx: 1220, ly: 742 },
+  { key: 'places_real', at: 1500, x: 450, y: 420, lx: 450, ly: 548 },
+  { key: 'festivals', at: 2900, x: 800, y: 404, lx: 800, ly: 330 },
+  { key: 'monsoon', at: 4300, x: 1150, y: 270, lx: 1150, ly: 418 },
+  { key: 'events', at: 4500, x: 800, y: 548, lx: 800, ly: 640 },
+  { key: 'behaves', at: 4700, x: 560, y: 640, lx: 520, ly: 742 },
+  { key: 'people', at: 4900, x: 1080, y: 600, lx: 1220, ly: 742 },
 ] as const
 
 /** The street: a road running back to the venue, roofs on both sides with a few lit windows (one static path each). */
@@ -140,11 +140,11 @@ function Behaves({ k }: { k: number }) {
   )
 }
 
-/** People reporting and crews on shift, at three times their first size (CAST-P's acting): a woman turns and points
+/** People reporting and crews on shift, at twice their first size (CAST-P's acting): a woman turns and points
  *  out the fault up the street, then an electrician walks in with his ladder at the hip, one stride, and settles (his
  *  knees ease straight). Both breathe and blink on `life`, given to the acting (not again to the figure, so the ladder
  *  stays in his hand). */
-const PEOPLE = { s: 1.26, y: 112, crewX: -160, walkAt: 300, walkFor: 1150, womanX: 250, pointAt: 150, angle: 125, ladder: 130 }
+const PEOPLE = { s: 0.84, y: 112, crewX: -110, walkAt: 300, walkFor: 1150, womanX: 250, pointAt: 150, angle: 125, ladder: 130 }
 function People({ t, life }: { t: number; life: number }) {
   const w = t - PEOPLE.walkAt
   const lad = carryLadder(Math.min(Math.max(0, w), PEOPLE.walkFor), life)
@@ -162,7 +162,9 @@ function People({ t, life }: { t: number; life: number }) {
 
 /** Staging by light: the newest ingredient leads (a little large, on its own warm light) while the earlier ones step
  *  back; once all six are in (ALL_IN) they come back together and the light gathers where they will pour. */
-const ALL_IN = 5400
+const ALL_IN = 6300
+/** The three beats' captions (the lead's list 4): one large caption each; the one before dims as the next comes. */
+const CAPTION: Record<string, number | undefined> = { places_real: 2900, festivals: 4300, behaves: undefined }
 export function PutIn({ t, life, say }: { t: number; life: number; say: (k: string) => string }) {
   if (t > POUR_END) return null
   const gather = phase(t, ALL_IN + 200, 900, 'inOut') * (1 - phase(t, POUR_END - 600, 500, 'in'))
@@ -183,15 +185,14 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
         const act = c01((t - g.at - 200) / 1300)
         const pr = POUR[i]
         const pu = c01((t - pr.at) / pr.dur)
-        // the pour: the thing gathers into a drop of light and arcs into the one row that forms from them
+        // the pour: the thing stays (it dims) and drops its dot of light into its slot of the one row, a quick cascade
         // straight into its slots of the one row (the row is built from them): its group's middle on the rail
         const to = { x: U.rx + U.rs * (cellDx(Math.floor(POUR[i].cell)) + (POUR[i].cell % 1) * 36), y: UNIT.y }
         const u = fall(pu)
         const cx = (g.x + to.x) / 2, cy = Math.min(g.y, to.y) - pr.lift * Math.hypot(to.x - g.x, to.y - g.y)
         const v = 1 - u
         const px = v * v * g.x + 2 * v * u * cx + u * u * to.x, py = v * v * g.y + 2 * v * u * cy + u * u * to.y
-        const shrink = lerp(1, 0.08, c01(pu * 1.6))
-        const drop = c01((pu - 0.3) * 3) * (pu < 1 ? 1 : 0)
+        const drop = pu > 0 && pu < 1 ? c01(pu * 6) : 0
         const rise = (1 - p) * 30
         const draw = () => {
           switch (g.key) {
@@ -205,10 +206,13 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
         }
         return (
           <g key={g.key} opacity={1 - 0.5 * back}>
-            {lead > 0 && <ellipse cx={g.x} cy={g.y + 20} rx={190} ry={130} fill="url(#s2-lead)" opacity={lead} />}
-            <g opacity={p * (1 - c01(pu * 2))} transform={`translate(${pu > 0 ? px : g.x} ${(pu > 0 ? py : g.y) + rise}) scale(${shrink * big})`}>{draw()}</g>
+            {lead > 0 && <ellipse cx={g.x} cy={g.y + 70} rx={170} ry={46} fill="url(#s2-lead)" opacity={lead} />}
+            <g opacity={p * (1 - c01(pu * 1.3))} transform={`translate(${g.x} ${g.y + rise}) scale(${big})`}>{draw()}</g>
             {drop > 0 && <circle cx={px} cy={py} r={10} fill={LAMP.amber} opacity={drop} />}
-            <Label x={g.lx} y={g.ly} text={say(g.key)} size={32} weight={800} o={p * (1 - phase(t, 8000, 300, 'in'))} />
+            {g.key in CAPTION && (
+              <Label x={g.lx} y={g.ly} text={say(g.key)} size={44} weight={900}
+                o={p * (1 - 0.6 * phase(t, CAPTION[g.key] ?? Infinity, 400, 'inOut')) * (1 - phase(t, 8000, 300, 'in'))} />
+            )}
           </g>
         )
       })}

@@ -4,11 +4,13 @@
 // outline, the jars holding 6, 3, 3, 3 and 3, the three moved signals with their before and after.
 // What is drawn here: the step's own words and the window's acting; the card, its pieces and the beads are card.tsx and
 // beads.tsx, shared with step 2.
+import type { ReactNode } from 'react'
 import type { Summit } from '../../data'
 import { phase } from '../../kit'
 import { landOf } from './beads'
-import { AMBER3, HOVER, PASSES, WINDOW, STEP1_END } from './model'
-import { Callout, Label } from './props'
+import { AMBER3, HOVER, PASSES, WINDOW, STEP1_END, arcPt, fall, mouth } from './model'
+import { GLASS, PAPER } from '../../art'
+import { Callout, Label, MUTED } from './props'
 
 /** The card's own words (its labels): the camera pulls back rather than panning, so they stay whole in frame throughout. */
 export const cardWordsAt = (_t: number) => 1
@@ -41,6 +43,54 @@ const CALLOUTS = AMBER3.map((key) => ({ key, ...HOVER[key] }))
  *  from before to after as they land, then their numbers go and their amber beads keep the change. */
 const KEEP = 'backlog'
 
+/** The city adds what it knows, as an act (the lead's list 4): an object leaves the window on an arc, lands on its
+ *  vessel's mouth with a small squash and bounce, and sinks in. `dur` the flight; `lift` the arc; `drift` eases it like
+ *  a cloud instead of a fall. */
+function Dropped({ t, at, dur, from, to, lift, drift = false, children }: {
+  t: number; at: number; dur: number; from: { x: number; y: number }; to: { x: number; y: number }; lift: number; drift?: boolean; children: ReactNode
+}) {
+  const u = (t - at) / dur
+  if (u <= 0) return null
+  const bounce = Math.min(1, Math.max(0, (t - at - dur) / 280))
+  const sink = Math.min(1, Math.max(0, (t - at - dur - 280) / 320))
+  if (sink >= 1) return null
+  const e = drift ? phase(t, at, dur, 'inOut') : fall(u)
+  const p = u >= 1 ? to : arcPt(from, to, e, lift)
+  const sq = 1 - 0.26 * Math.sin(Math.PI * bounce)
+  return (
+    <g opacity={phase(t, at, 160, 'out') * (1 - sink)}
+      transform={`translate(${p.x} ${p.y - 6 * Math.sin(Math.PI * bounce) + 30 * sink}) scale(${(1 / Math.sqrt(sq)) * (1 - 0.4 * sink)} ${sq * (1 - 0.4 * sink)})`}>
+      {children}
+    </g>
+  )
+}
+
+/** The calendar's page for the evening (a sheet with its ruled days) and the night's cloud. Drawn with their foot at 0. */
+const Page = () => (
+  <g>
+    <rect x={-26} y={-58} width={52} height={58} rx={5} fill={PAPER.base} />
+    <rect x={-26} y={-58} width={52} height={14} rx={5} fill={MUTED} />
+    <path d="M-17 -32H17M-17 -21H17M-17 -10H8" stroke={MUTED} strokeWidth={3} strokeLinecap="round" opacity={0.7} />
+  </g>
+)
+const Cloud = () => (
+  <g fill={GLASS.reflect}>
+    <circle cx={-22} cy={-16} r={16} /><circle cx={2} cy={-26} r={22} /><circle cx={26} cy={-15} r={15} />
+    <rect x={-38} y={-16} width={78} height={16} rx={8} />
+  </g>
+)
+
+function CityAct({ t }: { t: number }) {
+  const c = PASSES.dark.city
+  const cal = mouth('calendar'), sky = mouth('weather')
+  return (
+    <g>
+      <Dropped t={t} at={c - 150} dur={650} from={{ x: WINDOW.x - 40, y: WINDOW.y + 60 }} to={{ x: cal.x, y: cal.y + 6 }} lift={0.3}><Page /></Dropped>
+      <Dropped t={t} at={c + 200} dur={900} from={{ x: WINDOW.x + 10, y: WINDOW.y - 20 }} to={{ x: sky.x, y: sky.y + 4 }} lift={0.12} drift><Cloud /></Dropped>
+    </g>
+  )
+}
+
 export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) => string }) {
   const dark = sm.reports.find((r) => r.id === 'dark')
   if (!dark) return null
@@ -49,6 +99,7 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
   const words = PASSES.dark.pieces[2]
   return (
     <g>
+      <CityAct t={t} />
       <Label x={WINDOW.x - 104} y={206} text={say('from_city')} size={40} anchor="end" weight={800} o={leave * phase(t, PASSES.dark.city - 500, 360, 'out')} />
       {CALLOUTS.map((c) => {
         const m = dark.moved.find((q) => q.key === c.key)

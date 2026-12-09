@@ -7,7 +7,7 @@
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { say as sayBeat, stepsOf } from '../../figs'
 import { Camera, Lights, phase } from '../../kit'
-import { MachineLights, MachineSet } from '../../sets'
+import { MachineLights, MachineSet, SHEET_BOX } from '../../sets'
 import { ROW, SHOTS as B2_SHOTS, onStage } from '../b2/model'
 import { BeadDefs, Label, MUTED } from '../b2/props'
 import { CarriedRow } from '../b2/rows'
@@ -34,12 +34,25 @@ const sayB2 = (k: string) => sayBeat(2, k)
 export const SHOTS = [
   { at: 0, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
   { at: PULL.at, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
-  { at: PULL.at + PULL.dur, x: 800, y: 470, zoom: 1.12, ease: 'inOut' as const },
-  { at: 8800, x: 800, y: 470, zoom: 1.12 },
+  { at: PULL.at + PULL.dur, x: 800, y: 478, zoom: 1.3, ease: 'inOut' as const },
+  { at: 8800, x: 800, y: 478, zoom: 1.3 },
   { at: 9500, x: 800, y: 430, zoom: 1.25, ease: 'inOut' as const },
   { at: SHRINK.at, x: 800, y: 430, zoom: 1.25 },
   { at: SHRINK.at + SHRINK.dur, ...B3_LAST_SHOT, ease: 'inOut' as const },
 ]
+
+function SheetAxes({ say, o }: { say: (k: string) => string; o: number }) {
+  if (o <= 0) return null
+  const lx = SHEET_BOX.x - 28, ty = SHEET_BOX.y + 24, by = SHEET_BOX.y + SHEET_BOX.h
+  return (
+    <g opacity={o}>
+      <g transform={`rotate(-90 ${lx} ${ty + 90})`}><Label x={lx} y={ty + 90} text={say('unit_night')} size={30} fill={MUTED} anchor="end" /></g>
+      <path d={`M${lx - 10} ${ty + 104}V${by - 20}M${lx - 18} ${by - 32}L${lx - 10} ${by - 20}L${lx - 2} ${by - 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      <Label x={SHEET_BOX.x + 4} y={by + 34} text={`${say('unit_place')}, ${say('unit_slot').toLowerCase()}`} size={30} fill={MUTED} anchor="start" />
+      <path d={`M${SHEET_BOX.x + 330} ${by + 24}H${SHEET_BOX.x + SHEET_BOX.w}M${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 16}L${SHEET_BOX.x + SHEET_BOX.w} ${by + 24}L${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+    </g>
+  )
+}
 
 /** Where tonight's rows are at t: beat 2's three leave with its bay; they come back only when the wall is done, rising
  *  into place below it, each named by its place and its time slot like every other row. */
@@ -55,6 +68,8 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
   const xf = phase(t, XF.at, XF.dur, 'inOut')
   const signals = 1 - phase(t, 0, 320, 'in')
   const railL = TONIGHT_ROWS.x - 394 * TONIGHT_ROWS.s, railR = TONIGHT_ROWS.x + 394 * TONIGHT_ROWS.s
+  // the place names' left edge (they end at railL - 18; about 0.45 em a letter at 32), so "Tonight" sits over them, left-aligned
+  const nameL = railL - 18 - Math.max(...sm.reports.map((r) => r.place.length)) * 32 * 0.45
   const wallO = phase(t, SHRINK.at - 200, 500, 'out')
   return (
     <g>
@@ -70,6 +85,8 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
           <MachineSet part="history" view={view} uid={uid}>
             {/* the sheet of row strips comes up as the one row shrinks into its first strip */}
             <Sheet k={fillAt(t)} o={wallO} tonight={phase(t, TONIGHT_AT, 400, 'out')} uid={uid} />
+            {/* the sheet's axes, named faintly while the counts run: nights running down, places and time slots across */}
+            <SheetAxes say={say} o={0.6 * phase(t, FILL.at, 400, 'out') * (1 - phase(t, TONIGHT_AT, 400, 'inOut'))} />
           </MachineSet>
         </g>
       )}
@@ -92,7 +109,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       })}
       {/* beat 2's figure, leaving */}
       <SignalsFig k={1} o={signals} text={sayBeat(2, 'signals')} />
-      <Label x={railR + 18} y={TONIGHT_ROWS.y.garbage - 46} text={say('tonight')} size={36} anchor="start" fill="#FFB547" weight={800}
+      <Label x={nameL} y={TONIGHT_ROWS.y.garbage - 46} text={say('tonight')} size={36} anchor="start" fill="#FFB547" weight={800}
         o={phase(t, TONIGHT_AT + 700, 400, 'out')} />
       <Lights blur={12} strength={0.9} mode="screen">
         {xf < 1 && <g opacity={1 - xf}><MachineLights part="buckets" /></g>}
