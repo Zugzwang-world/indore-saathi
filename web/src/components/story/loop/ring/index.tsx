@@ -60,6 +60,9 @@ export interface RingProps {
   /** Each stop answers as the light reaches it, every lap: it pops up with a small overshoot and its own light
    *  (Report flashes, the jar pulses, History's windows, the tree, the lamp). On by itself on the arrival. */
   react?: boolean
+  /** ms since each stop was reached (0 Report .. 4 Forecast; 1e9 not yet), from a scene's own light: when given it
+   *  drives the stops' answers (with `react`, their pops) in place of the Ring's own light timing, and the lap counts as 1. */
+  hits?: number[]
   /** The year marks' small pictures (lamp, hall, towers) over the years (default true; the closing page passes false). */
   yearIcons?: boolean
   /** 0 to 1 (default 0): the Ring steps back so a scene's own thing can be the brightest at a hold. Dims the stop
@@ -242,12 +245,13 @@ export function Ring(p: RingProps): ReactElement {
   const at = p.at
   const grow = (i: number) => (b === undefined ? 1 : i === 0 ? smooth((b - 200) / 420) : smooth((b - reachB(i) + 40) / 380))
   const hitOf = (i: number) => {
+    if (p.hits) return p.hits[i] ?? 1e9
     const sh = sinceStop(sl, speed, i)
     if (b === undefined || (sl >= 0 && sh <= sl * speed)) return sh
     if (i === 0) return b >= HOME_B ? b - HOME_B : b - reachB(0)
     return b >= reachB(i) ? b - reachB(i) : 1e9
   }
-  const lapOf = (i: number) => Math.floor((sl * speed - ARRIVE[i]) / PERIOD) + 1
+  const lapOf = (i: number) => (p.hits ? 1 : Math.floor((sl * speed - ARRIVE[i]) / PERIOD) + 1)
   const minU = p.labels ?? MIN_U
   const fs = unit > 0 ? Math.max(minU, MIN_PX / unit) : minU
 
