@@ -251,8 +251,11 @@ function City() {
         <path key={i} d={`M${a} ${b} L${c} ${d}`} stroke={C.map.minor} strokeWidth={8} />
       ))}
       {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={7} fill={C.map.labelDim} />)}
-      {pools.map(([x, y, c], i) => <G key={i} x={x} y={y} r={90 + c * c * 150 * (i === 0 ? 1.15 : 0.8)} c={LAMP.amber} o={0.55 + c * 0.4} />)}
-      {pools.map(([x, y], i) => <circle key={`p${i}`} cx={x} cy={y} r={11} fill={LAMP.core} />)}
+      {pools.map(([x, y, c], i) => <G key={i} x={x} y={y} r={90 + c * c * 150 * (i === 0 ? 1.15 : 0.8)} c={MODEL.glow} o={0.55 + c * 0.4} />)}
+      {pools.map(([x, y], i) => <circle key={`p${i}`} cx={x} cy={y} r={11} fill={MODEL.core} />)}
+      {/* What the dark-road report changed, in amber, at BCC's parking road. */}
+      <G x={1050} y={455} r={80} c={LAMP.amber} o={0.95} />
+      <circle cx={1050} cy={455} r={9} fill={LAMP.core} />
     </g>
   )
 }
@@ -463,17 +466,18 @@ export function ScreenFrame({ screen }: { screen: Screen }) {
 
 /**
  * The strip: sixteen frames in the presenter's order, `cols` to a row, each with a ribbon under it (its horizon at the
- * step's start, then at its end) and its number and title. `w` is a tile's width in px.
+ * step's start, then at its end) and its number and title. `w` is a tile's largest width in px: tiles shrink to fit
+ * their box, so the strip is always `cols` to a row.
  */
 export default function ColourScript({ cols = 8, w = 220, captions = true }: { cols?: number; w?: number; captions?: boolean }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, ${w}px)`, gap: 14, padding: 18, background: C.bg, fontFamily: LABEL.font }}>
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, ${w}px))`, gap: 14, padding: 18, background: C.bg, fontFamily: LABEL.font }}>
       {COLOUR_SCRIPT.map((s, i) => {
         const a = stopAt(TIME[s.from].sky, 0.95)
         const b = stopAt(TIME[s.time].sky, 0.95)
         return (
           <figure key={s.id} style={{ margin: 0 }}>
-            <div style={{ width: w, height: (w * 9) / 16, borderRadius: 4, overflow: 'hidden' }}>
+            <div style={{ width: '100%', aspectRatio: '16 / 9', borderRadius: 4, overflow: 'hidden' }}>
               <ScreenFrame screen={s} />
             </div>
             <div style={{ height: 6, marginTop: 4, borderRadius: 3, background: `linear-gradient(90deg, ${a}, ${b})` }} />

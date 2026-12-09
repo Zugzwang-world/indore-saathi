@@ -17,7 +17,7 @@ One evening in one light, in full colour. A deep layered dusk; haze between the 
 ## The palette (`palette.png`)
 
 - **Built from the site's tokens** (`design/look.json`, read only; `engine/kit.ts`'s `C`). Nothing in a scene is a colour that is not in `art/tokens.ts`.
-- **Amber** (`LAMP.amber` `#FFB547`) is the citizen's light and what a report changed: a phone's screen, a lit lamp, the moved beads, tonight's rows, the forecast's pools. **Violet** (`MODEL.glow` `#B89CFF`) is the models: trees of light, lanterns. **Red** (`RED.mark` `#FF3B4E`) marks a piece of a report before it lifts, and nothing else.
+- **Amber** (`LAMP.amber` `#FFB547`) is the citizen's light and what a report changed: a phone's screen, a lit lamp, the moved beads, tonight's rows, what a report changed on the map. **Violet** (`MODEL.glow` `#B89CFF`) is the models: trees of light, lanterns, and **the forecast's light falling on the city** (`MODEL.core` at a pool's heart, `LIGHT.glow.forecast`). **Red** (`RED.mark` `#FF3B4E`) marks a piece of a report before it lifts, and nothing else.
 - **Blend in OKLab, never RGB:** `mixLab(a, b, k)`, `shade(c, d)`, `inLight(base, time, k)`, `skyBetween(a, b, k)`. `alpha(c, a)` for rgba().
 - **Three tones a material** (`Tone`: `lit`, `base`, `shade`): stone, iron, brass, steel, wood, clay, cane, glass, foliage, the five skins (`SKIN[0]` light to `SKIN[4]` deep; a crowd mixes them, a named person keeps hers), and cloth in the kind colours (`CLOTH.marigold, rose, sky, slate, violet, rani, leaf, red` plus `cotton, indigo, khaki, maroon`). Block print: `PRINT` (amber diamonds on rose).
 - **Agents:** `AGENT[id]` is each agent's colour (agents.json). A report is `spark(agent)`; the three reports' lights are `REPORT_LIGHT` (garbage amber, traffic violet, dark road rose). A crew wears `uniform(agent)` (as CAST-T drew it): workwear in one deep indigo (`WORKWEAR`), a hi-vis vest in the agent's own colour (`vest`) with two cream reflective bands (`reflect`), a cap or helmet in the agent's colour a little deeper (`cap`); lit like everything else. The chief is `CHIEF` (mint).
@@ -32,7 +32,7 @@ The night passes as the chapter does; the city learns overnight and is ready by 
 | The arrival | `arrival`: the site's ground on top, a dusk glow low | the loop's travelling amber light |
 | Beat 1 | `dusk` to `night` across step 1, `night` in step 2 | three sparks over three places; then the chief and four lit agents |
 | Beats 2, 3, 4 | `machine`: under 15% brightness, lit only by what is in it | the red mark; the beads; tonight's amber rows; one violet tree; the shrinking dark pool; seventeen lanterns |
-| Beat 5 | `late`: cold and deep over the city | the forecast's amber pools (BCC the largest); then the relit lamp at BCC |
+| Beat 5 | `late`: cold and deep over the city | the forecast's pools of the models' violet-white light (BCC the largest), with amber only where a report changed it; then the relit lamp at BCC |
 | Beat 6 | `firstLight` (blue hour) in steps 1 and 2; **`gold` only in step 3** | the loop with its nights; Day 90 lit beside Day 1; the crews in place in the first gold |
 | The closing page | `sunrise`: its top is the site's ground | "Indore Saathi" over the sunrise |
 
@@ -66,7 +66,7 @@ The night passes as the chapter does; the city learns overnight and is ready by 
 
 ## Light (`light.png`)
 
-- **The key light is always a thing in the picture:** the hall's glass and the lamps at BCC; one hanging lantern and then the beads in the machine; the forecast's pools over the city; the sun low in the east at dawn (`TIME[t].key`).
+- **The key light is always a thing in the picture:** the hall's glass and the lamps at BCC; one hanging lantern and then the beads in the machine; the forecast's pools (the models' light) over the city; the sun low in the east at dawn (`TIME[t].key`).
 - **The rim:** on the side of every figure and thing that faces the key, in `TIME[t].rim`, at 0.85. Width by shot: wide 1.5, middle 2.5, close 4 (`LIGHT.rim`). One shape: `<RimShape d fill rim w light />`. A person of many parts: one `<RimFilter id rim w light />` in the scene's defs and `filter="url(#id)"` on the person's group (one filter a figure, never one a part). `light` is the direction the light comes from, in degrees (0 from the right, 180 from the left, 270 from above).
 - **The shadow side:** a figure's colours are `inLight(base, time, 0.35)`; the side away from the key uses the material's `shade`.
 - **Glow and bloom** (KIT's `Glow` and `Lights`): `Glow` for pools of light, no filter (`LIGHT.glow`: a lamp's pool is 1.6 times the lamp's height across, squashed to 0.28 on the ground, k 0.55; a lamp's head 0.35 times its height, k 0.7; a phone 60, k 0.6; a spark 18, k 0.9; a bead 14, k 0.5; a lantern 70, k 0.6; the forecast 120, k 0.7). **One `Lights` a scene**, last in the Camera, holding only the sources (a lamp's glass, a phone's screen, sparks, beads, lit windows, lanterns): `mode="add"` in the world, `"screen"` in the machine, blur 12.

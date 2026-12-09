@@ -130,11 +130,14 @@ export const TIME: Record<TimeOfDay, Time> = {
     haze: '#3A2A6A', hazeO: 0.18, far: '#140F28', ground: '#2E1C14', rim: '#D9CCFF',
     shadowTint: '#0B0818', shadowK: 0.8, key: { x: 0.5, y: 0.2, color: '#FFD27A', what: 'one hanging lantern; then what is lit in the room' }, stars: 0,
   },
-  /** Beat 5: late night over the city, cold and deep, so the forecast's amber falls on it clearly. */
+  /**
+   * Beat 5: late night over the city, cold and deep, so the forecast (the models' violet-white light) falls on it
+   * clearly, and the amber of what a report changed stands out on it.
+   */
   late: {
     sky: [[0, '#0A0820'], [0.45, '#151036'], [0.8, '#22184A'], [1, '#3A2A5E']],
     haze: '#3A2A5E', hazeO: 0.2, far: '#1E1638', ground: '#1D1633', rim: '#B8C4FF',
-    shadowTint: '#0C0A22', shadowK: 0.72, key: { x: 0.5, y: 0.6, color: '#FFB547', what: 'the forecast falling as light' }, stars: 0.9,
+    shadowTint: '#0C0A22', shadowK: 0.72, key: { x: 0.5, y: 0.6, color: '#E6DCFF', what: "the forecast falling as the models' light" }, stars: 0.9,
   },
   /** Beat 6, steps 1 and 2: the blue hour before dawn. No gold yet. */
   firstLight: {
@@ -241,7 +244,8 @@ export const LIGHT = {
     spark: { r: 18, k: 0.9 },
     bead: { r: 14, k: 0.5 },
     lantern: { r: 70, k: 0.6 },
-    forecast: { r: 120, k: 0.7 },
+    /** The forecast is the models' light falling on the city (MODEL.core at the heart, MODEL.glow round it); amber only where a report changed it. */
+    forecast: { r: 120, k: 0.7, core: '#F0E8FF', color: '#B89CFF' },
   },
   /** KIT's Shadow under every foot and every thing that stands: w = 0.4 x the figure's height; colour SHADOW. */
   contact: { w: 0.4, color: SHADOW, o: 0.42 },
