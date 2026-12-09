@@ -12,12 +12,20 @@ import { LAMP } from '../../art'
 import { Apart, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
-import { ARRIVE, CARD, JARS, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, colDx, onStage, rowHead } from './model'
+import { ARRIVE, CARD, JARS, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, colDx, onStage, rowHead, TARGET, flyEnd } from './model'
 import { BeadDefs, Label, MUTED, WindowLight } from './props'
 import { Room } from './room'
 import { Same18 } from './same18'
 
 const ids = stepsOf(2).map((s) => s.id)
+
+/** Each vessel squashes as the dark road's piece lands in it: a quick catch, then settles (list 7). */
+function catchK(t: number, id: string): number {
+  const pc = PASSES.dark.pieces.find((p) => TARGET[p.from] === id)
+  if (!pc) return 0
+  const dt = t - flyEnd(pc)
+  return dt <= 0 || dt >= 360 ? 0 : Math.min(1, 2.6 * Math.sin(Math.PI * (dt / 360)) * (1 - dt / 360))
+}
 
 /** Each report's place at the start of its row, as the row lands: three different reports, now comparable. */
 function Places({ t, sm }: { t: number; sm: { reports: { id: string; place: string }[] } }) {
@@ -74,7 +82,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
         {/* the vessels and the window's things belong to the set: the near arcade passes in front of them */}
         <MachineSet part="buckets" view={view} uid={uid} focus={0.12 + 0.88 * lamp}>
-          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} winO={1 - phase(t, STEP1_END + 200, 600, 'inOut')} names={phase(t, 700, 500, 'out')} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
+          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} winO={1 - phase(t, STEP1_END + 200, 600, 'inOut')} gulp={(id) => catchK(t, id)} names={phase(t, 700, 500, 'out')} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
         </MachineSet>
         <Depth depth={0.5}><path d={DEAD_GLASS} fill={LAMP.dead} /></Depth>
         <defs>

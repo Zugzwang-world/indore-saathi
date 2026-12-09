@@ -14,8 +14,10 @@ function lines(name: string): string[] {
   return [w.slice(0, h).join(' '), w.slice(h).join(' ')]
 }
 
-export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 }, names = 1, held = 1, arrive, winO = 1 }: {
+export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 }, names = 1, held = 1, arrive, winO = 1, gulp }: {
   say: (k: string) => string; life: number; uid: string; dim?: number; fill?: Map<string, number>; win?: { tip: number; ticks: number; moon?: number }; names?: number; held?: number; winO?: number
+  /** The vessel's own squash as a piece lands in it (0..1, kit impact-shaped). */
+  gulp?: (id: string) => number
   /** 0..1 per vessel: it rises into its niche as it is about to receive (omit: all there). */
   arrive?: (id: string) => number
 }) {
@@ -26,7 +28,7 @@ export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 }
           // the report's three vessels lead; the city's two (its calendar, its weather) are held back for its own act
           <g key={j.id} opacity={(j.id === 'calendar' || j.id === 'weather' ? held : 1) * (arrive ? arrive(j.id) : 1)}
             transform={arrive ? `translate(0 ${30 * (1 - arrive(j.id))})` : undefined}>
-            <Bucket x={j.x} y={760 - 10} id={j.id} lit={0.3 + 0.12 * (fill?.get(j.id) ?? 0)} />
+            <Bucket x={j.x} y={760 - 10} id={j.id} lit={0.3 + 0.12 * (fill?.get(j.id) ?? 0)} gulp={gulp ? gulp(j.id) : 0} />
             {/* one <text>, its lines as tspans, so a two-line name reads as one piece */}
             <Text x={j.x} y={headY(j.id)} lines={lines(say(j.id))} size={34} o={names} lead={38 / 34} />
           </g>
