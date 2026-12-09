@@ -29,7 +29,7 @@ const f1 = (n: number) => n.toFixed(1)
 /** The head's yaw from the pose's turn: 0 three-quarter to the right, 1 profile, -1 looking back over the shoulder. */
 export const yawOf = (p?: Pose) => Math.max(-0.85, Math.min(1.42, 0.5 + 0.95 * j(p, 'turn')))
 
-export function Head({ d, p, paint, base, light }: {
+export function Head({ d, p, paint, base, light, lod = 1 }: {
   d: HeadDress
   p?: Pose
   /** A colour as this pass and this light draw it. */
@@ -38,6 +38,8 @@ export function Head({ d, p, paint, base, light }: {
   base: boolean
   /** The phone's light on the face, 0..1. */
   light: number
+  /** Detail: 1 every feature, 0 (a wide shot) eyes, brows and a mouth only. */
+  lod?: number
 }) {
   const yaw = yawOf(p)
   const s = Math.sin(yaw)
@@ -92,18 +94,18 @@ export function Head({ d, p, paint, base, light }: {
       <ellipse cx={f1(10 * s)} cy={15} rx={19} ry={15.5} fill={skin} />
       {base && light > 0.01 && (
         <g>
-          <ellipse cx={f1(10 * s)} cy={15} rx={19} ry={15.5} fill={LOOK.screen} opacity={0.16 * light} />
-          <ellipse cx={f1(12 * s + 3)} cy={19} rx={13} ry={10} fill={LOOK.screenHot} opacity={0.1 * light} />
+          <ellipse cx={f1(10 * s)} cy={15} rx={19} ry={15.5} fill={LOOK.screen} opacity={0.11 * light} />
+          <ellipse cx={f1(12 * s + 3)} cy={19} rx={13} ry={10} fill={LOOK.screenHot} opacity={0.07 * light} />
         </g>
       )}
-      {ears.map((th) => (
+      {base && ears.map((th) => (
         <g key={th}>
           <ellipse cx={f1(X(th, 28))} cy={3} rx={f1(2.6 + 3.6 * V(th))} ry={7.5} fill={skin} />
           {base && <ellipse cx={f1(X(th, 28) + 0.6 * Math.sign(Math.sin(yaw + th)))} cy={3.5} rx={f1(1 + 1.6 * V(th))} ry={4} fill={paint(mixC(d.skin, LOOK.night, 0.3))} />}
           {base && d.earrings && <circle cx={f1(X(th, 28))} cy={12.5} r={3.2} fill={paint(LOOK.gold)} />}
         </g>
       ))}
-      {base && <Features d={d} X={X} V={V} s={s} c={c} paint={paint} eyes={eyes} worry={worry} ease={ease} wide={wide} lid={lid} mouth={mouth} jaw={jaw} gx={gx} gy={gy} />}
+      {base && <Features lod={lod} d={d} X={X} V={V} s={s} c={c} paint={paint} eyes={eyes} worry={worry} ease={ease} wide={wide} lid={lid} mouth={mouth} jaw={jaw} gx={gx} gy={gy} />}
       {/* the front hair, then a cap or a hard hat */}
       {!hatted && <path d={cap} fill={hairC} />}
       {base && !hatted && <path d={`M${f1(hb.cx - 10)} ${f1(hb.cy - 29)}Q${f1(hb.cx + 6)} ${f1(hb.cy - 33)} ${f1(hb.cx + 19)} ${f1(hb.cy - 25)}`} fill="none" stroke={paint(mixC(d.hair, '#8A7898', 0.4))} strokeWidth={2.2} strokeLinecap="round" opacity={0.8} />}
@@ -113,8 +115,8 @@ export function Head({ d, p, paint, base, light }: {
   )
 }
 
-function Features({ d, X, V, s, c, paint, eyes, worry, ease, wide, lid, mouth, jaw, gx, gy }: {
-  d: HeadDress; X: (th: number, r?: number) => number; V: (th: number) => number; s: number; c: number
+function Features({ lod, d, X, V, s, c, paint, eyes, worry, ease, wide, lid, mouth, jaw, gx, gy }: {
+  lod: number; d: HeadDress; X: (th: number, r?: number) => number; V: (th: number) => number; s: number; c: number
   paint: (c: string) => string; eyes: number[]; worry: number; ease: number; wide: number; lid: number; mouth: number; jaw: number; gx: number; gy: number
 }) {
   const hair = paint(d.hair)
@@ -127,7 +129,7 @@ function Features({ d, X, V, s, c, paint, eyes, worry, ease, wide, lid, mouth, j
   return (
     <g>
       {/* cheeks */}
-      {[-0.78, 0.78].filter((th) => V(th) > 0.25).map((th) => (
+      {lod > 0 && [-0.78, 0.78].filter((th) => V(th) > 0.25).map((th) => (
         <ellipse key={th} cx={f1(X(th, R * 0.78))} cy={10} rx={f1(5.8 * V(th))} ry={3.4} fill={paint(LOOK.blush)} opacity={fem ? 0.3 : 0.18} />
       ))}
       {/* the eyes: white, iris, pupil, catchlight; the upper lid over them, its lash line; then the brow */}
@@ -155,8 +157,8 @@ function Features({ d, X, V, s, c, paint, eyes, worry, ease, wide, lid, mouth, j
               <g>
                 <path d={`M${f1(ex - w)} ${ey}Q${f1(ex)} ${f1(ey - 1.32 * hU0)} ${f1(ex + w)} ${ey}Q${f1(ex)} ${f1(ey + 1.65 * hD)} ${f1(ex - w)} ${ey}Z`} fill={paint(LOOK.eyeWhite)} />
                 <circle cx={f1(ix)} cy={f1(iy)} r={f1(r)} fill={paint(LOOK.iris)} />
-                <circle cx={f1(ix)} cy={f1(iy)} r={f1(r * 0.5)} fill={paint(LOOK.pupil)} />
-                <circle cx={f1(ix - 1.3)} cy={f1(iy - 1.6)} r={1.35} fill={paint('#FFFFFF')} />
+                {lod > 0 && <circle cx={f1(ix)} cy={f1(iy)} r={f1(r * 0.5)} fill={paint(LOOK.pupil)} />}
+                {lod > 0 && <circle cx={f1(ix - 1.3)} cy={f1(iy - 1.6)} r={1.35} fill={paint('#FFFFFF')} />}
               </g>
             )}
             <path d={`M${f1(ex - w - 1.2)} ${ey + 0.4}Q${f1(ex)} ${f1(ey - 1.32 * hU0 - 1.6)} ${f1(ex + w + 1.2)} ${ey + 0.4}Q${f1(ex)} ${f1(ey - 1.32 * hU)} ${f1(ex - w - 1.2)} ${ey + 0.4}Z`} fill={lidSkin} />
@@ -197,9 +199,9 @@ function Cap({ s, color, band, brim }: { s: number; color: string; band?: string
   const cx = -1.5 * s
   return (
     <g>
-      <path d={`M${f1(cx - 32)} -9A32 27 0 0 1 ${f1(cx + 32)} -9Z`} fill={color} />
-      {band && <path d={`M${f1(cx - 32)} -9L${f1(cx + 32)} -9L${f1(cx + 31)} -16L${f1(cx - 31)} -16Z`} fill={band} />}
-      <ellipse cx={f1(cx + 24 * s)} cy={-8} rx={f1(9 + 14 * Math.abs(s))} ry={3.6} fill={brim} />
+      <path d={`M${f1(cx - 31)} -8A31 24.5 0 0 1 ${f1(cx + 31)} -8Z`} fill={color} />
+      {band && <path d={`M${f1(cx - 31)} -8L${f1(cx + 31)} -8L${f1(cx + 30)} -14.5L${f1(cx - 30)} -14.5Z`} fill={band} />}
+      <ellipse cx={f1(cx + 22 * s)} cy={-7.5} rx={f1(8 + 11 * Math.abs(s))} ry={3.2} fill={brim} />
     </g>
   )
 }

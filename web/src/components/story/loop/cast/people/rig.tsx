@@ -233,7 +233,9 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
   const braid = hang(-16, -170, -6 - cloth * 0.35, -cloth * 0.35, 62, 7)
   const bagA = -cloth * 0.5 + hemDx * 0.6
 
+  const hemLv = torsoLv[torsoLv.length - 1]
   function body(base: boolean) {
+    const fine = base && s >= 0.7 // the small things, only where they can be seen
     const P = (c: string) => (base ? mixC(c, LOOK.night, night * 0.62) : rimC)
     const F = (c: string) => (base ? mixC(c, LOOK.night, night * 0.62 * (1 - 0.82 * faceLight)) : rimC)
     const lit = (c: string) => P(mixC(c, rimC, 0.2 * rim))
@@ -253,7 +255,7 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
     const leg = (L: { m: Pt; e: Pt }, hx: number) => (
       <g>
         {kind !== 'saree' && <path d={`M${hx} -96L${f1(L.m[0])} ${f1(L.m[1])}L${f1(L.e[0])} ${f1(L.e[1])}`} fill="none" stroke={legC} strokeWidth={legW} strokeLinecap="round" strokeLinejoin="round" />}
-        <ellipse cx={f1(L.e[0] + 5)} cy={f1(Math.min(-3.5, L.e[1] - 3))} rx={11} ry={5} fill={shoes} />
+        {base && <ellipse cx={f1(L.e[0] + 5)} cy={f1(Math.min(-3.5, L.e[1] - 3))} rx={11} ry={5} fill={shoes} />}
       </g>
     )
     const arm = (sh: Pt, el: Pt, hd: Pt, a: number, front: boolean) => (
@@ -261,7 +263,7 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
         <path d={`M${f1(sh[0])} ${f1(sh[1])}L${f1(el[0])} ${f1(el[1])}`} stroke={front || !base ? sleeveC : shade(dress.top)} strokeWidth={13.5} strokeLinecap="round" />
         <path d={`M${f1(el[0])} ${f1(el[1])}L${f1(hd[0])} ${f1(hd[1])}`} stroke={front || !base || sleeve !== 'long' ? foreC : shade(dress.top)} strokeWidth={11} strokeLinecap="round" />
         {sleeve === 'three' && <path d={`M${f1(el[0])} ${f1(el[1])}L${f1(mix(el[0], hd[0], 0.42))} ${f1(mix(el[1], hd[1], 0.42))}`} stroke={sleeveC} strokeWidth={12.5} strokeLinecap="round" />}
-        {!(front && phone > 0.02) && <Hand x={hd[0]} y={hd[1]} a={a} color={front ? F(dress.skin) : P(dress.skin)} />}
+        {base && !(front && phone > 0.02) && <Hand x={hd[0]} y={hd[1]} a={a} color={front ? F(dress.skin) : P(dress.skin)} />}
       </g>
     )
     return (
@@ -273,13 +275,14 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
           {/* behind the body: the pallu's or dupatta's tail, the braid, the bag, the back arm */}
           {(dress.drape && (kind === 'kameez' || kind === 'saree')) && <path d={ribbon(tail, (u) => 13 + u * 6)} fill={base ? shade(dress.drape) : rimC} />}
           {base && dress.drape && dress.trim && (kind === 'kameez' || kind === 'saree') && <path d={ribbon(tail.slice(-3), () => 19)} fill={shade(dress.trim)} />}
-          {dress.hairKind === 'braid' && (
+          {base && dress.hairKind === 'braid' && (
             <g>
-              {braid.map(([bx2, by2], i) => <ellipse key={i} cx={f1(bx2)} cy={f1(by2)} rx={6.6 - i * 0.35} ry={6.4} fill={P(i % 2 ? mixC(dress.hair, '#3A2A3E', 0.25) : dress.hair)} />)}
-              {base && <circle cx={f1(braid[7][0])} cy={f1(braid[7][1] + 6)} r={3} fill={P(dress.trim ?? LOOK.rose)} />}
+              <path d={ribbon(braid, (u) => 12.5 - u * 4)} fill={P(dress.hair)} />
+              {fine && braid.slice(1, 7).map(([bx2, by2], i) => <path key={i} d={`M${f1(bx2 - 5 + i * 0.3)} ${f1(by2 - 2)}Q${f1(bx2)} ${f1(by2 + 3)} ${f1(bx2 + 5 - i * 0.3)} ${f1(by2 - 2)}`} fill="none" stroke={P(mixC(dress.hair, '#5A4A68', 0.35))} strokeWidth={1.6} />)}
+              <circle cx={f1(braid[7][0])} cy={f1(braid[7][1] + 3)} r={3} fill={P(dress.trim ?? LOOK.rose)} />
             </g>
           )}
-          {dress.bag && (
+          {base && dress.bag && (
             <g transform={`rotate(${f1(bagA)} -12 -140)`}>
               <path d={closed([[-36, -112], [-36, -112], [-14, -112], [-14, -112], [-13, -88], [-13, -88], [-37, -88], [-37, -88]])} fill={P(dress.bag)} />
               {base && <path d="M-36 -105 Q-25 -99 -14 -105" fill="none" stroke={shade(dress.bag)} strokeWidth={2.2} />}
@@ -295,6 +298,15 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
           {kind === 'saree' && garment(skirtLv, dress.top, dress.trim)}
           {base && kind === 'saree' && [6, 12, 18].map((px) => <path key={px} d={`M${px} -96 L${f1(px + 2 + hemDx * 0.6)} -6`} stroke={shade(dress.top)} strokeWidth={1.6} />)}
           {garment(torsoLv, kind === 'saree' ? (dress.drape ?? dress.top) : dress.top, kind === 'kurta' || kind === 'kameez' ? dress.trim : undefined)}
+          {fine && (kind === 'kurta' || kind === 'kameez') && [-0.3, 0.25].map((u) => (
+            <path key={u} d={`M${f1(1 + u * 18)} -104Q${f1(1 + u * 22 + hemDx * 0.4)} -80 ${f1(1 + u * 30 + hemDx)} ${f1(hemLv[0] - 2)}`} fill="none" stroke={shade(dress.top)} strokeWidth={1.8} opacity={0.8} />
+          ))}
+          {fine && dress.trim && (kind === 'kurta' || kind === 'kameez') && [0.12, 0.31, 0.5, 0.69, 0.88].map((u) => {
+            const hx = hemLv[1] + (hemLv[2] - hemLv[1]) * u
+            const hy = hemLv[0] - 3.2
+            return <path key={u} d={`M${f1(hx)} ${f1(hy - 2.6)}L${f1(hx + 2.6)} ${f1(hy)}L${f1(hx)} ${f1(hy + 2.6)}L${f1(hx - 2.6)} ${f1(hy)}Z`} fill={P(mixC(dress.trim!, dress.top, 0.55))} />
+          })}
+          {fine && kind === 'kameez' && [top + 20, top + 27, top + 34].map((yy) => <circle key={yy} cx={2} cy={f1(yy)} r={1.5} fill={P(dress.trim ?? LOOK.gold)} />)}
           {kind === 'vest' && garment(vestLv, dress.vest ?? LOOK.marigold)}
           {dress.jacket && garment(vestLv.map(([yy, l, r]) => [yy, l - (dress.build ?? 0), r + (dress.build ?? 0)] as Lv), dress.jacket)}
           {base && dress.jacket && [-132, -118, -104].map((yy) => <circle key={yy} cx={3} cy={yy} r={1.6} fill={P(LOOK.gold)} />)}
@@ -309,13 +321,15 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
           {/* the neck, the head */}
           <path d={closed([[-5, -165], [9, -165], [9, -146], [9, -146], [-5, -146], [-5, -146]])} fill={F(mixC(dress.skin, LOOK.night, 0.12))} />
           <g transform={`translate(${HEAD.x} ${f1(HEAD.y + shY * 0.5)}) rotate(${f1(j(p, 'tilt'))} 0 26)`}>
-            <Head d={dress} p={p} paint={F} base={base} light={faceLight} />
+            <Head d={dress} p={p} paint={F} base={base} light={faceLight} lod={s < 0.5 ? 0 : 1} />
           </g>
           {/* the dupatta over the shoulders, then its front end */}
           {kind === 'kameez' && dress.drape && (
             <g>
               <path d={`M-19 ${f1(top + 3)}C-10 ${f1(top + 17)} 6 ${f1(top + 20)} 21 ${f1(top + 5)}L22 ${f1(top + 15)}C8 ${f1(top + 29)} -12 ${f1(top + 27)} -21 ${f1(top + 15)}Z`} fill={P(dress.drape)} />
+              {fine && <path d={`M-16 ${f1(top + 10)}C-6 ${f1(top + 21)} 8 ${f1(top + 22)} 20 ${f1(top + 11)}`} fill="none" stroke={shade(dress.drape)} strokeWidth={1.8} />}
               <path d={ribbon(frontEnd, (u) => 11 + u * 3)} fill={P(dress.drape)} />
+              {fine && <path d={`M${f1(frontEnd[1][0] - 2)} ${f1(frontEnd[1][1])}L${f1(frontEnd[5][0] - 2)} ${f1(frontEnd[5][1])}`} stroke={shade(dress.drape)} strokeWidth={1.6} />}
               {base && dress.trim && <path d={ribbon(frontEnd.slice(-2), () => 14)} fill={P(dress.trim)} />}
             </g>
           )}
@@ -328,6 +342,11 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
             </g>
           )}
           {arm(shF, elF, hdF, handA, true)}
+          {fine && dress.earrings && (
+            <g transform={`translate(${f1(mix(elF[0], hdF[0], 0.84))} ${f1(mix(elF[1], hdF[1], 0.84))}) rotate(${f1(-handA)})`}>
+              <path d="M-6.5 0 L6.5 0 M-6.5 3.2 L6.5 3.2" stroke={P(LOOK.gold)} strokeWidth={1.8} strokeLinecap="round" />
+            </g>
+          )}
           {base && holding && <g transform={`translate(${f1(hdF[0])} ${f1(hdF[1])}) rotate(${f1(90 - handA)})`}>{holding}</g>}
           {phone > 0.02 && (
             <g transform={`translate(${f1(hdF[0])} ${f1(hdF[1])}) rotate(${f1(16 * phone)})`} opacity={Math.min(1, phone * 3)}>

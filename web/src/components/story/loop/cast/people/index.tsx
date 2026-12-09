@@ -116,7 +116,7 @@ export function Patrol({ torch = 0, ...p }: PersonProps & { torch?: number }) {
   return (
     <Figure
       {...p}
-      dress={crew(A.women_safety, { skin: SK[3], hairKind: 'cap', hat: mixC(A.women_safety, '#4A1A2A', 0.45), top: LOOK.navy, legs: '#232338', earrings: true })}
+      dress={crew(A.women_safety, { skin: SK[3], hairKind: 'cap', hat: '#2A2C46', band: A.women_safety, top: LOOK.navy, legs: '#232338', earrings: true })}
       holding={p.holding ?? (
         <g>
           {torch > 0 && <path d="M30 -2 L190 -44 L190 40 L30 2 Z" fill="#FFF1D0" opacity={0.18 * torch} />}
@@ -145,3 +145,4 @@ export function Vendor(p: PersonProps) {
 }
 
 export { POSE, walk } from './poses'
+export { autoPassenger, beckon, blinkAt, climb, foodcourtMan, idle, roadWoman, roadWomanAtEase, tipBin } from './acts'

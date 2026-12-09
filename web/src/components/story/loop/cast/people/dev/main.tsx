@@ -3,9 +3,9 @@
 // ?page=woman|man|face|sizes|crews|crowd|read|auto ; &t=ms plays a beat's acting at that time (woman, man, auto).
 import { createRoot } from 'react-dom/client'
 import type { ReactElement, ReactNode } from 'react'
-import { pose, sway } from '../../../kit'
+import { sway } from '../../../kit'
 import { SHOT, type Pose } from '../../things/base'
-import { Citizen, Electrician, Patrol, POSE, SanitationCrew, TrafficPolice, Vendor, Volunteer, walk, type CitizenWho, type Light } from '..'
+import { Citizen, Electrician, foodcourtMan, Patrol, POSE, roadWoman, SanitationCrew, TrafficPolice, Vendor, Volunteer, walk, autoPassenger, type CitizenWho, type Light } from '..'
 
 const q = new URLSearchParams(location.search)
 const page = q.get('page') ?? 'woman'
@@ -44,39 +44,13 @@ function Name({ x, y, text }: { x: number; y: number; text: string }) {
 const lamp: Light = { side: 1, rim: 0.85, night: 0.15 }
 const dark: Light = { side: 1, rim: 0.25, night: 0.75 }
 
-/** Beat 1, the parking road: she walks, slows under the dead lamp, looks back, lifts her phone (STUDY 7, 9). */
-export function womanAt(ms: number) {
-  const m = Math.min(ms, 2400)
-  const stride = m < 1600 ? m / 1000 : 1.6 + (m - 1600) / 1400
-  const walking = ms < 2400 ? 1 - Math.max(0, (ms - 1600) / 800) : 0
-  const p = pose(ms, [
-    [0, { ...POSE.wary, shrug: 0.2, brow: 0.3, cloth: 14 }],
-    [1600, { ...POSE.wary, shrug: 0.4, brow: 0.5, cloth: 14 }],
-    [2400, { ...POSE.wary, cloth: -10 }, 'out'],
-    [2850, { ...POSE.lookBack, cloth: 8 }, 'out'],
-    [3150, { ...POSE.lookBack, cloth: 4 }],
-    [3500, { ...POSE.wary, shrug: 1, brow: 1, cloth: -4 }, 'out'],
-    [4100, { ...POSE.phoneInDark, cloth: 0 }, 'out'],
-  ], { cloth: 170, turn: 60, phone: 80 })
-  return { ...p, ...walk(stride * Math.PI * 2, walking), cloth: p.cloth + walking * 10 }
-}
-
-/** Beat 1, the food court: he steps back from the bins, leans back 6 degrees, then lifts his phone (STUDY 7). */
-export function manAt(ms: number) {
-  return pose(ms, [
-    [0, { ...POSE.stand }],
-    [400, { ...POSE.stand, brow: 0.3, lid: 0.3 }],
-    [580, { ...POSE.recoil, lean: -6 }, 'out'],
-    [900, { ...POSE.recoil }, 'out'],
-    [1500, { ...POSE.recoil, lean: -4, phone: 0.15 }],
-    [1920, { ...POSE.recoil, ...POSE.phoneUp, lean: -2, mouth: -0.5, brow: 0.5 }, 'out'],
-  ], { turn: 60, phone: 80 })
-}
-
 const W = (who: CitizenWho, x: number, p: Pose, s = SHOT.close, light: Light = lamp) => <Citizen who={who} x={x} y={G} s={s} pose={p} light={light} />
 
 function Woman() {
-  if (t >= 0) return <Back title={`The woman, t ${t}`}>{W('road', 800, womanAt(t), SHOT.close, { ...dark, night: 0.7 })}</Back>
+  if (t >= 0) {
+    const a = roadWoman(t, t)
+    return <Back title={`The woman, t ${t}`}>{W('road', 500 + a.x * SHOT.close * 0.6, a.pose, SHOT.close, { ...dark, night: 0.7 })}</Back>
+  }
   return (
     <Back title="The woman on the parking road: worried, then at ease">
       {W('road', 170, { ...POSE.wary, ...walk(1.1, 1), cloth: 16 }, SHOT.close, dark)}
@@ -93,7 +67,7 @@ function Woman() {
 }
 
 function Man() {
-  if (t >= 0) return <Back title={`The man, t ${t}`}>{W('foodcourt', 800, manAt(t))}</Back>
+  if (t >= 0) return <Back title={`The man, t ${t}`}>{W('foodcourt', 800, foodcourtMan(t, t))}</Back>
   return (
     <Back title="The man at the food court">
       {W('foodcourt', 260, POSE.stand)}
@@ -184,6 +158,7 @@ function Read() {
 }
 
 function Auto() {
+  if (t >= 0) return <Back title={`The passenger, t ${t}`}>{W('auto', 800, autoPassenger(t, t))}</Back>
   return (
     <Back title="The passenger at Gate 2">
       {W('auto', 400, POSE.stand)}
