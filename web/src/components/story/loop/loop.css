@@ -8,6 +8,10 @@
 .lp-svg { display: block; width: 100%; height: 100%; }
 /* The hand-off: the last beat's end frame over the next beat's first 300 ms (opacity and move set inline from t). */
 .lp-leaving { position: absolute; inset: 0; pointer-events: none; will-change: opacity, transform; }
+/* ART's skin, laid once by the stage (engine/skin.tsx): the edge over each box, the grain over the whole stage. Each on
+   its own layer (will-change), so the scene's repaint every frame never repaints them. */
+.lp-edge { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+.lp-grain { position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; right: 0; will-change: transform; }
 
 /* The band: the thumbnail's place on the left, the beat's title and the step's line, a mark per step; a hairline under it.
    At most a seventh of the stage's height (--lp-band, set inline). The scene runs behind it. */
@@ -58,7 +62,7 @@
 .lp-poster .lp-title { font-size: 24px; display: flex; gap: 10px; align-items: baseline; white-space: normal; }
 .lp-poster .lp-title span { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface); color: var(--accent2); font-size: 18px; }
 .lp-poster .lp-line { font-size: 18px; white-space: normal; }
-.lp-poster-art { aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.lp-poster-art { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
 .lp-narrow-future { position: relative; min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) {
