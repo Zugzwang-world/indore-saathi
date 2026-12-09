@@ -1247,3 +1247,21 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **The films** used to restart CSS fades at each step change; they now keep one animation clock.
   - **`ring.react`:** a step can set `true` or `{ at, dur, from }`, and the engine passes the Ring per-stop `hits`. LOOP is asked for the Ring's `hits` prop.
   - On the lead's server, `slots` passes 15 of 15 and the timing passes.
+- 04:19 **S2's list 8 merged** (`0fcd232`).
+  - **2.2:**
+    - report slips under "Claude reads the words", five named columns, and a bead key (amber "Moved by this report", pale "Has a value", dark "Zero");
+    - beads 1.27 times larger;
+    - a 1-to-18 count, then "18 signals".
+  - **3.2:** the wall zoomed behind a band of five labelled rows, with the three counts large and tonight's rows in gold.
+  - **2.1:** names land with their vessels.
+  - **3.1:** 56 pins and a festival date leaf.
+  - **Checks:** words 0, overlap 0 at end frames at three sizes, timing 110.6 of 115 s, build and api pass.
+  - **Not done:** 2.1's outline card and 22:05 clock; 3.1's four cause-and-effect pairs; KIT's perf item.
+- 04:19 **GATE's gate M on the 2c91d30 preview at 04:05** (1440x900 and 1280x720; 148 and 145 checks pass).
+  - **M6 fails on 4.2:** "After the first tree: 100%" and "After 199 trees: 57%". The lead's call: a percentage of the first tree's error is a percentage gain. S3 takes both off and keeps the shrinking pile, "Still wrong" and "199 trees", as the brief words it (lines 270–273).
+  - **M1:** the script's lit threshold was too strict; GATE changes it, keeping the readability check.
+  - **M8 passes:**
+    - the steps sum to 108.7 s and measured 110.8 of 115;
+    - the closing page built in 7.2 s;
+    - every step is inside the frame budget on a production build (highest median 11.2 ms on 6.2, worst frame 29.5 ms on 5.2).
+  - **Watch:** the run is now 4 s under its 115 s cap. No step may grow before the freeze.
