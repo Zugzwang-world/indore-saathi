@@ -27,3 +27,21 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
 ## Frames
 
 - `$OUT2/loop/ring-v1.png` (?ring: k 0, 0.5, 1 and the arrival, first pass), `arrival-1280.png`, `closing-1280.png`.
+- Films (my own script on the capture clocks, `--disable-partial-raster`; the capture's `frames --arrival` films the same):
+  `arrival-1280.mp4` and `-sheet.png` (6 s of the life clock), `closing-1280.mp4` and `-sheet.png` (the press from beat 6's
+  last step, the ring's move, the 7.6 s build, the hold), the same at 1920 with `-end.png`; `move/in-sheet.png` (the arrival
+  shrinking into beat 1's thumbnail) and `move/thumb-zoom.png` (the thumbnail at 8 times).
+
+## Hand-back 1 (about 00:05 IST)
+
+- Landed: `d1aa3c1` (the closing page, the Ring's first drawing, the Arrival), `d94936c` (the ring in the look: no outlines,
+  a rim on the track, bloom on the travelling light, the stations answer the light, the jar of beads, tonight's three
+  reports waiting at Report on the arrival). Build and both type-checks pass.
+- Hidden: nothing.
+- Perf: not yet measured on its own (the Ring re-renders on each life frame; about 450 SVG nodes at k 1).
+- The closing page's words, as built (all from loop.json's `future` through `say(7, key)`): "Our plan for Indore"; 2026
+  "Built and working", "One loop, running on simulated history."; 2027 "Ready for the next summit at BCC", "The city's own
+  reports take the place of simulated ones. More of Indore on the map, more local businesses on board."; 2036 "Every ward,
+  every night", "All of Indore on the loop. Other cities copy it."; "Indore showed India how to be clean." / "Now it can
+  show India's cities how to listen."; "Indore Saathi"; "A city that listens, acts and learns."
+- For the lead: `future.source`, `future.built` and `future.links` are no longer read by anything (FIGS may drop them).

@@ -38,7 +38,18 @@
 }
 .lp-f-in p, .lp-f-in h2, .lp-f-in h3, .lp-f-in ol { margin: 0; }
 
-.lp-f-left { display: grid; place-items: center; }
+.lp-f-left { position: relative; display: grid; place-items: center; }
+/* The sun coming up behind the loop: the city learned overnight and is ready by morning. */
+.lp-f-sun {
+  position: absolute;
+  left: 50%;
+  top: 27%;
+  width: 104%;
+  aspect-ratio: 1.7;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 228, 184, 0.42), rgba(255, 190, 120, 0.26) 22%, rgba(240, 130, 90, 0.14) 46%, rgba(160, 70, 120, 0.06) 70%, transparent 100%);
+}
 .lp-f-ring { width: min(calc(100cqh - var(--u) * 60), 37cqw); aspect-ratio: 1; }
 .lp-f-ring > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
@@ -107,12 +118,14 @@
 .lp-future.is-build .lp-f-a { animation: lp-f-rise 700ms cubic-bezier(0.05, 0.7, 0.1, 1) both; }
 .lp-future.is-build .lp-f-dawn { animation: lp-f-dawn 2600ms cubic-bezier(0.3, 0, 0.2, 1) both; }
 .lp-future.is-build .lp-f-on { animation: lp-f-on 900ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+.lp-future.is-build .lp-f-sun { animation: lp-f-sun 3200ms cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes lp-f-sun { from { opacity: 0; transform: translateY(14%) scale(0.86); } to { opacity: 1; transform: none; } }
 @keyframes lp-f-rise { from { opacity: 0; transform: translateY(var(--dy, 14px)); } to { opacity: 1; transform: none; } }
 @keyframes lp-f-dawn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lp-f-on { from { opacity: 0; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-future.is-build .lp-f-a, .lp-future.is-build .lp-f-dawn, .lp-future.is-build .lp-f-on { animation: none; }
+  .lp-future.is-build .lp-f-a, .lp-future.is-build .lp-f-dawn, .lp-future.is-build .lp-f-on, .lp-future.is-build .lp-f-sun { animation: none; }
 }
 
 /* In the phone's list (LoopPanel under 700 px wide) the page has no box of its own to fill: it takes its height from its

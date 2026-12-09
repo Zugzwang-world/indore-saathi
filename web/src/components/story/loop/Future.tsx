@@ -8,8 +8,8 @@
 // The build is CSS animation (future.css, .is-build), so the capture pauses it and sets it to each frame's time; the loop
 // and the drawings' small life run on the life clock. Every word comes through say(7, key) from loop.json's "future".
 // The colour script ends here: sunrise. Fits one screen at 1280x720 with no scroll; nothing under 18 px.
-import type { CSSProperties } from 'react'
-import { useLife } from './engine/store'
+import { useState, type CSSProperties } from 'react'
+import { lifeNow, useLife } from './engine/store'
 import { useReduced } from './engine/clock'
 import { say } from './figs'
 import { ARTS } from './future-art'
@@ -47,16 +47,19 @@ function FutureRing({ build }: { build: boolean }) {
   )
 }
 
-/** The drawings' small life, on the life clock. */
-function Art({ i, ms, build }: { i: number; ms: number; build: boolean }) {
+/** A drawing: its arrival is a picture of the ms since it arrived (on the life clock, from the press), its hold of `life`. */
+function Art({ i, ms, born }: { i: number; ms: number; born: number | null }) {
   const life = useLife()
   const A = ARTS[i]
-  return <A life={life} at={build ? ms : 0} id={`lp-f-art${i}`} />
+  const u = born === null ? 1e9 : life - born - ms
+  return <A life={life} u={u} id={`lp-f-art${i}`} />
 }
 
 export default function Future(p: { arrived: boolean; still?: boolean }) {
   const reduced = useReduced()
   const build = p.arrived && !p.still && !reduced
+  // the life clock's time when he arrived: the drawings' arrivals count from it (null: show them built)
+  const [born] = useState(() => lifeNow())
   const steps = [0, 1, 2].map((i) => ({ year: w7(`steps.${i}.year`), head: w7(`steps.${i}.head`), line: w7(`steps.${i}.line`) }))
 
   return (
@@ -64,6 +67,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
       <div className="lp-f-sky lp-f-dawn" style={at(AT.sky, 0)} aria-hidden="true" />
       <div className="lp-f-in">
         <div className="lp-f-left">
+          <div className="lp-f-sun" style={at(AT.sky, 0)} aria-hidden="true" />
           <FutureRing build={build} />
         </div>
         <div className="lp-f-right">
@@ -75,7 +79,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
               return (
                 <li key={i} className="lp-f-step">
                   <div className="lp-f-art lp-f-a" style={at(ms, 10)} aria-hidden="true">
-                    <Art i={i} ms={ms} build={build} />
+                    <Art i={i} ms={ms} born={build ? born : null} />
                   </div>
                   <h3 className="lp-f-head lp-f-a" style={at(ms + 160)}>
                     <span className="lp-f-year">{s.year}</span>
