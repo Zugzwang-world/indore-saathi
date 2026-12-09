@@ -240,6 +240,21 @@ export function ringStop(s: LoopSnap): number {
 /** How many year marks are lit (2026, 2027, 2036): 1 on the arrival; one more for each step with `ring.year` that has
  *  passed, its own step from `year` ms after its start (a picture of t, so stepping back un-lights it); 3 on the closing
  *  page. */
+/** How quiet the Ring is (LOOP's `quiet`, 0 to 1) on screen now, a picture of t: the step's ring.quiet eased in from its
+ *  `at` over its `dur` to its `k`; the screen before's last quiet eased back out over this step's first QUIET_OUT ms. 0 on
+ *  the arrival and the closing page. */
+export const QUIET_OUT = 400
+export function ringQuiet(s: LoopSnap): number {
+  if (s.at < 1 || s.at > 6) return 0
+  const [start] = spanOf(s.at, s.step)
+  const q = stepsOf(s.at)[s.step]?.ring?.quiet
+  const own = q ? q.k * ease((s.t - start - q.at) / (q.dur ?? 600)) : 0
+  const before = s.step > 0 ? stepsOf(s.at)[s.step - 1] : s.at > 1 ? stepsOf(s.at - 1)[stepsOf(s.at - 1).length - 1] : undefined
+  const was = before?.ring?.quiet?.k ?? 0
+  const out = was * (1 - ease((s.t - start) / QUIET_OUT))
+  return Math.max(own, out)
+}
+
 export function yearsOf(s: LoopSnap): 1 | 2 | 3 {
   if (s.at >= CLOSING) return 3
   let n = 1
