@@ -24,7 +24,7 @@ import { CAPTURE, URL_STILL } from '../engine/clock'
 import { SAFE_H, SAFE_W } from '../engine/kit'
 import {
   BeatDrawing, CLOSING, LoopStage, RING_STAGE, beatOf, holdLife, lengthOf, lineOf, loopGo, loopNext, loopPrev, loopSeek, playLoop, spanOf,
-  stageView, titleOf, toPx, useLife, useLoop, yearsOf, EdgeBox, GrainBox, edgeOf, ringK, ringMove, ringBox, ringQuiet,
+  stageView, titleOf, toPx, useLife, useLoop, yearsOf, EdgeBox, GrainBox, edgeOf, ringK, ringMove, ringBox, ringQuiet, ringScale, ringYears,
 } from '../engine/stage'
 import { EDGE } from '../art'
 const EDGE_O = EDGE.o
@@ -43,6 +43,14 @@ const HEAD = {
   title: c6.title,
   line: c6.line,
   actions: <button type="button" className="btn primary s-do-btn" onClick={() => void playLoop()}>Do it for me</button>,
+}
+// A test of a step's ring settings before its lane sets them: &ring=6.1~{"scale":1.25,"years":false} (several: join with
+// "|"). Patched into the step's ring here, on the dev page only.
+for (const spec of (q.get('ring') ?? '').split('|').filter(Boolean)) {
+  const [id, json] = spec.split('~')
+  const [n, k] = id.split('.').map(Number)
+  const st = BEATS[n - 1]?.steps?.[k - 1]
+  try { if (st && json) st.ring = { large: false, ...st.ring, ...JSON.parse(json) } } catch { console.warn(`dev: ring=${spec} is not JSON`) }
 }
 if (q.has('nowords')) document.documentElement.classList.add('dv-nowords')
 if (q.has('noskin')) { const v = q.get('noskin'); document.documentElement.classList.add(v === 'grain' ? 'dv-nograin' : v === 'edge' ? 'dv-noedge' : 'dv-noskin') }
@@ -146,14 +154,14 @@ function StillScreen({ at, step, t: tAt }: { at: number; step: number; t?: numbe
   const [rx, ry] = toPx(view, W, RING_STAGE.x, RING_STAGE.y)
   const rd = 2 * RING_STAGE.r * s
   const tb = { x: 18 + m.thumb / 2, y: m.band / 2, d: m.thumb }
-  const rb = ringBox(tb, { x: rx, y: ry, d: rd }, ringMove(held, 0))
+  const rb = ringBox(tb, { x: rx, y: ry, d: rd * ringScale(held) }, ringMove(held, 0))
   const years = yearsOf(held)
   return (
     <div className="dv-screen lp-stage" style={{ width: W, height: H, ['--lp-band' as string]: `${m.band}px`, ['--lp-thumb' as string]: `${m.thumb}px`, ['--lp-foot' as string]: `${m.foot}px` }}>
       <div className="lp-scenebox" style={{ left: 0, width: W }}><BeatDrawing at={at} t={end} step={step} life={0} view={view} uid={`st${at}-${step}`} /><EdgeBox k={edgeOf({ at, step, t: end })} /></div>
       <GrainBox />
       <div className="lp-band"><div className="lp-band-words"><h3 className="lp-title">{titleOf(at)}</h3><p className="lp-line">{lineOf(at, step)}</p></div></div>
-      <div className="lp-ring" style={{ left: rb.x - rb.d / 2, top: rb.y - rb.d / 2, width: rb.d, height: rb.d }}><Ring k={k} at={at <= 5 ? at : 6} state="held" life={0} years={years} quiet={ringQuiet(held)} /></div>
+      <div className="lp-ring" style={{ left: rb.x - rb.d / 2, top: rb.y - rb.d / 2, width: rb.d, height: rb.d }}><Ring k={k} at={at <= 5 ? at : 6} state="held" life={0} years={years} quiet={ringQuiet(held)} yearRow={ringYears(held) >= 0.5 ? undefined : false} /></div>
     </div>
   )
 }

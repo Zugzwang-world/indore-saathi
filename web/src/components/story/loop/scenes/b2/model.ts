@@ -34,7 +34,7 @@ export const WINDOW = { x: MACHINE_BAYS.buckets.cityArch.x, y: MACHINE_BAYS.buck
 export const CITY = { calendar: { x: WINDOW.x - 30, y: WINDOW.y + 4 }, sky: { x: WINDOW.x + 34, y: WINDOW.y - 74 }, board: { x: WINDOW.x + 34, y: WINDOW.y + 48 } }
 
 /** The three rows (step 2): RowStrip-like, centre x, each report's y, cells at scale ROW_S. */
-export const ROW = { x: 800, s: 1.0, bead: 0.72, y: { garbage: 330, traffic: 392, dark: 454 } as Record<SummitReportId, number> }
+export const ROW = { x: 800, s: 1.0, bead: 0.72, y: { garbage: 300, traffic: 362, dark: 424 } as Record<SummitReportId, number> }
 /** Beat 2's rows: each bead in the column under the vessel it came from (a group centred on its vessel), PITCH apart,
  *  a bead at COL_BEAD (15 x 1: big enough to count). Beat 3's rows keep cellDx's compact strip. */
 export const PITCH = 40
@@ -93,7 +93,7 @@ const CATEGORICAL = new Set(['hour', 'dow'])
  *  carrying its before and after (a number never sits beside a pile it does not count). */
 export const AMBER3 = ['c1', 'lights_out', 'backlog'] as const
 export const HOVER: Record<string, { x: number; y: number }> = {
-  c1: { x: 300, y: 470 }, lights_out: { x: 1300, y: 470 }, backlog: { x: 1250, y: 372 },
+  c1: { x: 300, y: 470 }, lights_out: { x: 1300, y: 428 }, backlog: { x: 1230, y: 330 },
 }
 
 /** A report's 18 cells, true to the file: each report's own row (`summit.reports[].row`, FIGS list 2: after is the report
@@ -246,7 +246,7 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
   // rising into the row: by bucket, as a group (Recent first), each bead 400 ms (or 300 for the faster passes)
   const b = JARS.findIndex((q) => q.id === c.bucket)
   const riseDur = pass.rowDur >= 800 ? 400 : 300
-  const riseAt = pass.rowAt + rush(b, 5, pass.rowDur - riseDur, 5) + c.k * 24
+  const riseAt = pass.id === 'dark' ? pass.rowAt + c.i * 50 : pass.rowAt + rush(b, 5, pass.rowDur - riseDur, 5) + c.k * 24
   const hov = pass.id === 'dark' && c.moved ? HOVER[c.key] : undefined
   const held = hov ? phase(t, sp.at + sp.dur + 120, 420, 'inOut') : 0
   const restAt = hov ? { x: lerp(slot.x, hov.x, held), y: lerp(slot.y, hov.y, held) - 30 * Math.sin(Math.PI * held) } : slot
@@ -285,13 +285,11 @@ export interface Shot { at: number; x: number; y: number; zoom: number; ease?: E
 export const SHOTS: Shot[] = [
   { at: 0, x: 600, y: 262, zoom: 1.9 },
   { at: 600, x: 600, y: 262, zoom: 1.9 },
-  { at: 1250, x: 790, y: 455, zoom: 1.15, ease: 'inOut' },
-  { at: 4250, x: 790, y: 455, zoom: 1.15 },
-  { at: 4900, x: 890, y: 455, zoom: 1.04, ease: 'inOut' },
-  { at: 8300, x: 890, y: 455, zoom: 1.04 },
+  { at: 2600, x: 880, y: 450, zoom: 1.06, ease: 'inOut' },
+  { at: 8300, x: 880, y: 450, zoom: 1.06 },
   { at: 9300, x: 730, y: 450, zoom: 1.12, ease: 'inOut' },
   { at: 12800, x: 730, y: 450, zoom: 1.12 },
-  { at: 14000, x: 730, y: 440, zoom: 1.15, ease: 'inOut' },
+  { at: 14000, x: 528, y: 440, zoom: 0.975, ease: 'inOut' },
 ]
 /** A scene point as the stage sees it through a shot (the stage's centre is the safe area's, 800 by 450). */
 export const onStage = (p: { x: number; y: number; s: number }, sh: Shot) =>

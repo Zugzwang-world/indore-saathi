@@ -6,7 +6,7 @@
 import { Bin, Pin, Citizen, Electrician, CarriedLadder, carryLadder, pointAt } from '../../cast'
 import { NightTile } from '../../cast'
 import { BRASS, CLAY, LAMP, alpha } from '../../art'
-import { hash, phase } from '../../kit'
+import { phase } from '../../kit'
 import { Label } from '../b2/props'
 import { POUR, UNIT } from './history'
 import { U } from './row'
@@ -111,17 +111,11 @@ function Monsoon({ k, t }: { k: number; t: number }) {
 }
 
 function Venue({ k }: { k: number }) {
-  // a hall with a lit doorway, and a crowd gathering to it
+  // a hall with a lit doorway
   return (
     <g>
       <path d="M-70 40V-30L0 -70L70 -30V40Z" fill="#3A2A40" />
       <rect x={-18} y={0} width={36} height={40} rx={4} fill={LAMP.amber} opacity={0.5 + 0.5 * k} />
-      {Array.from({ length: 12 }, (_, i) => {
-        const a = hash(i, 13) * Math.PI * 2, r0 = 150 + 40 * hash(i, 7)
-        const tx = -70 + ((i * 29) % 140), ty = 56 + (i % 3) * 8
-        const u = fall(c01((k - hash(i, 5) * 0.3) / 0.7))
-        return <circle key={i} cx={lerp(Math.cos(a) * r0, tx, u)} cy={lerp(Math.sin(a) * r0 * 0.4 + 40, ty, u)} r={6} fill={['#E8A548', '#C4542C', '#B89CFF', '#7ED8B2'][i % 4]} opacity={c01(k * 3)} />
-      })}
     </g>
   )
 }
@@ -173,7 +167,7 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
       <defs>
         <radialGradient id="s2-lead"><stop offset="0" stopColor="#FFB547" stopOpacity={0.55} /><stop offset="1" stopColor="#FFB547" stopOpacity={0} /></radialGradient>
       </defs>
-      <Street o={phase(t, 1200, 600, 'out') * (1 - phase(t, 8000, 600, 'in'))} />
+      <Street o={phase(t, 650, 500, 'out') * (1 - phase(t, 8000, 600, 'in'))} />
       <ellipse cx={UNIT.x} cy={UNIT.y} rx={360} ry={170} fill="url(#s2-lead)" opacity={0.8 * gather} />
       {INGREDIENTS.map((g, i) => {
         const p = phase(t, g.at, 500, 'out')
@@ -211,7 +205,7 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
             {drop > 0 && <circle cx={px} cy={py} r={10} fill={LAMP.amber} opacity={drop} />}
             {g.key in CAPTION && (
               <Label x={g.lx} y={g.ly} text={say(g.key)} size={44} weight={900}
-                o={p * (1 - 0.6 * phase(t, CAPTION[g.key] ?? Infinity, 400, 'inOut')) * (1 - phase(t, 8000, 300, 'in'))} />
+                o={p * (1 - phase(t, CAPTION[g.key] ?? Infinity, 400, 'inOut')) * (1 - phase(t, 8000, 300, 'in'))} />
             )}
           </g>
         )
