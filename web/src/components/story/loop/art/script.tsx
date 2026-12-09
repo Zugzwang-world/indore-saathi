@@ -113,7 +113,7 @@ function Bcc({ time, lamps, dead, crews, sun }: { time: TimeOfDay; lamps: number
         const h = 420 * (1 - k * 0.82)
         return <Lamp key={i} x={x} y={y} h={h} on={dead && i === 0 ? 0 : time === 'gold' ? 0.35 : 1} />
       })}
-      {crews && crews.map((a, i) => <Person key={a} x={620 + i * 150} y={760 + (i % 2) * 30} h={150} cloth={uniform(a).cloth.lit} time={time} rimSide={-1} />)}
+      {crews && crews.map((a, i) => <Person key={`${a}${i}`} x={620 + i * 150} y={760 + (i % 2) * 30} h={150} cloth={uniform(a).vest.base} time={time} rimSide={-1} />)}
     </g>
   )
 }

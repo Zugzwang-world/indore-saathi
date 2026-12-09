@@ -24,9 +24,9 @@ Brief: `docs/briefs/B14-loop-round-2.md` ("The look, and the bar", "ART: the loo
 - The tokens live in `art/tokens.ts`; `art/index.ts` re-exports tokens, parts and the script's data, so a lane imports from `../../art` (no circular import).
 - Eight times of day, not six: `arrival` (the site's ground with a dusk glow) and `gold` (beat 6 step 3 only) split out so the first frame meets the page and gold is held back. SETS' `'dawn'` maps to `gold` (`SET_TIME`).
 - The phone's light is warm (`PHONE.screen #FFE7B8`), not d1's cool white: amber is the citizen's light.
-- Crews' uniforms: the agent's colour dyed deep (OKLab 42% towards the site's ground) with a band and cap in the agent's own colour, so a crew never competes with a light and still reads as its agent.
+- Crews' uniforms (23:53): CAST-T's drawing kept and written into the tokens: workwear in one deep indigo, a hi-vis vest in the agent's colour with two cream bands, a cap in the agent's colour a little deeper (`uniform(agent).vest/reflect/cloth/cap`). My first take (the agent's colour dyed deep) is gone.
 - Sanitation's amber and Traffic's violet overlap the citizen's light and the models (agents.json, read only): kept; shape tells them apart (spark with icon against lantern).
-- Head is 0.27 of the height at every shot size (one rig for every s), between d1's 0.23 and d3's 0.33.
+- Head is 0.31 of the height at every shot size (one rig for every s): CAST-P's and CAST-T's people as drawn (23:53; my first take was 0.27).
 - The grain is a PNG tile in `web/public/loop/` (a still plate that earns its place: one image instead of a full-frame turbulence filter re-rasterised each frame).
 - Label minimum 30 units (the lead's change from 28).
 - The closing page's sky starts at the site's ground at its top, so it closes with no flash; the arrival likewise. Every other frame gets a light edge vignette.

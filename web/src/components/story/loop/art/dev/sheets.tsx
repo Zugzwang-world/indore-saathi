@@ -47,7 +47,7 @@ export function Palette() {
       <Row y={330} title="Site (look.json)" items={[['bg', C.bg], ['surface', C.surface], ['cream', C.fg], ['amber', C.accent], ['accent2', C.accent2], ['haze', C.haze], ['ring', C.ring], ['muted', C.muted]]} />
       <Row y={440} title="Light" items={[['lamp core', LAMP.core], ['lamp glass', LAMP.glass], ['amber', LAMP.amber], ['warm rim', LAMP.warm], ['ember', LAMP.ember], ['dead lamp', LAMP.dead], ['phone', PHONE.screen], ['red mark', RED.mark], ['model', MODEL.glow], ['model deep', MODEL.deep], ['bead', BEAD.pale[1]], ['bead moved', BEAD.amber[1]]]} />
       <Row y={550} title="Agents" items={(Object.keys(AGENT) as AgentId[]).map((a) => [a.replace('_', ' '), AGENT[a]] as [string, string]).concat([['chief', CHIEF]])} />
-      <Row y={660} title="Uniforms" items={(Object.keys(AGENT) as AgentId[]).map((a) => [a.replace('_', ' '), uniform(a).cloth.base] as [string, string])} />
+      <Row y={660} title="Crew vests" items={(Object.keys(AGENT) as AgentId[]).map((a) => [a.replace('_', ' '), uniform(a).vest.base] as [string, string]).concat([['workwear', uniform('roads').cloth.base], ['reflect', uniform('roads').reflect]])} />
       <Row y={770} title="Skin" items={SKIN.flatMap((s, i) => [[`${i} lit`, s.lit], [`${i}`, s.base]] as [string, string][])} />
       <Row y={880} title="Cloth" items={(['marigold', 'rose', 'sky', 'slate', 'violet', 'rani', 'leaf', 'red', 'cotton', 'indigo', 'khaki', 'maroon'] as const).map((k) => [k, CLOTH[k].base] as [string, string])} />
       <Row y={990} title="Cloth, lit" items={(['marigold', 'rose', 'sky', 'slate', 'violet', 'rani', 'leaf', 'red', 'cotton', 'indigo', 'khaki', 'maroon'] as const).map((k) => [k, CLOTH[k].lit] as [string, string])} />
@@ -144,8 +144,8 @@ export function Faces() {
           </g>
         )
       })}
-      <text x={1200} y={640} fontFamily={F} fontWeight={700} fontSize={20} fill={C.muted}>Head = 0.27 of the height</text>
-      <text x={1200} y={670} fontFamily={F} fontWeight={700} fontSize={20} fill={C.muted}>(about 1 to 3.7) at every size</text>
+      <text x={1200} y={640} fontFamily={F} fontWeight={700} fontSize={20} fill={C.muted}>Head = 0.31 of the height</text>
+      <text x={1200} y={670} fontFamily={F} fontWeight={700} fontSize={20} fill={C.muted}>(about 1 to 3.2) at every size</text>
       <Grain x={0} y={0} w={1600} h={900} />
     </svg>
   )

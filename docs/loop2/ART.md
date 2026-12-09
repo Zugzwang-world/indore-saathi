@@ -1,6 +1,6 @@
 # Chapter 6: the art bible (B14)
 
-Written by ART on 9 Dec 2026, 23:55 IST, from the pick (`docs/loop2/LOG.md`, 23:38): **direction 1, lamp-light** (its rendering, light, colour, depth and camera), **joined with direction 3's faces and acting and its five vessels.** Every lane draws from this page and from `web/src/components/story/loop/art/`, and from nowhere else. A lane should be able to draw from it in ten minutes.
+Written by ART on 9 Dec 2026, 23:50 IST, from the pick (`docs/loop2/LOG.md`, 23:38): **direction 1, lamp-light** (its rendering, light, colour, depth and camera), **joined with direction 3's faces and acting and its five vessels.** Every lane draws from this page and from `web/src/components/story/loop/art/`, and from nowhere else. A lane should be able to draw from it in ten minutes.
 
 ```ts
 import { TIME, inLight, mixLab, CLOTH, SKIN, LAMP, LIGHT, uniform, Label, Sky, Haze, Grain, RimFilter, Bead } from '../../art'
@@ -20,7 +20,7 @@ One evening in one light, in full colour. A deep layered dusk; haze between the 
 - **Amber** (`LAMP.amber` `#FFB547`) is the citizen's light and what a report changed: a phone's screen, a lit lamp, the moved beads, tonight's rows, the forecast's pools. **Violet** (`MODEL.glow` `#B89CFF`) is the models: trees of light, lanterns. **Red** (`RED.mark` `#FF3B4E`) marks a piece of a report before it lifts, and nothing else.
 - **Blend in OKLab, never RGB:** `mixLab(a, b, k)`, `shade(c, d)`, `inLight(base, time, k)`, `skyBetween(a, b, k)`. `alpha(c, a)` for rgba().
 - **Three tones a material** (`Tone`: `lit`, `base`, `shade`): stone, iron, brass, steel, wood, clay, cane, glass, foliage, the five skins (`SKIN[0]` light to `SKIN[4]` deep; a crowd mixes them, a named person keeps hers), and cloth in the kind colours (`CLOTH.marigold, rose, sky, slate, violet, rani, leaf, red` plus `cotton, indigo, khaki, maroon`). Block print: `PRINT` (amber diamonds on rose).
-- **Agents:** `AGENT[id]` is each agent's colour (agents.json). A report is `spark(agent)`; the three reports' lights are `REPORT_LIGHT` (garbage amber, traffic violet, dark road rose). A crew wears `uniform(agent)`: its agent's colour dyed deep, with a band and cap in the agent's own colour. The chief is `CHIEF` (mint).
+- **Agents:** `AGENT[id]` is each agent's colour (agents.json). A report is `spark(agent)`; the three reports' lights are `REPORT_LIGHT` (garbage amber, traffic violet, dark road rose). A crew wears `uniform(agent)` (as CAST-T drew it): workwear in one deep indigo (`WORKWEAR`), a hi-vis vest in the agent's own colour (`vest`) with two cream reflective bands (`reflect`), a cap or helmet in the agent's colour a little deeper (`cap`); lit like everything else. The chief is `CHIEF` (mint).
 - **Two overlaps, kept on purpose:** Sanitation's colour is amber and Traffic's is the models' violet (agents.json). Shape tells them apart: a report is a spark with its agent's icon; a model is a lantern.
 
 ## The colour script (`script.png`, `script-large.png`)
@@ -50,7 +50,7 @@ The night passes as the chapter does; the city learns overnight and is ready by 
 ## People
 
 - **Shot sizes** (`SHOT_H`): **wide** 90 units tall, **middle** 220, **close** 420. A person is the same height in every shot of one size. At 1280x720 one unit is about 0.64 px.
-- **Proportions** (`faces.png`, bottom): the head (crown to chin, hair included) is **0.27 of the height** (`HEAD`; about 1 to 3.7, larger than life, at every size). Shoulders about 0.3 of the height wide; the kurta's hem about 0.36 at the knee; the hip at 0.48 of the height; upper arm and forearm each about 0.18; a hand about 0.07; a foot about 0.11.
+- **Proportions** (`faces.png`, bottom): the head (crown to chin, hair included) is **0.31 of the height** (`HEAD`; about 1 to 3.2, larger than life, at every size, as CAST-P and CAST-T drew them). Shoulders about 0.3 of the height wide; the kurta's hem about 0.36 at the knee; the hip at 0.48 of the height; upper arm and forearm each about 0.18; a hand about 0.07; a foot about 0.11.
 - **Faces** (`faces.png`, top; `RefFace` is the model): eyes at the middle of the head, each about a fifth of the head's width, an eye's width apart, **with whites, an iris, a pupil and a catchlight**, and a lid line on top; **brows** 15% of the head above the eyes; a nose as one hooked line; a mouth that curves and opens. The head is a sphere: features slide round it as it turns (`yaw`), they never flip.
   - **Worry:** the inner ends of the brows lift (5 units on a head of 100), the outer drop; the eyes widen 12%; the mouth opens a little. Shoulders rise 4 units.
   - **Looks round:** the eyes go first, the head follows 60 ms later and turns about 35°; the brows lift a little.

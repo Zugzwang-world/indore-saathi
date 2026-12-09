@@ -62,6 +62,11 @@ export function RefFace({ x, y, s = 1, mood = 'neutral', yaw = 0, gaze = [0, 0],
           <stop offset="0" stopColor={PHONE.onFace} stopOpacity={0.85 * lit} />
           <stop offset="1" stopColor={PHONE.onFace} stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={`${id}s`} x1={key > 0 ? 0 : 1} y1="0" x2={key > 0 ? 1 : 0} y2="0">
+          <stop offset="0" stopColor={inLight(sk.shade, time, 0.5)} stopOpacity="0.6" />
+          <stop offset="0.45" stopColor={inLight(sk.shade, time, 0.5)} stopOpacity="0.12" />
+          <stop offset="0.7" stopColor={inLight(sk.shade, time, 0.5)} stopOpacity="0" />
+        </linearGradient>
       </defs>
       {/* Hair behind (a bun or a braid hangs from here), then the face: a cut shape, the rim on the key's side. */}
       <ellipse cx={-dir * 4} cy={-6} rx={44} ry={48} fill={FACE.hair} />
@@ -70,7 +75,7 @@ export function RefFace({ x, y, s = 1, mood = 'neutral', yaw = 0, gaze = [0, 0],
       <g clipPath={`url(#${id}c)`}>
         <ellipse cx={0} cy={2} rx={38} ry={46} fill={`url(#${id}l)`} />
         {/* Away from the key, the face turns into shade. */}
-        <ellipse cx={-key * 40} cy={6} rx={22} ry={52} fill={inLight(sk.shade, time, 0.5)} opacity={0.45} />
+        <rect x={-40} y={-46} width={80} height={96} fill={`url(#${id}s)`} />
         {/* Hair over the brow, parted towards the turn. */}
         <path d={`M-44 -4 C-44 -66 46 -66 46 -4 C32 -24 ${fx(0, 20) + 10} -30 ${fx(0, 20)} -22 C${fx(0, 20) - 12} -30 -28 -26 -44 -4 Z`} fill={FACE.hair} />
         <path d={`M${fx(0, 20) - 4} -46 Q${fx(0, 20) + 16} -42 30 -28`} stroke={FACE.hairSheen} strokeWidth={3} fill="none" opacity={0.8} />

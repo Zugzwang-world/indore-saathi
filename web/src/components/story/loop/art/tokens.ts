@@ -346,16 +346,22 @@ export function spark(agent: AgentId): { core: string; color: string; halo: stri
 /** The three sample reports' lights, in the story's order. */
 export const REPORT_LIGHT = { garbage: AGENT.sanitation, traffic: AGENT.traffic, dark: AGENT.women_safety } as const
 
+/** Workwear under every crew's vest: one deep indigo for all crews, so the vest is what tells them apart. */
+export const WORKWEAR: Tone = { lit: '#4A4A7A', base: '#2A2A4E', shade: '#14142A' }
+
 /**
- * A crew's uniform: the cloth is its agent's colour dyed deep (so it reads at night and never competes with a light),
- * a reflective band in the agent's own colour across the chest and the cap, and the agent's icon on the back.
+ * A crew's uniform (as CAST-T drew it, kept): workwear in one deep indigo, a hi-vis vest in the agent's own colour with
+ * two cream reflective bands, a cap or helmet in the agent's colour a little deeper. Light it like everything else
+ * (`inLight(vest.base, time, k)`), so at night a vest reads as its agent and never outshines a lamp.
  */
-export function uniform(agent: AgentId): { cloth: Tone; band: string; cap: string } {
+export function uniform(agent: AgentId): { vest: Tone; reflect: string; cloth: Tone; cap: string; band: string } {
   const a = AGENT[agent]
   return {
-    cloth: { lit: mixLab(a, C.bg, 0.18), base: mixLab(a, C.bg, 0.42), shade: mixLab(a, NIGHT, 0.72) },
+    vest: { lit: mixLab(a, '#FFFFFF', 0.18), base: a, shade: mixLab(a, NIGHT, 0.55) },
+    reflect: '#FFF3E6',
+    cloth: WORKWEAR,
+    cap: mixLab(a, C.bg, 0.22),
     band: a,
-    cap: mixLab(a, C.bg, 0.4),
   }
 }
 
@@ -364,8 +370,11 @@ export function uniform(agent: AgentId): { cloth: Tone; band: string; cap: strin
 /** A person's height in units, by shot size. A person is the same height in every shot of one size. */
 export const SHOT_H = { wide: 90, middle: 220, close: 420 } as const
 export type ShotSize = keyof typeof SHOT_H
-/** The head (chin to crown, hair included) as a share of the whole height: about 1 to 3.7, larger than life. */
-export const HEAD = 0.27
+/**
+ * The head (chin to crown, hair included) as a share of the whole height: about 1 to 3.2, larger than life, so a face
+ * acts at every size (CAST-P's and CAST-T's people as drawn, kept; 23:53).
+ */
+export const HEAD = 0.31
 /** What a face carries at each shot size (ART.md, "Faces"). */
 export const FACE_LOD: Record<ShotSize, string> = {
   wide: 'eyes as dark ovals with a catchlight, brows, a mouth line; no nose',
