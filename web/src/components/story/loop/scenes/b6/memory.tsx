@@ -14,7 +14,7 @@ import { ARRIVE, CAM, SMALL, clamp01, landing, mix, ph, rand, shown, sway } from
 import { Haze, LAMP, Sky, TIME, WOOD } from '../../art'
 import { Glow, hash } from '../../kit'
 import { Label, NIGHTS, NIGHTS_N, NightWindow, ORBIT, REST, ROWS, TILE, orbitAt, ribbonAt, rowOf, thetaOf, wallO, isNear } from './props'
-import { say as sayIn } from '../../figs'
+import { fig, say as sayIn } from '../../figs'
 import { M } from './time'
 
 /** Where the evening folds to: the hall's door. */
@@ -78,6 +78,7 @@ export function Tonight({ t, life, view, uid }: { t: number; life: number; view:
   const [bx, by] = landing(t, M.landed)
   const k = (glassW(at.s) / WIN.w) * breathe
   const W = mix(view.w * 1.3, WIN.w, close), H = mix(view.h * 1.3, WIN.h, close)
+  const soft = Math.min(1, 1.6 * Math.sin(Math.PI * close)) // softest mid-fold, sharp again as the frame closes on it
   const f = WIN.w * 0.09 // ART's frame, in the picture's own units
   const x0 = FOLD.x - WIN.w / 2, y0 = FOLD.y - WIN.h / 2
   // Its light: on as it becomes one night, one pulse that ripples out, brightest once it rests.
@@ -87,6 +88,12 @@ export function Tonight({ t, life, view, uid }: { t: number; life: number; view:
     <g transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${(k * bx).toFixed(4)} ${(k * by).toFixed(4)}) translate(${-FOLD.x} ${-FOLD.y})`}>
       <defs>
         <clipPath id={`${uid}-win`}><rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} /></clipPath>
+        {/* List 13: as it folds, its edges dissolve into the loop's sky (a soft oval), and the frame forms once it is one night. */}
+        <radialGradient id={`${uid}-feather`}><stop offset={0.5} stopColor="#fff" /><stop offset={1} stopColor="#000" /></radialGradient>
+        <mask id={`${uid}-soft`} maskUnits="userSpaceOnUse" x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H}>
+          <rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} fill={`url(#${uid}-feather)`} />
+          <rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} fill="#fff" opacity={1 - soft} />
+        </mask>
       </defs>
       {glow > 0.01 && <Glow x={FOLD.x} y={FOLD.y} r={WIN.w * 1.25} color={LAMP.amber} k={glow} />}
       <g opacity={close}>
@@ -95,7 +102,7 @@ export function Tonight({ t, life, view, uid }: { t: number; life: number; view:
         <rect x={x0 - f * 1.6} y={y0 + WIN.h + f * 0.6} width={WIN.w + f * 3.2} height={f * 1.1} rx={4} fill={WOOD.base} />
         <rect x={x0 - f * 1.6} y={y0 + WIN.h + f * 0.6} width={WIN.w + f * 3.2} height={f * 0.35} fill={LAMP.warm} opacity={0.7} />
       </g>
-      <g clipPath={`url(#${uid}-win)`}>
+      <g clipPath={`url(#${uid}-win)`} mask={close > 0 && close < 1 ? `url(#${uid}-soft)` : undefined}>
         <BccSet time="night" lamp={1} calm={1} view={view} uid={`${uid}-eve`} />
         {TICKS.map((q, i) => <Tick key={i} x={q.at.x} y={q.at.y} color={q.color} o={1 - dim} />)}
         <rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} fill={TIME.firstLight.sky[0][1]} opacity={0.38 * dim * (1 - close)} />
@@ -193,22 +200,32 @@ export const LAP_POPS: number[] = [stopAt(3), stopAt(4), stopAt(5), stopAt(1), s
 /**
  * History as a visible stack of earlier nights (small framed nights) just past its stop: tonight lands on its top with a
  * squash and settle, and History's count ticks up by one: the half year's days from figs (NIGHTS_N), then FIGS's HISTORY_NIGHTS_WITH_TONIGHT, each with its word.
+ * List 13: the count large beside the stack (the number at 72, its word at 32); the new number drops in with a squash
+ * and settle as the card lands; tonight settles to a layer's size, so the stack visibly gains one.
  */
-const STACK = { n: 5, dx: 3, dy: -12, s: 2.6 }
-export const STACK_TOP = { x: GAP_AT.x + STACK.n * STACK.dx, y: GAP_AT.y + STACK.n * STACK.dy }
+const STACK = { n: 5, dx: 3, dy: -13, s: 3 }
+export const STACK_TOP = { x: GAP_AT.x + STACK.n * STACK.dx, y: GAP_AT.y + STACK.n * STACK.dy, s: STACK.s * 1.12 }
 function HistoryStack({ t }: { t: number }): ReactElement {
   const o = shown(t, M.ring + 500, 500), oc = shown(t, M.fly + 250, 300) // the count once the card has left its side
-  const tick = ph(t, M.landed + 40, 300, CAM)
+  const tick = ph(t, M.landed + 40, 260, CAM)
   const give = Math.sin(Math.PI * ph(t, M.landed - 30, 320)) // the stack gives a little under tonight's weight
-  const cx = GAP_AT.x + 70, cy = GAP_AT.y - 6
+  const cx = GAP_AT.x + 62, cy = GAP_AT.y + 12
+  const [sx, sy] = landing(t, M.landed + 300) // the new number lands with a squash and settle
+  const word = sayIn(6, 'nights')
   return (
     <g opacity={o}>
       {Array.from({ length: STACK.n }, (_, k) => (
-        <NightWindow key={k} i={NIGHTS_N - 1 - k} x={GAP_AT.x + k * STACK.dx} y={GAP_AT.y + k * STACK.dy + (4 * give * (k + 1)) / STACK.n} s={STACK.s}
+        <NightWindow key={k} i={NIGHTS_N - 1 - k} x={GAP_AT.x + k * STACK.dx} y={GAP_AT.y + k * STACK.dy + (5 * give * (k + 1)) / STACK.n} s={STACK.s}
           lit={0.5} ev={0} size={0} flare={0} o={1} scene={1} halo={0.3} />
       ))}
-      <Label x={cx} y={cy - 16 * tick} size={36} anchor="start" o={oc * (1 - tick)}>{`${NIGHTS_N} ${sayIn(6, 'nights')}`}</Label>
-      <Label x={cx} y={cy + 16 * (1 - tick)} size={36} anchor="start" tone="amber" o={tick}>{sayIn(6, 'history_nights')}</Label>
+      <g opacity={oc * (1 - tick)} transform={`translate(0 ${(-22 * tick).toFixed(1)})`}>
+        <Label x={cx} y={cy} size={72} anchor="start">{String(NIGHTS_N)}</Label>
+        <Label x={cx + 154} y={cy} size={32} anchor="start">{word}</Label>
+      </g>
+      <g opacity={tick} transform={`translate(${cx} ${(cy - 30 * (1 - tick)).toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-cx} ${-cy})`}>
+        <Label x={cx} y={cy} size={72} anchor="start" tone="amber">{fig('HISTORY_NIGHTS_WITH_TONIGHT')}</Label>
+        <Label x={cx + 154} y={cy} size={32} anchor="start" tone="amber">{word}</Label>
+      </g>
     </g>
   )
 }
