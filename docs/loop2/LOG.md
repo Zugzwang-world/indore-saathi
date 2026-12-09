@@ -1188,3 +1188,4 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 - 04:01 **Notes out:**
   - S1: 1.2's trails above the heads, and the four waiting agents in one quiet row behind;
   - S3: 4.3's list 9 items 5 to 7 first, then film its end frame.
+- 04:03 **The lead's error, corrected by S3.** List 9 asked for Sanitation's 199 trees to be "clearly the biggest". Traffic's demand model has 264 trees, so Traffic's bundle is the largest. Bundles are sized by count, and the 199 tag stays on Sanitation's bundle, named. S3's 4.3 frame (`0817b63`) has 4.1's tree per model, sized by the square root of its count, lanterns at 1.6 times, one cone, and "Is this report real?" in its own column. Its names are centred per column, wrapped inside the column.
