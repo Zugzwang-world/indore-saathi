@@ -79,7 +79,7 @@ export const PILE: { x: number; y: number; row: number }[] = (() => {
   for (let k = ROWS.length - 1; k >= 0; k--) {
     const n = ROWS[k]
     const order = Array.from({ length: n }, (_, m) => m).sort((a, b) => Math.abs(a - (n - 1) / 2) - Math.abs(b - (n - 1) / 2))
-    for (const m of order) out.push({ x: (m - (n - 1) / 2) * 17, y: -k * 14, row: k })
+    for (const m of order) out.push({ x: (m - (n - 1) / 2) * 22, y: -k * 18, row: k })
   }
   return out
 })()
@@ -116,6 +116,6 @@ export const wrongLabel2 = (t: number) => phase(t, 9500, 400, 'out')
 export const SHOTS2: Shot[] = [
   { at: 8000, x: 790, y: 402, zoom: 0.97 },
   { at: 8250, x: 800, y: 406, zoom: 1.015, ease: 'inOut' },
-  { at: 9800, x: 800, y: 545, zoom: 1.3, ease: 'inOut' },
-  { at: 13200, x: 800, y: 545, zoom: 1.3, ease: 'inOut' },
+  { at: 9800, x: 795, y: 613, zoom: 1.7, ease: 'inOut' },
+  { at: 13200, x: 795, y: 613, zoom: 1.7, ease: 'inOut' },
 ]

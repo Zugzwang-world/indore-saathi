@@ -112,9 +112,12 @@ function Inflow({ g, k }: { g: number; k: number }) {
 
 /** "Still wrong": a dark pool on the floor in front of the grove. Its area is in proportion to what is still wrong; the
  *  ring of its first size stays, so the shrink reads against it. It never runs dry. */
-const POOL = { x: 800, y: 785, rx: 190, ry: 22 }
+// The blind comparison (01:42): the pit lies on the near floor, in front of the floor's line, and the heap is large, so
+// the hold reaches into the lower third and the correction (the outline of the start beside the small end) leads.
+const POOL = { x: 906, y: 850, rx: 230, ry: 26 }
+const BEAD_R = 10.5
 /** The first heap's outline, dashed, kept as the before beside the after (list 4: the end must not read as failure). */
-const HEAP_OUTLINE = `M${POOL.x - 140} ${POOL.y + 5} L${POOL.x + 140} ${POOL.y + 5} L${POOL.x + 80} ${POOL.y - 115} L${POOL.x - 80} ${POOL.y - 115} Z`
+const HEAP_OUTLINE = `M${POOL.x - 181} ${POOL.y + 6} L${POOL.x + 181} ${POOL.y + 6} L${POOL.x + 100} ${POOL.y - 144} L${POOL.x - 100} ${POOL.y - 144} Z`
 /** The pit: a dark hollow in the floor that holds the heap (a contact, not the figure: the beads are the figure). */
 function Pool({ k }: { k: number; still: number; life: number }) {
   if (k <= 0) return null
@@ -148,7 +151,7 @@ function Heap({ t, uid, from, sink }: { t: number; uid: string; from: (b: number
     if (a <= 0) continue
     const f = lift2(t, b)
     // A bead a tree has taken stays in that tree's crown (list 4: the beads taken still visible in their branches).
-    let x = POOL.x + p.x, y = POOL.y - 6 + p.y + 30 * sink, r = 8
+    let x = POOL.x + p.x, y = POOL.y - 6 + p.y + 30 * sink, r = BEAD_R
     if (a < 1) {
       // Falling off the first tree's leaf into its place: across in a line, down as a fall.
       const [lx, ly] = from(b)
@@ -164,7 +167,7 @@ function Heap({ t, uid, from, sink }: { t: number; uid: string; from: (b: number
       const u = 1 - f
       x = u * u * x + 2 * u * f * cx + f * f * slot.x
       y = u * u * y + 2 * u * f * cy + f * f * slot.y
-      r = 8 * (1 + (Math.max(0.55, slot.s / STEP_BACK.s) - 1) * f)
+      r = BEAD_R * (1 + (Math.max(0.55, slot.s / STEP_BACK.s) - 1) * f)
     }
     out.push(<circle key={b} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={`url(#${uid}-hot)`} opacity={a} />)
   }
@@ -224,7 +227,7 @@ function Sips({ t }: { t: number }) {
     const slot = FIELD[i]
     const w = Math.max(1.2, drop(i) * 200)
     const top = [16, 31, 45, 58, 70, 81, 91, 100].findIndex((c) => c >= left)
-    const x0 = POOL.x + (slot.x - POOL.x) * 0.1, y0 = POOL.y - 14 - Math.max(0, top) * 14
+    const x0 = POOL.x + (slot.x - POOL.x) * 0.1, y0 = POOL.y - 18 - Math.max(0, top) * 18
     const d = `M${x0.toFixed(1)} ${y0}Q${((x0 + slot.x) / 2).toFixed(1)} ${(Math.min(y0, slot.y) - 60).toFixed(1)} ${slot.x.toFixed(1)} ${slot.y.toFixed(1)}`
     out.push(<path key={i} d={d} fill="none" stroke={TP.stream} strokeWidth={w.toFixed(2)} strokeLinecap="round" opacity={0.85 * k} pathLength={100} strokeDasharray={`${(100 * up).toFixed(1)} 200`} />)
   }
@@ -346,9 +349,9 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {inS1 && <Inflow g={grow1(t, -2)} k={1 - dim} />}
         {inS1 && <RowQueue t={t} k={phase(t, 1300, 500, 'out') * (1 - dim)} />}
         <Pool k={pool2(t) * (1 - lv)} still={still} life={life} />
-        {t >= 9600 && lv < 1 && <path d={HEAP_OUTLINE} transform={`translate(${(-310 * phase(t, 12700, 700, 'inOut')).toFixed(1)} 0)`} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 9600, 400, 'out') * (1 - lv)).toFixed(3)} />}
+        {t >= 9600 && lv < 1 && <path d={HEAP_OUTLINE} transform={`translate(${(-385 * phase(t, 12700, 700, 'inOut')).toFixed(1)} 0)`} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 9600, 400, 'out') * (1 - lv)).toFixed(3)} />}
         {t >= S2.start && lv < 1 && <g opacity={1 - lv}><Heap t={t} uid={uid} sink={lv} from={(b) => { const n = LEAVES[(b * 7) % Math.max(1, LEAVES.length)]; return [gx + ((n?.x ?? RX) - RX) * gs, gy + ((n?.y ?? FLOOR) - FLOOR) * gs] }} /></g>}
-        {t >= S2.start && <Label x={POOL.x + 160} y={POOL.y - 2} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * (1 - lv)} />}
+        {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * (1 - lv)} />}
         {t >= S2.start && <Sips t={t} />}
         {t >= S2.start && <Grove t={t} uid={uid} />}
         {q0 < 1 && (
@@ -384,7 +387,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             return g > 0 && bd.k > 0 ? <circle cx={bd.x.toFixed(1)} cy={bd.y.toFixed(1)} r={18} fill={BEAD.pale[0]} opacity={0.9 * g * bd.k} /> : null
           })()}
           {passK > 0.01 && PATCHES.map((p) => { const L = lanternAt(p); const near = Math.max(0, 1 - Math.abs(L.y - passY) / 60); return near > 0 ? <ellipse key={p.id} cx={L.x} cy={L.y} rx={30 * lanternScale(p)} ry={36 * lanternScale(p)} fill={MODEL.core} opacity={(0.8 * near * passK).toFixed(3)} /> : null })}
-          {pool2(t) * (1 - lv) > 0 && <ellipse cx={POOL.x} cy={POOL.y - 34} rx={(150 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} ry={(46 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} fill={LAMP.amber} opacity={0.32 * pool2(t) * (1 - lv)} />}
+          {pool2(t) * (1 - lv) > 0 && <ellipse cx={POOL.x} cy={POOL.y - 44} rx={(195 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} ry={(60 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} fill={LAMP.amber} opacity={0.32 * pool2(t) * (1 - lv)} />}
           {t >= S3.start && PATCHES.map((p) => {
             const lk = lantern3(t, p)
             if (lk <= 0) return null
@@ -395,7 +398,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           })}
         </Lights>
         {/* Step 2's count: plain text beside the grove (list 4: no chip, no icon; the band says "each new tree corrects"). */}
-        {t >= S2.start && t < S3.start + 500 && <Label x={1330} y={640} text={t >= S2.figureAt ? fig('TREE_SANITATION_N') : String(Math.floor(n))} size={LABEL.size.big} anchor="start" o={phase(t, 10300, 300, 'out') * (1 - lv)} />}
+        {t >= S2.start && t < S3.start + 500 && <Label x={1290} y={540} text={t >= S2.figureAt ? fig('TREE_SANITATION_N') : String(Math.floor(n))} size={LABEL.size.big} anchor="start" o={phase(t, 10300, 300, 'out') * (1 - lv)} />}
       </Camera>
 
 
