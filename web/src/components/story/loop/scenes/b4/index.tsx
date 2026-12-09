@@ -11,7 +11,12 @@ import type { SceneArgs, SceneModule } from '../../engine/types'
 import { Camera, Lights, phase, sway } from '../../kit'
 import { MachineSet, SHEET_BOX } from '../../sets'
 import { cellsOf } from '../b2/model'
-import { TONIGHT } from '../b3/history'
+import { TONIGHT_ROWS } from '../b3/geom'
+
+// Lead, 00:57: S2's beat 3 moved tonight's rows into geom.ts (TONIGHT_ROWS, with SHEET_OUT for the hand-in). This shim
+// keeps beat 4 building on the new geometry until S3 picks up SHEET_OUT.lifted.
+const TONIGHT_Y = [TONIGHT_ROWS.y.garbage, TONIGHT_ROWS.y.traffic, TONIGHT_ROWS.y.dark]
+const TONIGHT = { row: (i: number) => ({ x: TONIGHT_ROWS.x, y: TONIGHT_Y[i], s: TONIGHT_ROWS.s }) }
 import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, lanternAt, type Patch } from './grove'
 import { ASKED, ask1, bead1, beads1, grow1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1, YES_NO_AT } from './s1-one-tree'
 import { back2, count2, drop, label2, pool2, S2, SHOTS2, still2, treeAt, wrongLabel2 } from './s2-corrects'
