@@ -55,9 +55,23 @@ function sample(spots?: RiskSlot[]): Thread {
   }
 }
 
+/** Tonight's five likeliest places for beat 5's list. The forecast names a place once per kind and hour band, so a place
+ * keeps only its first (likeliest) slot: the list never shows the same place twice. */
+function topPlaces(slots: RiskSlot[], n = 5): RiskSlot[] {
+  const seen = new Set<string>()
+  const out: RiskSlot[] = []
+  for (const s of slots) {
+    if (seen.has(s.place_id)) continue
+    seen.add(s.place_id)
+    out.push(s)
+    if (out.length === n) break
+  }
+  return out
+}
+
 export function threadOf(mine: OwnReport[] | undefined, forecast: ForecastResponse | undefined, source: Source | undefined): Thread {
   const u = forecast?.update
-  const spots = source !== 'fixture' && forecast?.slots?.length ? forecast.slots.slice(0, 5) : undefined
+  const spots = source !== 'fixture' && forecast?.slots?.length ? topPlaces(forecast.slots) : undefined
   if (!u || source === 'fixture') return sample(spots)
   const all = mine ?? []
   const r = all.find((m) => u.from_pin_id && m.pin.id === u.from_pin_id) ?? all.find((m) => m.pin.place_name === u.place_name) ?? all[all.length - 1]
