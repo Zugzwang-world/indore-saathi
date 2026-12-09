@@ -36,10 +36,14 @@ Lane file (docs/loop2/LANES.md). Owns: `scripts/loop/figs.py`, `scripts/loop/roo
 - Round 1's labels live in figs.ts's `R1` block, a fallback for round 1's scenes and Dial.tsx only (say() in dev throws on a missing key, so without it the dev page breaks before ENGINE deletes them).
 - `future.source`, `future.built`, `future.links` in loop.json are empty strings, kept only so round 1's Future.tsx still compiles (its cast needs them); they leave when LOOP redraws the closing page.
 
+- `scripts/loop/check.mjs`, by step: `node scripts/loop/check.mjs http://localhost:5403/` opens the arrival (`?chapter`, go(0)), every step's held end frame (`?beat=N&step=K&still`, K from 0) and the closing page (go(7), 9 s), and fails on a number not in numbers.json or loop.figs.json; summit's strings count as held, tonight's chances may show as percents. On the site (`https://…vercel.app`, `localhost:5173`) it reaches every screen through `window.__loop.go(at, step, false)` (round 1's `go(at, play)` too). The dev page's controls (`.dv-bar`, `.dv-note`, `[data-dev]`) are not read. Ran clean on round 1's dev page at 23:26 (16 screens; round 1's page ignores `step`).
+- `scripts/loop/pack.mjs`: `node scripts/loop/pack.mjs --url http://localhost:5403/ --from $OUT2/engine --out $OUT2/pack [--report F] [--pairs DIR] [--live U --fixed U --fallback U] [--desktop]`. Films each step's end frame, the arrival, the closing page (1920x1080) and the phone's list (390x844) from the dev page with its controls hidden; copies the film (`*chapter*1920*.mp4`) and the sheets (`b{N}-s{K}-1920*sheet.png`, K from 1) from the capture's folders; compare/beatN.png is round 1's poster beside round 2's last step (ffmpeg hstack); a REPORT.md stub when the lead gives none. Tried at 23:27 on round 1's dev page: every end frame and compare sheet made.
+
 ## Open
 
-- check.mjs by step, against ENGINE's dev page (`?beat=N&step=K&still`, `?chapter`): to rewrite once ENGINE's page answers.
-- pack.mjs for loop-2 (steps/, compare/, LINKS.txt, `--out`).
+- pack.mjs takes the sheets and the film from ENGINE's capture by file name; once ENGINE's capture by step lands, match its names (or have pack call it).
+- check.mjs and pack.mjs assume ENGINE's `?beat=N&step=K&still` (K from 0) and `__loop.go(at, step, play)`; check both once ENGINE's floor is merged.
+- Remove `rang`, RANG_*, `Thread`, `threadOf`, figs.ts's `R1` block and future.source/built/links once `git merge loop2` shows no importer.
 
 ## Calls
 
