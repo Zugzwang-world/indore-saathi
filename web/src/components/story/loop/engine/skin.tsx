@@ -1,12 +1,18 @@
 // The stage's skin (B14 ENGINE, list 3; docs/loop2/ART.md): ART's grain and edge, laid once by the stage, outside every
 // Camera, so no scene lays its own.
-//   The grain: grainCss on one HTML box over the whole stage (overlay at 0.08; no SVG work).
+//   The grain (list 4, the lead's call: the frame budget wins over the overlay blend): ART's tile with its mid-grey taken
+//   out, light and dark specks on transparency (grain-specks.png, made by grain-specks.py from web/public/loop/grain.png),
+//   on one HTML box over the whole stage, blended normally at GRAIN_O on its own layer. Fitted to the texture of ART's 0.08
+//   overlay on the night frame (1.1) and the gold dawn frame (6.3): its strength within about a fifth on both. It lies on
+//   the stills (the board, the phone's posters) and on the arrival and the closing page; not on the moving steps, where
+//   even this cost 1.1 about twice the frames over 33 ms on the GPU (6.1 nothing).
 //   The edge: ART's <Edge />, a light vignette to the page's colour, over the scene box on every step; <Edge k={1} /> over
 //   the arrival's and the closing page's boxes, so their border is exactly the page's #17112A and they meet it with no
 //   flash. Beat 1's first step eases from 1 to the light vignette over its first EDGE_IN_MS (a picture of t), so the
 //   frame after the arrival does not flash at its border either.
 import type { CSSProperties } from 'react'
-import { EDGE, Edge, grainCss } from '../art'
+import { EDGE, Edge } from '../art'
+import specks from './grain-specks.png'
 import type { LoopSnap } from './store'
 import { CLOSING } from './store'
 
@@ -50,7 +56,15 @@ export function EdgeBox({ k, className = 'lp-edge' }: { k: number; className?: s
   )
 }
 
-/** ART's grain over a box, once. */
+/** The grain's opacity (normal blend) and its tile's size in px (ART's GRAIN.tile). */
+export const GRAIN_O = 0.0383
+const GRAIN_TILE = 200
+
+/** The grain over a box, once: specks, normal blend, its own layer. */
 export function GrainBox({ className = 'lp-grain', style }: { className?: string; style?: CSSProperties }) {
-  return <div className={className} aria-hidden="true" style={{ ...(grainCss as CSSProperties), ...style }} />
+  return (
+    <div className={className} aria-hidden="true" style={{
+      backgroundImage: `url(${specks})`, backgroundSize: `${GRAIN_TILE}px ${GRAIN_TILE}px`, opacity: GRAIN_O, pointerEvents: 'none', ...style,
+    }} />
+  )
 }

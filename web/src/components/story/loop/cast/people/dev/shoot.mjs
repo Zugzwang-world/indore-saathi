@@ -15,12 +15,13 @@ for (const [w, h] of sizes) {
   page.on('pageerror', (e) => console.log('page error:', e.message))
   for (const spec of pages) {
     const [nm, t] = spec.split(':')
-    const [name, sub] = nm.split('.')
+    const [name, ...rest] = nm.split('.')
+    const sub = rest.join('.')
     await page.goto(`http://localhost:${port}/?page=${name}${sub ? `&act=${sub}` : ''}${t ? `&t=${t}` : ''}`)
     await page.waitForSelector('svg')
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(150)
-    const file = `${OUT}/${name}${sub ? `-${sub}` : ''}${t ? `-t${t}` : ''}-${w}.png`
+    const file = `${OUT}/${name}${sub ? `-${sub.replace(/\./g, '-')}` : ''}${t ? `-t${t}` : ''}-${w}.png`
     await page.screenshot({ path: file })
     console.log(file)
   }
