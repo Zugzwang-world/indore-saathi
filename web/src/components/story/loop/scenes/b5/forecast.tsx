@@ -92,7 +92,8 @@ export function Forecast({ a, t, fade = 0 }: { a: SceneArgs; t: number; fade?: n
   const ribbon = phase(t, 3600, 400, 'out')
   const landed = phase(t, 3900, 400, 'inOut')
   const swap = phase(t, 4100, 500, 'inOut')
-  const CAL = { x: B.x + 300, y: B.y - 10 }
+  // the calendar at 1.35 (its weekday, CAST's smallest word, at 18 px or more at 1280x720: M3), a little further right
+  const CAL = { x: B.x + 318, y: B.y + 16 }
   const road = tn.road
   return (
     <g>
@@ -154,11 +155,11 @@ export function Forecast({ a, t, fade = 0 }: { a: SceneArgs; t: number; fade?: n
       {cal > 0 && (
         <g opacity={cal * keep} transform={`translate(${CAL.x} ${CAL.y + 30 * (1 - cal)}) scale(${1 / z})`}>
           {/* The paper calendar standing in the forecast's light (ART, 01:11): lit from behind, a pool at its foot. */}
-          <Glow x={0} y={-10} r={170} color={MODEL.glow} k={0.35 * landed} />
-          <g transform="translate(0 96) scale(1 0.28)"><Glow x={0} y={0} r={160} color={MODEL.glow} k={0.7 * landed} /></g>
-          <CalendarPage x={0} y={0} s={0.95} r={-4 * (1 - landed)} day={day[0]} month={day[1]} weekday={a.fig('SUMMIT_WEEKDAY')} mark={ribbon} />
-          <Label x={0} y={122} text={a.say('summit_tonight')} size={40} anchor="middle" o={ribbon} />
-          <path d={`M-40 140 Q-120 ${150 + 40 * landed} ${(B.x - CAL.x) * z + 20} ${(B.y - CAL.y) * z - 30}`} fill="none" stroke={MODEL.glow} strokeWidth={3} strokeDasharray="2 9" strokeLinecap="round" opacity={landed} />
+          <Glow x={0} y={-10} r={230} color={MODEL.glow} k={0.35 * landed} />
+          <g transform="translate(0 136) scale(1 0.28)"><Glow x={0} y={0} r={210} color={MODEL.glow} k={0.7 * landed} /></g>
+          <CalendarPage x={0} y={0} s={1.35} r={-4 * (1 - landed)} day={day[0]} month={day[1]} weekday={a.fig('SUMMIT_WEEKDAY')} mark={ribbon} />
+          <Label x={0} y={172} text={a.say('summit_tonight')} size={40} anchor="middle" o={ribbon} />
+          <path d={`M-40 190 Q-120 ${150 + 40 * landed} ${(B.x - CAL.x) * z + 20} ${(B.y - CAL.y) * z - 30}`} fill="none" stroke={MODEL.glow} strokeWidth={3} strokeDasharray="2 9" strokeLinecap="round" opacity={landed} />
         </g>
       )}
     </g>
