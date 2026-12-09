@@ -86,8 +86,9 @@ export function BinBag({ x, y, s = 1, r = 0, o = 1 }: { x: number; y: number; s?
 export function HeldCone() {
   return (
     <g transform="translate(0 86)">
-      <path d={'M-30 -8 H30 V0 H-30 Z'} fill={LOOK.cloth.red.shade} />
-      <path d="M-22 -8 L-6 -92 H6 L22 -8 Z" fill={LOOK.cloth.red.base} />
+      <path d={'M-30 -8 H30 V0 H-30 Z'} fill={LOOK.clay.shade} />
+      <path d="M-22 -8 L-6 -92 H6 L22 -8 Z" fill={LOOK.clay.base} />
+      <path d="M-22 -8 L-6 -92 H0 L0 -8 Z" fill={LOOK.clay.lit} opacity={0.55} />
       <path d="M-15 -42 L-11 -60 H11 L15 -42 Z" fill={LOOK.steel.lit} />
     </g>
   )
