@@ -207,11 +207,16 @@ function Crews(a: SceneArgs): ReactElement {
                 {lines.map((l, j) => <tspan key={j} x={18} dy={j ? LIST.line : 0}>{l}</tspan>)}
               </text>
               {ch ? (
-                <g>
-                  <text x={LIST.w - 104} y={rh / 2 + 11} textAnchor="end" fontSize={30} fill={C.muted} {...TXT}>{pct(ch.before)}</text>
-                  <path d={`M${LIST.w - 96} ${rh / 2} h14 m-6 -7 l7 7 l-7 7`} stroke={C.accent} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                // before and after only when his report moved the chance as shown; else the one number, no arrow
+                pct(ch.before) !== pct(ch.after) ? (
+                  <g>
+                    <text x={LIST.w - 104} y={rh / 2 + 11} textAnchor="end" fontSize={30} fill={C.muted} {...TXT}>{pct(ch.before)}</text>
+                    <path d={`M${LIST.w - 96} ${rh / 2} h14 m-6 -7 l7 7 l-7 7`} stroke={C.accent} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                    <text x={LIST.w - 14} y={rh / 2 + 11} textAnchor="end" fontSize={30} fill={C.accent} {...TXT}>{pct(ch.after)}</text>
+                  </g>
+                ) : (
                   <text x={LIST.w - 14} y={rh / 2 + 11} textAnchor="end" fontSize={30} fill={C.accent} {...TXT}>{pct(ch.after)}</text>
-                </g>
+                )
               ) : (
                 // fixtures' chances are placeholders: a bar sized by the chance, never its digits
                 <g>
