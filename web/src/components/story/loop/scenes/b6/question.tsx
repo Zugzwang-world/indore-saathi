@@ -270,24 +270,47 @@ function Answer({ side, t, say }: { side: 0 | 1; t: number; say: (k: string) => 
  */
 const KNOWS = { lamp: { x: ARCH_X[1] - 196, y: ARCH.foot - 64 }, bin: { x: ARCH_X[1] + 206, y: ARCH.foot - 40 } }
 const SAFETY_PIN = '#B79CF0'
+/**
+ * What Day 90 learned (the brief's step 2, item 3), once 1 against 13 and the crowd's answer have landed: in Day 90's
+ * cloud the bin with "Garbage: 1.9 times", then the parking road's dark lamp with "A light out: 1.9 times the women's
+ * safety reports"; Day 1's quiet lines across from each ("Garbage as on any evening", "A light out changes nothing").
+ * Every word and number from FIGS's keys. The lines leave before the hold, so the hold is the proportion picture.
+ */
+const KNOW_AT = { bin: Q.day90 + 900, lamp: Q.day90 + 1500, out: Q.figure + 1600, outDur: 400 }
+const halves = (s: string): [string, string] => {
+  const w = s.split(' ')
+  let best = 1, diff = Infinity
+  for (let i = 1; i < w.length; i++) {
+    const d = Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length)
+    if (d < diff) { diff = d; best = i }
+  }
+  return [w.slice(0, best).join(' '), w.slice(best).join(' ')]
+}
 function Knows({ t, say }: { t: number; say: (k: string) => string }): ReactElement | null {
-  const at = Q.day90 + 900
-  const a = ph(t, at, 420, ARRIVE), b = ph(t, at + 500, 420, ARRIVE)
-  if (a <= 0) return null
-  const tag = (_k: number) => 0 // list 11: the x1.9 tags are 6.3's; nothing rivals 1 against 13 and the answer here
+  const b = ph(t, KNOW_AT.bin, 420, ARRIVE), a = ph(t, KNOW_AT.lamp, 420, ARRIVE)
+  if (b <= 0) return null
+  const line = (at: number) => shown(t, at, 360, KNOW_AT.out, KNOW_AT.outDur)
+  const [l1, l2] = halves(say('light'))
+  const [q1, q2] = halves(say('light1'))
+  const L = { x: ARCH_X[1] - 70, y: ARCH.foot - 196 }
   return (
     <g>
+      <g opacity={b}>
+        <Bin x={KNOWS.bin.x} y={KNOWS.bin.y} s={0.62} full={1} />
+        <Label x={KNOWS.bin.x - 10} y={KNOWS.bin.y - 62} size={30} tone="amber" o={line(KNOW_AT.bin + 200)}>{say('garbage')}</Label>
+      </g>
       <g opacity={a}>
         <StreetLamp x={KNOWS.lamp.x} y={KNOWS.lamp.y} s={0.42} on={0} pool={false} face={false} />
         {[[-40, -10, 0], [34, -4, 1], [-8, 14, 2]].map(([dx, dy, k]) => (
-          <Pin key={k} x={KNOWS.lamp.x + dx} y={KNOWS.lamp.y + dy} s={0.3 * ph(t, at + 250 + k * 140, 240, ARRIVE)} color={SAFETY_PIN} />
+          <Pin key={k} x={KNOWS.lamp.x + dx} y={KNOWS.lamp.y + dy} s={0.3 * ph(t, KNOW_AT.lamp + 250 + k * 140, 240, ARRIVE)} color={SAFETY_PIN} />
         ))}
-        <Label x={KNOWS.lamp.x + 92} y={KNOWS.lamp.y - 128} size={26} tone="amber" o={tag(0)}>{say('light_x')}</Label>
+        <Label x={L.x} y={L.y} size={30} tone="amber" o={line(KNOW_AT.lamp + 200)}>{l1}</Label>
+        <Label x={L.x} y={L.y + 46} size={30} tone="amber" o={line(KNOW_AT.lamp + 200)}>{l2}</Label>
       </g>
-      <g opacity={b}>
-        <Bin x={KNOWS.bin.x} y={KNOWS.bin.y} s={0.62} full={1} />
-        <Label x={KNOWS.bin.x - 8} y={KNOWS.bin.y - 96} size={26} tone="amber" o={tag(1)}>{say('bins_x')}</Label>
-      </g>
+      {/* Day 1's quiet lines, across from each. */}
+      <Label x={ARCH_X[0]} y={L.y - 94} size={30} dim o={line(KNOW_AT.bin + 400)}>{say('garbage1')}</Label>
+      <Label x={ARCH_X[0]} y={L.y - 44} size={30} dim o={line(KNOW_AT.lamp + 400)}>{q1}</Label>
+      <Label x={ARCH_X[0]} y={L.y + 2} size={30} dim o={line(KNOW_AT.lamp + 400)}>{q2}</Label>
     </g>
   )
 }
