@@ -223,6 +223,17 @@ export const FLIGHT_LEAD = 0.1
 /** The hand-off between two beats played in a row: how far (0 to 1) beat `at`'s first step is through the 300 ms in
  *  which the last beat's end frame fades over it, or null when there is none (a jump, a step back, reduced motion). */
 export const HANDOFF_MS = 300
+/** On a hand-off the outgoing screen's words leave first: gone this many ms in, before the pictures cross (HANDOFF_MS). */
+export const WORDS_OUT_MS = 120
+/** How much of the floating Ring's own words (its stop names and year marks) show (0 to 1), a picture of t: on 1.1's first
+ *  step the large loop it brings from the arrival lets its words go over the first WORDS_OUT_MS while it shrinks, so the
+ *  arrival's names never read over beat 1's first scene. 1 everywhere else (the thumbnail shows none). */
+export function ringWords(s: LoopSnap): number {
+  if (s.at !== 1 || s.step !== 0) return 1
+  const m = ringMove(s, 0)
+  if (m.from <= m.to || m.p >= 1) return 1
+  return 1 - ease(s.t / WORDS_OUT_MS)
+}
 export function handoffOf(s: LoopSnap): number | null {
   if (s.at < 2 || s.at > 6 || s.step !== 0 || s.t >= HANDOFF_MS || reducedNow()) return null
   const prev = stepsOf(s.at - 1)

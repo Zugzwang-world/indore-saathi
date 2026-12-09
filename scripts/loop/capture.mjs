@@ -13,7 +13,7 @@
 //                                                                          (b{n}s{k}-W-sheet.png), without (-sheet-nowords.png)
 //                                                                          and the ghost (-ghost.png), in one browser session
 //   node scripts/loop/capture.mjs still --beat N [--step K] | --arrival | --closing | (nothing: all 16 screens)   end frames
-//   node scripts/loop/capture.mjs perf [--beat N] [--step K]               each step's work per frame (median, p95, worst) and
+//   node scripts/loop/capture.mjs perf [--beat N] [--step K] [--handoffs]  each step's work per frame (median, p95, worst) and
 //                                                                          the gaps between frames, at 1920x1080 (KIT's measure)
 //   node scripts/loop/capture.mjs mp4 --beat N --step K | --beat N | --chapter [--hold 2000]   30 fps, silent; each screen
 //                                                                          plays its build to its end (gate M8's measure:
@@ -23,7 +23,7 @@
 //   node scripts/loop/capture.mjs words [--sizes 1280x720,1440x900,1920x1080] [--steps all|1.1,...] [--arrival] [--closing]
 //                                                                          gate M3: every visible word's drawn size on each
 //                                                                          screen's end frame; words.json; exit 1 if any < 18 px
-//   node scripts/loop/capture.mjs overlap [--steps 1.1,... | --arrival | --closing] [--sizes 1280x720,1920x1080] [--every 250] [--gap 4|auto] [--rail 148]
+//   node scripts/loop/capture.mjs overlap [--steps 1.1,... | --arrival | --closing] [--sizes 1280x720,1920x1080] [--every 250] [--gap 4|auto] [--rail 148] [--handoffs [--hand-every 30]]
 //                                                                          craft: every --every ms and the end frame, text
 //                                                                          too close (<4 px), off the frame, over a band;
 //                                                                          overlap.json; exit 1 if any at an end frame
@@ -383,6 +383,7 @@ async function perf() {
   const [w, h] = sizeOf('1920x1080')
   const beats = beatArg !== undefined ? [Number(beatArg)] : [1, 2, 3, 4, 5, 6]
   report.perf = []
+  if (opt('handoffs', false)) return perfHandoffs(w, h, beats)
   for (const n of beats) {
     const probe = await open(w, h, `beat=${n}&capture`)
     const info = await sceneInfo(probe.page)
@@ -431,6 +432,41 @@ async function perf() {
       await ctx.close()
     }
   }
+}
+
+/** perf --handoffs: each hand-off into a beat's first step on the chapter page (from the arrival or beat n-1's held end
+ *  frame, then next), its first 24 frames measured the way perf measures a step, the first frame (the mount of the new
+ *  beat, the outgoing frame and its words) counted too. */
+async function perfHandoffs(w, h, beats) {
+  const { ctx, page, errors } = await open(w, h, 'chapter&capture', false)
+  for (const at of beats) {
+    const res = await page.evaluate(async ([a, fr]) => {
+      if (a === 1) { window.__loop.go(0, 0, false); window.__seek(0, 6000) } else {
+        window.__loop.go(a - 1, 0, false)
+        const ends = (window.__scene?.steps ?? []).map((s) => s.end)
+        window.__loop.go(a - 1, ends.length - 1, false)
+        window.__seek(ends[ends.length - 1], 6000, ends.length - 1)
+      }
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      const work = []
+      for (let i = 0; i < 24; i++) {
+        await new Promise((done) => requestAnimationFrame(() => {
+          const t0 = performance.now()
+          if (i === 0) window.__loop.next(); else window.__tick(fr)
+          const ch = new MessageChannel()
+          ch.port1.onmessage = () => { work.push(performance.now() - t0); done() }
+          ch.port2.postMessage(0)
+        }))
+      }
+      const b = [...work].sort((x, y) => x - y)
+      return { first: +work[0].toFixed(1), median: +b[Math.floor(b.length / 2)].toFixed(1), worst: +b[b.length - 1].toFixed(1), over: work.filter((x) => x > 33).length }
+    }, [at, 1000 / 60])
+    const line = `hand-off into ${at}.1 at ${w}x${h}: first frame ${res.first} ms, median ${res.median}, worst ${res.worst}, ${res.over} of 24 over 33 ms`
+    console.log(line)
+    report.perf.push({ into: at, line, ...res })
+  }
+  if (errors.length) console.error(`${errors.length} page errors: ${errors[0]}`)
+  await ctx.close()
 }
 
 /** Frames at 30 fps from the capture clocks into dir from index i; returns the next index. */
@@ -886,9 +922,11 @@ const COLLECT = () => {
     else while (host.parentElement && host !== root && getComputedStyle(host).display === 'inline') host = host.parentElement
     let op = 1
     for (let e = el; e && e !== document.body; e = e.parentElement) op *= Number(getComputedStyle(e).opacity)
-    if (op < 0.35) continue
     const cs = getComputedStyle(el)
-    if (svg && (cs.fill === 'none' || Number(cs.fillOpacity) === 0)) continue
+    // SVG text: its fill's opacity too (the floating ring lets its names go through fill-opacity).
+    if (svg) op *= Number(cs.fillOpacity)
+    if (op < 0.35) continue
+    if (svg && cs.fill === 'none') continue
     let r
     if (svg) r = host.getBoundingClientRect()
     else { const range = document.createRange(); range.selectNodeContents(n); r = range.getBoundingClientRect() }
@@ -1039,10 +1077,17 @@ async function overlap() {
   const every = Number(opt('every', 250))
   const stepsOpt = opt('steps', undefined)
   const wantArr = Boolean(opt('arrival', false)), wantClo = Boolean(opt('closing', false))
-  const everything = stepsOpt === undefined && !wantArr && !wantClo
+  const handOnly = Boolean(opt('handoffs', false))
+  const everything = stepsOpt === undefined && !wantArr && !wantClo && !handOnly
   const pick = stepsOpt === undefined || stepsOpt === true || stepsOpt === 'all' ? null : new Set(String(stepsOpt).split(',').map((x) => x.trim()))
-  const want = (name) => name === 'arrival' ? everything || wantArr : name === 'closing' ? everything || wantClo
+  const want = (name) => handOnly ? false : name === 'arrival' ? everything || wantArr : name === 'closing' ? everything || wantClo
     : (everything || stepsOpt !== undefined) && (!pick || pick.has(name))
+  // The hand-offs (on with everything, or alone with --handoffs): each beat's first step reached the way the chapter plays
+  // it (from the arrival or beat n-1's held end frame, then next), sampled every --hand-every ms (30) over its first 330
+  // ms, so the outgoing screen's words over the incoming one are seen. --handoffs --steps 1.1,5.1: only those two.
+  const wantHand = handOnly || everything
+  const handEvery = Number(opt('hand-every', 30))
+  const handInto = (at) => wantHand && (!pick || pick.has(`${at}.1`))
   const all = []
   let atEnd = 0
   const KIND = { a: 'too close', b: 'cut off', c: 'over a band' }
@@ -1084,6 +1129,26 @@ async function overlap() {
         await page.evaluate(([t, s, l]) => window.__seek(t, l, s), [end, k, end - start + 1200])
         await setAnimations(page, 60000)
         await sample(name, end - start, true)
+      }
+    }
+    // The hand-offs: arrival > 1.1, then n.last > (n+1).1.
+    for (let at = 1; at <= 6; at++) {
+      if (!handInto(at)) continue
+      const from = await page.evaluate((a) => {
+        if (a === 1) { window.__loop.go(0, 0, false); window.__seek(0, 6000); return 'arrival' }
+        window.__loop.go(a - 1, 0, false)
+        const ends = (window.__scene?.steps ?? []).map((s) => s.end)
+        window.__loop.go(a - 1, ends.length - 1, false)
+        window.__seek(ends[ends.length - 1], 6000, ends.length - 1)
+        return `${a - 1}.${ends.length}`
+      }, at)
+      const name = `${from}>${at}.1`
+      names.push(name)
+      await page.evaluate(() => window.__loop.next())
+      for (let ms = 0; ms <= 330; ms += handEvery) {
+        await page.evaluate(([t, l]) => window.__seek(t, l, 0), [ms, 6000 + ms])
+        await setAnimations(page, ms)
+        await sample(name, ms, false)
       }
     }
     if (want('closing')) {

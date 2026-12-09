@@ -1,6 +1,7 @@
 // B14 KIT: motion that reads like film, every value a pure function of t (ms). No state, no Date.now(), no Math.random():
 // the same frame every time it is drawn, forwards, backwards or shuffled. Read loop/kit/README.md first.
 import { clamp01, ease as siteEase, lerp } from '../engine/motion'
+import { OFF } from './diag'
 
 // ---------------------------------------------------------------- eases
 
@@ -331,6 +332,7 @@ export interface Mote {
  * one-off burst (`n`) or a stream (`every`). Only the motes alive at t come back.
  */
 export function burst(seed: number, t: number, o: BurstOptions): Mote[] {
+  if (OFF.has('motes')) return []
   const life = o.life ?? 1200
   const out: Mote[] = []
   let first = 0

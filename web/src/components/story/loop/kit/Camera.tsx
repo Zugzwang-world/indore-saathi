@@ -2,6 +2,7 @@
 // at different depths move by different amounts (near ones faster than far ones), and a `still` layer is drawn once.
 import { Children, createContext, isValidElement, memo, useContext, type ReactNode } from 'react'
 import { SAFE_H, SAFE_W, type View } from '../engine/kit'
+import { OFF } from './diag'
 import { eased, sway, type EaseName } from './move'
 
 /**
@@ -123,7 +124,7 @@ const Still = memo(function Still({ children }: { children: ReactNode }) {
  */
 export function Layer(p: { depth: number; still?: boolean; children: ReactNode }) {
   const lens = useContext(LensContext)
-  const body = p.still ? <Still>{p.children}</Still> : p.children
+  const body = p.still && !OFF.has('still') ? <Still>{p.children}</Still> : p.children
   if (!lens) return <g>{body}</g>
   const base = lensFor(lens, 1)
   const own = lensFor(lens, follow(p.depth))

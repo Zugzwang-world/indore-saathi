@@ -860,3 +860,135 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 - 03:19 **List 11 to LOOP:** the arrival's years at 12.1 s would never be seen before a presenter presses Start, so they are now whole by about 5 s, right after the hook, kept quiet. The closing page's loop is large, at least half the page's height. Columns 1.2, 2.4 and 1.1 accepted.
 - 03:19 **Correction to the 03:16 entry:** M8 does not decide production. DEMO-M.md and brief line 756: "M1 to M6, M9 and M10 decide production. M7 and M8 are reported in REPORT.md". The frame budget is still worked (KIT's pass) and reported honestly, but it is not a stop.
 - 03:19 **Round 6 stranger on beats 2 and 3: 4 of 4.** 2.2: "each becomes a row of glowing dots across the same jars until the three places together show '18 signals'". 3.2: "that row multiplies into a growing grid (35 days, then 180 days, across 56 places), ending as a table of 20,155 reports with tonight's rows highlighted".
+- 03:21 **Round 6 critics on beats 2 and 3** (S2's films of 03:07 to 03:14; A: Fanproof 1 and 5, X round 1's beat 6, scored X 2, 2, 3, 2; B: Fanproof 4 and 6, X round 1's beat 3, scored X 2, 1, 2, 2; both honest).
+  - **Scores.** A and B are almost the same:
+    - 2.1: 2, 2, 2, 3, 2, 3, 2, 2, 4 (both).
+    - 2.2: 3, 2, 2, 3, 2, 3, 3, 2, 4 (both).
+    - 3.1: A 2, 2, 2, 3, 2, 2, 2, 2, 4. B 2, 3, 2, 3, 2, 2, 2, 2, 4.
+    - 3.2: 3, 2, **1**, 3, 2, 3, 3, 2, 4 (both).
+  - **Both critics flag:**
+    - 2.2's row labels cut at the frame's left edge ("arking Road") from 1400 to 4750.
+    - The 2.1 card returning at 2.2's end, read as "a caption left over from the last shot".
+    - Each signal shown twice, in the jar and in the row.
+    - 2.1's card shrinking to a thumbnail.
+    - 3.1's dead frame at 900 and "56 real places" drawn as three pins.
+    - 3.2's end table: A "reads as a dashboard standing in for the idea"; B "a dashboard: a table of dot rows with orange bars standing in for the idea".
+  - **Keep:**
+    - A: 3.2's 2330 to 3000, "one row labelled place, time slot and night... the clearest explanatory moment in the set".
+    - B: "Three different reports lining up as three identical dot rows under one '18 signals' bracket. That is the right comparison."
+- 03:21 **The lead's reading.** Beats 2 and 3 are now the lowest screens on the board. S2's last list went to the gate's end frames (the rail, the strip), and the moves the critics asked for in rounds 4 and 5 are still open. **List 7 to S2**, back by 04:10:
+  - 2.2: no clipping at any time; the card gone from 2.2's end; the jars emptying into the rows one bucket at a time.
+  - 2.1: the card kept large, its pieces peeled one at a time, the city's side one per beat from its sources, only the two group labels.
+  - 3.1: the chest opening into the street; 56 pins counting onto Indore; the three festivals marked; the brief's four cause-and-effect pairs staged large.
+  - 3.2: the row built from the street, no crossfade, the vessels as icon headers, fewer and larger rows.
+- 03:21 **S3's list 7 merged** (`d036373`, `7c11b89`).
+  - **4.3's grid:** both questions across the same eight agents in FIGS's order, "Is this report real?" apart, "8 + 8 + 1 = 17 models", each bundle one tree per 20 of its own model's trees (the widths add up to 1,927), the counter ticking as each model first shows.
+  - **4.2:** "Errors left" ends at 57 of 100 beads with "After 199 trees: 57%".
+  - **4.1:** one question at a time, right of the rail.
+  - Overlap 0 at end frames at three sizes; words 0; `perf --gpu` inside the budget on all three steps.
+  - **A gate fault found on reading its note:** S3 removed "LightGBM" and "Trained once, on the simulated half year." as words, replacing them with a lit strip. M6 requires "Trained once" in beat 4, and the brief's 4.3 hold names both. **List 8 to S3, item 1:** restore both as text, with the strip kept as the picture.
+- 03:21 **GATE:** the "correct" phrases from appendix A are allowed, and the arrival's years are checked (on preview `11c4486`: 2026 at 27 px, lit amber; 2027 and 2036 at 27 px, unlit; the proof line on 6.3 now shows). The next dry run is at 04:05.
+- 03:21 **Round 6 stranger on beat 4: 3 of 3.** 4.2: "more trees are added one after another, each one drawing from the pile, until 199 trees fill the stage and the caption reads 'After the first tree: 100%' and 'After 199 trees: 57%'". 4.3: "copied into rows of small models labelled by department... and by question... adding up to '17 models, 1,927 decision trees'".
+- 03:22 **S3's M6 fix merged** (`4eb4240`): 4.3's hold captions the lit 3 Jun to 29 Nov strip with "Trained once, on the simulated half year." and has "LightGBM" small beside "8 + 8 + 1 = 17 models"; overlap 0 at end frames at three sizes.
+- 03:23 **Round 6 critics on beat 4.** These scored S3's list 7 films of 03:15, made before the M6 fix. Critic A sat with Fanproof 6 and 3 and round 1's beat 6 as X, which it scored 2, 2, 3, 2. Critic B sat with Fanproof 2 and 5 and round 1's beat 2 as X, which it scored 2, 1, 2, 2. Both were honest.
+  - 4.1: A 2, 2, 2, 3, 2, 3, 2, 2, 4. B 3, 2, 2, 3, 3, 3, 3, 2, 4.
+  - 4.2: A 3, 3, 2, 3, 3, 3, 3, 2, 4. B the same.
+  - 4.3: A 2, 2, 2, 2, 2, 3, 2, 2, **3**. B 2, 2, 2, 2, 2, 2, 2, 2, 4.
+  - Both read the new 4.3 grid as an icon grid. A: "two shelves of near-identical icon lanterns with captions under them read as a row of icons, not models with trees inside". B: "Two rows of same-size icon lanterns with small labels read as an icon grid".
+  - A's true 3: "the second row of models is bare lanterns with no trees under them, and every bowl is the same size even though one says 199 trees". The current end frame draws the back row's trees, but faintly.
+  - Keep, A: "the 199-tree forest packing into one bowl, then the shelves counting up 3, 8, 16, 17 to make 8 + 8 + 1". B: "The 8 + 8 + 1 structure... and the single odd one out for 'Is this report real?'".
+- 03:23 **The lead's reading.** The gate poster (4.3) traded the critics' look for the jurors' structure. Both can be had: make the grid large, give every model its own visible bowl of trees, and have one bright training sweep. These notes go to S3 as the rest of list 8, after the M6 fix: the grid filling the frame, the forest gathering into Sanitation's slot, 4.2's trees ramping and receding while the pile drains with 100% against 57% on it, and 4.1's row staying a strip that splits at each fork.
+- 03:26 **Dry M7 #5, a pre-test with two fresh jurors, logged honestly** (seeds 9157 and 9201; ours 6 left and 6 right, and 3 left and 3 right against round 1). The explaining frames 1.2, 2.2, 3.2, 4.3, 5.1 and 6.2 were filmed by the lead at 03:24 on the lead's dev page from loop2 `0a79fc7`, not from the lanes' folders, which were mid-change. The jurors had the gate's one question and nothing else.
+  - **Against round 1: ours 3 (beats 3, 4 and 6), split 3 (beats 1, 2 and 5), round 1 0.** In #4 round 1 won 3, at the stop line; it now wins none.
+  - **Against Fanproof:** ours 2 (beats 3 and 6), split 1 (beat 5), Fanproof 3 (beats 1, 2 and 4).
+  - **The jurors' lines for ours:**
+    - 4.3: "It actually draws the trees, spells out 8 + 8 + 1 = 17 and puts the training period on a timeline" (juror 2). "names each department's model, shows 199 trees for one model and the training window on a timeline" (juror 1).
+    - 3.2: "Real rows of places, dates, time slots and signals ending in tonight's blanks show exactly what the data is" (juror 1).
+    - 6.2: "The grey guess against the golden, crowded day-90 scene makes the point without reading" (juror 1).
+    - 1.2, juror 1: "Three named reports are traced by matching colours through the chief to named agent characters".
+  - **The jurors' lines against ours:**
+    - 1.2, juror 2: "the crossing route lines from reports to chief to agents are hard to follow".
+    - 5.1, juror 1: "never shows a crew going out".
+    - 2.2, juror 1: "the left's baskets and jars are decoration and its labels run into the lights".
+    - Against Fanproof's 4: "a dim grid of lantern icons with hard-to-read tree shapes".
+  - **The lead's reading.** The explaining frames now carry the mechanism with figs numbers, and that is what the jurors reward. 1.2's line fan splits both the jurors and the critics: S1's list 8 gives each agent its card to hold and keeps the street, the chief and the agents in one picture. That should keep juror 1's "traced through the chief" without juror 2's "crossing route lines". M7's stop is round 1 winning 3 of 6 with a fresh jury of three; this pre-test is 0 of 6 with two jurors. The gate's jury is a new set of three, chosen after the freeze, with the same frames.
+- 03:29 **ENGINE's hand-off merged** (`d53be00`): on each hand-off the outgoing screen's words leave in 120 ms (a clone of the frame made once, holding only its words), while its pictures keep the 300 ms fade. On the arrival to 1.1, the ring's stop names and years leave over the same 120 ms. `capture.mjs overlap --handoffs` samples every 30 ms over each hand-off's first 330 ms: outgoing words show only from 0 to 60 ms, none from 90 ms, and nothing at an end frame. Each hand-off's first frame was already over 33 ms before this change, because it mounts the next beat: into 2.1 it is now 103 ms (62 before), into 6.1 85 (71). ENGINE is asked to mount the next beat during the current beat's last hold, so the hand-off frame does not pay for it.
+- 03:33 **LOOP's list 11 merged** (`a98c14f`, `3f4ce39`, `1a6592c`): the arrival's years whole by about 4.9 s, right after the hook, quiet at 70%, the film back to 12 s; the closing loop about 385 px tall at 1280x720 with its own year marks (2036 lighting, `Ring.yearsLit`), a horizon line from its rim, columns 1.15, 2.2 and 1.3 so every heading stays on two lines.
+- 03:33 **The lead's error, corrected:** the 03:08 call to take the council off the arrival was wrong. The brief puts the chief and his eight agents at the loop's centre twice (line 157: "At the centre, the chief, with the eight agents round him in their own icons and colours (R40)"; line 183, the arrival: "with one chief and his eight agents at its centre"). **List 12 to LOOP:** the council comes back, legible as one chief and eight agents in their own colours and icons, the same figures as 1.2's and 4.3's.
+- 03:33 **S4's list 8 merged** (`d56c3e8`).
+  - 6.1: the memory is one ribbon round the loop from the start. Tonight flies into it at History with a bounce, and BCC's 13 nights are larger warm windows. The year row is back. The ring stays at 1.25, because 1.4 hits the title and the footer at 1280x720.
+  - 6.2: the loop shrinks to the corner as the chief steps down. Day 1 shows 1 pin and 1 crew; Day 90 shows 19 pins, 3 crews, a dark lamp with women's safety pins and a full bin, each tagged ×1.9. The 13 nights fan out from the lantern. One line under each cloud.
+  - 6.3: the clock reads 17:30 with hands, then 18:00. The lamp goes dark, then is fixed, then glows, and only then gets its line. All four actions from `summit.plan.crews`. A usual evening of four, then the crowd in waves, none cut by the frame. The honest and proof lines at 38 and 32. The last motion is the woman walking on under the lamp.
+  - Overlap 0 on all nine screens at three sizes, mid-step included; words 0.
+  - **Two misses, both to S4.** "What the forecast tells the chief to prepare." leaves 6.3 when the crowd comes, but the brief puts it under the plan on the hold. And 2027 on 6.1's hold is not lit: ENGINE is adding `ring.yearsLit`.
+- 03:33 **Round 9 on the arrival and the closing page** (LOOP's list 11 films, 03:28; A: Fanproof 2 and 4, X round 1's arrival, scored X 2, 1, 2, 2; B: Fanproof 1 and 3, X round 1's beat 6, scored X 2, 2, 3, 2; both honest). **Stranger 2 of 2.**
+  - Arrival: A 3, 3, 2, 3, 3, 3, 3, 3, 4. B 3, 3, 2, 3, 2, 3, 3, 3, 4.
+  - Closing: A 3, 2, 2, 3, 2, 3, 2, 3, 4. B the same.
+  - Craft is up to 3 on both screens. Both critics again ask to cut the arrival's years, the closing loop's own year marks and the body text. All three are the brief's or the founder's, so they stay.
+  - **Both call the closing page's drifting orbs and the line from the ring's rim stray.** The rim line was the lead's call in list 11, from critic B in round 8, and it is reversed.
+  - Keep: A "The five stops are real objects on a ring in perspective under a dusk skyline (phone, jar of marbles, building with lit windows, glowing tree, street lamp), and each lights up when the dot reaches it"; B "Reading the horizon left to right as time, with the opening's citizen and crew under the lamp in 2026 and BCC returning in 2027 as real callbacks".
+  - Added to list 12: the orbs and the rim line gone; the closing pictures about twice the size and the body lines a step smaller; the arrival's crews twice the size, stepping out of Forecast's cone; her tap and the report as a note on an arc; chevrons in the trail; each stop dark until the dot arrives.
+- 03:33 **Round 7 stranger on beat 6: 3 of 3, with one misread.** 6.2: "a bright, crowded Day 90 with 13 crews". The 13 nights beside "Day 90" read as crews, so S4 is told to name them as nights in words.
+- 03:35 **Round 7 critics on beat 6** (S4's list 8 films, 03:24 to 03:25; A: Fanproof 3 and 6, X round 1's beat 1, scored X 2, 2, 2, 2; B: Fanproof 6 and 4, X round 1's beat 6, scored X 2, 2, 3, 2; both honest).
+  - **Scores:**
+    - 6.1: A 2, 2, 2, 3, 2, 3, 2, 2, 4. B 2, 2, 2, 3, 2, 3, 2, 3, 4.
+    - 6.2: A 3, 3, 2, 3, 2, 3, 3, 3, 4. B 3, 3, 2, 3, 3, 3, 3, 2, 4.
+    - 6.3: A 3, 3, 3, 3, 3, **4**, 2, 2, 4. B 3, 3, 3, 3, 3, **4**, 2, 2, 4.
+  - Light came down from 4 to 3 on 6.2 and 6.3 (round 6 had 4 from both).
+  - **6.1, both critics:**
+    - the card jumps small to the corner, then a dead frame;
+    - Tonight reaches History and vanishes;
+    - for four seconds one spark circles a small wheel.
+  - **6.2, both critics:**
+    - the chief alone in an empty sky at 1130 (third round running);
+    - the 13 nights tiny and crossing "Day 90";
+    - the three crews not visible in the cloud.
+  - **6.3, both critics:**
+    - three labels pop at once;
+    - the ending's phone beat is not seen.
+  - **Keep:**
+    - A, 6.3: "The order itself: crew walks in, the lamp is fixed and glows, the clock reaches 18:00, then the crowd comes. The sequence makes 'before' visible."
+    - B, 6.3: "The gold Day 90 cloud opening out into the full street. The forecast becomes the place."
+- 03:35 **List 9 to S4** (back by 04:15):
+  - **Brief misses:** the prepare line back on 6.3's hold; 2027 lit on 6.1 (with ENGINE's `ring.yearsLit`); the 13 and the 1 named as nights in words.
+  - **6.1:** one arc for tonight's tile into the ribbon, which visibly gains it; one lap with each stop reacting, the hold cut to about 1.5 s.
+  - **6.2:** the lantern raised so the clouds bloom from it; the nights as tiles of at least 40 px flown from the lantern into a pile, one against thirteen; the 3 crews large inside the gold cloud.
+  - **6.3:** 6.2's words cleared before the cloud opens; a large clock at 17:30 that shrinks to its corner; labels one at a time on their objects; the woman's phone beat in the foreground, with the end lines 1.5 s later.
+- 03:38 **KIT's perf pass merged** (`3996fde`). **GATE's M8 frame budget had been measured on React's development build.** The dev page runs under `vite dev` in StrictMode, and about 10 of 6.1's 21 ms per frame is React's dev-only code.
+  - **On a production build of the dev page** (back to back, the Mac at load 9 to 14), all nine failing steps have medians under 12 ms:
+    - 1.1: 4.7 ms median, 12.7 ms worst
+    - 1.2: 4.4, 11.7
+    - 2.2: 3.0, 7.5
+    - 4.1: 2.4, 7.9
+    - 5.1: 6.1, 9.0
+    - 5.2: 6.0, 27.5
+    - 6.1: 7.7, 19.6 (2 frames over 33 ms)
+    - 6.2: 10.2, 21.8 (1 frame over)
+    - 6.3: 6.4, 28.7 (**22 of 600 frames over 33 ms**)
+  - Removing one thing at a time: SVG filters are the real cost, chiefly a rim filter per person in a crowd. With filters off, 6.3 has 0 frames over 33 ms. The bloom is not what breaks the budget.
+  - Kit change: `Glow` is one circle on a gradient shared by colour, with its strength as `fill-opacity`. The stills differ by at most 2 levels.
+  - New tools in `kit/dev/`: ablate.mjs, census.mjs and hot.mjs.
+  - Per-lane lists, by elements redrawn every frame:
+    - S1: back-row people without rim; the static set in `<Layer still>`; 5.1's pools memoised; an invisible NightWindow per night deleted.
+    - S2: `Bead` memoised.
+    - S3: `RowStrip` memoised.
+    - S4: 6.1's 360 NightWindows as one memoised group; `NightScene` memoised; **6.3's 30 rim filters, the one step still over budget**.
+- 03:38 **Calls.**
+  - M8's frame budget is measured on a production build of the dev page (KIT's command), since the site ships the production build. GATE's `loop2-timed.mjs` switches to it.
+  - The lists go to the lanes as low-priority addenda, except S4's 6.3 rim filters, which come first.
+- 03:39 **S1's list 8 merged** (`16a76cc`).
+  - 1.2's hold follows the brief's 1.2.4: each lit agent holds its own card, with the report's colour on the card's border. The line fan and the left column are gone, and the caption reads "Eight AI agents. Four take tonight's reports."
+  - 5.1: each place shows its own ten evenings beside its N of 10. The pools are sized by chance alone, so BCC's is largest. The other pools bloom from the chief's lamp, and BCC's comes last.
+  - 5.2: each fix ends in a tick, and three lights run the last arc from Forecast to Report. The "Fixed" stack is gone, and a large 18:00 clock reads "before the 19:10 report".
+  - Overlap is 0 at every end frame at three sizes, words 0.
+  - **Open:** the cards still lift as in list 7; the bottom of 1.2's hold is flat purple; the crews in 5.2 still arc from the lantern.
+- 03:39 **S2's list 7 merged** (`2f69940`).
+  - 2.2 holds one framing from its first frame to its last. The card is gone, the dark road's row fills one vessel at a time on arcs, and the window's light leaves with the window.
+  - 2.1: "Claude reads the words" sits small; there are two sub-captions, "From the report" and "From the city"; each vessel squashes as its piece lands.
+  - 3.1 pushes into the calendar chest.
+  - 3.2: five history rows with one label each, under the vessels as icon headers, and tonight's rows in their own gap.
+  - Timing 108.7 of 115 s. Overlap 0 at the end frames, words 0. Perf on the GPU: 2.1 has 0 of 480 frames over 33 ms, 2.2 has 1 of 361.
+  - **Open:** 3.1's 56 pins, festival calendar and four cause-and-effect pairs; 3.2's row out of the street. Also, 3.2 now draws tonight's rows inside the table, so beat 4's hand-in point has moved; S3 is told.
+- 03:39 **Round 7 strangers.**
+  - Beats 1 and 5: 4 of 4. S2 reads 1.2 as "hands it to the right robot agent… 'Eight AI agents. Four take tonight's reports.'"; S3 reads 5.1 as "BCC… gets the top rating: on nine of ten evenings like this one".
+  - Beats 2 and 3: **4 of 4**. 2.2 is read as "broken into a row of glowing dots across the same jars until they stack into a grid labelled '18 signals'", and 3.2 as "a single row of dots for one place, time slot and night… which then multiplies into a large table of 180 days, 56 places and 20,155 reports, with tonight's rows highlighted at the bottom". Critics are sitting on both.

@@ -8,7 +8,7 @@ import type { SceneArgs, SceneModule } from '../../engine/types'
 import { say as sayBeat, stepsOf } from '../../figs'
 import { Camera, Lights, phase } from '../../kit'
 import { MachineLights, MachineSet, SHEET_BOX } from '../../sets'
-import { ROW, SHOTS as B2_SHOTS, onStage } from '../b2/model'
+import { JARS, ROW, SHOTS as B2_SHOTS, onStage } from '../b2/model'
 import { BeadDefs, Label, MUTED } from '../b2/props'
 import { CarriedRow } from '../b2/rows'
 import { Room } from '../b2/room'
@@ -27,7 +27,9 @@ export const STEP2_END = 16000
  *  arcade (both bays sit in it alike, so the piers hold still): no pan, nothing sweeps the frame. */
 /** The step through: the camera closes on the shelf's front (THROUGH), the bays swap while the frame is all shelf (XF),
  *  then it pulls back onto the street. */
-const THROUGH = { at: 700, x: 925, y: 800, zoom: 3.4 }
+// into the calendar chest (list 7: it opens into the street, no dead frame)
+const CHEST_X = JARS.find((j) => j.id === 'calendar')?.x ?? 925
+const THROUGH = { at: 700, x: CHEST_X, y: 690, zoom: 3.0 }
 const XF = { at: 560, dur: 300 }
 const PULL = { at: 100, dur: 1500 }
 const IDS = ['garbage', 'traffic', 'dark'] as const
