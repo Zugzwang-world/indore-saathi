@@ -434,8 +434,9 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
         const a = at[k]
         if (!a) return null
         const [l1, l2] = twoLines(say(k))
-        const o = k === 'light' ? shown(t, a.t, 320, Math.min(a.t + 1800, crowdAt - 500), 400) : shown(t, a.t, 320)
-        const z = FIG_SIZE.lead // each figure large in its own moment
+        const o = shown(t, a.t, 320) // the brief's hold shows the figures together: each large in its moment, then small
+        const small = k === 'light' ? ph(t, a.t + 1600, 500, SMALL) : 0
+        const z = [mix(FIG_SIZE.lead[0], FIG_SIZE.rest[0], small), mix(FIG_SIZE.lead[1], FIG_SIZE.rest[1], small)]
         const [x, y] = [Math.min(SAFE_W - 220, Math.max(220, a.p[0])), a.p[1]]
         const y1 = l2 ? y - z[1] * 0.9 : y
         const y2 = y1 + z[0] * 0.5 + z[1] * 0.75
@@ -456,8 +457,8 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
  * band at the foot: the honest line, then the proof line.
  */
 function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k: string) => string }): ReactElement {
-  const hO = shown(t, R.honest + 300, 450)
-  const pO = 0 // one caption only (round 4): the honest line, once the scene has settled
+  const hO = shown(t, R.honest - 700, 450) // both lines on the end frame (the brief's C33 and the gate's M6)
+  const pO = shown(t, R.proof, 450)
   const cO = shown(t, R.place, 380)
   const m = 30 + 30 * ph(t, R.traffic + 2250, R.arrive - R.traffic - 2250, CAM) // 17:30 held while the crews arrive, then to 18:00
   const C0 = { x: 1384, y: 156, r: 30 }
@@ -482,8 +483,9 @@ function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k
         <circle cx={C0.x} cy={C0.y} r={3} fill="#2A1E2E" />
       </g>
       <Label x={SAFE_W - 40} y={164} size={38} anchor="end" o={cO * mix(0, 1, shown(t, R.arrive - 150, 300))}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
-      {band > 0.01 && <rect x={0} y={GROUND + 36} width={SAFE_W} height={60} fill="#120E1E" opacity={0.72 * band} />}
-      <Label x={SAFE_W / 2} y={GROUND + 78} size={38} tone="amber" o={hO}>{say('honest')}</Label>
+      {band > 0.01 && <rect x={0} y={GROUND + 32} width={SAFE_W} height={92} fill="#120E1E" opacity={0.72 * band} />}
+      <Label x={SAFE_W / 2} y={GROUND + 66} size={34} tone="amber" o={hO}>{say('honest')}</Label>
+      <Label x={SAFE_W / 2} y={GROUND + 106} size={28} o={pO}>{say('proof')}</Label>
     </g>
   )
 }
