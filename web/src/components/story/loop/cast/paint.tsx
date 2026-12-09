@@ -11,6 +11,7 @@ export type Role =
   | 'awn1' | 'awn2' | 'counter'
   | 'chip' | 'chipPlain' | 'ink'
   | 'far' | 'farWin' | 'ground'
+  | 'litHand' | 'stick' | 'bristle' | 'cart' | 'wheel'
 
 type PathProps = SVGProps<SVGPathElement>
 
@@ -25,13 +26,15 @@ export interface Paint {
   glows: boolean
 }
 
-/** Lamp-lit cut paper: flat shapes, no outlines; figures in mid violet, faces plain cream; three map tones for depth. */
+/** Lamp-lit cut paper (picked 18:35): flat shapes, no outlines; people in a light mid violet, always lighter than the city
+ * behind them; faces plain cream; the phone and the hand that holds it one amber spot; the city in three map tones. */
 export function cutPaper(id: string): Paint {
   const fill: Record<Role, string> = {
-    cloth: C.bubbleCitizen, drape: C.haze, legs: C.map.major, skin: C.accent2, hair: C.bezel, eye: C.bezel, dark: C.bezel,
-    screen: C.accent, stone: C.map.minor, wood: C.map.building, win: C.map.lit, trim: C.map.major, gate: C.bezel,
-    metal: C.bezel, glass: C.accent, awn1: C.map.major, awn2: C.haze, counter: C.map.minor,
-    chip: C.accent, chipPlain: C.surface, ink: C.accentInk, far: C.map.land2, farWin: C.map.minor, ground: C.map.land,
+    cloth: C.map.labelDim, drape: C.map.label, legs: C.map.major, skin: C.accent2, litHand: C.accent, hair: C.bezel, eye: C.bezel, dark: C.bezel,
+    screen: C.accent, stone: C.map.minor, wood: C.map.building, win: C.map.lit, trim: C.map.rail, gate: C.bezel,
+    metal: C.bezel, glass: C.accent, awn1: C.map.major, awn2: C.map.rail, counter: C.map.minor,
+    chip: C.accent, chipPlain: C.haze, ink: C.accentInk, far: C.map.land2, farWin: C.map.minor, ground: C.map.land,
+    stick: C.map.lit, bristle: C.accent2, cart: C.map.lit, wheel: C.bezel,
   }
   void id
   return {
@@ -40,6 +43,10 @@ export function cutPaper(id: string): Paint {
     glows: true,
   }
 }
+
+/** The cast's one paint, and the warm rim it wears on the side of the light. */
+export const CUT = cutPaper('cast')
+export const RIM = flat(C.accent, ['screen', 'eye', 'glass', 'litHand'])
 
 /** One colour for every part: the rim on the side of the light, or the block print's offset second layer. */
 export function flat(color: string, skip: Role[] = []): Paint {
@@ -74,7 +81,7 @@ export function creamLine(id: string, far = false): Paint {
 
 /** Block print: flat shapes, dotted cloth, a second layer in ochre set slightly off (drawn by the caller with `ochre`). */
 export function blockPrint(id: string): Paint {
-  const fill: Record<Role, string> = {
+  const fill: Partial<Record<Role, string>> = {
     cloth: `url(#${id}-dots)`, drape: `url(#${id}-dots2)`, legs: C.map.major, skin: C.accent2, hair: C.bezel, eye: C.bezel, dark: C.bezel,
     screen: C.accent, stone: C.map.major, wood: C.map.minor, win: C.accent2, trim: C.haze, gate: C.bezel,
     metal: C.bezel, glass: C.accent, awn1: C.haze, awn2: C.map.major, counter: C.map.minor,
@@ -94,8 +101,8 @@ export function blockPrint(id: string): Paint {
     </>
   )
   return {
-    f: (r) => ({ fill: fill[r] }),
-    limb: (r, w) => [{ stroke: r === 'cloth' ? C.bubbleCitizen : r === 'drape' ? C.haze : fill[r], strokeWidth: w }],
+    f: (r) => ({ fill: fill[r] ?? C.map.lit }),
+    limb: (r, w) => [{ stroke: r === 'cloth' ? C.bubbleCitizen : r === 'drape' ? C.haze : fill[r] ?? C.map.lit, strokeWidth: w }],
     defs,
     glows: true,
   }
@@ -132,19 +139,21 @@ export function box(x: number, y: number, w: number, h: number, rx = 0) {
   return `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}Z`
 }
 
-/** A soft round light: a radial gradient, never a filter. */
-export function Glow({ id, x, y, r, color = C.accent, o = 1, ry }: { id: string; x: number; y: number; r: number; color?: string; o?: number; ry?: number }) {
+/** A soft round light: a radial gradient, never a filter. Gradients are shared by colour (bounding-box units, so one
+ * definition fits every size); a piece may draw many of these. */
+export function Glow({ id, x, y, r, color = C.accent, o = 1, ry, k = 1 }: { id?: string; x: number; y: number; r: number; color?: string; o?: number; ry?: number; k?: number }) {
   if (o <= 0) return null
+  const gid = id ?? `cast-glow-${color.replace('#', '')}${k === 1 ? '' : `-${Math.round(k * 100)}`}`
   return (
     <g opacity={o}>
       <defs>
-        <radialGradient id={id}>
-          <stop offset={0} stopColor={color} stopOpacity={0.55} />
-          <stop offset={0.45} stopColor={color} stopOpacity={0.18} />
+        <radialGradient id={gid}>
+          <stop offset={0} stopColor={color} stopOpacity={Math.min(1, 0.55 * k)} />
+          <stop offset={0.45} stopColor={color} stopOpacity={Math.min(1, 0.18 * k)} />
           <stop offset={1} stopColor={color} stopOpacity={0} />
         </radialGradient>
       </defs>
-      <ellipse cx={x} cy={y} rx={r} ry={ry ?? r} fill={`url(#${id})`} />
+      <ellipse cx={x} cy={y} rx={r} ry={ry ?? r} fill={`url(#${gid})`} />
     </g>
   )
 }

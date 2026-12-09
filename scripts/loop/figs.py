@@ -99,6 +99,60 @@ def calendar(days_from: str, n_days: int) -> tuple[list[dict], str]:
     return out, "model/sim.py build_calendar(default_rng(SEED)), as model/run.py runs it"
 
 
+_SIM: tuple | None = None
+
+
+def simulated():
+    """One in-memory run of model/sim.py at the run's seed (read only; nothing written): the run, its demand features
+    X[a, d, p, s, f] (d 0..180, 180 is tonight) and its counts C[a, d, p, s] (the demand models' target)."""
+    global _SIM
+    if _SIM is None:
+        sys.dont_write_bytecode = True
+        sys.path.insert(0, str(ROOT / "model"))
+        import common  # noqa: E402
+        import sim as SIM  # noqa: E402
+        from features import counts, demand_features  # noqa: E402
+        s = SIM.simulate(common.SEED)
+        _SIM = (s, demand_features(s), counts(s)[0])
+    return _SIM
+
+
+def still_wrong(model: dict, agent: str) -> tuple[list[float], list[float], str]:
+    """How wrong the model still is after each of its trees, on every row it was trained on: the Poisson deviance of the
+    first k trees' forecast over all of the agent's place x slot x night rows of the history, for k = 1..n, against the
+    first tree's (1.0); and the share of those rows that reach each node of the first tree. Trees evaluated as web/server/model/gbm.ts does (left when the signal is at or below the threshold)."""
+    import numpy as np  # noqa: E402
+    _, X, C = simulated()
+    import common  # noqa: E402
+    a = common.AIDX[agent]
+    rows = X[a, : common.N_DAYS].reshape(-1, X.shape[-1]).astype(np.float64)
+    y = C[a].reshape(-1).astype(np.float64)
+    F = np.zeros(len(y)) + float(model.get("base", 0.0))
+    devs = []
+    share: list[float] = []
+    for n_t, t in enumerate(model["trees"]):
+        f, th, l, r, v = (np.asarray(t[k]) for k in ("f", "t", "l", "r", "v"))
+        node = np.zeros(len(y), dtype=np.int64)
+        visits = np.zeros(len(f))
+        visits[0] = len(y)
+        for _ in range(64):
+            inner = f[node] >= 0
+            if not inner.any():
+                break
+            i = node[inner]
+            go_left = rows[inner, f[i]] <= th[i]
+            node[inner] = np.where(go_left, l[i], r[i])
+            np.add.at(visits, node[inner], 1)
+        if n_t == 0:
+            share = [round(float(x) / len(y), 4) for x in visits]
+        F += v[node]
+        mu = np.exp(F)
+        dev = 2.0 * np.sum(np.where(y > 0, y * np.log(np.where(y > 0, y, 1.0) / mu), 0.0) - (y - mu))
+        devs.append(dev)
+    first = devs[0]
+    return [round(d / first, 4) for d in devs], share, f"Poisson deviance on all {len(y)} {agent} rows of the history, after each tree, against the first tree's"
+
+
 def true_rows(state: dict, names_by_id: dict[str, str], n: int = 24) -> tuple[list[dict], str]:
     """About 24 true rows of the simulated history with their "reports that night" (the demand model's own target), from
     one in-memory run of model/sim.py at the run's seed (1 to 2 seconds; nothing is written anywhere). First it checks the
@@ -109,11 +163,7 @@ def true_rows(state: dict, names_by_id: dict[str, str], n: int = 24) -> tuple[li
     sys.path.insert(0, str(ROOT / "model"))
     import numpy as np  # noqa: E402
     import common  # noqa: E402
-    import sim as SIM  # noqa: E402
-    from features import counts, demand_features  # noqa: E402
-    s = SIM.simulate(common.SEED)
-    X = demand_features(s)
-    C, _ = counts(s)
+    s, X, C = simulated()
     pidx = {p: i for i, p in enumerate(common.PID)} if hasattr(common, "PID") else None
     if pidx is None:
         raise RuntimeError("model/common.py has no PID")
@@ -312,6 +362,16 @@ def main() -> None:
     trees_total = sum(m["trees"] for m in mlist)
     nodes = tree_nodes(san, names)
 
+    # how wrong the model still is, tree after tree (beat 4's "Still wrong" bar); left out if the run fails
+    wrong: dict = {}
+    try:
+        sw, share, sw_src = still_wrong(san, "sanitation")
+        wrong = {"still_wrong": sw, "still_wrong_source": sw_src}
+        for x in nodes:
+            x["share"] = share[x["id"]]
+    except Exception as e:
+        print(f"figs: warning: still wrong failed ({e}); tree.still_wrong left out", file=sys.stderr)
+
     # the history
     h = ev["history"]
     cal, cal_src = calendar(h["from"], h["days"])
@@ -402,7 +462,7 @@ def main() -> None:
                     "monsoon": {"from": next(c["date"] for c in cal if c["monsoon"]),
                                 "to": [c["date"] for c in cal if c["monsoon"]][-1]},
                     "calendar": cal, "rows": rows, "rows_source": rows_src, "columns": feats},
-        "tree": {"model": san["id"], "index": 0, "nodes": nodes},
+        "tree": {"model": san["id"], "index": 0, "nodes": nodes, **wrong},
         "models": mlist,
         "trees_total": trees_total,
         "curve": curve,
@@ -433,6 +493,9 @@ def main() -> None:
     for x in nodes:
         if "q" in x:
             print(f"            L{x['level']} #{x['id']}: {x['q']}  [{x['signal']} > {x['at']:g}]")
+    if wrong:
+        sw = wrong["still_wrong"]
+        print(f"  wrong     after tree 1, 10, 50, 100, {len(sw)}: " + ", ".join(f"{sw[i - 1]:.3f}" for i in (1, 10, 50, 100, len(sw))))
     print(f"  models    {len(mlist)}, trees {trees_total}")
     print("  curve     " + ", ".join(f"day {c['day']} {c['hits']}/{c['of']} rule {c['rule']}" for c in curve))
     print(f"  rang      {rang['date']}: day 1 {rang['day1']['times_usual']}x ({word1 or 'no word'}), day 90 {rang['day90']['times_usual']}x, "
