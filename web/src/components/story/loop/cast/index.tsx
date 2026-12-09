@@ -54,7 +54,7 @@ export function CrewWorker({ x, y, s = 1, walk, broom = true, flip, o }: At & { 
       <Part p={p} r="skin" d={box(-21, -142, 42, 8)} />
       <Part p={p} r="skin" d={box(-4, -200, 11, 14)} />
       <Part p={p} r="skin" d={circ(4, -212, 18.5)} />
-      <Part p={p} r="hair" d="M-15 -214 Q-14 -236 6 -236 Q24 -234 23 -218 L30 -216 Q32 -222 26 -224 L22 -224 Q20 -230 6 -231 Q-10 -230 -15 -214 Z" />
+      <Part p={p} r="hair" d="M-16 -212 Q-15 -236 6 -236 Q24 -235 24 -218 Q6 -224 -16 -212 Z" />
       <Part p={p} r="eye" d={circ(11, -212, 2.3)} />
       <Part p={p} r="eye" d={circ(19.5, -211, 2.3)} />
       {broom && (
@@ -275,7 +275,7 @@ export function Seal({ x, y, s = 1, kind, agent, k = 1, o }: At & { kind: 'deman
       <circle r={31} fill={C.bg} />
       {kind === 'ttf' && <path d={CLOCK_TICKS} stroke={C.model} strokeWidth={2.5} strokeLinecap="round" />}
       {kind !== 'doubt' && agent && <Icon d={iconOf(agent)} r={kind === 'ttf' ? 17 : 22} color={C.agent[agent]} w={1.5} />}
-      {kind === 'doubt' && <path d="M-4 -6a12 12 0 1 0 0.01 0Z M5 4 L15 14" transform="translate(-2 -2)" fill="none" stroke={C.model} strokeWidth={5} strokeLinecap="round" />}
+      {kind === 'doubt' && <path d="M-16 -4a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z M3 5 L13 15" fill="none" stroke={C.model} strokeWidth={5} strokeLinecap="round" />}
     </g>
   )
 }
@@ -283,10 +283,10 @@ export function Seal({ x, y, s = 1, kind, agent, k = 1, o }: At & { kind: 'deman
 /** The dial's five stops (Report, Signals, History, Models, Forecast) as marks about their centre, 48 units across. */
 const STOP_MARK = [
   'M-9 -18h18a4 4 0 0 1 4 4v28a4 4 0 0 1 -4 4h-18a4 4 0 0 1 -4 -4v-28a4 4 0 0 1 4 -4Z M-4 -8h8',
-  'M-16 -12h32 M0 -12V2 M-14 2 L-14 14 M0 2 V14 M14 2 V14 M-14 2H14',
+  'M-9 -19h18v10h-18Z M0 -9L-13 9 M0 -9V9 M0 -9L13 9',
   'M-18 -14h36v28h-36Z M-18 -5h36 M-18 4h36 M-6 -14v28 M6 -14v28',
   'M0 -18V-8 M0 -8L-12 4 M0 -8L12 4 M-12 4L-18 16 M-12 4L-6 16 M12 4L6 16 M12 4L18 16',
-  'M0 -2a2 2 0 1 0 0.01 0Z M-10 -8a14 14 0 0 1 20 0 M-17 -15a24 24 0 0 1 34 0 M0 2V18',
+  'M0 6C-5 -1 -9 -6 -9 -11A9 9 0 1 1 9 -11C9 -6 5 -1 0 6Z M-18 12a18 6 0 1 0 36 0a18 6 0 1 0 -36 0Z',
 ]
 
 /** One of the dial's stops, about its centre. color: cream by default; the dial lights the current stop amber. */
@@ -295,7 +295,8 @@ export function StopIcon({ x, y, s = 1, stop, color = C.fg, o }: At & { stop: 0 
     <g transform={tf(x, y, s)} opacity={o}>
       <path d={STOP_MARK[stop]} fill="none" stroke={color} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
       {stop === 0 && <rect x={-6} y={-6} width={12} height={10} rx={2} fill={color} />}
-      {stop === 4 && <circle cy={-2} r={3.5} fill={color} />}
+      {stop === 1 && [-13, 0, 13].map((dx) => <circle key={dx} cx={dx} cy={11} r={4.5} fill={color} />)}
+      {stop === 4 && <circle cy={-11} r={3.5} fill={color} />}
     </g>
   )
 }
