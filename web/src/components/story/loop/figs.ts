@@ -5,7 +5,8 @@
 // say(beat, key): a label from loop.json, every {{KEY}} written by fig(). Beat 1..6: that beat's `labels`, then its own
 //   fields (title, says). 7: the closing page (`future`), dotted paths allowed ("steps.0.year"). 0: the chapter's own
 //   `labels`, then the arrival (`arrival`, dotted: "hook", "years.2").
-// stepsOf(beat), lineOf(beat, step), rateOf(beat, step), holdOf(beat, step), nameOf(beat, step): each beat's steps (C35).
+// stepsOf(beat), lineOf(beat, step), rateOf(beat, step), holdOf(beat, step), nameOf(beat, step): each beat's steps (C35);
+//   `step` counts from 0, as LoopSnap.step does (the dev page's ?step=K counts from 1).
 // figs: everything in loop.figs.json, typed; figs.summit is also loop/data.ts's `summit`.
 //
 // The labels each beat's scene calls through say() (B14, appendix A; the words are in web/content/story/loop.json):
