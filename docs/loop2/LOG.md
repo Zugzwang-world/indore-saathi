@@ -1363,3 +1363,11 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **4.2:** wrong balls hop off their leaves; the newest tree is bright at the front, with older ones receding.
   - **4.1:** only the live question is large.
   - **Not done:** the beads peeling off at each fork. They follow the true shares, and at the root that is 98.9% "No".
+- 04:45 **Round 13 critics on the arrival and the closing page.**
+  - Arrival: A 3, 3, 2, 3, 3, 3, 2, 2, 4. B 3, 2, 3, 3, 3, 3, 3, 3, 4.
+  - Closing: both 3, 2, 2, 3, 2, 3, 2, 3, 4.
+  - The critics now ask mostly for what the brief keeps: the arrival's years, the closing page's three columns and the founder's lines.
+  - List 17 to LOOP, the arrival only, due 05:15:
+    - three different crews (broom, ladder, baton) with their own timing;
+    - landing beside the hall on clear ground;
+    - the woman turns and lowers her phone.
