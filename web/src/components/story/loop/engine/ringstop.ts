@@ -6,7 +6,8 @@
 import type { View } from './kit'
 import { SAFE_H, SAFE_W } from './kit'
 import { BOX, ringGeom, stopDeg } from '../ring/geom'
-import { lifeNow, loopSnap, ringK } from './store'
+import { lifeNow, loopSnap, ringK, ringMove } from './store'
+import { ringBox } from './flight'
 import { RING_STAGE } from './types'
 
 /** A box in px of the stage's root: centre x, y and side d. */
@@ -49,12 +50,10 @@ const STOP_IX: Record<string, number> = { report: 0, signals: 1, history: 2, mod
 export function ringStopOnStage(stop: StopName | number, life?: number): { x: number; y: number; d: number; k: number } {
   const i = typeof stop === 'number' ? stop : STOP_IX[String(stop).toLowerCase()] ?? 0
   const g = geom ?? fallback()
-  const k = ringK(loopSnap(), life ?? lifeNow())
-  const box = {
-    x: g.thumb.x + (g.large.x - g.thumb.x) * k,
-    y: g.thumb.y + (g.large.y - g.thumb.y) * k,
-    d: g.thumb.d + (g.large.d - g.thumb.d) * k,
-  }
+  const s = loopSnap(), l = life ?? lifeNow()
+  const k = ringK(s, l)
+  // The box where the stage draws it: on the flight path (flight.ts), not a straight mix.
+  const box = ringBox(g.thumb, g.large, ringMove(s, l))
   const pt = ringGeom(k).at(stopDeg(i))
   // Root px, then the scene box's px (it starts railL to the left), then units.
   const px = box.x - box.d / 2 + ((pt.x + BOX) / (2 * BOX)) * box.d + g.railL

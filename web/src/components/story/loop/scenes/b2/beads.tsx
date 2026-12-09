@@ -2,8 +2,8 @@
 // rows. One path per bead through both steps (model.ts's beadAt), so the same object moves (STUDY 16).
 import type { Summit, SummitReportId } from '../../data'
 import { sway } from '../../kit'
-import { PASSES, beadAt, cellsOf, mouth, spawnOf, type Cell } from './model'
-import { Bead, BeadLight, Label, MUTED } from './props'
+import { PASSES, beadAt, cellsOf, headY, jarX, spawnOf, type Cell } from './model'
+import { AMBER, Bead, BeadLight, Label } from './props'
 
 const IDS: SummitReportId[] = ['dark', 'garbage', 'traffic']
 export const stateOf = (c: Cell): 'dark' | 'lit' | 'amber' => (!c.lit ? 'dark' : c.moved ? 'amber' : 'lit')
@@ -48,8 +48,7 @@ export function Beads({ t, life, sm }: { t: number; life: number; sm: Summit }) 
         const o = Math.min(1, Math.max(0, (t - (land - 200)) / 120)) * Math.max(0, 1 - Math.max(0, t - (land + 600)) / 200)
         if (o <= 0 || b.s < 0.9) return null
         // named once, over its vessel's mouth, one line a value
-        const m = mouth(b.c.bucket)
-        return <Label key={`r${b.c.i}`} x={m.x} y={m.y - 30 - b.c.k * 40} text={b.c.ride ?? ''} size={30} fill={MUTED} o={o} />
+        return <Label key={`r${b.c.i}`} x={jarX(b.c.bucket)} y={headY(b.c.bucket) - 52 - (b.c.k % 2) * 44} text={b.c.ride ?? ''} size={36} fill={AMBER} weight={800} o={o} />
       })}
     </g>
   )

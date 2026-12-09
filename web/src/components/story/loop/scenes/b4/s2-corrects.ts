@@ -27,7 +27,7 @@ export const pool2 = (t: number) => phase(t, 9200, 700, 'out')
  * When tree i (0 the one tree) appears. The first four one at a time, each gap shorter than the last (each is its own
  * moment: its sip is large enough to see), then the rest faster and faster, the last of them at G1.
  */
-const FIRST = [10000, 10640, 11160, 11560, 11880]
+const FIRST = [10000, 10900, 11500, 11850, 12100]
 const G1 = 13000, POW = 1.7
 const T: number[] = (() => {
   const out = [0]
@@ -64,14 +64,55 @@ export function still2(t: number): number {
 /** A tree's sip: the drop it makes, as a share of the first tree's error. */
 export const drop = (i: number) => (i <= 0 || i >= STILL.length ? 0 : STILL[i - 1] - STILL[i])
 
+/**
+ * "Still wrong" as a thing you can see (list 3): the rows the first tree still gets wrong, PILE_N hot beads heaped in
+ * the pit. Each new tree reaches in and lifts out its true share (figs.tree.still_wrong), the top of the heap first, so
+ * the beads left are always round(PILE_N x still_wrong): 100, 95, 91, ... 58 at the hold.
+ */
+export const PILE_N = 100
+const leftAfter = (i: number) => Math.round(PILE_N * (STILL.length ? STILL[Math.min(i, STILL.length - 1)] : 1) + 1e-9)
+/** The heap: rows of 16, 15, ... 9 from the floor up (100 in all), each row's beads from its middle out; offsets from
+ *  the pit's centre. Bead b is counted from the top, so the top row is taken first and the heap stays a heap. */
+const ROWS = [16, 15, 14, 13, 12, 11, 10, 9]
+export const PILE: { x: number; y: number; row: number }[] = (() => {
+  const out: { x: number; y: number; row: number }[] = []
+  for (let k = ROWS.length - 1; k >= 0; k--) {
+    const n = ROWS[k]
+    const order = Array.from({ length: n }, (_, m) => m).sort((a, b) => Math.abs(a - (n - 1) / 2) - Math.abs(b - (n - 1) / 2))
+    for (const m of order) out.push({ x: (m - (n - 1) / 2) * 17, y: -k * 14, row: k })
+  }
+  return out
+})()
+/** Which tree lifts bead b out (-1: it stays, still wrong at the end), its place among that tree's beads, and how many. */
+export const TAKER: { tree: number; m: number; c: number }[] = PILE.map((_, b) => {
+  for (let i = 1; i < N_TREES; i++) {
+    if (b < PILE_N - leftAfter(i)) {
+      const first = PILE_N - leftAfter(i - 1)
+      return { tree: i, m: b - first, c: Math.max(1, leftAfter(i - 1) - leftAfter(i)) }
+    }
+  }
+  return { tree: -1, m: 0, c: 1 }
+})
+/** Bead b's flight from the heap to its tree's foot (0 on the heap, 1 arrived), within its tree's sip. */
+export function lift2(t: number, b: number): number {
+  const k = TAKER[b]
+  if (!k || k.tree < 0) return 0
+  const at = treeAt(k.tree) - SIP + (k.c > 1 ? (k.m / (k.c - 1)) * SIP * 0.7 : 0)
+  return phase(t, at, 440, 'inOut')
+}
+/** The heap gathers in the pit row by row from the floor up, as the pit opens. */
+export const heap2 = (t: number, row: number) => phase(t, 9150 + row * 70, 300, 'out')
+/** How many beads are left on the heap at t. */
+export const left2 = (t: number) => PILE.reduce((a, _, b) => a + (lift2(t, b) > 0 ? 0 : 1), 0)
+
 /** "Each new tree corrects the last", once, as the second tree drinks; "Still wrong" with the pool. */
 export const label2 = (t: number) => phase(t, 10150, 420, 'out')
 export const wrongLabel2 = (t: number) => phase(t, 9500, 400, 'out')
 
 /** The camera's one idea: down to the floor with the stepping tree, so the grove stands over its pool. */
 export const SHOTS2: Shot[] = [
-  { at: 8000, x: 800, y: 452, zoom: 1 },
-  { at: 8250, x: 800, y: 452, zoom: 1.015, ease: 'inOut' },
+  { at: 8000, x: 800, y: 430, zoom: 0.92 },
+  { at: 8250, x: 800, y: 434, zoom: 0.935, ease: 'inOut' },
   { at: 9800, x: 800, y: 500, zoom: 1.15, ease: 'inOut' },
   { at: 13200, x: 800, y: 504, zoom: 1.13, ease: 'out' },
 ]

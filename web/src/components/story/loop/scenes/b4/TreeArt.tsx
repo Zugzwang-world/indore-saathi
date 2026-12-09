@@ -3,10 +3,13 @@
 // and the stream is the lead (the brightest thing); each fork is a gate; each leaf a blossom whose light is in
 // proportion to the tree's answer there (no digits). A picture of what it is given: no clock.
 import { memo, type ReactElement } from 'react'
-import { LABEL, Label, MODEL, SHADOW, mixLab } from '../../art'
+import { BARK, LABEL, Label, MODEL, Marble, SHADOW, mixLab } from '../../art'
 import { measure } from '../../cast'
 import { hash } from '../../kit'
 import { EDGE_TO, EDGES, INFLOW, LEAF_MAX, LEAVES, NODES, ROOT, SPLITS, STREAM_W, TRUNK, at, pathOf, type TEdge } from './tree'
+import { MAIN } from './s1-one-tree'
+/** The lit path's leaf: the one blossom that glows brightest (list 3: the lit path ends in the brightest leaf). */
+const LEAD = MAIN[MAIN.length - 1]
 
 /** Beat 4's colours, all from ART's tokens: violet is the models' light only (limbs, forks, blossoms); the history's rows
  *  running through them are cream (amber is only tonight's and what a report changed, and tonight's rows do not enter). */
@@ -30,21 +33,71 @@ export type Grow = (to: number) => number
 export const leafK = (v: number) => Math.sqrt(Math.max(0, v) / LEAF_MAX)
 
 /** The limbs and the stream as they have grown. The main way (`main`) is lit; the other limbs are quieter. */
-function Limbs({ grow, stream, dim, main }: { grow: Grow; stream: number; dim: number; main: (id: number) => boolean }) {
-  const all = [TRUNK, ...EDGES]
+/** A limb's width at a level (ART: a tree is a tree, with thickness): the trunk widest, each level about 0.78 of the last. */
+const LIMB_W = (level: number) => 22 * Math.pow(0.78, Math.max(0, level))
+const levelOf = (id: number) => (id < 0 ? -1 : NODES.get(id)?.level ?? 1)
+/** An edge as a tapered outline from its fork up to g of its length, w0 wide at the fork and w1 at the tip; x squeezed by f. */
+export function taper(e: TEdge, g: number, w0: number, w1: number, f: (x: number) => number = (x) => x): string {
+  const end = e.length * Math.max(0, Math.min(1, g))
+  const P: [number, number][] = []
+  for (let i = 0; i < e.pts.length; i++) {
+    if (e.len[i] >= end) { P.push(at(e, end)); break }
+    P.push(e.pts[i])
+  }
+  if (P.length < 2) return ''
+  const L: string[] = [], R: string[] = []
+  for (let i = 0; i < P.length; i++) {
+    const [x, y] = P[i]
+    const [ax, ay] = P[Math.max(0, i - 1)], [bx, by] = P[Math.min(P.length - 1, i + 1)]
+    const dx = f(bx) - f(ax), dy = by - ay, m = Math.hypot(dx, dy) || 1
+    const w = (w0 + (w1 - w0) * (i / (P.length - 1)) * g) / 2
+    L.push(`${(f(x) - (dy / m) * w).toFixed(1)} ${(y + (dx / m) * w).toFixed(1)}`)
+    R.push(`${(f(x) + (dy / m) * w).toFixed(1)} ${(y - (dx / m) * w).toFixed(1)}`)
+  }
+  return `M${L.join(' L')} L${R.reverse().join(' L')} Z`
+}
+/** The limb outline's two widths: from its fork's level to its own. */
+const widths = (e: TEdge): [number, number] => {
+  const lv = levelOf(e.to)
+  return e === TRUNK ? [LIMB_W(-1) * 1.15, LIMB_W(0)] : [LIMB_W(lv - 1), LIMB_W(lv)]
+}
+
+/** ART's Branch look in two paths for a whole tree (the frame budget): the lit edge, the bark laid over it a little
+ *  towards the key's far side, so the models' violet shows only on the lit side (key from the upper left, 200 degrees). */
+const LIT = { x: Math.cos((200 * Math.PI) / 180), y: Math.sin((200 * Math.PI) / 180) }
+export function BarkTree({ bark, lit, litOn, w, litColor = TP.limb, onColor = TP.limb }: { bark: string; lit: string; litOn?: string; w: number; litColor?: string; onColor?: string }) {
+  const tf = `translate(${(LIT.x * w).toFixed(2)} ${(LIT.y * w).toFixed(2)})`
   return (
     <g>
+      <path d={lit} fill={litColor} transform={tf} />
+      {litOn && <path d={litOn} fill={onColor} transform={tf} />}
+      <path d={bark} fill={BARK.base} />
+    </g>
+  )
+}
+
+function Limbs({ grow, stream, dim, main }: { grow: Grow; stream: number; dim: number; main: (id: number) => boolean }) {
+  const all = [TRUNK, ...EDGES]
+  let on = '', off = ''
+  for (const e of all) {
+    const g = grow(e.to)
+    if (g <= 0) continue
+    const [w0, w1] = widths(e)
+    const d = taper(e, g, w0, w1)
+    if (main(e.to)) on += d
+    else off += d
+  }
+  return (
+    <g>
+      <BarkTree bark={on + off} lit={off} litOn={on} w={2.6} litColor={dim > 0.5 ? TP.limbDim : TP.limbOff} onColor={dim > 0.5 ? TP.limbDim : TP.limb} />
       {all.map((e) => {
         const g = grow(e.to)
         if (g <= 0) return null
         const off = e.length * (1 - g)
         const w = e.share * STREAM_W
-        const on = main(e.to)
         const dash = `${e.length.toFixed(1)} ${(e.length + 4).toFixed(1)}`
         return (
           <g key={e.to}>
-            <path d={e.d} fill="none" stroke={dim > 0.5 ? TP.limbDim : on ? TP.limb : TP.limbOff} strokeWidth={on ? 3 : 2.2} strokeLinecap="round"
-              strokeDasharray={dash} strokeDashoffset={off.toFixed(1)} opacity={on ? 0.9 : 0.7} />
             {w > 0.35 && stream > 0 && (
               <path d={e.d} fill="none" stroke={TP.stream} strokeWidth={Math.max(0.8, w).toFixed(2)} strokeLinecap="round"
                 strokeDasharray={dash} strokeDashoffset={off.toFixed(1)} opacity={(0.3 + 0.5 * Math.min(1, e.share * 2)) * stream} />
@@ -182,12 +235,9 @@ function Blossoms({ grow, light }: { grow: Grow; light: (id: number) => number }
         if (g < 1) return null
         const l = light(n.id)
         const v = leafK(n.leaf ?? 0)
-        return (
-          <g key={n.id}>
-            {l > 0 && <circle cx={n.x} cy={n.y - 6} r={(12 + 46 * v) * (0.6 + 0.4 * l)} fill={TP.blossom} opacity={0.16 * l * (0.4 + v)} />}
-            <circle cx={n.x} cy={n.y - 6} r={6 + 7 * v} fill={l > 0 ? (v > 0.8 ? TP.blossomHot : TP.blossom) : TP.limbDim} opacity={0.35 + 0.6 * l * (0.35 + 0.65 * v)} />
-          </g>
-        )
+        // ART: leaves are violet marbles; the lit path's leaf the brightest and the only one that throws a glow.
+        const lead = n.id === LEAD
+        return <Marble key={n.id} x={n.x} y={n.y - 6} r={lead ? 14 : 7 + 6 * v} kind="violet" k={lead ? 0.2 + 0.8 * l : 0.15 + 0.55 * l * (0.35 + 0.65 * v)} glow={lead} light={200} />
       })}
     </g>
   )
@@ -201,7 +251,7 @@ export function BlossomLights({ grow, light }: { grow: Grow; light: (id: number)
         const l = light(n.id)
         if (grow(n.id) < 1 || l <= 0) return null
         const v = leafK(n.leaf ?? 0)
-        return <circle key={n.id} cx={n.x} cy={n.y - 6} r={6 + 12 * v} fill={v > 0.8 ? TP.blossomHot : TP.blossom} opacity={l * (0.35 + 0.65 * v)} />
+        return <circle key={n.id} cx={n.x} cy={n.y - 6} r={n.id === LEAD ? 16 : 6 + 12 * v} fill={n.id === LEAD ? TP.blossomHot : TP.blossom} opacity={n.id === LEAD ? l * 0.6 : l * 0.3 * Math.min(0.6, v) * Math.min(0.6, v)} />
       })}
     </g>
   )
@@ -229,7 +279,7 @@ function wrap(q: string): string[] {
   return out
 }
 /**
- * The model's own words, kept, over two lines with the key words first: what is counted ("More than 9 reports here") on
+ * The model's own words, kept, over two lines with the key words first while asked (once passed, only its window stays, a short dim tag): what is counted ("More than 9 reports here") on
  * the first, the window ("in the last 7 days?") on the second, smaller. Breaks after "here", else before the first
  * "in", "at", "on" or "over"; a question with neither wraps by width.
  */
@@ -257,8 +307,8 @@ export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: n
         const o = k * (0.78 + 0.22 * big)
         return (
           <g key={id} transform={`translate(${ax} ${(ay + (1 - k) * 10).toFixed(1)})`}>
-            <Label x={0} y={0} text={l1} size={s1} anchor={root ? 'start' : 'end'} o={o} long />
-            {rest.length > 0 && <Label x={0} y={s1 * 0.28 + s2 * 0.92} text={rest.join(' ')} size={s2} anchor={root ? 'start' : 'end'} o={o * 0.85} long />}
+            {big > 0.02 && <Label x={0} y={0} text={l1} size={s1} anchor={root ? 'start' : 'end'} o={o * Math.min(1, 2 * big)} long />}
+            {rest.length > 0 && <Label x={0} y={(s1 * 0.28 + s2 * 0.92) * Math.min(1, 2 * big)} text={rest.join(' ')} size={s2} anchor={root ? 'start' : 'end'} o={o * (0.6 + 0.25 * big)} long />}
           </g>
         )
       })}
@@ -335,17 +385,24 @@ const nx = (x: number, k: number) => FOOT_X + (x - FOOT_X) * k
 const polyline = (e: TEdge, k: number) => e.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${nx(x, k).toFixed(1)} ${y.toFixed(1)}`).join('')
 
 export const MiniTreeDefs = memo(function MiniTreeDefs({ id, narrow }: { id: string; narrow: number }) {
-  const limbs = [TRUNK, ...EDGES].map((e) => polyline(e, narrow)).join('')
   const stream = [TRUNK, ...EDGES].filter((e) => e.share > 0.2).map((e) => polyline(e, narrow)).join('')
+  const f = (x: number) => nx(x, narrow)
+  const bark = [TRUNK, ...EDGES].map((e) => { const [w0, w1] = widths(e); return taper(e, 1, w0 * 1.7, w1 * 1.7, f) }).join("")
   return (
     <defs>
       <g id={id}>
         <ellipse cx={FOOT_X} cy={TRUNK.pts[0][1] + 4} rx={120} ry={24} fill={SHADOW} opacity={0.42} />
-        <path d={limbs} fill="none" stroke={TP.limb} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.8} />
-        <path d={stream} fill="none" stroke={TP.stream} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" opacity={0.3} />
+        {/* ART: a tree is a tree; drawn small, so its limbs are drawn thicker and its lit edge wider to stay a tree. */}
+        <BarkTree bark={bark} lit={bark} w={7} />
+        <path d={stream} fill="none" stroke={TP.stream} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" opacity={0.22} />
+        <radialGradient id={`${id}-leaf`} cx="0.38" cy="0.34" r="0.7">
+          <stop offset="0" stopColor={MODEL.core} />
+          <stop offset="0.45" stopColor={MODEL.glow} />
+          <stop offset="1" stopColor={MODEL.deep} />
+        </radialGradient>
         {LEAVES.map((n) => {
           const v = leafK(n.leaf ?? 0)
-          return <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={(12 + 16 * v).toFixed(1)} fill={v > 0.8 ? TP.blossomHot : TP.blossom} opacity={0.5 + 0.45 * v} />
+          return <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={(10 + 8 * v).toFixed(1)} fill={`url(#${id}-leaf)`} opacity={0.7 + 0.3 * v} />
         })}
       </g>
     </defs>
