@@ -20,12 +20,14 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 | T+475 | 07:04 | The pack on the Desktop; NOW.md and DECISIONS pushed |
 | T+480 | 07:09 | Hard stop |
 
-## State (rewritten at each cut-off; last 23:41, T+32)
+## State (rewritten at each cut-off; last 00:36, T+87)
 
-- **Merged into loop2** (`93c69b8`): the brief; gsap and @gsap/react; the lead's contracts (Summit, Ring, Arrival and set stubs); C41's fact; ENGINE's floor and list 1 (stepping, life clock, band, full-width stage, registry by glob, dev page, capture with byte-equal filming and per-frame perf); KIT (every helper, Camera, Layer, Lights, Glow, Count, the GSAP bridge, proof passed); FIGS (summit with parity, loop.json with 14 steps, check.mjs and pack.mjs by step; round 1's rang and Thread gone); CAST-T's stubs and people rig; SETS's geometry; the three trial folders (dev only, deleted at the freeze).
-- **T+45 met at T+31**: contracts merged, a stub beat of two steps plays full width and holds, summit with parity, steps in loop.json, STUDY.md. **T+80 met at T+29**: the look is direction 1 joined with direction 3's acting and vessels (the jury in Events at 23:38).
-- **Out (agent memo in the lead's scratchpad):** ART (art bible, tokens, colour script; due 00:45), CAST-P (people; the woman and man first, 00:50), CAST-T (things and system in the look; 01:30), SETS (sets in the look; 01:20), LOOP (closing page first, the ring; 00:30), S1 (beats 1, 5), S2 (beats 2, 3), S3 (beat 4), S4 (beat 6): timelines and blocking, then storyboards by 01:59. ENGINE, FIGS, KIT idle, to be called back with lists.
-- **Next cut-offs:** T+100 00:49 (ART.md, tokens, colour script; the kit on the dev page: done); T+170 01:59 (cast sheet, sets, storyboards; jury's first sitting).
+- **T+100's line met at T+48 to T+81:** ART.md, the tokens and the colour script (23:57); the kit on the dev page (23:41); the second wave out (23:39). And T+170's first half is in already: the cast sheet whole (CAST-P 00:25; CAST-T's eleven pages) and the three sets in the look (SETS 00:34).
+- **Merged into loop2:** every lane's first pass and most second passes. All fourteen steps, the arrival, the ring and the closing page play on the dev page; beats 1 and 5 are in the look (S1's storyboard 00:29); beats 2, 3, 4 and 6 are restyling now.
+- **Round 0 strangers (00:31 to 00:38, outside the brief's sittings):** ten of fourteen read on frames mid-restyle; 2.1, 3.2, 6.1 and 6.3 do not; the lanes have the words.
+- **Calls since T+32:** the grain is off the moving steps for the frame budget (ENGINE's speck version, on the stills, the arrival and the closing page only); niches widen for the vessels; tonight's rows stay out of the tree; the arrival's three lights are carried into beat 1 by S1 on ENGINE's mapping; FIGS's three reports' full 18 replace S2's approximations.
+- **Working now:** S1 (list 2), S2 (list 1 in the look), S3 (list 1 in the look), S4 (list 1 in the look), ART (list 2: gold, a drift list per lane). Idle: ENGINE, FIGS, KIT, LOOP, SETS, CAST-T, CAST-P.
+- **Next:** storyboards from S2, S3 and S4 by about 01:40; T+170 at 01:59: the first sitting (a stranger per beat, a critic on composition and the board), then one list per lane folding in ART's drift.
 
 ## Events
 
