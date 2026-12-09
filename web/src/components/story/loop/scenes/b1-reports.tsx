@@ -10,7 +10,7 @@ import { AgentNode, Chief, Citizen, ReportChip } from '../cast'
 import { Big } from '../engine/common'
 import { C, FONT_TEXT, arc, cam, lerp, ph, shown, smooth } from '../engine/kit'
 import type { SceneArgs, SceneModule } from '../engine/types'
-import { CHIEF_AT, CITY_BOX, CityMap, mapFit, RAJWADA, type OnMap } from './map'
+import { CHIEF_AT, CITY_BOX, CityMap, camEnd, mapFit, RAJWADA, type OnMap } from './map'
 
 const DURATION = 12000
 const FIT = mapFit(CITY_BOX)
@@ -19,7 +19,12 @@ const LIT_X = FIT.at(RAJWADA)?.x ?? 600
 const CHIEF = CHIEF_AT
 const ROW_Y = 792
 const agentX = (i: number) => 600 + (i - 3.5) * 132
-const AGENT_AT = new Map(AGENT_IDS.map((id, i) => [id, agentX(i)]))
+/** The row of agents, his first: his chip always comes to rest at the row's left end, where the next beat takes it up. */
+function rowOf(agents: AgentId[]): Map<AgentId, number> {
+  const his = AGENT_IDS.filter((a) => agents.includes(a))
+  return new Map([...his, ...AGENT_IDS.filter((a) => !his.includes(a))].map((id, i) => [id, agentX(i)]))
+}
+const PUSH = 0.03
 const CHIP_S = 0.6
 const WORDS_S = 1.1
 /** Where his report opens with its words: in the band between the city and the chief, right of the chief. */
@@ -75,9 +80,11 @@ function Reports(a: SceneArgs): ReactElement {
     const s = CIT_S * FIT.depthS(p.d)
     const up = ph(t, 1000 + i * 120, 500)
     const glow = ph(t, 1200 + i * 120, 400)
-    return { x: p.x + nudge, y: p.y, s, up, glow, phone: [p.x + nudge + 40 * s * up + 26 * s * (1 - up), p.y - lerp(112, 204, up) * s] as [number, number] }
+    const lamp = ph(t, 200 + (RIPPLE.get(p.id) ?? 0) * 22, 300)
+    return { x: p.x + nudge, y: p.y, s, up, glow, lamp, phone: [p.x + nudge + 40 * s * up + 26 * s * (1 - up), p.y - lerp(112, 204, up) * s] as [number, number] }
   })
   const chips = plan(thread.agents)
+  const AGENT_AT = rowOf(chips[0])
 
   // the chips' journeys: phone, pile, then down the lines (a split chip goes down two lines at once)
   const arrive = new Map<AgentId, number>()
@@ -139,16 +146,17 @@ function Reports(a: SceneArgs): ReactElement {
 
   const chiefIn = ph(t, 0, 600)
   const busy = ph(t, 4800, 800)
-  const agentsOut = AGENT_IDS.map((id, i) => {
-    const p = smooth(t, 6600 + i * 90, 900)
-    return { id, p, x: lerp(CHIEF[0], agentX(i), p), y: lerp(CHIEF[1], ROW_Y, p), lit: ph(t, arrive.get(id) ?? Infinity, 300) }
+  const agentsOut = AGENT_IDS.map((id) => {
+    const ax = AGENT_AT.get(id) ?? CHIEF[0]
+    const p = smooth(t, 6600 + Math.round((ax - agentX(0)) / 132) * 90, 900)
+    return { id, p, x: lerp(CHIEF[0], ax, p), y: lerp(CHIEF[1], ROW_Y, p), lit: ph(t, arrive.get(id) ?? Infinity, 300) }
   })
   const mineAt = people[0]
   const west = people[4]
   const sample = thread.sample ? say('sample') : ''
 
   return (
-    <g transform={cam(t, v, DURATION, 600, 0.03)}>
+    <g transform={cam(t, v, DURATION, 600, PUSH)}>
       <CityMap fit={FIT} uid={uid} lamp={(p) => ph(t, 200 + (RIPPLE.get(p.id) ?? 0) * 22, 300)} rajwada={ph(t, 300, 800)} glow={ph(t, 400, 1600)} names={ph(t, 600, 600)} />
       {people
         .map((c, i) => ({ c, i }))
@@ -157,7 +165,7 @@ function Reports(a: SceneArgs): ReactElement {
         .map(({ c, i }) => (
           <g key={i}>
             {c.glow > 0 && <circle cx={c.phone[0]} cy={c.phone[1]} r={90 * c.s} fill={`url(#${uid}-phone)`} opacity={c.glow} />}
-            <Citizen x={c.x} y={c.y} s={c.s} look={LOOKS[i]} phone={c.up} glow={c.glow} rim={c.x < LIT_X ? 1 : -1} />
+            <Citizen x={c.x} y={c.y} s={c.s} look={LOOKS[i]} phone={c.up} glow={c.glow} rim={c.x < LIT_X ? 1 : -1} lamp={c.lamp} spot />
           </g>
         ))}
       <defs>
@@ -173,7 +181,7 @@ function Reports(a: SceneArgs): ReactElement {
       </g>
       {agentsOut.map((g) => (g.p > 0 ? <AgentNode key={g.id} x={g.x} y={g.y} s={lerp(0.4, 1, g.p)} id={g.id} lit={g.lit} /> : null))}
       {chipEls}
-      {restEls}
+      <g data-hand="out">{restEls}</g>
       {west && <Big x={west.x + 10} y={west.y + 52} text={say("citizens")} v={v} o={shown(t, 1400, 500)} color={C.fg} />}
       <Big x={CHIEF[0] - 90} y={CHIEF[1] + 14} text={say('chief')} v={v} o={shown(t, 5200, 500)} anchor="end" />
       <Big x={600} y={ROW_Y + (v.narrow ? 104 : 80)} text={say("agents")} v={v} o={shown(t, 9000, 500)} />
@@ -199,7 +207,7 @@ const mod: SceneModule = {
   duration: DURATION,
   Scene: Reports,
   keys: [1800, 3000, 6000, 9600, DURATION],
-  // his chip at rest on its agent (sanitation's place in the row when the thread is the sample)
-  handOut: { x: AGENT_AT.get('sanitation') ?? 0, y: ROW_Y - 78, s: REST_S },
+  // his chip at rest on his agent, at the row's left end, as the last frame draws it (after the camera's push)
+  handOut: camEnd(agentX(0), ROW_Y - 78, REST_S, PUSH),
 }
 export default mod
