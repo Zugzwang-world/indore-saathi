@@ -14,7 +14,7 @@ export interface MapBox { x: number; y: number; w: number; h: number }
 export interface OnMap { id: string; name: string; label: string; x: number; y: number; d: number; named: boolean }
 
 /** How much the ground is squashed: 1 is a flat map seen from overhead, 0.5 a slant. */
-export const TILT = 0.5
+export const TILT = 0.42
 export const PLACES: Place[] = ((figs as unknown as { places?: Place[] }).places ?? []).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y))
 export const RAJWADA = 'rajwada'
 

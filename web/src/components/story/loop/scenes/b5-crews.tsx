@@ -33,7 +33,7 @@ const SEALS = [
 /** Where each of the three crews stops beside its spot: right, left, right (Rajwada and Sarafa are neighbours). */
 const CREW_DX = [52, -76, 52]
 
-interface Spot { slot: RiskSlot; at: OnMap; chance: number }
+interface Spot { key: string; id: string; name: string; at: OnMap; chance: number }
 
 /** Tonight's top slots: the thread's when it carries them, the live forecast handed to the beat, else the fixture's. */
 function spotsOf(a: SceneArgs): RiskSlot[] {
@@ -55,12 +55,18 @@ const same = (a: string, b: string) => {
 function Crews(a: SceneArgs): ReactElement {
   const { t, view: v, say, fig, thread, uid } = a
   const spots: Spot[] = spotsOf(a)
-    .map((slot) => ({ slot, at: FIT.at(slot.place_id) as OnMap, chance: slot.p_any }))
+    .map((slot) => ({ key: slot.key, id: slot.place_id, name: slot.place_name, at: FIT.at(slot.place_id) as OnMap, chance: slot.p_any }))
     .filter((s) => !!s.at)
     .slice(0, 5)
 
   // the list: his place's row amber; it moves only if his rank did
-  const mine = spots.findIndex((s) => (!!thread.place_id && s.slot.place_id === thread.place_id) || same(s.slot.place_name, thread.place))
+  let mine = spots.findIndex((s) => (!!thread.place_id && s.id === thread.place_id) || same(s.name, thread.place))
+  const hisAt = thread.place_id ? FIT.at(thread.place_id) : undefined
+  if (mine < 0 && thread.chance && hisAt) {
+    // his place is not among tonight's top five: his row takes the last line, so it still shows what his report changed
+    spots.splice(Math.min(4, spots.length), 1, { key: 'his', id: hisAt.id, name: thread.place, at: hisAt, chance: thread.chance.after })
+    mine = spots.length - 1
+  }
   const rank = thread.rank
   const finalIdx = spots.map((_, i) => i)
   let fromIdx = finalIdx.slice()
@@ -114,7 +120,7 @@ function Crews(a: SceneArgs): ReactElement {
       {/* tonight's likeliest spots, brightest first, sized by their chance */}
       {spots.map((s, i) => {
         const p = ph(t, 900 + i * 120, 600)
-        return p > 0 ? <circle key={s.slot.key} cx={s.at.x} cy={s.at.y} r={(26 + 74 * s.chance) * p} fill={`url(#${uid}-halo)`} /> : null
+        return p > 0 ? <circle key={s.key} cx={s.at.x} cy={s.at.y} r={(26 + 74 * s.chance) * p} fill={`url(#${uid}-halo)`} /> : null
       })}
       {/* the people at the top spots: their phones still dark */}
       {spots.slice(0, 3).map((s, i) => (
@@ -125,7 +131,8 @@ function Crews(a: SceneArgs): ReactElement {
         const go = 5800 + i * 150
         if (t < go) return null
         const fromRow: [number, number] = [CHIEF_AT[0], CHIEF_AT[1] - 40]
-        const [x, y] = arc(t, go, 1300, fromRow, [s.at.x + CREW_DX[i], s.at.y + 2], 70)
+        const p = smooth(t, go, 1300)
+        const [x, y] = [lerp(fromRow[0], s.at.x + CREW_DX[i], p), lerp(fromRow[1], s.at.y + 2, p)]
         const o = ph(t, go, 200)
         return (
           <g key={`k${i}`} opacity={o}>
@@ -147,7 +154,7 @@ function Crews(a: SceneArgs): ReactElement {
       <g opacity={chiefIn}>
         <Chief x={CHIEF_AT[0]} y={CHIEF_AT[1]} s={1} busy={ph(t, 2300, 600)} />
       </g>
-      {spots.map((s, i) => {
+      {spots.map((s, i) => ({ s, i })).sort((p, q) => Number(p.i === mine) - Number(q.i === mine)).map(({ s, i }) => {
         const go = 2700 + i * 150
         if (t < go) return null
         const ry = lerp(rowY(fromIdx[i]), rowY(finalIdx[i]), move)
@@ -156,16 +163,16 @@ function Crews(a: SceneArgs): ReactElement {
         if (fly < 1) {
           // a small pill leaves its halo; it opens into its row when it lands
           const [x, y] = arc(t, go, ROW_FLY, [s.at.x, s.at.y], [LIST.x + 30, ry + LIST.row / 2], 50)
-          return <rect key={s.slot.key} x={x - 30} y={y - 10} width={60} height={20} rx={10} fill={own ? C.accent : C.model} opacity={ph(t, go, 150)} />
+          return <rect key={s.key} x={x - 30} y={y - 10} width={60} height={20} rx={10} fill={own ? C.accent : C.model} opacity={ph(t, go, 150)} />
         }
         const open = smooth(t, go + ROW_FLY, 400)
         const words = ph(t, go + ROW_FLY + 200, 300)
         const ch = own && thread.chance ? thread.chance : undefined
         return (
-          <g key={s.slot.key} transform={`translate(${LIST.x} ${ry.toFixed(1)})`}>
+          <g key={s.key} transform={`translate(${LIST.x} ${ry.toFixed(1)})`}>
             <rect x={0} y={0} width={lerp(60, LIST.w, open)} height={LIST.row} rx={14} fill={own ? C.accentInk : C.surface} stroke={own ? C.accent : C.line} strokeWidth={own ? 3 : 2} />
             <g opacity={words}>
-              <text x={18} y={LIST.row / 2 + 11} fontSize={30} fill={own ? C.accent : C.fg} {...TXT}>{clip(s.slot.place_name, ch ? 15 : 21)}</text>
+              <text x={18} y={LIST.row / 2 + 11} fontSize={30} fill={own ? C.accent : C.fg} {...TXT}>{clip(s.name, ch ? 15 : 21)}</text>
               {ch ? (
                 <g>
                   <text x={LIST.w - 104} y={LIST.row / 2 + 11} textAnchor="end" fontSize={30} fill={C.muted} {...TXT}>{pct(ch.before)}</text>
@@ -183,7 +190,7 @@ function Crews(a: SceneArgs): ReactElement {
           </g>
         )
       })}
-      <Big x={470} y={100} text={say('crews')} v={v} o={shown(t, 6600, 500)} anchor="end" />
+      <Big x={600} y={44} text={say('crews')} v={v} o={shown(t, 6600, 500)} />
       {/* the figure: time to fix, first come first served against placed by the chief */}
       {fcfs > 0 && chief > 0 && (
         <g>

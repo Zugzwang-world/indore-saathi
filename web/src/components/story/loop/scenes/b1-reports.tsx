@@ -25,7 +25,7 @@ const OPEN: [number, number] = [894, 506]
 const REST_S = 0.82
 const CIT_S = 0.38
 /** The four other citizens stand at true places spread over the city. */
-const OTHERS = ['bapat-square', 'bengali-square', 'bhawarkua-square', 'chandan-nagar-square']
+const OTHERS = ['bapat-square', 'phoenix-citadel', 'rajendra-nagar', 'super-corridor']
 const LOOKS: (0 | 1 | 2 | 3)[] = [0, 1, 2, 3, 1]
 /** Lamps light in a ripple out from Rajwada. */
 const RIPPLE = (() => {
@@ -172,7 +172,7 @@ function Reports(a: SceneArgs): ReactElement {
       {agentsOut.map((g) => (g.p > 0 ? <AgentNode key={g.id} x={g.x} y={g.y} s={lerp(0.4, 1, g.p)} id={g.id} lit={g.lit} /> : null))}
       {chipEls}
       {restEls}
-      {west && <Big x={west.x - 36} y={west.y - 70} text={say('citizens')} v={v} o={shown(t, 1400, 500)} color={C.fg} anchor="end" />}
+      {west && <Big x={west.x + 10} y={west.y + 52} text={say("citizens")} v={v} o={shown(t, 1400, 500)} color={C.fg} />}
       <Big x={CHIEF[0] - 90} y={CHIEF[1] + 14} text={say('chief')} v={v} o={shown(t, 5200, 500)} anchor="end" />
       <Big x={600} y={ROW_Y + 80} text={say("agents")} v={v} o={shown(t, 9000, 500)} />
       {sample && mineAt && (
