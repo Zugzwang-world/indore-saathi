@@ -115,7 +115,7 @@ const CATEGORICAL = new Set(['hour', 'dow'])
  *  carrying its before and after (a number never sits beside a pile it does not count). */
 export const AMBER3 = ['c1', 'lights_out', 'backlog'] as const
 export const HOVER: Record<string, { x: number; y: number }> = {
-  c1: { x: 370, y: 470 }, lights_out: { x: 1300, y: 428 }, backlog: { x: 1180, y: 372 },
+  c1: { x: 370, y: 470 }, lights_out: { x: 1300, y: 428 }, backlog: { x: 1272, y: 352 },
 }
 
 /** A report's 18 cells, true to the file: each report's own row (`summit.reports[].row`, FIGS list 2: after is the report

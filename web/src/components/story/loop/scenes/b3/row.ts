@@ -31,6 +31,9 @@ export const beadState = (v: number, i: number) => (v > 0 || i === 6 || i === 7 
 /** The row laid out large, at scale 1, in the history bay's frame with its rail's centre at (rx, y): the names' right
  *  edge, the icons, the values' left edge, the brace, the rail (scale rs), the reports chip; the three lines `pitch`
  *  apart about y. */
+/** A map pin (3.1's 56 places and BCC's, planted in 3.2): white, a dark hole, so it never reads as a festival light. */
+export const PIN_D = 'M0 0C-5 -7 -10 -12 -10 -18A10 10 0 1 1 10 -18C10 -12 5 -7 0 0Z'
+export const PIN_WHITE = '#F4EFE6', PIN_HOLE = '#3B2C4A'
 export const U = { names: 352, icon: 388, value: 416, brace: 668, rx: 997, y: 430, rs: 0.8, chip: 1378, pitch: 48 }
 /** Where it ends, lifted out of its window: the rail's centre and the layout's scale (beat 3's last picture). */
 export const LIFT = { at: 14850, dur: 650, rx: 967, y: 470, f: 0.85 }

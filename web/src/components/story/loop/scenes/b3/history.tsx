@@ -10,7 +10,7 @@ import { cellDx } from '../b2/model'
 import { Bead, INK, Label, MUTED } from '../b2/props'
 import { Rail } from '../b2/rows'
 import { STRIP, STRIP_N, stripAt } from './sheet'
-import { LIFT, THE_ROW, U, beadState, dayOf, slotOf } from './row'
+import { LIFT, PIN_D, PIN_HOLE, PIN_WHITE, THE_ROW, U, beadState, dayOf, slotOf } from './row'
 
 /** The one row: where the pour lands (its rail's middle line). */
 export const UNIT = { at: 8500, x: 800, y: U.y }
@@ -28,6 +28,10 @@ const beadOn = (i: number) => (i < 6 ? end(0) : i < 9 ? 9600 : i < 12 ? Math.min
 /** The one row, named, shrinks into the sheet's first strip as the camera pulls back; then the sheet fills strip by
  *  strip, the ribbon of nights and the counts with it. */
 export const SHRINK = { at: 11700, dur: 800 }
+/** BCC's pin: up off the street, planted in the road (its tip at PLANT), the row unrolling out of it, then rising. */
+export const PLANT = { at: 8000, up: 260, down: 240, x: 800, y: 500, unroll: 620, riseAt: 8900, rise: 600 }
+const planted = PLANT.at + PLANT.up + PLANT.down
+export const unitY = (t: number) => PLANT.y + (U.y - PLANT.y) * phase(t, PLANT.riseAt, PLANT.rise, 'inOut')
 export const FILL = { at: SHRINK.at + SHRINK.dur, dur: 1700 }
 /** The sheet's fill at t: its first strip (the one row) lit as the shrink ends, all of it by FILL's end. */
 /** The block starts at about a fifth of the half year (list 8: it grows about five times as the nights tick), there as
@@ -42,8 +46,10 @@ const lerp = (a: number, b: number, p: number) => a + (b - a) * p
 
 
 /** The one row drawn large (U's layout), its rail's centre at (cx, cy), scale f; each part's own opacity. */
-function NamedRow({ say, cx, cy, f, parts, beads, signals, chip, words }: {
+function NamedRow({ say, cx, cy, f, parts, beads, signals, chip, words, span = 1 }: {
   say: (k: string) => string; cx: number; cy: number; f: number; parts: number[]; beads: (i: number) => number; signals: number; chip: number; words: number
+  /** How far the rail has unrolled out of the pin (0 to 1). */
+  span?: number
 }) {
   const y = U.y
   const lines = [
@@ -54,8 +60,12 @@ function NamedRow({ say, cx, cy, f, parts, beads, signals, chip, words }: {
   const x0 = U.rx + U.rs * (cellDx(0) - 18), x1 = U.rx + U.rs * (cellDx(17) + 18)
   return (
     <g transform={`translate(${cx} ${cy}) scale(${f}) translate(${-U.rx} ${-y})`}>
-      <Rail x={U.rx} y={y} s={U.rs} />
-      {THE_ROW.x.map((v, i) => <Bead key={i} x={U.rx + U.rs * cellDx(i)} y={y} s={0.72 * U.rs} state={beadState(v, i)} o={beads(i)} />)}
+      <g transform={span < 1 ? `translate(${PLANT.x} 0) scale(${Math.max(0.001, span).toFixed(4)} 1) translate(${-PLANT.x} 0)` : undefined}><Rail x={U.rx} y={y} s={U.rs} /></g>
+      {THE_ROW.x.map((v, i) => {
+        const bx = U.rx + U.rs * cellDx(i)
+        const reach = span >= 1 ? 1 : Math.min(1, Math.max(0, (span * Math.max(PLANT.x - x0, x1 - PLANT.x) - Math.abs(bx - PLANT.x)) / 24))
+        return <Bead key={i} x={bx} y={y} s={0.72 * U.rs} state={beadState(v, i)} o={beads(i) * reach} />
+      })}
       <g opacity={words}>
         {/* the three coordinates, braced into the row */}
         <path d={`M${U.brace - 8} ${y - U.pitch - 18}H${U.brace}V${y + U.pitch + 18}H${U.brace - 8}M${U.brace} ${y}H${x0 - 6}`} fill="none" stroke="#C9A25C" strokeWidth={3} strokeLinecap="round" opacity={0.7 * parts[2]} />
@@ -83,16 +93,31 @@ function NamedRow({ say, cx, cy, f, parts, beads, signals, chip, words }: {
 
 /** The one row, large and named. As the stack forms it shrinks into its place in the stack. */
 function Unit({ t, say }: { t: number; say: (k: string) => string }) {
-  const show = phase(t, UNIT.at, 500, 'out')
+  const span = phase(t, planted, PLANT.unroll, 'out')
   const e = phase(t, SHRINK.at, SHRINK.dur, 'inOut')
-  if (show <= 0 || t >= SHRINK.at + SHRINK.dur) return null
+  if (t < PLANT.at || t >= SHRINK.at + SHRINK.dur) return null
   const s0 = stripAt(0)
   const at = (k: number) => phase(t, 9800 + k * 250, 320, 'out')
   return (
-    <g opacity={show}>
-      <NamedRow say={say} cx={lerp(U.rx, s0.x, e)} cy={lerp(U.y, s0.y, e)} f={lerp(1, STRIP.s / U.rs, e)}
+    <g>
+      <BccPin t={t} />
+      <NamedRow say={say} cx={lerp(U.rx, s0.x, e)} cy={lerp(unitY(t), s0.y, e)} f={lerp(1, STRIP.s / U.rs, e)} span={span}
         parts={[at(0), at(1), at(2)]} beads={(i) => phase(t, beadOn(i), 200, 'out')}
         signals={phase(t, 10500, 320, 'out')} chip={phase(t, 10750, 320, 'out')} words={1 - phase(t, SHRINK.at - 300, 300, 'in')} />
+    </g>
+  )
+}
+
+/** BCC's pin, handed on from the street: up, then planted in the road; it goes as the row rises out of the road. */
+function BccPin({ t }: { t: number }) {
+  const o = 1 - phase(t, PLANT.riseAt, 300, 'inOut')
+  if (t < PLANT.at || o <= 0) return null
+  const up = phase(t, PLANT.at, PLANT.up, 'out'), down = phase(t, PLANT.at + PLANT.up, PLANT.down, 'in')
+  const y = PLANT.y - 60 * up + 60 * down
+  return (
+    <g opacity={o} transform={`translate(${PLANT.x} ${y.toFixed(1)}) scale(1.5)`}>
+      <path d={PIN_D} fill={PIN_WHITE} />
+      <circle cx={0} cy={-18} r={4} fill={PIN_HOLE} />
     </g>
   )
 }

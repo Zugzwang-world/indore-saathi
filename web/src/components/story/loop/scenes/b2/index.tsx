@@ -98,7 +98,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
         {/* the vessels and the window's things belong to the set: the near arcade passes in front of them */}
         <MachineSet part="buckets" view={view} uid={uid} focus={0.12 + 0.88 * lamp}>
-          <Room say={say} life={life} uid={uid} dim={dim} place={(id) => jarAt(id, t)} fill={inJar} win={win} winO={1 - phase(t, STEP1_END + 2100, 500, 'inOut')} gulp={(id) => catchK(t, id)} names={phase(t, 700, 500, 'out') * (1 - phase(t, PASSES.dark.rowAt, 400, 'inOut'))} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
+          <Room say={say} life={life} uid={uid} dim={dim} place={(id) => jarAt(id, t)} fill={inJar} win={win} winO={1 - phase(t, STEP1_END + 2100, 500, 'inOut')} gulp={(id) => catchK(t, id)} names={phase(t, 2300, 450, 'out') * (1 - phase(t, PASSES.dark.rowAt, 400, 'inOut'))} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
         </MachineSet>
         <Depth depth={0.5}><Lantern t={t} /></Depth>
         <defs>
