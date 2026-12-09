@@ -64,9 +64,9 @@ export const LightOf = createContext<Light | undefined>(undefined)
 interface Placed { x: number; y: number; s?: number; flip?: boolean; o?: number; light?: Light }
 
 /** A citizen: one of the story's three ('road' is the woman from beat 1) or one of six for the crowd. */
-export function Person({ who, pose, walk, light, ...at }: Placed & { who: CitizenWho; pose?: Pose; walk?: number }): ReactElement {
+export function Person({ who, pose, act, walk, light, ...at }: Placed & { who: CitizenWho; pose?: Pose; act?: CastPose; walk?: number }): ReactElement {
   const lit = useContext(LightOf)
-  return <Citizen who={who} {...at} light={light ?? lit} pose={castPose(pose, walk)} />
+  return <Citizen who={who} {...at} light={light ?? lit} pose={act ?? castPose(pose, walk)} />
 }
 
 /**

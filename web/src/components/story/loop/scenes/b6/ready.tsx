@@ -15,7 +15,7 @@ import { Glow, Lights } from '../../kit'
 import { LAMP, RimFilter, TIME } from '../../art'
 import { BCC_ANCHORS, BCC_CROWD, BccSet } from '../../sets'
 import { Bin, Cart, Cone, Crew, LightOf, Person, type Light } from './cast'
-import { Crowd, Ladder, RELIGHT, guideAtGate, relight, setCone, standReady } from '../../cast'
+import { Crowd, Ladder, RELIGHT, guideAtGate, relight, roadWomanAtEase, setCone, standReady, walkBeside } from '../../cast'
 import { ARRIVE, CAM, LEAVE, SMALL, landing, mix, ph, rush, shown, sway } from './ease'
 import { Label, WORLD, archPath, sAt } from './props'
 import { ARCH, ARCH_X, Day90People, FOCUS, INSIDE } from './question'
@@ -124,8 +124,8 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
             <Arrivals t={t} life={life} />
             {order.includes('crowd') && <Volunteers t={t} life={life} n={crews.event_ops ?? 1} breath={breath} />}
             {order.includes('garbage') && <Garbage t={t} life={life} n={crews.sanitation ?? 1} breath={breath} />}
-            {order.includes('light') && <Light t={t} life={life} nE={crews.streetlights ?? 1} nP={crews.women_safety ?? 1} lamp={lamp} breath={breath} />}
-            <Woman t={t} />
+            {order.includes('light') && <Light t={t} life={life} nE={crews.streetlights ?? 1} lamp={lamp} />}
+            <Safe t={t} life={life} nP={order.includes('light') ? crews.women_safety ?? 1 : 0} lamp={lamp} />
             {order.includes('traffic') && <Traffic t={t} life={life} n={crews.traffic ?? 1} />}
           </LightOf.Provider>
           <Lights blur={16} strength={0.85 * Math.min(1, lamp)} mode="add">
@@ -237,11 +237,10 @@ function Garbage({ t, life, n, breath }: { t: number; life: number; n: number; b
  * The light: CAST-P's relight. The electrician is at the ladder's foot as the arch opens (the crews are there first),
  * climbs, reaches into the lantern and the lamp comes on, warming past full and settling. SETS's lamp stands 3.6
  * people tall, so the ladder (resting on the lamp's arm, just under its head) and his climb are drawn LADDER.k times
- * longer than CAST-P's, rung for rung. The patrol walks in under it; both stand in its pool once it is lit.
+ * longer than CAST-P's, rung for rung. He stands in its pool once it is lit.
  */
-function Light({ t, life, nE, nP, lamp, breath }: { t: number; life: number; nE: number; nP: number; lamp: number; breath: Breath }): ReactElement {
+function Light({ t, life, nE, lamp }: { t: number; life: number; nE: number; lamp: number }): ReactElement {
   const e = relight(relightT(t), life)
-  const walkP = ph(t, R.light + 320, 560, ARRIVE)
   const inPool = lamp > 0.5 ? POOL_LIGHT : undefined
   const se = LADDER.s, k = LADDER.k
   return (
@@ -253,10 +252,6 @@ function Light({ t, life, nE, nP, lamp, breath }: { t: number; life: number; nE:
               act={e.pose} light={inPool} />
           : <Crew key={`e${j}`} kind="electrician" x={LADDER.x - 70 * j} y={LADDER.y + 6} s={se} light={inPool}
               act={standReady(1800, life, 7 + j).pose} />
-      ))}
-      {Array.from({ length: nP }, (_, j) => (
-        <Crew key={`p${j}`} kind="patrol" x={mix(A.woman.x + 380, A.woman.x + 150 + j * 60, walkP)} y={A.woman.y + 10} s={WS * sAt(A.woman.y + 10)} flip light={inPool}
-          walk={walkP > 0 && walkP < 1 ? (t - R.light - 320) / 120 : undefined} o={shown(t, R.light + 320, 140)} pose={{ breath: breath(70 + j) }} />
       ))}
     </g>
   )
@@ -328,14 +323,30 @@ const FORECOURT = [0, 1, 2, 3].map((r) => {
   return { x: 880 - r * 10, y, s: WS * (0.32 + (r / 3) * 0.3) * CHEAT, w: 640 - r * 20, n: 11 - r }
 })
 
-/** The woman of beat 1 walks the parking road and stops in the relit lamp's pool. */
-function Woman({ t }: { t: number }): ReactElement | null {
-  const start = R.light + 900
-  const q = ph(t, start, 1800, ARRIVE)
-  if (q <= 0) return null
-  const x = mix(A.womanFrom.x + 60, A.woman.x + 40, q)
-  return <Person who="road" x={x} y={A.woman.y + 6} s={WS * sAt(A.woman.y + 6)} o={shown(t, start, 240)} light={POOL_LIGHT}
-    walk={q < 1 ? (t - start) / 130 : undefined} pose={{ ease: q }} />
+/**
+ * The woman of beat 1 and the patrol walk the parking road together into the relit lamp's pool, on one stride (CAST-P's
+ * roadWomanAtEase and walkBeside): wary in the dark, she eases once they are in the light, glances across and smiles.
+ * The stride's clock stops on a whole stride (feet together), so they stand in the pool; only the breath goes on.
+ */
+const SAFE = { at: R.light - 200, ease: 2400, stop: 4400 }
+const SAFE_GO = roadWomanAtEase(SAFE.stop).x
+function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp: number }): ReactElement | null {
+  if (t < SAFE.at) return null
+  const k = Math.min(t - SAFE.at, SAFE.stop)
+  const wy = A.woman.y + 6, sw = WS * sAt(wy)
+  const x0 = A.woman.x + 40 - SAFE_GO * sw
+  const w = roadWomanAtEase(k, SAFE.ease, life)
+  const light = lamp > 0.5 ? POOL_LIGHT : undefined
+  return (
+    <g opacity={shown(t, SAFE.at, 240)}>
+      {Array.from({ length: nP }, (_, j) => {
+        const p = walkBeside(k, SAFE.ease, life)
+        const y = wy - 8 - 6 * j
+        return <Crew key={j} kind="patrol" x={x0 + p.x * sw + 36 + 40 * j} y={y} s={WS * sAt(y)} act={p.pose} light={light} torch={0.4} />
+      })}
+      <Person who="road" x={x0 + w.x * sw} y={wy} s={sw} act={w.pose} light={light} />
+    </g>
+  )
 }
 
 /** Each action's one figure, small, in the sky over its own thing and tied to it by a line of light; the model's order. */
