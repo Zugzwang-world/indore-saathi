@@ -226,11 +226,21 @@ export function wrap(words: string, n = 24, max = 3): string[] {
 /** A report chip, about its centre. `own`: amber with its agent tags and his words. Else a plain small chip. */
 export function ChipG({ p, own, words, tags = [] }: { p: Paint; own?: boolean; words?: string; tags?: AgentId[] }): ReactElement {
   if (!own || !words) {
+    // small: his (amber, with his agents' tags when given) or another's (plain); no words
+    const n = own ? Math.min(2, tags.length) : 0
+    const w = 92 + n * 44
+    const lx = -w / 2 + 18 + n * 44
     return (
       <g>
-        <Part p={p} r={own ? 'chip' : 'chipPlain'} d={box(-46, -26, 92, 52, 16)} />
-        <Part p={p} r={own ? 'ink' : 'win'} d={box(-28, -11, 56, 7, 3.5)} />
-        <Part p={p} r={own ? 'ink' : 'win'} d={box(-28, 4, 38, 7, 3.5)} />
+        <Part p={p} r={own ? 'chip' : 'chipPlain'} d={box(-w / 2, -26, w, 52, 16)} />
+        {tags.slice(0, n).map((id, i) => (
+          <g key={id} transform={tf(-w / 2 + 28 + i * 44, 0)}>
+            <circle r={19} fill={C.accentInk} />
+            <path d={iconOf(id)} transform="translate(-15 -15) scale(1.875)" fill="none" stroke={C.agent[id]} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        ))}
+        <Part p={p} r={own ? 'ink' : 'win'} d={box(lx, -11, 56, 7, 3.5)} />
+        <Part p={p} r={own ? 'ink' : 'win'} d={box(lx, 4, 38, 7, 3.5)} />
       </g>
     )
   }

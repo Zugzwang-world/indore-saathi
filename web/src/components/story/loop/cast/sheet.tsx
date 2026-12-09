@@ -159,15 +159,20 @@ function More() {
     <Page title="Second poses, more props, the colour blooming">
       <Ground y={330} x0={20} x1={1180} />
       {LOOKS.map((l, i) => <Citizen key={`w${l}`} x={90 + i * 130} y={330} s={0.85} look={l} walk={phases[i]} nophone={l === 1} phone={0} />)}
-      {LOOKS.map((l, i) => <Citizen key={`f${l}`} x={650 + i * 130} y={330} s={0.85} look={l} phone={1} glow={1} rim={1} lamp={1} flip />)}
+      {LOOKS.slice(0, 3).map((l, i) => <Citizen key={`f${l}`} x={650 + i * 125} y={330} s={0.85} look={l} phone={1} glow={1} rim={1} lamp={1} flip />)}
       <Name x={290} y={370} text="walking (the saree: empty hands)" />
-      <Name x={850} y={370} text="facing left, lit by a lamp" />
+      <Name x={775} y={370} text="facing left, lit by a lamp" />
       <Ground y={560} x0={20} x1={560} />
       <Lamp x={70} y={560} s={0.6} on={0} />
       <Citizen x={150} y={560} s={0.6} look={1} walk={1.2} nophone rim={0} />
       <Rain x={300} y={470} s={0.8} />
       <Pothole x={460} y={540} s={0.9} />
       <Name x={280} y={600} text="dark lamp, alone; rain; pothole" />
+      <Citizen x={1050} y={320} s={0.4} look={2} phone={1} glow={1} spot />
+      <CrewWorker x={1120} y={320} s={0.4} spot />
+      <ReportChip x={1090} y={110} own tags={['sanitation']} />
+      <ReportChip x={1090} y={180} s={0.7} own tags={['sanitation', 'event_ops']} />
+      <Name x={1090} y={370} text="small tagged chips; spots" size={20} />
       <Seal x={640} y={480} kind="demand" />
       <Seal x={740} y={480} kind="ttf" />
       <Seal x={840} y={480} kind="doubt" />

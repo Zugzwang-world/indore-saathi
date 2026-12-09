@@ -25,15 +25,17 @@ const rad = (d: number) => (d * Math.PI) / 180
  * look 0 kurta and pyjama, 1 saree, 2 salwar kameez with a dupatta, 3 shirt and satchel. phone 0..1 lifts the phone from
  * the hip to beside the face; glow 0..1 lights its screen, and its light rims the person amber on the phone's side.
  * rim: the side a soft cream rim sits on (-1 left, 1 right, 0 none); lamp 0..1 warms that rim to amber (a lit lamp there).
- * walk: a stride's phase in radians (undefined: standing; the kit's stride()); nophone: empty hands.
+ * walk: a stride's phase in radians (undefined: standing; the kit's stride()); nophone: empty hands. spot: a small patch
+ * of ground under the feet, for a person standing on the map with no street under them.
  */
-export function Citizen({ x, y, s = 1, look, phone = 1, glow = 0, flip, rim = -1, lamp = 0, walk, nophone, o }: At & { look: Look; phone?: number; glow?: number; flip?: boolean; rim?: -1 | 0 | 1; lamp?: number; walk?: number; nophone?: boolean; o?: number }): ReactElement {
+export function Citizen({ x, y, s = 1, look, phone = 1, glow = 0, flip, rim = -1, lamp = 0, walk, nophone, spot, o }: At & { look: Look; phone?: number; glow?: number; flip?: boolean; rim?: -1 | 0 | 1; lamp?: number; walk?: number; nophone?: boolean; spot?: boolean; o?: number }): ReactElement {
   const side = flip ? -1 : 1
   const g = nophone ? 0 : clamp01(glow) * clamp01(phone)
   const pose = { look, phone: nophone ? 0 : phone, walk, nophone }
   const at = (dx: number) => tf(x + dx * 4 * s, y - 2 * s, s, 0, flip)
   return (
     <g opacity={o}>
+      {spot && <ellipse cx={x + 2 * s} cy={y} rx={46 * s} ry={11 * s} fill={C.map.lit} opacity={0.55} />}
       {rim !== 0 && lamp < 1 && <g transform={at(rim)} opacity={RIM_SOFT_O}><CitizenG p={RIM_SOFT} {...pose} /></g>}
       {rim !== 0 && lamp > 0 && <g transform={at(rim)} opacity={clamp01(lamp)}><CitizenG p={RIM} {...pose} /></g>}
       {g > 0 && <g transform={at(side)} opacity={g}><CitizenG p={RIM} {...pose} /></g>}
@@ -43,7 +45,7 @@ export function Citizen({ x, y, s = 1, look, phone = 1, glow = 0, flip, rim = -1
 }
 
 /** A Sanitation crew worker: cap, a vest with its band, and the long broom. walk: a phase in radians (undefined: still). */
-export function CrewWorker({ x, y, s = 1, walk, broom = true, flip, o }: At & { walk?: number; broom?: boolean; flip?: boolean; o?: number }): ReactElement {
+export function CrewWorker({ x, y, s = 1, walk, broom = true, flip, spot, o }: At & { walk?: number; broom?: boolean; flip?: boolean; spot?: boolean; o?: number }): ReactElement {
   const sw = walk === undefined ? 0 : Math.sin(walk)
   const bob = walk === undefined ? 0 : -Math.abs(Math.cos(walk)) * 4
   const leg = (k: number) => {
@@ -80,6 +82,7 @@ export function CrewWorker({ x, y, s = 1, walk, broom = true, flip, o }: At & { 
   )
   return (
     <g opacity={o}>
+      {spot && <ellipse cx={x + 12 * s * (flip ? -1 : 1)} cy={y} rx={60 * s} ry={12 * s} fill={C.map.lit} opacity={0.55} />}
       <g transform={tf(x - 4 * s, y + (bob - 2) * s, s, 0, flip)} opacity={RIM_SOFT_O}>{body(RIM_SOFT)}</g>
       <g transform={tf(x, y + bob * s, s, 0, flip)}>{body(CUT)}</g>
     </g>
@@ -168,7 +171,7 @@ export function Pin({ x, y, s = 1, closed = 0, o }: At & { closed?: number; o?: 
 }
 
 const GULAL = [C.kind.event, C.kind.safety, C.kind.water, C.kind.place, C.kind.crowd, C.kind.garbage, C.kind.event, C.kind.water]
-const PUFFS: [number, number, number][] = [[-150, -40, 150], [40, -110, 170], [170, -20, 140], [-40, 30, 130], [-230, 60, 110], [250, 70, 120], [90, 60, 120], [-110, -150, 110]]
+const PUFFS: [number, number, number][] = [[-170, -60, 140], [40, -140, 160], [190, -50, 130], [-40, -10, 110], [-250, 50, 105], [270, 50, 115], [110, 20, 105], [-120, -170, 105]]
 
 /** Rang Panchami's colour over Rajwada (beat 6): clouds of gulal in the look's kind colours, blooming one after another,
  * each a soft glow with a few denser puffs in it, and specks rising. About its centre, about 640 x 420. k 0..1. The one
@@ -186,7 +189,7 @@ export function Colour({ x, y, s = 1, k }: At & { k: number }): ReactElement | n
         return (
           <g key={i}>
             <Glow x={px} y={cy} r={rr * 1.15} color={GULAL[i]} k={2} o={Math.min(1, e * 1.4)} />
-            <g opacity={0.5 * e} fill={GULAL[i]}>
+            <g opacity={0.42 * e} fill={GULAL[i]}>
               <circle cx={px - rr * 0.3} cy={cy + rr * 0.05} r={rr * 0.3} />
               <circle cx={px + rr * 0.06} cy={cy - rr * 0.16} r={rr * 0.34} />
               <circle cx={px + rr * 0.34} cy={cy + rr * 0.06} r={rr * 0.26} />
