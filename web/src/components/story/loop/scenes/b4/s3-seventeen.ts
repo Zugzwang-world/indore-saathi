@@ -63,7 +63,9 @@ export const RUN0 = 19300, RUN1 = 20400
 export const litAt = (_p: Patch) => RUN1 + 60
 export const lit3 = (t: number, p: Patch) => phase(t, litAt(p), 520, "out")
 /** List 6: the sweep is brighter: each lantern flares as the light reaches it, then locks on at its steady glow. */
-export const flare3 = (t: number, p: Patch) => { const u = phase(t, litAt(p), 900); return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0 }
+// Light pass (critic A, 4.3): one clear flare as the sweep ends, all seventeen at once: up in about 100 ms,
+// bright for about 300 ms, then settling over about half a second to the end glow. Timing of the step unchanged.
+export const flare3 = (t: number, p: Patch) => phase(t, litAt(p) - 40, 110, "out") * (1 - phase(t, litAt(p) + 300, 480, "inOut"))
 
 /** The groups' names, as each group is mostly there. */
 /** List 4: a group's name arrives at full strength only once its group is complete (its last grove has landed). */

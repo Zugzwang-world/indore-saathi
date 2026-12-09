@@ -586,7 +586,17 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             const sc = lanternScale(p)
             // A lantern's light breathes a little on idle life (its glow only; the lantern itself stands still).
             // ART round 4: a lantern throws a small pool on the counter (no glow pad, no haze); a little glow at its glass.
-            return <g key={p.id}><ellipse cx={p.x} cy={p.y + 4} rx={(p.w / 2 + 8).toFixed(1)} ry={6} fill={MODEL.glow} opacity={(0.12 * lk + 0.3 * flare3(t, p)).toFixed(3)} /><ellipse cx={L.x} cy={L.y} rx={9 * sc} ry={11 * sc} fill={MODEL.core} opacity={((0.4 + 0.05 * sway(p.order + 50, life, 0.2)) * lk + 0.6 * flare3(t, p)).toFixed(3)} /></g>
+            // Light pass: a soft warm halo behind each flame and a little of its light on the tree's tuft; Sanitation's,
+            // the one we followed, strongest. The flare lifts all seventeen at once, then settles to this end glow.
+            const fl = flare3(t, p), san = p.order === 0 ? 1 : 0.55, H = 600 * p.s
+            const breathe = 0.92 + 0.08 * sway(p.order + 50, life, 0.2)
+            return <g key={p.id}>
+              <ellipse cx={p.x} cy={(p.y - 0.62 * H).toFixed(1)} rx={(p.w / 2 + 6).toFixed(1)} ry={(0.26 * H).toFixed(1)} fill={LAMP.warm} opacity={(0.3 * san * lk + 0.32 * fl).toFixed(3)} />
+              <circle cx={L.x} cy={L.y} r={(44 * sc).toFixed(1)} fill={LAMP.warm} opacity={((0.34 * san * lk) * breathe + 0.4 * fl).toFixed(3)} />
+              <circle cx={L.x} cy={L.y} r={(22 * sc).toFixed(1)} fill={LAMP.warm} opacity={((0.62 * san * lk) * breathe + 0.38 * fl).toFixed(3)} />
+              <ellipse cx={p.x} cy={p.y + 4} rx={(p.w / 2 + 8).toFixed(1)} ry={6} fill={MODEL.glow} opacity={(0.12 * lk + 0.3 * fl).toFixed(3)} />
+              <ellipse cx={L.x} cy={L.y} rx={9 * sc} ry={11 * sc} fill={MODEL.core} opacity={((0.4 + 0.05 * sway(p.order + 50, life, 0.2)) * lk + 0.9 * fl).toFixed(3)} />
+            </g>
           })}
           {/* List 7: as the light runs along the history, it rises once up each column into its bundles and lights the lanterns. */}
           {t >= 19300 && t < 21800 && PATCHES.filter((p) => p.kind !== 'ttf').map((p) => {
