@@ -123,8 +123,8 @@ export function Rows({ at, pitch }: { at: (i: number) => number; pitch: number }
 
 // ------------------------------------------------------------------ the rule cards
 
-/** Face down, the cards end tucked under the sheet's foot: only their arches' crowns show below it. */
-export const CARD = { w: 236, h: 136, y: 938, slide: 40, xs: [170, 410, 650] }
+/** Face down, the cards gather over the sheet's rows at this size and sink under them, where they fade out. */
+export const CARD = { w: 236, h: 136, y: 590, s: 0.8, xs: [170, 410, 650] }
 /** Where the cards are shown first, large, over a veiled sheet. */
 export const BIG = { y: 480, s: 1.5, xs: [235, 600, 965] }
 
