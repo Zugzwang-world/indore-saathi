@@ -283,19 +283,26 @@ const BURST_L = 'M0 -9 L2.5 -2.8 L9 -2.8 L3.8 1.3 L5.6 7.7 L0 4.1 L-5.6 7.7 L-3.
 
 // ------------------------------------------------------------------ the arch and the label
 
-/** A scalloped (Indori) arch's outline, its feet at (x - w/2, y) and (x + w/2, y), its crown at y - h. */
-export function archPath(x: number, y: number, w: number, h: number, lobes = 5): string {
-  const r = w / 2
-  const spring = y - h + r // where the arch springs from its jambs
-  let d = `M${x - r} ${y} L${x - r} ${spring}`
-  for (let i = 0; i < lobes; i++) {
-    const a0 = Math.PI + (Math.PI * i) / lobes, a1 = Math.PI + (Math.PI * (i + 1)) / lobes
-    const x1 = x + r * Math.cos(a1), y1 = spring + r * Math.sin(a1)
-    const lr = (r * Math.PI) / lobes / 2.1
-    void a0
-    d += ` A${lr.toFixed(1)} ${lr.toFixed(1)} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`
+/**
+ * A thought cloud closed round its picture: a squircle (its foot a little under the ground line at y, its top at
+ * y - h) with a ring of soft bumps all round, the bottom too, so it reads as the chief's thought, not a doorway.
+ */
+export function archPath(x: number, y: number, w: number, h: number, bumps = 22): string {
+  const pad = 14
+  const a = w / 2, b = (h + pad) / 2, cy = y + pad - b
+  const n = 4
+  const pt = (th: number) => {
+    const c = Math.cos(th), s = Math.sin(th)
+    return [x + a * Math.sign(c) * Math.pow(Math.abs(c), 2 / n), cy + b * Math.sign(s) * Math.pow(Math.abs(s), 2 / n)]
   }
-  return `${d} L${x + r} ${y} Z`
+  const P = Array.from({ length: bumps }, (_, k) => pt(-Math.PI / 2 + (2 * Math.PI * k) / bumps))
+  let d = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`
+  for (let k = 1; k <= bumps; k++) {
+    const p = P[k % bumps], q = P[k - 1]
+    const r = Math.hypot(p[0] - q[0], p[1] - q[1]) * 0.6
+    d += ` A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${p[0].toFixed(1)} ${p[1].toFixed(1)}`
+  }
+  return `${d} Z`
 }
 
 /**
