@@ -8,7 +8,7 @@
 // Capture (`?capture`, as in the reference clock): requestAnimationFrame never drives a beat. window.__start() starts the
 // beat on screen at 0, window.__tick(ms) adds wall ms (times the beat's rate), window.__seek(ms) puts the beat at its own
 // ms, window.__scene = { beat, duration, rate, time() }, and window.__loop steps the stage (next, prev, go, snap).
-import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ErrorInfo, type ReactNode } from 'react'
+import { Component, useLayoutEffect, useRef, useState, useSyncExternalStore, type ErrorInfo, type ReactNode } from 'react'
 import type { ForecastResponse } from '../../../../../shared/types'
 import type { Source } from '../../../../lib/api'
 import type { Thread } from '../data'
@@ -60,9 +60,21 @@ const sub = (f: () => void) => {
   return () => { subs.delete(f) }
 }
 function set(p: Partial<LoopSnap>) {
+  const was = snap.at
   snap = { ...snap, ...p }
   if (snap.at !== pos.at || snap.state !== pos.state) pos = { at: snap.at, state: snap.state }
+  if (snap.at !== was || !probed) probe()
   subs.forEach((f) => f())
+}
+
+let probed = false
+/** window.__scene for the capture: the beat on screen, its length, its rate and its five key moments. */
+function probe() {
+  if (typeof window === 'undefined') return
+  probed = true
+  const b = beatOf(snap.at)
+  const sc = { beat: snap.at, duration: b?.duration ?? 0, rate: rateOf(snap.at), keys: b ? [...b.keys] : [], time: () => snap.t }
+  window.__scene = sc
 }
 
 /** The stage now: where it is, whether a beat plays, and the beat's own ms. Re-renders every frame while a beat plays. */
@@ -289,21 +301,11 @@ export function BeatDrawing(p: { at: number; t: number; thread: Thread; view: Vi
   )
 }
 
-/** Keeps window.__scene current for the capture. */
-function useSceneProbe(at: number) {
-  useEffect(() => {
-    const b = beatOf(at)
-    window.__scene = { beat: at, duration: b?.duration ?? 0, time: () => snap.t }
-    ;(window.__scene as unknown as { rate: number }).rate = rateOf(at)
-  }, [at])
-}
-
 /** The scene box: the beat on screen, drawn at the stage's time, with its hairline. */
 export function SceneBox(p: { thread: Thread; at: number; t: number; state: LoopState; uid?: string }) {
   const [ref, [w, h]] = useBox<HTMLDivElement>()
   const view = viewFor(w, h)
   const b = beatOf(p.at)
-  useSceneProbe(p.at)
   const left = b ? 1 - p.t / b.duration : 0
   return (
     <div ref={ref} className="lp-scene" data-beat={p.at} data-state={p.state}>
