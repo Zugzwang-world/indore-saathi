@@ -1310,3 +1310,15 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - 2 Nov is where the simulator's Diwali window opens, with the shopping nights.
   - figs.py now carries each festival's own day, checked to fall inside its span: 14 Sep, 11 Oct, 8 Nov. 3.1's leaf reads that day.
   - `figs.py --check` is current; only the three day fields changed.
+- 04:32 **Round 8 on beats 1, 5 and 4.**
+  - **Strangers:** 4 of 4 on beats 1 and 5, 3 of 3 on beat 4.
+  - **Beats 1 and 5** scored their best yet. Light is at 4 on 1.1 and 1.2, and no line is below 2.
+    - 1.1: A 3, 3, 2, 4, 3, 3, 3, 3, 4; B 3, 3, 3, 4, 3, 4, 3, 3, 4.
+    - 1.2: 3, 3, 3, 4, 3, 3, 3, 2, 4 from both.
+  - **Beat 4:** mostly 3, with character and craft at 2.
+  - **The common asks:**
+    - 1.2's split reads as "a red laser and a ring";
+    - 5.2's "becomes history" is only a caption;
+    - 4.1's beads all take one path;
+    - 4.3's fold and its "trained once" sweep.
+  - **Lists, the last before the freeze, back by 05:15:** list 10 to S1, list 10 to S3. Refused: changing the odds on 5.1 (data), relabelling "Still wrong" and dropping "LightGBM" (brief).
