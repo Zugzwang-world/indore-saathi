@@ -1232,3 +1232,13 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
     - 4.3: "a dim catalogue of tiny decorative trees";
     - 5.1: "a busy tiled background and stray leader lines".
   - M7's stop is round 1 only; Fanproof is reported (M7's line in DEMO-M.md). Small notes go to S1, S2 and S3 on those words.
+- 04:09 **ENGINE merged** (`6793844`).
+  - **The closing page is now pre-mounted** 600 ms into 6.3's hold. Its first frame dropped from 26–28 ms to 15–16 ms.
+  - **The floating ring stays mounted, hidden and frozen, on the arrival.** 1.1's first frame dropped from 63–78 ms to 33–55 ms on the dev build.
+  - **6.3 at 420 ms:** nothing of 6.2 is drawn on the page.
+    - S4's words leave in 120 ms.
+    - The engine's band line took 360 ms to leave; it now takes 150 ms.
+    - What the critics saw is the ghost picture, which layers frames from 0 ms. It is not on the page.
+  - **The films** used to restart CSS fades at each step change; they now keep one animation clock.
+  - **`ring.react`:** a step can set `true` or `{ at, dur, from }`, and the engine passes the Ring per-stop `hits`. LOOP is asked for the Ring's `hits` prop.
+  - On the lead's server, `slots` passes 15 of 15 and the timing passes.
