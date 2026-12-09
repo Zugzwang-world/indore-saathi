@@ -9,6 +9,7 @@ import { COL_BEAD, COUNT_AT, COUNT_GAP, JARS, OTHERS_AT, PASSES, ROW, SIGNALS_AT
 import type { Summit } from '../../data'
 import { stateOf } from './beads'
 import { Bucket } from '../../cast'
+import { LABEL } from '../../art'
 import { Text } from '../b3/ledger'
 import { AMBER, Bead, INK, Label } from './props'
 import { Rail } from './rows'
@@ -18,20 +19,34 @@ const R = 15 * COL_BEAD
 /** The figure's bracket: over the whole table, above the columns' names. */
 const BY = 214
 const MID = ROW.x + (colDx(0) + colDx(17)) / 2
-/** The title's number ends here and its word starts just after it. */
-const NX = MID - 90
+/** The title starts here: its number, then its word (about centred over the row). */
+const TX = MID - 170
+
+/** "18 signals" as one text: the number amber, the word cream at k (0 while the number counts). */
+function TitleText({ num, word, k, size = 64 }: { num: string; word: string; k: number; size?: number }) {
+  const H = LABEL.halo
+  const common = { x: TX, y: BY - 20, fontFamily: LABEL.font, fontWeight: 900, fontSize: size, textAnchor: 'start' as const, style: { fontVariantNumeric: 'tabular-nums' as const } }
+  const parts = (layer: 'wide' | 'narrow' | 'fill') => [
+    <tspan key="n" fill={layer === 'fill' ? LABEL.amber : undefined}>{num}</tspan>,
+    <tspan key="w" fillOpacity={layer === 'fill' ? k : undefined} strokeOpacity={layer === 'fill' ? undefined : k * (layer === 'wide' ? H.wideO : H.narrowO)}>{` ${word}`}</tspan>,
+  ]
+  return (
+    <g pointerEvents="none">
+      <text {...common} fill="none" stroke={H.color} strokeOpacity={H.wideO} strokeWidth={size * H.wide} strokeLinejoin="round">{parts('wide')}</text>
+      <text {...common} fill="none" stroke={H.color} strokeOpacity={H.narrowO} strokeWidth={size * H.narrow} strokeLinejoin="round">{parts('narrow')}</text>
+      <text {...common} fill={LABEL.cream}>{parts('fill')}</text>
+    </g>
+  )
+}
 
 /** "18 signals" with its bracket over the top row; k draws it on (beat 3 fades it as it leaves). */
-export function SignalsFig({ k, text, o = 1, num = true }: { k: number; text: string; o?: number; num?: boolean }) {
-  if (k <= 0 || o <= 0) return null
+export function SignalsFig({ k, text, o = 1, count }: { k: number; text: string; o?: number; count?: string }) {
+  if ((k <= 0 && !count) || o <= 0) return null
   const x0 = ROW.x + ROW.s * (colDx(0) - R - 6), x1 = ROW.x + ROW.s * (colDx(17) + R + 6)
   return (
     <g opacity={o}>
-      <path d={`M${x0} ${BY + 8}V${BY}H${x0 + (x1 - x0) * k}${k >= 1 ? `V${BY + 8}` : ''}`} fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" opacity={0.8} />
-      {num && <Label x={NX} y={BY - 20} text={countText(text, 1).num?.shown ?? ''} size={64} weight={900} fill={AMBER} anchor="end" />}
-      <g opacity={k} transform={`translate(${(-18 * (1 - k)).toFixed(1)} 0)`}>
-        <Label x={NX + 16} y={BY - 20} text={countText(text, 1).after.trim()} size={64} weight={900} anchor="start" />
-      </g>
+      {k > 0 && <path d={`M${x0} ${BY + 8}V${BY}H${x0 + (x1 - x0) * k}${k >= 1 ? `V${BY + 8}` : ''}`} fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" opacity={0.8} />}
+      <TitleText num={count ?? countText(text, 1).num?.shown ?? ''} word={countText(text, 1).after.trim()} k={k} />
     </g>
   )
 }
@@ -103,7 +118,7 @@ export function BeadKey({ t, sm, k = 1 }: { t: number; sm: Summit; k?: number })
         const land = PASSES.dark.rowAt + i * DARK_STEP + 460
         const o = phase(t, land, 300, 'out')
         if (o <= 0) return null
-        const ky = KEY_Y + j * 54, bx = ROW.x + colDx(i)
+        const ky = KEY_Y + j * 62, bx = ROW.x + colDx(i)
         const lead = o * (1 - phase(t, COUNT_AT - 400, 400, 'inOut'))
         return (
           <g key={q.state} opacity={o}>
@@ -116,7 +131,7 @@ export function BeadKey({ t, sm, k = 1 }: { t: number; sm: Summit; k?: number })
     </g>
   )
 }
-const KEY_X = 600, KEY_Y = 684
+const KEY_X = 600, KEY_Y = 680
 
 export function Same18({ t, say }: { t: number; say: (k: string) => string }) {
   if (t < PASSES.dark.rowAt - 300) return null
@@ -127,8 +142,7 @@ export function Same18({ t, say }: { t: number; say: (k: string) => string }) {
       {IDS.map((id) => <Rail key={id} y={ROW.y[id]} k={phase(t, PASSES[id].rowAt, 300, 'out')} cols />)}
       <Heads k={phase(t, PASSES.dark.rowAt + 200, 500, 'out')} say={say} reads={say('reads')} readsK={phase(t, PASSES.traffic.foldAt + 400, 400, 'out')} />
       {/* the number ticking as the top row is counted */}
-      {num && t < SIGNALS_AT && <Label x={NX} y={BY - 20} text={num.shown} size={64} weight={900} fill={AMBER} anchor="end" />}
-      <SignalsFig k={phase(t, SIGNALS_AT, 280, 'out')} text={say('signals')} />
+      <SignalsFig k={phase(t, SIGNALS_AT, 280, 'out')} text={say('signals')} count={num && t < SIGNALS_AT ? num.shown : undefined} />
     </g>
   )
 }
