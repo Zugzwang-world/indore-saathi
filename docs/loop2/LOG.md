@@ -1371,3 +1371,12 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
     - three different crews (broom, ladder, baton) with their own timing;
     - landing beside the hall on clear ground;
     - the woman turns and lowers her phone.
+- 04:47 **S2's list 9 merged** (`0acdcd6`).
+  - **2.1:** BCC's pin is planted, the first row unrolls out of it, and the map pins are white.
+  - **2.2:** the count becomes the title, in one piece, and the key is taught on the first report.
+  - **3.1:** how a city behaves, shown as one chain.
+  - **3.2:** the end frame is cleared.
+  - Build and api pass. S2's own checks are still to come.
+- 04:47 **Strangers, round 9 on beat 4 and round 10 on beat 6: 3 of 3 each.**
+  - 4.3: "The 199-tree forest shrinks into one lantern labelled 'Sanitation: 199 trees', which multiplies into a grid of lanterns ... trained once."
+  - 6.2: "a golden Day 90 bubble (13 event nights seen) that predicts a crowd 12.6 times larger, more lights out and more garbage".
