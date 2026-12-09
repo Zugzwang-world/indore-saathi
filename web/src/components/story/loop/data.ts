@@ -27,13 +27,22 @@ export interface SummitReport {
   moved: SummitMoved[]
   /** Its place on the chief's list, before and after; `of` is the list's length (every public row). Drawn as a climb, no digits. */
   rank: { before: number; after: number; of: number }
+  /** The agent whose row `row` is (the update's agent: sanitation, traffic, women_safety). */
+  row_agent?: AgentId
+  /** All 18 signals of this report's own row (its agent, place and time slot), in bucket order, as the room computes them:
+   *  `x` with this report alone in the room and the summit on the calendar, `before` the same room with no report. */
+  row?: SummitRowCell[]
+  /** The same 18 as two arrays, in the order of figs.signals.names (bucket order). */
+  values?: { before: number[]; after: number[] }
 }
 export interface SummitRowCell {
   key: string; bucket: BucketId; name: string
-  /** As the screen writes it: "21:00 to 24:00", "Monday", "yes", "1", "0%". */
+  /** As the screen writes it: "21:00 to 24:00", "Monday", "yes", "1", "0%" (after the report). */
   value: string
-  /** The number the model reads. */
+  /** The number the model reads (after the report). */
   x?: number
+  /** The number before the report (each report's own row only). */
+  before?: number
   from: SignalFrom
 }
 export interface SummitSpot { place_id: string; place: string; kind: string; slot: HourBand; chance: number; in10: number }
@@ -70,8 +79,12 @@ export interface Summit {
       crowd: { event: number; usual: number; times: number; from: string }
       garbage_times: number; traffic_times: number; safety_times: number; light_times: number
     }
-    /** min(3, max(1, ceil(evening reports / 2))): crews_for's rule. */
+    /** Day 90: min(3, max(1, ceil(evening reports / 2))), model/write_decisions.py crews_for, on the evening's expected
+     *  reports at BCC's four places. */
     crews: Partial<Record<AgentId, number>>
+    /** Day 1, by the same rule on day 1's evening. */
+    crews_day1?: Partial<Record<AgentId, number>>
+    crews_rule?: string
     /** What clears 1.5 times, in the model's order: 'crowd' | 'garbage' | 'light' | 'traffic' | 'safety'. */
     shown: string[]
   }
