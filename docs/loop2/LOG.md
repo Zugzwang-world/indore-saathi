@@ -1506,3 +1506,9 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 - 05:13 **S3's list 12 merged** (`a80909d`): 4.3's lanterns glow on the end frame, Sanitation at full strength and the others at 0.55. All 17 flare at once as the sweep ends, then settle within about 0.8 s. Light only; perf --gpu is inside the budget. S3 is done.
 - 05:13 **S1's list 12 merged** (`bd39f45`). In 5.2 one full-size marble leaves the relit lamp as the pull-back shows it (5.6 s), arcs into BCC's row with a squash and settle (6.6 s), and lights. The step is still 9.0 s, and checks pass. S1 is done.
 - 05:13 **Every lane is done, and nothing more goes to the scenes.** The lead looked at 4.3's new end frame.
+- 05:18 **The final record round, critic A on beats 2 and 3** (it arrived after the others):
+  - 2.1: 2,2,2,3,3,3,2,2,3
+  - 2.2: 3,2,1,3,3,3,3,2,4
+  - 3.1: 3,2,2,3,2,2,2,2,4
+  - 3.2: 3,2,1,3,2,3,3,2,3
+- 05:18 **The freeze's clean-up** (`3d9bfb6`): round 1's trial folders are deleted. The numbers check passes again, with all 16 screens from the files. GATE's dry gate M at `c2d5f54` (`aeeeab7`): 147 of 147 lines pass at 1440x900, 1920x1080 and 1280x720, 13 of 13 at 390x844, and 15 of 15 on the regression run. The smoke passes on the `c2d5f54` preview. The tag waits for 05:39, the earliest freeze the brief allows.
