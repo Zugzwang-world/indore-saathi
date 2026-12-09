@@ -72,7 +72,7 @@ const LITTER = [
   { x: 96, y: 13, w: 6, r: 40, c: '#D9CBB0' }, { x: 8, y: 16, w: 5, r: -8, c: '#C99A8A' }, { x: 118, y: 8, w: 7, r: -22, c: '#B9C7A0' },
 ]
 /** The dark road's cold: a blue shadow over the parking road while its lamp is dead (gone as the lamp is relit). */
-const COLD = '#14244E'
+const COLD = '#0C1434'
 
 export function Bcc(s: BccState) {
   const n = Math.max(0, Math.min(1, s.night))
@@ -93,12 +93,20 @@ export function Bcc(s: BccState) {
         {/* the dark road, cold blue while its lamp is out */}
         <defs>
           <radialGradient id={`${s.uid ?? 's1'}-cold`}>
-            <stop offset="0" stopColor={COLD} stopOpacity={0.75} />
-            <stop offset="0.6" stopColor={COLD} stopOpacity={0.45} />
+            <stop offset="0" stopColor={COLD} stopOpacity={0.9} />
+            <stop offset="0.6" stopColor={COLD} stopOpacity={0.62} />
             <stop offset="1" stopColor={COLD} stopOpacity={0} />
           </radialGradient>
         </defs>
         {s.lamp < 1 && <ellipse cx={SPOT.lamp.x + 60} cy={700} rx={460} ry={300} fill={`url(#${s.uid ?? 's1'}-cold)`} opacity={1 - s.lamp} />}
+        {/* its bulb visibly dead: grey glass, a broken filament, no light */}
+        {s.lamp < 0.3 && (
+          <g transform={`translate(${SPOT.lampHead.x} ${SPOT.lampHead.y + 22})`} opacity={1 - s.lamp / 0.3}>
+            <ellipse cx={0} cy={0} rx={9} ry={12} fill="#2B2A38" stroke="#4A4858" strokeWidth={1.4} />
+            <path d="M-4 4 L-2 -3 L1 2 M2 -1 L4 5" stroke="#6E6A7C" strokeWidth={1} fill="none" />
+            <ellipse cx={-3} cy={-5} rx={2} ry={3} fill="#8C8AA8" opacity={0.35} />
+          </g>
+        )}
         {SPOT.queue.map((q, i) => (
           <Car key={i} {...at(q, rollCars * (1 + 0.1 * i))} color={CAR_COLOR[i]} brake={brake(i)} lights={0.4 + 0.6 * n} />
         ))}

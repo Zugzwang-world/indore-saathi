@@ -6,8 +6,8 @@
 // near, warm focal point (the stage cheat, CHEAT). Timeline: docs/loop2/lanes/S1.md.
 import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
-import { LIGHT, Label, PHONE, REPORT_LIGHT } from '../../art'
-import { AGENT_COLOR, POSE, ReportCard, walk, type Pose } from '../../cast'
+import { LAMP, LIGHT, Label, NIGHT, PHONE, REPORT_LIGHT } from '../../art'
+import { AGENT_COLOR, POSE, ReportCard, glanceBack, recoilFromBin, walk, type Pose } from '../../cast'
 import { Camera, Glow, Layer, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc, type BccState } from './bcc'
 import { Carry } from './carry'
@@ -17,30 +17,41 @@ import { CARD, DEPTH, FRAME, SPOT, onFrame } from './staging'
 const AGENT_OF = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' } as const
 
 export const LEN = 8000
-export const FIGURE_AT = 7350
-export const KEYS = [1000, 2950, 4900]
+export const FIGURE_AT = 7500
+export const KEYS = [800, 2950, 4600]
 const IDS = ['garbage', 'traffic', 'dark'] as const
 
+/** In on the overflowing bin first (S1 list 4, item 5): its lid up, the bags spilled, the vendor recoiling. */
+const BIN_IN = { x: SPOT.bins.x + 40, y: SPOT.bins.y - 40, zoom: FRAME.food.zoom * 1.9 }
 const shot = (at: number, f: { x: number; y: number; zoom: number }, ease?: Shot['ease']): Shot => ({ at, ...f, ease })
 /** Right to left with the clock, in close on her, back for the three. */
 export const SHOTS: Shot[] = [
-  shot(0, FRAME.food), shot(1800, FRAME.food), shot(2800, FRAME.gate, 'inOut'), shot(3600, FRAME.gate),
-  shot(4700, FRAME.close, 'inOut'), shot(6300, FRAME.close), shot(7350, FRAME.hold, 'inOut'),
+  shot(0, BIN_IN), shot(800, BIN_IN), shot(1800, FRAME.food, 'inOut'), shot(2800, FRAME.gate, 'inOut'), shot(3600, FRAME.gate),
+  shot(4700, FRAME.close, 'inOut'), shot(6500, FRAME.close), shot(7500, FRAME.hold, 'inOut'),
 ]
-/** The pull back to the hold: the cards glide to their places as it runs. */
-const BACK = { at: 6300, dur: 1050 }
+/** The pull back to the hold: the cards shrink down to their places as it runs. */
+const BACK = { at: 6500, dur: 1000 }
 
 /** Each report's light: it leaves the phone (dip, then rise), flies `dur` on an arc, and opens into its card. */
 const FLIGHT: Record<SummitReportId, { dip: number; rise: number; dur: number }> = {
   garbage: { dip: 1000, rise: 1080, dur: 450 },
   traffic: { dip: 2950, rise: 3030, dur: 350 },
-  dark: { dip: 5450, rise: 5530, dur: 420 },
+  dark: { dip: 5650, rise: 5730, dur: 420 },
 }
 const OPEN = 260
 export const OPENED: Record<SummitReportId, number> = {
   garbage: FLIGHT.garbage.rise + FLIGHT.garbage.dur + OPEN,
   traffic: FLIGHT.traffic.rise + FLIGHT.traffic.dur + OPEN,
   dark: FLIGHT.dark.rise + FLIGHT.dark.dur + OPEN,
+}
+
+/** Two poses mixed, k of the way from a to b. */
+function blend(a: Pose, b: Pose, k: number): Pose {
+  if (k <= 0) return a
+  if (k >= 1) return b
+  const out: Pose = {}
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) out[key] = (a[key] ?? 0) * (1 - k) + (b[key] ?? 0) * k
+  return out
 }
 
 /** A stride added over a pose (CAST's walk), faded by `amount`. */
@@ -58,8 +69,11 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
   // She walks in at a stride of 1,000 ms, slowing to 1,400 under the dead lamp.
   const stride = 2 * Math.PI * ((Math.min(Math.max(t, 3300), 4100) - 3300) / 1000 + Math.max(0, Math.min(t, 4500) - 4100) / 1400)
   const going = t < 3300 ? 0 : 1 - phase(t, 4100, 400, 'out')
-  const flick = (t >= 4200 && t < 4260) || (t >= 4330 && t < 4390) ? 0.5 : 0
-  const man = pose(t, [
+  // S1 list 5: her lamp is the last one lit as the camera pans to her; it flickers and dies on screen (dead by 4,290),
+  // then she looks up and back
+  const FLICK: [number, number][] = [[3900, 0.75], [3960, 0.2], [4040, 0.7], [4100, 0], [4130, 0.6], [4250, 0.1], [4290, 0.45]]
+  const flick = t >= 4290 + 40 ? 0 : (FLICK.filter(([at]) => t >= at).pop()?.[1] ?? 0.75)
+  const manPhone = pose(t, [
     [0, { lean: 0, phone: 0, glow: 0, brow: 0, mouth: 0, eyes: 0, legF: 0, legB: 0, armF: 6, elbowF: 8, armB: -6, elbowB: 6 }],
     [150, {}],
     [300, { lean: 6 }, 'in'],
@@ -69,6 +83,7 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
     [1000, { phone: 1, glow: 1, eyesY: 0.6, tilt: 6 }, 'snap'],
     [1400, { lean: -4 }, 'inOut'],
   ], { elbowF: 80, tilt: 60 })
+  const man = blend(recoilFromBin(t, life), manPhone, phase(t, 700, 280, 'inOut'))
   const passenger = pose(t, [
     [0, { lean: 0, phone: 0, glow: 0, brow: 0, mouth: 0 }],
     [2400, {}],
@@ -76,7 +91,7 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
     [2640, { brow: 0.6, mouth: -0.4 }, 'snap'],
     [2950, { ...POSE.leanOut }, 'snap'],
   ], { elbowB: 80 })
-  const woman = pose(t, [
+  const womanIn = pose(t, [
     [0, { turn: 0, eyes: 0, shrug: 0, brow: 0, mouth: 0.1, hip: 0, tilt: 0, phone: 0, glow: 0, eyesY: 0 }],
     [4100, {}],
     [4500, { shrug: 0.3, brow: 0.3, mouth: 0 }, 'inOut'],
@@ -85,6 +100,9 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
     [5150, {}],
     [5450, { ...POSE.phoneInDark, turn: 0, eyes: 0, hip: 0 }, 'snap'],
   ], { turn: 60, tilt: 90, shrug: 120 })
+  // CAST-P's glanceBack, from 4,000 at 1.4 times its pace: eyes back as she slows, head and shoulders round, a pause,
+  // back to the phone, the taps (her report leaves at 5,650)
+  const woman = blend(womanIn, glanceBack((t - 4000) * 1.4, life), phase(t, 4000, 250, 'inOut'))
   return {
     night: phase(t, 0, 6200, 'smooth'),
     lamp: flick,
@@ -128,7 +146,13 @@ export function openingWords(id: SummitReportId, text: string): string {
   const parts = rs.map(([a, b]) => ws.slice(a < 0 ? ws.length + a : a, b <= 0 ? ws.length + b : b).join(' '))
   return parts.join(' … ') + (rs[rs.length - 1][1] === 0 ? '' : '…')
 }
-/** Where each slip's words sit in the hold, about the slip (frame units): above it, centred, or ending a little right. */
+/** Each report's one word in the hold: the step line's own words ("Bins at the food court. A jam at Gate 2. A dark parking
+ * road."). It sits in the dark sky over its writer (frame units, y), above the lamps, never over them. */
+const WORD: Record<SummitReportId, string> = { garbage: 'Bins overflowing', traffic: 'Jam at Gate 2', dark: 'Dark road' }
+/** Across the width, each over its own place in the hold (frame x): the dark road at left, the gate, the stalls. */
+const WORD_X: Record<SummitReportId, number> = { dark: 330, traffic: 790, garbage: 1290 }
+const WORD_Y = 84
+/** Where each slip's words sat in the hold (list 3; kept for the record, not drawn). */
 const WORDS_AT: Record<SummitReportId, { dx: number; anchor: 'middle' | 'end' }> = {
   garbage: { dx: 80, anchor: 'end' }, traffic: { dx: 0, anchor: 'middle' }, dark: { dx: 0, anchor: 'middle' },
 }
@@ -163,20 +187,27 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
         const col = REPORT_LIGHT[id]
         const P = map(CARD[id].phone[0], CARD[id].phone[1])
         const raw = map(c.x, c.y)
-        const full = c.open * (1 - c.back)
-        const slip = c.back
+        const full = c.open * (1 - phase(c.back, 0.72, 0.28, 'linear'))
+        const slip = 0
         // the card's size on the frame now: the full card folding into its slip as the camera pulls back
         const w = (400 * (1 - slip) + 120 * SLIP_S * slip) * c.s * (0.2 + 0.8 * c.open)
         const h = (206 * (1 - slip) + 70 * SLIP_S * slip) * c.s * (0.2 + 0.8 * c.open)
-        const C = c.bead >= 1 ? raw : {
+        // in the pull back the card leaves its place on an arc down to its word on the road, shrinking as it goes
+        const W = { x: WORD_X[id], y: WORD_Y }
+        const Cn = c.bead >= 1 ? raw : {
           x: Math.max(MARGIN.x + w / 2, Math.min(1600 - MARGIN.x - w / 2, raw.x)),
           y: Math.max(MARGIN.top + h / 2, Math.min(900 - MARGIN.bottom - h / 2, raw.y)),
         }
+        const b = c.back
+        const C = b <= 0 ? Cn : { x: Cn.x + (W.x - Cn.x) * b, y: Cn.y + (W.y + 30 - Cn.y) * b - 60 * Math.sin(Math.PI * b) }
+        const word = phase(c.back, 0.7, 0.3, 'out')
         // held at the margin through a short pan; when the camera has gone well away (her close shot), it fades out
-        const off = Math.hypot(C.x - raw.x, C.y - raw.y)
+        const off = b > 0 ? 0 : Math.hypot(C.x - raw.x, C.y - raw.y)
         const edge = 1 - Math.max(0, Math.min(1, (off - 90) / 220))
         const thread = phase(t, OPENED[id] - 120, 300, 'out')
-        const bottom = { x: C.x - w * 0.28 * (1 - slip), y: C.y + h / 2 }
+        const card0 = { x: C.x - w * 0.28 * (1 - slip), y: C.y + h / 2 }
+        const word0 = phase(c.back, 0.7, 0.3, "out")
+        const bottom = { x: card0.x + (W.x - card0.x) * word0, y: card0.y + (W.y + 14 - card0.y) * word0 }
         const bow = (bottom.y - P.y) * 0.3
         const pulse = 0.75 + 0.25 * sway(60 + id.length, life, 0.4)
         const text = texts[id] ?? ''
@@ -200,7 +231,14 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
               </g>
             )}
             {/* The full card, paper dimmed (to 0.8) so the phones and the lamps lead. */}
-            {full > 0 && <g filter="url(#s1-card-dim)"><ReportCard id={id} x={C.x} y={C.y} s={c.s * (0.2 + 0.8 * c.open)} r={c.r} o={full} /></g>}
+            {full > 0 && <g filter="url(#s1-card-dim)"><ReportCard id={id} x={C.x} y={C.y} s={c.s * (0.2 + 0.8 * c.open) * (1 - 0.78 * b)} r={c.r + 6 * Math.sin(Math.PI * b)} o={full} /></g>}
+            {/* its one word, large, in the dark sky over its writer: a soft night behind it, never a box */}
+            {word > 0 && (
+              <g>
+                <Glow x={W.x} y={W.y - 14} r={150} color={NIGHT} k={0.75 * word} />
+                <Label x={W.x} y={W.y} text={WORD[id]} size={56} anchor="middle" o={word} />
+              </g>
+            )}
             {/* In the hold: its slip, and its opening words large above it. */}
             {slip > 0 && (
               <g>
@@ -241,7 +279,8 @@ export function ThreeReports(a: SceneArgs) {
   return (
     <g>
       <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 3 : 0}>
-        <Bcc {...evening(t, a.life, a.view)} glow={<CardSparks t={t} shots={SHOTS} view={a.view} />} />
+        <Bcc {...evening(t, a.life, a.view)} glow={<CardSparks t={t} shots={SHOTS} view={a.view} />}
+          add={<Glow x={SPOT.bins.x + 40} y={SPOT.bins.y - 40} r={150} color={LAMP.warm} k={0.55 * (1 - phase(t, 1500, 700, 'inOut'))} />} />
       </Camera>
       <Cards t={t} shots={SHOTS} view={a.view} life={a.life} texts={Object.fromEntries(a.summit.reports.map((r) => [r.id, r.text]))} />
       <Carry t={t} life={a.life} view={a.view} shots={SHOTS} dips={{ garbage: FLIGHT.garbage.dip, traffic: FLIGHT.traffic.dip, dark: FLIGHT.dark.dip }} />

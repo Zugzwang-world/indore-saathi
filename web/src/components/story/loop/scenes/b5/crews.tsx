@@ -14,13 +14,13 @@ import {
   inPool, openGate, relight, roadWomanAtEase, walkBeside, type PersonProps,
 } from '../../cast'
 import { Camera, Glow, Layer, lensAt, phase, type Shot } from '../../kit'
-import { CITY_ANCHORS, CitySet } from '../../sets'
+import { CITY_ANCHORS } from '../../sets'
 
 /** The crews at Gate 2 and the bins stand under the gate's lanterns. */
 const GATE_LIGHT = { k: 0.72, side: 1, color: LAMP.warm, rim: 0.8 }
 import { Bcc } from '../b1/bcc'
 import { CHEAT, DEPTH, FRAME, SPOT, onFrame, sAt } from '../b1/staging'
-import { Forecast, LEN as STEP1, MAP } from './forecast'
+import { CityNight, Forecast, LEN as STEP1, MAP } from './forecast'
 import { HomeSparks, type Fixed } from './home'
 
 export const LEN = 8000
@@ -32,8 +32,8 @@ const PLACE_AT = 150
 const PLACE_GAP = 700
 const FLY = 480
 /** The match-cut: the city pushes in through the parking road's pool from PUSH until its patrol token is the patrol. */
-const PUSH = 2850
-const CUT = 3450
+const PUSH = 2650
+const CUT = 3500
 /** On the city: hold while the chief places the crews, then in through the parking road's pool (built in the scene, so the
  * token lands on the street's patrol at the cut). */
 const cityShots = (end: { x: number; y: number; zoom: number }): Shot[] => [
@@ -72,11 +72,11 @@ const BIN = { at: 3600, s: sAt(SPOT.bins), x0: SPOT.bins.x + 12 - EMPTY_BIN.bin 
 const GATE_AT = 4300
 /** What gets fixed becomes history: each fix closes with a tick where it happened (the lamp as it lights; the bin and the
  * gate as the camera reaches the hold), then from HOME_AT its light rises out of BCC and goes home round the loop (./home). */
-const HOME_AT = 5800
+const HOME_AT = 5500
 const FIXED: Fixed[] = [
-  { id: 'dark', x: LANTERN.x, y: LANTERN.y - 40, tick: LAMP_ON + 350, go: HOME_AT },
-  { id: 'garbage', x: BIN.x0 + EMPTY_BIN.cart * BIN.s, y: BIN.y - 70, tick: HOME_AT - 250, go: HOME_AT + 300 },
-  { id: 'traffic', x: SPOT.gate.x, y: SPOT.gate.y - 80, tick: HOME_AT - 100, go: HOME_AT + 600 },
+  { id: 'dark', x: LANTERN.x - 70, y: LANTERN.y + 20, tick: LAMP_ON + 350, go: HOME_AT },
+  { id: 'garbage', x: BIN.x0 + EMPTY_BIN.cart * BIN.s, y: BIN.y - 70, tick: HOME_AT - 200, go: HOME_AT + 200 },
+  { id: 'traffic', x: SPOT.gate.x, y: SPOT.gate.y - 80, tick: HOME_AT - 50, go: HOME_AT + 400 },
 ]
 
 const CREW: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = {
@@ -96,7 +96,8 @@ const bump = (u: number, a: number, d: number) => { const p = (u - a) / d; retur
 export function CrewsFirst(a: SceneArgs) {
   const u = a.t - STEP1
   const tn = a.summit.tonight
-  const dis = phase(u, CUT - 180, 320, 'inOut')
+  // the dissolve is slow and centred on the moment the token stands where the patrol stands (list 5: a held middle)
+  const dis = phase(u, CUT - 260, 520, 'inOut')
   const rl = relight(u + RL_SHIFT, a.life)
   const lamp = rl.lamp
   const up = (-rl.y / Math.max(1, -relight(RELIGHT.on).y)) * UP
@@ -147,8 +148,8 @@ export function CrewsFirst(a: SceneArgs) {
       {dis < 1 && (
         <g opacity={1 - dis}>
           <Camera t={u} view={a.view} shots={shots} life={a.life}>
-            <CitySet time="night" view={a.view} uid="s1-b5" />
-            <Forecast a={a} t={STEP1} fade={phase(u, 0, 300)} />
+            <CityNight />
+            <Forecast a={a} t={STEP1} zoom={MAP.zoom} fade={phase(u, 0, 300)} />
           </Camera>
           {/* The chief places the crews, one at a time (S1 list 4): his mint light carries each from his raised hand on an
               arc to its pool, where it lands with a small hop; its words show large once, then a word or two by it. */}
@@ -238,7 +239,6 @@ export function CrewsFirst(a: SceneArgs) {
       )}
       {/* On the dark road's foot, clear of the lamps and the crews. */}
       <Label x={800} y={236} text={a.say('crews')} size={46} anchor="middle" o={phase(u, HOME_AT - 400, 500, 'out')} />
-      <Label x={40} y={60} text={a.say('fixed')} size={40} long o={phase(u, HOME_AT + 300, 500, 'out')} />
       <Label x={1560} y={874} text={a.say('label')} size={30} anchor="end" long o={0.85} />
     </g>
   )

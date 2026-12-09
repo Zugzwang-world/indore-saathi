@@ -1,16 +1,17 @@
 // Beat 5, step 1: "Tonight's forecast" (8 s). Where a report is likely tonight, and how likely.
 // S1 list 4 (01:57): the models turn to face Indore. Each of the five lanterns that has a forecast for tonight dives on an
-// arc into the map and lands where it predicts; its pool blooms out of it, BCC's first and brightest. A few roads (AB Road,
-// MG Road, the Ring Road) and the Khan river are drawn so "where" reads; BCC is drawn as the hall it is. The calendar's
+// arc into the map and lands where it predicts; its pool blooms out of it, BCC's first and brightest. A few unnamed streets
+// and an unnamed river are drawn so the ground reads as a city; BCC is drawn as the hall it is. The calendar's
 // "Summit tonight" travels to BCC, BCC swells, and the calendar steps down. Each pool has its ten evenings (ART's
 // NightWindows): BCC's large enough to read, the other four smaller and dimmer. In the hold BCC's nine light one at a time.
-// Every number is summit's own or fig(). The roads and the river are drawn through the places they pass, schematic
-// (no file the loop reads holds Indore's streets; their courses here are unverified, drawn from the places' own u and v).
+// Every number is summit's own or fig(). The places stand at their true relative positions (figs.places' u and v, from
+// places.json's lat and lon); only BCC and the five pools are named, by the loop's own place names. The streets and the
+// river are schematic and unnamed (the lead's truth call, 01:52): no file the loop reads holds Indore's streets.
 import type { SceneArgs } from '../../engine/types'
-import { GroundPool, LIGHT, Label, MODEL, NightWindow } from '../../art'
-import { CalendarPage, Lantern } from '../../cast'
+import { GroundPool, LAMP, Label, MODEL, MOON, NightWindow, STAGE, mixLab, nightStage } from '../../art'
+import { CalendarPage, Chief } from '../../cast'
 import { Camera, Glow, lensAt, phase, sway, type Lens, type Shot } from '../../kit'
-import { CITY_ANCHORS, CitySet, cityPoint } from '../../sets'
+import { CITY_ANCHORS, cityPoint } from '../../sets'
 import { onFrame } from '../b1/staging'
 
 export const LEN = 8000
@@ -23,11 +24,17 @@ export const MODEL_LIGHT = MODEL.core
 
 /** From the lanterns down to the city, in on the pools with BCC up and right of centre. */
 export const MAP = { x: 845, y: 395, zoom: 1.55 }
+const BCC_AT = CITY_ANCHORS.bcc
+/** List 5: start on BCC (the gate the viewer knows), pull up into the map as the forecast falls, then push in on BCC so
+ * its ten evenings are big. */
 export const SHOTS: Shot[] = [
-  { at: 0, x: 800, y: 300, zoom: 1 },
-  { at: 250, x: 800, y: 300, zoom: 1 },
-  { at: 1600, ...MAP, ease: 'inOut' },
+  { at: 0, x: BCC_AT.x, y: BCC_AT.y + 10, zoom: 4.6 },
+  { at: 400, x: BCC_AT.x, y: BCC_AT.y + 10, zoom: 4.6 },
+  { at: 1700, ...MAP, ease: 'inOut' },
+  { at: 3600, ...MAP },
+  { at: 4600, x: BCC_AT.x + 30, y: BCC_AT.y + 45, zoom: 2.5, ease: 'inOut' },
 ]
+/** The step's end lens is the push on BCC; step 2 starts on the map (MAP). */
 
 export const place = (id: string) => CITY_ANCHORS[id] ?? CITY_ANCHORS.bcc
 const fr = (lens: Lens, x: number, y: number) => onFrame(lens, 0.5, x, y)
@@ -35,14 +42,14 @@ const fr = (lens: Lens, x: number, y: number) => onFrame(lens, 0.5, x, y)
 /** Which agent's lantern carries each kind of forecast. */
 const AGENT_OF = { crowd: 'event_ops', garbage: 'sanitation', road: 'traffic', safety: 'women_safety' } as const
 /** When each lantern lands (BCC first, then the rest a beat apart), and how long its dive takes. */
-const LAND = (i: number) => (i === 0 ? 1350 : 1600 + (i - 1) * 170)
-const DIVE = 820
+const LAND = (i: number) => (i === 0 ? 900 : 1500 + (i - 1) * 170)
+const DIVE = 600
 /** BCC's evenings: the row in, then one evening lit at a time through the hold (the tenth stays dark). */
-const ROW_IN = 3300
-const TICK_AT = 4000
-const TICK_GAP = 390
+const ROW_IN = 3700
+const TICK_AT = 4300
+const FILL = 2300
 
-// ---- the map's few recognisable lines (schematic, through the places they pass) ------------------------------------------
+// ---- a few schematic lines: unnamed streets and an unnamed river (no street data in the loop's files) -----------------------
 type UV = [number, number]
 const AB_ROAD: UV[] = [[0.8, -0.02], [0.722, 0.237], [0.684, 0.345], [0.661, 0.406], [0.644, 0.439], [0.6, 0.56], [0.53, 0.597], [0.42, 0.679], [0.25, 0.83]]
 const MG_ROAD: UV[] = [[0.441, 0.441], [0.556, 0.44], [0.605, 0.419], [0.661, 0.406]]
@@ -63,18 +70,53 @@ function line(pts: UV[]) {
 }
 const D = { ab: line(AB_ROAD), mg: line(MG_ROAD), ring: line(RING_ROAD), link: line(BCC_LINK), river: line(RIVER) }
 
-/** The roads as pale lines with a lit centre, the river a deep blue band with a sheen. */
+/** ART round 4 (02:03): 5.1 is a cool dark night city (STAGE.city), its light the forecast's warm pools, a faint MOON rim. */
+const NIGHT_CITY = { ...STAGE.city, ...nightStage('city', LAMP.pool, LAMP.core) }
+
+/** The city's ground: drawn blocks on the city's own tilted grid (cityPoint), one path per tone, a faint MOON edge on each
+ * block's far side. Fixed geometry, built once; no speckle, no violet (it replaces the violet city set on this screen). */
+function buildBlocks() {
+  const tones = ['', '', '']
+  const DU = 0.042, DV = 0.05
+  for (let u = -1.1; u < 2.1; u += DU) {
+    for (let v = -0.9; v < 2.0; v += DV) {
+      const h = Math.abs(Math.sin(u * 127.1 + v * 311.7) * 43758.5453) % 1
+      if (h < 0.16) continue
+      const g = 0.006 + 0.004 * h
+      const a = cityPoint(u + g, v + g), b = cityPoint(u + DU - g, v + g)
+      const c = cityPoint(u + DU - g, v + DV - g), d = cityPoint(u + g, v + DV - g)
+      const q = (P: { x: number; y: number }) => `${P.x.toFixed(1)} ${P.y.toFixed(1)}`
+      tones[h < 0.55 ? 0 : 1] += `M${q(a)}L${q(b)}L${q(c)}L${q(d)}Z`
+      tones[2] += `M${q(a)}L${q(b)}`
+    }
+  }
+  return tones
+}
+const BLOCKS = buildBlocks()
+
+export function CityNight() {
+  return (
+    <g>
+      <rect x={-4000} y={-4000} width={10000} height={10000} fill={NIGHT_CITY.bg} />
+      <path d={BLOCKS[0]} fill={NIGHT_CITY.block} />
+      <path d={BLOCKS[1]} fill={mixLab(NIGHT_CITY.block, NIGHT_CITY.road, 0.45)} />
+      <path d={BLOCKS[2]} fill="none" stroke={NIGHT_CITY.rim} strokeWidth={0.6} opacity={0.2} />
+    </g>
+  )
+}
+
+/** The roads as plain lines in the city's road colour with a faint MOON centre, the river a deep blue band with a sheen. */
 function Lines({ z, o }: { z: number; o: number }) {
   if (o <= 0) return null
   const w = 1 / z
   return (
     <g opacity={o} fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d={D.river} stroke="#14283F" strokeWidth={16 * w} />
-      <path d={D.river} stroke="#2F5A7E" strokeWidth={6 * w} opacity={0.8} />
+      <path d={D.river} stroke={STAGE.city.river} strokeWidth={16 * w} />
+      <path d={D.river} stroke={MOON} strokeWidth={2 * w} opacity={0.2} />
       {[D.ab, D.ring, D.mg, D.link].map((d, i) => (
         <g key={i}>
-          <path d={d} stroke="#3B3156" strokeWidth={(i < 2 ? 9 : 6) * w} />
-          <path d={d} stroke="#9C8FC4" strokeWidth={(i < 2 ? 2.2 : 1.6) * w} opacity={0.55} />
+          <path d={d} stroke={STAGE.city.road} strokeWidth={(i < 2 ? 9 : 6) * w} />
+          <path d={d} stroke={MOON} strokeWidth={(i < 2 ? 1.6 : 1.2) * w} opacity={0.15} />
         </g>
       ))}
     </g>
@@ -91,15 +133,15 @@ function Nights({ x, y, s, lit, o = 1, flash = -1, life = 0 }: { x: number; y: n
   const x0 = -(10 * W) / 2 + (W - w) / 2
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o}>
-      <rect x={x0 - 14} y={-h / 2 - 16} width={10 * W + 16} height={h + 40} rx={4} fill="#231A36" />
-      <rect x={x0 - 14} y={-h / 2 - 16} width={10 * W + 16} height={5} fill="#3A2D52" />
+      <rect x={x0 - 14} y={-h / 2 - 16} width={10 * W + 16} height={h + 40} rx={4} fill={STAGE.city.far} />
+      <rect x={x0 - 14} y={-h / 2 - 16} width={10 * W + 16} height={5} fill={mixLab(STAGE.city.road, MOON, 0.2)} />
       {Array.from({ length: 10 }, (_, i) => {
         const k = Math.max(0, Math.min(1, lit - i))
         return (
           <g key={i}>
             {/* the evening that has just lit swells once */}
-            {i === flash && <Glow x={x0 + i * W + w / 2} y={0} r={70} color={MODEL.glow} k={0.9 * (1 - k * 0.6)} />}
-            <NightWindow x={x0 + i * W} y={-h / 2} w={w} h={h} k={k * (0.92 + 0.08 * sway(80 + i, life, 0.4))} warm={MODEL.core} />
+            {i === flash && <Glow x={x0 + i * W + w / 2} y={0} r={56} color={LAMP.warm} k={0.8 * (1 - k * 0.6)} />}
+            <NightWindow x={x0 + i * W} y={-h / 2} w={w} h={h} k={k * (0.92 + 0.08 * sway(80 + i, life, 0.4))} warm={LAMP.core} />
           </g>
         )
       })}
@@ -110,7 +152,7 @@ function Nights({ x, y, s, lit, o = 1, flash = -1, life = 0 }: { x: number; y: n
 /** A forecast pool as light on the ground: the blocks round the place lit by how near they are (ART's GroundPool). */
 function Lit({ x, y, s, chance, k }: { x: number; y: number; s: number; chance: number; k: number }) {
   if (k <= 0) return null
-  return <GroundPool x={x} y={y} r={130 * Math.sqrt(chance) * s} cell={20 * s} k={k} />
+  return <GroundPool x={x} y={y} r={130 * Math.sqrt(chance) * s} cell={20 * s} k={k} ground={STAGE.city.block} />
 }
 
 /** BCC on the map: its long hall with lit glass and a roof that catches the light, large enough to be the landmark. */
@@ -118,9 +160,9 @@ export function BccOnMap({ x, y, z, lit = 1 }: { x: number; y: number; z: number
   const k = 2.6 / z
   return (
     <g transform={`translate(${x} ${y}) scale(${k})`}>
-      <path d="M-62 8 L-40 -6 L46 -6 L64 8 Z" fill="#2A2142" />
-      <path d="M-40 -6 L-40 -22 Q3 -36 46 -22 L46 -6 Z" fill="#3A2E5A" />
-      <path d="M-40 -22 Q3 -36 46 -22" stroke="#B9AEE0" strokeWidth={1.4} fill="none" opacity={0.4 + 0.5 * lit} />
+      <path d="M-62 8 L-40 -6 L46 -6 L64 8 Z" fill={STAGE.city.road} />
+      <path d="M-40 -6 L-40 -22 Q3 -36 46 -22 L46 -6 Z" fill={mixLab(STAGE.city.road, MOON, 0.12)} />
+      <path d="M-40 -22 Q3 -36 46 -22" stroke={LAMP.warm} strokeWidth={1.4} fill="none" opacity={0.4 + 0.5 * lit} />
       <path d="M-36 -9 L-36 -18 Q3 -29 42 -18 L42 -9 Z" fill="#FFE2B0" opacity={0.35 + 0.55 * lit} />
     </g>
   )
@@ -128,10 +170,9 @@ export function BccOnMap({ x, y, z, lit = 1 }: { x: number; y: number; z: number
 
 /** The city's picture at t: the lines, the pools, the evenings and BCC (world units, inside the camera). `fade` takes
  * the evenings and the calendar away (step 2 keeps the pools and BCC). */
-export function Forecast({ a, t, fade = 0 }: { a: SceneArgs; t: number; fade?: number }) {
+export function Forecast({ a, t, fade = 0, zoom }: { a: SceneArgs; t: number; fade?: number; zoom?: number }) {
   const tn = a.summit.tonight
-  const lens = lensAt(t, SHOTS, a.view)
-  const z = lens.zoom
+  const z = zoom ?? lensAt(t, SHOTS, a.view).zoom
   const keep = 1 - fade
   const B = place('bcc')
   const bcc = tn.with.find((w) => w.place_id === 'bcc')
@@ -145,10 +186,10 @@ export function Forecast({ a, t, fade = 0 }: { a: SceneArgs; t: number; fade?: n
         const p = place(w.place_id)
         const k = phase(t, LAND(i), 700, 'out')
         const lead = w.place_id === 'bcc'
-        return <Lit key={w.place_id} x={p.x} y={p.y} s={p.s * (lead ? 1.15 + 0.2 * swell : 1)} chance={w.in10 / 10} k={k * (lead ? 1 : 0.62)} />
+        return <Lit key={w.place_id} x={p.x} y={p.y} s={p.s * (lead ? 1.45 + 0.25 * swell : 0.9)} chance={w.in10 / 10} k={k * (lead ? 1 : 0.5 + 0.15 * Math.max(0, Math.min(2, w.in10 - 7)))} />
       })}
-      {bcc && <Glow x={B.x} y={B.y} r={LIGHT.glow.forecast.r * (1.6 + 0.5 * swell)} color={LIGHT.glow.forecast.color} k={LIGHT.glow.forecast.k * phase(t, LAND(0), 600, 'out')} />}
-      <g opacity={phase(t, LAND(0) - 200, 350, "out")}><BccOnMap x={B.x} y={B.y} z={z} lit={phase(t, LAND(0), 500, "out")} /></g>
+      {bcc && <Glow x={B.x} y={B.y} r={(70 + 30 * swell) / z * 1.55} color={LAMP.warm} k={0.7 * phase(t, LAND(0), 600, 'out')} />}
+      <g><BccOnMap x={B.x} y={B.y} z={z} lit={phase(t, LAND(0), 500, "out")} /></g>
       {/* The other four pools' evenings: smaller and dimmer, under (or over, where two places crowd) each pool. */}
       {tn.with.map((w, i) => {
         if (w.place_id === 'bcc') return null
@@ -167,44 +208,45 @@ function BccNights({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   const bcc = a.summit.tonight.with.find((w) => w.place_id === 'bcc')
   if (!bcc) return null
   const B = fr(lens, place('bcc').x, place('bcc').y)
-  const n = Math.max(0, Math.min(bcc.in10, (t - TICK_AT) / TICK_GAP + 1))
+  const g = lens.zoom / MAP.zoom
+  const n = bcc.in10 * phase(t, TICK_AT, FILL, 'out')
   const lit = Math.floor(n) + Math.min(1, (n % 1) * 2.5)
-  const flash = t >= TICK_AT && n < bcc.in10 + 0.5 ? Math.floor(n) : -1
-  return <Nights x={B.x} y={B.y + 92} s={0.78} lit={t < TICK_AT ? 0 : lit} flash={flash} o={phase(t, ROW_IN, 350, 'out')} life={a.life} />
+  const pop = phase(t, TICK_AT + FILL - 250, 450, 'out')
+  const flash = t < TICK_AT ? -1 : n >= bcc.in10 - 0.02 ? (pop < 1 ? bcc.in10 - 1 : -1) : Math.floor(n)
+  const sNine = 1 + 0.08 * Math.sin(Math.PI * pop)
+  return <Nights x={B.x} y={B.y + 70 * g} s={0.62 * g * (flash === bcc.in10 - 1 ? sNine : 1)} lit={t < TICK_AT ? 0 : lit} flash={flash} o={phase(t, ROW_IN, 350, 'out')} life={a.life} />
 }
 
-/** The lanterns turn to face Indore: each lifts (a breath), then dives on an arc to the place it predicts and goes into
- * its pool with a ring of light (frame units, outside the camera). */
+/** The forecast falls as light onto the places (list 5: no row of coins first): each a warm light dropping from the top of
+ * the frame onto the place it predicts, where its pool blooms with a ring (frame units, outside the camera). */
 function Dive({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   const tn = a.summit.tonight
-  const n = tn.with.length
   return (
     <g>
       {tn.with.map((w, i) => {
         const land = LAND(i), start = land - DIVE
-        const done = phase(t, land, 260, 'out')
-        if (done >= 1 && t > land + 700) return null
-        const P0 = { x: 800 + (i - (n - 1) / 2) * 190, y: 205 + 22 * Math.abs(i - (n - 1) / 2) }
+        if (t < start || t > land + 700) return null
         const p = place(w.place_id)
-        const P1 = fr(lens, p.x, p.y - 10)
-        const lift = phase(t, start - 260, 260, 'inOut') * (1 - phase(t, start, 200, 'in'))
+        const P1 = fr(lens, p.x, p.y - 6)
+        const P0 = { x: P1.x + (P1.x - 800) * 0.12, y: 40 }
         const q = phase(t, start, DIVE, 'in')
-        // the arc: out to the side it is going, then down into its place
-        const cx = P0.x + (P1.x - P0.x) * 0.15 + (P1.x >= P0.x ? 1 : -1) * 120, cy = P0.y - 70
-        const m = 1 - q
-        const x = m * m * P0.x + 2 * m * q * cx + q * q * P1.x
-        const y = m * m * P0.y + 2 * m * q * cy + q * q * P1.y - 18 * lift
+        const x = P0.x + (P1.x - P0.x) * q, y = P0.y + (P1.y - P0.y) * q
         const lead = w.place_id === 'bcc'
-        const s = (lead ? 1.25 : 1.0) * (1 - 0.6 * q) * (1 - 0.6 * done)
-        const tilt = (P1.x - P0.x > 0 ? 1 : -1) * 18 * Math.sin(Math.PI * q) + 3 * sway(40 + i, a.life, 0.3) * (1 - q)
+        const done = phase(t, land, 220, 'out')
         const ring = phase(t, land, 650, 'out')
+        const o = phase(t, start, 120, 'out') * (1 - done)
         return (
           <g key={w.place_id}>
-            <Lantern x={x} y={y} s={s} kind="demand" agent={AGENT_OF[w.kind as keyof typeof AGENT_OF] ?? 'event_ops'}
-              lit={0.55 + 0.45 * phase(t, start - 260, 500, 'out')} swing={tilt} o={1 - done} />
+            {o > 0 && (
+              <g opacity={o}>
+                <path d={`M${x} ${Math.max(P0.y, y - 90)} L${x} ${y}`} stroke={LAMP.warm} strokeWidth={lead ? 7 : 5} strokeLinecap="round" opacity={0.35} />
+                <Glow x={x} y={y} r={lead ? 60 : 42} color={LAMP.warm} k={0.9} />
+                <circle cx={x} cy={y} r={lead ? 8 : 6} fill={LAMP.core} />
+              </g>
+            )}
             {t >= land && (
-              <circle cx={P1.x} cy={P1.y + 10} r={(lead ? 120 : 80) * ring} fill="none" stroke={MODEL.core}
-                strokeWidth={4 * (1 - ring) + 0.5} opacity={0.9 * (1 - ring)} transform={`translate(${P1.x} ${P1.y + 10}) scale(1 0.45) translate(${-P1.x} ${-P1.y - 10})`} />
+              <ellipse cx={P1.x} cy={P1.y + 6} rx={(lead ? 130 : 80) * ring} ry={(lead ? 58 : 36) * ring} fill="none" stroke={LAMP.core}
+                strokeWidth={4 * (1 - ring) + 0.5} opacity={0.9 * (1 - ring)} />
             )}
           </g>
         )
@@ -215,23 +257,26 @@ function Dive({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
 
 /** The calendar: it drops in to the right of BCC; its "Summit tonight" travels on an arc to BCC; then it steps down. */
 function Calendar({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
-  const cal = phase(t, 2000, 320, 'out')
-  if (cal <= 0) return null
+  const cal = phase(t, 2000, 380, 'out')
+  const gone = phase(t, 3300, 450, 'inOut')
+  if (cal <= 0 && t < 3300) return null
   const day = a.fig('SUMMIT_DAY').split(' ')
   const B = fr(lens, place('bcc').x, place('bcc').y)
-  const C = { x: 1450, y: 215 }
+  const C = { x: B.x + 250, y: B.y - 40 }
   const ribbon = phase(t, 2250, 300, 'out')
   const go = phase(t, 2450, 650, 'inOut')
-  const down = phase(t, 3100, 600, 'inOut')
+  const down = gone
   const m = 1 - go
   const T0 = { x: C.x, y: C.y + 136 }, T1 = { x: B.x, y: B.y - 64 }, cx = (T0.x + T1.x) / 2, cy = Math.min(T0.y, T1.y) - 110
   const wx = m * m * T0.x + 2 * m * go * cx + go * go * T1.x, wy = m * m * T0.y + 2 * m * go * cy + go * go * T1.y
   return (
     <g>
-      <g opacity={cal * (1 - 0.65 * down)} transform={`translate(${C.x} ${C.y - 40 * (1 - cal)})`}>
-        <Glow x={0} y={-10} r={160} color={MODEL.glow} k={0.25 * (1 - down)} />
-        <CalendarPage x={0} y={0} s={0.95} r={-4 * (1 - cal)} day={day[0]} month={day[1]} mark={ribbon} />
-      </g>
+      {/* hinged at its top: the page flips down into view, then lifts away once its words have gone to BCC */}
+      {down < 1 && (
+        <g opacity={1 - down} transform={`translate(${C.x} ${C.y - 90 - 60 * down}) scale(1 ${Math.max(0.02, cal).toFixed(3)}) translate(0 90)`}>
+          <CalendarPage x={0} y={0} s={0.95} day={day[0]} month={day[1]} mark={ribbon} />
+        </g>
+      )}
       {/* "Summit tonight" goes to BCC and stays over it */}
       <Label x={wx} y={wy} text={a.say('summit_tonight')} size={36 - 4 * go} anchor="middle" o={ribbon} />
     </g>
@@ -242,20 +287,25 @@ export function TonightsForecast(a: SceneArgs) {
   const t = a.t
   const lens = lensAt(t, SHOTS, a.view)
   const B = fr(lens, place('bcc').x, place('bcc').y)
-  const names = phase(t, 1700, 500, 'out')
-  const ab = fr(lens, cityPoint(0.625, 0.5).x, cityPoint(0.625, 0.5).y)
-  const river = fr(lens, cityPoint(0.49, 0.3).x, cityPoint(0.49, 0.3).y)
   return (
     <g>
       <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 2 : 0}>
-        <CitySet time="night" view={a.view} uid="s1-b5" />
+        <CityNight />
         <Forecast a={a} t={t} />
       </Camera>
-      {/* The few names that make it Indore: BCC, AB Road, the Khan river. */}
+      {/* Only BCC and the five pools are named, by the loop's own place names (west of a close neighbour: to the left). */}
       <Label x={B.x - 74} y={B.y + 12} text="BCC" size={34} anchor="end" o={phase(t, LAND(0), 400, 'out')} />
-      <Label x={ab.x + 26} y={ab.y + 8} text="AB Road" size={30} o={0.8 * names} />
-      <Label x={river.x - 22} y={river.y} text="Khan river" size={30} anchor="end" o={0.8 * names} />
+      {a.summit.tonight.with.map((w, i) => {
+        if (w.place_id === 'bcc') return null
+        const p = place(w.place_id), f = fr(lens, p.x, p.y)
+        const west = a.summit.tonight.with.some((v) => v.place_id !== w.place_id && v.place_id !== 'bcc' && Math.abs(place(v.place_id).y - p.y) < 40 && place(v.place_id).x > p.x && place(v.place_id).x - p.x < 90)
+        return <Label key={w.place_id} x={f.x + (west ? -46 : 46)} y={f.y + 10} text={w.place} size={30} anchor={west ? 'end' : 'start'} o={0.85 * phase(t, LAND(i) + 300, 400, "out") * (1 - phase(t, 3600, 500, "inOut"))} />
+      })}
       <Calendar a={a} t={t} lens={lens} />
+      {/* the chief at the near right, looking over the forecast (step 2 starts with him there) */}
+      <g opacity={phase(t, 1300, 500, 'out') * (1 - phase(t, 3700, 500, 'inOut'))}>
+        <Chief x={1440} y={822} s={1.05} pose={{ look: -0.5, glow: 0.65 + 0.1 * sway(5, a.life, 0.25) }} />
+      </g>
       <BccNights a={a} t={t} lens={lens} />
       <Dive a={a} t={t} lens={lens} />
       <Label x={720} y={78} text={a.say('legend')} size={40} anchor="middle" long o={phase(t, 3500, 450, 'out')}
