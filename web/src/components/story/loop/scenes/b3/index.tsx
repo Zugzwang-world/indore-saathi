@@ -44,7 +44,7 @@ export const SHOTS = [
   { at: PULL.at, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
   // the camera pushes through the shelf (the lead's list 5): in close on the counter's dark front, the street is behind it
   { at: THROUGH.at, x: THROUGH.x, y: THROUGH.y, zoom: THROUGH.zoom, ease: 'inOut' as const },
-  { at: PULL.at + PULL.dur, x: 800, y: 478, zoom: 1.3, ease: 'inOut' as const },
+  { at: PULL.at + PULL.dur, x: 800, y: 478, zoom: 1.3, ease: 'out' as const },
   { at: 8800, x: 800, y: 478, zoom: 1.3 },
   { at: 9500, x: 800, y: 430, zoom: 1.25, ease: 'inOut' as const },
   // the wall fills about half the frame while the nights tick (list 8: no near-empty frame), then the view goes into it
