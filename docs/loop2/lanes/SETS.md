@@ -38,13 +38,13 @@ Owns `web/src/components/story/loop/sets/` only. Brief: `docs/briefs/B14-loop-ro
 
 ## The frame budget (`dev/perf.mjs`, production build, 1920x1080, 360 frames, the camera moving and each set's props running)
 
-With the GPU flags (Chrome on the stage Mac): every set holds 60 fps, none dropped. `$OUT2/sets/perf-gpu.json`.
-On the headless software raster: BCC holds 60 (gaps median 16.7 ms) with the time still and while `hour` blends. The drop list 1 saw (gaps median 50 ms) was the old blend, two whole drawings with the later at a group opacity, not the near ground: `?perf&still` (time held) ran at 60 before the fix, and the one-drawing OKLab blend runs at 60 too (13 of 180 frames over 33 ms under load 9 to 11, was 128). `$OUT2/sets/perf.json`.
+00:45, after list 2. With the GPU flags (Chrome on the stage Mac): every set holds 60 fps, none dropped of 360; work median BCC 0.6 ms blending (p95 2.9), 0.5 still; the city 0.4; the machine 0.4. `$OUT2/sets/perf-gpu.json`.
+On the headless software raster (load average about 7): BCC none dropped of 360, blending or still (work median 0.7 ms, p95 3.8); the machine none; the city 3 (work median 3.2 ms). `$OUT2/sets/perf.json`. The drop list 1 saw (gaps median 50 ms) was the old blend, two whole drawings with the later at a group opacity, not the near ground: with the time held (`&still`) BCC ran at 60 before the fix.
 
 ## Open
 
 - BCC at gold reads 0.37 mean brightness against panel 14's 0.30: the bright band is ART's own gold stops, and the set's ground is lit where the panel's is dark. ENGINE's edge and the crews bring it down a little; more means ART's gold stops or a darker ground at gold.
-- While `hour` blends, each of BCC's layers is redrawn as the blend steps (64 a key): work median about 10 ms on the software raster, 1.3 on the GPU (p95 5.5).
+- While `hour` blends, each of BCC's layers is redrawn as the blend steps (64 a key): a few ms on the steps (p95 2.9 ms on the GPU, 3.8 on the software raster), none dropped.
 
 ## Calls
 
