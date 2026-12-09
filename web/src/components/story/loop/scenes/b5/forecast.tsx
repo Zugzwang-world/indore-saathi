@@ -14,7 +14,7 @@ import { Camera, Glow, lensAt, phase, pose, sway, type Lens, type Shot } from '.
 import { CITY_ANCHORS, cityPoint } from '../../sets'
 import { onFrame } from '../b1/staging'
 
-export const LEN = 8000
+export const LEN = 7300
 export const FIGURE_AT = 6000
 /** Keys on frames where something happens: BCC's lantern landed, "Summit tonight" at BCC, BCC's evenings lighting. */
 export const KEYS = [1500, 3100, 5600]
@@ -34,7 +34,8 @@ export const SHOTS: Shot[] = [
   { at: 3600, ...MAP },
   { at: 4600, x: BCC_AT.x + 30, y: BCC_AT.y + 45, zoom: 2.5, ease: 'inOut' },
 ]
-/** The step's end lens is the push on BCC; step 2 starts on the map (MAP). */
+/** The step's end lens is the push on BCC; step 2 opens on it (list 7), then pulls back to the map (MAP). */
+export const END_SHOT = { x: BCC_AT.x + 30, y: BCC_AT.y + 45, zoom: 2.5 }
 
 export const place = (id: string) => CITY_ANCHORS[id] ?? CITY_ANCHORS.bcc
 const fr = (lens: Lens, x: number, y: number) => onFrame(lens, 0.5, x, y)
@@ -178,6 +179,9 @@ export function BccOnMap({ x, y, z, lit = 1 }: { x: number; y: number; z: number
       <path d="M-40 -6 L-40 -22 Q3 -36 46 -22 L46 -6 Z" fill={mixLab(STAGE.city.road, MOON, 0.12)} />
       <path d="M-40 -22 Q3 -36 46 -22" stroke={LAMP.warm} strokeWidth={1.4} fill="none" opacity={0.4 + 0.5 * lit} />
       <path d="M-36 -9 L-36 -18 Q3 -29 42 -18 L42 -9 Z" fill="#FFE2B0" opacity={0.35 + 0.55 * lit} />
+      {/* list 7: Gate 2's arch from beat 1 in front of the hall, so the map is the same place */}
+      <path d="M-22 10 V-14 M28 10 V-14" stroke={mixLab(STAGE.city.road, LAMP.warm, 0.35)} strokeWidth={6} strokeLinecap="round" />
+      <path d="M-22 -14 Q-12 -30 -6 -24 Q3 -36 12 -24 Q18 -30 28 -14" stroke={LAMP.warm} strokeWidth={2.4} fill="none" opacity={0.5 + 0.5 * lit} />
     </g>
   )
 }
@@ -218,7 +222,7 @@ export function Forecast({ a, t, fade = 0, zoom }: { a: SceneArgs; t: number; fa
 }
 
 /** BCC's own ten evenings, on the frame under BCC: each window 30 units wide or more; one lit at a time in the hold. */
-function BccNights({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
+export function BccNights({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   const bcc = a.summit.tonight.with.find((w) => w.place_id === 'bcc')
   if (!bcc) return null
   const B = fr(lens, place('bcc').x, place('bcc').y)
@@ -232,7 +236,8 @@ function BccNights({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
 }
 
 /** The chief on the map (frame units): he raises his lantern hand and the forecast's light goes out from it to the places. */
-const CHIEF_ON = { x: 1440, y: 822, s: 1.05 }
+// list 7: further into the corner, clear of Bengali Square (step 2 finds him here)
+const CHIEF_ON = { x: 1515, y: 860, s: 0.98 }
 const chiefPose = (t: number, life: number) => pose(t, [
   [0, { armF: 14, look: -0.3, glow: 0.65 }],
   [550, { armF: 165, look: -0.6, glow: 0.95 }, 'out'],

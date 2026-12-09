@@ -10,15 +10,15 @@ import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
 import { C } from '../../engine/kit'
 import { Label, REPORT_LIGHT } from '../../art'
-import { AGENT_NAME, Agent, Chief, ReportCard, agentAct, agentHold, chiefThrow } from '../../cast'
+import { AGENT_COLOR, AGENT_NAME, Agent, Chief, ReportCard, agentAct, agentHold, chiefThrow } from '../../cast'
 import { Camera, Glow, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
 import { LEN as STEP1, evening } from './reports'
 import { CARD, FRAME, onFrame } from './staging'
 
 export const LEN = 7000
-export const FIGURE_AT = 4900
-export const KEYS = [1600, 3700]
+export const FIGURE_AT = 5700
+export const KEYS = [1600, 4300]
 
 /** The rise: from step 1's hold up into the night above BCC; the chief large, BCC a lit strip at the foot. */
 export const SHOTS: Shot[] = [
@@ -43,10 +43,10 @@ export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: bool
   // the four that light: one ground line, closer to the chief, larger than the waiting ones but under him
   // S1 list 4: twice round 2's size, down in the lower third of the frame
   // S1 list 5: staggered in depth (the outer two nearer and larger, the inner two a step back)
-  { id: 'women_safety', x: 340, y: 70, s: 2.2, front: true },
-  { id: 'sanitation', x: 590, y: 10, s: 1.9, front: true },
-  { id: 'traffic', x: 1010, y: 20, s: 1.95, front: true },
-  { id: 'streetlights', x: 1240, y: 60, s: 2.15, front: true },
+  { id: 'women_safety', x: 300, y: 70, s: 2.2, front: true },
+  { id: 'sanitation', x: 625, y: 10, s: 1.9, front: true },
+  { id: 'traffic', x: 1000, y: 20, s: 1.95, front: true },
+  { id: 'streetlights', x: 1275, y: 60, s: 2.15, front: true },
 ]
 const at = (id: AgentId) => AGENTS.find((a) => a.id === id)!
 /** The four names on one baseline (list 6), under the nearest's feet. */
@@ -67,9 +67,10 @@ const HOLD_S = 0.8
 
 /** Each card's moments (step 2's ms): leave, reach the fan, go to the reading place, read, hand on, land. */
 const PLAN: Record<SummitReportId, { lift: number; fan: number; toRead: number; read: number; hand: number; land: number; to: AgentId[] }> = {
+  // S1 list 7 (truth): each card is read, thrown and lands, and its agent lights, before the next card comes up
   garbage: { lift: 120, fan: 1150, toRead: 1760, read: 1900, hand: 2200, land: 2520, to: ['sanitation'] },
-  traffic: { lift: 200, fan: 1250, toRead: 2520, read: 2640, hand: 2840, land: 3160, to: ['traffic'] },
-  dark: { lift: 280, fan: 1350, toRead: 3160, read: 3320, hand: 3900, land: 4600, to: ['women_safety', 'streetlights'] },
+  traffic: { lift: 200, fan: 1250, toRead: 2950, read: 3070, hand: 3270, land: 3590, to: ['traffic'] },
+  dark: { lift: 280, fan: 1350, toRead: 4000, read: 4160, hand: 4550, land: 5250, to: ['women_safety', 'streetlights'] },
 }
 /** List 5: the dark road's card is thrown whole towards the two, and splits mid-air (at SPLIT of its flight), each half
  * going on to its own agent. */
@@ -189,11 +190,12 @@ export function OneChief(a: SceneArgs) {
     [2100, { armF: 30 }],
     [2200, { armF: 70, look: -0.4 }, 'snap'],
     [2520, { armF: 24, look: 0.6 }, 'inOut'],
-    [2840, { armF: 70, look: 0.3 }, 'snap'],
-    [3160, { armF: 30, look: 0.7 }, 'inOut'],
-    [3700, { armF: 50, armB: 40, look: 0.5 }, 'inOut'],
-    [3980, { armF: 90, armB: 90, look: 0 }, 'snap'],
-    [4900, { armF: 12, armB: 12, glow: 0.7 }, 'inOut'],
+    [2950, { armF: 40, look: 0.6 }, 'inOut'],
+    [3270, { armF: 70, look: 0.3 }, 'snap'],
+    [3590, { armF: 30, look: 0.7 }, 'inOut'],
+    [4300, { armF: 50, armB: 40, look: 0.5 }, 'inOut'],
+    [4550, { armF: 90, armB: 90, look: 0 }, 'snap'],
+    [5600, { armF: 12, armB: 12, glow: 0.7 }, 'inOut'],
   ], { armF: 80, look: 60 })
   // S1 list 5: he throws each card on an arc (CAST-T's chiefThrow), one agent per beat; the dark road's goes whole
   // towards the two and splits mid-air
@@ -228,11 +230,13 @@ export function OneChief(a: SceneArgs) {
           const card = ORDER.find((r) => PLAN[r].to.includes(g.id))!
           const l = phase(u, PLAN[card].land - 100, 320, 'out')
           // list 6: they step up one after another (not ghosts fading in), each landing with a small squash
-          const at = 1050 + i * 130
-          const up = phase(u, at, 280, 'out')
+          const at = 1050 + [0, 160, 80, 240][i]
+          const up = phase(u, at, 280, 'out') + 0.1 * Math.sin(Math.PI * phase(u, at + 200, 280, 'out'))
           const sq = 0.09 * Math.sin(Math.PI * phase(u, at + 280, 240, 'out'))
+          const rim = phase(u, at, 200, 'out') * (1 - 0.6 * phase(u, at + 400, 600, 'inOut'))
           return (
             <g key={g.id}>
+              {rim > 0 && <Glow x={g.x} y={g.y - 80 * g.s} r={130 * g.s} color={AGENT_COLOR[g.id]} k={0.55 * rim} />}
               <g opacity={phase(u, at, 140, 'out')} transform={`translate(${g.x} ${g.y + 90 * (1 - up)}) scale(${1 + sq} ${1 - sq}) translate(${-g.x} ${-g.y})`}>
                 <Taker g={g} card={card} u={u} life={a.life} />
               </g>
@@ -259,7 +263,12 @@ export function OneChief(a: SceneArgs) {
           const hotK = phase(u, P.read, Math.max(200, (P.hand - P.read) * 0.5), 'out')
           return copies.map((twin) => {
             const c = cardAt(id, u, twin)
-            const card = <ReportCard id={id} x={0} y={0} s={1} r={0} o={dim} compact={c.compact} hot={u >= P.read ? hot : undefined} hotK={hotK} />
+            // list 7: in the fan a chip is cream, like 1.1's cards; it takes its colour only when the chief throws it
+            const cream = c.compact && u < P.hand
+            const card = cream
+              ? <g opacity={dim}><rect x={-60} y={-35} width={120} height={70} rx={10} fill="#F4E6CC" stroke="#9C8668" strokeWidth={3} />
+                  <path d="M-38 -10 H38 M-38 8 H22" stroke="#9C8668" strokeWidth={5} strokeLinecap="round" opacity={0.7} /></g>
+              : <ReportCard id={id} x={0} y={0} s={1} r={0} o={dim} compact={c.compact} hot={u >= P.read ? hot : undefined} hotK={hotK} />
             // the one real decision: the dark road's card torn in two along a ragged line, each half to its agent
             if (copies.length > 1) {
               return (
