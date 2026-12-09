@@ -198,8 +198,9 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
     // dim except BCC's event nights, picked out in gold.
     const gold = n.size > 0
     const near = isNear(n.i)
-    const lit0 = near ? mix(1, 0.86, wrapM) : 0.3 + 0.32 * hash(n.i, 9)
-    const lit = mix(lit0, gold ? 1 : REST.lit, rest) + 0.3 * pass
+    // ART round 4: tonight is the only window fully lit; the others sit at 0.4 to 0.7, the event nights a little brighter.
+    const lit0 = near ? (gold ? 0.85 : 0.62 + 0.08 * hash(n.i, 9)) : 0.3 + 0.25 * hash(n.i, 9)
+    const lit = mix(lit0, gold ? 0.85 : REST.lit, rest) + 0.25 * pass
     const flare = Math.max(ripple(n.i, t), n.size > 0 ? pass * (n.size === 3 ? 1.3 : 0.8) : 0.35 * pass)
     const tw = life > 0 && t >= M.figure ? 0.05 * sway(n.i, life, 0.6) : 0
     const scene = near ? clamp01((at.s - 2.4) / 1.2) : 0

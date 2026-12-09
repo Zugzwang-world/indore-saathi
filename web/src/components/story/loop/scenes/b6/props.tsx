@@ -216,7 +216,7 @@ export const REST = { lit: 0.5, o: 0.72 }
 // ------------------------------------------------------------------ the night window
 
 /** The night outside: blue hour over BCC (ART's firstLight), its afterglow low, the forecourt lit by its lamps. */
-const EVE = { top: '#3A3F78', low: '#B07898', glow: '#F0B07A', hall: '#22193A', ground: '#7A5560', speck: '#140F22', win: '#FFD58A', rain: '#2B3150', drop: '#B9C8EA', flood: '#F4F7FF' }
+const EVE = { top: '#2A3A6E', low: '#8A7088', glow: '#C98C86', hall: '#141A34', ground: '#5E4C54', speck: '#140F22', win: '#FFD58A', rain: '#2B3150', drop: '#B9C8EA', flood: '#F4F7FF' }
 const FEST = ['#FFC861', '#FF7A8A', '#7FE0C0', '#FFE6A0']
 
 /**
@@ -249,8 +249,8 @@ function NightScene({ x, y, w, h, i, kind, k }: { x: number; y: number; w: numbe
   return (
     <g>
       <rect x={x} y={y} width={w} height={gy - y} fill={rain ? EVE.rain : EVE.top} />
-      <rect x={x} y={y + (gy - y) * 0.4} width={w} height={(gy - y) * 0.6} fill={EVE.low} opacity={rain ? 0.3 : 0.7} />
-      <rect x={x} y={y + (gy - y) * 0.78} width={w} height={(gy - y) * 0.22} fill={EVE.glow} opacity={rain ? 0.2 : 0.55} />
+      <rect x={x} y={y + (gy - y) * 0.4} width={w} height={(gy - y) * 0.6} fill={EVE.low} opacity={rain ? 0.35 : 0.85} />
+      <rect x={x} y={y + (gy - y) * 0.78} width={w} height={(gy - y) * 0.22} fill={EVE.glow} opacity={rain ? 0.25 : 0.7} />
       {kind === 'bcc' && <path d={BURST} transform={`translate(${(x + w * (0.3 + 0.4 * r(7))).toFixed(1)} ${(y + h * 0.18).toFixed(1)}) scale(${(w / 55).toFixed(3)})`} fill="#FFF3E6" opacity={0.95} />}
       {kind === 'match' && (
         <g>
@@ -287,7 +287,7 @@ function NightScene({ x, y, w, h, i, kind, k }: { x: number; y: number; w: numbe
         <path d={Array.from({ length: 11 }, (_, j) => { const rx = x + w * ((j + 0.3 * r(60 + j)) / 11), ry = y + h * (0.05 + 0.6 * r(80 + j)); return `M${rx.toFixed(1)} ${ry.toFixed(1)}l${(-w * 0.04).toFixed(1)} ${(h * 0.12).toFixed(1)}` }).join('')}
           stroke={EVE.drop} strokeWidth={Math.max(0.5, w * 0.008)} opacity={0.7} />
       )}
-      {k < 1 && <rect x={x} y={y} width={w} height={h} fill={EVE.speck} opacity={0.55 * (1 - k)} />}
+      {k < 1 && <rect x={x} y={y} width={w} height={h} fill={EVE.speck} opacity={0.3 * (1 - k)} />}
     </g>
   )
 }
