@@ -163,8 +163,8 @@ export function arc(t: number, start: number, dur: number, from: [number, number
 
 /**
  * Beat 6 (B13 ENGINE, the lead's call at 18:47): beat 6 draws its own loop, with its ring's centre at (x, y) and radius
- * `ring` (safe-area units; S4's LOOP in scenes/b6-ninety.tsx). The stage hides its dial in beat 6: on the move from beat 5
+ * `ring` (safe-area units; scenes/b6-ninety.tsx reads it from here, so this is the one place it is set). The stage hides its dial in beat 6: on the move from beat 5
  * the docked dial glides to this place during the cross-fade (its box d units across, so its ring lands on the beat's),
  * then hands over. Keep the two in step.
  */
-export const DIAL6 = { x: 520, y: 330, ring: 145, d: (145 / 0.7) * 2 }
+export const DIAL6 = { x: 600, y: 420, ring: 105, d: (105 / 0.7) * 2 }
