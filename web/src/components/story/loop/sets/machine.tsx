@@ -35,7 +35,8 @@ const PAL = {
   brass: BRASS.base,
   brassRim: ARCH.rim,
   niche: M.sky[0][1],
-  floor: mixLab(M.sky[1][1], M.ground, 0.3),
+  floor: mixLab(M.sky[1][1], M.ground, 0.9),
+  floor2: mixLab(M.sky[1][1], M.ground, 0.55),
   counter: inLight(WOOD.shade, 'machine', 0.5),
   counterTop: inLight(WOOD.base, 'machine', 0.55),
   warm: LAMP.amber,
@@ -75,13 +76,16 @@ function arch(cx: number, w: number, spring: number, rise: number, lobes = 7, fo
 /** The anchors of every bay, in each bay's own frame (the frame MachineSet draws in when `part` is that bay). */
 const BUCKET_IDS = ['recent', 'time', 'calendar', 'weather', 'now'] as const
 const NICHE_X = [300, 550, 800, 1050, 1300]
-const NICHE_W = 200
+const NICHE_W = 236
 const NICHE_SPRING = FLOOR - 300
 const NICHE_RISE = 120
-/** One niche's inside, for CAST-T's vessels: 200 wide, from the sill (y 750) up to the arch's top (y 340); vessels stand on the sill. */
-export const NICHE_BOX = { w: NICHE_W, sill: FLOOR - 10, top: NICHE_SPRING - NICHE_RISE, spring: NICHE_SPRING }
+/**
+ * One niche's inside, for CAST-T's vessels at s 1 (the widest, the basket, is 224): 236 wide, from the sill (y 750) up to
+ * the arch's top (y 340), the head springing at y 460; `xs` the five niches' middles, left to right. Vessels stand on the sill.
+ */
+export const NICHE_BOX = { w: NICHE_W, sill: FLOOR - 10, top: NICHE_SPRING - NICHE_RISE, spring: NICHE_SPRING, xs: NICHE_X }
 /** The scalloped window for what comes from the city (buckets bay): centre, width, top, sill. */
-const WIN = { x: 1470, w: 170, spring: 260, rise: 92, sill: 400 }
+const WIN = { x: 1504, w: 164, spring: 280, rise: 90, sill: 384 }
 /** The great arch where the sheet hangs (history bay). */
 const GREAT = { x: 800, w: 1100, spring: 340, rise: 220, foot: FLOOR - 40 }
 /**
@@ -111,7 +115,7 @@ export const MACHINE_BAYS = {
     intake: { x: 800, y: 150, s: 1 },
     table: { x: 800, y: 430, s: 1 },
     /** The city's side (calendar, weather, the city now) comes in from the right, through the window above. */
-    city: { x: 1500, y: 360, s: 1 },
+    city: { x: WIN.x, y: WIN.sill - 30, s: 1 },
     /** The scalloped window it comes through: its middle. */
     cityArch: { x: WIN.x, y: WIN.spring + 30, s: 1 },
     chief: { x: 800, y: 170, s: 1 },
@@ -222,9 +226,12 @@ function Defs() {
         <stop offset="0" stopColor={PAL.violet} stopOpacity="0.14" /><stop offset="1" stopColor={PAL.violet} stopOpacity="0" />
       </radialGradient>
       <linearGradient id="mach-floor" x1="0" y1={FLOOR} x2="0" y2={PAINT.y1} gradientUnits="userSpaceOnUse">
-        <stop offset="0" stopColor={PAL.floor} /><stop offset="0.35" stopColor={PAL.void} /><stop offset="1" stopColor={PAL.void} />
+        <stop offset="0" stopColor={PAL.floor} /><stop offset="0.12" stopColor={PAL.floor2} /><stop offset="0.4" stopColor={PAL.void} /><stop offset="1" stopColor={PAL.void} />
       </linearGradient>
-      <linearGradient id="mach-chan" x1="0" y1="0" x2={3 * BAY} y2="0" gradientUnits="userSpaceOnUse">
+      <linearGradient id="mach-cone" x1="0" y1={LANTERN_Y} x2="0" y2={FLOOR} gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor={PAL.warm2} stopOpacity="0.1" /><stop offset="0.6" stopColor={PAL.warm} stopOpacity="0.035" /><stop offset="1" stopColor={PAL.warm} stopOpacity="0.06" />
+      </linearGradient>
+      <linearGradient id="mach-chan"x1="0" y1="0" x2={3 * BAY} y2="0" gradientUnits="userSpaceOnUse">
         <stop offset="0" stopColor={PAL.warm} stopOpacity="0.1" /><stop offset="0.5" stopColor={PAL.warm} stopOpacity="0.16" /><stop offset="1" stopColor={PAL.violet} stopOpacity="0.16" />
       </linearGradient>
     </defs>
@@ -268,10 +275,10 @@ function Walls() {
       {/* Bay 0: the niches, dark inside but for what their vessels give off; their scalloped rims. */}
       <path d={niches.join('')} fill={PAL.niche} />
       {niches.map((d, i) => <path key={i} d={d} fill="url(#mach-niche)" />)}
-      <path d={NICHE_X.map((x) => arch(x, NICHE_W + 26, NICHE_SPRING - 6, NICHE_RISE + 14, 7, FLOOR - 14)).join('')} fill="none" stroke={PAL.stone} strokeWidth={9} />
+      <path d={NICHE_X.map((x) => arch(x, NICHE_W + 8, NICHE_SPRING - 3, NICHE_RISE + 6, 7, FLOOR - 14)).join('')} fill="none" stroke={PAL.stone} strokeWidth={5} />
       {/* The wooden counter the vessels stand on, along the niches. */}
-      <rect x={140} y={FLOOR - 14} width={1320} height={14} fill={PAL.counter} />
-      <path d={`M140 ${FLOOR - 13}h1320`} stroke={PAL.counterTop} strokeWidth={2} />
+      <rect x={150} y={FLOOR - 14} width={1300} height={14} fill={PAL.counter} />
+      <path d={`M150 ${FLOOR - 13}h1300`} stroke={PAL.counterTop} strokeWidth={2} />
       {/* The city's window: tonight's sky and the lit city, in a brass scalloped frame, with its sill. */}
       <path d={win} fill="url(#mach-win)" />
       <path d={stars} fill={PAL.star} opacity={0.7} />
@@ -279,7 +286,7 @@ function Walls() {
       <path d={lit} fill={PAL.farLit} opacity={0.8} />
       <path d={win} fill="none" stroke={PAL.brass} strokeWidth={7} opacity={0.45} />
       <path d={win} fill="none" stroke={PAL.brassRim} strokeWidth={1.2} opacity={0.3} transform="translate(-1.5 -1.5)" />
-      <rect x={WIN.x - WIN.w / 2 - 16} y={WIN.sill} width={WIN.w + 32} height={14} rx={3} fill={PAL.stone} />
+      <rect x={WIN.x - WIN.w / 2 - 10} y={WIN.sill} width={WIN.w + 20} height={14} rx={3} fill={PAL.stone} />
       {/* Bay 1: the great arch, its inside lit by the sheet that hangs in it, on its plinth. */}
       <path d={great} fill={PAL.niche} />
       <path d={great} fill="url(#mach-great)" />
@@ -337,6 +344,9 @@ function Focus({ k }: { k: number }) {
   if (k < 0.01) return null
   return (
     <g opacity={k}>
+      {/* ART's panel 03: the lantern's light falls as a soft cone onto the counter. */}
+      <path d={`M${800 - 22} ${LANTERN_Y + 20}L${800 + 22} ${LANTERN_Y + 20}L${800 + 300} ${FLOOR}L${800 - 300} ${FLOOR}Z`} fill="url(#mach-cone)" />
+      <path d={`M${800 - 14} ${LANTERN_Y + 20}L${800 + 14} ${LANTERN_Y + 20}L${800 + 180} ${FLOOR}L${800 - 180} ${FLOOR}Z`} fill="url(#mach-cone)" />
       <ellipse cx={800} cy={360} rx={560} ry={420} fill="url(#mach-warm)" />
       <ellipse cx={800} cy={FLOOR + 30} rx={420} ry={60} fill="url(#mach-warm)" />
       <ellipse cx={BAY + 800} cy={480} rx={620} ry={440} fill="url(#mach-great)" />

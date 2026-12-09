@@ -67,7 +67,7 @@ function Page() {
           flushSync(() => {
             setT(tt)
             const k = Math.min(1, tt / 6000)
-            setP((o) => ({ ...o, hour: 1 + k, lamp: Math.min(1, Math.max(0, (k - 0.5) * 3)), calm: k, at: 2 * k }))
+            setP((o) => ({ ...o, hour: q.has('still') ? undefined : 1 + k, lamp: Math.min(1, Math.max(0, (k - 0.5) * 3)), calm: k, at: 2 * k }))
           })
           const ch = new MessageChannel()
           ch.port1.onmessage = () => { work.push(performance.now() - s0); done() }
@@ -93,7 +93,7 @@ function Page() {
         {q.has('anchors') && <Marks a={anchors} />}
         {q.has('anchors') && set === 'machine' && part === 'grove' && [-1, -0.5, 0, 0.5, 1].flatMap((u) => [0, 0.25, 0.5, 0.75, 1].map((d) => { const g = grovePoint(u, d); return <g key={`${u},${d}`}><path d={`M${g.x - 8 * g.s} ${g.y}h${16 * g.s}M${g.x} ${g.y}v${-120 * g.s}`} stroke="#7CF" strokeWidth={1.5} /></g> }))}
         {q.has('anchors') && set === 'machine' && part === 'history' && <rect x={SHEET_BOX.x} y={SHEET_BOX.y} width={SHEET_BOX.w} height={SHEET_BOX.h} fill="none" stroke="#7CF" strokeWidth={2} strokeDasharray="8 6" />}
-        {q.has('anchors') && set === 'machine' && part === 'buckets' && [300, 550, 800, 1050, 1300].map((x) => <rect key={x} x={x - NICHE_BOX.w / 2} y={NICHE_BOX.top} width={NICHE_BOX.w} height={NICHE_BOX.sill - NICHE_BOX.top} fill="none" stroke="#7CF" strokeWidth={1.5} strokeDasharray="6 6" />)}
+        {q.has('anchors') && set === 'machine' && part === 'buckets' && NICHE_BOX.xs.map((x) => <rect key={x} x={x - NICHE_BOX.w / 2} y={NICHE_BOX.top} width={NICHE_BOX.w} height={NICHE_BOX.sill - NICHE_BOX.top} fill="none" stroke="#7CF" strokeWidth={1.5} strokeDasharray="6 6" />)}
       </Camera>
     </svg>
   )
