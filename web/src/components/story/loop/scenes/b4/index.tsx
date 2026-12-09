@@ -88,6 +88,8 @@ function Pool({ k, still, life }: { k: number; still: number; life: number }) {
 function Grove({ t, uid }: { t: number; uid: string }) {
   const n = FIELD.length
   const out: ReactElement[] = []
+  // Staging by light (ART): once the grove stands, it dims to 0.6 so the pool at its smallest leads; back for step 3.
+  const stage = 1 - 0.4 * phase(t, 13050, 300, 'inOut') * (1 - phase(t, 15000, 400, 'inOut'))
   for (let i = n - 1; i >= 1; i--) {
     const g = phase(t, treeAt(i) - 120, 380, 'out')
     if (g <= 0) continue
@@ -98,8 +100,8 @@ function Grove({ t, uid }: { t: number; uid: string }) {
     const y = slot.y + (SAN_PATCH.y - slot.y) * q
     const s = Math.exp(Math.log(slot.s) + (Math.log(SAN_PATCH.s) - Math.log(slot.s)) * q) * g
     // Further back is dimmer (haze in the dark room); the grove as a whole stays under the pool, the step's lead.
-    const depth = Math.pow(slot.s / STEP_BACK.s, 0.8)
-    out.push(<use key={i} href={`#${uid}-mini`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s * NARROW).toFixed(4)} ${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={(0.7 * (0.18 + 0.82 * depth) * (0.6 + 0.4 * g) * (1 - 0.85 * q)).toFixed(3)} />)
+    const depth = Math.pow(slot.s / STEP_BACK.s, 1.5)
+    out.push(<use key={i} href={`#${uid}-mini`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s * NARROW).toFixed(4)} ${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={(0.75 * stage * (0.12 + 0.88 * depth) * (0.6 + 0.4 * g) * (1 - 0.85 * q)).toFixed(3)} />)
   }
   return <g>{out}</g>
 }
@@ -236,7 +238,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
               <BlossomLights grow={grow} light={(id) => light(id) * (1 - 0.5 * dim)} />
             </g>
           )}
-          {pool2(t) * (1 - lv) > 0 && <ellipse cx={POOL.x} cy={POOL.y} rx={POOL.rx * Math.sqrt(still)} ry={POOL.ry * Math.sqrt(still)} fill="none" stroke={MODEL.glow} strokeWidth={6} opacity={0.7 * pool2(t) * (1 - lv)} />}
+          {pool2(t) * (1 - lv) > 0 && <ellipse cx={POOL.x} cy={POOL.y} rx={POOL.rx * Math.sqrt(still)} ry={POOL.ry * Math.sqrt(still)} fill="none" stroke={MODEL.glow} strokeWidth={8} opacity={(0.7 + 0.3 * phase(t, 13050, 400, 'out')) * pool2(t) * (1 - lv)} />}
           {t >= S3.start && PATCHES.map((p) => {
             const lk = lantern3(t, p)
             if (lk <= 0) return null

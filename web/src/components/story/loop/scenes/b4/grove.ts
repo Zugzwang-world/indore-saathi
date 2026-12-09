@@ -76,10 +76,10 @@ export const sizeFor = (trees: number) => 0.1 + 0.3 * Math.sqrt(trees / MOST)
  * real?" set apart, in front, between them. Depth as in step 2: the back row stands nearer the wall and smaller.
  */
 export const BED = {
-  demand: { x0: 220, x1: 760 },
-  ttf: { x0: 840, x1: 1380 },
-  rows: [{ y: 838, d: 1 }, { y: 770, d: 0.78 }],
-  doubt: { x: 800, y: 876 },
+  demand: { x0: 175, x1: 705 },
+  ttf: { x0: 945, x1: 1475 },
+  rows: [{ y: 846, d: 1 }, { y: 766, d: 0.78 }],
+  doubt: { x: 826, y: 884 },
 }
 export const PATCHES: Patch[] = (() => {
   const out: Patch[] = []
@@ -109,4 +109,8 @@ export const SAN_PATCH = PATCHES.find((p) => p.id === figs.tree?.model) ?? PATCH
 
 /** Where a model's lantern hangs: in the middle of its tree's crown (the crown's middle is 146 left of the foot and 300
  *  above it in the one tree's own drawing), so a model reads as one thing, its trees and its light. */
-export const lanternAt = (p: Patch): { x: number; y: number } => ({ x: p.x - 146 * p.s * NARROW, y: p.y - 300 * p.s })
+// Each row's lanterns hang at one height (a row of lights, as the colour script draws them), in their crowns.
+export const lanternAt = (p: Patch): { x: number; y: number } => ({
+  x: p.x - 146 * p.s * NARROW,
+  y: p.y - 300 * 0.27 * (p.kind === 'doubt' ? 1 : p.y > 800 ? 1 : 0.78) - (p.y > 800 ? 0 : 12),
+})

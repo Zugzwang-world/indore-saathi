@@ -100,17 +100,12 @@ export const SHOTS1: Shot[] = (() => {
     { at: 0, x: -800, y: 470, zoom: 1.05 },
     { at: INFLOW_AT[0], x: -800, y: 470, zoom: 1.05 },
   ]
-  // Ride the front: its place along the inflow, sampled; the zoom opens a little on the way and closes on arrival.
-  const N = 8
-  for (let i = 1; i <= N; i++) {
-    const tt = INFLOW_AT[0] + (INFLOW_AT[1] * i) / N
-    const g = phase(tt, INFLOW_AT[0], INFLOW_AT[1], 'inOut')
-    const [fx] = at(INFLOW, INFLOW.length * g)
-    const u = i / N
-    // The camera leads the front a little (it looks where the rows are going), and lets the sheet go gently at first.
-    const x = -800 + (Math.min(fx + 220 * Math.sin(Math.PI * u), R.x + 90) + 800) * (1 - Math.pow(1 - u, 3))
-    out.push({ at: Math.round(tt), x, y: 470 + 110 * u, zoom: 1.05 - 0.2 * Math.sin(Math.PI * u), ease: 'linear' })
-  }
+  // Ride the front: one move on the front's own clock (the same ease), through the front's middle with the lens opened
+  // a little, so the rows stay in the frame's middle from the sheet to the trunk's foot.
+  const mid = INFLOW_AT[0] + INFLOW_AT[1] / 2
+  const [mx] = at(INFLOW, INFLOW.length * 0.5)
+  out.push({ at: Math.round(mid), x: mx + 80, y: 560, zoom: 0.9, ease: 'in' })
+  out.push({ at: INFLOW_AT[0] + INFLOW_AT[1], x: R.x + 40, y: 600, zoom: 1.04, ease: 'out' })
   out.push({ at: 2450, x: R.x + 90, y: 600, zoom: 1.1, ease: 'inOut' })
   out.push({ at: 3200, x: R.x + 20, y: 590, zoom: 1.1, ease: 'inOut' })
   // Up the main way with each question as it is asked, then back to the whole crown.
