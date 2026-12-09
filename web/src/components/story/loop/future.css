@@ -381,7 +381,7 @@
 }
 
 /* LOOP list 7. The arrival's panel feathers out on its left (no hard edge against the chapter's head). */
-.lp-arrival:not(.lp-root) { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10%); mask-image: linear-gradient(to right, transparent 0, #000 10%); }
+.lp-arrival:not(.lp-root) { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 5%); mask-image: linear-gradient(to right, transparent 0, #000 5%); }
 /* The closing page: no block slides; each year's words warm in place after its picture; headings large, lines under. */
 .lp-f-year { font-size: max(26px, calc(var(--u) * 30)); }
 .lp-f-headw { font-size: max(24px, calc(var(--u) * 27)); }
@@ -395,3 +395,16 @@
 .lp-future.is-build .lp-f-land { animation: lp-f-namein 700ms cubic-bezier(0.3, 0, 0.2, 1) both; transform-origin: 50% 60%; }
 @keyframes lp-f-namein { 0% { opacity: 0; transform: scale(0.82); } 35% { opacity: 1; } 70% { transform: scale(1.03); } 100% { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-dim { animation: none; opacity: 0.4; } }
+
+/* LOOP list 8: the arrival's ring and its world larger, filling the panel's height under a thin skyline band (the horizon
+   at 15% of the panel), centred; the hook at the panel's foot. */
+.lp-arrival:not(.lp-root) .lp-a-stage { position: absolute; --E: min(94cqw, 110cqh); width: var(--E); left: calc(50% - var(--E) / 2); top: calc(20cqh - var(--E) * 0.238); }
+.lp-arrival:not(.lp-root) .lp-a-hook { position: absolute; left: 50%; translate: -50% 0; bottom: max(10px, 2.5cqh); width: max-content; max-width: 92cqw; font-size: max(24px, min(4.4cqh, 3.8cqw)); }
+
+/* LOOP list 8: the body lines step back to half before the name; the headings keep full strength; no glow on moving words. */
+.lp-future.is-build .lp-f-warmdim { animation: lp-f-warm 620ms ease-out both, lp-f-dim50 600ms ease-in-out forwards; }
+@keyframes lp-f-dim50 { from { opacity: 1; } to { opacity: 0.5; } }
+@keyframes lp-f-warm { from { opacity: 0; color: #FFC27A; } to { opacity: 1; } }
+@keyframes lp-f-yearin { 0% { opacity: 0; color: #FFE2A8; } 100% { opacity: 1; } }
+.lp-f-head { gap: calc(var(--u) * 9); }
+@media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-warmdim { animation: none; opacity: 0.5; } }

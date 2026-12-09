@@ -72,15 +72,16 @@ function FutureRing({ build, born }: { build: boolean; born: number }) {
 function Her({ born }: { born: number | null }) {
   const life = useLife()
   const t = born === null ? 1e9 : life - born
-  const raise = smooth((t - 4700) / 600), look = smooth((t - 5900) / 700)
+  const raise = smooth((t - 4700) / 600), look = smooth((t - 6100) / 700), watch = smooth((t - AT.fly) / 300) * (1 - look)
   const pose = alive({ ...POSE.phoneInDark, phone: 0.6 + 0.4 * raise, glow: 0.7 + 0.5 * raise, armF: 6 + 110 * raise, elbowF: 8 + 14 * raise,
-    tilt: 8 - 22 * look, eyesY: 0.7 - 1.6 * look, eyes: 0.9 - 0.6 * look, brow: 0.9 - 0.5 * look, mouth: -0.3 + 0.5 * look }, life, 7)
+    tilt: 8 - 22 * look - 6 * watch, eyesY: 0.7 - 1.6 * look - 0.6 * watch, eyes: 0.9 - 0.6 * look + 0.4 * watch, turn: 0.5 * watch, brow: 0.9 - 0.5 * look, mouth: -0.3 + 0.5 * look }, life, 7)
   const ph = phoneSpot({ x: 0, y: 0, s: 1, pose })
   return (
     <svg viewBox="-90 -236 190 250" preserveAspectRatio="xMidYMax meet">
       <ellipse cx={0} cy={2} rx={46} ry={7} fill="#0B0818" opacity={0.5} />
       <Glow x={ph.x} y={ph.y} r={70 + 70 * raise} color={LAMP.amber} k={0.55 + 0.3 * raise} />
       <Citizen who="foodcourt" x={0} y={0} s={1} pose={pose} life={life} seed={7} />
+      <circle data-her-phone="" cx={ph.x} cy={ph.y} r={2} opacity={0} />
     </svg>
   )
 }
@@ -124,7 +125,9 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
         ['--mx' as string]: px((a[0] + b[0]) / 2), ['--my' as string]: px(Math.min(a[1], b[1]) - lift),
       })
       // the loop's last light leaves the ring's near side and lands in the middle of the name, which grows out of it
-      const spark = arc(ringAt(0, 262), [N.left + N.width / 2 - S.left, N.top + N.height * 0.55 - S.top], S.height * 0.1)
+      const P = s.querySelector('[data-her-phone]')?.getBoundingClientRect()
+      const from = P ? [P.left + P.width / 2 - S.left, P.top + P.height / 2 - S.top] : ringAt(0, 262)
+      const spark = arc(from, [N.left + N.width / 2 - S.left, N.top + N.height * 0.55 - S.top], S.height * 0.16)
       // the ring's flights: the loop's own ring to 2026's place over its ward, then 2026's ring widening round BCC (each
       // drawing's ring in its own viewBox, placed by xMidYMax meet)
       const arts = [...s.querySelectorAll('.lp-f-art')].map((e) => e.getBoundingClientRect())
@@ -167,7 +170,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
         <div className="lp-f-right">
           <h2 id="lp-f-title" className="lp-f-title lp-f-cut" style={at(AT.title)}>{w7('title')}</h2>
 
-          <ol className="lp-f-steps lp-f-dim" style={at(AT.dim)}>
+          <ol className="lp-f-steps">
             {steps.map((s, i) => {
               const ms = AT.step(i)
               return (
@@ -180,7 +183,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
                     <span className="lp-f-year lp-f-light" style={at(AT.land(i) - 80)}>{s.year}</span>
                     <span className={`lp-f-headw ${LAND_MOVE[i]}`} style={at(AT.land(i))}>{s.head}</span>
                   </h3>
-                  <p className={`lp-f-line ${LAND_MOVE[i]}`} style={at(AT.land(i) + 140)}>{s.line}</p>
+                  <p className="lp-f-line lp-f-warmdim" style={{ animationDelay: `${AT.land(i) + 140}ms, ${AT.dim}ms` }}>{s.line}</p>
                 </li>
               )
             })}

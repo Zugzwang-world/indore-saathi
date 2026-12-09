@@ -45,8 +45,9 @@ export interface RingProps {
    *  the phone lights and a report leaves it, the ring draws itself behind that report, each stop lights as the report
    *  reaches it, then the chief and his agents step in; after that the light goes round from the same clock. */
   build?: number
-  /** LOOP's own: draw the year row under the loop (default true; the closing page's steps carry the years). */
-  yearRow?: boolean
+  /** LOOP's own: the year row under the loop: true or 1 drawn, false or 0 not, a number between is its opacity (ENGINE's
+   *  fade passes through; default true; the closing page's steps carry the years). */
+  yearRow?: boolean | number
   /** LOOP's own: 0 to 1, the night going out (the closing page): the history wall's windows go dark. */
   dawn?: number
   /** The arrival's older beat: three crews walking the return arc (off since list 5: they walk out to BCC). */
@@ -68,7 +69,7 @@ const HOME_B = HOP_B + 4 * LEG_B + TRAVEL_B
 export const BUILD_END = HOME_B
 const COUNCIL_B = 1300
 /** The year plates: last and quiet, after Forecast's first hold (the crews are out) (list 7). */
-const PLATES_B = HOME_B + 5300 + 2700
+const PLATES_B = HOME_B + 6000 + 2200
 /** BCC's name and its warm hall: a beat after the hook. */
 const BCC_B = 3950
 const YEARS_B = 2850
@@ -122,6 +123,7 @@ export const SUN_X = 1600
 const MIN_PX = 20
 /** A brass part that is not lit yet: the same metal in the dusk. */
 const mixDim = (c: string) => mixLab(c, '#2A2440', 0.55)
+const LAMP_WIN = '#FFD98A'
 /** A label's floor in the ring's units: 52 is 34 of the stage's units when the ring stands large in a beat (RING_STAGE's
  *  box is 648 stage units across), ART's size for these names. */
 const MIN_U = 52
@@ -188,6 +190,7 @@ export function Ring(p: RingProps): ReactElement {
   const g = ringGeom(k)
   const big = band(k, 0.28, 0.85)
   const qz = clamp01(p.quiet ?? 0)
+  const yrow = p.yearRow === false ? 0 : p.yearRow === true || p.yearRow === undefined ? 1 : Math.min(1, Math.max(0, p.yearRow))
   const say1 = band(k, 0.72, 1)
   const small = 1 - band(k, 0.15, 0.6)
   const life = p.life
@@ -283,7 +286,7 @@ export function Ring(p: RingProps): ReactElement {
     const bob = i === 0 && at === 0 ? 0 : bump(light - stopDeg(i))
     const drop = i % 2 === 0 ? -46 * (1 - ge) * (1 - ge) : 0
     const hit = hitOf(i), lap = lapOf(i)
-    const answer = at === 0 && b !== undefined && hit < 900 ? (lap <= 1 ? 0.1 : 0.04) * Math.sin(Math.PI * clamp01(hit / 900)) : 0
+    const answer = at === 0 && b !== undefined && hit < 1000 ? (lap <= 1 ? 0.17 : 0.05) * Math.sin(Math.PI * clamp01(hit / 1000)) : 0
     return { i, pt: drop ? { ...pt, y: pt.y + drop } : pt, sc: sc * (1 + bob + answer) * (ge >= 1 ? 1 : i % 2 === 0 ? lerp(0.85, 1, popOut(ge)) : popOut(ge)), lit, here, gi, hit, lap }
   })
   const back = stations.filter((s) => s.pt.d < 0.5).sort((a, b) => a.pt.d - b.pt.d)
@@ -299,7 +302,7 @@ export function Ring(p: RingProps): ReactElement {
         onClick={click ? go : undefined} onKeyDown={click ? key : undefined} role={click ? 'button' : undefined} tabIndex={click ? 0 : undefined}
         aria-label={click ? stopName(s.i) : undefined}>
         <Glow x={0} y={-62} r={150} color={s.i === 3 || s.i === 4 ? RC.violet : RC.amber} k={(0.14 + 0.46 * s.lit) * (p.sun ? 0.45 : 1) * (1 - 0.7 * qz)} />
-        {at === 0 && b !== undefined && s.hit < 1100 && <Glow x={0} y={-70} r={190} color={RC.amber} k={(s.lap <= 1 ? 0.9 : 0.35) * Math.sin(Math.PI * clamp01(s.hit / 1100))} />}
+        {at === 0 && b !== undefined && s.hit < 1100 && <Glow x={0} y={-70} r={240} color={RC.amber} k={(s.lap <= 1 ? 1.15 : 0.35) * Math.sin(Math.PI * clamp01(s.hit / 1300))} />}
         {p.sun && <g className={p.sun.at !== undefined ? 'lr-sunrise' : undefined} style={p.sun.at !== undefined ? { animationDelay: `${p.sun.at}ms` } : undefined}>
           <ellipse cx={14} cy={58} rx={40} ry={66} transform="skewX(-14)" fill={NIGHT} opacity={0.34} />
           <Glow x={0} y={-130} r={110} color={RC.sunrise} k={0.5} />
@@ -344,7 +347,7 @@ export function Ring(p: RingProps): ReactElement {
   const goOut = () => {
     if (at !== 0 || b === undefined || building || big < 0.5) return null
     const h4 = hitOf(4), h0 = hitOf(0)
-    const swing = h4 < h0 && h4 < 2600 ? smooth(h4 / 380) * (1 - smooth((h4 - 2150) / 350)) : 0
+    const swing = h4 < h0 && h4 < 2100 ? smooth(h4 / 380) * (1 - smooth((h4 - 1700) / 350)) : 0
     const hook = smooth((b - BCC_B) / 500)
     const beam = Math.max(swing, 0.3 * hook)
     const f = stations[4]
@@ -362,7 +365,8 @@ export function Ring(p: RingProps): ReactElement {
     return (
       <g>
         {fs4 > 0.01 && <path d={`M${A.x} ${A.y} Q${C.x} ${C.y} ${D.x} ${D.y}`} fill="none" stroke={RC.track} strokeWidth={22} strokeLinecap="round" opacity={0.55 * fs4} />}
-        {fs4 > 0.01 && <path d={`M${A.x} ${A.y} Q${C.x} ${C.y} ${D.x} ${D.y}`} fill="none" stroke={RC.amber} strokeWidth={2.5} strokeDasharray="2 14" strokeLinecap="round" opacity={0.35 * fs4} />}
+        {fs4 > 0.01 && <path d={`M${A.x} ${A.y} Q${C.x} ${C.y} ${D.x} ${D.y}`} fill="none" stroke={RC.amber} strokeWidth={30} strokeLinecap="round" opacity={0.12 * fs4} />}
+        {fs4 > 0.01 && <path d={`M${A.x} ${A.y} Q${C.x} ${C.y} ${D.x} ${D.y}`} fill="none" stroke={RC.amber} strokeWidth={3.5} strokeDasharray="3 13" strokeLinecap="round" opacity={0.7 * fs4} />}
         {beam > 0.01 && <path d={`M${lamp.x} ${lamp.y} L${HALL.x - w} ${HALL.y + 30} L${HALL.x + w} ${HALL.y + 30} Z`} fill={RC.amber} opacity={0.22 * beam} />}
         <Glow x={HALL.x} y={HALL.y + 10} r={180} color={RC.amber} k={0.35 + 0.45 * beam} />
         {ws.map((a) => {
@@ -374,7 +378,8 @@ export function Ring(p: RingProps): ReactElement {
           const wave = a.walking ? 0 : swing * Math.max(0, Math.sin((h4 - 300 - j * 180) / 260))
           return (
             <g key={j} opacity={smooth((t4 - 250) / 200)}>
-              <AgentFigure id="sanitation" x={a.x} y={a.y - Math.abs(a.step) * 6 + (a.walking ? 0 : 1.2 * Math.sin(life / (2300 + 300 * j) + j))} s={a.s * lerp(0.66, 0.54, prog) * big}
+              <Glow x={a.x + 30 * a.s * lerp(0.82, 0.68, prog)} y={a.y - 70 * a.s * lerp(0.82, 0.68, prog)} r={46} color={RC.amber} k={0.7} />
+              <AgentFigure id="sanitation" x={a.x} y={a.y - Math.abs(a.step) * 6 + (a.walking ? 0 : 1.2 * Math.sin(life / (2300 + 300 * j) + j))} s={a.s * lerp(0.82, 0.68, prog) * big}
                 look={a.walking ? (a.flip ? -0.5 : 0.5) : 0.3 - 0.25 * j} lean={a.walking ? 3 : 1.5 * Math.sin(life / (2900 + 250 * j) + 2 * j)}
                 arm={a.walking ? 14 + 24 * a.step : 10 + Math.max(120 * point, 110 * wave)} lit={0.95} rimDx={0} rimDy={-3} eyes={blink(life, j + 4)} dark={0.05} />
             </g>
@@ -389,7 +394,7 @@ export function Ring(p: RingProps): ReactElement {
   // ---- the council: the chief, the one focal point, and his eight agents round him in depth (council.tsx)
   const cy0 = g.cy + 30
   const council = () => big <= 0.01 ? null : (
-    <g transform={`translate(0 ${(g.cy * (1 - big)).toFixed(1)}) scale(${big.toFixed(3)})`} opacity={at === 0 && b !== undefined ? 0.88 : undefined}>
+    <g transform={`translate(0 ${(g.cy * (1 - big)).toFixed(1)}) scale(${big.toFixed(3)})`} opacity={at === 0 && b !== undefined ? 0.62 : undefined}>
       <g transform={at === 0 && b !== undefined ? `translate(0 ${(cy0 * 0.22).toFixed(1)}) scale(0.78)` : undefined}>
       <Council cy={cy0} rx={204} ry={204 * (g.ry / g.rx) * 0.84} life={life} waveDeg={lightDeg(life, 0.5)}
         lightAt={(lag) => g.at(headAt(lag))} enter={b === undefined ? undefined : b - COUNCIL_B}
@@ -472,56 +477,56 @@ export function Ring(p: RingProps): ReactElement {
       {/* the stop names (ART's Label: at least 30 units, cream, amber for the current stop) */}
       {say1 > 0.01 && stations.map((s) => {
         const front = s.pt.d >= 0.5
-        const top = [at === 0 ? 166 : 146, 112, 0, 0, 150][s.i]
+        const top = [at === 0 ? 128 : 146, 112, 0, 0, 150][s.i]
         const side = Math.sign(s.pt.x)
         const leftOf = at === 0 && s.i === 4
-        const y = front ? s.pt.y + 30 + fs * 0.75 : leftOf ? s.pt.y - 40 * s.sc : s.pt.y - top * s.sc - 10
-        const x = front ? s.pt.x + side * 26 : leftOf ? s.pt.x - 74 * s.sc : s.pt.x
+        const y = front ? s.pt.y + 30 + fs * 0.75 : leftOf ? s.pt.y + 52 + fs * 0.75 : s.pt.y - top * s.sc - 10
+        const x = front ? s.pt.x + side * 26 : leftOf ? s.pt.x + 8 : s.pt.x
         const o = say1 * (b === undefined ? 1 : smooth((b - reachB(s.i) - 120) / 420))
-        return <Tag key={`n${s.i}`} x={x} y={y} text={stopName(s.i)} size={fs} anchor={front || leftOf ? (side < 0 ? 'end' : 'start') : 'middle'}
+        return <Tag key={`n${s.i}`} x={x} y={y} text={stopName(s.i)} size={fs} anchor={leftOf ? 'start' : front ? (side < 0 ? 'end' : 'start') : 'middle'}
           warm={s.here > 0.5 && qz < 0.5} o={o * (s.here > 0.5 ? 1 : 0.8) * (1 - 0.6 * qz)} />
       })}
       {/* the three year marks: 2026, 2027, 2036 */}
-      {say1 > 0.01 && p.yearRow !== false && (
-        <g opacity={say1 * (b === undefined ? 1 : 0.8 * smooth((b - PLATES_B) / 900)) * (1 - 0.7 * qz)}>
+      {say1 > 0.01 && yrow > 0.001 && (
+        <g opacity={say1 * yrow * (b === undefined ? 1 : 0.8 * smooth((b - PLATES_B) / 900)) * (1 - 0.7 * qz)}>
           {(() => {
-            const pw = yfs * 2.55 + 18, ph = yfs * 1.22
-            const railY = YEARS_Y + ph * 0.5
-            const px0 = (i: number) => (i === 0 ? YEARS_X[0] - 10 - pw : i === 1 ? YEARS_X[1] + 10 : YEARS_X[2] - pw / 2)
-            const x0 = px0(0) - 30, x1 = px0(2) + pw + 30
+            // a ground line in front of the ring; on it 2026 a small lit lamp, 2027 the hall, 2036 a skyline, each lighting in turn
+            const gy = 338, xs = [-150, 0, 140]
+            const on = (i: number) => (b === undefined ? (i === 0 ? 1 : 0.6) : (i === 0 ? 1 : 0.6) * smooth((b - PLATES_B - 450 * i) / 500))
+            const ink = mixLab(NIGHT, '#3A2C52', 0.5)
+            const win = (k: number) => mixLab('#3A3050', LAMP_WIN, k)
             return (
               <g>
-                {/* the rail: lit top, a grain line, its shadow on the ground */}
-                <rect x={x0 + 6} y={railY + 14} width={x1 - x0} height={7} rx={3.5} fill={NIGHT} opacity={0.45} />
-                <rect x={x0} y={railY} width={x1 - x0} height={16} rx={4} fill={WOOD.base} />
-                <rect x={x0} y={railY} width={x1 - x0} height={3} rx={1.5} fill={WOOD.lit} opacity={0.8} />
-                <path d={`M${x0 + 10} ${railY + 10} C${x0 + (x1 - x0) * 0.35} ${railY + 8} ${x0 + (x1 - x0) * 0.65} ${railY + 13} ${x1 - 10} ${railY + 10}`} stroke={WOOD.shade} strokeWidth={1.4} fill="none" opacity={0.5} />
-                {YEARS_X.map((_, i) => {
-                  const lit = i < litN
-                  const now = lit && i === litN - 1 && p.lightNow !== undefined
-                  const x = px0(i), y = railY - ph + 2
-                  const plate = (
-                    <g>
-                      <rect x={x} y={y} width={pw} height={ph} rx={4} fill={lit ? BRASS.base : mixDim(BRASS.base)} />
-                      <rect x={x} y={y} width={pw} height={ph * 0.14} rx={3} fill={lit ? BRASS.lit : mixDim(BRASS.lit)} opacity={0.85} />
-                      <rect x={x + pw * 0.84} y={y} width={pw * 0.16} height={ph} rx={3} fill={BRASS.shade} opacity={0.4} />
-                      <circle cx={x + 7} cy={y + ph / 2} r={2.2} fill={BRASS.shade} />
-                      <circle cx={x + pw - 7} cy={y + ph / 2} r={2.2} fill={BRASS.shade} />
-                      <text x={x + pw / 2} y={y + ph * 0.5 + yfs * 0.35} fontFamily={LABEL.font} fontWeight={800} fontSize={yfs} textAnchor="middle"
-                        fill={lit ? BRASS.shade : '#2A1E2E'} opacity={lit ? 1 : 0.8} style={{ fontVariantNumeric: 'tabular-nums' }}>{yearName(i)}</text>
+                <path d={`M${xs[0] - 90} ${gy} H${xs[2] + 100}`} stroke={RC.dim} strokeWidth={2} opacity={0.5} />
+                {/* 2026: one lamp, lit */}
+                <g transform={`translate(${xs[0]} ${gy}) scale(1.4) translate(${-xs[0]} ${-gy})`}>
+                  <Glow x={xs[0] + 6} y={gy - 50} r={40} color={RC.amber} k={0.8 * on(0)} />
+                  <rect x={xs[0] - 1.5} y={gy - 50} width={3} height={50} fill={ink} />
+                  <path d={`M${xs[0]} ${gy - 48} Q${xs[0]} ${gy - 54} ${xs[0] + 8} ${gy - 54}`} stroke={ink} strokeWidth={2.5} fill="none" />
+                  <path d={`M${xs[0] + 3} ${gy - 54} h10 l-2 7 h-6 z`} fill={win(on(0))} />
+                  <ellipse cx={xs[0] + 6} cy={gy} rx={26} ry={4} fill={RC.amber} opacity={0.35 * on(0)} />
+                </g>
+                {/* 2027: the hall */}
+                <g transform={`translate(${xs[1]} ${gy}) scale(1.4) translate(${-xs[1]} ${-gy})`}>
+                  <Glow x={xs[1]} y={gy - 16} r={50} color={RC.amber} k={0.7 * on(1)} />
+                  <path d={`M${xs[1] - 40} ${gy - 26} Q${xs[1]} ${gy - 42} ${xs[1] + 40} ${gy - 26} Z`} fill={ink} />
+                  <rect x={xs[1] - 36} y={gy - 27} width={72} height={27} fill={ink} />
+                  <rect x={xs[1] - 31} y={gy - 21} width={62} height={12} rx={1.5} fill={win(on(1))} />
+                </g>
+                {/* 2036: a skyline */}
+                <g transform={`translate(${xs[2]} ${gy}) scale(1.3) translate(${-xs[2]} ${-gy})`}>
+                  <Glow x={xs[2]} y={gy - 30} r={70} color={RC.amber} k={0.6 * on(2)} />
+                  {[[-46, 16, 40], [-28, 14, 58], [-12, 18, 46], [8, 14, 66], [24, 18, 44], [44, 14, 54]].map(([dx, w, h], k) => (
+                    <g key={k}>
+                      <rect x={xs[2] + dx} y={gy - h} width={w} height={h} fill={ink} />
+                      <rect x={xs[2] + dx + 4} y={gy - h + 8} width={w - 8} height={4} fill={win(on(2))} />
+                      <rect x={xs[2] + dx + 4} y={gy - h + 18} width={w - 8} height={4} fill={win(on(2))} />
                     </g>
-                  )
-                  return (
-                    <g key={i} opacity={lit ? 1 : 0.5}>
-                      {lit ? (
-                        <g className={now ? 'lr-lightnow' : undefined} style={now ? { animationDelay: `${p.lightNow}ms` } : undefined}>
-                          <Glow x={x + pw / 2} y={y + ph / 2} r={pw * 0.9} color={RC.amber} k={0.4} />
-                          {plate}
-                        </g>
-                      ) : plate}
-                    </g>
-                  )
-                })}
+                  ))}
+                </g>
+                {xs.map((x, i) => (
+                  <Tag key={i} x={x + (i === 0 ? 8 : i === 2 ? 10 : 0)} y={gy + 8 + yfs * 0.95} text={yearName(i)} size={yfs} anchor="middle" weight={800} warm={i === 0} o={0.45 + 0.55 * on(i)} />
+                ))}
               </g>
             )
           })()}
