@@ -7,6 +7,7 @@ import { sway } from '../../../kit'
 import { SHOT, type Pose } from '../../things/base'
 import { ActPage, SpotPage } from './acts'
 import { CastPage } from './cast'
+import { ActingPage, WalkPerf } from './acting'
 import { Citizen, Electrician, foodcourtMan, Patrol, POSE, roadWoman, SanitationCrew, TrafficPolice, Vendor, Volunteer, walk, autoPassenger, inPool, type CitizenWho, type Light } from '..'
 
 const q = new URLSearchParams(location.search)
@@ -174,6 +175,7 @@ const pages: Record<string, () => ReactElement> = {
   woman: Woman, man: Man, face: Face, sizes: Sizes, crews: Crews, crowd: Crowd, read: Read, auto: Auto,
   act: () => <ActPage act={q.get('act') ?? 'bin'} t={Math.max(0, t)} />, spot: SpotPage,
   cast: () => <CastPage spec={q.get('act') ?? 'all'} />,
+  acting: () => (q.get('act') === 'perf' ? <WalkPerf /> : <ActingPage act={q.get('act') ?? 'sheet.1'} t={Math.max(0, t)} />),
 }
 const P = pages[page] ?? Woman
 createRoot(document.getElementById('root')!).render(<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><P /></svg>)
