@@ -88,9 +88,10 @@ export function HomeSparks({ u, life, view, shots, fixed }: { u: number; life: n
             <Tick x={s0.x} y={s0.y} s={1.15} p={tick} color={col} />
             {flying && (
               <g>
-                <Glow x={pos.x} y={pos.y} r={90 * size} color={col} k={1} />
-                <circle cx={pos.x} cy={pos.y} r={15 * size + 3} fill="#FFF6E4" />
-                <circle cx={pos.x} cy={pos.y} r={9 * size + 2} fill={col} opacity={0.6} />
+                <Glow x={pos.x} y={pos.y} r={150 * size + 30} color={col} k={1} />
+                <Glow x={pos.x} y={pos.y} r={60 * size + 14} color="#FFF6E4" k={0.9} />
+                <circle cx={pos.x} cy={pos.y} r={24 * size + 5} fill="#FFF6E4" />
+                <circle cx={pos.x} cy={pos.y} r={14 * size + 3} fill={col} opacity={0.55} />
               </g>
             )}
             {/* the thumbnail answers at Report */}
