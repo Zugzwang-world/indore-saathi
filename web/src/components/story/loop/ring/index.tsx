@@ -14,7 +14,7 @@ import { fig, say, words } from '../figs'
 import { BRASS, LABEL, NIGHT, WOOD, mixLab } from '../art'
 import { Glow, Lights } from '../kit'
 import { ARRIVE, BOX, PERIOD, band, clamp01, lerp, lightDeg, near, ringGeom, sinceStop, smooth, stopDeg, STOPS_N, YEARS_X, YEARS_Y } from './geom'
-import { Citizen, POSE, SanitationCrew, alive, phoneSpot, walkersAt } from '../cast'
+import { Citizen, Electrician, Ladder, POSE, SanitationCrew, TrafficPolice, alive, phoneSpot, walkersAt, type Pose } from '../cast'
 import { HALL } from './skyline'
 import { RC } from './palette'
 import { AgentFigure, Council, blink } from './council'
@@ -93,6 +93,8 @@ export const HOOK_B = 3250
 /** the crews' walk on the arrival (ms on the light's clock after Forecast is reached): each sets out CREW_GAP after the
  *  last and takes CREW_WALK */
 const CREW_GAP = 600, CREW_WALK = 2400
+const CREW_START = [250, 900, 1480], CREW_WALKS = [2300, 2650, 2150], CREW_STEP = [180, 215, 160], CREW_S = [1, 0.9, 1.1]
+const crewIn = (j: number) => CREW_START[j] + CREW_WALKS[j]
 /** the years on the arrival: quietly, in place, right after the hook (every word on the arrival is settled by about 4 s:
  *  gate M reads it at 5.5 s and again 2.5 s later, and no word may come or go between) */
 const YEARS_AT = HOOK_B + 350
@@ -102,17 +104,18 @@ export function hallAt(b: number | undefined): { lit: number; panes: number } {
   if (b === undefined) return { lit: 1, panes: 12 }
   const t4 = (b - BUILD_END <= PERIOD ? b - BUILD_END : PERIOD + (b - BUILD_END - PERIOD) * 0.85) - ARRIVE[4]
   let panes = 0
-  for (let k = 0; k < 12; k++) panes += smooth((t4 - (250 + Math.floor(k / 4) * CREW_GAP + CREW_WALK - 250 + (k % 4) * 120)) / 160)
+  for (let k = 0; k < 12; k++) panes += smooth((t4 - (crewIn(Math.floor(k / 4)) - 250 + (k % 4) * 120)) / 160)
   return { lit: smooth((t4 - 250) / 500), panes }
 }
 /** The citizen at Report on the arrival: her pose at build time b (she holds her lit phone; a beat of anticipation, a
  *  small draw-back; she presses send at PHONE_B; then her small life). */
-function citizenPose(b: number, life: number, look = 0) {
+function citizenPose(b: number, life: number, look = 0, lower = 0) {
   const base = { ...POSE.phoneInDark, glow: 1 }
   // `up`: she looks up from her phone (to the hall, as the crews reach it)
   const follow = smooth((b - PHONE_B - 60) / 220) * (1 - smooth((b - HOP_B - 250) / 450))
   look = Math.max(look, 0.8 * follow)
-  if (b >= PHONE_B + 110) return alive({ ...base, glow: 0.75, tilt: 8 - 16 * look, eyesY: 0.7 - 1.4 * look, turn: -0.4 * look, brow: 0.9 - 0.4 * look }, life, 7)
+  if (b >= PHONE_B + 110) return alive({ ...base, glow: 0.75 - 0.4 * lower, phone: 1 - 0.7 * lower, armB: 12 - 6 * lower, elbowB: 74 - 50 * lower, tilt: 8 - 16 * look + 10 * lower,
+    eyesY: 0.7 - 1.4 * look + 0.5 * lower, eyes: 0.9 - 1.4 * lower, turn: -0.4 * look - 0.5 * lower, brow: 0.9 - 0.4 * look - 0.3 * lower, mouth: -0.3 + 0.6 * lower }, life, 7)
   const up = smooth(b / 380)
   const back = smooth((b - 300) / 220) * (1 - smooth((b - PHONE_B + 120) / 120))
   const press = Math.max(0, Math.sin(Math.PI * clamp01((b - PHONE_B + 110) / 220)))
@@ -307,7 +310,7 @@ export function Ring(p: RingProps): ReactElement {
   const sc0 = lerp(0.95, 1.08, pt0.d) * big
   const hop = b !== undefined && b < HOP_B ? ease((b - PHONE_B) / (HOP_B - PHONE_B)) : 1
   // the citizen at Report (the arrival only): she stands just left of the big phone, turned to it
-  const cit = at === 0 && b !== undefined ? { x: pt0.x + 100 * sc0, y: pt0.y + 60, s: 0.7 * sc0, pose: citizenPose(b, life, smooth((sl - ARRIVE[4] - 3000) / 500) * (1 - smooth((sl - ARRIVE[4] - 6500) / 700))) } : null
+  const cit = at === 0 && b !== undefined ? { x: pt0.x + 100 * sc0, y: pt0.y + 60, s: 0.7 * sc0, pose: citizenPose(b, life, smooth((sl - ARRIVE[4] - 3000) / 500) * (1 - smooth((sl - ARRIVE[4] - 6500) / 700)), smooth((sl - ARRIVE[4] - crewIn(0) + 200) / 600)) } : null
   const citPhone = cit ? phoneSpot({ x: cit.x, y: cit.y, s: cit.s, pose: cit.pose, flip: true }) : null
   const hopPt = (() => {
     const p2 = g.at(-84)
@@ -434,26 +437,26 @@ export function Ring(p: RingProps): ReactElement {
     const w = 84
     const t4 = sl - ARRIVE[4]
     // the road: from under Forecast's lamp, out to the left of the ring and round to the hall's door
-    const A = { x: f.pt.x + 40, y: f.pt.y + 6 }, C = { x: f.pt.x + 140, y: f.pt.y - 100 }, D = { x: HALL.x + 90, y: HALL.y + 112 }
+    const A = { x: f.pt.x + 40, y: f.pt.y + 6 }, C = { x: f.pt.x + 110, y: f.pt.y - 120 }, D = { x: -150, y: -54 }
     const road = (u: number) => ({ x: (1 - u) * (1 - u) * A.x + 2 * (1 - u) * u * C.x + u * u * D.x, y: (1 - u) * (1 - u) * A.y + 2 * (1 - u) * u * C.y + u * u * D.y })
     const fs4 = f.gi * smooth(t4 / 500)
     // the walk is CAST-P's walkersAt: small clusters, each on its own pace, a step bob, a stray either side of the road, an
     // overshoot and settle at the door; LOOP draws its own crews on it
     // each walks the road nearly to the door, then steps to its own place in a row in front of the hall, with clear gaps
-    const SPOTS = [{ x: -118, y: D.y + 6 }, { x: -192, y: D.y }, { x: -266, y: D.y - 6 }]
+    const SPOTS = [{ x: -146, y: -50 }, { x: -212, y: -62 }, { x: -274, y: -34 }]
     const along = (j: number, e: number) => e < 0.8 ? road(0.85 * (e / 0.8)) : (() => {
       const q = road(0.85), f = smooth((e - 0.8) / 0.2)
       return { x: q.x + (SPOTS[j].x - q.x) * f, y: q.y + (SPOTS[j].y - q.y) * f }
     })()
     const ws = SPOTS.map((_, j) => {
-      const t = t4 - 250 - j * CREW_GAP
+      const t = t4 - CREW_START[j]
       if (t < 0) return null
-      const e = clamp01(t / CREW_WALK)
+      const e = clamp01(t / CREW_WALKS[j])
       const ue = e - Math.sin(2 * Math.PI * e) / (2 * Math.PI)
       const pt = along(j, ue), ahead = along(j, Math.min(1, ue + 0.02))
       const walking = e < 1
-      const ph = (t / 190) * Math.PI
-      return { i: j, x: pt.x, y: pt.y - (walking ? Math.abs(Math.sin(ph)) * 7 : 0), walking, flip: ahead.x < pt.x, ph }
+      const ph = (t / CREW_STEP[j]) * Math.PI
+      return { i: j, x: pt.x, y: pt.y - (walking ? Math.abs(Math.sin(ph)) * [7, 5, 8][j] : 0), walking, flip: ahead.x < pt.x, ph }
     }).filter((a): a is NonNullable<typeof a> => a !== null).sort((a, z) => a.y - z.y)
     const dimSky = 0.24 * smooth((t4 - 250) / 1400)
     return (
@@ -468,15 +471,17 @@ export function Ring(p: RingProps): ReactElement {
           // they stay at the door in its light; the first there points at the hall (the arrival beat); each later lap the
           // beam finds them and a hand goes up
           const j = a.i
-          const point = j === 0 && !a.walking ? smooth((t4 - 250 - CREW_WALK - 150) / 380) : 0
+          const point = j === 0 && !a.walking ? smooth((t4 - crewIn(0) - 150) / 380) : 0
           const wave = a.walking ? 0 : swing * Math.max(0, Math.sin((h4 - 300 - j * 180) / 260))
           return (
-            <g key={j} opacity={smooth((t4 - 250 - j * CREW_GAP) / 200)}>
-              <SanitationCrew x={a.x} y={a.y} s={0.66 * big} flip={a.walking ? a.flip : false} broom={j % 2 === 0} bag={j % 2 === 1 ? 1 : 0}
-                pose={a.walking
-                  ? { turn: 0.25, legF: 20 * Math.sin(a.ph), legB: -20 * Math.sin(a.ph), armF: 14 - 16 * Math.sin(a.ph), armB: -8 + 14 * Math.sin(a.ph), lean: 2 }
-                  : { turn: j === 0 ? 0.2 : -0.4 + 0.25 * Math.sin(life / (3100 + 400 * j) + j), armF: Math.max(72 * point, 110 * wave), tilt: 10 * point, lean: 1.5 * Math.sin(life / (2900 + 250 * j) + 2 * j) }}
-                life={life} seed={j + 3} />
+            <g key={j} opacity={smooth((t4 - CREW_START[j]) / 200)}>
+              {(() => {
+                const P = { x: a.x, y: a.y, s: 0.66 * big * CREW_S[j], flip: a.walking ? a.flip : false, life, seed: j + 3,
+                  pose: (a.walking
+                    ? { turn: 0.25, legF: [20, 16, 24][j] * Math.sin(a.ph), legB: -[20, 16, 24][j] * Math.sin(a.ph), armF: 14 - 16 * Math.sin(a.ph), armB: -8 + 14 * Math.sin(a.ph), lean: [2, 4, 1][j] }
+                    : { turn: j === 0 ? 0.2 : -0.4 + 0.25 * Math.sin(life / (3100 + 400 * j) + j), armF: Math.max(72 * point, 110 * wave), tilt: 10 * point, lean: 1.5 * Math.sin(life / (2900 + 250 * j) + 2 * j) }) as Pose }
+                return j === 0 ? <SanitationCrew {...P} broom bag={0} /> : j === 1 ? <g><Ladder x={a.x + (P.flip ? 46 : -46) * P.s} y={a.y} s={P.s} h={240} lean={P.flip ? 8 : -8} /><Electrician {...P} ladder={0} /></g> : <TrafficPolice {...P} />
+              })()}
             </g>
           )
         })}

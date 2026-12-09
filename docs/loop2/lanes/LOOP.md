@@ -45,6 +45,16 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
 
 - List 1 (00:15): `ring-v3.png` (k 0, 0.5, 1), `council-zoom.png` (the council at 2.5 times), `arrival-1920.mp4` and `arrival-1280.mp4` with `-sheet.png` and `-end.png`, `closing-1920.mp4` and `closing-1280.mp4` with sheets and end frames, `move/in-1920-sheet.png` and `move/in-1280-sheet.png` (the move in, frames under `move/1920/` and `move/1280/`), `b6s1-with-orbit-1920.png` (beat 6 step 1 with S4's orbit round the ring), `phone-closing.png`. The old `move/in-sheet.png` is gone (it was round 1's ring).
 
+## Hand-back 18: list 17, the arrival's crews (about 04:55 IST)
+
+- The three crews are the three kinds the chapter uses, from CAST: the bin crew with a broom (SanitationCrew), the electrician with his ladder (Electrician, his own shorter ladder carried upright beside him, 240 units, so it stays under the hall) and the traffic police with a white baton (TrafficPolice). Each has its own height (1, 0.9, 1.1), start (250, 900, 1480 ms after Forecast is reached), walk (2.3, 2.65, 2.15 s), stride, step bob and lean, so they no longer move in lockstep.
+- They land on clear ground inside the loop under the hall (feet at -50, -62 and -34; x -146, -212, -274), not over it: the top fifth keeps only BCC and its name, the phone, the woman and Report's name. Their road runs from Forecast's lamp up toward the hall and down to them. BCC stays where it was (moving it would move the closing page's hall too, and the ground in front of it opened without it).
+- She reacts: as the first crew arrives she lowers her phone, its glow goes down, and she turns and looks down to them.
+- BCC's panes still light four by four as each crew arrives (now on each crew's own arrival); the chief still points them out.
+- Gate M: every word still settled by 3.9 s; the two reads at 5.5 s and 2.5 s later have the same 16 words.
+- Checks: timing pass (the hook whole at 3.35 s); words 0 under; overlap with `--gap auto` 0 findings on the arrival at 1280x720, 1440x900 and 1920x1080; build and api pass.
+- The arrival re-filmed at 1920 and 1280, 12 s, in `out/loop-2/loop/`.
+
 ## Hand-back 17: gate M on the arrival (about 04:45 IST)
 
 - Every word on the arrival is on screen and settled by 3.9 s, and none comes or goes after: the stop names as the ball reaches them (Forecast whole by 2.83 s), the council's label 2.6 to 2.9 s, the hook whole at 3.35 s, "BCC" on the hall with the hook (2.95 to 3.35 s), and the three years quietly in place 3.6 to 3.9 s, 2026 lit by 3.87 s. The sweep of light along the years' ground line still runs to about 4.9 s and draws the 2027 and 2036 marks and the dots between them, but those are pictures, not words: the year names fade in with their row, not with the sweep.
