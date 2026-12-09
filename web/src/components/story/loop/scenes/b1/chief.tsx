@@ -80,7 +80,7 @@ const PLAN: Record<SummitReportId, { lift: number; fan: number; toRead: number; 
   // S1 list 7 (truth): each card is read, thrown and lands, and its agent lights, before the next card comes up
   garbage: { lift: 120, fan: 1150, toRead: 1760, read: 1900, hand: 2250, land: 2900, to: ['sanitation'] },
   traffic: { lift: 200, fan: 1250, toRead: 3050, read: 3150, hand: 3330, land: 3620, to: ['traffic'] },
-  dark: { lift: 280, fan: 1350, toRead: 3780, read: 3900, hand: 4150, land: 4650, to: ['women_safety', 'streetlights'] },
+  dark: { lift: 280, fan: 1350, toRead: 3700, read: 3800, hand: 4600, land: 5050, to: ['women_safety', 'streetlights'] },
 }
 /** List 5: the dark road's card is thrown whole towards the two, and splits mid-air (at SPLIT of its flight), each half
  * going on to its own agent. */
@@ -102,11 +102,14 @@ const FAR_LINE = (() => {
   d += ` V${H} Z M520 ${H - 120} A44 44 0 0 1 608 ${H - 120} Z M1440 ${H - 104} V${H - 168} H1458 V${H - 104} Z`
   return d
 })()
-const TEAR = PLAN.dark.hand + SPLIT * (PLAN.dark.land - PLAN.dark.hand)
+// list 10: the tear is the beat: in his hands (from TEAR, over TEAR_DUR), the two halves held apart a beat, then thrown
+const TEAR = 4000
+const TEAR_DUR = 320
+const SEP = 46
+void SPLIT
 /** The tear's ragged line through the card's middle (card units), and the two halves it leaves. */
 const RAG = 'L6 -300 L-7 -70 L8 -36 L-6 -2 L9 30 L-5 64 L4 300'
-const TEAR_L = `M-500 -300 ${RAG} L-500 300 Z`
-const TEAR_R = `M500 -300 ${RAG} L500 300 Z`
+void RAG
 
 /** The word ranges that tell what is wrong in a report's words. */
 const TELLING: Record<SummitReportId, string[][]> = {
@@ -146,23 +149,18 @@ function cardAt(id: SummitReportId, u: number, twin = false) {
     const sc = s0 + ((FAN_S * 400) / 120 - s0) * p
     return { x: q.x, y: q.y + dip, s: sc, r: fan.r * p, compact: true }
   }
+  const side = twin ? 1 : -1
   if (u < P.hand) {
     const p = phase(u, P.toRead, P.read - P.toRead, 'snap')
     const q = quad(p, fan, READ, 60)
-    return { x: q.x, y: q.y, s: FAN_S + (READ.s - FAN_S) * p, r: fan.r * (1 - p), compact: false }
+    const tk = id === 'dark' ? phase(u, TEAR, TEAR_DUR, 'inOut') : 0
+    return { x: q.x + side * SEP * tk * READ.s, y: q.y + 6 * tk, s: FAN_S + (READ.s - FAN_S) * p, r: fan.r * (1 - p) + side * 6 * tk, compact: false }
   }
-  const side = twin ? 1 : -1
   if (id === 'dark') {
-    // a flick: it leaves fast and slows into the catch; it splits at SPLIT of the flight's time
-    const dur = P.land - P.hand
-    const p = phase(u, P.hand, dur, 'out')
-    // thrown whole on one arc towards the middle of the two, then split: each half bends away to its own agent
-    const A = handOf(P.to[0]), B = handOf(P.to[1])
-    // down into the gap between the inner two, where it splits, each half flying out to its end
-    const M = { x: 800, y: Math.min(A.y, B.y) + 30 }
-    const qm = quad(p, READ, M, 120), qo = quad(p, READ, twin ? B : A, 120)
-    const k = phase(u, TEAR, dur * 0.5, 'inOut')
-    return { x: qm.x + (qo.x - qm.x) * k, y: qm.y + (qo.y - qm.y) * k, s: READ.s + (HOLD_S - READ.s) * p, r: side * 16 * k * (1 - k) + 4 * Math.sin(Math.PI * p), compact: u >= TEAR }
+    const p = phase(u, P.hand, P.land - P.hand, 'inOut')
+    const o = { x: READ.x + side * SEP * READ.s, y: READ.y + 6 }
+    const q = quad(p, o, handOf(twin ? P.to[1] : P.to[0]), 140)
+    return { x: q.x, y: q.y, s: READ.s + (HOLD_S - READ.s) * p, r: side * 6 * (1 - p) + 6 * Math.sin(Math.PI * p), compact: p > 0.55 }
   }
   const p = phase(u, P.hand, P.land - P.hand, 'inOut')
   const q = quad(p, READ, handOf(P.to[0]), 140)
@@ -220,8 +218,9 @@ export function OneChief(a: SceneArgs) {
     [2950, { armF: 40, look: 0.6 }, 'inOut'],
     [3270, { armF: 70, look: 0.3 }, 'snap'],
     [3590, { armF: 30, look: 0.7 }, 'inOut'],
-    [4300, { armF: 50, armB: 40, look: 0.5 }, 'inOut'],
-    [4550, { armF: 90, armB: 90, look: 0 }, 'snap'],
+    [3950, { armF: 60, armB: 58, look: 0.5 }, 'inOut'],
+    [4320, { armF: 70, armB: 80, look: 0.2 }, 'inOut'],
+    [4700, { armF: 90, armB: 90, look: 0 }, 'snap'],
     [5600, { armF: 12, armB: 12, glow: 0.7 }, 'inOut'],
   ], { armF: 80, look: 60 })
   // S1 list 5: he throws each card on an arc (CAST-T's chiefThrow), one agent per beat; the dark road's goes whole
@@ -232,10 +231,10 @@ export function OneChief(a: SceneArgs) {
     const P = PLAN[id]
     // M7: after the last throw his hand stays out toward the last he sent to
     const last = id === ORDER[ORDER.length - 1]
-    if (u < P.hand - 300 || (!last && u > P.hand + 650)) continue
+    if (u < P.hand - (last ? 200 : 300) || (!last && u > P.hand + 650)) continue
     const A = handOf(P.to[0]), B = handOf(P.to[P.to.length - 1])
     const tg = { x: (A.x + B.x) / 2, y: Math.min(A.y, B.y) }
-    thrown = { ...chief, ...chiefThrow(last ? Math.min(u, P.hand + 330) : u, P.hand - 300, CHIEF, tg).pose, ...(u < P.hand ? { look: tg.x < CHIEF.x ? -0.8 : 0.8 } : {}) }
+    thrown = { ...chief, ...chiefThrow(last ? Math.min(u, P.hand + 330) : u, P.hand - (last ? 200 : 300), CHIEF, tg).pose, ...(u < P.hand ? { look: tg.x < CHIEF.x ? -0.8 : 0.8 } : {}) }
   }
   if (holdK > 0) thrown = { ...thrown, armF: (thrown.armF ?? 12) * (1 - holdK) + HOLD_POSE.armF * holdK, look: (thrown.look ?? 0) * (1 - holdK) }
   const named = phase(u, 1500, 400, 'out')
@@ -254,13 +253,13 @@ export function OneChief(a: SceneArgs) {
           <stop offset="0.55" stopColor="#0D111C" stopOpacity={0.3} />
           <stop offset="1" stopColor="#0D111C" stopOpacity={0.8} />
         </linearGradient>
-        <rect x={-3000} y={-1400} width={7000} height={1800} fill="url(#s1-night-sky)" opacity={phase(u, 300, 700, 'inOut')} />
+        <rect x={-3000} y={-1400} width={7000} height={1800} fill="url(#s1-night-sky)" opacity={phase(u, 450, 750, 'inOut')} />
         {/* ART's chapter pass: the forecourt under their feet, the city's far line behind them, the same night */}
-        <g opacity={phase(u, 300, 700, 'inOut')}>
+        <g opacity={phase(u, 450, 750, 'inOut')}>
           <path d={FAR_LINE} fill={TIME.night.far} />
           <linearGradient id="s1-forecourt-edge" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={TIME.night.ground} stopOpacity={1} />
-            <stop offset="1" stopColor={TIME.night.ground} stopOpacity={0.6} />
+            <stop offset="1" stopColor={TIME.night.ground} stopOpacity={0.4} />
           </linearGradient>
           <rect x={-3000} y={-410} width={7000} height={606} fill={TIME.night.ground} />
           <rect x={-3000} y={196} width={7000} height={700} fill="url(#s1-forecourt-edge)" />
@@ -346,12 +345,6 @@ export function OneChief(a: SceneArgs) {
             )
           })
         })}
-        {u >= TEAR && u < TEAR + 500 && (() => {
-          const c = cardAt('dark', TEAR)
-          const k = phase(u, TEAR, 500, 'out')
-          return <g><Glow x={c.x} y={c.y} r={120 + 120 * k} color={REPORT_LIGHT.dark} k={0.9 * (1 - k)} />
-            <circle cx={c.x} cy={c.y} r={30 + 90 * k} fill="none" stroke="#FFF2F6" strokeWidth={4} opacity={1 - k} /></g>
-        })()}
         {ORDER.flatMap((id) => {
           const rep = a.summit.reports.find((r) => r.id === id)
           if (!rep) return []
@@ -365,16 +358,36 @@ export function OneChief(a: SceneArgs) {
             const c = cardAt(id, u, twin)
             // list 7: in the fan a chip is cream, like 1.1's cards; it takes its colour only when the chief throws it
             const cream = c.compact && u < P.hand
+            const fly = cream ? 1 - phase(u, P.fan - 650, 250, 'inOut') : 0
+            const sw = WORD[id].length * 17 + 40
             const card = cream
-              ? <g opacity={dim}><rect x={-60} y={-35} width={120} height={70} rx={10} fill="#F4E6CC" stroke="#9C8668" strokeWidth={3} />
+              ? <g opacity={dim}><g opacity={1 - fly}><rect x={-60} y={-35} width={120} height={70} rx={10} fill="#F4E6CC" stroke="#9C8668" strokeWidth={3} />
                   <path d="M-38 -10 H38 M-38 8 H22" stroke="#9C8668" strokeWidth={5} strokeLinecap="round" opacity={0.7} /></g>
+                  {fly > 0 && <g opacity={fly} transform={`scale(${(1 / c.s).toFixed(3)})`}>
+                    <rect x={-sw / 2} y={-32} width={sw} height={64} rx={3} fill={PAPER.base} />
+                    <rect x={-sw / 2} y={-32} width={8} height={64} fill={REPORT_LIGHT[id]} />
+                    <text x={4} y={11} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={32} fill="#2A1A10">{WORD[id]}</text>
+                  </g>}</g>
               : <ReportCard id={id} x={0} y={0} s={1} r={0} o={dim} compact={c.compact} hot={u >= P.read ? hot : undefined} hotK={hotK} />
-            // the one real decision: the dark road's card torn in two along a ragged line, each half to its agent
+            // the one real decision (list 10): the card he has read tears into the two slips the agents will hold, each
+            // that agent's part of her one report, with a torn inner edge; they part in his hands, then fly to the two
             if (copies.length > 1) {
+              const ag = twin ? P.to[1] : P.to[0], two = SLIP[ag] ?? ['', '']
+              const sw = slipW(ag, id), sh = slipH(ag), sd = twin ? 1 : -1
+              const swap = phase(u, TEAR, 200, 'inOut')
+              const edge = `L-6 ${-sh / 4} L4 0 L-5 ${sh / 4} L0 ${sh / 2}`
+              const half = `M${sd * sw} ${-sh / 2} L0 ${-sh / 2} ${edge} L${sd * sw} ${sh / 2} Z`
+              const c0 = cardAt(id, u, false)
               return (
-                <g key={`${id}${twin ? '2' : ''}`} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.r.toFixed(2)}) scale(${c.s.toFixed(3)})`}>
-                  <clipPath id={`s1-tear-${twin ? 'r' : 'l'}`}><path d={twin ? TEAR_R : TEAR_L} /></clipPath>
-                  <g clipPath={`url(#s1-tear-${twin ? 'r' : 'l'})`}>{card}</g>
+                <g key={`${id}${twin ? '2' : ''}`}>
+                  {!twin && swap < 0.65 && <g opacity={1 - swap} transform={`translate(${c0.x.toFixed(1)} ${c0.y.toFixed(1)}) scale(${c0.s.toFixed(3)})`}><ReportCard id={id} x={0} y={0} s={1} r={0} hot={hot} hotK={hotK} /></g>}
+                  <g opacity={swap} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.r.toFixed(2)})`}>
+                    <path d={half} fill={PAPER.base} />
+                    <rect x={twin ? sw - 8 : -sw} y={-sh / 2} width={8} height={sh} fill={REPORT_LIGHT[id]} />
+                    <text textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={30} fill="#2A1A10">
+                      <tspan x={sd * (sw / 2 + 2)} y={-8}>{two[0]}</tspan><tspan x={sd * (sw / 2 + 2)} y={28}>{two[1]}</tspan>
+                    </text>
+                  </g>
                 </g>
               )
             }

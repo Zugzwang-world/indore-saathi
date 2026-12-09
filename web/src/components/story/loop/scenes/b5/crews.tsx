@@ -181,20 +181,32 @@ export function CrewsFirst(a: SceneArgs) {
             const end = { x: at.x + sd.dx * grow, y: at.y + sd.dy * grow }
             // list 9: every figure stands below the header rule (its head under 135 units), never across it
             end.y += Math.max(0, 135 + 155 * s - end.y) * (lead ? 1 - push : 1)
-            const q = phase(u, T, FLY, 'out')
-            const foot = { x: CHIEF_AT.x - 70 * CHIEF_AT.s, y: CHIEF_AT.y - 6 }
-            const x = foot.x + (end.x - foot.x) * q
-            const y = foot.y + (end.y - foot.y) * q + 18 * Math.sin(Math.PI * q)
+            // list 10: out of his lantern along a path drawn as it goes, a light first; the crew is set down at its glow
+            const q = phase(u, T, FLY * 0.7, 'inOut')
+            const lt = { x: CHIEF_AT.x - 52 * CHIEF_AT.s, y: CHIEF_AT.y - 272 * CHIEF_AT.s }
+            const tip = { x: end.x, y: end.y - 60 * s }
+            const ctl = { x: (lt.x + tip.x) / 2, y: Math.min(lt.y, tip.y) - 130 }
+            const bez = (k: number) => { const m = 1 - k; return { x: m * m * lt.x + 2 * m * k * ctl.x + k * k * tip.x, y: m * m * lt.y + 2 * m * k * ctl.y + k * k * tip.y } }
+            let route = ''
+            for (let i = 0; i <= 20; i++) { const b = bez((i / 20) * q); route += `${i ? 'L' : 'M'}${b.x.toFixed(1)} ${b.y.toFixed(1)}` }
+            const bead = bez(q)
+            const set = phase(u, T + FLY * 0.55, FLY * 0.45, 'out')
+            const x = end.x
+            const y = end.y - 36 * (1 - set)
             void bump; void hand
-            const o = lead ? 1 - phase(u, PUSH + 250, 350, 'inOut') : others
+            const o0 = lead ? 1 - phase(u, PUSH + 250, 350, 'inOut') : others
+            const o = o0 * set
             const Piece = CREW[d.agent] ?? Volunteer
             const landed = phase(u, T + FLY, 200, 'out')
+            const routeK = (1 - phase(u, PUSH - 300, 300, 'inOut')) * (0.55 - 0.3 * landed)
             const nextAt = (PLACE_T[j + 1] ?? PUSH) - 80
             const tag = landed * (lead ? 1 - phase(u, PUSH + 150, 250, 'inOut') : 1 - phase(u, nextAt, 200, 'in'))
             return (
               <g key={d.place_id + j}>
-                <Glow x={x} y={y - 40 * s} r={110 * Math.max(0.5, s)} color={CHIEF} k={(0.5 * (1 - landed) + 0.2) * o * (lead ? 1 - push : 1)} />
-                <g opacity={o}><Piece x={x} y={y} s={s} pose={lead && push > 0 ? walkBeside(u - WALK.at, WALK.ease, a.life).pose : q < 0.97 ? walkBeside(u - T + 300 * j, 0, a.life).pose : undefined}
+                {routeK > 0 && <path d={route} fill="none" stroke={CHIEF} strokeWidth={4} strokeLinecap="round" opacity={routeK} />}
+                {q > 0 && q < 1 && <g><Glow x={bead.x} y={bead.y} r={60} color={CHIEF} k={0.9} /><circle cx={bead.x} cy={bead.y} r={8} fill="#F2FFF8" /></g>}
+                <Glow x={end.x} y={end.y - 40 * s} r={110 * Math.max(0.5, s)} color={CHIEF} k={(0.5 * (1 - landed) + 0.2) * phase(u, T + FLY * 0.45, FLY * 0.4, 'out') * o0 * (lead ? 1 - push : 1)} />
+                <g opacity={o}><Piece x={x} y={y} s={s} pose={lead && push > 0 ? walkBeside(u - WALK.at, WALK.ease, a.life).pose : undefined}
                   light={{ k: 0.8 - (lead ? 0.38 * push : 0), side: 1, color: CHIEF, rim: 0.9 - (lead ? 0.3 * push : 0) }} /></g>
                 {/* one crew per beat: its time and a word, at its place */}
                 <Label x={end.x + sd.side * 30} y={end.y + 46} text={`${d.from} ${SHORT[d.agent] ?? ''}`} size={36} anchor={sd.side > 0 ? 'start' : 'end'} o={tag} />
@@ -211,14 +223,14 @@ export function CrewsFirst(a: SceneArgs) {
               calm={gate.gate} life={a.life} view={a.view} uid="s1-b5b"
               glow={
                 <Layer depth={0.5}>
-                  <circle cx={LANTERN.x} cy={LANTERN.y - 10} r={24} fill={LAMP.core} opacity={lamp} />
+                  <circle cx={LANTERN.x} cy={LANTERN.y - 10} r={14} fill={LAMP.core} opacity={0.7 * lamp} />
                 </Layer>
               }
               add={
                 <g>
                   {/* The relit lamp: the warmest light in the frame, on her and on the road. */}
-                  <Glow x={LANTERN.x} y={LANTERN.y} r={150} color={LAMP.amber} k={0.5 * lamp} />
-                  <Glow x={LANTERN.x} y={LANTERN.y} r={90} color={LAMP.glass} k={0.8 * lamp} />
+                  <Glow x={LANTERN.x} y={LANTERN.y} r={150} color={LAMP.amber} k={0.42 * lamp} />
+                  <Glow x={LANTERN.x} y={LANTERN.y} r={60} color={LAMP.glass} k={0.3 * lamp} />
                   <Glow x={LANTERN.x - 20} y={SPOT.woman.y - 50} r={220} color={LAMP.warm} k={0.45 * lamp} />
                   {/* Streetlights: on the ladder at the lantern, facing left; the lamp comes on under his hand. */}
                   <g transform={`translate(${FOOT_X} ${FOOT_Y}) scale(-1 1)`}>
@@ -256,18 +268,24 @@ export function CrewsFirst(a: SceneArgs) {
         if (k <= 0 || !firstReport) return null
         const B = endOf('bcc')
         const C = { x: Math.max(railEdgeOnStage() + 130, B.x - 330), y: Math.max(250, B.y + 30) }
-        const R = 86
+        const R = 104
         const ang = ((7 + 10 / 60) / 12) * 2 * Math.PI
         const tx = Math.sin(ang), ty = -Math.cos(ang)
+        // list 10: 18:00 against 19:10 as a gap on the rim: the head start drawn in his light from the hand round to the mark
+        const gap = phase(u, PLACE_T[0] + 300, 700, 'inOut')
+        const a1 = Math.PI + (ang - Math.PI) * gap, rr = R * 0.86
+        const arcD = `M${C.x} ${C.y + rr} A${rr} ${rr} 0 0 1 ${(C.x + Math.sin(a1) * rr).toFixed(1)} ${(C.y - Math.cos(a1) * rr).toFixed(1)}`
         return (
           <g opacity={k}>
             <Glow x={C.x} y={C.y} r={R * 2} color={LAMP.warm} k={0.35} />
             <circle cx={C.x} cy={C.y} r={R} fill="#F4E6CC" stroke="#9C8668" strokeWidth={5} />
             {Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * 2 * Math.PI; return <path key={i} d={`M${C.x + Math.sin(t) * R * 0.82} ${C.y - Math.cos(t) * R * 0.82} L${C.x + Math.sin(t) * R * 0.92} ${C.y - Math.cos(t) * R * 0.92}`} stroke="#9C8668" strokeWidth={4} /> })}
-            <path d={`M${C.x + tx * R * 0.7} ${C.y + ty * R * 0.7} L${C.x + tx * R} ${C.y + ty * R}`} stroke={REPORT_LIGHT.garbage} strokeWidth={9} strokeLinecap="round" />
+            {gap > 0 && <path d={arcD} fill="none" stroke={CHIEF} strokeWidth={14} strokeLinecap="round" opacity={0.85} />}
+            <path d={`M${C.x + tx * R * 0.66} ${C.y + ty * R * 0.66} L${C.x + tx * R * 1.06} ${C.y + ty * R * 1.06}`} stroke={REPORT_LIGHT.garbage} strokeWidth={10} strokeLinecap="round" />
+            <circle cx={C.x + tx * R * 1.06} cy={C.y + ty * R * 1.06} r={9} fill={REPORT_LIGHT.garbage} />
             <path d={`M${C.x} ${C.y} V${C.y - R * 0.72} M${C.x} ${C.y} V${C.y + R * 0.5}`} stroke="#2A1A10" strokeWidth={7} strokeLinecap="round" />
             <circle cx={C.x} cy={C.y} r={7} fill="#2A1A10" />
-            <Label x={C.x + tx * (R + 18) - 6} y={C.y + ty * (R + 18) + 14} text={firstReport.at} size={34} anchor="end" />
+            <Label x={C.x + tx * (R + 26) - 6} y={C.y + ty * (R + 26) + 18} text={firstReport.at} size={34} anchor="end" />
             <Label x={C.x + R + 22} y={C.y + 16} text={placed[0]?.d.from ?? ''} size={48} anchor="start" />
           </g>
         )
@@ -278,8 +296,10 @@ export function CrewsFirst(a: SceneArgs) {
         return k > 0 ? <g><Glow x={800} y={450} r={1100} color={LAMP.warm} k={k} /><Glow x={800} y={450} r={700} color={LAMP.core} k={0.8 * k} /></g> : null
       })()}
       {/* On the dark road's foot, clear of the lamps and the crews. */}
-      <Label x={800} y={200} text={a.say('crews')} size={58} anchor="middle" o={phase(u, 5300, 500, 'out')} />
-      <Label x={1560} y={874} text={a.say('label')} size={30} anchor="end" long o={0.85} />
+      {/* list 10: no gate title (the header says it); the label on the empty road at the foot, off the cars */}
+      {u < CUT
+        ? <Label x={1320} y={830} text={a.say('label')} size={30} anchor="end" long o={0.85} />
+        : <Label x={railEdgeOnStage() + 30} y={874} text={a.say('label')} size={30} anchor="start" long o={0.85} />}
     </g>
   )
 }

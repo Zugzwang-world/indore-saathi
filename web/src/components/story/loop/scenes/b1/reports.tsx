@@ -13,6 +13,7 @@ import { Bcc, type BccState } from './bcc'
 import { SET_HOURS } from '../../sets'
 import { Carry } from './carry'
 import { CARD, DEPTH, FRAME, SPOT, onFrame } from './staging'
+import { railEdgeOnStage } from '../../engine/stage'
 
 /** The agent each report goes to (the dark road's goes to two; its card glows in Women safety's colour). */
 const AGENT_OF = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' } as const
@@ -169,7 +170,7 @@ const PIN_AT: Record<SummitReportId, number> = { garbage: 2500, traffic: 4150, d
 const PIN_DUR = 380
 const PLACE_OF: Record<SummitReportId, { x: number; y: number }> = {
   garbage: { x: SPOT.bins.x, y: SPOT.bins.y - 70 },
-  traffic: { x: SPOT.gate.x, y: SPOT.gate.y - 40 },
+  traffic: { x: CARD.traffic.phone[0] + 10, y: CARD.traffic.phone[1] - 70 },
   dark: { x: SPOT.woman.x, y: SPOT.woman.y - 150 },
 }
 /** Where each slip's words sat in the hold (list 3; kept for the record, not drawn). */
@@ -224,8 +225,8 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
         const C = pin <= 0 ? Cn : { x: Cn.x + (PL.x - Cn.x) * pin, y: Cn.y + (PL.y - Cn.y) * pin - 50 * Math.sin(Math.PI * pin) }
         const word = phase(t, BACK.at + BACK.dur * 0.6, 400, 'out')
         // its word just above its thing in the hold, kept inside the frame
-        const half = 0.27 * 46 * WORD[id].length
-        const OFF = { dark: { dx: 200, dy: 112 }, traffic: { dx: -40, dy: -310 }, garbage: { dx: 0, dy: -70 } }[id]
+        const half = 0.27 * 56 * WORD[id].length
+        const OFF = { dark: { dx: 215, dy: -40 }, traffic: { dx: 0, dy: -230 }, garbage: { dx: 0, dy: -80 } }[id]
         const WL = { x: Math.max(40 + half, Math.min(1560 - half, PL.x + OFF.dx)), y: PL.y + OFF.dy }
         // held at the margin through a short pan; when the camera has gone well away (her close shot), it fades out
         const off = b > 0 || pin > 0 ? 0 : Math.hypot(C.x - raw.x, C.y - raw.y)
@@ -278,8 +279,7 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
             {word > 0 && (
               <g>
                 <Glow x={WL.x} y={WL.y - 14} r={130} color={NIGHT} k={0.7 * word} />
-                <path d={WL.y < PL.y ? `M${WL.x} ${WL.y + 12} L${PL.x} ${PL.y - 10}` : `M${WL.x - half} ${WL.y - 16} L${PL.x + 8} ${PL.y + 8}`} stroke="#FFF6E4" strokeWidth={2} opacity={0.75 * word} />
-                <Label x={WL.x} y={WL.y} text={WORD[id]} size={46} anchor="middle" o={word} />
+                <Label x={WL.x} y={WL.y} text={WORD[id]} size={56} anchor="middle" o={word} />
               </g>
             )}
             {/* In the hold: its slip, and its opening words large above it. */}
@@ -349,7 +349,8 @@ export function ThreeReports(a: SceneArgs) {
           <Label x={520} y={240} text={a.say('date')} size={32} tone="amber" anchor="middle" o={named} />
         </g>
       )}
-      <Label x={1560} y={874} text={a.say('sample')} size={30} anchor="end" o={0.85 * phase(t, 1500, 400)} />
+      {/* list 10: in the foot band on the empty road, off the cars */}
+      <Label x={railEdgeOnStage() + 30} y={874} text={a.say('sample')} size={30} anchor="start" o={0.85 * phase(t, 1500, 400)} />
     </g>
   )
 }
