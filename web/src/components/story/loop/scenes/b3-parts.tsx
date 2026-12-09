@@ -132,6 +132,8 @@ export function Rows({ t, at, pitch }: { t: number; at: (i: number) => number; p
 // ------------------------------------------------------------------ the rule cards
 
 export const CARD = { w: 236, h: 136, y: 768, xs: [170, 430, 690] }
+/** Where the cards are shown first, large, over a veiled sheet. */
+export const BIG = { y: 470, s: 1.35, xs: [250, 600, 950] }
 
 /** A small drawn arrow between a card's two pictures: cause, then what follows. */
 const Then = () => <path d="M-14 0 H10 M2 -8 L11 0 L2 8" fill="none" stroke={C.fg} strokeOpacity={0.6} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
@@ -187,11 +189,11 @@ function Pair({ k }: { k: number }): ReactElement {
 }
 
 /** A rule card, about its centre: face up shows its pair; face down shows the back, a row of scalloped arches. */
-export function RuleCard({ k, x, y, sx, face, uid }: { k: number; x: number; y: number; sx: number; face: boolean; uid: string }): ReactElement | null {
+export function RuleCard({ k, x, y, sx, face, uid, s = 1 }: { k: number; x: number; y: number; sx: number; face: boolean; uid: string; s?: number }): ReactElement | null {
   if (sx <= 0.01) return null
   const { w, h } = CARD
   return (
-    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sx.toFixed(4)} 1)`}>
+    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(sx * s).toFixed(4)} ${s.toFixed(4)})`}>
       <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={16} fill={face ? C.map.building : C.bubbleCitizen} />
       {face ? (
         <g>

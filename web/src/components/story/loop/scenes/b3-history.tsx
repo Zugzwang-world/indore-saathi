@@ -10,7 +10,7 @@ import { C, FONT_DISPLAY, FONT_TEXT, lerp, lin, ph, shown, smooth } from '../eng
 import type { SceneArgs, SceneModule } from '../engine/types'
 import { say as sayAt } from '../figs'
 import { BUCKETS, BucketIcon, TOKEN_S, Tray, TrayLip, grouped, safe, signalsOf, slotOf, splitCount, trayLines } from './b2-parts'
-import { CAL, CARD, Calendar, H, LAST_X, Rows, RuleCard, SHEET, cellX, monsoonMid, tailX } from './b3-parts'
+import { BIG, CAL, CARD, Calendar, H, LAST_X, Rows, RuleCard, SHEET, cellX, monsoonMid, tailX } from './b3-parts'
 
 const DURATION = 15000
 /** The big row the tokens line up into first, across the stage. */
@@ -54,14 +54,20 @@ function HistoryScene(a: SceneArgs): ReactElement {
   })
 
   // the rule cards; the cover over the test's nights
+  // shown large over a veiled stage, named; then face down, down to the bay under the sheet, and slid under it
   const cards = [0, 1, 2].map((k) => {
     const rise = ph(t, 7200 + k * 140, 600)
     const flip = lin(t, 9000 + k * 150, 500)
-    const slide = smooth(t, 9550 + k * 150, 800)
-    return { k, rise, sx: Math.abs(Math.cos(Math.PI * flip)), face: flip < 0.5, y: lerp(CARD.y + 40, CARD.y, rise) - slide * 100 }
+    const down = smooth(t, 9550 + k * 120, 750)
+    const slide = smooth(t, 10350 + k * 120, 700)
+    return {
+      k, rise, down, sx: Math.abs(Math.cos(Math.PI * flip)), face: flip < 0.5, under: down >= 1,
+      x: lerp(BIG.xs[k], CARD.xs[k], down), y: lerp(BIG.y + (1 - rise) * 40, CARD.y, down) - slide * 100, s: lerp(BIG.s, 1, down),
+    }
   })
+  const veil = shown(t, 7000, 500, 9600, 600) * 0.78
   const testDays = Number(safe(() => a.fig('MODEL_TEST_DAYS'))) || 0
-  const cover = smooth(t, 10500, 800)
+  const cover = smooth(t, 10900, 800)
   const cx0 = tailX(testDays)
   const mid = monsoonMid()
 
@@ -89,7 +95,7 @@ function HistoryScene(a: SceneArgs): ReactElement {
       {trays > 0 && BUCKETS.map((id, b) => <Tray key={id} b={b} o={trays} names={trayLines(safe(() => sayAt(2, id)))} ns={ns * 0.9} />)}
 
       {/* the rule cards once face down: under the sheet */}
-      {cards.map((c) => (!c.face && c.rise > 0 ? <RuleCard key={c.k} k={c.k} x={CARD.xs[c.k]} y={c.y} sx={c.sx} face={false} uid={uid} /> : null))}
+      {cards.map((c) => (c.under ? <RuleCard key={c.k} k={c.k} x={c.x} y={c.y} sx={1} face={false} uid={uid} /> : null))}
 
       {/* the sheet */}
       {sheetO > 0 && (
@@ -136,7 +142,7 @@ function HistoryScene(a: SceneArgs): ReactElement {
         </g>
       )}
       {testDays > 0 && cover > 0 && (
-        <g opacity={ph(t, 10500, 300)} transform={`translate(${((1 - cover) * 220).toFixed(1)} 0)`}>
+        <g opacity={ph(t, 10900, 300)} transform={`translate(${((1 - cover) * 220).toFixed(1)} 0)`}>
           <rect x={cx0 - 2} y={CAL.y - 10} width={CAL.x1 - cx0 + 6} height={CAL.h + 20} rx={8} fill={C.bezel} />
           <g transform={`translate(${(cx0 + CAL.x1) / 2} ${CAL.y + CAL.h / 2})`}>
             <rect x={-11} y={-4} width={22} height={17} rx={3} fill={C.fg} />
@@ -144,7 +150,7 @@ function HistoryScene(a: SceneArgs): ReactElement {
           </g>
         </g>
       )}
-      <text x={CAL.x1 + 4} y={CAL.y - 40} textAnchor="end" fontFamily={FONT_TEXT} fontWeight={800} fontSize={ns * 0.95} fill={C.fg} opacity={ph(t, 11000, 400)}>{safe(() => say('test'))}</text>
+      <text x={CAL.x1 + 4} y={CAL.y - 40} textAnchor="end" fontFamily={FONT_TEXT} fontWeight={800} fontSize={ns * 0.95} fill={C.fg} opacity={ph(t, 11400, 400)}>{safe(() => say('test'))}</text>
 
       {/* the counts climb, one after another, and settle */}
       {counts.map((c, i) => {
@@ -166,9 +172,10 @@ function HistoryScene(a: SceneArgs): ReactElement {
         </text>
       )}
 
-      {/* the rule cards, face up, named */}
-      {cards.map((c) => (c.face && c.rise > 0 ? <g key={c.k} opacity={c.rise}><RuleCard k={c.k} x={CARD.xs[c.k]} y={c.y} sx={c.sx} face uid={uid} /></g> : null))}
-      <text x={430} y={CARD.y + CARD.h / 2 + 48} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={ns} fill={C.fg} opacity={shown(t, 7700, 400, 10300, 400)}>{safe(() => say('rules'))}</text>
+      {/* the rule cards: large over a veil, named; face down; down to the bay */}
+      {veil > 0 && <rect x={v.x - 50} y={v.y - 50} width={v.w + 100} height={v.h + 100} fill={C.bg} opacity={veil} />}
+      {cards.map((c) => (!c.under && c.rise > 0 ? <g key={c.k} opacity={c.rise}><RuleCard k={c.k} x={c.x} y={c.y} sx={c.sx} face={c.face} s={c.s} uid={uid} /></g> : null))}
+      <text x={600} y={BIG.y - (CARD.h * BIG.s) / 2 - 34} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={ns * 1.1} fill={C.fg} opacity={shown(t, 7700, 400, 9500, 400)}>{safe(() => say('rules'))}</text>
     </g>
   )
 }
@@ -176,7 +183,7 @@ function HistoryScene(a: SceneArgs): ReactElement {
 const mod: SceneModule = {
   duration: DURATION,
   Scene: HistoryScene,
-  keys: [2600, 6800, 8800, 11800, DURATION],
+  keys: [2600, 6800, 8800, 12000, DURATION],
   figureAt: 6600,
   handIn: { x: 600, y: 650, s: 1 },
   handOut: { x: 430, y: 430, s: 1 },
