@@ -860,3 +860,32 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 - 03:19 **List 11 to LOOP:** the arrival's years at 12.1 s would never be seen before a presenter presses Start, so they are now whole by about 5 s, right after the hook, kept quiet. The closing page's loop is large, at least half the page's height. Columns 1.2, 2.4 and 1.1 accepted.
 - 03:19 **Correction to the 03:16 entry:** M8 does not decide production. DEMO-M.md and brief line 756: "M1 to M6, M9 and M10 decide production. M7 and M8 are reported in REPORT.md". The frame budget is still worked (KIT's pass) and reported honestly, but it is not a stop.
 - 03:19 **Round 6 stranger on beats 2 and 3: 4 of 4.** 2.2: "each becomes a row of glowing dots across the same jars until the three places together show '18 signals'". 3.2: "that row multiplies into a growing grid (35 days, then 180 days, across 56 places), ending as a table of 20,155 reports with tonight's rows highlighted".
+- 03:21 **Round 6 critics on beats 2 and 3** (S2's films of 03:07 to 03:14; A: Fanproof 1 and 5, X round 1's beat 6, scored X 2, 2, 3, 2; B: Fanproof 4 and 6, X round 1's beat 3, scored X 2, 1, 2, 2; both honest).
+  - **Scores.** A and B are almost the same:
+    - 2.1: 2, 2, 2, 3, 2, 3, 2, 2, 4 (both).
+    - 2.2: 3, 2, 2, 3, 2, 3, 3, 2, 4 (both).
+    - 3.1: A 2, 2, 2, 3, 2, 2, 2, 2, 4. B 2, 3, 2, 3, 2, 2, 2, 2, 4.
+    - 3.2: 3, 2, **1**, 3, 2, 3, 3, 2, 4 (both).
+  - **Both critics flag:**
+    - 2.2's row labels cut at the frame's left edge ("arking Road") from 1400 to 4750.
+    - The 2.1 card returning at 2.2's end, read as "a caption left over from the last shot".
+    - Each signal shown twice, in the jar and in the row.
+    - 2.1's card shrinking to a thumbnail.
+    - 3.1's dead frame at 900 and "56 real places" drawn as three pins.
+    - 3.2's end table: A "reads as a dashboard standing in for the idea"; B "a dashboard: a table of dot rows with orange bars standing in for the idea".
+  - **Keep:**
+    - A: 3.2's 2330 to 3000, "one row labelled place, time slot and night... the clearest explanatory moment in the set".
+    - B: "Three different reports lining up as three identical dot rows under one '18 signals' bracket. That is the right comparison."
+- 03:21 **The lead's reading.** Beats 2 and 3 are now the lowest screens on the board. S2's last list went to the gate's end frames (the rail, the strip), and the moves the critics asked for in rounds 4 and 5 are still open. **List 7 to S2**, back by 04:10:
+  - 2.2: no clipping at any time; the card gone from 2.2's end; the jars emptying into the rows one bucket at a time.
+  - 2.1: the card kept large, its pieces peeled one at a time, the city's side one per beat from its sources, only the two group labels.
+  - 3.1: the chest opening into the street; 56 pins counting onto Indore; the three festivals marked; the brief's four cause-and-effect pairs staged large.
+  - 3.2: the row built from the street, no crossfade, the vessels as icon headers, fewer and larger rows.
+- 03:21 **S3's list 7 merged** (`d036373`, `7c11b89`).
+  - **4.3's grid:** both questions across the same eight agents in FIGS's order, "Is this report real?" apart, "8 + 8 + 1 = 17 models", each bundle one tree per 20 of its own model's trees (the widths add up to 1,927), the counter ticking as each model first shows.
+  - **4.2:** "Errors left" ends at 57 of 100 beads with "After 199 trees: 57%".
+  - **4.1:** one question at a time, right of the rail.
+  - Overlap 0 at end frames at three sizes; words 0; `perf --gpu` inside the budget on all three steps.
+  - **A gate fault found on reading its note:** S3 removed "LightGBM" and "Trained once, on the simulated half year." as words, replacing them with a lit strip. M6 requires "Trained once" in beat 4, and the brief's 4.3 hold names both. **List 8 to S3, item 1:** restore both as text, with the strip kept as the picture.
+- 03:21 **GATE:** the "correct" phrases from appendix A are allowed, and the arrival's years are checked (on preview `11c4486`: 2026 at 27 px, lit amber; 2027 and 2036 at 27 px, unlit; the proof line on 6.3 now shows). The next dry run is at 04:05.
+- 03:21 **Round 6 stranger on beat 4: 3 of 3.** 4.2: "more trees are added one after another, each one drawing from the pile, until 199 trees fill the stage and the caption reads 'After the first tree: 100%' and 'After 199 trees: 57%'". 4.3: "copied into rows of small models labelled by department... and by question... adding up to '17 models, 1,927 decision trees'".
