@@ -14,13 +14,13 @@ export const S3 = {
 }
 
 /** The pool and step 2's words leave first. */
-export const leave3 = (t: number) => phase(t, 15000, 1300, 'inOut')
+export const leave3 = (t: number) => phase(t, 15150, 800, 'inOut')
 /** List 5: the forest is the first grove: it shrinks as one into the Sanitation grove's place while the camera pulls
  *  back, then hands over to that grove drawn as the others are (one tree for every 20). */
-export const shrink3 = (t: number) => phase(t, 16300, 800, 'inOut')
+export const shrink3 = (t: number) => phase(t, 15250, 550, 'inOut')
 /** List 7: the forest compresses as one into one large model in the centre of the light (it then holds, 15.9 to 16.55 s). */
-export const gatherMid3 = (t: number) => phase(t, 15200, 1100, 'inOut')
-export const swap3 = (t: number) => phase(t, 17100, 350, 'inOut')
+export const gatherMid3 = (t: number) => phase(t, 15250, 550, 'inOut')
+export const swap3 = (t: number) => phase(t, 15800, 300, 'inOut')
 
 /**
  * Tree i of the grove gathering into the Sanitation model's one tree: in small groups (three rows of the avenue, 18
@@ -28,9 +28,9 @@ export const swap3 = (t: number) => phase(t, 17100, 350, 'inOut')
  * at once. Each flies on an arc (ARC3 units high at the front, less far back).
  */
 /** Patch p growing (its trees from the middle out), and its lantern forming after. */
-const P0 = 16750, SPREAD = 2200
+const P0 = 16000, SPREAD = 2200
 export function patchStart(p: Patch): number {
-  if (p.order === 0) return 17100
+  if (p.order === 0) return 15800
   return P0 + rush(p.order - 1, PATCHES.length - 1, SPREAD, 5) + (p.kind === 'doubt' ? 250 : 0)
 }
 
@@ -53,7 +53,7 @@ void hash
 export const ARC3 = 90
 export const patch3 = (t: number, p: Patch) => (p.order === 0 ? swap3(t) : phase(t, patchStart(p), 520, "out"))
 /** List 6: the moment a grove lands (it is all but grown): the models count ticks then, with a small drop. */
-export const landAt = (p: Patch) => (p.order === 0 ? 17150 : patchStart(p) + 60)
+export const landAt = (p: Patch) => (p.order === 0 ? 15850 : patchStart(p) + 60)
 export const lantern3 = (t: number, p: Patch) => patch3(t, p)
 /** "Trained once" (list 5): all seventeen lanterns light in one sweep, left to right, and stay lit (no band of light). */
 // Round 6: one bright sweep along the strip (RUN0 to RUN1), then all seventeen light at the same moment and lock.
@@ -85,5 +85,5 @@ export const once3 = (t: number) => phase(t, 20650, 450, 'out')
 export const SHOTS3: Shot[] = [
   { at: 15000, x: 798, y: 631, zoom: 1.53 },
   { at: 15250, x: 798, y: 631, zoom: 1.53 },
-  { at: 16600, x: 800, y: 400, zoom: 1, ease: 'inOut' },
+  { at: 16100, x: 800, y: 400, zoom: 1, ease: 'inOut' },
 ]

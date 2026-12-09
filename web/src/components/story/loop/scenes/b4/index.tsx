@@ -322,9 +322,9 @@ function Garden({ t, uid }: { t: number; uid: string }) {
       {sorted.map((p) => {
         const k = patch3(t, p)
         if (k <= 0) return null
-        // Each lands with a small pop and settles (list 3): up past its size by about 6 % at 0.8 of its way, then back.
-        const pop = k >= 1 ? 1 : 1 - (1 - k) * (1 - 1.6 * k)
-        const g = p.order === 0 ? 1 : Math.max(0.15, pop)
+        // List 9: dealt out of the first basket on a short arc, growing to its size as it goes (calm, no pop).
+        const g = p.order === 0 ? 1 : Math.max(0.3, k)
+        const ox = p.order === 0 ? 0 : (SAN_PATCH.x - p.x) * (1 - k), oy = p.order === 0 ? 0 : (SAN_PATCH.y - p.y) * (1 - k) - 90 * Math.sin(Math.PI * k)
         // List 5, size in proportion: one drawn tree for every 20 of its trees, all the same size, up to three rows
         // deep (the back rows the dark tree), the back rows drawn first.
         const trees: ReactElement[] = []
@@ -335,7 +335,7 @@ function Garden({ t, uid }: { t: number; uid: string }) {
         }
         return (
           <g key={p.id}>
-            <g opacity={p.order === 0 ? k : Math.min(1, 0.4 + 0.6 * k)}>{trees}</g>
+            <g opacity={p.order === 0 ? k : Math.min(1, 0.4 + 0.6 * k)} transform={k < 1 && p.order > 0 ? `translate(${ox.toFixed(1)} ${oy.toFixed(1)})` : undefined}>{trees}</g>
             <Lantern p={p} k={lantern3(t, p)} lit={lit3(t, p)} />
           </g>
         )
@@ -387,8 +387,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const aside = leave3(t)
   // List 6: the errors left shrink into the model's own lantern (they are what it still gets wrong), not off the stage.
   const PIV = { x: POOL.x, y: POOL.y - 60 }
-  const heapT = aside > 0 ? `translate(${(PIV.x + (MID.x - PIV.x) * aside).toFixed(1)} ${(PIV.y + (MID.y - 70 - PIV.y) * aside).toFixed(1)}) scale(${Math.exp(Math.log(0.12) * aside).toFixed(4)}) translate(${-PIV.x} ${-PIV.y})` : ''
-  const heapO = 1 - phase(t, 15750, 500, 'inOut')
+  const heapT = aside > 0 ? `translate(${(PIV.x + (SAN_PATCH.x - PIV.x) * aside).toFixed(1)} ${(PIV.y + (SAN_PATCH.y - 40 - PIV.y) * aside).toFixed(1)}) scale(${Math.exp(Math.log(0.12) * aside).toFixed(4)}) translate(${-PIV.x} ${-PIV.y})` : ''
+  const heapO = 1 - phase(t, 15650, 350, 'inOut')
   // Round 6: the pile's words cut cleanly before anything moves; the pile itself pours into the gathering forest.
   const cut3 = 1 - phase(t, 15000, 200)
   // The 199 becomes the first grove's tag ("199 trees"), pinned under that grove for the rest of the step (list 6).
@@ -551,7 +551,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {t >= S2.start && t < S3.start && <Label x={C0.x} y={C0.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={LABEL.size.big} anchor="end" o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - phase(t, 14450, 350))} />}
         {/* List 9 (truth): only Sanitation's bundle is tagged, "Sanitation: 199 trees", under the forest as it becomes that
             bundle; the tag goes once the next models land, so no other column reads as 199. */}
-        {t >= S3.start && t < 17700 && <Label x={MID.x + (SAN_PATCH.x - MID.x) * sh} y={MID.y + (SAN_PATCH.y - MID.y) * sh + 48} text={`${sayIn(1, `agent_${SAN_PATCH.agent ?? 'sanitation'}`)}: ${say('unit_trees')}`} size={LABEL.size.name} anchor="middle" o={phase(t, 15500, 400, 'out') * (1 - phase(t, 17250, 350))} />}
+        {t >= S3.start && t < 17000 && <Label x={FOREST.x + (SAN_PATCH.x - FOREST.x) * sh} y={FOREST.y + (SAN_PATCH.y - FOREST.y) * sh + 48} text={`${sayIn(1, `agent_${SAN_PATCH.agent ?? 'sanitation'}`)}: ${say('unit_trees')}`} size={LABEL.size.name} anchor="middle" o={phase(t, 15500, 300, 'out') * (1 - phase(t, 16600, 350))} />}
       </Camera>
 
 
