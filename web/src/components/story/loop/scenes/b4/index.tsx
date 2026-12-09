@@ -12,7 +12,7 @@ import { Camera, Lights, phase, sway } from '../../kit'
 import { MachineSet, SHEET_BOX } from '../../sets'
 import { cellsOf } from '../b2/model'
 import { TONIGHT } from '../b3/history'
-import { BED, FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, lanternAt, type Patch } from './grove'
+import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, lanternAt, type Patch } from './grove'
 import { ASKED, ask1, beads1, grow1, LEAVING, light1, onMain, queue1, question1, S1, SHOTS1, stream1 } from './s1-one-tree'
 import { back2, count2, drop, label2, pool2, S2, SHOTS2, still2, treeAt, wrongLabel2 } from './s2-corrects'
 import { gather3, groupLabel3, lantern3, leave3, lgbm3, once3, patch3, S3, SHOTS3, total3 } from './s3-seventeen'
@@ -21,6 +21,7 @@ import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, Tre
 
 const SHOTS = [...SHOTS1, ...SHOTS2.slice(1), ...SHOTS3.slice(1)]
 const RX = ROOT?.x ?? 800
+const DOUBT = PATCHES.find((p) => p.kind === 'doubt') ?? PATCHES[PATCHES.length - 1]
 /** The history bay sits one bay to the left of the grove's: beat 3's world, moved. */
 const HX = -1600
 const IDS = ['garbage', 'traffic', 'dark'] as const
@@ -68,7 +69,7 @@ function Inflow({ g, k }: { g: number; k: number }) {
 
 /** "Still wrong": a dark pool on the floor in front of the grove. Its area is in proportion to what is still wrong; the
  *  ring of its first size stays, so the shrink reads against it. It never runs dry. */
-const POOL = { x: 800, y: 888, rx: 300, ry: 38 }
+const POOL = { x: 800, y: 726, rx: 270, ry: 27 }
 function Pool({ k, still, life }: { k: number; still: number; life: number }) {
   if (k <= 0) return null
   const r = Math.sqrt(Math.max(0, still))
@@ -101,7 +102,7 @@ function Grove({ t, uid }: { t: number; uid: string }) {
     const s = Math.exp(Math.log(slot.s) + (Math.log(SAN_PATCH.s) - Math.log(slot.s)) * q) * g
     // Further back is dimmer (haze in the dark room); the grove as a whole stays under the pool, the step's lead.
     const depth = Math.pow(slot.s / STEP_BACK.s, 1.5)
-    out.push(<use key={i} href={`#${uid}-mini`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s * NARROW).toFixed(4)} ${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={(0.75 * stage * (0.12 + 0.88 * depth) * (0.6 + 0.4 * g) * (1 - 0.85 * q)).toFixed(3)} />)
+    out.push(<use key={i} href={`#${uid}-mini`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={(0.75 * stage * (0.12 + 0.88 * depth) * (0.6 + 0.4 * g) * (1 - 0.85 * q)).toFixed(3)} />)
   }
   return <g>{out}</g>
 }
@@ -125,7 +126,7 @@ function Sips({ t }: { t: number }) {
 
 /** A model's lantern, in ART's look: a glass of the models' violet light on the floor, a cap in its agent's colour, the
  *  agent's icon on the glass (the one set apart has an eye). No outline: its rim is its light. */
-const lanternScale = (p: Patch) => 1.35 * (p.y > 790 ? 1 : 0.85) * (p.kind === 'doubt' ? 1.15 : 1)
+const lanternScale = (p: Patch) => 1.25 * p.ds
 function Lantern({ p, k }: { p: Patch; k: number }) {
   if (k <= 0) return null
   const L = lanternAt(p)
@@ -159,7 +160,7 @@ function Garden({ t, uid }: { t: number; uid: string }) {
         const s = p.s * (p.order === 0 ? 1 : 0.15 + 0.85 * k)
         return (
           <g key={p.id}>
-            <use href={`#${uid}-mini`} transform={`translate(${p.x} ${p.y}) scale(${(s * NARROW).toFixed(4)} ${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={p.order === 0 ? k : 0.4 + 0.6 * k} />
+            <use href={`#${uid}-mini`} transform={`translate(${p.x} ${p.y}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={p.order === 0 ? k : 0.4 + 0.6 * k} />
             <Lantern p={p} k={lantern3(t, p)} />
           </g>
         )
@@ -180,7 +181,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const gx = tx0 + (SAN_PATCH.x - tx0) * q0
   const gy = ty0 + (SAN_PATCH.y - ty0) * q0
   const gs = Math.exp(Math.log(s0) + (Math.log(SAN_PATCH.s) - Math.log(s0)) * q0)
-  const tree0 = `translate(${gx.toFixed(1)} ${gy.toFixed(1)}) scale(${(gs * (1 - (1 - NARROW) * Math.max(b, q0))).toFixed(4)} ${gs.toFixed(4)}) translate(${-RX} ${-FLOOR})`
+  const tree0 = `translate(${gx.toFixed(1)} ${gy.toFixed(1)}) scale(${gs.toFixed(4)}) translate(${-RX} ${-FLOOR})`
   const dim = phase(t, 8100, 600, 'out')
   const n = count2(t)
   const still = still2(t)
@@ -197,14 +198,14 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
 
   // The beds' names in the world, over their crowns; the one apart beside its lantern.
   const groups: { kind: 'demand' | 'ttf' | 'doubt'; x: number; y: number; anchor: 'middle' | 'start' }[] = [
-    { kind: 'demand', x: (BED.demand.x0 + BED.demand.x1) / 2, y: 556, anchor: 'middle' },
-    { kind: 'ttf', x: (BED.ttf.x0 + BED.ttf.x1) / 2, y: 556, anchor: 'middle' },
-    { kind: 'doubt', x: BED.doubt.x + 30, y: BED.doubt.y - 66, anchor: 'start' },
+    { kind: 'demand', ...bedFront('demand'), anchor: 'middle' },
+    { kind: 'ttf', ...bedFront('ttf'), anchor: 'middle' },
+    { kind: 'doubt', x: lanternAt(DOUBT).x, y: 856, anchor: 'middle' },
   ]
 
   return (
     <g>
-      <MiniTreeDefs id={`${uid}-mini`} />
+      <MiniTreeDefs id={`${uid}-mini`} narrow={NARROW} />
       <BeadDefs id={`${uid}-bead`} />
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={2.5}>
         <MachineSet part="grove" view={view} uid={uid} />
@@ -215,7 +216,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {t >= S2.start && <Sips t={t} />}
         {t >= S2.start && <Grove t={t} uid={uid} />}
         {q0 < 1 && (
-          <g transform={tree0}>
+          <g transform={tree0} opacity={1 - q0}>
             <TreeArt grow={grow} stream={stream1(t) * (1 - 0.6 * dim)} flow={flow} beads={beads1(t) * (1 - dim)}
               ask={(id) => ask1(t, id)} light={light} dim={dim} beadFill={`url(#${uid}-bead)`}
               queue={t < S2.start ? queue1(t) : undefined} main={onMain} />
@@ -233,7 +234,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}
         <Lights blur={12} strength={0.9} mode="screen">
           {q0 < 1 && (
-            <g transform={tree0}>
+            <g transform={tree0} opacity={1 - q0}>
               <StreamLights grow={grow} k={stream1(t) * (1 - dim)} />
               <BlossomLights grow={grow} light={(id) => light(id) * (1 - 0.5 * dim)} />
             </g>
@@ -281,7 +282,7 @@ const mod: SceneModule = {
   // In safe-area units on the frame: tonight's middle row on the first frame (beat 3's camera, 800 470 at 1.05); the
   // garden's middle (the lantern set apart) on the last.
   handIn: { x: 800, y: 450 + (TONIGHT.row(1).y - 470) * 1.05, s: TONIGHT.row(1).s * 1.05 },
-  handOut: { x: 800, y: 450 + (BED.doubt.y - 706) * 1.12, s: 1.12 },
+  handOut: { x: 800, y: 450 + (lanternAt(DOUBT).y - 690) * 1.1, s: 1.1 },
 }
 
 export default mod

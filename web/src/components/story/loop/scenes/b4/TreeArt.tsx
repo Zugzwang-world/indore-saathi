@@ -307,20 +307,28 @@ export const BeadDefs = memo(function BeadDefs({ id }: { id: string }) {
   )
 })
 
-/** The same tree, small and whole, for the grove: its limbs and blossoms as two paths, drawn once. */
-export const MINI_LIMBS = [TRUNK, ...EDGES].map((e) => e.d).join('')
-/** Its stream: the limbs most rows take (a share over a fifth), one path. */
-const MINI_STREAM = [TRUNK, ...EDGES].filter((e) => e.share > 0.2).map((e) => e.d).join('')
-export const MINI_BLOSSOMS = LEAVES.map((n) => ({ x: n.x, y: n.y - 6, v: leafK(n.leaf ?? 0) }))
+/**
+ * The same tree, small and whole, for the grove and the garden: its limbs, its stream and its blossoms, drawn once. A
+ * grove tree's crown is narrower than the one tree's (x drawn `narrow` as far from its foot), so a bed of them reads as
+ * trees and not a carpet; the blossoms stay round.
+ */
+const FOOT_X = TRUNK.pts[0][0]
+const nx = (x: number, k: number) => FOOT_X + (x - FOOT_X) * k
+const polyline = (e: TEdge, k: number) => e.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${nx(x, k).toFixed(1)} ${y.toFixed(1)}`).join('')
 
-export const MiniTreeDefs = memo(function MiniTreeDefs({ id }: { id: string }) {
+export const MiniTreeDefs = memo(function MiniTreeDefs({ id, narrow }: { id: string; narrow: number }) {
+  const limbs = [TRUNK, ...EDGES].map((e) => polyline(e, narrow)).join('')
+  const stream = [TRUNK, ...EDGES].filter((e) => e.share > 0.2).map((e) => polyline(e, narrow)).join('')
   return (
     <defs>
       <g id={id}>
-        <ellipse cx={TRUNK.pts[0][0]} cy={TRUNK.pts[0][1] + 4} rx={130} ry={26} fill={SHADOW} opacity={0.42} />
-        <path d={MINI_LIMBS} fill="none" stroke={TP.limb} strokeWidth={6} strokeLinecap="round" opacity={0.8} />
-        <path d={MINI_STREAM} fill="none" stroke={TP.stream} strokeWidth={16} strokeLinecap="round" opacity={0.35} />
-        {MINI_BLOSSOMS.map((b, i) => <circle key={i} cx={b.x} cy={b.y} r={14 + 20 * b.v} fill={b.v > 0.8 ? TP.blossomHot : TP.blossom} opacity={0.5 + 0.45 * b.v} />)}
+        <ellipse cx={FOOT_X} cy={TRUNK.pts[0][1] + 4} rx={120} ry={24} fill={SHADOW} opacity={0.42} />
+        <path d={limbs} fill="none" stroke={TP.limb} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.8} />
+        <path d={stream} fill="none" stroke={TP.stream} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" opacity={0.3} />
+        {LEAVES.map((n) => {
+          const v = leafK(n.leaf ?? 0)
+          return <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={(12 + 16 * v).toFixed(1)} fill={v > 0.8 ? TP.blossomHot : TP.blossom} opacity={0.5 + 0.45 * v} />
+        })}
       </g>
     </defs>
   )

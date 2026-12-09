@@ -72,6 +72,6 @@ export const wrongLabel2 = (t: number) => phase(t, 9500, 400, 'out')
 export const SHOTS2: Shot[] = [
   { at: 8000, x: 800, y: 452, zoom: 1 },
   { at: 8250, x: 800, y: 452, zoom: 1.015, ease: 'inOut' },
-  { at: 9800, x: 800, y: 640, zoom: 1.12, ease: 'inOut' },
-  { at: 13200, x: 800, y: 650, zoom: 1.08, ease: 'out' },
+  { at: 9800, x: 800, y: 500, zoom: 1.15, ease: 'inOut' },
+  { at: 13200, x: 800, y: 504, zoom: 1.13, ease: 'out' },
 ]

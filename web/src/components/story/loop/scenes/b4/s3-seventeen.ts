@@ -41,7 +41,7 @@ export const once3 = (t: number) => phase(t, 19750, 450, 'out')
 
 /** The camera's one idea: it settles over the three beds, the lanterns at the frame's middle. */
 export const SHOTS3: Shot[] = [
-  { at: 15000, x: 800, y: 650, zoom: 1.08 },
-  { at: 17600, x: 800, y: 708, zoom: 1.27, ease: 'inOut' },
-  { at: 19600, x: 800, y: 714, zoom: 1.3, ease: 'out' },
+  { at: 15000, x: 800, y: 504, zoom: 1.13 },
+  { at: 17600, x: 800, y: 686, zoom: 1.1, ease: 'inOut' },
+  { at: 19600, x: 800, y: 690, zoom: 1.1, ease: 'out' },
 ]
