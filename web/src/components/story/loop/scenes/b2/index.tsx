@@ -12,12 +12,20 @@ import { LAMP } from '../../art'
 import { Apart, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
-import { ARRIVE, CARD, JARS, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, colDx, onStage, rowHead } from './model'
+import { ARRIVE, CARD, JARS, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, colDx, onStage, rowHead, TARGET, flyEnd } from './model'
 import { BeadDefs, Label, MUTED, WindowLight } from './props'
 import { Room } from './room'
 import { Same18 } from './same18'
 
 const ids = stepsOf(2).map((s) => s.id)
+
+/** Each vessel squashes as the dark road's piece lands in it: a quick catch, then settles (list 7). */
+function catchK(t: number, id: string): number {
+  const pc = PASSES.dark.pieces.find((p) => TARGET[p.from] === id)
+  if (!pc) return 0
+  const dt = t - flyEnd(pc)
+  return dt <= 0 || dt >= 360 ? 0 : Math.min(1, 2.6 * Math.sin(Math.PI * (dt / 360)) * (1 - dt / 360))
+}
 
 /** Each report's place at the start of its row, as the row lands: three different reports, now comparable. */
 function Places({ t, sm }: { t: number; sm: { reports: { id: string; place: string }[] } }) {
@@ -27,7 +35,7 @@ function Places({ t, sm }: { t: number; sm: { reports: { id: string; place: stri
         const rep = sm.reports.find((r) => r.id === id), p = PASSES[id]
         if (!rep || !p) return null
         return <Label key={id} x={rowHead(id).x - 80} y={ROW.y[id] + 12} text={rep.place.replace(/^BCC /, '')} size={36} weight={800} anchor="end"
-          o={phase(t, p.rowAt + p.rowDur, 400, 'out')} />
+          o={phase(t, Math.max(9500, p.rowAt + p.rowDur), 400, 'out')} />
       })}
     </g>
   )
@@ -36,17 +44,6 @@ function Places({ t, sm }: { t: number; sm: { reports: { id: string; place: stri
 const END_CARD = { at: SIGNALS_AT - 300, x: 260, y: 753, s: 1.05 }
 /** The one column lit down all three rows (open issues here), so the eye compares one thing. */
 const COMPARE = 15
-function FlatCard({ t, say, text }: { t: number; say: (k: string) => string; text: string }) {
-  const k = phase(t, END_CARD.at, 700, 'inOut')
-  if (k <= 0) return null
-  return (
-    <g opacity={k} transform={`translate(0 ${r1(24 * (1 - k))})`}>
-      <ReportCard x={END_CARD.x} y={END_CARD.y} s={END_CARD.s} id="dark" words={text} time="" />
-      <Label x={END_CARD.x} y={END_CARD.y - 128} text={say('reads')} size={32} weight={800} o={phase(t, END_CARD.at + 500, 400, 'out')} />
-    </g>
-  )
-}
-const r1 = (n: number) => Math.round(n * 10) / 10
 function EndCard({ t, uid }: { t: number; uid: string }) {
   const k = phase(t, END_CARD.at, 700, 'inOut')
   if (k <= 0) return null
@@ -85,7 +82,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
         {/* the vessels and the window's things belong to the set: the near arcade passes in front of them */}
         <MachineSet part="buckets" view={view} uid={uid} focus={0.12 + 0.88 * lamp}>
-          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} names={phase(t, 700, 500, 'out')} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
+          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} winO={1 - phase(t, STEP1_END + 200, 600, 'inOut')} gulp={(id) => catchK(t, id)} names={phase(t, 700, 500, 'out')} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
         </MachineSet>
         <Depth depth={0.5}><path d={DEAD_GLASS} fill={LAMP.dead} /></Depth>
         <defs>
@@ -103,11 +100,11 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
         <EndCard t={t} uid={uid} />
         <Apart t={t} sm={sm} say={say} />
         <Lights blur={12} strength={0.9} mode="screen">
-          <WindowLight x={WINDOW.x} y={WINDOW.y} k={win.light} />
+          {/* the window leaves in 2.2: its light goes with it (the frame budget, list 7) */}
+          {t < STEP1_END + 800 && <WindowLight x={WINDOW.x} y={WINDOW.y} k={win.light} />}
           <BeadLights t={t} sm={sm} />
         </Lights>
       </Camera>
-      <FlatCard t={t} say={say} text={sm.reports.find((r) => r.id === 'dark')?.text ?? ''} />
       {/* honest, once, at the foot: these are sample reports */}
       <Label x={800} y={872} text={say('sample')} size={32} fill={MUTED} o={phase(t, 300, 400, 'out')} />
     </g>

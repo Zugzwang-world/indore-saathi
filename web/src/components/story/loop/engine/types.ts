@@ -43,9 +43,12 @@ export interface Step {
    *  `at` over `dur`), or `{ at, dur?, k }` on its own clock; the next step without it eases back to 1 over its first
    *  900 ms. `years: false`: the year row (2026, 2027, 2036 under the loop) fades out over the step's first 400 ms and
    *  stays off; the next step without it fades it back. */
+  // yearsLit: how many year marks are lit (LOOP's Ring `yearsLit`, fractional; 1 is 2026, 2 is 2026 and 2027): a number
+  // from the step's start, or { at, dur?, to } rising to `to` from `at` ms over `dur` (600). Kept by every step after it.
   ring?: {
     large: boolean; at?: number; dur?: number; year?: number; quiet?: { at: number; dur?: number; k: number }
     scale?: number | { at: number; dur?: number; k: number }; years?: boolean
+    yearsLit?: number | { at: number; dur?: number; to: number }
   }
 }
 
