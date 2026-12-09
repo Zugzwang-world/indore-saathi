@@ -228,3 +228,49 @@
   .lp-future.is-build .lp-f-cut, .lp-future.is-build .lp-f-grow, .lp-future.is-build .lp-f-light, .lp-future.is-build .lp-f-fade,
   .lp-future.is-build .lp-f-land, .lp-future.is-build .lp-f-spark { animation: none; }
 }
+
+/* LOOP list 4: the poster. The loop up and in on the left; the title and the three steps on the right (the 2027 step,
+   the longest line, gets the most room, so no line runs over three lines); "Indore Saathi" across the bottom under both,
+   the largest thing on the page, with the hook over it and the tagline beside it. */
+.lp-f-in {
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: calc(var(--u) * 30);
+  row-gap: calc(var(--u) * 10);
+  padding: calc(var(--u) * 20) calc(var(--u) * 44) calc(var(--u) * 14) calc(var(--u) * 46);
+}
+.lp-f-left { grid-row: 1; grid-column: 1; align-self: end; place-items: end center; }
+.lp-f-right { grid-row: 1; grid-column: 2; max-width: none; gap: calc(var(--u) * 12); }
+.lp-f-stage { width: min(100%, calc(100cqh - var(--u) * 190)); translate: 0 calc(var(--u) * 18); }
+.lp-f-steps { grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr) minmax(0, 1.15fr); column-gap: calc(var(--u) * 22); }
+.lp-f-art { height: calc(var(--u) * 158); }
+.lp-f-bottom { grid-row: 2; grid-column: 1 / -1; display: grid; gap: calc(var(--u) * 6); min-width: 0; padding-left: calc(var(--u) * 40); position: relative; z-index: 1; }
+.lp-f-bottom .lp-f-hook { display: grid; gap: 0; }
+.lp-f-bottom .lp-f-name { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: calc(var(--u) * 28); row-gap: 0; }
+.lp-f-brand { position: relative; font-size: max(56px, calc(var(--u) * 92)); line-height: 0.96; }
+.lp-f-brandlit {
+  position: absolute; inset: 0; color: #FFE2A8; pointer-events: none; opacity: 0;
+  text-shadow: 0 0 calc(var(--u) * 26) rgba(255, 200, 120, 0.9);
+}
+.lp-future.is-build .lp-f-brandlit { animation: lp-f-sweep 520ms cubic-bezier(0.3, 0, 0.2, 1) both, lp-f-cool 400ms ease-out forwards; }
+@keyframes lp-f-sweep { from { opacity: 1; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes lp-f-cool { from { opacity: 1; } to { opacity: 0; } }
+/* The years lifting off the loop and flying on arcs to the steps (absolutely placed in the section, centred on a point). */
+.lp-f-yfly {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0;
+  font: 900 max(22px, calc(var(--u) * 22))/1 var(--font-display); color: var(--accent);
+  text-shadow: 0 0 14px rgba(255, 190, 110, 0.7), 0 2px 0 rgba(11, 8, 24, 0.8);
+}
+.lp-future.is-build .lp-f-yfly { animation: lp-f-yfly 700ms cubic-bezier(0.45, 0, 0.25, 1) both; }
+@keyframes lp-f-yfly {
+  0% { opacity: 0; transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(0.9); }
+  10% { opacity: 1; }
+  50% { transform: translate(var(--mx), var(--my)) translate(-50%, -50%) scale(1.15); }
+  92% { opacity: 1; transform: translate(var(--ex), var(--ey)) translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(var(--ex), var(--ey)) translate(-50%, -50%) scale(1); }
+}
+.lp-future.is-build .lp-f-year.lp-f-light { animation: lp-f-light 700ms ease-out both; }
+.lp-narrow .lp-f-bottom { grid-row: auto; grid-column: auto; order: 3; }
+.lp-narrow .lp-f-steps { grid-template-columns: minmax(0, 1fr); }
+@media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-yfly, .lp-future.is-build .lp-f-brandlit { animation: none; opacity: 0; } }

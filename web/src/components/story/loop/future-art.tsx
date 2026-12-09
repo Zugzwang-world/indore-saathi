@@ -11,10 +11,11 @@ import { RC } from './ring/palette'
 
 export interface ArtProps { life: number; u: number; id: string }
 
-const VB = '0 0 300 150'
-const Svg = ({ children, id }: { children: ReactNode; id: string }) => (
-  <svg className="lp-f-svg" id={id} viewBox={VB} preserveAspectRatio="xMidYMax meet">{children}</svg>
+const Svg = ({ children, id, vb }: { children: ReactNode; id: string; vb: string }) => (
+  <svg className="lp-f-svg" id={id} viewBox={vb} preserveAspectRatio="xMidYMax meet">{children}</svg>
 )
+/** A pop: up past its size and back, once (the ring arriving). */
+const pop = (e: number) => { const c = clamp01(e) - 1; return 1 + 2.4 * c * c * c + 1.4 * c * c }
 const GROUND = 140
 const SIL = mixLab(TIME.sunrise.sky[1][1], NIGHT, 0.35)
 const WIN = LAMP.glass
@@ -85,7 +86,9 @@ function One({ life, u }: ArtProps) {
         <rect x={70} y={GROUND} width={160} height={3} fill={SIL} />
         {houses.map(([x, w, h, n], i) => <Block key={i} x={x} w={w} h={h} n={n} lit={draw} />)}
       </g>
-      <Mini x={150} y={58} r={58} life={life} draw={draw} on={smooth(u / 300)} />
+      <g transform={`translate(150 58) scale(${pop(smooth((u - 200) / 500)).toFixed(3)}) translate(-150 -58)`}>
+        <Mini x={150} y={58} r={58} life={life} draw={draw} on={smooth(u / 300)} />
+      </g>
     </g>
   )
 }
@@ -122,12 +125,15 @@ function Hall({ life, u }: ArtProps) {
   )
 }
 
-/** 2036: many small rings lit across the city, one after another, as far as the eye goes. */
+/** 2036: a dozen small rings lit across the city, one after another, each popping in. */
 const CITY: [number, number, number, number][] = [
-  [6, 30, 40, 2], [38, 24, 62, 2], [64, 34, 34, 3], [100, 26, 54, 2], [128, 36, 44, 3], [166, 24, 70, 2], [192, 32, 38, 3],
-  [226, 26, 58, 2], [254, 40, 46, 3],
+  [2, 24, 40, 2], [28, 20, 62, 1], [50, 28, 34, 2], [80, 20, 54, 1], [102, 28, 44, 2], [132, 18, 70, 1], [152, 26, 38, 2],
 ]
-const RINGS: [number, number, number][] = [[22, 70, 17], [74, 58, 20], [116, 44, 16], [150, 70, 22], [184, 40, 18], [212, 66, 19], [252, 50, 21], [44, 30, 13], [272, 22, 12]]
+const RINGS: [number, number, number][] = [
+  [18, 84, 12], [50, 92, 11], [90, 78, 12], [122, 88, 11], [156, 80, 12],
+  [32, 56, 11], [70, 48, 12], [108, 54, 11], [146, 46, 12],
+  [16, 26, 10], [56, 20, 10], [128, 18, 10],
+]
 function Many({ life, u }: ArtProps) {
   const city = smooth(u / 500)
   return (
@@ -136,11 +142,11 @@ function Many({ life, u }: ArtProps) {
         {CITY.map(([x, w, h, n], i) => <Block key={i} x={x} w={w} h={h} n={n} lit={smooth((u - 300 - i * 90) / 400)} />)}
       </g>
       {RINGS.map(([x, y, r], i) => {
-        const on = smooth((u - 350 - i * 110) / 380)
-        return on > 0 ? (
-          <g key={i}>
-            <Glow x={x} y={y} r={r * 1.8} color={RC.amber} k={0.4 * on} />
-            <Mini x={x} y={y} r={r} life={life + i * 977} draw={on} on={clamp01(on * 1.5)} />
+        const e = smooth((u - 250 - i * 85) / 320)
+        return e > 0 ? (
+          <g key={i} transform={`translate(${x} ${y}) scale(${pop(e).toFixed(3)}) translate(${-x} ${-y})`}>
+            <Glow x={x} y={y} r={r * 1.9} color={RC.amber} k={0.45 * e} />
+            <Mini x={x} y={y} r={r} life={life + i * 977} draw={1} on={clamp01(e * 1.5)} />
           </g>
         ) : null
       })}
@@ -148,5 +154,5 @@ function Many({ life, u }: ArtProps) {
   )
 }
 
-const wrap = (Draw: (p: ArtProps) => ReactElement) => (p: ArtProps) => <Svg id={p.id}><Draw {...p} /></Svg>
-export const ARTS: ((p: ArtProps) => ReactElement)[] = [wrap(One), wrap(Hall), wrap(Many)]
+const wrap = (Draw: (p: ArtProps) => ReactElement, vb: string) => (p: ArtProps) => <Svg id={p.id} vb={vb}><Draw {...p} /></Svg>
+export const ARTS: ((p: ArtProps) => ReactElement)[] = [wrap(One, '72 0 156 150'), wrap(Hall, '0 0 300 150'), wrap(Many, '-4 0 178 150')]

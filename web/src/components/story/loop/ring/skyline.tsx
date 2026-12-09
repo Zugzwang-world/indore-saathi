@@ -32,7 +32,7 @@ const NEAR: [number, number, number, number][] = [
   [-160, 58, 74, 2], [-70, 70, 56, 3], [560, 64, 92, 2], [660, 52, 60, 2], [820, 84, 78, 3], [1000, 60, 112, 2], [1140, 90, 54, 4],
 ]
 
-export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky?: [number, number]; at?: number; style?: CSSProperties }): ReactElement {
+export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky?: [number, number]; at?: number; style?: CSSProperties; hall?: boolean; pulse?: number }): ReactElement {
   const id = useId().replace(/:/g, '')
   const dawn = p.tone === 'dawn'
   const D = TIME.arrival.sky
@@ -44,7 +44,9 @@ export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky
   const [x0, x1] = p.span ?? [-2600, 2600]
   const [s0, s1] = p.sky ?? [x0, x1]
   const delay = (ms: number): CSSProperties => ({ animationDelay: `${(p.at ?? 0) + ms}ms` })
-  const sunX = -150
+  // the sun stands behind the loop, clear of the buildings (SUN_X in ring/index.tsx)
+  const sunX = -40
+  const pulse = p.pulse ?? 0
   // the closing page builds (at given): CSS motion; built (still, coming back): the morning as it ends, windows out
   const anim = dawn && p.at !== undefined
   const out = (ms: number) => (anim ? { className: 'lk-out', style: delay(ms) } : {})
@@ -74,7 +76,8 @@ export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky
           {(dawn ? S : D).map(([o, c], i) => <stop key={i} offset={o} stopColor={c} stopOpacity={o < 0.4 ? 0 : 1} />)}
         </linearGradient>
         <linearGradient id={`gr${id}`} x1={0} x2={0} y1={H} y2={H + 700} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={ground} /><stop offset="1" stopColor={ground} stopOpacity={0} />
+          {dawn && <stop offset="0" stopColor={mixLab(S[3][1], ground, 0.45)} />}
+          <stop offset={dawn ? 0.14 : 0} stopColor={ground} /><stop offset="1" stopColor={ground} stopOpacity={0} />
         </linearGradient>
         <radialGradient id={`sun${id}`}>
           <stop offset="0" stopColor={S[5][1]} /><stop offset="0.55" stopColor={S[4][1]} /><stop offset="1" stopColor={S[3][1]} />
@@ -88,11 +91,12 @@ export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky
       {dawn && (
           <g clipPath={`url(#up${id})`}>
             <g className={anim ? 'lk-sun' : undefined} style={anim ? delay(200) : undefined}>
-              <Glow x={sunX} y={H} r={620} color={S[4][1]} k={0.75} />
-              <circle cx={sunX} cy={H + 40} r={120} fill={`url(#sun${id})`} />
+              <Glow x={sunX} y={H - 60} r={680} color={S[4][1]} k={0.8} />
+              <circle cx={sunX} cy={H - 70} r={130} fill={`url(#sun${id})`} />
             </g>
           </g>
         )}
+      {dawn && <g className={anim ? 'lk-sun' : undefined} style={anim ? delay(200) : undefined}><Glow x={sunX} y={H + 10} r={520} color={S[4][1]} k={0.45} /></g>}
       {!dawn && <Glow x={0} y={H} r={900} color={D[4][1]} k={0.35} />}
       {/* the ground below the horizon */}
       <rect x={s0} y={H} width={s1 - s0} height={700} fill={`url(#gr${id})`} />
@@ -104,19 +108,19 @@ export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky
           {[0, 1, 2, 3, 4, 5, 6].map((t) => <rect key={t} x={-440 + t * 6} y={H - 24 - t * 17} width={150 - t * 12} height={19} />)}
           <rect x={-470} y={H - 30} width={210} height={32} />
         </g>
-        {NEAR.map(block)}
+        {NEAR.filter(([x, w]) => !dawn || x + w < sunX - 150 || x > sunX + 170).map(block)}
         {/* the mast */}
         <path d={`M ${-250} ${H} L ${-240} ${H - 150} L ${-230} ${H} Z`} fill={near} />
         <circle cx={-240} cy={H - 152} r={4} fill={LAMP.ember} opacity={winO ? 1 : 0} {...out(1500)} />
         {/* BCC: the hall, long and low under its curved roof, its glass front lit tonight */}
-        <g>
-          {!dawn && <Glow x={330} y={H - 40} r={260} color={LAMP.amber} k={0.55} />}
+        {p.hall !== false && <g>
+          {!dawn && <Glow x={330} y={H - 40} r={260 + 80 * pulse} color={LAMP.amber} k={0.55 + 0.4 * pulse} />}
           <path d={`M 170 ${H - 52} Q 330 ${H - 104} 490 ${H - 52} L 490 ${H - 44} Q 330 ${H - 92} 170 ${H - 44} Z`} fill={near} />
           <rect x={186} y={H - 52} width={288} height={54} fill={near} />
-          <rect x={198} y={H - 40} width={264} height={26} rx={3} fill={LAMP.glass} opacity={dawn ? winO : 0.95} {...out(1700)} />
+          <rect x={198} y={H - 40} width={264} height={26} rx={3} fill={pulse > 0.01 ? mixLab(LAMP.glass, '#FFFFFF', 0.45 * pulse) : LAMP.glass} opacity={dawn ? winO : 0.95} {...out(1700)} />
           {Array.from({ length: 11 }, (_, i) => <rect key={i} x={208 + i * 24} y={H - 40} width={3} height={26} fill={near} />)}
-          {!dawn && <rect x={198} y={H - 14} width={264} height={8} fill={LAMP.amber} opacity={0.5} />}
-        </g>
+          {!dawn && <rect x={198} y={H - 14} width={264} height={8} fill={LAMP.amber} opacity={0.5 + 0.5 * pulse} />}
+        </g>}
       </g>
     </svg>
   )

@@ -11,7 +11,7 @@ import { TIME } from './art'
 import { useReduced } from './engine/clock'
 import { say } from './figs'
 import { Ring } from './ring'
-import { BUILD_END } from './ring'
+import { HOOK_B } from './ring'
 import { smooth } from './ring/geom'
 import { Skyline } from './ring/skyline'
 import './future.css'
@@ -27,11 +27,11 @@ const hookWord = () => {
 }
 
 /** The hook, with BCC warm: the same light as the hall on the horizon, so the line points at it. */
-function Hook({ text, style }: { text: string; style: CSSProperties }) {
+function Hook({ text, style, pulse }: { text: string; style: CSSProperties; pulse: number }) {
   const i = text.indexOf('BCC')
   return (
     <p className="lp-a-hook" style={style}>
-      {i < 0 ? text : <>{text.slice(0, i)}<span className="lp-a-bcc">BCC</span>{text.slice(i + 3)}</>}
+      {i < 0 ? text : <>{text.slice(0, i)}<span className="lp-a-bcc" style={pulse > 0.01 ? { textShadow: `0 0 ${(18 * pulse).toFixed(1)}px rgba(255, 181, 71, ${(0.9 * pulse).toFixed(2)})` } : undefined}>BCC</span>{text.slice(i + 3)}</>}
     </p>
   )
 }
@@ -41,17 +41,19 @@ export function Arrival(p: ArrivalProps) {
   const reduced = useReduced()
   const [born] = useState(() => p.life)
   const b = reduced ? undefined : Math.max(0, p.life - born)
-  const h = b === undefined ? 1 : smooth((b - BUILD_END - 200) / 600)
+  const h = b === undefined ? 1 : smooth((b - HOOK_B + 500) / 600)
+  // the hook lands and BCC's windows on the horizon pulse the same warm colour, once a lap of the light after that too
+  const pulse = b === undefined ? 0 : Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (b - HOOK_B) / 1000))))
   return (
     <div className="lp-arrival">
       <div className="lp-a-dusk" style={DUSK} aria-hidden="true" />
       <div className="lp-a-stage">
-        <Skyline tone="dusk" span={[-1500, 1500]} style={{ opacity: b === undefined ? 1 : 0.35 + 0.65 * smooth(b / 900) }} />
+        <Skyline tone="dusk" span={[-1500, 1500]} pulse={pulse} style={{ opacity: b === undefined ? 1 : 0.35 + 0.65 * smooth(b / 900) }} />
         <div className="lp-a-ring" data-loop-ring="">
           <Ring k={1} at={0} state="idle" life={p.life} years={p.years} onStop={p.onStop} build={b} />
         </div>
       </div>
-      {hook ? <Hook text={hook} style={{ opacity: h, transform: h < 1 ? `translateY(${((1 - h) * 12).toFixed(1)}px)` : undefined }} /> : null}
+      {hook ? <Hook text={hook} pulse={pulse} style={{ opacity: h, transform: h < 1 ? `translateY(${((1 - h) * 12).toFixed(1)}px)` : undefined }} /> : null}
     </div>
   )
 }
