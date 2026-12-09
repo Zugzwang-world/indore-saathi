@@ -1,29 +1,14 @@
-// Chapter 6, the city learns, as frames (B12 LEARN; docs/briefs/B12-stage-round-1.md, "LEARN: chapter 6 as frames").
-// One screen each, stepped with the presenter's keys (learn/Frame.tsx): your report moved tonight's forecast, six months
-// of a city, how it learns, the curve, eight agents, crews go out first, the same question twice; then BUILT's frames
-// (how it is built, the closing). The old plates' details sit in one "Under the hood" fold at the chapter's end.
-// Every number is read from web/content/model/ (eval, cards, decisions) or the live forecast; simulated labels show.
-import type { ReactNode } from 'react'
+// Chapter 6, the city learns, as one loop (B13 ENGINE; docs/briefs/B13-the-loop.md): a thin wrapper. His report from
+// chapter 3 (or the sample) becomes the thread that travels the loop: threadOf(mine, forecast, source) into LoopStage.
+// The presenter's keys step it (useStageKeys(6)): each press plays one beat and holds its poster. Nothing under learn/
+// is imported. onApproved has no use in the loop: chapter 5 keeps the approvals.
+import { useMemo, type ReactNode } from 'react'
 import type { DecideResponse, ForecastResponse } from '../../../shared/types'
 import type { Source } from '../../lib/api'
 import type { OwnReport } from '../../lib/story'
-import { FIXTURE, SIM_LABEL } from '../model/files'
+import { threadOf } from './loop/data'
+import { LoopStage, loopNext, loopPrev, stopLoop } from './loop/engine/stage'
 import { useStageKeys } from './stage'
-import { CurvePlate } from './learn/Curve'
-import { DayVsPlate } from './learn/DayVs'
-import { YoursFrame } from './learn/F1Yours'
-import { HistoryFrame } from './learn/F2History'
-import { RingFrame } from './learn/F3Ring'
-import { CurveFrame } from './learn/F4Curve'
-import { AgentsFrame } from './learn/F5Agents'
-import { RaceFrame } from './learn/F6Race'
-import { QuestionFrame } from './learn/F7Question'
-import { framesNext, framesPrev, stopFrames } from './learn/Frame'
-import { LoopPlate } from './learn/Loop'
-import { ReplayPlate } from './learn/Replay'
-import { ScorecardsPlate } from './learn/Scorecards'
-import { BuiltFrame, ClosingFrame } from './learn/tech'
-import './learn/learn.css'
 
 export default function LearnPanel(props: {
   room: string
@@ -40,41 +25,15 @@ export default function LearnPanel(props: {
   /** Every report the presenter made in this room (STAGE's OwnReport). */
   mine?: OwnReport[]
 }) {
-  const { room, head } = props
+  const { mine, forecast, source, head } = props
+  const thread = useMemo(() => threadOf(mine, forecast, source), [mine, forecast, source])
   useStageKeys(6, {
-    next: () => { stopFrames(); return framesNext() },
-    prev: () => { stopFrames(); return framesPrev() },
+    next: () => { stopLoop(); return loopNext() },
+    prev: () => { stopLoop(); return loopPrev() },
   })
   return (
-    <div className="ln ln-frames">
-      {FIXTURE && <p className="ln-fixture" role="note">Stand-in numbers: the model lane’s first run has not landed on this build.</p>}
-      <div className="ln-intro">
-        {head.num}
-        <h2 id="ch-6-h">{head.title}</h2>
-        <p className="s-line">{head.line}</p>
-        {props.actions && <div className="s-actions">{props.actions}</div>}
-        {props.note}
-      </div>
-      <YoursFrame room={room} forecast={props.forecast} source={props.source} error={props.error} mine={props.mine} onReport={props.onReport} onApproved={props.onApproved} />
-      <HistoryFrame />
-      <RingFrame forecast={props.forecast} mine={props.mine} />
-      <CurveFrame />
-      <AgentsFrame />
-      <RaceFrame />
-      <QuestionFrame />
-      <BuiltFrame />
-      <ClosingFrame room={room} />
-      <details className="ln-hood lf-hood">
-        <summary>Under the hood</summary>
-        <div className="ln-hood-body">
-          <p className="ln-truth">{SIM_LABEL}</p>
-          <LoopPlate />
-          <CurvePlate />
-          <ScorecardsPlate />
-          <ReplayPlate />
-          <DayVsPlate />
-        </div>
-      </details>
+    <div className="lp-chapter">
+      <LoopStage thread={thread} forecast={forecast} source={source} head={{ ...head, actions: props.actions, note: props.note }} />
     </div>
   )
 }

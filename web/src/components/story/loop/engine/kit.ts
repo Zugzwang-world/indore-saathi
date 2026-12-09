@@ -160,3 +160,12 @@ export function arc(t: number, start: number, dur: number, from: [number, number
   const u = 1 - p
   return [u * u * x0 + 2 * u * p * cx + p * p * x1, u * u * y0 + 2 * u * p * cy + p * p * y1]
 }
+
+/**
+ * Beat 6 (B13 ENGINE): the stage sets the dial, large, over the beat's drawing: its box centred on (x, y), d units across
+ * (safe-area units), its ring of radius `ring` round that centre. In beat 6 the dial draws only the ring, its five stops
+ * and their names: everything inside the ring (the chief, the day count, reports streaming round) is the beat's own.
+ * The names reach out about 150 px each side, 40 px above and 60 px below the box: keep about x 250 to 950 and
+ * y 170 to 690 free of anything else that must read.
+ */
+export const DIAL6 = { x: 600, y: 420, d: 300, ring: 105 }

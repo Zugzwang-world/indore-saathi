@@ -13,7 +13,8 @@ import '../loop.css'
 import { CastSheet, SHEET_PAGES } from '../cast/sheet'
 import { Trial } from '../cast/trial'
 import { threadOf } from '../data'
-import { BeatDrawing, LoopStage, beatOf, lineOf, loopGo, loopNext, loopPrev, loopSeek, titleOf, useLoop } from '../engine/stage'
+import { BeatDrawing, LoopStage, beatOf, lineOf, loopGo, loopNext, loopPrev, loopSeek, playLoop, titleOf, useLoop } from '../engine/stage'
+import { CHAPTERS } from '../../../../lib/story'
 import { CAPTURE, URL_STILL } from '../engine/clock'
 import { SAFE_H, SAFE_W, viewFor } from '../engine/kit'
 import { BEATS } from '../scenes'
@@ -21,6 +22,14 @@ import './dev.css'
 
 const q = new URLSearchParams(location.search)
 const thread = threadOf(undefined, undefined, undefined)
+const c6 = CHAPTERS[5]
+/** Chapter 6's head as StoryPage gives it (its "Do it for me" plays the loop here). */
+const HEAD = {
+  num: <p className="s-num"><span>6</span>{c6.side ?? c6.name}</p>,
+  title: c6.title,
+  line: c6.line,
+  actions: <button type="button" className="btn primary s-do-btn" onClick={() => void playLoop()}>Do it for me</button>,
+}
 
 function useArrows() {
   useEffect(() => {
@@ -45,7 +54,7 @@ function BeatPage({ n }: { n: number }) {
       {bare ? (
         <div className="dv-bare"><BareBeat n={n} t={s.at === n ? s.t : b.duration} /></div>
       ) : (
-        <LoopStage thread={thread} />
+        <div className="dv-stage story"><section className="s-ch s-ch-6"><div className="lp-chapter"><LoopStage thread={thread} head={HEAD} /></div></section></div>
       )}
       {!CAPTURE && (
         <div className="dv-bar">
@@ -132,7 +141,7 @@ function TrialPage() {
 /** ?chapter: chapter 6's stage from the arrival, stepped by the keys. */
 function Chapter() {
   useArrows()
-  return <div className="dv-chapter"><LoopStage thread={thread} /></div>
+  return <div className="dv-chapter story"><section className="s-ch s-ch-6"><div className="lp-chapter"><LoopStage thread={thread} head={HEAD} /></div></section></div>
 }
 
 function Index() {
@@ -165,7 +174,8 @@ function Dev() {
   const beat = q.get('beat')
   if (beat !== null) {
     const n = Number(beat) || 1
-    if (CAPTURE) { loopGo(n, false); loopSeek(0) } else if (URL_STILL) loopGo(n, false)
+    if (URL_STILL) loopGo(n, false)
+    else if (CAPTURE) { loopGo(n, false); loopSeek(0) }
     else loopGo(n, true)
   } else if (q.has('chapter')) loopGo(0, false)
 }
