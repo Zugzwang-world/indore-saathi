@@ -12,7 +12,7 @@ import { LEAVE, ph } from './ease'
 import { END, M, Q, R, START } from './time'
 
 const steps: Step[] = [
-  { id: 'memory', end: END[0], keys: [M.born, M.landed, M.wrap + M.wrapDur, M.figure], figureAt: M.figure, ring: { large: true, at: M.wrap, dur: M.wrapDur } },
+  { id: 'memory', end: END[0], keys: [M.born, M.landed, M.wrap + M.wrapDur, M.figure], figureAt: M.figure, ring: { large: true, at: M.wrap, dur: M.wrapDur, year: M.figure } },
   { id: 'day1-day90', end: END[1], keys: [Q.ask, Q.guesses + 200, Q.figure], figureAt: Q.figure },
   { id: 'in-place', end: END[2], keys: [R.open + 1200, R.light, R.arrive, R.figure], figureAt: R.figure },
 ]

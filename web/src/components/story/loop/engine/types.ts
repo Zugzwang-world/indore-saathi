@@ -34,8 +34,9 @@ export interface Step {
   figureAt?: number
   /** The loop grows from the thumbnail into the large loop at the stage's centre (RING_STAGE) during this step, starting
    *  `at` ms after the step's start (default 0) and taking `dur` ms (default 900). The next step without it shrinks it back
-   *  the same way. Beat 6 step 1 uses it. */
-  ring?: { large: boolean; at?: number; dur?: number }
+   *  the same way. Beat 6 step 1 uses it. `year`: ms from the step's start at which the next year mark lights (2027 in beat 6
+   *  step 1); before it, and on every screen before this step, the count stays as it was. */
+  ring?: { large: boolean; at?: number; dur?: number; year?: number }
 }
 
 export interface Anchor { x: number; y: number; s: number }
