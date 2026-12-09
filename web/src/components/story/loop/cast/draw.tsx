@@ -21,7 +21,7 @@ export type Look = 0 | 1 | 2 | 3
  * 2 salwar kameez with a dupatta and a braid, 3 shirt, trousers and a satchel. `phone` 0..1 lifts the phone from the
  * hip to beside the face; `glow` lights its screen.
  */
-export function CitizenG({ p, look, phone = 1, glow = 0, uid }: { p: Paint; look: Look; phone?: number; glow?: number; uid: string }): ReactElement {
+export function CitizenG({ p, look, phone = 1, glow = 0, uid }: { p: Paint; look: Look; phone?: number; glow?: number; uid?: string }): ReactElement {
   const woman = look === 1 || look === 2
   // the front arm: shoulder, elbow, hand, from down (hip) to up (beside the face)
   const ex = lerp(20, 36, phone), ey = lerp(-146, -160, phone)
@@ -30,7 +30,7 @@ export function CitizenG({ p, look, phone = 1, glow = 0, uid }: { p: Paint; look
   const phoneAt = tf(hx, hy - 2, 1, lerp(60, -8, phone))
   return (
     <g>
-      {p.glows && glow > 0 && <Glow id={`${uid}-ph`} x={hx + 2} y={hy - 16} r={64} o={glow * 0.9} />}
+      {p.glows && glow > 0 && <Glow x={hx + 2} y={hy - 16} r={70} o={glow} />}
       {/* behind the body: the satchel, the pallu's fall, the dupatta's ends, the braid */}
       {look === 3 && <Part p={p} r="drape" d={box(-36, -176, 20, 58, 7)} />}
       {look === 1 && <Part p={p} r="drape" d="M-20 -188 Q-38 -150 -42 -94 L-29 -96 Q-25 -146 -9 -190 Z" />}
@@ -68,10 +68,10 @@ export function CitizenG({ p, look, phone = 1, glow = 0, uid }: { p: Paint; look
       {/* the front arm and the phone */}
       <Limb p={p} r="cloth" d={arm} w={12} />
       <g transform={phoneAt}>
-        <Part p={p} r="dark" d={box(-9, -30, 19, 32, 4)} />
-        <Part p={p} r={glow > 0.5 ? 'screen' : 'dark'} d={box(-6.5, -27, 14, 25, 2)} />
+        <Part p={p} r="dark" d={box(-9.5, -31, 20, 34, 4)} />
+        <Part p={p} r={glow > 0.5 ? 'screen' : 'legs'} d={box(-7.5, -28.5, 16, 29, 3)} />
       </g>
-      <Part p={p} r="skin" d={circ(hx, hy, 6.5)} />
+      <Part p={p} r={glow > 0.5 ? 'litHand' : 'skin'} d={circ(hx, hy, 7)} />
     </g>
   )
 }
@@ -79,13 +79,13 @@ export function CitizenG({ p, look, phone = 1, glow = 0, uid }: { p: Paint; look
 // ------------------------------------------------------------------ the city
 
 /** The old city's street lamp: a plinth, a fluted post, a lantern under a cap. Base at the origin, 316 units tall. */
-export function LampG({ p, on = 1, uid }: { p: Paint; on?: number; uid: string }): ReactElement {
+export function LampG({ p, on = 1, uid }: { p: Paint; on?: number; uid?: string }): ReactElement {
   return (
     <g>
       {p.glows && on > 0 && (
         <>
-          <Glow id={`${uid}-pool`} x={0} y={0} r={190} ry={34} o={on * 0.8} />
-          <Glow id={`${uid}-lamp`} x={0} y={-276} r={130} o={on} />
+          <Glow x={0} y={0} r={190} ry={34} o={on * 0.8} />
+          <Glow x={0} y={-276} r={130} o={on} />
         </>
       )}
       <Part p={p} r="metal" d="M-16 0 V-20 Q-16 -28 -9 -30 H9 Q16 -28 16 -20 V0 Z" />
@@ -123,7 +123,7 @@ export function RajwadaG({ p, lit = 0.6 }: { p: Paint; lit?: number }): ReactEle
       <Part p={p} r="stone" d={box(-172, -172, 344, 172)} />
       {storeys.map((y) => <Part key={y} p={p} r="trim" d={box(-176, y - 4, 352, 8)} />)}
       <Part p={p} r="trim" d={box(-168, -444, 336, 10)} />
-      <g opacity={0.45 + 0.55 * lit}>{wins.map((d, i) => <Part key={i} p={p} r="win" d={d} />)}</g>
+      <g opacity={0.3 + 0.45 * lit}>{wins.map((d, i) => <Part key={i} p={p} r="win" d={d} />)}</g>
       <Part p={p} r="gate" d="M-40 0V-98Q0 -150 40 -98V0Z" />
       <Part p={p} r="wood" d={box(-172, -478, 42, 36)} />
       <Part p={p} r="wood" d={box(130, -478, 42, 36)} />
@@ -136,7 +136,7 @@ export function RajwadaG({ p, lit = 0.6 }: { p: Paint; lit?: number }): ReactEle
 }
 
 /** A food stall at night: a counter, two posts, a striped awning with a scalloped edge and its one bulb. Base at the origin. */
-export function StallG({ p, uid, bulb = 1 }: { p: Paint; uid: string; bulb?: number }): ReactElement {
+export function StallG({ p, uid, bulb = 1 }: { p: Paint; uid?: string; bulb?: number }): ReactElement {
   const stripes: string[] = []
   for (let i = 0; i < 8; i++) {
     if (i % 2) continue
@@ -146,7 +146,7 @@ export function StallG({ p, uid, bulb = 1 }: { p: Paint; uid: string; bulb?: num
   const scallops = Array.from({ length: 8 }, (_, i) => `M${-84 + i * 21} -172a10.5 10.5 0 0 0 21 0Z`)
   return (
     <g>
-      {p.glows && bulb > 0 && <Glow id={`${uid}-bulb`} x={0} y={-150} r={90} o={bulb * 0.7} />}
+      {p.glows && bulb > 0 && <Glow x={0} y={-150} r={90} o={bulb * 0.7} />}
       <Part p={p} r="metal" d={box(-74, -172, 7, 108)} />
       <Part p={p} r="metal" d={box(67, -172, 7, 108)} />
       <Part p={p} r="awn1" d="M-86 -172L-80 -202H80L86 -172Z" />
