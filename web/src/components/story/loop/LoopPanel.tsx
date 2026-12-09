@@ -16,7 +16,7 @@ import Arrival from './Arrival'
 import { useReduced } from './engine/clock'
 import { BeatDrawing, stageView, toPx, useBox } from './engine/drawing'
 import {
-  CLOSING, beatOf, handoffOf, holdLife, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
+  CLOSING, beatOf, handoffOf, holdLife, ringStop, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK,
 } from './engine/store'
 import type { View } from './engine/kit'
@@ -120,10 +120,12 @@ function Marks({ at }: { at: number }) {
 }
 
 /** The one Ring, placed between its thumbnail box and its large box by k. */
-function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement | null; years: 1 | 2 | 3 }) {
+function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement | null }) {
   const k = useRingK()
   const life = useLife()
   const { state } = useLoopAt()
+  const lit = useLoopFact((s) => ringStop(s))
+  const years = useLoopFact((s) => yearsOf(s))
   const settled = k >= 0.999
   // On the arrival and the closing page their own ring is the loop once k has landed. A closing page with no ring of its
   // own (round 1's Future) gets none: the loop never sits over its words.
@@ -136,12 +138,11 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   const x = p.thumb.x + (p.large.x - p.thumb.x) * k
   const y = p.thumb.y + (p.large.y - p.thumb.y) * k
   const d = p.thumb.d + (p.large.d - p.thumb.d) * k
-  const stop = p.at >= 1 && p.at <= 5 ? p.at : p.at === 0 ? 0 : 6
   const small = k < 0.5
   return (
     <div className={`lp-ring${small ? ' small' : ''}`} style={{ left: x - d / 2, top: y - d / 2, width: d, height: d }}
       onClick={small ? () => loopGo(0, 0, false) : undefined} role={small ? 'button' : undefined} aria-label={small ? 'Back to the loop' : undefined}>
-      <Ring k={k} at={stop} state={state} life={life} years={p.years} onStop={k > 0.9 ? (n) => loopGo(n, 0, true) : undefined} />
+      <Ring k={k} at={lit} state={state} life={life} years={years} onStop={k > 0.9 ? (n) => loopGo(n, 0, true) : undefined} />
     </div>
   )
 }
@@ -221,7 +222,6 @@ export default function LoopPanel(p: { head?: LoopHead }) {
   // The large box: the arrival's ring for the arrival and beat 1's first step (it shrinks from there), the closing page's
   // ring there, and the stage's own place (RING_STAGE) inside a beat.
   const large = at === 0 || (at === 1 && step === 0) ? arrBox ?? arrFallback : at >= CLOSING ? futBox ?? stageRing : stageRing
-  const years: 1 | 2 | 3 = at >= CLOSING ? 3 : at === 6 ? 2 : 1
 
   return (
     <div ref={setRoot} className={`lp-root lp-stage lp-${mode}`} data-at={at} data-step={step} data-state={state}
@@ -257,7 +257,7 @@ export default function LoopPanel(p: { head?: LoopHead }) {
           <Future arrived={!again} still={reduced || again} />
         </div>
       )}
-      <FloatingRing thumb={thumb} large={large} at={at} own={own} years={years} />
+      <FloatingRing thumb={thumb} large={large} at={at} own={own} />
       <p className="lp-foot">{MODEL_LABEL}</p>
     </div>
   )
