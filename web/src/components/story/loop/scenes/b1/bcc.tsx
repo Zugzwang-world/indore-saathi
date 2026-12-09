@@ -62,6 +62,12 @@ export interface BccState {
 }
 
 const CAR_COLOR = ['#D35F5F', '#5E7FA8']
+/** Gate 2's jam (S1 list 3, item 2): a nearer lane of cars bumper to bumper under the arch, brake lights red, so the
+ * picture says the report before the card does. They roll out with the far lane when the gate opens (beat 5). */
+const JAM = [{ x: 840, c: '#8B6FB0' }, { x: 1010, c: '#C9A44B' }, { x: 1250, c: '#4F8F86' }, { x: 1490, c: '#B5726A' }]
+const JAM_Y = 884
+/** The dark road's cold: a blue shadow over the parking road while its lamp is dead (gone as the lamp is relit). */
+const COLD = '#14244E'
 
 export function Bcc(s: BccState) {
   const n = Math.max(0, Math.min(1, s.night))
@@ -79,8 +85,20 @@ export function Bcc(s: BccState) {
         {SPOT.stalls.map((a, i) => <VendorAtStall key={i} {...at(a)} life={s.life} seed={i + 1} bulb={1} light={IN_LIGHT.vendor} />)}
         <Crowd {...at(SPOT.crowd)} count={6} rows={2} w={420} facing={1} seed={5} life={s.life} light={IN_LIGHT.crowd} />
         <Volunteer {...at(SPOT.volunteer)} pose={guideAtGate(s.life, 2)} light={IN_LIGHT.volunteer} />
+        {/* the dark road, cold blue while its lamp is out */}
+        <defs>
+          <radialGradient id={`${s.uid ?? 's1'}-cold`}>
+            <stop offset="0" stopColor={COLD} stopOpacity={0.75} />
+            <stop offset="0.6" stopColor={COLD} stopOpacity={0.45} />
+            <stop offset="1" stopColor={COLD} stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        {s.lamp < 1 && <ellipse cx={SPOT.lamp.x + 60} cy={700} rx={460} ry={300} fill={`url(#${s.uid ?? 's1'}-cold)`} opacity={1 - s.lamp} />}
         {SPOT.queue.map((q, i) => (
           <Car key={i} {...at(q, rollCars * (1 + 0.1 * i))} color={CAR_COLOR[i]} brake={brake(i)} lights={0.4 + 0.6 * n} />
+        ))}
+        {JAM.map((c, i) => (
+          <Car key={`j${i}`} x={c.x + rollCars * (1.15 + 0.1 * i)} y={JAM_Y} s={sAt({ s: 1 + (JAM_Y - 760) * 0.0024 })} color={c.c} brake={brake(i + 2)} lights={0.4 + 0.6 * n} />
         ))}
         <Auto {...at(SPOT.auto, s.roll)} lights={0.4 + 0.6 * n}>
           {s.passenger && <Citizen who="auto" x={AUTO_SEAT.x + (s.passenger.dx ?? 0)} y={AUTO_SEAT.y} s={1} pose={posed(s.passenger, 17)} light={s.passenger.light ?? IN_LIGHT.passenger} />}

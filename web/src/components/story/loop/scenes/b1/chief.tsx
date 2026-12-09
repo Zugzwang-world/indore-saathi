@@ -31,15 +31,17 @@ export const CHIEF = { x: 800, y: -230, s: 1.15 }
 /** The four that light stand at the front, the dark road's two at the outer ends (so its card goes two ways); the four
  * that wait stand behind, smaller. */
 export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: boolean }[] = [
-  { id: 'water', x: 200, y: -250, s: 0.85, front: false },
-  { id: 'roads', x: 420, y: -290, s: 0.85, front: false },
-  { id: 'emergency', x: 1180, y: -290, s: 0.85, front: false },
-  { id: 'event_ops', x: 1400, y: -250, s: 0.85, front: false },
+  // the agents that wait: faint silhouettes far off, behind and to the sides (S1 list 3: four must read as four)
+  { id: 'water', x: 150, y: -330, s: 0.55, front: false },
+  { id: 'roads', x: 330, y: -360, s: 0.55, front: false },
+  { id: 'emergency', x: 1270, y: -360, s: 0.55, front: false },
+  { id: 'event_ops', x: 1450, y: -330, s: 0.55, front: false },
   // stepped down (ART, 00:35): smaller than round 1's 1.25, so the chief leads
-  { id: 'women_safety', x: 340, y: -50, s: 1.02, front: true },
-  { id: 'sanitation', x: 625, y: -25, s: 1.02, front: true },
-  { id: 'traffic', x: 975, y: -25, s: 1.02, front: true },
-  { id: 'streetlights', x: 1260, y: -50, s: 1.02, front: true },
+  // the four that light: one ground line, closer to the chief, larger than the waiting ones but under him
+  { id: 'women_safety', x: 360, y: -40, s: 1.15, front: true },
+  { id: 'sanitation', x: 610, y: -40, s: 1.15, front: true },
+  { id: 'traffic', x: 990, y: -40, s: 1.15, front: true },
+  { id: 'streetlights', x: 1240, y: -40, s: 1.15, front: true },
 ]
 const at = (id: AgentId) => AGENTS.find((a) => a.id === id)!
 /** An agent's front hand holding a card up (Agent's armF 100: hand at 30 + 45, -96 - 8), with the card above it. */
@@ -48,9 +50,9 @@ const handOf = (id: AgentId) => { const a = at(id); return { x: a.x + 75 * a.s, 
 const ORDER: SummitReportId[] = ['garbage', 'traffic', 'dark']
 /** The fan at the chief's side where the cards gather, and the place at his other side where he reads one. */
 const FAN: Record<SummitReportId, { x: number; y: number; r: number }> = {
-  garbage: { x: 540, y: -500, r: -10 },
-  traffic: { x: 566, y: -484, r: -4 },
-  dark: { x: 592, y: -468, r: 2 },
+  garbage: { x: 700, y: -400, r: -10 },
+  traffic: { x: 726, y: -388, r: -4 },
+  dark: { x: 752, y: -376, r: 2 },
 }
 const READ = { x: 1060, y: -440, s: 0.86 }
 const FAN_S = 0.5
@@ -92,11 +94,15 @@ function cardAt(id: SummitReportId, u: number, twin = false) {
   const P = PLAN[id]
   const fan = FAN[id]
   if (u < P.toRead) {
-    const s0 = CARD[id].s / FRAME.hold.zoom
+    // step 1's hold ends with each report as its slip (0.95 on the frame); it flies as the slip, growing to the full
+    // card's width, and opens into the card in his hands
+    const s0 = (0.95 * CARD[id].s) / FRAME.hold.zoom
     const dip = u < P.lift ? 6 * Math.sin(Math.PI * (u / Math.max(1, P.lift))) : 0
     const p = phase(u, P.lift, P.fan - P.lift, 'inOut')
-    const q = quad(p, CARD[id], fan, 90)
-    return { x: q.x, y: q.y + dip, s: s0 + (FAN_S - s0) * p, r: fan.r * p, compact: false }
+    const q = quad(p, CARD[id], fan, 60)
+    const slip = p < 0.9
+    const sc = s0 + ((FAN_S * 400) / 120 - s0) * p
+    return { x: q.x, y: q.y + dip, s: slip ? sc : FAN_S, r: fan.r * p, compact: slip }
   }
   if (u < P.hand) {
     const p = phase(u, P.toRead, P.read - P.toRead, 'snap')
@@ -123,7 +129,8 @@ function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitR
   const hop = Math.sin(Math.PI * phase(u, land, 260, 'out'))
   const holds = u >= land
   // a step below the chief (ART, 00:35): an agent lights to 0.7 when its card lands, never to full
-  const lit = 0.7 * track(u, [[land - 100, 0], [land + 220, 1, 'out']])
+  // its lantern flares on the catch, then settles a step below the chief
+  const lit = track(u, [[land - 100, 0], [land + 120, 1, 'out'], [land + 650, 0.7, 'inOut']])
   const lean = (g.x < 800 ? 1 : -1) * (5 * reach * (1 - phase(u, land + 100, 300, 'inOut')))
   const breath = 1 + 0.012 * sway(g.x, life, 0.3)
   const arm = holds ? 150 - 50 * phase(u, land + 60, 260, 'out') : 14 + 136 * reach
@@ -152,6 +159,7 @@ export function OneChief(a: SceneArgs) {
     [4900, { armF: 12, armB: 12, glow: 0.7 }, 'inOut'],
   ], { armF: 80, look: 60 })
   const named = phase(u, 1500, 400, 'out')
+  const rise = phase(u, 250, 1500, 'out')
   // The four that wait: unlit, breathing, glancing at the card in the chief's hands.
   const glance = reading ? 0.6 : 0
   return (
@@ -161,13 +169,13 @@ export function OneChief(a: SceneArgs) {
         <ellipse cx={CHIEF.x} cy={-60} rx={720} ry={130} fill={C.kind.place} opacity={0.07 * named} />
         {AGENTS.filter((g) => !g.front).map((g, i) => (
           <g key={g.id} transform={`translate(${g.x} ${g.y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
-            <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.85} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
+            <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.22} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
           </g>
         ))}
         {/* His own mint lantern light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
-        <Chief x={CHIEF.x} y={CHIEF.y} s={CHIEF.s} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
+        <Chief x={CHIEF.x} y={CHIEF.y + 300 * (1 - rise)} o={Math.min(1, rise * 1.6)} s={CHIEF.s} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
-          <Label x={CHIEF.x - 96} y={CHIEF.y - 150} text={a.say('chief')} size={44} anchor="end" o={named} />
+          <Label x={CHIEF.x + 64} y={CHIEF.y - 14} text={a.say('chief')} size={44} o={named} />
         )}
         {AGENTS.filter((g) => g.front).map((g) => {
           const card = ORDER.find((r) => PLAN[r].to.includes(g.id))!

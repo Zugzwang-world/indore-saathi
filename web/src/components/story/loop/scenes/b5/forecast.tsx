@@ -13,7 +13,8 @@ import { CITY_ANCHORS, CitySet } from '../../sets'
 
 export const LEN = 8000
 export const FIGURE_AT = 6000
-export const KEYS = [2400, 4400, 5800]
+// keys on frames where something happens (board critic, 01:09): the evenings lighting, the calendar's drop, BCC's row
+export const KEYS = [2100, 3400, 4400]
 
 /** The forecast is the models' light (violet-white); amber only where a report changed it (the parking road). */
 export const MODEL_LIGHT = MODEL.core
@@ -96,9 +97,11 @@ export function Forecast({ a, t, fade = 0 }: { a: SceneArgs; t: number; fade?: n
       <Glow x={B.x} y={B.y} r={LIGHT.glow.forecast.r * 1.8 * (bcc ? Math.sqrt(bcc.in10 / 10) : 0) * swap} color={LIGHT.glow.forecast.color} k={LIGHT.glow.forecast.k} />
       {bcc && <Pool x={B.x} y={B.y} s={B.s * 1.15} chance={bcc.in10 / 10} k={swap} tilt={1} />}
       <BccOnMap x={B.x} y={B.y} z={z} lit={0.4 + 0.6 * swap} />
+      {/* BCC named as the landmark it is (list 3, item 5) */}
+      <Label x={B.x - 70 / z} y={B.y + 14 / z} text="BCC" size={30} anchor="end" o={phase(t, 1800, 400, 'out')} />
       {bcc && (
         <TenEvenings x={B.x + BCC_TALLY.dx} y={B.y + BCC_TALLY.dy} s={0.95 / z} rows={2}
-          lit={bcc.in10 * phase(t, 4600, 700, 'inOut')} o={phase(t, 4500, 200)} />
+          lit={Math.min(1, phase(t, 3600, 250)) + (bcc.in10 - 1) * phase(t, 3850, 550, 'linear')} o={phase(t, 3500, 200)} />
       )}
       {/* The parking road's own chance of another dark-road report: from about one evening in ten to about three. */}
       <g opacity={phase(t, 5200, 250) * keep}>
@@ -110,14 +113,7 @@ export function Forecast({ a, t, fade = 0 }: { a: SceneArgs; t: number; fade?: n
       </g>
       {cal > 0 && (
         <g opacity={cal * keep} transform={`translate(${CAL.x} ${CAL.y + 30 * (1 - cal)}) scale(${1 / z})`}>
-          <CalendarPage x={0} y={0} s={0.95} r={-4 * (1 - landed)} day={day[0]} month={day[1]} weekday={a.fig('SUMMIT_WEEKDAY')} mark={0} />
-          {/* The ring round the date in amber, not CAST's red (red is only for the mark on a report; ART, 00:35): CAST's
-              own ring geometry (r 44 about 0, 10), drawn on as before. */}
-          {ribbon > 0 && (
-            <g transform={`rotate(${(-4 * (1 - landed)).toFixed(2)}) scale(0.95)`}>
-              <circle cx={0} cy={10} r={44} fill="none" stroke={LAMP.amber} strokeWidth={6} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ribbon} strokeLinecap="round" transform="rotate(-90 0 10)" />
-            </g>
-          )}
+          <CalendarPage x={0} y={0} s={0.95} r={-4 * (1 - landed)} day={day[0]} month={day[1]} weekday={a.fig('SUMMIT_WEEKDAY')} mark={ribbon} />
           <Label x={0} y={122} text={a.say('summit_tonight')} size={40} anchor="middle" o={ribbon} />
           <path d={`M-40 140 Q-120 ${150 + 40 * landed} ${(B.x - CAL.x) * z + 20} ${(B.y - CAL.y) * z - 30}`} fill="none" stroke={MODEL.glow} strokeWidth={3} strokeDasharray="2 9" strokeLinecap="round" opacity={landed} />
         </g>
@@ -134,7 +130,7 @@ export function TonightsForecast(a: SceneArgs) {
         <CitySet time="night" view={a.view} uid="s1-b5" />
         <Forecast a={a} t={t} />
       </Camera>
-      <Label x={720} y={78} text={a.say('legend')} size={40} anchor="middle" long o={phase(t, 5600, 500, 'out')}
+      <Label x={720} y={78} text={a.say('legend')} size={40} anchor="middle" long o={phase(t, 3900, 450, 'out')}
         to={[MAP_BCC.x, MAP_BCC.y - 75]} />
       <Label x={1560} y={874} text={a.say('label')} size={30} anchor="end" long o={0.85} />
     </g>

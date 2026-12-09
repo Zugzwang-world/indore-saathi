@@ -8,7 +8,7 @@
 import type { ReactElement } from 'react'
 import type { AgentId } from '../../../../../../shared/types'
 import type { SceneArgs } from '../../engine/types'
-import { LIGHT, Label, LAMP } from '../../art'
+import { LIGHT, Label, LAMP, NIGHT } from '../../art'
 import {
   BinBag, Citizen, CrewCart, EMPTY_BIN, Electrician, Ladder, Patrol, RELIGHT, SanitationCrew, TrafficPolice, Volunteer, emptyBin, handAt,
   inPool, openGate, relight, roadWomanAtEase, walkBeside, type PersonProps,
@@ -67,9 +67,9 @@ const GATE_AT = 3900
  * the cart and Gate 2 (open, the traffic flowing) each send a spark home to the loop's History stop (./home). */
 const HOME_AT = 5200
 const FIXED: Fixed[] = [
-  { id: 'dark', x: LANTERN.x, y: LANTERN.y, at: HOME_AT },
-  { id: 'garbage', x: BIN.x0 + EMPTY_BIN.cart * BIN.s, y: BIN.y - 30, at: HOME_AT + 250 },
-  { id: 'traffic', x: SPOT.gate.x, y: SPOT.gate.y - 45, at: HOME_AT + 500 },
+  { id: 'dark', x: LANTERN.x, y: LANTERN.y, at: LAMP_ON + 200 },
+  { id: 'garbage', x: BIN.x0 + EMPTY_BIN.cart * BIN.s, y: BIN.y - 30, at: HOME_AT + 100 },
+  { id: 'traffic', x: SPOT.gate.x, y: SPOT.gate.y - 45, at: HOME_AT + 450 },
 ]
 
 const CREW: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = {
@@ -140,7 +140,7 @@ export function CrewsFirst(a: SceneArgs) {
       {dis > 0 && (
         <g opacity={dis}>
           <Camera t={u} view={a.view} shots={BCC_SHOTS_2} life={a.life} drift={u >= FIGURE_AT ? 3 : 0}>
-            <Bcc night={1} lamp={lamp} heap={bin.binFull} roll={140 * gate.flow} rollCars={680 * gate.flow}
+            <Bcc night={1} lamp={lamp} heap={bin.binFull} roll={110 + 140 * gate.flow} rollCars={680 * gate.flow}
               calm={gate.gate} life={a.life} view={a.view} uid="s1-b5b"
               glow={
                 <Layer depth={0.5}>
@@ -167,11 +167,20 @@ export function CrewsFirst(a: SceneArgs) {
                   <CrewCart x={BIN.x0 + EMPTY_BIN.cart * BIN.s} y={BIN.y} s={BIN.s} load={bin.cartLoad} />
                   {/* Traffic opens Gate 2 and sweeps the cars on. */}
                   <TrafficPolice x={SPOT.police.x} y={SPOT.police.y} s={sAt(SPOT.police)} pose={gate.pose} light={gateLight} />
+                  {/* The hold ranked (board critic, 01:09): the relit lamp and the woman in its light lead; the other fixes, the
+                      crowd and the hall step down into the night as the camera pulls back. */}
+                  <defs>
+                    <linearGradient id="s1-rank" x1={620} x2={1000} y1={0} y2={0} gradientUnits="userSpaceOnUse">
+                      <stop offset={0} stopColor={NIGHT} stopOpacity={0} />
+                      <stop offset={1} stopColor={NIGHT} stopOpacity={0.42} />
+                    </linearGradient>
+                  </defs>
+                  <rect x={620} y={-300} width={1500} height={1400} fill="url(#s1-rank)" opacity={phase(u, 4700, 900, 'inOut')} />
                 </g>
               } />
           </Camera>
           {/* No badges: the fixes are the evidence. Each fixed thing sends its light home to the loop's History stop. */}
-          <HomeSparks u={u} view={a.view} shots={BCC_SHOTS_2} fixed={FIXED} />
+          <HomeSparks u={u} life={a.life} view={a.view} shots={BCC_SHOTS_2} fixed={FIXED} />
         </g>
       )}
       {u >= 1400 && u < 2900 && (
