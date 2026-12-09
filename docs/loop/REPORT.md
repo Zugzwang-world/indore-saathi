@@ -1,6 +1,6 @@
 # Indore Saathi, the loop, round 1
 
-Built from brief B13 (9 Dec 2026), one unattended run from 18:16 to 22:16 IST. It is live: https://indore-saathi.vercel.app serves it (tag `loop1`). Gate L passed at 1920x1080, 1440x900 and 1280x720; the reviewer's last read said ship; on the live site the smoke, the number check and a walk of chapter 6 with the keys passed.
+Built from brief B13 (9 Dec 2026): one unattended run that started at 18:16 IST, with a hard stop at 22:16; it finished at about 20:23. It is live: https://indore-saathi.vercel.app serves it (tag `loop1`). Gate L passed at 1920x1080, 1440x900 and 1280x720; the reviewer's last read said ship; on the live site the smoke, the number check and a walk of chapter 6 with the keys passed.
 
 ## Running chapter 6 on stage
 
