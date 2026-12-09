@@ -976,3 +976,19 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 - 03:38 **Calls.**
   - M8's frame budget is measured on a production build of the dev page (KIT's command), since the site ships the production build. GATE's `loop2-timed.mjs` switches to it.
   - The lists go to the lanes as low-priority addenda, except S4's 6.3 rim filters, which come first.
+- 03:39 **S1's list 8 merged** (`16a76cc`).
+  - 1.2's hold follows the brief's 1.2.4: each lit agent holds its own card, with the report's colour on the card's border. The line fan and the left column are gone, and the caption reads "Eight AI agents. Four take tonight's reports."
+  - 5.1: each place shows its own ten evenings beside its N of 10. The pools are sized by chance alone, so BCC's is largest. The other pools bloom from the chief's lamp, and BCC's comes last.
+  - 5.2: each fix ends in a tick, and three lights run the last arc from Forecast to Report. The "Fixed" stack is gone, and a large 18:00 clock reads "before the 19:10 report".
+  - Overlap is 0 at every end frame at three sizes, words 0.
+  - **Open:** the cards still lift as in list 7; the bottom of 1.2's hold is flat purple; the crews in 5.2 still arc from the lantern.
+- 03:39 **S2's list 7 merged** (`2f69940`).
+  - 2.2 holds one framing from its first frame to its last. The card is gone, the dark road's row fills one vessel at a time on arcs, and the window's light leaves with the window.
+  - 2.1: "Claude reads the words" sits small; there are two sub-captions, "From the report" and "From the city"; each vessel squashes as its piece lands.
+  - 3.1 pushes into the calendar chest.
+  - 3.2: five history rows with one label each, under the vessels as icon headers, and tonight's rows in their own gap.
+  - Timing 108.7 of 115 s. Overlap 0 at the end frames, words 0. Perf on the GPU: 2.1 has 0 of 480 frames over 33 ms, 2.2 has 1 of 361.
+  - **Open:** 3.1's 56 pins, festival calendar and four cause-and-effect pairs; 3.2's row out of the street. Also, 3.2 now draws tonight's rows inside the table, so beat 4's hand-in point has moved; S3 is told.
+- 03:39 **Round 7 strangers.**
+  - Beats 1 and 5: 4 of 4. S2 reads 1.2 as "hands it to the right robot agent… 'Eight AI agents. Four take tonight's reports.'"; S3 reads 5.1 as "BCC… gets the top rating: on nine of ten evenings like this one".
+  - Beats 2 and 3: **4 of 4**. 2.2 is read as "broken into a row of glowing dots across the same jars until they stack into a grid labelled '18 signals'", and 3.2 as "a single row of dots for one place, time slot and night… which then multiplies into a large table of 180 days, 56 places and 20,155 reports, with tonight's rows highlighted at the bottom". Critics are sitting on both.
