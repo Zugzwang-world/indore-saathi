@@ -680,6 +680,10 @@
 .story .s-ch-6 > .lp-chapter, .story .s-ch-6 > .s-copy { height: 100%; }
 .story .s-ch-6 > .s-copy { position: static; align-content: center; }
 .story .s-ch-6 .lp-chapter > .lp-root { height: 100%; }
+/* On the stage nothing is under 18 px, the chapter's number included. */
+.story .s-ch-6 .s-num { font-size: max(18px, 1.25vw); }
+.story .s-ch-6 .s-num span { width: 32px; height: 32px; font-size: 18px; }
+.story .s-ch-6 .s-actions .btn { font-size: 18px; }
 @media (max-width: 699px) {
   .story .s-ch-6 { height: auto; min-height: 100svh; padding: 56px 16px 80px; }
 }
