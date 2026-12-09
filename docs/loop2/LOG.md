@@ -1438,3 +1438,4 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - 5.1: 3,2,2,3,2,3,3,3,4
   - 5.2: 2,3,3,4,3,3,2,3,4
   - A, like B, reads BCC's larger rail as a bigger quantity. Two critics independently is enough, so the lead reverses the call from 04:58. S1's list 11 item 2: BCC's marbles and rail at the others' size, winning by one marble and by light. Hard cut at 05:15.
+- 04:59 **S1's list 11, item 1 merged** (`e605ea2`): 1.2's Streetlights slip stays inside the frame. The pull-back starts as the halves fly, and the M7 end frame is unchanged. Overlap is 0 at 50 ms steps at three sizes, and timing is 110.9 s.
