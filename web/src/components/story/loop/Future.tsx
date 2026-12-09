@@ -20,18 +20,22 @@ import { Skyline } from './ring/skyline'
 import './future.css'
 
 /** The build's length: everything has landed by then (M8: at most 7.5 s). */
-export const FUTURE_BUILD_MS = 7220
+export const FUTURE_BUILD_MS = 7250
 
 /** When each part arrives, in ms from the press. The loop flies in from the thumbnail over the first 900 ms (ENGINE). */
 const AT = {
   title: 150,
   sky: 300,
   year: (i: number) => 950 + i * 170,
-  step: (i: number) => 1900 + i * 700,
-  hook: [4500, 5500],
-  fly: 5770,
-  name: 6300,
-  tagline: 6560,
+  step: (i: number) => [1650, 2550, 3450][i],
+  /** when each step's drawing has landed (the ring arrives; the text lands with it) */
+  land: (i: number) => [2350, 3250, 4500][i],
+  /** the loop's ring lifting off to 2026, and 2026's ring widening to 2027 round BCC */
+  ring: [1650, 2650],
+  hook: [4750, 5600],
+  fly: 5850,
+  name: 6380,
+  tagline: 6620,
 } as const
 const YEAR_FLY = 700
 
@@ -41,6 +45,9 @@ const w7 = (key: string, d = '') => {
 
 const at = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` })
 const px = (v: number) => `${v.toFixed(1)}px`
+/** Each step's words land with its drawing, each its own way: 2026 wipes in as its ring settles, 2027 steps up as the
+ *  crowd walks in, 2036 drops in as the last rings land. */
+const LAND_MOVE = ['lp-f-cut', 'lp-f-rise', 'lp-f-drop']
 
 /** The loop on the closing page, at sunrise: large, turning, its stops and figures rimmed warm; the night going out. */
 function FutureRing({ build, born }: { build: boolean; born: number }) {
@@ -48,7 +55,7 @@ function FutureRing({ build, born }: { build: boolean; born: number }) {
   const dawn = build ? smooth((life - born - AT.sky - 1300) / 1000) : 1
   return (
     <div className="lp-f-stage">
-      <Skyline tone="dawn" span={[-1500, 900]} sky={[-1500, 3600]} hall={false} at={build ? AT.sky : undefined} />
+      <Skyline tone="dawn" span={[-1500, 900]} sky={[-1500, 4200]} hall={false} sun={false} at={build ? AT.sky : undefined} />
       <div className="lp-f-ring" data-loop-ring="">
         <Ring k={1} at={6} state="idle" life={life} years={3} yearRow={false} dawn={dawn} sun={build ? { at: AT.sky + 700 } : {}} />
       </div>
@@ -80,7 +87,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
   // the flights (the years off the loop to the steps; the loop's light into the name), measured once laid out, as CSS
   // variables in px from the section
   const sec = useRef<HTMLElement | null>(null)
-  const [fly, setFly] = useState<{ spark: CSSProperties; years: CSSProperties[] }>({ spark: {}, years: [{}, {}, {}] })
+  const [fly, setFly] = useState<{ spark: CSSProperties; years: CSSProperties[]; rings: CSSProperties[] }>({ spark: {}, years: [{}, {}, {}], rings: [{}, {}] })
   useLayoutEffect(() => {
     const s = sec.current
     if (!s) return
@@ -98,7 +105,28 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
       // the light leaves the ring's near side and lands on the name's first letter
       const spark = arc(ringAt(0, 262), [N.left + N.height * 0.22 - S.left, N.top + N.height * 0.55 - S.top], S.height * 0.04)
       const years = Y.map((r, i) => arc(ringAt(YEARS_X[i], YEARS_Y), [r.left + r.width / 2 - S.left, r.top + r.height / 2 - S.top], S.height * 0.12))
-      setFly({ spark, years })
+      // the ring's flights: the loop's own ring to 2026's place over its ward, then 2026's ring widening round BCC (each
+      // drawing's ring in its own viewBox, placed by xMidYMax meet)
+      const arts = [...s.querySelectorAll('.lp-f-art')].map((e) => e.getBoundingClientRect())
+      const VB = [[72, 0, 156, 150], [0, 0, 300, 150]]
+      const ART_RING = [[150, 58, 58], [150, 106, 124]]
+      const inArt = (i: number) => {
+        const A = arts[i], [vx, vy, vw, vh] = VB[i], [cx, cy, r] = ART_RING[i]
+        const k = Math.min(A.width / vw, A.height / vh)
+        const ox = A.left + (A.width - vw * k) / 2 - S.left, oy = A.top + (A.height - vh * k) - S.top
+        return { x: ox + (cx - vx) * k, y: oy + (cy - vy) * k, w: 2 * r * k }
+      }
+      const rings: CSSProperties[] = []
+      if (arts.length >= 2) {
+        const from0 = { x: R.left + R.width / 2 - S.left, y: R.top + R.height * 0.522 - S.top, w: R.width * 0.82 }
+        const to0 = inArt(0), to1 = inArt(1)
+        const ring = (a: typeof from0, z: typeof from0, lift: number): CSSProperties => ({
+          ...arc([a.x, a.y], [z.x, z.y], lift), width: px(a.w), height: px(a.w * 0.4), ['--k' as string]: (z.w / a.w).toFixed(4),
+          ['--km' as string]: ((1 + z.w / a.w) / 2).toFixed(4),
+        })
+        rings.push(ring(from0, to0, S.height * 0.1), ring(to0, to1, S.height * 0.06))
+      }
+      setFly({ spark, years, rings })
     }
     measure()
     if (typeof ResizeObserver === 'undefined') return
@@ -121,14 +149,15 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
               const ms = AT.step(i)
               return (
                 <li key={i} className="lp-f-step">
-                  <div className="lp-f-art lp-f-grow" style={at(ms)} aria-hidden="true">
+                  {i === 2 && <div className="lp-f-sun" style={at(AT.sky + 300)} aria-hidden="true" />}
+                  <div className="lp-f-art" aria-hidden="true">
                     <Art i={i} ms={ms} born={build ? born : null} />
                   </div>
                   <h3 className="lp-f-head">
                     <span className="lp-f-year lp-f-light" style={at(AT.year(i) + YEAR_FLY - 60)}>{s.year}</span>
-                    <span className="lp-f-headw lp-f-cut" style={at(ms + 380)}>{s.head}</span>
+                    <span className={`lp-f-headw ${LAND_MOVE[i]}`} style={at(AT.land(i))}>{s.head}</span>
                   </h3>
-                  <p className="lp-f-line lp-f-fade" style={at(ms + 560)}>{s.line}</p>
+                  <p className={`lp-f-line ${LAND_MOVE[i]}`} style={at(AT.land(i) + 140)}>{s.line}</p>
                 </li>
               )
             })}
@@ -152,6 +181,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
       {build && steps.map((s, i) => (
         <span key={i} className="lp-f-yfly" style={{ ...fly.years[i], ...at(AT.year(i)) }} aria-hidden="true">{s.year}</span>
       ))}
+      {build && [0, 1].map((i) => <div key={i} className="lp-f-ringfly" style={{ ...fly.rings[i], ...at(AT.ring[i]) }} aria-hidden="true" />)}
       {build && <div className="lp-f-spark" style={{ ...fly.spark, ...at(AT.fly) }} aria-hidden="true" />}
     </section>
   )

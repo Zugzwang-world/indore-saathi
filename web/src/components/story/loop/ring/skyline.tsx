@@ -10,6 +10,9 @@ import { Glow } from '../kit'
 /** The horizon's height in the ring's units: level with the back of the ring, so the back stations stand against the city. */
 export const HORIZON = -262
 const H = HORIZON
+/** BCC's door on the horizon, in the ring's units: over Forecast, so Forecast's beam and the crews reach it. */
+const HALL_DX = -690
+export const HALL = { x: 330 + HALL_DX, y: H - 8 }
 
 /** A fixed far skyline: blocks of the city, low, as one silhouette row (a seed, the same every time). */
 const FAR = (() => {
@@ -32,7 +35,7 @@ const NEAR: [number, number, number, number][] = [
   [-160, 58, 74, 2], [-70, 70, 56, 3], [560, 64, 92, 2], [660, 52, 60, 2], [820, 84, 78, 3], [1000, 60, 112, 2], [1140, 90, 54, 4],
 ]
 
-export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky?: [number, number]; at?: number; style?: CSSProperties; hall?: boolean; pulse?: number }): ReactElement {
+export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky?: [number, number]; at?: number; style?: CSSProperties; hall?: boolean; pulse?: number; sun?: boolean }): ReactElement {
   const id = useId().replace(/:/g, '')
   const dawn = p.tone === 'dawn'
   const D = TIME.arrival.sky
@@ -88,7 +91,7 @@ export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky
       <rect x={s0} y={-1500} width={s1 - s0} height={1500 + H} fill={`url(#sky${id})`} className={anim ? 'lk-sky' : undefined}
           style={anim ? delay(0) : undefined} opacity={dawn ? 1 : 0.55} />
       {/* the sun: its rim breaks above the horizon behind the loop */}
-      {dawn && (
+      {dawn && p.sun !== false && (
           <g clipPath={`url(#up${id})`}>
             <g className={anim ? 'lk-sun' : undefined} style={anim ? delay(200) : undefined}>
               <Glow x={sunX} y={H - 60} r={680} color={S[4][1]} k={0.8} />
@@ -96,25 +99,25 @@ export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky
             </g>
           </g>
         )}
-      {dawn && <g className={anim ? 'lk-sun' : undefined} style={anim ? delay(200) : undefined}><Glow x={sunX} y={H + 10} r={520} color={S[4][1]} k={0.45} /></g>}
+      {dawn && p.sun !== false && <g className={anim ? 'lk-sun' : undefined} style={anim ? delay(200) : undefined}><Glow x={sunX} y={H + 10} r={520} color={S[4][1]} k={0.45} /></g>}
       {!dawn && <Glow x={0} y={H} r={900} color={D[4][1]} k={0.35} />}
       {/* the ground below the horizon */}
       <rect x={s0} y={H} width={s1 - s0} height={700} fill={`url(#gr${id})`} />
       <g mask={`url(#m${id})`}>
         {/* the far city */}
         {FAR.map(([x, w, h], i) => <rect key={i} x={x} y={H - h} width={w} height={h + 1} fill={far} />)}
-        {/* Rajwada, the old palace's tiers, on the left */}
-        <g fill={near}>
+        {/* Rajwada, the old palace's tiers, on the right */}
+        <g fill={near} transform="translate(700 0)">
           {[0, 1, 2, 3, 4, 5, 6].map((t) => <rect key={t} x={-440 + t * 6} y={H - 24 - t * 17} width={150 - t * 12} height={19} />)}
           <rect x={-470} y={H - 30} width={210} height={32} />
         </g>
         {NEAR.filter(([x, w]) => !dawn || x + w < sunX - 150 || x > sunX + 170).map(block)}
         {/* the mast */}
-        <path d={`M ${-250} ${H} L ${-240} ${H - 150} L ${-230} ${H} Z`} fill={near} />
-        <circle cx={-240} cy={H - 152} r={4} fill={LAMP.ember} opacity={winO ? 1 : 0} {...out(1500)} />
+        <path d={`M ${150} ${H} L ${160} ${H - 150} L ${170} ${H} Z`} fill={near} />
+        <circle cx={160} cy={H - 152} r={4} fill={LAMP.ember} opacity={winO ? 1 : 0} {...out(1500)} />
         {/* BCC: the hall, long and low under its curved roof, its glass front lit tonight */}
-        {p.hall !== false && <g>
-          {!dawn && <Glow x={330} y={H - 40} r={260 + 80 * pulse} color={LAMP.amber} k={0.55 + 0.4 * pulse} />}
+        {p.hall !== false && <g transform={`translate(${HALL_DX} 0)`}>
+          {!dawn && <Glow x={330} y={H - 40} r={300 + 80 * pulse} color={LAMP.amber} k={0.8 + 0.2 * pulse} />}
           <path d={`M 170 ${H - 52} Q 330 ${H - 104} 490 ${H - 52} L 490 ${H - 44} Q 330 ${H - 92} 170 ${H - 44} Z`} fill={near} />
           <rect x={186} y={H - 52} width={288} height={54} fill={near} />
           <rect x={198} y={H - 40} width={264} height={26} rx={3} fill={pulse > 0.01 ? mixLab(LAMP.glass, '#FFFFFF', 0.45 * pulse) : LAMP.glass} opacity={dawn ? winO : 0.95} {...out(1700)} />
