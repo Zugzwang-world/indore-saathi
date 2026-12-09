@@ -100,14 +100,14 @@ export function ChiefFigure({ x, y, s, look, breathe, eyes }: { x: number; y: nu
 }
 
 export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, sunAt, sunX = 0, turn }: CouncilProps): ReactElement {
-  const inAt = (ms: number) => (enter === undefined ? 1 : Math.max(0, Math.min(1, (enter - ms) / 420)))
+  const inAt = (ms: number) => (enter === undefined ? 1 : Math.max(0, Math.min(1, (enter - ms) / 760)))
   // a step up onto the floor and a settle: rises, dips a touch past its place, settles
   const step = (e: number, key: string, node: ReactElement) => {
     if (e <= 0.005) return null
     if (e >= 0.999) return node
-    const c = e - 1
-    const y = 34 * (1 - (1 + 2.2 * c * c * c + 1.2 * c * c))
-    return <g key={key} opacity={Math.min(1, e * 2.5)} transform={`translate(0 ${y.toFixed(1)})`}>{node}</g>
+    // a soft rise from a little below, a hair past its place and home, growing the last few per cent as it comes
+    const y = 18 * (1 - e) * (1 - e) * (1 - e) - 2.2 * Math.sin(Math.PI * e) * e * e
+    return <g key={key} opacity={Math.min(1, e * 1.8)} transform={`translate(0 ${y.toFixed(1)}) scale(${(0.965 + 0.035 * e).toFixed(4)})`}>{node}</g>
   }
   const breathe = Math.sin((life / 3600) * Math.PI * 2)
   const head = { x: 0, y: cy - 132 }
