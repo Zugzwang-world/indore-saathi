@@ -9,7 +9,7 @@ import type { CSSProperties } from 'react'
 import AGENTS from '../../../../content/agents.json'
 import type { AgentId } from '../../../../shared/types'
 import { AgentNode, Chief, StopIcon } from './cast'
-import { fig, words } from './figs'
+import { say, words } from './figs'
 import { C, FONT_DISPLAY } from './engine/kit'
 import { FUTURE, loopGo, type LoopState } from './engine/store'
 
@@ -19,28 +19,24 @@ const STOP_R = 15
 const A = AGENTS as unknown as { agents: { id: string }[] }
 const STOPS = (words as unknown as { stops: string[] }).stops
 
-/** A stop's figure, and in the large view its few words ({{KEY}} written by fig()). Report earns none (beat 1). */
-const FIGS: ([string, string] | null)[] = [
-  null,
-  ['{{SIGNALS_N}}', '{{SIGNALS_N}} signals'],
-  ['{{MODEL_HISTORY_DAYS}} days', '{{MODEL_HISTORY_DAYS}} days'],
-  ['{{MODELS_N}}', '{{MODELS_N}} models'],
-  ['{{REPLAY_DAY90_CHIEF_TTF_H}} h', '{{REPLAY_DAY90_CHIEF_TTF_H}} h to fix'],
-]
-/** After beat 6 the centre keeps the day-90 picks. */
-const CENTRE = ['{{MODEL_DAY90_HITS_N}}', 'of {{MODEL_DAY90_HITS_M}}']
+/** Each stop's figure and, in the large view, its few words: loop.json's labels `dial_<stop>` and `dial_<stop>_words`,
+ *  filled by fig(). Report earns none (beat 1). No word or digit lives here. */
+const FIG_KEYS: (string | null)[] = [null, 'dial_signals', 'dial_history', 'dial_models', 'dial_forecast']
 
-/** {{KEY}} through fig(); a missing figure draws nothing. */
-function filled(s: string): string {
+/** A label of loop.json's, filled; a missing figure draws nothing. */
+function label(key: string): string {
   try {
-    return s.replace(/\{\{(\w+)\}\}/g, (_, k: string) => {
-      const v = fig(k)
-      if (!v) throw new Error(k)
-      return v
-    })
+    return say(0, key)
   } catch {
     return ''
   }
+}
+
+/** After beat 6 the centre keeps the day-90 picks (`dial_centre`): its first word large, the rest under it. */
+function centreOf(): [string, string] {
+  const t = label('dial_centre').trim()
+  const i = t.indexOf(' ')
+  return i < 0 ? [t, ''] : [t.slice(0, i), t.slice(i + 1)]
 }
 
 const angleOf = (i: number) => -90 + i * 72
@@ -88,7 +84,8 @@ export default function Dial({ at, state, landed, far, hollow, big, wordy, class
   const reached = (n: number) => passed(n) || (at === n && (state === 'held' || landed))
   const centreOn = !hollow && at < FUTURE && passed(6)
   const playing = state === 'playing'
-  const centre = centreOn ? [filled(CENTRE[0]), filled(CENTRE[1])] : ['', '']
+  const centre = centreOn ? centreOf() : ['', '']
+  const scored = centreOn && !!centre[0]
   return (
     <div className={`lp-dial${big ? ' big' : ''}${playing ? ' playing' : ''}${className ? ` ${className}` : ''}`} style={style}>
       <svg viewBox="-100 -100 200 200" aria-hidden="true">
@@ -115,12 +112,12 @@ export default function Dial({ at, state, landed, far, hollow, big, wordy, class
         </g>
         {/* The centre: the chief, and the eight agents round it. */}
         {!hollow && <circle r={R - STOP_R - 5} fill="url(#lpd-core)" />}
-        {!hollow && A.agents.map((ag, i) => {
+        {!hollow && !scored && A.agents.map((ag, i) => {
           const [x, y] = pt(-90 + i * 45 + 22.5, 34)
           return <AgentNode key={ag.id} id={ag.id as AgentId} x={x} y={y} s={0.27} lit={1} />
         })}
-        {hollow ? null : centreOn && centre[0] ? (
-          <circle r={24} fill={C.bg} stroke={C.model} strokeWidth={1.6} />
+        {hollow ? null : scored ? (
+          <circle r={R - STOP_R - 9} fill={C.bg} stroke={C.model} strokeWidth={1.6} />
         ) : (
           <Chief x={0} y={0} s={0.25} busy={0.3} />
         )}
@@ -140,10 +137,11 @@ export default function Dial({ at, state, landed, far, hollow, big, wordy, class
           )
         })}
       </svg>
-      {centreOn && centre[0] && (
+      {scored && (
         <div className="lp-dial-centre" style={{ fontFamily: FONT_DISPLAY }}>
           <b>{centre[0]}</b>
-          {big && <span>{centre[1]}</span>}
+          {centre[1] && <span>{centre[1]}</span>}
+          {wordy && <em>{label('dial_centre_words')}</em>}
         </div>
       )}
       {STOPS.map((name, i) => {
@@ -155,7 +153,9 @@ export default function Dial({ at, state, landed, far, hollow, big, wordy, class
         const vert = s < -0.5 ? 'above' : s > 0.5 ? 'below' : 'level'
         const on = i === lit
         const seen = !on && passed(i + 1)
-        const f = FIGS[i] && reached(i + 1) ? filled(FIGS[i]![wordy ? 1 : 0]) : ''
+        const key = FIG_KEYS[i]
+        const f = key && reached(i + 1) ? label(key) : ''
+        const w = f && wordy ? label(`${key}_words`) : ''
         return (
           <button
             key={i}
@@ -168,6 +168,7 @@ export default function Dial({ at, state, landed, far, hollow, big, wordy, class
           >
             <span className="lp-stop-name">{name}</span>
             {f && <span className="lp-stop-fig">{f}</span>}
+            {w && <span className="lp-stop-words">{w}</span>}
           </button>
         )
       })}
