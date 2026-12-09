@@ -6,21 +6,29 @@ import { AGENT_COLOR } from '../../cast'
 import { tf } from '../../engine/kit'
 import { HeadChip } from './card'
 import { ROW, cellDx, cellsOf } from './model'
-import { Bead } from './props'
+import { Bead, SHADOW, WOOD } from './props'
 import { stateOf } from './beads'
 
 /** A row's rail: the strip its 18 beads click into (groups of 6, 3, 3, 3, 3), at its centre (x, y), scale s. */
 export function Rail({ x = ROW.x, y, s = ROW.s, k = 1 }: { x?: number; y: number; s?: number; k?: number }) {
   if (k <= 0) return null
-  const h = 36 * s
+  // ART's Rail (art/things.tsx) in this row's geometry: a wooden strip lit along its top, the beads seated in sockets,
+  // one length of wood a vessel's group (6, 3, 3, 3, 3), its shadow under it
+  const h = 20 * s, top = y + 6 * s
   const groups = [[0, 5], [6, 8], [9, 11], [12, 14], [15, 17]]
   return (
     <g opacity={k}>
-      <rect x={x - 394 * s} y={y - h / 2} width={788 * s} height={h} rx={h / 2} fill="#140F28" />
-      {groups.map(([a, b], i) => (
-        <rect key={i} x={x + s * (cellDx(a) - 18)} y={y - h / 2 + 4 * s} width={s * (cellDx(b) - cellDx(a) + 36)} height={h - 8 * s} rx={(h - 8 * s) / 2}
-          fill="#1D1636" />
-      ))}
+      {groups.map(([a, b], i) => {
+        const x0 = x + s * (cellDx(a) - 19), w = s * (cellDx(b) - cellDx(a) + 38)
+        return (
+          <g key={i}>
+            <rect x={x0 + 4 * s} y={top + h - 2 * s} width={w} height={6 * s} rx={3 * s} fill={SHADOW} opacity={0.45} />
+            <rect x={x0} y={top} width={w} height={h} rx={3 * s} fill="url(#s2-rail-wood)" />
+            <rect x={x0} y={top} width={w} height={2.2 * s} rx={1} fill={WOOD.lit} opacity={0.8} />
+          </g>
+        )
+      })}
+      {Array.from({ length: 18 }, (_, i) => <ellipse key={i} cx={x + s * cellDx(i)} cy={top + 1.5 * s} rx={13 * s} ry={4 * s} fill={WOOD.shade} />)}
     </g>
   )
 }

@@ -25,8 +25,8 @@ export function slotAt(b: BucketId, k: number) {
 }
 
 /** The card's place (the dark road's, large) and the smaller place the bins and the jam open at. */
-export const CARD = { x: 560, y: 232, s: 1.3 }
-export const CARD2 = { x: 560, y: 170, s: 1.1 }
+export const CARD = { x: 560, y: 262, s: 1.1 }
+export const CARD2 = { x: 560, y: 196, s: 1.0 }
 /** Where the bins and the jam come in from: down out of the lantern's light, as the first did (SETS's lantern, 800 by 94). */
 export const PERCH: Record<'garbage' | 'traffic', { x: number; y: number }> = { garbage: { x: 800, y: 60 }, traffic: { x: 800, y: 60 } }
 /** The city's side: the calendar page, the window of sky, the city's board. */
@@ -34,7 +34,7 @@ export const WINDOW = { x: MACHINE_BAYS.buckets.cityArch.x, y: MACHINE_BAYS.buck
 export const CITY = { calendar: { x: WINDOW.x - 30, y: WINDOW.y + 4 }, sky: { x: WINDOW.x + 34, y: WINDOW.y - 74 }, board: { x: WINDOW.x + 34, y: WINDOW.y + 48 } }
 
 /** The three rows (step 2): RowStrip-like, centre x, each report's y, cells at scale ROW_S. */
-export const ROW = { x: 720, s: 1.0, bead: 0.72, y: { garbage: 296, traffic: 356, dark: 416 } as Record<SummitReportId, number> }
+export const ROW = { x: 800, s: 1.0, bead: 0.72, y: { garbage: 352, traffic: 410, dark: 468 } as Record<SummitReportId, number> }
 /** Cell i's x offset in a row strip at s 1 (CAST-T's RowStrip geometry: groups of 6, 3, 3, 3, 3; 36 apart, 16 between). */
 export function cellDx(i: number): number {
   const groups = [6, 3, 3, 3, 3]
@@ -150,22 +150,22 @@ export const PASSES: Record<SummitReportId, Pass> = {
   garbage: {
     id: 'garbage', open: 9420,
     pieces: [piece('place', 9420, 200, 100, 60, 100, 60, 240, 0.3), piece('time', 9600, 200, 100, 60, 100, 60, 240, 0.32)],
-    city: 10150, rowAt: 10700, rowDur: 450, foldAt: 11000,
+    city: 10150, rowAt: 10700, rowDur: 450, foldAt: 10950,
   },
   traffic: {
-    id: 'traffic', open: 11300,
-    pieces: [piece('place', 11300, 180, 80, 60, 100, 60, 220, 0.3), piece('time', 11450, 180, 80, 60, 100, 60, 220, 0.32)],
-    city: 11950, rowAt: 12450, rowDur: 450, foldAt: 12750,
+    id: 'traffic', open: 11550,
+    pieces: [piece('place', 11550, 180, 80, 60, 100, 60, 220, 0.3), piece('time', 11650, 180, 80, 60, 100, 60, 220, 0.32)],
+    city: 12150, rowAt: 12650, rowDur: 450, foldAt: 12950,
   },
 }
 /** When each report's card arrives from the perch (step 2) and how long it takes to open. */
-export const ARRIVE: Record<'garbage' | 'traffic', { at: number; dur: number }> = { garbage: { at: 9000, dur: 420 }, traffic: { at: 10900, dur: 400 } }
+export const ARRIVE: Record<'garbage' | 'traffic', { at: number; dur: number }> = { garbage: { at: 9000, dur: 420 }, traffic: { at: 11200, dur: 350 } }
 
 /** The bucket each source drops into (a piece from the card, or the city's own things). */
 export const TARGET: Record<'place' | 'time' | 'words', BucketId> = { place: 'recent', time: 'time', words: 'now' }
 
 /** The figure ("18 signals") lands. */
-export const SIGNALS_AT = 13100
+export const SIGNALS_AT = 13450
 export const STEP1_END = 8000
 export const STEP2_END = 14000
 
@@ -256,15 +256,15 @@ export interface Shot { at: number; x: number; y: number; zoom: number; ease?: E
 /** Step 1: close on the card; down with the place to the first vessels; across with the words to the city's window;
  *  back to all five for the hold. Step 2: in on the rows as they form, a slow push for the hold. */
 export const SHOTS: Shot[] = [
-  { at: 0, x: 640, y: 236, zoom: 1.72 },
-  { at: 600, x: 640, y: 236, zoom: 1.72 },
-  { at: 1250, x: 790, y: 470, zoom: 1.15, ease: 'inOut' },
-  { at: 4900, x: 790, y: 470, zoom: 1.15 },
-  { at: 5700, x: 900, y: 465, zoom: 1.03, ease: 'inOut' },
-  { at: 8300, x: 900, y: 465, zoom: 1.03 },
-  { at: 9300, x: 664, y: 330, zoom: 1.45, ease: 'inOut' },
-  { at: 12800, x: 664, y: 330, zoom: 1.45 },
-  { at: 14000, x: 664, y: 335, zoom: 1.5, ease: 'inOut' },
+  { at: 0, x: 600, y: 262, zoom: 1.9 },
+  { at: 600, x: 600, y: 262, zoom: 1.9 },
+  { at: 1250, x: 790, y: 455, zoom: 1.15, ease: 'inOut' },
+  { at: 4900, x: 790, y: 455, zoom: 1.15 },
+  { at: 5700, x: 900, y: 455, zoom: 1.03, ease: 'inOut' },
+  { at: 8300, x: 900, y: 455, zoom: 1.03 },
+  { at: 9300, x: 760, y: 420, zoom: 1.2, ease: 'inOut' },
+  { at: 12800, x: 760, y: 420, zoom: 1.2 },
+  { at: 14000, x: 760, y: 410, zoom: 1.24, ease: 'inOut' },
 ]
 /** A scene point as the stage sees it through a shot (the stage's centre is the safe area's, 800 by 450). */
 export const onStage = (p: { x: number; y: number; s: number }, sh: Shot) =>

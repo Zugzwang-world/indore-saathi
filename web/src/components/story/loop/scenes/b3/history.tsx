@@ -8,7 +8,7 @@
 import type { ReactElement } from 'react'
 import type { Summit } from '../../data'
 import { CLOTH, LAMP, TIME, WOOD, mixLab } from '../../art'
-import { NightTile, Pin } from '../../cast'
+import { NightTile } from '../../cast'
 import { figs, say as sayBeat, type FigRow } from '../../figs'
 import { Count, phase } from '../../kit'
 import { cellDx } from '../b2/model'
@@ -36,12 +36,6 @@ function kinds(sm: Summit): ('plain' | 'festival' | 'event' | 'rain')[] {
   return figs.history.calendar.map((d) => (d.festival ? 'festival' : ev.has(d.date) ? 'event' : d.monsoon ? 'rain' : 'plain'))
 }
 
-const clock = (s = 1) => (
-  <g transform={`scale(${s})`}>
-    <circle r={17} fill="#C8943E" /><circle r={13} fill="#FFF3E6" />
-    <path d="M0 0V-9M0 0L7 4" stroke="#3A1F10" strokeWidth={2.6} strokeLinecap="round" />
-  </g>
-)
 
 /** NightTile's marks (cast/system), drawn for every fully lit night at once: the paths in a tile's own units. */
 const MARK = mixLab(LAMP.glass, WOOD.shade, 0.6)
@@ -81,11 +75,15 @@ export function Wall({ t, sm }: { t: number; sm: Summit }) {
   const unitLit = phase(t, STACK.fold + 3 * 50 + STACK.foldDur - 100, 260, 'out')
   const tonight = phase(t, TONIGHT_AT + 300, 500, 'out')
   const wash = 0.15 + 0.6 * (lit / 180)
-  let dark = '', full = ''
+  let dark = '', full = '', frames = '', mull = '', sills = ''
   const marks: Record<string, string> = { rain: '', festWire: '', event: '' }
   const bulbs = ['', '', '', '', '']
   const own: ReactElement[] = []
+  const pw = 36 * NIGHT.s, ph = 42 * NIGHT.s, fr = 3, r1 = (n: number) => Math.round(n * 10) / 10
   for (const w of WINDOWS) {
+    frames += `M${r1(w.x - pw / 2 - fr)} ${r1(w.y - ph / 2 - fr)}h${r1(pw + 2 * fr)}v${r1(ph + 2 * fr)}h${r1(-(pw + 2 * fr))}z`
+    sills += `M${r1(w.x - pw / 2 - 5)} ${r1(w.y + ph / 2 + 2)}h${r1(pw + 10)}v3.4h${r1(-(pw + 10))}z`
+    if (w.i !== TONIGHT_WIN) mull += `M${r1(w.x)} ${r1(w.y - ph / 2)}V${r1(w.y + ph / 2)}M${r1(w.x - pw / 2)} ${r1(w.y - ph / 2 + ph * 0.45)}H${r1(w.x + pw / 2)}`
     if (w.i === TONIGHT_WIN) { own.push(<NightTile key={w.i} x={w.x} y={w.y} s={NIGHT.s} kind="tonight" lit={tonight} o={0.5 + 0.5 * tonight} />); continue }
     const k = w.i === NIGHT_I ? Math.max(unitLit, c01(lit - w.i)) : c01(lit - w.i)
     const kind = ks[w.i] ?? 'plain'
@@ -104,9 +102,12 @@ export function Wall({ t, sm }: { t: number; sm: Summit }) {
       <ellipse cx={800} cy={490} rx={520} ry={260} fill="url(#s2-wall-wash)" opacity={wash} />
       {/* CAST-T's NightTile, batched for the frame budget: every dark pane in one path, every fully lit plain one in
           another; a tile mid-change or with its night's mark (festival, event, rain) is drawn as its own NightTile */}
+      <path d={frames} fill={WOOD.shade} />
       <path d={dark} fill={TIME.machine.far} opacity={0.8} />
       <path d={full} fill={TIME.machine.far} />
       <path d={full} fill={LAMP.glass} opacity={0.83} />
+      <path d={mull} stroke={WOOD.shade} strokeWidth={2.2} fill="none" />
+      <path d={sills} fill={WOOD.base} />
       <path d={marks.rain} fill="none" stroke={MARK} strokeWidth={2.2 * NIGHT.s} strokeLinecap="round" opacity={0.6} />
       <g opacity={0.9}>
         <path d={marks.festWire} fill="none" stroke={MARK} strokeWidth={1.4 * NIGHT.s} />
@@ -124,9 +125,9 @@ function NamedRow({ say, cx, cy, f, parts, beads, signals, chip, words }: {
 }) {
   const y = U.y
   const lines = [
-    { key: 'unit_place', value: THE_ROW.place, icon: <Pin x={0} y={12} s={0.62} /> },
-    { key: 'unit_slot', value: slotOf(THE_ROW.slot), icon: clock(0.95) },
-    { key: 'unit_night', value: dayOf(THE_ROW.date), icon: <NightTile x={0} y={0} s={0.7} kind="plain" lit={1} /> },
+    { key: 'unit_place', value: THE_ROW.place },
+    { key: 'unit_slot', value: slotOf(THE_ROW.slot) },
+    { key: 'unit_night', value: dayOf(THE_ROW.date) },
   ]
   const x0 = U.rx + U.rs * (cellDx(0) - 18), x1 = U.rx + U.rs * (cellDx(17) + 18)
   return (
@@ -138,7 +139,6 @@ function NamedRow({ say, cx, cy, f, parts, beads, signals, chip, words }: {
         <path d={`M${U.brace - 8} ${y - U.pitch - 18}H${U.brace}V${y + U.pitch + 18}H${U.brace - 8}M${U.brace} ${y}H${x0 - 6}`} fill="none" stroke="#C9A25C" strokeWidth={3} strokeLinecap="round" opacity={0.7 * parts[2]} />
         {lines.map((p, k) => (
           <g key={p.key} opacity={parts[k]}>
-            <g transform={`translate(${U.icon} ${y + (k - 1) * U.pitch})`}>{p.icon}</g>
             <Label x={U.names} y={y + (k - 1) * U.pitch + 11} text={say(p.key)} size={32} anchor="end" fill={MUTED} />
             <Label x={U.value} y={y + (k - 1) * U.pitch + 12} text={p.value} size={34} anchor="start" weight={800} />
           </g>
@@ -194,14 +194,12 @@ function Lifted({ t, say }: { t: number; say: (k: string) => string }) {
   )
 }
 
-/** One row of the stack (no words: the one row taught its parts): a pin, a clock, its rail and beads, its reports as dots. */
+/** One row of the stack (no words: the one row taught its parts): its rail and beads, its reports as dots. */
 function StackRow({ r, x, y, s, o }: { r: FigRow; x: number; y: number; s: number; o: number }) {
   if (o <= 0) return null
   const n = Math.min(4, Math.round(r.y ?? 0))
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o}>
-      <g transform="translate(-478 0)"><Pin x={0} y={12} s={0.55} /></g>
-      <g transform="translate(-432 0)">{clock(0.8)}</g>
       <Rail x={0} y={0} s={1} />
       {r.x.map((v, i) => <Bead key={i} x={cellDx(i)} y={0} s={0.72} state={beadState(v, i)} />)}
       <g transform="translate(446 0)">

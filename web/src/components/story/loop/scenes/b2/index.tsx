@@ -9,7 +9,7 @@ import { MachineLights, MachineSet } from '../../sets'
 import { Apart, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
-import { CARD, ROW, SHOTS, STEP1_END, STEP2_END, WINDOW, onStage } from './model'
+import { ARRIVE, CARD, ROW, SHOTS, STEP1_END, STEP2_END, WINDOW, onStage } from './model'
 import { BeadDefs, Label, MUTED, WindowLight } from './props'
 import { Room } from './room'
 import { Same18 } from './same18'
@@ -31,7 +31,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
         </MachineSet>
         <Same18 t={t} say={say} />
         {(['garbage', 'traffic', 'dark'] as const).map((id) => (
-          <PassCard key={id} t={t} id={id} sm={sm} reads={readsAt(t, id)} show={id === 'dark' || t >= 8000 ? 1 : 0} />
+          <PassCard key={id} t={t} id={id} sm={sm} reads={readsAt(t, id)} show={id === 'dark' ? 1 : phase(t, ARRIVE[id].at, 160, 'out')} />
         ))}
         <Beads t={t} life={life} sm={sm} />
         <Apart t={t} sm={sm} say={say} />
