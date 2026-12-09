@@ -6,10 +6,12 @@
 import { useId, type ReactElement } from 'react'
 import { RimFilter } from '../../art'
 import { hash, sway } from '../../kit'
+import { smooth01 } from '../things/base'
+import { turnLag, turnToLight } from './acting'
 import type { Pose } from '../things/base'
 import { blinkAt } from './acts'
 import { LOOK, rimAt } from './look'
-import { POSE } from './poses'
+import { POSE, walk } from './poses'
 import { FIGURE_K, Figure, keyAngle, phoneSpot, type Dress, type Light } from './rig'
 
 const CL = LOOK.cloth
@@ -60,6 +62,8 @@ export interface CrowdProps {
   /** The crowd's light; its key's side is required (one rim for the crowd, from the key's side of its middle). */
   light: Light
   o?: number
+  /** A light they turn toward from `at` (on life's clock; a WalkingCrowd's on t): a ripple out from its x (turnToLight). */
+  turnTo?: { x: number; at: number }
 }
 
 interface Member { i: number; x: number; y: number; s: number; row: number; flip: boolean; litAt: number; h: number }
@@ -118,8 +122,170 @@ export function Crowd(props: CrowdProps): ReactElement {
           s={s * m.s}
           flip={m.flip}
           dress={crowdDress(m.i, seed)}
-          pose={memberPose(m, seed, life, glow)}
+          pose={turned(memberPose(m, seed, life, glow), props.turnTo, life, x + m.x * s, m.flip, seed * 53 + m.i)}
           light={{ ...light, filter: id, k: (light.k ?? FIGURE_K) - m.row * 0.08 }}
+        />
+      ))}
+    </g>
+  )
+}
+
+/** Blend two poses (numbers) by k. */
+function mixPose(a: Pose, b: Pose, k: number): Pose {
+  if (k <= 0) return a
+  if (k >= 1) return { ...a, ...b }
+  const out: Pose = { ...a }
+  for (const key in b) out[key] = (a[key] ?? 0) + ((b[key] ?? 0) - (a[key] ?? 0)) * k
+  return out
+}
+
+/** A member's pose turned toward a light (turnTo), after its lag in the ripple; else as it was. */
+function turned(p: Pose, to: { x: number; at: number } | undefined, t: number, mx: number, flip: boolean, sd: number): Pose {
+  if (!to) return p
+  const at = to.at + turnLag(mx, to.x, sd)
+  if (t < at) return p
+  const toward = Math.sign(to.x - mx || 1) * (flip ? -1 : 1)
+  const tl = turnToLight(t, toward, 0, at)
+  const head: Pose = { turn: tl.turn, eyes: tl.eyes, eyesY: tl.eyesY, tilt: (p.tilt ?? 0) * 0.3 + (tl.tilt ?? 0), lid: tl.lid, mouth: Math.max(p.mouth ?? 0, tl.mouth ?? 0), brow: tl.brow, hip: (p.hip ?? 0) + (tl.hip ?? 0) }
+  if (toward < 0 && !p.phone) Object.assign(head, { armB: tl.armB, elbowB: tl.elbowB })
+  return mixPose(p, head, smooth01((t - at) / 220))
+}
+
+// ---- the walking crowd ---------------------------------------------------------------------------------------------
+
+type Pt = { x: number; y: number }
+
+export interface WalkingCrowdProps extends CrowdProps {
+  /** The walk's clock (ms since the first group set off). life still drives breath and blinks. */
+  t: number
+  /** Where they set off (scene units; put it off frame); or `path`, the points they walk through before their places round (x, y). */
+  from?: Pt
+  path?: Pt[]
+  /** ms between groups setting off (default 650); groups are two to four, with gaps. */
+  stagger?: number
+  /** ms a stride (two steps) at the crowd's pace (default 1100); each walker is 15% either side. */
+  period?: number
+}
+
+interface Walker { m: Member; start: number; f: number; ph: number; bob: number; look: number }
+
+/** Who sets off when: leaders (whose place is furthest along) first, in loose groups of two to four with gaps between. */
+function walkers(props: WalkingCrowdProps, ms: Member[], dir: number): Walker[] {
+  const { seed = 1, stagger = 650 } = props
+  const order = [...ms].sort((a, b) => dir * (b.x - a.x))
+  const out: Walker[] = []
+  let at = 0
+  let g = 0
+  while (g < order.length) {
+    const gh = hash(seed * 17 + g, 3)
+    const size = 2 + Math.floor(gh * 3)
+    const gf = 1 + (hash(seed * 17 + g, 5) - 0.5) * 0.16 // the group's own pace
+    for (let j = 0; j < size && g + j < order.length; j++) {
+      const m = order[g + j]
+      const h = (k: number) => hash(seed * 131 + m.i, k)
+      out.push({ m, start: at + j * 140 + h(1) * 160, f: gf * (1 + (h(2) - 0.5) * 0.18), ph: h(3) * Math.PI * 2, bob: 0.7 + h(4) * 0.7, look: h(5) < 0.5 ? 1 : -1 })
+    }
+    g += size
+    at += stagger * (0.7 + 0.6 * hash(seed * 17 + g, 7)) * (size / 3) + (hash(seed * 17 + g, 9) < 0.3 ? stagger * 0.8 : 0)
+  }
+  return out
+}
+
+/** A point and the heading along a polyline at distance d. */
+function along(pts: Pt[], d: number): { x: number; y: number; dx: number } {
+  let left = Math.max(0, d)
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i]
+    const L = Math.hypot(b.x - a.x, b.y - a.y)
+    if (left <= L || i === pts.length - 1) {
+      const k = L > 0 ? Math.min(1, left / L) : 1
+      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, dx: b.x - a.x }
+    }
+    left -= L
+  }
+  return { x: pts[0].x, y: pts[0].y, dx: 1 }
+}
+
+/** A walker at t: where, facing which way, in what pose. */
+function walkerAt(w: Walker, props: WalkingCrowdProps, path: Pt[]): { x: number; y: number; flip: boolean; pose: Pose; o: number } {
+  const { x, y, s = 1, seed = 1, life = 0, glow = 1, period = 1100, t } = props
+  const m = w.m
+  // everyone sets off from the start (a little spread), through the path, to their own place in the layout
+  const jx = (hash(seed * 131 + m.i, 6) - 0.5) * 60 * s
+  const pts: Pt[] = [{ x: path[0].x + jx, y: path[0].y + m.y * s }, ...path.slice(1).map((q) => ({ x: q.x, y: q.y + m.y * s })), { x: x + m.x * s, y: y + m.y * s }]
+  let L = 0
+  for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)
+  const sc = s * m.s
+  const amt = 0.85 * Math.pow(w.f, 0.5)
+  const v = ((146 * amt * sc) / period) * w.f // scene units a ms
+  const E = 0.5 * 146 * amt * sc // the last step eases over half a stride
+  const u = t - w.start
+  let d = 0
+  let vNow = v
+  const tLin = (L - E) / v
+  if (u <= 0) { d = 0; vNow = 0 } else if (u < tLin) d = v * u
+  else {
+    const tau = Math.min(u - tLin, (2 * E) / v)
+    d = L - E + v * tau - ((v * v) / (4 * E)) * tau * tau
+    vNow = Math.max(0, v - ((v * v) / (2 * E)) * tau)
+  }
+  const arrive = w.start + tLin + (2 * E) / v
+  const p0 = along(pts, d)
+  const flip = p0.dx < 0
+  const still = memberPose(m, seed, life, glow)
+  if (t < arrive) {
+    const a = amt * (vNow / v)
+    const ph = w.ph + (Math.PI * 2 * d) / (146 * amt * sc)
+    const wk = walk(ph, a)
+    const pose: Pose = { ...still, ...wk, phone: 0, glow: 0, y: (wk.y ?? 0) * w.bob, lean: 3 * (vNow / v), eyes: 0.2 * (still.eyes ?? 0), eyesY: 0.1, tilt: 0, cloth: -Math.sin(ph) * 6 * a }
+    return { x: p0.x, y: p0.y, flip, pose, o: 1 }
+  }
+  // arrived: a weight shift, a look round, then life (and the lit phones come up one by one)
+  const ua = t - arrive
+  const shift = 0.7 * Math.sin(Math.min(1, ua / 700) * Math.PI * 0.5) * w.look
+  const look = ua < 1800 ? w.look * 0.85 * Math.sin((ua / 1800) * Math.PI) : 0
+  const settled: Pose = { ...still, phone: 0, glow: 0, hip: (still.hip ?? 0) * 0.5 + shift, turn: look, eyes: look, tilt: 2 * Math.abs(look) }
+  const k = smooth01((ua - 1600) / 900)
+  let pose = mixPose(settled, still, k)
+  if (m.litAt) {
+    const up = smooth01((ua - 1700 - m.h * 900) / 500)
+    pose = mixPose(pose, { ...POSE.phoneUp, glow }, up)
+    if (up < 1) pose = { ...pose, glow: glow * up }
+  }
+  return { x: pts[pts.length - 1].x, y: pts[pts.length - 1].y, flip, pose, o: 1 }
+}
+
+/**
+ * A crowd that walks in (6.3, the closing): each member with their own gait phase, pace (15% either side) and bob, in
+ * loose groups of two to four with gaps, along `path` (or from `from`) to their place in the same layout Crowd uses at
+ * (x, y); the last step eases, then a weight shift and a look round before they settle into life (and the `lit`
+ * raise their phones, one by one). Pure: a picture of t and life. One RimFilter for the crowd.
+ */
+export function WalkingCrowd(props: WalkingCrowdProps): ReactElement {
+  const { x, y, s = 1, seed = 1, life = 0, light, o, t } = props
+  const id = 'pw' + useId().replace(/:/g, '')
+  const time = light.time ?? 'night'
+  const path: Pt[] = props.path ?? [props.from ?? { x: x - 900, y }]
+  const dir = Math.sign(x - path[0].x) || 1
+  const ws = walkers(props, members(props), dir)
+  const drawn = ws.map((w) => ({ w, a: walkerAt(w, props, path) })).filter(({ w }) => t >= w.start)
+  drawn.sort((p, q) => q.w.m.row - p.w.m.row || p.a.y - q.a.y || p.a.x - q.a.x)
+  return (
+    <g opacity={o}>
+      <defs>
+        <RimFilter id={id} rim={light.color ?? rimAt(time)} w={s < 0.6 ? LOOK.rim.wide : s < 1.45 ? LOOK.rim.middle : LOOK.rim.close} light={keyAngle(light, x)} o={LOOK.rim.o * (light.rim ?? 0.8)} />
+      </defs>
+      {drawn.map(({ w, a }) => (
+        <Figure
+          key={w.m.i}
+          x={a.x}
+          y={a.y}
+          s={s * w.m.s}
+          o={a.o}
+          flip={a.flip}
+          dress={crowdDress(w.m.i, seed)}
+          pose={turned(a.pose, props.turnTo, t, a.x, a.flip, seed * 53 + w.m.i)}
+          light={{ ...light, filter: id, k: (light.k ?? FIGURE_K) - w.m.row * 0.08 }}
         />
       ))}
     </g>
