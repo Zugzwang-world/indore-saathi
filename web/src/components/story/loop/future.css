@@ -34,7 +34,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   column-gap: calc(var(--u) * 36);
-  padding: calc(var(--u) * 22) calc(var(--u) * 48) calc(var(--u) * 14) calc(var(--u) * 24);
+  padding: calc(var(--u) * 22) calc(var(--u) * 44) calc(var(--u) * 14) calc(var(--u) * 46);
 }
 .lp-f-in p, .lp-f-in h2, .lp-f-in h3, .lp-f-in ol { margin: 0; }
 
