@@ -78,7 +78,7 @@ export function ActPage({ act, t }: { act: string; t: number }): ReactElement {
     const L = inPool(night, 0.7)
     return (
       <Back title={`Walking beside her, t ${t} (both on the same stride; here in place)`}>
-        <Patrol x={860} y={G - 14} s={s * 0.97} pose={p.pose} torch={0.8} light={L} />
+        <Patrol x={800} y={G - 16} s={s * 0.97} pose={p.pose} torch={0.8} light={L} />
         <Citizen who="road" x={720} y={G} s={s} pose={w.pose} light={L} />
       </Back>
     )
