@@ -82,7 +82,8 @@ export const ASKED: { id: number; at: number; until: number }[] = (() => {
 /** "No" and "Yes" land with the root's split. */
 export const YES_NO_AT = 3150 + D
 /** When the row chooses at each asked fork (in the pause before it goes on): its Yes or No lands then (list 4). */
-export const CHOSEN = [LEVEL[2][0], LEVEL[3][0], LEVEL[4][0]].map((at) => at - 150)
+// Round 6: each fork's Yes and No land once its two branches are drawn (never before them).
+export const CHOSEN = [LEVEL[2], LEVEL[3], LEVEL[4]].map(([s, d]) => s + d - 40)
 
 /** How far the limb leading to `id` has grown (the inflow along the floor is -2: it runs behind the bead's front). */
 export function grow1(t: number, id: number): number {

@@ -4,7 +4,7 @@
 // Sanitation model, the stream of rows its lead (step 1); the tree steps back and a grove grows over the dark pool of
 // what is still wrong, each new tree drinking from it (step 2); the grove gathers into one tree with its lantern, and
 // sixteen more grow beside it in three beds, each its true size, 1,927 trees in all (step 3).
-import type { ReactElement } from 'react'
+import { memo, type ComponentProps, type ReactElement } from 'react'
 import { BEAD, BRASS, LABEL, LAMP, Label, MODEL, NIGHT, SHADOW, mixLab } from '../../art'
 import { AGENT_COLOR, AGENT_ICON, Icon, RowStrip } from '../../cast'
 import type { SceneArgs, SceneModule } from '../../engine/types'
@@ -25,6 +25,8 @@ import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, Tre
 // Beat 4 opens on that same ledger and lifts from where its rows sit: each row's eighteen beads are a RowStrip at the
 // ledger's row height, centred on the ledger's bead columns (LX), at the scale that matches their spacing (LS).
 const TONIGHT = { row: (i: number) => ({ x: LX, y: rowY(6 + i), s: LS }) }
+// KIT's perf pass (3996fde): a RowStrip is about 30 elements that never change; redraw one only when its props do.
+const StillRow = memo(RowStrip, (a: ComponentProps<typeof RowStrip>, b: ComponentProps<typeof RowStrip>) => a.x === b.x && a.y === b.y && a.s === b.s && a.shown === b.shown && a.o === b.o && String(a.changed ?? '') === String(b.changed ?? ''))
 
 const SHOTS = [...SHOTS1, ...SHOTS2.slice(1), ...SHOTS3.slice(1)]
 const RX = ROOT?.x ?? 800
@@ -74,16 +76,16 @@ function Sheet({ t, sm, uid, fig }: { t: number; sm: SceneArgs['summit']; uid: s
         const y = rowY(j)
         const p = phase(t, at, 520, 'in')
         if (p >= 1) return null
-        if (p <= 0) return <RowStrip key={j} x={cx} y={y} s={LS} shown={18} />
+        if (p <= 0) return <StillRow key={j} x={cx} y={y} s={LS} shown={18} />
         // The row slides to the sheet's edge, narrowing to a bead where the stream begins.
         const x = cx + (SHEET_EDGE.x - cx) * p
         const yy = y + (SHEET_EDGE.y - y) * p * p
-        return <g key={j} transform={`translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(1 - 0.985 * p).toFixed(3)} ${(1 - 0.75 * p).toFixed(3)})`}><RowStrip x={0} y={0} s={LS} shown={18} /></g>
+        return <g key={j} transform={`translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(1 - 0.985 * p).toFixed(3)} ${(1 - 0.75 * p).toFixed(3)})`}><StillRow x={0} y={0} s={LS} shown={18} /></g>
       })}
       {IDS.map((id, i) => {
         const r = TONIGHT.row(i)
         const moved = cellsOf(sm, id).filter((c) => c.moved).map((c) => c.i)
-        return <RowStrip key={id} x={HX + r.x} y={r.y} s={r.s} shown={18} changed={moved} />
+        return <StillRow key={id} x={HX + r.x} y={r.y} s={r.s} shown={18} changed={moved} />
       })}
       </g>}
     </g>
@@ -118,10 +120,10 @@ function CarriedRow({ t, uid }: { t: number; uid: string }) {
         <g>
           <rect x={ROW.x - 400 * s} y={ROW.y - 10 * s} width={800 * s} height={40 * s} rx={14 * s} fill={SHADOW} opacity={0.5 * lift * (1 - gather)} />
           {/* Round 6: the row never becomes a plain dot: it shrinks, still a strip of the same dots in the same order. */}
-          <RowStrip x={ROW.x + CELL_MID * RIDE_S * gather} y={ROW.y} s={s * (1 - gather) + RIDE_S * gather} shown={18} />
+          <StillRow x={ROW.x + CELL_MID * RIDE_S * gather} y={ROW.y} s={s * (1 - gather) + RIDE_S * gather} shown={18} />
         </g>
       )}
-      {gather >= 1 && b.k > 0 && <RowStrip x={b.x + CELL_MID * RIDE_S} y={b.y} s={RIDE_S} shown={18} o={b.k} />}
+      {gather >= 1 && b.k > 0 && <StillRow x={b.x + CELL_MID * RIDE_S} y={b.y} s={RIDE_S} shown={18} o={b.k} />}
     </g>
   )
 }
@@ -181,7 +183,7 @@ function RowQueue({ t, k }: { t: number; k: number }) {
     if (go >= 1) continue
     const x = 60 + (330 - 60) * go
     const yy = y + (CHANNEL_Y - y) * go * go
-    out.push(<g key={j} transform={`translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(1 - 0.9 * go).toFixed(3)} ${(1 - 0.6 * go).toFixed(3)})`}><RowStrip x={0} y={0} s={0.46} shown={15} /></g>)
+    out.push(<g key={j} transform={`translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(1 - 0.9 * go).toFixed(3)} ${(1 - 0.6 * go).toFixed(3)})`}><StillRow x={0} y={0} s={0.46} shown={15} /></g>)
   }
   return <g opacity={(0.85 * k).toFixed(3)}>{out}</g>
 }
