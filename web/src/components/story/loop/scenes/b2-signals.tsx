@@ -3,8 +3,7 @@
 // into their buckets one after another (6, 3, 3, 3, 3) while a count climbs and settles on "18 signals". The tokens the
 // forecast's update names turn amber, at most three with their before and after. Poster: the chip, the buckets, the count.
 import type { ReactElement } from 'react'
-import { ReportChip, SignalToken } from '../cast'
-import { wrap } from '../cast/draw'
+import { ReportChip, SignalToken, wrap } from '../cast'
 import { cam, nameSize } from '../engine/common'
 import { C, FONT_DISPLAY, FONT_TEXT, arc, lerp, lin, ph, smooth } from '../engine/kit'
 import type { Thread } from '../data'
@@ -55,12 +54,15 @@ function SignalsScene(a: SceneArgs): ReactElement {
   const landed = starts.filter((s) => t >= s + FLY).length
   const full = safe(() => say('signals'))
   const { unit } = splitCount(full)
-  const countText = t >= lastLand && full ? full : `${landed} ${unit || 'signals'}`
+  const u = unit || 'signals'
+  const countText = t >= lastLand && full ? full : `${landed} ${landed === 1 ? u.replace(/s$/, '') : u}`
   const countO = ph(t, 4100, 300)
 
   // the tokens the update moved: amber one after another; three at most with their numbers
   const moved = sigs.filter((s) => s.moved)
   const shownN = moved.slice(0, 3)
+  // with nothing moved (the sample), the count itself takes the stage: it glides to the middle, over its buckets
+  const glide = moved.length === 0 ? smooth(t, AMBER_AT, 1000) : 0
   // each callout over its own bucket, spread so none overlaps (330 apart), inside the stage; amber ties it to its token
   const cxs = shownN.map((s) => slotOf(s)[0])
   for (let i = 1; i < cxs.length; i++) cxs[i] = Math.max(cxs[i], cxs[i - 1] + 330)
@@ -121,7 +123,7 @@ function SignalsScene(a: SceneArgs): ReactElement {
 
       {/* the count, beside the chip */}
       {countO > 0 && (
-        <text x={1050} y={CHIP.y + 16} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={ns * 1.3} fill={C.fg} opacity={countO}>{countText}</text>
+        <text x={lerp(1050, 600, glide)} y={lerp(CHIP.y + 16, 470, glide)} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={ns * lerp(1.3, 1.8, glide)} fill={C.fg} opacity={countO}>{countText}</text>
       )}
 
       {BUCKETS.map((id, b) => {

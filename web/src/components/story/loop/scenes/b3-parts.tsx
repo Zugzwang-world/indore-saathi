@@ -1,8 +1,7 @@
 // Beat 3's own props (B13, lane S2), in the cast's cut paper (flat shapes, no outlines, the map's tones for depth): the
 // calendar, the sheet's rows, and the three rule cards (each a pair of small pictures, never a sentence).
 import type { ReactElement } from 'react'
-import { BinG, CitizenG, LampG, StallG } from '../cast/draw'
-import { cutPaper } from '../cast/paint'
+import { Bin, Citizen, Lamp, Stall } from '../cast'
 import { C, FONT_TEXT, tf } from '../engine/kit'
 import { figs } from '../figs'
 
@@ -133,7 +132,6 @@ export function Rows({ t, at, pitch }: { t: number; at: (i: number) => number; p
 // ------------------------------------------------------------------ the rule cards
 
 export const CARD = { w: 236, h: 136, y: 768, xs: [170, 430, 690] }
-const paint = cutPaper('b3')
 
 /** A small drawn arrow between a card's two pictures: cause, then what follows. */
 const Then = () => <path d="M-14 0 H10 M2 -8 L11 0 L2 8" fill="none" stroke={C.fg} strokeOpacity={0.6} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
@@ -164,9 +162,9 @@ function Pair({ k }: { k: number }): ReactElement {
   if (k === 0) {
     return (
       <g>
-        <g transform={tf(-58, 40, 0.42)}><StallG p={paint} uid="b3-stall" bulb={1} /></g>
+        <Stall x={-58} y={40} s={0.42} bulb={1} />
         <Then />
-        <g transform={tf(60, 40, 0.72)}><BinG p={paint} /></g>
+        <Bin x={60} y={40} s={0.72} />
       </g>
     )
   }
@@ -181,9 +179,9 @@ function Pair({ k }: { k: number }): ReactElement {
   }
   return (
     <g>
-      <g transform={tf(-62, 44, 0.3)}><LampG p={paint} on={0} uid="b3-lamp" /></g>
+      <Lamp x={-62} y={44} s={0.3} on={0} />
       <Then />
-      <g transform={tf(58, 44, 0.36)}><CitizenG p={paint} look={1} phone={0} uid="b3-woman" /></g>
+      <Citizen x={58} y={44} s={0.36} look={1} phone={0} />
     </g>
   )
 }
