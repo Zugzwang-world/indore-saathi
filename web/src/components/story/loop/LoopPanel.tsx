@@ -99,6 +99,7 @@ export default function LoopPanel(p: { thread: Thread; forecast?: ForecastRespon
     return Boolean(b && b.figureAt != null && s.t >= b.figureAt)
   })
   const far = useLoopFact((s) => s.far)
+  const again = useLoopFact((s) => s.again)
   const reduced = useReduced()
   const leaving = useLeaving(at)
   const [ref, [W, H]] = useBox<HTMLDivElement>()
@@ -118,11 +119,11 @@ export default function LoopPanel(p: { thread: Thread; forecast?: ForecastRespon
   }
 
   const headW = Math.min(Math.max(W * 0.4, 380), 640)
-  const col = Math.min(Math.max(W * 0.28, 330), 520)
+  const col = Math.min(Math.max(W * 0.33, 360), 560)
   const mode = at === 0 ? 'arrival' : at >= FUTURE ? 'future' : at === 6 ? 'centre' : 'docked'
   const sceneLeft = mode === 'docked' ? col : 0
   const box = dialBox(at, W, H, headW, col, { x: sceneLeft, y: H - sh, w: sw || W - sceneLeft, h: sh || H * 0.8 })
-  const big = mode !== 'docked'
+  const big = mode === 'arrival' || mode === 'future'
   const reach = dialReach(big)
   return (
     <div ref={ref} className={`lp-root lp-stage lp-${mode}`} data-at={at} data-state={state}>
@@ -142,14 +143,15 @@ export default function LoopPanel(p: { thread: Thread; forecast?: ForecastRespon
           <LiveScene thread={p.thread} />
           {leaving && !reduced && <Leaving from={leaving.from} to={leaving.to} thread={p.thread} w={sw} h={sh} />}
         </div>
+        {mode === 'centre' && <p className="lp-strip">{MODEL_LABEL}</p>}
       </div>
       <div className="lp-dialwrap" style={{ left: box.x - box.d / 2, top: box.y - box.d / 2, width: box.d, height: box.d }}>
-        <Dial at={at} state={state} landed={landed} far={far} hollow={mode === 'centre'} big={big} wordy={mode === 'arrival'} />
+        <Dial at={at} state={state} landed={landed} far={far} big={big} wordy={mode === 'arrival'} />
         <p className="lp-sim" style={{ top: box.d + reach.bottom, width: mode === 'docked' ? col - 32 : Math.max(box.d + 2 * reach.side - 40, 320) }}>{MODEL_LABEL}</p>
       </div>
       {at >= FUTURE && (
         <div className="lp-futurebox">
-          <Future arrived still={reduced} />
+          <Future arrived={!again} still={reduced || again} />
         </div>
       )}
     </div>

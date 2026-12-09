@@ -55,7 +55,14 @@ function arcPath(a0: number, a1: number, r = R): string {
 }
 
 /** How far the names reach beyond the ring's box, in px, so the stage can leave them room. */
-export const dialReach = (big: boolean) => ({ side: big ? 150 : 80, top: big ? 44 : 36, bottom: big ? 70 : 56 })
+/** The ring's light: one lap is 30 s (loop.css lp-orbit); while a beat plays it holds still past that beat's stop. */
+function lightStyle(at: number, state: string): CSSProperties {
+  const park = at >= 1 && at <= 5 ? (at - 1) * 72 + 18 : 0
+  const transform = `rotate(${park}deg)`
+  return state === 'playing' ? { animation: 'none', transform } : { transform, animationDelay: `${(-(park / 360) * 30).toFixed(2)}s` }
+}
+
+export const dialReach = (big: boolean) => ({ side: big ? 150 : 88, top: big ? 44 : 38, bottom: big ? 70 : 60 })
 
 export interface DialProps {
   at: number
@@ -100,8 +107,9 @@ export default function Dial({ at, state, landed, far, hollow, big, wordy, class
           <path key={i} d={arcPath(angleOf(i) + 12, angleOf(i + 1) - 12)} fill="none" stroke={far > i + 1 ? C.ring : C.map.major} strokeWidth={2.6} strokeLinecap="round" />
         ))}
         <path d={arcPath(angleOf(4) + 12, angleOf(5) - 12)} fill="none" stroke={far >= 6 ? C.ring : C.map.major} strokeWidth={2.6} strokeLinecap="round" strokeDasharray="0.1 6" />
-        {/* The light that travels the ring. */}
-        <g className="lp-dial-light">
+        {/* The light that travels the ring: parked just past the stop whose beat plays (no animation at all while it plays),
+            and orbiting on from there while the poster holds. */}
+        <g className="lp-dial-light" style={lightStyle(at, state)}>
           <circle cx={0} cy={-R} r={10} fill="url(#lpd-glow)" />
           <circle cx={0} cy={-R} r={2.8} fill={C.accent} />
         </g>
