@@ -11,7 +11,7 @@
 // warm-up after that delay (a CSS animation, so the capture sets it to each frame's time); the closing page uses it.
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
 import { say, words } from '../figs'
-import { LABEL, NIGHT } from '../art'
+import { BRASS, LABEL, NIGHT, WOOD, mixLab } from '../art'
 import { Glow, Lights } from '../kit'
 import { ARRIVE, BOX, PERIOD, band, clamp01, lerp, lightDeg, near, ringGeom, sinceStop, smooth, stopDeg, STOPS_N, YEARS_X, YEARS_Y } from './geom'
 import { Citizen, POSE, alive, phoneSpot } from '../cast'
@@ -79,6 +79,10 @@ function citizenPose(b: number, life: number) {
   const press = Math.max(0, Math.sin(Math.PI * clamp01((b - PHONE_B + 110) / 220)))
   return { ...base, lean: -3 * back + 4 * press, tilt: 8 + 6 * back, brow: 0.9 + 0.3 * back, elbowF: 8 + 22 * press, glow: 1 + 0.6 * press }
 }
+/** The arrival's light clock: the first lap at speed, then a little slower (list 6). */
+const afterFirstLap = (t: number) => (t <= PERIOD ? t : PERIOD + (t - PERIOD) * 0.85)
+/** Out of the spark: grows past its size a touch and settles (no bounce back). */
+const popOut = (x: number) => { const c = clamp01(x) - 1; return 1 + 2.2 * c * c * c + 1.2 * c * c }
 const ease = (x: number) => { const c = clamp01(x); return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2 }
 /** The build's light (degrees from Report, -90 to 270): fast between stops, easing in and out, resting at each. */
 function buildDeg(b: number): number {
@@ -111,6 +115,8 @@ const CREW = ['sanitation', 'traffic', 'streetlights'] as const
 export const SUN_X = 1600
 
 const MIN_PX = 20
+/** A brass part that is not lit yet: the same metal in the dusk. */
+const mixDim = (c: string) => mixLab(c, '#2A2440', 0.55)
 /** A label's floor in the ring's units: 52 is 34 of the stage's units when the ring stands large in a beat (RING_STAGE's
  *  box is 648 stage units across), ART's size for these names. */
 const MIN_U = 52
@@ -184,7 +190,7 @@ export function Ring(p: RingProps): ReactElement {
   const b = p.build
   const building = b !== undefined && b < BUILD_END
   // the light's own clock: from the build's end on the arrival, else the life clock
-  const sl = b !== undefined ? b - BUILD_END : life
+  const sl = b !== undefined ? afterFirstLap(b - BUILD_END) : life
   const headAt = (ago: number) => (b !== undefined && b - ago < BUILD_END ? buildDeg(b - ago) : lightDeg(sl - ago, speed))
   const light = headAt(0)
   const drawn = building ? buildDeg(b) : 270
@@ -236,7 +242,7 @@ export function Ring(p: RingProps): ReactElement {
   const sc0 = lerp(0.95, 1.08, pt0.d) * big
   const hop = b !== undefined && b < HOP_B ? ease((b - PHONE_B) / (HOP_B - PHONE_B)) : 1
   // the citizen at Report (the arrival only): she stands just left of the big phone, turned to it
-  const cit = at === 0 && b !== undefined ? { x: pt0.x - 104 * sc0, y: pt0.y + 6, s: 0.82 * sc0, pose: citizenPose(b, life) } : null
+  const cit = at === 0 && b !== undefined ? { x: pt0.x - 70 * sc0, y: pt0.y + 52, s: 0.5 * sc0, pose: citizenPose(b, life) } : null
   const citPhone = cit ? phoneSpot({ x: cit.x, y: cit.y, s: cit.s, pose: cit.pose }) : null
   const hopPt = (() => {
     const p2 = g.at(-84)
@@ -267,9 +273,11 @@ export function Ring(p: RingProps): ReactElement {
     const here = at >= 1 && at <= 5 ? clamp01(1 - Math.abs(at - (i + 1))) : 0
     const sc = lerp(0.95, 1.08, pt.d) * big * (1 + 0.16 * here)
     const lit = stopLight(i, at, light)
-    const gi = grow(i)
+    const ge = b === undefined ? 1 : clamp01(i === 0 ? (b - 200) / 420 : (b - reachB(i) + 30) / 420)
+    const gi = Math.min(1, ge * 3)
     const bob = i === 0 && at === 0 ? 0 : bump(light - stopDeg(i))
-    return { i, pt, sc: sc * (1 + bob) * lerp(0.5, 1, gi), lit, here, gi, hit: hitOf(i), lap: lapOf(i) }
+    const drop = i % 2 === 0 ? -46 * (1 - ge) * (1 - ge) : 0
+    return { i, pt: drop ? { ...pt, y: pt.y + drop } : pt, sc: sc * (1 + bob) * (ge >= 1 ? 1 : i % 2 === 0 ? lerp(0.85, 1, popOut(ge)) : popOut(ge)), lit, here, gi, hit: hitOf(i), lap: lapOf(i) }
   })
   const back = stations.filter((s) => s.pt.d < 0.5).sort((a, b) => a.pt.d - b.pt.d)
   const front = stations.filter((s) => s.pt.d >= 0.5).sort((a, b) => a.pt.d - b.pt.d)
@@ -328,28 +336,38 @@ export function Ring(p: RingProps): ReactElement {
   const goOut = () => {
     if (at !== 0 || b === undefined || building || big < 0.5) return null
     const h4 = hitOf(4), h0 = hitOf(0)
-    if (!(h4 < h0) || h4 > 2600) return null
+    const swing = h4 < h0 && h4 < 2600 ? smooth(h4 / 380) * (1 - smooth((h4 - 2150) / 350)) : 0
+    const hook = smooth((b - HOOK_B + 200) / 500)
+    const beam = Math.max(swing, 0.4 * hook)
     const f = stations[4]
     const lamp = { x: f.pt.x, y: f.pt.y - 128 * 0.86 * f.sc }
-    const beam = smooth(h4 / 380) * (1 - smooth((h4 - 2150) / 350))
     const w = 84
+    const t4 = sl - ARRIVE[4]
+    const crewAt = (j: number) => HALL.x + (j - 1) * 64
     return (
       <g>
-        <path d={`M${lamp.x} ${lamp.y} L${HALL.x - w} ${HALL.y} L${HALL.x + w} ${HALL.y} Z`} fill={RC.amber} opacity={0.3 * beam} />
-        <Glow x={HALL.x} y={HALL.y} r={160} color={RC.amber} k={0.6 * beam} />
+        {beam > 0.01 && <path d={`M${lamp.x} ${lamp.y} L${HALL.x - w} ${HALL.y + 30} L${HALL.x + w} ${HALL.y + 30} Z`} fill={RC.amber} opacity={0.3 * beam} />}
+        <Glow x={HALL.x} y={HALL.y + 10} r={180} color={RC.amber} k={0.35 + 0.45 * beam} />
         {CREW.map((id, j) => {
-          // from the ring's floor beside the chief, out past the lamp, up the beam to the hall's door
-          const u = clamp01((h4 - 200 - j * 320) / 1500)
-          if (u <= 0 || u >= 1) return null
-          const x = lerp(-150 - j * 34, HALL.x + (j - 1) * 26, u), y = lerp(-20 + j * 26, HALL.y + 20, u)
-          const step = Math.sin(life / 140 + j * 2.1)
+          // the first lap: from the ring's floor beside the chief, past the lamp, up the beam to the hall's door; then
+          // they stay there, gathered in its light, and raise a hand each time the beam lands on them again
+          const t = t4 - 200 - j * 320
+          if (t <= 0) return null
+          const u = clamp01(t / 1500)
+          const x = lerp(-150 - j * 34, crewAt(j), u), y = lerp(-20 + j * 26, HALL.y + 44, u)
+          const walking = u < 1
+          const step = walking ? Math.sin(life / 140 + j * 2.1) : 0
+          const wave = walking ? 0 : swing * Math.max(0, Math.sin((h4 - 300 - j * 180) / 260))
           return (
-            <g key={id} opacity={smooth(u / 0.08) * (1 - smooth((u - 0.88) / 0.12))}>
-              <AgentFigure id={id} x={x} y={y - Math.abs(step) * 5} s={lerp(0.62, 0.2, u) * big} look={-0.5} lean={-4} arm={14 + 24 * step} lit={0.9}
-                rimDx={0} rimDy={-3} eyes={blink(life, j + 4)} dark={0.1} />
+            <g key={id} opacity={smooth(u / 0.06)}>
+              <AgentFigure id={id} x={x} y={y - Math.abs(step) * 5 + (walking ? 0 : 1.2 * Math.sin(life / (2300 + 300 * j) + j))} s={lerp(0.62, 0.48, u) * big}
+                look={walking ? -0.5 : 0.35 - 0.3 * j} lean={walking ? -4 : 1.5 * Math.sin(life / (2900 + 250 * j) + 2 * j)}
+                arm={walking ? 14 + 24 * step : 10 + 110 * wave} lit={0.95} rimDx={0} rimDy={-3} eyes={blink(life, j + 4)} dark={0.05} />
             </g>
           )
         })}
+        {/* the hall's own name, a lit sign on its roof, from the hook on */}
+        {hook > 0.01 && <Tag x={HALL.x} y={HALL.y - 80} text="BCC" size={Math.max(fs * 1.05, 40)} anchor="middle" warm o={hook} weight={800} />}
       </g>
     )
   }
@@ -357,10 +375,12 @@ export function Ring(p: RingProps): ReactElement {
   // ---- the council: the chief, the one focal point, and his eight agents round him in depth (council.tsx)
   const cy0 = g.cy + 30
   const council = () => big <= 0.01 ? null : (
-    <g transform={`translate(0 ${(g.cy * (1 - big)).toFixed(1)}) scale(${big.toFixed(3)})`}>
+    <g transform={`translate(0 ${(g.cy * (1 - big)).toFixed(1)}) scale(${big.toFixed(3)})`} opacity={at === 0 && b !== undefined ? 0.88 : undefined}>
+      <g transform={at === 0 && b !== undefined ? `translate(0 ${(cy0 * 0.22).toFixed(1)}) scale(0.78)` : undefined}>
       <Council cy={cy0} rx={204} ry={204 * (g.ry / g.rx) * 0.84} life={life} waveDeg={lightDeg(life, 0.5)}
         lightAt={(lag) => g.at(headAt(lag))} enter={b === undefined ? undefined : b - COUNCIL_B}
         sun={p.sun ? 1 : 0} sunAt={p.sun?.at} sunX={SUN_X} turn={p.dawn} />
+      </g>
     </g>
   )
 
@@ -450,28 +470,47 @@ export function Ring(p: RingProps): ReactElement {
       {/* the three year marks: 2026, 2027, 2036 */}
       {say1 > 0.01 && p.yearRow !== false && (
         <g opacity={say1 * (b === undefined ? 1 : smooth((b - YEARS_B) / 500)) * (1 - 0.7 * qz)}>
-          <path d={`M${YEARS_X[0] + 20} ${YEARS_Y} H${YEARS_X[1] - 20} M${(YEARS_X[1] + 26 + yfs * 2.45 + 18).toFixed(1)} ${YEARS_Y} H${YEARS_X[2] - 20}`}
-            stroke={RC.dim} strokeWidth={2.5} opacity={0.35} />
-          {YEARS_X.map((x, i) => {
-            const lit = i < litN
-            const now = lit && i === litN - 1 && p.lightNow !== undefined
-            const ty = YEARS_Y + yfs * 0.34
-            const lx = i === 0 ? x - 26 : x + 26
-            const an = i === 0 ? 'end' : 'start'
+          {(() => {
+            const pw = yfs * 2.55 + 18, ph = yfs * 1.22
+            const railY = YEARS_Y + ph * 0.5
+            const px0 = (i: number) => (i === 0 ? YEARS_X[0] - 10 - pw : i === 1 ? YEARS_X[1] + 10 : YEARS_X[2] - pw / 2)
+            const x0 = px0(0) - 30, x1 = px0(2) + pw + 30
             return (
-              <g key={i}>
-                <circle cx={x} cy={YEARS_Y} r={8} fill={RC.metalDark} opacity={0.7} />
-                {!lit && <Tag x={lx} y={ty} text={yearName(i)} size={yfs} anchor={an} weight={600} o={0.34} />}
-                {lit && (
-                  <g className={now ? 'lr-lightnow' : undefined} style={now ? { animationDelay: `${p.lightNow}ms` } : undefined}>
-                    <Glow x={x} y={YEARS_Y} r={60} color={RC.amber} k={0.6} />
-                    <circle cx={x} cy={YEARS_Y} r={9} fill={RC.amberHot} />
-                    <Tag x={lx} y={ty} text={yearName(i)} size={yfs} anchor={an} weight={700} o={0.85} />
-                  </g>
-                )}
+              <g>
+                {/* the rail: lit top, a grain line, its shadow on the ground */}
+                <rect x={x0 + 6} y={railY + 14} width={x1 - x0} height={7} rx={3.5} fill={NIGHT} opacity={0.45} />
+                <rect x={x0} y={railY} width={x1 - x0} height={16} rx={4} fill={WOOD.base} />
+                <rect x={x0} y={railY} width={x1 - x0} height={3} rx={1.5} fill={WOOD.lit} opacity={0.8} />
+                <path d={`M${x0 + 10} ${railY + 10} C${x0 + (x1 - x0) * 0.35} ${railY + 8} ${x0 + (x1 - x0) * 0.65} ${railY + 13} ${x1 - 10} ${railY + 10}`} stroke={WOOD.shade} strokeWidth={1.4} fill="none" opacity={0.5} />
+                {YEARS_X.map((_, i) => {
+                  const lit = i < litN
+                  const now = lit && i === litN - 1 && p.lightNow !== undefined
+                  const x = px0(i), y = railY - ph + 2
+                  const plate = (
+                    <g>
+                      <rect x={x} y={y} width={pw} height={ph} rx={4} fill={lit ? BRASS.base : mixDim(BRASS.base)} />
+                      <rect x={x} y={y} width={pw} height={ph * 0.14} rx={3} fill={lit ? BRASS.lit : mixDim(BRASS.lit)} opacity={0.85} />
+                      <rect x={x + pw * 0.84} y={y} width={pw * 0.16} height={ph} rx={3} fill={BRASS.shade} opacity={0.4} />
+                      <circle cx={x + 7} cy={y + ph / 2} r={2.2} fill={BRASS.shade} />
+                      <circle cx={x + pw - 7} cy={y + ph / 2} r={2.2} fill={BRASS.shade} />
+                      <text x={x + pw / 2} y={y + ph * 0.5 + yfs * 0.35} fontFamily={LABEL.font} fontWeight={800} fontSize={yfs} textAnchor="middle"
+                        fill={lit ? BRASS.shade : '#2A1E2E'} opacity={lit ? 1 : 0.8} style={{ fontVariantNumeric: 'tabular-nums' }}>{yearName(i)}</text>
+                    </g>
+                  )
+                  return (
+                    <g key={i} opacity={lit ? 1 : 0.5}>
+                      {lit ? (
+                        <g className={now ? 'lr-lightnow' : undefined} style={now ? { animationDelay: `${p.lightNow}ms` } : undefined}>
+                          <Glow x={x + pw / 2} y={y + ph / 2} r={pw * 0.9} color={RC.amber} k={0.4} />
+                          {plate}
+                        </g>
+                      ) : plate}
+                    </g>
+                  )
+                })}
               </g>
             )
-          })}
+          })()}
         </g>
       )}
       <title>{`The loop: ${[0, 1, 2, 3, 4].map(stopName).join(', ')}, and back`}</title>

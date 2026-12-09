@@ -4,7 +4,8 @@
 // that fills its box. `u` is ms since the drawing arrived on the page (large when the page shows built): its arrival is a
 // picture of u. `life` (the life clock) turns the rings. Nothing random: every seed is fixed.
 import type { ReactElement, ReactNode } from 'react'
-import { AGENT, LAMP, NIGHT, TIME, mixLab } from './art'
+import { AGENT, IRON, LAMP, NIGHT, TIME, mixLab } from './art'
+import { SanitationCrew } from './cast'
 import { Glow } from './kit'
 import { clamp01, lightDeg, smooth } from './ring/geom'
 import { RC } from './ring/palette'
@@ -74,20 +75,33 @@ function Block({ x, w, h, n, lit }: { x: number; w: number; h: number; n: number
   )
 }
 
-/** 2026: one ring over one ward. The ward's houses, its lamps; the loop hovers over it and its light pools on the street. */
+/** 2026: the loop's first night, built and working. One street lamp in a ward; the loop's light flies in and lights it
+ *  (at 640 ms), its pool spreads on the street, and a sanitation crew is at work under it. */
 function One({ life, u }: ArtProps) {
   const ward = smooth(u / 500)
-  const draw = smooth((u - 640) / 300)
-  const houses: [number, number, number, number][] = [[92, 26, 30, 2], [122, 30, 44, 2], [156, 24, 26, 2], [184, 28, 38, 2]]
+  const on = smooth((u - 620) / 260)
+  const flare = Math.max(0, Math.sin(Math.PI * clamp01((u - 620) / 500)))
+  const houses: [number, number, number, number][] = [[80, 26, 34, 2], [108, 22, 48, 1], [196, 28, 40, 2]]
   return (
     <g>
-      <Glow x={150} y={GROUND} r={110 * (0.6 + 0.4 * draw)} color={RC.amber} k={0.35 * draw} />
       <g opacity={ward} transform={`translate(0 ${((1 - ward) * 8).toFixed(1)})`}>
-        {houses.map(([x, w, h, n], i) => <Block key={i} x={x} w={w} h={h} n={n} lit={draw} />)}
+        {houses.map(([x, w, h, n], i) => <Block key={i} x={x} w={w} h={h} n={n} lit={on * 0.6} />)}
       </g>
-      {u >= 640 && <g transform={`translate(150 58) scale(${pop(smooth((u - 640) / 260)).toFixed(3)}) translate(-150 -58)`}>
-        <Mini x={150} y={58} r={58} life={life} draw={1} on={1} />
-      </g>}
+      {/* the pool of light on the street */}
+      <ellipse cx={150} cy={GROUND + 2} rx={20 + 46 * on} ry={4 + 6 * on} fill={LAMP.amber} opacity={0.32 * on} />
+      <Glow x={150} y={32} r={44 + 30 * flare} color={LAMP.amber} k={0.75 * on + 0.3 * flare} />
+      {/* the lamp: an iron post and arm, its lantern */}
+      <g opacity={ward}>
+        <rect x={146.5} y={30} width={4} height={GROUND - 30} fill={IRON.base} />
+        <rect x={143} y={GROUND - 4} width={11} height={4} rx={1} fill={IRON.base} />
+        <path d={`M148.5 32 Q148.5 24 156 24`} stroke={IRON.base} strokeWidth={2.5} fill="none" />
+        <path d="M142 28 L156 28 L153 37 L145 37 Z" fill={on > 0.05 ? mixLab(LAMP.glass, '#FFFFFF', 0.3 * flare) : SIL} opacity={0.25 + 0.75 * on} />
+        <path d="M141 28 L157 28 L154 25 L144 25 Z" fill={IRON.base} />
+      </g>
+      {/* the crew, sweeping in the lamp's pool */}
+      <g opacity={ward}>
+        <SanitationCrew x={172} y={GROUND} s={0.36} flip broom={false} bag={1} life={life} seed={3} />
+      </g>
     </g>
   )
 }
@@ -126,36 +140,37 @@ function Hall({ life, u }: ArtProps) {
   )
 }
 
-/** 2036: a dozen small rings lit across the city, one after another, each popping in. */
-const CITY: [number, number, number, number][] = [
-  [2, 24, 40, 2], [28, 20, 62, 1], [50, 28, 34, 2], [80, 20, 54, 1], [102, 28, 44, 2], [132, 18, 70, 1], [152, 26, 38, 2],
+/** 2036: every ward on the loop. Three wards, each a cluster of blocks; one ring of the same size drops and settles
+ *  round each, one after another, quickening, and the ward's windows light under it. */
+const WARDS = [26, 85, 144]
+const WARD_BLOCKS: [number, number, number][][] = [
+  [[-19, 12, 44], [-6, 13, 66], [8, 11, 50]], [[-18, 13, 58], [-4, 12, 80], [9, 11, 46]], [[-19, 12, 52], [-6, 14, 70], [9, 11, 40]],
 ]
-/** When ring i drops (ms after the drawing arrives): one after another, quickening. */
-const DROP = (i: number) => 200 + 1000 * Math.pow(i / 11, 0.62)
-const RINGS: [number, number, number][] = [
-  [18, 84, 12], [50, 92, 11], [90, 78, 12], [122, 88, 11], [156, 80, 12],
-  [32, 56, 11], [70, 48, 12], [108, 54, 11], [146, 46, 12],
-  [16, 26, 10], [56, 20, 10], [128, 18, 10],
-]
+const WARD_R = 27
+/** When ward i's ring lands (ms after the drawing arrives): one after another, quickening. */
+const DROP = (i: number) => 150 + 800 * Math.pow(i / 2, 0.6)
 function Many({ life, u }: ArtProps) {
   const city = smooth(u / 500)
+  const y = GROUND - 2
   return (
     <g>
-      <g opacity={city}>
-        {CITY.map(([x, w, h, n], i) => {
-          const under = RINGS.map(([rx], j) => (Math.abs(rx - (x + w / 2)) < w ? DROP(j) : 1e9)).reduce((a, c) => Math.min(a, c), 1e9)
-          return <Block key={i} x={x} w={w} h={h} n={n} lit={smooth((u - Math.min(under, 1200) - 200) / 300)} />
-        })}
-      </g>
-      {RINGS.map(([x, y, r], i) => {
-        const e = smooth((u - DROP(i)) / 260)
-        const dy = (1 - e) * -50
-        return e > 0 ? (
-          <g key={i} opacity={Math.min(1, e * 2)} transform={`translate(0 ${dy.toFixed(1)})`}>
-            <Glow x={x} y={y} r={r * 1.9} color={RC.amber} k={0.45 * e} />
-            <Mini x={x} y={y} r={r} life={life + i * 977} draw={1} on={clamp01(e * 1.5)} />
+      {WARDS.map((cx, i) => {
+        const e = clamp01((u - DROP(i) + 300) / 300)
+        const lit = smooth((u - DROP(i) - 60) / 300)
+        const dy = -46 * (1 - e) * (1 - e) * (1 - e)
+        const ring = (half: 'back' | 'front') => e > 0 ? (
+          <g opacity={Math.min(1, e * 2.5)} transform={`translate(0 ${dy.toFixed(1)})`}>
+            <Mini x={cx} y={y} r={WARD_R} life={life + i * 977} draw={1} on={1} half={half} />
           </g>
         ) : null
+        return (
+          <g key={i}>
+            <Glow x={cx} y={GROUND - 30} r={46} color={RC.amber} k={0.35 * lit} />
+            {ring('back')}
+            <g opacity={city}>{WARD_BLOCKS[i].map(([dx, w, h], j) => <Block key={j} x={cx + dx} w={w} h={h} n={1} lit={lit} />)}</g>
+            {ring('front')}
+          </g>
+        )
       })}
     </g>
   )

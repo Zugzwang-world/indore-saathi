@@ -43,7 +43,8 @@ export function Arrival(p: ArrivalProps) {
   const b = reduced ? undefined : Math.max(0, p.life - born)
   const h = b === undefined ? 1 : smooth((b - HOOK_B + 500) / 600)
   // the hook lands and BCC's windows on the horizon pulse the same warm colour, once a lap of the light after that too
-  const pulse = b === undefined ? 0 : Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (b - HOOK_B) / 1000))))
+  // (list 6: the hall warms with the hook and stays warm, a little lower after the flare)
+  const pulse = b === undefined ? 0.65 : smooth((b - HOOK_B + 200) / 500) * (1 - 0.35 * smooth((b - HOOK_B - 500) / 800))
   return (
     <div className="lp-arrival">
       <div className="lp-a-dusk" style={DUSK} aria-hidden="true" />
