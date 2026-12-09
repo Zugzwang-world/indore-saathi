@@ -20,8 +20,8 @@ import Arrival from '../Arrival'
 import { CAPTURE, URL_STILL } from '../engine/clock'
 import { SAFE_H, SAFE_W } from '../engine/kit'
 import {
-  BeatDrawing, CLOSING, LoopStage, beatOf, holdLife, lengthOf, lineOf, loopGo, loopNext, loopPrev, loopSeek, playLoop, spanOf,
-  stageView, titleOf, useLife, useLoop,
+  BeatDrawing, CLOSING, LoopStage, RING_STAGE, beatOf, holdLife, lengthOf, lineOf, loopGo, loopNext, loopPrev, loopSeek, playLoop, spanOf,
+  stageView, titleOf, toPx, useLife, useLoop,
 } from '../engine/stage'
 import Future from '../Future'
 import { stageMeasures } from '../LoopPanel'
@@ -121,13 +121,21 @@ function StillScreen({ at, step }: { at: number; step: number }) {
   if (at >= CLOSING) {
     return <div className="dv-screen" style={{ width: W, height: H }}><div className="lp-futurebox" style={{ bottom: m.foot }}><Future arrived={false} still /></div></div>
   }
-  const { view } = stageView(W, H, { l: 12, t: m.band, b: m.foot })
+  const { view, s } = stageView(W, H, { l: 12, t: m.band, b: m.foot })
   const [, end] = spanOf(at, step)
+  // A step that ends with the loop large (beat 6 step 1) shows it at its place on the stage.
+  const large = Boolean(beatOf(at)?.steps[step]?.ring?.large)
+  const [rx, ry] = toPx(view, W, RING_STAGE.x, RING_STAGE.y)
+  const rd = 2 * RING_STAGE.r * s
   return (
     <div className="dv-screen lp-stage" style={{ width: W, height: H, ['--lp-band' as string]: `${m.band}px`, ['--lp-thumb' as string]: `${m.thumb}px`, ['--lp-foot' as string]: `${m.foot}px` }}>
       <div className="lp-scenebox" style={{ left: 0, width: W }}><BeatDrawing at={at} t={end} step={step} life={0} view={view} uid={`st${at}-${step}`} /></div>
       <div className="lp-band"><div className="lp-band-words"><h3 className="lp-title">{titleOf(at)}</h3><p className="lp-line">{lineOf(at, step)}</p></div></div>
-      <div className="lp-ring" style={{ left: 18, top: (m.band - m.thumb) / 2, width: m.thumb, height: m.thumb }}><Ring k={0} at={at <= 5 ? at : 6} state="held" life={0} years={at === 6 ? 2 : 1} /></div>
+      {large ? (
+        <div className="lp-ring" style={{ left: rx - rd / 2, top: ry - rd / 2, width: rd, height: rd }}><Ring k={1} at={6} state="held" life={0} years={2} /></div>
+      ) : (
+        <div className="lp-ring" style={{ left: 18, top: (m.band - m.thumb) / 2, width: m.thumb, height: m.thumb }}><Ring k={0} at={at <= 5 ? at : 6} state="held" life={0} years={at === 6 ? 2 : 1} /></div>
+      )}
     </div>
   )
 }
@@ -148,7 +156,7 @@ function Board() {
   const w = Number(q.get('w') ?? 340)
   const tiles: ReactNode[] = [<Tile key="a" w={w} label="The arrival" href="?chapter"><StillScreen at={0} step={0} /></Tile>]
   BEATS.forEach((b, i) => b.steps.forEach((st, j) => tiles.push(
-    <Tile key={`${i}-${j}`} w={w} label={`${i + 1}.${j + 1} ${st.id}${LANDED[i] ? '' : ' (stub)'} · ${(st.end / 1000).toFixed(1)} s`} href={`?beat=${i + 1}&step=${j + 1}`}>
+    <Tile key={`${i}-${j}`} w={w} label={`${i + 1}.${j + 1} ${st.id}${LANDED[i] ? '' : ' (stub)'} · ${((st.end - (j > 0 ? b.steps[j - 1].end : 0)) / 1000).toFixed(1)} s`} href={`?beat=${i + 1}&step=${j + 1}`}>
       <StillScreen at={i + 1} step={j} />
     </Tile>,
   )))
