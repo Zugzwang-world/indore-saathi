@@ -421,15 +421,19 @@ export function Pin({ x, y, s = 1, o, closed = 0, color = LOOK.amber, squash = 0
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** A page of the city's calendar, 160 x 180 about its centre: warm paper giving a soft light, the month on its rani band,
- * the day large, the weekday under it. Defaults to the summit's evening (loop.figs.json). mark 0..1 rings the day, drawn on
- * like a pen, in `ring` (default the citizen's amber, LAMP.amber; red is only ever a report's mark). */
-export function CalendarPage({ x, y, s = 1, o, r = 0, day, month, weekday, mark = 0, ring = LAMP.amber }: At & { r?: number; day?: string; month?: string; weekday?: string; mark?: number; ring?: string }) {
+/**
+ * A page of the city's tear-off calendar, 160 x 180 about its centre: warm paper giving a soft light, the month large on
+ * its rani band (64 units, as a tear-off calendar's band is), the day larger under it (80 units). Two words only and
+ * both big, so neither falls under 18 px wherever a beat puts the page (gate M3: at s 0.42 in beat 2's room the month is
+ * about 19 px at 1280x720). Defaults to the summit's evening (loop.figs.json). `weekday` is accepted and not drawn (a
+ * weekday small enough to fit was a 7 px word). mark 0..1 rings the day, drawn on like a pen, in `ring` (default the
+ * citizen's amber, LAMP.amber; red is only ever a report's mark).
+ */
+export function CalendarPage({ x, y, s = 1, o, r = 0, day, month, mark = 0, ring = LAMP.amber }: At & { r?: number; day?: string; month?: string; weekday?: string; mark?: number; ring?: string }) {
   const id = uid(useId())
   const date = summit.evening.date
   const dd = day ?? (date ? String(Number(date.slice(8, 10))) : '')
   const mm = month ?? (date ? MONTHS[Number(date.slice(5, 7)) - 1] : '')
-  const wd = weekday ?? summit.evening.weekday
   const m = clamp01(mark)
   return (
     <g transform={tf(x, y, s, r)} opacity={o}>
@@ -439,12 +443,11 @@ export function CalendarPage({ x, y, s = 1, o, r = 0, day, month, weekday, mark 
       <Glow x={0} y={0} r={170} color={LOOK.lampOn} k={0.35} />
       <rect x={-74} y={-80} width={160} height={180} rx={12} fill={LOOK.shadow} opacity={0.35} />
       <rect x={-80} y={-90} width={160} height={180} rx={12} fill={`url(#${id}p)`} />
-      <path d="M-80 -48 V-78 Q-80 -90 -68 -90 H68 Q80 -90 80 -78 V-48 Z" fill={LOOK.rani} />
+      <path d="M-80 -18 V-78 Q-80 -90 -68 -90 H68 Q80 -90 80 -78 V-18 Z" fill={LOOK.rani} />
       {[-44, 44].map((rx) => <rect key={rx} x={rx - 5} y={-102} width={10} height={24} rx={5} fill={LOOK.dark} />)}
-      {mm && <text x={0} y={-58} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={28} fill={LOOK.cream}>{mm}</text>}
-      {m > 0 && <circle cx={0} cy={10} r={44} fill="none" stroke={ring} strokeWidth={6} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - m} strokeLinecap="round" transform="rotate(-90 0 10)" />}
-      {dd && <text x={0} y={34} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={68} fill={LOOK.paperInk}>{dd}</text>}
-      {wd && <text x={0} y={74} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={22} fill={LOOK.paperInk}>{wd}</text>}
+      {mm && <text x={0} y={-32} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={64} fill={LOOK.cream}>{mm}</text>}
+      {m > 0 && <circle cx={0} cy={38} r={50} fill="none" stroke={ring} strokeWidth={6} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - m} strokeLinecap="round" transform="rotate(-90 0 38)" />}
+      {dd && <text x={0} y={66} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={80} fill={LOOK.paperInk}>{dd}</text>}
     </g>
   )
 }
