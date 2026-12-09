@@ -65,3 +65,27 @@ CAST-T's table (in `docs/loop2/lanes/CAST-T.md`) stands: `x, y, lean, hip, breat
 - The crews wear `uniform(agent)`: one indigo workwear, the vest in the agent's colour with two reflective bands, the cap in the agent's colour a little deeper. Traffic police lost the white shirt and khaki trousers for it. Caps have a lower crown and a longer peak.
 - Contact shadow: KIT's `Shadow` (w 88 at s 1, about 0.4 of the height).
 - Frames again in `$OUT2/cast-p/` (every page at 1280 and 1920, both motion sheets).
+
+## List 2 (00:08 to 00:30 IST): the crews' actions, night light, exports, phoneSpot, the crowd, the vendor, the cast sheet
+
+All from `cast` (cast/index.tsx re-exports them; the people's own LOOK comes out as `PEOPLE_LOOK`, since `LOOK` there is CAST-T's). Every act is a picture of t (ms since it began) and life; lengths are body units at s 1 from where the person stands at t 0, facing right, so a scene multiplies by its s.
+
+| Act | Returns | Things it touches | Length |
+| --- | --- | --- | --- |
+| `emptyBin(t, life)` | pose, x, bag, binFull, cartLoad | Bin at `EMPTY_BIN.bin`, CrewCart at `EMPTY_BIN.cart` (behind him; draw it after the flying `BinBag`), `SanitationCrew bag={held}` | 3,900 ms |
+| `openGate(t, life)` | pose, gate 0..1, flow 0..1 | a barrier's lift, the traffic's start | 3,700 ms |
+| `relight(t, life)` | pose, x, y, lamp 0..1.1 | Ladder `RELIGHT.ladder` (s like his), StreetLamp at `RELIGHT.lamp`, flipped; `Electrician lift={-y} ladder={0}`, inPool once lit | about 5,900 ms |
+| `walkBeside(t, easeAt, life)` | pose, x | on roadWomanAtEase's stride; same t, easeAt and x | open |
+| `standReady(t, life, seed)` | pose, x | any crew; seed keeps a row out of step | 1,800 ms, then life |
+| `setCone(t, life)` | pose, x, cone {held, x, y} | `TrafficPolice cone={held}`, then CAST-T's Cone at (x, y) | 3,700 ms |
+| `guideAtGate(life, seed)` | pose | a loop of 3,200 ms | loop |
+| `vendorWork(life, seed)` | pose | `VendorAtStall` puts him in CAST-T's Stall | loop |
+
+- Motion: anticipation before every big move (a crouch before the pull, a dip before the heave, the arm back before the gate, a dip before the climb, the hand back before the reach), hands on arcs, elbows 50 ms late so a swing whips, head and cloth late as before, a settle on landing (KIT's settle for the lamp, the cart's load, the gate).
+- Night: `FIGURE_K` 0.58 is the figure's default inLight k (ART's 0.35 made people unreadable in TIME.night); faces sit 0.12 above their clothes. `inPool(light, k = 0.75)` for a lamp's pool. `night` still lowers it (a dark road).
+- `handAt(...)` and `phoneSpot(...)` now come from the rig's own arm (exact). Checked: a dot drawn at phoneSpot sits on the screen at the middle and close shots, flipped or not, phone half or fully up (`spot-1920.png`).
+- `Figure` (and every person) takes `atHand` (a thing hanging upright from the front hand, behind the hand: a bag, a cone, a ladle) and `lift` (feet above the ground: the shadow stays on the ground).
+- `Crowd({ x, y, s, count, seed, life, lit, glow, w, rows, facing, light })`: dresses from the seed in ART's skins and cloth; breath, weight, glances and blinks on life, never in step; `lit` hold a lit phone up, the rest pockets; back rows smaller, higher, a little dimmer; one RimFilter. `crowdPhones(sameProps)` gives the lit screens for Lights.
+- Frames in `$OUT2/cast-p/`: `act-<bin|gate|lamp|beside|cone|guide-ready>-motion-sheet.png`, `act-crowd-t2000`, `act-dawn-t2000`, `act-vendor-t4500`, `spot`; and the cast sheet: `cast-all` (all fifteen at close, middle and wide) and, for each of road, foodcourt, auto, c0..c5, sanitation, traffic, electrician, patrol, volunteer, vendor: `cast-<who>-poses` (all 28 poses at middle and wide), `cast-<who>-close` (all 28 at the close shot, head and shoulders), `cast-<who>-shots` (key poses at the three sizes); each at 1280 and 1920.
+- Film it again: from `web/`, `npx vite src/components/story/loop/cast/people/dev --config src/components/story/loop/dev/vite.config.ts --port 5405`, then `node web/src/components/story/loop/cast/people/dev/shoot.mjs 5405 cast.all,cast.road.poses,act.bin:2560,...` (`page.sub:t`).
+- Calls: the cart stands behind the sanitation crew so the bag goes over his shoulder (a big readable arc, a little humour); the lamp is flipped so its lantern hangs back over the ladder; the traffic police wear ART's uniform; `PEOPLE_LOOK` for the clash of names; the dev sheet keeps the broom in the sanitation crew's crouch and heave (the act itself drops it).
