@@ -10,7 +10,7 @@
 // The build is CSS animation (future.css and ring.css), so the capture pauses it and sets it to each frame's time; the
 // loop, the night going out and the drawings run on the life clock. Every word comes through say(7, key).
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { lifeNow, useLife } from './engine/store'
+import { CLOSING, lifeNow, useLife, useLoopAt } from './engine/store'
 import { useReduced } from './engine/clock'
 import { say } from './figs'
 import { ARTS } from './future-art'
@@ -87,11 +87,18 @@ function Listen({ text }: { text: string }) {
   return <>{text.slice(0, i)}<span className="lp-f-listen">listen</span>{text.slice(i + 6)}</>
 }
 
+/** born before he enters: far ahead of the life clock, so every arrival is still at its start. */
+const NOT_YET = 1e9
+
 export default function Future(p: { arrived: boolean; still?: boolean }) {
   const reduced = useReduced()
   const build = p.arrived && !p.still && !reduced
-  // the life clock's time when he arrived: the drawings' arrivals count from it (null: show them built)
-  const [born] = useState(() => lifeNow())
+  // the life clock's time when he entered the closing page: the drawings' arrivals count from it. Not when it mounted:
+  // ENGINE may mount it ahead, hidden, and until he enters it holds at its first frame (born far ahead of the clock).
+  const on = useLoopAt().at === CLOSING
+  const entered = useRef<number | null>(null)
+  if (on && entered.current === null) entered.current = lifeNow()
+  const born = entered.current ?? NOT_YET
   const steps = [0, 1, 2].map((i) => ({ year: w7(`steps.${i}.year`), head: w7(`steps.${i}.head`), line: w7(`steps.${i}.line`) }))
   // the flights (the years off the loop to the steps; the loop's light into the name), measured once laid out, as CSS
   // variables in px from the section
