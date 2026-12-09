@@ -8,7 +8,8 @@
 import type { AgentId } from '../../../../../../shared/types'
 import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
-import { C, FONT_DISPLAY } from '../../engine/kit'
+import { C } from '../../engine/kit'
+import { Label } from '../../art'
 import { AGENT_NAME, Agent, Chief, ReportCard } from '../../cast'
 import { Camera, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
@@ -163,7 +164,7 @@ export function OneChief(a: SceneArgs) {
         ))}
         <Chief x={CHIEF.x} y={CHIEF.y} s={CHIEF.s} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
-          <text x={CHIEF.x} y={CHIEF.y + 44} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={900} fontSize={42} fill={C.fg} opacity={named}>{a.say('chief')}</text>
+          <Label x={CHIEF.x} y={CHIEF.y + 48} text={a.say('chief')} size={44} anchor="middle" o={named} />
         )}
         {AGENTS.filter((g) => g.front).map((g) => {
           const card = ORDER.find((r) => PLAN[r].to.includes(g.id))!
@@ -172,7 +173,7 @@ export function OneChief(a: SceneArgs) {
             <g key={g.id}>
               <Taker g={g} card={card} u={u} life={a.life} />
               {l > 0 && (
-                <text x={g.x} y={g.y + 50} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={36} fill={C.agent[g.id]} opacity={l}>{AGENT_NAME[g.id]}</text>
+                <Label x={g.x} y={g.y + 52} text={AGENT_NAME[g.id]} size={36} anchor="middle" o={l} />
               )}
             </g>
           )
@@ -195,7 +196,7 @@ export function OneChief(a: SceneArgs) {
           })
         })}
       </Camera>
-      <text x={1560} y={876} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={30} fill={C.muted}>{a.say('sample')}</text>
+      <Label x={1560} y={874} text={a.say('sample')} size={30} anchor="end" o={0.85} />
     </g>
   )
 }

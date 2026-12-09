@@ -6,9 +6,9 @@
 // near, warm focal point (the stage cheat, CHEAT). Timeline: docs/loop2/lanes/S1.md.
 import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
-import { C, FONT_DISPLAY } from '../../engine/kit'
-import { POSE, REPORT_AGENT, ReportCard, walk, type Pose } from '../../cast'
-import { Camera, Glow, Layer, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
+import { LIGHT, Label, PHONE, REPORT_LIGHT } from '../../art'
+import { POSE, ReportCard, walk, type Pose } from '../../cast'
+import { Camera, Glow, Layer, Lights, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc, type BccState } from './bcc'
 import { CARD, FRAME, SPOT } from './staging'
 
@@ -124,7 +124,7 @@ export function Cards({ t, shots, view, life, o = 1 }: { t: number; shots: Shot[
       {IDS.map((id) => {
         const c = cardAt(id, t)
         if (!c) return null
-        const col = C.agent[REPORT_AGENT[id]]
+        const col = REPORT_LIGHT[id]
         const [px, py] = CARD[id].phone
         const g = { w: 400 * c.s / z, h: 206 * c.s / z }
         const thread = phase(t, OPENED[id] - 120, 300, 'out')
@@ -133,7 +133,7 @@ export function Cards({ t, shots, view, life, o = 1 }: { t: number; shots: Shot[
         const pulse = 0.75 + 0.25 * sway(60 + id.length, life, 0.4)
         return (
           <g key={id} opacity={o}>
-            <Glow x={px} y={py} r={60 / z} color={col} k={Math.max(c.bead, 0.5 * thread)} />
+            <Glow x={px} y={py} r={LIGHT.glow.phone.r / z} color={PHONE.onFace} k={LIGHT.glow.phone.k * Math.max(c.bead, 0.5 * thread)} />
             {thread > 0 && (
               <g fill="none" strokeLinecap="round" opacity={thread * pulse}>
                 <path d={`M${px} ${py} Q${px + (bottom.x - px) * 0.2} ${bottom.y + bow} ${bottom.x} ${bottom.y}`} stroke={col} strokeWidth={10 / z} opacity={0.18} />
@@ -142,14 +142,27 @@ export function Cards({ t, shots, view, life, o = 1 }: { t: number; shots: Shot[
             )}
             {c.bead > 0 && (
               <g opacity={c.bead}>
-                <Glow x={c.x} y={c.y} r={70 / z} color={col} k={1} />
-                <circle cx={c.x} cy={c.y} r={9 / z} fill="#FFF6E8" />
+                <Glow x={c.x} y={c.y} r={(LIGHT.glow.spark.r * 3) / z} color={col} k={LIGHT.glow.spark.k} />
+                <circle cx={c.x} cy={c.y} r={9 / z} fill={PHONE.screen} />
               </g>
             )}
             {c.open > 0 && <ReportCard id={id} x={c.x} y={c.y} s={(c.s / z) * (0.2 + 0.8 * c.open)} r={c.r} o={c.open} />}
           </g>
         )
       })}
+      <Lights mode={LIGHT.bloom.world} blur={LIGHT.bloom.blur}>
+        {IDS.map((id) => {
+          const c = cardAt(id, t)
+          if (!c) return null
+          const [px, py] = CARD[id].phone
+          return (
+            <g key={id}>
+              {c.bead > 0 && <circle cx={c.x} cy={c.y} r={12 / z} fill={REPORT_LIGHT[id]} opacity={c.bead} />}
+              <circle cx={px} cy={py} r={8 / z} fill={PHONE.screen} opacity={Math.max(c.bead, 0.4)} />
+            </g>
+          )
+        })}
+      </Lights>
     </Layer>
   )
 }
@@ -164,12 +177,12 @@ export function ThreeReports(a: SceneArgs) {
         <Cards t={t} shots={SHOTS} view={a.view} life={a.life} />
       </Camera>
       {named > 0 && (
-        <g opacity={named} fontFamily={FONT_DISPLAY}>
-          <text x={64} y={214} fontWeight={900} fontSize={46} fill={C.fg}>{a.say('place')}</text>
-          <text x={64} y={258} fontWeight={700} fontSize={30} fill={C.accent2}>{a.say('date')}</text>
+        <g>
+          <Label x={64} y={214} text={a.say('place')} size={46} o={named} />
+          <Label x={64} y={262} text={a.say('date')} size={32} tone="amber" o={named} />
         </g>
       )}
-      <text x={1560} y={876} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={30} fill={C.muted} opacity={phase(t, 1500, 400)}>{a.say('sample')}</text>
+      <Label x={1560} y={874} text={a.say('sample')} size={30} anchor="end" o={0.85 * phase(t, 1500, 400)} />
     </g>
   )
 }

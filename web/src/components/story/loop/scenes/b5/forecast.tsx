@@ -6,7 +6,7 @@
 // map, its ten evenings large beside it, nine lit; then the parking road's own evenings warm from one to three. The legend
 // says it once, large. Every number is summit's own or fig(). The rank climb is not drawn (S1's call, 00:00).
 import type { SceneArgs } from '../../engine/types'
-import { C, FONT_DISPLAY } from '../../engine/kit'
+import { LAMP, LIGHT, Label, MODEL } from '../../art'
 import { CalendarPage, Lantern, Pool, StreetLamp, TenEvenings } from '../../cast'
 import { Camera, Glow, lensAt, phase, sway, type Shot } from '../../kit'
 import { CITY_ANCHORS, CitySet } from '../../sets'
@@ -15,8 +15,9 @@ export const LEN = 8000
 export const FIGURE_AT = 6000
 export const KEYS = [2400, 4400, 5800]
 
-export const MODEL_LIGHT = '#DCD2FF'
-export const AMBER = C.accent
+/** The forecast is the models' light (violet-white); amber only where a report changed it (the parking road). */
+export const MODEL_LIGHT = MODEL.core
+export const AMBER = LAMP.amber
 
 /** From the lanterns down to the city, in on the pools with BCC up and right of centre. */
 export const MAP = { x: 830, y: 370, zoom: 1.6 }
@@ -69,7 +70,7 @@ export function Forecast({ a, t, fade = 0 }: { a: SceneArgs; t: number; fade?: n
     <g>
       {LANTERNS.map((l, i) => (
         <Lantern key={i} x={l.x} y={l.y + 4 * sway(30 + i, a.life, 0.3)} s={0.9} kind={l.kind} agent={l.agent}
-          lit={0.4 + 0.6 * phase(t, 200 + i * 120, 1200, 'inOut')} k={keep} />
+          lit={0.4 + 0.6 * phase(t, 200 + i * 120, 1200, 'inOut')} k={keep} o={1 - phase(t, 1100, 500, 'in')} />
       ))}
       {/* Without the summit: five pools in the models' light, each with its ten evenings. */}
       {tn.without.map((w, i) => {
@@ -85,11 +86,11 @@ export function Forecast({ a, t, fade = 0 }: { a: SceneArgs; t: number; fade?: n
         )
       })}
       {/* BCC: the focal point. Dim until the summit lands; then its pool grows from nothing, in amber. */}
-      <Glow x={B.x} y={B.y} r={200 * (bcc ? Math.sqrt(bcc.in10 / 10) : 0) * swap} color={AMBER} k={0.9} />
-      {bcc && <Pool x={B.x} y={B.y} s={B.s} chance={bcc.in10 / 10} k={swap} tilt={1} color={AMBER} />}
+      <Glow x={B.x} y={B.y} r={LIGHT.glow.forecast.r * 1.8 * (bcc ? Math.sqrt(bcc.in10 / 10) : 0) * swap} color={LIGHT.glow.forecast.color} k={LIGHT.glow.forecast.k} />
+      {bcc && <Pool x={B.x} y={B.y} s={B.s * 1.15} chance={bcc.in10 / 10} k={swap} tilt={1} color={MODEL_LIGHT} />}
       <BccOnMap x={B.x} y={B.y} z={z} lit={0.4 + 0.6 * swap} />
       {bcc && (
-        <TenEvenings x={B.x + BCC_TALLY.dx} y={B.y + BCC_TALLY.dy} s={0.95 / z} rows={2} color={AMBER}
+        <TenEvenings x={B.x + BCC_TALLY.dx} y={B.y + BCC_TALLY.dy} s={0.95 / z} rows={2} color={MODEL_LIGHT}
           lit={bcc.in10 * phase(t, 4600, 700, 'inOut')} o={phase(t, 4500, 200)} />
       )}
       {/* The parking road's own chance of another dark-road report: from about one evening in ten to about three. */}
@@ -101,8 +102,8 @@ export function Forecast({ a, t, fade = 0 }: { a: SceneArgs; t: number; fade?: n
       {cal > 0 && (
         <g opacity={cal * keep} transform={`translate(${CAL.x} ${CAL.y + 30 * (1 - cal)}) scale(${1 / z})`}>
           <CalendarPage x={0} y={0} s={0.95} r={-4 * (1 - landed)} day={day[0]} month={day[1]} weekday={a.fig('SUMMIT_WEEKDAY')} mark={ribbon} />
-          <text x={0} y={118} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={900} fontSize={40} fill={AMBER} opacity={ribbon}>{a.say('summit_tonight')}</text>
-          <path d={`M-40 140 Q-120 ${150 + 40 * landed} ${(B.x - CAL.x) * z + 20} ${(B.y - CAL.y) * z - 30}`} fill="none" stroke={AMBER} strokeWidth={3} strokeDasharray="2 9" strokeLinecap="round" opacity={landed} />
+          <Label x={0} y={122} text={a.say('summit_tonight')} size={40} anchor="middle" o={ribbon} />
+          <path d={`M-40 140 Q-120 ${150 + 40 * landed} ${(B.x - CAL.x) * z + 20} ${(B.y - CAL.y) * z - 30}`} fill="none" stroke={MODEL.glow} strokeWidth={3} strokeDasharray="2 9" strokeLinecap="round" opacity={landed} />
         </g>
       )}
     </g>
@@ -117,8 +118,8 @@ export function TonightsForecast(a: SceneArgs) {
         <CitySet time="night" view={a.view} uid="s1-b5" />
         <Forecast a={a} t={t} />
       </Camera>
-      <text x={800} y={832} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={38} fill={C.fg} opacity={phase(t, 5600, 500, 'out')}>{a.say('legend')}</text>
-      <text x={1560} y={876} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={30} fill={C.muted}>{a.say('label')}</text>
+      <Label x={800} y={826} text={a.say('legend')} size={40} anchor="middle" long o={phase(t, 5600, 500, 'out')} />
+      <Label x={1560} y={874} text={a.say('label')} size={30} anchor="end" long o={0.85} />
     </g>
   )
 }

@@ -7,9 +7,9 @@
 import type { ReactElement } from 'react'
 import type { AgentId } from '../../../../../../shared/types'
 import type { SceneArgs } from '../../engine/types'
-import { C, FONT_DISPLAY } from '../../engine/kit'
-import { Electrician, POSE, Patrol, REPORT_AGENT, SanitationCrew, TrafficPolice, Volunteer, type PersonProps } from '../../cast'
-import { Camera, Glow, lensAt, phase, pose, track, warmUp, type Shot } from '../../kit'
+import { LIGHT, Label, LAMP, PHONE, REPORT_LIGHT } from '../../art'
+import { Electrician, POSE, Patrol, SanitationCrew, TrafficPolice, Volunteer, type PersonProps } from '../../cast'
+import { Camera, Glow, Lights, lensAt, phase, pose, track, warmUp, type Shot } from '../../kit'
 import { CITY_ANCHORS, CITY_SHOTS, CitySet } from '../../sets'
 import { Bcc } from '../b1/bcc'
 import { CARD, CHEAT, FRAME, SPOT, sAt } from '../b1/staging'
@@ -91,9 +91,9 @@ export function CrewsFirst(a: SceneArgs) {
               return (
                 <g key={d.place_id + i}>
                   <Piece x={x} y={y} s={0.3 / cityZ} />
-                  <text x={p.x} y={ly} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={30 / cityZ} fill={C.agent[d.agent]} opacity={phase(u, 900 + i * 220, 300) * words}>
-                    {d.from} {d.what}
-                  </text>
+                  <g transform={`translate(${p.x} ${ly}) scale(${1 / cityZ})`}>
+                    <Label x={0} y={0} text={`${d.from} ${d.what}`} size={30} anchor="middle" long o={phase(u, 900 + i * 220, 300) * words} />
+                  </g>
                 </g>
               )
             })}
@@ -109,14 +109,14 @@ export function CrewsFirst(a: SceneArgs) {
               add={
                 <g>
                   {/* The relit lamp: the warmest light in the frame, on her and on the road. */}
-                  <Glow x={SPOT.lampHead.x} y={SPOT.lampHead.y + 20} r={150} color="#FFD58A" k={lamp} />
-                  <Glow x={SPOT.woman.x + 20} y={SPOT.woman.y - 60} r={260} color="#FFC870" k={0.8 * lamp} />
+                  <Glow x={SPOT.lampHead.x} y={SPOT.lampHead.y + 20} r={150} color={LAMP.glass} k={lamp} />
+                  <Glow x={SPOT.woman.x + 20} y={SPOT.woman.y - 60} r={260} color={LAMP.warm} k={0.8 * lamp} />
                   <Electrician x={SPOT.ladder.x} y={SPOT.ladder.y} s={sAt(SPOT.ladder)} ladder={1 - phase(u, 4300, 400)} pose={u < 3700 ? POSE.reachUp : {}} />
                   <Patrol x={SPOT.woman.x + track(u, [[3300, -170], [4300, 58, 'out']])} y={SPOT.woman.y} s={sAt(SPOT.woman) * CHEAT} torch={0.4} pose={u > 4300 ? { look: -0.4 } : {}} />
                   <SanitationCrew x={SPOT.bins.x - 30} y={SPOT.bins.y} s={sAt(SPOT.bins)} pose={u > 4300 && u < 4900 ? POSE.liftBin : {}} />
                   <TrafficPolice x={SPOT.police.x} y={SPOT.police.y} s={sAt(SPOT.police)} pose={u > 4400 ? POSE.wave : {}} />
                   {(['garbage', 'traffic', 'dark'] as const).map((id, i) => {
-                    const col = C.agent[REPORT_AGENT[id]]
+                    const col = REPORT_LIGHT[id]
                     const up = phase(u, 5700 + i * 90, 700, 'in')
                     return (
                       <g key={id}>
@@ -127,22 +127,25 @@ export function CrewsFirst(a: SceneArgs) {
                         {up > 0 && up < 1 && (
                           <g opacity={1 - up * up}>
                             <Glow x={CARD[id].x} y={CARD[id].y + (60 - 520 * up) / bccZ} r={50 / bccZ} color={col} k={1} />
-                            <circle cx={CARD[id].x} cy={CARD[id].y + (60 - 520 * up) / bccZ} r={7 / bccZ} fill="#FFF6E8" />
+                            <circle cx={CARD[id].x} cy={CARD[id].y + (60 - 520 * up) / bccZ} r={7 / bccZ} fill={PHONE.screen} />
                           </g>
                         )}
                       </g>
                     )
                   })}
+                  <Lights mode={LIGHT.bloom.world} blur={LIGHT.bloom.blur}>
+                    <circle cx={SPOT.lampHead.x} cy={SPOT.lampHead.y + 16} r={16} fill={LAMP.core} opacity={lamp} />
+                  </Lights>
                 </g>
               } />
           </Camera>
         </g>
       )}
       {u >= 1400 && u < 2900 && (
-        <text x={64} y={214} fontFamily={FONT_DISPLAY} fontWeight={900} fontSize={46} fill={C.fg} opacity={phase(u, 1400, 400, 'out') * (1 - phase(u, 2600, 300))}>{a.say('crews')}</text>
+        <Label x={64} y={214} text={a.say('crews')} size={46} o={phase(u, 1400, 400, 'out') * (1 - phase(u, 2600, 300))} />
       )}
-      <text x={64} y={214} fontFamily={FONT_DISPLAY} fontWeight={900} fontSize={46} fill={C.fg} opacity={phase(u, 5600, 500, 'out')}>{a.say('fixed')}</text>
-      <text x={1560} y={876} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={30} fill={C.muted}>{a.say('label')}</text>
+      <Label x={64} y={214} text={a.say('fixed')} size={46} long o={phase(u, 5600, 500, 'out')} />
+      <Label x={1560} y={874} text={a.say('label')} size={30} anchor="end" long o={0.85} />
     </g>
   )
 }
