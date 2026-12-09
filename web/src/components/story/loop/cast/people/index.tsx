@@ -1,15 +1,16 @@
 // The people (B14 contract; CAST-P). Each stands with its feet at the origin, faces right (flip: left), is PERSON_H (220)
 // units tall at s 1 (SHOT gives the three shot sizes), takes a Pose (joint names: docs/loop2/lanes/CAST-P.md) and the
 // Light it stands in. Caricatures, never a real person; no flag, no religious symbol, no logo. No clock.
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { type At, type Pose } from '../things/base'
-import { uniform, type AgentId } from '../../art'
+import { LAMP, uniform, type AgentId } from '../../art'
 import { Stall } from '../things'
 import { vendorWork } from './acts'
 import { LOOK } from './look'
 import { FIGURE_K, Figure, PhoneInHand, handAt, inPool, phoneSpot, type Dress, type Light } from './rig'
 
 export { FIGURE_K, Figure, PhoneInHand, handAt, inPool, phoneSpot, type Dress, type Light }
+export { keyAngle } from './rig'
 export { LOOK, mixC, toneOf } from './look'
 
 export interface PersonProps extends At {
@@ -148,15 +149,28 @@ export function Ladder({ o = 1, x = -46, y = 0, s = 1, h = 330, lean = -8 }: { o
 
 /** Women's safety patrol: an officer in a rose vest and cap, a torch. torch 0..1 lights it. */
 export function Patrol({ torch = 0, ...p }: PersonProps & { torch?: number }) {
+  const id = 'pt' + useId().replace(/:/g, '')
   return (
     <Figure
       {...p}
       dress={crew('women_safety', { skin: SK[3], earrings: true })}
       holding={p.holding ?? (
         <g>
-          {torch > 0 && <path d="M30 -2 L190 -44 L190 40 L30 2 Z" fill={LOOK.lampCore} opacity={0.18 * torch} />}
+          {torch > 0 && (
+            <>
+              {/* a torch is warm lamp light (ART's LAMP), brightest at the glass and gone by the beam's end */}
+              <defs>
+                <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={32} y1={0} x2={190} y2={0}>
+                  <stop offset={0} stopColor={LAMP.glass} stopOpacity={0.55 * torch} />
+                  <stop offset={0.45} stopColor={LAMP.warm} stopOpacity={0.22 * torch} />
+                  <stop offset={1} stopColor={LAMP.amber} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <path d="M32 -3 L190 -40 L190 36 L32 3 Z" fill={`url(#${id})`} />
+            </>
+          )}
           <rect x={0} y={-5.5} width={32} height={11} rx={4} fill={LOOK.iron.base} />
-          <rect x={29} y={-7} width={6} height={14} rx={2} fill={torch > 0 ? LOOK.lampCore : LOOK.iron.lit} />
+          <rect x={29} y={-7} width={6} height={14} rx={2} fill={torch > 0 ? LAMP.glass : LOOK.iron.lit} />
         </g>
       )}
     />
@@ -188,10 +202,10 @@ export function Ladle() {
  * The vendor behind his stall at the food court (CAST-T's Stall, its bulb lighting him): he stirs the pot on the
  * counter and looks up at the people now and then (vendorWork on life). x, y, s are the stall's.
  */
-export function VendorAtStall({ x, y, s = 1, o, life = 0, bulb = 1, seed = 1, light = {} }: { x: number; y: number; s?: number; o?: number; life?: number; bulb?: number; seed?: number; light?: Light }) {
+export function VendorAtStall({ x, y, s = 1, o, life = 0, bulb = 1, seed = 1, light }: { x: number; y: number; s?: number; o?: number; life?: number; bulb?: number; seed?: number; light: Light }) {
   return (
     <Stall x={x} y={y} s={s} o={o} bulb={bulb}>
-      <Vendor x={10} y={-20} s={0.9} flip pose={vendorWork(life, seed)} light={bulb > 0.3 ? inPool({ ...light, side: -1 }, 0.5 + 0.3 * bulb) : light} />
+      <Vendor x={10} y={-20} s={0.9} flip pose={vendorWork(life, seed)} light={bulb > 0.3 ? inPool({ ...light, side: -1, angle: undefined, keyX: undefined }, 0.5 + 0.3 * bulb) : light} />
     </Stall>
   )
 }
@@ -204,4 +218,4 @@ export function Vendor(p: PersonProps) {
 export { POSE, walk } from './poses'
 export { autoPassenger, beckon, blinkAt, climb, foodcourtMan, idle, roadWoman, roadWomanAtEase, tipBin, vendorWork } from './acts'
 export { Crowd, crowdDress, crowdPhones, type CrowdProps } from './crowd'
-export { EMPTY_BIN, RELIGHT, emptyBin, guideAtGate, openGate, relight, setCone, standReady, walkBeside, type BagState, type ConeState } from './crews'
+export { EMPTY_BIN, RELIGHT, emptyBin, guideAtGate, openGate, relight, relightPlan, setCone, standReady, walkBeside, type BagState, type ConeState, type RelightPlan } from './crews'

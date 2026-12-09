@@ -137,17 +137,52 @@ const STEP = 480
 const LADDER_LEAN = 8
 const CLIMB_AT = 850
 const TOP_AT = CLIMB_AT + RUNGS * STEP
+/** His reach above the rung he stands on at the lantern, plus the lantern's drop under the arm (body units). */
+const REACH_UP = 220
+
+/** relight's plan for a lamp whose arm is armY units above the ground (body units at the electrician's s). */
+export interface RelightPlan {
+  /** The Ladder: foot at x 0, leaning `lean` degrees towards the lamp, `h` long, resting on the arm. */
+  ladder: { x: number; lean: number; h: number }
+  /** How many rungs he climbs (36 apart, the ladder's own), and the ms a rung takes. */
+  rungs: number
+  step: number
+  /** When he reaches the top, when the lamp comes on and when the act is done (ms). */
+  top: number
+  on: number
+  done: number
+  /** Where the ladder's top rests, from its foot (x right, y up): put the lamp's arm here. */
+  rest: { x: number; y: number }
+  /** CAST-T's StreetLamp, for the default arm only: its x from the ladder's foot, flipped. */
+  lamp: number
+  lampFlip: boolean
+}
 
 /**
- * Where to put things for relight, from the foot of the ladder: the Ladder at x 0 leaning `lean` degrees towards the
- * lamp, `h` tall; the StreetLamp at `lamp`, flipped so its arm and lantern reach back over the ladder (its lantern ends
- * up about where his hand reaches at the top). `on` is when the lamp comes on.
+ * relight's plan from the lamp's arm height: the ladder is built to rest on the arm, with rungs at their true 36, and the
+ * climb is as many rungs as it takes for his hand to reach the lantern under the arm. A tall lamp climbs faster per rung
+ * (never under 260 ms a rung), so the whole climb stays near 2.4 to 3.6 s. armY 400 is CAST-T's StreetLamp (RELIGHT).
+ */
+export function relightPlan(armY = 400): RelightPlan {
+  const rungs = Math.max(1, Math.round((armY - REACH_UP) / RUNG))
+  const step = Math.max(260, Math.min(STEP, 2400 / rungs))
+  const top = CLIMB_AT + rungs * step
+  const lean = LADDER_LEAN
+  const a = (lean * Math.PI) / 180
+  const h = armY / Math.cos(a)
+  return { ladder: { x: 0, lean, h }, rungs, step, top, on: top + 1450, done: top + 2650, rest: { x: h * Math.sin(a), y: armY }, lamp: 178, lampFlip: true }
+}
+
+/**
+ * Where to put things for relight at CAST-T's StreetLamp (armY 400), from the foot of the ladder: the Ladder at x 0
+ * leaning `lean` degrees towards the lamp, `h` tall; the StreetLamp at `lamp`, flipped so its arm and lantern reach back
+ * over the ladder. `on` is when the lamp comes on. For any other lamp, use relightPlan(armY) and relight(t, life, { armY }).
  */
 export const RELIGHT = { ladder: { x: 0, lean: LADDER_LEAN, h: 400 }, lamp: 178, lampFlip: true, on: TOP_AT + 1450, done: TOP_AT + 2650 }
 
-/** How high he has climbed (units) at t: a rung every STEP ms, each a weight shift that eases in and out. */
-function climbed(t: number): number {
-  const u = Math.max(0, Math.min(RUNGS, (t - CLIMB_AT) / STEP))
+/** How high he has climbed (units) at t: a rung every step ms, each a weight shift that eases in and out. */
+function climbed(t: number, rungs = RUNGS, step = STEP): number {
+  const u = Math.max(0, Math.min(rungs, (t - CLIMB_AT) / step))
   const n = Math.floor(u)
   const f = u - n
   const lift = f < 0.4 ? 0 : (f - 0.4) / 0.6
@@ -155,15 +190,19 @@ function climbed(t: number): number {
 }
 
 /**
- * The electrician relights the dead lamp: at the ladder's foot he looks up (0 to 600), dips (the wind-up), climbs five
+ * The electrician relights the dead lamp: at the ladder's foot he looks up (0 to 600), dips (the wind-up), climbs the
  * rungs, a foot then the body, hands walking up the rails; at the top he leans in, pulls his hand back and reaches into
  * the lantern, works at it, and the lamp comes on (warming past full and settling, ART's 600 ms); he leans back from the
- * glare, then smiles up at it. Returns his pose, where his feet are (x, y from the ladder's foot) and the lamp's level
- * 0..1.1 for StreetLamp's `on` (clamp it to 1 if the lamp wants 0..1). Pass Electrician lift={-y} so his shadow stays on
- * the ground, and light him with inPool once the lamp is on.
+ * glare, then smiles up at it. Returns his pose, where his feet are (x, y from the ladder's foot), the lamp's level
+ * 0..1.1 for StreetLamp's `on` (clamp it to 1 if the lamp wants 0..1) and the plan. Pass Electrician lift={-y} so his
+ * shadow stays on the ground, and light him with inPool once the lamp is on. `armY`: the lamp's arm height above the
+ * ground in his body units (scene units / his s); default 400, CAST-T's StreetLamp. Build the Ladder from plan.ladder.
  */
-export function relight(t: number, life = 0): { pose: Pose; x: number; y: number; lamp: number } {
-  const h = climbed(t)
+export function relight(t: number, life = 0, opts: { armY?: number } = {}): { pose: Pose; x: number; y: number; lamp: number; plan: RelightPlan } {
+  const plan = relightPlan(opts.armY)
+  const TOP_AT = plan.top
+  const STEP = plan.step
+  const h = climbed(t, plan.rungs, plan.step)
   const slope = Math.tan((LADDER_LEAN * Math.PI) / 180)
   const x = -16 + h * slope
   const keys: PoseKey[] = [
@@ -197,7 +236,7 @@ export function relight(t: number, life = 0): { pose: Pose; x: number; y: number
   if (t > TOP_AT + 900 && t < TOP_AT + 1450) p = with_(p, { elbowF: 9 * Math.sin(((t - TOP_AT - 900) / 550) * Math.PI * 4), armF: 3 * Math.sin(((t - TOP_AT - 900) / 550) * Math.PI * 2) })
   if (t > TOP_AT + 2650) p = with_(p, idle(life, 13))
   const lamp = settle(t, TOP_AT + 1450, 600, 0.1)
-  return { pose: p, x, y: -h, lamp }
+  return { pose: p, x, y: -h, lamp, plan }
 }
 
 // ---- 4. Walking beside the woman (the patrol; beat 5 step 2) --------------------------------------------------------

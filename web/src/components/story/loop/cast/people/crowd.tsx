@@ -10,7 +10,7 @@ import type { Pose } from '../things/base'
 import { blinkAt } from './acts'
 import { LOOK, rimAt } from './look'
 import { POSE } from './poses'
-import { FIGURE_K, Figure, phoneSpot, type Dress, type Light } from './rig'
+import { FIGURE_K, Figure, keyAngle, phoneSpot, type Dress, type Light } from './rig'
 
 const CL = LOOK.cloth
 const WEAR = [CL.marigold, CL.rose, CL.sky, CL.slate, CL.rani, CL.leaf, CL.red, CL.cotton, CL.indigo, CL.khaki, CL.maroon]
@@ -57,7 +57,8 @@ export interface CrowdProps {
   rows?: number
   /** 1 all face right, -1 all left, 0 mixed (most towards `facing`'s default, the right). */
   facing?: number
-  light?: Light
+  /** The crowd's light; its key's side is required (one rim for the crowd, from the key's side of its middle). */
+  light: Light
   o?: number
 }
 
@@ -100,14 +101,14 @@ function memberPose(m: Member, seed: number, life: number, glow: number): Pose {
 
 /** A crowd from a count and a seed, idling on life. */
 export function Crowd(props: CrowdProps): ReactElement {
-  const { x, y, s = 1, seed = 1, life = 0, glow = 1, light = {}, o } = props
+  const { x, y, s = 1, seed = 1, life = 0, glow = 1, light, o } = props
   const id = 'pc' + useId().replace(/:/g, '')
   const time = light.time ?? 'night'
   const ms = members(props)
   return (
     <g opacity={o}>
       <defs>
-        <RimFilter id={id} rim={light.color ?? rimAt(time)} w={s < 0.6 ? LOOK.rim.wide : s < 1.45 ? LOOK.rim.middle : LOOK.rim.close} light={(light.side ?? 1) >= 0 ? 320 : 220} o={LOOK.rim.o * (light.rim ?? 0.8)} />
+        <RimFilter id={id} rim={light.color ?? rimAt(time)} w={s < 0.6 ? LOOK.rim.wide : s < 1.45 ? LOOK.rim.middle : LOOK.rim.close} light={keyAngle(light, x)} o={LOOK.rim.o * (light.rim ?? 0.8)} />
       </defs>
       {ms.map((m) => (
         <Figure

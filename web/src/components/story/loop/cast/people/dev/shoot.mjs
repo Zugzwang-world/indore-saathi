@@ -8,6 +8,8 @@ const OUT = process.env.OUT2 ? `${process.env.OUT2}/cast-p` : '/Users/hrishikesh
 const pages = (process.argv[3] ?? 'woman,man,face,sizes,crews,crowd,read,auto').split(',')
 const sizes = (process.env.SIZES ?? '1280x720,1920x1080').split(',').map((s) => s.split('x').map(Number))
 mkdirSync(OUT, { recursive: true })
+// EXTRA=side=-1 adds a query (and a tag on the file name), e.g. the sheet lit from the left
+const EXTRA = process.env.EXTRA ?? ''
 const browser = await launch({ args: ['--disable-partial-raster'] })
 for (const [w, h] of sizes) {
   const page = await browser.newPage({ viewport: { width: w, height: h } })
@@ -17,11 +19,11 @@ for (const [w, h] of sizes) {
     const [nm, t] = spec.split(':')
     const [name, ...rest] = nm.split('.')
     const sub = rest.join('.')
-    await page.goto(`http://localhost:${port}/?page=${name}${sub ? `&act=${sub}` : ''}${t ? `&t=${t}` : ''}`)
+    await page.goto(`http://localhost:${port}/?page=${name}${sub ? `&act=${sub}` : ''}${t ? `&t=${t}` : ''}${EXTRA ? `&${EXTRA}` : ''}`)
     await page.waitForSelector('svg')
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(150)
-    const file = `${OUT}/${name}${sub ? `-${sub.replace(/\./g, '-')}` : ''}${t ? `-t${t}` : ''}-${w}.png`
+    const file = `${OUT}/${name}${sub ? `-${sub.replace(/\./g, '-')}` : ''}${t ? `-t${t}` : ''}${EXTRA ? `-${EXTRA.replace(/[=&]/g, '')}` : ''}-${w}.png`
     await page.screenshot({ path: file })
     console.log(file)
   }
