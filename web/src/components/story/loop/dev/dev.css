@@ -49,3 +49,6 @@ figcaption { padding: 5px 8px; font: 600 13px/1.3 var(--font-text); color: var(-
 .dv-trial-one { width: 100vw; height: 100vh; overflow: hidden; }
 .dv-links { font-size: 18px; line-height: 1.9; }
 .dv-script-strip { margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.dv-barebox { position: relative; flex: 1; min-height: 0; display: flex; }
+.dv-noskin .lp-grain, .dv-noskin .lp-edge { display: none !important; }
+.dv-nograin .lp-grain, .dv-noedge .lp-edge { display: none !important; }
