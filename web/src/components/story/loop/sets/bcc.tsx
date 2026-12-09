@@ -247,19 +247,20 @@ function lampHead(x: number) { return { x: x + 92, y: PATH_Y - 322 } }
 
 /** The near ground: the footpath, the kerb and the road across the front; the lamps that work; Gate 2; the food court's bays. */
 function Near({ p, id, stalls }: { p: Palette; id: string; stalls: boolean }) {
-  const lit = [-560, -100, 800, 1600, 2100]
+  const lit = [-560, -100, 690, 1600, 2100]
   const r = rng(5)
   // Gate 2: two pillars, a scalloped arch over the mouth, the sliding gate pushed open behind the left pillar.
   const gl = GATE_X - GATE_HALF, gr = GATE_X + GATE_HALF
   const PW = 46, PH = 228
-  let scallop = `M${gl} ${PATH_Y - PH + 30}`
-  const n = 7
-  for (let i = 0; i < n; i++) {
-    const x0 = gl + ((gr - gl) * i) / n, x1 = gl + ((gr - gl) * (i + 1)) / n
-    scallop += `Q${f1((x0 + x1) / 2)} ${PATH_Y - PH + 30 + 26 + (i === 3 ? -8 : 0)} ${f1(x1)} ${PATH_Y - PH + 30}`
+  // A slender cusped arch of metal between the pillars' caps: seven lobes that bow inward, open to the hall behind.
+  const ax0 = gl, ax1 = gr, ay = PATH_Y - PH + 6, rise = 74, lobes = 7
+  const at = (u: number): [number, number] => [ax0 + (ax1 - ax0) * u, ay - rise * Math.sin(Math.PI * u) ** 0.75]
+  let arch = `M${ax0} ${ay}`
+  for (let i = 1; i <= lobes; i++) {
+    const [x0, y0] = at((i - 1) / lobes), [x1, y1] = at(i / lobes)
+    arch += `Q${f1((x0 + x1) / 2)} ${f1((y0 + y1) / 2 + 16)} ${f1(x1)} ${f1(y1)}`
   }
-  const archTop = PATH_Y - PH - 26
-  const arch = `M${gl - PW / 2} ${PATH_Y - PH + 30}V${archTop + 24}Q${GATE_X} ${archTop - 46} ${gr + PW / 2} ${archTop + 24}V${PATH_Y - PH + 30}${scallop.replace(/^M[^Q]+/, `L${gr} ${PATH_Y - PH + 30}`).replace(/Q/g, 'Q')}Z`
+  const crown = at(0.5)
   let grille = ''
   for (let x = gl - 210; x < gl - 30; x += 16) grille += `M${x} ${PATH_Y - 10}v-96`
   // The food court: a paved bay, a festoon of bulbs on poles over it, and the stalls' backs (CAST's Stall can stand in their place).
@@ -326,8 +327,16 @@ function Near({ p, id, stalls }: { p: Palette; id: string; stalls: boolean }) {
       <rect x={gr - PW / 2} y={PATH_Y - PH} width={PW} height={PH} fill={p.clad} />
       <rect x={gl - PW / 2 - 6} y={PATH_Y - PH} width={PW + 12} height={12} fill={p.trim} />
       <rect x={gr - PW / 2 - 6} y={PATH_Y - PH} width={PW + 12} height={12} fill={p.trim} />
-      <path d={arch} fill={p.clad2} />
-      <circle cx={GATE_X} cy={archTop + 8} r={14} fill={p.trim} />
+      <path d={arch} fill="none" stroke={p.metalHi} strokeWidth={9} strokeLinejoin="round" />
+      <path d={`M${ax0} ${ay}Q${GATE_X} ${ay - rise * 1.5} ${ax1} ${ay}`} fill="none" stroke={p.metal} strokeWidth={5} />
+      <circle cx={crown[0]} cy={crown[1] - 10} r={9} fill={p.trim} />
+      {[gl, gr].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy={PATH_Y - PH - 20} rx={26} ry={26} fill={`url(#${id}-bulb)`} />
+          <path d={`M${x - 11} ${PATH_Y - PH - 2}h22l-4 -26h-14z`} fill={p.metalHi} />
+          <rect x={x - 6} y={PATH_Y - PH - 24} width={12} height={16} fill={p.lamp} opacity={p.lampK} />
+        </g>
+      ))}
       {/* The food court's bay. */}
       <rect x={fx - 40} y={PATH_Y - 6} width={fw + 400} height={12} fill={p.kerb} />
       {stalls && stallBacks.map((s, i) => (
@@ -386,11 +395,11 @@ export function BccSet(p: { time: Time; calm?: number; lamp?: number; view: View
   return (
     <g className="set-bcc">
       <Depth depth={1} still name="BCC: the sky"><Still k={id} draw={() => <Sky p={pal} id={id} />} /></Depth>
-      <Depth depth={0.85} still name="BCC: the city"><Still k={id} draw={() => <FarCity p={pal} id={id} />} /></Depth>
-      <Depth depth={0.6} still name="BCC: the hall"><Still k={id} draw={() => <Hall p={pal} id={id} />} /></Depth>
-      <Depth depth={0.35} still name="BCC: the forecourt"><Still k={id} draw={() => <Forecourt p={pal} id={id} />} /></Depth>
-      <Depth depth={0.12} still name="BCC: the near ground"><Still k={`${id}-${stalls}`} draw={() => <Near p={pal} id={id} stalls={stalls} />} /></Depth>
-      <Depth depth={0.12} name="BCC: the dead lamp and the calm">
+      <Depth depth={0.9} still name="BCC: the city"><Still k={id} draw={() => <FarCity p={pal} id={id} />} /></Depth>
+      <Depth depth={0.68} still name="BCC: the hall"><Still k={id} draw={() => <Hall p={pal} id={id} />} /></Depth>
+      <Depth depth={0.54} still name="BCC: the forecourt"><Still k={id} draw={() => <Forecourt p={pal} id={id} />} /></Depth>
+      <Depth depth={0.5} still name="BCC: the near ground"><Still k={`${id}-${stalls}`} draw={() => <Near p={pal} id={id} stalls={stalls} />} /></Depth>
+      <Depth depth={0.5} name="BCC: the dead lamp and the calm">
         <DeadLamp p={pal} id={id} on={p.lamp ?? 0} />
         <Calm p={pal} id={id} calm={p.calm ?? 0} />
       </Depth>

@@ -2,6 +2,7 @@
 // the neutral palette (engine/kit.ts's C) until ART's tokens land. Units are the safe area's (SAFE_W x SAFE_H, ground at GROUND).
 import { memo, type ReactNode } from 'react'
 import { C } from '../engine/kit'
+import { Layer } from '../kit'
 
 /** B14's safe area (the brief's contract for engine/kit.ts: SAFE_W 1600, SAFE_H 900, GROUND 760). The sets draw in these
  *  units whatever kit.ts says while KIT's change is in flight; once it lands the two agree. */
@@ -24,11 +25,11 @@ export const zoomFor = (size: keyof typeof PERSON_H, s = 1) => PERSON_H[size] / 
 export const PAINT = { x0: -1700, x1: 3300, y0: -2200, y1: 2000 } as const
 
 /**
- * A depth layer: depth 0 at the lens, 1 at the horizon. Until KIT's Layer lands this is a plain group carrying its depth,
- * so the sets drop into KIT's Camera unchanged; `still` layers are memoised by their caller (see `Still`).
+ * A depth layer, KIT's Layer: depth 0 at the lens (moves 1.7 times the camera), 0.5 where the action stands (1 time),
+ * 1 at the horizon (0.08 times). `still`: drawn once, then only moved. `name` is for the reader of the code only.
  */
-export function Depth({ depth, children, name }: { depth: number; still?: boolean; name?: string; children: ReactNode }) {
-  return <g data-depth={depth} aria-label={name}>{children}</g>
+export function Depth({ depth, still, children }: { depth: number; still?: boolean; name?: string; children: ReactNode }) {
+  return <Layer depth={depth} still={still}>{children}</Layer>
 }
 
 /** Memoises a static drawing by its string key: scenery that does not move is built once per key, not each frame. */

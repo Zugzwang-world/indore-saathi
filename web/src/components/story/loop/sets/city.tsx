@@ -115,7 +115,7 @@ export function CitySet(p: { time: 'night'; view: View; uid?: string }) {
   void p
   return (
     <g className="set-city">
-      <Depth depth={0.9} still name="Indore at night: the ground"><Still k="city" draw={() => <Ground />} /></Depth>
+      <Depth depth={0.5} still name="Indore at night: the ground"><Still k="city" draw={() => <Ground />} /></Depth>
       <Depth depth={0.5} still name="Indore at night: the places"><Still k="city" draw={() => <Places />} /></Depth>
     </g>
   )

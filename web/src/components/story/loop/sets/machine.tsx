@@ -133,7 +133,7 @@ function Far() {
         </linearGradient>
       </defs>
       <rect x={PAINT.x0} y={PAINT.y0} width={3 * BAY + PAINT.x1 - PAINT.x0} height={PAINT.y1 - PAINT.y0} fill={PAL.void} />
-      <rect x={2 * BAY - 300} y={PAINT.y0} width={BAY + PAINT.x1} height={FLOOR - PAINT.y0} fill="url(#mach-sky)" />
+      <rect x={BAY} y={PAINT.y0} width={2 * BAY + PAINT.x1} height={FLOOR - PAINT.y0} fill="url(#mach-sky)" />
       <path d={stars} fill={PAL.star} opacity={0.6} />
       <path d={trees} fill={PAL.leaf} />
     </>
