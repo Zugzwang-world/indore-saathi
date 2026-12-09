@@ -47,3 +47,14 @@ Landed on `loop-engine-wt`: the stage in chapter 6 (LearnPanel is a thin wrapper
 - 19:05 The pack's film is filmed with no edit in flight (the first take ran while I changed CSS under the dev server; thrown away).
 - 19:09 Beat 5's token comes back into the loop (the lead's top item; `engine/ride.tsx`): at 11.0 s of beat 5's own time (the clock scales it by the rate) an amber dot with a short glowing trail appears at beat 5's handOut, where S1's token fades; it flies onto the dial's ring at the Forecast stop by 11.38 s, rides the last arc to Report by 11.78 s, and Report flashes amber to 12.0 s. From 11.78 s and on the poster Report stays softly lit (the Dial's `home`), Forecast keeps its figure, and the ring's light sets out again from Report. While beat 5 plays the dial's own light is hidden (the ride is the light). Reduced motion and the still: no ride, Report lit. `capture.mjs frames --beat 5 --at 10900,...,12000` shows it.
 - 19:10 The flight from the scene's edge to the Forecast stop arcs a little upward and crosses the ring's right side in about 0.4 s; there is no path to the Forecast stop from the right that crosses nothing.
+- 19:13 At 6 the dial fades out with beat 5's look (Forecast lit, Report home), so nothing on it changes as it goes. S4's measurement (the dial landing 43 px low and 5% large) was of round 1's glide, which is gone: the dial no longer moves at 6 (the lead's option b, stricter: it is gone by 200 ms, and beat 6's drawing starts to show only from 200 ms).
+
+## Hand-back, round 2 (19:16 IST)
+
+- The ride (the new top item): `out/loop/engine/beat5-1280-sheet.png` (10.9 s to 12.0 s); the poster under reduced motion, Report lit and no ride, `out/loop/engine/beat5-1280-poster.png`.
+- 1. The dial's words come from loop.json's `dial_*` labels; none in Dial.tsx.
+- 2. Beat 5 to 6: no frame shows two rings (`out/loop/engine/handoff5-1280-sheet.png`).
+- 3. Hand-offs: 0 to 1 and 1 to 5 in `out/loop/engine/handoff0-1280-sheet.png` ... `handoff4-1280-sheet.png`. Moves: 1 to 2, 4 to 5. In place: 2 to 3. Fades: 3 to 4 (the anchors are a third of the stage apart), 5 to 6.
+- 4. The pack's film: `out/loop/engine/loop-1920.mp4`, 110.2 s, 1920x1080 at 30 fps, video only (no sound stream); arrival 2 s, each beat once, each poster 2 s, the future page built and held. Live perf at 1920x1080: no frame over 50 ms in any beat (worst 50 ms exactly in beat 5 before the ride, 33 ms after).
+- 5. The phone's list: `out/loop/engine/phone-390-posters.png`; chapter 6 under reduced motion (beat 3's poster): `out/loop/engine/reduced-1280-beat3.png`.
+- For the lead: on the phone's 4:3 posters, anything a beat draws outside the 1200 x 900 safe area is cut (beat 2's "Claude reads it" at the left edge); beat 3's "28 nights kept for the test" sits on "Monsoon" at that size. Both are the beats' own.
