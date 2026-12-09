@@ -315,6 +315,17 @@ function Lantern({ p, k, lit }: { p: Patch; k: number; lit: number }) {
 }
 
 /** The seventeen: each model a bundle of trees in proportion to its tree count, its lantern lit in its crown. */
+/** A column's name in lines that fit its width at 30 (about 0.48 of the size a letter): words wrap; one long word
+ *  (more than 11 letters) is hyphenated at its middle. */
+function wrapName(name: string): string[] {
+  if (name.length * 0.48 * LABEL.min <= COLW - 12) return [name]
+  const words = name.split(' ')
+  if (words.length > 1) return [words.slice(0, -1).join(' '), words[words.length - 1]]
+  if (name.length <= 11) return [name]
+  const h = Math.ceil(name.length / 2)
+  return [`${name.slice(0, h)}-`, name.slice(h)]
+}
+
 function Garden({ t, uid }: { t: number; uid: string }) {
   const sorted = [...PATCHES].sort((a, b) => a.y - b.y)
   return (
@@ -503,12 +514,13 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         )}
         {/* List 8 (gate M6): the strip's caption, "Trained once, on the simulated half year.", as the light finishes its run. */}
         {t >= S3.start && <Label x={(STRIP.x0 + STRIP.x1) / 2} y={STRIP.y + 38} text={say('once')} size={LABEL.min} anchor="middle" o={0.95 * once3(t)} long />}
-        {/* List 7: each column's agent named once under the front row (FIGS's agent_* words, beat 1), staggered in two
-            lines so the long names never touch; "199 trees" tied to Sanitation's bundle by a short leader. */}
-        {t >= S3.start && PATCHES.filter((p) => p.kind === 'demand' && p.agent).map((p, i) => {
-          const j = Math.round((p.x - COL0) / COLW)
-          return <Label key={`n-${p.id}`} x={p.x} y={p.y + 32 + (j % 2) * 46} text={sayIn(1, `agent_${p.agent}`)} size={LABEL.size.name} anchor="middle" o={0.92 * groupLabel3(t, 'demand') * (i >= 0 ? 1 : 0)} />
-        })}
+        {/* List 9 (the lead, after M7): each name centred under its own column on one baseline, at 30, wrapped inside the
+            column when wider than it ("Women / safety", "Event / ops"; a long single word hyphenated, "Street- / lights"). */}
+        {t >= S3.start && PATCHES.filter((p) => p.kind === 'demand' && p.agent).map((p) =>
+          wrapName(sayIn(1, `agent_${p.agent}`)).map((ln, l) => (
+            <Label key={`n-${p.id}-${l}`} x={p.x} y={p.y + 32 + l * 40} text={ln} size={LABEL.min} anchor="middle" o={0.92 * groupLabel3(t, 'demand')} />
+          )),
+        )}
         {/* List 9: no leader; the tag sits under Sanitation's bundle while it forms. */}
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}
         <Lights blur={12} strength={0.9} mode="screen">
