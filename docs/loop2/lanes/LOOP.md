@@ -38,11 +38,12 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
   last step, the ring's move, the 7.6 s build, the hold), the same at 1920 with `-end.png`; `move/in-sheet.png` (the arrival
   shrinking into beat 1's thumbnail) and `move/thumb-zoom.png` (the thumbnail at 8 times).
 
-- List 1 (01:00): `ring-v3.png` (k 0, 0.5, 1), `council-zoom.png` (the council at 2.5 times), `arrival-1920.mp4`, `-1280.mp4` with sheets and end frames, `closing-1920.mp4`, `-1280.mp4` with sheets and end frames, `move/` (the move in at 1920 and 1280), `b6s1-with-orbit-1920.png` (beat 6 step 1 with S4's orbit round the ring), `phone-closing.png`.
+- List 1 (00:15): `ring-v3.png` (k 0, 0.5, 1), `council-zoom.png` (the council at 2.5 times), `arrival-1920.mp4` and `arrival-1280.mp4` with `-sheet.png` and `-end.png`, `closing-1920.mp4` and `closing-1280.mp4` with sheets and end frames, `move/in-1920-sheet.png` and `move/in-1280-sheet.png` (the move in, frames under `move/1920/` and `move/1280/`), `b6s1-with-orbit-1920.png` (beat 6 step 1 with S4's orbit round the ring), `phone-closing.png`. The old `move/in-sheet.png` is gone (it was round 1's ring).
 
-## Hand-back 2: list 1 (about 01:00 IST)
+## Hand-back 2: list 1 (00:16 IST)
 
-- Landed: `71a57b7` (ART's tokens and Label; the council; stations in one size class; sparks, beads, the forecast's light; sunrise and dusk; the closing loop centred), `7b7d472` (`arrivalLights`), and the last commit (the closing page's lamps and floors in the look). Build and both type-checks pass.
+- Landed: `71a57b7` (ART's tokens and Label; the council; stations in one size class; sparks, beads, the forecast's light; sunrise and dusk; the closing loop centred), `7b7d472` (`arrivalLights`), `35c73fd` (the closing page's lamps and floors in the look), and this lane file. Build and both type-checks pass.
+- Perf (React work plus layout, 120 life frames at 1920x1080): production build of the dev page, the arrival median 1.5 ms, worst 3.7 ms; the closing page median 1.7 ms, worst 2.6 ms; 746 SVG nodes in the ring. (The dev build: 6 and 9.7 ms medians; React's dev mode.)
 - Item 3, beat 6 step 1 with S4: the orbit and the ring read as one picture, tilted the same way (the ring's ry/rx 0.585, S4's orbit 0.573), nothing colliding (the year marks sit inside the orbit's near side). No tilt change. One small thing for S4: the ring's track is centred 0.044 r below `RING_STAGE.y` (22 of the box's 1000 units), so `ORBIT.cy = RING_STAGE.y + 0.044 * RING_STAGE.r` makes the two ellipses exactly concentric.
 - Item 4, the carried lights: for S1 (through the lead), the three report lights are `REPORT_LIGHT.garbage`, `.traffic`, `.dark` (amber, violet, rose), left to right in the story's order; `arrivalLights(life)` gives their place, size and colour on the arrival's last frame in the ring's box, and the ring stops drawing them on beat 1's first frame. The carry needs S1 (or ENGINE) to draw them at that place at t 0 of beat 1 step 1 and take them to the three places (the food court, Gate 2, the parking road) as the phones' screens; ENGINE knows the arrival box in the scene's units.
 
