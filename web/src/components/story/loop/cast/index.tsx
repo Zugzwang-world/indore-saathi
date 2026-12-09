@@ -257,8 +257,8 @@ export function Chief({ x, y, s = 1, busy = 0, o }: At & { busy?: number; o?: nu
   return (
     <g transform={tf(x, y, s)} opacity={o}>
       <Glow x={0} y={0} r={150} color={col} o={0.35 + 0.65 * b} />
-      <circle r={64} fill={C.map.major} />
-      <circle r={64} fill={col} opacity={0.18 + 0.2 * b} />
+      <circle r={64} fill={C.map.minor} />
+      <circle r={64} fill={col} opacity={0.3 + 0.25 * b} />
       <circle r={54} fill={C.bg} />
       {b > 0 && <circle r={59} fill="none" stroke={col} strokeWidth={5} pathLength={1} strokeDasharray={`${b} 1`} transform="rotate(-90)" strokeLinecap="round" />}
       <Icon d={CHIEF_ICON} r={46} color={col} w={1.15} />
