@@ -5,17 +5,30 @@ import { Bucket } from '../../cast'
 import { JARS, WINDOW, headY } from './model'
 import { CityWindow, Label, MUTED } from './props'
 
-export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 }, names = 1, held = 1 }: {
+/** A vessel's name on one line, or two when it is long (so the five stand apart above their columns). */
+function lines(name: string): string[] {
+  const w = name.split(' ')
+  if (w.length < 3) return [name]
+  const h = Math.ceil(w.length / 2)
+  return [w.slice(0, h).join(' '), w.slice(h).join(' ')]
+}
+
+export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 }, names = 1, held = 1, arrive }: {
   say: (k: string) => string; life: number; uid: string; dim?: number; fill?: Map<string, number>; win?: { tip: number; ticks: number; moon?: number }; names?: number; held?: number
+  /** 0..1 per vessel: it rises into its niche as it is about to receive (omit: all there). */
+  arrive?: (id: string) => number
 }) {
   return (
     <g>
       <g opacity={dim}>
         {JARS.map((j) => (
           // the report's three vessels lead; the city's two (its calendar, its weather) are held back for its own act
-          <g key={j.id} opacity={j.id === 'calendar' || j.id === 'weather' ? held : 1}>
+          <g key={j.id} opacity={(j.id === 'calendar' || j.id === 'weather' ? held : 1) * (arrive ? arrive(j.id) : 1)}
+            transform={arrive ? `translate(0 ${30 * (1 - arrive(j.id))})` : undefined}>
             <Bucket x={j.x} y={760 - 10} id={j.id} lit={0.3 + 0.12 * (fill?.get(j.id) ?? 0)} />
-            <Label x={j.x} y={headY(j.id)} text={say(j.id)} size={j.id === 'calendar' || j.id === 'weather' ? 34 : 38} weight={800} o={names} />
+            {lines(say(j.id)).map((ln, k, all) => (
+              <Label key={k} x={j.x} y={headY(j.id) - 38 * (all.length - 1 - k)} text={ln} size={34} weight={800} o={names} />
+            ))}
           </g>
         ))}
         <CityWindow x={WINDOW.x} y={WINDOW.y} tip={win.tip} ticks={win.ticks} moon={win.moon} />

@@ -163,11 +163,9 @@ export function PassCard({ t, id, sm, reads, show = 1, readsLabel = '' }: { t: n
   const lifted = (from: Piece['from']) => { const pc = pass.pieces.find((q) => q.from === from); return pc ? t >= pc.lift : false }
   const rg = wordsRange(id, rep.text)
   const wordsPc = pass.pieces.find((q) => q.from === 'words')
-  // the dark road's card, its pieces gone, folds flat down into the shelf and is gone (nothing left behind); once its
-  // words have lifted, the words left close up rather than leave gaps
-  const emptyK = id === 'dark' && wordsPc ? phase(t, flyEnd(wordsPc) + 100, 500, 'inOut') : 0
-  const rest = rg && lifted('words') ? rep.text.split(/\s+/).filter((w, i) => i < rg[0] || i >= rg[1]).join(' ') : undefined
-  const restText = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : undefined
+  // the dark road's card keeps its words unchanged and stays to the end (the lead's list 5): its tag flies, a copy
+  const emptyK = 0
+  const restText: string | undefined = undefined
   const gone: [number, number][] = []
   const hot = rg && wordsPc && t >= wordsPc.red && !lifted('words') ? rg : undefined
   const hotK = wordsPc ? phase(t, wordsPc.red, wordsPc.redDur, 'out') : 0
