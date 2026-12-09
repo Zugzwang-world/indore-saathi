@@ -293,7 +293,7 @@ export function OneChief(a: SceneArgs) {
               <g filter="url(#s1-far)" transform={`translate(${x} ${y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
                 <Agent id={g.id} x={0} y={0} s={sc} lit={0} o={m} gear={m > 0.5} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
               </g>
-              {m > 0 && <Label x={B.x} y={B.y + 30} text={a.say(`agent_${g.id}`)} size={27} anchor="middle" o={0.75 * phase(u, POSTER_AT + 600, 400, 'out')} />}
+              {m > 0 && <Label x={B.x} y={B.y + 30} text={a.say(`agent_${g.id}`)} size={29} anchor="middle" o={0.75 * phase(u, POSTER_AT + 600, 400, 'out')} />}
             </g>
           )
         })}

@@ -110,13 +110,9 @@ function Lines({ z, o }: { z: number; o: number }) {
   const w = 1 / z
   return (
     <g opacity={o} fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d={D.river} stroke={STAGE.city.river} strokeWidth={16 * w} />
-      <path d={D.river} stroke={MOON} strokeWidth={2 * w} opacity={0.2} />
+      <path d={D.river} stroke={mixLab(STAGE.city.river, NIGHT_CITY.bg, 0.6)} strokeWidth={16 * w} />
       {[D.ab, D.ring, D.mg, D.link].map((d, i) => (
-        <g key={i}>
-          <path d={d} stroke={STAGE.city.road} strokeWidth={(i < 2 ? 9 : 6) * w} />
-          <path d={d} stroke={MOON} strokeWidth={(i < 2 ? 1.6 : 1.2) * w} opacity={0.15} />
-        </g>
+        <path key={i} d={d} stroke={mixLab(STAGE.city.road, NIGHT_CITY.bg, 0.5)} strokeWidth={(i < 2 ? 9 : 6) * w} />
       ))}
     </g>
   )
