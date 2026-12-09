@@ -28,7 +28,7 @@ export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 }
             transform={arrive ? `translate(0 ${30 * (1 - arrive(j.id))})` : undefined}>
             <Bucket x={j.x} y={760 - 10} id={j.id} lit={0.3 + 0.12 * (fill?.get(j.id) ?? 0)} />
             {/* one <text>, its lines as tspans, so a two-line name reads as one piece */}
-            <Text x={j.x} y={headY(j.id)} lines={lines(say(j.id))} size={34} o={names} />
+            <Text x={j.x} y={headY(j.id)} lines={lines(say(j.id))} size={34} o={names} lead={38 / 34} />
           </g>
         ))}
         <CityWindow x={WINDOW.x} y={WINDOW.y} tip={win.tip} ticks={win.ticks} moon={win.moon} />

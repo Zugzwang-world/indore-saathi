@@ -289,7 +289,7 @@ export const SHOTS: Shot[] = [
   { at: 8300, x: 820, y: 450, zoom: 1.06 },
   { at: 9300, x: 730, y: 450, zoom: 1.12, ease: 'inOut' },
   { at: 12800, x: 730, y: 450, zoom: 1.12 },
-  { at: 14200, x: 560, y: 470, zoom: 0.92, ease: 'inOut' },
+  { at: 14200, x: 613, y: 470, zoom: 0.86, ease: 'inOut' },
 ]
 /** A scene point as the stage sees it through a shot (the stage's centre is the safe area's, 800 by 450). */
 export const onStage = (p: { x: number; y: number; s: number }, sh: Shot) =>

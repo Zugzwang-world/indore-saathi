@@ -20,9 +20,9 @@ const ROWS = PICK.map((p) => H.rows.find((r) => `${r.date}|${r.place}` === p)).f
 /** The layout, in the history bay's units (the last shot frames x -70 to 1670 and y 20 to 1000). */
 export const LEDGER = {
   dateR: 120, place: 145, x0: 450, dx: 32, gap: 34, r: 7, slot: 1165, barX: 1375, barMax: 120,
-  y0: 520, pitch: 40, tonightGap: 8,
-  strip: { l: 145, r: 1345, y: 312, h: 14, above: 296, below: 358 },
-  tiers: [480, 440, 400],
+  y0: 520, pitch: 42, tonightGap: 8,
+  strip: { l: 145, r: 1345, y: 300, h: 14, above: 288, below: 346 },
+  tiers: [480, 438, 396],
 }
 const GROUPS = [6, 3, 3, 3, 3]
 const lx = (i: number) => {
@@ -44,11 +44,12 @@ const yMax = Math.max(1, ...ROWS.map((q) => q.y ?? 0))
 export const rowY = (j: number) => LEDGER.y0 + j * LEDGER.pitch + (j >= ROWS.length ? LEDGER.tonightGap : 0)
 
 /** One label, one or two lines (two as tspans of one <text>), in the art's label style. */
-export function Text({ x, y, lines, size = 30, anchor = 'middle', amber, muted, o = 1, weight = 800 }: {
+export function Text({ x, y, lines, size = 32, anchor = 'middle', amber, muted, o = 1, weight = 800, lead: leadK = 1.33 }: {
   x: number; y: number; lines: string[]; size?: number; anchor?: 'start' | 'middle' | 'end'; amber?: boolean; muted?: boolean; o?: number; weight?: number
+  lead?: number
 }) {
   if (o <= 0) return null
-  const s = Math.max(LABEL.min, size), lead = s * 1.33
+  const s = Math.max(LABEL.min, size), lead = s * leadK
   const top = y - lead * (lines.length - 1)
   const body = (k: string): ReactNode => lines.map((ln, q) => <tspan key={k + q} x={x} y={top + q * lead}>{ln}</tspan>)
   const common = { fontFamily: LABEL.font, fontWeight: weight, fontSize: s, textAnchor: anchor, style: { fontVariantNumeric: 'tabular-nums' as const } }
@@ -87,7 +88,7 @@ export function Ledger({ t, at, tonightAt, names, col, tonight, sm, fig, say }: 
   return (
     <g opacity={k}>
       {/* the board under it all, so the bay's arches do not cut the table */}
-      <rect x={-30} y={268} width={1660} height={rowY(ROWS.length + 2) + 34 - 268} rx={10} fill={TIME.machine.far} opacity={0.94} />
+      <rect x={-30} y={256} width={1660} height={rowY(ROWS.length + 2) + 34 - 256} rx={10} fill={TIME.machine.far} opacity={0.94} />
       {/* the strip: the half year, its event nights, and tonight past its end */}
       <rect x={S.l} y={S.y} width={S.r - S.l} height={S.h} rx={S.h / 2} fill={GLASS.dark} stroke={GLASS.reflect} strokeOpacity={0.4} strokeWidth={1} />
       {(sm.history.events ?? []).map((e) => <circle key={e.date} cx={r1(xOf(e.date) + 2.4)} cy={S.y + S.h / 2} r={2 + 1.6 * e.size} fill="#FFE2A8" opacity={0.95} />)}
