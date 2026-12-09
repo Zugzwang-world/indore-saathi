@@ -1,11 +1,15 @@
 // SETS (B14): the machine, where the city learns, in the look: one long arcade at deep night (under 15% brightness, STUDY
 // move 14), lit only by what is in it. Three bays: on the left five niches, each lit low by the vessel in it (CAST-T draws
 // the vessels), and the scalloped window high on the right through which what comes from the city enters; in the middle
-// the great arch where the nights are kept (the sheet hangs in it); on the right the arcade opens on a night garden where
-// the trees grow. One focal point per bay, its glow set by `focus`: the report's light over the table, the sheet's arch,
-// the garden's middle opening. A faint channel of light runs along the floor from bay to bay. The near arcade (its piers
-// and scalloped arches) is a near layer, so a pan between bays has depth.
+// the great arch where the nights are kept (the sheet hangs in it); on the right the arcade ends and opens on a night
+// garden whose floor recedes to a horizon (grovePoint), where the trees grow. One focal point per bay, its glow set by
+// `focus`: the report's light over the table, the sheet's arch, the garden's middle. A faint channel of light runs along
+// the floor from bay to bay. The near arcade (its piers and scalloped arches) is a near layer, so a pan between bays has
+// depth; a scene's `children` are drawn under it. Colours from ART's tokens (TIME.machine, LAMP, MODEL, BRASS, WOOD, ARCH).
 // MachineSet's `part` puts its bay in the safe area; `at` (0 buckets, 1 history, 2 grove, and between) is for a pan.
+import type { ReactNode } from 'react'
+
+import { ARCH, BRASS, Haze, LAMP, MODEL, STONE, TIME, WOOD, inLight, mixLab } from '../art'
 import type { View } from '../engine/kit'
 import { Depth, PAINT, SET_GROUND, SET_W, Still, f1, rng, type SetAnchor, type SetShot } from './common'
 
@@ -18,27 +22,33 @@ const FLOOR = SET_GROUND
 const NEAR_D = 0.3
 const NEAR_K = 1.7 - 1.4 * NEAR_D
 
-/** Deep night, lit from inside: d1's room, darker. Warm is the report's light; violet is the model's. */
+/** Deep night, lit from inside (ART's TIME.machine): warm is the report's light (LAMP), violet the models' (MODEL). */
+const M = TIME.machine
 const PAL = {
-  void: '#05040C',
-  wall: '#0D0A1A',
-  wallLit: '#241A40',
+  void: M.sky[0][1],
+  wall: mixLab(M.sky[0][1], M.sky[1][1], 0.4),
+  wallLit: mixLab(M.sky[3][1], MODEL.dim, 0.35),
   near: '#050309',
-  nearRim: '#3A2A50',
-  stone: '#17112A',
-  stoneHi: '#2A1F44',
-  brass: '#C98A4A',
-  niche: '#08060F',
-  floor: '#110D20',
-  warm: '#FFB547',
-  warm2: '#FFE2A8',
-  violet: '#B89CFF',
-  sky: ['#0A0D2C', '#1E1640', '#3A1E40'],
-  far: '#0B0818',
-  farLit: '#FFC27A',
-  leaf: '#0E1420',
-  leafRim: '#3E3060',
+  nearRim: mixLab(MODEL.dim, M.sky[3][1], 0.5),
+  stone: inLight(STONE.shade, 'machine', 0.15),
+  stoneHi: inLight(STONE.shade, 'machine', 0.4),
+  brass: BRASS.base,
+  brassRim: ARCH.rim,
+  niche: M.sky[0][1],
+  floor: mixLab(M.sky[1][1], M.ground, 0.3),
+  counter: inLight(WOOD.shade, 'machine', 0.5),
+  counterTop: inLight(WOOD.base, 'machine', 0.55),
+  warm: LAMP.amber,
+  warm2: LAMP.core,
+  violet: MODEL.glow,
+  sky: TIME.late.sky,
+  far: TIME.late.far,
+  farLit: LAMP.warm,
+  leaf: mixLab(TIME.late.far, '#0E1420', 0.6),
+  leafRim: MODEL.dim,
   star: '#FFF3E6',
+  haze: M.haze,
+  grass: [mixLab(TIME.late.ground, M.sky[0][1], 0.3), mixLab(TIME.late.ground, MODEL.dim, 0.25)] as const,
 }
 
 /** A scalloped (cusped) arch: jambs from `foot` to `spring`, then a pointed head of `lobes` round scallops. A closed path. */
@@ -74,9 +84,22 @@ export const NICHE_BOX = { w: NICHE_W, sill: FLOOR - 10, top: NICHE_SPRING - NIC
 const WIN = { x: 1470, w: 170, spring: 260, rise: 92, sill: 400 }
 /** The great arch where the sheet hangs (history bay). */
 const GREAT = { x: 800, w: 1100, spring: 340, rise: 220, foot: FLOOR - 40 }
-/** The garden's three openings (grove bay). */
-const GARDEN_X = [330, 800, 1270]
-const GARDEN = { w: 400, spring: FLOOR - 330, rise: 150 }
+/**
+ * The garden's floor (grove bay): a flat ground that recedes from the arcade's floor line (y 760, d 0, s 1) to a horizon
+ * (y 520, d 1, s 0.1). Below d 0 it comes nearer, to the frame's bottom at about d -0.6.
+ */
+export const GROVE = { horizon: 520, near: FLOOR, far: 0.1 }
+/**
+ * A spot on the garden's floor, in the grove bay's frame: u across (0 the middle; -1 and 1 the bay's edges at the front
+ * line, narrower as it recedes), d into the distance (0 the front line, where the grove's anchors stand; 1 the horizon).
+ * `s` is how big a thing standing there is drawn (1 on the front line), so a tree at d stands at y with scale s.
+ */
+export function grovePoint(u: number, d: number): SetAnchor {
+  const s = 1 - (1 - GROVE.far) * d
+  return { x: 800 + u * 800 * s, y: GROVE.horizon + (GROVE.near - GROVE.horizon) * s, s: Math.round(s * 1000) / 1000 }
+}
+/** The depth at which a spot at y on the garden's floor lies (the inverse of grovePoint's y). */
+export const groveDepth = (y: number) => (1 - (y - GROVE.horizon) / (GROVE.near - GROVE.horizon)) / (1 - GROVE.far)
 
 export const MACHINE_BAYS = {
   buckets: {
@@ -146,27 +169,27 @@ function Far() {
   let stars = ''
   for (let i = 0; i < 110; i++) { const x = 2 * BAY - 200 + r() * BAY * 1.8, y = -300 + r() * 700, s = 0.5 + r() * 1.3; stars += `M${f1(x)} ${f1(y)}h${f1(s)}v${f1(s)}h${f1(-s)}z` }
   const tree = (x0: number, x1: number, base: number, h: number) => {
-    let d = `M${x0} ${FLOOR}V${base}`
+    let d = `M${x0} ${GROVE.horizon + 60}V${base}`
     for (let x = x0; x < x1; x += 30 + r() * 40) d += `Q${f1(x + 22)} ${f1(base - h - r() * h * 0.8)} ${f1(x + 48)} ${f1(base - r() * 30)}`
-    return `${d}L${x1} ${FLOOR}Z`
+    return `${d}L${x1} ${GROVE.horizon + 60}Z`
   }
-  const back = tree(BAY - 1600, 3 * BAY + 2400, FLOOR - 120, 90)
-  const front = tree(BAY - 1600, 3 * BAY + 2400, FLOOR - 40, 130)
+  const back = tree(BAY - 1600, 3 * BAY + 2400, GROVE.horizon - 4, 26)
+  const front = tree(BAY - 1600, 3 * BAY + 2400, GROVE.horizon + 6, 40)
   const mx = 2 * BAY + 320
   return (
     <>
       <defs>
-        <linearGradient id="mach-sky" x1="0" y1="-300" x2="0" y2={FLOOR} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={PAL.sky[0]} /><stop offset="0.65" stopColor={PAL.sky[1]} /><stop offset="1" stopColor={PAL.sky[2]} />
+        <linearGradient id="mach-sky" x1="0" y1="-300" x2="0" y2={GROVE.horizon} gradientUnits="userSpaceOnUse">
+          {PAL.sky.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />)}
         </linearGradient>
         <radialGradient id="mach-moon">
           <stop offset="0" stopColor={PAL.violet} stopOpacity="0.32" /><stop offset="0.4" stopColor={PAL.violet} stopOpacity="0.1" /><stop offset="1" stopColor={PAL.violet} stopOpacity="0" />
         </radialGradient>
       </defs>
       <rect x={PAINT.x0} y={PAINT.y0} width={3 * BAY + PAINT.x1 - PAINT.x0} height={PAINT.y1 - PAINT.y0} fill={PAL.void} />
-      <rect x={BAY} y={PAINT.y0} width={2 * BAY + PAINT.x1} height={FLOOR - PAINT.y0} fill="url(#mach-sky)" />
+      <rect x={BAY} y={PAINT.y0} width={2 * BAY + PAINT.x1} height={GROVE.horizon + 60 - PAINT.y0} fill="url(#mach-sky)" />
       <path d={stars} fill={PAL.star} opacity={0.55} />
-      <ellipse cx={mx} cy={FLOOR - 220} rx={520} ry={420} fill="url(#mach-moon)" />
+      <ellipse cx={mx} cy={GROVE.horizon - 80} rx={620} ry={380} fill="url(#mach-moon)" />
       <path d={back} fill={PAL.far} />
       <path d={back} fill="none" stroke={PAL.leafRim} strokeWidth={2} opacity={0.35} />
       <path d={front} fill={PAL.leaf} />
@@ -190,8 +213,14 @@ function Defs() {
         <stop offset="0" stopColor={PAL.violet} stopOpacity="0.2" /><stop offset="0.55" stopColor={PAL.warm} stopOpacity="0.05" /><stop offset="1" stopColor={PAL.warm} stopOpacity="0" />
       </radialGradient>
       <linearGradient id="mach-win" x1="0" y1={WIN.spring - WIN.rise} x2="0" y2={WIN.sill} gradientUnits="userSpaceOnUse">
-        <stop offset="0" stopColor="#0E1236" /><stop offset="0.7" stopColor="#2A1A44" /><stop offset="1" stopColor="#4A2442" />
+        {TIME[ARCH.through].sky.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />)}
       </linearGradient>
+      <linearGradient id="mach-grass" x1="0" y1={GROVE.horizon} x2="0" y2={900} gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor={PAL.haze} stopOpacity="0.9" /><stop offset="0.08" stopColor={PAL.grass[1]} /><stop offset="1" stopColor={PAL.grass[0]} />
+      </linearGradient>
+      <radialGradient id="mach-lawn">
+        <stop offset="0" stopColor={PAL.violet} stopOpacity="0.14" /><stop offset="1" stopColor={PAL.violet} stopOpacity="0" />
+      </radialGradient>
       <linearGradient id="mach-floor" x1="0" y1={FLOOR} x2="0" y2={PAINT.y1} gradientUnits="userSpaceOnUse">
         <stop offset="0" stopColor={PAL.floor} /><stop offset="0.35" stopColor={PAL.void} /><stop offset="1" stopColor={PAL.void} />
       </linearGradient>
@@ -204,10 +233,15 @@ function Defs() {
 
 function Walls() {
   // The back wall with its openings cut: the five niches and the city's window (bay 0), the great arch (bay 1), the garden (bay 2).
-  const wall = `M${PAINT.x0} ${PAINT.y0}H${3 * BAY + PAINT.x1}V${FLOOR}H${PAINT.x0}Z`
+  const wall = `M${PAINT.x0} ${PAINT.y0}H${2 * BAY}V${FLOOR}H${PAINT.x0}Z`
   const win = arch(WIN.x, WIN.w, WIN.spring, WIN.rise, 7, WIN.sill)
   const great = arch(BAY + GREAT.x, GREAT.w, GREAT.spring, GREAT.rise, 13, GREAT.foot)
-  const garden = GARDEN_X.map((x) => arch(2 * BAY + x, GARDEN.w, GARDEN.spring, GARDEN.rise, 9))
+  // The garden's floor: rows that recede (lines of equal depth) and a few that run to the horizon, faint.
+  const gx = (u: number, d: number) => { const a = grovePoint(u, d); return `${f1(2 * BAY + a.x)} ${f1(a.y)}` }
+  let rows = ''
+  for (let k = 1; k <= 18; k++) { const d = 1 - Math.pow(k / 14, 0.55) * 1.0; rows += `M${gx(-4, d)}L${gx(4, d)}` }
+  let runs = ''
+  for (let u = -3; u <= 3; u += 0.5) runs += `M${gx(u, -0.6)}L${gx(u, 1)}`
   const niches = NICHE_X.map((x) => arch(x, NICHE_W, NICHE_SPRING, NICHE_RISE))
   // The city seen through the window: a strip of roofs with a few lit windows.
   const r = rng(4)
@@ -225,25 +259,26 @@ function Walls() {
     <>
       <Defs />
       {/* The wall, with a dim room-light behind each bay's focal point. */}
-      <path d={[wall, ...niches, win, great, ...garden].join('')} fill={PAL.wall} fillRule="evenodd" />
-      <clipPath id="mach-wallclip"><path d={[wall, ...niches, win, great, ...garden].join('')} clipRule="evenodd" /></clipPath>
+      <path d={[wall, ...niches, win, great].join('')} fill={PAL.wall} fillRule="evenodd" />
+      <clipPath id="mach-wallclip"><path d={[wall, ...niches, win, great].join('')} clipRule="evenodd" /></clipPath>
       <g clipPath="url(#mach-wallclip)">
         <ellipse cx={800} cy={440} rx={760} ry={520} fill="url(#mach-room)" opacity={0.7} />
         <ellipse cx={BAY + 800} cy={470} rx={900} ry={560} fill="url(#mach-room)" opacity={0.75} />
-        <ellipse cx={2 * BAY + 800} cy={520} rx={760} ry={480} fill="url(#mach-room)" opacity={0.5} />
       </g>
       {/* Bay 0: the niches, dark inside but for what their vessels give off; their scalloped rims. */}
       <path d={niches.join('')} fill={PAL.niche} />
       {niches.map((d, i) => <path key={i} d={d} fill="url(#mach-niche)" />)}
       <path d={NICHE_X.map((x) => arch(x, NICHE_W + 26, NICHE_SPRING - 6, NICHE_RISE + 14, 7, FLOOR - 14)).join('')} fill="none" stroke={PAL.stone} strokeWidth={9} />
-      <rect x={140} y={FLOOR - 14} width={1320} height={14} fill={PAL.stone} />
-      <path d={`M140 ${FLOOR - 14}h1320`} stroke={PAL.brass} strokeWidth={1.5} opacity={0.22} />
+      {/* The wooden counter the vessels stand on, along the niches. */}
+      <rect x={140} y={FLOOR - 14} width={1320} height={14} fill={PAL.counter} />
+      <path d={`M140 ${FLOOR - 13}h1320`} stroke={PAL.counterTop} strokeWidth={2} />
       {/* The city's window: tonight's sky and the lit city, in a brass scalloped frame, with its sill. */}
       <path d={win} fill="url(#mach-win)" />
       <path d={stars} fill={PAL.star} opacity={0.7} />
       <path d={roofs} fill={PAL.far} />
       <path d={lit} fill={PAL.farLit} opacity={0.8} />
-      <path d={win} fill="none" stroke={PAL.brass} strokeWidth={7} opacity={0.4} />
+      <path d={win} fill="none" stroke={PAL.brass} strokeWidth={7} opacity={0.45} />
+      <path d={win} fill="none" stroke={PAL.brassRim} strokeWidth={1.2} opacity={0.3} transform="translate(-1.5 -1.5)" />
       <rect x={WIN.x - WIN.w / 2 - 16} y={WIN.sill} width={WIN.w + 32} height={14} rx={3} fill={PAL.stone} />
       {/* Bay 1: the great arch, its inside lit by the sheet that hangs in it, on its plinth. */}
       <path d={great} fill={PAL.niche} />
@@ -251,12 +286,18 @@ function Walls() {
       <path d={arch(BAY + GREAT.x, GREAT.w + 44, GREAT.spring - 8, GREAT.rise + 24, 13, GREAT.foot)} fill="none" stroke={PAL.stoneHi} strokeWidth={14} />
       <path d={arch(BAY + GREAT.x, GREAT.w + 44, GREAT.spring - 8, GREAT.rise + 24, 13, GREAT.foot)} fill="none" stroke={PAL.brass} strokeWidth={1.5} opacity={0.3} transform="translate(0 -6)" />
       <rect x={BAY + GREAT.x - GREAT.w / 2 - 40} y={GREAT.foot} width={GREAT.w + 80} height={40} fill={PAL.stone} />
-      {/* Bay 2: the garden's openings; the two side ones dimmer, so the middle one leads. */}
-      {GARDEN_X.map((x) => <path key={x} d={arch(2 * BAY + x, GARDEN.w + 30, GARDEN.spring - 6, GARDEN.rise + 16, 9)} fill="none" stroke={PAL.stone} strokeWidth={12} />)}
-      <path d={[garden[0], garden[2]].join('')} fill={PAL.void} opacity={0.45} />
+      {/* Bay 2: the arcade ends on a pier; the garden's floor recedes from the arcade's floor line to the horizon. */}
+      <rect x={2 * BAY - 60} y={PAINT.y0} width={90} height={FLOOR - PAINT.y0} fill={PAL.stone} />
+      <rect x={2 * BAY + 26} y={PAINT.y0} width={4} height={FLOOR - PAINT.y0} fill={PAL.nearRim} opacity={0.5} />
       {/* The floor, its line where it meets the wall, and the faint channel of light from bay to bay. */}
       <rect x={PAINT.x0} y={FLOOR} width={3 * BAY + PAINT.x1 - PAINT.x0} height={PAINT.y1 - FLOOR} fill="url(#mach-floor)" />
-      <path d={`M${PAINT.x0} ${FLOOR}H${3 * BAY + PAINT.x1}`} stroke={PAL.stoneHi} strokeWidth={2} />
+      {/* The garden's floor, one plane from the frame's bottom to the horizon, its rows receding. */}
+      <path d={`M${2 * BAY} ${GROVE.horizon}H${3 * BAY + PAINT.x1}V${PAINT.y1}H${2 * BAY}Z`} fill="url(#mach-grass)" />
+      <path d={rows} stroke={PAL.leafRim} strokeWidth={1.4} opacity={0.5} />
+      <path d={runs} stroke={PAL.leafRim} strokeWidth={1} opacity={0.22} />
+      <ellipse cx={2 * BAY + 800} cy={(GROVE.horizon + FLOOR) / 2 + 30} rx={820} ry={170} fill="url(#mach-lawn)" />
+      <path d={`M${PAINT.x0} ${FLOOR}H${2 * BAY}`} stroke={PAL.stoneHi} strokeWidth={2} />
+      <Haze color={PAL.haze} o={0.35} y={GROVE.horizon} h={120} x={2 * BAY} w={BAY + PAINT.x1} />
       <path d={`M120 ${FLOOR + 60}H${3 * BAY - 200}`} stroke="url(#mach-chan)" strokeWidth={4} strokeLinecap="round" />
       <path d={`M120 ${FLOOR + 60}H${3 * BAY - 200}`} stroke="url(#mach-chan)" strokeWidth={34} strokeLinecap="round" opacity={0.22} />
     </>
@@ -272,7 +313,7 @@ function Focus({ k }: { k: number }) {
       <ellipse cx={800} cy={FLOOR + 30} rx={420} ry={60} fill="url(#mach-warm)" />
       <ellipse cx={BAY + 800} cy={480} rx={620} ry={440} fill="url(#mach-great)" />
       <ellipse cx={BAY + 800} cy={FLOOR + 30} rx={520} ry={60} fill="url(#mach-warm)" opacity={0.6} />
-      <ellipse cx={2 * BAY + 800} cy={FLOOR + 30} rx={460} ry={60} fill="url(#mach-great)" />
+      <ellipse cx={2 * BAY + 800} cy={(GROVE.horizon + FLOOR) / 2 + 30} rx={700} ry={150} fill="url(#mach-lawn)" />
     </g>
   )
 }
@@ -313,7 +354,7 @@ export function MachineLights(p: { part: MachinePart; at?: number }) {
   )
 }
 
-export function MachineSet(p: { part: MachinePart; view: View; at?: number; focus?: number; uid?: string }) {
+export function MachineSet(p: { part: MachinePart; view: View; at?: number; focus?: number; uid?: string; children?: ReactNode }) {
   const at = p.at ?? PART_AT[p.part]
   const ox = -at * BAY
   const focus = Math.round(Math.max(0, Math.min(1, p.focus ?? 1)) * 50) / 50
@@ -326,6 +367,7 @@ export function MachineSet(p: { part: MachinePart; view: View; at?: number; focu
           <Still k={`focus-${focus}`} draw={() => <Focus k={focus} />} />
         </g>
       </Depth>
+      {p.children}
       <Depth depth={NEAR_D} still name="The machine: the near arcade"><g transform={`translate(${f1(ox * NEAR_K)} 0)`}><Still k="near" draw={() => <Near />} /></g></Depth>
     </g>
   )

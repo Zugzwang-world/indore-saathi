@@ -40,6 +40,7 @@ const SHOTS = [
   ['machine-arcade', 'set=machine&part=history&shot=arcade'],
   ['machine-buckets-anchors', 'set=machine&part=buckets&anchors&safe'],
   ['machine-history-anchors', 'set=machine&part=history&anchors&safe'],
+  ['machine-grove-anchors', 'set=machine&part=grove&anchors&safe'],
 ]
 
 const browser = await launch()

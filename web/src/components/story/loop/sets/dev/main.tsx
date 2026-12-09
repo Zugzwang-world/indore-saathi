@@ -10,7 +10,7 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { BCC_ANCHORS, BCC_CROWD, BCC_SHOTS, BccSet, CITY_ANCHORS, CITY_SHOTS, CitySet, MACHINE_BAYS, MACHINE_SHOTS, MachineSet, NICHE_BOX, SHEET_BOX, SET_H, SET_W, type MachinePart, type SetAnchor, type SetShot } from '..'
+import { BCC_ANCHORS, BCC_CROWD, BCC_SHOTS, BccSet, CITY_ANCHORS, CITY_SHOTS, CitySet, MACHINE_BAYS, MACHINE_SHOTS, MachineSet, NICHE_BOX, SHEET_BOX, grovePoint, SET_H, SET_W, type MachinePart, type SetAnchor, type SetShot } from '..'
 import type { View } from '../../engine/kit'
 import { Camera } from '../../kit'
 
@@ -91,6 +91,7 @@ function Page() {
         {set === 'machine' && <MachineSet part={part} at={p.at} view={v} />}
         {q.has('safe') && <rect x={0} y={0} width={SET_W} height={SET_H} fill="none" stroke="rgba(255,236,220,0.35)" strokeDasharray="12 10" strokeWidth={2} />}
         {q.has('anchors') && <Marks a={anchors} />}
+        {q.has('anchors') && set === 'machine' && part === 'grove' && [-1, -0.5, 0, 0.5, 1].flatMap((u) => [0, 0.25, 0.5, 0.75, 1].map((d) => { const g = grovePoint(u, d); return <g key={`${u},${d}`}><path d={`M${g.x - 8 * g.s} ${g.y}h${16 * g.s}M${g.x} ${g.y}v${-120 * g.s}`} stroke="#7CF" strokeWidth={1.5} /></g> }))}
         {q.has('anchors') && set === 'machine' && part === 'history' && <rect x={SHEET_BOX.x} y={SHEET_BOX.y} width={SHEET_BOX.w} height={SHEET_BOX.h} fill="none" stroke="#7CF" strokeWidth={2} strokeDasharray="8 6" />}
         {q.has('anchors') && set === 'machine' && part === 'buckets' && [300, 550, 800, 1050, 1300].map((x) => <rect key={x} x={x - NICHE_BOX.w / 2} y={NICHE_BOX.top} width={NICHE_BOX.w} height={NICHE_BOX.sill - NICHE_BOX.top} fill="none" stroke="#7CF" strokeWidth={1.5} strokeDasharray="6 6" />)}
       </Camera>
