@@ -1,12 +1,19 @@
-// The arrival (B14 LOOP; docs/briefs/B14-loop-round-2.md, "The arrival"): chapter 6's first screen, on the right of the
-// chapter's head (ENGINE's). The loop, large and alive: the light travels the ring, each stop's small picture lives, the
-// chief and his eight agents stand at its centre. Under it, the three year marks (only 2026 lit) and one line of hook.
-// The ring's box carries data-loop-ring, so ENGINE's move between sizes lands exactly on it. Dusk: the colour script's
-// first frame, meeting the site's ground with no flash.
-import type { CSSProperties } from 'react'
+// The arrival (B14 LOOP; docs/briefs/B14-loop-round-2.md, "The arrival"; LOOP list 3): chapter 6's first screen, on the
+// right of the chapter's head (ENGINE's). The loop builds in its own order over about 2.4 s from the moment it appears (the
+// phone lights and a report leaves it, the ring draws itself behind that report, each stop lights as the report reaches
+// it, the chief and his agents step in last), then lives: the light goes round, easing into each stop, and each stop
+// answers it. Behind it, on the horizon at dusk, Indore's skyline and the BCC hall, lit; the hook names it. Under the loop
+// the three years in proportion, only 2026 lit. The ring's box carries data-loop-ring, so ENGINE's move between sizes lands
+// exactly on it; the horizon stands outside that box, so it stays while the loop moves.
+// A picture of t: the build counts from the life clock's value when the arrival appeared (the capture's clock in a film).
+import { useState, type CSSProperties } from 'react'
 import { TIME } from './art'
+import { useReduced } from './engine/clock'
 import { say } from './figs'
 import { Ring } from './ring'
+import { BUILD_END } from './ring'
+import { smooth } from './ring/geom'
+import { Skyline } from './ring/skyline'
 import './future.css'
 
 /** The colour script's first screen (ART: TIME.arrival): the site's ground on top, a dusk glow low behind the loop. */
@@ -19,15 +26,32 @@ const hookWord = () => {
   try { return say(0, 'hook') } catch { return '' }
 }
 
+/** The hook, with BCC warm: the same light as the hall on the horizon, so the line points at it. */
+function Hook({ text, style }: { text: string; style: CSSProperties }) {
+  const i = text.indexOf('BCC')
+  return (
+    <p className="lp-a-hook" style={style}>
+      {i < 0 ? text : <>{text.slice(0, i)}<span className="lp-a-bcc">BCC</span>{text.slice(i + 3)}</>}
+    </p>
+  )
+}
+
 export function Arrival(p: ArrivalProps) {
   const hook = p.hook ?? hookWord()
+  const reduced = useReduced()
+  const [born] = useState(() => p.life)
+  const b = reduced ? undefined : Math.max(0, p.life - born)
+  const h = b === undefined ? 1 : smooth((b - BUILD_END - 200) / 600)
   return (
     <div className="lp-arrival">
       <div className="lp-a-dusk" style={DUSK} aria-hidden="true" />
-      <div className="lp-a-ring" data-loop-ring="">
-        <Ring k={1} at={0} state="idle" life={p.life} years={p.years} onStop={p.onStop} />
+      <div className="lp-a-stage">
+        <Skyline tone="dusk" span={[-1500, 1500]} style={{ opacity: b === undefined ? 1 : 0.35 + 0.65 * smooth(b / 900) }} />
+        <div className="lp-a-ring" data-loop-ring="">
+          <Ring k={1} at={0} state="idle" life={p.life} years={p.years} onStop={p.onStop} build={b} />
+        </div>
       </div>
-      {hook ? <p className="lp-a-hook">{hook}</p> : null}
+      {hook ? <Hook text={hook} style={{ opacity: h, transform: h < 1 ? `translateY(${((1 - h) * 12).toFixed(1)}px)` : undefined }} /> : null}
     </div>
   )
 }

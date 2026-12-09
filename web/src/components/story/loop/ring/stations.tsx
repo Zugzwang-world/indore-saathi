@@ -3,12 +3,16 @@
 // clock, ms: idle motion that says nothing new) and `lit` (0 to 1: how much light is on it now). No clock of its own,
 // nothing random: every seed is fixed.
 import { useId, type ReactElement } from 'react'
-import { clamp01, frac, lerp, smooth } from './geom'
+import { clamp01, lerp, smooth } from './geom'
 import { BEAD, GLASS, MODEL, PHONE } from '../art'
 import { Glow } from '../kit'
 import { RC } from './palette'
 
-interface StationProps { l: number; lit: number; wait?: number }
+/** `hit`: ms since the travelling light last reached this stop (each stop does one small thing as it arrives); `lap`, how
+ *  many times round (which window, which limb); `dawn` 0 to 1, the night going out (the closing page). */
+interface StationProps { l: number; lit: number; wait?: number; hit?: number; lap?: number; dawn?: number }
+/** A once-only rise and fall over `ms`, from the light's arrival. */
+const once = (hit: number, a: number, b: number) => (hit < a || hit > b ? 0 : Math.sin((Math.PI * (hit - a)) / (b - a)))
 
 
 /** A pad of light on the track where a station stands. */
@@ -42,18 +46,20 @@ export function waitLights(l: number): { x: number; y: number; r: number; color:
 /** 1. Report: a phone standing on the track, its warm screen lit, and a report rising from it as a spark in its agent's
  *  colour (the bins, the jam, the dark road in turn). `wait` (the arrival): tonight's three reports hover over it as
  *  three sparks in the story's order, about to go round. */
-export function ReportStation({ l, lit, wait = 0 }: StationProps) {
-  const cyc = Math.floor(l / 2800)
-  const p = frac(l / 2800)
+export function ReportStation({ l, lit, wait = 0, hit = 1e9, lap = 0 }: StationProps) {
+  // the light comes home: the screen flares and the next report rises from it, once a lap, in the next agent's colour
+  const p = clamp01(hit / 1500)
   const rise = smooth(p / 0.8)
-  const op = (p < 0.12 ? p / 0.12 : p > 0.7 ? clamp01((1 - p) / 0.3) : 1) * (1 - wait)
-  const c = RC.three[((cyc % 3) + 3) % 3]
+  const op = (p <= 0 || p >= 1 ? 0 : p < 0.12 ? p / 0.12 : p > 0.7 ? clamp01((1 - p) / 0.3) : 1) * (1 - wait)
+  const c = RC.three[((lap % 3) + 3) % 3]
+  const flare = once(hit, 0, 700)
   const sx = lerp(-2, 20, rise) + Math.sin(rise * Math.PI) * 10
   const sy = lerp(-60, -132, rise)
-  const glow = 0.55 + 0.45 * lit
+  const glow = Math.min(1, 0.55 + 0.45 * lit + 0.5 * flare)
   return (
     <g>
       <Pad lit={lit} w={54} />
+      {flare > 0.01 && <Glow x={0} y={-52} r={90} color={RC.amber} k={0.7 * flare} />}
       <g transform="rotate(-7)">
         <rect x={-25} y={-94} width={50} height={88} rx={10} fill={PHONE.body} />
         <rect x={-19} y={-87} width={38} height={70} rx={5} fill={PHONE.screen} opacity={0.4 + 0.55 * glow} />
@@ -75,15 +81,17 @@ export function ReportStation({ l, lit, wait = 0 }: StationProps) {
 
 /** 2. Signals: a glass jar of beads of light (ART's beads: pale as they are, amber where a report moved them); more beads
  *  drop into it, one after another, and it brightens as each lands. */
-export function SignalsStation({ l, lit }: StationProps) {
+export function SignalsStation({ l, lit, hit = 1e9 }: StationProps) {
   const id = useId().replace(/:/g, '')
-  const beads = [0, 1, 2].map((i) => {
-    const p = frac(l / 2400 + i / 3)
+  void l
+  // the light arrives and the jar takes one bead: it drops in through the neck and the heap flares as it lands
+  const beads = [0].map((i) => {
+    const p = clamp01(hit / 1100)
     const fall = clamp01(p / 0.5)
-    const y = lerp(-150, -70, fall * fall)
-    const x = [-9, 3, 10][i] * (1 - fall * 0.8)
-    const op = p < 0.5 ? clamp01(p / 0.1) : 0
-    return { x, y, op, i, landed: p >= 0.5 ? 1 - clamp01((p - 0.5) / 0.3) : 0 }
+    const y = lerp(-150, -46, fall * fall)
+    const x = 4 * (1 - fall)
+    const op = p > 0 && p < 0.5 ? clamp01(p / 0.08) : 0
+    return { x, y, op, i: 1, landed: p >= 0.5 && p < 1 ? 1 - clamp01((p - 0.5) / 0.5) : 0 }
   })
   const flash = Math.max(...beads.map((b) => b.landed))
   // the beads already inside: a fixed heap; one in four is amber (a report moved it)
@@ -120,8 +128,13 @@ export function SignalsStation({ l, lit }: StationProps) {
 const NIGHTS = Array.from({ length: 24 }, (_, i) => ((i * 37 + 11) % 10) / 10)
 
 /** 3. History: a wall of lit nights; a wave of light runs along it. */
-export function HistoryStation({ l, lit }: StationProps) {
-  const wave = frac(l / 3600)
+export function HistoryStation({ l, lit, hit = 1e9, lap = 0, dawn = 0 }: StationProps) {
+  void l
+  // the light arrives: one more window lights (tonight, a new one each lap) and a wave of light runs along the wall once
+  const wave = clamp01(hit / 1400) * 1.4
+  const fresh = (((lap * 7 + 3) % 24) + 24) % 24
+  const on1 = smooth((hit - 150) / 350)
+  const out = 1 - 0.85 * dawn
   return (
     <g transform="scale(0.84)">
       <Pad lit={lit} w={66} />
@@ -132,8 +145,9 @@ export function HistoryStation({ l, lit }: StationProps) {
         const x = -52 + c * 17.6, y = -118 + r * 26
         const w = Math.exp(-(((c / 5 - wave * 1.6 + 0.3) / 0.16) ** 2))
         const on = clamp01(0.25 + n * 0.55 + w * 0.6) * (0.55 + 0.45 * lit)
-        const tonight = i === 23
-        return <rect key={i} x={x} y={y} width={13} height={18} rx={2.5} fill={tonight ? RC.amber : RC.window} opacity={tonight ? 0.6 + 0.4 * lit : on} />
+        const tonight = i === fresh
+        return <rect key={i} x={x} y={y} width={13} height={18} rx={2.5} fill={tonight ? RC.amber : RC.window}
+          opacity={(tonight ? 0.08 + 0.92 * on1 : on) * out} />
       })}
     </g>
   )
@@ -155,9 +169,13 @@ const LEAVES = Array.from({ length: 22 }, (_, i) => {
 })
 
 /** 4. Models: a tree of light. Light climbs the trunk and one limb, and the leaves at its end flare; a different limb each time. */
-export function ModelsStation({ l, lit }: StationProps) {
-  const cyc = Math.floor(l / 2400)
-  const p = frac(l / 2400)
+export function ModelsStation({ l, lit, hit = 1e9, lap = 0 }: StationProps) {
+  void l
+  // the light arrives: it climbs the trunk and one limb (a different one each lap), the leaves there flare, and a new leaf
+  // grows at the limb's end and stays for the lap
+  const cyc = lap
+  const p = clamp01(hit / 1800)
+  const leaf = smooth((hit - 800) / 500)
   const limb = [1, 0, 2, 1, 2, 0][((cyc % 6) + 6) % 6]
   const climb = clamp01(p / 0.5)
   const flare = p < 0.5 ? 0 : p < 0.62 ? (p - 0.5) / 0.12 : clamp01((1 - p) / 0.38)
@@ -173,6 +191,12 @@ export function ModelsStation({ l, lit }: StationProps) {
       {/* the light climbing: up the trunk, then along the limb (drawn as a dash that grows) */}
       {climb < 0.5 && <circle cx={0} cy={pulseY} r={6} fill={RC.violetHot} />}
       {up > 0 && <path d={L.d} fill="none" stroke={RC.violetHot} strokeWidth={3.5} strokeLinecap="round" pathLength={1} strokeDasharray={`${up} 1`} opacity={1 - flare * 0.4} />}
+      {leaf > 0 && (
+        <g transform={`translate(${L.end[0] * 1.12} ${L.end[1] - 10}) scale(${leaf.toFixed(3)}) rotate(${L.end[0] < 0 ? -30 : L.end[0] > 0 ? 30 : 0})`}>
+          <path d="M0 4 C-10 -2 -9 -16 0 -22 C9 -16 10 -2 0 4 Z" fill={RC.violetHot} opacity={0.9} />
+          <path d="M0 2 L0 -16" stroke={RC.violet} strokeWidth={1.6} />
+        </g>
+      )}
       {LEAVES.map((f, i) => {
         const hot = f.limb === limb ? flare : 0
         return (
@@ -191,25 +215,27 @@ const SPOTS = [[-34, -8, 1], [10, -16, 0.6], [36, 4, 0.75], [-6, 10, 0.5], [-48,
 
 /** 5. Forecast: a small map of the city; the models' light falls on it from a lantern above and gathers in pools where a
  *  report is likely (violet-white, ART's forecast); one pool is amber, where tonight's reports changed it. */
-export function ForecastStation({ l, lit }: StationProps) {
+export function ForecastStation({ l, lit, hit = 1e9 }: StationProps) {
   const breathe = 0.85 + 0.15 * Math.sin((l / 2600) * Math.PI * 2)
-  const sweep = frac(l / 4200)
+  // the light arrives: the lantern's beam sweeps the map once, left to right, and the pools brighten as it passes
+  const sweep = smooth(hit / 1100)
+  const swing = hit < 1400 ? lerp(-26, 26, sweep) : lerp(26, 0, smooth((hit - 1400) / 900))
   return (
     <g transform="scale(0.86)">
       <Pad lit={lit} w={64} />
       {/* the map, lying on the track */}
       <path d="M-64 -10 L-40 -40 L64 -40 L40 -10 Z" transform="translate(0 18) scale(1 1.25) translate(0 -2)" fill={RC.map} />
       {/* the lantern above it, and its light's fall */}
-      <path d="M-10 -128 L-60 -16 L60 -16 L10 -128 Z" fill={MODEL.glow} opacity={0.08 + 0.08 * lit} />
+      <path d="M-10 -128 L-60 -16 L60 -16 L10 -128 Z" transform={`rotate(${swing.toFixed(1)} 0 -128)`} fill={MODEL.glow} opacity={0.08 + 0.08 * lit + 0.1 * once(hit, 0, 1400)} />
       <path d="M-14 -142 Q0 -154 14 -142 L10 -128 L-10 -128 Z" fill={RC.metalDark} />
       <ellipse cy={-128} rx={11} ry={4} fill={MODEL.core} opacity={0.7 + 0.3 * lit} />
       {SPOTS.map(([x, y, c], i) => {
-        const near = Math.exp(-((((x / 64 + 1) / 2 - sweep) / 0.22) ** 2))
+        const near = hit < 1400 ? Math.exp(-((((x / 64 + 1) / 2 - sweep) / 0.2) ** 2)) : 0
         const r = (6 + 18 * c) * breathe * (0.7 + 0.3 * lit) * (1 + 0.2 * near)
         const changed = i === 0
         return (
           <g key={i} transform={`translate(${x} ${y - 20})`}>
-            <ellipse rx={r} ry={r * 0.42} fill={changed ? RC.amber : MODEL.glow} opacity={0.2 + 0.32 * c * lit + 0.1 * near} />
+            <ellipse rx={r} ry={r * 0.42} fill={changed ? RC.amber : MODEL.glow} opacity={0.2 + 0.32 * c * lit + 0.3 * near} />
             <circle r={3.2} fill={changed ? RC.amber : MODEL.core} opacity={0.9} />
           </g>
         )

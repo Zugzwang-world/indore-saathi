@@ -58,9 +58,18 @@ export function ringGeom(k: number): RingGeom {
   return { k, e, cx, cy, rx, ry, w, at, arc }
 }
 
-/** The travelling light's angle on the life clock: one turn every PERIOD ms, clockwise from Report. */
+/** The travelling light's angle on the life clock: one turn every PERIOD ms, clockwise from Report. It eases in and out
+ *  of every stop and rests there a moment (DWELL of each leg at each end), so each stop has its beat. */
 export const PERIOD = 9000
-export const lightDeg = (life: number, speed = 1) => -90 + 360 * frac((life * speed) / PERIOD)
+export const DWELL = 0.14
+const LEG = PERIOD / 5
+export const lightDeg = (life: number, speed = 1) => {
+  const t = frac((life * speed) / PERIOD) * 5
+  const i = Math.floor(t)
+  return -90 + 72 * (i + smooth((t - i - DWELL) / (1 - 2 * DWELL)))
+}
+/** ms (of the light's own time) since the light last reached stop i (0 Report to 4 Forecast). */
+export const sinceStop = (life: number, speed: number, i: number) => ((((life * speed) - (i - DWELL) * LEG) % PERIOD) + PERIOD) % PERIOD
 
 /** How near (0 to 1) an angle is to another, by degrees, as a soft bell `w` degrees wide. */
 export function near(deg: number, to: number, w: number) {
@@ -69,6 +78,6 @@ export function near(deg: number, to: number, w: number) {
   return Math.exp(-((d / w) ** 2))
 }
 
-/** The year marks' places (k 1), under the ring. */
-export const YEARS_Y = 345
-export const YEARS_X = [-210, 0, 210]
+/** The year marks' places (k 1), under the ring, in proportion: 2026 to 2027 is one year, 2027 to 2036 nine. */
+export const YEARS_Y = 425
+export const YEARS_X = [-300, -240, 300]
