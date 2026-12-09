@@ -9,7 +9,7 @@ import { PAL } from '../../cast/things/base'
 import { PAPER } from '../../art'
 import { FONT_DISPLAY, tf } from '../../engine/kit'
 import { phase, track } from '../../kit'
-import { ARRIVE, CARD, CARD2, PASSES, PERCH, ROW, SLIP, TARGET, arcPt, fall, flyEnd, flyStart, mouth, rowHead, type Pass, type Piece } from './model'
+import { ARRIVE, CARD, CARD2, PASSES, PERCH, ROW, SLIP, TARGET, arcPt, fall, flyEnd, flyStart, mouth, passT, rowHead, type Pass, type Piece } from './model'
 import { LABEL } from '../../art'
 import { BRASS, INK, Label, RED, SHADOW, VIOLET } from './props'
 
@@ -98,7 +98,7 @@ function pieceAt(t: number, pass: Pass, pc: Piece, sm: Summit, card: ReturnType<
   const fs = flyStart(pc)
   if (t < fs) return { text, x: lifted.x, y: lifted.y, size: size * grow, hot: 1, o: 1, r: -2 * riseK, trail: [] }
   // the flight: an arc to the vessel's mouth, up slowly and down fast, tilting into the turn, shrinking towards a bead
-  const m = mouth(TARGET[pc.from])
+  const m = mouth(TARGET[pc.from], passT(pass.id))
   const p = c01((t - fs) / pc.fly)
   const u = fall(p)
   // up over the card's edge and down round its side, never across its words: a curve out past the paper's nearer side
