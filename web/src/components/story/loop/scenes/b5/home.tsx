@@ -3,7 +3,7 @@
 // stack labelled History. Then the stack's light runs to the thumbnail's History stop, lands with a beat, and goes on round
 // the loop back to Report (ENGINE's ringStopOnStage). In the hold that way round stays lit.
 import type { SummitReportId } from '../../data'
-import { Label, REPORT_LIGHT } from '../../art'
+import { Label, Marble, Rail, REPORT_LIGHT, type MarbleKind } from '../../art'
 import { Glow, lensAt, phase, type Shot } from '../../kit'
 import type { View } from '../../engine/kit'
 import { ringStopOnStage, type StopName } from '../../engine/stage'
@@ -11,14 +11,10 @@ import { DEPTH, onFrame } from '../b1/staging'
 
 /** A fix: where it happened (world units on BCC's near ground), when its tick closes it and when its light goes home. */
 export interface Fixed { id: SummitReportId; x: number; y: number; tick: number; go: number }
-const RISE = 200
-const BEAT = 260
-const ARC = 500
-const FLASH = 350
 
 /** The loop's way from History round to Report (through Models and Forecast), as points on the stage (the ring's centre
  * from its five stops). */
-function lastArc(life: number) {
+export function lastArc(life: number) {
   const names: StopName[] = ['Report', 'Signals', 'History', 'Models', 'Forecast']
   const st = names.map((n) => ringStopOnStage(n, life))
   const c = { x: st.reduce((m, p) => m + p.x, 0) / 5, y: st.reduce((m, p) => m + p.y, 0) / 5 }
@@ -34,25 +30,27 @@ function lastArc(life: number) {
   return { at, from: st[4], to: st[0], r, d: st[0].d }
 }
 
-/** History (S1 list 8, brief 5.2.3 and 5.2.4): each fix closes with a tick on the thing fixed; then three lights rise out
- * of BCC, one from each fix, and run the loop's last arc (Forecast round to Report) while the thumbnail answers. The hold:
- * BCC lit and calm, three ticks, the words. Frame units. */
 export const CARD_AT = { x: 1330, y: 262 }
-const UP = 900
-const RUN = 1300
+
+/** List 10: the caption's claim drawn. BCC's history row is 5.1's marble rail, a marble an evening (its ten evenings like
+ * this one, nine lit, one dark). Tonight is one evening, so the row gains one marble: each fix sends a small spark of its
+ * report's light from the thing fixed into tonight's place, and that one marble lights a third at a time. Frame units. */
+const ROW = { y: 318, r: 14, pitch: 36 }
+const PAST: MarbleKind[] = ['amber', 'amber', 'amber', 'amber', 'amber', 'amber', 'amber', 'amber', 'amber', 'dark']
+const DROP = 700
 
 export function HomeSparks({ u, life, view, shots, fixed, words }: { u: number; life: number; view: View; shots: Shot[]; fixed: Fixed[]; words: string }) {
+  void life
   const lens = lensAt(u, shots, view)
-  const arc = lastArc(life)
-  const L0 = Math.max(...fixed.map((f) => f.go)) + 350
-  const arrive = L0 + 300 + UP + RUN
-  const flash = phase(u, arrive, FLASH, 'out')
-  const hold = phase(u, arrive, 500, 'out')
-  const loop = ((life % 2600) + 2600) % 2600 / 2600
-  const run = arc.at(loop)
-  let path = ''
-  const lit = phase(u, L0 + 300 + UP, RUN, 'inOut')
-  for (let i = 0; i <= 24; i++) { const p = arc.at((i / 24) * lit); path += `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}` }
+  const n = PAST.length + 1
+  const w = n * ROW.pitch + ROW.r * 1.2
+  const x0 = 800 - w / 2 + 40
+  const slot = (i: number) => ({ x: x0 + ROW.r * 0.6 + ROW.pitch * (i + 0.5), y: ROW.y })
+  const show = phase(u, Math.min(...fixed.map((f) => f.go)) - 200, 450, 'out')
+  const landAt = (f: Fixed) => f.go + 250 + DROP
+  const beads: (MarbleKind | null)[] = [...PAST, null]
+  const tonight = slot(PAST.length)
+  const lit = fixed.reduce((m, f) => m + phase(u, landAt(f), 300, 'out'), 0) / fixed.length
   return (
     <g>
       {/* a tick on each thing fixed, in its report's colour */}
@@ -67,27 +65,31 @@ export function HomeSparks({ u, life, view, shots, fixed, words }: { u: number; 
           </g>
         )
       })}
-      {/* three lights rise out of BCC and run the loop's last arc back to Report */}
-      {fixed.map((f, i) => {
-        const t0 = L0 + 150 * i
-        if (u < t0 || u > arrive) return null
+      {show > 0 && (
+        <g opacity={show}>
+          <Rail x={x0} y={ROW.y} beads={beads} pitch={ROW.pitch} r={ROW.r} />
+          <Marble x={tonight.x} y={tonight.y} r={ROW.r} kind="amber" k={lit} />
+          <Label x={x0 - 18} y={ROW.y + 12} text="BCC" size={34} anchor="end" />
+          <Label x={800} y={ROW.y - 52} text={words} size={40} anchor="middle" />
+        </g>
+      )}
+      {/* each fix's marble leaves the thing fixed on an arc and drops into the row */}
+      {fixed.map((f, j) => {
+        const t0 = f.go + 250
+        if (u < t0 || u >= landAt(f)) return null
         const P = onFrame(lens, DEPTH.near, f.x, f.y)
-        const q = phase(u, t0, UP + 300 - 150 * i, 'inOut')
-        const m = 1 - q, cx = (P.x + arc.from.x) / 2, cy = Math.min(P.y, arc.from.y) - 120
-        let pos = { x: m * m * P.x + 2 * m * q * cx + q * q * arc.from.x, y: m * m * P.y + 2 * m * q * cy + q * q * arc.from.y }
-        const r = phase(u, L0 + 300 + UP, RUN, 'inOut')
-        if (r > 0) pos = arc.at(Math.max(0, r - 0.12 * i))
+        const E = tonight
+        void j
+        const q = phase(u, t0, DROP, 'inOut')
+        const m = 1 - q, cx = (P.x + E.x) / 2, cy = Math.min(P.y, E.y) - 110
+        const pos = { x: m * m * P.x + 2 * m * q * cx + q * q * E.x, y: m * m * P.y + 2 * m * q * cy + q * q * E.y }
         return (
           <g key={f.id}>
-            <Glow x={pos.x} y={pos.y} r={120} color={REPORT_LIGHT[f.id]} k={1} />
-            <circle cx={pos.x} cy={pos.y} r={20} fill="#FFF6E4" />
+            <Glow x={pos.x} y={pos.y} r={46} color={REPORT_LIGHT[f.id]} k={0.8} />
+            <circle cx={pos.x} cy={pos.y} r={6} fill="#FFF6E4" />
           </g>
         )
       })}
-      {lit > 0 && <path d={path} fill="none" stroke="#FFE9C2" strokeWidth={Math.max(3, arc.d * 0.03)} strokeLinecap="round" opacity={0.85} />}
-      {flash > 0 && flash < 1 && <Glow x={arc.to.x} y={arc.to.y} r={arc.d * 0.6} color="#FFE9C2" k={1 - flash} />}
-      {hold > 0 && <><Glow x={run.x} y={run.y} r={arc.d * 0.22} color="#FFE9C2" k={0.9 * hold} /><circle cx={run.x} cy={run.y} r={Math.max(4, arc.d * 0.045)} fill="#FFF6E4" opacity={hold} /></>}
-      <Label x={800} y={276} text={words} size={38} anchor="middle" o={phase(u, arrive - 200, 450, 'out')} />
     </g>
   )
 }
