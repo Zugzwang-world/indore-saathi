@@ -68,7 +68,7 @@ export interface CityMapProps {
   lamp: (p: OnMap, i: number) => number
   /** Rajwada's own light, 0..1. */
   rajwada?: number
-  /** Rajwada's scale (the cast piece is about 300 units tall at 1). */
+  /** Rajwada's scale (the cast piece is 520 x 485 at 1). */
   rajwadaS?: number
   /** The ground glow, 0..1 (dusk to lit). */
   glow?: number
@@ -79,7 +79,7 @@ export interface CityMapProps {
 }
 
 /** The ground, the lamps, Rajwada and the four names. People, halos and crews are the beat's, drawn on top. */
-export function CityMap({ fit, uid, lamp, rajwada = 1, rajwadaS = 0.4, glow = 1, names = 1, dim = 0 }: CityMapProps): ReactElement {
+export function CityMap({ fit, uid, lamp, rajwada = 1, rajwadaS = 0.26, glow = 1, names = 1, dim = 0 }: CityMapProps): ReactElement {
   const raj = fit.at(RAJWADA)
   const behind: ReactElement[] = []
   const front: ReactElement[] = []

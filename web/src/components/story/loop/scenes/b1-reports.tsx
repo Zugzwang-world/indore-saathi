@@ -18,14 +18,14 @@ const CHIEF = CHIEF_AT
 const ROW_Y = 792
 const agentX = (i: number) => 600 + (i - 3.5) * 132
 const AGENT_AT = new Map(AGENT_IDS.map((id, i) => [id, agentX(i)]))
-const CHIP_S = 0.5
-const WORDS_S = 1.25
+const CHIP_S = 0.6
+const WORDS_S = 1.1
 /** Where his report opens with its words: in the band between the city and the chief, right of the chief. */
-const OPEN: [number, number] = [830, 524]
-const REST_S = 0.72
-const CIT_S = 0.62
+const OPEN: [number, number] = [894, 506]
+const REST_S = 0.82
+const CIT_S = 0.38
 /** The four other citizens stand at true places spread over the city. */
-const OTHERS = ['bapat-square', 'khajrana-ganesh', 'bhawarkua-square', 'chandan-nagar-square']
+const OTHERS = ['bapat-square', 'bengali-square', 'bhawarkua-square', 'chandan-nagar-square']
 const LOOKS: (0 | 1 | 2 | 3)[] = [0, 1, 2, 3, 1]
 /** Lamps light in a ripple out from Rajwada. */
 const RIPPLE = (() => {
@@ -56,11 +56,11 @@ const FLY = 1100
 /** The pile beside the chief: his on top. */
 const pile = (k: number): [number, number] => {
   const j = k === 0 ? 6 : k - 1
-  return [CHIEF[0] + 92 + j * 5, CHIEF[1] - 6 - j * 9]
+  return [CHIEF[0] + 112 + j * 5, CHIEF[1] + 4 - j * 9]
 }
 const downAt = (k: number) => 7700 + k * 150
 const DOWN = 700
-const LINE_TOP: [number, number] = [CHIEF[0], CHIEF[1] + 56]
+const LINE_TOP: [number, number] = [CHIEF[0], CHIEF[1] + 60]
 
 function Reports(a: SceneArgs): ReactElement {
   const { t, view: v, say, thread, uid } = a
@@ -69,11 +69,11 @@ function Reports(a: SceneArgs): ReactElement {
     if (!p) return null
     const r = FIT.at(RAJWADA)
     // his citizen stands beside Rajwada, not on it
-    const nudge = i === 0 && r && Math.abs(p.x - r.x) < 60 && Math.abs(p.y - r.y) < 40 ? 66 : 0
+    const nudge = i === 0 && r && Math.abs(p.x - r.x) < 60 && Math.abs(p.y - r.y) < 40 ? 84 : 0
     const s = CIT_S * FIT.depthS(p.d)
     const up = ph(t, 1000 + i * 120, 500)
     const glow = ph(t, 1200 + i * 120, 400)
-    return { x: p.x + nudge, y: p.y, s, up, glow, phone: [p.x + nudge + 16 * s, p.y - 104 * s] as [number, number] }
+    return { x: p.x + nudge, y: p.y, s, up, glow, phone: [p.x + nudge + 40 * s * up + 26 * s * (1 - up), p.y - lerp(112, 204, up) * s] as [number, number] }
   })
   const chips = plan(thread.agents)
 
@@ -91,7 +91,7 @@ function Reports(a: SceneArgs): ReactElement {
     if (t < (own ? 2400 : leave)) return
     to.forEach((id, n) => {
       const ax = AGENT_AT.get(id) ?? CHIEF[0]
-      const end: [number, number] = [ax, ROW_Y - 44]
+      const end: [number, number] = [ax, ROW_Y - 54]
       const d = lin01(t, downAt(k), DOWN)
       let x: number, y: number, s: number, o = 1
       if (d <= 0) {
@@ -119,7 +119,7 @@ function Reports(a: SceneArgs): ReactElement {
         if (own) {
           // his chip comes to rest on its agent, a little larger, with its amber tag
           const rest = smooth(t, downAt(0) + DOWN, 700)
-          y = lerp(y, ROW_Y - 84, rest)
+          y = lerp(y, ROW_Y - 78, rest)
           s = lerp(CHIP_S, REST_S, rest)
         } else {
           const sink = ph(t, downAt(k) + DOWN + 150, 450)
@@ -130,7 +130,7 @@ function Reports(a: SceneArgs): ReactElement {
       }
       if (o <= 0) return
       const words = own && t < leave + 120 && t >= 2400 ? thread.words : undefined
-      const el = <ReportChip key={`${k}-${n}`} x={x} y={y} s={s} own={own} words={words} tags={own && d >= 1 ? to : undefined} />
+      const el = <ReportChip key={`${k}-${n}`} x={x} y={y} s={s} own={own} words={words} tags={own && (words || d >= 1) ? to : undefined} />
       ;(own ? restEls : chipEls).push(o < 1 ? <g key={`${k}-${n}`} opacity={o}>{el}</g> : el)
     })
   })
@@ -154,7 +154,7 @@ function Reports(a: SceneArgs): ReactElement {
         .sort((p, q) => p.c.y - q.c.y)
         .map(({ c, i }) => (
           <g key={i}>
-            {c.glow > 0 && <circle cx={c.phone[0]} cy={c.phone[1]} r={34 * c.s * 2} fill={`url(#${uid}-phone)`} opacity={c.glow} />}
+            {c.glow > 0 && <circle cx={c.phone[0]} cy={c.phone[1]} r={90 * c.s} fill={`url(#${uid}-phone)`} opacity={c.glow} />}
             <Citizen x={c.x} y={c.y} s={c.s} look={LOOKS[i]} phone={c.up} glow={c.glow} />
           </g>
         ))}
@@ -165,7 +165,7 @@ function Reports(a: SceneArgs): ReactElement {
         </radialGradient>
       </defs>
       {/* the lines from the chief to the agents, drawn as each agent comes out of him */}
-      {agentsOut.map((g) => (g.p > 0 ? <path key={g.id} d={`M${LINE_TOP[0]} ${LINE_TOP[1]} L${g.x.toFixed(1)} ${(g.y - 40).toFixed(1)}`} stroke={g.lit > 0 ? C.fg : C.ring} strokeOpacity={0.22 + 0.2 * g.lit} strokeWidth={3} strokeLinecap="round" /> : null))}
+      {agentsOut.map((g) => (g.p > 0 ? <path key={g.id} d={`M${LINE_TOP[0]} ${LINE_TOP[1]} L${g.x.toFixed(1)} ${(g.y - 36).toFixed(1)}`} stroke={g.lit > 0 ? C.fg : C.ring} strokeOpacity={0.22 + 0.2 * g.lit} strokeWidth={3} strokeLinecap="round" /> : null))}
       <g opacity={lerp(0.75, 1, ph(t, 4300, 500)) * chiefIn}>
         <Chief x={CHIEF[0]} y={CHIEF[1]} s={1} busy={busy} />
       </g>
@@ -176,12 +176,12 @@ function Reports(a: SceneArgs): ReactElement {
       <Big x={CHIEF[0] - 90} y={CHIEF[1] + 14} text={say('chief')} v={v} o={shown(t, 5200, 500)} anchor="end" />
       <Big x={600} y={ROW_Y + 80} text={say("agents")} v={v} o={shown(t, 9000, 500)} />
       {sample && mineAt && (
-        <text x={OPEN[0]} y={OPEN[1] + 74} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={30} fill={C.accent} stroke={C.bg} strokeWidth={7} paintOrder="stroke" opacity={shown(t, 2700, 300, 3600, 300)}>
+        <text x={OPEN[0]} y={OPEN[1] + 112} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={30} fill={C.accent} stroke={C.bg} strokeWidth={7} paintOrder="stroke" opacity={shown(t, 2700, 300, 3600, 300)}>
           {sample}
         </text>
       )}
       {sample && (
-        <text x={AGENT_AT.get(chips[0][0]) ?? 0} y={ROW_Y - 140} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={30} fill={C.accent} stroke={C.bg} strokeWidth={7} paintOrder="stroke" opacity={ph(t, 9100, 500)}>
+        <text x={AGENT_AT.get(chips[0][0]) ?? 0} y={ROW_Y - 118} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={30} fill={C.accent} stroke={C.bg} strokeWidth={7} paintOrder="stroke" opacity={ph(t, 9100, 500)}>
           {sample}
         </text>
       )}
@@ -198,6 +198,6 @@ const mod: SceneModule = {
   Scene: Reports,
   keys: [1800, 3200, 6000, 9600, DURATION],
   // his chip at rest on its agent (sanitation's place in the row when the thread is the sample)
-  handOut: { x: AGENT_AT.get('sanitation') ?? 0, y: ROW_Y - 84, s: REST_S },
+  handOut: { x: AGENT_AT.get('sanitation') ?? 0, y: ROW_Y - 78, s: REST_S },
 }
 export default mod
