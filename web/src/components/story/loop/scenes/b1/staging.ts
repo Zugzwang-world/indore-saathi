@@ -32,18 +32,19 @@ export const FRAME = {
   food: { x: 1170, y: 640, zoom: 2.2 },
   gate: { x: 840, y: 660, zoom: 2.2 },
   close: { x: 420, y: 690, zoom: 3.4 },
-  hold: { x: 785, y: 596, zoom: 1.45 },
+  hold: { x: 705, y: 600, zoom: 1.52 },
 }
 const toWorld = (f: { x: number; y: number; zoom: number }, sx: number, sy: number) => ({ x: f.x + (sx - W / 2) / f.zoom, y: f.y + (sy - H / 2) / f.zoom })
 
 /** Each report's phone (where its light leaves, near ground), where its card opens in its own shot (`near`, readable beside
- * the one who wrote it) and where it hangs in the hold (`x`, `y`), with its size on the frame there (`s`). In the hold the
- * three are not a row: the dark road's is nearest and largest and lowest, the bins' farthest, smallest and highest, each
- * tied to its own place by its thread of light. */
+ * the one who wrote it) and where it hangs in the hold (`x`, `y`), with its size on the frame there (`s`). In the hold each
+ * is a small message of light (about 60% of round 1's) held close above the one who wrote it and tied to the phone by its
+ * thread, so the people and the places stay the picture: the dark road's a little larger and to the left of her, clear of
+ * the dead lamp above her; the jam's over the auto; the bins' over the man. */
 export const CARD: Record<SummitReportId, { x: number; y: number; s: number; near: { x: number; y: number; s: number }; phone: [number, number]; depth: number }> = {
-  garbage: { ...toWorld(FRAME.hold, 1318, 214), s: 0.82, near: { ...toWorld(FRAME.food, 1170, 250), s: 0.9 }, phone: [A.binsMan.x + 9, A.binsMan.y - 62], depth: DEPTH.near },
-  traffic: { ...toWorld(FRAME.hold, 836, 282), s: 0.95, near: { ...toWorld(FRAME.gate, 1120, 240), s: 0.9 }, phone: [A.auto.x - 30, A.auto.y - 70], depth: DEPTH.near },
-  dark: { ...toWorld(FRAME.hold, 340, 350), s: 1.15, near: { ...toWorld(FRAME.close, 1110, 270), s: 1.15 }, phone: [A.woman.x + 12 * CHEAT, A.woman.y - 72 * CHEAT], depth: DEPTH.near },
+  garbage: { ...toWorld(FRAME.hold, 1416, 478), s: 0.52, near: { ...toWorld(FRAME.food, 1170, 250), s: 0.9 }, phone: [A.binsMan.x + 9, A.binsMan.y - 62], depth: DEPTH.near },
+  traffic: { ...toWorld(FRAME.hold, 944, 560), s: 0.58, near: { ...toWorld(FRAME.gate, 1120, 240), s: 0.9 }, phone: [A.auto.x - 30, A.auto.y - 70], depth: DEPTH.near },
+  dark: { ...toWorld(FRAME.hold, 196, 418), s: 0.7, near: { ...toWorld(FRAME.close, 1110, 270), s: 1.15 }, phone: [A.woman.x + 12 * CHEAT, A.woman.y - 72 * CHEAT], depth: DEPTH.near },
 }
 
 /** The shot that puts (x, y) of the layer at `depth` in the middle of the frame, that layer seen at `zoom` (KIT's layers

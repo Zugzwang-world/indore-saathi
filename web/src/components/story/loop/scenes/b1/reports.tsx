@@ -134,7 +134,10 @@ export function Cards({ t, shots, view, life, o = 1 }: { t: number; shots: Shot[
         const pulse = 0.75 + 0.25 * sway(60 + id.length, life, 0.4)
         return (
           <g key={id} opacity={o}>
-            <Glow x={px} y={py} r={LIGHT.glow.phone.r / z} color={PHONE.onFace} k={LIGHT.glow.phone.k * Math.max(c.bead, 0.5 * thread)} />
+            {/* The phone's warm light; hers, on the dark road, is the warmest thing in the hold. */}
+            <Glow x={px} y={py} r={(LIGHT.glow.phone.r * (id === 'dark' ? 2.2 : 1)) / z} color={PHONE.onFace} k={LIGHT.glow.phone.k * Math.max(c.bead, (id === 'dark' ? 0.9 : 0.5) * thread)} />
+            {/* A message of light: its own colour glowing softly behind the card. */}
+            {c.open > 0 && <Glow x={c.x} y={c.y} r={(260 * c.s) / z} color={col} k={0.35 * c.open} />}
             {thread > 0 && (
               <g fill="none" strokeLinecap="round" opacity={thread * pulse}>
                 <path d={`M${px} ${py} Q${px + (bottom.x - px) * 0.2} ${bottom.y + bow} ${bottom.x} ${bottom.y}`} stroke={col} strokeWidth={10 / z} opacity={0.18} />

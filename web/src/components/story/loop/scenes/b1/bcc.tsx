@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import { AUTO_SEAT, Auto, Bin, Car, Citizen, type Pose } from '../../cast'
 import type { Light } from '../../cast/people'
 import { idle } from '../../cast/people/acts'
-import { LAMP, LIGHT } from '../../art'
+import { LAMP, LIGHT, PHONE } from '../../art'
 import { Layer, Lights, sway } from '../../kit'
 import { BccLights, BccSet, SET_HOURS } from '../../sets'
 import type { View } from '../../engine/kit'
@@ -27,7 +27,8 @@ export interface Who {
 export const IN_LIGHT: Record<'man' | 'passenger' | 'woman', Light> = {
   man: { k: 0.75, side: 1, color: LAMP.warm, rim: 0.9 },
   passenger: { k: 0.62, side: 1, color: LAMP.warm, rim: 0.7 },
-  woman: { k: 0.42, side: -1, rim: 0.6 },
+  // the dark road: dark round her, but her phone's warm screen lights her face and rims her (the warmest figure in the hold)
+  woman: { k: 0.5, side: 1, color: PHONE.onFace, rim: 0.95 },
 }
 
 export interface BccState {
