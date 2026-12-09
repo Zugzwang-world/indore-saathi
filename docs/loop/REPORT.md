@@ -69,6 +69,10 @@ The stranger is a fresh agent that sees one sheet of 12 frames with the title an
 - The arrival's grey Start button can read as switched off next to the amber "Do it for me".
 - After a click on the rail, its highlight can stay on chapter 6 when ← has moved to chapter 5.
 
+## In this folder
+
+loop.mp4, the whole chapter at 1920x1080 with no sound; beats/, each beat's last picture and 12 frames of its motion, the arrival, the last page and the phone's list; LINKS.txt. extras/ holds working pictures: the three looks I chose from, the cast sheets, and early storyboards from 18:45, which are out of date.
+
 ## Spend
 
 About 0.16 USD of AI for the live walks (0.14 on the preview, 0.02 on the live site), against 1 USD. About 0.09 USD of voice, all of it the site's own spoken reply in chapter 3 during those walks; the loop itself makes no sound. fal: nothing, against 3 USD.
