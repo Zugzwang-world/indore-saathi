@@ -2,6 +2,9 @@
 // A code name (c7_place) never reaches the screen: every signal is written by its plain name here.
 // scripts/loop/figs.py reads FEAT_WORD from this file into loop.figs.json's signals.names, so this is the one source.
 import type { AgentId, HourBand } from '../../../../shared/types'
+import AGENTS from '../../../../content/agents.json'
+import type { BucketId, SignalFrom } from './data'
+import { say } from './figs'
 
 /** A signal's short plain name, for the screen. */
 export const FEAT_WORD: Record<string, string> = {
@@ -40,3 +43,23 @@ export const hoursOf = (s: HourBand) => `${s.slice(0, 2)}:00 to ${s.slice(3, 5)}
 export const AGENT_SHORT: Record<AgentId, string> = {
   sanitation: 'garbage', women_safety: 'women safety', traffic: 'traffic', emergency: 'emergency', roads: 'roads', water: 'water', streetlights: 'streetlights', event_ops: 'event crowds',
 }
+
+// ---- B14 FIGS: the summit's plain names ----
+
+/** A bucket's plain name ("The city's calendar"), from loop.json (beat 2's labels: recent, time, calendar, weather, now). */
+export const bucketWord = (b: BucketId): string => say(2, b)
+
+/** Which side a signal comes from (beat 2): the report itself, or the city. */
+export const SIDE_OF: Record<SignalFrom, 'report' | 'city'> = { place: 'report', time: 'report', words: 'report', calendar: 'city', weather: 'city', city: 'city' }
+
+/** A forecast kind as the screen says it (tonight's five). */
+export const KIND_WORD: Record<string, string> = { crowd: 'crowd', garbage: 'garbage', road: 'traffic', safety: 'safety', water: 'water', emergency: 'emergency' }
+
+/** The plan's five things (summit.plan.shown) as plain names. */
+export const PLAN_WORD: Record<string, string> = { crowd: 'crowd', garbage: 'garbage', light: 'a light out', traffic: 'traffic', safety: "women's safety" }
+
+const AGENT_ROWS = (AGENTS as unknown as { agents: { id: AgentId; name_en: string; color: string }[] }).agents
+/** An agent's name as agents.json writes it ("Women safety"). */
+export const agentName = (id: AgentId): string => AGENT_ROWS.find((a) => a.id === id)?.name_en ?? AGENT_SHORT[id] ?? id
+/** An agent's own colour, from agents.json. */
+export const agentColor = (id: AgentId): string => AGENT_ROWS.find((a) => a.id === id)?.color ?? '#F4ECDF'
