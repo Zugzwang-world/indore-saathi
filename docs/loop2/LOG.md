@@ -20,14 +20,13 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 | T+475 | 07:04 | The pack on the Desktop; NOW.md and DECISIONS pushed |
 | T+480 | 07:09 | Hard stop |
 
-## State (rewritten at each cut-off; last 00:36, T+87)
+## State (rewritten at each cut-off; last 01:05, T+116)
 
-- **T+100's line met at T+48 to T+81:** ART.md, the tokens and the colour script (23:57); the kit on the dev page (23:41); the second wave out (23:39). And T+170's first half is in already: the cast sheet whole (CAST-P 00:25; CAST-T's eleven pages) and the three sets in the look (SETS 00:34).
-- **Merged into loop2:** every lane's first pass and most second passes. All fourteen steps, the arrival, the ring and the closing page play on the dev page; beats 1 and 5 are in the look (S1's storyboard 00:29); beats 2, 3, 4 and 6 are restyling now.
-- **Round 0 strangers (00:31 to 00:38, outside the brief's sittings):** ten of fourteen read on frames mid-restyle; 2.1, 3.2, 6.1 and 6.3 do not; the lanes have the words.
-- **Calls since T+32:** the grain is off the moving steps for the frame budget (ENGINE's speck version, on the stills, the arrival and the closing page only); niches widen for the vessels; tonight's rows stay out of the tree; the arrival's three lights are carried into beat 1 by S1 on ENGINE's mapping; FIGS's three reports' full 18 replace S2's approximations.
-- **Working now:** S1 (list 2), S2 (list 1 in the look), S3 (list 1 in the look), S4 (list 1 in the look), ART (list 2: gold, a drift list per lane). Idle: ENGINE, FIGS, KIT, LOOP, SETS, CAST-T, CAST-P.
-- **Next:** storyboards from S2, S3 and S4 by about 01:40; T+170 at 01:59: the first sitting (a stranger per beat, a critic on composition and the board), then one list per lane folding in ART's drift.
+- **T+170's line is met at T+116:** the cast sheet and the three sets whole; every step's storyboard (two keys and the end frame) on `?board&keys` with the real cast on the real set; the board critic is sitting now. One list per lane has gone out from round 1.
+- **Round 1 of critique ran early (00:51 to 01:01), on all fourteen steps:** strangers read 12 of 14 (2.1's city half and 6.1's tiles as nights still miss). Eight critics, all honest on the round 1 control (round 1's frames scored 2, 1 to 2, 2 to 3, 2), put most lines at 2, the best at 3 to 4 (1.1's light and continuity; 6.3's light). No step is near the pass (4 or more on every line from both critics). The common faults: words under 18 px, purple glow, labels and cards doing what the drawing should, everything entering the same way, no "before" for an action.
+- **Lists out (round 1):** S1 list 3, S2 list 2, S3 list 3, S4 list 3, SETS list 4 (done); hand-backs by 01:45; round 2 runs on each beat as its lane hands back. The arrival and the closing page are with two critics now.
+- **Calls since T+87:** grain back on every screen (ENGINE's Metal numbers; the earlier "GPU" ones were software); the diya festival mark replaced with festival lights; beat 6 step 3 takes the brief's fallback of two figures; every night stays in the memory, drawn in depth; tonight's rows labelled by place and slot.
+- **Working now:** S1, S2, S3, S4; the board critic; two critics on the arrival and closing page. Idle: ENGINE, KIT, FIGS, ART, LOOP, SETS, CAST-T, CAST-P.
 
 ## Events
 
