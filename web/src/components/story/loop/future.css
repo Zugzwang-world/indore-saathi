@@ -483,3 +483,22 @@
 .lp-f-steps > .lp-f-step:nth-child(1) .lp-f-art { --aw: calc(var(--u) * 182); margin-left: calc(var(--u) * -50); }
 .lp-f-steps > .lp-f-step:nth-child(2) .lp-f-art { --aw: calc(var(--u) * 214); margin-left: calc(var(--u) * -18); }
 .lp-f-steps > .lp-f-step:nth-child(3) .lp-f-art { --aw: calc(var(--u) * 318); margin-left: calc(var(--u) * -96); }
+
+/* list 15. The founder's body lines in cream at about 80% (they had gone muted grey, then dimmed to half); the page dims
+   less as the name lands. Each column centred under its own picture, its words centred under it, and 2036 pulled in
+   from the right edge with a real margin. */
+.lp-f-line { color: color-mix(in oklab, var(--fg) 90%, transparent); }
+.lp-future.is-build .lp-f-warmdim { animation: lp-f-warm 620ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-warmdim { opacity: 1; } }
+@keyframes lp-f-pagedim { from { opacity: 1; } to { opacity: 0.9; } }
+.lp-f-steps { grid-template-columns: minmax(0, 140fr) minmax(0, 250fr) minmax(0, 234fr); column-gap: calc(var(--u) * 20); padding-right: calc(var(--u) * 48); }
+.lp-f-steps > .lp-f-step:nth-child(1) .lp-f-art { --aw: calc(var(--u) * 182); margin-left: calc(50% - var(--aw) / 2); }
+.lp-f-steps > .lp-f-step:nth-child(2) .lp-f-art { --aw: calc(var(--u) * 214); margin-left: calc(50% - var(--aw) / 2); }
+.lp-f-steps > .lp-f-step:nth-child(3) .lp-f-art { --aw: calc(var(--u) * 290); margin-left: calc(50% - var(--aw) / 2); }
+.lp-f-step .lp-f-head { justify-items: center; text-align: center; }
+.lp-f-step .lp-f-line { text-align: center; }
+.lp-narrow .lp-f-steps { padding-right: 0; }
+.lp-narrow .lp-f-step .lp-f-head { justify-items: start; text-align: start; }
+.lp-narrow .lp-f-step .lp-f-line { text-align: start; }
+.lp-f-ball { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 4; }
+.lp-narrow .lp-f-ball { display: none; }
