@@ -249,5 +249,13 @@ export function agentAct(id: AgentId, t: number, start: number, dur = 1000): Age
   }
 }
 
+/** The moment of each agent's second in character that holds best as a still (mid-sweep, whistle up and blowing, the
+ * bulb lit by the ladder, the torch's beam out mid-stride...). */
+const HOLD_AT: Record<string, number> = { sanitation: 125, traffic: 345, streetlights: 1000, women_safety: 250, roads: 640, water: 125, emergency: 85, event_ops: 125 }
+/** One held pose per agent with its tool, for a step's end frame: spread into <Agent> as agentAct's are. */
+export function agentHold(id: AgentId): AgentActing {
+  return agentAct(id, HOLD_AT[id] ?? 500, 0)
+}
+
 /** The lamp-warm light the streetlights agent's bulb gives (for a scene that lights a lamp with it). */
 export const BULB_LIGHT = LAMP.glass
