@@ -7,7 +7,7 @@
 import type { Summit } from '../../data'
 import { phase } from '../../kit'
 import { landOf } from './beads'
-import { CARD, PASSES, WINDOW, STEP1_END, flyEnd } from './model'
+import { AMBER3, HOVER, PASSES, WINDOW, STEP1_END } from './model'
 import { Callout, Label } from './props'
 
 /** The card's own words (its labels): the camera pulls back rather than panning, so they stay whole in frame throughout. */
@@ -35,12 +35,8 @@ export function windowAt(t: number, sm: Summit): { tip: number; ticks: number; l
 }
 
 /** The three moved signals the brief names, each with its before and after, landing as its bead does. */
-const CALLOUTS: { key: string; x: number; y: number; anchor: 'middle' | 'end' }[] = [
-  { key: 'c1', x: 300, y: 410, anchor: 'middle' },
-  { key: 'lights_out', x: 1300, y: 410, anchor: 'middle' },
-  // the city's count of open issues here goes up by one: by its board, in the window
-  { key: 'backlog', x: 1412, y: 286, anchor: 'end' },
-]
+/** Each moved token, held up above its vessel, carries its own before and after: its name over it, its value beside it. */
+const CALLOUTS = AMBER3.map((key) => ({ key, ...HOVER[key] }))
 
 export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) => string }) {
   const dark = sm.reports.find((r) => r.id === 'dark')
@@ -51,15 +47,16 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
   return (
     <g>
       <Label x={WINDOW.x - 104} y={206} text={say('from_city')} size={40} anchor="end" weight={800} o={leave * phase(t, PASSES.dark.city - 500, 360, 'out')} />
-      {/* honest, while it happens: Claude reads the words */}
-      <Label x={CARD.x + 360} y={CARD.y + 12} text={say('reads')} size={34} anchor="start" weight={800} o={leave * phase(t, words.red - 300, 320, 'out') * (1 - phase(t, flyEnd(words) + 300, 400, 'in'))} />
       {CALLOUTS.map((c) => {
         const m = dark.moved.find((q) => q.key === c.key)
         if (!m) return null
         const land = landOf(sm, 'dark', c.key)
+        const held = land + 120 + 420
         return (
-          <Callout key={c.key} x={c.x} y={c.y} anchor={c.anchor} name={m.name} before={String(m.before)} after={String(m.after)}
-            k={phase(t, land, 500, 'linear')} o={leave * phase(t, land - 500, 300, 'out')} />
+          <g key={c.key} opacity={leave * phase(t, held - 200, 300, 'out')}>
+            <Label x={c.x} y={c.y - 40} text={m.name} size={32} weight={800} />
+            <Callout x={c.x + 34} y={c.y - 42} anchor="start" name="" before={String(m.before)} after={String(m.after)} k={phase(t, held, 500, 'linear')} />
+          </g>
         )
       })}
     </g>

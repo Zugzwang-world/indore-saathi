@@ -82,14 +82,14 @@ export function Label({ x, y, text, size = 34, anchor = 'middle', o = 1, fill = 
 export function Callout({ x, y, name, before, after, k, o = 1, anchor = 'middle' }: {
   x: number; y: number; name: string; before: string; after: string; k: number; o?: number; anchor?: 'start' | 'middle' | 'end'
 }) {
-  if (o <= 0 || !name) return null
+  if (o <= 0) return null
   const show = Math.min(1, k * 3)
   const a = Math.max(0, Math.min(1, (k - 0.35) / 0.5))
   // ART's labels only: the name with its leader to the bead, and the value ticking in place (no arrow): the old number
   // rises and fades as the new one comes up, amber.
   return (
     <g opacity={o * show}>
-      <Label x={x} y={y} text={name} size={36} fill={INK} weight={800} anchor={anchor} />
+      {name && <Label x={x} y={y} text={name} size={36} fill={INK} weight={800} anchor={anchor} />}
       <Label x={x} y={y + 54 - 16 * a} text={before} size={44} fill={MUTED} weight={800} o={1 - a} anchor={anchor} />
       <Label x={x} y={y + 54 + 16 * (1 - a)} text={after} size={50} fill={AMBER} weight={900} o={a} anchor={anchor} />
     </g>

@@ -6,10 +6,11 @@
 import type { Summit, SummitReportId } from '../../data'
 import { AGENT_COLOR, Bin, Car, CardWords, ReportCard, StreetLamp, cardGeom, cardSpanAt, measure } from '../../cast'
 import { PAL } from '../../cast/things/base'
+import { PAPER } from '../../art'
 import { FONT_DISPLAY, tf } from '../../engine/kit'
 import { phase, track } from '../../kit'
 import { ARRIVE, CARD, CARD2, PASSES, PERCH, TARGET, arcPt, fall, flyEnd, flyStart, mouth, rowHead, type Pass, type Piece } from './model'
-import { BRASS, INK, RED, SHADOW, VIOLET } from './props'
+import { BRASS, INK, Label, RED, SHADOW, VIOLET } from './props'
 
 const TOP = { size: 26, y: 40, pad: 34, right: 22 }
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p
@@ -139,20 +140,20 @@ export function HeadChip({ x, y, o = 1, id, color }: { x: number; y: number; o?:
   return (
     <g transform={tf(x, y)} opacity={o}>
       {/* a brass plate at the rail's end, the report's thing painted on it (ART: an icon is painted on a thing) */}
-      <rect x={-38} y={-21} width={80} height={48} rx={3} fill={SHADOW} opacity={0.5} />
-      <rect x={-42} y={-25} width={80} height={48} rx={3} fill={BRASS.base} />
-      <rect x={-42} y={-25} width={80} height={4} rx={2} fill={BRASS.lit} opacity={0.8} />
-      <rect x={24} y={-25} width={14} height={48} fill={BRASS.shade} opacity={0.4} />
-      <rect x={-42} y={-25} width={6} height={48} fill={color} opacity={0.9} />
-      {id === 'garbage' && <Bin x={0} y={18} s={0.24} full={1} />}
-      {id === 'traffic' && <Car x={0} y={12} s={0.14} lights={1} />}
-      {id === 'dark' && <StreetLamp x={0} y={20} s={0.12} on={0} pool={false} face={false} />}
+      <rect x={-46} y={-23} width={96} height={54} rx={3} fill={SHADOW} opacity={0.5} />
+      <rect x={-50} y={-27} width={96} height={54} rx={3} fill={BRASS.base} />
+      <rect x={-50} y={-27} width={96} height={4} rx={2} fill={BRASS.lit} opacity={0.8} />
+      <rect x={30} y={-27} width={16} height={54} fill={BRASS.shade} opacity={0.4} />
+      <rect x={-50} y={-27} width={6} height={54} fill={color} opacity={0.9} />
+      {id === 'garbage' && <Bin x={-2} y={22} s={0.3} full={1} />}
+      {id === 'traffic' && <Car x={-2} y={15} s={0.18} lights={1} />}
+      {id === 'dark' && <StreetLamp x={-2} y={24} s={0.15} on={0} pool={false} face={false} />}
     </g>
   )
 }
 
 /** The card and its pieces for one report, at t. `reads` (0..1): the violet glint reading its words. */
-export function PassCard({ t, id, sm, reads, show = 1 }: { t: number; id: SummitReportId; sm: Summit; reads: number; show?: number }) {
+export function PassCard({ t, id, sm, reads, show = 1, readsLabel = '' }: { t: number; id: SummitReportId; sm: Summit; reads: number; show?: number; readsLabel?: string }) {
   const pass = PASSES[id]
   const rep = sm.reports.find((r) => r.id === id)
   if (!rep || show <= 0) return null
@@ -162,9 +163,12 @@ export function PassCard({ t, id, sm, reads, show = 1 }: { t: number; id: Summit
   const lifted = (from: Piece['from']) => { const pc = pass.pieces.find((q) => q.from === from); return pc ? t >= pc.lift : false }
   const rg = wordsRange(id, rep.text)
   const wordsPc = pass.pieces.find((q) => q.from === 'words')
-  // the dark road's card, its pieces gone, holds no words: an emptied, dim paper (the brief's hold)
-  const emptied = id === 'dark' && wordsPc ? t >= flyEnd(wordsPc) + 150 : false
-  const gone: [number, number][] = emptied ? [[0, 999]] : rg && lifted('words') ? [rg] : []
+  // the dark road's card, its pieces gone, is emptied to an outline (the brief's hold); once its words have lifted, the
+  // words left close up rather than leave gaps
+  const emptyK = id === 'dark' && wordsPc ? phase(t, flyEnd(wordsPc) + 100, 500, 'inOut') : 0
+  const rest = rg && lifted('words') ? rep.text.split(/\s+/).filter((w, i) => i < rg[0] || i >= rg[1]).join(' ') : undefined
+  const restText = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : undefined
+  const gone: [number, number][] = []
   const hot = rg && wordsPc && t >= wordsPc.red && !lifted('words') ? rg : undefined
   const hotK = wordsPc ? phase(t, wordsPc.red, wordsPc.redDur, 'out') : 0
   const paper = 1 - c01(card.fold / 0.6)
@@ -178,13 +182,20 @@ export function PassCard({ t, id, sm, reads, show = 1 }: { t: number; id: Summit
     <g opacity={show}>
       {paper > 0 && (
         <g opacity={paper * card.dim}>
-          <ReportCard x={card.x} y={card.y} s={fs} r={card.r} id={id} time="" hot={hot} hotK={hotK} gone={gone} />
+          {emptyK < 1 && <g opacity={1 - emptyK}><ReportCard x={card.x} y={card.y} s={fs} r={card.r} id={id} time="" words={restText} hot={hot} hotK={hotK} gone={gone} /></g>}
+          {emptyK > 0 && (
+            <rect x={card.x - (g.w / 2) * fs} y={card.y - (g.h / 2) * fs} width={g.w * fs} height={g.h * fs} rx={18 * fs} fill="none" stroke={PAPER.base} strokeWidth={3} opacity={0.7 * emptyK} />
+          )}
           {/* place and time on the card's top band, until they lift */}
           {views.map(({ pc, v }) => v && t < pc.lift && <PieceText key={pc.from} v={{ ...v, x: card.x + (v.x - card.x) * (fs / card.s), y: card.y + (v.y - card.y) * (fs / card.s), size: v.size * (fs / card.s) }} />)}
           {/* Claude reads the words: a violet glint passes along them */}
           {reads > 0 && reads < 1 && (
             <rect x={card.x - readsX + 2 * readsX * reads - 40} y={card.y - (g.h / 2) * card.s + 50 * card.s} width={80} height={(g.h - 70) * card.s}
               fill={VIOLET} opacity={0.3 * Math.sin(Math.PI * reads)} rx={30} />
+          )}
+          {/* the brief's small label rides the glint as it reads */}
+          {id === 'dark' && reads > 0 && reads < 1 && (
+            <Label x={card.x - readsX + 2 * readsX * reads} y={card.y - (g.h / 2) * card.s - 18} text={readsLabel} size={32} weight={800} o={Math.min(1, Math.sin(Math.PI * reads) * 2.2)} />
           )}
         </g>
       )}
@@ -216,8 +227,8 @@ export function Perch({ t, dim }: { t: number; dim: number }) {
 export function readsAt(t: number, id: SummitReportId): number {
   const pass = PASSES[id]
   const wordsPc = pass.pieces.find((q) => q.from === 'words')
-  const start = wordsPc ? wordsPc.red - 320 : pass.pieces[0].red
-  return track(t, [[start, 0], [start + 520, 1, 'linear']])
+  const start = wordsPc ? wordsPc.red - (id === 'dark' ? 800 : 320) : pass.pieces[0].red
+  return track(t, [[start, 0], [start + (id === 'dark' ? 1100 : 520), 1, 'linear']])
 }
 
 export { INK }

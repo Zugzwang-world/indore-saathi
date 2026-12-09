@@ -81,7 +81,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
         const rep = sm.reports.find((q) => q.id === id)
         return (
           <g key={id}>
-            <CarriedRow id={id} sm={sm} x={r.x} y={r.y} s={r.s} o={r.o} warm={r.warm} chip={r.named > 0 ? 0 : 1} />
+            <CarriedRow id={id} sm={sm} x={r.x} y={r.y} s={r.s} o={r.o} warm={r.warm} chip={r.named > 0 ? 0 : 1} cols={t < 400} />
             {r.named > 0 && rep && (
               <g opacity={r.named}>
                 <Label x={railL - 18} y={r.y + 11} text={rep.place} size={32} anchor="end" weight={800} />
