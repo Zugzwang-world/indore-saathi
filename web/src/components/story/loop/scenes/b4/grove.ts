@@ -48,8 +48,8 @@ export const FIELD: Slot[] = (() => {
     for (let j = 0; j < 2 * PER_SIDE && out.length < N_SAN; j++) {
       const side = j % 2 ? 1 : -1
       const k = j >> 1
-      const u = side * (AISLE + k * GAP + (r % 2 ? 0.16 : 0)) + ((hash(r, j + 11) % 1000) / 1000 - 0.5) * 0.14
-      const dd = Math.min(1, d + ((hash(j + 5, r) % 1000) / 1000 - 0.5) * 0.012)
+      const u = side * (AISLE + k * GAP + (r % 2 ? 0.16 : 0)) + (hash(r, j + 11) - 0.5) * 0.14
+      const dd = Math.min(1, d + (hash(j + 5, r) - 0.5) * 0.012)
       out.push(place(u, dd, GROVE_SIZE))
     }
   }

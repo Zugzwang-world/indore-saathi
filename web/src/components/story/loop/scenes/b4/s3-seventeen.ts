@@ -3,7 +3,7 @@
 // long to fix?" in the right, and "Is this report real?" last and set apart in front. Each tree's size is its model's
 // true tree count. The tree count settles on 1,927 and the model count on 17.
 import type { Shot } from '../../kit'
-import { phase, rush } from '../../kit'
+import { hash, phase, rush } from '../../kit'
 import { PATCHES, type Patch } from './grove'
 
 export const S3 = {
@@ -16,8 +16,18 @@ export const S3 = {
 /** The pool and step 2's words leave first. */
 export const leave3 = (t: number) => phase(t, 15000, 500, 'in')
 
-/** Tree i of the grove gathering into its patch (a group: the nearest go first, the far ones in a rush). */
-export const gather3 = (t: number, i: number, n: number) => phase(t, 15250 + rush(i, n, 650, 3), 900, 'inOut')
+/**
+ * Tree i of the grove gathering into the Sanitation model's one tree: in small groups (three rows of the avenue, 18
+ * trees, the nearest first) 65 ms apart, each tree a little after its neighbours, so they overlap and never all move
+ * at once. Each flies on an arc (ARC3 units high at the front, less far back).
+ */
+const GROUP = 18
+export const gather3 = (t: number, i: number, _n: number) => {
+  if (i <= 0) return phase(t, 15250, 850, 'inOut')
+  const g = Math.floor((i - 1) / GROUP)
+  return phase(t, 15250 + 80 + g * 65 + hash(i, 7) * 70, 850, 'inOut')
+}
+export const ARC3 = 90
 
 /** Patch p growing (its trees from the middle out), and its lantern forming after. */
 const P0 = 16400, SPREAD = 2500
