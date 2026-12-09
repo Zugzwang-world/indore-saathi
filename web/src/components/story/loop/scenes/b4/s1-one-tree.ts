@@ -3,6 +3,8 @@
 import type { Shot } from '../../kit'
 import { phase, track } from '../../kit'
 import { SHEET_BOX } from '../../sets'
+import { B3_LAST_SHOT } from '../b3/geom'
+import { rowY } from '../b3/ledger'
 import { INFLOW, LEAVES, NODES, ROOT, SHEET_EDGE, TRUNK, at } from './tree'
 
 export const S1 = {
@@ -21,7 +23,10 @@ export const HX = -1600
  * three is lifted out of the sheet and drawn large (0 to 420), held, its eighteen signals gather into one bead (720 to
  * 1,000), and that bead is the stream's front from the sheet to the tree. The other rows follow it.
  */
-export const ROW = { j: 6, x: HX + SHEET_BOX.x + SHEET_BOX.w / 2, y: SHEET_BOX.y + 30 + 6 * 36, s: 0.8, big: 1.3 }
+// List 8: the ledger's columns (b3/ledger): its eighteen beads span 450 to 1,130, so a RowStrip of scale LS centred at LX
+// lies on them; the lifted row is the history row just above tonight's three (the ledger's sixth, j 5).
+export const LX = 832, LS = 1.07
+export const ROW = { j: 5, x: HX + LX, y: rowY(5), s: LS, big: 1.45 }
 export const row1 = (t: number) => ({
   lift: phase(t, 0, 420, 'inOut'),
   gather: phase(t, 720, 280, 'inOut'),
@@ -98,8 +103,8 @@ export function question1(t: number, id: number): { k: number; big: number } {
   const a = ASKED.find((q) => q.id === id)
   if (!a) return { k: 0, big: 0 }
   // List 7: one question at a time; an earlier one goes as the next is asked, and the last stays for the hold.
-  if (a === ASKED[ASKED.length - 1]) return { k: phase(t, a.at, 360, 'out'), big: 1 }
-  return { k: phase(t, a.at, 360, 'out') * (1 - phase(t, a.until, 450, 'inOut')), big: 1 }
+  if (a === ASKED[ASKED.length - 1]) return { k: phase(t, a.at + (a === ASKED[0] ? 0 : 320), 360, 'out'), big: 1 }
+  return { k: phase(t, a.at + (a === ASKED[0] ? 0 : 320), 360, 'out') * (1 - phase(t, a.until, 300, 'inOut')), big: 1 }
 }
 
 /** The gate's flash as its question is asked (the main way's forks only): up fast, held, down slow. */
@@ -140,7 +145,7 @@ export const LEAVING = [1460, 1420, 1370, 1310, 1240, 1150]
 const R = ROOT ?? { x: 800, y: 640 }
 export const SHOTS1: Shot[] = (() => {
   const out: Shot[] = [
-    { at: 0, x: -800, y: 470, zoom: 1.05 },
+    { at: 0, x: HX + B3_LAST_SHOT.x, y: B3_LAST_SHOT.y, zoom: B3_LAST_SHOT.zoom },
     { at: 700, x: -800, y: 505, zoom: 1.1, ease: 'inOut' },
     { at: TRAVEL[0], x: -790, y: 508, zoom: 1.1, ease: 'inOut' },
   ]

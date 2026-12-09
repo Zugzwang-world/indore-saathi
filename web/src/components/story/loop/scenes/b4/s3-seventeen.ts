@@ -17,9 +17,9 @@ export const S3 = {
 export const leave3 = (t: number) => phase(t, 15000, 1300, 'inOut')
 /** List 5: the forest is the first grove: it shrinks as one into the Sanitation grove's place while the camera pulls
  *  back, then hands over to that grove drawn as the others are (one tree for every 20). */
-export const shrink3 = (t: number) => phase(t, 16550, 750, 'inOut')
+export const shrink3 = (t: number) => phase(t, 16300, 800, 'inOut')
 /** List 7: the forest compresses as one into one large model in the centre of the light (it then holds, 15.9 to 16.55 s). */
-export const gatherMid3 = (t: number) => phase(t, 15250, 650, 'inOut')
+export const gatherMid3 = (t: number) => phase(t, 15200, 1100, 'inOut')
 export const swap3 = (t: number) => phase(t, 17100, 350, 'inOut')
 
 /**
@@ -56,7 +56,9 @@ export const patch3 = (t: number, p: Patch) => (p.order === 0 ? swap3(t) : phase
 export const landAt = (p: Patch) => (p.order === 0 ? 17150 : patchStart(p) + 60)
 export const lantern3 = (t: number, p: Patch) => patch3(t, p)
 /** "Trained once" (list 5): all seventeen lanterns light in one sweep, left to right, and stay lit (no band of light). */
-export const litAt = (p: Patch) => 19650 + 1500 * Math.max(0, Math.min(1, lanternAt(p).x / 1600))
+// Round 6: one bright sweep along the strip (RUN0 to RUN1), then all seventeen light at the same moment and lock.
+export const RUN0 = 19300, RUN1 = 20400
+export const litAt = (_p: Patch) => RUN1 + 60
 export const lit3 = (t: number, p: Patch) => phase(t, litAt(p), 520, "out")
 /** List 6: the sweep is brighter: each lantern flares as the light reaches it, then locks on at its steady glow. */
 export const flare3 = (t: number, p: Patch) => { const u = phase(t, litAt(p), 900); return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0 }
@@ -76,12 +78,12 @@ const SECOND = PATCHES.find((p) => p.order === 1)
 const TOTAL_AT = SECOND ? landAt(SECOND) : 16600
 export const total3 = (t: number) => phase(t, TOTAL_AT, 320, 'out')
 export const lgbm3 = (t: number) => phase(t, 19500, 400, 'out')
-export const once3 = (t: number) => phase(t, 20450, 450, 'out')
+export const once3 = (t: number) => phase(t, 20650, 450, 'out')
 
 /** The camera's one idea: it settles over the three beds, the lanterns at the frame's middle. */
 // List 5: 4.2's hold stays still to its end (no reframe at 7 s); then one pull back, as the forest shrinks into its grove.
 export const SHOTS3: Shot[] = [
   { at: 15000, x: 798, y: 631, zoom: 1.53 },
   { at: 15250, x: 798, y: 631, zoom: 1.53 },
-  { at: 16600, x: 800, y: 450, zoom: 1, ease: 'inOut' },
+  { at: 16600, x: 800, y: 405, zoom: 1, ease: 'inOut' },
 ]
