@@ -52,6 +52,9 @@ export interface RingProps {
   dawn?: number
   /** The arrival's older beat: three crews walking the return arc (off since list 5: they walk out to BCC). */
   lapCrews?: boolean
+  /** LOOP's own: how many of the year marks are lit, fractional so the next one can light (the closing page lights
+   *  2036 this way); default `years`. */
+  yearsLit?: number
   /** LOOP's own: draw the chief and his agents in the ring's middle (default true; the arrival passes false). */
   council?: boolean
   /** 0 to 1 (default 0): the Ring steps back so a scene's own thing can be the brightest at a hold. Dims the stop
@@ -74,11 +77,12 @@ const COUNCIL_B = 1300
 const PLATES_B = HOME_B + 6000 + 2200
 /** BCC's name and its warm hall: a beat after the hook. */
 export const BCC_B = 2550
-/** The arrival's years come last: after the first crews settle at BCC (Forecast's first visit plus their walk). */
-const YEARS_LAST = BUILD_END + 6000 + 3600
 const YEARS_B = 2850
 /** When the arrival's hook lands (Arrival lights BCC's windows with it). */
 export const HOOK_B = 3250
+/** The arrival's years: just after the hook is whole, the ring's light runs onto the ground line and draws them
+ *  (whole by about 5 s), before the crews go out. */
+const YEARS_AT = HOOK_B + 350
 /** The citizen at Report on the arrival: her pose at build time b (she holds her lit phone; a beat of anticipation, a
  *  small draw-back; she presses send at PHONE_B; then her small life). */
 function citizenPose(b: number, life: number, look = 0) {
@@ -512,48 +516,61 @@ export function Ring(p: RingProps): ReactElement {
           warm={s.here > 0.5 && qz < 0.5} o={o * (s.here > 0.5 ? 1 : 0.8) * (1 - 0.6 * qz)} />
         return z > 1.001 ? <g key={`n${s.i}`} transform={`translate(${x} ${y}) scale(${(1 / z).toFixed(4)}) translate(${-x} ${-y})`}>{tag}</g> : tag
       })}
-      {/* the three year marks: 2026, 2027, 2036 */}
+      {/* the three year marks: 2026, 2027, 2036, on a ground line in front of the ring: a lamp, the hall, a skyline */}
       {say1 > 0.01 && yrow > 0.001 && (
-        <g opacity={say1 * yrow * (b === undefined ? 0.85 : 0.85 * smooth((b - YEARS_LAST) / 300)) * (1 - 0.7 * qz)}>
+        <g opacity={say1 * yrow * (b === undefined ? 0.85 : 0.7 * smooth((b - YEARS_AT) / 300)) * (1 - 0.7 * qz)}>
           {(() => {
-            // a ground line in front of the ring; on it 2026 a small lit lamp, 2027 the hall, 2036 a skyline, each lighting in turn
+            // on the arrival the ring's light runs onto the ground line just after the hook and draws the three marks
+            // (only 2026 lit); elsewhere they stand drawn, the first `yearsLit` (or `years`) of them lit
             const gy = 338, xs = [-150, 0, 140]
-            const run = b === undefined ? 1 : clamp01((b - YEARS_LAST) / 1500)
+            const run = b === undefined ? 1 : clamp01((b - YEARS_AT) / 1300)
             const headX = xs[0] - 90 + run * (xs[2] + 190 - xs[0])
             const past = (i: number) => (b === undefined ? 1 : smooth((headX - xs[i] + 30) / 60))
-            const on = (i: number) => (i > 0 ? 0 : past(0))
+            const litN = b !== undefined ? 1 : p.yearsLit ?? p.years
+            const on = (i: number) => past(i) * clamp01(litN - i)
             const ink = mixLab(NIGHT, '#3A2C52', 0.5)
             const win = (k: number) => mixLab('#3A3050', LAMP_WIN, k)
+            const at = (i: number, sc: number) => `translate(${xs[i]} ${gy}) scale(${sc}) translate(${-xs[i]} ${-gy})`
+            const TOWERS = [[-46, 16, 40], [-28, 14, 58], [-12, 18, 46], [8, 14, 66], [24, 18, 44], [44, 14, 54]]
+            // each mark drawn twice: unlit (an outline) and lit (filled, its windows on), crossfading by on(i)
+            const mark = (i: number, lit: boolean) => {
+              const f = lit ? ink : 'none', st = lit ? undefined : RC.dim, w = (k: number) => (lit ? win(k) : 'none')
+              if (i === 0) return (
+                <>
+                  <rect x={xs[0] - 1.5} y={gy - 50} width={3} height={50} fill={lit ? ink : 'none'} stroke={st} />
+                  <path d={`M${xs[0]} ${gy - 48} Q${xs[0]} ${gy - 54} ${xs[0] + 8} ${gy - 54}`} stroke={lit ? ink : RC.dim} strokeWidth={2.5} fill="none" />
+                  <path d={`M${xs[0] + 3} ${gy - 54} h10 l-2 7 h-6 z`} fill={w(1)} stroke={st} />
+                </>
+              )
+              if (i === 1) return (
+                <>
+                  <path d={`M${xs[1] - 40} ${gy - 26} Q${xs[1]} ${gy - 42} ${xs[1] + 40} ${gy - 26} Z`} fill={f} stroke={st} />
+                  <rect x={xs[1] - 36} y={gy - 27} width={72} height={27} fill={f} stroke={st} />
+                  <rect x={xs[1] - 31} y={gy - 21} width={62} height={12} rx={1.5} fill={w(1)} stroke={st} opacity={lit ? 1 : 0.5} />
+                </>
+              )
+              return TOWERS.map(([dx, tw, h], k) => (
+                <g key={k}>
+                  <rect x={xs[2] + dx} y={gy - h} width={tw} height={h} fill={f} stroke={st} />
+                  <rect x={xs[2] + dx + 4} y={gy - h + 8} width={tw - 8} height={4} fill={w(1)} stroke={st} opacity={lit ? 1 : 0.5} />
+                  <rect x={xs[2] + dx + 4} y={gy - h + 18} width={tw - 8} height={4} fill={w(1)} stroke={st} opacity={lit ? 1 : 0.5} />
+                </g>
+              ))
+            }
             return (
               <g>
                 <path d={`M${xs[0] - 90} ${gy} H${headX.toFixed(1)}`} stroke={RC.dim} strokeWidth={2} opacity={0.5} />
-                {run > 0 && run < 1 && <Glow x={headX} y={gy} r={40} color={RC.cream} k={0.8} />}
-                {/* 2026: one lamp, lit */}
-                <g opacity={past(0)} transform={`translate(${xs[0]} ${gy}) scale(1.15) translate(${-xs[0]} ${-gy})`}>
-                  <Glow x={xs[0] + 6} y={gy - 50} r={40} color={RC.amber} k={0.8 * on(0)} />
-                  <rect x={xs[0] - 1.5} y={gy - 50} width={3} height={50} fill={ink} />
-                  <path d={`M${xs[0]} ${gy - 48} Q${xs[0]} ${gy - 54} ${xs[0] + 8} ${gy - 54}`} stroke={ink} strokeWidth={2.5} fill="none" />
-                  <path d={`M${xs[0] + 3} ${gy - 54} h10 l-2 7 h-6 z`} fill={win(on(0))} />
-                  <ellipse cx={xs[0] + 6} cy={gy} rx={26} ry={4} fill={RC.amber} opacity={0.35 * on(0)} />
-                </g>
-                {/* 2027: the hall */}
-                <g transform={`translate(${xs[1]} ${gy}) scale(1.15) translate(${-xs[1]} ${-gy})`} fill="none" stroke={RC.dim} strokeWidth={1.6} opacity={0.8 * past(1)}>
-                                    <path d={`M${xs[1] - 40} ${gy - 26} Q${xs[1]} ${gy - 42} ${xs[1] + 40} ${gy - 26} Z`} />
-                  <rect x={xs[1] - 36} y={gy - 27} width={72} height={27} />
-                  <rect x={xs[1] - 31} y={gy - 21} width={62} height={12} rx={1.5} opacity={0.5} />
-                </g>
-                {/* 2036: a skyline */}
-                <g transform={`translate(${xs[2]} ${gy}) scale(1.15) translate(${-xs[2]} ${-gy})`} fill="none" stroke={RC.dim} strokeWidth={1.6} opacity={0.8 * past(2)}>
-                                    {[[-46, 16, 40], [-28, 14, 58], [-12, 18, 46], [8, 14, 66], [24, 18, 44], [44, 14, 54]].map(([dx, w, h], k) => (
-                    <g key={k}>
-                      <rect x={xs[2] + dx} y={gy - h} width={w} height={h} />
-                      <rect x={xs[2] + dx + 4} y={gy - h + 8} width={w - 8} height={4} opacity={0.5} />
-                      <rect x={xs[2] + dx + 4} y={gy - h + 18} width={w - 8} height={4} opacity={0.5} />
-                    </g>
-                  ))}
-                </g>
+                {run > 0 && run < 1 && <Glow x={headX} y={gy} r={34} color={RC.cream} k={0.7} />}
+                {[0, 1, 2].map((i) => (
+                  <g key={i} transform={at(i, 1.15)}>
+                    <Glow x={xs[i] + (i === 0 ? 6 : 0)} y={gy - (i === 0 ? 50 : 24)} r={[40, 50, 60][i]} color={RC.amber} k={0.7 * on(i)} />
+                    {i === 0 && <ellipse cx={xs[0] + 6} cy={gy} rx={26} ry={4} fill={RC.amber} opacity={0.35 * on(0)} />}
+                    <g strokeWidth={1.6} opacity={0.8 * past(i) * (1 - on(i))}>{mark(i, false)}</g>
+                    {on(i) > 0.001 && <g opacity={on(i)}>{mark(i, true)}</g>}
+                  </g>
+                ))}
                 {xs.map((x, i) => (
-                  <Tag key={i} x={x + (i === 0 ? 8 : i === 2 ? 10 : 0)} y={gy + 8 + yfs * 0.95} text={yearName(i)} size={yfs} anchor="middle" weight={800} warm={i === 0} o={past(i) * (i === 0 ? 0.45 + 0.55 * on(0) : 0.5)} />
+                  <Tag key={i} x={x + (i === 0 ? 8 : i === 2 ? 10 : 0)} y={gy + 8 + yfs * 0.95} text={yearName(i)} size={yfs} anchor="middle" weight={800} warm={on(i) > 0.5} o={past(i) * (0.5 + 0.5 * on(i))} />
                 ))}
               </g>
             )

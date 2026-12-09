@@ -430,3 +430,22 @@
 .lp-f-steps { grid-template-columns: minmax(0, 1.2fr) minmax(0, 2.4fr) minmax(0, 1.1fr); padding-right: calc(var(--u) * 22); }
 .lp-f-stage { width: min(112%, calc(100cqh - var(--u) * 140)); }
 @media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-sunbox > .lp-f-sun { animation: none; } .lp-future.is-build .lp-f-warmdim { opacity: 0.75; } }
+
+/* LOOP list 11: the loop large and turning on the left (its box up to 560 px at 1280x720), standing on the page's horizon
+   (its own horizon, ring units -262, placed at the drawings' ground, measured: --lp-f-hz); the horizon line drawn out of
+   its rim; the right column a little narrower and the drawings a little shorter to make room. */
+.lp-f-in { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); }
+.lp-f-left { align-self: stretch; position: relative; }
+.lp-f-stage { position: absolute; --E: min(98%, calc(100cqh - var(--u) * 200)); width: var(--E); left: calc(50% - var(--u) * 12);
+  translate: -50% 0; top: calc(var(--lp-f-hz, 30cqh) - var(--E) * 0.238); }
+.lp-f-hz { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.lp-future.is-build .lp-f-hdraw { stroke-dasharray: 1; animation: lp-f-hdraw 1100ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes lp-f-hdraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.lp-f-steps .lp-f-art { height: calc(var(--u) * 172); margin-top: calc(var(--u) * -56); }
+.lp-f-sunbox { top: calc(var(--u) * (172 * 140 / 150 - 56 - 500)); }
+.lp-f-steps { grid-template-columns: minmax(0, 1.15fr) minmax(0, 2.2fr) minmax(0, 1.3fr); }
+.lp-f-year { font-size: max(24px, calc(var(--u) * 27)); }
+.lp-f-headw { font-size: max(22px, calc(var(--u) * 23)); }
+.lp-f-bottom { margin-top: calc(var(--u) * 6); }
+.lp-f-bottom .lp-f-hook { gap: calc(var(--u) * 3); }
+@media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-hdraw { animation: none; stroke-dasharray: none; } }
