@@ -22,6 +22,9 @@ export interface PersonProps extends At {
   light?: Light
   /** How high the feet are above the ground (on a ladder): the shadow stays on the ground. */
   lift?: number
+  /** The clock for a held figure's small life (alive); `seed` keeps neighbours out of step. */
+  life?: number
+  seed?: number
 }
 
 export type CitizenWho = 'foodcourt' | 'auto' | 'road' | 0 | 1 | 2 | 3 | 4 | 5
@@ -136,6 +139,16 @@ export function Electrician({ ladder = 1, ...p }: PersonProps & { ladder?: numbe
  * A ladder, feet at (x, y), scaled by s like a person: h tall (default 330), leaning `lean` degrees (default -8, back from the electrician's side;
  * relight's RELIGHT.ladder leans it towards the lamp). A rung every 36 units, so a climber's feet land on them.
  */
+/**
+ * A ladder carried at the hip (carryLadder): level, `h` long (default 300), held at the front hand. Pass the same x, y,
+ * s, pose and flip as the carrier; draw it after the carrier.
+ */
+export function CarriedLadder({ x, y, s = 1, pose, flip, h = 300, o }: { x: number; y: number; s?: number; pose?: Pose; flip?: boolean; h?: number; o?: number }) {
+  const hand = handAt({ x, y, s, pose, flip })
+  const fx = flip ? -1 : 1
+  return <Ladder o={o} x={hand.x - fx * 0.42 * h * s} y={hand.y - 6 * s} s={s} h={h} lean={90 * fx} />
+}
+
 export function Ladder({ o = 1, x = -46, y = 0, s = 1, h = 330, lean = -8 }: { o?: number; x?: number; y?: number; s?: number; h?: number; lean?: number }) {
   const rungs = Array.from({ length: Math.floor((h - 10) / 36) }, (_, i) => -36 - i * 36)
   return (
@@ -217,5 +230,6 @@ export function Vendor(p: PersonProps) {
 
 export { POSE, walk } from './poses'
 export { autoPassenger, beckon, blinkAt, climb, foodcourtMan, idle, roadWoman, roadWomanAtEase, tipBin, vendorWork } from './acts'
-export { Crowd, crowdDress, crowdPhones, type CrowdProps } from './crowd'
+export { Crowd, WalkingCrowd, crowdDress, crowdPhones, type CrowdProps, type WalkingCrowdProps } from './crowd'
+export { alive, carryLadder, glanceBack, nodAndPoint, pointAt, recoilFromBin, shrugAt, turnLag, turnToLight } from './acting'
 export { EMPTY_BIN, RELIGHT, emptyBin, guideAtGate, openGate, relight, relightPlan, setCone, standReady, walkBeside, type BagState, type ConeState, type RelightPlan } from './crews'

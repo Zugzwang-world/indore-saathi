@@ -8,6 +8,7 @@ import { useId, type ReactNode } from 'react'
 import { RimFilter } from '../../art'
 import { Shadow } from '../../kit/Lights'
 import { bone, clamp01, j, mix, reach, smooth01, tf, type At, type Pose } from '../things/base'
+import { alive } from './acting'
 import { Head, type HairKind } from './face'
 import { LOOK, inLight, mixC, rimAt, toneOf, type TimeOfDay } from './look'
 
@@ -91,6 +92,10 @@ export interface FigureProps extends At {
   lift?: number
   /** The light it stands in. A Light always names its key's side (see Light); with no light at all the figure has no rim. */
   light?: Light
+  /** The clock for its small life (alive: a breath, a blink, a weight shift, a glance); omit it and the pose is exactly as given. */
+  life?: number
+  /** Keeps its life out of step with its neighbours (default from its x and y). */
+  seed?: number
 }
 
 const f1 = (n: number) => n.toFixed(1)
@@ -242,8 +247,9 @@ export function phoneSpot({ x, y, s = 1, pose, flip }: { x: number; y: number; s
   return toScene([a.hdF[0] + cx * Math.cos(r) - cy * Math.sin(r), a.hdF[1] + cx * Math.sin(r) + cy * Math.cos(r)], pose, x, y, s, flip)
 }
 
-export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, atHand, lift = 0, light }: FigureProps) {
-  const p = pose
+export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, atHand, lift = 0, light, life, seed }: FigureProps) {
+  // a held figure's small life (breath, blink, weight, a glance), out of step with its neighbours (seed, else its x)
+  const p = life != null ? alive(pose ?? {}, life, seed ?? Math.round(x * 0.37 + y * 0.11)) : pose
   const time: TimeOfDay = light?.time ?? 'night'
   const night = clamp01(light?.night ?? 0)
   const rim = light ? clamp01(light.rim ?? 0.8) : 0 // no light named, no key: no rim (never a rim on a guessed side)
