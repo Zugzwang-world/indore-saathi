@@ -9,18 +9,14 @@ export const START = [0, 7000, 16000] as const
 export const M = {
   antic: 0, // beat 5's scene dims as one layer (to 450)
   foldA: 450, // the dark closes round the summit night: it is seen through one window, its frame comes in
-  foldB: 950, // the same picture, in its window, shrinks to one night's size
-  born: 1500, // tonight's window, the size of a near night and a little larger
-  ribbonIn: 800, // the wall of nights rises, far row first, and holds still with its gap open
-  fly: 1750, // after a lift (1,500: a small dip and a swell), tonight flies to the gap on one arc while its neighbours shuffle apart
-  landed: 2350, // in the gap, past it and back: it settles (to 2,600)
-  ripple: 2350, // one warm pulse runs out through the stack (to about 3,150); then a held beat on the remembered night
-  ring: 2700, // the loop grows in place (at 1.25) as the windows sweep onto its own track
+  foldB: 950, // the same picture, in its window, shrinks to one small lit night, settling under where the loop will be
+  born: 1500, // tonight: one small lit night, named, waiting
+  ring: 1300, // the loop grows in place (at RING_SCALE) with the memory round it, one ribbon, sweeping in from History
   ringDur: 800,
-  wrap: 2850, // half a second after tonight drops in: the windows sweep onto the loop's track in one ordered stream from tonight
-  stream: 1700, rowDur: 650, home: 4950, homeDur: 500, // tonight last: from its gap to the History stop, clicking shut at 5,300
-  lap: 5750, // a front of light once round the memory; the event nights flare gold as it passes
-  figure: 6400, // the memory at rest round the loop: tonight the largest and warmest, BCC's event nights gold; 2027
+  fly: 2300, // after a small dip and a swell, tonight flies on one arc into the ribbon at the History stop
+  landed: 2950, // in: a small bounce, its neighbours flick on, the ribbon has gained one
+  lap: 3300, // the light goes round once; the event nights flare gold and a few more beads stay lit as it passes
+  figure: 5400, // the hold: the memory at rest round the loop, BCC's thirteen gold, 2027 newly lit
 } as const
 
 /** Step 2 (beat ms). */
@@ -28,16 +24,16 @@ export const Q = {
   letGo: 7000, // the loop shrinks back (ENGINE, 900 ms); the orbit lets go
   ask: 7300, // the question lands as 6.1 clears, and is read alone for about 800 ms before either picture starts
   arches: 8400, // Day 1 puffs out with an overshoot, Day 90 a beat later
-  archGap: 2300, // Day 90 only once Day 1 has guessed, just before the chief turns to it
+  archGap: 2700, // Day 90 only once Day 1 has guessed, just before the chief turns to it
   nights: 9100, // Day 1's one night, then Day 90's thirteen poured one by one, each landing with a tick (to 11,300)
   lookL: 9300, // the chief turns to Day 1
   day1: 9700, // one person, one lit phone, one volunteer
   guesses: 10700,
-  lookR: 10900, // the chief turns to Day 90; Day 1 dims
-  day90: 11300, // the arch warms; nineteen arrive; phones light
-  crews90: 12600, // three volunteers stride in
-  figure: 13400,
-  lean: 11000, // the camera leans in to Day 90 (to 14,000)
+  lookR: 11300, // the chief turns to Day 90; Day 1 dims
+  day90: 11700, // the arch warms; nineteen arrive; phones light
+  crews90: 13000, // three volunteers stride in
+  figure: 14000,
+  lean: 11400, // the camera leans in to Day 90 (to 14,000)
 } as const
 
 /** Step 3 (beat ms). */

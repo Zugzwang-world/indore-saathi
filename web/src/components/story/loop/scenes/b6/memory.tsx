@@ -33,34 +33,27 @@ const WIN = { w: 440, h: (440 * 38) / 30 }
 /** Tonight's glass width on the stage at NightWindow's s (tonight is drawn 1.4 times). */
 const glassW = (s: number) => 30 * TILE.k * 1.4 * s
 /** Tonight's size once it is one night: a little larger than its place in the wall's gap. */
-const BORN_S = ribbonAt(NIGHTS_N).s * 1.14
+const BORN_S = 4.4 // one small lit night (about 78 units of glass), a little larger than where it lands
 
 /** Where tonight is at t (its centre) and its size (NightWindow's s, tonight's), and how far the fold has closed. */
+/** Where tonight waits once it is one small night: under the loop, clear of its floor, while the loop grows. */
+const BORN = { x: 1360, y: 640 }
 function tonightAt(t: number): { x: number; y: number; s: number } {
-  const gap = ribbonAt(NIGHTS_N)
+  const q = orbitAt(NIGHTS_N)
   if (t < M.fly) {
     const shrink = ph(t, M.foldB, M.born - M.foldB, CAM)
     // The lift before the flight: a small dip and a swell (anticipation), then it goes.
-    const lift = ph(t, M.born, M.fly - M.born)
-    return { x: FOLD.x, y: FOLD.y + 12 * Math.sin(Math.PI * lift), s: mix(WIN.w / glassW(1), BORN_S, shrink) * (1 + 0.08 * ARRIVE(lift)) }
+    const lift = ph(t, M.fly - 300, 300)
+    return { x: mix(FOLD.x, BORN.x, shrink), y: mix(FOLD.y, BORN.y, shrink) + 12 * Math.sin(Math.PI * lift), s: mix(WIN.w / glassW(1), BORN_S, shrink) * (1 + 0.08 * ARRIVE(lift)) }
   }
-  if (t < M.home) {
-    // One arc: a small dip first, then up and a little past the gap, then back into it.
-    const p = ph(t, M.fly, M.landed - M.fly, CAM)
-    const P = [[FOLD.x, FOLD.y], [FOLD.x - 70, FOLD.y + 60], [gap.x - 40, gap.y - 110], [gap.x, gap.y - 14]] as const
-    const u = 1 - p
-    const x = u * u * u * P[0][0] + 3 * u * u * p * P[1][0] + 3 * u * p * p * P[2][0] + p * p * p * P[3][0]
-    const y = u * u * u * P[0][1] + 3 * u * u * p * P[1][1] + 3 * u * p * p * P[2][1] + p * p * p * P[3][1]
-    // Past the gap and back, a little larger as it arrives, then settled.
-    const over = 1 + 0.07 * Math.sin(Math.PI * ph(t, M.landed - 120, 380))
-    return { x, y: y + 14 * ph(t, M.landed, 250, CAM), s: mix(BORN_S * 1.08, gap.s, p) * over }
-  }
-  // The last frame home: one arc from its gap to the History stop, growing to the largest thing in the frame, a small
-  // overshoot past its slot and back, then the click (the landing squash in Tonight).
-  const m = CAM(ph(t, M.home, M.homeDur))
-  const q = orbitAt(NIGHTS_N)
-  const over = 1 + 0.06 * Math.sin(Math.PI * ph(t, M.home + M.homeDur - 160, 360))
-  return { x: mix(gap.x, q.x, m), y: mix(gap.y, q.y, m) - 70 * Math.sin(Math.PI * m), s: mix(gap.s, q.s, m) * over }
+  // One arc into the ribbon at the History stop: up, a little past its slot, back into it with a bounce (Tonight's squash).
+  const p = ph(t, M.fly, M.landed - M.fly, CAM)
+  const P = [[BORN.x, BORN.y], [BORN.x + 40, BORN.y - 120], [q.x + 30, q.y - 140], [q.x, q.y - 10]] as const
+  const u = 1 - p
+  const x = u * u * u * P[0][0] + 3 * u * u * p * P[1][0] + 3 * u * p * p * P[2][0] + p * p * p * P[3][0]
+  const y = u * u * u * P[0][1] + 3 * u * u * p * P[1][1] + 3 * u * p * p * P[2][1] + p * p * p * P[3][1]
+  const bounce = -10 * Math.sin(Math.PI * ph(t, M.landed + 60, 260))
+  return { x, y: y + 10 * ph(t, M.landed - 60, 160, CAM) + bounce, s: mix(BORN_S, q.s, p) }
 }
 
 /**
@@ -75,14 +68,14 @@ export function Tonight({ t, life, view, uid }: { t: number; life: number; view:
   const shrink = ph(t, M.foldB, M.born - M.foldB, CAM)
   const at = tonightAt(t)
   const breathe = life > 0 && t >= M.figure ? 1 + 0.04 * sway(99, life, 0.4) : 1
-  const [ax, ay] = landing(t, M.landed), [cx2, cy2] = landing(t, M.home + M.homeDur), bx = ax * cx2, by = ay * cy2
+  const [bx, by] = landing(t, M.landed)
   const k = (glassW(at.s) / WIN.w) * breathe
   const W = mix(view.w * 1.3, WIN.w, close), H = mix(view.h * 1.3, WIN.h, close)
   const f = WIN.w * 0.09 // ART's frame, in the picture's own units
   const x0 = FOLD.x - WIN.w / 2, y0 = FOLD.y - WIN.h / 2
   // Its light: on as it becomes one night, one pulse that ripples out, brightest once it rests.
-  const pulse = Math.sin(Math.PI * ph(t, M.ripple, 420)) + 0.9 * Math.sin(Math.PI * ph(t, M.home + M.homeDur, 650))
-  const glow = shrink * (0.55 + 0.35 * pulse) + 0.35 * ph(t, M.home + M.homeDur, 600)
+  const pulse = Math.sin(Math.PI * ph(t, M.landed, 650))
+  const glow = shrink * (0.55 + 0.35 * pulse) + 0.25 * ph(t, M.landed, 600)
   return (
     <g transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${(k * bx).toFixed(4)} ${(k * by).toFixed(4)}) translate(${-FOLD.x} ${-FOLD.y})`}>
       <defs>
@@ -151,72 +144,59 @@ export function MemorySky({ view, k = 1 }: { view: View; uid: string; k?: number
   )
 }
 
-/** Where one night is at t: its row rising, held, drawn back with the camera, then wrapped round the loop in one move. */
+/**
+ * The memory is one ribbon, beat 3's, wrapped round the loop: it comes in with the loop as it grows (sweeping round from
+ * the History stop), never beside a wall. BCC's thirteen event nights are larger window pictures, warm and picked out;
+ * every other night is a small dim bead.
+ */
+const EVENT_K = 4.6
 function placeOf(i: number, t: number): { x: number; y: number; s: number; o: number } {
-  const r = ribbonAt(i, ph(t, M.fly + 80, 520, CAM)) // the near row's neighbours shuffle apart as tonight comes
-  const row = rowOf(i)
-  // The half year comes up row by row, the oldest (far) row first, a small rise each (a sweep, not a pop).
-  const rise = ph(t, M.ribbonIn + (ROWS - 1 - row) * 60, 380, ARRIVE)
-  const o0 = wallO(i)
-  if (t < M.wrap) return { x: r.x, y: r.y + 22 * (1 - rise), s: r.s, o: rise * o0 }
-  // A row at a time, the far rows first: each frame lifts off on its own arc (the centre of its row a little before
-  // its ends), passes its place by a hair and settles back; the far rows come out of the dark as they fly.
-  const start = M.wrap + (thetaOf(i) / TAU) * M.stream // one ordered stream from tonight, round the loop
-  const m = CAM(ph(t, start, M.rowDur))
   const q = orbitAt(i)
-  const dx = q.x - ORBIT.cx, dy = q.y - ORBIT.cy, d = Math.hypot(dx, dy) || 1
-  const out = Math.sin(Math.PI * m) * 36 - 8 * Math.sin(Math.PI * ph(t, start + M.rowDur - 120, 300))
-  return { x: mix(r.x, q.x, m) + (dx / d) * out, y: mix(r.y, q.y, m) + (dy / d) * out - 40 * Math.sin(Math.PI * m), s: mix(r.s, q.s, m), o: mix(o0, 1, m) }
+  const o = ph(t, M.ring + 250 + (thetaOf(i) / TAU) * 600, 260)
+  return { x: q.x, y: q.y, s: NIGHTS[i].size > 0 ? q.s * EVENT_K : q.s, o }
 }
 
-/** The glow that ripples out from tonight through its neighbours once it has settled: one ring of light, fading. */
-const GAP_AT = ribbonAt(NIGHTS_N)
+/** The ribbon gains one: as tonight lands, its neighbours flick on, nearest first. */
+const GAP_AT = orbitAt(NIGHTS_N)
 function ripple(i: number, t: number): number {
-  if (t < M.ripple || t > M.ripple + 900) return 0
-  const r = ribbonAt(i)
+  if (t < M.landed || t > M.landed + 900) return 0
+  const r = orbitAt(i)
   const d = Math.hypot(r.x - GAP_AT.x, (r.y - GAP_AT.y) * 1.5)
-  const front = (t - M.ripple) * 1.15
-  return Math.max(0, 1 - Math.abs(front - d) / 120) * Math.max(0, 1 - d / 760)
+  const front = (t - M.landed) * 0.9
+  return Math.max(0, 1 - Math.abs(front - d) / 90) * Math.max(0, 1 - d / 520)
 }
 
 /** When the lap's front of light reaches night i (it goes once round, clockwise from tonight). */
-const LAP_MS = M.figure - M.lap - 80
+const LAP_MS = M.figure - M.lap - 200
 const lapAt = (i: number) => M.lap + (thetaOf(i) / TAU) * LAP_MS
 
-/** The memory: the half year's nights, as the wall and then round the loop, and the lap of light. Tonight last. */
+/** The memory round the loop, the lap of light, and tonight flying into it. */
 export function Memory({ t, life, view, uid }: { t: number; life: number; view: View; uid: string }): ReactElement {
   const placed = NIGHTS.filter((n) => !n.tonight).map((n) => ({ n, at: placeOf(n.i, t) }))
-  placed.sort((a, b) => a.at.y - b.at.y) // the back first, the front last
+  placed.sort((a, b) => a.at.s - b.at.s) // the event nights over the beads
   const nights = placed.map(({ n, at }) => {
-    // Lit as a wall; a little lower once wrapped; the lap brings each night up as it passes, then it rests dim.
     const passAt = lapAt(n.i)
     const pass = Math.max(0, 1 - Math.abs(t - passAt) / 260)
-    const rest = ph(t, passAt + 200, 500)
-    // The eighteen pictures lit as a wall; the texture behind dim; once wrapped and passed by the lap, every night rests
-    // dim except BCC's event nights, picked out in gold.
+    const after = t > passAt + 200
     const gold = n.size > 0
-    const near = isNear(n.i)
-    // ART round 4: tonight is the only window fully lit; the others sit at 0.4 to 0.7, the event nights a little brighter.
-    const lit0 = near ? (gold ? 0.85 : 0.62 + 0.08 * hash(n.i, 9)) : 0.3 + 0.25 * hash(n.i, 9)
-    const lit = mix(lit0, gold ? 0.85 : REST.lit, rest) + 0.25 * pass
-    const flare = Math.max(ripple(n.i, t), n.size > 0 ? pass * (n.size === 3 ? 1.3 : 0.8) : 0.35 * pass)
+    // Each turn of the light leaves a few more beads lit (brief 1.2): about one in four once it has passed.
+    const lit = gold ? 0.9 : (after && hash(n.i, 7) < 0.28 ? 0.62 : 0.26) + 0.35 * pass
+    const flare = Math.max(ripple(n.i, t), gold ? 0.35 + pass * (n.size === 3 ? 1.3 : 0.9) : 0.4 * pass)
     const tw = life > 0 && t >= M.figure ? 0.05 * sway(n.i, life, 0.6) : 0
-    const scene = clamp01((at.s - 1.9) / 1.0)
     return (
-      <NightWindow key={n.i} i={n.i} x={at.x} y={at.y} s={at.s} lit={Math.min(1, lit) + tw} ev={gold ? mix(near ? 0.5 : 0.7, 1, rest) + pass * 0.4 : 0}
-        size={n.size} flare={flare} o={at.o * (gold ? 1 : mix(near ? 1 : 0.85, REST.o, rest))} scene={scene} halo={gold ? 1 : mix(1, 0.4, rest)} />
+      <NightWindow key={n.i} i={n.i} x={at.x} y={at.y} s={at.s} lit={Math.min(1, lit) + tw} ev={gold ? 1 : 0}
+        size={n.size} flare={flare} o={at.o * (gold ? 1 : 0.7)} scene={gold ? 1 : 0} halo={gold ? 1 : 0.3} />
     )
   })
   const tn = tonightAt(t)
   const half = (glassW(tn.s) * 1.27) / 2
-  // Its name where it rests: under it in the gap through the held beat, under it at the History stop at the end;
-  // never while it moves.
-  const nameO = Math.max(shown(t, M.landed + 300, 300, M.home, 200), shown(t, M.home + M.homeDur + 250, 400))
+  // Its name while it is one small night waiting under the loop; gone as it flies into the memory.
+  const nameO = shown(t, M.born, 300, M.fly - 100, 200)
   return (
     <g>
       {nights}
       <Tonight t={t} life={life} view={view} uid={uid} />
-      {nameO > 0.01 && <Label x={t >= M.home + M.homeDur ? tn.x + half * 0.95 + 80 : tn.x} y={t >= M.home + M.homeDur ? tn.y + 12 : tn.y + half + 46} size={34} tone="amber" o={nameO}>{TONIGHT}</Label>}
+      {nameO > 0.01 && <Label x={tn.x} y={tn.y + half + 40} size={34} tone="amber" o={nameO}>{TONIGHT}</Label>}
     </g>
   )
 }
