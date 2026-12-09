@@ -57,6 +57,7 @@ function Defs() {
       <radialGradient id="vig" cx=".5" cy=".48" r=".75"><stop offset=".55" stopColor="#0B0716" stopOpacity="0" /><stop offset="1" stopColor="#0B0716" stopOpacity=".72" /></radialGradient>
       <linearGradient id="d2shadow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#05030B" stopOpacity=".6" /><stop offset="1" stopColor="#05030B" stopOpacity="0" /></linearGradient>
       <linearGradient id="d2glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#CDBFE8" stopOpacity=".22" /><stop offset=".18" stopColor="#FFFFFF" stopOpacity=".32" /><stop offset=".3" stopColor="#CDBFE8" stopOpacity=".06" /><stop offset=".85" stopColor="#CDBFE8" stopOpacity=".1" /><stop offset="1" stopColor="#FFFFFF" stopOpacity=".26" /></linearGradient>
+      <radialGradient id="d2scrim"><stop offset="0" stopColor="#0E0A1C" stopOpacity=".75" /><stop offset=".6" stopColor="#0E0A1C" stopOpacity=".45" /><stop offset="1" stopColor="#0E0A1C" stopOpacity="0" /></radialGradient>
       <filter id="d2soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" /></filter>
     </defs>
   )
@@ -71,15 +72,17 @@ function FrameA({ t, lt, P, href }: { t: number; lt: number; P: ReturnType<typeo
   const speed = 1 - walkK // how fast she is still going
   const foot = P.pt([...along(s, 2.3), 0] as V3)
   const hpx = P.scale(foot[2]) * 1.62 * 2.3 // her height on screen: 1.62 m at a 2.3 hero scale (figures and props are oversize, as on a model)
-  // the camera trucks right a little over the step: near things pass faster than far ones (a pan keeps the plate's raster cached)
-  const pan = mix(0, 26, ease(span(t, 0, 4000)))
+  // the camera pushes in on her over the step; the auto at the lens grows faster than the street (near things move more)
+  const push = mix(1, 1.06, ease(span(t, 0, 4000)))
+  const ox = foot[0], oy = foot[1] - hpx * 0.6
+  const at = (x: number, y: number): [number, number] => [ox + (x - ox) * push, oy + (y - oy) * push]
   const lamps = LAMPS.map((l) => ({ ...l, head: P.pt([l.at[0], l.at[1], LAMP_H] as V3) })).filter((l) => l.head[2] > 1)
   // the dead lamp tries once, early, and gives up
   const flick = t < 900 ? [0.35, 0, 0.5, 0, 0, 0.2, 0, 0][Math.floor(t / 110) % 8] : 0
   const phoneOn = ease(span(t, 2950, 3250))
   return (
     <>
-    <g transform={`translate(${-pan} 0)`}>
+    <g transform={`translate(${ox} ${oy}) scale(${push}) translate(${-ox} ${-oy})`}>
       <image href={href} width="1600" height="900" />
       {/* lamp heads: warm, breathing a little each; the dead one grey */}
       {lamps.map((l, i) => {
@@ -107,8 +110,8 @@ function FrameA({ t, lt, P, href }: { t: number; lt: number; P: ReturnType<typeo
       {/* the phone's light, the only light on her face */}
       {phoneOn > 0 && <circle cx={foot[0] - hpx * 0.07} cy={foot[1] - hpx * 0.74} r={hpx * 0.2} fill="url(#d2screen)" opacity={phoneOn * (0.75 + 0.05 * Math.sin(lt / 300))} style={{ mixBlendMode: 'screen' }} />}
     </g>
-    <image href={AUTO} x={1180 - pan * 3.2} y={600} width="560" height="420" />
-    <Report t={t} x={foot[0] - hpx * 0.07 - pan} y={foot[1] - hpx * 0.7} />
+    <g transform={`translate(${ox} ${oy}) scale(${1 + (push - 1) * 2.4}) translate(${-ox} ${-oy})`}><image href={AUTO} x={1180} y={600} width="560" height="420" /></g>
+    <Report t={t} x={at(foot[0] - hpx * 0.07, 0)[0]} y={at(0, foot[1] - hpx * 0.7)[1]} />
     <Label x={64} y={96} text="BCC, summit night" sub="22:05, the parking road" k={ease(span(t, 200, 900))} />
     </>
   )
@@ -239,8 +242,9 @@ const AUTO = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmln
 function Label({ x, y, text, sub, k }: { x: number; y: number; text: string; sub?: string; k: number }) {
   return (
     <g opacity={k} transform={`translate(${x} ${y + (1 - k) * 8})`} fontFamily={FONT}>
-      <text fontWeight="900" fontSize="44" fill={CREAM} stroke="#140E24" strokeOpacity=".7" strokeWidth="7" strokeLinejoin="round" paintOrder="stroke">{text}</text>
-      {sub && <text y="44" fontWeight="800" fontSize="28" fill={AMBER} stroke="#140E24" strokeOpacity=".7" strokeWidth="6" strokeLinejoin="round" paintOrder="stroke">{sub}</text>}
+      <ellipse cx="190" cy="12" rx="330" ry="90" fill="url(#d2scrim)" />
+      <text fontWeight="900" fontSize="44" fill={CREAM}>{text}</text>
+      {sub && <text y="44" fontWeight="800" fontSize="28" fill={AMBER}>{sub}</text>}
     </g>
   )
 }
@@ -294,9 +298,9 @@ function FrameB({ t, lt, href }: { t: number; lt: number; href: string }) {
       {/* the jars: each its own shape, lit by what it holds */}
       {JARS.map((jar, i) => <Jar key={jar.name} jar={jar} filled={i === 0 ? burst : 0} lt={lt} i={i} />)}
       {/* the piece in flight, then its beads */}
-      {peel > 0 && burst < 0.15 && <path d={`M${from[0]} ${from[1]} Q${mix(from[0], fx, 0.5)} ${Math.min(from[1], fy) - 120 * fly} ${fx} ${fy}`} stroke={RED} strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" fill="none" opacity=".7" />}
-      {peel > 0 && burst < 0.15 && (
-        <g transform={`translate(${fx} ${fy}) rotate(${mix(-3, 14, fly) + Math.sin(fly * 9) * 3 * (1 - fly)}) scale(${mix(1, 0.6, fly)})`}>
+      {peel > 0 && burst < 0.3 && <path d={`M${from[0]} ${from[1]} Q${mix(from[0], fx, 0.5)} ${Math.min(from[1], fy) - 120 * fly} ${fx} ${fy}`} stroke={RED} strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" fill="none" opacity=".7" />}
+      {peel > 0 && burst < 0.3 && (
+        <g opacity={1 - span(burst, 0, 0.3)} transform={`translate(${fx} ${fy}) rotate(${mix(-3, 14, fly) + Math.sin(fly * 9) * 3 * (1 - fly)}) scale(${mix(1, 0.6, fly)})`}>
           <rect x="-8" y="-38" width="360" height="50" rx="7" fill={RED} />
           <text x="4" y="0" fontFamily={FONT} fontWeight="800" fontSize="34" fill="#FFFFFF">BCC parking road.</text>
         </g>
@@ -331,6 +335,7 @@ function Jar({ jar, filled, lt, i }: { jar: (typeof JARS)[number]; filled: numbe
       <path d={body} fill="#1E1630" opacity=".55" />
       <path d={body} fill="url(#d2glass)" stroke="#E6D9FF" strokeOpacity=".45" strokeWidth="2" />
       <JarIcon shape={shape} x={x} y={y - h * 0.5} />
+      {Array.from({ length: jar.n }, (_, k) => <circle key={k} cx={x + ((k % 3) - 1) * 40} cy={y - 24 - Math.floor(k / 3) * 34} r="13" fill="none" stroke="#E6D9FF" strokeOpacity=".35" strokeWidth="2" strokeDasharray="3 4" />)}
       {shape !== 'flask' && <rect x={x - w * 0.5 + 6} y={y - h - 10} width={w - 12} height="12" rx="4" fill="#8C6A3A" />}
       <text x={x} y={y + 40} textAnchor="middle" fontFamily={FONT} fontWeight="800" fontSize="28" fill={CREAM} aria-label={name}>{jar.lines.map((l, k) => <tspan key={k} x={x} dy={k ? 30 : 0}>{l}</tspan>)}</text>
     </g>
