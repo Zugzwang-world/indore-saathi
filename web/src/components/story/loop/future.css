@@ -328,3 +328,54 @@
 .lp-f-bottom .lp-f-name { justify-content: center; }
 .lp-narrow .lp-f-left { grid-row: auto; }
 .lp-narrow .lp-f-bottom { margin-top: 0; justify-items: start; text-align: left; }
+
+/* LOOP list 6. The sun behind 2036: its glow feathers out (no hard edge), the disc is clipped at the horizon. */
+.lp-f-sun {
+  clip-path: none;
+  background: radial-gradient(circle, rgba(255, 214, 150, 0.42) 0, rgba(230, 140, 100, 0.18) 36%, rgba(217, 120, 90, 0) 70%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 44%, transparent 58%); mask-image: linear-gradient(to bottom, #000 44%, transparent 58%);
+}
+.lp-f-sun::after { display: none; }
+.lp-f-sun::before {
+  content: ''; position: absolute; inset: 28%; border-radius: 50%;
+  background: radial-gradient(circle, #FFF0C8 0, #FFD08A 60%, rgba(255, 208, 138, 0) 71%);
+  clip-path: inset(0 0 50% 0);
+}
+/* The 2026 column wide enough for three lines; the 2027 line still in three. */
+.lp-f-steps { grid-template-columns: minmax(0, 1.42fr) minmax(0, 2.12fr) minmax(0, 1.12fr); }
+/* Each text block arrives once, its own way. */
+.lp-future.is-build .lp-f-warm { animation: lp-f-warm 620ms ease-out both; }
+.lp-future.is-build .lp-f-ease { animation: lp-f-ease 640ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+.lp-future.is-build .lp-f-spread { animation: lp-f-spread 700ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+.lp-f-hook > .lp-f-ease { display: block; }
+@keyframes lp-f-warm { from { opacity: 0; filter: blur(4px); color: #FFC27A; } to { opacity: 1; filter: none; } }
+@keyframes lp-f-ease { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes lp-f-spread { from { opacity: 0; letter-spacing: 0.18em; } to { opacity: 1; letter-spacing: normal; } }
+/* The name grows out of the loop's last light, from its middle, with an ease and a settle; its warm copy cools off. */
+.lp-future.is-build .lp-f-land { animation: lp-f-grownm 760ms cubic-bezier(0.25, 0.1, 0.2, 1) both; transform-origin: 50% 60%; }
+@keyframes lp-f-grownm {
+  0% { opacity: 0; transform: scale(0.35); }
+  30% { opacity: 1; }
+  70% { transform: scale(1.025); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.lp-future.is-build .lp-f-brandlit { animation: lp-f-cool 900ms ease-out both; }
+.lp-future.is-build .lp-f-spark0 { animation-duration: 640ms; }
+/* The woman from the arrival, in the loop's corner with her phone. */
+.lp-f-citizen { grid-row: 2; grid-column: 1; align-self: end; justify-self: start; position: relative; z-index: 1; margin-left: calc(var(--u) * 6); }
+.lp-f-citizen > svg { display: block; height: calc(var(--u) * 170); width: auto; aspect-ratio: 190 / 250; overflow: visible; }
+.lp-narrow .lp-f-citizen { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-future.is-build .lp-f-warm, .lp-future.is-build .lp-f-ease, .lp-future.is-build .lp-f-spread, .lp-future.is-build .lp-f-land { animation: none; }
+  .lp-future.is-build .lp-f-brandlit, .lp-future.is-build .lp-f-spark0 { animation: none; opacity: 0; }
+}
+
+.lp-f-in { grid-template-columns: minmax(0, 33fr) minmax(0, 67fr); }
+.lp-f-steps { grid-template-columns: minmax(0, 1.3fr) minmax(0, 2.45fr) minmax(0, 1.08fr); column-gap: calc(var(--u) * 16); }
+/* A year is written only when its drawing lands: nothing of it shows before (no faint years waiting on the page). */
+.lp-future.is-build .lp-f-year.lp-f-light { animation-name: lp-f-yearin; animation-duration: 700ms; display: inline-block; }
+@keyframes lp-f-yearin {
+  0% { opacity: 0; transform: scale(0.8); text-shadow: none; }
+  45% { opacity: 1; transform: scale(1.06); text-shadow: 0 0 14px rgba(255, 196, 120, 0.9); }
+  100% { opacity: 1; transform: none; }
+}
