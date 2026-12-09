@@ -153,7 +153,6 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
               pose={{ breath: breathOf(j + 7, life) }} o={shown(t, Q.day1 + 450, 200)} />
           })}
         </Arch>
-        <Pile side={0} t={t} n={int(fig('PLAN_DAY1_CROWD'))} label={fig('PLAN_DAY1_CROWD')} at={Q.day1 + 800} />
         <Label x={ARCH_X[0]} y={ARCH.crown + 150} size={44} o={shown(t, Q.guesses, 260) * 0.92}>{say('guesses')}</Label>
         <Heading side={0} t={t} title={say('day1')} seen={fig('PLAN_DAY1_NIGHTS')} count={SEEN1.length ? 1 : 0} />
       </g>
@@ -163,7 +162,6 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
         </Arch>
       )}
       <g opacity={goneO}>
-        <Pile side={1} t={t} n={int(fig('PLAN_DAY90_CROWD'))} label={fig('PLAN_DAY90_CROWD')} at={Q.day90 + 900} />
         <Heading side={1} t={t} title={say('day90')} seen={fig('PLAN_DAY90_NIGHTS')} count={SEEN90.length} />
       </g>
       <g transform={awayT} opacity={goneO}>
@@ -180,15 +178,17 @@ function Arch({ side, t, uid, view, dim, warm = 0, children }: { side: 0 | 1; t:
   const at = Q.arches + side * Q.archGap
   const draw = ph(t, at, 500, SMALL)
   const fill = ph(t, at + 150, 400, SMALL)
-  // No pop from nothing: Day 1 buds off tonight's card, Day 90 out of the ring as it lets go; each grows to its place.
+  // No pop from nothing: both clouds come out of the chief's head (they are his thoughts), each growing to its place,
+  // then a squash on arrival and a settle.
   const u = ph(t, at, 640)
   const g = u >= 1 ? 1 : ARRIVE(u)
-  const o0 = side === 0 ? orbitAt(NIGHTS_N) : { x: RING_STAGE.x, y: RING_STAGE.y }
+  const o0 = { x: SAFE_W / 2 - 20, y: GROUND - 150 }
   const mid = ARCH.foot - ARCH.h / 2
-  const puff = u >= 1 ? 1 : mix(0.06, 1, g) * (1 + 0.05 * Math.sin(Math.PI * u))
+  const puff = u >= 1 ? 1 : mix(0.04, 1, g)
+  const sq = 0.07 * Math.sin(Math.PI * ph(t, at + 560, 320))
   const bx = mix(o0.x, ARCH_X[side], g), by = mix(o0.y, mid, g)
   return (
-    <g transform={puff === 1 ? undefined : `translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${puff.toFixed(4)}) translate(${-ARCH_X[side]} ${-mid})`}>
+    <g transform={puff === 1 && sq === 0 ? undefined : `translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${(puff * (1 + sq)).toFixed(4)} ${(puff * (1 - sq)).toFixed(4)}) translate(${-ARCH_X[side]} ${-mid})`}>
       <g clipPath={`url(#${uid}-arch${side})`} opacity={fill}>
         {/* Day 1 half-sketched: BCC in pencil grey (no colour, lifted toward paper), its lamp unlit. */}
         <g transform={insideOf(side)} filter={side === 0 ? `url(#${uid}-pencil)` : undefined}>
@@ -223,47 +223,21 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
   const x = ARCH_X[side]
   return (
     <g>
-      <Label x={x} y={ARCH.crown - 185} size={50} dim={side === 0} o={t >= Q.arches + side * Q.archGap + 380 ? 1 : 0}>{title}</Label>
+      <Label x={x} y={ARCH.crown - 205} size={50} dim={side === 0} o={t >= Q.arches + side * Q.archGap + 380 ? 1 : 0}>{title}</Label>
       {/* One short number beside its pile of nights, no sentence on the rim. */}
       {count > 0 && (() => {
         const c = crownAt(side, count - 1, count)
-        return <Label x={c.x + tileW(1) / 2 + 22} y={c.y + 14} size={46} anchor="start" dim={side === 0} o={shown(t, Q.nights + 500 + side * 1700, 300)}>{seen}</Label>
+        return <Label x={c.x + tileW(1) / 2 + 22} y={c.y + 14} size={46} anchor="start" dim={side === 0} o={shown(t, side ? Q.lookR + 100 * SEEN90.length + 450 : Q.nights + 600, 300)}>{seen}</Label>
       })()}
-    </g>
-  )
-}
-
-/**
- * The reports as things: a pile of report slips beside its cloud's foot (Day 1 one, Day 90 nineteen, fanned), each a
- * small paper with its lines, and one short number under it.
- */
-function Pile({ side, t, n, label, at }: { side: 0 | 1; t: number; n: number; label: string; at: number }): ReactElement | null {
-  const o = shown(t, at, 300)
-  if (o <= 0.01) return null
-  const x = side === 0 ? ARCH_X[0] - ARCH.w / 2 - 62 : ARCH_X[1] + ARCH.w / 2 + 62
-  const y = ARCH.foot - 120
-  return (
-    <g opacity={o}>
-      {Array.from({ length: Math.max(1, n) }, (_, j) => {
-        const a = n > 1 ? -50 + (100 * j) / (n - 1) : 0
-        const k = ph(t, at + j * 40, 200, ARRIVE)
-        return (
-          <g key={j} transform={`rotate(${(a * k).toFixed(1)} ${x} ${y + 30})`} opacity={k}>
-            <rect x={x - 13} y={y - 18} width={26} height={34} rx={3} fill="#FFF3E6" stroke="#2A1E2E" strokeOpacity={0.25} />
-            <path d={`M${x - 8} ${y - 8}h16M${x - 8} ${y - 1}h16M${x - 8} ${y + 6}h10`} stroke="#2A1E2E" strokeOpacity={0.45} strokeWidth={1.6} />
-          </g>
-        )
-      })}
-      <Label x={x} y={y + 76} size={46} dim={side === 0}>{label}</Label>
     </g>
   )
 }
 
 
 /** A crown's tile size: the nights as separate tiles, the large events larger (NightWindow is TILE.w wide at s 1). */
-const CROWN_S = 2.8 // NightTile about 1.18: as tall as the "Day 90" label, the same window as 6.1's
+const CROWN_S = 2.4 // NightTile about 1.18: as tall as the "Day 90" label, the same window as 6.1's
 const tileW = (size: number) => TILE.w * CROWN_S * (size === 3 ? 1.3 : size === 2 ? 1.15 : 1)
-const CROWN_GAP = 10
+const CROWN_GAP = 8
 
 /** Where night j of a crown's row lands: a row of separate tiles centred over its arch, each its own width apart. */
 export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: number } {
@@ -274,7 +248,7 @@ export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: numb
   for (let k = 0; k < j; k++) x += tileW(sizes[k]) + CROWN_GAP
   // Feet on one line: a larger tile stands taller, not lower.
   const h = (tileW(sizes[j] ?? 1) / TILE.w) * TILE.h * 0.5
-  return { x: x + tileW(sizes[j] ?? 1) / 2, y: ARCH.crown - 120 - h }
+  return { x: x + tileW(sizes[j] ?? 1) / 2, y: ARCH.crown - 110 - h }
 }
 
 /** The orbit letting go (the loop shrinks back), and the two memories flying to their crowns. */
@@ -282,11 +256,12 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
   const go = ph(t, Q.letGo, 600, LEAVE)
   const seen90 = new Set(SEEN90.map((n) => n.i))
   const last = SEEN90.length ? SEEN90[SEEN90.length - 1].i : -1
+  // The rest of the memory dims where it stands (no drift, no scatter); only BCC's thirteen stay lit in the ring.
   const plain = go < 1
     ? NIGHTS.map((n) => {
       if (seen90.has(n.i)) return null
       const q = orbitAt(n.i)
-      const x = q.x + (q.x - SAFE_W / 2) * 0.12 * go, y = q.y + (q.y - 423) * 0.12 * go
+      const x = q.x, y = q.y
       return n.tonight
         ? <NightWindow key={n.i} x={x} y={y} s={q.s} tonight o={1 - ph(t, Q.arches + 120, 300)} sky={sky} />
         : <NightWindow key={n.i} i={n.i} x={x} y={y} s={q.s} lit={REST.lit} ev={n.size > 0 ? 0.25 : 0} size={n.size} o={(1 - go) * REST.o} halo={0.4} sky={sky} />
@@ -301,7 +276,7 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
     const [sx, sy] = landing(t, start + 520)
     return (
       <g key={key} transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`}>
-        <NightWindow i={n.i} x={0} y={0} s={mix(a.s, CROWN_S, p)} lit={1} ev={1} size={n.size} halo={mix(1, 0.3, p)} sky={sky} flare={t > start + 520 ? 0.9 * (1 - ph(t, start + 520, 280)) : 0} />
+        <NightWindow i={n.i} x={0} y={0} s={mix(a.s, CROWN_S, p)} lit={1} ev={1} size={n.size} halo={mix(1, 0.3, p)} sky={sky} flare={t > start + 520 ? 0.9 * (1 - ph(t, start + 520, 280)) : 0.8 * Math.sin(Math.PI * ph(t, Q.letGo + 200, 700))} />
       </g>
     )
   }
@@ -309,7 +284,7 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
     <g>
       {plain}
       {SEEN1.length > 0 && last >= 0 && t >= Q.nights && fly(last, 0, 0, 1, Q.nights, 'd1')}
-      {SEEN90.map((n, j) => fly(n.i, 1, j, SEEN90.length, Q.nights + 300 + j * 130, `d90-${n.i}`))}
+      {SEEN90.map((n, j) => fly(n.i, 1, j, SEEN90.length, Q.lookR + j * 100, `d90-${n.i}`))}
     </g>
   )
 }

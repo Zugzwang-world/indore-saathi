@@ -13,7 +13,7 @@ import { CREW_COLOR, Tick } from './cast'
 import { ARRIVE, CAM, SMALL, clamp01, landing, mix, ph, rand, shown, sway } from './ease'
 import { Haze, LAMP, Sky, TIME, WOOD } from '../../art'
 import { Glow, hash } from '../../kit'
-import { Label, NIGHTS, NIGHTS_N, NightWindow, ORBIT, REST, ROWS, TILE, isNear, orbitAt, ribbonAt, rowOf, thetaOf } from './props'
+import { Label, NIGHTS, NIGHTS_N, NightWindow, ORBIT, REST, ROWS, TILE, orbitAt, ribbonAt, rowOf, thetaOf, wallO, isNear } from './props'
 import { say as sayIn } from '../../figs'
 import { M } from './time'
 
@@ -34,8 +34,6 @@ const WIN = { w: 440, h: (440 * 38) / 30 }
 const glassW = (s: number) => 30 * TILE.k * 1.4 * s
 /** Tonight's size once it is one night: a little larger than its place in the wall's gap. */
 const BORN_S = ribbonAt(NIGHTS_N).s * 1.14
-/** The camera's pull-back while the loop grows: the wall draws back toward the loop's middle. */
-const PULL = { x: SAFE_W / 2, y: 470, k: 0.64 }
 
 /** Where tonight is at t (its centre) and its size (NightWindow's s, tonight's), and how far the fold has closed. */
 function tonightAt(t: number): { x: number; y: number; s: number } {
@@ -46,7 +44,7 @@ function tonightAt(t: number): { x: number; y: number; s: number } {
     const lift = ph(t, M.born, M.fly - M.born)
     return { x: FOLD.x, y: FOLD.y + 12 * Math.sin(Math.PI * lift), s: mix(WIN.w / glassW(1), BORN_S, shrink) * (1 + 0.08 * ARRIVE(lift)) }
   }
-  if (t < M.ring) {
+  if (t < M.home) {
     // One arc: a small dip first, then up and a little past the gap, then back into it.
     const p = ph(t, M.fly, M.landed - M.fly, CAM)
     const P = [[FOLD.x, FOLD.y], [FOLD.x - 70, FOLD.y + 60], [gap.x - 40, gap.y - 110], [gap.x, gap.y - 14]] as const
@@ -57,11 +55,12 @@ function tonightAt(t: number): { x: number; y: number; s: number } {
     const over = 1 + 0.07 * Math.sin(Math.PI * ph(t, M.landed - 120, 380))
     return { x, y: y + 14 * ph(t, M.landed, 250, CAM), s: mix(BORN_S * 1.08, gap.s, p) * over }
   }
-  const k = mix(1, PULL.k, ph(t, M.ring, M.ringDur, CAM))
-  const wx = PULL.x + (gap.x - PULL.x) * k, wy = PULL.y + (gap.y - PULL.y) * k, ws = gap.s * k
-  const m = CAM(ph(t, M.wrap, M.wrapDur))
+  // The last frame home: one arc from its gap to the History stop, growing to the largest thing in the frame, a small
+  // overshoot past its slot and back, then the click (the landing squash in Tonight).
+  const m = CAM(ph(t, M.home, M.homeDur))
   const q = orbitAt(NIGHTS_N)
-  return { x: mix(wx, q.x, m), y: mix(wy, q.y, m) - 30 * Math.sin(Math.PI * m), s: mix(ws, q.s, m) }
+  const over = 1 + 0.06 * Math.sin(Math.PI * ph(t, M.home + M.homeDur - 160, 360))
+  return { x: mix(gap.x, q.x, m), y: mix(gap.y, q.y, m) - 70 * Math.sin(Math.PI * m), s: mix(gap.s, q.s, m) * over }
 }
 
 /**
@@ -76,14 +75,14 @@ export function Tonight({ t, life, view, uid }: { t: number; life: number; view:
   const shrink = ph(t, M.foldB, M.born - M.foldB, CAM)
   const at = tonightAt(t)
   const breathe = life > 0 && t >= M.figure ? 1 + 0.04 * sway(99, life, 0.4) : 1
-  const [bx, by] = landing(t, M.landed)
+  const [ax, ay] = landing(t, M.landed), [cx2, cy2] = landing(t, M.home + M.homeDur), bx = ax * cx2, by = ay * cy2
   const k = (glassW(at.s) / WIN.w) * breathe
   const W = mix(view.w * 1.3, WIN.w, close), H = mix(view.h * 1.3, WIN.h, close)
   const f = WIN.w * 0.09 // ART's frame, in the picture's own units
   const x0 = FOLD.x - WIN.w / 2, y0 = FOLD.y - WIN.h / 2
   // Its light: on as it becomes one night, one pulse that ripples out, brightest once it rests.
-  const pulse = Math.sin(Math.PI * ph(t, M.ripple, 420))
-  const glow = shrink * (0.55 + 0.35 * pulse) + 0.25 * ph(t, M.figure - 300, 500)
+  const pulse = Math.sin(Math.PI * ph(t, M.ripple, 420)) + 0.9 * Math.sin(Math.PI * ph(t, M.home + M.homeDur, 650))
+  const glow = shrink * (0.55 + 0.35 * pulse) + 0.35 * ph(t, M.home + M.homeDur, 600)
   return (
     <g transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${(k * bx).toFixed(4)} ${(k * by).toFixed(4)}) translate(${-FOLD.x} ${-FOLD.y})`}>
       <defs>
@@ -158,16 +157,16 @@ function placeOf(i: number, t: number): { x: number; y: number; s: number; o: nu
   const row = rowOf(i)
   // The half year comes up row by row, the oldest (far) row first, a small rise each (a sweep, not a pop).
   const rise = ph(t, M.ribbonIn + (ROWS - 1 - row) * 60, 380, ARRIVE)
-  const k = mix(1, PULL.k, ph(t, M.ring, M.ringDur, CAM))
-  const wx = PULL.x + (r.x - PULL.x) * k, wy = PULL.y + (r.y - PULL.y) * k
-  if (t < M.wrap) return { x: wx, y: wy + 22 * (1 - rise), s: r.s * k, o: rise }
-  // One eased move for the whole wall, the near row a breath ahead; each window bows out a little as it curves round.
-  const lead = 30 * (ROWS - 1)
-  const m = CAM(ph(t, M.wrap + row * 30, M.wrapDur - lead))
+  const o0 = wallO(i)
+  if (t < M.wrap) return { x: r.x, y: r.y + 22 * (1 - rise), s: r.s, o: rise * o0 }
+  // A row at a time, the far rows first: each frame lifts off on its own arc (the centre of its row a little before
+  // its ends), passes its place by a hair and settles back; the far rows come out of the dark as they fly.
+  const start = M.wrap + (ROWS - 1 - row) * M.rowGap + 90 * Math.min(1, Math.abs(r.x - SAFE_W / 2) / 700)
+  const m = CAM(ph(t, start, M.rowDur))
   const q = orbitAt(i)
   const dx = q.x - ORBIT.cx, dy = q.y - ORBIT.cy, d = Math.hypot(dx, dy) || 1
-  const out = Math.sin(Math.PI * m) * 26
-  return { x: mix(wx, q.x, m) + (dx / d) * out, y: mix(wy, q.y, m) + (dy / d) * out, s: mix(r.s * k, q.s, m), o: 1 }
+  const out = Math.sin(Math.PI * m) * 90 - 10 * Math.sin(Math.PI * ph(t, start + M.rowDur - 120, 300))
+  return { x: mix(r.x, q.x, m) + (dx / d) * out, y: mix(r.y, q.y, m) + (dy / d) * out - 40 * Math.sin(Math.PI * m), s: mix(r.s, q.s, m), o: mix(o0, 1, m) }
 }
 
 /** The glow that ripples out from tonight through its neighbours once it has settled: one ring of light, fading. */
@@ -186,7 +185,6 @@ const lapAt = (i: number) => M.lap + (thetaOf(i) / TAU) * LAP_MS
 
 /** The memory: the half year's nights, as the wall and then round the loop, and the lap of light. Tonight last. */
 export function Memory({ t, life, view, uid }: { t: number; life: number; view: View; uid: string }): ReactElement {
-  const wrapM = ph(t, M.wrap, M.wrapDur)
   const placed = NIGHTS.filter((n) => !n.tonight).map((n) => ({ n, at: placeOf(n.i, t) }))
   placed.sort((a, b) => a.at.y - b.at.y) // the back first, the front last
   const nights = placed.map(({ n, at }) => {
@@ -203,7 +201,7 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
     const lit = mix(lit0, gold ? 0.85 : REST.lit, rest) + 0.25 * pass
     const flare = Math.max(ripple(n.i, t), n.size > 0 ? pass * (n.size === 3 ? 1.3 : 0.8) : 0.35 * pass)
     const tw = life > 0 && t >= M.figure ? 0.05 * sway(n.i, life, 0.6) : 0
-    const scene = near ? clamp01((at.s - 2.4) / 1.2) : 0
+    const scene = clamp01((at.s - 1.9) / 1.0)
     return (
       <NightWindow key={n.i} i={n.i} x={at.x} y={at.y} s={at.s} lit={Math.min(1, lit) + tw} ev={gold ? mix(near ? 0.5 : 0.7, 1, rest) + pass * 0.4 : 0}
         size={n.size} flare={flare} o={at.o * (gold ? 1 : mix(near ? 1 : 0.85, REST.o, rest))} scene={scene} halo={gold ? 1 : mix(1, 0.4, rest)} />
@@ -213,12 +211,12 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
   const half = (glassW(tn.s) * 1.27) / 2
   // Its name where it rests: under it in the gap through the held beat, under it at the History stop at the end;
   // never while it moves.
-  const nameO = Math.max(shown(t, M.landed + 300, 300, M.ring, 200), shown(t, M.figure, 400))
+  const nameO = Math.max(shown(t, M.landed + 300, 300, M.home, 200), shown(t, M.home + M.homeDur + 250, 400))
   return (
     <g>
       {nights}
       <Tonight t={t} life={life} view={view} uid={uid} />
-      {nameO > 0.01 && <Label x={tn.x} y={tn.y + half + 46} size={34} tone="amber" o={nameO}>{TONIGHT}</Label>}
+      {nameO > 0.01 && <Label x={t >= M.home ? tn.x + half * 0.95 + 80 : tn.x} y={t >= M.home ? tn.y + 12 : tn.y + half + 46} size={34} tone="amber" o={nameO}>{TONIGHT}</Label>}
     </g>
   )
 }

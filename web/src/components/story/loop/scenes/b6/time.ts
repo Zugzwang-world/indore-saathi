@@ -15,11 +15,11 @@ export const M = {
   fly: 1750, // after a lift (1,500: a small dip and a swell), tonight flies to the gap on one arc while its neighbours shuffle apart
   landed: 2350, // in the gap, past it and back: it settles (to 2,600)
   ripple: 2600, // one warm pulse runs out through the stack (to about 3,150); then a held beat on the remembered night
-  ring: 3600, // only then: ENGINE grows the loop in place, centred; one slow camera pull-back with it, nothing else moves
-  ringDur: 1100,
-  wrap: 4750, // then the nights fold round the loop in one eased move, tonight to the History stop
-  wrapDur: 1050,
-  lap: 5850, // a front of light once round the memory; the event nights flare gold as it passes
+  ring: 5350, // only once tonight has clicked shut: ENGINE grows the loop in place, inside the memory (no dissolve)
+  ringDur: 800,
+  wrap: 3050, // the frames fly on arcs into their places round the loop, a row at a time, the far rows first
+  rowGap: 150, rowDur: 650, home: 4700, homeDur: 600, // tonight last: from its gap to the History stop, clicking shut at 5,300
+  lap: 5750, // a front of light once round the memory; the event nights flare gold as it passes
   figure: 6400, // the memory at rest round the loop: tonight the largest and warmest, BCC's event nights gold; 2027
 } as const
 

@@ -424,7 +424,7 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
         const a = at[k]
         if (!a) return null
         const [l1, l2] = twoLines(say(k))
-        const o = shown(t, a.t, 320) * (k === 'light' ? mix(1, 0.45, ph(t, crowdAt, 400, SMALL)) : 1)
+        const o = k === 'light' ? shown(t, a.t, 320, Math.min(a.t + 1800, crowdAt - 500), 400) : shown(t, a.t, 320)
         const z = k === 'crowd' ? FIG_SIZE.lead : FIG_SIZE.rest
         const [x, y] = [Math.min(SAFE_W - 220, Math.max(220, a.p[0])), a.p[1]]
         const y1 = l2 ? y - z[1] * 0.9 : y
@@ -446,8 +446,8 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
  * band at the foot: the honest line, then the proof line.
  */
 function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k: string) => string }): ReactElement {
-  const hO = shown(t, R.honest, 450, R.proof, 420)
-  const pO = shown(t, R.proof + 300, 450)
+  const hO = shown(t, R.honest + 300, 450)
+  const pO = 0 // one caption only (round 4): the honest line, once the scene has settled
   const cO = shown(t, R.place, 380)
   const m = 30 + 30 * ph(t, R.open + 300, R.arrive - R.open - 300) // minutes past five: 17:30 to 18:00
   const C0 = { x: 1384, y: 156, r: 30 }
@@ -472,9 +472,8 @@ function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k
         <circle cx={C0.x} cy={C0.y} r={3} fill="#2A1E2E" />
       </g>
       <Label x={SAFE_W - 40} y={164} size={38} anchor="end" o={cO * mix(0, 1, shown(t, R.arrive - 150, 300))}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
-      {band > 0.01 && <rect x={0} y={GROUND + 70} width={SAFE_W} height={SAFE_H - GROUND - 70} fill="#120E1E" opacity={0.72 * band} />}
-      <Label x={SAFE_W / 2} y={GROUND + 108} size={34} tone="amber" o={hO}>{say('honest')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 108} size={32} o={pO}>{say('proof')}</Label>
+      {band > 0.01 && <rect x={0} y={GROUND + 36} width={SAFE_W} height={60} fill="#120E1E" opacity={0.72 * band} />}
+      <Label x={SAFE_W / 2} y={GROUND + 78} size={38} tone="amber" o={hO}>{say('honest')}</Label>
     </g>
   )
 }
