@@ -23,8 +23,8 @@ export const KEYS = [1600, 3700]
 /** The rise: from step 1's hold up into the night above BCC; the chief large, BCC a lit strip at the foot. */
 export const SHOTS: Shot[] = [
   { at: 0, ...FRAME.hold },
-  { at: 200, ...FRAME.hold },
-  { at: 1700, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
+  { at: 450, ...FRAME.hold },
+  { at: 1200, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
 ]
 
 export const CHIEF = { x: 800, y: -230, s: 1.15 }
@@ -64,9 +64,9 @@ const HOLD_S = 0.8
 
 /** Each card's moments (step 2's ms): leave, reach the fan, go to the reading place, read, hand on, land. */
 const PLAN: Record<SummitReportId, { lift: number; fan: number; toRead: number; read: number; hand: number; land: number; to: AgentId[] }> = {
-  garbage: { lift: 120, fan: 1550, toRead: 1760, read: 1900, hand: 2200, land: 2520, to: ['sanitation'] },
-  traffic: { lift: 220, fan: 1650, toRead: 2520, read: 2640, hand: 2840, land: 3160, to: ['traffic'] },
-  dark: { lift: 360, fan: 1750, toRead: 3160, read: 3320, hand: 3980, land: 4460, to: ['women_safety', 'streetlights'] },
+  garbage: { lift: 120, fan: 1150, toRead: 1760, read: 1900, hand: 2200, land: 2520, to: ['sanitation'] },
+  traffic: { lift: 200, fan: 1250, toRead: 2520, read: 2640, hand: 2840, land: 3160, to: ['traffic'] },
+  dark: { lift: 280, fan: 1350, toRead: 3160, read: 3320, hand: 3980, land: 4460, to: ['women_safety', 'streetlights'] },
 }
 /** The dark road's card is torn in two before it goes: from TEAR to the hand-on, its halves move apart. */
 const TEAR = 3700
@@ -106,7 +106,8 @@ function cardAt(id: SummitReportId, u: number, twin = false) {
     // card's width, and opens into the card in his hands
     const s0 = (0.95 * CARD[id].s) / FRAME.hold.zoom
     const dip = u < P.lift ? 6 * Math.sin(Math.PI * (u / Math.max(1, P.lift))) : 0
-    const p = phase(u, P.lift, P.fan - P.lift, 'in')
+    // list 5: they rise with the tilt, a little ahead of it (60 ms), so they lead the camera and stay in frame
+    const p = phase(u + 60, 450 + (P.lift - 120) * 0.5, 750, 'inOut')
     const q = quad(p, CARD[id], fan, 60)
     const slip = p < 0.9
     const sc = s0 + ((FAN_S * 400) / 120 - s0) * p
@@ -173,7 +174,7 @@ export function OneChief(a: SceneArgs) {
     [4900, { armF: 12, armB: 12, glow: 0.7 }, 'inOut'],
   ], { armF: 80, look: 60 })
   const named = phase(u, 1500, 400, 'out')
-  const rise = phase(u, 250, 1550, 'inOut')
+  const rise = phase(u, 450, 750, 'inOut')
   // The four that wait: unlit, breathing, glancing at the card in the chief's hands.
   const glance = reading ? 0.6 : 0
   return (
@@ -183,7 +184,7 @@ export function OneChief(a: SceneArgs) {
         <ellipse cx={CHIEF.x} cy={-60} rx={720} ry={130} fill={C.kind.place} opacity={0.07 * named} />
         {AGENTS.filter((g) => !g.front).map((g, i) => (
           <g key={g.id} transform={`translate(${g.x} ${g.y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
-            <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.22 * phase(u, 1550, 400, 'out')} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
+            <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.22 * phase(u, 1150, 400, 'out')} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
           </g>
         ))}
         {/* His own mint lantern light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
@@ -196,9 +197,9 @@ export function OneChief(a: SceneArgs) {
           const l = phase(u, PLAN[card].land - 100, 320, 'out')
           return (
             <g key={g.id}>
-              <g opacity={phase(u, 1150, 450, 'out')}><Taker g={g} card={card} u={u} life={a.life} /></g>
+              <g opacity={phase(u, 850, 400, 'out')}><Taker g={g} card={card} u={u} life={a.life} /></g>
               {l > 0 && (
-                <Label x={g.x} y={g.y + 52} text={AGENT_NAME[g.id]} size={36} anchor="middle" o={l} />
+                <Label x={g.x} y={g.y + 80} text={AGENT_NAME[g.id]} size={36} anchor="middle" o={l} />
               )}
             </g>
           )
@@ -228,7 +229,7 @@ export function OneChief(a: SceneArgs) {
           })
         })}
       </Camera>
-      <Label x={1560} y={874} text={a.say('sample')} size={30} anchor="end" o={0.85} />
+      <Label x={1560} y={64} text={a.say('sample')} size={30} anchor="end" o={0.85} />
     </g>
   )
 }

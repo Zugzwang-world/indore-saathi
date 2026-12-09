@@ -1,8 +1,8 @@
-// Beat 5 step 2's last move (S1 list 4, the brief exactly): what gets fixed becomes history, on screen. Each of the three
-// fixes closes with a tick where it happened (the relit lamp, the bin emptied into the cart, Gate 2 open). Then its light
-// rises out of BCC, large, travels on an arc to the thumbnail's Forecast stop and along the loop's last arc back to Report
-// (ENGINE's ringStopOnStage), where the thumbnail answers with a flash. In the hold the ticks stay lit and the last arc
-// stays lit, a light going round it on the loop's own clock (life), so the end frame shows the light travelling home.
+// Beat 5 step 2's last move (S1 lists 4 and 5): what gets fixed becomes history, on screen. Each of the three fixes closes
+// with a tick where it happened (the relit lamp, the bin emptied into the cart, Gate 2 open). Then its light rises out of
+// BCC, large, flies on an arc into the thumbnail's History stop, where it lands with a beat (a flash: it is history now),
+// then runs on round the loop (Models, Forecast) back to Report (ENGINE's ringStopOnStage), where the thumbnail answers.
+// In the hold that way round stays lit, a light going round it on the loop's own clock (life).
 import type { SummitReportId } from '../../data'
 import { REPORT_LIGHT } from '../../art'
 import { Glow, lensAt, phase, type Shot } from '../../kit'
@@ -12,12 +12,14 @@ import { DEPTH, onFrame } from '../b1/staging'
 
 /** A fix: where it happened (world units on BCC's near ground), when its tick closes it and when its light goes home. */
 export interface Fixed { id: SummitReportId; x: number; y: number; tick: number; go: number }
-const RISE = 300
-const FLY = 700
-const ARC = 450
-const FLASH = 500
+const RISE = 250
+const FLY = 600
+const BEAT = 280
+const ARC = 600
+const FLASH = 350
 
-/** The loop's last arc, Forecast round to Report, as points on the stage (the ring's centre from its five stops). */
+/** The loop's way from History round to Report (through Models and Forecast), as points on the stage (the ring's centre
+ * from its five stops). */
 function lastArc(life: number) {
   const names: StopName[] = ['Report', 'Signals', 'History', 'Models', 'Forecast']
   const st = names.map((n) => ringStopOnStage(n, life))
@@ -27,11 +29,11 @@ function lastArc(life: number) {
   // the way round the loop: the same turn as Models to Forecast
   const wrap = (d: number) => Math.atan2(Math.sin(d), Math.cos(d))
   const dir = Math.sign(wrap(ang(st[4]) - ang(st[3]))) || 1
-  const a0 = ang(st[4])
+  const a0 = ang(st[2])
   let span = wrap(ang(st[0]) - a0)
   if (Math.sign(span) !== dir) span += 2 * Math.PI * dir
   const at = (f: number) => ({ x: c.x + r * Math.cos(a0 + span * f), y: c.y + r * Math.sin(a0 + span * f) })
-  return { at, from: st[4], to: st[0], r, d: st[0].d }
+  return { at, from: st[2], to: st[0], r, d: st[0].d }
 }
 
 /** A tick drawn on, in the fix's report colour on a dark halo (frame units, s 1 about 44 wide). */
@@ -40,7 +42,7 @@ function Tick({ x, y, s, p, color }: { x: number; y: number; s: number; p: numbe
   const d = 'M-16 0 L-5 12 L18 -14'
   return (
     <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`}>
-      <Glow x={0} y={0} r={46} color={color} k={0.55 * p} />
+      <Glow x={0} y={0} r={34} color={color} k={0.25 * p} />
       <path d={d} fill="none" stroke="#0B0818" strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" opacity={0.55 * p}
         strokeDasharray="60" strokeDashoffset={60 * (1 - p)} />
       <path d={d} fill="none" stroke={color} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round"
@@ -54,13 +56,13 @@ export function HomeSparks({ u, life, view, shots, fixed }: { u: number; life: n
   const lens = lensAt(u, shots, view)
   const arc = lastArc(life)
   const first = Math.min(...fixed.map((f) => f.go))
-  const lit = phase(u, first + RISE + FLY, ARC, 'inOut')
+  const lit = phase(u, first + RISE + FLY + BEAT, ARC, 'inOut')
   // the last arc as a lit path (once the first light has run it), and a light going round it in the hold
   let path = ''
   for (let i = 0; i <= 24; i++) { const p = arc.at((i / 24) * lit); path += `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}` }
   const loop = ((life % 2600) + 2600) % 2600 / 2600
   const run = arc.at(loop)
-  const done = Math.max(...fixed.map((f) => f.go)) + RISE + FLY + ARC
+  const done = Math.max(...fixed.map((f) => f.go)) + RISE + FLY + BEAT + ARC
   const hold = phase(u, done, 400, 'out')
   return (
     <g>
@@ -72,8 +74,9 @@ export function HomeSparks({ u, life, view, shots, fixed }: { u: number; life: n
         const tick = phase(u, f.tick, 380, 'out')
         const rise = phase(u, f.go, RISE, 'out')
         const fly = phase(u, f.go + RISE, FLY, 'inOut')
-        const round = phase(u, f.go + RISE + FLY, ARC, 'inOut')
-        const flash = phase(u, f.go + RISE + FLY + ARC, FLASH, 'out')
+        const beat = phase(u, f.go + RISE + FLY, BEAT, 'out')
+        const round = phase(u, f.go + RISE + FLY + BEAT, ARC, 'inOut')
+        const flash = phase(u, f.go + RISE + FLY + BEAT + ARC, FLASH, 'out')
         const top = { x: s0.x, y: s0.y - 150 }
         let pos = { x: s0.x, y: s0.y - 150 * rise }
         if (fly > 0) {
@@ -92,6 +95,13 @@ export function HomeSparks({ u, life, view, shots, fixed }: { u: number; life: n
                 <Glow x={pos.x} y={pos.y} r={60 * size + 14} color="#FFF6E4" k={0.9} />
                 <circle cx={pos.x} cy={pos.y} r={24 * size + 5} fill="#FFF6E4" />
                 <circle cx={pos.x} cy={pos.y} r={14 * size + 3} fill={col} opacity={0.55} />
+              </g>
+            )}
+            {/* the beat at History: it lands, the stop flares, it is history now */}
+            {beat > 0 && beat < 1 && round <= 0 && (
+              <g>
+                <Glow x={arc.from.x} y={arc.from.y} r={arc.d * 0.7} color={col} k={1 - 0.6 * beat} />
+                <circle cx={arc.from.x} cy={arc.from.y} r={arc.d * (0.1 + 0.32 * beat)} fill="none" stroke="#FFF6E4" strokeWidth={3} opacity={1 - beat} />
               </g>
             )}
             {/* the thumbnail answers at Report */}

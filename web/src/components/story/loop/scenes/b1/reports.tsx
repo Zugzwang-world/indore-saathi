@@ -6,7 +6,7 @@
 // near, warm focal point (the stage cheat, CHEAT). Timeline: docs/loop2/lanes/S1.md.
 import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
-import { LIGHT, Label, NIGHT, PHONE, REPORT_LIGHT } from '../../art'
+import { LAMP, LIGHT, Label, NIGHT, PHONE, REPORT_LIGHT } from '../../art'
 import { AGENT_COLOR, POSE, ReportCard, glanceBack, recoilFromBin, walk, type Pose } from '../../cast'
 import { Camera, Glow, Layer, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc, type BccState } from './bcc'
@@ -22,7 +22,7 @@ export const KEYS = [800, 2950, 4600]
 const IDS = ['garbage', 'traffic', 'dark'] as const
 
 /** In on the overflowing bin first (S1 list 4, item 5): its lid up, the bags spilled, the vendor recoiling. */
-const BIN_IN = { x: SPOT.bins.x + 40, y: SPOT.bins.y - 60, zoom: FRAME.food.zoom * 1.45 }
+const BIN_IN = { x: SPOT.bins.x + 40, y: SPOT.bins.y - 40, zoom: FRAME.food.zoom * 1.9 }
 const shot = (at: number, f: { x: number; y: number; zoom: number }, ease?: Shot['ease']): Shot => ({ at, ...f, ease })
 /** Right to left with the clock, in close on her, back for the three. */
 export const SHOTS: Shot[] = [
@@ -145,7 +145,9 @@ export function openingWords(id: SummitReportId, text: string): string {
 }
 /** Each report's one word in the hold: the step line's own words ("Bins at the food court. A jam at Gate 2. A dark parking
  * road."). It sits in the dark sky over its writer (frame units, y), above the lamps, never over them. */
-const WORD: Record<SummitReportId, string> = { garbage: 'Bins', traffic: 'Jam', dark: 'Dark road' }
+const WORD: Record<SummitReportId, string> = { garbage: 'Bins overflowing', traffic: 'Jam at Gate 2', dark: 'Dark road' }
+/** Across the width, each over its own place in the hold (frame x): the dark road at left, the gate, the stalls. */
+const WORD_X: Record<SummitReportId, number> = { dark: 330, traffic: 790, garbage: 1290 }
 const WORD_Y = 84
 /** Where each slip's words sat in the hold (list 3; kept for the record, not drawn). */
 const WORDS_AT: Record<SummitReportId, { dx: number; anchor: 'middle' | 'end' }> = {
@@ -188,7 +190,7 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
         const w = (400 * (1 - slip) + 120 * SLIP_S * slip) * c.s * (0.2 + 0.8 * c.open)
         const h = (206 * (1 - slip) + 70 * SLIP_S * slip) * c.s * (0.2 + 0.8 * c.open)
         // in the pull back the card leaves its place on an arc down to its word on the road, shrinking as it goes
-        const W = { x: Math.max(150, Math.min(1450, P.x)), y: WORD_Y }
+        const W = { x: WORD_X[id], y: WORD_Y }
         const Cn = c.bead >= 1 ? raw : {
           x: Math.max(MARGIN.x + w / 2, Math.min(1600 - MARGIN.x - w / 2, raw.x)),
           y: Math.max(MARGIN.top + h / 2, Math.min(900 - MARGIN.bottom - h / 2, raw.y)),
@@ -231,7 +233,7 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
             {word > 0 && (
               <g>
                 <Glow x={W.x} y={W.y - 14} r={150} color={NIGHT} k={0.75 * word} />
-                <Label x={W.x} y={W.y} text={WORD[id]} size={46} anchor="middle" o={word} />
+                <Label x={W.x} y={W.y} text={WORD[id]} size={56} anchor="middle" o={word} />
               </g>
             )}
             {/* In the hold: its slip, and its opening words large above it. */}
@@ -274,7 +276,8 @@ export function ThreeReports(a: SceneArgs) {
   return (
     <g>
       <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 3 : 0}>
-        <Bcc {...evening(t, a.life, a.view)} glow={<CardSparks t={t} shots={SHOTS} view={a.view} />} />
+        <Bcc {...evening(t, a.life, a.view)} glow={<CardSparks t={t} shots={SHOTS} view={a.view} />}
+          add={<Glow x={SPOT.bins.x + 40} y={SPOT.bins.y - 40} r={150} color={LAMP.warm} k={0.55 * (1 - phase(t, 1500, 700, 'inOut'))} />} />
       </Camera>
       <Cards t={t} shots={SHOTS} view={a.view} life={a.life} texts={Object.fromEntries(a.summit.reports.map((r) => [r.id, r.text]))} />
       <Carry t={t} life={a.life} view={a.view} shots={SHOTS} dips={{ garbage: FLIGHT.garbage.dip, traffic: FLIGHT.traffic.dip, dark: FLIGHT.dark.dip }} />
