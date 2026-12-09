@@ -16,7 +16,7 @@ import { Bcc } from './bcc'
 import { LEN as STEP1, evening } from './reports'
 import { CARD, FRAME, onFrame } from './staging'
 
-export const LEN = 7000
+export const LEN = 7400
 export const FIGURE_AT = 5700
 export const KEYS = [1600, 4300]
 
@@ -25,12 +25,21 @@ export const SHOTS: Shot[] = [
   { at: 0, ...FRAME.hold },
   { at: 450, ...FRAME.hold },
   { at: 1200, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
+  { at: 5300, x: 800, y: -250, zoom: 1.12 },
+  // addendum A: the end frame pulls back to the whole flow (reports, the chief, all eight agents in two ranks)
+  { at: 6100, x: 700, y: -230, zoom: 0.9, ease: 'inOut' },
 ]
 
 export const CHIEF = { x: 800, y: -230, s: 1.35 }
-/** Gate 2's left lamp in step 1's hold (world units): the chief's lantern head starts there. */
-const GATE_LAMP = { x: 825, y: 485 }
-const S0 = 0.3
+/** Addendum A: the poster's lens, and the four that wait as a back rank either side of the chief (world units). */
+const POSTER_AT = 5300
+const BACK: Partial<Record<AgentId, { x: number; y: number }>> = {
+  water: { x: 260, y: -300 }, roads: { x: 490, y: -300 }, emergency: { x: 1100, y: -300 }, event_ops: { x: 1360, y: -300 },
+}
+const BACK_S = 1.15
+/** Gate 2's left pillar top in step 1's hold (world units): the chief stands on it, solid, before he rises. */
+const GATE_LAMP = { x: 850, y: 510 - 252 * 0.34 }
+const S0 = 0.34
 /** The four that light stand at the front, the dark road's two at the outer ends (so its card goes two ways); the four
  * that wait stand behind, smaller. */
 export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: boolean }[] = [
@@ -216,13 +225,20 @@ export function OneChief(a: SceneArgs) {
       <Camera t={u} view={a.view} shots={SHOTS} life={a.life} drift={u >= FIGURE_AT ? 3 : 0}>
         <Bcc {...evening(STEP1, a.life, a.view)} />
         <ellipse cx={CHIEF.x} cy={-60} rx={720} ry={130} fill={C.kind.place} opacity={0.07 * named} />
-        {AGENTS.filter((g) => !g.front).map((g, i) => (
-          <g key={g.id} transform={`translate(${g.x} ${g.y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
-            <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.22 * phase(u, 1150, 400, 'out')} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
-          </g>
-        ))}
+        {AGENTS.filter((g) => !g.front).map((g, i) => {
+          const m = phase(u, POSTER_AT, 800, 'inOut'), B = BACK[g.id] ?? g
+          const x = g.x + (B.x - g.x) * m, y = g.y + (B.y - g.y) * m, sc = g.s + (BACK_S - g.s) * m
+          return (
+            <g key={g.id}>
+              <g transform={`translate(${x} ${y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
+                <Agent id={g.id} x={0} y={0} s={sc} lit={0} o={(0.22 + 0.33 * m) * phase(u, 1150, 400, 'out')} gear={m > 0.5} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
+              </g>
+              {m > 0 && <Label x={B.x} y={B.y - 128 * BACK_S} text={AGENT_NAME[g.id]} size={30} anchor="middle" o={0.8 * phase(u, POSTER_AT + 600, 400, 'out')} />}
+            </g>
+          )
+        })}
         {/* His own mint lantern light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
-        <Chief x={GATE_LAMP.x + (CHIEF.x - GATE_LAMP.x) * rise} y={GATE_LAMP.y + 252 * S0 + (CHIEF.y - GATE_LAMP.y - 252 * S0) * rise} s={S0 + (CHIEF.s - S0) * rise} pose={{ ...thrown, glow: (chief.glow ?? 0.7) + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
+        <Chief o={phase(u, 0, 220, 'out')} x={GATE_LAMP.x + (CHIEF.x - GATE_LAMP.x) * rise} y={GATE_LAMP.y + 252 * S0 + (CHIEF.y - GATE_LAMP.y - 252 * S0) * rise} s={S0 + (CHIEF.s - S0) * rise} pose={{ ...thrown, glow: (chief.glow ?? 0.7) + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
           <Label x={CHIEF.x - 100} y={CHIEF.y - 300} text={a.say('chief')} size={44} anchor="end" o={named} />
         )}
@@ -282,7 +298,51 @@ export function OneChief(a: SceneArgs) {
           })
         })}
       </Camera>
+      <Flow a={a} u={u} />
       <Label x={1560} y={64} text={a.say('sample')} size={30} anchor="end" o={0.85} />
+    </g>
+  )
+}
+
+/** Addendum A (the gate's poster for beat 1): the whole flow on one frame. Tonight's three reports stay at the left, each
+ * a small card over its place; a line from each runs to the chief, and from him on to the agents who took it, each holding
+ * its chip. The words line shows once FIGS has it (hidden, never broken). Frame units. */
+function Flow({ a, u }: { a: SceneArgs; u: number }) {
+  const k = phase(u, POSTER_AT + 500, 500, 'out')
+  if (k <= 0) return null
+  const lens = lensAt(u, SHOTS, a.view)
+  const F = (x: number, y: number) => onFrame(lens, 0.5, x, y)
+  const hand = F(CHIEF.x + 10, CHIEF.y - 130 * CHIEF.s)
+  let line = ''
+  try { line = a.say('agents_line') } catch { line = '' }
+  return (
+    <g>
+      {ORDER.map((id, i) => {
+        const rep = a.summit.reports.find((r) => r.id === id)
+        if (!rep) return null
+        const y = 300 + 150 * i
+        const draw = phase(u, POSTER_AT + 700 + 180 * i, 600, 'inOut')
+        const col = REPORT_LIGHT[id]
+        const P0 = { x: 240, y }, cx = (P0.x + hand.x) / 2, cy = (P0.y + hand.y) / 2 - 30
+        return (
+          <g key={id} opacity={k}>
+            <path d={`M${P0.x} ${P0.y} Q${cx} ${cy} ${hand.x} ${hand.y}`} fill="none" stroke={col} strokeWidth={4} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} opacity={0.8} />
+            {PLAN[id].to.map((ag) => {
+              const h = handOf(ag), H = F(h.x, h.y)
+              const d2 = phase(u, POSTER_AT + 1100 + 180 * i, 500, 'inOut')
+              return (
+                <g key={ag}>
+                  <path d={`M${hand.x} ${hand.y} Q${(hand.x + H.x) / 2} ${(hand.y + H.y) / 2 - 20} ${H.x} ${H.y}`} fill="none" stroke={col} strokeWidth={4} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - d2} opacity={0.8} />
+                  {ag !== 'women_safety' && <g opacity={d2}><ReportCard id={id} x={H.x} y={H.y - 22} s={0.5} compact /></g>}
+                </g>
+              )
+            })}
+            <ReportCard id={id} x={150} y={y} s={1.2} compact />
+            <Label x={150} y={y + 78} text={rep.place} size={30} anchor="middle" />
+          </g>
+        )
+      })}
+      {line && <Label x={800} y={836} text={line} size={40} anchor="middle" o={phase(u, POSTER_AT + 1500, 500, 'out')} />}
     </g>
   )
 }

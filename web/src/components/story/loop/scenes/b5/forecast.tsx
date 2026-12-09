@@ -32,10 +32,10 @@ export const SHOTS: Shot[] = [
   { at: 400, x: BCC_AT.x, y: BCC_AT.y + 10, zoom: 4.6 },
   { at: 1700, ...MAP, ease: 'inOut' },
   { at: 3600, ...MAP },
-  { at: 4600, x: BCC_AT.x + 30, y: BCC_AT.y + 45, zoom: 2.5, ease: 'inOut' },
+  { at: 4600, x: MAP.x + 20, y: MAP.y - 34, zoom: 1.8, ease: 'inOut' },
 ]
 /** The step's end lens is the push on BCC; step 2 opens on it (list 7), then pulls back to the map (MAP). */
-export const END_SHOT = { x: BCC_AT.x + 30, y: BCC_AT.y + 45, zoom: 2.5 }
+export const END_SHOT = { x: MAP.x + 20, y: MAP.y - 34, zoom: 1.8 }
 
 export const place = (id: string) => CITY_ANCHORS[id] ?? CITY_ANCHORS.bcc
 const fr = (lens: Lens, x: number, y: number) => onFrame(lens, 0.5, x, y)
@@ -147,7 +147,7 @@ function Nights({ x, y, s, lit, o = 1, flash = -1, life = 0 }: { x: number; y: n
             {/* the evening that has just had its pin swells once */}
             {i === flash && <Glow x={cx} y={0} r={56} color={LAMP.warm} k={0.8 * (1 - k * 0.6)} />}
             <rect x={cx - w / 2} y={-h / 2} width={w} height={h} rx={5} fill="#1C2645" />
-            <circle cx={cx + w * 0.24} cy={-h * 0.26} r={4.5} fill={MOON} opacity={0.75} />
+            <circle cx={cx + w * 0.22} cy={-h * 0.24} r={7} fill={MOON} opacity={0.85} />
             <path d={`M${cx - w / 2} ${h * 0.2} L${cx - w * 0.3} ${h * 0.2} L${cx - w * 0.3} ${h * 0.06} L${cx - w * 0.08} ${h * 0.06} L${cx - w * 0.08} ${h * 0.14} L${cx + w * 0.16} ${h * 0.14} L${cx + w * 0.16} ${h * 0.02} L${cx + w * 0.34} ${h * 0.02} L${cx + w * 0.34} ${h * 0.2} L${cx + w / 2} ${h * 0.2} L${cx + w / 2} ${h / 2} L${cx - w / 2} ${h / 2} Z`} fill={STAGE.city.block} />
             {k > 0 && (
               <g transform={`translate(${cx} ${py.toFixed(1)})`} opacity={Math.min(1, k * 3)}>
@@ -232,7 +232,7 @@ export function BccNights({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens 
   const pop = phase(t, TICK_AT + FILL - 250, 450, 'out')
   const flash = t < TICK_AT ? -1 : n >= bcc.in10 - 0.02 ? (pop < 1 ? bcc.in10 - 1 : -1) : Math.floor(n)
   const sNine = 1 + 0.08 * Math.sin(Math.PI * pop)
-  return <Nights x={B.x} y={B.y + 82 * g} s={0.82 * g * (flash === bcc.in10 - 1 ? sNine : 1)} lit={t < TICK_AT ? 0 : lit} flash={flash} o={phase(t, ROW_IN, 350, 'out')} life={a.life} />
+  return <Nights x={B.x} y={B.y + 92 * g} s={1.2 * g * (flash === bcc.in10 - 1 ? sNine : 1)} lit={t < TICK_AT ? 0 : lit} flash={flash} o={phase(t, ROW_IN, 350, 'out')} life={a.life} />
 }
 
 /** The chief on the map (frame units): he raises his lantern hand and the forecast's light goes out from it to the places. */
@@ -302,7 +302,7 @@ function Calendar({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   return (
     <g>
       {/* S1 list 6: no calendar page (it sat on these words); "Summit tonight" rises over BCC and stays */}
-      <Label x={T1.x} y={T1.y + 30 * (1 - go)} text={a.say('summit_tonight')} size={34} anchor="middle" o={ribbon} />
+      <Label x={T1.x} y={T1.y + 30 * (1 - go)} text={a.say('summit_tonight')} size={34} anchor="middle" o={ribbon * (1 - phase(t, 3300, 300, 'inOut'))} />
     </g>
   )
 }
@@ -326,9 +326,15 @@ export function TonightsForecast(a: SceneArgs) {
         const west = a.summit.tonight.with.some((v) => close(v, true))
         const east = a.summit.tonight.with.some((v) => close(v, false))
         // list 6: a close pair is split, one name above-left and one below-right, each with a leader to its pool
-        const dy = west ? -48 : east ? 58 : 10
-        return <Label key={w.place_id} x={f.x + (west ? -40 : 46)} y={f.y + dy} text={w.place} size={30} anchor={west ? 'end' : 'start'}
-          to={west || east ? [f.x, f.y] : undefined} o={0.85 * phase(t, LAND(i) + 300, 400, "out") * (1 - phase(t, 3600, 500, "inOut"))} />
+        const dy = west ? -76 : east ? 64 : -60
+        const lx = f.x + (west ? -64 : 70), an = west ? 'end' : 'start'
+        const o = phase(t, LAND(i) + 300, 400, 'out')
+        return (
+          <g key={w.place_id}>
+            <Label x={lx} y={f.y + dy} text={w.place} size={30} anchor={an} to={[f.x, f.y]} o={o} />
+            <Label x={lx} y={f.y + dy + 36} text={`${w.in10} of 10`} size={30} anchor={an} o={o * phase(t, 3700, 400, 'out')} />
+          </g>
+        )
       })}
       <Calendar a={a} t={t} lens={lens} />
       {/* the chief at the near right, looking over the forecast (step 2 starts with him there) */}
