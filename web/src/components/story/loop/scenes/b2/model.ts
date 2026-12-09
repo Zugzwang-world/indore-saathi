@@ -212,12 +212,20 @@ export const TARGET: Record<'place' | 'time' | 'words', BucketId> = { place: 're
 
 /** The last beat (list 8): the top row's 18 light one after another under a number ticking 1 to 18, then the other two
  *  rows at once (the same), then "18 signals" lands. */
-export const COUNT_AT = 13100
-export const COUNT_GAP = 70
-export const OTHERS_AT = COUNT_AT + 18 * COUNT_GAP + 200
-export const SIGNALS_AT = OTHERS_AT + 450
+/** When bead i of a pass's row lands in it (beadAt's rise, ended). */
+export const landAt = (id: SummitReportId, i: number) => {
+  const p = PASSES[id]
+  const riseDur = id === 'dark' ? 460 : p.rowDur >= 800 ? 400 : 300
+  const riseAt = id === 'dark' ? p.rowAt + i * DARK_STEP : p.rowAt + (i * (p.rowDur - riseDur)) / 17
+  return riseAt + riseDur
+}
+/** The count (list 10): it ticks 1 to 18 as the first row's beads land, so the number is never behind the beads shown;
+ *  "signals" writes on as the last lands; the other two rows ring as their own beads land. */
+export const COUNT_AT = landAt('dark', 0)
+export const COUNT_GAP = DARK_STEP
+export const SIGNALS_AT = landAt('dark', 17) + 250
 export const STEP1_END = 8000
-export const STEP2_END = SIGNALS_AT + 700
+export const STEP2_END = landAt('traffic', 17) + 700
 
 // ---------------------------------------------------------------- a bead's path through both steps
 

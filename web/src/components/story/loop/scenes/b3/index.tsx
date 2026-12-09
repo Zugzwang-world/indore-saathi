@@ -59,10 +59,11 @@ function SheetAxes({ say, o }: { say: (k: string) => string; o: number }) {
   const lx = SHEET_BOX.x - 28, ty = SHEET_BOX.y + 24, by = SHEET_BOX.y + SHEET_BOX.h
   return (
     <g opacity={o}>
-      <Label x={lx + 6} y={ty} text={say('unit_night')} size={38} weight={800} fill={MUTED} anchor="end" />
+      <Label x={lx + 6} y={ty} text={say('axis_down')} size={38} weight={800} fill={MUTED} anchor="end" />
+      <Label x={800} y={SHEET_BOX.y - 18} text={say('axis_line')} size={30} weight={800} anchor="middle" />
       <path d={`M${lx - 10} ${ty + 30}V${by - 20}M${lx - 18} ${by - 32}L${lx - 10} ${by - 20}L${lx - 2} ${by - 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
-      <Label x={SHEET_BOX.x + 4} y={by + 34} text={`${say('unit_place')}, ${say('unit_slot').toLowerCase()}`} size={38} weight={800} fill={MUTED} anchor="start" />
-      <path d={`M${SHEET_BOX.x + 420} ${by + 24}H${SHEET_BOX.x + SHEET_BOX.w}M${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 16}L${SHEET_BOX.x + SHEET_BOX.w} ${by + 24}L${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      <Label x={SHEET_BOX.x + 4} y={by + 34} text={say('axis_across')} size={38} weight={800} fill={MUTED} anchor="start" />
+      <path d={`M${SHEET_BOX.x + 470} ${by + 24}H${SHEET_BOX.x + SHEET_BOX.w}M${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 16}L${SHEET_BOX.x + SHEET_BOX.w} ${by + 24}L${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
     </g>
   )
 }
