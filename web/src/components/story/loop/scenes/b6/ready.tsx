@@ -72,9 +72,11 @@ const POOL_LIGHT: Light = { time: 'gold', angle: 270, k: 0.75, rim: 0.9, color: 
 
 /** The relit lamp: the light leaving its head (BCC units). */
 const BULB = { x: A.deadLampHead.x, y: A.deadLampHead.y + 16 }
-/** relight's clock: from just after the arch opens, a little brisker than CAST-P's (1.3), so the lamp comes on as the light's figure lands. */
-const RELIGHT_AT = R.open + 200
-const relightT = (t: number) => Math.max(0, (t - RELIGHT_AT) * 1.3)
+/** relight's clock: once the electrician has walked in to the ladder's foot, brisker than CAST-P's (1.6), so the lamp is lit before the crowd. */
+const WALK_IN = 700
+const RELIGHT_AT = R.light + WALK_IN
+const RELIGHT_K = 1.6
+const relightT = (t: number) => Math.max(0, (t - RELIGHT_AT) * RELIGHT_K)
 /** The ladder rests on the lamp's arm just under its head: CAST-P's plan for that arm's height (true 36-unit rungs). */
 const LADDER = (() => {
   const y = A.ladder.y, s = WC * sAt(A.ladder.y)
@@ -127,7 +129,7 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
           <Stage t={t} uid={uid} />
           <LampLight lamp={lamp} uid={uid} />
           <LightOf.Provider value={{ ...CREW_LIGHT, filter: `${uid}-rim` }}>
-            <Arrivals t={t} life={life} />
+            <Arrivals t={t} life={life} times={Number(fig('PLAN_DAY90_CROWD_TIMES')) || 1} />
             {order.includes('crowd') && <Volunteers t={t} life={life} n={crews.event_ops ?? 1} breath={breath} />}
             {order.includes('garbage') && <Garbage t={t} life={life} n={crews.sanitation ?? 1} breath={breath} />}
             {order.includes('light') && <Light t={t} life={life} nE={crews.streetlights ?? 1} lamp={lamp} />}
@@ -249,15 +251,23 @@ function Light({ t, life, nE, lamp }: { t: number; life: number; nE: number; lam
   const e = relight(relightT(t), life, { armY: LADDER.armY })
   const inPool = lamp > 0.5 ? POOL_LIGHT : undefined
   const se = LADDER.s, L = LADDER.plan.ladder
+  if (t < R.light) return <g />
+  // He walks in from the left edge with the ladder's crew; the ladder goes up against the lamp as he reaches it.
+  const w = ph(t, R.light, WALK_IN, ARRIVE)
+  const from = 200 - LADDER.x
+  const walking = w < 1 ? (t - R.light) / 115 : undefined
+  const up = ph(t, R.light + WALK_IN - 250, 400, SMALL)
   return (
     <g>
-      <Ladder x={LADDER.x} y={LADDER.y} s={se} h={L.h} lean={L.lean} o={shown(t, R.open, 300)} />
+      <g transform={`rotate(${(-(1 - up) * 18).toFixed(2)} ${LADDER.x} ${LADDER.y})`}>
+        <Ladder x={LADDER.x} y={LADDER.y} s={se} h={L.h} lean={L.lean} o={up} />
+      </g>
       {Array.from({ length: nE }, (_, j) => (
         j === 0
-          ? <Crew key={`e${j}`} kind="electrician" x={LADDER.x + e.x * se} y={LADDER.y + e.y * se} lift={-e.y} s={se}
-              act={e.pose} light={inPool} />
-          : <Crew key={`e${j}`} kind="electrician" x={LADDER.x - 70 * j} y={LADDER.y + 6} s={se} light={inPool}
-              act={standReady(1800, life, 7 + j).pose} />
+          ? <Crew key={`e${j}`} kind="electrician" x={LADDER.x + e.x * se + from * (1 - w)} y={LADDER.y + e.y * se} lift={-e.y} s={se}
+              act={walking === undefined ? e.pose : undefined} walk={walking} light={inPool} />
+          : <Crew key={`e${j}`} kind="electrician" x={LADDER.x - 70 * j + from * (1 - w)} y={LADDER.y + 6} s={se} light={inPool}
+              walk={walking} act={walking === undefined ? standReady(1800, life, 7 + j).pose : undefined} />
       ))}
     </g>
   )
@@ -293,30 +303,41 @@ function Traffic({ t, life, n }: { t: number; life: number; n: number }): ReactE
  * The crowd comes in through Gate 2, past the volunteers: a few on foot lead in, and the forecourt fills behind them as
  * CAST-P's Crowd, four rows from the back, each a beat after the last (lifted by the stage cheat, lit by the low sun).
  */
-function Arrivals({ t, life }: { t: number; life: number }): ReactElement {
-  const lead = 7
+function Arrivals({ t, life, times }: { t: number; life: number; times: number }): ReactElement {
+  const lead = 12
   const light = CROWD_LIGHT
+  // The crowd streams in from the two sides in staggered groups, behind the bins, filling the space the crews prepared:
+  // the forecourt's rows (back first) slide in from alternate sides, while groups of three walk in on the near path.
+  // Against them, from the stillness on, a usual evening's crowd as a faint outline: the drawn crowd over the figure.
+  const total = FORECOURT.reduce((a, r) => a + r.n, 0) + lead
+  const usual = Math.max(1, Math.round(total / times))
   return (
     <g>
+      <g opacity={0.3 * ph(t, R.traffic + 2400, 500, SMALL)}>
+        <Crowd x={A.gate2.x - 20} y={712} s={WS * sAt(712) * CHEAT} count={usual} seed={5} rows={1} w={90 * usual} facing={0} light={CROWD_LIGHT} />
+      </g>
       {FORECOURT.map((row, r) => {
-        const at = R.arrive + 250 + r * 300
-        const q = ph(t, at, 600, ARRIVE)
+        const at = R.arrive + 200 + r * 380
+        const q = ph(t, at, 1500, ARRIVE)
         if (q <= 0) return null
+        const side = r % 2 ? 1 : -1
         return (
-          <g key={r} transform={`translate(${(-14 * (1 - q)).toFixed(2)} ${(-8 * (1 - q)).toFixed(2)})`}>
-            <Crowd x={row.x} y={row.y} s={row.s} count={row.n} seed={60 + r} rows={1} w={row.w / row.s} facing={0}
-              life={Math.max(0, t - at) + life} light={light} o={shown(t, at, 320)} />
+          <g key={r} transform={`translate(${(side * 760 * (1 - q)).toFixed(2)} 0)`}>
+            <Crowd x={row.x} y={row.y} s={row.s} count={row.n} seed={60 + r} rows={1} w={row.w / row.s} facing={-side}
+              life={Math.max(0, t - at) + life} light={light} o={shown(t, at, 260)} />
           </g>
         )
       })}
       {BCC_CROWD.slice(0, lead).map((sp, j) => {
-        const start = R.arrive + rush(j, lead, 900, 11)
-        const k = ph(t, start, 1100, ARRIVE)
+        const group = Math.floor(j / 3), side = group % 2 ? 1 : -1
+        const start = R.arrive + group * 420 + (j % 3) * 120
+        const k = ph(t, start, 1900, (u) => u * (2 - u) * 0.6 + u * 0.4)
         if (k <= 0) return null
-        const from = { x: A.gate2.x + (j % 2 ? 40 : -40), y: GROUND - 18 }
-        const to = { x: mix(A.gate2.x - 60, A.gate2.x + 160, (j + 0.5) / lead), y: 738 + (j % 3) * 8 }
-        const x = mix(from.x, to.x, k), y = mix(from.y, to.y, k)
-        return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={y} s={WS * sAt(y)} flip={to.x < from.x} o={shown(t, start, 220)} light={CROWD_LIGHT}
+        const to = { x: mix(A.gate2.x - 200, A.gate2.x + 260, ((j * 7) % lead + 0.5) / lead), y: 732 + (j % 3) * 10 }
+        // Just off either edge of the resting shot (BCC x about 290 to 1350).
+        const from = { x: side < 0 ? 230 - (j % 3) * 45 : 1410 + (j % 3) * 45, y: to.y }
+        const x = mix(from.x, to.x, k), y = to.y
+        return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={y} s={WS * sAt(y) * CHEAT} flip={to.x < from.x} light={CROWD_LIGHT}
           walk={k < 1 ? (t - start) / 125 : undefined} pose={{ ease: 0.7, breath: life > 0 ? 0.5 + 0.5 * sway(90 + j, life, 0.3) : 0 }} />
       })}
     </g>
@@ -334,7 +355,7 @@ const FORECOURT = [0, 1, 2, 3].map((r) => {
  * roadWomanAtEase and walkBeside): wary in the dark, she eases once they are in the light, glances across and smiles.
  * The stride's clock stops on a whole stride (feet together), so they stand in the pool; only the breath goes on.
  */
-const SAFE = { at: R.light - 200, ease: 2400, stop: 4400 }
+const SAFE = { at: R.light + 1400, ease: 2400, stop: 4400 }
 const SAFE_GO = roadWomanAtEase(SAFE.stop).x
 function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp: number }): ReactElement | null {
   if (t < SAFE.at) return null
@@ -357,15 +378,20 @@ function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp
 
 /** The figures' sizes (line 1, line 2): the crowd's leads; the title, the proof line and the honest line sit under all four. */
 const FIG_SIZE = { lead: [46, 34], rest: [36, 30] } as const
+/** The two figures that stay in the hold. */
+const HOLD = new Set(['crowd', 'light'])
 
 /** Each action's one figure, over its own crew and tied to it by a line of light; the model's order. */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
-  // Label (screen) and the thing it points at (BCC units); ART's leader joins them, from the line nearest the thing.
-  const at: Record<string, { lx: number; ly: number; to: [number, number]; t: number }> = {
-    crowd: { lx: 1066, ly: 252, to: [A.gate2.x - 30, GROUND - 96], t: R.crowd + 700 },
-    garbage: { lx: 1448, ly: 352, to: [A.bins.x + 36, A.bins.y - 110], t: R.garbage + 640 },
-    light: { lx: 520, ly: 214, to: [BULB.x - 34, BULB.y + 96], t: R.light + 900 },
-    traffic: { lx: 520, ly: 760, to: [A.gate2.x - 176, 836 - 120], t: R.traffic + CONE_SET },
+  // Each label sits on the thing it counts (BCC units, on screen through the resting shot), with no leader: the
+  // crowd's over the crowd's heads at Gate 2, the light's over the relit lamp, garbage's over the bins, traffic's on
+  // the road by the cone.
+  const on = (x: number, y: number): [number, number] => { const [sx, sy] = cam(x, y); return [Math.min(SAFE_W - 200, Math.max(200, sx)), sy] }
+  const at: Record<string, { p: [number, number]; t: number }> = {
+    crowd: { p: on(A.gate2.x + 10, 598), t: R.crowd + 700 },
+    garbage: { p: on(A.bins.x + 36, A.bins.y - 170), t: R.garbage + 640 },
+    light: { p: on(BULB.x, BULB.y - 64), t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K },
+    traffic: { p: on(A.gate2.x - 170, 884), t: R.traffic + CONE_SET },
   }
   return (
     <g>
@@ -373,15 +399,17 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
         const a = at[k]
         if (!a) return null
         const [l1, l2] = twoLines(say(k))
-        const o = shown(t, a.t, 320)
-        const to = cam(a.to[0], a.to[1])
-        const up = to[1] < a.ly
+        // The brief's fallback (step 3: keep the crowd's and the light's figures): garbage's and traffic's figures
+        // name their action as it happens, then leave; their crews keep acting with no figure in the hold.
+        const o = HOLD.has(k) ? shown(t, a.t, 320) : shown(t, a.t, 320, a.t + 1900, 500)
         // The hierarchy: the crowd's figure the largest (the step's subject), the other three a step down.
         const z = k === 'crowd' ? FIG_SIZE.lead : FIG_SIZE.rest
+        const [x, y] = a.p
+        const y1 = l2 ? y - z[1] * 0.9 : y
         return (
           <g key={k}>
-            <Label x={a.lx} y={a.ly} size={z[0]} o={o} to={up || !l2 ? to : undefined}>{l1}</Label>
-            {l2 && <Label x={a.lx} y={a.ly + z[0] * 0.5 + z[1] * 0.75} size={z[1]} o={o} to={up ? undefined : to}>{l2}</Label>}
+            <Label x={x} y={y1} size={z[0]} o={o}>{l1}</Label>
+            {l2 && <Label x={x} y={y1 + z[0] * 0.5 + z[1] * 0.75} size={z[1]} o={o}>{l2}</Label>}
           </g>
         )
       })}
@@ -394,7 +422,7 @@ function Words({ t, say }: { t: number; say: (k: string) => string }): ReactElem
   return (
     <g>
       <Label x={SAFE_W - 40} y={66} size={34} anchor="end" o={shown(t, R.place, 380)}>{say('next_summit')}</Label>
-      <Label x={SAFE_W - 40} y={104} size={30} anchor="end" dim o={shown(t, R.words, 380)}>{say('prepare')}</Label>
+      <Label x={SAFE_W - 40} y={104} size={30} anchor="end" dim o={shown(t, R.words, 380, R.arrive, 500)}>{say('prepare')}</Label>
       <Label x={SAFE_W / 2} y={GROUND + 96} size={30} o={shown(t, R.foot, 420)}>{say('proof')}</Label>
       <Label x={SAFE_W / 2} y={GROUND + 132} size={30} tone="amber" o={shown(t, R.foot + 350, 420)}>{say('honest')}</Label>
     </g>

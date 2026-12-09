@@ -106,7 +106,7 @@ export const NIGHT_LIGHT: Light = { time: 'night', side: 1, k: 0.6, night: 0.1, 
 export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3 = false }: QArgs & { away?: number; step3?: boolean }): ReactElement {
   const n1 = Math.max(1, int(fig('PLAN_DAY1_CROWD')))
   const c1 = crewsOf(fig, 'PLAN_DAY1_CROWD_CREWS', summit.plan.crews_day1?.event_ops)
-  const dim1 = mix(0.3, 0.44, ph(t, Q.lookR, 400, SMALL)) // Day 1 is cool and dim; dimmer while Day 90 answers
+  const dim1 = mix(0.2, 0.3, ph(t, Q.lookR, 400, SMALL)) // Day 1 is grey and soft, still readable; a little dimmer while Day 90 answers
   const awayT = `translate(${(-300 * away).toFixed(1)} 0)`
   const goneO = 1 - away
   const sky = `${uid}-qsky`
@@ -126,6 +126,10 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
       </defs>
       <g transform={awayT} opacity={goneO}>
         <Arch side={0} t={t} uid={uid} view={view} dim={dim1}>
+          {/* The guess: a faint crowd in the wrong place, away from Gate 2 (Day 1 has seen one event night). */}
+          <g opacity={0.22 * shown(t, Q.guesses - 200, 500)}>
+            <Crowd x={FOCUS.x - 330} y={GROUND - 46} s={WS * sAt(GROUND - 46)} count={7} seed={11} rows={1} w={300 / (WS * sAt(GROUND - 46))} facing={1} light={NIGHT_LIGHT} />
+          </g>
           {Array.from({ length: n1 }, (_, j) => {
             const p = ph(t, Q.day1, 600, ARRIVE)
             const up = ph(t, Q.day1 + 600, 300, SMALL)
@@ -163,17 +167,21 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
 
 /** One arch: its outline drawn on, and through it BCC on a summit evening, at one scale for both sides. */
 function Arch({ side, t, uid, view, dim, warm = 0, children }: { side: 0 | 1; t: number; uid: string; view: View; dim: number; warm?: number; children: ReactNode }): ReactElement {
-  const draw = ph(t, Q.arches + side * 150, 700, SMALL)
-  const fill = ph(t, Q.arches + side * 150 + 400, 500, SMALL)
+  // Day 1 puffs out with an overshoot; Day 90 a beat later.
+  const at = Q.arches + side * Q.archGap
+  const draw = ph(t, at, 500, SMALL)
+  const fill = ph(t, at + 150, 400, SMALL)
+  const u = ph(t, at, 560)
+  const puff = u >= 1 ? 1 : mix(0.82, 1, ARRIVE(u)) + 0.07 * Math.sin(Math.PI * u)
   return (
-    <g>
+    <g transform={puff === 1 ? undefined : `translate(${ARCH_X[side]} ${ARCH.foot}) scale(${puff.toFixed(4)}) translate(${-ARCH_X[side]} ${-ARCH.foot})`}>
       <g clipPath={`url(#${uid}-arch${side})`} opacity={fill}>
         <g transform={insideOf(side)}>
           <BccSet time="night" lamp={side === 1 ? warm : 0} calm={1} view={view} uid={`${uid}-a${side}`} />
         </g>
         {warm > 0 && <rect x={ARCH_X[side] - ARCH.w / 2} y={ARCH.crown - 80} width={ARCH.w} height={ARCH.h + 80} fill={`url(#${uid}-warm)`} opacity={warm} />}
         {/* Day 1 is cool and dim: the set behind a blue veil, its one person and one crew in front of it, readable. */}
-        {dim > 0 && <rect x={ARCH_X[side] - ARCH.w / 2} y={ARCH.crown - 80} width={ARCH.w} height={ARCH.h + 80} fill="#18244e" opacity={dim} />}
+        {dim > 0 && <rect x={ARCH_X[side] - ARCH.w / 2} y={ARCH.crown - 80} width={ARCH.w} height={ARCH.h + 80} fill="#3A3D52" opacity={dim} />}
         <g transform={insideOf(side)}><LightOf.Provider value={NIGHT_LIGHT}>{children}</LightOf.Provider></g>
       </g>
       <ArchFrame side={side} draw={draw} />
@@ -200,15 +208,15 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
   const x = ARCH_X[side]
   return (
     <g>
-      <Label x={x} y={ARCH.crown - 185} size={50} dim={side === 0} o={shown(t, Q.nights + 300 + side * 400, 300)}>{title}</Label>
-      <Label x={x} y={ARCH.crown - 88} size={30} dim={side === 0} o={count > 0 ? shown(t, Q.nights + 700 + side * 400, 300) : 0}>{seen}</Label>
+      <Label x={x} y={ARCH.crown - 185} size={50} dim={side === 0} o={t >= Q.arches + side * Q.archGap + 380 ? 1 : 0}>{title}</Label>
+      <Label x={x} y={ARCH.crown - 88} size={30} dim={side === 0} o={count > 0 ? shown(t, Q.nights + 500 + side * 1700, 300) : 0}>{seen}</Label>
     </g>
   )
 }
 
 
 /** A crown's tile size: the nights as separate tiles, the large events larger (NightWindow is TILE.w wide at s 1). */
-const CROWN_S = 1.9
+const CROWN_S = 2.8 // NightTile about 1.18: as tall as the "Day 90" label, the same window as 6.1's
 const tileW = (size: number) => TILE.w * CROWN_S * (size === 3 ? 1.3 : size === 2 ? 1.15 : 1)
 const CROWN_GAP = 10
 
@@ -248,7 +256,7 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
     const [sx, sy] = landing(t, start + 520)
     return (
       <g key={key} transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`}>
-        <NightWindow i={n.i} x={0} y={0} s={mix(a.s, CROWN_S, p)} lit={1} ev={1} size={n.size} halo={mix(1, 0.3, p)} sky={sky} />
+        <NightWindow i={n.i} x={0} y={0} s={mix(a.s, CROWN_S, p)} lit={1} ev={1} size={n.size} halo={mix(1, 0.3, p)} sky={sky} flare={t > start + 520 ? 0.9 * (1 - ph(t, start + 520, 280)) : 0} />
       </g>
     )
   }
@@ -256,7 +264,7 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
     <g>
       {plain}
       {SEEN1.length > 0 && last >= 0 && t >= Q.nights && fly(last, 0, 0, 1, Q.nights, 'd1')}
-      {SEEN90.map((n, j) => fly(n.i, 1, j, SEEN90.length, Q.nights + 180 + rush(j, SEEN90.length, 620, 5), `d90-${n.i}`))}
+      {SEEN90.map((n, j) => fly(n.i, 1, j, SEEN90.length, Q.nights + 300 + j * 130, `d90-${n.i}`))}
     </g>
   )
 }
