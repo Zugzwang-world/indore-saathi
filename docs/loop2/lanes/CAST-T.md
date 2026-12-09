@@ -5,7 +5,17 @@ Brief: `docs/briefs/B14-loop-round-2.md` ("The contracts", the `loop/cast/` bloc
 ## State
 
 - **Stubs: landed** (see "Commits"). Every piece in the contract exists, typed, drawn about its origin, taking `{ x, y, s }`, a Pose or a progress and its own few props; none reads the clock.
-- Open: the cast sheet (`?cast`), the construction (proportions, rigs, states), then the chosen look (after 00:29), full quality by 01:59.
+- **The cast sheet: landed** (`cast/sheet.tsx`: `CastSheet({ page, native? })`, `SHEET_PAGES` = 8). Pages: 1 the three citizens at close, middle, wide; 2 the crews, the vendor and the crowd; 3 beat 1's poses; 4 beats 5 and 6's poses; 5 the things at middle and wide with a citizen for scale; 6 the things' states (bin, lamp, phone, report card); 7 the system's pieces and states; 8 the reading test (every piece 48 px tall at 1280x720). Drawn in 1600 x 900; scaled to `SAFE_W` while the engine still has round 1's 1200, `native` skips that.
+- **Construction, so far:** one world scale; the people's rig with a face (eyes that look, brows that worry or ease, a mouth, a head that turns back), weight shift, shrug, two-bone arms and legs, the phone lifted by a two-bone reach with its light on the face, a stride; 22 named poses; the things' states; the chief's read by reach. All in the stub palette (`PAL`), not yet in any look.
+- Open: the look (after 00:29) and ART's tokens (by 00:49); the things and the system's pieces at full quality by 01:59; the swap of the seven round 1 names once ENGINE's merge removes round 1's scenes; deleting round 1's `draw.tsx`, `paint.tsx`, `trial.tsx` then (ENGINE's dev page still imports `trial.tsx` and round 1's scenes import the rest).
+
+## Hand-back 1 (about 23:58 IST)
+
+- Landed: stubs (`ec0a135`), the sheet (`22b93f3`). The build, `tsc -p .` and `tsc -p api` pass.
+- Sheet frames: `$OUT2/cast-t/sheet-p1-1280.png` to `sheet-p8-1280.png`, and the same at 1920 (`-1920.png`). Filmed from the throwaway full-frame page `cast/dev/` (`npx vite src/components/story/loop/cast/dev --config src/components/story/loop/dev/vite.config.ts --port 5406`, `?page=N`), with a scratch Playwright script on `scripts/reel/paths.mjs`'s `launch()`; no console errors.
+- Hidden: nothing; nothing ships from the sheet or `cast/dev/`.
+- Perf: not measured (no scene uses the cast yet).
+- For the lead: merge `22b93f3` (it includes the stubs). The sheet's ReportCards show appendix C's words from the sheet's own stand-in only while `loop.figs.json` has no `summit`; scenes read the files.
 
 ## How to use the cast (for the scene lanes)
 
@@ -85,4 +95,5 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 
 ## Commits
 
-(filled as they land)
+- `ec0a135` 23:31 the stubs: every piece, typed; the build and both type-checks pass. **The lead may merge this now.**
+- `22b93f3` 23:56 the cast sheet (eight pages), the reach for the phone and the chief, the throwaway sheet page.
