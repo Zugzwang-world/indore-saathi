@@ -70,6 +70,10 @@ const PLAN: Record<SummitReportId, { lift: number; fan: number; toRead: number; 
 }
 /** The dark road's card is torn in two before it goes: from TEAR to the hand-on, its halves move apart. */
 const TEAR = 3700
+/** The tear's ragged line through the card's middle (card units), and the two halves it leaves. */
+const RAG = 'L6 -300 L-7 -70 L8 -36 L-6 -2 L9 30 L-5 64 L4 300'
+const TEAR_L = `M-500 -300 ${RAG} L-500 300 Z`
+const TEAR_R = `M500 -300 ${RAG} L500 300 Z`
 
 /** The word ranges that tell what is wrong in a report's words. */
 const TELLING: Record<SummitReportId, string[][]> = {
@@ -210,10 +214,17 @@ export function OneChief(a: SceneArgs) {
           const hotK = phase(u, P.read, Math.max(200, (P.hand - P.read) * 0.5), 'out')
           return copies.map((twin) => {
             const c = cardAt(id, u, twin)
-            return (
-              <ReportCard key={`${id}${twin ? '2' : ''}`} id={id} x={c.x} y={c.y} s={c.s} r={c.r} o={dim} compact={c.compact}
-                hot={u >= P.read ? hot : undefined} hotK={hotK} />
-            )
+            const card = <ReportCard id={id} x={0} y={0} s={1} r={0} o={dim} compact={c.compact} hot={u >= P.read ? hot : undefined} hotK={hotK} />
+            // the one real decision: the dark road's card torn in two along a ragged line, each half to its agent
+            if (copies.length > 1) {
+              return (
+                <g key={`${id}${twin ? '2' : ''}`} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.r.toFixed(2)}) scale(${c.s.toFixed(3)})`}>
+                  <clipPath id={`s1-tear-${twin ? 'r' : 'l'}`}><path d={twin ? TEAR_R : TEAR_L} /></clipPath>
+                  <g clipPath={`url(#s1-tear-${twin ? 'r' : 'l'})`}>{card}</g>
+                </g>
+              )
+            }
+            return <g key={id} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.r.toFixed(2)}) scale(${c.s.toFixed(3)})`}>{card}</g>
           })
         })}
       </Camera>
