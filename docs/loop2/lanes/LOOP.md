@@ -45,6 +45,12 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
 
 - List 1 (00:15): `ring-v3.png` (k 0, 0.5, 1), `council-zoom.png` (the council at 2.5 times), `arrival-1920.mp4` and `arrival-1280.mp4` with `-sheet.png` and `-end.png`, `closing-1920.mp4` and `closing-1280.mp4` with sheets and end frames, `move/in-1920-sheet.png` and `move/in-1280-sheet.png` (the move in, frames under `move/1920/` and `move/1280/`), `b6s1-with-orbit-1920.png` (beat 6 step 1 with S4's orbit round the ring), `phone-closing.png`. The old `move/in-sheet.png` is gone (it was round 1's ring).
 
+## Hand-back 19: the closing ring's year row (about 05:10 IST)
+
+- The closing page's ring no longer draws its year row: no year marks and no dots under it, from the moment it is on the page (Future passes `yearRow={false}` to the Ring; the Ring already had the switch). The arrival and 6.1 keep theirs. Nothing else changed.
+- Checks: timing pass (the closing page 7.5 s by its 94 animations, settled 7.6 s, limit 8 s; the arrival's hook whole at 3.35 s); words 0 under on both pages; overlap with `--gap auto` 0 findings on the closing at 1280x720, 1440x900 and 1920x1080; gate M's two reads on the arrival (5.5 s and 2.5 s later) the same 16 words; build and api pass.
+- The closing re-filmed at 1920 and 1280, 8 s, in `out/loop-2/loop/`: no year row in any frame.
+
 ## Hand-back 18: list 17, the arrival's crews (about 04:55 IST)
 
 - The three crews are the three kinds the chapter uses, from CAST: the bin crew with a broom (SanitationCrew), the electrician with his ladder (Electrician, his own shorter ladder carried upright beside him, 240 units, so it stays under the hall) and the traffic police with a white baton (TrafficPolice). Each has its own height (1, 0.9, 1.1), start (250, 900, 1480 ms after Forecast is reached), walk (2.3, 2.65, 2.15 s), stride, step bob and lean, so they no longer move in lockstep.
