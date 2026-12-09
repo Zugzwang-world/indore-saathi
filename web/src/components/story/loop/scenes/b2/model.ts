@@ -4,17 +4,13 @@
 import type { BucketId, Summit, SummitReportId } from '../../data'
 import { figs } from '../../figs'
 import { rush } from '../../kit'
+import { MACHINE_BAYS } from '../../sets'
 
-export const GROUND_Y = 760
+/** The jars' feet: SETS's niches (MACHINE_BAYS.buckets.bucket_*: the floor less 10). */
+export const GROUND_Y = MACHINE_BAYS.buckets.bucket_recent.y
 
-/** The five jars, in the row's own order, left to right (feet on the ground). */
-export const JARS: { id: BucketId; x: number }[] = [
-  { id: 'recent', x: 260 },
-  { id: 'time', x: 540 },
-  { id: 'calendar', x: 820 },
-  { id: 'weather', x: 1100 },
-  { id: 'now', x: 1380 },
-]
+/** The five jars, in the row's own order, left to right, each in its niche (SETS's anchors). */
+export const JARS: { id: BucketId; x: number }[] = (['recent', 'time', 'calendar', 'weather', 'now'] as const).map((id) => ({ id, x: MACHINE_BAYS.buckets[`bucket_${id}`].x }))
 export const jarX = (b: BucketId) => JARS.find((j) => j.id === b)?.x ?? 800
 /** A jar's mouth (where things drop in). */
 export const mouth = (b: BucketId) => ({ x: jarX(b), y: GROUND_Y - 196 })
@@ -25,15 +21,16 @@ export function slotAt(b: BucketId, k: number) {
 }
 
 /** The card's place (the dark road's, large) and the smaller place the bins and the jam open at. */
-export const CARD = { x: 430, y: 250, s: 1.35 }
-export const CARD2 = { x: 430, y: 220, s: 1.05 }
+export const CARD = { x: 560, y: 235, s: 1.3 }
+export const CARD2 = { x: 560, y: 200, s: 1.0 }
 /** The perch at the top left where the bins and the jam wait. */
 export const PERCH: Record<'garbage' | 'traffic', { x: number; y: number }> = { garbage: { x: 74, y: 96 }, traffic: { x: 74, y: 178 } }
 /** The city's side: the calendar page, the window of sky, the city's board. */
-export const CITY = { calendar: { x: 960, y: 232 }, sky: { x: 1180, y: 214 }, board: { x: 1404, y: 232 } }
+export const WINDOW = { x: 1330, y: 240 }
+export const CITY = { calendar: { x: WINDOW.x - 92, y: WINDOW.y + 2 }, sky: { x: WINDOW.x + 30, y: WINDOW.y - 60 }, board: { x: WINDOW.x + 104, y: WINDOW.y + 70 } }
 
 /** The three rows (step 2): RowStrip-like, centre x, each report's y, cells at scale ROW_S. */
-export const ROW = { x: 800, s: 1.2, y: { garbage: 390, traffic: 435, dark: 480 } as Record<SummitReportId, number> }
+export const ROW = { x: 720, s: 1.0, bead: 0.72, y: { garbage: 360, traffic: 405, dark: 450 } as Record<SummitReportId, number> }
 /** Cell i's x offset in a row strip at s 1 (CAST-T's RowStrip geometry: groups of 6, 3, 3, 3, 3; 36 apart, 16 between). */
 export function cellDx(i: number): number {
   const groups = [6, 3, 3, 3, 3]
@@ -50,7 +47,7 @@ export function cellDx(i: number): number {
 }
 export const rowCell = (id: SummitReportId, i: number) => ({ x: ROW.x + ROW.s * cellDx(i), y: ROW.y[id] })
 /** The report's small card at the row's head. */
-export const rowHead = (id: SummitReportId) => ({ x: ROW.x - ROW.s * 394 - 52, y: ROW.y[id] })
+export const rowHead = (id: SummitReportId) => ({ x: ROW.x - ROW.s * 394 - 72, y: ROW.y[id] })
 
 // ---------------------------------------------------------------- the 18 cells
 
@@ -181,9 +178,9 @@ export const fall = (p: number) => { const x = c01(p); return 0.4 * x + 0.6 * x 
 
 /** Where the city's things drop from. */
 const CITY_FROM: Record<'calendar' | 'weather' | 'city', { x: number; y: number }> = {
-  calendar: { x: CITY.calendar.x, y: CITY.calendar.y + 60 },
-  weather: { x: CITY.sky.x, y: CITY.sky.y + 70 },
-  city: { x: CITY.board.x, y: CITY.board.y + 60 },
+  calendar: { x: CITY.calendar.x, y: CITY.calendar.y + 50 },
+  weather: { x: CITY.sky.x, y: CITY.sky.y + 40 },
+  city: { x: CITY.board.x, y: CITY.board.y + 30 },
 }
 const CITY_ORDER: Source[] = ['calendar', 'weather', 'city']
 
@@ -220,7 +217,7 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
     const p = c01((t - riseAt) / riseDur)
     const u = 1 - (1 - p) ** 3
     const pt = arcPt(slot, cell, u, 0.12)
-    const s = lerp(1, 0.6 * ROW.s, u)
+    const s = lerp(1, ROW.bead * ROW.s, u)
     return { x: pt.x, y: pt.y, s, o: 1, sx: 1, sy: 1, shown: true, inRow: u }
   }
   const p = c01((t - sp.at) / sp.dur)
