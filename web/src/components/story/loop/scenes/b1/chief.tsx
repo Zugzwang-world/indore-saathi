@@ -26,7 +26,9 @@ export const SHOTS: Shot[] = [
   { at: 0, ...FRAME.hold1 },
   { at: 450, ...FRAME.hold1 },
   { at: 1200, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
-  { at: 5300, x: 800, y: -250, zoom: 1.12 },
+  // list 10: the pull back begins as the dark road's halves fly, so Streetlights' catch at the right stays in frame
+  { at: 4400, x: 800, y: -250, zoom: 1.12 },
+  { at: 5300, x: 803, y: -282, zoom: 0.97, ease: 'inOut' },
   // addendum A: the end frame pulls back to the whole flow (reports, the chief, all eight agents in two ranks)
   { at: 6100, x: 805, y: -314, zoom: 0.92, ease: 'inOut' },
 ]
@@ -380,8 +382,8 @@ export function OneChief(a: SceneArgs) {
               const c0 = cardAt(id, u, false)
               return (
                 <g key={`${id}${twin ? '2' : ''}`}>
-                  {!twin && swap < 0.65 && <g opacity={1 - swap} transform={`translate(${c0.x.toFixed(1)} ${c0.y.toFixed(1)}) scale(${c0.s.toFixed(3)})`}><ReportCard id={id} x={0} y={0} s={1} r={0} hot={hot} hotK={hotK} /></g>}
-                  <g opacity={swap} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.r.toFixed(2)})`}>
+                  {!twin && swap < 0.56 && <g opacity={1 - 1.8 * swap} transform={`translate(${c0.x.toFixed(1)} ${c0.y.toFixed(1)}) scale(${c0.s.toFixed(3)})`}><ReportCard id={id} x={0} y={0} s={1} r={0} hot={hot} hotK={hotK} /></g>}
+                  <g opacity={Math.max(0, (swap - 0.35) / 0.65)} transform={`translate(${(c.x - (twin ? sw * phase(u, P.hand, P.land - P.hand, 'inOut') : 0)).toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.r.toFixed(2)})`}>
                     <path d={half} fill={PAPER.base} />
                     <rect x={twin ? sw - 8 : -sw} y={-sh / 2} width={8} height={sh} fill={REPORT_LIGHT[id]} />
                     <text textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={30} fill="#2A1A10">
