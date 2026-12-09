@@ -1,0 +1,42 @@
+// The loop's plain words for the model's signals (B13 FIGS; moved from story/learn/words.ts, which leaves at the freeze).
+// A code name (c7_place) never reaches the screen: every signal is written by its plain name here.
+// scripts/loop/figs.py reads FEAT_WORD from this file into loop.figs.json's signals.names, so this is the one source.
+import type { AgentId, HourBand } from '../../../../shared/types'
+
+/** A signal's short plain name, for the screen. */
+export const FEAT_WORD: Record<string, string> = {
+  c1: 'reports here last night', c7: 'last 7 days here', c14: 'last 14 days here', c28: 'last 28 days here', c7_place: 'this place, all day', neigh_c7: 'neighbours nearby',
+  hour: 'time of day', dow: 'weekday', weekend: 'weekend', festival: 'festival', event: 'events', crowd: 'crowd size', monsoon: 'monsoon', lights_out: 'lights out nearby',
+  rain_1d: 'rain yesterday', rain_7d: 'rain this week', backlog: 'open issues here', verified_28d: 'verified share',
+  backlog_agent: 'open issues city-wide', ttf_recent: 'recent hours to fix', capacity: 'crews on shift', people: 'people who reported it',
+  photo_verified: 'a verified photo', urgency: 'urgency', old_city: 'old city lanes',
+}
+
+/** A signal's name in at most 13 characters, for beat 2's before-and-after column, under his place's name (so "here" goes).
+ *  A signal not listed keeps its short plain name (FEAT_WORD), cut to the column. */
+export const FEAT_COLUMN: Record<string, string> = {
+  c1: 'last night', c7: 'last 7 days', c14: 'last 14 days', c28: 'last 28 days', c7_place: 'all day', neigh_c7: 'neighbours',
+  lights_out: 'lights out', backlog: 'open issues', backlog_agent: 'city-wide', ttf_recent: 'hours to fix', capacity: 'crews',
+  people: 'people', photo_verified: 'photo checked', verified_28d: 'verified',
+}
+
+/** What each signal means, in a longer plain line (for a title or an aria-label). */
+export const FEATURE: Record<string, string> = {
+  c1: 'reports in this slot, yesterday', c7: 'in this slot, last 7 days', c14: 'in this slot, last 14 days', c28: 'in this slot, last 28 days',
+  c7_place: 'at this place, all day, 7 days', neigh_c7: 'at places within 1.5 km, 7 days', hour: 'the time slot', dow: 'day of the week',
+  weekend: 'a weekend', festival: 'a festival day', event: 'an event at or next to it', crowd: 'crowd size, 0 to 3', monsoon: 'the monsoon',
+  rain_1d: 'rain yesterday', rain_7d: 'rain days, last 7', backlog: 'open issues here', verified_28d: 'share verified, 28 days',
+  backlog_agent: 'the agent’s open issues, city-wide', ttf_recent: 'the agent’s recent hours to fix', capacity: 'crews on shift',
+  people: 'people who reported it', photo_verified: 'a verified photo', urgency: 'urgency', old_city: 'the old city’s lanes',
+  lights_out: 'streetlights out within 600 m',
+}
+
+/** A signal's plain name; never its code name (a last resort turns underscores into spaces). */
+export const featWord = (f: string) => FEAT_WORD[f] ?? FEATURE[f] ?? f.replace(/_/g, ' ')
+
+/** "21-24" as the screen writes it: "21:00 to 24:00". */
+export const hoursOf = (s: HourBand) => `${s.slice(0, 2)}:00 to ${s.slice(3, 5)}:00`
+
+export const AGENT_SHORT: Record<AgentId, string> = {
+  sanitation: 'garbage', women_safety: 'women safety', traffic: 'traffic', emergency: 'emergency', roads: 'roads', water: 'water', streetlights: 'streetlights', event_ops: 'event crowds',
+}

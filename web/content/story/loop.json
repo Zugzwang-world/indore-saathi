@@ -1,0 +1,51 @@
+{
+  "_note": "B13: every word of chapter 6's loop, and each beat's rate (C26: on stage a beat lasts duration / rate). FIGS owns this file. Drafts from the brief's appendix A; the founder changes them in the next round. Every number inside a label is {{KEY}}, written by fig() from numbers.json or loop.figs.json's keys; never typed. `says` is the beat's one sentence for the stranger test, not drawn.",
+  "stops": ["Report", "Signals", "History", "Models", "Forecast"],
+  "beats": [
+    { "id": "reports", "stop": 0, "title": "Reports come in from all over Indore", "line": "One chief sorts them. Eight AI agents take them.", "rate": 1,
+      "says": "People all over Indore report from their phones, and one chief hands each report to the right AI agents.",
+      "labels": { "citizens": "Citizens", "chief": "The chief", "agents": "{{MODEL_AGENTS_N}} AI agents", "sample": "Sample report" } },
+    { "id": "signals", "stop": 1, "title": "Each report becomes signals", "line": "Where, when, and what the city knows about tonight.", "rate": 1,
+      "says": "One report is read into the signals the models use: where, when, and what the city knows about tonight.",
+      "labels": { "reads": "Claude reads it", "recent": "Recent reports", "time": "Time", "calendar": "The city's calendar", "weather": "Weather", "now": "The city right now", "signals": "{{SIGNALS_N}} signals", "sample": "Sample report" } },
+    { "id": "history", "stop": 2, "title": "Six months of Indore, simulated", "line": "Real places and real festival dates. The world's rules stay hidden.", "rate": 1,
+      "says": "We made half a year of a simulated Indore, a row for every place and every night, with its rules hidden for the models to find.",
+      "labels": { "row": "One row: a place, a time slot, a night", "col": "Reports that night", "rules": "The world's rules, hidden from the models", "test": "{{MODEL_TEST_DAYS}} nights kept for the test", "label": "Simulated. Real places, real festival dates.",
+                  "days": "{{MODEL_HISTORY_DAYS}} days", "places": "{{MODEL_PLACES_N}} places", "reports": "{{REPORTS_N}} reports",
+                  "from": "{{HISTORY_FROM_SHORT}}", "to": "{{HISTORY_TO_SHORT}}", "from_year": "{{HISTORY_FROM}}", "to_year": "{{HISTORY_TO}}", "monsoon": "Monsoon" } },
+    { "id": "trees", "stop": 3, "title": "Decision trees learn the patterns", "line": "Each new tree corrects the last. Together they make {{MODELS_N}} models.", "rate": 1,
+      "says": "The history goes into decision trees, each new tree corrects the ones before it, and together they become 17 models.",
+      "labels": { "corrects": "Each new tree corrects the last", "wrong": "Still wrong", "demand": "How many reports tonight?", "ttf": "How long to fix?", "doubt": "Is this report real?", "total": "{{MODELS_N}} models, {{TREES_TOTAL}} decision trees", "lgbm": "LightGBM", "once": "Trained once, on the simulated half year.",
+                  "models": "{{MODELS_N}} models", "trees": "{{TREES_TOTAL}} decision trees", "yes": "Yes", "no": "No" } },
+    { "id": "crews", "stop": 4, "title": "Crews go out before the complaints", "line": "Tonight's forecast goes to the chief. Crews are placed first.", "rate": 1,
+      "says": "Tonight's forecast tells the chief where trouble is likely, crews are placed there first, and what they fix comes back into the loop.",
+      "labels": { "crews": "Crews, placed ahead", "fcfs": "First come, first served", "chief": "Placed by the chief", "nights": "{{REPLAY_TEST_DAYS}} simulated nights, the same {{REPLAY_CREWS_N}} crews.", "label": "Simulated replay. Crews simulated.",
+                  "ttf": "Time to fix", "fcfs_h": "{{REPLAY_DAY90_FCFS_TTF_H}} h", "chief_h": "{{REPLAY_DAY90_CHIEF_TTF_H}} h", "tonight": "Tonight", "sample": "Sample report" } },
+    { "id": "ninety", "stop": -1, "title": "Ninety days later, the same question", "line": "Day {{RANG_DAY1}} on the left, day {{RANG_DAY90}} on the right.", "rate": 1,
+      "says": "Asked the same question on day 1 and on day 90, the chief stops guessing and plans for the festival.",
+      "labels": { "day1": "Day {{RANG_DAY1}}", "guesses": "{{RANG_DAY1_WORD}}", "day90": "Day {{RANG_DAY90}}", "crews": "All {{RANG_DAY90_CREWS}} Sanitation crews, {{RANG_DAY90_SLOT}}", "days": "{{RANG_DAY90}} days", "rule": "the simple rule", "meter": "Each night it names the {{MODEL_TOP_K}} likeliest spots. Right picks over {{MODEL_TEST_DAYS}} hidden nights.", "seen": "It has never seen a Rang Panchami. It learned from {{RANG_SEEN}}.",
+                  "question": "What should we prepare for Rang Panchami at Rajwada?", "date": "{{RANG_DATE}}",
+                  "times1": "Garbage at {{RANG_DAY1_TIMES}} times a usual weekend", "times90": "Garbage at {{RANG_DAY90_TIMES}} times a usual weekend",
+                  "reports90": "{{RANG_DAY90_REPORTS}} reports round Rajwada, against a usual {{RANG_DAY90_USUAL}}",
+                  "score": "{{MODEL_DAY90_HITS_N}} of {{MODEL_DAY90_HITS_M}}, the simple rule {{MODEL_DAY90_BASELINE_HITS_N}}" } }
+  ],
+  "future": {
+    "title": "We built it for Indore.",
+    "steps": [
+      { "head": "More of Indore", "line": "More places on the map. More local businesses on board." },
+      { "head": "A sharper model, smoother operations", "line": "The city's own reports take the place of simulated ones." },
+      { "head": "The next city", "line": "The same loop, in a new city." }
+    ],
+    "hook": ["Indore showed India how to be clean.", "Now it can show India's cities how to listen."],
+    "name": "Indore Saathi",
+    "tagline": "A city that listens, acts and learns.",
+    "source": "Swachh Survekshan 2024-25: Indore in the Super Swachh League. 2025-26: a mentor city, with Depalpur (Swachh Shehar Jodi). Source: MoHUA, PIB.",
+    "built": "Built for The Rise of New India.",
+    "links": { "map": "The live city map", "model": "The model", "how": "How it is built", "code": "The code" }
+  },
+  "labels": { "sample": "Sample report", "start": "Start",
+              "dial_signals": "{{SIGNALS_N}}", "dial_history": "{{MODEL_HISTORY_DAYS}} days", "dial_models": "{{MODELS_N}}", "dial_forecast": "{{REPLAY_DAY90_CHIEF_TTF_H}} h",
+              "dial_signals_words": "signals in each report", "dial_history_words": "of simulated Indore", "dial_models_words": "models, trained once", "dial_forecast_words": "to fix, simulated replay",
+              "dial_centre": "{{MODEL_DAY90_HITS_N}} of {{MODEL_DAY90_HITS_M}}", "dial_centre_words": "right picks by day {{RANG_DAY90}}",
+              "simulated": "{{MODEL_LABEL}}" }
+}
