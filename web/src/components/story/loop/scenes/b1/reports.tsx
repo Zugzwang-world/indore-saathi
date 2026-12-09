@@ -156,7 +156,7 @@ export function openingWords(id: SummitReportId, text: string): string {
 }
 /** Each report's one word in the hold: the step line's own words ("Bins at the food court. A jam at Gate 2. A dark parking
  * road."). It sits in the dark sky over its writer (frame units, y), above the lamps, never over them. */
-const WORD: Record<SummitReportId, string> = { garbage: 'Bins overflowing', traffic: 'Jam at Gate 2', dark: 'Dark road' }
+export const WORD: Record<SummitReportId, string> = { garbage: 'Bins overflowing', traffic: 'Jam at Gate 2', dark: 'Dark road' }
 /** Across the width, each over its own place in the hold (frame x): the dark road at left, the gate, the stalls. */
 const WORD_X: Record<SummitReportId, number> = { dark: 330, traffic: 790, garbage: 1290 }
 const WORD_Y = 84
@@ -273,6 +273,7 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
             {word > 0 && (
               <g>
                 <Glow x={WL.x} y={WL.y - 14} r={130} color={NIGHT} k={0.7 * word} />
+                <path d={`M${WL.x} ${WL.y + 10} L${PL.x} ${PL.y - 10}`} stroke="#FFF6E4" strokeWidth={2} opacity={0.75 * word} />
                 <Label x={WL.x} y={WL.y} text={WORD[id]} size={46} anchor="middle" o={word} />
               </g>
             )}
@@ -317,7 +318,16 @@ export function ThreeReports(a: SceneArgs) {
     <g>
       <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 3 : 0}>
         <Bcc {...evening(t, a.life, a.view)} glow={<CardSparks t={t} shots={SHOTS} view={a.view} />}
-          add={<Glow x={SPOT.bins.x + 40} y={SPOT.bins.y - 40} r={150} color={LAMP.warm} k={0.55 * (1 - phase(t, 1500, 700, 'inOut'))} />} />
+          add={<g>
+            <Glow x={SPOT.bins.x + 40} y={SPOT.bins.y - 40} r={150} color={LAMP.warm} k={0.55 * (1 - phase(t, 1500, 700, 'inOut'))} />
+            {/* list 7: a dead lamp post right beside her on the parking road: grey head, no glow */}
+            <g transform={`translate(${SPOT.woman.x + 62} ${SPOT.woman.y})`}>
+              <path d="M0 0 V-178 Q0 -196 -18 -196 H-30" stroke="#2C2A3C" strokeWidth={6} fill="none" strokeLinecap="round" />
+              <path d="M-44 -196 H-16 L-20 -184 H-40 Z" fill="#3A3848" />
+              <path d="M-38 -184 H-22 L-24 -172 H-36 Z" fill="#5A586A" />
+              <path d="M-33 -181 L-30 -176 L-28 -180" stroke="#2C2A3C" strokeWidth={1.2} fill="none" />
+            </g>
+          </g>} />
       </Camera>
       <Cards t={t} shots={SHOTS} view={a.view} life={a.life} texts={Object.fromEntries(a.summit.reports.map((r) => [r.id, r.text]))} />
       <Carry t={t} life={a.life} view={a.view} shots={SHOTS} dips={{ garbage: FLIGHT.garbage.dip, traffic: FLIGHT.traffic.dip, dark: FLIGHT.dark.dip }} />

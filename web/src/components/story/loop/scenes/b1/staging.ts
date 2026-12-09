@@ -53,7 +53,7 @@ const toWorld = (f: { x: number; y: number; zoom: number }, sx: number, sy: numb
  * thread, so the people and the places stay the picture: the dark road's a little larger and to the left of her, clear of
  * the dead lamp above her; the jam's over the auto; the bins' over the man. */
 export const CARD: Record<SummitReportId, { x: number; y: number; s: number; near: { x: number; y: number; s: number }; phone: [number, number]; depth: number }> = {
-  garbage: { ...toWorld(FRAME.hold, 1405, 410), s: 1, near: { ...toWorld(FRAME.food, 1170, 250), s: 1.1 }, phone: [A.binsMan.x + 9, A.binsMan.y - 62], depth: DEPTH.near },
+  garbage: { ...toWorld(FRAME.hold, 1405, 410), s: 1, near: { ...toWorld(FRAME.food, 1180, 400), s: 1.55 }, phone: [A.binsMan.x + 9, A.binsMan.y - 62], depth: DEPTH.near },
   traffic: { ...toWorld(FRAME.hold, 905, 500), s: 1, near: { ...toWorld(FRAME.gate, 1120, 240), s: 1.1 }, phone: [A.auto.x - 30, A.auto.y - 70], depth: DEPTH.near },
   dark: { ...toWorld(FRAME.hold, 290, 398), s: 1, near: { ...toWorld(FRAME.close, 1110, 270), s: 1.15 }, phone: [A.woman.x + 12 * CHEAT, 778 - 72 * CHEAT], depth: DEPTH.near },
 }
