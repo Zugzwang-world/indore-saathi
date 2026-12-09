@@ -167,7 +167,7 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
       <defs>
         <radialGradient id="s2-lead"><stop offset="0" stopColor="#FFB547" stopOpacity={0.55} /><stop offset="1" stopColor="#FFB547" stopOpacity={0} /></radialGradient>
       </defs>
-      <Street o={phase(t, 650, 500, 'out') * (1 - phase(t, 8000, 600, 'in'))} />
+      <Street o={phase(t, 520, 380, 'out') * (1 - phase(t, 8000, 600, 'in'))} />
       <ellipse cx={UNIT.x} cy={UNIT.y} rx={360} ry={170} fill="url(#s2-lead)" opacity={0.8 * gather} />
       {INGREDIENTS.map((g, i) => {
         const p = phase(t, g.at, 500, 'out')
