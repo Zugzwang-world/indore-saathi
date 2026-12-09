@@ -1,0 +1,273 @@
+{
+ "base": "http://localhost:5811",
+ "size": "1440x900",
+ "tag": "live3",
+ "started": "2026-12-09T14:32:34.615Z",
+ "checks": [
+  {
+   "line": "S3",
+   "id": "chapter 3 has \"Do it for me\"",
+   "status": "pass",
+   "detail": "button found"
+  },
+  {
+   "line": "S3",
+   "id": "chapter 3's run finishes by itself (the bins: report, voice, photo; \"Doing it for you…\" ends)",
+   "status": "pass",
+   "detail": "ended 21 s after the tap"
+  },
+  {
+   "line": "S3",
+   "id": "the bins report lands: the room's forecast carries \"Updated from your issue\"",
+   "status": "pass",
+   "detail": "after 68 s; place Rajwada food stalls, slot 18-21, rank 4->3"
+  },
+  {
+   "line": "L1",
+   "id": "the keys carry the walk from chapter 3 to chapter 6 (→ presses through chapters 4 and 5)",
+   "status": "pass",
+   "detail": "chapters on screen, in order: 4 > 5 > 6"
+  },
+  {
+   "line": "L1",
+   "id": "chapter 6 opens on the arrival after the keys (idle)",
+   "status": "pass",
+   "detail": "{\"at\":0,\"state\":\"idle\",\"t\":0,\"far\":0,\"again\":false}"
+  },
+  {
+   "line": "L4",
+   "id": "the live forecast has his update",
+   "status": "pass",
+   "detail": "{\"place\":\"Rajwada food stalls\",\"slot\":\"18-21\",\"rank\":{\"before\":84,\"after\":63},\"p_any\":{\"before\":0.08,\"after\":0.09},\"moved\":[\"c1 0->1\",\"c7 0->1\",\"c14 1->2\",\"c28 1->2\",\"c7_place 2->3\",\"backlog 0->1\",\"verified_28d 0.44->0.4\",\"backlog_agent 0->1\"]}"
+  },
+  {
+   "line": "L3",
+   "id": "live beat 1 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "15 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live beat 2 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "34 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live beat 3 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "26 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live beat 4 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "18 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live beat 5 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "32 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live beat 6 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "22 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L5",
+   "id": "his own report is the thread, so no \"Sample report\" label (the room has a live update)",
+   "status": "pass",
+   "detail": "no label"
+  },
+  {
+   "line": "L4",
+   "id": "beat 2: his own words are on the chip",
+   "status": "pass",
+   "detail": "Each report becomes signals | Where, when, and what the city knows about tonight. | Recent | reports | Time | The city's | calendar | Weather | The city | right now | Rajwada ke paas | bahut traffic | jam hai, | gaadiyan"
+  },
+  {
+   "line": "L4",
+   "id": "beat 2: the amber before/after numbers are the update's moved features (at most three pairs)",
+   "status": "pass",
+   "detail": "moved 8: c1 0->1, c7 0->1, c14 1->2, c28 1->2, c7_place 2->3, backlog 0->1, verified_28d 0.44->0.40, backlog_agent 0->1; big numbers on the poster: 18, 0, 1, 0, 1, 1, 2"
+  },
+  {
+   "line": "L4",
+   "id": "beat 5: his row shows the chance tonight before and after, equal to the update",
+   "status": "pass",
+   "detail": "update p_any 0.08->0.09 = 8% -> 9%; poster text has: 8%, 9%"
+  },
+  {
+   "line": "L4",
+   "id": "beat 5: his place is named on the list",
+   "status": "pass",
+   "detail": "place Rajwada food stalls"
+  },
+  {
+   "line": "L5",
+   "id": "beat 5: \"Simulated replay\" by the time to fix",
+   "status": "pass",
+   "detail": "Simulated replay. Crews simulated. "
+  },
+  {
+   "line": "L5",
+   "id": "beat 4: \"Trained once\"",
+   "status": "pass",
+   "detail": "text"
+  },
+  {
+   "line": "L5",
+   "id": "beat 6: Rang Panchami's date",
+   "status": "pass",
+   "detail": "27 Mar 2027"
+  },
+  {
+   "line": "L8",
+   "id": "nothing made a sound unasked across chapters 3 to 6",
+   "status": "FAIL",
+   "detail": "media.play VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==; media.play qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg=="
+  },
+  {
+   "line": "L3",
+   "id": "live-1920x1080 beat 1 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "21 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1920x1080 beat 2 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "39 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1920x1080 beat 3 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "30 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1920x1080 beat 4 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "21 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1920x1080 beat 5 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "34 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1920x1080 beat 6 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "22 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L4",
+   "id": "1920x1080: his own report still the thread",
+   "status": "pass",
+   "detail": "no sample label"
+  },
+  {
+   "line": "L3",
+   "id": "live-1280x720 beat 1 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "21 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1280x720 beat 2 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "39 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1280x720 beat 3 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "30 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1280x720 beat 4 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "21 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1280x720 beat 5 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "34 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1280x720 beat 6 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "22 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L4",
+   "id": "1280x720: his own report still the thread",
+   "status": "pass",
+   "detail": "no sample label"
+  },
+  {
+   "line": "-",
+   "id": "page errors on the live walk",
+   "status": "FAIL",
+   "detail": [
+    "HTTP 404 /api/issue/photo?room=t-1qaznw&id=r_j0c9x9rm",
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ]
+  }
+ ],
+ "notes": [
+  "room t-1qaznw; spend before: {\"anthropic\":11.9287,\"elevenlabs\":4.4301}",
+  "typed women: chapter 3 now reads: ... yet Time to fix Once fixed Sent to Women safety Next: a crew is planned, an official approves it, and you hear here when it’s fixed. Aapki baat map par daal di gayi hai, yeh ilaka raat ko ladkiyon ke liye surakshit nahi, ye pehli report hai. Play the spoken reply 08:03 PM You're at Rajwada, by the food stalls Sample photo Hold to talk ✓ OpenFreeMap © OpenMapTiles Data from OpenStreetMap Live map, mirroring the phone",
+  "typed traffic: chapter 3 now reads: ...lish People 1 Photo verified Not yet Time to fix Once fixed Sent to Traffic Next: a crew is planned, an official approves it, and you hear here when it’s fixed. Rajwada ke paas traffic jam ki aapki report map par daal di gayi hai, dhanyavaad. Play the spoken reply 08:03 PM You're at Rajwada, by the food stalls Sample photo Hold to talk ✓ OpenFreeMap © OpenMapTiles Data from OpenStreetMap Live map, mirroring the phone",
+  "after typing, the focus was in the composer (the stage keys are blocked there by design): true; the walk clicks away before stepping on",
+  "pins in the room: route not read",
+  "spend after chapter 3: anthropic +0.038, elevenlabs +0.026 (other sessions share this ledger)",
+  "chapter 3 text: 3 For citizens Report your issue, in your voice, in your language In Hindi, Hinglish or English. Saathi sorts it and pins it on the map. Do it for me Your traffic report Understood: Traffic congestion Placed: Rajwada food stalls On the map Rajwada food stalls, first to report Sent to Traffic स Saathi At Rajwada, on your own sandbox map Today Namaste! I’m Saathi, Indore’s city assistant. Tell me what you see: an overflowing bin, a dark road, a pothole, a crowd. Speak or type in Hindi, English or Hinglish, and I’ll put it on the city’s live map. बोलिए या लिखिए, मैं इसे शहर के नक्शे पर डाल दूँगा।",
+  "spend after the key walk: anthropic +0.038 in all",
+  "his rank 84 -> 63 (a climb on the list only if it moved: true)",
+  "spend in all: anthropic +0.038, elevenlabs +0.026 (a shared ledger: other sessions' calls count too)"
+ ],
+ "errors": [
+  "HTTP 404 /api/issue/photo?room=t-1qaznw&id=r_j0c9x9rm",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "shots": [
+  "docs/verify/img/loop-rc/live3-1440x900-ch3-before.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-ch3-after.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-ch3-typed-women.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-ch3-typed-traffic.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-keys-ch4-press1.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-keys-ch5-press9.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-keys-ch6-press10.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-arrival.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-poster-1.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-poster-2.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-poster-3.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-poster-4.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-poster-5.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-poster-6.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-future.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-1920x1080-poster-1.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-1920x1080-poster-2.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-1920x1080-poster-3.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-1920x1080-poster-4.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-1920x1080-poster-5.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-1920x1080-poster-6.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-1280x720-poster-1.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-1280x720-poster-2.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-1280x720-poster-3.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-1280x720-poster-4.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-1280x720-poster-5.jpg",
+  "docs/verify/img/loop-rc/live3-1440x900-live-1280x720-poster-6.jpg"
+ ],
+ "finished": "2026-12-09T14:34:54.686Z"
+}

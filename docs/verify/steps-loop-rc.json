@@ -1,0 +1,245 @@
+{
+ "title": "Gate L (the loop, loop1-rc) and the free lines of the standing gates, on fixtures",
+ "slug": "loop-rc",
+ "lines": {
+  "L1": "The arrival. Chapter 6 opens on the loop, large. Nothing moves but the ring's light. No frame of B12's chapter 6 is left anywhere in the story. The rail shows six chapters.",
+  "L2": "Stepping. Each press plays one beat and holds its poster. A press during a beat lands on its poster. Left shows the last poster. PageDown and PageUp do the same. The keys leave the chapter at both ends as before.",
+  "L5": "Honest. \"Simulated\" shows on the dial and from beat 3 on; \"Simulated replay\" by the time to fix; \"Sample report\" when the thread is a sample; \"Trained once\" in beat 4; Rang Panchami's date in beat 6.",
+  "L8": "Everything else. /how and /memory?view=model open. The phone shows the posters' list.",
+  "G3": "Open /how. The last turn lists transcribe, understand, scrub, place, merge, store, reply and voice (on fixtures: the sample turn).",
+  "12": "/map shows a QR code on desktop and a Talk to Saathi button on a phone."
+ },
+ "steps": [
+  {
+   "line": "L1",
+   "do": "goto",
+   "url": "/?mock=1&chapter=6"
+  },
+  {
+   "line": "L1",
+   "do": "wait",
+   "text": "A city that learns from every report",
+   "timeout": 40000
+  },
+  {
+   "line": "L1",
+   "do": "expect",
+   "text": "Do it for me"
+  },
+  {
+   "line": "L1",
+   "do": "expect",
+   "text": "Simulated history, a real model"
+  },
+  {
+   "line": "L1",
+   "do": "expect",
+   "role": "button",
+   "name": "Chapter 6: The city learns"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L2",
+   "do": "expect",
+   "text": "Reports come in from all over Indore"
+  },
+  {
+   "line": "L5",
+   "do": "expect",
+   "text": "Sample report"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L2",
+   "do": "expect",
+   "text": "Each report becomes signals"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L2",
+   "do": "expect",
+   "text": "Six months of Indore, simulated"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L5",
+   "do": "expect",
+   "text": "real festival dates"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L2",
+   "do": "expect",
+   "text": "Decision trees learn the patterns"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L5",
+   "do": "expect",
+   "text": "Trained once"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L2",
+   "do": "expect",
+   "text": "Crews go out before the complaints"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L5",
+   "do": "expect",
+   "text": "Simulated replay"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L2",
+   "do": "expect",
+   "text": "Ninety days later, the same question"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L5",
+   "do": "expect",
+   "text": "27 Mar 2027"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowRight"
+  },
+  {
+   "line": "L2",
+   "do": "expect",
+   "text": "We built it for Indore.",
+   "timeout": 15000
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "ArrowLeft"
+  },
+  {
+   "line": "L2",
+   "do": "expect",
+   "text": "Ninety days later, the same question"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "PageUp"
+  },
+  {
+   "line": "L2",
+   "do": "expect",
+   "text": "Crews go out before the complaints"
+  },
+  {
+   "line": "L2",
+   "do": "press",
+   "key": "PageDown"
+  },
+  {
+   "line": "L2",
+   "do": "expect",
+   "text": "Ninety days later, the same question"
+  },
+  {
+   "line": "L8",
+   "do": "goto",
+   "url": "/memory?view=model&mock=1"
+  },
+  {
+   "line": "L8",
+   "do": "wait",
+   "text": "Tonight: the learning model",
+   "timeout": 30000
+  },
+  {
+   "line": "L8",
+   "do": "expect",
+   "text": "Top risks tonight, ranked"
+  },
+  {
+   "line": "L8",
+   "do": "goto",
+   "url": "/how?mock=1"
+  },
+  {
+   "line": "L8",
+   "do": "wait",
+   "text": "Under the hood",
+   "timeout": 30000
+  },
+  {
+   "line": "G3",
+   "do": "expect",
+   "text": "A sample turn"
+  },
+  {
+   "line": "12",
+   "do": "goto",
+   "url": "/map?mock=1"
+  },
+  {
+   "line": "12",
+   "do": "wait",
+   "text": "What people across Indore are reporting, live",
+   "timeout": 30000
+  },
+  {
+   "line": "12",
+   "do": "expect",
+   "text": "Fly from Rajwada to the venue"
+  }
+ ]
+}

@@ -1,0 +1,269 @@
+{
+ "base": "http://localhost:5811",
+ "size": "1440x900",
+ "tag": "fx",
+ "started": "2026-12-09T14:11:16.162Z",
+ "checks": [
+  {
+   "line": "L1",
+   "id": "opens on the arrival, idle",
+   "status": "pass",
+   "detail": "{\"at\":0,\"state\":\"idle\",\"t\":0,\"far\":0,\"again\":false}"
+  },
+  {
+   "line": "L1",
+   "id": "chapter 6 fills one screen (height <= window)",
+   "status": "pass",
+   "detail": "section 900px high in a 900px window, top 0"
+  },
+  {
+   "line": "L1",
+   "id": "the dial is large on the arrival",
+   "status": "pass",
+   "detail": "class lp-root lp-stage lp-arrival; dial {\"w\":414,\"h\":414}"
+  },
+  {
+   "line": "L1",
+   "id": "reduced motion: nothing moves at all on the arrival",
+   "status": "pass",
+   "detail": "running in chapter 6: none"
+  },
+  {
+   "line": "L1",
+   "id": "the rail shows six chapters",
+   "status": "pass",
+   "detail": "6 rail stops"
+  },
+  {
+   "line": "L1",
+   "id": "no frame of the old chapter 6 is left",
+   "status": "pass",
+   "detail": "data-frame nodes 0; old words found: none"
+  },
+  {
+   "line": "L3",
+   "id": "arrival: nothing under 18 px and nothing outside the stage",
+   "status": "pass",
+   "detail": "12 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L5",
+   "id": "arrival: the simulated label shows on the dial",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers"
+  },
+  {
+   "line": "L3",
+   "id": "beat 1 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "16 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L2",
+   "id": "beat 1: the title is \"Reports come in from all over Indore\"",
+   "status": "pass",
+   "detail": "shows \"Reports come in from all over Indore\""
+  },
+  {
+   "line": "L3",
+   "id": "beat 2 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "28 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L2",
+   "id": "beat 2: the title is \"Each report becomes signals\"",
+   "status": "pass",
+   "detail": "shows \"Each report becomes signals\""
+  },
+  {
+   "line": "L3",
+   "id": "beat 3 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "26 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L2",
+   "id": "beat 3: the title is \"Six months of Indore, simulated\"",
+   "status": "pass",
+   "detail": "shows \"Six months of Indore, simulated\""
+  },
+  {
+   "line": "L3",
+   "id": "beat 4 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "18 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L2",
+   "id": "beat 4: the title is \"Decision trees learn the patterns\"",
+   "status": "pass",
+   "detail": "shows \"Decision trees learn the patterns\""
+  },
+  {
+   "line": "L3",
+   "id": "beat 5 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "30 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L2",
+   "id": "beat 5: the title is \"Crews go out before the complaints\"",
+   "status": "pass",
+   "detail": "shows \"Crews go out before the complaints\""
+  },
+  {
+   "line": "L3",
+   "id": "beat 6 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "22 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L2",
+   "id": "beat 6: the title is \"Ninety days later, the same question\"",
+   "status": "pass",
+   "detail": "shows \"Ninety days later, the same question\""
+  },
+  {
+   "line": "L2",
+   "id": "reduced motion: each press shows the next poster at once (beats 1 to 6, → and PageDown alternating)",
+   "status": "pass",
+   "detail": "1:poster at once 2:poster at once 3:poster at once 4:poster at once 5:poster at once 6:poster at once"
+  },
+  {
+   "line": "L2",
+   "id": "a press after beat 6's poster shows the future page",
+   "status": "pass",
+   "detail": "{\"at\":7,\"state\":\"held\",\"t\":0,\"far\":7,\"again\":false}"
+  },
+  {
+   "line": "L3",
+   "id": "future page: nothing under 18 px, nothing outside the stage (after its build)",
+   "status": "pass",
+   "detail": "24 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "future page: the whole page is in one screen (no scroll inside the chapter)",
+   "status": "pass",
+   "detail": "the chapter's scrollHeight within its height, and the lowest element of the page above the window's foot"
+  },
+  {
+   "line": "L2",
+   "id": "a press on the future page has nothing left to do (stays, page does not move)",
+   "status": "pass",
+   "detail": "{\"at\":7,\"state\":\"held\",\"t\":0,\"far\":7,\"again\":false} scrollY 4557 -> 4557"
+  },
+  {
+   "line": "L2",
+   "id": "← and PageUp step back through the posters with no replay (6 to 1)",
+   "status": "pass",
+   "detail": "6:poster 5:poster 4:poster 3:poster 2:poster 1:poster"
+  },
+  {
+   "line": "L2",
+   "id": "← from beat 1 shows the arrival (nothing playing)",
+   "status": "pass",
+   "detail": "{\"at\":0,\"state\":\"idle\",\"t\":0,\"far\":7,\"again\":false}"
+  },
+  {
+   "line": "L2",
+   "id": "← on the arrival moves the page to chapter 5, as before",
+   "status": "pass",
+   "detail": "chapter 5 at the window's top: true"
+  },
+  {
+   "line": "L2",
+   "id": "→ from chapter 5 comes back to chapter 6 (the arrival)",
+   "status": "pass",
+   "detail": "chapter 6 on screen true; {\"at\":0,\"state\":\"idle\",\"t\":0,\"far\":7,\"again\":false}"
+  },
+  {
+   "line": "L5",
+   "id": "beat 1 and the dial: simulated label",
+   "status": "pass",
+   "detail": "Simulated history"
+  },
+  {
+   "line": "L5",
+   "id": "beat 1: \"Sample report\" (fixtures: the thread is a sample)",
+   "status": "pass",
+   "detail": "Sample report"
+  },
+  {
+   "line": "L5",
+   "id": "beat 3: \"Simulated. Real places, real festival dates.\"",
+   "status": "pass",
+   "detail": "Simulated. Real places, real festival dates."
+  },
+  {
+   "line": "L5",
+   "id": "beat 4: \"Trained once\"",
+   "status": "pass",
+   "detail": "Trained once, on the simulated half year."
+  },
+  {
+   "line": "L5",
+   "id": "beat 5: \"Simulated replay\" by the time to fix",
+   "status": "pass",
+   "detail": "Simulated replay. Crews simulated."
+  },
+  {
+   "line": "L5",
+   "id": "beat 6: Rang Panchami's date",
+   "status": "pass",
+   "detail": "27 Mar 2027"
+  },
+  {
+   "line": "L5",
+   "id": "nowhere: retrains, accurate, trained on citizens, MAE, cleanest, WhatsApp, coins, points, a model name outside beats, a percent",
+   "status": "pass",
+   "detail": "none of them on the arrival, six posters or the future page"
+  },
+  {
+   "line": "L8",
+   "id": "no sideways scroll on chapter 6 at this size",
+   "status": "pass",
+   "detail": "scrollWidth 1440 at 1440"
+  },
+  {
+   "line": "L8",
+   "id": "nothing makes a sound unasked (no media play, no AudioContext, no speech)",
+   "status": "pass",
+   "detail": "no audio started"
+  },
+  {
+   "line": "L8",
+   "id": "reduced motion: one press shows beat 1's poster at once (held, nothing played)",
+   "status": "pass",
+   "detail": "{\"at\":1,\"state\":\"held\",\"t\":12000,\"far\":1,\"again\":false}"
+  },
+  {
+   "line": "L8",
+   "id": "reduced motion: no animation runs in chapter 6",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "-",
+   "id": "page errors on this walk",
+   "status": "pass",
+   "detail": []
+  }
+ ],
+ "notes": [
+  "future page text: We built it for Indore. | 1 | More of Indore | More places on the map. More local businesses on board. | 2 | A sharper model, smoother operations | The city's own reports take the place of simulated ones. | 3 | The next city | The same loop, in a new city. | Indore showed India how to be clean. | Now it can show India's cities how to listen. | Indore Saathi | A city that listens, acts and learns. | Swachh Survekshan | 2024-25 | : Indore in the Super Swachh League. | 2025-26 | : a mentor city, with Depalpur (Swachh Shehar Jodi). Source: MoHUA, PIB. | Built for The Rise of New India. | The live city map | The model | How it is built | The code"
+ ],
+ "errors": [],
+ "shots": [
+  "docs/verify/img/loop-rc/fx-1440x900-reduced-arrival.jpg",
+  "docs/verify/img/loop-rc/fx-1440x900-reduced-poster-1.jpg",
+  "docs/verify/img/loop-rc/fx-1440x900-reduced-poster-2.jpg",
+  "docs/verify/img/loop-rc/fx-1440x900-reduced-poster-3.jpg",
+  "docs/verify/img/loop-rc/fx-1440x900-reduced-poster-4.jpg",
+  "docs/verify/img/loop-rc/fx-1440x900-reduced-poster-5.jpg",
+  "docs/verify/img/loop-rc/fx-1440x900-reduced-poster-6.jpg",
+  "docs/verify/img/loop-rc/fx-1440x900-reduced-future.jpg"
+ ],
+ "finished": "2026-12-09T14:11:49.937Z"
+}

@@ -1,0 +1,62 @@
+{
+ "base": "http://localhost:5811",
+ "size": "390x844",
+ "tag": "fx",
+ "started": "2026-12-09T14:10:58.834Z",
+ "checks": [
+  {
+   "line": "L8",
+   "id": "phone: the posters as a list (lp-narrow)",
+   "status": "pass",
+   "detail": "narrow=true"
+  },
+  {
+   "line": "L8",
+   "id": "phone: all six beat titles and the future page show",
+   "status": "pass",
+   "detail": "6 of 6 titles; future title true"
+  },
+  {
+   "line": "L8",
+   "id": "phone: the simulated label sits over the list",
+   "status": "pass",
+   "detail": "yes"
+  },
+  {
+   "line": "L8",
+   "id": "phone: no sideways scroll",
+   "status": "pass",
+   "detail": "scrollWidth 390 at 390"
+  },
+  {
+   "line": "L3",
+   "id": "phone: smallest drawn word in the list (known limit, not a gate line)",
+   "status": "info",
+   "detail": "75 words, smallest 9.1px"
+  },
+  {
+   "line": "L8",
+   "id": "phone: nothing makes a sound unasked",
+   "status": "pass",
+   "detail": "no audio started"
+  },
+  {
+   "line": "-",
+   "id": "page errors",
+   "status": "pass",
+   "detail": []
+  }
+ ],
+ "notes": [],
+ "errors": [],
+ "shots": [
+  "docs/verify/img/loop-rc/fx-390x844-list-0.jpg",
+  "docs/verify/img/loop-rc/fx-390x844-list-1.jpg",
+  "docs/verify/img/loop-rc/fx-390x844-list-2.jpg",
+  "docs/verify/img/loop-rc/fx-390x844-list-3.jpg",
+  "docs/verify/img/loop-rc/fx-390x844-list-4.jpg",
+  "docs/verify/img/loop-rc/fx-390x844-list-5.jpg",
+  "docs/verify/img/loop-rc/fx-390x844-list-6.jpg"
+ ],
+ "finished": "2026-12-09T14:11:06.975Z"
+}

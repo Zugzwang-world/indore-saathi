@@ -1,0 +1,262 @@
+{
+ "base": "http://localhost:5811",
+ "size": "1440x900",
+ "tag": "live",
+ "started": "2026-12-09T14:12:56.837Z",
+ "checks": [
+  {
+   "line": "S3",
+   "id": "chapter 3 has \"Do it for me\"",
+   "status": "pass",
+   "detail": "button found"
+  },
+  {
+   "line": "S3",
+   "id": "the bins report lands: the room's forecast carries \"Updated from your issue\"",
+   "status": "pass",
+   "detail": "after 8 s; place Rajwada food stalls, slot 18-21, rank 4->3"
+  },
+  {
+   "line": "L1",
+   "id": "the keys carry the walk from chapter 3 to chapter 6 (→ presses through chapters 4 and 5)",
+   "status": "pass",
+   "detail": "chapters on screen, in order: 3 > 4 > 5 > 6"
+  },
+  {
+   "line": "L1",
+   "id": "chapter 6 opens on the arrival after the keys (idle)",
+   "status": "pass",
+   "detail": "{\"at\":0,\"state\":\"idle\",\"t\":0,\"far\":0,\"again\":false}"
+  },
+  {
+   "line": "L4",
+   "id": "the live forecast has his update",
+   "status": "pass",
+   "detail": "{\"place\":\"Rajwada food stalls\",\"slot\":\"18-21\",\"rank\":{\"before\":4,\"after\":3},\"p_any\":{\"before\":0.68,\"after\":0.68},\"moved\":[\"c1 5->6\",\"c7 12->13\",\"c14 27->28\",\"c28 89->90\",\"c7_place 53->54\",\"backlog 1->2\",\"backlog_agent 3->4\"]}"
+  },
+  {
+   "line": "L3",
+   "id": "live beat 1 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "15 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live beat 2 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "34 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live beat 3 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "26 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live beat 4 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "18 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live beat 5 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "32 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live beat 6 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "22 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L5",
+   "id": "his own report is the thread, so no \"Sample report\" label (the room has a live update)",
+   "status": "pass",
+   "detail": "no label"
+  },
+  {
+   "line": "L4",
+   "id": "beat 2: his own words are on the chip",
+   "status": "pass",
+   "detail": "Each report becomes signals | Where, when, and what the city knows about tonight. | Recent | reports | Time | The city's | calendar | Weather | The city | right now | Rajwada ke paas | khaane ke thelon | ke paas dustbin "
+  },
+  {
+   "line": "L4",
+   "id": "beat 2: the amber before/after numbers are the update's moved features (at most three pairs)",
+   "status": "pass",
+   "detail": "moved 7: c1 5->6, c7 12->13, c14 27->28, c28 89->90, c7_place 53->54, backlog 1->2, backlog_agent 3->4; big numbers on the poster: 18, 5, 6, 12, 13, 27, 28"
+  },
+  {
+   "line": "L4",
+   "id": "beat 5: his row shows the chance tonight before and after, equal to the update",
+   "status": "pass",
+   "detail": "update p_any 0.68->0.68 = 68% -> 68%; poster text has: 68%, 68%"
+  },
+  {
+   "line": "L4",
+   "id": "beat 5: his place is named on the list",
+   "status": "pass",
+   "detail": "place Rajwada food stalls"
+  },
+  {
+   "line": "L5",
+   "id": "beat 5: \"Simulated replay\" by the time to fix",
+   "status": "pass",
+   "detail": "Simulated replay. Crews simulated. "
+  },
+  {
+   "line": "L5",
+   "id": "beat 4: \"Trained once\"",
+   "status": "pass",
+   "detail": "text"
+  },
+  {
+   "line": "L5",
+   "id": "beat 6: Rang Panchami's date",
+   "status": "pass",
+   "detail": "27 Mar 2027"
+  },
+  {
+   "line": "L8",
+   "id": "nothing made a sound unasked across chapters 3 to 6",
+   "status": "FAIL",
+   "detail": "media.play gICAgICAgICAgICAgICAgICAgICAgICAgICAgA==; media.play gICAgICAgICAgICAgICAgICAgICAgICAgICAgA=="
+  },
+  {
+   "line": "L3",
+   "id": "live-1920x1080 beat 1 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "21 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1920x1080 beat 2 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "39 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1920x1080 beat 3 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "30 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1920x1080 beat 4 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "21 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1920x1080 beat 5 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "34 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1920x1080 beat 6 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "22 texts, smallest 19px; small none; outside none"
+  },
+  {
+   "line": "L4",
+   "id": "1920x1080: his own report still the thread",
+   "status": "pass",
+   "detail": "no sample label"
+  },
+  {
+   "line": "L3",
+   "id": "live-1280x720 beat 1 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "21 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1280x720 beat 2 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "39 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1280x720 beat 3 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "30 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1280x720 beat 4 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "21 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1280x720 beat 5 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "34 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L3",
+   "id": "live-1280x720 beat 6 poster: nothing under 18 px, nothing outside the stage",
+   "status": "pass",
+   "detail": "22 texts, smallest 18px; small none; outside none"
+  },
+  {
+   "line": "L4",
+   "id": "1280x720: his own report still the thread",
+   "status": "pass",
+   "detail": "no sample label"
+  },
+  {
+   "line": "-",
+   "id": "page errors on the live walk",
+   "status": "FAIL",
+   "detail": [
+    "HTTP 404 /api/issue/photo?room=t-y0f7ih&id=r_gddgayue",
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ]
+  }
+ ],
+ "notes": [
+  "room t-y0f7ih; spend before: {\"anthropic\":11.8765,\"elevenlabs\":4.4011}",
+  "spend after chapter 3: anthropic +0.000, elevenlabs +0.000 (other sessions share this ledger)",
+  "chapter 3 text: 3 For citizens Report your issue, in your voice, in your language In Hindi, Hinglish or English. Saathi sorts it and pins it on the map. Doing it for you… Your sanitation report Placed: Rajwada food stalls On the map Rajwada food stalls, first to report Photo verified live photo, shown on the issue Sent to Sanitation स Saathi At Rajwada, on your own sandbox map Today Namaste! I’m Saathi, Indore’s city assistant. Tell me what you see: an overflowing bin, a dark road, a pothole, a crowd. Speak or type in Hindi, English or Hinglish, and I’ll put it on the city’s live map. बोलिए या लिखिए, मैं इसे ",
+  "spend after the key walk: anthropic +0.016 in all",
+  "his rank 4 -> 3 (a climb on the list only if it moved: true)",
+  "spend in all: anthropic +0.016, elevenlabs +0.008 (a shared ledger: other sessions' calls count too)"
+ ],
+ "errors": [
+  "HTTP 404 /api/issue/photo?room=t-y0f7ih&id=r_gddgayue",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "shots": [
+  "docs/verify/img/loop-rc/live-1440x900-ch3-before.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-ch3-after.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-keys-ch3-press1.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-keys-ch4-press4.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-keys-ch5-press8.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-keys-ch6-press9.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-arrival.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-poster-1.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-poster-2.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-poster-3.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-poster-4.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-poster-5.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-poster-6.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-future.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-1920x1080-poster-1.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-1920x1080-poster-2.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-1920x1080-poster-3.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-1920x1080-poster-4.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-1920x1080-poster-5.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-1920x1080-poster-6.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-1280x720-poster-1.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-1280x720-poster-2.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-1280x720-poster-3.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-1280x720-poster-4.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-1280x720-poster-5.jpg",
+  "docs/verify/img/loop-rc/live-1440x900-live-1280x720-poster-6.jpg"
+ ],
+ "finished": "2026-12-09T14:14:16.266Z"
+}

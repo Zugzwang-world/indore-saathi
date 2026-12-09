@@ -4,6 +4,27 @@ Brief: [docs/briefs/B13-the-loop.md](../briefs/B13-the-loop.md). Branch `loop` (
 
 **Start: 9 Dec 2026, 18:16 IST.** Hard stop **22:16 IST** (T+240).
 
+## Summary
+
+- **Outcome.** Production serves the loop, round 1: main `85eca7e` merges `loop` `f20460c`, and tag `loop1` marks it. The fallback is `stage1` (B12), https://indore-saathi-btxt1ar1z-hrizzup.vercel.app.
+  - Chapter 6 is one loop of six hand-stepped beats and a future page, drawn in code on Fanproof's React-SVG engine in lamp-lit cut paper. B12's chapter 6 (`story/learn/`) is deleted.
+  - R39 to R50 landed (REPORT.md has one line each).
+  - Gate L passed live on the frozen build `loop1-rc` (`2a96ffe`) at 1920x1080, 1440x900 and 1280x720. The stranger's second pass read six of six. The reviewer's read at max said ship with notes, with nothing that must be fixed.
+  - Four fixes went in after the tag, each under ten minutes and each checked live on the final preview (gm7byfn7s, `e80fcfb`):
+    - beat 5's list shows each place once;
+    - chapter 6's own Do it for me comes back to the loop in a fresh room;
+    - beat 5 shows his chance before and after only when it moved;
+    - beat 2's column names each changed signal whole.
+  - On production, the smoke, L4's number check and a live walk of L1, L2 and L5 at 1440x900 in a fresh room pass.
+- **The pack.** It is at `~/Desktop/indore-saathi-loop-1/`, copied in `out/loop-1/`. It holds:
+  - REPORT.md;
+  - loop.mp4, 1920x1080, silent, 110 s;
+  - beats/, with each beat's poster and contact sheet, the arrival, the future page and the phone's list;
+  - LINKS.txt.
+- **Spend.** About 0.16 USD of AI for the live walks (0.14 on the preview, 0.02 on production) against 1 USD; about 0.09 USD of voice, all the site's own spoken reply in chapter 3 during the walks (the loop makes no sound); fal 0 against 3 USD.
+- **Timing.** The early freeze came at 19:22 against the brief's T+185 (21:21): every lane had handed back and nothing was open. The gate, production and the pack followed early.
+- **Next round.** See REPORT.md's list. It is led by the Explore guide's stale fact (C22) and the 250 ms spill in hand-offs 1 to 2 and 4 to 5.
+
 | By | IST | What must be true |
 | --- | --- | --- |
 | T+12 | 18:28 | Branch, preview, brief committed, engine copied and compiling, every lane dispatched |
@@ -86,3 +107,10 @@ Brief: [docs/briefs/B13-the-loop.md](../briefs/B13-the-loop.md). Branch `loop` (
 - 19:58 Gate fix (L3), `e80fcfb`: beat 2's column names each changed signal whole in at most 13 characters (`FEAT_COLUMN` in loop/words.ts: last night, last 7 days, open issues); three two-line names would hit the bucket below. Checked at 1280x720 and 1920x1080 on the dev page (`?beat=2&s2moved`): whole, inside the frame, smallest text 24 px at 1280. `figs.py --check`: loop.figs.json current.
 - 20:01 Recheck of chapter 6 on `bd1d368`'s preview (b0ztt30w3) in the 1920 walk's room `t-l19a01`, with his report, no paid call (chapter 5's opening brief blocked): every key as before; posters inside the frame, smallest text 18 px; the beats 12.0, 12.0, 15.0, 15.0, 12.0 and 20.0 s; chapter 6 silent. Beat 5 lists Rajendra Nagar, Sarafa Bazaar, Rajwada food stalls (his row, amber, "68%", no arrow), Bengali Square, Choithram Mandi: each place once.
 - 20:05 The final preview: https://indore-saathi-gm7byfn7s-hrizzup.vercel.app (`e80fcfb`). L4's check passes on it at 1920x1080 (2, 6, 8, 6, 9, 19 and 7 numbers, all from the files).
+- 20:06 Recheck on the final preview (gm7byfn7s) in room `t-l19a01` with his report, no paid call: beat 2 reads "last night 5 → 6", "last 7 days 12 → 13", "last 14 days 27 → 28"; every key, poster and label as on `bd1d368`. The free smoke passes on it. L9: nothing under the leave-alone paths; gitleaks on `main..loop`: no leaks.
+- 20:07 Production: main `85eca7e` merges `loop` `f20460c` (a merge commit); main builds; pushed. Production serves it from 20:07 (https://indore-saathi-nbov0afmp-hrizzup.vercel.app).
+- 20:16 On production: the smoke passes at both sizes; L4's check passes at 1920x1080; the live walk at 1440x900 in the fresh room `t-lp34me` (Start over, chapter 3's Do it for me as the one paid turn, then chapter 6 by the keys) passes L1 (the arrival idle, only the ring's light animates, six chapters, nothing of B12's chapter 6 in any chapter), L2 (every key, as at the gate) and L5 (every label; no "Sample report", since the thread is his; nothing banned; chapter 6 silent). Beat 5 lists each place once, his row "Rajwada food stalls 68%". Chapter 3's photo 404 shows here too (frozen API code).
+- 20:17 Tag `loop1` (annotated, on `85eca7e`) pushed.
+- 20:17 The 1280x720 walk (docs/verify/gateL-1280.md): L1, L2, L3, L5 and its part of L8 pass on the frozen build. Its defects 2 and 3 are the two fixed after the freeze. New, for the next round: on the phone, poster 1's frame cuts the bottom of "8 AI agents"; the rail's highlight stays on chapter 6 after ← leaves it.
+- 20:18 A stray agent: one gate walker had started the kit's `/kit:verify` skill (19:28), which ran as its own subagent on **Sonnet 5.5** at xhigh, the kit skill's model, which the per-dispatch Opus override does not reach. Against the finals roster. It walked gate L on fixtures at four sizes and twice live on the frozen preview through a local OIDC proxy (paid turns, among them a typed women's-safety report), and wrote `docs/verify/2026-12-09-loop-rc*.md` (pass) and the `loop-rc-*` files. It had ended; its two proxies (ports 5811 and 5812) were still running and are stopped. Its results count as extra evidence only; the gate rests on the three Opus walkers and the reviewer. Next time a dispatched verifier is told not to start `/kit:verify`.
+- 20:19 The gate's 28 files under docs/verify/ go on main (gitleaks: no leaks; no token-like strings). The pack re-rendered from the run worktree at `f20460c`, the shipped code: six posters, the future page, the arrival, seven contact sheets, the phone's list, and loop.mp4 (1920x1080, 110.2 s, silent, no errors).

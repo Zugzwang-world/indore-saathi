@@ -1,0 +1,47 @@
+{
+ "base": "http://localhost:5811",
+ "size": "1440x900",
+ "tag": "all",
+ "started": "2026-12-09T14:21:24.535Z",
+ "checks": [
+  {
+   "line": "L8",
+   "id": "the mark's menu offers Start over and Do it all for me",
+   "status": "pass",
+   "detail": "Back to the start | Start over | Do it all for me"
+  },
+  {
+   "line": "L8",
+   "id": "\"Do it all for me\" reaches the future page (chapter 6, screen 7)",
+   "status": "pass",
+   "detail": "after 170 s; chapters on screen in order: 3 > 4 > 5 > 6; {\"at\":7,\"state\":\"held\",\"t\":0,\"far\":7,\"again\":false}"
+  },
+  {
+   "line": "L8",
+   "id": "nothing made a sound during Do it all for me",
+   "status": "pass",
+   "detail": "no audio started"
+  },
+  {
+   "line": "-",
+   "id": "page errors",
+   "status": "pass",
+   "detail": []
+  }
+ ],
+ "notes": [
+  "chapter 6 at the end: 6 Under the hood A city that learns from every report Your report updates tonight’s forecast, so crews go out before anyone has to complain. Start Do it for me Report Signals 18 History 180 days Models 17 Forecast 4.01 h Simulated history, a real model: it proves the method, not the city's numbers W",
+  "rail classes at the end: done | done | done | done | done | current done",
+  "spend: anthropic +0.000, elevenlabs +0.000 (shared ledger)"
+ ],
+ "errors": [],
+ "shots": [
+  "docs/verify/img/loop-rc/all-fx-1440x900-menu.jpg",
+  "docs/verify/img/loop-rc/all-fx-1440x900-all-ch3.jpg",
+  "docs/verify/img/loop-rc/all-fx-1440x900-all-ch4.jpg",
+  "docs/verify/img/loop-rc/all-fx-1440x900-all-ch5.jpg",
+  "docs/verify/img/loop-rc/all-fx-1440x900-all-ch6.jpg",
+  "docs/verify/img/loop-rc/all-fx-1440x900-all-end.jpg"
+ ],
+ "finished": "2026-12-09T14:25:22.293Z"
+}

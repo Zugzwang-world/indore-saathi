@@ -1,0 +1,46 @@
+{
+ "base": "http://localhost:5811",
+ "size": "1920x1080",
+ "tag": "fx",
+ "started": "2026-12-09T14:16:58.614Z",
+ "checks": [
+  {
+   "line": "L7",
+   "id": "the six beats, a press at each poster, take at most 95 s",
+   "status": "pass",
+   "detail": "86.3 s in all (1: 12.0 s, 2: 12.0 s, 3: 15.0 s, 4: 15.1 s, 5: 12.0 s, 6: 20.0 s)"
+  },
+  {
+   "line": "L7",
+   "id": "no frame over 50 ms at 1920x1080 (animation-frame gaps, real time, this Mac, headless Chromium)",
+   "status": "pass",
+   "detail": "beat 1: 722 frames, 0 over 50 ms, worst 17 ms; beat 2: 722 frames, 0 over 50 ms, worst 17 ms; beat 3: 902 frames, 0 over 50 ms, worst 17 ms; beat 4: 905 frames, 0 over 50 ms, worst 17 ms; beat 5: 723 frames, 0 over 50 ms, worst 17 ms; beat 6: 1203 frames, 0 over 50 ms, worst 17 ms"
+  },
+  {
+   "line": "L7",
+   "id": "the future page has built within 8 s of the press",
+   "status": "pass",
+   "detail": "63 animations began; the last finished 7.8 s after the press"
+  },
+  {
+   "line": "L7",
+   "id": "no frame over 50 ms while the future page builds",
+   "status": "pass",
+   "detail": "469 frames, 0 over 50 ms, worst 17 ms"
+  },
+  {
+   "line": "-",
+   "id": "page errors",
+   "status": "pass",
+   "detail": []
+  }
+ ],
+ "notes": [
+  "future page: looping (never-ending) animations still running after the build: lp-orbit@lp-dial-light"
+ ],
+ "errors": [],
+ "shots": [
+  "docs/verify/img/loop-rc/timed-1920x1080-future.jpg"
+ ],
+ "finished": "2026-12-09T14:18:37.239Z"
+}

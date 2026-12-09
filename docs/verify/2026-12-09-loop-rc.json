@@ -1,0 +1,957 @@
+{
+  "url": "http://localhost:5811",
+  "date": "2026-12-09",
+  "slug": "loop-rc",
+  "title": "Gate L (the loop, loop1-rc) and the free lines of the standing gates, on fixtures",
+  "sizes": [
+    "1440x900",
+    "390x844"
+  ],
+  "pass": true,
+  "lines": [
+    {
+      "line": "L1",
+      "say": "The arrival. Chapter 6 opens on the loop, large. Nothing moves but the ring's light. No frame of B12's chapter 6 is left anywhere in the story. The rail shows six chapters.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-05.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-05.jpg"
+        }
+      ]
+    },
+    {
+      "line": "L2",
+      "say": "Stepping. Each press plays one beat and holds its poster. A press during a beat lands on its poster. Left shows the last poster. PageDown and PageUp do the same. The keys leave the chapter at both ends as before.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-36.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-36.jpg"
+        }
+      ]
+    },
+    {
+      "line": "L5",
+      "say": "Honest. \"Simulated\" shows on the dial and from beat 3 on; \"Simulated replay\" by the time to fix; \"Sample report\" when the thread is a sample; \"Trained once\" in beat 4; Rang Panchami's date in beat 6.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-28.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-28.jpg"
+        }
+      ]
+    },
+    {
+      "line": "L8",
+      "say": "Everything else. /how and /memory?view=model open. The phone shows the posters' list.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-41.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-41.jpg"
+        }
+      ]
+    },
+    {
+      "line": "G3",
+      "say": "Open /how. The last turn lists transcribe, understand, scrub, place, merge, store, reply and voice (on fixtures: the sample turn).",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-42.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-42.jpg"
+        }
+      ]
+    },
+    {
+      "line": "12",
+      "say": "/map shows a QR code on desktop and a Talk to Saathi button on a phone.",
+      "pass": true,
+      "cells": [
+        {
+          "size": "1440x900",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-45.jpg"
+        },
+        {
+          "size": "390x844",
+          "ok": true,
+          "error": "",
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-45.jpg"
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "size": "1440x900",
+      "steps": [
+        {
+          "step": 1,
+          "line": "L1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 313,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-01.jpg"
+        },
+        {
+          "step": 2,
+          "line": "L1",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 249,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-02.jpg"
+        },
+        {
+          "step": 3,
+          "line": "L1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-03.jpg"
+        },
+        {
+          "step": 4,
+          "line": "L1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-04.jpg"
+        },
+        {
+          "step": 5,
+          "line": "L1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 31,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-05.jpg"
+        },
+        {
+          "step": 6,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-06.jpg"
+        },
+        {
+          "step": 7,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 35,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-07.jpg"
+        },
+        {
+          "step": 8,
+          "line": "L5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-08.jpg"
+        },
+        {
+          "step": 9,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 36,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-09.jpg"
+        },
+        {
+          "step": 10,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 63,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-10.jpg"
+        },
+        {
+          "step": 11,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 35,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-11.jpg"
+        },
+        {
+          "step": 12,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 38,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-12.jpg"
+        },
+        {
+          "step": 13,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 47,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-13.jpg"
+        },
+        {
+          "step": 14,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-14.jpg"
+        },
+        {
+          "step": 15,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 50,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-15.jpg"
+        },
+        {
+          "step": 16,
+          "line": "L5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 51,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-16.jpg"
+        },
+        {
+          "step": 17,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 47,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-17.jpg"
+        },
+        {
+          "step": 18,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-18.jpg"
+        },
+        {
+          "step": 19,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-19.jpg"
+        },
+        {
+          "step": 20,
+          "line": "L5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 35,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-20.jpg"
+        },
+        {
+          "step": 21,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-21.jpg"
+        },
+        {
+          "step": 22,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-22.jpg"
+        },
+        {
+          "step": 23,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 50,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-23.jpg"
+        },
+        {
+          "step": 24,
+          "line": "L5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 31,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-24.jpg"
+        },
+        {
+          "step": 25,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 50,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-25.jpg"
+        },
+        {
+          "step": 26,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-26.jpg"
+        },
+        {
+          "step": 27,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-27.jpg"
+        },
+        {
+          "step": 28,
+          "line": "L5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 34,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-28.jpg"
+        },
+        {
+          "step": 29,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-29.jpg"
+        },
+        {
+          "step": 30,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 48,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-30.jpg"
+        },
+        {
+          "step": 31,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 35,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-31.jpg"
+        },
+        {
+          "step": 32,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-32.jpg"
+        },
+        {
+          "step": 33,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 33,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-33.jpg"
+        },
+        {
+          "step": 34,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 37,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-34.jpg"
+        },
+        {
+          "step": 35,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-35.jpg"
+        },
+        {
+          "step": 36,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 32,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-36.jpg"
+        },
+        {
+          "step": 37,
+          "line": "L8",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 92,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-37.jpg"
+        },
+        {
+          "step": 38,
+          "line": "L8",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 455,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-38.jpg"
+        },
+        {
+          "step": 39,
+          "line": "L8",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 46,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-39.jpg"
+        },
+        {
+          "step": 40,
+          "line": "L8",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 297,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-40.jpg"
+        },
+        {
+          "step": 41,
+          "line": "L8",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 362,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-41.jpg"
+        },
+        {
+          "step": 42,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 15,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-42.jpg"
+        },
+        {
+          "step": 43,
+          "line": "12",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 89,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-43.jpg"
+        },
+        {
+          "step": 44,
+          "line": "12",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 661,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-44.jpg"
+        },
+        {
+          "step": 45,
+          "line": "12",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 550,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-1440x900-45.jpg"
+        }
+      ],
+      "console": [],
+      "failed": [],
+      "broken": [],
+      "slow": []
+    },
+    {
+      "size": "390x844",
+      "steps": [
+        {
+          "step": 1,
+          "line": "L1",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 256,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-01.jpg"
+        },
+        {
+          "step": 2,
+          "line": "L1",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 349,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-02.jpg"
+        },
+        {
+          "step": 3,
+          "line": "L1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-03.jpg"
+        },
+        {
+          "step": 4,
+          "line": "L1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 52,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-04.jpg"
+        },
+        {
+          "step": 5,
+          "line": "L1",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-05.jpg"
+        },
+        {
+          "step": 6,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 18,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-06.jpg"
+        },
+        {
+          "step": 7,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 16,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-07.jpg"
+        },
+        {
+          "step": 8,
+          "line": "L5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 17,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-08.jpg"
+        },
+        {
+          "step": 9,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 17,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-09.jpg"
+        },
+        {
+          "step": 10,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 18,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-10.jpg"
+        },
+        {
+          "step": 11,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 14,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-11.jpg"
+        },
+        {
+          "step": 12,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 16,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-12.jpg"
+        },
+        {
+          "step": 13,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 19,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-13.jpg"
+        },
+        {
+          "step": 14,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 93,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-14.jpg"
+        },
+        {
+          "step": 15,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 54,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-15.jpg"
+        },
+        {
+          "step": 16,
+          "line": "L5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 52,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-16.jpg"
+        },
+        {
+          "step": 17,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-17.jpg"
+        },
+        {
+          "step": 18,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 51,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-18.jpg"
+        },
+        {
+          "step": 19,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 50,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-19.jpg"
+        },
+        {
+          "step": 20,
+          "line": "L5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 50,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-20.jpg"
+        },
+        {
+          "step": 21,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 51,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-21.jpg"
+        },
+        {
+          "step": 22,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 50,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-22.jpg"
+        },
+        {
+          "step": 23,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-23.jpg"
+        },
+        {
+          "step": 24,
+          "line": "L5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 54,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-24.jpg"
+        },
+        {
+          "step": 25,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 46,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-25.jpg"
+        },
+        {
+          "step": 26,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-26.jpg"
+        },
+        {
+          "step": 27,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 51,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-27.jpg"
+        },
+        {
+          "step": 28,
+          "line": "L5",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 51,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-28.jpg"
+        },
+        {
+          "step": 29,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 47,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-29.jpg"
+        },
+        {
+          "step": 30,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 51,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-30.jpg"
+        },
+        {
+          "step": 31,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 50,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-31.jpg"
+        },
+        {
+          "step": 32,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 50,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-32.jpg"
+        },
+        {
+          "step": 33,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-33.jpg"
+        },
+        {
+          "step": 34,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 51,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-34.jpg"
+        },
+        {
+          "step": 35,
+          "line": "L2",
+          "do": "press",
+          "ok": true,
+          "error": "",
+          "ms": 51,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-35.jpg"
+        },
+        {
+          "step": 36,
+          "line": "L2",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 49,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-36.jpg"
+        },
+        {
+          "step": 37,
+          "line": "L8",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 143,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-37.jpg"
+        },
+        {
+          "step": 38,
+          "line": "L8",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 831,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-38.jpg"
+        },
+        {
+          "step": 39,
+          "line": "L8",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 17,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-39.jpg"
+        },
+        {
+          "step": 40,
+          "line": "L8",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 744,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-40.jpg"
+        },
+        {
+          "step": 41,
+          "line": "L8",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 314,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-41.jpg"
+        },
+        {
+          "step": 42,
+          "line": "G3",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 36,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-42.jpg"
+        },
+        {
+          "step": 43,
+          "line": "12",
+          "do": "goto",
+          "ok": true,
+          "error": "",
+          "ms": 166,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-43.jpg"
+        },
+        {
+          "step": 44,
+          "line": "12",
+          "do": "wait",
+          "ok": true,
+          "error": "",
+          "ms": 417,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-44.jpg"
+        },
+        {
+          "step": 45,
+          "line": "12",
+          "do": "expect",
+          "ok": true,
+          "error": "",
+          "ms": 50,
+          "shot": "docs/verify/img/2026-12-09-loop-rc-390x844-45.jpg"
+        }
+      ],
+      "console": [],
+      "failed": [],
+      "broken": [],
+      "slow": []
+    }
+  ]
+}

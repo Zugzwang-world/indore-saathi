@@ -79,8 +79,15 @@ Each lane edits only its own folders. A lane that needs a contract change (a fil
 | CITY (B12) | builder | CityPanel.tsx, web/src/components/story/ops/, web/src/components/ops/, web/src/lib/ops.ts, web/src/pages/CrewPage.tsx, crew.css, web/src/components/crew/ |
 | LEARN (B12) | builder | LearnPanel.tsx, web/src/components/story/learn/ except BUILT's files, helpers in web/src/components/model/files.ts |
 | BUILT (B12) | builder | learn/Stack.tsx, learn/journey/, learn/Closing.tsx, learn/tech/ |
+| ENGINE (B13) | builder | web/src/components/story/loop/engine/, loop/LoopPanel.tsx, loop/Dial.tsx, loop/Posters.tsx, loop/loop.css, loop/dev/, scripts/loop/capture.mjs, web/src/components/story/LearnPanel.tsx, chapter 6's lines in web/src/pages/StoryPage.tsx and story.css |
+| FIGS (B13) | builder | scripts/loop/figs.py, scripts/loop/check.mjs, scripts/loop/pack.mjs, web/content/story/loop.figs.json, web/content/story/loop.json, loop/figs.ts, loop/data.ts, loop/words.ts |
+| CAST (B13) | scene-builder | web/src/components/story/loop/cast/ |
+| S1 (B13) | scene-builder | loop/scenes/b1-reports.tsx, loop/scenes/b5-crews.tsx, loop/scenes/map.tsx |
+| S2 (B13) | scene-builder | loop/scenes/b2-signals.tsx, b2-parts.tsx, b3-history.tsx, b3-parts.tsx |
+| S3 (B13) | scene-builder | loop/scenes/b4-trees.tsx, b4-tree.tsx |
+| S4 (B13) | scene-builder | loop/scenes/b6-ninety.tsx, b6-props.tsx, loop/Future.tsx, future-art.tsx, future.css |
 
-Each run's lanes are in its brief (`docs/briefs/`); B10, the core code freeze (`docs/briefs/B10-core-freeze.md`), ran PHONE, REEL, SURFACE, API and DOCS in parallel, with a read-only AUDIT. After B10 the founder's changes are user flow, look and words only. B12, the stage cut round 1 (`docs/briefs/B12-stage-round-1.md`, log `docs/stage/LOG.md`), ran STAGE, LAND, REPORT, SEES, ROOM, CITY, LEARN and BUILT in parallel on branch `stage`, with ROOM's join route as the one exception to the finals freeze (DECISIONS 247).
+Each run's lanes are in its brief (`docs/briefs/`); B10, the core code freeze (`docs/briefs/B10-core-freeze.md`), ran PHONE, REEL, SURFACE, API and DOCS in parallel, with a read-only AUDIT. After B10 the founder's changes are user flow, look and words only. B12, the stage cut round 1 (`docs/briefs/B12-stage-round-1.md`, log `docs/stage/LOG.md`), ran STAGE, LAND, REPORT, SEES, ROOM, CITY, LEARN and BUILT in parallel on branch `stage`, with ROOM's join route as the one exception to the finals freeze (DECISIONS 247). B13, the loop (`docs/briefs/B13-the-loop.md`, log `docs/loop/LOG.md`), ran ENGINE, FIGS, CAST and S1 to S4 in parallel on branch `loop`, with the server, API, shared types, contract and model left alone (DECISIONS 250 to 257); chapter 6 is now `web/src/components/story/loop/`, and B12's LEARN and BUILT folders are gone.
 
 The interfaces between lanes are in [contract/README.md](contract/README.md) and [web/shared/types.ts](web/shared/types.ts) (/kit:scope, 26 Nov 2026).
 
