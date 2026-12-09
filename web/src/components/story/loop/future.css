@@ -38,12 +38,13 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: auto auto auto;
+  grid-template-rows: auto auto auto auto;
   column-gap: calc(var(--u) * 44);
   width: min(100%, calc(var(--u) * 1150));
 }
-/* Each step spans the three shared rows (drawing, head, line), so the heads and the lines line up across the row. */
-.lp-f-step { display: grid; grid-row: span 3; grid-template-rows: subgrid; justify-items: center; row-gap: calc(var(--u) * 6); min-width: 0; }
+/* Each step spans the four shared rows (drawing, number, head, line), so the numbers, the heads' first lines and the lines
+   line up across the row however each head wraps. */
+.lp-f-step { display: grid; grid-row: span 4; grid-template-rows: subgrid; justify-items: center; row-gap: calc(var(--u) * 6); min-width: 0; }
 .lp-f-art {
   position: relative;
   width: 100%;
@@ -51,13 +52,11 @@
   margin-bottom: calc(var(--u) * 4);
 }
 .lp-f-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
-.lp-f-step > .lp-f-head { align-self: center; }
+.lp-f-step > .lp-f-head { align-self: start; }
 .lp-f-step > .lp-f-line { align-self: start; }
 .lp-f-nb { white-space: nowrap; }
 .lp-f-head {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--u) * 10);
+  text-align: center;
   font: 800 max(19px, calc(var(--u) * 23))/1.2 var(--font-display);
   color: var(--fg);
   text-wrap: balance;
