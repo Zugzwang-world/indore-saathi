@@ -123,7 +123,7 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
         <g clipPath={p < 1 ? `url(#${uid}-open)` : undefined}>
           <BccSet time="dawn" lamp={Math.min(1, lamp)} calm={1} view={view} uid={`${uid}-dawn`} />
           {night > 0.001 && <g opacity={night}><BccSet time="night" lamp={1} calm={1} view={view} uid={`${uid}-a1`} /></g>}
-          <Day90People t={Math.min(t, R.open)} life={life} fig={fig} summit={summit} o={1 - ph(t, R.open, 500, LEAVE)} />
+          <Day90People t={Math.min(t, R.open)} life={life} fig={fig} summit={summit} o={1 - ph(t, R.open, 220, LEAVE)} />
           {/* The gate's own soft light, behind the volunteers: the focal point, a step below the lamp. */}
           <Glow x={A.gate2.x + 20} y={GROUND - 40} r={260} color={GOLD.rim} k={0.32 * shown(t, R.crowd, 600)} />
           <Stage t={t} uid={uid} />
@@ -424,7 +424,7 @@ const SHOWN = (k: string) => HOLD.has(k)
  */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
   const at: Record<string, { p: [number, number]; to: [number, number]; t: number }> = {
-    light: { p: cam(BULB.x + 250, BULB.y - 96), to: cam(BULB.x + 22, BULB.y - 8), t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K },
+    light: { p: cam(BULB.x + 250, BULB.y - 58), to: cam(BULB.x + 22, BULB.y - 4), t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K },
     crowd: { p: cam(A.gate2.x + 40, 560), to: cam(A.gate2.x + 40, 640), t: R.arrive + 700 },
   }
   const crowdAt = at.crowd.t
@@ -469,7 +469,7 @@ function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k
   return (
     <g>
       <Label x={SAFE_W - 40} y={66} size={34} anchor="end" o={cO}>{say('next_summit')}</Label>
-      <Label x={SAFE_W - 40} y={104} size={30} anchor="end" dim o={shown(t, R.words, 380, R.arrive, 500)}>{say('prepare')}</Label>
+      <Label x={SAFE_W - 40} y={114} size={30} anchor="end" dim o={shown(t, R.words, 380, R.arrive, 500)}>{say('prepare')}</Label>
       <g opacity={cO}>
         <circle cx={C0.x} cy={C0.y} r={C0.r + 6} fill={GOLD.rim} opacity={0.35} />
         <circle cx={C0.x} cy={C0.y} r={C0.r} fill="#FFF3E6" />

@@ -216,7 +216,7 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
     <g>
       {nights}
       <Tonight t={t} life={life} view={view} uid={uid} />
-      {nameO > 0.01 && <Label x={t >= M.home ? tn.x + half * 0.95 + 80 : tn.x} y={t >= M.home ? tn.y + 12 : tn.y + half + 46} size={34} tone="amber" o={nameO}>{TONIGHT}</Label>}
+      {nameO > 0.01 && <Label x={t >= M.home + M.homeDur ? tn.x + half * 0.95 + 80 : tn.x} y={t >= M.home + M.homeDur ? tn.y + 12 : tn.y + half + 46} size={34} tone="amber" o={nameO}>{TONIGHT}</Label>}
     </g>
   )
 }
