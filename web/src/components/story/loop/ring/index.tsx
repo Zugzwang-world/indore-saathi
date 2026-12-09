@@ -443,7 +443,7 @@ export function Ring(p: RingProps): ReactElement {
     // the walk is CAST-P's walkersAt: small clusters, each on its own pace, a step bob, a stray either side of the road, an
     // overshoot and settle at the door; LOOP draws its own crews on it
     // each walks the road nearly to the door, then steps to its own place in a row in front of the hall, with clear gaps
-    const SPOTS = [{ x: -150, y: -50 }, { x: -222, y: -64 }, { x: -292, y: -46 }]
+    const SPOTS = [{ x: -146, y: -50 }, { x: -212, y: -62 }, { x: -274, y: -34 }]
     const along = (j: number, e: number) => e < 0.8 ? road(0.85 * (e / 0.8)) : (() => {
       const q = road(0.85), f = smooth((e - 0.8) / 0.2)
       return { x: q.x + (SPOTS[j].x - q.x) * f, y: q.y + (SPOTS[j].y - q.y) * f }
