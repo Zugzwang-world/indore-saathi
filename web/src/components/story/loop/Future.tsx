@@ -23,24 +23,25 @@ import { Skyline } from './ring/skyline'
 import './future.css'
 
 /** The build's length: everything has landed by then (M8: at most 7.5 s). */
-export const FUTURE_BUILD_MS = 6900
+export const FUTURE_BUILD_MS = 7000
 
 /** When each part arrives, in ms from the press. The loop flies in from the thumbnail over the first 900 ms (ENGINE). */
 const AT = {
   title: 150,
   sky: 300,
-  step: (i: number) => [1550, 2450, 3350][i],
-  /** when each step's drawing has landed (its light or its ring arrives; its year and words land with it) */
-  land: (i: number) => [2250, 3150, 4350][i],
-  /** the loop's light flying to 2026's lamp, and the loop's ring flying to 2027 and widening round BCC */
-  spark0: 1550,
-  ring: 2550,
+  step: (i: number) => [1400, 2300, 3200][i],
+  /** when each step's picture is complete: its year and words warm in after it, in place, in its light */
+  land: (i: number) => [2300, 3400, 4500][i],
+  /** the loop's light flying to 2026's lamp */
+  spark0: 1400,
   /** the citizen from the arrival, in the loop's corner with her phone */
-  citizen: 1100,
-  hook: [4500, 4680],
-  fly: 5250,
-  name: 5800,
-  tagline: 6150,
+  citizen: 900,
+  hook: [4800, 5050],
+  /** the years step back so the name and the hook carry the last frame */
+  dim: 5600,
+  fly: 5450,
+  name: 6000,
+  tagline: 6300,
 } as const
 
 const w7 = (key: string, d = '') => {
@@ -51,7 +52,7 @@ const at = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` })
 const px = (v: number) => `${v.toFixed(1)}px`
 /** Each step's words land with its drawing, each its own way: 2026 wipes in as its ring settles, 2027 steps up as the
  *  crowd walks in, 2036 drops in as the last rings land. */
-const LAND_MOVE = ['lp-f-warm', 'lp-f-rise', 'lp-f-drop']
+const LAND_MOVE = ['lp-f-warm', 'lp-f-warm', 'lp-f-warm']
 
 /** The loop on the closing page, at sunrise: large, turning, its stops and figures rimmed warm; the night going out. */
 function FutureRing({ build, born }: { build: boolean; born: number }) {
@@ -59,7 +60,7 @@ function FutureRing({ build, born }: { build: boolean; born: number }) {
   const dawn = build ? smooth((life - born - AT.sky - 1300) / 1000) : 1
   return (
     <div className="lp-f-stage">
-      <Skyline tone="dawn" span={[-1500, 900]} sky={[-1500, 4200]} hall={false} sun={false} at={build ? AT.sky : undefined} />
+      <Skyline tone="dawn" span={[-1500, -560]} sky={[-1500, 4200]} hall={false} sun={false} at={build ? AT.sky : undefined} />
       <div className="lp-f-ring" data-loop-ring="">
         <Ring k={1} at={6} state="idle" life={life} years={3} yearRow={false} dawn={dawn} sun={build ? { at: AT.sky + 700 } : {}} />
       </div>
@@ -68,14 +69,17 @@ function FutureRing({ build, born }: { build: boolean; born: number }) {
 }
 
 /** The woman from the arrival, standing in the loop's corner with her phone lit (CAST-P's figure and small life). */
-function Her() {
+function Her({ born }: { born: number | null }) {
   const life = useLife()
-  const pose = alive({ ...POSE.phoneInDark, glow: 1 }, life, 7)
+  const t = born === null ? 1e9 : life - born
+  const raise = smooth((t - 4700) / 600), look = smooth((t - 5900) / 700)
+  const pose = alive({ ...POSE.phoneInDark, phone: 0.6 + 0.4 * raise, glow: 0.7 + 0.5 * raise, armF: 6 + 110 * raise, elbowF: 8 + 14 * raise,
+    tilt: 8 - 22 * look, eyesY: 0.7 - 1.6 * look, eyes: 0.9 - 0.6 * look, brow: 0.9 - 0.5 * look, mouth: -0.3 + 0.5 * look }, life, 7)
   const ph = phoneSpot({ x: 0, y: 0, s: 1, pose })
   return (
     <svg viewBox="-90 -236 190 250" preserveAspectRatio="xMidYMax meet">
       <ellipse cx={0} cy={2} rx={46} ry={7} fill="#0B0818" opacity={0.5} />
-      <Glow x={ph.x} y={ph.y} r={70} color={LAMP.amber} k={0.55} />
+      <Glow x={ph.x} y={ph.y} r={70 + 70 * raise} color={LAMP.amber} k={0.55 + 0.3 * raise} />
       <Citizen who="foodcourt" x={0} y={0} s={1} pose={pose} life={life} seed={7} />
     </svg>
   )
@@ -159,11 +163,11 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
         <div className="lp-f-left">
           <FutureRing build={build} born={born} />
         </div>
-        <div className="lp-f-citizen lp-f-rise" style={at(AT.citizen)} aria-hidden="true"><Her /></div>
+        <div className="lp-f-citizen lp-f-fade" style={at(AT.citizen)} aria-hidden="true"><Her born={build ? born : null} /></div>
         <div className="lp-f-right">
           <h2 id="lp-f-title" className="lp-f-title lp-f-cut" style={at(AT.title)}>{w7('title')}</h2>
 
-          <ol className="lp-f-steps">
+          <ol className="lp-f-steps lp-f-dim" style={at(AT.dim)}>
             {steps.map((s, i) => {
               const ms = AT.step(i)
               return (
@@ -185,20 +189,18 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
 
         <div className="lp-f-bottom">
           <p className="lp-f-hook">
-            <span className="lp-f-ease" style={at(AT.hook[0])}>{w7('hook.0')}</span>
-            <span className="lp-f-hook2 lp-f-ease" style={at(AT.hook[1])}><Listen text={w7('hook.1')} /></span>
+            <span className="lp-f-hookl lp-f-warm" style={at(AT.hook[0])}>{w7('hook.0')}</span>
+            <span className="lp-f-hook2 lp-f-hookl lp-f-warm" style={at(AT.hook[1])}><Listen text={w7('hook.1')} /></span>
           </p>
           <div className="lp-f-name">
             <p className="lp-f-brand lp-f-land" style={at(AT.name)}>
               {w7('name')}
-              {build && <span className="lp-f-brandlit" style={at(AT.name)} aria-hidden="true">{w7('name')}</span>}
             </p>
             <p className="lp-f-tag lp-f-spread" style={at(AT.tagline)}>{w7('tagline')}</p>
           </div>
         </div>
       </div>
       {build && <div className="lp-f-spark lp-f-spark0" style={{ ...fly.spark0, ...at(AT.spark0) }} aria-hidden="true" />}
-      {build && <div className="lp-f-ringfly" style={{ ...fly.ring, ...at(AT.ring) }} aria-hidden="true" />}
       {build && <div className="lp-f-spark" style={{ ...fly.spark, ...at(AT.fly) }} aria-hidden="true" />}
     </section>
   )

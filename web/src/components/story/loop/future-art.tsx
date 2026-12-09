@@ -108,13 +108,11 @@ function One({ life, u }: ArtProps) {
 
 /** 2027: the ring round the BCC hall, lit, with its crowd in front. */
 function Hall({ life, u }: ArtProps) {
-  const lit = smooth(u / 600)
-  const draw = u >= 730 ? 1 : 0
+  const lit = smooth((u - 200) / 700)
   const crowd = Array.from({ length: 15 }, (_, i) => ({ x: 70 + i * 11 + ((i * 7) % 5), s: 0.8 + ((i * 3) % 4) * 0.08, c: Object.values(AGENT)[i % 8] as string }))
   return (
     <g>
       <Glow x={150} y={GROUND - 40} r={130} color={RC.amber} k={0.45 * lit} />
-      {draw > 0 && <Mini x={150} y={GROUND - 34} r={124} life={life} draw={1} half="back" />}
       {/* the hall under its curved roof, its glass front lit */}
       <path d={`M 84 ${GROUND - 50} Q 150 ${GROUND - 78} 216 ${GROUND - 50} L 216 ${GROUND - 45} Q 150 ${GROUND - 70} 84 ${GROUND - 45} Z`} fill={SIL} />
       <rect x={92} y={GROUND - 50} width={116} height={50} fill={SIL} />
@@ -122,7 +120,7 @@ function Hall({ life, u }: ArtProps) {
       {Array.from({ length: 7 }, (_, i) => <rect key={i} x={110 + i * 13} y={GROUND - 40} width={2} height={22} fill={SIL} />)}
       {/* the crowd, stepping in */}
       {crowd.map((p, i) => {
-        const e = smooth((u - 300 - (i % 8) * 70) / 700)
+        const e = smooth((u - 200 - (i % 8) * 50) / 600)
         if (e <= 0) return null
         const y = GROUND + 6
         const from = i < 7 ? -60 : 60
@@ -135,7 +133,6 @@ function Hall({ life, u }: ArtProps) {
           </g>
         )
       })}
-      {draw > 0 && <Mini x={150} y={GROUND - 34} r={124} life={life} draw={1} half="front" />}
     </g>
   )
 }

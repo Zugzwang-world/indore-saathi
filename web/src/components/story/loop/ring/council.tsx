@@ -9,6 +9,7 @@ import { AGENT, CHIEF, IRON, LAMP, MODEL, NIGHT, mixLab } from '../art'
 import { Glow, Shadow } from '../kit'
 import { near, smooth } from './geom'
 import { RC } from './palette'
+import { Chief } from '../cast'
 
 const ORDER: AgentId[] = ['sanitation', 'women_safety', 'traffic', 'emergency', 'roads', 'water', 'streetlights', 'event_ops']
 /** Each agent's place round the chief (degrees on the council's ellipse, 90 = nearest us); none stands straight behind him. */
@@ -90,47 +91,10 @@ export function AgentFigure({ id, x, y, s, look, lean, arm, lit, rimDx, rimDy, e
   )
 }
 
-/** The chief, feet at the origin, about 280 tall at s 1. His lantern head is the council's key light. */
+/** The chief, feet at the origin: CAST-T's Chief (his broad coat on two boots, his lantern head, his own lantern on a
+ *  staff), so he is the same figure wherever he appears; LOOP passes his look, his blink and his breath. */
 export function ChiefFigure({ x, y, s, look, breathe, eyes }: { x: number; y: number; s: number; look: number; breathe: number; eyes: number }): ReactElement {
-  const arm = (side: 1 | -1) => {
-    const sx = side * 38, sy = -176
-    const a = ((18 + 3 * breathe) * Math.PI) / 180
-    const ex = sx + side * Math.sin(a) * 44, ey = sy + Math.cos(a) * 44
-    const hx = ex - side * 10, hy = ey + 36
-    return { d: `M${sx} ${sy} Q${ex.toFixed(1)} ${ey.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`, hx, hy }
-  }
-  const coat = 'M-46 0 Q-56 -110 -40 -184 Q0 -200 40 -184 Q56 -110 46 0 Q0 8 -46 0 Z'
-  return (
-    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`}>
-      <Shadow x={0} y={0} w={120} />
-      {/* the coat, lit from his own lantern above: the shoulders catch it, the hem falls into shadow */}
-      <path d={coat} fill={CHIEF} opacity={0.6} transform="translate(0 -3.5)" />
-      <path d={coat} fill={COAT} />
-      <path d="M-38 -182 Q0 -198 38 -182 Q44 -150 36 -120 Q0 -112 -36 -120 Q-44 -150 -38 -182 Z" fill={COAT_LIT} opacity={0.6} />
-      <path d="M-9 -188 L0 -54 L9 -188 Z" fill={CHIEF} opacity={0.45} />
-      {[arm(-1), arm(1)].map((a, i) => (
-        <g key={i}>
-          <path d={a.d} stroke={COAT} strokeWidth={16} fill="none" strokeLinecap="round" />
-          <circle cx={a.hx} cy={a.hy} r={9} fill={COAT_LIT} />
-        </g>
-      ))}
-      {/* the lantern head: iron frame, glass in the chief's mint, a peaked roof; his eyes follow the light */}
-      <g transform={`translate(${(look * 8).toFixed(1)} 0)`}>
-        <path d="M-36 -194 L-31 -252 H31 L36 -194 Q0 -188 -36 -194 Z" fill={IRON.base} />
-        <path d="M-27 -200 L-23 -246 H23 L27 -200 Q0 -195 -27 -200 Z" fill={CHIEF} />
-        <ellipse cy={-224} rx={17} ry={19} fill={GLASS_CORE} opacity={0.55 + 0.25 * breathe} />
-        <path d="M-44 -252 Q0 -286 44 -252 Z" fill={IRON.shade} />
-        <path d="M-44 -252 Q0 -262 44 -252" stroke={CHIEF} strokeWidth={3} fill="none" opacity={0.7} />
-        <circle cy={-284} r={6} fill={IRON.lit} />
-        {[-1, 1].map((sd) => (
-          <g key={sd} transform={`translate(${(sd * 10 + look * 6).toFixed(2)} -224) scale(1 ${eyes})`}>
-            <ellipse rx={5} ry={6.8} fill={NIGHT} />
-            <circle cx={1.4} cy={-2.4} r={1.8} fill="#FFFFFF" />
-          </g>
-        ))}
-      </g>
-    </g>
-  )
+  return <Chief x={x} y={y} s={s} pose={{ look, blink: eyes, armF: 12 + 3 * breathe, armB: 12 + 3 * breathe, glow: 0.7 }} staff />
 }
 
 export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, sunAt, sunX = 0, turn }: CouncilProps): ReactElement {
