@@ -40,7 +40,7 @@ export function cardAt(t: number, pass: Pass): { x: number; y: number; s: number
   }
   if (fold > 0) {
     const pt = arcPt({ x, y }, head, fold, 0.1)
-    x = pt.x; y = pt.y; s = lerp(s, 1, fold); r = lerp(r, 0, fold); open = 1 - fold
+    x = pt.x; y = pt.y; s = lerp(s, 0.78, fold); r = lerp(r, 0, fold); open = 1 - fold
   }
   return { x, y, s, r, open, o: 1, fold }
 }

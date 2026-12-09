@@ -30,7 +30,7 @@ export const WINDOW = { x: 1330, y: 240 }
 export const CITY = { calendar: { x: WINDOW.x - 92, y: WINDOW.y + 2 }, sky: { x: WINDOW.x + 30, y: WINDOW.y - 60 }, board: { x: WINDOW.x + 104, y: WINDOW.y + 70 } }
 
 /** The three rows (step 2): RowStrip-like, centre x, each report's y, cells at scale ROW_S. */
-export const ROW = { x: 720, s: 1.0, bead: 0.72, y: { garbage: 360, traffic: 405, dark: 450 } as Record<SummitReportId, number> }
+export const ROW = { x: 720, s: 1.0, bead: 0.72, y: { garbage: 320, traffic: 384, dark: 448 } as Record<SummitReportId, number> }
 /** Cell i's x offset in a row strip at s 1 (CAST-T's RowStrip geometry: groups of 6, 3, 3, 3, 3; 36 apart, 16 between). */
 export function cellDx(i: number): number {
   const groups = [6, 3, 3, 3, 3]
