@@ -20,7 +20,7 @@ import { setArrivalGeom } from './engine/arrival'
 import { setStageGeom } from './engine/ringstop'
 import { ringBox } from './engine/flight'
 import {
-  CLOSING, beatOf, handoffOf, holdLife, ringQuiet, ringStop, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
+  CLOSING, beatOf, handoffOf, holdLife, ringQuiet, ringScale, ringStop, ringYears, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK, useRingMove,
 } from './engine/store'
 import type { View } from './engine/kit'
@@ -133,6 +133,8 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   const lit = useLoopFact((s) => ringStop(s))
   const years = useLoopFact((s) => yearsOf(s))
   const quiet = useLoopFact((s) => ringQuiet(s))
+  const scale = useLoopFact((s) => ringScale(s))
+  const yearsOn = useLoopFact((s) => ringYears(s) >= 0.5)
   const settled = k >= 0.999
   // On the arrival and the closing page their own ring is the loop once k has landed. A closing page with no ring of its
   // own (round 1's Future) gets none: the loop never sits over its words.
@@ -143,11 +145,14 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   }, [p.own, p.at, settled])
   if (hidden) return null
   // The box on its path (flight.ts): an arc with an overshoot and a settle, or a growth in place inside a beat.
-  const { x, y, d, o } = ringBox(p.thumb, p.large, move)
+  // A step's ring.scale sizes the large loop about its centre (inside the beats; 1 by default).
+  const large = scale === 1 ? p.large : { ...p.large, d: p.large.d * scale }
+  const { x, y, d, o } = ringBox(p.thumb, large, move)
   const small = k < 0.5
   // Flying into the closing page, the ring's own year row stays off from the first frame: the closing page's column heads
   // take the years (LOOP flies its three year marks there), so the years never show twice.
-  const yearRow = p.at >= CLOSING ? false : undefined
+  // A step's ring.years false turns the row off (LOOP's Ring takes a yes or no: it goes at the fade's middle).
+  const yearRow = p.at >= CLOSING || !yearsOn ? false : undefined
   return (
     <div className={`lp-ring${small ? ' small' : ''}`} style={{ left: x - d / 2, top: y - d / 2, width: d, height: d, opacity: o < 1 ? o : undefined }}
       onClick={small ? () => loopGo(0, 0, false) : undefined} role={small ? 'button' : undefined} aria-label={small ? 'Back to the loop' : undefined}>
