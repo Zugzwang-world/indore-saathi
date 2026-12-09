@@ -4,7 +4,7 @@ Built from `docs/briefs/B14-loop-round-2.md` ("Motion", "The frame budget", "The
 
 ## Done
 
-- **Floor (23:20 IST):** `engine/kit.ts` has `SAFE_W = 1600`, `SAFE_H = 900`, `GROUND = 760`, every old export kept. `loop/kit/index.ts` exports every signature in the brief's `loop/kit/` block, and `loop/kit/timeline.ts` exports `useTimeline`. The floor commit is the first commit on this branch whose subject starts "B14 KIT floor".
+- **Floor (23:20 IST):** `engine/kit.ts` has `SAFE_W = 1600`, `SAFE_H = 900`, `GROUND = 760`, every old export kept. `loop/kit/index.ts` exports every signature in the brief's `loop/kit/` block, and `loop/kit/timeline.ts` exports `useTimeline`. Floor commit: `a1801b7` (the lead may merge it now).
 
 ## Open
 
