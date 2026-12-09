@@ -1345,3 +1345,7 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
     - the chief points the crews out.
   - **Checks:** timing, words and overlap pass, and the closing page settles at 7.7 of 8 s.
 - 04:39 **List 16 to LOOP, a gate item.** List 15 moved the arrival's years to about 11.4 s and BCC's name to about 7.4 s. Gate M reads the arrival at about 5.5 s (M1 needs the years) and again 2.5 s later (M2 fails if a word is added). Every word must now be settled by about 4 s, with the years quiet right after the hook; after that only motion and light may change. Due 05:10.
+- 04:42 **LOOP's list 16 merged** (`b31358d`).
+  - Every word on the arrival is settled by 3.9 s: the stop names as reached, the council's label at 2.6 to 2.9 s, the hook and "BCC" by 3.35 s, the years in place at 3.6 to 3.9 s with 2026 lit.
+  - After 4 s only motion and light change.
+  - LOOP's copy of the gate's two reads (5.5 s and 2.5 s later) finds the same 16 words both times. Timing, words and overlap pass.
