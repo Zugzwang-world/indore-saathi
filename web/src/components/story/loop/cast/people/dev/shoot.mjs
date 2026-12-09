@@ -1,5 +1,5 @@
 // CAST-P's throwaway filming: each people page at 1280x720 and 1920x1080 into $OUT2/cast-p/.
-// node web/src/components/story/loop/cast/people/dev/shoot.mjs [port] [page[:t],...]
+// node web/src/components/story/loop/cast/people/dev/shoot.mjs [port] [page[.act][:t],...]  (act.bin:2000 = ?page=act&act=bin&t=2000)
 import { mkdirSync } from 'node:fs'
 import { launch } from '../../../../../../../../scripts/reel/paths.mjs'
 
@@ -14,12 +14,13 @@ for (const [w, h] of sizes) {
   page.on('console', (m) => { if (m.type() === 'error') console.log('console error:', m.text()) })
   page.on('pageerror', (e) => console.log('page error:', e.message))
   for (const spec of pages) {
-    const [name, t] = spec.split(':')
-    await page.goto(`http://localhost:${port}/?page=${name}${t ? `&t=${t}` : ''}`)
+    const [nm, t] = spec.split(':')
+    const [name, sub] = nm.split('.')
+    await page.goto(`http://localhost:${port}/?page=${name}${sub ? `&act=${sub}` : ''}${t ? `&t=${t}` : ''}`)
     await page.waitForSelector('svg')
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(150)
-    const file = `${OUT}/${name}${t ? `-t${t}` : ''}-${w}.png`
+    const file = `${OUT}/${name}${sub ? `-${sub}` : ''}${t ? `-t${t}` : ''}-${w}.png`
     await page.screenshot({ path: file })
     console.log(file)
   }
