@@ -11,7 +11,7 @@
 //   node scripts/loop/capture.mjs mp4 --chapter [--size 1920x1080] [--hold 2000]      the arrival, the six beats, the future page
 //   node scripts/loop/capture.mjs board [--size 1440x900]                             the ?board page, whole
 // Options: --url (default $LOOP_URL or http://localhost:5301/), --out (default out/loop/<lane>/, the lane from .kit/lane.json),
-//          --bare (the drawing alone, not the stage), --reduced (reduced motion).
+//          --bare (the drawing alone, not the stage), --nowords (the stage without the beat's title and line), --reduced (reduced motion).
 // It waits for the fonts (window.__ready and document.fonts.ready) before the first frame. A beat's frames come from the
 // capture clock (?capture: window.__seek, __tick), never from real time; the arrival's ring light and the future page's
 // build run in real time (their CSS animations are paused and set to each frame's time).
@@ -37,6 +37,8 @@ mkdirSync(OUT, { recursive: true })
 const sizeOf = (d) => String(opt('size', d)).split('x').map(Number)
 const beatArg = opt('beat', undefined)
 const bare = Boolean(opt('bare', false))
+/** --nowords: the stage as chapter 6 shows it, with the beat's title and line hidden (the lead's stranger test, B13). */
+const nowords = Boolean(opt('nowords', false))
 const reduced = Boolean(opt('reduced', false))
 const FPS = 30
 
@@ -51,6 +53,7 @@ async function open(w, h, query) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   await page.goto(`${BASE}?${query}`, { waitUntil: 'networkidle' })
   await page.evaluate(() => Promise.all([window.__ready, document.fonts?.ready]))
+  if (nowords) await page.addStyleTag({ content: '.lp-words { visibility: hidden !important }' })
   await page.waitForTimeout(250)
   return { ctx, page, errors }
 }

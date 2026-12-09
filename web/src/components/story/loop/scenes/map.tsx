@@ -29,6 +29,11 @@ export function camEnd(x: number, y: number, s: number, push: number, at = 1): {
   const r = (n: number) => Math.round(n * 100) / 100
   return { x: r(600 + (x - 600) * z), y: r(720 + (y - 720) * z), s: Math.round(s * z * 1000) / 1000 }
 }
+/** The inverse: the point to draw under the camera so that, at fraction `at` of the beat, it shows at (x, y). */
+export function camBack(x: number, y: number, push: number, at: number): [number, number] {
+  const z = 1 + push * at
+  return [600 + (x - 600) / z, 720 + (y - 720) / z]
+}
 
 export interface MapFit {
   all: OnMap[]

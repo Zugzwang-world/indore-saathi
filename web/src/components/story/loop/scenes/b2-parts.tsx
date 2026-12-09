@@ -2,19 +2,25 @@
 // order with what the thread says about each, and small helpers. One layout for both, so beat 2's poster and beat 3's
 // first frame are the same picture (the hand-off is the buckets' tokens, at the same place and size).
 import type { ReactElement } from 'react'
+import { CUT, Glow, Part, box, wrap } from '../cast'
+import { iconOf } from '../cast/draw'
+import type { AgentId } from '../../../../../shared/types'
 import type { BucketId, Thread } from '../data'
 import { C, FONT_TEXT, tf } from '../engine/kit'
 import { figs } from '../figs'
 
 export const BUCKETS: BucketId[] = ['recent', 'time', 'calendar', 'weather', 'now']
 /** Each bucket's centre: told apart by place and icon, never by colour. */
-export const BX = [160, 380, 600, 820, 1040]
-export const TRAY = { top: 584, bottom: 724, w: 196 }
-export const BADGE_Y = 524
-/** The tokens' size in a tray. */
-export const TOKEN_S = 0.92
-const PITCH_X = 80
-const PITCH_Y = 43
+export const BX = [120, 360, 600, 840, 1080]
+export const TRAY = { top: 500, bottom: 764, w: 228 }
+export const BADGE_Y = TRAY.top
+/** The tokens' size in a tray: 103 by 54 units, so the drop reads from the back of a hall. */
+export const TOKEN_S = 1.35
+const PITCH_X = 106
+const PITCH_Y = 58
+/** The bucket names' size, and the lowest any word on these two beats goes (the docked stage shows a unit at 0.7 px). */
+export const NAME_U = 42
+export const MIN_U = 36
 
 /** Appendix B's buckets, for when loop.figs.json has not landed yet. */
 const DEFAULT_KEYS: Record<BucketId, string[]> = {
@@ -48,7 +54,7 @@ export function slotOf(s: Sig): [number, number] {
   const row = Math.floor(s.j / 2)
   const lone = s.j === s.n - 1 && s.n % 2 === 1
   const col = lone ? 0 : (s.j % 2 === 0 ? -0.5 : 0.5)
-  return [BX[s.b] + col * PITCH_X, TRAY.bottom - 32 - row * PITCH_Y]
+  return [BX[s.b] + col * PITCH_X, TRAY.bottom - 42 - row * PITCH_Y]
 }
 
 /** A figure or a label, or '' while its key has not landed (dev throws; the element is then not drawn). */
@@ -139,13 +145,13 @@ export function Tray({ b, o = 1, rise = 0, names, ns }: { b: number; o?: number;
   // cut paper: the tray's back, the tokens sit in it (drawn by the scene), its front lip in front; no outlines
   return (
     <g opacity={o} transform={rise ? `translate(0 ${rise.toFixed(1)})` : undefined}>
-      <path d={`M${x - w / 2} ${top} L${x - w / 2 + 14} ${bottom - 14} Q${x - w / 2 + 16} ${bottom} ${x - w / 2 + 30} ${bottom} H${x + w / 2 - 30} Q${x + w / 2 - 16} ${bottom} ${x + w / 2 - 14} ${bottom - 14} L${x + w / 2} ${top} Z`} fill={C.map.building} />
-      <rect x={x - w / 2 - 6} y={top - 8} width={w + 12} height={12} rx={6} fill={C.map.major} />
-      <circle cx={x} cy={BADGE_Y} r={38} fill={C.map.minor} />
-      <BucketIcon id={BUCKETS[b]} x={x} y={BADGE_Y} s={0.92} />
-      <text x={x} y={bottom + 42} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns} fill={C.fg}>
+      <path d={`M${x - w / 2} ${top} L${x - w / 2 + 6} ${bottom - 14} Q${x - w / 2 + 8} ${bottom} ${x - w / 2 + 24} ${bottom} H${x + w / 2 - 24} Q${x + w / 2 - 8} ${bottom} ${x + w / 2 - 6} ${bottom - 14} L${x + w / 2} ${top} Z`} fill={C.map.building} />
+      <rect x={x - w / 2 - 6} y={top - 8} width={w + 12} height={14} rx={7} fill={C.map.major} />
+      <circle cx={x} cy={BADGE_Y} r={44} fill={C.map.minor} />
+      <BucketIcon id={BUCKETS[b]} x={x} y={BADGE_Y} s={1.05} />
+      <text x={x} y={bottom + 50} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={800} fontSize={ns} fill={C.fg}>
         {names.map((line, i) => (
-          <tspan key={i} x={x} dy={i === 0 ? 0 : ns * 1.1}>{line}</tspan>
+          <tspan key={i} x={x} dy={i === 0 ? 0 : ns * 1.06}>{line}</tspan>
         ))}
       </text>
     </g>
@@ -157,12 +163,12 @@ export function TrayLip({ b, o = 1, rise = 0 }: { b: number; o?: number; rise?: 
   if (o <= 0) return null
   const x = BX[b]
   const w = TRAY.w
-  return <rect x={x - w / 2 + 10} y={TRAY.bottom - 16 + rise} width={w - 20} height={16} rx={8} fill={C.map.major} opacity={o} />
+  return <rect x={x - w / 2 + 4} y={TRAY.bottom - 16 + rise} width={w - 8} height={16} rx={8} fill={C.map.major} opacity={o} />
 }
 
-/** A bucket's name on at most two lines that fit a tray. */
-export function trayLines(name: string): string[] {
-  if (name.length <= 12) return [name]
+/** A bucket's name (or any short label) on at most two lines that fit a tray. */
+export function trayLines(name: string, n = 9): string[] {
+  if (name.length <= n) return [name]
   const w = name.split(' ')
   let best = [name]
   let diff = Infinity
@@ -180,21 +186,51 @@ export function trayLines(name: string): string[] {
 /** A time slot as the screen writes it ("21-24" gives "21:00 to 24:00"). */
 export const hoursOf = (s: string) => `${s.slice(0, 2)}:00 to ${s.slice(3, 5)}:00`
 
-/** A map pin and a clock, about 30 units, for the chip's place and slot. */
-export function Pin({ x, y }: { x: number; y: number }): ReactElement {
+/** A map pin and a clock, about 30 units (s scales them), for the chip's place and slot. */
+export function Pin({ x, y, s = 1 }: { x: number; y: number; s?: number }): ReactElement {
   return (
-    <g transform={tf(x, y)}>
+    <g transform={tf(x, y, s)}>
       <path d="M0 14 C-6 6 -12 0 -12 -7 a12 12 0 0 1 24 0 C12 0 6 6 0 14 z" fill={C.accent} />
       <circle cx={0} cy={-7} r={4.5} fill={C.accentInk} />
     </g>
   )
 }
 
-export function Clock({ x, y }: { x: number; y: number }): ReactElement {
+export function Clock({ x, y, s = 1 }: { x: number; y: number; s?: number }): ReactElement {
   return (
-    <g transform={tf(x, y)}>
+    <g transform={tf(x, y, s)}>
       <circle r={13} fill="none" stroke={C.fg} strokeWidth={3.5} />
       <path d="M0 -7 V0 L6 4" fill="none" stroke={C.fg} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  )
+}
+
+/** His chip as beat 2's hero, about its centre: the cast's amber chip in cut paper, its agent's tag, his words large
+ * (four lines of about 16 characters at 46 units). Returns its size so the scene can place things round it. */
+export const HERO = { font: 46, lh: 56, n: 16, lines: 4, pad: 30, tag: 92 }
+export function heroSize(words: string): { w: number; h: number; lines: string[] } {
+  const lines = wrap(words, HERO.n, HERO.lines)
+  const longest = Math.max(8, ...lines.map((l) => l.length))
+  const w = HERO.tag + longest * HERO.font * 0.52 + HERO.pad
+  return { w, h: lines.length * HERO.lh + HERO.pad * 1.6, lines }
+}
+export function HeroChip({ x, y, s = 1, words, tags = [], o = 1 }: { x: number; y: number; s?: number; words: string; tags?: AgentId[]; o?: number }): ReactElement {
+  const { w, h, lines } = heroSize(words)
+  return (
+    <g transform={tf(x, y, s)} opacity={o}>
+      <Glow x={0} y={0} r={w * 0.72} ry={h * 0.62} o={0.55} />
+      <Part p={CUT} r="chip" d={box(-w / 2, -h / 2, w, h, 26)} />
+      {tags.slice(0, 2).map((id, i) => (
+        <g key={id} transform={tf(-w / 2 + 50, -h / 2 + 56 + i * 70)}>
+          <circle r={32} fill={C.accentInk} />
+          <path d={iconOf(id)} transform="translate(-25 -25) scale(3.1)" fill="none" stroke={C.agent[id]} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      ))}
+      <text fontFamily={FONT_TEXT} fontWeight={800} fontSize={HERO.font} fill={C.accentInk}>
+        {lines.map((l, i) => (
+          <tspan key={i} x={-w / 2 + HERO.tag} y={-h / 2 + HERO.pad * 0.8 + HERO.lh * (i + 0.8)}>{l}</tspan>
+        ))}
+      </text>
     </g>
   )
 }
