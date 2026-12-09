@@ -1,113 +1,151 @@
-// The people (B14 contract; CAST-T's stubs, CAST-P owns this folder from about 00:30 IST). Each stands with its feet at
-// the origin, faces right (flip: left), is PERSON_H (220) units tall at s 1 (SHOT gives the three shot sizes), and takes
-// a Pose: the joint names are in docs/loop2/lanes/CAST-T.md. Caricatures, never a real person. No clock.
+// The people (B14 contract; CAST-P). Each stands with its feet at the origin, faces right (flip: left), is PERSON_H (220)
+// units tall at s 1 (SHOT gives the three shot sizes), takes a Pose (joint names: docs/loop2/lanes/CAST-P.md) and the
+// Light it stands in. Caricatures, never a real person; no flag, no religious symbol, no logo. No clock.
 import type { ReactNode } from 'react'
-import { PAL, type At, type Pose } from '../things/base'
-import { Figure, PhoneInHand, type Dress } from './rig'
+import { type At, type Pose } from '../things/base'
+import { uniform, type AgentId } from '../../art'
+import { LOOK } from './look'
+import { Figure, PhoneInHand, phoneSpot, type Dress, type Light } from './rig'
 
-export { Figure, PhoneInHand, type Dress }
+export { Figure, PhoneInHand, phoneSpot, type Dress, type Light }
+export { LOOK, mixC, toneOf } from './look'
 
 export interface PersonProps extends At {
   pose?: Pose
   flip?: boolean
-  /** Drawn in the front hand, in the hand's frame. */
+  /** Drawn in the front hand, in the hand's frame (x along the forearm). */
   holding?: ReactNode
+  /** The light the person stands in: where the rim comes from, how dark it is. */
+  light?: Light
 }
 
 export type CitizenWho = 'foodcourt' | 'auto' | 'road' | 0 | 1 | 2 | 3 | 4 | 5
 
-/** The three citizens of the story, and six more for the crowd. */
+const SK = LOOK.skin
+const HAIR = LOOK.hair
+const CL = LOOK.cloth
+const PR = LOOK.print
+
+/** The three citizens of the story, and six more for the crowd. Every colour is one of ART's (loop/art/tokens.ts). */
 export const CITIZEN_DRESS: Record<string, Dress> = {
-  // the man at the food court: kurta and pyjama, a short beard
-  foodcourt: { skin: PAL.skin[1], hair: PAL.hair, hairKind: 'short', top: '#E9A23B', topKind: 'kurta', legs: '#F1E6D2', beard: true },
-  // the passenger in the auto: shirt and trousers, a satchel
-  auto: { skin: PAL.skin[0], hair: PAL.hair, hairKind: 'short', top: '#3D8C95', topKind: 'shirt', legs: '#3A3350', bag: '#7A5236' },
-  // the woman on the parking road: salwar kameez and a dupatta, a braid
-  road: { skin: PAL.skin[3], hair: PAL.hair, hairKind: 'braid', top: '#7B4FA0', topKind: 'kameez', legs: '#E9DCC8', drape: '#F2CC8F' },
-  0: { skin: PAL.skin[2], hair: PAL.hair, hairKind: 'bun', top: '#D35F8D', topKind: 'saree', legs: '#D35F8D', drape: '#F2CC8F' },
-  1: { skin: PAL.skin[0], hair: PAL.hair, hairKind: 'short', top: '#5C7A3A', topKind: 'shirt', legs: '#2E2A40' },
-  2: { skin: PAL.skin[1], hair: PAL.hair, hairKind: 'braid', top: '#E07A5F', topKind: 'kameez', legs: '#F2E6D0', drape: '#5EC4F2' },
-  3: { skin: PAL.skin[3], hair: PAL.hair, hairKind: 'short', top: '#F2F0E6', topKind: 'kurta', legs: '#F2F0E6' },
-  4: { skin: PAL.skin[2], hair: PAL.hair, hairKind: 'cap', hat: '#3D8C95', top: '#F2CC8F', topKind: 'shirt', legs: '#4A3968', bag: '#3E3550' },
-  5: { skin: PAL.skin[0], hair: PAL.hair, hairKind: 'bun', top: '#3D8C95', topKind: 'saree', legs: '#3D8C95', drape: '#E07A5F' },
+  // the man at the food court: a cotton kurta under a maroon jacket, pyjama, a short beard
+  foodcourt: { skin: SK[2], hair: HAIR[0], hairKind: 'short', top: CL.cotton.base, topKind: 'kurta', jacket: CL.maroon.base, legs: CL.cotton.base, beard: true, build: 2, shoes: LOOK.wood.shade },
+  // the passenger in the auto: a marigold shirt, a satchel
+  auto: { skin: SK[3], hair: HAIR[1], hairKind: 'short', top: CL.marigold.base, topKind: 'shirt', legs: CL.indigo.base, bag: LOOK.wood.base },
+  // the woman on the parking road: a leaf-green kameez, a rose dupatta with a block-printed end, a braid, a sling bag
+  road: { skin: SK[1], hair: HAIR[0], hairKind: 'braid', top: CL.leaf.base, topKind: 'kameez', legs: CL.cotton.base, drape: CL.rose.base, trim: PR.ground, bag: LOOK.wood.base, earrings: true, shoes: LOOK.wood.shade },
+  // the crowd at BCC
+  0: { skin: SK[2], hair: HAIR[0], hairKind: 'bun', top: CL.rani.base, topKind: 'saree', legs: CL.rani.base, drape: CL.rani.base, trim: PR.motif, earrings: true, sleeve: 'short', build: 2 },
+  1: { skin: SK[4], hair: HAIR[1], hairKind: 'short', top: CL.khaki.base, topKind: 'shirt', legs: CL.indigo.base, build: 1 },
+  2: { skin: SK[0], hair: HAIR[0], hairKind: 'braid', top: CL.red.base, topKind: 'kameez', legs: CL.cotton.lit, drape: CL.sky.base, trim: PR.motif, earrings: true, sleeve: 'three', build: -1 },
+  3: { skin: SK[3], hair: HAIR[3], hairKind: 'short', top: CL.cotton.lit, topKind: 'kurta', legs: CL.cotton.lit, beard: true, jacket: CL.slate.base, build: 1 },
+  4: { skin: SK[4], hair: HAIR[0], hairKind: 'cap', hat: CL.leaf.shade, top: CL.khaki.lit, topKind: 'shirt', legs: CL.slate.shade, bag: CL.slate.shade, build: 3 },
+  5: { skin: SK[1], hair: HAIR[1], hairKind: 'bun', top: CL.sky.base, topKind: 'saree', legs: CL.sky.base, drape: CL.marigold.base, trim: PR.motif, earrings: true, sleeve: 'short' },
 }
+
+/** How tall each of the crowd stands (a scale on s), so a group is not six copies. */
+export const CITIZEN_HEIGHT: Record<string, number> = { foodcourt: 1, auto: 1, road: 0.97, 0: 0.94, 1: 1.04, 2: 0.95, 3: 0.99, 4: 1.06, 5: 0.93 }
 
 /** A citizen: one of the story's three (foodcourt, auto, road) or one of six for the crowd. */
-export function Citizen({ who, ...p }: PersonProps & { who: CitizenWho }) {
-  return <Figure {...p} dress={CITIZEN_DRESS[String(who)]} />
+export function Citizen({ who, s = 1, ...p }: PersonProps & { who: CitizenWho }) {
+  return <Figure {...p} s={s * (CITIZEN_HEIGHT[String(who)] ?? 1)} dress={CITIZEN_DRESS[String(who)]} />
 }
 
-const crew = (vest: string, hairKind: Dress["hairKind"], hat?: string, skin: string = PAL.skin[1]): Dress =>
-  ({ skin, hair: PAL.hair, hairKind, hat, top: '#4A3968', topKind: 'vest', vest, legs: '#2E2A40' })
+/** A crew in ART's uniform(agent): workwear in one deep indigo, a vest in the agent's colour, a cap a little deeper. */
+const crew = (agent: AgentId, o: Partial<Dress> = {}): Dress => {
+  const u = uniform(agent)
+  return { skin: SK[2], hair: HAIR[0], hairKind: 'cap', hat: u.cap, top: u.cloth.lit, topKind: 'vest', vest: u.vest.base, legs: u.cloth.base, ...o }
+}
 
-/** Sanitation's crew: a vest in Sanitation's colour, a cap, a broom. */
+/** Sanitation's crew: an amber vest and cap; a long broom. */
 export function SanitationCrew({ broom = true, ...p }: PersonProps & { broom?: boolean }) {
   return (
     <Figure
       {...p}
-      dress={crew(PAL.agent.sanitation, 'cap', '#5A4A2A', PAL.skin[2])}
-      holding={p.holding ?? (broom ? <g><path d="M-6 0 L120 0" stroke={PAL.wood} strokeWidth={6} strokeLinecap="round" /><path d="M112 -14 L150 -18 L150 18 L112 14 Z" fill="#D9B26A" stroke={PAL.ink} strokeWidth={2} /></g> : undefined)}
+      dress={crew('sanitation', { skin: SK[4], build: 1 })}
+      holding={p.holding ?? (broom ? <Broom /> : undefined)}
     />
   )
 }
 
-/** Traffic police: a white helmet, a vest in Traffic's colour, a baton light. */
+/** A long-handled broom, in the hand's frame: the handle along the forearm's line, the bristles down at its far end. */
+export function Broom() {
+  return (
+    <g>
+      <path d="M-40 0 L118 0" stroke={LOOK.wood.base} strokeWidth={5} strokeLinecap="round" />
+      <path d="M112 -5 L156 -16 L160 16 L112 5 Z" fill={LOOK.cane.lit} />
+      <path d="M120 -4 L156 -10 M120 4 L157 10 M120 0 L158 0" stroke={LOOK.cane.base} strokeWidth={1.4} />
+      <path d="M108 -6 L114 -6 L114 6 L108 6 Z" fill={LOOK.wood.shade} />
+    </g>
+  )
+}
+
+/** Traffic police: a violet vest and cap over the crews' workwear, a white baton. */
 export function TrafficPolice(p: PersonProps) {
   return (
     <Figure
       {...p}
-      dress={crew(PAL.agent.traffic, 'helmet', '#F5F0E6', PAL.skin[0])}
-      holding={p.holding ?? <g><path d="M0 0 L46 0" stroke={PAL.red} strokeWidth={7} strokeLinecap="round" /></g>}
+      dress={crew('traffic', { skin: SK[3], build: 2 })}
+      holding={p.holding ?? <path d="M-4 0 L44 0" stroke={LOOK.reflect} strokeWidth={6} strokeLinecap="round" />}
     />
   )
 }
 
-/** Streetlights' electrician: a hard hat, a vest in Streetlights' colour; the ladder behind (ladder 0 hides it). */
+/** Streetlights' electrician: a yellow hard hat and vest; the ladder behind (ladder 0 hides it). */
 export function Electrician({ ladder = 1, ...p }: PersonProps & { ladder?: number }) {
   return (
     <Figure
       {...p}
-      dress={crew(PAL.agent.streetlights, 'helmet', PAL.agent.streetlights, PAL.skin[2])}
+      dress={crew('streetlights', { skin: SK[2], hairKind: 'helmet', beard: true })}
       behind={ladder > 0 ? <Ladder o={ladder} /> : undefined}
     />
   )
 }
 
-/** A ladder leaning on the electrician's back side: 330 tall, feet at the origin. */
+/** A ladder leaning back from the electrician's side: 330 tall, feet at the origin. */
 export function Ladder({ o = 1, x = -46 }: { o?: number; x?: number }) {
   const rungs = Array.from({ length: 9 }, (_, i) => -20 - i * 36)
   return (
     <g opacity={o} transform={`translate(${x} 0) rotate(-8)`}>
-      <path d="M-18 0 L-14 -330 M18 0 L14 -330" stroke={PAL.metal} strokeWidth={7} strokeLinecap="round" />
-      {rungs.map((ry) => <path key={ry} d={`M-17 ${ry} L17 ${ry}`} stroke={PAL.metal} strokeWidth={5} strokeLinecap="round" />)}
+      <path d="M-18 0 L-14 -330 M18 0 L14 -330" stroke={LOOK.steel.base} strokeWidth={7} strokeLinecap="round" />
+      <path d="M-16 0 L-12.5 -330" stroke={LOOK.steel.lit} strokeWidth={2} strokeLinecap="round" />
+      {rungs.map((ry) => <path key={ry} d={`M-17 ${ry} L17 ${ry}`} stroke={LOOK.steel.shade} strokeWidth={5} strokeLinecap="round" />)}
     </g>
   )
 }
 
-/** Women's safety patrol: a cap, a vest in Women's safety's colour, a torch. torch 0..1 lights it. */
+/** Women's safety patrol: an officer in a rose vest and cap, a torch. torch 0..1 lights it. */
 export function Patrol({ torch = 0, ...p }: PersonProps & { torch?: number }) {
   return (
     <Figure
       {...p}
-      dress={crew(PAL.agent.women_safety, 'cap', '#2E2A40', PAL.skin[3])}
+      dress={crew('women_safety', { skin: SK[3], earrings: true })}
       holding={p.holding ?? (
         <g>
-          {torch > 0 && <path d="M30 0 L170 -40 L170 40 Z" fill={PAL.glass} opacity={0.3 * torch} />}
-          <rect x={0} y={-6} width={32} height={12} rx={4} fill={PAL.metalDark} />
+          {torch > 0 && <path d="M30 -2 L190 -44 L190 40 L30 2 Z" fill={LOOK.lampCore} opacity={0.18 * torch} />}
+          <rect x={0} y={-5.5} width={32} height={11} rx={4} fill={LOOK.iron.base} />
+          <rect x={29} y={-7} width={6} height={14} rx={2} fill={torch > 0 ? LOOK.lampCore : LOOK.iron.lit} />
         </g>
       )}
     />
   )
 }
 
-/** Event operations' volunteer: a vest in its colour, a lanyard. */
+/** Event operations' volunteer: a pink vest over a white shirt, a lanyard. */
 export function Volunteer(p: PersonProps) {
-  return <Figure {...p} dress={{ ...crew(PAL.agent.event_ops, 'short', undefined, PAL.skin[0]), hairKind: 'bun' }} />
+  return (
+    <Figure
+      {...p}
+      dress={crew('event_ops', { skin: SK[0], hairKind: 'bun', earrings: true, build: -1 })}
+      holding={p.holding}
+    />
+  )
 }
 
-/** A food-court vendor: an apron over a kurta, a cap. */
+/** A food-court vendor: an apron over a kurta, a moustache; he stands behind a Stall's counter. */
 export function Vendor(p: PersonProps) {
-  return <Figure {...p} dress={{ skin: PAL.skin[2], hair: PAL.hair, hairKind: 'cap', hat: '#F2F0E6', top: '#F2F0E6', topKind: 'kurta', legs: '#5C7A3A', beard: true, drape: undefined }} />
+  return <Figure {...p} dress={{ skin: SK[4], hair: HAIR[0], hairKind: 'short', top: CL.cotton.lit, topKind: 'kurta', jacket: CL.khaki.base, legs: CL.leaf.shade, beard: true, build: 3 }} />
 }
 
 export { POSE, walk } from './poses'
+export { autoPassenger, beckon, blinkAt, climb, foodcourtMan, idle, roadWoman, roadWomanAtEase, tipBin } from './acts'
