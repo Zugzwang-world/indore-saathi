@@ -28,7 +28,7 @@ export const SHOTS: Shot[] = [
   { at: 1200, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
   { at: 5300, x: 800, y: -250, zoom: 1.12 },
   // addendum A: the end frame pulls back to the whole flow (reports, the chief, all eight agents in two ranks)
-  { at: 6100, x: 805, y: -150, zoom: 0.8, ease: 'inOut' },
+  { at: 6100, x: 805, y: -314, zoom: 0.92, ease: 'inOut' },
 ]
 
 export const CHIEF = { x: 800, y: -230, s: 1.35 }
@@ -252,7 +252,7 @@ export function OneChief(a: SceneArgs) {
           <rect x={-3000} y={-344} width={7000} height={540} fill={TIME.night.ground} />
           <rect x={-3000} y={196} width={7000} height={700} fill="url(#s1-forecourt-edge)" />
         </g>
-        <ellipse cx={CHIEF.x} cy={-60} rx={720} ry={130} fill={LAMP.pool} opacity={0.15 * named} />
+        <ellipse cx={CHIEF.x} cy={-10} rx={740} ry={150} fill={LAMP.pool} opacity={0.15 * named} />
         {AGENTS.filter((g) => !g.front).map((g, i) => {
           const m = phase(u, POSTER_AT, 800, 'inOut'), B = BACK[g.id] ?? g
           const x = g.x + (B.x - g.x) * m, y = g.y + (B.y - g.y) * m, sc = g.s + (BACK_S - g.s) * m
