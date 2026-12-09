@@ -477,7 +477,7 @@ export function Ring(p: RingProps): ReactElement {
       {/* the stop names (ART's Label: at least 30 units, cream, amber for the current stop) */}
       {say1 > 0.01 && stations.map((s) => {
         const front = s.pt.d >= 0.5
-        const top = [at === 0 ? 166 : 146, 112, 0, 0, 150][s.i]
+        const top = [at === 0 ? 128 : 146, 112, 0, 0, 150][s.i]
         const side = Math.sign(s.pt.x)
         const leftOf = at === 0 && s.i === 4
         const y = front ? s.pt.y + 30 + fs * 0.75 : leftOf ? s.pt.y + 52 + fs * 0.75 : s.pt.y - top * s.sc - 10
