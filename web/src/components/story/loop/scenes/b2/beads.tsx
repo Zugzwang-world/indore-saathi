@@ -2,13 +2,13 @@
 // rows. One path per bead through both steps (model.ts's beadAt), so the same object moves (STUDY 16).
 import type { Summit, SummitReportId } from '../../data'
 import { sway } from '../../kit'
-import { PASSES, beadAt, cellsOf, spawnOf, type Cell } from './model'
+import { PASSES, beadAt, cellsOf, mouth, spawnOf, type Cell } from './model'
 import { Bead, BeadLight, Label, MUTED } from './props'
 
 const IDS: SummitReportId[] = ['dark', 'garbage', 'traffic']
 export const stateOf = (c: Cell): 'dark' | 'lit' | 'amber' => (!c.lit ? 'dark' : c.moved ? 'amber' : 'lit')
 
-export interface BeadView { id: SummitReportId; c: Cell; x: number; y: number; s: number; o: number; sx: number; sy: number; state: 'dark' | 'lit' | 'amber' }
+export interface BeadView { id: SummitReportId; c: Cell; x: number; y: number; s: number; o: number; sx: number; sy: number; state: 'dark' | 'lit' | 'amber'; inVessel: boolean }
 
 /** Every bead at t. */
 export function beadsAt(t: number, sm: Summit): BeadView[] {
@@ -19,7 +19,7 @@ export function beadsAt(t: number, sm: Summit): BeadView[] {
     for (const c of cells) {
       const b = beadAt(t, pass, c, cells)
       if (!b.shown) continue
-      out.push({ id, c, x: b.x, y: b.y, s: b.s, o: b.o, sx: b.sx, sy: b.sy, state: stateOf(c) })
+      out.push({ id, c, x: b.x, y: b.y, s: b.s, o: b.o, sx: b.sx, sy: b.sy, state: stateOf(c), inVessel: b.inRow === 0 })
     }
   }
   return out
@@ -47,9 +47,9 @@ export function Beads({ t, life, sm }: { t: number; life: number; sm: Summit }) 
         const land = landOf(sm, b.id, b.c.key)
         const o = Math.min(1, Math.max(0, (t - (land - 200)) / 120)) * Math.max(0, 1 - Math.max(0, t - (land + 600)) / 200)
         if (o <= 0 || b.s < 0.9) return null
-        const right = b.c.k === 0
-        return <Label key={`r${b.c.i}`} x={b.x + (right ? -34 : 34)} y={b.y - 26 - (b.c.k % 2) * 34} text={b.c.ride ?? ''} size={30}
-          anchor={right ? 'end' : 'start'} fill={MUTED} o={o} />
+        // named once, over its vessel's mouth, one line a value
+        const m = mouth(b.c.bucket)
+        return <Label key={`r${b.c.i}`} x={m.x} y={m.y - 30 - b.c.k * 40} text={b.c.ride ?? ''} size={30} fill={MUTED} o={o} />
       })}
     </g>
   )

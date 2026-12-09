@@ -2,9 +2,10 @@
 // label, and the city's window (a scalloped arch through which the city's calendar, its sky and its board come in, never
 // off the card). Pure: no clock; a scene gives each its progress.
 import type { BucketId } from '../../data'
-import { BUCKET_SHAPE, CalendarPage, Token } from '../../cast'
+import { CalendarPage } from '../../cast'
+import { BEAD, Label as ArtLabel } from '../../art'
 import { PAL } from '../../cast/things/base'
-import { FONT_DISPLAY, tf } from '../../engine/kit'
+import { tf } from '../../engine/kit'
 
 export const INK = '#FFF3E6'
 export const MUTED = '#CDBFD3'
@@ -12,44 +13,56 @@ export const AMBER = PAL.amber
 export const RED = PAL.red
 export const VIOLET = PAL.violet
 
-/** A signal as a bead of light: dark (a socket: 0 or "no"), lit (cream) or amber (this report moved it). */
-export function Bead({ x, y, s = 1, o = 1, sx = 1, sy = 1, bucket, state, glow = 1 }: {
-  x: number; y: number; s?: number; o?: number; sx?: number; sy?: number; bucket: BucketId; state: 'dark' | 'lit' | 'amber'; glow?: number
+/** A signal as a bead of light (ART's Bead): pale as it is, amber where this report moved it, an empty slot for 0 or "no".
+ *  Squashes about its foot on landing; text never squashes. */
+export function Bead({ x, y, s = 1, o = 1, sx = 1, sy = 1, state, glow = 1 }: {
+  x: number; y: number; s?: number; o?: number; sx?: number; sy?: number; bucket?: BucketId; state: 'dark' | 'lit' | 'amber'; glow?: number
 }) {
   if (o <= 0) return null
-  // squash about the bead's foot (its bottom, 20 units below its centre at s 1)
-  const foot = 20 * s
-  const t = `translate(${x.toFixed(1)} ${(y + foot).toFixed(1)}) scale(${(s * sx).toFixed(3)} ${(s * sy).toFixed(3)}) translate(0 -20)`
+  const r = 15
+  const t = `translate(${x.toFixed(1)} ${(y + r * s).toFixed(1)}) scale(${(s * sx).toFixed(3)} ${(s * sy).toFixed(3)}) translate(0 ${-r})`
   if (state === 'dark') {
-    return (
-      <g transform={t} opacity={o}>
-        <path d={BUCKET_SHAPE[bucket]} fill="#1C1531" stroke="#4A3D66" strokeWidth={2.5} />
-      </g>
-    )
+    return <g transform={t} opacity={o}><circle r={r * 0.8} fill={BEAD.slot} /></g>
   }
   return (
     <g transform={t} opacity={o}>
-      <circle r={30} fill={state === 'amber' ? AMBER : '#D9CCE8'} opacity={0.16 * glow} />
-      <Token x={0} y={0} bucket={bucket} changed={state === 'amber' ? 1 : 0} />
+      <circle r={r * 2} fill={state === 'amber' ? AMBER : '#E6DCFF'} opacity={0.12 * glow} />
+      <circle r={r} fill={`url(#${state === 'amber' ? BEAD_AMBER : BEAD_PALE})`} />
     </g>
+  )
+}
+
+/** ART's Bead, drawn from two gradients shared by every bead (BeadDefs, once a scene) instead of one a bead: the same
+ *  stops as ART's BEAD tokens, a fraction of the work per frame. */
+const BEAD_PALE = 's2-bead-pale', BEAD_AMBER = 's2-bead-amber'
+export function BeadDefs() {
+  return (
+    <defs>
+      {([[BEAD_PALE, BEAD.pale], [BEAD_AMBER, BEAD.amber]] as const).map(([id, g]) => (
+        <radialGradient key={id} id={id} cx="0.4" cy="0.38" r="0.62">
+          <stop offset="0" stopColor={g[0]} /><stop offset="0.38" stopColor={g[1]} /><stop offset="1" stopColor={g[2]} />
+        </radialGradient>
+      ))}
+    </defs>
   )
 }
 
 /** A light source for the Lights layer, at a bead's place. */
 export function BeadLight({ x, y, s = 1, o = 1, state }: { x: number; y: number; s?: number; o?: number; state: 'dark' | 'lit' | 'amber' }) {
   if (state === 'dark' || o <= 0) return null
-  return <circle cx={x} cy={y} r={15 * s} fill={state === 'amber' ? AMBER : '#E8DDF6'} opacity={o * (state === 'amber' ? 0.9 : 0.5)} />
+  return <circle cx={x} cy={y} r={13 * s} fill={state === 'amber' ? AMBER : '#E8DDF6'} opacity={o * (state === 'amber' ? 0.9 : 0.45)} />
 }
 
-/** A label in the art bible's style: Nunito, cream or amber, at least 30 units. */
-export function Label({ x, y, text, size = 32, anchor = 'middle', o = 1, fill = INK, weight = 800 }: {
+/** ART's one label style (a soft halo, never a box, at least 30 units), with this lane's defaults: centred; muted is cream
+ *  at a lower light. */
+export function Label({ x, y, text, size = 34, anchor = 'middle', o = 1, fill = INK, weight, long, to }: {
   x: number; y: number; text: string; size?: number; anchor?: 'start' | 'middle' | 'end'; o?: number; fill?: string; weight?: number
+  long?: boolean; to?: [number, number]
 }) {
   if (!text || o <= 0) return null
-  return (
-    <text x={x} y={y} textAnchor={anchor} fontFamily={FONT_DISPLAY} fontWeight={weight} fontSize={size} fill={fill} opacity={o}
-      paintOrder="stroke" stroke="#0B0818" strokeWidth={size * 0.16} strokeLinejoin="round">{text}</text>
-  )
+  const tone = fill === AMBER ? 'amber' : 'cream'
+  const k = fill === MUTED ? 0.78 : 1
+  return <ArtLabel x={x} y={y} text={text} size={Math.max(30, size)} anchor={anchor} o={o * k} tone={tone} weight={weight} long={long} to={to} />
 }
 
 /**
@@ -62,38 +75,15 @@ export function Callout({ x, y, name, before, after, k, o = 1, to }: {
   if (o <= 0 || !name) return null
   const show = Math.min(1, k * 3)
   const a = Math.max(0, Math.min(1, (k - 0.35) / 0.5))
+  // ART's labels only: the name with its leader to the bead, and the value ticking in place (no arrow): the old number
+  // rises and fades as the new one comes up, amber.
   return (
     <g opacity={o * show}>
-      {to && <path d={`M${x} ${y + 52}L${to.x} ${to.y - 30}`} stroke={AMBER} strokeWidth={2.5} strokeDasharray="2 6" strokeLinecap="round" opacity={0.7} />}
-      <Label x={x} y={y} text={name} size={30} fill={INK} weight={800} />
-      <g transform={tf(x, y + 42)}>
-        <text x={-34} y={0} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={34} fill={MUTED} opacity={0.75}
-          style={{ fontVariantNumeric: 'tabular-nums' }}>{before}</text>
-        <path d="M-22 -11 H12 M4 -19 L13 -11 L4 -3" fill="none" stroke={MUTED} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" opacity={0.75 * a} />
-        <text x={26} y={0} textAnchor="start" fontFamily={FONT_DISPLAY} fontWeight={900} fontSize={38} fill={AMBER} opacity={a}
-          style={{ fontVariantNumeric: 'tabular-nums' }}>{after}</text>
-      </g>
+      <Label x={x} y={y} text={name} size={30} fill={INK} weight={800} to={to ? [to.x, to.y - 30] : undefined} />
+      <Label x={x} y={y + 44 - 14 * a} text={before} size={34} fill={MUTED} weight={800} o={1 - a} />
+      <Label x={x} y={y + 44 + 14 * (1 - a)} text={after} size={38} fill={AMBER} weight={900} o={a} />
     </g>
   )
-}
-
-/** A scalloped arch as a closed path (Indore's frame where a frame is needed), centre x, width w, from y0 (top) to y1. */
-export function archPath(cx: number, w: number, y0: number, y1: number, lobes = 7): string {
-  const l = cx - w / 2, r = cx + w / 2
-  const spring = y0 + w * 0.32
-  let d = `M${l} ${y1}L${l} ${spring}`
-  for (let i = 0; i < lobes; i++) {
-    const a0 = (i / lobes), a1 = ((i + 1) / lobes)
-    const p = (u: number) => {
-      const x = l + (r - l) * u
-      const m = u <= 0.5 ? u * 2 : (1 - u) * 2
-      return [x, spring - (spring - y0) * Math.sin((m * Math.PI) / 2) ** 0.85] as const
-    }
-    const [x0, yy0] = p(a0), [x1, yy1] = p(a1)
-    const mx = (x0 + x1) / 2, my = (yy0 + yy1) / 2
-    d += `Q${mx.toFixed(1)} ${(my + w * 0.035).toFixed(1)} ${x1.toFixed(1)} ${yy1.toFixed(1)}`
-  }
-  return `${d}L${r} ${y1}Z`
 }
 
 /**
@@ -101,41 +91,27 @@ export function archPath(cx: number, w: number, y0: number, y1: number, lobes = 
  * forward as it gives its beads), a dry sky with a moon (no cloud), and the city's board of open issues here (a tally
  * that gains a stroke). `tip` 0..1 tips the page; `ticks` the board's strokes (fractional for the one drawing on).
  */
-export function CityWindow({ x, y, o = 1, tip = 0, ticks = 0, uid, life = 0 }: {
-  x: number; y: number; o?: number; tip?: number; ticks?: number; uid: string; life?: number
-}) {
-  const w = 380, top = y - 170, bot = y + 150
-  const d = archPath(x, w, top, bot)
-  const tw = 0.5 + 0.5 * Math.sin(life / 900)
+/** The city window's own light (the Lights layer): its glass, and its spill on the counter below. */
+export function WindowLight({ x, y, k }: { x: number; y: number; k: number }) {
+  if (k <= 0) return null
+  return (
+    <g opacity={k}>
+      <ellipse cx={x} cy={y - 10} rx={84} ry={112} fill="#B9C8F2" opacity={0.42} />
+      <ellipse cx={x - 140} cy={738} rx={300} ry={34} fill="#B9C8F2" opacity={0.12} />
+    </g>
+  )
+}
+
+export function CityWindow({ x, y, o = 1, tip = 0, ticks = 0, moon = 0 }: { x: number; y: number; o?: number; tip?: number; ticks?: number; moon?: number }) {
+  // What the city knows, in SETS's scalloped window (its frame, sky, stars and roofs are the set's; x, y its cityArch):
+  // the moon of a dry, clear night, the calendar page that tips forward to give its beads, the board of open issues.
+  const m = { x: x + 34, y: y - 74, r: 13 * (1 + 0.3 * moon) }
   return (
     <g opacity={o}>
-      <defs>
-        <clipPath id={`${uid}-win`}><path d={d} /></clipPath>
-        <linearGradient id={`${uid}-wsky`} x1="0" y1={top} x2="0" y2={bot} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#0E0A26" /><stop offset="0.7" stopColor="#2A1D4E" /><stop offset="1" stopColor="#5A3A62" />
-        </linearGradient>
-      </defs>
-      <g clipPath={`url(#${uid}-win)`}>
-        <rect x={x - w / 2} y={top} width={w} height={bot - top} fill={`url(#${uid}-wsky)`} />
-        {[[-120, -100], [-60, -130], [30, -90], [110, -120], [140, -40], [-150, -30], [70, -60], [-20, -150]].map(([dx, dy], i) => (
-          <circle key={i} cx={x + dx} cy={y + dy} r={i % 3 === 0 ? 2.6 : 1.8} fill={INK} opacity={0.5 + 0.4 * (i % 2 ? tw : 1 - tw)} />
-        ))}
-        {/* the moon: a dry, clear night */}
-        <circle cx={x + 120} cy={y - 78} r={24} fill="#F6E7C8" />
-        <circle cx={x + 131} cy={y - 86} r={21} fill="#1A1238" />
-        {/* the city's skyline at the sill */}
-        <path d={`M${x - w / 2} ${bot}V${y + 96}h30v-24h26v34h22v-48h30v40h24v-22h34v30h28v-58h22v44h30v-30h28v40h26v-26h30v20h50V${bot}Z`} fill="#140E2A" />
-        {[[-150, 110], [-92, 98], [-40, 118], [12, 92], [64, 112], [118, 104]].map(([dx, dy], i) => (
-          <rect key={i} x={x + dx} y={y + dy} width={6} height={8} fill={AMBER} opacity={0.6} />
-        ))}
-      </g>
-      <path d={d} fill="none" stroke="#C9A25C" strokeWidth={9} />
-      <path d={archPath(x, w + 26, top - 14, bot)} fill="none" stroke="#3A2E58" strokeWidth={6} />
-      <rect x={x - w / 2 - 22} y={bot} width={w + 44} height={16} rx={4} fill="#3A2E58" />
-      {/* the calendar page hangs in the window's left, tipping forward to give its beads */}
-      <CalendarPage x={x - 92} y={y + 2} s={0.62} r={-8 + 22 * tip} />
-      {/* the city's board of open issues here, at the sill on the right */}
-      <g transform={tf(x + 104, y + 70)}>
+      <path d={`M${m.x} ${m.y - m.r}A${m.r} ${m.r} 0 1 0 ${m.x} ${m.y + m.r}A${m.r * 0.72} ${m.r} 0 1 1 ${m.x} ${m.y - m.r}Z`} fill="#F6E7C8" />
+      <CalendarPage x={x - 30} y={y + 4} s={0.42} r={-8 + 22 * tip} />
+      {moon > 0 && <circle cx={m.x} cy={m.y} r={m.r * 2.2} fill="#F6E7C8" opacity={0.22 * moon} />}
+      <g transform={`${tf(x + 34, y + 48)} scale(0.72)`}>
         <rect x={-46} y={-34} width={92} height={62} rx={8} fill="#2A2146" stroke="#C9A25C" strokeWidth={3} />
         {Array.from({ length: 4 }, (_, i) => {
           const k = Math.max(0, Math.min(1, ticks - i))

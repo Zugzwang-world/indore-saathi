@@ -1,71 +1,102 @@
-// Beat 3: "Six months of Indore, simulated" (B14 S2; docs/loop2/lanes/S2.md has the timelines). The camera pans from the
-// buckets' bay to the great arch, carrying tonight's three rows. Step 1, "What we put in": the six ingredients of the
-// simulation stand inside the arch, one by one (put-in.tsx). Step 2, "The history": they pour in, a ribbon of 180 nights
-// runs along the floor, the sheet fills with rows, and tonight's three rows land at its foot (history.tsx).
+// Beat 3: "Six months of Indore, simulated" (B14 S2; docs/loop2/lanes/S2.md has the timelines). The camera leaves the
+// vessels and pans along the arcade to the great arch, carrying tonight's three rows (b2/rows.tsx draws them exactly as
+// beat 2 built them). Step 1, "What we put in": the six ingredients arrive in the great arch's opening, each with its
+// small action (put-in.tsx). Step 2, "The history": they pour into one row, named; it flies into its night's window as
+// the wall of nights comes up; the wall lights night by night; tonight's rows land below, amber (history.tsx).
+// The geometry S3's beat 4 picks up is geom.ts's SHEET_OUT.
 import type { SceneArgs, SceneModule } from '../../engine/types'
-import { RowStrip } from '../../cast'
-import { stepsOf } from '../../figs'
-import { Camera, phase } from '../../kit'
-import { MachineSet, SHEET_BOX } from '../../sets'
-import { ROW, cellsOf } from '../b2/model'
-import { Label, MUTED } from '../b2/props'
-import { History, TONIGHT } from './history'
+import { say as sayBeat, stepsOf } from '../../figs'
+import { Camera, Lights, phase } from '../../kit'
+import { MachineLights, MachineSet } from '../../sets'
+import { ROW, SHOTS as B2_SHOTS, onStage } from '../b2/model'
+import { BeadDefs, Label, MUTED } from '../b2/props'
+import { CarriedRow } from '../b2/rows'
+import { Room } from '../b2/room'
+import { SignalsFig } from '../b2/same18'
+import { B3_LAST_SHOT, TONIGHT_ROWS } from './geom'
+import { History, LIFT, TONIGHT_AT, UNIT, Wall } from './history'
 import { PutIn } from './put-in'
 
 const ids = stepsOf(3).map((s) => s.id)
 export const STEP1_END = 8000
 export const STEP2_END = 16000
 const PAN = { at: 200, dur: 1300 }
-const REST = { x: 1330, y: 742, s: 0.42 }
+const REST = { x: 1300, y: 752, s: 0.42 }
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p
 const IDS = ['garbage', 'traffic', 'dark'] as const
+const B2_END = B2_SHOTS[B2_SHOTS.length - 1]
+const sayB2 = (k: string) => sayBeat(2, k)
 
-/** Where tonight's rows are at t: carried through the pan, resting at the foot of the bay in step 1, then into the sheet. */
+/** Beat 3's camera: from beat 2's last shot, along the arcade to the arch; in on the one row; back for the many. */
+export const SHOTS = [
+  { at: 0, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
+  { at: PAN.at, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
+  { at: PAN.at + PAN.dur, x: 800, y: 470, zoom: 1.28, ease: 'inOut' as const },
+  { at: 8800, x: 800, y: 470, zoom: 1.28 },
+  { at: UNIT.at + 400, x: 800, y: 430, zoom: 1.25, ease: 'inOut' as const },
+  { at: 12350, x: 800, y: 430, zoom: 1.25 },
+  { at: 13300, x: 800, y: 540, zoom: 1.2, ease: 'inOut' as const },
+  { at: TONIGHT_AT, x: 800, y: 540, zoom: 1.2 },
+  { at: STEP2_END - 1200, ...B3_LAST_SHOT, ease: 'inOut' as const },
+]
+
+/** Where tonight's rows are at t: carried through the pan, resting at the foot of the bay in step 1, then to the floor
+ *  below the wall. */
 function rowsAt(t: number, i: number) {
-  const pan = phase(t, PAN.at, PAN.dur, 'inOut')
-  const settle = phase(t, PAN.at + 300 + i * 60, 1100, 'soft')
-  const land = phase(t, TONIGHT.at + i * 120, 700, 'out')
-  const y0 = ROW.y[IDS[i]]
-  // through the pan the rows stay in view (the carried object), drifting to their rest as the arch arrives
-  let x = lerp(ROW.x - 60 * pan, REST.x, settle)
-  let y = lerp(y0, REST.y + (i - 1) * 16, settle)
-  let s = lerp(1, REST.s, settle)
+  const id = IDS[i]
+  const settle = phase(t, PAN.at + 300 + (2 - i) * 60, 1200, 'soft') // the lowest row leads, so they never cross
+  const land = phase(t, TONIGHT_AT + i * 120, 750, 'out')
+  // as one group: the middle row leads, the others keep their places at the group's scale
+  let x = lerp(ROW.x, REST.x, settle)
+  let s = lerp(ROW.s, REST.s, settle)
+  let y = lerp(ROW.y.traffic, REST.y, settle) + (ROW.y[id] - ROW.y.traffic) * (s / ROW.s)
   if (land > 0) {
-    const to = TONIGHT.row(i)
-    x = lerp(x, to.x, land); y = lerp(y, to.y, land) - Math.sin(Math.PI * land) * 60; s = lerp(s, to.s, land)
+    x = lerp(x, TONIGHT_ROWS.x, land); y = lerp(y, TONIGHT_ROWS.y[id], land) - Math.sin(Math.PI * land) * 70; s = lerp(s, TONIGHT_ROWS.s, land)
   }
-  return { x, y, s }
+  return { x, y, s, warm: phase(t, TONIGHT_AT + 500 + i * 120, 400, 'out') }
 }
 
 function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
   const pan = phase(t, PAN.at, PAN.dur, 'inOut')
-  const shots = [
-    { at: 0, x: 800, y: 450, zoom: 1 },
-    { at: STEP1_END + 1000, x: 800, y: 450, zoom: 1 },
-    { at: STEP2_END - 1500, x: 800, y: 470, zoom: 1.05, ease: 'inOut' as const },
-  ]
+  const signals = 1 - phase(t, 0, 320, 'in')
+  const wallO = phase(t, 12150, 450, 'out') * (1 - 0.45 * phase(t, LIFT.at, 500, 'inOut'))
   return (
-    <Camera t={t} view={view} shots={shots} life={life} drift={3}>
-      <MachineSet part="history" view={view} at={pan} uid={uid} />
-      <PutIn t={t} say={say} />
+    <g>
+    <BeadDefs />
+    <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
+      <MachineSet part="history" view={view} at={pan} uid={uid}>
+        {pan < 1 && <g transform={`translate(${-pan * 1600} 0)`}><Room say={sayB2} life={life} uid={`${uid}-b2`} /></g>}
+        {/* the wall of nights comes up as the one row flies into its window */}
+        {wallO > 0 && <g opacity={wallO}><Wall t={t} sm={sm} /></g>}
+      </MachineSet>
+      <PutIn t={t} life={life} say={say} />
       <History t={t} say={say} sm={sm} />
       {IDS.map((id, i) => {
         const r = rowsAt(t, i)
-        const moved = cellsOf(sm, id).filter((c) => c.moved).map((c) => c.i)
-        return <RowStrip key={id} x={r.x} y={r.y} s={r.s} shown={18} changed={moved} />
+        return <CarriedRow key={id} id={id} sm={sm} x={r.x} y={r.y} s={r.s} warm={r.warm} />
       })}
-      <Label x={SHEET_BOX.x + SHEET_BOX.w / 2} y={872} text={say('label')} size={30} fill={MUTED} o={phase(t, 1500, 400, 'out')} />
+      {/* beat 2's figure, leaving */}
+      <SignalsFig k={1} o={signals} text={sayBeat(2, 'signals')} />
+      <Label x={TONIGHT_ROWS.x - 466 * TONIGHT_ROWS.s - 76} y={TONIGHT_ROWS.y.traffic + 12} text={say('tonight')} size={36} anchor="end" fill="#FFB547"
+        o={phase(t, TONIGHT_AT + 800, 400, 'out')} />
+      {/* the honest label, cut into the arch's plinth: always in view, never under tonight's rows */}
+      <Label x={300} y={746} text={say('label')} size={30} anchor="start" fill={MUTED} long o={phase(t, PAN.at + PAN.dur, 400, 'out')} />
+      <Lights blur={12} strength={0.9} mode="screen">
+        <MachineLights part="history" at={pan} />
+      </Lights>
     </Camera>
+    </g>
   )
 }
 
+const last = SHOTS[SHOTS.length - 1]
 const beat: SceneModule = {
   steps: [
     { id: ids[0] ?? 'put-in', end: STEP1_END, keys: [900, 3200, STEP1_END], figureAt: 5800 },
-    { id: ids[1] ?? 'history', end: STEP2_END, keys: [10200, 12600, STEP2_END], figureAt: 13600 },
+    { id: ids[1] ?? 'history', end: STEP2_END, keys: [11000, 12100, STEP2_END], figureAt: 14400 },
   ],
   Scene,
-  handIn: { x: ROW.x, y: ROW.y.traffic, s: 1 },
-  handOut: { x: TONIGHT.row(1).x, y: TONIGHT.row(1).y, s: 1 },
+  handIn: onStage({ x: ROW.x, y: ROW.y.traffic, s: ROW.s }, B2_END),
+  handOut: onStage({ x: TONIGHT_ROWS.x, y: TONIGHT_ROWS.y.traffic, s: TONIGHT_ROWS.s }, { at: 0, x: last.x, y: last.y, zoom: last.zoom }),
 }
 export default beat

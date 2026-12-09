@@ -10,11 +10,16 @@ import { landOf } from './beads'
 import { CARD, PASSES, WINDOW, slotAt, STEP1_END } from './model'
 import { Callout, Label, MUTED } from './props'
 
-/** The staging light: the room dims while the dark road's pieces lead, and comes back after the city has spoken. */
-export const dimAt = (t: number) => 1 - 0.4 * phase(t, 500, 300, 'inOut') + 0.4 * phase(t, 6000, 400, 'inOut')
+/** The card's words step out while the city has the stage (the camera is on the window; they would hang cut at the
+ *  frame's edge), and come back for the hold. */
+export const cardWordsAt = (t: number) => 1 - phase(t, PASSES.dark.city - 650, 300, 'in') + phase(t, 7350, 400, 'out')
 
-/** The window's acting: the page tips forward as it gives its beads, the board gains its stroke. */
-export function windowAt(t: number, sm: Summit): { tip: number; ticks: number } {
+/** The staging light: the room dims while the dark road's pieces lead, and comes back after the city has spoken. */
+export const dimAt = (t: number) => 1 - 0.4 * phase(t, 500, 300, 'inOut') + 0.4 * phase(t, PASSES.dark.city - 400, 400, 'inOut')
+
+/** The window's acting: its own light comes up for the city's act; the page tips forward as it gives its beads, the
+ *  moon brightens as the dry sky gives its, the board gains its stroke. */
+export function windowAt(t: number, sm: Summit): { tip: number; ticks: number; light: number; moon: number } {
   // each pass's city side: the page tips just before its beads leave, then settles back
   let tip = 0
   for (const id of ['dark', 'garbage', 'traffic'] as const) {
@@ -23,14 +28,18 @@ export function windowAt(t: number, sm: Summit): { tip: number; ticks: number } 
   }
   const backlog = landOf(sm, 'dark', 'backlog')
   const ticks = phase(t, backlog - 420, 300, 'out')
-  return { tip, ticks }
+  const c = PASSES.dark.city
+  let light = phase(t, c - 650, 450, 'out') * (1 - 0.55 * phase(t, 7300, 600, 'inOut'))
+  for (const id of ['garbage', 'traffic'] as const) light = Math.max(light, 0.6 * (phase(t, PASSES[id].city - 200, 200, 'out') - phase(t, PASSES[id].city + 500, 400, 'inOut')))
+  const moon = phase(t, c + 450 - 180, 220, 'out') - phase(t, c + 450 + 350, 400, 'inOut')
+  return { tip, ticks, light, moon }
 }
 
 /** The three moved signals the brief names, each with its before and after, landing as its bead does. */
 const CALLOUTS: { key: string; x: number; y: number }[] = [
-  { key: 'c1', x: 300, y: 432 },
-  { key: 'lights_out', x: 1170, y: 432 },
-  { key: 'backlog', x: 1432, y: 432 },
+  { key: 'c1', x: 300, y: 486 },
+  { key: 'lights_out', x: 1170, y: 486 },
+  { key: 'backlog', x: 1432, y: 486 },
 ]
 
 export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) => string }) {
@@ -42,9 +51,9 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
   const words = PASSES.dark.pieces[2]
   return (
     <g>
-      <Label x={CARD.x - 260} y={70} text={say('from_report')} size={34} anchor="start" o={leave * phase(t, place.lift, 320, 'out')} />
-      <Label x={WINDOW.x} y={40} text={say('from_city')} size={34} o={leave * phase(t, PASSES.dark.city - 100, 320, 'out')} />
-      <Label x={CARD.x + 260} y={414} text={say('reads')} size={30} anchor="end" fill={MUTED} o={leave * phase(t, words.red - 200, 320, 'out')} />
+      <Label x={CARD.x - 260} y={160} text={say('from_report')} size={34} anchor="start" o={leave * cardWordsAt(t) * phase(t, place.lift, 320, 'out')} />
+      <Label x={WINDOW.x - 104} y={214} text={say('from_city')} size={40} anchor="end" weight={800} o={leave * phase(t, PASSES.dark.city - 500, 360, 'out')} />
+      <Label x={CARD.x + 260} y={CARD.y + 152} text={say('reads')} size={30} anchor="end" fill={MUTED} o={leave * cardWordsAt(t) * phase(t, words.red - 200, 320, 'out')} />
       {CALLOUTS.map((c) => {
         const m = dark.moved.find((q) => q.key === c.key)
         if (!m) return null
@@ -57,7 +66,7 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
         const slot = slotAt(bucket, k)
         return (
           <Callout key={c.key} x={c.key === 'c1' ? c.x : slot.x + (c.key === 'lights_out' ? 96 : -96)} y={c.y} name={m.name} before={String(m.before)} after={String(m.after)}
-            k={phase(t, land, 700, 'linear')} o={leave} to={slot} />
+            k={phase(t, land, 500, 'linear')} o={leave * phase(t, land - 900, 300, 'out')} to={slot} />
         )
       })}
     </g>
