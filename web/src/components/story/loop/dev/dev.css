@@ -22,6 +22,9 @@ a { color: var(--accent2); }
 .dv-chapter { height: 100vh; display: flex; }
 .dv-chapter > .dv-stage { flex: 1; }
 .dv-nowords .lp-band-words { visibility: hidden !important; }
+/* &rail: the site's rail over the window's left strip; the stage stands right of it (as .s-main does). */
+.dv-railed .dv-chapter, .dv-railed .dv-beat { margin-left: var(--dv-rail); }
+.dv-railed body::before { content: ''; position: fixed; z-index: 40; left: 0; top: 0; bottom: 0; width: var(--dv-rail); background: #120d22; box-shadow: 1px 0 0 #2a2140; }
 
 .dv-board { padding: 24px; }
 .dv-board h1 { font: 900 36px/1 var(--font-display); margin: 0 0 18px; }
