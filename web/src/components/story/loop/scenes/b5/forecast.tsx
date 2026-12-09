@@ -331,8 +331,8 @@ export function TonightsForecast(a: SceneArgs) {
         const o = phase(t, LAND(i) + 300, 400, 'out')
         return (
           <g key={w.place_id}>
-            <Label x={lx} y={f.y + dy} text={w.place} size={30} anchor={an} to={[f.x, f.y]} o={o} />
-            <Label x={lx} y={f.y + dy + 36} text={`${w.in10} of 10`} size={30} anchor={an} o={o * phase(t, 3700, 400, 'out')} />
+            <Label x={lx} y={f.y + dy} text={a.say(`next${i}_place`)} size={30} anchor={an} to={[f.x, f.y]} o={o} />
+            <Label x={lx} y={f.y + dy + 36} text={a.say(`next${i}_in10`)} size={30} anchor={an} o={o * phase(t, 3700, 400, 'out')} />
           </g>
         )
       })}

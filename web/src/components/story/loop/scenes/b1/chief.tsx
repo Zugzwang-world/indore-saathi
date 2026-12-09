@@ -10,7 +10,7 @@ import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
 import { C } from '../../engine/kit'
 import { Label, REPORT_LIGHT } from '../../art'
-import { AGENT_COLOR, AGENT_NAME, Agent, Chief, ReportCard, agentAct, agentHold, chiefThrow } from '../../cast'
+import { AGENT_COLOR, Agent, Chief, ReportCard, agentAct, agentHold, chiefThrow } from '../../cast'
 import { Camera, Glow, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
 import { LEN as STEP1, evening } from './reports'
@@ -233,7 +233,7 @@ export function OneChief(a: SceneArgs) {
               <g transform={`translate(${x} ${y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
                 <Agent id={g.id} x={0} y={0} s={sc} lit={0} o={(0.22 + 0.33 * m) * phase(u, 1150, 400, 'out')} gear={m > 0.5} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
               </g>
-              {m > 0 && <Label x={B.x} y={B.y - 128 * BACK_S} text={AGENT_NAME[g.id]} size={30} anchor="middle" o={0.8 * phase(u, POSTER_AT + 600, 400, 'out')} />}
+              {m > 0 && <Label x={B.x} y={B.y - 128 * BACK_S} text={a.say(`agent_${g.id}`)} size={30} anchor="middle" o={0.8 * phase(u, POSTER_AT + 600, 400, 'out')} />}
             </g>
           )
         })}
@@ -257,7 +257,7 @@ export function OneChief(a: SceneArgs) {
                 <Taker g={g} card={card} u={u} life={a.life} />
               </g>
               {l > 0 && (
-                <Label x={g.x} y={NAME_Y} text={AGENT_NAME[g.id]} size={36} anchor="middle" o={l} />
+                <Label x={g.x} y={NAME_Y} text={a.say(`agent_${g.id}`)} size={36} anchor="middle" o={l} />
               )}
             </g>
           )
@@ -313,8 +313,7 @@ function Flow({ a, u }: { a: SceneArgs; u: number }) {
   const lens = lensAt(u, SHOTS, a.view)
   const F = (x: number, y: number) => onFrame(lens, 0.5, x, y)
   const hand = F(CHIEF.x + 10, CHIEF.y - 130 * CHIEF.s)
-  let line = ''
-  try { line = a.say('agents_line') } catch { line = '' }
+  const line = a.say('agents_line')
   return (
     <g>
       {ORDER.map((id, i) => {
