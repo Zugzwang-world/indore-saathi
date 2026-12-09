@@ -1,0 +1,91 @@
+# Chapter 6: the art bible (B14)
+
+Written by ART on 9 Dec 2026, 23:55 IST, from the pick (`docs/loop2/LOG.md`, 23:38): **direction 1, lamp-light** (its rendering, light, colour, depth and camera), **joined with direction 3's faces and acting and its five vessels.** Every lane draws from this page and from `web/src/components/story/loop/art/`, and from nowhere else. A lane should be able to draw from it in ten minutes.
+
+```ts
+import { TIME, inLight, mixLab, CLOTH, SKIN, LAMP, LIGHT, uniform, Label, Sky, Haze, Grain, RimFilter, Bead } from '../../art'
+import ColourScript from '../../art/script'      // the strip; ScreenFrame draws one screen
+import { RefFace } from '../../art/face'         // the face every person matches
+```
+
+The pictures are under `$OUT2/art/` (`OUT2=/Users/hrishikesh/code/indore-saathi/.claude/worktrees/loop2/out/loop-2`): `script.png` and `script-large.png` (the colour script), `palette.png`, `light.png`, `faces.png`, `labels.png`. See them live: from `web/`, `npx vite --config src/components/story/loop/art/dev/vite.config.ts --port 5404`, then `?cols=4&w=440`, `?sheet=palette`, `?sheet=light`, `?sheet=faces`, `?sheet=labels`. Film them again: `node web/src/components/story/loop/art/dev/capture.mjs $OUT2/art`.
+
+## In one breath
+
+One evening in one light, in full colour. A deep layered dusk; haze between the layers; a warm pool under every lamp; a rim of light on the lit side of every figure; a soft shadow where feet meet ground; bloom on every source; a fine grain. Shapes cut clean, each in its own colour, **no outlines**. People with large heads and faces that act. Information is light: a report is a spark in its agent's colour that keeps that colour; signals are beads of light; the history is a wall of lit windows; the trees are trees of light; the models are lanterns; the forecast is light falling on the city. The page round the scene stays the site's (dusk violet `#17112A`, cream, amber, Nunito).
+
+## The palette (`palette.png`)
+
+- **Built from the site's tokens** (`design/look.json`, read only; `engine/kit.ts`'s `C`). Nothing in a scene is a colour that is not in `art/tokens.ts`.
+- **Amber** (`LAMP.amber` `#FFB547`) is the citizen's light and what a report changed: a phone's screen, a lit lamp, the moved beads, tonight's rows, the forecast's pools. **Violet** (`MODEL.glow` `#B89CFF`) is the models: trees of light, lanterns. **Red** (`RED.mark` `#FF3B4E`) marks a piece of a report before it lifts, and nothing else.
+- **Blend in OKLab, never RGB:** `mixLab(a, b, k)`, `shade(c, d)`, `inLight(base, time, k)`, `skyBetween(a, b, k)`. `alpha(c, a)` for rgba().
+- **Three tones a material** (`Tone`: `lit`, `base`, `shade`): stone, iron, brass, steel, wood, clay, cane, glass, foliage, the five skins (`SKIN[0]` light to `SKIN[4]` deep; a crowd mixes them, a named person keeps hers), and cloth in the kind colours (`CLOTH.marigold, rose, sky, slate, violet, rani, leaf, red` plus `cotton, indigo, khaki, maroon`). Block print: `PRINT` (amber diamonds on rose).
+- **Agents:** `AGENT[id]` is each agent's colour (agents.json). A report is `spark(agent)`; the three reports' lights are `REPORT_LIGHT` (garbage amber, traffic violet, dark road rose). A crew wears `uniform(agent)`: its agent's colour dyed deep, with a band and cap in the agent's own colour. The chief is `CHIEF` (mint).
+- **Two overlaps, kept on purpose:** Sanitation's colour is amber and Traffic's is the models' violet (agents.json). Shape tells them apart: a report is a spark with its agent's icon; a model is a lantern.
+
+## The colour script (`script.png`, `script-large.png`)
+
+The night passes as the chapter does; the city learns overnight and is ready by morning. Data: `COLOUR_SCRIPT` (one entry a screen: `from` and `time`, the `lead` light and where it sits, `bright`, one line). Sixteen screens: the arrival, the fourteen steps, the closing page (fifteen presses).
+
+| Screens | Sky (`TIME[...]`) | What leads the eye |
+| --- | --- | --- |
+| The arrival | `arrival`: the site's ground on top, a dusk glow low | the loop's travelling amber light |
+| Beat 1 | `dusk` to `night` across step 1, `night` in step 2 | three sparks over three places; then the chief and four lit agents |
+| Beats 2, 3, 4 | `machine`: under 15% brightness, lit only by what is in it | the red mark; the beads; tonight's amber rows; one violet tree; the shrinking dark pool; seventeen lanterns |
+| Beat 5 | `late`: cold and deep over the city | the forecast's amber pools (BCC the largest); then the relit lamp at BCC |
+| Beat 6 | `firstLight` (blue hour) in steps 1 and 2; **`gold` only in step 3** | the loop with its nights; Day 90 lit beside Day 1; the crews in place in the first gold |
+| The closing page | `sunrise`: its top is the site's ground | "Indore Saathi" over the sunrise |
+
+**One lead a frame.** Each screen's `lead` names the one light the eye goes to; everything else is dimmer or cooler than it. The jury's note for the machine: one focal point, not five competing vessels.
+
+**First and last frames meet the page with no flash:** the arrival and the closing page draw `<Edge k={1} />` (their border is exactly `#17112A`); every other frame draws `<Edge />` (a light vignette).
+
+## Shape and line
+
+- **No outlines.** A shape is its fill. What separates a figure from what is behind it is its **rim** and its value, never a line round it. Inner detail (folds, seams, a lid) is drawn in the material's `shade` tone, never black.
+- Strokes only for things that are lines in life: a lamp's iron arm, a leader, the branches of a tree of light, a mark of the red pen.
+- Soft corners (about 4 to 8 units at the middle shot). Every figure and thing must read as a **silhouette at 48 px**.
+- Shapes come in three values a layer: far (flat, `TIME[t].far`), middle (the action, full colour in light), near (darker, larger, passing faster).
+
+## People
+
+- **Shot sizes** (`SHOT_H`): **wide** 90 units tall, **middle** 220, **close** 420. A person is the same height in every shot of one size. At 1280x720 one unit is about 0.64 px.
+- **Proportions** (`faces.png`, bottom): the head (crown to chin, hair included) is **0.27 of the height** (`HEAD`; about 1 to 3.7, larger than life, at every size). Shoulders about 0.3 of the height wide; the kurta's hem about 0.36 at the knee; the hip at 0.48 of the height; upper arm and forearm each about 0.18; a hand about 0.07; a foot about 0.11.
+- **Faces** (`faces.png`, top; `RefFace` is the model): eyes at the middle of the head, each about a fifth of the head's width, an eye's width apart, **with whites, an iris, a pupil and a catchlight**, and a lid line on top; **brows** 15% of the head above the eyes; a nose as one hooked line; a mouth that curves and opens. The head is a sphere: features slide round it as it turns (`yaw`), they never flip.
+  - **Worry:** the inner ends of the brows lift (5 units on a head of 100), the outer drop; the eyes widen 12%; the mouth opens a little. Shoulders rise 4 units.
+  - **Looks round:** the eyes go first, the head follows 60 ms later and turns about 35°; the brows lift a little.
+  - **At ease:** the outer ends of the brows lift, the lids lower about 14%, the mouth smiles. Shoulders drop.
+  - Blinks on `life`, every 3 to 5 s, 120 ms. Mood changes at the start or end of a move, never mid-move.
+  - What a face carries by shot (`FACE_LOD`): wide, dark eye ovals with a catchlight, brows, a mouth line; middle, whites and pupils, lids, brows, a nose line, a mouth that opens; close, all of that plus irises, cheeks, ears and a gold stud.
+- **Cloth** (a little humour and life in it: it arrives late and overshoots 8 to 12%, then settles in two swings; dupatta 140 to 200 ms late, hair 120, bag 160):
+  - **Kurta:** an A-line from the shoulders to the knee with a side split; two or three folds from the waist to the hem in the shade tone at 0.7, one lit fold on the key's side at 0.35; the hem swings against the stride.
+  - **Dupatta:** a ribbon of even width over both shoulders, a V on the chest, the tail behind; a block-print band (`PRINT`) at its end.
+  - **Saree:** five to seven pleats fanning from the waist, alternate pleats in `base` and `shade`; the pallu over the left shoulder as a ribbon that swings late; a border band along the hem and the pallu's edge, about a tenth of the cloth's width.
+- **A hand holding a phone:** the hand is a mitten with a thumb; the thumb on the screen's side, the fingers round the back. At the middle shot the phone is about 12 by 22 units, at close 22 by 42 (`PHONE`). Its screen faces her face and **its light is warm** (`PHONE.screen`, `PHONE.onFace`, the citizen's amber): a radial pool on the lower face from below and in front, and on the hand, both growing with the screen's brightness (`RefFace lit`).
+- **Indore, not anywhere:** kurta, saree and dupatta; an auto; a food stall with its scalloped awning; the old city's lanterns on iron posts; caricatures, never a real person; no flag, no religious symbol, no logo.
+
+## Light (`light.png`)
+
+- **The key light is always a thing in the picture:** the hall's glass and the lamps at BCC; one hanging lantern and then the beads in the machine; the forecast's pools over the city; the sun low in the east at dawn (`TIME[t].key`).
+- **The rim:** on the side of every figure and thing that faces the key, in `TIME[t].rim`, at 0.85. Width by shot: wide 1.5, middle 2.5, close 4 (`LIGHT.rim`). One shape: `<RimShape d fill rim w light />`. A person of many parts: one `<RimFilter id rim w light />` in the scene's defs and `filter="url(#id)"` on the person's group (one filter a figure, never one a part). `light` is the direction the light comes from, in degrees (0 from the right, 180 from the left, 270 from above).
+- **The shadow side:** a figure's colours are `inLight(base, time, 0.35)`; the side away from the key uses the material's `shade`.
+- **Glow and bloom** (KIT's `Glow` and `Lights`): `Glow` for pools of light, no filter (`LIGHT.glow`: a lamp's pool is 1.6 times the lamp's height across, squashed to 0.28 on the ground, k 0.55; a lamp's head 0.35 times its height, k 0.7; a phone 60, k 0.6; a spark 18, k 0.9; a bead 14, k 0.5; a lantern 70, k 0.6; the forecast 120, k 0.7). **One `Lights` a scene**, last in the Camera, holding only the sources (a lamp's glass, a phone's screen, sparks, beads, lit windows, lanterns): `mode="add"` in the world, `"screen"` in the machine, blur 12.
+- **Contact shadows:** KIT's `Shadow` under every foot, wheel, bin and vessel, `w` = 0.4 times the figure's height; it shrinks and fades as a thing lifts.
+- **Haze** between the far layer and the middle: `<Haze time y />` at the horizon.
+- **Staging by light:** before the lead moves, the rest dims to 0.6 brightness and 0.7 saturation in 300 ms; it comes back 400 ms after the lead settles (`LIGHT.stage`). A lamp warms to 110% and settles at 100% over 600 ms (KIT's `warmUp`).
+
+## The machine (beats 2 to 4)
+
+One room, deep night, lit only by what is in it: a long wooden counter (`WOOD`), the far wall of windows that become the nights (unlit until beat 3), one hanging lantern. **Five buckets, five everyday vessels** (`VESSEL`), drawn in this light with beads of light as tokens: Recent reports, a woven basket (`CANE`); Time, a brass lota with a clock (`BRASS`); The city's calendar, a wooden box with a tear-off calendar (`WOOD`); Weather, a clay pot with a painted sun (`CLAY`); The city right now, a glass jar with a small skyline (`GLASS`). **What comes from the city** comes through direction 1's **scalloped arch** (`ARCH`, brass, the `late` night city seen through it), never off the card. Beads: `<Bead amber? />` (`BEAD.pale` as it is, `BEAD.amber` moved).
+
+## Labels (`labels.png`)
+
+`<Label x y text size tone anchor to long />`: Nunito 800, **cream or amber on the dark**, **at least 30 units** (the lead's change from 28), sentence case, **at most four words** for a name (a line appendix A gives may be longer: pass `long`), a **leader** (a hairline to a small dot on the thing) when it does not touch its thing, a **soft halo** of night behind (two strokes, no filter), **never a box**, no arrows or "A · B" strings, no small capitals. In development a label that breaks a rule warns in the console. In HTML: `labelCss(size, tone)`. Text and numbers never bounce or squash.
+
+## Texture
+
+One recipe: **the grain**, a 256 px tile of fine mono noise (`web/public/loop/grain.png`, rendered once from an SVG fractal noise with stitched tiles), laid **once over the whole stage** with `overlay` at 0.08: `<Grain />` last in the scene's SVG, outside the Camera, or `grainCss` on an HTML box over the scene (ENGINE may lay it once on the stage instead of each scene: either way, once).
+
+## What ART checks in a hand-back
+
+Beside the colour script: the sky and brightness for the screen; one lead light; no outline anywhere; rims on the key's side; contact shadows; labels in the one style at 30 units or more; faces with whites, pupils and brows that act; people at their shot's height; amber only for the citizen's light and what a report changed; violet only for the models; red only for the mark.
