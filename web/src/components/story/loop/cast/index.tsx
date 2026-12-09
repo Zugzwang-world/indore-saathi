@@ -14,7 +14,7 @@ export {
 } from './things'
 export {
   AGENT_COLOR, AGENT_ICON, AGENT_NAME, Agent, BEAD_R, BUCKET_MOUTH, BUCKET_SHAPE, Bucket, CHIEF_COLOR, CHIEF_ICON, CalendarPage,
-  Chief, Icon, Lantern, NightTile, Pin, Pool, RowStrip, StopIcon, TenEvenings, Token, VESSEL, bucketMouth, bucketSlot,
+  Chief, Icon, Lantern, NightTile, Pin, Pool, RowStrip, StopIcon, TenEvenings, Token, VESSEL_GEOM, bucketMouth, bucketSlot,
   type NightKind, type PlaceGlyph, type VesselGeom,
 } from './system'
 export {

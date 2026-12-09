@@ -158,7 +158,7 @@ export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding, squash = 0 }
 
 // ------------------------------------------------------------------ signals (system/vessels.tsx)
 
-export { BEAD_R, BUCKET_MOUTH, BUCKET_SHAPE, Bucket, Token, VESSEL, bucketMouth, bucketSlot } from './vessels'
+export { BEAD_R, BUCKET_MOUTH, BUCKET_SHAPE, Bucket, Token, VESSEL_GEOM, bucketMouth, bucketSlot } from './vessels'
 export type { VesselGeom } from './vessels'
 
 // ------------------------------------------------------------------ the history

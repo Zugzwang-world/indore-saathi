@@ -43,7 +43,7 @@ export function Token({ x, y, s = 1, o, value = 1, changed = 0, squash = 0, labe
 export interface VesselGeom { w: number; h: number; mouth: { x: number; y: number }; floor: number; pitch: number; cols: number; heap: boolean }
 
 /** The five vessels' measures. `heap`: beads pile in the open mouth (a pyramid, the light shows above the rim); else they fill a glass from the bottom. */
-export const VESSEL: Record<BucketId, VesselGeom> = {
+export const VESSEL_GEOM: Record<BucketId, VesselGeom> = {
   recent: { w: 224, h: 128, mouth: { x: 0, y: -116 }, floor: -124, pitch: 27, cols: 4, heap: true },
   time: { w: 164, h: 186, mouth: { x: 0, y: -180 }, floor: -190, pitch: 25, cols: 3, heap: true },
   calendar: { w: 196, h: 206, mouth: { x: 0, y: -120 }, floor: -126, pitch: 27, cols: 4, heap: true },
@@ -53,7 +53,7 @@ export const VESSEL: Record<BucketId, VesselGeom> = {
 
 /** Where bead i rests in bucket `id` (bucket units, feet at the origin). Without an id: the glass jar's. */
 export function bucketSlot(i: number, id: BucketId = 'now'): { x: number; y: number } {
-  const g = VESSEL[id]
+  const g = VESSEL_GEOM[id]
   const b = g.pitch * 0.8 // a bead's size inside a vessel (s 0.8)
   if (!g.heap) {
     const row = Math.floor(i / g.cols)
@@ -75,10 +75,10 @@ export function bucketSlot(i: number, id: BucketId = 'now'): { x: number; y: num
 }
 
 /** Where beads drop into bucket `id` (bucket units). */
-export const bucketMouth = (id: BucketId) => VESSEL[id].mouth
+export const bucketMouth = (id: BucketId) => VESSEL_GEOM[id].mouth
 
 /** The glass jar's mouth: kept from the stubs; use bucketMouth(id) for the vessel at hand. */
-export const BUCKET_MOUTH = VESSEL.now.mouth
+export const BUCKET_MOUTH = VESSEL_GEOM.now.mouth
 
 /** A beads' row of a vessel, drawn in order. `land` gives each bead's squash k, `values` its brightness. */
 function Beads({ id, n, changed, values, land }: { id: BucketId; n: number; changed: number | boolean[]; values?: number[]; land?: number[] }) {
@@ -276,7 +276,7 @@ function Jar({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
 }
 
 /**
- * A bucket: its vessel, feet at the origin, about 160 to 220 wide (VESSEL gives each one's measure). `n` beads rest
+ * A bucket: its vessel, feet at the origin, about 160 to 220 wide (VESSEL_GEOM gives each one's measure). `n` beads rest
  * in it (bucketSlot(i, id) gives where); the first `changed` of them are amber (or pass one flag per bead); `values`
  * their brightness (default 1); `land` each bead's squash k (kit impact()). `lit` 0..1 is how much light is inside
  * (default: it brightens as it fills); `gulp` the vessel's own small squash k as beads land; `open` the box's lid.
@@ -288,7 +288,7 @@ export function Bucket({ x, y, s = 1, o, id, n = 0, changed = 0, values, land, l
   const k = clamp01(lit ?? (n > 0 ? 0.3 + 0.12 * n : 0))
   const beads = <Beads id={id} n={n} changed={changed} values={values} land={land} />
   const [sx, sy] = squashOf(gulp, 0.06)
-  const V = VESSEL[id]
+  const V = VESSEL_GEOM[id]
   return (
     <g transform={tf(x, y, s)} opacity={o}>
       {/* Light it spills on the wall behind and on the counter in front. */}
