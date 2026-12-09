@@ -771,3 +771,25 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 - 03:08 **Calls:** the arrival's centre council goes (four critics in two rounds; the brief's arrival has none); the years stay on the arrival (M1) but come last, drawn by the ring's light onto the ground line. **List 10 to LOOP** (back by 03:40): the council out, all of BCC in frame and lit before the hook, each stop lit only as the dot arrives with labels on their objects, the crews in hi-vis with tools and a handcart, the years last; on the closing page the sun rising, the ring large, the lamp lit by the ember with the crew member reaching up to it, the arrival's own BCC hall, ward rings lighting in a cascade for 2036, the founder's lines at 75% in equal columns.
 - 03:08 **Round 6 stranger, beat 6: 3 of 3.** 6.1: "shrinks into one framed picture among a growing wall of past nights, and the wall then folds into a circular loop marked Report, Signals, History, Models and Forecast"; 6.2: "a grey 'Guesses' bubble from Day 1, based on one past night and '1 crew, as usual', and a bright, crowded Day 90 bubble built from 13 past nights that predicts a crowd 12.6 times bigger from 18:00, three event crews"; 6.3: "crews fix a dark streetlight, put out cones, a rope barrier and bins before 18:00 as a crowd 12.6 times a usual evening arrives, and a closing caption says the model has never seen this summit".
 - 03:09 **ENGINE merged** (`98cff78`): the year row fades as `yearRow`'s opacity instead of snapping; the flight into the closing page starts a tenth of the way through its move on the page's first frame (a third of the way along its arc, about twice the thumbnail's size), lands in LOOP's `.lp-f-ring` with a 3% overshoot and settles by 900 ms, and follows whatever size LOOP draws. `capture.mjs flight` now writes a twelve-frame sheet.
+- 03:11 **Round 6 critics, beat 6** (S4's list 7 films, 02:58 to 03:05). A sat with Fanproof 3 and 1 and round 1's beat 4 as X, which it scored comp 2, char 1, light 2, motion 2. B sat with Fanproof 5 and 6 and round 1's beat 6, which it scored 2, 2, 3, 2.
+  - Scores:
+    - 6.1: A 3, 2, 2, 3, 3, 3, 3, 3, 4. B 2, 2, 2, 3, 3, 3, 2, 3, 4.
+    - 6.2: A 3, 3, 2, **4**, 2, 3, 3, 2, 4. B 3, 3, 2, **4**, 3, **4**, 3, 3, 4.
+    - 6.3: A 3, 3, 3, **4**, 3, **4**, 2, 2, 4. B 3, 3, 3, **4**, 2, **4**, 2, 3, 4.
+  - 6.1, both: Tonight parks outside the ring, so the end frame "says it was left out of the memory, not added to it". The wall of about 100 tiny tiles reads as texture, not nights.
+  - 6.2, both: the ring vanishes at 1130 and the chief stands alone. The 13 nights are the smallest thing on screen. The captions pile onto the gold cloud's edge, and "Bins ×1.9" is orphaned.
+  - 6.3:
+    - A: the clock shows no time during the set-up, the lamp's label fights its switch-on, and the crowd slides in from the edges.
+    - B: the crews slide at one pace, "12.6 times" sits on the facade, and the end lines are small against the footer.
+  - KEEPs:
+    - 6.1, both: "the street scene shrinking into a framed picture that slots in among the other nights".
+    - 6.2, A: "the grey-against-gold pair of thought clouds showing the same BCC picture. The colour carries the whole comparison".
+    - 6.3, B: "the lamp being fixed and switching on before the clock reaches 18:00: the light is the proof".
+- 03:11 **The lead's reading against the brief:**
+  - 6.1's hold in the brief has "the year mark 2027 newly lit", and S4's 6.1 had the year row off. That is my miss when I passed ENGINE's ring settings, so it goes back on.
+  - 6.2's "one report against nineteen, one crew against three" is not drawn yet: the clouds hold crowds, not report pins and crews.
+  - 6.3's four actions (volunteers, a bin crew at the food court, an electrician and a patrol on the parking road, traffic police at Gate 2) are not all drawn. The two-figure fallback (crowd and light) is the brief's own, so it stands.
+- 03:11 **List 8 to S4** (back by 03:55):
+  - 6.1: Tonight flies into the ribbon at History and the ribbon gains one; one ribbon, the same as beat 3's, wrapped round the ring, with the 13 BCC nights large and warm and the rest small beads; the year row on with 2027 lighting at the hold.
+  - 6.2: the loop shrinks to the thumbnail as the chief steps out; 1 pin and 1 crew against 19 pins and 3 crews drawn inside the clouds; the 13 nights fanned larger from the lantern; one line under each cloud, with ×1.9 tags on the lamp and bin inside.
+  - 6.3: the clock at 17:30 with hands during the set-up; the lamp dark, then fixed, then lit, then labelled; all four actions with crew counts from `summit.plan.crews`; staggered arrivals and a usual evening first; the end lines larger; the last motion is the woman walking under the fixed lamp.
