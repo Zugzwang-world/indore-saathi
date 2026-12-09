@@ -48,7 +48,7 @@ export function slotOf(s: Sig): [number, number] {
   const row = Math.floor(s.j / 2)
   const lone = s.j === s.n - 1 && s.n % 2 === 1
   const col = lone ? 0 : (s.j % 2 === 0 ? -0.5 : 0.5)
-  return [BX[s.b] + col * PITCH_X, TRAY.bottom - 26 - row * PITCH_Y]
+  return [BX[s.b] + col * PITCH_X, TRAY.bottom - 36 - row * PITCH_Y]
 }
 
 /** A figure or a label, or '' while its key has not landed (dev throws; the element is then not drawn). */
@@ -136,11 +136,12 @@ export function Tray({ b, o = 1, rise = 0, names, ns }: { b: number; o?: number;
   const x = BX[b]
   const w = TRAY.w
   const { top, bottom } = TRAY
+  // cut paper: the tray's back, the tokens sit in it (drawn by the scene), its front lip in front; no outlines
   return (
     <g opacity={o} transform={rise ? `translate(0 ${rise.toFixed(1)})` : undefined}>
-      <path d={`M${x - w / 2} ${top} L${x - w / 2 + 14} ${bottom - 14} Q${x - w / 2 + 16} ${bottom} ${x - w / 2 + 30} ${bottom} H${x + w / 2 - 30} Q${x + w / 2 - 16} ${bottom} ${x + w / 2 - 14} ${bottom - 14} L${x + w / 2} ${top}`} fill={C.surface} stroke={C.ring} strokeOpacity={0.45} strokeWidth={3} strokeLinejoin="round" />
-      <path d={`M${x - w / 2 - 6} ${top} H${x + w / 2 + 6}`} stroke={C.ring} strokeOpacity={0.7} strokeWidth={5} strokeLinecap="round" />
-      <circle cx={x} cy={BADGE_Y} r={38} fill={C.surface} stroke={C.ring} strokeOpacity={0.45} strokeWidth={3} />
+      <path d={`M${x - w / 2} ${top} L${x - w / 2 + 14} ${bottom - 14} Q${x - w / 2 + 16} ${bottom} ${x - w / 2 + 30} ${bottom} H${x + w / 2 - 30} Q${x + w / 2 - 16} ${bottom} ${x + w / 2 - 14} ${bottom - 14} L${x + w / 2} ${top} Z`} fill={C.map.building} />
+      <rect x={x - w / 2 - 6} y={top - 8} width={w + 12} height={12} rx={6} fill={C.map.major} />
+      <circle cx={x} cy={BADGE_Y} r={38} fill={C.map.minor} />
       <BucketIcon id={BUCKETS[b]} x={x} y={BADGE_Y} s={0.92} />
       <text x={x} y={bottom + 42} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns} fill={C.fg}>
         {names.map((line, i) => (
@@ -149,6 +150,14 @@ export function Tray({ b, o = 1, rise = 0, names, ns }: { b: number; o?: number;
       </text>
     </g>
   )
+}
+
+/** A tray's front lip, drawn over its tokens so they sit in it. */
+export function TrayLip({ b, o = 1, rise = 0 }: { b: number; o?: number; rise?: number }): ReactElement | null {
+  if (o <= 0) return null
+  const x = BX[b]
+  const w = TRAY.w
+  return <rect x={x - w / 2 + 10} y={TRAY.bottom - 16 + rise} width={w - 20} height={16} rx={8} fill={C.map.major} opacity={o} />
 }
 
 /** A bucket's name on at most two lines that fit a tray. */

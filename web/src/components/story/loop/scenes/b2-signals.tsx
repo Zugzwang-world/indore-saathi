@@ -4,17 +4,18 @@
 // forecast's update names turn amber, at most three with their before and after. Poster: the chip, the buckets, the count.
 import type { ReactElement } from 'react'
 import { ReportChip, SignalToken } from '../cast'
+import { wrap } from '../cast/draw'
 import { cam, nameSize } from '../engine/common'
 import { C, FONT_DISPLAY, FONT_TEXT, arc, lerp, lin, ph, smooth } from '../engine/kit'
 import type { Thread } from '../data'
 import type { SceneArgs, SceneModule } from '../engine/types'
 import { say as sayAt } from '../figs'
-import { BUCKETS, Clock, Pin, TOKEN_S, Tray, hoursOf, safe, signalsOf, slotOf, splitCount, trayLines, valueOf } from './b2-parts'
+import { BUCKETS, Clock, Pin, TOKEN_S, Tray, TrayLip, hoursOf, safe, signalsOf, slotOf, splitCount, trayLines, valueOf } from './b2-parts'
 
 const DURATION = 12000
-const CHIP = { x: 600, y: 200, s: 1.8 }
+const CHIP = { x: 600, y: 200, s: 1.25 }
 /** The chip arrives from beat 1 a little smaller and lower, and settles. */
-const IN = { x: 600, y: 218, s: 1.5 }
+const IN = { x: 600, y: 214, s: 1.05 }
 const FLY = 700
 const TOKENS_AT = 4300
 const AMBER_AT = 8600
@@ -60,6 +61,12 @@ function SignalsScene(a: SceneArgs): ReactElement {
   // the tokens the update moved: amber one after another; three at most with their numbers
   const moved = sigs.filter((s) => s.moved)
   const shownN = moved.slice(0, 3)
+  // each callout over its own token, spread so none overlaps (330 apart), inside the stage
+  const cxs = shownN.map((s) => slotOf(s)[0])
+  for (let i = 1; i < cxs.length; i++) cxs[i] = Math.max(cxs[i], cxs[i - 1] + 330)
+  const over = Math.max(0, cxs[cxs.length - 1] ?? 0) - 1020
+  for (let i = 0; i < cxs.length; i++) cxs[i] -= over
+  for (let i = 0; i < cxs.length; i++) cxs[i] = Math.max(cxs[i], 180 + i * 330)
 
   const place = thread.place
   const slot = hoursOf(thread.slot)
@@ -67,7 +74,8 @@ function SignalsScene(a: SceneArgs): ReactElement {
   const w2 = slot.length * ns * 0.5
   const lineW = 34 + w1 + 44 + 34 + w2
   const lx = CHIP.x - lineW / 2
-  const ly = CHIP.y + 108
+  const chipH = (wrap(thread.words).length * 34 + 34) * CHIP.s
+  const ly = CHIP.y + chipH / 2 + 50
 
   const sample = thread.sample ? safe(() => sayAt(0, 'sample')) : ''
 
@@ -89,8 +97,8 @@ function SignalsScene(a: SceneArgs): ReactElement {
 
       {/* his chip */}
       <ReportChip x={cx} y={cy} s={cs} own words={thread.words} tags={thread.agents} />
-      {sweepO > 0 && <rect x={CHIP.x - 300 + sweep * 600 - 80} y={CHIP.y - 52} width={160} height={104} fill={`url(#${uid}-sweep)`} opacity={sweepO} />}
-      {sample && <text x={CHIP.x} y={CHIP.y - 78} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns * 0.9} fill={C.accent2} opacity={placeO}>{sample}</text>}
+      {sweepO > 0 && <rect x={CHIP.x - 300 + sweep * 600 - 80} y={CHIP.y - chipH / 2} width={160} height={chipH} fill={`url(#${uid}-sweep)`} opacity={sweepO} />}
+      {sample && <text x={CHIP.x} y={CHIP.y - chipH / 2 - 22} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns * 0.9} fill={C.accent2} opacity={placeO}>{sample}</text>}
       <g opacity={placeO}>
         <Pin x={lx + 14} y={ly - 10} />
         <text x={lx + 34} y={ly} fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns} fill={C.fg}>{place}</text>
@@ -116,11 +124,16 @@ function SignalsScene(a: SceneArgs): ReactElement {
         return <SignalToken key={s.key} x={x} y={y} s={lerp(0.55, TOKEN_S, ph(t, st, FLY))} bucket={s.bucket} changed={amber} />
       })}
 
+      {BUCKETS.map((id, b) => {
+        const r = ph(t, 2600 + b * 140, 700)
+        return <TrayLip key={id} b={b} o={r} rise={(1 - r) * 60} />
+      })}
+
       {/* before and after, for at most three */}
       {shownN.map((s, k) => {
         const o = ph(t, AMBER_AT + 200 + k * 150, 500)
         if (o <= 0) return null
-        const x = 600 + (k - (shownN.length - 1) / 2) * 370
+        const x = cxs[k]
         const [tx, ty] = slotOf(s)
         const lead = ph(t, AMBER_AT + 200 + k * 150, 700)
         return (
