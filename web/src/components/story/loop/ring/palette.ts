@@ -35,6 +35,8 @@ export const RC = {
   /** the ground the council stands on: a pool of the chief's light */
   floor: mixLab(MODEL.dim, CHIEF, 0.12),
   chief: CHIEF,
+  /** the sunrise's rim on the ring's near side (the closing page): TIME.sunrise's rim */
+  sunrise: TIME.sunrise.rim,
   /** the three sample reports' lights, in the story's order: the bins, the jam, the dark road */
   three: [REPORT_LIGHT.garbage, REPORT_LIGHT.traffic, REPORT_LIGHT.dark] as const,
 } as const

@@ -15,6 +15,7 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
 
 - `Ring`'s export and props kept. `at` may be fractional between 1 and 5 (the lead's change). One optional prop added, LOOP's own: `lightNow` (ms): the newest lit year mark warms up after that delay (a CSS animation `lr-warm`, so the capture sets it). The closing page passes it.
 - While k < 1 with `years` 3, the Ring draws 2036 unlit, so ENGINE's floating ring (years 3 during the move into the closing page) and the closing page's own ring (2036 warming up after it lands) never disagree.
+- Two more optional props, LOOP's own: `sun` (`{ at?: number }`, the closing page's sunrise rim on the near side) and `labels` (the labels' floor in ring units; default 52).
 - `data-loop-ring` is on the square box the Ring fills in the Arrival (`.lp-a-ring`) and on the closing page (`.lp-f-ring`).
 - The arrival's styles live in `future.css` (LOOP owns it; `loop.css` is ENGINE's). `Arrival` imports it.
 - New export, LOOP's own: `arrivalLights(life)` from `loop/ring`: where the arrival's three report lights are at that life time, as fractions of the ring's square box (x right, y down; r a fraction of the box's width), with their colours, left to right: the bins `REPORT_LIGHT.garbage` (#FFB547), the jam `REPORT_LIGHT.traffic` (#B89CFF), the dark road `REPORT_LIGHT.dark` (#FF7B8C); the middle one 12 units higher; each bobs 5 units on its own 1.7 s breath. Checked against the drawn sparks at 1920 (within 1 px). From beat 1's first frame (at 1) the ring no longer draws them, so the scene can pick them up there with no frame showing two sets.
@@ -39,6 +40,15 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
   shrinking into beat 1's thumbnail) and `move/thumb-zoom.png` (the thumbnail at 8 times).
 
 - List 1 (00:15): `ring-v3.png` (k 0, 0.5, 1), `council-zoom.png` (the council at 2.5 times), `arrival-1920.mp4` and `arrival-1280.mp4` with `-sheet.png` and `-end.png`, `closing-1920.mp4` and `closing-1280.mp4` with sheets and end frames, `move/in-1920-sheet.png` and `move/in-1280-sheet.png` (the move in, frames under `move/1920/` and `move/1280/`), `b6s1-with-orbit-1920.png` (beat 6 step 1 with S4's orbit round the ring), `phone-closing.png`. The old `move/in-sheet.png` is gone (it was round 1's ring).
+
+## Hand-back 3: list 2 (about 00:55 IST)
+
+- Landed: `ed1bacf` and the commit after it (one label floor everywhere; the closing loop in from the edge; this file). Build and both type-checks pass.
+- 1. The closing page's sunrise (`TIME.sunrise`, panel 15): the page warms from the site's ground at the top to a sunrise low behind the loop (its heart just under the frame, under the loop, rising as the page builds); its light catches the ring's near side as a warm rim (`Ring`'s new optional `sun` prop, LOOP's own; `sun.at` warms it in with the build). The tagline is cream with a soft night halo, so it reads on the warm band. ENGINE's `EdgeBox k 1` over the box meets the page; LOOP draws no edge of its own.
+- 2. The arrival's dusk (`TIME.arrival`, panel 00): a dusk glow low under the loop, and the lower page warming to it.
+- 3. Beat 6 step 1 on S4's blue hour (`firstLight`, now in loop2): the ring's colours sit on it; its ground is lighter (0.28), so it reads as a small round world in the blue hour rather than a hole; labels keep their night halo. Frames `b6s1-with-orbit-1920.png` and `-1280.png`.
+- 4. ART's drift item 4: the ring's names and years are at least 52 ring units (34 of the stage's units when the ring stands large in a beat: `RING_STAGE`'s box is 648 stage units across) and never under 20 px. The same floor on the arrival and the closing page: a smaller one there made the names jump in size where ENGINE's floating ring hands over to their own ring (the first film showed it). `Ring`'s optional `labels` prop can still set another floor. The closing loop moved 22 units in from the left edge, so "Forecast" clears ENGINE's edge.
+- Films: `arrival-1920.mp4`, `arrival-1280.mp4`, `closing-1920.mp4`, `closing-1280.mp4` with sheets and end frames; `move/in-1920-sheet.png`, `move/in-1280-sheet.png`; `phone-closing.png`.
 
 ## Hand-back 2: list 1 (00:16 IST)
 

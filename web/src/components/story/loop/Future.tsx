@@ -50,7 +50,7 @@ function FutureRing({ build }: { build: boolean }) {
   const life = useLife()
   return (
     <div className="lp-f-ring" data-loop-ring="">
-      <Ring k={1} at={6} state="idle" life={life} years={3} lightNow={build ? AT.year : undefined} />
+      <Ring k={1} at={6} state="idle" life={life} years={3} lightNow={build ? AT.year : undefined} sun={build ? { at: AT.sky + 600 } : {}} />
     </div>
   )
 }

@@ -33,9 +33,18 @@ export interface RingProps {
   onStop?: (stop: number) => void
   /** LOOP's own: light the newest lit year after this many ms (a warm-up), as on the closing page. */
   lightNow?: number
+  /** LOOP's own: a sunrise low behind the loop (the closing page): its light catches the ring's near side as a warm rim.
+   *  `at` (ms): the rim warms in after that delay (a CSS animation, so the capture sets it); without it, it is up. */
+  sun?: { at?: number }
+  /** LOOP's own: the labels' floor in the ring's units (default 52, ART's 34 stage units when the ring stands large in a
+   *  beat). The arrival and the closing page, where the ring is larger on screen, pass less. */
+  labels?: number
 }
 
-const MIN_PX = 18.5
+const MIN_PX = 20
+/** A label's floor in the ring's units: 52 is 34 of the stage's units when the ring stands large in a beat (RING_STAGE's
+ *  box is 648 stage units across), ART's size for these names. */
+const MIN_U = 52
 
 const W8 = words as unknown as { stops?: string[] }
 const stopName = (i: number) => W8.stops?.[i] ?? ['Report', 'Signals', 'History', 'Models', 'Forecast'][i]
@@ -103,7 +112,8 @@ export function Ring(p: RingProps): ReactElement {
   const life = p.life
   const light = lightDeg(life, p.state === 'playing' ? 1.5 : 1)
   const at = p.at
-  const fs = unit > 0 ? Math.max(38, MIN_PX / unit) : 38
+  const minU = p.labels ?? MIN_U
+  const fs = unit > 0 ? Math.max(minU, MIN_PX / unit) : minU
 
   // ---- the track: back half, then (after the council) the front half. The return arc is beads, not road.
   const RET_A = stopDeg(4), RET_B = stopDeg(5) // Forecast (198) to Report (270)
@@ -181,7 +191,7 @@ export function Ring(p: RingProps): ReactElement {
 
   // ---- the year marks
   const litN = p.years === 3 && k < 0.999 ? 2 : p.years
-  const yfs = unit > 0 ? Math.max(38, MIN_PX / unit) : 38
+  const yfs = unit > 0 ? Math.max(minU * 0.92, MIN_PX / unit) : minU * 0.92
 
   return (
     <svg ref={ref} viewBox={`${-BOX} ${-BOX} ${2 * BOX} ${2 * BOX}`} width="100%" height="100%" role="img" aria-label="The loop"
@@ -190,7 +200,7 @@ export function Ring(p: RingProps): ReactElement {
       {big > 0.01 && (
         <g opacity={big}>
           <Glow x={g.cx} y={g.cy + 30} r={g.rx * 1.25} color={RC.violetDim} k={0.55} />
-          <ellipse cx={g.cx} cy={g.cy + 18} rx={g.rx + 40} ry={g.ry + 30} fill={RC.night} opacity={0.35} />
+          <ellipse cx={g.cx} cy={g.cy + 18} rx={g.rx + 40} ry={g.ry + 30} fill={RC.night} opacity={0.28} />
         </g>
       )}
       {track(trackBack)}
@@ -200,6 +210,14 @@ export function Ring(p: RingProps): ReactElement {
       {/* the thumbnail's hub: the chief's light, small */}
       {small > 0.01 && <circle cx={g.cx} cy={g.cy} r={70} fill={RC.chief} opacity={0.5 * small} />}
       {track(trackFront)}
+      {/* the sunrise: its light, low behind the loop, catches the ring's near side */}
+      {p.sun && big > 0.01 && (
+        <g className={p.sun.at !== undefined ? 'lr-sunrise' : undefined} style={p.sun.at !== undefined ? { animationDelay: `${p.sun.at}ms` } : undefined} opacity={big}>
+          <path d={g.arc(8, 172, -(g.w + 10 * big) * 0.5)} fill="none" stroke={RC.sunrise} strokeWidth={16} strokeLinecap="round" opacity={0.22} />
+          <path d={g.arc(4, 176, -(g.w + 10 * big) * 0.46)} fill="none" stroke={RC.sunrise} strokeWidth={4.5} strokeLinecap="round" opacity={0.9} />
+          <path d={g.arc(30, 150, (g.w + 10 * big) * 0.1)} fill="none" stroke={RC.sunrise} strokeWidth={g.w * 0.5} strokeLinecap="round" opacity={0.18} />
+        </g>
+      )}
       {/* the travelling light */}
       <g>
         {tail}
