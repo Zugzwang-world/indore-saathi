@@ -60,12 +60,26 @@ const LAND_MOVE = ['lp-f-warm', 'lp-f-warm', 'lp-f-warm']
 function FutureRing({ build, born }: { build: boolean; born: number }) {
   const life = useLife()
   const dawn = build ? smooth((life - born - AT.sky - 1300) / 1000) : 1
+  // the loop's own year marks under it: 2026 and 2027 lit, 2036 lighting as its step lands
+  const lit = build ? 2 + smooth((life - born - AT.land(2)) / 700) : 3
   return (
     <div className="lp-f-stage">
       <Skyline tone="dawn" span={[-1500, -560]} sky={[-1500, 4200]} hall={false} sun={false} at={build ? AT.sky : undefined} />
       <div className="lp-f-ring" data-loop-ring="">
-        <Ring k={1} at={6} state="idle" life={life} years={3} yearRow={false} dawn={dawn} sun={build ? { at: AT.sky + 700 } : {}} />
+        <Ring k={1} at={6} state="idle" life={life} years={3} yearsLit={lit} dawn={dawn} sun={build ? { at: AT.sky + 700 } : {}} />
       </div>
+      {/* the horizon drawn out of the ring's rim: from its far side up onto the horizon and out to the right, where the one
+          light walks it to the lamp, the hall and the city (in the ring's own units; the sky's horizon is at -262) */}
+      <svg className="lp-f-hz" viewBox="-500 -500 1000 1000" aria-hidden="true">
+        <defs>
+          <linearGradient id="lp-f-hzg" gradientUnits="userSpaceOnUse" x1={200} y1={0} x2={3400} y2={0}>
+            <stop offset={0} stopColor="#FFE6B0" stopOpacity={0.95} />
+            <stop offset={1} stopColor="#FFC27A" stopOpacity={0.2} />
+          </linearGradient>
+        </defs>
+        <path className="lp-f-hdraw" pathLength={1} d="M205 -186 C 240 -232, 272 -262, 336 -262 L 4200 -262" fill="none" stroke="url(#lp-f-hzg)"
+          strokeWidth={2} vectorEffect="non-scaling-stroke" style={build ? at(1000) : undefined} />
+      </svg>
     </div>
   )
 }
@@ -99,6 +113,12 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
     const s = sec.current
     if (!s) return
     const measure = () => {
+      const L = s.querySelector('.lp-f-left')?.getBoundingClientRect()
+      const a0 = s.querySelector('.lp-f-art')?.getBoundingClientRect()
+      if (L && a0) {
+        const k0 = Math.min(a0.width / 156, a0.height / 150)
+        s.style.setProperty('--lp-f-hz', px(a0.bottom - (150 - 140) * k0 - L.top))
+      }
       const S = s.getBoundingClientRect()
       const R = s.querySelector('.lp-f-ring')?.getBoundingClientRect()
       const N = s.querySelector('.lp-f-brand')?.getBoundingClientRect()
