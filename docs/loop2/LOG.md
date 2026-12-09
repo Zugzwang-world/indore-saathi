@@ -1118,3 +1118,25 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **S2, addendum to list 8:**
     - the room's lantern lit over the vessels;
     - 3.2's tracks as wooden rails, its rows as rails of marbles, and the warm light kept behind the ledger.
+- 03:51 **Round 10 critics on the arrival and the closing page** (LOOP's list 12 films; A: Fanproof 5 and 6, X round 1's arrival, scored X 2, 1, 2, 2; B: Fanproof 1 and 4, X round 1's beat 5, scored X 2, 2, 2, 2; both honest).
+  - **Scores:**
+    - Arrival: A 3, 3, 3, 3, 3, 3, 3, 3, 4, **3 on every line for the first time**. B 3, 3, 2, 3, 3, 3, 3, 3, 4.
+    - Closing: A 3, 3, 2, 3, 2, 3, 2, 3, 4. B 3, 2, 2, 3, 2, 3, 2, 3, 4.
+  - **Both critics call the council an unexplained bright huddle.** It stays (the brief, R40), made quieter so that the spark, BCC and the crews lead.
+  - The body lines, the wordmark's size and the arrival's year strip are refused again.
+  - Keep, A: "The report leaves the woman's phone as a spark and comes back as crews walking out of the Forecast lamp to BCC."
+- 03:51 **List 13 to LOOP** (back by 04:45).
+  - **The arrival:**
+    - one pull-back that follows the spark;
+    - stops popping as the dot arrives;
+    - the crews spread along the path, walking toward the viewer, with a gesture;
+    - the dot resting at Report;
+    - ART's cap on the ring's glow;
+    - the Models tree as 4.1's.
+  - **The closing page:**
+    - ART's lower horizon;
+    - the loop on the ground;
+    - 2036 wider than the hall, ward by ward, inside the frame;
+    - gaps between the scenes, with CAST's crowd;
+    - the small icons above the year marks dropped;
+    - the wordmark settling instead of sliding.
