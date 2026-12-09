@@ -14,7 +14,7 @@ import { Crowd, crowdPhones, type CrowdProps } from '../../cast'
 import { Lights, anticipate } from '../../kit'
 import { ARCH as ART_ARCH, BRASS, LAMP, mixLab } from '../../art'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, rush, shown, sway } from './ease'
-import { Label, NIGHTS, NightWindow, TILE, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
+import { Label, NIGHTS, NightSky, NightWindow, TILE, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
 import { Q } from './time'
 
 /** The two arches, in safe units. Their insides show BCC at INSIDE.k of full size, FOCUS (Gate 2) at the arch's centre. */
@@ -109,8 +109,10 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
   const dim1 = mix(0.3, 0.44, ph(t, Q.lookR, 400, SMALL)) // Day 1 is cool and dim; dimmer while Day 90 answers
   const awayT = `translate(${(-300 * away).toFixed(1)} 0)`
   const goneO = 1 - away
+  const sky = `${uid}-qsky`
   return (
     <g>
+      <NightSky id={sky} />
       <defs>
         {[0, 1].map((side) => (
           <clipPath key={side} id={`${uid}-arch${side}`}>
@@ -139,7 +141,7 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
           })}
         </Arch>
         <Label x={ARCH_X[0]} y={ARCH.foot + 56} size={30} dim o={shown(t, Q.day1 + 800, 300)}>{say('crowd1')}</Label>
-        <Label x={ARCH_X[0]} y={ARCH.crown + 150} size={44} weight={900} o={shown(t, Q.guesses, 260) * 0.92}>{say('guesses')}</Label>
+        <Label x={ARCH_X[0]} y={ARCH.crown + 150} size={44} o={shown(t, Q.guesses, 260) * 0.92}>{say('guesses')}</Label>
         <Heading side={0} t={t} title={say('day1')} seen={say('seen1')} count={SEEN1.length ? 1 : 0} />
       </g>
       {!step3 && (
@@ -154,7 +156,7 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
       <g transform={awayT} opacity={goneO}>
         <Asked t={t} say={say} />
       </g>
-      {!step3 ? <Letting t={t} /> : <Crowns o={goneO} shift={-300 * away} />}
+      {!step3 ? <Letting t={t} sky={sky} /> : <Crowns o={goneO} shift={-300 * away} sky={sky} />}
     </g>
   )
 }
@@ -198,17 +200,17 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
   const x = ARCH_X[side]
   return (
     <g>
-      <Label x={x} y={ARCH.crown - 185} size={50} weight={900} dim={side === 0} o={shown(t, Q.nights + 300 + side * 400, 300)}>{title}</Label>
-      <Label x={x} y={ARCH.crown - 88} size={30} weight={700} dim={side === 0} o={count > 0 ? shown(t, Q.nights + 700 + side * 400, 300) : 0}>{seen}</Label>
+      <Label x={x} y={ARCH.crown - 185} size={50} dim={side === 0} o={shown(t, Q.nights + 300 + side * 400, 300)}>{title}</Label>
+      <Label x={x} y={ARCH.crown - 88} size={30} dim={side === 0} o={count > 0 ? shown(t, Q.nights + 700 + side * 400, 300) : 0}>{seen}</Label>
     </g>
   )
 }
 
 
 /** A crown's tile size: the nights as separate tiles, the large events larger (NightWindow is TILE.w wide at s 1). */
-const CROWN_S = 1.6
-const tileW = (size: number) => TILE.w * CROWN_S * (size === 3 ? 1.6 : size === 2 ? 1.25 : 1)
-const CROWN_GAP = 12
+const CROWN_S = 1.9
+const tileW = (size: number) => TILE.w * CROWN_S * (size === 3 ? 1.3 : size === 2 ? 1.15 : 1)
+const CROWN_GAP = 10
 
 /** Where night j of a crown's row lands: a row of separate tiles centred over its arch, each its own width apart. */
 export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: number } {
@@ -223,7 +225,7 @@ export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: numb
 }
 
 /** The orbit letting go (the loop shrinks back), and the two memories flying to their crowns. */
-function Letting({ t }: { t: number }): ReactElement {
+function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
   const go = ph(t, Q.letGo, 600, LEAVE)
   const seen90 = new Set(SEEN90.map((n) => n.i))
   const last = SEEN90.length ? SEEN90[SEEN90.length - 1].i : -1
@@ -233,8 +235,8 @@ function Letting({ t }: { t: number }): ReactElement {
       const q = orbitAt(n.i)
       const x = q.x + (q.x - SAFE_W / 2) * 0.12 * go, y = q.y + (q.y - 423) * 0.12 * go
       return n.tonight
-        ? <NightWindow key={n.i} x={x} y={y} s={q.s} tonight o={1 - go} />
-        : <NightWindow key={n.i} x={x} y={y} s={q.s} lit={1} ev={n.size > 0 ? 1 : 0} size={n.size} o={1 - go} />
+        ? <NightWindow key={n.i} x={x} y={y} s={q.s} tonight o={1 - go} sky={sky} />
+        : <NightWindow key={n.i} i={n.i} x={x} y={y} s={q.s} lit={1} ev={n.size > 0 ? 1 : 0} size={n.size} o={1 - go} sky={sky} />
     })
     : null
   const fly = (i: number, side: 0 | 1, j: number, count: number, start: number, key: string) => {
@@ -246,7 +248,7 @@ function Letting({ t }: { t: number }): ReactElement {
     const [sx, sy] = landing(t, start + 520)
     return (
       <g key={key} transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`}>
-        <NightWindow x={0} y={0} s={mix(a.s, CROWN_S, p)} lit={1} ev={1} size={n.size} halo={mix(1, 0.3, p)} />
+        <NightWindow i={n.i} x={0} y={0} s={mix(a.s, CROWN_S, p)} lit={1} ev={1} size={n.size} halo={mix(1, 0.3, p)} sky={sky} />
       </g>
     )
   }
@@ -260,16 +262,16 @@ function Letting({ t }: { t: number }): ReactElement {
 }
 
 /** The crowns' nights once landed (step 3 draws them leaving with their arches). */
-export function Crowns({ o = 1, shift = 0 }: { o?: number; shift?: number }): ReactElement | null {
+export function Crowns({ o = 1, shift = 0, sky }: { o?: number; shift?: number; sky?: string }): ReactElement | null {
   if (o <= 0.001) return null
   const last = SEEN90.length ? SEEN90[SEEN90.length - 1] : undefined
   const d1 = crownAt(0, 0, 1)
   return (
     <g opacity={o}>
-      {last && SEEN1.length > 0 && <NightWindow x={d1.x + shift} y={d1.y} s={CROWN_S} lit={1} ev={1} size={last.size} halo={0.3} />}
+      {last && SEEN1.length > 0 && <NightWindow i={last.i} x={d1.x + shift} y={d1.y} s={CROWN_S} lit={1} ev={1} size={last.size} halo={0.3} sky={sky} />}
       {SEEN90.map((n, j) => {
         const c = crownAt(1, j, SEEN90.length)
-        return <NightWindow key={n.i} x={c.x} y={c.y} s={CROWN_S} lit={1} ev={1} size={n.size} halo={0.3} />
+        return <NightWindow key={n.i} i={n.i} x={c.x} y={c.y} s={CROWN_S} lit={1} ev={1} size={n.size} halo={0.3} sky={sky} />
       })}
     </g>
   )
@@ -292,7 +294,7 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
   const y = GROUND + 50 * (1 - rise)
   return (
     <g>
-      <Label x={SAFE_W / 2} y={70 + 16 * (1 - rise)} size={42} weight={900} o={shown(t, Q.ask, 350)}>{say('question')}</Label>
+      <Label x={SAFE_W / 2} y={70 + 16 * (1 - rise)} size={42} o={shown(t, Q.ask, 350)}>{say('question')}</Label>
       <g transform={`rotate(${lean} ${SAFE_W / 2} ${y})`}>
         <Chief x={SAFE_W / 2} y={y} s={0.62} look={look} read={read} armF={armF} armB={armB} o={clamp01(rise * 1.4)} />
       </g>

@@ -5,19 +5,24 @@
 // what is still wrong, each new tree drinking from it (step 2); the grove gathers into one tree with its lantern, and
 // sixteen more grow beside it in three beds, each its true size, 1,927 trees in all (step 3).
 import type { ReactElement } from 'react'
-import { BEAD, LABEL, LAMP, Label, MODEL, NIGHT, SHADOW, mixLab } from '../../art'
-import { AGENT_COLOR, Lantern as CastLantern, RowStrip } from '../../cast'
+import { BEAD, BRASS, LABEL, LAMP, Label, MODEL, NIGHT, SHADOW, mixLab } from '../../art'
+import { AGENT_COLOR, RowStrip } from '../../cast'
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { Camera, Lights, phase, sway } from '../../kit'
 import { MachineSet, SHEET_BOX } from '../../sets'
 import { cellsOf } from '../b2/model'
-import { TONIGHT } from '../b3/history'
+import { TONIGHT_ROWS } from '../b3/geom'
 import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, bundleOf, lanternAt, type Patch } from './grove'
 import { ASKED, ask1, bead1, beads1, grow1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1, YES_NO_AT } from './s1-one-tree'
 import { back2, count2, drop, heap2, label2, left2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
 import { ARC3, gather3, gatherTo, groupLabel3, lantern3, leave3, lgbm3, once3, patch3, S3, SHOTS3, total3 } from './s3-seventeen'
 import { CHANNEL_Y, FLOOR, INFLOW, ROOT, SHEET_EDGE } from './tree'
 import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, TreeArt, YesNo } from './TreeArt'
+
+// Lead, 00:57: S2's beat 3 moved tonight's rows into geom.ts (TONIGHT_ROWS, with SHEET_OUT for the hand-in). This shim
+// keeps beat 4 building on the new geometry until S3 picks up SHEET_OUT.lifted.
+const TONIGHT_Y = [TONIGHT_ROWS.y.garbage, TONIGHT_ROWS.y.traffic, TONIGHT_ROWS.y.dark]
+const TONIGHT = { row: (i: number) => ({ x: TONIGHT_ROWS.x, y: TONIGHT_Y[i], s: TONIGHT_ROWS.s }) }
 
 const SHOTS = [...SHOTS1, ...SHOTS2.slice(1), ...SHOTS3.slice(1)]
 const RX = ROOT?.x ?? 800
@@ -194,11 +199,26 @@ const lanternScale = (p: Patch) => p.ds * 0.15 + p.s * 0.9
 function Lantern({ p, k }: { p: Patch; k: number }) {
   if (k <= 0) return null
   const L = lanternAt(p)
-  const s = lanternScale(p) * (0.6 + 0.4 * Math.min(1, k))
+  const kk = Math.min(1, k)
+  const s = lanternScale(p) * (0.6 + 0.4 * kk)
+  // ART, "the machine's things are things": a brass and glass lantern, its shape its kind, the agent only as its glass's
+  // colour, lit from inside by the models' light. No icon, no badge.
+  const tintC = p.agent ? AGENT_COLOR[p.agent] : MODEL.glass
+  const glass = mixLab(mixLab(MODEL.dim, tintC, 0.55), MODEL.core, 0.35 * kk)
+  const body = p.kind === 'demand' ? 'M0 -34 C22 -34 31 -18 31 0 C31 18 22 34 0 34 C-22 34 -31 18 -31 0 C-31 -18 -22 -34 0 -34 Z'
+    : p.kind === 'ttf' ? 'M-22 -36 H22 Q28 -36 28 -30 V30 Q28 36 22 36 H-22 Q-28 36 -28 30 V-30 Q-28 -36 -22 -36 Z'
+    : 'M0 -38 L30 0 L0 38 L-30 0 Z'
   return (
-    <g>
-      <CastLantern x={L.x} y={L.y} s={lanternScale(p)} kind={p.kind} lit={k} k={k} />
-      {p.agent && <ellipse cx={L.x} cy={L.y} rx={(22 * s).toFixed(1)} ry={(27 * s).toFixed(1)} fill={AGENT_COLOR[p.agent]} opacity={(0.62 * Math.min(1, k)).toFixed(3)} />}
+    <g transform={`translate(${L.x.toFixed(1)} ${L.y.toFixed(1)}) scale(${s.toFixed(3)})`} opacity={kk}>
+      <path d="M0 -58 V-44" stroke={BRASS.shade} strokeWidth={3} />
+      <circle cx={0} cy={-61} r={4} fill="none" stroke={BRASS.base} strokeWidth={2.5} />
+      <path d={body} fill={glass} />
+      <ellipse cx={-8} cy={-12} rx={10} ry={14} fill={MODEL.core} opacity={0.18 + 0.3 * kk} />
+      <path d="M0 -36 V36" stroke={BRASS.base} strokeWidth={3} opacity={p.kind === 'doubt' ? 0 : 0.9} />
+      <path d="M-24 -38 L-16 -48 H16 L24 -38 Z" fill={BRASS.base} />
+      <path d="M-16 -48 H16" stroke={BRASS.lit} strokeWidth={2} />
+      <path d="M-18 36 H18 L22 46 H-22 Z" fill={BRASS.base} />
+      <path d="M-18 36 H18" stroke={BRASS.lit} strokeWidth={1.6} />
     </g>
   )
 }

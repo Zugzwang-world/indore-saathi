@@ -17,6 +17,7 @@ import { useReduced } from './engine/clock'
 import { BeatDrawing, stageView, toPx, useBox } from './engine/drawing'
 import { EdgeBox, GrainBox, edgeOf } from './engine/skin'
 import { setArrivalGeom } from './engine/arrival'
+import { setStageGeom } from './engine/ringstop'
 import {
   CLOSING, beatOf, handoffOf, holdLife, ringStop, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK,
@@ -228,6 +229,8 @@ export default function LoopPanel(p: { head?: LoopHead }) {
   // Where the large ring's box stands on beat 1's first frame, in the scene box's px, with beat 1's view: the arrival's
   // three report lights map from it into beat 1's units (engine/arrival.ts, arrivalLightsOnStage).
   if (at === 0 || (at === 1 && step === 0)) setArrivalGeom({ x: large.x + railL, y: large.y, d: large.d, view: sv.view, boxW: sceneW })
+  // The ring's boxes and the beat's view, for ringStopOnStage (engine/ringstop.ts): where any stop stands in a beat's units.
+  setStageGeom({ thumb, large, railL, view: sv.view, boxW: sceneW })
 
   return (
     <div ref={setRoot} className={`lp-root lp-stage lp-${mode}`} data-at={at} data-step={step} data-state={state}
@@ -237,15 +240,13 @@ export default function LoopPanel(p: { head?: LoopHead }) {
           <LiveScene w={sceneW} h={H} inset={inset} />
         </div>
       )}
-      {/* The grain, once over the whole stage (and the strip under the rail), under the band, the ring and the words: on the
-          arrival and the closing page only. On the moving steps it cost too many late frames even blended normally
-          (list 4; docs/loop2/lanes/ENGINE.md). */}
-      {!beat && <GrainBox style={{ left: -railL, width: sceneW }} />}
+      {/* The grain, once over the whole stage (and the strip under the rail), under the band, the ring and the words. */}
+      <GrainBox style={{ left: -railL, width: sceneW }} />
       {beat && (
         <div className="lp-band" key={`band${at}`}>
-          <div className="lp-band-words" key={`w${at}-${step}`}>
+          <div className="lp-band-words" key={`w${at}`}>
             <h3 className="lp-title">{titleOf(at)}</h3>
-            <p className="lp-line">{lineOf(at, step)}</p>
+            <BandLine at={at} step={step} />
           </div>
           <Marks at={at} />
         </div>
@@ -271,6 +272,26 @@ export default function LoopPanel(p: { head?: LoopHead }) {
       )}
       <FloatingRing thumb={thumb} large={large} at={at} own={own} />
       <p className="lp-foot">{MODEL_LABEL}</p>
+    </div>
+  )
+}
+
+/**
+ * The step's line under the beat's title. A beat change brings the whole band in (keyed by the beat); a step change inside
+ * a beat keeps the title still and crosses only the line: the last step's line fades out where the new one fades in.
+ */
+function BandLine({ at, step }: { at: number; step: number }) {
+  const last = useRef({ at, step })
+  const prev = useRef<{ at: number; step: number } | null>(null)
+  if (last.current.at !== at || last.current.step !== step) {
+    prev.current = last.current.at === at ? last.current : null
+    last.current = { at, step }
+  }
+  const p = prev.current
+  return (
+    <div className="lp-lines">
+      {p && <p className="lp-line lp-line-out" key={`o${p.step}`} aria-hidden="true">{lineOf(p.at, p.step)}</p>}
+      <p className="lp-line lp-line-in" key={`i${step}`}>{lineOf(at, step)}</p>
     </div>
   )
 }

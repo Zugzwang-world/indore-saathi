@@ -11,15 +11,16 @@ export const M = {
   foldA: 450, // the dark closes round the summit night: it is seen through one window
   foldB: 950, // the window shrinks to one night's size, warming to amber
   born: 1250, // one amber night
-  ribbonIn: 900, // beat 3's ribbon rises into the ground band
-  fly: 1500, // tonight flies to the ribbon's empty end
-  landed: 2000, // and lands (squash to 2,220)
-  ripple: 2000, // a ripple runs back along the ribbon (to 2,600)
-  wrap: 2600, // the loop grows (ENGINE) and the ribbon wraps round it
+  ribbonIn: 900, // the half year's rows rise, oldest first
+  fly: 1500, // tonight flies to its slot, the one after the last cream night
+  landed: 2000, // and lands (squash to 2,220); then a beat of stillness: one more
+  wrap: 2800, // the loop grows (ENGINE) and the rows lift as rows and curve round it, nearest first
   wrapDur: 1100,
-  lap1: 3700, // a front of light lights every night
-  lap2: 4400, // faster: the event nights flare
-  figure: 4800, // the memory lit; 2027
+  rowGap: 140, // one row after the next
+  rowDur: 820, // one row's lift and curve
+  lap1: 4500, // a front of light lights every night
+  lap2: 5100, // faster: the event nights flare
+  figure: 5500, // the memory lit; 2027
 } as const
 
 /** Step 2 (beat ms). */
@@ -47,6 +48,7 @@ export const R = {
   light: 19100, // the electrician, the lamp, the patrol
   traffic: 19400, // the officer at Gate 2 (his cone is down at +2,000, before the crowd)
   arrive: 21400, // the crowd, phones away: after every crew is in place
-  words: 21500, // "What the forecast tells the chief to prepare.", the proof line, the honest line
+  words: 21500, // "What the forecast tells the chief to prepare." under the place
   figure: 22000,
+  foot: 22700, // after the crowd: the proof line, then the honest line, at the foot
 } as const

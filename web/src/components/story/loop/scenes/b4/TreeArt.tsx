@@ -3,7 +3,7 @@
 // and the stream is the lead (the brightest thing); each fork is a gate; each leaf a blossom whose light is in
 // proportion to the tree's answer there (no digits). A picture of what it is given: no clock.
 import { memo, type ReactElement } from 'react'
-import { LABEL, Label, MODEL, SHADOW, mixLab } from '../../art'
+import { BARK, Branch, LABEL, Label, MODEL, Marble, SHADOW, mixLab } from '../../art'
 import { measure } from '../../cast'
 import { hash } from '../../kit'
 import { EDGE_TO, EDGES, INFLOW, LEAF_MAX, LEAVES, NODES, ROOT, SPLITS, STREAM_W, TRUNK, at, pathOf, type TEdge } from './tree'
@@ -33,6 +33,35 @@ export type Grow = (to: number) => number
 export const leafK = (v: number) => Math.sqrt(Math.max(0, v) / LEAF_MAX)
 
 /** The limbs and the stream as they have grown. The main way (`main`) is lit; the other limbs are quieter. */
+/** A limb's width at a level (ART: a tree is a tree, with thickness): the trunk widest, each level about 0.78 of the last. */
+const LIMB_W = (level: number) => 22 * Math.pow(0.78, Math.max(0, level))
+const levelOf = (id: number) => (id < 0 ? -1 : NODES.get(id)?.level ?? 1)
+/** An edge as a tapered outline from its fork up to g of its length, w0 wide at the fork and w1 at the tip; x squeezed by f. */
+export function taper(e: TEdge, g: number, w0: number, w1: number, f: (x: number) => number = (x) => x): string {
+  const end = e.length * Math.max(0, Math.min(1, g))
+  const P: [number, number][] = []
+  for (let i = 0; i < e.pts.length; i++) {
+    if (e.len[i] >= end) { P.push(at(e, end)); break }
+    P.push(e.pts[i])
+  }
+  if (P.length < 2) return ''
+  const L: string[] = [], R: string[] = []
+  for (let i = 0; i < P.length; i++) {
+    const [x, y] = P[i]
+    const [ax, ay] = P[Math.max(0, i - 1)], [bx, by] = P[Math.min(P.length - 1, i + 1)]
+    const dx = f(bx) - f(ax), dy = by - ay, m = Math.hypot(dx, dy) || 1
+    const w = (w0 + (w1 - w0) * (i / (P.length - 1)) * g) / 2
+    L.push(`${(f(x) - (dy / m) * w).toFixed(1)} ${(y + (dx / m) * w).toFixed(1)}`)
+    R.push(`${(f(x) + (dy / m) * w).toFixed(1)} ${(y - (dx / m) * w).toFixed(1)}`)
+  }
+  return `M${L.join(' L')} L${R.reverse().join(' L')} Z`
+}
+/** The limb outline's two widths: from its fork's level to its own. */
+const widths = (e: TEdge): [number, number] => {
+  const lv = levelOf(e.to)
+  return e === TRUNK ? [LIMB_W(-1) * 1.15, LIMB_W(0)] : [LIMB_W(lv - 1), LIMB_W(lv)]
+}
+
 function Limbs({ grow, stream, dim, main }: { grow: Grow; stream: number; dim: number; main: (id: number) => boolean }) {
   const all = [TRUNK, ...EDGES]
   return (
@@ -44,10 +73,10 @@ function Limbs({ grow, stream, dim, main }: { grow: Grow; stream: number; dim: n
         const w = e.share * STREAM_W
         const on = main(e.to)
         const dash = `${e.length.toFixed(1)} ${(e.length + 4).toFixed(1)}`
+        const [w0, w1] = widths(e)
         return (
           <g key={e.to}>
-            <path d={e.d} fill="none" stroke={dim > 0.5 ? TP.limbDim : on ? TP.limb : TP.limbOff} strokeWidth={on ? 5 : 3.6} strokeLinecap="round"
-              strokeDasharray={dash} strokeDashoffset={off.toFixed(1)} opacity={on ? 0.9 : 0.7} />
+            <Branch d={taper(e, g, w0, w1)} lit={dim > 0.5 ? TP.limbDim : on ? TP.limb : TP.limbOff} w={2.5} />
             {w > 0.35 && stream > 0 && (
               <path d={e.d} fill="none" stroke={TP.stream} strokeWidth={Math.max(0.8, w).toFixed(2)} strokeLinecap="round"
                 strokeDasharray={dash} strokeDashoffset={off.toFixed(1)} opacity={(0.3 + 0.5 * Math.min(1, e.share * 2)) * stream} />
@@ -185,12 +214,9 @@ function Blossoms({ grow, light }: { grow: Grow; light: (id: number) => number }
         if (g < 1) return null
         const l = light(n.id)
         const v = leafK(n.leaf ?? 0)
-        return (
-          <g key={n.id}>
-            {l > 0 && n.id === LEAD && <circle cx={n.x} cy={n.y - 6} r={20 * (0.6 + 0.4 * l)} fill={TP.blossom} opacity={0.14 * l} />}
-            <circle cx={n.x} cy={n.y - 6} r={n.id === LEAD ? 13 : 6 + 7 * v} fill={l > 0 ? (n.id === LEAD ? TP.blossomHot : TP.blossom) : TP.limbDim} opacity={n.id === LEAD ? 0.35 + 0.65 * l : 0.35 + 0.45 * l * (0.35 + 0.65 * v)} />
-          </g>
-        )
+        // ART: leaves are violet marbles; the lit path's leaf the brightest and the only one that throws a glow.
+        const lead = n.id === LEAD
+        return <Marble key={n.id} x={n.x} y={n.y - 6} r={lead ? 14 : 7 + 6 * v} kind="violet" k={lead ? 0.2 + 0.8 * l : 0.15 + 0.55 * l * (0.35 + 0.65 * v)} glow={lead} light={200} />
       })}
     </g>
   )
@@ -338,17 +364,21 @@ const nx = (x: number, k: number) => FOOT_X + (x - FOOT_X) * k
 const polyline = (e: TEdge, k: number) => e.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${nx(x, k).toFixed(1)} ${y.toFixed(1)}`).join('')
 
 export const MiniTreeDefs = memo(function MiniTreeDefs({ id, narrow }: { id: string; narrow: number }) {
-  const limbs = [TRUNK, ...EDGES].map((e) => polyline(e, narrow)).join('')
   const stream = [TRUNK, ...EDGES].filter((e) => e.share > 0.2).map((e) => polyline(e, narrow)).join('')
+  const f = (x: number) => nx(x, narrow)
   return (
     <defs>
       <g id={id}>
         <ellipse cx={FOOT_X} cy={TRUNK.pts[0][1] + 4} rx={120} ry={24} fill={SHADOW} opacity={0.42} />
-        <path d={limbs} fill="none" stroke={TP.limb} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" opacity={0.9} />
-        <path d={stream} fill="none" stroke={TP.stream} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" opacity={0.3} />
+        {/* ART: a tree is a tree; drawn small, so its limbs are drawn thicker and its lit edge wider to stay a tree. */}
+        {[TRUNK, ...EDGES].map((e) => {
+          const [w0, w1] = widths(e)
+          return <Branch key={e.to} d={taper(e, 1, w0 * 1.7, w1 * 1.7, f)} lit={TP.limb} w={7} />
+        })}
+        <path d={stream} fill="none" stroke={TP.stream} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" opacity={0.22} />
         {LEAVES.map((n) => {
           const v = leafK(n.leaf ?? 0)
-          return <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={(7 + 8 * v).toFixed(1)} fill={v > 0.8 ? TP.blossomHot : TP.blossom} opacity={0.55 + 0.4 * v} />
+          return <Marble key={n.id} x={nx(n.x, narrow)} y={n.y - 6} r={10 + 8 * v} kind="violet" k={0.35 + 0.5 * v} glow={false} light={200} />
         })}
       </g>
     </defs>

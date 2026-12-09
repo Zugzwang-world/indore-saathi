@@ -9,7 +9,7 @@
 // MachineSet's `part` puts its bay in the safe area; `at` (0 buckets, 1 history, 2 grove, and between) is for a pan.
 import type { ReactNode } from 'react'
 
-import { ARCH, BRASS, Haze, LAMP, MODEL, STONE, TIME, WOOD, inLight, mixLab } from '../art'
+import { ARCH, BRASS, LAMP, MODEL, STONE, TIME, WOOD, inLight, mixLab } from '../art'
 import type { View } from '../engine/kit'
 import { Depth, PAINT, SET_GROUND, SET_W, Still, f1, rng, type SetAnchor, type SetShot } from './common'
 
@@ -27,9 +27,9 @@ const M = TIME.machine
 const PAL = {
   void: M.sky[0][1],
   wall: mixLab(M.sky[0][1], M.sky[1][1], 0.4),
-  wallLit: mixLab(M.sky[3][1], MODEL.dim, 0.35),
+  wallLit: mixLab(M.sky[3][1], M.ground, 0.4),
   near: '#050309',
-  nearRim: mixLab(MODEL.dim, M.sky[3][1], 0.5),
+  nearRim: mixLab(M.sky[3][1], M.ground, 0.45),
   stone: inLight(STONE.shade, 'machine', 0.15),
   stoneHi: inLight(STONE.shade, 'machine', 0.4),
   brass: BRASS.base,
@@ -47,6 +47,10 @@ const PAL = {
   farLit: LAMP.warm,
   leaf: mixLab(TIME.late.far, '#0E1420', 0.6),
   leafRim: MODEL.dim,
+  /** The garden's back: a dark warm-violet wall to a faint horizon line, and its floor; the quietest thing in the frame. */
+  back: [mixLab(M.sky[0][1], M.ground, 0.25), mixLab(M.sky[1][1], M.ground, 0.4)] as const,
+  backLine: mixLab(mixLab(M.sky[1][1], M.ground, 0.4), LAMP.amber, 0.14),
+  ground: [mixLab(M.sky[1][1], M.ground, 0.45), mixLab(M.sky[0][1], M.ground, 0.3)] as const,
   star: '#FFF3E6',
   haze: M.haze,
   grass: [mixLab(TIME.late.ground, M.sky[0][1], 0.3), mixLab(TIME.late.ground, MODEL.dim, 0.25)] as const,
@@ -168,35 +172,16 @@ export const MACHINE_SHOTS = {
 // In the arcade's own units: bay 0 from 0 to 1600, bay 1 from 1600 to 3200, bay 2 from 3200 to 4800.
 
 function Far() {
-  // Through the garden's openings: the night sky, its stars, a low moonlit haze behind the middle opening, the far trees.
-  const r = rng(31)
-  let stars = ''
-  for (let i = 0; i < 110; i++) { const x = 2 * BAY - 200 + r() * BAY * 1.8, y = -300 + r() * 700, s = 0.5 + r() * 1.3; stars += `M${f1(x)} ${f1(y)}h${f1(s)}v${f1(s)}h${f1(-s)}z` }
-  const tree = (x0: number, x1: number, base: number, h: number) => {
-    let d = `M${x0} ${GROVE.horizon + 60}V${base}`
-    for (let x = x0; x < x1; x += 30 + r() * 40) d += `Q${f1(x + 22)} ${f1(base - h - r() * h * 0.8)} ${f1(x + 48)} ${f1(base - r() * 30)}`
-    return `${d}L${x1} ${GROVE.horizon + 60}Z`
-  }
-  const back = tree(BAY - 1600, 3 * BAY + 2400, GROVE.horizon - 4, 26)
-  const front = tree(BAY - 1600, 3 * BAY + 2400, GROVE.horizon + 6, 40)
-  const mx = 2 * BAY + 320
+  // Behind the garden: a dark warm-violet wall to the horizon (no stars, no moon, no glow), so the trees' own light leads.
   return (
     <>
       <defs>
-        <linearGradient id="mach-sky" x1="0" y1="-300" x2="0" y2={GROVE.horizon} gradientUnits="userSpaceOnUse">
-          {PAL.sky.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />)}
+        <linearGradient id="mach-back" x1="0" y1="-300" x2="0" y2={GROVE.horizon} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={PAL.back[0]} /><stop offset="1" stopColor={PAL.back[1]} />
         </linearGradient>
-        <radialGradient id="mach-moon">
-          <stop offset="0" stopColor={PAL.violet} stopOpacity="0.32" /><stop offset="0.4" stopColor={PAL.violet} stopOpacity="0.1" /><stop offset="1" stopColor={PAL.violet} stopOpacity="0" />
-        </radialGradient>
       </defs>
       <rect x={PAINT.x0} y={PAINT.y0} width={3 * BAY + PAINT.x1 - PAINT.x0} height={PAINT.y1 - PAINT.y0} fill={PAL.void} />
-      <rect x={BAY} y={PAINT.y0} width={2 * BAY + PAINT.x1} height={GROVE.horizon + 60 - PAINT.y0} fill="url(#mach-sky)" />
-      <path d={stars} fill={PAL.star} opacity={0.55} />
-      <ellipse cx={mx} cy={GROVE.horizon - 80} rx={620} ry={380} fill="url(#mach-moon)" />
-      <path d={back} fill={PAL.far} />
-      <path d={back} fill="none" stroke={PAL.leafRim} strokeWidth={2} opacity={0.35} />
-      <path d={front} fill={PAL.leaf} />
+      <rect x={BAY} y={PAINT.y0} width={2 * BAY + PAINT.x1} height={GROVE.horizon + 60 - PAINT.y0} fill="url(#mach-back)" />
     </>
   )
 }
@@ -208,31 +193,28 @@ function Defs() {
         <stop offset="0" stopColor={PAL.wallLit} /><stop offset="1" stopColor={PAL.wall} stopOpacity="0" />
       </radialGradient>
       <radialGradient id="mach-niche" cx="0.5" cy="0.9" r="0.7">
-        <stop offset="0" stopColor={PAL.violet} stopOpacity="0.2" /><stop offset="0.5" stopColor={PAL.warm} stopOpacity="0.05" /><stop offset="1" stopColor={PAL.warm} stopOpacity="0" />
+        <stop offset="0" stopColor={PAL.warm} stopOpacity="0.1" /><stop offset="0.5" stopColor={PAL.warm} stopOpacity="0.035" /><stop offset="1" stopColor={PAL.warm} stopOpacity="0" />
       </radialGradient>
       <radialGradient id="mach-warm">
         <stop offset="0" stopColor={PAL.warm2} stopOpacity="0.3" /><stop offset="0.3" stopColor={PAL.warm} stopOpacity="0.12" /><stop offset="1" stopColor={PAL.warm} stopOpacity="0" />
       </radialGradient>
       <radialGradient id="mach-great" cx="0.5" cy="0.55" r="0.6">
-        <stop offset="0" stopColor={PAL.violet} stopOpacity="0.2" /><stop offset="0.55" stopColor={PAL.warm} stopOpacity="0.05" /><stop offset="1" stopColor={PAL.warm} stopOpacity="0" />
+        <stop offset="0" stopColor={PAL.warm2} stopOpacity="0.1" /><stop offset="0.55" stopColor={PAL.warm} stopOpacity="0.04" /><stop offset="1" stopColor={PAL.warm} stopOpacity="0" />
       </radialGradient>
       <linearGradient id="mach-win" x1="0" y1={WIN.spring - WIN.rise} x2="0" y2={WIN.sill} gradientUnits="userSpaceOnUse">
         {TIME[ARCH.through].sky.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />)}
       </linearGradient>
       <linearGradient id="mach-grass" x1="0" y1={GROVE.horizon} x2="0" y2={900} gradientUnits="userSpaceOnUse">
-        <stop offset="0" stopColor={PAL.haze} stopOpacity="0.9" /><stop offset="0.08" stopColor={PAL.grass[1]} /><stop offset="1" stopColor={PAL.grass[0]} />
+        <stop offset="0" stopColor={PAL.ground[0]} /><stop offset="1" stopColor={PAL.ground[1]} />
       </linearGradient>
-      <radialGradient id="mach-lawn">
-        <stop offset="0" stopColor={PAL.violet} stopOpacity="0.14" /><stop offset="1" stopColor={PAL.violet} stopOpacity="0" />
-      </radialGradient>
       <linearGradient id="mach-floor" x1="0" y1={FLOOR} x2="0" y2={PAINT.y1} gradientUnits="userSpaceOnUse">
         <stop offset="0" stopColor={PAL.floor} /><stop offset="0.12" stopColor={PAL.floor2} /><stop offset="0.4" stopColor={PAL.void} /><stop offset="1" stopColor={PAL.void} />
       </linearGradient>
       <linearGradient id="mach-cone" x1="0" y1={LANTERN_Y} x2="0" y2={FLOOR} gradientUnits="userSpaceOnUse">
         <stop offset="0" stopColor={PAL.warm2} stopOpacity="0.1" /><stop offset="0.6" stopColor={PAL.warm} stopOpacity="0.035" /><stop offset="1" stopColor={PAL.warm} stopOpacity="0.06" />
       </linearGradient>
-      <linearGradient id="mach-chan"x1="0" y1="0" x2={3 * BAY} y2="0" gradientUnits="userSpaceOnUse">
-        <stop offset="0" stopColor={PAL.warm} stopOpacity="0.1" /><stop offset="0.5" stopColor={PAL.warm} stopOpacity="0.16" /><stop offset="1" stopColor={PAL.violet} stopOpacity="0.16" />
+      <linearGradient id="mach-chan" x1="0" y1="0" x2={3 * BAY} y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor={PAL.warm} stopOpacity="0.1" /><stop offset="0.5" stopColor={PAL.warm} stopOpacity="0.14" /><stop offset="1" stopColor={PAL.warm} stopOpacity="0.08" />
       </linearGradient>
     </defs>
   )
@@ -247,8 +229,6 @@ function Walls() {
   const gx = (u: number, d: number) => { const a = grovePoint(u, d); return `${f1(2 * BAY + a.x)} ${f1(a.y)}` }
   let rows = ''
   for (let k = 1; k <= 18; k++) { const d = 1 - Math.pow(k / 14, 0.55) * 1.0; rows += `M${gx(-4, d)}L${gx(4, d)}` }
-  let runs = ''
-  for (let u = -3; u <= 3; u += 0.5) runs += `M${gx(u, -0.6)}L${gx(u, 1)}`
   const niches = NICHE_X.map((x) => arch(x, NICHE_W, NICHE_SPRING, NICHE_RISE))
   // The city seen through the window: a strip of roofs with a few lit windows.
   const r = rng(4)
@@ -302,12 +282,10 @@ function Walls() {
       <path d={`M${2 * BAY} ${GROVE.horizon}H${3 * BAY + PAINT.x1}V${PAINT.y1}H${2 * BAY}Z`} fill="url(#mach-grass)" />
       <clipPath id="mach-garden"><rect x={2 * BAY} y={GROVE.horizon} width={BAY + PAINT.x1} height={PAINT.y1 - GROVE.horizon} /></clipPath>
       <g clipPath="url(#mach-garden)">
-        <path d={rows} stroke={PAL.leafRim} strokeWidth={1.4} opacity={0.5} />
-        <path d={runs} stroke={PAL.leafRim} strokeWidth={1} opacity={0.22} />
+        <path d={rows} stroke={PAL.backLine} strokeWidth={1.2} opacity={0.18} />
       </g>
-      <ellipse cx={2 * BAY + 800} cy={(GROVE.horizon + FLOOR) / 2 + 30} rx={820} ry={170} fill="url(#mach-lawn)" />
       <path d={`M${PAINT.x0} ${FLOOR}H${2 * BAY}`} stroke={PAL.stoneHi} strokeWidth={2} />
-      <Haze color={PAL.haze} o={0.35} y={GROVE.horizon} h={120} x={2 * BAY} w={BAY + PAINT.x1} />
+      <path d={`M${2 * BAY} ${GROVE.horizon}H${3 * BAY + PAINT.x1}`} stroke={PAL.backLine} strokeWidth={1.5} opacity={0.35} />
       <path d={`M120 ${FLOOR + 60}H${3 * BAY - 200}`} stroke="url(#mach-chan)" strokeWidth={4} strokeLinecap="round" />
       <path d={`M120 ${FLOOR + 60}H${3 * BAY - 200}`} stroke="url(#mach-chan)" strokeWidth={34} strokeLinecap="round" opacity={0.22} />
     </>
@@ -351,7 +329,6 @@ function Focus({ k }: { k: number }) {
       <ellipse cx={800} cy={FLOOR + 30} rx={420} ry={60} fill="url(#mach-warm)" />
       <ellipse cx={BAY + 800} cy={480} rx={620} ry={440} fill="url(#mach-great)" />
       <ellipse cx={BAY + 800} cy={FLOOR + 30} rx={520} ry={60} fill="url(#mach-warm)" opacity={0.6} />
-      <ellipse cx={2 * BAY + 800} cy={(GROVE.horizon + FLOOR) / 2 + 30} rx={700} ry={150} fill="url(#mach-lawn)" />
     </g>
   )
 }
