@@ -2,8 +2,9 @@
 // one tree, the real first tree of the Sanitation model, which grows level by level: its first questions in plain words,
 // rows falling to one side or the other by the real split, each leaf filling as a bar as long as the tree's own answer.
 // The tree shrinks to a mark; a row of trees grows beside it, faster and faster, while "Still wrong" shortens on the
-// model's real error; the row gathers into the first seal and each other model forms from its own trees, one at a time,
-// in three groups, the tree count climbing to the files' total. Poster: the 17 seals, the count, "Trained once".
+// model's real error; the row closes into one tree that hops into the first seal, and after a hold each other model
+// forms from its own trees, one at a time, in three groups, the tree count climbing to the files' total. Poster: the 17
+// seals, "17 models, 1,927 decision trees" (each number once), "Trained once".
 // Timeline and calls: docs/loop/lanes/s3.md.
 import type { ReactElement } from 'react'
 import type { AgentId } from '../../../../../shared/types'
@@ -15,7 +16,7 @@ import { figs } from '../figs'
 import { MarkDef, ROOT_CALM, TREE, Tree } from './b4-tree'
 
 const DURATION = 15000
-const KEYS: [number, number, number, number, number] = [1300, 5900, 8650, 11800, 15000]
+const KEYS: [number, number, number, number, number] = [1300, 5900, 8650, 10500, 15000]
 
 // --- the pour: the sheet carried in from beat 3; its rows leave it one after another and stream into the root
 const SHEET = { x: 250, y: 330, w: 400, rows: 18, pitch: 20, h: 13 }
