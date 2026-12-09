@@ -14,6 +14,8 @@ import { CHIEF_AT, CITY_BOX, CityMap, mapFit, RAJWADA, type OnMap } from './map'
 
 const DURATION = 12000
 const FIT = mapFit(CITY_BOX)
+// the city's light is Rajwada's: each figure's warm rim is on the side facing it
+const LIT_X = FIT.at(RAJWADA)?.x ?? 600
 const CHIEF = CHIEF_AT
 const ROW_Y = 792
 const agentX = (i: number) => 600 + (i - 3.5) * 132
@@ -155,7 +157,7 @@ function Reports(a: SceneArgs): ReactElement {
         .map(({ c, i }) => (
           <g key={i}>
             {c.glow > 0 && <circle cx={c.phone[0]} cy={c.phone[1]} r={90 * c.s} fill={`url(#${uid}-phone)`} opacity={c.glow} />}
-            <Citizen x={c.x} y={c.y} s={c.s} look={LOOKS[i]} phone={c.up} glow={c.glow} />
+            <Citizen x={c.x} y={c.y} s={c.s} look={LOOKS[i]} phone={c.up} glow={c.glow} rim={c.x < LIT_X ? 1 : -1} />
           </g>
         ))}
       <defs>

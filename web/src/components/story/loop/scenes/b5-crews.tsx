@@ -12,11 +12,13 @@ import { Big, twoLines } from '../engine/common'
 import { C, FONT_DISPLAY, FONT_TEXT, arc, cam, lerp, ph, shown, smooth } from '../engine/kit'
 import type { SceneArgs, SceneModule } from '../engine/types'
 import type { Thread } from '../data'
-import { CHIEF_AT, CITY_BOX, CityMap, mapFit, type OnMap } from './map'
+import { CHIEF_AT, CITY_BOX, CityMap, mapFit, RAJWADA, type OnMap } from './map'
 
 const DURATION = 12000
 const FIGURE_AT = 9700
 const FIT = mapFit(CITY_BOX)
+// the city's light is Rajwada's: each figure's warm rim is on the side facing it
+const LIT_X = FIT.at(RAJWADA)?.x ?? 600
 const LIST = { x: 30, y: 548, w: 490, row: 52, gap: 8 }
 const rowY = (i: number) => LIST.y + i * (LIST.row + LIST.gap)
 const SEAL_Y = 760
@@ -124,7 +126,7 @@ function Crews(a: SceneArgs): ReactElement {
       })}
       {/* the people at the top spots: their phones still dark */}
       {spots.slice(0, 3).map((s, i) => (
-        <Citizen key={`c${i}`} x={s.at.x - 20} y={s.at.y + 4} s={0.34 * FIT.depthS(s.at.d)} look={((i + 1) % 4) as 0 | 1 | 2 | 3} phone={0} glow={0} />
+        <Citizen key={`c${i}`} x={s.at.x - 20} y={s.at.y + 4} s={0.34 * FIT.depthS(s.at.d)} look={((i + 1) % 4) as 0 | 1 | 2 | 3} phone={0} glow={0} rim={s.at.x - 20 < LIT_X ? 1 : -1} />
       ))}
       {/* crews leave the chief for the list's top three spots */}
       {spots.slice(0, 3).map((s, i) => {
@@ -190,7 +192,7 @@ function Crews(a: SceneArgs): ReactElement {
           </g>
         )
       })}
-      <Big x={600} y={44} text={say('crews')} v={v} o={shown(t, 6600, 500)} />
+      <Big x={560} y={60} text={say('crews')} v={v} o={shown(t, 6600, 500)} />
       {/* the figure: time to fix, first come first served against placed by the chief */}
       {fcfs > 0 && chief > 0 && (
         <g>
