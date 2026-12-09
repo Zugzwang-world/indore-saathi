@@ -66,7 +66,11 @@ const HOLD_B = 150
 const LEG_B = TRAVEL_B + HOLD_B
 const HOME_B = HOP_B + 4 * LEG_B + TRAVEL_B
 export const BUILD_END = HOME_B
-const COUNCIL_B = HOME_B - 150
+const COUNCIL_B = 1300
+/** The year plates: last and quiet, after Forecast's first hold (the crews are out) (list 7). */
+const PLATES_B = HOME_B + 5300 + 2700
+/** BCC's name and its warm hall: a beat after the hook. */
+const BCC_B = 3950
 const YEARS_B = 2850
 /** When the arrival's hook lands (Arrival lights BCC's windows with it). */
 export const HOOK_B = 3250
@@ -75,9 +79,10 @@ export const HOOK_B = 3250
 function citizenPose(b: number, life: number) {
   const base = { ...POSE.phoneInDark, glow: 1 }
   if (b >= PHONE_B + 500) return alive({ ...base, glow: 0.75 }, life, 7)
-  const back = smooth((b - 260) / 260) * (1 - smooth((b - PHONE_B + 120) / 120))
+  const up = smooth(b / 380)
+  const back = smooth((b - 300) / 220) * (1 - smooth((b - PHONE_B + 120) / 120))
   const press = Math.max(0, Math.sin(Math.PI * clamp01((b - PHONE_B + 110) / 220)))
-  return { ...base, lean: -3 * back + 4 * press, tilt: 8 + 6 * back, brow: 0.9 + 0.3 * back, elbowF: 8 + 22 * press, glow: 1 + 0.6 * press }
+  return { ...base, phone: 0.3 + 0.7 * up, glow: 0.4 + 0.6 * up + 0.6 * press, eyesY: 0.2 + 0.5 * up, lean: -3 * back + 4 * press, tilt: 2 + 6 * up + 6 * back, brow: 0.9 + 0.3 * back, elbowF: 8 + 22 * press }
 }
 /** The arrival's light clock: the first lap at speed, then a little slower (list 6). */
 const afterFirstLap = (t: number) => (t <= PERIOD ? t : PERIOD + (t - PERIOD) * 0.85)
@@ -242,7 +247,7 @@ export function Ring(p: RingProps): ReactElement {
   const sc0 = lerp(0.95, 1.08, pt0.d) * big
   const hop = b !== undefined && b < HOP_B ? ease((b - PHONE_B) / (HOP_B - PHONE_B)) : 1
   // the citizen at Report (the arrival only): she stands just left of the big phone, turned to it
-  const cit = at === 0 && b !== undefined ? { x: pt0.x - 70 * sc0, y: pt0.y + 52, s: 0.5 * sc0, pose: citizenPose(b, life) } : null
+  const cit = at === 0 && b !== undefined ? { x: pt0.x - 84 * sc0, y: pt0.y + 60, s: 0.7 * sc0, pose: citizenPose(b, life) } : null
   const citPhone = cit ? phoneSpot({ x: cit.x, y: cit.y, s: cit.s, pose: cit.pose }) : null
   const hopPt = (() => {
     const p2 = g.at(-84)
@@ -277,7 +282,9 @@ export function Ring(p: RingProps): ReactElement {
     const gi = Math.min(1, ge * 3)
     const bob = i === 0 && at === 0 ? 0 : bump(light - stopDeg(i))
     const drop = i % 2 === 0 ? -46 * (1 - ge) * (1 - ge) : 0
-    return { i, pt: drop ? { ...pt, y: pt.y + drop } : pt, sc: sc * (1 + bob) * (ge >= 1 ? 1 : i % 2 === 0 ? lerp(0.85, 1, popOut(ge)) : popOut(ge)), lit, here, gi, hit: hitOf(i), lap: lapOf(i) }
+    const hit = hitOf(i), lap = lapOf(i)
+    const answer = at === 0 && b !== undefined && hit < 900 ? (lap <= 1 ? 0.1 : 0.04) * Math.sin(Math.PI * clamp01(hit / 900)) : 0
+    return { i, pt: drop ? { ...pt, y: pt.y + drop } : pt, sc: sc * (1 + bob + answer) * (ge >= 1 ? 1 : i % 2 === 0 ? lerp(0.85, 1, popOut(ge)) : popOut(ge)), lit, here, gi, hit, lap }
   })
   const back = stations.filter((s) => s.pt.d < 0.5).sort((a, b) => a.pt.d - b.pt.d)
   const front = stations.filter((s) => s.pt.d >= 0.5).sort((a, b) => a.pt.d - b.pt.d)
@@ -292,6 +299,7 @@ export function Ring(p: RingProps): ReactElement {
         onClick={click ? go : undefined} onKeyDown={click ? key : undefined} role={click ? 'button' : undefined} tabIndex={click ? 0 : undefined}
         aria-label={click ? stopName(s.i) : undefined}>
         <Glow x={0} y={-62} r={150} color={s.i === 3 || s.i === 4 ? RC.violet : RC.amber} k={(0.14 + 0.46 * s.lit) * (p.sun ? 0.45 : 1) * (1 - 0.7 * qz)} />
+        {at === 0 && b !== undefined && s.hit < 1100 && <Glow x={0} y={-70} r={190} color={RC.amber} k={(s.lap <= 1 ? 0.9 : 0.35) * Math.sin(Math.PI * clamp01(s.hit / 1100))} />}
         {p.sun && <g className={p.sun.at !== undefined ? 'lr-sunrise' : undefined} style={p.sun.at !== undefined ? { animationDelay: `${p.sun.at}ms` } : undefined}>
           <ellipse cx={14} cy={58} rx={40} ry={66} transform="skewX(-14)" fill={NIGHT} opacity={0.34} />
           <Glow x={0} y={-130} r={110} color={RC.sunrise} k={0.5} />
@@ -337,32 +345,41 @@ export function Ring(p: RingProps): ReactElement {
     if (at !== 0 || b === undefined || building || big < 0.5) return null
     const h4 = hitOf(4), h0 = hitOf(0)
     const swing = h4 < h0 && h4 < 2600 ? smooth(h4 / 380) * (1 - smooth((h4 - 2150) / 350)) : 0
-    const hook = smooth((b - HOOK_B + 200) / 500)
-    const beam = Math.max(swing, 0.4 * hook)
+    const hook = smooth((b - BCC_B) / 500)
+    const beam = Math.max(swing, 0.3 * hook)
     const f = stations[4]
     const lamp = { x: f.pt.x, y: f.pt.y - 128 * 0.86 * f.sc }
     const w = 84
     const t4 = sl - ARRIVE[4]
-    const crewAt = (j: number) => HALL.x + (j - 1) * 64
+    // the road: from under Forecast's lamp, out to the left of the ring and round to the hall's door
+    const A = { x: f.pt.x - 12, y: f.pt.y + 8 }, C = { x: f.pt.x - 170, y: f.pt.y - 40 }, D = { x: HALL.x - 20, y: HALL.y + 46 }
+    const road = (u: number) => ({ x: (1 - u) * (1 - u) * A.x + 2 * (1 - u) * u * C.x + u * u * D.x, y: (1 - u) * (1 - u) * A.y + 2 * (1 - u) * u * C.y + u * u * D.y })
+    // two small groups, one after the other; where each settles at the door
+    const CREWS = [{ g: 0, off: [-58, 0] }, { g: 0, off: [-26, 10] }, { g: 1, off: [16, 2] }, { g: 1, off: [50, 12] }]
+    const fs4 = f.gi
     return (
       <g>
-        {beam > 0.01 && <path d={`M${lamp.x} ${lamp.y} L${HALL.x - w} ${HALL.y + 30} L${HALL.x + w} ${HALL.y + 30} Z`} fill={RC.amber} opacity={0.3 * beam} />}
+        {fs4 > 0.01 && <path d={`M${A.x} ${A.y} Q${C.x} ${C.y} ${D.x} ${D.y}`} fill="none" stroke={RC.track} strokeWidth={22} strokeLinecap="round" opacity={0.55 * fs4} />}
+        {fs4 > 0.01 && <path d={`M${A.x} ${A.y} Q${C.x} ${C.y} ${D.x} ${D.y}`} fill="none" stroke={RC.amber} strokeWidth={2.5} strokeDasharray="2 14" strokeLinecap="round" opacity={0.35 * fs4} />}
+        {beam > 0.01 && <path d={`M${lamp.x} ${lamp.y} L${HALL.x - w} ${HALL.y + 30} L${HALL.x + w} ${HALL.y + 30} Z`} fill={RC.amber} opacity={0.22 * beam} />}
         <Glow x={HALL.x} y={HALL.y + 10} r={180} color={RC.amber} k={0.35 + 0.45 * beam} />
-        {CREW.map((id, j) => {
-          // the first lap: from the ring's floor beside the chief, past the lamp, up the beam to the hall's door; then
-          // they stay there, gathered in its light, and raise a hand each time the beam lands on them again
-          const t = t4 - 200 - j * 320
+        {CREWS.map((c, j) => {
+          // the first lap: out from under the lamp along the road, easing in at the door; they stay there in its light;
+          // the first to arrive points at the hall (the arrival beat); each later lap the beam finds them and a hand goes up
+          const t = t4 - 250 - c.g * 650 - (j % 2) * 140
           if (t <= 0) return null
-          const u = clamp01(t / 1500)
-          const x = lerp(-150 - j * 34, crewAt(j), u), y = lerp(-20 + j * 26, HALL.y + 44, u)
+          const u = ease(t / 2000)
+          const q = road(u), k2 = smooth(u)
+          const x = q.x + c.off[0] * k2 + (j % 2) * 12 * (1 - k2), y = q.y + c.off[1] * k2 + (j % 2) * 8 * (1 - k2)
           const walking = u < 1
-          const step = walking ? Math.sin(life / 140 + j * 2.1) : 0
+          const step = walking ? Math.sin(life / 150 + j * 1.7) * (1 - smooth((u - 0.8) / 0.2)) : 0
+          const point = j === 0 ? smooth((t - 2050) / 300) * (1 - smooth((t - 3300) / 400)) : 0
           const wave = walking ? 0 : swing * Math.max(0, Math.sin((h4 - 300 - j * 180) / 260))
           return (
-            <g key={id} opacity={smooth(u / 0.06)}>
-              <AgentFigure id={id} x={x} y={y - Math.abs(step) * 5 + (walking ? 0 : 1.2 * Math.sin(life / (2300 + 300 * j) + j))} s={lerp(0.62, 0.48, u) * big}
-                look={walking ? -0.5 : 0.35 - 0.3 * j} lean={walking ? -4 : 1.5 * Math.sin(life / (2900 + 250 * j) + 2 * j)}
-                arm={walking ? 14 + 24 * step : 10 + 110 * wave} lit={0.95} rimDx={0} rimDy={-3} eyes={blink(life, j + 4)} dark={0.05} />
+            <g key={j} opacity={smooth(t / 200)}>
+              <AgentFigure id="sanitation" x={x} y={y - Math.abs(step) * 6 + (walking ? 0 : 1.2 * Math.sin(life / (2300 + 300 * j) + j))} s={lerp(0.66, 0.54, u) * big}
+                look={walking ? -0.4 : 0.3 - 0.25 * j} lean={walking ? 3 : 1.5 * Math.sin(life / (2900 + 250 * j) + 2 * j)}
+                arm={walking ? 14 + 24 * step : 10 + Math.max(120 * point, 110 * wave)} lit={0.95} rimDx={0} rimDy={-3} eyes={blink(life, j + 4)} dark={0.05} />
             </g>
           )
         })}
@@ -393,7 +410,7 @@ export function Ring(p: RingProps): ReactElement {
       className="lr" style={{ overflow: 'visible' }}>
       {/* the ground under the ring, and its pool of dusk light */}
       {big > 0.01 && (
-        <g opacity={big * (b === undefined ? 1 : smooth(b / 1400))}>
+        <g opacity={big * (b === undefined ? 1 : smooth((b - 800) / 1300))}>
           <Glow x={g.cx} y={g.cy + 30} r={g.rx * 1.25} color={RC.violetDim} k={p.sun ? 0.25 : 0.55} />
           <ellipse cx={g.cx} cy={g.cy + 18} rx={g.rx + 40} ry={g.ry + 30} fill={RC.night} opacity={0.28} />
         </g>
@@ -410,7 +427,7 @@ export function Ring(p: RingProps): ReactElement {
       {back.map(station)}
       {cit && (
         <g opacity={smooth(((b ?? 1e9) + 60) / 260)}>
-          <Glow x={citPhone!.x} y={citPhone!.y} r={60 * sc0} color={RC.amber} k={0.55} />
+          <Glow x={citPhone!.x} y={citPhone!.y} r={95 * sc0} color={RC.amber} k={0.7} />
           <Citizen who="foodcourt" x={cit.x} y={cit.y} s={cit.s} pose={cit.pose} life={life} seed={7} />
         </g>
       )}
@@ -469,7 +486,7 @@ export function Ring(p: RingProps): ReactElement {
       })}
       {/* the three year marks: 2026, 2027, 2036 */}
       {say1 > 0.01 && p.yearRow !== false && (
-        <g opacity={say1 * (b === undefined ? 1 : smooth((b - YEARS_B) / 500)) * (1 - 0.7 * qz)}>
+        <g opacity={say1 * (b === undefined ? 1 : 0.8 * smooth((b - PLATES_B) / 900)) * (1 - 0.7 * qz)}>
           {(() => {
             const pw = yfs * 2.55 + 18, ph = yfs * 1.22
             const railY = YEARS_Y + ph * 0.5
