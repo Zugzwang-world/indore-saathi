@@ -17,7 +17,7 @@ import { CityMap, mapFit, type OnMap } from './map'
 const DURATION = 12000
 const FIGURE_AT = 9000
 const FIT = mapFit({ x: 30, y: 80, w: 660, h: 400 })
-const LIST = { x: 742, y: 214, w: 436, row: 56, gap: 10 }
+const LIST = { x: 712, y: 214, w: 470, row: 56, gap: 10 }
 const rowY = (i: number) => LIST.y + i * (LIST.row + LIST.gap)
 const SEAL_Y = 590
 const BAR = { x: 640, w: 400, y: 676 }
@@ -29,6 +29,9 @@ const SEALS = [
   ...AGENT_IDS.map((agent, i) => ({ kind: 'ttf' as const, agent, x: 360 + i * 34 })),
   { kind: 'doubt' as const, agent: undefined, x: 660 },
 ]
+
+/** Where each of the three crews stops beside its spot: right, left, right (Rajwada and Sarafa are neighbours). */
+const CREW_DX = [40, -64, 40]
 
 interface Spot { slot: RiskSlot; at: OnMap; chance: number }
 
@@ -118,7 +121,7 @@ function Crews(a: SceneArgs): ReactElement {
         const go = 4800 + i * 150
         if (t < go) return null
         const fromRow: [number, number] = [LIST.x + 12, rowY(finalIdx[i]) + LIST.row / 2]
-        const [x, y] = arc(t, go, 1300, fromRow, [s.at.x + 30, s.at.y + 2], 70)
+        const [x, y] = arc(t, go, 1300, fromRow, [s.at.x + CREW_DX[i], s.at.y + 2], 70)
         const o = ph(t, go, 200)
         return (
           <g key={`k${i}`} opacity={o}>
@@ -128,7 +131,7 @@ function Crews(a: SceneArgs): ReactElement {
         )
       })}
       {top && t > 6100 && (
-        <g opacity={ph(t, 6100, 300) * (1 - ph(t, 10200, 300))}>
+        <g opacity={ph(t, 6100, 300)}>
           <Pin x={top.at.x} y={top.at.y - 70} s={0.7} closed={close} />
         </g>
       )}
@@ -153,7 +156,7 @@ function Crews(a: SceneArgs): ReactElement {
         return (
           <g key={s.slot.key} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc.toFixed(3)})`} opacity={ph(t, go, 200)}>
             <rect x={0} y={0} width={LIST.w} height={LIST.row} rx={14} fill={own ? C.accentInk : C.surface} stroke={own ? C.accent : C.line} strokeWidth={own ? 3 : 2} />
-            <text x={18} y={LIST.row / 2 + 11} fontSize={30} fill={own ? C.accent : C.fg} {...TXT}>{s.slot.place_name.length > 17 ? `${s.slot.place_name.slice(0, 16)}…` : s.slot.place_name}</text>
+            <text x={18} y={LIST.row / 2 + 11} fontSize={30} fill={own ? C.accent : C.fg} {...TXT}>{s.slot.place_name.length > 20 ? `${s.slot.place_name.slice(0, 19)}…` : s.slot.place_name}</text>
             {ch ? (
               <g>
                 <text x={LIST.w - 104} y={LIST.row / 2 + 11} textAnchor="end" fontSize={30} fill={C.muted} {...TXT}>{pct(ch.before)}</text>

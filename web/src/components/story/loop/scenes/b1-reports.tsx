@@ -13,17 +13,19 @@ import type { SceneArgs, SceneModule } from '../engine/types'
 import { CityMap, mapFit, RAJWADA, type OnMap } from './map'
 
 const DURATION = 12000
-const FIT = mapFit({ x: 150, y: 70, w: 900, h: 400 })
-const CHIEF: [number, number] = [600, 600]
-const ROW_Y = 790
+const FIT = mapFit({ x: 120, y: 40, w: 960, h: 440 })
+const CHIEF: [number, number] = [600, 612]
+const ROW_Y = 792
 const agentX = (i: number) => 600 + (i - 3.5) * 132
 const AGENT_AT = new Map(AGENT_IDS.map((id, i) => [id, agentX(i)]))
 const CHIP_S = 0.5
 const WORDS_S = 1.25
+/** Where his report opens with its words: in the band between the city and the chief, right of the chief. */
+const OPEN: [number, number] = [830, 524]
 const REST_S = 0.72
 const CIT_S = 0.62
 /** The four other citizens stand at true places spread over the city. */
-const OTHERS = ['vijay-nagar-square', 'bhawarkua-square', 'khajrana-ganesh', 'airport']
+const OTHERS = ['bapat-square', 'khajrana-ganesh', 'bhawarkua-square', 'chandan-nagar-square']
 const LOOKS: (0 | 1 | 2 | 3)[] = [0, 1, 2, 3, 1]
 /** Lamps light in a ripple out from Rajwada. */
 const RIPPLE = (() => {
@@ -63,7 +65,7 @@ const LINE_TOP: [number, number] = [CHIEF[0], CHIEF[1] + 56]
 
 function Reports(a: SceneArgs): ReactElement {
   const { t, view: v, say, thread, uid } = a
-  const mine = placeOf(thread.place)
+  const mine = (thread.place_id && FIT.at(thread.place_id)) || placeOf(thread.place)
   const people = [mine, ...OTHERS.map((id) => FIT.at(id))].map((p, i) => {
     if (!p) return null
     const r = FIT.at(RAJWADA)
@@ -98,11 +100,11 @@ function Reports(a: SceneArgs): ReactElement {
         if (own && t < leave) {
           // his report opens out of his phone with his words
           const out = smooth(t, 2400, 600)
-          ;[x, y] = [lerp(who.phone[0], who.phone[0] + 60, out), lerp(who.phone[1], who.phone[1] - 96, out)]
+          ;[x, y] = arc(t, 2400, 600, who.phone, OPEN, 20)
           s = lerp(0.2, WORDS_S, out)
           o = ph(t, 2400, 200)
         } else {
-          const from: [number, number] = own ? [who.phone[0] + 60, who.phone[1] - 96] : who.phone
+          const from: [number, number] = own ? OPEN : who.phone
           ;[x, y] = arc(t, leave, own ? 1200 : FLY, from, pile(k), own ? 30 : 46)
           s = own ? lerp(WORDS_S, CHIP_S, ph(t, leave, 500)) : lerp(0.25, CHIP_S, ph(t, leave, 300))
           o = own ? 1 : ph(t, leave, 150)
@@ -141,6 +143,7 @@ function Reports(a: SceneArgs): ReactElement {
     return { id, p, x: lerp(CHIEF[0], agentX(i), p), y: lerp(CHIEF[1], ROW_Y, p), lit: ph(t, arrive.get(id) ?? Infinity, 300) }
   })
   const mineAt = people[0]
+  const west = people[4]
   const sample = thread.sample ? say('sample') : ''
 
   return (
@@ -170,11 +173,11 @@ function Reports(a: SceneArgs): ReactElement {
       {agentsOut.map((g) => (g.p > 0 ? <AgentNode key={g.id} x={g.x} y={g.y} s={lerp(0.4, 1, g.p)} id={g.id} lit={g.lit} /> : null))}
       {chipEls}
       {restEls}
-      <Big x={mineAt ? Math.max(mineAt.x - 150, 120) : 240} y={150} text={say('citizens')} v={v} o={shown(t, 1400, 500)} color={C.fg} />
+      {west && <Big x={west.x - 36} y={west.y - 70} text={say('citizens')} v={v} o={shown(t, 1400, 500)} color={C.fg} anchor="end" />}
       <Big x={CHIEF[0] - 90} y={CHIEF[1] + 14} text={say('chief')} v={v} o={shown(t, 5300, 500)} anchor="end" />
-      <Big x={600} y={ROW_Y + 92} text={say('agents')} v={v} o={shown(t, 8700, 500)} />
+      <Big x={600} y={ROW_Y + 80} text={say("agents")} v={v} o={shown(t, 8700, 500)} />
       {sample && mineAt && (
-        <text x={mineAt.x + 60 + 16 * CIT_S} y={mineAt.y - 104 * CIT_S - 96 + 64} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={30} fill={C.accent} stroke={C.bg} strokeWidth={7} paintOrder="stroke" opacity={shown(t, 2700, 300, 3600, 300)}>
+        <text x={OPEN[0]} y={OPEN[1] + 74} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={30} fill={C.accent} stroke={C.bg} strokeWidth={7} paintOrder="stroke" opacity={shown(t, 2700, 300, 3600, 300)}>
           {sample}
         </text>
       )}

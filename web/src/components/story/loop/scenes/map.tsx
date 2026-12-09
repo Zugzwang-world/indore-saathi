@@ -107,17 +107,16 @@ export function CityMap({ fit, uid, lamp, rajwada = 1, rajwadaS = 0.4, glow = 1,
       {front}
       {names > 0 &&
         fit.all
-          .filter((p) => p.named && p.id !== RAJWADA)
-          .map((p) => (
-            <text key={`n-${p.id}`} x={p.x} y={p.y + 40} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={nameSize} fill={C.fg} opacity={names * 0.9} stroke={C.bg} strokeWidth={7} paintOrder="stroke" strokeLinejoin="round">
-              {p.label}
-            </text>
-          ))}
-      {names > 0 && raj && (
-        <text x={raj.x} y={raj.y + 40} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={nameSize} fill={C.fg} opacity={names * 0.9} stroke={C.bg} strokeWidth={7} paintOrder="stroke" strokeLinejoin="round">
-          {raj.label}
-        </text>
-      )}
+          .filter((p) => p.named)
+          .map((p) => {
+            // Rajwada's name sits under it; the others beside their lamp, on the side away from Rajwada
+            const side = p.id === RAJWADA ? 0 : raj && p.x < raj.x ? -1 : 1
+            return (
+              <text key={`n-${p.id}`} x={p.x + side * 16} y={side ? p.y + 10 : p.y + 40} textAnchor={side < 0 ? 'end' : side > 0 ? 'start' : 'middle'} fontFamily={FONT_TEXT} fontWeight={700} fontSize={nameSize} fill={C.fg} opacity={names * 0.88} stroke={C.bg} strokeWidth={7} paintOrder="stroke" strokeLinejoin="round">
+                {p.label}
+              </text>
+            )
+          })}
     </g>
   )
 }
