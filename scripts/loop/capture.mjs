@@ -23,6 +23,10 @@
 //   node scripts/loop/capture.mjs words [--sizes 1280x720,1440x900,1920x1080] [--steps all|1.1,...] [--arrival] [--closing]
 //                                                                          gate M3: every visible word's drawn size on each
 //                                                                          screen's end frame; words.json; exit 1 if any < 18 px
+//   node scripts/loop/capture.mjs overlap [--steps 1.1,... | --arrival | --closing] [--sizes 1280x720,1920x1080] [--every 250]
+//                                                                          craft: every --every ms and the end frame, text
+//                                                                          too close (<4 px), off the frame, over a band;
+//                                                                          overlap.json; exit 1 if any at an end frame
 //   node scripts/loop/capture.mjs board [--keys]                           the ?board page, whole; --keys the storyboard
 //                                                                          (two key poses and the end frame a step), 1920 wide
 //   node scripts/loop/capture.mjs strip [--tile 1280] [--out DIR]          every screen's end frame, eight to a row, under
@@ -843,9 +847,275 @@ async function flight() {
   }
 }
 
-const RUN = { frames, ghost, still, perf, mp4, board, sitting, strip, words, flight }
+/** Every visible piece of text on the stage as a box, for `overlap` (runs in the page). A piece is an SVG <text> (its
+ *  tspans with it) or an HTML element's own text; visible means drawn (checkVisibility), not an SVG halo copy with no fill,
+ *  at least 0.35 opacity through its ancestors, with area. Each says whose it is: ENGINE's band words (own 'band'), the
+ *  honest label ('foot'), the arrival's head ('head'), or the scene's (null); and its parent's id, so words a scene set
+ *  one to a <text> can be put back together. Also the frames: the stage (the root inside the window), the title band and
+ *  the bottom band. */
+const COLLECT = () => {
+  const vw = innerWidth, vh = innerHeight
+  const root = document.querySelector('.lp-root')
+  if (!root) return null
+  const rr = root.getBoundingClientRect()
+  const box = (r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })
+  const frame = { l: Math.max(0, rr.left), t: Math.max(0, rr.top), r: Math.min(vw, rr.right), b: Math.min(vh, rr.bottom) }
+  const bandEl = root.querySelector('.lp-band'), footEl = root.querySelector('.lp-foot')
+  const SKIP = 'defs, clipPath, mask, symbol, marker, pattern, title, desc, style, script, noscript, .dv-bar, .dv-note, figcaption, .sr-only, .lp-ring.small'
+  const ids = (window.__ovIds ??= new WeakMap())
+  let next = (window.__ovNext ??= 1)
+  const idOf = (e) => { if (!e) return 0; let v = ids.get(e); if (!v) { v = next++; ids.set(e, v) } window.__ovNext = next; return v }
+  const pieces = new Map()
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const text = (n.textContent ?? '').replace(/\s+/g, ' ').trim()
+    if (!text) continue
+    const el = n.parentElement
+    if (!el || el.closest(SKIP)) continue
+    if (el.checkVisibility && !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, opacityProperty: true, visibilityProperty: true })) continue
+    const svg = el instanceof SVGElement
+    // HTML: the nearest box that is not inline (a line's <span>s are part of its paragraph).
+    let host = el
+    if (svg) host = el.closest('text') ?? el
+    else while (host.parentElement && host !== root && getComputedStyle(host).display === 'inline') host = host.parentElement
+    let op = 1
+    for (let e = el; e && e !== document.body; e = e.parentElement) op *= Number(getComputedStyle(e).opacity)
+    if (op < 0.35) continue
+    const cs = getComputedStyle(el)
+    if (svg && (cs.fill === 'none' || Number(cs.fillOpacity) === 0)) continue
+    let r
+    if (svg) r = host.getBoundingClientRect()
+    else { const range = document.createRange(); range.selectNodeContents(n); r = range.getBoundingClientRect() }
+    if (r.width <= 0 || r.height <= 0) continue
+    if (r.right <= frame.l || r.bottom <= frame.t || r.left >= frame.r || r.top >= frame.b) continue
+    const fs = parseFloat(getComputedStyle(host).fontSize)
+    let px
+    if (svg) { const m = host.getScreenCTM?.(); px = m ? fs * Math.hypot(m.c, m.d) : fs }
+    else { const k = el.offsetHeight > 0 ? el.getBoundingClientRect().height / el.offsetHeight : 1; px = fs * (Number.isFinite(k) && k > 0 ? k : 1) }
+    const own = host.closest('.lp-band') ? 'band' : host.closest('.lp-foot') ? 'foot' : host.closest('.lp-head') ? 'head' : null
+    const had = pieces.get(host)
+    if (had) {
+      had.box = { l: Math.min(had.box.l, r.left), t: Math.min(had.box.t, r.top), r: Math.max(had.box.r, r.right), b: Math.max(had.box.b, r.bottom) }
+      if (!svg) had.text = `${had.text} ${text}`
+      continue
+    }
+    // Its frame: the stage's, cut by every box on the way up that clips (an <svg>'s viewport, overflow other than visible).
+    const clip = { ...frame }
+    for (let e = host.parentElement; e && e !== root.parentElement; e = e.parentElement) {
+      const ov = getComputedStyle(e).overflow
+      if (ov && ov !== 'visible' && !(e instanceof SVGElement && e.tagName.toLowerCase() !== 'svg')) {
+        const q = e.getBoundingClientRect()
+        clip.l = Math.max(clip.l, q.left); clip.t = Math.max(clip.t, q.top); clip.r = Math.min(clip.r, q.right); clip.b = Math.min(clip.b, q.bottom)
+      }
+      // An SVG clip-path (a torn card's half): its shapes' box, in the user space of the element that names it.
+      const cp = e instanceof SVGGraphicsElement ? (e.getAttribute('clip-path') ?? '').match(/url\(#([^)]+)\)/) : null
+      const ce = cp ? document.getElementById(cp[1]) : null
+      if (ce && ce.tagName === 'clipPath' && (ce.getAttribute('clipPathUnits') ?? 'userSpaceOnUse') === 'userSpaceOnUse') {
+        const m = e.getScreenCTM()
+        let L = Infinity, T = Infinity, R = -Infinity, B = -Infinity
+        for (const sh of ce.children) {
+          if (!(sh instanceof SVGGraphicsElement)) continue
+          const bb = sh.getBBox()
+          for (const [x, y] of [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]]) {
+            const sx = m.a * x + m.c * y + m.e, sy = m.b * x + m.d * y + m.f
+            L = Math.min(L, sx); T = Math.min(T, sy); R = Math.max(R, sx); B = Math.max(B, sy)
+          }
+        }
+        if (m && R > L && B > T) { clip.l = Math.max(clip.l, L); clip.t = Math.max(clip.t, T); clip.r = Math.min(clip.r, R); clip.b = Math.min(clip.b, B) }
+      }
+    }
+    pieces.set(host, { text: svg ? (host.textContent ?? '').replace(/\s+/g, ' ').trim() : text, px: Math.round(px * 10) / 10, op: Math.round(op * 100) / 100, svg, own, pid: idOf(host.parentElement), box: box(r), clip })
+  }
+  return { frame, band: bandEl ? box(bandEl.getBoundingClientRect()) : null, foot: footEl ? box(footEl.getBoundingClientRect()) : null, items: [...pieces.values()] }
+}
+
+/** Words a scene set one to an SVG <text> (single words, one size, one parent, on one line, a space or so apart) put
+ *  back together as one piece, so a card's line is not read as its words touching each other. */
+function joinWords(items) {
+  const out = []
+  const groups = new Map()
+  for (const it of items) {
+    if (!it.svg || it.own || /\s/.test(it.text)) { out.push(it); continue }
+    const key = `${it.pid}:${Math.round(it.px)}`
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(it)
+  }
+  for (const list of groups.values()) {
+    list.sort((a, b) => a.box.t - b.box.t || a.box.l - b.box.l)
+    const lines = []
+    for (const it of list) {
+      const h = it.box.b - it.box.t
+      const line = lines.find((L) => Math.abs(L.box.t - it.box.t) < 0.3 * h && it.box.l - L.box.r > -0.1 * it.px && it.box.l - L.box.r < 0.7 * it.px)
+      if (line) {
+        line.text = `${line.text} ${it.text}`
+        line.box = { l: Math.min(line.box.l, it.box.l), t: Math.min(line.box.t, it.box.t), r: Math.max(line.box.r, it.box.r), b: Math.max(line.box.b, it.box.b) }
+        line.words++
+      } else lines.push({ ...it, box: { ...it.box }, words: 1 })
+    }
+    out.push(...lines)
+  }
+  return out
+}
+
+const gapOf = (a, b) => {
+  const dx = Math.max(0, Math.max(a.l, b.l) - Math.min(a.r, b.r))
+  const dy = Math.max(0, Math.max(a.t, b.t) - Math.min(a.b, b.b))
+  const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t)
+  return dx === 0 && dy === 0 ? -Math.min(ox, oy) : Math.hypot(dx, dy) // negative: they overlap by that much
+}
+const hits = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5
+
+/** One sample's findings: (a) two pieces overlapping or under 4 px apart (not ENGINE's own band, head or label words,
+ *  not a paragraph's own lines, not a halo's twin); (b) a piece partly outside the stage's frame; (c) a scene's piece
+ *  over the title band or the bottom band. */
+function findings(snap) {
+  const out = []
+  if (!snap) return out
+  // (a) measures the ink, not the em box: a band 0.8 font sizes tall about the box's middle (capitals and most of the
+  // descenders), so tightly set lines whose em boxes overlap are not read as touching.
+  const ink = (x) => { const c = (x.box.t + x.box.b) / 2, k = Math.min((x.box.b - x.box.t) / 2, 0.4 * x.px); return { l: x.box.l, r: x.box.r, t: c - k, b: c + k } }
+  const items = joinWords(snap.items)
+  const scene = items.filter((x) => !x.own)
+  const r1 = (v) => Math.round(v * 10) / 10
+  for (let i = 0; i < scene.length; i++) {
+    for (let j = i + 1; j < scene.length; j++) {
+      const a = scene[i], b = scene[j]
+      const g = gapOf(ink(a), ink(b))
+      if (g >= 4) continue
+      // Words of one set text (one parent, one size, a single word among them): the scene's own layout, moving or not.
+      if (a.svg && b.svg && a.pid === b.pid && Math.abs(a.px - b.px) < 0.6 && (!/\s/.test(a.text) || !/\s/.test(b.text))) continue
+      // A halo's twin: the same words at the same place.
+      if (a.text === b.text && Math.abs(a.box.l - b.box.l) < 2 && Math.abs(a.box.t - b.box.t) < 2) continue
+      // A paragraph's own lines: one parent, one size, stacked and overlapping sideways, their em boxes within 0.6 em.
+      const stacked = Math.min(a.box.r, b.box.r) - Math.max(a.box.l, b.box.l) > 0
+      const dy = Math.max(a.box.t, b.box.t) - Math.min(a.box.b, b.box.b)
+      if (a.pid === b.pid && Math.abs(a.px - b.px) < 0.6 && stacked && dy > -0.6 * a.px && dy < 0.6 * a.px) continue
+      out.push({ kind: 'a', a: a.text.slice(0, 40), b: b.text.slice(0, 40), px: [a.px, b.px], gap: r1(g) })
+    }
+  }
+  for (const x of items) {
+    if (x.own) continue
+    const f = x.clip ?? snap.frame
+    if (x.box.r <= f.l || x.box.l >= f.r || x.box.b <= f.t || x.box.t >= f.b) continue // wholly cut off: not seen
+    const over = Math.max(f.l - x.box.l, x.box.r - f.r, f.t - x.box.t, x.box.b - f.b)
+    if (over > 0.5) out.push({ kind: 'b', a: x.text.slice(0, 40), px: [x.px], out: r1(over) })
+    if (snap.band && hits(x.box, snap.band)) out.push({ kind: 'c', a: x.text.slice(0, 40), b: 'the title band', px: [x.px], into: r1(x.box.b - snap.band.b < 0 ? x.box.b - snap.band.t : snap.band.b - x.box.t) })
+    if (snap.foot && hits(x.box, snap.foot)) out.push({ kind: 'c', a: x.text.slice(0, 40), b: 'the honest label', px: [x.px], into: r1(x.box.b - snap.foot.t) })
+  }
+  return out
+}
+
+/**
+ * Gate craft's machine half (the lead's task at 02:26): `overlap [--steps 1.1,... | --arrival | --closing]
+ * [--sizes 1280x720,1920x1080] [--every 250]`. Each screen sampled every --every ms from its start to its end, then its
+ * end frame (built: life on, CSS animations done). At each sample, every visible piece of text (opacity 0.35 or more
+ * through its ancestors, with area) is checked for (a) two pieces overlapping or under 4 px apart, (b) a piece partly
+ * outside the stage's frame or cut by something that clips it (its <svg>'s viewport, an overflow, an SVG clip-path's box), (c) a scene's piece over the title band or the bottom band (the honest label). ENGINE's own
+ * band, head and label words are left out of (a), and so are words of one set text (an SVG parent's <text>s at one size
+ * with a single word among them) and a paragraph's own lines; (a) measures each piece's ink band (0.8 of its font size
+ * about the middle of its box), not its em box. Text a scene draws in a canvas (a map's labels) is not seen. Prints each
+ * finding once per run of samples (the ms span, the worst gap), writes overlap.json, and exits 1 if anything is found at
+ * an end frame.
+ */
+async function overlap() {
+  const sizes = String(opt('sizes', '1280x720,1920x1080')).split(',').map((x) => x.split('x').map(Number))
+  const every = Number(opt('every', 250))
+  const stepsOpt = opt('steps', undefined)
+  const wantArr = Boolean(opt('arrival', false)), wantClo = Boolean(opt('closing', false))
+  const everything = stepsOpt === undefined && !wantArr && !wantClo
+  const pick = stepsOpt === undefined || stepsOpt === true || stepsOpt === 'all' ? null : new Set(String(stepsOpt).split(',').map((x) => x.trim()))
+  const want = (name) => name === 'arrival' ? everything || wantArr : name === 'closing' ? everything || wantClo
+    : (everything || stepsOpt !== undefined) && (!pick || pick.has(name))
+  const all = []
+  let atEnd = 0
+  const KIND = { a: 'too close', b: 'cut off', c: 'over a band' }
+  for (const [w, h] of sizes) {
+    const { ctx, page, errors } = await open(w, h, 'chapter&capture', false)
+    const screens = []
+    const sample = async (name, ms, end) => {
+      const snap = await page.evaluate(COLLECT)
+      for (const f of findings(snap)) screens.push({ screen: name, ms: Math.round(ms), end, ...f })
+    }
+    const names = []
+    // The arrival: its life from 0 to its build (4 s), then built.
+    if (want('arrival')) {
+      names.push('arrival')
+      for (let ms = 0; ms <= 4000; ms += every) {
+        await page.evaluate((l) => window.__seek(0, l), ms)
+        await setAnimations(page, ms)
+        await sample('arrival', ms, false)
+      }
+      await page.evaluate(() => window.__seek(0, 8000))
+      await setAnimations(page, 60000)
+      await sample('arrival', 8000, true)
+    }
+    for (let at = 1; at <= 6; at++) {
+      const info = await page.evaluate((a) => { window.__loop.go(a, 0, false); return (window.__scene?.steps ?? []).map((s) => s.end) }, at)
+      for (let k = 0; k < info.length; k++) {
+        const name = `${at}.${k + 1}`
+        if (!want(name)) continue
+        names.push(name)
+        await page.evaluate(([a, s]) => window.__loop.go(a, s, false), [at, k])
+        const start = k > 0 ? info[k - 1] : 0, end = info[k]
+        for (let ms = start; ms < end; ms += every) {
+          await page.evaluate(([t, s, l]) => window.__seek(t, l, s), [ms, k, ms - start])
+          await setAnimations(page, ms - start)
+          await sample(name, ms - start, false)
+        }
+        await page.evaluate(([t, s, l]) => window.__seek(t, l, s), [end, k, end - start + 1200])
+        await setAnimations(page, 60000)
+        await sample(name, end - start, true)
+      }
+    }
+    if (want('closing')) {
+      names.push('closing')
+      await page.evaluate(() => window.__loop.go(7, 0, true))
+      let since = 0
+      for (; since <= 8000; since += every) {
+        if (since > 0) await page.evaluate((d) => window.__tick(d), every)
+        await setAnimations(page, since)
+        await sample('closing', since, false)
+      }
+      await page.evaluate(() => window.__tick(1000))
+      await setAnimations(page, 60000)
+      await sample('closing', since + 1000, true)
+    }
+    if (errors.length) console.error(`${w}x${h}: ${errors.length} page errors: ${errors[0]}`)
+    await ctx.close()
+    // One line per finding per run of samples.
+    const runs = new Map()
+    for (const f of screens) {
+      const key = `${f.screen}|${f.kind}|${f.a}|${f.b ?? ''}`
+      const r = runs.get(key)
+      const worst = f.kind === 'a' ? f.gap : f.kind === 'b' ? -f.out : -f.into
+      if (r) { r.to = f.ms; r.n++; r.end ||= f.end; if (worst < r.worst) { r.worst = worst; r.px = f.px } }
+      else runs.set(key, { screen: f.screen, kind: f.kind, a: f.a, b: f.b, from: f.ms, to: f.ms, n: 1, end: f.end, worst, px: f.px })
+    }
+    const lines = [...runs.values()]
+    for (const name of names) {
+      const mine = lines.filter((r) => r.screen === name)
+      const ends = mine.filter((r) => r.end).length
+      atEnd += ends
+      all.push({ screen: name, size: `${w}x${h}`, a: mine.filter((r) => r.kind === 'a').length, b: mine.filter((r) => r.kind === 'b').length, c: mine.filter((r) => r.kind === 'c').length, atEnd: ends, findings: mine, samples: screens.filter((f) => f.screen === name) })
+      console.log(`${name.padEnd(8)} ${`${w}x${h}`.padEnd(10)} ${String(mine.length).padStart(3)} (a ${mine.filter((r) => r.kind === 'a').length}, b ${mine.filter((r) => r.kind === 'b').length}, c ${mine.filter((r) => r.kind === 'c').length}), ${ends} at the end frame`)
+      for (const r of mine) {
+        const what = r.kind === 'a' ? (r.worst < 0 ? `overlap by ${-r.worst} px` : `${r.worst} px apart`) : r.kind === 'b' ? `${-r.worst} px outside` : `${-r.worst} px into`
+        const ms = r.from === r.to ? `${r.from} ms` : `${r.from}-${r.to} ms`
+        console.log(`    ${KIND[r.kind]}: "${r.a}"${r.b ? ` / ${r.kind === 'c' ? r.b : `"${r.b}"`}` : ''} (${r.px.join(' / ')} px), ${what}, ${ms}${r.end ? ', END' : ''}`)
+      }
+    }
+  }
+  const file = join(OUT, 'overlap.json')
+  writeFileSync(file, JSON.stringify({ when: new Date().toISOString(), url: BASE, every, atEnd, screens: all }, null, 1))
+  report.overlap = file
+  report.atEnd = atEnd
+  console.log(`${all.reduce((t, s) => t + s.findings.length, 0)} findings on ${all.filter((s) => s.findings.length).length} of ${all.length} screens, ${atEnd} at an end frame; ${file}`)
+  if (atEnd > 0) process.exitCode = 1
+}
+
+const RUN = { frames, ghost, still, perf, mp4, board, sitting, strip, words, flight, overlap }
 if (!RUN[what]) {
-  console.error(`capture: unknown "${what}" (frames, ghost, sitting, strip, words, flight, still, perf, mp4, board, pair)`)
+  console.error(`capture: unknown "${what}" (frames, ghost, sitting, strip, words, flight, overlap, still, perf, mp4, board, pair)`)
   process.exitCode = 2
 } else {
   try {
