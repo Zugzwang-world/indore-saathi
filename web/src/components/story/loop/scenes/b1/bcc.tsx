@@ -3,7 +3,7 @@
 // of its state: it never reads the clock. Dusk to night is one set by its hour (SET_HOURS: dusk to night); the cast is the
 // set's children (under its foreground), and the set's lights and the scene's own share one bloom.
 import type { ReactNode } from 'react'
-import { AUTO_SEAT, Auto, Bin, Car, Citizen, Crowd, VendorAtStall, Volunteer, guideAtGate, type Pose } from '../../cast'
+import { AUTO_SEAT, Auto, Bin, BinBag, Car, Citizen, Crowd, VendorAtStall, Volunteer, guideAtGate, type Pose } from '../../cast'
 import type { Light } from '../../cast/people'
 import { idle } from '../../cast/people/acts'
 import { LAMP, LIGHT, PHONE } from '../../art'
@@ -66,6 +66,11 @@ const CAR_COLOR = ['#D35F5F', '#5E7FA8']
  * picture says the report before the card does. They roll out with the far lane when the gate opens (beat 5). */
 const JAM = [{ x: 840, c: '#8B6FB0' }, { x: 1010, c: '#C9A44B' }, { x: 1250, c: '#4F8F86' }, { x: 1490, c: '#B5726A' }]
 const JAM_Y = 884
+/** Litter round the overflowing bins (offsets from the bins' anchor, world units). */
+const LITTER = [
+  { x: -18, y: 12, w: 7, r: 20, c: '#D9CBB0' }, { x: 26, y: 14, w: 6, r: -30, c: '#B9C7A0' }, { x: 52, y: 9, w: 8, r: 12, c: '#E0B87A' },
+  { x: 96, y: 13, w: 6, r: 40, c: '#D9CBB0' }, { x: 8, y: 16, w: 5, r: -8, c: '#C99A8A' }, { x: 118, y: 8, w: 7, r: -22, c: '#B9C7A0' },
+]
 /** The dark road's cold: a blue shadow over the parking road while its lamp is dead (gone as the lamp is relit). */
 const COLD = '#14244E'
 
@@ -105,6 +110,17 @@ export function Bcc(s: BccState) {
         </Auto>
         <Bin {...at(SPOT.bins, 12)} full={s.heap} />
         <Bin {...at(SPOT.bins, 34)} full={s.heap * 0.8} />
+        {/* The overflow on the ground (list 3, item 2): bags and litter at the bins' feet while they are full; gone when
+            sanitation has emptied them (beat 5). */}
+        {s.heap > 0.3 && (
+          <g opacity={Math.min(1, (s.heap - 0.3) / 0.4)}>
+            <BinBag x={SPOT.bins.x - 2} y={SPOT.bins.y + 8} s={sAt(SPOT.bins) * 1.05} r={-14} />
+            <BinBag x={SPOT.bins.x + 74} y={SPOT.bins.y + 10} s={sAt(SPOT.bins) * 0.95} r={18} />
+            {LITTER.map((l, i) => (
+              <rect key={i} x={SPOT.bins.x + l.x} y={SPOT.bins.y + l.y} width={l.w} height={l.w * 0.6} rx={1} fill={l.c} opacity={0.85} transform={`rotate(${l.r} ${SPOT.bins.x + l.x} ${SPOT.bins.y + l.y})`} />
+            ))}
+          </g>
+        )}
         {s.man && <Citizen who="foodcourt" {...at(SPOT.man, s.man.dx)} pose={posed(s.man, 11)} light={s.man.light ?? IN_LIGHT.man} />}
         {s.woman && <Citizen who="road" {...at(SPOT.woman, s.woman.dx)} s={sAt(SPOT.woman) * CHEAT} pose={posed(s.woman, 23)} light={s.woman.light ?? IN_LIGHT.woman} />}
         {s.add}
