@@ -34,6 +34,9 @@ export interface FigNode {
   q?: string
   /** A split on the time slot: the slots on each side. */
   slots?: { yes: HourBand[]; no: HourBand[] }
+  /** The share of the history's sanitation rows (60,480) that reach this node (the root 1.0; a split's two sides sum to it):
+   *  how the rows fall, true. Most rows are quiet and go "no" at the root. Absent if the simulator could not run. */
+  share?: number
   days?: { yes: string[]; no: string[] }
 }
 export interface FigRow { place: string; place_id: string; agent: AgentId; slot: HourBand; x: number[]; y: number | null }
@@ -56,7 +59,13 @@ export interface LoopFigs {
     columns: string[]
     rows_source?: string
   }
-  tree: { model: string; index: number; nodes: FigNode[] }
+  tree: {
+    model: string; index: number; nodes: FigNode[]
+    /** Beat 4's "Still wrong" bar, true: the model's Poisson deviance on all its history rows after each of its trees,
+     *  against the first tree's (1.0 down to about 0.58). One value per tree; absent if the simulator could not run. */
+    still_wrong?: number[]
+    still_wrong_source?: string
+  }
   models: { id: string; agent: AgentId | null; kind: 'demand' | 'ttf' | 'doubt'; trees: number }[]
   trees_total: number
   curve: { day: number; hits: number; of: number; rule: number; train: { from: string; to: string; days: number }; test: { from: string; to: string; days: number } }[]
