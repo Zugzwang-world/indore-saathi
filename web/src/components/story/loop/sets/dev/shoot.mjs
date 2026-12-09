@@ -22,6 +22,9 @@ const SHOTS = [
   ['bcc-night-wide', 'set=bcc&time=night'],
   ['bcc-dawn-wide', 'set=bcc&time=dawn&lamp=1&calm=1'],
   ['bcc-night-calm', 'set=bcc&time=night&lamp=1&calm=1'],
+  ['bcc-hour-1.5', 'set=bcc&hour=1.5'],
+  ['bcc-firstLight-wide', 'set=bcc&time=firstLight&lamp=1&calm=1'],
+  ['bcc-late-wide', 'set=bcc&time=late&lamp=1'],
   ['bcc-dusk-anchors', 'set=bcc&time=dusk&anchors&safe'],
   ['bcc-night-parkingRoad', 'set=bcc&time=night&shot=parkingRoad'],
   ['bcc-night-gate2', 'set=bcc&time=night&shot=gate2'],
@@ -36,6 +39,8 @@ const SHOTS = [
   ['machine-grove', 'set=machine&part=grove'],
   ['machine-arcade', 'set=machine&part=history&shot=arcade'],
   ['machine-buckets-anchors', 'set=machine&part=buckets&anchors&safe'],
+  ['machine-history-anchors', 'set=machine&part=history&anchors&safe'],
+  ['machine-grove-anchors', 'set=machine&part=grove&anchors&safe'],
 ]
 
 const browser = await launch()
@@ -54,6 +59,8 @@ if (argv.includes('--film')) {
   const films = [
     ['bcc-lamp', 'set=bcc&time=night&shot=parkingRoad', (k) => ({ lamp: Math.min(1, Math.max(0, (k - 0.2) / 0.5)) })],
     ['bcc-calm', 'set=bcc&time=night', (k) => ({ calm: k, lamp: k })],
+    ['bcc-hour', 'set=bcc&hour=1', (k) => ({ hour: 1 + k })],
+    ['bcc-sunrise', 'set=bcc&hour=5&lamp=1&calm=1', (k) => ({ hour: 5 + k })],
     ['machine-pan', 'set=machine&part=buckets', (k) => ({ at: 2 * (k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k)) })],
   ]
   for (const [name, query, at] of films) {

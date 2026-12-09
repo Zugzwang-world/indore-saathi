@@ -30,7 +30,7 @@ const centroid = (p: P2[]): P2 => [p.reduce((s, q) => s + q[0], 0) / p.length, p
 const HALL_C = centroid(OUT)
 
 /** The hall's walls that face the lens, nearest last, each with its fins and (on the east face) Gate 2's canopy. */
-export interface Wall { glass: P2[]; clad: P2[]; trim: P2[]; fins: [P2, P2][]; mullions: [P2, P2][]; d: number; east: boolean }
+export interface Wall { glass: P2[]; clad: P2[]; trim: P2[]; fins: [P2, P2][]; mullions: [P2, P2][]; slots: P2[][]; d: number; east: boolean }
 function facing(a: P2, b: P2) {
   // The outline runs counter-clockwise or clockwise; a wall faces the lens when the lens is on its outer side.
   const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2
@@ -56,9 +56,11 @@ export const WALLS: Wall[] = OUT.map((a, i) => {
   const fins: [P2, P2][] = []
   for (let k = 1; k < L / 6; k++) { const p = lerp2(a, b, (k * 6) / L); fins.push([project(p[0], p[1], 6.4), project(p[0], p[1], 16.6)]) }
   const mullions: [P2, P2][] = []
+  const slots: P2[][] = []
+  for (let k = 0; k < L / 6 - 1; k++) { const p = lerp2(a, b, (k * 6 + 2) / L), q = lerp2(a, b, (k * 6 + 4.6) / L); slots.push(quad(p, q, 7.6, 15.4)) }
   for (let k = 1; k < L / 4; k++) { const p = lerp2(a, b, (k * 4) / L); mullions.push([project(p[0], p[1], 0.2), project(p[0], p[1], 6.2)]) }
   return {
-    glass: quad(a, b, 0, 6.4), clad: quad(a, b, 6.4, 17), trim: quad(a, b, 16.6, 17.6), fins, mullions,
+    glass: quad(a, b, 0, 6.4), clad: quad(a, b, 6.4, 17), trim: quad(a, b, 16.6, 17.6), fins, mullions, slots,
     d: depthOf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), east: i === eastI,
   }
 }).filter((w): w is Wall => w !== null).sort((p, q) => q.d - p.d)
@@ -174,3 +176,28 @@ export const ROADS: Road[] = (GEO.roads as { k: string; w: number; p: P2[] }[]).
   flush()
   return out
 })
+
+/** Trees along the hall's south and east faces (a few metres out, none in front of Gate 2's canopy), far first: each
+ *  its foot, the top of its trunk and its canopy's radius, on screen. */
+export interface Tree { foot: P2; top: P2; r: number; d: number; seed: number }
+export const TREES: Tree[] = (() => {
+  const out: Tree[] = []
+  const n = OUT.length
+  for (let i = 0; i < n; i++) {
+    const a = OUT[i], b = OUT[(i + 1) % n]
+    if (!facing(a, b)) continue
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const r: P2 = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2
+    let nn: P2 = [r[1], -r[0]]
+    if ((mx - HALL_C[0]) * nn[0] + (my - HALL_C[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]]
+    for (let s = 11; s < L - 6; s += 17) {
+      const p: P2 = [a[0] + r[0] * s + nn[0] * 26, a[1] + r[1] * s + nn[1] * 26]
+      if (Math.hypot(p[0] - G2[0], p[1] - G2[1]) < 30) continue
+      const d = depthOf(p[0], p[1])
+      const h = 6.5 + ((i * 7 + s) % 5) * 0.5
+      out.push({ foot: project(p[0], p[1], 0), top: project(p[0], p[1], h * 0.66), r: (LENS.f * 4.6) / d, d, seed: i * 100 + s })
+    }
+  }
+  return out.sort((p, q) => q.d - p.d)
+})()

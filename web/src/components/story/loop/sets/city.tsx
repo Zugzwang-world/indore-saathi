@@ -1,7 +1,10 @@
-// SETS (B14): Indore at night, seen from the south and above, north at the far edge. The 56 places stand at their true
-// positions (figs.places' u and v, at the places' true width to height); no street is drawn, because no file the loop
-// may read holds the city's streets: the city is its lights, thickest round the places and thinning between them.
-import { C } from '../engine/kit'
+// SETS (B14): Indore late at night, in the look (lamp-light), seen from the south and above, north at the far edge. The 56
+// places stand at their true positions (figs.places' u and v, at the places' true width to height); no street is drawn,
+// because no file the loop may read holds the city's streets: the ground is soft lit blocks, thickest round the places and
+// thinning between them, with the night's sky over the far edge and haze where the two meet.
+import type { ReactNode } from 'react'
+
+import { HALL, Haze, LAMP, TIME, mixLab, shade } from '../art'
 import type { View } from '../engine/kit'
 import { figs } from '../figs'
 import { Depth, PAINT, Still, f1, rng, type SetAnchor, type SetShot } from './common'
@@ -38,85 +41,119 @@ export const CITY_SHOTS = {
   oldCity: { x: CITY_ANCHORS.rajwada.x, y: CITY_ANCHORS.rajwada.y, zoom: 2.4 },
 } satisfies Record<string, SetShot>
 
+/** Late night over the city (ART's TIME.late): cold and deep, blocks in its light, warm windows, a warm light at each place. */
+const T = TIME.late
 const PAL = {
-  sky: ['#06040f', '#0c0820', C.bg],
-  land: '#120d24',
-  land2: '#18122e',
-  haze: '#2a2046',
-  light: C.accent,
-  light2: C.accent2,
-  place: C.fg,
+  sky: T.sky,
+  star: '#FFF3E6',
+  haze: T.haze,
+  land: [shade(T.ground, -0.04), T.ground],
+  block: [mixLab(T.ground, T.far, 0.7), mixLab(T.far, HALL.wall, 0.2), mixLab(T.far, HALL.wall, 0.5), mixLab(T.far, HALL.wall, 0.85)],
+  rim: mixLab(HALL.wall, LAMP.warm, 0.25),
+  window: LAMP.warm,
+  glow: [LAMP.core, LAMP.amber, LAMP.ember],
+  place: LAMP.core,
 }
 
-function Ground() {
-  // City light: a seeded scatter round each place (more for squares, markets and areas), then a thin field between them.
-  const r = rng(56)
-  let dots = '', bright = ''
-  const gauss = () => (r() + r() + r() - 1.5) / 1.5
-  const spread: Record<string, number> = { area: 0.05, square: 0.035, market: 0.03, heritage: 0.025, road: 0.03, venue: 0.02, landmark: 0.025, transport: 0.03 }
-  for (const p of figs.places) {
-    const n = p.type === 'area' || p.type === 'square' ? 34 : 22
-    const sd = spread[p.type] ?? 0.03
-    for (let i = 0; i < n; i++) {
-      const u = p.u + gauss() * sd * 1.2, v = p.v + gauss() * sd * ASPECT
-      const a = cityPoint(u, v)
-      const z = (0.9 + r() * 1.6) * a.s
-      if (r() < 0.18) bright += `M${f1(a.x)} ${f1(a.y)}h${f1(z)}v${f1(z * 0.7)}h${f1(-z)}z`
-      else dots += `M${f1(a.x)} ${f1(a.y)}h${f1(z)}v${f1(z * 0.7)}h${f1(-z)}z`
-    }
-  }
-  // The field between: denser near any place, none far from all of them.
-  for (let i = 0; i < 900; i++) {
-    const u = -0.05 + r() * 1.1, v = -0.05 + r() * 1.1
-    let dmin = 9
-    for (const p of figs.places) { const d = Math.hypot(p.u - u, (p.v - v) / ASPECT); if (d < dmin) dmin = d }
-    if (r() > Math.exp(-dmin * 9)) continue
-    const a = cityPoint(u, v), z = (0.8 + r()) * a.s
-    dots += `M${f1(a.x)} ${f1(a.y)}h${f1(z)}v${f1(z * 0.7)}h${f1(-z)}z`
-  }
-  const far = cityPoint(0.5, -1.2).y
+/** How near (u, v) is to the nearest place, 0..1: the city is thick round its places. */
+function density(u: number, v: number) {
+  let d = 9
+  for (const p of figs.places) { const e = Math.hypot(p.u - u, (p.v - v) / ASPECT); if (e < d) d = e }
+  return Math.exp(-d * 7)
+}
+
+function Sky() {
+  const r = rng(57)
+  let stars = ''
+  for (let i = 0; i < 160; i++) { const x = PAINT.x0 + r() * (PAINT.x1 - PAINT.x0), y = PAINT.y0 + r() * (FAR - PAINT.y0 - 40), s = 0.5 + r() * 1.4; stars += `M${f1(x)} ${f1(y)}h${f1(s)}v${f1(s)}h${f1(-s)}z` }
   return (
     <>
       <defs>
-        <linearGradient id="city-sky" x1="0" y1={PAINT.y0} x2="0" y2={far} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={PAL.sky[0]} /><stop offset="0.7" stopColor={PAL.sky[1]} /><stop offset="1" stopColor={PAL.sky[2]} />
+        <linearGradient id="city-sky" x1="0" y1={PAINT.y0} x2="0" y2={FAR + 40} gradientUnits="userSpaceOnUse">
+          {PAL.sky.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />)}
         </linearGradient>
-        <linearGradient id="city-land" x1="0" y1={far} x2="0" y2={900} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={PAL.haze} /><stop offset="0.25" stopColor={PAL.land} /><stop offset="1" stopColor={PAL.land2} />
+      </defs>
+      <rect x={PAINT.x0} y={PAINT.y0} width={PAINT.x1 - PAINT.x0} height={FAR + 200 - PAINT.y0} fill="url(#city-sky)" />
+      <path d={stars} fill={PAL.star} opacity={0.5} />
+    </>
+  )
+}
+const FAR = cityPoint(0.5, -0.6).y
+
+function Ground() {
+  // Soft lit blocks on a grid of ground cells, each kept with a chance that falls off away from every place; windows in the
+  // thicker ones. A block is a ground quad (no extrusion), so nothing reads as a street: the gaps are only gaps.
+  const r = rng(56)
+  const tones = ['', '', '', '']
+  let win = '', rims = ''
+  const cu = 0.019, cv = cu * ASPECT
+  let row = 0
+  for (let v = -0.6; v < 1.25; v += cv, row++) for (let u = -0.35 + (row % 3) * cu * 0.33; u < 1.35; u += cu) {
+    const k = density(u + cu / 2, v + cv / 2)
+    if (r() > 0.06 + k * 1.05) continue
+    // An irregular block: its size, place in the cell and turn on the ground all seeded, so the gaps never line up as streets.
+    const w = cu * (0.35 + r() * 0.6 + k * 0.2), h = cv * (0.35 + r() * 0.6 + k * 0.2)
+    const cu0 = u + cu / 2 + (r() - 0.5) * cu * 0.6, cv0 = v + cv / 2 + (r() - 0.5) * cv * 0.6
+    const th = (r() - 0.5) * 0.7, c = Math.cos(th), sn = Math.sin(th)
+    const at = (x: number, y: number) => cityPoint(cu0 + x * c - (y / ASPECT) * sn, cv0 + (x * sn + (y / ASPECT) * c) * ASPECT)
+    const q = [at(-w / 2, -h / 2), at(w / 2, -h / 2), at(w / 2, h / 2), at(-w / 2, h / 2)]
+    const i = k > 0.62 ? 3 : k > 0.4 ? 2 : k > 0.2 ? 1 : 0
+    tones[i] += `M${f1(q[0].x)} ${f1(q[0].y)}L${f1(q[1].x)} ${f1(q[1].y)}L${f1(q[2].x)} ${f1(q[2].y)}L${f1(q[3].x)} ${f1(q[3].y)}Z`
+    if (i >= 2) rims += `M${f1(q[0].x)} ${f1(q[0].y)}L${f1(q[1].x)} ${f1(q[1].y)}`
+    const n = i === 3 ? 3 : i === 2 ? 2 : r() < 0.4 ? 1 : 0
+    for (let j = 0; j < n; j++) {
+      const a = at((r() - 0.5) * w, (r() - 0.5) * h), z = (0.9 + r() * 1.1) * a.s
+      win += `M${f1(a.x)} ${f1(a.y)}h${f1(z)}v${f1(z * 0.75)}h${f1(-z)}z`
+    }
+  }
+  return (
+    <>
+      <defs>
+        <linearGradient id="city-land" x1="0" y1={FAR} x2="0" y2={900} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={PAL.haze} /><stop offset="0.18" stopColor={PAL.land[0]} /><stop offset="1" stopColor={PAL.land[1]} />
         </linearGradient>
-        <radialGradient id="city-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor={PAL.light} stopOpacity="0.16" /><stop offset="1" stopColor={PAL.light} stopOpacity="0" />
+        <radialGradient id="city-glow">
+          <stop offset="0" stopColor={PAL.glow[0]} stopOpacity="0.3" /><stop offset="0.3" stopColor={PAL.glow[1]} stopOpacity="0.12" /><stop offset="1" stopColor={PAL.glow[2]} stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect x={PAINT.x0} y={PAINT.y0} width={PAINT.x1 - PAINT.x0} height={far - PAINT.y0} fill="url(#city-sky)" />
-      <rect x={PAINT.x0} y={far} width={PAINT.x1 - PAINT.x0} height={PAINT.y1 - far} fill="url(#city-land)" />
+      <rect x={PAINT.x0} y={FAR} width={PAINT.x1 - PAINT.x0} height={PAINT.y1 - FAR} fill="url(#city-land)" />
+      {tones.map((d, i) => <path key={i} d={d} fill={PAL.block[i]} />)}
+      <path d={rims} stroke={PAL.rim} strokeWidth={0.7} opacity={0.4} />
       {figs.places.map((p) => {
         const a = CITY_ANCHORS[p.id]
-        const rx = (p.type === 'area' || p.type === 'square' ? 70 : 48) * a.s
+        const rx = (p.type === 'area' || p.type === 'square' ? 80 : 56) * a.s
         return <ellipse key={p.id} cx={a.x} cy={a.y} rx={rx} ry={rx * CITY_SQUASH * 1.4} fill="url(#city-glow)" />
       })}
-      <path d={dots} fill={PAL.light} opacity={0.5} />
-      <path d={bright} fill={PAL.light2} opacity={0.85} />
+      <path d={win} fill={PAL.window} opacity={0.75} />
+      {/* Haze where the far city meets the sky. */}
+      <Haze color={PAL.haze} o={0.5} y={FAR + 10} h={220} x={PAINT.x0} w={PAINT.x1 - PAINT.x0} />
     </>
   )
 }
 
-/** The 56 places: a small steady light each (the scenes draw what happens there). */
+/** The 56 places: a small steady warm light each (the scenes draw what happens there). */
 function Places() {
   let d = ''
   for (const p of figs.places) {
     const a = CITY_ANCHORS[p.id], r = 2.6 * a.s
     d += `M${f1(a.x - r)} ${f1(a.y)}a${f1(r)} ${f1(r * 0.8)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r * 0.8)} 0 1 0 ${f1(-2 * r)} 0`
   }
-  return <path d={d} fill={PAL.place} opacity={0.9} />
+  return <path d={d} fill={PAL.place} opacity={0.95} />
 }
 
-export function CitySet(p: { time: 'night'; view: View; uid?: string }) {
+/** The places' lights alone, for the scene's KIT `Lights`. */
+export function CityLights() {
+  return <Depth depth={0.5}><Places /></Depth>
+}
+
+export function CitySet(p: { time?: 'night' | 'late'; view: View; uid?: string; children?: ReactNode }) {
   void p
   return (
     <g className="set-city">
+      <Depth depth={1} still name="Indore at night: the sky"><Still k="city-sky" draw={() => <Sky />} /></Depth>
       <Depth depth={0.5} still name="Indore at night: the ground"><Still k="city" draw={() => <Ground />} /></Depth>
-      <Depth depth={0.5} still name="Indore at night: the places"><Still k="city" draw={() => <Places />} /></Depth>
+      <Depth depth={0.5} still name="Indore at night: the places"><Still k="city-places" draw={() => <Places />} /></Depth>
+      {p.children}
     </g>
   )
 }
