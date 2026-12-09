@@ -78,6 +78,17 @@ The night passes as the chapter does; the city learns overnight and is ready by 
 
 One room, deep night, lit only by what is in it: a long wooden counter (`WOOD`), the far wall of windows that become the nights (unlit until beat 3), one hanging lantern. **Five buckets, five everyday vessels** (`VESSEL`), drawn in this light with beads of light as tokens: Recent reports, a woven basket (`CANE`); Time, a brass lota with a clock (`BRASS`); The city's calendar, a wooden box with a tear-off calendar (`WOOD`); Weather, a clay pot with a painted sun (`CLAY`); The city right now, a glass jar with a small skyline (`GLASS`). **What comes from the city** comes through direction 1's **scalloped arch** (`ARCH`, brass, the `late` night city seen through it), never off the card. Beads: `<Bead amber? />` (`BEAD.pale` as it is, `BEAD.amber` moved).
 
+## The machine's things are things (`things.png`, beats 2 to 5)
+
+Beats 2 to 5 are the same world as the street: objects in light, never diagrams on black. The plate shows today's dot beside the drawn thing at the middle shot. All parts in `loop/art` (`things.tsx`).
+- **A bead is a marble:** glass or brass, with a body darker at its edge, a core, a highlight towards the light and, at rest, a contact shadow: `<Marble kind="amber|violet|pale|dark|brass" rest />` (`<Bead>` now draws one). Never a flat glowing dot.
+- **A row is a rail:** a wooden strip with a socket for each bead, the beads seated in it: `<Rail beads={[...]} plate="19:10" />`. Its time is engraved on a brass plate at the rail's end, never a pill.
+- **A tree is a tree:** a trunk and branches with thickness and a lit edge, `<Branch d={limb(x0, y0, cx, cy, x1, y1, w0, w1)} />` in `BARK` with the models' violet on the lit side; leaves are violet marbles. Never nodes and hairlines.
+- **A night is a lit window:** `<NightWindow k={0..1} />` (frame, panes, sill, light spilling down the wall); an unlit night is dark glass.
+- **A pool on the map is light on a drawn ground:** `<GroundPool />` lights the blocks it falls on; never a blob over speckles.
+- **No icon sits in a circle. No pill. No badge.** An icon is painted on a thing (a vessel, a plate, a slip of `PAPER`).
+- **One material palette:** `WOOD`, `BRASS`, `GLASS`, `PAPER` (and `BARK` for the models' trees), lit by `LAMP` and `MODEL` light.
+
 ## Labels (`labels.png`)
 
 `<Label x y text size tone anchor to long />`: Nunito 800, **cream or amber on the dark**, **at least 30 units** (the lead's change from 28), sentence case, **at most four words** for a name (a line appendix A gives may be longer: pass `long`), a **leader** (a hairline to a small dot on the thing) when it does not touch its thing, a **soft halo** of night behind (two strokes, no filter), **never a box**, no arrows or "A · B" strings, no small capitals. In development a label that breaks a rule warns in the console. In HTML: `labelCss(size, tone)`. Text and numbers never bounce or squash.

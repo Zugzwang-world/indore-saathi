@@ -1,7 +1,8 @@
 // B14 ART: the look's drawn helpers. A label, the grain, a sky, haze, the edge that meets the page, a rim, a bead.
 // Each is a pure function of its props (no clock, no randomness). Tokens are in ./index.ts; ART.md shows them.
 import { useId, type ReactNode } from 'react'
-import { BEAD, EDGE, GRAIN, LABEL, LIGHT, TIME, alpha, type Stops, type TimeOfDay } from './tokens'
+import { Marble } from './things'
+import { EDGE, GRAIN, LABEL, LIGHT, TIME, alpha, type Stops, type TimeOfDay } from './tokens'
 
 const useUid = () => useId().replace(/:/g, '')
 
@@ -221,20 +222,11 @@ export function RimFilter({ id, rim, w = LIGHT.rim.middle, light = 200, o = LIGH
 
 // ---- a bead of light -------------------------------------------------------------------------------------------------
 
-/** A signal as a bead of light: pale (as it is) or amber (this report moved it). r in units; k its brightness 0..1. */
-export function Bead({ x, y, r = 10, amber = false, k = 1 }: { x: number; y: number; r?: number; amber?: boolean; k?: number }) {
-  const id = useUid()
-  const g = amber ? BEAD.amber : BEAD.pale
-  return (
-    <g opacity={0.35 + 0.65 * Math.max(0, Math.min(1, k))}>
-      <defs>
-        <radialGradient id={`bd${id}`} cx="0.4" cy="0.38" r="0.62">
-          <stop offset="0" stopColor={g[0]} />
-          <stop offset="0.38" stopColor={g[1]} />
-          <stop offset="1" stopColor={g[2]} />
-        </radialGradient>
-      </defs>
-      <circle cx={x} cy={y} r={r} fill={`url(#bd${id})`} />
-    </g>
-  )
+/**
+ * A signal as a bead: a glass marble, pale (as it is) or amber (this report moved it), with its highlight, its core and
+ * (with `rest`) its contact shadow (`Marble` in ./things; ART.md, "The machine's things are things"). r in units; k its
+ * brightness 0..1 (0 an unlit marble).
+ */
+export function Bead({ x, y, r = 10, amber = false, k = 1, rest = false }: { x: number; y: number; r?: number; amber?: boolean; k?: number; rest?: boolean }) {
+  return <Marble x={x} y={y} r={r} kind={amber ? 'amber' : 'pale'} k={0.25 + 0.75 * Math.max(0, Math.min(1, k))} rest={rest} />
 }

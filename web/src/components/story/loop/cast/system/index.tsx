@@ -172,12 +172,20 @@ export type { VesselGeom } from './vessels'
 // ------------------------------------------------------------------ the history
 
 export type NightKind = 'plain' | 'event' | 'large' | 'festival' | 'rain' | 'tonight'
+/** A festival night's string of lights: five bulbs along the wire M-16 -15 Q0 -1 16 -15, in ART's cloth colours. */
+const FESTOON: [number, number, string][] = [0.12, 0.31, 0.5, 0.69, 0.88].map((t, i) => {
+  const u = 1 - t
+  const bx = u * u * -16 + 2 * u * t * 0 + t * t * 16
+  const by = u * u * -15 + 2 * u * t * -1 + t * t * -15
+  return [bx, by, [LOOK.cloth.rose.lit, LOOK.cloth.marigold.lit, LOOK.cloth.sky.lit, LOOK.cloth.leaf.lit, LOOK.cloth.rani.lit][i]]
+})
 
 /**
  * One night, 36 x 42 about its centre: a window in the wall of nights, shaped as ART's panel 06 draws them (52 x 60,
  * here at the stub's width). Dark (the machine's far wall) until lit 0..1; lit in history's cream (LAMP.glass), or, for
  * tonight, the citizen's amber with its glow. glow 0..1 varies a night's brightness (panel 06: 0.55 to 0.95). kind
- * marks it faintly in the pane: an event a small star, a large event a big one, a festival a diya's flame, rain streaks.
+ * marks it faintly in the pane: an event a small star, a large event a big one, a festival a string of festival lights
+ * (a sagging wire with five small coloured bulbs across the window's top; no religious symbol), rain streaks.
  * One piece for beat 3's wall (S2) and beat 6's orbit (S4).
  */
 export function NightTile({ x, y, s = 1, o, kind = 'plain', lit = 1, glow }: At & { kind?: NightKind; lit?: number; glow?: number }) {
@@ -193,7 +201,12 @@ export function NightTile({ x, y, s = 1, o, kind = 'plain', lit = 1, glow }: At 
       {l > 0 && <rect x={-18} y={-21} width={36} height={42} rx={4.5} fill={col} opacity={l * (0.55 + 0.4 * g)} />}
       {l > 0 && kind === 'event' && <path d="M0 -6 L1.8 -1.8 L6 -1.8 L2.6 1 L3.8 5.4 L0 2.8 L-3.8 5.4 L-2.6 1 L-6 -1.8 L-1.8 -1.8 Z" fill={mark} opacity={0.7 * l} />}
       {l > 0 && kind === 'large' && <path d="M0 -11 L3 -3.5 L11 -3.5 L4.6 1.6 L6.8 9.4 L0 5 L-6.8 9.4 L-4.6 1.6 L-11 -3.5 L-3 -3.5 Z" fill={mark} opacity={0.7 * l} />}
-      {l > 0 && kind === 'festival' && <g opacity={0.75 * l}><path d="M-8 8 Q0 15 8 8 Z" fill={mark} /><path d="M0 6 Q-4 0 0 -8 Q4 0 0 6 Z" fill={LAMP.ember} /></g>}
+      {l > 0 && kind === 'festival' && (
+        <g opacity={0.9 * l}>
+          <path d="M-16 -15 Q0 -1 16 -15" fill="none" stroke={mark} strokeWidth={1.4} />
+          {FESTOON.map(([bx, by, c], i) => <circle key={i} cx={bx} cy={by + 2.6} r={2.9} fill={c} />)}
+        </g>
+      )}
       {l > 0 && kind === 'rain' && <path d="M-6 -9 L-9 3 M1 -9 L-2 3 M8 -9 L5 3" stroke={mark} strokeWidth={2.2} strokeLinecap="round" opacity={0.6 * l} />}
     </g>
   )

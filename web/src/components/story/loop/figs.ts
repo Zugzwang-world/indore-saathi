@@ -13,7 +13,8 @@
 //   0 (chapter):  sample, start, simulated; arrival: hook, years.0, years.1, years.2
 //   1 summit:     place, date, chief, sample                     (the reports' words and times: summit.reports; agent names: agentName())
 //   2 signals:    reads, recent, time, calendar, weather, now, from_report, from_city, signals, sample
-//   3 history:    places_real, festivals, monsoon, events, behaves, people, days, places, reports, col, tonight, label
+//   3 history:    places_real, festivals, monsoon, events, behaves, people, days, places, reports, col, tonight, label,
+//                 unit_place, unit_slot, unit_night, stack
 //   4 trees:      corrects, wrong, demand, ttf, doubt, total, lgbm, once, yes, no
 //   5 forecast:   legend, summit_tonight, crews, fixed, label   (the decisions' words: summit.tonight.decisions[].what)
 //   6 next:       question, day1, guesses, day90, seen1, seen90, crowd1, garbage1, light1, crowd90, crowd, garbage, light,
@@ -61,7 +62,12 @@ export interface FigNode {
   share?: number
   days?: { yes: string[]; no: string[] }
 }
-export interface FigRow { place: string; place_id: string; agent: AgentId; slot: HourBand; x: number[]; y: number | null }
+export interface FigRow {
+  place: string; place_id: string; agent: AgentId; slot: HourBand
+  /** The night, "2026-08-14". */
+  date: string
+  x: number[]; y: number | null
+}
 export interface LoopFigs {
   made_at: string
   from: string[]

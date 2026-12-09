@@ -244,9 +244,9 @@ export default function LoopPanel(p: { head?: LoopHead }) {
       <GrainBox style={{ left: -railL, width: sceneW }} />
       {beat && (
         <div className="lp-band" key={`band${at}`}>
-          <div className="lp-band-words" key={`w${at}-${step}`}>
+          <div className="lp-band-words" key={`w${at}`}>
             <h3 className="lp-title">{titleOf(at)}</h3>
-            <p className="lp-line">{lineOf(at, step)}</p>
+            <BandLine at={at} step={step} />
           </div>
           <Marks at={at} />
         </div>
@@ -272,6 +272,26 @@ export default function LoopPanel(p: { head?: LoopHead }) {
       )}
       <FloatingRing thumb={thumb} large={large} at={at} own={own} />
       <p className="lp-foot">{MODEL_LABEL}</p>
+    </div>
+  )
+}
+
+/**
+ * The step's line under the beat's title. A beat change brings the whole band in (keyed by the beat); a step change inside
+ * a beat keeps the title still and crosses only the line: the last step's line fades out where the new one fades in.
+ */
+function BandLine({ at, step }: { at: number; step: number }) {
+  const last = useRef({ at, step })
+  const prev = useRef<{ at: number; step: number } | null>(null)
+  if (last.current.at !== at || last.current.step !== step) {
+    prev.current = last.current.at === at ? last.current : null
+    last.current = { at, step }
+  }
+  const p = prev.current
+  return (
+    <div className="lp-lines">
+      {p && <p className="lp-line lp-line-out" key={`o${p.step}`} aria-hidden="true">{lineOf(p.at, p.step)}</p>}
+      <p className="lp-line lp-line-in" key={`i${step}`}>{lineOf(at, step)}</p>
     </div>
   )
 }
