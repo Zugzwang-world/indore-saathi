@@ -67,6 +67,9 @@ export const MAIN: number[] = (() => {
   }
   return out
 })()
+/** Round 6: the leaf the row lands on (the main path's end), and the light's move along the path towards it. */
+export const LAND = (() => { const n = NODES.get(MAIN[MAIN.length - 1]); return { x: n?.x ?? 800, y: n?.y ?? 300 } })()
+export const seek1 = (t: number) => phase(t, 3000 + D, 3200, 'inOut')
 const ON_MAIN = new Set(MAIN)
 export const onMain = (id: number) => id < 0 || ON_MAIN.has(id)
 
@@ -157,6 +160,9 @@ export const SHOTS1: Shot[] = (() => {
   out.push({ at: TRAVEL[0] + TRAVEL[1], x: R.x + 40, y: 600, zoom: 1.04, ease: 'out' })
   // Up with the trunk to the whole tree, then still while the questions are asked (list 3: lock the camera).
   out.push({ at: LEVEL[1][0] + LEVEL[1][1], x: 790, y: 404, zoom: 0.97, ease: 'inOut' })
-  out.push({ at: S1.figureAt, x: 790, y: 402, zoom: 0.97, ease: 'inOut' })
+  // Round 6: the frame drifts with the path towards the leaf it lands on, so that leaf ends nearer the middle, in the light.
+  const LANDED = { x: 790 + (LAND.x - 790) * 0.4, y: 402 + (LAND.y - 402) * 0.12, zoom: 1 }
+  out.push({ at: S1.figureAt, ...LANDED, ease: 'inOut' })
+  out.push({ at: S1.end - 10, ...LANDED, ease: 'inOut' })
   return out
 })()

@@ -15,7 +15,7 @@ import { cellsOf } from '../b2/model'
 import { B3_LAST_SHOT } from '../b3/geom'
 import { Ledger, rowY } from '../b3/ledger'
 import { COL0, COLW, FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, groveTree, lanternAt, type Patch } from './grove'
-import { ASKED, CHOSEN, ask1, bead1, beads1, pour1, grow1, piles1, HX, LEAVING, LS, LX, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1 } from './s1-one-tree'
+import { ASKED, CHOSEN, LAND, seek1, ask1, bead1, beads1, pour1, grow1, piles1, HX, LEAVING, LS, LX, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1 } from './s1-one-tree'
 import { back2, count2, drop, fall2, left2, warm2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
 import { RUN0, RUN1, flare3, gatherMid3, gather3, ground3, groupLabel3, landAt, litAt, lantern3, leave3, lgbm3, lit3, once3, patch3, S3, SHOTS3, shrink3, swap3, total3 } from './s3-seventeen'
 import { CHANNEL_Y, FLOOR, INFLOW, LEAVES, ROOT, SHEET_EDGE, TRUNK } from './tree'
@@ -100,6 +100,9 @@ const CELLS: number[] = (() => {
   }
   return out
 })()
+/** Round 6: the row rides the stream and the trunk as a small strip (RIDE_S), its beads centred on the path (CELL_MID). */
+const CELL_MID = -(CELLS[0] + CELLS[CELLS.length - 1]) / 2
+const RIDE_S = 0.32
 
 /**
  * One row, shown as a row once: lifted out of the sheet and drawn large over a soft shadow, its place and its eighteen
@@ -114,11 +117,11 @@ function CarriedRow({ t, uid }: { t: number; uid: string }) {
       {gather < 1 && (
         <g>
           <rect x={ROW.x - 400 * s} y={ROW.y - 10 * s} width={800 * s} height={40 * s} rx={14 * s} fill={SHADOW} opacity={0.5 * lift * (1 - gather)} />
-          <RowStrip x={ROW.x} y={ROW.y} s={s} shown={gather > 0 ? 0 : 18} o={1 - gather} />
-          {gather > 0 && CELLS.map((c, i) => <circle key={i} cx={(ROW.x + c * s * (1 - gather)).toFixed(1)} cy={ROW.y} r={(9 * s).toFixed(1)} fill={`url(#${uid}-bead)`} />)}
+          {/* Round 6: the row never becomes a plain dot: it shrinks, still a strip of the same dots in the same order. */}
+          <RowStrip x={ROW.x + CELL_MID * RIDE_S * gather} y={ROW.y} s={s * (1 - gather) + RIDE_S * gather} shown={18} />
         </g>
       )}
-      {gather >= 1 && b.k > 0 && <circle cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r={12} fill={`url(#${uid}-bead)`} opacity={b.k} />}
+      {gather >= 1 && b.k > 0 && <RowStrip x={b.x + CELL_MID * RIDE_S} y={b.y} s={RIDE_S} shown={18} o={b.k} />}
     </g>
   )
 }
@@ -428,7 +431,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {(() => {
           // List 7: in 4.3 the cone first holds the one model in the centre (m), then follows it to its place (c).
           const e = phase(t, 2300, 1300, 'inOut'), a = phase(t, 8200, 1500, 'inOut'), m = gatherMid3(t), c = shrink3(t), d = phase(t, 17500, 1600, 'inOut')
-          const x1 = 560 + (TRUNK.pts[0][0] - 560) * e
+          // Round 6: the light moves along the path towards the leaf the row lands on.
+          const x0 = 560 + (TRUNK.pts[0][0] - 560) * e, x1 = x0 + (LAND.x - x0) * 0.85 * seek1(t)
           const x2 = x1 + (800 - x1) * a, y2 = 70 + 290 * a, f2 = FLOOR - 116 * a
           const x3 = x2 + (MID.x - x2) * m, y3 = y2 + (-40 - y2) * m, f3 = f2 + (MID.y + 12 - f2) * m
           const x = (x3 * (1 - c) + SAN_PATCH.x * c) * (1 - d) + 640 * d
@@ -512,7 +516,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           {t < 3100 && (() => {
             // The row's bead: its light gathers as its signals do, and goes with it.
             const g = row1(t).gather, bd = bead1(t)
-            return g > 0 && bd.k > 0 ? <circle cx={bd.x.toFixed(1)} cy={bd.y.toFixed(1)} r={18} fill={BEAD.pale[0]} opacity={0.9 * g * bd.k} /> : null
+            return g > 0 && bd.k > 0 ? <ellipse cx={bd.x.toFixed(1)} cy={bd.y.toFixed(1)} rx={92} ry={12} fill={BEAD.pale[0]} opacity={0.4 * g * bd.k} /> : null
           })()}
           {pool2(t) * heapO > 0 && <g transform={heapT}><ellipse cx={POOL.x} cy={POOL.y - 44} rx={(195 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} ry={(60 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} fill={LAMP.amber} opacity={0.32 * pool2(t) * heapO} /></g>}
           {t >= S3.start && PATCHES.map((p) => {
