@@ -459,3 +459,16 @@
 .lp-f-steps > .lp-f-step:nth-child(3) .lp-f-art { --aw: calc(var(--u) * 246); }
 .lp-f-sunbox { top: calc(var(--u) * (210 * 140 / 150 - 60 - 500)); }
 .lp-f-line { font-size: max(18.5px, calc(var(--u) * 15)); }
+
+/* list 13. The loop stands wholly on the ground, a margin under the horizon (only the ring moves: the sky stays on the
+   horizon). The three scenes sit along the horizon with gaps, each over its year; 2036's skyline is the widest. */
+.lp-f-stage { --E: min(94%, calc(100cqh - var(--u) * 236)); }
+.lp-f-ring { translate: 0 calc(var(--E) * 0.2); }
+.lp-f-steps .lp-f-art { height: calc(var(--u) * 200); margin-top: calc(var(--u) * -50); }
+.lp-f-steps > .lp-f-step:nth-child(1) .lp-f-art { --aw: calc(var(--u) * 168); margin-left: calc(var(--u) * -40); }
+.lp-f-steps > .lp-f-step:nth-child(2) .lp-f-art { --aw: calc(var(--u) * 196); margin-left: calc(var(--u) * -4); }
+.lp-f-steps > .lp-f-step:nth-child(3) .lp-f-art { --aw: calc(var(--u) * 296); margin-left: calc(var(--u) * -98); }
+.lp-f-sunbox { top: calc(var(--u) * (200 * 140 / 150 - 50 - 500)); }
+/* the wordmark lands with a settle: it arrives a touch large and eases into its size, in place */
+.lp-future.is-build .lp-f-brand.lp-f-land { animation: lp-f-settle 820ms cubic-bezier(0.16, 0.8, 0.24, 1) both; transform-origin: 50% 70%; }
+@keyframes lp-f-settle { 0% { opacity: 0; transform: scale(1.07); } 45% { opacity: 1; } 100% { opacity: 1; transform: none; } }

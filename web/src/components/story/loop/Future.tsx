@@ -57,16 +57,16 @@ const px = (v: number) => `${v.toFixed(1)}px`
 const LAND_MOVE = ['lp-f-warm', 'lp-f-warm', 'lp-f-warm']
 
 /** The loop on the closing page, at sunrise: large, turning, its stops and figures rimmed warm; the night going out. */
-function FutureRing({ build, born }: { build: boolean; born: number }) {
+function FutureRing({ build, born, skyTop }: { build: boolean; born: number; skyTop?: number }) {
   const life = useLife()
   const dawn = build ? smooth((life - born - AT.sky - 1300) / 1000) : 1
   // the loop's own year marks under it: 2026 and 2027 lit, 2036 lighting as its step lands
   const lit = build ? 2 + smooth((life - born - AT.land(2)) / 700) : 3
   return (
     <div className="lp-f-stage">
-      <Skyline tone="dawn" span={[-1500, -560]} sky={[-1500, 4200]} hall={false} sun={false} at={build ? AT.sky : undefined} />
+      <Skyline tone="dawn" span={[-1500, -560]} sky={[-1500, 4200]} hall={false} sun={false} at={build ? AT.sky : undefined} skyTop={skyTop} />
       <div className="lp-f-ring" data-loop-ring="">
-        <Ring k={1} at={6} state="idle" life={life} years={3} yearsLit={lit} dawn={dawn} sun={build ? { at: AT.sky + 700 } : {}} />
+        <Ring k={1} at={6} state="idle" life={life} years={3} yearsLit={lit} yearIcons={false} dawn={dawn} sun={build ? { at: AT.sky + 700 } : {}} />
       </div>
     </div>
   )
@@ -103,6 +103,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
   // the flights (the years off the loop to the steps; the loop's light into the name), measured once laid out, as CSS
   // variables in px from the section
   const sec = useRef<HTMLElement | null>(null)
+  const [skyTop, setSkyTop] = useState<number | undefined>(undefined)
   const [fly, setFly] = useState<{ spark: CSSProperties; spark0: CSSProperties; ring: CSSProperties; legs: CSSProperties[] }>({ spark: {}, spark0: {}, ring: {}, legs: [] })
   useLayoutEffect(() => {
     const s = sec.current
@@ -113,6 +114,10 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
       if (L && a0) {
         const k0 = Math.min(a0.width / 156, a0.height / 150)
         s.style.setProperty('--lp-f-hz', px(a0.bottom - (150 - 140) * k0 - L.top))
+        // the sky ramps over the whole band, from the page's top to the horizon (in the stage's ring units)
+        const st = s.querySelector('.lp-f-stage')?.getBoundingClientRect()
+        const top = s.getBoundingClientRect().top
+        if (st && st.width > 0) setSkyTop(-262 - ((a0.bottom - (150 - 140) * k0 - top) * 1000) / st.width)
       }
       const S = s.getBoundingClientRect()
       const R = s.querySelector('.lp-f-ring')?.getBoundingClientRect()
@@ -130,7 +135,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
       // the ring's flights: the loop's own ring to 2026's place over its ward, then 2026's ring widening round BCC (each
       // drawing's ring in its own viewBox, placed by xMidYMax meet)
       const arts = [...s.querySelectorAll('.lp-f-art')].map((e) => e.getBoundingClientRect())
-      const VB = [[72, 0, 156, 150], [40, 0, 220, 150], [-4, 0, 178, 150]]
+      const VB = [[72, 0, 156, 150], [40, 0, 220, 150], [0, 0, 300, 150]]
       const ART_RING = [[150, 30, 4], [150, 112, 124], [85, 96, 0]]
       const inArt = (i: number) => {
         const A = arts[i], [vx, vy, vw, vh] = VB[i], [cx, cy, r] = ART_RING[i]
@@ -167,7 +172,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
     <section ref={sec} className={`lp-future${build ? ' is-build' : ''}`} aria-labelledby="lp-f-title">
       <div className="lp-f-in">
         <div className="lp-f-left">
-          <FutureRing build={build} born={born} />
+          <FutureRing build={build} born={born} skyTop={skyTop} />
         </div>
         <div className="lp-f-right">
           <h2 id="lp-f-title" className="lp-f-title lp-f-cut" style={at(AT.title)}>{w7('title')}</h2>

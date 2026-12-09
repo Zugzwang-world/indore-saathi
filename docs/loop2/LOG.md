@@ -1174,3 +1174,36 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **S1:** 1.2's hold shows the route as soft colour trails from the chief's hand to each agent, which stay faint on the hold.
   - **S3:** 4.3's one-line labels are already list 9's item 7.
   - The six explaining frames stay as chosen.
+- 04:01 **Dry M7 #7, the gate's own form** (three fresh jurors; balanced seeds 12007/12013, with ours on the left in 6 of 12 pairs and 3 of the 6 round 1 pairs).
+  - Frames:
+    - 1.2 from S1 `509a689`, with the route as colour trails;
+    - 5.1 from S1 `c93ae4c`, with marble rails and landmarks;
+    - 2.2 and 3.2 from S2's M7 commit (the report slips with "Claude reads the words" and named columns; three large counts over the wall with five labelled rows);
+    - 4.3 and 6.2 from loop2 `51e073e`.
+  - **Against round 1: ours 6 of 6** (1.2 2–1, 2.2 3–0, 3.2 2–1, 4.3 3–0, 5.1 3–0, 6.2 3–0). In dry #6 round 1 won 2.2 and 3.2 from both jurors. Both are now won:
+    - 2.2: "three real sentences each turn into the same row of 18 lit and unlit bulbs, which shows 'same 18 signals, different values'";
+    - 3.2: "labelled rows (date, place, time slot, signals, reports) make 'a row for every place, slot, night' concrete".
+  - **Against Fanproof: ours 4, Fanproof 2.** Fanproof won 1.2 3–0 ("faded background agents and arcs crossing the characters") and 4.3 3–0 ("a dense grid of tiny trees with crowded, misaligned headings").
+  - M7's stop line (round 1 winning 3 or more) is not in reach on these frames. The gate's jury sits on the frozen build.
+- 04:01 **Notes out:**
+  - S1: 1.2's trails above the heads, and the four waiting agents in one quiet row behind;
+  - S3: 4.3's list 9 items 5 to 7 first, then film its end frame.
+- 04:03 **The lead's error, corrected by S3.** List 9 asked for Sanitation's 199 trees to be "clearly the biggest". Traffic's demand model has 264 trees, so Traffic's bundle is the largest. Bundles are sized by count, and the 199 tag stays on Sanitation's bundle, named. S3's 4.3 frame (`0817b63`) has 4.1's tree per model, sized by the square root of its count, lanterns at 1.6 times, one cone, and "Is this report real?" in its own column. Its names are centred per column, wrapped inside the column.
+- 04:04 **LOOP's list 13 merged** (`a38911e`).
+  - **The arrival:**
+    - one slow pull-back over the spark's first lap, with the ring drawn under the spark;
+    - three crews walk out of Forecast's lamp, spaced along the gold road, and the lead sweeper nods to the woman;
+    - the light rests at Report, dimmed, from about 9.9 s;
+    - the council keeps its colours without its own key light;
+    - the track's glow is capped at 0.25;
+    - the Models tree is in 4.1's colours.
+  - **The closing page:**
+    - the sky ramps from the top to the horizon;
+    - the loop stands on the ground;
+    - 2036 is five wards, wider than the hall, each lighting as its link lands;
+    - the 2027 crowd is CAST's figures;
+    - the icons above the year marks are gone;
+    - the wordmark settles.
+  - **New Ring option `react`:** each stop pops and lights as the light reaches it. It is on for the arrival, and S4 is told about it.
+  - **Checks:** timing passes on the lead's server; overlap 0 at three sizes; words 0.
+- 04:04 **Round 11 stranger on the arrival and the closing page: 2 of 2.** The closing page: "a sunset skyline grows in three stages, from one working spot in 2026 to the BCC hall in 2027 to a whole lit-up city in 2036, and it ends on the title 'Indore Saathi: A city that listens, acts and learns.'"
