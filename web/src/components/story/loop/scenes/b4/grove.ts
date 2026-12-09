@@ -102,7 +102,7 @@ export const PER_TREE = 20
 export const TREE_S = 0.1
 const BACK_S = 0.08
 const SP = 6
-export const COLW = 150, COL0 = 380
+export const COLW = 146, COL0 = 400
 export const TERRACE = { ttf: 470, demand: 690 }
 const drawnOf = (trees: number) => Math.max(1, Math.round(trees / PER_TREE))
 const widthOf = (n: number, s: number) => (n - 1) * SP * (s / TREE_S) + 60 * (s / TREE_S)

@@ -13,10 +13,10 @@ import { MachineSet, SHEET_BOX, grovePoint } from '../../sets'
 import { say as sayIn } from '../../figs'
 import { cellsOf } from '../b2/model'
 import { TONIGHT_ROWS } from '../b3/geom'
-import { COL0, FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, groveTree, lanternAt, type Patch } from './grove'
+import { COL0, COLW, FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, groveTree, lanternAt, type Patch } from './grove'
 import { ASKED, CHOSEN, ask1, bead1, beads1, pour1, grow1, piles1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1 } from './s1-one-tree'
 import { back2, count2, drop, fall2, left2, warm2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
-import { flare3, gather3, ground3, groupLabel3, landAt, litAt, lantern3, leave3, lgbm3, lit3, once3, patch3, S3, SHOTS3, shrink3, swap3, total3 } from './s3-seventeen'
+import { flare3, gatherMid3, gather3, ground3, groupLabel3, landAt, litAt, lantern3, leave3, lgbm3, lit3, once3, patch3, S3, SHOTS3, shrink3, swap3, total3 } from './s3-seventeen'
 import { CHANNEL_Y, FLOOR, INFLOW, LEAVES, ROOT, SHEET_EDGE, TRUNK } from './tree'
 import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, TreeArt, YesNo } from './TreeArt'
 
@@ -38,13 +38,15 @@ const GROUND = {
 }
 /** The forest's middle and its shrink into the Sanitation grove's place (list 5: the forest becomes the first grove). */
 const FOREST = { x: 798, y: FLOOR, w: 1140 }
-/** List 6: the forest first gathers into one upright sheaf at full height (one model), then settles into its grove. */
-function forestT(u: number): string {
-  if (u <= 0) return ''
-  const to = Math.log((SAN_PATCH.w + 40) / FOREST.w)
-  const sx = Math.exp(to * Math.min(1, u / 0.55)), sy = Math.exp(to * Math.max(0, (u - 0.45) / 0.55))
-  const ox = FOREST.x + (SAN_PATCH.x - FOREST.x) * u, oy = FOREST.y + (SAN_PATCH.y - FOREST.y) * u
-  return `translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-FOREST.x} ${-FOREST.y})`
+/** List 7: the forest keeps its one silhouette (a uniform scale) as it compresses into one model, lands large in the
+ *  centre of the light and holds there for a beat (a), then goes to its place in the grid (b). */
+const MID = { x: 800, y: 700, s: 0.4 }
+function forestT(a: number, b: number): string {
+  if (a <= 0) return ''
+  const end = (SAN_PATCH.w + 40) / FOREST.w
+  const s = Math.exp(Math.log(MID.s) * a + (Math.log(end) - Math.log(MID.s)) * b)
+  const ox = FOREST.x + (MID.x - FOREST.x) * a + (SAN_PATCH.x - MID.x) * b, oy = FOREST.y + (MID.y - FOREST.y) * a + (SAN_PATCH.y - MID.y) * b
+  return `translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-FOREST.x} ${-FOREST.y})`
 }
 void grovePoint
 const IDS = ['garbage', 'traffic', 'dark'] as const
@@ -364,7 +366,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const modelsPart = (cut > 0 ? full.slice(0, cut) : full).replace(/[,\s]+$/, '').replace(fig('MODELS_N'), models)
   const totalNow = t < TREES_AT || cut <= 0 ? modelsPart : full.replace(fig('MODELS_N'), models).replace(fig('TREES_TOTAL'), trees)
   // List 5: the forest shrinks as one into the first grove's place, then hands over to that grove.
-  const sh = shrink3(t), ft = forestT(sh), fo = 1 - swap3(t)
+  const sh = shrink3(t), ft = forestT(gatherMid3(t), sh), fo = 1 - swap3(t)
   // List 6: at 4.2's hold, once the last ball has left, the forest dims so the pile against its outline reads; it comes
   // back as it gathers into its sheaf.
   const foH = fo * (1 - 0.32 * phase(t, 13900, 700, 'inOut') * (1 - phase(t, 15250, 600, 'inOut')))
@@ -410,11 +412,14 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {/* List 6: the cone finds the trunk as it rises (4.1), stays on the forest (4.2), follows the forest into its one
             model's place (4.3's start), then opens over the groves as they fill. */}
         {(() => {
-          const e = phase(t, 2300, 1300, 'inOut'), a = phase(t, 8200, 1500, 'inOut'), c = phase(t, 15250, 1350, 'inOut'), d = phase(t, 17000, 1700, 'inOut')
+          // List 7: in 4.3 the cone first holds the one model in the centre (m), then follows it to its place (c).
+          const e = phase(t, 2300, 1300, 'inOut'), a = phase(t, 8200, 1500, 'inOut'), m = gatherMid3(t), c = shrink3(t), d = phase(t, 17500, 1600, 'inOut')
           const x1 = 560 + (TRUNK.pts[0][0] - 560) * e
-          const x = ((x1 + (800 - x1) * a) * (1 - c) + SAN_PATCH.x * c) * (1 - d) + 640 * d
-          const y = ((70 + 290 * a) * (1 - c) - 40 * c) * (1 - d) - 40 * d
-          const f = ((FLOOR - 116 * a) * (1 - c) + (SAN_PATCH.y + 12) * c) * (1 - d) + 740 * d
+          const x2 = x1 + (800 - x1) * a, y2 = 70 + 290 * a, f2 = FLOOR - 116 * a
+          const x3 = x2 + (MID.x - x2) * m, y3 = y2 + (-40 - y2) * m, f3 = f2 + (MID.y + 12 - f2) * m
+          const x = (x3 * (1 - c) + SAN_PATCH.x * c) * (1 - d) + 640 * d
+          const y = (y3 * (1 - c) - 40 * c) * (1 - d) - 40 * d
+          const f = (f3 * (1 - c) + (SAN_PATCH.y + 12) * c) * (1 - d) + 740 * d
           return <RoomLamp uid={uid} x={x} y={y} floor={f} k={1 - 0.35 * d} />
         })()}
         {/* List 6: "Is this report real?" stands in its own light, a second lamp over the one apart. */}
@@ -476,7 +481,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {/* List 7: each column's agent named once under the front row (FIGS's agent_* words, beat 1), staggered in two
             lines so the long names never touch; "199 trees" tied to Sanitation's bundle by a short leader. */}
         {t >= S3.start && PATCHES.filter((p) => p.kind === 'demand' && p.agent).map((p, i) => {
-          const j = Math.round((p.x - COL0) / 150)
+          const j = Math.round((p.x - COL0) / COLW)
           return <Label key={`n-${p.id}`} x={p.x} y={p.y + 36 + (j % 2) * 44} text={sayIn(1, `agent_${p.agent}`)} size={LABEL.min} anchor="middle" o={0.92 * groupLabel3(t, 'demand') * (i >= 0 ? 1 : 0)} />
         })}
         {sh > 0.5 && <path d={`M${(SAN_PATCH.x - SAN_PATCH.w / 2 - 30).toFixed(1)} ${SAN_PATCH.y - 30} H${(SAN_PATCH.x - SAN_PATCH.w / 2 + 2).toFixed(1)}`} stroke={LABEL.cream} strokeWidth={2} opacity={(0.7 * (sh - 0.5) * 2).toFixed(3)} />}
