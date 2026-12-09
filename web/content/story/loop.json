@@ -26,7 +26,7 @@
                   "behaves": "How a city behaves", "people": "People and crews",
                   "days": "{{MODEL_HISTORY_DAYS}} days", "places": "{{MODEL_PLACES_N}} places", "reports": "{{REPORTS_N}} reports",
                   "col": "Reports that night", "tonight": "Tonight", "label": "Simulated. Real places, real festival dates.",
-                  "unit_place": "A place", "unit_slot": "A time slot", "unit_night": "A night", "stack": "Every place, every time slot",
+                  "unit_place": "A place", "unit_slot": "A time slot", "unit_night": "A night", "axis_down": "Nights", "axis_across": "Places and time slots", "axis_line": "Each line: one place, one time slot, one night", "stack": "Every place, every time slot",
                   "test_band": "Kept back to test the model", "history_span": "{{HISTORY_FROM_SHORT}} to {{HISTORY_TO_SHORT}}", "tonight_day": "{{SUMMIT_DAY}}" },
       "steps": [
         { "id": "put-in", "name": "What we put in", "line": "Real places, real dates, and how a city behaves.", "rate": 1, "hold": true },

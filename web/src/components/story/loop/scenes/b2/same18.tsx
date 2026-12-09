@@ -5,7 +5,7 @@
 // the other two rows light at once (the same), and "18 signals" lands where the number was.
 // What is drawn here: the rows' rails, the count and the figure; the cards and the beads are card.tsx and beads.tsx.
 import { countText, phase } from '../../kit'
-import { COL_BEAD, COUNT_AT, COUNT_GAP, JARS, OTHERS_AT, PASSES, ROW, SIGNALS_AT, SLIP, DARK_STEP, cellsOf, colDx, colSpan } from './model'
+import { COL_BEAD, COUNT_AT, COUNT_GAP, JARS, PASSES, ROW, SIGNALS_AT, SLIP, cellsOf, colDx, colSpan, landAt } from './model'
 import type { Summit } from '../../data'
 import { stateOf } from './beads'
 import { Bucket } from '../../cast'
@@ -52,7 +52,7 @@ export function SignalsFig({ k, text, o = 1, count }: { k: number; text: string;
 }
 
 /** When bead i of a row is counted: the top row one after another, the other two at once. */
-const litAt = (id: (typeof IDS)[number], i: number) => (id === 'garbage' ? COUNT_AT + i * COUNT_GAP : OTHERS_AT + i * 6)
+const litAt = (id: (typeof IDS)[number], i: number) => landAt(id, i)
 
 /** The count's rings round each bead (drawn over the beads); `o` fades them (beat 3's first frame keeps them). */
 export function CountRings({ t, o = 1 }: { t: number; o?: number }) {
@@ -115,11 +115,11 @@ export function BeadKey({ t, sm, k = 1 }: { t: number; sm: Summit; k?: number })
       {KEY.map((q, j) => {
         const i = cells.findIndex((c) => stateOf(c) === q.state)
         if (i < 0) return null
-        const land = PASSES.dark.rowAt + i * DARK_STEP + 460
+        const land = landAt('dark', i)
         const o = phase(t, land, 300, 'out')
         if (o <= 0) return null
         const ky = KEY_Y + j * 62, bx = ROW.x + colDx(i)
-        const lead = o * (1 - phase(t, COUNT_AT - 400, 400, 'inOut'))
+        const lead = o * (1 - phase(t, SIGNALS_AT + 600, 400, 'inOut'))
         return (
           <g key={q.state} opacity={o}>
             {lead > 0 && <path d={`M${KEY_X + 20} ${ky - 10}L${bx} ${ROW.y.dark + R + 6}`} stroke={INK} strokeWidth={2} opacity={0.5 * lead} fill="none" />}
