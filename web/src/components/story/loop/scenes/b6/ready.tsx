@@ -204,10 +204,10 @@ function Volunteers({ t, life, n, breath }: { t: number; life: number; n: number
     <g>
       {Array.from({ length: n }, (_, j) => {
         const start = R.crowd + rush(j, n, 520, 2)
-        const q = ph(t, start, 640, ARRIVE)
-        const x = mix(A.gate2.x + 30 + j * 20, A.gate2.x - 30 + (j - (n - 1) / 2) * 120, q)
-        const y = mix(GROUND - 30, GROUND + 6 + (j % 2) * 10, q)
-        const there = start + 640
+        const q = ph(t, start, 1000, ARRIVE)
+        const x = mix(A.gate2.x + 560 + j * 70, A.gate2.x - 30 + (j - (n - 1) / 2) * 120, q) // from the right edge
+        const y = mix(GROUND - 30, GROUND + 6 + (j % 2) * 10, q) + 26 * Math.sin(Math.PI * q) // an arc, down the forecourt and up to the gate
+        const there = start + 1000
         // The stop: the last step, then a small squash and settle on the spot before the action.
         const [lx, ly] = landing(t, there)
         return <g key={j} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${lx} ${ly}) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})`}><Crew kind="volunteer" x={x} y={y} s={WC * sAt(y)} walk={t > start && q < 1 ? (t - start) / 115 : undefined} o={shown(t, start, 140)}
@@ -222,7 +222,7 @@ function Garbage({ t, life, n, breath }: { t: number; life: number; n: number; b
   const bx = A.bins.x, by = A.bins.y
   const q = ph(t, R.garbage, 600, ARRIVE)
   const [gx, gy] = landing(t, R.garbage + 600)
-  const cx = mix(bx + 420, bx + 120, q)
+  const cx = mix(bx + 640, bx + 120, q) // from the right edge, braking to a stop
   const down = R.garbage + 640
   const set = ph(t, down, 160, SMALL)
   const [sx, sy] = landing(t, down + 160)
@@ -321,7 +321,7 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
       {FORECOURT.flatMap((row, r) => ([-1, 1] as const).map((side) => {
         // Each half row waits held at its edge of the frame; then CAST-P's WalkingCrowd brings it in from just past that
         // edge, in loose groups of two to four, each walker on their own gait, to their places across the forecourt.
-        const start = R.arrive + 150 + r * 240 + (side > 0 ? 110 : 0)
+        const start = R.arrive + 150 + (4 - r) * 160 + (side > 0 ? 110 : 0) // the front rows first, the far rows later and slower
         const n = side < 0 ? Math.ceil(row.n / 2) : Math.floor(row.n / 2)
         const seed = 60 + r * 2 + (side > 0 ? 1 : 0)
         const held = 1 - ph(t, start + 200, 1300, SMALL)
@@ -330,7 +330,7 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
           <g key={`${r}${side}`}>
             {held > 0.01 && <Crowd x={hx} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(22 * n) / row.s} facing={0} life={life} light={CROWD_LIGHT} o={wait * held * 0.9} />}
             {t >= start && <WalkingCrowd x={row.x + (side * row.w) / 4} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(row.w * 0.46) / row.s}
-              t={t - start} life={life} from={{ x: side < 0 ? 170 : 1470, y: row.y }} stagger={190} light={CROWD_LIGHT} />}
+              t={t - start} life={life} from={{ x: side < 0 ? 170 : 1470, y: row.y }} stagger={190} period={900 + (4 - r) * 110} cluster={3} bob={2} overshoot={12} spread={14} light={CROWD_LIGHT} />}
           </g>
         )
       }))}
@@ -424,7 +424,7 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
         const a = at[k]
         if (!a) return null
         const [l1, l2] = twoLines(say(k))
-        const o = shown(t, a.t, 320) * (k === 'light' ? mix(1, 0.45, ph(t, crowdAt, 400, SMALL)) : 1)
+        const o = k === 'light' ? shown(t, a.t, 320, Math.min(a.t + 1800, crowdAt - 500), 400) : shown(t, a.t, 320)
         const z = k === 'crowd' ? FIG_SIZE.lead : FIG_SIZE.rest
         const [x, y] = [Math.min(SAFE_W - 220, Math.max(220, a.p[0])), a.p[1]]
         const y1 = l2 ? y - z[1] * 0.9 : y
@@ -446,10 +446,10 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
  * band at the foot: the honest line, then the proof line.
  */
 function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k: string) => string }): ReactElement {
-  const hO = shown(t, R.honest, 450, R.proof, 420)
-  const pO = shown(t, R.proof + 300, 450)
+  const hO = shown(t, R.honest + 300, 450)
+  const pO = 0 // one caption only (round 4): the honest line, once the scene has settled
   const cO = shown(t, R.place, 380)
-  const m = 30 + 30 * ph(t, R.open + 300, R.arrive - R.open - 300) // minutes past five: 17:30 to 18:00
+  const m = 30 + 30 * ph(t, R.traffic + 2250, R.arrive - R.traffic - 2250, CAM) // 17:30 held while the crews arrive, then to 18:00
   const C0 = { x: 1384, y: 156, r: 30 }
   const hand = (deg: number, len: number, w: number) => {
     const a = ((deg - 90) * Math.PI) / 180
@@ -472,9 +472,8 @@ function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k
         <circle cx={C0.x} cy={C0.y} r={3} fill="#2A1E2E" />
       </g>
       <Label x={SAFE_W - 40} y={164} size={38} anchor="end" o={cO * mix(0, 1, shown(t, R.arrive - 150, 300))}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
-      {band > 0.01 && <rect x={0} y={GROUND + 70} width={SAFE_W} height={SAFE_H - GROUND - 70} fill="#120E1E" opacity={0.72 * band} />}
-      <Label x={SAFE_W / 2} y={GROUND + 108} size={34} tone="amber" o={hO}>{say('honest')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 108} size={32} o={pO}>{say('proof')}</Label>
+      {band > 0.01 && <rect x={0} y={GROUND + 36} width={SAFE_W} height={60} fill="#120E1E" opacity={0.72 * band} />}
+      <Label x={SAFE_W / 2} y={GROUND + 78} size={38} tone="amber" o={hO}>{say('honest')}</Label>
     </g>
   )
 }

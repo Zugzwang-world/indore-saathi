@@ -12,7 +12,7 @@ import { LEAVE, ph } from './ease'
 import { END, M, Q, R, START } from './time'
 
 const steps: Step[] = [
-  { id: 'memory', end: END[0], keys: [M.born, M.ripple + 600, M.wrap + M.wrapDur, M.figure], figureAt: M.figure, ring: { large: true, at: M.ring, dur: M.ringDur, year: M.figure } },
+  { id: 'memory', end: END[0], keys: [M.born, M.ripple + 600, M.home - 100, M.figure], figureAt: M.figure, ring: { large: true, at: M.ring, dur: M.ringDur, year: M.figure, quiet: { at: M.figure - 600, dur: 600, k: 0.75 } } },
   { id: 'day1-day90', end: END[1], keys: [Q.ask, Q.guesses + 200, Q.figure], figureAt: Q.figure },
   { id: 'in-place', end: END[2], keys: [R.open + 900, R.traffic + 700, R.arrive + 900, R.honest + 500, R.proof + 800], figureAt: R.figure },
 ]
@@ -35,7 +35,7 @@ function Scene(a: SceneArgs): ReactElement {
     )
   }
   const open = k === 2 ? openOf(t) : 0
-  const away = k === 2 ? ph(t, R.open, 500, LEAVE) : 0
+  const away = k === 2 ? ph(t, R.open, 150, LEAVE) : 0
   return (
     <g>
       <MemorySky view={view} uid={uid} />

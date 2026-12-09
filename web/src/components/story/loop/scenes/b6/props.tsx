@@ -78,20 +78,33 @@ const FRONT_N = NEAR_SET.length - BACK_N
 export const GAP = FRONT_N / 2 // tonight's slot, at the near row's centre
 const TEXTURE = NIGHTS.filter((n) => !n.tonight && !NEAR_AT.has(n.i)).map((n) => n.i).reverse() // newest first
 const TEX_AT = new Map(TEXTURE.map((i, k) => [i, k]))
-const TEX_ROWS = Math.ceil(TEXTURE.length / WALL.texCols)
-export const ROWS = 2 + TEX_ROWS
+/** The far rows: the same framed pictures, each row smaller, wider and darker, receding until the count is only implied. */
+const FAR = (() => {
+  const rows: { n: number; s: number; span: number; o: number; from: number }[] = []
+  let left = TEXTURE.length, s = 4.2, span = WALL.span, o = 0.95, from = 0
+  while (left > 0) {
+    const n = Math.min(left, Math.floor(span / (12.6 * s * 1.75)))
+    rows.push({ n, s, span, o, from }); left -= n; from += n
+    s *= 0.74; span *= 0.97; o *= 0.6
+  }
+  return rows
+})()
+const farRow = (k: number) => FAR.findIndex((r) => k < r.from + r.n)
+export const ROWS = 2 + FAR.length
 const ROW_Y = (() => {
   const y = [WALL.near, WALL.near - (winH(WALL.s0) + winH(WALL.s1)) / 2 - 0.12 * winH(WALL.s1)]
-  let top = y[1] - winH(WALL.s1) / 2 - 26
-  for (let r = 0; r < TEX_ROWS; r++) { y.push(top - winH(WALL.tex) / 2); top -= winH(WALL.tex) * 1.3 }
+  let top = y[1] - winH(WALL.s1) / 2 - 22
+  for (const r of FAR) { y.push(top - winH(r.s) / 2); top -= winH(r.s) * 1.22 }
   return y
 })()
 export const rowOf = (i: number): number => {
   if (i >= NIGHTS_N) return 0
   const j = NEAR_AT.get(i)
   if (j !== undefined) return j < BACK_N ? 1 : 0
-  return 2 + Math.floor((TEX_AT.get(i) ?? 0) / WALL.texCols)
+  return 2 + farRow(TEX_AT.get(i) ?? 0)
 }
+/** How far back night i's row has receded into the dark on the wall (1 near, toward 0 far). */
+export const wallO = (i: number): number => (rowOf(i) < 2 ? 1 : FAR[rowOf(i) - 2].o)
 /** A night's kind, for its small evening: BCC's event nights as themselves; the rest of the near nights in turn. */
 const KINDS: NightKind[] = ['evening', 'rain', 'festival', 'match']
 export function kindOf(i: number): NightKind {
@@ -122,10 +135,11 @@ export function ribbonAt(i: number, open = 1): { x: number; y: number; s: number
     const dx = (WALL.span * 0.9) / BACK_N
     return { x: WALL.x + (j - (BACK_N - 1) / 2) * dx, y: ROW_Y[1], s: WALL.s1 }
   }
-  const k = TEX_AT.get(i) ?? 0
-  const col = WALL.texCols - 1 - (k % WALL.texCols)
-  const dx = WALL.span / WALL.texCols
-  return { x: WALL.x + (col - (WALL.texCols - 1) / 2) * dx, y: ROW_Y[r], s: WALL.tex }
+  const F = FAR[r - 2]
+  const k = (TEX_AT.get(i) ?? 0) - F.from
+  const col = F.n - 1 - k
+  const dx = F.span / Math.max(F.n, 8)
+  return { x: WALL.x + (col - (F.n - 1) / 2) * dx, y: ROW_Y[r], s: F.s }
 }
 
 
@@ -135,13 +149,13 @@ const TRACK = { cx: RING_STAGE.x, cy: RING_STAGE.y + 22 * RU, rx: 410 * RU, ry: 
 /** The orbit round the large loop: close round its track, clear of its stations and names, at the track's tilt. */
 export const ORBIT = { cx: TRACK.cx, cy: TRACK.cy + 10, rx: TRACK.rx + 196, ry: TRACK.ry + 138 }
 /** Where tonight comes to rest: at the History stop's angle (54 degrees on LOOP's ring), so it joins the history. */
-const TH0 = -(36 * Math.PI) / 180
+const TH0 = -(50 * Math.PI) / 180
 
 /**
  * The orbit in depth: each night's window is large at the front and small at the back, spaced by its size, so every
  * night of the half year is on it. Angles are measured clockwise from tonight; the depth is the screen's. Solved once.
  */
-const DEPTH = { min: 0.3, pow: 1.5, gap: 4, steps: 1440, tonight: 3 }
+const DEPTH = { min: 0.3, pow: 1.5, gap: 4, steps: 1440, tonight: 11 }
 /** Two bands of nights round the loop, side by side: each window twice the size one band would allow. */
 const BAND_N = Math.ceil(NIGHTS_N / 2)
 const depthAt = (phi: number) => (1 + Math.cos(phi)) / 2
@@ -198,7 +212,7 @@ const SLOT = (() => {
 /** The night's angle on the orbit, clockwise on screen from tonight (tonight 0). */
 export const thetaOf = (i: number) => (i >= NIGHTS_N ? 0 : ORBIT_TABLE.theta[Math.floor(SLOT[i] / 2)])
 /** Tonight on the orbit: about two and a half times the nights beside it (NightWindow draws tonight 1.4 times). */
-const TONIGHT_S = (2.5 / 1.4) * (DEPTH.min + (ORBIT_TABLE.max - DEPTH.min) * Math.pow(depthAt(TH0), DEPTH.pow)) / TILE.k
+const TONIGHT_S = (6.4 / 1.4) * (DEPTH.min + (ORBIT_TABLE.max - DEPTH.min) * Math.pow(depthAt(TH0), DEPTH.pow)) / TILE.k
 /** Where night i sits on the orbit; s in NightWindow's units, d 1 at the front, 0 at the back. */
 export function orbitAt(i: number): { x: number; y: number; s: number; d: number } {
   const phi = thetaOf(i) + TH0
@@ -207,7 +221,7 @@ export function orbitAt(i: number): { x: number; y: number; s: number; d: number
   const s = i >= NIGHTS_N ? TONIGHT_S : tile / TILE.k
   // Tonight stands just outside the track's line of nights, so its larger window clears the History station.
   // The two bands: the even slots inside, the odd outside, half a window's height either side of the line; tonight on it.
-  const off = i >= NIGHTS_N ? 0 : (SLOT[i] % 2 ? 1 : -1) * 0.62 * 42 * tile
+  const off = i >= NIGHTS_N ? 30 : (SLOT[i] % 2 ? 1 : -1) * 0.62 * 42 * tile
   return { x: ORBIT.cx - (ORBIT.rx + off) * Math.sin(phi), y: ORBIT.cy + (ORBIT.ry + off * 0.75) * Math.cos(phi), s, d }
 }
 /** The memory at rest round the loop: every other night dimmed, so tonight is the brightest thing. */
