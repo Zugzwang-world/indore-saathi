@@ -126,9 +126,11 @@ export const TIME: Record<TimeOfDay, Time> = {
   },
   /** Beats 2 to 4: inside the machine, under 15% brightness, lit only by what is in it (beads, glass, trees, lanterns). */
   machine: {
-    sky: [[0, '#0B0818'], [0.5, '#120D24'], [0.85, '#1A1230'], [1, '#22183A']],
-    haze: '#3A2A6A', hazeO: 0.18, far: '#140F28', ground: '#2E1C14', rim: '#D9CCFF',
-    shadowTint: '#0B0818', shadowK: 0.8, key: { x: 0.5, y: 0.2, color: '#FFD27A', what: 'one hanging lantern; then what is lit in the room' }, stars: 0,
+    // 03:50, the chapter pass: warm neutral blacks (STAGE.machine), not indigo, so the room's walls stop reading
+    // grey-purple where SETS mixes them with the wooden floor (2.1 to 4.3). Was #0B0818, #120D24, #1A1230, #22183A.
+    sky: [[0, '#0C0A10'], [0.5, '#141017'], [0.85, '#1C151A'], [1, '#241A1E']],
+    haze: '#3A2E34', hazeO: 0.18, far: '#15101A', ground: '#2E1C14', rim: '#D9CCFF',
+    shadowTint: '#0C0A10', shadowK: 0.8, key: { x: 0.5, y: 0.2, color: '#FFD27A', what: 'one hanging lantern; then what is lit in the room' }, stars: 0,
   },
   /**
    * Beat 5: late night over the city, cold and deep, so the forecast (the models' violet-white light) falls on it
