@@ -20,13 +20,14 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 | T+475 | 07:04 | The pack on the Desktop; NOW.md and DECISIONS pushed |
 | T+480 | 07:09 | Hard stop |
 
-## State (rewritten at each cut-off; last 01:05, T+116)
+## State (rewritten at each cut-off; last 01:35, T+148)
 
-- **T+170's line is met at T+116:** the cast sheet and the three sets whole; every step's storyboard (two keys and the end frame) on `?board&keys` with the real cast on the real set; the board critic is sitting now. One list per lane has gone out from round 1.
-- **Round 1 of critique ran early (00:51 to 01:01), on all fourteen steps:** strangers read 12 of 14 (2.1's city half and 6.1's tiles as nights still miss). Eight critics, all honest on the round 1 control (round 1's frames scored 2, 1 to 2, 2 to 3, 2), put most lines at 2, the best at 3 to 4 (1.1's light and continuity; 6.3's light). No step is near the pass (4 or more on every line from both critics). The common faults: words under 18 px, purple glow, labels and cards doing what the drawing should, everything entering the same way, no "before" for an action.
-- **Lists out (round 1):** S1 list 3, S2 list 2, S3 list 3, S4 list 3, SETS list 4 (done); hand-backs by 01:45; round 2 runs on each beat as its lane hands back. The arrival and the closing page are with two critics now.
-- **Calls since T+87:** grain back on every screen (ENGINE's Metal numbers; the earlier "GPU" ones were software); the diya festival mark replaced with festival lights; beat 6 step 3 takes the brief's fallback of two figures; every night stays in the memory, drawn in depth; tonight's rows labelled by place and slot.
-- **Working now:** S1, S2, S3, S4; the board critic; two critics on the arrival and closing page. Idle: ENGINE, KIT, FIGS, ART, LOOP, SETS, CAST-T, CAST-P.
+- **T+170's line was met at T+116;** round 1 ran on every screen by 01:08, round 2 by 01:35.
+- **Round 2 is complete** on all fourteen steps, the arrival and the closing page. Strangers 14 of 14 (round 1 was 12 of 14). Critics, all honest on round 1's control: most lines at 2 to 3; the 4s are 1.1's light (both), 5.2's light (one). The lowest lines across the board: character (1 to 2) and craft (2). Worst screens: 5.1 (all 2s), 3.1, 4.1, 4.2, 6.1. No step is near the pass yet.
+- **Gate checks now automatic:** M3's words (`capture.mjs words`: 31 pieces under 18 px at 01:15, fixed lane by lane, each lane must hand back at 0); M8's timing (`check.mjs --timing`: 109 s of 115; the closing page 7.3 s of 8).
+- **Lists out (round 2):** S1 list 4 (5.1, 5.2 first), S2 list 3 (2.1's truth fault, 3.1 as one street), S3 list 4 (every row streams; the pile before and after; the forest splits), S4 list 4 (nights you can read; one move at a time; Day 1 against Day 90 as pictures), LOOP list 4 (the build in the loop's order; the crews go out and come back; one BCC; a real sun), ENGINE (the flight to the closing page drops the year row and eases on an arc), CAST-T (the chief and the agents act: throw, tear, place, think, catch), CAST-P (a walking crowd; acting poses; a held figure's life). Hand-backs from 02:05 to 02:25; round 3 follows each at once.
+- **Calls since T+116:** the calendar page has only the month and the day (no weekday); the machine's things are things (ART: marbles, rails, bark, NightWindows, lit ground); 6.3 runs to 10 s; beat 4's centre heading goes, the band's line carries it; 5.2's history lights follow the brief's last arc to Report.
+- **A slip, corrected:** for about ten minutes the lead stamped log entries from an estimate, not the clock; they were re-stamped at 01:30 and every stamp since is read from `date`.
 
 ## Events
 
