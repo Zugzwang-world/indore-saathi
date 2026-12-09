@@ -227,7 +227,7 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
       {/* One short number beside its pile of nights, no sentence on the rim. */}
       {count > 0 && (() => {
         const c = crownAt(side, count - 1, count)
-        return <Label x={c.x + tileW(1) / 2 + 22} y={c.y + 14} size={46} anchor="start" dim={side === 0} o={shown(t, side ? Q.lookR + 100 * SEEN90.length + 450 : Q.nights + 600, 300)}>{seen}</Label>
+        return <Label x={c.x + tileW(1) / 2 + 22} y={c.y + 14} size={46} anchor="start" dim={side === 0} o={shown(t, side ? Q.letGo + 700 + 70 * SEEN90.length + 600 : Q.nights + 600, 300)}>{seen}</Label>
       })()}
     </g>
   )
@@ -284,7 +284,7 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
     <g>
       {plain}
       {SEEN1.length > 0 && last >= 0 && t >= Q.nights && fly(last, 0, 0, 1, Q.nights, 'd1')}
-      {SEEN90.map((n, j) => fly(n.i, 1, j, SEEN90.length, Q.lookR + j * 100, `d90-${n.i}`))}
+      {SEEN90.map((n, j) => fly(n.i, 1, j, SEEN90.length, Q.letGo + 700 + j * 70, `d90-${n.i}`))}
     </g>
   )
 }

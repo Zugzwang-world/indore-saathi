@@ -321,7 +321,7 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
       {FORECOURT.flatMap((row, r) => ([-1, 1] as const).map((side) => {
         // Each half row waits held at its edge of the frame; then CAST-P's WalkingCrowd brings it in from just past that
         // edge, in loose groups of two to four, each walker on their own gait, to their places across the forecourt.
-        const start = R.arrive + 150 + r * 240 + (side > 0 ? 110 : 0)
+        const start = R.arrive + 150 + (4 - r) * 260 + (side > 0 ? 110 : 0) // the front rows first, the far rows later and slower
         const n = side < 0 ? Math.ceil(row.n / 2) : Math.floor(row.n / 2)
         const seed = 60 + r * 2 + (side > 0 ? 1 : 0)
         const held = 1 - ph(t, start + 200, 1300, SMALL)
@@ -330,7 +330,7 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
           <g key={`${r}${side}`}>
             {held > 0.01 && <Crowd x={hx} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(22 * n) / row.s} facing={0} life={life} light={CROWD_LIGHT} o={wait * held * 0.9} />}
             {t >= start && <WalkingCrowd x={row.x + (side * row.w) / 4} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(row.w * 0.46) / row.s}
-              t={t - start} life={life} from={{ x: side < 0 ? 170 : 1470, y: row.y }} stagger={190} light={CROWD_LIGHT} />}
+              t={t - start} life={life} from={{ x: side < 0 ? 170 : 1470, y: row.y }} stagger={190} period={900 + (4 - r) * 110} cluster={3} bob={2} overshoot={12} spread={14} light={CROWD_LIGHT} />}
           </g>
         )
       }))}
@@ -449,7 +449,7 @@ function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k
   const hO = shown(t, R.honest + 300, 450)
   const pO = 0 // one caption only (round 4): the honest line, once the scene has settled
   const cO = shown(t, R.place, 380)
-  const m = 30 + 30 * ph(t, R.open + 300, R.arrive - R.open - 300) // minutes past five: 17:30 to 18:00
+  const m = 30 + 30 * ph(t, R.traffic + 2250, R.arrive - R.traffic - 2250, CAM) // 17:30 held while the crews arrive, then to 18:00
   const C0 = { x: 1384, y: 156, r: 30 }
   const hand = (deg: number, len: number, w: number) => {
     const a = ((deg - 90) * Math.PI) / 180

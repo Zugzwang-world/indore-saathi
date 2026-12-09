@@ -51,8 +51,8 @@ export const R = {
   garbage: 17550, // the bin crew wheels the extra bins in from the right (one crew a beat: ladder, volunteers, cart, patrol, cone)
   traffic: 18400, // the officer at Gate 2 (his cone is down at +2,000); the crowd waits at the frame's edges, held
   still: 17900, // kept for the spot: every crew at its post, lit
-  arrive: 20700, // after the lamp is lit: the crowd walks in from the edges in staggered groups, filling the forecourt
-  figure: 21300,
-  honest: 22300, // its own beat, large: the honest line
+  arrive: 21500, // after the lamp, the cone, the broom and the clock to 18:00: the crowd walks in from the edges in staggered groups, filling the forecourt
+  figure: 22100,
+  honest: 22900, // once the crowd has settled: one caption line, large, clear of the honest label
   proof: 24000, // the honest line steps down; the proof line comes in
 } as const
