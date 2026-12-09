@@ -35,7 +35,7 @@ const NEAR: [number, number, number, number][] = [
   [-160, 58, 74, 2], [-70, 70, 56, 3], [560, 64, 92, 2], [660, 52, 60, 2], [820, 84, 78, 3], [1000, 60, 112, 2], [1140, 90, 54, 4],
 ]
 
-export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky?: [number, number]; at?: number; style?: CSSProperties; hall?: boolean; pulse?: number; sun?: boolean; skyTop?: number }): ReactElement {
+export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky?: [number, number]; at?: number; style?: CSSProperties; hall?: boolean; pulse?: number; panes?: number; sun?: boolean; skyTop?: number }): ReactElement {
   const id = useId().replace(/:/g, '')
   const dawn = p.tone === 'dawn'
   const D = TIME.arrival.sky
@@ -117,10 +117,15 @@ export function Skyline(p: { tone: 'dusk' | 'dawn'; span?: [number, number]; sky
         <circle cx={160} cy={H - 152} r={4} fill={LAMP.ember} opacity={winO ? 1 : 0} {...out(1500)} />
         {/* BCC: the hall, long and low under its curved roof, its glass front lit tonight */}
         {p.hall !== false && <g transform={`translate(${HALL_DX} 0)`}>
-          {!dawn && <Glow x={330} y={H - 40} r={300 + 80 * pulse} color={LAMP.amber} k={0.8 + 0.2 * pulse} />}
+          {!dawn && <Glow x={330} y={H - 40} r={300 + 80 * pulse} color={LAMP.amber} k={p.panes === undefined ? 0.8 + 0.2 * pulse : 0.25 + 0.55 * Math.min(1, p.panes / 12) + 0.2 * pulse} />}
           <path d={`M 170 ${H - 52} Q 330 ${H - 104} 490 ${H - 52} L 490 ${H - 44} Q 330 ${H - 92} 170 ${H - 44} Z`} fill={near} />
           <rect x={186} y={H - 52} width={288} height={54} fill={near} />
-          <rect x={198} y={H - 40} width={264} height={26} rx={3} fill={pulse > 0.01 ? mixLab(LAMP.glass, '#FFFFFF', 0.45 * pulse) : LAMP.glass} opacity={dawn ? winO : 0.95} {...out(1700)} />
+          <rect x={198} y={H - 40} width={264} height={26} rx={3} fill={pulse > 0.01 ? mixLab(LAMP.glass, '#FFFFFF', 0.45 * pulse) : LAMP.glass} opacity={dawn ? winO : p.panes === undefined ? 0.95 : 0.3} {...out(1700)} />
+          {!dawn && p.panes !== undefined && Array.from({ length: 12 }, (_, k) => {
+            const on = Math.max(0, Math.min(1, p.panes! - k)), j = 11 - k
+            const x0 = j === 0 ? 198 : 211 + 24 * (j - 1), x1 = j === 11 ? 462 : 208 + 24 * j
+            return on > 0.002 ? <rect key={`p${k}`} x={x0} y={H - 40} width={x1 - x0} height={26} fill={mixLab(LAMP.glass, '#FFFFFF', 0.25 * on + 0.3 * pulse)} opacity={0.95 * on} /> : null
+          })}
           {Array.from({ length: 11 }, (_, i) => <rect key={i} x={208 + i * 24} y={H - 40} width={3} height={26} fill={near} />)}
           {!dawn && <rect x={198} y={H - 14} width={264} height={8} fill={LAMP.amber} opacity={0.5 + 0.5 * pulse} />}
         </g>}

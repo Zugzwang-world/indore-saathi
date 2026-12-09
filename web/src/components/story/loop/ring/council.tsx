@@ -31,6 +31,8 @@ export interface CouncilProps {
   lightAt: (lag: number) => { x: number; y: number }
   /** a slow wave of light goes round the council (degrees): each agent brightens and lifts its hand as it passes */
   waveDeg: number
+  /** 0 to 1: the chief points the crews out at Forecast (the arrival) */
+  point?: number
   /** ms since the council began to step in (the arrival's build): the chief first, then his agents one by one, each
    *  rising onto the floor; undefined, all in place */
   enter?: number
@@ -95,11 +97,12 @@ export function AgentFigure({ id, x, y, s, look, lean, arm, lit, rimDx, rimDy, e
 
 /** The chief, feet at the origin: CAST-T's Chief (his broad coat on two boots, his lantern head, his own lantern on a
  *  staff), so he is the same figure wherever he appears; LOOP passes his look, his blink and his breath. */
-export function ChiefFigure({ x, y, s, look, breathe, eyes }: { x: number; y: number; s: number; look: number; breathe: number; eyes: number }): ReactElement {
-  return <Chief x={x} y={y} s={s} pose={{ look, blink: eyes, armF: 12 + 3 * breathe, armB: 12 + 3 * breathe, glow: 0.7 }} staff />
+export function ChiefFigure({ x, y, s, look, breathe, eyes, point = 0 }: { x: number; y: number; s: number; look: number; breathe: number; eyes: number; point?: number }): ReactElement {
+  // `point` 0 to 1: his left arm (the viewer's left) out toward Forecast, his head turned with it
+  return <Chief x={x} y={y} s={s} pose={{ look: look + (-0.9 - look) * point, blink: eyes, armF: 12 + 3 * breathe, armB: 12 + 3 * breathe + 92 * point, glow: 0.7 }} staff />
 }
 
-export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, sunAt, sunX = 0, turn }: CouncilProps): ReactElement {
+export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, sunAt, sunX = 0, turn, point = 0 }: CouncilProps): ReactElement {
   const inAt = (ms: number) => (enter === undefined ? 1 : Math.max(0, Math.min(1, (enter - ms) / 760)))
   // a step up onto the floor and a settle: rises, dips a touch past its place, settles
   const step = (e: number, key: string, node: ReactElement) => {
@@ -159,7 +162,7 @@ export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, su
         <g>
           <Glow x={0} y={cy - 132} r={110} color={CHIEF} k={0.2 + 0.04 * breathe} />
           {sun > 0.01 && <SunRim x={0} y={cy + 2} s={0.6} o={sun} at={sunAt} chief />}
-          <ChiefFigure x={0} y={cy + 2} s={0.6} look={chiefLook} breathe={breathe} eyes={blink(life, 0)} />
+          <ChiefFigure x={0} y={cy + 2} s={0.6} look={chiefLook} breathe={breathe} eyes={blink(life, 0)} point={point} />
         </g>
       ))}
       {agents.filter((g) => g.d >= 0.5).sort((p, q) => p.d - q.d).map(fig)}
