@@ -29,6 +29,8 @@ const PAL = {
   wall: mixLab(M.sky[0][1], M.sky[1][1], 0.4),
   wallLit: mixLab(M.sky[3][1], M.ground, 0.4),
   near: '#050309',
+  /** The near piers' stone: a column nearer the lens, darker than the arcade but not a void (seen at the stage's edge). */
+  nearStone: mixLab('#050309', inLight(STONE.shade, 'machine', 0.15), 0.75),
   nearRim: mixLab(M.sky[3][1], M.ground, 0.45),
   stone: inLight(STONE.shade, 'machine', 0.15),
   stoneHi: inLight(STONE.shade, 'machine', 0.4),
@@ -339,19 +341,22 @@ function Near() {
   const span = NEAR_K * BAY
   const off = (span - BAY) / 2
   const PW = 150
-  let piers = '', spandrels = '', rims = '', edge = ''
+  let piers = '', cores = '', spandrels = '', rims = '', edge = ''
   for (let k = -1; k <= 3; k++) {
     const l = k * span - off, r = l + span
     piers += `M${f1(l - PW / 2)} ${PAINT.y0}H${f1(l + PW / 2)}V${PAINT.y1}H${f1(l - PW / 2)}Z`
     const a = arch((l + r) / 2, span - PW, 300, 310, 9, 300, 0.34)
     spandrels += `M${f1(l)} ${PAINT.y0}H${f1(r)}V300H${f1(l)}Z` + a
     edge += a.slice(0, a.lastIndexOf('L'))
-    rims += `M${f1(l + PW / 2)} 300V${PAINT.y1}`
+    cores += `M${f1(l - PW / 2 + 22)} ${PAINT.y0}H${f1(l + PW / 2 - 22)}V${PAINT.y1}H${f1(l - PW / 2 + 22)}Z`
+    // Both faces catch the room's light, so a pier cut by the stage's edge reads as a column, not a black band.
+    rims += `M${f1(l - PW / 2 + 1.5)} 300V${PAINT.y1}M${f1(l + PW / 2 - 1.5)} 300V${PAINT.y1}`
   }
   return (
     <>
       <path d={spandrels} fill={PAL.near} fillRule="evenodd" />
-      <path d={piers} fill={PAL.near} />
+      <path d={piers} fill={PAL.nearStone} />
+      <path d={cores} fill={PAL.near} opacity={0.35} />
       <path d={rims} stroke={PAL.nearRim} strokeWidth={3} opacity={0.6} />
       <path d={edge} fill="none" stroke={PAL.nearRim} strokeWidth={4} opacity={0.7} />
       <path d={edge} fill="none" stroke={PAL.brass} strokeWidth={1.2} opacity={0.25} transform="translate(0 3)" />
