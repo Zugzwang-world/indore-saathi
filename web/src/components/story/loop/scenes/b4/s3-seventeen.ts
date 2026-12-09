@@ -51,7 +51,7 @@ void hash
 export const ARC3 = 90
 export const patch3 = (t: number, p: Patch) => (p.order === 0 ? swap3(t) : phase(t, patchStart(p), 520, "out"))
 /** List 6: the moment a grove lands (it is all but grown): the models count ticks then, with a small drop. */
-export const landAt = (p: Patch) => (p.order === 0 ? 16700 : patchStart(p) + 400)
+export const landAt = (p: Patch) => (p.order === 0 ? 16700 : patchStart(p) + 60)
 export const lantern3 = (t: number, p: Patch) => patch3(t, p)
 /** "Trained once" (list 5): all seventeen lanterns light in one sweep, left to right, and stay lit (no band of light). */
 export const litAt = (p: Patch) => 19650 + 1500 * Math.max(0, Math.min(1, lanternAt(p).x / 1600))

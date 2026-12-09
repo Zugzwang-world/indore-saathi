@@ -6,13 +6,13 @@
 // sixteen more grow beside it in three beds, each its true size, 1,927 trees in all (step 3).
 import type { ReactElement } from 'react'
 import { BEAD, BRASS, LABEL, LAMP, Label, MODEL, NIGHT, SHADOW, mixLab } from '../../art'
-import { AGENT_COLOR, RowStrip } from '../../cast'
+import { AGENT_COLOR, AGENT_ICON, Icon, RowStrip } from '../../cast'
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { Camera, Lights, phase, sway } from '../../kit'
 import { MachineSet, SHEET_BOX, grovePoint } from '../../sets'
 import { cellsOf } from '../b2/model'
 import { TONIGHT_ROWS } from '../b3/geom'
-import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, groveTree, lanternAt, type Patch } from './grove'
+import { COL0, FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, groveTree, lanternAt, type Patch } from './grove'
 import { ASKED, CHOSEN, ask1, bead1, beads1, pour1, grow1, piles1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1 } from './s1-one-tree'
 import { back2, count2, drop, fall2, left2, warm2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
 import { flare3, gather3, ground3, groupLabel3, landAt, lantern3, leave3, lgbm3, lit3, once3, patch3, S3, SHOTS3, shrink3, swap3, total3 } from './s3-seventeen'
@@ -287,7 +287,9 @@ function Lantern({ p, k, lit }: { p: Patch; k: number; lit: number }) {
       <circle cx={0} cy={-61} r={4} fill="none" stroke={BRASS.base} strokeWidth={2.5} />
       <path d={body} fill={glass} />
       <ellipse cx={-8} cy={-12} rx={10} ry={14} fill={MODEL.core} opacity={0.18 + 0.3 * kk} />
-      <path d="M0 -36 V36" stroke={BRASS.base} strokeWidth={3} opacity={p.kind === 'doubt' ? 0 : 0.9} />
+      {/* List 7: the agent's own icon from CAST inside the glass (no circle, no badge), with its colour; no centre bar. */}
+      {p.agent && AGENT_ICON[p.agent] ? <Icon d={AGENT_ICON[p.agent]} size={34} color={mixLab(tintC, LABEL.cream, 0.7)} w={2.4} /> : null}
+      <path d="M0 -36 V36" stroke={BRASS.base} strokeWidth={3} opacity={p.kind === 'doubt' || p.agent ? 0 : 0.9} />
       <path d="M-24 -38 L-16 -48 H16 L24 -38 Z" fill={BRASS.base} />
       <path d="M-16 -48 H16" stroke={BRASS.lit} strokeWidth={2} />
       <path d="M-18 36 H18 L22 46 H-22 Z" fill={BRASS.base} />
@@ -374,15 +376,25 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   // The 199 becomes the first grove's tag ("199 trees"), pinned under that grove for the rest of the step (list 6).
   // List 6: in 4.2 the count stands left of the pile, on the floor, not stacked over "Still wrong".
   const C0 = { x: POOL.x - 205, y: POOL.y - 4 }
-  const cAt = { x: C0.x + (SAN_PATCH.x - C0.x) * sh, y: C0.y + (SAN_PATCH.y + 58 - C0.y) * sh }
+  const cAt = { x: C0.x + (SAN_PATCH.x - C0.x) * sh, y: C0.y + (SAN_PATCH.y + 50 - C0.y) * sh }
   const leafOf = (b: number): [number, number] => { const n = LEAVES[(b * 7) % Math.max(1, LEAVES.length)]; return [gx + ((n?.x ?? RX) - RX) * gs, gy + ((n?.y ?? FLOOR) - FLOOR) * gs] }
 
-  // List 6: each question set large above its row; the one apart's above its own grove, in its own light.
-  const groups: { kind: 'demand' | 'ttf' | 'doubt'; x: number; y: number; anchor: 'middle' | 'start' | 'end' }[] = [
-    { kind: 'demand', x: bedFront('demand').x, y: bedFront('demand').top, anchor: 'middle' },
-    { kind: 'ttf', x: bedFront('ttf').x, y: bedFront('ttf').top, anchor: 'middle' },
-    { kind: 'doubt', x: 1590, y: bedFront('ttf').top, anchor: 'end' },
+  // List 7: each question pinned to its row's first lantern, at the lantern's height, in two lines; the one apart's
+  // over its own lantern, in its own light.
+  const rowLantern = (kind: 'demand' | 'ttf') => lanternAt(PATCHES.filter((p) => p.kind === kind).sort((a, b) => a.x - b.x)[0] ?? SAN_PATCH)
+  const groups: { kind: 'demand' | 'ttf' | 'doubt'; x: number; y: number; anchor: 'middle' | 'start' | 'end'; two: boolean }[] = [
+    { kind: 'demand', x: rowLantern('demand').x - 44, y: rowLantern('demand').y - 6, anchor: 'end', two: true },
+    { kind: 'ttf', x: rowLantern('ttf').x - 44, y: rowLantern('ttf').y - 6, anchor: 'end', two: true },
+    { kind: 'doubt', x: 1594, y: lanternAt(DOUBT).y - 46, anchor: 'end', two: false },
   ]
+  const halves = (s: string): [string, string] => { const w = s.split(" "); let best = 1, bl = 1e9; for (let h = 1; h < w.length; h++) { const l = Math.max(w.slice(0, h).join(" ").length, w.slice(h).join(" ").length); if (l < bl) { bl = l; best = h } } return [w.slice(0, best).join(" "), w.slice(best).join(" ")] }
+  // "Trained once" as a picture (list 7): one strip of the history, 3 Jun to 29 Nov, under all seventeen; one light runs
+  // along it once, lighting each lantern as it passes, and then the strip goes dark.
+  const STRIP = { x0: COL0 - 40, x1: lanternAt(DOUBT).x + 50, y: SAN_PATCH.y + 92 }
+  const stripK = phase(t, 15700, 700, 'out') * (1 - 0.7 * phase(t, 21300, 600, 'inOut'))
+  const runX = 1600 * Math.max(0, Math.min(1.08, (t - 19650) / 1500))
+  const runK = t > 19650 && t < 21350 ? 1 - phase(t, 21000, 350) : 0
+  const sum = `${fig('MODELS_DEMAND_N')} + ${fig('MODELS_TTF_N')} + ${fig('MODELS_DOUBT_N')} = ${(cut > 0 ? full.slice(0, cut) : full).replace(/[,\s]+$/, "")}`
 
   return (
     <g>
@@ -415,9 +427,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             {t >= S2.start && <Heap t={t} uid={uid} sink={0} from={leafOf} />}
             {/* List 6: the first wrong one named where it turns orange, at its leaf. */}
             {t >= 8300 && t < 9800 && (() => { const [lx, ly] = leafOf(PILE.length - 1); return <Label x={lx - 22} y={ly + 8} text={say('wrong_guess')} size={LABEL.size.name} anchor="end" o={warm2(t, PILE.length - 1) * (1 - phase(t, 9300, 400))} /> })()}
-            {/* "Still wrong" becomes "Errors left" as 4.3 begins (a crossfade), the words that go with the pile into its lantern. */}
-            {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * (1 - phase(t, S3.start + 80, 380))} />}
-            {t >= S3.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('errors_left')} size={LABEL.size.name} anchor="start" o={phase(t, S3.start + 80, 380)} />}
+            {/* List 7: one name for the pile, "Errors left", in 4.2 and 4.3. */}
+            {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('errors_left')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t)} />}
           </g>
         )}
         {t >= S2.start && t < S3.start && <Sips t={t} />}
@@ -439,7 +450,22 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {t >= S3.start && (['demand', 'ttf', 'doubt'] as const).map((kind) => { const k = ground3(t, kind); const g = GROUND[kind]; return k > 0 ? <rect key={kind} x={g.x.toFixed(1)} y={g.y} width={g.w.toFixed(1)} height={g.h} rx={g.h / 2} fill={mixLab(NIGHT, MODEL.dim, 0.55)} opacity={(0.7 * k).toFixed(3)} /> : null })}
         {t >= S3.start && <Garden t={t} uid={uid} />}
         {/* Step 3's bed names, in the world beside their beds. */}
-        {t >= S3.start && groups.map((g) => <Label key={g.kind} x={g.x} y={g.y} text={say(g.kind)} size={LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />)}
+        {t >= S3.start && groups.map((g) => {
+          const [a, b] = g.two ? halves(say(g.kind)) : [say(g.kind), '']
+          return <g key={g.kind}>
+            <Label x={g.x} y={b ? g.y - 22 : g.y} text={a} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />
+            {b && <Label x={g.x} y={g.y + 22} text={b} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />}
+          </g>
+        })}
+        {/* The history strip, 3 Jun to 29 Nov, under all seventeen (list 7: "Trained once" as a picture). */}
+        {t >= S3.start && stripK > 0 && (
+          <g opacity={stripK.toFixed(3)}>
+            <rect x={STRIP.x0} y={STRIP.y - 5} width={STRIP.x1 - STRIP.x0} height={10} rx={5} fill={mixLab(NIGHT, LABEL.cream, 0.32)} />
+            {[1, 2, 3, 4, 5].map((m) => <rect key={m} x={(STRIP.x0 + (STRIP.x1 - STRIP.x0) * m / 6 - 1).toFixed(1)} y={STRIP.y - 5} width={2} height={10} fill={NIGHT} opacity={0.6} />)}
+            <Label x={STRIP.x0} y={STRIP.y + 40} text={fig('HISTORY_FROM_SHORT')} size={LABEL.min} anchor="start" o={1} />
+            <Label x={STRIP.x1} y={STRIP.y + 40} text={fig('HISTORY_TO_SHORT')} size={LABEL.min} anchor="end" o={1} />
+          </g>
+        )}
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}
         <Lights blur={12} strength={0.9} mode="screen">
           {q0 < 1 && fo > 0 && (
@@ -463,6 +489,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             // ART round 4: a lantern throws a small pool on the counter (no glow pad, no haze); a little glow at its glass.
             return <g key={p.id}><ellipse cx={p.x} cy={p.y + 4} rx={(p.w / 2 + 24).toFixed(1)} ry={10} fill={MODEL.glow} opacity={(0.26 * lk + 0.3 * flare3(t, p)).toFixed(3)} /><ellipse cx={L.x} cy={L.y} rx={9 * sc} ry={11 * sc} fill={MODEL.core} opacity={((0.4 + 0.05 * sway(p.order + 50, life, 0.2)) * lk + 0.6 * flare3(t, p)).toFixed(3)} /></g>
           })}
+          {runK > 0 && runX > STRIP.x0 && runX < STRIP.x1 + 120 && <rect x={(Math.min(runX, STRIP.x1) - 110).toFixed(1)} y={STRIP.y - 6} width={110} height={12} rx={6} fill={LABEL.cream} opacity={(0.95 * runK).toFixed(3)} />}
         </Lights>
         {/* Step 2's count, "199 trees" (list 6: the unit in words); in step 3 it becomes the Sanitation grove's own tag, under it. */}
         {t >= S2.start && <Label x={cAt.x} y={cAt.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={Math.round(LABEL.size.big + (LABEL.size.name - LABEL.size.big) * sh)} anchor={sh > 0.5 ? 'middle' : 'end'} o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - 0.15 * sh)} />}
@@ -473,8 +500,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
       {t >= S3.start && (
         <g>
           <Label x={800} y={110 + tickY} text={totalNow} size={LABEL.size.title} anchor="middle" o={total3(t)} long />
-          <Label x={24} y={160} text={say('lgbm')} size={LABEL.min} anchor="start" o={0.8 * lgbm3(t)} />
-          <Label x={800} y={800} text={say('once')} size={LABEL.min} anchor="middle" o={0.85 * once3(t)} long />
+          {/* List 7: where the 17 comes from, under the headline; LightGBM and "Trained once" as words are gone (the strip is the picture). */}
+          <Label x={800} y={164} text={sum} size={LABEL.size.name} anchor="middle" o={0.9 * lgbm3(t)} long />
         </g>
       )}
     </g>

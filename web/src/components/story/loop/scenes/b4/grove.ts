@@ -78,7 +78,7 @@ export interface Patch {
 }
 
 const MODELS = figs.models ?? []
-const ORDER_AGENT = MODELS.filter((m) => m.kind === 'demand').map((m) => m.agent)
+const ORDER_AGENT = figs.agents?.length ? figs.agents : MODELS.filter((m) => m.kind === 'demand').map((m) => m.agent)
 const MOST = Math.max(1, ...MODELS.map((m) => m.trees))
 
 /** A tree's real size for its count: its area in proportion to the count (by the square root), the smallest still a tree. */
@@ -95,31 +95,31 @@ export const bundleOf = (trees: number) => Math.max(1, Math.min(8, Math.round(tr
  * Each grove is up to three rows deep (the back rows the dark tree). In the step 3 camera's units (zoom 1).
  */
 export const PER_TREE = 20
-export const TREE_S = 0.2
-const COL = 58
-const GROVE_GAP = 96
-const TERRACE = { ttf: 452, demand: 724 }
+// List 7 (M7, the structure): a grid. Eight agent columns in figs' `agents` order, the same eight in both rows: "How
+// many reports tonight?" in front, "How long to fix?" behind, smaller and dimmer (depth); "Is this report real?" apart
+// at the right. Each model a bundle of trees side by side, one for every 20 of its own trees, so the bundles' widths
+// add up to the 1,927 and the Sanitation bundle is visibly one of seventeen different sizes.
+export const TREE_S = 0.1
+const BACK_S = 0.08
+const SP = 6
+export const COLW = 132, COL0 = 400
+export const TERRACE = { ttf: 470, demand: 690 }
 const drawnOf = (trees: number) => Math.max(1, Math.round(trees / PER_TREE))
-const ROWS = 5
-const colsOf = (n: number) => Math.ceil(n / ROWS)
+const widthOf = (n: number, s: number) => (n - 1) * SP * (s / TREE_S) + 60 * (s / TREE_S)
 export const PATCHES: Patch[] = (() => {
   const out: Patch[] = []
-  const row = (kind: 'demand' | 'ttf') => MODELS.filter((m) => m.kind === kind)
-    .sort((a, b) => ORDER_AGENT.indexOf(a.agent) - ORDER_AGENT.indexOf(b.agent))
   for (const kind of ['ttf', 'demand'] as const) {
-    const ms = row(kind)
-    const width = ms.reduce((a, m) => a + colsOf(drawnOf(m.trees)) * COL, 0) + GROVE_GAP * (ms.length - 1)
-    let x = (kind === 'ttf' ? 670 : 800) - width / 2
-    for (const m of ms) {
-      const n = drawnOf(m.trees), w = colsOf(n) * COL
-      out.push({ id: m.id, kind, agent: m.agent, trees: m.trees, x: x + w / 2, y: TERRACE[kind], s: TREE_S, ds: 0.42, order: 0, n, w })
-      x += w + GROVE_GAP
+    const s = kind === 'ttf' ? BACK_S : TREE_S
+    for (const m of MODELS.filter((mm) => mm.kind === kind)) {
+      const i = Math.max(0, ORDER_AGENT.indexOf(m.agent))
+      const n = drawnOf(m.trees)
+      out.push({ id: m.id, kind, agent: m.agent, trees: m.trees, x: COL0 + i * COLW, y: TERRACE[kind], s, ds: kind === 'ttf' ? 0.36 : 0.42, order: 0, n, w: widthOf(n, s) })
     }
   }
   const doubt = MODELS.find((m) => m.kind === 'doubt')
   if (doubt) {
     const n = drawnOf(doubt.trees)
-    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: 1444, y: TERRACE.ttf, s: TREE_S, ds: 0.42, order: 0, n, w: colsOf(n) * COL })
+    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: COL0 + 7 * COLW + 176, y: (TERRACE.ttf + TERRACE.demand) / 2, s: TREE_S, ds: 0.42, order: 0, n, w: widthOf(n, TREE_S) })
   }
   // Arrival: the Sanitation model first (the forest we watched grow), then the front terrace left to right, then the
   // back terrace, then the one apart, last.
@@ -133,11 +133,10 @@ export const SAN_PATCH = PATCHES.find((p) => p.id === figs.tree?.model) ?? PATCH
 
 /** Tree j of grove p: its foot and scale (front row first; the back rows set between, a little up, smaller, dark). */
 export function groveTree(p: Patch, j: number): { x: number; y: number; s: number; far: boolean } {
-  const cols = Math.max(1, colsOf(p.n))
-  const r = Math.floor(j / cols), c = j % cols
-  const x = p.x - p.w / 2 + COL / 2 + c * COL + (r % 4 === 1 ? COL / 4 : r % 4 === 3 ? -COL / 4 : 0)
-  const s = p.s * (1 - 0.06 * r)
-  return { x: x + CROWN_DX * s * NARROW, y: p.y - 13 * r, s, far: r > 0 }
+  // List 7: one row, side by side, so a bundle's width is its count; the back row is the dark tree (depth).
+  const s = p.s
+  const x = p.x + (j - (p.n - 1) / 2) * SP * (s / TREE_S)
+  return { x: x + CROWN_DX * s * NARROW, y: p.y, s, far: p.kind === 'ttf' }
 }
 
 /** Where a model's lantern hangs: just over its grove's crowns, in the middle. */
