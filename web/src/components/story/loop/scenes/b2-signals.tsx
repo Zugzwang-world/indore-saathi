@@ -61,7 +61,7 @@ function SignalsScene(a: SceneArgs): ReactElement {
   // the tokens the update moved: amber one after another; three at most with their numbers
   const moved = sigs.filter((s) => s.moved)
   const shownN = moved.slice(0, 3)
-  // each callout over its own token, spread so none overlaps (330 apart), inside the stage
+  // each callout over its own bucket, spread so none overlaps (330 apart), inside the stage; amber ties it to its token
   const cxs = shownN.map((s) => slotOf(s)[0])
   for (let i = 1; i < cxs.length; i++) cxs[i] = Math.max(cxs[i], cxs[i - 1] + 330)
   const over = Math.max(0, cxs[cxs.length - 1] ?? 0) - 1020
@@ -134,11 +134,8 @@ function SignalsScene(a: SceneArgs): ReactElement {
         const o = ph(t, AMBER_AT + 200 + k * 150, 500)
         if (o <= 0) return null
         const x = cxs[k]
-        const [tx, ty] = slotOf(s)
-        const lead = ph(t, AMBER_AT + 200 + k * 150, 700)
         return (
           <g key={s.key} opacity={o}>
-            <path d={`M${x} 462 L${tx} ${ty - 24}`} stroke={C.accent} strokeWidth={2.5} strokeOpacity={0.7} fill="none" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - lead} />
             {s.name && <text x={x} y={392} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns * 0.9} fill={C.fg}>{s.name}</text>}
             <text x={x - 26} y={444} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={ns * 1.1} fill={C.muted}>{valueOf(s.before ?? 0)}</text>
             <path d={`M${x - 16} 432 H${x + 14} M${x + 5} 423 L${x + 15} 432 L${x + 5} 441`} stroke={C.accent} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />

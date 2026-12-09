@@ -14,11 +14,11 @@ import { CAL, CARD, Calendar, H, LAST_X, Rows, RuleCard, SHEET, cellX, monsoonMi
 
 const DURATION = 15000
 /** The big row the tokens line up into first, across the stage. */
-const ROW = { y: 450, pitch: 54, gap: 16, s: 0.8, lastGap: 20, lastW: 70 }
+const ROW = { y: 450, pitch: 56, gap: 16, s: 0.68, lastGap: 20, lastW: 64 }
 const ROW_W = 18 * ROW.pitch + 4 * ROW.gap + ROW.lastGap + ROW.lastW
 const ROW_X0 = 600 - ROW_W / 2
 const bigX = (i: number, b: number) => ROW_X0 + i * ROW.pitch + b * ROW.gap + ROW.pitch / 2
-const HEAD_S = 0.46
+const HEAD_S = 0.39
 const COUNTS_X = 1010
 
 function HistoryScene(a: SceneArgs): ReactElement {

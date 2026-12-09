@@ -9,12 +9,12 @@ import { figs } from '../figs'
 export const BUCKETS: BucketId[] = ['recent', 'time', 'calendar', 'weather', 'now']
 /** Each bucket's centre: told apart by place and icon, never by colour. */
 export const BX = [160, 380, 600, 820, 1040]
-export const TRAY = { top: 592, bottom: 724, w: 196 }
-export const BADGE_Y = 532
+export const TRAY = { top: 584, bottom: 724, w: 196 }
+export const BADGE_Y = 524
 /** The tokens' size in a tray. */
-export const TOKEN_S = 1.05
+export const TOKEN_S = 0.92
 const PITCH_X = 80
-const PITCH_Y = 40
+const PITCH_Y = 43
 
 /** Appendix B's buckets, for when loop.figs.json has not landed yet. */
 const DEFAULT_KEYS: Record<BucketId, string[]> = {
@@ -48,7 +48,7 @@ export function slotOf(s: Sig): [number, number] {
   const row = Math.floor(s.j / 2)
   const lone = s.j === s.n - 1 && s.n % 2 === 1
   const col = lone ? 0 : (s.j % 2 === 0 ? -0.5 : 0.5)
-  return [BX[s.b] + col * PITCH_X, TRAY.bottom - 36 - row * PITCH_Y]
+  return [BX[s.b] + col * PITCH_X, TRAY.bottom - 32 - row * PITCH_Y]
 }
 
 /** A figure or a label, or '' while its key has not landed (dev throws; the element is then not drawn). */
