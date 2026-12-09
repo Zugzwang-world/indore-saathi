@@ -436,7 +436,7 @@
    its rim; the right column a little narrower and the drawings a little shorter to make room. */
 .lp-f-in { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); }
 .lp-f-left { align-self: stretch; position: relative; }
-.lp-f-stage { position: absolute; --E: min(122%, calc(100cqh - var(--u) * 150)); width: var(--E); left: calc(50% - var(--u) * 4);
+.lp-f-stage { position: absolute; --E: min(98%, calc(100cqh - var(--u) * 200)); width: var(--E); left: calc(50% - var(--u) * 12);
   translate: -50% 0; top: calc(var(--lp-f-hz, 30cqh) - var(--E) * 0.238); }
 .lp-f-hz { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .lp-future.is-build .lp-f-hdraw { stroke-dasharray: 1; animation: lp-f-hdraw 1100ms cubic-bezier(0.3, 0, 0.2, 1) both; }
