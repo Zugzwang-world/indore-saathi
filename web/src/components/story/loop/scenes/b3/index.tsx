@@ -72,7 +72,7 @@ function rowsAt(t: number, i: number) {
   return { x: TONIGHT_ROWS.x, y: from + (TONIGHT_ROWS.y[id] - from) * land, s: TONIGHT_ROWS.s * (0.3 + 0.7 * land), o: Math.min(1, land * 3), warm: phase(t, TONIGHT_AT + 400 + i * 120, 400, 'out'), named: phase(t, TONIGHT_AT + 300 + i * 120, 350, 'out') }
 }
 
-function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
+function Scene({ t, life, view, say, fig, summit: sm, uid }: SceneArgs) {
   const xf = phase(t, XF.at, XF.dur, 'inOut')
   const signals = 1 - phase(t, 0, 320, 'in')
   const railL = TONIGHT_ROWS.x - 394 * TONIGHT_ROWS.s, railR = TONIGHT_ROWS.x + 394 * TONIGHT_ROWS.s
@@ -97,13 +97,15 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
             <Sheet k={fillAt(t)} o={wallO} tonight={phase(t, TONIGHT_AT, 400, 'out')} uid={uid} />
             {/* the sheet's axes, named faintly while the counts run: nights running down, places and time slots across */}
             <SheetAxes say={say} o={0.6 * phase(t, FILL.at, 400, 'out') * (1 - phase(t, ledgerAt, 400, 'inOut'))} />
-            <Ledger t={t} at={ledgerAt} names={['recent', 'time', 'calendar', 'weather', 'now'].map(sayB2)} col={say('col')} />
+            <Ledger t={t} at={ledgerAt} tonightAt={TONIGHT_AT} names={['recent', 'time', 'calendar', 'weather', 'now'].map(sayB2)} col={say('col')}
+              tonight={say('tonight')} sm={sm} fig={fig} />
           </MachineSet>
         </g>
       )}
       <PutIn t={t} life={life} say={say} />
       <History t={t} say={say} sm={sm} />
-      {IDS.map((id, i) => {
+      {/* beat 2's rows leave; tonight's rows come back as the ledger's newest lines */}
+      {t < 400 && IDS.map((id, i) => {
         const r = rowsAt(t, i)
         const rep = sm.reports.find((q) => q.id === id)
         return (
@@ -121,7 +123,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       {/* beat 2's figure, leaving */}
       <SignalsFig k={1} o={signals} text={sayBeat(2, 'signals')} />
       <Label x={nameL} y={TONIGHT_ROWS.y.garbage - 46} text={say('tonight')} size={36} anchor="start" fill="#FFB547" weight={800}
-        o={phase(t, TONIGHT_AT + 700, 400, 'out')} />
+        o={0} />
       <Lights blur={12} strength={0.9} mode="screen">
         {xf < 1 && <g opacity={1 - xf}><MachineLights part="buckets" /></g>}
         {xf > 0 && <g opacity={xf}><MachineLights part="history" /></g>}
