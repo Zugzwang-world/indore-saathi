@@ -1,0 +1,9 @@
+/* Chapter 6, the loop (B13 ENGINE): one stage, one dial, six beats. Nothing scrolls inside it. */
+.lp-stage { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.lp-words { flex: none; padding: 18px 24px 6px; }
+.lp-title { margin: 0; font: 900 clamp(26px, 2.6vw, 46px)/1.08 var(--font-display); letter-spacing: -0.02em; color: var(--fg); text-wrap: balance; }
+.lp-line { margin: 8px 0 0; font: 500 clamp(18px, 1.4vw, 24px)/1.4 var(--font-text); color: var(--muted); text-wrap: pretty; }
+.lp-scene { position: relative; flex: 1; min-height: 0; }
+.lp-svg { display: block; width: 100%; height: 100%; }
+.lp-hair { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); }
+.lp-hair i { display: block; height: 100%; background: var(--accent2); transform-origin: left center; opacity: 0.7; }
