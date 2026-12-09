@@ -60,14 +60,14 @@ export function ringGeom(k: number): RingGeom {
 
 /** The travelling light's angle on the life clock: one turn every PERIOD ms, clockwise from Report. It eases in and out
  *  of every stop and rests there a moment (DWELL of each leg at each end), so each stop has its beat. */
-export const PERIOD = 9000
+export const PERIOD = 7370
 export const DWELL = 0.14
 /** Each lap: the light rests at stop i for HOLD[i] ms (its held answer; Forecast longest, while the crews go out to
  *  BCC), then travels to the next stop in TRAVEL[i] ms, easing out and in. */
-export const HOLD = [600, 450, 1100, 850, 2000]
-export const TRAVEL = [750, 750, 750, 750, 1000]
+export const HOLD = [600, 500, 900, 750, 2000]
+export const TRAVEL = [480, 480, 480, 480, 700]
 /** When the light reaches stop i in its lap (ms). */
-export const ARRIVE = [0, 1350, 2550, 4400, 6000]
+export const ARRIVE = [0, 1080, 2060, 3440, 4670]
 const easeC = (x: number) => { const c = clamp01(x); return c < 0.5 ? 16 * c * c * c * c * c : 1 - Math.pow(-2 * c + 2, 5) / 2 }
 export const lightDeg = (life: number, speed = 1) => {
   const t = frac((life * speed) / PERIOD) * PERIOD
