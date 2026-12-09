@@ -1422,3 +1422,9 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - 3.1: 3,3,2,4,2,3,2,2,4
   - 3.2: 3,2,1,3,2,3,3,2,4
   - Both critics want the 7 and 11 counted on screen, and the count tied to the beads. The screen itself never claims 7 or 11 (the step lines don't), so nothing on it is false. S2's list 10 handles the count.
+- 04:57 **S3's list 11 merged** (`0223a8e`).
+  - **4.1:** only one question is ever readable; answered ones fade out, and the end frame has nothing at floor level.
+  - **4.2:** the balls leave the heap along the arc, the wire is gone, and the first heap's dashed outline stays. The heights are unchanged.
+  - **4.3:** "Streetlights" fits on one line, "LightGBM" moves to the foot, and "Is this report real?" sits centred over its lantern.
+  - **Checks:** perf --gpu is inside the budget.
+  - **Not done:** planting 4.1's root under the lamp, and beads splitting at the forks.
