@@ -11,7 +11,7 @@ import type { Summit } from '../../data'
 import { BCC_ANCHORS, BccSet } from '../../sets'
 import { Chief, Crew, LightOf, Person, type Light } from './cast'
 import { Crowd, ThoughtDots, chiefHeadAt, chiefLook, crowdPhones, type CrowdProps } from '../../cast'
-import { Lights, anticipate } from '../../kit'
+import { Glow, Lights, anticipate } from '../../kit'
 import { ARCH as ART_ARCH, BRASS, LAMP, mixLab } from '../../art'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, rush, shown, sway } from './ease'
 import { Label, NIGHTS, NIGHTS_N, NightSky, NightWindow, REST, TILE, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
@@ -19,7 +19,7 @@ import { RING_STAGE } from '../../engine/types'
 import { Q } from './time'
 
 /** The two arches, in safe units. Their insides show BCC at INSIDE.k of full size, FOCUS (Gate 2) at the arch's centre. */
-export const ARCH = { w: 560, h: 410, foot: GROUND, crown: GROUND - 410 }
+export const ARCH = { w: 530, h: 410, foot: GROUND, crown: GROUND - 410 }
 export const ARCH_X = [SAFE_W * 0.2625, SAFE_W * 0.7375] as const
 export const INSIDE = { k: 0.88, ground: GROUND - 34 }
 export const FOCUS = { x: BCC_ANCHORS.gate2.x, y: GROUND }
@@ -343,10 +343,13 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
   const look = Number(turn.look ?? 0)
   const read = ph(t, Q.ask + 300, 300, SMALL) * (1 - ph(t, Q.lookL, 300, SMALL))
   // Arms in degrees out from hanging (CAST's chief): armB is the screen-left hand, armF the screen-right.
-  const armB = 12 + 66 * clamp01(toL) * (1 - ph(t, Q.lookR, 360, SMALL))
-  const armF = 12 + 72 * clamp01(toR) - 22 * ph(t, Q.figure, 600, SMALL)
+  // He acts the comparison: to Day 1 a blank shrug (both hands up a little, palms open, and down), to Day 90 a nod.
+  const shrug = Math.sin(Math.PI * ph(t, Q.lookL + 380, 700))
+  const nod = Math.sin(Math.PI * ph(t, Q.lookR + 520, 420)) + 0.6 * Math.sin(Math.PI * ph(t, Q.lookR + 940, 360))
+  const armB = 12 + 30 * shrug + 66 * clamp01(toL) * (1 - ph(t, Q.lookR, 360, SMALL)) * (1 - shrug)
+  const armF = 12 + 30 * shrug + 72 * clamp01(toR) - 22 * ph(t, Q.figure, 600, SMALL)
   const y = GROUND + 50 * (1 - rise)
-  const c = { x: SAFE_W / 2 - 40, y, s: 0.62 }
+  const c = { x: SAFE_W / 2 - 20, y, s: 0.62 }
   // His thoughts: as he turns to each cloud, CAST-T's three dots rise from his head to it, so the clouds are his. Day 1's
   // stay faint once he has turned to Day 90.
   const cloud = (side: 0 | 1) => ({ x: ARCH_X[side] + (side ? -1 : 1) * ARCH.w * 0.34, y: ARCH.foot - ARCH.h * 0.42 })
@@ -355,7 +358,9 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
       <Label x={SAFE_W / 2} y={70 + 16 * (1 - rise)} size={42} o={shown(t, Q.ask, 350)}>{say('question')}</Label>
       <ThoughtDots t={t} start={Q.lookL + 150} from={chiefHeadAt(c, look)} to={cloud(0)} o={mix(1, 0.35, ph(t, Q.lookR, 400, SMALL))} />
       <ThoughtDots t={t} start={Q.lookR + 150} from={chiefHeadAt(c, look)} to={cloud(1)} />
-      <Chief x={c.x} y={y} s={c.s} look={look} lean={Number(turn.lean ?? 0)} read={read} armF={armF} armB={armB} o={clamp01(rise * 1.4)} />
+      {/* The light warms on him as he turns to Day 90. */}
+      <Glow x={c.x} y={y - 90} r={150} color={LAMP.amber} k={0.12 + 0.3 * ph(t, Q.lookR, 900, SMALL)} />
+      <Chief x={c.x} y={y} s={c.s} look={look} lean={Number(turn.lean ?? 0)} dip={0.5 * nod} read={read} armF={armF} armB={armB} o={clamp01(rise * 1.4)} />
     </g>
   )
 }
