@@ -212,14 +212,6 @@ def festival_spans(cal: list[dict]) -> list[dict]:
     return spans
 
 
-def inside(spans: list[dict], lo: str, hi: str) -> list[str]:
-    return [s["name"] for s in spans if s["from"] <= hi and s["to"] >= lo]
-
-
-def and_list(xs: list[str]) -> str:
-    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
-
-
 # ---- the tree ----
 
 SLOT_START = {"00-06": 0, "06-10": 6, "10-14": 10, "14-18": 14, "18-21": 18, "21-24": 21}
@@ -667,19 +659,8 @@ def main() -> None:
         if hits != c["model"]["hits"] or of != c["model"]["of"]:
             sys.exit(f"figs: numbers.json and eval.json disagree on day {d}")
         curve.append({"day": d, "hits": hits, "of": of, "rule": rule, "train": c["train"], "test": c["test"]})
-    c90 = next(c for c in ev["curve"] if c["checkpoint"] == 90)
-    seen = inside(spans, c90["train"]["from"], c90["train"]["to"])
-    in_test = inside(spans, c90["test"]["from"], c90["test"]["to"])
-
-    # Rang Panchami
-    ch = dec["chief"]
-    n1, n90 = ch["day1"]["numbers"], ch["day90"]["numbers"]
-    word1 = "Guesses" if re.search(r"\bguess(es)?\b", ch["day1"]["text_en"], re.I) else ""
-    rang = {"question": ch["question"], "date": n90["date"],
-            "day1": {"day": n1["day"], "times_usual": n1["sanitation_times_usual"], "word": word1},
-            "day90": {"day": n90["day"], "times_usual": n90["sanitation_times_usual"], "reports": n90["sanitation_reports_area"],
-                      "usual": n90["sanitation_reports_area_usual"], "crews": n90["crew_count"], "slot": n90["sanitation_slot"]},
-            "seen": seen, "in_test": in_test, "train": c90["train"]}
+    # Rang Panchami left the screen (C34); decisions.json's stored numbers stay the parity check's reference.
+    n1, n90 = dec["chief"]["day1"]["numbers"], dec["chief"]["day90"]["numbers"]
 
     tf = next(c for c in ev["curve"] if c["checkpoint"] == 1)["test"]
     keys = {
@@ -702,19 +683,6 @@ def main() -> None:
         "REPORTS_N": thousands(h["reports"]),
         "ROWS_PER_AGENT": thousands(h["days"] * h["places"] * len(slots)),
         "SLOTS_N": str(len(slots)),
-        "RANG_DATE": n90["date"],
-        "RANG_DAY1": n1["day"],
-        "RANG_DAY90": n90["day"],
-        "RANG_DAY1_TIMES": n1["sanitation_times_usual"],
-        "RANG_DAY1_WORD": word1,
-        "RANG_DAY90_TIMES": n90["sanitation_times_usual"],
-        "RANG_DAY90_REPORTS": n90["sanitation_reports_area"],
-        "RANG_DAY90_USUAL": n90["sanitation_reports_area_usual"],
-        "RANG_DAY90_CREWS": n90["crew_count"],
-        "RANG_DAY90_SLOT": hours(n90["sanitation_slot"]),
-        "RANG_SEEN": and_list(seen) if seen else "",
-        "RANG_TRAIN_FROM": day_str(c90["train"]["from"]),
-        "RANG_TRAIN_TO": day_str(c90["train"]["to"]),
     }
     # B14: the summit night at BCC
     room = room_read()
@@ -729,8 +697,6 @@ def main() -> None:
     clash = sorted(set(keys) & set(numbers))
     if clash:
         sys.exit(f"figs: keys already in numbers.json: {clash}")
-    if not word1:
-        print("figs: warning: day 1's answer does not call itself a guess; RANG_DAY1_WORD is empty", file=sys.stderr)
 
     out = {
         "_note": "B13 and B14 FIGS. Written by `uv run scripts/loop/figs.py`, never by hand. Simulated history, real model. `summit` is one offline run of the site's own forecast for a sample evening, and the checkpoint models asked about it.",
@@ -749,7 +715,6 @@ def main() -> None:
         "models": mlist,
         "trees_total": trees_total,
         "curve": curve,
-        "rang": rang,
         "summit": summit,
     }
     if agent_ids:
@@ -782,9 +747,6 @@ def main() -> None:
         print(f"  wrong     after tree 1, 10, 50, 100, {len(sw)}: " + ", ".join(f"{sw[i - 1]:.3f}" for i in (1, 10, 50, 100, len(sw))))
     print(f"  models    {len(mlist)}, trees {trees_total}")
     print("  curve     " + ", ".join(f"day {c['day']} {c['hits']}/{c['of']} rule {c['rule']}" for c in curve))
-    print(f"  rang      {rang['date']}: day 1 {rang['day1']['times_usual']}x ({word1 or 'no word'}), day 90 {rang['day90']['times_usual']}x, "
-          f"{rang['day90']['reports']} vs {rang['day90']['usual']}, {rang['day90']['crews']} crews {rang['day90']['slot']}")
-    print(f"            day 90 trained {c90['train']['from']} to {c90['train']['to']}: seen {seen}; in the test: {in_test}")
     for line in parity:
         print(f"  parity    {line}")
     print(f"  parity    {'held' if ck else 'FAILED: summit.plan left out; beat 6 is built from tonight alone'}"
