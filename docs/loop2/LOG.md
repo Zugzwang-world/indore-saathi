@@ -1064,3 +1064,23 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - The closing page's clock starts when the loop enters it, so ENGINE can pre-mount it.
   - Timing passes on the lead's server (closing settled at 7.2 s); overlap 0, words 0.
 - 03:47 **Round 7 stranger on beat 4: 3 of 3.** 4.2: "the pile shrinks… 'After the first tree: 100%, After 199 trees: 57%'". 4.3: "ending on '17 models, 1,927 decision trees', trained once on a simulated half year from 3 Jun to 29 Nov".
+- 03:48 **S4's list 9 merged** (`a3fc6e0`).
+  - **Gate items:** "What the forecast tells the chief to prepare." stays on 6.3's hold. 2027 rises as 6.1's hold lands (`yearsLit`) and stays lit through 6.3. The nights are named "1 event night seen" and "13 event nights seen".
+  - **6.1:** tonight shrinks to one tile on one arc into the ribbon at History; one eased lap; the ring at 1.35, clear at 1280x720.
+  - **6.2:** Day 1's cloud blooms from the raised lantern; the nights are 40 px tiles flown one by one into a pile, one against thirteen; the crews are 1.6 times larger.
+  - **6.3:** a large 17:30 clock that shrinks to its corner; the crews come one, pause, two, one; one label at a time on its object; the woman's foreground phone beat; the end lines at 24.9 and 25.3 s.
+  - **Perf on the production build:** 6.1 has 0 of 420 frames over 33 ms, 6.2 has 0 of 541, and **6.3 has 0 of 600** (was 22). The fix: no rim on small people or crews, and `NightScene` memoised.
+  - Overlap 0 on all nine screens at three sizes, mid-step included; words 0.
+  - **Open:** the stops reacting as the light passes are drawn by LOOP's Ring, not by the scene.
+- 03:48 **Round 10 stranger on the arrival and the closing page: 2 of 2.** The arrival: "the report moves as a glowing dot around a loop of stages (Signals, History, Models, Forecast) until the forecast lights up the venue, marked BCC, and a crew of workers walks out to it". The closing page: "the skyline grows from one person and a street lamp, to a lit-up stadium full of people, to a whole glowing city".
+- 03:48 **The fresh chapter critic on all sixteen end frames.**
+  - **Strongest posters:** 5.2 ("the payoff"), 6.2 (grey against gold) and 4.1 ("the cleanest single focal point").
+  - **Weakest:** 3.2 (a dashboard), 4.3 (a grid of tiny lanterns) and 1.2 (agents floating in a void).
+  - **Its world breaks:** 1.2 has no place. The tree is drawn four ways (the arrival, 4.1, 4.2, 4.3). 2.1 to 4.3 run as seven screens in one dark room with few people. 6.3 is flat lavender where the colour script has a warm sunset.
+  - **Calls:**
+    - 1.2 back on the BCC street (already in S1's list 9).
+    - One tree, 4.1's, reused in 4.2 and 4.3, and the arrival's Models icon to match (S3, LOOP).
+    - 3.2's end frame in the script's warm gold windows (S2, already on its zoom into the wall).
+    - 6.3 warmed toward the script's sunset (S4).
+  - **Refused:** cutting the closing page's year columns (appendix A), and the header, footer and honest line on every screen (M4 and the site's frame).
+  - BCC drawn as both hall and gate is the same place seen from two sides, so it stays.
