@@ -1027,3 +1027,25 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
     - at most two slots are mounted.
   - `ring.yearsLit` is in. It defaults to 1 and later steps keep it; S4 adds it to 6.1's ring.
   - The closing page is not pre-mounted: it waits on a one-line change in LOOP's `Future.tsx`.
+- 03:44 **Round 7 critics on beats 2 and 3** (S2's list 7 films, 03:29 to 03:37; A: Fanproof 5 and 2, X round 1's beat 1, scored X 2, 2, 2, 2; B: Fanproof 1 and 6, X round 1's beat 3, scored X 2, 1, 3, 1; both honest).
+  - **Scores:**
+    - 2.1: A 2, 2, 2, 3, 3, 3, 2, 2, **3**. B 2, 2, 2, 3, 2, 3, 2, 2, 4.
+    - 2.2: A 3, 2, 2, 3, 3, 3, 3, 2, 4. B 3, 2, 2, 2, 2, 3, 3, 2, 4.
+    - 3.1: A 2, 2, 2, 3, 3, 3, 2, 2, 4. B 2, 2, 2, 3, 2, 2, 2, 2, 4.
+    - 3.2: A 3, 2, **1**, 2, 2, 3, 3, 2, 4. B 3, 2, **1**, 3, 2, 3, 3, 2, 4.
+  - These are the lowest beats on the board.
+  - **A's true 3 on 2.1.** "Street lights are off" flies into The city right now, which sits under "From the city". The flight follows the brief and the code, so the labels change instead: "From the report" and "From the city" now name the tokens, not the buckets.
+  - **Both critics call 3.2's end frame a dashboard.** The brief keeps its ribbon, counts and tonight's rows. The fix is to zoom into the wall so the table is the same grid seen close, and to drop any bars.
+  - **Keep:**
+    - A, 2.1: "the words visibly become data".
+    - B, 2.2: "'The same 18' is visible as sameness".
+    - Both, 3.2: the one row labelled "A place / A time slot / A night".
+- 03:44 **List 8 to S2** (back by 04:40).
+  - First, the end frames that M7 judges:
+    - 2.2: dots twice the size, the groups apart, and one row counted 1 to 18;
+    - 3.2: reached by zooming into the wall, tonight in gold, no bars.
+  - Then:
+    - 3.2: no empty frame, no stray window, 35 against 180 days in proportion;
+    - 2.1: the From labels on tokens, the card large, labels arriving with their buckets;
+    - 2.2: dots lifting out in a wave, cards on their own lane;
+    - 3.1: the brief's six, open since list 7 (56 pins in a cascade, festival dates as text, the four cause-and-effect pairs one at a time).
