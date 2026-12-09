@@ -242,7 +242,10 @@ const chiefPose = (t: number, life: number) => pose(t, [
   [550, { armF: 165, look: -0.6, glow: 0.95 }, 'out'],
   [2700, { armF: 165, look: -0.5, glow: 0.9 }],
   [3300, { armF: 30, look: -0.4, glow: 0.7 + 0.1 * sway(5, life, 0.25) }, 'inOut'],
+  [5600, { armF: 30, look: -0.4, glow: 0.75 }],
+  [6300, { armF: 30, armB: 120, look: -0.8, glow: 0.95 }, 'inOut'],
 ])
+const CHIEF_SEND = chiefHandAt(CHIEF_ON, { armF: 30, armB: 120, look: -0.8 }, -1)
 const CHIEF_HAND = chiefHandAt(CHIEF_ON, { armF: 165, look: -0.6 })
 
 /** The forecast falls as light onto the places (list 5: no row of coins first): each a warm light dropping from the top of
@@ -344,6 +347,7 @@ export function TonightsForecast(a: SceneArgs) {
       <g opacity={phase(t, 150, 300, 'out')}>
         <Chief x={CHIEF_ON.x} y={CHIEF_ON.y} s={CHIEF_ON.s} pose={chiefPose(t, a.life)} />
         <Glow x={CHIEF_HAND.x} y={CHIEF_HAND.y} r={90} color={LAMP.warm} k={0.7 * phase(t, 550, 300, 'out') * (1 - phase(t, 2700, 500, 'inOut'))} />
+        <Glow x={CHIEF_SEND.x} y={CHIEF_SEND.y} r={80} color={LAMP.warm} k={0.6 * phase(t, 5900, 500, 'inOut')} />
       </g>
       <BccNights a={a} t={t} lens={lens} />
       <Dive a={a} t={t} lens={lens} />
