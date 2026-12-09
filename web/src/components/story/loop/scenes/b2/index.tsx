@@ -5,37 +5,31 @@
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { stepsOf } from '../../figs'
 import { Camera, Lights, phase } from '../../kit'
-import { MachineLights, MachineSet } from '../../sets'
+import { MachineSet } from '../../sets'
 import { Depth } from '../../sets/common'
 import { LAMP } from '../../art'
 import { Apart, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
-import { ARRIVE, CARD, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, flyEnd, onStage } from './model'
+import { ARRIVE, CARD, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, onStage } from './model'
 import { BeadDefs, Label, MUTED, WindowLight } from './props'
 import { Room } from './room'
 import { Same18 } from './same18'
 
 const ids = stepsOf(2).map((s) => s.id)
 
-/** The truth of the dark road: the lamp over the card sputters and goes dark as "Street lights are off" lands, and stays
- *  dead (the lead's list 4). 1 lit, 0 dead; a fixed flicker, a picture of t. */
-const WHAT = PASSES.dark.pieces.find((p) => p.from === 'words')
-const DIES = WHAT ? flyEnd(WHAT) - 450 : 4600
-const FLICKER = [1, 0.25, 0.85, 0.1, 0.6, 0.05, 0.3, 0]
-function lampAt(t: number): number {
-  const u = (t - DIES) / 640
-  if (u <= 0) return 1
-  if (u >= 1) return 0
-  return FLICKER[Math.min(FLICKER.length - 1, Math.floor(u * FLICKER.length))]
-}
+/** The truth of the dark road (the lead's list 5): the lamp over the card is dead from the first frame; the card's only
+ *  light is the glow of the phone it was sent from. */
+const PHONE = { x: CARD.x - 150, y: CARD.y + 150 }
+/** Each vessel comes in only as it is about to receive something (the dark road's pass). */
+const ARRIVES: Record<string, number> = { recent: 500, time: 2100, now: 3800, calendar: PASSES.dark.city - 450, weather: PASSES.dark.city - 100 }
 /** The lantern's glass, dead (SETS's lantern: its middle at 800, 94, 54 tall), painted over the lit one. */
 const DEAD_GLASS = 'M783.3 67L816.7 67L812.7 110.2L787.3 110.2Z'
 
 function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
   const dim = dimAt(t)
   const win = windowAt(t, sm)
-  const lamp = lampAt(t)
+  const lamp = 0
   const inJar = new Map<string, number>()
   for (const b of beadsAt(t, sm)) if (b.inVessel) inJar.set(b.c.bucket, (inJar.get(b.c.bucket) ?? 0) + 1)
   return (
@@ -43,10 +37,14 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <BeadDefs />
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
         {/* the vessels and the window's things belong to the set: the near arcade passes in front of them */}
-        <MachineSet part="buckets" view={view} uid={uid} focus={0.35 + 0.65 * lamp}>
-          <Room say={say} life={life} uid={uid} dim={dim * (1 - 0.55 * phase(t, SIGNALS_AT, 600, 'inOut'))} fill={inJar} win={win} names={phase(t, 700, 500, 'out')} held={0.12 + 0.88 * phase(t, PASSES.dark.city - 600, 500, 'inOut')} />
+        <MachineSet part="buckets" view={view} uid={uid} focus={0.12 + 0.88 * lamp}>
+          <Room say={say} life={life} uid={uid} dim={dim * (1 - 0.35 * phase(t, SIGNALS_AT, 600, 'inOut'))} fill={inJar} win={win} names={phase(t, 700, 500, 'out')} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
         </MachineSet>
-        {lamp < 1 && <Depth depth={0.5}><path d={DEAD_GLASS} fill={LAMP.dead} opacity={1 - lamp} /></Depth>}
+        <Depth depth={0.5}><path d={DEAD_GLASS} fill={LAMP.dead} /></Depth>
+        <defs>
+          <radialGradient id={`s2-phone-${uid}`}><stop offset="0" stopColor="#CFE0FF" stopOpacity={0.5} /><stop offset="1" stopColor="#CFE0FF" stopOpacity={0} /></radialGradient>
+        </defs>
+        <ellipse cx={PHONE.x} cy={PHONE.y} rx={420} ry={260} fill={`url(#s2-phone-${uid})`} opacity={0.55 * (1 - phase(t, STEP1_END, 400, 'inOut'))} />
         <Same18 t={t} say={say} />
         {(['garbage', 'traffic', 'dark'] as const).map((id) => (
           <PassCard key={id} t={t} id={id} sm={sm} reads={readsAt(t, id)} readsLabel={say('reads')} show={id === 'dark' ? 1 : phase(t, ARRIVE[id].at, 160, 'out')} />
@@ -54,7 +52,6 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
         <Beads t={t} life={life} sm={sm} />
         <Apart t={t} sm={sm} say={say} />
         <Lights blur={12} strength={0.9} mode="screen">
-          {lamp > 0 && <g opacity={lamp}><MachineLights part="buckets" /></g>}
           <WindowLight x={WINDOW.x} y={WINDOW.y} k={win.light} />
           <BeadLights t={t} sm={sm} />
         </Lights>

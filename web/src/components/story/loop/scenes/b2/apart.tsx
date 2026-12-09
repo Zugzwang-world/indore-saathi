@@ -109,8 +109,7 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
         return (
           <g key={c.key} opacity={leave * phase(t, held - 200, 300, 'out')}>
             <Label x={c.x} y={c.y - 40} text={m.name} size={32} weight={800} />
-            <Callout x={c.x + 34} y={c.y - 42} anchor="start" name="" before={String(m.before)} after={String(m.after)} k={phase(t, held, 500, 'linear')}
-              o={c.key === KEEP ? 1 : 1 - phase(t, held + 1300, 400, 'inOut')} pair={c.key === KEEP} />
+            {c.key === KEEP && <Callout x={c.x + 34} y={c.y - 42} anchor="start" name="" before={String(m.before)} after={String(m.after)} k={phase(t, held, 500, 'linear')} pair />}
           </g>
         )
       })}
