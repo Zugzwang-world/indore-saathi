@@ -147,10 +147,10 @@ function FirstGold({ k, uid }: { k: number; uid: string }): ReactElement | null 
       <rect x={-600} y={-400} width={2800} height={GROUND + 400} fill={`url(#${uid}-gold)`} style={{ mixBlendMode: 'color' }} opacity={0.85} />
       {/* The sun, low behind the hall: a wide soft glow that the far city stands against. */}
       <g style={{ mixBlendMode: 'screen' }}>
-        <Glow x={SUN.x} y={SUN.y} r={720} color={GOLD.key.color} k={0.5} />
+        <Glow x={SUN.x} y={SUN.y} r={720} color={GOLD.key.color} k={0.4} />
         <Glow x={SUN.x} y={SUN.y} r={220} color="#FFF1C8" k={0.5} />
       </g>
-      <Haze time="gold" y={HORIZON + 30} h={280} x={-600} w={2800} />
+      <Haze time="gold" y={HORIZON + 20} h={240} o={0.2} x={-600} w={2800} />
       {/* Long warm light down the road from the sun. */}
       <rect x={-600} y={HORIZON + 60} width={2800} height={920 - HORIZON - 60} fill={`url(#${uid}-road)`} style={{ mixBlendMode: 'soft-light' }} opacity={0.8} />
     </g>
