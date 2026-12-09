@@ -10,11 +10,11 @@ import type { View } from '../../engine/kit'
 import type { Summit } from '../../data'
 import { BCC_ANCHORS, BccSet } from '../../sets'
 import { Chief, Crew, LightOf, Person, type Light } from './cast'
-import { Crowd, crowdPhones, type CrowdProps } from '../../cast'
+import { Crowd, ThoughtDots, chiefHeadAt, chiefLook, crowdPhones, type CrowdProps } from '../../cast'
 import { Lights, anticipate } from '../../kit'
 import { ARCH as ART_ARCH, BRASS, LAMP, mixLab } from '../../art'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, rush, shown, sway } from './ease'
-import { Label, NIGHTS, NightSky, NightWindow, TILE, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
+import { Label, NIGHTS, NightSky, NightWindow, REST, TILE, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
 import { Q } from './time'
 
 /** The two arches, in safe units. Their insides show BCC at INSIDE.k of full size, FOCUS (Gate 2) at the arch's centre. */
@@ -119,6 +119,14 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
             <path d={archPath(ARCH_X[side], ARCH.foot, ARCH.w, ARCH.h)} />
           </clipPath>
         ))}
+        <filter id={`${uid}-pencil`} colorInterpolationFilters="sRGB">
+          <feColorMatrix type="saturate" values="0.06" />
+          <feComponentTransfer>
+            <feFuncR type="linear" slope="0.55" intercept="0.3" />
+            <feFuncG type="linear" slope="0.55" intercept="0.3" />
+            <feFuncB type="linear" slope="0.55" intercept="0.33" />
+          </feComponentTransfer>
+        </filter>
         <radialGradient id={`${uid}-warm`} cx="0.5" cy="0.8" r="0.75">
           <stop offset="0" stopColor={C.accent} stopOpacity={0.3} />
           <stop offset="1" stopColor={C.accent} stopOpacity={0} />
@@ -127,8 +135,8 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
       <g transform={awayT} opacity={goneO}>
         <Arch side={0} t={t} uid={uid} view={view} dim={dim1}>
           {/* The guess: a faint crowd in the wrong place, away from Gate 2 (Day 1 has seen one event night). */}
-          <g opacity={0.22 * shown(t, Q.guesses - 200, 500)}>
-            <Crowd x={FOCUS.x - 330} y={GROUND - 46} s={WS * sAt(GROUND - 46)} count={7} seed={11} rows={1} w={300 / (WS * sAt(GROUND - 46))} facing={1} light={NIGHT_LIGHT} />
+          <g opacity={0.3 * shown(t, Q.guesses - 200, 500)}>
+            <Crowd x={FOCUS.x - 330} y={GROUND - 46} s={WS * sAt(GROUND - 46)} count={1} seed={11} rows={1} w={60 / (WS * sAt(GROUND - 46))} facing={1} light={NIGHT_LIGHT} />
           </g>
           {Array.from({ length: n1 }, (_, j) => {
             const p = ph(t, Q.day1, 600, ARRIVE)
@@ -176,12 +184,13 @@ function Arch({ side, t, uid, view, dim, warm = 0, children }: { side: 0 | 1; t:
   return (
     <g transform={puff === 1 ? undefined : `translate(${ARCH_X[side]} ${ARCH.foot}) scale(${puff.toFixed(4)}) translate(${-ARCH_X[side]} ${-ARCH.foot})`}>
       <g clipPath={`url(#${uid}-arch${side})`} opacity={fill}>
-        <g transform={insideOf(side)}>
+        {/* Day 1 half-sketched: BCC in pencil grey (no colour, lifted toward paper), its lamp unlit. */}
+        <g transform={insideOf(side)} filter={side === 0 ? `url(#${uid}-pencil)` : undefined}>
           <BccSet time="night" lamp={side === 1 ? warm : 0} calm={1} view={view} uid={`${uid}-a${side}`} />
         </g>
         {warm > 0 && <rect x={ARCH_X[side] - ARCH.w / 2} y={ARCH.crown - 80} width={ARCH.w} height={ARCH.h + 80} fill={`url(#${uid}-warm)`} opacity={warm} />}
         {/* Day 1 is cool and dim: the set behind a blue veil, its one person and one crew in front of it, readable. */}
-        {dim > 0 && <rect x={ARCH_X[side] - ARCH.w / 2} y={ARCH.crown - 80} width={ARCH.w} height={ARCH.h + 80} fill="#3A3D52" opacity={dim} />}
+        {dim > 0 && <rect x={ARCH_X[side] - ARCH.w / 2} y={ARCH.crown - 80} width={ARCH.w} height={ARCH.h + 80} fill="#8E8C9C" opacity={dim} />}
         <g transform={insideOf(side)}><LightOf.Provider value={NIGHT_LIGHT}>{children}</LightOf.Provider></g>
       </g>
       <ArchFrame side={side} draw={draw} />
@@ -244,7 +253,7 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
       const x = q.x + (q.x - SAFE_W / 2) * 0.12 * go, y = q.y + (q.y - 423) * 0.12 * go
       return n.tonight
         ? <NightWindow key={n.i} x={x} y={y} s={q.s} tonight o={1 - go} sky={sky} />
-        : <NightWindow key={n.i} i={n.i} x={x} y={y} s={q.s} lit={1} ev={n.size > 0 ? 1 : 0} size={n.size} o={1 - go} sky={sky} />
+        : <NightWindow key={n.i} i={n.i} x={x} y={y} s={q.s} lit={REST.lit} ev={n.size > 0 ? 0.25 : 0} size={n.size} o={(1 - go) * REST.o} halo={0.4} sky={sky} />
     })
     : null
   const fly = (i: number, side: 0 | 1, j: number, count: number, start: number, key: string) => {
@@ -293,19 +302,24 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
   const rise = ph(t, Q.ask, 600, ARRIVE)
   const toL = anticipate(t, Q.lookL, 520, 0.15)
   const toR = anticipate(t, Q.lookR, 560, 0.15)
-  const look = t < Q.lookR ? -toL : mix(-1, 1, toR)
+  // CAST-T's chiefLook: a small turn the other way, the turn, a little past, home; his head 15 units per unit of look.
+  const turn = t < Q.lookR ? chiefLook(t, Q.lookL, 0, -0.8) : chiefLook(t, Q.lookR, -0.8, 0.8)
+  const look = Number(turn.look ?? 0)
   const read = ph(t, Q.ask + 300, 300, SMALL) * (1 - ph(t, Q.lookL, 300, SMALL))
   // Arms in degrees out from hanging (CAST's chief): armB is the screen-left hand, armF the screen-right.
   const armB = 12 + 66 * clamp01(toL) * (1 - ph(t, Q.lookR, 360, SMALL))
   const armF = 12 + 72 * clamp01(toR) - 22 * ph(t, Q.figure, 600, SMALL)
-  const lean = (-4 * clamp01(toL) * (1 - ph(t, Q.lookR, 360, SMALL)) + 4 * clamp01(toR)).toFixed(2)
   const y = GROUND + 50 * (1 - rise)
+  const c = { x: SAFE_W / 2 - 40, y, s: 0.62 }
+  // His thoughts: as he turns to each cloud, CAST-T's three dots rise from his head to it, so the clouds are his. Day 1's
+  // stay faint once he has turned to Day 90.
+  const cloud = (side: 0 | 1) => ({ x: ARCH_X[side] + (side ? -1 : 1) * ARCH.w * 0.34, y: ARCH.foot - ARCH.h * 0.42 })
   return (
     <g>
       <Label x={SAFE_W / 2} y={70 + 16 * (1 - rise)} size={42} o={shown(t, Q.ask, 350)}>{say('question')}</Label>
-      <g transform={`rotate(${lean} ${SAFE_W / 2} ${y})`}>
-        <Chief x={SAFE_W / 2} y={y} s={0.62} look={look} read={read} armF={armF} armB={armB} o={clamp01(rise * 1.4)} />
-      </g>
+      <ThoughtDots t={t} start={Q.lookL + 150} from={chiefHeadAt(c, look)} to={cloud(0)} o={mix(1, 0.35, ph(t, Q.lookR, 400, SMALL))} />
+      <ThoughtDots t={t} start={Q.lookR + 150} from={chiefHeadAt(c, look)} to={cloud(1)} />
+      <Chief x={c.x} y={y} s={c.s} look={look} lean={Number(turn.lean ?? 0)} read={read} armF={armF} armB={armB} o={clamp01(rise * 1.4)} />
     </g>
   )
 }

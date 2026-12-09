@@ -15,7 +15,7 @@ import { Glow, Lights } from '../../kit'
 import { LAMP, RimFilter, TIME } from '../../art'
 import { BCC_ANCHORS, BCC_CROWD, BccSet } from '../../sets'
 import { Bin, Cart, Cone, Crew, LightOf, Person, type Light } from './cast'
-import { Crowd, Ladder, guideAtGate, relight, relightPlan, roadWomanAtEase, setCone, standReady, walkBeside } from '../../cast'
+import { Crowd, Ladder, WalkingCrowd, guideAtGate, relight, relightPlan, roadWomanAtEase, setCone, standReady, walkBeside } from '../../cast'
 import { ARRIVE, CAM, LEAVE, SMALL, landing, mix, ph, rush, shown, sway } from './ease'
 import { Label, WORLD, archPath, sAt } from './props'
 import { ARCH, ARCH_X, Day90People, FOCUS, INSIDE } from './question'
@@ -35,7 +35,7 @@ export const SHOT3 = { x: 820, y: 700, zoom: 1.5, ax: SAFE_W / 2, ay: 540 }
 const cam = (x: number, y: number): [number, number] => [(x - SHOT3.x) * SHOT3.zoom + SHOT3.ax, (y - SHOT3.y) * SHOT3.zoom + SHOT3.ay]
 
 /** How far the camera has pushed through Day 90's arch: 0 the arch as step 2 left it, 1 the resting shot. */
-export const openOf = (t: number) => ph(t, R.open, 1200, CAM)
+export const openOf = (t: number) => ph(t, R.open, R.open_ms, CAM)
 
 /** The push: from the arch's view of BCC (Gate 2 at its centre, at INSIDE.k) to the resting shot. */
 function pushOf(t: number): string {
@@ -94,7 +94,7 @@ type Breath = (seed: number) => number
 
 export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactElement {
   const p = openOf(t)
-  const night = 1 - ph(t, R.open + 150, 900, SMALL)
+  const night = 1 - ph(t, R.open + 100, 650, SMALL)
   // The arch passes beyond the frame faster than the picture grows: we go through it. The clip lives in BCC's units.
   const g = mix(1, 3.6, p * p)
   const footB = FOCUS.y + (ARCH.foot - INSIDE.ground) / INSIDE.k
@@ -111,7 +111,7 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
         <clipPath id={`${uid}-open`}>
           <path d={clip} />
           {/* The doorway opens to the floor as we go through: its jambs run on down, so no sill crosses the frame. */}
-          <rect x={FOCUS.x - (ARCH.w / INSIDE.k) * g / 2} y={footY - 1} width={(ARCH.w / INSIDE.k) * g} height={2000 * ph(t, R.open + 150, 700, SMALL)} />
+          <rect x={FOCUS.x - (ARCH.w / INSIDE.k) * g / 2} y={footY - 1} width={(ARCH.w / INSIDE.k) * g} height={2000 * ph(t, R.open + 100, 500, SMALL)} />
         </clipPath>
         <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={LAMP.glass} stopOpacity={0.5} />
@@ -142,10 +142,10 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
             <circle cx={BULB.x} cy={BULB.y} r={16} fill="#FFE2A8" />
           </Lights>
         </g>
-        {p < 1 && <path d={clip} fill="none" stroke="#e9c98f" strokeWidth={9 / scale} opacity={1 - ph(t, R.open + 500, 600, LEAVE)} />}
+        {p < 1 && <path d={clip} fill="none" stroke="#e9c98f" strokeWidth={9 / scale} opacity={1 - ph(t, R.open + 300, 450, LEAVE)} />}
       </g>
       <Figures t={t} say={say} order={order} />
-      <Words t={t} say={say} />
+      <Words t={t} say={say} fig={fig} />
     </g>
   )
 }
@@ -300,37 +300,40 @@ function Traffic({ t, life, n }: { t: number; life: number; n: number }): ReactE
 }
 
 /**
- * The crowd comes in through Gate 2, past the volunteers: a few on foot lead in, and the forecourt fills behind them as
- * CAST-P's Crowd, four rows from the back, each a beat after the last (lifted by the stage cheat, lit by the low sun).
+ * The crowd: it waits at the frame's two edges, held, while the crews stand lit at their posts; once the lamp is lit it
+ * walks into the ready street in staggered groups of three or four, each at its own pace with a step in its gait, and
+ * fills the forecourt edge to edge, a few on foot leading in on the near path. Against it, a usual evening's crowd stands
+ * faint at the gate: the drawn crowd over the figure (12.6 times as many).
  */
 function Arrivals({ t, life, times }: { t: number; life: number; times: number }): ReactElement {
   const lead = 12
-  const light = CROWD_LIGHT
-  // The crowd streams in from the two sides in staggered groups, behind the bins, filling the space the crews prepared:
-  // the forecourt's rows (back first) slide in from alternate sides, while groups of three walk in on the near path.
-  // Against them, from the stillness on, a usual evening's crowd as a faint outline: the drawn crowd over the figure.
   const total = FORECOURT.reduce((a, r) => a + r.n, 0) + lead
   const usual = Math.max(1, Math.round(total / times))
+  const wait = shown(t, R.open + 500, 500)
   return (
     <g>
-      <g opacity={0.3 * ph(t, R.traffic + 2400, 500, SMALL)}>
+      <g opacity={0.3 * ph(t, R.arrive - 400, 500, SMALL)}>
         <Crowd x={A.gate2.x - 20} y={712} s={WS * sAt(712) * CHEAT} count={usual} seed={5} rows={1} w={90 * usual} facing={0} light={CROWD_LIGHT} />
       </g>
-      {FORECOURT.map((row, r) => {
-        const at = R.arrive + 200 + r * 380
-        const q = ph(t, at, 1500, ARRIVE)
-        if (q <= 0) return null
-        const side = r % 2 ? 1 : -1
+      {FORECOURT.flatMap((row, r) => ([-1, 1] as const).map((side) => {
+        // Each half row waits held at its edge of the frame; then CAST-P's WalkingCrowd brings it in from just past that
+        // edge, in loose groups of two to four, each walker on their own gait, to their places across the forecourt.
+        const start = R.arrive + 150 + r * 240 + (side > 0 ? 110 : 0)
+        const n = side < 0 ? Math.ceil(row.n / 2) : Math.floor(row.n / 2)
+        const seed = 60 + r * 2 + (side > 0 ? 1 : 0)
+        const held = 1 - ph(t, start + 200, 1300, SMALL)
+        const hx = side < 0 ? 310 + 24 * r : 1330 - 24 * r
         return (
-          <g key={r} transform={`translate(${(side * 760 * (1 - q)).toFixed(2)} 0)`}>
-            <Crowd x={row.x} y={row.y} s={row.s} count={row.n} seed={60 + r} rows={1} w={row.w / row.s} facing={-side}
-              life={Math.max(0, t - at) + life} light={light} o={shown(t, at, 260)} />
+          <g key={`${r}${side}`}>
+            {held > 0.01 && <Crowd x={hx} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(22 * n) / row.s} facing={0} life={life} light={CROWD_LIGHT} o={wait * held * 0.9} />}
+            {t >= start && <WalkingCrowd x={row.x + (side * row.w) / 4} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(row.w * 0.46) / row.s}
+              t={t - start} life={life} from={{ x: side < 0 ? 170 : 1470, y: row.y }} stagger={190} light={CROWD_LIGHT} />}
           </g>
         )
-      })}
+      }))}
       {BCC_CROWD.slice(0, lead).map((sp, j) => {
         const group = Math.floor(j / 3), side = group % 2 ? 1 : -1
-        const start = R.arrive + group * 420 + (j % 3) * 120
+        const start = R.arrive + 500 + group * 380 + (j % 3) * 120
         const k = ph(t, start, 1900, (u) => u * (2 - u) * 0.6 + u * 0.4)
         if (k <= 0) return null
         const to = { x: mix(A.gate2.x - 200, A.gate2.x + 260, ((j * 7) % lead + 0.5) / lead), y: 732 + (j % 3) * 10 }
@@ -345,9 +348,9 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
 }
 
 /** The forecourt's crowd, back row first: where each row stands (BCC units), its scale (with the stage cheat), its width and count. */
-const FORECOURT = [0, 1, 2, 3].map((r) => {
-  const y = 664 + r * 20
-  return { x: 880 - r * 10, y, s: WS * (0.32 + (r / 3) * 0.3) * CHEAT, w: 640 - r * 20, n: 11 - r }
+const FORECOURT = [0, 1, 2, 3, 4].map((r) => {
+  const y = 660 + r * 18
+  return { x: 850 - r * 8, y, s: WS * (0.3 + (r / 4) * 0.32) * CHEAT, w: 820 - r * 24, n: 15 - r }
 })
 
 /**
@@ -380,6 +383,8 @@ function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp
 const FIG_SIZE = { lead: [46, 34], rest: [36, 30] } as const
 /** The two figures that stay in the hold. */
 const HOLD = new Set(['crowd', 'light'])
+/** The two figures drawn at all (the brief's fallback): garbage's and traffic's crews act with no figure. */
+const SHOWN = (k: string) => HOLD.has(k)
 
 /** Each action's one figure, over its own crew and tied to it by a line of light; the model's order. */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
@@ -395,7 +400,7 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
   }
   return (
     <g>
-      {order.map((k) => {
+      {order.filter(SHOWN).map((k) => {
         const a = at[k]
         if (!a) return null
         const [l1, l2] = twoLines(say(k))
@@ -417,14 +422,44 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
   )
 }
 
-/** The place, named once (smaller than the figures); what the plan is; then, after the crowd, the proof line and the honest line at the foot. */
-function Words({ t, say }: { t: number; say: (k: string) => string }): ReactElement {
+/** A long line in two, at its first sentence's end when it has one, else at the space nearest its middle. */
+function lines(s: string): [string, string] {
+  const at = s.indexOf('. ')
+  if (at > 12 && at < s.length - 12) return [s.slice(0, at + 1), s.slice(at + 2)]
+  return twoLines(s)
+}
+
+/**
+ * The place and the clock, named once (a low sun on its horizon and the crowd's hour, 18:00, so "first" can be seen);
+ * what the plan is; then, after the crowd, the honest line large in its own beat; it steps down and the proof line
+ * comes in. Never two of those lines at once.
+ */
+function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k: string) => string }): ReactElement {
+  const honest = lines(say('honest')), proof = lines(say('proof'))
+  const hO = shown(t, R.honest, 450, R.proof, 420)
+  const down = ph(t, R.proof, 420, LEAVE)
+  const pO = shown(t, R.proof + 300, 450)
+  const cO = shown(t, R.place, 380)
+  const Y = GROUND + 58
   return (
     <g>
-      <Label x={SAFE_W - 40} y={66} size={34} anchor="end" o={shown(t, R.place, 380)}>{say('next_summit')}</Label>
+      <Label x={SAFE_W - 40} y={66} size={34} anchor="end" o={cO}>{say('next_summit')}</Label>
       <Label x={SAFE_W - 40} y={104} size={30} anchor="end" dim o={shown(t, R.words, 380, R.arrive, 500)}>{say('prepare')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 96} size={30} o={shown(t, R.foot, 420)}>{say('proof')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 132} size={30} tone="amber" o={shown(t, R.foot + 350, 420)}>{say('honest')}</Label>
+      <g opacity={cO}>
+        <path d="M1352 146 H1432" stroke={GOLD.rim} strokeWidth={2.4} strokeLinecap="round" opacity={0.8} />
+        <path d="M1374 146 A18 18 0 0 1 1410 146 Z" fill={GOLD.rim} />
+        {[-60, -30, 0, 30, 60].map((a) => {
+          const r = (a - 90) * (Math.PI / 180)
+          return <path key={a} d={`M${1392 + 24 * Math.cos(r)} ${146 + 24 * Math.sin(r)} L${1392 + 31 * Math.cos(r)} ${146 + 31 * Math.sin(r)}`} stroke={GOLD.rim} strokeWidth={2.4} strokeLinecap="round" />
+        })}
+      </g>
+      <Label x={SAFE_W - 40} y={150} size={38} anchor="end" o={cO}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
+      <g transform={`translate(0 ${(26 * down).toFixed(1)})`}>
+        <Label x={SAFE_W / 2} y={Y} size={44} tone="amber" o={hO}>{honest[0]}</Label>
+        {honest[1] && <Label x={SAFE_W / 2} y={Y + 52} size={44} tone="amber" o={hO}>{honest[1]}</Label>}
+      </g>
+      <Label x={SAFE_W / 2} y={Y} size={42} o={pO}>{proof[0]}</Label>
+      {proof[1] && <Label x={SAFE_W / 2} y={Y + 50} size={42} o={pO}>{proof[1]}</Label>}
     </g>
   )
 }
