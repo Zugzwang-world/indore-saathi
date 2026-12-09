@@ -109,8 +109,7 @@ const SEP = 46
 void SPLIT
 /** The tear's ragged line through the card's middle (card units), and the two halves it leaves. */
 const RAG = 'L6 -300 L-7 -70 L8 -36 L-6 -2 L9 30 L-5 64 L4 300'
-const TEAR_L = `M-500 -300 ${RAG} L-500 300 Z`
-const TEAR_R = `M500 -300 ${RAG} L500 300 Z`
+void RAG
 
 /** The word ranges that tell what is wrong in a report's words. */
 const TELLING: Record<SummitReportId, string[][]> = {
@@ -359,7 +358,7 @@ export function OneChief(a: SceneArgs) {
             const c = cardAt(id, u, twin)
             // list 7: in the fan a chip is cream, like 1.1's cards; it takes its colour only when the chief throws it
             const cream = c.compact && u < P.hand
-            const fly = cream ? 1 - phase(u, P.fan - 280, 280, 'inOut') : 0
+            const fly = cream ? 1 - phase(u, P.fan - 650, 250, 'inOut') : 0
             const sw = WORD[id].length * 17 + 40
             const card = cream
               ? <g opacity={dim}><g opacity={1 - fly}><rect x={-60} y={-35} width={120} height={70} rx={10} fill="#F4E6CC" stroke="#9C8668" strokeWidth={3} />
@@ -370,12 +369,25 @@ export function OneChief(a: SceneArgs) {
                     <text x={4} y={11} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={32} fill="#2A1A10">{WORD[id]}</text>
                   </g>}</g>
               : <ReportCard id={id} x={0} y={0} s={1} r={0} o={dim} compact={c.compact} hot={u >= P.read ? hot : undefined} hotK={hotK} />
-            // the one real decision: the dark road's card torn in two along a ragged line, each half to its agent
+            // the one real decision (list 10): the card he has read tears into the two slips the agents will hold, each
+            // that agent's part of her one report, with a torn inner edge; they part in his hands, then fly to the two
             if (copies.length > 1) {
+              const ag = twin ? P.to[1] : P.to[0], two = SLIP[ag] ?? ['', '']
+              const sw = slipW(ag, id), sh = slipH(ag), sd = twin ? 1 : -1
+              const swap = phase(u, TEAR, 200, 'inOut')
+              const edge = `L-6 ${-sh / 4} L4 0 L-5 ${sh / 4} L0 ${sh / 2}`
+              const half = `M${sd * sw} ${-sh / 2} L0 ${-sh / 2} ${edge} L${sd * sw} ${sh / 2} Z`
+              const c0 = cardAt(id, u, false)
               return (
-                <g key={`${id}${twin ? '2' : ''}`} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.r.toFixed(2)}) scale(${c.s.toFixed(3)})`}>
-                  <clipPath id={`s1-tear-${twin ? 'r' : 'l'}`}><path d={twin ? TEAR_R : TEAR_L} /></clipPath>
-                  <g clipPath={`url(#s1-tear-${twin ? 'r' : 'l'})`}>{card}</g>
+                <g key={`${id}${twin ? '2' : ''}`}>
+                  {!twin && swap < 0.65 && <g opacity={1 - swap} transform={`translate(${c0.x.toFixed(1)} ${c0.y.toFixed(1)}) scale(${c0.s.toFixed(3)})`}><ReportCard id={id} x={0} y={0} s={1} r={0} hot={hot} hotK={hotK} /></g>}
+                  <g opacity={swap} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.r.toFixed(2)})`}>
+                    <path d={half} fill={PAPER.base} />
+                    <rect x={twin ? sw - 8 : -sw} y={-sh / 2} width={8} height={sh} fill={REPORT_LIGHT[id]} />
+                    <text textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={30} fill="#2A1A10">
+                      <tspan x={sd * (sw / 2 + 2)} y={-8}>{two[0]}</tspan><tspan x={sd * (sw / 2 + 2)} y={28}>{two[1]}</tspan>
+                    </text>
+                  </g>
                 </g>
               )
             }
