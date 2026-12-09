@@ -3,21 +3,22 @@
 // pool of light drawn as a wide radial gradient, with no filter at all.
 import { useId, type ReactNode } from 'react'
 
-/** How Lights adds its layer: plus-lighter adds light to light (Chrome, Safari); screen is the fallback. */
-const BLEND = typeof CSS !== 'undefined' && CSS.supports?.('mix-blend-mode', 'plus-lighter') ? 'plus-lighter' : 'screen'
+/** `add`: plus-lighter adds light to light (Chrome, Safari; screen where it is missing). It clips bright things to white. */
+const ADD = typeof CSS !== 'undefined' && CSS.supports?.('mix-blend-mode', 'plus-lighter') ? 'plus-lighter' : 'screen'
 
 /**
  * Bloom: draw the light sources again inside it, at the same places; they come out blurred by `blur` (units of the
- * picture, default 14) and added at `strength` (0 to 1, default 0.9). One blur for the whole layer, never one per
- * thing. Put it last inside the Camera, so it moves with what it lights.
+ * picture, default 14) and laid over the picture at `strength` (0 to 1, default 0.9). One blur for the whole layer,
+ * never one per thing. Put it last inside the Camera, so it moves with what it lights. `mode`: 'screen' (default: soft,
+ * a cream card stays cream) or 'add' (plus-lighter: hot, a bright thing burns to white; for lamps and sparks only).
  */
-export function Lights(p: { blur?: number; strength?: number; children: ReactNode }) {
+export function Lights(p: { blur?: number; strength?: number; mode?: 'screen' | 'add'; children: ReactNode }) {
   const id = useId().replace(/:/g, '')
   const blur = p.blur ?? 14
   const strength = p.strength ?? 0.9
   if (strength <= 0) return null
   return (
-    <g style={{ mixBlendMode: BLEND, opacity: strength }} pointerEvents="none" aria-hidden="true">
+    <g style={{ mixBlendMode: p.mode === 'add' ? ADD : 'screen', opacity: strength }} pointerEvents="none" aria-hidden="true">
       <defs>
         <filter id={`lt${id}`} x="-50%" y="-50%" width="200%" height="200%" colorInterpolationFilters="sRGB">
           <feGaussianBlur stdDeviation={blur} edgeMode="none" />

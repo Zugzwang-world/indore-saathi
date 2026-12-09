@@ -66,7 +66,7 @@ export function Count(p: {
       style={{ fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1' }}
     >
       {before}
-      {num && num.pad ? <tspan fillOpacity={0}>{num.pad}</tspan> : null}
+      {num && num.pad ? <tspan fillOpacity={0} aria-hidden="true">{num.pad}</tspan> : null}
       {num ? num.shown : null}
       {after}
     </text>

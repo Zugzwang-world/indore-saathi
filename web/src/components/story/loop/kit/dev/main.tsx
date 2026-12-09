@@ -3,12 +3,14 @@
 //   ?proof[&t=ms]            the timeline bridge's proof at t (window.__kseek(ms) puts it at another t)
 //   ?demo[&capture][&t=ms]   KitDemo playing in real time with a scrub bar; &capture: still, driven by __kseek(t, life)
 //   ?busy[&light=bloom|glow|none]   the frame budget's busy scene; window.__kperf(frames) measures it
+//   ?check                   the kit's promises, checked in the browser: window.__kcheck()
 import { StrictMode, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { viewFor } from '../../engine/kit'
 import KitDemo, { KIT_DEMO_MS } from '../demo'
 import { Busy } from './Busy'
+import { Check } from './Check'
 import { PROOF_MS, Proof } from './Proof'
 
 const q = new URLSearchParams(location.search)
@@ -135,6 +137,7 @@ function BusyPage() {
 function Page() {
   if (q.has('proof')) return <ProofPage />
   if (q.has('busy')) return <BusyPage />
+  if (q.has('check')) return <Check />
   return <DemoPage />
 }
 
