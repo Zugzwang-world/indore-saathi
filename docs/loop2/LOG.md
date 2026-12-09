@@ -1451,3 +1451,13 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **6.3:** the crowd comes in staggered clusters on a plane behind the crews, and the caption sits clear of the source line.
   - **Checks:** perf --gpu on the production build is inside the budget; numbers, words, overlap and timing pass.
 - 05:03 **All lanes are done.** Every list is in, and nothing more goes to the scene lanes before the freeze.
+- 05:06 **The final record round, on every lane's last film.** S1 at `f4d9bcd`, S2 at `dcc4cf1`, S3 at `9657e55`, S4 at `a82b7bc`, and LOOP's arrival at `79f12b9` with the closing page from list 15. The code does not change after this.
+  - **Strangers: 16 of 16 screens read.** The 14 steps, the arrival and the closing page; a fresh agent per group, using sheets without words.
+  - Critics A and B are sitting now.
+- 05:06 **Pre-freeze checks on loop2 at `c2d5f54` (05:04 to 05:05):**
+  - build and api pass, and `figs.py --check` is current;
+  - every number on all 16 screens comes from the files, with no banned word;
+  - timing: 108.8 s of 115, and the closing page settles at 7.6 s of 8;
+  - words: 0 under 18 px on 48 screens (16 screens at three sizes);
+  - overlap: 0 at an end frame on the steps, the arrival and the closing page, at three sizes;
+  - nothing under "Leave alone" differs from main.
