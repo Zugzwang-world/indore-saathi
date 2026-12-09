@@ -348,9 +348,11 @@ export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: n
         const s2m = Math.round(Q_SIZE * (root ? 0.95 : 1)), s1m = Math.max(30, Math.round(s2m * 0.78))
         const wm = Math.max(measure(l1, s1m, 800), measure(rest.join(' '), s2m, 800))
         const qx = root ? Math.min(ax, 1580 - wm) : Math.max(ax, 100 + wm)
+        const qy = ay + (qx > ax + 1 ? 72 : 0)
+        // List 9: each question pinned to its own fork by a short leader (ART's Label leader), kept as it shrinks to a tag.
         return (
-          <g key={id} transform={`translate(${qx.toFixed(1)} ${ay + (qx > ax + 1 ? 72 : 0)})`}>
-            <Label x={0} y={0} text={l1} size={s1} anchor={root ? "start" : "end"} o={o * 0.8} long />
+          <g key={id} transform={`translate(${qx.toFixed(1)} ${qy})`}>
+            <Label x={0} y={0} text={l1} size={s1} anchor={root ? "start" : "end"} o={o * 0.8} long to={Math.abs(qx - ax) < 1 ? [n.x - qx, n.y - qy + 8] : undefined} />
             {rest.length > 0 && <Label x={0} y={s1 * 0.6 + s2 * 0.92} text={rest.join(" ")} size={s2} anchor={root ? "start" : "end"} o={o} long />}
           </g>
         )
@@ -438,6 +440,7 @@ export const BeadDefs = memo(function BeadDefs({ id }: { id: string }) {
  * trees and not a carpet; the blossoms stay round.
  */
 const FAR_BARK = mixLab(BARK.base, STAGE.grove.bg, 0.6)
+const IVORY = mixLab(LABEL.cream, BARK.base, 0.3)
 const FOOT_X = TRUNK.pts[0][0]
 const nx = (x: number, k: number) => FOOT_X + (x - FOOT_X) * k
 const polyline = (e: TEdge, k: number) => e.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${nx(x, k).toFixed(1)} ${y.toFixed(1)}`).join('')
@@ -445,14 +448,15 @@ const polyline = (e: TEdge, k: number) => e.pts.map(([x, y], i) => `${i ? 'L' : 
 export const MiniTreeDefs = memo(function MiniTreeDefs({ id, narrow }: { id: string; narrow: number }) {
   const stream = [TRUNK, ...EDGES].filter((e) => e.share > 0.2).map((e) => polyline(e, narrow)).join('')
   const f = (x: number) => nx(x, narrow)
-  const bark = [TRUNK, ...EDGES].map((e) => { const [w0, w1] = widths(e); return taper(e, 1, w0 * 1.7, w1 * 1.7, f) }).join("")
+  // List 9 (one tree for the chapter): the grove is copies of 4.1's tree: its own limb widths, its ivory lit path, violet leaves.
+  const bark = [TRUNK, ...EDGES].map((e) => { const [w0, w1] = widths(e); return taper(e, 1, w0 * 1.1, w1 * 1.1, f) }).join("")
   return (
     <defs>
       <g id={id}>
         <ellipse cx={FOOT_X} cy={TRUNK.pts[0][1] + 4} rx={120} ry={24} fill={SHADOW} opacity={0.42} />
         {/* ART: a tree is a tree; drawn small, so its limbs are drawn thicker and its lit edge wider to stay a tree. */}
         <BarkTree bark={bark} lit={bark} w={7} />
-        <path d={stream} fill="none" stroke={TP.stream} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" opacity={0.22} />
+        <path d={stream} fill="none" stroke={TP.stream} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" opacity={0.8} />
         <radialGradient id={`${id}-leaf`} cx="0.38" cy="0.34" r="0.7">
           <stop offset="0" stopColor={MODEL.core} />
           <stop offset="0.45" stopColor={MODEL.glow} />
@@ -461,6 +465,16 @@ export const MiniTreeDefs = memo(function MiniTreeDefs({ id, narrow }: { id: str
         {LEAVES.map((n) => {
           const v = leafK(n.leaf ?? 0)
           return <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={(10 + 8 * v).toFixed(1)} fill={`url(#${id}-leaf)`} opacity={0.7 + 0.3 * v} />
+        })}
+      </g>
+      {/* List 9, after M7 #8: 4.3's seventeen as the same tree lit, ivory limbs and lit violet nodes (the frame's key lifted). */}
+      <g id={`${id}-lit`}>
+        <ellipse cx={FOOT_X} cy={TRUNK.pts[0][1] + 4} rx={120} ry={24} fill={SHADOW} opacity={0.3} />
+        <BarkTree bark={bark} lit={bark} w={7} barkColor={IVORY} litColor={LABEL.cream} />
+        <path d={stream} fill="none" stroke={LABEL.cream} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" opacity={0.95} />
+        {LEAVES.map((n) => {
+          const v = leafK(n.leaf ?? 0)
+          return <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={(15 + 9 * v).toFixed(1)} fill={`url(#${id}-leaf)`} />
         })}
       </g>
       {/* The same tree further back (list 4: rows of depth, darker, never a haze): opaque, its lit edge and leaves dim. */}

@@ -220,7 +220,8 @@ function Heap({ t, uid, from, sink }: { t: number; uid: string; from: (b: number
       y = u * u * y + 2 * u * f * cy + f * f * slot.y
       r = BEAD_R * (1 + (Math.max(0.55, slot.s / STEP_BACK.s) - 1) * f)
     }
-    out.push(<circle key={b} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={`url(#${uid}-hot)`} opacity={a} />)
+    // List 9 (ART): amber is only the heap of errors left; a ball a tree has taken becomes one of its violet leaves.
+    out.push(<circle key={b} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={f >= 0.92 ? MODEL.glow : `url(#${uid}-hot)`} opacity={a} />)
   }
   return (
     <g>
@@ -282,7 +283,7 @@ function Sips({ t }: { t: number }) {
 /** A model's lantern: CAST-T's, small, its shape its kind (a globe for "How many", a tall lantern with clock ticks for
  *  "How long", a diamond with an eye for "Is this real"). No icon (the board critic: no badges on the trees): the agent's
  *  mark is only the colour of its glass. Hung in its tree's crown, sized with the tree. */
-const lanternScale = (p: Patch) => p.ds
+const lanternScale = (p: Patch) => p.ds * 1.6
 function Lantern({ p, k, lit }: { p: Patch; k: number; lit: number }) {
   if (k <= 0) return null
   const L = lanternAt(p)
@@ -314,27 +315,52 @@ function Lantern({ p, k, lit }: { p: Patch; k: number; lit: number }) {
 }
 
 /** The seventeen: each model a bundle of trees in proportion to its tree count, its lantern lit in its crown. */
+/** A column's name in lines that fit its width at 30 (about 0.48 of the size a letter): words wrap; one long word
+ *  (more than 11 letters) is hyphenated at its middle. */
+function wrapName(name: string): string[] {
+  if (name.length * 0.48 * LABEL.min <= COLW - 12) return [name]
+  const words = name.split(' ')
+  if (words.length > 1) return [words.slice(0, -1).join(' '), words[words.length - 1]]
+  if (name.length <= 11) return [name]
+  const h = Math.ceil(name.length / 2)
+  return [`${name.slice(0, h)}-`, name.slice(h)]
+}
+
 function Garden({ t, uid }: { t: number; uid: string }) {
   const sorted = [...PATCHES].sort((a, b) => a.y - b.y)
+  // List 9, after M7 #8: the frame's key lifted, a broad warm wash over the whole garden as the models are dealt out.
+  const wash = phase(t, 15800, 1600, 'inOut')
   return (
     <g>
+      {wash > 0 && (
+        <>
+          <defs>
+            <radialGradient id={`${uid}-wash`} cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stopColor={LAMP.warm} stopOpacity={0.26 * wash} />
+              <stop offset="0.7" stopColor={LAMP.warm} stopOpacity={0.12 * wash} />
+              <stop offset="1" stopColor={LAMP.warm} stopOpacity={0} />
+            </radialGradient>
+          </defs>
+          <ellipse cx={940} cy={600} rx={860} ry={400} fill={`url(#${uid}-wash)`} />
+        </>
+      )}
       {sorted.map((p) => {
         const k = patch3(t, p)
         if (k <= 0) return null
-        // Each lands with a small pop and settles (list 3): up past its size by about 6 % at 0.8 of its way, then back.
-        const pop = k >= 1 ? 1 : 1 - (1 - k) * (1 - 1.6 * k)
-        const g = p.order === 0 ? 1 : Math.max(0.15, pop)
+        // List 9: dealt out of the first basket on a short arc, growing to its size as it goes (calm, no pop).
+        const g = p.order === 0 ? 1 : Math.max(0.3, k)
+        const ox = p.order === 0 ? 0 : (SAN_PATCH.x - p.x) * (1 - k), oy = p.order === 0 ? 0 : (SAN_PATCH.y - p.y) * (1 - k) - 90 * Math.sin(Math.PI * k)
         // List 5, size in proportion: one drawn tree for every 20 of its trees, all the same size, up to three rows
         // deep (the back rows the dark tree), the back rows drawn first.
         const trees: ReactElement[] = []
         for (let j = p.n - 1; j >= 0; j--) {
           const tr = groveTree(p, j)
           const s = tr.s * g
-          trees.push(<use key={j} href={`#${uid}-mini${tr.far ? '-far' : ''}`} transform={`translate(${tr.x.toFixed(1)} ${tr.y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} />)
+          trees.push(<use key={j} href={`#${uid}-mini${tr.far ? '-far' : '-lit'}`} transform={`translate(${tr.x.toFixed(1)} ${tr.y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} />)
         }
         return (
           <g key={p.id}>
-            <g opacity={p.order === 0 ? k : Math.min(1, 0.4 + 0.6 * k)}>{trees}</g>
+            <g opacity={p.order === 0 ? k : Math.min(1, 0.4 + 0.6 * k)} transform={k < 1 && p.order > 0 ? `translate(${ox.toFixed(1)} ${oy.toFixed(1)})` : undefined}>{trees}</g>
             <Lantern p={p} k={lantern3(t, p)} lit={lit3(t, p)} />
           </g>
         )
@@ -386,8 +412,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const aside = leave3(t)
   // List 6: the errors left shrink into the model's own lantern (they are what it still gets wrong), not off the stage.
   const PIV = { x: POOL.x, y: POOL.y - 60 }
-  const heapT = aside > 0 ? `translate(${(PIV.x + (MID.x - PIV.x) * aside).toFixed(1)} ${(PIV.y + (MID.y - 70 - PIV.y) * aside).toFixed(1)}) scale(${Math.exp(Math.log(0.12) * aside).toFixed(4)}) translate(${-PIV.x} ${-PIV.y})` : ''
-  const heapO = 1 - phase(t, 15750, 500, 'inOut')
+  const heapT = aside > 0 ? `translate(${(PIV.x + (SAN_PATCH.x - PIV.x) * aside).toFixed(1)} ${(PIV.y + (SAN_PATCH.y - 40 - PIV.y) * aside).toFixed(1)}) scale(${Math.exp(Math.log(0.12) * aside).toFixed(4)}) translate(${-PIV.x} ${-PIV.y})` : ''
+  const heapO = 1 - phase(t, 15650, 350, 'inOut')
   // Round 6: the pile's words cut cleanly before anything moves; the pile itself pours into the gathering forest.
   const cut3 = 1 - phase(t, 15000, 200)
   // The 199 becomes the first grove's tag ("199 trees"), pinned under that grove for the rest of the step (list 6).
@@ -406,13 +432,13 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const groups: { kind: 'demand' | 'ttf' | 'doubt'; x: number; y: number; anchor: 'middle' | 'start' | 'end'; two: boolean }[] = [
     { kind: 'demand', x: COL0 - 70, y: rowLantern('demand').y - 72, anchor: 'start', two: false },
     { kind: 'ttf', x: COL0 - 70, y: rowLantern('ttf').y - 80, anchor: 'start', two: false },
-    { kind: 'doubt', x: 1590, y: rowLantern('demand').y - 72, anchor: 'end', two: false },
+    { kind: 'doubt', x: 1594, y: lanternAt(DOUBT).y - 96, anchor: 'end', two: true },
   ]
   const halves = (s: string): [string, string] => { const w = s.split(" "); let best = 1, bl = 1e9; for (let h = 1; h < w.length; h++) { const l = Math.max(w.slice(0, h).join(" ").length, w.slice(h).join(" ").length); if (l < bl) { bl = l; best = h } } return [w.slice(0, best).join(" "), w.slice(best).join(" ")] }
   // "Trained once" as a picture (list 7): one strip of the history, 3 Jun to 29 Nov, under all seventeen; one light runs
   // along it once, lighting each lantern as it passes, and then the strip goes dark.
   // Round 6: the strip stays inside the margins at every size; one bright sweep runs along it, leaves it lit (locked).
-  const STRIP = { x0: COL0 - 60, x1: Math.min(1490, lanternAt(DOUBT).x + 40), y: SAN_PATCH.y + 122 }
+  const STRIP = { x0: COL0 - 60, x1: Math.min(1490, lanternAt(DOUBT).x + 40), y: SAN_PATCH.y + 100 }
   const stripK = phase(t, 17300, 600, 'out')
   const runU = Math.max(0, Math.min(1, (t - RUN0) / (RUN1 - RUN0)))
   const runX = STRIP.x0 + (STRIP.x1 - STRIP.x0) * runU
@@ -437,13 +463,13 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           const x0 = 560 + (TRUNK.pts[0][0] - 560) * e, x1 = x0 + (LAND.x - x0) * 0.85 * seek1(t)
           const x2 = x1 + (800 - x1) * a, y2 = 70 + 290 * a, f2 = FLOOR - 116 * a
           const x3 = x2 + (MID.x - x2) * m, y3 = y2 + (-40 - y2) * m, f3 = f2 + (MID.y + 12 - f2) * m
-          const x = (x3 * (1 - c) + SAN_PATCH.x * c) * (1 - d) + 640 * d
+          const x = (x3 * (1 - c) + SAN_PATCH.x * c) * (1 - d) + 800 * d
           const y = (y3 * (1 - c) - 40 * c) * (1 - d) - 40 * d
           const f = (f3 * (1 - c) + (SAN_PATCH.y + 12) * c) * (1 - d) + 740 * d
-          return <RoomLamp uid={uid} x={x} y={y} floor={f} k={1 - 0.35 * d} />
+          return <RoomLamp uid={uid} x={x} y={y} floor={f} k={0.6 + 0.1 * d} />
         })()}
         {/* List 6: "Is this report real?" stands in its own light, a second lamp over the one apart. */}
-        {t >= S3.start && ground3(t, 'doubt') > 0 && <RoomLamp uid={`${uid}-d`} x={DOUBT.x} y={-40} floor={DOUBT.y + 12} k={0.7 * ground3(t, 'doubt')} />}
+        {/* List 9 (ART): one cone over the centre in 4.3; the one apart has no lamp of its own. */}
         {t < 3000 && <Sheet t={t} sm={summit} uid={uid} fig={fig} />}
         {inS1 && <Inflow g={grow1(t, -2)} k={1 - dim} />}
         {inS1 && <RowQueue t={t} k={phase(t, 1300, 500, 'out') * (1 - dim)} />}
@@ -451,16 +477,14 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           <g transform={heapT} opacity={heapO.toFixed(3)}>
             <Pool k={pool2(t)} still={still} life={life} />
             {/* List 5: the start's dashed outline stays where the first pile stood; the pile drains inside it. */}
-            {t >= 10000 && <path d={HEAP_OUTLINE} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 10000, 400, 'out')).toFixed(3)} />}
+            {t >= 10500 && <path d={HEAP_OUTLINE} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 10500, 400, 'out')).toFixed(3)} />}
             {t >= S2.start && <Heap t={t} uid={uid} sink={0} from={leafOf} />}
             {/* List 6: the first wrong one named where it turns orange, at its leaf. */}
-            {t >= 8300 && t < 9950 && (() => { const [lx, ly] = leafOf(PILE.length - 1); return <Label x={lx - 22} y={ly + 8} text={say('wrong_guess')} size={LABEL.size.big} anchor="end" o={warm2(t, PILE.length - 1) * (1 - phase(t, 9550, 350))} /> })()}
-            {/* List 7: one name for the pile, "Errors left", in 4.2 and 4.3. */}
-            {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('errors_left')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * cut3} />}
-            {/* List 7, the curve's two numbers (FIGS): the first tree's error by its dashed outline, 199 trees' by the pile.
-                The pile ends at 57 % of its first size (round(100 x still_wrong)), never smaller. */}
-            {t >= 13750 && <Label x={POOL.x - 112} y={POOL.y - 136} text={say('errors_first')} size={26} anchor="end" o={phase(t, 13800, 450, 'out') * cut3} />}
-            {t >= 13750 && <Label x={POOL.x - 152} y={POOL.y - 64} text={say('errors_last')} size={26} anchor="end" o={phase(t, 14050, 450, 'out') * cut3} />}
+            {t >= 8300 && t < 10500 && (() => { const [lx, ly] = leafOf(PILE.length - 1); return <Label x={lx - 22} y={ly + 8} text={say('wrong_guess')} size={LABEL.min} anchor="end" o={warm2(t, PILE.length - 1) * (1 - phase(t, 10100, 350))} /> })()}
+            {/* Gate M6 (the lead, 04:20): no percentages on beat 4. The pile is named once, "Still wrong" (the brief's
+                words), and shrinks to its true size inside the dashed outline of where it started; the count of trees
+                climbs beside it to "199 trees". FIGS's errors_first and errors_last stay unused. */}
+            {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * cut3} />}
           </g>
         )}
         {t >= S2.start && t < S3.start && <Sips t={t} />}
@@ -485,8 +509,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {t >= S3.start && groups.map((g) => {
           const [a, b] = g.two ? halves(say(g.kind)) : [say(g.kind), '']
           return <g key={g.kind}>
-            <Label x={g.x} y={b ? g.y - 25 : g.y} text={a} size={LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />
-            {b && <Label x={g.x} y={g.y + 25} text={b} size={LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />}
+            <Label x={g.x} y={b ? g.y - 24 : g.y} text={a} size={g.kind === 'doubt' ? LABEL.size.name : LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />
+            {b && <Label x={g.x} y={g.y + 24} text={b} size={g.kind === 'doubt' ? LABEL.size.name : LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />}
           </g>
         })}
         {/* The history strip, 3 Jun to 29 Nov, under all seventeen (list 7: "Trained once" as a picture). */}
@@ -494,19 +518,20 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           <g opacity={stripK.toFixed(3)}>
             <rect x={STRIP.x0} y={STRIP.y - 7} width={STRIP.x1 - STRIP.x0} height={14} rx={7} fill={mixLab(NIGHT, LABEL.cream, 0.62)} />
             {[1, 2, 3, 4, 5].map((m) => <rect key={m} x={(STRIP.x0 + (STRIP.x1 - STRIP.x0) * m / 6 - 1.5).toFixed(1)} y={STRIP.y - 7} width={3} height={14} fill={NIGHT} opacity={0.7} />)}
-            <Label x={STRIP.x0} y={STRIP.y + 42} text={fig('HISTORY_FROM_SHORT')} size={LABEL.min} anchor="start" o={1} />
-            <Label x={STRIP.x1} y={STRIP.y + 42} text={fig('HISTORY_TO_SHORT')} size={LABEL.min} anchor="end" o={1} />
+            <Label x={STRIP.x0} y={STRIP.y + 38} text={fig('HISTORY_FROM_SHORT')} size={LABEL.min} anchor="start" o={1} />
+            <Label x={STRIP.x1} y={STRIP.y + 38} text={fig('HISTORY_TO_SHORT')} size={LABEL.min} anchor="end" o={1} />
           </g>
         )}
         {/* List 8 (gate M6): the strip's caption, "Trained once, on the simulated half year.", as the light finishes its run. */}
-        {t >= S3.start && <Label x={(STRIP.x0 + STRIP.x1) / 2} y={STRIP.y + 42} text={say('once')} size={LABEL.min} anchor="middle" o={0.95 * once3(t)} long />}
-        {/* List 7: each column's agent named once under the front row (FIGS's agent_* words, beat 1), staggered in two
-            lines so the long names never touch; "199 trees" tied to Sanitation's bundle by a short leader. */}
-        {t >= S3.start && PATCHES.filter((p) => p.kind === 'demand' && p.agent).map((p, i) => {
-          const j = Math.round((p.x - COL0) / COLW)
-          return <Label key={`n-${p.id}`} x={p.x} y={p.y + 36 + (j % 2) * 44} text={sayIn(1, `agent_${p.agent}`)} size={LABEL.min} anchor="middle" o={0.92 * groupLabel3(t, 'demand') * (i >= 0 ? 1 : 0)} />
-        })}
-        {sh > 0.5 && <path d={`M${(SAN_PATCH.x - SAN_PATCH.w / 2 - 30).toFixed(1)} ${SAN_PATCH.y - 30} H${(SAN_PATCH.x - SAN_PATCH.w / 2 + 2).toFixed(1)}`} stroke={LABEL.cream} strokeWidth={2} opacity={(0.7 * (sh - 0.5) * 2).toFixed(3)} />}
+        {t >= S3.start && <Label x={(STRIP.x0 + STRIP.x1) / 2} y={STRIP.y + 38} text={say('once')} size={LABEL.min} anchor="middle" o={0.95 * once3(t)} long />}
+        {/* List 9 (the lead, after M7): each name centred under its own column on one baseline, at 30, wrapped inside the
+            column when wider than it ("Women / safety", "Event / ops"; a long single word hyphenated, "Street- / lights"). */}
+        {t >= S3.start && PATCHES.filter((p) => p.kind === 'demand' && p.agent).map((p) =>
+          wrapName(sayIn(1, `agent_${p.agent}`)).map((ln, l) => (
+            <Label key={`n-${p.id}-${l}`} x={p.x} y={p.y + 32 + l * 40} text={ln} size={LABEL.min} anchor="middle" o={0.92 * groupLabel3(t, 'demand')} />
+          )),
+        )}
+        {/* List 9: no leader; the tag sits under Sanitation's bundle while it forms. */}
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}
         <Lights blur={12} strength={0.9} mode="screen">
           {q0 < 1 && fo > 0 && (
@@ -528,7 +553,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             const sc = lanternScale(p)
             // A lantern's light breathes a little on idle life (its glow only; the lantern itself stands still).
             // ART round 4: a lantern throws a small pool on the counter (no glow pad, no haze); a little glow at its glass.
-            return <g key={p.id}><ellipse cx={p.x} cy={p.y + 4} rx={(p.w / 2 + 24).toFixed(1)} ry={10} fill={MODEL.glow} opacity={(0.26 * lk + 0.3 * flare3(t, p)).toFixed(3)} /><ellipse cx={L.x} cy={L.y} rx={9 * sc} ry={11 * sc} fill={MODEL.core} opacity={((0.4 + 0.05 * sway(p.order + 50, life, 0.2)) * lk + 0.6 * flare3(t, p)).toFixed(3)} /></g>
+            return <g key={p.id}><ellipse cx={p.x} cy={p.y + 4} rx={(p.w / 2 + 8).toFixed(1)} ry={6} fill={MODEL.glow} opacity={(0.12 * lk + 0.3 * flare3(t, p)).toFixed(3)} /><ellipse cx={L.x} cy={L.y} rx={9 * sc} ry={11 * sc} fill={MODEL.core} opacity={((0.4 + 0.05 * sway(p.order + 50, life, 0.2)) * lk + 0.6 * flare3(t, p)).toFixed(3)} /></g>
           })}
           {/* List 7: as the light runs along the history, it rises once up each column into its bundles and lights the lanterns. */}
           {t >= 19300 && t < 21800 && PATCHES.filter((p) => p.kind !== 'ttf').map((p) => {
@@ -544,7 +569,11 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           {runK > 0 && runX > STRIP.x0 + 60 && <rect x={(runX - 110).toFixed(1)} y={STRIP.y - 7} width={110} height={14} rx={7} fill={LABEL.cream} opacity={(0.95 * runK).toFixed(3)} />}
         </Lights>
         {/* Step 2's count, "199 trees" (list 6: the unit in words); in step 3 it becomes the Sanitation grove's own tag, under it. */}
-        {t >= S2.start && <Label x={cAt.x} y={cAt.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={Math.round(LABEL.size.big + (LABEL.min - LABEL.size.big) * sh)} anchor="end" o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - 0.15 * sh)} />}
+        {/* List 9: the counter runs in 4.2 and gives way to "After 199 trees" on the heap (no duplicate count at the hold). */}
+        {t >= S2.start && t < S3.start + 200 && <Label x={C0.x} y={C0.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={LABEL.size.big} anchor="end" o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - phase(t, S3.start, 200))} />}
+        {/* List 9 (truth): only Sanitation's bundle is tagged, "Sanitation: 199 trees", under the forest as it becomes that
+            bundle; the tag goes once the next models land, so no other column reads as 199. */}
+        {t >= S3.start && t < 17000 && <Label x={FOREST.x + (SAN_PATCH.x - FOREST.x) * sh} y={FOREST.y + (SAN_PATCH.y - FOREST.y) * sh + 48} text={`${sayIn(1, `agent_${SAN_PATCH.agent ?? 'sanitation'}`)}: ${say('unit_trees')}`} size={LABEL.size.name} anchor="middle" o={phase(t, 15500, 300, 'out') * (1 - phase(t, 16600, 350))} />}
       </Camera>
 
 
@@ -553,9 +582,9 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         <g>
           <Label x={800} y={110 + tickY} text={totalNow} size={LABEL.size.title} anchor="middle" o={total3(t)} long />
           {/* List 7: where the 17 comes from, under the headline; LightGBM and "Trained once" as words are gone (the strip is the picture). */}
-          <Label x={786} y={164} text={sum} size={LABEL.size.name} anchor="end" o={0.9 * lgbm3(t)} long />
+          {/* List 9: the sum line goes (it crowded the back row's header); the headline and LightGBM stay. */}
           {/* List 8: LightGBM, small, beside the sum (the brief's 4.3 hold). */}
-          <Label x={816} y={164} text={say('lgbm')} size={LABEL.min} anchor="start" o={0.75 * lgbm3(t)} />
+          <Label x={800} y={160} text={say('lgbm')} size={LABEL.min} anchor="middle" o={0.75 * lgbm3(t)} />
         </g>
       )}
     </g>
