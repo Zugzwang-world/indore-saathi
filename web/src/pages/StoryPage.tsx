@@ -623,9 +623,12 @@ export default function StoryPage() {
   // B13: chapter 6's run: his report (the loop's thread starts from it), tonight's forecast, then every beat in order
   // with 1.2 s on each poster, then the future page (the loop's playLoop).
   const ensureLearn = async (id: number): Promise<boolean> => {
+    const had = Boolean(stRef.current.report)
     if (!(await ensureReport(id))) return false
     mount(6)
     note(6, undefined)
+    // A report made by this run showed its beats in chapter 3: back to the loop before it plays (as chapter 4 does).
+    if (!had) { go(6); await sleep(900) }
     if (!forecastRef.current) await loadForecast()
     if (!alive(id)) return false
     await sleep(600)
