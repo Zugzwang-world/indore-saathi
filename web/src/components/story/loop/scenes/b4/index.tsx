@@ -452,16 +452,18 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           <g transform={heapT} opacity={heapO.toFixed(3)}>
             <Pool k={pool2(t)} still={still} life={life} />
             {/* List 5: the start's dashed outline stays where the first pile stood; the pile drains inside it. */}
-            {t >= 10000 && <path d={HEAP_OUTLINE} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 10000, 400, 'out')).toFixed(3)} />}
+            {t >= 10500 && <path d={HEAP_OUTLINE} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 10500, 400, 'out')).toFixed(3)} />}
             {t >= S2.start && <Heap t={t} uid={uid} sink={0} from={leafOf} />}
             {/* List 6: the first wrong one named where it turns orange, at its leaf. */}
-            {t >= 8300 && t < 9950 && (() => { const [lx, ly] = leafOf(PILE.length - 1); return <Label x={lx - 22} y={ly + 8} text={say('wrong_guess')} size={LABEL.size.big} anchor="end" o={warm2(t, PILE.length - 1) * (1 - phase(t, 9550, 350))} /> })()}
+            {t >= 8300 && t < 10500 && (() => { const [lx, ly] = leafOf(PILE.length - 1); return <Label x={lx - 22} y={ly + 8} text={say('wrong_guess')} size={LABEL.min} anchor="end" o={warm2(t, PILE.length - 1) * (1 - phase(t, 10100, 350))} /> })()}
             {/* List 7: one name for the pile, "Errors left", in 4.2 and 4.3. */}
             {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('errors_left')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * cut3} />}
             {/* List 7, the curve's two numbers (FIGS): the first tree's error by its dashed outline, 199 trees' by the pile.
                 The pile ends at 57 % of its first size (round(100 x still_wrong)), never smaller. */}
-            {t >= 13750 && <Label x={POOL.x - 112} y={POOL.y - 136} text={say('errors_first')} size={26} anchor="end" o={phase(t, 13800, 450, 'out') * cut3} />}
-            {t >= 13750 && <Label x={POOL.x - 152} y={POOL.y - 64} text={say('errors_last')} size={26} anchor="end" o={phase(t, 14050, 450, 'out') * cut3} />}
+            {t >= 14450 && <Label x={POOL.x - 112} y={POOL.y - 136} text={say('errors_first')} size={26} anchor="end" o={phase(t, 14450, 400, 'out') * cut3} />}
+            {t >= 14450 && <Label x={POOL.x - 152} y={POOL.y - 64} text={say('errors_last')} size={26} anchor="end" o={phase(t, 14550, 350, 'out') * cut3} />}
+            {/* List 9: the second mark is a solid line at the heap's own top, "After 199 trees" beside it. */}
+            {t >= 14450 && <path d={`M${POOL.x - 134} ${POOL.y - 76} H${POOL.x + 134}`} stroke={LAMP.warm} strokeWidth={3} strokeLinecap="round" opacity={(0.9 * phase(t, 14550, 350, 'out') * cut3).toFixed(3)} />}
           </g>
         )}
         {t >= S2.start && t < S3.start && <Sips t={t} />}
@@ -546,7 +548,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         </Lights>
         {/* Step 2's count, "199 trees" (list 6: the unit in words); in step 3 it becomes the Sanitation grove's own tag, under it. */}
         {/* List 9: the counter runs in 4.2 and gives way to "After 199 trees" on the heap (no duplicate count at the hold). */}
-        {t >= S2.start && t < S3.start && <Label x={C0.x} y={C0.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={LABEL.size.big} anchor="end" o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - phase(t, 13700, 350))} />}
+        {t >= S2.start && t < S3.start && <Label x={C0.x} y={C0.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={LABEL.size.big} anchor="end" o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - phase(t, 14450, 350))} />}
         {/* List 9 (truth): only Sanitation's bundle is tagged, "Sanitation: 199 trees", under the forest as it becomes that
             bundle; the tag goes once the next models land, so no other column reads as 199. */}
         {t >= S3.start && t < 17700 && <Label x={MID.x + (SAN_PATCH.x - MID.x) * sh} y={MID.y + (SAN_PATCH.y - MID.y) * sh + 48} text={`${sayIn(1, `agent_${SAN_PATCH.agent ?? 'sanitation'}`)}: ${say('unit_trees')}`} size={LABEL.size.name} anchor="middle" o={phase(t, 15500, 400, 'out') * (1 - phase(t, 17250, 350))} />}
