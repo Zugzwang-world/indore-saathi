@@ -1207,3 +1207,19 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **New Ring option `react`:** each stop pops and lights as the light reaches it. It is on for the arrival, and S4 is told about it.
   - **Checks:** timing passes on the lead's server; overlap 0 at three sizes; words 0.
 - 04:04 **Round 11 stranger on the arrival and the closing page: 2 of 2.** The closing page: "a sunset skyline grows in three stages, from one working spot in 2026 to the BCC hall in 2027 to a whole lit-up city in 2036, and it ends on the title 'Indore Saathi: A city that listens, acts and learns.'"
+- 04:07 **Round 11 critics on the arrival and the closing page** (LOOP's list 13 films, 04:02; A: Fanproof 3 and 2, X round 1's arrival, scored X 2, 1, 2, 2; B: Fanproof 6 and 4, X round 1's beat 6, scored X 2, 2, 3, 2; both honest).
+  - Arrival: A 3, 2, 2, 3, 3, 3, 3, 2, 4. B 3, 2, 3, 3, 3, 3, 3, 3, 4.
+  - Closing: A 3, 2, 2, 3, 2, 3, 2, 3, 4. B 3, 2, 2, 3, 2, 3, 3, 3, 4.
+  - Composition came down to 2 on both pages. On the arrival, the stops and the council arrive together, and the crews' knot at BCC still competes with the labels.
+  - Both critics read the council as a second subject. It is now named with one small line, "One chief, eight AI agents".
+  - Keep, B: "The horizon picture that grows left to right as the dawn widens: one lamp post with two people, then the BCC dome full of people, then a whole golden skyline."
+- 04:07 **List 14 to LOOP**, the last before the freeze (back by 04:55).
+  - **The arrival:**
+    - stops drawn only as the ball reaches them;
+    - the council comes in after History, with its own small label;
+    - the return path appears only when the lamp lights, with "Forecast" outside the ring;
+    - the crews staggered and settling, with BCC and the crews as the focal point.
+  - **The closing page:**
+    - the loop settles before the wordmark gets its own beat;
+    - 2036 lit ward by ward along the chain;
+    - larger horizon pictures.
