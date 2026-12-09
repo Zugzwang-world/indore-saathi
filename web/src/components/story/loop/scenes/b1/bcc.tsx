@@ -24,7 +24,9 @@ export interface Who {
  * about 0.75): the food court under its lamps and strings, the auto under Gate 2's lanterns, and the parking road dark,
  * her face lit only by her phone.
  */
-export const IN_LIGHT: Record<'man' | 'passenger' | 'woman' | 'crowd' | 'volunteer', Light> = {
+export const IN_LIGHT: Record<'man' | 'passenger' | 'woman' | 'crowd' | 'volunteer' | 'vendor', Light> = {
+  // The vendors at the stalls, each under the stall's own bulb (CAST-P's Light now names its side: lead, 00:48)
+  vendor: { k: 0.72, side: 1, color: LAMP.warm, rim: 0.8 },
   man: { k: 0.75, side: 1, color: LAMP.warm, rim: 0.9 },
   passenger: { k: 0.62, side: 1, color: LAMP.warm, rim: 0.7 },
   // the dark road: dark round her, but her phone's warm screen lights her face and rims her (the warmest figure in the hold)
@@ -74,7 +76,7 @@ export function Bcc(s: BccState) {
       <BccSet hour={hour} uid={s.uid ?? 's1'} {...set} stalls={false}>
       <Layer depth={DEPTH.near}>
         {/* The places filled: a vendor at each stall, the queue on foot for Gate 2 and the volunteer guiding it in. */}
-        {SPOT.stalls.map((a, i) => <VendorAtStall key={i} {...at(a)} life={s.life} seed={i + 1} bulb={1} />)}
+        {SPOT.stalls.map((a, i) => <VendorAtStall key={i} {...at(a)} life={s.life} seed={i + 1} bulb={1} light={IN_LIGHT.vendor} />)}
         <Crowd {...at(SPOT.crowd)} count={6} rows={2} w={420} facing={1} seed={5} life={s.life} light={IN_LIGHT.crowd} />
         <Volunteer {...at(SPOT.volunteer)} pose={guideAtGate(s.life, 2)} light={IN_LIGHT.volunteer} />
         {SPOT.queue.map((q, i) => (
