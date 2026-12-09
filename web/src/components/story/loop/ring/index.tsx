@@ -10,13 +10,13 @@
 // can carry the thumbnail's light between stops. Optional, LOOP's own: `lightNow` (ms) lights the newest year mark with a
 // warm-up after that delay (a CSS animation, so the capture sets it to each frame's time); the closing page uses it.
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
-import type { AgentId } from '../../../../../shared/types'
-import { Agent, CHIEF_COLOR, Chief } from '../cast'
 import { say, words } from '../figs'
+import { Label } from '../art'
 import { Glow, Lights } from '../kit'
 import { BOX, band, clamp01, lerp, lightDeg, near, ringGeom, stopDeg, STOPS_N, YEARS_X, YEARS_Y } from './geom'
 import { RC } from './palette'
-import { STATIONS } from './stations'
+import { Council } from './council'
+import { STATIONS, waitLights } from './stations'
 import './ring.css'
 
 export interface RingProps {
@@ -35,8 +35,6 @@ export interface RingProps {
   lightNow?: number
 }
 
-const AGENTS: AgentId[] = ['sanitation', 'women_safety', 'traffic', 'emergency', 'roads', 'water', 'streetlights', 'event_ops']
-const FONT = "Nunito, 'Noto Sans Devanagari', system-ui, sans-serif"
 const MIN_PX = 18.5
 
 const W8 = words as unknown as { stops?: string[] }
@@ -80,6 +78,19 @@ function stopLight(i: number, at: number, light: number): number {
   if (at >= 1 && at <= 5) return Math.max(clamp01(1 - Math.abs(at - (i + 1))), 0.3 + 0.35 * pass)
   if (at >= 6) return 0.55 + 0.45 * pass
   return 0.4 + 0.6 * pass
+}
+
+/**
+ * Where the arrival's three report lights are at `life` ms (the bins amber, the jam violet, the dark road rose, left to
+ * right), as fractions of the ring's square box (x right, y down; r a fraction of the box's width). The arrival's last
+ * frame shows them here; beat 1's first frame no longer draws them on the ring (at is 1), so the scene can pick them up
+ * at exactly this place, size and colour and carry them on (STUDY 13, one carried object).
+ */
+export function arrivalLights(life: number): { x: number; y: number; r: number; color: string }[] {
+  const g = ringGeom(1)
+  const pt = g.at(stopDeg(0))
+  const sc = lerp(0.95, 1.08, pt.d) * (1 + bump(lightDeg(life, 1) - stopDeg(0)))
+  return waitLights(life).map((w) => ({ x: (pt.x + sc * w.x + BOX) / (2 * BOX), y: (pt.y + sc * w.y + BOX) / (2 * BOX), r: (sc * w.r) / (2 * BOX), color: w.color }))
 }
 
 export function Ring(p: RingProps): ReactElement {
@@ -133,9 +144,11 @@ export function Ring(p: RingProps): ReactElement {
   // ---- stations in depth order
   const stations = Array.from({ length: STOPS_N }, (_, i) => {
     const pt = g.at(stopDeg(i))
-    const sc = lerp(0.95, 1.1, pt.d) * big
+    // one size class for all five; the current stop's a little larger (and lit, by stopLight)
+    const here = at >= 1 && at <= 5 ? clamp01(1 - Math.abs(at - (i + 1))) : 0
+    const sc = lerp(0.95, 1.08, pt.d) * big * (1 + 0.16 * here)
     const lit = stopLight(i, at, light)
-    return { i, pt, sc: sc * (1 + bump(light - stopDeg(i))), lit }
+    return { i, pt, sc: sc * (1 + bump(light - stopDeg(i))), lit, here }
   })
   const back = stations.filter((s) => s.pt.d < 0.5).sort((a, b) => a.pt.d - b.pt.d)
   const front = stations.filter((s) => s.pt.d >= 0.5).sort((a, b) => a.pt.d - b.pt.d)
@@ -149,33 +162,20 @@ export function Ring(p: RingProps): ReactElement {
       <g key={s.i} className={`lr-st${click ? ' lr-click' : ''}`} transform={`translate(${s.pt.x.toFixed(1)} ${s.pt.y.toFixed(1)}) scale(${s.sc.toFixed(3)})`}
         onClick={click ? go : undefined} onKeyDown={click ? key : undefined} role={click ? 'button' : undefined} tabIndex={click ? 0 : undefined}
         aria-label={click ? stopName(s.i) : undefined}>
-        <Glow x={0} y={-70} r={170} color={s.i === 3 ? RC.violet : RC.amber} k={0.18 + 0.5 * s.lit} />
+        <Glow x={0} y={-62} r={150} color={s.i === 3 || s.i === 4 ? RC.violet : RC.amber} k={0.14 + 0.46 * s.lit} />
         <Pic l={life} lit={s.lit} wait={s.i === 0 && at === 0 ? big : 0} />
-        {click && <ellipse className="lr-hit" cx={0} cy={-70} rx={92} ry={100} fill="transparent" />}
+        {click && <ellipse className="lr-hit" cx={0} cy={-64} rx={86} ry={92} fill="transparent" />}
       </g>
     )
   }
 
-  // ---- the council: the chief, and the eight agents round him in their own colours
-  const cy0 = g.cy + 22
-  const crx = 168, cry = 168 * (g.ry / g.rx) * 0.95
-  const agents = AGENTS.map((id, i) => {
-    const deg = 22.5 + 45 * i + 90
-    const a = (deg * Math.PI) / 180
-    const x = crx * Math.cos(a), y = cy0 - 10 + cry * Math.sin(a)
-    const d = (Math.sin(a) + 1) / 2
-    // a wave of light goes round the council, slowly: each agent brightens as it passes
-    const wave = near(lightDeg(life, 0.5), deg - 90, 40)
-    return { id, x, y, d, lit: 0.62 + 0.38 * wave, look: -Math.cos(a) * 0.8 }
-  })
-  const breathe = Math.sin((life / 3600) * Math.PI * 2)
+  // ---- the council: the chief, the one focal point, and his eight agents round him in depth (council.tsx)
+  const speed = p.state === 'playing' ? 1.5 : 1
+  const cy0 = g.cy + 30
   const council = () => big <= 0.01 ? null : (
     <g transform={`translate(0 ${(g.cy * (1 - big)).toFixed(1)}) scale(${big.toFixed(3)})`}>
-      <ellipse cx={0} cy={cy0 - 6} rx={crx + 60} ry={(cry + 34)} fill={RC.floor} opacity={0.55} />
-      <Glow x={0} y={cy0 - 60} r={300} color={CHIEF_COLOR} k={0.3 + 0.05 * breathe} />
-      {agents.filter((a) => a.d < 0.5).map((a) => <Agent key={a.id} id={a.id} x={a.x} y={a.y} s={0.46 + 0.08 * a.d} lit={a.lit} pose={{ look: a.look }} />)}
-      <Chief x={0} y={cy0 + 4} s={0.56} pose={{ glow: 0.75 + 0.2 * breathe, armF: 16 + 3 * breathe, armB: 16 + 3 * breathe }} />
-      {agents.filter((a) => a.d >= 0.5).map((a) => <Agent key={a.id} id={a.id} x={a.x} y={a.y} s={0.46 + 0.08 * a.d} lit={a.lit} pose={{ look: a.look }} />)}
+      <Council cy={cy0} rx={204} ry={204 * (g.ry / g.rx) * 0.84} life={life} waveDeg={lightDeg(life, 0.5)}
+        lightAt={(lag) => g.at(lightDeg(life - lag, speed))} />
     </g>
   )
 
@@ -198,7 +198,7 @@ export function Ring(p: RingProps): ReactElement {
       {back.map(station)}
       {council()}
       {/* the thumbnail's hub: the chief's light, small */}
-      {small > 0.01 && <circle cx={g.cx} cy={g.cy} r={70} fill={CHIEF_COLOR} opacity={0.5 * small} />}
+      {small > 0.01 && <circle cx={g.cx} cy={g.cy} r={70} fill={RC.chief} opacity={0.5 * small} />}
       {track(trackFront)}
       {/* the travelling light */}
       <g>
@@ -227,33 +227,27 @@ export function Ring(p: RingProps): ReactElement {
       )}
       {/* the large loop's current stop: a warm glow on its station */}
       {cur && big > 0.01 && <Glow x={cur.x} y={cur.y - 60 * big} r={230} color={RC.amber} k={0.55 * big} />}
-      {/* the stop names */}
-      {say1 > 0.01 && (
-        <g opacity={say1} fontFamily={FONT} fontWeight={800} fontSize={fs} textAnchor="middle" fill={RC.cream}
-          style={{ paintOrder: 'stroke' }} stroke={RC.night} strokeWidth={fs * 0.16} strokeLinejoin="round">
-          {stations.map((s) => {
-            const top = s.i === 0
-            const y = top ? s.pt.y - (at === 0 ? 186 : 150) * s.sc - 16 : s.pt.y + 22 + fs * 0.8
-            const lit = at >= 1 && at <= 5 ? clamp01(1 - Math.abs(at - (s.i + 1))) : 0
-            return <text key={s.i} x={s.pt.x} y={y} fill={lit > 0.5 ? RC.amberHot : RC.cream}>{stopName(s.i)}</text>
-          })}
-        </g>
-      )}
+      {/* the stop names (ART's Label: at least 30 units, cream, amber for the current stop) */}
+      {say1 > 0.01 && stations.map((s) => {
+        const y = s.i === 0 ? s.pt.y - (at === 0 ? 166 : 146) * s.sc - 8 : s.pt.y + 20 + fs * 0.8
+        return <Label key={`n${s.i}`} x={s.pt.x} y={y} text={stopName(s.i)} size={fs} anchor="middle" tone={s.here > 0.5 ? 'amber' : 'cream'} o={say1} />
+      })}
       {/* the three year marks: 2026, 2027, 2036 */}
       {say1 > 0.01 && (
-        <g opacity={say1} fontFamily={FONT} fontWeight={800} fontSize={yfs} textAnchor="middle">
+        <g opacity={say1}>
           {YEARS_X.map((x, i) => {
             const lit = i < litN
             const now = lit && i === litN - 1 && p.lightNow !== undefined
+            const ty = YEARS_Y + 30 + yfs * 0.82
             return (
               <g key={i}>
                 <circle cx={x} cy={YEARS_Y} r={15} fill={RC.metalDark} />
-                <text x={x} y={YEARS_Y + 30 + yfs * 0.82} fill={RC.dim}>{yearName(i)}</text>
+                <Label x={x} y={ty} text={yearName(i)} size={yfs} anchor="middle" o={0.42} />
                 {lit && (
                   <g className={now ? 'lr-lightnow' : undefined} style={now ? { animationDelay: `${p.lightNow}ms` } : undefined}>
                     <Glow x={x} y={YEARS_Y} r={140} color={RC.amber} k={0.9} />
                     <circle cx={x} cy={YEARS_Y} r={15} fill={RC.amberHot} />
-                    <text x={x} y={YEARS_Y + 30 + yfs * 0.82} fill={RC.cream}>{yearName(i)}</text>
+                    <Label x={x} y={ty} text={yearName(i)} size={yfs} anchor="middle" />
                   </g>
                 )}
               </g>
