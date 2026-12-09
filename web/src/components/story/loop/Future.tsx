@@ -19,7 +19,7 @@ import { Skyline } from './ring/skyline'
 import './future.css'
 
 /** The build's length: everything has landed by then (the brief: at most 8 s). */
-export const FUTURE_BUILD_MS = 7400
+export const FUTURE_BUILD_MS = 7250
 
 /** When each part arrives, in ms from the press. The loop flies in from the thumbnail over the first 900 ms (ENGINE). */
 const AT = {
@@ -29,7 +29,7 @@ const AT = {
   hook: [4500, 5500],
   fly: 5880,
   name: 6440,
-  tagline: 6800,
+  tagline: 6650,
 } as const
 
 const w7 = (key: string, d = '') => {
