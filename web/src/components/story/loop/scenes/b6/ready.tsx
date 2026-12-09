@@ -104,6 +104,7 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
           <Day90People t={Math.min(t, R.open)} life={life} fig={fig} summit={summit} o={1 - ph(t, R.open, 500, LEAVE)} />
           {/* The gate's own soft light, behind the volunteers: the focal point, a step below the lamp. */}
           <Glow x={A.gate2.x + 20} y={GROUND - 40} r={260} color={GOLD.rim} k={0.32 * shown(t, R.crowd, 600)} />
+          <Stage t={t} uid={uid} />
           <LampLight lamp={lamp} uid={uid} />
           <LightOf.Provider value={{ ...GOLD_LIGHT, filter: `${uid}-rim` }}>
             <Arrivals t={t} life={life} />
@@ -157,6 +158,41 @@ function FirstGold({ k, uid }: { k: number; uid: string }): ReactElement | null 
       <Haze time="gold" y={HORIZON + 20} h={240} o={0.2} x={-600} w={2800} />
       {/* Long warm light down the road from the sun. */}
       <rect x={-600} y={HORIZON + 60} width={2800} height={920 - HORIZON - 60} fill={`url(#${uid}-road)`} style={{ mixBlendMode: 'soft-light' }} opacity={0.8} />
+    </g>
+  )
+}
+
+/**
+ * Staging by light (ART's LIGHT.stage): while each action happens, the rest of BCC sits a little darker and the light
+ * gathers on the one that moves; the spot travels crowd, garbage, light, traffic in the model's order, then opens wide
+ * on the gate (the focal point) as the crowd arrives. One rect, one radial gradient, in BCC's units.
+ */
+function Stage({ t, uid }: { t: number; uid: string }): ReactElement | null {
+  const at: [number, number, number][] = [
+    [R.crowd - 300, A.gate2.x + 20, 720],
+    [R.garbage - 200, A.bins.x, 720],
+    [R.light - 200, BULB.x + 40, 640],
+    [R.traffic - 200, A.gate2.x - 150, 790],
+    [R.arrive + 200, A.gate2.x + 20, 700],
+  ]
+  let x = at[0][1], y = at[0][2]
+  for (let i = 1; i < at.length; i++) {
+    const p = ph(t, at[i][0], 420, CAM)
+    x = mix(x, at[i][1], p); y = mix(y, at[i][2], p)
+  }
+  const k = 0.34 * ph(t, R.crowd - 300, 300, SMALL) - 0.2 * ph(t, R.arrive + 200, 900, SMALL)
+  const r = mix(360, 620, ph(t, R.arrive + 200, 900, SMALL))
+  if (k <= 0.01) return null
+  return (
+    <g pointerEvents="none">
+      <defs>
+        <radialGradient id={`${uid}-stage`} cx={x} cy={y} r={r} gradientUnits="userSpaceOnUse">
+          <stop offset={0} stopColor={GOLD.shadowTint} stopOpacity={0} />
+          <stop offset={0.55} stopColor={GOLD.shadowTint} stopOpacity={0.4} />
+          <stop offset={1} stopColor={GOLD.shadowTint} stopOpacity={1} />
+        </radialGradient>
+      </defs>
+      <rect x={-600} y={200} width={2800} height={900} fill={`url(#${uid}-stage)`} opacity={k} />
     </g>
   )
 }
