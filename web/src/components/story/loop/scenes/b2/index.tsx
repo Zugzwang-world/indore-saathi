@@ -6,7 +6,7 @@ import type { SceneArgs, SceneModule } from '../../engine/types'
 import { stepsOf } from '../../figs'
 import { Camera, Lights, phase } from '../../kit'
 import { MachineLights, MachineSet } from '../../sets'
-import { Apart, dimAt, windowAt } from './apart'
+import { Apart, cardWordsAt, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
 import { CARD, CARD2, ROW, SHOTS, STEP1_END, STEP2_END, WINDOW, onStage } from './model'
@@ -36,7 +36,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
         <Beads t={t} life={life} sm={sm} />
         <Apart t={t} sm={sm} say={say} />
         {/* honest: these are sample reports; the label stays beside whichever card is in play */}
-        <Label x={CARD.x + 260} y={160} text={say('sample')} size={30} anchor="end" fill={MUTED} o={0.9 * (1 - phase(t, STEP1_END, 400, 'inOut'))} />
+        <Label x={CARD.x + 260} y={160} text={say('sample')} size={30} anchor="end" fill={MUTED} o={0.9 * cardWordsAt(t) * (1 - phase(t, STEP1_END, 400, 'inOut'))} />
         <Label x={CARD2.x + 200} y={200} text={say('sample')} size={30} anchor="start" fill={MUTED} o={0.9 * phase(t, STEP1_END + 400, 400, 'inOut') * (1 - phase(t, 11000, 400, 'inOut'))} />
         <Lights blur={12} strength={0.9} mode="screen">
           <MachineLights part="buckets" />

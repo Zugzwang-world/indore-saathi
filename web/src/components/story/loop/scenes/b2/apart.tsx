@@ -10,6 +10,10 @@ import { landOf } from './beads'
 import { CARD, PASSES, WINDOW, slotAt, STEP1_END } from './model'
 import { Callout, Label, MUTED } from './props'
 
+/** The card's words step out while the city has the stage (the camera is on the window; they would hang cut at the
+ *  frame's edge), and come back for the hold. */
+export const cardWordsAt = (t: number) => 1 - phase(t, PASSES.dark.city - 650, 300, 'in') + phase(t, 7350, 400, 'out')
+
 /** The staging light: the room dims while the dark road's pieces lead, and comes back after the city has spoken. */
 export const dimAt = (t: number) => 1 - 0.4 * phase(t, 500, 300, 'inOut') + 0.4 * phase(t, PASSES.dark.city - 400, 400, 'inOut')
 
@@ -47,9 +51,9 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
   const words = PASSES.dark.pieces[2]
   return (
     <g>
-      <Label x={CARD.x - 260} y={160} text={say('from_report')} size={34} anchor="start" o={leave * phase(t, place.lift, 320, 'out')} />
+      <Label x={CARD.x - 260} y={160} text={say('from_report')} size={34} anchor="start" o={leave * cardWordsAt(t) * phase(t, place.lift, 320, 'out')} />
       <Label x={WINDOW.x - 104} y={214} text={say('from_city')} size={40} anchor="end" weight={800} o={leave * phase(t, PASSES.dark.city - 500, 360, 'out')} />
-      <Label x={CARD.x + 260} y={CARD.y + 152} text={say('reads')} size={30} anchor="end" fill={MUTED} o={leave * phase(t, words.red - 200, 320, 'out')} />
+      <Label x={CARD.x + 260} y={CARD.y + 152} text={say('reads')} size={30} anchor="end" fill={MUTED} o={leave * cardWordsAt(t) * phase(t, words.red - 200, 320, 'out')} />
       {CALLOUTS.map((c) => {
         const m = dark.moved.find((q) => q.key === c.key)
         if (!m) return null
