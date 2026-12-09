@@ -1,0 +1,67 @@
+# CAST-P: the people (B14)
+
+Brief: `docs/briefs/B14-loop-round-2.md` ("The story" beats 1, 5, 6 and the closing page; "The look, and the bar"; "What AI slop is"; "One world, one machine"; "Motion"; "The contracts", `loop/cast/`; "CAST-P, CAST-T and SETS"). Owns `web/src/components/story/loop/cast/people/` only (taken over from CAST-T's stubs at 23:40 IST; every export, prop, joint name and named pose kept). Worktree branch: `worktree-agent-ae1db5f0118ab99e7`. Port 5405.
+
+## The look (the lead's pick, 23:38)
+
+Direction 1's rendering with direction 3's faces and acting. No ink outlines: cut shapes, each in its own colour (skin, cloth, metal), a shade band on the side away from the light, a thin lit band and a rim of light on the lit side (the whole silhouette drawn once in the rim's colour, nudged 1.5 units towards the light, under the figure), a soft contact shadow (three stacked ellipses, no filter), the night sinking every colour, and a phone's screen lighting the face and the hand that holds it. Faces: a large head that turns on a sphere (features slide, never pop), eyes with whites, irises, pupils and a catchlight under a lid that lowers, brows that worry (inner ends lift) and ease, a mouth that smiles, frowns and opens. No filters per person. Colours are d1's (`people/look.ts`, `LOOK`) until ART's tokens land in `loop/art/`.
+
+## State
+
+- **Done (00:00):** the rig redrawn (`rig.tsx`, `face.tsx`, `look.ts`); the woman, the man, the auto passenger, the six of the crowd, the five crews and the vendor dressed (`index.tsx`); acting helpers (`acts.ts`); the poses tuned (`poses.ts`); a throwaway page to film them (`people/dev/`).
+- **Open:** ART's tokens (switch `LOOK` to read them); the sheet's pages are CAST-T's (`cast/sheet.tsx`) and already draw the new people; a scene-side check of `phoneSpot` against a Lights layer; more poses as the beats ask.
+
+## How to use the people (for S1, S4, LOOP)
+
+- `import { Citizen, Patrol, ..., POSE, walk, roadWoman, foodcourtMan, autoPassenger, roadWomanAtEase, idle, climb, beckon, tipBin, phoneSpot, LOOK, type Light } from '../cast/people'` (`cast/index.tsx` re-exports the contract's names; the new ones are in `cast/people` until CAST-T adds them there).
+- Every person: `{ x, y, s, o?, pose?, flip?, holding?, light? }`. Feet at the origin, faces right (`flip` left), 220 units tall at s 1; `SHOT.close` (about 420), `SHOT.middle` (220), `SHOT.wide` (about 90). The crowd's `Citizen 0..5` stand at their own heights (`CITIZEN_HEIGHT`, 0.93 to 1.06).
+- **`light`** `{ side?: -1 | 1, rim?: 0..1, color?, night?: 0..1 }`: `side` is where the key light is on the screen (left or right, whatever the figure faces); `rim` its strength (default 0.8, a dead lamp about 0.2); `color` the rim (default lamp amber `#FFC27A`); `night` how dark it is round them (0 lit, 0.7 the dark parking road). Under a dead lamp: `{ side: 1, rim: 0.25, night: 0.75 }`. In the light: `{ side: -1, rim: 0.9, night: 0 }`.
+- **The phone:** pose `phone` 0..1 lifts it in front of the chest, `glow` 0..1 lights its screen and her face. `phoneSpot({ x, y, s, pose, flip })` is the screen's place in the scene: draw its light again there inside `Lights`, and let a report's spark leave from there.
+- **Acting** (`acts.ts`), each a pure function of the scene's t (ms since the act began) and life:
+  - `roadWoman(t, life)` → `{ pose, x }`: walks (stride 1,000 ms), slows (1,400 ms), stops at 2,400; looks back 2,400 to 2,850 (450 ms), holds 300; shoulders rise; turns forward by 3,500; dips; lifts her phone 3,700 to 4,120; the screen lights her face from 3,900; holds from 4,500 breathing. `x` is how far she has walked at s 1 (multiply by s).
+  - `roadWomanAtEase(t, easeAt, life)` → `{ pose, x }`: walking beside the patrol (stride 1,100 ms); at `easeAt` her shoulders drop, brows ease, she smiles in 600 ms.
+  - `foodcourtMan(t, life)`: notices at 400; leans back 6 degrees in 180 ms (580 to 760) with a step back (move his x back about 10 units there); holds; lifts his phone in 420 ms from 1,400; the screen lights from 1,600.
+  - `autoPassenger(t, life)`: pulls back 300 to 480, leans out over 620 ms, phone up 1,100 to 1,520. Put him in the `Auto`'s cabin (`AUTO_SEAT`).
+  - `idle(life, seed)` breathing (3.6 s a breath), a weight shift and a blink every 4 s or so: add it on holds. `blinkAt(life, seed)` alone.
+  - `climb(phase)` the electrician on a ladder (move his `y` up the rungs; draw the `Ladder` yourself against the lamp and give him `ladder={0}`, so it does not climb with him); `beckon(phase)` traffic police waving cars on at Gate 2; `tipBin(k)` sanitation lifting (0 to 0.5) and tipping (0.5 to 1) a bin.
+- **Follow-through:** the acts key `cloth` (soft things' swing, degrees, + trails back) late by 170 ms, the head (`turn`, `tilt`) by 60, the phone by 80 (STUDY 9). A scene keying its own poses with KIT's `pose()` gives the same `late` map.
+- **Props in the hand:** `holding` is drawn in the front hand's frame (x along the forearm). `Broom` is exported for Sanitation.
+
+## The joints (the Pose keys)
+
+CAST-T's table (in `docs/loop2/lanes/CAST-T.md`) stands: `x, y, lean, hip, breath, turn, tilt, eyes, eyesY, blink, brow, mouth, jaw, shrug, armF, elbowF, armB, elbowB, legF, kneeF, legB, kneeB, phone, glow`. Added: `cloth` (degrees: the dupatta's tail and front end, a pallu, the braid, the bag; + trails back), `lid` (0..1 the upper lids lower: disgust, calm, looking down), `wide` (0..1 the eyes widen, beyond what `brow` worry does). `turn` now turns the head on a sphere: 0 three-quarter to the right, 1 profile, -1 looking back over the shoulder with the face towards the viewer.
+
+## Calls
+
+- 23:45 The rim is the silhouette drawn once in the rim's colour, offset towards the light, under the figure (no filter); the front arm gets its own thin rim against the body. Shade and lit bands are cut from the same garment levels, so they never leave the shape. No gradients (a gradient needs an id per figure).
+- 23:45 The phone is held in front of the chest (50, -132), not in front of the face: in front of the face it hid her eyes. Her eyes look down at it; the screen faces her face.
+- 23:47 The man at the food court wears a cream kurta under a brick-red sleeveless jacket, not CAST-T's amber kurta: a saffron kurta can read as a sign in India, and amber is Sanitation's colour and the citizen's light.
+- 23:48 Women's safety's patrol is a woman officer (rose vest, navy cap with a rose band, a torch). The volunteer is a young woman in a pink vest.
+- 23:50 No bindi and no religious mark on anyone; earrings and bangles only. The old man in the crowd has grey hair and a beard and a jacket.
+- 23:55 Detail by size: hem print, folds, buttons and bangles only at s 0.7 and up; at s under 0.5 the face keeps eyes, brows and a mouth (no pupils, catchlights, cheeks). Hands, shoes, ears, the braid and the bag are left out of the rim pass.
+- 23:56 Nodes: about 130 a person at close, about 110 at middle (the woman's page 680 nodes for five figures; the crowd 667 for six). More than "a few dozen", inside KIT's tested load (24 posed people, about 2,000 nodes, median 10 ms); trimmed if a scene's perf pass says so.
+
+## Commits
+
+- `cb6df92` 23:50 the people in the lamp-light look with d3's faces; the throwaway page.
+- (next) acting helpers, details, the lane file.
+
+## Hand-back 1 (00:00 IST): the woman and the man first, the rest drawn too
+
+- Landed: `cb6df92`, `ad06382` and this note. The build, `tsc` and `tsc -p api` pass.
+- Frames under `$OUT2/cast-p/` (`OUT2=/Users/hrishikesh/code/indore-saathi/.claude/worktrees/loop2/out/loop-2`), each at 1280 and 1920 (`-1280.png`, `-1920.png`): `woman` (slows, looks back, her phone, at ease beside the patrol; close shot), `face` (the faces very close: worried, the phone's light, at ease; the man's disgust), `man` (stands, steps back, lifts his phone), `auto`, `sizes` (the three citizens at close, middle, wide), `crews`, `crowd`, `read` (48 px tall at 1280x720). Motion: `woman-motion-sheet.png` and `man-motion-sheet.png` (12 frames each of `roadWoman` and `foodcourtMan`, 1280x720 frames).
+- Filmed from the throwaway page: `cd web && npx vite src/components/story/loop/cast/people/dev --config src/components/story/loop/dev/vite.config.ts --port 5405`, then `node web/src/components/story/loop/cast/people/dev/shoot.mjs 5405 woman,man,...` (`page:t` for an act at t). No console errors.
+- Hidden: nothing; nothing ships from `people/dev/`.
+- Perf: nodes as in Calls (about 110 to 130 a person); no step uses them yet.
+- For the lead: merge `ad06382`. Ask CAST-T to re-export from `cast/index.tsx`: `phoneSpot`, `Light`, `LOOK`, `Broom`, `CITIZEN_HEIGHT` and the acts (`roadWoman`, `roadWomanAtEase`, `foodcourtMan`, `autoPassenger`, `idle`, `blinkAt`, `climb`, `beckon`, `tipBin`); until then scenes import them from `cast/people`.
+
+## 00:15 IST: ART's tokens in (after `git merge loop2`)
+
+- Every colour now comes from `loop/art` through `people/look.ts` (SKIN, CLOTH, PRINT, FACE, PHONE, WOOD, IRON, STEEL, CANE, LAMP, `uniform(agent)` for the crews, TIME's rim and shadow tint, `inLight`, `mixLab`). No hex is typed in `people/` any more.
+- The rim is ART's `RimFilter`, one a figure, on the whole person (an inner rim on the side facing the key, width by shot 1.5, 2.5 or 4 scene units). My old rim pass (the silhouette drawn twice) is gone, so a person is about half the nodes it was. A scene with many people in one light can draw one RimFilter itself and pass its id as `light.filter`.
+- `Light` gained `time` (TIME key, default 'night'), `angle` (degrees, ART's convention), `k` (inLight's k; default 0.35, falling to 0 as `night` rises; a scene raises it to about 0.75 in a lamp's pool) and `filter`. `side`, `rim`, `color`, `night` still work.
+- The phone's light is warm: PHONE.screen on the screen, a radial pool of PHONE.onFace on the lower face (from below and in front, over the beard and features alike) and on the hand. The pale cone is gone.
+- Faces by shot (FACE_LOD): wide, dark eye ovals with a catchlight, brows, a mouth line, no nose; middle, whites and pupils, lids, a nose line, a mouth that opens, ears; close, irises, catchlights, cheeks, the ear's shade, earrings. Worry: inner brows up 5, outer down 2.5, eyes 12% wider, mouth a little open. At ease: outer brows up, lids 14% lower, a smile. Blinks every 3 to 5 s, 120 ms (`blinkAt`).
+- The crews wear `uniform(agent)`: one indigo workwear, the vest in the agent's colour with two reflective bands, the cap in the agent's colour a little deeper. Traffic police lost the white shirt and khaki trousers for it. Caps have a lower crown and a longer peak.
+- Contact shadow: KIT's `Shadow` (w 88 at s 1, about 0.4 of the height).
+- Frames again in `$OUT2/cast-p/` (every page at 1280 and 1920, both motion sheets).
