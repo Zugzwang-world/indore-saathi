@@ -4,6 +4,8 @@
 import type { ReactNode } from 'react'
 import { type At, type Pose } from '../things/base'
 import { uniform, type AgentId } from '../../art'
+import { Stall } from '../things'
+import { vendorWork } from './acts'
 import { LOOK } from './look'
 import { FIGURE_K, Figure, PhoneInHand, handAt, inPool, phoneSpot, type Dress, type Light } from './rig'
 
@@ -172,11 +174,34 @@ export function Volunteer(p: PersonProps) {
   )
 }
 
-/** A food-court vendor: an apron over a kurta, a moustache; he stands behind a Stall's counter. */
+/** A ladle hanging from the hand into a pot (atHand): a handle down, the cup at its foot. */
+export function Ladle() {
+  return (
+    <g>
+      <path d="M0 0 L-3 30" stroke={LOOK.steel.base} strokeWidth={3} strokeLinecap="round" />
+      <ellipse cx={-3.5} cy={32} rx={6} ry={3.6} fill={LOOK.steel.lit} />
+    </g>
+  )
+}
+
+/**
+ * The vendor behind his stall at the food court (CAST-T's Stall, its bulb lighting him): he stirs the pot on the
+ * counter and looks up at the people now and then (vendorWork on life). x, y, s are the stall's.
+ */
+export function VendorAtStall({ x, y, s = 1, o, life = 0, bulb = 1, seed = 1, light = {} }: { x: number; y: number; s?: number; o?: number; life?: number; bulb?: number; seed?: number; light?: Light }) {
+  return (
+    <Stall x={x} y={y} s={s} o={o} bulb={bulb}>
+      <Vendor x={10} y={-20} s={0.9} flip pose={vendorWork(life, seed)} light={bulb > 0.3 ? inPool({ ...light, side: -1 }, 0.5 + 0.3 * bulb) : light} />
+    </Stall>
+  )
+}
+
+/** A food-court vendor: an apron over a kurta, a moustache; he stands behind a Stall's counter (VendorAtStall), a ladle in hand. */
 export function Vendor(p: PersonProps) {
-  return <Figure {...p} dress={{ skin: SK[4], hair: HAIR[0], hairKind: 'short', top: CL.cotton.lit, topKind: 'kurta', jacket: CL.khaki.base, legs: CL.leaf.shade, beard: true, build: 3 }} />
+  return <Figure atHand={<Ladle />} {...p} dress={{ skin: SK[4], hair: HAIR[0], hairKind: 'short', top: CL.cotton.lit, topKind: 'kurta', jacket: CL.khaki.base, legs: CL.leaf.shade, beard: true, build: 3 }} />
 }
 
 export { POSE, walk } from './poses'
-export { autoPassenger, beckon, blinkAt, climb, foodcourtMan, idle, roadWoman, roadWomanAtEase, tipBin } from './acts'
+export { autoPassenger, beckon, blinkAt, climb, foodcourtMan, idle, roadWoman, roadWomanAtEase, tipBin, vendorWork } from './acts'
+export { Crowd, crowdDress, crowdPhones, type CrowdProps } from './crowd'
 export { EMPTY_BIN, RELIGHT, emptyBin, guideAtGate, openGate, relight, setCone, standReady, walkBeside, type BagState, type ConeState } from './crews'

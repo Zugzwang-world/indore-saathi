@@ -7,7 +7,7 @@ import { useId, type ReactNode } from 'react'
 import type { BucketId } from '../../data'
 import { Glow, Shadow, squash as squashOf } from '../../kit'
 import { BEAD, Bead, LIGHT, Label, RimShape } from '../../art'
-import { box, circ, clamp01, LOOK, tf, tint, uid, type At } from '../things/base'
+import { box, circ, clamp01, LOOK, tf, tint, uid, type At, rimW } from '../things/base'
 
 const FONT = "Nunito, 'Noto Sans Devanagari', system-ui, sans-serif"
 
@@ -105,7 +105,7 @@ function Grad({ id, c, v, o }: { id: string; c: readonly string[]; v?: boolean; 
 }
 
 /** The rim: the silhouette again in the rim colour, nudged towards the light (up), under the body. */
-const Body = ({ d, fill, k }: { d: string; fill: string; k: number }) => <RimShape d={d} fill={fill} rim={LOOK.rimMachine} w={2.5} light={265} o={0.3 + 0.5 * k} />
+const Body = ({ d, fill, k, s = 1 }: { d: string; fill: string; k: number; s?: number }) => <RimShape d={d} fill={fill} rim={LOOK.rimMachine} w={rimW(s)} light={265} o={0.4 + 0.45 * k} />
 
 /**
  * The night on a vessel: the silhouette again, lit warm at its mouth by the beads (k) and falling into the room's dark
@@ -134,7 +134,7 @@ const BOX = box(-96, -118, 192, 118, 5)
 const POT = 'M-42 -160 C-92 -152 -100 -112 -100 -84 C-98 -36 -62 -2 0 -2 C62 -2 98 -36 100 -84 C100 -112 92 -152 42 -160 Z'
 const JAR = 'M-58 -172 Q-80 -168 -80 -142 L-80 -20 Q-80 0 -60 0 L60 0 Q80 0 80 -20 L80 -142 Q80 -168 58 -172 Z'
 
-function Basket({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
+function Basket({ id, k, beads, s = 1 }: { id: string; k: number; beads: ReactNode; s?: number }) {
   return (
     <>
       <defs>
@@ -149,7 +149,7 @@ function Basket({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
       {/* The mouth from inside: dark, warmed by what is in it. */}
       <ellipse cx={0} cy={-114} rx={104} ry={13} fill={tint(LOOK.night, LOOK.cane[2], k)} />
       {beads}
-      <Body d={BASKET} fill={`url(#${id}b)`} k={k} />
+      <Body d={BASKET} fill={`url(#${id}b)`} k={k} s={s} />
       <path d={BASKET} fill={`url(#${id}w)`} />
       <Shade id={id} d={BASKET} k={k} top={-114} />
       {/* The rolled rim, catching the light from inside. */}
@@ -160,7 +160,7 @@ function Basket({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
   )
 }
 
-function Lota({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
+function Lota({ id, k, beads, s = 1 }: { id: string; k: number; beads: ReactNode; s?: number }) {
   return (
     <>
       <defs>
@@ -168,7 +168,7 @@ function Lota({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
       </defs>
       <ellipse cx={0} cy={-180} rx={44} ry={8} fill={tint(LOOK.night, LOOK.brass[0], k)} />
       {beads}
-      <Body d={LOTA} fill={`url(#${id}b)`} k={k} />
+      <Body d={LOTA} fill={`url(#${id}b)`} k={k} s={s} />
       {/* The flared lip, a foot ring, a soft highlight down the belly. */}
       <path d="M-46 -182 Q0 -172 46 -182 L36 -168 Q0 -162 -36 -168 Z" fill={`url(#${id}b)`} />
       <path d="M-46 -182 Q0 -172 46 -182" stroke={tint(LOOK.brass[1], LOOK.lampHot, k)} strokeWidth={2.5} fill="none" opacity={0.6 + 0.4 * k} />
@@ -186,7 +186,7 @@ function Lota({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
   )
 }
 
-function Chest({ id, k, beads, open }: { id: string; k: number; beads: ReactNode; open: number }) {
+function Chest({ id, k, beads, open, s = 1 }: { id: string; k: number; beads: ReactNode; open: number; s?: number }) {
   const lid = 1 - clamp01(open)
   return (
     <>
@@ -203,7 +203,7 @@ function Chest({ id, k, beads, open }: { id: string; k: number; beads: ReactNode
       </g>
       <path d="M-90 -126 H90 L96 -116 H-96 Z" fill={tint(LOOK.night, LOOK.wood[1], k)} />
       {beads}
-      <Body d={BOX} fill={`url(#${id}b)`} k={k} />
+      <Body d={BOX} fill={`url(#${id}b)`} k={k} s={s} />
       <path d="M-96 -78 H96 M-96 -38 H96" stroke={LOOK.wood[2]} strokeWidth={3} opacity={0.8} />
       <Shade id={id} d={BOX} k={k} top={-118} />
       <path d="M-94 -116 H94" stroke={tint(LOOK.woodLit, LOOK.lampHot, k)} strokeWidth={3} opacity={0.5 + 0.5 * k} />
@@ -222,7 +222,7 @@ function Chest({ id, k, beads, open }: { id: string; k: number; beads: ReactNode
   )
 }
 
-function Pot({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
+function Pot({ id, k, beads, s = 1 }: { id: string; k: number; beads: ReactNode; s?: number }) {
   return (
     <>
       <defs>
@@ -230,7 +230,7 @@ function Pot({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
       </defs>
       <ellipse cx={0} cy={-171} rx={50} ry={9} fill={tint(LOOK.night, LOOK.clay[0], k)} />
       {beads}
-      <Body d={POT} fill={`url(#${id}b)`} k={k} />
+      <Body d={POT} fill={`url(#${id}b)`} k={k} s={s} />
       <Shade id={id} d={POT} k={k} top={-160} />
       <path d="M-56 -174 Q0 -162 56 -174 Q58 -164 50 -160 Q0 -150 -50 -160 Q-58 -164 -56 -174 Z" fill={LOOK.clay[2]} />
       <path d="M-56 -174 Q0 -162 56 -174" stroke={tint(LOOK.clay[1], LOOK.lampHot, k)} strokeWidth={2.5} fill="none" opacity={0.6 + 0.4 * k} />
@@ -298,10 +298,10 @@ export function Bucket({ x, y, s = 1, o, id, n = 0, changed = 0, values, land, l
         <Glow x={0} y={60} r={V.w * 0.75} color={LOOK.amber} k={k * 0.75} />
       </g>
       <g transform={`scale(${sx.toFixed(3)} ${sy.toFixed(3)})`}>
-        {id === 'recent' && <Basket id={g} k={k} beads={beads} />}
-        {id === 'time' && <Lota id={g} k={k} beads={beads} />}
-        {id === 'calendar' && <Chest id={g} k={k} beads={beads} open={open} />}
-        {id === 'weather' && <Pot id={g} k={k} beads={beads} />}
+        {id === 'recent' && <Basket id={g} k={k} beads={beads} s={s} />}
+        {id === 'time' && <Lota id={g} k={k} beads={beads} s={s} />}
+        {id === 'calendar' && <Chest id={g} k={k} beads={beads} s={s} open={open} />}
+        {id === 'weather' && <Pot id={g} k={k} beads={beads} s={s} />}
         {id === 'now' && <Jar id={g} k={k} beads={beads} />}
       </g>
     </g>

@@ -1,6 +1,6 @@
 // SETS: each set's frame budget, as KIT's dev/perf.mjs measures ?busy. Opens the look-at page's ?perf for every set at
-// 1920x1080 (the camera moving through its shots, the set's own props running: BCC dusk into night with both times
-// painting, the machine's pan through its three bays) and steps 360 frames. Measure on a production build:
+// 1920x1080 (the camera moving through its shots, the set's own props running: BCC dusk into night as one OKLab blend,
+// or the time held with &still; the machine's pan through its three bays) and steps 360 frames. Measure on a production build:
 //   cd web && npx vite build --config src/components/story/loop/sets/dev/vite.config.ts --outDir ../out/loop/sets-dist --emptyOutDir
 //   npx vite preview --config src/components/story/loop/sets/dev/vite.config.ts --outDir ../out/loop/sets-dist --port 5417 --strictPort
 //   node web/src/components/story/loop/sets/dev/perf.mjs [--url http://localhost:5417/] [--frames 360] [--gpu] [--only bcc]
@@ -23,7 +23,7 @@ mkdirSync(OUT, { recursive: true })
 
 const RUNS = [
   ['bcc (dusk into night, lamp, calm)', 'set=bcc&time=dusk'],
-  ['bcc night (still time)', 'set=bcc&time=night&lamp=1'],
+  ['bcc night (still time)', 'set=bcc&time=night&lamp=1&still'],
   ['city', 'set=city'],
   ['machine (pan through three bays)', 'set=machine&part=buckets'],
 ]

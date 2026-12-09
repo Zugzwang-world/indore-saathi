@@ -8,7 +8,7 @@ import type { AgentId } from '../../../../../../shared/types'
 import { summit, type SummitReportId } from '../../data'
 import { Glow, Shadow, hash, warmUp } from '../../kit'
 import { PHONE, RimShape } from '../../art'
-import { box, clamp01, LOOK, mix, PAL, tf, tint, uid, type At } from './base'
+import { box, clamp01, LOOK, mix, PAL, tf, tint, uid, type At, rimW } from './base'
 import { layoutWords, measure, type PlacedWord, type Weight } from './type'
 
 export * from './base'
@@ -204,7 +204,7 @@ export function Bin({ x, y, s = 1, o, full = 0, color = LOOK.leaf }: At & { full
           <rect x={56} y={-26} width={14} height={18} rx={3} fill={LOOK.cream} opacity={0.75} transform="rotate(-18 63 -17)" />
         </g>
       )}
-      <RimShape d="M-40 0 L-46 -112 L46 -112 L40 0 Z" fill={`url(#${id}b)`} rim={LOOK.rim} light={250} />
+      <RimShape d="M-40 0 L-46 -112 L46 -112 L40 0 Z" fill={`url(#${id}b)`} rim={LOOK.rim} w={rimW(s)} light={250} />
       <path d="M-28 -96 L-26 -16 M0 -96 V-16 M28 -96 L26 -16" stroke={tint(color, LOOK.night, 0.66)} strokeWidth={4} opacity={0.6} strokeLinecap="round" />
       {f > 0.2 && (
         <g>
@@ -271,8 +271,8 @@ export function StreetLamp({ x, y, s = 1, o, on = 1, pool = true, wake, yawn = 0
       {/* The swan neck and its scroll, the iron's edge catching the light. */}
       <path d={`M0 -400 Q0 -446 46 -446 L${gx + 4} -446`} stroke={LOOK.dark} strokeWidth={9} fill="none" strokeLinecap="round" />
       <path d="M2 -360 Q34 -366 32 -396 Q28 -420 4 -414" stroke={LOOK.dark} strokeWidth={4.5} fill="none" />
-      <path d={`M5 -402 Q5 -441 46 -441`} stroke={LOOK.rim} strokeWidth={2.5} fill="none" opacity={0.25 + 0.4 * l} />
-      <path d="M3 -44 L4 -398" stroke={LOOK.rim} strokeWidth={2} opacity={0.18 + 0.3 * l} />
+      <path d={`M5 -402 Q5 -441 ${gx} -441`} stroke={LOOK.rim} strokeWidth={rimW(s)} fill="none" opacity={0.45 + 0.35 * l} />
+      <path d="M4 -44 L4 -398" stroke={LOOK.rim} strokeWidth={rimW(s, 2)} opacity={0.4 + 0.3 * l} />
       {/* The lantern: it hangs from the hook and droops when asleep. */}
       <g transform={`rotate(${droop.toFixed(2)} ${gx} -446)`}>
         {l > 0.02 && <Glow x={gx} y={gy} r={230} color={LOOK.lampOn} k={l * 0.9} />}
@@ -340,7 +340,7 @@ export function Car({ x, y, s = 1, o, color = LOOK.steel.base, lights = 0, brake
       <Shadow x={0} y={2} w={540} />
       {li > 0 && <path d="M252 -94 L560 -150 L600 -6 L252 -78 Z" fill={`url(#${id}h)`} opacity={li} />}
       {li > 0 && <Pool x={420} rx={220} color={LOOK.lampHot} k={li * 0.6} />}
-      <RimShape d={body} fill={`url(#${id}b)`} rim={LOOK.rim} w={3} light={270} />
+      <RimShape d={body} fill={`url(#${id}b)`} rim={LOOK.rim} w={rimW(s, 3)} light={270} />
       <path d="M-120 -112 Q-86 -164 -12 -166 L-12 -112 Z M6 -112 L6 -166 L60 -164 Q118 -160 160 -112 Z" fill={LOOK.glass.dark} />
       <path d="M-96 -120 L-60 -158 M30 -120 L64 -158" stroke={LOOK.cool} strokeWidth={6} opacity={0.12} strokeLinecap="round" />
       <path d="M-250 -70 H256" stroke={tint(color, LOOK.night, 0.6)} strokeWidth={2} opacity={0.7} />
@@ -463,7 +463,7 @@ export function CrewCart({ x, y, s = 1, o, roll = 0, load = 0, flip }: At & { ro
       <Shadow x={0} y={2} w={230} />
       <path d="M70 -76 L126 -104" stroke={LOOK.wood[1]} strokeWidth={8} strokeLinecap="round" />
       {l > 0 && <path d={`M-74 -134 Q-30 ${-134 - 26 * l} 0 ${-134 - 14 * l} Q40 ${-134 - 30 * l} 74 -134 Z`} fill={LOOK.cloth.khaki.base} />}
-      <RimShape d="M-82 -136 L82 -136 L70 -52 L-70 -52 Z" fill={`url(#${id}t)`} rim={LOOK.rim} light={250} />
+      <RimShape d="M-82 -136 L82 -136 L70 -52 L-70 -52 Z" fill={`url(#${id}t)`} rim={LOOK.rim} w={rimW(s)} light={250} />
       {wheel(-44)}
       {wheel(44)}
     </g>

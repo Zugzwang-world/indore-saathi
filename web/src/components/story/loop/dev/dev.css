@@ -52,3 +52,7 @@ figcaption { padding: 5px 8px; font: 600 13px/1.3 var(--font-text); color: var(-
 .dv-barebox { position: relative; flex: 1; min-height: 0; display: flex; }
 .dv-noskin .lp-grain, .dv-noskin .lp-edge { display: none !important; }
 .dv-nograin .lp-grain, .dv-noedge .lp-edge { display: none !important; }
+/* The board's tiles scale a 1280x720 screen down; LOOP's Ring measures its box after that scale, so its labels' minimum
+   size would swell past the ring and overlap. On a tile the ring's labels (stops and years) are hidden; the stage is
+   unchanged. */
+.dv-tile svg[aria-label="The loop"] text { display: none; }

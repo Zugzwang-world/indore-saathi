@@ -9,7 +9,7 @@ import AGENTS from '../../../../../../content/agents.json'
 import { summit } from '../../data'
 import { Glow, Shadow, squash as squashOf } from '../../kit'
 import { BEAD, LAMP, LIGHT, MODEL, RimShape, TIME, WOOD } from '../../art'
-import { bone, box, clamp01, j, LOOK, mix, reach, smooth01, tf, tint, uid, type At, type Pose } from '../things/base'
+import { bone, box, clamp01, j, LOOK, mix, reach, smooth01, tf, tint, uid, type At, type Pose, rimW } from '../things/base'
 
 const FONT = "Nunito, 'Noto Sans Devanagari', system-ui, sans-serif"
 
@@ -88,7 +88,7 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
       </defs>
       <Shadow x={0} y={2} w={110} />
       <Glow x={hx} y={-226} r={170} color={light} k={0.25 + 0.55 * glow} />
-      <RimShape d={coat} fill={`url(#${id}c)`} rim={LOOK.rimMachine} light={250} o={0.35 + 0.5 * glow} />
+      <RimShape d={coat} fill={`url(#${id}c)`} rim={LOOK.rimMachine} w={rimW(s)} light={250} o={0.45 + 0.45 * glow} />
       <path d="M-10 -190 L0 -60 L10 -190 Z" fill={C} opacity={0.18 + 0.2 * glow} />
       <g transform="translate(0 -140)" opacity={0.5 + 0.5 * glow}>
         <Icon d={CHIEF_ICON} size={30} color={C} w={1.6} />
@@ -137,7 +137,7 @@ export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding, squash = 0 }
       {l > 0 && <Glow x={0} y={-70} r={130} color={col} k={0.6 * l} />}
       <path d={`M30 -88 L${hx.toFixed(1)} ${hy.toFixed(1)}`} stroke={LOOK.dark} strokeWidth={9} strokeLinecap="round" />
       <path d="M-34 0 H34 L28 -18 H-28 Z" fill={LOOK.dark} />
-      <RimShape d="M-28 -18 L-33 -96 H33 L28 -18 Z" fill={glass} rim={LOOK.rimMachine} light={250} o={0.3 + 0.4 * l} />
+      <RimShape d="M-28 -18 L-33 -96 H33 L28 -18 Z" fill={glass} rim={LOOK.rimMachine} w={rimW(s)} light={250} o={0.4 + 0.4 * l} />
       {l > 0 && <path d="M-16 -28 L-19 -86 H19 L16 -28 Z" fill={tint(col, LOOK.lampHot, 0.55)} opacity={0.6 * l} />}
       <g transform="translate(0 -57)">
         <Icon d={AGENT_ICON[id] ?? ''} size={34} color={l > 0.4 ? tint(col, LOOK.night, 0.62) : tint(col, LOOK.beadOff[1], 0.35)} w={1.7} />
@@ -287,7 +287,7 @@ export function Lantern({ x, y, s = 1, o, kind, agent, lit = 1, k = 1, swing = 0
       <path d="M0 -62 V-46" stroke={LOOK.dark} strokeWidth={3} />
       <circle cx={0} cy={-64} r={4} fill="none" stroke={LOOK.dark} strokeWidth={2.5} />
       <path d="M-20 -40 L-14 -48 H14 L20 -40 Z" fill={LOOK.dark} />
-      <RimShape d={body} fill={glass} rim={LOOK.rimMachine} w={2.5} light={265} />
+      <RimShape d={body} fill={glass} rim={LOOK.rimMachine} w={rimW(s)} light={265} />
       {l > 0 && <ellipse rx={18} ry={22} fill={MODEL.core} opacity={0.5 * l} />}
       <path d="M0 -38 V38" stroke={LOOK.dark} strokeWidth={2} opacity={kind === 'doubt' ? 0 : 0.5} />
       {kind === 'ttf' && <path d={ticks} stroke={ink} strokeWidth={2.2} strokeLinecap="round" />}
@@ -323,19 +323,29 @@ export function Pool({ x, y, s = 1, o, chance, k = 1, tilt = 0, color = LIGHT.gl
   )
 }
 
+/** An evening's light: the models' violet-white (a forecast) or the citizen's amber (what a report changed). */
+export type EveningTone = 'model' | 'amber'
+const EVENING: Record<EveningTone, { sky: string[]; head: string; glow: string }> = {
+  model: { sky: [MODEL.dim, MODEL.deep, MODEL.glass, MODEL.glow], head: MODEL.core, glow: MODEL.glow },
+  amber: { sky: TIME.dusk.sky.map((q) => q[1]), head: LAMP.glass, glow: LAMP.pool },
+}
+
 /**
- * A chance as a count: ten small evenings, each a little dusk sky over a street lamp, 44 x 52 each, in a block of two
- * rows by five (rows 1: one row of ten) about the block's centre. It fills from the left, column by column: `lit` of
- * them have their lamp on (fractional: the next one warming).
+ * A chance as a count: ten small evenings, each a little sky over a street lamp, 44 x 52 each, in a block of two rows
+ * by five (rows 1: one row of ten) about the block's centre. It fills from the left, column by column: `lit` of them
+ * have their lamp on (fractional: the next one warming). `tone` lights them in the models' violet-white (default: a
+ * forecast) or the citizen's amber; `tones[i]` overrides one evening (amber where a report changed it). `color`, if
+ * given, replaces the lamp's glow and pool colour.
  */
-export function TenEvenings({ x, y, s = 1, o, lit, rows = 2, color = LOOK.amber }: At & { lit: number; rows?: 1 | 2; color?: string }) {
+export function TenEvenings({ x, y, s = 1, o, lit, rows = 2, tone = 'model', tones, color }: At & { lit: number; rows?: 1 | 2; tone?: EveningTone; tones?: (EveningTone | undefined)[]; color?: string }) {
   const id = uid(useId())
   const cols = rows === 2 ? 5 : 10
   const w = 48, h = 58
   return (
     <g transform={tf(x, y, s)} opacity={o}>
       <defs>
-        <VGrad id={`${id}s`} c={TIME.dusk.sky.map((q) => q[1])} />
+        <VGrad id={`${id}model`} c={EVENING.model.sky} />
+        <VGrad id={`${id}amber`} c={EVENING.amber.sky} />
         <VGrad id={`${id}d`} c={[TIME.machine.sky[0][1], TIME.machine.far, TIME.night.ground]} />
       </defs>
       {Array.from({ length: 10 }, (_, i) => {
@@ -344,14 +354,17 @@ export function TenEvenings({ x, y, s = 1, o, lit, rows = 2, color = LOOK.amber 
         const cx = (col - (cols - 1) / 2) * w
         const cy = rows === 2 ? (row - 0.5) * h : 0
         const l = clamp01(lit - i)
+        const t = tones?.[i] ?? tone
+        const E = EVENING[t]
+        const glow = color ?? E.glow
         return (
           <g key={i} transform={`translate(${cx} ${cy})`}>
             <rect x={-21} y={-26} width={42} height={52} rx={6} fill={`url(#${id}d)`} />
-            {l > 0 && <rect x={-21} y={-26} width={42} height={52} rx={6} fill={`url(#${id}s)`} opacity={l} />}
-            {l > 0 && <ellipse cx={4} cy={22} rx={14} ry={4} fill={color} opacity={0.6 * l} />}
+            {l > 0 && <rect x={-21} y={-26} width={42} height={52} rx={6} fill={`url(#${id}${t})`} opacity={l} />}
+            {l > 0 && <ellipse cx={4} cy={22} rx={14} ry={4} fill={glow} opacity={0.6 * l} />}
             <path d="M-6 26 V-6 Q-6 -12 0 -12 H4" stroke={LOOK.dark} strokeWidth={2.6} fill="none" />
-            <path d="M0 -12 L8 -12 L7 -2 H1 Z" fill={l > 0 ? tint(LOOK.lampOff, LOOK.lampOn, l) : LOOK.lampOff} />
-            {l > 0 && <circle cx={4} cy={-7} r={10} fill={color} opacity={0.3 * l} />}
+            <path d="M0 -12 L8 -12 L7 -2 H1 Z" fill={l > 0 ? tint(LOOK.lampOff, E.head, l) : LOOK.lampOff} />
+            {l > 0 && <circle cx={4} cy={-7} r={10} fill={glow} opacity={0.3 * l} />}
           </g>
         )
       })}
