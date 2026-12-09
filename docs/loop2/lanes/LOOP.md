@@ -45,6 +45,14 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
 
 - List 1 (00:15): `ring-v3.png` (k 0, 0.5, 1), `council-zoom.png` (the council at 2.5 times), `arrival-1920.mp4` and `arrival-1280.mp4` with `-sheet.png` and `-end.png`, `closing-1920.mp4` and `closing-1280.mp4` with sheets and end frames, `move/in-1920-sheet.png` and `move/in-1280-sheet.png` (the move in, frames under `move/1920/` and `move/1280/`), `b6s1-with-orbit-1920.png` (beat 6 step 1 with S4's orbit round the ring), `phone-closing.png`. The old `move/in-sheet.png` is gone (it was round 1's ring).
 
+## Hand-back 17: gate M on the arrival (about 04:45 IST)
+
+- Every word on the arrival is on screen and settled by 3.9 s, and none comes or goes after: the stop names as the ball reaches them (Forecast whole by 2.83 s), the council's label 2.6 to 2.9 s, the hook whole at 3.35 s, "BCC" on the hall with the hook (2.95 to 3.35 s), and the three years quietly in place 3.6 to 3.9 s, 2026 lit by 3.87 s. The sweep of light along the years' ground line still runs to about 4.9 s and draws the 2027 and 2036 marks and the dots between them, but those are pictures, not words: the year names fade in with their row, not with the sweep.
+- After 4 s only motion and light change: the ball, the crews walking, BCC's beam and glow as they set out, its panes four by four as they arrive, the chief's point. The rest of list 15 is kept.
+- Checked like gate M: the visible words read at 5.5 s and again 2.5 s later are the same 16 (gained none, lost none).
+- Checks: timing pass (the hook whole at 3.35 s); words 0 under; overlap with `--gap auto` 0 findings on the arrival at 1280x720, 1440x900 and 1920x1080; build and api pass.
+- The arrival re-filmed at 1920 and 1280, 12 s, in `out/loop-2/loop/`.
+
 ## Hand-back 16: list 15, round 12 (about 04:40 IST)
 
 - Closing 1: the plan grows out of the loop. One ball leaves the closing ring at Forecast's lamp (1.18 s), rises to the horizon, runs along it just under the line (on the dark ground, where it reads) and climbs 2026's lamp post, landing as the lamp switches on (2.02 s, the lamp's own flare). It is drawn from the life clock over the page (a picture of t), measured from the laid-out ring and drawing; nothing builds later (7.5 s by the animations, settled 7.7 s, as before).

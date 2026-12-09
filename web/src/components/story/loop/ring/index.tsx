@@ -91,11 +91,11 @@ export const HOOK_B = 3250
 /** The arrival's years: just after the hook is whole, the ring's light runs onto the ground line and draws them
  *  (whole by about 5 s), before the crews go out. */
 /** the crews' walk on the arrival (ms on the light's clock after Forecast is reached): each sets out CREW_GAP after the
- *  last, takes CREW_WALK, and the last has settled by CREW_SETTLE */
-const CREW_GAP = 600, CREW_WALK = 2400, CREW_SETTLE = 250 + 2 * CREW_GAP + CREW_WALK
-/** the build time when the arrival's light clock (its first lap, then 85% speed) reads s */
-const bAtSl = (s: number) => BUILD_END + (s <= PERIOD ? s : PERIOD + (s - PERIOD) / 0.85)
-const YEARS_AT = bAtSl(ARRIVE[4] + CREW_SETTLE) + 400
+ *  last and takes CREW_WALK */
+const CREW_GAP = 600, CREW_WALK = 2400
+/** the years on the arrival: quietly, in place, right after the hook (every word on the arrival is settled by about 4 s:
+ *  gate M reads it at 5.5 s and again 2.5 s later, and no word may come or go between) */
+const YEARS_AT = HOOK_B + 350
 /** BCC on the arrival: `lit` as the crews set out (its name and its glow), and `panes` (0 to 12) of its glass front lit
  *  one by one as they arrive, four for each crew */
 export function hallAt(b: number | undefined): { lit: number; panes: number } {
@@ -426,6 +426,8 @@ export function Ring(p: RingProps): ReactElement {
     const h4 = hitOf(4), h0 = hitOf(0)
     const swing = h4 < h0 && h4 < 2100 ? smooth(h4 / 380) * (1 - smooth((h4 - 1700) / 350)) : 0
     const hook = smooth((sl - ARRIVE[4] - 250) / 500)
+    // its name lands with the hook line (a word: settled by 4 s); the light comes with the crews
+    const named = smooth((b - HOOK_B + 300) / 400)
     const beam = Math.max(swing, 0.3 * hook)
     const f = stations[4]
     const lamp = { x: f.pt.x, y: f.pt.y - 128 * 0.86 * f.sc }
@@ -479,8 +481,8 @@ export function Ring(p: RingProps): ReactElement {
           )
         })}
         {/* the hall's own name, a lit sign on its roof, from the hook on */}
-        {hook > 0.01 && <g transform={`translate(${HALL.x} ${HALL.y - 80}) scale(${popOut(hook).toFixed(4)}) translate(${-HALL.x} ${-(HALL.y - 80)})`}>
-          <Tag x={HALL.x} y={HALL.y - 80} text="BCC" size={Math.max(fs * 1.05, 40)} anchor="middle" warm o={Math.min(1, hook * 1.6)} weight={800} />
+        {named > 0.01 && <g transform={`translate(${HALL.x} ${HALL.y - 80}) scale(${popOut(named).toFixed(4)}) translate(${-HALL.x} ${-(HALL.y - 80)})`}>
+          <Tag x={HALL.x} y={HALL.y - 80} text="BCC" size={Math.max(fs * 1.05, 40)} anchor="middle" warm o={Math.min(1, named * 1.6)} weight={800} />
         </g>}
       </g>
     )
@@ -659,7 +661,7 @@ export function Ring(p: RingProps): ReactElement {
                 ))}
                 {xs.map((x, i) => (
                   <Tag key={i} x={x + (i === 0 ? 8 : i === 2 ? 10 : 0)} y={gy + 8 + yfs * 0.95} text={yearName(i)} size={p.yearIcons === false ? Math.max(yfs * 0.8, unit > 0 ? MIN_PX / unit : 0) : yfs} anchor="middle" weight={p.yearIcons === false ? 700 : 800}
-                    warm={p.yearIcons !== false && on(i) > 0.5} o={past(i) * (0.5 + 0.5 * on(i)) * (p.yearIcons === false ? 0.62 : 1)} />
+                    warm={p.yearIcons !== false && on(i) > 0.5} o={(0.5 + 0.5 * on(i)) * (p.yearIcons === false ? 0.62 : 1)} />
                 ))}
               </g>
             )
