@@ -17,14 +17,14 @@ export const NARROW = 0.62
 /** The one tree is drawn about its foot, which stands 146 right of its crown's middle (at s 1): a slot names where the
  *  crown's middle is over the floor, and its x is moved so the crown is centred there. */
 const CROWN_DX = 146
-const place = (u: number, d: number, size = 1): Slot => {
+export const place = (u: number, d: number, size = 1): Slot => {
   const p = grovePoint(u, d)
   const s = p.s * size
   return { x: p.x + CROWN_DX * s * NARROW, y: p.y, s }
 }
 
 /** Step 2: the one tree steps back into the garden, to the grove's front middle; the others grow after it. */
-const D_FRONT = 0.42
+export const D_FRONT = 0.42
 export const GROVE_SIZE = 0.72
 export const STEP_BACK: Slot = place(0, D_FRONT, GROVE_SIZE)
 

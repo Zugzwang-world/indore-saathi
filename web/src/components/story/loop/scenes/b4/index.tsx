@@ -14,7 +14,7 @@ import { say as sayIn } from '../../figs'
 import { cellsOf } from '../b2/model'
 import { B3_LAST_SHOT } from '../b3/geom'
 import { Ledger, rowY } from '../b3/ledger'
-import { COL0, COLW, FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, groveTree, lanternAt, type Patch } from './grove'
+import { COL0, COLW, D_FRONT, FIELD, GROVE_SIZE, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, groveTree, lanternAt, place, type Patch } from './grove'
 import { ASKED, CHOSEN, LAND, seek1, ask1, bead1, beads1, pour1, grow1, piles1, HX, LEAVING, LS, LX, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1 } from './s1-one-tree'
 import { back2, count2, drop, fall2, left2, warm2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
 import { RUN0, RUN1, flare3, gatherMid3, gather3, ground3, groupLabel3, landAt, litAt, lantern3, patchStart, leave3, lgbm3, lit3, once3, patch3, S3, SHOTS3, shrink3, swap3, total3 } from './s3-seventeen'
@@ -207,11 +207,12 @@ function Heap({ t, uid, from, sink }: { t: number; uid: string; from: (b: number
       // Falling off the first tree's leaf into its place: across in a line, down as a fall.
       const [lx, ly] = from(b)
       x = lx + (x - lx) * a
-      y = ly + (y - ly) * a * a
+      y = ly + (y - ly) * a * a - 80 * a * (1 - a) ** 2
+      // List 10: popped off its own leaf with a small hop first, then the fall.
     }
     if (f > 0) {
       // Up along the tree's reach into its crown, to one of its leaves, shrinking to that tree's depth.
-      const slot0 = FIELD[TAKER[b].tree] ?? FIELD[FIELD.length - 1]
+      const slot0 = treeSlot(Math.max(1, TAKER[b].tree), 0)
       const lf = LEAVES[(b * 5) % Math.max(1, LEAVES.length)]
       const slot = { x: slot0.x + ((lf ? TRUNK.pts[0][0] + (lf.x - TRUNK.pts[0][0]) * NARROW : RX) - RX) * slot0.s, y: slot0.y + ((lf?.y ?? FLOOR) - 6 - FLOOR) * slot0.s - 14 * slot0.s, s: slot0.s }
       const cx = (x + slot.x) / 2, cy = Math.min(y, slot.y) - 70
@@ -221,7 +222,17 @@ function Heap({ t, uid, from, sink }: { t: number; uid: string; from: (b: number
       r = BEAD_R * (1 + (Math.max(0.55, slot.s / STEP_BACK.s) - 1) * f)
     }
     // List 9 (ART): amber is only the heap of errors left; a ball a tree has taken becomes one of its violet leaves.
-    out.push(<circle key={b} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={f >= 0.92 ? MODEL.glow : `url(#${uid}-hot)`} opacity={a} />)
+    // List 10: a taken ball lands on the front tree as a violet leaf and is absorbed as that tree steps back.
+    const gone = lift2(t - 520, b)
+    if (gone >= 1) continue
+    // List 10: a small squash as it lands in the dish (wider and lower for about a tenth of a second, then round).
+    const land = a >= 1 && f <= 0 ? fall2(t - 480, b) : 1
+    if (land < 0.3) {
+      const sq = Math.sin(Math.PI * land / 0.3) * 0.28
+      out.push(<ellipse key={b} cx={x.toFixed(1)} cy={(y + r * sq).toFixed(1)} rx={(r * (1 + sq)).toFixed(1)} ry={(r * (1 - sq)).toFixed(1)} fill={`url(#${uid}-hot)`} />)
+      continue
+    }
+    out.push(<circle key={b} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={f >= 0.92 ? MODEL.glow : `url(#${uid}-hot)`} opacity={(a * (1 - gone)).toFixed(3)} />)
   }
   return (
     <g>
@@ -239,25 +250,35 @@ function Heap({ t, uid, from, sink }: { t: number; uid: string; from: (b: number
 
 /** The grove's trees after the first: each a small whole tree (the same tree, drawn once) that grows from its foot,
  *  dimmer as it stands further back. In step 3 they gather into the Sanitation model's one tree. */
+/** List 10: tree i's place at a given age (0 the newest): its own lane across the floor (eight lanes, either side of
+ *  the aisle), and a depth that grows with its age, so the newest stands bright at the front and the older recede
+ *  smaller, dimmer and higher along their lanes: 199 read as depth, not a tangle. */
+const laneU = (i: number) => { const j = (i - 1) % 8; return (j % 2 ? 1 : -1) * (0.36 + (j >> 1) * 0.16) }
+const AGE_N = Math.max(1, FIELD.length - 1)
+export const treeSlot = (i: number, age: number) => {
+  const a = Math.pow(Math.min(1, Math.max(0, age) / AGE_N), 0.5)
+  return place(laneU(i), D_FRONT + (1 - D_FRONT) * a, GROVE_SIZE * (1 - 0.35 * a))
+}
 function Grove({ t, uid }: { t: number; uid: string }) {
   const n = FIELD.length
   const out: ReactElement[] = []
-  // Staging by light (ART): once the grove stands, it dims to 0.6 so the pool at its smallest leads; back for step 3.
-  const stage = 1
-  for (let i = n - 1; i >= 1; i--) {
+  // Each tree's age: how many trees have grown since it (each counted as it grows, so the steps back are smooth).
+  const grown: number[] = new Array(n).fill(0)
+  for (let i = 1; i < n; i++) grown[i] = phase(t, treeAt(i) - 120, 300, 'inOut')
+  const after: number[] = new Array(n + 1).fill(0)
+  for (let i = n - 1; i >= 1; i--) after[i] = after[i + 1] + (i + 1 < n ? grown[i + 1] : 0)
+  const q0 = gather3(t, 1, n)
+  for (let i = 1; i < n; i++) {
     const g = phase(t, treeAt(i) - 120, 380, 'out')
     if (g <= 0) continue
-    const q = gather3(t, i, n)
-    const slot = FIELD[i]
-    // List 5: the forest no longer flies apart; it shrinks as one into the first grove (forestT, in the scene).
-    const x = slot.x, y = slot.y, s = slot.s * g
-    // List 4 (the blind comparison): the trees are crisp and opaque, in rows of depth; the back rows are the dark
-    // version of the tree, not more transparent (overlapping transparent trees made a haze).
-    const far = slot.s / STEP_BACK.s < 0.62 || i > 20
-    const o = stage * (0.6 + 0.4 * g) * (q < 0.8 ? 1 : 1 - (q - 0.8) / 0.2)
-    if (o < 0.04) continue
-    out.push(<use key={i} href={`#${uid}-mini${far ? '-far' : ''}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={o.toFixed(3)} />)
+    const age = after[i]
+    const sl = treeSlot(i, age)
+    const s = sl.s * g
+    const far = age > 10
+    const o = (0.6 + 0.4 * g) * (q0 < 0.8 ? 1 : 1 - (q0 - 0.8) / 0.2)
+    out.push(<use key={i} href={`#${uid}-mini${far ? '-far' : age < 1 ? '-lit' : ''}`} transform={`translate(${sl.x.toFixed(1)} ${sl.y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={o.toFixed(3)} />)
   }
+  // The oldest drawn first (deepest), the newest last (in front).
   return <g>{out}</g>
 }
 
@@ -270,7 +291,7 @@ function Sips({ t }: { t: number }) {
     const up = phase(t, at - 320, 320, 'inOut')
     const k = up * (1 - phase(t, at + 100, 300, 'in'))
     if (k <= 0) continue
-    const slot = FIELD[i]
+    const slot = treeSlot(i, 0)
     const w = Math.max(1.2, drop(i) * 200)
     const top = [16, 31, 45, 58, 70, 81, 91, 100].findIndex((c) => c >= left)
     const x0 = POOL.x + (slot.x - POOL.x) * 0.1, y0 = POOL.y - 18 - Math.max(0, top) * 18
@@ -484,7 +505,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             {t >= 10500 && <path d={HEAP_OUTLINE} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 10500, 400, 'out')).toFixed(3)} />}
             {t >= S2.start && <Heap t={t} uid={uid} sink={0} from={leafOf} />}
             {/* List 6: the first wrong one named where it turns orange, at its leaf. */}
-            {t >= 8300 && t < 10500 && (() => { const [lx, ly] = leafOf(PILE.length - 1); return <Label x={lx - 22} y={ly + 8} text={say('wrong_guess')} size={LABEL.min} anchor="end" o={warm2(t, PILE.length - 1) * (1 - phase(t, 10100, 350))} /> })()}
+            {t >= 8300 && t < 10500 && (() => { const [lx, ly] = leafOf(PILE.length - 1); return <Label x={lx - 70} y={ly + 46} text={say('wrong_guess')} size={LABEL.min} anchor="end" to={[lx - 12, ly]} o={warm2(t, PILE.length - 1) * (1 - phase(t, 10100, 350))} /> })()}
             {/* Gate M6 (the lead, 04:20): no percentages on beat 4. The pile is named once, "Still wrong" (the brief's
                 words), and shrinks to its true size inside the dashed outline of where it started; the count of trees
                 climbs beside it to "199 trees". FIGS's errors_first and errors_last stay unused. */}
