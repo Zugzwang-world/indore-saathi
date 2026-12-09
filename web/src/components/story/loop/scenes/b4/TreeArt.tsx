@@ -446,6 +446,11 @@ export const MiniTreeDefs = memo(function MiniTreeDefs({ id, narrow }: { id: str
           return <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={(10 + 8 * v).toFixed(1)} fill={`url(#${id}-leaf)`} opacity={0.7 + 0.3 * v} />
         })}
       </g>
+      {/* The same tree further back (list 4: rows of depth, darker, never a haze): opaque, its lit edge and leaves dim. */}
+      <g id={`${id}-far`}>
+        <BarkTree bark={bark} lit={bark} w={7} litColor={MODEL.dim} />
+        {LEAVES.map((n) => <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={12} fill={MODEL.dim} />)}
+      </g>
     </defs>
   )
 })

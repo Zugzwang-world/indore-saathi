@@ -16,7 +16,7 @@ import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, bundleOf, lante
 import { ASKED, CHOSEN, ask1, bead1, beads1, pour1, grow1, piles1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1 } from './s1-one-tree'
 import { back2, count2, drop, fall2, left2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
 import { ARC3, gather3, gatherTo, ground3, groupLabel3, pass3, lantern3, leave3, lgbm3, once3, patch3, S3, SHOTS3, total3 } from './s3-seventeen'
-import { CHANNEL_Y, FLOOR, INFLOW, LEAVES, ROOT, SHEET_EDGE } from './tree'
+import { CHANNEL_Y, FLOOR, INFLOW, LEAVES, ROOT, SHEET_EDGE, TRUNK } from './tree'
 import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, TreeArt, YesNo } from './TreeArt'
 
 // Lead, 00:57: S2's beat 3 moved tonight's rows into geom.ts (TONIGHT_ROWS, with SHEET_OUT for the hand-in). This shim
@@ -112,7 +112,7 @@ function Inflow({ g, k }: { g: number; k: number }) {
 
 /** "Still wrong": a dark pool on the floor in front of the grove. Its area is in proportion to what is still wrong; the
  *  ring of its first size stays, so the shrink reads against it. It never runs dry. */
-const POOL = { x: 800, y: 726, rx: 190, ry: 22 }
+const POOL = { x: 800, y: 785, rx: 190, ry: 22 }
 /** The first heap's outline, dashed, kept as the before beside the after (list 4: the end must not read as failure). */
 const HEAP_OUTLINE = `M${POOL.x - 140} ${POOL.y + 5} L${POOL.x + 140} ${POOL.y + 5} L${POOL.x + 80} ${POOL.y - 115} L${POOL.x - 80} ${POOL.y - 115} Z`
 /** The pit: a dark hollow in the floor that holds the heap (a contact, not the figure: the beads are the figure). */
@@ -147,7 +147,7 @@ function Heap({ t, uid, from, sink }: { t: number; uid: string; from: (b: number
     const a = fall2(t, b)
     if (a <= 0) continue
     const f = lift2(t, b)
-    if (f >= 1) continue
+    // A bead a tree has taken stays in that tree's crown (list 4: the beads taken still visible in their branches).
     let x = POOL.x + p.x, y = POOL.y - 6 + p.y + 30 * sink, r = 8
     if (a < 1) {
       // Falling off the first tree's leaf into its place: across in a line, down as a fall.
@@ -156,15 +156,17 @@ function Heap({ t, uid, from, sink }: { t: number; uid: string; from: (b: number
       y = ly + (y - ly) * a * a
     }
     if (f > 0) {
-      // Up along the tree's reach: a curve from the bead to the tree's foot, shrinking to that tree's depth.
-      const slot = FIELD[TAKER[b].tree] ?? FIELD[FIELD.length - 1]
+      // Up along the tree's reach into its crown, to one of its leaves, shrinking to that tree's depth.
+      const slot0 = FIELD[TAKER[b].tree] ?? FIELD[FIELD.length - 1]
+      const lf = LEAVES[(b * 5) % Math.max(1, LEAVES.length)]
+      const slot = { x: slot0.x + ((lf ? TRUNK.pts[0][0] + (lf.x - TRUNK.pts[0][0]) * NARROW : RX) - RX) * slot0.s, y: slot0.y + ((lf?.y ?? FLOOR) - 6 - FLOOR) * slot0.s - 14 * slot0.s, s: slot0.s }
       const cx = (x + slot.x) / 2, cy = Math.min(y, slot.y) - 70
       const u = 1 - f
       x = u * u * x + 2 * u * f * cx + f * f * slot.x
       y = u * u * y + 2 * u * f * cy + f * f * slot.y
-      r = 8 * (1 + (slot.s / STEP_BACK.s - 1) * f)
+      r = 8 * (1 + (Math.max(0.55, slot.s / STEP_BACK.s) - 1) * f)
     }
-    out.push(<circle key={b} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={`url(#${uid}-hot)`} opacity={a * (1 - Math.max(0, f - 0.75) * 4)} />)
+    out.push(<circle key={b} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={`url(#${uid}-hot)`} opacity={a} />)
   }
   return (
     <g>
@@ -186,7 +188,7 @@ function Grove({ t, uid }: { t: number; uid: string }) {
   const n = FIELD.length
   const out: ReactElement[] = []
   // Staging by light (ART): once the grove stands, it dims to 0.6 so the pool at its smallest leads; back for step 3.
-  const stage = 1 - 0.4 * phase(t, 13050, 300, 'inOut') * (1 - phase(t, 15000, 400, 'inOut'))
+  const stage = 1
   for (let i = n - 1; i >= 1; i--) {
     const g = phase(t, treeAt(i) - 120, 380, 'out')
     if (g <= 0) continue
@@ -200,11 +202,12 @@ function Grove({ t, uid }: { t: number; uid: string }) {
     const x = slot.x + (to.x - slot.x) * q
     const y = slot.y + (to.y - slot.y) * q - ARC3 * (0.35 + 0.65 * Math.min(1, depth)) * Math.sin(Math.PI * q)
     const s = Math.exp(Math.log(slot.s) + (Math.log(to.s) - Math.log(slot.s)) * q) * g
-    const whole = phase(t, 15000, 500, 'inOut')
-    const o = 0.75 * stage * (0.12 + 0.88 * depth * depth) * (0.45 + 0.55 * Math.max(whole, 1 - phase(t, treeAt(i) + 150, 700, 'inOut'))) * (1 + 0.3 * whole) * (0.6 + 0.4 * g) * (q < 0.8 ? 1 : 1 - (q - 0.8) / 0.2)
-    // A tree too faint to see is not drawn (the frame budget: step 3 carries the grove and the seventeen at once).
+    // List 4 (the blind comparison): the trees are crisp and opaque, in rows of depth; the back rows are the dark
+    // version of the tree, not more transparent (overlapping transparent trees made a haze).
+    const far = slot.s / STEP_BACK.s < 0.62
+    const o = stage * (0.6 + 0.4 * g) * (q < 0.8 ? 1 : 1 - (q - 0.8) / 0.2)
     if (o < 0.04) continue
-    out.push(<use key={i} href={`#${uid}-mini`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={o.toFixed(3)} />)
+    out.push(<use key={i} href={`#${uid}-mini${far ? '-far' : ''}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={o.toFixed(3)} />)
   }
   return <g>{out}</g>
 }
@@ -343,7 +346,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {inS1 && <Inflow g={grow1(t, -2)} k={1 - dim} />}
         {inS1 && <RowQueue t={t} k={phase(t, 1300, 500, 'out') * (1 - dim)} />}
         <Pool k={pool2(t) * (1 - lv)} still={still} life={life} />
-        {t >= 9600 && lv < 1 && <path d={HEAP_OUTLINE} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 9600, 400, 'out') * (1 - lv)).toFixed(3)} />}
+        {t >= 9600 && lv < 1 && <path d={HEAP_OUTLINE} transform={`translate(${(-310 * phase(t, 12700, 700, 'inOut')).toFixed(1)} 0)`} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 9600, 400, 'out') * (1 - lv)).toFixed(3)} />}
         {t >= S2.start && lv < 1 && <g opacity={1 - lv}><Heap t={t} uid={uid} sink={lv} from={(b) => { const n = LEAVES[(b * 7) % Math.max(1, LEAVES.length)]; return [gx + ((n?.x ?? RX) - RX) * gs, gy + ((n?.y ?? FLOOR) - FLOOR) * gs] }} /></g>}
         {t >= S2.start && <Label x={POOL.x + 160} y={POOL.y - 2} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * (1 - lv)} />}
         {t >= S2.start && <Sips t={t} />}
@@ -351,7 +354,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {q0 < 1 && (
           <g transform={tree0} opacity={1 - q0}>
             <TreeArt grow={grow} stream={stream1(t) * (1 - 0.6 * dim) * (1 - 0.7 * phase(t, 9700, 600, 'inOut'))} flow={flow} beads={beads1(t) * (1 - dim)}
-              ask={(id) => ask1(t, id)} light={light} dim={dim} beadFill={`url(#${uid}-bead)`}
+              ask={(id) => ask1(t, id)} light={light} dim={0} beadFill={`url(#${uid}-bead)`}
               queue={t < S2.start ? queue1(t) : undefined} main={onMain} front={pour1(t)} piles={piles1(t) * (1 - dim)} />
             {t < S2.start + 600 && (
               <g opacity={1 - phase(t, 8000, 450, 'in')}>
