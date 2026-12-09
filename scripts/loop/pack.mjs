@@ -1,24 +1,27 @@
 #!/usr/bin/env node
-// B14 FIGS: the pack (the brief's "What done is", item 2). Films only end frames (from the dev page, when --url is given),
-// copies the rest from where the capture wrote, and writes no words but a REPORT.md stub (when the lead gives none) and
-// LINKS.txt from the URLs it is given.
+// B14 FIGS: the pack (the brief's "What done is", item 2). Films through ENGINE's capture (scripts/loop/capture.mjs) when
+// asked, copies what the capture wrote, films the phone's list itself, and writes no words but a REPORT.md stub (when the
+// lead gives none) and LINKS.txt from the URLs it is given.
 //
-//   node scripts/loop/pack.mjs [--url DEV] [--from DIR]... [--out DIR] [--report FILE] [--r1 DIR] [--pairs DIR]
-//                              [--live URL] [--fixed URL] [--fallback URL] [--desktop]
+//   node scripts/loop/pack.mjs [--url DEV] [--capture] [--film] [--from DIR]... [--out DIR] [--report FILE] [--r1 DIR]
+//                              [--pairs DIR] [--live URL] [--fixed URL] [--fallback URL] [--desktop]
 //
-//   --url DEV     the loop's dev page (http://localhost:5403/): each step's end frame is filmed at 1920x1080 from
-//                 ?beat=N&step=K&still, the arrival and the closing page from ?chapter (window.__loop.go(0) and go(7), the
-//                 closing page after 9 s of its build), and the phone's list from ?chapter at 390x844.
-//   --from DIR    where the capture wrote (scripts/loop/capture.mjs); more than once to look in several, the first that has
-//                 a file wins. Names it looks for (N the beat 1..6, K the step from 1, "1920" in the name):
-//                   *chapter*1920*.mp4 or loop-1920.mp4                 -> loop.mp4
-//                   b{N}-s{K}-1920*(still|end).png (or beat{N}-step{K}…) -> steps/b{N}-s{K}.png   (when --url did not film it)
-//                   b{N}-s{K}-1920*sheet.png (or beat{N}-step{K}…)      -> steps/b{N}-s{K}-sheet.png
-//                   arrival-1920*.png, (closing|future)-1920*.png, *phone*.png or *-390-*.png
+//   --url DEV     the loop's dev page (http://localhost:5403/): the capture films it, and the phone's list is filmed from
+//                 ?chapter at 390x844 with the dev page's controls hidden.
+//   --capture     run ENGINE's capture at 1920x1080 into <out>/../pack-capture/ first: `still` (all 16 screens: the arrival,
+//                 the 14 steps' end frames, the closing page) and `frames --beat N` for N 1..6 (a 12-frame sheet per step).
+//   --film        with --capture, also `mp4 --chapter --hold 2000` (the whole chapter at 30 fps: minutes, not seconds).
+//   --from DIR    where the capture wrote, if not filmed here; more than once to look in several, the first that has a file
+//                 wins. The capture's own names, at 1920 wide (N the beat, K the step from 1):
+//                   loop-1920.mp4                                           -> loop.mp4
+//                   screen-1920-NN-bNsK.png or bNsK-1920-end.png             -> steps/bN-sK.png
+//                   bNsK-1920-sheet.png                                     -> steps/bN-sK-sheet.png
+//                   screen-1920-00-arrival.png, screen-1920-15-closing.png  -> steps/arrival.png, steps/closing.png
+//                   *phone*.png or *-390-*.png (when --url did not film it) -> steps/phone.png
 //   --out DIR     the pack's folder (default out/loop-2/pack/ of this checkout; the lead's: its out/loop-2/pack/)
 //   --report FILE the lead's REPORT.md (else an existing one in --out stays, else a stub is written)
 //   --r1 DIR      round 1's posters (default ~/Desktop/indore-saathi-loop-1/beats/): compare/beatN.png is round 1's
-//                 beatN-poster.png beside round 2's last step of beat N, at 1920x1080 each (ffmpeg hstack, scaled to 1080 high)
+//                 beatN-poster.png beside round 2's last step of beat N (ffmpeg hstack, each scaled to 1080 high)
 //   --pairs DIR   the jury's pairs with their answers, copied as they are into compare/jury/
 //   --live, --fixed, --fallback   the three links for LINKS.txt (an existing LINKS.txt is kept if none is given)
 //   --desktop     also copy the whole pack to ~/Desktop/indore-saathi-loop-2/
@@ -33,8 +36,9 @@ import { launch, REPO } from '../reel/paths.mjs';
 const argv = process.argv.slice(2);
 const all = (k) => argv.flatMap((a, i) => (a === k && argv[i + 1] ? [argv[i + 1]] : []));
 const one = (k) => all(k)[0];
-const froms = all('--from').map((d) => resolve(REPO, d));
 const OUT = resolve(REPO, one('--out') ?? 'out/loop-2/pack');
+const CAP = join(OUT, '..', 'pack-capture');
+const froms = [...(argv.includes('--capture') ? [CAP] : []), ...all('--from').map((d) => resolve(REPO, d))];
 const STEPS = join(OUT, 'steps');
 const COMPARE = join(OUT, 'compare');
 const R1 = resolve(one('--r1') ?? join(homedir(), 'Desktop', 'indore-saathi-loop-1', 'beats'));
@@ -75,40 +79,44 @@ const put = (src, dest, what, wide = 0) => {
   done.push(`${what.padEnd(24)} ${short(dest)}${size}  (from ${short(src)})`);
   return true;
 };
-const stepRe = (n, k, tail) => new RegExp(`^(?:b|beat)${n}[-_]?(?:s|step)${k}[-_].*1920.*${tail}\\.png$`);
+const endRe = (n, k) => new RegExp(`^(?:screen-1920-\\d+-b${n}s${k}|b${n}s${k}-1920-end)\\.png$`);
+const sheetRe = (n, k) => new RegExp(`^b${n}s${k}-1920-sheet\\.png$`);
 
-// ---- end frames, filmed from the dev page ----
+// ---- ENGINE's capture, when asked ----
+if (argv.includes('--capture')) {
+  mkdirSync(CAP, { recursive: true });
+  const cap = (args) => {
+    const r = spawnSync('node', [join(REPO, 'scripts/loop/capture.mjs'), ...args, '--size', '1920x1080', '--out', CAP, ...(devUrl ? ['--url', devUrl] : [])],
+      { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    if (r.status === 0) done.push(`${'capture'.padEnd(24)} ${args.join(' ')} -> ${short(CAP)}`);
+    else notes.push(`capture ${args.join(' ')} failed: ${(r.stderr || r.stdout || '').trim().split('\n').slice(-1)[0]}`);
+  };
+  cap(['still']);
+  for (let n = 1; n <= 6; n++) cap(['frames', '--beat', String(n)]);
+  if (argv.includes('--film')) cap(['mp4', '--chapter', '--hold', '2000']);
+}
+
+// ---- the phone's list, filmed here ----
 const filmed = new Set();
 if (devUrl) {
-  const base = new URL(devUrl);
-  const urlFor = (q) => { const u = new URL(base); for (const [k, v] of Object.entries(q)) u.searchParams.set(k, v); return u.toString().replace(/=(?=&|$)/g, ''); };
+  const u = new URL(devUrl);
+  u.searchParams.set('chapter', '');
+  const url = u.toString().replace(/=(?=&|$)/g, '');
+  const dest = join(STEPS, 'phone.png');
   const browser = await launch({ headless: true });
-  const shoot = async (url, dest, what, size, act) => {
-    const page = await browser.newPage({ viewport: size, reducedMotion: 'no-preference' });
-    try {
-      await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
-      await page.waitForFunction(() => Boolean(window.__loop), null, { timeout: 30000 });
-      await page.evaluate(() => (document.fonts ? document.fonts.ready : null));
-      await page.addStyleTag({ content: '.dv-bar, .dv-note, [data-dev] { display: none !important; }' }); // the dev page's own controls
-      if (act) await act(page);
-      else await page.waitForTimeout(700);
-      await page.screenshot({ path: dest });
-      filmed.add(dest);
-      done.push(`${what.padEnd(24)} ${short(dest)} ${size.width}x${size.height}  (filmed from ${url})`);
-    } catch (e) {
-      notes.push(`${what}: not filmed (${String(e).split('\n')[0]})`);
-    } finally { await page.close(); }
-  };
-  const go = (at, step) => (page) => page.evaluate(([a, s]) => (window.__loop.go.length >= 3 ? window.__loop.go(a, s, false) : window.__loop.go(a, false)), [at, step]);
-  const full = { width: 1920, height: 1080 };
-  for (let n = 1; n <= 6; n++) for (let k = 1; k <= stepsN[n - 1]; k++) {
-    await shoot(urlFor({ beat: String(n), step: String(k - 1), still: '' }), join(STEPS, `b${n}-s${k}.png`), `beat ${n} step ${k} end`, full,
-      async (page) => { await page.waitForTimeout(700); });
-  }
-  await shoot(urlFor({ chapter: '' }), join(STEPS, 'arrival.png'), 'the arrival', full, async (page) => { await go(0, 0)(page); await page.waitForTimeout(1500); });
-  await shoot(urlFor({ chapter: '' }), join(STEPS, 'closing.png'), 'the closing page', full, async (page) => { await go(7, 0)(page); await page.waitForTimeout(9000); });
-  await shoot(urlFor({ chapter: '' }), join(STEPS, 'phone.png'), 'the phone\'s list', { width: 390, height: 844 }, async (page) => { await page.waitForTimeout(1200); });
-  await browser.close();
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
+  try {
+    await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+    await page.waitForFunction(() => Boolean(window.__loop), null, { timeout: 30000 });
+    await page.evaluate(() => (document.fonts ? document.fonts.ready : null));
+    await page.addStyleTag({ content: '.dv-bar, .dv-note, .dv-steps, .dv-links, [data-dev] { display: none !important; }' });
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: dest, fullPage: true });
+    filmed.add(dest);
+    done.push(`${'the phone\'s list'.padEnd(24)} ${short(dest)} 390 wide, the whole page  (filmed from ${url})`);
+  } catch (e) {
+    notes.push(`the phone's list: not filmed (${String(e).split('\n')[0]})`);
+  } finally { await browser.close(); }
 }
 
 // ---- copied from the capture ----
@@ -127,14 +135,14 @@ else {
   done.push(`${'REPORT.md'.padEnd(24)} ${short(join(OUT, 'REPORT.md'))} (a stub: the lead's to write)`);
   missing.push('REPORT.md (the lead\'s; a stub is in place)');
 }
-put(findLike(/(chapter.*1920.*|loop-1920)\.mp4$/), join(OUT, 'loop.mp4'), 'loop.mp4');
+put(findLike(/^loop-1920\.mp4$/), join(OUT, 'loop.mp4'), 'loop.mp4');
 for (let n = 1; n <= 6; n++) for (let k = 1; k <= stepsN[n - 1]; k++) {
   const end = join(STEPS, `b${n}-s${k}.png`);
-  if (!filmed.has(end)) put(findLike(stepRe(n, k, '(?:still|end)')), end, `beat ${n} step ${k} end`, 1920);
-  put(findLike(stepRe(n, k, 'sheet')), join(STEPS, `b${n}-s${k}-sheet.png`), `beat ${n} step ${k} sheet`);
+  put(findLike(endRe(n, k)), end, `beat ${n} step ${k} end`, 1920);
+  put(findLike(sheetRe(n, k)), join(STEPS, `b${n}-s${k}-sheet.png`), `beat ${n} step ${k} sheet`);
 }
-if (!filmed.has(join(STEPS, 'arrival.png'))) put(findLike(/^arrival.*1920.*\.png$/), join(STEPS, 'arrival.png'), 'the arrival', 1920);
-if (!filmed.has(join(STEPS, 'closing.png'))) put(findLike(/^(closing|future).*1920.*\.png$/), join(STEPS, 'closing.png'), 'the closing page', 1920);
+put(findLike(/^screen-1920-\d+-arrival\.png$/), join(STEPS, 'arrival.png'), 'the arrival', 1920);
+put(findLike(/^screen-1920-\d+-closing\.png$/), join(STEPS, 'closing.png'), 'the closing page', 1920);
 if (!filmed.has(join(STEPS, 'phone.png'))) put(findLike(/(phone.*|.*-390-.*)\.png$/), join(STEPS, 'phone.png'), 'the phone\'s list');
 
 // ---- compare/: round 1's poster beside round 2's end frame, beat by beat ----
