@@ -17,6 +17,7 @@ export {
   Chief, Icon, Lantern, NightTile, Pin, Pool, RowStrip, StopIcon, TenEvenings, Token, VESSEL_GEOM, bucketMouth, bucketSlot,
   type NightKind, type PlaceGlyph, type VesselGeom,
 } from './system'
+export * from './system/acting'
 export {
   CITIZEN_DRESS, Citizen, Electrician, Figure, Ladder, POSE, Patrol, PhoneInHand, SanitationCrew, TrafficPolice, Vendor,
   Volunteer, walk, type CitizenWho, type Dress, type PersonProps,

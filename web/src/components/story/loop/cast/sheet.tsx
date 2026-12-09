@@ -1,13 +1,16 @@
 // The cast sheet (B14 CAST-T; ENGINE mounts it at ?cast): every piece at the three shot sizes on a dusk ground, and every
 // person in every pose a beat asks for. Each page is drawn in the 1600 x 900 safe area (scaled to the stage's SAFE_W
 // while the engine still has round 1's 1200). Dev page only; nothing here ships.
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
 import type { AgentId } from '../../../../../shared/types'
 import { summit, type BucketId } from '../data'
 import { SAFE_W } from '../engine/kit'
 import { TIME as ART_TIME } from '../art'
 import { Citizen, Electrician, Patrol, POSE, SanitationCrew, TrafficPolice, Vendor, Volunteer, walk, type CitizenWho } from './people'
-import { AGENT_COLOR, Agent, Bucket, CalendarPage, Chief, Lantern, NightTile, Pin, Pool, RowStrip, StopIcon, TenEvenings, Token, type NightKind } from './system'
+import { AGENT_COLOR, Agent, Bucket, CHIEF_COLOR, CalendarPage, Chief, Lantern, NightTile, Pin, Pool, RowStrip, StopIcon, TenEvenings, Token, type NightKind } from './system'
+import { ChiefLight, SlipHalf, ThoughtDots, agentAct, agentCatch, chiefHeadAt, chiefLook, chiefPlace, chiefTear, chiefThrow, type ChiefAt } from './system/acting'
+import { Glow } from '../kit'
+import { clamp01 } from './things/base'
 import { AUTO_SEAT, Auto, Banner, Bin, Car, CardWords, Cone, CrewCart, Phone, ReportCard, SHOT, Spark, Stall, StreetLamp, cardGeom, cardSpanAt } from './things'
 
 const W: number = 1600, H = 900, G = 760
@@ -445,11 +448,87 @@ function ShotTest({ time }: { time: 'night' | 'machine' }) {
   )
 }
 
-const PAGES = [Citizens, Crews, Beat1, Beat56, Things, States, Vessels, System, Small, () => <ShotTest time="night" />, () => <ShotTest time="machine" />]
+/** The sheet's clock for the acting pages (the dev page's ?t=, in ms); every demo loops on a 2.2 s cycle. */
+const ActT = createContext(0)
+const CYCLE = 2200
+const AGENT_DEMO: AgentId[] = ['sanitation', 'traffic', 'streetlights', 'women_safety', 'roads', 'water', 'emergency', 'event_ops']
+
+/** The acting page: every helper in ./system/acting at the sheet's t (see the lane file for how to call each). */
+function Acting() {
+  const T = useContext(ActT) % CYCLE
+  const g1 = 360, g2 = 700
+  const cs = 0.62
+  // 1. look, from his left to his right and back
+  const A: ChiefAt = { x: 150, y: g1, s: cs }
+  const lk = T < 1100 ? chiefLook(T, 200, -0.8, 0.9) : chiefLook(T, 1300, 0.9, -0.8)
+  // 2. throw to an agent, who catches
+  const B: ChiefAt = { x: 420, y: g1, s: cs }
+  const catcher = { x: 640, y: g1 }
+  const th = chiefThrow(T, 300, B, { x: catcher.x + 50, y: catcher.y - 120 })
+  // 3. tear
+  const Cc: ChiefAt = { x: 880, y: g1, s: cs }
+  const te = chiefTear(T, 300, Cc)
+  // 4. place, the light reaching to a spot on the ground
+  const D: ChiefAt = { x: 1150, y: g1, s: cs }
+  const spot = { x: 1330, y: g1 - 10 }
+  const pl = chiefPlace(T, 300, D, spot)
+  // 5. thought-dots to a cloud of the future
+  const E: ChiefAt = { x: 110, y: g2, s: cs }
+  return (
+    <Room title="Acting: look, throw, tear, place, think; agents catch and work" counter={g1 + 20}>
+      <Chief x={A.x} y={A.y} s={cs} pose={{ ...lk, glow: 0.8 }} />
+      <Name x={A.x} y={g1 + 56} text="chiefLook" size={18} />
+      <Chief x={B.x} y={B.y} s={cs} pose={{ ...th.pose, glow: 0.8 }} holding={th.held ? <ReportCard id="dark" x={0} y={-10} s={0.5} compact /> : undefined} />
+      {th.slip && th.slip.k < 1 && <ReportCard id="dark" x={th.slip.x} y={th.slip.y} r={th.slip.r} s={0.32} compact />}
+      <Agent id="women_safety" x={catcher.x} y={catcher.y} s={0.8} lit={T >= th.arrive ? 1 : 0.2} {...agentCatch(T, th.arrive)}
+        holding={T >= th.arrive ? <ReportCard id="dark" x={0} y={-24} s={0.4} compact /> : undefined} />
+      <Name x={530} y={g1 + 56} text="chiefThrow, agentCatch" size={18} />
+      <Chief x={Cc.x} y={Cc.y} s={cs} pose={te.pose} />
+      {te.split === 0 && <ReportCard id="dark" x={(te.halves[0].x + te.halves[1].x) / 2} y={te.halves[0].y} s={0.42} compact />}
+      {te.split === 1 && <SlipHalf x={te.halves[0].x} y={te.halves[0].y} r={te.halves[0].r} s={0.42} side={-1} agent="streetlights" />}
+      {te.split === 1 && <SlipHalf x={te.halves[1].x} y={te.halves[1].y} r={te.halves[1].r} s={0.42} side={1} agent="women_safety" />}
+      <Name x={Cc.x} y={g1 + 56} text="chiefTear, SlipHalf" size={18} />
+      <ChiefLight x={pl.light.x} y={pl.light.y} k={pl.light.k} r={40} />
+      <g transform={`translate(${spot.x} ${g1 + 6}) scale(1 0.2)`}><Glow x={0} y={0} r={110} color={CHIEF_COLOR} k={0.7 * clamp01((T - pl.landed) / 200)} /></g>
+      <Chief x={D.x} y={D.y} s={cs} pose={pl.pose} />
+      <Name x={1240} y={g1 + 56} text="chiefPlace, ChiefLight" size={18} />
+      <Chief x={E.x} y={E.y} s={cs} pose={{ look: 0.6, glow: 0.8, brow: 0.5 }} />
+      <ThoughtDots t={T} start={300} from={chiefHeadAt(E, 0.6)} to={{ x: 330, y: g2 - 260 }} />
+      <Glow x={340} y={g2 - 262} r={60} color={CHIEF_COLOR} k={0.3 * clamp01((T - 700) / 300)} />
+      <Name x={200} y={g2 + 56} text="ThoughtDots" size={18} />
+      {AGENT_DEMO.map((id, i) => (
+        <g key={id}>
+          <Agent id={id} x={470 + i * 148} y={g2} s={0.8} lit={1} {...agentAct(id, T, 400)} />
+          <Name x={470 + i * 148} y={g2 + 56} text={id.replace('_', ' ')} size={16} />
+        </g>
+      ))}
+      <Name x={990} y={g2 + 86} text="agentAct: one second in character, each by its tool" size={18} />
+    </Room>
+  )
+}
+
+/** Agents at s 2 beside s 1 (the same characters bigger), mid-action. */
+function ActingBig() {
+  const T = (useContext(ActT) % CYCLE) || 900
+  const g = 760
+  const four: AgentId[] = ['sanitation', 'traffic', 'streetlights', 'women_safety']
+  return (
+    <Room title="Agents at s 2 beside s 1: the same characters" counter={g + 10}>
+      {four.map((id, i) => (
+        <g key={id}>
+          <Agent id={id} x={150 + i * 390} y={g} s={2} lit={1} {...agentAct(id, T, 300)} />
+          <Agent id={id} x={300 + i * 390} y={g} s={1} lit={1} {...agentAct(id, T, 300)} />
+        </g>
+      ))}
+    </Room>
+  )
+}
+
+const PAGES = [Citizens, Crews, Beat1, Beat56, Things, States, Vessels, System, Small, () => <ShotTest time="night" />, () => <ShotTest time="machine" />, Acting, ActingBig]
 export const SHEET_PAGES = PAGES.length
 
 /** One page of the sheet. native: drawn in 1600 x 900 as it is (else scaled to the stage's SAFE_W). */
-export function CastSheet({ page = 0, native }: { page?: number; native?: boolean }) {
+export function CastSheet({ page = 0, native, t = 0 }: { page?: number; native?: boolean; t?: number }) {
   const P = PAGES[Math.max(0, Math.min(PAGES.length - 1, page))]
-  return <g transform={native || STAGE_W === W ? undefined : `scale(${STAGE_W / W})`}><P /></g>
+  return <g transform={native || STAGE_W === W ? undefined : `scale(${STAGE_W / W})`}><ActT.Provider value={t}><P /></ActT.Provider></g>
 }
