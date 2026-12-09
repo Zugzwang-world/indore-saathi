@@ -3,18 +3,20 @@
 // and the stream is the lead (the brightest thing); each fork is a gate; each leaf a blossom whose light is in
 // proportion to the tree's answer there (no digits). A picture of what it is given: no clock.
 import { memo, type ReactElement } from 'react'
-import { BEAD, LABEL, Label, MODEL, SHADOW, mixLab } from '../../art'
+import { LABEL, Label, MODEL, SHADOW, mixLab } from '../../art'
 import { measure } from '../../cast'
 import { hash } from '../../kit'
 import { EDGE_TO, EDGES, INFLOW, LEAF_MAX, LEAVES, NODES, ROOT, SPLITS, STREAM_W, TRUNK, at, pathOf, type TEdge } from './tree'
 
-/** Beat 4's colours, all from ART's tokens: violet is the models' light only; the rows are pale beads. */
+/** Beat 4's colours, all from ART's tokens: violet is the models' light only (limbs, forks, blossoms); the history's rows
+ *  running through them are cream (amber is only tonight's and what a report changed, and tonight's rows do not enter). */
+export const CREAM_BEAD = ['#FFFFFF', LABEL.cream, mixLab(LABEL.cream, MODEL.dim, 0.42)] as const
 export const TP = {
   limb: MODEL.glow,
   limbDim: MODEL.dim,
   limbOff: mixLab(MODEL.dim, MODEL.glow, 0.45),
-  stream: BEAD.pale[1],
-  streamCore: BEAD.pale[0],
+  stream: LABEL.cream,
+  streamCore: CREAM_BEAD[0],
   blossom: MODEL.glow,
   blossomHot: MODEL.core,
   gate: MODEL.glow,
@@ -77,7 +79,7 @@ const PATHS = new Map<number, ReturnType<typeof pathOf>>()
 function beadPath(i: number) {
   let p = PATHS.get(i % 4096)
   if (!p) {
-    p = pathOf(hash(i % 4096, 404) % 100000 / 100000)
+    p = pathOf(hash(i % 4096, 404))
     PATHS.set(i % 4096, p)
   }
   return p
@@ -126,7 +128,7 @@ const QUEUE_N = 11
 const QUEUE_GAP = 12.5
 // At the root 98.9 % of rows go "No": of eleven, the nearest whole number going "Yes" is none, so their numbers are kept
 // under the root's "No" share (x 0.985); below the root each takes its own way in the true shares.
-const QUEUE = Array.from({ length: QUEUE_N }, (_, j) => ({ j, p: pathOf(((hash(j + 1, 77) % 100000) / 100000) * 0.985), s0: INFLOW.length + TRUNK.length - 9 - j * QUEUE_GAP }))
+const QUEUE = Array.from({ length: QUEUE_N }, (_, j) => ({ j, p: pathOf(hash(j + 1, 77) * 0.985), s0: INFLOW.length + TRUNK.length - 9 - j * QUEUE_GAP }))
 function Queue({ fill, release, grow, k, beadFill }: { fill: number; release: number; grow: Grow; k: number; beadFill: string }) {
   if (k <= 0 || fill <= 0) return null
   const out: ReactElement[] = []
@@ -226,6 +228,18 @@ function wrap(q: string): string[] {
   if (line) out.push(line)
   return out
 }
+/**
+ * The model's own words, kept, over two lines with the key words first: what is counted ("More than 9 reports here") on
+ * the first, the window ("in the last 7 days?") on the second, smaller. Breaks after "here", else before the first
+ * "in", "at", "on" or "over"; a question with neither wraps by width.
+ */
+function twoLines(q: string): string[] {
+  const here = q.indexOf(' here ')
+  if (here > 0) return [q.slice(0, here + 5), q.slice(here + 6)]
+  const m = / (in|at|on|over) /.exec(q)
+  if (m && m.index > 0) return [q.slice(0, m.index), q.slice(m.index + 1)]
+  return wrap(q)
+}
 export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: number; big: number } }) {
   return (
     <g>
@@ -236,11 +250,15 @@ export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: n
         const root = id === ROOT?.id
         const ax = root ? n.x + 36 : n.x - 40
         const ay = root ? n.y + 56 : n.y + 50
-        const s = (SMALL + (BIG - SMALL) * big) / BIG
-        const lines = wrap(n.q)
+        // The key line at 44 while asked, 30 after; the window a step smaller while asked, never under ART's floor.
+        const s1 = SMALL + (BIG - SMALL) * big
+        const s2 = Math.max(SMALL, s1 * 0.8)
+        const [l1, ...rest] = twoLines(n.q)
+        const o = k * (0.78 + 0.22 * big)
         return (
-          <g key={id} transform={`translate(${ax} ${(ay + (1 - k) * 10).toFixed(1)}) scale(${s.toFixed(3)})`}>
-            {lines.map((l, i) => <Label key={i} x={0} y={i * BIG * 1.18} text={l} size={BIG} anchor={root ? 'start' : 'end'} o={k * (0.78 + 0.22 * big)} long />)}
+          <g key={id} transform={`translate(${ax} ${(ay + (1 - k) * 10).toFixed(1)})`}>
+            <Label x={0} y={0} text={l1} size={s1} anchor={root ? 'start' : 'end'} o={o} long />
+            {rest.length > 0 && <Label x={0} y={s1 * 0.28 + s2 * 0.92} text={rest.join(' ')} size={s2} anchor={root ? 'start' : 'end'} o={o * 0.85} long />}
           </g>
         )
       })}
@@ -294,14 +312,14 @@ export function TreeArt(p: TreeArtProps) {
   )
 }
 
-/** A bead of light, as in the look's frames: pale violet glass with a highlight up and to the left. */
+/** A bead of light, as in the look's frames: a row of the history in cream glass, with a highlight up and to the left. */
 export const BeadDefs = memo(function BeadDefs({ id }: { id: string }) {
   return (
     <defs>
       <radialGradient id={id} cx="0.4" cy="0.38" r="0.62">
-        <stop offset="0" stopColor={BEAD.pale[0]} />
-        <stop offset="0.38" stopColor={BEAD.pale[1]} />
-        <stop offset="1" stopColor={BEAD.pale[2]} />
+        <stop offset="0" stopColor={CREAM_BEAD[0]} />
+        <stop offset="0.38" stopColor={CREAM_BEAD[1]} />
+        <stop offset="1" stopColor={CREAM_BEAD[2]} />
       </radialGradient>
     </defs>
   )
