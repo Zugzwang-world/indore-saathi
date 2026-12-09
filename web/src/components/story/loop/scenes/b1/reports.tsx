@@ -69,7 +69,10 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
   // She walks in at a stride of 1,000 ms, slowing to 1,400 under the dead lamp.
   const stride = 2 * Math.PI * ((Math.min(Math.max(t, 3300), 4100) - 3300) / 1000 + Math.max(0, Math.min(t, 4500) - 4100) / 1400)
   const going = t < 3300 ? 0 : 1 - phase(t, 4100, 400, 'out')
-  const flick = (t >= 4200 && t < 4260) || (t >= 4330 && t < 4390) ? 0.5 : 0
+  // S1 list 5: her lamp is the last one lit as the camera pans to her; it flickers and dies on screen (dead by 4,290),
+  // then she looks up and back
+  const FLICK: [number, number][] = [[3900, 0.75], [3960, 0.2], [4040, 0.7], [4100, 0], [4130, 0.6], [4250, 0.1], [4290, 0.45]]
+  const flick = t >= 4290 + 40 ? 0 : (FLICK.filter(([at]) => t >= at).pop()?.[1] ?? 0.75)
   const manPhone = pose(t, [
     [0, { lean: 0, phone: 0, glow: 0, brow: 0, mouth: 0, eyes: 0, legF: 0, legB: 0, armF: 6, elbowF: 8, armB: -6, elbowB: 6 }],
     [150, {}],
