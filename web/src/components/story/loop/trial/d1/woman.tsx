@@ -47,8 +47,8 @@ export function Woman({ p }: { p: Pose }) {
   const tense = p.tense * 6
   const a = p.yaw
   // Legs pivot at the hip; the foot stays near flat.
-  const legA = sway * 0.34 - 0.03 * (1 - p.walk)
-  const legB = -sway * 0.34 + 0.06 * (1 - p.walk)
+  const legA = sway * 0.34 - 0.07 * (1 - p.walk)
+  const legB = -sway * 0.34 + 0.08 * (1 - p.walk)
   const H = handAt(p)
   // Back arm: hangs, swings against the front one.
   const ba1 = 0.08 - sway * 0.2 - p.tense * 0.05
@@ -194,7 +194,7 @@ export function Woman({ p }: { p: Pose }) {
         ))}
         {eyes.map((e, i) => {
           const w = 5 + 7 * e.c
-          const h = 6.5 * (1 - p.blink)
+          const h = (8.2 - p.down * 1.6) * (1 - p.blink)
           const ey = hy + 2
           const inner = (e.th < 0 ? 1 : -1)
           return (
@@ -204,7 +204,7 @@ export function Woman({ p }: { p: Pose }) {
               {h > 1 && lit > 0.2 && <circle cx={e.x + gx - 1.4} cy={ey + gy * 0.4 + 1.2} r={1.3} fill="#EAF2FF" opacity={lit} />}
               <path d={`M${e.x - w - 1} ${ey - 0.5} Q${e.x} ${ey - h - 2} ${e.x + w + 1} ${ey - 1.5}`} stroke={HAIR} strokeWidth={2.6} fill="none" strokeLinecap="round" />
               {/* Brow: the inner end lifts (worry). */}
-              <path d={`M${e.x - w - 1} ${ey - 13 + (inner < 0 ? -3 - p.tense * 2 : 0)} Q${e.x} ${ey - 17} ${e.x + w + 1} ${ey - 13 + (inner > 0 ? -3 - p.tense * 2 : 0)}`} stroke={HAIR} strokeWidth={3} fill="none" strokeLinecap="round" />
+              <path d={`M${e.x - w - 1} ${ey - 15 + (inner < 0 ? -4 - p.tense * 3 : 0)} Q${e.x} ${ey - 19} ${e.x + w + 1} ${ey - 15 + (inner > 0 ? -4 - p.tense * 3 : 0)}`} stroke={HAIR} strokeWidth={2.4} fill="none" strokeLinecap="round" />
             </g>
           )
         })}
@@ -223,8 +223,9 @@ export function Woman({ p }: { p: Pose }) {
       <path d={`M${H.el[0]} ${H.el[1]} L${H.hd[0]} ${H.hd[1]}`} stroke={hand} strokeWidth={15} strokeLinecap="round" />
       <circle cx={H.el[0] + (H.hd[0] - H.el[0]) * 0.55} cy={H.el[1] + (H.hd[1] - H.el[1]) * 0.55} r={8.5} fill="none" stroke="#E0B060" strokeWidth={2.4} />
       <g transform={`translate(${H.hd[0]} ${H.hd[1]}) rotate(${(H.a2 * 180) / Math.PI - 180 - 18 * p.lift})`}>
-        <rect x={-9} y={-6} width={18} height={36} rx={4} fill="#120E18" />
-        <rect x={-9} y={-6} width={4} height={36} rx={2} fill={mix('#2A2433', '#DCE7FF', lit)} />
+        <rect x={-11} y={-10} width={22} height={42} rx={5} fill="#120E18" />
+        <rect x={-11} y={-10} width={4} height={42} rx={2} fill={mix("#2A2433", "#DCE7FF", lit)} />
+        <circle cx={4} cy={-3} r={2.2} fill="#3A3444" />
       </g>
       <ellipse cx={H.hd[0]} cy={H.hd[1] + 2} rx={9} ry={11} fill={hand} />
     </g>

@@ -93,7 +93,7 @@ const Room = memo(function Room() {
       <rect x={-40} y={-40} width={1680} height={980} fill="url(#d1b-room)" />
       {/* The wall of nights, unlit for now: beat 3 lights it. */}
       {wins.map((w, i) => (
-        <rect key={i} x={w.x} y={w.y} width={40} height={42} rx={5} fill={w.o > 0.95 ? '#3A2A48' : '#18122C'} opacity={0.5} />
+        <rect key={i} x={w.x} y={w.y} width={40} height={42} rx={5} fill={w.o > 0.95 ? '#3A2A48' : '#18122C'} opacity={0.32} />
       ))}
       <rect x={-40} y={-40} width={1680} height={980} fill="url(#d1b-wallfade)" />
     </g>
@@ -182,6 +182,7 @@ function Vessel({ v, fill, pulse }: { v: Vessel; fill: number; pulse: number }) 
     <g>
       <ellipse cx={v.x} cy={BASE + 4} rx={90} ry={10} fill="#05030A" opacity={0.7} filter="url(#d1-shadow)" />
       {/* Light it spills on the counter, in front of it. */}
+      <ellipse cx={v.x} cy={BASE + 70} rx={70} ry={46} fill="url(#d1-glow-amber)" opacity={glow * 0.28} />
       <ellipse cx={v.x} cy={BASE + 16} rx={110} ry={18} fill="url(#d1-glow-amber)" opacity={glow * 0.55} />
       <path d={d} fill="url(#d1b-glass)" />
       <ellipse cx={v.x} cy={BASE - 50} rx={80} ry={70} fill="url(#d1-glow-amber)" opacity={glow * 0.5} />
@@ -288,8 +289,8 @@ export function FrameB({ t, life }: { t: number; life: number }) {
     )
   }
   // From the city: the calendar page for 14 Dec swings in the window; the clear sky gives its three.
-  const page = out3(seg(t, 4700, 5100))
-  const pageSwing = Math.sin(life / 900) * 2 + (1 - softOut(seg(t, 4700, 5300))) * 10
+  const page = out3(seg(t, 3500, 3950))
+  const pageSwing = Math.sin(life / 900) * 2 + (1 - softOut(seg(t, 3500, 4300))) * 12
   return (
     <g>
       <g transform={cam(0.3)}>
@@ -298,7 +299,7 @@ export function FrameB({ t, life }: { t: number; life: number }) {
       <g transform={cam(0.6)}>
         <Arch />
         {page > 0 && (
-          <g transform={`translate(1262 ${120 + (1 - page) * -60}) rotate(${pageSwing})`} opacity={page}>
+          <g transform={`translate(1262 ${172 + (1 - page) * -60}) rotate(${pageSwing})`} opacity={page}>
             <path d="M0 -58 L0 -30" stroke="#C9AEDC" strokeWidth={1.5} />
             <rect x={-46} y={-30} width={92} height={104} rx={6} fill="#F6E7D2" />
             <rect x={-46} y={-30} width={92} height={26} rx={6} fill="#C8436A" />
