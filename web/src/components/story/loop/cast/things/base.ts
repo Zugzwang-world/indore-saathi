@@ -1,0 +1,64 @@
+// The cast's shared measure and helpers (B14 CAST-T). One world scale for every piece that stands in the world:
+// at s = 1 an adult is PERSON_H (220) units tall, the middle shot; SHOT gives the three shot sizes' s. A bin, a lamp,
+// an auto drawn at the same s stand in true proportion to the person beside them. The system's pieces (chief, agents,
+// tokens, lanterns...) have their own sizes, given on each. Pure: no clock, no randomness.
+import { C, tf } from '../../engine/kit'
+
+export { C, tf }
+
+/** Joint angles and offsets by name (KIT's Pose: Record<string, number>). A missing joint is 0. */
+export type Pose = Record<string, number>
+
+/** Where a piece stands: its origin (feet or centre) and its scale. */
+export interface At { x: number; y: number; s?: number; o?: number }
+
+/** An adult's height at s = 1, in safe-area units. */
+export const PERSON_H = 220
+/** Units per metre at s = 1 (a 1.65 m adult is 220 units). */
+export const M = PERSON_H / 1.65
+/** The three shot sizes (ART.md): a person about 90, 220 and 420 units tall. */
+export const SHOT = { wide: 90 / PERSON_H, middle: 1, close: 420 / PERSON_H } as const
+
+export const rad = (d: number) => (d * Math.PI) / 180
+export const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
+export const mix = (a: number, b: number, p: number) => a + (b - a) * p
+/** A pose's joint, 0 when missing. */
+export const j = (p: Pose | undefined, k: string, d = 0) => (p && p[k] !== undefined ? p[k] : d)
+
+/** A circle as path data. */
+export const circ = (cx: number, cy: number, r: number, ry = r) =>
+  `M${(cx - r).toFixed(1)} ${cy.toFixed(1)}a${r} ${ry} 0 1 0 ${(2 * r).toFixed(1)} 0a${r} ${ry} 0 1 0 ${(-2 * r).toFixed(1)} 0Z`
+
+/** A rectangle as path data, with round corners. */
+export function box(x: number, y: number, w: number, h: number, rx = 0) {
+  if (!rx) return `M${x} ${y}h${w}v${h}h${-w}Z`
+  const r = Math.min(rx, w / 2, h / 2)
+  return `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}Z`
+}
+
+/** The end of a bone from (x, y), at angle a (degrees, 0 straight down, positive towards the facing side), length l. */
+export function bone(x: number, y: number, a: number, l: number): [number, number] {
+  return [x + Math.sin(rad(a)) * l, y + Math.cos(rad(a)) * l]
+}
+
+/** The stub palette, until ART's tokens land (loop/art/). Every colour a piece uses comes from here, by role. */
+export const PAL = {
+  ink: C.bezel,
+  skin: ['#C98B5E', '#A86E45', '#8A5636', '#D9A177'],
+  hair: '#1E1424',
+  cloth: ['#E07A5F', '#3D8C95', '#F2CC8F', '#8E5BA8', '#5C7A3A', '#D35F8D'],
+  metal: '#6E6480',
+  metalDark: '#3E3550',
+  stone: '#8A7A86',
+  wood: '#7A5236',
+  glass: '#FFD98A',
+  dead: '#2E2640',
+  ground: C.map.land,
+  paper: '#FFF3E6',
+  paperInk: '#2A1704',
+  amber: C.accent,
+  violet: C.model,
+  red: '#FF4D4D',
+  shadow: 'rgba(8, 4, 18, 0.45)',
+  agent: C.agent,
+} as const

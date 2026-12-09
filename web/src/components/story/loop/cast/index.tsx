@@ -360,3 +360,19 @@ export function StopIcon({ x, y, s = 1, stop, color = C.fg, o }: At & { stop: 0 
     </g>
   )
 }
+
+// ------------------------------------------------------------------ B14: the new cast (CAST-T)
+// Round 1's pieces above stay until ENGINE's merge deletes round 1's scenes and dial; then they go, and the new pieces
+// whose names they hold today (Citizen, Bin, Stall, CrewCart, Chief, Pin, StopIcon) are exported from here too. Until
+// then import those from the subfolders: Citizen from './people'; Bin, Stall, CrewCart from './things'; Chief, Pin,
+// StopIcon from './system'. Joint names for every Pose: docs/loop2/lanes/CAST-T.md.
+export { M, PERSON_H, SHOT, type Pose } from './things/base'
+export { AUTO_SEAT, Auto, Banner, CARD_W, Car, Cone, Phone, REPORT_AGENT, ReportCard, StreetLamp, wordLines } from './things'
+export {
+  AGENT_COLOR, AGENT_ICON, AGENT_NAME, Agent, BUCKET_MOUTH, BUCKET_SHAPE, Bucket, CHIEF_COLOR, CalendarPage, Icon,
+  Lantern, NightTile, Pool, RowStrip, TenEvenings, Token, bucketSlot, type NightKind,
+} from './system'
+export {
+  CITIZEN_DRESS, Electrician, Figure, Ladder, POSE, Patrol, PhoneInHand, SanitationCrew, TrafficPolice, Vendor, Volunteer, walk,
+  type CitizenWho, type Dress, type PersonProps,
+} from './people'
