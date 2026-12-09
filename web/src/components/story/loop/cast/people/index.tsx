@@ -230,6 +230,6 @@ export function Vendor(p: PersonProps) {
 
 export { POSE, walk } from './poses'
 export { autoPassenger, beckon, blinkAt, climb, foodcourtMan, idle, roadWoman, roadWomanAtEase, tipBin, vendorWork } from './acts'
-export { Crowd, WalkingCrowd, crowdDress, crowdPhones, type CrowdProps, type WalkingCrowdProps } from './crowd'
+export { Crowd, WalkingCrowd, crowdDress, crowdPhones, walkersAt, type CrowdProps, type WalkerAt, type WalkingCrowdProps } from './crowd'
 export { alive, carryLadder, glanceBack, nodAndPoint, pointAt, recoilFromBin, shrugAt, turnLag, turnToLight } from './acting'
 export { EMPTY_BIN, RELIGHT, emptyBin, guideAtGate, openGate, relight, relightPlan, setCone, standReady, walkBeside, type BagState, type ConeState, type RelightPlan } from './crews'

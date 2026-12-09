@@ -110,3 +110,17 @@ All pure functions of t (and life), exported from `cast`. The acting page shows 
 - `carryLadder(t, life?)` → { pose, x }, with `<CarriedLadder x y s pose flip h? />` drawn after the carrier: a ladder at the hip (the face stays clear), a stride every 1,150 ms.
 - `turnToLight(t, toward = 1, life?, at = 0)`: eyes first, head round (toward -1: right round, the shoulders follow), chin up, a squint in the glare at 600, easing to a smile by 1,400. `Crowd` and `WalkingCrowd` take `turnTo={{ x, at }}`: a ripple out from the light's x (0.5 ms a unit plus a seeded lag).
 - A held figure's small life: every person takes `life` (and `seed`, default from its x and y): a breath, a blink, a weight shift and a glance, never in step with its neighbours. Or `alive(pose, life, seed)` over any pose. Omit `life` and the pose is exactly as given.
+
+## Crowds and crews as people, not a block (02:24 IST)
+
+`WalkingCrowd` takes new props; with none of them it walks exactly as before (checked: the old walk's frames and ghost are pixel-identical), so nothing moves until S4 and LOOP opt in.
+
+- `rows` (1 to 3) with `depth` (0 to 1): each further row sets off 280 ms later, walks 10% slower, and is drawn smaller, higher, dimmer and cooler (it sinks toward the time's night).
+- `cluster` (default 4): clusters of two up to that many (3: two or three), with gaps between clusters. Each walker's pace is about 15% either side from the seed (part of it shared with their cluster).
+- `bob` (default 1): the step bob's size; 2 reads at the wide shot.
+- `overshoot` (units at s 1, default 0): the last step carries past their place and steps back over 450 ms, then the weight shift and the look about.
+- `spread` (units at s 1, default 0): each walker strays either side of the path, drifting with distance (none at the ends), clusters side by side; a group on a curved `path` reads as people.
+- `stopAt` (a scene x) and `release` (on t): they halt at a rope or a doorway, each row in turn, queued 30 units apart; from `release` they walk on, row by row.
+- `walkersAt(props)`: the same walk without the drawing (x, y, s, flip, pose, walking, step for each walker), for a scene that draws its own figures, such as the arrival's crews.
+
+Stills (page `?page=acting&act=`): `rows3ghost`, `ropeghost`, `pathghost`, `crewsghost`. 6.3 with `cluster={3} bob={2} overshoot={12} spread={14}` (a local edit, not committed): `b6s3-newprops-sheet.png` and `-ghost.png`. The arrival's crews are LOOP's own figures (ring/index.tsx), not WalkingCrowd: `walkersAt` is for them.
