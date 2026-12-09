@@ -100,7 +100,8 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
         <EndCard t={t} uid={uid} />
         <Apart t={t} sm={sm} say={say} />
         <Lights blur={12} strength={0.9} mode="screen">
-          <WindowLight x={WINDOW.x} y={WINDOW.y} k={win.light} />
+          {/* the window leaves in 2.2: its light goes with it (the frame budget, list 7) */}
+          {t < STEP1_END + 800 && <WindowLight x={WINDOW.x} y={WINDOW.y} k={win.light} />}
           <BeadLights t={t} sm={sm} />
         </Lights>
       </Camera>
