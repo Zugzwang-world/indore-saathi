@@ -449,7 +449,8 @@ export const MiniTreeDefs = memo(function MiniTreeDefs({ id, narrow }: { id: str
       {/* The same tree further back (list 4: rows of depth, darker, never a haze): opaque, its lit edge and leaves dim. */}
       <g id={`${id}-far`}>
         <BarkTree bark={bark} lit={bark} w={7} litColor={MODEL.dim} />
-        {LEAVES.map((n) => <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={12} fill={MODEL.dim} />)}
+        {/* All its leaves as one path (the frame budget: about 150 of these stand at once). */}
+        <path d={LEAVES.map((n) => { const x = nx(n.x, narrow), y = n.y - 6; return `M${(x - 12).toFixed(1)} ${y}a12 12 0 1 0 24 0a12 12 0 1 0 -24 0` }).join('')} fill={MODEL.dim} />
       </g>
     </defs>
   )
