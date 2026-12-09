@@ -9,7 +9,7 @@ import { MachineLights, MachineSet } from '../../sets'
 import { Apart, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
-import { ARRIVE, CARD, ROW, SHOTS, STEP1_END, STEP2_END, WINDOW, onStage } from './model'
+import { ARRIVE, CARD, PASSES, ROW, SHOTS, STEP1_END, STEP2_END, WINDOW, onStage } from './model'
 import { BeadDefs, Label, MUTED, WindowLight } from './props'
 import { Room } from './room'
 import { Same18 } from './same18'
@@ -27,11 +27,11 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
         {/* the vessels and the window's things belong to the set: the near arcade passes in front of them */}
         <MachineSet part="buckets" view={view} uid={uid}>
-          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} names={phase(t, 700, 500, 'out') * (1 - phase(t, 8600, 400, 'inOut'))} />
+          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} names={phase(t, 700, 500, 'out') * (1 - phase(t, 8600, 400, 'inOut'))} held={0.3 + 0.7 * phase(t, PASSES.dark.city - 600, 500, 'inOut')} />
         </MachineSet>
         <Same18 t={t} say={say} />
         {(['garbage', 'traffic', 'dark'] as const).map((id) => (
-          <PassCard key={id} t={t} id={id} sm={sm} reads={readsAt(t, id)} show={id === 'dark' ? 1 : phase(t, ARRIVE[id].at, 160, 'out')} />
+          <PassCard key={id} t={t} id={id} sm={sm} reads={readsAt(t, id)} readsLabel={say('reads')} show={id === 'dark' ? 1 : phase(t, ARRIVE[id].at, 160, 'out')} />
         ))}
         <Beads t={t} life={life} sm={sm} />
         <Apart t={t} sm={sm} say={say} />

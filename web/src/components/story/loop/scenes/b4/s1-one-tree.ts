@@ -42,7 +42,7 @@ const LEVEL: [number, number][] = [
   [0, 0],
   [TRAVEL[0] + TRAVEL[1], 450], // the trunk, as the front arrives (2,350)
   [2950 + D, 520], // the root's split: the stream parts, most of it to "No"
-  [3600 + D, 420],
+  [3620 + D, 420], // a 150 ms pause at each asked fork while the row "chooses" (list 4)
   [4200 + D, 330],
   [4560 + D, 270],
   [4880 + D, 230],
@@ -73,6 +73,8 @@ export const ASKED: { id: number; at: number; until: number }[] = (() => {
 })()
 /** "No" and "Yes" land with the root's split. */
 export const YES_NO_AT = 3150 + D
+/** When the row chooses at each asked fork (in the pause before it goes on): its Yes or No lands then (list 4). */
+export const CHOSEN = [LEVEL[2][0], LEVEL[3][0], LEVEL[4][0]].map((at) => at - 150)
 
 /** How far the limb leading to `id` has grown (the inflow along the floor is -2: it runs behind the bead's front). */
 export function grow1(t: number, id: number): number {
@@ -116,7 +118,11 @@ export function light1(t: number, id: number): number {
 
 /** The stream's light, and the beads in it, from the moment the row's bead sets off. */
 export const stream1 = (t: number) => phase(t, TRAVEL[0], 500, 'out')
-export const beads1 = (t: number) => phase(t, TRAVEL[0] - 50, 400, 'out')
+/** List 4: after the first row has walked its way, every row pours in behind it (the pour's front, from 5,000), and by
+ *  the hold they rest in piles at the leaves they reached. */
+export const beads1 = (t: number) => phase(t, 5000, 300, 'out')
+export const pour1 = (t: number) => Math.max(0, (t - 5000) / 1000) * 520
+export const piles1 = (t: number) => phase(t, 5900, 1100, 'out')
 
 /** The root's queue: the rows line up under the fork while the question is asked (2,750 to 3,400), the gate opens with
  *  the split (3,450), and the stream's own beads stay on the floor until the line has gone up (3,950). */
@@ -144,7 +150,7 @@ export const SHOTS1: Shot[] = (() => {
   out.push({ at: Math.round(mid), x: m.x + 80, y: 560, zoom: 0.9, ease: 'in' })
   out.push({ at: TRAVEL[0] + TRAVEL[1], x: R.x + 40, y: 600, zoom: 1.04, ease: 'out' })
   // Up with the trunk to the whole tree, then still while the questions are asked (list 3: lock the camera).
-  out.push({ at: LEVEL[1][0] + LEVEL[1][1], x: 800, y: 434, zoom: 0.92, ease: 'inOut' })
-  out.push({ at: S1.figureAt, x: 800, y: 430, zoom: 0.92, ease: 'inOut' })
+  out.push({ at: LEVEL[1][0] + LEVEL[1][1], x: 790, y: 404, zoom: 0.97, ease: 'inOut' })
+  out.push({ at: S1.figureAt, x: 790, y: 402, zoom: 0.97, ease: 'inOut' })
   return out
 })()

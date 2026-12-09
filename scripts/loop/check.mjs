@@ -7,7 +7,7 @@
 //   node scripts/loop/check.mjs URL [--size 1920x1080] [--shots DIR] [--wait MS] [--json]
 //   node scripts/loop/check.mjs --timing URL [--json]      gate M8: each step's length from the stage's own registry (the
 //        dev page's window.__scene.steps, which the store plays: loop/scenes/index.ts, a beat's module or its stub), its
-//        rate and hold from loop.json (what the store reads), the total at rate 1, the arrival's build and the closing
+//        rate and hold from loop.json (what the store reads), the total at rate 1, the arrival's build (its life clock, the hook line last) and the closing
 //        page's build (its CSS build animations, from document.getAnimations(): the last finite one's end, and the time it
 //        was seen to settle). Exit 1 when the fourteen steps take more than 115 s at rate 1 or the closing page more than 8 s.
 //
@@ -138,6 +138,22 @@ if (args.includes('--timing')) {
   await page.waitForTimeout(60);
   const closing = await build();
   closing.settled += 60;
+  // The arrival's build runs on the life clock, not in CSS (LOOP's ring draws itself, the chief and his agents step in,
+  // the hook line fades in last): on the capture clock, step its life from 0 and find when the hook line is whole.
+  await open(urlFor({ chapter: '', capture: '' }));
+  const life = await page.evaluate(async () => {
+    const op = () => { const e = document.querySelector('.lp-a-hook'); return e ? Number(getComputedStyle(e).opacity) : null; };
+    let whole = null;
+    for (let t = 0; t <= 6000; t += 50) {
+      window.__seek(0, t);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const o = op();
+      if (o === null) return { hook: false, built: null };
+      if (o >= 0.999) { if (whole === null) whole = t; } else whole = null;
+    }
+    return { hook: true, built: whole };
+  });
+  arrival.life = life.built;
   await browser.close();
   const total = steps.reduce((t, s) => t + s.ms, 0);
   const onStage = steps.reduce((t, s) => t + s.stage_ms, 0);
@@ -154,7 +170,7 @@ if (args.includes('--timing')) {
       console.log(`  ${`${s.beat}.${s.step}`.padEnd(5)} ${String(s.id).padEnd(18)} ${(s.ms / 1000).toFixed(1).padStart(5)} s  ${String(s.rate).padStart(4)}  ${(s.stage_ms / 1000).toFixed(1).padStart(6)} s  ${s.hold ? 'hold ' : 'plays'}  ${s.stub ? 'stub' : 'its lane\'s'}`);
     }
     console.log(`  total at rate 1: ${(total / 1000).toFixed(1)} s of motion in ${steps.length} steps (limit ${LIMIT_MS / 1000} s); on stage at the rates: ${(onStage / 1000).toFixed(1)} s`);
-    console.log(`  the arrival's build: ${arrival.animations ? `${(arrival.end / 1000).toFixed(1)} s by its ${arrival.animations} animations, ${arrival.settled < 100 ? 'settled by the time the page had loaded' : `settled after ${(arrival.settled / 1000).toFixed(1)} s`}` : 'no build animation (on screen at once)'}`);
+    console.log(`  the arrival's build: ${arrival.life !== null && arrival.life !== undefined ? `${(Math.max(arrival.life, arrival.end) / 1000).toFixed(1)} s (its life clock: the hook line whole at ${(arrival.life / 1000).toFixed(2)} s; its CSS: ${(arrival.end / 1000).toFixed(1)} s)` : `the hook line not found or never whole; its CSS: ${(arrival.end / 1000).toFixed(1)} s`}`);
     console.log(`  the closing page's build: ${(closing.end / 1000).toFixed(1)} s by its ${closing.animations} animations, settled after ${(closing.settled / 1000).toFixed(1)} s (limit ${CLOSING_MS / 1000} s)`);
     console.log(fails.length ? `timing: FAIL: ${fails.join('; ')}` : 'timing: pass');
   }

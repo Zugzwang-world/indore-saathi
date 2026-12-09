@@ -46,11 +46,11 @@ export const WALL = (() => {
 })()
 
 /** Tonight's three rows on the floor below the wall: the bins, the jam, the dark road (their story order, top down). */
-export const TONIGHT_ROWS = { x: ARCH_IN.cx + 40, s: 0.9, y: { garbage: 790, traffic: 842, dark: 894 } as const }
+export const TONIGHT_ROWS = { x: ARCH_IN.cx + 40, s: 0.9, y: { garbage: 786, traffic: 834, dark: 882 } as const }
 
 /** The camera's last shot in beat 3 (safe-area units; the stage's centre is 800 by 450): the counts in the arch's head
  *  down to tonight's last row, inside the safe area. */
-export const B3_LAST_SHOT = { x: 800, y: 560, zoom: 1.22 }
+export const B3_LAST_SHOT = { x: 800, y: 540, zoom: 1.12 }
 
 /** For S3's beat 4: everything its first frame needs to pick up where beat 3 leaves. Rows are ROW-shaped: 18 beads at
  *  b2/model's cellDx(i) times `s`, a bead's radius 15 x ROW.bead x s, the head chip 128 by 54 at x - 466 s. */
