@@ -140,18 +140,16 @@ export function CrewCart({ x, y, s = 1, roll = 0, flip, o }: At & { roll?: numbe
   )
 }
 
-/** A place on the city's map, as a lamp: a dim dot, or lit amber with its halo. About its centre. Few nodes (56 of these
- * share a frame): the halo is two soft discs, not a gradient. */
+/** A place on the city's map, as a lamp: a dim dot, or lit amber with its halo (one shared gradient). About its centre. */
 export function PlaceLamp({ x, y, s = 1, on = 0 }: At & { on?: number }): ReactElement {
   const l = clamp01(on)
   return (
     <g transform={tf(x, y, s)}>
       {l < 1 && <circle r={5.5} fill={C.map.lit} opacity={1 - l} />}
       {l > 0 && (
-        <g opacity={l} fill={C.accent}>
-          <circle r={26} opacity={0.1} />
-          <circle r={14} opacity={0.24} />
-          <circle r={7} />
+        <g opacity={l}>
+          <Glow x={0} y={0} r={28} k={1.3} />
+          <circle r={7} fill={C.accent} />
           <circle r={2.6} cx={-1.5} cy={-1.5} fill={C.fg} />
         </g>
       )}
