@@ -954,3 +954,25 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **6.1:** one arc for tonight's tile into the ribbon, which visibly gains it; one lap with each stop reacting, the hold cut to about 1.5 s.
   - **6.2:** the lantern raised so the clouds bloom from it; the nights as tiles of at least 40 px flown from the lantern into a pile, one against thirteen; the 3 crews large inside the gold cloud.
   - **6.3:** 6.2's words cleared before the cloud opens; a large clock at 17:30 that shrinks to its corner; labels one at a time on their objects; the woman's phone beat in the foreground, with the end lines 1.5 s later.
+- 03:38 **KIT's perf pass merged** (`3996fde`). **GATE's M8 frame budget had been measured on React's development build.** The dev page runs under `vite dev` in StrictMode, and about 10 of 6.1's 21 ms per frame is React's dev-only code.
+  - **On a production build of the dev page** (back to back, the Mac at load 9 to 14), all nine failing steps have medians under 12 ms:
+    - 1.1: 4.7 ms median, 12.7 ms worst
+    - 1.2: 4.4, 11.7
+    - 2.2: 3.0, 7.5
+    - 4.1: 2.4, 7.9
+    - 5.1: 6.1, 9.0
+    - 5.2: 6.0, 27.5
+    - 6.1: 7.7, 19.6 (2 frames over 33 ms)
+    - 6.2: 10.2, 21.8 (1 frame over)
+    - 6.3: 6.4, 28.7 (**22 of 600 frames over 33 ms**)
+  - Removing one thing at a time: SVG filters are the real cost, chiefly a rim filter per person in a crowd. With filters off, 6.3 has 0 frames over 33 ms. The bloom is not what breaks the budget.
+  - Kit change: `Glow` is one circle on a gradient shared by colour, with its strength as `fill-opacity`. The stills differ by at most 2 levels.
+  - New tools in `kit/dev/`: ablate.mjs, census.mjs and hot.mjs.
+  - Per-lane lists, by elements redrawn every frame:
+    - S1: back-row people without rim; the static set in `<Layer still>`; 5.1's pools memoised; an invisible NightWindow per night deleted.
+    - S2: `Bead` memoised.
+    - S3: `RowStrip` memoised.
+    - S4: 6.1's 360 NightWindows as one memoised group; `NightScene` memoised; **6.3's 30 rim filters, the one step still over budget**.
+- 03:38 **Calls.**
+  - M8's frame budget is measured on a production build of the dev page (KIT's command), since the site ships the production build. GATE's `loop2-timed.mjs` switches to it.
+  - The lists go to the lanes as low-priority addenda, except S4's 6.3 rim filters, which come first.
