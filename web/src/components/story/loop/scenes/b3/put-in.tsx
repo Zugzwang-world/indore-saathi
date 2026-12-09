@@ -1,9 +1,9 @@
 // Beat 3, step 1: "What we put in" (0 to 8,000 ms). In front of the dark wall of nights the six ingredients of the
 // simulation arrive one by one, each a small thing with its own small action, drawn in light with no outlines: Indore's
 // places light as pins drop; a festival string lights bulb by bulb; rain falls from a cloud; a crowd gathers at a venue; a
-// bin fills as people pass (how a city behaves); a crew walks its round past a woman with her phone. Step 2 pours each into
+// bin fills as people pass (how a city behaves); an electrician carries his ladder in as a woman points out the fault. Step 2 pours each into
 // the arch on its own arc, at its own speed (pourAt).
-import { Bin, Pin, SanitationCrew, Citizen, walk } from '../../cast'
+import { Bin, Pin, Citizen, Electrician, CarriedLadder, carryLadder, pointAt } from '../../cast'
 import { NightTile } from '../../cast'
 import { BRASS, CLAY, LAMP, alpha } from '../../art'
 import { hash, phase } from '../../kit'
@@ -140,14 +140,22 @@ function Behaves({ k }: { k: number }) {
   )
 }
 
-function People({ k, life }: { k: number; life: number }) {
-  const x = lerp(-150, 40, k)
+/** People reporting and crews on shift, at three times their first size (CAST-P's acting): a woman turns and points
+ *  out the fault up the street, then an electrician walks in with his ladder at the hip, one stride, and settles (his
+ *  knees ease straight). Both breathe and blink on `life`, given to the acting (not again to the figure, so the ladder
+ *  stays in his hand). */
+const PEOPLE = { s: 1.26, y: 112, crewX: -160, walkAt: 300, walkFor: 1150, womanX: 250, pointAt: 150, angle: 125, ladder: 130 }
+function People({ t, life }: { t: number; life: number }) {
+  const w = t - PEOPLE.walkAt
+  const lad = carryLadder(Math.min(Math.max(0, w), PEOPLE.walkFor), life)
+  const settle = phase(w, PEOPLE.walkFor, 350, 'inOut')
+  const pose = { ...lad.pose, kneeF: (lad.pose.kneeF ?? 0) * (1 - settle), kneeB: (lad.pose.kneeB ?? 0) * (1 - settle), y: (lad.pose.y ?? 0) * (1 - settle) }
+  const ex = PEOPLE.crewX + lad.x * PEOPLE.s
   return (
     <g>
-      <g transform="scale(2.1)">
-        <Citizen who={1} x={70} y={60} s={0.42} />
-        <SanitationCrew x={x * 0.7} y={60} s={0.42} pose={walk(life / 140, k < 1 ? 1 : 0.2)} />
-      </g>
+      <Citizen who={1} x={PEOPLE.womanX} y={PEOPLE.y} s={PEOPLE.s} flip pose={pointAt(t, PEOPLE.angle, life, PEOPLE.pointAt)} />
+      <Electrician x={ex} y={PEOPLE.y} s={PEOPLE.s} pose={pose} ladder={0} />
+      <CarriedLadder x={ex} y={PEOPLE.y} s={PEOPLE.s} pose={pose} h={PEOPLE.ladder} />
     </g>
   )
 }
@@ -192,7 +200,7 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
             case 'monsoon': return <Monsoon k={act} t={t} />
             case 'events': return <Venue k={act} />
             case 'behaves': return <Behaves k={act} />
-            default: return <People k={act} life={life} />
+            default: return <People t={t - g.at} life={life} />
           }
         }
         return (
