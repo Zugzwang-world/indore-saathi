@@ -131,3 +131,11 @@
   92% { opacity: 1; }
   100% { transform: rotate(360deg); opacity: 0; }
 }
+
+/* In the phone's list (LoopPanel under 700 px wide) the page has no box of its own to fill: it takes its height from its
+   content, sizes from its width, and the three steps stack. */
+.lp-narrow .lp-future { container-type: inline-size; height: auto; min-height: auto; overflow: visible; }
+.lp-narrow .lp-f-in { --u: calc(100cqw / 460); height: auto; padding: calc(var(--u) * 24) 12px; gap: calc(var(--u) * 22); }
+.lp-narrow .lp-f-steps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: calc(var(--u) * 30); }
+.lp-narrow .lp-f-step { grid-row: auto; grid-template-rows: none; }
+.lp-narrow .lp-f-art { height: calc(var(--u) * 120); }
