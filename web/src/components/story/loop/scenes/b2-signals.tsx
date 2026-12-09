@@ -11,6 +11,7 @@ import { C, FONT_DISPLAY, FONT_TEXT, arc, lerp, lin, ph, smooth } from '../engin
 import type { Thread } from '../data'
 import type { SceneArgs, SceneModule } from '../engine/types'
 import { say as sayAt } from '../figs'
+import { FEAT_COLUMN } from '../words'
 import { BUCKETS, Clock, HeroChip, MIN_U, ModelGlow, NAME_U, Pin, TOKEN_S, Tray, TrayLip, heroSize, hoursOf, safe, signalsOf, slotOf, splitCount, trayLines, valueOf } from './b2-parts'
 
 const DURATION = 12000
@@ -144,7 +145,7 @@ function SignalsScene(a: SceneArgs): ReactElement {
         const o = ph(t, AMBER_AT + 200 + k * 150, 500)
         if (o <= 0) return null
         const y = CHIP.y - chipH / 2 + 30 + k * 104
-        const name = wrap(s.name, 13, 1)[0] ?? ''
+        const name = FEAT_COLUMN[s.key] ?? wrap(s.name, 13, 1)[0] ?? ''
         return (
           <g key={s.key} opacity={o}>
             {name && <text x={LEFT_X} y={y} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={MIN_U} fill={C.fg}>{name}</text>}

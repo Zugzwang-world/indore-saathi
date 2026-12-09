@@ -12,6 +12,14 @@ export const FEAT_WORD: Record<string, string> = {
   photo_verified: 'a verified photo', urgency: 'urgency', old_city: 'old city lanes',
 }
 
+/** A signal's name in at most 13 characters, for beat 2's before-and-after column, under his place's name (so "here" goes).
+ *  A signal not listed keeps its short plain name (FEAT_WORD), cut to the column. */
+export const FEAT_COLUMN: Record<string, string> = {
+  c1: 'last night', c7: 'last 7 days', c14: 'last 14 days', c28: 'last 28 days', c7_place: 'all day', neigh_c7: 'neighbours',
+  lights_out: 'lights out', backlog: 'open issues', backlog_agent: 'city-wide', ttf_recent: 'hours to fix', capacity: 'crews',
+  people: 'people', photo_verified: 'photo checked', verified_28d: 'verified',
+}
+
 /** What each signal means, in a longer plain line (for a title or an aria-label). */
 export const FEATURE: Record<string, string> = {
   c1: 'reports in this slot, yesterday', c7: 'in this slot, last 7 days', c14: 'in this slot, last 14 days', c28: 'in this slot, last 28 days',
