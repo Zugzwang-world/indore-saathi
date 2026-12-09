@@ -1380,3 +1380,17 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 - 04:47 **Strangers, round 9 on beat 4 and round 10 on beat 6: 3 of 3 each.**
   - 4.3: "The 199-tree forest shrinks into one lantern labelled 'Sanitation: 199 trees', which multiplies into a grid of lanterns ... trained once."
   - 6.2: "a golden Day 90 bubble (13 event nights seen) that predicts a crowd 12.6 times larger, more lights out and more garbage".
+- 04:50 **check.mjs on loop2 after S2, S3 and S4's merges:** all 16 screens' numbers come from the files, with no banned word. Timing: 110.9 s of 115, and the closing page settles at 7.7 of 8 s.
+- 04:50 **Critics, round 9 on beat 4** (read, comp, char, light, motion, cont, info, craft, true):
+  - 4.1: A 2,3,2,3,2,3,2,2,4; B 2,2,2,3,2,3,2,2,4
+  - 4.2: A 2,3,2,3,3,3,2,2,3; B 2,3,2,3,3,3,2,2,3
+  - 4.3: A 3,2,2,3,2,3,2,3,4; B 3,2,2,3,2,3,3,3,4
+  - Both: two questions on screen at once in 4.1; the heap's shrink does not read in 4.2; the 4.3 labels break.
+- 04:50 **Critics, round 10 on beat 6:**
+  - 6.1: A 3,2,2,3,3,3,2,2,4; B 2,2,2,3,2,3,2,2,4
+  - 6.2: A 3,3,2,4,3,4,3,2,4; B 3,3,2,3,2,3,3,2,4
+  - 6.3: A 3,2,3,3,2,3,2,2,4; B 3,2,3,3,2,3,3,2,4
+  - Both: the learned lines pile up in 6.2; 6.1's 181 is too small; 6.3's crowd slides on one line and buries the crews.
+- 04:50 **The last lists, due 05:15.**
+  - **S3, list 11:** one question at a time in 4.1; the heap's dashed first outline in 4.2, with the slices leaving it; 4.3's labels.
+  - **S4, list 13:** the learned lines one at a time beside their objects, with 12.6× smaller than 13; a large 180 to 181; the crowd in clusters behind the crews.
