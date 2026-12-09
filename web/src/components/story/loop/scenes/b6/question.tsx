@@ -15,7 +15,7 @@ import { Label, NIGHTS, NightWindow, SEEN1, SEEN90, WORLD, archPath, orbitAt, sA
 import { Q } from './time'
 
 /** The two arches, in safe units. Their insides show BCC at INSIDE.k of full size, FOCUS (Gate 2) at the arch's centre. */
-export const ARCH = { w: 560, h: 470, foot: GROUND, crown: GROUND - 470 }
+export const ARCH = { w: 560, h: 410, foot: GROUND, crown: GROUND - 410 }
 export const ARCH_X = [SAFE_W * 0.2625, SAFE_W * 0.7375] as const
 export const INSIDE = { k: 0.75, ground: GROUND - 40 }
 export const FOCUS = { x: BCC_ANCHORS.gate2.x, y: GROUND }
@@ -116,7 +116,7 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
           })}
         </Arch>
         <Label x={ARCH_X[0]} y={ARCH.foot + 56} size={30} color={C.muted} o={shown(t, Q.day1 + 800, 300)}>{say('crowd1')}</Label>
-        <Label x={ARCH_X[0] - 30} y={ARCH.crown + 140} size={46} weight={900} color="#d8cbe6" rotate={-7} o={shown(t, Q.guesses, 260) * 0.95}>{say('guesses')}</Label>
+        <Label x={ARCH_X[0] - 30} y={ARCH.crown + 120} size={46} weight={900} color="#d8cbe6" rotate={-7} o={shown(t, Q.guesses, 260) * 0.95}>{say('guesses')}</Label>
         <Heading side={0} t={t} title={say('day1')} seen={say('seen1')} count={SEEN1.length ? 1 : 0} />
       </g>
       {!step3 && (
@@ -168,8 +168,8 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
   const x = ARCH_X[side]
   return (
     <g>
-      <Label x={x} y={ARCH.crown - 96} size={50} weight={900} color={side === 1 ? C.fg : C.muted} o={shown(t, Q.nights + 300 + side * 400, 300)}>{title}</Label>
-      <Label x={x} y={ARCH.crown - 14} size={30} weight={700} color={side === 1 ? C.fg : C.muted} o={count > 0 ? shown(t, Q.nights + 700 + side * 400, 300) : 0}>{seen}</Label>
+      <Label x={x} y={ARCH.crown - 185} size={50} weight={900} color={side === 1 ? C.fg : C.muted} o={shown(t, Q.nights + 300 + side * 400, 300)}>{title}</Label>
+      <Label x={x} y={ARCH.crown - 88} size={30} weight={700} color={side === 1 ? C.fg : C.muted} o={count > 0 ? shown(t, Q.nights + 700 + side * 400, 300) : 0}>{seen}</Label>
     </g>
   )
 }
@@ -177,7 +177,7 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
 /** Where night j of a crown's row lands (centred over its arch). */
 export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: number } {
   const gap = 26
-  return { x: ARCH_X[side] + (j - (n - 1) / 2) * gap, y: ARCH.crown - 56 }
+  return { x: ARCH_X[side] + (j - (n - 1) / 2) * gap, y: ARCH.crown - 138 }
 }
 
 /** The orbit letting go (the loop shrinks back), and the two memories flying to their crowns. */

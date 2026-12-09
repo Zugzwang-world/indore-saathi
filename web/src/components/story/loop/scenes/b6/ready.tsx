@@ -186,7 +186,7 @@ function Arrivals({ t, life }: { t: number; life: number }): ReactElement {
         const start = R.arrive + rush(j, n, 900, 11)
         const k = ph(t, start, 900, ARRIVE)
         const x = mix(sp.x + from * 420, sp.x, k)
-        return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={sp.y} s={WS * sp.s * 2} flip={from > 0} o={shown(t, start, 160)}
+        return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={sp.y} s={WS * sp.s} flip={from > 0} o={shown(t, start, 160)}
           walk={k > 0 && k < 1 ? (t - start) / 125 : undefined} pose={{ ease: 0.7, breath: life > 0 ? 0.5 + 0.5 * sway(90 + j, life, 0.3) : 0 }} />
       })}
       <Person who="road" x={mix(A.womanFrom.x, A.womanTo.x, q)} y={A.woman.y} s={WS * A.woman.s} o={shown(t, R.arrive + 200, 200)}
@@ -198,10 +198,10 @@ function Arrivals({ t, life }: { t: number; life: number }): ReactElement {
 /** Each action's one figure, small beside it, landing as the action does, in the model's order. */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
   const at: Record<string, { x: number; y: number; t: number }> = {
-    crowd: { x: A.gate2.x + 30, y: GROUND - 200, t: R.crowd + 700 },
-    garbage: { x: A.bins.x + 120, y: GROUND - 210, t: R.garbage + 600 },
-    light: { x: A.deadLampHead.x + 150, y: A.deadLampHead.y + 40, t: R.light + 700 },
-    traffic: { x: A.police.x - 120, y: GROUND - 170, t: R.traffic + 400 },
+    crowd: { x: A.gate2.x + 40, y: GROUND - 290, t: R.crowd + 700 },
+    garbage: { x: A.bins.x + 110, y: GROUND - 190, t: R.garbage + 600 },
+    light: { x: A.deadLampHead.x - 60, y: A.deadLampHead.y - 70, t: R.light + 700 },
+    traffic: { x: A.police.x - 40, y: GROUND - 175, t: R.traffic + 400 },
   }
   return (
     <g>
