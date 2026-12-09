@@ -8,7 +8,7 @@
 import type { ReactElement } from 'react'
 import type { AgentId } from '../../../../../../shared/types'
 import type { SceneArgs } from '../../engine/types'
-import { LIGHT, Label, LAMP, NIGHT } from '../../art'
+import { CHIEF, LIGHT, Label, LAMP, NIGHT } from '../../art'
 import {
   BinBag, Citizen, CrewCart, EMPTY_BIN, Electrician, Ladder, Patrol, RELIGHT, SanitationCrew, TrafficPolice, Volunteer, emptyBin, handAt,
   inPool, openGate, relight, roadWomanAtEase, walkBeside, type PersonProps,
@@ -19,7 +19,7 @@ import { CITY_ANCHORS, CITY_SHOTS, CitySet } from '../../sets'
 /** The crews at Gate 2 and the bins stand under the gate's lanterns. */
 const GATE_LIGHT = { k: 0.72, side: 1, color: LAMP.warm, rim: 0.8 }
 import { Bcc } from '../b1/bcc'
-import { CHEAT, FRAME, SPOT, sAt } from '../b1/staging'
+import { CHEAT, DEPTH, FRAME, SPOT, onFrame, sAt } from '../b1/staging'
 import { FIGURE_AT as F1, Forecast, LEN as STEP1, MAP } from './forecast'
 import { HomeSparks, type Fixed } from './home'
 
@@ -72,6 +72,10 @@ const FIXED: Fixed[] = [
   { id: 'traffic', x: SPOT.gate.x, y: SPOT.gate.y - 45, at: HOME_AT + 450 },
 ]
 
+/** The placing: one decision every PLACE_GAP ms from PLACE_AT, its words large first, then its crew set down. */
+const PLACE_AT = 100
+const PLACE_GAP = 520
+
 const CREW: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = {
   event_ops: Volunteer, sanitation: SanitationCrew, traffic: TrafficPolice, women_safety: Patrol,
 }
@@ -111,7 +115,10 @@ export function CrewsFirst(a: SceneArgs) {
   const gateLight = inPool({ side: 1, color: LAMP.warm }, 0.72)
 
   const spots = labelSpots(tn.decisions)
-  const words = 1 - phase(u, 2100, 300, 'in')
+  const words = 1 - phase(u, 2500, 300, 'in')
+  // BCC's decisions first (the venue, then its parking road), the rest after
+  const rank = (id: string) => (id === 'bcc' ? 0 : id.startsWith('bcc') ? 1 : 2)
+  const placed = tn.decisions.map((d, i) => ({ d, i })).sort((x, y) => rank(x.d.place_id) - rank(y.d.place_id) || x.i - y.i).map((e, j) => ({ ...e, j }))
   return (
     <g>
       {dis < 1 && (
@@ -119,22 +126,37 @@ export function CrewsFirst(a: SceneArgs) {
           <Camera t={u} view={a.view} shots={CITY_SHOTS_2} life={a.life}>
             <CitySet time="night" view={a.view} uid="s1-b5" />
             <Forecast a={a} t={F1} fade={phase(u, 0, 300)} />
-            {tn.decisions.map((d, i) => {
-              const { p, below } = spots[i]
-              const go = phase(u, 200 + i * 220, 900, 'snap')
+            {/* The chief places the crews, one at a time (S1 list 3, item 6): his mint light carries each crew down onto its
+                pool, BCC's first and largest. */}
+            {placed.map(({ d, i, j }) => {
+              const { p } = spots[i]
+              const T = PLACE_AT + j * PLACE_GAP
+              const go = phase(u, T + 300, 520, 'inOut')
+              if (go <= 0) return null
               const Piece = CREW[d.agent] ?? Volunteer
-              const x = MAP.x + (p.x - MAP.x) * go, y = 80 + (p.y - 4 - 80) * go - Math.sin(Math.PI * go) * 90
-              const ly = below ? p.y + 46 / cityZ : p.y - 66 / cityZ
+              const top = { x: MAP.x, y: MAP.y - 420 / MAP.zoom }
+              const x = top.x + (p.x - top.x) * go, y = top.y + (p.y - 4 - top.y) * go - Math.sin(Math.PI * go) * 40 / cityZ
+              const big = d.place_id === 'bcc' ? 0.44 : d.place_id.startsWith('bcc') ? 0.36 : 0.27
+              const hand = Math.sin(Math.PI * Math.min(1, go * 1.1)) * (1 - phase(u, T + 820, 300))
               return (
                 <g key={d.place_id + i}>
-                  <Piece x={x} y={y} s={0.3 / cityZ} />
-                  <g transform={`translate(${p.x} ${ly}) scale(${1 / cityZ})`}>
-                    <Label x={0} y={0} text={`${d.from} ${d.what}`} size={30} anchor="middle" long o={phase(u, 900 + i * 220, 300) * words} />
-                  </g>
+                  {hand > 0 && <Glow x={x} y={y - 60 / cityZ} r={90 / cityZ} color={CHIEF} k={0.85 * hand} />}
+                  <Piece x={x} y={y} s={big / cityZ} />
                 </g>
               )
             })}
           </Camera>
+          {placed.map(({ d, i, j }) => {
+            const { p, below } = spots[i]
+            const T = PLACE_AT + j * PLACE_GAP
+            const on = phase(u, T, 220, 'out')
+            if (on <= 0) return null
+            const shrink = phase(u, T + 480, 320, 'inOut')
+            const lens = lensAt(u, CITY_SHOTS_2, a.view)
+            const spot = onFrame(lens, DEPTH.near, p.x, below ? p.y + 46 / cityZ : p.y - 66 / cityZ)
+            const x = 800 + (spot.x - 800) * shrink, y = 790 + (spot.y - 790) * shrink
+            return <Label key={d.place_id + i} x={x} y={y} text={`${d.from} ${d.what}`} size={42 - 12 * shrink} anchor="middle" long o={on * words} />
+          })}
         </g>
       )}
       {dis > 0 && (
@@ -184,7 +206,7 @@ export function CrewsFirst(a: SceneArgs) {
         </g>
       )}
       {u >= 1400 && u < 2900 && (
-        <Label x={64} y={214} text={a.say('crews')} size={46} o={phase(u, 1400, 400, 'out') * (1 - phase(u, 2600, 300))} />
+        <Label x={64} y={874} text={a.say('crews')} size={46} o={phase(u, 1400, 400, 'out') * (1 - phase(u, 2600, 300))} />
       )}
       {/* On the dark road's foot, clear of the lamps and the crews. */}
       <Label x={64} y={874} text={a.say('fixed')} size={46} long o={phase(u, HOME_AT + 100, 500, 'out')} />

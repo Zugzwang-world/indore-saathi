@@ -98,7 +98,7 @@ export function Forecast({ a, t, fade = 0 }: { a: SceneArgs; t: number; fade?: n
       {bcc && <Pool x={B.x} y={B.y} s={B.s * 1.15} chance={bcc.in10 / 10} k={swap} tilt={1} />}
       <BccOnMap x={B.x} y={B.y} z={z} lit={0.4 + 0.6 * swap} />
       {/* BCC named as the landmark it is (list 3, item 5) */}
-      <Label x={B.x - 70 / z} y={B.y + 14 / z} text="BCC" size={30} anchor="end" o={phase(t, 1800, 400, 'out')} />
+      <Label x={B.x - 70 / z} y={B.y + 14 / z} text="BCC" size={30} anchor="end" o={phase(t, 1800, 400, 'out') * keep} />
       {bcc && (
         <TenEvenings x={B.x + BCC_TALLY.dx} y={B.y + BCC_TALLY.dy} s={0.95 / z} rows={2}
           lit={Math.min(1, phase(t, 3600, 250)) + (bcc.in10 - 1) * phase(t, 3850, 550, 'linear')} o={phase(t, 3500, 200)} />
