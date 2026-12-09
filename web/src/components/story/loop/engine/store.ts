@@ -234,10 +234,15 @@ export function ringWords(s: LoopSnap): number {
   if (m.from <= m.to || m.p >= 1) return 1
   return 1 - ease(s.t / WORDS_OUT_MS)
 }
-/** The beat to mount ahead of time, hidden (LoopPanel's pre slot): n + 1 once beat n's last step holds, for beats 1 to 5;
- *  null otherwise, and under reduced motion (no hand-off there). */
-export function preOf(s: LoopSnap): number | null {
-  if (s.at < 1 || s.at > 5 || s.state !== 'held' || reducedNow()) return null
+/** The beat to mount ahead of time, hidden (LoopPanel's pre slot): n + 1 once beat n's last step holds, for beats 1 to 5,
+ *  and beat 1 once the arrival has built (life ARRIVAL_BUILT_MS); null otherwise, and under reduced motion. LoopPanel
+ *  mounts it PRE_AFTER_MS of life later, so the mount never lands on the frame the hold lands. */
+export const ARRIVAL_BUILT_MS = 4400
+export const PRE_AFTER_MS = 600
+export function preOf(s: LoopSnap, lifeMs: number): number | null {
+  if (reducedNow()) return null
+  if (s.at === 0) return lifeMs >= ARRIVAL_BUILT_MS ? 1 : null
+  if (s.at < 1 || s.at > 5 || s.state !== 'held') return null
   return s.step === stepsOf(s.at).length - 1 ? s.at + 1 : null
 }
 export function handoffOf(s: LoopSnap): number | null {

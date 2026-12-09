@@ -20,7 +20,7 @@ import { setArrivalGeom } from './engine/arrival'
 import { setStageGeom } from './engine/ringstop'
 import { ringBox } from './engine/flight'
 import {
-  CLOSING, HANDOFF_MS, WORDS_OUT_MS, beatOf, handoffOf, holdLife, preOf, ringWords, ringYearsLit, ringQuiet, ringScale, ringStop, ringYears, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
+  CLOSING, HANDOFF_MS, WORDS_OUT_MS, beatOf, handoffOf, holdLife, preOf, PRE_AFTER_MS, ringWords, ringYearsLit, ringQuiet, ringScale, ringStop, ringYears, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK, useRingMove,
 } from './engine/store'
 import type { View } from './engine/kit'
@@ -59,29 +59,34 @@ const ringIn = (el: HTMLElement | null): HTMLElement | null =>
 /**
  * The beats on the stage, one slot each, keyed by the beat so a slot keeps its drawing as it changes part (B14 ENGINE):
  * - live: the beat on screen, re-rendered every frame while it plays and on the life clock while it holds;
- * - pre: the next beat, mounted once the current beat's last step holds, hidden (no paint, no pointer, inert, its CSS
- *   animations paused) at its t 0 with its life held, so the press only shows it and starts its clock;
+ * - pre: the next beat, mounted PRE_AFTER_MS after the current beat's last step holds (beat 1: after the arrival has
+ *   built), hidden (no paint, no pointer, inert, its CSS animations paused) at its t 0 with its life held, so the press
+ *   only shows it and starts its clock;
  * - leaving: the last beat's end frame over the next beat's first 300 ms (the hand-off), the same slot that was live.
  * At most two are mounted: the live beat and the next (or, in a hand-off, the leaving one). Not under reduced motion.
  */
 function LiveScene({ w, h, inset }: { w: number; h: number; inset: { l: number; t: number; b: number } }) {
   const s = useLoop()
   const life = useLife()
-  const pre = useRef<{ at: number; life: number } | null>(null)
-  if (!beatOf(s.at) || w <= 0) return null
+  // the hold's life when the next beat became due (pre), and the life it is drawn at once mounted, PRE_AFTER_MS later
+  const pre = useRef<{ at: number; since: number; life: number | null } | null>(null)
+  const arrival = s.at === 0
+  if ((!beatOf(s.at) && !arrival) || w <= 0) return null
   const { view } = stageView(w, h, inset)
   const hand = handoffOf(s)
-  const next = preOf(s)
-  if (next === null) pre.current = null
-  else if (pre.current?.at !== next) pre.current = { at: next, life }
+  const due = preOf(s, life)
+  if (due === null) pre.current = null
+  else if (pre.current?.at !== due) pre.current = { at: due, since: life, life: null }
+  if (pre.current && pre.current.life === null && life - pre.current.since >= PRE_AFTER_MS) pre.current.life = life
+  const next = pre.current?.life != null ? pre.current.at : null
   const slots = []
   if (hand !== null) slots.push(<Slot key={s.at - 1} at={s.at - 1} mode="leaving" t={0} step={0} life={life} view={view} w={w} to={s.at} p={hand} />)
-  slots.push(<Slot key={s.at} at={s.at} mode="live" t={s.t} step={s.step} life={life} view={view} w={w} held={next !== null} />)
-  if (next !== null && pre.current) slots.push(<Slot key={next} at={next} mode="pre" t={0} step={0} life={pre.current.life} view={view} w={w} />)
+  if (!arrival) slots.push(<Slot key={s.at} at={s.at} mode="live" t={s.t} step={s.step} life={life} view={view} w={w} held={next !== null} />)
+  if (next !== null && pre.current?.life != null) slots.push(<Slot key={next} at={next} mode="pre" t={0} step={0} life={pre.current.life} view={view} w={w} />)
   return (
     <>
       {slots}
-      <EdgeBox k={edgeOf(s)} />
+      {!arrival && <EdgeBox k={edgeOf(s)} />}
     </>
   )
 }
@@ -286,7 +291,7 @@ export default function LoopPanel(p: { head?: LoopHead }) {
   return (
     <div ref={setRoot} className={`lp-root lp-stage lp-${mode}`} data-at={at} data-step={step} data-state={state}
       style={{ ['--lp-band' as string]: `${m.band}px`, ['--lp-thumb' as string]: `${m.thumb}px`, ['--lp-foot' as string]: `${m.foot}px` }}>
-      {beat && (
+      {(beat || at === 0) && (
         <div className="lp-scenebox" style={{ left: -railL, width: sceneW }}>
           <LiveScene w={sceneW} h={H} inset={inset} />
         </div>
