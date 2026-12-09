@@ -88,8 +88,8 @@ export function Crew({ kind, pose, act, walk, ladder = 0, torch = 0, cone = fals
 }
 
 /** The chief, who is asked. look -1 left, 1 right; read 0..1 holds the message up. */
-export function Chief({ look = 0, read = 0, armF = 12, armB = 12, ...at }: Placed & { look?: number; read?: number; armF?: number; armB?: number }): ReactElement {
-  return <CastChief {...at} pose={{ look, read, armF, armB }} />
+export function Chief({ look = 0, lean = 0, read = 0, armF = 12, armB = 12, ...at }: Placed & { look?: number; lean?: number; read?: number; armF?: number; armB?: number }): ReactElement {
+  return <CastChief {...at} pose={{ look, lean, read, armF, armB }} />
 }
 
 export const Bin = ({ full = 0, ...at }: Placed & { full?: number }) => <CastBin {...at} full={full} />

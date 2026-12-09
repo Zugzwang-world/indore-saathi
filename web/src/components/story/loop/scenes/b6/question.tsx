@@ -10,7 +10,7 @@ import type { View } from '../../engine/kit'
 import type { Summit } from '../../data'
 import { BCC_ANCHORS, BccSet } from '../../sets'
 import { Chief, Crew, LightOf, Person, type Light } from './cast'
-import { Crowd, crowdPhones, type CrowdProps } from '../../cast'
+import { Crowd, ThoughtDots, chiefHeadAt, chiefLook, crowdPhones, type CrowdProps } from '../../cast'
 import { Lights, anticipate } from '../../kit'
 import { ARCH as ART_ARCH, BRASS, LAMP, mixLab } from '../../art'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, rush, shown, sway } from './ease'
@@ -302,33 +302,24 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
   const rise = ph(t, Q.ask, 600, ARRIVE)
   const toL = anticipate(t, Q.lookL, 520, 0.15)
   const toR = anticipate(t, Q.lookR, 560, 0.15)
-  const look = t < Q.lookR ? -toL : mix(-1, 1, toR)
+  // CAST-T's chiefLook: a small turn the other way, the turn, a little past, home; his head 15 units per unit of look.
+  const turn = t < Q.lookR ? chiefLook(t, Q.lookL, 0, -0.8) : chiefLook(t, Q.lookR, -0.8, 0.8)
+  const look = Number(turn.look ?? 0)
   const read = ph(t, Q.ask + 300, 300, SMALL) * (1 - ph(t, Q.lookL, 300, SMALL))
   // Arms in degrees out from hanging (CAST's chief): armB is the screen-left hand, armF the screen-right.
   const armB = 12 + 66 * clamp01(toL) * (1 - ph(t, Q.lookR, 360, SMALL))
   const armF = 12 + 72 * clamp01(toR) - 22 * ph(t, Q.figure, 600, SMALL)
-  const lean = (-4 * clamp01(toL) * (1 - ph(t, Q.lookR, 360, SMALL)) + 4 * clamp01(toR)).toFixed(2)
   const y = GROUND + 50 * (1 - rise)
-  const cx = SAFE_W / 2 - 40
-  // His thoughts: as he turns to each cloud, three dots rise from his head to it, small to large, one after another, so
-  // the clouds are his. Day 1's stay faint once he has turned to Day 90.
-  const dots = ([0, 1] as const).flatMap((side) => {
-    const at = side === 0 ? Q.lookL : Q.lookR
-    const keep = side === 0 ? mix(1, 0.35, ph(t, Q.lookR, 400, SMALL)) : 1
-    const hx = cx + (side ? 26 : -26), hy = y - 150
-    const tx = ARCH_X[side] + (side ? -1 : 1) * ARCH.w * 0.36, ty = ARCH.foot - ARCH.h * 0.36
-    return [0.28, 0.55, 0.82].map((f, k) => {
-      const o = shown(t, at + 120 * k, 220) * keep
-      return o > 0.01 ? <circle key={`${side}-${k}`} cx={mix(hx, tx, f)} cy={mix(hy, ty, f) - 26 * Math.sin(Math.PI * f)} r={5 + 4 * k} fill="#FFF3E6" opacity={0.85 * o} /> : null
-    })
-  })
+  const c = { x: SAFE_W / 2 - 40, y, s: 0.62 }
+  // His thoughts: as he turns to each cloud, CAST-T's three dots rise from his head to it, so the clouds are his. Day 1's
+  // stay faint once he has turned to Day 90.
+  const cloud = (side: 0 | 1) => ({ x: ARCH_X[side] + (side ? -1 : 1) * ARCH.w * 0.34, y: ARCH.foot - ARCH.h * 0.42 })
   return (
     <g>
       <Label x={SAFE_W / 2} y={70 + 16 * (1 - rise)} size={42} o={shown(t, Q.ask, 350)}>{say('question')}</Label>
-      {dots}
-      <g transform={`rotate(${lean} ${cx} ${y})`}>
-        <Chief x={cx} y={y} s={0.62} look={look} read={read} armF={armF} armB={armB} o={clamp01(rise * 1.4)} />
-      </g>
+      <ThoughtDots t={t} start={Q.lookL + 150} from={chiefHeadAt(c, look)} to={cloud(0)} o={mix(1, 0.35, ph(t, Q.lookR, 400, SMALL))} />
+      <ThoughtDots t={t} start={Q.lookR + 150} from={chiefHeadAt(c, look)} to={cloud(1)} />
+      <Chief x={c.x} y={y} s={c.s} look={look} lean={Number(turn.lean ?? 0)} read={read} armF={armF} armB={armB} o={clamp01(rise * 1.4)} />
     </g>
   )
 }

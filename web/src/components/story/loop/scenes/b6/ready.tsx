@@ -15,7 +15,7 @@ import { Glow, Lights } from '../../kit'
 import { LAMP, RimFilter, TIME } from '../../art'
 import { BCC_ANCHORS, BCC_CROWD, BccSet } from '../../sets'
 import { Bin, Cart, Cone, Crew, LightOf, Person, type Light } from './cast'
-import { Crowd, Ladder, guideAtGate, relight, relightPlan, roadWomanAtEase, setCone, standReady, walkBeside } from '../../cast'
+import { Crowd, Ladder, WalkingCrowd, guideAtGate, relight, relightPlan, roadWomanAtEase, setCone, standReady, walkBeside } from '../../cast'
 import { ARRIVE, CAM, LEAVE, SMALL, landing, mix, ph, rush, shown, sway } from './ease'
 import { Label, WORLD, archPath, sAt } from './props'
 import { ARCH, ARCH_X, Day90People, FOCUS, INSIDE } from './question'
@@ -315,17 +315,22 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
       <g opacity={0.3 * ph(t, R.arrive - 400, 500, SMALL)}>
         <Crowd x={A.gate2.x - 20} y={712} s={WS * sAt(712) * CHEAT} count={usual} seed={5} rows={1} w={90 * usual} facing={0} light={CROWD_LIGHT} />
       </g>
-      {GROUPS.map((g, j) => {
-        const start = R.arrive + 200 + g.order * 120
-        const m = ph(t, start, g.dur, CAM)
-        const x = mix(g.from, g.x, m)
-        // A step in the gait while it walks: a small lift twice a stride, never on the spot.
-        const bob = m > 0 && m < 1 ? -2.2 * Math.abs(Math.sin((Math.PI * (x - g.from)) / 34)) : 0
+      {FORECOURT.flatMap((row, r) => ([-1, 1] as const).map((side) => {
+        // Each half row waits held at its edge of the frame; then CAST-P's WalkingCrowd brings it in from just past that
+        // edge, in loose groups of two to four, each walker on their own gait, to their places across the forecourt.
+        const start = R.arrive + 150 + r * 240 + (side > 0 ? 110 : 0)
+        const n = side < 0 ? Math.ceil(row.n / 2) : Math.floor(row.n / 2)
+        const seed = 60 + r * 2 + (side > 0 ? 1 : 0)
+        const held = 1 - ph(t, start + 200, 1300, SMALL)
+        const hx = side < 0 ? 310 + 24 * r : 1330 - 24 * r
         return (
-          <Crowd key={j} x={x} y={g.y + bob} s={g.s} count={g.n} seed={60 + j} rows={1} w={g.w} facing={m > 0 && m < 1 ? -g.side : 0}
-            life={life + Math.max(0, t - start)} light={CROWD_LIGHT} o={wait * mix(0.8, 1, m)} />
+          <g key={`${r}${side}`}>
+            {held > 0.01 && <Crowd x={hx} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(22 * n) / row.s} facing={0} life={life} light={CROWD_LIGHT} o={wait * held * 0.9} />}
+            {t >= start && <WalkingCrowd x={row.x + (side * row.w) / 4} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(row.w * 0.46) / row.s}
+              t={t - start} life={life} from={{ x: side < 0 ? 170 : 1470, y: row.y }} stagger={190} light={CROWD_LIGHT} />}
+          </g>
         )
-      })}
+      }))}
       {BCC_CROWD.slice(0, lead).map((sp, j) => {
         const group = Math.floor(j / 3), side = group % 2 ? 1 : -1
         const start = R.arrive + 500 + group * 380 + (j % 3) * 120
@@ -347,24 +352,6 @@ const FORECOURT = [0, 1, 2, 3, 4].map((r) => {
   const y = 660 + r * 18
   return { x: 850 - r * 8, y, s: WS * (0.3 + (r / 4) * 0.32) * CHEAT, w: 820 - r * 24, n: 15 - r }
 })
-/** The forecourt in groups of three or four: each waits at its own edge of the frame, then walks to its place. */
-const GROUPS = (() => {
-  const out: { x: number; y: number; s: number; w: number; n: number; side: number; from: number; dur: number; order: number }[] = []
-  FORECOURT.forEach((row, r) => {
-    const g = Math.ceil(row.n / 3.5)
-    let left = row.n
-    for (let k = 0; k < g; k++) {
-      const n = Math.round(left / (g - k))
-      left -= n
-      const x = row.x - row.w / 2 + ((k + 0.5) * row.w) / g
-      const side = x < 820 ? -1 : 1
-      const from = side < 0 ? 300 + 22 * r + 34 * (k % 2) : 1340 - 22 * r - 34 * (k % 2)
-      const h = Math.abs(Math.sin((r * 7 + k) * 12.9898) * 43758.5453) % 1
-      out.push({ x, y: row.y, s: row.s, w: ((row.w / g) * 0.82) / row.s, n, side, from, dur: 1500 + 700 * h, order: r * 1.6 + (k % 3) + h })
-    }
-  })
-  return out
-})()
 
 /**
  * The woman of beat 1 and the patrol walk the parking road together into the relit lamp's pool, on one stride (CAST-P's

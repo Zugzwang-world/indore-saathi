@@ -98,7 +98,7 @@ export function ribbonAt(i: number): { x: number; y: number; s: number } {
 const RU = RING_STAGE.r / 500
 const TRACK = { cx: RING_STAGE.x, cy: RING_STAGE.y + 22 * RU, rx: 410 * RU, ry: 410 * 0.585 * RU }
 /** The orbit round the large loop: close round its track, clear of its stations and names, at the track's tilt. */
-export const ORBIT = { cx: TRACK.cx, cy: TRACK.cy + 8, rx: TRACK.rx + 152, ry: TRACK.ry + 96 }
+export const ORBIT = { cx: TRACK.cx, cy: TRACK.cy + 10, rx: TRACK.rx + 196, ry: TRACK.ry + 138 }
 /** Where tonight comes to rest: at the History stop's angle (54 degrees on LOOP's ring), so it joins the history. */
 const TH0 = -(36 * Math.PI) / 180
 
