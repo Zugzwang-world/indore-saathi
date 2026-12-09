@@ -75,7 +75,7 @@ function Ninety({ t, fig, say, uid }: SceneArgs): ReactElement {
   const card90 = t >= T_DAY90 && t < T_DAY90 + 800 ? arc(t, T_DAY90, 700, [LOOP.x, LOOP.y - 20], [DAY90.x, 300], 80) : null
   const bloom = lerp(0.15 * ph(t, 1900, 800), 1, smooth(t, 13400, 1200))
   const walk = smooth(t, 13600, 1200)
-  const crewX = lerp(1260, 1130, walk)
+  const crewX = lerp(1290, 1110, walk)
 
   const push = 1 + 0.02 * smooth(t, 0, DURATION)
   const times1 = twoLines(say('times1'), true)
@@ -101,17 +101,15 @@ function Ninety({ t, fig, say, uid }: SceneArgs): ReactElement {
       </g>
       <AnswerCard x={card1?.[0] ?? 0} y={card1?.[1] ?? 0} o={card1 ? 1 - ph(t, T_DAY1 + 600, 200) : 0} />
 
-      {/* Rajwada, small, behind Day 90's answer: a first puff of colour, then the bloom */}
-      <Rajwada x={RAJ.x} y={RAJ.y} s={RAJ.s} lit={0.4 + 0.6 * ph(t, 13400, 1200)} />
-      {bloom > 0 && <Colour x={RAJ.x} y={RAJ.y - 120} s={0.55} k={bloom} />}
-
-      {/* Day 90 */}
+      {/* Day 90's panel, then Rajwada, small, on it: a first puff of colour at the start, the bloom on day 90 */}
       <Panel x={DAY90.panel[0]} y={DAY90.panel[1]} w={DAY90.panel[2]} h={DAY90.panel[3]} o={d90 * 0.75} />
+      <Rajwada x={RAJ.x} y={RAJ.y} s={RAJ.s} lit={0.4 + 0.6 * ph(t, 13400, 1200)} o={ph(t, 1500, 800)} />
+      {bloom > 0 && <Colour x={RAJ.x} y={RAJ.y - 120} s={0.55} k={bloom} />}
       <Words x={DAY90.x} y={226} text={say('day90')} size={46} weight={900} o={d90} />
-      <Bins x={DAY90.x - 30} y={GROUND_90} n={num(fig('RANG_DAY90_TIMES'))} s={0.7} gap={46} uid={`${uid}-b90`} arrive={(k) => ph(t, 12300 + k * 120, 450)} />
+      <Bins x={DAY90.x - 55} y={GROUND_90} n={num(fig('RANG_DAY90_TIMES'))} s={0.7} gap={46} uid={`${uid}-b90`} arrive={(k) => ph(t, 12300 + k * 120, 450)} />
       <g opacity={walk > 0 ? 1 : 0}>
-        <CrewCart x={crewX - 20} y={GROUND_90} s={0.5} />
-        <CrewWorker x={crewX + 36} y={GROUND_90} s={0.55} walk={stride(t, 13600, 1200)} broom />
+        <CrewCart x={crewX - 30} y={GROUND_90} s={0.45} />
+        <CrewWorker x={crewX + 30} y={GROUND_90} s={0.55} walk={stride(t, 13600, 1200)} broom />
       </g>
       {times90.map((l, k) => <Words key={k} x={DAY90.x} y={530 + k * 38} text={l} size={30} weight={700} o={ph(t, 12900, 400)} />)}
       {crews.map((l, k) => <Words key={k} x={DAY90.x} y={622 + k * 38} text={l} size={32} weight={800} color={C_CREW} o={ph(t, 14800, 400)} />)}
@@ -154,5 +152,7 @@ const mod: SceneModule = {
   Scene: Ninety,
   keys: [3000, 5400, 8600, 15200, DURATION],
   figureAt: 15200,
+  /** Beat 5's closed pin's token arrives at the ring's first stop, Report. */
+  handIn: { x: LOOP.x, y: LOOP.y - LOOP.r, s: 1 },
 }
 export default mod
