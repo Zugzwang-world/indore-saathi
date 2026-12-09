@@ -516,11 +516,11 @@ function Calm({ p, calm, id }: { p: Palette; calm: number; id: string }) {
   )
 }
 
-/** The foreground at the lens: two dark bollards at the frame's left and right, soft against the road. */
+/** The foreground at the lens: a dark bollard at the frame's left (one only: on the right it would stand in the food court's shot). */
 function Fore({ p }: { p: Palette }) {
   return (
     <>
-      {[[18, 968], [1590, 972]].map(([x, y]) => (
+      {[[18, 968]].map(([x, y]) => (
         <g key={x}>
           <rect x={x - 40} y={y - 260} width={80} height={330} rx={34} fill={p.shadow} />
           <rect x={x + 24} y={y - 250} width={6} height={230} rx={3} fill={p.ironHi} opacity={0.3} />

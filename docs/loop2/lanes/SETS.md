@@ -5,38 +5,58 @@ Owns `web/src/components/story/loop/sets/` only. Brief: `docs/briefs/B14-loop-ro
 ## Files
 
 - `sets/index.tsx`: the contract's exports (`BccSet`, `CitySet`, `MachineSet`, `BCC_ANCHORS`, `CITY_ANCHORS`, `MACHINE_ANCHORS`) and the extras below.
-- `sets/common.tsx`: `SetAnchor`, `SetShot`, `PERSON_H` (wide 90, middle 220, close 420), `zoomFor(size, s)`, `SET_W/SET_H/SET_GROUND` (1600, 900, 760), `PAINT` (the painted extent: x -1700..3300, y -2200..2000), `Depth` (KIT's `Layer`), `Still` (memo by key), `rng(seed)`, `palette(time)` (neutral, from engine/kit.ts's `C`, until ART's tokens).
-- `sets/bcc.tsx`, `sets/bcc-geo.ts`, `sets/bcc.data.json` (baked by `node web/src/components/story/loop/sets/bake.mjs` from `web/public/3d/bcc.json`; Vite refuses imports from `public/`).
+- `sets/common.tsx`: `SetAnchor`, `SetShot`, `SET_PERSON_H` (wide 90, middle 220, close 420; ART's `SHOT_H`), `castS(anchor)` (the `s` to give CAST's people, 220 tall at s 1, standing at a set's anchor), `zoomFor(size, s)`, `SET_W/SET_H/SET_GROUND` (1600, 900, 760), `PAINT` (x -1700..3300, y -2200..2000), `Depth` (KIT's `Layer`), `Still` (memo by key), `rng(seed)`, the times of day (`Time`, `TIME_ORDER`, `SET_HOURS`, `hourOf`) and `palette(time)`, built from ART's tokens (TIME, LAMP, HALL, ROAD, STONE, IRON, WOOD, FOLIAGE, CLOTH in each time's light, OKLab).
+- `sets/bcc.tsx`, `sets/bcc-geo.ts` (the lens, the hall's walls with their lit slots, the roof, the canopy, OSM's blocks and roads, the hall's trees), `sets/bcc.data.json` (baked by `node web/src/components/story/loop/sets/bake.mjs` from `web/public/3d/bcc.json`; Vite refuses imports from `public/`).
 - `sets/city.tsx`, `sets/machine.tsx`.
-- `sets/dev/`: SETS' own look-at page (port 5417) and `shoot.mjs` (stills and films into `$OUT2/sets/`). ENGINE's `?sets` (port 5407 for this lane) shows all seven at 1280x720.
+- `sets/dev/`: the look-at page (`cd web && npx vite --config src/components/story/loop/sets/dev/vite.config.ts --port 5417`), `shoot.mjs` (23 stills and 5 films into `$OUT2/sets/`: `node web/src/components/story/loop/sets/dev/shoot.mjs [--size 1920x1080] [--film] [--only name]`), `perf.mjs` (each set's frame budget, as KIT's `?busy`; its header says how to build and serve the page for production).
 
-## The anchors (safe-area units; `s` = how big a person standing there is, 1 on the front line = 90 tall in the wide shot)
+## The props
 
-**BCC** (`BCC_ANCHORS`): `hall` (the lit east face), `hallDoor` (Gate 2's door under its canopy, backdrop), `foodCourt`, `bins` (left of the first stall), `binsMan` (where the man steps back to), `stall0..stall3` (the stalls' fronts), `gate2` (the gate's mouth on the kerb), `queue0..queue3` (cars nose to tail on the road into the gate), `auto` (the auto's place in the queue), `police` (by the gate's left pillar), `parkingRoad`, `deadLamp` (its foot), `deadLampHead` (its light), `womanFrom` → `woman` (under the lamp) → `womanTo`, `ladder`, `cardFood`, `cardGate`, `cardRoad` (where the three cards hover in beat 1's hold), `chief` (high above the hall, where the report lights rise), `crowd` (its middle). `BCC_CROWD`: 28 seeded spots on the forecourt, s 0.32..0.62, sorted far to near.
-**BCC shots** (`BCC_SHOTS`): `wide` (zoom 1), `parkingRoad`, `gate2`, `foodCourt` (middle, zoom 2.44), `woman` (close, zoom 4.67), `rise` (zoom 0.62: the chief above, BCC small below).
-**City** (`CITY_ANCHORS`): every place id in `figs.places`, plus `centre`. `cityPoint(u, v)` for any other point; `CITY_SQUASH` (a pool on the ground is an ellipse, ry = rx × squash). Shots: `wide`, `bcc` (zoom 3.2), `oldCity`.
-**Machine** (`MACHINE_ANCHORS`: `buckets`, `sheet`, `grove`, `chief`, each in its own bay's frame). `MACHINE_BAYS.buckets`: `buckets`, `bucket_recent`, `bucket_time`, `bucket_calendar`, `bucket_weather`, `bucket_now`, `intake`, `table`, `city`, `chief`. `MACHINE_BAYS.history`: `sheet`, `ingredients`, `ribbon`, `chief`; `SHEET_BOX` (x 410, y 300, w 780, h 380: the sheet's inside). `MACHINE_BAYS.grove`: `grove`, `treeRoot`, `demand`, `ttf`, `doubt`, `chief`. `machineAnchor(from, name, inFrame)` carries an anchor into another bay's frame. `MachineSet`'s optional `at` (0..2) pans the arcade between bays. Shots: `wide`, `arcade` (zoom 0.5).
+- **`BccSet`** `{ time?, hour?, lamp?, calm?, crowd?, stalls?, uid?, view, children? }`. `time`: any of ART's times (`dusk`, `night`, `late`, `firstLight`, `gold`, `sunrise`...; `dawn` is `gold`). `hour`: one number in TIME's order (`SET_HOURS`: arrival 0, dusk 1, night 2, machine 3, late 4, firstLight 5, gold 6, sunrise 7), so beat 1 step 1 runs dusk into night as `hour` 1 to 2 inside the set (each layer drawn once per key time and the later laid over the earlier: only between two keys does a layer paint twice). `lamp` 0..1 relights the dead lamp; `calm` 0..1 clears the jam's tail-light glow; `crowd` 0..1 fills the hall's doors with small figures; `stalls` false leaves the food court's stalls to the scene. `children` are drawn between the near ground and the foreground (the cast stands there). At `gold` the sun is up low behind the city on the left (ART's key for gold).
+- **`BccLights`** `{ time?, hour?, lamp? }`: the lamps' glass alone, for the scene's one KIT `Lights`.
+- **`CitySet`** `{ time?, view, children? }`: ART's `late`. **`CityLights`**: the 56 places' lights.
+- **`MachineSet`** `{ part, at?, focus?, view, children? }`: `at` (0 buckets, 1 history, 2 grove, and between) pans the arcade; `focus` 0..1 sets each bay's focal glow (default 1); `children` are drawn under the near arcade (its piers and scalloped arches, depth 0.3). **`MachineLights`**.
+
+## The anchors (safe-area units; `s` = how big a person standing there is, 1 on the front line = 90 tall in the wide shot; `castS(a)` for CAST)
+
+**BCC** (`BCC_ANCHORS`): `hall`, `hallDoor`, `foodCourt`, `bins`, `binsMan`, `stall0..stall3`, `gate2`, `queue0..queue3`, `auto`, `police`, `parkingRoad`, `deadLamp`, `deadLampHead` (its lantern), `womanFrom` → `woman` → `womanTo`, `ladder`, `cardFood`, `cardGate`, `cardRoad`, `chief`, `crowd`. `BCC_CROWD`: 28 seeded spots on the forecourt. **Shots** (`BCC_SHOTS`): `wide`, `parkingRoad` (y 606, so the dead lamp's lantern is in it), `gate2`, `foodCourt` (middle, zoom 2.44), `woman` (close, 4.67), `rise` (0.62).
+**City** (`CITY_ANCHORS`): every place id in `figs.places`, plus `centre`; `cityPoint(u, v)`; `CITY_SQUASH`. Shots: `wide`, `bcc` (3.2), `oldCity` (2.4).
+**Machine** (`MACHINE_ANCHORS`: `buckets`, `sheet`, `grove`, `chief`, each in its bay's frame). `MACHINE_BAYS.buckets`: `buckets`, `bucket_recent`, `bucket_time`, `bucket_calendar`, `bucket_weather`, `bucket_now` (on the wooden counter, in their niches), `intake`, `table`, `city`, `cityArch` (the scalloped window's middle), `chief`; `NICHE_BOX` (a niche's inside for CAST-T's vessels: 200 wide, sill y 750, top y 340). `MACHINE_BAYS.history`: `sheet`, `ingredients`, `ribbon`, `chief`; `SHEET_BOX` (x 410, y 300, w 780, h 380), inside the great arch's opening. `MACHINE_BAYS.grove`: `grove`, `treeRoot`, `demand`, `ttf`, `doubt`, `chief`; **the garden's floor**: `GROVE` (horizon y 520, front line y 760), `grovePoint(u, d)` → `{x, y, s}` (u across, 0 the middle and ±1 the bay's edges at the front; d into the distance, 0 the front line, 1 the horizon, down to about -0.6 at the frame's bottom), `groveDepth(y)` its inverse. `machineAnchor(from, name, inFrame)`. Shots: `wide`, `arcade` (0.5).
 
 ## Done
 
-- 00:20 The geometry floor: BCC in five layers (sky 1, far city 0.9, hall 0.68, forecourt 0.54, near ground 0.5, then the dead lamp and the calm at 0.5), three times of day, `lamp` and `calm`; the city's 56 places at their true positions with the city's light; the machine as one arcade in three bays joined by a floor channel of light. Built on KIT's `Layer` (still). Neutral palette.
+- 00:20 (9 Dec) The geometry floor: BCC in layers, three times, `lamp` and `calm`; the city's 56 places; the machine as one arcade in three bays.
+- 23:44 BCC in the look (d1's lamp-light): the sky's ramp with stars, the far city with lit windows, the hall glowing (lit glass base, glowing slots between the fins, an amber rim on the roof line, trees along its walls with a warm rim), lanterns receding down the drive to the hall's door with their pools, old-city lanterns on curled iron arms over the road with warm pools, the stone gate with its iron arch and pillar lanterns, the food court's scalloped awnings and festoon, the dead lamp's dark glass the one dark source, a foreground bollard. `BccLights`. `castS`. The look-at page shoots through KIT's Camera.
+- 23:50 The machine at deep night (8 to 9% mean brightness at 1920x1080), lit by what is in it: the niches glow low from inside, one focal glow per bay (`focus`), the scalloped brass window for what comes from the city (`cityArch`), the near arcade's piers and scalloped arches as a near layer (0.3), `NICHE_BOX`, `MachineLights`.
+- 23:52 The city late at night: soft lit blocks thickest round the places (seeded sizes, offsets and turns, so no gap reads as a street), a warm pool and light at each place, sky and haze at the far edge. `CityLights`.
+- 23:53 For S1, `hour`; for S2, the great arch raised (apex y 120, spring 340) so `SHEET_BOX` sits inside its opening (`SHEET_BOX` unchanged).
+- 00:02 (10 Dec) On ART's tokens: every colour from `loop/art/`; `hour` in TIME's order; gold's sun; ART's `Haze` between the far and middle layers; `children` on all three sets.
+- 00:04 For S3, the grove bay's floor receding to a horizon (`grovePoint`, `groveDepth`); the arcade ends on a pier and the garden opens; a wooden counter under the vessels; the late city through the brass window.
+- 00:10 Every still (23) at 1280x720 and 1920x1080 and five films at 1920x1080 (`bcc-lamp`, `bcc-calm`, `bcc-hour` dusk into night, `bcc-sunrise` firstLight into gold, `machine-pan` through the three bays) in `$OUT2/sets/`.
+
+## The frame budget (`dev/perf.mjs`, production build, 1920x1080, 360 frames, the camera moving and each set's props running)
+
+With the GPU flags (Chrome on the stage Mac): every set holds 60 fps, none dropped; work median BCC 1.2 to 1.6 ms (p95 2.3), the city 0.4, the machine 0.5. About a tenth of the 12 ms median budget each. `$OUT2/sets/perf-gpu.json`.
+On the headless software raster (load average about 12 from other agents): BCC paints at 30 fps or worse (the near ground's layer tips it over; removing it alone restores 60), the machine drops 4 of 360, the city's numbers swing with the load. `$OUT2/sets/perf.json`. The capture films frame by frame, so this only matters if the stage runs without the GPU.
 
 ## Open
 
-- The look (after the pick, about 00:29), ART's tokens (about 00:49), full quality by 01:59.
-- Films for every set at 1280x720 and 1920x1080 into `$OUT2/sets/`; a perf line at 1920x1080.
-- BCC: foreground framing at depth < 0.5; life (lamp flicker, festoon); the hall's roof line and name side; the crowd's spots vs CAST's sizes.
-- City: the land's own texture (soft blocks), the far haze; whether to draw OSM's big roads from `route.json` (they cover only the Rajwada to BCC band).
-- Machine: the piers and vaults as a near layer; the sheet's frame; the grove's ground and terraces.
+- BCC on the software raster (above).
+- `hour` blends two key times as an opacity over the same drawing: RGB between the two, not OKLab (each key itself is ART's, in OKLab). Close at these colours; a true OKLab blend per frame would redraw every layer.
+- BCC's rims are fixed in place (lamp side); at gold the key is the sun on the left and the rims do not turn with it.
+- The machine's one hanging lantern (ART.md) is not drawn: the focal glow over the table stands for it, so it does not sit on `intake` and `chief`.
 
 ## Calls
 
-- The B14 safe area is used directly (`SET_W` 1600, `SET_H` 900, `SET_GROUND` 760), not imported from engine/kit.ts, so the sets were right while KIT's change was in flight. They now agree.
-- BCC's backdrop is a true perspective of `bcc.json` (the hall's OSM outline, OSM's 489 footprints, 64 roads) from a lens on the parking road's east end, 30 m up, looking north-west; heights are drawn 1.4 times so the long, low hall reads at the wide shot. Buildings nearer than 250 m, or in front of the hall, are left out so the hall stands clear.
-- The near ground is a stage: the parking road and the road past Gate 2 are unfolded into one road across the front, with the three places in their true left-to-right order as the lens sees them (parking road, Gate 2, food court). People there are drawn at the stage's scale (90 tall in the wide shot), about five times the backdrop's.
-- Gate 2 on the stage is the compound's vehicle gate (two pillars, a cusped metal arch, the sliding gate pushed open); the hall's own Gate 2 door is its canopy on the east face, as `city_lib.bcc` places it.
-- The food court's stalls are drawn by the set (their backs and awnings); `stalls={false}` hides them where a beat stands CAST's `Stall` in the bays. Bins are CAST's (`Bin`), at `bins`.
-- No text in any set: "Gate 2" and the hall's name are not labels appendix A names.
-- The city has no streets: no file the loop reads holds Indore's streets except `route.json`'s band from Rajwada to BCC; the city is its lights, scattered by seed round the places.
-- The machine is an arcade of cusped arches (Rajwada's kind of arch, no religious symbol): five niches for the buckets, a great arch for the sheet, three openings onto a night garden for the grove.
-- SETS' look-at page runs on port 5417 (not in LANES.md's list), so ENGINE's dev page can stay on 5407.
+- The B14 safe area is used directly (`SET_W` 1600, `SET_H` 900, `SET_GROUND` 760); KIT's kit.ts now agrees.
+- BCC's backdrop is a true perspective of `bcc.json` from a lens on the parking road's east end, 30 m up, looking north-west; heights drawn 1.4 times. Buildings nearer than 250 m, or in front of the hall, are left out.
+- The near ground is a stage: one road across the front with the three places in their true left-to-right order (parking road, Gate 2, food court).
+- Gate 2 on the stage is the compound's vehicle gate (stone pillars, an iron cusped arch, pillar lanterns, the sliding gate pushed open); the hall's own Gate 2 door is its canopy on the east face.
+- The food court's stalls are drawn by the set; `stalls={false}` hides them. Bins are CAST's, at `bins`.
+- No text in any set.
+- The city has no streets: the ground is soft lit blocks scattered by seed round the places, each block turned and sized at random so the gaps never line up.
+- The machine is an arcade of cusped arches: five niches, a great arch for the sheet, and the garden. For S3's grove the garden bay has no back wall: anything a scene draws over a wall would stand in front of it, so trees could not stand behind one.
+- The jam's glow is ember, not `RED.mark` (ART: red marks a report and nothing else).
+- One foreground bollard, on the left: on the right it stood in the food court's middle shot.
+- The sets draw no grain and no edge darkening (ENGINE lays them once on the stage).
+- SETS' look-at page runs on port 5417.
