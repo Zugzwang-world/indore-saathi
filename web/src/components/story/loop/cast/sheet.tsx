@@ -6,8 +6,8 @@ import type { AgentId } from '../../../../../shared/types'
 import { summit, type BucketId } from '../data'
 import { SAFE_W } from '../engine/kit'
 import { Citizen, Electrician, Patrol, POSE, SanitationCrew, TrafficPolice, Vendor, Volunteer, walk, type CitizenWho } from './people'
-import { Agent, Bucket, CalendarPage, Chief, Lantern, NightTile, Pin, Pool, RowStrip, StopIcon, TenEvenings, Token, type NightKind } from './system'
-import { AUTO_SEAT, Auto, Banner, Bin, Car, CardWords, Cone, CrewCart, Phone, ReportCard, SHOT, Stall, StreetLamp, cardGeom, cardSpanAt } from './things'
+import { AGENT_COLOR, Agent, Bucket, CalendarPage, Chief, Lantern, NightTile, Pin, Pool, RowStrip, StopIcon, TenEvenings, Token, type NightKind } from './system'
+import { AUTO_SEAT, Auto, Banner, Bin, Car, CardWords, Cone, CrewCart, Phone, ReportCard, SHOT, Spark, Stall, StreetLamp, cardGeom, cardSpanAt } from './things'
 
 const W: number = 1600, H = 900, G = 760
 const STAGE_W: number = SAFE_W
@@ -20,8 +20,9 @@ function Name({ x, y, text, size = 20, anchor = 'middle' }: { x: number; y: numb
 }
 
 /** A dusk page: sky from indigo to plum to ember, the ground at `ground`, the title top left. */
-function Page({ title, ground = G, children }: { title: string; ground?: number | number[]; children: ReactNode }) {
+function Page({ title, ground = G, room, children }: { title: string; ground?: number | number[]; room?: boolean; children: ReactNode }) {
   const gs = Array.isArray(ground) ? ground : [ground]
+  if (room) return <Room title={title} counter={gs[0]}>{children}</Room>
   return (
     <g>
       <defs>
@@ -34,6 +35,31 @@ function Page({ title, ground = G, children }: { title: string; ground?: number 
       </defs>
       <rect x={-200} y={-100} width={W + 400} height={H + 200} fill="url(#cs-sky)" />
       {gs.map((g, i) => <rect key={i} x={-200} y={g} width={W + 400} height={i === gs.length - 1 ? H + 100 - g : 22} fill="#221836" />)}
+      <text x={32} y={48} fontFamily={FONT} fontWeight={800} fontSize={30} fill="#FFF3E6">{title}</text>
+      {children}
+    </g>
+  )
+}
+
+/** A night page: the machine's room, lit only by what is in it, with a wooden counter at `counter`. */
+function Room({ title, counter, children }: { title: string; counter: number; children: ReactNode }) {
+  return (
+    <g>
+      <defs>
+        <radialGradient id="cs-room" cx="0.5" cy="0.62" r="0.75">
+          <stop offset="0" stopColor="#2A1D4A" />
+          <stop offset="0.6" stopColor="#150F2B" />
+          <stop offset="1" stopColor="#08060F" />
+        </radialGradient>
+        <linearGradient id="cs-wood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4A2C1C" />
+          <stop offset="0.12" stopColor="#3A2216" />
+          <stop offset="1" stopColor="#140B08" />
+        </linearGradient>
+      </defs>
+      <rect x={-200} y={-100} width={W + 400} height={H + 200} fill="url(#cs-room)" />
+      <rect x={-200} y={counter} width={W + 400} height={H + 100 - counter} fill="url(#cs-wood)" />
+      <path d={`M-200 ${counter} H${W + 200}`} stroke="#B07A48" strokeWidth={3} opacity={0.7} />
       <text x={32} y={48} fontFamily={FONT} fontWeight={800} fontSize={30} fill="#FFF3E6">{title}</text>
       {children}
     </g>
@@ -107,12 +133,12 @@ function Beat1() {
       </Auto>
       <Car x={1330} y={g1} lights={1} brake={1} s={0.85} />
       <Name x={1050} y={g1 + 36} text="Gate 2: leans out of the auto and reports" />
-      <StreetLamp x={160} y={G} on={0} />
+      <StreetLamp x={150} y={G} s={0.72} on={0} />
       {[0.4, 1.3, 2.2].map((ph, i) => <Citizen key={i} who="road" x={260 + i * 110} y={G} pose={{ ...POSE.wary, ...walk(ph, 1 - i * 0.3) }} />)}
       <Citizen who="road" x={640} y={G} pose={POSE.lookBack} />
       <Citizen who="road" x={790} y={G} pose={POSE.phoneInDark} />
       <Name x={480} y={G + 40} text="parking road: walks, slows, looks behind her, lifts her phone" />
-      <StreetLamp x={1040} y={G} on={1} />
+      <StreetLamp x={1030} y={G} s={0.72} on={1} />
       <Citizen who="road" x={1150} y={G} pose={POSE.atEase} />
       <Patrol x={1290} y={G} pose={{ ...POSE.torch }} torch={0.6} flip />
       <Name x={1180} y={G + 40} text="beat 5: at ease, in the light" />
@@ -144,7 +170,7 @@ function Beat56() {
       <Name x={190} y={G + 40} text="volunteers: guide, ready" />
       {([0, 1, 2, 3, 4, 5] as const).map((w, i) => <Citizen key={w} who={w} x={420 + i * 105} y={G} pose={{ ...POSE.smile, ...walk(i * 1.1) }} />)}
       <Name x={680} y={G + 40} text="the crowd arrives, phones in pockets" />
-      <Stall x={1180} y={G} bulb={1}>
+      <Stall x={1180} y={G} s={0.82} bulb={1}>
         <Vendor x={0} y={-20} s={0.9} pose={POSE.chat} />
       </Stall>
       <Citizen who={3} x={1400} y={G} pose={POSE.chat} flip />
@@ -155,38 +181,38 @@ function Beat56() {
 
 /** Page 5: the things at the three shot sizes, a person beside them for scale. */
 function Things() {
-  const g1 = 470
+  const g1 = 530
   return (
     <Page title="Things at middle size, a citizen for scale; and at wide" ground={[g1, G]}>
-      <Citizen who={1} x={70} y={g1} />
-      <Bin x={170} y={g1} full={0} />
-      <StreetLamp x={290} y={g1} on={1} />
-      <Stall x={510} y={g1} />
-      <Car x={980} y={g1} />
-      <Auto x={1400} y={g1} />
-      <CrewCart x={720} y={g1} s={0.8} />
-      <Cone x={1250} y={g1} />
-      <Name x={170} y={g1 + 36} text="bin" />
-      <Name x={290} y={g1 + 36} text="lamp" />
-      <Name x={510} y={g1 + 36} text="stall" />
-      <Name x={720} y={g1 + 36} text="cart" />
-      <Name x={980} y={g1 + 36} text="car" />
-      <Name x={1250} y={g1 + 36} text="cone" />
-      <Name x={1400} y={g1 + 36} text="auto" />
+      <Citizen who={1} x={60} y={g1} />
+      <Bin x={160} y={g1} full={0} />
+      <StreetLamp x={250} y={g1} on={1} />
+      <Stall x={560} y={g1} />
+      <CrewCart x={820} y={g1} s={0.8} />
+      <Auto x={1090} y={g1} lights={1} />
+      <Cone x={1310} y={g1} lit={0.6} />
+      <Car x={1500} y={g1} s={0.42} lights={1} />
+      <Name x={160} y={g1 + 36} text="bin" />
+      <Name x={300} y={g1 + 36} text="lamp" />
+      <Name x={560} y={g1 + 36} text="stall" />
+      <Name x={820} y={g1 + 36} text="cart" />
+      <Name x={1090} y={g1 + 36} text="auto" />
+      <Name x={1310} y={g1 + 36} text="cone" />
+      <Name x={1500} y={g1 + 36} text="car (at 0.42)" />
       <g>
         <Citizen who={1} x={60} y={G} s={SHOT.wide} />
         <Bin x={100} y={G} s={SHOT.wide} full={1} />
         <StreetLamp x={140} y={G} s={SHOT.wide} on={1} />
-        <Stall x={220} y={G} s={SHOT.wide} />
-        <CrewCart x={310} y={G} s={SHOT.wide} />
-        <Car x={420} y={G} s={SHOT.wide} />
-        <Auto x={560} y={G} s={SHOT.wide} />
-        <Cone x={640} y={G} s={SHOT.wide} />
-        <Banner x={760} y={G} s={SHOT.wide} />
+        <Stall x={240} y={G} s={SHOT.wide} />
+        <CrewCart x={330} y={G} s={SHOT.wide} />
+        <Car x={450} y={G} s={SHOT.wide} lights={1} />
+        <Auto x={590} y={G} s={SHOT.wide} />
+        <Cone x={670} y={G} s={SHOT.wide} />
+        <Banner x={790} y={G} s={SHOT.wide} />
       </g>
-      <Name x={380} y={G + 40} text="wide (a person 90 tall)" />
-      <Banner x={1180} y={G} text="Summit night" sway={0.6} />
-      <Name x={1180} y={G + 40} text="banner (a label a beat names)" />
+      <Name x={400} y={G + 40} text="wide (a person 90 tall)" />
+      <Banner x={1250} y={G} s={0.6} text="Summit night" sway={0.6} />
+      <Name x={1250} y={G + 40} text="banner (plain words a beat names, no logo)" />
     </Page>
   )
 }
@@ -198,8 +224,8 @@ function States() {
     <Page title="States: bins fill, lamps die and wake, a report's words light" ground={[g1]}>
       {[0, 0.35, 0.65, 1].map((f, i) => <Bin key={f} x={90 + i * 130} y={g1} full={f} />)}
       <Name x={285} y={g1 + 36} text="bin: full 0, 0.35, 0.65, 1" />
-      {[0, 0.25, 0.6, 1].map((l, i) => <StreetLamp key={l} x={680 + i * 120} y={g1} on={l} s={0.85} />)}
-      <Name x={860} y={g1 + 36} text="lamp: dead, flicker, warming, on" />
+      {([[0, 0, 0], [0.3, 0.15, 0], [0.62, 0.6, 0.9], [1, 1, 0]] as const).map(([l, w, yw], i) => <StreetLamp key={i} x={620 + i * 132} y={g1} on={l} wake={w} yawn={yw} s={0.85} />)}
+      <Name x={860} y={g1 + 36} text="lamp: asleep (dead), flickering, warming up (a yawn), on" />
       {[0, 0.5, 1].map((g, i) => <Phone key={g} x={1180 + i * 70} y={g1 - 60} s={2.2} glow={g} />)}
       <Name x={1250} y={g1 + 36} text="phone: dark, waking, lit" />
       <CrewCart x={1480} y={g1} s={0.6} load={1} roll={30} />
@@ -229,36 +255,71 @@ function Lifted({ x, y, s }: { x: number; y: number; s: number }) {
   )
 }
 
+const BUCKET_NAME: Record<BucketId, string> = { recent: 'Recent reports', time: 'Time', calendar: "The city's calendar", weather: 'Weather', now: 'The city right now' }
+
+/** Page: the signals. Five vessels on the counter, lit by their beads; a bead's value, its amber, its landing. */
+function Vessels() {
+  const base = 700
+  const xs = [190, 480, 790, 1090, 1390]
+  const land = [-0.7, 1, 0.55, -0.15, 0]
+  return (
+    <Page title="The signals: five vessels, beads of light" ground={[base]} room>
+      {[0, 0.25, 0.5, 0.75, 1].map((v, i) => <Token key={v} x={120 + i * 70} y={150} bucket="recent" value={v} />)}
+      <Name x={260} y={200} text="value 0 to 1" />
+      {[0.5, 1].map((v, i) => <Token key={v} x={520 + i * 70} y={150} bucket="recent" value={v} changed={1} />)}
+      <Name x={555} y={200} text="moved by this report" />
+      {land.map((k, i) => <Token key={i} x={760 + i * 70} y={150} bucket="recent" value={1} changed={i === 1 ? 1 : 0} squash={k} />)}
+      <Name x={900} y={200} text="falling, landing, settling" />
+      <Token x={1150} y={150} bucket="time" value={1} label="22:05" />
+      <Name x={1190} y={200} text="with a figure" />
+      <Spark x={1480} y={120} color={AGENT_COLOR.women_safety} trail={Array.from({ length: 12 }, (_, i) => { const u = 1 - (i + 1) * 0.06; return [1300 + 180 * u, 260 - 220 * u + 120 * u * u] as [number, number] })} />
+      <Name x={1400} y={300} text="a report in flight, in its colour" size={16} />
+      {BUCKETS.map((b, i) => (
+        <g key={b}>
+          <Bucket x={xs[i]} y={base} id={b} n={[6, 3, 3, 3, 3][i]} changed={i === 0 ? 1 : i === 4 ? 1 : 0} values={i === 3 ? [1, 0.6, 0.3] : undefined} />
+          <text x={xs[i]} y={base + 76} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={30} fill="#FFF3E6" opacity={0.92}>{BUCKET_NAME[b]}</text>
+        </g>
+      ))}
+      {BUCKETS.map((b, i) => <Bucket key={`e${b}`} x={1240 + i * 70} y={420} s={0.3} id={b} n={0} open={b === 'calendar' ? 0 : 1} />)}
+      <Name x={1380} y={456} text="empty, the box shut" size={16} />
+    </Page>
+  )
+}
+
 const NIGHTS: NightKind[] = ['plain', 'event', 'large', 'festival', 'rain', 'tonight']
 
-/** Page 7: the system's pieces. */
+/** Page: the system's pieces, in the machine's night. */
 function System() {
+  const g1 = 400
   return (
-    <Page title="The system: the chief, his agents, signals, nights, models, the forecast" ground={[400]}>
-      <Chief x={110} y={400} />
-      <Chief x={290} y={400} pose={{ read: 1, glow: 1 }} holding={<ReportCard id="dark" time={TIME.dark} x={0} y={0} s={0.42} compact />} />
-      <Chief x={470} y={400} pose={{ armF: 70, look: 0.5 }} />
-      <Name x={290} y={436} text="the chief: waits, reads, hands on" />
-      {AGENTS.map((id, i) => <Agent key={id} x={620 + i * 120} y={400} id={id} lit={i < 4 ? 1 : 0} pose={i < 4 ? { armF: 100 } : undefined} holding={i < 4 ? <ReportCard id={id === 'traffic' ? 'traffic' : id === 'sanitation' ? 'garbage' : 'dark'} x={0} y={-26} s={0.36} compact /> : undefined} />)}
-      <Name x={1040} y={436} text="eight agents: four at work holding their cards, four waiting" />
-      {BUCKETS.map((b, i) => <Token key={b} x={60 + i * 56} y={520} bucket={b} />)}
-      {BUCKETS.map((b, i) => <Token key={`c${b}`} x={60 + i * 56} y={580} bucket={b} changed={1} />)}
-      <Name x={170} y={630} text="tokens: by bucket; amber, moved" />
-      {BUCKETS.map((b, i) => <Bucket key={b} x={400 + i * 180} y={760} s={0.75} id={b} n={[6, 3, 3, 3, 3][i]} changed={i === 0 ? 2 : i === 4 ? 1 : 0} />)}
-      <Name x={760} y={796} text="buckets: 6, 3, 3, 3, 3 tokens; the moved ones amber" />
-      {NIGHTS.map((k, i) => <NightTile key={k} x={1270 + i * 46} y={500} kind={k} />)}
-      <Name x={1385} y={540} text="nights: plain, event, large, festival, rain, tonight" size={16} />
-      <RowStrip x={1370} y={590} s={0.4} changed={[0, 1, 17]} count={2} />
-      <RowStrip x={1370} y={620} s={0.4} shown={11.5} />
-      <Name x={1370} y={660} text="row strips" size={16} />
-      {(['demand', 'ttf', 'doubt'] as const).map((k, i) => <Lantern key={k} x={1260 + i * 100} y={740} kind={k} agent={k === 'doubt' ? undefined : 'sanitation'} />)}
-      <Name x={1360} y={820} text="models as lanterns: how many, how long, real?" size={16} />
-      <Pool x={100} y={760} chance={0.9} s={0.6} />
-      <Pool x={240} y={760} chance={0.58} s={0.6} />
-      <TenEvenings x={170} y={850} lit={9} s={0.8} />
-      <Pin x={60} y={700} s={0.8} />
-      <Pin x={290} y={700} s={0.8} closed={1} />
-      <CalendarPage x={1520} y={160} s={0.7} mark={1} day="14" month="Dec" weekday="Monday" />
+    <Page title="The system: the chief, his agents, nights, rows, models, the forecast" ground={[g1]} room>
+      <Chief x={100} y={g1} />
+      <Chief x={260} y={g1} pose={{ read: 1, glow: 1, look: 0.3 }} holding={<ReportCard id="dark" time={TIME.dark} x={0} y={0} s={0.42} compact />} />
+      <Chief x={420} y={g1} pose={{ armF: 70, look: 0.6, glow: 0.8 }} />
+      <Chief x={560} y={g1} pose={{ brow: -1, look: -0.4, glow: 0.4 }} />
+      <Name x={330} y={g1 + 40} text="the chief: waits, reads, hands on, worries" />
+      {AGENTS.map((id, i) => <Agent key={id} x={690 + i * 112} y={g1} id={id} lit={i < 4 ? 1 : 0} pose={i < 4 ? { armF: 100, look: 0.4 } : { look: -0.3 }} holding={i < 4 ? <ReportCard id={id === 'traffic' ? 'traffic' : id === 'sanitation' ? 'garbage' : 'dark'} x={0} y={-26} s={0.36} compact /> : undefined} />)}
+      <Name x={1080} y={g1 + 40} text="eight agents: four at work holding their cards, four waiting" />
+      {NIGHTS.map((k, i) => <NightTile key={k} x={90 + i * 52} y={510} kind={k} lit={i === 0 ? 0.3 : 1} />)}
+      <Name x={220} y={556} text="nights: plain, event, large, festival, rain, tonight" size={16} />
+      <RowStrip x={470} y={630} s={0.56} place="road" changed={[0, 1, 17]} count={2} />
+      <RowStrip x={470} y={672} s={0.56} place="foodcourt" count={5} />
+      <RowStrip x={470} y={714} s={0.56} place="gate" shown={11.5} />
+      <Name x={470} y={760} text="rows: a place, its 18 beads, that night's reports as lit windows" size={16} />
+      {(['demand', 'ttf', 'doubt'] as const).map((k, i) => <Lantern key={k} x={900 + i * 110} y={560} kind={k} agent={k === 'doubt' ? undefined : 'women_safety'} />)}
+      <Lantern x={1230} y={560} kind="demand" agent="sanitation" lit={0.2} k={0.7} />
+      <Name x={1060} y={650} text="models as lanterns: how many, how long, real? (one forming)" size={16} />
+      <Pool x={860} y={790} chance={0.9} s={0.5} tilt={0.6} />
+      <Pool x={990} y={790} chance={0.3} s={0.5} tilt={0.6} />
+      <Name x={925} y={860} text="pools: chance 0.9 and 0.3" size={16} />
+      <TenEvenings x={1180} y={790} lit={7.5} s={0.85} />
+      <Name x={1180} y={860} text="ten evenings, 7 lit and one warming" size={16} />
+      <Pin x={1370} y={820} s={0.8} />
+      <Pin x={1430} y={820} s={0.8} color={AGENT_COLOR.women_safety} />
+      <Pin x={1490} y={820} s={0.8} closed={1} />
+      <Name x={1430} y={860} text="pins: open, closed" size={16} />
+      <CalendarPage x={1460} y={560} s={0.8} mark={1} day="14" month="Dec" weekday="Monday" />
+      {([0, 1, 2, 3, 4] as const).map((st, i) => <StopIcon key={st} x={70 + i * 70} y={850} stop={st} on={i === 1 ? 1 : 0} />)}
     </Page>
   )
 }
@@ -275,17 +336,17 @@ function Small() {
     [<Patrol key="p" x={0} y={0} s={u / 220} />, 'patrol'],
     [<Volunteer key="v" x={0} y={0} s={u / 220} />, 'volunteer'],
     [<Bin key="b" x={0} y={0} s={u / 124} full={1} />, 'bin'],
-    [<StreetLamp key="l" x={0} y={0} s={u / 440} on={1} pool={false} />, 'lamp'],
+    [<StreetLamp key="l" x={-20} y={0} s={u / 450} on={1} pool={false} />, 'lamp'],
     [<Auto key="a" x={0} y={0} s={u / 264} />, 'auto'],
     [<Car key="r" x={0} y={0} s={u / 186} />, 'car'],
     [<Stall key="k" x={0} y={0} s={u / 326} />, 'stall'],
   ]
   const sys: [ReactNode, string, number][] = [
-    [<Chief key="ch" x={0} y={0} s={u / 276} />, 'chief', 90],
+    [<Chief key="ch" x={0} y={0} s={u / 292} />, 'chief', 90],
     [<Agent key="ag" x={0} y={0} s={u / 152} id="streetlights" lit={1} />, 'agent', 230],
-    [<Bucket key="bk" x={0} y={0} s={u / 250} id="time" n={3} />, 'bucket', 370],
+    [<Bucket key="bk" x={0} y={0} s={u / 190} id="time" n={3} />, 'bucket', 370],
     [<Lantern key="ln" x={0} y={-u / 2} s={u / 120} kind="demand" agent="women_safety" />, 'lantern', 510],
-    [<TenEvenings key="te" x={0} y={-u / 2} s={u / 44} lit={9} />, 'ten evenings', 800],
+    [<TenEvenings key="te" x={0} y={-u / 2} s={u / 112} lit={9} />, 'ten evenings', 800],
     [<Pin key="pi" x={0} y={0} s={u / 66} />, 'pin', 1090],
     [<CalendarPage key="cp" x={0} y={-u / 2} s={u / 180} mark={1} day="14" month="Dec" weekday="" />, 'calendar', 1220],
     [<ReportCard key="rc" id="garbage" words={SAMPLE.garbage} time="19:10" x={0} y={-u / 2} s={u / 210} />, 'report', 1420],
@@ -312,7 +373,7 @@ function Small() {
   )
 }
 
-const PAGES = [Citizens, Crews, Beat1, Beat56, Things, States, System, Small]
+const PAGES = [Citizens, Crews, Beat1, Beat56, Things, States, Vessels, System, Small]
 export const SHEET_PAGES = PAGES.length
 
 /** One page of the sheet. native: drawn in 1600 x 900 as it is (else scaled to the stage's SAFE_W). */
