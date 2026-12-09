@@ -75,9 +75,10 @@ function useLeaving(at: number): [{ from: number; to: number } | null, () => voi
  * Which hand-offs move the poster (B13 ENGINE, round 2, the lead's call to judge). 1 to 2: the sanitation agent's report
  * card lands on beat 2's card. 2 to 3: the same place, so a fade. 3 to 4: beat 3's handOut (430, 430) and beat 4's handIn
  * (the sheet, about 250, 560) are far apart and of different sizes: the whole year's sheet would slide a third of the
- * stage, so it fades in place. 4 to 5 and 5 to 6: fades.
+ * stage, so it fades in place while beat 4's sheet builds. 4 to 5: the 17 models shrink into beat 5's row of seals.
+ * 5 to 6: a fade (the layout changes; see useLeaving).
  */
-const MOVES: Record<number, boolean> = { 1: true, 2: true, 3: false, 4: false, 5: false }
+const MOVES: Record<number, boolean> = { 1: true, 2: true, 3: false, 4: true, 5: false }
 
 function Leaving({ from, to, thread, w, h, done }: { from: number; to: number; thread: Thread; w: number; h: number; done: () => void }) {
   const a = beatOf(from)

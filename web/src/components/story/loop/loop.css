@@ -29,7 +29,9 @@
 /* Beat 6 draws its own loop: the dial fades out where it stands while beat 6's ring fades in at its own place, and the
    scene takes the whole stage at once (beat 5's poster fades in its old box, .lp-leavebox). The model's label moves to a
    strip under the scene, one line, never over the drawing. */
-.lp-centre .lp-dialwrap { opacity: 0; pointer-events: none; transition: opacity 240ms ease; }
+.lp-centre .lp-dialwrap { opacity: 0; pointer-events: none; transition: opacity 200ms ease-out; }
+/* No frame shows two rings: beat 6's drawing (its own ring at kit.ts DIAL6) comes in only once the dial has gone. */
+.lp-centre .lp-scene { animation: lp-in 300ms ease 200ms both; }
 .lp-centre .lp-beat { transition: none; }
 .lp-leavebox { position: absolute; z-index: 1; pointer-events: none; }
 .lp-strip { flex: none; margin: 0; padding: 6px 8px 12px; font: 600 19px/1.3 var(--font-text); color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: lp-in 400ms ease 600ms both; }
