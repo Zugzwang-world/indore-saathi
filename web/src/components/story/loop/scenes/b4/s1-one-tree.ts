@@ -142,11 +142,8 @@ export const SHOTS1: Shot[] = (() => {
   const m = bead1(mid)
   out.push({ at: Math.round(mid), x: m.x + 80, y: 560, zoom: 0.9, ease: 'in' })
   out.push({ at: TRAVEL[0] + TRAVEL[1], x: R.x + 40, y: 600, zoom: 1.04, ease: 'out' })
-  out.push({ at: 2450 + D, x: R.x + 90, y: 600, zoom: 1.1, ease: 'inOut' })
-  out.push({ at: 3200 + D, x: R.x + 20, y: 590, zoom: 1.1, ease: 'inOut' })
-  // Up the main way with each question as it is asked, then back to the whole crown.
-  out.push({ at: 3800 + D, x: 720, y: 530, zoom: 1.06, ease: 'inOut' })
-  out.push({ at: 4550 + D, x: 560, y: 470, zoom: 1.03, ease: 'inOut' })
-  out.push({ at: S1.figureAt, x: 800, y: 452, zoom: 1, ease: 'out' })
+  // Up with the trunk to the whole tree, then still while the questions are asked (list 3: lock the camera).
+  out.push({ at: LEVEL[1][0] + LEVEL[1][1], x: 800, y: 458, zoom: 1, ease: 'inOut' })
+  out.push({ at: S1.figureAt, x: 800, y: 452, zoom: 1, ease: 'inOut' })
   return out
 })()

@@ -14,7 +14,7 @@ export const S3 = {
 }
 
 /** The pool and step 2's words leave first. */
-export const leave3 = (t: number) => phase(t, 15000, 500, 'in')
+export const leave3 = (t: number) => phase(t, 15000, 380, 'out')
 
 /**
  * Tree i of the grove gathering into the Sanitation model's one tree: in small groups (three rows of the avenue, 18

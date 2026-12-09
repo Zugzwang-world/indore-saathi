@@ -5,7 +5,7 @@
 // what is still wrong, each new tree drinking from it (step 2); the grove gathers into one tree with its lantern, and
 // sixteen more grow beside it in three beds, each its true size, 1,927 trees in all (step 3).
 import type { ReactElement } from 'react'
-import { BEAD, LABEL, Label, MODEL, NIGHT, SHADOW, mixLab } from '../../art'
+import { BEAD, LABEL, LAMP, Label, MODEL, NIGHT, SHADOW, mixLab } from '../../art'
 import { Lantern as CastLantern, RowStrip } from '../../cast'
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { Camera, Lights, phase, sway } from '../../kit'
@@ -14,13 +14,14 @@ import { cellsOf } from '../b2/model'
 import { TONIGHT } from '../b3/history'
 import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, lanternAt, type Patch } from './grove'
 import { ASKED, ask1, bead1, beads1, grow1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1, YES_NO_AT } from './s1-one-tree'
-import { back2, count2, drop, label2, pool2, S2, SHOTS2, still2, treeAt, wrongLabel2 } from './s2-corrects'
+import { back2, count2, drop, heap2, label2, left2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
 import { ARC3, gather3, groupLabel3, lantern3, leave3, lgbm3, once3, patch3, S3, SHOTS3, total3 } from './s3-seventeen'
-import { FLOOR, INFLOW, ROOT, SHEET_EDGE } from './tree'
+import { CHANNEL_Y, FLOOR, INFLOW, ROOT, SHEET_EDGE } from './tree'
 import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, TreeArt, YesNo } from './TreeArt'
 
 const SHOTS = [...SHOTS1, ...SHOTS2.slice(1), ...SHOTS3.slice(1)]
 const RX = ROOT?.x ?? 800
+const TREES_AT = 19500
 const DOUBT = PATCHES.find((p) => p.kind === 'doubt') ?? PATCHES[PATCHES.length - 1]
 const IDS = ['garbage', 'traffic', 'dark'] as const
 
@@ -100,17 +101,44 @@ function Inflow({ g, k }: { g: number; k: number }) {
 
 /** "Still wrong": a dark pool on the floor in front of the grove. Its area is in proportion to what is still wrong; the
  *  ring of its first size stays, so the shrink reads against it. It never runs dry. */
-const POOL = { x: 800, y: 726, rx: 270, ry: 27 }
-function Pool({ k, still, life }: { k: number; still: number; life: number }) {
+const POOL = { x: 800, y: 726, rx: 190, ry: 22 }
+/** The pit: a dark hollow in the floor that holds the heap (a contact, not the figure: the beads are the figure). */
+function Pool({ k }: { k: number; still: number; life: number }) {
   if (k <= 0) return null
-  const r = Math.sqrt(Math.max(0, still))
-  // Idle life moves only the pool's sheen, never its size (the size is the figure).
-  const sheen = 0.06 + 0.03 * sway(41, life, 0.3)
+  return <ellipse cx={POOL.x} cy={POOL.y} rx={POOL.rx * k} ry={POOL.ry * k} fill={NIGHT} stroke={MODEL.dim} strokeWidth={2} opacity={k} />
+}
+
+/** The heap of what is still wrong: hot beads in the pit, lifted out by each new tree along its reach, to its foot. */
+function Heap({ t, uid }: { t: number; uid: string }) {
+  const out: ReactElement[] = []
+  for (let b = 0; b < PILE.length; b++) {
+    const p = PILE[b]
+    const a = heap2(t, p.row)
+    if (a <= 0) continue
+    const f = lift2(t, b)
+    if (f >= 1) continue
+    let x = POOL.x + p.x, y = POOL.y - 6 + p.y - 18 * (1 - a), r = 8
+    if (f > 0) {
+      // Up along the tree's reach: a curve from the bead to the tree's foot, shrinking to that tree's depth.
+      const slot = FIELD[TAKER[b].tree] ?? FIELD[FIELD.length - 1]
+      const cx = (x + slot.x) / 2, cy = Math.min(y, slot.y) - 70
+      const u = 1 - f
+      x = u * u * x + 2 * u * f * cx + f * f * slot.x
+      y = u * u * y + 2 * u * f * cy + f * f * slot.y
+      r = 8 * (1 + (slot.s / STEP_BACK.s - 1) * f)
+    }
+    out.push(<circle key={b} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={`url(#${uid}-hot)`} opacity={a * (1 - Math.max(0, f - 0.75) * 4)} />)
+  }
   return (
-    <g opacity={k}>
-      <ellipse cx={POOL.x} cy={POOL.y} rx={POOL.rx * k} ry={POOL.ry * k} fill="none" stroke={MODEL.dim} strokeWidth={2} strokeDasharray="6 8" />
-      <ellipse cx={POOL.x} cy={POOL.y} rx={POOL.rx * r * k} ry={POOL.ry * r * k} fill={NIGHT} stroke={MODEL.glow} strokeWidth={2.4} />
-      <ellipse cx={POOL.x - POOL.rx * r * 0.25} cy={POOL.y - POOL.ry * r * 0.3} rx={POOL.rx * r * 0.45} ry={POOL.ry * r * 0.18} fill={MODEL.glow} opacity={sheen} />
+    <g>
+      <defs>
+        <radialGradient id={`${uid}-hot`} cx="0.4" cy="0.38" r="0.62">
+          <stop offset="0" stopColor={LAMP.core} />
+          <stop offset="0.4" stopColor={LAMP.amber} />
+          <stop offset="1" stopColor={LAMP.ember} />
+        </radialGradient>
+      </defs>
+      {out}
     </g>
   )
 }
@@ -134,7 +162,7 @@ function Grove({ t, uid }: { t: number; uid: string }) {
     const x = slot.x + (SAN_PATCH.x - slot.x) * q
     const y = slot.y + (SAN_PATCH.y - slot.y) * q - ARC3 * (0.35 + 0.65 * Math.min(1, depth)) * Math.sin(Math.PI * q)
     const s = Math.exp(Math.log(slot.s) + (Math.log(SAN_PATCH.s) - Math.log(slot.s)) * q) * g
-    out.push(<use key={i} href={`#${uid}-mini`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={(0.75 * stage * (0.12 + 0.88 * depth) * (0.6 + 0.4 * g) * (1 - Math.pow(q, 0.5 + Math.min(1, depth)))).toFixed(3)} />)
+    out.push(<use key={i} href={`#${uid}-mini`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={(0.75 * stage * (0.12 + 0.88 * depth) * (0.45 + 0.55 * (1 - phase(t, treeAt(i) + 150, 700, 'inOut'))) * (0.6 + 0.4 * g) * (1 - Math.pow(q, 0.5 + Math.min(1, depth)))).toFixed(3)} />)
   }
   return <g>{out}</g>
 }
@@ -142,6 +170,7 @@ function Grove({ t, uid }: { t: number; uid: string }) {
 /** Each new tree's sip from the pool: a thread of light from the pool to its foot, as thick as its true drop. */
 function Sips({ t }: { t: number }) {
   const out: ReactElement[] = []
+  const left = left2(t)
   for (let i = 1; i < Math.min(FIELD.length, 14); i++) {
     const at = treeAt(i)
     const up = phase(t, at - 320, 320, 'inOut')
@@ -149,7 +178,8 @@ function Sips({ t }: { t: number }) {
     if (k <= 0) continue
     const slot = FIELD[i]
     const w = Math.max(1.2, drop(i) * 200)
-    const x0 = POOL.x + (slot.x - POOL.x) * 0.25, y0 = POOL.y - 8
+    const top = [16, 31, 45, 58, 70, 81, 91, 100].findIndex((c) => c >= left)
+    const x0 = POOL.x + (slot.x - POOL.x) * 0.1, y0 = POOL.y - 14 - Math.max(0, top) * 14
     const d = `M${x0.toFixed(1)} ${y0}Q${((x0 + slot.x) / 2).toFixed(1)} ${(Math.min(y0, slot.y) - 60).toFixed(1)} ${slot.x.toFixed(1)} ${slot.y.toFixed(1)}`
     out.push(<path key={i} d={d} fill="none" stroke={TP.stream} strokeWidth={w.toFixed(2)} strokeLinecap="round" opacity={0.85 * k} pathLength={100} strokeDasharray={`${(100 * up).toFixed(1)} 200`} />)
   }
@@ -175,8 +205,18 @@ function Garden({ t, uid }: { t: number; uid: string }) {
         const k = patch3(t, p)
         if (k <= 0) return null
         const s = p.s * (p.order === 0 ? 1 : 0.15 + 0.85 * k)
+        // A model is many trees (list 3): its lantern tree with a bundle behind it, one more tree for about every 30 of
+        // its trees (1 to 7), fanned left and right and a little further back, smaller and dimmer.
+        const n = Math.max(1, Math.min(7, Math.round(p.trees / 30)))
+        const bundle: ReactElement[] = []
+        for (let j = n - 1; j >= 1; j--) {
+          const side = j % 2 ? -1 : 1, step = Math.ceil(j / 2)
+          const bx = p.x + side * step * 64 * s, by = p.y - step * 9 * s, bs = s * 0.74
+          bundle.push(<use key={j} href={`#${uid}-mini`} transform={`translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${bs.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={(0.5 * k).toFixed(3)} />)
+        }
         return (
           <g key={p.id}>
+            {bundle}
             <use href={`#${uid}-mini`} transform={`translate(${p.x} ${p.y}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={p.order === 0 ? k : 0.4 + 0.6 * k} />
             <Lantern p={p} k={lantern3(t, p)} />
           </g>
@@ -206,12 +246,19 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const light = (id: number) => light1(t, id)
 
   // The count line in step 3: "17 models, 1,927 decision trees", counting as the models arrive.
-  const arrived = PATCHES.reduce((a, p) => a + (p.order === 0 ? 1 : Math.min(1, patch3(t, p) * 1.0001)), 0)
+  const arrived = PATCHES.reduce((a, p) => a + (p.order === 0 || patch3(t, p) >= 0.5 ? 1 : 0), 0)
   const treesNow = PATCHES.reduce((a, p) => a + (p.order === 0 ? p.trees : p.trees * patch3(t, p)), 0)
   const done = t >= S3.figureAt
+  // The models tick first, as they land; the trees' count after, once all seventeen stand (list 3).
   const models = done ? fig('MODELS_N') : String(Math.floor(arrived + 1e-6))
-  const trees = done ? fig('TREES_TOTAL') : Math.round(treesNow).toLocaleString('en-IN')
-  const totalNow = say('total').replace(fig('MODELS_N'), models).replace(fig('TREES_TOTAL'), trees)
+  const treesK = phase(t, TREES_AT, 450, 'out')
+  const trees = done ? fig('TREES_TOTAL') : Math.round(treesNow * treesK).toLocaleString('en-IN')
+  const full = say('total')
+  const cut = full.indexOf(fig('TREES_TOTAL'))
+  const modelsPart = (cut > 0 ? full.slice(0, cut) : full).replace(/[,\s]+$/, '').replace(fig('MODELS_N'), models)
+  const totalNow = t < TREES_AT || cut <= 0 ? modelsPart : full.replace(fig('MODELS_N'), models).replace(fig('TREES_TOTAL'), trees)
+  // "Trained once": one sweep of light along the floor under the seventeen, through the half year, then it stays.
+  const sweep = phase(t, 19750, 900, 'inOut')
 
   // The beds' names in the world, over their crowns; the one apart beside its lantern.
   const groups: { kind: 'demand' | 'ttf' | 'doubt'; x: number; y: number; anchor: 'middle' | 'start' }[] = [
@@ -229,12 +276,13 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {t < 3000 && <Sheet t={t} sm={summit} uid={uid} />}
         {inS1 && <Inflow g={grow1(t, -2)} k={1 - dim} />}
         <Pool k={pool2(t) * (1 - lv)} still={still} life={life} />
-        {t >= S2.start && <Label x={POOL.x + POOL.rx + 24} y={POOL.y + 11} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * (1 - lv)} />}
+        {t >= S2.start && lv < 1 && <g opacity={1 - lv}><Heap t={t} uid={uid} /></g>}
+        {t >= S2.start && <Label x={POOL.x + 160} y={POOL.y - 2} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * (1 - lv)} />}
         {t >= S2.start && <Sips t={t} />}
         {t >= S2.start && <Grove t={t} uid={uid} />}
         {q0 < 1 && (
           <g transform={tree0} opacity={1 - q0}>
-            <TreeArt grow={grow} stream={stream1(t) * (1 - 0.6 * dim)} flow={flow} beads={beads1(t) * (1 - dim)}
+            <TreeArt grow={grow} stream={stream1(t) * (1 - 0.6 * dim) * (1 - 0.7 * phase(t, 9700, 600, 'inOut'))} flow={flow} beads={beads1(t) * (1 - dim)}
               ask={(id) => ask1(t, id)} light={light} dim={dim} beadFill={`url(#${uid}-bead)`}
               queue={t < S2.start ? queue1(t) : undefined} main={onMain} />
             {t < S2.start + 600 && (
@@ -247,13 +295,14 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         )}
         {t < 3100 && <CarriedRow t={t} uid={uid} />}
         {t >= S3.start && <Garden t={t} uid={uid} />}
+        {sweep > 0 && <line x1={140} y1={CHANNEL_Y} x2={(140 + 1320 * sweep).toFixed(1)} y2={CHANNEL_Y} stroke={LABEL.cream} strokeWidth={3} strokeLinecap="round" opacity={0.35 + 0.3 * (1 - phase(t, 20650, 500, 'out'))} />}
         {/* Step 3's bed names, in the world beside their beds. */}
         {t >= S3.start && groups.map((g) => <Label key={g.kind} x={g.x} y={g.y} text={say(g.kind)} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />)}
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}
         <Lights blur={12} strength={0.9} mode="screen">
           {q0 < 1 && (
             <g transform={tree0} opacity={1 - q0}>
-              <StreamLights grow={grow} k={stream1(t) * (1 - dim)} />
+              <StreamLights grow={grow} k={stream1(t) * (1 - dim) * (1 - phase(t, 9700, 600, 'inOut')) * (0.86 + 0.14 * sway(7, life, 0.25))} />
               <BlossomLights grow={grow} light={(id) => light(id) * (1 - 0.5 * dim)} />
             </g>
           )}
@@ -262,7 +311,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             const g = row1(t).gather, bd = bead1(t)
             return g > 0 && bd.k > 0 ? <circle cx={bd.x.toFixed(1)} cy={bd.y.toFixed(1)} r={18} fill={BEAD.pale[0]} opacity={0.9 * g * bd.k} /> : null
           })()}
-          {pool2(t) * (1 - lv) > 0 && <ellipse cx={POOL.x} cy={POOL.y} rx={POOL.rx * Math.sqrt(still)} ry={POOL.ry * Math.sqrt(still)} fill="none" stroke={MODEL.glow} strokeWidth={8} opacity={(0.7 + 0.3 * phase(t, 13050, 400, 'out')) * pool2(t) * (1 - lv)} />}
+          {sweep > 0 && sweep < 1 && <circle cx={(140 + 1320 * sweep).toFixed(1)} cy={CHANNEL_Y} r={14} fill={LABEL.cream} opacity={0.9} />}
+          {pool2(t) * (1 - lv) > 0 && <ellipse cx={POOL.x} cy={POOL.y - 34} rx={(150 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} ry={(46 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} fill={LAMP.amber} opacity={0.32 * pool2(t) * (1 - lv)} />}
           {t >= S3.start && PATCHES.map((p) => {
             const lk = lantern3(t, p)
             if (lk <= 0) return null

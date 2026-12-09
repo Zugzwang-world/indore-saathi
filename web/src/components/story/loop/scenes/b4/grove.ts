@@ -31,15 +31,15 @@ export const STEP_BACK: Slot = place(0, D_FRONT, GROVE_SIZE)
 const N_SAN = figs.models?.find((m) => m.id === figs.tree?.model)?.trees ?? figs.models?.[0]?.trees ?? 0
 
 /**
- * The grove runs back from the one tree to the horizon as an avenue: three trees each side of an open aisle, rows wider
- * apart in front and crowding towards the horizon as a level field does, each row filled from the aisle outwards. The
+ * The grove runs back from the one tree to the horizon as an avenue: two trees each side of an open aisle, rows wider
+ * apart in front and crowding towards the horizon as a level field does (two a side, so all of it stays inside the frame), each row filled from the aisle outwards. The
  * aisle keeps the one tree alone at its head, with nothing behind it but the horizon (a column of trees down the
  * middle drew every far trunk into one fan at the vanishing point). All the same tree at the same real size, so the
  * far ones are small by distance alone. Seeded jitter, so no row is a ruler line.
  */
-const PER_SIDE = 3
-const AISLE = 0.4
-const GAP = 0.44
+const PER_SIDE = 2
+const AISLE = 0.36
+const GAP = 0.42
 export const FIELD: Slot[] = (() => {
   const out: Slot[] = [STEP_BACK]
   const rows = Math.ceil((N_SAN - 1) / (2 * PER_SIDE))
@@ -48,7 +48,7 @@ export const FIELD: Slot[] = (() => {
     for (let j = 0; j < 2 * PER_SIDE && out.length < N_SAN; j++) {
       const side = j % 2 ? 1 : -1
       const k = j >> 1
-      const u = side * (AISLE + k * GAP + (r % 2 ? 0.16 : 0)) + (hash(r, j + 11) - 0.5) * 0.14
+      const u = side * (AISLE + k * GAP + (r % 2 ? 0.14 : 0)) + (hash(r, j + 11) - 0.5) * 0.14
       const dd = Math.min(1, d + (hash(j + 5, r) - 0.5) * 0.012)
       out.push(place(u, dd, GROVE_SIZE))
     }

@@ -43,7 +43,7 @@ function Limbs({ grow, stream, dim, main }: { grow: Grow; stream: number; dim: n
         const dash = `${e.length.toFixed(1)} ${(e.length + 4).toFixed(1)}`
         return (
           <g key={e.to}>
-            <path d={e.d} fill="none" stroke={dim > 0.5 ? TP.limbDim : on ? TP.limb : TP.limbOff} strokeWidth={on ? 3 : 2.2} strokeLinecap="round"
+            <path d={e.d} fill="none" stroke={dim > 0.5 ? TP.limbDim : on ? TP.limb : TP.limbOff} strokeWidth={on ? 5 : 3.6} strokeLinecap="round"
               strokeDasharray={dash} strokeDashoffset={off.toFixed(1)} opacity={on ? 0.9 : 0.7} />
             {w > 0.35 && stream > 0 && (
               <path d={e.d} fill="none" stroke={TP.stream} strokeWidth={Math.max(0.8, w).toFixed(2)} strokeLinecap="round"
@@ -184,7 +184,7 @@ function Blossoms({ grow, light }: { grow: Grow; light: (id: number) => number }
         const v = leafK(n.leaf ?? 0)
         return (
           <g key={n.id}>
-            {l > 0 && <circle cx={n.x} cy={n.y - 6} r={(12 + 46 * v) * (0.6 + 0.4 * l)} fill={TP.blossom} opacity={0.16 * l * (0.4 + v)} />}
+            {l > 0 && <circle cx={n.x} cy={n.y - 6} r={(8 + 16 * v) * (0.6 + 0.4 * l)} fill={TP.blossom} opacity={0.1 * l * v} />}
             <circle cx={n.x} cy={n.y - 6} r={6 + 7 * v} fill={l > 0 ? (v > 0.8 ? TP.blossomHot : TP.blossom) : TP.limbDim} opacity={0.35 + 0.6 * l * (0.35 + 0.65 * v)} />
           </g>
         )
@@ -201,7 +201,7 @@ export function BlossomLights({ grow, light }: { grow: Grow; light: (id: number)
         const l = light(n.id)
         if (grow(n.id) < 1 || l <= 0) return null
         const v = leafK(n.leaf ?? 0)
-        return <circle key={n.id} cx={n.x} cy={n.y - 6} r={6 + 12 * v} fill={v > 0.8 ? TP.blossomHot : TP.blossom} opacity={l * (0.35 + 0.65 * v)} />
+        return <circle key={n.id} cx={n.x} cy={n.y - 6} r={6 + 12 * v} fill={v > 0.8 ? TP.blossomHot : TP.blossom} opacity={l * 0.75 * Math.min(0.6, v) * Math.min(0.6, v)} />
       })}
     </g>
   )
@@ -229,7 +229,7 @@ function wrap(q: string): string[] {
   return out
 }
 /**
- * The model's own words, kept, over two lines with the key words first: what is counted ("More than 9 reports here") on
+ * The model's own words, kept, over two lines with the key words first while asked (once passed, only its window stays, a short dim tag): what is counted ("More than 9 reports here") on
  * the first, the window ("in the last 7 days?") on the second, smaller. Breaks after "here", else before the first
  * "in", "at", "on" or "over"; a question with neither wraps by width.
  */
@@ -257,8 +257,8 @@ export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: n
         const o = k * (0.78 + 0.22 * big)
         return (
           <g key={id} transform={`translate(${ax} ${(ay + (1 - k) * 10).toFixed(1)})`}>
-            <Label x={0} y={0} text={l1} size={s1} anchor={root ? 'start' : 'end'} o={o} long />
-            {rest.length > 0 && <Label x={0} y={s1 * 0.28 + s2 * 0.92} text={rest.join(' ')} size={s2} anchor={root ? 'start' : 'end'} o={o * 0.85} long />}
+            {big > 0.02 && <Label x={0} y={0} text={l1} size={s1} anchor={root ? 'start' : 'end'} o={o * big} long />}
+            {rest.length > 0 && <Label x={0} y={(s1 * 0.28 + s2 * 0.92) * big} text={rest.join(' ')} size={s2} anchor={root ? 'start' : 'end'} o={o * (0.6 + 0.25 * big)} long />}
           </g>
         )
       })}
@@ -341,11 +341,11 @@ export const MiniTreeDefs = memo(function MiniTreeDefs({ id, narrow }: { id: str
     <defs>
       <g id={id}>
         <ellipse cx={FOOT_X} cy={TRUNK.pts[0][1] + 4} rx={120} ry={24} fill={SHADOW} opacity={0.42} />
-        <path d={limbs} fill="none" stroke={TP.limb} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.8} />
-        <path d={stream} fill="none" stroke={TP.stream} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" opacity={0.3} />
+        <path d={limbs} fill="none" stroke={TP.limb} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" opacity={0.9} />
+        <path d={stream} fill="none" stroke={TP.stream} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" opacity={0.3} />
         {LEAVES.map((n) => {
           const v = leafK(n.leaf ?? 0)
-          return <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={(12 + 16 * v).toFixed(1)} fill={v > 0.8 ? TP.blossomHot : TP.blossom} opacity={0.5 + 0.45 * v} />
+          return <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={(7 + 8 * v).toFixed(1)} fill={v > 0.8 ? TP.blossomHot : TP.blossom} opacity={0.55 + 0.4 * v} />
         })}
       </g>
     </defs>
