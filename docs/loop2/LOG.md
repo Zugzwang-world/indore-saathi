@@ -20,22 +20,27 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 | T+475 | 07:04 | The pack on the Desktop; NOW.md and DECISIONS pushed |
 | T+480 | 07:09 | Hard stop |
 
-## State (rewritten at each cut-off; last 03:12, T+243, for the T+250 cut-off)
+## State (rewritten at each cut-off; last 04:10, T+301, for the T+320 cut-off)
 
-- **T+250's line is met.** GATE's dry run of gate M at 1440x900 found all 14 steps playing and holding in chapter 6 by the keys (M2), and round 1 was done at 01:08. Every screen has now had at least five critique rounds: the arrival and closing page eight, beat 6 six, the rest five. The strangers read every step in every round since round 2.
-- **Nothing is near the pass** (two rounds in a row at 4 or more on every line from both critics). Most lines sit at 3. The 4s are on light (1.1, 1.2, 5.2, 6.2, 6.3), on continuity (6.2, 6.3) and on motion once (the arrival, critic A, round 8). Character and craft are still the lowest lines, at 2 to 3. Every critic scored round 1's control frame X honestly at 1 to 3.
-- **M7 is the main risk.** Dry run #3 put round 1 ahead 4 to 0; dry run #4, on the explaining frames, came out 3 to 0 with 3 split. That is exactly the stop line: round 1 winning 3 of 6 keeps production on loop1. The jurors reward round 1's posters because they show the mechanism with its numbers. The call at 02:50 fixed the gate's frames as 1.2, 2.2, 3.2, 4.3, 5.1 and 6.2, chosen before any gate jury, and each lane is making its frame carry its structure and its figs numbers. Dry run #5 follows the next merges.
-- **Gate M's machinery is on loop2.** GATE's scripts cover M1 to M4, M6, M9 and the regress check, and its M8 timer is being built. ENGINE's overlap check now includes the story rail. M7 runs on the lead's pairing script. The 5 fails from the dry run are routed to lanes or answered by calls: M3 means 6.1, and "right now" is appendix A's label.
-- **Out now, all due back between 03:25 and 03:55:**
-  - S1 list 7: words on 1.2's cards, the honest label cleared.
-  - S2 list 6: the strip without the test band, words right of the rail, GPU perf on 2.1 and 2.2.
-  - S3 list 7: the 4.3 grid, 57%, the rail.
-  - S4 list 8: Tonight into the ribbon, 2027 lit on 6.1, pins and crews in the clouds, the four actions on 6.3.
-  - LOOP list 10: the council out, BCC whole, the years last, the sun rising, ward rings.
-  - GATE: the M3, M6 and M8 changes.
-  - FIGS, ART, CAST-T, CAST-P, SETS, KIT and ENGINE idle.
-- **Corrections today, by the lead:** the 3.2 test band (against M4) is undone; 6.2 and 6.3 follow the brief over the lead's addendum; 6.1's 2027 mark goes back on.
-- **Next cut-off: T+320 (04:29).** Round 6 or later on every screen and the chapter pass started (lead, ART and one fresh critic, `capture.mjs strip`). Freeze no earlier than 05:39 and at 05:49 at the latest.
+- **T+320's line is met early.** Every screen has had at least seven critique rounds: the arrival and the closing page eleven, beat 6 eight, the rest seven. The chapter pass is done (ART, a fresh chapter critic and the lead on `capture.mjs strip`, 03:44). The strangers read every screen in their latest rounds.
+- **Still nothing near the pass rule** (two rounds in a row at 4 or more on every line from both critics). Most lines sit at 3. The 4s are on light and continuity. Composition, character and craft sit at 2 to 3. Every critic scored the control frame X honestly, at 1 to 3.
+- **M7's stop line looks retired.** Dry runs #7 and #8 (three fresh jurors each, balanced seeds, the fixed explaining frames 1.2, 2.2, 3.2, 4.3, 5.1 and 6.2) put ours ahead of round 1 6 of 6 both times. Against Fanproof the count swings with the jury: ours 4 of 6 in #7, 2 of 6 in #8, on the same Fanproof frames. Fanproof is reported only. Small notes from #8's words are with S1 (1.2's labels, 5.1's tiles), S2 (2.2's key) and S3 (4.3's light).
+- **M8, reported only:** on a production build every step is inside the budget. ENGINE's pre-mounts brought the first frame into the closing page to 15 to 16 ms and into 1.1 to 33 to 55 ms (dev build).
+- **Merged since 03:12:** LOOP list 13, ENGINE (closing pre-mount, the parked ring, \`ring.react\`), the chapter pass, S3's earlier 4.3 work, and everything logged below.
+- **Out now, all due back between 04:40 and 04:55:**
+  - S1 list 9 and its M7 notes;
+  - S2 list 8 and the 2.2 key;
+  - S3 list 9 and the 4.3 light;
+  - S4 list 10, with 6.1's ring \`react\` timed from its own light once LOOP's \`hits\` lands;
+  - LOOP list 14, the last before the freeze, plus the Ring's \`hits\`;
+  - GATE: gate M at 1440x900 and 1280x720 plus timed perf on the 2c91d30 preview.
+  - ENGINE, FIGS, ART, CAST-T, CAST-P, SETS and KIT are idle.
+- **Lead corrections since 03:12:**
+  - the council restored (brief lines 157 and 183);
+  - the closing page's rim line removed;
+  - 6.3's light figure restored;
+  - 4.3's largest bundle is Traffic's 264, not Sanitation's 199.
+- **Next: the freeze at T+400 (05:49).** One more round on any screen whose lane hands back by 05:15. No new lists after 05:15.
 
 ## Events
 
