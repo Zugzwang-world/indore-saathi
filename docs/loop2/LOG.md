@@ -1174,3 +1174,17 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **S1:** 1.2's hold shows the route as soft colour trails from the chief's hand to each agent, which stay faint on the hold.
   - **S3:** 4.3's one-line labels are already list 9's item 7.
   - The six explaining frames stay as chosen.
+- 04:01 **Dry M7 #7, the gate's own form** (three fresh jurors; balanced seeds 12007/12013, with ours on the left in 6 of 12 pairs and 3 of the 6 round 1 pairs).
+  - Frames:
+    - 1.2 from S1 `509a689`, with the route as colour trails;
+    - 5.1 from S1 `c93ae4c`, with marble rails and landmarks;
+    - 2.2 and 3.2 from S2's M7 commit (the report slips with "Claude reads the words" and named columns; three large counts over the wall with five labelled rows);
+    - 4.3 and 6.2 from loop2 `51e073e`.
+  - **Against round 1: ours 6 of 6** (1.2 2–1, 2.2 3–0, 3.2 2–1, 4.3 3–0, 5.1 3–0, 6.2 3–0). In dry #6 round 1 won 2.2 and 3.2 from both jurors. Both are now won:
+    - 2.2: "three real sentences each turn into the same row of 18 lit and unlit bulbs, which shows 'same 18 signals, different values'";
+    - 3.2: "labelled rows (date, place, time slot, signals, reports) make 'a row for every place, slot, night' concrete".
+  - **Against Fanproof: ours 4, Fanproof 2.** Fanproof won 1.2 3–0 ("faded background agents and arcs crossing the characters") and 4.3 3–0 ("a dense grid of tiny trees with crowded, misaligned headings").
+  - M7's stop line (round 1 winning 3 or more) is not in reach on these frames. The gate's jury sits on the frozen build.
+- 04:01 **Notes out:**
+  - S1: 1.2's trails above the heads, and the four waiting agents in one quiet row behind;
+  - S3: 4.3's list 9 items 5 to 7 first, then film its end frame.
