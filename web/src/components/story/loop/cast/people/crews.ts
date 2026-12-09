@@ -262,9 +262,9 @@ export function setCone(t: number, life = 0): { pose: Pose; x: number; cone: Con
   const back = track(t, [[2300, 0], [2700, -26, 'inOut']])
   const st = strideOf(t, CONE_WALK)
   const keys: PoseKey[] = [
-    [0, { ...R, armF: 64, elbowF: 40, eyes: 0.4, eyesY: 0.2, brow: 0.1 }],
-    [1200, { ...R, armF: 64, elbowF: 40, eyes: 0.5, eyesY: 0.7, tilt: 8, brow: 0.2 }, 'out'],
-    [1500, { ...R, y: -3, armF: 70, elbowF: 38, eyes: 0.5, eyesY: 0.8, tilt: 9, brow: 0.3 }, 'inOut'],
+    [0, { ...R, armF: 76, elbowF: 52, eyes: 0.4, eyesY: 0.2, brow: 0.1 }],
+    [1200, { ...R, armF: 76, elbowF: 50, eyes: 0.5, eyesY: 0.7, tilt: 8, brow: 0.2 }, 'out'],
+    [1500, { ...R, y: -3, armF: 82, elbowF: 48, eyes: 0.5, eyesY: 0.8, tilt: 9, brow: 0.3 }, 'inOut'],
     [2000, { ...R, ...crouch(0.75), lean: 30, armF: 52, elbowF: 6, armB: 26, elbowB: 30, eyes: 0.4, eyesY: 0.9, tilt: 8, brow: 0.3, mouth: -0.1 }, 'inOut'],
     [2200, { ...R, ...crouch(0.6), lean: 26, armF: 50, elbowF: 10, armB: 24, elbowB: 30, eyes: 0.4, eyesY: 0.9, tilt: 8, brow: 0, mouth: 0.2 }],
     [2700, { ...R, lean: 0, armF: 92, elbowF: 2, armB: -6, elbowB: 8, turn: 0.2, eyes: 0.8, eyesY: 0.2, brow: -0.2, mouth: 0.4 }, 'out'],
