@@ -309,7 +309,7 @@ export function Ring(p: RingProps): ReactElement {
     <g transform={`translate(0 ${(g.cy * (1 - big)).toFixed(1)}) scale(${big.toFixed(3)})`}>
       <Council cy={cy0} rx={204} ry={204 * (g.ry / g.rx) * 0.84} life={life} waveDeg={lightDeg(life, 0.5)}
         lightAt={(lag) => g.at(headAt(lag))} enter={b === undefined ? undefined : b - COUNCIL_B}
-        sun={p.sun ? 1 : 0} sunAt={p.sun?.at} sunX={SUN_X} />
+        sun={p.sun ? 1 : 0} sunAt={p.sun?.at} sunX={SUN_X} turn={p.dawn} />
     </g>
   )
 

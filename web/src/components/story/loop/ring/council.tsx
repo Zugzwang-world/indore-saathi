@@ -37,6 +37,8 @@ export interface CouncilProps {
   sunAt?: number
   /** where the sun is (x, ring units): at sunrise the figures turn toward it */
   sunX?: number
+  /** 0 to 1: how far the figures have turned toward the sun (the closing page's dawn, on the life clock) */
+  turn?: number
 }
 
 export const blink = (life: number, seed: number) => {
@@ -131,7 +133,7 @@ export function ChiefFigure({ x, y, s, look, breathe, eyes }: { x: number; y: nu
   )
 }
 
-export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, sunAt, sunX = 0 }: CouncilProps): ReactElement {
+export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, sunAt, sunX = 0, turn }: CouncilProps): ReactElement {
   const inAt = (ms: number) => (enter === undefined ? 1 : smooth((enter - ms) / 420))
   const step = (e: number, key: string, node: ReactElement) => e <= 0.005 ? null : e >= 0.999 ? node : (
     <g key={key} opacity={e} transform={`translate(0 ${((1 - e) * 34).toFixed(1)})`}>{node}</g>
@@ -145,7 +147,8 @@ export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, su
     // the head follows the travelling light, a beat late (agents further round react later)
     const L = lightAt(140 + 70 * i)
     const look0 = Math.max(-1, Math.min(1, (L.x - x) / 260))
-    const look = sun > 0 ? Math.max(-1, Math.min(1, (sunX - x) / 160)) * 0.8 + look0 * 0.2 : look0
+    const tw = sun > 0 ? 0.8 * (turn ?? 1) : 0
+    const look = Math.max(-1, Math.min(1, (sunX - x) / 160)) * tw + look0 * (1 - tw)
     const w = near(waveDeg, DEG[i], 40)
     // the rim: on the side that faces the chief's lantern
     const vx = head.x - x, vy = head.y - (y - 110)
@@ -158,7 +161,9 @@ export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, su
       arm: 12 + 34 * w,
     }
   })
-  const chiefLook = Math.max(-1, Math.min(1, lightAt(0).x / 320))
+  // the chief follows the light; at sunrise he turns toward the sun with the others
+  const ctw = sun > 0 ? 0.8 * (turn ?? 1) : 0
+  const chiefLook = Math.max(-1, Math.min(1, lightAt(0).x / 320)) * (1 - ctw) + Math.max(-1, Math.min(1, sunX / 120)) * ctw
   const fig = (g: (typeof agents)[number]) => step(inAt(260 + 60 * g.i), g.id, (
     <g key={g.id}>
       {sun > 0.01 && <SunRim x={g.x} y={g.y} s={g.s} o={sun} at={sunAt} />}
