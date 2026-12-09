@@ -6,6 +6,7 @@
 import { useId, type ReactNode } from 'react'
 import type { BucketId } from '../../data'
 import { Glow, Shadow, squash as squashOf } from '../../kit'
+import { BEAD, Bead, LIGHT, Label, RimShape } from '../../art'
 import { box, circ, clamp01, LOOK, tf, tint, uid, type At } from '../things/base'
 
 const FONT = "Nunito, 'Noto Sans Devanagari', system-ui, sans-serif"
@@ -22,24 +23,18 @@ export const BEAD_R = 15
 export function Token({ x, y, s = 1, o, value = 1, changed = 0, squash = 0, label }: At & { bucket?: BucketId; value?: number; changed?: number; squash?: number; label?: string }) {
   const v = clamp01(value)
   const c = clamp01(changed)
-  const col = (i: number) => tint(tint(LOOK.beadOff[i], LOOK.beadPale[i], v), tint(LOOK.beadOff[i], LOOK.beadAmber[i], v), c)
   const [sx, sy] = squashOf(squash)
   const R = BEAD_R
   return (
     <g transform={tf(x, y, s)} opacity={o}>
-      {v > 0.02 && <circle r={R * 2.1} fill={col(1)} opacity={0.12 * v} />}
-      {v > 0.02 && <circle r={R * 1.45} fill={col(1)} opacity={0.2 * v} />}
+      {v > 0.02 && <Glow x={0} y={0} r={R * 2.8} color={c > 0.5 ? BEAD.amber[1] : BEAD.pale[1]} k={LIGHT.glow.bead.k * v} />}
       <g transform={`translate(0 ${R}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(0 ${-R})`}>
-        <circle r={R} fill={col(2)} />
-        <circle cx={-1.6} cy={-1.8} r={R * 0.76} fill={col(1)} />
-        <circle cx={-3.6} cy={-4.2} r={R * 0.4} fill={col(0)} />
-        <circle cx={-5.6} cy={-6.8} r={2.4} fill="#FFFFFF" opacity={0.35 + 0.6 * v} />
+        {v < 0.98 && <circle r={R} fill={BEAD.slot} />}
+        {c < 1 && <Bead x={0} y={0} r={R} k={v} />}
+        {c > 0 && <g opacity={c}><Bead x={0} y={0} r={R} amber k={v} /></g>}
+        <circle cx={-R * 0.38} cy={-R * 0.45} r={R * 0.16} fill={LOOK.white} opacity={0.3 + 0.6 * v} />
       </g>
-      {label && (
-        <text x={R + 12} y={10} fontFamily={FONT} fontWeight={800} fontSize={28} fill={c > 0.5 ? LOOK.amber : LOOK.cream}>
-          {label}
-        </text>
-      )}
+      {label && <Label x={R + 12} y={10} text={label} size={30} tone={c > 0.5 ? 'amber' : 'cream'} />}
     </g>
   )
 }
@@ -110,7 +105,7 @@ function Grad({ id, c, v, o }: { id: string; c: readonly string[]; v?: boolean; 
 }
 
 /** The rim: the silhouette again in the rim colour, nudged towards the light (up), under the body. */
-const Rim = ({ d, k, dx = 1.5 }: { d: string; k: number; dx?: number }) => <path d={d} fill={LOOK.rim} opacity={0.25 + 0.55 * k} transform={`translate(${dx} -2.5)`} />
+const Body = ({ d, fill, k }: { d: string; fill: string; k: number }) => <RimShape d={d} fill={fill} rim={LOOK.rimMachine} w={2.5} light={265} o={0.3 + 0.5 * k} />
 
 /**
  * The night on a vessel: the silhouette again, lit warm at its mouth by the beads (k) and falling into the room's dark
@@ -145,17 +140,16 @@ function Basket({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
       <defs>
         <Grad id={`${id}b`} c={[LOOK.cane[2], LOOK.cane[1], LOOK.cane[0], LOOK.cane[1], LOOK.cane[2]]} />
         <pattern id={`${id}w`} width={24} height={14} patternUnits="userSpaceOnUse" x={-12}>
-          <rect x={1} y={1} width={10} height={5} rx={2.5} fill="#000" opacity={0.28} />
-          <rect x={13} y={8} width={10} height={5} rx={2.5} fill="#000" opacity={0.28} />
-          <rect x={13} y={1} width={10} height={5} rx={2.5} fill="#FFE2A8" opacity={0.16} />
-          <rect x={1} y={8} width={10} height={5} rx={2.5} fill="#FFE2A8" opacity={0.16} />
+          <rect x={1} y={1} width={10} height={5} rx={2.5} fill={LOOK.cane[2]} opacity={0.6} />
+          <rect x={13} y={8} width={10} height={5} rx={2.5} fill={LOOK.cane[2]} opacity={0.6} />
+          <rect x={13} y={1} width={10} height={5} rx={2.5} fill={LOOK.lampOn} opacity={0.16} />
+          <rect x={1} y={8} width={10} height={5} rx={2.5} fill={LOOK.lampOn} opacity={0.16} />
         </pattern>
       </defs>
       {/* The mouth from inside: dark, warmed by what is in it. */}
-      <ellipse cx={0} cy={-114} rx={104} ry={13} fill={tint('#1A0F0A', '#7A4A20', k)} />
+      <ellipse cx={0} cy={-114} rx={104} ry={13} fill={tint(LOOK.night, LOOK.cane[2], k)} />
       {beads}
-      <Rim d={BASKET} k={k} dx={0} />
-      <path d={BASKET} fill={`url(#${id}b)`} />
+      <Body d={BASKET} fill={`url(#${id}b)`} k={k} />
       <path d={BASKET} fill={`url(#${id}w)`} />
       <Shade id={id} d={BASKET} k={k} top={-114} />
       {/* The rolled rim, catching the light from inside. */}
@@ -172,15 +166,14 @@ function Lota({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
       <defs>
         <Grad id={`${id}b`} c={LOOK.brass} />
       </defs>
-      <ellipse cx={0} cy={-180} rx={44} ry={8} fill={tint('#1A0F06', '#7A5420', k)} />
+      <ellipse cx={0} cy={-180} rx={44} ry={8} fill={tint(LOOK.night, LOOK.brass[0], k)} />
       {beads}
-      <Rim d={LOTA} k={k} />
-      <path d={LOTA} fill={`url(#${id}b)`} />
+      <Body d={LOTA} fill={`url(#${id}b)`} k={k} />
       {/* The flared lip, a foot ring, a soft highlight down the belly. */}
       <path d="M-46 -182 Q0 -172 46 -182 L36 -168 Q0 -162 -36 -168 Z" fill={`url(#${id}b)`} />
       <path d="M-46 -182 Q0 -172 46 -182" stroke={tint(LOOK.brass[1], LOOK.lampHot, k)} strokeWidth={2.5} fill="none" opacity={0.6 + 0.4 * k} />
       <path d="M-36 -10 Q0 -4 36 -10" stroke={LOOK.brass[3]} strokeWidth={4} fill="none" />
-      <ellipse cx={-46} cy={-98} rx={9} ry={34} fill="#FFF3D0" opacity={0.22} transform="rotate(14 -46 -98)" />
+      <ellipse cx={-46} cy={-98} rx={9} ry={34} fill={LOOK.lampHot} opacity={0.22} transform="rotate(14 -46 -98)" />
       <Shade id={id} d={LOTA} k={k} top={-170} />
       {/* An engraved clock on the belly: the time. */}
       <g transform="translate(10 -88)" stroke={LOOK.brass[3]} fill="none" strokeLinecap="round" opacity={0.75}>
@@ -205,14 +198,13 @@ function Chest({ id, k, beads, open }: { id: string; k: number; beads: ReactNode
       {/* The lid, hinged at the back, standing open (open 1) or shut down over the mouth (0). */}
       <g transform={`translate(0 -124) scale(1 ${(1 - 1.85 * lid).toFixed(3)})`}>
         <path d="M-96 0 L96 0 L88 -80 L-100 -76 Z" fill={`url(#${id}l)`} />
-        <path d="M-97 -38 L92 -40" stroke="#000" strokeWidth={3} opacity={0.3} />
+        <path d="M-97 -38 L92 -40" stroke={LOOK.wood[2]} strokeWidth={3} opacity={0.8} />
         <path d="M-100 -76 L88 -80" stroke={tint(LOOK.woodLit, LOOK.lampHot, k)} strokeWidth={3} opacity={0.35 + 0.5 * k} />
       </g>
-      <path d="M-90 -126 H90 L96 -116 H-96 Z" fill={tint('#140B08', '#6A3E1A', k)} />
+      <path d="M-90 -126 H90 L96 -116 H-96 Z" fill={tint(LOOK.night, LOOK.wood[1], k)} />
       {beads}
-      <Rim d={BOX} k={k} dx={0} />
-      <path d={BOX} fill={`url(#${id}b)`} />
-      <path d="M-96 -78 H96 M-96 -38 H96" stroke="#000" strokeWidth={3} opacity={0.32} />
+      <Body d={BOX} fill={`url(#${id}b)`} k={k} />
+      <path d="M-96 -78 H96 M-96 -38 H96" stroke={LOOK.wood[2]} strokeWidth={3} opacity={0.8} />
       <Shade id={id} d={BOX} k={k} top={-118} />
       <path d="M-94 -116 H94" stroke={tint(LOOK.woodLit, LOOK.lampHot, k)} strokeWidth={3} opacity={0.5 + 0.5 * k} />
       {[[-96, -118], [84, -118], [-96, -12], [84, -12]].map(([a, b], i) => (
@@ -220,7 +212,7 @@ function Chest({ id, k, beads, open }: { id: string; k: number; beads: ReactNode
       ))}
       {/* A tear-off calendar page pinned to its front: the city's calendar (no words). */}
       <g transform="translate(0 -62)" opacity={0.55 + 0.35 * k}>
-        <rect x={-28} y={-34} width={56} height={62} rx={4} fill={tint(LOOK.paperShade, '#6A5A50', 0.35)} />
+        <rect x={-28} y={-34} width={56} height={62} rx={4} fill={tint(LOOK.paperShade, LOOK.wood[2], 0.35)} />
         <rect x={-28} y={-34} width={56} height={14} rx={4} fill={LOOK.rani} />
         <rect x={-16} y={-8} width={32} height={22} rx={3} fill={LOOK.paperInk} opacity={0.55} />
         <circle cx={-14} cy={-36} r={3} fill={LOOK.brass[2]} />
@@ -236,10 +228,9 @@ function Pot({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
       <defs>
         <Grad id={`${id}b`} c={LOOK.clay} />
       </defs>
-      <ellipse cx={0} cy={-171} rx={50} ry={9} fill={tint('#1A0806', '#7A3018', k)} />
+      <ellipse cx={0} cy={-171} rx={50} ry={9} fill={tint(LOOK.night, LOOK.clay[0], k)} />
       {beads}
-      <Rim d={POT} k={k} />
-      <path d={POT} fill={`url(#${id}b)`} />
+      <Body d={POT} fill={`url(#${id}b)`} k={k} />
       <Shade id={id} d={POT} k={k} top={-160} />
       <path d="M-56 -174 Q0 -162 56 -174 Q58 -164 50 -160 Q0 -150 -50 -160 Q-58 -164 -56 -174 Z" fill={LOOK.clay[2]} />
       <path d="M-56 -174 Q0 -162 56 -174" stroke={tint(LOOK.clay[1], LOOK.lampHot, k)} strokeWidth={2.5} fill="none" opacity={0.6 + 0.4 * k} />
@@ -249,7 +240,7 @@ function Pot({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
         <path d="M-96 -52 Q0 -38 96 -52" />
       </g>
       <g transform="translate(-26 -88)">
-        <circle r={13} fill="#FFA51F" opacity={0.85} />
+        <circle r={13} fill={LOOK.amber} opacity={0.85} />
         <g stroke={LOOK.cream} strokeWidth={3} strokeLinecap="round" opacity={0.7}>
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
             const a = (i * Math.PI) / 4
@@ -258,7 +249,7 @@ function Pot({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
         </g>
       </g>
       <path d="M10 -80 Q8 -94 22 -96 Q28 -108 42 -102 Q56 -104 56 -90 Q64 -86 58 -80 Z" fill={LOOK.cream} opacity={0.62} />
-      <ellipse cx={-58} cy={-96} rx={10} ry={30} fill="#FFD6B0" opacity={0.16} transform="rotate(18 -58 -96)" />
+      <ellipse cx={-58} cy={-96} rx={10} ry={30} fill={LOOK.lampHot} opacity={0.16} transform="rotate(18 -58 -96)" />
     </>
   )
 }
@@ -267,16 +258,16 @@ function Jar({ id, k, beads }: { id: string; k: number; beads: ReactNode }) {
   return (
     <>
       <defs>
-        <Grad id={`${id}g`} c={['#C9B8FF', '#8E78D8', '#E9DFFF']} o={[0.2, 0.06, 0.24]} />
+        <Grad id={`${id}g`} c={[LOOK.glass.clear, LOOK.glass.reflect, LOOK.glass.edge]} o={[0.2, 0.06, 0.24]} />
         <Grad id={`${id}x`} c={LOOK.brass} />
       </defs>
       <path d={JAR} fill={`url(#${id}g)`} />
       <Glow x={0} y={-50} r={120} color={LOOK.amber} k={k * 0.5} />
       {beads}
       {/* The glass: an outline of light, a highlight down its left, a little skyline etched on its front. */}
-      <path d={JAR} fill="none" stroke={LOOK.cream} strokeWidth={2.5} opacity={0.42} />
-      <path d={JAR} fill="none" stroke={LOOK.rim} strokeWidth={2} opacity={0.3 + 0.45 * k} transform="translate(2.5 -1)" />
-      <path d="M-62 -140 Q-68 -86 -62 -30" stroke="#FFFFFF" strokeWidth={6} opacity={0.14} fill="none" strokeLinecap="round" />
+      <path d="M-80 -24 L-80 -142 Q-80 -168 -58 -172" fill="none" stroke={LOOK.glass.edge} strokeWidth={2.5} opacity={0.45} strokeLinecap="round" />
+      <path d="M58 -172 Q80 -168 80 -142 L80 -110" fill="none" stroke={LOOK.rimMachine} strokeWidth={2} opacity={0.3 + 0.45 * k} strokeLinecap="round" />
+      <path d="M-62 -140 Q-68 -86 -62 -30" stroke={LOOK.white} strokeWidth={6} opacity={0.14} fill="none" strokeLinecap="round" />
       <path d="M-50 -112 V-128 H-36 V-140 H-20 V-122 H-4 V-150 H12 V-126 H26 V-134 H40 V-112" stroke={LOOK.cream} strokeWidth={2} fill="none" opacity={0.3} strokeLinejoin="round" />
       <rect x={-62} y={-190} width={124} height={20} rx={5} fill={`url(#${id}x)`} />
       <path d="M-60 -189 H60" stroke={tint(LOOK.brass[1], LOOK.lampHot, k)} strokeWidth={2} opacity={0.5 + 0.4 * k} />

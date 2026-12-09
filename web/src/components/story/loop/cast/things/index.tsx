@@ -7,6 +7,7 @@ import { useId, type ReactNode } from 'react'
 import type { AgentId } from '../../../../../../shared/types'
 import { summit, type SummitReportId } from '../../data'
 import { Glow, Shadow, hash, warmUp } from '../../kit'
+import { PHONE, RimShape } from '../../art'
 import { box, clamp01, LOOK, mix, PAL, tf, tint, uid, type At } from './base'
 import { layoutWords, measure, type PlacedWord, type Weight } from './type'
 
@@ -23,11 +24,11 @@ export function Phone({ x, y, s = 1, o, glow = 0, r = 0 }: At & { glow?: number;
   const g = clamp01(glow)
   return (
     <g transform={tf(x, y, s, r)} opacity={o}>
-      {g > 0 && <Glow x={0} y={0} r={70} color={LOOK.cool} k={g * 0.75} />}
-      <rect x={-11} y={-20} width={22} height={40} rx={4.5} fill={LOOK.dark} />
-      <rect x={-10.4} y={-19.4} width={20.8} height={38.8} rx={4} fill="none" stroke={LOOK.rim} strokeWidth={1.2} opacity={0.4} />
-      <rect x={-8.5} y={-16.5} width={17} height={31} rx={2.5} fill={g > 0 ? tint('#2A3256', '#F4F8FF', g) : '#1E1A2C'} />
-      {g > 0.3 && <path d="M-5 -10 H5 M-5 -5 H3 M-5 0 H5" stroke="#6A7AA8" strokeWidth={1.6} opacity={g - 0.3} strokeLinecap="round" />}
+      {g > 0 && <Glow x={0} y={0} r={60} color={PHONE.onFace} k={g * 0.6} />}
+      <rect x={-11} y={-20} width={22} height={40} rx={4.5} fill={PHONE.edge} />
+      <rect x={-10.4} y={-19.4} width={20.8} height={38.8} rx={4} fill={PHONE.body} transform="translate(0.6 0.6)" />
+      <rect x={-8.5} y={-16.5} width={17} height={31} rx={2.5} fill={g > 0 ? tint(LOOK.lampOff, PHONE.screen, g) : LOOK.inside} />
+      {g > 0.3 && <path d="M-5 -10 H5 M-5 -5 H3 M-5 0 H5" stroke={tint(PHONE.screen, PHONE.body, 0.55)} strokeWidth={1.6} opacity={g - 0.3} strokeLinecap="round" />}
     </g>
   )
 }
@@ -104,8 +105,8 @@ export function ReportCard({ x, y, s = 1, o, r = 0, id, words, time, lit, hot, h
   const paper = (
     <defs>
       <linearGradient id={`${pid}p`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#FFF8EE" />
-        <stop offset="1" stopColor="#EEDCC2" />
+        <stop offset="0" stopColor={LOOK.paper} />
+        <stop offset="1" stopColor={LOOK.paperShade} />
       </linearGradient>
     </defs>
   )
@@ -115,7 +116,7 @@ export function ReportCard({ x, y, s = 1, o, r = 0, id, words, time, lit, hot, h
         {paper}
         <Glow x={0} y={0} r={110} color={LOOK.lampOn} k={0.4 * (1 - e)} />
         <rect x={-60} y={-35} width={120} height={70} rx={12} fill={`url(#${pid}p)`} opacity={1 - e} />
-        <rect x={-60} y={-35} width={120} height={70} rx={12} fill="none" stroke={col} strokeWidth={3} opacity={0.35 + 0.65 * e} />
+        {e > 0 && <rect x={-60} y={-35} width={120} height={70} rx={12} fill="none" stroke={LOOK.cream} strokeWidth={3} strokeDasharray="8 7" opacity={0.25 + 0.5 * e} />}
         <path d={box(-60, -35, 12, 70, 6)} fill={col} opacity={1 - e} />
         <path d="M-34 -6 H40 M-34 12 H16" stroke={LOOK.paperInk} strokeWidth={6} strokeLinecap="round" opacity={0.45 * (1 - e)} />
       </g>
@@ -143,9 +144,9 @@ export function ReportCard({ x, y, s = 1, o, r = 0, id, words, time, lit, hot, h
       <Glow x={0} y={0} r={W * 0.8} color={LOOK.lampOn} k={0.32 * (1 - e)} />
       <rect x={-W / 2 + 6} y={-h / 2 + 12} width={W} height={h} rx={18} fill={LOOK.shadow} opacity={0.35 * (1 - e)} />
       <rect x={-W / 2} y={-h / 2} width={W} height={h} rx={18} fill={`url(#${pid}p)`} opacity={1 - e} />
-      <rect x={-W / 2} y={-h / 2} width={W} height={h} rx={18} fill="none" stroke={e > 0 ? LOOK.cream : col} strokeWidth={3} strokeDasharray={e > 0 ? '10 9' : undefined} opacity={e > 0 ? 0.25 + 0.5 * e : 0.5} />
+      {e > 0 && <rect x={-W / 2} y={-h / 2} width={W} height={h} rx={18} fill="none" stroke={LOOK.cream} strokeWidth={3} strokeDasharray="10 9" opacity={0.25 + 0.5 * e} />}
       <path d={box(-W / 2, -h / 2, 14, h, 7)} fill={col} opacity={1 - e} />
-      {g.time && <text x={W / 2 - 22} y={-h / 2 + 40} textAnchor="end" fontFamily={FONT} fontWeight={800} fontSize={26} fill="#B4561A" opacity={1 - e}>{g.time}</text>}
+      {g.time && <text x={W / 2 - 22} y={-h / 2 + 40} textAnchor="end" fontFamily={FONT} fontWeight={800} fontSize={26} fill={tint(LOOK.ember, LOOK.wood[2], 0.35)} opacity={1 - e}>{g.time}</text>}
       {hk > 0 && marks.map((m, i) => <rect key={i} x={m.x} y={m.y} width={m.w} height={CARD.size * 1.16} rx={8} fill={LOOK.red} opacity={1 - e} />)}
       <g fontFamily={FONT} fontSize={CARD.size} opacity={1 - e}>
         {g.words.map((q) => {
@@ -184,38 +185,37 @@ function Pool({ x, rx, color = LOOK.lampOn, k }: { x: number; rx: number; color?
 
 /** A municipal bin, 92 x 124, feet at the origin. full 0..1: 0 lid shut and clean, 0.5 brimming, 1 overflowing, its lid
  * pushed up and a spill on the ground. */
-export function Bin({ x, y, s = 1, o, full = 0, color = '#2F7A4A' }: At & { full?: number; color?: string }) {
+export function Bin({ x, y, s = 1, o, full = 0, color = LOOK.leaf }: At & { full?: number; color?: string }) {
   const id = uid(useId())
   const f = clamp01(full)
   const lid = f > 0.4 ? -24 * clamp01((f - 0.4) / 0.4) : 0
   return (
     <g transform={tf(x, y, s)} opacity={o}>
       <defs>
-        <Grad id={`${id}b`} c={[tint(color, '#000000', 0.55), tint(color, '#FFFFFF', 0.08), color, tint(color, '#000000', 0.6)]} />
+        <Grad id={`${id}b`} c={[tint(color, LOOK.night, 0.55), tint(color, LOOK.white, 0.08), color, tint(color, LOOK.night, 0.6)]} />
       </defs>
       <Shadow x={0} y={2} w={110} />
       {f > 0.7 && (
         <g opacity={clamp01((f - 0.7) / 0.3)}>
-          <path d="M-92 0 Q-86 -20 -64 -16 Q-54 -28 -40 -10 L-36 0 Z" fill="#7A6A52" />
-          <path d="M-84 -4 Q-74 -14 -60 -10" stroke="#C9B48A" strokeWidth={2.5} fill="none" opacity={0.6} />
-          <path d="M48 0 Q54 -18 72 -12 Q88 -14 86 0 Z" fill="#5E6E80" />
-          <path d="M-70 -6 q8 -10 16 -2 q-8 4 -16 2 Z" fill="#E6C64A" />
+          <path d="M-92 0 Q-86 -20 -64 -16 Q-54 -28 -40 -10 L-36 0 Z" fill={LOOK.cloth.khaki.shade} />
+          <path d="M-84 -4 Q-74 -14 -60 -10" stroke={LOOK.cloth.khaki.lit} strokeWidth={2.5} fill="none" opacity={0.6} />
+          <path d="M48 0 Q54 -18 72 -12 Q88 -14 86 0 Z" fill={LOOK.steel.base} />
+          <path d="M-70 -6 q8 -10 16 -2 q-8 4 -16 2 Z" fill={LOOK.cane[0]} />
           <rect x={56} y={-26} width={14} height={18} rx={3} fill={LOOK.cream} opacity={0.75} transform="rotate(-18 63 -17)" />
         </g>
       )}
-      <path d="M-40 0 L-46 -112 L46 -112 L40 0 Z" fill={`url(#${id}b)`} />
-      <path d="M-28 -96 L-26 -16 M0 -96 V-16 M28 -96 L26 -16" stroke="#000" strokeWidth={4} opacity={0.25} strokeLinecap="round" />
-      <path d="M-40 -2 L-46 -112" stroke={LOOK.rim} strokeWidth={2} opacity={0.35} />
+      <RimShape d="M-40 0 L-46 -112 L46 -112 L40 0 Z" fill={`url(#${id}b)`} rim={LOOK.rim} light={250} />
+      <path d="M-28 -96 L-26 -16 M0 -96 V-16 M28 -96 L26 -16" stroke={tint(color, LOOK.night, 0.66)} strokeWidth={4} opacity={0.6} strokeLinecap="round" />
       {f > 0.2 && (
         <g>
-          <path d={`M-46 -112 Q-38 ${-112 - 32 * f} -12 ${-112 - 24 * f} Q4 ${-112 - 48 * f} 24 ${-112 - 28 * f} Q42 ${-112 - 34 * f} 46 -112 Z`} fill="#8A7658" />
-          <path d={`M-38 ${-112 - 16 * f} Q-20 ${-112 - 30 * f} -8 ${-112 - 22 * f}`} stroke="#D9C49A" strokeWidth={3} fill="none" opacity={0.5} />
-          {f > 0.55 && <path d={`M-22 ${-112 - 28 * f} l12 -16 l14 12 Z`} fill="#E9E2D0" opacity={0.85} />}
-          {f > 0.55 && <circle cx={20} cy={-112 - 34 * f} r={8} fill="#C8436A" opacity={0.85} />}
+          <path d={`M-46 -112 Q-38 ${-112 - 32 * f} -12 ${-112 - 24 * f} Q4 ${-112 - 48 * f} 24 ${-112 - 28 * f} Q42 ${-112 - 34 * f} 46 -112 Z`} fill={LOOK.cloth.khaki.base} />
+          <path d={`M-38 ${-112 - 16 * f} Q-20 ${-112 - 30 * f} -8 ${-112 - 22 * f}`} stroke={LOOK.cloth.khaki.lit} strokeWidth={3} fill="none" opacity={0.5} />
+          {f > 0.55 && <path d={`M-22 ${-112 - 28 * f} l12 -16 l14 12 Z`} fill={LOOK.paperShade} opacity={0.85} />}
+          {f > 0.55 && <circle cx={20} cy={-112 - 34 * f} r={8} fill={LOOK.cloth.rose.base} opacity={0.85} />}
         </g>
       )}
       <g transform={`rotate(${lid.toFixed(1)} -50 -114)`}>
-        <path d={box(-52, -124, 104, 13, 5)} fill={tint(color, '#000000', 0.25)} />
+        <path d={box(-52, -124, 104, 13, 5)} fill={tint(color, LOOK.night, 0.25)} />
         <path d="M-48 -123 H48" stroke={LOOK.rim} strokeWidth={2} opacity={0.4} />
       </g>
     </g>
@@ -255,19 +255,19 @@ export function StreetLamp({ x, y, s = 1, o, on = 1, pool = true, wake, yawn = 0
   const [gx, gy] = LAMP_LIGHTS[0]
   const droop = (1 - w) * 11 + swing
   const glass = l > 0.02 ? tint(LOOK.lampOff, LOOK.lampOn, 0.35 + 0.65 * l) : LOOK.lampOff
-  const featur = l > 0.3 ? tint('#B4661E', '#7A3A10', l) : '#5A5070'
+  const featur = l > 0.3 ? tint(LOOK.brass[0], LOOK.wood[2], l) : LOOK.lampOffRim
   const eyeOpen = w * (1 - yw * 0.5)
   return (
     <g transform={tf(x, y, s, 0, flip)} opacity={o}>
       <defs>
-        <Grad id={`${id}i`} c={['#06040A', '#2A2434', '#120C18']} />
+        <Grad id={`${id}i`} c={[LOOK.shadow, LOOK.darkLit, LOOK.dark]} />
       </defs>
       {pool && <Pool x={gx} rx={300} k={l * 0.85} />}
       <Shadow x={0} y={2} w={70} />
       <path d="M-26 0 V-26 Q-26 -40 -12 -44 H12 Q26 -40 26 -26 V0 Z" fill={`url(#${id}i)`} />
       <path d="M-9 -44 L-5 -404 H5 L9 -44 Z" fill={`url(#${id}i)`} />
-      <path d={box(-13, -206, 26, 12, 4)} fill="#2A2434" />
-      <path d={box(-13, -126, 26, 10, 4)} fill="#2A2434" />
+      <path d={box(-13, -206, 26, 12, 4)} fill={LOOK.darkLit} />
+      <path d={box(-13, -126, 26, 10, 4)} fill={LOOK.darkLit} />
       {/* The swan neck and its scroll, the iron's edge catching the light. */}
       <path d={`M0 -400 Q0 -446 46 -446 L${gx + 4} -446`} stroke={LOOK.dark} strokeWidth={9} fill="none" strokeLinecap="round" />
       <path d="M2 -360 Q34 -366 32 -396 Q28 -420 4 -414" stroke={LOOK.dark} strokeWidth={4.5} fill="none" />
@@ -316,22 +316,22 @@ export function StreetLamp({ x, y, s = 1, o, on = 1, pool = true, wake, yawn = 0
 
 /** A car seen from the side, 520 x 186, feet (between the wheels) at the origin, facing right. lights 0..1 its head and
  * tail lights (with the headlamps' beam on the road); brake 0..1 reddens the tail. */
-export function Car({ x, y, s = 1, o, color = '#8E9AB4', lights = 0, brake = 0, flip }: At & { color?: string; lights?: number; brake?: number; flip?: boolean }) {
+export function Car({ x, y, s = 1, o, color = LOOK.steel.base, lights = 0, brake = 0, flip }: At & { color?: string; lights?: number; brake?: number; flip?: boolean }) {
   const id = uid(useId())
   const li = clamp01(lights)
   const br = Math.max(clamp01(brake), 0.45 * li)
   const wheel = (wx: number) => (
     <g transform={`translate(${wx} -38)`}>
       <circle r={38} fill={LOOK.dark} />
-      <circle r={20} fill="#3A3448" />
-      <circle r={20} fill="none" stroke={LOOK.rim} strokeWidth={2} opacity={0.25} />
+      <circle r={20} fill={LOOK.ironLit} />
+      <path d="M-14 -14 A20 20 0 0 1 14 -14" fill="none" stroke={LOOK.rim} strokeWidth={2} opacity={0.3} strokeLinecap="round" />
     </g>
   )
   const body = 'M-256 -44 Q-262 -96 -220 -104 L-140 -110 Q-100 -176 -10 -180 L70 -178 Q140 -174 184 -112 L240 -102 Q266 -94 262 -48 L256 -36 H-250 Z'
   return (
     <g transform={tf(x, y, s, 0, flip)} opacity={o}>
       <defs>
-        <Grad id={`${id}b`} c={[tint(color, '#FFFFFF', 0.1), color, tint(color, '#000000', 0.55), tint(color, '#000000', 0.75)]} v />
+        <Grad id={`${id}b`} c={[tint(color, LOOK.white, 0.1), color, tint(color, LOOK.night, 0.55), tint(color, LOOK.night, 0.75)]} v />
         <linearGradient id={`${id}h`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor={LOOK.lampHot} stopOpacity={0.55} />
           <stop offset="1" stopColor={LOOK.lampHot} stopOpacity={0} />
@@ -340,14 +340,13 @@ export function Car({ x, y, s = 1, o, color = '#8E9AB4', lights = 0, brake = 0, 
       <Shadow x={0} y={2} w={540} />
       {li > 0 && <path d="M252 -94 L560 -150 L600 -6 L252 -78 Z" fill={`url(#${id}h)`} opacity={li} />}
       {li > 0 && <Pool x={420} rx={220} color={LOOK.lampHot} k={li * 0.6} />}
-      <path d={body} fill={`url(#${id}b)`} />
-      <path d="M-220 -104 L-140 -110 Q-100 -176 -10 -180 L70 -178 Q140 -174 184 -112" stroke={LOOK.rim} strokeWidth={3} fill="none" opacity={0.45} />
-      <path d="M-120 -112 Q-86 -164 -12 -166 L-12 -112 Z M6 -112 L6 -166 L60 -164 Q118 -160 160 -112 Z" fill="#141A2E" />
+      <RimShape d={body} fill={`url(#${id}b)`} rim={LOOK.rim} w={3} light={270} />
+      <path d="M-120 -112 Q-86 -164 -12 -166 L-12 -112 Z M6 -112 L6 -166 L60 -164 Q118 -160 160 -112 Z" fill={LOOK.glass.dark} />
       <path d="M-96 -120 L-60 -158 M30 -120 L64 -158" stroke={LOOK.cool} strokeWidth={6} opacity={0.12} strokeLinecap="round" />
-      <path d="M-250 -70 H256" stroke="#000" strokeWidth={2} opacity={0.3} />
-      <rect x={232} y={-96} width={24} height={14} rx={5} fill={li > 0 ? LOOK.lampHot : '#5A5468'} />
+      <path d="M-250 -70 H256" stroke={tint(color, LOOK.night, 0.6)} strokeWidth={2} opacity={0.7} />
+      <rect x={232} y={-96} width={24} height={14} rx={5} fill={li > 0 ? LOOK.lampHot : LOOK.lampOffRim} />
       {li > 0 && <Glow x={248} y={-89} r={60} color={LOOK.lampHot} k={li} />}
-      <rect x={-258} y={-96} width={14} height={16} rx={4} fill={tint('#5A1A20', LOOK.red, br)} />
+      <rect x={-258} y={-96} width={14} height={16} rx={4} fill={tint(LOOK.cloth.maroon.shade, LOOK.red, br)} />
       {br > 0 && <Glow x={-252} y={-88} r={50} color={LOOK.red} k={br} />}
       {wheel(-160)}
       {wheel(160)}
@@ -371,31 +370,31 @@ export function Auto({ x, y, s = 1, o, flip, lights = 0, children }: At & { flip
   return (
     <g transform={tf(x, y, s, 0, flip)} opacity={o}>
       <defs>
-        <Grad id={`${id}g`} c={[tint(LOOK.leaf, '#FFFFFF', 0.12), LOOK.leaf, LOOK.leafDk]} v />
-        <Grad id={`${id}y`} c={[LOOK.autoYellowLit, LOOK.autoYellow, '#9A7418']} v />
+        <Grad id={`${id}g`} c={[tint(LOOK.leaf, LOOK.white, 0.12), LOOK.leaf, LOOK.leafDk]} v />
+        <Grad id={`${id}y`} c={[LOOK.autoYellowLit, LOOK.autoYellow, LOOK.autoYellowDk]} v />
       </defs>
       <Shadow x={0} y={2} w={390} />
       {li > 0 && <Pool x={250} rx={170} color={LOOK.lampHot} k={li * 0.6} />}
       <g transform={K}>
-        <rect x={10} y={-92} width={70} height={56} fill="#14101F" />
+        <rect x={10} y={-92} width={70} height={56} fill={LOOK.inside} />
       </g>
       {children}
       <g transform={K}>
         <path d="M-82 -12 L84 -12 L86 -36 L44 -38 Q32 -58 0 -58 L-58 -58 L-80 -52 Q-88 -30 -82 -12 Z" fill={`url(#${id}g)`} />
         <path d="M-82 -14 L84 -14" stroke={LOOK.leafDk} strokeWidth={2} />
-        <path d="M-78 -50 L-58 -56 L0 -56 Q30 -56 42 -38" stroke={tint(LOOK.leaf, '#FFFFFF', 0.45)} strokeWidth={1.2} fill="none" opacity={0.6} />
+        <path d="M-78 -50 L-58 -56 L0 -56 Q30 -56 42 -38" stroke={tint(LOOK.leaf, LOOK.white, 0.45)} strokeWidth={1.2} fill="none" opacity={0.6} />
         <path d="M-72 -56 C-70 -96 -30 -106 10 -106 L66 -106 Q84 -104 84 -86 L84 -36 L76 -36 L76 -92 L-18 -94 Q-50 -90 -60 -56 Z" fill={`url(#${id}y)`} />
         <path d="M-72 -56 C-70 -96 -30 -106 10 -106 L66 -106 Q84 -104 84 -92" stroke={LOOK.autoYellowLit} strokeWidth={1.4} fill="none" opacity={0.8} />
-        <path d="M-60 -57 L-46 -90" stroke="#3A5260" strokeWidth={2.4} opacity={0.85} />
+        <path d="M-60 -57 L-46 -90" stroke={LOOK.glass.dark} strokeWidth={2.4} opacity={0.85} />
         <path d="M-56 -60 L-46 -84" stroke={LOOK.cool} strokeWidth={1.2} opacity={0.25} />
-        <rect x={-88} y={-34} width={7} height={8} rx={2.5} fill={li > 0 ? LOOK.lampHot : '#5A5468'} />
-        <rect x={80} y={-34} width={5} height={7} rx={2} fill={tint('#5A1A20', LOOK.red, 0.3 + 0.7 * li)} />
+        <rect x={-88} y={-34} width={7} height={8} rx={2.5} fill={li > 0 ? LOOK.lampHot : LOOK.lampOffRim} />
+        <rect x={80} y={-34} width={5} height={7} rx={2} fill={tint(LOOK.cloth.maroon.shade, LOOK.red, 0.3 + 0.7 * li)} />
       </g>
       {li > 0 && <Glow x={182} y={-74} r={80} color={LOOK.lampHot} k={li} />}
       {[-134, 138].map((wx) => (
         <g key={wx} transform={`translate(${wx} -30)`}>
           <circle r={30} fill={LOOK.dark} />
-          <circle r={11} fill="#3A3448" />
+          <circle r={11} fill={LOOK.ironLit} />
         </g>
       ))}
     </g>
@@ -405,13 +404,13 @@ export function Auto({ x, y, s = 1, o, flip, lights = 0, children }: At & { flip
 /** A food stall, 336 x 326, feet at the origin: a counter, two posts, a striped awning with its scalloped edge, one bulb
  * (bulb 0..1) that lights the awning from under and the counter. children: the vendor, drawn behind the counter (stand
  * him at about y -20, s 0.9). */
-export function Stall({ x, y, s = 1, o, bulb = 1, stripe = '#C8436A', children }: At & { bulb?: number; stripe?: string; children?: ReactNode }) {
+export function Stall({ x, y, s = 1, o, bulb = 1, stripe = LOOK.cloth.rose.base, children }: At & { bulb?: number; stripe?: string; children?: ReactNode }) {
   const id = uid(useId())
   const b = clamp01(bulb)
   const n = 8
   const top = -326, eave = -282
-  const lit = (c: string) => tint(tint(c, '#000000', 0.45), c, 0.35 + 0.65 * b)
-  const base = lit('#E8A548')
+  const lit = (c: string) => tint(tint(c, LOOK.night, 0.45), c, 0.35 + 0.65 * b)
+  const base = lit(LOOK.print.motif)
   const st = lit(stripe)
   return (
     <g transform={tf(x, y, s)} opacity={o}>
@@ -425,20 +424,20 @@ export function Stall({ x, y, s = 1, o, bulb = 1, stripe = '#C8436A', children }
       {b > 0 && <Glow x={0} y={-240} r={220} color={LOOK.lampOn} k={b * 0.8} />}
       <path d={`M-168 ${eave} L-150 ${top} H150 L168 ${eave} Z`} fill={base} />
       {Array.from({ length: n }, (_, i) => (i % 2 ? <path key={i} d={`M${-150 + i * (300 / n)} ${top} H${-150 + (i + 1) * (300 / n)} L${-168 + ((i + 1) * 336) / n} ${eave} H${-168 + (i * 336) / n} Z`} fill={st} /> : null))}
-      <path d={`M-150 ${top} H150`} stroke={tint(base, '#FFFFFF', 0.4)} strokeWidth={3} opacity={0.6} />
+      <path d={`M-150 ${top} H150`} stroke={tint(base, LOOK.white, 0.4)} strokeWidth={3} opacity={0.6} />
       {Array.from({ length: n }, (_, i) => <path key={`s${i}`} d={`M${-168 + (i * 336) / n} ${eave} a${336 / n / 2} ${336 / n / 2 * 0.8} 0 0 0 ${336 / n} 0 Z`} fill={i % 2 ? st : base} />)}
       {/* The underside of the awning, lit by the bulb. */}
-      <path d={`M-168 ${eave} H168`} stroke={tint('#3A1A10', LOOK.lampOn, b * 0.6)} strokeWidth={3} />
+      <path d={`M-168 ${eave} H168`} stroke={tint(LOOK.wood[2], LOOK.lampOn, b * 0.6)} strokeWidth={3} />
       <path d="M0 -282 V-262" stroke={LOOK.dark} strokeWidth={2} />
       <circle cx={0} cy={-252} r={10} fill={b > 0 ? tint(LOOK.lampOff, LOOK.lampHot, b) : LOOK.lampOff} />
       {children}
       <path d={box(-144, -110, 288, 110, 6)} fill={`url(#${id}w)`} />
-      <path d="M-120 -86 H120 M-120 -50 H120" stroke="#000" strokeWidth={3} opacity={0.25} />
-      <path d={box(-156, -124, 312, 16, 5)} fill={tint('#7A4A2A', LOOK.lampOn, 0.35 * b)} />
+      <path d="M-120 -86 H120 M-120 -50 H120" stroke={LOOK.wood[2]} strokeWidth={3} opacity={0.7} />
+      <path d={box(-156, -124, 312, 16, 5)} fill={tint(LOOK.wood[0], LOOK.lampOn, 0.35 * b)} />
       <path d="M-152 -123 H152" stroke={LOOK.lampHot} strokeWidth={2} opacity={0.2 + 0.5 * b} />
-      <ellipse cx={-60} cy={-130} rx={40} ry={10} fill="#8A8496" />
-      <ellipse cx={-60} cy={-133} rx={34} ry={6} fill={tint('#4A3A2A', '#E9A23B', b)} />
-      <path d={box(30, -150, 60, 28, 6)} fill={tint('#7A5A3A', '#F2CC8F', b)} />
+      <ellipse cx={-60} cy={-130} rx={40} ry={10} fill={LOOK.steel.base} />
+      <ellipse cx={-60} cy={-133} rx={34} ry={6} fill={tint(LOOK.wood[2], LOOK.cloth.marigold.base, b)} />
+      <path d={box(30, -150, 60, 28, 6)} fill={tint(LOOK.wood[0], LOOK.cloth.marigold.lit, b)} />
     </g>
   )
 }
@@ -451,7 +450,7 @@ export function CrewCart({ x, y, s = 1, o, roll = 0, load = 0, flip }: At & { ro
   const wheel = (wx: number) => (
     <g transform={`translate(${wx} -28) rotate(${roll.toFixed(1)})`}>
       <circle r={28} fill={LOOK.dark} />
-      <circle r={20} fill="#3A3448" />
+      <circle r={20} fill={LOOK.ironLit} />
       <path d="M-20 0 H20 M0 -20 V20" stroke={LOOK.dark} strokeWidth={3} />
     </g>
   )
@@ -459,13 +458,12 @@ export function CrewCart({ x, y, s = 1, o, roll = 0, load = 0, flip }: At & { ro
   return (
     <g transform={tf(x, y, s, 0, flip)} opacity={o}>
       <defs>
-        <Grad id={`${id}t`} c={[tint(col, '#FFFFFF', 0.15), col, tint(col, '#000000', 0.6)]} v />
+        <Grad id={`${id}t`} c={[tint(col, LOOK.white, 0.15), col, tint(col, LOOK.night, 0.6)]} v />
       </defs>
       <Shadow x={0} y={2} w={230} />
       <path d="M70 -76 L126 -104" stroke={LOOK.wood[1]} strokeWidth={8} strokeLinecap="round" />
-      {l > 0 && <path d={`M-74 -134 Q-30 ${-134 - 26 * l} 0 ${-134 - 14 * l} Q40 ${-134 - 30 * l} 74 -134 Z`} fill="#8A7658" />}
-      <path d="M-82 -136 L82 -136 L70 -52 L-70 -52 Z" fill={`url(#${id}t)`} />
-      <path d="M-82 -135 H82" stroke={LOOK.rim} strokeWidth={2.5} opacity={0.45} />
+      {l > 0 && <path d={`M-74 -134 Q-30 ${-134 - 26 * l} 0 ${-134 - 14 * l} Q40 ${-134 - 30 * l} 74 -134 Z`} fill={LOOK.cloth.khaki.base} />}
+      <RimShape d="M-82 -136 L82 -136 L70 -52 L-70 -52 Z" fill={`url(#${id}t)`} rim={LOOK.rim} light={250} />
       {wheel(-44)}
       {wheel(44)}
     </g>
@@ -478,12 +476,12 @@ export function Cone({ x, y, s = 1, o, lit = 0 }: At & { lit?: number }) {
   return (
     <g transform={tf(x, y, s)} opacity={o}>
       <defs>
-        <Grad id={`${id}c`} c={['#7A2A10', '#F07A2E', '#B04A1A']} />
+        <Grad id={`${id}c`} c={[LOOK.clay[0], LOOK.clay[1], LOOK.clay[2]]} />
       </defs>
       <Shadow x={0} y={1} w={64} />
-      <path d={box(-30, -8, 60, 8, 3)} fill="#A8401A" />
+      <path d={box(-30, -8, 60, 8, 3)} fill={LOOK.clay[2]} />
       <path d="M-22 -8 L-6 -92 H6 L22 -8 Z" fill={`url(#${id}c)`} />
-      <path d="M-15 -42 L-11 -60 H11 L15 -42 Z" fill={tint('#B8B0C0', '#FFFFFF', clamp01(lit))} />
+      <path d="M-15 -42 L-11 -60 H11 L15 -42 Z" fill={tint(LOOK.steel.lit, LOOK.white, clamp01(lit))} />
       {lit > 0 && <Glow x={0} y={-51} r={30} color={LOOK.cream} k={clamp01(lit) * 0.6} />}
     </g>
   )
@@ -491,19 +489,19 @@ export function Cone({ x, y, s = 1, o, lit = 0 }: At & { lit?: number }) {
 
 /** The summit's banner on two poles, w wide (default 460) and 380 tall, feet at the origin (between the poles). sway
  * -1..1 bellies the cloth; text: plain words a beat names (never a logo). */
-export function Banner({ x, y, s = 1, o, w = 460, sway = 0, text, color = '#B8406E' }: At & { w?: number; sway?: number; text?: string; color?: string }) {
+export function Banner({ x, y, s = 1, o, w = 460, sway = 0, text, color = LOOK.rani }: At & { w?: number; sway?: number; text?: string; color?: string }) {
   const id = uid(useId())
   const b = 14 * sway
   const L = -w / 2, R = w / 2
   return (
     <g transform={tf(x, y, s)} opacity={o}>
       <defs>
-        <Grad id={`${id}c`} c={[tint(color, '#000000', 0.45), color, tint(color, '#FFFFFF', 0.1), color, tint(color, '#000000', 0.5)]} />
+        <Grad id={`${id}c`} c={[tint(color, LOOK.night, 0.45), color, tint(color, LOOK.white, 0.1), color, tint(color, LOOK.night, 0.5)]} />
       </defs>
       <path d={`M${L} 0 V-380 M${R} 0 V-380`} stroke={LOOK.dark} strokeWidth={9} strokeLinecap="round" />
       <path d={`M${L + 3} -6 V-378 M${R + 3} -6 V-378`} stroke={LOOK.rim} strokeWidth={2} opacity={0.25} />
       <path d={`M${L + 4} -372 Q0 ${-372 + b} ${R - 4} -372 L${R - 4} -262 Q0 ${-262 + b * 1.6} ${L + 4} -262 Z`} fill={`url(#${id}c)`} />
-      <path d={`M${L + 4} -262 ${Array.from({ length: 10 }, (_, i) => `Q${mix(L + 4, R - 4, (i + 0.5) / 10)} ${-262 + b * 1.6 * Math.sin((Math.PI * (i + 0.5)) / 10) + 16} ${mix(L + 4, R - 4, (i + 1) / 10)} ${-262 + b * 1.6 * Math.sin((Math.PI * (i + 1)) / 10)}`).join(' ')} Z`} fill="#E8A548" />
+      <path d={`M${L + 4} -262 ${Array.from({ length: 10 }, (_, i) => `Q${mix(L + 4, R - 4, (i + 0.5) / 10)} ${-262 + b * 1.6 * Math.sin((Math.PI * (i + 0.5)) / 10) + 16} ${mix(L + 4, R - 4, (i + 1) / 10)} ${-262 + b * 1.6 * Math.sin((Math.PI * (i + 1)) / 10)}`).join(' ')} Z`} fill={LOOK.print.motif} />
       {text && <text x={0} y={-306 + b * 0.8} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={34} fill={LOOK.cream}>{text}</text>}
     </g>
   )
@@ -525,7 +523,7 @@ export function Spark({ x, y, s = 1, o, color = LOOK.rose, trail = [], k = 1 }: 
       ))}
       <g transform={tf(x, y, s)}>
         <Glow x={0} y={0} r={46} color={color} k={kk} />
-        <circle r={6} fill={tint(color, '#FFFFFF', 0.75)} opacity={kk} />
+        <circle r={6} fill={tint(color, LOOK.white, 0.75)} opacity={kk} />
       </g>
     </g>
   )

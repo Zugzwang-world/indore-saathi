@@ -8,6 +8,7 @@ import type { AgentId } from '../../../../../../shared/types'
 import AGENTS from '../../../../../../content/agents.json'
 import { summit } from '../../data'
 import { Glow, Shadow, squash as squashOf } from '../../kit'
+import { BEAD, LAMP, LIGHT, MODEL, RimShape, TIME, WOOD } from '../../art'
 import { bone, box, clamp01, j, LOOK, mix, reach, smooth01, tf, tint, uid, type At, type Pose } from '../things/base'
 
 const FONT = "Nunito, 'Noto Sans Devanagari', system-ui, sans-serif"
@@ -83,21 +84,20 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
   return (
     <g transform={tf(x, y, s)} opacity={o}>
       <defs>
-        <VGrad id={`${id}c`} c={['#3A2C5E', '#241A40', '#120C20']} />
+        <VGrad id={`${id}c`} c={[LOOK.workwear.lit, LOOK.workwear.base, LOOK.workwear.shade]} />
       </defs>
       <Shadow x={0} y={2} w={110} />
       <Glow x={hx} y={-226} r={170} color={light} k={0.25 + 0.55 * glow} />
-      <path d={coat} fill={LOOK.rim} opacity={0.2 + 0.35 * glow} transform="translate(2 -3)" />
-      <path d={coat} fill={`url(#${id}c)`} />
+      <RimShape d={coat} fill={`url(#${id}c)`} rim={LOOK.rimMachine} light={250} o={0.35 + 0.5 * glow} />
       <path d="M-10 -190 L0 -60 L10 -190 Z" fill={C} opacity={0.18 + 0.2 * glow} />
       <g transform="translate(0 -140)" opacity={0.5 + 0.5 * glow}>
         <Icon d={CHIEF_ICON} size={30} color={C} w={1.6} />
       </g>
       {[B, F].map((a, i) => (
         <g key={i}>
-          <path d={a.d} stroke="#241A40" strokeWidth={17} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          <path d={a.d} stroke={LOOK.rim} strokeWidth={2} strokeLinecap="round" fill="none" opacity={0.3} transform="translate(2 -3)" />
-          <circle cx={a.hx} cy={a.hy} r={9} fill={tint('#E8C7A0', LOOK.lampOn, 0.3 * glow)} />
+          <path d={a.d} stroke={LOOK.workwear.base} strokeWidth={17} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <path d={a.d} stroke={LOOK.rimMachine} strokeWidth={2} strokeLinecap="round" fill="none" opacity={0.3} transform="translate(2 -3)" />
+          <circle cx={a.hx} cy={a.hy} r={9} fill={tint(LOOK.skinHand, LOOK.lampOn, 0.3 * glow)} />
         </g>
       ))}
       <path d="M-8 -192 H8 V-200 H-8 Z" fill={LOOK.dark} />
@@ -105,10 +105,10 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
         <path d="M-30 -200 H30 L34 -206 H-34 Z" fill={LOOK.dark} />
         <path d="M-30 -252 H30 L25 -206 H-25 Z" fill={tint(LOOK.lampOff, light, 0.3 + 0.7 * glow)} />
         <path d="M-17 -246 H17 L14 -212 H-14 Z" fill={LOOK.lampHot} opacity={0.6 * glow} />
-        <GlassEyes cx={0} cy={-230} gap={10} r={4.2} gx={look * 4} blink={j(pose, 'blink')} brow={j(pose, 'brow')} color={tint('#7A3A10', '#1A0E08', 1 - glow)} />
+        <GlassEyes cx={0} cy={-230} gap={10} r={4.2} gx={look * 4} blink={j(pose, 'blink')} brow={j(pose, 'brow')} color={tint(LOOK.wood[2], LOOK.night, 1 - glow)} />
         <path d="M-30 -252 L-25 -206 M30 -252 L25 -206" stroke={LOOK.dark} strokeWidth={3.5} />
         <path d="M-40 -252 L0 -280 L40 -252 Z" fill={LOOK.dark} />
-        <path d="M-36 -253 L0 -277" stroke={LOOK.rim} strokeWidth={2} opacity={0.35 + 0.4 * glow} />
+        <path d="M-36 -253 L0 -277" stroke={LOOK.rimMachine} strokeWidth={2} opacity={0.35 + 0.4 * glow} />
         <circle cx={0} cy={-286} r={6} fill="none" stroke={LOOK.dark} strokeWidth={3} />
       </g>
       {holding && <g transform={`translate(${mix(F.hx, (F.hx + B.hx) / 2, smooth01(read)).toFixed(1)} ${mix(F.hy, (F.hy + B.hy) / 2 - 24, smooth01(read)).toFixed(1)})`}>{holding}</g>}
@@ -129,7 +129,7 @@ export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding, squash = 0 }
   const a = (j(pose, 'armF', 14) * Math.PI) / 180
   const hx = 32 + Math.sin(a) * 44, hy = -88 + Math.cos(a) * 44
   const look = j(pose, 'look')
-  const glass = tint('#241C38', col, 0.2 + 0.8 * l)
+  const glass = tint(LOOK.beadOff[1], col, 0.2 + 0.8 * l)
   const [sx, sy] = squashOf(squash, 0.14)
   return (
     <g transform={`${tf(x, y, s)} scale(${sx.toFixed(3)} ${sy.toFixed(3)})`} opacity={o}>
@@ -137,21 +137,20 @@ export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding, squash = 0 }
       {l > 0 && <Glow x={0} y={-70} r={130} color={col} k={0.6 * l} />}
       <path d={`M30 -88 L${hx.toFixed(1)} ${hy.toFixed(1)}`} stroke={LOOK.dark} strokeWidth={9} strokeLinecap="round" />
       <path d="M-34 0 H34 L28 -18 H-28 Z" fill={LOOK.dark} />
-      <path d="M-28 -18 L-33 -96 H33 L28 -18 Z" fill={glass} />
+      <RimShape d="M-28 -18 L-33 -96 H33 L28 -18 Z" fill={glass} rim={LOOK.rimMachine} light={250} o={0.3 + 0.4 * l} />
       {l > 0 && <path d="M-16 -28 L-19 -86 H19 L16 -28 Z" fill={tint(col, LOOK.lampHot, 0.55)} opacity={0.6 * l} />}
       <g transform="translate(0 -57)">
-        <Icon d={AGENT_ICON[id] ?? ''} size={34} color={l > 0.4 ? tint(col, '#000000', 0.62) : tint(col, '#241C38', 0.35)} w={1.7} />
+        <Icon d={AGENT_ICON[id] ?? ''} size={34} color={l > 0.4 ? tint(col, LOOK.night, 0.62) : tint(col, LOOK.beadOff[1], 0.35)} w={1.7} />
       </g>
       <path d="M-28 -18 L-33 -96 M28 -18 L33 -96" stroke={LOOK.dark} strokeWidth={4} />
       <path d="M-33 -96 L33 -96" stroke={LOOK.dark} strokeWidth={6} strokeLinecap="round" />
-      <path d="M-24 -96 L33 -96 L28 -18" stroke={LOOK.rim} strokeWidth={1.8} fill="none" opacity={0.25 + 0.3 * l} transform="translate(1.5 -2)" />
       <g transform={`translate(${(look * 5).toFixed(1)} 0)`}>
-        <path d="M-25 -98 Q-26 -134 0 -136 Q26 -134 25 -98 Z" fill="#2A2238" />
-        <path d="M-25 -98 Q-26 -134 0 -136" stroke={LOOK.rim} strokeWidth={2} fill="none" opacity={0.3 + 0.3 * l} transform="translate(2 -1)" />
-        <GlassEyes cx={0} cy={-114} gap={8} r={3.6} gx={look * 3} blink={j(pose, 'blink')} brow={j(pose, 'brow')} color={tint('#CFC4E0', LOOK.lampHot, l)} />
+        <path d="M-25 -98 Q-26 -134 0 -136 Q26 -134 25 -98 Z" fill={LOOK.darkLit} />
+        <path d="M-25 -98 Q-26 -134 0 -136" stroke={LOOK.rimMachine} strokeWidth={2} fill="none" opacity={0.3 + 0.3 * l} transform="translate(2 -1)" />
+        <GlassEyes cx={0} cy={-114} gap={8} r={3.6} gx={look * 3} blink={j(pose, 'blink')} brow={j(pose, 'brow')} color={tint(LOOK.muted, LOOK.lampHot, l)} />
         <circle cx={0} cy={-142} r={4.5} fill="none" stroke={LOOK.dark} strokeWidth={2.5} />
       </g>
-      <circle cx={hx} cy={hy} r={6.5} fill={tint('#5A4E6A', tint('#E8C7A0', col, 0.2), l)} />
+      <circle cx={hx} cy={hy} r={6.5} fill={tint(LOOK.ironLit, tint(LOOK.skinHand, col, 0.2), l)} />
       {holding && <g transform={`translate(${hx.toFixed(1)} ${hy.toFixed(1)})`}>{holding}</g>}
     </g>
   )
@@ -166,24 +165,28 @@ export type { VesselGeom } from './vessels'
 
 export type NightKind = 'plain' | 'event' | 'large' | 'festival' | 'rain' | 'tonight'
 
-/** One night, 36 x 36 about its centre: a window in the wall of nights that lights (lit 0..1). kind marks it: an event a
- * small star in the pane, a large event a big one, a festival a diya's flame, rain streaks on a cooler pane, tonight
- * amber and brightest. */
-export function NightTile({ x, y, s = 1, o, kind = 'plain', lit = 1 }: At & { kind?: NightKind; lit?: number }) {
+/**
+ * One night, 36 x 42 about its centre: a window in the wall of nights, shaped as ART's panel 06 draws them (52 x 60,
+ * here at the stub's width). Dark (the machine's far wall) until lit 0..1; lit in history's cream (LAMP.glass), or, for
+ * tonight, the citizen's amber with its glow. glow 0..1 varies a night's brightness (panel 06: 0.55 to 0.95). kind
+ * marks it faintly in the pane: an event a small star, a large event a big one, a festival a diya's flame, rain streaks.
+ * One piece for beat 3's wall (S2) and beat 6's orbit (S4).
+ */
+export function NightTile({ x, y, s = 1, o, kind = 'plain', lit = 1, glow }: At & { kind?: NightKind; lit?: number; glow?: number }) {
   const l = clamp01(lit)
-  const pane = kind === 'tonight' ? LOOK.amber : kind === 'rain' ? '#9FB4E8' : kind === 'festival' ? '#FFC870' : kind === 'event' || kind === 'large' ? '#F2B8E0' : '#E8C890'
-  const mark = tint('#5A2A10', '#2A1004', 0.5)
+  const tonight = kind === 'tonight'
+  const col = tonight ? LAMP.amber : LAMP.glass
+  const g = clamp01(glow ?? (tonight ? 1 : 0.7))
+  const mark = tint(col, WOOD.shade, 0.6)
   return (
     <g transform={tf(x, y, s)} opacity={o}>
-      {kind === 'tonight' && l > 0 && <Glow x={0} y={0} r={60} color={LOOK.amber} k={l * 0.8} />}
-      <rect x={-18} y={-18} width={36} height={36} rx={5} fill="#120C20" />
-      <rect x={-15} y={-15} width={30} height={30} rx={3} fill={tint('#1E1834', pane, 0.15 + 0.85 * l)} />
-      {l > 0 && <rect x={-9} y={-9} width={18} height={18} rx={4} fill={LOOK.lampHot} opacity={(kind === 'tonight' ? 0.6 : 0.3) * l} />}
-      <path d="M0 -15 V15 M-15 0 H15" stroke="#120C20" strokeWidth={2} opacity={0.5} />
-      {kind === 'event' && <path d="M0 -6 L1.8 -1.8 L6 -1.8 L2.6 1 L3.8 5.4 L0 2.8 L-3.8 5.4 L-2.6 1 L-6 -1.8 L-1.8 -1.8 Z" fill={mark} opacity={0.4 + 0.5 * l} />}
-      {kind === 'large' && <path d="M0 -11 L3 -3.5 L11 -3.5 L4.6 1.6 L6.8 9.4 L0 5 L-6.8 9.4 L-4.6 1.6 L-11 -3.5 L-3 -3.5 Z" fill={mark} opacity={0.4 + 0.5 * l} />}
-      {kind === 'festival' && <g opacity={0.45 + 0.5 * l}><path d="M-8 6 Q0 13 8 6 Z" fill={mark} /><path d="M0 4 Q-4 -2 0 -9 Q4 -2 0 4 Z" fill={tint(LOOK.ember, '#FFFFFF', 0.2)} /></g>}
-      {kind === 'rain' && <path d="M-6 -8 L-9 2 M1 -8 L-2 2 M8 -8 L5 2" stroke="#2A3A66" strokeWidth={2.2} strokeLinecap="round" opacity={0.5 + 0.4 * l} />}
+      {tonight && l > 0 && <Glow x={0} y={0} r={64} color={LAMP.amber} k={0.6 * l} />}
+      <rect x={-18} y={-21} width={36} height={42} rx={4.5} fill={TIME.machine.far} />
+      {l > 0 && <rect x={-18} y={-21} width={36} height={42} rx={4.5} fill={col} opacity={l * (0.55 + 0.4 * g)} />}
+      {l > 0 && kind === 'event' && <path d="M0 -6 L1.8 -1.8 L6 -1.8 L2.6 1 L3.8 5.4 L0 2.8 L-3.8 5.4 L-2.6 1 L-6 -1.8 L-1.8 -1.8 Z" fill={mark} opacity={0.7 * l} />}
+      {l > 0 && kind === 'large' && <path d="M0 -11 L3 -3.5 L11 -3.5 L4.6 1.6 L6.8 9.4 L0 5 L-6.8 9.4 L-4.6 1.6 L-11 -3.5 L-3 -3.5 Z" fill={mark} opacity={0.7 * l} />}
+      {l > 0 && kind === 'festival' && <g opacity={0.75 * l}><path d="M-8 8 Q0 15 8 8 Z" fill={mark} /><path d="M0 6 Q-4 0 0 -8 Q4 0 0 6 Z" fill={LAMP.ember} /></g>}
+      {l > 0 && kind === 'rain' && <path d="M-6 -9 L-9 3 M1 -9 L-2 3 M8 -9 L5 3" stroke={mark} strokeWidth={2.2} strokeLinecap="round" opacity={0.6 * l} />}
     </g>
   )
 }
@@ -215,31 +218,39 @@ export function RowStrip({ x, y, s = 1, o, shown = 18, changed = [], count, plac
     cx += 12
   })
   const lit = count ?? 0
+  const id = uid(useId())
   return (
     <g transform={tf(x, y, s)} opacity={o}>
-      <rect x={-394} y={-17} width={788} height={34} rx={10} fill="#140E26" opacity={0.85} />
+      <defs>
+        {(['pale', 'amber'] as const).map((b) => (
+          <radialGradient key={b} id={`${id}${b}`} cx="0.4" cy="0.38" r="0.62">
+            <stop offset="0" stopColor={BEAD[b][0]} />
+            <stop offset="0.38" stopColor={BEAD[b][1]} />
+            <stop offset="1" stopColor={BEAD[b][2]} />
+          </radialGradient>
+        ))}
+      </defs>
+      <rect x={-394} y={-17} width={788} height={34} rx={10} fill={LOOK.inside} opacity={0.85} />
       <path d={PLACE_GLYPH[place]} transform="translate(-368 0)" fill="none" stroke={LOOK.cream} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" opacity={0.85} />
       {cells.map((c, i) => {
         const p = clamp01(shown - i)
         const ch = changed.includes(i)
-        const set = ch ? LOOK.beadAmber : LOOK.beadPale
+        const set = ch ? BEAD.amber : BEAD.pale
         return (
           <g key={i} transform={`translate(${c} 0)`}>
-            <circle r={9} fill={LOOK.beadOff[2]} />
+            <circle r={9} fill={BEAD.slot} />
             {p > 0 && <circle r={14} fill={set[1]} opacity={0.18 * p} />}
-            {p > 0 && <circle r={9} fill={set[2]} opacity={p} />}
-            {p > 0 && <circle cx={-1.2} cy={-1.4} r={6.4} fill={set[1]} opacity={p} />}
-            {p > 0 && <circle cx={-2.6} cy={-3} r={2.6} fill={set[0]} opacity={p} />}
+            {p > 0 && <circle r={9} fill={`url(#${id}${ch ? 'amber' : 'pale'})`} opacity={p} />}
           </g>
         )
       })}
       {count !== undefined && (
         <g transform="translate(346 0)">
-          <path d="M-36 14 V-8 L-20 -16 H20 L36 -8 V14 Z" fill="#0E0A1C" />
+          <path d="M-36 14 V-8 L-20 -16 H20 L36 -8 V14 Z" fill={LOOK.night} />
           {Array.from({ length: 6 }, (_, i) => {
             const wx = -24 + (i % 3) * 18, wy = -6 + Math.floor(i / 3) * 10
             const on = clamp01(lit - i)
-            return <rect key={i} x={wx - 6} y={wy - 3.5} width={12} height={7} rx={1.5} fill={on > 0 ? tint('#3A2A48', LOOK.lampOn, on) : '#2A2238'} />
+            return <rect key={i} x={wx - 6} y={wy - 3.5} width={12} height={7} rx={1.5} fill={on > 0 ? tint(LOOK.beadOff[1], LOOK.lampOn, on) : LOOK.darkLit} />
           })}
           {lit > 0 && <Glow x={0} y={0} r={56} color={LOOK.lampOn} k={Math.min(1, 0.25 + 0.12 * lit)} />}
         </g>
@@ -261,35 +272,33 @@ export function Lantern({ x, y, s = 1, o, kind, agent, lit = 1, k = 1, swing = 0
   const p = clamp01(k)
   if (p <= 0) return null
   const l = clamp01(lit)
-  const col = agent ? AGENT_COLOR[agent] : LOOK.violet
-  const warm = tint(LOOK.lampOn, col, 0.45)
-  const glass = tint('#241C38', warm, 0.25 + 0.75 * l)
+  const col = agent ? AGENT_COLOR[agent] : MODEL.deep
+  const warm = MODEL.glow
+  const glass = tint(MODEL.dim, tint(MODEL.glass, MODEL.core, 0.45), l)
   const ticks = Array.from({ length: 12 }, (_, i) => {
     const a = (i / 12) * Math.PI * 2
     return `M${(Math.sin(a) * 20).toFixed(1)} ${(-Math.cos(a) * 20).toFixed(1)}L${(Math.sin(a) * 25).toFixed(1)} ${(-Math.cos(a) * 25).toFixed(1)}`
   }).join('')
   const body = kind === 'demand' ? 'M0 -38 C24 -38 34 -20 34 0 C34 20 24 38 0 38 C-24 38 -34 20 -34 0 C-34 -20 -24 -38 0 -38 Z' : kind === 'ttf' ? box(-30, -38, 60, 76, 14) : 'M0 -40 L34 0 L0 40 L-34 0 Z'
-  const ink = tint(col, '#000000', 0.62)
+  const ink = agent ? tint(col, LOOK.night, 0.25) : MODEL.deep
   return (
     <g transform={`${tf(x, y, s * mix(0.6, 1, p))} rotate(${swing.toFixed(2)} 0 -64)`} opacity={(o ?? 1) * p}>
-      {l > 0 && <Glow x={0} y={0} r={130} color={warm} k={0.7 * l} />}
+      {l > 0 && <Glow x={0} y={0} r={LIGHT.glow.lantern.r * 1.8} color={warm} k={LIGHT.glow.lantern.k * l} />}
       <path d="M0 -62 V-46" stroke={LOOK.dark} strokeWidth={3} />
       <circle cx={0} cy={-64} r={4} fill="none" stroke={LOOK.dark} strokeWidth={2.5} />
       <path d="M-20 -40 L-14 -48 H14 L20 -40 Z" fill={LOOK.dark} />
-      <path d={body} fill={glass} />
-      {l > 0 && <ellipse rx={18} ry={22} fill={LOOK.lampHot} opacity={0.45 * l} />}
-      <path d={body} fill="none" stroke={LOOK.dark} strokeWidth={3.5} />
+      <RimShape d={body} fill={glass} rim={LOOK.rimMachine} w={2.5} light={265} />
+      {l > 0 && <ellipse rx={18} ry={22} fill={MODEL.core} opacity={0.5 * l} />}
       <path d="M0 -38 V38" stroke={LOOK.dark} strokeWidth={2} opacity={kind === 'doubt' ? 0 : 0.5} />
       {kind === 'ttf' && <path d={ticks} stroke={ink} strokeWidth={2.2} strokeLinecap="round" />}
-      {agent && kind !== 'doubt' && <Icon d={AGENT_ICON[agent]} size={kind === 'ttf' ? 22 : 30} color={l > 0.4 ? ink : col} w={1.7} />}
+      {agent && kind !== 'doubt' && <Icon d={AGENT_ICON[agent]} size={kind === 'ttf' ? 22 : 30} color={ink} w={2} />}
       {kind === 'doubt' && (
         <g>
-          <path d="M-17 0 Q0 -13 17 0 Q0 13 -17 0 Z" fill={l > 0.4 ? LOOK.cream : '#5A5070'} />
-          <circle r={6} fill={ink} />
+          <path d="M-17 0 Q0 -13 17 0 Q0 13 -17 0 Z" fill={l > 0.4 ? MODEL.core : MODEL.dim} />
+          <circle r={6} fill={MODEL.deep} />
         </g>
       )}
       <path d="M-14 38 H14 L18 46 H-18 Z" fill={LOOK.dark} />
-      <path d={body} fill="none" stroke={LOOK.rim} strokeWidth={1.6} opacity={0.3} transform="translate(1.5 -1.5)" />
     </g>
   )
 }
@@ -299,7 +308,7 @@ export function Lantern({ x, y, s = 1, o, kind, agent, lit = 1, k = 1, swing = 0
 /** Light falling on the map where a report is likely, about its centre: a soft pool whose area is in proportion to
  * `chance` (radius 140 at a chance of 1, to where it fades); k 0..1 grows it from nothing; tilt 0..1 lays it on the
  * ground (an ellipse). */
-export function Pool({ x, y, s = 1, o, chance, k = 1, tilt = 0, color = LOOK.amber }: At & { chance: number; k?: number; tilt?: number; color?: string }) {
+export function Pool({ x, y, s = 1, o, chance, k = 1, tilt = 0, color = LIGHT.glow.forecast.color }: At & { chance: number; k?: number; tilt?: number; color?: string }) {
   const r = 140 * Math.sqrt(clamp01(chance)) * clamp01(k)
   if (r <= 0) return null
   const sy = 1 - 0.6 * clamp01(tilt)
@@ -307,8 +316,8 @@ export function Pool({ x, y, s = 1, o, chance, k = 1, tilt = 0, color = LOOK.amb
     <g transform={tf(x, y, s)} opacity={o}>
       <g transform={`scale(1 ${sy.toFixed(3)})`}>
         <Glow x={0} y={0} r={r * 1.5} color={color} k={0.9} />
-        <circle r={r * 0.3} fill={LOOK.lampHot} opacity={0.35} />
-        <circle r={r} fill="none" stroke={color} strokeWidth={2} opacity={0.35} strokeDasharray="3 7" />
+        <circle r={r} fill={color} opacity={0.1} />
+        <circle r={r * 0.3} fill={color === LIGHT.glow.forecast.color ? LIGHT.glow.forecast.core : LOOK.lampHot} opacity={0.4} />
       </g>
     </g>
   )
@@ -326,8 +335,8 @@ export function TenEvenings({ x, y, s = 1, o, lit, rows = 2, color = LOOK.amber 
   return (
     <g transform={tf(x, y, s)} opacity={o}>
       <defs>
-        <VGrad id={`${id}s`} c={['#1A1236', '#3A1F4A', '#7A3A44', '#C2683F']} />
-        <VGrad id={`${id}d`} c={['#120C22', '#1E1430', '#2A1A2E']} />
+        <VGrad id={`${id}s`} c={TIME.dusk.sky.map((q) => q[1])} />
+        <VGrad id={`${id}d`} c={[TIME.machine.sky[0][1], TIME.machine.far, TIME.night.ground]} />
       </defs>
       {Array.from({ length: 10 }, (_, i) => {
         const col = rows === 2 ? Math.floor(i / 2) : i
@@ -362,9 +371,9 @@ export function Pin({ x, y, s = 1, o, closed = 0, color = LOOK.amber, squash = 0
     <g transform={`${tf(x, y, s)} scale(${sx.toFixed(3)} ${sy.toFixed(3)})`} opacity={o}>
       <defs>
         <radialGradient id={`${id}p`} cx="0.4" cy="0.3" r="0.8">
-          <stop offset="0" stopColor={tint(col, '#FFFFFF', 0.45)} />
+          <stop offset="0" stopColor={tint(col, LOOK.white, 0.45)} />
           <stop offset="0.6" stopColor={col} />
-          <stop offset="1" stopColor={tint(col, '#000000', 0.45)} />
+          <stop offset="1" stopColor={tint(col, LOOK.night, 0.45)} />
         </radialGradient>
       </defs>
       <ellipse rx={12} ry={3.5} fill={LOOK.shadow} opacity={0.6} />
@@ -390,7 +399,7 @@ export function CalendarPage({ x, y, s = 1, o, r = 0, day, month, weekday, mark 
   return (
     <g transform={tf(x, y, s, r)} opacity={o}>
       <defs>
-        <VGrad id={`${id}p`} c={['#FFF8EE', '#EEDCC2']} />
+        <VGrad id={`${id}p`} c={[LOOK.paper, LOOK.paperShade]} />
       </defs>
       <Glow x={0} y={0} r={170} color={LOOK.lampOn} k={0.35} />
       <rect x={-74} y={-80} width={160} height={180} rx={12} fill={LOOK.shadow} opacity={0.35} />

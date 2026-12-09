@@ -3,6 +3,7 @@
 // an auto drawn at the same s stand in true proportion to the person beside them. The system's pieces (chief, agents,
 // tokens, lanterns...) have their own sizes, given on each. Pure: no clock, no randomness.
 import { C, tf } from '../../engine/kit'
+import { AGENT, BEAD, BRASS, CANE, CLAY, CLOTH, GLASS, IRON, LAMP, MODEL, NIGHT, PHONE, PRINT, RED, SHADOW, STEEL, TIME, WOOD, WORKWEAR, mixLab } from '../../art'
 
 export { C, tf }
 
@@ -84,55 +85,64 @@ export const PAL = {
   agent: C.agent,
 } as const
 
-/** Mix two #rrggbb colours (k 0 is a, 1 is b). */
-export function tint(a: string, b: string, k: number): string {
-  const p = (c: string, i: number) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16)
-  const kk = clamp01(k)
-  let s = '#'
-  for (let i = 0; i < 3; i++) s += Math.round(p(a, i) + (p(b, i) - p(a, i)) * kk).toString(16).padStart(2, '0')
-  return s
-}
+/** Mix two colours (k 0 is a, 1 is b), in OKLab as ART asks (art/tokens.ts mixLab), never in RGB. */
+export const tint = (a: string, b: string, k: number) => mixLab(a, b, clamp01(k))
 
 /** A gradient id that is unique per drawn piece (React's useId without its colons). */
 export const uid = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '')
 
 /**
- * The look (B14 pick, 23:38: direction 1's lamp-light with direction 3's acting and vessels), by role. Taken from
- * loop/trial/d1/ until ART's tokens land in loop/art/. No ink outlines: shapes are fills, lit by what is in the
- * picture, with a rim of `rim` on the side that faces the light and a soft contact shadow under each.
+ * The look (B14 pick, 23:38: direction 1's lamp-light with direction 3's acting and vessels), by role, read from ART's
+ * tokens (loop/art/tokens.ts, docs/loop2/ART.md): no colour here is not a token or a token mixed in OKLab. No ink
+ * outlines: shapes are fills, lit by what is in the picture, a rim on the side that faces the key light (`rim` in the
+ * world at night, `rimMachine` in the machine; a scene at another time passes TIME[t].rim) and a soft contact shadow.
  */
 export const LOOK = {
-  night: '#0E0A1C',
-  dark: '#120C18', // a silhouette against the sky: iron, a post, a wheel
-  darkLit: '#2A2434',
-  cream: '#FFF3E6',
-  amber: '#FFB547',
-  ember: '#E9784A',
-  rose: '#FF7B8C',
-  red: '#FF3B4E',
-  violet: '#B89CFF',
-  rim: '#FFC27A',
-  lampOn: '#FFD98C',
-  lampHot: '#FFF4D2',
-  lampOff: '#2A2434',
-  cool: '#CFDDFF', // a phone's screen
-  /** Beads: [core, body, edge], lit amber (this report moved it), lit pale violet, and dark. */
-  beadAmber: ['#FFFBEF', '#FFD27A', '#E07A2A'],
-  beadPale: ['#FFFFFF', '#E6DCFF', '#8E78D8'],
-  beadOff: ['#5A4E7A', '#3A3058', '#241C38'],
-  brass: ['#4A3216', '#E3B566', '#B8843C', '#3A2410'],
-  wood: ['#6A4226', '#4A2C1C', '#2A170C'],
-  woodLit: '#B07A48',
-  cane: ['#E0A858', '#A8722E', '#5E3A16'],
-  clay: ['#5A200E', '#D0633A', '#A8462A', '#4A1A0C'],
-  glass: '#C9B8FF',
-  paper: '#FFF3E6',
-  paperShade: '#E8D6BE',
-  paperInk: '#2A1704',
-  rani: '#D9407A',
-  leaf: '#2F7A4A',
-  leafDk: '#1C4A2E',
-  autoYellow: '#E6B83A',
-  autoYellowLit: '#FFE7A0',
-  shadow: '#05030A',
+  night: NIGHT,
+  white: BEAD.pale[0],
+  dark: IRON.shade, // a silhouette against the sky: iron, a post, a wheel
+  darkLit: IRON.base,
+  ironLit: IRON.lit,
+  cream: C.fg,
+  muted: C.muted,
+  amber: LAMP.amber,
+  ember: LAMP.ember,
+  rose: AGENT.women_safety,
+  red: RED.mark,
+  violet: MODEL.glow,
+  rim: TIME.night.rim,
+  rimMachine: TIME.machine.rim,
+  lampOn: LAMP.glass,
+  lampHot: LAMP.core,
+  lampOff: LAMP.dead,
+  lampOffRim: LAMP.deadRim,
+  /** A phone's screen: warm white, so its light on a face is the citizen's amber (ART). */
+  cool: PHONE.screen,
+  /** Beads: [core, body, edge], lit amber (this report moved it), lit pale violet, and a dark slot. */
+  beadAmber: BEAD.amber,
+  beadPale: BEAD.pale,
+  beadOff: [MODEL.dim, BEAD.slot, TIME.machine.far] as const,
+  brass: [BRASS.shade, BRASS.lit, BRASS.base, mixLab(BRASS.shade, NIGHT, 0.4)] as const,
+  wood: [WOOD.base, mixLab(WOOD.base, WOOD.shade, 0.5), WOOD.shade] as const,
+  woodLit: WOOD.lit,
+  cane: [CANE.lit, CANE.base, CANE.shade] as const,
+  clay: [CLAY.shade, CLAY.lit, CLAY.base, mixLab(CLAY.shade, NIGHT, 0.3)] as const,
+  glass: GLASS,
+  paper: C.fg,
+  paperShade: CLOTH.cotton.lit,
+  paperInk: C.accentInk,
+  rani: CLOTH.rani.base,
+  leaf: CLOTH.leaf.base,
+  leafDk: CLOTH.leaf.shade,
+  autoYellow: CLOTH.marigold.lit,
+  autoYellowLit: BRASS.lit,
+  autoYellowDk: BRASS.shade,
+  steel: STEEL,
+  wood3: WOOD,
+  cloth: CLOTH,
+  skinHand: C.accent2,
+  workwear: WORKWEAR,
+  print: PRINT,
+  shadow: SHADOW,
+  inside: TIME.machine.far, // the dark inside a vessel, a cab, a doorway
 } as const
