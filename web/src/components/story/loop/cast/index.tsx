@@ -25,17 +25,19 @@ const rad = (d: number) => (d * Math.PI) / 180
  * look 0 kurta and pyjama, 1 saree, 2 salwar kameez with a dupatta, 3 shirt and satchel. phone 0..1 lifts the phone from
  * the hip to beside the face; glow 0..1 lights its screen, and its light rims the person amber on the phone's side.
  * rim: the side a soft cream rim sits on (-1 left, 1 right, 0 none); lamp 0..1 warms that rim to amber (a lit lamp there).
+ * walk: a stride's phase in radians (undefined: standing; the kit's stride()); nophone: empty hands.
  */
-export function Citizen({ x, y, s = 1, look, phone = 1, glow = 0, flip, rim = -1, lamp = 0, o }: At & { look: Look; phone?: number; glow?: number; flip?: boolean; rim?: -1 | 0 | 1; lamp?: number; o?: number }): ReactElement {
+export function Citizen({ x, y, s = 1, look, phone = 1, glow = 0, flip, rim = -1, lamp = 0, walk, nophone, o }: At & { look: Look; phone?: number; glow?: number; flip?: boolean; rim?: -1 | 0 | 1; lamp?: number; walk?: number; nophone?: boolean; o?: number }): ReactElement {
   const side = flip ? -1 : 1
-  const g = clamp01(glow) * clamp01(phone)
+  const g = nophone ? 0 : clamp01(glow) * clamp01(phone)
+  const pose = { look, phone: nophone ? 0 : phone, walk, nophone }
   const at = (dx: number) => tf(x + dx * 4 * s, y - 2 * s, s, 0, flip)
   return (
     <g opacity={o}>
-      {rim !== 0 && lamp < 1 && <g transform={at(rim)} opacity={RIM_SOFT_O}><CitizenG p={RIM_SOFT} look={look} phone={phone} /></g>}
-      {rim !== 0 && lamp > 0 && <g transform={at(rim)} opacity={clamp01(lamp)}><CitizenG p={RIM} look={look} phone={phone} /></g>}
-      {g > 0 && <g transform={at(side)} opacity={g}><CitizenG p={RIM} look={look} phone={phone} /></g>}
-      <g transform={tf(x, y, s, 0, flip)}><CitizenG p={CUT} look={look} phone={phone} glow={glow} /></g>
+      {rim !== 0 && lamp < 1 && <g transform={at(rim)} opacity={RIM_SOFT_O}><CitizenG p={RIM_SOFT} {...pose} /></g>}
+      {rim !== 0 && lamp > 0 && <g transform={at(rim)} opacity={clamp01(lamp)}><CitizenG p={RIM} {...pose} /></g>}
+      {g > 0 && <g transform={at(side)} opacity={g}><CitizenG p={RIM} {...pose} /></g>}
+      <g transform={tf(x, y, s, 0, flip)}><CitizenG p={CUT} {...pose} glow={glow} /></g>
     </g>
   )
 }
@@ -168,8 +170,9 @@ export function Pin({ x, y, s = 1, closed = 0, o }: At & { closed?: number; o?: 
 const GULAL = [C.kind.event, C.kind.safety, C.kind.water, C.kind.place, C.kind.crowd, C.kind.garbage, C.kind.event, C.kind.water]
 const PUFFS: [number, number, number][] = [[-150, -40, 150], [40, -110, 170], [170, -20, 140], [-40, 30, 130], [-230, 60, 110], [250, 70, 120], [90, 60, 120], [-110, -150, 110]]
 
-/** Rang Panchami's colour over Rajwada (beat 6): puffs of gulal in the look's kind colours, blooming one after another.
- * About its centre, about 600 x 400. k 0..1. The one moment the chapter leaves amber and violet. */
+/** Rang Panchami's colour over Rajwada (beat 6): clouds of gulal in the look's kind colours, blooming one after another,
+ * each a soft glow with a few denser puffs in it, and specks rising. About its centre, about 640 x 420. k 0..1. The one
+ * moment the chapter leaves amber and violet. */
 export function Colour({ x, y, s = 1, k }: At & { k: number }): ReactElement | null {
   if (k <= 0) return null
   return (
@@ -178,12 +181,49 @@ export function Colour({ x, y, s = 1, k }: At & { k: number }): ReactElement | n
         const p = clamp01((k - i * 0.07) / 0.5)
         if (p <= 0) return null
         const e = 1 - (1 - p) * (1 - p)
-        return <Glow key={i} x={px} y={py - 30 * e} r={r * (0.35 + 0.65 * e)} color={GULAL[i]} k={1.5} o={Math.min(1, e * 1.4)} />
+        const cy = py - 30 * e
+        const rr = r * (0.35 + 0.65 * e)
+        return (
+          <g key={i}>
+            <Glow x={px} y={cy} r={rr * 1.15} color={GULAL[i]} k={2} o={Math.min(1, e * 1.4)} />
+            <g opacity={0.5 * e} fill={GULAL[i]}>
+              <circle cx={px - rr * 0.3} cy={cy + rr * 0.05} r={rr * 0.3} />
+              <circle cx={px + rr * 0.06} cy={cy - rr * 0.16} r={rr * 0.34} />
+              <circle cx={px + rr * 0.34} cy={cy + rr * 0.06} r={rr * 0.26} />
+            </g>
+          </g>
+        )
       })}
-      {PUFFS.slice(0, 6).map(([px, py], i) => {
-        const p = clamp01((k - 0.2 - i * 0.06) / 0.6)
-        return p > 0 ? <circle key={`d${i}`} cx={px * 0.8 + 20} cy={py - 60 - 90 * p} r={5} fill={GULAL[i + 1]} opacity={0.9 * (1 - p * 0.6)} /> : null
+      {PUFFS.map(([px, py], i) => {
+        const p = clamp01((k - 0.15 - i * 0.05) / 0.6)
+        return p > 0 ? (
+          <g key={`d${i}`} fill={GULAL[(i + 1) % GULAL.length]} opacity={0.95 * (1 - p * 0.5)}>
+            <circle cx={px * 0.8 + 20} cy={py - 70 - 110 * p} r={6} />
+            <circle cx={px * 0.8 - 26} cy={py - 40 - 80 * p} r={4} />
+          </g>
+        ) : null
       })}
+    </g>
+  )
+}
+
+/** Rain: a cloud and its streaks (a rule card's first picture: rain, then a pothole). About the cloud's centre, 120 wide. */
+export function Rain({ x, y, s = 1, o }: At & { o?: number }): ReactElement {
+  return (
+    <g transform={tf(x, y, s)} opacity={o}>
+      <path d="M-52 10a22 22 0 0 1 8 -42a30 30 0 0 1 56 6a20 20 0 0 1 16 36Z" fill={C.haze} />
+      <path d="M-30 22l-8 20 M-8 22l-8 20 M14 22l-8 20 M-20 50l-7 17 M2 50l-7 17 M24 50l-7 17" stroke={C.map.label} strokeWidth={6} strokeLinecap="round" />
+    </g>
+  )
+}
+
+/** A pothole in the road: a slab of road, the dark hole, a crack or two. About its centre, 140 wide. */
+export function Pothole({ x, y, s = 1, o }: At & { o?: number }): ReactElement {
+  return (
+    <g transform={tf(x, y, s)} opacity={o}>
+      <path d={box(-70, -22, 140, 44, 8)} fill={C.map.major} />
+      <path d="M-40 -2q8 -14 26 -10q16 -10 30 0q18 2 18 12q-4 12 -30 12q-36 4 -44 -14Z" fill={C.bezel} />
+      <path d="M-62 -14l12 8l-6 8 M60 -16l-12 10l8 6" fill="none" stroke={C.map.minor} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
     </g>
   )
 }
@@ -289,6 +329,8 @@ export function Seal({ x, y, s = 1, kind, agent, k = 1, o }: At & { kind: 'deman
       <circle r={31} fill={C.bg} />
       {kind === 'ttf' && <path d={CLOCK_TICKS} stroke={C.model} strokeWidth={2.5} strokeLinecap="round" />}
       {kind !== 'doubt' && agent && <Icon d={iconOf(agent)} r={kind === 'ttf' ? 17 : 22} color={C.agent[agent]} w={1.5} />}
+      {kind === 'demand' && !agent && <path d="M-12 12V2 M0 12V-8 M12 12V-14" stroke={C.model} strokeWidth={6} strokeLinecap="round" />}
+      {kind === 'ttf' && !agent && <path d="M0 0V-14 M0 0L10 6" stroke={C.model} strokeWidth={5} strokeLinecap="round" />}
       {kind === 'doubt' && <path d="M-16 -4a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z M3 5 L13 15" fill="none" stroke={C.model} strokeWidth={5} strokeLinecap="round" />}
     </g>
   )

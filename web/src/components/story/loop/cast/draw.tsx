@@ -19,35 +19,41 @@ export type Look = 0 | 1 | 2 | 3
 /**
  * A citizen, feet at the origin, facing right, about 236 units tall. look 0 kurta and pyjama, 1 saree with its pallu,
  * 2 salwar kameez with a dupatta and a braid, 3 shirt, trousers and a satchel. `phone` 0..1 lifts the phone from the
- * hip to beside the face; `glow` lights its screen.
+ * hip to beside the face; `glow` lights its screen. `walk`: a stride's phase in radians (undefined: standing); `nophone`:
+ * empty hands.
  */
-export function CitizenG({ p, look, phone = 1, glow = 0, uid }: { p: Paint; look: Look; phone?: number; glow?: number; uid?: string }): ReactElement {
+export function CitizenG({ p, look, phone = 1, glow = 0, walk, nophone }: { p: Paint; look: Look; phone?: number; glow?: number; uid?: string; walk?: number; nophone?: boolean }): ReactElement {
   const woman = look === 1 || look === 2
-  // the front arm: shoulder, elbow, hand, from down (hip) to up (beside the face)
-  const ex = lerp(20, 36, phone), ey = lerp(-146, -160, phone)
-  const hx = lerp(26, 40, phone), hy = lerp(-112, -204, phone)
+  const sw = walk === undefined ? 0 : Math.sin(walk)
+  const bob = walk === undefined ? 0 : -Math.abs(Math.cos(walk)) * 3
+  const fl = -10 + sw * 16, fr = 12 - sw * 16
+  const hip = look === 3 ? -110 : -86
+  // the front arm: shoulder, elbow, hand, from down (hip) to up (beside the face); it swings with the stride while down
+  const swing = sw * 12 * (1 - phone)
+  const ex = lerp(20, 36, phone) + swing * 0.5, ey = lerp(-146, -160, phone)
+  const hx = lerp(26, 40, phone) + swing, hy = lerp(-112, -204, phone)
   const arm = `M14 -180 L${ex.toFixed(1)} ${ey.toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)}`
   const phoneAt = tf(hx, hy - 2, 1, lerp(172, -8, phone))
   return (
-    <g>
-      {p.glows && glow > 0 && <Glow x={hx + 2} y={hy - 16} r={70} o={glow} />}
+    <g transform={bob ? `translate(0 ${bob.toFixed(1)})` : undefined}>
+      {p.glows && glow > 0 && !nophone && <Glow x={hx + 2} y={hy - 16} r={70} o={glow} />}
       {/* behind the body: the satchel, the pallu's fall, the dupatta's ends, the braid */}
       {look === 3 && <Part p={p} r="drape" d={box(-36, -176, 20, 58, 7)} />}
       {look === 1 && <Part p={p} r="drape" d="M-20 -188 Q-38 -150 -42 -94 L-29 -96 Q-25 -146 -9 -190 Z" />}
       {look === 2 && <Part p={p} r="drape" d="M-19 -188 Q-35 -152 -38 -112 L-27 -113 Q-25 -150 -11 -188 Z" />}
       {look === 2 && <Limb p={p} r="hair" d="M-13 -204 Q-21 -180 -18 -150" w={8} />}
       {/* the back arm, down */}
-      <Limb p={p} r="cloth" d="M-12 -180 Q-20 -150 -19 -118" w={12} />
-      <Part p={p} r="skin" d={circ(-19, -113, 6.5)} />
+      <Limb p={p} r="cloth" d={`M-12 -180 Q-20 -150 ${(-19 - sw * 12).toFixed(1)} -118`} w={12} />
+      <Part p={p} r="skin" d={circ(-19 - sw * 12, -113, 6.5)} />
       {/* legs and feet */}
       {(look === 0 || look === 2 || look === 3) && (
         <>
-          <Limb p={p} r="legs" d={`M-9 ${look === 3 ? -110 : -86} L-10 -6`} w={look === 2 ? 15 : 14} />
-          <Limb p={p} r="legs" d={`M9 ${look === 3 ? -110 : -86} L12 -6`} w={look === 2 ? 15 : 14} />
+          <Limb p={p} r="legs" d={`M-9 ${hip} L${fl.toFixed(1)} -6`} w={look === 2 ? 15 : 14} />
+          <Limb p={p} r="legs" d={`M9 ${hip} L${fr.toFixed(1)} -6`} w={look === 2 ? 15 : 14} />
         </>
       )}
-      <Part p={p} r="dark" d={circ(-11, -3, 9, 4)} />
-      <Part p={p} r="dark" d={circ(15, -3, 9, 4)} />
+      <Part p={p} r="dark" d={circ(fl - 1, -3, 9, 4)} />
+      <Part p={p} r="dark" d={circ(fr + 3, -3, 9, 4)} />
       {/* the body */}
       {look === 0 && <Part p={p} r="cloth" d="M-21 -190 Q0 -198 21 -190 L26 -82 Q0 -77 -26 -82 Z" />}
       {look === 1 && <Part p={p} r="cloth" d="M-20 -188 Q0 -196 20 -188 L24 -124 Q32 -64 36 -4 L-32 -4 Q-28 -64 -22 -124 Z" />}
@@ -67,11 +73,13 @@ export function CitizenG({ p, look, phone = 1, glow = 0, uid }: { p: Paint; look
       <Part p={p} r="eye" d={circ(19.5, -213, 2.3)} />
       {/* the front arm and the phone */}
       <Limb p={p} r="cloth" d={arm} w={12} />
-      <g transform={phoneAt}>
-        <Part p={p} r="dark" d={box(-9.5, -31, 20, 34, 4)} />
-        <Part p={p} r={glow > 0.5 ? 'screen' : 'legs'} d={box(-7.5, -28.5, 16, 29, 3)} />
-      </g>
-      <Part p={p} r={glow > 0.5 ? 'litHand' : 'skin'} d={circ(hx, hy, 7)} />
+      {!nophone && (
+        <g transform={phoneAt}>
+          <Part p={p} r="dark" d={box(-9.5, -31, 20, 34, 4)} />
+          <Part p={p} r={glow > 0.5 ? 'screen' : 'legs'} d={box(-7.5, -28.5, 16, 29, 3)} />
+        </g>
+      )}
+      <Part p={p} r={glow > 0.5 && !nophone ? 'litHand' : 'skin'} d={circ(hx, hy, 7)} />
     </g>
   )
 }
@@ -92,7 +100,7 @@ export function LampG({ p, on = 1, uid }: { p: Paint; on?: number; uid?: string 
       <Part p={p} r="metal" d="M-6 -30 L-4 -252 H4 L6 -30 Z" />
       <Part p={p} r="metal" d={box(-9, -152, 18, 9, 3)} />
       <Part p={p} r="metal" d={box(-14, -260, 28, 9, 2)} />
-      <Part p={p} r={on > 0.5 ? 'glass' : 'metal'} d="M-11 -260 L-16 -294 H16 L11 -260 Z" />
+      <Part p={p} r={on > 0.5 ? 'glass' : 'win'} d="M-11 -260 L-16 -294 H16 L11 -260 Z" />
       <Part p={p} r="metal" d="M-1.5 -260 V-294 H1.5 V-260 Z" />
       <Part p={p} r="metal" d="M-21 -293 L0 -312 L21 -293 Z" />
       <Part p={p} r="metal" d={circ(0, -317, 4.5)} />

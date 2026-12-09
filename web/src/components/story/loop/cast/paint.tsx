@@ -32,7 +32,7 @@ export function cutPaper(id: string): Paint {
   const fill: Record<Role, string> = {
     cloth: C.map.labelDim, drape: C.map.label, legs: C.map.major, skin: C.accent2, litHand: C.accent, hair: C.bezel, eye: C.bezel, dark: C.bezel,
     screen: C.accent, stone: C.map.minor, wood: C.map.building, win: C.map.lit, trim: C.map.rail, gate: C.bezel,
-    metal: C.bezel, glass: C.accent, awn1: C.map.major, awn2: C.map.rail, counter: C.map.minor,
+    metal: C.map.rail, glass: C.accent, awn1: C.map.major, awn2: C.map.rail, counter: C.map.minor,
     chip: C.accent, chipPlain: C.haze, ink: C.accentInk, far: C.map.land2, farWin: C.map.minor, ground: C.map.land,
     stick: C.map.lit, bristle: C.accent2, cart: C.map.lit, wheel: C.bezel,
   }
