@@ -4,7 +4,7 @@
 // of such rows, while the counts run. Last, tonight's window lights amber and tonight's three rows land on the floor below
 // it, amber. The hold: the lit wall, the three counts, tonight's rows.
 import type { Summit } from '../../data'
-import { NightTile, Pin, Token } from '../../cast'
+import { NightTile, Pin } from '../../cast'
 import { figs } from '../../figs'
 import { Count, phase } from '../../kit'
 import { cellDx } from '../b2/model'
@@ -51,7 +51,7 @@ export function Wall({ t, sm }: { t: number; sm: Summit }) {
         if (w.i === TONIGHT_WIN) return <NightTile key={w.i} x={w.x} y={w.y} s={NIGHT.s} kind="tonight" lit={tonight} o={0.5 + 0.5 * tonight} />
         const k = w.i === un ? Math.max(unitLit, c01(lit - w.i)) : c01(lit - w.i)
         // unlit, every window is the same dark pane; its kind shows as it lights
-        return <NightTile key={w.i} x={w.x} y={w.y} s={NIGHT.s} kind={k > 0.05 ? ks[w.i] ?? 'plain' : 'plain'} lit={k} o={0.4 + 0.6 * k} />
+        return <NightTile key={w.i} x={w.x} y={w.y} s={NIGHT.s} kind={k > 0.05 ? ks[w.i] ?? 'plain' : 'plain'} lit={k} o={0.8 + 0.2 * k} />
       })}
     </g>
   )
@@ -98,7 +98,11 @@ function Unit({ t, say }: { t: number; say: (k: string) => string }) {
           {Array.from({ length: Math.min(4, Math.max(1, Math.round(reports))) }, (_, i) => <circle key={i} cx={-12 + (i % 2) * 24} cy={-8 + Math.floor(i / 2) * 18} r={6} fill="#FFE7B8" />)}
         </g>
         <g transform="translate(-600 0)"><Pin x={0} y={14} s={0.8} /></g>
-        <g transform="translate(-530 0)"><Token x={0} y={0} bucket="time" changed={0} /></g>
+        <g transform="translate(-530 0)">
+          {/* a time slot: a small clock in brass and cream */}
+          <circle r={17} fill="#C8943E" /><circle r={13} fill="#FFF3E6" />
+          <path d="M0 0V-9M0 0L7 4" stroke="#3A1F10" strokeWidth={2.6} strokeLinecap="round" />
+        </g>
         <g transform="translate(-460 0)"><NightTile x={0} y={0} s={1} kind="festival" lit={1} /></g>
       </g>
       {heads.map((h) => (

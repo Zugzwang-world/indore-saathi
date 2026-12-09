@@ -143,7 +143,7 @@ export const PASSES: Record<SummitReportId, Pass> = {
     pieces: [
       piece('place', 600, 250, 600, 100, 220, 160, 460, 0.25),
       piece('time', 2250, 250, 450, 100, 200, 140, 380, 0.2),
-      piece('words', 3500, 250, 450, 100, 220, 180, 520, 0.3),
+      piece('words', 3500, 250, 450, 100, 220, 180, 520, 0.12),
     ],
     city: 5220, rowAt: 8120, rowDur: 800, foldAt: 8120,
   },
