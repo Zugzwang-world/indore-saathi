@@ -7,7 +7,7 @@ import { summit, type BucketId } from '../data'
 import { SAFE_W } from '../engine/kit'
 import { Citizen, Electrician, Patrol, POSE, SanitationCrew, TrafficPolice, Vendor, Volunteer, walk, type CitizenWho } from './people'
 import { Agent, Bucket, CalendarPage, Chief, Lantern, NightTile, Pin, Pool, RowStrip, StopIcon, TenEvenings, Token, type NightKind } from './system'
-import { AUTO_SEAT, Auto, Banner, Bin, Car, Cone, CrewCart, Phone, ReportCard, SHOT, Stall, StreetLamp } from './things'
+import { AUTO_SEAT, Auto, Banner, Bin, Car, CardWords, Cone, CrewCart, Phone, ReportCard, SHOT, Stall, StreetLamp, cardGeom, cardSpanAt } from './things'
 
 const W: number = 1600, H = 900, G = 760
 const STAGE_W: number = SAFE_W
@@ -144,8 +144,9 @@ function Beat56() {
       <Name x={190} y={G + 40} text="volunteers: guide, ready" />
       {([0, 1, 2, 3, 4, 5] as const).map((w, i) => <Citizen key={w} who={w} x={420 + i * 105} y={G} pose={{ ...POSE.smile, ...walk(i * 1.1) }} />)}
       <Name x={680} y={G + 40} text="the crowd arrives, phones in pockets" />
-      <Stall x={1180} y={G} bulb={1} />
-      <Vendor x={1180} y={G - 30} s={0.9} pose={POSE.chat} />
+      <Stall x={1180} y={G} bulb={1}>
+        <Vendor x={0} y={-20} s={0.9} pose={POSE.chat} />
+      </Stall>
       <Citizen who={3} x={1400} y={G} pose={POSE.chat} flip />
       <Name x={1290} y={G + 40} text="vendor at the stall" />
     </Page>
@@ -204,14 +205,27 @@ function States() {
       <CrewCart x={1480} y={g1} s={0.6} load={1} roll={30} />
       <ReportCard id="garbage" words={SAMPLE.garbage} time={TIME.garbage} x={250} y={650} s={0.78} />
       <ReportCard id="traffic" words={SAMPLE.traffic} time={TIME.traffic} x={600} y={650} s={0.78} lit={3.5} />
-      <ReportCard id="dark" words={SAMPLE.dark} time={TIME.dark} x={950} y={650} s={0.78} hot={[0, 3]} />
-      <ReportCard id="dark" words={SAMPLE.dark} time={TIME.dark} x={1300} y={650} s={0.78} empty={0.85} />
+      <ReportCard id="dark" words={SAMPLE.dark} time={TIME.dark} x={950} y={650} s={0.78} hot={[0, 3]} hotK={0.7} />
+      <ReportCard id="dark" words={SAMPLE.dark} time={TIME.dark} x={1300} y={650} s={0.78} gone={[[0, 3]]} empty={0.15} />
+      <Lifted x={1300} y={650} s={0.78} />
       <ReportCard id="dark" time={TIME.dark} x={1520} y={560} s={0.5} compact />
       <Name x={250} y={760} text="a report" />
       <Name x={600} y={760} text="words lighting one by one" />
-      <Name x={950} y={760} text="a piece marked red" />
-      <Name x={1300} y={760} text="emptied to an outline" />
+      <Name x={950} y={760} text="a piece marked red (drawing on)" />
+      <Name x={1300} y={760} text="the piece lifts off from its place" />
     </Page>
+  )
+}
+
+/** The red words lifted off the card from exactly where the card drew them (cardSpanAt), 90 units up. */
+function Lifted({ x, y, s }: { x: number; y: number; s: number }) {
+  const g = cardGeom('dark', SAMPLE.dark, TIME.dark)
+  const at = cardSpanAt(g, 0, 3, { x, y, s })
+  return (
+    <g>
+      <path d={`M${at.x + at.w / 2} ${at.y - 8} V${at.y - 70}`} stroke="#FF4D4D" strokeWidth={3} strokeDasharray="4 8" strokeLinecap="round" />
+      <CardWords x={at.x} y={at.y - 96} s={s} text={at.text} hot={1} />
+    </g>
   )
 }
 

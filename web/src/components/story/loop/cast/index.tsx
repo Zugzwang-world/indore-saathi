@@ -367,7 +367,7 @@ export function StopIcon({ x, y, s = 1, stop, color = C.fg, o }: At & { stop: 0 
 // then import those from the subfolders: Citizen from './people'; Bin, Stall, CrewCart from './things'; Chief, Pin,
 // StopIcon from './system'. Joint names for every Pose: docs/loop2/lanes/CAST-T.md.
 export { M, PERSON_H, SHOT, type Pose } from './things/base'
-export { AUTO_SEAT, Auto, Banner, CARD_W, Car, Cone, Phone, REPORT_AGENT, ReportCard, StreetLamp, wordLines } from './things'
+export { AUTO_SEAT, Auto, Banner, CARD_W, Car, CardWords, Cone, LAMP_LIGHTS, Phone, REPORT_AGENT, ReportCard, StreetLamp, cardGeom, cardSpanAt, layoutWords, measure, type CardGeom } from './things'
 export {
   AGENT_COLOR, AGENT_ICON, AGENT_NAME, Agent, BUCKET_MOUTH, BUCKET_SHAPE, Bucket, CHIEF_COLOR, CalendarPage, Icon,
   Lantern, NightTile, Pool, RowStrip, TenEvenings, Token, bucketSlot, type NightKind,

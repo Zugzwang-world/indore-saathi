@@ -5,8 +5,10 @@ import type { ReactNode } from 'react'
 import type { AgentId } from '../../../../../../shared/types'
 import { summit, type SummitReportId } from '../../data'
 import { box, clamp01, mix, PAL, tf, type At } from './base'
+import { layoutWords, measure, type PlacedWord, type Weight } from './type'
 
 export * from './base'
+export { layoutWords, measure, type PlacedWord } from './type'
 
 const ink = { stroke: PAL.ink, strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 const FONT = "Nunito, 'Noto Sans Devanagari', system-ui, sans-serif"
@@ -28,39 +30,68 @@ export function Phone({ x, y, s = 1, o, glow = 0, r = 0 }: At & { glow?: number;
 /** The agent a report goes to first (its card's colour). */
 export const REPORT_AGENT: Record<SummitReportId, AgentId> = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' }
 
-/** A report's words, split into lines of about n characters; each word keeps its index, so words can light one by one. */
-export function wordLines(words: string, n = 26): { w: string; i: number }[][] {
-  const out: { w: string; i: number }[][] = []
-  let line: { w: string; i: number }[] = []
-  let len = 0
-  words.split(/\s+/).filter(Boolean).forEach((w, i) => {
-    if (len + w.length + (line.length ? 1 : 0) > n && line.length) {
-      out.push(line)
-      line = []
-      len = 0
-    }
-    line.push({ w, i })
-    len += w.length + (line.length > 1 ? 1 : 0)
-  })
-  if (line.length) out.push(line)
-  return out
+export const CARD_W = 400
+const CARD = { pad: 34, right: 26, size: 28, lineH: 38, top: 62, bottom: 30, weight: 700 as Weight }
+
+/** A report card's shape: its size and every word's place (card units, about the card's centre; y is the baseline). */
+export interface CardGeom { w: number; h: number; text: string; time: string; agent: AgentId; words: PlacedWord[] }
+
+/** The card for a summit report (its words and time from loop.figs.json unless given). */
+export function cardGeom(id: SummitReportId, words?: string, time?: string): CardGeom {
+  const rep = summit.reports.find((q) => q.id === id)
+  const text = words ?? rep?.text ?? ''
+  const laid = layoutWords(text, CARD.size, CARD_W - CARD.pad - CARD.right, CARD.lineH, CARD.weight)
+  const lines = laid.length ? laid[laid.length - 1].line + 1 : 1
+  const h = CARD.top + lines * CARD.lineH + CARD.bottom
+  const placed = laid.map((pw) => ({ ...pw, x: -CARD_W / 2 + CARD.pad + pw.x, y: -h / 2 + CARD.top + pw.y + CARD.lineH * 0.74 }))
+  return { w: CARD_W, h, text, time: time ?? rep?.at ?? '', agent: rep?.agents[0] ?? REPORT_AGENT[id], words: placed }
 }
 
-export const CARD_W = 400
+/** Where words [from, to) of a card drawn at (x, y, s, r) sit in the scene: the span's left end on its first line's
+ * baseline, its width (on that line) and the text's size. A scene lifts words off from exactly here (CardWords). */
+export function cardSpanAt(g: CardGeom, from: number, to: number, at: { x: number; y: number; s?: number; r?: number }) {
+  const ws = g.words.filter((w) => w.i >= from && w.i < to)
+  if (!ws.length) return { x: at.x, y: at.y, w: 0, size: CARD.size * (at.s ?? 1), text: '' }
+  const first = ws.filter((w) => w.line === ws[0].line)
+  const s = at.s ?? 1
+  const a = ((at.r ?? 0) * Math.PI) / 180
+  const lx = first[0].x, ly = first[0].y
+  const last = first[first.length - 1]
+  return {
+    x: at.x + s * (lx * Math.cos(a) - ly * Math.sin(a)),
+    y: at.y + s * (lx * Math.sin(a) + ly * Math.cos(a)),
+    w: s * (last.x + last.width - lx),
+    size: CARD.size * s,
+    text: ws.map((w) => w.w).join(' '),
+  }
+}
+
+/** Words drawn as the card draws them, from a left baseline point: what a scene flies out of a card. hot 0..1 draws the
+ * red mark behind them (as on the card). */
+export function CardWords({ x, y, s = 1, o, text, hot = 0, r = 0 }: At & { text: string; hot?: number; r?: number }) {
+  const w = measure(text, CARD.size, 800)
+  const h = clamp01(hot)
+  return (
+    <g transform={tf(x, y, s, r)} opacity={o}>
+      {h > 0 && <rect x={-6} y={-CARD.size * 0.86} width={(w + 12) * h} height={CARD.size * 1.16} rx={8} fill={PAL.red} />}
+      <text fontFamily={FONT} fontWeight={h > 0.5 ? 800 : 700} fontSize={CARD.size} fill={PAL.paperInk}>{text}</text>
+    </g>
+  )
+}
 
 /**
  * A report as a card, about its centre: its words and its time, edged in its agent's colour. 400 wide at s 1.
  * words/time default to the summit's sample report (loop.figs.json). lit: how many words are lit (fractional: the next
- * word warming); hot: a range of word indices [from, to) marked in red before it lifts, k 0..1; empty 0..1 drains the
- * card to an outline (beat 2's hold). compact: no words, a small card (120 x 70) with the time only.
+ * word warming; undefined: all). hot: word ranges [from, to) marked in red, hotK 0..1 drawing the mark on like a
+ * highlighter; gone: word ranges lifted off (left as gaps); empty 0..1 drains the card to an outline (beat 2's hold).
+ * compact: a small card (120 x 70) with no words.
  */
-export function ReportCard({ x, y, s = 1, o, r = 0, id, words, time, lit, hot, hotK = 1, empty = 0, compact }: At & {
-  id: SummitReportId; words?: string; time?: string; r?: number; lit?: number; hot?: [number, number]; hotK?: number; empty?: number; compact?: boolean
+export function ReportCard({ x, y, s = 1, o, r = 0, id, words, time, lit, hot, hotK = 1, gone, empty = 0, compact }: At & {
+  id: SummitReportId; words?: string; time?: string; r?: number; lit?: number
+  hot?: [number, number] | [number, number][]; hotK?: number; gone?: [number, number][]; empty?: number; compact?: boolean
 }) {
-  const rep = summit.reports.find((q) => q.id === id)
-  const text = words ?? rep?.text ?? ''
-  const at = time ?? rep?.at ?? ''
-  const col = PAL.agent[rep?.agents[0] ?? REPORT_AGENT[id]]
+  const g = cardGeom(id, words, time)
+  const col = PAL.agent[g.agent]
   const e = clamp01(empty)
   if (compact) {
     return (
@@ -71,29 +102,37 @@ export function ReportCard({ x, y, s = 1, o, r = 0, id, words, time, lit, hot, h
       </g>
     )
   }
-  const lines = wordLines(text)
-  const lh = 36
-  const h = Math.max(1, lines.length) * lh + 70
-  const W = CARD_W
+  const { w: W, h } = g
   const L = lit ?? Infinity
+  const hots: [number, number][] = !hot ? [] : typeof hot[0] === 'number' ? [hot as [number, number]] : (hot as [number, number][])
+  const gn = gone ?? []
+  const inR = (rs: [number, number][], i: number) => rs.some(([a, b]) => i >= a && i < b)
+  const hk = clamp01(hotK)
+  // the red marks: one rounded bar for each line of each hot range, drawn on from the left
+  const marks: { x: number; y: number; w: number }[] = []
+  for (const [a, b] of hots) {
+    const byLine = new Map<number, PlacedWord[]>()
+    g.words.filter((q) => q.i >= a && q.i < b && !inR(gn, q.i)).forEach((q) => byLine.set(q.line, [...(byLine.get(q.line) ?? []), q]))
+    byLine.forEach((ln) => {
+      const x0 = ln[0].x - 6, x1 = ln[ln.length - 1].x + ln[ln.length - 1].width + 6
+      marks.push({ x: x0, y: ln[0].y - CARD.size * 0.86, w: (x1 - x0) * hk })
+    })
+  }
   return (
     <g transform={tf(x, y, s, r)} opacity={o}>
       <rect x={-W / 2} y={-h / 2} width={W} height={h} rx={18} fill={PAL.paper} opacity={1 - e} />
       <rect x={-W / 2} y={-h / 2} width={W} height={h} rx={18} fill="none" stroke={col} strokeWidth={6} />
       <rect x={-W / 2} y={-h / 2} width={14} height={h} rx={7} fill={col} opacity={1 - e} />
-      {at && <text x={W / 2 - 22} y={-h / 2 + 38} textAnchor="end" fontFamily={FONT} fontWeight={800} fontSize={26} fill={PAL.paperInk} opacity={1 - e}>{at}</text>}
-      <text fontFamily={FONT} fontWeight={700} fontSize={28} opacity={1 - e}>
-        {lines.map((ln, li) => (
-          <tspan key={li} x={-W / 2 + 34} y={-h / 2 + 58 + lh * (li + 0.78)}>
-            {ln.map(({ w, i }, k) => {
-              const isHot = hot && i >= hot[0] && i < hot[1]
-              const on = clamp01(L - i)
-              const fill = isHot && hotK > 0 ? PAL.red : PAL.paperInk
-              return <tspan key={i} fill={fill} fillOpacity={L === Infinity ? 1 : 0.28 + 0.72 * on} fontWeight={isHot ? 900 : 700}>{(k ? ' ' : '') + w}</tspan>
-            })}
-          </tspan>
-        ))}
-      </text>
+      {g.time && <text x={W / 2 - 22} y={-h / 2 + 40} textAnchor="end" fontFamily={FONT} fontWeight={800} fontSize={26} fill={PAL.paperInk} opacity={1 - e}>{g.time}</text>}
+      {hk > 0 && marks.map((m, i) => <rect key={i} x={m.x} y={m.y} width={m.w} height={CARD.size * 1.16} rx={8} fill={PAL.red} opacity={1 - e} />)}
+      <g fontFamily={FONT} fontSize={CARD.size} opacity={1 - e}>
+        {g.words.map((q) => {
+          if (inR(gn, q.i)) return null
+          const isHot = hk > 0.5 && inR(hots, q.i)
+          const on = L === Infinity ? 1 : 0.28 + 0.72 * clamp01(L - q.i)
+          return <text key={q.i} x={q.x} y={q.y} fontWeight={isHot ? 800 : 700} fill={PAL.paperInk} fillOpacity={on}>{q.w}</text>
+        })}
+      </g>
     </g>
   )
 }
@@ -129,22 +168,39 @@ export function Bin({ x, y, s = 1, o, full = 0, color = '#3F8F5A' }: At & { full
   )
 }
 
-/** The old city's street lamp, 420 tall, feet at the origin: plinth, fluted post, lantern. on 0..1 (a flicker is the
- * scene's numbers); pool draws its warm circle on the ground. */
-export function StreetLamp({ x, y, s = 1, o, on = 1, pool = true }: At & { on?: number; pool?: boolean }) {
-  const l = clamp01(on)
+/** Where the lamp's two lanterns hang, in lamp units (for a scene's light, a ladder's top, a hand that relights it). */
+export const LAMP_LIGHTS: [number, number][] = [[-62, -378], [62, -378]]
+
+/**
+ * The old city's street lamp, 450 tall, feet at the origin: a plinth, a fluted post, a scrolled cross-arm with two
+ * lanterns and a finial (wide at the top, so it reads at 48 px). on 0..1 for both lanterns, or [left, right] for each
+ * (a flicker is the scene's numbers); pool draws the warm circle it throws on the ground.
+ */
+export function StreetLamp({ x, y, s = 1, o, on = 1, pool = true }: At & { on?: number | [number, number]; pool?: boolean }) {
+  const ls = typeof on === 'number' ? [clamp01(on), clamp01(on)] : [clamp01(on[0]), clamp01(on[1])]
+  const l = Math.max(ls[0], ls[1])
+  const lantern = (lx: number, ly: number, k: number, key: number) => (
+    <g key={key} transform={`translate(${lx} ${ly})`}>
+      {k > 0 && <circle r={64} fill={PAL.glass} opacity={0.2 * k} />}
+      <path d="M0 -42 V-30" stroke={PAL.metalDark} strokeWidth={4} />
+      <path d="M-16 -32 L16 -32 L22 -20 L-22 -20 Z" fill={PAL.metalDark} {...ink} strokeWidth={2.5} />
+      <path d="M-15 -20 L-11 24 H11 L15 -20 Z" fill={k > 0 ? PAL.glass : PAL.dead} fillOpacity={k > 0 ? 0.35 + 0.65 * k : 1} {...ink} strokeWidth={2.5} />
+      <path d="M0 -20 V24" stroke={PAL.metalDark} strokeWidth={2.5} />
+      <path d={box(-14, 22, 28, 8, 3)} fill={PAL.metalDark} {...ink} strokeWidth={2} />
+    </g>
+  )
   return (
     <g transform={tf(x, y, s)} opacity={o}>
-      {pool && l > 0 && <ellipse rx={170} ry={30} fill={PAL.glass} opacity={0.22 * l} />}
-      <path d="M-22 0 V-26 Q-22 -36 -12 -38 H12 Q22 -36 22 -26 V0 Z" fill={PAL.metalDark} {...ink} />
-      <path d="M-7 -38 L-5 -352 H5 L7 -38 Z" fill={PAL.metalDark} {...ink} />
-      <path d={box(-11, -196, 22, 12, 4)} fill={PAL.metal} {...ink} />
-      <path d="M-30 -352 Q0 -366 30 -352" fill="none" stroke={PAL.metalDark} strokeWidth={6} />
-      <path d={box(-18, -364, 36, 12, 3)} fill={PAL.metal} {...ink} />
-      {l > 0 && <circle cx={0} cy={-388} r={70} fill={PAL.glass} opacity={0.18 * l} />}
-      <path d="M-15 -364 L-22 -410 H22 L15 -364 Z" fill={l > 0 ? PAL.glass : PAL.dead} fillOpacity={l > 0 ? 0.35 + 0.65 * l : 1} {...ink} />
-      <path d="M-28 -408 L0 -432 L28 -408 Z" fill={PAL.metalDark} {...ink} />
-      <circle cy={-438} r={6} fill={PAL.metalDark} />
+      {pool && l > 0 && <ellipse rx={190} ry={32} fill={PAL.glass} opacity={0.2 * l} />}
+      <path d="M-24 0 V-28 Q-24 -40 -12 -42 H12 Q24 -40 24 -28 V0 Z" fill={PAL.metalDark} {...ink} />
+      <path d="M-8 -42 L-5 -396 H5 L8 -42 Z" fill={PAL.metalDark} {...ink} />
+      <path d={box(-12, -200, 24, 12, 4)} fill={PAL.metal} {...ink} />
+      <path d={box(-12, -120, 24, 10, 4)} fill={PAL.metal} {...ink} />
+      <path d="M-62 -420 Q-62 -396 -30 -394 H30 Q62 -396 62 -420" fill="none" stroke={PAL.metalDark} strokeWidth={7} strokeLinecap="round" />
+      <path d="M-30 -394 Q-14 -372 0 -372 Q14 -372 30 -394" fill="none" stroke={PAL.metalDark} strokeWidth={5} />
+      {LAMP_LIGHTS.map(([lx, ly], i) => lantern(lx, ly, ls[i], i))}
+      <path d="M-8 -396 Q0 -436 8 -396 Z" fill={PAL.metalDark} {...ink} strokeWidth={2} />
+      <circle cy={-446} r={7} fill={PAL.metalDark} />
     </g>
   )
 }
@@ -198,9 +254,9 @@ export function Auto({ x, y, s = 1, o, flip, lights = 0, children }: At & { flip
   )
 }
 
-/** A food stall, 320 x 330, feet at the origin: a counter, two posts, a striped awning with its scalloped edge, one bulb
- * (bulb 0..1). */
-export function Stall({ x, y, s = 1, o, bulb = 1, stripe = '#E07A5F' }: At & { bulb?: number; stripe?: string }) {
+/** A food stall, 336 x 326, feet at the origin: a counter, two posts, a striped awning with its scalloped edge, one bulb
+ * (bulb 0..1). children: the vendor, drawn behind the counter (stand him at about y -20, s 0.9). */
+export function Stall({ x, y, s = 1, o, bulb = 1, stripe = '#E07A5F', children }: At & { bulb?: number; stripe?: string; children?: ReactNode }) {
   const b = clamp01(bulb)
   const n = 8
   const w = 320 / n
@@ -214,6 +270,7 @@ export function Stall({ x, y, s = 1, o, bulb = 1, stripe = '#E07A5F' }: At & { b
       {Array.from({ length: n }, (_, i) => (i % 2 ? null : <path key={i} d={`M${-150 + i * (300 / n)} -326 H${-150 + (i + 1) * (300 / n)} L${-168 + (i + 1) * w * 1.05} -282 H${-168 + i * w * 1.05} Z`} fill={stripe} />))}
       {Array.from({ length: n }, (_, i) => <path key={`s${i}`} d={`M${-168 + i * (336 / n)} -282 a${336 / n / 2} ${336 / n / 2} 0 0 0 ${336 / n} 0 Z`} fill={i % 2 ? PAL.paper : stripe} {...ink} strokeWidth={2} />)}
       <circle cx={0} cy={-250} r={9} fill={b > 0 ? PAL.glass : PAL.dead} fillOpacity={b > 0 ? 0.4 + 0.6 * b : 1} {...ink} strokeWidth={2} />
+      {children}
       <path d={box(-144, -110, 288, 110, 6)} fill={PAL.wood} {...ink} />
       <path d={box(-156, -122, 312, 16, 5)} fill="#C98B5E" {...ink} />
       <ellipse cx={-60} cy={-130} rx={40} ry={10} fill={PAL.metal} {...ink} strokeWidth={2} />
