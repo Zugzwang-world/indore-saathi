@@ -228,7 +228,7 @@ function BccNights({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   const pop = phase(t, TICK_AT + FILL - 250, 450, 'out')
   const flash = t < TICK_AT ? -1 : n >= bcc.in10 - 0.02 ? (pop < 1 ? bcc.in10 - 1 : -1) : Math.floor(n)
   const sNine = 1 + 0.08 * Math.sin(Math.PI * pop)
-  return <Nights x={B.x} y={B.y + 70 * g} s={0.62 * g * (flash === bcc.in10 - 1 ? sNine : 1)} lit={t < TICK_AT ? 0 : lit} flash={flash} o={phase(t, ROW_IN, 350, 'out')} life={a.life} />
+  return <Nights x={B.x} y={B.y + 82 * g} s={0.82 * g * (flash === bcc.in10 - 1 ? sNine : 1)} lit={t < TICK_AT ? 0 : lit} flash={flash} o={phase(t, ROW_IN, 350, 'out')} life={a.life} />
 }
 
 /** The chief on the map (frame units): he raises his lantern hand and the forecast's light goes out from it to the places. */
