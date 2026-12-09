@@ -20,7 +20,7 @@ import { cellDx } from '../b2/model'
  *  cloud overhead, the venue at the street's end, a bin filling as people pass at the kerb, people and crews in front.
  *  (x, y) the thing; (lx, ly) its name, once. */
 export const INGREDIENTS = [
-  { key: 'places_real', at: 900, x: 450, y: 420, lx: 470, ly: 330 },
+  { key: 'places_real', at: 900, x: 450, y: 420, lx: 400, ly: 330 },
   { key: 'festivals', at: 2900, x: 800, y: 404, lx: 800, ly: 330 },
   { key: 'monsoon', at: 4300, x: 1150, y: 270, lx: 1150, ly: 418 },
   { key: 'events', at: 4500, x: 800, y: 548, lx: 800, ly: 640 },
@@ -151,15 +151,11 @@ function Venue({ k }: { k: number }) {
 }
 
 function Behaves({ k }: { k: number }) {
-  // cause then effect: people pass, the bin fills
-  const level = c01((k - 0.25) / 0.75)
+  // the chain's second link: after the rain, the bin fills and overflows (no passers-by: one cause, one effect)
+  const level = c01((k - 0.1) / 0.55)
   return (
     <g>
       <Bin x={0} y={50} s={0.62} full={level} />
-      {Array.from({ length: 5 }, (_, i) => {
-        const p = c01(k * 1.4 - i * 0.12)
-        return <circle key={i} cx={lerp(-170, 170, p)} cy={40 - Math.abs(Math.sin(p * 18)) * 4} r={7} fill="#E6DCFF" opacity={p > 0 && p < 1 ? 0.9 : 0} />
-      })}
     </g>
   )
 }
@@ -168,18 +164,21 @@ function Behaves({ k }: { k: number }) {
  *  out the fault up the street, then an electrician walks in with his ladder at the hip, one stride, and settles (his
  *  knees ease straight). Both breathe and blink on `life`, given to the acting (not again to the figure, so the ladder
  *  stays in his hand). */
-const PEOPLE = { s: 0.84, y: 112, crewX: -110, walkAt: 300, walkFor: 1150, womanX: 250, pointAt: 150, angle: 125, ladder: 130 }
+const PEOPLE = { s: 0.84, y: 112, crewX: -208, walkAt: 1100, walkFor: 1150, womanX: 250, pointAt: 800, angle: 84, ladder: 130 }
 function People({ t, life }: { t: number; life: number }) {
   const w = t - PEOPLE.walkAt
-  const lad = carryLadder(Math.min(Math.max(0, w), PEOPLE.walkFor), life)
+  const lad = carryLadder(2 * Math.min(Math.max(0, w), PEOPLE.walkFor), life)
   const settle = phase(w, PEOPLE.walkFor, 350, 'inOut')
   const pose = { ...lad.pose, kneeF: (lad.pose.kneeF ?? 0) * (1 - settle), kneeB: (lad.pose.kneeB ?? 0) * (1 - settle), y: (lad.pose.y ?? 0) * (1 - settle) }
   const ex = PEOPLE.crewX + lad.x * PEOPLE.s
   return (
     <g>
       <Citizen who={1} x={PEOPLE.womanX} y={PEOPLE.y} s={PEOPLE.s} flip pose={pointAt(t, PEOPLE.angle, life, PEOPLE.pointAt)} />
-      <Electrician x={ex} y={PEOPLE.y} s={PEOPLE.s} pose={pose} ladder={0} />
-      <CarriedLadder x={ex} y={PEOPLE.y} s={PEOPLE.s} pose={pose} h={PEOPLE.ladder} />
+      {/* he is not there until the man points: he walks in */}
+      <g opacity={phase(w, -250, 300, 'out')}>
+        <Electrician x={ex} y={PEOPLE.y} s={PEOPLE.s} pose={pose} ladder={0} />
+        <CarriedLadder x={ex} y={PEOPLE.y} s={PEOPLE.s} pose={pose} h={PEOPLE.ladder} />
+      </g>
     </g>
   )
 }
