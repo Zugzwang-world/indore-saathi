@@ -3,6 +3,7 @@
 //                             beat, the step marks, Play, the keys (→ ← PageDown PageUp)
 //      &still                 the step's end frame, held        &bare  the drawing alone, filling the window
 //      &capture               the capture's clocks (no bar)    &nowords  the band's words hidden
+//      &noskin[=grain|edge]  the stage's grain and edge off, or one of them (to compare)
 //   ?board                    every screen's end frame in one grid: the arrival, the 14 steps, the closing page
 //   ?cast                     cast/sheet.tsx's CastSheet, if it exports one
 //   ?sets                     BccSet at dusk, night and dawn; CitySet; MachineSet in its three parts
@@ -22,8 +23,10 @@ import { CAPTURE, URL_STILL } from '../engine/clock'
 import { SAFE_H, SAFE_W } from '../engine/kit'
 import {
   BeatDrawing, CLOSING, LoopStage, RING_STAGE, beatOf, holdLife, lengthOf, lineOf, loopGo, loopNext, loopPrev, loopSeek, playLoop, spanOf,
-  stageView, titleOf, toPx, useLife, useLoop, yearsOf,
+  stageView, titleOf, toPx, useLife, useLoop, yearsOf, EdgeBox, GrainBox, edgeOf,
 } from '../engine/stage'
+import { EDGE } from '../art'
+const EDGE_O = EDGE.o
 import Future from '../Future'
 import { stageMeasures } from '../LoopPanel'
 import { Ring } from '../ring'
@@ -41,6 +44,7 @@ const HEAD = {
   actions: <button type="button" className="btn primary s-do-btn" onClick={() => void playLoop()}>Do it for me</button>,
 }
 if (q.has('nowords')) document.documentElement.classList.add('dv-nowords')
+if (q.has('noskin')) { const v = q.get('noskin'); document.documentElement.classList.add(v === 'grain' ? 'dv-nograin' : v === 'edge' ? 'dv-noedge' : 'dv-noskin') }
 
 // Optional pieces other lanes add: found by glob, so the page never breaks while they are missing.
 const castMods = import.meta.glob<{ CastSheet?: ComponentType<{ page?: number }>; SHEET_PAGES?: number }>('../cast/sheet.tsx', { eager: true })
@@ -107,7 +111,13 @@ function BareBeat({ n }: { n: number }) {
   const life = useLifeOn()
   const h = innerHeight - (CAPTURE ? 0 : 56)
   const { view } = stageView(innerWidth, h)
-  return <BeatDrawing at={n} t={s.at === n ? s.t : lengthOf(n)} step={s.at === n ? s.step : 0} life={life} view={view} uid={`bare${n}`} className="dv-svg" />
+  return (
+    <div className="dv-barebox">
+      <BeatDrawing at={n} t={s.at === n ? s.t : lengthOf(n)} step={s.at === n ? s.step : 0} life={life} view={view} uid={`bare${n}`} className="dv-svg" />
+      <EdgeBox k={s.at === n ? edgeOf(s) : EDGE_O} />
+      <GrainBox />
+    </div>
+  )
 }
 
 /** One screen as the stage shows it held, drawn at 1280x720 (then scaled by its tile): the scene, the band, the label. */
@@ -117,13 +127,14 @@ function StillScreen({ at, step }: { at: number; step: number }) {
   if (at === 0) {
     return (
       <div className="dv-screen lp-stage" style={{ width: W, height: H, ['--lp-foot' as string]: `${m.foot}px` }}>
-        <div className="lp-arrivalbox" style={{ left: m.headW }}><Arrival life={0} years={1} /></div>
+        <div className="lp-arrivalbox" style={{ left: m.headW }}><Arrival life={0} years={1} /><EdgeBox k={1} /></div>
+        <GrainBox />
         <div className="lp-head" style={{ width: m.headW }}><div className="s-copy lp-copy">{HEAD.num}<h2>{HEAD.title}</h2><p className="s-line">{HEAD.line}</p></div></div>
       </div>
     )
   }
   if (at >= CLOSING) {
-    return <div className="dv-screen" style={{ width: W, height: H }}><div className="lp-futurebox" style={{ bottom: m.foot }}><Future arrived={false} still /></div></div>
+    return <div className="dv-screen" style={{ width: W, height: H }}><div className="lp-futurebox" style={{ bottom: m.foot }}><Future arrived={false} still /><EdgeBox k={1} /></div><GrainBox /></div>
   }
   const { view, s } = stageView(W, H, { l: 12, t: m.band, b: m.foot })
   const [, end] = spanOf(at, step)
@@ -134,7 +145,8 @@ function StillScreen({ at, step }: { at: number; step: number }) {
   const years = yearsOf({ at, step, state: 'held', t: end, far: at, again: false })
   return (
     <div className="dv-screen lp-stage" style={{ width: W, height: H, ['--lp-band' as string]: `${m.band}px`, ['--lp-thumb' as string]: `${m.thumb}px`, ['--lp-foot' as string]: `${m.foot}px` }}>
-      <div className="lp-scenebox" style={{ left: 0, width: W }}><BeatDrawing at={at} t={end} step={step} life={0} view={view} uid={`st${at}-${step}`} /></div>
+      <div className="lp-scenebox" style={{ left: 0, width: W }}><BeatDrawing at={at} t={end} step={step} life={0} view={view} uid={`st${at}-${step}`} /><EdgeBox k={edgeOf({ at, step, t: end })} /></div>
+      <GrainBox />
       <div className="lp-band"><div className="lp-band-words"><h3 className="lp-title">{titleOf(at)}</h3><p className="lp-line">{lineOf(at, step)}</p></div></div>
       {large ? (
         <div className="lp-ring" style={{ left: rx - rd / 2, top: ry - rd / 2, width: rd, height: rd }}><Ring k={1} at={6} state="held" life={0} years={years} /></div>

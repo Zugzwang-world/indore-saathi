@@ -2,7 +2,9 @@
 // under the other, each with its title and its last step's line; the closing page follows (LoopPanel). No blank screen, no
 // sideways scroll. Each frame is drawn at its beat's end with life at 0: a still.
 import { BeatDrawing, stageView, useBox } from './engine/drawing'
+import { EdgeBox, GrainBox } from './engine/skin'
 import { beatOf, lengthOf, lineOf, titleOf } from './engine/store'
+import { EDGE } from './art'
 
 function Poster({ at }: { at: number }) {
   const [ref, [w, h]] = useBox<HTMLDivElement>()
@@ -14,6 +16,7 @@ function Poster({ at }: { at: number }) {
       <p className="lp-line">{lineOf(at, last)}</p>
       <div ref={ref} className="lp-poster-art">
         {b && w > 0 && <BeatDrawing at={at} t={lengthOf(at)} step={last} life={0} view={stageView(w, h).view} uid={`lpp${at}`} />}
+        {b && w > 0 && <><EdgeBox k={EDGE.o} /><GrainBox /></>}
       </div>
     </li>
   )
