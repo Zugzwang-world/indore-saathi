@@ -103,7 +103,9 @@ export function lift2(t: number, b: number): number {
 /** The heap gathers in the pit row by row from the floor up, as the pit opens. */
 /** Bead b falls from one of the first tree's leaves into its place in the heap (list 4: the heap is that tree's
  *  mistakes, dropping off it, the floor of the heap first); 0 on the leaf, 1 in place. */
-export const fall2 = (t: number, b: number) => phase(t, 8950 + (PILE_N - 1 - b) * 4, 450, 'in')
+export const fall2 = (t: number, b: number) => phase(t, 8950 + (PILE_N - 1 - b) * 5, 450, "in")
+/** List 6: before it falls, a wrong guess turns orange where it lies, at its own leaf (not out of the whole canopy). */
+export const warm2 = (t: number, b: number) => phase(t, 8300 + (PILE_N - 1 - b) * 5, 350, "out")
 export const heap2 = (t: number, b: number) => (fall2(t, b) > 0 ? 1 : 0)
 /** How many beads are left on the heap at t. */
 export const left2 = (t: number) => PILE.reduce((a, _, b) => a + (lift2(t, b) > 0 ? 0 : 1), 0)

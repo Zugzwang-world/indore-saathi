@@ -95,12 +95,13 @@ export const bundleOf = (trees: number) => Math.max(1, Math.min(8, Math.round(tr
  * Each grove is up to three rows deep (the back rows the dark tree). In the step 3 camera's units (zoom 1).
  */
 export const PER_TREE = 20
-export const TREE_S = 0.1
-const COL = 44
-const GROVE_GAP = 72
-const TERRACE = { ttf: 400, demand: 680 }
+export const TREE_S = 0.2
+const COL = 58
+const GROVE_GAP = 96
+const TERRACE = { ttf: 452, demand: 724 }
 const drawnOf = (trees: number) => Math.max(1, Math.round(trees / PER_TREE))
-const colsOf = (n: number) => Math.ceil(n / 3)
+const ROWS = 5
+const colsOf = (n: number) => Math.ceil(n / ROWS)
 export const PATCHES: Patch[] = (() => {
   const out: Patch[] = []
   const row = (kind: 'demand' | 'ttf') => MODELS.filter((m) => m.kind === kind)
@@ -108,7 +109,7 @@ export const PATCHES: Patch[] = (() => {
   for (const kind of ['ttf', 'demand'] as const) {
     const ms = row(kind)
     const width = ms.reduce((a, m) => a + colsOf(drawnOf(m.trees)) * COL, 0) + GROVE_GAP * (ms.length - 1)
-    let x = (kind === 'ttf' ? 620 : 800) - width / 2
+    let x = (kind === 'ttf' ? 670 : 800) - width / 2
     for (const m of ms) {
       const n = drawnOf(m.trees), w = colsOf(n) * COL
       out.push({ id: m.id, kind, agent: m.agent, trees: m.trees, x: x + w / 2, y: TERRACE[kind], s: TREE_S, ds: 0.42, order: 0, n, w })
@@ -118,7 +119,7 @@ export const PATCHES: Patch[] = (() => {
   const doubt = MODELS.find((m) => m.kind === 'doubt')
   if (doubt) {
     const n = drawnOf(doubt.trees)
-    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: 1420, y: TERRACE.ttf, s: TREE_S, ds: 0.42, order: 0, n, w: colsOf(n) * COL })
+    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: 1444, y: TERRACE.ttf, s: TREE_S, ds: 0.42, order: 0, n, w: colsOf(n) * COL })
   }
   // Arrival: the Sanitation model first (the forest we watched grow), then the front terrace left to right, then the
   // back terrace, then the one apart, last.
@@ -132,11 +133,11 @@ export const SAN_PATCH = PATCHES.find((p) => p.id === figs.tree?.model) ?? PATCH
 
 /** Tree j of grove p: its foot and scale (front row first; the back rows set between, a little up, smaller, dark). */
 export function groveTree(p: Patch, j: number): { x: number; y: number; s: number; far: boolean } {
-  const cols = Math.max(1, Math.ceil(p.n / 3))
+  const cols = Math.max(1, colsOf(p.n))
   const r = Math.floor(j / cols), c = j % cols
-  const x = p.x - p.w / 2 + COL / 2 + c * COL + (r % 2 ? COL / 2 : 0) - (r % 2 && c === cols - 1 ? COL : 0)
-  const s = p.s * (1 - 0.07 * r)
-  return { x: x + CROWN_DX * s * NARROW, y: p.y - 16 * r, s, far: r > 0 }
+  const x = p.x - p.w / 2 + COL / 2 + c * COL + (r % 4 === 1 ? COL / 4 : r % 4 === 3 ? -COL / 4 : 0)
+  const s = p.s * (1 - 0.06 * r)
+  return { x: x + CROWN_DX * s * NARROW, y: p.y - 13 * r, s, far: r > 0 }
 }
 
 /** Where a model's lantern hangs: just over its grove's crowns, in the middle. */
@@ -146,7 +147,7 @@ export const lanternAt = (p: Patch): { x: number; y: number } => ({ x: p.x, y: p
 export const bedFront = (kind: 'demand' | 'ttf') => {
   const ps = PATCHES.filter((p) => p.kind === kind)
   const x0 = Math.min(...ps.map((p) => p.x - p.w / 2)), x1 = Math.max(...ps.map((p) => p.x + p.w / 2))
-  return { x: (x0 + x1) / 2, y: TERRACE[kind] + 46, x0, x1 }
+  return { x: (x0 + x1) / 2, y: TERRACE[kind] + 46, x0, x1, top: TERRACE[kind] - 600 * TREE_S - 112 }
 }
 
 /** The one tree's foot in step 1 (on the front line). */
