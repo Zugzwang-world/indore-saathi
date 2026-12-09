@@ -5,22 +5,22 @@
 // did); crews leave the list's top rows for their spots while the phones there are still dark; the replay's time to fix
 // lands; a pin closes with a tick and its token rides off toward the dial's first stop. Timeline: docs/loop/lanes/s1.md.
 import type { ReactElement } from 'react'
-import { AGENT_IDS, type ForecastResponse, type RiskSlot } from '../../../../../shared/types'
+import { AGENT_IDS, type RiskSlot } from '../../../../../shared/types'
 import { fixtureForecast } from '../../../../../shared/storyFixtures'
 import { Chief, Citizen, CrewCart, CrewWorker, Pin, Seal } from '../cast'
 import { Big, twoLines } from '../engine/common'
 import { C, FONT_DISPLAY, FONT_TEXT, arc, cam, lerp, ph, shown, smooth } from '../engine/kit'
 import type { SceneArgs, SceneModule } from '../engine/types'
-import type { Thread } from '../data'
-import { CHIEF_AT, CITY_BOX, CityMap, mapFit, RAJWADA, type OnMap } from './map'
+import { CHIEF_AT, CITY_BOX, CityMap, camEnd, mapFit, RAJWADA, type OnMap } from './map'
 
 const DURATION = 12000
 const FIGURE_AT = 9700
 const FIT = mapFit(CITY_BOX)
 // the city's light is Rajwada's: each figure's warm rim is on the side facing it
 const LIT_X = FIT.at(RAJWADA)?.x ?? 600
-const LIST = { x: 30, y: 548, w: 490, row: 52, gap: 8 }
-const rowY = (i: number) => LIST.y + i * (LIST.row + LIST.gap)
+/** The lamps stay on but low under the forecast's violet; a person by one is warmed as much. */
+const LAMP = 0.45
+const LIST = { x: 30, y: 548, w: 490, row: 52, gap: 8, line: 34, bottom: 884 }
 const SEAL_Y = 760
 const BAR = { x: 772, w: 250, y: 610 }
 const TXT = { fontFamily: FONT_TEXT, fontWeight: 700, stroke: C.bg, strokeWidth: 7, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const }
@@ -34,21 +34,31 @@ const SEALS = [
 
 /** Where each of the three crews stops beside its spot: right, left, right (Rajwada and Sarafa are neighbours). */
 const CREW_DX = [52, -76, 52]
+/** Where the closed pin's token stops: the scene's left edge, toward the dial's first stop. */
+const TOKEN_END: [number, number] = [24, 300]
+const PUSH = 0.02
 
 interface Spot { key: string; id: string; name: string; at: OnMap; chance: number }
 
-/** Tonight's top slots: the thread's when it carries them, the live forecast handed to the beat, else the fixture's. */
+/** Tonight's top slots: the thread's (the live forecast's top five), else the fixture's. */
 function spotsOf(a: SceneArgs): RiskSlot[] {
-  const fromThread = (a.thread as Thread & { spots?: RiskSlot[] }).spots
-  const fc = (a as SceneArgs & { forecast?: ForecastResponse }).forecast
-  return fromThread ?? fc?.slots ?? fixtureForecast('loop').slots
+  return a.thread.spots ?? fixtureForecast('loop').slots
 }
 
 const pct = (p: number) => `${Math.round(p * 100)}%`
 const CHANCE_W = 120
 const ROW_FLY = 700
 const lin01 = (t: number, start: number, dur: number) => Math.max(0, Math.min(1, (t - start) / dur))
-const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s)
+/** A place's full name in lines of at most n characters (about 15 units each at 30 units): never cut, a long one wraps. */
+function wrapName(name: string, n: number): string[] {
+  const lines: string[] = []
+  for (const w of name.trim().split(/\s+/)) {
+    const last = lines[lines.length - 1]
+    if (last !== undefined && last.length + 1 + w.length <= n) lines[lines.length - 1] = `${last} ${w}`
+    else lines.push(w)
+  }
+  return lines
+}
 const same = (a: string, b: string) => {
   const x = a.trim().toLowerCase(), y = b.trim().toLowerCase()
   return !!x && !!y && (x === y || x.includes(y) || y.includes(x))
@@ -82,6 +92,20 @@ function Crews(a: SceneArgs): ReactElement {
     fromIdx = finalIdx.map((j, row) => (row === mine ? from : from > to && j > to && j <= from ? j - 1 : from < to && j < to && j >= from ? j + 1 : j))
   }
   const move = smooth(t, 4500, 600)
+  // each row as tall as its name needs; the list's lines stacked from the top, lifted only if it would pass the bottom
+  const names = spots.map((s, i) => wrapName(s.name, i === mine && thread.chance ? 20 : 21))
+  const hOf = names.map((l) => LIST.row + (l.length - 1) * LIST.line)
+  const total = hOf.reduce((a, h) => a + h + LIST.gap, -LIST.gap)
+  const listTop = Math.min(LIST.y, LIST.bottom - total)
+  const topsBy = (lineOf: number[]) => {
+    const rowAt = lineOf.map((_, row) => row).sort((a, b) => lineOf[a] - lineOf[b])
+    const tops: number[] = []
+    let y = listTop
+    for (const row of rowAt) { tops[row] = y; y += hOf[row] + LIST.gap }
+    return tops
+  }
+  const fromTop = topsBy(fromIdx)
+  const finalTop = topsBy(finalIdx)
 
   const sealsIn = ph(t, 0, 500)
   const face = smooth(t, 300, 800)
@@ -94,10 +118,9 @@ function Crews(a: SceneArgs): ReactElement {
   const top = spots[0]
   const close = ph(t, 10300, 600)
   const ride = smooth(t, 10900, 1000)
-  const back: [number, number] = [v.x + 24, 300]
 
   return (
-    <g transform={cam(t, v, DURATION, 600, 0.02)}>
+    <g transform={cam(t, v, DURATION, 600, PUSH)}>
       <defs>
         <radialGradient id={`${uid}-halo`}>
           <stop offset="0" stopColor={C.model} stopOpacity={0.75} />
@@ -109,7 +132,7 @@ function Crews(a: SceneArgs): ReactElement {
           <stop offset="1" stopColor={C.model} stopOpacity={0} />
         </linearGradient>
       </defs>
-      <CityMap fit={FIT} uid={uid} lamp={() => 0.45} dim={1} glow={0.3} />
+      <CityMap fit={FIT} uid={uid} lamp={() => LAMP} dim={1} glow={0.3} />
       {/* the seals face the city, and their light rises over it */}
       {wash > 0 && <path d={`M60 ${SEAL_Y} L600 ${SEAL_Y} L964 40 L236 40 Z`} fill={`url(#${uid}-wash)`} opacity={wash} />}
       <g opacity={sealsIn * (1 - ph(t, 2200, 700))}>
@@ -126,7 +149,7 @@ function Crews(a: SceneArgs): ReactElement {
       })}
       {/* the people at the top spots: their phones still dark */}
       {spots.slice(0, 3).map((s, i) => (
-        <Citizen key={`c${i}`} x={s.at.x - 20} y={s.at.y + 4} s={0.34 * FIT.depthS(s.at.d)} look={((i + 1) % 4) as 0 | 1 | 2 | 3} phone={0} glow={0} rim={s.at.x - 20 < LIT_X ? 1 : -1} />
+        <Citizen key={`c${i}`} x={s.at.x - 20} y={s.at.y + 4} s={0.34 * FIT.depthS(s.at.d)} look={((i + 1) % 4) as 0 | 1 | 2 | 3} phone={0} glow={0} rim={s.at.x - 20 < LIT_X ? 1 : -1} lamp={LAMP} spot />
       ))}
       {/* crews leave the chief for the list's top three spots */}
       {spots.slice(0, 3).map((s, i) => {
@@ -139,7 +162,7 @@ function Crews(a: SceneArgs): ReactElement {
         return (
           <g key={`k${i}`} opacity={o}>
             <CrewCart x={x} y={y} s={0.3} roll={(t - go) * 0.3} />
-            <CrewWorker x={x + 40} y={y + 2} s={0.3} walk={t < go + 1300 ? (t - go) / 1000 * 2.2 * Math.PI : undefined} broom />
+            <CrewWorker x={x + 40} y={y + 2} s={0.3} walk={t < go + 1300 ? (t - go) / 1000 * 2.2 * Math.PI : undefined} broom spot />
           </g>
         )
       })}
@@ -148,9 +171,9 @@ function Crews(a: SceneArgs): ReactElement {
           <Pin x={top.at.x} y={top.at.y - 6} s={0.9} closed={close} />
         </g>
       )}
-      {top && ride > 0 && ride < 1 && (() => {
-        const [x, y] = arc(t, 10900, 1000, [top.at.x, top.at.y - 44], back, 60)
-        return <circle cx={x} cy={y} r={12} fill={C.accent} stroke={C.bg} strokeWidth={3} opacity={1 - ph(t, 11600, 300)} />
+      {top && ride > 0 && (() => {
+        const [x, y] = arc(t, 10900, 1000, [top.at.x, top.at.y - 44], TOKEN_END, 60)
+        return <circle data-hand="out" cx={x} cy={y} r={12} fill={C.accent} stroke={C.bg} strokeWidth={3} />
       })()}
       {/* the chief and his list */}
       <g opacity={chiefIn}>
@@ -159,12 +182,14 @@ function Crews(a: SceneArgs): ReactElement {
       {spots.map((s, i) => ({ s, i })).sort((p, q) => Number(p.i === mine) - Number(q.i === mine)).map(({ s, i }) => {
         const go = 2700 + i * 150
         if (t < go) return null
-        const ry = lerp(rowY(fromIdx[i]), rowY(finalIdx[i]), move)
+        const ry = lerp(fromTop[i], finalTop[i], move)
+        const rh = hOf[i]
+        const lines = names[i]
         const own = i === mine
         const fly = smooth(t, go, ROW_FLY)
         if (fly < 1) {
           // a small pill leaves its halo; it opens into its row when it lands
-          const [x, y] = arc(t, go, ROW_FLY, [s.at.x, s.at.y], [LIST.x + 30, ry + LIST.row / 2], 50)
+          const [x, y] = arc(t, go, ROW_FLY, [s.at.x, s.at.y], [LIST.x + 30, ry + rh / 2], 50)
           return <rect key={s.key} x={x - 30} y={y - 10} width={60} height={20} rx={10} fill={own ? C.accent : C.model} opacity={ph(t, go, 150)} />
         }
         const open = smooth(t, go + ROW_FLY, 400)
@@ -172,34 +197,39 @@ function Crews(a: SceneArgs): ReactElement {
         const ch = own && thread.chance ? thread.chance : undefined
         return (
           <g key={s.key} transform={`translate(${LIST.x} ${ry.toFixed(1)})`}>
-            <rect x={0} y={0} width={lerp(60, LIST.w, open)} height={LIST.row} rx={14} fill={own ? C.accentInk : C.surface} stroke={own ? C.accent : C.line} strokeWidth={own ? 3 : 2} />
+            <rect x={0} y={0} width={lerp(60, LIST.w, open)} height={rh} rx={14} fill={own ? C.accentInk : C.surface} stroke={own ? C.accent : C.line} strokeWidth={own ? 3 : 2} />
             <g opacity={words}>
-              <text x={18} y={LIST.row / 2 + 11} fontSize={30} fill={own ? C.accent : C.fg} {...TXT}>{clip(s.name, ch ? 15 : 21)}</text>
+              <text x={18} y={rh / 2 + 11 - ((lines.length - 1) * LIST.line) / 2} fontSize={30} fill={own ? C.accent : C.fg} {...TXT}>
+                {lines.map((l, j) => <tspan key={j} x={18} dy={j ? LIST.line : 0}>{l}</tspan>)}
+              </text>
               {ch ? (
                 <g>
-                  <text x={LIST.w - 104} y={LIST.row / 2 + 11} textAnchor="end" fontSize={30} fill={C.muted} {...TXT}>{pct(ch.before)}</text>
-                  <path d={`M${LIST.w - 96} ${LIST.row / 2} h14 m-6 -7 l7 7 l-7 7`} stroke={C.accent} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                  <text x={LIST.w - 14} y={LIST.row / 2 + 11} textAnchor="end" fontSize={30} fill={C.accent} {...TXT}>{pct(ch.after)}</text>
+                  <text x={LIST.w - 104} y={rh / 2 + 11} textAnchor="end" fontSize={30} fill={C.muted} {...TXT}>{pct(ch.before)}</text>
+                  <path d={`M${LIST.w - 96} ${rh / 2} h14 m-6 -7 l7 7 l-7 7`} stroke={C.accent} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                  <text x={LIST.w - 14} y={rh / 2 + 11} textAnchor="end" fontSize={30} fill={C.accent} {...TXT}>{pct(ch.after)}</text>
                 </g>
               ) : (
                 // fixtures' chances are placeholders: a bar sized by the chance, never its digits
                 <g>
-                  <rect x={LIST.w - 14 - CHANCE_W} y={LIST.row / 2 - 7} width={CHANCE_W} height={14} rx={7} fill={C.map.minor} />
-                  <rect x={LIST.w - 14 - CHANCE_W} y={LIST.row / 2 - 7} width={Math.max(14, CHANCE_W * s.chance * lin01(t, go + ROW_FLY + 300, 500))} height={14} rx={7} fill={own ? C.accent : C.model} />
+                  <rect x={LIST.w - 14 - CHANCE_W} y={rh / 2 - 7} width={CHANCE_W} height={14} rx={7} fill={C.map.minor} />
+                  <rect x={LIST.w - 14 - CHANCE_W} y={rh / 2 - 7} width={Math.max(14, CHANCE_W * s.chance * lin01(t, go + ROW_FLY + 300, 500))} height={14} rx={7} fill={own ? C.accent : C.model} />
                 </g>
               )}
             </g>
           </g>
         )
       })}
-      <Big x={560} y={60} text={say('crews')} v={v} o={shown(t, 6600, 500)} />
+      <Big x={460} y={v.narrow ? 118 : 64} text={say('crews')} v={v} o={shown(t, 6600, 500)} anchor="end" />
       {/* the figure: time to fix, first come first served against placed by the chief */}
       {fcfs > 0 && chief > 0 && (
         <g>
-          {/* a clock: the bars are hours to fix */}
-          <g transform={`translate(${BAR.x - 52} ${BAR.y + 50})`} opacity={ph(t, 7900, 400)}>
-            <circle r={28} fill={C.surface} stroke={C.fg} strokeWidth={4} />
-            <path d="M0 -16 V0 L11 8" stroke={C.fg} strokeWidth={4} strokeLinecap="round" fill="none" />
+          {/* the heading: a clock and "Time to fix", above the two bars */}
+          <g opacity={ph(t, 7900, 400)}>
+            <g transform={`translate(${BAR.x + 22} ${BAR.y - 78})`}>
+              <circle r={22} fill={C.surface} stroke={C.fg} strokeWidth={4} />
+              <path d="M0 -12 V0 L8 6" stroke={C.fg} strokeWidth={4} strokeLinecap="round" fill="none" />
+            </g>
+            <text x={BAR.x + 56} y={BAR.y - 67} fontSize={32} fill={C.fg} {...TXT} fontWeight={800}>{say('ttf')}</text>
           </g>
           {[
             { label: say('fcfs'), v: fcfs, text: `${fig('REPLAY_DAY90_FCFS_TTF_H')} h`, p: bar1, color: C.rule, y: BAR.y },
@@ -230,7 +260,7 @@ const mod: SceneModule = {
   keys: [2100, 5200, 7500, FIGURE_AT, DURATION],
   figureAt: FIGURE_AT,
   // the seals, as a strip under the city; the closed pin's token leaves by the left edge toward the dial's first stop
-  handIn: { x: 353, y: SEAL_Y, s: 0.36 },
-  handOut: { x: 24, y: 300, s: 1 },
+  handIn: camEnd(353, SEAL_Y, 0.36, PUSH, 0),
+  handOut: camEnd(TOKEN_END[0], TOKEN_END[1], 1, PUSH),
 }
 export default mod
