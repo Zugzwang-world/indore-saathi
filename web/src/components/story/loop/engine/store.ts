@@ -255,6 +255,42 @@ export function ringQuiet(s: LoopSnap): number {
   return Math.max(own, out)
 }
 
+/** The screen before (at, step) inside the beats, in the presenter's order; null before beat 1. */
+function stepBefore(at: number, step: number): { at: number; step: number } | null {
+  if (step > 0) return { at, step: step - 1 }
+  if (at > 1) return { at: at - 1, step: Math.max(0, stepsOf(at - 1).length - 1) }
+  return null
+}
+/** A step's ring.scale as { k, at, dur } (a number rides the ring's own move), or null when it sets none. */
+function scaleOf(at: number, step: number): { k: number; at: number; dur: number } | null {
+  const r = stepsOf(at)[step]?.ring
+  if (!r || r.scale === undefined) return null
+  return typeof r.scale === 'number' ? { k: r.scale, at: r.at ?? 0, dur: r.dur ?? RING_MS } : { k: r.scale.k, at: r.scale.at, dur: r.scale.dur ?? RING_MS }
+}
+/** The large loop's size on screen now, times RING_STAGE's (1 by default; only inside the beats), a picture of t: the
+ *  step's ring.scale eased in from the screen before's, or back to 1 over RING_MS where the step sets none. */
+export function ringScale(s: LoopSnap): number {
+  if (s.at < 1 || s.at > 6) return 1
+  const b = stepBefore(s.at, s.step)
+  const was = b ? scaleOf(b.at, b.step)?.k ?? 1 : 1
+  const own = scaleOf(s.at, s.step) ?? { k: 1, at: 0, dur: RING_MS }
+  if (own.k === was) return was
+  const [start] = spanOf(s.at, s.step)
+  return was + (own.k - was) * ease((s.t - start - own.at) / own.dur)
+}
+/** How much of the year row shows (0 to 1), a picture of t: a step with ring.years false fades it out over its first
+ *  YEARS_FADE ms; the next without fades it back. 1 on the arrival and the closing page (the flight there turns it off). */
+export const YEARS_FADE = 400
+export function ringYears(s: LoopSnap): number {
+  if (s.at < 1 || s.at > 6) return 1
+  const b = stepBefore(s.at, s.step)
+  const was = b && stepsOf(b.at)[b.step]?.ring?.years === false ? 0 : 1
+  const own = stepsOf(s.at)[s.step]?.ring?.years === false ? 0 : 1
+  if (own === was) return own
+  const [start] = spanOf(s.at, s.step)
+  return was + (own - was) * ease((s.t - start) / YEARS_FADE)
+}
+
 export function yearsOf(s: LoopSnap): 1 | 2 | 3 {
   if (s.at >= CLOSING) return 3
   let n = 1

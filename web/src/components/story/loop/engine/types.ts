@@ -38,8 +38,15 @@ export interface Step {
    *  step 1); before it, and on every screen before this step, the count stays as it was. `quiet`: the Ring steps back
    *  (LOOP's `quiet`, 0 to 1: its stop names, year marks and stations' glow dim) so the scene's own thing is the brightest;
    *  it eases in from `at` ms after the step's start over `dur` ms (default 600) to `k`, large or thumbnail alike, and eases
-   *  back out over the next step's first 400 ms. A picture of t, so stepping back shows it right. */
-  ring?: { large: boolean; at?: number; dur?: number; year?: number; quiet?: { at: number; dur?: number; k: number } }
+   *  back out over the next step's first 400 ms. A picture of t, so stepping back shows it right. `scale`: the large
+   *  loop's size on this step, times RING_STAGE's (default 1, unchanged): a number eases in with the ring's own move (from
+   *  `at` over `dur`), or `{ at, dur?, k }` on its own clock; the next step without it eases back to 1 over its first
+   *  900 ms. `years: false`: the year row (2026, 2027, 2036 under the loop) fades out over the step's first 400 ms and
+   *  stays off; the next step without it fades it back. */
+  ring?: {
+    large: boolean; at?: number; dur?: number; year?: number; quiet?: { at: number; dur?: number; k: number }
+    scale?: number | { at: number; dur?: number; k: number }; years?: boolean
+  }
 }
 
 export interface Anchor { x: number; y: number; s: number }
