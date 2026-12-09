@@ -8,36 +8,41 @@ import { figs } from '../figs'
 export interface TNode { id: number; level: number; q?: string; yes?: number; no?: number; leaf?: number; share?: number }
 
 /** When each level grows (ms): the edges into it draw from here, its plates rise in 350 ms later, words 200 ms after. */
-export const LEVEL_AT = (level: number) => (level <= 1 ? 150 : level === 2 ? 2000 : level === 3 ? 2800 : 3600 + (level - 4) * 350)
-export const FILL_AT = 4800
-export const FILL_STEP = 85
-const Q_SIZE = 34
-const Q_LINE = 40
-const CH = 0.53 * Q_SIZE
-const LEFT = 70
-const RIGHT = 1130
-const MAX_W = [0, 1000, 540, 390]
+export const LEVEL_AT = (level: number) => (level <= 1 ? 150 : level === 2 ? 1600 : level === 3 ? 2200 : 2800 + (level - 4) * 300)
+export const FILL_AT = 3850
+export const FILL_STEP = 80
+/** While the tree grows, its first question is the brightest thing on the stage; it calms once the leaves are full. */
+export const ROOT_CALM = 5800
+const Q_SIZE = 36
+const Q_LINE = 42
+/** Nunito 700's average glyph width, measured on the stage: wider than a text face's 0.5 em. */
+const CH = 0.57 * Q_SIZE
+const LEFT = 50
+const RIGHT = 1150
+const MAX_W = [0, 1000, 420, 330]
 const TOP = 92
 const BOTTOM = 870
 const TUBE_W = 38
 
 export interface Placed extends TNode { x: number; y: number; w: number; h: number; lines: string[]; order: number }
 
+/** The words in n lines whose longest line is as short as it can be. */
 function wrap(text: string, n: number): string[] {
-  if (n <= 1) return [text]
   const words = text.split(' ')
-  const target = text.length / n
-  const out: string[] = []
-  let cur = ''
-  for (const w of words) {
-    const next = cur ? `${cur} ${w}` : w
-    if (cur && next.length > target * 1.08 && out.length < n - 1) {
-      out.push(cur)
-      cur = w
-    } else cur = next
+  if (n <= 1 || words.length < 2) return [text]
+  let best: string[] = [text]
+  let bestLen = Infinity
+  const cuts = (from: number, left: number, acc: string[]) => {
+    if (left === 1) {
+      const all = [...acc, words.slice(from).join(' ')]
+      const m = Math.max(...all.map((l) => l.length))
+      if (m < bestLen) { bestLen = m; best = all }
+      return
+    }
+    for (let i = from + 1; i <= words.length - left + 1; i++) cuts(i, left - 1, [...acc, words.slice(from, i).join(' ')])
   }
-  out.push(cur)
-  return out
+  cuts(0, Math.min(n, words.length), [])
+  return best
 }
 
 function linesFor(q: string, level: number): string[] {
@@ -86,14 +91,23 @@ export const TREE: Layout = (() => {
   const depth = Math.max(...internal.map((n) => n.level))
   const tall = (l: number) => Math.max(22, ...internal.filter((n) => n.level === l).map((n) => n.h))
   const ys = [0, TOP]
-  for (let l = 2; l <= depth; l++) ys[l] = ys[l - 1] + tall(l - 1) / 2 + (l <= 3 ? 58 : 38) + tall(l) / 2
-  const base = ys[depth] + tall(depth) / 2 + 46
+  for (let l = 2; l <= depth; l++) ys[l] = ys[l - 1] + tall(l - 1) / 2 + (l <= 3 ? 46 : 30) + tall(l) / 2
+  const base = ys[depth] + tall(depth) / 2 + 40
   const bar = Math.max(120, Math.min(230, BOTTOM - base))
   for (const n of byId.values()) {
     if (n.leaf !== undefined) n.y = base
     else {
       n.y = ys[n.level]
-      n.x = Math.max(20 + n.w / 2, Math.min(1180 - n.w / 2, n.x))
+      n.x = Math.max(20 + n.w / 2, Math.min(1190 - n.w / 2, n.x))
+    }
+  }
+  // no two plates on a level touch: push apart left to right, then back from the right edge
+  for (let l = 1; l <= depth; l++) {
+    const row = internal.filter((n) => n.level === l).sort((a, b) => a.x - b.x)
+    for (let i = 1; i < row.length; i++) row[i].x = Math.max(row[i].x, row[i - 1].x + (row[i - 1].w + row[i].w) / 2 + 16)
+    for (let i = row.length - 1; i >= 0; i--) {
+      const limit = i === row.length - 1 ? 1190 - row[i].w / 2 : row[i + 1].x - (row[i + 1].w + row[i].w) / 2 - 16
+      row[i].x = Math.min(row[i].x, limit)
     }
   }
   return { nodes: [...byId.values()], byId, root, base, bar, leaves, cx: 600, cy: (TOP + base + bar) / 2 }
@@ -103,18 +117,29 @@ const kids = (n: Placed) => (n.no !== undefined && n.yes !== undefined ? [TREE.b
 const bottom = (n: Placed) => n.y + n.h / 2
 const top = (n: Placed) => (n.leaf !== undefined ? TREE.base : n.y - n.h / 2)
 
-/** A point on the S-curve from a parent's foot to a child's head. */
+/** An edge: an S-curve from a parent's foot to a child's head. A long edge (down to a leaf from high up) turns within
+ *  its first TURN units and then drops straight, so it passes beside the plates on the levels it crosses. */
+const TURN = 64
+function edgeOf(p: Placed, c: Placed) {
+  const x0 = p.x, y0 = bottom(p), x1 = c.x, y1 = top(c)
+  const long = y1 - y0 > 180
+  const yt = long ? y0 + TURN : y1
+  return { x0, y0, x1, y1, yt, a: long ? TURN / (y1 - y0) : 1 }
+}
 function onEdge(p: Placed, c: Placed, u: number): [number, number] {
-  const x0 = p.x, y0 = bottom(p), x1 = c.x, y1 = top(c), ym = (y0 + y1) / 2
-  const v = 1 - u
-  const x = v * v * v * x0 + 3 * v * v * u * x0 + 3 * v * u * u * x1 + u * u * u * x1
-  const y = v * v * v * y0 + 3 * v * v * u * ym + 3 * v * u * u * ym + u * u * u * y1
-  return [x, y]
+  const { x0, y0, x1, y1, yt, a } = edgeOf(p, c)
+  if (u > a) return [x1, yt + ((u - a) / (1 - a)) * (y1 - yt)]
+  const w = u / a
+  const v = 1 - w
+  const ym = (y0 + yt) / 2
+  return [v * v * v * x0 + 3 * v * v * w * x0 + 3 * v * w * w * x1 + w * w * w * x1, v * v * v * y0 + 3 * v * v * w * ym + 3 * v * w * w * ym + w * w * w * yt]
 }
 
 const edgeD = (p: Placed, c: Placed) => {
-  const x0 = p.x, y0 = bottom(p), x1 = c.x, y1 = top(c), ym = (y0 + y1) / 2
-  return `M${x0.toFixed(1)} ${y0.toFixed(1)} C${x0.toFixed(1)} ${ym.toFixed(1)} ${x1.toFixed(1)} ${ym.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`
+  const { x0, y0, x1, y1, yt } = edgeOf(p, c)
+  const ym = (y0 + yt) / 2
+  const f = (n: number) => n.toFixed(1)
+  return `M${f(x0)} ${f(y0)} C${f(x0)} ${f(ym)} ${f(x1)} ${f(ym)} ${f(x1)} ${f(yt)}${yt < y1 ? ` L${f(x1)} ${f(y1)}` : ''}`
 }
 
 /** Rows falling down the edges as each level grows: a few per edge near the top, one deeper down. */
@@ -155,7 +180,7 @@ export function Tree({ t, words = 1, glow }: { t: number; words?: number; glow?:
       const parent = TREE.nodes.find((p) => p.yes === n.id || p.no === n.id)
       const appear = ph(t, LEVEL_AT((parent?.level ?? 1) + 1) + 420, 300)
       if (appear <= 0) continue
-      const f = ph(t, FILL_AT + n.order * FILL_STEP + (n.leaf >= 0.99 ? 200 : 0), n.leaf >= 0.99 ? 900 : 600)
+      const f = ph(t, FILL_AT + n.order * FILL_STEP, n.leaf >= 0.99 ? 800 : 600)
       const len = Math.max(6, n.leaf * TREE.bar)
       leaves.push(
         <g key={`l${n.id}`} opacity={appear}>
@@ -175,6 +200,7 @@ export function Tree({ t, words = 1, glow }: { t: number; words?: number; glow?:
       <g key={`n${n.id}`} opacity={o} transform={rise ? `translate(0 ${rise.toFixed(1)})` : undefined}>
         {n.lines.length > 0 && <rect x={n.x - n.w / 2} y={n.y - n.h / 2 + 7} width={n.w} height={n.h} rx={16} fill={C.bezel} />}
         <rect x={n.x - n.w / 2} y={n.y - n.h / 2} width={n.w} height={n.h} rx={n.lines.length ? 16 : 7} fill={n.lines.length ? C.map.minor : C.model} />
+        {n.level === 1 && <rect x={n.x - n.w / 2} y={n.y - n.h / 2} width={n.w} height={n.h} rx={16} fill={C.model} opacity={0.42 * (1 - ph(t, ROOT_CALM, 800))} />}
         {n.lines.length > 0 && <rect x={n.x - n.w / 2 + 16} y={n.y - n.h / 2} width={n.w - 32} height={6} fill={C.model} />}
         {w > 0 && n.lines.length > 0 && (
           <text x={n.x} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={Q_SIZE} fill={C.fg} opacity={w}>
