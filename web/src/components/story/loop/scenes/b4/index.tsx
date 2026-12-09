@@ -328,8 +328,22 @@ function wrapName(name: string): string[] {
 
 function Garden({ t, uid }: { t: number; uid: string }) {
   const sorted = [...PATCHES].sort((a, b) => a.y - b.y)
+  // List 9, after M7 #8: the frame's key lifted, a broad warm wash over the whole garden as the models are dealt out.
+  const wash = phase(t, 15800, 1600, 'inOut')
   return (
     <g>
+      {wash > 0 && (
+        <>
+          <defs>
+            <radialGradient id={`${uid}-wash`} cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stopColor={LAMP.warm} stopOpacity={0.26 * wash} />
+              <stop offset="0.7" stopColor={LAMP.warm} stopOpacity={0.12 * wash} />
+              <stop offset="1" stopColor={LAMP.warm} stopOpacity={0} />
+            </radialGradient>
+          </defs>
+          <ellipse cx={940} cy={600} rx={860} ry={400} fill={`url(#${uid}-wash)`} />
+        </>
+      )}
       {sorted.map((p) => {
         const k = patch3(t, p)
         if (k <= 0) return null
@@ -342,7 +356,7 @@ function Garden({ t, uid }: { t: number; uid: string }) {
         for (let j = p.n - 1; j >= 0; j--) {
           const tr = groveTree(p, j)
           const s = tr.s * g
-          trees.push(<use key={j} href={`#${uid}-mini${tr.far ? '-far' : ''}`} transform={`translate(${tr.x.toFixed(1)} ${tr.y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} />)
+          trees.push(<use key={j} href={`#${uid}-mini${tr.far ? '-far' : '-lit'}`} transform={`translate(${tr.x.toFixed(1)} ${tr.y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} />)
         }
         return (
           <g key={p.id}>

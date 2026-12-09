@@ -85,5 +85,5 @@ export const once3 = (t: number) => phase(t, 20650, 450, 'out')
 export const SHOTS3: Shot[] = [
   { at: 15000, x: 798, y: 631, zoom: 1.53 },
   { at: 15250, x: 798, y: 631, zoom: 1.53 },
-  { at: 16100, x: 800, y: 400, zoom: 1, ease: 'inOut' },
+  { at: 16100, x: 800, y: 427, zoom: 1, ease: 'inOut' },
 ]

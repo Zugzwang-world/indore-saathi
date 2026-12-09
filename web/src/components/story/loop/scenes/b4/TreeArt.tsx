@@ -440,6 +440,7 @@ export const BeadDefs = memo(function BeadDefs({ id }: { id: string }) {
  * trees and not a carpet; the blossoms stay round.
  */
 const FAR_BARK = mixLab(BARK.base, STAGE.grove.bg, 0.6)
+const IVORY = mixLab(LABEL.cream, BARK.base, 0.3)
 const FOOT_X = TRUNK.pts[0][0]
 const nx = (x: number, k: number) => FOOT_X + (x - FOOT_X) * k
 const polyline = (e: TEdge, k: number) => e.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${nx(x, k).toFixed(1)} ${y.toFixed(1)}`).join('')
@@ -464,6 +465,16 @@ export const MiniTreeDefs = memo(function MiniTreeDefs({ id, narrow }: { id: str
         {LEAVES.map((n) => {
           const v = leafK(n.leaf ?? 0)
           return <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={(10 + 8 * v).toFixed(1)} fill={`url(#${id}-leaf)`} opacity={0.7 + 0.3 * v} />
+        })}
+      </g>
+      {/* List 9, after M7 #8: 4.3's seventeen as the same tree lit, ivory limbs and lit violet nodes (the frame's key lifted). */}
+      <g id={`${id}-lit`}>
+        <ellipse cx={FOOT_X} cy={TRUNK.pts[0][1] + 4} rx={120} ry={24} fill={SHADOW} opacity={0.3} />
+        <BarkTree bark={bark} lit={bark} w={7} barkColor={IVORY} litColor={LABEL.cream} />
+        <path d={stream} fill="none" stroke={LABEL.cream} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" opacity={0.95} />
+        {LEAVES.map((n) => {
+          const v = leafK(n.leaf ?? 0)
+          return <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={(15 + 9 * v).toFixed(1)} fill={`url(#${id}-leaf)`} />
         })}
       </g>
       {/* The same tree further back (list 4: rows of depth, darker, never a haze): opaque, its lit edge and leaves dim. */}
