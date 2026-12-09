@@ -3,9 +3,7 @@
 // the simple rule, amber for the citizens' reports, cream for type. None of them reads the clock: the beat gives them
 // progress.
 import type { ReactElement, ReactNode } from 'react'
-import { BinG } from '../cast/draw'
-import { cutPaper, Glow } from '../cast/paint'
-import { Chief, StopIcon } from '../cast'
+import { Bin, Chief, Glow, StopIcon } from '../cast'
 import { C, FONT_DISPLAY, clamp01, tf } from '../engine/kit'
 
 /** Words in the drawing: cream on the dusk ground, a dark edge so they hold over the colour. Never under 30 units. */
@@ -39,7 +37,12 @@ export function Loop({ x, y, r, on, lap, stream, uid, children }: { x: number; y
       })}
       {[0, 1, 2, 3, 4].map((k) => {
         const [sx, sy] = onRing(x, y, r, k / 5)
-        return <StopIcon key={k} stop={k as 0 | 1 | 2 | 3 | 4} x={sx} y={sy} s={1.1} />
+        return (
+          <g key={k}>
+            <circle cx={sx} cy={sy} r={30} fill={C.surface} />
+            <StopIcon stop={k as 0 | 1 | 2 | 3 | 4} x={sx} y={sy} s={0.9} />
+          </g>
+        )
       })}
       {lap > 0 && lap < 1 && <Glow id={`${uid}-lap`} x={lx} y={ly} r={34} color={C.ring} o={0.9} />}
       <Chief x={x} y={y - 26} s={0.8} busy={lap > 0 && lap < 1 ? 1 : 0} />
@@ -81,7 +84,7 @@ export function Question({ x, y, w, tail, text, date, o, dateO }: { x: number; y
   const r = 40
   return (
     <g opacity={o}>
-      <path d={`M${x - w / 2 + r} ${top} H${x + w / 2 - r} A${r} ${r} 0 0 1 ${x + w / 2} ${top + r} V${bot - r} A${r} ${r} 0 0 1 ${x + w / 2 - r} ${bot} H${tail + 20} L${tail} ${bot + 24} L${tail - 8} ${bot} H${x - w / 2 + r} A${r} ${r} 0 0 1 ${x - w / 2} ${bot - r} V${top + r} A${r} ${r} 0 0 1 ${x - w / 2 + r} ${top} Z`} fill={C.bubbleCitizen} />
+      <path d={`M${x - w / 2 + r} ${top} H${x + w / 2 - r} A${r} ${r} 0 0 1 ${x + w / 2} ${top + r} V${bot - r} A${r} ${r} 0 0 1 ${x + w / 2 - r} ${bot} H${tail + 18} L${tail} ${bot + 18} L${tail - 8} ${bot} H${x - w / 2 + r} A${r} ${r} 0 0 1 ${x - w / 2} ${bot - r} V${top + r} A${r} ${r} 0 0 1 ${x - w / 2 + r} ${top} Z`} fill={C.bubbleCitizen} />
       <Words x={x} y={y - 6} text={text} size={36} weight={800} />
       <Words x={x} y={y + 38} text={date} size={30} weight={700} color={C.accent2} o={dateO} />
     </g>
@@ -105,8 +108,6 @@ export function Panel({ x, y, w, h, o }: { x: number; y: number; w: number; h: n
   return <rect x={x} y={y} width={w} height={h} rx={28} fill={C.surface} opacity={0.8 * o} />
 }
 
-const PAINT = cutPaper('b6')
-
 /**
  * Garbage bins in a row, `n` of them whole and the last one only its share (5.1: five bins and a tenth). `arrive` gives
  * each bin its own 0..1, so a group arrives one after another.
@@ -123,7 +124,7 @@ export function Bins({ x, y, n, s, gap, arrive, uid }: { x: number; y: number; n
         if (a <= 0) return null
         const bx = x0 + i * gap
         const share = i < whole ? 1 : part
-        const body = <g transform={tf(bx, y - (1 - a) * 40, s)} opacity={a}><BinG p={PAINT} /></g>
+        const body = <Bin x={bx} y={y - (1 - a) * 40} s={s} o={a} />
         if (share >= 1) return <g key={i}>{body}</g>
         const top = y - 92 * s * share
         return (

@@ -103,7 +103,7 @@ function Ninety({ t, fig, say, uid }: SceneArgs): ReactElement {
 
       {/* Rajwada, small, behind Day 90's answer: a first puff of colour, then the bloom */}
       <Rajwada x={RAJ.x} y={RAJ.y} s={RAJ.s} lit={0.4 + 0.6 * ph(t, 13400, 1200)} />
-      {bloom > 0 && <Colour x={RAJ.x} y={RAJ.y - 110} s={2.2} k={bloom} />}
+      {bloom > 0 && <Colour x={RAJ.x} y={RAJ.y - 120} s={0.55} k={bloom} />}
 
       {/* Day 90 */}
       <Panel x={DAY90.panel[0]} y={DAY90.panel[1]} w={DAY90.panel[2]} h={DAY90.panel[3]} o={d90 * 0.75} />
@@ -121,7 +121,7 @@ function Ninety({ t, fig, say, uid }: SceneArgs): ReactElement {
       <Loop x={LOOP.x} y={LOOP.y} r={LOOP.r} on={ph(t, 0, 700)} lap={lap} stream={stream} uid={uid}>
         <Words x={LOOP.x} y={LOOP.y + 84} text={dayText} size={36} weight={900} o={ph(t, 400, 400)} />
       </Loop>
-      <Question x={600} y={78} w={940} tail={LOOP.x} text={RANG?.question || say('question')} date={say('date')} o={ph(t, 500, 700)} dateO={ph(t, 1100, 500)} />
+      <Question x={600} y={70} w={940} tail={LOOP.x} text={RANG?.question || say('question')} date={say('date')} o={ph(t, 500, 700)} dateO={ph(t, 1100, 500)} />
       <Meter x={METER.x} y={METER.y} w={METER.w} of={num(of)} value={value} rule={rule} valueText={hits[i]} ofText={of} ruleText={rules[i]} ruleWord={say('rule')} on={ph(t, 2200, 600)} flash={flash} uid={uid} />
       {meterLine.map((l, k) => <Words key={k} x={METER.x + METER.w / 2} y={706 + k * 38} text={l} size={30} weight={700} color={C_SMALL} o={ph(t, 15600, 500)} />)}
       {seenLine.map((l, k) => <Words key={k} x={600} y={808 + k * 40} text={l} size={32} weight={800} color={C_SEEN} o={ph(t, 16400, 600)} />)}

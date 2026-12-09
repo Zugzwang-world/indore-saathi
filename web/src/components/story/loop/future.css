@@ -110,3 +110,25 @@
 .lp-f-row > span { color: var(--fg); font-weight: 700; }
 .lp-f-row .link { color: var(--fg); text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent); }
 .lp-f-row .link:hover { text-decoration-color: var(--fg); }
+
+/* The build: only while .is-build is on (he has just arrived). Each part carries its own animation-delay; the site's ease,
+   no bounce. At rest (no .is-build: still, reduced motion, coming back) nothing animates and everything is in place.
+   The drawings' own parts: lamps and loops light (.lp-f-on), the stalls rise (.lp-f-rise), rings and threads draw
+   (.lp-f-draw), the model's centre grows (.lp-f-grow), and one light runs round the loop once (.lp-f-light). */
+.lp-future.is-build .lp-f-a { animation: lp-f-rise 600ms cubic-bezier(.2,.7,.2,1) both; }
+.lp-future.is-build .lp-f-on { animation: lp-f-on 240ms cubic-bezier(.2,.7,.2,1) both; }
+.lp-future.is-build .lp-f-rise { animation: lp-f-rise 300ms cubic-bezier(.2,.7,.2,1) both; --dy: 10px; }
+.lp-future.is-build .lp-f-draw { animation: lp-f-draw 1000ms cubic-bezier(.45,0,.55,1) both; }
+.lp-future.is-build .lp-f-grow { animation: lp-f-grow 875ms cubic-bezier(.2,.7,.2,1) both; transform-box: fill-box; transform-origin: center; }
+.lp-future.is-build .lp-f-light { animation: lp-f-light 1060ms cubic-bezier(.45,0,.55,1) both; transform-box: view-box; transform-origin: 120px 60px; }
+.lp-f-light { opacity: 0; }
+@keyframes lp-f-rise { from { opacity: 0; transform: translateY(var(--dy, 14px)); } to { opacity: 1; transform: none; } }
+@keyframes lp-f-on { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lp-f-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes lp-f-grow { from { transform: scale(0.6); opacity: 0.55; } to { transform: none; opacity: 1; } }
+@keyframes lp-f-light {
+  0% { transform: rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: rotate(360deg); opacity: 0; }
+}
