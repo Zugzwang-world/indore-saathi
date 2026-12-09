@@ -219,7 +219,8 @@ function FarCity({ p, id }: { p: Palette; id: string }) {
     <>
       <path d={skyline} fill={p.far} />
       <path d={win} fill={p.window} opacity={p.windows * 0.55} />
-      <rect x={PAINT.x0} y={HZ + 20} width={PAINT.x1 - PAINT.x0} height={PAINT.y1 - HZ} fill={`url(#${id}-ground)`} />
+      {/* The city's ground, down only as far as the forecourt can ever uncover it (the layers nearer cover the rest). */}
+      <rect x={PAINT.x0} y={HZ + 20} width={PAINT.x1 - PAINT.x0} height={420} fill={`url(#${id}-ground)`} />
       {Object.entries(roads).map(([k, d]) => <path key={k} d={d} fill="none" stroke={p.road[1]} strokeWidth={widths[k] ?? 2} strokeLinecap="round" strokeLinejoin="round" />)}
       <path d={pools} fill={p.glow[1]} opacity={0.18 * p.lampK} />
       {body.map((d, i) => (

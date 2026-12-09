@@ -3,8 +3,12 @@
 //   ?set=city&shot=wide|bcc|oldCity      ?set=machine&part=buckets|history|grove&at=0..2&shot=wide|arcade
 //   &anchors   the set's anchors drawn as crosses with their names      &safe   the 1600 x 900 safe area, dashed
 //   &film=ms   for the shooter: window.__set(p) sets lamp, calm, hour or at, and renders
+//   &perf      the frame budget (as KIT's ?busy): the camera moves through the set's shots and the set's own props run
+//              (BCC: dusk into night, the lamp relit; the machine: the pan through its three bays); window.__kperf(n)
+//              steps n frames and measures each one's work, from its start to the task after its paint. dev/perf.mjs.
 // Run: cd web && npx vite --config src/components/story/loop/sets/dev/vite.config.ts --port 5407
-import { StrictMode, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { BCC_ANCHORS, BCC_CROWD, BCC_SHOTS, BccSet, CITY_ANCHORS, CITY_SHOTS, CitySet, MACHINE_BAYS, MACHINE_SHOTS, MachineSet, NICHE_BOX, SHEET_BOX, SET_H, SET_W, type MachinePart, type SetAnchor, type SetShot } from '..'
 import type { View } from '../../engine/kit'
@@ -46,9 +50,42 @@ function Page() {
     set === 'city' ? CITY_ANCHORS : set === 'machine' ? (MACHINE_BAYS[part] as Record<string, SetAnchor>)
       : { ...BCC_ANCHORS, ...Object.fromEntries(BCC_CROWD.map((c, i) => [`c${i}`, c])) }
   const time = (q.get('time') ?? 'dusk') as 'dusk' | 'night' | 'dawn'
+  // ?perf: a moving camera over 6 s (wide, in to a middle shot, back) and the set's props running.
+  const [t, setT] = useState(0)
+  const perf = q.has('perf')
+  useEffect(() => {
+    if (!perf) return
+    ;(window as unknown as { __kperf: (n: number) => Promise<unknown> }).__kperf = async (frames = 360) => {
+      const work: number[] = [], gaps: number[] = []
+      let last = 0
+      for (let i = 0; i < frames; i++) {
+        await new Promise<void>((done) => requestAnimationFrame((ts) => {
+          if (last) gaps.push(ts - last)
+          last = ts
+          const s0 = performance.now()
+          const tt = i * (1000 / 60)
+          flushSync(() => {
+            setT(tt)
+            const k = Math.min(1, tt / 6000)
+            setP((o) => ({ ...o, hour: k, lamp: Math.min(1, Math.max(0, (k - 0.5) * 3)), calm: k, at: 2 * k }))
+          })
+          const ch = new MessageChannel()
+          ch.port1.onmessage = () => { work.push(performance.now() - s0); done() }
+          ch.port2.postMessage(0)
+        }))
+      }
+      const stat = (a: number[]) => {
+        const v = [...a].sort((x, y) => x - y)
+        return { median: +v[Math.floor(v.length / 2)].toFixed(2), p95: +v[Math.floor(v.length * 0.95)].toFixed(2), worst: +v[v.length - 1].toFixed(2) }
+      }
+      return { frames, nodes: document.querySelectorAll('svg *').length, work: stat(work.slice(10)), gaps: stat(gaps.slice(10)), over33: gaps.slice(10).filter((g) => g > 33.4).length }
+    }
+  }, [perf])
+  const mid = set === 'city' ? CITY_SHOTS.bcc : set === 'machine' ? { x: 800, y: 470, zoom: 1.6 } : BCC_SHOTS.gate2
+  const moves = perf ? [{ at: 0, ...shots.wide }, { at: 3000, ...mid }, { at: 6000, ...shots.wide }] : [{ at: 0, ...shot }]
   return (
     <svg viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} style={{ display: 'block', width: '100vw', height: '100vh' }} preserveAspectRatio="xMidYMid slice">
-      <Camera t={0} view={v} shots={[{ at: 0, ...shot }]}>
+      <Camera t={t} life={perf ? 20000 + t : undefined} drift={perf ? 6 : undefined} view={v} shots={moves}>
         {set === 'bcc' && <BccSet time={time} hour={p.hour} lamp={p.lamp} calm={p.calm} crowd={q.has('crowd') ? num('crowd', 1) : undefined} view={v} />}
         {set === 'city' && <CitySet time="night" view={v} />}
         {set === 'machine' && <MachineSet part={part} at={p.at} view={v} />}
