@@ -1,6 +1,7 @@
 // The loop's small kit (B13, docs/briefs/B13-the-loop.md), copied from Fanproof's scenes (Zugzwang-world/make-it-count,
 // web/src/site/scenes/kit.ts and common.tsx at 011b2de): the look's colours (design/look.json, "Dusk over Indore"), the
-// stage's safe area, and motion as a pure function of t. Easing never passes 1 (no bounce); the same every time it plays.
+// stage's safe area, and motion as a pure function of t. These eases never pass 1; the overshooting ones (spring, settle,
+// back) are B14's, in loop/kit/ (C38 withdrew "no bounce"). The same every time it plays.
 import { clamp01, ease, lerp, seeded } from './motion'
 
 export { clamp01, ease, lerp, seeded }
@@ -67,10 +68,13 @@ export const C = {
 export const FONT_DISPLAY = "Nunito, 'Noto Sans Devanagari', system-ui, sans-serif"
 export const FONT_TEXT = "Nunito, 'Noto Sans Devanagari', system-ui, sans-serif"
 
-/** The stage: every beat keeps its action inside this 1200 x 900 safe area; the view extends it to fill the box. */
-export const SAFE_W = 1200
+/**
+ * The stage: every step keeps its action inside this 1600 x 900 safe area, with the ground line at 760; the view extends
+ * it to fill the box (B14: the stage is the whole width now, so it was 1200 x 900 with the ground at 720).
+ */
+export const SAFE_W = 1600
 export const SAFE_H = 900
-export const GROUND = 720
+export const GROUND = 760
 
 export interface View {
   x: number
