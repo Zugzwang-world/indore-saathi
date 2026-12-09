@@ -3,15 +3,15 @@
 // dark road's report apart (apart.tsx); step 2 does the same, faster, for the bins and the jam and lines each report's
 // 18 signals up as a row (same18.tsx). The card and its pieces (card.tsx) and every bead (beads.tsx) run through both.
 import type { SceneArgs, SceneModule } from '../../engine/types'
-import { Bucket } from '../../cast'
 import { stepsOf } from '../../figs'
 import { Camera, Lights, phase } from '../../kit'
 import { MachineSet } from '../../sets'
 import { Apart, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
-import { CARD, CARD2, JARS, LANTERN, ROW, SHOTS, STEP1_END, STEP2_END, WINDOW, onStage } from './model'
-import { CityWindow, Label, Lantern, LanternLight, MUTED } from './props'
+import { CARD, CARD2, LANTERN, ROW, SHOTS, STEP1_END, STEP2_END, onStage } from './model'
+import { Label, LanternLight, MUTED } from './props'
+import { Room } from './room'
 import { Same18 } from './same18'
 
 const ids = stepsOf(2).map((s) => s.id)
@@ -25,16 +25,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
     <g>
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
         <MachineSet part="buckets" view={view} uid={uid} />
-        <Lantern x={LANTERN.x} y={LANTERN.y} k={0.9 + 0.1 * Math.sin(life / 1300)} cone={dim} coneH={600} uid={`${uid}-lt`} />
-        <g opacity={dim}>
-          {JARS.map((j) => (
-            <g key={j.id}>
-              <Bucket x={j.x} y={760 - 10} id={j.id} lit={0.3 + 0.12 * (inJar.get(j.id) ?? 0)} />
-              <Label x={j.x} y={798} text={say(j.id)} size={30} fill={MUTED} />
-            </g>
-          ))}
-          <CityWindow x={WINDOW.x} y={WINDOW.y} tip={win.tip} ticks={win.ticks} uid={uid} life={life} />
-        </g>
+        <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} />
         <Same18 t={t} say={say} />
         {(['garbage', 'traffic', 'dark'] as const).map((id) => (
           <PassCard key={id} t={t} id={id} sm={sm} reads={readsAt(t, id)} show={id === 'dark' || t >= 8000 ? 1 : 0} />

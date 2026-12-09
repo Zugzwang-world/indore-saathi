@@ -1,90 +1,128 @@
-// Beat 3, step 2: "The history" (8,000 to 16,000 ms). The six ingredients pour into the arch; a ribbon of the 180 nights
-// runs along the floor (festival nights gold, event nights violet, the monsoon's nights blue); the sheet fills with rows,
-// a few dozen strips over a texture of the thousands behind them; tonight's three rows land at its foot. The hold: the
-// full sheet, its three figures, "Tonight" at the foot.
+// Beat 3, step 2: "The history" (8,000 to 16,000 ms). One first, then many. One row comes forward, large: a place, a
+// time slot, a night, its 18 signals and the reports that night; it flies into its night's window. Then the wall of
+// nights lights night by night (festival nights gold, event nights pink, the monsoon's nights blue), each window a night
+// of such rows, while the counts run. Last, tonight's window lights amber and tonight's three rows land on the floor below
+// it, amber. The hold: the lit wall, the three counts, tonight's rows.
 import type { Summit } from '../../data'
-import { AGENT_COLOR, RowStrip } from '../../cast'
-import { PAL } from '../../cast/things/base'
+import { NightTile, Pin, Token } from '../../cast'
 import { figs } from '../../figs'
-import { Count, phase, rush } from '../../kit'
-import { MACHINE_BAYS, SHEET_BOX } from '../../sets'
-import { Label, MUTED } from '../b2/props'
+import { Count, phase } from '../../kit'
+import { cellDx } from '../b2/model'
+import { Bead, Label, MUTED } from '../b2/props'
+import { Rail } from '../b2/rows'
+import { NIGHT, TONIGHT_WIN, WINDOWS } from './geom'
 
-const RS = 0.8
-const PITCH = 36
-const FOOT = SHEET_BOX.y + SHEET_BOX.h - 26
-const SHOWN = 7
-const RIBBON = { x0: 200, x1: 1400, y: MACHINE_BAYS.history.ribbon.y, at: 9000, dur: 2600 }
+export const UNIT = { at: 9200, x: 880, y: 400, s: 1, into: 11000, intoDur: 650 }
+export const WALL_LIGHT = { at: 11500, dur: 2100 }
+export const TONIGHT_AT = 13000
 
-/** Tonight's three rows at the foot of the sheet (beat 4 takes them from here). */
-export const TONIGHT = {
-  at: 12600,
-  row: (i: number) => ({ x: SHEET_BOX.x + SHEET_BOX.w / 2, y: FOOT - (2 - i) * PITCH, s: RS }),
-}
+const c01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
+const lerp = (a: number, b: number, p: number) => a + (b - a) * p
 
-function Ribbon({ t, sm }: { t: number; sm: Summit }) {
-  const k = phase(t, RIBBON.at, RIBBON.dur, 'linear')
-  if (k <= 0) return null
-  const cal = figs.history.calendar
-  const n = cal.length
-  const w = (RIBBON.x1 - RIBBON.x0) / n
+/** What kind of night each of the 180 is (the calendar's festivals and monsoon, BCC's event nights). */
+function kinds(sm: Summit): ('plain' | 'festival' | 'event' | 'rain')[] {
   const ev = new Set((sm.history.events ?? []).map((e) => e.date))
-  const paths: Record<string, string> = { plain: '', festival: '', event: '', rain: '' }
-  const upto = Math.floor(n * k)
-  for (let i = 0; i < upto; i++) {
-    const d = cal[i]
-    const kind = d.festival ? 'festival' : ev.has(d.date) ? 'event' : d.monsoon ? 'rain' : 'plain'
-    const x = RIBBON.x0 + i * w
-    paths[kind] += `M${x.toFixed(1)} ${RIBBON.y - 9}h${(w - 1.4).toFixed(2)}v18h${(-(w - 1.4)).toFixed(2)}z`
-  }
-  const fill: Record<string, string> = { plain: '#6E5D92', festival: '#F2C230', event: AGENT_COLOR.event_ops, rain: AGENT_COLOR.water }
-  return <g>{Object.entries(paths).map(([kind, d]) => d && <path key={kind} d={d} fill={fill[kind]} opacity={kind === 'plain' ? 0.6 : 0.95} />)}</g>
+  return figs.history.calendar.map((d) => (d.festival ? 'festival' : ev.has(d.date) ? 'event' : d.monsoon ? 'rain' : 'plain'))
 }
 
-/** A texture of thousands of rows: fine lines filling the sheet from the top, under the strips. */
-function Texture({ k, uid }: { k: number; uid: string }) {
-  if (k <= 0) return null
-  const h = (SHEET_BOX.h - 3 * PITCH - 30) * k
+/** The unit's night: the last festival night of the half year, so its window is easy to find. */
+const unitNight = () => {
+  const cal = figs.history.calendar
+  for (let i = cal.length - 1; i >= 0; i--) if (cal[i].festival) return i
+  return cal.length - 1
+}
+
+/** The words that name a row's parts. Asked of FIGS for loop.json (beat 3: unit_place, unit_slot, unit_night); until
+ *  then the plain words. */
+function sayOr(say: (k: string) => string, key: string, plain: string) {
+  try { return say(key) || plain } catch { return plain }
+}
+
+/** The wall of nights at t: dark windows from the start of the beat, lit in time order in step 2. */
+export function Wall({ t, sm }: { t: number; sm: Summit }) {
+  const ks = kinds(sm)
+  const lit = c01((t - WALL_LIGHT.at) / WALL_LIGHT.dur) * 180
+  const un = unitNight()
+  const unitLit = phase(t, UNIT.into + UNIT.intoDur - 60, 260, 'out')
+  const tonight = phase(t, TONIGHT_AT + 300, 500, 'out')
   return (
     <g>
-      <defs>
-        <pattern id={`${uid}-rows`} width={14} height={7} patternUnits="userSpaceOnUse">
-          <rect x={0} y={0} width={10} height={3} rx={1.5} fill="#B8A8D0" opacity={0.18} />
-        </pattern>
-      </defs>
-      <rect x={SHEET_BOX.x + 6} y={SHEET_BOX.y + 6} width={SHEET_BOX.w - 12} height={h} fill={`url(#${uid}-rows)`} />
+      {WINDOWS.map((w) => {
+        if (w.i === TONIGHT_WIN) return <NightTile key={w.i} x={w.x} y={w.y} s={NIGHT.s} kind="tonight" lit={tonight} o={0.5 + 0.5 * tonight} />
+        const k = w.i === un ? Math.max(unitLit, c01(lit - w.i)) : c01(lit - w.i)
+        // unlit, every window is the same dark pane; its kind shows as it lights
+        return <NightTile key={w.i} x={w.x} y={w.y} s={NIGHT.s} kind={k > 0.05 ? ks[w.i] ?? 'plain' : 'plain'} lit={k} o={0.4 + 0.6 * k} />
+      })}
+    </g>
+  )
+}
+export function WallLights({ t }: { t: number }) {
+  const lit = c01((t - WALL_LIGHT.at) / WALL_LIGHT.dur) * 180
+  const tonight = phase(t, TONIGHT_AT + 300, 500, 'out')
+  return (
+    <g>
+      {WINDOWS.map((w) => {
+        const k = w.i === TONIGHT_WIN ? tonight : c01(lit - w.i)
+        return k > 0 ? <rect key={w.i} x={w.x - 10} y={w.y - 10} width={20} height={20} fill={w.i === TONIGHT_WIN ? '#FFB547' : '#E6DCFF'} opacity={k * (w.i === TONIGHT_WIN ? 0.9 : 0.35)} /> : null
+      })}
     </g>
   )
 }
 
-export function History({ t, say, sm, uid = 's2b3' }: { t: number; say: (k: string) => string; sm: Summit; uid?: string }) {
+/** One row, large: its three coordinates named, its 18 signals as beads, the reports that night. Then into its window. */
+function Unit({ t, say }: { t: number; say: (k: string) => string }) {
+  const show = phase(t, UNIT.at, 500, 'out')
+  if (show <= 0) return null
+  const into = c01((t - UNIT.into) / UNIT.intoDur)
+  if (into >= 1) return null
+  const row = figs.history.rows.find((r) => (r.y ?? 0) > 0) ?? figs.history.rows[0]
+  const w = WINDOWS[unitNight()]
+  const u = into * into
+  const x = lerp(UNIT.x, w.x, u), y = lerp(UNIT.y, w.y, u) - Math.sin(Math.PI * into) * 60
+  const s = lerp(UNIT.s, 0.04, into)
+  const words = 1 - c01(into * 4)
+  const heads = [
+    { key: 'unit_place', plain: 'A place', dx: -600, at: UNIT.at + 300, up: true },
+    { key: 'unit_slot', plain: 'A time slot', dx: -530, at: UNIT.at + 600, up: false },
+    { key: 'unit_night', plain: 'A night', dx: -460, at: UNIT.at + 900, up: true },
+  ]
+  const reports = row?.y ?? 0
+  return (
+    <g opacity={show}>
+      <g transform={`translate(${x} ${y}) scale(${s})`}>
+        <Rail x={0} y={0} s={1} />
+        {(row?.x ?? []).map((v, i) => <Bead key={i} x={cellDx(i)} y={0} s={0.8} state={v > 0 || i === 6 || i === 7 ? 'lit' : 'dark'} />)}
+        {/* the reports that night: lit windows of a tiny count, no digit */}
+        <g transform="translate(432 0)">
+          <rect x={-26} y={-22} width={52} height={44} rx={10} fill="#1D1636" />
+          {Array.from({ length: Math.min(4, Math.max(1, Math.round(reports))) }, (_, i) => <circle key={i} cx={-12 + (i % 2) * 24} cy={-8 + Math.floor(i / 2) * 18} r={6} fill="#FFE7B8" />)}
+        </g>
+        <g transform="translate(-600 0)"><Pin x={0} y={14} s={0.8} /></g>
+        <g transform="translate(-530 0)"><Token x={0} y={0} bucket="time" changed={0} /></g>
+        <g transform="translate(-460 0)"><NightTile x={0} y={0} s={1} kind="festival" lit={1} /></g>
+      </g>
+      {heads.map((h) => (
+        <Label key={h.key} x={UNIT.x + h.dx} y={UNIT.y + (h.up ? -56 : 76)} text={sayOr(say, h.key, h.plain)} size={32}
+          o={words * phase(t, h.at, 300, 'out')} />
+      ))}
+      <Label x={UNIT.x + 432} y={UNIT.y - 56} text={say('col')} size={30} anchor="end" fill={MUTED} o={words * phase(t, UNIT.at + 1200, 300, 'out')} />
+    </g>
+  )
+}
+
+export function History({ t, say }: { t: number; say: (k: string) => string; sm: Summit }) {
   if (t < 8000) return null
-  const rows = figs.history.rows
-  const stack = phase(t, 9400, 3200, 'linear')
-  const counts = phase(t, 11600, 1300, 'linear')
-  const tonight = phase(t, TONIGHT.at, 500, 'out')
+  const days = phase(t, WALL_LIGHT.at, WALL_LIGHT.dur, 'linear')
   return (
     <g>
-      <Ribbon t={t} sm={sm} />
-      <Label x={800} y={RIBBON.y + 62} text={say('days')} size={34} o={phase(t, RIBBON.at + RIBBON.dur - 300, 300, 'out')} />
-      <Texture k={stack} uid={uid} />
-      {Array.from({ length: SHOWN }, (_, j) => {
-        const at = 9400 + rush(j, SHOWN, 2400, 7)
-        const p = phase(t, at, 500, 'out')
-        if (p <= 0) return null
-        const r = rows[j % rows.length]
-        const y = SHEET_BOX.y + 30 + j * PITCH
-        const changed = r ? r.x.map((v, i) => (v > 0 && i < 6 ? i : -1)).filter((i) => i >= 0) : []
-        return <RowStrip key={j} x={SHEET_BOX.x + SHEET_BOX.w / 2} y={y - (1 - p) * 40} s={RS} o={p} shown={18} changed={changed} count={r?.y ?? 0} />
-      })}
-      <Label x={SHEET_BOX.x + SHEET_BOX.w / 2 + 366 * RS} y={SHEET_BOX.y - 14} text={say('col')} size={30} anchor="end" fill={MUTED} o={phase(t, 10000, 400, 'out')} />
-      {counts > 0 && (
+      <Unit t={t} say={say} />
+      {days > 0 && (
         <g>
-          <Count to={say('places')} k={counts} x={1300} y={420} size={36} anchor="start" />
-          <Count to={say('reports')} k={phase(t, 11900, 1300, 'linear')} x={1300} y={480} size={36} anchor="start" />
+          <Count to={say('days')} k={days} x={520} y={372} size={36} anchor="middle" />
+          <Count to={say('places')} k={phase(t, WALL_LIGHT.at + 300, 1300, 'linear')} x={800} y={350} size={36} anchor="middle" />
+          <Count to={say('reports')} k={phase(t, WALL_LIGHT.at + 500, 1600, 'linear')} x={1080} y={372} size={36} anchor="middle" />
         </g>
       )}
-      <Label x={SHEET_BOX.x - 20} y={TONIGHT.row(1).y + 10} text={say('tonight')} size={34} anchor="end" fill={PAL.amber} o={tonight} />
     </g>
   )
 }
