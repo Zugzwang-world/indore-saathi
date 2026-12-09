@@ -992,3 +992,22 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 - 03:39 **Round 7 strangers.**
   - Beats 1 and 5: 4 of 4. S2 reads 1.2 as "hands it to the right robot agent… 'Eight AI agents. Four take tonight's reports.'"; S3 reads 5.1 as "BCC… gets the top rating: on nine of ten evenings like this one".
   - Beats 2 and 3: **4 of 4**. 2.2 is read as "broken into a row of glowing dots across the same jars until they stack into a grid labelled '18 signals'", and 3.2 as "a single row of dots for one place, time slot and night… which then multiplies into a large table of 180 days, 56 places and 20,155 reports, with tonight's rows highlighted at the bottom". Critics are sitting on both.
+- 03:41 **Round 7 critics on beats 1 and 5** (S1's list 8 films, 03:32; A: Fanproof 3 and 4, X round 1's beat 2, scored X 2, 1, 2, 2; B: Fanproof 1 and 6, X round 1's beat 1, scored X 2, 2, 2, 2; both honest).
+  - **Scores:**
+    - 1.1: A 3, 3, 3, 3, 3, 3, 3, 2, 4. B 3, 3, 3, **4**, 3, 3, 3, 3, 4.
+    - 1.2: A 3, 2, 3, 3, 3, **4**, 3, 2, 4. B 3, 2, 3, 3, 3, 3, 3, 3, 4.
+    - 5.1: A 3, 2, 2, 3, 2, 3, 3, 2, 4. B 3, 3, 2, **4**, 3, 3, 3, 3, 4.
+    - 5.2: A 2, 3, 3, 3, 3, 3, 2, 2, 4. B 2, 3, 3, **4**, 3, 3, 2, 2, 4.
+  - **What both critics flag:**
+    - 5.2: "before" is the smallest thing on screen. The crews drop in with no send-off. "Becomes history" is only a subtitle, and the check badges read as slop.
+    - 1.2: the cards sit on the hats, not in hands. The double send of the dark road can't be read.
+    - 1.1: the dark road reads as an underexposed frame rather than a lamp going out. The end frame has no single focus.
+  - **Keep:**
+    - A, 1.2: "The chief reads each card, the key words light up, and he tosses it to the agent who glows: the whole idea in one gesture".
+    - B, 5.2: "The dive through the BCC glow into the same street, now lit, with a volunteer walking the woman down the road that was dark".
+- 03:41 **List 9 to S1** (back by 04:40).
+  - 5.2: a large clock at BCC at 18:00 with the 19:10 tick ahead; the chief sends the crews out on the roads; the three lights large on the ring; fixes drawn as the change itself; everything below the header.
+  - 1.2: cards in hands; the dark-road card torn in two; agents wake as their card lands; labels pinned to bodies; the street dimmed behind.
+  - 1.1: the lamp dies on screen; cards rise out of phones; a triangle end frame.
+  - 5.1: landmarks and larger strips on the four other pools; an uneven pin rhythm; the chief points at BCC.
+  - KIT's perf items come last.
