@@ -1512,3 +1512,11 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - 3.1: 3,2,2,3,2,2,2,2,4
   - 3.2: 3,2,1,3,2,3,3,2,3
 - 05:18 **The freeze's clean-up** (`3d9bfb6`): round 1's trial folders are deleted. The numbers check passes again, with all 16 screens from the files. GATE's dry gate M at `c2d5f54` (`aeeeab7`): 147 of 147 lines pass at 1440x900, 1920x1080 and 1280x720, 13 of 13 at 390x844, and 15 of 15 on the regression run. The smoke passes on the `c2d5f54` preview. The tag waits for 05:39, the earliest freeze the brief allows.
+- 05:22 **The frozen build: `30cf96a`** (the same code as `3d9bfb6`; every later commit is docs only). Its fixed URL is https://indore-saathi-d3j2rl7k3-hrizzup.vercel.app (READY). The tag `loop2-rc` goes on it at 05:39, the earliest freeze the brief allows. The gate's measurements start now on this same build, so the time goes to the walks and not to waiting.
+- 05:22 **M8 passes** on a production build of the dev page at 1920x1080, GPU on: every step is inside the frame budget. The highest median is 5.8 ms (5.2 and 6.2) and the worst frame 18.7 ms (5.2). 6.2 has 2 gaps over 33 ms in 541 frames. The steps sum to 108.8 s of 115, and the closing page settles at 7.7 s of 8.
+- 05:22 **M7 against round 1: 6 of 6** (17 of 18 votes), so production is not stopped. **Against Fanproof: 3 of 6**, short of the target of 4.
+  - Round 2 wins 3.2 (labelled rows against a cryptic cart), 5.1 ("9 of 10" as countable beads) and 6.2 (grey Day 1 against gold Day 90, fed by 13 nights). All three are unanimous.
+  - Fanproof wins 1.2 (one clear idea against a crowded cast with crossing arcs, unanimous), 2.2 (a puppet-master metaphor against a bead grid that needs its legend, 2 to 1) and 4.3 (a process with an outcome against "an inventory of lanterns", unanimous).
+  - Three fresh jurors; pairs from the frozen code's end frames; seeds 13306 and 13315 (round 2 on the left in six pairs). Word for word in the pack's compare/jury/ANSWERS.md.
+- 05:22 **gitleaks 8.30.1** on `origin/main..30cf96a`: 645 commits, no leaks found.
+- 05:22 **The reviewer's max read** started on `30cf96a`. **GATE** is walking gate M on the fixed URL with "Do it for me" at three sizes and 390x844, plus the timed run and the regression run. **The pack** is filming from the frozen code.
