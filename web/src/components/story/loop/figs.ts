@@ -55,6 +55,10 @@ export interface FigNode {
   yes?: number; no?: number; signal?: string; name?: string; at?: number
   /** The question in plain words, on levels 1 to 3 only. */
   q?: string
+  /** For a report count's question, `q` in two parts: the short lead ("More than 9 reports here") and the part that tells
+   *  the counts apart ("at this time of day, last 7 days?", "at any hour, last 7 days?"), to be set large; q is
+   *  `${q_lead} ${q_diff}`. */
+  q_lead?: string; q_diff?: string
   /** A split on the time slot: the slots on each side. */
   slots?: { yes: HourBand[]; no: HourBand[] }
   /** The share of the history's sanitation rows (60,480) that reach this node (the root 1.0; a split's two sides sum to it):

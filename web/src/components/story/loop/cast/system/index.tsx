@@ -81,7 +81,7 @@ export function chiefArm(side: 1 | -1, a: number, read = 0, pull = 0) {
 
 /** Pose keys: look −1..1 (head, eyes and a little of the body turn that way), lean (degrees, about his feet), dip (KIT's
  * squash k about his feet), read, pull, armF, armB, glow, brow, blink. The acting helpers (./acting) return these. */
-export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; holding?: ReactNode }) {
+export function Chief({ x, y, s = 1, o, pose, holding, staff = true }: At & { pose?: Pose; holding?: ReactNode; staff?: boolean }) {
   const id = uid(useId())
   const look = j(pose, 'look')
   const read = clamp01(j(pose, 'read'))
@@ -92,7 +92,7 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
   const [dsx, dsy] = squashOf(j(pose, 'dip'), 0.12)
   const C = CHIEF_COLOR
   const hx = look * 15
-  const coat = 'M-48 0 Q-56 -110 -40 -186 Q0 -200 40 -186 Q56 -110 48 0 Z'
+  const coat = 'M-62 -8 Q-66 -110 -44 -186 Q0 -202 44 -186 Q66 -110 62 -8 Q0 0 -62 -8 Z'
   // His own light: the mint lantern that is his head (as LOOP's council draws him) lights his shoulders, his hands and
   // what he holds from above, and pools on the ground at his feet, so he leads the frame wherever he stands.
   const coatLit = tint(CHIEF_COAT, C, 0.28)
@@ -105,7 +105,21 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
       <g transform="scale(1 0.18)">
         <Glow x={0} y={0} r={190} color={C} k={0.2 + 0.25 * glow} />
       </g>
-      <Shadow x={0} y={2} w={110} />
+      <Shadow x={0} y={2} w={150} />
+      {staff && (
+        <g>
+          {/* his own lantern: on a staff planted at his back side, a crook at its top, the lantern hanging from it */}
+          <path d="M-96 0 V-300 Q-96 -326 -72 -326 Q-52 -326 -52 -308" stroke={LOOK.wood[0]} strokeWidth={7} fill="none" strokeLinecap="round" />
+          <path d="M-94 -6 V-296" stroke={tint(LOOK.woodLit, C, 0.4)} strokeWidth={2} opacity={0.5} />
+          <Glow x={-52} y={-272} r={120} color={C} k={0.35 + 0.35 * glow} />
+          <path d="M-52 -308 V-298" stroke={LOOK.dark} strokeWidth={3} />
+          <path d="M-66 -286 L-52 -298 L-38 -286 Z" fill={LOOK.dark} />
+          <path d="M-64 -286 H-40 L-42 -256 H-62 Z" fill={tint(LOOK.lampOff, C, 0.4 + 0.6 * glow)} />
+          <path d="M-58 -282 H-46 L-47 -262 H-57 Z" fill={tint(C, LOOK.white, 0.65)} opacity={0.4 + 0.4 * glow} />
+          <path d="M-64 -256 H-40 V-250 H-64 Z" fill={LOOK.dark} />
+        </g>
+      )}
+      {[-1, 1].map((side) => <path key={side} d={`M${side * 12} 0 Q${side * 12} -14 ${side * 26} -14 H${side * 40} Q${side * 46} -14 ${side * 46} 0 Z`} fill={LOOK.dark} />)}
       <Glow x={hx} y={-226} r={250} color={C} k={0.3 + 0.4 * glow} />
       <RimShape d={coat} fill={`url(#${id}c)`} rim={C} w={rimW(s, 3.5)} light={270} o={0.45 + 0.45 * glow} />
       <path d="M-38 -182 Q0 -198 38 -182 Q44 -150 36 -120 Q0 -112 -36 -120 Q-44 -150 -38 -182 Z" fill={coatLit} opacity={0.3 + 0.35 * glow} />
@@ -146,7 +160,101 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
  * hand holds (broom, whistle at its mouth, torch, bulb, flag, wrench, cone), toolR its own turn (degrees), toolK how much
  * it is doing (the whistle's blast, the torch's and the bulb's light). ladder: a ladder leans beside it. */
 export type AgentTool = 'broom' | 'whistle' | 'torch' | 'bulb' | 'flag' | 'wrench' | 'cone'
-export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding, squash = 0, flare = 0, tool, toolR = 0, toolK = 1, ladder }: At & { id: AgentId; lit?: number; pose?: Pose; holding?: ReactNode; squash?: number; flare?: number; tool?: AgentTool; toolR?: number; toolK?: number; ladder?: boolean }) {
+
+/**
+ * Each department's body (round 4's critics: "four near-identical cabinets"): its own outline, so it reads from its
+ * silhouette alone at 60 px. The head (the hood, its eyes, its ring) and the shoulders stay where every agent has them
+ * (hood top at y −136, shoulders at ±30, −88), so hands, held cards and headgear land where they did.
+ * body: the lantern's glass (or the cloak), lit from inside; legs: iron strokes under it; base: its iron foot.
+ */
+interface AgentBody { body: string; base: string; legs?: string; top: number; cloak?: boolean; panel?: string }
+const AGENT_BODY: Record<string, AgentBody> = {
+  // a squat, round pot of a lantern on a wide foot
+  sanitation: { body: 'M-30 -14 C-54 -26 -54 -84 -30 -96 H30 C54 -84 54 -26 30 -14 Z', base: 'M-42 0 H42 L34 -16 H-34 Z', top: 32 },
+  // tall and narrow, square-shouldered (epaulettes), on two straight legs
+  traffic: { body: 'M-17 -34 L-20 -96 H20 L17 -34 Z', base: 'M-24 0 H-4 V-6 H-24 Z M4 0 H24 V-6 H4 Z', legs: 'M-12 -34 V-4 M12 -34 V-4', top: 34 },
+  // cloaked: a long cloak from the hood to a wide hem, a small lantern window at the chest
+  women_safety: { body: 'M-24 -98 Q-44 -60 -46 0 H46 Q44 -60 24 -98 Z', base: 'M-46 0 H46 L44 -6 H-44 Z', top: 26, cloak: true, panel: 'M-12 -46 L-14 -82 H14 L12 -46 Z' },
+  // lanky: a small lantern high on long, thin, splayed legs
+  streetlights: { body: 'M-15 -58 L-19 -96 H19 L15 -58 Z', base: 'M-30 0 H-12 V-5 H-30 Z M12 0 H30 V-5 H12 Z', legs: 'M-8 -58 L-20 -4 M8 -58 L20 -4', top: 22 },
+  // a broad block, like a road barrier
+  roads: { body: 'M-38 -16 V-92 Q-38 -96 -34 -96 H34 Q38 -96 38 -92 V-16 Z', base: 'M-42 0 H42 V-16 H-42 Z', top: 40 },
+  // a drop, round at the bottom
+  water: { body: 'M0 -12 C-44 -12 -40 -60 -20 -96 H20 C40 -60 44 -12 0 -12 Z', base: 'M-22 0 H22 L16 -12 H-16 Z', top: 22 },
+  // a hexagon beacon
+  emergency: { body: 'M-20 -16 L-38 -38 V-74 L-20 -96 H20 L38 -74 V-38 L20 -16 Z', base: 'M-28 0 H28 L22 -16 H-22 Z', top: 22 },
+  // a bell, flared at the hem like a tent
+  event_ops: { body: 'M-44 -16 Q-22 -56 -18 -96 H18 Q22 -56 44 -16 Z', base: 'M-46 0 H46 L44 -16 H-44 Z', top: 20 },
+}
+const BODY_DEFAULT: AgentBody = { body: 'M-28 -18 L-33 -96 H33 L28 -18 Z', base: 'M-34 0 H34 L28 -18 H-28 Z', top: 33 }
+
+/** Headgear per department (lifted from S1's Gear in scenes/b1/chief.tsx, drawn in ART's tokens, no outlines), over the
+ * hood (its top at y −136): a hard hat with a lamp, a peaked cap, a cap with a brim, a beret, a hard hat, a brimmed cap,
+ * a beacon, a beret. */
+function AgentGear({ id, col, l }: { id: AgentId; col: string; l: number }) {
+  const shade = tint(col, LOOK.night, 0.45)
+  const lit = tint(col, LOOK.white, 0.25)
+  switch (id) {
+    case 'streetlights':
+      return (
+        <g>
+          <path d="M-31 -128 Q-30 -166 0 -168 Q30 -166 31 -128 Z" fill={col} />
+          <path d="M-22 -150 Q-10 -164 10 -164" stroke={lit} strokeWidth={3} fill="none" strokeLinecap="round" />
+          <path d="M-40 -130 H40 V-124 H-40 Z" fill={shade} />
+          <Glow x={0} y={-150} r={26} color={LAMP.glass} k={0.4 + 0.5 * l} />
+          <circle cx={0} cy={-150} r={7} fill={LAMP.core} />
+        </g>
+      )
+    case 'traffic':
+      return (
+        <g>
+          <path d="M-24 -130 L-36 -156 Q0 -170 36 -156 L24 -130 Z" fill={LOOK.paper} />
+          <path d="M-25 -136 H25 V-129 H-25 Z" fill={col} />
+          <path d="M-26 -130 Q4 -118 34 -128 L34 -124 Q4 -112 -26 -126 Z" fill={LOOK.dark} />
+        </g>
+      )
+    case 'sanitation':
+      return (
+        <g>
+          <path d="M-27 -130 Q-26 -158 0 -159 Q26 -158 27 -130 Z" fill={col} />
+          <path d="M18 -134 L50 -129 L50 -124 L18 -128 Z" fill={shade} />
+        </g>
+      )
+    case 'women_safety':
+      return <path d="M-30 -134 Q-20 -160 14 -156 Q34 -150 28 -134 Z" fill={col} />
+    case 'roads':
+      return (
+        <g>
+          <path d="M-30 -128 Q-29 -164 0 -166 Q29 -164 30 -128 Z" fill={LOOK.cloth.marigold.lit} />
+          <path d="M-38 -130 H38 V-124 H-38 Z" fill={LOOK.cloth.marigold.shade} />
+        </g>
+      )
+    case 'water':
+      return (
+        <g>
+          <path d="M-26 -130 Q-24 -156 0 -157 Q24 -156 26 -130 Z" fill={col} />
+          <path d="M-34 -131 Q0 -122 34 -131 L34 -126 Q0 -117 -34 -126 Z" fill={shade} />
+        </g>
+      )
+    case 'emergency':
+      return (
+        <g>
+          <Glow x={0} y={-148} r={30} color={col} k={0.4 + 0.5 * l} />
+          <path d="M-10 -138 V-152 Q0 -162 10 -152 V-138 Z" fill={lit} />
+          <path d="M-14 -138 H14 V-132 H-14 Z" fill={LOOK.dark} />
+        </g>
+      )
+    case 'event_ops':
+      return <path d="M-28 -132 Q-24 -158 8 -156 Q34 -152 26 -134 Q0 -128 -28 -132 Z" fill={col} />
+    default:
+      return null
+  }
+}
+
+/** Pose keys: armF, armB (degrees out from hanging; armB only drawn when given), look, blink, brow, bob, lean. `gear`
+ * draws its department's headgear (default off: S1 draws its own until it switches). */
+export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding, squash = 0, flare = 0, tool, toolR = 0, toolK = 1, ladder, gear }: At & { id: AgentId; lit?: number; pose?: Pose; holding?: ReactNode; squash?: number; flare?: number; tool?: AgentTool; toolR?: number; toolK?: number; ladder?: boolean; gear?: boolean }) {
+  const B = AGENT_BODY[id] ?? BODY_DEFAULT
   const f = clamp01(flare)
   const l = clamp01(lit + 0.6 * f)
   const col = AGENT_COLOR[id] ?? LOOK.violet
@@ -158,6 +266,7 @@ export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding, squash = 0, 
   const bx = -32 - Math.sin(b) * 44, by = -88 + Math.cos(b) * 44
   const look = j(pose, 'look')
   const glass = tint(LOOK.beadOff[1], col, 0.2 + 0.8 * l)
+  const cloak = tint(col, LOOK.night, 0.5 - 0.15 * l)
   const [sx, sy] = squashOf(squash, 0.14)
   const bob = j(pose, 'bob')
   const lift = -6 * Math.abs(Math.sin(Math.PI * bob))
@@ -176,21 +285,24 @@ export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding, squash = 0, 
       {bDeg !== undefined && <path d={`M-30 -88 L${bx.toFixed(1)} ${by.toFixed(1)}`} stroke={LOOK.dark} strokeWidth={9} strokeLinecap="round" />}
       {bDeg !== undefined && <circle cx={bx} cy={by} r={6.5} fill={hand} />}
       <path d={`M30 -88 L${hx.toFixed(1)} ${hy.toFixed(1)}`} stroke={LOOK.dark} strokeWidth={9} strokeLinecap="round" />
-      <path d="M-34 0 H34 L28 -18 H-28 Z" fill={LOOK.dark} />
-      <RimShape d="M-28 -18 L-33 -96 H33 L28 -18 Z" fill={glass} rim={LOOK.rimMachine} w={rimW(s)} light={250} o={0.4 + 0.4 * l} />
-      {l > 0 && <path d="M-16 -28 L-19 -86 H19 L16 -28 Z" fill={tint(col, LOOK.lampHot, 0.55)} opacity={0.6 * l} />}
-      <g transform="translate(0 -57)">
-        <Icon d={AGENT_ICON[id] ?? ''} size={34} color={l > 0.4 ? tint(col, LOOK.night, 0.62) : tint(col, LOOK.beadOff[1], 0.35)} w={1.7} />
+      {B.legs && <path d={B.legs} stroke={LOOK.dark} strokeWidth={8} strokeLinecap="round" />}
+      <path d={B.base} fill={LOOK.dark} />
+      {B.cloak && <path d="M-34 -96 Q-38 -146 0 -150 Q38 -146 34 -96 Z" fill={cloak} />}
+      <RimShape d={B.body} fill={B.cloak ? cloak : glass} rim={LOOK.rimMachine} w={rimW(s)} light={250} o={0.4 + 0.4 * l} />
+      {B.panel && <path d={B.panel} fill={glass} />}
+      {l > 0 && <path d={B.panel ?? B.body} transform={B.panel ? undefined : 'translate(0 -57) scale(0.62) translate(0 57)'} fill={tint(col, LOOK.lampHot, 0.55)} opacity={0.6 * l} />}
+      <g transform={`translate(0 ${B.panel ? -64 : -62})`}>
+        <Icon d={AGENT_ICON[id] ?? ''} size={18} color={l > 0.4 ? tint(col, LOOK.night, 0.62) : tint(col, LOOK.beadOff[1], 0.35)} w={2} />
       </g>
-      <path d="M-28 -18 L-33 -96 M28 -18 L33 -96" stroke={LOOK.dark} strokeWidth={4} />
-      <path d="M-33 -96 L33 -96" stroke={LOOK.dark} strokeWidth={6} strokeLinecap="round" />
+      <path d={`M${-B.top} -96 L${B.top} -96`} stroke={LOOK.dark} strokeWidth={6} strokeLinecap="round" />
       <g transform={`translate(${(look * 5).toFixed(1)} 0)`}>
         <path d="M-25 -98 Q-26 -134 0 -136 Q26 -134 25 -98 Z" fill={LOOK.darkLit} />
         <path d="M-25 -98 Q-26 -134 0 -136" stroke={LOOK.rimMachine} strokeWidth={2} fill="none" opacity={0.3 + 0.3 * l} transform="translate(2 -1)" />
         <GlassEyes cx={0} cy={-114} gap={8} r={3.6} gx={look * 3} blink={j(pose, 'blink')} brow={j(pose, 'brow')} color={tint(LOOK.muted, LOOK.lampHot, l)} />
         <circle cx={0} cy={-142} r={4.5} fill="none" stroke={LOOK.dark} strokeWidth={2.5} />
       </g>
-      {f > 0 && <path d="M-16 -28 L-19 -86 H19 L16 -28 Z" fill={LOOK.lampHot} opacity={0.55 * f} />}
+      {gear && <g transform={`translate(${(look * 5).toFixed(1)} 0)`}><AgentGear id={id} col={col} l={l} /></g>}
+      {f > 0 && <path d={B.panel ?? B.body} transform={B.panel ? undefined : 'translate(0 -57) scale(0.62) translate(0 57)'} fill={LOOK.lampHot} opacity={0.55 * f} />}
       {tool === 'whistle' && (
         <g transform={`translate(${(12 + look * 5).toFixed(1)} -104)`}>
           <path d="M0 -4 H14 Q19 -4 19 1 Q19 6 14 6 H0 Z" fill={LOOK.brass[1]} />
