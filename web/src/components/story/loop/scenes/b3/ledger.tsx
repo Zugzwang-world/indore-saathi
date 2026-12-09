@@ -9,20 +9,22 @@ import { LABEL, LAMP, GLASS, TIME } from '../../art'
 import { figs } from '../../figs'
 import { phase } from '../../kit'
 import type { Summit } from '../../data'
-import { beadState, dayOf, slotOf } from './row'
+import { beadState, dayOf } from './row'
+import { Bucket } from '../../cast'
+import type { BucketId } from '../../data'
 
 const H = figs.history
 /** The history's rows shown: one per night, across the range FIGS's rows hold (short place names, so the column is narrow). */
-const PICK = ['2026-07-03|BCC Gate 2', '2026-07-18|BCC Food Court', '2026-07-26|56 Dukan', '2026-09-05|BCC Food Court',
-  '2026-09-19|Chhatri Bagh', '2026-09-27|56 Dukan']
+const PICK = ['2026-07-03|BCC Gate 2', '2026-07-18|BCC Food Court', '2026-09-05|BCC Food Court', '2026-09-19|Chhatri Bagh',
+  '2026-09-27|56 Dukan']
 const ROWS = PICK.map((p) => H.rows.find((r) => `${r.date}|${r.place}` === p)).filter((r): r is (typeof H.rows)[number] => !!r)
 
 /** The layout, in the history bay's units (the last shot frames x -70 to 1670 and y 20 to 1000). */
 export const LEDGER = {
-  dateR: 120, place: 145, x0: 450, dx: 32, gap: 34, r: 7, slot: 1165, barX: 1375, barMax: 120,
-  y0: 520, pitch: 42, tonightGap: 8,
+  labelR: 525, x0: 560, dx: 30, gap: 30, r: 9, barX: 1215, barMax: 130,
+  y0: 500, pitch: 50, tonightGap: 58,
   strip: { l: 145, r: 1345, y: 300, h: 14, above: 288, below: 346 },
-  tiers: [480, 438, 396],
+  tiers: [444, 410, 376],
 }
 const GROUPS = [6, 3, 3, 3, 3]
 const lx = (i: number) => {
@@ -34,6 +36,8 @@ const groupX = GROUPS.map((n, b) => {
   const a = GROUPS.slice(0, b).reduce((p, q) => p + q, 0)
   return (lx(a) + lx(a + n - 1)) / 2
 })
+/** A time slot as two hours, "18–21". */
+const short = (slot: string) => slot.replace('-', '–')
 const r1 = (n: number) => Math.round(n * 10) / 10
 const dot = (x: number, y: number, r: number) => `M${r1(x - r)} ${r1(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`
 const DAY = 86400000
@@ -99,11 +103,10 @@ export function Ledger({ t, at, tonightAt, names, col, tonight, sm, fig, say }: 
       <Text x={S.r} y={S.below} lines={[fig('HISTORY_TO_SHORT')]} anchor="end" muted />
       <Text x={tonightX} y={S.below} lines={[say('tonight_day')]} amber />
       {/* the five names over their columns: Weather a tier up, so no two names share a line's room */}
-      {names.map((nm, b) => {
-        const ls = split(nm)
-        const y = b === 3 ? tiers[2] : tiers[0]
-        return <Text key={b} x={groupX[b]} y={y} lines={ls} />
-      })}
+      {/* the five vessels of beat 2 as the columns' heads, on one tier */}
+      {(['recent', 'time', 'calendar', 'weather', 'now'] as BucketId[]).map((id, b) => (
+        <Bucket key={id} x={groupX[b]} y={tiers[0]} s={0.34} id={id} lit={0.5} />
+      ))}
       <Text x={LEDGER.barX} y={tiers[0]} lines={[col.slice(0, col.indexOf(' ')), col.slice(col.indexOf(' ') + 1)]} anchor="start" amber />
       {/* the rows: the night once, the place, the lights, the slot, the bar */}
       <path d={dark} fill={GLASS.dark} stroke={GLASS.reflect} strokeWidth={0.8} strokeOpacity={0.35} />
@@ -111,9 +114,7 @@ export function Ledger({ t, at, tonightAt, names, col, tonight, sm, fig, say }: 
       <path d={bars} fill={LAMP.amber} opacity={0.9} />
       {ROWS.map((row, j) => (
         <g key={j}>
-          <Text x={LEDGER.dateR} y={rowY(j) + 10} lines={[dayOf(row.date)]} anchor="end" muted />
-          <Text x={LEDGER.place} y={rowY(j) + 10} lines={[row.place]} anchor="start" weight={700} />
-          <Text x={LEDGER.slot} y={rowY(j) + 10} lines={[slotOf(row.slot)]} anchor="start" muted weight={700} />
+          <Text x={LEDGER.labelR} y={rowY(j) + 11} lines={[`${dayOf(row.date)} · ${row.place} · ${short(row.slot)}`]} anchor="end" weight={700} />
         </g>
       ))}
       {/* tonight: the newest lines, warm */}
@@ -124,12 +125,11 @@ export function Ledger({ t, at, tonightAt, names, col, tonight, sm, fig, say }: 
         rep.values.after.forEach((v, c) => { const p = dot(lx(c), y, LEDGER.r); if (beadState(v, c) === 'lit') l += p; else d += p })
         return (
           <g key={rep.id} opacity={o}>
-            <rect x={LEDGER.place - 12} y={y - 17} width={LEDGER.slot + 190 - LEDGER.place} height={34} rx={6} fill={LAMP.amber} opacity={0.14} />
+            <rect x={LEDGER.x0 - 24} y={y - 20} width={lx(17) - LEDGER.x0 + 48} height={40} rx={8} fill={LAMP.amber} opacity={0.16} />
             <path d={d} fill={GLASS.dark} stroke={LAMP.amber} strokeWidth={0.8} strokeOpacity={0.5} />
             <path d={l} fill={LAMP.amber} />
-            {i === 0 && <Text x={LEDGER.dateR} y={y + 10} lines={[tonight]} anchor="end" amber />}
-            <Text x={LEDGER.place} y={y + 10} lines={[rep.place]} anchor="start" weight={800} />
-            <Text x={LEDGER.slot} y={y + 10} lines={[slotOf(rep.slot)]} anchor="start" muted weight={700} />
+            {i === 0 && <Text x={LEDGER.labelR} y={y - 40} lines={[tonight]} anchor="end" amber />}
+            <Text x={LEDGER.labelR} y={y + 11} lines={[`${rep.place} · ${short(rep.slot)}`]} anchor="end" amber weight={800} />
           </g>
         )
       })}
