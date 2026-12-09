@@ -11,6 +11,7 @@ export {
 } from './store'
 export type { LoopSnap, LoopState } from './store'
 export { BeatDrawing, stageView, toPx, useBox } from './drawing'
+export { EDGE_IN_MS, EdgeBox, GrainBox, edgeOf } from './skin'
 export { RING_STAGE } from './types'
 export type { LoopHead }
 

@@ -15,6 +15,7 @@ import { MODEL_LABEL } from '../../model'
 import Arrival from './Arrival'
 import { useReduced } from './engine/clock'
 import { BeatDrawing, stageView, toPx, useBox } from './engine/drawing'
+import { EdgeBox, GrainBox, edgeOf } from './engine/skin'
 import {
   CLOSING, beatOf, handoffOf, holdLife, ringStop, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK,
@@ -63,6 +64,7 @@ function LiveScene({ w, h, inset }: { w: number; h: number; inset: { l: number; 
     <>
       <BeatDrawing key={s.at} at={s.at} t={s.t} step={s.step} life={life} view={view} uid={`lp${s.at}`} />
       {hand !== null && <Leaving from={s.at - 1} to={s.at} p={hand} life={life} view={view} w={w} />}
+      <EdgeBox k={edgeOf(s)} />
     </>
   )
 }
@@ -231,6 +233,8 @@ export default function LoopPanel(p: { head?: LoopHead }) {
           <LiveScene w={sceneW} h={H} inset={inset} />
         </div>
       )}
+      {/* ART's grain, once over the whole stage (and the strip under the rail), under the band, the ring and the words. */}
+      <GrainBox style={{ left: -railL, width: sceneW }} />
       {beat && (
         <div className="lp-band" key={`band${at}`}>
           <div className="lp-band-words" key={`w${at}-${step}`}>
@@ -249,12 +253,14 @@ export default function LoopPanel(p: { head?: LoopHead }) {
           )}
           <div ref={arrRef} className="lp-arrivalbox" style={{ left: m.headW }}>
             <LiveArrival />
+            <EdgeBox k={1} />
           </div>
         </>
       )}
       {at >= CLOSING && (
         <div ref={futRef} className="lp-futurebox">
           <Future arrived={!again} still={reduced || again} />
+          <EdgeBox k={1} />
         </div>
       )}
       <FloatingRing thumb={thumb} large={large} at={at} own={own} />

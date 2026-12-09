@@ -19,6 +19,8 @@ export default defineConfig({
   plugins: [react()],
   cacheDir: resolve(repo, 'out/loop/vite-cache'),
   envPrefix: ['VITE_'],
+  // The site's public files (ART's grain at /loop/grain.png, the fonts) served as on the site.
+  publicDir: resolve(web, 'public'),
   server: { fs: { allow: [web, modules] } },
   clearScreen: false,
 })
