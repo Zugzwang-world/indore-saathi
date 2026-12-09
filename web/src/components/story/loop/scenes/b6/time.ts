@@ -28,7 +28,7 @@ export const Q = {
   letGo: 7000, // the loop shrinks back (ENGINE, 900 ms); the orbit lets go
   ask: 7300, // the question lands as 6.1 clears, and is read alone for about 800 ms before either picture starts
   arches: 8400, // Day 1 puffs out with an overshoot, Day 90 a beat later
-  archGap: 450,
+  archGap: 2300, // Day 90 only once Day 1 has guessed, just before the chief turns to it
   nights: 9100, // Day 1's one night, then Day 90's thirteen poured one by one, each landing with a tick (to 11,300)
   lookL: 9300, // the chief turns to Day 1
   day1: 9700, // one person, one lit phone, one volunteer
@@ -44,15 +44,15 @@ export const Q = {
 export const R = {
   open: 16000, // the camera pushes through Day 90's arch into BCC at 18:00, low sun (to 16,800)
   open_ms: 800,
-  light: 16900, // once the arch has opened (no arrival hidden by the push-in): the electrician walks in from the left edge with the ladder
+  light: 16800, // once the arch has opened (no arrival hidden by the push-in): the electrician walks in from the left edge with the ladder
   place: 16700, // "The next summit at BCC, 2027" and the clock: a low sun, 18:00
   words: 17100, // "What the forecast tells the chief to prepare." under the place (gone when the crowd comes)
-  crowd: 17600, // three volunteers walk in from the right on an arc to Gate 2 and settle
-  garbage: 18300, // the bin crew wheels the extra bins in from the right (one crew a beat: ladder, volunteers, cart, patrol, cone)
-  traffic: 19000, // the officer at Gate 2 (his cone is down at +2,000); the crowd waits at the frame's edges, held
+  crowd: 17300, // three volunteers walk in from the right on an arc to Gate 2 and settle
+  garbage: 17800, // the bin crew wheels the extra bins in from the right (one crew a beat: ladder, volunteers, cart, patrol, cone)
+  traffic: 18300, // the officer at Gate 2 (his cone is down at +2,000); the crowd waits at the frame's edges, held
   still: 17900, // kept for the spot: every crew at its post, lit
-  arrive: 22000, // after the lamp, the cone, the broom and the clock to 18:00: the crowd walks in from the edges in staggered groups, filling the forecourt
-  figure: 22600,
-  honest: 24000, // once the crowd has settled: one caption line, large, clear of the honest label
+  arrive: 21300, // after the lamp, the cone, the broom and the clock to 18:00: the crowd walks in from the edges in staggered groups, filling the forecourt
+  figure: 21900,
+  honest: 24300, // once the crowd has settled: one caption line, large, clear of the honest label
   proof: 24400, // the honest line steps down; the proof line comes in
 } as const

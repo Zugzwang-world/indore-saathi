@@ -311,7 +311,7 @@ function Traffic({ t, life, n }: { t: number; life: number; n: number }): ReactE
 /** A usual evening's people, as a faint ghost at the gate; the crowd drawn is this times PLAN_DAY90_CROWD_TIMES. */
 const USUAL = 4
 /** The waves: each forecourt row sets off at its own moment and its own pace (back row 0 to front row 4). */
-const WAVE = [{ at: 1100, period: 1250 }, { at: 400, period: 1000 }, { at: 1500, period: 1150 }, { at: 0, period: 900 }, { at: 750, period: 1060 }]
+const WAVE = [{ at: 700, period: 1100 }, { at: 250, period: 950 }, { at: 1000, period: 1050 }, { at: 0, period: 850 }, { at: 450, period: 1000 }]
 function Arrivals({ t, life, times }: { t: number; life: number; times: number }): ReactElement {
   // No visitor before 18:00: the street is empty until the clock gets there. First the ghost of a usual evening (four
   // people), then the real crowd, the ghost's number times the figure (about 50), in waves at their own speeds.
@@ -319,7 +319,7 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
   const lead = Math.min(8, Math.round(total * 0.16))
   const rest = total - lead
   const rowN = FORECOURT.map((_, r) => Math.floor(rest / 5) + (r >= 5 - (rest % 5) ? 1 : 0))
-  const go = R.arrive + 700
+  const go = R.arrive + 500
   return (
     <g>
       <g opacity={0.32 * ph(t, R.arrive, 500, SMALL)}>
@@ -334,7 +334,7 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
         return (
           <g key={`${r}${side}`}>
             {t >= start && n > 0 && <WalkingCrowd x={row.x + (side * row.w) / 4} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(row.w * 0.46) / row.s}
-              t={t - start} life={life} from={{ x: side < 0 ? 120 : 1520, y: row.y }} stagger={420} period={WAVE[r].period} cluster={3} bob={2} overshoot={12} spread={30} light={CROWD_LIGHT} />}
+              t={t - start} life={life} from={{ x: side < 0 ? 170 : 1470, y: row.y }} stagger={360} period={WAVE[r].period} cluster={3} bob={2} overshoot={12} spread={30} light={CROWD_LIGHT} />}
           </g>
         )
       }))}

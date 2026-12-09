@@ -36,7 +36,7 @@ export const insideOf = (side: 0 | 1) => `translate(${ARCH_X[side]} ${INSIDE.gro
 export function leanOf(t: number, open = 0): string {
   const k = ph(t, Q.lean, 3000, CAM) * (1 - open)
   const zoom = 1 + 0.035 * k
-  const cx = SAFE_W / 2 + 60 * k
+  const cx = SAFE_W / 2 // no sideways drift: the lean is a small push-in only
   return `translate(${SAFE_W / 2} ${GROUND}) scale(${zoom.toFixed(4)}) translate(${(-cx).toFixed(2)} ${-GROUND})`
 }
 
@@ -177,7 +177,8 @@ function Arch({ side, t, uid, view, dim, warm = 0, children }: { side: 0 | 1; t:
   // Day 1 puffs out with an overshoot; Day 90 a beat later.
   const at = Q.arches + side * Q.archGap
   const draw = ph(t, at, 500, SMALL)
-  const fill = ph(t, at + 150, 400, SMALL)
+  // Day 1's grey cloud forms slowly; Day 90's warm one sharpens a step with each of its thirteen nights as it lands.
+  const fill = side === 0 ? ph(t, at + 150, 1100, SMALL) : ph(t, at + 150, 300, SMALL) * (0.3 + 0.7 * Math.min(1, Math.max(0, Math.floor((t - Q.lookR - 520) / 120) + 1) / Math.max(1, SEEN90.length)))
   // No pop from nothing: both clouds come out of the chief's head (they are his thoughts), each growing to its place,
   // then a squash on arrival and a settle.
   const u = ph(t, at, 640)
@@ -227,7 +228,7 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
       {/* One short number beside its pile of nights, no sentence on the rim. */}
       {count > 0 && (() => {
         const c = crownAt(side, count - 1, count)
-        return <Label x={c.x + tileW(1) / 2 + 22} y={c.y + 14} size={46} anchor="start" dim={side === 0} o={shown(t, side ? Q.letGo + 700 + 70 * SEEN90.length + 600 : Q.nights + 600, 300)}>{seen}</Label>
+        return <Label x={c.x + tileW(1) / 2 + 22} y={c.y + 20} size={60} anchor="start" dim={side === 0} o={shown(t, side ? Q.lookR + 120 * SEEN90.length + 500 : Q.nights + 600, 300)}>{seen}</Label>
       })()}
     </g>
   )
@@ -248,7 +249,7 @@ export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: numb
   for (let k = 0; k < j; k++) x += tileW(sizes[k]) + CROWN_GAP
   // Feet on one line: a larger tile stands taller, not lower.
   const h = (tileW(sizes[j] ?? 1) / TILE.w) * TILE.h * 0.5
-  return { x: x + tileW(sizes[j] ?? 1) / 2, y: ARCH.crown - 110 - h }
+  return { x: x + tileW(sizes[j] ?? 1) / 2, y: ARCH.foot + 42 + h } // hung under its cloud: the memory it draws on
 }
 
 /** The orbit letting go (the loop shrinks back), and the two memories flying to their crowns. */
@@ -263,8 +264,8 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
       const q = orbitAt(n.i)
       const x = q.x, y = q.y
       return n.tonight
-        ? <NightWindow key={n.i} x={x} y={y} s={q.s} tonight o={1 - ph(t, Q.arches + 120, 300)} sky={sky} />
-        : <NightWindow key={n.i} i={n.i} x={x} y={y} s={q.s} lit={REST.lit} ev={n.size > 0 ? 0.25 : 0} size={n.size} o={(1 - go) * REST.o} halo={0.4} sky={sky} />
+        ? <NightWindow key={n.i} x={x} y={y} s={q.s} tonight scene={1} o={1 - ph(t, Q.arches + 120, 300)} sky={sky} />
+        : <NightWindow key={n.i} i={n.i} x={x} y={y} s={q.s} lit={REST.lit} ev={n.size > 0 ? 0.25 : 0} size={n.size} o={mix(REST.o, 0.25, go) * (1 - ph(t, Q.lookR + 120 * SEEN90.length + 520, 500))} halo={0.4} sky={sky} />
     })
     : null
   const fly = (i: number, side: 0 | 1, j: number, count: number, start: number, key: string) => {
@@ -276,7 +277,7 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
     const [sx, sy] = landing(t, start + 520)
     return (
       <g key={key} transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`}>
-        <NightWindow i={n.i} x={0} y={0} s={mix(a.s, CROWN_S, p)} lit={1} ev={1} size={n.size} halo={mix(1, 0.3, p)} sky={sky} flare={t > start + 520 ? 0.9 * (1 - ph(t, start + 520, 280)) : 0.8 * Math.sin(Math.PI * ph(t, Q.letGo + 200, 700))} />
+        <NightWindow i={n.i} x={0} y={0} s={mix(a.s, CROWN_S, p)} lit={1} ev={1} scene={1} size={n.size} halo={mix(1, 0.3, p)} sky={sky} flare={t > start + 520 ? 0.9 * (1 - ph(t, start + 520, 280)) : 0.8 * Math.sin(Math.PI * ph(t, Q.letGo + 200, 700))} />
       </g>
     )
   }
@@ -284,7 +285,7 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
     <g>
       {plain}
       {SEEN1.length > 0 && last >= 0 && t >= Q.nights && fly(last, 0, 0, 1, Q.nights, 'd1')}
-      {SEEN90.map((n, j) => fly(n.i, 1, j, SEEN90.length, Q.letGo + 700 + j * 70, `d90-${n.i}`))}
+      {SEEN90.map((n, j) => fly(n.i, 1, j, SEEN90.length, Q.lookR + j * 120, `d90-${n.i}`))}
     </g>
   )
 }
@@ -296,10 +297,10 @@ export function Crowns({ o = 1, shift = 0, sky }: { o?: number; shift?: number; 
   const d1 = crownAt(0, 0, 1)
   return (
     <g opacity={o}>
-      {last && SEEN1.length > 0 && <NightWindow i={last.i} x={d1.x + shift} y={d1.y} s={CROWN_S} lit={1} ev={1} size={last.size} halo={0.3} sky={sky} />}
+      {last && SEEN1.length > 0 && <NightWindow i={last.i} x={d1.x + shift} y={d1.y} s={CROWN_S} lit={1} ev={1} scene={1} size={last.size} halo={0.3} sky={sky} />}
       {SEEN90.map((n, j) => {
         const c = crownAt(1, j, SEEN90.length)
-        return <NightWindow key={n.i} i={n.i} x={c.x} y={c.y} s={CROWN_S} lit={1} ev={1} size={n.size} halo={0.3} sky={sky} />
+        return <NightWindow key={n.i} i={n.i} x={c.x} y={c.y} s={CROWN_S} lit={1} ev={1} scene={1} size={n.size} halo={0.3} sky={sky} />
       })}
     </g>
   )
@@ -323,8 +324,10 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
   const nod = Math.sin(Math.PI * ph(t, Q.lookR + 520, 420)) + 0.6 * Math.sin(Math.PI * ph(t, Q.lookR + 940, 360))
   const armB = 12 + 30 * shrug + 66 * clamp01(toL) * (1 - ph(t, Q.lookR, 360, SMALL)) * (1 - shrug)
   const armF = 12 + 30 * shrug + 72 * clamp01(toR) - 22 * ph(t, Q.figure, 600, SMALL)
-  const y = GROUND + 50 * (1 - rise)
-  const c = { x: SAFE_W / 2 - 20, y, s: 0.62 }
+  // He steps out of the loop's centre as it lets go (no entrance from nowhere): from its middle down to his place, growing.
+  const out = ph(t, Q.letGo + 100, 1000, CAM)
+  const y = mix(RING_STAGE.y + 140, GROUND, out)
+  const c = { x: mix(RING_STAGE.x, SAFE_W / 2 - 20, out), y, s: mix(0.34, 0.62, out) }
   // His thoughts: as he turns to each cloud, CAST-T's three dots rise from his head to it, so the clouds are his. Day 1's
   // stay faint once he has turned to Day 90.
   const cloud = (side: 0 | 1) => ({ x: ARCH_X[side] + (side ? -1 : 1) * ARCH.w * 0.34, y: ARCH.foot - ARCH.h * 0.42 })
@@ -335,7 +338,7 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
       <ThoughtDots t={t} start={Q.lookR + 150} from={chiefHeadAt(c, look)} to={cloud(1)} />
       {/* The light warms on him as he turns to Day 90. */}
       <Glow x={c.x} y={y - 90} r={150} color={LAMP.amber} k={0.12 + 0.3 * ph(t, Q.lookR, 900, SMALL)} />
-      <Chief x={c.x} y={y} s={c.s} look={look} lean={Number(turn.lean ?? 0)} dip={0.5 * nod} read={read} armF={armF} armB={armB} o={clamp01(rise * 1.4)} />
+      <Chief x={c.x} y={y} s={c.s} look={look} lean={Number(turn.lean ?? 0)} dip={0.5 * nod} read={read} armF={armF} armB={armB} o={clamp01(out * 3)} />
     </g>
   )
 }
