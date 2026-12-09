@@ -110,7 +110,14 @@ export function Forecast({ a, t, fade = 0 }: { a: SceneArgs; t: number; fade?: n
       </g>
       {cal > 0 && (
         <g opacity={cal * keep} transform={`translate(${CAL.x} ${CAL.y + 30 * (1 - cal)}) scale(${1 / z})`}>
-          <CalendarPage x={0} y={0} s={0.95} r={-4 * (1 - landed)} day={day[0]} month={day[1]} weekday={a.fig('SUMMIT_WEEKDAY')} mark={ribbon} />
+          <CalendarPage x={0} y={0} s={0.95} r={-4 * (1 - landed)} day={day[0]} month={day[1]} weekday={a.fig('SUMMIT_WEEKDAY')} mark={0} />
+          {/* The ring round the date in amber, not CAST's red (red is only for the mark on a report; ART, 00:35): CAST's
+              own ring geometry (r 44 about 0, 10), drawn on as before. */}
+          {ribbon > 0 && (
+            <g transform={`rotate(${(-4 * (1 - landed)).toFixed(2)}) scale(0.95)`}>
+              <circle cx={0} cy={10} r={44} fill="none" stroke={LAMP.amber} strokeWidth={6} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ribbon} strokeLinecap="round" transform="rotate(-90 0 10)" />
+            </g>
+          )}
           <Label x={0} y={122} text={a.say('summit_tonight')} size={40} anchor="middle" o={ribbon} />
           <path d={`M-40 140 Q-120 ${150 + 40 * landed} ${(B.x - CAL.x) * z + 20} ${(B.y - CAL.y) * z - 30}`} fill="none" stroke={MODEL.glow} strokeWidth={3} strokeDasharray="2 9" strokeLinecap="round" opacity={landed} />
         </g>

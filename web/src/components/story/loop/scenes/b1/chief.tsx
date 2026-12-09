@@ -9,8 +9,8 @@ import type { AgentId } from '../../../../../../shared/types'
 import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
 import { C } from '../../engine/kit'
-import { Label } from '../../art'
-import { AGENT_NAME, Agent, CHIEF_COLOR, Chief, ReportCard } from '../../cast'
+import { CHIEF as CHIEF_LIGHT, Label } from '../../art'
+import { AGENT_NAME, Agent, Chief, ReportCard } from '../../cast'
 import { Camera, Glow, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
 import { LEN as STEP1, evening } from './reports'
@@ -35,10 +35,11 @@ export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: bool
   { id: 'roads', x: 420, y: -290, s: 0.85, front: false },
   { id: 'emergency', x: 1180, y: -290, s: 0.85, front: false },
   { id: 'event_ops', x: 1400, y: -250, s: 0.85, front: false },
-  { id: 'women_safety', x: 330, y: -40, s: 1.25, front: true },
-  { id: 'sanitation', x: 620, y: -10, s: 1.25, front: true },
-  { id: 'traffic', x: 980, y: -10, s: 1.25, front: true },
-  { id: 'streetlights', x: 1270, y: -40, s: 1.25, front: true },
+  // stepped down (ART, 00:35): smaller than round 1's 1.25, so the chief leads
+  { id: 'women_safety', x: 340, y: -50, s: 1.02, front: true },
+  { id: 'sanitation', x: 625, y: -25, s: 1.02, front: true },
+  { id: 'traffic', x: 975, y: -25, s: 1.02, front: true },
+  { id: 'streetlights', x: 1260, y: -50, s: 1.02, front: true },
 ]
 const at = (id: AgentId) => AGENTS.find((a) => a.id === id)!
 /** An agent's front hand holding a card up (Agent's armF 100: hand at 30 + 45, -96 - 8), with the card above it. */
@@ -165,9 +166,9 @@ export function OneChief(a: SceneArgs) {
         {/* His own light, as at the loop's centre (LOOP's council): a pool of it on the ground round his feet, and the glow
             of his lantern head behind him, so the dark coat reads against the night. */}
         <g transform={`translate(${CHIEF.x} ${CHIEF.y}) scale(1 0.26)`}>
-          <Glow x={0} y={0} r={420 * CHIEF.s} color={CHIEF_COLOR} k={0.32 * (0.6 + 0.4 * chief.glow)} />
+          <Glow x={0} y={0} r={420 * CHIEF.s} color={CHIEF_LIGHT} k={0.32 * (0.6 + 0.4 * chief.glow)} />
         </g>
-        <Glow x={CHIEF.x} y={CHIEF.y - 230 * CHIEF.s} r={270 * CHIEF.s} color={CHIEF_COLOR} k={(0.5 + 0.06 * sway(5, a.life, 0.25)) * (0.6 + 0.4 * chief.glow)} />
+        <Glow x={CHIEF.x} y={CHIEF.y - 230 * CHIEF.s} r={270 * CHIEF.s} color={CHIEF_LIGHT} k={(0.5 + 0.06 * sway(5, a.life, 0.25)) * (0.6 + 0.4 * chief.glow)} />
         <Chief x={CHIEF.x} y={CHIEF.y} s={CHIEF.s} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
           <Label x={CHIEF.x - 96} y={CHIEF.y - 150} text={a.say('chief')} size={44} anchor="end" o={named} />

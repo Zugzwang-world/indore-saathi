@@ -7,11 +7,14 @@
 import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
 import { LIGHT, Label, PHONE, REPORT_LIGHT } from '../../art'
-import { POSE, ReportCard, walk, type Pose } from '../../cast'
+import { AGENT_COLOR, POSE, ReportCard, walk, type Pose } from '../../cast'
 import { Camera, Glow, Layer, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc, type BccState } from './bcc'
 import { Carry } from './carry'
 import { CARD, FRAME, SPOT } from './staging'
+
+/** The agent each report goes to (the dark road's goes to two; its card glows in Women safety's colour). */
+const AGENT_OF = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' } as const
 
 export const LEN = 8000
 export const FIGURE_AT = 7350
@@ -122,6 +125,15 @@ export function Cards({ t, shots, view, life, o = 1 }: { t: number; shots: Shot[
   const z = lensAt(t, shots, view).zoom
   return (
     <Layer depth={0.5}>
+      <defs>
+        <filter id="s1-card-dim" colorInterpolationFilters="sRGB">
+          <feComponentTransfer>
+            <feFuncR type="linear" slope={0.8} />
+            <feFuncG type="linear" slope={0.78} />
+            <feFuncB type="linear" slope={0.82} />
+          </feComponentTransfer>
+        </filter>
+      </defs>
       {IDS.map((id) => {
         const c = cardAt(id, t)
         if (!c) return null
@@ -136,8 +148,8 @@ export function Cards({ t, shots, view, life, o = 1 }: { t: number; shots: Shot[
           <g key={id} opacity={o}>
             {/* The phone's warm light; hers, on the dark road, is the warmest thing in the hold. */}
             <Glow x={px} y={py} r={(LIGHT.glow.phone.r * (id === 'dark' ? 2.2 : 1)) / z} color={PHONE.onFace} k={LIGHT.glow.phone.k * Math.max(c.bead, (id === 'dark' ? 0.9 : 0.5) * thread)} />
-            {/* A message of light: its own colour glowing softly behind the card. */}
-            {c.open > 0 && <Glow x={c.x} y={c.y} r={(260 * c.s) / z} color={col} k={0.35 * c.open} />}
+            {/* A message of light: its agent's colour glowing softly behind the card (ART's drift check, 00:35). */}
+            {c.open > 0 && <Glow x={c.x} y={c.y} r={(300 * c.s) / z} color={AGENT_COLOR[AGENT_OF[id]]} k={0.5 * c.open} />}
             {thread > 0 && (
               <g fill="none" strokeLinecap="round" opacity={thread * pulse}>
                 <path d={`M${px} ${py} Q${px + (bottom.x - px) * 0.2} ${bottom.y + bow} ${bottom.x} ${bottom.y}`} stroke={col} strokeWidth={10 / z} opacity={0.18} />
@@ -150,7 +162,8 @@ export function Cards({ t, shots, view, life, o = 1 }: { t: number; shots: Shot[
                 <circle cx={c.x} cy={c.y} r={9 / z} fill={PHONE.screen} />
               </g>
             )}
-            {c.open > 0 && <ReportCard id={id} x={c.x} y={c.y} s={(c.s / z) * (0.2 + 0.8 * c.open)} r={c.r} o={c.open} />}
+            {/* The paper dimmed (to 0.8), so the phones and the lamps lead and the cards are not the brightest whites. */}
+            {c.open > 0 && <g filter="url(#s1-card-dim)"><ReportCard id={id} x={c.x} y={c.y} s={(c.s / z) * (0.2 + 0.8 * c.open)} r={c.r} o={c.open} /></g>}
           </g>
         )
       })}
