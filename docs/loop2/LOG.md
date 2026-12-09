@@ -1223,3 +1223,12 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
     - the loop settles before the wordmark gets its own beat;
     - 2036 lit ward by ward along the chain;
     - larger horizon pictures.
+- 04:07 **Dry M7 #8** (three fresh jurors; balanced seeds 13007/13008; frames as filmed at 04:05: S1's 1.2 at `27ea0d4` with trails above the heads, S3's 4.3 at `b2172f4`, S2's 2.2 and 3.2, S1's 5.1, and 6.2 from loop2).
+  - **Against round 1: ours 6 of 6 again** (1.2 2–1, 2.2 2–1, 3.2 2–1, 4.3 3–0, 5.1 3–0, 6.2 3–0).
+  - **Against Fanproof: ours 2 (3.2, 6.2), Fanproof 4 (1.2, 2.2, 4.3, 5.1, each 3–0).** In #7 it was ours 4, Fanproof 2. Fanproof's frames are the same in both runs, so the swing is jury variance on frames that are close: 5.1 and 2.2 went from 2–1 for us to 0–3.
+  - The jurors' recurring words against ours:
+    - 1.2: "crossing arcs, dim background figures and a repeated label";
+    - 2.2: "the orbs never explained";
+    - 4.3: "a dim catalogue of tiny decorative trees";
+    - 5.1: "a busy tiled background and stray leader lines".
+  - M7's stop is round 1 only; Fanproof is reported (M7's line in DEMO-M.md). Small notes go to S1, S2 and S3 on those words.
