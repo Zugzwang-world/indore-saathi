@@ -21,13 +21,13 @@ export const N_TREES = Math.max(1, STILL.length || FIELD.length)
 export const back2 = (t: number) => anticipate(t, 8250, 1500, 0.05)
 
 /** The pool: it gathers from the tree's foot, then holds its size (the first tree's error, 1 by the file's scale). */
-export const pool2 = (t: number) => phase(t, 9200, 700, 'out')
+export const pool2 = (t: number) => phase(t, 8850, 500, 'out')
 
 /**
  * When tree i (0 the one tree) appears. The first four one at a time, each gap shorter than the last (each is its own
  * moment: its sip is large enough to see), then the rest faster and faster, the last of them at G1.
  */
-const FIRST = [10000, 10900, 11500, 11850, 12100]
+const FIRST = [10350, 11250, 11850, 12200, 12450]
 const G1 = 13000, POW = 1.7
 const T: number[] = (() => {
   const out = [0]
@@ -79,7 +79,7 @@ export const PILE: { x: number; y: number; row: number }[] = (() => {
   for (let k = ROWS.length - 1; k >= 0; k--) {
     const n = ROWS[k]
     const order = Array.from({ length: n }, (_, m) => m).sort((a, b) => Math.abs(a - (n - 1) / 2) - Math.abs(b - (n - 1) / 2))
-    for (const m of order) out.push({ x: (m - (n - 1) / 2) * 17, y: -k * 14, row: k })
+    for (const m of order) out.push({ x: (m - (n - 1) / 2) * 22, y: -k * 18, row: k })
   }
   return out
 })()
@@ -101,7 +101,10 @@ export function lift2(t: number, b: number): number {
   return phase(t, at, 440, 'inOut')
 }
 /** The heap gathers in the pit row by row from the floor up, as the pit opens. */
-export const heap2 = (t: number, row: number) => phase(t, 9150 + row * 70, 300, 'out')
+/** Bead b falls from one of the first tree's leaves into its place in the heap (list 4: the heap is that tree's
+ *  mistakes, dropping off it, the floor of the heap first); 0 on the leaf, 1 in place. */
+export const fall2 = (t: number, b: number) => phase(t, 8950 + (PILE_N - 1 - b) * 4, 450, 'in')
+export const heap2 = (t: number, b: number) => (fall2(t, b) > 0 ? 1 : 0)
 /** How many beads are left on the heap at t. */
 export const left2 = (t: number) => PILE.reduce((a, _, b) => a + (lift2(t, b) > 0 ? 0 : 1), 0)
 
@@ -111,8 +114,8 @@ export const wrongLabel2 = (t: number) => phase(t, 9500, 400, 'out')
 
 /** The camera's one idea: down to the floor with the stepping tree, so the grove stands over its pool. */
 export const SHOTS2: Shot[] = [
-  { at: 8000, x: 800, y: 430, zoom: 0.92 },
-  { at: 8250, x: 800, y: 434, zoom: 0.935, ease: 'inOut' },
-  { at: 9800, x: 800, y: 500, zoom: 1.15, ease: 'inOut' },
-  { at: 13200, x: 800, y: 504, zoom: 1.13, ease: 'out' },
+  { at: 8000, x: 790, y: 402, zoom: 0.97 },
+  { at: 8250, x: 800, y: 406, zoom: 1.015, ease: 'inOut' },
+  { at: 9800, x: 795, y: 613, zoom: 1.7, ease: 'inOut' },
+  { at: 13200, x: 795, y: 613, zoom: 1.7, ease: 'inOut' },
 ]

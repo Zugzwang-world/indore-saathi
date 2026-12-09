@@ -91,8 +91,10 @@ export const bundleOf = (trees: number) => Math.max(1, Math.min(8, Math.round(tr
  */
 export const BED = {
   rows: [0, 0.48],
-  cols: [[0.2, 0.4, 0.6, 0.8], [0.3, 0.5, 0.7, 0.9]],
-  doubt: { u: 0, d: -0.16 },
+  cols: [[0.28, 0.46, 0.64, 0.82], [0.37, 0.55, 0.73, 0.91]],
+  // List 4: the one apart stands in its own place between the two groups, a little back, with its name under it and
+  // above the floor's line (never under the baseline).
+  doubt: { u: 0, d: 0.3 },
 }
 export const PATCHES: Patch[] = (() => {
   const out: Patch[] = []
@@ -126,7 +128,7 @@ export const lanternAt = (p: Patch): { x: number; y: number } => ({ x: p.x - CRO
 
 /** The group's name sits on the floor in front of its front row, clear of the floor's channel (y 816). */
 export const bedFront = (kind: 'demand' | 'ttf') => {
-  const p = grovePoint((kind === 'demand' ? -1 : 1) * 0.5, 0)
+  const p = grovePoint((kind === 'demand' ? -1 : 1) * 0.55, 0)
   return { x: p.x, y: p.y + 26 }
 }
 
