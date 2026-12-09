@@ -13,18 +13,27 @@ import { Big, twoLines } from '../engine/common'
 import { C, FONT_DISPLAY, FONT_TEXT, arc, cam, lerp, lin, ph, shown, smooth } from '../engine/kit'
 import type { SceneArgs, SceneModule } from '../engine/types'
 import { figs } from '../figs'
+import { SHEET as B3, H, Rows as B3Rows } from './b3-parts'
 import { MarkDef, ROOT_CALM, TREE, Tree } from './b4-tree'
 
 const DURATION = 15000
-const KEYS: [number, number, number, number, number] = [1300, 5900, 8650, 10500, 15000]
+const KEYS: [number, number, number, number, number] = [1300, 5900, 8650, 10100, 15000]
 
-// --- the pour: the sheet carried in from beat 3; its rows leave it one after another and stream into the root
-const SHEET = { x: 250, y: 330, w: 400, rows: 18, pitch: 20, h: 13 }
-const POUR_AT = 100
-const POUR_N = SHEET.rows
-const POUR_STEP = 72
+// --- the pour: beat 3's sheet, drawn as S2's b3-parts draws it (the same rows, cells and pitch), 388 units wide and
+// centred at (250, 516). In the hand-off beat 3's poster shrinks onto exactly this sheet (its handOut's s is its pushed
+// sheet's width over 388), so the cut does not move. Its rows then leave it, top first, and stream into the root question.
+const IN = { x: 250, y: 516, w: 388 }
+const B3_ROWS = Math.max(1, H.rows.length)
+const B3_PITCH = Math.min(19, (B3.rowsEnd - B3.rows) / B3_ROWS)
+const B3_H = Math.max(4, B3_PITCH - 4)
+const B3_CX = (B3.x0 + B3.x1) / 2
+const B3_CY = (B3.top + B3.bottom) / 2
+const IN_K = IN.w / (B3.x1 - B3.x0)
+/** The pour waits for the hand-off (420 ms) to land the sheet, then empties it, top row first. */
+const POUR_AT = 450
+const POUR_STEP = 44
 const POUR_FLY = 820
-const SHEET_OUT = POUR_AT + POUR_N * POUR_STEP
+const SHEET_OUT = POUR_AT + B3_ROWS * POUR_STEP
 
 // --- each new tree corrects the last: a row of marks, the first model's trees, faster and faster
 const SHRINK = 6400
@@ -40,10 +49,11 @@ const rowXY = (i: number): [number, number] => [ROW.x0 + i * ROW.dx, ROW.y]
 
 // --- the seals: the row closes into one tree and hops into the first seal; after a hold, each other model forms from
 // its own few trees, one at a time, 80 ms apart
-const COLLAPSE = 9250
-const HOP = 9650
+const COLLAPSE = 8800
+const HOP = 9200
 const HOP_DUR = 450
-const OTHERS = 10800
+/** The first seal lands by HOP + 550; a 600 ms hold; then the others. */
+const OTHERS = HOP + 550 + 600
 const STEP = 80
 type Kind = 'demand' | 'ttf' | 'doubt'
 interface Model { id: string; agent?: AgentId; kind: Kind; trees: number }
@@ -59,9 +69,10 @@ const sealXY = (m: Model): [number, number] =>
 const formAt = (j: number) => (j === 0 ? HOP : OTHERS + (j - 1) * STEP)
 const sealAt = (j: number) => formAt(j) + 250
 const SPRIG_AT: [number, number][] = [[-30, 44], [0, 54], [30, 44]]
-/** The poster's sentence lands at 12.8 s; the running counts fade once it has. */
-const SAY_AT = 12300
-const FIGURE_AT = SAY_AT + 500
+/** The running counts settle, then leave before the poster's sentence arrives; it lands at 12.8 s. */
+const COUNTS_OUT = 12050
+const SAY_AT = 12350
+const FIGURE_AT = SAY_AT + 450
 
 /** The tree count: 1 to 6 with the first trees, then faster to the first model's count; then each model's true count
  *  as its seal forms, at an even pace, landing on the files' total. */
@@ -90,58 +101,46 @@ const wrong = (n: number) => (SW.length ? SW[Math.max(0, Math.min(SW.length, n) 
 
 const count = (n: number, final: string, done: boolean) => (done ? final : n.toLocaleString('en-IN'))
 
-/** A row of the history: the five buckets' cells and the last column, as one strip of segments. */
-const SEG = [6, 3, 3, 3, 3, 1.6]
-function Row({ x, y, w, h, o = 1, fill = C.muted }: { x: number; y: number; w: number; h: number; o?: number; fill?: string }) {
-  const gap = Math.max(2, w * 0.018)
-  const unit = (w - gap * (SEG.length - 1)) / SEG.reduce((a, b) => a + b, 0)
-  let cx = x - w / 2
-  return (
-    <g opacity={o}>
-      {SEG.map((n, i) => {
-        const r = <rect key={i} x={cx} y={y - h / 2} width={n * unit} height={h} rx={Math.min(3, h / 3)} fill={fill} opacity={i === SEG.length - 1 ? 0.6 : 1} />
-        cx += n * unit + gap
-        return r
-      })}
-    </g>
-  )
-}
-
-const slotY = (i: number) => SHEET.y + 8 + i * SHEET.pitch
-
-/** The sheet carried in from beat 3: rows of segments under the column groups' tabs. Each row's slot empties as it leaves. */
+/** Beat 3's sheet at beat 4's size and place. Each row goes as it leaves. */
 function Sheet({ t }: { t: number }) {
-  const o = 1 - ph(t, SHEET_OUT, 500)
+  const o = 1 - ph(t, SHEET_OUT, 400)
   if (o <= 0) return null
   return (
-    <g opacity={o}>
-      <rect x={SHEET.x - SHEET.w / 2 - 16} y={SHEET.y - 40} width={SHEET.w + 32} height={SHEET.rows * SHEET.pitch + 52} rx={16} fill={C.surface} />
-      <Row x={SHEET.x} y={SHEET.y - 18} w={SHEET.w} h={14} fill={C.map.major} />
-      {Array.from({ length: SHEET.rows }, (_, i) => {
-        const gone = i < POUR_N ? ph(t, POUR_AT + i * POUR_STEP, 160) : 0
-        return <Row key={i} x={SHEET.x} y={slotY(i)} w={SHEET.w} h={SHEET.h} o={lerp(0.6 + (0.4 * ((i * 7) % 5)) / 4, 0.1, gone)} />
-      })}
+    <g opacity={o} transform={`translate(${IN.x} ${IN.y}) scale(${IN_K.toFixed(4)}) translate(${-B3_CX} ${-B3_CY})`}>
+      <rect x={B3.x0} y={B3.top} width={B3.x1 - B3.x0} height={B3.bottom - B3.top} rx={16} fill={C.surface} />
+      <B3Rows at={(i) => (t < POUR_AT + i * POUR_STEP ? 1 : 0)} pitch={B3_PITCH} />
+      {[0, 1, 2].map((k) => (
+        <rect key={k} x={B3.x0 + 4} y={B3.rows + B3_ROWS * B3_PITCH + k * B3_PITCH} width={B3.x1 - B3.x0 - 8} height={B3_H} rx={4} fill={C.map.building} opacity={0.6 - k * 0.18} />
+      ))}
     </g>
   )
 }
 
-/** The rows stream out of the sheet, each from its own slot, on an even arc into the root's question. */
+/** Each row leaves its place in the sheet whole and flies on an even arc into the root's question, narrowing as it goes. */
 function Pour({ t }: { t: number }) {
   const root = TREE.root
   if (!root) return null
   const out: ReactElement[] = []
-  for (let i = 0; i < POUR_N; i++) {
+  for (let i = 0; i < B3_ROWS; i++) {
     const s = POUR_AT + i * POUR_STEP
     if (t < s || t > s + POUR_FLY) continue
     // half linear, half smooth: the rows spread along the path and read as a stream, not a pile at either end
     const p = (lin(t, s, POUR_FLY) + smooth(t, s, POUR_FLY)) / 2
-    const [x0, y0, x1, y1] = [SHEET.x, slotY(i), root.x + ((i % 5) - 2) * 70, root.y - root.h / 2 + 8]
+    const ry = B3.rows + i * B3_PITCH + B3_H / 2
+    const [x0, y0] = [IN.x, IN.y + (ry - B3_CY) * IN_K]
+    const [x1, y1] = [root.x + ((i % 5) - 2) * 70, root.y - root.h / 2 + 8]
     const cx = lerp(x0, x1, 0.35)
     const cy = Math.min(y0, y1) - 60
     const u = 1 - p
     const x = u * u * x0 + 2 * u * p * cx + p * p * x1
     const y = u * u * y0 + 2 * u * p * cy + p * p * y1
-    out.push(<Row key={i} x={x} y={y} w={lerp(SHEET.w, 130, p)} h={lerp(SHEET.h, 9, p)} o={1 - ph(t, s + POUR_FLY - 180, 180)} />)
+    const sx = lerp(IN_K, 130 / (B3.x1 - B3.x0 - 8), p)
+    const sy = lerp(IN_K, 0.6, p)
+    out.push(
+      <g key={i} opacity={1 - ph(t, s + POUR_FLY - 180, 180)} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-B3_CX} ${(-ry).toFixed(1)})`}>
+        <B3Rows at={(j) => (j === i ? 1 : 0)} pitch={B3_PITCH} />
+      </g>,
+    )
   }
   return <g>{out}</g>
 }
@@ -197,12 +196,12 @@ function Trees(a: SceneArgs): ReactElement {
   })
 
   const n = treeCount(t)
-  const landed = MODELS.filter((_, j) => t >= sealAt(j) + 200).length
+  const landed = MODELS.filter((_, j) => t >= sealAt(j) + 100).length
   const treesFig = fig('TREES_TOTAL')
   const modelsFig = fig('MODELS_N')
   const allIn = MODELS.length > 0 && landed === MODELS.length
   const row = shown(t, SHRINK + 500, 400, COLLAPSE, 400)
-  const counts = shown(t, SHRINK + 600, 400, FIGURE_AT, 400)
+  const counts = shown(t, SHRINK + 600, 400, COUNTS_OUT, 250)
   const heading = (k: Kind) => {
     const j = MODELS.findIndex((m) => m.kind === k)
     return j < 0 ? 0 : ph(t, sealAt(j) + 150, 400)
@@ -235,14 +234,15 @@ function Trees(a: SceneArgs): ReactElement {
       {/* 3. each new tree corrects the last */}
       <Big x={600} y={262} text={say('corrects')} v={v} o={row} k={1.25} />
       {marks}
-      <g opacity={row}>
+      {row > 0 && (<g opacity={row}>
         <text x={BAR.x - 22} y={BAR.y + BAR.h / 2 + 14} textAnchor="end" {...H}>{say('wrong')}</text>
         <rect x={BAR.x} y={BAR.y} width={BAR.w} height={BAR.h} rx={9} fill={C.map.building} />
         <rect x={BAR.x} y={BAR.y} width={BAR.w * wrong(n)} height={BAR.h} rx={9} fill={C.muted} />
-      </g>
+      </g>)}
 
-      {/* the counts: trees, then models; they settle on the files' figures and leave once the sentence has landed */}
-      <g opacity={counts}>
+      {/* the counts: trees, then models; they settle on the files' figures and leave before the sentence arrives (gone
+          from the drawing once faded, so the poster's text carries each number once) */}
+      {counts > 0 && (<g opacity={counts}>
         {treesFig && n > 0 && (
           <g>
             <use href={`#${mk}0`} transform={`translate(${BAR.x + BAR.w + 70} ${BAR.y + 12}) scale(1.4)`} />
@@ -255,7 +255,7 @@ function Trees(a: SceneArgs): ReactElement {
             <text x={BAR.x + 280} y={BAR.y + BAR.h / 2 + 17} {...num}>{count(landed, modelsFig, allIn)}</text>
           </g>
         )}
-      </g>
+      </g>)}
 
       {/* 4. the seals, one model at a time, in three groups under their questions */}
       {sprigs}
@@ -272,7 +272,7 @@ function Trees(a: SceneArgs): ReactElement {
       </text>
 
       {/* 5. the poster's words: the sentence lands by 12.8 s */}
-      <Big x={600} y={664} text={say('total')} v={v} o={ph(t, SAY_AT, 500)} k={1.5} />
+      <Big x={600} y={664} text={say('total')} v={v} o={ph(t, SAY_AT, 450)} k={1.5} />
       <text x={600} y={722} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={36} fill={C.muted} opacity={ph(t, SAY_AT + 150, 500)}>{say('lgbm')}</text>
       <Big x={600} y={826} text={say('once')} v={v} o={ph(t, SAY_AT + 300, 500)} k={1.15} />
     </g>
@@ -284,7 +284,8 @@ const mod: SceneModule = {
   Scene: Trees,
   keys: KEYS,
   figureAt: FIGURE_AT,
-  handIn: { x: SHEET.x, y: SHEET.y + (SHEET.rows * SHEET.pitch) / 2, s: 1 },
+  // the sheet's centre at its own size (388 units wide = s 1): beat 3's handOut is its sheet's centre, s its width over 388
+  handIn: { x: IN.x, y: IN.y, s: 1 },
   handOut: { x: 560, y: 344, s: 1 },
 }
 export default mod
