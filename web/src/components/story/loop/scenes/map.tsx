@@ -18,6 +18,11 @@ export const TILT = 0.5
 export const PLACES: Place[] = ((figs as unknown as { places?: Place[] }).places ?? []).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y))
 export const RAJWADA = 'rajwada'
 
+/** Where the city sits in beats 1 and 5: the same box, so it comes back exactly where it was. */
+export const CITY_BOX: MapBox = { x: 120, y: 40, w: 960, h: 440 }
+/** The chief's place under the city, in both beats. */
+export const CHIEF_AT: [number, number] = [600, 612]
+
 export interface MapFit {
   all: OnMap[]
   at: (id: string) => OnMap | undefined

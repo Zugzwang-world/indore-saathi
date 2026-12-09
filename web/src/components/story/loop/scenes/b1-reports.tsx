@@ -10,11 +10,11 @@ import { AgentNode, Chief, Citizen, ReportChip } from '../cast'
 import { Big } from '../engine/common'
 import { C, FONT_TEXT, arc, cam, lerp, ph, shown, smooth } from '../engine/kit'
 import type { SceneArgs, SceneModule } from '../engine/types'
-import { CityMap, mapFit, RAJWADA, type OnMap } from './map'
+import { CHIEF_AT, CITY_BOX, CityMap, mapFit, RAJWADA, type OnMap } from './map'
 
 const DURATION = 12000
-const FIT = mapFit({ x: 120, y: 40, w: 960, h: 440 })
-const CHIEF: [number, number] = [600, 612]
+const FIT = mapFit(CITY_BOX)
+const CHIEF = CHIEF_AT
 const ROW_Y = 792
 const agentX = (i: number) => 600 + (i - 3.5) * 132
 const AGENT_AT = new Map(AGENT_IDS.map((id, i) => [id, agentX(i)]))
@@ -53,13 +53,12 @@ function plan(agents: AgentId[]): AgentId[][] {
 const FROM = [0, 1, 2, 3, 4, 1, 3]
 const leaveAt = (k: number) => (k === 0 ? 3600 : 3800 + (k - 1) * 130)
 const FLY = 1100
-const landAt = (k: number) => leaveAt(k) + (k === 0 ? 1200 : FLY)
 /** The pile beside the chief: his on top. */
 const pile = (k: number): [number, number] => {
   const j = k === 0 ? 6 : k - 1
   return [CHIEF[0] + 92 + j * 5, CHIEF[1] - 6 - j * 9]
 }
-const downAt = (k: number) => 7500 + k * 150
+const downAt = (k: number) => 7700 + k * 150
 const DOWN = 700
 const LINE_TOP: [number, number] = [CHIEF[0], CHIEF[1] + 56]
 
@@ -119,7 +118,7 @@ function Reports(a: SceneArgs): ReactElement {
         s = CHIP_S
         if (own) {
           // his chip comes to rest on its agent, a little larger, with its amber tag
-          const rest = smooth(t, 9300, 800)
+          const rest = smooth(t, downAt(0) + DOWN, 700)
           y = lerp(y, ROW_Y - 84, rest)
           s = lerp(CHIP_S, REST_S, rest)
         } else {
@@ -139,7 +138,7 @@ function Reports(a: SceneArgs): ReactElement {
   const chiefIn = ph(t, 0, 600)
   const busy = ph(t, 4800, 800)
   const agentsOut = AGENT_IDS.map((id, i) => {
-    const p = smooth(t, 6400 + i * 90, 900)
+    const p = smooth(t, 6600 + i * 90, 900)
     return { id, p, x: lerp(CHIEF[0], agentX(i), p), y: lerp(CHIEF[1], ROW_Y, p), lit: ph(t, arrive.get(id) ?? Infinity, 300) }
   })
   const mineAt = people[0]
@@ -174,15 +173,15 @@ function Reports(a: SceneArgs): ReactElement {
       {chipEls}
       {restEls}
       {west && <Big x={west.x - 36} y={west.y - 70} text={say('citizens')} v={v} o={shown(t, 1400, 500)} color={C.fg} anchor="end" />}
-      <Big x={CHIEF[0] - 90} y={CHIEF[1] + 14} text={say('chief')} v={v} o={shown(t, 5300, 500)} anchor="end" />
-      <Big x={600} y={ROW_Y + 80} text={say("agents")} v={v} o={shown(t, 8700, 500)} />
+      <Big x={CHIEF[0] - 90} y={CHIEF[1] + 14} text={say('chief')} v={v} o={shown(t, 5200, 500)} anchor="end" />
+      <Big x={600} y={ROW_Y + 80} text={say("agents")} v={v} o={shown(t, 9000, 500)} />
       {sample && mineAt && (
         <text x={OPEN[0]} y={OPEN[1] + 74} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={30} fill={C.accent} stroke={C.bg} strokeWidth={7} paintOrder="stroke" opacity={shown(t, 2700, 300, 3600, 300)}>
           {sample}
         </text>
       )}
       {sample && (
-        <text x={AGENT_AT.get(chips[0][0]) ?? 0} y={ROW_Y - 140} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={30} fill={C.accent} stroke={C.bg} strokeWidth={7} paintOrder="stroke" opacity={ph(t, 9900, 500)}>
+        <text x={AGENT_AT.get(chips[0][0]) ?? 0} y={ROW_Y - 140} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={30} fill={C.accent} stroke={C.bg} strokeWidth={7} paintOrder="stroke" opacity={ph(t, 9100, 500)}>
           {sample}
         </text>
       )}
@@ -197,7 +196,7 @@ function lin01(t: number, start: number, dur: number): number {
 const mod: SceneModule = {
   duration: DURATION,
   Scene: Reports,
-  keys: [1800, 4300, 6300, 9200, DURATION],
+  keys: [1800, 3200, 6000, 9600, DURATION],
   // his chip at rest on its agent (sanitation's place in the row when the thread is the sample)
   handOut: { x: AGENT_AT.get('sanitation') ?? 0, y: ROW_Y - 84, s: REST_S },
 }
