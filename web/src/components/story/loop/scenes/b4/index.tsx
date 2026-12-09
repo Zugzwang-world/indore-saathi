@@ -168,7 +168,10 @@ function Grove({ t, uid }: { t: number; uid: string }) {
     const x = slot.x + (to.x - slot.x) * q
     const y = slot.y + (to.y - slot.y) * q - ARC3 * (0.35 + 0.65 * Math.min(1, depth)) * Math.sin(Math.PI * q)
     const s = Math.exp(Math.log(slot.s) + (Math.log(to.s) - Math.log(slot.s)) * q) * g
-    out.push(<use key={i} href={`#${uid}-mini`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={(0.75 * stage * (0.12 + 0.88 * depth) * (0.45 + 0.55 * (1 - phase(t, treeAt(i) + 150, 700, 'inOut'))) * (0.6 + 0.4 * g) * (1 - Math.pow(q, 0.5 + Math.min(1, depth)))).toFixed(3)} />)
+    const o = 0.75 * stage * (0.12 + 0.88 * depth) * (0.45 + 0.55 * (1 - phase(t, treeAt(i) + 150, 700, 'inOut'))) * (0.6 + 0.4 * g) * (1 - Math.pow(q, 0.5 + Math.min(1, depth)))
+    // A tree too faint to see is not drawn (the frame budget: step 3 carries the grove and the seventeen at once).
+    if (o < 0.04) continue
+    out.push(<use key={i} href={`#${uid}-mini`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={o.toFixed(3)} />)
   }
   return <g>{out}</g>
 }

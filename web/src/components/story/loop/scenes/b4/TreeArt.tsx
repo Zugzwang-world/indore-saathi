@@ -3,7 +3,7 @@
 // and the stream is the lead (the brightest thing); each fork is a gate; each leaf a blossom whose light is in
 // proportion to the tree's answer there (no digits). A picture of what it is given: no clock.
 import { memo, type ReactElement } from 'react'
-import { BARK, Branch, LABEL, Label, MODEL, Marble, SHADOW, mixLab } from '../../art'
+import { BARK, LABEL, Label, MODEL, Marble, SHADOW, mixLab } from '../../art'
 import { measure } from '../../cast'
 import { hash } from '../../kit'
 import { EDGE_TO, EDGES, INFLOW, LEAF_MAX, LEAVES, NODES, ROOT, SPLITS, STREAM_W, TRUNK, at, pathOf, type TEdge } from './tree'
@@ -62,21 +62,42 @@ const widths = (e: TEdge): [number, number] => {
   return e === TRUNK ? [LIMB_W(-1) * 1.15, LIMB_W(0)] : [LIMB_W(lv - 1), LIMB_W(lv)]
 }
 
-function Limbs({ grow, stream, dim, main }: { grow: Grow; stream: number; dim: number; main: (id: number) => boolean }) {
-  const all = [TRUNK, ...EDGES]
+/** ART's Branch look in two paths for a whole tree (the frame budget): the lit edge, the bark laid over it a little
+ *  towards the key's far side, so the models' violet shows only on the lit side (key from the upper left, 200 degrees). */
+const LIT = { x: Math.cos((200 * Math.PI) / 180), y: Math.sin((200 * Math.PI) / 180) }
+export function BarkTree({ bark, lit, litOn, w, litColor = TP.limb, onColor = TP.limb }: { bark: string; lit: string; litOn?: string; w: number; litColor?: string; onColor?: string }) {
+  const tf = `translate(${(LIT.x * w).toFixed(2)} ${(LIT.y * w).toFixed(2)})`
   return (
     <g>
+      <path d={lit} fill={litColor} transform={tf} />
+      {litOn && <path d={litOn} fill={onColor} transform={tf} />}
+      <path d={bark} fill={BARK.base} />
+    </g>
+  )
+}
+
+function Limbs({ grow, stream, dim, main }: { grow: Grow; stream: number; dim: number; main: (id: number) => boolean }) {
+  const all = [TRUNK, ...EDGES]
+  let on = '', off = ''
+  for (const e of all) {
+    const g = grow(e.to)
+    if (g <= 0) continue
+    const [w0, w1] = widths(e)
+    const d = taper(e, g, w0, w1)
+    if (main(e.to)) on += d
+    else off += d
+  }
+  return (
+    <g>
+      <BarkTree bark={on + off} lit={off} litOn={on} w={2.6} litColor={dim > 0.5 ? TP.limbDim : TP.limbOff} onColor={dim > 0.5 ? TP.limbDim : TP.limb} />
       {all.map((e) => {
         const g = grow(e.to)
         if (g <= 0) return null
         const off = e.length * (1 - g)
         const w = e.share * STREAM_W
-        const on = main(e.to)
         const dash = `${e.length.toFixed(1)} ${(e.length + 4).toFixed(1)}`
-        const [w0, w1] = widths(e)
         return (
           <g key={e.to}>
-            <Branch d={taper(e, g, w0, w1)} lit={dim > 0.5 ? TP.limbDim : on ? TP.limb : TP.limbOff} w={2.5} />
             {w > 0.35 && stream > 0 && (
               <path d={e.d} fill="none" stroke={TP.stream} strokeWidth={Math.max(0.8, w).toFixed(2)} strokeLinecap="round"
                 strokeDasharray={dash} strokeDashoffset={off.toFixed(1)} opacity={(0.3 + 0.5 * Math.min(1, e.share * 2)) * stream} />
@@ -366,19 +387,22 @@ const polyline = (e: TEdge, k: number) => e.pts.map(([x, y], i) => `${i ? 'L' : 
 export const MiniTreeDefs = memo(function MiniTreeDefs({ id, narrow }: { id: string; narrow: number }) {
   const stream = [TRUNK, ...EDGES].filter((e) => e.share > 0.2).map((e) => polyline(e, narrow)).join('')
   const f = (x: number) => nx(x, narrow)
+  const bark = [TRUNK, ...EDGES].map((e) => { const [w0, w1] = widths(e); return taper(e, 1, w0 * 1.7, w1 * 1.7, f) }).join("")
   return (
     <defs>
       <g id={id}>
         <ellipse cx={FOOT_X} cy={TRUNK.pts[0][1] + 4} rx={120} ry={24} fill={SHADOW} opacity={0.42} />
         {/* ART: a tree is a tree; drawn small, so its limbs are drawn thicker and its lit edge wider to stay a tree. */}
-        {[TRUNK, ...EDGES].map((e) => {
-          const [w0, w1] = widths(e)
-          return <Branch key={e.to} d={taper(e, 1, w0 * 1.7, w1 * 1.7, f)} lit={TP.limb} w={7} />
-        })}
+        <BarkTree bark={bark} lit={bark} w={7} />
         <path d={stream} fill="none" stroke={TP.stream} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" opacity={0.22} />
+        <radialGradient id={`${id}-leaf`} cx="0.38" cy="0.34" r="0.7">
+          <stop offset="0" stopColor={MODEL.core} />
+          <stop offset="0.45" stopColor={MODEL.glow} />
+          <stop offset="1" stopColor={MODEL.deep} />
+        </radialGradient>
         {LEAVES.map((n) => {
           const v = leafK(n.leaf ?? 0)
-          return <Marble key={n.id} x={nx(n.x, narrow)} y={n.y - 6} r={10 + 8 * v} kind="violet" k={0.35 + 0.5 * v} glow={false} light={200} />
+          return <circle key={n.id} cx={nx(n.x, narrow).toFixed(1)} cy={n.y - 6} r={(10 + 8 * v).toFixed(1)} fill={`url(#${id}-leaf)`} opacity={0.7 + 0.3 * v} />
         })}
       </g>
     </defs>
