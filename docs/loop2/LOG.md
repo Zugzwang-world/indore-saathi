@@ -1479,3 +1479,14 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **S1, due 05:30:** 5.2's history marble. Four reads in a row asked for it; one full-size marble arcs from the lamp into BCC's row.
   - **S3, due 05:30:** 4.3's lanterns glow on the end frame, and the moment "trained once" lights all 17 reads as one flare. Light only.
   - **LOOP, due 05:25:** hide the ring's year row on the closing page. It repeats the main timeline, and DECISIONS 260 already says the closing flight drops it.
+- 05:09 **The final record round, critic B so far:**
+  - 1.1: 3,3,2,4,3,3,3,3,4
+  - 1.2: 3,3,3,3,3,3,3,2,4
+  - 5.1: 3,3,2,3,2,3,3,3,4
+  - 5.2: 2,3,3,4,3,3,2,2,4
+  - 6.1: 2,2,2,3,2,3,2,2,4
+  - 6.2: 3,3,2,3,2,3,3,2,3
+  - 6.3: 2,2,3,3,2,3,2,2,4
+- 05:09 **Kept: 2027 lighting at 6.1's hold.** B reads it as "one night moving the year a whole notch", but the brief asks for it ("the year mark 2027 newly lit", 6.1's hold).
+- 05:09 **Kept: 6.2's "Day 90" after 6.1's "181 nights"** (B's true 3). Day 1 and Day 90 are the model's checkpoints from the half year, and the step says so; the report notes it as a place a stranger may stumble.
+- 05:09 **Taken: 2.1's headings.** Critic A scored 2.1's true at 3, because the report's words land in a jar under "From the city". S2's list 11 moves the headings off the mixed jar; due 05:25.
