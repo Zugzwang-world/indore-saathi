@@ -16,14 +16,15 @@
 //   node scripts/loop/capture.mjs perf [--beat N] [--step K]               each step's work per frame (median, p95, worst) and
 //                                                                          the gaps between frames, at 1920x1080 (KIT's measure)
 //   node scripts/loop/capture.mjs mp4 --beat N --step K | --beat N | --chapter [--hold 2000]   30 fps, silent
-//   node scripts/loop/capture.mjs board                                    the ?board page, whole
+//   node scripts/loop/capture.mjs board [--keys]                           the ?board page, whole; --keys the storyboard
+//                                                                          (two key poses and the end frame a step), 1920 wide
 //   node scripts/loop/capture.mjs strip [--tile 1280] [--out DIR]          every screen's end frame, eight to a row, under
 //                                                                          ART's colour script: chapter-strip-TILE.png
 //   node scripts/loop/capture.mjs pair --a A.png --b B.png [--seed 7]       two pictures side by side, sides shuffled by the
 //                                                                          seed; the mapping is written to a JSON beside it
 // Options: --url (default $LOOP_URL or http://localhost:5401/), --port P (http://localhost:P/), --out (default
 //          $OUT2/<lane> or out/loop-2/<lane>; the lane from --lane, else .kit/lane.json, else "lead"), --size WxH,
-//          --nowords (the band's words hidden), --noskin [grain|edge] (the stage's grain and edge off, or one), --bare (the drawing alone), --reduced (reduced motion), --name (file prefix).
+//          --nowords (the band's words hidden), --noskin [grain|edge] (the stage's grain and edge off, or one), --gpu (composite on the GPU), --query K=V (more of the dev page's query), --bare (the drawing alone), --reduced (reduced motion), --name (file prefix).
 // Deterministic: every frame comes from the capture clocks (?capture: window.__start, __tick, __seek), never real time. The
 // stage's own CSS motion (the band's fade, the arrival's and the closing page's builds) is paused and set to each frame's ms.
 import { execFileSync } from 'node:child_process'
@@ -53,6 +54,7 @@ const bare = Boolean(opt('bare', false))
 const nowords = Boolean(opt('nowords', false))
 const reduced = Boolean(opt('reduced', false))
 const noskin = opt('noskin', false)
+const extra = opt('query', '')
 const prefix = opt('name', undefined)
 const FPS = 30
 const FRAME = 1000 / FPS
@@ -84,7 +86,20 @@ if (what === 'pair') {
 
 // Filming: --disable-partial-raster, so each frame is rastered whole and a picture depends only on the page as it is now
 // (KIT's bridge proof: byte-equal frames in order and shuffled). perf measures the browser as a visitor has it, without.
-const browser = await launch({ args: what === 'perf' ? [] : ['--disable-partial-raster'] })
+// --gpu: composite on the machine's GPU (ANGLE on Metal; the same switches as SETS's sets/dev/perf.mjs). Without it
+// headless Chromium composites in software (SwiftShader). Checked 10 Dec 2026 on this Mac: WebGL's renderer reads
+// "ANGLE Metal Renderer: Apple M4" with these switches, "SwiftShader" without; report.renderer says which ran.
+const GPU = opt('gpu', false) ? ['--use-angle=metal', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] : []
+const browser = await launch({ args: what === 'perf' ? GPU : ['--disable-partial-raster', ...GPU] })
+{
+  const p = await (await browser.newContext()).newPage()
+  report.renderer = await p.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl')
+    const d = gl?.getExtension('WEBGL_debug_renderer_info')
+    return gl ? (d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) : 'no webgl'
+  })
+  await p.context().close()
+}
 
 async function open(w, h, query, nw = nowords) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference' })
@@ -92,7 +107,7 @@ async function open(w, h, query, nw = nowords) {
   const errors = []
   page.on('pageerror', (e) => errors.push(String(e)))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-  const qs = `${query}${nw ? '&nowords' : ''}${noskin === true ? '&noskin' : noskin ? `&noskin=${noskin}` : ''}`
+  const qs = `${query}${nw ? '&nowords' : ''}${noskin === true ? '&noskin' : noskin ? `&noskin=${noskin}` : ''}${extra ? `&${extra}` : ''}`
   await page.goto(`${BASE}?${qs}`, { waitUntil: 'networkidle' })
   await page.evaluate(() => Promise.all([window.__ready, document.fonts?.ready]))
   await page.waitForTimeout(200)
@@ -399,7 +414,7 @@ async function perf() {
         }
       }, [k, 1000 / 60])
       const ok = res.work.median <= 12 && res.work.worst <= 33
-      const line = `${n}.${k + 1} at ${w}x${h}, ${res.nodes} SVG nodes: work median ${res.work.median} ms, p95 ${res.work.p95}, worst ${res.work.worst}; gaps median ${res.gaps.median}, worst ${res.gaps.worst}, ${res.over33} over 33 ms of ${res.frames}: ${ok ? 'inside' : 'OVER'} the budget`
+      const line = `${n}.${k + 1}${GPU.length ? ' (gpu)' : ''} at ${w}x${h}, ${res.nodes} SVG nodes: work median ${res.work.median} ms, p95 ${res.work.p95}, worst ${res.work.worst}; gaps median ${res.gaps.median}, worst ${res.gaps.worst}, ${res.over33} over 33 ms of ${res.frames}: ${ok ? 'inside' : 'OVER'} the budget`
       console.log(line)
       report.perf.push({ beat: n, step: k + 1, line, ok, ...res, errors })
       await ctx.close()
@@ -537,9 +552,13 @@ async function strip() {
 }
 
 async function board() {
-  const [w, h] = sizeOf('1440x900')
-  const { ctx, page, errors } = await open(w, h, 'board&capture')
-  const f = join(OUT, `${tag('board')}-${w}.png`)
+  // --keys: the storyboard (?board&keys), each step's two key poses and its end frame in a row, 1920 wide.
+  const keys = Boolean(opt('keys', false))
+  const [w, h] = sizeOf(keys ? '1920x1080' : '1440x900')
+  const tw = Math.floor((w - 48 - 24) / 3)
+  const { ctx, page, errors } = await open(w, h, keys ? `board&keys&w=${tw}&capture` : 'board&capture')
+  await page.waitForTimeout(400)
+  const f = join(OUT, `${tag(keys ? 'board-keys' : 'board')}-${w}.png`)
   await page.screenshot({ path: f, fullPage: true })
   report.board = f
   report.errors = errors

@@ -5,6 +5,7 @@
 //      &capture               the capture's clocks (no bar)    &nowords  the band's words hidden
 //      &noskin[=grain|edge]  the stage's grain and edge off, or one of them (to compare)
 //   ?board                    every screen's end frame in one grid: the arrival, the 14 steps, the closing page
+//   ?board&keys               the storyboard: each step's first two key poses and its end frame in a row (&w= tile px)
 //   ?cast                     cast/sheet.tsx's CastSheet, if it exports one
 //   ?sets                     BccSet at dusk, night and dawn; CitySet; MachineSet in its three parts
 //   ?ring                     the Ring at k 0, 0.5 and 1, and the Arrival
@@ -23,7 +24,7 @@ import { CAPTURE, URL_STILL } from '../engine/clock'
 import { SAFE_H, SAFE_W } from '../engine/kit'
 import {
   BeatDrawing, CLOSING, LoopStage, RING_STAGE, beatOf, holdLife, lengthOf, lineOf, loopGo, loopNext, loopPrev, loopSeek, playLoop, spanOf,
-  stageView, titleOf, toPx, useLife, useLoop, yearsOf, EdgeBox, GrainBox, edgeOf,
+  stageView, titleOf, toPx, useLife, useLoop, yearsOf, EdgeBox, GrainBox, edgeOf, ringK,
 } from '../engine/stage'
 import { EDGE } from '../art'
 const EDGE_O = EDGE.o
@@ -115,12 +116,13 @@ function BareBeat({ n }: { n: number }) {
     <div className="dv-barebox">
       <BeatDrawing at={n} t={s.at === n ? s.t : lengthOf(n)} step={s.at === n ? s.step : 0} life={life} view={view} uid={`bare${n}`} className="dv-svg" />
       <EdgeBox k={s.at === n ? edgeOf(s) : EDGE_O} />
+      <GrainBox />
     </div>
   )
 }
 
 /** One screen as the stage shows it held, drawn at 1280x720 (then scaled by its tile): the scene, the band, the label. */
-function StillScreen({ at, step }: { at: number; step: number }) {
+function StillScreen({ at, step, t: tAt }: { at: number; step: number; t?: number }) {
   const W = 1280, H = 720
   const m = stageMeasures(W, H)
   if (at === 0) {
@@ -136,22 +138,22 @@ function StillScreen({ at, step }: { at: number; step: number }) {
     return <div className="dv-screen" style={{ width: W, height: H }}><div className="lp-futurebox" style={{ bottom: m.foot }}><Future arrived={false} still /><EdgeBox k={1} /></div><GrainBox /></div>
   }
   const { view, s } = stageView(W, H, { l: 12, t: m.band, b: m.foot })
-  const [, end] = spanOf(at, step)
-  // A step that ends with the loop large (beat 6 step 1) shows it at its place on the stage.
-  const large = Boolean(beatOf(at)?.steps[step]?.ring?.large)
+  const [, stepEnd] = spanOf(at, step)
+  const end = tAt ?? stepEnd
+  const held = { at, step, state: 'held' as const, t: end, far: at, again: false }
+  // The ring where the stage has it at this moment (k a picture of t inside a beat: thumbnail 0, large 1).
+  const k = ringK(held, 0)
   const [rx, ry] = toPx(view, W, RING_STAGE.x, RING_STAGE.y)
   const rd = 2 * RING_STAGE.r * s
-  const years = yearsOf({ at, step, state: 'held', t: end, far: at, again: false })
+  const tb = { x: 18 + m.thumb / 2, y: m.band / 2, d: m.thumb }
+  const rb = { x: tb.x + (rx - tb.x) * k, y: tb.y + (ry - tb.y) * k, d: tb.d + (rd - tb.d) * k }
+  const years = yearsOf(held)
   return (
     <div className="dv-screen lp-stage" style={{ width: W, height: H, ['--lp-band' as string]: `${m.band}px`, ['--lp-thumb' as string]: `${m.thumb}px`, ['--lp-foot' as string]: `${m.foot}px` }}>
       <div className="lp-scenebox" style={{ left: 0, width: W }}><BeatDrawing at={at} t={end} step={step} life={0} view={view} uid={`st${at}-${step}`} /><EdgeBox k={edgeOf({ at, step, t: end })} /></div>
       <GrainBox />
       <div className="lp-band"><div className="lp-band-words"><h3 className="lp-title">{titleOf(at)}</h3><p className="lp-line">{lineOf(at, step)}</p></div></div>
-      {large ? (
-        <div className="lp-ring" style={{ left: rx - rd / 2, top: ry - rd / 2, width: rd, height: rd }}><Ring k={1} at={6} state="held" life={0} years={years} /></div>
-      ) : (
-        <div className="lp-ring" style={{ left: 18, top: (m.band - m.thumb) / 2, width: m.thumb, height: m.thumb }}><Ring k={0} at={at <= 5 ? at : 6} state="held" life={0} years={years} /></div>
-      )}
+      <div className="lp-ring" style={{ left: rb.x - rb.d / 2, top: rb.y - rb.d / 2, width: rb.d, height: rb.d }}><Ring k={k} at={at <= 5 ? at : 6} state="held" life={0} years={years} /></div>
     </div>
   )
 }
@@ -182,6 +184,46 @@ function Board() {
       {!CAPTURE && <h1>The board: every screen's end frame</h1>}
       {ColourScript && <div className="dv-script-strip"><ColourScript /></div>}
       <div className="dv-grid">{tiles}</div>
+    </div>
+  )
+}
+
+/** The first two of a step's keys (inside the step, before its end), filled with even thirds when it names fewer. */
+function keyTimes(at: number, step: number): { t: number; key: boolean }[] {
+  const [start, end] = spanOf(at, step)
+  const keys = [...new Set(beatOf(at)?.steps[step]?.keys ?? [])].filter((x) => x > start && x < end).sort((a, b) => a - b).slice(0, 2)
+  const out = keys.map((t) => ({ t, key: true }))
+  for (const f of [1 / 3, 2 / 3]) if (out.length < 2) out.push({ t: Math.round(start + f * (end - start)), key: false })
+  return out.sort((a, b) => a.t - b.t)
+}
+
+/** ?board&keys: the storyboard, each step's first two key poses and its end frame side by side, one row a step; the
+ *  arrival and the closing page as single frames; the colour script's strip above. */
+function KeyBoard() {
+  const w = Number(q.get('w') ?? 600)
+  const rows: ReactNode[] = [<div key="a" className="dv-keyrow"><Tile w={w} label="The arrival" href="?chapter"><StillScreen at={0} step={0} /></Tile></div>]
+  BEATS.forEach((b, i) => b.steps.forEach((st, j) => {
+    const at = i + 1
+    const [start, end] = spanOf(at, j)
+    const name = `${at}.${j + 1} ${st.id}${LANDED[i] ? '' : ' (stub)'}`
+    const sec = (t: number) => `${((t - start) / 1000).toFixed(2)} s`
+    rows.push(
+      <div key={`${i}-${j}`} className="dv-keyrow">
+        {keyTimes(at, j).map((x, n) => (
+          <Tile key={n} w={w} label={`${name} · ${x.key ? `key ${n + 1}` : `(no key) ${n + 1}`} · ${sec(x.t)}`} href={`?beat=${at}&step=${j + 1}`}>
+            <StillScreen at={at} step={j} t={x.t} />
+          </Tile>
+        ))}
+        <Tile w={w} label={`${name} · end · ${sec(end)}`} href={`?beat=${at}&step=${j + 1}&still`}><StillScreen at={at} step={j} /></Tile>
+      </div>,
+    )
+  }))
+  rows.push(<div key="c" className="dv-keyrow"><Tile w={w} label="The closing page"><StillScreen at={CLOSING} step={0} /></Tile></div>)
+  return (
+    <div className="dv-board">
+      {!CAPTURE && <h1>The storyboard: each step's two key poses and its end frame</h1>}
+      {ColourScript && <div className="dv-script-strip"><ColourScript /></div>}
+      {rows}
     </div>
   )
 }
@@ -317,7 +359,7 @@ function Index() {
 function Dev() {
   const beat = q.get('beat')
   if (beat !== null) return <BeatPage n={Number(beat) || 1} />
-  if (q.has('board')) return <Board />
+  if (q.has('board')) return q.has('keys') ? <KeyBoard /> : <Board />
   if (q.has('script')) return ColourScript ? <div className="dv-board"><ColourScript /></div> : <p className="dv-note">No loop/art/script.tsx yet.</p>
   if (q.has('cast')) return <Cast />
   if (q.has('sets')) return <Sets />

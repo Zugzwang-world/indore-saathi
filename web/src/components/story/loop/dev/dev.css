@@ -27,6 +27,7 @@ a { color: var(--accent2); }
 .dv-board h1 { font: 900 36px/1 var(--font-display); margin: 0 0 18px; }
 .dv-board h2 { font: 800 20px/1.2 var(--font-display); margin: 26px 0 10px; }
 .dv-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.dv-keyrow { display: flex; gap: 12px; margin: 0 0 12px; }
 .dv-tile { margin: 0; outline: 1px solid var(--line); background: var(--bg); }
 .dv-tile-in { position: relative; overflow: hidden; }
 .dv-screen { position: relative; overflow: hidden; background: var(--bg); }

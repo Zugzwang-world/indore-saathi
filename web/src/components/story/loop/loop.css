@@ -1,7 +1,9 @@
 /* Chapter 6, the loop (B14 ENGINE): one stage. The arrival; six beats stepped by hand under a band; the closing page.
    Nothing scrolls inside it. Every word on the stage is 18 px or more at 1280x720. The page's tokens (styles.css). */
 .lp-root { position: relative; height: 100%; min-height: 0; }
-.lp-stage { overflow: visible; }
+/* The stage stands on the ground (#17112A): the arrival box's edge fades to it, so what lies behind the head must be the
+   same, whatever page wraps the stage (a .story glow behind it made a seam at the box's left edge). */
+.lp-stage { overflow: visible; background: var(--bg); }
 
 /* The scene: the whole stage, back under the story's rail to the window's edge (left and width set inline). It clips. */
 .lp-scenebox { position: absolute; z-index: 0; top: 0; bottom: 0; overflow: hidden; contain: strict; }
