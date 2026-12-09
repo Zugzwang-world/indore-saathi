@@ -41,6 +41,27 @@ export function bone(x: number, y: number, a: number, l: number): [number, numbe
   return [x + Math.sin(rad(a)) * l, y + Math.cos(rad(a)) * l]
 }
 
+/**
+ * Two-bone reach: the angles (bone's convention) that put the end of an arm or leg from (sx, sy) at (tx, ty), with the
+ * middle joint on the lower side (an elbow that drops, a knee that bends forward with bend -1). Returns [a1, rel].
+ */
+export function reach(sx: number, sy: number, tx: number, ty: number, l1: number, l2: number, bend: 1 | -1 = 1): [number, number] {
+  const dx = tx - sx, dy = ty - sy
+  const D = Math.max(0.5, Math.min(Math.hypot(dx, dy), l1 + l2 - 0.25))
+  const ad = (Math.atan2(dx, dy) * 180) / Math.PI
+  const c1 = Math.max(-1, Math.min(1, (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D)))
+  const c2 = Math.max(-1, Math.min(1, (l1 * l1 + l2 * l2 - D * D) / (2 * l1 * l2)))
+  const alpha = (Math.acos(c1) * 180) / Math.PI
+  const beta = (Math.acos(c2) * 180) / Math.PI
+  return [ad - bend * alpha, bend * (180 - beta)]
+}
+
+/** Ease in and out, for blends between two held states. */
+export const smooth01 = (p: number) => {
+  const x = clamp01(p)
+  return x * x * (3 - 2 * x)
+}
+
 /** The stub palette, until ART's tokens land (loop/art/). Every colour a piece uses comes from here, by role. */
 export const PAL = {
   ink: C.bezel,

@@ -7,7 +7,7 @@ import type { AgentId } from '../../../../../../shared/types'
 import AGENTS from '../../../../../../content/agents.json'
 import type { BucketId } from '../../data'
 import { summit } from '../../data'
-import { box, circ, clamp01, j, mix, PAL, tf, type At, type Pose } from '../things/base'
+import { bone, box, circ, clamp01, j, mix, PAL, reach, smooth01, tf, type At, type Pose } from '../things/base'
 
 const ink = { stroke: PAL.ink, strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
 const FONT = "Nunito, 'Noto Sans Devanagari', system-ui, sans-serif"
@@ -37,16 +37,20 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
   const look = j(pose, 'look')
   const read = clamp01(j(pose, 'read'))
   const glow = clamp01(j(pose, 'glow', 0.6))
-  const aF = mix(j(pose, 'armF', 12), 120, read)
-  const aB = mix(j(pose, 'armB', 12), 120, read)
+  // each arm: out from hanging by its angle; `read` reaches both hands in front of the chest, holding up what he reads
   const arm = (side: 1 | -1, a: number) => {
-    const r = (a * Math.PI) / 180
     const sx = side * 40, sy = -176
-    const hx = sx + side * Math.sin(r) * 78, hy = sy + Math.cos(r) * 78
-    return { d: `M${sx} ${sy} L${hx.toFixed(1)} ${hy.toFixed(1)}`, hx, hy }
+    const r = (a * Math.PI) / 180
+    const free: [number, number] = [sx + side * Math.sin(r) * 76, sy + Math.cos(r) * 76]
+    const k = smooth01(read)
+    const tx = mix(free[0], side * 26, k), ty = mix(free[1], -170, k)
+    const [a1, rel] = reach(side * sx, sy, side * tx, ty, 42, 38, 1)
+    const m = bone(side * sx, sy, a1, 42), e = bone(m[0], m[1], a1 + rel, 38)
+    const d = `M${sx} ${sy} L${(side * m[0]).toFixed(1)} ${m[1].toFixed(1)} L${(side * e[0]).toFixed(1)} ${e[1].toFixed(1)}`
+    return { d, hx: side * e[0], hy: e[1] }
   }
-  const F = arm(1, aF)
-  const B = arm(-1, aB)
+  const F = arm(1, j(pose, 'armF', 12))
+  const B = arm(-1, j(pose, 'armB', 12))
   const C = CHIEF_COLOR
   return (
     <g transform={tf(x, y, s)} opacity={o}>
@@ -64,10 +68,10 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
       <g transform={`translate(${(look * 10).toFixed(1)} 0)`}>
         <path d="M-36 -196 L-30 -250 H30 L36 -196 Z" fill="#3A3060" {...ink} />
         <circle cx={0} cy={-226} r={30} fill={C} opacity={0.25 + 0.6 * glow} />
-        <Icon d={CHIEF_ICON} size={46} color={PAL.paper} w={1.4} />
+        <g transform="translate(0 -226)"><Icon d={CHIEF_ICON} size={46} color={PAL.paper} w={1.4} /></g>
         <path d="M-42 -250 L0 -276 L42 -250 Z" fill="#2C2448" {...ink} />
       </g>
-      {holding && <g transform={`translate(${F.hx.toFixed(1)} ${F.hy.toFixed(1)})`}>{holding}</g>}
+      {holding && <g transform={`translate(${mix(F.hx, (F.hx + B.hx) / 2, smooth01(read)).toFixed(1)} ${mix(F.hy, (F.hy + B.hy) / 2 - 24, smooth01(read)).toFixed(1)})`}>{holding}</g>}
     </g>
   )
 }

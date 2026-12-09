@@ -2,7 +2,7 @@
 // facing right (flip: left), PERSON_H (220) units tall at s 1, with a large head and a face that reads. Every joint is a
 // number in a Pose (docs/loop2/lanes/CAST-T.md lists them); a scene gives the pose, the figure never reads the clock.
 import type { ReactNode } from 'react'
-import { bone, box, circ, clamp01, j, mix, PAL, tf, type At, type Pose } from '../things/base'
+import { bone, box, clamp01, j, mix, PAL, reach, smooth01, tf, type At, type Pose } from '../things/base'
 
 /** How a body is dressed. Colours by role; shapes by kind. */
 export interface Dress {
@@ -28,6 +28,8 @@ const SH = { f: [10, -146] as const, b: [-6, -148] as const }
 const HIP = { f: [7, -90] as const, b: [-7, -90] as const }
 const ARM = [38, 34]
 const LEG = [46, 44]
+/** Where the hand holds the phone up, in front of the face (body units). */
+const PHONE_AT: [number, number] = [50, -166]
 
 export interface FigureProps extends At {
   pose?: Pose
@@ -149,12 +151,14 @@ function Torso({ d, shrug }: { d: Dress; shrug: number }) {
   )
 }
 
-/** The phone, in the hand's frame: a dark slab, its screen lit by `glow`. */
+/** The phone held up, in the hand's place, upright: a dark slab seen edge-on, its screen towards the face lit by `glow`,
+ * and the screen's light falling back on the face. */
 export function PhoneInHand({ glow = 0 }: { glow?: number }) {
   return (
-    <g transform="rotate(-90)">
-      <rect x={-7} y={-26} width={14} height={24} rx={3} fill={PAL.ink} />
-      <rect x={-5.2} y={-24} width={10.4} height={19} rx={1.8} fill={glow > 0 ? PAL.amber : PAL.dead} opacity={glow > 0 ? 0.35 + 0.65 * glow : 1} />
+    <g>
+      {glow > 0 && <path d="M-4 -26 L-44 -40 L-44 4 L-4 -4 Z" fill={PAL.amber} opacity={0.18 * glow} />}
+      <rect x={-6} y={-30} width={13} height={28} rx={3} fill={PAL.ink} />
+      <rect x={-6} y={-28} width={4} height={24} rx={1.5} fill={glow > 0 ? PAL.amber : PAL.dead} opacity={glow > 0 ? 0.4 + 0.6 * glow : 1} />
     </g>
   )
 }
@@ -168,9 +172,16 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind }: F
   const shrug = clamp01(j(p, 'shrug'))
   const phone = clamp01(j(p, 'phone'))
   const glow = clamp01(j(p, 'glow'))
-  // the front arm: its own angles, blended towards the phone-up pose by `phone`
-  const aF = mix(j(p, 'armF', 6), 72, phone)
-  const eF = mix(j(p, 'elbowF', 8), 104, phone)
+  // the front arm: its own angles; `phone` reaches the hand to the phone-up place in front of the face (two-bone reach)
+  const shF: [number, number] = [SH.f[0] - 2 * clamp01(j(p, 'shrug')), SH.f[1] + clamp01(j(p, 'shrug')) * 6]
+  let aF = j(p, 'armF', 6)
+  let eF = j(p, 'elbowF', 8)
+  if (phone > 0) {
+    const restMid = bone(shF[0], shF[1], aF, ARM[0])
+    const rest = bone(restMid[0], restMid[1], aF + eF, ARM[1])
+    const k = smooth01(phone)
+    ;[aF, eF] = reach(shF[0], shF[1], mix(rest[0], PHONE_AT[0], k), mix(rest[1], PHONE_AT[1], k), ARM[0], ARM[1])
+  }
   const aB = j(p, 'armB', -6) - shrug * 6
   const eB = j(p, 'elbowB', 6)
   const shY = shrug * 6
@@ -200,16 +211,18 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind }: F
           <HairBack d={dress} />
           <circle r={HEAD.r} fill={dress.skin} {...ink} />
           <circle cx={-22 + 6 * j(p, 'turn')} cy={2} r={6} fill={dress.skin} {...ink} strokeWidth={2} />
-          {dress.beard && <path d="M-6 10 Q12 34 30 10 Q26 24 12 26 Q0 24 -6 10 Z" fill={dress.hair} />}
+          {dress.beard && <path d="M-14 12 Q6 46 31 12 Q28 26 12 31 Q-4 30 -14 12 Z" fill={dress.hair} />}
           <Face pose={p} />
           <HairFront d={dress} />
           {glow > 0 && phone > 0.5 && <ellipse cx={14} cy={2} rx={26} ry={30} fill={PAL.amber} opacity={0.28 * glow * phone} />}
         </g>
         <Stroke d={armF.d} w={14} color={dress.top} />
-        <g transform={`translate(${armF.end[0].toFixed(1)} ${armF.end[1].toFixed(1)}) rotate(${(90 - handA).toFixed(1)})`}>
-          {phone > 0.02 && <g opacity={Math.min(1, phone * 3)}><PhoneInHand glow={glow} /></g>}
-          {holding}
-        </g>
+        {holding && <g transform={`translate(${armF.end[0].toFixed(1)} ${armF.end[1].toFixed(1)}) rotate(${(90 - handA).toFixed(1)})`}>{holding}</g>}
+        {phone > 0.02 && (
+          <g transform={`translate(${armF.end[0].toFixed(1)} ${armF.end[1].toFixed(1)}) rotate(${(-14 * phone).toFixed(1)})`} opacity={Math.min(1, phone * 3)}>
+            <PhoneInHand glow={glow} />
+          </g>
+        )}
         <circle cx={armF.end[0]} cy={armF.end[1]} r={7.5} fill={dress.skin} {...ink} strokeWidth={2} />
       </g>
     </g>
