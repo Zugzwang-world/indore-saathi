@@ -5,6 +5,11 @@
 // words) counts as held; a chance of tonight's may be written as a percent beside its ten evenings. Free: no paid call.
 //
 //   node scripts/loop/check.mjs URL [--size 1920x1080] [--shots DIR] [--wait MS] [--json]
+//   node scripts/loop/check.mjs --timing URL [--json]      gate M8: each step's length from the stage's own registry (the
+//        dev page's window.__scene.steps, which the store plays: loop/scenes/index.ts, a beat's module or its stub), its
+//        rate and hold from loop.json (what the store reads), the total at rate 1, the arrival's build and the closing
+//        page's build (its CSS build animations, from document.getAnimations(): the last finite one's end, and the time it
+//        was seen to settle). Exit 1 when the fourteen steps take more than 115 s at rate 1 or the closing page more than 8 s.
 //
 //   URL  the loop's dev page (http://localhost:5403/): each step is opened as ?beat=N&step=K&still (K from 1; the
 //        bar is not read), the arrival and the
@@ -85,6 +90,76 @@ const open = async (u) => {
 };
 /** window.__loop.go(at, step, play): step from 0; play false lands on its end frame, held. */
 const go = (at, step) => page.evaluate(([a, s]) => window.__loop.go(a, s, false), [at, step]);
+
+// ---- gate M8: the timed run ----
+if (args.includes('--timing')) {
+  const LIMIT_MS = 115000, CLOSING_MS = 8000;
+  const steps = [];
+  for (let b = 1; b <= 6; b++) {
+    if (!(await open(urlFor({ beat: String(b) })))) { console.error(`timing: no stage on beat ${b}`); await browser.close(); process.exit(2); }
+    await page.waitForFunction(() => Boolean(window.__scene?.steps?.length), null, { timeout: 15000 }).catch(() => {});
+    const got = await page.evaluate(() => ({
+      steps: (window.__scene?.steps ?? []).map((s) => ({ id: s.id, end: s.end })),
+      stub: /\bstub\b/.test(document.querySelector('.dv-t')?.textContent ?? ''),
+    }));
+    let prev = 0;
+    got.steps.forEach((st, k) => {
+      const w = WORDS.beats[b - 1]?.steps?.[k] ?? {};
+      const rate = Number(w.rate ?? 1) > 0 ? Number(w.rate ?? 1) : 1;
+      steps.push({ beat: b, step: k + 1, id: st.id, ms: st.end - prev, rate, stage_ms: (st.end - prev) / rate, hold: w.hold !== false, stub: got.stub });
+      prev = st.end;
+    });
+  }
+  /** The build on screen now: every finite CSS animation outside the dev page's controls; its end (delay + duration),
+   *  and the wall time until none of them is still running. */
+  const build = async () => page.evaluate(async () => {
+    const mine = () => document.getAnimations().filter((a) => {
+      const el = a.effect?.target;
+      if (el && el.closest && el.closest('.dv-bar, .dv-note, .dv-steps, .dv-links, [data-dev]')) return false;
+      const end = a.effect?.getComputedTiming().endTime;
+      return Number.isFinite(end);
+    });
+    const list = mine();
+    const end = list.reduce((m, a) => Math.max(m, Number(a.effect.getComputedTiming().endTime)), 0);
+    const t0 = performance.now();
+    let settled = 0;
+    while (performance.now() - t0 < 15000) {
+      const running = mine().filter((a) => a.playState === 'running' || a.playState === 'pending');
+      if (!running.length) { settled = performance.now() - t0; break; }
+      await new Promise((r) => setTimeout(r, 50));
+      settled = performance.now() - t0;
+    }
+    return { animations: list.length, end: Math.round(end), settled: Math.round(settled) };
+  });
+  const chapter = urlFor({ chapter: '' });
+  await open(chapter);
+  const arrival = await build();
+  await page.evaluate(() => window.__loop.go(7, 0, true));
+  await page.waitForTimeout(60);
+  const closing = await build();
+  closing.settled += 60;
+  await browser.close();
+  const total = steps.reduce((t, s) => t + s.ms, 0);
+  const onStage = steps.reduce((t, s) => t + s.stage_ms, 0);
+  const closingMs = Math.max(closing.end, closing.settled);
+  const fails = [];
+  if (steps.length !== 14) fails.push(`${steps.length} steps, not 14`);
+  if (total > LIMIT_MS) fails.push(`the steps take ${(total / 1000).toFixed(1)} s at rate 1, over ${LIMIT_MS / 1000} s`);
+  if (closingMs > CLOSING_MS) fails.push(`the closing page builds in ${(closingMs / 1000).toFixed(1)} s, over ${CLOSING_MS / 1000} s`);
+  if (asJson) console.log(JSON.stringify({ url: base.toString(), steps, total_ms: total, stage_ms: onStage, arrival, closing, fails }, null, 1));
+  else {
+    console.log(`timing: ${base} (gate M8), each step's length from the stage's registry, rate and hold from loop.json`);
+    console.log('  step  id                 length  rate  on stage  hold   beat');
+    for (const s of steps) {
+      console.log(`  ${`${s.beat}.${s.step}`.padEnd(5)} ${String(s.id).padEnd(18)} ${(s.ms / 1000).toFixed(1).padStart(5)} s  ${String(s.rate).padStart(4)}  ${(s.stage_ms / 1000).toFixed(1).padStart(6)} s  ${s.hold ? 'hold ' : 'plays'}  ${s.stub ? 'stub' : 'its lane\'s'}`);
+    }
+    console.log(`  total at rate 1: ${(total / 1000).toFixed(1)} s of motion in ${steps.length} steps (limit ${LIMIT_MS / 1000} s); on stage at the rates: ${(onStage / 1000).toFixed(1)} s`);
+    console.log(`  the arrival's build: ${arrival.animations ? `${(arrival.end / 1000).toFixed(1)} s by its ${arrival.animations} animations, ${arrival.settled < 100 ? 'settled by the time the page had loaded' : `settled after ${(arrival.settled / 1000).toFixed(1)} s`}` : 'no build animation (on screen at once)'}`);
+    console.log(`  the closing page's build: ${(closing.end / 1000).toFixed(1)} s by its ${closing.animations} animations, settled after ${(closing.settled / 1000).toFixed(1)} s (limit ${CLOSING_MS / 1000} s)`);
+    console.log(fails.length ? `timing: FAIL: ${fails.join('; ')}` : 'timing: pass');
+  }
+  process.exit(fails.length ? 1 : 0);
+}
 
 /** Every visible text on screen: its numbers, with the text they sit in. */
 const onScreen = () => page.evaluate(() => {
