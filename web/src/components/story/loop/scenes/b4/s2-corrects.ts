@@ -70,7 +70,7 @@ export const drop = (i: number) => (i <= 0 || i >= STILL.length ? 0 : STILL[i - 
  * the beads left are always round(PILE_N x still_wrong): 100, 95, 91, ... 58 at the hold.
  */
 export const PILE_N = 100
-const leftAfter = (i: number) => Math.round(PILE_N * (STILL.length ? STILL[Math.min(i, STILL.length - 1)] : 1) + 1e-9)
+const leftAfter = (i: number) => Math.round(PILE_N * (STILL.length ? STILL[Math.min(i, STILL.length - 1)] : 1))
 /** The heap: rows of 16, 15, ... 9 from the floor up (100 in all), each row's beads from its middle out; offsets from
  *  the pit's centre. Bead b is counted from the top, so the top row is taken first and the heap stays a heap. */
 const ROWS = [16, 15, 14, 13, 12, 11, 10, 9]

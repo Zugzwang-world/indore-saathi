@@ -97,8 +97,9 @@ export function bead1(t: number): { x: number; y: number; k: number } {
 export function question1(t: number, id: number): { k: number; big: number } {
   const a = ASKED.find((q) => q.id === id)
   if (!a) return { k: 0, big: 0 }
-  // Once all three are asked, they come back on the lit path at a readable size for the hold (the board critic).
-  return { k: phase(t, a.at, 360, 'out'), big: Math.max(1 - phase(t, a.until, 450, 'inOut'), 0.55 * phase(t, 6000, 500, 'inOut')) }
+  // List 7: one question at a time; an earlier one goes as the next is asked, and the last stays for the hold.
+  if (a === ASKED[ASKED.length - 1]) return { k: phase(t, a.at, 360, 'out'), big: 1 }
+  return { k: phase(t, a.at, 360, 'out') * (1 - phase(t, a.until, 450, 'inOut')), big: 1 }
 }
 
 /** The gate's flash as its question is asked (the main way's forks only): up fast, held, down slow. */

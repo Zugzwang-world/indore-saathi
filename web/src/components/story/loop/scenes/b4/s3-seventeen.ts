@@ -17,8 +17,10 @@ export const S3 = {
 export const leave3 = (t: number) => phase(t, 15000, 1300, 'inOut')
 /** List 5: the forest is the first grove: it shrinks as one into the Sanitation grove's place while the camera pulls
  *  back, then hands over to that grove drawn as the others are (one tree for every 20). */
-export const shrink3 = (t: number) => phase(t, 15250, 1350, 'inOut')
-export const swap3 = (t: number) => phase(t, 16450, 450, 'inOut')
+export const shrink3 = (t: number) => phase(t, 16550, 750, 'inOut')
+/** List 7: the forest compresses as one into one large model in the centre of the light (it then holds, 15.9 to 16.55 s). */
+export const gatherMid3 = (t: number) => phase(t, 15250, 650, 'inOut')
+export const swap3 = (t: number) => phase(t, 17100, 350, 'inOut')
 
 /**
  * Tree i of the grove gathering into the Sanitation model's one tree: in small groups (three rows of the avenue, 18
@@ -26,9 +28,9 @@ export const swap3 = (t: number) => phase(t, 16450, 450, 'inOut')
  * at once. Each flies on an arc (ARC3 units high at the front, less far back).
  */
 /** Patch p growing (its trees from the middle out), and its lantern forming after. */
-const P0 = 15950, SPREAD = 2700
+const P0 = 16750, SPREAD = 2200
 export function patchStart(p: Patch): number {
-  if (p.order === 0) return 16450
+  if (p.order === 0) return 17100
   return P0 + rush(p.order - 1, PATCHES.length - 1, SPREAD, 5) + (p.kind === 'doubt' ? 250 : 0)
 }
 
@@ -51,7 +53,7 @@ void hash
 export const ARC3 = 90
 export const patch3 = (t: number, p: Patch) => (p.order === 0 ? swap3(t) : phase(t, patchStart(p), 520, "out"))
 /** List 6: the moment a grove lands (it is all but grown): the models count ticks then, with a small drop. */
-export const landAt = (p: Patch) => (p.order === 0 ? 16700 : patchStart(p) + 400)
+export const landAt = (p: Patch) => (p.order === 0 ? 17150 : patchStart(p) + 60)
 export const lantern3 = (t: number, p: Patch) => patch3(t, p)
 /** "Trained once" (list 5): all seventeen lanterns light in one sweep, left to right, and stay lit (no band of light). */
 export const litAt = (p: Patch) => 19650 + 1500 * Math.max(0, Math.min(1, lanternAt(p).x / 1600))
