@@ -8,10 +8,10 @@ import { PlaceLamp, Rajwada } from '../cast'
 import { C, FONT_TEXT, lerp } from '../engine/kit'
 import { figs } from '../figs'
 
-export interface Place { id: string; name: string; x: number; y: number; named?: boolean }
+export interface Place { id: string; name: string; label?: string; x: number; y: number; named?: boolean }
 export interface MapBox { x: number; y: number; w: number; h: number }
 /** A place on screen: x, y, and its depth (0 at the back of the city, 1 at the front) for sizing what stands there. */
-export interface OnMap { id: string; name: string; x: number; y: number; d: number; named: boolean }
+export interface OnMap { id: string; name: string; label: string; x: number; y: number; d: number; named: boolean }
 
 /** How much the ground is squashed: 1 is a flat map seen from overhead, 0.5 a slant. */
 export const TILT = 0.5
@@ -42,6 +42,7 @@ export function mapFit(box: MapBox): MapFit {
   const all: OnMap[] = PLACES.map((p) => ({
     id: p.id,
     name: p.name,
+    label: p.label ?? p.name,
     x: ox + (p.x - x0) * k,
     y: oy + (p.y - y0) * k * TILT,
     d: (p.y - y0) / Math.max(1, y1 - y0),
@@ -109,12 +110,12 @@ export function CityMap({ fit, uid, lamp, rajwada = 1, rajwadaS = 0.4, glow = 1,
           .filter((p) => p.named && p.id !== RAJWADA)
           .map((p) => (
             <text key={`n-${p.id}`} x={p.x} y={p.y + 40} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={nameSize} fill={C.fg} opacity={names * 0.9} stroke={C.bg} strokeWidth={7} paintOrder="stroke" strokeLinejoin="round">
-              {p.name}
+              {p.label}
             </text>
           ))}
       {names > 0 && raj && (
         <text x={raj.x} y={raj.y + 40} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={nameSize} fill={C.fg} opacity={names * 0.9} stroke={C.bg} strokeWidth={7} paintOrder="stroke" strokeLinejoin="round">
-          {raj.name}
+          {raj.label}
         </text>
       )}
     </g>
