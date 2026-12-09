@@ -59,6 +59,10 @@ export function light1(t: number, id: number): number {
 export const stream1 = (t: number) => phase(t, 1500, 500, 'out')
 export const beads1 = (t: number) => phase(t, 700, 500, 'out')
 
+/** The root's queue: the rows line up under the fork while the question is asked (1,900 to 2,600), the gate opens with
+ *  the split (2,750), and the stream's own beads stay on the floor until the line has gone up (3,250). */
+export const queue1 = (t: number) => ({ fill: phase(t, 1900, 700, 'out'), release: t - 2750, k: 1, holding: t < 3250 })
+
 /** The rows that leave the sheet first, one by one (a group: the first at once, the rest in a rush). */
 export const LEAVING = [700, 860, 960, 1040, 1110]
 

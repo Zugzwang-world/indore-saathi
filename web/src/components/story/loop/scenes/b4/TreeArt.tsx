@@ -4,7 +4,7 @@
 import { memo, type ReactElement } from 'react'
 import { measure } from '../../cast'
 import { hash } from '../../kit'
-import { EDGES, LEAF_MAX, LEAVES, ROOT, SPLITS, STREAM_W, TRUNK, at, pathOf, plates, type TEdge } from './tree'
+import { EDGE_TO, EDGES, INFLOW, LEAF_MAX, LEAVES, NODES, ROOT, SPLITS, STREAM_W, TRUNK, at, pathOf, plates, type TEdge } from './tree'
 
 /** Stand-in palette until ART's tokens land (docs/loop2/ART.md): violet structure, warm light. */
 export const TP = {
@@ -77,7 +77,7 @@ function Limbs({ grow, stream, dim }: { grow: Grow; stream: number; dim: number 
 /** The rows in the stream: bead i enters the trunk at i / RATE s on the flow clock and climbs at SPEED; its path is drawn
  * from its own seeded number, so beads fall in the tree's true shares. A bead shows only where its limb has grown. */
 const RATE = 24
-const SPEED = 430
+const SPEED = 520
 const PATHS = new Map<number, ReturnType<typeof pathOf>>()
 function beadPath(i: number) {
   let p = PATHS.get(i % 4096)
@@ -87,10 +87,20 @@ function beadPath(i: number) {
   }
   return p
 }
-function Beads({ flow, grow, k, fill }: { flow: number; grow: Grow; k: number; fill: string }) {
+/** The longest way a bead goes (the inflow, the trunk and the deepest limbs), in seconds at SPEED. */
+const LONGEST = Math.max(...LEAVES.map((n) => {
+  let len = 0
+  let id: number | undefined = n.id
+  while (id !== undefined && id >= 0) { len += EDGE_TO.get(id)?.length ?? 0; id = NODES.get(id)?.parent }
+  return len
+})) + TRUNK.length + INFLOW.length
+const SPAN = LONGEST / SPEED + 0.1
+
+/** Where the stream's beads are. `inflowOnly`: only those still on the floor (while the root's queue holds the trunk). */
+function Beads({ flow, grow, k, fill, inflowOnly }: { flow: number; grow: Grow; k: number; fill: string; inflowOnly?: boolean }) {
   if (k <= 0) return null
   const now = flow / 1000
-  const first = Math.floor((now - 3.6) * RATE)
+  const first = Math.floor((now - SPAN) * RATE)
   const last = Math.floor(now * RATE)
   const out: ReactElement[] = []
   for (let i = Math.max(0, first); i <= last; i++) {
@@ -103,9 +113,46 @@ function Beads({ flow, grow, k, fill }: { flow: number; grow: Grow; k: number; f
       s -= ed.length
     }
     if (!e || s > e.length * grow(e.to)) continue
+    if (inflowOnly && e !== INFLOW) continue
     const [x, y] = at(e, s)
     const v = leafK(p.leaf.leaf ?? 0)
     out.push(<circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={4.2 + 2 * v} fill={fill} opacity={(0.45 + 0.55 * v) * k} />)
+  }
+  return <g>{out}</g>
+}
+
+/**
+ * The root's queue (STUDY move 18: a split is a gate). While the first question is asked, the rows that have come up the
+ * trunk line up under the fork, one above the other; when the gate opens they go their ways in the tree's true shares
+ * (each its own seeded number), the top one first, the rest following close behind, each riding the growing front.
+ * `fill` 0..1: how many have lined up; `release`: ms since the gate opened (negative before).
+ */
+const QUEUE_N = 11
+const QUEUE_GAP = 12.5
+// At the root 98.9 % of rows go "No": of eleven, the nearest whole number going "Yes" is none, so their numbers are kept
+// under the root's "No" share (x 0.985); below the root each takes its own way in the true shares.
+const QUEUE = Array.from({ length: QUEUE_N }, (_, j) => ({ j, p: pathOf(((hash(j + 1, 77) % 100000) / 100000) * 0.985), s0: INFLOW.length + TRUNK.length - 9 - j * QUEUE_GAP }))
+function Queue({ fill, release, grow, k, beadFill }: { fill: number; release: number; grow: Grow; k: number; beadFill: string }) {
+  if (k <= 0 || fill <= 0) return null
+  const out: ReactElement[] = []
+  for (const q of QUEUE) {
+    // The first to come up the trunk goes to the top of the line; the rest line up under it.
+    const shown = fill * QUEUE_N - q.j
+    if (shown <= 0) continue
+    // Released: up the fork and on, ever faster for a moment (a gate dropping), the one below 45 ms later.
+    const r = Math.max(0, release - q.j * 45) / 1000
+    let s = q.s0 + (r > 0 ? SPEED * (r * r * 1.4 + r * 0.55) : 0)
+    if (s > q.p.length) continue
+    let e: TEdge | undefined
+    for (const ed of q.p.edges) {
+      if (s <= ed.length) { e = ed; break }
+      s -= ed.length
+    }
+    if (!e) continue
+    s = Math.min(s, e.length * grow(e.to))
+    const [x, y] = at(e, s)
+    const v = leafK(q.p.leaf.leaf ?? 0)
+    out.push(<circle key={q.j} cx={x.toFixed(1)} cy={y.toFixed(1)} r={(4.2 + 2 * v) * Math.min(1, shown)} fill={beadFill} opacity={(0.6 + 0.4 * v) * k} />)
   }
   return <g>{out}</g>
 }
@@ -216,13 +263,16 @@ export interface TreeArtProps {
   dim?: number
   /** The beads' glossy fill: a gradient id from BeadDefs. */
   beadFill: string
+  /** The root's queue: how full (0..1) and ms since its gate opened; while it holds, the stream's beads stay on the floor. */
+  queue?: { fill: number; release: number; k: number; holding: boolean }
 }
 
 export function TreeArt(p: TreeArtProps) {
   return (
     <g>
       <Limbs grow={p.grow} stream={p.stream} dim={p.dim ?? 0} />
-      <Beads flow={p.flow} grow={p.grow} k={p.beads} fill={p.beadFill} />
+      <Beads flow={p.flow} grow={p.grow} k={p.beads} fill={p.beadFill} inflowOnly={p.queue?.holding} />
+      {p.queue && <Queue fill={p.queue.fill} release={p.queue.release} grow={p.grow} k={p.queue.k} beadFill={p.beadFill} />}
       <Gates grow={p.grow} ask={p.ask} />
       <Blossoms grow={p.grow} light={p.light} />
     </g>

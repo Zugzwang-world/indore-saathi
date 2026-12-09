@@ -9,7 +9,7 @@ import { AGENT_COLOR, Lantern, RowStrip } from '../../cast'
 import { Camera, Glow, Lights, lensAt, phase, sway, type Lens } from '../../kit'
 import { MachineSet } from '../../sets'
 import { FIELD, PATCHES, SAN_PATCH, STEP_BACK, lanternAt, tiny } from './grove'
-import { ask1, beads1, grow1, LEAVING, light1, plate1, S1, SHOTS1, stream1 } from './s1-one-tree'
+import { ask1, beads1, grow1, LEAVING, light1, plate1, queue1, S1, SHOTS1, stream1 } from './s1-one-tree'
 import { back2, count2, drop, label2, pool2, S2, SHOTS2, still2, treeAt, wrongLabel2 } from './s2-corrects'
 import { gather3, groupLabel3, lantern3, leave3, lgbm3, once3, patch3, S3, SHOTS3, total3 } from './s3-seventeen'
 import { INFLOW, ROOT, SHEET_EDGE, FLOOR } from './tree'
@@ -197,7 +197,7 @@ function Scene({ t, life, view, fig, say, uid }: SceneArgs): ReactElement {
         {q0 < 1 && (
           <g transform={tree0}>
             <TreeArt grow={(id) => grow1(t, id)} stream={stream1(t) * (1 - 0.6 * dim)} flow={flow} beads={beads1(t) * (1 - dim)}
-              ask={(id) => ask1(t, id)} light={(id) => light1(t, id)} dim={dim} beadFill={`url(#${uid}-bead)`} />
+              ask={(id) => ask1(t, id)} light={(id) => light1(t, id)} dim={dim} beadFill={`url(#${uid}-bead)`} queue={t < S2.start ? queue1(t) : undefined} />
             {t < S2.start + 600 && <g opacity={1 - phase(t, 8000, 450, 'in')}><Plates k={(id) => (id === -1 ? phase(t, 2950, 350, 'out') : plate1(t, id))} say={say} /></g>}
           </g>
         )}
