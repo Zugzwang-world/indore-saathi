@@ -99,6 +99,51 @@ def calendar(days_from: str, n_days: int) -> tuple[list[dict], str]:
     return out, "model/sim.py build_calendar(default_rng(SEED)), as model/run.py runs it"
 
 
+def true_rows(state: dict, names_by_id: dict[str, str], n: int = 24) -> tuple[list[dict], str]:
+    """About 24 true rows of the simulated history with their "reports that night" (the demand model's own target), from
+    one in-memory run of model/sim.py at the run's seed (1 to 2 seconds; nothing is written anywhere). First it checks the
+    run against the exported files: its report count must be eval.json's, and its features for tonight must equal every
+    row of state.json. Rows: the cells with the most non-zero signals, at most one per place and night, at most two per
+    place, so the sheet shows many places and nights; then sorted by night."""
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(ROOT / "model"))
+    import numpy as np  # noqa: E402
+    import common  # noqa: E402
+    import sim as SIM  # noqa: E402
+    from features import counts, demand_features  # noqa: E402
+    s = SIM.simulate(common.SEED)
+    X = demand_features(s)
+    C, _ = counts(s)
+    pidx = {p: i for i, p in enumerate(common.PID)} if hasattr(common, "PID") else None
+    if pidx is None:
+        raise RuntimeError("model/common.py has no PID")
+    slot_i = {sl: i for i, sl in enumerate(common.SLOTS)}
+    for r in state["rows"]:  # the run is the one the files came from
+        x = X[common.AIDX[r["agent"]], common.N_DAYS, pidx[r["place_id"]], slot_i[r["slot"]]]
+        if not np.allclose(np.round(x.astype(np.float64), 4), np.array(r["x"], dtype=np.float64), atol=1e-3):
+            raise RuntimeError(f"the simulator's features for tonight differ from state.json at {r['agent']} {r['place_id']} {r['slot']}")
+    nz = (X[:, : common.N_DAYS] != 0).sum(axis=-1)  # A, D, P, S
+    order = np.lexsort((np.arange(nz.size), -nz.ravel()))
+    picked, per_place, nights = [], {}, set()
+    for flat in order:
+        a, d, p, sl = (int(v) for v in np.unravel_index(flat, nz.shape))
+        if (p, d) in nights or per_place.get(p, 0) >= 2:
+            continue
+        nights.add((p, d))
+        per_place[p] = per_place.get(p, 0) + 1
+        picked.append((a, d, p, sl))
+        if len(picked) == n:
+            break
+    picked.sort(key=lambda k: (k[1], k[2], k[3], k[0]))
+    rows = []
+    for a, d, p, sl in picked:
+        x = [round(float(v), 2) for v in X[a, d, p, sl]]
+        rows.append({"place": names_by_id[common.PID[p]], "place_id": common.PID[p], "agent": common.AGENTS[a],
+                     "slot": common.SLOTS[sl], "date": (common.START + timedelta(days=d)).isoformat(),
+                     "x": [int(v) if v == int(v) else v for v in x], "y": int(C[a, d, p, sl])})
+    return rows, f"model/sim.py simulate(SEED) in memory ({int(s['n_reports']) if 'n_reports' in s else len(s['rep']['day'])} reports), checked against state.json"
+
+
 def festival_spans(cal: list[dict]) -> list[dict]:
     spans: list[dict] = []
     for c in cal:
@@ -146,7 +191,7 @@ def question(feat: str, t: float) -> tuple[str, dict]:
         "c7": ("Any reports here in the last 7 days?", "reports here in the last 7 days?"),
         "c14": ("Any reports here in the last 14 days?", "reports here in the last 14 days?"),
         "c28": ("Any reports here in the last 28 days?", "reports here in the last 28 days?"),
-        "c7_place": ("Any reports at this place this week?", "reports at this place this week, at any hour?"),
+        "c7_place": ("Any reports here this week, at any hour?", "reports here at any hour this week?"),
         "neigh_c7": ("Any reports nearby this week?", "reports nearby this week?"),
         "rain_7d": ("Any rain this week?", "rain days this week?"),
         "backlog": ("Any open issues here?", "open issues here?"),
@@ -273,7 +318,13 @@ def main() -> None:
     spans = festival_spans(cal)
     slots = sorted({r["slot"] for r in state["rows"]})
     names_by_id = {p["id"]: p["name_en"] for p in places}
-    rows = history_rows(state, names_by_id)
+    try:
+        rows, rows_src = true_rows(state, names_by_id)
+    except Exception as e:  # the floor: state.json's rows, with no "reports that night"
+        print(f"figs: warning: true rows failed ({e}); using state.json's rows with y null", file=sys.stderr)
+        rows, rows_src = history_rows(state, names_by_id), "web/content/model/state.json (tonight's rows; y unknown)"
+    if rows_src.startswith("model/") and str(h["reports"]) not in rows_src:
+        sys.exit(f"figs: the simulator's run does not match eval.json's {h['reports']} reports: {rows_src}")
 
     # the curve: hits and the simple rule's, one source (numbers.json), checked against eval.json
     curve = []
@@ -350,7 +401,7 @@ def main() -> None:
                     "test": tf, "calendar_source": cal_src, "festivals": spans,
                     "monsoon": {"from": next(c["date"] for c in cal if c["monsoon"]),
                                 "to": [c["date"] for c in cal if c["monsoon"]][-1]},
-                    "calendar": cal, "rows": rows, "columns": feats},
+                    "calendar": cal, "rows": rows, "rows_source": rows_src, "columns": feats},
         "tree": {"model": san["id"], "index": 0, "nodes": nodes},
         "models": mlist,
         "trees_total": trees_total,
@@ -377,7 +428,7 @@ def main() -> None:
     print(f"  history   {h['from']} to {h['to']}, {h['days']} days, {h['reports']} reports, calendar from {cal_src}")
     print("  festivals " + "; ".join(f"{s['name']} {s['from']} to {s['to']}" for s in spans)
           + f"; monsoon {out['history']['monsoon']['from']} to {out['history']['monsoon']['to']}")
-    print(f"  rows      {len(rows)} (y: none yet)")
+    print(f"  rows      {len(rows)} from {rows_src}; y: " + ", ".join(str(r["y"]) for r in rows))
     print(f"  tree      {san['id']} tree 0: {keys['TREE_QUESTIONS_N']} questions, {keys['TREE_LEAVES_N']} leaves")
     for x in nodes:
         if "q" in x:
