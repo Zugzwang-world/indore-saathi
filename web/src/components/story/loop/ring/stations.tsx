@@ -90,7 +90,7 @@ export function SignalsStation({ l, lit, hit = 1e9 }: StationProps) {
     const fall = clamp01(p / 0.5)
     const y = lerp(-150, -46, fall * fall)
     const x = 4 * (1 - fall)
-    const op = p > 0 && p < 0.5 ? clamp01(p / 0.08) : 0
+    const op = hit > 0 && hit < 1e8 ? (p < 0.5 ? clamp01(p / 0.08) : 1) : 0
     return { x, y, op, i: 1, landed: p >= 0.5 && p < 1 ? 1 - clamp01((p - 0.5) / 0.5) : 0 }
   })
   const flash = Math.max(...beads.map((b) => b.landed))
@@ -220,15 +220,16 @@ export function ForecastStation({ l, lit, hit = 1e9 }: StationProps) {
   // the light arrives: the lantern's beam sweeps the map once, left to right, and the pools brighten as it passes
   const sweep = smooth(hit / 1100)
   const swing = hit < 1400 ? lerp(-26, 26, sweep) : lerp(26, 0, smooth((hit - 1400) / 900))
+  const on = hit < 1e8 ? smooth(hit / 500) : 0
   return (
     <g transform="scale(0.86)">
       <Pad lit={lit} w={64} />
       {/* the map, lying on the track */}
       <path d="M-64 -10 L-40 -40 L64 -40 L40 -10 Z" transform="translate(0 18) scale(1 1.25) translate(0 -2)" fill={RC.map} />
       {/* the lantern above it, and its light's fall */}
-      <path d="M-10 -128 L-60 -16 L60 -16 L10 -128 Z" transform={`rotate(${swing.toFixed(1)} 0 -128)`} fill={MODEL.glow} opacity={0.08 + 0.08 * lit + 0.1 * once(hit, 0, 1400)} />
+      <path d="M-10 -128 L-60 -16 L60 -16 L10 -128 Z" transform={`rotate(${swing.toFixed(1)} 0 -128)`} fill={MODEL.glow} opacity={0.08 + 0.08 * lit + 0.12 * on + 0.1 * once(hit, 0, 1400)} />
       <path d="M-14 -142 Q0 -154 14 -142 L10 -128 L-10 -128 Z" fill={RC.metalDark} />
-      <ellipse cy={-128} rx={11} ry={4} fill={MODEL.core} opacity={0.7 + 0.3 * lit} />
+      <ellipse cy={-128} rx={11 + 3 * on} ry={4 + on} fill={MODEL.core} opacity={0.7 + 0.3 * Math.max(lit, on)} />
       {SPOTS.map(([x, y, c], i) => {
         const near = hit < 1400 ? Math.exp(-((((x / 64 + 1) / 2 - sweep) / 0.2) ** 2)) : 0
         const r = (6 + 18 * c) * breathe * (0.7 + 0.3 * lit) * (1 + 0.2 * near)

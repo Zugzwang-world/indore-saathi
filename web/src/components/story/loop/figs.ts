@@ -11,21 +11,26 @@
 //
 // The labels each beat's scene calls through say() (B14, appendix A; the words are in web/content/story/loop.json):
 //   0 (chapter):  sample, start, simulated; arrival: hook, years.0, years.1, years.2
-//   1 summit:     place, date, chief, sample                     (the reports' words and times: summit.reports; agent names: agentName())
+//   1 summit:     place, date, chief, sample, agents_line, agent_<id> (the eight agents' short names; agentName() is
+//                 agents.json's long one); the reports' words and times: summit.reports
 //   2 signals:    reads, recent, time, calendar, weather, now, from_report, from_city, signals, sample
 //   3 history:    places_real, festivals, monsoon, events, behaves, people, days, places, reports, col, tonight, label,
-//                 unit_place, unit_slot, unit_night, stack
-//   4 trees:      corrects, wrong, demand, ttf, doubt, total, lgbm, once, yes, no
-//   5 forecast:   legend, summit_tonight, crews, fixed, label   (the decisions' words: summit.tonight.decisions[].what)
+//                 unit_place, unit_slot, unit_night, stack, test_band, history_span, tonight_day
+//   4 trees:      corrects, wrong, demand, ttf, doubt, total, lgbm, once, yes, no, wrong_guess, unit_trees, errors_left,
+//                 models_sum, errors_unit, errors_first, errors_last (the error left as a percent of the first tree's)
+//   5 forecast:   legend, summit_tonight, crews, fixed, label, nextN_place and nextN_in10 (N 1..4: tonight's list after
+//                 the top place)   (the decisions' words: summit.tonight.decisions[].what)
 //   6 next:       question, day1, guesses, day90, seen1, seen90, crowd1, garbage1, light1, crowd90, crowd, garbage, light,
-//                 traffic, safety, prepare, next_summit, honest, proof
+//                 traffic, safety, prepare, next_summit, honest, proof, day1_answer, day90_answer, bins_name, bins_x,
+//                 light_name, light_x, traffic_name, traffic_x, safety_name, safety_x
 //   7 (closing):  title, steps.N.year, steps.N.head, steps.N.line (N 0..2), hook.0, hook.1, name, tagline
 // The fig() keys B14 adds (loop.figs.json `keys`): SUMMIT_DATE, SUMMIT_DAY, SUMMIT_WEEKDAY, SUMMIT_NOW, SUMMIT_GARBAGE_AT,
 //   SUMMIT_TRAFFIC_AT, SUMMIT_DARK_AT, SUMMIT_REPORTS_N, SUMMIT_AGENTS_N, YEAR_NOW, YEAR_NEXT, YEAR_HORIZON, EVENINGS_N,
 //   TONIGHT_TOP_IN10, TONIGHT_TOP_IN10_WORD, ROAD_BEFORE_IN10, ROAD_AFTER_IN10, BCC_EVENT_DAYS, PLAN_DAY1, PLAN_DAY90,
 //   PLAN_DAY1_NIGHTS, PLAN_DAY90_NIGHTS, PLAN_DAY90_LARGE_NIGHTS, PLAN_DAY1_CROWD, PLAN_DAY90_CROWD, PLAN_DAY90_CROWD_USUAL,
 //   PLAN_DAY90_CROWD_TIMES, PLAN_DAY90_CROWD_FROM, PLAN_DAY90_GARBAGE_TIMES, PLAN_DAY90_LIGHT_TIMES, PLAN_DAY90_TRAFFIC_TIMES,
-//   PLAN_DAY90_SAFETY_TIMES, PLAN_DAY1_GARBAGE_TIMES, PLAN_DAY1_LIGHT_TIMES, PLAN_DAY1_CROWD_CREWS, PLAN_DAY90_CROWD_CREWS. Round 1's stay: SIGNALS_N (18), MODELS_N (17),
+//   PLAN_DAY90_SAFETY_TIMES, PLAN_DAY1_GARBAGE_TIMES, PLAN_DAY1_LIGHT_TIMES, PLAN_DAY1_CROWD_CREWS, PLAN_DAY90_CROWD_CREWS, AGENTS_N_WORD(_CAP),
+//   SUMMIT_AGENTS_N_WORD(_CAP), TONIGHT_N_PLACE and TONIGHT_N_IN10 (N 2..5), TREE_WRONG_FIRST_PCT, TREE_WRONG_LAST_PCT. Round 1's stay: SIGNALS_N (18), MODELS_N (17),
 //   TREES_TOTAL (1,927), REPORTS_N (20,155), HISTORY_*, TREE_*, MODELS_*_N; numbers.json holds MODEL_HISTORY_DAYS (180),
 //   MODEL_PLACES_N (56), MODEL_TEST_DAYS (28), MODEL_LABEL.
 import NUMBERS from '../../../../content/numbers.json'

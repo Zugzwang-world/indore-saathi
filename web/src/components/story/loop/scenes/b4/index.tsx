@@ -14,8 +14,8 @@ import { cellsOf } from '../b2/model'
 import { TONIGHT_ROWS } from '../b3/geom'
 import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, groveTree, lanternAt, type Patch } from './grove'
 import { ASKED, CHOSEN, ask1, bead1, beads1, pour1, grow1, piles1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1 } from './s1-one-tree'
-import { back2, count2, drop, fall2, left2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
-import { gather3, ground3, groupLabel3, lantern3, leave3, lgbm3, lit3, once3, patch3, S3, SHOTS3, shrink3, swap3, total3 } from './s3-seventeen'
+import { back2, count2, drop, fall2, left2, warm2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
+import { flare3, gather3, ground3, groupLabel3, landAt, lantern3, leave3, lgbm3, lit3, once3, patch3, S3, SHOTS3, shrink3, swap3, total3 } from './s3-seventeen'
 import { CHANNEL_Y, FLOOR, INFLOW, LEAVES, ROOT, SHEET_EDGE, TRUNK } from './tree'
 import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, TreeArt, YesNo } from './TreeArt'
 
@@ -36,12 +36,14 @@ const GROUND = {
   doubt: { x: DOUBT.x - DOUBT.w / 2 - 30, w: DOUBT.w + 60, y: DOUBT.y - 14, h: 30 },
 }
 /** The forest's middle and its shrink into the Sanitation grove's place (list 5: the forest becomes the first grove). */
-const FOREST = { x: 798, y: 615, w: 1140 }
+const FOREST = { x: 798, y: FLOOR, w: 1140 }
+/** List 6: the forest first gathers into one upright sheaf at full height (one model), then settles into its grove. */
 function forestT(u: number): string {
   if (u <= 0) return ''
-  const sc = Math.exp(Math.log((SAN_PATCH.w + 40) / FOREST.w) * u)
+  const to = Math.log((SAN_PATCH.w + 40) / FOREST.w)
+  const sx = Math.exp(to * Math.min(1, u / 0.55)), sy = Math.exp(to * Math.max(0, (u - 0.45) / 0.55))
   const ox = FOREST.x + (SAN_PATCH.x - FOREST.x) * u, oy = FOREST.y + (SAN_PATCH.y - FOREST.y) * u
-  return `translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${sc.toFixed(4)}) translate(${-FOREST.x} ${-FOREST.y})`
+  return `translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-FOREST.x} ${-FOREST.y})`
 }
 void grovePoint
 const IDS = ['garbage', 'traffic', 'dark'] as const
@@ -161,14 +163,14 @@ function RowQueue({ t, k }: { t: number; k: number }) {
   if (k <= 0) return null
   const out: ReactElement[] = []
   for (let j = 0; j < QUEUE_N; j++) {
-    const y = CHANNEL_Y - 34 - j * 24
+    const y = CHANNEL_Y - 30 - j * 22
     const go = j >= 2 ? phase(t, 5000 + (QUEUE_N - 1 - j) * 260, 420, 'in') : 0
     if (go >= 1) continue
-    const x = 140 + (330 - 140) * go
+    const x = 60 + (330 - 60) * go
     const yy = y + (CHANNEL_Y - y) * go * go
-    out.push(<g key={j} transform={`translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(1 - 0.9 * go).toFixed(3)} ${(1 - 0.6 * go).toFixed(3)})`}><RowStrip x={0} y={0} s={0.3} shown={18} /></g>)
+    out.push(<g key={j} transform={`translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(1 - 0.9 * go).toFixed(3)} ${(1 - 0.6 * go).toFixed(3)})`}><RowStrip x={0} y={0} s={0.46} shown={15} /></g>)
   }
-  return <g opacity={(0.55 * k).toFixed(3)}>{out}</g>
+  return <g opacity={(0.85 * k).toFixed(3)}>{out}</g>
 }
 
 /** The heap of what is still wrong: hot beads in the pit, lifted out by each new tree along its reach, to its foot. */
@@ -177,7 +179,12 @@ function Heap({ t, uid, from, sink }: { t: number; uid: string; from: (b: number
   for (let b = 0; b < PILE.length; b++) {
     const p = PILE[b]
     const a = fall2(t, b)
-    if (a <= 0) continue
+    if (a <= 0) {
+      // List 6: first it turns orange at its own leaf, where the tree put it, then it falls.
+      const w = warm2(t, b)
+      if (w > 0) { const [lx, ly] = from(b); out.push(<circle key={b} cx={lx.toFixed(1)} cy={ly.toFixed(1)} r={(BEAD_R * 0.8).toFixed(1)} fill={`url(#${uid}-hot)`} opacity={w.toFixed(3)} />) }
+      continue
+    }
     const f = lift2(t, b)
     // A bead a tree has taken stays in that tree's crown (list 4: the beads taken still visible in their branches).
     let x = POOL.x + p.x, y = POOL.y - 6 + p.y + 30 * sink, r = BEAD_R
@@ -339,7 +346,10 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const light = (id: number) => light1(t, id)
 
   // The count line in step 3: "17 models, 1,927 decision trees", counting as the models arrive.
-  const arrived = PATCHES.reduce((a, p) => a + (p.order === 0 || patch3(t, p) >= 0.5 ? 1 : 0), 0)
+  // List 6: a model counts the moment its grove lands, and the line drops a little and settles on each tick.
+  const arrived = PATCHES.reduce((a, p) => a + (p.order === 0 || t >= landAt(p) ? 1 : 0), 0)
+  const lastTick = Math.max(TREES_AT > t ? -1e9 : TREES_AT, ...PATCHES.filter((p) => p.order > 0 && t >= landAt(p)).map(landAt))
+  const tickY = -10 * (1 - phase(t, lastTick, 340, 'out'))
   const treesNow = PATCHES.reduce((a, p) => a + (p.order === 0 ? p.trees : p.trees * patch3(t, p)), 0)
   const done = t >= S3.figureAt
   // The models tick first, as they land; the trees' count after, once all seventeen stand (list 3).
@@ -352,18 +362,26 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const totalNow = t < TREES_AT || cut <= 0 ? modelsPart : full.replace(fig('MODELS_N'), models).replace(fig('TREES_TOTAL'), trees)
   // List 5: the forest shrinks as one into the first grove's place, then hands over to that grove.
   const sh = shrink3(t), ft = forestT(sh), fo = 1 - swap3(t)
+  // List 6: at 4.2's hold, once the last ball has left, the forest dims so the pile against its outline reads; it comes
+  // back as it gathers into its sheaf.
+  const foH = fo * (1 - 0.32 * phase(t, 13900, 700, 'inOut') * (1 - phase(t, 15250, 600, 'inOut')))
   // The heap and its words shrink aside as the camera pulls back, and go (they are what is left, not the models).
   const aside = leave3(t)
-  const heapT = aside > 0 ? `translate(${(POOL.x + (1480 - POOL.x) * aside).toFixed(1)} ${(POOL.y + (880 - POOL.y) * aside).toFixed(1)}) scale(${(1 - 0.75 * aside).toFixed(3)}) translate(${-POOL.x} ${-POOL.y})` : ''
-  const heapO = 1 - phase(t, 15900, 500, 'inOut')
-  // The 199 becomes the first grove's count: it moves to stand over that grove.
-  const cAt = { x: 1180 + (SAN_PATCH.x - 1180) * sh, y: 735 + (lanternAt(SAN_PATCH).y - 50 - 735) * sh }
+  // List 6: the errors left shrink into the model's own lantern (they are what it still gets wrong), not off the stage.
+  const SAN_L = lanternAt(SAN_PATCH), PIV = { x: POOL.x, y: POOL.y - 60 }
+  const heapT = aside > 0 ? `translate(${(PIV.x + (SAN_L.x - PIV.x) * aside).toFixed(1)} ${(PIV.y + (SAN_L.y - PIV.y) * aside).toFixed(1)}) scale(${Math.exp(Math.log(0.05) * aside).toFixed(4)}) translate(${-PIV.x} ${-PIV.y})` : ''
+  const heapO = 1 - phase(t, 16150, 450, 'inOut')
+  // The 199 becomes the first grove's tag ("199 trees"), pinned under that grove for the rest of the step (list 6).
+  // List 6: in 4.2 the count stands left of the pile, on the floor, not stacked over "Still wrong".
+  const C0 = { x: POOL.x - 205, y: POOL.y - 4 }
+  const cAt = { x: C0.x + (SAN_PATCH.x - C0.x) * sh, y: C0.y + (SAN_PATCH.y + 58 - C0.y) * sh }
+  const leafOf = (b: number): [number, number] => { const n = LEAVES[(b * 7) % Math.max(1, LEAVES.length)]; return [gx + ((n?.x ?? RX) - RX) * gs, gy + ((n?.y ?? FLOOR) - FLOOR) * gs] }
 
-  // The terraces' names under their rows; the one apart's under its grove.
-  const groups: { kind: 'demand' | 'ttf' | 'doubt'; x: number; y: number; anchor: 'middle' | 'start' }[] = [
-    { kind: 'demand', ...bedFront('demand'), anchor: 'middle' },
-    { kind: 'ttf', ...bedFront('ttf'), anchor: 'middle' },
-    { kind: 'doubt', x: DOUBT.x, y: DOUBT.y + 46, anchor: 'middle' },
+  // List 6: each question set large above its row; the one apart's above its own grove, in its own light.
+  const groups: { kind: 'demand' | 'ttf' | 'doubt'; x: number; y: number; anchor: 'middle' | 'start' | 'end' }[] = [
+    { kind: 'demand', x: bedFront('demand').x, y: bedFront('demand').top, anchor: 'middle' },
+    { kind: 'ttf', x: bedFront('ttf').x, y: bedFront('ttf').top, anchor: 'middle' },
+    { kind: 'doubt', x: 1590, y: bedFront('ttf').top, anchor: 'end' },
   ]
 
   return (
@@ -374,7 +392,18 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={2.5}>
         <MachineSet part="grove" view={view} uid={uid} />
         {/* ART round 4: the room's key, one hanging lantern (NightStage's light without its background, which would cover SETS's room): upper left over the one tree in 4.1, over the newest trees at the front in 4.2, at half in 4.3. */}
-        {(() => { const a = phase(t, 8200, 1500, 'inOut'), c = phase(t, 15250, 1350, 'inOut'); const x = 560 + 240 * a - 620 * c, y = 70 + 290 * a - 240 * c, f = FLOOR - 116 * a + 50 * c; return <RoomLamp uid={uid} x={x} y={y} floor={f} k={1 - 0.5 * c} /> })()}
+        {/* List 6: the cone finds the trunk as it rises (4.1), stays on the forest (4.2), follows the forest into its one
+            model's place (4.3's start), then opens over the groves as they fill. */}
+        {(() => {
+          const e = phase(t, 2300, 1300, 'inOut'), a = phase(t, 8200, 1500, 'inOut'), c = phase(t, 15250, 1350, 'inOut'), d = phase(t, 17000, 1700, 'inOut')
+          const x1 = 560 + (TRUNK.pts[0][0] - 560) * e
+          const x = ((x1 + (800 - x1) * a) * (1 - c) + SAN_PATCH.x * c) * (1 - d) + 640 * d
+          const y = ((70 + 290 * a) * (1 - c) - 40 * c) * (1 - d) - 40 * d
+          const f = ((FLOOR - 116 * a) * (1 - c) + (SAN_PATCH.y + 12) * c) * (1 - d) + 740 * d
+          return <RoomLamp uid={uid} x={x} y={y} floor={f} k={1 - 0.35 * d} />
+        })()}
+        {/* List 6: "Is this report real?" stands in its own light, a second lamp over the one apart. */}
+        {t >= S3.start && ground3(t, 'doubt') > 0 && <RoomLamp uid={`${uid}-d`} x={DOUBT.x} y={-40} floor={DOUBT.y + 12} k={0.7 * ground3(t, 'doubt')} />}
         {t < 3000 && <Sheet t={t} sm={summit} uid={uid} />}
         {inS1 && <Inflow g={grow1(t, -2)} k={1 - dim} />}
         {inS1 && <RowQueue t={t} k={phase(t, 1300, 500, 'out') * (1 - dim)} />}
@@ -383,14 +412,18 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             <Pool k={pool2(t)} still={still} life={life} />
             {/* List 5: the start's dashed outline stays where the first pile stood; the pile drains inside it. */}
             {t >= 9600 && <path d={HEAP_OUTLINE} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 9600, 400, 'out')).toFixed(3)} />}
-            {t >= S2.start && <Heap t={t} uid={uid} sink={0} from={(b) => { const n = LEAVES[(b * 7) % Math.max(1, LEAVES.length)]; return [gx + ((n?.x ?? RX) - RX) * gs, gy + ((n?.y ?? FLOOR) - FLOOR) * gs] }} />}
-            {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t)} />}
+            {t >= S2.start && <Heap t={t} uid={uid} sink={0} from={leafOf} />}
+            {/* List 6: the first wrong one named where it turns orange, at its leaf. */}
+            {t >= 8300 && t < 9800 && (() => { const [lx, ly] = leafOf(PILE.length - 1); return <Label x={lx - 22} y={ly + 8} text={say('wrong_guess')} size={LABEL.size.name} anchor="end" o={warm2(t, PILE.length - 1) * (1 - phase(t, 9300, 400))} /> })()}
+            {/* "Still wrong" becomes "Errors left" as 4.3 begins (a crossfade), the words that go with the pile into its lantern. */}
+            {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * (1 - phase(t, S3.start + 80, 380))} />}
+            {t >= S3.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('errors_left')} size={LABEL.size.name} anchor="start" o={phase(t, S3.start + 80, 380)} />}
           </g>
         )}
         {t >= S2.start && t < S3.start && <Sips t={t} />}
-        {t >= S2.start && fo > 0 && <g transform={ft} opacity={fo.toFixed(3)}><Grove t={t} uid={uid} /></g>}
+        {t >= S2.start && fo > 0 && <g transform={ft} opacity={foH.toFixed(3)}><Grove t={t} uid={uid} /></g>}
         {q0 < 1 && fo > 0 && (
-          <g transform={ft} opacity={fo.toFixed(3)}><g transform={tree0}>
+          <g transform={ft} opacity={foH.toFixed(3)}><g transform={tree0}>
             <TreeArt grow={grow} stream={stream1(t) * (1 - 0.6 * dim) * (1 - 0.7 * phase(t, 9700, 600, 'inOut'))} flow={flow} beads={beads1(t) * (1 - dim)}
               ask={(id) => ask1(t, id)} light={light} dim={0} beadFill={`url(#${uid}-bead)`}
               queue={t < S2.start ? queue1(t) : undefined} main={onMain} front={pour1(t)} piles={piles1(t) * (1 - dim)} />
@@ -406,11 +439,11 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {t >= S3.start && (['demand', 'ttf', 'doubt'] as const).map((kind) => { const k = ground3(t, kind); const g = GROUND[kind]; return k > 0 ? <rect key={kind} x={g.x.toFixed(1)} y={g.y} width={g.w.toFixed(1)} height={g.h} rx={g.h / 2} fill={mixLab(NIGHT, MODEL.dim, 0.55)} opacity={(0.7 * k).toFixed(3)} /> : null })}
         {t >= S3.start && <Garden t={t} uid={uid} />}
         {/* Step 3's bed names, in the world beside their beds. */}
-        {t >= S3.start && groups.map((g) => <Label key={g.kind} x={g.x} y={g.y} text={say(g.kind)} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />)}
+        {t >= S3.start && groups.map((g) => <Label key={g.kind} x={g.x} y={g.y} text={say(g.kind)} size={LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />)}
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}
         <Lights blur={12} strength={0.9} mode="screen">
           {q0 < 1 && fo > 0 && (
-            <g transform={ft} opacity={fo.toFixed(3)}><g transform={tree0}>
+            <g transform={ft} opacity={foH.toFixed(3)}><g transform={tree0}>
               <StreamLights grow={grow} k={0.4 * stream1(t) * (1 - dim) * (1 - phase(t, 9700, 600, 'inOut')) * (0.86 + 0.14 * sway(7, life, 0.25))} />
               <BlossomLights grow={grow} light={(id) => light(id) * (1 - 0.5 * dim)} />
             </g></g>
@@ -428,19 +461,19 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             const sc = lanternScale(p)
             // A lantern's light breathes a little on idle life (its glow only; the lantern itself stands still).
             // ART round 4: a lantern throws a small pool on the counter (no glow pad, no haze); a little glow at its glass.
-            return <g key={p.id}><ellipse cx={p.x} cy={p.y + 4} rx={46} ry={8} fill={MODEL.glow} opacity={(0.16 * lk * 1.6).toFixed(3)} /><ellipse cx={L.x} cy={L.y} rx={9 * sc} ry={11 * sc} fill={MODEL.core} opacity={(0.4 + 0.05 * sway(p.order + 50, life, 0.2)) * lk} /></g>
+            return <g key={p.id}><ellipse cx={p.x} cy={p.y + 4} rx={(p.w / 2 + 24).toFixed(1)} ry={10} fill={MODEL.glow} opacity={(0.26 * lk + 0.3 * flare3(t, p)).toFixed(3)} /><ellipse cx={L.x} cy={L.y} rx={9 * sc} ry={11 * sc} fill={MODEL.core} opacity={((0.4 + 0.05 * sway(p.order + 50, life, 0.2)) * lk + 0.6 * flare3(t, p)).toFixed(3)} /></g>
           })}
         </Lights>
-        {/* Step 2's count: plain text beside the grove (list 4: no chip, no icon; the band says "each new tree corrects"). */}
-        {t >= S2.start && t < TREES_AT && <Label x={cAt.x} y={cAt.y} text={t >= S2.figureAt ? fig('TREE_SANITATION_N') : String(Math.floor(n))} size={LABEL.size.big} anchor={sh > 0.5 ? 'middle' : 'start'} o={phase(t, 10300, 300, 'out') * (1 - phase(t, TREES_AT - 400, 400))} />}
+        {/* Step 2's count, "199 trees" (list 6: the unit in words); in step 3 it becomes the Sanitation grove's own tag, under it. */}
+        {t >= S2.start && <Label x={cAt.x} y={cAt.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={Math.round(LABEL.size.big + (LABEL.size.name - LABEL.size.big) * sh)} anchor={sh > 0.5 ? 'middle' : 'end'} o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - 0.15 * sh)} />}
       </Camera>
 
 
       {/* Step 3's words: the count line large, LightGBM small under it, "Trained once" at the foot. */}
       {t >= S3.start && (
         <g>
-          <Label x={800} y={110} text={totalNow} size={LABEL.size.title} anchor="middle" o={total3(t)} long />
-          <Label x={800} y={160} text={say('lgbm')} size={LABEL.min} anchor="middle" o={0.8 * lgbm3(t)} />
+          <Label x={800} y={110 + tickY} text={totalNow} size={LABEL.size.title} anchor="middle" o={total3(t)} long />
+          <Label x={24} y={160} text={say('lgbm')} size={LABEL.min} anchor="start" o={0.8 * lgbm3(t)} />
           <Label x={800} y={800} text={say('once')} size={LABEL.min} anchor="middle" o={0.85 * once3(t)} long />
         </g>
       )}

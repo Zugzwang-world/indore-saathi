@@ -64,15 +64,15 @@ export const PERIOD = 9000
 export const DWELL = 0.14
 /** Each lap: the light rests at stop i for HOLD[i] ms (its held answer; Forecast longest, while the crews go out to
  *  BCC), then travels to the next stop in TRAVEL[i] ms, easing out and in. */
-export const HOLD = [600, 500, 500, 500, 2500]
-export const TRAVEL = [800, 800, 800, 800, 1200]
+export const HOLD = [600, 800, 800, 800, 2000]
+export const TRAVEL = [750, 750, 750, 750, 1000]
 /** When the light reaches stop i in its lap (ms). */
-export const ARRIVE = [0, 1400, 2700, 4000, 5300]
+export const ARRIVE = [0, 1350, 2900, 4450, 6000]
 const easeC = (x: number) => { const c = clamp01(x); return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2 }
 export const lightDeg = (life: number, speed = 1) => {
   const t = frac((life * speed) / PERIOD) * PERIOD
   for (let i = 4; i >= 0; i--) {
-    if (t >= ARRIVE[i]) return -90 + 72 * (i + easeC((t - ARRIVE[i] - HOLD[i]) / TRAVEL[i]))
+    if (t >= ARRIVE[i]) { const x = clamp01((t - ARRIVE[i] - HOLD[i]) / TRAVEL[i]); return -90 + 72 * (i + (i === 4 ? Math.pow(x, 1.9) : easeC(x))) }
   }
   return -90
 }
