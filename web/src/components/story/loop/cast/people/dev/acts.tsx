@@ -1,11 +1,12 @@
 // CAST-P's throwaway page for the crews' actions and the phone's spot (never in the production build).
-// ?page=act&act=bin|gate|lamp|beside|ready|cone|guide&t=ms ; ?page=spot
+// ?page=act&act=bin|gate|lamp|beside|ready|cone|guide|vendor|crowd|dawn&t=ms ; ?page=spot
 import type { ReactElement, ReactNode } from 'react'
 import { Bin, Cone, CrewCart, StreetLamp } from '../../things'
 import { SHOT } from '../../things/base'
 import {
-  BinBag, Citizen, EMPTY_BIN, Electrician, Ladder, Patrol, POSE, RELIGHT, SanitationCrew, TrafficPolice, Volunteer, emptyBin,
-  guideAtGate, inPool, openGate, phoneSpot, relight, roadWoman, roadWomanAtEase, setCone, standReady, walkBeside, type Light,
+  BinBag, Citizen, Crowd, EMPTY_BIN, Electrician, Ladder, Patrol, POSE, RELIGHT, SanitationCrew, TrafficPolice, VendorAtStall,
+  Volunteer, crowdPhones, emptyBin, guideAtGate, inPool, openGate, phoneSpot, relight, roadWoman, roadWomanAtEase, setCone,
+  standReady, walkBeside, type Light,
 } from '..'
 
 const FONT = 'Nunito, system-ui, sans-serif'
@@ -113,7 +114,26 @@ export function ActPage({ act, t }: { act: string; t: number }): ReactElement {
       </Back>
     )
   }
-  return <Back title="?act=bin|gate|lamp|beside|ready|cone|guide">{null}</Back>
+  if (act === 'vendor') {
+    return (
+      <Back title={`The vendor at his stall, life ${t}`}>
+        <VendorAtStall x={500} y={G} s={1.4} life={life} />
+        <VendorAtStall x={1180} y={G} s={0.8} life={life} seed={2} />
+      </Back>
+    )
+  }
+  if (act === 'crowd' || act === 'dawn') {
+    const dawn = act === 'dawn'
+    const L: Light = dawn ? { time: 'gold', side: -1 } : night
+    const P = { x: 800, y: G, s: 0.85, count: dawn ? 24 : 19, seed: dawn ? 5 : 3, life, lit: dawn ? 0 : 19, w: 1300, rows: dawn ? 3 : 2, light: L }
+    return (
+      <Back title={dawn ? `A dawn crowd: 24, seed 5, life ${t}` : `Day 90: nineteen with lit phones, life ${t}`}>
+        <Crowd {...P} />
+        {crowdPhones(P).map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={9} fill="#FFE7B8" opacity={0.35} />)}
+      </Back>
+    )
+  }
+  return <Back title="?act=bin|gate|lamp|beside|ready|cone|guide|vendor|crowd|dawn">{null}</Back>
 }
 
 /** The phone's spot: a dot where phoneSpot says the screen is, at the middle and close shots, phone up and halfway. */

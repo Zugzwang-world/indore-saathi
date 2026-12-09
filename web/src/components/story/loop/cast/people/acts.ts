@@ -147,3 +147,22 @@ export function tipBin(k: number): Pose {
   const tip = Math.max(0, k * 2 - 1)
   return { ...POSE.liftBin, armF: 70 + 60 * lift + 20 * tip, armB: 60 + 55 * lift + 20 * tip, elbowF: 40 - 20 * lift, elbowB: 50 - 25 * lift, lean: 10 - 4 * lift + 10 * tip, mouth: 0.1, brow: 0.1 }
 }
+
+/**
+ * The vendor at his stall, on a loop of life: he stirs the pot on the counter in small circles, eyes down; every five
+ * seconds or so he looks up at the people with a smile, then back to the pot. Faces the pot (see VendorAtStall).
+ */
+export function vendorWork(life: number, seed = 1): Pose {
+  const a = (life / 900) * Math.PI * 2
+  const T = 5200 + seed * 300
+  const u = ((life + seed * 1700) % T) / T
+  // the look up: in over 300 ms, held, back over 400 ms (a window near the end of each loop)
+  const up = u < 0.7 ? 0 : u < 0.76 ? (u - 0.7) / 0.06 : u < 0.9 ? 1 : u < 0.98 ? 1 - (u - 0.9) / 0.08 : 0
+  const k = up * up * (3 - 2 * up)
+  const stir = 1 - 0.7 * k
+  return {
+    lean: 8 - 4 * k, armF: 92 + 7 * Math.sin(a) * stir, elbowF: 24 + 14 * Math.cos(a) * stir, armB: 20, elbowB: 70,
+    eyesY: 0.9 * (1 - k), eyes: 0.4 - 0.8 * k, turn: -0.5 * k, tilt: 8 * (1 - k) - 2 * k, brow: -0.1 - 0.5 * k, mouth: 0.2 + 0.7 * k,
+    breath: 0.5 + 0.5 * Math.sin((life / 3600) * Math.PI * 2 + seed), blink: blinkAt(life, seed + 40), hip: 0.3 * sway(seed * 9, life, 0.1),
+  }
+}
