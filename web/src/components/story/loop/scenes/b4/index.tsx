@@ -339,12 +339,10 @@ function Lantern({ p, k, lit, swing = 0, at, big = 1 }: { p: Patch; k: number; l
 /** A column's name in lines that fit its width at 30 (about 0.48 of the size a letter): words wrap; one long word
  *  (more than 11 letters) is hyphenated at its middle. */
 function wrapName(name: string): string[] {
-  if (name.length * 0.48 * LABEL.min <= COLW - 12) return [name]
-  const words = name.split(' ')
-  if (words.length > 1) return [words.slice(0, -1).join(' '), words[words.length - 1]]
-  if (name.length <= 11) return [name]
-  const h = Math.ceil(name.length / 2)
-  return [`${name.slice(0, h)}-`, name.slice(h)]
+  // List 11: a single word stays on one line ("Streetlights"); a name of two or more words wraps at its last space.
+  const words = name.split(" ")
+  if (words.length > 1) return [words.slice(0, -1).join(" "), words[words.length - 1]]
+  return [name]
 }
 
 function Garden({ t, uid }: { t: number; uid: string }) {
@@ -457,13 +455,13 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const groups: { kind: 'demand' | 'ttf' | 'doubt'; x: number; y: number; anchor: 'middle' | 'start' | 'end'; two: boolean }[] = [
     { kind: 'demand', x: COL0 - 70, y: rowLantern('demand').y - 72, anchor: 'start', two: false },
     { kind: 'ttf', x: COL0 - 70, y: rowLantern('ttf').y - 80, anchor: 'start', two: false },
-    { kind: 'doubt', x: lanternAt(DOUBT).x + 58, y: lanternAt(DOUBT).y - 96, anchor: 'end', two: true },
+    { kind: 'doubt', x: lanternAt(DOUBT).x, y: lanternAt(DOUBT).y - 126, anchor: 'middle', two: true },
   ]
   const halves = (s: string): [string, string] => { const w = s.split(" "); let best = 1, bl = 1e9; for (let h = 1; h < w.length; h++) { const l = Math.max(w.slice(0, h).join(" ").length, w.slice(h).join(" ").length); if (l < bl) { bl = l; best = h } } return [w.slice(0, best).join(" "), w.slice(best).join(" ")] }
   // "Trained once" as a picture (list 7): one strip of the history, 3 Jun to 29 Nov, under all seventeen; one light runs
   // along it once, lighting each lantern as it passes, and then the strip goes dark.
   // Round 6: the strip stays inside the margins at every size; one bright sweep runs along it, leaves it lit (locked).
-  const STRIP = { x0: COL0 - 60, x1: Math.min(1490, lanternAt(DOUBT).x + 40), y: SAN_PATCH.y + 100 }
+  const STRIP = { x0: COL0 - 60, x1: 1380, y: SAN_PATCH.y + 100 }
   const stripK = phase(t, 17300, 600, 'out')
   const runU = Math.max(0, Math.min(1, (t - RUN0) / (RUN1 - RUN0)))
   const runX = STRIP.x0 + (STRIP.x1 - STRIP.x0) * runU
@@ -512,7 +510,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * cut3} />}
           </g>
         )}
-        {t >= S2.start && t < S3.start && <Sips t={t} />}
+        {/* List 11: no wire from the heap to each tree; the balls themselves leave the heap along the arc. */}
+        {false && <Sips t={t} />}
         {t >= S2.start && fo > 0 && <g transform={ft} opacity={foH.toFixed(3)}><Grove t={t} uid={uid} /></g>}
         {q0 < 1 && fo > 0 && (
           <g transform={ft} opacity={foH.toFixed(3)}><g transform={tree0}>
@@ -540,10 +539,11 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         })()}
         {/* Step 3's bed names, in the world beside their beds. */}
         {t >= S3.start && groups.map((g) => {
-          const [a, b] = g.two ? halves(say(g.kind)) : [say(g.kind), '']
+          // List 11: the one apart's question in three short lines centred over its own lantern, with room either side.
+          const w = say(g.kind).split(' ')
+          const lines = g.kind === 'doubt' && w.length >= 4 ? [w.slice(0, 2).join(' '), w[2], w.slice(3).join(' ')] : g.two ? halves(say(g.kind)) : [say(g.kind)]
           return <g key={g.kind}>
-            <Label x={g.x} y={b ? g.y - 24 : g.y} text={a} size={g.kind === 'doubt' ? LABEL.size.name : LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />
-            {b && <Label x={g.x} y={g.y + 24} text={b} size={g.kind === 'doubt' ? LABEL.size.name : LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />}
+            {lines.map((ln, l) => <Label key={l} x={g.x} y={g.y + (l - (lines.length - 1) / 2) * 46} text={ln} size={g.kind === 'doubt' ? LABEL.size.name : LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />)}
           </g>
         })}
         {/* The history strip, 3 Jun to 29 Nov, under all seventeen (list 7: "Trained once" as a picture). */}
@@ -617,7 +617,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           {/* List 7: where the 17 comes from, under the headline; LightGBM and "Trained once" as words are gone (the strip is the picture). */}
           {/* List 9: the sum line goes (it crowded the back row's header); the headline and LightGBM stay. */}
           {/* List 8: LightGBM, small, beside the sum (the brief's 4.3 hold). */}
-          <Label x={800} y={160} text={say('lgbm')} size={LABEL.min} anchor="middle" o={0.75 * lgbm3(t)} />
+          <Label x={STRIP.x1 + 30} y={STRIP.y + 14} text={say('lgbm')} size={LABEL.min} anchor="start" o={0.8 * lgbm3(t)} />
         </g>
       )}
     </g>

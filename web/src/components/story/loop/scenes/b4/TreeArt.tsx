@@ -353,7 +353,7 @@ export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: n
         return (
           <g key={id} transform={`translate(${qx.toFixed(1)} ${qy})`}>
             <Label x={0} y={0} text={l1} size={s1} anchor={root ? "start" : "end"} o={o * 0.8 * big} long to={Math.abs(qx - ax) < 1 ? [n.x - qx, n.y - qy + 8] : undefined} />
-            {rest.length > 0 && <Label x={0} y={s1 * 0.6 + s2 * 0.92} text={rest.join(" ")} size={s2} anchor={root ? "start" : "end"} o={o} long />}
+            {rest.length > 0 && <Label x={0} y={s1 * 0.6 + s2 * 0.92} text={rest.join(" ")} size={s2} anchor={root ? "start" : "end"} o={o * big} long />}
           </g>
         )
       })}
