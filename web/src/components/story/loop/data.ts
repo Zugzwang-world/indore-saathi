@@ -4,7 +4,7 @@
 // from web/content/story/cases.json's first line, the place and slot from the forecast's fixture.
 // Draw what the data says: before and after only on the signals the live update names; chance and rank only from the
 // update. The sample carries neither, and nothing climbs.
-import type { AgentId, ForecastResponse, HourBand } from '../../../../shared/types'
+import type { AgentId, ForecastResponse, HourBand, RiskSlot } from '../../../../shared/types'
 import { fixtureSlots } from '../../../../shared/storyFixtures'
 import CASES from '../../../../content/story/cases.json'
 import type { Source } from '../../../lib/api'
@@ -29,6 +29,8 @@ export interface Thread {
   signals: { key: string; bucket: BucketId; name: string; before?: number; after?: number }[]
   chance?: { before: number; after: number }
   rank?: { before: number; after: number }
+  /** Tonight's top five slots from the live forecast (beat 5's list); absent on fixtures, where beat 5 reads the fixture. */
+  spots?: RiskSlot[]
 }
 
 /** The 18 signals in bucket order, from loop.figs.json (the model's own list). */
@@ -44,18 +46,19 @@ export function cut(s: string, n = 60): string {
   return `${(at > n * 0.6 ? head.slice(0, at) : t.slice(0, n)).replace(/[\s,.;:–-]+$/, '')}…`
 }
 
-function sample(): Thread {
+function sample(spots?: RiskSlot[]): Thread {
   const c = (CASES as { agent: AgentId; text: string }[])[0]
   const s = fixtureSlots[0]
   return {
     sample: true, words: cut(c.text), agents: [c.agent], place: s.place_name, place_id: s.place_id, slot: s.hour_band,
-    signals: ORDER.map((o) => ({ ...o, name: featWord(o.key) })),
+    signals: ORDER.map((o) => ({ ...o, name: featWord(o.key) })), spots,
   }
 }
 
 export function threadOf(mine: OwnReport[] | undefined, forecast: ForecastResponse | undefined, source: Source | undefined): Thread {
   const u = forecast?.update
-  if (!u || source === 'fixture') return sample()
+  const spots = source !== 'fixture' && forecast?.slots?.length ? forecast.slots.slice(0, 5) : undefined
+  if (!u || source === 'fixture') return sample(spots)
   const all = mine ?? []
   const r = all.find((m) => u.from_pin_id && m.pin.id === u.from_pin_id) ?? all.find((m) => m.pin.place_name === u.place_name) ?? all[all.length - 1]
   const said = r?.text?.trim() || r?.pin.summary?.trim() || ''
@@ -68,6 +71,6 @@ export function threadOf(mine: OwnReport[] | undefined, forecast: ForecastRespon
   const rank = u.rank.before > 0 && u.rank.after > 0 ? { before: u.rank.before, after: u.rank.after } : undefined
   return {
     sample: false, words: cut(said || u.place_name), agents, place: u.place_name, place_id: u.place_id, slot: u.slot, signals,
-    chance: { before: u.p_any.before, after: u.p_any.after }, rank,
+    chance: { before: u.p_any.before, after: u.p_any.after }, rank, spots,
   }
 }
