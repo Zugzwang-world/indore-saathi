@@ -35,8 +35,11 @@ export interface Step {
   /** The loop grows from the thumbnail into the large loop at the stage's centre (RING_STAGE) during this step, starting
    *  `at` ms after the step's start (default 0) and taking `dur` ms (default 900). The next step without it shrinks it back
    *  the same way. Beat 6 step 1 uses it. `year`: ms from the step's start at which the next year mark lights (2027 in beat 6
-   *  step 1); before it, and on every screen before this step, the count stays as it was. */
-  ring?: { large: boolean; at?: number; dur?: number; year?: number }
+   *  step 1); before it, and on every screen before this step, the count stays as it was. `quiet`: the Ring steps back
+   *  (LOOP's `quiet`, 0 to 1: its stop names, year marks and stations' glow dim) so the scene's own thing is the brightest;
+   *  it eases in from `at` ms after the step's start over `dur` ms (default 600) to `k`, large or thumbnail alike, and eases
+   *  back out over the next step's first 400 ms. A picture of t, so stepping back shows it right. */
+  ring?: { large: boolean; at?: number; dur?: number; year?: number; quiet?: { at: number; dur?: number; k: number } }
 }
 
 export interface Anchor { x: number; y: number; s: number }

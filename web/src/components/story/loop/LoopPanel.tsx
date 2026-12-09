@@ -20,7 +20,7 @@ import { setArrivalGeom } from './engine/arrival'
 import { setStageGeom } from './engine/ringstop'
 import { ringBox } from './engine/flight'
 import {
-  CLOSING, beatOf, handoffOf, holdLife, ringStop, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
+  CLOSING, beatOf, handoffOf, holdLife, ringQuiet, ringStop, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK, useRingMove,
 } from './engine/store'
 import type { View } from './engine/kit'
@@ -132,6 +132,7 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   const { state } = useLoopAt()
   const lit = useLoopFact((s) => ringStop(s))
   const years = useLoopFact((s) => yearsOf(s))
+  const quiet = useLoopFact((s) => ringQuiet(s))
   const settled = k >= 0.999
   // On the arrival and the closing page their own ring is the loop once k has landed. A closing page with no ring of its
   // own (round 1's Future) gets none: the loop never sits over its words.
@@ -150,7 +151,7 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   return (
     <div className={`lp-ring${small ? ' small' : ''}`} style={{ left: x - d / 2, top: y - d / 2, width: d, height: d, opacity: o < 1 ? o : undefined }}
       onClick={small ? () => loopGo(0, 0, false) : undefined} role={small ? 'button' : undefined} aria-label={small ? 'Back to the loop' : undefined}>
-      <Ring k={k} at={lit} state={state} life={life} years={years} yearRow={yearRow} onStop={k > 0.9 ? (n) => loopGo(n, 0, true) : undefined} />
+      <Ring k={k} at={lit} state={state} life={life} years={years} yearRow={yearRow} quiet={quiet} onStop={k > 0.9 ? (n) => loopGo(n, 0, true) : undefined} />
     </div>
   )
 }
