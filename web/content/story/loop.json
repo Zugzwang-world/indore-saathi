@@ -21,7 +21,7 @@
       "says": "Tonight's forecast tells the chief where trouble is likely, crews are placed there first, and what they fix comes back into the loop.",
       "labels": { "crews": "Crews, placed ahead", "fcfs": "First come, first served", "chief": "Placed by the chief", "nights": "{{REPLAY_TEST_DAYS}} simulated nights, the same {{REPLAY_CREWS_N}} crews.", "label": "Simulated replay. Crews simulated.",
                   "ttf": "Time to fix", "fcfs_h": "{{REPLAY_DAY90_FCFS_TTF_H}} h", "chief_h": "{{REPLAY_DAY90_CHIEF_TTF_H}} h", "tonight": "Tonight", "sample": "Sample report" } },
-    { "id": "ninety", "stop": -1, "title": "Ninety days later, the same question", "line": "What should we prepare for Rang Panchami at Rajwada?", "rate": 1,
+    { "id": "ninety", "stop": -1, "title": "Ninety days later, the same question", "line": "Day {{RANG_DAY1}} on the left, day {{RANG_DAY90}} on the right.", "rate": 1,
       "says": "Asked the same question on day 1 and on day 90, the chief stops guessing and plans for the festival.",
       "labels": { "day1": "Day {{RANG_DAY1}}", "guesses": "{{RANG_DAY1_WORD}}", "day90": "Day {{RANG_DAY90}}", "crews": "All {{RANG_DAY90_CREWS}} Sanitation crews, {{RANG_DAY90_SLOT}}", "days": "{{RANG_DAY90}} days", "rule": "the simple rule", "meter": "Each night it names the {{MODEL_TOP_K}} likeliest spots. Right picks over {{MODEL_TEST_DAYS}} hidden nights.", "seen": "It has never seen a Rang Panchami. It learned from {{RANG_SEEN}}.",
                   "question": "What should we prepare for Rang Panchami at Rajwada?", "date": "{{RANG_DATE}}",
