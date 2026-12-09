@@ -254,8 +254,7 @@ function Answer({ side, t, say }: { side: 0 | 1; t: number; say: (k: string) => 
       <Label x={x} y={ARCH.foot + 48} size={34} dim={side === 0} tone={side ? 'amber' : undefined}>{say(side ? 'day90_answer' : 'day1_answer')}</Label>
       {side === 1 && PAIRS.map((p, j) => (
         <g key={p.name} opacity={shown(t, at + 350 + j * 300, 300)}>
-          <Label x={x + (j ? 150 : -120)} y={ARCH.foot + 92} size={p.size} anchor="end" dim={j > 0}>{say(p.name)}</Label>
-          <Label x={x + (j ? 160 : -110)} y={ARCH.foot + 92} size={p.size} anchor="start" tone={j ? undefined : 'amber'}>{say(p.x)}</Label>
+          <Label x={x + (j ? 190 : -90)} y={ARCH.foot + 92} size={p.size} tone={j ? undefined : 'amber'} dim={j > 0}>{`${say(p.name)} ${say(p.x)}`}</Label>
         </g>
       ))}
     </g>
