@@ -367,9 +367,9 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const totalNow = t < TREES_AT || cut <= 0 ? modelsPart : full.replace(fig('MODELS_N'), models).replace(fig('TREES_TOTAL'), trees)
   // List 5: the forest shrinks as one into the first grove's place, then hands over to that grove.
   const sh = shrink3(t), ft = forestT(gatherMid3(t), sh), fo = 1 - swap3(t)
-  // List 6: at 4.2's hold, once the last ball has left, the forest dims so the pile against its outline reads; it comes
-  // back as it gathers into its sheaf.
-  const foH = fo * (1 - 0.32 * phase(t, 13900, 700, 'inOut') * (1 - phase(t, 15250, 600, 'inOut')))
+  // List 6's dim at 4.2's hold is gone (list 7): a group opacity on the whole forest put 4.2's worst frame over the
+  // budget (37 ms against 23 without it, at load 8); the pile's numbers now carry the hold.
+  const foH = fo
   // The heap and its words shrink aside as the camera pulls back, and go (they are what is left, not the models).
   const aside = leave3(t)
   // List 6: the errors left shrink into the model's own lantern (they are what it still gets wrong), not off the stage.
