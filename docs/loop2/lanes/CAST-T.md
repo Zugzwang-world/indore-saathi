@@ -95,7 +95,7 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 | `Pool` | radius 140 at chance 1 (soft, to where it fades), centre | the forecast as the models' light: `chance` (area in proportion), `k` (grows from nothing), `tilt`, `color` (default the forecast's violet; pass amber only where a report changed it) |
 | `TenEvenings` | 236 x 110 (two rows of five), centre | each evening a little sky over a lamp; `lit` (fractional) fills from the left, column by column; `rows` 2 (default) or 1; `tone` 'model' (default: the models' violet-white, a forecast) or 'amber' (the citizen's dusk); `tones[i]` overrides one evening (amber where a report changed it); `color` replaces the lamp's glow |
 | `Pin` | 48 x 66, tip | a drop of light with a bright heart; `closed` 0..1 turns it the chief's green and draws the tick; `color` |
-| `CalendarPage` | 160 x 180, centre | warm paper, the month on a rani band; `day`, `month`, `weekday` (default: the summit's evening), `mark` 0..1 rings the day in `ring` (default the citizen's amber, `LAMP.amber`; red is only a report's mark), `r` (a swing) |
+| `CalendarPage` | 160 x 180, centre | a tear-off calendar's page: warm paper, the month large on a rani band (64 units), the day larger under it (80 units); no weekday (`weekday` accepted, not drawn), so no word on it falls under 18 px (gate M3); `day`, `month` (default: the summit's evening), `mark` 0..1 rings the day in `ring` (default the citizen's amber, `LAMP.amber`), `r` (a swing) |
 | `StopIcon` | 48 across, centre | `stop` 0..4, `on` 0..1 (lights amber with a glow) |
 
 ## Calls
@@ -127,6 +127,7 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 - 00:41 (list 3) A card an agent holds (`ReportCard compact`) is a small glowing slip in its agent's colour: dim paper lit from within, its lines as light, its own glow. The full card stays warm paper with words.
 - 00:50 (list 4) The calendar page's ring is amber by default (`ring` for any other colour): red belongs only to a report's mark. S1 can drop its own amber ring.
 - 01:04 (list 5) The festival night's mark is a string of festival lights, not a diya (a diya reads as a religious symbol, which the brief does not allow): a wire sagging across the window's top from (-16, -15) through its low point (0, -8) to (16, -15), with five bulbs of radius 2.9 hanging 2.6 below it at t 0.12, 0.31, 0.5, 0.69, 0.88, in rose, marigold, sky, leaf and rani (ART's CLOTH, lit tone). The kind is still 'festival'. S2 draws the same mark in its batched wall.
+- 01:22 (list 6) The calendar page is a tear-off page with two big words: the month at 64 units on its band, the day at 80 (gate M3). The weekday is dropped (at 22 units it was a 6.6 px word in beat 2's room); the prop is still accepted so no scene's call changes. `capture.mjs words --steps 2.1,5.1` at 1280x720: 0 under 18 px; "Dec" is 19.2 px at 2.1.
 - 00:06 The vessels' measures are `VESSEL_GEOM`, so a scene can import ART's `VESSEL` (each bucket's vessel and tone) and the cast together.
 
 ## Commits
@@ -142,6 +143,7 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 - `84195c2` 23:58 follow-through (the lamp's and the lanterns' swing, the pin's and the agent's squash); `Spark` (a report in flight in its colour).
 - (merge of loop2 at `fcd206f`: ART) then `8618283` 00:05 every colour from ART's tokens, no ink outlines, ART's Bead, NightTile as panel 06's window, violet lanterns and pool, the warm phone.
 - `346a8fb` 00:06 the vessels' measures renamed `VESSEL_GEOM`.
+- (merge of loop2) then list 6: the calendar page redrawn for gate M3.
 - (merge of loop2) then list 5: the festival night's string of lights.
 - (merge of loop2) then list 4: the calendar's ring amber, with `ring`.
 - (merge of loop2) then list 3: the chief under his own mint lantern; the agents' slips.
