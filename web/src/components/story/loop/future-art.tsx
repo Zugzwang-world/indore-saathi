@@ -163,15 +163,19 @@ const DROP = (i: number) => 150 + 1150 * Math.pow(i / 4, 0.75)
 function Many({ life, u }: ArtProps) {
   const city = smooth(u / 500)
   const y = GROUND - 2
+  // the glow along the chain: from the left (the hall's side) to the right edge, easing in and out
+  const run = clamp01((u - 900) / 1500)
+  const gx = -24 + 348 * (run < 0.5 ? 2 * run * run : 1 - Math.pow(-2 * run + 2, 2) / 2)
+  const going = run > 0 && run < 1
   return (
     <g>
       {WARDS.map((cx, i) => {
-        const e = clamp01((u - DROP(i) + 300) / 300)
-        const lit = smooth((u - DROP(i) - 60) / 300)
-        const dy = -46 * (1 - e) * (1 - e) * (1 - e)
-        const ring = (half: 'back' | 'front') => e > 0 ? (
-          <g opacity={Math.min(1, e * 2.5)} transform={`translate(0 ${dy.toFixed(1)})`}>
-            <Mini x={cx} y={y} r={WARD_R} life={life + i * 977} draw={1} on={0.55 + 0.45 * lit} half={half} still />
+        const rise = smooth((u - 80 * i) / 560)
+        const ringIn = smooth((u - 250 - 80 * i) / 380)
+        const lit = smooth((gx - (cx - WARD_R)) / (WARD_R * 1.6))
+        const ring = (half: 'back' | 'front') => ringIn > 0.005 ? (
+          <g opacity={ringIn}>
+            <Mini x={cx} y={y} r={WARD_R} life={life + i * 977} draw={1} on={0.35 + 0.65 * lit} half={half} still />
           </g>
         ) : null
         return (
@@ -179,11 +183,13 @@ function Many({ life, u }: ArtProps) {
             <Glow x={cx} y={GROUND - 50} r={70} color={RC.amber} k={0.7 * lit} />
             <Glow x={cx} y={y} r={WARD_R + 14} color={RC.amberHot} k={0.55 * lit} />
             {ring('back')}
-            <g opacity={city * smooth((u - DROP(i) + 500) / 250)}>{WARD_BLOCKS[i].map(([dx, w, h], j) => <Block key={j} x={cx + dx} w={w} h={h * (0.25 + 0.75 * smooth((u - DROP(i) + 500) / 520))} n={1} lit={lit} warm={lit} />)}</g>
+            <g opacity={city * Math.min(1, rise * 2)}>{WARD_BLOCKS[i].map(([dx, w, h], j) => <Block key={j} x={cx + dx} w={w} h={h * (0.2 + 0.8 * rise)} n={1} lit={lit} warm={lit} />)}</g>
             {ring('front')}
           </g>
         )
       })}
+      {going && <Glow x={gx} y={y} r={30} color={RC.amberHot} k={0.95} />}
+      {going && <circle cx={gx} cy={y} r={3.6} fill={RC.cream} />}
     </g>
   )
 }

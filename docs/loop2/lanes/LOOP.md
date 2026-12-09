@@ -45,6 +45,19 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
 
 - List 1 (00:15): `ring-v3.png` (k 0, 0.5, 1), `council-zoom.png` (the council at 2.5 times), `arrival-1920.mp4` and `arrival-1280.mp4` with `-sheet.png` and `-end.png`, `closing-1920.mp4` and `closing-1280.mp4` with sheets and end frames, `move/in-1920-sheet.png` and `move/in-1280-sheet.png` (the move in, frames under `move/1920/` and `move/1280/`), `b6s1-with-orbit-1920.png` (beat 6 step 1 with S4's orbit round the ring), `phone-closing.png`. The old `move/in-sheet.png` is gone (it was round 1's ring).
 
+## Hand-back 15: list 14, round 11 (about 04:25 IST)
+
+- New `Ring` prop for ENGINE and S4: **`hits?: number[]`**, one value per stop (0 Report, 1 Signals, 2 History, 3 Models, 4 Forecast), each the ms since that stop was reached, 1e9 if not yet. When given it drives the stops' answers (with `react`, their pops) in place of the Ring's own light timing, and the lap counts as 1 (commit 51ce3de).
+- Arrival 1 and 2: nothing piles up on the pull-back. The stops stay undrawn until the ball reaches them, then pop (`react`); the council comes in only after the ball has passed History (1.72 s, was 1.3 s), as a soft rise from a little below with a hair of settle and the last few per cent of growth (760 ms a figure, was 420), and names itself under it once settled: "One chief, / eight AI agents" in two short lines at the year labels' size (the number from FIGS's `AGENTS_N_WORD`), between the tree and History's windows.
+- Arrival 3: the gold road to BCC and the return beads appear only once Forecast's lamp lights on the lap. "Forecast" stands outside the ring over its lamp, as "Signals" stands over its jar, clear of the track.
+- Arrival 4: the crews are staggered (700 ms apart), bob in their walk and ease into place; the road now runs from the lamp's foot up and right to the hall's front, and the three stand in a row there with gaps. The woman stands to the right of Report's phone, turned to them, and "Report" stands over her, away from BCC, so BCC and the crews are the poster's focal point (the opening close-up follows her: its origin moved with her). The sky dims a step (24%) as the crews go out; BCC's light and the crews stay over it.
+- Closing 5: the loop has settled (2036's mark lit by 5.5 s) before the wordmark; the wordmark lands on its own beat (6.55 s, was 6.15; the tagline 6.85), a settle from 107% with no bounce, and its lit ghost is gone; the loop, the three scenes and the hook lines dim a step (to 84%) as it lands.
+- Closing 6: 2036's towers rise dark and the chain of loops draws in; then one glow runs the bead chain from the hall's side to the right edge and each ward turns gold as it reaches it.
+- Closing 7: the pictures as large as 1280x720 allows, the gaps taken in: 2026 182 units, 2027 214, 2036 318, clear of the title and inside the frame; the founder's lines unchanged at 18.5 px.
+- Closing 8: the year marks under the closing loop are smaller (the floor, 18 px at 1280x720), lighter (700) and quieter (62%), in cream, not amber, so the horizon's years lead.
+- Checks: timing pass (the arrival's hook whole at 3.35 s; the closing page 7.5 s by its animations, settled 7.7 s, limit 8); words 0 under; overlap with `--gap auto` 0 findings for both pages at 1280x720, 1440x900 and 1920x1080; build and api pass.
+- Films in `out/loop-2/loop/` at 1920 and 1280.
+
 ## Hand-back 14: list 13, round 10 (about 04:10 IST)
 
 - The council, quieter: still legible and in its colours, but its key light is down (the chief's lantern glow 0.8 to 0.2, his floor pool 0.95 to 0.5 and 0.3 to 0.1; the agents lit 0.22 to 0.47, was 0.55 to 1), so the spark, BCC and the crews are the brightest things. On the arrival it is 0.8 of its size, a little lower and right, clear of Forecast's name.

@@ -42,7 +42,7 @@ function zoomAt(b: number | undefined): CSSProperties | undefined {
   const z = crane(b)
   if (z <= 1.0001) return undefined
   const k = (z - 1) / 1.3
-  return { transform: `translate(${(6 * k).toFixed(3)}cqw, ${(30 * k).toFixed(3)}cqh) scale(${z.toFixed(4)})`, transformOrigin: '43% 27%' }
+  return { transform: `translate(${(-6 * k).toFixed(3)}cqw, ${(30 * k).toFixed(3)}cqh) scale(${z.toFixed(4)})`, transformOrigin: '56% 27%' }
 }
 
 export function Arrival(p: ArrivalProps) {
