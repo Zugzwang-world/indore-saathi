@@ -3,7 +3,7 @@
 // and the stream is the lead (the brightest thing); each fork is a gate; each leaf a blossom whose light is in
 // proportion to the tree's answer there (no digits). A picture of what it is given: no clock.
 import { memo, type ReactElement } from 'react'
-import { BARK, LABEL, Label, MODEL, Marble, SHADOW, mixLab } from '../../art'
+import { BARK, LABEL, LAMP, Label, MODEL, MOON, Marble, SHADOW, STAGE, litEdge, mixLab } from '../../art'
 import { measure } from '../../cast'
 import { hash } from '../../kit'
 import { EDGE_TO, EDGES, INFLOW, LEAF_MAX, LEAVES, NODES, ROOT, SPLITS, STREAM_W, TRUNK, at, pathOf, type TEdge } from './tree'
@@ -15,9 +15,11 @@ const LEAD = MAIN[MAIN.length - 1]
  *  running through them are cream (amber is only tonight's and what a report changed, and tonight's rows do not enter). */
 export const CREAM_BEAD = ['#FFFFFF', LABEL.cream, mixLab(LABEL.cream, MODEL.dim, 0.42)] as const
 export const TP = {
-  limb: MODEL.glow,
-  limbDim: MODEL.dim,
-  limbOff: mixLab(MODEL.dim, MODEL.glow, 0.45),
+  // ART round 4: the bark catches the hanging lantern on its lit side (warm), the "Yes" branches stay near unlit bark;
+  // violet only in the marble leaves.
+  limb: litEdge(LAMP.warm, BARK.base),
+  limbDim: mixLab(BARK.base, STAGE.grove.bg, 0.3),
+  limbOff: litEdge(LAMP.warm, BARK.base, 0.22),
   stream: LABEL.cream,
   streamCore: CREAM_BEAD[0],
   blossom: MODEL.glow,
@@ -65,13 +67,13 @@ const widths = (e: TEdge): [number, number] => {
 /** ART's Branch look in two paths for a whole tree (the frame budget): the lit edge, the bark laid over it a little
  *  towards the key's far side, so the models' violet shows only on the lit side (key from the upper left, 200 degrees). */
 const LIT = { x: Math.cos((200 * Math.PI) / 180), y: Math.sin((200 * Math.PI) / 180) }
-export function BarkTree({ bark, lit, litOn, w, litColor = TP.limb, onColor = TP.limb }: { bark: string; lit: string; litOn?: string; w: number; litColor?: string; onColor?: string }) {
+export function BarkTree({ bark, lit, litOn, w, litColor = TP.limb, onColor = TP.limb, barkColor = BARK.base }: { bark: string; lit: string; litOn?: string; w: number; litColor?: string; onColor?: string; barkColor?: string }) {
   const tf = `translate(${(LIT.x * w).toFixed(2)} ${(LIT.y * w).toFixed(2)})`
   return (
     <g>
       <path d={lit} fill={litColor} transform={tf} />
       {litOn && <path d={litOn} fill={onColor} transform={tf} />}
-      <path d={bark} fill={BARK.base} />
+      <path d={bark} fill={barkColor} />
     </g>
   )
 }
@@ -359,9 +361,9 @@ export function YesNo({ ids, k, say }: { ids: number[]; k: (j: number) => number
         return (['no', 'yes'] as const).map((side) => {
           const e = EDGE_TO.get(side === 'no' ? n.no! : n.yes!)
           if (!e) return null
-          const taken = MAIN.includes(e.to)
+          const taken = MAIN.includes(e.to) // list 5: Yes and No the same size; the side not taken at 60 % (both critics read 2x as Yes being invisible)
           const [x, y] = at(e, e.length * 0.42)
-          return <Label key={`${id}-${side}`} x={x} y={y - (taken ? 30 : 20)} text={say(side)} size={taken ? SMALL * 2 : SMALL} anchor="middle" o={o * (taken ? 1 : 0.5)} />
+          return <Label key={`${id}-${side}`} x={x} y={y - 26} text={say(side)} size={Math.round(SMALL * 1.4)} anchor="middle" o={o * (taken ? 1 : 0.6)} />
         })
       })}
     </g>
@@ -421,6 +423,7 @@ export const BeadDefs = memo(function BeadDefs({ id }: { id: string }) {
  * grove tree's crown is narrower than the one tree's (x drawn `narrow` as far from its foot), so a bed of them reads as
  * trees and not a carpet; the blossoms stay round.
  */
+const FAR_BARK = mixLab(BARK.base, STAGE.grove.bg, 0.6)
 const FOOT_X = TRUNK.pts[0][0]
 const nx = (x: number, k: number) => FOOT_X + (x - FOOT_X) * k
 const polyline = (e: TEdge, k: number) => e.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${nx(x, k).toFixed(1)} ${y.toFixed(1)}`).join('')
@@ -448,9 +451,10 @@ export const MiniTreeDefs = memo(function MiniTreeDefs({ id, narrow }: { id: str
       </g>
       {/* The same tree further back (list 4: rows of depth, darker, never a haze): opaque, its lit edge and leaves dim. */}
       <g id={`${id}-far`}>
-        <BarkTree bark={bark} lit={bark} w={7} litColor={MODEL.dim} />
+        {/* ART round 4: the older rows step back into the dark (bark mixed 0.6 towards the grove's night) with a faint moonlit rim; no violet glow. */}
+        <BarkTree bark={bark} lit={bark} w={7} litColor={litEdge(MOON, FAR_BARK, 0.28)} barkColor={FAR_BARK} />
         {/* All its leaves as one path (the frame budget: about 150 of these stand at once). */}
-        <path d={LEAVES.map((n) => { const x = nx(n.x, narrow), y = n.y - 6; return `M${(x - 12).toFixed(1)} ${y}a12 12 0 1 0 24 0a12 12 0 1 0 -24 0` }).join('')} fill={MODEL.dim} />
+        <path d={LEAVES.map((n) => { const x = nx(n.x, narrow), y = n.y - 6; return `M${(x - 12).toFixed(1)} ${y}a12 12 0 1 0 24 0a12 12 0 1 0 -24 0` }).join('')} fill={mixLab(MODEL.dim, STAGE.grove.bg, 0.45)} />
       </g>
     </defs>
   )

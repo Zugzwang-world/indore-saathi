@@ -12,10 +12,10 @@ import { Camera, Lights, phase, sway } from '../../kit'
 import { MachineSet, SHEET_BOX, grovePoint } from '../../sets'
 import { cellsOf } from '../b2/model'
 import { TONIGHT_ROWS } from '../b3/geom'
-import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, bundleOf, lanternAt, type Patch } from './grove'
+import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, groveTree, lanternAt, type Patch } from './grove'
 import { ASKED, CHOSEN, ask1, bead1, beads1, pour1, grow1, piles1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1 } from './s1-one-tree'
 import { back2, count2, drop, fall2, left2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
-import { ARC3, gather3, gatherTo, ground3, groupLabel3, pass3, lantern3, leave3, lgbm3, once3, patch3, S3, SHOTS3, total3 } from './s3-seventeen'
+import { gather3, ground3, groupLabel3, lantern3, leave3, lgbm3, lit3, once3, patch3, S3, SHOTS3, shrink3, swap3, total3 } from './s3-seventeen'
 import { CHANNEL_Y, FLOOR, INFLOW, LEAVES, ROOT, SHEET_EDGE, TRUNK } from './tree'
 import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, TreeArt, YesNo } from './TreeArt'
 
@@ -28,12 +28,22 @@ const SHOTS = [...SHOTS1, ...SHOTS2.slice(1), ...SHOTS3.slice(1)]
 const RX = ROOT?.x ?? 800
 const TREES_AT = 19500
 const DOUBT = PATCHES.find((p) => p.kind === 'doubt') ?? PATCHES[PATCHES.length - 1]
-/** List 4: three clearly separate patches of ground, under the eight, the eight and the one. */
+/** Three clearly separate pieces of ground (list 5): the two terraces of eight and the one apart's own. */
+const terrace = (kind: 'demand' | 'ttf') => { const b = bedFront(kind); return { x: b.x0 - 30, w: b.x1 - b.x0 + 60, y: b.y - 46 - 14, h: 30 } }
 const GROUND = {
-  demand: { ...grovePoint(-0.6, 0.22), rx: 300, ry: 64 },
-  ttf: { ...grovePoint(0.6, 0.22), rx: 300, ry: 64 },
-  doubt: { ...grovePoint(0, 0.3), rx: 86, ry: 24 },
+  demand: terrace('demand'),
+  ttf: terrace('ttf'),
+  doubt: { x: DOUBT.x - DOUBT.w / 2 - 30, w: DOUBT.w + 60, y: DOUBT.y - 14, h: 30 },
 }
+/** The forest's middle and its shrink into the Sanitation grove's place (list 5: the forest becomes the first grove). */
+const FOREST = { x: 798, y: 615, w: 1140 }
+function forestT(u: number): string {
+  if (u <= 0) return ''
+  const sc = Math.exp(Math.log((SAN_PATCH.w + 40) / FOREST.w) * u)
+  const ox = FOREST.x + (SAN_PATCH.x - FOREST.x) * u, oy = FOREST.y + (SAN_PATCH.y - FOREST.y) * u
+  return `translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${sc.toFixed(4)}) translate(${-FOREST.x} ${-FOREST.y})`
+}
+void grovePoint
 const IDS = ['garbage', 'traffic', 'dark'] as const
 
 /** The sheet as beat 3 leaves it: the texture of thousands of rows, seven history rows, tonight's three at its foot.
@@ -118,6 +128,25 @@ const POOL = { x: 906, y: 850, rx: 230, ry: 26 }
 const BEAD_R = 10.5
 /** The first heap's outline, dashed, kept as the before beside the after (list 4: the end must not read as failure). */
 const HEAP_OUTLINE = `M${POOL.x - 181} ${POOL.y + 6} L${POOL.x + 181} ${POOL.y + 6} L${POOL.x + 100} ${POOL.y - 144} L${POOL.x - 100} ${POOL.y - 144} Z`
+/** The room's hanging lantern (ART round 4, after NightStage): its cone to the floor, its warm pool, its lamp. */
+function RoomLamp({ uid, x, y, floor, k }: { uid: string; x: number; y: number; floor: number; k: number }) {
+  const w = 260
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-cone`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={LAMP.warm} stopOpacity={0.18 * k} /><stop offset="1" stopColor={LAMP.warm} stopOpacity={0.03 * k} /></linearGradient>
+        <radialGradient id={`${uid}-fall`}><stop offset="0" stopColor={LAMP.warm} stopOpacity={0.32 * k} /><stop offset="1" stopColor={LAMP.warm} stopOpacity={0} /></radialGradient>
+      </defs>
+      <path d={`M${x - 24} ${y} L${x + 24} ${y} L${x + w} ${floor} L${x - w} ${floor} Z`} fill={`url(#${uid}-cone)`} />
+      <ellipse cx={x} cy={floor + 10} rx={w * 1.2} ry={36} fill={`url(#${uid}-fall)`} />
+      <path d={`M${x} ${y - 60} V${y - 14}`} stroke={BRASS.shade} strokeWidth={2} />
+      <path d={`M${x - 16} ${y - 12} L${x - 10} ${y - 20} H${x + 10} L${x + 16} ${y - 12} Z`} fill={BRASS.base} />
+      <circle cx={x} cy={y} r={11} fill={LAMP.glass} opacity={0.6 + 0.4 * k} />
+      <circle cx={x} cy={y} r={6} fill={LAMP.core} />
+    </g>
+  )
+}
+
 /** The pit: a dark hollow in the floor that holds the heap (a contact, not the figure: the beads are the figure). */
 function Pool({ k }: { k: number; still: number; life: number }) {
   if (k <= 0) return null
@@ -196,15 +225,9 @@ function Grove({ t, uid }: { t: number; uid: string }) {
     const g = phase(t, treeAt(i) - 120, 380, 'out')
     if (g <= 0) continue
     const q = gather3(t, i, n)
-    if (q >= 1) continue
     const slot = FIELD[i]
-    // Further back is dimmer (haze in the dark room); the grove as a whole stays under the pool, the step's lead.
-    const depth = Math.pow(slot.s / STEP_BACK.s, 1.5)
-    // Gathering, each tree flies on an arc (lower far back), not along a straight smear; the far ones fade sooner.
-    const to = gatherTo(i)
-    const x = slot.x + (to.x - slot.x) * q
-    const y = slot.y + (to.y - slot.y) * q - ARC3 * (0.35 + 0.65 * Math.min(1, depth)) * Math.sin(Math.PI * q)
-    const s = Math.exp(Math.log(slot.s) + (Math.log(to.s) - Math.log(slot.s)) * q) * g
+    // List 5: the forest no longer flies apart; it shrinks as one into the first grove (forestT, in the scene).
+    const x = slot.x, y = slot.y, s = slot.s * g
     // List 4 (the blind comparison): the trees are crisp and opaque, in rows of depth; the back rows are the dark
     // version of the tree, not more transparent (overlapping transparent trees made a haze).
     const far = slot.s / STEP_BACK.s < 0.62
@@ -237,12 +260,13 @@ function Sips({ t }: { t: number }) {
 /** A model's lantern: CAST-T's, small, its shape its kind (a globe for "How many", a tall lantern with clock ticks for
  *  "How long", a diamond with an eye for "Is this real"). No icon (the board critic: no badges on the trees): the agent's
  *  mark is only the colour of its glass. Hung in its tree's crown, sized with the tree. */
-const lanternScale = (p: Patch) => p.ds * 0.15 + p.s * 0.9
-function Lantern({ p, k }: { p: Patch; k: number }) {
+const lanternScale = (p: Patch) => p.ds
+function Lantern({ p, k, lit }: { p: Patch; k: number; lit: number }) {
   if (k <= 0) return null
   const L = lanternAt(p)
-  const kk = Math.min(1, k)
-  const s = lanternScale(p) * (0.6 + 0.4 * kk)
+  const s = lanternScale(p) * (0.6 + 0.4 * Math.min(1, k))
+  // List 5: the lantern stands dark with its grove; it lights in "Trained once"'s one sweep.
+  const kk = Math.min(1, lit)
   // ART, "the machine's things are things": a brass and glass lantern, its shape its kind, the agent only as its glass's
   // colour, lit from inside by the models' light. No icon, no badge.
   const tintC = p.agent ? AGENT_COLOR[p.agent] : MODEL.glass
@@ -251,7 +275,7 @@ function Lantern({ p, k }: { p: Patch; k: number }) {
     : p.kind === 'ttf' ? 'M-22 -36 H22 Q28 -36 28 -30 V30 Q28 36 22 36 H-22 Q-28 36 -28 30 V-30 Q-28 -36 -22 -36 Z'
     : 'M0 -38 L30 0 L0 38 L-30 0 Z'
   return (
-    <g transform={`translate(${L.x.toFixed(1)} ${L.y.toFixed(1)}) scale(${s.toFixed(3)})`} opacity={kk}>
+    <g transform={`translate(${L.x.toFixed(1)} ${L.y.toFixed(1)}) scale(${s.toFixed(3)})`} opacity={Math.min(1, k)}>
       <path d="M0 -58 V-44" stroke={BRASS.shade} strokeWidth={3} />
       <circle cx={0} cy={-61} r={4} fill="none" stroke={BRASS.base} strokeWidth={2.5} />
       <path d={body} fill={glass} />
@@ -275,21 +299,19 @@ function Garden({ t, uid }: { t: number; uid: string }) {
         if (k <= 0) return null
         // Each lands with a small pop and settles (list 3): up past its size by about 6 % at 0.8 of its way, then back.
         const pop = k >= 1 ? 1 : 1 - (1 - k) * (1 - 1.6 * k)
-        const s = p.s * (p.order === 0 ? 1 : Math.max(0.15, pop))
-        // A model is many trees (list 3): its lantern tree with a bundle behind it, one more tree for about every 33 of
-        // its trees (1 to 8), fanned left and right and a little further back, smaller and dimmer.
-        const n = bundleOf(p.trees)
-        const bundle: ReactElement[] = []
-        for (let j = n - 1; j >= 1; j--) {
-          const side = j % 2 ? -1 : 1, step = Math.ceil(j / 2)
-          const bx = p.x + side * step * 30 * s, by = p.y - step * 12 * s, bs = s * 0.8
-          bundle.push(<use key={j} href={`#${uid}-mini`} transform={`translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${bs.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={(0.5 * k).toFixed(3)} />)
+        const g = p.order === 0 ? 1 : Math.max(0.15, pop)
+        // List 5, size in proportion: one drawn tree for every 20 of its trees, all the same size, up to three rows
+        // deep (the back rows the dark tree), the back rows drawn first.
+        const trees: ReactElement[] = []
+        for (let j = p.n - 1; j >= 0; j--) {
+          const tr = groveTree(p, j)
+          const s = tr.s * g
+          trees.push(<use key={j} href={`#${uid}-mini${tr.far ? '-far' : ''}`} transform={`translate(${tr.x.toFixed(1)} ${tr.y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} />)
         }
         return (
           <g key={p.id}>
-            {bundle}
-            <use href={`#${uid}-mini`} transform={`translate(${p.x} ${p.y}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={p.order === 0 ? k : 0.4 + 0.6 * k} />
-            <Lantern p={p} k={lantern3(t, p)} />
+            <g opacity={p.order === 0 ? k : Math.min(1, 0.4 + 0.6 * k)}>{trees}</g>
+            <Lantern p={p} k={lantern3(t, p)} lit={lit3(t, p)} />
           </g>
         )
       })}
@@ -328,14 +350,20 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const cut = full.indexOf(fig('TREES_TOTAL'))
   const modelsPart = (cut > 0 ? full.slice(0, cut) : full).replace(/[,\s]+$/, '').replace(fig('MODELS_N'), models)
   const totalNow = t < TREES_AT || cut <= 0 ? modelsPart : full.replace(fig('MODELS_N'), models).replace(fig('TREES_TOTAL'), trees)
-  // "Trained once" as a picture (list 4): one band of light rises through all seventeen at once, then goes.
-  const pass = pass3(t), passY = FLOOR + 20 - 300 * pass, passK = Math.sin(Math.PI * pass)
+  // List 5: the forest shrinks as one into the first grove's place, then hands over to that grove.
+  const sh = shrink3(t), ft = forestT(sh), fo = 1 - swap3(t)
+  // The heap and its words shrink aside as the camera pulls back, and go (they are what is left, not the models).
+  const aside = leave3(t)
+  const heapT = aside > 0 ? `translate(${(POOL.x + (1480 - POOL.x) * aside).toFixed(1)} ${(POOL.y + (880 - POOL.y) * aside).toFixed(1)}) scale(${(1 - 0.75 * aside).toFixed(3)}) translate(${-POOL.x} ${-POOL.y})` : ''
+  const heapO = 1 - phase(t, 15900, 500, 'inOut')
+  // The 199 becomes the first grove's count: it moves to stand over that grove.
+  const cAt = { x: 1180 + (SAN_PATCH.x - 1180) * sh, y: 735 + (lanternAt(SAN_PATCH).y - 50 - 735) * sh }
 
-  // The beds' names in the world, over their crowns; the one apart beside its lantern.
+  // The terraces' names under their rows; the one apart's under its grove.
   const groups: { kind: 'demand' | 'ttf' | 'doubt'; x: number; y: number; anchor: 'middle' | 'start' }[] = [
     { kind: 'demand', ...bedFront('demand'), anchor: 'middle' },
     { kind: 'ttf', ...bedFront('ttf'), anchor: 'middle' },
-    { kind: 'doubt', x: lanternAt(DOUBT).x, y: DOUBT.y + 42, anchor: 'middle' },
+    { kind: 'doubt', x: DOUBT.x, y: DOUBT.y + 46, anchor: 'middle' },
   ]
 
   return (
@@ -345,17 +373,24 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
       <defs><linearGradient id={`${uid}-pass`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={LABEL.cream} stopOpacity={0} /><stop offset="0.5" stopColor={LABEL.cream} stopOpacity={0.55} /><stop offset="1" stopColor={LABEL.cream} stopOpacity={0} /></linearGradient></defs>
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={2.5}>
         <MachineSet part="grove" view={view} uid={uid} />
+        {/* ART round 4: the room's key, one hanging lantern (NightStage's light without its background, which would cover SETS's room): upper left over the one tree in 4.1, over the newest trees at the front in 4.2, at half in 4.3. */}
+        {(() => { const a = phase(t, 8200, 1500, 'inOut'), c = phase(t, 15250, 1350, 'inOut'); const x = 560 + 240 * a - 620 * c, y = 70 + 290 * a - 240 * c, f = FLOOR - 116 * a + 50 * c; return <RoomLamp uid={uid} x={x} y={y} floor={f} k={1 - 0.5 * c} /> })()}
         {t < 3000 && <Sheet t={t} sm={summit} uid={uid} />}
         {inS1 && <Inflow g={grow1(t, -2)} k={1 - dim} />}
         {inS1 && <RowQueue t={t} k={phase(t, 1300, 500, 'out') * (1 - dim)} />}
-        <Pool k={pool2(t) * (1 - lv)} still={still} life={life} />
-        {t >= 9600 && lv < 1 && <path d={HEAP_OUTLINE} transform={`translate(${(-385 * phase(t, 12700, 700, 'inOut')).toFixed(1)} 0)`} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 9600, 400, 'out') * (1 - lv)).toFixed(3)} />}
-        {t >= S2.start && lv < 1 && <g opacity={1 - lv}><Heap t={t} uid={uid} sink={lv} from={(b) => { const n = LEAVES[(b * 7) % Math.max(1, LEAVES.length)]; return [gx + ((n?.x ?? RX) - RX) * gs, gy + ((n?.y ?? FLOOR) - FLOOR) * gs] }} /></g>}
-        {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * (1 - lv)} />}
-        {t >= S2.start && <Sips t={t} />}
-        {t >= S2.start && <Grove t={t} uid={uid} />}
-        {q0 < 1 && (
-          <g transform={tree0} opacity={1 - q0}>
+        {heapO > 0 && (
+          <g transform={heapT} opacity={heapO.toFixed(3)}>
+            <Pool k={pool2(t)} still={still} life={life} />
+            {/* List 5: the start's dashed outline stays where the first pile stood; the pile drains inside it. */}
+            {t >= 9600 && <path d={HEAP_OUTLINE} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 9600, 400, 'out')).toFixed(3)} />}
+            {t >= S2.start && <Heap t={t} uid={uid} sink={0} from={(b) => { const n = LEAVES[(b * 7) % Math.max(1, LEAVES.length)]; return [gx + ((n?.x ?? RX) - RX) * gs, gy + ((n?.y ?? FLOOR) - FLOOR) * gs] }} />}
+            {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t)} />}
+          </g>
+        )}
+        {t >= S2.start && t < S3.start && <Sips t={t} />}
+        {t >= S2.start && fo > 0 && <g transform={ft} opacity={fo.toFixed(3)}><Grove t={t} uid={uid} /></g>}
+        {q0 < 1 && fo > 0 && (
+          <g transform={ft} opacity={fo.toFixed(3)}><g transform={tree0}>
             <TreeArt grow={grow} stream={stream1(t) * (1 - 0.6 * dim) * (1 - 0.7 * phase(t, 9700, 600, 'inOut'))} flow={flow} beads={beads1(t) * (1 - dim)}
               ask={(id) => ask1(t, id)} light={light} dim={0} beadFill={`url(#${uid}-bead)`}
               queue={t < S2.start ? queue1(t) : undefined} main={onMain} front={pour1(t)} piles={piles1(t) * (1 - dim)} />
@@ -365,40 +400,39 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
                 <YesNo ids={ASKED.map((a) => a.id)} k={(j) => phase(t, CHOSEN[j] ?? 1e9, 300, 'out')} say={say} />
               </g>
             )}
-          </g>
+          </g></g>
         )}
         {t < 3100 && <CarriedRow t={t} uid={uid} />}
-        {t >= S3.start && (['demand', 'ttf', 'doubt'] as const).map((kind) => { const k = ground3(t, kind); const g = GROUND[kind]; return k > 0 ? <ellipse key={kind} cx={g.x} cy={g.y} rx={g.rx} ry={g.ry} fill={mixLab(NIGHT, MODEL.dim, 0.55)} opacity={(0.6 * k).toFixed(3)} /> : null })}
+        {t >= S3.start && (['demand', 'ttf', 'doubt'] as const).map((kind) => { const k = ground3(t, kind); const g = GROUND[kind]; return k > 0 ? <rect key={kind} x={g.x.toFixed(1)} y={g.y} width={g.w.toFixed(1)} height={g.h} rx={g.h / 2} fill={mixLab(NIGHT, MODEL.dim, 0.55)} opacity={(0.7 * k).toFixed(3)} /> : null })}
         {t >= S3.start && <Garden t={t} uid={uid} />}
-        {passK > 0.01 && <rect x={60} y={(passY - 40).toFixed(1)} width={1480} height={80} fill={`url(#${uid}-pass)`} opacity={(0.5 * passK).toFixed(3)} />}
         {/* Step 3's bed names, in the world beside their beds. */}
         {t >= S3.start && groups.map((g) => <Label key={g.kind} x={g.x} y={g.y} text={say(g.kind)} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />)}
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}
         <Lights blur={12} strength={0.9} mode="screen">
-          {q0 < 1 && (
-            <g transform={tree0} opacity={1 - q0}>
-              <StreamLights grow={grow} k={stream1(t) * (1 - dim) * (1 - phase(t, 9700, 600, 'inOut')) * (0.86 + 0.14 * sway(7, life, 0.25))} />
+          {q0 < 1 && fo > 0 && (
+            <g transform={ft} opacity={fo.toFixed(3)}><g transform={tree0}>
+              <StreamLights grow={grow} k={0.4 * stream1(t) * (1 - dim) * (1 - phase(t, 9700, 600, 'inOut')) * (0.86 + 0.14 * sway(7, life, 0.25))} />
               <BlossomLights grow={grow} light={(id) => light(id) * (1 - 0.5 * dim)} />
-            </g>
+            </g></g>
           )}
           {t < 3100 && (() => {
             // The row's bead: its light gathers as its signals do, and goes with it.
             const g = row1(t).gather, bd = bead1(t)
             return g > 0 && bd.k > 0 ? <circle cx={bd.x.toFixed(1)} cy={bd.y.toFixed(1)} r={18} fill={BEAD.pale[0]} opacity={0.9 * g * bd.k} /> : null
           })()}
-          {passK > 0.01 && PATCHES.map((p) => { const L = lanternAt(p); const near = Math.max(0, 1 - Math.abs(L.y - passY) / 60); return near > 0 ? <ellipse key={p.id} cx={L.x} cy={L.y} rx={30 * lanternScale(p)} ry={36 * lanternScale(p)} fill={MODEL.core} opacity={(0.8 * near * passK).toFixed(3)} /> : null })}
-          {pool2(t) * (1 - lv) > 0 && <ellipse cx={POOL.x} cy={POOL.y - 44} rx={(195 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} ry={(60 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} fill={LAMP.amber} opacity={0.32 * pool2(t) * (1 - lv)} />}
+          {pool2(t) * heapO > 0 && <g transform={heapT}><ellipse cx={POOL.x} cy={POOL.y - 44} rx={(195 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} ry={(60 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} fill={LAMP.amber} opacity={0.32 * pool2(t) * heapO} /></g>}
           {t >= S3.start && PATCHES.map((p) => {
-            const lk = lantern3(t, p)
+            const lk = lantern3(t, p) * lit3(t, p)
             if (lk <= 0) return null
             const L = lanternAt(p)
             const sc = lanternScale(p)
             // A lantern's light breathes a little on idle life (its glow only; the lantern itself stands still).
-            return <ellipse key={p.id} cx={L.x} cy={L.y} rx={20 * sc} ry={25 * sc} fill={MODEL.core} opacity={(0.55 + 0.08 * sway(p.order + 50, life, 0.2)) * lk} />
+            // ART round 4: a lantern throws a small pool on the counter (no glow pad, no haze); a little glow at its glass.
+            return <g key={p.id}><ellipse cx={p.x} cy={p.y + 4} rx={46} ry={8} fill={MODEL.glow} opacity={(0.16 * lk * 1.6).toFixed(3)} /><ellipse cx={L.x} cy={L.y} rx={9 * sc} ry={11 * sc} fill={MODEL.core} opacity={(0.4 + 0.05 * sway(p.order + 50, life, 0.2)) * lk} /></g>
           })}
         </Lights>
         {/* Step 2's count: plain text beside the grove (list 4: no chip, no icon; the band says "each new tree corrects"). */}
-        {t >= S2.start && t < S3.start + 500 && <Label x={1290} y={540} text={t >= S2.figureAt ? fig('TREE_SANITATION_N') : String(Math.floor(n))} size={LABEL.size.big} anchor="start" o={phase(t, 10300, 300, 'out') * (1 - lv)} />}
+        {t >= S2.start && t < TREES_AT && <Label x={cAt.x} y={cAt.y} text={t >= S2.figureAt ? fig('TREE_SANITATION_N') : String(Math.floor(n))} size={LABEL.size.big} anchor={sh > 0.5 ? 'middle' : 'start'} o={phase(t, 10300, 300, 'out') * (1 - phase(t, TREES_AT - 400, 400))} />}
       </Camera>
 
 
@@ -407,7 +441,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         <g>
           <Label x={800} y={110} text={totalNow} size={LABEL.size.title} anchor="middle" o={total3(t)} long />
           <Label x={800} y={160} text={say('lgbm')} size={LABEL.min} anchor="middle" o={0.8 * lgbm3(t)} />
-          <Label x={800} y={650} text={say('once')} size={LABEL.min} anchor="middle" o={0.85 * once3(t)} long />
+          <Label x={800} y={800} text={say('once')} size={LABEL.min} anchor="middle" o={0.85 * once3(t)} long />
         </g>
       )}
     </g>
@@ -424,7 +458,8 @@ const mod: SceneModule = {
   // In safe-area units on the frame: tonight's middle row on the first frame (beat 3's camera, 800 470 at 1.05); the
   // garden's middle (the lantern set apart) on the last.
   handIn: { x: 800, y: 450 + (TONIGHT.row(1).y - 470) * 1.05, s: TONIGHT.row(1).s * 1.05 },
-  handOut: { x: 800, y: 450 + (lanternAt(DOUBT).y - 690) * 1.1, s: 1.1 },
+  // List 5: step 3 ends at zoom 1 over the terraces, so the one apart's lantern is where it stands.
+  handOut: { x: lanternAt(DOUBT).x, y: lanternAt(DOUBT).y, s: 1 },
 }
 
 export default mod
