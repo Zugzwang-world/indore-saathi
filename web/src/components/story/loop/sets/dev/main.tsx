@@ -8,17 +8,17 @@ import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BCC_ANCHORS, BCC_CROWD, BCC_SHOTS, BccSet, CITY_ANCHORS, CITY_SHOTS, CitySet, MACHINE_BAYS, MACHINE_SHOTS, MachineSet, SET_H, SET_W, type MachinePart, type SetAnchor, type SetShot } from '..'
 import type { View } from '../../engine/kit'
+import { Camera } from '../../kit'
 
 const q = new URLSearchParams(location.search)
 const set = q.get('set') ?? 'bcc'
 const num = (k: string, d: number) => (q.has(k) ? Number(q.get(k)) : d)
 
-function viewOf(w: number, h: number, shot: SetShot): View {
+function viewOf(w: number, h: number): View {
   const a = w / h
-  // The safe area fits the window at zoom 1; a shot zooms about its point.
+  // The safe area fits the window; KIT's Camera then takes the shot, with each layer at its own depth.
   const base = a >= SET_W / SET_H ? { w: SET_H * a, h: SET_H } : { w: SET_W, h: SET_W / a }
-  const vw = base.w / shot.zoom, vh = base.h / shot.zoom
-  return { x: shot.x - vw / 2, y: shot.y - vh / 2, w: vw, h: vh, narrow: false }
+  return { x: (SET_W - base.w) / 2, y: (SET_H - base.h) / 2, w: base.w, h: base.h, narrow: false }
 }
 
 function Marks({ a }: { a: Record<string, SetAnchor> }) {
@@ -40,7 +40,7 @@ function Page() {
   ;(window as unknown as { __set: (n: Partial<typeof p>) => void }).__set = (n) => setP((o) => ({ ...o, ...n }))
   const shots: Record<string, SetShot> = set === 'city' ? CITY_SHOTS : set === 'machine' ? MACHINE_SHOTS : BCC_SHOTS
   const shot = shots[q.get('shot') ?? 'wide'] ?? shots.wide
-  const v = viewOf(innerWidth, innerHeight, shot)
+  const v = viewOf(innerWidth, innerHeight)
   const part = (q.get('part') ?? 'buckets') as MachinePart
   const anchors: Record<string, SetAnchor> =
     set === 'city' ? CITY_ANCHORS : set === 'machine' ? (MACHINE_BAYS[part] as Record<string, SetAnchor>)
@@ -48,11 +48,13 @@ function Page() {
   const time = (q.get('time') ?? 'dusk') as 'dusk' | 'night' | 'dawn'
   return (
     <svg viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} style={{ display: 'block', width: '100vw', height: '100vh' }} preserveAspectRatio="xMidYMid slice">
-      {set === 'bcc' && <BccSet time={time} lamp={p.lamp} calm={p.calm} view={v} />}
-      {set === 'city' && <CitySet time="night" view={v} />}
-      {set === 'machine' && <MachineSet part={part} at={p.at} view={v} />}
-      {q.has('safe') && <rect x={0} y={0} width={SET_W} height={SET_H} fill="none" stroke="rgba(255,236,220,0.35)" strokeDasharray="12 10" strokeWidth={2} />}
-      {q.has('anchors') && <Marks a={anchors} />}
+      <Camera t={0} view={v} shots={[{ at: 0, ...shot }]}>
+        {set === 'bcc' && <BccSet time={time} lamp={p.lamp} calm={p.calm} crowd={q.has('crowd') ? num('crowd', 1) : undefined} view={v} />}
+        {set === 'city' && <CitySet time="night" view={v} />}
+        {set === 'machine' && <MachineSet part={part} at={p.at} view={v} />}
+        {q.has('safe') && <rect x={0} y={0} width={SET_W} height={SET_H} fill="none" stroke="rgba(255,236,220,0.35)" strokeDasharray="12 10" strokeWidth={2} />}
+        {q.has('anchors') && <Marks a={anchors} />}
+      </Camera>
     </svg>
   )
 }
