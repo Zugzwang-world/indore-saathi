@@ -120,8 +120,8 @@ export function TonightsForecast(a: SceneArgs) {
         <CitySet time="night" view={a.view} uid="s1-b5" />
         <Forecast a={a} t={t} />
       </Camera>
-      <Label x={1560} y={822} text={a.say('legend')} size={40} anchor="end" long o={phase(t, 5600, 500, 'out')}
-        to={[MAP_BCC.x, MAP_BCC.y + 60]} />
+      <Label x={720} y={78} text={a.say('legend')} size={40} anchor="middle" long o={phase(t, 5600, 500, 'out')}
+        to={[MAP_BCC.x, MAP_BCC.y - 75]} />
       <Label x={1560} y={874} text={a.say('label')} size={30} anchor="end" long o={0.85} />
     </g>
   )
