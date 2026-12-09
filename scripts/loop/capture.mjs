@@ -740,7 +740,8 @@ async function board() {
  * arrival: the arrival into beat 1 (the loop shrinks to its thumbnail); grow: 6.1, the thumbnail to the large loop (in
  * place); shrink: 6.2's start, back to the thumbnail; closing: beat 6's end to the closing page (the life clock). For each,
  * the screen every --every ms through the move as two ghosts (flight-<move>-W.png, the whole screen lightened;
- * flight-<move>-W-ring.png, the ring alone) and its path in flight-<move>-W.json: the ring's centre, side and opacity per
+ * flight-<move>-W-ring.png, the ring alone), a sheet of twelve frames (flight-<move>-W-sheet.png) and its path in
+ * flight-<move>-W.json: the ring's centre, side and opacity per
  * frame, with the bow off the straight way (px), the overshoot past the end (px, and the side's, %) and the year row seen.
  */
 async function flight() {
@@ -818,6 +819,9 @@ async function flight() {
       await gp.screenshot({ path: pics[key] })
       await gctx.close()
     }
+    // The sheet: twelve frames through the move, the first two first (what a cut shows), then evenly to the end.
+    const pick = [...new Set([0, 1, ...Array.from({ length: 10 }, (_, j) => Math.round(2 + (j * (full.length - 3)) / 9))])].filter((j) => j < full.length)
+    pics.sheet = await sheet(pick.map((j) => ({ f: full[j], label: `${mv} · ${j * every} ms` })), `flight-${mv}-${w}-sheet`, `The ring's move: ${mv}, every ${every} ms, ${w}x${h}`, w, h)
     rmSync(dir, { recursive: true, force: true })
     // The path's measures: the bow off the chord (first seen to last), the overshoot past the end along the chord, the side's.
     const pts = path.filter((p) => !p.gone && p.o > 0.02)
@@ -840,7 +844,7 @@ async function flight() {
     const sum = {
       move: mv, frames: count, every, from: { x: +a.x.toFixed(1), y: +a.y.toFixed(1), d: +a.d.toFixed(1) }, to: { x: +b.x.toFixed(1), y: +b.y.toFixed(1), d: +b.d.toFixed(1) },
       way: +L.toFixed(1), bow: +bow.toFixed(1), bowShare: +(Math.abs(bow) / L).toFixed(3), past: +past.toFixed(1), sideOver: +side.toFixed(1),
-      yearsSeen: Math.max(0, ...path.map((p) => p.years ?? 0)), errors: o.errors, ghost: pics.full, ring: pics.ring,
+      yearsSeen: Math.max(0, ...path.map((p) => p.years ?? 0)), errors: o.errors, ghost: pics.full, ring: pics.ring, sheet: pics.sheet,
     }
     writeFileSync(join(OUT, `flight-${mv}-${w}.json`), JSON.stringify({ ...sum, path }, null, 1))
     report.flight.push(sum)

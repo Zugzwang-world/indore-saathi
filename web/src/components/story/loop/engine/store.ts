@@ -211,9 +211,15 @@ export function ringMove(s: LoopSnap, lifeMs: number): RingMove {
     return { from, to, p: clamp01((s.t - start - (r?.at ?? 0)) / (r?.dur ?? RING_MS)), inBeat: true, place }
   }
   if (reducedNow() || ringFrom.k === to) return { from: to, to, p: 1, inBeat: false, place: false }
-  return { from: ringFrom.k, to, p: clamp01((lifeMs - ringFrom.life) / RING_MS), inBeat: false, place: false }
+  // Into the closing page the ring is already on its way on the page's first frame (FLIGHT_LEAD of the move), so no frame
+  // shows it parked small in the corner where the thumbnail was.
+  const lead = s.at >= CLOSING && ringFrom.k < to ? FLIGHT_LEAD : 0
+  return { from: ringFrom.k, to, p: clamp01(lead + (lifeMs - ringFrom.life) / RING_MS), inBeat: false, place: false }
 }
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
+/** The share of the flight into the closing page already flown on its first frame: 0.1 of the move puts the ring about
+ *  a third of the way along its eased arc (flight.ts's settle), off the corner and twice the thumbnail's size. */
+export const FLIGHT_LEAD = 0.1
 /** The hand-off between two beats played in a row: how far (0 to 1) beat `at`'s first step is through the 300 ms in
  *  which the last beat's end frame fades over it, or null when there is none (a jump, a step back, reduced motion). */
 export const HANDOFF_MS = 300

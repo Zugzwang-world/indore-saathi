@@ -134,7 +134,7 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   const years = useLoopFact((s) => yearsOf(s))
   const quiet = useLoopFact((s) => ringQuiet(s))
   const scale = useLoopFact((s) => ringScale(s))
-  const yearsOn = useLoopFact((s) => ringYears(s) >= 0.5)
+  const yearsShown = useLoopFact((s) => ringYears(s))
   const settled = k >= 0.999
   // On the arrival and the closing page their own ring is the loop once k has landed. A closing page with no ring of its
   // own (round 1's Future) gets none: the loop never sits over its words.
@@ -151,8 +151,8 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   const small = k < 0.5
   // Flying into the closing page, the ring's own year row stays off from the first frame: the closing page's column heads
   // take the years (LOOP flies its three year marks there), so the years never show twice.
-  // A step's ring.years false turns the row off (LOOP's Ring takes a yes or no: it goes at the fade's middle).
-  const yearRow = p.at >= CLOSING || !yearsOn ? false : undefined
+  // A step's ring.years false fades the row out (LOOP's Ring takes its opacity, 0 to 1).
+  const yearRow = p.at >= CLOSING ? 0 : yearsShown >= 1 ? undefined : yearsShown
   return (
     <div className={`lp-ring${small ? ' small' : ''}`} style={{ left: x - d / 2, top: y - d / 2, width: d, height: d, opacity: o < 1 ? o : undefined }}
       onClick={small ? () => loopGo(0, 0, false) : undefined} role={small ? 'button' : undefined} aria-label={small ? 'Back to the loop' : undefined}>
