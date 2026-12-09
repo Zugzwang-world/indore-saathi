@@ -1,6 +1,7 @@
 // Copied from Fanproof (Zugzwang-world/make-it-count, web/src/site/pictures/motion.ts at 011b2de) for B13, unchanged.
-// Motion helpers: every value is a pure function of t. Easing never passes 1 (no bounce), and an element at rest
-// carries no inline transform, so the last frame equals the still.
+// Motion helpers: every value is a pure function of t. These eases never pass 1, and an element at rest carries no
+// inline transform, so the last frame equals the still. B14 withdrew "no bounce" (C38): the overshooting helpers
+// (spring, settle, the soft and back eases) are in loop/kit/, with the rig, the camera and the light (loop/kit/README.md).
 import type { CSSProperties } from 'react'
 
 function cubicBezier(x1: number, y1: number, x2: number, y2: number): (x: number) => number {
