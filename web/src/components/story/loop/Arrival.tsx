@@ -11,7 +11,7 @@ import { TIME } from './art'
 import { useReduced } from './engine/clock'
 import { say } from './figs'
 import { Ring } from './ring'
-import { HOOK_B } from './ring'
+import { HOOK_B, crane } from './ring'
 import { smooth } from './ring/geom'
 import { Skyline } from './ring/skyline'
 import './future.css'
@@ -37,13 +37,12 @@ function Hook({ text, style, pulse }: { text: string; style: CSSProperties; puls
 }
 
 /** The opening: close on the woman raising her lit phone, then pulling back as the ring draws itself out of its light
- *  (the stage is scaled about her, 2.3 to 1, from 250 to 1950 ms). */
+ *  (the stage is scaled about her by ring/crane: 2.3 until 650 ms, then one 800 ms eased pull-back to 1). */
 function zoomAt(b: number | undefined): CSSProperties | undefined {
-  if (b === undefined || b >= 1950) return undefined
-  const x = Math.min(1, Math.max(0, (b - 250) / 1700))
-  const e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
-  const k = 1 - e
-  return { transform: `translate(${(6 * k).toFixed(3)}cqw, ${(30 * k).toFixed(3)}cqh) scale(${(2.3 - 1.3 * e).toFixed(4)})`, transformOrigin: '43% 27%' }
+  const z = crane(b)
+  if (z <= 1.0001) return undefined
+  const k = (z - 1) / 1.3
+  return { transform: `translate(${(6 * k).toFixed(3)}cqw, ${(30 * k).toFixed(3)}cqh) scale(${z.toFixed(4)})`, transformOrigin: '43% 27%' }
 }
 
 export function Arrival(p: ArrivalProps) {

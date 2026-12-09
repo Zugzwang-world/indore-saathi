@@ -5,7 +5,7 @@
 // picture of u. `life` (the life clock) turns the rings. Nothing random: every seed is fixed.
 import type { ReactElement, ReactNode } from 'react'
 import { AGENT, IRON, LAMP, NIGHT, TIME, mixLab } from './art'
-import { SanitationCrew } from './cast'
+import { Citizen, POSE, SanitationCrew, alive, phoneSpot } from './cast'
 import { Glow } from './kit'
 import { clamp01, lightDeg, smooth } from './ring/geom'
 import { RC } from './ring/palette'
@@ -59,16 +59,35 @@ function Mini({ x, y, r, life, draw = 1, on = 1, half, still }: { x: number; y: 
   )
 }
 
+/** The woman from the arrival, on the horizon by 2026's lamp (her time t from the press is u + 1400): her phone lit; she
+ *  raises it, watches her light leave it (5.6 s), then turns to the 2036 sunrise. */
+function Her({ u, life }: { u: number; life: number }) {
+  const t = u + 1400
+  const raise = smooth((t - 4800) / 600), watch = smooth((t - 5600) / 300), look = smooth((t - 6300) / 700)
+  const pose = alive({ ...POSE.phoneInDark, phone: 0.6 + 0.4 * raise, glow: 0.7 + 0.5 * raise, armF: 6 + 110 * raise, elbowF: 8 + 14 * raise,
+    tilt: 6 - 12 * watch - 8 * look, eyesY: 0.7 - 1.2 * watch - 0.4 * look, eyes: 0.9, brow: 0.9 - 0.4 * look, mouth: -0.2 + 0.5 * look }, life, 7)
+  const x = 112, s = 0.36
+  const ph = phoneSpot({ x, y: GROUND, s, pose })
+  return (
+    <g opacity={smooth(u / 400)}>
+      <ellipse cx={x} cy={GROUND + 1} rx={14} ry={2.5} fill="#0B0818" opacity={0.5} />
+      <Glow x={ph.x} y={ph.y} r={20 + 16 * raise} color={LAMP.amber} k={0.55 + 0.3 * raise} />
+      <Citizen who="foodcourt" x={x} y={GROUND} s={s} pose={pose} life={life} seed={7} flip={look < 0.5} />
+      <circle data-her-phone="" cx={ph.x} cy={ph.y} r={1} opacity={0} />
+    </g>
+  )
+}
+
 /** A block of the city with windows; `lit` 0 to 1. */
-function Block({ x, w, h, n, lit }: { x: number; w: number; h: number; n: number; lit: number }) {
+function Block({ x, w, h, n, lit, warm = 0 }: { x: number; w: number; h: number; n: number; lit: number; warm?: number }) {
   const rows = Math.max(1, Math.floor((h - 8) / 13))
   return (
     <g>
-      <rect x={x} y={GROUND - h} width={w} height={h} fill={SIL} />
+      <rect x={x} y={GROUND - h} width={w} height={h} fill={warm > 0 ? mixLab(SIL, '#D98A52', 0.7 * warm) : SIL} />
       {Array.from({ length: n * rows }, (_, j) => {
         const c = j % n, r = Math.floor(j / n)
         return (j * 5 + Math.round(x)) % 4 === 0 ? null : (
-          <rect key={j} x={x + 4 + c * ((w - 8) / n)} y={GROUND - h + 6 + r * 13} width={(w - 8) / n - 3} height={6} fill={WIN} opacity={0.2 + 0.7 * lit} />
+          <rect key={j} x={x + 4 + c * ((w - 8) / n)} y={GROUND - h + 6 + r * 13} width={(w - 8) / n - 3} height={6} fill={warm > 0 ? mixLab(WIN, '#FFFFFF', 0.35 * warm) : WIN} opacity={0.2 + 0.8 * lit} />
         )
       })}
     </g>
@@ -83,7 +102,7 @@ function One({ life, u }: ArtProps) {
   const flare = Math.max(0, Math.sin(Math.PI * clamp01((u - 620) / 500)))
   const houses: [number, number, number, number][] = [[80, 26, 34, 2], [108, 22, 48, 1], [196, 28, 40, 2]]
   return (
-    <g transform={`translate(150 ${GROUND}) scale(0.74) translate(-150 ${-GROUND})`}>
+    <g transform={`translate(150 ${GROUND}) scale(0.92) translate(-150 ${-GROUND})`}>
       <g opacity={ward} transform={`translate(0 ${((1 - ward) * 8).toFixed(1)})`}>
         {houses.map(([x, w, h, n], i) => <Block key={i} x={x} w={w} h={h} n={n} lit={on * 0.6} />)}
       </g>
@@ -98,6 +117,7 @@ function One({ life, u }: ArtProps) {
         <path d="M142 28 L156 28 L153 37 L145 37 Z" fill={on > 0.05 ? mixLab(LAMP.glass, '#FFFFFF', 0.3 * flare) : SIL} opacity={0.25 + 0.75 * on} />
         <path d="M141 28 L157 28 L154 25 L144 25 Z" fill={IRON.base} />
       </g>
+      <Her u={u} life={life} />
       {/* the crew, sweeping in the lamp's pool */}
       <g opacity={ward}>
         <SanitationCrew x={172} y={GROUND} s={0.36} flip broom={false} bag={1} life={life} seed={3} />
@@ -111,7 +131,7 @@ function Hall({ life, u }: ArtProps) {
   const lit = smooth((u - 200) / 700)
   const crowd = Array.from({ length: 15 }, (_, i) => ({ x: 70 + i * 11 + ((i * 7) % 5), s: 0.8 + ((i * 3) % 4) * 0.08, c: Object.values(AGENT)[i % 8] as string }))
   return (
-    <g transform={`translate(150 ${GROUND}) scale(1.04) translate(-150 ${-GROUND})`}>
+    <g transform={`translate(150 ${GROUND}) scale(1.22) translate(-150 ${-GROUND})`}>
       <Glow x={150} y={GROUND - 40} r={130} color={RC.amber} k={0.45 * lit} />
       {/* the hall under its curved roof, its glass front lit */}
       <path d={`M 84 ${GROUND - 50} Q 150 ${GROUND - 78} 216 ${GROUND - 50} L 216 ${GROUND - 45} Q 150 ${GROUND - 70} 84 ${GROUND - 45} Z`} fill={SIL} />
@@ -162,9 +182,9 @@ function Many({ life, u }: ArtProps) {
         ) : null
         return (
           <g key={i}>
-            <Glow x={cx} y={GROUND - 30} r={46} color={RC.amber} k={0.35 * lit} />
+            <Glow x={cx} y={GROUND - 50} r={70} color={RC.amber} k={0.7 * lit} />
             {ring('back')}
-            <g opacity={city}>{WARD_BLOCKS[i].map(([dx, w, h], j) => <Block key={j} x={cx + dx} w={w} h={h} n={1} lit={lit} />)}</g>
+            <g opacity={city}>{WARD_BLOCKS[i].map(([dx, w, h], j) => <Block key={j} x={cx + dx} w={w} h={h} n={1} lit={lit} warm={lit} />)}</g>
             {ring('front')}
           </g>
         )

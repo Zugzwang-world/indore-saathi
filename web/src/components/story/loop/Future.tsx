@@ -28,20 +28,22 @@ export const FUTURE_BUILD_MS = 7000
 /** When each part arrives, in ms from the press. The loop flies in from the thumbnail over the first 900 ms (ENGINE). */
 const AT = {
   title: 150,
-  sky: 300,
-  step: (i: number) => [1400, 2300, 3200][i],
+  sky: 0,
+  step: (i: number) => [1400, 2600, 3500][i],
   /** when each step's picture is complete: its year and words warm in after it, in place, in its light */
-  land: (i: number) => [2300, 3400, 4500][i],
+  land: (i: number) => [2300, 3700, 4800][i],
   /** the loop's light flying to 2026's lamp */
   spark0: 1400,
   /** the citizen from the arrival, in the loop's corner with her phone */
   citizen: 900,
-  hook: [4800, 5050],
+  hook: [5000, 5250],
+  /** the one light's later legs: the lamp to the hall, the hall to the wards */
+  legs: [2150, 2950],
   /** the years step back so the name and the hook carry the last frame */
-  dim: 5600,
-  fly: 5450,
-  name: 6000,
-  tagline: 6300,
+  dim: 5700,
+  fly: 5600,
+  name: 6150,
+  tagline: 6400,
 } as const
 
 const w7 = (key: string, d = '') => {
@@ -65,24 +67,6 @@ function FutureRing({ build, born }: { build: boolean; born: number }) {
         <Ring k={1} at={6} state="idle" life={life} years={3} yearRow={false} dawn={dawn} sun={build ? { at: AT.sky + 700 } : {}} />
       </div>
     </div>
-  )
-}
-
-/** The woman from the arrival, standing in the loop's corner with her phone lit (CAST-P's figure and small life). */
-function Her({ born }: { born: number | null }) {
-  const life = useLife()
-  const t = born === null ? 1e9 : life - born
-  const raise = smooth((t - 4700) / 600), look = smooth((t - 6100) / 700), watch = smooth((t - AT.fly) / 300) * (1 - look)
-  const pose = alive({ ...POSE.phoneInDark, phone: 0.6 + 0.4 * raise, glow: 0.7 + 0.5 * raise, armF: 6 + 110 * raise, elbowF: 8 + 14 * raise,
-    tilt: 8 - 22 * look - 6 * watch, eyesY: 0.7 - 1.6 * look - 0.6 * watch, eyes: 0.9 - 0.6 * look + 0.4 * watch, turn: 0.5 * watch, brow: 0.9 - 0.5 * look, mouth: -0.3 + 0.5 * look }, life, 7)
-  const ph = phoneSpot({ x: 0, y: 0, s: 1, pose })
-  return (
-    <svg viewBox="-90 -236 190 250" preserveAspectRatio="xMidYMax meet">
-      <ellipse cx={0} cy={2} rx={46} ry={7} fill="#0B0818" opacity={0.5} />
-      <Glow x={ph.x} y={ph.y} r={70 + 70 * raise} color={LAMP.amber} k={0.55 + 0.3 * raise} />
-      <Citizen who="foodcourt" x={0} y={0} s={1} pose={pose} life={life} seed={7} />
-      <circle data-her-phone="" cx={ph.x} cy={ph.y} r={2} opacity={0} />
-    </svg>
   )
 }
 
@@ -110,7 +94,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
   // the flights (the years off the loop to the steps; the loop's light into the name), measured once laid out, as CSS
   // variables in px from the section
   const sec = useRef<HTMLElement | null>(null)
-  const [fly, setFly] = useState<{ spark: CSSProperties; spark0: CSSProperties; ring: CSSProperties }>({ spark: {}, spark0: {}, ring: {} })
+  const [fly, setFly] = useState<{ spark: CSSProperties; spark0: CSSProperties; ring: CSSProperties; legs: CSSProperties[] }>({ spark: {}, spark0: {}, ring: {}, legs: [] })
   useLayoutEffect(() => {
     const s = sec.current
     if (!s) return
@@ -131,8 +115,8 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
       // the ring's flights: the loop's own ring to 2026's place over its ward, then 2026's ring widening round BCC (each
       // drawing's ring in its own viewBox, placed by xMidYMax meet)
       const arts = [...s.querySelectorAll('.lp-f-art')].map((e) => e.getBoundingClientRect())
-      const VB = [[72, 0, 156, 150], [0, 0, 300, 150]]
-      const ART_RING = [[150, 30, 4], [150, 106, 124]]
+      const VB = [[72, 0, 156, 150], [0, 0, 300, 150], [-4, 0, 178, 150]]
+      const ART_RING = [[150, 30, 4], [150, 112, 124], [85, 96, 0]]
       const inArt = (i: number) => {
         const A = arts[i], [vx, vy, vw, vh] = VB[i], [cx, cy, r] = ART_RING[i]
         const k = Math.min(A.width / vw, A.height / vh)
@@ -141,7 +125,8 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
       }
       let ring: CSSProperties = {}
       let spark0: CSSProperties = {}
-      if (arts.length >= 2) {
+      let legs: CSSProperties[] = []
+      if (arts.length >= 3) {
         const from0 = { x: R.left + R.width / 2 - S.left, y: R.top + R.height * 0.522 - S.top, w: R.width * 0.82 }
         const lamp = inArt(0), to1 = inArt(1)
         const fly1 = (a: typeof from0, z: typeof from0, lift: number): CSSProperties => ({
@@ -149,9 +134,12 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
           ['--km' as string]: ((1 + z.w / a.w) / 2).toFixed(4),
         })
         ring = fly1(from0, to1, S.height * 0.12)
-        spark0 = arc(ringAt(0, 262), [lamp.x, lamp.y], S.height * 0.08)
+        // one light: it leaves the loop's Report stop and runs along the horizon, to the lamp, the hall, then the wards
+        spark0 = arc(ringAt(0, -250), [lamp.x, lamp.y], S.height * 0.05)
+        const hall = inArt(1), wards = inArt(2)
+        legs = [arc([lamp.x, lamp.y], [hall.x, hall.y], S.height * 0.03), arc([hall.x, hall.y], [wards.x, wards.y], S.height * 0.03)]
       }
-      setFly({ spark, spark0, ring })
+      setFly({ spark, spark0, ring, legs })
     }
     measure()
     if (typeof ResizeObserver === 'undefined') return
@@ -166,7 +154,6 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
         <div className="lp-f-left">
           <FutureRing build={build} born={born} />
         </div>
-        <div className="lp-f-citizen lp-f-fade" style={at(AT.citizen)} aria-hidden="true"><Her born={build ? born : null} /></div>
         <div className="lp-f-right">
           <h2 id="lp-f-title" className="lp-f-title lp-f-cut" style={at(AT.title)}>{w7('title')}</h2>
 
@@ -204,7 +191,10 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
         </div>
       </div>
       {build && <div className="lp-f-spark lp-f-spark0" style={{ ...fly.spark0, ...at(AT.spark0) }} aria-hidden="true" />}
-      {build && <div className="lp-f-spark" style={{ ...fly.spark, ...at(AT.fly) }} aria-hidden="true" />}
+      {build && fly.legs.map((l, i) => <div key={`l${i}`} className="lp-f-spark lp-f-spark0" style={{ ...l, ...at(AT.legs[i]) }} aria-hidden="true" />)}
+      {build && [0, 1, 2, 3, 4].map((k) => (
+        <div key={`e${k}`} className={`lp-f-spark lp-f-ember${k ? ' lp-f-trail' : ''}`} style={{ ...fly.spark, ...at(AT.fly + 45 * k), ['--tk' as string]: (1 - 0.17 * k).toFixed(2) }} aria-hidden="true" />
+      ))}
     </section>
   )
 }

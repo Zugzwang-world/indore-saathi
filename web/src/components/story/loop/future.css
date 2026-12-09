@@ -408,3 +408,11 @@
 @keyframes lp-f-yearin { 0% { opacity: 0; color: #FFE2A8; } 100% { opacity: 1; } }
 .lp-f-head { gap: calc(var(--u) * 9); }
 @media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-warmdim { animation: none; opacity: 0.5; } }
+
+/* LOOP list 9: the pictures larger (they rise into the room under the title); the woman stands on the horizon by 2026
+   (the corner figure is gone); the ember leaves her phone as a bright trail; the hook's two lines spaced over the name. */
+.lp-f-steps .lp-f-art { height: calc(var(--u) * 196); margin-top: calc(var(--u) * -40); }
+.lp-f-ember { width: calc(22px * var(--tk, 1)); height: calc(22px * var(--tk, 1)); margin: calc(-11px * var(--tk, 1)) 0 0 calc(-11px * var(--tk, 1)); }
+.lp-f-trail { box-shadow: none; }
+.lp-f-bottom .lp-f-hook { gap: calc(var(--u) * 3); }
+.lp-f-bottom { gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 8); }
