@@ -347,19 +347,20 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
         return (
           <g key={`${r}${side}`}>
             {t >= start && n > 0 && <WalkingCrowd x={row.x + (side * row.w) / 4} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(row.w * 0.46) / row.s}
-              t={t - start} life={life} from={{ x: side < 0 ? 250 : 1390, y: row.y }} stagger={180} period={WAVE[r].period} cluster={3} bob={2} overshoot={12} spread={30} light={CROWD_LIGHT} />}
+              t={t - start} life={life} from={{ x: side < 0 ? 250 : 1390, y: row.y }} stagger={320} period={WAVE[r].period} cluster={3} bob={5} overshoot={12} spread={50} light={CROWD_LIGHT} />}
           </g>
         )
       }))}
       {BCC_CROWD.slice(0, lead).map((sp, j) => {
         const group = Math.floor(j / 3), side = group % 2 ? 1 : -1
-        const start = R.arrive + 900 + group * 520 + (j % 3) * 120
-        const k = ph(t, start, 1900, (u) => u * (2 - u) * 0.6 + u * 0.4)
+        const start = R.arrive + 900 + group * 520 + (j % 3) * 210 // staggered clusters, each its own pace
+        const dur = 1600 + ((group * 5) % 3) * 350 + (j % 3) * 90
+        const k = ph(t, start, dur, (u) => u * (2 - u) * 0.6 + u * 0.4)
         if (k <= 0) return null
-        const to = { x: mix(A.gate2.x - 200, A.gate2.x + 260, ((j * 7) % lead + 0.5) / lead), y: 732 + (j % 3) * 10 }
+        const to = { x: mix(A.gate2.x - 200, A.gate2.x + 260, ((j * 7) % lead + 0.5) / lead), y: 708 + (j % 3) * 8 } // behind the crews' line
         // Just off either edge of the resting shot (BCC x about 290 to 1350).
         const from = { x: side < 0 ? 230 - (j % 3) * 45 : 1410 + (j % 3) * 45, y: to.y }
-        const x = mix(from.x, to.x, k), y = to.y
+        const x = mix(from.x, to.x, k), y = to.y - (group % 2 ? 10 : 6) * Math.sin(Math.PI * k) - (k < 1 ? 3 * Math.abs(Math.sin(((t - start) / 125) * Math.PI)) : 0) // a walk bob on a gentle arc
         return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={y} s={WS * sAt(y) * CHEAT} flip={to.x < from.x} light={CROWD_LIGHT}
           walk={k < 1 ? (t - start) / 125 : undefined} pose={{ ease: 0.7, breath: life > 0 ? 0.5 + 0.5 * sway(90 + j, life, 0.3) : 0 }} />
       })}
@@ -386,8 +387,8 @@ const ROPE = [440, 600, 760, 920, 1080, 1240]
 
 /** The forecourt's crowd, back row first: where each row stands (BCC units), its scale (with the stage cheat), its width and count. */
 const FORECOURT = [0, 1, 2, 3, 4].map((r) => {
-  const y = 660 + r * 18
-  return { x: 850 - r * 8, y, s: WS * (0.3 + (r / 4) * 0.32) * CHEAT, w: 820 - r * 24, n: 15 - r }
+  const y = 646 + r * 15 // list 13: a plane behind the crews (the volunteers stand at 766), smaller, so they read in front
+  return { x: 850 - r * 8, y, s: WS * (0.28 + (r / 4) * 0.22) * CHEAT, w: 820 - r * 24, n: 15 - r }
 })
 
 /**
@@ -510,8 +511,8 @@ function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k
       <Label x={SAFE_W - 40} y={80} size={24} anchor="end" dim o={shown(t, R.words, 380)}>{say('prepare')}</Label>
       {lift > 0 && <ClockFace {...C0} m={m} o={cO} />}
       <Label x={CORNER_CLOCK.x} y={CORNER_CLOCK.y + CORNER_CLOCK.r + 40} size={36} o={cO * shown(t, R.arrive - 100, 300)}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 44} size={38} tone="amber" o={hO}>{say('honest')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 88} size={32} o={pO}>{say('proof')}</Label>
+      <Label x={SAFE_W / 2} y={GROUND + 26} size={38} tone="amber" o={hO}>{say('honest')}</Label>
+      <Label x={SAFE_W / 2} y={GROUND + 70} size={32} o={pO}>{say('proof')}</Label>
     </g>
   )
 }

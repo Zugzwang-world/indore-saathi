@@ -14,7 +14,7 @@ import { ARRIVE, CAM, SMALL, clamp01, landing, mix, ph, rand, shown, sway } from
 import { Haze, LAMP, Sky, TIME, WOOD } from '../../art'
 import { Glow, hash } from '../../kit'
 import { Label, NIGHTS, NIGHTS_N, NightWindow, ORBIT, REST, ROWS, TILE, orbitAt, ribbonAt, rowOf, thetaOf, wallO, isNear } from './props'
-import { say as sayIn } from '../../figs'
+import { fig, say as sayIn } from '../../figs'
 import { M } from './time'
 
 /** Where the evening folds to: the hall's door. */
@@ -193,22 +193,32 @@ export const LAP_POPS: number[] = [stopAt(3), stopAt(4), stopAt(5), stopAt(1), s
 /**
  * History as a visible stack of earlier nights (small framed nights) just past its stop: tonight lands on its top with a
  * squash and settle, and History's count ticks up by one: the half year's days from figs (NIGHTS_N), then FIGS's HISTORY_NIGHTS_WITH_TONIGHT, each with its word.
+ * List 13: the count large beside the stack (the number at 72, its word at 32); the new number drops in with a squash
+ * and settle as the card lands; tonight settles to a layer's size, so the stack visibly gains one.
  */
-const STACK = { n: 5, dx: 3, dy: -12, s: 2.6 }
-export const STACK_TOP = { x: GAP_AT.x + STACK.n * STACK.dx, y: GAP_AT.y + STACK.n * STACK.dy }
+const STACK = { n: 5, dx: 3, dy: -13, s: 3 }
+export const STACK_TOP = { x: GAP_AT.x + STACK.n * STACK.dx, y: GAP_AT.y + STACK.n * STACK.dy, s: STACK.s * 1.12 }
 function HistoryStack({ t }: { t: number }): ReactElement {
   const o = shown(t, M.ring + 500, 500), oc = shown(t, M.fly + 250, 300) // the count once the card has left its side
-  const tick = ph(t, M.landed + 40, 300, CAM)
+  const tick = ph(t, M.landed + 40, 260, CAM)
   const give = Math.sin(Math.PI * ph(t, M.landed - 30, 320)) // the stack gives a little under tonight's weight
-  const cx = GAP_AT.x + 70, cy = GAP_AT.y - 6
+  const cx = GAP_AT.x + 62, cy = GAP_AT.y + 12
+  const [sx, sy] = landing(t, M.landed + 300) // the new number lands with a squash and settle
+  const word = sayIn(6, 'nights')
   return (
     <g opacity={o}>
       {Array.from({ length: STACK.n }, (_, k) => (
-        <NightWindow key={k} i={NIGHTS_N - 1 - k} x={GAP_AT.x + k * STACK.dx} y={GAP_AT.y + k * STACK.dy + (4 * give * (k + 1)) / STACK.n} s={STACK.s}
+        <NightWindow key={k} i={NIGHTS_N - 1 - k} x={GAP_AT.x + k * STACK.dx} y={GAP_AT.y + k * STACK.dy + (5 * give * (k + 1)) / STACK.n} s={STACK.s}
           lit={0.5} ev={0} size={0} flare={0} o={1} scene={1} halo={0.3} />
       ))}
-      <Label x={cx} y={cy - 16 * tick} size={36} anchor="start" o={oc * (1 - tick)}>{`${NIGHTS_N} ${sayIn(6, 'nights')}`}</Label>
-      <Label x={cx} y={cy + 16 * (1 - tick)} size={36} anchor="start" tone="amber" o={tick}>{sayIn(6, 'history_nights')}</Label>
+      <g opacity={oc * (1 - tick)} transform={`translate(0 ${(-22 * tick).toFixed(1)})`}>
+        <Label x={cx} y={cy} size={72} anchor="start">{String(NIGHTS_N)}</Label>
+        <Label x={cx + 154} y={cy} size={32} anchor="start">{word}</Label>
+      </g>
+      <g opacity={tick} transform={`translate(${cx} ${(cy - 30 * (1 - tick)).toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-cx} ${-cy})`}>
+        <Label x={cx} y={cy} size={72} anchor="start" tone="amber">{fig('HISTORY_NIGHTS_WITH_TONIGHT')}</Label>
+        <Label x={cx + 154} y={cy} size={32} anchor="start" tone="amber">{word}</Label>
+      </g>
     </g>
   )
 }
