@@ -1156,3 +1156,21 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - 6.3's clock in the world, the light acted out, the crews in a foreground row, and a warmer frame.
   - LOOP is asked to make the stop pop a Ring option (`ring.react`) so that 6.1 can use it.
 - 03:53 **Dry M7 #6 sitting**: the explaining frames filmed from loop2 `51e073e` on the lead's server (`out/loop-2/m7f6/`), with balanced seeds 11000/11002 (6 L; 3 L among the round 1 pairs) and two fresh jurors.
+- 03:53 **Dry M7 #6** (explaining frames from loop2 `51e073e`; balanced seeds 11000/11002; two fresh jurors).
+  - **Against Fanproof: ours 4, split 2, Fanproof 0.** In dry #5 it was ours 2, split 1, Fanproof 3.
+  - **Against round 1: ours 1 (6.2), split 3 (1.2, 4.3, 5.1), round 1 2 (2.2 and 3.2, both jurors).** In dry #5 it was ours 3, split 3, round 1 0.
+  - With a third juror, the splits could go either way, so this is the stop line in reach.
+  - **What lost:**
+    - 2.2: "It shows the real input report, who reads it, and the 18 signals in labelled columns with matching icons, while the right's decorative vessels never show where the signals come from."
+    - 3.2: "Big headline numbers, a dense grid that shows the scale… explain more than the left's few rows of unlabelled dots."
+  - **The splits:**
+    - 1.2: "show no flow between them";
+    - 4.3: "staggered labels that don't line up";
+    - 5.1: round 1's "crews placed on the map" and its measured gain.
+- 03:53 **M7 notes out, ahead of the lanes' lists.**
+  - **S2:**
+    - 2.2's hold shows input, reader and output: each row starts with its report as a small slip, "Claude reads the words" once, and the columns named plainly with the vessels' icons;
+    - 3.2's hold keeps the three counts as the large headline, with the dense wall visible around a band of legible, labelled rows.
+  - **S1:** 1.2's hold shows the route as soft colour trails from the chief's hand to each agent, which stay faint on the hold.
+  - **S3:** 4.3's one-line labels are already list 9's item 7.
+  - The six explaining frames stay as chosen.
