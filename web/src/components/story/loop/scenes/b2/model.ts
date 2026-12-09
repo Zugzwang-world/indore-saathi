@@ -17,12 +17,29 @@ export const jarX = (b: BucketId) => JARS.find((j) => j.id === b)?.x ?? 800
 export const headY = (_b: BucketId) => 520
 /** A jar's mouth (where things drop in). */
 /** Where beads drop into a vessel, and where bead k rests in it: CAST-T's VESSEL_GEOM and bucketSlot, from its feet. */
-export const mouth = (b: BucketId) => ({ x: jarX(b) + VESSEL_GEOM[b].mouth.x, y: GROUND_Y + VESSEL_GEOM[b].mouth.y })
-/** Slot k of a jar (rows of three from the bottom; CAST-T's bucketSlot, in scene units). */
-export function slotAt(b: BucketId, k: number) {
-  const p = bucketSlot(k, b)
-  return { x: jarX(b) + p.x, y: GROUND_Y + p.y }
+/** 2.2 (list 9): the vessels rise off the counter to head their own columns, so each column of beads hangs from its
+ *  vessel; nothing is left below. `jarAt(b, t)` is a vessel's feet and scale at t (on the counter until 2.2). */
+export const HEADS = { at: 8000, dur: 700, y: 396, s: 0.42 }
+export const upAt = (t: number) => phase(t, HEADS.at, HEADS.dur, 'inOut')
+export function headX(b: BucketId): number {
+  const i = JARS.findIndex((j) => j.id === b)
+  const [a, z] = colSpan(i)
+  return ROW.x + (a + z) / 2
 }
+export function jarAt(b: BucketId, t = 0): { x: number; y: number; s: number } {
+  const u = upAt(t)
+  if (u <= 0) return { x: jarX(b), y: GROUND_Y, s: 1 }
+  return { x: jarX(b) + (headX(b) - jarX(b)) * u, y: GROUND_Y + (HEADS.y - GROUND_Y) * u, s: 1 + (HEADS.s - 1) * u }
+}
+export const mouth = (b: BucketId, t = 0) => { const j = jarAt(b, t); return { x: j.x + j.s * VESSEL_GEOM[b].mouth.x, y: j.y + j.s * VESSEL_GEOM[b].mouth.y } }
+/** Slot k of a jar (rows of three from the bottom; CAST-T's bucketSlot, in scene units), at t. */
+export function slotAt(b: BucketId, k: number, t = 0) {
+  const p = bucketSlot(k, b)
+  const j = jarAt(b, t)
+  return { x: j.x + j.s * p.x, y: j.y + j.s * p.y }
+}
+/** The time a pass's vessels stand at: the dark road's on the counter (2.1), the others' at the heads (2.2). */
+export const passT = (id: SummitReportId) => (id === 'dark' ? 0 : 1e9)
 
 /** The card's place (the dark road's, large) and the smaller place the bins and the jam open at. */
 export const CARD = { x: 560, y: 262, s: 1.1 }
@@ -34,7 +51,7 @@ export const WINDOW = { x: MACHINE_BAYS.buckets.cityArch.x, y: MACHINE_BAYS.buck
 export const CITY = { calendar: { x: WINDOW.x - 30, y: WINDOW.y + 4 }, sky: { x: WINDOW.x + 34, y: WINDOW.y - 74 }, board: { x: WINDOW.x + 34, y: WINDOW.y + 48 } }
 
 /** The three rows (step 2): RowStrip-like, centre x, each report's y, cells at scale ROW_S. */
-export const ROW = { x: 800, s: 1.0, bead: 0.72, y: { garbage: 340, traffic: 416, dark: 492 } as Record<SummitReportId, number> }
+export const ROW = { x: 800, s: 1.0, bead: 0.72, y: { garbage: 440, traffic: 516, dark: 592 } as Record<SummitReportId, number> }
 /** Beat 2's rows (list 8): beads large enough to count (COL_BEAD 1.6), PITCH apart inside a vessel's group, the five
  *  groups GAP further apart so the grouping reads, in the vessels' order left to right from ROW_L. Beat 3's rows keep
  *  cellDx's compact strip. */
@@ -98,7 +115,7 @@ const CATEGORICAL = new Set(['hour', 'dow'])
  *  carrying its before and after (a number never sits beside a pile it does not count). */
 export const AMBER3 = ['c1', 'lights_out', 'backlog'] as const
 export const HOVER: Record<string, { x: number; y: number }> = {
-  c1: { x: 370, y: 470 }, lights_out: { x: 1300, y: 428 }, backlog: { x: 1180, y: 372 },
+  c1: { x: 370, y: 470 }, lights_out: { x: 1300, y: 428 }, backlog: { x: 1272, y: 352 },
 }
 
 /** A report's 18 cells, true to the file: each report's own row (`summit.reports[].row`, FIGS list 2: after is the report
@@ -157,6 +174,8 @@ export interface Pass {
   /** The card folds into the row's head. */
   foldAt: number
 }
+/** The first report's row (list 9): in full, one bead after another, this far apart. */
+export const DARK_STEP = 50
 export const flyStart = (p: Piece) => p.lift + p.dip + p.rise + p.hang
 export const flyEnd = (p: Piece) => flyStart(p) + p.fly
 
@@ -172,7 +191,7 @@ export const PASSES: Record<SummitReportId, Pass> = {
       piece('time', 2200, 250, 300, 100, 180, 120, 380, 0.36),
       piece('words', 3900, 250, 300, 100, 200, 150, 460, 0.3),
     ],
-    city: 5500, rowAt: 8300, rowDur: 700, foldAt: 8000,
+    city: 5500, rowAt: 8400, rowDur: 700, foldAt: 8000,
   },
   garbage: {
     id: 'garbage', open: 9600,
@@ -186,14 +205,14 @@ export const PASSES: Record<SummitReportId, Pass> = {
   },
 }
 /** When each report's card arrives from the perch (step 2) and how long it takes to open. */
-export const ARRIVE: Record<'garbage' | 'traffic', { at: number; dur: number }> = { garbage: { at: 9100, dur: 500 }, traffic: { at: 11850, dur: 300 } }
+export const ARRIVE: Record<'garbage' | 'traffic', { at: number; dur: number }> = { garbage: { at: 9200, dur: 400 }, traffic: { at: 11850, dur: 300 } }
 
 /** The bucket each source drops into (a piece from the card, or the city's own things). */
 export const TARGET: Record<'place' | 'time' | 'words', BucketId> = { place: 'recent', time: 'time', words: 'now' }
 
 /** The last beat (list 8): the top row's 18 light one after another under a number ticking 1 to 18, then the other two
  *  rows at once (the same), then "18 signals" lands. */
-export const COUNT_AT = 13250
+export const COUNT_AT = 13100
 export const COUNT_GAP = 70
 export const OTHERS_AT = COUNT_AT + 18 * COUNT_GAP + 200
 export const SIGNALS_AT = OTHERS_AT + 450
@@ -234,7 +253,7 @@ export function spawnOf(pass: Pass, c: Cell, cells: Cell[]): { at: number; from:
     const land = p ? flyEnd(p) : pass.city
     const group = cells.filter((q) => q.from === src)
     const j = group.indexOf(c)
-    return { at: land + rush(j, group.length, src === 'place' ? 200 : 120, c.i + 3), from: mouth(c.bucket), dur: 180 }
+    return { at: land + rush(j, group.length, src === 'place' ? 200 : 120, c.i + 3), from: mouth(c.bucket, passT(pass.id)), dur: 180 }
   }
   const order = CITY_ORDER.indexOf(src)
   const group = cells.filter((q) => q.from === src)
@@ -248,19 +267,20 @@ export function spawnOf(pass: Pass, c: Cell, cells: Cell[]): { at: number; from:
 /** Where a pass's bead is at t: dropping into its jar, resting, rising into its row cell. */
 export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
   const sp = spawnOf(pass, c, cells)
-  const slot = slotAt(c.bucket, c.k)
+  const slot = slotAt(c.bucket, c.k, t)
+  const js = jarAt(c.bucket, t).s
   const cell = rowCell(pass.id, c.i)
-  const hidden: BeadAt = { x: slot.x, y: slot.y, s: IN_VESSEL, o: 0, sx: 1, sy: 1, shown: false, inRow: 0 }
+  const hidden: BeadAt = { x: slot.x, y: slot.y, s: IN_VESSEL * js, o: 0, sx: 1, sy: 1, shown: false, inRow: 0 }
   if (t < sp.at) return hidden
   // rising into the row: by bucket, as a group (Recent first), each bead 400 ms (or 300 for the faster passes)
   // the dark road's row fills one vessel at a time, left to right, each bead on an arc with a small overshoot (list 7)
   const riseDur = pass.id === 'dark' ? 460 : pass.rowDur >= 800 ? 400 : 300
   // a left-to-right wave, column by column, each bead on a short arc out of its vessel (list 8)
-  const riseAt = pass.id === 'dark' ? pass.rowAt + c.i * 80 : pass.rowAt + (c.i * (pass.rowDur - riseDur)) / 17
+  const riseAt = pass.id === 'dark' ? pass.rowAt + c.i * DARK_STEP : pass.rowAt + (c.i * (pass.rowDur - riseDur)) / 17
   const hov = pass.id === 'dark' && c.moved ? HOVER[c.key] : undefined
   const held = hov ? phase(t, sp.at + sp.dur + 120, 420, 'inOut') : 0
   const restAt = hov ? { x: lerp(slot.x, hov.x, held), y: lerp(slot.y, hov.y, held) - 30 * Math.sin(Math.PI * held) } : slot
-  const restS = hov ? lerp(IN_VESSEL, 1.35, held) : IN_VESSEL
+  const restS = hov ? lerp(IN_VESSEL, 1.35, held) : IN_VESSEL * js
   if (t >= riseAt) {
     const p = c01((t - riseAt) / riseDur)
     const u = pass.id === 'dark' ? 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2 : 1 - (1 - p) ** 3
@@ -271,10 +291,11 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
   if (held > 0) return { x: restAt.x, y: restAt.y, s: restS, o: 1, sx: 1, sy: 1, shown: true, inRow: 0 }
   const p = c01((t - sp.at) / sp.dur)
   if (p < 1) {
-    const local = sp.from === mouth(c.bucket) || (sp.from.x === mouth(c.bucket).x && sp.from.y === mouth(c.bucket).y)
+    const mo = mouth(c.bucket, passT(pass.id))
+    const local = sp.from.x === mo.x && sp.from.y === mo.y
     const pt = local ? { x: lerp(sp.from.x, slot.x, p), y: lerp(sp.from.y, slot.y, fall(p)) } : arcPt(sp.from, slot, fall(p), 0.22)
     const st = 1 + 0.12 * Math.sin(Math.PI * p) // stretched at top speed
-    return { x: pt.x, y: pt.y, s: IN_VESSEL, o: c01(p * 4), sx: 1 / Math.sqrt(st), sy: st, shown: true, inRow: 0 }
+    return { x: pt.x, y: pt.y, s: IN_VESSEL * js, o: c01(p * 4), sx: 1 / Math.sqrt(st), sy: st, shown: true, inRow: 0 }
   }
   // landed: squash 60, rebound 80, rest by 220
   const dt = t - (sp.at + sp.dur)
@@ -282,7 +303,7 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
   if (dt < 60) sy = lerp(1, 0.84, dt / 60)
   else if (dt < 140) sy = lerp(0.84, 1.05, (dt - 60) / 80)
   else if (dt < 220) sy = lerp(1.05, 1, (dt - 140) / 80)
-  return { x: slot.x, y: slot.y, s: IN_VESSEL, o: 1, sx: 1 / sy, sy, shown: true, inRow: 0 }
+  return { x: slot.x, y: slot.y, s: IN_VESSEL * js, o: 1, sx: 1 / sy, sy, shown: true, inRow: 0 }
 }
 
 

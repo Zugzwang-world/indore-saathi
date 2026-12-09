@@ -115,7 +115,7 @@ export function Ledger({ t, at, tonightAt, names, col, tonight, sm, fig, say }: 
     <g opacity={k}>
       {/* the board under it all, so the bay's arches do not cut the table */}
       {/* a band in front of the wall (the wall stays behind it, so the scale reads) */}
-      <rect x={110} y={262} width={1380} height={rowY(ROWS.length + 2) + 34 - 262} rx={14} fill={TIME.machine.far} opacity={0.86} />
+      <rect x={110} y={262} width={1430} height={rowY(ROWS.length + 2) + 34 - 262} rx={14} fill={TIME.machine.far} opacity={0.86} />
       <Glow x={800} y={560} r={760} color={LAMP.warm} k={0.15} />
       <Glow x={(LEDGER.x0 + lx(17)) / 2} y={rowY(ROWS.length + 1)} r={420} color={LAMP.glass} k={0.35 * tonO(1)} />
       {/* the strip: the half year, its event nights, and tonight past its end */}
@@ -124,16 +124,14 @@ export function Ledger({ t, at, tonightAt, names, col, tonight, sm, fig, say }: 
       {(sm.history.events ?? []).map((e) => <circle key={e.date} cx={r1(xOf(e.date) + 2.4)} cy={S.y + S.h / 2} r={2 + 1.6 * e.size} fill="#FFE2A8" opacity={0.95} />)}
       <circle cx={tonightX} cy={S.y + S.h / 2} r={11} fill={LAMP.amber} />
       <circle cx={tonightX} cy={S.y + S.h / 2} r={22} fill={LAMP.amber} opacity={0.25} />
-      <Text x={tonightX} y={S.above} lines={[tonight]} amber />
       <Text x={S.l} y={S.below} lines={[fig('HISTORY_FROM_SHORT')]} anchor="start" muted />
-      <Text x={S.r - 24} y={S.below} lines={[fig('HISTORY_TO_SHORT')]} anchor="end" muted />
-      <Text x={tonightX} y={S.below} lines={[say('tonight_day')]} amber />
+      <Text x={S.r} y={S.below} lines={[fig('HISTORY_TO_SHORT')]} anchor="end" muted />
       {/* the five names over their columns: Weather a tier up, so no two names share a line's room */}
       {/* the five vessels of beat 2 as the columns' heads, on one tier */}
       {(['recent', 'time', 'calendar', 'weather', 'now'] as BucketId[]).map((id, b) => (
         <g key={id} transform={`translate(${groupX[b]} ${tiers[0] - 18})`}><Icon d={PLAIN[id]} size={44} color={LABEL.cream} w={1.6} /></g>
       ))}
-      <Text x={LEDGER.barX} y={tiers[0]} lines={[col.slice(0, col.indexOf(' ')), col.slice(col.indexOf(' ') + 1)]} anchor="start" amber />
+      <Text x={LEDGER.barX} y={tiers[0]} lines={[col]} anchor="start" amber />
       {/* the rows: the night once, the place, the lights, the slot, the bar */}
       {ROWS.map((row, j) => (
         <g key={j}>
@@ -151,7 +149,7 @@ export function Ledger({ t, at, tonightAt, names, col, tonight, sm, fig, say }: 
           <g key={rep.id} opacity={o}>
             <rect x={LEDGER.x0 - 24} y={y - 22} width={lx(17) - LEDGER.x0 + 48} height={44} rx={8} fill={LAMP.glass} opacity={0.2} />
             <LedgerRow y={y} x={rep.values.after} warm />
-            {i === 0 && <Text x={LEDGER.labelR} y={y - 40} lines={[tonight]} anchor="end" amber />}
+            {i === 0 && <Text x={LEDGER.labelR} y={y - 40} lines={[`${tonight} · ${say('tonight_day')}`]} anchor="end" amber />}
             <Text x={LEDGER.labelR} y={y + 11} lines={[`${rep.place} · ${short(rep.slot)}`]} anchor="end" amber weight={900} />
           </g>
         )
