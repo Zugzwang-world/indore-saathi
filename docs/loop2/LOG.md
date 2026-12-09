@@ -1394,3 +1394,9 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 - 04:50 **The last lists, due 05:15.**
   - **S3, list 11:** one question at a time in 4.1; the heap's dashed first outline in 4.2, with the slices leaving it; 4.3's labels.
   - **S4, list 13:** the learned lines one at a time beside their objects, with 12.6× smaller than 13; a large 180 to 181; the crowd in clusters behind the crews.
+- 04:53 **LOOP's list 17 merged** (`79f12b9`).
+  - **The crews:** three kinds of crew from CAST (broom, a shorter ladder, white baton), each with its own height, start time, stride and bob. They land on clear ground inside the loop, under the hall.
+  - **The woman:** she lowers her phone and turns to them.
+  - **Checks:** every word is still settled by 3.9 s, and the two reads match. Timing, words and overlap pass.
+  - BCC is not moved: the hall is shared with the closing page.
+- 04:53 **Round 9 stranger on beats 2 and 3: 4 of 4.** 3.2: "a single row of signals for one place, time slot and night ... multiplies into a growing grid until it reaches 180 days, 56 places and 20,155 reports".
