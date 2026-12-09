@@ -1189,3 +1189,21 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - S1: 1.2's trails above the heads, and the four waiting agents in one quiet row behind;
   - S3: 4.3's list 9 items 5 to 7 first, then film its end frame.
 - 04:03 **The lead's error, corrected by S3.** List 9 asked for Sanitation's 199 trees to be "clearly the biggest". Traffic's demand model has 264 trees, so Traffic's bundle is the largest. Bundles are sized by count, and the 199 tag stays on Sanitation's bundle, named. S3's 4.3 frame (`0817b63`) has 4.1's tree per model, sized by the square root of its count, lanterns at 1.6 times, one cone, and "Is this report real?" in its own column. Its names are centred per column, wrapped inside the column.
+- 04:04 **LOOP's list 13 merged** (`a38911e`).
+  - **The arrival:**
+    - one slow pull-back over the spark's first lap, with the ring drawn under the spark;
+    - three crews walk out of Forecast's lamp, spaced along the gold road, and the lead sweeper nods to the woman;
+    - the light rests at Report, dimmed, from about 9.9 s;
+    - the council keeps its colours without its own key light;
+    - the track's glow is capped at 0.25;
+    - the Models tree is in 4.1's colours.
+  - **The closing page:**
+    - the sky ramps from the top to the horizon;
+    - the loop stands on the ground;
+    - 2036 is five wards, wider than the hall, each lighting as its link lands;
+    - the 2027 crowd is CAST's figures;
+    - the icons above the year marks are gone;
+    - the wordmark settles.
+  - **New Ring option `react`:** each stop pops and lights as the light reaches it. It is on for the arrival, and S4 is told about it.
+  - **Checks:** timing passes on the lead's server; overlap 0 at three sizes; words 0.
+- 04:04 **Round 11 stranger on the arrival and the closing page: 2 of 2.** The closing page: "a sunset skyline grows in three stages, from one working spot in 2026 to the BCC hall in 2027 to a whole lit-up city in 2036, and it ends on the title 'Indore Saathi: A city that listens, acts and learns.'"
