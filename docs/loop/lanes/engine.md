@@ -34,4 +34,4 @@ Landed on `loop-engine-wt`: the stage in chapter 6 (LearnPanel is a thin wrapper
 
 - Contact sheets (1280x720): the chapter stepped, `out/loop/engine/chapter-1280-sheet.png`; the arrival, `out/loop/engine/arrival-1280-sheet.png`.
 - Perf: every beat 0 frames over 50 ms at 1920x1080 (worst 17 ms).
-- For the lead: the thin frame round the scene in beats 1 and 5 is the stub's own rect (`scenes/stub.tsx`, line 8, the lead's file); it goes when S1 and S5's beats land, or drop that rect. The dial's figure templates (in Dial.tsx) want a home in loop.json (`labels.dial`) if FIGS takes them.
+- For the lead: the thin frame round the scene in beats 1 and 5 is the stub's own rect (`scenes/stub.tsx`, line 8, the lead's file); it goes when S1's beats 1 and 5 land, or drop that rect. The dial's figure templates (in Dial.tsx) want a home in loop.json (`labels.dial`) if FIGS takes them.
