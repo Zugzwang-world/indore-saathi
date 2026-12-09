@@ -163,8 +163,8 @@ export function PassCard({ t, id, sm, reads, show = 1, readsLabel = '' }: { t: n
   const lifted = (from: Piece['from']) => { const pc = pass.pieces.find((q) => q.from === from); return pc ? t >= pc.lift : false }
   const rg = wordsRange(id, rep.text)
   const wordsPc = pass.pieces.find((q) => q.from === 'words')
-  // the dark road's card, its pieces gone, is emptied to an outline (the brief's hold); once its words have lifted, the
-  // words left close up rather than leave gaps
+  // the dark road's card, its pieces gone, folds flat down into the shelf and is gone (nothing left behind); once its
+  // words have lifted, the words left close up rather than leave gaps
   const emptyK = id === 'dark' && wordsPc ? phase(t, flyEnd(wordsPc) + 100, 500, 'inOut') : 0
   const rest = rg && lifted('words') ? rep.text.split(/\s+/).filter((w, i) => i < rg[0] || i >= rg[1]).join(' ') : undefined
   const restText = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : undefined
@@ -182,9 +182,11 @@ export function PassCard({ t, id, sm, reads, show = 1, readsLabel = '' }: { t: n
     <g opacity={show}>
       {paper > 0 && (
         <g opacity={paper * card.dim}>
-          {emptyK < 1 && <g opacity={1 - emptyK}><ReportCard x={card.x} y={card.y} s={fs} r={card.r} id={id} time="" words={restText} hot={hot} hotK={hotK} gone={gone} /></g>}
-          {emptyK > 0 && (
-            <rect x={card.x - (g.w / 2) * fs} y={card.y - (g.h / 2) * fs} width={g.w * fs} height={g.h * fs} rx={18 * fs} fill="none" stroke={PAPER.base} strokeWidth={3} opacity={0.7 * emptyK} />
+          {emptyK < 1 && (
+            <g opacity={1 - c01((emptyK - 0.55) / 0.45)}
+              transform={`translate(0 ${70 * emptyK}) translate(${card.x} ${card.y + (g.h / 2) * fs}) scale(1 ${1 - 0.97 * emptyK}) translate(${-card.x} ${-(card.y + (g.h / 2) * fs)})`}>
+              <ReportCard x={card.x} y={card.y} s={fs} r={card.r} id={id} time="" words={restText} hot={hot} hotK={hotK} gone={gone} />
+            </g>
           )}
           {/* place and time on the card's top band, until they lift */}
           {views.map(({ pc, v }) => v && t < pc.lift && <PieceText key={pc.from} v={{ ...v, x: card.x + (v.x - card.x) * (fs / card.s), y: card.y + (v.y - card.y) * (fs / card.s), size: v.size * (fs / card.s) }} />)}

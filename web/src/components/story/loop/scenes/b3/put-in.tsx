@@ -140,11 +140,11 @@ function Behaves({ k }: { k: number }) {
   )
 }
 
-/** People reporting and crews on shift, at three times their first size (CAST-P's acting): a woman turns and points
+/** People reporting and crews on shift, at twice their first size (CAST-P's acting): a woman turns and points
  *  out the fault up the street, then an electrician walks in with his ladder at the hip, one stride, and settles (his
  *  knees ease straight). Both breathe and blink on `life`, given to the acting (not again to the figure, so the ladder
  *  stays in his hand). */
-const PEOPLE = { s: 1.26, y: 112, crewX: -160, walkAt: 300, walkFor: 1150, womanX: 250, pointAt: 150, angle: 125, ladder: 130 }
+const PEOPLE = { s: 0.84, y: 112, crewX: -110, walkAt: 300, walkFor: 1150, womanX: 250, pointAt: 150, angle: 125, ladder: 130 }
 function People({ t, life }: { t: number; life: number }) {
   const w = t - PEOPLE.walkAt
   const lad = carryLadder(Math.min(Math.max(0, w), PEOPLE.walkFor), life)
@@ -205,7 +205,7 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
         }
         return (
           <g key={g.key} opacity={1 - 0.5 * back}>
-            {lead > 0 && <ellipse cx={g.x} cy={g.y + 20} rx={190} ry={130} fill="url(#s2-lead)" opacity={lead} />}
+            {lead > 0 && <ellipse cx={g.x} cy={g.y + 70} rx={170} ry={46} fill="url(#s2-lead)" opacity={lead} />}
             <g opacity={p * (1 - c01(pu * 2))} transform={`translate(${pu > 0 ? px : g.x} ${(pu > 0 ? py : g.y) + rise}) scale(${shrink * big})`}>{draw()}</g>
             {drop > 0 && <circle cx={px} cy={py} r={10} fill={LAMP.amber} opacity={drop} />}
             <Label x={g.lx} y={g.ly} text={say(g.key)} size={32} weight={800} o={p * (1 - phase(t, 8000, 300, 'in'))} />

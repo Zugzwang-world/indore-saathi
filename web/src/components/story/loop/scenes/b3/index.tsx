@@ -55,6 +55,8 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
   const xf = phase(t, XF.at, XF.dur, 'inOut')
   const signals = 1 - phase(t, 0, 320, 'in')
   const railL = TONIGHT_ROWS.x - 394 * TONIGHT_ROWS.s, railR = TONIGHT_ROWS.x + 394 * TONIGHT_ROWS.s
+  // the place names' left edge (they end at railL - 18; about 0.45 em a letter at 32), so "Tonight" sits over them, left-aligned
+  const nameL = railL - 18 - Math.max(...sm.reports.map((r) => r.place.length)) * 32 * 0.45
   const wallO = phase(t, SHRINK.at - 200, 500, 'out')
   return (
     <g>
@@ -92,7 +94,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       })}
       {/* beat 2's figure, leaving */}
       <SignalsFig k={1} o={signals} text={sayBeat(2, 'signals')} />
-      <Label x={railR + 18} y={TONIGHT_ROWS.y.garbage - 46} text={say('tonight')} size={36} anchor="start" fill="#FFB547" weight={800}
+      <Label x={nameL} y={TONIGHT_ROWS.y.garbage - 46} text={say('tonight')} size={36} anchor="start" fill="#FFB547" weight={800}
         o={phase(t, TONIGHT_AT + 700, 400, 'out')} />
       <Lights blur={12} strength={0.9} mode="screen">
         {xf < 1 && <g opacity={1 - xf}><MachineLights part="buckets" /></g>}
