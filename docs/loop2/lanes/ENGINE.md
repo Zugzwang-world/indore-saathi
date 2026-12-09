@@ -20,7 +20,7 @@ Lane file (docs/loop2/LANES.md). Built from docs/briefs/B14-loop-round-2.md ("Th
 ## The "then" list
 
 - Done: the hand-off between beats: the last beat's end frame fades over the next beat's first 300 ms inside the scene box (under the band), a picture of `t`; when beat n names `handOut` and beat n+1 `handIn`, the frame also moves and scales so the one lands on the other. Only when he steps forward from a beat's last step (not on a jump or a step back).
-- Open: the thumbnail carrying its light from one stop to the next. The Ring's `at` is an integer; a fractional `at` (n - 1 + p over beat n's first 600 ms) would let LOOP draw the light travelling. Needs LOOP's Ring to accept it: the lead's call.
+- Done (lead's list, 23:38): the thumbnail carries its light: `ringStop()` gives the Ring a fractional `at` on beat n's first step (n = 2 to 5) when he came from beat n-1: n-1 to n over 600 ms, starting 120 ms in (STUDY.md move 13). Beat 1 takes stop 1 with the shrink; beat 6 and the closing page are 6 (the whole loop). Shows once LOOP's Ring (which accepts fractional `at`) is merged.
 - Checked: the phone's list at 390x844 (six beats' last frames with title and line, then the closing page; no sideways scroll; "simulated" as text).
 - Checked: reduced motion on the site (each press shows the next step's end frame, life 0).
 - Checked: 1920x1080, 1440x900 and 1280x720 on the site with ?mock=1: no sideways scroll, no text under 18 px in chapter 6, "simulated" present, no page errors.
@@ -38,8 +38,10 @@ Lane file (docs/loop2/LANES.md). Built from docs/briefs/B14-loop-round-2.md ("Th
 - The Ring's k is a picture of `t` inside a beat (a step whose target differs from the screen before moves k over its first 900 ms, or `ring.at`/`ring.dur`); on the arrival and the closing page it eases on the life clock from where it was.
 - The large ring on the arrival and the closing page is LOOP's own (measured in the DOM); the floating ring hides once k lands, and theirs hides while k moves: never two loops.
 - The safe area excludes the band and the foot label, and the rail: the action never sits under them. The scene still paints the whole box.
-- Capture: `__seek(ms, life = ms, step?)`; every capture call renders synchronously (flushSync) so `perf` times a frame's work as JS plus layout (paint is not counted: a guide, as the brief says).
-- `perf` reports the median and worst of that work at 1920x1080 per step, with the 12 ms and 33 ms budget.
+- Capture: `__seek(ms, life = ms, step?)`; every capture call renders synchronously (flushSync).
+- `perf` is KIT's measure (loop/kit/dev/perf.mjs): in each animation frame the tick renders the step; `work` runs from the frame's start to the task after its paint. It reports work median, p95 and worst, and the gaps between frames, per step at 1920x1080; inside the budget when work's median is at most 12 ms and its worst at most 33 ms. perf launches Chromium without `--disable-partial-raster` (as a visitor has it); every other command films with it.
+- `window.__loop.go(at, step?, play?)` is a wrapper with three declared parameters (`go.length` is 3, which FIGS's check reads); a boolean second argument is round 1's `play`.
+- The light slides from 120 ms to 720 ms of the beat's first step: the lead's "first 600 ms" plus move 13's 120 ms answer.
 - The capture's default out is `$OUT2/<lane>` (or `out/loop-2/<lane>`), the lane from `--lane`, `.kit/lane.json`, else "lead"; default URL `http://localhost:5401/` (`--port` for another lane's page).
 - "Do it for me" on the arrival is restyled quiet in loop.css (StoryPage's `doBtn` is unchanged).
 
@@ -47,3 +49,4 @@ Lane file (docs/loop2/LANES.md). Built from docs/briefs/B14-loop-round-2.md ("Th
 
 - Floor and most of the "then" list, 9 Dec, 23:31 IST. Films under `$OUT2/engine/`: `b1-1280.mp4` (beat 1's two stub steps, each held 2 s), `loop-1280.mp4` (the chapter, arrival to closing page, 1 s holds), `b1s1-1280-sheet.png`, `b1s2-1280-sheet.png`, `b1s1-1280-ghost.png`, `chapter-1440-sheet.png` (every screen's end frame), `board-1440.png`, `b1s1-1440-end.png`, `b1s2-1440-end.png`, `handoff-1to2-*.png`, `site-*.png` (the real story page at three sizes, reduced motion, the phone).
 - Perf (stub beat 1, 1920x1080, JS plus layout): 1.1 median 0.2 ms, worst 1.8 ms; 1.2 median 0.3 ms, worst 2.2 ms.
+- Lead's list, 9 Dec, 23:40 IST. (1) Every capture command but perf launches with `--disable-partial-raster`; `frames --beat 1 --step 1` filmed twice gives byte-equal sheets (sha256 811c2f29...). (2) perf: 1.1 work median 3.4 ms, p95 4.7, worst 5.9; 1.2 median 2.0, worst 3.1; gaps 16.7, none over 33 ms. (3) The light between stops (above). (4) With SAFE_W 1600, on the dev page at 1920x1080, 1440x900 and 1280x720, all 14 stub steps: band 140, 129 and 103 px (H/7 is 154, 129, 103), the safe area clear of the band and the label, no HTML word under 18 px, no title, line or label cut. One safe unit is 0.995, 0.81 and 0.64 px. Pictures: `size-*-b6s1-end.png`, `size-*-b4s3-end.png`. (5) FIGS's `check.mjs http://localhost:5401/` runs whole on the dev page: every screen's numbers from the files, ended on screen 7.
