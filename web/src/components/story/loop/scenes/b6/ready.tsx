@@ -15,7 +15,7 @@ import { Glow, Lights } from '../../kit'
 import { LAMP, RimFilter, TIME } from '../../art'
 import { BCC_ANCHORS, BCC_CROWD, BccSet } from '../../sets'
 import { Bin, Cart, Cone, Crew, LightOf, Person, type Light } from './cast'
-import { Crowd, Ladder, RELIGHT, guideAtGate, relight, roadWomanAtEase, setCone, standReady, walkBeside } from '../../cast'
+import { Crowd, Ladder, guideAtGate, relight, relightPlan, roadWomanAtEase, setCone, standReady, walkBeside } from '../../cast'
 import { ARRIVE, CAM, LEAVE, SMALL, landing, mix, ph, rush, shown, sway } from './ease'
 import { Label, WORLD, archPath, sAt } from './props'
 import { ARCH, ARCH_X, Day90People, FOCUS, INSIDE } from './question'
@@ -75,14 +75,14 @@ const BULB = { x: A.deadLampHead.x, y: A.deadLampHead.y + 16 }
 /** relight's clock: from just after the arch opens, a little brisker than CAST-P's (1.3), so the lamp comes on as the light's figure lands. */
 const RELIGHT_AT = R.open + 200
 const relightT = (t: number) => Math.max(0, (t - RELIGHT_AT) * 1.3)
-const lampOf = (t: number) => Math.min(1.1, relight(relightT(t)).lamp)
-/** The ladder rests on the lamp's arm just under its head; k stretches CAST-P's ladder (and the climb) to reach it. */
+/** The ladder rests on the lamp's arm just under its head: CAST-P's plan for that arm's height (true 36-unit rungs). */
 const LADDER = (() => {
   const y = A.ladder.y, s = WC * sAt(A.ladder.y)
-  const lean = (RELIGHT.ladder.lean * Math.PI) / 180
-  const len = (y - (BULB.y + 44)) / Math.cos(lean)
-  return { x: BULB.x - 30 - len * Math.sin(lean), y, s, k: len / (RELIGHT.ladder.h * s) }
+  const armY = (y - (BULB.y + 44)) / s
+  const plan = relightPlan(armY)
+  return { x: BULB.x - 30 - plan.rest.x * s, y, s, armY, plan }
 })()
+const lampOf = (t: number) => Math.min(1.1, relight(relightT(t), 0, { armY: LADDER.armY }).lamp)
 /** setCone: where he ends (body units from his start) and when the cone touches the ground. */
 const CONE_END = setCone(4000).x
 const CONE_SET = 2000
@@ -241,20 +241,20 @@ function Garbage({ t, life, n, breath }: { t: number; life: number; n: number; b
 
 /**
  * The light: CAST-P's relight. The electrician is at the ladder's foot as the arch opens (the crews are there first),
- * climbs, reaches into the lantern and the lamp comes on, warming past full and settling. SETS's lamp stands 3.6
- * people tall, so the ladder (resting on the lamp's arm, just under its head) and his climb are drawn LADDER.k times
- * longer than CAST-P's, rung for rung. He stands in its pool once it is lit.
+ * climbs, reaches into the lantern and the lamp comes on, warming past full and settling. SETS's lamp is tall, so
+ * relight takes its arm's height (armY) and builds the ladder to rest on it, rungs at their true spacing.
+ * He stands in its pool once it is lit.
  */
 function Light({ t, life, nE, lamp }: { t: number; life: number; nE: number; lamp: number }): ReactElement {
-  const e = relight(relightT(t), life)
+  const e = relight(relightT(t), life, { armY: LADDER.armY })
   const inPool = lamp > 0.5 ? POOL_LIGHT : undefined
-  const se = LADDER.s, k = LADDER.k
+  const se = LADDER.s, L = LADDER.plan.ladder
   return (
     <g>
-      <Ladder x={LADDER.x} y={LADDER.y} s={se * k} h={RELIGHT.ladder.h} lean={RELIGHT.ladder.lean} o={shown(t, R.open, 300)} />
+      <Ladder x={LADDER.x} y={LADDER.y} s={se} h={L.h} lean={L.lean} o={shown(t, R.open, 300)} />
       {Array.from({ length: nE }, (_, j) => (
         j === 0
-          ? <Crew key={`e${j}`} kind="electrician" x={LADDER.x + (-16 + (e.x + 16) * k) * se} y={LADDER.y + e.y * k * se} lift={-e.y * k} s={se}
+          ? <Crew key={`e${j}`} kind="electrician" x={LADDER.x + e.x * se} y={LADDER.y + e.y * se} lift={-e.y} s={se}
               act={e.pose} light={inPool} />
           : <Crew key={`e${j}`} kind="electrician" x={LADDER.x - 70 * j} y={LADDER.y + 6} s={se} light={inPool}
               act={standReady(1800, life, 7 + j).pose} />
@@ -355,12 +355,15 @@ function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp
   )
 }
 
+/** The figures' sizes (line 1, line 2): the crowd's leads; the title, the proof line and the honest line sit under all four. */
+const FIG_SIZE = { lead: [46, 34], rest: [36, 30] } as const
+
 /** Each action's one figure, over its own crew and tied to it by a line of light; the model's order. */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
   // Label (screen) and the thing it points at (BCC units); ART's leader joins them, from the line nearest the thing.
   const at: Record<string, { lx: number; ly: number; to: [number, number]; t: number }> = {
-    crowd: { lx: 1060, ly: 268, to: [A.gate2.x - 30, GROUND - 96], t: R.crowd + 700 },
-    garbage: { lx: 1440, ly: 330, to: [A.bins.x + 36, A.bins.y - 110], t: R.garbage + 640 },
+    crowd: { lx: 1066, ly: 252, to: [A.gate2.x - 30, GROUND - 96], t: R.crowd + 700 },
+    garbage: { lx: 1448, ly: 352, to: [A.bins.x + 36, A.bins.y - 110], t: R.garbage + 640 },
     light: { lx: 520, ly: 214, to: [BULB.x - 34, BULB.y + 96], t: R.light + 900 },
     traffic: { lx: 520, ly: 760, to: [A.gate2.x - 176, 836 - 120], t: R.traffic + CONE_SET },
   }
@@ -373,10 +376,12 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
         const o = shown(t, a.t, 320)
         const to = cam(a.to[0], a.to[1])
         const up = to[1] < a.ly
+        // The hierarchy: the crowd's figure the largest (the step's subject), the other three a step down.
+        const z = k === 'crowd' ? FIG_SIZE.lead : FIG_SIZE.rest
         return (
           <g key={k}>
-            <Label x={a.lx} y={a.ly} size={30} o={o} to={up || !l2 ? to : undefined}>{l1}</Label>
-            {l2 && <Label x={a.lx} y={a.ly + 36} size={30} o={o} to={up ? undefined : to}>{l2}</Label>}
+            <Label x={a.lx} y={a.ly} size={z[0]} o={o} to={up || !l2 ? to : undefined}>{l1}</Label>
+            {l2 && <Label x={a.lx} y={a.ly + z[0] * 0.5 + z[1] * 0.75} size={z[1]} o={o} to={up ? undefined : to}>{l2}</Label>}
           </g>
         )
       })}
@@ -384,14 +389,14 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
   )
 }
 
-/** The place, named once; what the plan is; the proof line and the honest line on the road band. */
+/** The place, named once (smaller than the figures); what the plan is; then, after the crowd, the proof line and the honest line at the foot. */
 function Words({ t, say }: { t: number; say: (k: string) => string }): ReactElement {
   return (
     <g>
-      <Label x={SAFE_W - 40} y={70} size={42} weight={900} anchor="end" o={shown(t, R.place, 380)}>{say('next_summit')}</Label>
-      <Label x={SAFE_W - 40} y={112} size={30} weight={700} anchor="end" dim o={shown(t, R.words, 380)}>{say('prepare')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 92} size={30} weight={700} o={shown(t, R.words + 150, 380)}>{say('proof')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 130} size={30} weight={800} tone="amber" o={shown(t, R.words + 350, 380)}>{say('honest')}</Label>
+      <Label x={SAFE_W - 40} y={66} size={34} anchor="end" o={shown(t, R.place, 380)}>{say('next_summit')}</Label>
+      <Label x={SAFE_W - 40} y={104} size={30} anchor="end" dim o={shown(t, R.words, 380)}>{say('prepare')}</Label>
+      <Label x={SAFE_W / 2} y={GROUND + 96} size={30} o={shown(t, R.foot, 420)}>{say('proof')}</Label>
+      <Label x={SAFE_W / 2} y={GROUND + 132} size={30} tone="amber" o={shown(t, R.foot + 350, 420)}>{say('honest')}</Label>
     </g>
   )
 }
