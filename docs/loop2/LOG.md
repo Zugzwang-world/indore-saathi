@@ -1490,3 +1490,14 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 - 05:09 **Kept: 2027 lighting at 6.1's hold.** B reads it as "one night moving the year a whole notch", but the brief asks for it ("the year mark 2027 newly lit", 6.1's hold).
 - 05:09 **Kept: 6.2's "Day 90" after 6.1's "181 nights"** (B's true 3). Day 1 and Day 90 are the model's checkpoints from the half year, and the step says so; the report notes it as a place a stranger may stumble.
 - 05:09 **Taken: 2.1's headings.** Critic A scored 2.1's true at 3, because the report's words land in a jar under "From the city". S2's list 11 moves the headings off the mixed jar; due 05:25.
+- 05:09 **The final record round, critic B, the rest:**
+  - 2.1: 3,2,2,3,3,3,2,3,3
+  - 2.2: 3,3,2,3,3,3,3,2,4
+  - 3.1: 2,2,2,3,2,2,2,2,4
+  - 3.2: 3,2,1,3,2,3,3,2,4
+  - 4.1: 3,3,2,3,3,3,3,3,4
+  - 4.2: 2,3,2,3,3,3,2,3,3
+  - 4.3: 3,2,2,3,2,3,3,3,4
+  - arrival: 3,2,3,4,3,3,2,2,4
+  - closing: 3,2,2,3,2,3,3,3,4
+- 05:09 **The final record round in one line.** Strangers read all 16 screens. Critics put most lines at 3. Light reaches 4 on 1.1, 5.2 and the arrival, and is never below 2. Character and craft sit mostly at 2, and 3.2's character is 1 from both. No screen meets the pass rule (4 or more on every line from both critics in two rounds running), and neither did round 1.
