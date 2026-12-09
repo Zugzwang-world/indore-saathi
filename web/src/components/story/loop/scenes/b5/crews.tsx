@@ -20,6 +20,7 @@ import { CITY_ANCHORS } from '../../sets'
 const GATE_LIGHT = { k: 0.72, side: 1, color: LAMP.warm, rim: 0.8 }
 import { Bcc } from '../b1/bcc'
 import { CHEAT, DEPTH, FRAME, SPOT, onFrame, sAt } from '../b1/staging'
+import { railEdgeOnStage } from '../../engine/stage'
 import { BccNights, CityNight, END_SHOT, Forecast, LEN as STEP1, MAP } from './forecast'
 import { HomeSparks, type Fixed } from './home'
 
@@ -132,7 +133,7 @@ export function CrewsFirst(a: SceneArgs) {
   const pw = WALK.x0 + walkBeside(CUT - WALK.at, WALK.ease, a.life).x * S_CLOSE + 34
   const patrol = onFrame(bccLens, DEPTH.near, pw, SPOT.woman.y - 9)
   const road = CITY_ANCHORS['bcc-parking-road'] ?? CITY_ANCHORS.bcc
-  const Z = MAP.zoom * 4
+  const Z = MAP.zoom * 2.6
   const st = STAND['bcc-parking-road']
   const shots = cityShots({ x: road.x + st.dx / MAP.zoom - (patrol.x - 800) / Z, y: road.y + st.dy / MAP.zoom - (patrol.y - 450) / Z, zoom: Z })
   const lens = lensAt(u, shots, a.view)
@@ -194,16 +195,7 @@ export function CrewsFirst(a: SceneArgs) {
                   light={{ k: 0.8 - (lead ? 0.38 * push : 0), side: 1, color: CHIEF, rim: 0.9 - (lead ? 0.3 * push : 0) }} /></g>
                 {/* one crew per beat: its time and a word, at its place */}
                 <Label x={end.x + sd.side * 44} y={end.y - 150 * s0} text={`${d.from} ${SHORT[d.agent] ?? ''}`} size={36} anchor={sd.side > 0 ? 'start' : 'end'} o={tag} />
-                {/* the first: a small clock at 18:00, and the 19:10 report it beats */}
-                {j === 0 && tag > 0 && firstReport && (
-                  <g opacity={tag}>
-                    <g transform={`translate(${end.x + sd.side * 44 + (sd.side > 0 ? -30 : 30)} ${end.y - 150 * s0 - 12})`}>
-                      <circle r={17} fill="#F4E6CC" stroke="#9C8668" strokeWidth={3} />
-                      <path d="M0 0 V-11 M0 0 V9" stroke="#2A1A10" strokeWidth={3} strokeLinecap="round" />
-                    </g>
-                    <Label x={end.x + sd.side * 44} y={end.y - 150 * s0 + 38} text={`before the ${firstReport.at} report`} size={30} tone="amber" anchor={sd.side > 0 ? 'start' : 'end'} />
-                  </g>
-                )}
+
               </g>
             )
           })}
@@ -252,13 +244,31 @@ export function CrewsFirst(a: SceneArgs) {
               } />
           </Camera>
           {/* No badges: the fixes are the evidence. Each fixed thing sends its light home to the loop's History stop. */}
-          <HomeSparks u={u} life={a.life} view={a.view} shots={BCC_SHOTS_2} fixed={FIXED} words="History" />
+          <HomeSparks u={u} life={a.life} view={a.view} shots={BCC_SHOTS_2} fixed={FIXED} words={a.say('fixed')} />
         </g>
       )}
+      {/* list 8: "first" as a visible before and after: a large 18:00 clock, then the 19:10 report it beats */}
+      {(() => {
+        const k = phase(u, PLACE_T[0] + FLY_T[0], 350, 'out') * (1 - phase(u, PUSH - 350, 300, 'inOut'))
+        if (k <= 0 || !firstReport) return null
+        const L = Math.max(40, railEdgeOnStage() + 30)
+        return (
+          <g opacity={k}>
+            <g transform={`translate(${L + 50} 210)`}>
+              <Glow x={0} y={0} r={90} color={LAMP.warm} k={0.4} />
+              <circle r={46} fill="#F4E6CC" stroke="#9C8668" strokeWidth={4} />
+              <path d="M0 0 V-32 M0 0 V22" stroke="#2A1A10" strokeWidth={5} strokeLinecap="round" />
+              <circle r={5} fill="#2A1A10" />
+            </g>
+            <Label x={L + 116} y={206} text={placed[0]?.d.from ?? ''} size={48} anchor="start" />
+            <Label x={L + 116} y={252} text={`before the ${firstReport.at} report`} size={34} anchor="start" />
+          </g>
+        )
+      })()}
       {/* list 7: one push into BCC's warm glow and out of it on the street (no hard cut on a mismatched frame) */}
       {(() => {
-        const k = u < CUT ? phase(u, CUT - 650, 400, 'inOut') : 1 - phase(u, CUT, 520, 'out')
-        return k > 0 ? <rect x={-200} y={-200} width={2000} height={1300} fill={LAMP.warm} opacity={0.9 * k} /> : null
+        const k = u < CUT ? phase(u, CUT - 800, 450, 'inOut') : 1 - phase(u, CUT, 600, 'out')
+        return k > 0 ? <g><Glow x={800} y={450} r={1100} color={LAMP.warm} k={k} /><Glow x={800} y={450} r={700} color={LAMP.core} k={0.8 * k} /></g> : null
       })()}
       {/* On the dark road's foot, clear of the lamps and the crews. */}
       <Label x={800} y={200} text={a.say('crews')} size={58} anchor="middle" o={phase(u, 5300, 500, 'out')} />

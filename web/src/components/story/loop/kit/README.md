@@ -57,7 +57,7 @@ The safe area is 1600 x 900 units with the ground at 760 (`engine/kit.ts`: `SAFE
 
 - **`<Lights blur? strength? mode?>`**: bloom. Draw the light sources again inside it (a lamp's head, a phone's screen, sparks, a lit window), at the same places; it blurs them as one layer and lays them over the picture. `mode`: `'screen'` (default, soft: a cream card stays cream) or `'add'` (plus-lighter: hot, burns bright things to white; lamps and sparks only). Put it last inside the Camera, with the same Layer depths as the things it lights. One `Lights` a scene.
   `<Lights blur={12}><Layer depth={0.5}><rect x={1020} y={362} width={44} height={20} rx={8} fill={LAMP} /></Layer></Lights>`
-- **`<Glow x y r color k?>`**: a pool of light: a wide radial gradient that falls off like real light, no filter. `k` 0 to 1: a lamp warming, a glow that breathes.
+- **`<Glow x y r color k?>`**: a pool of light: a wide radial gradient that falls off like real light, no filter. `k` 0 to 1: a lamp warming, a glow that breathes. One `<circle>`: the gradient is shared by every Glow of that colour, and `k` is its `fill-opacity`.
   `<Glow x={1040} y={760} r={300} color={LAMP} k={0.55 * lamp} />`
 
 - **`<Shadow x y w lift? k?>`**: a soft shadow on the ground under a thing `w` wide and `lift` above it: it shrinks and fades as the thing rises. A shadow answers the thing that casts it.
@@ -101,6 +101,8 @@ The budget: no step's median frame over 12 ms, no frame over 33 ms, at 1920x1080
 Measured 9 Dec 2026, 23:28 to 23:33 IST, with a dozen other agents working on the Mac: the numbers move by 1 to 2 ms from run to run.
 
 So the light layer holds the budget, and **Lights is the bloom** (no fall-back to gradients). On the headless software raster it costs about 2 ms of work and drops about 1 frame in 25 to exactly two vsyncs on this busy scene; with the GPU, as Chrome runs on the stage Mac, it drops none. Keep the light sources few and small (a lamp's head, not the lamp's pool: that is a `Glow`), use one `Lights` a scene, and keep still scenery in `Layer still`. The development page is React's development build and about 1.5 times slower: measure on a production build.
+
+**The frame budget in a scene (B14 M8 pass, `docs/loop2/lanes/KIT.md`):** React builds every element of the scene every frame unless a component is memoised, and in the dev build that is most of a frame. Memoise what does not change (`React.memo` on a component with number and string props, `<Layer still>`, or the sets' `Still` by key); round a value that wobbles every frame (a twinkle, a breathing light) to steps so the memo holds; give small people no rim (each rim is an SVG filter pass a frame). `kit/dev/census.mjs` shows what each component draws and how much of it changes; `kit/dev/ablate.mjs` measures a step with one thing removed (`?kitoff=lights,glow,filters,blend,still,motes`).
 
 ## The kit's own page
 
