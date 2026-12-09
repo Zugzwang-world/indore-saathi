@@ -1084,3 +1084,37 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
     - 6.3 warmed toward the script's sunset (S4).
   - **Refused:** cutting the closing page's year columns (appendix A), and the header, footer and honest line on every screen (M4 and the site's frame).
   - BCC drawn as both hall and gate is the same place seen from two sides, so it stays.
+- 03:50 **ART's chapter pass merged** (`dc20570`).
+  - **Token change:** `TIME.machine` is a warm neutral black instead of indigo. The machine room's walls were mixing it with the wooden floor into the grey-purple. It moved 2.1 to 4.3: their share of dark purple pixels fell from 0.51 to 0.80 to 0.15 to 0.44, with brightness and contrast unchanged and no screen worse (strips before and after are in `out/loop-2/art/`).
+  - **Ranked lists per lane, as value changes,** in docs/loop2/lanes/ART.md under "Chapter pass, 03:44".
+  - **Posters, no:**
+    - 1.2: agents in a flat purple sky;
+    - 2.1: the lantern unlit;
+    - 3.2: a cold table of dots on navy tracks;
+    - 4.3: tiny lanterns;
+    - 5.2: the blown lamp;
+    - 6.1: tonight does not lead.
+  - **Posters, yes:** the arrival, 1.1, 2.2 (just), 3.1, 4.1 (just), 4.2, 5.1, 6.2, 6.3 and the closing page.
+- 03:50 **Round 7 critics on beat 4** (S3's list 8 films, 03:42; A: Fanproof 4 and 2, X round 1's beat 5, scored X 2, 2, 3, 2; B: Fanproof 3 and 6, X round 1's beat 4, scored X 2, 2, 2, 1; both honest).
+  - 4.1: A 2, 3, 2, 3, 2, 3, 2, 2, 4. B 3, 3, 2, 3, 2, 3, 2, 2, 4.
+  - 4.2: A 2, 2, 2, 3, 3, 3, 3, 2, 4. B 3, 2, 2, 3, 3, 3, 3, 2, 4.
+  - 4.3: A 3, 2, 1, 3, 2, 3, 3, 2, **3**. B 3, 2, 2, 2, 2, 3, 2, 2, 4.
+  - **A's true 3 on 4.3:** the lone "199 trees" tag reads as every model's count (17 × 199 is not 1,927). It is Sanitation's, so S3 names it so.
+  - Both critics again ask to cut "LightGBM". It is M6's, so it stays.
+- 03:50 **Lists out.**
+  - **S3, list 9** (back by 04:45):
+    - the 199 tag named as Sanitation's;
+    - one tree for the chapter (4.1's, in the grove and the bundles);
+    - violet leaves only;
+    - 4.3 per ART's values, with bundles sized by count, built top-down and the 17th model in its own column;
+    - 4.2's heap built and lowered on screen, with the two marks on it;
+    - 4.1's questions pinned to their forks, and the stream split in the bundle's own proportions.
+  - **S1, addendum to list 9:**
+    - ART's values for 5.2's lamp;
+    - 1.2's forecourt and lantern pool;
+    - the cards as paper slips;
+    - 5.1's BCC row as a rail of marbles.
+    - ART's `late` sky for 5.2 is refused: S1's 18:00 clock makes it dusk.
+  - **S2, addendum to list 8:**
+    - the room's lantern lit over the vessels;
+    - 3.2's tracks as wooden rails, its rows as rails of marbles, and the warm light kept behind the ledger.
