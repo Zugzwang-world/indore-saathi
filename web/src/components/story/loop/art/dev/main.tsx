@@ -3,6 +3,7 @@
 import { createRoot } from 'react-dom/client'
 import ColourScript from '../script'
 import { Faces, GrainTile, LightSheet, Labels, Page, Palette } from './sheets'
+import { ThingsSheet } from './things-sheet'
 
 const q = new URLSearchParams(location.search)
 
@@ -13,6 +14,7 @@ function App() {
   if (sheet === 'light') return <Page><LightSheet /></Page>
   if (sheet === 'faces') return <Page><Faces /></Page>
   if (sheet === 'labels') return <Page><Labels /></Page>
+  if (sheet === 'things') return <Page><ThingsSheet /></Page>
   return <Page><ColourScript cols={Number(q.get('cols') ?? 8)} w={Number(q.get('w') ?? 220)} /></Page>
 }
 createRoot(document.getElementById('root')!).render(<App />)
