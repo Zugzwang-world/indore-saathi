@@ -1428,3 +1428,7 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **4.3:** "Streetlights" fits on one line, "LightGBM" moves to the foot, and "Is this report real?" sits centred over its lantern.
   - **Checks:** perf --gpu is inside the budget.
   - **Not done:** planting 4.1's root under the lamp, and beads splitting at the forks.
+- 04:58 **Round 9 on beats 1 and 5.**
+  - **Stranger: 4 of 4.** 5.1: "until BCC glows brightest with '9 of 10: on nine evenings like this one, a report comes from here.'" 5.2: "crews being sent out at 18:00, ahead of the 19:10 trouble".
+  - **Critic B:** 1.1 3,3,3,4,3,3,2,3,4; 1.2 3,3,3,3,3,3,3,2,4; 5.1 3,3,2,3,2,3,3,3,4; 5.2 2,3,3,4,3,3,2,3,4.
+  - B reads BCC's larger rail on 5.1 as a longer tray for 9 against 8. It holds ten marbles like the others and is drawn larger as the step's subject, so the lead keeps it; the count is in marbles, not length.
