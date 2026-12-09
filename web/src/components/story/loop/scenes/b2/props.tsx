@@ -2,7 +2,8 @@
 // label, and the city's window (a scalloped arch through which the city's calendar, its sky and its board come in, never
 // off the card). Pure: no clock; a scene gives each its progress.
 import type { BucketId } from '../../data'
-import { BUCKET_SHAPE, CalendarPage, Token } from '../../cast'
+import { CalendarPage } from '../../cast'
+import { BEAD, BRASS, IRON, Bead as ArtBead, Label as ArtLabel } from '../../art'
 import { PAL } from '../../cast/things/base'
 import { FONT_DISPLAY, tf } from '../../engine/kit'
 
@@ -11,26 +12,23 @@ export const MUTED = '#CDBFD3'
 export const AMBER = PAL.amber
 export const RED = PAL.red
 export const VIOLET = PAL.violet
+const LAMP_WARM = '#FFD9A0'
 
-/** A signal as a bead of light: dark (a socket: 0 or "no"), lit (cream) or amber (this report moved it). */
-export function Bead({ x, y, s = 1, o = 1, sx = 1, sy = 1, bucket, state, glow = 1 }: {
-  x: number; y: number; s?: number; o?: number; sx?: number; sy?: number; bucket: BucketId; state: 'dark' | 'lit' | 'amber'; glow?: number
+/** A signal as a bead of light (ART's Bead): pale as it is, amber where this report moved it, an empty slot for 0 or "no".
+ *  Squashes about its foot on landing; text never squashes. */
+export function Bead({ x, y, s = 1, o = 1, sx = 1, sy = 1, state, glow = 1 }: {
+  x: number; y: number; s?: number; o?: number; sx?: number; sy?: number; bucket?: BucketId; state: 'dark' | 'lit' | 'amber'; glow?: number
 }) {
   if (o <= 0) return null
-  // squash about the bead's foot (its bottom, 20 units below its centre at s 1)
-  const foot = 20 * s
-  const t = `translate(${x.toFixed(1)} ${(y + foot).toFixed(1)}) scale(${(s * sx).toFixed(3)} ${(s * sy).toFixed(3)}) translate(0 -20)`
+  const r = 15
+  const t = `translate(${x.toFixed(1)} ${(y + r * s).toFixed(1)}) scale(${(s * sx).toFixed(3)} ${(s * sy).toFixed(3)}) translate(0 ${-r})`
   if (state === 'dark') {
-    return (
-      <g transform={t} opacity={o}>
-        <path d={BUCKET_SHAPE[bucket]} fill="#1C1531" stroke="#4A3D66" strokeWidth={2.5} />
-      </g>
-    )
+    return <g transform={t} opacity={o}><circle r={r * 0.8} fill={BEAD.slot} /></g>
   }
   return (
     <g transform={t} opacity={o}>
-      <circle r={30} fill={state === 'amber' ? AMBER : '#D9CCE8'} opacity={0.16 * glow} />
-      <Token x={0} y={0} bucket={bucket} changed={state === 'amber' ? 1 : 0} />
+      <circle r={r * 2} fill={state === 'amber' ? AMBER : '#E6DCFF'} opacity={0.12 * glow} />
+      <ArtBead x={0} y={0} r={r} amber={state === 'amber'} />
     </g>
   )
 }
@@ -38,18 +36,44 @@ export function Bead({ x, y, s = 1, o = 1, sx = 1, sy = 1, bucket, state, glow =
 /** A light source for the Lights layer, at a bead's place. */
 export function BeadLight({ x, y, s = 1, o = 1, state }: { x: number; y: number; s?: number; o?: number; state: 'dark' | 'lit' | 'amber' }) {
   if (state === 'dark' || o <= 0) return null
-  return <circle cx={x} cy={y} r={15 * s} fill={state === 'amber' ? AMBER : '#E8DDF6'} opacity={o * (state === 'amber' ? 0.9 : 0.5)} />
+  return <circle cx={x} cy={y} r={13 * s} fill={state === 'amber' ? AMBER : '#E8DDF6'} opacity={o * (state === 'amber' ? 0.9 : 0.45)} />
 }
 
-/** A label in the art bible's style: Nunito, cream or amber, at least 30 units. */
-export function Label({ x, y, text, size = 32, anchor = 'middle', o = 1, fill = INK, weight = 800 }: {
+/** ART's one label style (a soft halo, never a box, at least 30 units), with this lane's defaults: centred; muted is cream
+ *  at a lower light. */
+export function Label({ x, y, text, size = 34, anchor = 'middle', o = 1, fill = INK, weight, long, to }: {
   x: number; y: number; text: string; size?: number; anchor?: 'start' | 'middle' | 'end'; o?: number; fill?: string; weight?: number
+  long?: boolean; to?: [number, number]
 }) {
   if (!text || o <= 0) return null
+  const tone = fill === AMBER ? 'amber' : 'cream'
+  const k = fill === MUTED ? 0.78 : 1
+  return <ArtLabel x={x} y={y} text={text} size={Math.max(30, size)} anchor={anchor} o={o * k} tone={tone} weight={weight} long={long} to={to} />
+}
+
+/**
+ * The machine's key light: one lantern hanging on its chain, brass cap and a warm glass body, throwing a soft cone down.
+ * `k` its warmth (0..1; it warms to 110 % and settles). Its glass goes in the Lights layer too (LanternLight).
+ */
+export function Lantern({ x, y, k = 1, cone = 1, coneH = 520, uid }: { x: number; y: number; k?: number; cone?: number; coneH?: number; uid: string }) {
   return (
-    <text x={x} y={y} textAnchor={anchor} fontFamily={FONT_DISPLAY} fontWeight={weight} fontSize={size} fill={fill} opacity={o}
-      paintOrder="stroke" stroke="#0B0818" strokeWidth={size * 0.16} strokeLinejoin="round">{text}</text>
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-cone`} x1="0" y1={y} x2="0" y2={y + coneH} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={LAMP_WARM} stopOpacity={0.26 * k * cone} />
+          <stop offset="1" stopColor={LAMP_WARM} stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <path d={`M${x - 26} ${y + 20}L${x - 300} ${y + coneH}L${x + 300} ${y + coneH}L${x + 26} ${y + 20}Z`} fill={`url(#${uid}-cone)`} />
+      <path d={`M${x} ${y - 400}V${y - 34}`} stroke={IRON.base} strokeWidth={4} />
+      <path d={`M${x - 20} ${y - 22}Q${x} ${y - 46} ${x + 20} ${y - 22}Z`} fill={BRASS.base} />
+      <rect x={x - 18} y={y - 22} width={36} height={44} rx={10} fill={LAMP_WARM} opacity={0.55 + 0.45 * k} />
+      <rect x={x - 22} y={y + 20} width={44} height={8} rx={4} fill={BRASS.shade} />
+    </g>
   )
+}
+export function LanternLight({ x, y, k = 1 }: { x: number; y: number; k?: number }) {
+  return <ellipse cx={x} cy={y} rx={26} ry={30} fill={LAMP_WARM} opacity={k} />
 }
 
 /**
@@ -130,7 +154,6 @@ export function CityWindow({ x, y, o = 1, tip = 0, ticks = 0, uid, life = 0 }: {
         ))}
       </g>
       <path d={d} fill="none" stroke="#C9A25C" strokeWidth={9} />
-      <path d={archPath(x, w + 26, top - 14, bot)} fill="none" stroke="#3A2E58" strokeWidth={6} />
       <rect x={x - w / 2 - 22} y={bot} width={w + 44} height={16} rx={4} fill="#3A2E58" />
       {/* the calendar page hangs in the window's left, tipping forward to give its beads */}
       <CalendarPage x={x - 92} y={y + 2} s={0.62} r={-8 + 22 * tip} />

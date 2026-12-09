@@ -16,7 +16,7 @@ function Rail({ y, k }: { y: number; k: number }) {
   const groups = [[0, 5], [6, 8], [9, 11], [12, 14], [15, 17]]
   return (
     <g opacity={k}>
-      <rect x={ROW.x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill="#140F28" stroke="#3A2E58" strokeWidth={2} />
+      <rect x={ROW.x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill="#140F28" />
       {groups.map(([a, b], i) => (
         <rect key={i} x={ROW.x + ROW.s * (cellDx(a) - 18)} y={y - h / 2 + 4} width={ROW.s * (cellDx(b) - cellDx(a) + 36)} height={h - 8} rx={(h - 8) / 2}
           fill="#1D1636" />

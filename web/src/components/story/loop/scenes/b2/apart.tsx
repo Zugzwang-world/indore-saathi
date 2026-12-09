@@ -42,8 +42,8 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
   const words = PASSES.dark.pieces[2]
   return (
     <g>
-      <Label x={CARD.x - 260} y={70} text={say('from_report')} size={34} anchor="start" o={leave * phase(t, place.lift, 320, 'out')} />
-      <Label x={WINDOW.x} y={40} text={say('from_city')} size={34} o={leave * phase(t, PASSES.dark.city - 100, 320, 'out')} />
+      <Label x={CARD.x - 260} y={124} text={say('from_report')} size={34} anchor="start" o={leave * phase(t, place.lift, 320, 'out')} />
+      <Label x={WINDOW.x - 210} y={150} text={say('from_city')} size={34} anchor="end" o={leave * phase(t, PASSES.dark.city - 100, 320, 'out')} />
       <Label x={CARD.x + 260} y={414} text={say('reads')} size={30} anchor="end" fill={MUTED} o={leave * phase(t, words.red - 200, 320, 'out')} />
       {CALLOUTS.map((c) => {
         const m = dark.moved.find((q) => q.key === c.key)

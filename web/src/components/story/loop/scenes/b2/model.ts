@@ -21,16 +21,18 @@ export function slotAt(b: BucketId, k: number) {
 }
 
 /** The card's place (the dark road's, large) and the smaller place the bins and the jam open at. */
-export const CARD = { x: 560, y: 235, s: 1.3 }
-export const CARD2 = { x: 560, y: 200, s: 1.0 }
+export const CARD = { x: 560, y: 262, s: 1.3 }
+export const CARD2 = { x: 480, y: 160, s: 0.92 }
 /** The perch at the top left where the bins and the jam wait. */
-export const PERCH: Record<'garbage' | 'traffic', { x: number; y: number }> = { garbage: { x: 74, y: 96 }, traffic: { x: 74, y: 178 } }
+export const PERCH: Record<'garbage' | 'traffic', { x: number; y: number }> = { garbage: { x: -260, y: 150 }, traffic: { x: -260, y: 250 } }
+/** The machine's one hanging lantern, its key light. */
+export const LANTERN = { x: 880, y: 118 }
 /** The city's side: the calendar page, the window of sky, the city's board. */
-export const WINDOW = { x: 1330, y: 240 }
+export const WINDOW = { x: 1330, y: 262 }
 export const CITY = { calendar: { x: WINDOW.x - 92, y: WINDOW.y + 2 }, sky: { x: WINDOW.x + 30, y: WINDOW.y - 60 }, board: { x: WINDOW.x + 104, y: WINDOW.y + 70 } }
 
 /** The three rows (step 2): RowStrip-like, centre x, each report's y, cells at scale ROW_S. */
-export const ROW = { x: 720, s: 1.0, bead: 0.72, y: { garbage: 320, traffic: 384, dark: 448 } as Record<SummitReportId, number> }
+export const ROW = { x: 720, s: 1.0, bead: 0.72, y: { garbage: 296, traffic: 356, dark: 416 } as Record<SummitReportId, number> }
 /** Cell i's x offset in a row strip at s 1 (CAST-T's RowStrip geometry: groups of 6, 3, 3, 3, 3; 36 apart, 16 between). */
 export function cellDx(i: number): number {
   const groups = [6, 3, 3, 3, 3]
@@ -71,31 +73,29 @@ export interface Cell {
 const ORDER: { key: string; bucket: BucketId }[] = figs.signals.buckets.flatMap((b) => b.keys.map((key) => ({ key, bucket: b.id })))
 const CATEGORICAL = new Set(['hour', 'dow'])
 
-/** A report's 18 cells, true to the file: the dark road's from summit.row; the bins' and the jam's from what the file
- *  holds for them (their moved signals after the report, their slot, and the same evening's calendar and sky). */
+/** A report's 18 cells, true to the file: each report's own row (`summit.reports[].row`, FIGS list 2: after is the report
+ *  alone in the room with the summit on the calendar, before the same room with no report); the dark road's `summit.row`
+ *  if a report has none. Moved: its after differs from its before, or the report's `moved` names it. */
 export function cellsOf(sm: Summit, id: SummitReportId): Cell[] {
   const rep = sm.reports.find((r) => r.id === id)
-  const moved = new Set((rep?.moved ?? []).map((m) => m.key))
-  const after = new Map((rep?.moved ?? []).map((m) => [m.key, m.after]))
+  const movedList = new Set((rep?.moved ?? []).map((m) => m.key))
+  const ownRow = new Map((rep?.row ?? []).map((c) => [c.key, c]))
   const darkRow = new Map(sm.row.map((c) => [c.key, c]))
   const perBucket: Record<string, number> = {}
   return ORDER.map((o, i) => {
     const k = perBucket[o.bucket] ?? 0
     perBucket[o.bucket] = k + 1
-    const own = id === 'dark' ? darkRow.get(o.key) : undefined
+    const own = ownRow.get(o.key) ?? (id === 'dark' ? darkRow.get(o.key) : undefined)
     const from = (own?.from ?? darkRow.get(o.key)?.from ?? 'city') as Source
-    let x: number
-    if (own) x = own.x ?? 0
-    else if (after.has(o.key)) x = after.get(o.key) ?? 0
-    else if (o.key === 'lights_out') x = 0 // alone in the room, only the dark road's words set it
-    else x = darkRow.get(o.key)?.x ?? 0 // the same evening, the same calendar and sky; neighbours as BCC's rows hold
+    const x = own?.x ?? 0
     const lit = CATEGORICAL.has(o.key) || x > 0
+    const moved = movedList.has(o.key) || (own?.before !== undefined && own.x !== undefined && own.before !== own.x && !CATEGORICAL.has(o.key))
     let ride: string | undefined
     if (id === 'dark') {
       if (o.key === 'hour' || o.key === 'dow') ride = own?.value
       if (o.key === 'event' || o.key === 'crowd') ride = own?.name
     }
-    return { i, key: o.key, bucket: o.bucket, k, from, lit, moved: moved.has(o.key), ride }
+    return { i, key: o.key, bucket: o.bucket, k, from, lit, moved, ride }
   })
 }
 
@@ -106,9 +106,11 @@ export interface Piece {
   /** The red mark draws on from here (250 ms, or `redDur`). */
   red: number
   redDur: number
-  /** It lifts (the dip starts) here. */
+  /** It lifts (the dip starts) here: a dip (anticipation), a rise off the card, a hang, then the flight. */
   lift: number
   dip: number
+  rise: number
+  hang: number
   fly: number
   /** The arc's height as a share of the distance. */
   arc: number
@@ -126,26 +128,31 @@ export interface Pass {
   /** The card folds into the row's head. */
   foldAt: number
 }
-export const flyEnd = (p: Piece) => p.lift + p.dip + p.fly
+export const flyStart = (p: Piece) => p.lift + p.dip + p.rise + p.hang
+export const flyEnd = (p: Piece) => flyStart(p) + p.fly
 
-const piece = (from: Piece['from'], red: number, redDur: number, hold: number, dip: number, fly: number, arc: number): Piece =>
-  ({ from, red, redDur, lift: red + redDur + hold, dip, fly, arc })
+const piece = (from: Piece['from'], red: number, redDur: number, hold: number, dip: number, rise: number, hang: number, fly: number, arc: number): Piece =>
+  ({ from, red, redDur, lift: red + redDur + hold, dip, rise, hang, fly, arc })
 
 /** Step 1 (0 to 8,000): the dark road, slowly; step 2 (8,000 to 14,000): the bins, then the jam, faster. */
 export const PASSES: Record<SummitReportId, Pass> = {
   dark: {
     id: 'dark', open: 0,
-    pieces: [piece('place', 700, 250, 600, 120, 500, 0.25), piece('time', 2170, 250, 600, 120, 400, 0.2), piece('words', 3540, 250, 600, 120, 800, 0.3)],
-    city: 5310, rowAt: 8120, rowDur: 800, foldAt: 8120,
+    pieces: [
+      piece('place', 600, 250, 600, 100, 220, 160, 460, 0.25),
+      piece('time', 2250, 250, 450, 100, 200, 140, 380, 0.2),
+      piece('words', 3500, 250, 450, 100, 220, 180, 520, 0.3),
+    ],
+    city: 5220, rowAt: 8120, rowDur: 800, foldAt: 8120,
   },
   garbage: {
     id: 'garbage', open: 9120,
-    pieces: [piece('place', 9120, 200, 200, 80, 320, 0.2), piece('time', 9120, 200, 200, 80, 320, 0.18)],
+    pieces: [piece('place', 9120, 200, 200, 80, 120, 80, 300, 0.2), piece('time', 9120, 200, 200, 80, 120, 80, 300, 0.18)],
     city: 9600, rowAt: 9960, rowDur: 500, foldAt: 9960,
   },
   traffic: {
     id: 'traffic', open: 10520,
-    pieces: [piece('place', 10520, 200, 120, 60, 200, 0.18), piece('time', 10520, 200, 120, 60, 200, 0.16)],
+    pieces: [piece('place', 10520, 200, 120, 60, 100, 60, 200, 0.18), piece('time', 10520, 200, 120, 60, 100, 60, 200, 0.16)],
     city: 10900, rowAt: 11220, rowDur: 500, foldAt: 11220,
   },
 }
@@ -198,7 +205,7 @@ export function spawnOf(pass: Pass, c: Cell, cells: Cell[]): { at: number; from:
   const group = cells.filter((q) => q.from === src)
   const j = group.indexOf(c)
   const fast = pass.id === 'dark' ? 1 : 0.6
-  const base = pass.city + rush(order, 3, 440 * fast, 11)
+  const base = pass.city + rush(order, 3, 320 * fast, 11)
   return { at: base + j * 60 * fast, from: CITY_FROM[src as 'calendar' | 'weather' | 'city'], dur: 420 * fast }
 }
 
@@ -235,3 +242,27 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
   else if (dt < 220) sy = lerp(1.05, 1, (dt - 140) / 80)
   return { x: slot.x, y: slot.y, s: 1, o: 1, sx: 1 / sy, sy, shown: true, inRow: 0 }
 }
+
+
+// ---------------------------------------------------------------- the camera: one subject at a time, about half the frame
+
+type Ease = 'inOut' | 'out' | 'in' | 'smooth' | 'soft' | 'linear'
+export interface Shot { at: number; x: number; y: number; zoom: number; ease?: Ease }
+/** Step 1: close on the card; down with the place to the first vessels; across with the words to the city's window;
+ *  back to all five for the hold. Step 2: in on the rows as they form, a slow push for the hold. */
+export const SHOTS: Shot[] = [
+  { at: 0, x: 640, y: 300, zoom: 1.72 },
+  { at: 1500, x: 640, y: 300, zoom: 1.72 },
+  { at: 2350, x: 540, y: 455, zoom: 1.3, ease: 'inOut' },
+  { at: 4250, x: 540, y: 455, zoom: 1.3 },
+  { at: 5250, x: 940, y: 430, zoom: 1.2, ease: 'inOut' },
+  { at: 6050, x: 940, y: 430, zoom: 1.2 },
+  { at: 7000, x: 820, y: 460, zoom: 1.12, ease: 'inOut' },
+  { at: 8050, x: 820, y: 460, zoom: 1.12 },
+  { at: 9000, x: 680, y: 330, zoom: 1.45, ease: 'inOut' },
+  { at: 12000, x: 680, y: 330, zoom: 1.45 },
+  { at: 14000, x: 690, y: 340, zoom: 1.55, ease: 'inOut' },
+]
+/** A scene point as the stage sees it through a shot (the stage's centre is the safe area's, 800 by 450). */
+export const onStage = (p: { x: number; y: number; s: number }, sh: Shot) =>
+  ({ x: 800 + (p.x - sh.x) * sh.zoom, y: 450 + (p.y - sh.y) * sh.zoom, s: p.s * sh.zoom })
