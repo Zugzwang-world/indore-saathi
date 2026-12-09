@@ -171,7 +171,7 @@ export default function LoopPanel(p: { thread: Thread; forecast?: ForecastRespon
         </div>
       )}
       <div className="lp-dialwrap" style={{ left: box.x - box.d / 2, top: box.y - box.d / 2, width: box.d, height: box.d }}>
-        <Dial at={at} state={state} landed={landed} far={far} big={big} wordy={mode === 'arrival'} home={home} />
+        <Dial at={at} state={state} landed={landed} far={far} big={big} wordy={mode === 'arrival'} home={home || at === 6} />
         <p className="lp-sim" key={mode === 'docked' ? 'docked' : 'big'} style={{ top: `calc(100% + ${reach.bottom}px)`, width: mode === 'docked' ? col - 32 : Math.max(box.d + 2 * reach.side - 40, 320) }}>{MODEL_LABEL}</p>
       </div>
       {at >= FUTURE && (

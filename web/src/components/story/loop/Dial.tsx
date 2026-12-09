@@ -82,7 +82,8 @@ export interface DialProps {
 }
 
 export default function Dial({ at, state, landed, far, hollow, big, wordy, home, className, style }: DialProps) {
-  const lit = at >= 1 && at <= 5 ? at - 1 : -1
+  // At 6 the dial only fades out where it stands: it keeps beat 5's look (Forecast lit, Report home) while it goes.
+  const lit = at >= 1 && at <= 5 ? at - 1 : at === 6 ? 4 : -1
   /** Beat n shown and left (he stepped on, or back). */
   const passed = (n: number) => far >= n && at !== n
   const reached = (n: number) => passed(n) || (at === n && (state === 'held' || landed))
