@@ -98,7 +98,7 @@ The budget: no step's median frame over 12 ms, no frame over 33 ms, at 1920x1080
 | Glow only | work median 8.6 to 9.0 ms, worst 12.8 to 13.9; none dropped | work median 7.8 ms, worst 12.9; none dropped |
 | None | work median 8.3 ms, worst 12.8 to 13.6; none dropped | work median 7.4 ms, worst 9.3; none dropped |
 
-Measured 9 Dec 2026, 23:30 to 23:45 IST, with a dozen other agents working on the Mac: the numbers move by 1 to 2 ms from run to run.
+Measured 9 Dec 2026, 23:28 to 23:33 IST, with a dozen other agents working on the Mac: the numbers move by 1 to 2 ms from run to run.
 
 So the light layer holds the budget, and **Lights is the bloom** (no fall-back to gradients). On the headless software raster it costs about 2 ms of work and drops about 1 frame in 25 to exactly two vsyncs on this busy scene; with the GPU, as Chrome runs on the stage Mac, it drops none. Keep the light sources few and small (a lamp's head, not the lamp's pool: that is a `Glow`), use one `Lights` a scene, and keep still scenery in `Layer still`. The development page is React's development build and about 1.5 times slower: measure on a production build.
 
