@@ -383,12 +383,15 @@ const HOLD = new Set(['crowd', 'light'])
 
 /** Each action's one figure, over its own crew and tied to it by a line of light; the model's order. */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
-  // Label (screen) and the thing it points at (BCC units); ART's leader joins them, from the line nearest the thing.
-  const at: Record<string, { lx: number; ly: number; to: [number, number]; t: number }> = {
-    crowd: { lx: 1112, ly: 252, to: [A.gate2.x - 30, GROUND - 96], t: R.crowd + 700 },
-    garbage: { lx: 1400, ly: 352, to: [A.bins.x + 36, A.bins.y - 110], t: R.garbage + 640 },
-    light: { lx: 468, ly: 200, to: [BULB.x - 34, BULB.y + 96], t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K },
-    traffic: { lx: 520, ly: 760, to: [A.gate2.x - 176, 836 - 120], t: R.traffic + CONE_SET },
+  // Each label sits on the thing it counts (BCC units, on screen through the resting shot), with no leader: the
+  // crowd's over the crowd's heads at Gate 2, the light's over the relit lamp, garbage's over the bins, traffic's on
+  // the road by the cone.
+  const on = (x: number, y: number): [number, number] => { const [sx, sy] = cam(x, y); return [Math.min(SAFE_W - 200, Math.max(200, sx)), sy] }
+  const at: Record<string, { p: [number, number]; t: number }> = {
+    crowd: { p: on(A.gate2.x + 10, 598), t: R.crowd + 700 },
+    garbage: { p: on(A.bins.x + 36, A.bins.y - 170), t: R.garbage + 640 },
+    light: { p: on(BULB.x, BULB.y - 64), t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K },
+    traffic: { p: on(A.gate2.x - 170, 884), t: R.traffic + CONE_SET },
   }
   return (
     <g>
@@ -399,14 +402,14 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
         // The brief's fallback (step 3: keep the crowd's and the light's figures): garbage's and traffic's figures
         // name their action as it happens, then leave; their crews keep acting with no figure in the hold.
         const o = HOLD.has(k) ? shown(t, a.t, 320) : shown(t, a.t, 320, a.t + 1900, 500)
-        const to = cam(a.to[0], a.to[1])
-        const up = to[1] < a.ly
         // The hierarchy: the crowd's figure the largest (the step's subject), the other three a step down.
         const z = k === 'crowd' ? FIG_SIZE.lead : FIG_SIZE.rest
+        const [x, y] = a.p
+        const y1 = l2 ? y - z[1] * 0.9 : y
         return (
           <g key={k}>
-            <Label x={a.lx} y={a.ly} size={z[0]} o={o} to={up || !l2 ? to : undefined}>{l1}</Label>
-            {l2 && <Label x={a.lx} y={a.ly + z[0] * 0.5 + z[1] * 0.75} size={z[1]} o={o} to={up ? undefined : to}>{l2}</Label>}
+            <Label x={x} y={y1} size={z[0]} o={o}>{l1}</Label>
+            {l2 && <Label x={x} y={y1 + z[0] * 0.5 + z[1] * 0.75} size={z[1]} o={o}>{l2}</Label>}
           </g>
         )
       })}

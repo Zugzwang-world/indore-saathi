@@ -2,12 +2,12 @@
 // loop), the night window, the scalloped arch, the label. Every count comes from the files: the nights from
 // figs.history (from, to, days), BCC's event nights from summit.history.events, the models' windows from summit.plan.train.
 import type { ReactElement } from 'react'
-import { LAMP, NIGHT, Label as ArtLabel } from '../../art'
+import { LAMP, Label as ArtLabel, NightWindow as ArtNightWindow, mixLab } from '../../art'
 import { GROUND, SAFE_H, SAFE_W } from '../../engine/kit'
 import { RING_STAGE } from '../../engine/types'
 import { figs } from '../../figs'
 import { summit } from '../../data'
-import { NightTile, SHOT, type NightKind } from '../../cast'
+import { SHOT } from '../../cast'
 import { Glow, hash } from '../../kit'
 
 /** The world's scale at BCC in this beat: SETS's wide shot, a person 90 units tall on the ground line (CAST's SHOT.wide). */
@@ -169,7 +169,7 @@ export function orbitAt(i: number): { x: number; y: number; s: number; d: number
  * it; i varies a past night's brightness (panel 06: 0.55 to 0.95); ev 0..1 brings an event night forward (brighter, and
  * as large as its size: small 1, medium 1.25, large 1.6) with a soft glow; flare 0..1 a passing burst of light.
  */
-export function NightWindow({ x, y, s = 1, i = 0, lit = 0, ev = 0, size = 0, tonight, flare = 0, o = 1, halo = 1, sky }: {
+export function NightWindow({ x, y, s = 1, i = 0, lit = 0, ev = 0, size = 0, tonight, flare = 0, o = 1, halo = 1 }: {
   x: number; y: number; s?: number; i?: number; lit?: number; ev?: number; size?: number; tonight?: boolean; flare?: number; o?: number; halo?: number
   /** The id of NightSky's gradient (one per scene); without it the glass is one flat night colour. */
   sky?: string
@@ -178,49 +178,32 @@ export function NightWindow({ x, y, s = 1, i = 0, lit = 0, ev = 0, size = 0, ton
   const big = tonight ? 1.4 : size === 3 ? 1.3 : size === 2 ? 1.15 : 1
   const k = s * (1 + (big - 1) * (tonight ? 1 : ev))
   const on = tonight ? 1 : Math.max(lit, ev)
-  const kind: NightKind = tonight ? 'tonight' : size === 3 ? 'large' : size > 0 ? 'event' : 'plain'
-  const base = 0.55 + 0.35 * hash(i, 6)
-  const glow = base + (1 - base) * ev
-  const burst = tonight ? 1 : size > 0 ? Math.max(0.55, ev) : 0
+  // ART's night (art/things.tsx): a lit window in a wall, frame, panes, sill, the light spilling down; the same
+  // window as beat 3's wall. Its glass is 30 x 38 at NightTile's scale, so the frame and sill come to about 36 x 44.
+  const sc = k * TILE.k
+  const w = 30 * sc, h = 38 * sc
+  const warm = tonight ? LAMP.amber : size > 0 ? mixLab(LAMP.warm, LAMP.amber, 0.7) : LAMP.warm
+  const vary = 0.82 + 0.18 * hash(i, 6) // past nights are not all equally lit
+  const burst = tonight ? 1 : size > 0 ? Math.max(0.6, ev) : 0
   return (
     <g opacity={o}>
       {!tonight && ev > 0.05 && halo > 0 && <Glow x={x} y={y} r={22 * k * halo} color={LAMP.amber} k={0.45 * ev} />}
-      {flare > 0.02 && <Glow x={x} y={y} r={30 * k} color={tonight ? LAMP.amber : LAMP.glass} k={0.6 * flare} />}
-      <NightTile x={x} y={y} s={k * TILE.k} kind={kind} lit={on} glow={tonight ? undefined : glow} />
-      {/* The glass: a night in it. Sky, a star, the city's roofline with its lit windows; BCC's event nights warm, with a burst. */}
-      <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(k * TILE.k).toFixed(4)})`}>
-        <rect x={-14.5} y={-17.5} width={29} height={35} rx={2.5} fill={sky ? `url(#${sky})` : NIGHT_GLASS[1]} />
-        <rect x={-14.5} y={size > 0 && !tonight ? -6 : 2} width={29} height={size > 0 && !tonight ? 23.5 : 15.5} fill={LAMP.amber}
-          opacity={(tonight ? 0.5 : size > 0 ? 0.42 : 0.16) * (0.4 + 0.6 * on)} />
-        <circle cx={-9 + 18 * hash(i, 2)} cy={-14 + 8 * hash(i, 3)} r={1.4} fill="#FFF3E6" opacity={0.5 + 0.5 * on} />
-        {burst > 0 && (
-          <path d={size === 3 || tonight ? BURST_L : BURST} transform="translate(0 -5)" fill={tonight ? LAMP.amber : LAMP.warm} opacity={burst} />
-        )}
-        <path d={ROOFLINE} fill={NIGHT} opacity={0.94} />
-        <path d={ROOF_WINDOWS} fill={LAMP.warm} opacity={0.35 + 0.65 * on} />
-      </g>
+      {(tonight || flare > 0.02) && <Glow x={x} y={y} r={(tonight ? 40 : 30) * k} color={tonight ? LAMP.amber : LAMP.glass} k={tonight ? 0.5 + 0.3 * flare : 0.6 * flare} />}
+      <ArtNightWindow x={x - w / 2} y={y - h / 2} w={w} h={h} k={Math.min(1, on * (tonight ? 1 : vary))} warm={warm} />
+      {/* BCC's event nights: warm, and a burst of light seen through the top pane. */}
+      {burst > 0 && (
+        <path d={size === 3 || tonight ? BURST_L : BURST} transform={`translate(${(x - w * 0.24).toFixed(1)} ${(y - h * 0.24).toFixed(1)}) scale(${(sc * 0.62).toFixed(4)})`}
+          fill="#FFF3E6" opacity={0.85 * burst} />
+      )}
     </g>
   )
 }
 
-/** A night's sky inside the window: deep at the top, violet, warmer at the city line. */
-const NIGHT_GLASS = ['#2A2A66', '#6A5490', '#E39A7C'] as const
-/** One gradient for every window in a scene (objectBoundingBox: it fits each window's glass). */
-export function NightSky({ id }: { id: string }): ReactElement {
-  return (
-    <defs>
-      <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor={NIGHT_GLASS[0]} />
-        <stop offset="0.55" stopColor={NIGHT_GLASS[1]} />
-        <stop offset="1" stopColor={NIGHT_GLASS[2]} />
-      </linearGradient>
-    </defs>
-  )
+/** Kept for the scenes' one call per scene; ART's window needs no shared gradient. */
+export function NightSky(_: { id: string }): ReactElement | null {
+  return null
 }
-/** The city's roofline across the glass's foot (a dome, a tower, flat roofs), in NightTile's units. */
-const ROOFLINE = 'M-14.5 17.5V10H-11V7.5H-8V11H-5.5V6Q-3.5 2.5 -1.5 6V9H1V4.5H3V9H5.5V6.5H9V10.5H11.5V8H14.5V17.5Z'
-const ROOF_WINDOWS = 'M-10 12h1.6v2h-1.6zM-4.4 9.5h1.6v2h-1.6zM1.6 11h1.6v2h-1.6zM6.4 8.5h1.6v2h-1.6zM12 11.5h1.6v2h-1.6zM-12.6 14.5h1.6v2h-1.6zM7.8 13.5h1.6v2h-1.6z'
-/** An event night's burst in its sky (NightTile's star marks, as light). */
+/** An event night's burst in its top pane (NightTile's star marks, as light). */
 const BURST = 'M0 -6 L1.8 -1.8 L6 -1.8 L2.6 1 L3.8 5.4 L0 2.8 L-3.8 5.4 L-2.6 1 L-6 -1.8 L-1.8 -1.8 Z'
 const BURST_L = 'M0 -9 L2.5 -2.8 L9 -2.8 L3.8 1.3 L5.6 7.7 L0 4.1 L-5.6 7.7 L-3.8 1.3 L-9 -2.8 L-2.5 -2.8 Z'
 
