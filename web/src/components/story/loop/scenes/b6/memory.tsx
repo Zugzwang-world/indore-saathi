@@ -18,7 +18,7 @@ import { say as sayIn } from '../../figs'
 import { M } from './time'
 
 /** Where the evening folds to: the hall's door. */
-export const FOLD = { x: SAFE_W / 2, y: GROUND - 150 }
+export const FOLD = { x: SAFE_W / 2, y: GROUND - 230 } // the card and its wooden base stay clear of the footer caption
 const TAU = Math.PI * 2
 
 /** The three ticks over the three places (beat 5's close). */
@@ -38,21 +38,29 @@ const glassW = (s: number) => 30 * TILE.k * 1.4 * s
  * Where tonight is at t (its centre) and its size. No wait and no jump: from the moment the street has folded into its
  * window, the window shrinks into one glowing night tile while it travels on one arc, out and over, straight into the
  * ribbon at the History stop (the loop already growing behind it); a hair past its slot, then it settles in.
+ * The landing is the event: the card stays large enough to read (about 150 units of glass), lifted clear of the
+ * footer, dips, then flies on one arc into History's ribbon and shrinks only as it arrives.
  */
+const CARD_S = 8.5
+const CARD_AT = { x: 1400, y: 520 } // right of the loop (the Ring is drawn over the scene), clear of the footer
 function tonightAt(t: number): { x: number; y: number; s: number } {
   const q = orbitAt(NIGHTS_N)
   const s0 = WIN.w / glassW(1)
-  const p = ph(t, M.foldB, M.landed - M.foldB, CAM)
-  if (p <= 0) return { x: FOLD.x, y: FOLD.y, s: s0 }
-  const ps = ph(t, M.foldB, (M.landed - M.foldB) * 0.7, CAM) // it is one small night well before it lands
-  const P = [[FOLD.x, FOLD.y], [FOLD.x + 220, FOLD.y - 170], [q.x + 90, q.y - 190], [q.x, q.y]] as const
+  if (t < M.foldB) return { x: FOLD.x, y: FOLD.y, s: s0 }
+  if (t < M.fly) {
+    const a = ph(t, M.foldB, M.born - M.foldB, CAM)
+    // Held as a card, then the dip (down a little and back up) before it goes.
+    const dip = 18 * Math.sin(Math.PI * ph(t, M.born + 40, M.fly - M.born - 40))
+    return { x: mix(FOLD.x, CARD_AT.x, a), y: mix(FOLD.y, CARD_AT.y, a) + dip, s: Math.exp(mix(Math.log(s0), Math.log(CARD_S), a)) }
+  }
+  const p = ph(t, M.fly, M.landed - M.fly, CAM)
+  const P = [[CARD_AT.x, CARD_AT.y], [CARD_AT.x + 60, CARD_AT.y - 130], [q.x + 170, q.y - 120], [q.x, q.y]] as const
   const u = 1 - p
   const x = u * u * u * P[0][0] + 3 * u * u * p * P[1][0] + 3 * u * p * p * P[2][0] + p * p * p * P[3][0]
   const y = u * u * u * P[0][1] + 3 * u * u * p * P[1][1] + 3 * u * p * p * P[2][1] + p * p * p * P[3][1]
-  // The overshoot and settle: down past its slot by a hair and back, a small swell as it clicks in.
-  const settle = 9 * Math.sin(Math.PI * ph(t, M.landed - 40, 320))
-  const swell = 1 + 0.12 * Math.sin(Math.PI * ph(t, M.landed - 120, 420))
-  return { x, y: y + settle, s: Math.exp(mix(Math.log(s0), Math.log(q.s), ps)) * swell }
+  const settle = 10 * Math.sin(Math.PI * ph(t, M.landed - 40, 320))
+  const swell = 1 + 0.16 * Math.sin(Math.PI * ph(t, M.landed - 100, 440))
+  return { x, y: y + settle, s: Math.exp(mix(Math.log(CARD_S), Math.log(q.s), ph(t, M.fly + (M.landed - M.fly) * 0.35, (M.landed - M.fly) * 0.65, CAM))) * swell }
 }
 
 /**
@@ -82,7 +90,7 @@ export function Tonight({ t, life, view, uid }: { t: number; life: number; view:
       </defs>
       {glow > 0.01 && <Glow x={FOLD.x} y={FOLD.y} r={WIN.w * 1.25} color={LAMP.amber} k={glow} />}
       <g opacity={close}>
-        <ellipse cx={FOLD.x} cy={y0 + WIN.h + f * 2} rx={WIN.w * 0.9} ry={WIN.h * 0.4} fill={LAMP.amber} opacity={0.3} />
+        <ellipse cx={FOLD.x} cy={y0 + WIN.h + f * 2} rx={WIN.w * 0.9} ry={WIN.h * 0.4} fill={LAMP.amber} opacity={0.3 * ph(t, M.born - 100, 300)} />
         <rect x={x0 - f} y={y0 - f} width={WIN.w + 2 * f} height={WIN.h + 2 * f} rx={6} fill={WOOD.shade} />
         <rect x={x0 - f * 1.6} y={y0 + WIN.h + f * 0.6} width={WIN.w + f * 3.2} height={f * 1.1} rx={4} fill={WOOD.base} />
         <rect x={x0 - f * 1.6} y={y0 + WIN.h + f * 0.6} width={WIN.w + f * 3.2} height={f * 0.35} fill={LAMP.warm} opacity={0.7} />
@@ -157,6 +165,9 @@ function placeOf(i: number, t: number): { x: number; y: number; s: number; o: nu
 
 /** The ribbon gains one: as tonight lands, its neighbours flick on, nearest first. */
 const GAP_AT = orbitAt(NIGHTS_N)
+/** The Forecast stop on LOOP's track (108 degrees on the orbit's angle; History is at -36, the stops 72 apart). */
+const FC = (108 * Math.PI) / 180
+const FORECAST = { x: ORBIT.cx - (ORBIT.rx - 50) * Math.sin(FC), y: ORBIT.cy - 6 + (ORBIT.ry - 36) * Math.cos(FC) - 30 }
 function ripple(i: number, t: number): number {
   if (t < M.landed || t > M.landed + 900) return 0
   const r = orbitAt(i)
@@ -167,7 +178,10 @@ function ripple(i: number, t: number): number {
 
 /** When the lap's front of light reaches night i (it goes once round, clockwise from tonight). */
 const LAP_MS = M.figure - M.lap - 200
-const lapAt = (i: number) => M.lap + (Math.acos(1 - 2 * (thetaOf(i) / TAU)) / Math.PI) * LAP_MS // one eased lap
+// One lap, eased in and out overall and at each of the loop's five stops (72 degrees apart from History): the light
+// lingers at each stop and runs between them.
+const STOPS = (u: number) => u + (0.7 * Math.sin(10 * Math.PI * u)) / (10 * Math.PI)
+const lapAt = (i: number) => M.lap + (Math.acos(1 - 2 * STOPS(thetaOf(i) / TAU)) / Math.PI) * LAP_MS
 
 /** The memory round the loop, the lap of light, and tonight flying into it. */
 export function Memory({ t, life, view, uid }: { t: number; life: number; view: View; uid: string }): ReactElement {
@@ -176,14 +190,13 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
   const nights = placed.map(({ n, at }) => {
     const passAt = lapAt(n.i)
     const pass = Math.max(0, 1 - Math.abs(t - passAt) / 260)
-    const after = t > passAt + 200
     const gold = n.size > 0
     // Each turn of the light leaves a few more beads lit (brief 1.2): about one in four once it has passed.
-    const lit = gold ? 0.9 : (after && hash(n.i, 7) < 0.28 ? 0.62 : 0.26) + 0.35 * pass
+    const lit = gold ? 0.9 : 0.5 + 0.35 * pass // ART: the other nights at k 0.5; void after
     const flare = Math.max(ripple(n.i, t), gold ? 0.35 + pass * (n.size === 3 ? 1.3 : 0.9) : 0.4 * pass)
     const tw = gold && life > 0 && t >= M.figure ? 0.05 * sway(n.i, life, 0.6) : 0 // only the event nights twinkle (frame budget)
     return (
-      <NightWindow key={n.i} i={n.i} x={at.x} y={at.y} s={at.s} lit={Math.min(1, lit) + tw} ev={gold ? 1 : 0}
+      <NightWindow key={n.i} i={n.i} x={at.x} y={at.y - 8 * ripple(n.i, t)} s={at.s} lit={Math.min(1, lit) + tw} ev={gold ? 1 : 0}
         size={n.size} flare={flare} o={at.o * (gold ? 1 : 0.7)} scene={gold ? 1 : 0} halo={gold ? 1 : 0.3} />
     )
   })
@@ -195,6 +208,10 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
     <g>
       {nights}
       <Tonight t={t} life={life} view={view} uid={uid} />
+      {/* History pulses once as tonight lands. */}
+      <Glow x={GAP_AT.x} y={GAP_AT.y} r={170} color={LAMP.amber} k={0.85 * Math.sin(Math.PI * ph(t, M.landed - 50, 750))} />
+      {/* The hand-off: the lap ends with Forecast lit, the stop the next question goes to. */}
+      <Glow x={FORECAST.x} y={FORECAST.y} r={110} color={LAMP.amber} k={0.7 * ph(t, M.figure + 200, 600)} />
     </g>
   )
 }

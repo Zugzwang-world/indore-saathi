@@ -146,7 +146,7 @@ export function ribbonAt(i: number, open = 1): { x: number; y: number; s: number
 /** LOOP's ring track on the stage at its large size (ring/geom.ts at k 1, RING_STAGE's box 2r across 1,000 units). */
 const RU = RING_STAGE.r / 500
 /** ENGINE's `ring.scale` on 6.1: the large loop at 1.25 times RING_STAGE, so the track (and the nights on it) scale with it. */
-export const RING_SCALE = 1.35
+export const RING_SCALE = 1.45
 const TRACK = { cx: RING_STAGE.x, cy: RING_STAGE.y + 22 * RU * RING_SCALE, rx: 410 * RU * RING_SCALE, ry: 410 * 0.585 * RU * RING_SCALE }
 /** The orbit round the large loop: close round its track, clear of its stations and names, at the track's tilt. */
 export const ORBIT = { cx: TRACK.cx, cy: TRACK.cy + 6, rx: TRACK.rx + 50, ry: TRACK.ry + 36 } // the nights ring the loop just outside its floor, inside its stop names
@@ -211,7 +211,7 @@ const SLOT = (() => {
 /** The night's angle on the orbit, clockwise on screen from tonight (tonight 0). */
 export const thetaOf = (i: number) => (i >= NIGHTS_N ? 0 : ORBIT_TABLE.theta[SLOT[i]])
 /** Tonight on the orbit: about two and a half times the nights beside it (NightWindow draws tonight 1.4 times). */
-const TONIGHT_S = 2.7 // one small lit night in the ribbon (about 60 units of glass), the brightest in it
+const TONIGHT_S = 3.4 // one small lit night in the ribbon (about 60 units of glass), the brightest in it
 /** Where night i sits on the orbit; s in NightWindow's units, d 1 at the front, 0 at the back. */
 export function orbitAt(i: number): { x: number; y: number; s: number; d: number } {
   const phi = i >= NIGHTS_N ? TONIGHT_TH : thetaOf(i) + TH0
