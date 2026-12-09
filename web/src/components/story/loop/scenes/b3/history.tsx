@@ -5,7 +5,10 @@
 //   nights comes up. The wall lights night by night while the counts run; tonight's window lights amber and tonight's
 //   three rows land below. Last (14,700), the one row rises out of its window, large and named, in front of the dimmed
 //   wall: the row S3's beat 4 lifts on (row.ts's LIFTED_ROW).
+import type { ReactElement } from 'react'
 import type { Summit } from '../../data'
+import { LAMP, TIME, WOOD } from '../../art'
+import { tint } from '../../cast/things/base'
 import { NightTile, Pin } from '../../cast'
 import { figs, say as sayBeat } from '../../figs'
 import { Count, phase } from '../../kit'
@@ -45,6 +48,30 @@ const clock = (s = 1) => (
   </g>
 )
 
+/** NightTile's marks (cast/system), drawn for every fully lit night at once: the paths in a tile's own units. */
+const MARK = tint(LAMP.glass, WOOD.shade, 0.6)
+const MARKS: Record<'festival' | 'event' | 'rain', { id: string; d: string }[]> = {
+  rain: [{ id: 'rain', d: 'M-6 -9 L-9 3 M1 -9 L-2 3 M8 -9 L5 3' }],
+  festival: [{ id: 'festBowl', d: 'M-8 8 Q0 15 8 8 Z' }, { id: 'festFlame', d: 'M0 6 Q-4 0 0 -8 Q4 0 0 6 Z' }],
+  event: [{ id: 'event', d: 'M0 -6 L1.8 -1.8 L6 -1.8 L2.6 1 L3.8 5.4 L0 2.8 L-3.8 5.4 L-2.6 1 L-6 -1.8 L-1.8 -1.8 Z' }],
+}
+/** A path of absolute M/L/Q/Z pairs, moved to (x, y) at NIGHT.s. */
+function at(d: string, x: number, y: number) {
+  let i = 0
+  return d.replace(/-?\d+(\.\d+)?/g, (n) => {
+    const v = Number(n) * NIGHT.s + (i++ % 2 === 0 ? x : y)
+    return String(Math.round(v * 10) / 10)
+  }) + ' '
+}
+
+/** One NightTile pane (36 by 42, corners 4.5, at NIGHT.s) as a path, centred at (x, y). */
+function pane(x: number, y: number) {
+  const s = NIGHT.s, w = 36 * s, h = 42 * s, r = 4.5 * s
+  const x0 = x - w / 2, y0 = y - h / 2
+  const f = (n: number) => Math.round(n * 10) / 10
+  return `M${f(x0 + r)} ${f(y0)}h${f(w - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(r)}v${f(h - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(r)}h${f(-(w - 2 * r))}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(-r)}v${f(-(h - 2 * r))}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(-r)}z`
+}
+
 /** The wall of nights at t: dark windows, lit in time order; behind them a warm wash that grows as they light (one
  *  gradient instead of a light per window: the frame budget). */
 export function Wall({ t, sm }: { t: number; sm: Summit }) {
@@ -53,17 +80,35 @@ export function Wall({ t, sm }: { t: number; sm: Summit }) {
   const unitLit = phase(t, STACK.fold + 3 * 50 + STACK.foldDur - 100, 260, 'out')
   const tonight = phase(t, TONIGHT_AT + 300, 500, 'out')
   const wash = 0.15 + 0.6 * (lit / 180)
+  let dark = '', full = ''
+  const marks: Record<string, string> = { rain: '', festBowl: '', festFlame: '', event: '' }
+  const own: ReactElement[] = []
+  for (const w of WINDOWS) {
+    if (w.i === TONIGHT_WIN) { own.push(<NightTile key={w.i} x={w.x} y={w.y} s={NIGHT.s} kind="tonight" lit={tonight} o={0.5 + 0.5 * tonight} />); continue }
+    const k = w.i === NIGHT_I ? Math.max(unitLit, c01(lit - w.i)) : c01(lit - w.i)
+    const kind = ks[w.i] ?? 'plain'
+    if (k <= 0) dark += pane(w.x, w.y)
+    else if (k >= 1) {
+      full += pane(w.x, w.y)
+      if (kind !== 'plain') for (const m of MARKS[kind]) marks[m.id] += at(m.d, w.x, w.y)
+    } else own.push(<NightTile key={w.i} x={w.x} y={w.y} s={NIGHT.s} kind={k > 0.05 ? kind : 'plain'} lit={k} o={0.8 + 0.2 * k} />)
+  }
   return (
     <g>
       <defs>
         <radialGradient id="s2-wall-wash"><stop offset="0" stopColor="#FFD9A0" stopOpacity={0.5} /><stop offset="1" stopColor="#FFD9A0" stopOpacity={0} /></radialGradient>
       </defs>
       <ellipse cx={800} cy={490} rx={520} ry={260} fill="url(#s2-wall-wash)" opacity={wash} />
-      {WINDOWS.map((w) => {
-        if (w.i === TONIGHT_WIN) return <NightTile key={w.i} x={w.x} y={w.y} s={NIGHT.s} kind="tonight" lit={tonight} o={0.5 + 0.5 * tonight} />
-        const k = w.i === NIGHT_I ? Math.max(unitLit, c01(lit - w.i)) : c01(lit - w.i)
-        return <NightTile key={w.i} x={w.x} y={w.y} s={NIGHT.s} kind={k > 0.05 ? ks[w.i] ?? 'plain' : 'plain'} lit={k} o={0.8 + 0.2 * k} />
-      })}
+      {/* CAST-T's NightTile, batched for the frame budget: every dark pane in one path, every fully lit plain one in
+          another; a tile mid-change or with its night's mark (festival, event, rain) is drawn as its own NightTile */}
+      <path d={dark} fill={TIME.machine.far} opacity={0.8} />
+      <path d={full} fill={TIME.machine.far} />
+      <path d={full} fill={LAMP.glass} opacity={0.83} />
+      <path d={marks.rain} fill="none" stroke={MARK} strokeWidth={2.2 * NIGHT.s} strokeLinecap="round" opacity={0.6} />
+      <path d={marks.festBowl} fill={MARK} opacity={0.75} />
+      <path d={marks.festFlame} fill={LAMP.ember} opacity={0.75} />
+      <path d={marks.event} fill={MARK} opacity={0.7} />
+      {own}
     </g>
   )
 }
