@@ -195,20 +195,23 @@ export function ringK(s: LoopSnap, lifeMs: number): number {
   return m.from + (m.to - m.from) * ease(m.p)
 }
 /** The ring's move on screen now: from k, to k, and how far through it (p, linear 0 to 1; 1 when it rests). `inBeat` is a
- *  move inside a beat (a picture of t); otherwise it is the arrival's or the closing page's (on the life clock). The
- *  stage's path (flight.ts) reads this; k itself is `from + (to - from) * ease(p)`. */
-export interface RingMove { from: number; to: number; p: number; inBeat: boolean }
+ *  move inside a beat (a picture of t); otherwise it is the arrival's or the closing page's (on the life clock). `place`:
+ *  a move inside a beat that does not come from another screen's ring (every one but 1.1's, which takes the arrival's
+ *  loop to the thumbnail): it happens in place, never across the scene. The stage's path (flight.ts) reads this; k itself
+ *  is `from + (to - from) * ease(p)`. */
+export interface RingMove { from: number; to: number; p: number; inBeat: boolean; place: boolean }
 export function ringMove(s: LoopSnap, lifeMs: number): RingMove {
   const to = ringTarget(s.at, s.step)
   if (s.at >= 1 && s.at <= 6) {
     const from = ringBefore(s.at, s.step)
-    if (from === to) return { from, to, p: 1, inBeat: true }
+    const place = !(s.at === 1 && s.step === 0)
+    if (from === to) return { from, to, p: 1, inBeat: true, place }
     const r = stepsOf(s.at)[s.step]?.ring
     const [start] = spanOf(s.at, s.step)
-    return { from, to, p: clamp01((s.t - start - (r?.at ?? 0)) / (r?.dur ?? RING_MS)), inBeat: true }
+    return { from, to, p: clamp01((s.t - start - (r?.at ?? 0)) / (r?.dur ?? RING_MS)), inBeat: true, place }
   }
-  if (reducedNow() || ringFrom.k === to) return { from: to, to, p: 1, inBeat: false }
-  return { from: ringFrom.k, to, p: clamp01((lifeMs - ringFrom.life) / RING_MS), inBeat: false }
+  if (reducedNow() || ringFrom.k === to) return { from: to, to, p: 1, inBeat: false, place: false }
+  return { from: ringFrom.k, to, p: clamp01((lifeMs - ringFrom.life) / RING_MS), inBeat: false, place: false }
 }
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
 /** The hand-off between two beats played in a row: how far (0 to 1) beat `at`'s first step is through the 300 ms in

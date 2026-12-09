@@ -134,10 +134,15 @@ export function ChiefFigure({ x, y, s, look, breathe, eyes }: { x: number; y: nu
 }
 
 export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, sunAt, sunX = 0, turn }: CouncilProps): ReactElement {
-  const inAt = (ms: number) => (enter === undefined ? 1 : smooth((enter - ms) / 420))
-  const step = (e: number, key: string, node: ReactElement) => e <= 0.005 ? null : e >= 0.999 ? node : (
-    <g key={key} opacity={e} transform={`translate(0 ${((1 - e) * 34).toFixed(1)})`}>{node}</g>
-  )
+  const inAt = (ms: number) => (enter === undefined ? 1 : Math.max(0, Math.min(1, (enter - ms) / 420)))
+  // a step up onto the floor and a settle: rises, dips a touch past its place, settles
+  const step = (e: number, key: string, node: ReactElement) => {
+    if (e <= 0.005) return null
+    if (e >= 0.999) return node
+    const c = e - 1
+    const y = 34 * (1 - (1 + 2.2 * c * c * c + 1.2 * c * c))
+    return <g key={key} opacity={Math.min(1, e * 2.5)} transform={`translate(0 ${y.toFixed(1)})`}>{node}</g>
+  }
   const breathe = Math.sin((life / 3600) * Math.PI * 2)
   const head = { x: 0, y: cy - 132 }
   const agents = ORDER.map((id, i) => {
@@ -157,17 +162,18 @@ export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, su
       id, x, y, d, i, look, w,
       s: 0.42 + 0.1 * d,
       rimDx: (vx / n) * 4.5, rimDy: (vy / n) * 4.5,
-      lean: look * 2.5 + (x < 0 ? 1.2 : -1.2),
+      // a slow weight shift, each on its own period, never in step
+      lean: look * 2.5 + (x < 0 ? 1.2 : -1.2) + 1.8 * Math.sin(life / (2700 + 410 * i) + i * 1.9),
       arm: 12 + 34 * w,
     }
   })
   // the chief follows the light; at sunrise he turns toward the sun with the others
   const ctw = sun > 0 ? 0.8 * (turn ?? 1) : 0
   const chiefLook = Math.max(-1, Math.min(1, lightAt(0).x / 320)) * (1 - ctw) + Math.max(-1, Math.min(1, sunX / 120)) * ctw
-  const fig = (g: (typeof agents)[number]) => step(inAt(260 + 60 * g.i), g.id, (
+  const fig = (g: (typeof agents)[number]) => step(inAt(150 + 80 * g.i), g.id, (
     <g key={g.id}>
       {sun > 0.01 && <SunRim x={g.x} y={g.y} s={g.s} o={sun} at={sunAt} />}
-      <AgentFigure id={g.id} x={g.x} y={g.y} s={g.s} look={g.look} lean={g.lean} arm={g.arm} lit={0.45 + 0.55 * g.w}
+      <AgentFigure id={g.id} x={g.x} y={g.y} s={g.s * (1 + 0.012 * Math.sin(life / (3100 + 370 * g.i) + g.i * 2.3))} look={g.look} lean={g.lean} arm={g.arm} lit={0.45 + 0.55 * g.w}
         rimDx={g.rimDx} rimDy={g.rimDy} eyes={blink(life, g.i + 1)} dark={0.25 * (1 - g.d)} />
     </g>
   ))
