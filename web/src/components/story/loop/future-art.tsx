@@ -6,7 +6,8 @@
 // `life` (the life clock) gives the small life of the hold: breath, a lamp's flicker. Nothing random: every seed is fixed.
 import type { ReactElement } from 'react'
 import type { AgentId } from '../../../../shared/types'
-import { Cone, POSE, StreetLamp, TrafficPolice, Volunteer, walk } from './cast'
+import { IRON, LAMP, mixLab } from './art'
+import { Cone, POSE, TrafficPolice, Volunteer, walk } from './cast'
 import { Glow, phase, sway, warmUp } from './kit'
 import { AgentFigure, ChiefFigure, blink } from './ring/council'
 import { RC } from './ring/palette'
@@ -19,6 +20,29 @@ const Svg = ({ children, id }: { children: ReactElement | ReactElement[]; id: st
 )
 const GROUND = 116
 
+/** The ground under a drawing: a soft pool of dusk, no edge. */
+const Floor = ({ x, w }: { x: number; w: number }) => (
+  <g transform={`translate(${x} ${GROUND - 1}) scale(1 0.1)`}><Glow x={0} y={0} r={w} color={RC.floor} k={0.95} /></g>
+)
+
+/** An old-city lamp in the look (ART: lamp-light, no outline): an iron post and arm, a lantern whose glass warms with
+ *  `on` (0 dead glass to 1 lit), its glow and the pool it throws. `h`: its height, feet at (x, GROUND). */
+function Lamp({ x, h, on }: { x: number; h: number; on: number }) {
+  const top = GROUND - h
+  const lw = h * 0.13
+  return (
+    <g>
+      {on > 0 && <g transform={`translate(${x} ${GROUND - 1}) scale(1 0.28)`}><Glow x={0} y={0} r={h * 0.8} color={LAMP.pool} k={0.55 * on} /></g>}
+      <rect x={x - h * 0.022} y={top + lw * 1.2} width={h * 0.044} height={h - lw * 1.2} rx={h * 0.02} fill={IRON.base} />
+      <rect x={x - h * 0.06} y={GROUND - h * 0.08} width={h * 0.12} height={h * 0.08} rx={h * 0.03} fill={IRON.base} />
+      <path d={`M${x - lw * 0.55} ${top + lw * 0.2} L${x + lw * 0.55} ${top + lw * 0.2} L${x + lw * 0.42} ${top + lw * 1.3} L${x - lw * 0.42} ${top + lw * 1.3} Z`}
+        fill={mixLab(LAMP.dead, LAMP.glass, on)} />
+      <path d={`M${x - lw * 0.7} ${top + lw * 0.25} L${x} ${top - lw * 0.35} L${x + lw * 0.7} ${top + lw * 0.25} Z`} fill={IRON.shade} />
+      {on > 0 && <Glow x={x} y={top + lw * 0.75} r={h * 0.35} color={LAMP.glass} k={0.7 * on} />}
+    </g>
+  )
+}
+
 /** 2026: built and working. The chief, and the four agents the summit's reports went to, lighting one after another. */
 function Built({ life, u, id }: ArtProps) {
   const four: AgentId[] = ['sanitation', 'traffic', 'women_safety', 'streetlights']
@@ -27,7 +51,7 @@ function Built({ life, u, id }: ArtProps) {
   return (
     <Svg id={id}>
       <g>
-        <g transform={`translate(130 ${GROUND - 2}) scale(1 0.12)`}><Glow x={0} y={0} r={150} color={RC.floor} k={0.95} /></g>
+        <Floor x={130} w={150} />
         <Glow x={130} y={GROUND - 66} r={110} color={RC.chief} k={(0.34 + 0.06 * b) * chief} />
         {four.map((a, i) => {
           const x = [28, 74, 186, 232][i]
@@ -55,9 +79,8 @@ function Ready({ life, u, id }: ArtProps) {
   return (
     <Svg id={id}>
       <g>
-        <ellipse cx={140} cy={GROUND - 1} rx={140} ry={8} fill={RC.floor} opacity={0.7} />
-        <Glow x={204} y={GROUND - 22} r={120} color={RC.amber} k={0.55 * lamp} />
-        <StreetLamp x={204} y={GROUND} s={0.24} on={lamp} pool={false} />
+        <Floor x={140} w={160} />
+        <Lamp x={204} h={104} on={lamp} />
         <Cone x={254} y={GROUND} s={0.42} o={phase(u, 1300, 300, 'out')} />
         <Cone x={280} y={GROUND} s={0.36} o={phase(u, 1420, 300, 'out')} />
         <Volunteer x={84 - 40 * (1 - inV)} y={GROUND} s={0.42} o={phase(u, 300, 250)} pose={{ ...POSE.ready, ...stride(inV), breath: 0.5 + 0.5 * sway(4, life, 0.25) }} />
@@ -79,7 +102,7 @@ function Every({ life, u, id }: ArtProps) {
   return (
     <Svg id={id}>
       <g>
-        <ellipse cx={150} cy={GROUND - 1} rx={150} ry={7} fill={RC.floor} opacity={0.7} />
+        <Floor x={150} w={170} />
         {HOUSES.map(([x, w, h], i) => (
           <g key={i}>
             <rect x={x} y={GROUND - h} width={w} height={h} rx={3} fill={i % 2 ? RC.wall : RC.metalDark} />
@@ -95,10 +118,7 @@ function Every({ life, u, id }: ArtProps) {
         {LAMPS.map((x, i) => {
           const on = Math.min(1, warmUp(u, at(x) + 60, 700, 30 + i)) * (0.95 + 0.05 * sway(30 + i, life, 1.2))
           return (
-            <g key={x}>
-              <Glow x={x} y={GROUND - 64} r={62} color={RC.amber} k={0.6 * on} />
-              <StreetLamp x={x} y={GROUND} s={0.15} on={on} pool={false} />
-            </g>
+            <Lamp key={x} x={x} h={70} on={on} />
           )
         })}
       </g>

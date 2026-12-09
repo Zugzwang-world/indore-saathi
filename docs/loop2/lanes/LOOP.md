@@ -7,7 +7,9 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
 - **The closing page: landed, words and layout, building in order.** The loop large on the left, turning, with the three year marks (2036 warms up at 1.5 s); on the right, in build order: "Our plan for Indore", the three steps on the years (a drawing from the cast, the year in amber, the head, one line), the hook on two lines, "Indore Saathi" (the largest words) and its tagline. Gone: the source line, "Built for", the links. Builds in 7.6 s by CSS (`.is-build`), so the capture sets it to each frame's time. Every word through `say(7, key)`. Fits 1280x720 with no scroll (checked: scrollHeight 720). Sunrise: a warm light low behind the loop that rises as the page builds.
 - **The Ring: first drawing landed.** One component for every k. k 0: a flat ring seen from above, five points, the travelling light, the current stop glowing (fractional `at` slides the glow between stops), a hub of the chief's colour. k 1: the same ring tilted into a small round world: five stations standing on it, each a small living picture of its beat on `life` (a phone with a report card rising; beads of light dropping into a bucket; a wall of lit nights with a wave running along it and tonight's window in amber; a tree of light whose light climbs a limb and flares its leaves; a lamp's light falling on a small map, pooling where a report is likely); the chief and the eight agents (CAST-T's `Chief` and `Agent`, their own icons and colours) on a floor of the chief's light in the middle; the stop names (never under 18 px: measured); the three year marks. The return arc (Forecast to Report) is amber beads flowing home. A stream of light travels the ring always (one turn in 9 s; 1.5 times as fast while a step plays; amber on the return arc). Click or Enter on a station calls `onStop(stop)` when k > 0.9. No figures (C45).
 - **The Arrival: landed.** The loop large (its box carries `data-loop-ring`), the year marks under it (only 2026 lit), then the hook from `say(0, 'hook')`. A low dusk glow behind.
-- Open: ART's tokens (`loop/art/`, about 00:49) replace `ring/palette.ts`; full quality in the look (rim light, bloom through KIT's `Lights`, grain); the closing page's three drawings in motion (lamps warming in step with the build, people arriving); the ring's motion polish (the stations' anticipation and settle as the light reaches them).
+- **List 1 (00:00 to 01:00): landed.** ART's tokens and Label throughout (`ring/palette.ts` now maps every colour to `loop/art`; no hex of its own); the council redrawn (below); the five stations in one size class, the current stop's 16% larger and lit; reports as sparks in their agents' colours, ART's beads in the jar, the forecast in the models' violet-white light with one amber pool; dusk (`TIME.arrival`) behind the arrival and sunrise (`TIME.sunrise`) on the closing page, the sun risen behind the loop's far edge; the closing loop lifted so its middle lines up with the right column; the closing page's drawings in the look (the council's own figures; lamps of iron and warm glass, no halo discs; soft floors).
+- **The council** (`ring/council.tsx`): the chief is the one focal point, a lantern-headed keeper at 0.6 scale whose own mint light is the council's key; his eight agents stand round him on an ellipse in depth (none straight behind him, none overlapping), each a small lantern-headed figure in a coat of its own colour, with a stance (a lean), eyes that blink, and a head that turns to follow the travelling light, each a beat later than the last so the turn ripples round; a slow wave lifts each one's hand in turn. No halo discs, no outlines: a figure is its fill, a rim on the side facing the chief, and a contact shadow. They drop out on the thumbnail (k under 0.28).
+- Open: the 2027 drawing's two people are CAST-P's (ink outlines until CAST restyles them); the ring's motion polish; a production-build perf check.
 
 ## Contract notes
 
@@ -15,6 +17,8 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
 - While k < 1 with `years` 3, the Ring draws 2036 unlit, so ENGINE's floating ring (years 3 during the move into the closing page) and the closing page's own ring (2036 warming up after it lands) never disagree.
 - `data-loop-ring` is on the square box the Ring fills in the Arrival (`.lp-a-ring`) and on the closing page (`.lp-f-ring`).
 - The arrival's styles live in `future.css` (LOOP owns it; `loop.css` is ENGINE's). `Arrival` imports it.
+- New export, LOOP's own: `arrivalLights(life)` from `loop/ring`: where the arrival's three report lights are at that life time, as fractions of the ring's square box (x right, y down; r a fraction of the box's width), with their colours, left to right: the bins `REPORT_LIGHT.garbage` (#FFB547), the jam `REPORT_LIGHT.traffic` (#B89CFF), the dark road `REPORT_LIGHT.dark` (#FF7B8C); the middle one 12 units higher; each bobs 5 units on its own 1.7 s breath. Checked against the drawn sparks at 1920 (within 1 px). From beat 1's first frame (at 1) the ring no longer draws them, so the scene can pick them up there with no frame showing two sets.
+- The edge: the arrival's dusk and the closing page's sunrise are gradients that end transparent before their box's edge, so both meet the page at exactly the site's ground (ART's `Edge k 1`) without drawing an edge of their own; ENGINE's stage edge and grain go over them once. LOOP draws no grain.
 
 ## Calls
 
@@ -23,6 +27,8 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
 - The closing page's three steps sit in a row to the right of the loop, each drawing above its year, head and line, as the brief asks; the year is the step's own heading in amber, so the ring's year marks and the steps' years answer each other.
 - The closing page's drawings use the cast as it stands (stub palette) so they follow CAST-T and CAST-P as they change.
 - No ink outlines (the look): shapes are told apart by colour and light.
+- The closing page's sun sits behind the loop's far edge (behind Report), not at its centre: at the centre the ring's own ground would hide it and wash the council; at the far edge it reads as the sun rising behind a small round world, and the council stays the brightest thing inside the ring.
+- The closing page's 2026 drawing uses the council's own figures (`AgentFigure`, `ChiefFigure`), so the chief and agents look the same on the loop and on the page.
 
 ## Frames
 
@@ -31,6 +37,14 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
   `arrival-1280.mp4` and `-sheet.png` (6 s of the life clock), `closing-1280.mp4` and `-sheet.png` (the press from beat 6's
   last step, the ring's move, the 7.6 s build, the hold), the same at 1920 with `-end.png`; `move/in-sheet.png` (the arrival
   shrinking into beat 1's thumbnail) and `move/thumb-zoom.png` (the thumbnail at 8 times).
+
+- List 1 (01:00): `ring-v3.png` (k 0, 0.5, 1), `council-zoom.png` (the council at 2.5 times), `arrival-1920.mp4`, `-1280.mp4` with sheets and end frames, `closing-1920.mp4`, `-1280.mp4` with sheets and end frames, `move/` (the move in at 1920 and 1280), `b6s1-with-orbit-1920.png` (beat 6 step 1 with S4's orbit round the ring), `phone-closing.png`.
+
+## Hand-back 2: list 1 (about 01:00 IST)
+
+- Landed: `71a57b7` (ART's tokens and Label; the council; stations in one size class; sparks, beads, the forecast's light; sunrise and dusk; the closing loop centred), `7b7d472` (`arrivalLights`), and the last commit (the closing page's lamps and floors in the look). Build and both type-checks pass.
+- Item 3, beat 6 step 1 with S4: the orbit and the ring read as one picture, tilted the same way (the ring's ry/rx 0.585, S4's orbit 0.573), nothing colliding (the year marks sit inside the orbit's near side). No tilt change. One small thing for S4: the ring's track is centred 0.044 r below `RING_STAGE.y` (22 of the box's 1000 units), so `ORBIT.cy = RING_STAGE.y + 0.044 * RING_STAGE.r` makes the two ellipses exactly concentric.
+- Item 4, the carried lights: for S1 (through the lead), the three report lights are `REPORT_LIGHT.garbage`, `.traffic`, `.dark` (amber, violet, rose), left to right in the story's order; `arrivalLights(life)` gives their place, size and colour on the arrival's last frame in the ring's box, and the ring stops drawing them on beat 1's first frame. The carry needs S1 (or ENGINE) to draw them at that place at t 0 of beat 1 step 1 and take them to the three places (the food court, Gate 2, the parking road) as the phones' screens; ENGINE knows the arrival box in the scene's units.
 
 ## Hand-back 1 (23:58 IST)
 
