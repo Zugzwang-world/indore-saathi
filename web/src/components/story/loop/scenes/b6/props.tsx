@@ -146,7 +146,7 @@ export function ribbonAt(i: number, open = 1): { x: number; y: number; s: number
 /** LOOP's ring track on the stage at its large size (ring/geom.ts at k 1, RING_STAGE's box 2r across 1,000 units). */
 const RU = RING_STAGE.r / 500
 /** ENGINE's `ring.scale` on 6.1: the large loop at 1.25 times RING_STAGE, so the track (and the nights on it) scale with it. */
-export const RING_SCALE = 1.25
+export const RING_SCALE = 1.35
 const TRACK = { cx: RING_STAGE.x, cy: RING_STAGE.y + 22 * RU * RING_SCALE, rx: 410 * RU * RING_SCALE, ry: 410 * 0.585 * RU * RING_SCALE }
 /** The orbit round the large loop: close round its track, clear of its stations and names, at the track's tilt. */
 export const ORBIT = { cx: TRACK.cx, cy: TRACK.cy + 6, rx: TRACK.rx + 50, ry: TRACK.ry + 36 } // the nights ring the loop just outside its floor, inside its stop names
