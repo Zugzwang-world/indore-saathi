@@ -5,6 +5,8 @@
 // lanterns on iron arms, each with a warm pool; haze between the layers; rim light on whatever faces a lamp.
 // Layers, far to near: sky (1), far city (0.9), the hall (0.68), the forecourt (0.54), the near ground (0.5), the dead lamp
 // and the calm (0.5), a foreground (0.2). Everything static is drawn once per time of day (KIT's Layer still).
+import type { ReactNode } from 'react'
+
 import type { View } from '../engine/kit'
 import { APRON, BLOCKS, CANOPY, HALL_TOP, LENS, ROADS, ROOF, TREES, WALLS } from './bcc-geo'
 import { Depth, PAINT, SET_GROUND as GROUND, Still, f1, palette, pts, rng, zoomFor, type Palette, type SetAnchor, type SetShot, type Time } from './common'
@@ -513,9 +515,20 @@ function Fore({ p }: { p: Palette }) {
   )
 }
 
+const KEYS: Time[] = ['dusk', 'night', 'dawn']
+const HOUR: Record<Time, number> = { dusk: 0, night: 1, dawn: 2 }
+/** The evening as one number: 0 dusk, 1 night, 2 dawn, and between. The two key times either side and how far between. */
+function hourOf(time: Time | undefined, hour: number | undefined) {
+  const h = Math.max(0, Math.min(2, hour ?? HOUR[time ?? 'dusk']))
+  const i = Math.min(1, Math.floor(h))
+  return { a: KEYS[i], b: KEYS[i + 1], f: Math.round((h - i) * 64) / 64 }
+}
+
 /** The light sources alone, at their places and depths: put inside the scene's KIT `Lights` for bloom. */
-export function BccLights(p: { time: Time; lamp?: number }) {
-  const pal = palette(p.time)
+export function BccLights(p: { time?: Time; hour?: number; lamp?: number }) {
+  const { a, b, f } = hourOf(p.time, p.hour)
+  const pal = palette(a)
+  const lampK = pal.lampK + (palette(b).lampK - pal.lampK) * f
   const gl = GATE_X - GATE_HALF, gr = GATE_X + GATE_HALF
   let glass = ''
   for (const x of [-560, -100, 690, 1600, 2100]) glass += lantern(head(x).x, head(x).y, 64).glass
@@ -524,29 +537,43 @@ export function BccLights(p: { time: Time; lamp?: number }) {
   const dead = lantern(head(LAMP_X).x, head(LAMP_X).y, 64).glass
   return (
     <Depth depth={0.5}>
-      <path d={glass} fill={pal.lamp} opacity={pal.lampK} />
-      {k > 0.01 && <path d={dead} fill={pal.lamp} opacity={k * pal.lampK} />}
+      <path d={glass} fill={pal.lamp} opacity={lampK} />
+      {k > 0.01 && <path d={dead} fill={pal.lamp} opacity={k * lampK} />}
     </Depth>
   )
 }
 
-export function BccSet(p: { time: Time; calm?: number; lamp?: number; crowd?: number; view: View; uid?: string; stalls?: boolean }) {
-  const pal = palette(p.time)
-  const id = `${p.uid ?? 'bcc'}-${p.time}`
+/**
+ * BCC. `time` picks dusk, night or dawn; `hour` (0 dusk, 1 night, 2 dawn, and between) runs one into the next inside the
+ * set: each layer is drawn once per key time and the later one laid over the earlier at the fraction between (only while
+ * between two keys does a layer paint twice). `lamp` 0..1 relights the dead lamp; `calm` 0..1 clears the jam's brake glow;
+ * `crowd` 0..1 fills the hall's doors; `stalls` false leaves the food court's stalls to the scene.
+ */
+export function BccSet(p: { time?: Time; hour?: number; calm?: number; lamp?: number; crowd?: number; view: View; uid?: string; stalls?: boolean }) {
+  const { a, b, f } = hourOf(p.time, p.hour)
+  const base = p.uid ?? 'bcc'
+  const A = { p: palette(a), id: `${base}-${a}` }, B = { p: palette(b), id: `${base}-${b}` }
+  const near = f < 0.5 ? A : B
   const stalls = p.stalls ?? true
   const crowd = Math.round(Math.max(0, Math.min(1, p.crowd ?? 1)) * 20) / 20
+  const two = (k: string, draw: (q: { p: Palette; id: string }) => ReactNode) => (
+    <>
+      {f < 1 && <Still k={`${A.id}-${k}`} draw={() => draw(A)} />}
+      {f > 0 && <g opacity={f}><Still k={`${B.id}-${k}`} draw={() => draw(B)} /></g>}
+    </>
+  )
   return (
     <g className="set-bcc">
-      <Depth depth={1} still name="BCC: the sky"><Still k={id} draw={() => <Sky p={pal} id={id} />} /></Depth>
-      <Depth depth={0.9} still name="BCC: the city"><Still k={id} draw={() => <FarCity p={pal} id={id} />} /></Depth>
-      <Depth depth={0.68} still name="BCC: the hall"><Still k={`${id}-${crowd}`} draw={() => <Hall p={pal} id={id} crowd={crowd} />} /></Depth>
-      <Depth depth={0.54} still name="BCC: the forecourt"><Still k={id} draw={() => <Forecourt p={pal} id={id} />} /></Depth>
-      <Depth depth={0.5} still name="BCC: the near ground"><Still k={`${id}-${stalls}`} draw={() => <Near p={pal} id={id} stalls={stalls} />} /></Depth>
+      <Depth depth={1} still name="BCC: the sky">{two('sky', (q) => <Sky {...q} />)}</Depth>
+      <Depth depth={0.9} still name="BCC: the city">{two('city', (q) => <FarCity {...q} />)}</Depth>
+      <Depth depth={0.68} still name="BCC: the hall">{two(`hall-${crowd}`, (q) => <Hall {...q} crowd={crowd} />)}</Depth>
+      <Depth depth={0.54} still name="BCC: the forecourt">{two('fore', (q) => <Forecourt {...q} />)}</Depth>
+      <Depth depth={0.5} still name="BCC: the near ground">{two(`near-${stalls}`, (q) => <Near {...q} stalls={stalls} />)}</Depth>
       <Depth depth={0.5} name="BCC: the dead lamp and the calm">
-        <DeadLamp p={pal} id={id} on={p.lamp ?? 0} />
-        <Calm p={pal} id={id} calm={p.calm ?? 0} />
+        <DeadLamp p={near.p} id={near.id} on={p.lamp ?? 0} />
+        <Calm p={near.p} id={near.id} calm={p.calm ?? 0} />
       </Depth>
-      <Depth depth={0.2} still name="BCC: the foreground"><Still k={id} draw={() => <Fore p={pal} />} /></Depth>
+      <Depth depth={0.2} still name="BCC: the foreground"><Still k={`${near.id}-fg`} draw={() => <Fore p={near.p} />} /></Depth>
     </g>
   )
 }

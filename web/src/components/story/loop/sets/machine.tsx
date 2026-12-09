@@ -73,7 +73,7 @@ export const NICHE_BOX = { w: NICHE_W, sill: FLOOR - 10, top: NICHE_SPRING - NIC
 /** The scalloped window for what comes from the city (buckets bay): centre, width, top, sill. */
 const WIN = { x: 1470, w: 170, spring: 260, rise: 92, sill: 400 }
 /** The great arch where the sheet hangs (history bay). */
-const GREAT = { x: 800, w: 1100, spring: 360, rise: 210, foot: FLOOR - 40 }
+const GREAT = { x: 800, w: 1100, spring: 340, rise: 220, foot: FLOOR - 40 }
 /** The garden's three openings (grove bay). */
 const GARDEN_X = [330, 800, 1270]
 const GARDEN = { w: 400, spring: FLOOR - 330, rise: 150 }
