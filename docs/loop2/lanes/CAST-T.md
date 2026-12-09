@@ -93,7 +93,7 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 | `RowStrip` | 788 x 34, centre | one place on one night: `place` glyph (foodcourt, gate, road, hall, place), its 18 beads in the buckets' groups (6, 3, 3, 3, 3): `shown` (fractional), `changed` indices amber; `count` that night's reports there as lit windows in a small dark house (up to six) |
 | `Lantern` | 76 x 120, centre, its hook 64 above | a model: violet glass (ART's `MODEL`) under an iron cap. `kind` (demand a globe, ttf a tall lantern with clock ticks, doubt a diamond with an eye), `agent` (its icon in the glass, in the agent's colour), `lit`, `k` (forming) |
 | `Pool` | radius 140 at chance 1 (soft, to where it fades), centre | the forecast as the models' light: `chance` (area in proportion), `k` (grows from nothing), `tilt`, `color` (default the forecast's violet; pass amber only where a report changed it) |
-| `TenEvenings` | 236 x 110 (two rows of five), centre | each evening a little dusk sky over a lamp; `lit` (fractional) fills from the left, column by column; `rows` 2 (default) or 1 |
+| `TenEvenings` | 236 x 110 (two rows of five), centre | each evening a little sky over a lamp; `lit` (fractional) fills from the left, column by column; `rows` 2 (default) or 1; `tone` 'model' (default: the models' violet-white, a forecast) or 'amber' (the citizen's dusk); `tones[i]` overrides one evening (amber where a report changed it); `color` replaces the lamp's glow |
 | `Pin` | 48 x 66, tip | a drop of light with a bright heart; `closed` 0..1 turns it the chief's green and draws the tick; `color` |
 | `CalendarPage` | 160 x 180, centre | warm paper, the month on a rani band; `day`, `month`, `weekday` (default: the summit's evening), `mark` 0..1 rings the day in red, `r` (a swing) |
 | `StopIcon` | 48 across, centre | `stop` 0..4, `on` 0..1 (lights amber with a glow) |
@@ -121,6 +121,8 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 - 00:04 No ink outlines: the silhouettes that had an outline or an offset rim copy (vessels, bin, car, cart, lantern glass, the chief's coat, the agent's glass) use ART's `RimShape` on the key's side; inner lines (a bin's ribs, a box's planks, a basket's weave) are in the material's shade tone. Iron parts (a lamp's frame, a lantern's cap and bar, an arm) stay as stroked shapes in IRON's shade: they are the thing, not an outline. The report card has no border; its dashed cream outline appears only as it drains (beat 2's hold).
 - 00:05 The night tile follows panel 06: a window shape (36 x 42, round corners), history's nights in cream at varying brightness, tonight in amber with a glow; a night's kind is only a faint mark in the pane, so a wall of hundreds reads as windows, not icons.
 - 00:05 Lanterns are the models, so they are violet (ART: violet is the models); the agent shows only as its icon's colour in the glass. The forecast's pool defaults to the models' violet; beat 5 already passes its own colours.
+- 00:38 (list 2) Ten evenings take a `tone`, 'model' by default, so beat 5's forecast is not amber on every place; one evening can be amber (`tones`). S1 can drop its stand-in.
+- 00:40 (list 2) The reading test in ART's night and machine (sheet pages 10 and 11: the wide shot, then 48 px): the only piece that vanished was the dead lamp's iron post and neck on the machine's dark. Its rim now holds when it is dead (the iron catches the other lamps), and every rim keeps at least ART's wide width on the stage (`rimW(s)` in `things/base.ts`), so a rim does not shrink away at the wide shot or at 48 px.
 - 00:06 The vessels' measures are `VESSEL_GEOM`, so a scene can import ART's `VESSEL` (each bucket's vessel and tone) and the cast together.
 
 ## Commits
@@ -136,3 +138,4 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 - `84195c2` 23:58 follow-through (the lamp's and the lanterns' swing, the pin's and the agent's squash); `Spark` (a report in flight in its colour).
 - (merge of loop2 at `fcd206f`: ART) then `8618283` 00:05 every colour from ART's tokens, no ink outlines, ART's Bead, NightTile as panel 06's window, violet lanterns and pool, the warm phone.
 - `346a8fb` 00:06 the vessels' measures renamed `VESSEL_GEOM`.
+- (merge of loop2) then list 2: ten evenings' `tone` and `tones`; rims that hold at small sizes; the dead lamp's rim; sheet pages 10 and 11 (the reading test in ART's night and machine).

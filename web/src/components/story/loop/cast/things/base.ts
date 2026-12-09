@@ -3,7 +3,7 @@
 // an auto drawn at the same s stand in true proportion to the person beside them. The system's pieces (chief, agents,
 // tokens, lanterns...) have their own sizes, given on each. Pure: no clock, no randomness.
 import { C, tf } from '../../engine/kit'
-import { AGENT, BEAD, BRASS, CANE, CLAY, CLOTH, GLASS, IRON, LAMP, MODEL, NIGHT, PHONE, PRINT, RED, SHADOW, STEEL, TIME, WOOD, WORKWEAR, mixLab } from '../../art'
+import { AGENT, BEAD, BRASS, CANE, CLAY, CLOTH, GLASS, IRON, LAMP, LIGHT, MODEL, NIGHT, PHONE, PRINT, RED, SHADOW, STEEL, TIME, WOOD, WORKWEAR, mixLab } from '../../art'
 
 export { C, tf }
 
@@ -22,6 +22,9 @@ export const SHOT = { wide: 90 / PERSON_H, middle: 1, close: 420 / PERSON_H } as
 
 export const rad = (d: number) => (d * Math.PI) / 180
 export const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
+/** A rim's width in a piece's own units at scale s: ART's middle width at s 1, and never under ART's wide width on
+ * the stage, so a silhouette keeps its rim at the wide shot and at 48 px (it would shrink with the piece otherwise). */
+export const rimW = (s = 1, at = LIGHT.rim.middle) => Math.max(at, LIGHT.rim.wide / Math.max(0.05, s))
 export const mix = (a: number, b: number, p: number) => a + (b - a) * p
 /** A pose's joint, 0 when missing. */
 export const j = (p: Pose | undefined, k: string, d = 0) => (p && p[k] !== undefined ? p[k] : d)

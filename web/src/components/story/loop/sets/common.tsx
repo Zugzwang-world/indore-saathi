@@ -1,7 +1,7 @@
 // SETS (B14): what the three sets share: the anchor and shot types, the shot sizes, depth layers, a seeded random, the
 // times of day and the palette from ART's tokens (loop/art/). Units are the safe area's (1600 x 900, ground at 760).
 import { memo, type ReactNode } from 'react'
-import { CLOTH, FOLIAGE, HALL, IRON, LAMP, ROAD, SET_TIME, SHADOW, STONE, TIME, WOOD, inLight, mixLab, shade, type TimeOfDay } from '../art'
+import { CLOTH, FOLIAGE, HALL, IRON, LAMP, ROAD, SET_TIME, SHADOW, STONE, TIME, WOOD, inLight, mixLab, shade, skyBetween, type TimeOfDay } from '../art'
 import { Layer } from '../kit'
 
 /** B14's safe area (the brief's contract for engine/kit.ts: SAFE_W 1600, SAFE_H 900, GROUND 760). The sets draw in these
@@ -91,7 +91,7 @@ export function palette(time: Time) {
     key: T.key,
     sun: tod === 'gold' || tod === 'sunrise' ? 1 : tod === 'firstLight' ? 0.35 : 0,
     haze: T.haze,
-    hazeK: T.hazeO,
+    hazeK: T.hazeO * (tod === 'gold' || tod === 'sunrise' ? 0.6 : 1),
     far: T.far,
     far2: mixLab(T.far, T.haze, 0.18),
     farTop: mixLab(T.far, T.haze, 0.32),
@@ -99,7 +99,7 @@ export function palette(time: Time) {
     windows: lampK,
     /** The hall: glass lit from inside (top to bottom), clad floors, roof, mullions. */
     glass: LAMP.hall,
-    glassK: 0.5 + 0.5 * lampK,
+    glassK: tod === 'gold' || tod === 'sunrise' ? 0.55 : 0.5 + 0.5 * lampK,
     clad: L(HALL.wall, 0.5),
     clad2: L(HALL.roofEdge, 0.45),
     finLit: LAMP.pool,
@@ -107,14 +107,14 @@ export function palette(time: Time) {
     mullion: HALL.mullion,
     rim: T.rim,
     ground: [T.ground, shade(T.ground, -0.06)],
-    ground2: L(ROAD.pavement, 0.5),
+    ground2: L(ROAD.pavement, 0.4),
     road: [L(ROAD.pool, 0.55), L(ROAD.asphalt, 0.6), shade(L(ROAD.asphalt, 0.4), -0.04)],
     kerb: L(ROAD.kerb, 0.5),
     kerbHi: mixLab(STONE.lit, T.rim, 0.4),
     paint: ROAD.marking,
     iron: L(IRON.base, 0.3),
     ironHi: T.rim,
-    stone: L(STONE.base, 0.3),
+    stone: L(STONE.base, 0.22),
     stoneHi: L(STONE.lit, 0.4),
     /** Lamps: the lantern's lit glass, its halo's three stops, how strong lamps are at this hour; a dead lamp's glass. */
     lamp: LAMP.glass,
@@ -125,7 +125,7 @@ export function palette(time: Time) {
     leafRim: FOLIAGE.lampRim,
     trunk: L(WOOD.shade, 0.3),
     awning: [CLOTH.marigold.base, CLOTH.rose.base],
-    stallIn: mixLab(LAMP.pool, WOOD.base, 0.3),
+    stallIn: mixLab(LAMP.pool, WOOD.base, 0.5),
     cloth: [CLOTH.rose, CLOTH.marigold, CLOTH.sky, CLOTH.leaf, CLOTH.rani, CLOTH.cotton, CLOTH.indigo, CLOTH.maroon].map((c) => L(c.base, 0.35)),
     /** The jam's tail lights: ember, not the red pen (ART: red marks a report and nothing else). */
     brake: mixLab(LAMP.ember, CLOTH.maroon.lit, 0.35),
@@ -133,3 +133,20 @@ export function palette(time: Time) {
   }
 }
 export type Palette = ReturnType<typeof palette>
+
+/** How far the sun leads, 0..1 (0 up to first light, 1 at gold and sunrise): rims turn to its side, low in the east, on the left of the picture. */
+export const sunK = (p: Palette) => Math.max(0, Math.min(1, (p.sun - 0.35) / 0.65))
+
+/** Two key times' palettes blended in OKLab (ART's rule): colours with mixLab, numbers linearly, the sky with skyBetween. */
+export function blendPalette(a: Palette, b: Palette, f: number): Palette {
+  if (f <= 0 || a.tod === b.tod) return a
+  if (f >= 1) return b
+  const mix = (x: unknown, y: unknown): unknown => {
+    if (typeof x === 'string' && typeof y === 'string') return x[0] === '#' && y[0] === '#' && x.length === 7 && y.length === 7 ? mixLab(x, y, f) : f < 0.5 ? x : y
+    if (typeof x === 'number' && typeof y === 'number') return x + (y - x) * f
+    if (Array.isArray(x) && Array.isArray(y)) return x.map((v, i) => mix(v, y[i]))
+    if (x && y && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, mix(v, (y as Record<string, unknown>)[k])]))
+    return x
+  }
+  return { ...(mix(a, b) as Palette), tod: a.tod, sky: skyBetween(a.tod, b.tod, f) }
+}

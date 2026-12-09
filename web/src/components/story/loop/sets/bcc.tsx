@@ -10,11 +10,13 @@ import type { ReactNode } from 'react'
 import type { View } from '../engine/kit'
 import { APRON, BLOCKS, CANOPY, HALL_TOP, LENS, ROADS, ROOF, TREES, WALLS } from './bcc-geo'
 import { Haze } from '../art'
-import { Depth, PAINT, SET_GROUND as GROUND, Still, f1, hourOf, palette, pts, rng, zoomFor, type Palette, type SetAnchor, type SetShot, type Time } from './common'
+import { Depth, PAINT, SET_GROUND as GROUND, Still, blendPalette, f1, hourOf, palette, pts, rng, sunK, zoomFor, type Palette, type SetAnchor, type SetShot, type Time } from './common'
 
 const HZ = LENS.hz
 /** Where the sun comes up at gold and sunrise: ART's key, low behind the city on the left (TIME.gold.key.x of the frame). */
 const SUN_X = 1600 * 0.25
+/** Where the sky's gradient starts (its zenith): the wide shot's top edge, so the bright band sits low as in ART's panels 01, 11, 14. */
+const SKY_TOP = 0
 /** The near ground's lines (safe-area units): the footpath's back, the kerb, the road's far kerb. */
 const PATH_Y = 742
 const KERB_Y = 780
@@ -120,7 +122,7 @@ function postPath(x: number, side = 1) {
 function Defs({ p, id }: { p: Palette; id: string }) {
   return (
     <defs>
-      <linearGradient id={`${id}-sky`} x1="0" y1={-260} x2="0" y2={HZ + 30} gradientUnits="userSpaceOnUse">
+      <linearGradient id={`${id}-sky`} x1="0" y1={SKY_TOP} x2="0" y2={HZ + 30} gradientUnits="userSpaceOnUse">
         {p.sky.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />)}
       </linearGradient>
       <linearGradient id={`${id}-haze`} x1="0" y1="0" x2="0" y2="1">
@@ -176,7 +178,6 @@ function Sky({ p, id }: { p: Palette; id: string }) {
   }
   return (
     <>
-      <Defs p={p} id={id} />
       <rect x={PAINT.x0} y={PAINT.y0} width={PAINT.x1 - PAINT.x0} height={HZ + 120 - PAINT.y0} fill={`url(#${id}-sky)`} />
       <path d={stars} fill={p.star} opacity={p.stars * 0.55} />
       <path d={bright} fill={p.star} opacity={p.stars * 0.9} />
@@ -186,12 +187,12 @@ function Sky({ p, id }: { p: Palette; id: string }) {
             <radialGradient id={`${id}-sun`}>
               <stop offset="0" stopColor={p.glow[0]} stopOpacity={0.95 * p.sun} />
               <stop offset="0.06" stopColor={p.glow[0]} stopOpacity={0.8 * p.sun} />
-              <stop offset="0.2" stopColor={p.glow[1]} stopOpacity={0.45 * p.sun} />
-              <stop offset="0.5" stopColor={p.glow[2]} stopOpacity={0.18 * p.sun} />
+              <stop offset="0.2" stopColor={p.glow[1]} stopOpacity={0.32 * p.sun} />
+              <stop offset="0.5" stopColor={p.glow[2]} stopOpacity={0.1 * p.sun} />
               <stop offset="1" stopColor={p.glow[2]} stopOpacity="0" />
             </radialGradient>
           </defs>
-          <ellipse cx={SUN_X} cy={HZ - 20} rx={1100} ry={520} fill={`url(#${id}-sun)`} />
+          <ellipse cx={SUN_X} cy={HZ - 20} rx={900} ry={400} fill={`url(#${id}-sun)`} />
           <circle cx={SUN_X} cy={HZ - 28} r={34} fill={p.glow[0]} opacity={p.sun} />
         </>
       )}
@@ -251,13 +252,13 @@ function FarCity({ p, id }: { p: Palette; id: string }) {
 }
 
 /** A round tree of light and leaf: trunk, a rim of warm light on its top and lamp side, then the leaf. As path strings. */
-function treePaths(x: number, y: number, top: number, r: number, seed: number, rimDir: number) {
+function treePaths(x: number, y: number, top: number, r: number, seed: number, rimDir: number, low = false) {
   const q = rng(seed)
   const blobs: [number, number, number][] = [[0, 0, 1], [-0.55, 0.25, 0.72], [0.55, 0.2, 0.76], [0.1, -0.45, 0.7], [-0.3, -0.3, 0.6]]
   let rim = '', leaf = '', leaf2 = ''
   blobs.forEach(([dx, dy, k], j) => {
     const cx = x + dx * r * (0.9 + q() * 0.2), cy = top + dy * r, rr = r * k * 0.62
-    rim += dot(cx + rimDir * r * 0.06, cy - r * 0.05, rr)
+    rim += low ? dot(cx + rimDir * r * 0.11, cy - r * 0.02, rr) : dot(cx + rimDir * r * 0.06, cy - r * 0.05, rr)
     if (j % 2) leaf2 += dot(cx, cy, rr)
     else leaf += dot(cx, cy, rr)
   })
@@ -268,10 +269,12 @@ function treePaths(x: number, y: number, top: number, r: number, seed: number, r
 /** The hall: BCC's outline in perspective, a glass base lit from inside, clad floors whose slots glow, the roof, its trees. */
 function Hall({ p, id, crowd }: { p: Palette; id: string; crowd: number }) {
   const lines = (q: [[number, number], [number, number]][]) => q.map(([a, b]) => line(a, b)).join('')
-  let trunks = '', rims = '', leaf = '', leaf2 = ''
+  let trunks = '', rims = '', leaf = '', leaf2 = '', sunRims = ''
+  const sk = sunK(p)
   for (const t of TREES) {
     const tp = treePaths(t.foot[0], t.foot[1], t.top[1], t.r, t.seed, t.foot[0] < 860 ? 1 : -1)
     trunks += tp.trunk; rims += tp.rim; leaf += tp.leaf; leaf2 += tp.leaf2
+    sunRims += treePaths(t.foot[0], t.foot[1], t.top[1], t.r, t.seed, -1, true).rim
   }
   // The crowd at the hall's doors: small figures against the glow (backdrop scale), as many as `crowd` asks.
   const r = rng(3)
@@ -300,6 +303,7 @@ function Hall({ p, id, crowd }: { p: Palette; id: string; crowd: number }) {
       {WALLS.map((w, i) => (
         <g key={i}>
           <path d={poly(w.clad)} fill={w.east ? p.clad : p.clad2} />
+          {sk > 0 && !w.east && <path d={poly(w.clad)} fill={p.rim} opacity={0.18 * sk} />}
           <path d={w.slots.map(poly).join('')} fill={p.finLit} opacity={0.75 * p.glassK} />
           <path d={lines(w.fins)} stroke={p.clad2} strokeWidth={2.2} />
           <path d={poly(w.trim)} fill={p.clad2} />
@@ -315,7 +319,8 @@ function Hall({ p, id, crowd }: { p: Palette; id: string; crowd: number }) {
       <path d={bodies} fill={p.iron} opacity={0.85} />
       <path d={heads} fill={p.iron} opacity={0.9} />
       <path d={trunks} fill={p.trunk} />
-      <path d={rims} fill={p.leafRim} opacity={0.55} />
+      {sk < 1 && <path d={rims} fill={p.leafRim} opacity={0.55 * (1 - sk)} />}
+      {sk > 0 && <path d={sunRims} fill={p.rim} opacity={0.6 * sk} />}
       <path d={leaf} fill={p.leaf[0]} />
       <path d={leaf2} fill={p.leaf[1]} />
     </>
@@ -347,10 +352,12 @@ function Forecourt({ p, id }: { p: Palette; id: string }) {
   let bars = ''
   for (let x = PAINT.x0; x < FOOD_X0 - 30; x += 14) if (x < GATE_X - GATE_HALF - 30 || x > GATE_X + GATE_HALF + 30) bars += `M${x} ${RY - 34}v34`
   // Trees inside the compound, at the forecourt's scale: two left of the gate, one by the food court.
-  let trunks = '', rims = '', leaf = '', leaf2 = ''
+  let trunks = '', rims = '', leaf = '', leaf2 = '', sunRims = ''
+  const sk = sunK(p)
   for (const [x, y, rr, seed] of [[120, 690, 70, 1], [610, 686, 62, 2], [1190, 684, 58, 3], [-260, 692, 74, 4], [1880, 690, 70, 5]] as const) {
     const tp = treePaths(x, y, y - rr * 2.3, rr, seed, x < LAMP_X ? 1 : -1)
     trunks += tp.trunk; rims += tp.rim; leaf += tp.leaf; leaf2 += tp.leaf2
+    sunRims += treePaths(x, y, y - rr * 2.3, rr, seed, -1, true).rim
   }
   return (
     <>
@@ -358,7 +365,8 @@ function Forecourt({ p, id }: { p: Palette; id: string }) {
       <path d={drive} fill={p.road[1]} />
       {pools.map((q, i) => <ellipse key={i} cx={q.x} cy={q.y} rx={q.r * 1.6} ry={q.r * 0.3} fill={`url(#${id}-pool)`} />)}
       <path d={trunks} fill={p.trunk} />
-      <path d={rims} fill={p.leafRim} opacity={0.5} />
+      {sk < 1 && <path d={rims} fill={p.leafRim} opacity={0.5 * (1 - sk)} />}
+      {sk > 0 && <path d={sunRims} fill={p.rim} opacity={0.6 * sk} />}
       <path d={leaf} fill={p.leaf[0]} />
       <path d={leaf2} fill={p.leaf[1]} />
       <path d={posts} stroke={p.iron} strokeWidth={4} />
@@ -375,6 +383,7 @@ function Forecourt({ p, id }: { p: Palette; id: string }) {
 
 /** The near ground: the footpath, the kerb and the road across the front; the lanterns that work; Gate 2; the food court. */
 function Near({ p, id, stalls }: { p: Palette; id: string; stalls: boolean }) {
+  const sk = sunK(p)
   const lit = [-560, -100, 690, 1600, 2100]
   const r = rng(5)
   const gl = GATE_X - GATE_HALF, gr = GATE_X + GATE_HALF
@@ -433,14 +442,16 @@ function Near({ p, id, stalls }: { p: Palette; id: string; stalls: boolean }) {
       {lit.map((x) => { const h = head(x); return <ellipse key={x} cx={h.x} cy={812} rx={230} ry={58} fill={`url(#${id}-pool)`} /> })}
       <ellipse cx={GATE_X} cy={PATH_Y + 10} rx={260} ry={36} fill={`url(#${id}-pool)`} opacity={0.8} />
       {/* Contact shadows: posts, pillars, stalls. */}
-      {[...lit, gl, gr].map((x) => <ellipse key={`s${x}`} cx={x} cy={PATH_Y + 2} rx={34} ry={7} fill={`url(#${id}-shadow)`} />)}
+      {[...lit, gl, gr].map((x) => <ellipse key={`s${x}`} cx={x + 40 * sk} cy={PATH_Y + 2} rx={34 + 36 * sk} ry={7} fill={`url(#${id}-shadow)`} />)}
       {/* Gate 2: the grille pushed open, the pillars with their rim, the iron arch, the pillar lanterns. */}
       <path d={grille} stroke={p.iron} strokeWidth={3.4} />
       <path d={`M${gl - 210} ${PATH_Y - 106}H${gl - 30}M${gl - 210} ${PATH_Y - 10}H${gl - 30}`} stroke={p.iron} strokeWidth={5} />
       {[gl, gr].map((x) => (
         <g key={x}>
           <rect x={x - PW / 2} y={PATH_Y - PH} width={PW} height={PH} fill={p.stone} />
-          <rect x={x - PW / 2 + (x === gl ? PW - 5 : 0)} y={PATH_Y - PH} width={5} height={PH} fill={p.rim} opacity={0.35} />
+          {sk < 1 && <rect x={x - PW / 2 + (x === gl ? PW - 5 : 0)} y={PATH_Y - PH} width={5} height={PH} fill={p.rim} opacity={0.35 * (1 - sk)} />}
+          {sk > 0 && <rect x={x - PW / 2} y={PATH_Y - PH} width={7} height={PH} fill={p.rim} opacity={0.6 * sk} />}
+          {sk > 0 && <rect x={x} y={PATH_Y - PH} width={PW / 2} height={PH} fill={p.shadow} opacity={0.2 * sk} />}
           <rect x={x - PW / 2 - 7} y={PATH_Y - PH - 4} width={PW + 14} height={14} fill={p.stoneHi} />
           <rect x={x - PW / 2 - 4} y={PATH_Y - 22} width={PW + 8} height={22} fill={p.stoneHi} />
         </g>
@@ -451,7 +462,7 @@ function Near({ p, id, stalls }: { p: Palette; id: string; stalls: boolean }) {
       <path d={dot(crown[0], crown[1] - 10, 9)} fill={p.iron} />
       {/* The lantern posts. */}
       <path d={posts} fill="none" stroke={p.iron} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
-      <path d={posts} fill="none" stroke={p.ironHi} strokeWidth={2} opacity={0.3} transform="translate(3 0)" />
+      <path d={posts} fill="none" stroke={p.ironHi} strokeWidth={2} opacity={0.3 + 0.2 * sk} transform={`translate(${f1(3 - 6 * sk)} 0)`} />
       {lit.map((x) => <rect key={`b${x}`} x={x - 12} y={PATH_Y - 26} width={24} height={26} rx={4} fill={p.iron} />)}
       {lit.map((x) => { const h = head(x); return <ellipse key={`h${x}`} cx={h.x} cy={h.y} rx={120} ry={120} fill={`url(#${id}-glow)`} /> })}
       {[gl, gr].map((x) => <ellipse key={`g${x}`} cx={x} cy={PATH_Y - PH - 34} rx={70} ry={70} fill={`url(#${id}-glow)`} />)}
@@ -551,27 +562,25 @@ export function BccLights(p: { time?: Time; hour?: number; lamp?: number }) {
 
 /**
  * BCC. `time` picks one of ART's times (dusk, night, gold...; SETS' `dawn` is `gold`); `hour`, a number in TIME's order
- * (SET_HOURS: dusk 1, night 2, late 4, firstLight 5, gold 6), runs one into the next inside the set: each layer is drawn
- * once per key time and the later laid over the earlier at the fraction between (only between two keys does a layer
- * paint twice). `children` are drawn between the near ground and the foreground (the cast stands there). `lamp` 0..1 relights the dead lamp; `calm` 0..1 clears the jam's brake glow;
+ * (SET_HOURS: dusk 1, night 2, late 4, firstLight 5, gold 6), runs one into the next inside the set: the two key times'
+ * palettes blend in OKLab (ART's rule) and the set is drawn once, each layer redrawn only as the blend steps (64 a key). `children` are drawn between the near ground and the foreground (the cast stands there). `lamp` 0..1 relights the dead lamp; `calm` 0..1 clears the jam's brake glow;
  * `crowd` 0..1 fills the hall's doors; `stalls` false leaves the food court's stalls to the scene.
  */
 export function BccSet(p: { time?: Time; hour?: number; calm?: number; lamp?: number; crowd?: number; view: View; uid?: string; stalls?: boolean; children?: ReactNode }) {
   const { a, b, f } = hourOf(p.time, p.hour)
   const base = p.uid ?? 'bcc'
   const A = { p: palette(a), id: `${base}-${a}` }, B = { p: palette(b), id: `${base}-${b}` }
-  const near = f < 0.5 ? A : B
+  const M = blendPalette(A.p, B.p, f)
+  const mix = `${base}-${a}-${b}-${f}`
+  const near = { p: M, id: A.id }
   const stalls = p.stalls ?? true
   const crowd = Math.round(Math.max(0, Math.min(1, p.crowd ?? 1)) * 20) / 20
-  const two = (k: string, draw: (q: { p: Palette; id: string }) => ReactNode) => (
-    <>
-      {f < 1 && <Still k={`${A.id}-${k}`} draw={() => draw(A)} />}
-      {f > 0 && <g opacity={f}><Still k={`${B.id}-${k}`} draw={() => draw(B)} /></g>}
-    </>
-  )
+  const two = (k: string, draw: (q: { p: Palette; id: string }) => ReactNode) => <Still k={`${mix}-${k}`} draw={() => draw(near)} />
   return (
     <g className="set-bcc">
-      <Depth depth={1} still name="BCC: the sky">{two('sky', (q) => <Sky {...q} />)}</Depth>
+      <Depth depth={1} still name="BCC: the sky">
+        <Still k={`${mix}-sky`} draw={() => <><Defs p={M} id={A.id} /><Sky p={M} id={A.id} /></>} />
+      </Depth>
       <Depth depth={0.9} still name="BCC: the city">{two('city', (q) => <FarCity {...q} />)}</Depth>
       <Depth depth={0.68} still name="BCC: the hall">{two(`hall-${crowd}`, (q) => <Hall {...q} crowd={crowd} />)}</Depth>
       <Depth depth={0.54} still name="BCC: the forecourt">{two('fore', (q) => <Forecourt {...q} />)}</Depth>
@@ -581,7 +590,7 @@ export function BccSet(p: { time?: Time; hour?: number; calm?: number; lamp?: nu
         <Calm p={near.p} id={near.id} calm={p.calm ?? 0} />
       </Depth>
       {p.children}
-      <Depth depth={0.2} still name="BCC: the foreground"><Still k={`${near.id}-fg`} draw={() => <Fore p={near.p} />} /></Depth>
+      <Depth depth={0.2} still name="BCC: the foreground"><Still k={`${mix}-fg`} draw={() => <Fore p={near.p} />} /></Depth>
     </g>
   )
 }

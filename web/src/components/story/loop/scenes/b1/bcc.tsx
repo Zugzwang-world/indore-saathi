@@ -1,14 +1,34 @@
 // BCC on summit night, as beats 1 and 5 see it (S1): SETS's BccSet (the hall, the forecourt, the near ground with the dead
 // lamp, Gate 2 and the food court), and on its near ground CAST's people and things where SETS's anchors put them. A picture
-// of its state: it never reads the clock. Dusk to night is the dusk set under the night set, faded (SETS has three times).
+// of its state: it never reads the clock. Dusk to night is one set by its hour (SET_HOURS: dusk to night); the cast is the
+// set's children (under its foreground), and the set's lights and the scene's own share one bloom.
 import type { ReactNode } from 'react'
 import { AUTO_SEAT, Auto, Bin, Car, Citizen, type Pose } from '../../cast'
-import { Layer, sway } from '../../kit'
-import { BccSet } from '../../sets'
+import type { Light } from '../../cast/people'
+import { idle } from '../../cast/people/acts'
+import { LAMP, LIGHT } from '../../art'
+import { Layer, Lights, sway } from '../../kit'
+import { BccLights, BccSet, SET_HOURS } from '../../sets'
 import type { View } from '../../engine/kit'
-import { DEPTH, SPOT, sAt } from './staging'
+import { CHEAT, DEPTH, SPOT, sAt } from './staging'
 
-export interface Who { pose: Pose; dx?: number }
+export interface Who {
+  pose: Pose
+  dx?: number
+  /** The light the figure stands in (CAST-P's Light); default its place's own (IN_LIGHT). */
+  light?: Light
+}
+
+/**
+ * Each place's light at night (CAST-P, 00:08: people read dark at night, so a figure inside a lamp's pool is raised to
+ * about 0.75): the food court under its lamps and strings, the auto under Gate 2's lanterns, and the parking road dark,
+ * her face lit only by her phone.
+ */
+export const IN_LIGHT: Record<'man' | 'passenger' | 'woman', Light> = {
+  man: { k: 0.75, side: 1, color: LAMP.warm, rim: 0.9 },
+  passenger: { k: 0.62, side: 1, color: LAMP.warm, rim: 0.7 },
+  woman: { k: 0.42, side: -1, rim: 0.6 },
+}
 
 export interface BccState {
   /** 0 dusk, 1 night. */
@@ -17,8 +37,10 @@ export interface BccState {
   lamp: number
   /** The food court's bins: 1 overflowing, 0 emptied. */
   heap: number
-  /** Gate 2's queue: how far the cars have rolled on (units); 0 stuck. */
+  /** Gate 2's queue: how far the auto has rolled on (units); 0 stuck. */
   roll: number
+  /** How far the two cars have rolled on (default roll): they go on out of the frame, clear of the crews. */
+  rollCars?: number
   /** The evening's calm (SETS): 0 the jam's brake lights redden the road, 1 gone. */
   calm?: number
   man?: Who
@@ -26,41 +48,44 @@ export interface BccState {
   woman?: Who
   /** Extra things on the near ground (crews in beat 5), drawn over the people. */
   add?: ReactNode
+  /** The scene's own light sources (sparks, phones, the relit lamp's heart), in the set's one bloom; in the camera's units. */
+  glow?: ReactNode
   life: number
   view: View
   uid?: string
 }
 
-const CAR_COLOR = ['#C8D2E0', '#D35F5F', '#5E7FA8']
+const CAR_COLOR = ['#D35F5F', '#5E7FA8']
 
 export function Bcc(s: BccState) {
   const n = Math.max(0, Math.min(1, s.night))
-  const breath = (seed: number) => 0.5 + 0.5 * sway(seed, s.life, 0.27)
-  const posed = (w: Who | undefined, seed: number): Pose | undefined => (w ? { breath: breath(seed), ...w.pose } : undefined)
-  const brake = (i: number) => (s.roll > 4 ? 0 : 0.6 + 0.4 * Math.max(0, sway(40 + i, s.life, 0.6)))
+  const posed = (w: Who | undefined, seed: number): Pose | undefined => (w ? { ...idle(s.life, seed), ...w.pose } : undefined)
+  const rollCars = s.rollCars ?? s.roll
+  const brake = (i: number) => (rollCars > 4 ? 0 : 0.6 + 0.4 * Math.max(0, sway(40 + i, s.life, 0.6)))
   const set = { calm: s.calm ?? 0, lamp: s.lamp, view: s.view }
   const at = (a: { x: number; y: number; s: number }, dx = 0) => ({ x: a.x + dx, y: a.y, s: sAt(a) })
+  const hour = SET_HOURS.dusk + (SET_HOURS.night - SET_HOURS.dusk) * n
   return (
     <g>
-      {n < 1 && <BccSet time="dusk" uid={`${s.uid ?? 's1'}-d`} {...set} />}
-      {n > 0 && (
-        <g opacity={n}>
-          <BccSet time="night" uid={`${s.uid ?? 's1'}-n`} {...set} />
-        </g>
-      )}
+      <BccSet hour={hour} uid={s.uid ?? 's1'} {...set}>
       <Layer depth={DEPTH.near}>
         {SPOT.queue.map((q, i) => (
-          <Car key={i} {...at(q, s.roll * (1 + 0.1 * i))} color={CAR_COLOR[i]} brake={brake(i)} lights={0.4 + 0.6 * n} />
+          <Car key={i} {...at(q, rollCars * (1 + 0.1 * i))} color={CAR_COLOR[i]} brake={brake(i)} lights={0.4 + 0.6 * n} />
         ))}
         <Auto {...at(SPOT.auto, s.roll)} lights={0.4 + 0.6 * n}>
-          {s.passenger && <Citizen who="auto" x={AUTO_SEAT.x + (s.passenger.dx ?? 0)} y={AUTO_SEAT.y} s={1} pose={posed(s.passenger, 17)} />}
+          {s.passenger && <Citizen who="auto" x={AUTO_SEAT.x + (s.passenger.dx ?? 0)} y={AUTO_SEAT.y} s={1} pose={posed(s.passenger, 17)} light={s.passenger.light ?? IN_LIGHT.passenger} />}
         </Auto>
         <Bin {...at(SPOT.bins, 12)} full={s.heap} />
         <Bin {...at(SPOT.bins, 34)} full={s.heap * 0.8} />
-        {s.man && <Citizen who="foodcourt" {...at(SPOT.man, s.man.dx)} pose={posed(s.man, 11)} />}
-        {s.woman && <Citizen who="road" {...at(SPOT.woman, s.woman.dx)} pose={posed(s.woman, 23)} />}
+        {s.man && <Citizen who="foodcourt" {...at(SPOT.man, s.man.dx)} pose={posed(s.man, 11)} light={s.man.light ?? IN_LIGHT.man} />}
+        {s.woman && <Citizen who="road" {...at(SPOT.woman, s.woman.dx)} s={sAt(SPOT.woman) * CHEAT} pose={posed(s.woman, 23)} light={s.woman.light ?? IN_LIGHT.woman} />}
         {s.add}
       </Layer>
+      </BccSet>
+      <Lights mode={LIGHT.bloom.world} blur={LIGHT.bloom.blur}>
+        <BccLights hour={hour} lamp={s.lamp} />
+        {s.glow}
+      </Lights>
     </g>
   )
 }
