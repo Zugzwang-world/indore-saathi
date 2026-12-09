@@ -98,7 +98,7 @@ function Scene({ t, life, view, say, fig, summit: sm, uid }: SceneArgs) {
             {/* the sheet's axes, named faintly while the counts run: nights running down, places and time slots across */}
             <SheetAxes say={say} o={0.6 * phase(t, FILL.at, 400, 'out') * (1 - phase(t, ledgerAt, 400, 'inOut'))} />
             <Ledger t={t} at={ledgerAt} tonightAt={TONIGHT_AT} names={['recent', 'time', 'calendar', 'weather', 'now'].map(sayB2)} col={say('col')}
-              tonight={say('tonight')} sm={sm} fig={fig} />
+              tonight={say('tonight')} sm={sm} fig={fig} say={say} />
           </MachineSet>
         </g>
       )}

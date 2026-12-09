@@ -16,7 +16,6 @@ const H = figs.history
 const PICK = ['2026-07-03|BCC Gate 2', '2026-07-18|BCC Food Court', '2026-07-26|56 Dukan', '2026-09-05|BCC Food Court',
   '2026-09-19|Chhatri Bagh', '2026-09-27|56 Dukan']
 const ROWS = PICK.map((p) => H.rows.find((r) => `${r.date}|${r.place}` === p)).filter((r): r is (typeof H.rows)[number] => !!r)
-const TEST_WORDS = 'Kept back to test the model'
 
 /** The layout, in the history bay's units (the last shot frames x -70 to 1670 and y 20 to 1000). */
 export const LEDGER = {
@@ -66,8 +65,9 @@ const split = (name: string) => {
   return w.length < 3 ? [name] : [w.slice(0, Math.ceil(w.length / 2)).join(' '), w.slice(Math.ceil(w.length / 2)).join(' ')]
 }
 
-export function Ledger({ t, at, tonightAt, names, col, tonight, sm, fig }: {
+export function Ledger({ t, at, tonightAt, names, col, tonight, sm, fig, say }: {
   t: number; at: number; tonightAt: number; names: string[]; col: string; tonight: string; sm: Summit; fig: (k: string) => string
+  say: (k: string) => string
 }) {
   const k = phase(t, at, 600, 'out')
   if (k <= 0) return null
@@ -94,11 +94,11 @@ export function Ledger({ t, at, tonightAt, names, col, tonight, sm, fig }: {
       {(sm.history.events ?? []).map((e) => <circle key={e.date} cx={r1(xOf(e.date) + 2.4)} cy={S.y + S.h / 2} r={2 + 1.6 * e.size} fill="#FFE2A8" opacity={0.95} />)}
       <circle cx={tonightX} cy={S.y + S.h / 2} r={11} fill={LAMP.amber} />
       <circle cx={tonightX} cy={S.y + S.h / 2} r={22} fill={LAMP.amber} opacity={0.25} />
-      <Text x={S.r} y={S.above} lines={[TEST_WORDS]} anchor="end" muted />
+      <Text x={S.r} y={S.above} lines={[say('test_band')]} anchor="end" muted />
       <Text x={tonightX} y={S.above} lines={[tonight]} amber />
       <Text x={S.l} y={S.below} lines={[fig('HISTORY_FROM_SHORT')]} anchor="start" muted />
       <Text x={S.r} y={S.below} lines={[fig('HISTORY_TO_SHORT')]} anchor="end" muted />
-      {sm.evening.date && <Text x={tonightX} y={S.below} lines={[dayOf(sm.evening.date)]} amber />}
+      <Text x={tonightX} y={S.below} lines={[say('tonight_day')]} amber />
       {/* the five names over their columns: Weather a tier up, so no two names share a line's room */}
       {names.map((nm, b) => {
         const ls = split(nm)
