@@ -1461,3 +1461,21 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - words: 0 under 18 px on 48 screens (16 screens at three sizes);
   - overlap: 0 at an end frame on the steps, the arrival and the closing page, at three sizes;
   - nothing under "Leave alone" differs from main.
+- 05:08 **The final record round, critic A** (read, comp, char, light, motion, cont, info, craft, true):
+  - 1.1: 3,3,3,4,3,3,3,3,4
+  - 1.2: 3,3,3,3,3,3,3,2,-
+  - 5.1: 3,2,2,3,2,3,2,2,4
+  - 5.2: 3,3,3,3,3,3,2,3,4
+  - 4.1: 3,3,2,3,3,3,3,3,4
+  - 4.2: 2,3,2,3,3,3,3,2,4
+  - 4.3: 3,2,2,2,2,3,3,2,4
+  - 6.1: 2,2,2,3,2,3,2,2,4
+  - 6.2: 3,3,2,3,3,3,3,2,4
+  - 6.3: 3,3,3,3,2,3,2,2,4
+  - arrival: 3,2,2,4,3,3,3,3,4
+  - closing: 3,3,2,3,2,3,3,3,4
+  - 4.1 moved from 2 to 3 on read and info since round 9, after one question at a time.
+- 05:08 **Three last light items before the freeze**, each with a hard cut and a revert if it is not clean:
+  - **S1, due 05:30:** 5.2's history marble. Four reads in a row asked for it; one full-size marble arcs from the lamp into BCC's row.
+  - **S3, due 05:30:** 4.3's lanterns glow on the end frame, and the moment "trained once" lights all 17 reads as one flare. Light only.
+  - **LOOP, due 05:25:** hide the ring's year row on the closing page. It repeats the main timeline, and DECISIONS 260 already says the closing flight drops it.
