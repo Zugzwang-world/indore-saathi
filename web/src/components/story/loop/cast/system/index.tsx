@@ -7,7 +7,7 @@ import { useId, type ReactNode } from 'react'
 import type { AgentId } from '../../../../../../shared/types'
 import AGENTS from '../../../../../../content/agents.json'
 import { summit } from '../../data'
-import { Glow, Shadow } from '../../kit'
+import { Glow, Shadow, squash as squashOf } from '../../kit'
 import { bone, box, clamp01, j, LOOK, mix, reach, smooth01, tf, tint, uid, type At, type Pose } from '../things/base'
 
 const FONT = "Nunito, 'Noto Sans Devanagari', system-ui, sans-serif"
@@ -120,17 +120,19 @@ export function Chief({ x, y, s = 1, o, pose, holding }: At & { pose?: Pose; hol
  * An agent, 150 tall, feet at the origin: a small helper whose body is a lantern in its own colour, its icon glowing
  * inside the glass, under a little iron hood with eyes that catch the light. lit 0..1 from waiting (dark glass, the icon
  * a faint line of its colour) to at work (the glass alight). Pose: armF (degrees out from hanging; 100 holds a card up),
- * look (-1..1), blink, brow. holding: drawn at its front hand.
+ * look (-1..1), blink, brow. holding: drawn at its front hand. squash: KIT's k about its feet (a little hop when it
+ * takes a card, a settle when it lands).
  */
-export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding }: At & { id: AgentId; lit?: number; pose?: Pose; holding?: ReactNode }) {
+export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding, squash = 0 }: At & { id: AgentId; lit?: number; pose?: Pose; holding?: ReactNode; squash?: number }) {
   const l = clamp01(lit)
   const col = AGENT_COLOR[id] ?? LOOK.violet
   const a = (j(pose, 'armF', 14) * Math.PI) / 180
   const hx = 32 + Math.sin(a) * 44, hy = -88 + Math.cos(a) * 44
   const look = j(pose, 'look')
   const glass = tint('#241C38', col, 0.2 + 0.8 * l)
+  const [sx, sy] = squashOf(squash, 0.14)
   return (
-    <g transform={tf(x, y, s)} opacity={o}>
+    <g transform={`${tf(x, y, s)} scale(${sx.toFixed(3)} ${sy.toFixed(3)})`} opacity={o}>
       <Shadow x={0} y={2} w={70} />
       {l > 0 && <Glow x={0} y={-70} r={130} color={col} k={0.6 * l} />}
       <path d={`M30 -88 L${hx.toFixed(1)} ${hy.toFixed(1)}`} stroke={LOOK.dark} strokeWidth={9} strokeLinecap="round" />
@@ -252,9 +254,10 @@ export function RowStrip({ x, y, s = 1, o, shown = 18, changed = [], count, plac
  * A model as a lantern, 76 x 120 about its centre, hanging from its hook (60 above): demand ("How many reports
  * tonight?") a round globe with its agent's icon; ttf ("How long to fix?") a tall lantern with the icon inside a ring of
  * clock ticks; doubt ("Is this report real?") a diamond with an eye. An iron frame, warm light inside in its agent's
- * colour. lit 0..1; k 0..1 the lantern forming (it grows and fades in).
+ * colour. lit 0..1; k 0..1 the lantern forming (it grows and fades in); swing: degrees it swings on its hook as it
+ * settles (follow-through).
  */
-export function Lantern({ x, y, s = 1, o, kind, agent, lit = 1, k = 1 }: At & { kind: 'demand' | 'ttf' | 'doubt'; agent?: AgentId; lit?: number; k?: number }) {
+export function Lantern({ x, y, s = 1, o, kind, agent, lit = 1, k = 1, swing = 0 }: At & { kind: 'demand' | 'ttf' | 'doubt'; agent?: AgentId; lit?: number; k?: number; swing?: number }) {
   const p = clamp01(k)
   if (p <= 0) return null
   const l = clamp01(lit)
@@ -268,7 +271,7 @@ export function Lantern({ x, y, s = 1, o, kind, agent, lit = 1, k = 1 }: At & { 
   const body = kind === 'demand' ? 'M0 -38 C24 -38 34 -20 34 0 C34 20 24 38 0 38 C-24 38 -34 20 -34 0 C-34 -20 -24 -38 0 -38 Z' : kind === 'ttf' ? box(-30, -38, 60, 76, 14) : 'M0 -40 L34 0 L0 40 L-34 0 Z'
   const ink = tint(col, '#000000', 0.62)
   return (
-    <g transform={tf(x, y, s * mix(0.6, 1, p))} opacity={(o ?? 1) * p}>
+    <g transform={`${tf(x, y, s * mix(0.6, 1, p))} rotate(${swing.toFixed(2)} 0 -64)`} opacity={(o ?? 1) * p}>
       {l > 0 && <Glow x={0} y={0} r={130} color={warm} k={0.7 * l} />}
       <path d="M0 -62 V-46" stroke={LOOK.dark} strokeWidth={3} />
       <circle cx={0} cy={-64} r={4} fill="none" stroke={LOOK.dark} strokeWidth={2.5} />
@@ -348,14 +351,15 @@ export function TenEvenings({ x, y, s = 1, o, lit, rows = 2, color = LOOK.amber 
 }
 
 /** A report's pin on the map, 48 x 66, its tip at the origin: a drop of light in its colour while open, with its bright
- * heart; closed 0..1 turns it the chief's green and draws its tick. */
-export function Pin({ x, y, s = 1, o, closed = 0, color = LOOK.amber }: At & { closed?: number; color?: string }) {
+ * heart; closed 0..1 turns it the chief's green and draws its tick; squash: KIT's k about its tip as it lands on the map. */
+export function Pin({ x, y, s = 1, o, closed = 0, color = LOOK.amber, squash = 0 }: At & { closed?: number; color?: string; squash?: number }) {
   const id = uid(useId())
   const d = 'M0 0 C-12 -18 -24 -30 -24 -44 A24 24 0 1 1 24 -44 C24 -30 12 -18 0 0 Z'
   const c = clamp01(closed)
   const col = tint(color, CHIEF_COLOR, c)
+  const [sx, sy] = squashOf(squash, 0.18)
   return (
-    <g transform={tf(x, y, s)} opacity={o}>
+    <g transform={`${tf(x, y, s)} scale(${sx.toFixed(3)} ${sy.toFixed(3)})`} opacity={o}>
       <defs>
         <radialGradient id={`${id}p`} cx="0.4" cy="0.3" r="0.8">
           <stop offset="0" stopColor={tint(col, '#FFFFFF', 0.45)} />

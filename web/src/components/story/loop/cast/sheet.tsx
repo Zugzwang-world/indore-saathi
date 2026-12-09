@@ -7,7 +7,7 @@ import { summit, type BucketId } from '../data'
 import { SAFE_W } from '../engine/kit'
 import { Citizen, Electrician, Patrol, POSE, SanitationCrew, TrafficPolice, Vendor, Volunteer, walk, type CitizenWho } from './people'
 import { AGENT_COLOR, Agent, Bucket, CalendarPage, Chief, Lantern, NightTile, Pin, Pool, RowStrip, StopIcon, TenEvenings, Token, type NightKind } from './system'
-import { AUTO_SEAT, Auto, Banner, Bin, Car, CardWords, Cone, CrewCart, Phone, ReportCard, SHOT, Stall, StreetLamp, cardGeom, cardSpanAt } from './things'
+import { AUTO_SEAT, Auto, Banner, Bin, Car, CardWords, Cone, CrewCart, Phone, ReportCard, SHOT, Spark, Stall, StreetLamp, cardGeom, cardSpanAt } from './things'
 
 const W: number = 1600, H = 900, G = 760
 const STAGE_W: number = SAFE_W
@@ -272,14 +272,16 @@ function Vessels() {
       <Name x={900} y={200} text="falling, landing, settling" />
       <Token x={1150} y={150} bucket="time" value={1} label="22:05" />
       <Name x={1190} y={200} text="with a figure" />
+      <Spark x={1480} y={120} color={AGENT_COLOR.women_safety} trail={Array.from({ length: 12 }, (_, i) => { const u = 1 - (i + 1) * 0.06; return [1300 + 180 * u, 260 - 220 * u + 120 * u * u] as [number, number] })} />
+      <Name x={1400} y={300} text="a report in flight, in its colour" size={16} />
       {BUCKETS.map((b, i) => (
         <g key={b}>
           <Bucket x={xs[i]} y={base} id={b} n={[6, 3, 3, 3, 3][i]} changed={i === 0 ? 1 : i === 4 ? 1 : 0} values={i === 3 ? [1, 0.6, 0.3] : undefined} />
           <text x={xs[i]} y={base + 76} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={30} fill="#FFF3E6" opacity={0.92}>{BUCKET_NAME[b]}</text>
         </g>
       ))}
-      {BUCKETS.map((b, i) => <Bucket key={`e${b}`} x={1240 + i * 70} y={340} s={0.3} id={b} n={0} open={b === 'calendar' ? 0 : 1} />)}
-      <Name x={1380} y={380} text="empty, the box shut" size={16} />
+      {BUCKETS.map((b, i) => <Bucket key={`e${b}`} x={1240 + i * 70} y={420} s={0.3} id={b} n={0} open={b === 'calendar' ? 0 : 1} />)}
+      <Name x={1380} y={456} text="empty, the box shut" size={16} />
     </Page>
   )
 }

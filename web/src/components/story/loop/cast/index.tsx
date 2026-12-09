@@ -9,13 +9,13 @@ import { clamp01 } from './things/base'
 
 export { LOOK, M, PERSON_H, SHOT, box, circ, reach, tint, type At, type Pose } from './things/base'
 export {
-  AUTO_SEAT, Auto, Banner, Bin, CARD_W, Car, CardWords, Cone, CrewCart, LAMP_LIGHTS, Phone, REPORT_AGENT, ReportCard, Stall,
-  StreetLamp, cardGeom, cardSpanAt, layoutWords, measure, type CardGeom,
+  AUTO_SEAT, Auto, Banner, Bin, CARD_W, Car, CardWords, Cone, CrewCart, LAMP_LIGHTS, Phone, REPORT_AGENT, ReportCard, Spark,
+  Stall, StreetLamp, cardGeom, cardSpanAt, lampLevel, layoutWords, measure, type CardGeom,
 } from './things'
 export {
   AGENT_COLOR, AGENT_ICON, AGENT_NAME, Agent, BEAD_R, BUCKET_MOUTH, BUCKET_SHAPE, Bucket, CHIEF_COLOR, CHIEF_ICON, CalendarPage,
   Chief, Icon, Lantern, NightTile, Pin, Pool, RowStrip, StopIcon, TenEvenings, Token, VESSEL, bucketMouth, bucketSlot,
-  type NightKind, type VesselGeom,
+  type NightKind, type PlaceGlyph, type VesselGeom,
 } from './system'
 export {
   CITIZEN_DRESS, Citizen, Electrician, Figure, Ladder, POSE, Patrol, PhoneInHand, SanitationCrew, TrafficPolice, Vendor,

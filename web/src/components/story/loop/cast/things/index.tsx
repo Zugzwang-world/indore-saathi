@@ -242,17 +242,18 @@ export function lampLevel(state: 'dead' | 'flicker' | 'warming' | 'on', t: numbe
  * lantern hangs (LAMP_LIGHTS), wide at the top so it reads at 48 px. on 0..1 (or [a, b], the brighter counts): how lit
  * (lampLevel gives dead, flickering, warming up and on). pool: the warm pool it throws on the road. It has a little
  * personality: a face on its glass. wake 0..1 (default: follows on) lifts its drooping head and opens its eyes; yawn
- * 0..1 opens its mouth (beat 5's wake-up). face false leaves the glass plain (a lamp in a row).
+ * 0..1 opens its mouth (beat 5's wake-up). face false leaves the glass plain (a lamp in a row). swing: degrees the
+ * lantern swings on its hook (follow-through when a hand or a ladder touches it; pass KIT's spring or a damped sway).
  */
-export function StreetLamp({ x, y, s = 1, o, on = 1, pool = true, wake, yawn = 0, face = true, flip }: At & {
-  on?: number | [number, number]; pool?: boolean; wake?: number; yawn?: number; face?: boolean; flip?: boolean
+export function StreetLamp({ x, y, s = 1, o, on = 1, pool = true, wake, yawn = 0, face = true, swing = 0, flip }: At & {
+  on?: number | [number, number]; pool?: boolean; wake?: number; yawn?: number; face?: boolean; swing?: number; flip?: boolean
 }) {
   const id = uid(useId())
   const l = typeof on === 'number' ? clamp01(on) : Math.max(clamp01(on[0]), clamp01(on[1]))
   const w = clamp01(wake ?? l * 1.6)
   const yw = clamp01(yawn)
   const [gx, gy] = LAMP_LIGHTS[0]
-  const droop = (1 - w) * 11
+  const droop = (1 - w) * 11 + swing
   const glass = l > 0.02 ? tint(LOOK.lampOff, LOOK.lampOn, 0.35 + 0.65 * l) : LOOK.lampOff
   const featur = l > 0.3 ? tint('#B4661E', '#7A3A10', l) : '#5A5070'
   const eyeOpen = w * (1 - yw * 0.5)
@@ -504,6 +505,28 @@ export function Banner({ x, y, s = 1, o, w = 460, sway = 0, text, color = '#B840
       <path d={`M${L + 4} -372 Q0 ${-372 + b} ${R - 4} -372 L${R - 4} -262 Q0 ${-262 + b * 1.6} ${L + 4} -262 Z`} fill={`url(#${id}c)`} />
       <path d={`M${L + 4} -262 ${Array.from({ length: 10 }, (_, i) => `Q${mix(L + 4, R - 4, (i + 0.5) / 10)} ${-262 + b * 1.6 * Math.sin((Math.PI * (i + 0.5)) / 10) + 16} ${mix(L + 4, R - 4, (i + 1) / 10)} ${-262 + b * 1.6 * Math.sin((Math.PI * (i + 1)) / 10)}`).join(' ')} Z`} fill="#E8A548" />
       {text && <text x={0} y={-306 + b * 0.8} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={34} fill={LOOK.cream}>{text}</text>}
+    </g>
+  )
+}
+
+/**
+ * A report in flight: a spark of light in its agent's colour (it keeps that colour all chapter), about its centre, 12
+ * across with its glow about 90. trail: earlier points of its arc, newest first (the scene samples its own path, e.g.
+ * KIT's along()), drawn as fading beads behind it. k 0..1 its brightness.
+ */
+export function Spark({ x, y, s = 1, o, color = LOOK.rose, trail = [], k = 1 }: At & { color?: string; trail?: [number, number][]; k?: number }) {
+  const kk = clamp01(k)
+  if (kk <= 0) return null
+  const n = trail.length
+  return (
+    <g opacity={o}>
+      {trail.map(([tx, ty], i) => (
+        <circle key={i} cx={tx} cy={ty} r={s * Math.max(0.8, 5 - (i * 4) / Math.max(1, n))} fill={color} opacity={kk * 0.55 * (1 - i / Math.max(1, n))} />
+      ))}
+      <g transform={tf(x, y, s)}>
+        <Glow x={0} y={0} r={46} color={color} k={kk} />
+        <circle r={6} fill={tint(color, '#FFFFFF', 0.75)} opacity={kk} />
+      </g>
     </g>
   )
 }
