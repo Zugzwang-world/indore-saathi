@@ -122,13 +122,25 @@ function People({ k, life }: { k: number; life: number }) {
   )
 }
 
+/** Staging by light: the newest ingredient leads (a little large, on its own warm light) while the earlier ones step
+ *  back; once all six are in (ALL_IN) they come back together and the light gathers where they will pour. */
+const ALL_IN = 5400
 export function PutIn({ t, life, say }: { t: number; life: number; say: (k: string) => string }) {
   if (t > POUR_END) return null
+  const gather = phase(t, ALL_IN + 200, 900, 'inOut') * (1 - phase(t, POUR_END - 600, 500, 'in'))
   return (
     <g>
+      <defs>
+        <radialGradient id="s2-lead"><stop offset="0" stopColor="#FFB547" stopOpacity={0.55} /><stop offset="1" stopColor="#FFB547" stopOpacity={0} /></radialGradient>
+      </defs>
+      <ellipse cx={UNIT.x} cy={UNIT.y} rx={360} ry={170} fill="url(#s2-lead)" opacity={0.8 * gather} />
       {INGREDIENTS.map((g, i) => {
         const p = phase(t, g.at, 500, 'out')
         if (p <= 0) return null
+        const next = INGREDIENTS[i + 1]?.at ?? ALL_IN
+        const back = phase(t, next, 350, 'inOut') * (1 - phase(t, ALL_IN, 500, 'inOut'))
+        const lead = phase(t, g.at, 250, 'out') * (1 - phase(t, next, 350, 'inOut'))
+        const big = 1 + 0.16 * (1 - phase(t, g.at, 800, 'out'))
         const act = c01((t - g.at - 200) / 1300)
         const pr = POUR[i]
         const pu = c01((t - pr.at) / pr.dur)
@@ -152,8 +164,9 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
           }
         }
         return (
-          <g key={g.key}>
-            <g opacity={p * (1 - c01(pu * 2))} transform={`translate(${pu > 0 ? px : g.x} ${(pu > 0 ? py : g.y) + rise}) scale(${shrink})`}>{draw()}</g>
+          <g key={g.key} opacity={1 - 0.5 * back}>
+            {lead > 0 && <ellipse cx={g.x} cy={g.y + 20} rx={190} ry={130} fill="url(#s2-lead)" opacity={lead} />}
+            <g opacity={p * (1 - c01(pu * 2))} transform={`translate(${pu > 0 ? px : g.x} ${(pu > 0 ? py : g.y) + rise}) scale(${shrink * big})`}>{draw()}</g>
             {drop > 0 && <circle cx={px} cy={py} r={10} fill={LAMP.amber} opacity={drop} />}
             <Label x={g.x} y={g.y + 130} text={say(g.key)} size={32} o={p * (1 - phase(t, 8000, 300, 'in'))} />
           </g>

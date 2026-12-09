@@ -14,7 +14,7 @@ import { CarriedRow } from '../b2/rows'
 import { Room } from '../b2/room'
 import { SignalsFig } from '../b2/same18'
 import { B3_LAST_SHOT, TONIGHT_ROWS } from './geom'
-import { History, TONIGHT_AT, UNIT, Wall } from './history'
+import { History, LIFT, TONIGHT_AT, UNIT, Wall } from './history'
 import { PutIn } from './put-in'
 
 const ids = stepsOf(3).map((s) => s.id)
@@ -59,7 +59,7 @@ function rowsAt(t: number, i: number) {
 function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
   const pan = phase(t, PAN.at, PAN.dur, 'inOut')
   const signals = 1 - phase(t, 0, 320, 'in')
-  const wallO = phase(t, 12150, 450, 'out')
+  const wallO = phase(t, 12150, 450, 'out') * (1 - 0.45 * phase(t, LIFT.at, 500, 'inOut'))
   return (
     <g>
     <BeadDefs />

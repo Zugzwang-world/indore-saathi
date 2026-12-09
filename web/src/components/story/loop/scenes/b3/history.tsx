@@ -1,53 +1,30 @@
-// Beat 3, step 2: "The history" (8,000 to 16,000 ms). One first, then many.
-//   One row, large (9,200): its three coordinates named with their real values (a place, a time slot, a night: FIGS's
-//   history row with the most reports on the night with the most sample rows), its 18 signals, the reports there that
-//   night. Then that night's other rows stack under it, place by place and slot by slot ("every place, every time
-//   slot"); the stack folds into its night's window as the wall of nights comes up. Then the wall lights night by night
-//   while the counts run; last, tonight's window lights amber and tonight's three rows land on the floor below it.
+// Beat 3, step 2: "The history" (8,000 to 16,000 ms). One first, then many, then the one again.
+//   One row, large (9,200; named by 10,450, held to 11,500): its three coordinates named with their real values (a place,
+//   a time slot, a night: row.ts's THE_ROW, from FIGS), its 18 signals, the reports there that night. Then that night's
+//   other rows stack under it ("every place, every time slot"); the stack folds into its night's window as the wall of
+//   nights comes up. The wall lights night by night while the counts run; tonight's window lights amber and tonight's
+//   three rows land below. Last (14,700), the one row rises out of its window, large and named, in front of the dimmed
+//   wall: the row S3's beat 4 lifts on (row.ts's LIFTED_ROW).
 import type { Summit } from '../../data'
 import { NightTile, Pin } from '../../cast'
-import { figs, say as sayBeat, type FigRow } from '../../figs'
+import { figs, say as sayBeat } from '../../figs'
 import { Count, phase } from '../../kit'
 import { cellDx } from '../b2/model'
 import { Bead, INK, Label, MUTED } from '../b2/props'
 import { Rail } from '../b2/rows'
 import { NIGHT, TONIGHT_WIN, WINDOWS } from './geom'
+import { GHOST_ROWS, LIFT, NIGHT_I, NIGHT_ROWS, ROW_IN_STACK, THE_ROW, U, beadState, dayOf, slotOf, type HRow } from './row'
 
-/** The one row: where the pour lands (x, y its middle line), and its parts' places (history bay's frame). */
-export const UNIT = { at: 9200, x: 800, y: 430 }
-const U = { names: 352, icon: 388, value: 416, brace: 668, rx: 997, rs: 0.8, chip: 1378, pitch: 48 }
+/** The one row: where the pour lands (its rail's middle line). */
+export const UNIT = { at: 9200, x: 800, y: U.y }
 /** That night's rows, stacked: the stack's rail centre x, first row y, pitch, scale; then the fold into the window. */
 const STACK = { at: 11500, morph: 450, x: 798, y0: 300, pitch: 50, s: 0.75, ghosts: 3, fold: 12350, foldDur: 600 }
 export const WALL_LIGHT = { at: 12950, dur: 1350 }
-export const TONIGHT_AT = 14200
+export const TONIGHT_AT = 13900
+export { LIFT }
 
 const c01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-/** FIGS's '2026-09-27' as '27 Sep', and '18-21' as '18:00–21:00': the digits are FIGS's, only the dress is ours. */
-const dayOf = (d: string) => `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1] ?? ''}`
-const slotOf = (s: string) => s.split('-').map((h) => `${h.padStart(2, '0')}:00`).join('–')
-
-/** FIGS's history rows carry their night's date in loop.figs.json; FigRow's type does not name it yet (asked of FIGS). */
-type HRow = FigRow & { date: string }
-const H_ROWS = figs.history.rows as HRow[]
-/** The night shown: the one with the most sample rows (the latest if tied); its rows in slot order; the one row is the
- *  one with the most reports that night. */
-const NIGHT_ROWS: HRow[] = (() => {
-  const by = new Map<string, HRow[]>()
-  for (const r of H_ROWS) by.set(r.date, [...(by.get(r.date) ?? []), r])
-  let best: HRow[] = []
-  for (const g of by.values()) if (g.length >= best.length) best = g
-  return [...best].sort((a, b) => a.slot.localeCompare(b.slot) || a.place.localeCompare(b.place))
-})()
-const THE_ROW: HRow = NIGHT_ROWS.reduce((a, b) => ((b.y ?? 0) > (a.y ?? 0) ? b : a), NIGHT_ROWS[0] ?? H_ROWS[0])
-const ROW_IN_STACK = Math.max(0, NIGHT_ROWS.indexOf(THE_ROW))
-const GHOSTS: HRow[] = H_ROWS.filter((r) => r.date !== THE_ROW.date).slice(0, STACK.ghosts)
-/** The night's window on the wall (its place in the calendar). */
-const NIGHT_I = (() => {
-  const i = figs.history.calendar.findIndex((d) => d.date === THE_ROW.date)
-  return i >= 0 ? i : figs.history.calendar.length - 1
-})()
 
 /** The words that name a row's parts. Asked of FIGS for loop.json (beat 3: unit_place, unit_slot, unit_night, stack);
  *  until then the plain words. */
@@ -61,7 +38,6 @@ function kinds(sm: Summit): ('plain' | 'festival' | 'event' | 'rain')[] {
   return figs.history.calendar.map((d) => (d.festival ? 'festival' : ev.has(d.date) ? 'event' : d.monsoon ? 'rain' : 'plain'))
 }
 
-const beadState = (v: number, i: number) => (v > 0 || i === 6 || i === 7 ? 'lit' : 'dark') as 'lit' | 'dark'
 const clock = (s = 1) => (
   <g transform={`scale(${s})`}>
     <circle r={17} fill="#C8943E" /><circle r={13} fill="#FFF3E6" />
@@ -92,51 +68,78 @@ export function Wall({ t, sm }: { t: number; sm: Summit }) {
   )
 }
 
-/** The one row, large and named. As the stack forms it shrinks into its place in the stack. */
-function Unit({ t, say }: { t: number; say: (k: string) => string }) {
-  const show = phase(t, UNIT.at, 500, 'out')
-  const e = phase(t, STACK.at, STACK.morph, 'inOut')
-  if (show <= 0 || t >= STACK.at + STACK.morph) return null
-  const words = 1 - c01(e * 2.5)
-  const y = UNIT.y
-  // into the stack: the rail's centre and scale go to the stack row's
-  const f = lerp(1, STACK.s / U.rs, e)
-  const cx = lerp(U.rx, STACK.x, e), cy = lerp(y, STACK.y0 + ROW_IN_STACK * STACK.pitch, e)
-  const at = (k: number) => phase(t, UNIT.at + 200 + k * 250, 320, 'out')
-  const parts = [
+/** The one row drawn large (U's layout), its rail's centre at (cx, cy), scale f; each part's own opacity. */
+function NamedRow({ say, cx, cy, f, parts, beads, signals, chip, words }: {
+  say: (k: string) => string; cx: number; cy: number; f: number; parts: number[]; beads: (i: number) => number; signals: number; chip: number; words: number
+}) {
+  const y = U.y
+  const lines = [
     { key: 'unit_place', plain: 'A place', value: THE_ROW.place, icon: <Pin x={0} y={12} s={0.62} /> },
     { key: 'unit_slot', plain: 'A time slot', value: slotOf(THE_ROW.slot), icon: clock(0.95) },
     { key: 'unit_night', plain: 'A night', value: dayOf(THE_ROW.date), icon: <NightTile x={0} y={0} s={0.7} kind="plain" lit={1} /> },
   ]
   const x0 = U.rx + U.rs * (cellDx(0) - 18), x1 = U.rx + U.rs * (cellDx(17) + 18)
   return (
-    <g opacity={show}>
-      <g transform={`translate(${cx} ${cy}) scale(${f}) translate(${-U.rx} ${-y})`}>
-        <Rail x={U.rx} y={y} s={U.rs} />
-        {THE_ROW.x.map((v, i) => <Bead key={i} x={U.rx + U.rs * cellDx(i)} y={y} s={0.72 * U.rs} state={beadState(v, i)} o={phase(t, UNIT.at + 800 + i * 18, 200, 'out')} />)}
-        <g opacity={words}>
-          {/* the three coordinates, braced into the row */}
-          <path d={`M${U.brace - 8} ${y - U.pitch - 18}H${U.brace}V${y + U.pitch + 18}H${U.brace - 8}M${U.brace} ${y}H${x0 - 6}`} fill="none" stroke="#C9A25C" strokeWidth={3} strokeLinecap="round" opacity={0.7 * at(2)} />
-          {parts.map((p, k) => (
-            <g key={p.key} opacity={at(k)}>
-              <g transform={`translate(${U.icon} ${y + (k - 1) * U.pitch})`}>{p.icon}</g>
-              <Label x={U.names} y={y + (k - 1) * U.pitch + 11} text={sayOr(say, p.key, p.plain)} size={32} anchor="end" fill={MUTED} />
-              <Label x={U.value} y={y + (k - 1) * U.pitch + 12} text={p.value} size={34} anchor="start" weight={800} />
-            </g>
-          ))}
-          {/* its 18 signals */}
-          <g opacity={phase(t, UNIT.at + 1000, 320, 'out')}>
-            <path d={`M${x0} ${y - 30}V${y - 38}H${x1}V${y - 30}`} fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" opacity={0.7} />
-            <Label x={(x0 + x1) / 2} y={y - 52} text={sayBeat(2, 'signals')} size={34} />
+    <g transform={`translate(${cx} ${cy}) scale(${f}) translate(${-U.rx} ${-y})`}>
+      <Rail x={U.rx} y={y} s={U.rs} />
+      {THE_ROW.x.map((v, i) => <Bead key={i} x={U.rx + U.rs * cellDx(i)} y={y} s={0.72 * U.rs} state={beadState(v, i)} o={beads(i)} />)}
+      <g opacity={words}>
+        {/* the three coordinates, braced into the row */}
+        <path d={`M${U.brace - 8} ${y - U.pitch - 18}H${U.brace}V${y + U.pitch + 18}H${U.brace - 8}M${U.brace} ${y}H${x0 - 6}`} fill="none" stroke="#C9A25C" strokeWidth={3} strokeLinecap="round" opacity={0.7 * parts[2]} />
+        {lines.map((p, k) => (
+          <g key={p.key} opacity={parts[k]}>
+            <g transform={`translate(${U.icon} ${y + (k - 1) * U.pitch})`}>{p.icon}</g>
+            <Label x={U.names} y={y + (k - 1) * U.pitch + 11} text={sayOr(say, p.key, p.plain)} size={32} anchor="end" fill={MUTED} />
+            <Label x={U.value} y={y + (k - 1) * U.pitch + 12} text={p.value} size={34} anchor="start" weight={800} />
           </g>
-          {/* the reports there that night: FIGS's count */}
-          <g opacity={phase(t, UNIT.at + 1250, 320, 'out')}>
-            <rect x={U.chip - 36} y={y - 26} width={72} height={52} rx={12} fill="#1D1636" />
-            <Label x={U.chip} y={y + 12} text={String(THE_ROW.y ?? 0)} size={34} weight={800} />
-            <Label x={U.chip + 36} y={y + 74} text={say('col')} size={30} anchor="end" fill={MUTED} />
-          </g>
+        ))}
+        {/* its 18 signals */}
+        <g opacity={signals}>
+          <path d={`M${x0} ${y - 30}V${y - 38}H${x1}V${y - 30}`} fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" opacity={0.7} />
+          <Label x={(x0 + x1) / 2} y={y - 52} text={sayBeat(2, 'signals')} size={34} />
+        </g>
+        {/* the reports there that night: FIGS's count */}
+        <g opacity={chip}>
+          <rect x={U.chip - 36} y={y - 26} width={72} height={52} rx={12} fill="#1D1636" />
+          <Label x={U.chip} y={y + 12} text={String(THE_ROW.y ?? 0)} size={34} weight={800} />
+          <Label x={U.chip + 36} y={y + 74} text={say('col')} size={30} anchor="end" fill={MUTED} />
         </g>
       </g>
+    </g>
+  )
+}
+
+/** The one row, large and named. As the stack forms it shrinks into its place in the stack. */
+function Unit({ t, say }: { t: number; say: (k: string) => string }) {
+  const show = phase(t, UNIT.at, 500, 'out')
+  const e = phase(t, STACK.at, STACK.morph, 'inOut')
+  if (show <= 0 || t >= STACK.at + STACK.morph) return null
+  const at = (k: number) => phase(t, UNIT.at + 200 + k * 250, 320, 'out')
+  return (
+    <g opacity={show}>
+      <NamedRow say={say} cx={lerp(U.rx, STACK.x, e)} cy={lerp(U.y, STACK.y0 + ROW_IN_STACK * STACK.pitch, e)} f={lerp(1, STACK.s / U.rs, e)}
+        parts={[at(0), at(1), at(2)]} beads={(i) => phase(t, UNIT.at + 800 + i * 18, 200, 'out')}
+        signals={phase(t, UNIT.at + 1000, 320, 'out')} chip={phase(t, UNIT.at + 1250, 320, 'out')} words={1 - c01(e * 2.5)} />
+    </g>
+  )
+}
+
+/** The end: the one row rises out of its night's window, large and named, in front of the dimmed wall. */
+function Lifted({ t, say }: { t: number; say: (k: string) => string }) {
+  const p = c01((t - LIFT.at) / LIFT.dur)
+  if (p <= 0) return null
+  const w = WINDOWS[NIGHT_I]
+  const u = 1 - (1 - p) ** 3
+  const named = phase(t, LIFT.at + LIFT.dur - 150, 350, 'out')
+  return (
+    <g>
+      {/* the wall steps back behind it: a soft shade, so the row leads */}
+      <defs>
+        <radialGradient id="s2-lift-shade"><stop offset="0" stopColor="#0B0819" stopOpacity={0.85} /><stop offset="0.7" stopColor="#0B0819" stopOpacity={0.55} /><stop offset="1" stopColor="#0B0819" stopOpacity={0} /></radialGradient>
+      </defs>
+      <ellipse cx={800} cy={LIFT.y} rx={700} ry={150} fill="url(#s2-lift-shade)" opacity={u} />
+      <NamedRow say={say} cx={lerp(w.x, LIFT.rx, u)} cy={lerp(w.y, LIFT.y, u) - Math.sin(Math.PI * p) * 50} f={lerp(0.04, LIFT.f, u)}
+        parts={[named, named, named]} beads={() => Math.min(1, p * 3)} signals={named} chip={named} words={named} />
     </g>
   )
 }
@@ -162,7 +165,7 @@ function StackRow({ r, x, y, s, o }: { r: HRow; x: number; y: number; s: number;
 /** That night's rows, stacked under the one row; then folded into its window. */
 function Stack({ t, say }: { t: number; say: (k: string) => string }) {
   if (t < STACK.at || t > STACK.fold + 1200) return null
-  const rows = [...NIGHT_ROWS, ...GHOSTS]
+  const rows = [...NIGHT_ROWS, ...GHOST_ROWS(STACK.ghosts)]
   const w = WINDOWS[NIGHT_I]
   const yOf = (j: number) => STACK.y0 + j * STACK.pitch
   const head = phase(t, STACK.at + 350, 350, 'out') * (1 - phase(t, STACK.fold, 300, 'in'))
@@ -200,10 +203,11 @@ export function History({ t, say }: { t: number; say: (k: string) => string; sm:
       {days > 0 && (
         <g>
           <Count to={say('days')} k={days} x={520} y={284} size={36} anchor="middle" />
-          <Count to={say('places')} k={phase(t, WALL_LIGHT.at + 300, 1300, 'linear')} x={800} y={274} size={36} anchor="middle" />
-          <Count to={say('reports')} k={phase(t, WALL_LIGHT.at + 500, 1100, 'linear')} x={1080} y={284} size={36} anchor="middle" />
+          <Count to={say('places')} k={phase(t, WALL_LIGHT.at + 300, 1000, 'linear')} x={800} y={274} size={36} anchor="middle" />
+          <Count to={say('reports')} k={phase(t, WALL_LIGHT.at + 500, 850, 'linear')} x={1080} y={284} size={36} anchor="middle" />
         </g>
       )}
+      <Lifted t={t} say={say} />
     </g>
   )
 }

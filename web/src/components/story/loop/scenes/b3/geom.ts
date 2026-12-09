@@ -4,6 +4,7 @@
 //   night, top row first, left to right, and tonight's window after the last. Tonight's three rows lie on the floor below.
 import { SHEET_BOX } from '../../sets'
 import { ROW } from '../b2/model'
+import { LIFTED_ROW } from './row'
 
 /** The great arch's opening, as SETS draws it (sets/machine.tsx, GREAT: width 1100, springing at 340, rising 220 to its
  *  point at 120, its foot on the plinth at 720). If SETS moves the arch, change these and everything follows. */
@@ -64,4 +65,6 @@ export const SHEET_OUT = {
   rowH: 34 * TONIGHT_ROWS.s,
   bead: ROW.bead,
   camera: B3_LAST_SHOT,
+  /** The one row, lifted out of its night's window, large and named: beat 3's last picture; S3 lifts on from it. */
+  lifted: LIFTED_ROW,
 }

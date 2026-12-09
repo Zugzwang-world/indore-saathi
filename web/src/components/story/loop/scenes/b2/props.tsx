@@ -5,7 +5,7 @@ import type { BucketId } from '../../data'
 import { CalendarPage } from '../../cast'
 import { BEAD, Label as ArtLabel } from '../../art'
 import { PAL } from '../../cast/things/base'
-import { FONT_DISPLAY, tf } from '../../engine/kit'
+import { tf } from '../../engine/kit'
 
 export const INK = '#FFF3E6'
 export const MUTED = '#CDBFD3'
@@ -75,17 +75,13 @@ export function Callout({ x, y, name, before, after, k, o = 1, to }: {
   if (o <= 0 || !name) return null
   const show = Math.min(1, k * 3)
   const a = Math.max(0, Math.min(1, (k - 0.35) / 0.5))
+  // ART's labels only: the name with its leader to the bead, and the value ticking in place (no arrow): the old number
+  // rises and fades as the new one comes up, amber.
   return (
     <g opacity={o * show}>
-      {to && <path d={`M${x} ${y + 52}L${to.x} ${to.y - 30}`} stroke={AMBER} strokeWidth={2.5} strokeDasharray="2 6" strokeLinecap="round" opacity={0.7} />}
-      <Label x={x} y={y} text={name} size={30} fill={INK} weight={800} />
-      <g transform={tf(x, y + 42)}>
-        <text x={-34} y={0} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={34} fill={MUTED} opacity={0.75}
-          style={{ fontVariantNumeric: 'tabular-nums' }}>{before}</text>
-        <path d="M-22 -11 H12 M4 -19 L13 -11 L4 -3" fill="none" stroke={MUTED} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" opacity={0.75 * a} />
-        <text x={26} y={0} textAnchor="start" fontFamily={FONT_DISPLAY} fontWeight={900} fontSize={38} fill={AMBER} opacity={a}
-          style={{ fontVariantNumeric: 'tabular-nums' }}>{after}</text>
-      </g>
+      <Label x={x} y={y} text={name} size={30} fill={INK} weight={800} to={to ? [to.x, to.y - 30] : undefined} />
+      <Label x={x} y={y + 44 - 14 * a} text={before} size={34} fill={MUTED} weight={800} o={1 - a} />
+      <Label x={x} y={y + 44 + 14 * (1 - a)} text={after} size={38} fill={AMBER} weight={900} o={a} />
     </g>
   )
 }
