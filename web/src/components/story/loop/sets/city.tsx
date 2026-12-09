@@ -2,6 +2,9 @@
 // places stand at their true positions (figs.places' u and v, at the places' true width to height); no street is drawn,
 // because no file the loop may read holds the city's streets: the ground is soft lit blocks, thickest round the places and
 // thinning between them, with the night's sky over the far edge and haze where the two meet.
+import type { ReactNode } from 'react'
+
+import { HALL, Haze, LAMP, TIME, mixLab, shade } from '../art'
 import type { View } from '../engine/kit'
 import { figs } from '../figs'
 import { Depth, PAINT, Still, f1, rng, type SetAnchor, type SetShot } from './common'
@@ -38,17 +41,18 @@ export const CITY_SHOTS = {
   oldCity: { x: CITY_ANCHORS.rajwada.x, y: CITY_ANCHORS.rajwada.y, zoom: 2.4 },
 } satisfies Record<string, SetShot>
 
-/** Late night (STUDY move 14): the sky darker than BCC's dusk, the city's blocks plum with warm windows. */
+/** Late night over the city (ART's TIME.late): cold and deep, blocks in its light, warm windows, a warm light at each place. */
+const T = TIME.late
 const PAL = {
-  sky: ['#05041A', '#0E0A2A', '#1E1640', '#3A2250', '#5E3050'],
+  sky: T.sky,
   star: '#FFF3E6',
-  haze: '#4A2C52',
-  land: ['#0C0A1E', '#120E26'],
-  block: ['#141028', '#1B1430', '#271B3B', '#372440'],
-  rim: '#5A3A5A',
-  window: '#FFC27A',
-  glow: ['#FFE2A8', '#FFB547', '#E9784A'],
-  place: '#FFE2A8',
+  haze: T.haze,
+  land: [shade(T.ground, -0.04), T.ground],
+  block: [mixLab(T.ground, T.far, 0.7), mixLab(T.far, HALL.wall, 0.2), mixLab(T.far, HALL.wall, 0.5), mixLab(T.far, HALL.wall, 0.85)],
+  rim: mixLab(HALL.wall, LAMP.warm, 0.25),
+  window: LAMP.warm,
+  glow: [LAMP.core, LAMP.amber, LAMP.ember],
+  place: LAMP.core,
 }
 
 /** How near (u, v) is to the nearest place, 0..1: the city is thick round its places. */
@@ -66,8 +70,7 @@ function Sky() {
     <>
       <defs>
         <linearGradient id="city-sky" x1="0" y1={PAINT.y0} x2="0" y2={FAR + 40} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={PAL.sky[0]} /><stop offset="0.5" stopColor={PAL.sky[1]} /><stop offset="0.8" stopColor={PAL.sky[2]} />
-          <stop offset="0.94" stopColor={PAL.sky[3]} /><stop offset="1" stopColor={PAL.sky[4]} />
+          {PAL.sky.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />)}
         </linearGradient>
       </defs>
       <rect x={PAINT.x0} y={PAINT.y0} width={PAINT.x1 - PAINT.x0} height={FAR + 200 - PAINT.y0} fill="url(#city-sky)" />
@@ -109,9 +112,6 @@ function Ground() {
         <linearGradient id="city-land" x1="0" y1={FAR} x2="0" y2={900} gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor={PAL.haze} /><stop offset="0.18" stopColor={PAL.land[0]} /><stop offset="1" stopColor={PAL.land[1]} />
         </linearGradient>
-        <linearGradient id="city-haze" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={PAL.haze} stopOpacity="0" /><stop offset="0.5" stopColor={PAL.haze} stopOpacity="0.55" /><stop offset="1" stopColor={PAL.haze} stopOpacity="0" />
-        </linearGradient>
         <radialGradient id="city-glow">
           <stop offset="0" stopColor={PAL.glow[0]} stopOpacity="0.3" /><stop offset="0.3" stopColor={PAL.glow[1]} stopOpacity="0.12" /><stop offset="1" stopColor={PAL.glow[2]} stopOpacity="0" />
         </radialGradient>
@@ -126,7 +126,7 @@ function Ground() {
       })}
       <path d={win} fill={PAL.window} opacity={0.75} />
       {/* Haze where the far city meets the sky. */}
-      <rect x={PAINT.x0} y={FAR - 90} width={PAINT.x1 - PAINT.x0} height={220} fill="url(#city-haze)" />
+      <Haze color={PAL.haze} o={0.5} y={FAR + 10} h={220} x={PAINT.x0} w={PAINT.x1 - PAINT.x0} />
     </>
   )
 }
@@ -146,13 +146,14 @@ export function CityLights() {
   return <Depth depth={0.5}><Places /></Depth>
 }
 
-export function CitySet(p: { time: 'night'; view: View; uid?: string }) {
+export function CitySet(p: { time?: 'night' | 'late'; view: View; uid?: string; children?: ReactNode }) {
   void p
   return (
     <g className="set-city">
       <Depth depth={1} still name="Indore at night: the sky"><Still k="city-sky" draw={() => <Sky />} /></Depth>
       <Depth depth={0.5} still name="Indore at night: the ground"><Still k="city" draw={() => <Ground />} /></Depth>
       <Depth depth={0.5} still name="Indore at night: the places"><Still k="city-places" draw={() => <Places />} /></Depth>
+      {p.children}
     </g>
   )
 }
