@@ -14,13 +14,13 @@ import {
   inPool, openGate, relight, roadWomanAtEase, walkBeside, type PersonProps,
 } from '../../cast'
 import { Camera, Glow, Layer, lensAt, phase, type Shot } from '../../kit'
-import { CITY_ANCHORS, CitySet } from '../../sets'
+import { CITY_ANCHORS } from '../../sets'
 
 /** The crews at Gate 2 and the bins stand under the gate's lanterns. */
 const GATE_LIGHT = { k: 0.72, side: 1, color: LAMP.warm, rim: 0.8 }
 import { Bcc } from '../b1/bcc'
 import { CHEAT, DEPTH, FRAME, SPOT, onFrame, sAt } from '../b1/staging'
-import { Forecast, LEN as STEP1, MAP } from './forecast'
+import { CityNight, Forecast, LEN as STEP1, MAP } from './forecast'
 import { HomeSparks, type Fixed } from './home'
 
 export const LEN = 8000
@@ -148,7 +148,7 @@ export function CrewsFirst(a: SceneArgs) {
       {dis < 1 && (
         <g opacity={1 - dis}>
           <Camera t={u} view={a.view} shots={shots} life={a.life}>
-            <CitySet time="night" view={a.view} uid="s1-b5" />
+            <CityNight />
             <Forecast a={a} t={STEP1} zoom={MAP.zoom} fade={phase(u, 0, 300)} />
           </Camera>
           {/* The chief places the crews, one at a time (S1 list 4): his mint light carries each from his raised hand on an

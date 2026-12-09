@@ -8,10 +8,10 @@
 // places.json's lat and lon); only BCC and the five pools are named, by the loop's own place names. The streets and the
 // river are schematic and unnamed (the lead's truth call, 01:52): no file the loop reads holds Indore's streets.
 import type { SceneArgs } from '../../engine/types'
-import { GroundPool, LAMP, Label, MODEL, NightWindow } from '../../art'
+import { GroundPool, LAMP, Label, MODEL, MOON, NightWindow, STAGE, mixLab, nightStage } from '../../art'
 import { CalendarPage, Chief } from '../../cast'
 import { Camera, Glow, lensAt, phase, sway, type Lens, type Shot } from '../../kit'
-import { CITY_ANCHORS, CitySet, cityPoint } from '../../sets'
+import { CITY_ANCHORS, cityPoint } from '../../sets'
 import { onFrame } from '../b1/staging'
 
 export const LEN = 8000
@@ -70,18 +70,53 @@ function line(pts: UV[]) {
 }
 const D = { ab: line(AB_ROAD), mg: line(MG_ROAD), ring: line(RING_ROAD), link: line(BCC_LINK), river: line(RIVER) }
 
-/** The roads as pale lines with a lit centre, the river a deep blue band with a sheen. */
+/** ART round 4 (02:03): 5.1 is a cool dark night city (STAGE.city), its light the forecast's warm pools, a faint MOON rim. */
+const NIGHT_CITY = { ...STAGE.city, ...nightStage('city', LAMP.pool, LAMP.core) }
+
+/** The city's ground: drawn blocks on the city's own tilted grid (cityPoint), one path per tone, a faint MOON edge on each
+ * block's far side. Fixed geometry, built once; no speckle, no violet (it replaces the violet city set on this screen). */
+function buildBlocks() {
+  const tones = ['', '', '']
+  const DU = 0.042, DV = 0.05
+  for (let u = -1.1; u < 2.1; u += DU) {
+    for (let v = -0.9; v < 2.0; v += DV) {
+      const h = Math.abs(Math.sin(u * 127.1 + v * 311.7) * 43758.5453) % 1
+      if (h < 0.16) continue
+      const g = 0.006 + 0.004 * h
+      const a = cityPoint(u + g, v + g), b = cityPoint(u + DU - g, v + g)
+      const c = cityPoint(u + DU - g, v + DV - g), d = cityPoint(u + g, v + DV - g)
+      const q = (P: { x: number; y: number }) => `${P.x.toFixed(1)} ${P.y.toFixed(1)}`
+      tones[h < 0.55 ? 0 : 1] += `M${q(a)}L${q(b)}L${q(c)}L${q(d)}Z`
+      tones[2] += `M${q(a)}L${q(b)}`
+    }
+  }
+  return tones
+}
+const BLOCKS = buildBlocks()
+
+export function CityNight() {
+  return (
+    <g>
+      <rect x={-4000} y={-4000} width={10000} height={10000} fill={NIGHT_CITY.bg} />
+      <path d={BLOCKS[0]} fill={NIGHT_CITY.block} />
+      <path d={BLOCKS[1]} fill={mixLab(NIGHT_CITY.block, NIGHT_CITY.road, 0.45)} />
+      <path d={BLOCKS[2]} fill="none" stroke={NIGHT_CITY.rim} strokeWidth={0.6} opacity={0.2} />
+    </g>
+  )
+}
+
+/** The roads as plain lines in the city's road colour with a faint MOON centre, the river a deep blue band with a sheen. */
 function Lines({ z, o }: { z: number; o: number }) {
   if (o <= 0) return null
   const w = 1 / z
   return (
     <g opacity={o} fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d={D.river} stroke="#14283F" strokeWidth={16 * w} />
-      <path d={D.river} stroke="#2F5A7E" strokeWidth={6 * w} opacity={0.8} />
+      <path d={D.river} stroke={STAGE.city.river} strokeWidth={16 * w} />
+      <path d={D.river} stroke={MOON} strokeWidth={2 * w} opacity={0.2} />
       {[D.ab, D.ring, D.mg, D.link].map((d, i) => (
         <g key={i}>
-          <path d={d} stroke="#3B3156" strokeWidth={(i < 2 ? 9 : 6) * w} />
-          <path d={d} stroke="#9C8FC4" strokeWidth={(i < 2 ? 2.2 : 1.6) * w} opacity={0.55} />
+          <path d={d} stroke={STAGE.city.road} strokeWidth={(i < 2 ? 9 : 6) * w} />
+          <path d={d} stroke={MOON} strokeWidth={(i < 2 ? 1.6 : 1.2) * w} opacity={0.15} />
         </g>
       ))}
     </g>
@@ -98,15 +133,15 @@ function Nights({ x, y, s, lit, o = 1, flash = -1, life = 0 }: { x: number; y: n
   const x0 = -(10 * W) / 2 + (W - w) / 2
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o}>
-      <rect x={x0 - 14} y={-h / 2 - 16} width={10 * W + 16} height={h + 40} rx={4} fill="#231A36" />
-      <rect x={x0 - 14} y={-h / 2 - 16} width={10 * W + 16} height={5} fill="#3A2D52" />
+      <rect x={x0 - 14} y={-h / 2 - 16} width={10 * W + 16} height={h + 40} rx={4} fill={STAGE.city.far} />
+      <rect x={x0 - 14} y={-h / 2 - 16} width={10 * W + 16} height={5} fill={mixLab(STAGE.city.road, MOON, 0.2)} />
       {Array.from({ length: 10 }, (_, i) => {
         const k = Math.max(0, Math.min(1, lit - i))
         return (
           <g key={i}>
             {/* the evening that has just lit swells once */}
-            {i === flash && <Glow x={x0 + i * W + w / 2} y={0} r={70} color={MODEL.glow} k={0.9 * (1 - k * 0.6)} />}
-            <NightWindow x={x0 + i * W} y={-h / 2} w={w} h={h} k={k * (0.92 + 0.08 * sway(80 + i, life, 0.4))} warm={MODEL.core} />
+            {i === flash && <Glow x={x0 + i * W + w / 2} y={0} r={56} color={LAMP.warm} k={0.8 * (1 - k * 0.6)} />}
+            <NightWindow x={x0 + i * W} y={-h / 2} w={w} h={h} k={k * (0.92 + 0.08 * sway(80 + i, life, 0.4))} warm={LAMP.core} />
           </g>
         )
       })}
@@ -117,7 +152,7 @@ function Nights({ x, y, s, lit, o = 1, flash = -1, life = 0 }: { x: number; y: n
 /** A forecast pool as light on the ground: the blocks round the place lit by how near they are (ART's GroundPool). */
 function Lit({ x, y, s, chance, k }: { x: number; y: number; s: number; chance: number; k: number }) {
   if (k <= 0) return null
-  return <GroundPool x={x} y={y} r={130 * Math.sqrt(chance) * s} cell={20 * s} k={k} color={LAMP.amber} core={LAMP.warm} />
+  return <GroundPool x={x} y={y} r={130 * Math.sqrt(chance) * s} cell={20 * s} k={k} ground={STAGE.city.block} />
 }
 
 /** BCC on the map: its long hall with lit glass and a roof that catches the light, large enough to be the landmark. */
@@ -125,9 +160,9 @@ export function BccOnMap({ x, y, z, lit = 1 }: { x: number; y: number; z: number
   const k = 2.6 / z
   return (
     <g transform={`translate(${x} ${y}) scale(${k})`}>
-      <path d="M-62 8 L-40 -6 L46 -6 L64 8 Z" fill="#2A2142" />
-      <path d="M-40 -6 L-40 -22 Q3 -36 46 -22 L46 -6 Z" fill="#3A2E5A" />
-      <path d="M-40 -22 Q3 -36 46 -22" stroke="#B9AEE0" strokeWidth={1.4} fill="none" opacity={0.4 + 0.5 * lit} />
+      <path d="M-62 8 L-40 -6 L46 -6 L64 8 Z" fill={STAGE.city.road} />
+      <path d="M-40 -6 L-40 -22 Q3 -36 46 -22 L46 -6 Z" fill={mixLab(STAGE.city.road, MOON, 0.12)} />
+      <path d="M-40 -22 Q3 -36 46 -22" stroke={LAMP.warm} strokeWidth={1.4} fill="none" opacity={0.4 + 0.5 * lit} />
       <path d="M-36 -9 L-36 -18 Q3 -29 42 -18 L42 -9 Z" fill="#FFE2B0" opacity={0.35 + 0.55 * lit} />
     </g>
   )
@@ -151,7 +186,7 @@ export function Forecast({ a, t, fade = 0, zoom }: { a: SceneArgs; t: number; fa
         const p = place(w.place_id)
         const k = phase(t, LAND(i), 700, 'out')
         const lead = w.place_id === 'bcc'
-        return <Lit key={w.place_id} x={p.x} y={p.y} s={p.s * (lead ? 1.45 + 0.25 * swell : 0.9)} chance={w.in10 / 10} k={k * (lead ? 1 : 0.55)} />
+        return <Lit key={w.place_id} x={p.x} y={p.y} s={p.s * (lead ? 1.45 + 0.25 * swell : 0.9)} chance={w.in10 / 10} k={k * (lead ? 1 : 0.5 + 0.15 * Math.max(0, Math.min(2, w.in10 - 7)))} />
       })}
       {bcc && <Glow x={B.x} y={B.y} r={(70 + 30 * swell) / z * 1.55} color={LAMP.warm} k={0.7 * phase(t, LAND(0), 600, 'out')} />}
       <g><BccOnMap x={B.x} y={B.y} z={z} lit={phase(t, LAND(0), 500, "out")} /></g>
@@ -255,7 +290,7 @@ export function TonightsForecast(a: SceneArgs) {
   return (
     <g>
       <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 2 : 0}>
-        <CitySet time="night" view={a.view} uid="s1-b5" />
+        <CityNight />
         <Forecast a={a} t={t} />
       </Camera>
       {/* Only BCC and the five pools are named, by the loop's own place names (west of a close neighbour: to the left). */}
