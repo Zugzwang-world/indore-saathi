@@ -41,8 +41,8 @@ function Name({ x, y, text }: { x: number; y: number; text: string }) {
   return <text x={x} y={y} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={20} fill="#CDBFD3">{text}</text>
 }
 
-const lamp: Light = { side: 1, rim: 0.85, night: 0.15 }
-const dark: Light = { side: 1, rim: 0.25, night: 0.75 }
+const lamp: Light = { time: 'night', side: 1, rim: 0.85, k: 0.75 } // in a lamp's pool
+const dark: Light = { time: 'night', side: 1, rim: 0.3, night: 0.75 }
 
 const W = (who: CitizenWho, x: number, p: Pose, s = SHOT.close, light: Light = lamp) => <Citizen who={who} x={x} y={G} s={s} pose={p} light={light} />
 

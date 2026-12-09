@@ -3,8 +3,9 @@
 // brows worry (inner ends lift) and ease; the mouth smiles, frowns and opens. No ink outlines: cut shapes, each in its
 // own colour. `paint` gives every colour its light (the night, the phone on the face), or the rim's colour in the rim
 // pass, where only the silhouette is drawn.
+import { useId } from 'react'
 import { clamp01, j, mix, type Pose } from '../things/base'
-import { LOOK, mixC } from './look'
+import { LOOK, mixC, toneOf } from './look'
 
 export type HairKind = 'short' | 'braid' | 'bun' | 'cap' | 'helmet'
 
@@ -41,6 +42,7 @@ export function Head({ d, p, paint, base, light, lod = 1 }: {
   /** Detail: 1 every feature, 0 (a wide shot) eyes, brows and a mouth only. */
   lod?: number
 }) {
+  const uid = 'pf' + useId().replace(/:/g, '')
   const yaw = yawOf(p)
   const s = Math.sin(yaw)
   const c = Math.cos(yaw)
@@ -73,9 +75,9 @@ export function Head({ d, p, paint, base, light, lod = 1 }: {
   const worry = Math.max(0, brow)
   const ease = Math.max(0, -brow)
   const wide = clamp01(worry * 0.7 + j(p, 'wide'))
-  const lid = clamp01(j(p, 'lid') + ease * 0.22 + Math.max(0, j(p, 'eyesY')) * 0.38 + clamp01(j(p, 'blink')))
+  const lid = clamp01(j(p, 'lid') + ease * 0.14 + Math.max(0, j(p, 'eyesY')) * 0.38 + clamp01(j(p, 'blink')))
   const mouth = j(p, 'mouth')
-  const jaw = clamp01(j(p, 'jaw'))
+  const jaw = clamp01(Math.max(j(p, 'jaw'), mouth <= 0 ? worry * 0.1 : 0))
   const gx = (j(p, 'eyes') * 2.4 + s * 0.8)
   const gy = j(p, 'eyesY') * 2.5
 
@@ -92,25 +94,32 @@ export function Head({ d, p, paint, base, light, lod = 1 }: {
       {/* the face: skin, tangent to the hair on the face's side, and the jaw */}
       <ellipse cx={f1(3.5 * s)} cy={1} rx={RX - 0.5} ry={RY} fill={skin} />
       <ellipse cx={f1(10 * s)} cy={15} rx={19} ry={15.5} fill={skin} />
-      {base && light > 0.01 && (
-        <g>
-          <ellipse cx={f1(10 * s)} cy={15} rx={19} ry={15.5} fill={LOOK.screen} opacity={0.11 * light} />
-          <ellipse cx={f1(12 * s + 3)} cy={19} rx={13} ry={10} fill={LOOK.screenHot} opacity={0.07 * light} />
-        </g>
-      )}
-      {base && ears.map((th) => (
+      {base && lod > 0 && ears.map((th) => (
         <g key={th}>
           <ellipse cx={f1(X(th, 28))} cy={3} rx={f1(2.6 + 3.6 * V(th))} ry={7.5} fill={skin} />
-          {base && <ellipse cx={f1(X(th, 28) + 0.6 * Math.sign(Math.sin(yaw + th)))} cy={3.5} rx={f1(1 + 1.6 * V(th))} ry={4} fill={paint(mixC(d.skin, LOOK.night, 0.3))} />}
-          {base && d.earrings && <circle cx={f1(X(th, 28))} cy={12.5} r={3.2} fill={paint(LOOK.gold)} />}
+          {lod > 1 && <ellipse cx={f1(X(th, 28) + 0.6 * Math.sign(Math.sin(yaw + th)))} cy={3.5} rx={f1(1 + 1.6 * V(th))} ry={4} fill={paint(toneOf(d.skin).shade)} />}
+          {lod > 1 && d.earrings && <circle cx={f1(X(th, 28))} cy={12.5} r={3.2} fill={paint(LOOK.gold)} />}
         </g>
       ))}
       {base && <Features lod={lod} d={d} X={X} V={V} s={s} c={c} paint={paint} eyes={eyes} worry={worry} ease={ease} wide={wide} lid={lid} mouth={mouth} jaw={jaw} gx={gx} gy={gy} />}
+      {/* the phone's warm light: a pool on the lower face, from below and in front, over the beard and the features alike */}
+      {base && light > 0.01 && (
+        <g>
+          <defs>
+            <radialGradient id={uid} cx="0.66" cy="0.92" r="0.72">
+              <stop offset="0" stopColor={LOOK.onFace} stopOpacity={0.5 * light} />
+              <stop offset="0.6" stopColor={LOOK.onFace} stopOpacity={0.18 * light} />
+              <stop offset="1" stopColor={LOOK.onFace} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx={f1(5 * s)} cy={4} rx={RX} ry={RY - 1} fill={`url(#${uid})`} />
+        </g>
+      )}
       {/* the front hair, then a cap or a hard hat */}
       {!hatted && <path d={cap} fill={hairC} />}
-      {base && !hatted && <path d={`M${f1(hb.cx - 10)} ${f1(hb.cy - 29)}Q${f1(hb.cx + 6)} ${f1(hb.cy - 33)} ${f1(hb.cx + 19)} ${f1(hb.cy - 25)}`} fill="none" stroke={paint(mixC(d.hair, '#8A7898', 0.4))} strokeWidth={2.2} strokeLinecap="round" opacity={0.8} />}
-      {d.hairKind === 'cap' && <Cap s={s} color={paint(d.hat ?? d.hair)} band={d.band && paint(d.band)} brim={paint(mixC(d.hat ?? d.hair, LOOK.night, 0.25))} />}
-      {d.hairKind === 'helmet' && <HardHat s={s} color={paint(d.hat ?? LOOK.white)} rim={paint(mixC(d.hat ?? LOOK.white, LOOK.night, 0.2))} base={base} />}
+      {base && !hatted && <path d={`M${f1(hb.cx - 10)} ${f1(hb.cy - 29)}Q${f1(hb.cx + 6)} ${f1(hb.cy - 33)} ${f1(hb.cx + 19)} ${f1(hb.cy - 25)}`} fill="none" stroke={paint(LOOK.hairSheen)} strokeWidth={2.2} strokeLinecap="round" opacity={0.8} />}
+      {d.hairKind === 'cap' && <Cap s={s} color={paint(d.hat ?? d.hair)} band={d.band && paint(d.band)} brim={paint(toneOf(d.hat ?? d.hair).shade)} />}
+      {d.hairKind === 'helmet' && <HardHat s={s} color={paint(d.hat ?? LOOK.cream)} rim={paint(toneOf(d.hat ?? LOOK.cream).shade)} base={base} />}
     </g>
   )
 }
@@ -120,16 +129,17 @@ function Features({ lod, d, X, V, s, c, paint, eyes, worry, ease, wide, lid, mou
   paint: (c: string) => string; eyes: number[]; worry: number; ease: number; wide: number; lid: number; mouth: number; jaw: number; gx: number; gy: number
 }) {
   const hair = paint(d.hair)
-  const skinShade = paint(mixC(d.skin, '#3A1E28', 0.3))
-  const lidSkin = paint(mixC(d.skin, '#3A1E28', 0.08))
+  const lash = paint(LOOK.lid)
+  const skinShade = paint(mixC(d.skin, toneOf(d.skin).shade, 0.55))
+  const lidSkin = paint(mixC(d.skin, toneOf(d.skin).shade, 0.15))
   const fem = d.earrings
   const mx = X(0, R * 0.88)
   const my = 19
   const mw = (3.6 + 4.2 * Math.abs(c)) * (1 - 0.25 * worry * (mouth < 0 ? 1 : 0))
   return (
     <g>
-      {/* cheeks */}
-      {lod > 0 && [-0.78, 0.78].filter((th) => V(th) > 0.25).map((th) => (
+      {/* cheeks (close only, as ART's FACE_LOD has it) */}
+      {lod > 1 && [-0.78, 0.78].filter((th) => V(th) > 0.25).map((th) => (
         <ellipse key={th} cx={f1(X(th, R * 0.78))} cy={10} rx={f1(5.8 * V(th))} ry={3.4} fill={paint(LOOK.blush)} opacity={fem ? 0.3 : 0.18} />
       ))}
       {/* the eyes: white, iris, pupil, catchlight; the upper lid over them, its lash line; then the brow */}
@@ -148,21 +158,28 @@ function Features({ lod, d, X, V, s, c, paint, eyes, worry, ease, wide, lid, mou
         const bi = X(th * 0.22, R * 0.97)
         const bo = X(th * 1.62, R * 0.97)
         const by = -15.5
-        const yi = by - worry * 6 + ease * 1.8
-        const yo = by + worry * 2.2 + ease * 1.2
-        const ym = by - 3.2 + worry * 1.6 + ease * 0.6
+        const yi = by - worry * 5 + ease * 0.6
+        const yo = by + worry * 2.5 - ease * 1.6
+        const ym = by - 3.2 + worry * 1.4 - ease * 0.4
         return (
           <g key={th}>
-            {lid < 0.9 && (
+            {/* wide: a dark oval with a catchlight; middle: a white and a pupil; close: a white, an iris, a pupil, a catchlight */}
+            {lid < 0.9 && lod === 0 && (
+              <g>
+                <ellipse cx={f1(ex + gx * 0.3)} cy={f1(ey + 1)} rx={f1(w * 0.7)} ry={f1((hU0 + hD) * 0.5 * (1 - lid))} fill={paint(LOOK.pupil)} />
+                <circle cx={f1(ex + gx * 0.3 - 1.2)} cy={f1(ey - 1)} r={1.6} fill={paint(LOOK.catch)} />
+              </g>
+            )}
+            {lid < 0.9 && lod > 0 && (
               <g>
                 <path d={`M${f1(ex - w)} ${ey}Q${f1(ex)} ${f1(ey - 1.32 * hU0)} ${f1(ex + w)} ${ey}Q${f1(ex)} ${f1(ey + 1.65 * hD)} ${f1(ex - w)} ${ey}Z`} fill={paint(LOOK.eyeWhite)} />
-                <circle cx={f1(ix)} cy={f1(iy)} r={f1(r)} fill={paint(LOOK.iris)} />
-                {lod > 0 && <circle cx={f1(ix)} cy={f1(iy)} r={f1(r * 0.5)} fill={paint(LOOK.pupil)} />}
-                {lod > 0 && <circle cx={f1(ix - 1.3)} cy={f1(iy - 1.6)} r={1.35} fill={paint('#FFFFFF')} />}
+                <circle cx={f1(ix)} cy={f1(iy)} r={f1(lod > 1 ? r : r * 0.78)} fill={paint(lod > 1 ? LOOK.iris : LOOK.pupil)} />
+                {lod > 1 && <circle cx={f1(ix)} cy={f1(iy)} r={f1(r * 0.5)} fill={paint(LOOK.pupil)} />}
+                {lod > 1 && <circle cx={f1(ix - 1.3)} cy={f1(iy - 1.6)} r={1.35} fill={paint(LOOK.catch)} />}
               </g>
             )}
             <path d={`M${f1(ex - w - 1.2)} ${ey + 0.4}Q${f1(ex)} ${f1(ey - 1.32 * hU0 - 1.6)} ${f1(ex + w + 1.2)} ${ey + 0.4}Q${f1(ex)} ${f1(ey - 1.32 * hU)} ${f1(ex - w - 1.2)} ${ey + 0.4}Z`} fill={lidSkin} />
-            <path d={`M${f1(ex - w - 0.8)} ${ey + 0.3}Q${f1(ex)} ${f1(ey - 1.32 * hU - 0.6)} ${f1(ex + w + (fem ? 2.6 : 0.8))} ${f1(ey - (fem ? 1.6 : -0.3))}`} fill="none" stroke={hair} strokeWidth={fem ? 2.6 : 2.2} strokeLinecap="round" />
+            <path d={`M${f1(ex - w - 0.8)} ${ey + 0.3}Q${f1(ex)} ${f1(ey - 1.32 * hU - 0.6)} ${f1(ex + w + (fem ? 2.6 : 0.8))} ${f1(ey - (fem ? 1.6 : -0.3))}`} fill="none" stroke={lash} strokeWidth={fem ? 2.6 : 2.2} strokeLinecap="round" />
             <path d={`M${f1(bi)} ${f1(yi)}Q${f1((bi + bo) / 2 + inner * 0.5)} ${f1(ym)} ${f1(bo)} ${f1(yo)}`} fill="none" stroke={hair} strokeWidth={f1((fem ? 2.9 : 3.6) * (0.65 + 0.35 * v))} strokeLinecap="round" />
           </g>
         )
@@ -174,8 +191,8 @@ function Features({ lod, d, X, V, s, c, paint, eyes, worry, ease, wide, lid, mou
           <ellipse cx={f1(9.5 * s)} cy={13.5} rx={19.5} ry={11.5} fill={paint(d.skin)} />
         </g>
       )}
-      {/* the nose: a line of shade down to a small hook */}
-      <path d={`M${f1(X(0.06, R * 0.93))} -3Q${f1(X(0, R + 4) + 2 * s)} 8 ${f1(X(0, R + 1.5))} 11Q${f1(X(-0.1, R * 0.98))} 13 ${f1(X(-0.2, R * 0.93))} 11`} fill="none" stroke={skinShade} strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round" />
+      {/* the nose: a line of shade down to a small hook (not at the wide shot) */}
+      {lod > 0 && <path d={`M${f1(X(0.06, R * 0.93))} -3Q${f1(X(0, R + 4) + 2 * s)} 8 ${f1(X(0, R + 1.5))} 11Q${f1(X(-0.1, R * 0.98))} 13 ${f1(X(-0.2, R * 0.93))} 11`} fill="none" stroke={skinShade} strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round" />}
       {d.beard && <path d={`M${f1(mx - mw - 2.5)} ${my - 0.5}Q${f1(mx - mw * 0.2)} ${my - 7} ${f1(mx)} ${my - 4.5}Q${f1(mx + mw * 0.2)} ${my - 7} ${f1(mx + mw + 2.5)} ${my - 0.5}Q${f1(mx)} ${my - 3.5} ${f1(mx - mw - 2.5)} ${my - 0.5}Z`} fill={paint(mixC(d.hair, d.skin, 0.15))} />}
       {jaw > 0.06 ? (
         <path
@@ -199,9 +216,9 @@ function Cap({ s, color, band, brim }: { s: number; color: string; band?: string
   const cx = -1.5 * s
   return (
     <g>
-      <path d={`M${f1(cx - 31)} -8A31 24.5 0 0 1 ${f1(cx + 31)} -8Z`} fill={color} />
-      {band && <path d={`M${f1(cx - 31)} -8L${f1(cx + 31)} -8L${f1(cx + 30)} -14.5L${f1(cx - 30)} -14.5Z`} fill={band} />}
-      <ellipse cx={f1(cx + 22 * s)} cy={-7.5} rx={f1(8 + 11 * Math.abs(s))} ry={3.2} fill={brim} />
+      <path d={`M${f1(cx - 31)} -8A31 21 0 0 1 ${f1(cx + 31)} -8Z`} fill={color} />
+      {band && <path d={`M${f1(cx - 31)} -8L${f1(cx + 31)} -8L${f1(cx + 30)} -13.5L${f1(cx - 30)} -13.5Z`} fill={band} />}
+      <ellipse cx={f1(cx + 25 * s)} cy={-7} rx={f1(9 + 12 * Math.abs(s))} ry={3.6} fill={brim} />
     </g>
   )
 }

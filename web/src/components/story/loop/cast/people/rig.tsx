@@ -1,13 +1,15 @@
 // The people's rig (B14 CAST-P, from CAST-T's stub; joint names unchanged). One body, dressed: feet at the origin, facing
 // right (flip: left), PERSON_H (220) units tall at s 1. Direction 1's rendering: no ink outlines; cut shapes, each in its
-// own colour, with a shade band on the side away from the light and a rim of light on the lit side (the whole silhouette
-// drawn once in the rim's colour, nudged towards the light, under the figure); a soft contact shadow; the night sinks
-// every colour; a phone's screen lights the face and the hand that holds it. Direction 3's face (face.tsx). Every joint
+// own colour, with a shade band on the side away from the light and a rim of light on the lit side (ART's RimFilter, one
+// a figure, on the whole person); KIT's contact shadow; colours in ART's light (inLight); the phone's warm screen lights
+// the lower face and the hand that holds it. Every colour comes from loop/art through ./look. Direction 3's face (face.tsx). Every joint
 // is a number in a Pose (docs/loop2/lanes/CAST-P.md); a scene gives the pose, the figure never reads the clock.
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
+import { RimFilter } from '../../art'
+import { Shadow } from '../../kit/Lights'
 import { bone, clamp01, j, mix, reach, smooth01, tf, type At, type Pose } from '../things/base'
 import { Head, type HairKind } from './face'
-import { LOOK, mixC } from './look'
+import { LOOK, inLight, mixC, rimAt, toneOf, type TimeOfDay } from './look'
 
 /** How a body is dressed. Colours by role; shapes by kind. */
 export interface Dress {
@@ -40,13 +42,21 @@ export interface Dress {
   build?: number
 }
 
-/** The light a figure stands in. */
+/** The light a figure stands in (ART.md, "Light"). */
 export interface Light {
+  /** The time of day (ART's TIME): its shadow tint and its rim's colour. Default 'night'. */
+  time?: TimeOfDay
   /** Where the key light is on screen: -1 left, 1 right (the screen's sides, whatever the figure faces). Default 1. */
   side?: number
+  /** Or the direction the key comes from, in degrees as ART's RimFilter has it (0 from the right, 180 the left, 270 above). */
+  angle?: number
+  /** ART's inLight k for the figure's colours, if a scene wants it exactly (default 0.35, lower as `night` rises). */
+  k?: number
+  /** A RimFilter the scene already drew in its defs (one for many figures in the same light); else the figure draws its own. */
+  filter?: string
   /** The rim's strength, 0..1. Default 0.8. */
   rim?: number
-  /** The rim's colour. Default the lamp's amber. */
+  /** The rim's colour. Default the time's rim (TIME[time].rim). */
   color?: string
   /** How dark it is round the figure: 0 lit, 1 deep night (every colour sinks). Default 0. */
   night?: number
@@ -144,9 +154,8 @@ function Hand({ x, y, a, color }: { x: number; y: number; a: number; color: stri
 export function PhoneInHand({ glow = 0, hand }: { glow?: number; hand?: string }) {
   return (
     <g>
-      {glow > 0 && <path d="M-6 -27 L-36 -66 L-60 -34 L-6 -8 Z" fill={LOOK.screen} opacity={0.08 * glow} />}
-      <rect x={-6} y={-30} width={13} height={27} rx={3} fill="#120E18" />
-      <rect x={-6} y={-29} width={4.2} height={25} rx={1.6} fill={glow > 0 ? mixC('#3A3448', LOOK.screenHot, glow) : '#2A2433'} />
+      <rect x={-6} y={-30} width={13} height={27} rx={3} fill={LOOK.phoneBody} />
+      <rect x={-6} y={-29} width={4.2} height={25} rx={1.6} fill={glow > 0 ? mixC(LOOK.phoneEdge, LOOK.screen, glow) : LOOK.phoneEdge} />
       {hand && <ellipse cx={1.5} cy={-6} rx={7.6} ry={7} fill={hand} />}
       {hand && <ellipse cx={5} cy={-14} rx={2.6} ry={4.4} fill={hand} />}
     </g>
@@ -166,10 +175,20 @@ export function phoneSpot({ x, y, s = 1, pose, flip }: { x: number; y: number; s
 
 export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, light }: FigureProps) {
   const p = pose
+  const time: TimeOfDay = light?.time ?? 'night'
   const night = clamp01(light?.night ?? 0)
   const rim = clamp01(light?.rim ?? 0.8)
-  const rimC = light?.color ?? LOOK.rim
-  const side = (light?.side ?? 1) * (flip ? -1 : 1) >= 0 ? 1 : -1 // the lit side, in the body's frame
+  const rimC = light?.color ?? rimAt(time)
+  const kIn = light?.k ?? 0.35 * (1 - night)
+  const ang = ((light?.angle ?? ((light?.side ?? 1) >= 0 ? 320 : 220)) * Math.PI) / 180
+  const fx = flip ? -1 : 1
+  const side = Math.cos(ang) * fx >= 0 ? 1 : -1 // the lit side, in the body's frame
+  // the rim's width by shot, in the scene's units (ART: wide 1.5, middle 2.5, close 4)
+  const rimW = s < 0.6 ? LOOK.rim.wide : s < 1.45 ? LOOK.rim.middle : LOOK.rim.close
+  const uid = 'pr' + useId().replace(/:/g, '')
+  // the far side's shade under the front arm, in body units (away from the light)
+  const occX = -Math.cos(ang) * fx * 2.2
+  const occY = -Math.sin(ang) * 1.2
   const hipShift = j(p, 'hip') * 5
   const bx = j(p, 'x') + hipShift
   const by = j(p, 'y') - j(p, 'breath') * 1.5
@@ -236,10 +255,10 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
   const hemLv = torsoLv[torsoLv.length - 1]
   function body(base: boolean) {
     const fine = base && s >= 0.7 // the small things, only where they can be seen
-    const P = (c: string) => (base ? mixC(c, LOOK.night, night * 0.62) : rimC)
-    const F = (c: string) => (base ? mixC(c, LOOK.night, night * 0.62 * (1 - 0.82 * faceLight)) : rimC)
-    const lit = (c: string) => P(mixC(c, rimC, 0.2 * rim))
-    const shade = (c: string) => P(mixC(c, LOOK.night, 0.26))
+    const P = (c: string) => (base ? inLight(c, time, kIn) : rimC)
+    const F = (c: string) => (base ? inLight(c, time, kIn + (0.6 - kIn) * faceLight) : rimC) // the warm pool itself is in face.tsx
+    const lit = (c: string) => mixC(P(c), toneOf(c).lit, 0.3 * rim)
+    const shade = (c: string) => P(mixC(c, toneOf(c).shade, 0.5))
     const sleeveC = P(dress.top)
     const foreC = sleeve === 'long' ? sleeveC : P(dress.skin)
     const shoes = P(dress.shoes ?? LOOK.shoe)
@@ -278,8 +297,8 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
           {base && dress.hairKind === 'braid' && (
             <g>
               <path d={ribbon(braid, (u) => 12.5 - u * 4)} fill={P(dress.hair)} />
-              {fine && braid.slice(1, 7).map(([bx2, by2], i) => <path key={i} d={`M${f1(bx2 - 5 + i * 0.3)} ${f1(by2 - 2)}Q${f1(bx2)} ${f1(by2 + 3)} ${f1(bx2 + 5 - i * 0.3)} ${f1(by2 - 2)}`} fill="none" stroke={P(mixC(dress.hair, '#5A4A68', 0.35))} strokeWidth={1.6} />)}
-              <circle cx={f1(braid[7][0])} cy={f1(braid[7][1] + 3)} r={3} fill={P(dress.trim ?? LOOK.rose)} />
+              {fine && braid.slice(1, 7).map(([bx2, by2], i) => <path key={i} d={`M${f1(bx2 - 5 + i * 0.3)} ${f1(by2 - 2)}Q${f1(bx2)} ${f1(by2 + 3)} ${f1(bx2 + 5 - i * 0.3)} ${f1(by2 - 2)}`} fill="none" stroke={P(LOOK.hairSheen)} strokeWidth={1.6} />)}
+              <circle cx={f1(braid[7][0])} cy={f1(braid[7][1] + 3)} r={3} fill={P(dress.trim ?? LOOK.print.ground)} />
             </g>
           )}
           {base && dress.bag && (
@@ -304,14 +323,14 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
           {fine && dress.trim && (kind === 'kurta' || kind === 'kameez') && [0.12, 0.31, 0.5, 0.69, 0.88].map((u) => {
             const hx = hemLv[1] + (hemLv[2] - hemLv[1]) * u
             const hy = hemLv[0] - 3.2
-            return <path key={u} d={`M${f1(hx)} ${f1(hy - 2.6)}L${f1(hx + 2.6)} ${f1(hy)}L${f1(hx)} ${f1(hy + 2.6)}L${f1(hx - 2.6)} ${f1(hy)}Z`} fill={P(mixC(dress.trim!, dress.top, 0.55))} />
+            return <path key={u} d={`M${f1(hx)} ${f1(hy - 2.6)}L${f1(hx + 2.6)} ${f1(hy)}L${f1(hx)} ${f1(hy + 2.6)}L${f1(hx - 2.6)} ${f1(hy)}Z`} fill={P(LOOK.print.motif)} />
           })}
           {fine && kind === 'kameez' && [top + 20, top + 27, top + 34].map((yy) => <circle key={yy} cx={2} cy={f1(yy)} r={1.5} fill={P(dress.trim ?? LOOK.gold)} />)}
-          {kind === 'vest' && garment(vestLv, dress.vest ?? LOOK.marigold)}
+          {kind === 'vest' && garment(vestLv, dress.vest ?? LOOK.cloth.marigold.lit)}
           {dress.jacket && garment(vestLv.map(([yy, l, r]) => [yy, l - (dress.build ?? 0), r + (dress.build ?? 0)] as Lv), dress.jacket)}
           {base && dress.jacket && [-132, -118, -104].map((yy) => <circle key={yy} cx={3} cy={yy} r={1.6} fill={P(LOOK.gold)} />)}
-          {base && kind === 'vest' && <path d={band([[-122, -18, 20], [-114, -18.3, 20.3]])} fill={P(LOOK.cream)} />}
-          {base && kind === 'vest' && <path d={band([[-104, -18.5, 20.5], [-97, -18.7, 20.7]])} fill={P(LOOK.cream)} />}
+          {base && kind === 'vest' && <path d={band([[-122, -18, 20], [-114, -18.3, 20.3]])} fill={P(LOOK.reflect)} />}
+          {base && kind === 'vest' && <path d={band([[-104, -18.5, 20.5], [-97, -18.7, 20.7]])} fill={P(LOOK.reflect)} />}
           {/* the neckline */}
           {base && (kind === 'kurta' || kind === 'kameez') && <path d={`M-6 ${f1(top + 1)}L2 ${f1(top + 16)}L10 ${f1(top + 1)}`} fill="none" stroke={P(dress.trim ?? mixC(dress.top, LOOK.cream, 0.5))} strokeWidth={2.4} strokeLinejoin="round" />}
           {base && (kind === 'shirt' || kind === 'vest') && <path d={`M-8 ${f1(top + 1)}L2 ${f1(top + 9)}L12 ${f1(top + 1)}L8 ${f1(top - 1)}L2 ${f1(top + 4)}L-4 ${f1(top - 1)}Z`} fill={P(mixC(dress.top, LOOK.cream, 0.25))} />}
@@ -319,9 +338,9 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
           {kind === 'saree' && dress.drape && <path d={closed([[16, -116], [22, -118], [-6, top + 2], [-16, top + 4], [-20, top + 12], [-2, -124]])} fill={P(dress.drape)} />}
           {base && kind === 'saree' && dress.drape && dress.trim && <path d={`M22 -118 L-6 ${f1(top + 2)}`} stroke={P(dress.trim)} strokeWidth={3.4} strokeLinecap="round" />}
           {/* the neck, the head */}
-          <path d={closed([[-5, -165], [9, -165], [9, -146], [9, -146], [-5, -146], [-5, -146]])} fill={F(mixC(dress.skin, LOOK.night, 0.12))} />
+          <path d={closed([[-5, -165], [9, -165], [9, -146], [9, -146], [-5, -146], [-5, -146]])} fill={F(mixC(dress.skin, toneOf(dress.skin).shade, 0.25))} />
           <g transform={`translate(${HEAD.x} ${f1(HEAD.y + shY * 0.5)}) rotate(${f1(j(p, 'tilt'))} 0 26)`}>
-            <Head d={dress} p={p} paint={F} base={base} light={faceLight} lod={s < 0.5 ? 0 : 1} />
+            <Head d={dress} p={p} paint={F} base={base} light={faceLight} lod={s < 0.6 ? 0 : s < 1.45 ? 1 : 2} />
           </g>
           {/* the dupatta over the shoulders, then its front end */}
           {kind === 'kameez' && dress.drape && (
@@ -335,11 +354,9 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
           )}
           {/* a bag's strap across the chest */}
           {base && dress.bag && <path d={`M16 ${f1(top + 4)}Q2 -120 -20 -108`} fill="none" stroke={shade(dress.bag)} strokeWidth={3} />}
-          {/* the front arm: in the colour pass it gets its own thin rim against the body */}
-          {base && rim > 0.05 && (
-            <g transform={`translate(${side * 1.3} -0.7)`} opacity={rim * 0.9}>
-              <path d={`M${f1(shF[0])} ${f1(shF[1])}L${f1(elF[0])} ${f1(elF[1])}L${f1(hdF[0])} ${f1(hdF[1])}`} fill="none" stroke={rimC} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
-            </g>
+          {/* the front arm's own shade on the body, on the side away from the light (the cloth's shade tone, not a line) */}
+          {base && (
+            <path transform={`translate(${f1(occX)} ${f1(occY)})`} d={`M${f1(shF[0])} ${f1(shF[1] + 4)}L${f1(elF[0])} ${f1(elF[1])}L${f1(hdF[0])} ${f1(hdF[1])}`} fill="none" stroke={shade(dress.top)} strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" opacity={0.7} />
           )}
           {arm(shF, elF, hdF, handA, true)}
           {fine && dress.earrings && (
@@ -350,7 +367,7 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
           {base && holding && <g transform={`translate(${f1(hdF[0])} ${f1(hdF[1])}) rotate(${f1(90 - handA)})`}>{holding}</g>}
           {phone > 0.02 && (
             <g transform={`translate(${f1(hdF[0])} ${f1(hdF[1])}) rotate(${f1(16 * phone)})`} opacity={Math.min(1, phone * 3)}>
-              {base ? <PhoneInHand glow={glow} hand={F(dress.skin)} /> : <rect x={-7} y={-31} width={15} height={36} rx={4} fill={rimC} />}
+              {base ? <PhoneInHand glow={glow} hand={mixC(F(dress.skin), LOOK.onFace, 0.45 * glow)} /> : <rect x={-7} y={-31} width={15} height={36} rx={4} fill={rimC} />}
             </g>
           )}
         </g>
@@ -359,17 +376,21 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
   }
 
   return (
-    <g transform={tf(x, y, s, 0, flip)} opacity={o}>
-      {behind}
-      <ellipse cx={-side * 6} cy={1} rx={40} ry={8} fill={LOOK.shadow} opacity={0.16} />
-      <ellipse cx={-side * 4} cy={0.5} rx={29} ry={6} fill={LOOK.shadow} opacity={0.2} />
-      <ellipse cx={-side * 2} cy={0} rx={18} ry={4} fill={LOOK.shadow} opacity={0.3} />
-      {rim > 0.02 && (
-        <g transform={`translate(${side * 1.5} -0.9)`} opacity={rim}>
-          {body(false)}
-        </g>
+    <g opacity={o}>
+      {rim > 0.02 && !light?.filter && (
+        <defs>
+          <RimFilter id={uid} rim={rimC} w={rimW} light={(ang * 180) / Math.PI} o={LOOK.rim.o * rim} />
+        </defs>
       )}
-      {body(true)}
+      <g transform={tf(x, y, s, 0, flip)}>
+        <Shadow x={-side * 3} y={0} w={88} lift={-Math.min(0, j(p, 'y'))} />
+      </g>
+      <g filter={rim > 0.02 ? `url(#${light?.filter ?? uid})` : undefined}>
+        <g transform={tf(x, y, s, 0, flip)}>
+          {behind}
+          {body(true)}
+        </g>
+      </g>
     </g>
   )
 }

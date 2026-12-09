@@ -54,3 +54,14 @@ CAST-T's table (in `docs/loop2/lanes/CAST-T.md`) stands: `x, y, lean, hip, breat
 - Hidden: nothing; nothing ships from `people/dev/`.
 - Perf: nodes as in Calls (about 110 to 130 a person); no step uses them yet.
 - For the lead: merge `ad06382`. Ask CAST-T to re-export from `cast/index.tsx`: `phoneSpot`, `Light`, `LOOK`, `Broom`, `CITIZEN_HEIGHT` and the acts (`roadWoman`, `roadWomanAtEase`, `foodcourtMan`, `autoPassenger`, `idle`, `blinkAt`, `climb`, `beckon`, `tipBin`); until then scenes import them from `cast/people`.
+
+## 00:15 IST: ART's tokens in (after `git merge loop2`)
+
+- Every colour now comes from `loop/art` through `people/look.ts` (SKIN, CLOTH, PRINT, FACE, PHONE, WOOD, IRON, STEEL, CANE, LAMP, `uniform(agent)` for the crews, TIME's rim and shadow tint, `inLight`, `mixLab`). No hex is typed in `people/` any more.
+- The rim is ART's `RimFilter`, one a figure, on the whole person (an inner rim on the side facing the key, width by shot 1.5, 2.5 or 4 scene units). My old rim pass (the silhouette drawn twice) is gone, so a person is about half the nodes it was. A scene with many people in one light can draw one RimFilter itself and pass its id as `light.filter`.
+- `Light` gained `time` (TIME key, default 'night'), `angle` (degrees, ART's convention), `k` (inLight's k; default 0.35, falling to 0 as `night` rises; a scene raises it to about 0.75 in a lamp's pool) and `filter`. `side`, `rim`, `color`, `night` still work.
+- The phone's light is warm: PHONE.screen on the screen, a radial pool of PHONE.onFace on the lower face (from below and in front, over the beard and features alike) and on the hand. The pale cone is gone.
+- Faces by shot (FACE_LOD): wide, dark eye ovals with a catchlight, brows, a mouth line, no nose; middle, whites and pupils, lids, a nose line, a mouth that opens, ears; close, irises, catchlights, cheeks, the ear's shade, earrings. Worry: inner brows up 5, outer down 2.5, eyes 12% wider, mouth a little open. At ease: outer brows up, lids 14% lower, a smile. Blinks every 3 to 5 s, 120 ms (`blinkAt`).
+- The crews wear `uniform(agent)`: one indigo workwear, the vest in the agent's colour with two reflective bands, the cap in the agent's colour a little deeper. Traffic police lost the white shirt and khaki trousers for it. Caps have a lower crown and a longer peak.
+- Contact shadow: KIT's `Shadow` (w 88 at s 1, about 0.4 of the height).
+- Frames again in `$OUT2/cast-p/` (every page at 1280 and 1920, both motion sheets).

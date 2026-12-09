@@ -17,8 +17,8 @@ export function idle(life: number, seed = 1): Pose {
 
 /** A blink now and then (about every 4 s, 140 ms long), from life. */
 export function blinkAt(life: number, seed = 1): number {
-  const period = 3800 + seed * 410
-  const u = ((life + seed * 977) % period) / 140
+  const period = 3000 + ((Math.abs(seed) * 410) % 2000) // ART: every 3 to 5 s, 120 ms
+  const u = ((life + Math.abs(seed) * 977) % period) / 120
   return u < 1 ? Math.sin(u * Math.PI) : 0
 }
 
