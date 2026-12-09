@@ -3,7 +3,7 @@
 // of its state: it never reads the clock. Dusk to night is one set by its hour (SET_HOURS: dusk to night); the cast is the
 // set's children (under its foreground), and the set's lights and the scene's own share one bloom.
 import type { ReactNode } from 'react'
-import { AUTO_SEAT, Auto, Bin, Car, Citizen, type Pose } from '../../cast'
+import { AUTO_SEAT, Auto, Bin, Car, Citizen, Crowd, VendorAtStall, Volunteer, guideAtGate, type Pose } from '../../cast'
 import type { Light } from '../../cast/people'
 import { idle } from '../../cast/people/acts'
 import { LAMP, LIGHT, PHONE } from '../../art'
@@ -24,10 +24,13 @@ export interface Who {
  * about 0.75): the food court under its lamps and strings, the auto under Gate 2's lanterns, and the parking road dark,
  * her face lit only by her phone.
  */
-export const IN_LIGHT: Record<'man' | 'passenger' | 'woman', Light> = {
+export const IN_LIGHT: Record<'man' | 'passenger' | 'woman' | 'crowd' | 'volunteer', Light> = {
   man: { k: 0.75, side: 1, color: LAMP.warm, rim: 0.9 },
   passenger: { k: 0.62, side: 1, color: LAMP.warm, rim: 0.7 },
   // the dark road: dark round her, but her phone's warm screen lights her face and rims her (the warmest figure in the hold)
+  // Gate 2's queue and volunteer, in the light of the gate's lamps and the hall
+  crowd: { k: 0.5, side: 1, color: LAMP.warm, rim: 0.5 },
+  volunteer: { k: 0.68, side: 1, color: LAMP.warm, rim: 0.8 },
   woman: { k: 0.5, side: 1, color: PHONE.onFace, rim: 0.95 },
 }
 
@@ -68,8 +71,12 @@ export function Bcc(s: BccState) {
   const hour = SET_HOURS.dusk + (SET_HOURS.night - SET_HOURS.dusk) * n
   return (
     <g>
-      <BccSet hour={hour} uid={s.uid ?? 's1'} {...set}>
+      <BccSet hour={hour} uid={s.uid ?? 's1'} {...set} stalls={false}>
       <Layer depth={DEPTH.near}>
+        {/* The places filled: a vendor at each stall, the queue on foot for Gate 2 and the volunteer guiding it in. */}
+        {SPOT.stalls.map((a, i) => <VendorAtStall key={i} {...at(a)} life={s.life} seed={i + 1} bulb={1} />)}
+        <Crowd {...at(SPOT.crowd)} count={6} rows={2} w={420} facing={1} seed={5} life={s.life} light={IN_LIGHT.crowd} />
+        <Volunteer {...at(SPOT.volunteer)} pose={guideAtGate(s.life, 2)} light={IN_LIGHT.volunteer} />
         {SPOT.queue.map((q, i) => (
           <Car key={i} {...at(q, rollCars * (1 + 0.1 * i))} color={CAR_COLOR[i]} brake={brake(i)} lights={0.4 + 0.6 * n} />
         ))}

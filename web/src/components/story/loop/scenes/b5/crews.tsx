@@ -2,12 +2,13 @@
 // there are still dark, in the product's own words and hours (summit.tonight.decisions). Then the camera goes in on BCC's
 // pool and lands in beat 1's own close shot on the woman: the dead lamp over her catches and warms, the warmest light in the
 // frame; her face acts as it eases (she looks up at the light, lets her breath go, smiles), and the patrol walks in beside
-// her. Then beat 1's own pull back to its hold: the bins emptied, Gate 2 open and the cars rolling on, three ticks where the
-// three cards hung; their lights rise to the loop. Timeline: docs/loop2/lanes/S1.md.
+// her. Then beat 1's own pull back to its hold, where the fixes are the evidence (no badges): the lamp lit, the bin emptied
+// into the cart, Gate 2 open and the cars rolling on; each fixed thing sends a spark of its report's light home to the
+// loop's History stop. Timeline: docs/loop2/lanes/S1.md.
 import type { ReactElement } from 'react'
 import type { AgentId } from '../../../../../../shared/types'
 import type { SceneArgs } from '../../engine/types'
-import { LIGHT, Label, LAMP, PHONE, REPORT_LIGHT } from '../../art'
+import { LIGHT, Label, LAMP } from '../../art'
 import {
   BinBag, Citizen, CrewCart, EMPTY_BIN, Electrician, Ladder, Patrol, RELIGHT, SanitationCrew, TrafficPolice, Volunteer, emptyBin, handAt,
   inPool, openGate, relight, roadWomanAtEase, walkBeside, type PersonProps,
@@ -18,8 +19,9 @@ import { CITY_ANCHORS, CITY_SHOTS, CitySet } from '../../sets'
 /** The crews at Gate 2 and the bins stand under the gate's lanterns. */
 const GATE_LIGHT = { k: 0.72, side: 1, color: LAMP.warm, rim: 0.8 }
 import { Bcc } from '../b1/bcc'
-import { CARD, CHEAT, FRAME, SPOT, sAt } from '../b1/staging'
+import { CHEAT, FRAME, SPOT, sAt } from '../b1/staging'
 import { FIGURE_AT as F1, Forecast, LEN as STEP1, MAP } from './forecast'
+import { HomeSparks, type Fixed } from './home'
 
 export const LEN = 8000
 export const FIGURE_AT = 6500
@@ -61,23 +63,17 @@ const FOOT_X = LANTERN.x - REACH.x + (-16 + UP * SLOPE) * S_CLOSE
 const BIN = { at: 3000, s: sAt(SPOT.bins), x0: SPOT.bins.x + 12 - EMPTY_BIN.bin * sAt(SPOT.bins), y: SPOT.bins.y }
 /** Traffic opens Gate 2 from 3,900: the cars flow as he sweeps them on. */
 const GATE_AT = 3900
-/** The ticks and their lights, once the bin, the gate and the lamp are done. */
-const TICK_AT = 6000
-/** Each tick a little off its card's place where SETS's lanterns and the ladder stand (world units at the hold). */
-const TICK_OFF = { garbage: { dx: 0, dy: -50 }, traffic: { dx: 0, dy: 0 }, dark: { dx: -42, dy: 0 } }
+/** What gets fixed becomes history: from HOME_AT, as the camera pulls back to the hold, the relit lamp, the emptied bin in
+ * the cart and Gate 2 (open, the traffic flowing) each send a spark home to the loop's History stop (./home). */
+const HOME_AT = 5200
+const FIXED: Fixed[] = [
+  { id: 'dark', x: LANTERN.x, y: LANTERN.y, at: HOME_AT },
+  { id: 'garbage', x: BIN.x0 + EMPTY_BIN.cart * BIN.s, y: BIN.y - 30, at: HOME_AT + 250 },
+  { id: 'traffic', x: SPOT.gate.x, y: SPOT.gate.y - 45, at: HOME_AT + 500 },
+]
 
 const CREW: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = {
   event_ops: Volunteer, sanitation: SanitationCrew, traffic: TrafficPolice, women_safety: Patrol,
-}
-
-function Tick({ k, color }: { k: number; color: string }) {
-  if (k <= 0) return null
-  return (
-    <g transform={`scale(${0.6 + 0.4 * k})`} opacity={Math.min(1, k * 2)}>
-      <circle r={30} fill={color} />
-      <path d="M-13 1 L-4 10 L14 -10" fill="none" stroke="#17112A" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
-    </g>
-  )
 }
 
 /** Where each decision's words sit: under its place, or above it when another decision's place is within reach. */
@@ -94,7 +90,6 @@ export function CrewsFirst(a: SceneArgs) {
   const tn = a.summit.tonight
   const dis = phase(u, 2900, 400, 'inOut')
   const cityZ = lensAt(u, CITY_SHOTS_2, a.view).zoom
-  const bccZ = lensAt(u, BCC_SHOTS_2, a.view).zoom
   const rl = relight(u + RL_SHIFT, a.life)
   const lamp = rl.lamp
   const up = (-rl.y / Math.max(1, -relight(RELIGHT.on).y)) * UP
@@ -107,7 +102,6 @@ export function CrewsFirst(a: SceneArgs) {
   const wx = WALK.x0 + her.x * S_CLOSE
   const bin = emptyBin(u - BIN.at, a.life)
   const gate = openGate(u - GATE_AT, a.life)
-  const ticks = (i: number) => phase(u, TICK_AT + i * 150, 320, 'snap')
   // In the relit lamp's pool a figure rises from the dark road's 0.42 to CAST-P's 0.75, its rim from the lamp; it fades
   // as she walks on out of the pool.
   const inLamp = (x: number) => {
@@ -151,10 +145,6 @@ export function CrewsFirst(a: SceneArgs) {
               glow={
                 <Layer depth={0.5}>
                   <circle cx={LANTERN.x} cy={LANTERN.y - 10} r={24} fill={LAMP.core} opacity={lamp} />
-                  {(['garbage', 'traffic', 'dark'] as const).map((id, i) => {
-                    const rise = phase(u, TICK_AT + 500 + i * 90, 700, 'in')
-                    return rise > 0 && rise < 1 && <circle key={id} cx={CARD[id].x + TICK_OFF[id].dx} cy={CARD[id].y + TICK_OFF[id].dy + (60 - 520 * rise) / bccZ} r={12 / bccZ} fill={REPORT_LIGHT[id]} opacity={1 - rise * rise} />
-                  })}
                 </Layer>
               }
               add={
@@ -177,34 +167,18 @@ export function CrewsFirst(a: SceneArgs) {
                   <CrewCart x={BIN.x0 + EMPTY_BIN.cart * BIN.s} y={BIN.y} s={BIN.s} load={bin.cartLoad} />
                   {/* Traffic opens Gate 2 and sweeps the cars on. */}
                   <TrafficPolice x={SPOT.police.x} y={SPOT.police.y} s={sAt(SPOT.police)} pose={gate.pose} light={gateLight} />
-                  {(['garbage', 'traffic', 'dark'] as const).map((id, i) => {
-                    const col = REPORT_LIGHT[id]
-                    const rise = phase(u, TICK_AT + 500 + i * 90, 700, 'in')
-                    return (
-                      <g key={id}>
-                        <g transform={`translate(${CARD[id].x + TICK_OFF[id].dx} ${CARD[id].y + TICK_OFF[id].dy + 60 / bccZ}) scale(${(CARD[id].s * 1.2) / bccZ})`}>
-                          <Tick k={ticks(i)} color={col} />
-                        </g>
-                        {/* Its light leaves the tick and rises out of the frame, to the loop. */}
-                        {rise > 0 && rise < 1 && (
-                          <g opacity={1 - rise * rise}>
-                            <Glow x={CARD[id].x + TICK_OFF[id].dx} y={CARD[id].y + TICK_OFF[id].dy + (60 - 520 * rise) / bccZ} r={50 / bccZ} color={col} k={1} />
-                            <circle cx={CARD[id].x + TICK_OFF[id].dx} cy={CARD[id].y + TICK_OFF[id].dy + (60 - 520 * rise) / bccZ} r={7 / bccZ} fill={PHONE.screen} />
-                          </g>
-                        )}
-                      </g>
-                    )
-                  })}
                 </g>
               } />
           </Camera>
+          {/* No badges: the fixes are the evidence. Each fixed thing sends its light home to the loop's History stop. */}
+          <HomeSparks u={u} view={a.view} shots={BCC_SHOTS_2} fixed={FIXED} />
         </g>
       )}
       {u >= 1400 && u < 2900 && (
         <Label x={64} y={214} text={a.say('crews')} size={46} o={phase(u, 1400, 400, 'out') * (1 - phase(u, 2600, 300))} />
       )}
       {/* On the dark road's foot, clear of the lamps and the crews. */}
-      <Label x={64} y={874} text={a.say('fixed')} size={46} long o={phase(u, TICK_AT + 400, 500, 'out')} />
+      <Label x={64} y={874} text={a.say('fixed')} size={46} long o={phase(u, HOME_AT + 100, 500, 'out')} />
       <Label x={1560} y={874} text={a.say('label')} size={30} anchor="end" long o={0.85} />
     </g>
   )

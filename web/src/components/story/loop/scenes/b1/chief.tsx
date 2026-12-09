@@ -10,8 +10,8 @@ import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
 import { C } from '../../engine/kit'
 import { Label } from '../../art'
-import { AGENT_NAME, Agent, Chief, ReportCard } from '../../cast'
-import { Camera, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
+import { AGENT_NAME, Agent, CHIEF_COLOR, Chief, ReportCard } from '../../cast'
+import { Camera, Glow, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
 import { LEN as STEP1, evening } from './reports'
 import { CARD, FRAME, onFrame } from './staging'
@@ -24,7 +24,7 @@ export const KEYS = [1600, 3700]
 export const SHOTS: Shot[] = [
   { at: 0, ...FRAME.hold },
   { at: 200, ...FRAME.hold },
-  { at: 1700, x: 800, y: -200, zoom: 0.95, ease: 'inOut' },
+  { at: 1700, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
 ]
 
 export const CHIEF = { x: 800, y: -230, s: 1.15 }
@@ -162,6 +162,12 @@ export function OneChief(a: SceneArgs) {
             <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.85} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
           </g>
         ))}
+        {/* His own light, as at the loop's centre (LOOP's council): a pool of it on the ground round his feet, and the glow
+            of his lantern head behind him, so the dark coat reads against the night. */}
+        <g transform={`translate(${CHIEF.x} ${CHIEF.y}) scale(1 0.26)`}>
+          <Glow x={0} y={0} r={420 * CHIEF.s} color={CHIEF_COLOR} k={0.32 * (0.6 + 0.4 * chief.glow)} />
+        </g>
+        <Glow x={CHIEF.x} y={CHIEF.y - 230 * CHIEF.s} r={270 * CHIEF.s} color={CHIEF_COLOR} k={(0.5 + 0.06 * sway(5, a.life, 0.25)) * (0.6 + 0.4 * chief.glow)} />
         <Chief x={CHIEF.x} y={CHIEF.y} s={CHIEF.s} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
           <Label x={CHIEF.x - 96} y={CHIEF.y - 150} text={a.say('chief')} size={44} anchor="end" o={named} />
