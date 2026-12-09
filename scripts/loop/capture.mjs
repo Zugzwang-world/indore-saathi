@@ -10,7 +10,8 @@
 //                                                                          one picture of the step: its frames every 100 ms laid
 //                                                                          over each other, so arcs and spacing read from a still
 //   node scripts/loop/capture.mjs still --beat N [--step K] | --arrival | --closing | (nothing: all 16 screens)   end frames
-//   node scripts/loop/capture.mjs perf [--beat N] [--step K]               each step's median and worst frame (ms of work)
+//   node scripts/loop/capture.mjs perf [--beat N] [--step K]               each step's work per frame (median, p95, worst) and
+//                                                                          the gaps between frames, at 1920x1080 (KIT's measure)
 //   node scripts/loop/capture.mjs mp4 --beat N --step K | --beat N | --chapter [--hold 2000]   30 fps, silent
 //   node scripts/loop/capture.mjs board                                    the ?board page, whole
 //   node scripts/loop/capture.mjs pair --a A.png --b B.png [--seed 7]       two pictures side by side, sides shuffled by the
@@ -73,7 +74,9 @@ if (what === 'pair') {
   process.exit(0)
 }
 
-const browser = await launch()
+// Filming: --disable-partial-raster, so each frame is rastered whole and a picture depends only on the page as it is now
+// (KIT's bridge proof: byte-equal frames in order and shuffled). perf measures the browser as a visitor has it, without.
+const browser = await launch({ args: what === 'perf' ? [] : ['--disable-partial-raster'] })
 
 async function open(w, h, query) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference' })
@@ -317,32 +320,42 @@ async function perf() {
     const list = stepArg !== undefined ? [Number(stepArg) - 1] : info.steps.map((_, i) => i)
     for (const k of list) {
       const { ctx, page, errors } = await openStep(w, h, n, k)
-      // Each frame: the clock's tick renders the step (flushSync), then layout is forced; the time is the frame's work.
+      // KIT's measure (loop/kit/dev/perf.mjs): in each animation frame, the capture clock's tick renders the step
+      // (flushSync); `work` runs from the frame's start to the task after its paint (React, style, layout, paint);
+      // `gaps` are between frames (16.7 ms at 60 fps; over 33 ms is a dropped frame, raster included).
       const res = await page.evaluate(async ([kk, fr]) => {
         const s = window.__scene
         const start = kk > 0 ? s.steps[kk - 1].end : 0
         const end = s.steps[kk].end
-        window.__seek(start, 0, kk)
-        const times = []
-        for (let i = 0; i < 2000 && window.__loop.snap().t < end && window.__loop.snap().state === 'playing'; i++) {
-          const t0 = performance.now()
-          window.__tick(fr)
-          document.body.getBoundingClientRect()
-          times.push(performance.now() - t0)
-          if (i % 10 === 0) await new Promise((r) => requestAnimationFrame(() => r()))
+        window.__seek(start, 20000, kk)
+        const work = []
+        const gaps = []
+        let last = 0
+        for (let i = 0; i < 3000 && window.__loop.snap().t < end && window.__loop.snap().state === 'playing'; i++) {
+          await new Promise((done) => {
+            requestAnimationFrame((ts) => {
+              if (last) gaps.push(ts - last)
+              last = ts
+              const t0 = performance.now()
+              window.__tick(fr)
+              const ch = new MessageChannel()
+              ch.port1.onmessage = () => { work.push(performance.now() - t0); done() }
+              ch.port2.postMessage(0)
+            })
+          })
         }
-        const sorted = [...times].sort((a, b) => a - b)
+        const stat = (a) => {
+          const b = a.slice(5).sort((x, y) => x - y)
+          if (!b.length) return { median: 0, p95: 0, worst: 0 }
+          return { median: +b[Math.floor(b.length / 2)].toFixed(1), p95: +b[Math.floor(b.length * 0.95)].toFixed(1), worst: +b[b.length - 1].toFixed(1) }
+        }
         return {
-          frames: times.length,
-          median: +(sorted[Math.floor(sorted.length / 2)] ?? 0).toFixed(1),
-          worst: +(sorted[sorted.length - 1] ?? 0).toFixed(1),
-          over12: times.filter((t) => t > 12).length,
-          over33: times.filter((t) => t > 33).length,
+          frames: work.length, work: stat(work), gaps: stat(gaps), over33: gaps.slice(5).filter((g) => g > 33.4).length,
           nodes: document.querySelector('.lp-scenebox svg, .dv-svg')?.querySelectorAll('*').length ?? 0,
         }
       }, [k, 1000 / 60])
-      const ok = res.median <= 12 && res.worst <= 33
-      const line = `${n}.${k + 1} at ${w}x${h}: median ${res.median} ms, worst ${res.worst} ms over ${res.frames} frames (${res.over12} over 12, ${res.over33} over 33), ${res.nodes} SVG nodes: ${ok ? 'inside' : 'OVER'} the budget`
+      const ok = res.work.median <= 12 && res.work.worst <= 33
+      const line = `${n}.${k + 1} at ${w}x${h}, ${res.nodes} SVG nodes: work median ${res.work.median} ms, p95 ${res.work.p95}, worst ${res.work.worst}; gaps median ${res.gaps.median}, worst ${res.gaps.worst}, ${res.over33} over 33 ms of ${res.frames}: ${ok ? 'inside' : 'OVER'} the budget`
       console.log(line)
       report.perf.push({ beat: n, step: k + 1, line, ok, ...res, errors })
       await ctx.close()
