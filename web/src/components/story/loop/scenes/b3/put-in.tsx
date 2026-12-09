@@ -117,7 +117,7 @@ function Festival({ k }: { k: number }) {
         <path d="M-158 -44L-250 70" stroke={BRASS.shade} strokeWidth={2} />
         <rect x={-500} y={70} width={380} height={118} rx={5} fill={PAPER.base} />
         <text fontFamily={LABEL.font} fontWeight={800} fontSize={26} fill="#2A1D14" textAnchor="middle">
-          {figs.history.festivals.map((f, i) => <tspan key={f.name} x={-310} y={106 + i * 34}>{`${f.name} · ${dayOf(f.from)}`}</tspan>)}
+          {figs.history.festivals.map((f, i) => <tspan key={f.name} x={-310} y={106 + i * 34}>{`${f.name} · ${dayOf(f.day)}`}</tspan>)}
         </text>
       </g>
     </g>

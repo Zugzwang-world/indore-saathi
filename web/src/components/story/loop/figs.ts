@@ -87,7 +87,7 @@ export interface LoopFigs {
     from: string; to: string; days: number; places: number; reports: number; slots: number; rows_per_agent: number
     test: { from: string; to: string; days: number }
     calendar_source: string
-    festivals: { name: string; from: string; to: string }[]
+    festivals: { name: string; from: string; to: string; day: string }[]
     monsoon: { from: string; to: string }
     /** 180 days, in order. */
     calendar: { date: string; monsoon: boolean; festival: string | null }[]

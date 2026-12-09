@@ -49,6 +49,9 @@ BUCKETS = [
 NAMED = {"rajwada": "Rajwada", "56-dukan": "56 Dukan", "vijay-nagar-square": "Vijay Nagar", "airport": "Airport"}
 # The simulator's festival code names (model/sim.py, mark(...)) as the screen says them (model/NOTES.md, the festival dates).
 FESTIVAL_NAME = {"ganesh": "Ganesh Chaturthi", "navratri": "Navratri", "diwali": "Diwali"}
+# Each festival's own day, for the screen (model/NOTES.md's table, checked on the web 30 Nov 2026 and again 10 Dec 2026).
+# The span (from, to) is the simulator's festival window; Diwali's opens on 2 Nov with the shopping nights, so its day is not its first.
+FESTIVAL_DAY = {"Ganesh Chaturthi": "2026-09-14", "Navratri": "2026-10-11", "Diwali": "2026-11-08"}
 SAFE_W, SAFE_H, MARGIN = 1200, 900, 60
 DOW = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
@@ -209,6 +212,10 @@ def festival_spans(cal: list[dict]) -> list[dict]:
             spans[-1]["to"] = c["date"]
         elif f:
             spans.append({"name": f, "from": c["date"], "to": c["date"]})
+    for sp in spans:
+        sp["day"] = FESTIVAL_DAY[sp["name"]]
+        if not sp["from"] <= sp["day"] <= sp["to"]:
+            sys.exit(f"figs: {sp['name']}'s day {sp['day']} is outside its span {sp['from']} to {sp['to']}")
     return spans
 
 
