@@ -9,14 +9,14 @@ import { BEAD, BRASS, LABEL, LAMP, Label, MODEL, NIGHT, SHADOW, mixLab } from '.
 import { AGENT_COLOR, RowStrip } from '../../cast'
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { Camera, Lights, phase, sway } from '../../kit'
-import { MachineSet, SHEET_BOX } from '../../sets'
+import { MachineSet, SHEET_BOX, grovePoint } from '../../sets'
 import { cellsOf } from '../b2/model'
 import { TONIGHT_ROWS } from '../b3/geom'
 import { FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, bundleOf, lanternAt, type Patch } from './grove'
-import { ASKED, ask1, bead1, beads1, grow1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1, YES_NO_AT } from './s1-one-tree'
-import { back2, count2, drop, heap2, label2, left2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
-import { ARC3, gather3, gatherTo, groupLabel3, lantern3, leave3, lgbm3, once3, patch3, S3, SHOTS3, total3 } from './s3-seventeen'
-import { CHANNEL_Y, FLOOR, INFLOW, ROOT, SHEET_EDGE } from './tree'
+import { ASKED, CHOSEN, ask1, bead1, beads1, pour1, grow1, piles1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1 } from './s1-one-tree'
+import { back2, count2, drop, fall2, left2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
+import { ARC3, gather3, gatherTo, ground3, groupLabel3, pass3, lantern3, leave3, lgbm3, once3, patch3, S3, SHOTS3, total3 } from './s3-seventeen'
+import { CHANNEL_Y, FLOOR, INFLOW, LEAVES, ROOT, SHEET_EDGE } from './tree'
 import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, TreeArt, YesNo } from './TreeArt'
 
 // Lead, 00:57: S2's beat 3 moved tonight's rows into geom.ts (TONIGHT_ROWS, with SHEET_OUT for the hand-in). This shim
@@ -28,6 +28,12 @@ const SHOTS = [...SHOTS1, ...SHOTS2.slice(1), ...SHOTS3.slice(1)]
 const RX = ROOT?.x ?? 800
 const TREES_AT = 19500
 const DOUBT = PATCHES.find((p) => p.kind === 'doubt') ?? PATCHES[PATCHES.length - 1]
+/** List 4: three clearly separate patches of ground, under the eight, the eight and the one. */
+const GROUND = {
+  demand: { ...grovePoint(-0.6, 0.22), rx: 300, ry: 64 },
+  ttf: { ...grovePoint(0.6, 0.22), rx: 300, ry: 64 },
+  doubt: { ...grovePoint(0, 0.3), rx: 86, ry: 24 },
+}
 const IDS = ['garbage', 'traffic', 'dark'] as const
 
 /** The sheet as beat 3 leaves it: the texture of thousands of rows, seven history rows, tonight's three at its foot.
@@ -107,22 +113,48 @@ function Inflow({ g, k }: { g: number; k: number }) {
 /** "Still wrong": a dark pool on the floor in front of the grove. Its area is in proportion to what is still wrong; the
  *  ring of its first size stays, so the shrink reads against it. It never runs dry. */
 const POOL = { x: 800, y: 726, rx: 190, ry: 22 }
+/** The first heap's outline, dashed, kept as the before beside the after (list 4: the end must not read as failure). */
+const HEAP_OUTLINE = `M${POOL.x - 140} ${POOL.y + 5} L${POOL.x + 140} ${POOL.y + 5} L${POOL.x + 80} ${POOL.y - 115} L${POOL.x - 80} ${POOL.y - 115} Z`
 /** The pit: a dark hollow in the floor that holds the heap (a contact, not the figure: the beads are the figure). */
 function Pool({ k }: { k: number; still: number; life: number }) {
   if (k <= 0) return null
   return <ellipse cx={POOL.x} cy={POOL.y} rx={POOL.rx * k} ry={POOL.ry * k} fill={NIGHT} stroke={MODEL.dim} strokeWidth={2} opacity={k} />
 }
 
+/** List 4, "every row": the sheet's other rows wait dimly at the left, stacked over the floor's channel, while the first
+ *  row walks; then, as the pour begins, the top ones slide down into the channel one by one (two stay: there are always
+ *  more rows). */
+const QUEUE_N = 7
+function RowQueue({ t, k }: { t: number; k: number }) {
+  if (k <= 0) return null
+  const out: ReactElement[] = []
+  for (let j = 0; j < QUEUE_N; j++) {
+    const y = CHANNEL_Y - 34 - j * 24
+    const go = j >= 2 ? phase(t, 5000 + (QUEUE_N - 1 - j) * 260, 420, 'in') : 0
+    if (go >= 1) continue
+    const x = 140 + (330 - 140) * go
+    const yy = y + (CHANNEL_Y - y) * go * go
+    out.push(<g key={j} transform={`translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${(1 - 0.9 * go).toFixed(3)} ${(1 - 0.6 * go).toFixed(3)})`}><RowStrip x={0} y={0} s={0.3} shown={18} /></g>)
+  }
+  return <g opacity={(0.55 * k).toFixed(3)}>{out}</g>
+}
+
 /** The heap of what is still wrong: hot beads in the pit, lifted out by each new tree along its reach, to its foot. */
-function Heap({ t, uid }: { t: number; uid: string }) {
+function Heap({ t, uid, from, sink }: { t: number; uid: string; from: (b: number) => [number, number]; sink: number }) {
   const out: ReactElement[] = []
   for (let b = 0; b < PILE.length; b++) {
     const p = PILE[b]
-    const a = heap2(t, p.row)
+    const a = fall2(t, b)
     if (a <= 0) continue
     const f = lift2(t, b)
     if (f >= 1) continue
-    let x = POOL.x + p.x, y = POOL.y - 6 + p.y - 18 * (1 - a), r = 8
+    let x = POOL.x + p.x, y = POOL.y - 6 + p.y + 30 * sink, r = 8
+    if (a < 1) {
+      // Falling off the first tree's leaf into its place: across in a line, down as a fall.
+      const [lx, ly] = from(b)
+      x = lx + (x - lx) * a
+      y = ly + (y - ly) * a * a
+    }
     if (f > 0) {
       // Up along the tree's reach: a curve from the bead to the tree's foot, shrinking to that tree's depth.
       const slot = FIELD[TAKER[b].tree] ?? FIELD[FIELD.length - 1]
@@ -168,7 +200,8 @@ function Grove({ t, uid }: { t: number; uid: string }) {
     const x = slot.x + (to.x - slot.x) * q
     const y = slot.y + (to.y - slot.y) * q - ARC3 * (0.35 + 0.65 * Math.min(1, depth)) * Math.sin(Math.PI * q)
     const s = Math.exp(Math.log(slot.s) + (Math.log(to.s) - Math.log(slot.s)) * q) * g
-    const o = 0.75 * stage * (0.12 + 0.88 * depth) * (0.45 + 0.55 * (1 - phase(t, treeAt(i) + 150, 700, 'inOut'))) * (0.6 + 0.4 * g) * (1 - Math.pow(q, 0.5 + Math.min(1, depth)))
+    const whole = phase(t, 15000, 500, 'inOut')
+    const o = 0.75 * stage * (0.12 + 0.88 * depth * depth) * (0.45 + 0.55 * Math.max(whole, 1 - phase(t, treeAt(i) + 150, 700, 'inOut'))) * (1 + 0.3 * whole) * (0.6 + 0.4 * g) * (q < 0.8 ? 1 : 1 - (q - 0.8) / 0.2)
     // A tree too faint to see is not drawn (the frame budget: step 3 carries the grove and the seventeen at once).
     if (o < 0.04) continue
     out.push(<use key={i} href={`#${uid}-mini`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)}) translate(${-RX} ${-FLOOR})`} opacity={o.toFixed(3)} />)
@@ -289,26 +322,29 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const cut = full.indexOf(fig('TREES_TOTAL'))
   const modelsPart = (cut > 0 ? full.slice(0, cut) : full).replace(/[,\s]+$/, '').replace(fig('MODELS_N'), models)
   const totalNow = t < TREES_AT || cut <= 0 ? modelsPart : full.replace(fig('MODELS_N'), models).replace(fig('TREES_TOTAL'), trees)
-  // "Trained once": one sweep of light along the floor under the seventeen, through the half year, then it stays.
-  const sweep = phase(t, 19750, 900, 'inOut')
+  // "Trained once" as a picture (list 4): one band of light rises through all seventeen at once, then goes.
+  const pass = pass3(t), passY = FLOOR + 20 - 300 * pass, passK = Math.sin(Math.PI * pass)
 
   // The beds' names in the world, over their crowns; the one apart beside its lantern.
   const groups: { kind: 'demand' | 'ttf' | 'doubt'; x: number; y: number; anchor: 'middle' | 'start' }[] = [
     { kind: 'demand', ...bedFront('demand'), anchor: 'middle' },
     { kind: 'ttf', ...bedFront('ttf'), anchor: 'middle' },
-    { kind: 'doubt', x: lanternAt(DOUBT).x, y: 856, anchor: 'middle' },
+    { kind: 'doubt', x: lanternAt(DOUBT).x, y: DOUBT.y + 42, anchor: 'middle' },
   ]
 
   return (
     <g>
       <MiniTreeDefs id={`${uid}-mini`} narrow={NARROW} />
       <BeadDefs id={`${uid}-bead`} />
+      <defs><linearGradient id={`${uid}-pass`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={LABEL.cream} stopOpacity={0} /><stop offset="0.5" stopColor={LABEL.cream} stopOpacity={0.55} /><stop offset="1" stopColor={LABEL.cream} stopOpacity={0} /></linearGradient></defs>
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={2.5}>
         <MachineSet part="grove" view={view} uid={uid} />
         {t < 3000 && <Sheet t={t} sm={summit} uid={uid} />}
         {inS1 && <Inflow g={grow1(t, -2)} k={1 - dim} />}
+        {inS1 && <RowQueue t={t} k={phase(t, 1300, 500, 'out') * (1 - dim)} />}
         <Pool k={pool2(t) * (1 - lv)} still={still} life={life} />
-        {t >= S2.start && lv < 1 && <g opacity={1 - lv}><Heap t={t} uid={uid} /></g>}
+        {t >= 9600 && lv < 1 && <path d={HEAP_OUTLINE} fill="none" stroke={LAMP.warm} strokeWidth={2.5} strokeDasharray="7 8" strokeLinejoin="round" opacity={(0.7 * phase(t, 9600, 400, 'out') * (1 - lv)).toFixed(3)} />}
+        {t >= S2.start && lv < 1 && <g opacity={1 - lv}><Heap t={t} uid={uid} sink={lv} from={(b) => { const n = LEAVES[(b * 7) % Math.max(1, LEAVES.length)]; return [gx + ((n?.x ?? RX) - RX) * gs, gy + ((n?.y ?? FLOOR) - FLOOR) * gs] }} /></g>}
         {t >= S2.start && <Label x={POOL.x + 160} y={POOL.y - 2} text={say('wrong')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t) * (1 - lv)} />}
         {t >= S2.start && <Sips t={t} />}
         {t >= S2.start && <Grove t={t} uid={uid} />}
@@ -316,18 +352,19 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           <g transform={tree0} opacity={1 - q0}>
             <TreeArt grow={grow} stream={stream1(t) * (1 - 0.6 * dim) * (1 - 0.7 * phase(t, 9700, 600, 'inOut'))} flow={flow} beads={beads1(t) * (1 - dim)}
               ask={(id) => ask1(t, id)} light={light} dim={dim} beadFill={`url(#${uid}-bead)`}
-              queue={t < S2.start ? queue1(t) : undefined} main={onMain} />
+              queue={t < S2.start ? queue1(t) : undefined} main={onMain} front={pour1(t)} piles={piles1(t) * (1 - dim)} />
             {t < S2.start + 600 && (
               <g opacity={1 - phase(t, 8000, 450, 'in')}>
                 <Questions ids={ASKED.map((a) => a.id)} q={(id) => question1(t, id)} />
-                <YesNo k={phase(t, YES_NO_AT, 350, 'out')} say={say} />
+                <YesNo ids={ASKED.map((a) => a.id)} k={(j) => phase(t, CHOSEN[j] ?? 1e9, 300, 'out')} say={say} />
               </g>
             )}
           </g>
         )}
         {t < 3100 && <CarriedRow t={t} uid={uid} />}
+        {t >= S3.start && (['demand', 'ttf', 'doubt'] as const).map((kind) => { const k = ground3(t, kind); const g = GROUND[kind]; return k > 0 ? <ellipse key={kind} cx={g.x} cy={g.y} rx={g.rx} ry={g.ry} fill={mixLab(NIGHT, MODEL.dim, 0.55)} opacity={(0.6 * k).toFixed(3)} /> : null })}
         {t >= S3.start && <Garden t={t} uid={uid} />}
-        {sweep > 0 && <line x1={140} y1={CHANNEL_Y} x2={(140 + 1320 * sweep).toFixed(1)} y2={CHANNEL_Y} stroke={LABEL.cream} strokeWidth={3} strokeLinecap="round" opacity={0.35 + 0.3 * (1 - phase(t, 20650, 500, 'out'))} />}
+        {passK > 0.01 && <rect x={60} y={(passY - 40).toFixed(1)} width={1480} height={80} fill={`url(#${uid}-pass)`} opacity={(0.5 * passK).toFixed(3)} />}
         {/* Step 3's bed names, in the world beside their beds. */}
         {t >= S3.start && groups.map((g) => <Label key={g.kind} x={g.x} y={g.y} text={say(g.kind)} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />)}
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}
@@ -343,7 +380,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             const g = row1(t).gather, bd = bead1(t)
             return g > 0 && bd.k > 0 ? <circle cx={bd.x.toFixed(1)} cy={bd.y.toFixed(1)} r={18} fill={BEAD.pale[0]} opacity={0.9 * g * bd.k} /> : null
           })()}
-          {sweep > 0 && sweep < 1 && <circle cx={(140 + 1320 * sweep).toFixed(1)} cy={CHANNEL_Y} r={14} fill={LABEL.cream} opacity={0.9} />}
+          {passK > 0.01 && PATCHES.map((p) => { const L = lanternAt(p); const near = Math.max(0, 1 - Math.abs(L.y - passY) / 60); return near > 0 ? <ellipse key={p.id} cx={L.x} cy={L.y} rx={30 * lanternScale(p)} ry={36 * lanternScale(p)} fill={MODEL.core} opacity={(0.8 * near * passK).toFixed(3)} /> : null })}
           {pool2(t) * (1 - lv) > 0 && <ellipse cx={POOL.x} cy={POOL.y - 34} rx={(150 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} ry={(46 * Math.sqrt(left2(t) / PILE.length)).toFixed(1)} fill={LAMP.amber} opacity={0.32 * pool2(t) * (1 - lv)} />}
           {t >= S3.start && PATCHES.map((p) => {
             const lk = lantern3(t, p)
@@ -354,23 +391,17 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             return <ellipse key={p.id} cx={L.x} cy={L.y} rx={20 * sc} ry={25 * sc} fill={MODEL.core} opacity={(0.55 + 0.08 * sway(p.order + 50, life, 0.2)) * lk} />
           })}
         </Lights>
+        {/* Step 2's count: plain text beside the grove (list 4: no chip, no icon; the band says "each new tree corrects"). */}
+        {t >= S2.start && t < S3.start + 500 && <Label x={1330} y={640} text={t >= S2.figureAt ? fig('TREE_SANITATION_N') : String(Math.floor(n))} size={LABEL.size.big} anchor="start" o={phase(t, 10300, 300, 'out') * (1 - lv)} />}
       </Camera>
 
-      {/* Step 2's words: the line once, "Still wrong" at the pool, and the count of trees. */}
-      <Label x={800} y={96} text={say('corrects')} size={LABEL.size.big} anchor="middle" o={label2(t) * (1 - lv)} />
-      {t >= S2.start && t < S3.start + 500 && (
-        <g opacity={phase(t, 9900, 300, 'out') * (1 - lv)}>
-          <use href={`#${uid}-mini`} transform={`translate(1392 162) scale(0.075) translate(${-RX} ${-FLOOR})`} />
-          <Label x={1424} y={160} text={t >= S2.figureAt ? fig('TREE_SANITATION_N') : String(Math.floor(n))} size={LABEL.size.big} anchor="start" />
-        </g>
-      )}
 
       {/* Step 3's words: the count line large, LightGBM small under it, "Trained once" at the foot. */}
       {t >= S3.start && (
         <g>
           <Label x={800} y={110} text={totalNow} size={LABEL.size.title} anchor="middle" o={total3(t)} long />
           <Label x={800} y={160} text={say('lgbm')} size={LABEL.min} anchor="middle" o={0.8 * lgbm3(t)} />
-          <Label x={800} y={872} text={say('once')} size={LABEL.min} anchor="middle" o={0.85 * once3(t)} long />
+          <Label x={800} y={650} text={say('once')} size={LABEL.min} anchor="middle" o={0.85 * once3(t)} long />
         </g>
       )}
     </g>

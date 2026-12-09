@@ -4,7 +4,7 @@
 // true tree count. The tree count settles on 1,927 and the model count on 17.
 import type { Shot } from '../../kit'
 import { hash, phase, rush } from '../../kit'
-import { PATCHES, type Patch } from './grove'
+import { FIELD, PATCHES, type Patch } from './grove'
 
 export const S3 = {
   start: 15000,
@@ -34,11 +34,17 @@ export function patchStart(p: Patch): number {
  * to land, then flies into it on an arc, so the stage is never bare.
  */
 const BY_ORDER = [...PATCHES].sort((a, b) => a.order - b.order)
-export const gatherTo = (i: number): Patch => BY_ORDER[Math.max(0, i) % BY_ORDER.length] ?? PATCHES[0]
+/** List 4: the forest itself breaks apart into the seventeen, nothing left over: the avenue is cut into seventeen runs
+ *  of neighbouring trees (nearest first), and each run flies together on its arc to its grove's place. */
+export const gatherTo = (i: number): Patch => {
+  const n = Math.max(2, FIELD.length)
+  const c = Math.min(BY_ORDER.length - 1, Math.floor((Math.max(1, i) - 1) * BY_ORDER.length / (n - 1)))
+  return BY_ORDER[c] ?? PATCHES[0]
+}
 export const gather3 = (t: number, i: number, _n: number) => {
   if (i <= 0) return phase(t, 15250, 850, 'inOut')
   const p = gatherTo(i)
-  const at = p.order === 0 ? 15250 + hash(i, 7) * 300 : patchStart(p) - 650 + hash(i, 7) * 180
+  const at = p.order === 0 ? 15250 + hash(i, 7) * 120 : patchStart(p) - 700 + hash(i, 7) * 120
   return phase(t, at, 800, 'inOut')
 }
 export const ARC3 = 90
@@ -46,7 +52,13 @@ export const patch3 = (t: number, p: Patch) => (p.order === 0 ? phase(t, 15250, 
 export const lantern3 = (t: number, p: Patch) => phase(t, patchStart(p) + (p.order === 0 ? 1300 : 450), 520, 'out')
 
 /** The groups' names, as each group is mostly there. */
-export const groupLabel3 = (t: number, kind: Patch['kind']) => phase(t, kind === 'demand' ? 17300 : kind === 'ttf' ? 18500 : 19250, 420, 'out')
+/** List 4: a group's name arrives at full strength only once its group is complete (its last grove has landed). */
+export const groupDone = (kind: Patch['kind']) => Math.max(...PATCHES.filter((p) => p.kind === kind).map((p) => patchStart(p) + 650))
+export const groupLabel3 = (t: number, kind: Patch['kind']) => phase(t, groupDone(kind), 380, 'out')
+/** A group's patch of ground, laid as its first grove lands. */
+export const ground3 = (t: number, kind: Patch['kind']) => phase(t, Math.min(...PATCHES.filter((p) => p.kind === kind).map((p) => patchStart(p))) - 200, 500, 'out')
+/** "Trained once" as a picture (list 4): one pass of light rises through all seventeen at the same moment, then goes. */
+export const pass3 = (t: number) => phase(t, 19650, 1000, 'inOut')
 
 /** The count line counts as the patches arrive, and lands on the files' figures; then LightGBM and "Trained once". */
 // It appears when the second model has landed, so it never reads "1 models".
@@ -54,7 +66,7 @@ const SECOND = PATCHES.find((p) => p.order === 1)
 const TOTAL_AT = SECOND ? patchStart(SECOND) + 650 : 16600
 export const total3 = (t: number) => phase(t, TOTAL_AT, 320, 'out')
 export const lgbm3 = (t: number) => phase(t, 19500, 400, 'out')
-export const once3 = (t: number) => phase(t, 19750, 450, 'out')
+export const once3 = (t: number) => phase(t, 20450, 450, 'out')
 
 /** The camera's one idea: it settles over the three beds, the lanterns at the frame's middle. */
 export const SHOTS3: Shot[] = [

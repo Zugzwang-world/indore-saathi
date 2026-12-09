@@ -147,7 +147,7 @@ const LONGEST = Math.max(...LEAVES.map((n) => {
 const SPAN = LONGEST / SPEED + 0.1
 
 /** Where the stream's beads are. `inflowOnly`: only those still on the floor (while the root's queue holds the trunk). */
-function Beads({ flow, grow, k, fill, inflowOnly }: { flow: number; grow: Grow; k: number; fill: string; inflowOnly?: boolean }) {
+function Beads({ flow, grow, k, fill, inflowOnly, front = Infinity }: { flow: number; grow: Grow; k: number; fill: string; inflowOnly?: boolean; front?: number }) {
   if (k <= 0) return null
   const now = flow / 1000
   const first = Math.floor((now - SPAN) * RATE)
@@ -156,6 +156,7 @@ function Beads({ flow, grow, k, fill, inflowOnly }: { flow: number; grow: Grow; 
   for (let i = Math.max(0, first); i <= last; i++) {
     const p = beadPath(i)
     let s = (now - i / RATE) * SPEED
+    if (s > front) continue
     if (s < 0 || s > p.length) continue
     let e: TEdge | undefined
     for (const ed of p.edges) {
@@ -166,7 +167,7 @@ function Beads({ flow, grow, k, fill, inflowOnly }: { flow: number; grow: Grow; 
     if (inflowOnly && e !== INFLOW) continue
     const [x, y] = at(e, s)
     const v = leafK(p.leaf.leaf ?? 0)
-    out.push(<circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={4.4 + 1.6 * v} fill={fill} opacity={(0.8 + 0.2 * v) * k} />)
+    out.push(<circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={6.5 + 2 * v} fill={fill} opacity={(0.85 + 0.15 * v) * k} />)
   }
   return <g>{out}</g>
 }
@@ -243,6 +244,30 @@ function Blossoms({ grow, light }: { grow: Grow; light: (id: number) => number }
   )
 }
 
+/** The rows that reached each leaf, in a small pile resting in it (list 4: by the hold "every row" has landed), as many
+ *  as its true share of the rows (48 in all), the busiest pile in the lit path's leaf; k fills them from the floor up. */
+const PILE_ALL = 48
+const LEAF_PILES = LEAVES.map((n) => {
+  const share = EDGE_TO.get(n.id)?.share ?? 0
+  const count = share >= 0.004 ? Math.max(1, Math.round(share * PILE_ALL)) : 0
+  const pts: [number, number][] = []
+  let w = Math.max(1, Math.ceil((Math.sqrt(8 * count + 1) - 1) / 2)), row = 0
+  while (pts.length < count) {
+    for (let m = 0; m < w && pts.length < count; m++) pts.push([n.x + (m - (w - 1) / 2) * 10, n.y - 22 - row * 8.5])
+    row++
+    w = Math.max(1, w - 1)
+  }
+  return pts
+})
+export function LeafPiles({ k, fill }: { k: number; fill: string }) {
+  const out: ReactElement[] = []
+  LEAF_PILES.forEach((pts, j) => {
+    const shown = Math.floor(pts.length * Math.min(1, k) + 1e-6)
+    for (let i = 0; i < shown; i++) out.push(<circle key={`${j}-${i}`} cx={pts[i][0].toFixed(1)} cy={pts[i][1].toFixed(1)} r={4.6} fill={fill} />)
+  })
+  return <g>{out}</g>
+}
+
 /** The blossoms' cores again, for the light layer (KIT's Lights): drawn at the same places, blurred and laid over. */
 export function BlossomLights({ grow, light }: { grow: Grow; light: (id: number) => number }) {
   return (
@@ -264,6 +289,7 @@ export function BlossomLights({ grow, light }: { grow: Grow; light: (id: number)
  */
 const BIG = LABEL.size.big
 const SMALL = LABEL.min
+const Q_SIZE = 42
 const WRAP_W = 620
 function wrap(q: string): string[] {
   const out: string[] = []
@@ -300,15 +326,17 @@ export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: n
         const root = id === ROOT?.id
         const ax = root ? n.x + 36 : n.x - 40
         const ay = root ? n.y + 56 : n.y + 50
-        // The key line at 44 while asked, 30 after; the window a step smaller while asked, never under ART's floor.
-        const s1 = SMALL + (BIG - SMALL) * big
-        const s2 = Math.max(SMALL, s1 * 0.8)
+        // Pinned (list 4): a fixed size and place beside its node, never sliding or resizing; only the one being asked is
+        // at full strength, the passed ones dimmer, all three back at the hold. About 1.3 times the old size (the root's
+        // line must still fit inside the frame on the right).
+        const s1 = Q_SIZE
+        const s2 = Math.round(Q_SIZE * 0.8)
         const [l1, ...rest] = twoLines(n.q)
-        const o = k * (0.78 + 0.22 * big)
+        const o = k * (0.5 + 0.5 * big)
         return (
-          <g key={id} transform={`translate(${ax} ${(ay + (1 - k) * 10).toFixed(1)})`}>
-            {big > 0.02 && <Label x={0} y={0} text={l1} size={s1} anchor={root ? 'start' : 'end'} o={o * Math.min(1, 2 * big)} long />}
-            {rest.length > 0 && <Label x={0} y={(s1 * 0.28 + s2 * 0.92) * Math.min(1, 2 * big)} text={rest.join(' ')} size={s2} anchor={root ? 'start' : 'end'} o={o * (0.6 + 0.25 * big)} long />}
+          <g key={id} transform={`translate(${ax} ${ay})`}>
+            <Label x={0} y={0} text={l1} size={s1} anchor={root ? 'start' : 'end'} o={o} long />
+            {rest.length > 0 && <Label x={0} y={s1 * 0.28 + s2 * 0.92} text={rest.join(' ')} size={s2} anchor={root ? 'start' : 'end'} o={o * 0.85} long />}
           </g>
         )
       })}
@@ -317,17 +345,25 @@ export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: n
 }
 
 /** "No" and "Yes", once, on the root's two branches (they come with the root's split). */
-export function YesNo({ k, say }: { k: number; say: (key: string) => string }) {
-  const r = ROOT
-  if (k <= 0 || !r) return null
-  const no = EDGES.find((e) => e.to === r.no) ?? EDGES[0]
-  const yes = EDGES.find((e) => e.to === r.yes) ?? EDGES[1]
-  const [nx, ny] = at(no, no.length * 0.42)
-  const [yx, yy] = at(yes, yes.length * 0.42)
+/** "No" and "Yes" on each asked fork as the row chooses there (list 4): the taken side twice the size, the other small
+ *  and dim; the latest choice full, the earlier ones a little dimmer. Pinned: they never move. */
+export function YesNo({ ids, k, say }: { ids: number[]; k: (j: number) => number; say: (key: string) => string }) {
   return (
     <g>
-      <Label x={nx} y={ny - 20} text={say('no')} size={SMALL} anchor="middle" o={0.85 * k} />
-      <Label x={yx} y={yy - 20} text={say('yes')} size={SMALL} anchor="middle" o={0.85 * k} />
+      {ids.map((id, j) => {
+        const n = NODES.get(id)
+        const kk = k(j)
+        if (!n || kk <= 0 || n.no === undefined || n.yes === undefined) return null
+        const next = j + 1 < ids.length ? k(j + 1) : 0
+        const o = kk * (1 - 0.35 * next)
+        return (['no', 'yes'] as const).map((side) => {
+          const e = EDGE_TO.get(side === 'no' ? n.no! : n.yes!)
+          if (!e) return null
+          const taken = MAIN.includes(e.to)
+          const [x, y] = at(e, e.length * 0.42)
+          return <Label key={`${id}-${side}`} x={x} y={y - (taken ? 30 : 20)} text={say(side)} size={taken ? SMALL * 2 : SMALL} anchor="middle" o={o * (taken ? 1 : 0.5)} />
+        })
+      })}
     </g>
   )
 }
@@ -339,6 +375,10 @@ export interface TreeArtProps {
   /** The beads' clock (ms) and their strength (0..1). */
   flow: number
   beads: number
+  /** How far the pour of rows has come along their ways (units; list 4: the stream pours after the first row's walk). */
+  front?: number
+  /** How full the piles of rows at the leaves are (0..1). */
+  piles?: number
   ask: (id: number) => number
   light: (id: number) => number
   dim?: number
@@ -354,7 +394,8 @@ export function TreeArt(p: TreeArtProps) {
   return (
     <g>
       <Limbs grow={p.grow} stream={p.stream} dim={p.dim ?? 0} main={p.main ?? (() => true)} />
-      <Beads flow={p.flow} grow={p.grow} k={p.beads} fill={p.beadFill} inflowOnly={p.queue?.holding} />
+      <Beads flow={p.flow} grow={p.grow} k={p.beads} fill={p.beadFill} inflowOnly={p.queue?.holding} front={p.front} />
+      {p.piles !== undefined && p.piles > 0 && <LeafPiles k={p.piles} fill={p.beadFill} />}
       {p.queue && <Queue fill={p.queue.fill} release={p.queue.release} grow={p.grow} k={p.queue.k} beadFill={p.beadFill} />}
       <Gates grow={p.grow} ask={p.ask} />
       <Blossoms grow={p.grow} light={p.light} />
