@@ -1287,3 +1287,26 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **Checks:** timing passes on the lead's server; the arrival is whole at 3.4 s; the closing page settles at 7.7 of 8 s. That leaves 0.3 s spare, so nothing more may be added to it.
 - 04:21 **Round 8 stranger on beats 2 and 3: 4 of 4.** 3.2: "shrinks into one row of 18 signals for a single place, time slot and night (BCC Food Court, 18:00 to 21:00, 5 Sep, 8 reports that night), which then copies out into a grid that grows to 180 days, 56 places and 20,155 reports".
 - 04:21 **Round 9 stranger on beat 6: 3 of 3.** 6.3: "the model never saw this summit but learned from 13 simulated event nights and, on 28 hidden nights, named more trouble spots than the best simple rule".
+- 04:27 **S1's list 9 merged** (`536c8b1`).
+  - **5.2:** a figure-sized 18:00 clock at BCC; crews walk out of the chief's light; fixes are shown as the change.
+  - **1.2:** cards in hand; the torn card; one arc per card behind the figures; the back row quiet; the two dark-road slips each carry their agent's part.
+  - **1.1:** the lamp dies on screen and she pulls her bag in.
+  - **5.1:** marble rails, landmarks, a calmer map, no leader lines.
+  - 1.1 grew to 8.5 s and 5.2 to 9.0 s. The run is now 112.1 of 115 s.
+- 04:27 **S3's list 9 merged** (`c7c08a2`).
+  - The M6 fix: no percentage on beat 4. "Still wrong" with the pile's true size, and "199 trees" from `TREE_SANITATION_N`.
+  - 4.3 is lit, with trees in straight proportion to their counts.
+  - 4.1's questions are pinned to their forks.
+- 04:27 **Round 8 critics on beats 2 and 3, and round 9 on beat 6.**
+  - Beats 2 and 3: 2 to 3 on most lines, light 3 to 4, continuity 2 to 4.
+  - Beat 6: read 2 to 3, light 3 to 4.
+  - Both critics found "18 18 signals" doubled on 2.2's count. On beat 6 both read the crews and the crowd as one mass, and History never gains its night visibly.
+  - **Lists, the last before the freeze, all back by 05:15:** list 9 to S2, list 11 to S4, list 15 to LOOP.
+- 04:27 **Round 12 critics on the arrival and the closing page.**
+  - Arrival: A 3, 3, 2, 4, 3, 3, 2, 2, 4. B 3, 3, 3, 4, 3, 3, 3, 3, 4. Composition is up from 2 to 3.
+  - Closing: A 3, 2, 2, 3, 2, 3, 2, 2, 4. B 3, 2, 2, 3, 2, 3, 3, 2, 4.
+- 04:27 **A truth fix by the lead** (`58a4005`).
+  - Critic A of round 8 doubted 3.1's "Diwali · 2 Nov". Diwali 2026 is Sunday 8 Nov (checked on the web 10 Dec 2026: news24online.com, ibtimes.co.in, goodreturns.in; model/NOTES.md's table agrees).
+  - 2 Nov is where the simulator's Diwali window opens, with the shopping nights.
+  - figs.py now carries each festival's own day, checked to fall inside its span: 14 Sep, 11 Oct, 8 Nov. 3.1's leaf reads that day.
+  - `figs.py --check` is current; only the three day fields changed.
