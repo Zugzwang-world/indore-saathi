@@ -271,6 +271,8 @@ async function filmBeat(page, dir, i, holdMs) {
   const n = Math.ceil((dur / 1000) * FPS)
   for (let k = 0; k <= n; k++) {
     if (k > 0) await page.evaluate((d) => window.__tick(d), 1000 / FPS)
+    // The stage's own CSS motion at the step (the hand-off, the dial's move, the words' fade) follows the same clock.
+    if (k * (1000 / FPS) <= 1100) await setAnimations(page, k * (1000 / FPS))
     await page.screenshot({ path: join(dir, `f${pad(i++, 6)}.jpg`), type: 'jpeg', quality: 92 })
   }
   return hold(dir, i, holdMs)
