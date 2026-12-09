@@ -1011,3 +1011,19 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - 1.1: the lamp dies on screen; cards rise out of phones; a triangle end frame.
   - 5.1: landmarks and larger strips on the four other pools; an uneven pin rhythm; the chief points at BCC.
   - KIT's perf items come last.
+- 03:42 **ENGINE's pre-mount merged** (`8655cfc`). The stage's beats are keyed slots (live, hidden next, leaving). The next beat mounts hidden 600 ms into the last step's hold, and beat 1 does the same from the built arrival. The leaving frame is the live beat itself, so a hand-off no longer mounts a second copy.
+  - First frame after the press, before → after (ms, 1920x1080, GPU):
+    - into 1.1: 134 to 147 → 27 to 99
+    - 2.1: 51 to 60 → 8 to 10
+    - 3.1: 24 to 33 → 6 to 11
+    - 4.1: 18 to 22 → 5 to 8
+    - 5.1: 27 → 9 to 13
+    - 6.1: 40 to 60 → 7 to 10
+  - The mount costs 13 to 39 ms inside a still hold.
+  - `capture.mjs slots` passes on the merged code from the lead's server:
+    - the hidden beat is inert and changes nothing over 30 ticks;
+    - ← and PageUp still step back;
+    - reduced motion keeps one slot;
+    - at most two slots are mounted.
+  - `ring.yearsLit` is in. It defaults to 1 and later steps keep it; S4 adds it to 6.1's ring.
+  - The closing page is not pre-mounted: it waits on a one-line change in LOOP's `Future.tsx`.
