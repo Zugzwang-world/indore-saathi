@@ -44,7 +44,7 @@ function FutureRing({ build, born }: { build: boolean; born: number }) {
   const dawn = build ? smooth((life - born - AT.sky - 1300) / 1000) : 1
   return (
     <div className="lp-f-stage">
-      <Skyline tone="dawn" span={[-1700, 980]} sky={[-1700, 3600]} at={build ? AT.sky : undefined} />
+      <Skyline tone="dawn" span={[-1700, 860]} sky={[-1700, 3600]} at={build ? AT.sky : undefined} />
       <div className="lp-f-ring" data-loop-ring="">
         <Ring k={1} at={6} state="idle" life={life} years={3} yearRow={false} dawn={dawn} sun={build ? { at: AT.sky + 700 } : {}} />
       </div>

@@ -98,7 +98,7 @@ function Hall({ life, u }: ArtProps) {
   return (
     <g>
       <Glow x={150} y={GROUND - 40} r={130} color={RC.amber} k={0.45 * lit} />
-      <Mini x={150} y={GROUND - 16} r={128} life={life} draw={draw} half="back" />
+      <Mini x={150} y={GROUND - 34} r={124} life={life} draw={draw} half="back" />
       {/* the hall under its curved roof, its glass front lit */}
       <path d={`M 84 ${GROUND - 50} Q 150 ${GROUND - 78} 216 ${GROUND - 50} L 216 ${GROUND - 45} Q 150 ${GROUND - 70} 84 ${GROUND - 45} Z`} fill={SIL} />
       <rect x={92} y={GROUND - 50} width={116} height={50} fill={SIL} />
@@ -117,7 +117,7 @@ function Hall({ life, u }: ArtProps) {
           </g>
         )
       })}
-      <Mini x={150} y={GROUND - 16} r={128} life={life} draw={draw} half="front" />
+      <Mini x={150} y={GROUND - 34} r={124} life={life} draw={draw} half="front" />
     </g>
   )
 }

@@ -48,6 +48,7 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
 - Films in `$OUT2/loop/`: `arrival-1920.mp4`, `arrival-1920-sheet.png`, `arrival-1920-ghost.png`, `arrival-1920-end.png`, the same for `closing-1920`, and both again at 1280.
 - Checks: `node scripts/loop/check.mjs --timing http://localhost:5408/` (the closing page settles in 7.25 s, limit 7.5); `node scripts/loop/capture.mjs words --arrival --closing --port 5408` (no word of LOOP's under 20 px at 1280x720; the smallest under 20 are ENGINE's band and source line).
 - Contract notes: `Ring` gains `build` (ms), `yearRow` (default true) and `dawn` (0 to 1), all optional; `arrivalLights(life)` no longer includes the Report station's bob, and the arrival's Report no longer bobs, so the carry into beat 1 stays exact. `lightDeg` eases (only the ring uses it). `YEARS_Y` 425, `YEARS_X` [-300, -240, 300]. New: `ring/skyline.tsx` (`Skyline`, `HORIZON`), drawn outside `[data-loop-ring]` (`.lp-a-stage`, `.lp-f-stage`) so ENGINE's move leaves it in place.
+- Re-filmed after: the 2027 ring clears its year, the drawings 116 units tall, the skyline ends before the steps, the arrival hook lifted off the bottom feather. Timing re-run: settles after 7.3 s.
 - Open: ENGINE's floating ring still draws the old year row for the 900 ms it flies into the closing page (it passes `years`; the closing page's own ring has no row). The horizon sits high on the arrival, so the hall and Report's label are close at 1280.
 
 ## Hand-back 3: list 2 (about 00:55 IST)
