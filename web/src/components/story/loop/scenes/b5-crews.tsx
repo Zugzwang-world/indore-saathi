@@ -9,9 +9,9 @@ import { AGENT_IDS, type RiskSlot } from '../../../../../shared/types'
 import { fixtureForecast } from '../../../../../shared/storyFixtures'
 import { Chief, Citizen, CrewCart, CrewWorker, Pin, Seal } from '../cast'
 import { Big, twoLines } from '../engine/common'
-import { C, FONT_DISPLAY, FONT_TEXT, arc, cam, lerp, ph, shown, smooth } from '../engine/kit'
+import { C, FONT_DISPLAY, FONT_TEXT, arc, cam, lerp, lin, ph, shown, smooth } from '../engine/kit'
 import type { SceneArgs, SceneModule } from '../engine/types'
-import { CHIEF_AT, CITY_BOX, CityMap, camEnd, mapFit, RAJWADA, type OnMap } from './map'
+import { CHIEF_AT, CITY_BOX, CityMap, camBack, camEnd, mapFit, RAJWADA, type OnMap } from './map'
 
 const DURATION = 12000
 const FIGURE_AT = 9700
@@ -34,9 +34,13 @@ const SEALS = [
 
 /** Where each of the three crews stops beside its spot: right, left, right (Rajwada and Sarafa are neighbours). */
 const CREW_DX = [52, -76, 52]
-/** Where the closed pin's token stops: the scene's left edge, toward the dial's first stop. */
-const TOKEN_END: [number, number] = [24, 300]
+/** The closed pin's token: it lifts off the pin with the tick and rides to the scene's left edge, where it meets the
+ *  stage's dot at HAND_AT (the handOut) and fades as that dot takes it round the dial. */
 const PUSH = 0.02
+const HAND_OUT = camEnd(24, 300, 1, PUSH)
+const RIDE = { start: 10300, end: 11000, fade: 150 }
+const TOKEN_END = camBack(HAND_OUT.x, HAND_OUT.y, PUSH, RIDE.end / DURATION)
+const TRAIL = 6
 
 interface Spot { key: string; id: string; name: string; at: OnMap; chance: number }
 
@@ -117,7 +121,6 @@ function Crews(a: SceneArgs): ReactElement {
   const bar2 = ph(t, 8500, 800)
   const top = spots[0]
   const close = ph(t, 10300, 600)
-  const ride = smooth(t, 10900, 1000)
 
   return (
     <g transform={cam(t, v, DURATION, 600, PUSH)}>
@@ -126,6 +129,11 @@ function Crews(a: SceneArgs): ReactElement {
           <stop offset="0" stopColor={C.model} stopOpacity={0.75} />
           <stop offset="0.45" stopColor={C.model} stopOpacity={0.32} />
           <stop offset="1" stopColor={C.model} stopOpacity={0} />
+        </radialGradient>
+        <radialGradient id={`${uid}-token`}>
+          <stop offset="0" stopColor={C.accent} stopOpacity={0.85} />
+          <stop offset="0.35" stopColor={C.accent} stopOpacity={0.35} />
+          <stop offset="1" stopColor={C.accent} stopOpacity={0} />
         </radialGradient>
         <linearGradient id={`${uid}-wash`} x1="0" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor={C.model} stopOpacity={0.3} />
@@ -171,10 +179,6 @@ function Crews(a: SceneArgs): ReactElement {
           <Pin x={top.at.x} y={top.at.y - 6} s={0.9} closed={close} />
         </g>
       )}
-      {top && ride > 0 && (() => {
-        const [x, y] = arc(t, 10900, 1000, [top.at.x, top.at.y - 44], TOKEN_END, 60)
-        return <circle data-hand="out" cx={x} cy={y} r={12} fill={C.accent} stroke={C.bg} strokeWidth={3} />
-      })()}
       {/* the chief and his list */}
       <g opacity={chiefIn}>
         <Chief x={CHIEF_AT[0]} y={CHIEF_AT[1]} s={1} busy={ph(t, 2300, 600)} />
@@ -249,6 +253,32 @@ function Crews(a: SceneArgs): ReactElement {
           </text>
         </g>
       )}
+      {top && t >= RIDE.start && t < RIDE.end + RIDE.fade && (() => {
+        // the pin's amber lifts off its head as the tick draws, the brightest thing on the stage, with a short trail
+        const head: [number, number] = [top.at.x, top.at.y - 6 - 42 * 0.9]
+        // eased in and out, so the eye can pick it up off the pin and follow it to the edge
+        const at = (u: number): [number, number] => {
+          const p = smooth(u, RIDE.start, RIDE.end - RIDE.start)
+          const c: [number, number] = [(head[0] + TOKEN_END[0]) / 2, Math.min(head[1], TOKEN_END[1]) - 70]
+          const q = 1 - p
+          return [q * q * head[0] + 2 * q * p * c[0] + p * p * TOKEN_END[0], q * q * head[1] + 2 * q * p * c[1] + p * p * TOKEN_END[1]]
+        }
+        const [x, y] = at(t)
+        const o = 1 - lin(t, RIDE.end, RIDE.fade)
+        const grow = ph(t, RIDE.start, 200)
+        return (
+          <g opacity={o}>
+            <circle cx={x} cy={y} r={78 * grow} fill={`url(#${uid}-token)`} />
+            {Array.from({ length: TRAIL }, (_, k) => {
+              const u = t - (k + 1) * 28
+              if (u < RIDE.start || t >= RIDE.end) return null
+              const [tx, ty] = at(u)
+              return <circle key={k} cx={tx} cy={ty} r={13 * (1 - (k + 1) / (TRAIL + 2))} fill={C.accent} opacity={0.55 * (1 - (k + 1) / (TRAIL + 1))} />
+            })}
+            <circle data-hand="out" cx={x} cy={y} r={14 * grow} fill={C.accent} stroke={C.bg} strokeWidth={3} />
+          </g>
+        )
+      })()}
       <text x={BAR.x - 80} y={BAR.y + 88 + 172} fontSize={30} fill={C.fg} {...TXT} fontWeight={600} opacity={0.85 * ph(t, 8100, 600)}>{say('label')}</text>
     </g>
   )
@@ -261,6 +291,6 @@ const mod: SceneModule = {
   figureAt: FIGURE_AT,
   // the seals, as a strip under the city; the closed pin's token leaves by the left edge toward the dial's first stop
   handIn: camEnd(353, SEAL_Y, 0.36, PUSH, 0),
-  handOut: camEnd(TOKEN_END[0], TOKEN_END[1], 1, PUSH),
+  handOut: HAND_OUT,
 }
 export default mod
