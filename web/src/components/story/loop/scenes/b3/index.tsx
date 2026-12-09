@@ -15,7 +15,8 @@ import { Room } from '../b2/room'
 import { SignalsFig } from '../b2/same18'
 import { B3_LAST_SHOT, TONIGHT_ROWS } from './geom'
 import { FILL, History, SHRINK, TONIGHT_AT, fillAt } from './history'
-import { Sheet } from './sheet'
+import { STRIP, STRIP_ROWS, Sheet } from './sheet'
+import { Ledger } from './ledger'
 import { slotOf } from './row'
 import { PutIn } from './put-in'
 
@@ -24,8 +25,11 @@ export const STEP1_END = 8000
 export const STEP2_END = 16000
 /** Out of beat 2's bay into the great arch's: the camera pulls back while the arch's bay comes up through the same near
  *  arcade (both bays sit in it alike, so the piers hold still): no pan, nothing sweeps the frame. */
-const XF = { at: 450, dur: 750 }
-const PULL = { at: 150, dur: 1250 }
+/** The step through: the camera closes on the shelf's front (THROUGH), the bays swap while the frame is all shelf (XF),
+ *  then it pulls back onto the street. */
+const THROUGH = { at: 700, x: 925, y: 800, zoom: 3.4 }
+const XF = { at: 560, dur: 300 }
+const PULL = { at: 100, dur: 1500 }
 const IDS = ['garbage', 'traffic', 'dark'] as const
 const B2_END = B2_SHOTS[B2_SHOTS.length - 1]
 const sayB2 = (k: string) => sayBeat(2, k)
@@ -34,6 +38,8 @@ const sayB2 = (k: string) => sayBeat(2, k)
 export const SHOTS = [
   { at: 0, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
   { at: PULL.at, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
+  // the camera pushes through the shelf (the lead's list 5): in close on the counter's dark front, the street is behind it
+  { at: THROUGH.at, x: THROUGH.x, y: THROUGH.y, zoom: THROUGH.zoom, ease: 'inOut' as const },
   { at: PULL.at + PULL.dur, x: 800, y: 478, zoom: 1.3, ease: 'inOut' as const },
   { at: 8800, x: 800, y: 478, zoom: 1.3 },
   { at: 9500, x: 800, y: 430, zoom: 1.25, ease: 'inOut' as const },
@@ -46,10 +52,10 @@ function SheetAxes({ say, o }: { say: (k: string) => string; o: number }) {
   const lx = SHEET_BOX.x - 28, ty = SHEET_BOX.y + 24, by = SHEET_BOX.y + SHEET_BOX.h
   return (
     <g opacity={o}>
-      <g transform={`rotate(-90 ${lx} ${ty + 90})`}><Label x={lx} y={ty + 90} text={say('unit_night')} size={30} fill={MUTED} anchor="end" /></g>
-      <path d={`M${lx - 10} ${ty + 104}V${by - 20}M${lx - 18} ${by - 32}L${lx - 10} ${by - 20}L${lx - 2} ${by - 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
-      <Label x={SHEET_BOX.x + 4} y={by + 34} text={`${say('unit_place')}, ${say('unit_slot').toLowerCase()}`} size={30} fill={MUTED} anchor="start" />
-      <path d={`M${SHEET_BOX.x + 330} ${by + 24}H${SHEET_BOX.x + SHEET_BOX.w}M${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 16}L${SHEET_BOX.x + SHEET_BOX.w} ${by + 24}L${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      <Label x={lx + 6} y={ty} text={say('unit_night')} size={38} weight={800} fill={MUTED} anchor="end" />
+      <path d={`M${lx - 10} ${ty + 30}V${by - 20}M${lx - 18} ${by - 32}L${lx - 10} ${by - 20}L${lx - 2} ${by - 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      <Label x={SHEET_BOX.x + 4} y={by + 34} text={`${say('unit_place')}, ${say('unit_slot').toLowerCase()}`} size={38} weight={800} fill={MUTED} anchor="start" />
+      <path d={`M${SHEET_BOX.x + 420} ${by + 24}H${SHEET_BOX.x + SHEET_BOX.w}M${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 16}L${SHEET_BOX.x + SHEET_BOX.w} ${by + 24}L${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
     </g>
   )
 }
@@ -61,7 +67,9 @@ function rowsAt(t: number, i: number) {
   const leave = 1 - phase(t, 0, 380, 'in')
   if (leave > 0) return { x: ROW.x, y: ROW.y[id], s: ROW.s, o: leave, warm: 0, named: 0 }
   const land = phase(t, TONIGHT_AT + i * 120, 650, 'out')
-  return { x: TONIGHT_ROWS.x, y: TONIGHT_ROWS.y[id] + 60 * (1 - land), s: TONIGHT_ROWS.s, o: land, warm: phase(t, TONIGHT_AT + 400 + i * 120, 400, 'out'), named: phase(t, TONIGHT_AT + 300 + i * 120, 350, 'out') }
+  // out of the sheet's newest line (its foot), growing into their own space below
+  const from = SHEET_BOX.y + (STRIP_ROWS - 1) * STRIP.pitchY
+  return { x: TONIGHT_ROWS.x, y: from + (TONIGHT_ROWS.y[id] - from) * land, s: TONIGHT_ROWS.s * (0.3 + 0.7 * land), o: Math.min(1, land * 3), warm: phase(t, TONIGHT_AT + 400 + i * 120, 400, 'out'), named: phase(t, TONIGHT_AT + 300 + i * 120, 350, 'out') }
 }
 
 function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
@@ -70,7 +78,9 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
   const railL = TONIGHT_ROWS.x - 394 * TONIGHT_ROWS.s, railR = TONIGHT_ROWS.x + 394 * TONIGHT_ROWS.s
   // the place names' left edge (they end at railL - 18; about 0.45 em a letter at 32), so "Tonight" sits over them, left-aligned
   const nameL = railL - 18 - Math.max(...sm.reports.map((r) => r.place.length)) * 32 * 0.45
-  const wallO = phase(t, SHRINK.at - 200, 500, 'out')
+  // the end frame: the sheet's texture gives way to the ledger of real rows you can read
+  const ledgerAt = FILL.at + FILL.dur - 100
+  const wallO = phase(t, SHRINK.at - 200, 500, 'out') * (1 - phase(t, ledgerAt, 500, 'inOut'))
   return (
     <g>
     <BeadDefs />
@@ -86,7 +96,8 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
             {/* the sheet of row strips comes up as the one row shrinks into its first strip */}
             <Sheet k={fillAt(t)} o={wallO} tonight={phase(t, TONIGHT_AT, 400, 'out')} uid={uid} />
             {/* the sheet's axes, named faintly while the counts run: nights running down, places and time slots across */}
-            <SheetAxes say={say} o={0.6 * phase(t, FILL.at, 400, 'out') * (1 - phase(t, TONIGHT_AT, 400, 'inOut'))} />
+            <SheetAxes say={say} o={0.6 * phase(t, FILL.at, 400, 'out') * (1 - phase(t, ledgerAt, 400, 'inOut'))} />
+            <Ledger t={t} at={ledgerAt} names={['recent', 'time', 'calendar', 'weather', 'now'].map(sayB2)} col={say('col')} />
           </MachineSet>
         </g>
       )}

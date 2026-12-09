@@ -6,6 +6,9 @@ import { memo, type ReactElement } from 'react'
 import { BARK, LABEL, LAMP, Label, MODEL, MOON, Marble, SHADOW, STAGE, litEdge, mixLab } from '../../art'
 import { measure } from '../../cast'
 import { hash } from '../../kit'
+import { figs } from '../../figs'
+/** List 6: FIGS's split of each question into its lead and the part that differs between the three. */
+const QSPLIT = new Map((figs.tree?.nodes ?? []).map((r) => [r.id, r] as const))
 import { EDGE_TO, EDGES, INFLOW, LEAF_MAX, LEAVES, NODES, ROOT, SPLITS, STREAM_W, TRUNK, at, pathOf, type TEdge } from './tree'
 import { MAIN } from './s1-one-tree'
 /** The lit path's leaf: the one blossom that glows brightest (list 3: the lit path ends in the brightest leaf). */
@@ -331,14 +334,17 @@ export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: n
         // Pinned (list 4): a fixed size and place beside its node, never sliding or resizing; only the one being asked is
         // at full strength, the passed ones dimmer, all three back at the hold. About 1.3 times the old size (the root's
         // line must still fit inside the frame on the right).
-        const s1 = Q_SIZE
-        const s2 = Math.round(Q_SIZE * 0.8)
-        const [l1, ...rest] = twoLines(n.q)
-        const o = k * (0.5 + 0.5 * big)
+        // List 6: only the question being asked is bright; the part that differs between the three (FIGS's q_diff) is the
+        // large line, the shared lead small above it; a passed question shrinks to the floor size and dims.
+        const split = QSPLIT.get(id)
+        const s2 = Math.round(Q_SIZE * (0.76 + 0.24 * big) * (root ? 0.95 : 1))
+        const s1 = Math.max(30, Math.round(s2 * 0.78))
+        const [l1, ...rest] = split?.q_lead && split.q_diff ? [split.q_lead, split.q_diff] : twoLines(n.q)
+        const o = k * (0.42 + 0.58 * big)
         return (
           <g key={id} transform={`translate(${ax} ${ay})`}>
-            <Label x={0} y={0} text={l1} size={s1} anchor={root ? 'start' : 'end'} o={o} long />
-            {rest.length > 0 && <Label x={0} y={s1 * 0.28 + s2 * 0.92} text={rest.join(' ')} size={s2} anchor={root ? 'start' : 'end'} o={o * 0.85} long />}
+            <Label x={0} y={0} text={l1} size={s1} anchor={root ? "start" : "end"} o={o * 0.8} long />
+            {rest.length > 0 && <Label x={0} y={s1 * 0.28 + s2 * 0.92} text={rest.join(" ")} size={s2} anchor={root ? "start" : "end"} o={o} long />}
           </g>
         )
       })}
@@ -363,7 +369,8 @@ export function YesNo({ ids, k, say }: { ids: number[]; k: (j: number) => number
           if (!e) return null
           const taken = MAIN.includes(e.to) // list 5: Yes and No the same size; the side not taken at 60 % (both critics read 2x as Yes being invisible)
           const [x, y] = at(e, e.length * 0.42)
-          return <Label key={`${id}-${side}`} x={x} y={y - 26} text={say(side)} size={Math.round(SMALL * 1.4)} anchor="middle" o={o * (taken ? 1 : 0.6)} />
+          // List 6: off the stroke, out to its own side of the branch.
+          return <Label key={`${id}-${side}`} x={x + (side === 'no' ? -30 : 30)} y={y - 30} text={say(side)} size={Math.round(SMALL * 1.4)} anchor="middle" o={o * (taken ? 1 : 0.6)} />
         })
       })}
     </g>

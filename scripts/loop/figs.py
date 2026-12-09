@@ -622,6 +622,12 @@ def summit_block(room: dict, ck: dict | None, feats: list[str], names: dict[str,
         "TONIGHT_TOP_IN10": str(top["in10"]), "TONIGHT_TOP_IN10_WORD": WORD_N[top["in10"]],
         "ROAD_BEFORE_IN10": str(tonight["road"]["in10_before"]), "ROAD_AFTER_IN10": str(tonight["road"]["in10_after"]),
     }
+    keys["SUMMIT_AGENTS_N_WORD"] = WORD_N[int(keys["SUMMIT_AGENTS_N"])]
+    keys["SUMMIT_AGENTS_N_WORD_CAP"] = keys["SUMMIT_AGENTS_N_WORD"].capitalize()
+    # beat 5: the next four places on tonight's list after the top one, each with its "N of 10" (TONIGHT_2 to TONIGHT_5)
+    for i, w in enumerate([w for w in tonight["with"] if w["place_id"] != top["place_id"]][:4], start=2):
+        keys[f"TONIGHT_{i}_PLACE"] = w["place"]
+        keys[f"TONIGHT_{i}_IN10"] = str(w["in10"])
     if plan:
         p1, p90 = plan["day1"], plan["day90"]
         keys.update({
@@ -674,9 +680,13 @@ def main() -> None:
 
     # how wrong the model still is, tree after tree (beat 4's "Still wrong" bar); left out if the run fails
     wrong: dict = {}
+    wrong_keys: dict = {}
     try:
         sw, share, sw_src = still_wrong(san, "sanitation")
         wrong = {"still_wrong": sw, "still_wrong_source": sw_src}
+        # in plain words: the error left after the first tree and after the last, each as a percent of the first tree's
+        wrong_keys = {"TREE_WRONG_FIRST_PCT": str(math.floor(sw[0] * 100 + 0.5)),
+                      "TREE_WRONG_LAST_PCT": str(math.floor(sw[-1] * 100 + 0.5))}
         for x in nodes:
             x["share"] = share[x["id"]]
     except Exception as e:
@@ -738,6 +748,12 @@ def main() -> None:
     if dup:
         sys.exit(f"figs: summit keys repeat round 1's: {dup}")
     keys.update(skeys)
+    keys.update(wrong_keys)
+    if agent_ids:  # beat 1: "Eight AI agents", from agents.json's list (numbers.json's MODEL_AGENTS_N must agree)
+        if str(len(agent_ids)) != str(numbers.get("MODEL_AGENTS_N", len(agent_ids))):
+            sys.exit(f"figs: agents.json has {len(agent_ids)} agents, numbers.json MODEL_AGENTS_N {numbers['MODEL_AGENTS_N']}")
+        keys["AGENTS_N_WORD"] = WORD_N[len(agent_ids)]
+        keys["AGENTS_N_WORD_CAP"] = WORD_N[len(agent_ids)].capitalize()
 
     clash = sorted(set(keys) & set(numbers))
     if clash:
