@@ -81,6 +81,8 @@ for (const m of made) {
     agents: params.categories, slot: params.slot, update_agent: u.agent,
     moved: u.features, chance: u.p_any, rank: { ...u.rank, of: listOf },
     row: rowOf([m], [SUMMIT], u.agent, m.place_id, params.slot),
+    // the same row with the summit on the calendar and no report: the before of every one of the 18
+    row_before: rowOf([], [SUMMIT], u.agent, m.place_id, params.slot),
   })
   console.log(`\n${m.text}\n  ${m.at} at ${m.pin.place_name}; agents ${params.categories.join(' + ')}; slot ${params.slot}`)
   console.log(`  moved: ${u.features.map((x) => `${x.name} ${x.before} to ${x.after}`).join(', ')}`)
