@@ -109,3 +109,22 @@ Fixed in the tokens instead: **gold** is darker with a narrower bright band (`TI
 2. The chief token is the darkest figure in 1.2; give it its own `CHIEF` mint light (a glow from its face or lamp), so a scene can make it lead.
 3. The agents' speech-bubble cards in 1.2 read as cream boxes; make them small glowing notes in the agent's colour, or let S1 hide them.
 4. If the lantern piece takes a colour per model, default it to `MODEL` and vary brightness only (see S3, 3).
+
+## Drift at 01:09: the machine's things are things
+
+The rules are in `docs/loop2/ART.md` ("The machine's things are things"); the plate is `$OUT2/art/things.png`; the parts are in `loop/art/things.tsx` (`Marble`, `Rail`, `Branch` and `limb`, `NightWindow`, `GroundPool`, `PAPER`, `BARK`). `<Bead>` from `loop/art` now draws a marble, so CAST-T's vessels already have them. Read against `out/loop-2/lead/strip0050/chapter-strip-480.png`. Three lines a lane, worst first.
+
+**S2**
+1. 2.2 and 3.2: the rows are flat glowing dots on dark tracks with time pills ("19:10", "21:40"): each row a `<Rail>` with `<Marble>`s seated in it and its time on the rail's brass plate; in 3.2 every place's row is a rail on the counter, tonight's lit amber.
+2. 3.1: six icons float in a dark arch (pins, badges, dots): each a thing on the counter (a `PAPER` slip of the 56 places, the festival calendar, a jar of rain), or one lit object; no icon on its own.
+3. 3.2: the 180 days are a multi-colour bar and each row starts with a pin glyph: make the nights lit windows (`<NightWindow>`) along the far wall, tonight's the brightest, and drop the pins.
+
+**S3**
+1. 4.1 to 4.3: the trees are hairlines with glowing nodes: draw them with `<Branch d={limb(...)} />` (trunk and branches with thickness, `BARK`, a violet lit edge), leaves as violet `<Marble>`s; the question's path a lit branch, not a glowing tube.
+2. 4.2: the grove is hairline trees over a flat violet glow, and "Still wrong" a glowing ring on black: drawn trees standing on the ground with contact shadows, the error a dark patch on drawn ground that shrinks (or marbles draining from a glass jar).
+3. 4.3: each lantern carries an icon on a paper badge over a pale glow pad: a brass and glass lantern with the models' light inside (`BRASS`, `GLASS`, `MODEL`), its question on a `PAPER` tag; no icon in a box.
+
+**S1's map (5.1)**
+1. The city is a speckle of tiny grey marks under amber glow blobs: draw the ground (blocks, roads, the river) and let the forecast be `<GroundPool>`s that light the blocks they fall on.
+2. The likelihoods are grids of small violet squares (badges): each place's a short `<Rail>` of marbles standing on the map (lit marbles for the nights with a report), or let the pool's size say it alone.
+3. The calendar is a flat card on the map: a paper calendar (`PAPER`) standing in the pool's light with its contact shadow; the caption to four words ("Nine evenings in ten").
