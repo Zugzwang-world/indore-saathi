@@ -2,7 +2,7 @@
  "base": "http://localhost:5831",
  "size": "1440x900",
  "tag": "dry",
- "started": "2026-12-09T21:18:53.990Z",
+ "started": "2026-12-09T21:30:11.572Z",
  "checks": [
   {
    "line": "M1",
@@ -14,27 +14,27 @@
    "line": "M1",
    "id": "the arrival is alive (the life clock runs while it is on screen)",
    "status": "pass",
-   "detail": "life 4497 -> 5497 ms over 1 s"
+   "detail": "life 4511 -> 5544 ms over 1 s"
   },
   {
    "line": "M2",
    "id": "arrival: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
    "status": "pass",
-   "detail": "19 words; added none; removed none; largest move 3px (\"Forecast\"), largest resize 0px; stage still",
+   "detail": "16 words; added none; removed none; largest move 0px, largest resize 0px; stage still",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-arrival.jpg"
   },
   {
    "line": "M3",
    "id": "arrival: no word under 18 px; every word inside the frame",
    "status": "pass",
-   "detail": "19 words, smallest 18px; under 18: none; outside: none; under the rail: none",
+   "detail": "16 words, smallest 18px; under 18: none; outside: none; under the rail: none",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-arrival.jpg"
   },
   {
    "line": "M3",
    "id": "arrival: one loop on screen",
    "status": "pass",
-   "detail": "arrival 629x629 at 725,60",
+   "detail": "arrival 708x708 at 686,-8",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-arrival.jpg"
   },
   {
@@ -48,20 +48,20 @@
    "line": "M1",
    "id": "the arrival shows the hook",
    "status": "pass",
-   "detail": "want \"Tonight the summit is at BCC. Watch the city learn from it.\"; arrival words: BCC Report Signals History Models Forecast 2026 2027 2036 Tonight the summit is at BCC . Watch the city learn from it.",
+   "detail": "want \"Tonight the summit is at BCC. Watch the city learn from it.\"; arrival words: BCC Report Signals History Models Forecast Tonight the summit is at BCC . Watch the city learn from it.",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-arrival.jpg"
   },
   {
    "line": "M1",
    "id": "the arrival shows the three years",
-   "status": "pass",
-   "detail": "2026, 2027, 2036"
+   "status": "FAIL",
+   "detail": "none"
   },
   {
    "line": "M1",
    "id": "the loop is large on the arrival (M3 too)",
    "status": "pass",
-   "detail": "arrival 629x629; large means height >= 315px",
+   "detail": "arrival 708x708; large means height >= 315px",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-arrival.jpg"
   },
   {
@@ -195,14 +195,14 @@
    "line": "M2",
    "id": "2.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
    "status": "pass",
-   "detail": "17 words; added none; removed none; largest move 1px (\"Weather\"), largest resize 0px; stage still",
+   "detail": "33 words; added none; removed none; largest move 1px (\"Recent reports\"), largest resize 0px; stage still",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.1.jpg"
   },
   {
    "line": "M3",
    "id": "2.1: no word under 18 px; every word inside the frame",
    "status": "FAIL",
-   "detail": "17 words, smallest 19px; under 18: none; outside: none; under the rail: \"Recent reports\" at 120,471; \"reports here last night\" at 89,401",
+   "detail": "33 words, smallest 19px; under 18: none; outside: none; under the rail: \"Recent reports\" at 129,479; \"reports here last night\" at 85,405",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.1.jpg"
   },
   {
@@ -243,14 +243,14 @@
    "line": "M2",
    "id": "2.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
    "status": "pass",
-   "detail": "12 words; added none; removed none; largest move 1px (\"Time\"), largest resize 0px; stage still",
+   "detail": "29 words; added none; removed none; largest move 1px (\"The city's\"), largest resize 0px; stage still",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.2.jpg"
   },
   {
    "line": "M3",
    "id": "2.2: no word under 18 px; every word inside the frame",
-   "status": "pass",
-   "detail": "12 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "status": "FAIL",
+   "detail": "29 words, smallest 19px; under 18: none; outside: \"Dec\" at 1433,316-1482,356; \"14\" at 1444,347-1479,384 (off screen); under the rail: \"Street\" at 31,362; \"lights\" at 106,362; \"the\" at 31,394",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.2.jpg"
   },
   {
@@ -291,14 +291,14 @@
    "line": "M2",
    "id": "3.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
    "status": "pass",
-   "detail": "7 words; added none; removed none; largest move 2px (\"56 real places\"), largest resize 0px; stage still",
+   "detail": "5 words; added none; removed none; largest move 1px (\"How a city behaves\"), largest resize 0px; stage still",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.1.jpg"
   },
   {
    "line": "M3",
    "id": "3.1: no word under 18 px; every word inside the frame",
    "status": "pass",
-   "detail": "7 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "detail": "5 words, smallest 19px; under 18: none; outside: none; under the rail: none",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.1.jpg"
   },
   {
@@ -339,14 +339,14 @@
    "line": "M2",
    "id": "3.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
    "status": "pass",
-   "detail": "17 words; added none; removed none; largest move 1px (\"BCC Food Court\"), largest resize 0px; stage still",
+   "detail": "35 words; added none; removed none; largest move 1px (\"The city's\"), largest resize 0px; stage still",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.2.jpg"
   },
   {
    "line": "M3",
    "id": "3.2: no word under 18 px; every word inside the frame",
    "status": "pass",
-   "detail": "17 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "detail": "35 words, smallest 19px; under 18: none; outside: none; under the rail: none",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.2.jpg"
   },
   {
@@ -387,14 +387,14 @@
    "line": "M2",
    "id": "4.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
    "status": "pass",
-   "detail": "15 words; added none; removed none; largest move 1px (\"at this time of day, last 28 d\"), largest resize 0px; stage still",
+   "detail": "15 words; added none; removed none; largest move 1px (\"More than 10 reports here\"), largest resize 0px; stage still",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.1.jpg"
   },
   {
    "line": "M3",
    "id": "4.1: no word under 18 px; every word inside the frame",
    "status": "FAIL",
-   "detail": "15 words, smallest 19px; under 18: none; outside: none; under the rail: \"More than 10 reports here\" at -2,452; \"at any hour, last 7 days?\" at 107,493",
+   "detail": "15 words, smallest 19px; under 18: none; outside: none; under the rail: \"at this time of day, last 28 days?\" at 126,588; \"More than 10 reports here\" at 120,461; \"at any hour, last 7 days?\" at 79,491",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.1.jpg"
   },
   {
@@ -435,7 +435,7 @@
    "line": "M2",
    "id": "4.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
    "status": "pass",
-   "detail": "5 words; added none; removed none; largest move 2px (\"199\"), largest resize 0px; stage still",
+   "detail": "5 words; added none; removed none; largest move 2px (\"Still wrong\"), largest resize 0px; stage still",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.2.jpg"
   },
   {
@@ -483,14 +483,14 @@
    "line": "M2",
    "id": "4.3: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
    "status": "pass",
-   "detail": "9 words; added none; removed none; largest move 1px (\"How many reports tonight?\"), largest resize 0px; stage still",
+   "detail": "10 words; added none; removed none; largest move 1px (\"How many reports tonight?\"), largest resize 0px; stage still",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.3.jpg"
   },
   {
    "line": "M3",
    "id": "4.3: no word under 18 px; every word inside the frame",
-   "status": "pass",
-   "detail": "9 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "status": "FAIL",
+   "detail": "10 words, smallest 19px; under 18: none; outside: none; under the rail: \"199 trees\" at 90,689",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.3.jpg"
   },
   {
@@ -627,7 +627,7 @@
    "line": "M2",
    "id": "6.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
    "status": "pass",
-   "detail": "12 words; added none; removed none; largest move 5px (\"Forecast\"), largest resize 0px; stage still",
+   "detail": "12 words; added none; removed none; largest move 5px (\"Report\"), largest resize 0px; stage still",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.1.jpg"
   },
   {
@@ -653,8 +653,8 @@
   },
   {
    "line": "M3",
-   "id": "6.1: beat 6 (the loop's size, for the eye)",
-   "status": "info",
+   "id": "6.1: beat 6's hold on the large loop (6.1's end frame)",
+   "status": "pass",
    "detail": "floating 518x518 at 541,211; large means height >= 315px",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.1.jpg"
   },
@@ -668,14 +668,14 @@
    "line": "M2",
    "id": "6.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
    "status": "pass",
-   "detail": "11 words; added none; removed none; largest move 0px, largest resize 0px; stage still",
+   "detail": "9 words; added none; removed none; largest move 0px, largest resize 0px; stage still",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.2.jpg"
   },
   {
    "line": "M3",
    "id": "6.2: no word under 18 px; every word inside the frame",
    "status": "pass",
-   "detail": "11 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "detail": "9 words, smallest 19px; under 18: none; outside: none; under the rail: none",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.2.jpg"
   },
   {
@@ -694,9 +694,16 @@
   },
   {
    "line": "M3",
-   "id": "6.2: beat 6 (the loop's size, for the eye)",
-   "status": "info",
-   "detail": "floating (small) 100x100 at 166,15; large means height >= 315px",
+   "id": "6.2: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1327,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.2: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.2.jpg"
   },
   {
@@ -709,14 +716,14 @@
    "line": "M2",
    "id": "6.3: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
    "status": "pass",
-   "detail": "10 words; added none; removed none; largest move 0px, largest resize 0px; stage still",
+   "detail": "8 words; added none; removed none; largest move 0px, largest resize 0px; stage still",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
   },
   {
    "line": "M3",
    "id": "6.3: no word under 18 px; every word inside the frame",
    "status": "pass",
-   "detail": "10 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "detail": "8 words, smallest 19px; under 18: none; outside: none; under the rail: none",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
   },
   {
@@ -735,9 +742,37 @@
   },
   {
    "line": "M3",
-   "id": "6.3: the end of beat 6: the loop is large",
+   "id": "6.3: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1327,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.3: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "6.3: the honest line (\"It has not seen this summit. It learned from N simulated event nights at BCC.\")",
+   "status": "pass",
+   "detail": "It has not seen this summit. It learned from 13 simulated event nights at BCC.",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "6.3: the proof line (\"On N hidden nights it named more trouble spots than the best simple rule.\")",
    "status": "FAIL",
-   "detail": "floating (small) 100x100 at 166,15; large means height >= 315px",
+   "detail": "missing",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "6.3: the proof's counts (222, 174, 560) stay off the screen",
+   "status": "pass",
+   "detail": "none of them",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
   },
   {
@@ -774,7 +809,7 @@
    "line": "M2",
    "id": "closing: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
    "status": "pass",
-   "detail": "22 words; added none; removed none; largest move 5px (\"Forecast\"), largest resize 0px; stage still",
+   "detail": "22 words; added none; removed none; largest move 3px (\"Signals\"), largest resize 0px; stage still",
    "shot": "docs/verify/img/loop2/dry-1440x900-frame-closing.jpg"
   },
   {
@@ -877,15 +912,15 @@
   },
   {
    "line": "M4",
-   "id": "near the removed things (hidden nights, the simple rule, time to fix): for the eye",
+   "id": "near the removed things (nights kept back, time to fix): for the eye",
    "status": "info",
-   "detail": "4.3: \"…y reports tonight? / How long to fix? / Is this report real? / 17 …\"; 6.3: \"… at BCC, 2027 / 18:00 / On 28 hidden nights it named more trouble spots t…\""
+   "detail": "4.3: \"…y reports tonight? / How long to fix? / Is this report real? / 199…\""
   },
   {
    "line": "M6",
-   "id": "none of the banned words on any frame (retrains, accurate, correct, right (whole word), trained on citizens' data, MAE, a percentage, the chief's answer, TiE 2027, cleanest)",
-   "status": "FAIL",
-   "detail": "right (whole word): \"…calendar / Weather / The city right now / Dec / 14 / From the cit…\" on 2.1, 2.2"
+   "id": "none of the banned words on any frame (retrains, accurate, correct, right (whole word; \"right now\", appendix A's label, left out), trained on citizens' data, MAE, a percentage, the chief's answer, TiE 2027, cleanest)",
+   "status": "pass",
+   "detail": "none"
   },
   {
    "line": "M6",
@@ -912,12 +947,6 @@
    "detail": "Crews simulated. "
   },
   {
-   "line": "M6",
-   "id": "beat 6 says the model has not seen this summit",
-   "status": "FAIL",
-   "detail": "missing"
-  },
-  {
    "line": "M9",
    "id": "nothing makes a sound on the walk (no media play, no AudioContext, no speech)",
    "status": "pass",
@@ -933,7 +962,7 @@
    "line": "M2",
    "id": "\"Do it for me\" reaches the closing page",
    "status": "pass",
-   "detail": "after 144 s; chapter 6 on screen true; screens in order: arrival > 1.1 > 1.2 > 2.1 > 2.2 > 3.1 > 3.2 > 4.1 > 4.2 > 4.3 > 5.1 > 5.2 > 6.1 > 6.2 > 6.3 > closing",
+   "detail": "after 150 s; chapter 6 on screen true; screens in order: arrival > 1.1 > 1.2 > 2.1 > 2.2 > 3.1 > 3.2 > 4.1 > 4.2 > 4.3 > 5.1 > 5.2 > 6.1 > 6.2 > 6.3 > closing",
    "shot": "docs/verify/img/loop2/dry-1440x900-doit-end.jpg"
   },
   {
@@ -1018,5 +1047,5 @@
   "docs/verify/img/loop2/dry-1440x900-route-how-mock.jpg",
   "docs/verify/img/loop2/dry-1440x900-route-memory-view-model-mock.jpg"
  ],
- "finished": "2026-12-09T21:24:10.129Z"
+ "finished": "2026-12-09T21:35:42.822Z"
 }

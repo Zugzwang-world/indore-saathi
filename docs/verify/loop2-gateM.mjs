@@ -25,7 +25,7 @@ const STEPS_N = (LOOP.beats || []).reduce((n, b) => n + (b.steps || []).length, 
 // M4: what he removed. M6: words that must appear nowhere.
 const M4_GONE = ['28 nights kept for the test', 'hidden from the models', 'time to fix', '222 of 560', 'Rang Panchami', 'Built for'];
 const M6_BANNED = [
-  ['retrains', /retrain/i], ['accurate', /accura/i], ['correct', /\bcorrect(ly)?\b/i], ['right (whole word)', /\bright\b/i],
+  ['retrains', /retrain/i], ['accurate', /accura/i], ['correct', /\bcorrect(ly)?\b/i], ['right (whole word; "right now", appendix A\'s label, left out)', /\bright\b(?!\s+now\b)/i],
   ["trained on citizens' data", /trained on (the )?citizens/i], ['MAE', /\bMAE\b/], ['a percentage', /\d\s?%|\bper ?cent\b/i],
   ["the chief's answer", /chief'?s answer/i], ['TiE 2027', /TiE\s*2027/i], ['cleanest', /cleanest/i],
 ];
@@ -228,19 +228,29 @@ while (i < order.length) {
   seq.push(`${eb}.${ek + 1} ${key === 'ArrowRight' ? '→' : 'PgDn'} ${playing ? 'plays' : `NOT PLAYING ${JSON.stringify(a)}`}, ${how} ${atEnd ? `at its end (${end} ms)` : `NOT AT ITS END ${JSON.stringify(held)} end ${end}`}`);
   await sleep(350);
   const f = await frame(page, name);
-  // M3: the loop's place on this end frame.
-  if (held?.at >= 1 && held?.at <= 5) {
+  // M3: the loop's place on this end frame. The lead's call (10 Dec, 03:00): beat 6's large loop is 6.1's end frame (the
+  // brief: step 1 holds on the large loop, "at the end of beat 6 it grows back out of it"); 6.2 and 6.3 keep the thumbnail.
+  if ((held?.at >= 1 && held?.at <= 5) || (held?.at === 6 && held.step >= 1)) {
     const band = await boxOf(page, '#ch-6 .lp-band'), title = await boxOf(page, '#ch-6 .lp-title'), sb = await boxOf(page, '#ch-6 .lp-scenebox'), root = await boxOf(page, '#ch-6 .lp-root');
     const l = f.loops[0];
     const thumb = f.loops.length === 1 && l.holder === 'floating (small)' && band && title && l.y >= band.y - 2 && l.y + l.h <= band.b + 2 && l.x + l.w <= title.x + 2 && l.y < title.b && l.y + l.h > title.y;
     check('M3', `${name}: the loop is a thumbnail beside the title`, thumb, `loop ${l ? `${l.holder} ${l.w}x${l.h} at ${l.x},${l.y}` : 'none'}; band ${JSON.stringify(band)}; title ${JSON.stringify(title)}`, f.rel);
     const edges = sb && root && sb.x <= 1 && sb.r >= W - 1 && sb.y <= root.y + 1 && sb.b >= root.b - 1;
     check('M3', `${name}: the scene reaches the stage's edges`, edges, `scene box ${JSON.stringify(sb)}; stage ${JSON.stringify(root)}; window ${W}x${H}`, f.rel);
-  } else if (held?.at === 6) {
+  } else if (held?.at === 6 && held.step === 0) {
     const l = f.loops[0];
-    const last = held.step === (LOOP.beats[5].steps.length - 1);
     const large = f.loops.length === 1 && l && l.h >= LARGE * H;
-    check('M3', `${name}: ${last ? 'the end of beat 6: the loop is large' : 'beat 6 (the loop\'s size, for the eye)'}`, last ? large : null, `${f.loops.map((x) => `${x.holder} ${x.w}x${x.h} at ${x.x},${x.y}`).join('; ')}; large means height >= ${Math.round(LARGE * H)}px`, f.rel);
+    check('M3', `${name}: beat 6's hold on the large loop (6.1's end frame)`, large, `${f.loops.map((x) => `${x.holder} ${x.w}x${x.h} at ${x.x},${x.y}`).join('; ') || 'no loop'}; large means height >= ${Math.round(LARGE * H)}px`, f.rel);
+  }
+  // 6.3's end frame (the brief's C33): the honest line and the proof line, and the proof's counts stay off the screen.
+  if (held?.at === 6 && held.step === LOOP.beats[5].steps.length - 1) {
+    const flat = (f.words?.items || []).filter((x) => x.where !== 'foot').map((x) => norm(x.text)).join(' ').replace(/\s+([.,])/g, '$1');
+    const honest = /It has not seen this summit\. It learned from \d+ simulated event nights at BCC\./;
+    const proof = /On \d+ hidden nights it named more trouble spots than the best simple rule\./;
+    check('M6', `${name}: the honest line ("It has not seen this summit. It learned from N simulated event nights at BCC.")`, honest.test(flat), (flat.match(honest) || [flat.match(/[^.]*not seen[^.]*\.?/i)?.[0] ? `only: ${flat.match(/[^.]*not seen[^.]*\.?/i)[0]}` : 'missing'])[0], f.rel);
+    check('M6', `${name}: the proof line ("On N hidden nights it named more trouble spots than the best simple rule.")`, proof.test(flat), (flat.match(proof) || ['missing'])[0], f.rel);
+    const counts = flat.match(/\b(222|174|560)\b/g);
+    check('M6', `${name}: the proof's counts (222, 174, 560) stay off the screen`, !counts, counts ? `shows ${[...new Set(counts)].join(', ')}` : 'none of them', f.rel);
   }
   // The band's title equals loop.json's.
   const want = LOOP.beats?.[(held?.at ?? 1) - 1]?.title;
@@ -331,9 +341,9 @@ const where = (txt, rx) => allText.filter(([, t]) => (typeof rx === 'string' ? t
 const gone = M4_GONE.filter((w) => vis.toLowerCase().includes(w.toLowerCase()));
 check('M4', `none of the removed words on any frame (${M4_GONE.map((w) => `"${w}"`).join(', ')})`, gone.length === 0, gone.map((w) => `"${w}" on ${where(vis, w).join(', ')}`).join('; ') || `none on the arrival, the 14 end frames or the closing page`);
 // Near the removed things, not the exact words (for the lead's eye): hidden or kept-back nights, the simple rule, time to fix.
-const NEAR = /hidden nights?|nights? (kept|held) (back|for)|simple rule|to fix\b|Panchami/i;
+const NEAR = /nights? (kept|held) (back|for)|to fix\b|Panchami/i; // the proof line (hidden nights, the simple rule) stays: C33
 const near = allText.filter(([, t]) => NEAR.test(t)).map(([n, t]) => `${n}: "…${ctxOf(t, NEAR)}…"`);
-if (near.length) check('M4', 'near the removed things (hidden nights, the simple rule, time to fix): for the eye', null, near.join('; '));
+if (near.length) check('M4', 'near the removed things (nights kept back, time to fix): for the eye', null, near.join('; '));
 const goneDom = M4_GONE.filter((w) => dom.toLowerCase().includes(w.toLowerCase()) && !gone.includes(w));
 if (goneDom.length) check('M4', 'removed words present only in the DOM (hidden text or labels), for the eye', null, goneDom.join('; '));
 const ban = M6_BANNED.filter(([, rx]) => rx.test(vis));
@@ -347,7 +357,6 @@ const need = (id, b, rx) => { const t = beatText(b); check('M6', id, rx.test(t),
 need('"Simulated" on beat 3 (besides the model\'s label)', 3, /Simulated[^|]*/);
 need('"Trained once" in beat 4', 4, /Trained once[^|]*/);
 need('"Crews simulated" in beat 5', 5, /Crews simulated[^|]*/i);
-need('beat 6 says the model has not seen this summit', 6, /not seen this summit[^|]*/i);
 note(`the closing page's words: ${fc.visible.slice(0, 600)}`);
 
 // ---- M9 on this size: sound and errors on the walk
@@ -449,9 +458,9 @@ function finish() {
   const WHAT = {
     M1: 'The arrival: the large loop, alive, with the hook and the three years; nothing of round 1; six chapters on the rail.',
     M2: 'Stepping: 14 steps by → and PageDown, a press during a step lands on its end frame, ← and PageUp show the previous end frame, the keys leave the chapter at both ends, "Do it for me" reaches the closing page, a held frame\'s life changes nothing.',
-    M3: 'Layout: thumbnail beside the title on beats 1 to 5, large on the arrival, the end of beat 6 and the closing page; one loop per frame; every word inside the frame and at least 18 px.',
+    M3: 'Layout: thumbnail beside the title on beats 1 to 5, large on the arrival, 6.1\'s end frame and the closing page (thumbnail on 6.2 and 6.3); one loop per frame; every word inside the frame and at least 18 px.',
     M4: 'What he removed is gone; the closing page has no source line and no links; "Indore Saathi" is its largest text.',
-    M6: 'Honest: "Sample reports", the model\'s label on every screen, "Simulated" (beat 3), "Trained once" (4), "Crews simulated" (5), "has not seen this summit" (6); no banned word.',
+    M6: 'Honest: "Sample reports", the model\'s label on every screen, "Simulated" (beat 3), "Trained once" (4), "Crews simulated" (5), the honest line and the proof line on 6.3 (no 222, 174 or 560); no banned word ("right now" allowed).',
     M9: 'Everything else (free parts): /how and /memory?view=model open clean, no sideways scroll, the phone\'s list, reduced motion shows end frames, no sound.',
   };
   const cell = (r, l) => {

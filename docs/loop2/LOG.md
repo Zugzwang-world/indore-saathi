@@ -20,7 +20,7 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 | T+475 | 07:04 | The pack on the Desktop; NOW.md and DECISIONS pushed |
 | T+480 | 07:09 | Hard stop |
 
-## State (rewritten at each cut-off; last 03:12, T+250)
+## State (rewritten at each cut-off; last 03:12, T+243, for the T+250 cut-off)
 
 - **T+250's line is met.** GATE's dry run of gate M at 1440x900 found all 14 steps playing and holding in chapter 6 by the keys (M2), and round 1 was done at 01:08. Every screen has now had at least five critique rounds: the arrival and closing page eight, beat 6 six, the rest five. The strangers read every step in every round since round 2.
 - **Nothing is near the pass** (two rounds in a row at 4 or more on every line from both critics). Most lines sit at 3. The 4s are on light (1.1, 1.2, 5.2, 6.2, 6.3), on continuity (6.2, 6.3) and on motion once (the arrival, critic A, round 8). Character and craft are still the lowest lines, at 2 to 3. Every critic scored round 1's control frame X honestly at 1 to 3.
