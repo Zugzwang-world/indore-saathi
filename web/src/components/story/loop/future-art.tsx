@@ -18,12 +18,12 @@ const Svg = ({ children, id, vb }: { children: ReactNode; id: string; vb: string
 /** A pop: up past its size and back, once (the ring arriving). */
 const pop = (e: number) => { const c = clamp01(e) - 1; return 1 + 2.4 * c * c * c + 1.4 * c * c }
 const GROUND = 140
-const SIL = mixLab(TIME.sunrise.sky[1][1], NIGHT, 0.35)
+const SIL = mixLab(NIGHT, TIME.sunrise.sky[1][1], 0.22)
 const WIN = LAMP.glass
 
 /** The unit: the loop, small. Back half (`half` 'back') or front half ('front') so it can go round a thing; `draw` 0 to 1
  *  draws it round from Report; `on` lights it. Its light goes round on `life`, and its return arc is warm. */
-function Mini({ x, y, r, life, draw = 1, on = 1, half }: { x: number; y: number; r: number; life: number; draw?: number; on?: number; half?: 'back' | 'front' }) {
+function Mini({ x, y, r, life, draw = 1, on = 1, half, still }: { x: number; y: number; r: number; life: number; draw?: number; on?: number; half?: 'back' | 'front'; still?: boolean }) {
   const ry = r * 0.4
   const pt = (deg: number) => { const a = (deg * Math.PI) / 180; return [x + r * Math.cos(a), y + ry * Math.sin(a)] as const }
   const arc = (a: number, b: number) => {
@@ -49,7 +49,7 @@ function Mini({ x, y, r, life, draw = 1, on = 1, half }: { x: number; y: number;
       {seg(-90, 198).map(([a, b], i) => <path key={i} d={arc(a, b)} fill="none" stroke={RC.trackLine} strokeWidth={3.2} strokeLinecap="round" opacity={0.85} />)}
       {seg(198, 270).map(([a, b], i) => <path key={`r${i}`} d={arc(a, b)} fill="none" stroke={RC.amber} strokeWidth={3} strokeDasharray="1 6" strokeLinecap="round" />)}
       {stops.filter((d) => d <= end && inHalf(d)).map((d, i) => { const [sx, sy] = pt(d); return <circle key={i} cx={sx} cy={sy} r={3.4} fill={RC.amberHot} /> })}
-      {draw >= 1 && inHalf(head) && (
+      {!still && draw >= 1 && inHalf(head) && (
         <g>
           <Glow x={hp[0]} y={hp[1]} r={16} color={head > 198 ? RC.amber : RC.cream} k={0.9} />
           <circle cx={hp[0]} cy={hp[1]} r={3.2} fill={head > 198 ? RC.amberHot : RC.cream} />
@@ -83,7 +83,7 @@ function One({ life, u }: ArtProps) {
   const flare = Math.max(0, Math.sin(Math.PI * clamp01((u - 620) / 500)))
   const houses: [number, number, number, number][] = [[80, 26, 34, 2], [108, 22, 48, 1], [196, 28, 40, 2]]
   return (
-    <g>
+    <g transform={`translate(150 ${GROUND}) scale(0.74) translate(-150 ${-GROUND})`}>
       <g opacity={ward} transform={`translate(0 ${((1 - ward) * 8).toFixed(1)})`}>
         {houses.map(([x, w, h, n], i) => <Block key={i} x={x} w={w} h={h} n={n} lit={on * 0.6} />)}
       </g>
@@ -111,7 +111,7 @@ function Hall({ life, u }: ArtProps) {
   const lit = smooth((u - 200) / 700)
   const crowd = Array.from({ length: 15 }, (_, i) => ({ x: 70 + i * 11 + ((i * 7) % 5), s: 0.8 + ((i * 3) % 4) * 0.08, c: Object.values(AGENT)[i % 8] as string }))
   return (
-    <g>
+    <g transform={`translate(150 ${GROUND}) scale(1.04) translate(-150 ${-GROUND})`}>
       <Glow x={150} y={GROUND - 40} r={130} color={RC.amber} k={0.45 * lit} />
       {/* the hall under its curved roof, its glass front lit */}
       <path d={`M 84 ${GROUND - 50} Q 150 ${GROUND - 78} 216 ${GROUND - 50} L 216 ${GROUND - 45} Q 150 ${GROUND - 70} 84 ${GROUND - 45} Z`} fill={SIL} />
@@ -141,7 +141,7 @@ function Hall({ life, u }: ArtProps) {
  *  round each, one after another, quickening, and the ward's windows light under it. */
 const WARDS = [26, 85, 144]
 const WARD_BLOCKS: [number, number, number][][] = [
-  [[-19, 12, 44], [-6, 13, 66], [8, 11, 50]], [[-18, 13, 58], [-4, 12, 80], [9, 11, 46]], [[-19, 12, 52], [-6, 14, 70], [9, 11, 40]],
+  [[-19, 12, 72], [-6, 13, 108], [8, 11, 84]], [[-18, 13, 94], [-4, 12, 128], [9, 11, 76]], [[-19, 12, 86], [-6, 14, 116], [9, 11, 70]],
 ]
 const WARD_R = 27
 /** When ward i's ring lands (ms after the drawing arrives): one after another, quickening. */
@@ -157,7 +157,7 @@ function Many({ life, u }: ArtProps) {
         const dy = -46 * (1 - e) * (1 - e) * (1 - e)
         const ring = (half: 'back' | 'front') => e > 0 ? (
           <g opacity={Math.min(1, e * 2.5)} transform={`translate(0 ${dy.toFixed(1)})`}>
-            <Mini x={cx} y={y} r={WARD_R} life={life + i * 977} draw={1} on={1} half={half} />
+            <Mini x={cx} y={y} r={WARD_R} life={life + i * 977} draw={1} on={1} half={half} still />
           </g>
         ) : null
         return (
