@@ -149,17 +149,17 @@ const RU = RING_STAGE.r / 500
 export const RING_SCALE = 1.25
 const TRACK = { cx: RING_STAGE.x, cy: RING_STAGE.y + 22 * RU * RING_SCALE, rx: 410 * RU * RING_SCALE, ry: 410 * 0.585 * RU * RING_SCALE }
 /** The orbit round the large loop: close round its track, clear of its stations and names, at the track's tilt. */
-export const ORBIT = { cx: TRACK.cx, cy: TRACK.cy + 6, rx: TRACK.rx + 40, ry: TRACK.ry + 30 } // the nights ring the loop just outside its floor, inside its stop names
+export const ORBIT = { cx: TRACK.cx, cy: TRACK.cy + 6, rx: TRACK.rx + 50, ry: TRACK.ry + 36 } // the nights ring the loop just outside its floor, inside its stop names
 /** Where tonight comes to rest: at the History stop's angle (54 degrees on LOOP's ring), so it joins the history. */
 const TH0 = -(36 * Math.PI) / 180
 /** Tonight parks just past the History stop, outside the track, so the stop and its name stay clear of its picture. */
-const TONIGHT_TH = -(62 * Math.PI) / 180, TONIGHT_OFF = 160
+const TONIGHT_TH = TH0 - 0.45, TONIGHT_OFF = 30 // in the ribbon just past the History stop, clear of its name
 
 /**
  * The orbit in depth: each night's window is large at the front and small at the back, spaced by its size, so every
  * night of the half year is on it. Angles are measured clockwise from tonight; the depth is the screen's. Solved once.
  */
-const DEPTH = { min: 0.17, pow: 1, gap: 3, steps: 1440, tonight: 10 }
+const DEPTH = { min: 0.17, pow: 1, gap: 3, steps: 1440, tonight: 6 }
 /** Two bands of nights round the loop, side by side: each window twice the size one band would allow. */
 const BAND_N = NIGHTS_N // one band, evenly spaced along the track
 const depthAt = (phi: number) => (1 + Math.cos(phi)) / 2
@@ -211,7 +211,7 @@ const SLOT = (() => {
 /** The night's angle on the orbit, clockwise on screen from tonight (tonight 0). */
 export const thetaOf = (i: number) => (i >= NIGHTS_N ? 0 : ORBIT_TABLE.theta[SLOT[i]])
 /** Tonight on the orbit: about two and a half times the nights beside it (NightWindow draws tonight 1.4 times). */
-const TONIGHT_S = 6.8 // the largest thing in the frame: about 120 units of glass
+const TONIGHT_S = 2.7 // one small lit night in the ribbon (about 60 units of glass), the brightest in it
 /** Where night i sits on the orbit; s in NightWindow's units, d 1 at the front, 0 at the back. */
 export function orbitAt(i: number): { x: number; y: number; s: number; d: number } {
   const phi = i >= NIGHTS_N ? TONIGHT_TH : thetaOf(i) + TH0

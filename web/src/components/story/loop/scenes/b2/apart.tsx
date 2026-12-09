@@ -8,7 +8,7 @@ import type { ReactNode } from 'react'
 import type { Summit } from '../../data'
 import { phase } from '../../kit'
 import { landOf } from './beads'
-import { AMBER3, HOVER, PASSES, WINDOW, STEP1_END, arcPt, fall, mouth } from './model'
+import { AMBER3, CARD, HOVER, PASSES, WINDOW, STEP1_END, arcPt, fall, mouth } from './model'
 import { GLASS, PAPER } from '../../art'
 import { Callout, Label, MUTED } from './props'
 
@@ -100,6 +100,7 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
   return (
     <g>
       <CityAct t={t} />
+      <Label x={CARD.x} y={CARD.y + 162} text={say('from_report')} size={36} weight={800} o={leave * phase(t, 2700, 400, 'out')} />
       <Label x={WINDOW.x - 104} y={206} text={say('from_city')} size={40} anchor="end" weight={800} o={leave * phase(t, PASSES.dark.city - 500, 360, 'out')} />
       {CALLOUTS.map((c) => {
         const m = dark.moved.find((q) => q.key === c.key)
@@ -108,7 +109,8 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
         const held = land + 120 + 420
         return (
           <g key={c.key} opacity={leave * phase(t, held - 200, 300, 'out')}>
-            <Label x={c.x} y={c.y - 40} text={m.name} size={32} weight={800} />
+            {/* the brief's two sub-captions only: a moved signal is named only where it is the one comparison */}
+            {c.key === KEEP && <Label x={c.x} y={c.y - 40} text={m.name} size={32} weight={800} />}
             {c.key === KEEP && <Callout x={c.x + 34} y={c.y - 42} anchor="start" name="" before={String(m.before)} after={String(m.after)} k={phase(t, held, 500, 'linear')} pair />}
           </g>
         )

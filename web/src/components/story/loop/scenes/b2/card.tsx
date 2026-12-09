@@ -179,7 +179,7 @@ export function PassCard({ t, id, sm, reads, show = 1, readsLabel = '' }: { t: n
   return (
     <g opacity={show}>
       {paper > 0 && (
-        <g opacity={paper * card.dim}>
+        <g opacity={paper * (id === 'dark' ? 1 : card.dim)}>
           {emptyK < 1 && (
             <g opacity={1 - c01((emptyK - 0.55) / 0.45)}
               transform={`translate(0 ${70 * emptyK}) translate(${card.x} ${card.y + (g.h / 2) * fs}) scale(1 ${1 - 0.97 * emptyK}) translate(${-card.x} ${-(card.y + (g.h / 2) * fs)})`}>
@@ -193,9 +193,10 @@ export function PassCard({ t, id, sm, reads, show = 1, readsLabel = '' }: { t: n
             <rect x={card.x - readsX + 2 * readsX * reads - 40} y={card.y - (g.h / 2) * card.s + 50 * card.s} width={80} height={(g.h - 70) * card.s}
               fill={VIOLET} opacity={0.3 * Math.sin(Math.PI * reads)} rx={30} />
           )}
-          {/* the brief's small label rides the glint as it reads */}
-          {id === 'dark' && reads > 0 && reads < 1 && (
-            <Label x={card.x - readsX + 2 * readsX * reads} y={card.y - (g.h / 2) * card.s - 18} text={readsLabel} size={32} weight={800} o={Math.min(1, Math.sin(Math.PI * reads) * 2.2)} />
+          {/* the brief's small label, beside the card while it is read (the lead's list 7: in 2.1, not in 2.2's end) */}
+          {id === 'dark' && (
+            <Label x={card.x - readsX} y={card.y - (g.h / 2) * card.s - 18} text={readsLabel} size={30} weight={800} anchor="start"
+              o={phase(t, 1800, 400, 'out') * (1 - phase(t, 7600, 400, 'in'))} />
           )}
         </g>
       )}

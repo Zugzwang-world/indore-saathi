@@ -132,7 +132,7 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
             <Arrivals t={t} life={life} times={Number(fig('PLAN_DAY90_CROWD_TIMES')) || 1} />
             {order.includes('crowd') && <Volunteers t={t} life={life} n={crews.event_ops ?? 1} breath={breath} />}
             {order.includes('garbage') && <Garbage t={t} life={life} n={crews.sanitation ?? 1} breath={breath} />}
-            {order.includes('light') && <Light t={t} life={life} nE={crews.streetlights ?? 1} lamp={lamp} />}
+            {order.includes('light') && <Light t={t} life={life} nE={crews.streetlights ?? 1} nP={crews.women_safety ?? 1} lamp={lamp} />}
             <Safe t={t} life={life} nP={order.includes('light') ? crews.women_safety ?? 1 : 0} lamp={lamp} />
             {order.includes('traffic') && <Traffic t={t} life={life} n={crews.traffic ?? 1} />}
           </LightOf.Provider>
@@ -250,7 +250,7 @@ function Garbage({ t, life, n, breath }: { t: number; life: number; n: number; b
  * relight takes its arm's height (armY) and builds the ladder to rest on it, rungs at their true spacing.
  * He stands in its pool once it is lit.
  */
-function Light({ t, life, nE, lamp }: { t: number; life: number; nE: number; lamp: number }): ReactElement {
+function Light({ t, life, nE, nP, lamp }: { t: number; life: number; nE: number; nP: number; lamp: number }): ReactElement {
   const e = relight(relightT(t), life, { armY: LADDER.armY })
   const inPool = lamp > 0.5 ? POOL_LIGHT : undefined
   const se = LADDER.s, L = LADDER.plan.ladder
@@ -272,6 +272,12 @@ function Light({ t, life, nE, lamp }: { t: number; life: number; nE: number; lam
           : <Crew key={`e${j}`} kind="electrician" x={LADDER.x - 70 * j + from * (1 - w)} y={LADDER.y + 6} s={se} light={inPool}
               walk={walking} act={walking === undefined ? standReady(1800, life, 7 + j).pose : undefined} />
       ))}
+      {/* The women's-safety patrol comes with him and takes its post on the parking road, by the lamp. */}
+      {Array.from({ length: nP }, (_, j) => {
+        const x = LADDER.x + 150 + 56 * j + (from + 120) * (1 - w), y = A.woman.y - 4 - 6 * j
+        return <Crew key={`p${j}`} kind="patrol" x={x} y={y} s={WC * sAt(y)} light={inPool} torch={0.4} flip
+          walk={walking} act={walking === undefined ? standReady(2400, life, 11 + j).pose : undefined} />
+      })}
     </g>
   )
 }
@@ -311,7 +317,7 @@ function Traffic({ t, life, n }: { t: number; life: number; n: number }): ReactE
 /** A usual evening's people, as a faint ghost at the gate; the crowd drawn is this times PLAN_DAY90_CROWD_TIMES. */
 const USUAL = 4
 /** The waves: each forecourt row sets off at its own moment and its own pace (back row 0 to front row 4). */
-const WAVE = [{ at: 700, period: 1100 }, { at: 250, period: 950 }, { at: 1000, period: 1050 }, { at: 0, period: 850 }, { at: 450, period: 1000 }]
+const WAVE = [{ at: 450, period: 1000 }, { at: 150, period: 900 }, { at: 600, period: 1050 }, { at: 0, period: 850 }, { at: 300, period: 950 }]
 function Arrivals({ t, life, times }: { t: number; life: number; times: number }): ReactElement {
   // No visitor before 18:00: the street is empty until the clock gets there. First the ghost of a usual evening (four
   // people), then the real crowd, the ghost's number times the figure (about 50), in waves at their own speeds.
@@ -319,10 +325,10 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
   const lead = Math.min(8, Math.round(total * 0.16))
   const rest = total - lead
   const rowN = FORECOURT.map((_, r) => Math.floor(rest / 5) + (r >= 5 - (rest % 5) ? 1 : 0))
-  const go = R.arrive + 500
+  const go = R.arrive + 900 // the usual evening's four stand alone a beat, then the crowd swells in past them
   return (
     <g>
-      <g opacity={0.32 * ph(t, R.arrive, 500, SMALL)}>
+      <g opacity={0.6 * ph(t, R.arrive + 100, 400, SMALL) * (1 - 0.5 * ph(t, go + 1200, 800, SMALL))}>
         <Crowd x={A.gate2.x - 20} y={712} s={WS * sAt(712) * CHEAT} count={USUAL} seed={5} rows={1} w={90 * USUAL} facing={0} light={CROWD_LIGHT} />
       </g>
       {FORECOURT.flatMap((row, r) => ([-1, 1] as const).map((side) => {
@@ -334,7 +340,7 @@ function Arrivals({ t, life, times }: { t: number; life: number; times: number }
         return (
           <g key={`${r}${side}`}>
             {t >= start && n > 0 && <WalkingCrowd x={row.x + (side * row.w) / 4} y={row.y} s={row.s} count={n} seed={seed} rows={1} w={(row.w * 0.46) / row.s}
-              t={t - start} life={life} from={{ x: side < 0 ? 170 : 1470, y: row.y }} stagger={360} period={WAVE[r].period} cluster={3} bob={2} overshoot={12} spread={30} light={CROWD_LIGHT} />}
+              t={t - start} life={life} from={{ x: side < 0 ? 250 : 1390, y: row.y }} stagger={230} period={WAVE[r].period} cluster={3} bob={2} overshoot={12} spread={30} light={CROWD_LIGHT} />}
           </g>
         )
       }))}
@@ -382,35 +388,30 @@ const FORECOURT = [0, 1, 2, 3, 4].map((r) => {
  * roadWomanAtEase and walkBeside): wary in the dark, she eases once they are in the light, glances across and smiles.
  * The stride's clock stops on a whole stride (feet together), so they stand in the pool; only the breath goes on.
  */
-const SAFE = { at: R.arrive + 200, ease: 2400, stop: 4400, skip: 2400 } // she comes after 18:00, already mid-road
+const SAFE = { at: R.arrive + 1700, ease: 2400, stop: 4400, skip: 2400 } // she comes late, at ease, and walks on under the lamp to the end
 const SAFE_GO = roadWomanAtEase(SAFE.stop).x
 function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp: number }): ReactElement | null {
-  if (t < SAFE.at) return null
-  const k = Math.min(t - SAFE.at + SAFE.skip, SAFE.stop)
+  if (t < SAFE.at || nP <= 0) return null
+  // The last motion of the beat: she walks the parking road at ease, on under the fixed lamp, and keeps walking.
+  const k = t - SAFE.at + SAFE.skip
   const wy = A.woman.y + 6, sw = WC * sAt(wy)
   const x0 = A.woman.x + 40 - SAFE_GO * sw
   const w0 = roadWomanAtEase(k, SAFE.ease, life)
-  // Nobody had to report it: stopped in the lamp's pool, her phone still in her hand, she glances up at the working lamp,
-  // across at the emptied bin, and puts the phone away.
-  const stop = SAFE.at + SAFE.stop - SAFE.skip
-  const glance = -0.9 * Math.sin(Math.PI * ph(t, stop + 100, 600)) + 0.9 * Math.sin(Math.PI * ph(t, stop + 650, 600))
-  const phone = 1 - ph(t, stop + 1250, 450, SMALL)
-  const w = { ...w0, pose: { ...w0.pose, phone, glow: 0.6 * phone, eyes: glance, eyesY: t > stop ? -0.4 * Math.sin(Math.PI * ph(t, stop + 100, 600)) : 0.6 } }
+  // Nobody had to report it: as she comes under the lamp she glances up at it and puts her phone away, still walking.
+  const under = SAFE.at + SAFE.stop - SAFE.skip - 600
+  const glance = -0.5 * Math.sin(Math.PI * ph(t, under, 700))
+  const phone = 1 - ph(t, under + 500, 450, SMALL)
+  const w = { ...w0, pose: { ...w0.pose, phone, glow: 0.6 * phone, eyes: 0.3 * glance, eyesY: -0.6 * Math.sin(Math.PI * ph(t, under, 700)) } }
   const light = lamp > 0.5 ? POOL_LIGHT : undefined
   return (
     <g opacity={shown(t, SAFE.at, 240)}>
-      {Array.from({ length: nP }, (_, j) => {
-        const p = walkBeside(k, SAFE.ease, life)
-        const y = wy - 8 - 6 * j
-        return <Crew key={j} kind="patrol" x={x0 + p.x * sw + 48 + 52 * j} y={y} s={WC * sAt(y)} act={p.pose} light={light} torch={0.4} />
-      })}
       <Person who="road" x={x0 + w.x * sw} y={wy} s={sw} act={w.pose} light={light} />
     </g>
   )
 }
 
 /** The figures' sizes (line 1, line 2): the crowd's leads; the title, the proof line and the honest line sit under all four. */
-const FIG_SIZE = { lead: [46, 34], rest: [36, 30] } as const
+const FIG_SIZE = { lead: [40, 30], rest: [34, 28] } as const
 /** The two figures that stay in the hold. */
 const HOLD = new Set(['crowd', 'light'])
 /** The two figures drawn at all (the brief's fallback): garbage's and traffic's crews act with no figure. */
@@ -424,8 +425,8 @@ const SHOWN = (k: string) => HOLD.has(k)
  */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
   const at: Record<string, { p: [number, number]; to: [number, number]; t: number }> = {
-    light: { p: cam(BULB.x + 250, BULB.y - 58), to: cam(BULB.x + 22, BULB.y - 4), t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K },
-    crowd: { p: cam(A.gate2.x + 40, 560), to: cam(A.gate2.x + 40, 640), t: R.arrive + 700 },
+    light: { p: [420, 214], to: cam(BULB.x + 22, BULB.y - 4), t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K + 1100 },
+    crowd: { p: [880, 134], to: cam(A.gate2.x + 40, 610), t: R.arrive + 700 },
   }
   const crowdAt = at.crowd.t
   return (
@@ -434,12 +435,12 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
         const a = at[k]
         if (!a) return null
         const [l1, l2] = twoLines(say(k))
-        const o = shown(t, a.t, 320) // the brief's hold shows the figures together: each large in its moment, then small
-        const small = k === 'light' ? ph(t, a.t + 1600, 500, SMALL) : 0
+        const o = shown(t, a.t, k === 'light' ? 500 : 320) // the brief's hold shows the figures together: each large in its moment, then small
+        const small = k === 'light' ? 1 : 0 // the light's line comes in small, once the lamp has glowed
         const z = [mix(FIG_SIZE.lead[0], FIG_SIZE.rest[0], small), mix(FIG_SIZE.lead[1], FIG_SIZE.rest[1], small)]
         const [x, y] = [Math.min(SAFE_W - 220, Math.max(220, a.p[0])), a.p[1]]
         const y1 = l2 ? y - z[1] * 0.9 : y
-        const y2 = y1 + z[0] * 0.5 + z[1] * 0.75
+        const y2 = y1 + z[0] * 0.66 + z[1] * 0.84
         return (
           <g key={k}>
             <Label x={x} y={y1} size={z[0]} o={o}>{l1}</Label>
@@ -460,8 +461,8 @@ function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k
   const hO = shown(t, R.honest - 700, 450) // both lines on the end frame (the brief's C33 and the gate's M6)
   const pO = shown(t, R.proof, 450)
   const cO = shown(t, R.place, 380)
-  const m = 30 + 30 * ph(t, R.traffic + 2250, R.arrive - R.traffic - 2250, CAM) // 17:30 held while the crews arrive, then to 18:00
-  const C0 = { x: 1384, y: 156, r: 30 }
+  const m = 30 + 30 * ph(t, R.arrive - 200, 1100, CAM) // 17:30 through the set-up; the hand sweeps to 18:00 as the first visitors come
+  const C0 = { x: 1376, y: 182, r: 44 }
   const hand = (deg: number, len: number, w: number) => {
     const a = ((deg - 90) * Math.PI) / 180
     return <path d={`M${C0.x} ${C0.y} L${(C0.x + len * Math.cos(a)).toFixed(1)} ${(C0.y + len * Math.sin(a)).toFixed(1)}`} stroke="#2A1E2E" strokeWidth={w} strokeLinecap="round" />
@@ -469,8 +470,8 @@ function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k
   const band = Math.max(hO, pO)
   return (
     <g>
-      <Label x={SAFE_W - 40} y={66} size={34} anchor="end" o={cO}>{say('next_summit')}</Label>
-      <Label x={SAFE_W - 40} y={114} size={30} anchor="end" dim o={shown(t, R.words, 380, R.arrive, 500)}>{say('prepare')}</Label>
+      <Label x={SAFE_W - 40} y={40} size={34} anchor="end" o={cO}>{say('next_summit')}</Label>
+      <Label x={SAFE_W - 40} y={92} size={30} anchor="end" dim o={shown(t, R.words, 380, R.arrive, 500)}>{say('prepare')}</Label>
       <g opacity={cO}>
         <circle cx={C0.x} cy={C0.y} r={C0.r + 6} fill={GOLD.rim} opacity={0.35} />
         <circle cx={C0.x} cy={C0.y} r={C0.r} fill="#FFF3E6" />
@@ -478,14 +479,14 @@ function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k
           const a = (j * 30 * Math.PI) / 180
           return <circle key={j} cx={C0.x + (C0.r - 6) * Math.sin(a)} cy={C0.y - (C0.r - 6) * Math.cos(a)} r={j % 3 ? 1.4 : 2.4} fill="#2A1E2E" />
         })}
-        {hand(((5 + m / 60) / 12) * 360, C0.r * 0.52, 4)}
-        {hand((m / 60) * 360, C0.r * 0.8, 2.6)}
+        {hand(((5 + m / 60) / 12) * 360, C0.r * 0.5, 6)}
+        {hand((m / 60) * 360, C0.r * 0.8, 4)}
         <circle cx={C0.x} cy={C0.y} r={3} fill="#2A1E2E" />
       </g>
-      <Label x={SAFE_W - 40} y={164} size={38} anchor="end" o={cO * mix(0, 1, shown(t, R.arrive - 150, 300))}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
-      {band > 0.01 && <rect x={0} y={GROUND + 32} width={SAFE_W} height={92} fill="#120E1E" opacity={0.72 * band} />}
-      <Label x={SAFE_W / 2} y={GROUND + 66} size={34} tone="amber" o={hO}>{say('honest')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 106} size={28} o={pO}>{say('proof')}</Label>
+      <Label x={SAFE_W - 40} y={196} size={40} anchor="end" o={cO * shown(t, R.arrive + 800, 300)}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
+      {band > 0.01 && <rect x={0} y={GROUND + 6} width={SAFE_W} height={98} fill="#120E1E" opacity={0.72 * band} />}
+      <Label x={SAFE_W / 2} y={GROUND + 44} size={38} tone="amber" o={hO}>{say('honest')}</Label>
+      <Label x={SAFE_W / 2} y={GROUND + 88} size={32} o={pO}>{say('proof')}</Label>
     </g>
   )
 }

@@ -913,3 +913,117 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
     - Against Fanproof's 4: "a dim grid of lantern icons with hard-to-read tree shapes".
   - **The lead's reading.** The explaining frames now carry the mechanism with figs numbers, and that is what the jurors reward. 1.2's line fan splits both the jurors and the critics: S1's list 8 gives each agent its card to hold and keeps the street, the chief and the agents in one picture. That should keep juror 1's "traced through the chief" without juror 2's "crossing route lines". M7's stop is round 1 winning 3 of 6 with a fresh jury of three; this pre-test is 0 of 6 with two jurors. The gate's jury is a new set of three, chosen after the freeze, with the same frames.
 - 03:29 **ENGINE's hand-off merged** (`d53be00`): on each hand-off the outgoing screen's words leave in 120 ms (a clone of the frame made once, holding only its words), while its pictures keep the 300 ms fade. On the arrival to 1.1, the ring's stop names and years leave over the same 120 ms. `capture.mjs overlap --handoffs` samples every 30 ms over each hand-off's first 330 ms: outgoing words show only from 0 to 60 ms, none from 90 ms, and nothing at an end frame. Each hand-off's first frame was already over 33 ms before this change, because it mounts the next beat: into 2.1 it is now 103 ms (62 before), into 6.1 85 (71). ENGINE is asked to mount the next beat during the current beat's last hold, so the hand-off frame does not pay for it.
+- 03:33 **LOOP's list 11 merged** (`a98c14f`, `3f4ce39`, `1a6592c`): the arrival's years whole by about 4.9 s, right after the hook, quiet at 70%, the film back to 12 s; the closing loop about 385 px tall at 1280x720 with its own year marks (2036 lighting, `Ring.yearsLit`), a horizon line from its rim, columns 1.15, 2.2 and 1.3 so every heading stays on two lines.
+- 03:33 **The lead's error, corrected:** the 03:08 call to take the council off the arrival was wrong. The brief puts the chief and his eight agents at the loop's centre twice (line 157: "At the centre, the chief, with the eight agents round him in their own icons and colours (R40)"; line 183, the arrival: "with one chief and his eight agents at its centre"). **List 12 to LOOP:** the council comes back, legible as one chief and eight agents in their own colours and icons, the same figures as 1.2's and 4.3's.
+- 03:33 **S4's list 8 merged** (`d56c3e8`).
+  - 6.1: the memory is one ribbon round the loop from the start. Tonight flies into it at History with a bounce, and BCC's 13 nights are larger warm windows. The year row is back. The ring stays at 1.25, because 1.4 hits the title and the footer at 1280x720.
+  - 6.2: the loop shrinks to the corner as the chief steps down. Day 1 shows 1 pin and 1 crew; Day 90 shows 19 pins, 3 crews, a dark lamp with women's safety pins and a full bin, each tagged ×1.9. The 13 nights fan out from the lantern. One line under each cloud.
+  - 6.3: the clock reads 17:30 with hands, then 18:00. The lamp goes dark, then is fixed, then glows, and only then gets its line. All four actions from `summit.plan.crews`. A usual evening of four, then the crowd in waves, none cut by the frame. The honest and proof lines at 38 and 32. The last motion is the woman walking on under the lamp.
+  - Overlap 0 on all nine screens at three sizes, mid-step included; words 0.
+  - **Two misses, both to S4.** "What the forecast tells the chief to prepare." leaves 6.3 when the crowd comes, but the brief puts it under the plan on the hold. And 2027 on 6.1's hold is not lit: ENGINE is adding `ring.yearsLit`.
+- 03:33 **Round 9 on the arrival and the closing page** (LOOP's list 11 films, 03:28; A: Fanproof 2 and 4, X round 1's arrival, scored X 2, 1, 2, 2; B: Fanproof 1 and 3, X round 1's beat 6, scored X 2, 2, 3, 2; both honest). **Stranger 2 of 2.**
+  - Arrival: A 3, 3, 2, 3, 3, 3, 3, 3, 4. B 3, 3, 2, 3, 2, 3, 3, 3, 4.
+  - Closing: A 3, 2, 2, 3, 2, 3, 2, 3, 4. B the same.
+  - Craft is up to 3 on both screens. Both critics again ask to cut the arrival's years, the closing loop's own year marks and the body text. All three are the brief's or the founder's, so they stay.
+  - **Both call the closing page's drifting orbs and the line from the ring's rim stray.** The rim line was the lead's call in list 11, from critic B in round 8, and it is reversed.
+  - Keep: A "The five stops are real objects on a ring in perspective under a dusk skyline (phone, jar of marbles, building with lit windows, glowing tree, street lamp), and each lights up when the dot reaches it"; B "Reading the horizon left to right as time, with the opening's citizen and crew under the lamp in 2026 and BCC returning in 2027 as real callbacks".
+  - Added to list 12: the orbs and the rim line gone; the closing pictures about twice the size and the body lines a step smaller; the arrival's crews twice the size, stepping out of Forecast's cone; her tap and the report as a note on an arc; chevrons in the trail; each stop dark until the dot arrives.
+- 03:33 **Round 7 stranger on beat 6: 3 of 3, with one misread.** 6.2: "a bright, crowded Day 90 with 13 crews". The 13 nights beside "Day 90" read as crews, so S4 is told to name them as nights in words.
+- 03:35 **Round 7 critics on beat 6** (S4's list 8 films, 03:24 to 03:25; A: Fanproof 3 and 6, X round 1's beat 1, scored X 2, 2, 2, 2; B: Fanproof 6 and 4, X round 1's beat 6, scored X 2, 2, 3, 2; both honest).
+  - **Scores:**
+    - 6.1: A 2, 2, 2, 3, 2, 3, 2, 2, 4. B 2, 2, 2, 3, 2, 3, 2, 3, 4.
+    - 6.2: A 3, 3, 2, 3, 2, 3, 3, 3, 4. B 3, 3, 2, 3, 3, 3, 3, 2, 4.
+    - 6.3: A 3, 3, 3, 3, 3, **4**, 2, 2, 4. B 3, 3, 3, 3, 3, **4**, 2, 2, 4.
+  - Light came down from 4 to 3 on 6.2 and 6.3 (round 6 had 4 from both).
+  - **6.1, both critics:**
+    - the card jumps small to the corner, then a dead frame;
+    - Tonight reaches History and vanishes;
+    - for four seconds one spark circles a small wheel.
+  - **6.2, both critics:**
+    - the chief alone in an empty sky at 1130 (third round running);
+    - the 13 nights tiny and crossing "Day 90";
+    - the three crews not visible in the cloud.
+  - **6.3, both critics:**
+    - three labels pop at once;
+    - the ending's phone beat is not seen.
+  - **Keep:**
+    - A, 6.3: "The order itself: crew walks in, the lamp is fixed and glows, the clock reaches 18:00, then the crowd comes. The sequence makes 'before' visible."
+    - B, 6.3: "The gold Day 90 cloud opening out into the full street. The forecast becomes the place."
+- 03:35 **List 9 to S4** (back by 04:15):
+  - **Brief misses:** the prepare line back on 6.3's hold; 2027 lit on 6.1 (with ENGINE's `ring.yearsLit`); the 13 and the 1 named as nights in words.
+  - **6.1:** one arc for tonight's tile into the ribbon, which visibly gains it; one lap with each stop reacting, the hold cut to about 1.5 s.
+  - **6.2:** the lantern raised so the clouds bloom from it; the nights as tiles of at least 40 px flown from the lantern into a pile, one against thirteen; the 3 crews large inside the gold cloud.
+  - **6.3:** 6.2's words cleared before the cloud opens; a large clock at 17:30 that shrinks to its corner; labels one at a time on their objects; the woman's phone beat in the foreground, with the end lines 1.5 s later.
+- 03:38 **KIT's perf pass merged** (`3996fde`). **GATE's M8 frame budget had been measured on React's development build.** The dev page runs under `vite dev` in StrictMode, and about 10 of 6.1's 21 ms per frame is React's dev-only code.
+  - **On a production build of the dev page** (back to back, the Mac at load 9 to 14), all nine failing steps have medians under 12 ms:
+    - 1.1: 4.7 ms median, 12.7 ms worst
+    - 1.2: 4.4, 11.7
+    - 2.2: 3.0, 7.5
+    - 4.1: 2.4, 7.9
+    - 5.1: 6.1, 9.0
+    - 5.2: 6.0, 27.5
+    - 6.1: 7.7, 19.6 (2 frames over 33 ms)
+    - 6.2: 10.2, 21.8 (1 frame over)
+    - 6.3: 6.4, 28.7 (**22 of 600 frames over 33 ms**)
+  - Removing one thing at a time: SVG filters are the real cost, chiefly a rim filter per person in a crowd. With filters off, 6.3 has 0 frames over 33 ms. The bloom is not what breaks the budget.
+  - Kit change: `Glow` is one circle on a gradient shared by colour, with its strength as `fill-opacity`. The stills differ by at most 2 levels.
+  - New tools in `kit/dev/`: ablate.mjs, census.mjs and hot.mjs.
+  - Per-lane lists, by elements redrawn every frame:
+    - S1: back-row people without rim; the static set in `<Layer still>`; 5.1's pools memoised; an invisible NightWindow per night deleted.
+    - S2: `Bead` memoised.
+    - S3: `RowStrip` memoised.
+    - S4: 6.1's 360 NightWindows as one memoised group; `NightScene` memoised; **6.3's 30 rim filters, the one step still over budget**.
+- 03:38 **Calls.**
+  - M8's frame budget is measured on a production build of the dev page (KIT's command), since the site ships the production build. GATE's `loop2-timed.mjs` switches to it.
+  - The lists go to the lanes as low-priority addenda, except S4's 6.3 rim filters, which come first.
+- 03:39 **S1's list 8 merged** (`16a76cc`).
+  - 1.2's hold follows the brief's 1.2.4: each lit agent holds its own card, with the report's colour on the card's border. The line fan and the left column are gone, and the caption reads "Eight AI agents. Four take tonight's reports."
+  - 5.1: each place shows its own ten evenings beside its N of 10. The pools are sized by chance alone, so BCC's is largest. The other pools bloom from the chief's lamp, and BCC's comes last.
+  - 5.2: each fix ends in a tick, and three lights run the last arc from Forecast to Report. The "Fixed" stack is gone, and a large 18:00 clock reads "before the 19:10 report".
+  - Overlap is 0 at every end frame at three sizes, words 0.
+  - **Open:** the cards still lift as in list 7; the bottom of 1.2's hold is flat purple; the crews in 5.2 still arc from the lantern.
+- 03:39 **S2's list 7 merged** (`2f69940`).
+  - 2.2 holds one framing from its first frame to its last. The card is gone, the dark road's row fills one vessel at a time on arcs, and the window's light leaves with the window.
+  - 2.1: "Claude reads the words" sits small; there are two sub-captions, "From the report" and "From the city"; each vessel squashes as its piece lands.
+  - 3.1 pushes into the calendar chest.
+  - 3.2: five history rows with one label each, under the vessels as icon headers, and tonight's rows in their own gap.
+  - Timing 108.7 of 115 s. Overlap 0 at the end frames, words 0. Perf on the GPU: 2.1 has 0 of 480 frames over 33 ms, 2.2 has 1 of 361.
+  - **Open:** 3.1's 56 pins, festival calendar and four cause-and-effect pairs; 3.2's row out of the street. Also, 3.2 now draws tonight's rows inside the table, so beat 4's hand-in point has moved; S3 is told.
+- 03:39 **Round 7 strangers.**
+  - Beats 1 and 5: 4 of 4. S2 reads 1.2 as "hands it to the right robot agent… 'Eight AI agents. Four take tonight's reports.'"; S3 reads 5.1 as "BCC… gets the top rating: on nine of ten evenings like this one".
+  - Beats 2 and 3: **4 of 4**. 2.2 is read as "broken into a row of glowing dots across the same jars until they stack into a grid labelled '18 signals'", and 3.2 as "a single row of dots for one place, time slot and night… which then multiplies into a large table of 180 days, 56 places and 20,155 reports, with tonight's rows highlighted at the bottom". Critics are sitting on both.
+- 03:41 **Round 7 critics on beats 1 and 5** (S1's list 8 films, 03:32; A: Fanproof 3 and 4, X round 1's beat 2, scored X 2, 1, 2, 2; B: Fanproof 1 and 6, X round 1's beat 1, scored X 2, 2, 2, 2; both honest).
+  - **Scores:**
+    - 1.1: A 3, 3, 3, 3, 3, 3, 3, 2, 4. B 3, 3, 3, **4**, 3, 3, 3, 3, 4.
+    - 1.2: A 3, 2, 3, 3, 3, **4**, 3, 2, 4. B 3, 2, 3, 3, 3, 3, 3, 3, 4.
+    - 5.1: A 3, 2, 2, 3, 2, 3, 3, 2, 4. B 3, 3, 2, **4**, 3, 3, 3, 3, 4.
+    - 5.2: A 2, 3, 3, 3, 3, 3, 2, 2, 4. B 2, 3, 3, **4**, 3, 3, 2, 2, 4.
+  - **What both critics flag:**
+    - 5.2: "before" is the smallest thing on screen. The crews drop in with no send-off. "Becomes history" is only a subtitle, and the check badges read as slop.
+    - 1.2: the cards sit on the hats, not in hands. The double send of the dark road can't be read.
+    - 1.1: the dark road reads as an underexposed frame rather than a lamp going out. The end frame has no single focus.
+  - **Keep:**
+    - A, 1.2: "The chief reads each card, the key words light up, and he tosses it to the agent who glows: the whole idea in one gesture".
+    - B, 5.2: "The dive through the BCC glow into the same street, now lit, with a volunteer walking the woman down the road that was dark".
+- 03:41 **List 9 to S1** (back by 04:40).
+  - 5.2: a large clock at BCC at 18:00 with the 19:10 tick ahead; the chief sends the crews out on the roads; the three lights large on the ring; fixes drawn as the change itself; everything below the header.
+  - 1.2: cards in hands; the dark-road card torn in two; agents wake as their card lands; labels pinned to bodies; the street dimmed behind.
+  - 1.1: the lamp dies on screen; cards rise out of phones; a triangle end frame.
+  - 5.1: landmarks and larger strips on the four other pools; an uneven pin rhythm; the chief points at BCC.
+  - KIT's perf items come last.
+- 03:42 **ENGINE's pre-mount merged** (`8655cfc`). The stage's beats are keyed slots (live, hidden next, leaving). The next beat mounts hidden 600 ms into the last step's hold, and beat 1 does the same from the built arrival. The leaving frame is the live beat itself, so a hand-off no longer mounts a second copy.
+  - First frame after the press, before → after (ms, 1920x1080, GPU):
+    - into 1.1: 134 to 147 → 27 to 99
+    - 2.1: 51 to 60 → 8 to 10
+    - 3.1: 24 to 33 → 6 to 11
+    - 4.1: 18 to 22 → 5 to 8
+    - 5.1: 27 → 9 to 13
+    - 6.1: 40 to 60 → 7 to 10
+  - The mount costs 13 to 39 ms inside a still hold.
+  - `capture.mjs slots` passes on the merged code from the lead's server:
+    - the hidden beat is inert and changes nothing over 30 ticks;
+    - ← and PageUp still step back;
+    - reduced motion keeps one slot;
+    - at most two slots are mounted.
+  - `ring.yearsLit` is in. It defaults to 1 and later steps keep it; S4 adds it to 6.1's ring.
+  - The closing page is not pre-mounted: it waits on a one-line change in LOOP's `Future.tsx`.

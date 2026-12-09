@@ -28,9 +28,7 @@ const BCC_AT = CITY_ANCHORS.bcc
 /** List 5: start on BCC (the gate the viewer knows), pull up into the map as the forecast falls, then push in on BCC so
  * its ten evenings are big. */
 export const SHOTS: Shot[] = [
-  { at: 0, x: BCC_AT.x, y: BCC_AT.y + 10, zoom: 4.6 },
-  { at: 400, x: BCC_AT.x, y: BCC_AT.y + 10, zoom: 4.6 },
-  { at: 1700, ...MAP, ease: 'inOut' },
+  { at: 0, ...MAP },
   { at: 3600, ...MAP },
   { at: 4600, x: MAP.x + 20, y: MAP.y - 34, zoom: 1.8, ease: 'inOut' },
 ]
@@ -43,12 +41,12 @@ const fr = (lens: Lens, x: number, y: number) => onFrame(lens, 0.5, x, y)
 /** Which agent's lantern carries each kind of forecast. */
 const AGENT_OF = { crowd: 'event_ops', garbage: 'sanitation', road: 'traffic', safety: 'women_safety' } as const
 /** When each lantern lands (BCC first, then the rest a beat apart), and how long its dive takes. */
-const LAND = (i: number) => (i === 0 ? 900 : 1500 + (i - 1) * 170)
+const LAND = (i: number) => (i === 0 ? 2700 : 480 + (i - 1) * 280)
 const DIVE = 600
 /** BCC's evenings: the row in, then one evening lit at a time through the hold (the tenth stays dark). */
 const ROW_IN = 3700
 const TICK_AT = 4300
-const FILL = 2300
+const FILL = 2100
 
 // ---- a few schematic lines: unnamed streets and an unnamed river (no street data in the loop's files) -----------------------
 type UV = [number, number]
@@ -167,7 +165,7 @@ function Nights({ x, y, s, lit, o = 1, flash = -1, life = 0 }: { x: number; y: n
 /** A forecast pool as light on the ground: the blocks round the place lit by how near they are (ART's GroundPool). */
 function Lit({ x, y, s, chance, k }: { x: number; y: number; s: number; chance: number; k: number }) {
   if (k <= 0) return null
-  return <GroundPool x={x} y={y} r={130 * Math.sqrt(chance) * s} cell={20 * s} k={k} ground={STAGE.city.block} />
+  return <GroundPool x={x} y={y} r={150 * ((chance * chance) / 0.81) * s} cell={18} k={k} ground={STAGE.city.block} />
 }
 
 /** BCC on the map: its long hall with lit glass and a roof that catches the light, large enough to be the landmark. */
@@ -204,7 +202,7 @@ export function Forecast({ a, t, fade = 0, zoom }: { a: SceneArgs; t: number; fa
         const p = place(w.place_id)
         const k = phase(t, LAND(i), 700, 'out')
         const lead = w.place_id === 'bcc'
-        return <Lit key={w.place_id} x={p.x} y={p.y} s={p.s * (lead ? 1.45 + 0.25 * swell : 0.9)} chance={w.in10 / 10} k={k * (lead ? 1 : 0.5 + 0.15 * Math.max(0, Math.min(2, w.in10 - 7)))} />
+        return <Lit key={w.place_id} x={p.x} y={p.y} s={1 + (lead ? 0.12 * swell : 0)} chance={w.chance} k={k * Math.min(1, 0.3 + 0.7 * (w.chance - 0.6) / 0.3)} />
       })}
       {bcc && <Glow x={B.x} y={B.y} r={(70 + 30 * swell) / z * 1.55} color={LAMP.warm} k={0.7 * phase(t, LAND(0), 600, 'out')} />}
       <g><BccOnMap x={B.x} y={B.y} z={z} lit={phase(t, LAND(0), 500, "out")} /></g>
@@ -215,7 +213,8 @@ export function Forecast({ a, t, fade = 0, zoom }: { a: SceneArgs; t: number; fa
         const crowded = tn.with.slice(0, i).some((v) => { const q = place(v.place_id); return v.place_id !== 'bcc' && Math.abs(q.x - p.x) < 90 && Math.abs(q.y - p.y) < 70 })
         const ty = crowded ? p.y - 34 / z : p.y + 30 / z
         const on = phase(t, LAND(i) + 400, 400, 'out')
-        return <Nights key={w.place_id} x={p.x} y={ty} s={0.3 / z} lit={w.in10 * on} o={0.62 * on * keep} life={a.life} />
+        void ty; void on; void keep
+        return null
       })}
     </g>
   )
@@ -227,12 +226,12 @@ export function BccNights({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens 
   if (!bcc) return null
   const B = fr(lens, place('bcc').x, place('bcc').y)
   const g = lens.zoom / MAP.zoom
-  const n = bcc.in10 * phase(t, TICK_AT, FILL, 'out')
+  const n = bcc.in10 * phase(t, TICK_AT, FILL, 'inOut')
   const lit = Math.floor(n) + Math.min(1, (n % 1) * 2.5)
   const pop = phase(t, TICK_AT + FILL - 250, 450, 'out')
   const flash = t < TICK_AT ? -1 : n >= bcc.in10 - 0.02 ? (pop < 1 ? bcc.in10 - 1 : -1) : Math.floor(n)
   const sNine = 1 + 0.08 * Math.sin(Math.PI * pop)
-  return <Nights x={B.x} y={B.y + 92 * g} s={1.2 * g * (flash === bcc.in10 - 1 ? sNine : 1)} lit={t < TICK_AT ? 0 : lit} flash={flash} o={phase(t, ROW_IN, 350, 'out')} life={a.life} />
+  return <Nights x={B.x} y={B.y + 112 * g} s={1.2 * g * (flash === bcc.in10 - 1 ? sNine : 1)} lit={t < TICK_AT ? 0 : lit} flash={flash} o={phase(t, ROW_IN, 350, 'out')} life={a.life} />
 }
 
 /** The chief on the map (frame units): he raises his lantern hand and the forecast's light goes out from it to the places. */
@@ -243,7 +242,10 @@ const chiefPose = (t: number, life: number) => pose(t, [
   [550, { armF: 165, look: -0.6, glow: 0.95 }, 'out'],
   [2700, { armF: 165, look: -0.5, glow: 0.9 }],
   [3300, { armF: 30, look: -0.4, glow: 0.7 + 0.1 * sway(5, life, 0.25) }, 'inOut'],
+  [5600, { armF: 30, look: -0.4, glow: 0.75 }],
+  [6300, { armF: 30, armB: 120, look: -0.8, glow: 0.95 }, 'inOut'],
 ])
+const CHIEF_SEND = chiefHandAt(CHIEF_ON, { armF: 30, armB: 120, look: -0.8 }, -1)
 const CHIEF_HAND = chiefHandAt(CHIEF_ON, { armF: 165, look: -0.6 })
 
 /** The forecast falls as light onto the places (list 5: no row of coins first): each a warm light dropping from the top of
@@ -293,7 +295,7 @@ function Calendar({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   const day = a.fig('SUMMIT_DAY').split(' ')
   const B = fr(lens, place('bcc').x, place('bcc').y)
   const C = { x: B.x + 250, y: B.y - 40 }
-  const ribbon = phase(t, 2250, 300, 'out')
+  const ribbon = phase(t, 2750, 300, 'out')
   const go = phase(t, 2450, 650, 'inOut')
   const down = gone
   const m = 1 - go
@@ -318,7 +320,7 @@ export function TonightsForecast(a: SceneArgs) {
         <Forecast a={a} t={t} />
       </Camera>
       {/* Only BCC and the five pools are named, by the loop's own place names (west of a close neighbour: to the left). */}
-      <Label x={B.x - 74} y={B.y + 12} text="BCC" size={34} anchor="end" o={phase(t, LAND(0), 400, 'out')} />
+      <Label x={B.x - 96} y={B.y - 8} text="BCC" size={40} anchor="end" o={phase(t, LAND(0), 400, 'out')} />
       {a.summit.tonight.with.map((w, i) => {
         if (w.place_id === 'bcc') return null
         const p = place(w.place_id), f = fr(lens, p.x, p.y)
@@ -326,13 +328,16 @@ export function TonightsForecast(a: SceneArgs) {
         const west = a.summit.tonight.with.some((v) => close(v, true))
         const east = a.summit.tonight.with.some((v) => close(v, false))
         // list 6: a close pair is split, one name above-left and one below-right, each with a leader to its pool
-        const dy = west ? -76 : east ? 64 : -60
+        const low = f.y > 640
+        const dy = west ? -96 : east ? 70 : low ? -150 : -70
         const lx = f.x + (west ? -64 : 70), an = west ? 'end' : 'start'
         const o = phase(t, LAND(i) + 300, 400, 'out')
+        const SW = 250, sx = west ? lx - SW / 2 : lx + SW / 2
         return (
           <g key={w.place_id}>
-            <Label x={lx} y={f.y + dy} text={a.say(`next${i}_place`)} size={30} anchor={an} to={[f.x, f.y]} o={o} />
-            <Label x={lx} y={f.y + dy + 56} text={a.say(`next${i}_in10`)} size={30} anchor={an} o={o * phase(t, 3700, 400, 'out')} />
+            <Nights x={sx} y={f.y + dy + 96} s={SW / 536} lit={w.in10 * phase(t, LAND(i) + 500, 900, 'inOut')} o={o} life={a.life} />
+            <Label x={lx} y={f.y + dy} text={a.say(`next${i}_place`)} size={36} anchor={an} to={[f.x, f.y]} o={o} />
+            <Label x={lx} y={f.y + dy + 48} text={a.say(`next${i}_in10`)} size={34} anchor={an} o={o} />
           </g>
         )
       })}
@@ -342,12 +347,13 @@ export function TonightsForecast(a: SceneArgs) {
       <g opacity={phase(t, 150, 300, 'out')}>
         <Chief x={CHIEF_ON.x} y={CHIEF_ON.y} s={CHIEF_ON.s} pose={chiefPose(t, a.life)} />
         <Glow x={CHIEF_HAND.x} y={CHIEF_HAND.y} r={90} color={LAMP.warm} k={0.7 * phase(t, 550, 300, 'out') * (1 - phase(t, 2700, 500, 'inOut'))} />
+        <Glow x={CHIEF_SEND.x} y={CHIEF_SEND.y} r={80} color={LAMP.warm} k={0.6 * phase(t, 5900, 500, 'inOut')} />
       </g>
       <BccNights a={a} t={t} lens={lens} />
       <Dive a={a} t={t} lens={lens} />
       <Label x={720} y={78} text={a.say('legend')} size={40} anchor="middle" long o={phase(t, 3500, 450, 'out')}
         to={[B.x - 120, B.y + 60]} />
-      <Label x={1560} y={874} text={a.say('label')} size={30} anchor="end" long o={0.85} />
+      <Label x={1320} y={830} text={a.say('label')} size={30} anchor="end" long o={0.85} />
     </g>
   )
 }
