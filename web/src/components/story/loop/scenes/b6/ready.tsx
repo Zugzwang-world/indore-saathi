@@ -45,6 +45,9 @@ function pushOf(t: number): string {
 /** Half a label each side of the space nearest its middle, for a long one. */
 function twoLines(s: string): [string, string] {
   if (s.length < 26) return [s, '']
+  // The figure stays whole on the first line ("Crowd at BCC: 12.6 times" / "a usual evening"), when there is one.
+  const fig = /^(.*?\d[\d.,]*\s+times)\s+(.+)$/.exec(s)
+  if (fig && fig[1].length <= 30) return [fig[1], fig[2]]
   const mid = s.length / 2
   let at = -1
   for (let i = 0; i < s.length; i++) if (s[i] === ' ' && (at < 0 || Math.abs(i - mid) < Math.abs(at - mid))) at = i
