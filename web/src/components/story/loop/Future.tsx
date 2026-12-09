@@ -9,6 +9,7 @@
 // and the drawings' small life run on the life clock. Every word comes through say(7, key) from loop.json's "future".
 // The colour script ends here: sunrise. Fits one screen at 1280x720 with no scroll; nothing under 18 px.
 import { useState, type CSSProperties } from 'react'
+import { TIME } from './art'
 import { lifeNow, useLife } from './engine/store'
 import { useReduced } from './engine/clock'
 import { say } from './figs'
@@ -18,6 +19,13 @@ import './future.css'
 
 /** The build's length: everything has landed by then (the brief: at most 8 s). */
 export const FUTURE_BUILD_MS = 7600
+
+/** The colour script's last screen (ART: TIME.sunrise), as CSS variables: the sun low behind the loop, the sky's top the
+ *  site's own ground. */
+const SUN = TIME.sunrise.sky
+const SKY = {
+  '--sun-1': SUN[5][1], '--sun-2': SUN[4][1], '--sun-3': SUN[3][1], '--sun-4': SUN[2][1], '--sun-5': SUN[1][1],
+} as CSSProperties
 
 /** When each part arrives, in ms from the press. The loop flies in from the thumbnail over the first 900 ms (ENGINE). */
 const AT = {
@@ -63,7 +71,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
   const steps = [0, 1, 2].map((i) => ({ year: w7(`steps.${i}.year`), head: w7(`steps.${i}.head`), line: w7(`steps.${i}.line`) }))
 
   return (
-    <section className={`lp-future${build ? ' is-build' : ''}`} aria-labelledby="lp-f-title">
+    <section className={`lp-future${build ? ' is-build' : ''}`} style={SKY} aria-labelledby="lp-f-title">
       <div className="lp-f-sky lp-f-dawn" style={at(AT.sky, 0)} aria-hidden="true" />
       <div className="lp-f-in">
         <div className="lp-f-left">
