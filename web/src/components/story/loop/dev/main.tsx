@@ -1,27 +1,36 @@
-// The loop's development page (B13 ENGINE; run command and URLs in ./README.md). Never part of the production build.
-//   ?beat=N[&still][&capture][&bare]   beat N on the stage: a scrub bar, the five key moments, play; &still its poster;
-//                                      &capture the capture's clock (window.__start, __tick, __seek); &bare the drawing alone
-//   ?board                             every beat's five key frames in one grid
-//   ?cast                              the cast sheet (CAST's CastSheet), every page, at three sizes
-//   ?trial                             the style trial (CAST's Trial), directions 1, 2 and 3 side by side
-//   ?chapter[&capture]                 chapter 6's stage from the arrival (keys: → ← PageDown PageUp)
-import { StrictMode, useEffect } from 'react'
+// The loop's development page (B14 ENGINE; run command, ports and URLs in ./README.md). Never part of the production build.
+//   ?beat=N[&step=K]          beat N on the stage as chapter 6 shows it, step K playing (K from 1); a scrub bar over the whole
+//                             beat, the step marks, Play, the keys (→ ← PageDown PageUp)
+//      &still                 the step's end frame, held        &bare  the drawing alone, filling the window
+//      &capture               the capture's clocks (no bar)    &nowords  the band's words hidden
+//   ?board                    every screen's end frame in one grid: the arrival, the 14 steps, the closing page
+//   ?cast                     cast/sheet.tsx's CastSheet, if it exports one
+//   ?sets                     BccSet at dusk, night and dawn; CitySet; MachineSet in its three parts
+//   ?ring                     the Ring at k 0, 0.5 and 1, and the Arrival
+//   ?kit                      loop/kit/demo.tsx's default export, if present
+//   ?trial[=dN&frame=a&t=ms]  loop/trial/d1..d3's TrialFrame, side by side; or one, filling the window
+//   ?chapter                  chapter 6's stage from the arrival, stepped by the keys
+import { StrictMode, useEffect, type ComponentType, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../../../../styles.css'
 import '../../story.css'
 import '../loop.css'
-import { CastSheet, SHEET_PAGES } from '../cast/sheet'
-import { Trial } from '../cast/trial'
-import { threadOf } from '../data'
-import { BeatDrawing, LoopStage, beatOf, lineOf, loopGo, loopNext, loopPrev, loopSeek, playLoop, titleOf, useLoop } from '../engine/stage'
 import { CHAPTERS } from '../../../../lib/story'
+import Arrival from '../Arrival'
 import { CAPTURE, URL_STILL } from '../engine/clock'
-import { SAFE_H, SAFE_W, viewFor } from '../engine/kit'
-import { BEATS } from '../scenes'
+import { SAFE_H, SAFE_W } from '../engine/kit'
+import {
+  BeatDrawing, CLOSING, LoopStage, RING_STAGE, beatOf, holdLife, lengthOf, lineOf, loopGo, loopNext, loopPrev, loopSeek, playLoop, spanOf,
+  stageView, titleOf, toPx, useLife, useLoop,
+} from '../engine/stage'
+import Future from '../Future'
+import { stageMeasures } from '../LoopPanel'
+import { Ring } from '../ring'
+import { BEATS, LANDED } from '../scenes'
+import { BccSet, CitySet, MachineSet } from '../sets'
 import './dev.css'
 
 const q = new URLSearchParams(location.search)
-const thread = threadOf(undefined, undefined, undefined)
 const c6 = CHAPTERS[5]
 /** Chapter 6's head as StoryPage gives it (its "Do it for me" plays the loop here). */
 const HEAD = {
@@ -30,6 +39,13 @@ const HEAD = {
   line: c6.line,
   actions: <button type="button" className="btn primary s-do-btn" onClick={() => void playLoop()}>Do it for me</button>,
 }
+if (q.has('nowords')) document.documentElement.classList.add('dv-nowords')
+
+// Optional pieces other lanes add: found by glob, so the page never breaks while they are missing.
+const castMods = import.meta.glob<{ CastSheet?: ComponentType<{ page?: number }>; SHEET_PAGES?: number }>('../cast/sheet.tsx', { eager: true })
+const kitMods = import.meta.glob<{ default?: ComponentType }>('../kit/demo.tsx', { eager: true })
+type TrialFrame = ComponentType<{ frame: 'a' | 'b'; t: number; life: number }>
+const trialMods = import.meta.glob<{ default?: TrialFrame; TrialFrame?: TrialFrame }>('../trial/d*/index.tsx', { eager: true })
 
 function useArrows() {
   useEffect(() => {
@@ -41,68 +57,124 @@ function useArrows() {
     return () => window.removeEventListener('keydown', on)
   }, [])
 }
+/** The life clock runs on this page (the stage holds it itself; the other pages ask). */
+function useLifeOn() {
+  useEffect(() => { holdLife(true); return () => holdLife(false) }, [])
+  return useLife()
+}
 
-/** ?beat=N: the beat on the stage, with a scrub bar and its key moments (none of it under &capture). */
+const stage = (children: ReactNode) => <div className="dv-stage story"><section className="s-ch s-ch-6"><div className="lp-chapter">{children}</div></section></div>
+
+/** ?beat=N&step=K: the beat on the stage, with a scrub bar, its steps and the keys (none of it under &capture). */
 function BeatPage({ n }: { n: number }) {
   const b = beatOf(n)
   useArrows()
   const s = useLoop()
   if (!b) return <p className="dv-note">No beat {n}. Beats are 1 to 6.</p>
   const bare = q.has('bare')
+  const len = lengthOf(n)
+  const here = s.at === n
+  const t = here ? s.t : len
   return (
     <div className={`dv-beat${CAPTURE ? ' dv-cap' : ''}`}>
-      {bare ? (
-        <div className="dv-bare"><BareBeat n={n} t={s.at === n ? s.t : b.duration} /></div>
-      ) : (
-        <div className="dv-stage story"><section className="s-ch s-ch-6"><div className="lp-chapter"><LoopStage thread={thread} head={HEAD} /></div></section></div>
-      )}
+      {bare ? <div className="dv-bare"><BareBeat n={n} /></div> : stage(<LoopStage head={HEAD} />)}
       {!CAPTURE && (
         <div className="dv-bar">
-          <button type="button" onClick={() => loopGo(n, true)}>Play</button>
-          <input type="range" min={0} max={b.duration} step={10} value={s.at === n ? s.t : 0} onChange={(e) => { if (s.at !== n) loopGo(n, false); loopSeek(Number(e.target.value)) }} aria-label="Scrub" />
-          <span className="dv-t">{((s.at === n ? s.t : 0) / 1000).toFixed(2)} s / {(b.duration / 1000).toFixed(1)} s · {s.state} · at {s.at}</span>
-          {b.keys.map((k, i) => (
-            <button key={i} type="button" onClick={() => { if (s.at !== n) loopGo(n, false); loopSeek(k) }}>{i + 1}: {(k / 1000).toFixed(1)} s</button>
+          <button type="button" onClick={() => loopGo(n, here ? s.step : 0, true)}>Play step</button>
+          <input type="range" min={0} max={len} step={10} value={t} onChange={(e) => { if (!here) loopGo(n, 0, false); loopSeek(Number(e.target.value)) }} aria-label="Scrub" />
+          <span className="dv-t">{(t / 1000).toFixed(2)} s / {(len / 1000).toFixed(1)} s · step {here ? s.step + 1 : '-'} of {b.steps.length} · {s.state}{LANDED[n - 1] ? '' : ' · stub'}</span>
+          {b.steps.map((st, i) => (
+            <span key={i} className="dv-steps">
+              <button type="button" className={here && s.step === i ? 'on' : ''} onClick={() => loopGo(n, i, true)} title={st.id}>{i + 1}</button>
+              {st.keys.map((k, j) => <button key={j} type="button" onClick={() => { if (!here) loopGo(n, i, false); loopSeek(k) }}>{(k / 1000).toFixed(1)}</button>)}
+            </span>
           ))}
           {[1, 2, 3, 4, 5, 6].map((i) => <a key={i} href={`?beat=${i}${bare ? '&bare' : ''}`} className={i === n ? 'on' : ''}>{i}</a>)}
           <a href="?board">board</a>
+          <a href="?chapter">chapter</a>
         </div>
       )}
     </div>
   )
 }
 
-function BareBeat({ n, t }: { n: number; t: number }) {
-  const v = viewFor(innerWidth, innerHeight - (CAPTURE ? 0 : 56))
-  return <BeatDrawing at={n} t={t} thread={thread} view={v} uid={`bare${n}`} className="dv-svg" />
+function BareBeat({ n }: { n: number }) {
+  const s = useLoop()
+  const life = useLifeOn()
+  const h = innerHeight - (CAPTURE ? 0 : 56)
+  const { view } = stageView(innerWidth, h)
+  return <BeatDrawing at={n} t={s.at === n ? s.t : lengthOf(n)} step={s.at === n ? s.step : 0} life={life} view={view} uid={`bare${n}`} className="dv-svg" />
 }
 
-/** ?board: every beat's five key frames, at 16:9. */
-function Board() {
-  const v = viewFor(1280, 720)
+/** One screen as the stage shows it held, drawn at 1280x720 (then scaled by its tile): the scene, the band, the label. */
+function StillScreen({ at, step }: { at: number; step: number }) {
+  const W = 1280, H = 720
+  const m = stageMeasures(W, H)
+  if (at === 0) {
+    return (
+      <div className="dv-screen lp-stage" style={{ width: W, height: H, ['--lp-foot' as string]: `${m.foot}px` }}>
+        <div className="lp-arrivalbox" style={{ left: m.headW }}><Arrival life={0} years={1} /></div>
+        <div className="lp-head" style={{ width: m.headW }}><div className="s-copy lp-copy">{HEAD.num}<h2>{HEAD.title}</h2><p className="s-line">{HEAD.line}</p></div></div>
+      </div>
+    )
+  }
+  if (at >= CLOSING) {
+    return <div className="dv-screen" style={{ width: W, height: H }}><div className="lp-futurebox" style={{ bottom: m.foot }}><Future arrived={false} still /></div></div>
+  }
+  const { view, s } = stageView(W, H, { l: 12, t: m.band, b: m.foot })
+  const [, end] = spanOf(at, step)
+  // A step that ends with the loop large (beat 6 step 1) shows it at its place on the stage.
+  const large = Boolean(beatOf(at)?.steps[step]?.ring?.large)
+  const [rx, ry] = toPx(view, W, RING_STAGE.x, RING_STAGE.y)
+  const rd = 2 * RING_STAGE.r * s
   return (
-    <div className="dv-board">
-      <h1>Storyboards</h1>
-      {BEATS.map((b, i) => (
-        <section key={i}>
-          <h2><a href={`?beat=${i + 1}`}>Beat {i + 1}</a>: {titleOf(i + 1)} <span>{lineOf(i + 1)} · {(b.duration / 1000).toFixed(0)} s</span></h2>
-          <div className="dv-row">
-            {b.keys.map((k, j) => (
-              <figure key={j}>
-                <BeatDrawing at={i + 1} t={k} thread={thread} view={v} uid={`bd${i}${j}`} className="dv-svg" />
-                <figcaption>{j + 1}: {(k / 1000).toFixed(1)} s</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      ))}
+    <div className="dv-screen lp-stage" style={{ width: W, height: H, ['--lp-band' as string]: `${m.band}px`, ['--lp-thumb' as string]: `${m.thumb}px`, ['--lp-foot' as string]: `${m.foot}px` }}>
+      <div className="lp-scenebox" style={{ left: 0, width: W }}><BeatDrawing at={at} t={end} step={step} life={0} view={view} uid={`st${at}-${step}`} /></div>
+      <div className="lp-band"><div className="lp-band-words"><h3 className="lp-title">{titleOf(at)}</h3><p className="lp-line">{lineOf(at, step)}</p></div></div>
+      {large ? (
+        <div className="lp-ring" style={{ left: rx - rd / 2, top: ry - rd / 2, width: rd, height: rd }}><Ring k={1} at={6} state="held" life={0} years={2} /></div>
+      ) : (
+        <div className="lp-ring" style={{ left: 18, top: (m.band - m.thumb) / 2, width: m.thumb, height: m.thumb }}><Ring k={0} at={at <= 5 ? at : 6} state="held" life={0} years={at === 6 ? 2 : 1} /></div>
+      )}
     </div>
   )
 }
 
-/** ?cast: every page of the cast sheet at three sizes. */
+/** A 1280x720 screen scaled into a tile `w` px wide. */
+function Tile({ w, children, label, href }: { w: number; children: ReactNode; label: string; href?: string }) {
+  const k = w / 1280
+  return (
+    <figure className="dv-tile" style={{ width: w }}>
+      <div className="dv-tile-in" style={{ width: w, height: 720 * k }}><div style={{ transform: `scale(${k})`, transformOrigin: '0 0' }}>{children}</div></div>
+      <figcaption>{href ? <a href={href}>{label}</a> : label}</figcaption>
+    </figure>
+  )
+}
+
+/** ?board: every screen's end frame, in the presenter's order: the colour script's check. */
+function Board() {
+  const w = Number(q.get('w') ?? 340)
+  const tiles: ReactNode[] = [<Tile key="a" w={w} label="The arrival" href="?chapter"><StillScreen at={0} step={0} /></Tile>]
+  BEATS.forEach((b, i) => b.steps.forEach((st, j) => tiles.push(
+    <Tile key={`${i}-${j}`} w={w} label={`${i + 1}.${j + 1} ${st.id}${LANDED[i] ? '' : ' (stub)'} · ${((st.end - (j > 0 ? b.steps[j - 1].end : 0)) / 1000).toFixed(1)} s`} href={`?beat=${i + 1}&step=${j + 1}`}>
+      <StillScreen at={i + 1} step={j} />
+    </Tile>,
+  )))
+  tiles.push(<Tile key="c" w={w} label="The closing page"><StillScreen at={CLOSING} step={0} /></Tile>)
+  return (
+    <div className="dv-board">
+      {!CAPTURE && <h1>The board: every screen's end frame</h1>}
+      <div className="dv-grid">{tiles}</div>
+    </div>
+  )
+}
+
+/** ?cast: the cast sheet, if CAST's sheet exports one. */
 function Cast() {
-  const pages = Array.from({ length: Math.max(1, SHEET_PAGES) }, (_, i) => i)
+  const m = Object.values(castMods)[0]
+  const Sheet = m?.CastSheet
+  if (!Sheet) return <p className="dv-note">No CastSheet in loop/cast/sheet.tsx yet.</p>
+  const pages = Array.from({ length: Math.max(1, m?.SHEET_PAGES ?? 1) }, (_, i) => i)
   return (
     <div className="dv-board">
       <h1>The cast</h1>
@@ -110,9 +182,9 @@ function Cast() {
         <section key={p}>
           <h2>Page {p + 1} of {pages.length}</h2>
           <div className="dv-sizes">
-            {[1200, 640, 320].map((w) => (
+            {[1280, 640, 320].map((w) => (
               <figure key={w} style={{ width: w }}>
-                <svg viewBox={`0 0 ${SAFE_W} ${SAFE_H}`} className="dv-svg"><CastSheet page={p} /></svg>
+                <svg viewBox={`0 0 ${SAFE_W} ${SAFE_H}`} className="dv-svg dv-safe"><Sheet page={p} /></svg>
                 <figcaption>{w} px wide</figcaption>
               </figure>
             ))}
@@ -123,16 +195,77 @@ function Cast() {
   )
 }
 
-/** ?trial: the style trial, three directions side by side. */
+/** ?sets: the three places, each at 16:9 with the stage's framing. */
+function Sets() {
+  const W = 1280, H = 720
+  const m = stageMeasures(W, H)
+  const { view } = stageView(W, H, { l: 12, t: m.band, b: m.foot })
+  const vb = `${view.x} ${view.y} ${view.w} ${view.h}`
+  const one = (name: string, el: ReactNode) => (
+    <figure key={name} className="dv-set"><svg viewBox={vb} className="dv-svg">{el}<rect x={0} y={0} width={SAFE_W} height={SAFE_H} fill="none" stroke="rgba(255,236,220,0.25)" strokeDasharray="12 10" strokeWidth={2} /></svg><figcaption>{name}</figcaption></figure>
+  )
+  return (
+    <div className="dv-board">
+      {!CAPTURE && <h1>The sets</h1>}
+      <div className="dv-sets">
+        {one('BccSet, dusk', <BccSet time="dusk" view={view} />)}
+        {one('BccSet, night', <BccSet time="night" view={view} />)}
+        {one('BccSet, dawn', <BccSet time="dawn" view={view} />)}
+        {one('CitySet, night', <CitySet time="night" view={view} />)}
+        {one('MachineSet, buckets', <MachineSet part="buckets" view={view} />)}
+        {one('MachineSet, history', <MachineSet part="history" view={view} />)}
+        {one('MachineSet, grove', <MachineSet part="grove" view={view} />)}
+      </div>
+    </div>
+  )
+}
+
+/** ?ring: the Ring at three sizes of k, and the Arrival. */
+function RingPage() {
+  const life = useLifeOn()
+  return (
+    <div className="dv-board">
+      {!CAPTURE && <h1>The loop</h1>}
+      <div className="dv-rings">
+        {[0, 0.5, 1].map((k) => {
+          const d = 100 + (560 - 100) * k
+          return <figure key={k}><div style={{ width: d, height: d }}><Ring k={k} at={k === 0 ? 2 : k === 1 ? 0 : 6} state="held" life={life} years={k === 1 ? 1 : 2} /></div><figcaption>k {k}</figcaption></figure>
+        })}
+      </div>
+      <div className="dv-arrival"><Arrival life={life} years={1} hook="(the hook)" /></div>
+    </div>
+  )
+}
+
+/** ?kit: KIT's demo, if present. */
+function KitPage() {
+  const Demo = Object.values(kitMods)[0]?.default
+  return Demo ? <Demo /> : <p className="dv-note">No loop/kit/demo.tsx yet.</p>
+}
+
+/** ?trial: the three directions' frames. */
 function TrialPage() {
-  const names = ['1. Lamp-lit cut paper', '2. Cream line on dusk', '3. Block print']
+  const life = useLifeOn()
+  const dirs = Object.entries(trialMods).map(([path, m]) => ({ id: path.split('/').slice(-2)[0], F: m.default ?? m.TrialFrame })).filter((d) => d.F).sort((a, b) => a.id.localeCompare(b.id))
+  const one = q.get('trial')
+  const tq = q.get('t')
+  const t = tq !== null ? Number(tq) : life
+  if (one) {
+    const d = dirs.find((x) => x.id === one)
+    if (!d?.F) return <p className="dv-note">No trial {one}.</p>
+    const F = d.F
+    return <div className="dv-trial-one"><F frame={(q.get('frame') as 'a' | 'b') ?? 'a'} t={t} life={life} /></div>
+  }
+  if (!dirs.length) return <p className="dv-note">No trial directions yet (loop/trial/d1..d3/index.tsx).</p>
   return (
     <div className="dv-trial">
-      {([1, 2, 3] as const).map((d) => (
-        <figure key={d}>
-          <svg viewBox={`0 0 ${SAFE_W} ${SAFE_H}`} className="dv-svg"><Trial dir={d} /></svg>
-          <figcaption>{names[d - 1]}</figcaption>
-        </figure>
+      {dirs.map(({ id, F }) => F && (
+        <section key={id}>
+          <h2>{id}</h2>
+          <div className="dv-pair">
+            {(['a', 'b'] as const).map((f) => <figure key={f}><div className="dv-trial-box"><F frame={f} t={t} life={life} /></div><figcaption><a href={`?trial=${id}&frame=${f}`}>{id}, frame {f}</a></figcaption></figure>)}
+          </div>
+        </section>
       ))}
     </div>
   )
@@ -141,7 +274,7 @@ function TrialPage() {
 /** ?chapter: chapter 6's stage from the arrival, stepped by the keys. */
 function Chapter() {
   useArrows()
-  return <div className="dv-chapter story"><section className="s-ch s-ch-6"><div className="lp-chapter"><LoopStage thread={thread} head={HEAD} /></div></section></div>
+  return <div className="dv-chapter">{stage(<LoopStage head={HEAD} />)}</div>
 }
 
 function Index() {
@@ -149,11 +282,16 @@ function Index() {
     <div className="dv-board">
       <h1>The loop, development</h1>
       <ul className="dv-links">
-        {[1, 2, 3, 4, 5, 6].map((i) => <li key={i}><a href={`?beat=${i}`}>Beat {i}: {titleOf(i)}</a> · <a href={`?beat=${i}&still`}>still</a> · <a href={`?beat=${i}&bare`}>bare</a></li>)}
-        <li><a href="?board">Storyboards (?board)</a></li>
-        <li><a href="?cast">Cast sheet (?cast)</a></li>
-        <li><a href="?trial">Style trial (?trial)</a></li>
+        {BEATS.map((b, i) => (
+          <li key={i}>
+            <a href={`?beat=${i + 1}`}>Beat {i + 1}: {titleOf(i + 1)}</a>{LANDED[i] ? '' : ' (stub)'} · steps{' '}
+            {b.steps.map((st, j) => <span key={j}><a href={`?beat=${i + 1}&step=${j + 1}`}>{j + 1}</a> (<a href={`?beat=${i + 1}&step=${j + 1}&still`}>end</a>){' '}</span>)}
+            · <a href={`?beat=${i + 1}&bare`}>bare</a>
+          </li>
+        ))}
+        <li><a href="?board">The board (?board)</a></li>
         <li><a href="?chapter">Chapter 6 from the arrival (?chapter)</a></li>
+        <li><a href="?ring">The loop (?ring)</a> · <a href="?sets">The sets (?sets)</a> · <a href="?cast">The cast (?cast)</a> · <a href="?kit">The kit (?kit)</a> · <a href="?trial">The trial (?trial)</a></li>
       </ul>
     </div>
   )
@@ -164,6 +302,9 @@ function Dev() {
   if (beat !== null) return <BeatPage n={Number(beat) || 1} />
   if (q.has('board')) return <Board />
   if (q.has('cast')) return <Cast />
+  if (q.has('sets')) return <Sets />
+  if (q.has('ring')) return <RingPage />
+  if (q.has('kit')) return <KitPage />
   if (q.has('trial')) return <TrialPage />
   if (q.has('chapter')) return <Chapter />
   return <Index />
@@ -174,10 +315,11 @@ function Dev() {
   const beat = q.get('beat')
   if (beat !== null) {
     const n = Number(beat) || 1
-    if (URL_STILL) loopGo(n, false)
-    else if (CAPTURE) { loopGo(n, false); loopSeek(0) }
-    else loopGo(n, true)
-  } else if (q.has('chapter')) loopGo(0, false)
+    const k = Math.max(0, (Number(q.get('step')) || 1) - 1)
+    if (URL_STILL) loopGo(n, k, false)
+    else if (CAPTURE) loopGo(n, k, true)
+    else loopGo(n, k, true)
+  } else if (q.has('chapter')) loopGo(0, 0, false)
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><Dev /></StrictMode>)
