@@ -1,11 +1,12 @@
 // Beat 5, step 1: "Tonight's forecast" (8 s). Where a report is likely tonight, and how likely.
 // S1 list 4 (01:57): the models turn to face Indore. Each of the five lanterns that has a forecast for tonight dives on an
-// arc into the map and lands where it predicts; its pool blooms out of it, BCC's first and brightest. A few roads (AB Road,
-// MG Road, the Ring Road) and the Khan river are drawn so "where" reads; BCC is drawn as the hall it is. The calendar's
+// arc into the map and lands where it predicts; its pool blooms out of it, BCC's first and brightest. A few unnamed streets
+// and an unnamed river are drawn so the ground reads as a city; BCC is drawn as the hall it is. The calendar's
 // "Summit tonight" travels to BCC, BCC swells, and the calendar steps down. Each pool has its ten evenings (ART's
 // NightWindows): BCC's large enough to read, the other four smaller and dimmer. In the hold BCC's nine light one at a time.
-// Every number is summit's own or fig(). The roads and the river are drawn through the places they pass, schematic
-// (no file the loop reads holds Indore's streets; their courses here are unverified, drawn from the places' own u and v).
+// Every number is summit's own or fig(). The places stand at their true relative positions (figs.places' u and v, from
+// places.json's lat and lon); only BCC and the five pools are named, by the loop's own place names. The streets and the
+// river are schematic and unnamed (the lead's truth call, 01:52): no file the loop reads holds Indore's streets.
 import type { SceneArgs } from '../../engine/types'
 import { GroundPool, LIGHT, Label, MODEL, NightWindow } from '../../art'
 import { CalendarPage, Lantern } from '../../cast'
@@ -42,7 +43,7 @@ const ROW_IN = 3300
 const TICK_AT = 4000
 const TICK_GAP = 390
 
-// ---- the map's few recognisable lines (schematic, through the places they pass) ------------------------------------------
+// ---- a few schematic lines: unnamed streets and an unnamed river (no street data in the loop's files) -----------------------
 type UV = [number, number]
 const AB_ROAD: UV[] = [[0.8, -0.02], [0.722, 0.237], [0.684, 0.345], [0.661, 0.406], [0.644, 0.439], [0.6, 0.56], [0.53, 0.597], [0.42, 0.679], [0.25, 0.83]]
 const MG_ROAD: UV[] = [[0.441, 0.441], [0.556, 0.44], [0.605, 0.419], [0.661, 0.406]]
@@ -242,19 +243,20 @@ export function TonightsForecast(a: SceneArgs) {
   const t = a.t
   const lens = lensAt(t, SHOTS, a.view)
   const B = fr(lens, place('bcc').x, place('bcc').y)
-  const names = phase(t, 1700, 500, 'out')
-  const ab = fr(lens, cityPoint(0.625, 0.5).x, cityPoint(0.625, 0.5).y)
-  const river = fr(lens, cityPoint(0.49, 0.3).x, cityPoint(0.49, 0.3).y)
   return (
     <g>
       <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 2 : 0}>
         <CitySet time="night" view={a.view} uid="s1-b5" />
         <Forecast a={a} t={t} />
       </Camera>
-      {/* The few names that make it Indore: BCC, AB Road, the Khan river. */}
+      {/* Only BCC and the five pools are named, by the loop's own place names (west of a close neighbour: to the left). */}
       <Label x={B.x - 74} y={B.y + 12} text="BCC" size={34} anchor="end" o={phase(t, LAND(0), 400, 'out')} />
-      <Label x={ab.x + 26} y={ab.y + 8} text="AB Road" size={30} o={0.8 * names} />
-      <Label x={river.x - 22} y={river.y} text="Khan river" size={30} anchor="end" o={0.8 * names} />
+      {a.summit.tonight.with.map((w, i) => {
+        if (w.place_id === 'bcc') return null
+        const p = place(w.place_id), f = fr(lens, p.x, p.y)
+        const west = a.summit.tonight.with.some((v) => v.place_id !== w.place_id && v.place_id !== 'bcc' && Math.abs(place(v.place_id).y - p.y) < 40 && place(v.place_id).x > p.x && place(v.place_id).x - p.x < 90)
+        return <Label key={w.place_id} x={f.x + (west ? -46 : 46)} y={f.y + 10} text={w.place} size={30} anchor={west ? 'end' : 'start'} o={0.85 * phase(t, LAND(i) + 300, 400, 'out')} />
+      })}
       <Calendar a={a} t={t} lens={lens} />
       <BccNights a={a} t={t} lens={lens} />
       <Dive a={a} t={t} lens={lens} />
