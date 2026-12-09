@@ -28,6 +28,9 @@ export const SHOTS: Shot[] = [
 ]
 
 export const CHIEF = { x: 800, y: -230, s: 1.15 }
+/** Gate 2's left lamp in step 1's hold (world units): the chief's lantern head starts there. */
+const GATE_LAMP = { x: 825, y: 485 }
+const S0 = 0.3
 /** The four that light stand at the front, the dark road's two at the outer ends (so its card goes two ways); the four
  * that wait stand behind, smaller. */
 export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: boolean }[] = [
@@ -38,10 +41,11 @@ export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: bool
   { id: 'event_ops', x: 1450, y: -330, s: 0.55, front: false },
   // stepped down (ART, 00:35): smaller than round 1's 1.25, so the chief leads
   // the four that light: one ground line, closer to the chief, larger than the waiting ones but under him
-  { id: 'women_safety', x: 360, y: -40, s: 1.15, front: true },
-  { id: 'sanitation', x: 610, y: -40, s: 1.15, front: true },
-  { id: 'traffic', x: 990, y: -40, s: 1.15, front: true },
-  { id: 'streetlights', x: 1240, y: -40, s: 1.15, front: true },
+  // S1 list 4: twice round 2's size, down in the lower third of the frame
+  { id: 'women_safety', x: 330, y: 40, s: 2.1, front: true },
+  { id: 'sanitation', x: 590, y: 40, s: 2.1, front: true },
+  { id: 'traffic', x: 1010, y: 40, s: 2.1, front: true },
+  { id: 'streetlights', x: 1270, y: 40, s: 2.1, front: true },
 ]
 const at = (id: AgentId) => AGENTS.find((a) => a.id === id)!
 /** An agent's front hand holding a card up (Agent's armF 100: hand at 30 + 45, -96 - 8), with the card above it. */
@@ -60,9 +64,9 @@ const HOLD_S = 0.8
 
 /** Each card's moments (step 2's ms): leave, reach the fan, go to the reading place, read, hand on, land. */
 const PLAN: Record<SummitReportId, { lift: number; fan: number; toRead: number; read: number; hand: number; land: number; to: AgentId[] }> = {
-  garbage: { lift: 120, fan: 1300, toRead: 1700, read: 1900, hand: 2200, land: 2520, to: ['sanitation'] },
-  traffic: { lift: 220, fan: 1450, toRead: 2520, read: 2640, hand: 2840, land: 3160, to: ['traffic'] },
-  dark: { lift: 360, fan: 1600, toRead: 3160, read: 3320, hand: 3980, land: 4460, to: ['women_safety', 'streetlights'] },
+  garbage: { lift: 120, fan: 1550, toRead: 1760, read: 1900, hand: 2200, land: 2520, to: ['sanitation'] },
+  traffic: { lift: 220, fan: 1650, toRead: 2520, read: 2640, hand: 2840, land: 3160, to: ['traffic'] },
+  dark: { lift: 360, fan: 1750, toRead: 3160, read: 3320, hand: 3980, land: 4460, to: ['women_safety', 'streetlights'] },
 }
 /** The dark road's card is torn in two before it goes: from TEAR to the hand-on, its halves move apart. */
 const TEAR = 3700
@@ -98,7 +102,7 @@ function cardAt(id: SummitReportId, u: number, twin = false) {
     // card's width, and opens into the card in his hands
     const s0 = (0.95 * CARD[id].s) / FRAME.hold.zoom
     const dip = u < P.lift ? 6 * Math.sin(Math.PI * (u / Math.max(1, P.lift))) : 0
-    const p = phase(u, P.lift, P.fan - P.lift, 'inOut')
+    const p = phase(u, P.lift, P.fan - P.lift, 'in')
     const q = quad(p, CARD[id], fan, 60)
     const slip = p < 0.9
     const sc = s0 + ((FAN_S * 400) / 120 - s0) * p
@@ -159,7 +163,7 @@ export function OneChief(a: SceneArgs) {
     [4900, { armF: 12, armB: 12, glow: 0.7 }, 'inOut'],
   ], { armF: 80, look: 60 })
   const named = phase(u, 1500, 400, 'out')
-  const rise = phase(u, 250, 1500, 'out')
+  const rise = phase(u, 0, 1700, 'inOut')
   // The four that wait: unlit, breathing, glancing at the card in the chief's hands.
   const glance = reading ? 0.6 : 0
   return (
@@ -169,13 +173,13 @@ export function OneChief(a: SceneArgs) {
         <ellipse cx={CHIEF.x} cy={-60} rx={720} ry={130} fill={C.kind.place} opacity={0.07 * named} />
         {AGENTS.filter((g) => !g.front).map((g, i) => (
           <g key={g.id} transform={`translate(${g.x} ${g.y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
-            <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.22} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
+            <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.22 * phase(u, 1550, 400, 'out')} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
           </g>
         ))}
         {/* His own mint lantern light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
-        <Chief x={CHIEF.x} y={CHIEF.y + 300 * (1 - rise)} o={Math.min(1, rise * 1.6)} s={CHIEF.s} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
+        <Chief x={GATE_LAMP.x + (CHIEF.x - GATE_LAMP.x) * rise} y={GATE_LAMP.y + 252 * S0 + (CHIEF.y - GATE_LAMP.y - 252 * S0) * rise} s={S0 + (CHIEF.s - S0) * rise} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
-          <Label x={CHIEF.x + 64} y={CHIEF.y - 14} text={a.say('chief')} size={44} o={named} />
+          <Label x={CHIEF.x - 86} y={CHIEF.y - 250} text={a.say('chief')} size={44} anchor="end" o={named} />
         )}
         {AGENTS.filter((g) => g.front).map((g) => {
           const card = ORDER.find((r) => PLAN[r].to.includes(g.id))!
