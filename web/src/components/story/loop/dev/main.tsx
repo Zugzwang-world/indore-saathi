@@ -10,6 +10,7 @@
 //   ?kit                      loop/kit/demo.tsx's default export, if present
 //   ?trial[=dN&frame=a&t=ms]  loop/trial/d1..d3's TrialFrame, side by side; or one, filling the window
 //   ?chapter                  chapter 6's stage from the arrival, stepped by the keys
+//   ?script                   ART's colour script (loop/art/script.tsx's ColourScript), if present; also a strip above ?board
 import { StrictMode, useEffect, type ComponentType, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../../../../styles.css'
@@ -21,7 +22,7 @@ import { CAPTURE, URL_STILL } from '../engine/clock'
 import { SAFE_H, SAFE_W } from '../engine/kit'
 import {
   BeatDrawing, CLOSING, LoopStage, RING_STAGE, beatOf, holdLife, lengthOf, lineOf, loopGo, loopNext, loopPrev, loopSeek, playLoop, spanOf,
-  stageView, titleOf, toPx, useLife, useLoop,
+  stageView, titleOf, toPx, useLife, useLoop, yearsOf,
 } from '../engine/stage'
 import Future from '../Future'
 import { stageMeasures } from '../LoopPanel'
@@ -46,6 +47,9 @@ const castMods = import.meta.glob<{ CastSheet?: ComponentType<{ page?: number }>
 const kitMods = import.meta.glob<{ default?: ComponentType }>('../kit/demo.tsx', { eager: true })
 type TrialFrame = ComponentType<{ frame: 'a' | 'b'; t: number; life: number }>
 const trialMods = import.meta.glob<{ default?: TrialFrame; TrialFrame?: TrialFrame }>('../trial/d*/index.tsx', { eager: true })
+// ART's colour script (loop/art/script.tsx: ColourScript, COLOUR_SCRIPT): ?script, and a strip above ?board.
+const scriptMods = import.meta.glob<{ ColourScript?: ComponentType<Record<string, unknown>>; default?: ComponentType<Record<string, unknown>> }>('../art/script.tsx', { eager: true })
+const ColourScript = (() => { const m = Object.values(scriptMods)[0]; return m?.ColourScript ?? m?.default })()
 
 function useArrows() {
   useEffect(() => {
@@ -127,14 +131,15 @@ function StillScreen({ at, step }: { at: number; step: number }) {
   const large = Boolean(beatOf(at)?.steps[step]?.ring?.large)
   const [rx, ry] = toPx(view, W, RING_STAGE.x, RING_STAGE.y)
   const rd = 2 * RING_STAGE.r * s
+  const years = yearsOf({ at, step, state: 'held', t: end, far: at, again: false })
   return (
     <div className="dv-screen lp-stage" style={{ width: W, height: H, ['--lp-band' as string]: `${m.band}px`, ['--lp-thumb' as string]: `${m.thumb}px`, ['--lp-foot' as string]: `${m.foot}px` }}>
       <div className="lp-scenebox" style={{ left: 0, width: W }}><BeatDrawing at={at} t={end} step={step} life={0} view={view} uid={`st${at}-${step}`} /></div>
       <div className="lp-band"><div className="lp-band-words"><h3 className="lp-title">{titleOf(at)}</h3><p className="lp-line">{lineOf(at, step)}</p></div></div>
       {large ? (
-        <div className="lp-ring" style={{ left: rx - rd / 2, top: ry - rd / 2, width: rd, height: rd }}><Ring k={1} at={6} state="held" life={0} years={2} /></div>
+        <div className="lp-ring" style={{ left: rx - rd / 2, top: ry - rd / 2, width: rd, height: rd }}><Ring k={1} at={6} state="held" life={0} years={years} /></div>
       ) : (
-        <div className="lp-ring" style={{ left: 18, top: (m.band - m.thumb) / 2, width: m.thumb, height: m.thumb }}><Ring k={0} at={at <= 5 ? at : 6} state="held" life={0} years={at === 6 ? 2 : 1} /></div>
+        <div className="lp-ring" style={{ left: 18, top: (m.band - m.thumb) / 2, width: m.thumb, height: m.thumb }}><Ring k={0} at={at <= 5 ? at : 6} state="held" life={0} years={years} /></div>
       )}
     </div>
   )
@@ -164,6 +169,7 @@ function Board() {
   return (
     <div className="dv-board">
       {!CAPTURE && <h1>The board: every screen's end frame</h1>}
+      {ColourScript && <div className="dv-script-strip"><ColourScript /></div>}
       <div className="dv-grid">{tiles}</div>
     </div>
   )
@@ -289,7 +295,7 @@ function Index() {
             · <a href={`?beat=${i + 1}&bare`}>bare</a>
           </li>
         ))}
-        <li><a href="?board">The board (?board)</a></li>
+        <li><a href="?board">The board (?board)</a> · <a href="?script">The colour script (?script)</a>{ColourScript ? '' : ' (not yet)'}</li>
         <li><a href="?chapter">Chapter 6 from the arrival (?chapter)</a></li>
         <li><a href="?ring">The loop (?ring)</a> · <a href="?sets">The sets (?sets)</a> · <a href="?cast">The cast (?cast)</a> · <a href="?kit">The kit (?kit)</a> · <a href="?trial">The trial (?trial)</a></li>
       </ul>
@@ -301,6 +307,7 @@ function Dev() {
   const beat = q.get('beat')
   if (beat !== null) return <BeatPage n={Number(beat) || 1} />
   if (q.has('board')) return <Board />
+  if (q.has('script')) return ColourScript ? <div className="dv-board"><ColourScript /></div> : <p className="dv-note">No loop/art/script.tsx yet.</p>
   if (q.has('cast')) return <Cast />
   if (q.has('sets')) return <Sets />
   if (q.has('ring')) return <RingPage />

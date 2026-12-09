@@ -9,6 +9,9 @@
 //   node scripts/loop/capture.mjs ghost --beat N --step K [--every 100] [--mode lighten|average]
 //                                                                          one picture of the step: its frames every 100 ms laid
 //                                                                          over each other, so arcs and spacing read from a still
+//   node scripts/loop/capture.mjs sitting --steps 1.1,4.3,... [--out DIR]   for each step: the 12-frame sheet with words
+//                                                                          (b{n}s{k}-W-sheet.png), without (-sheet-nowords.png)
+//                                                                          and the ghost (-ghost.png), in one browser session
 //   node scripts/loop/capture.mjs still --beat N [--step K] | --arrival | --closing | (nothing: all 16 screens)   end frames
 //   node scripts/loop/capture.mjs perf [--beat N] [--step K]               each step's work per frame (median, p95, worst) and
 //                                                                          the gaps between frames, at 1920x1080 (KIT's measure)
@@ -54,6 +57,8 @@ const FRAME = 1000 / FPS
 const report = { what, lane, url: BASE, out: OUT }
 const pad = (n, k = 5) => String(Math.round(n)).padStart(k, '0')
 const tag = (s) => (prefix ? `${prefix}-${s}` : s) + (nowords ? '-nowords' : '')
+/** A step's sheet and ghost: b{n}s{k}-W-sheet[-dense][-nowords].png, b{n}s{k}-W-ghost[-avg].png (with --name, a prefix). */
+const stepName = (n, k, w, what) => `${prefix ? `${prefix}-` : ''}b${n}s${k + 1}-${w}-${what}`
 
 // `pair` needs no page.
 if (what === 'pair') {
@@ -78,13 +83,13 @@ if (what === 'pair') {
 // (KIT's bridge proof: byte-equal frames in order and shuffled). perf measures the browser as a visitor has it, without.
 const browser = await launch({ args: what === 'perf' ? [] : ['--disable-partial-raster'] })
 
-async function open(w, h, query) {
+async function open(w, h, query, nw = nowords) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference' })
   const page = await ctx.newPage()
   const errors = []
   page.on('pageerror', (e) => errors.push(String(e)))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-  const qs = `${query}${nowords ? '&nowords' : ''}`
+  const qs = `${query}${nw ? '&nowords' : ''}`
   await page.goto(`${BASE}?${qs}`, { waitUntil: 'networkidle' })
   await page.evaluate(() => Promise.all([window.__ready, document.fonts?.ready]))
   await page.waitForTimeout(200)
@@ -141,8 +146,8 @@ async function sheet(shots, name, title, w, h, cols = 4) {
 }
 
 /** Open beat n at step k (0-based) under the capture clocks, at the step's start, playing. */
-async function openStep(w, h, n, k) {
-  const o = await open(w, h, `beat=${n}&step=${k + 1}&capture${bare ? '&bare' : ''}`)
+async function openStep(w, h, n, k, nw = nowords) {
+  const o = await open(w, h, `beat=${n}&step=${k + 1}&capture${bare ? '&bare' : ''}`, nw)
   await setAnimations(o.page, 5000)
   return o
 }
@@ -171,33 +176,46 @@ async function frames() {
     return
   }
   const n = Number(beatArg ?? 1)
-  const probe = await open(w, h, `beat=${n}&capture`)
-  const info = await sceneInfo(probe.page)
-  await probe.ctx.close()
+  const info = await stepsOf(w, h, n)
   const list = stepArg !== undefined ? [Number(stepArg) - 1] : info.steps.map((_, i) => i)
   const count = opt('dense', false) ? 36 : 12
+  const at = opt('at', undefined)
   report.sheets = []
   for (const k of list) {
     if (!info.steps[k]) { console.error(`frames: beat ${n} has no step ${k + 1}`); continue }
-    const { ctx, page, errors } = await openStep(w, h, n, k)
-    const [start, end] = spanOf(info.steps, k)
-    const at = opt('at', undefined)
-    const times = at ? String(at).split(',').map(Number) : moments(start, end, info.steps[k].keys, count)
-    const shots = []
-    for (const ms of times) {
-      await page.evaluate(([t, s]) => window.__seek(t, t, s), [ms, k])
-      const f = join(OUT, `${tag(`b${n}s${k + 1}`)}-${w}-${pad(ms)}.png`)
-      await page.screenshot({ path: f })
-      const isKey = info.steps[k].keys.includes(ms)
-      shots.push({ f, label: `${n}.${k + 1} · ${((ms - start) / 1000).toFixed(2)} s${isKey ? ' · key' : ''}${ms === end ? ' · end' : ''}` })
-    }
-    await ctx.close()
-    const png = await sheet(shots, `${tag(`b${n}s${k + 1}`)}-${w}-sheet${count > 12 ? '-dense' : ''}`,
-      `Beat ${n}, step ${k + 1} (${info.steps[k].id}), ${w}x${h}, ${((end - start) / 1000).toFixed(1)} s at rate 1`, w, h, count > 12 ? 6 : 4)
-    // The frames themselves are scratch: the sheet is what a critic reads.
-    for (const s of shots) rmSync(s.f, { force: true })
-    report.sheets.push({ step: k + 1, sheet: png, times, errors })
+    report.sheets.push({ step: k + 1, ...(await stepSheet(w, h, n, k, info, { nw: nowords, count, at })) })
   }
+}
+
+/** A beat's steps, as its page reports them (one probe per beat, kept). */
+const infos = new Map()
+async function stepsOf(w, h, n) {
+  if (!infos.has(n)) {
+    const probe = await open(w, h, `beat=${n}&capture`, false)
+    infos.set(n, await sceneInfo(probe.page))
+    await probe.ctx.close()
+  }
+  return infos.get(n)
+}
+
+/** One step's contact sheet: `count` moments (its keys first), words on or off (nw). The frames are scratch. */
+async function stepSheet(w, h, n, k, info, { nw = false, count = 12, at } = {}) {
+  const { ctx, page, errors } = await openStep(w, h, n, k, nw)
+  const [start, end] = spanOf(info.steps, k)
+  const times = at ? String(at).split(',').map(Number) : moments(start, end, info.steps[k].keys, count)
+  const shots = []
+  for (const ms of times) {
+    await page.evaluate(([t, st]) => window.__seek(t, t, st), [ms, k])
+    const f = join(OUT, `${stepName(n, k, w, pad(ms))}${nw ? '-nowords' : ''}.png`)
+    await page.screenshot({ path: f })
+    const isKey = info.steps[k].keys.includes(ms)
+    shots.push({ f, label: `${n}.${k + 1} · ${((ms - start) / 1000).toFixed(2)} s${isKey ? ' · key' : ''}${ms === end ? ' · end' : ''}` })
+  }
+  await ctx.close()
+  const png = await sheet(shots, stepName(n, k, w, `sheet${count > 12 ? '-dense' : ''}${nw ? '-nowords' : ''}`),
+    `Beat ${n}, step ${k + 1} (${info.steps[k].id}), ${w}x${h}, ${((end - start) / 1000).toFixed(1)} s at rate 1${nw ? ', no words' : ''}`, w, h, count > 12 ? 6 : 4)
+  for (const x of shots) rmSync(x.f, { force: true })
+  return { sheet: png, times, errors }
 }
 
 /** Every screen's end frame in the presenter's order (the arrival, the 14 steps, the closing page), via the keys. */
@@ -237,9 +255,16 @@ async function ghost() {
   const [w, h] = sizeOf('1280x720')
   const n = Number(beatArg ?? 1)
   const k = Number(stepArg ?? 1) - 1
-  const every = Number(opt('every', 100))
-  const mode = String(opt('mode', 'lighten'))
-  const { ctx, page, errors } = await openStep(w, h, n, k)
+  const r = await stepGhost(w, h, n, k, { nw: nowords, every: Number(opt('every', 100)), mode: String(opt('mode', 'lighten')) })
+  report.ghost = r.ghost
+  report.frames = r.frames
+  report.errors = r.errors
+}
+
+/** One picture of a step: its frames every `every` ms laid over each other (life held still, so only the story's motion
+ *  leaves a trail). lighten keeps every bright thing where it passed; average shows the spacing. */
+async function stepGhost(w, h, n, k, { nw = false, every = 100, mode = 'lighten' } = {}) {
+  const { ctx, page, errors } = await openStep(w, h, n, k, nw)
   const info = await sceneInfo(page)
   if (!info.steps[k]) throw new Error(`ghost: beat ${n} has no step ${k + 1}`)
   const [start, end] = spanOf(info.steps, k)
@@ -248,14 +273,12 @@ async function ghost() {
   mkdirSync(dir, { recursive: true })
   const files = []
   for (let ms = start; ms <= end; ms += every) {
-    // Life held still, so only the story's motion leaves a trail.
-    await page.evaluate(([t, s]) => window.__seek(t, 0, s), [ms, k])
+    await page.evaluate(([t, st]) => window.__seek(t, 0, st), [ms, k])
     const f = join(dir, `g${pad(files.length, 4)}.png`)
     await page.screenshot({ path: f })
     files.push(f)
   }
   await ctx.close()
-  // Lay them over each other in a canvas: lighten keeps every bright thing where it passed; average shows the spacing.
   const imgs = files.map((f) => `<img src="file://${f}">`).join('')
   const html = `<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}img{display:none}canvas{display:block}</style>${imgs}
   <canvas id=c width=${w} height=${h}></canvas><script>
@@ -271,13 +294,31 @@ async function ghost() {
   const gp = await gctx.newPage()
   await gp.goto('file://' + file)
   await gp.evaluate(() => window.done)
-  const png = join(OUT, `${tag(`b${n}s${k + 1}`)}-${w}-ghost${mode === 'average' ? '-avg' : ''}.png`)
+  const png = join(OUT, `${stepName(n, k, w, `ghost${mode === 'average' ? '-avg' : ''}`)}${nw ? '-nowords' : ''}.png`)
   await gp.screenshot({ path: png })
   await gctx.close()
   rmSync(dir, { recursive: true, force: true })
-  report.ghost = png
-  report.frames = files.length
-  report.errors = errors
+  return { ghost: png, frames: files.length, errors }
+}
+
+/** A critics' sitting: for each step named in --steps (1.1,4.3,...), the 12-frame sheet with words, the same without, and
+ *  the ghost, all in one browser. */
+async function sitting() {
+  const [w, h] = sizeOf('1280x720')
+  const list = String(opt('steps', '')).split(',').map((x) => x.trim()).filter(Boolean).map((x) => x.split('.').map(Number))
+  if (!list.length || list.some(([n, k]) => !(n >= 1 && n <= 6) || !(k >= 1))) throw new Error('sitting: --steps 1.1,4.3,... (beat.step, from 1)')
+  report.sitting = []
+  for (const [n, k1] of list) {
+    const k = k1 - 1
+    const info = await stepsOf(w, h, n)
+    if (!info.steps[k]) { console.error(`sitting: beat ${n} has no step ${k1}`); continue }
+    const words = await stepSheet(w, h, n, k, info, { nw: false })
+    const plain = await stepSheet(w, h, n, k, info, { nw: true })
+    const g = await stepGhost(w, h, n, k, { nw: false, every: Number(opt('every', 100)), mode: String(opt('mode', 'lighten')) })
+    const errors = [...words.errors, ...plain.errors, ...g.errors]
+    console.log(`${n}.${k1}: ${basename(words.sheet)}, ${basename(plain.sheet)}, ${basename(g.ghost)}${errors.length ? `; ${errors.length} page errors` : ''}`)
+    report.sitting.push({ step: `${n}.${k1}`, sheet: words.sheet, nowords: plain.sheet, ghost: g.ghost, errors })
+  }
 }
 
 async function still() {
@@ -456,9 +497,9 @@ async function board() {
   await ctx.close()
 }
 
-const RUN = { frames, ghost, still, perf, mp4, board }
+const RUN = { frames, ghost, still, perf, mp4, board, sitting }
 if (!RUN[what]) {
-  console.error(`capture: unknown "${what}" (frames, ghost, still, perf, mp4, board, pair)`)
+  console.error(`capture: unknown "${what}" (frames, ghost, sitting, still, perf, mp4, board, pair)`)
   process.exitCode = 2
 } else {
   try {

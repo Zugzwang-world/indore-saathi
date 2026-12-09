@@ -226,6 +226,24 @@ export function ringStop(s: LoopSnap): number {
   return s.at - 1 + ease((s.t - LIGHT_DELAY) / LIGHT_MS)
 }
 
+/** How many year marks are lit (2026, 2027, 2036): 1 on the arrival; one more for each step with `ring.year` that has
+ *  passed, its own step from `year` ms after its start (a picture of t, so stepping back un-lights it); 3 on the closing
+ *  page. */
+export function yearsOf(s: LoopSnap): 1 | 2 | 3 {
+  if (s.at >= CLOSING) return 3
+  let n = 1
+  for (let a = 1; a <= Math.min(6, s.at); a++) {
+    const steps = stepsOf(a)
+    for (let i = 0; i < steps.length; i++) {
+      const y = steps[i].ring?.year
+      if (y === undefined) continue
+      if (a < s.at || i < s.step) n++
+      else if (i === s.step && s.t >= spanOf(a, i)[0] + y) n++
+    }
+  }
+  return Math.min(3, n) as 1 | 2 | 3
+}
+
 /** The ring's k now, re-rendering as it moves. */
 export function useRingK(): number {
   const l = useLife()

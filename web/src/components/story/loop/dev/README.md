@@ -19,6 +19,7 @@ Never part of the production build (the site builds from `web/index.html`). Its 
 - `?kit` `loop/kit/demo.tsx`'s default export, if present.
 - `?trial` each `loop/trial/dN/index.tsx` default export `TrialFrame({ frame, t, life })`, frames a and b side by side. `?trial=d2&frame=a&t=1500` one frame filling the window (without `t`, it runs on the life clock; under `&capture`, `__seek(ms)` sets it). A `TrialFrame` returns a whole element that fills its box (an `<svg>` with its own viewBox).
 - `?chapter` chapter 6's stage from the arrival, stepped by the keys.
+- `?script` ART's colour script (`loop/art/script.tsx`'s `ColourScript`), once it is there; the same strip sits above `?board`, so the board reads against it.
 
 ## The clocks, for scenes and for the capture
 
@@ -28,4 +29,4 @@ Never part of the production build (the site builds from `web/index.html`). Its 
 
 ## The capture
 
-`node scripts/loop/capture.mjs` (usage at the top of the file): `frames` by step (12 to a sheet, `--dense` 36), `ghost`, `still`, `perf`, `mp4` (a step, a beat, or the chapter), `board`, `pair`, with `--port`, `--out $OUT2/<lane>`, `--size`, `--nowords`, `--bare`, `--reduced`.
+`node scripts/loop/capture.mjs` (usage at the top of the file): `frames` by step (12 to a sheet, `--dense` 36), `ghost`, `sitting --steps 1.1,4.3` (each step's sheet with words, without, and its ghost, in one browser), `still`, `perf`, `mp4` (a step, a beat, or the chapter), `board`, `pair`, with `--port`, `--out $OUT2/<lane>`, `--size`, `--nowords`, `--bare`, `--reduced`.
