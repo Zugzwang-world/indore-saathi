@@ -10,24 +10,30 @@ import { cam } from '../engine/common'
 import { C, FONT_DISPLAY, FONT_TEXT, lerp, lin, ph, shown, smooth } from '../engine/kit'
 import type { SceneArgs, SceneModule } from '../engine/types'
 import { say as sayAt } from '../figs'
-import { BUCKETS, BucketIcon, MIN_U, NAME_U, TOKEN_S, Tray, TrayLip, grouped, safe, signalsOf, slotOf, splitCount, trayLines } from './b2-parts'
+import { BUCKETS, BucketIcon, MIN_U, ModelGlow, NAME_U, TOKEN_S, Tray, TrayLip, grouped, safe, signalsOf, slotOf, splitCount, trayLines } from './b2-parts'
 import { BIG, CAL, CAL_U, CARD, Calendar, H, LAST_X, Rows, RuleCard, SHEET, cellX, monsoonMid, tailX } from './b3-parts'
 
 const DURATION = 15000
 /** The big row the tokens line up into first, across the stage. */
-const ROW = { y: 470, pitch: 58, gap: 14, s: 0.7, lastGap: 18, lastW: 70 }
+const ROW = { y: 470, pitch: 56, gap: 12, s: 0.68, lastGap: 16, lastW: 66 }
 const ROW_W = 18 * ROW.pitch + 4 * ROW.gap + ROW.lastGap + ROW.lastW
 const ROW_X0 = 600 - ROW_W / 2
 const bigX = (i: number, b: number) => ROW_X0 + i * ROW.pitch + b * ROW.gap + ROW.pitch / 2
 const HEAD_S = 0.36
-const COUNTS_X = 1030
+const COUNTS_X = 1000
 /** The rule cards: held large at least 600 ms after the 9.2 s key before they turn. */
 const FLIP_AT = 9900
-const COVER_AT = 11900
+const COVER_AT = 12200
+/** The face-down cards sink under the sheet's rows once the veil has lifted. */
+const SINK_AT = 11750
 /** The camera's push at the end, about its fixed point (600, 720): the hand-off anchors are drawn through it. */
 const PUSH = 1.03
 const SHEET_CX = (SHEET.x0 + SHEET.x1) / 2
 const SHEET_CY = (SHEET.top + SHEET.bottom) / 2
+/** Beat 4's sheet (`b4-trees.tsx` on loop): its frame is 432 units wide at s 1, and its handIn (250, 510) sits 14 units
+ * under the frame's centre. */
+const B4 = { w: 432, dy: 14 }
+const HAND_S = (PUSH * (SHEET.x1 - SHEET.x0)) / B4.w
 
 function HistoryScene(a: SceneArgs): ReactElement {
   const { t, view: v, say, thread, uid } = a
@@ -60,19 +66,22 @@ function HistoryScene(a: SceneArgs): ReactElement {
     return { ...c, n, unit: sp.unit || c.unit, label }
   })
 
-  // the rule cards: shown large over a veiled stage and named; held; face down; down past the sheet's foot and slid under
-  // it while the veil lifts
+  // the rule cards: shown large over a veiled stage and named; held; face down; gathered over the sheet's rows (sideways
+  // first, so the third clears the counts while the stage is still veiled), then sunk under the rows, where they fade out:
+  // the rules are hidden inside the sheet
   const cards = [0, 1, 2].map((k) => {
     const rise = ph(t, 7700 + k * 140, 600)
     const flip = lin(t, FLIP_AT + k * 150, 500)
-    const down = smooth(t, FLIP_AT + 550 + k * 120, 750)
-    const slide = smooth(t, FLIP_AT + 1350 + k * 120, 600)
+    const go = smooth(t, FLIP_AT + 550 + k * 120, 750)
+    const gy = smooth(t, FLIP_AT + 750 + k * 120, 750)
+    const sink = ph(t, SINK_AT + k * 120, 500)
+    const gone = ph(t, SINK_AT + 600 + k * 120, 600)
     return {
-      k, rise, sx: Math.abs(Math.cos(Math.PI * flip)), face: flip < 0.5, under: down >= 1,
-      x: lerp(BIG.xs[k], CARD.xs[k], down), y: lerp(BIG.y + (1 - rise) * 40, CARD.y, down) - slide * CARD.slide, s: lerp(BIG.s, 1, down),
+      k, rise, sink, gone, sx: Math.abs(Math.cos(Math.PI * flip)), face: flip < 0.5,
+      x: lerp(BIG.xs[k], CARD.xs[k], go), y: lerp(BIG.y + (1 - rise) * 40, CARD.y, gy) + sink * 14, s: lerp(BIG.s, CARD.s, go),
     }
   })
-  const veil = shown(t, 7500, 500, FLIP_AT + 550, 900) * 0.78
+  const veil = shown(t, 7500, 500, FLIP_AT + 1300, 700) * 0.78
   const testDays = Number(safe(() => a.fig('MODEL_TEST_DAYS'))) || 0
   const cover = smooth(t, COVER_AT, 800)
   const cx0 = tailX(testDays)
@@ -100,14 +109,14 @@ function HistoryScene(a: SceneArgs): ReactElement {
     <g transform={cam(t, v, DURATION, 600, PUSH - 1)}>
       {/* beat 2's buckets, fading as their tokens leave */}
       {trays > 0 && BUCKETS.map((id, b) => <Tray key={id} b={b} o={trays} names={trayLines(safe(() => sayAt(2, id)))} ns={NAME_U} />)}
-
-      {/* the rule cards once face down: under the sheet */}
-      {cards.map((c) => (c.under ? <RuleCard key={c.k} k={c.k} x={c.x} y={c.y} sx={1} face={false} uid={uid} /> : null))}
+      {trays > 0 && BUCKETS.map((id, b) => <ModelGlow key={id} b={b} o={trays} />)}
 
       {/* the sheet */}
       {sheetO > 0 && (
         <g opacity={sheetO}>
           <rect x={SHEET.x0} y={SHEET.top} width={SHEET.x1 - SHEET.x0} height={SHEET.bottom - SHEET.top} rx={16} fill={C.surface} />
+          {/* the rule cards, sunk: under the rows, fading into the sheet */}
+          {cards.map((c) => (c.sink > 0 && c.gone < 1 ? <g key={c.k} opacity={1 - c.gone}><RuleCard k={c.k} x={c.x} y={c.y} sx={1} face={false} s={c.s} uid={uid} /></g> : null))}
           {BUCKETS.map((id, b) => {
             const first = sigs.findIndex((s) => s.b === b)
             const n = sigs.filter((s) => s.b === b).length
@@ -170,7 +179,7 @@ function HistoryScene(a: SceneArgs): ReactElement {
         const num = k >= 1 && c.label ? splitCount(c.label).n : Math.round(c.n * k)
         return (
           <g key={c.key} opacity={o}>
-            <text x={COUNTS_X} y={y} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={100} fill={C.fg}>{grouped(num)}</text>
+            <text x={COUNTS_X} y={y} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={92} fill={C.fg}>{grouped(num)}</text>
             <text x={COUNTS_X} y={y + 50} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={800} fontSize={42} fill={C.fg} opacity={0.88}>{c.unit}</text>
           </g>
         )
@@ -183,7 +192,7 @@ function HistoryScene(a: SceneArgs): ReactElement {
 
       {/* the rule cards: large over a veil, named; held; face down; down past the sheet's foot */}
       {veil > 0 && <rect x={v.x - 50} y={v.y - 50} width={v.w + 100} height={v.h + 100} fill={C.bg} opacity={veil} />}
-      {cards.map((c) => (!c.under && c.rise > 0 ? <g key={c.k} opacity={c.rise}><RuleCard k={c.k} x={c.x} y={c.y} sx={c.sx} face={c.face} s={c.s} uid={uid} /></g> : null))}
+      {cards.map((c) => (c.rise > 0 && c.sink < 1 ? <g key={c.k} opacity={c.rise * (1 - c.sink)}><RuleCard k={c.k} x={c.x} y={c.y} sx={c.sx} face={c.face} s={c.s} uid={uid} /></g> : null))}
       <text x={600} y={BIG.y - (CARD.h * BIG.s) / 2 - 40} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={52} fill={C.fg} opacity={shown(t, 8200, 400, FLIP_AT, 400)}>{safe(() => say('rules'))}</text>
     </g>
   )
@@ -192,12 +201,12 @@ function HistoryScene(a: SceneArgs): ReactElement {
 const mod: SceneModule = {
   duration: DURATION,
   Scene: HistoryScene,
-  keys: [2400, 7300, 9200, 13000, DURATION],
+  keys: [2400, 7300, 9200, 13400, DURATION],
   figureAt: 7100,
   // beat 2 hands its buckets over at the camera's fixed point, pushed 3 %; this beat starts unpushed
   handIn: { x: 600, y: 720, s: 1 },
-  // the sheet's centre as the pushed camera draws it, at its width over beat 4's sheet frame (388 units at s 1, its
-  // handIn at (250, 516)): the poster's sheet shrinks onto the sheet beat 4 pours from
-  handOut: { x: 600 + (SHEET_CX - 600) * PUSH, y: 720 + (SHEET_CY - 720) * PUSH, s: (PUSH * (SHEET.x1 - SHEET.x0)) / 388 },
+  // the poster's sheet shrinks onto the sheet beat 4 pours from: its centre as the pushed camera draws it, at its width
+  // over beat 4's sheet frame, and moved by as much as beat 4's handIn sits under its frame's centre
+  handOut: { x: 600 + (SHEET_CX - 600) * PUSH, y: 720 + (SHEET_CY - 720) * PUSH + B4.dy * HAND_S, s: HAND_S },
 }
 export default mod

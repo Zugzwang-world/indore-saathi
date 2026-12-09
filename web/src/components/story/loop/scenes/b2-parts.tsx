@@ -11,12 +11,13 @@ import { figs } from '../figs'
 
 export const BUCKETS: BucketId[] = ['recent', 'time', 'calendar', 'weather', 'now']
 /** Each bucket's centre: told apart by place and icon, never by colour. */
-export const BX = [120, 360, 600, 840, 1080]
-export const TRAY = { top: 500, bottom: 764, w: 228 }
+export const BX = [136, 368, 600, 832, 1064]
+export const TRAY = { top: 500, bottom: 764, w: 220 }
 export const BADGE_Y = TRAY.top
-/** The tokens' size in a tray: 103 by 54 units, so the drop reads from the back of a hall. */
-export const TOKEN_S = 1.35
-const PITCH_X = 106
+/** The tokens' size in a tray: 100 by 53 units, so the drop reads from the back of a hall. The trays stay inside x 18 to
+ * 1182, so the 3 % push never takes them past the safe area's edge (the docked stage can show exactly 1200 wide). */
+export const TOKEN_S = 1.32
+const PITCH_X = 103
 const PITCH_Y = 58
 /** The bucket names' size, and the lowest any word on these two beats goes (the docked stage shows a unit at 0.7 px). */
 export const NAME_U = 42
@@ -156,6 +157,13 @@ export function Tray({ b, o = 1, rise = 0, names, ns }: { b: number; o?: number;
       </text>
     </g>
   )
+}
+
+/** The models' violet light rising in a filled bucket, behind its tokens: no words, the signals are for the models. Beat 2
+ * lights the five left to right at its end (the way beat 3's row reads); beat 3 starts from it and lets it go. */
+export function ModelGlow({ b, o }: { b: number; o: number }): ReactElement | null {
+  if (o <= 0) return null
+  return <Glow x={BX[b]} y={TRAY.bottom - 96} r={150} ry={124} color={C.model} o={o} k={1.4} />
 }
 
 /** A tray's front lip, drawn over its tokens so they sit in it. */

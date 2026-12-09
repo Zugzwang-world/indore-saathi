@@ -11,7 +11,7 @@ import { C, FONT_DISPLAY, FONT_TEXT, arc, lerp, lin, ph, smooth } from '../engin
 import type { Thread } from '../data'
 import type { SceneArgs, SceneModule } from '../engine/types'
 import { say as sayAt } from '../figs'
-import { BUCKETS, Clock, HeroChip, MIN_U, NAME_U, Pin, TOKEN_S, Tray, TrayLip, heroSize, hoursOf, safe, signalsOf, slotOf, splitCount, trayLines, valueOf } from './b2-parts'
+import { BUCKETS, Clock, HeroChip, MIN_U, ModelGlow, NAME_U, Pin, TOKEN_S, Tray, TrayLip, heroSize, hoursOf, safe, signalsOf, slotOf, splitCount, trayLines, valueOf } from './b2-parts'
 
 const DURATION = 12000
 const CHIP = { x: 600, y: 278, s: 1 }
@@ -23,6 +23,8 @@ const COUNT_X = 1040
 const FLY = 700
 const TOKENS_AT = 4300
 const AMBER_AT = 8600
+/** The models' violet rises in the filled buckets, one after another, left to right. */
+const TO_MODELS = 9900
 /** Dev only (`?beat=2&s2moved`): three tokens with a before and after, to look at the amber moment. Never in production. */
 const DEV_MOVED = import.meta.env.DEV && typeof location !== 'undefined' && location.search.includes('s2moved')
 const devMoved = (th: Thread): Thread => ({ ...th, signals: [{ key: 'c1', bucket: 'recent', name: 'reports here last night', before: 1, after: 2 }, { key: 'c7', bucket: 'recent', name: 'last 7 days here', before: 6, after: 7 }, { key: 'backlog', bucket: 'now', name: 'open issues here', before: 2, after: 3 }] })
@@ -94,6 +96,8 @@ function SignalsScene(a: SceneArgs): ReactElement {
         const r = ph(t, 2600 + b * 140, 700)
         return <Tray key={id} b={b} o={r} rise={(1 - r) * 60} names={trayLines(safe(() => say(id)))} ns={NAME_U} />
       })}
+      {/* at the end the models' violet rises in the filled buckets, left to right, toward beat 3's row */}
+      {BUCKETS.map((id, b) => <ModelGlow key={id} b={b} o={ph(t, TO_MODELS + b * 180, 800)} />)}
 
       {/* the signals: off the chip, into their buckets */}
       {sigs.map((s, i) => {
