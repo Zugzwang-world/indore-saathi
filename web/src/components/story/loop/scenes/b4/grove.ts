@@ -103,8 +103,12 @@ export const PER_TREE = 20
 export const TREE_S = 0.12
 const BACK_S = 0.12
 const SP = 6
-export const COLW = 148, COL0 = 380
-export const TERRACE = { ttf: 440, demand: 690 }
+export const COLW = 138, COL0 = 380
+export const TERRACE = { ttf: 440, demand: 740 }
+// List 9 (one tree for the chapter): each model is one of 4.1's trees in miniature, its size by its own tree count (by the
+// square root, so area follows the count): Traffic's 264 the largest, then Sanitation's 199; the smallest still a tree.
+export const oneS = (trees: number) => 0.06 + 0.11 * Math.sqrt(trees / MOST)
+// A row's lanterns hang in one line, over its tallest tree.
 const drawnOf = (trees: number) => Math.max(1, Math.round(trees / PER_TREE))
 const widthOf = (n: number, s: number) => (n - 1) * SP * (s / 0.1) + 60 * (s / 0.1)
 export const PATCHES: Patch[] = (() => {
@@ -113,14 +117,14 @@ export const PATCHES: Patch[] = (() => {
     const s = kind === 'ttf' ? BACK_S : TREE_S
     for (const m of MODELS.filter((mm) => mm.kind === kind)) {
       const i = Math.max(0, ORDER_AGENT.indexOf(m.agent))
-      const n = drawnOf(m.trees)
-      out.push({ id: m.id, kind, agent: m.agent, trees: m.trees, x: COL0 + i * COLW, y: TERRACE[kind], s, ds: 0.6, order: 0, n, w: widthOf(n, s) })
+      const n = 1
+      out.push({ id: m.id, kind, agent: m.agent, trees: m.trees, x: COL0 + i * COLW, y: TERRACE[kind], s: oneS(m.trees), ds: 0.6, order: 0, n, w: widthOf(n, oneS(m.trees)) })
     }
   }
   const doubt = MODELS.find((m) => m.kind === 'doubt')
   if (doubt) {
-    const n = drawnOf(doubt.trees)
-    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: COL0 + 7 * COLW + 125, y: TERRACE.demand, s: TREE_S, ds: 0.6, order: 0, n, w: widthOf(n, TREE_S) })
+    const n = 1
+    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: COL0 + 7 * COLW + 190, y: (TERRACE.ttf + TERRACE.demand) / 2 + 40, s: oneS(doubt.trees), ds: 0.6, order: 0, n, w: widthOf(n, oneS(doubt.trees)) })
   }
   // Arrival: the Sanitation model first (the forest we watched grow), then the front terrace left to right, then the
   // back terrace, then the one apart, last.
@@ -141,7 +145,8 @@ export function groveTree(p: Patch, j: number): { x: number; y: number; s: numbe
 }
 
 /** Where a model's lantern hangs: just over its grove's crowns, in the middle. */
-export const lanternAt = (p: Patch): { x: number; y: number } => ({ x: p.x, y: p.y - 32 - 600 * p.s - 26 })
+// List 9 (ART): lanterns 1.6 times larger, so each hangs a little higher over its bundle.
+export const lanternAt = (p: Patch): { x: number; y: number } => ({ x: p.x, y: p.y - 32 - 620 * Math.max(...PATCHES.filter((q) => q.kind === p.kind).map((q) => q.s)) - 50 })
 
 /** A terrace's name sits under its row, on the terrace's own ground. */
 export const bedFront = (kind: 'demand' | 'ttf') => {

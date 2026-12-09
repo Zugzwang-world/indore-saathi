@@ -445,14 +445,15 @@ const polyline = (e: TEdge, k: number) => e.pts.map(([x, y], i) => `${i ? 'L' : 
 export const MiniTreeDefs = memo(function MiniTreeDefs({ id, narrow }: { id: string; narrow: number }) {
   const stream = [TRUNK, ...EDGES].filter((e) => e.share > 0.2).map((e) => polyline(e, narrow)).join('')
   const f = (x: number) => nx(x, narrow)
-  const bark = [TRUNK, ...EDGES].map((e) => { const [w0, w1] = widths(e); return taper(e, 1, w0 * 1.7, w1 * 1.7, f) }).join("")
+  // List 9 (one tree for the chapter): the grove is copies of 4.1's tree: its own limb widths, its ivory lit path, violet leaves.
+  const bark = [TRUNK, ...EDGES].map((e) => { const [w0, w1] = widths(e); return taper(e, 1, w0 * 1.1, w1 * 1.1, f) }).join("")
   return (
     <defs>
       <g id={id}>
         <ellipse cx={FOOT_X} cy={TRUNK.pts[0][1] + 4} rx={120} ry={24} fill={SHADOW} opacity={0.42} />
         {/* ART: a tree is a tree; drawn small, so its limbs are drawn thicker and its lit edge wider to stay a tree. */}
         <BarkTree bark={bark} lit={bark} w={7} />
-        <path d={stream} fill="none" stroke={TP.stream} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" opacity={0.22} />
+        <path d={stream} fill="none" stroke={TP.stream} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" opacity={0.8} />
         <radialGradient id={`${id}-leaf`} cx="0.38" cy="0.34" r="0.7">
           <stop offset="0" stopColor={MODEL.core} />
           <stop offset="0.45" stopColor={MODEL.glow} />

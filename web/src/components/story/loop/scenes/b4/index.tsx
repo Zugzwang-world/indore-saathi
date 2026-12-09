@@ -220,7 +220,8 @@ function Heap({ t, uid, from, sink }: { t: number; uid: string; from: (b: number
       y = u * u * y + 2 * u * f * cy + f * f * slot.y
       r = BEAD_R * (1 + (Math.max(0.55, slot.s / STEP_BACK.s) - 1) * f)
     }
-    out.push(<circle key={b} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={`url(#${uid}-hot)`} opacity={a} />)
+    // List 9 (ART): amber is only the heap of errors left; a ball a tree has taken becomes one of its violet leaves.
+    out.push(<circle key={b} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={f >= 0.92 ? MODEL.glow : `url(#${uid}-hot)`} opacity={a} />)
   }
   return (
     <g>
@@ -282,7 +283,7 @@ function Sips({ t }: { t: number }) {
 /** A model's lantern: CAST-T's, small, its shape its kind (a globe for "How many", a tall lantern with clock ticks for
  *  "How long", a diamond with an eye for "Is this real"). No icon (the board critic: no badges on the trees): the agent's
  *  mark is only the colour of its glass. Hung in its tree's crown, sized with the tree. */
-const lanternScale = (p: Patch) => p.ds
+const lanternScale = (p: Patch) => p.ds * 1.6
 function Lantern({ p, k, lit }: { p: Patch; k: number; lit: number }) {
   if (k <= 0) return null
   const L = lanternAt(p)
@@ -406,13 +407,13 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const groups: { kind: 'demand' | 'ttf' | 'doubt'; x: number; y: number; anchor: 'middle' | 'start' | 'end'; two: boolean }[] = [
     { kind: 'demand', x: COL0 - 70, y: rowLantern('demand').y - 72, anchor: 'start', two: false },
     { kind: 'ttf', x: COL0 - 70, y: rowLantern('ttf').y - 80, anchor: 'start', two: false },
-    { kind: 'doubt', x: 1590, y: rowLantern('demand').y - 72, anchor: 'end', two: false },
+    { kind: 'doubt', x: 1594, y: lanternAt(DOUBT).y - 96, anchor: 'end', two: true },
   ]
   const halves = (s: string): [string, string] => { const w = s.split(" "); let best = 1, bl = 1e9; for (let h = 1; h < w.length; h++) { const l = Math.max(w.slice(0, h).join(" ").length, w.slice(h).join(" ").length); if (l < bl) { bl = l; best = h } } return [w.slice(0, best).join(" "), w.slice(best).join(" ")] }
   // "Trained once" as a picture (list 7): one strip of the history, 3 Jun to 29 Nov, under all seventeen; one light runs
   // along it once, lighting each lantern as it passes, and then the strip goes dark.
   // Round 6: the strip stays inside the margins at every size; one bright sweep runs along it, leaves it lit (locked).
-  const STRIP = { x0: COL0 - 60, x1: Math.min(1490, lanternAt(DOUBT).x + 40), y: SAN_PATCH.y + 122 }
+  const STRIP = { x0: COL0 - 60, x1: Math.min(1490, lanternAt(DOUBT).x + 40), y: SAN_PATCH.y + 100 }
   const stripK = phase(t, 17300, 600, 'out')
   const runU = Math.max(0, Math.min(1, (t - RUN0) / (RUN1 - RUN0)))
   const runX = STRIP.x0 + (STRIP.x1 - STRIP.x0) * runU
@@ -437,13 +438,13 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           const x0 = 560 + (TRUNK.pts[0][0] - 560) * e, x1 = x0 + (LAND.x - x0) * 0.85 * seek1(t)
           const x2 = x1 + (800 - x1) * a, y2 = 70 + 290 * a, f2 = FLOOR - 116 * a
           const x3 = x2 + (MID.x - x2) * m, y3 = y2 + (-40 - y2) * m, f3 = f2 + (MID.y + 12 - f2) * m
-          const x = (x3 * (1 - c) + SAN_PATCH.x * c) * (1 - d) + 640 * d
+          const x = (x3 * (1 - c) + SAN_PATCH.x * c) * (1 - d) + 800 * d
           const y = (y3 * (1 - c) - 40 * c) * (1 - d) - 40 * d
           const f = (f3 * (1 - c) + (SAN_PATCH.y + 12) * c) * (1 - d) + 740 * d
-          return <RoomLamp uid={uid} x={x} y={y} floor={f} k={1 - 0.35 * d} />
+          return <RoomLamp uid={uid} x={x} y={y} floor={f} k={0.6 + 0.1 * d} />
         })()}
         {/* List 6: "Is this report real?" stands in its own light, a second lamp over the one apart. */}
-        {t >= S3.start && ground3(t, 'doubt') > 0 && <RoomLamp uid={`${uid}-d`} x={DOUBT.x} y={-40} floor={DOUBT.y + 12} k={0.7 * ground3(t, 'doubt')} />}
+        {/* List 9 (ART): one cone over the centre in 4.3; the one apart has no lamp of its own. */}
         {t < 3000 && <Sheet t={t} sm={summit} uid={uid} fig={fig} />}
         {inS1 && <Inflow g={grow1(t, -2)} k={1 - dim} />}
         {inS1 && <RowQueue t={t} k={phase(t, 1300, 500, 'out') * (1 - dim)} />}
@@ -485,8 +486,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {t >= S3.start && groups.map((g) => {
           const [a, b] = g.two ? halves(say(g.kind)) : [say(g.kind), '']
           return <g key={g.kind}>
-            <Label x={g.x} y={b ? g.y - 25 : g.y} text={a} size={LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />
-            {b && <Label x={g.x} y={g.y + 25} text={b} size={LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />}
+            <Label x={g.x} y={b ? g.y - 21 : g.y} text={a} size={g.kind === 'doubt' ? LABEL.size.name : LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />
+            {b && <Label x={g.x} y={g.y + 21} text={b} size={g.kind === 'doubt' ? LABEL.size.name : LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />}
           </g>
         })}
         {/* The history strip, 3 Jun to 29 Nov, under all seventeen (list 7: "Trained once" as a picture). */}
@@ -494,19 +495,19 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           <g opacity={stripK.toFixed(3)}>
             <rect x={STRIP.x0} y={STRIP.y - 7} width={STRIP.x1 - STRIP.x0} height={14} rx={7} fill={mixLab(NIGHT, LABEL.cream, 0.62)} />
             {[1, 2, 3, 4, 5].map((m) => <rect key={m} x={(STRIP.x0 + (STRIP.x1 - STRIP.x0) * m / 6 - 1.5).toFixed(1)} y={STRIP.y - 7} width={3} height={14} fill={NIGHT} opacity={0.7} />)}
-            <Label x={STRIP.x0} y={STRIP.y + 42} text={fig('HISTORY_FROM_SHORT')} size={LABEL.min} anchor="start" o={1} />
-            <Label x={STRIP.x1} y={STRIP.y + 42} text={fig('HISTORY_TO_SHORT')} size={LABEL.min} anchor="end" o={1} />
+            <Label x={STRIP.x0} y={STRIP.y + 38} text={fig('HISTORY_FROM_SHORT')} size={LABEL.min} anchor="start" o={1} />
+            <Label x={STRIP.x1} y={STRIP.y + 38} text={fig('HISTORY_TO_SHORT')} size={LABEL.min} anchor="end" o={1} />
           </g>
         )}
         {/* List 8 (gate M6): the strip's caption, "Trained once, on the simulated half year.", as the light finishes its run. */}
-        {t >= S3.start && <Label x={(STRIP.x0 + STRIP.x1) / 2} y={STRIP.y + 42} text={say('once')} size={LABEL.min} anchor="middle" o={0.95 * once3(t)} long />}
+        {t >= S3.start && <Label x={(STRIP.x0 + STRIP.x1) / 2} y={STRIP.y + 38} text={say('once')} size={LABEL.min} anchor="middle" o={0.95 * once3(t)} long />}
         {/* List 7: each column's agent named once under the front row (FIGS's agent_* words, beat 1), staggered in two
             lines so the long names never touch; "199 trees" tied to Sanitation's bundle by a short leader. */}
         {t >= S3.start && PATCHES.filter((p) => p.kind === 'demand' && p.agent).map((p, i) => {
           const j = Math.round((p.x - COL0) / COLW)
-          return <Label key={`n-${p.id}`} x={p.x} y={p.y + 36 + (j % 2) * 44} text={sayIn(1, `agent_${p.agent}`)} size={LABEL.min} anchor="middle" o={0.92 * groupLabel3(t, 'demand') * (i >= 0 ? 1 : 0)} />
+          return <Label key={`n-${p.id}`} x={p.x} y={p.y + 34 + (j % 2) * 42} text={sayIn(1, `agent_${p.agent}`)} size={LABEL.size.name} anchor="middle" o={0.92 * groupLabel3(t, 'demand') * (i >= 0 ? 1 : 0)} />
         })}
-        {sh > 0.5 && <path d={`M${(SAN_PATCH.x - SAN_PATCH.w / 2 - 30).toFixed(1)} ${SAN_PATCH.y - 30} H${(SAN_PATCH.x - SAN_PATCH.w / 2 + 2).toFixed(1)}`} stroke={LABEL.cream} strokeWidth={2} opacity={(0.7 * (sh - 0.5) * 2).toFixed(3)} />}
+        {/* List 9: no leader; the tag sits under Sanitation's bundle while it forms. */}
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}
         <Lights blur={12} strength={0.9} mode="screen">
           {q0 < 1 && fo > 0 && (
@@ -528,7 +529,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             const sc = lanternScale(p)
             // A lantern's light breathes a little on idle life (its glow only; the lantern itself stands still).
             // ART round 4: a lantern throws a small pool on the counter (no glow pad, no haze); a little glow at its glass.
-            return <g key={p.id}><ellipse cx={p.x} cy={p.y + 4} rx={(p.w / 2 + 24).toFixed(1)} ry={10} fill={MODEL.glow} opacity={(0.26 * lk + 0.3 * flare3(t, p)).toFixed(3)} /><ellipse cx={L.x} cy={L.y} rx={9 * sc} ry={11 * sc} fill={MODEL.core} opacity={((0.4 + 0.05 * sway(p.order + 50, life, 0.2)) * lk + 0.6 * flare3(t, p)).toFixed(3)} /></g>
+            return <g key={p.id}><ellipse cx={p.x} cy={p.y + 4} rx={(p.w / 2 + 8).toFixed(1)} ry={6} fill={MODEL.glow} opacity={(0.12 * lk + 0.3 * flare3(t, p)).toFixed(3)} /><ellipse cx={L.x} cy={L.y} rx={9 * sc} ry={11 * sc} fill={MODEL.core} opacity={((0.4 + 0.05 * sway(p.order + 50, life, 0.2)) * lk + 0.6 * flare3(t, p)).toFixed(3)} /></g>
           })}
           {/* List 7: as the light runs along the history, it rises once up each column into its bundles and lights the lanterns. */}
           {t >= 19300 && t < 21800 && PATCHES.filter((p) => p.kind !== 'ttf').map((p) => {
@@ -544,7 +545,11 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
           {runK > 0 && runX > STRIP.x0 + 60 && <rect x={(runX - 110).toFixed(1)} y={STRIP.y - 7} width={110} height={14} rx={7} fill={LABEL.cream} opacity={(0.95 * runK).toFixed(3)} />}
         </Lights>
         {/* Step 2's count, "199 trees" (list 6: the unit in words); in step 3 it becomes the Sanitation grove's own tag, under it. */}
-        {t >= S2.start && <Label x={cAt.x} y={cAt.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={Math.round(LABEL.size.big + (LABEL.min - LABEL.size.big) * sh)} anchor="end" o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - 0.15 * sh)} />}
+        {/* List 9: the counter runs in 4.2 and gives way to "After 199 trees" on the heap (no duplicate count at the hold). */}
+        {t >= S2.start && t < S3.start && <Label x={C0.x} y={C0.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={LABEL.size.big} anchor="end" o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - phase(t, 13700, 350))} />}
+        {/* List 9 (truth): only Sanitation's bundle is tagged, "Sanitation: 199 trees", under the forest as it becomes that
+            bundle; the tag goes once the next models land, so no other column reads as 199. */}
+        {t >= S3.start && t < 17700 && <Label x={MID.x + (SAN_PATCH.x - MID.x) * sh} y={MID.y + (SAN_PATCH.y - MID.y) * sh + 48} text={`${sayIn(1, `agent_${SAN_PATCH.agent ?? 'sanitation'}`)}: ${say('unit_trees')}`} size={LABEL.size.name} anchor="middle" o={phase(t, 15500, 400, 'out') * (1 - phase(t, 17250, 350))} />}
       </Camera>
 
 
@@ -553,9 +558,9 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         <g>
           <Label x={800} y={110 + tickY} text={totalNow} size={LABEL.size.title} anchor="middle" o={total3(t)} long />
           {/* List 7: where the 17 comes from, under the headline; LightGBM and "Trained once" as words are gone (the strip is the picture). */}
-          <Label x={786} y={164} text={sum} size={LABEL.size.name} anchor="end" o={0.9 * lgbm3(t)} long />
+          {/* List 9: the sum line goes (it crowded the back row's header); the headline and LightGBM stay. */}
           {/* List 8: LightGBM, small, beside the sum (the brief's 4.3 hold). */}
-          <Label x={816} y={164} text={say('lgbm')} size={LABEL.min} anchor="start" o={0.75 * lgbm3(t)} />
+          <Label x={800} y={160} text={say('lgbm')} size={LABEL.min} anchor="middle" o={0.75 * lgbm3(t)} />
         </g>
       )}
     </g>
