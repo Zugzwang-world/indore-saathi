@@ -34,6 +34,9 @@ export interface FigNode {
   q?: string
   /** A split on the time slot: the slots on each side. */
   slots?: { yes: HourBand[]; no: HourBand[] }
+  /** The share of the history's sanitation rows (60,480) that reach this node (the root 1.0; a split's two sides sum to it):
+   *  how the rows fall, true. Most rows are quiet and go "no" at the root. Absent if the simulator could not run. */
+  share?: number
   days?: { yes: string[]; no: string[] }
 }
 export interface FigRow { place: string; place_id: string; agent: AgentId; slot: HourBand; x: number[]; y: number | null }

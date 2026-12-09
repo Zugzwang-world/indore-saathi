@@ -117,10 +117,10 @@ def simulated():
     return _SIM
 
 
-def still_wrong(model: dict, agent: str) -> tuple[list[float], str]:
+def still_wrong(model: dict, agent: str) -> tuple[list[float], list[float], str]:
     """How wrong the model still is after each of its trees, on every row it was trained on: the Poisson deviance of the
     first k trees' forecast over all of the agent's place x slot x night rows of the history, for k = 1..n, against the
-    first tree's (1.0). Trees evaluated as web/server/model/gbm.ts does (left when the signal is at or below the threshold)."""
+    first tree's (1.0); and the share of those rows that reach each node of the first tree. Trees evaluated as web/server/model/gbm.ts does (left when the signal is at or below the threshold)."""
     import numpy as np  # noqa: E402
     _, X, C = simulated()
     import common  # noqa: E402
@@ -129,9 +129,12 @@ def still_wrong(model: dict, agent: str) -> tuple[list[float], str]:
     y = C[a].reshape(-1).astype(np.float64)
     F = np.zeros(len(y)) + float(model.get("base", 0.0))
     devs = []
-    for t in model["trees"]:
+    share: list[float] = []
+    for n_t, t in enumerate(model["trees"]):
         f, th, l, r, v = (np.asarray(t[k]) for k in ("f", "t", "l", "r", "v"))
         node = np.zeros(len(y), dtype=np.int64)
+        visits = np.zeros(len(f))
+        visits[0] = len(y)
         for _ in range(64):
             inner = f[node] >= 0
             if not inner.any():
@@ -139,12 +142,15 @@ def still_wrong(model: dict, agent: str) -> tuple[list[float], str]:
             i = node[inner]
             go_left = rows[inner, f[i]] <= th[i]
             node[inner] = np.where(go_left, l[i], r[i])
+            np.add.at(visits, node[inner], 1)
+        if n_t == 0:
+            share = [round(float(x) / len(y), 4) for x in visits]
         F += v[node]
         mu = np.exp(F)
         dev = 2.0 * np.sum(np.where(y > 0, y * np.log(np.where(y > 0, y, 1.0) / mu), 0.0) - (y - mu))
         devs.append(dev)
     first = devs[0]
-    return [round(d / first, 4) for d in devs], f"Poisson deviance on all {len(y)} {agent} rows of the history, after each tree, against the first tree's"
+    return [round(d / first, 4) for d in devs], share, f"Poisson deviance on all {len(y)} {agent} rows of the history, after each tree, against the first tree's"
 
 
 def true_rows(state: dict, names_by_id: dict[str, str], n: int = 24) -> tuple[list[dict], str]:
@@ -359,8 +365,10 @@ def main() -> None:
     # how wrong the model still is, tree after tree (beat 4's "Still wrong" bar); left out if the run fails
     wrong: dict = {}
     try:
-        sw, sw_src = still_wrong(san, "sanitation")
+        sw, share, sw_src = still_wrong(san, "sanitation")
         wrong = {"still_wrong": sw, "still_wrong_source": sw_src}
+        for x in nodes:
+            x["share"] = share[x["id"]]
     except Exception as e:
         print(f"figs: warning: still wrong failed ({e}); tree.still_wrong left out", file=sys.stderr)
 
