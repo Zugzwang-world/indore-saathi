@@ -16,7 +16,7 @@ import { Glow, Lights } from '../kit'
 import { BOX, band, clamp01, lerp, lightDeg, near, ringGeom, stopDeg, STOPS_N, YEARS_X, YEARS_Y } from './geom'
 import { RC } from './palette'
 import { Council } from './council'
-import { STATIONS } from './stations'
+import { STATIONS, waitLights } from './stations'
 import './ring.css'
 
 export interface RingProps {
@@ -78,6 +78,19 @@ function stopLight(i: number, at: number, light: number): number {
   if (at >= 1 && at <= 5) return Math.max(clamp01(1 - Math.abs(at - (i + 1))), 0.3 + 0.35 * pass)
   if (at >= 6) return 0.55 + 0.45 * pass
   return 0.4 + 0.6 * pass
+}
+
+/**
+ * Where the arrival's three report lights are at `life` ms (the bins amber, the jam violet, the dark road rose, left to
+ * right), as fractions of the ring's square box (x right, y down; r a fraction of the box's width). The arrival's last
+ * frame shows them here; beat 1's first frame no longer draws them on the ring (at is 1), so the scene can pick them up
+ * at exactly this place, size and colour and carry them on (STUDY 13, one carried object).
+ */
+export function arrivalLights(life: number): { x: number; y: number; r: number; color: string }[] {
+  const g = ringGeom(1)
+  const pt = g.at(stopDeg(0))
+  const sc = lerp(0.95, 1.08, pt.d) * (1 + bump(lightDeg(life, 1) - stopDeg(0)))
+  return waitLights(life).map((w) => ({ x: (pt.x + sc * w.x + BOX) / (2 * BOX), y: (pt.y + sc * w.y + BOX) / (2 * BOX), r: (sc * w.r) / (2 * BOX), color: w.color }))
 }
 
 export function Ring(p: RingProps): ReactElement {

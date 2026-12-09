@@ -33,6 +33,12 @@ function Spark({ x, y, c, o = 1, r = 8 }: { x: number; y: number; c: string; o?:
   )
 }
 
+/** Tonight's three reports waiting over Report on the arrival, in Report's own units (about its base): the bins, the jam,
+ *  the dark road, left to right in the story's order, the middle one a little higher; each bobs on its own breath. */
+export function waitLights(l: number): { x: number; y: number; r: number; color: string }[] {
+  return RC.three.map((color, i) => ({ x: (i - 1) * 30, y: -128 - (i === 1 ? 12 : 0) + 5 * Math.sin((l / 1700 + i * 0.37) * Math.PI * 2), r: 8.5, color }))
+}
+
 /** 1. Report: a phone standing on the track, its warm screen lit, and a report rising from it as a spark in its agent's
  *  colour (the bins, the jam, the dark road in turn). `wait` (the arrival): tonight's three reports hover over it as
  *  three sparks in the story's order, about to go round. */
@@ -62,9 +68,7 @@ export function ReportStation({ l, lit, wait = 0 }: StationProps) {
       })}
       <Spark x={sx} y={sy} c={c} o={op} r={6.5} />
       {/* tonight's three, waiting: each bobs on its own breath */}
-      {wait > 0 && RC.three.map((col, i) => (
-        <Spark key={i} x={(i - 1) * 30} y={-128 - (i === 1 ? 12 : 0) + 5 * Math.sin((l / 1700 + i * 0.37) * Math.PI * 2)} c={col} o={wait} r={8.5} />
-      ))}
+      {wait > 0 && waitLights(l).map((w, i) => <Spark key={i} x={w.x} y={w.y} c={w.color} o={wait} r={w.r} />)}
     </g>
   )
 }
