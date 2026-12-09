@@ -128,3 +128,7 @@ The rules are in `docs/loop2/ART.md` ("The machine's things are things"); the pl
 1. The city is a speckle of tiny grey marks under amber glow blobs: draw the ground (blocks, roads, the river) and let the forecast be `<GroundPool>`s that light the blocks they fall on.
 2. The likelihoods are grids of small violet squares (badges): each place's a short `<Rail>` of marbles standing on the map (lit marbles for the nights with a report), or let the pool's size say it alone.
 3. The calendar is a flat card on the map: a paper calendar (`PAPER`) standing in the pool's light with its contact shadow; the caption to four words ("Nine evenings in ten").
+
+## Chapter colour, round 4 (02:03 to 02:08)
+
+The note is in `docs/loop2/ART.md` under "Chapter colour, round 4" (per screen: the stage and its value, the key light, the one warm accent, the rim, as token names with values). The mock of the five screens is `$OUT2/art/round4.png`; the strip, filmed again with the new tokens, is `$OUT2/art/strip/chapter-strip-640.png`. Through the tokens alone, 6.1 is now a blue hour (violet pixels 44% to 8%) and 5.1's pools are warm (86% to 71%; its land is S1's own). Beat 4's trees use S3's own violet palette (`b4/TreeArt.tsx` `TP`), so they change only when S3 takes the note. New in `loop/art`: `STAGE`, `MOON`, `litEdge`, `nightStage`, `<NightStage>`; `BARK` warm, `Branch` lit by the lantern, `GroundPool` warm, `TIME.firstLight` blue, the forecast warm (the lead's call; my earlier violet forecast is gone).

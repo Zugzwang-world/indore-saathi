@@ -3,14 +3,14 @@
 // tree has a trunk and branches with thickness and a lit edge, a night is a lit window, a pool on the map is light on a
 // drawn ground. Pure functions of their props: no time, no randomness.
 import { useId } from 'react'
-import { BRASS, GLASS, LAMP, MODEL, NIGHT, SHADOW, WOOD, mixLab, type Tone } from './tokens'
+import { BRASS, GLASS, LAMP, NIGHT, SHADOW, STAGE, WOOD, mixLab, type StageId, type Tone } from './tokens'
 
 const useUid = () => useId().replace(/:/g, '')
 
 /** Paper: a report's slip, a ticket, a label tied on with string (never a pill). */
 export const PAPER: Tone = { lit: '#FFF3E0', base: '#EADBC0', shade: '#9C8668' }
-/** Bark: a model tree's wood, dark so its own violet light reads on the lit edge. */
-export const BARK: Tone = { lit: '#8A6A9A', base: '#3E2C4A', shade: '#1C1226' }
+/** Bark: a tree's wood, a warm dark brown (not violet), so the lantern's light reads on its lit edge (round 4, 02:03). */
+export const BARK: Tone = { lit: '#B08A6A', base: '#3A2A26', shade: '#18100E' }
 
 /** What a marble is made of: glass lit from inside (amber = a report's, violet = the models', pale = the city's), dark glass (unlit), or brass. */
 export type MarbleKind = 'amber' | 'violet' | 'pale' | 'dark' | 'brass'
@@ -141,8 +141,8 @@ export function limb(x0: number, y0: number, cx: number, cy: number, x1: number,
   return `M${L.join(' L')} L${R.reverse().join(' L')} Z`
 }
 
-/** One branch of a tree: a tapered limb in bark with a lit edge on the light's side (the tree's own violet light by default). */
-export function Branch({ d, lit = MODEL.glow, light = 200, w = 2.5 }: { d: string; lit?: string; light?: number; w?: number }) {
+/** One branch of a tree: a tapered limb in bark with a lit edge on the light's side (the machine's lantern, warm, by default; the models' violet only in the leaves). */
+export function Branch({ d, lit = LAMP.warm, light = 200, w = 2.5 }: { d: string; lit?: string; light?: number; w?: number }) {
   const id = useUid()
   const a = (light * Math.PI) / 180
   const dx = -Math.cos(a) * w, dy = -Math.sin(a) * w
@@ -195,7 +195,7 @@ export function NightWindow({ x, y, w = 40, h = 54, k = 1, warm = LAMP.warm }: {
  * A pool on the map: light falling on a drawn ground. The ground's blocks (roofs on a street grid) are drawn, and each
  * is lit by how near it is to the pool's heart: the light is on the ground, not a blob over it. Deterministic.
  */
-export function GroundPool({ x, y, r = 120, color = MODEL.glow, core = MODEL.core, k = 1, cell = 26, ground = '#2A2340' }: {
+export function GroundPool({ x, y, r = 120, color = LAMP.pool, core = LAMP.core, k = 1, cell = 26, ground = STAGE.city.block }: {
   x: number; y: number; r?: number; color?: string; core?: string; k?: number; cell?: number; ground?: string
 }) {
   const id = useUid()
@@ -225,6 +225,46 @@ export function GroundPool({ x, y, r = 120, color = MODEL.glow, core = MODEL.cor
         </g>
       ))}
       <ellipse cx={x} cy={y} rx={r} ry={r * 0.6} fill={`url(#gp${id})`} />
+    </g>
+  )
+}
+
+/**
+ * A night stage: the background a screen sits on, in one line. The stage's dark (`STAGE[stage]`) from its far value to
+ * its ground, the floor, and the key light's fall from where it hangs (`at`, 0..1 of the box) onto the floor: a lit
+ * place in a dark room, never a glow mass. Draw it first; draw the scene's things over it.
+ */
+export function NightStage({ stage = 'machine', light = LAMP.warm, at = [0.3, 0.12], x = 0, y = 0, w = 1600, h = 900, floor = 0.72, k = 1 }: {
+  stage?: StageId; light?: string; at?: [number, number]; x?: number; y?: number; w?: number; h?: number; floor?: number; k?: number
+}) {
+  const id = useUid()
+  const S = STAGE[stage] as { bg: string; far: string; floor?: string }
+  const fy = y + h * floor
+  const kx = x + w * at[0]
+  const ky = y + h * at[1]
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`st${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={S.far} />
+          <stop offset="1" stopColor={S.bg} />
+        </linearGradient>
+        <linearGradient id={`sk${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={light} stopOpacity={0.18 * k} />
+          <stop offset="1" stopColor={light} stopOpacity={0.03 * k} />
+        </linearGradient>
+        <radialGradient id={`sf${id}`}>
+          <stop offset="0" stopColor={light} stopOpacity={0.32 * k} />
+          <stop offset="1" stopColor={light} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect x={x} y={y} width={w} height={h} fill={`url(#st${id})`} />
+      {S.floor && <rect x={x} y={fy} width={w} height={y + h - fy} fill={S.floor} />}
+      {S.floor && <rect x={x} y={fy} width={w} height={3} fill={mixLab(S.floor, light, 0.4)} opacity={0.7} />}
+      {/* The key's fall: a soft cone from where it hangs to the floor, and its pool on the floor. */}
+      <path d={`M${kx - 24} ${ky} L${kx + 24} ${ky} L${kx + w * 0.15} ${fy} L${kx - w * 0.15} ${fy} Z`} fill={`url(#sk${id})`} />
+      <ellipse cx={kx} cy={fy + 12} rx={w * 0.2} ry={h * 0.05} fill={`url(#sf${id})`} />
+      <circle cx={kx} cy={ky} r={9} fill={LAMP.core} />
     </g>
   )
 }
