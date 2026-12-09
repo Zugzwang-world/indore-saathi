@@ -164,6 +164,9 @@ export function Woman({ p }: { p: Pose }) {
       />
       <path d={`M${-57 + hemDx} -130 Q${hemDx} -120 ${53 + hemDx} -130 L${56 + hemDx} -112 Q${hemDx} -100 ${-60 + hemDx} -112 Z`} fill="url(#d1-print)" />
       <path d={`M42 -195 L${52 + hemDx} -128`} stroke="#0C2A33" strokeWidth={3} />
+      {/* Folds: cloth hangs from the waist and swings with the hem. */}
+      <path d={`M-14 -228 Q${-20 + hemDx * 0.5} -180 ${-26 + hemDx} -132 M10 -226 Q${12 + hemDx * 0.5} -178 ${16 + hemDx} -132`} stroke="#0E3038" strokeWidth={2.5} fill="none" opacity={0.7} />
+      <path d={`M30 -232 Q${40 + hemDx * 0.4} -180 ${46 + hemDx} -132`} stroke="#5FC0B0" strokeWidth={2} fill="none" opacity={0.35} />
       <path d={`M-12 ${-330 - tense} L1 -298 L14 ${-330 - tense}`} stroke="#E8A548" strokeWidth={3} fill="none" />
       {[0, 1, 2, 3].map((i) => (
         <circle key={i} cx={1} cy={-292 + i * 12} r={2.2} fill="#E8A548" />

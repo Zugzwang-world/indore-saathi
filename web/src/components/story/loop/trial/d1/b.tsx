@@ -355,7 +355,11 @@ export function FrameB({ t, life }: { t: number; life: number }) {
         <Piece t={t} text="22:05" x={X + 350} y={L3} w={W3} size={S} to={[490, 468]} P={P2} color={C.amber} />
         {!g2 && null}
       </g>
-      {/* Near, out of focus: beads drifting past the lens. */}
+      {/* Near, out of focus: a jar on the near end of the counter, and beads drifting past the lens. */}
+      <g transform={`translate(${-70 - k * 14} 0)`} filter="url(#d1-soft)" opacity={0.95}>
+        <path d="M-60 930 L-60 690 Q-60 640 -10 628 L-10 600 L90 600 L90 628 Q140 640 140 690 L140 930 Z" fill="#0A0712" />
+        <path d="M134 700 Q140 800 136 930" stroke="#FFC27A" strokeWidth={5} opacity={0.35} fill="none" />
+        <rect x={-16} y={586} width={112} height={18} rx={6} fill="#5E431E" opacity={0.8} /></g>
       {[[60, 820, 70, 0.18], [1540, 780, 90, 0.14], [1460, 120, 40, 0.1]].map(([x, y, r, o], i) => (
         <circle key={i} cx={x + Math.sin(life / 2400 + i) * 8} cy={y} r={r} fill={i === 1 ? 'url(#d1-glow-amber)' : 'url(#d1-glow-cool)'} opacity={o} />
       ))}
