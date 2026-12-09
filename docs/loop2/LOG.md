@@ -1329,3 +1329,7 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **6.3:** the crews arrive left to right while the clock face reads 17:30; the hands sweep to 18:00 before the crowd. All four figures sit beside their actions, with no leader lines.
   - **Not done:** hi-vis crews (they need a CAST option); a written 17:30 (it needs a FIGS key); 6.2's nights in one row (they don't fit at 1280x720).
 - 04:36 **The lead's omission, list 12 to S4.** List 11 left 6.2 without what Day 90 learned: the brief's "Garbage at 1.9 times" and "a light out on the parking road means 1.9 times the women's safety reports", against Day 1's "changes nothing". S4 puts both back during the step, with no change to its length. Due 05:10.
+- 04:37 **The lead's check.mjs run on loop2:** every step's numbers come from the files except 6.1's "181", which the scene computed (180 plus one), so M5 would fail. Two fixes:
+  - figs.py now writes `HISTORY_NIGHTS_WITH_TONIGHT` (`0c697ff`), the only key that changed;
+  - S4 reads that key and gives the number its unit word, "nights".
+  - Every other step passes, with no banned word.
