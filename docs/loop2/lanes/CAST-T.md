@@ -9,7 +9,7 @@ Brief: `docs/briefs/B14-loop-round-2.md` ("The contracts", the `loop/cast/` bloc
 - **Construction, so far:** one world scale; the people's rig with a face (eyes that look, brows that worry or ease, a mouth, a head that turns back), weight shift, shrug, two-bone arms and legs, the phone lifted by a two-bone reach with its light on the face, a stride; 22 named poses; the things' states; the chief's read by reach. All in the stub palette (`PAL`), not yet in any look.
 - Open: the look (after 00:29) and ART's tokens (by 00:49); the things and the system's pieces at full quality by 01:59; the swap of the seven round 1 names once ENGINE's merge removes round 1's scenes; deleting round 1's `draw.tsx`, `paint.tsx`, `trial.tsx` then (ENGINE's dev page still imports `trial.tsx` and round 1's scenes import the rest).
 
-## Hand-back 1 (about 23:58 IST)
+## Hand-back 1 (23:29 IST)
 
 - Landed: stubs (`ec0a135`), the sheet (`22b93f3`). The build, `tsc -p .` and `tsc -p api` pass.
 - Sheet frames: `$OUT2/cast-t/sheet-p1-1280.png` to `sheet-p8-1280.png`, and the same at 1920 (`-1920.png`). Filmed from the throwaway full-frame page `cast/dev/` (`npx vite src/components/story/loop/cast/dev --config src/components/story/loop/dev/vite.config.ts --port 5406`, `?page=N`), with a scratch Playwright script on `scripts/reel/paths.mjs`'s `launch()`; no console errors.
@@ -95,5 +95,5 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 
 ## Commits
 
-- `ec0a135` 23:31 the stubs: every piece, typed; the build and both type-checks pass. **The lead may merge this now.**
-- `22b93f3` 23:56 the cast sheet (eight pages), the reach for the phone and the chief, the throwaway sheet page.
+- `ec0a135` 23:24 the stubs: every piece, typed; the build and both type-checks pass. **The lead may merge this now.**
+- `22b93f3` 23:28 the cast sheet (eight pages), the reach for the phone and the chief, the throwaway sheet page.
