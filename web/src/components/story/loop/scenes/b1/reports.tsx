@@ -11,7 +11,7 @@ import { AGENT_COLOR, POSE, ReportCard, walk, type Pose } from '../../cast'
 import { Camera, Glow, Layer, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc, type BccState } from './bcc'
 import { Carry } from './carry'
-import { CARD, FRAME, SPOT } from './staging'
+import { CARD, DEPTH, FRAME, SPOT, onFrame } from './staging'
 
 /** The agent each report goes to (the dark road's goes to two; its card glows in Women safety's colour). */
 const AGENT_OF = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' } as const
@@ -117,14 +117,37 @@ export function cardAt(id: SummitReportId, t: number) {
   y += (c.y - c.near.y) * back
   const vx = 2 * u * (cx - x0) + 2 * p * (c.near.x - cx)
   const r = open >= 1 ? 0 : Math.max(-8, Math.min(8, (vx / 500) * 8 * (1 - open)))
-  return { x, y, s: c.near.s + (c.s - c.near.s) * back, r, open, bead: p < 1 ? 1 : 1 - open }
+  return { x, y, s: c.near.s + (1 - c.near.s) * back, r, open, back, bead: p < 1 ? 1 : 1 - open }
 }
 
-/** The three report lights and cards at t, in the near ground's layer, the same size on the frame whatever the camera. */
-export function Cards({ t, shots, view, life, o = 1 }: { t: number; shots: Shot[]; view: SceneArgs['view']; life: number; o?: number }) {
-  const z = lensAt(t, shots, view).zoom
+/** The report's own opening words, for its slip in the hold (S1 list 3, item 1): word ranges of its text, joined by "…". */
+const OPENING: Record<SummitReportId, [number, number][]> = { garbage: [[0, 2], [-2, 0]], traffic: [[0, 3]], dark: [[0, 4]] }
+export function openingWords(id: SummitReportId, text: string): string {
+  const ws = text.trim().split(/\s+/)
+  const rs = OPENING[id]
+  const parts = rs.map(([a, b]) => ws.slice(a < 0 ? ws.length + a : a, b <= 0 ? ws.length + b : b).join(' '))
+  return parts.join(' … ') + (rs[rs.length - 1][1] === 0 ? '' : '…')
+}
+/** Where each slip's words sit in the hold, about the slip (frame units): above it, centred, or ending a little right. */
+const WORDS_AT: Record<SummitReportId, { dx: number; anchor: 'middle' | 'end' }> = {
+  garbage: { dx: 80, anchor: 'end' }, traffic: { dx: 0, anchor: 'middle' }, dark: { dx: 0, anchor: 'middle' },
+}
+/** The frame's safe margin for a card (units): clear of the edges, and under the band's header rule. */
+const MARGIN = { x: 40, top: 24, bottom: 84 }
+const SLIP_S = 0.95
+
+/**
+ * The three report lights and cards at t, drawn on the frame (outside the camera, in safe-area units), so each is kept
+ * inside the safe margin through the pans and its words are never under 18 px at 1280x720 (M3; 28 units a word at s 1).
+ * In its own shot a card shows its full text at s 1.1 or more; as the camera pulls back it folds into its slip (CAST's
+ * compact card, in its agent's colour) held close above its writer, with only its opening words, large, as a Label.
+ */
+export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots: Shot[]; view: SceneArgs['view']; life: number; texts: Partial<Record<SummitReportId, string>>; o?: number }) {
+  const lens = lensAt(t, shots, view)
+  const map = (x: number, y: number) => onFrame(lens, DEPTH.near, x, y)
+  const zNear = map(0, 0).z
   return (
-    <Layer depth={0.5}>
+    <g>
       <defs>
         <filter id="s1-card-dim" colorInterpolationFilters="sRGB">
           <feComponentTransfer>
@@ -138,36 +161,57 @@ export function Cards({ t, shots, view, life, o = 1 }: { t: number; shots: Shot[
         const c = cardAt(id, t)
         if (!c) return null
         const col = REPORT_LIGHT[id]
-        const [px, py] = CARD[id].phone
-        const g = { w: 400 * c.s / z, h: 206 * c.s / z }
+        const P = map(CARD[id].phone[0], CARD[id].phone[1])
+        const raw = map(c.x, c.y)
+        const full = c.open * (1 - c.back)
+        const slip = c.back
+        // the card's size on the frame now: the full card folding into its slip as the camera pulls back
+        const w = (400 * (1 - slip) + 120 * SLIP_S * slip) * c.s * (0.2 + 0.8 * c.open)
+        const h = (206 * (1 - slip) + 70 * SLIP_S * slip) * c.s * (0.2 + 0.8 * c.open)
+        const C = c.bead >= 1 ? raw : {
+          x: Math.max(MARGIN.x + w / 2, Math.min(1600 - MARGIN.x - w / 2, raw.x)),
+          y: Math.max(MARGIN.top + h / 2, Math.min(900 - MARGIN.bottom - h / 2, raw.y)),
+        }
+        // held at the margin through a short pan; when the camera has gone well away (her close shot), it fades out
+        const off = Math.hypot(C.x - raw.x, C.y - raw.y)
+        const edge = 1 - Math.max(0, Math.min(1, (off - 90) / 220))
         const thread = phase(t, OPENED[id] - 120, 300, 'out')
-        const bottom = { x: c.x - g.w * 0.28, y: c.y + g.h / 2 }
-        const bow = (bottom.y - py) * 0.3
+        const bottom = { x: C.x - w * 0.28 * (1 - slip), y: C.y + h / 2 }
+        const bow = (bottom.y - P.y) * 0.3
         const pulse = 0.75 + 0.25 * sway(60 + id.length, life, 0.4)
+        const text = texts[id] ?? ''
+        const wd = WORDS_AT[id]
         return (
-          <g key={id} opacity={o}>
+          <g key={id} opacity={o * edge}>
             {/* The phone's warm light; hers, on the dark road, is the warmest thing in the hold. */}
-            <Glow x={px} y={py} r={(LIGHT.glow.phone.r * (id === 'dark' ? 2.2 : 1)) / z} color={PHONE.onFace} k={LIGHT.glow.phone.k * Math.max(c.bead, (id === 'dark' ? 0.9 : 0.5) * thread)} />
-            {/* A message of light: its agent's colour glowing softly behind the card (ART's drift check, 00:35). */}
-            {c.open > 0 && <Glow x={c.x} y={c.y} r={(300 * c.s) / z} color={AGENT_COLOR[AGENT_OF[id]]} k={0.5 * c.open} />}
+            <Glow x={P.x} y={P.y} r={LIGHT.glow.phone.r * (id === 'dark' ? 2.2 : 1) * Math.min(1, zNear / 1.5)} color={PHONE.onFace} k={LIGHT.glow.phone.k * Math.max(c.bead, (id === 'dark' ? 0.9 : 0.5) * thread)} />
+            {/* A message of light: its agent's colour glowing softly behind it. */}
+            {c.open > 0 && <Glow x={C.x} y={C.y} r={Math.max(w, h) * 0.75} color={AGENT_COLOR[AGENT_OF[id]]} k={0.5 * c.open} />}
             {thread > 0 && (
               <g fill="none" strokeLinecap="round" opacity={thread * pulse}>
-                <path d={`M${px} ${py} Q${px + (bottom.x - px) * 0.2} ${bottom.y + bow} ${bottom.x} ${bottom.y}`} stroke={col} strokeWidth={10 / z} opacity={0.18} />
-                <path d={`M${px} ${py} Q${px + (bottom.x - px) * 0.2} ${bottom.y + bow} ${bottom.x} ${bottom.y}`} stroke={col} strokeWidth={2.6 / z} />
+                <path d={`M${P.x} ${P.y} Q${P.x + (bottom.x - P.x) * 0.2} ${bottom.y + bow} ${bottom.x} ${bottom.y}`} stroke={col} strokeWidth={10} opacity={0.18} />
+                <path d={`M${P.x} ${P.y} Q${P.x + (bottom.x - P.x) * 0.2} ${bottom.y + bow} ${bottom.x} ${bottom.y}`} stroke={col} strokeWidth={2.6} />
               </g>
             )}
             {c.bead > 0 && (
               <g opacity={c.bead}>
-                <Glow x={c.x} y={c.y} r={(LIGHT.glow.spark.r * 3) / z} color={col} k={LIGHT.glow.spark.k} />
-                <circle cx={c.x} cy={c.y} r={9 / z} fill={PHONE.screen} />
+                <Glow x={raw.x} y={raw.y} r={LIGHT.glow.spark.r * 3} color={col} k={LIGHT.glow.spark.k} />
+                <circle cx={raw.x} cy={raw.y} r={9} fill={PHONE.screen} />
               </g>
             )}
-            {/* The paper dimmed (to 0.8), so the phones and the lamps lead and the cards are not the brightest whites. */}
-            {c.open > 0 && <g filter="url(#s1-card-dim)"><ReportCard id={id} x={c.x} y={c.y} s={(c.s / z) * (0.2 + 0.8 * c.open)} r={c.r} o={c.open} /></g>}
+            {/* The full card, paper dimmed (to 0.8) so the phones and the lamps lead. */}
+            {full > 0 && <g filter="url(#s1-card-dim)"><ReportCard id={id} x={C.x} y={C.y} s={c.s * (0.2 + 0.8 * c.open)} r={c.r} o={full} /></g>}
+            {/* In the hold: its slip, and its opening words large above it. */}
+            {slip > 0 && (
+              <g>
+                <ReportCard id={id} x={C.x} y={C.y} s={SLIP_S * c.s} compact o={slip} />
+                {text && <Label x={C.x + wd.dx} y={C.y - h / 2 - 14} text={openingWords(id, text)} size={32} anchor={wd.anchor} o={phase(t, BACK.at + BACK.dur * 0.5, 400, 'out')} />}
+              </g>
+            )}
           </g>
         )
       })}
-    </Layer>
+    </g>
   )
 }
 
@@ -198,8 +242,8 @@ export function ThreeReports(a: SceneArgs) {
     <g>
       <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 3 : 0}>
         <Bcc {...evening(t, a.life, a.view)} glow={<CardSparks t={t} shots={SHOTS} view={a.view} />} />
-        <Cards t={t} shots={SHOTS} view={a.view} life={a.life} />
       </Camera>
+      <Cards t={t} shots={SHOTS} view={a.view} life={a.life} texts={Object.fromEntries(a.summit.reports.map((r) => [r.id, r.text]))} />
       <Carry t={t} life={a.life} view={a.view} shots={SHOTS} dips={{ garbage: FLIGHT.garbage.dip, traffic: FLIGHT.traffic.dip, dark: FLIGHT.dark.dip }} />
       {named > 0 && (
         <g>
