@@ -8,7 +8,11 @@ Brief: `docs/briefs/B14-loop-round-2.md` ("The contracts", the `loop/cast/` bloc
 - **The cast sheet: landed** (`cast/sheet.tsx`: `CastSheet({ page, native? })`, `SHEET_PAGES` = 8). Pages: 1 the three citizens at close, middle, wide; 2 the crews, the vendor and the crowd; 3 beat 1's poses; 4 beats 5 and 6's poses; 5 the things at middle and wide with a citizen for scale; 6 the things' states (bin, lamp, phone, report card); 7 the system's pieces and states; 8 the reading test (every piece 48 px tall at 1280x720). Drawn in 1600 x 900; scaled to `SAFE_W` while the engine still has round 1's 1200, `native` skips that.
 - **Construction, so far:** one world scale; the people's rig with a face (eyes that look, brows that worry or ease, a mouth, a head that turns back), weight shift, shrug, two-bone arms and legs, the phone lifted by a two-bone reach with its light on the face, a stride; 22 named poses; the things' states; the chief's read by reach. The report card laid out by Nunito's measured widths (`things/type.ts`), so a scene knows where each word sits (`cardGeom`, `cardSpanAt`) and lifts it off from exactly there (`CardWords`); its red marks draw on like a highlighter; `gone` leaves the lifted words' gaps. The old city's lamp with two lanterns (reads at 48 px). All in the stub palette (`PAL`), not yet in any look.
 - **Round 1's cast is gone** (`7f46e67`, after ENGINE's floor `f502235`): `draw.tsx`, `paint.tsx`, `trial.tsx` deleted; `cast/index.tsx` exports only the new cast, under the contract's names, plus round 1's `PlaceLamp`, kept self-contained for round 1's closing page (`loop/future-art.tsx`, LOOP's) until LOOP redraws it.
-- Open: the look (after 00:29) and ART's tokens (by 00:49); the things and the system's pieces at full quality by 01:59.
+- **The look: landed** (the pick of 23:38: d1's lamp-light with d3's acting and vessels). Every thing and system piece is redrawn with no ink outlines, lit by what is in the picture: gradients, a rim of light on the side that faces the light, a soft contact shadow (KIT's `Shadow`), soft light (KIT's `Glow`). Colours by role in `things/base.ts` `LOOK`, taken from `loop/trial/d1/` until ART's tokens land in `loop/art/` (then `LOOK` reads them). `PAL` (the stub palette) stays as it is because CAST-P's people still read it.
+- **The buckets are five everyday vessels** (`system/vessels.tsx`): a woven basket (Recent reports), a brass lota with an engraved clock (Time), a wooden box with its lid open and a calendar page pinned on (The city's calendar), a clay pot painted with a sun and a cloud (Weather), a glass jar with a skyline etched on it (The city right now). Each is lit only by the beads inside it and brightens as it fills. A signal is a bead of light: its brightness is its value, amber when a report moved it, pale violet otherwise, and it lands with KIT's squash.
+- **CAST-P owns `cast/people/`** from 23:38; CAST-T keeps out of it. The joints table below stays as the contract's record.
+- The sheet has 9 pages now (a vessels page after the states page).
+- Open: switch `LOOK` to ART's tokens when they land.
 
 ## Hand-back 1 (23:29 IST)
 
@@ -17,6 +21,12 @@ Brief: `docs/briefs/B14-loop-round-2.md` ("The contracts", the `loop/cast/` bloc
 - Hidden: nothing; nothing ships from the sheet or `cast/dev/`.
 - Perf: not measured (no scene uses the cast yet).
 - For the lead: merge `22b93f3` (it includes the stubs). The sheet's ReportCards show appendix C's words from the sheet's own stand-in only while `loop.figs.json` has no `summit`; scenes read the files.
+
+## Hand-back 2 (by 01:30 IST)
+
+- Landed: the vessels and the bead (`8edb452`), the things in the look (`7dfe4d8`), the system in the look (`f7c3eba`), then the sheet and this file (see "Commits"). The build, `tsc -p .` and `tsc -p api` pass at each.
+- Sheet frames, refreshed: `$OUT2/cast-t/sheet-p1-1920.png` to `sheet-p9-1920.png` (and `-1280.png`). Page 7 is the vessels, 8 the system, 9 the reading test. Pages 1 to 4 show CAST-T's old people stubs (CAST-P's sheet is the record for the people).
+- Contract changes a scene must know (no scene uses them yet on loop2): `bucketSlot(i, id)` takes the bucket (each vessel holds its beads differently), `bucketMouth(id)` gives each vessel's mouth (`BUCKET_MOUTH` is the jar's); `Token` takes `value`, `changed`, `squash` (`bucket` is ignored); `Bucket` adds `values`, `land`, `gulp`, `open`; the lamp has one lantern (`LAMP_LIGHTS` has one entry) and `wake`, `yawn`, `face`, with `lampLevel()` for dead, flicker, warming and on; `AUTO_SEAT` moved to the back bench (`{ x: -96, y: -44 }`); `RowStrip` adds `place`; `TenEvenings` defaults to two rows of five.
 
 ## How to use the cast (for the scene lanes)
 
@@ -58,33 +68,33 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 
 | Piece | Size at s 1 | States |
 | --- | --- | --- |
-| `Phone` | 22 x 40, centre | `glow` 0..1, `r` |
-| `ReportCard` | 400 wide, centre | `id` (garbage, traffic, dark); `words`, `time` (default: the summit's sample report); `lit` (words lit, fractional); `hot` one or more [from, to) word ranges marked red, `hotK` 0..1 draws the mark on; `gone` word ranges lifted off (gaps); `empty` 0..1 drains to an outline; `compact`. `cardGeom(id)` gives its size and every word's place; `cardSpanAt(g, from, to, { x, y, s, r })` where a span sits in the scene; `CardWords` draws lifted words exactly as the card did |
-| `Bin` | 92 x 124, feet | `full` 0..1: shut, brimming, overflowing with a spill |
-| `StreetLamp` | 450 tall, 150 across its arm, feet | `on` 0..1, or [left, right] for its two lanterns (a flicker is the scene's numbers), `pool`; `LAMP_LIGHTS` where the lanterns hang |
-| `Car` | 520 x 186, feet | `color`, `lights`, `brake`, `flip` |
-| `Auto` | 360 x 264, feet | `lights`, `flip`; `children` drawn in the cabin at `AUTO_SEAT` |
-| `Stall` | 336 x 326, feet | `bulb` 0..1, `stripe`; `children` (the vendor) drawn behind the counter |
+| `Phone` | 22 x 40, centre | `glow` 0..1 (a cool screen light that falls on what is near), `r` |
+| `ReportCard` | 400 wide, centre | warm paper that gives a soft light, its agent's colour down its left edge, the time in amber ink. `id` (garbage, traffic, dark); `words`, `time` (default: the summit's sample report); `lit` (words lit, fractional); `hot` one or more [from, to) word ranges marked red, `hotK` 0..1 draws the mark on; `gone` word ranges lifted off (gaps); `empty` 0..1 drains to an outline; `compact`. `cardGeom(id)` gives its size and every word's place; `cardSpanAt(g, from, to, { x, y, s, r })` where a span sits in the scene; `CardWords` draws lifted words exactly as the card did |
+| `Bin` | 92 x 124, feet | `full` 0..1: shut, brimming, overflowing (the lid pushed up, a spill on the ground), `color` |
+| `StreetLamp` | 450 tall, its lantern 104 right of the post, feet | one lantern on a swan neck (`LAMP_LIGHTS[0]` is its glass). `on` 0..1 (or [a, b]: the brighter counts); `lampLevel(state, t, start, seed)` gives `on` for `dead`, `flicker`, `warming` (KIT's warmUp) and `on`. Its personality: a face on the glass; `wake` 0..1 (default follows `on`) lifts its drooping head and opens its eyes; `yawn` 0..1 opens its mouth; `face` false for a lamp in a row. `pool` its light on the road; `flip` |
+| `Car` | 520 x 186, feet | `color`, `lights` (head and tail, with the beam on the road), `brake`, `flip` |
+| `Auto` | about 370 x 264, feet | d1's auto turned to face right: `lights` (its headlamp), `flip`; `children` (the passenger) drawn on the back bench at `AUTO_SEAT` = `{ x: -96, y: -44 }` |
+| `Stall` | 336 x 326, feet | `bulb` 0..1 lights the awning from under and the counter, `stripe`; `children` (the vendor) drawn behind the counter |
 | `CrewCart` | 220 x 140, feet | `roll` (degrees), `load` 0..1, `flip` |
-| `Cone` | 60 x 92, feet | |
-| `Banner` | `w` x 380, feet | `sway` −1..1, `text` (a label a beat names) |
+| `Cone` | 60 x 92, feet | `lit` 0..1: its band catches a headlamp |
+| `Banner` | `w` x 380, feet | `sway` −1..1, `text` (plain words a beat names; never a logo), `color` |
 
 ## The system's pieces (cast/system/)
 
 | Piece | Size at s 1 | States |
 | --- | --- | --- |
-| `Chief` | 260 tall, feet | Pose: `look` −1..1, `read` 0..1 (both hands lift a card), `armF`, `armB` (degrees out from hanging), `glow`; `holding` at the front hand |
-| `Agent` | 150 tall, feet | `id`, `lit` 0..1; Pose: `armF` (100 holds a card up), `look`; `holding` |
-| `Token` | 40 across, centre | `bucket`, `changed` 0..1 (amber), `label` |
-| `Bucket` | 180 x 190, feet | `id`, `n` tokens inside, the first `changed` amber, `lit`; `BUCKET_MOUTH`, `bucketSlot(i)` |
-| `NightTile` | 36 x 36, centre | `kind` (plain, event, large, festival, rain, tonight), `lit` |
-| `RowStrip` | 788 x 34, centre | `shown` cells (fractional), `changed` cell indices, `count` |
-| `Lantern` | 76 x 120, centre | `kind` (demand, ttf, doubt), `agent`, `lit`, `k` (forming) |
-| `Pool` | radius 140 at chance 1, centre | `chance` (area in proportion), `k` (grows from nothing), `tilt`, `color` |
-| `TenEvenings` | 340 x 44, centre | `lit` (fractional), `rows` 1 or 2 |
-| `Pin` | 48 x 66, tip | `closed` 0..1, `color` |
-| `CalendarPage` | 160 x 180, centre | `day`, `month`, `weekday` (default: the summit's evening), `mark` 0..1 |
-| `StopIcon` | 48 across, centre | `stop` 0..4, `on` 0..1 |
+| `Chief` | 292 tall with his finial, feet | a keeper in a long night-blue coat whose head is a lantern with eyes on its glass; the chief's mark glows on his chest. Pose: `look` −1..1, `read` 0..1 (both hands lift a card), `armF`, `armB` (degrees out from hanging), `glow` (default 0.6), `brow` (−1 worried, 1 lifted), `blink`; `holding` at the front hand |
+| `Agent` | 150 tall, feet | a helper whose body is a lantern in its colour with its icon glowing in the glass, under an iron hood with eyes. `id`, `lit` 0..1 (dark glass waiting, alight at work); Pose: `armF` (100 holds a card up), `look`, `blink`, `brow`; `holding` |
+| `Token` | a bead 30 across (its glow about 60), centre; `BEAD_R` | `value` 0..1 its brightness (0 a dark glass bead), `changed` 0..1 amber (this report moved it; else pale violet), `squash` KIT's k about its foot (pass `impact(t, landedAt)`; −1 the stretch of a fall), `label` a figure; `bucket` kept and ignored |
+| `Bucket` | each vessel its own size (`VESSEL[id]`: 164 to 224 wide, 128 to 206 tall), feet | `id` picks the vessel: `recent` a woven basket, `time` a brass lota, `calendar` a wooden box, `weather` a clay pot, `now` a glass jar. `n` beads inside (at s 0.8): the first `changed` amber (or one flag per bead), `values` each one's brightness, `land` each one's squash k; `lit` (default: brightens as it fills); `gulp` the vessel's own small squash as beads land; `open` the box's lid. `bucketSlot(i, id)` where bead i rests, `bucketMouth(id)` where beads drop in (both in bucket units) |
+| `NightTile` | 36 x 36, centre | a window in the wall of nights. `kind` (plain, event a small star, large a big one, festival a diya, rain streaks on a cooler pane, tonight amber with its glow), `lit` |
+| `RowStrip` | 788 x 34, centre | one place on one night: `place` glyph (foodcourt, gate, road, hall, place), its 18 beads in the buckets' groups (6, 3, 3, 3, 3): `shown` (fractional), `changed` indices amber; `count` that night's reports there as lit windows in a small dark house (up to six) |
+| `Lantern` | 76 x 120, centre, its hook 64 above | `kind` (demand a globe, ttf a tall lantern with clock ticks, doubt a diamond with an eye), `agent` (its colour and icon), `lit`, `k` (forming) |
+| `Pool` | radius 140 at chance 1 (soft, to where it fades), centre | `chance` (area in proportion), `k` (grows from nothing), `tilt`, `color` |
+| `TenEvenings` | 236 x 110 (two rows of five), centre | each evening a little dusk sky over a lamp; `lit` (fractional) fills from the left, column by column; `rows` 2 (default) or 1 |
+| `Pin` | 48 x 66, tip | a drop of light with a bright heart; `closed` 0..1 turns it the chief's green and draws the tick; `color` |
+| `CalendarPage` | 160 x 180, centre | warm paper, the month on a rani band; `day`, `month`, `weekday` (default: the summit's evening), `mark` 0..1 rings the day in red, `r` (a swing) |
+| `StopIcon` | 48 across, centre | `stop` 0..4, `on` 0..1 (lights amber with a glow) |
 
 ## Calls
 
@@ -97,9 +107,21 @@ The people: `Citizen { who: 'foodcourt' | 'auto' | 'road' | 0..5; pose }`, `Sani
 - 23:31 The old city's lamp has a cross-arm with two lanterns: a lamp with one small lantern on a 450-unit post read as a bare stick at 48 px.
 - 23:32 Round 1's cast deleted once ENGINE's floor removed its scenes. Round 1's `PlaceLamp` stays (self-contained) because `loop/future-art.tsx` (LOOP's, round 1's closing page) still imports it; that file's `Stall` is now the new stall, about twice the old one's size at the same `s`, until LOOP redraws the closing page.
 
+- 23:40 The look's colours by role (`LOOK` in `things/base.ts`) from `loop/trial/d1/kit.tsx`, `a.tsx` and `b.tsx`, until ART's tokens land; `PAL` kept unchanged for CAST-P's people.
+- 23:44 Beads rest differently in each vessel: in the four opaque ones they heap in the open mouth (a pyramid), half hidden by the rim, so the light shows above it; in the glass jar they fill from the bottom. Each vessel's beads, mouth and size are in `VESSEL`; `bucketSlot(i)` without an id is the jar's, as the stub's was.
+- 23:44 Each vessel carries a small mark of its bucket that is not a word (the lota an engraved clock, the box a calendar page, the pot a sun and a cloud, the jar a skyline): the names stay the scene's labels.
+- 23:46 A bead's colour mixes from dark glass to pale violet (or amber) by its value; its glow grows with it. No filter: three circles and a highlight, so a row of 18 stays cheap.
+- 23:50 The lamp is one lantern on a swan neck, as both picked trials drew it (d1's dead lamp, d3's sleeping lamp), with d3's personality: a face on its glass, asleep and drooping when dead, a yawn as it warms, a small smile when on. It reads at 48 px as a hooked post with a lit lantern. This replaces the 23:31 two-lantern call.
+- 23:51 The auto is d1's auto (its canopy that sweeps down at the back), turned to face right; the passenger sits on the back bench in the open side.
+- 23:53 The chief and the agents keep the 23:20 call (figures, not icons in circles) and gain d3's acting: eyes and brows on their lantern glass that look, blink and worry. The agent's icon is the light inside its glass; the chief's mark glows on his chest.
+- 23:54 A row of the history is one place on one night: a place glyph, 18 beads, and that night's reports as lit windows; ten evenings fill a 2 by 5 block column by column from the left.
+
 ## Commits
 
 - `ec0a135` 23:24 the stubs: every piece, typed; the build and both type-checks pass. **The lead may merge this now.**
 - `22b93f3` 23:28 the cast sheet (eight pages), the reach for the phone and the chief, the throwaway sheet page.
 - `31a53cf` 23:31 the report card's measured layout and lift-off; the two-lantern lamp; the stall's vendor.
-- (merge of loop2 at `05427bd`, ENGINE's floor) then `7f46e67` 23:32 round 1's cast deleted; the contract's names exported from `cast/index.tsx`. **Merge this one.**
+- (merge of loop2 at `05427bd`, ENGINE's floor) then `7f46e67` 23:32 round 1's cast deleted; the contract's names exported from `cast/index.tsx`. **Merged into loop2 at `7e22157`.**
+- (merge of loop2 at `ac4dff6`: KIT, SETS, FIGS, the trials) then `8edb452` 23:47 the five vessels and the bead of light; `LOOK`; the sheet's vessels page.
+- `7dfe4d8` 23:53 the things in the look; the lamp with one lantern and its personality; `lampLevel`; d1's auto.
+- `f7c3eba` 23:55 the system in the look: lantern figures with eyes, lanterns, nights, rows, pools, ten evenings, pins, the calendar page, the stops.

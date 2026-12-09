@@ -170,7 +170,7 @@ function Beat56() {
       <Name x={190} y={G + 40} text="volunteers: guide, ready" />
       {([0, 1, 2, 3, 4, 5] as const).map((w, i) => <Citizen key={w} who={w} x={420 + i * 105} y={G} pose={{ ...POSE.smile, ...walk(i * 1.1) }} />)}
       <Name x={680} y={G + 40} text="the crowd arrives, phones in pockets" />
-      <Stall x={1180} y={G} bulb={1}>
+      <Stall x={1180} y={G} s={0.82} bulb={1}>
         <Vendor x={0} y={-20} s={0.9} pose={POSE.chat} />
       </Stall>
       <Citizen who={3} x={1400} y={G} pose={POSE.chat} flip />

@@ -219,8 +219,8 @@ function Chest({ id, k, beads, open }: { id: string; k: number; beads: ReactNode
         <rect key={i} x={a} y={b} width={12} height={12} rx={2} fill={`url(#${id}x)`} />
       ))}
       {/* A tear-off calendar page pinned to its front: the city's calendar (no words). */}
-      <g transform="translate(0 -62)">
-        <rect x={-28} y={-34} width={56} height={62} rx={4} fill={LOOK.paperShade} opacity={0.92} />
+      <g transform="translate(0 -62)" opacity={0.55 + 0.35 * k}>
+        <rect x={-28} y={-34} width={56} height={62} rx={4} fill={tint(LOOK.paperShade, '#6A5A50', 0.35)} />
         <rect x={-28} y={-34} width={56} height={14} rx={4} fill={LOOK.rani} />
         <rect x={-16} y={-8} width={32} height={22} rx={3} fill={LOOK.paperInk} opacity={0.55} />
         <circle cx={-14} cy={-36} r={3} fill={LOOK.brass[2]} />
