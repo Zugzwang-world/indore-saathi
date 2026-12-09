@@ -7,7 +7,7 @@ import type { ReactElement } from 'react'
 import type { AgentId } from '../../../../../shared/types'
 import { AGENT, CHIEF, IRON, LAMP, MODEL, NIGHT, mixLab } from '../art'
 import { Glow, Shadow } from '../kit'
-import { near } from './geom'
+import { near, smooth } from './geom'
 import { RC } from './palette'
 
 const ORDER: AgentId[] = ['sanitation', 'women_safety', 'traffic', 'emergency', 'roads', 'water', 'streetlights', 'event_ops']
@@ -28,6 +28,13 @@ export interface CouncilProps {
   lightAt: (lag: number) => { x: number; y: number }
   /** a slow wave of light goes round the council (degrees): each agent brightens and lifts its hand as it passes */
   waveDeg: number
+  /** ms since the council began to step in (the arrival's build): the chief first, then his agents one by one, each
+   *  rising onto the floor; undefined, all in place */
+  enter?: number
+  /** 0 to 1: the sunrise's warm rim on the far (sun) side of every figure (the closing page) */
+  sun?: number
+  /** the rim warms in after this many ms (a CSS animation, ring.css .lr-sunrise) */
+  sunAt?: number
 }
 
 export const blink = (life: number, seed: number) => {
@@ -122,7 +129,11 @@ export function ChiefFigure({ x, y, s, look, breathe, eyes }: { x: number; y: nu
   )
 }
 
-export function Council({ cy, rx, ry, life, lightAt, waveDeg }: CouncilProps): ReactElement {
+export function Council({ cy, rx, ry, life, lightAt, waveDeg, enter, sun = 0, sunAt }: CouncilProps): ReactElement {
+  const inAt = (ms: number) => (enter === undefined ? 1 : smooth((enter - ms) / 420))
+  const step = (e: number, key: string, node: ReactElement) => e <= 0.005 ? null : e >= 0.999 ? node : (
+    <g key={key} opacity={e} transform={`translate(0 ${((1 - e) * 34).toFixed(1)})`}>{node}</g>
+  )
   const breathe = Math.sin((life / 3600) * Math.PI * 2)
   const head = { x: 0, y: cy - 132 }
   const agents = ORDER.map((id, i) => {
@@ -145,21 +156,45 @@ export function Council({ cy, rx, ry, life, lightAt, waveDeg }: CouncilProps): R
     }
   })
   const chiefLook = Math.max(-1, Math.min(1, lightAt(0).x / 320))
-  const fig = (g: (typeof agents)[number]) => (
-    <AgentFigure key={g.id} id={g.id} x={g.x} y={g.y} s={g.s} look={g.look} lean={g.lean} arm={g.arm} lit={0.45 + 0.55 * g.w}
-      rimDx={g.rimDx} rimDy={g.rimDy} eyes={blink(life, g.i + 1)} dark={0.25 * (1 - g.d)} />
-  )
+  const fig = (g: (typeof agents)[number]) => step(inAt(260 + 60 * g.i), g.id, (
+    <g key={g.id}>
+      {sun > 0.01 && <SunRim x={g.x} y={g.y} s={g.s} o={sun} at={sunAt} />}
+      <AgentFigure id={g.id} x={g.x} y={g.y} s={g.s} look={g.look} lean={g.lean} arm={g.arm} lit={0.45 + 0.55 * g.w}
+        rimDx={g.rimDx} rimDy={g.rimDy} eyes={blink(life, g.i + 1)} dark={0.25 * (1 - g.d)} />
+    </g>
+  ))
+  const chiefIn = inAt(0)
   return (
     <g>
       {/* the floor: a pool of the chief's light on the ground, and his lantern's glow */}
-      <g transform={`translate(0 ${cy.toFixed(1)}) scale(1 ${(ry / rx).toFixed(3)})`}>
+      <g transform={`translate(0 ${cy.toFixed(1)}) scale(1 ${(ry / rx).toFixed(3)})`} opacity={chiefIn}>
         <Glow x={0} y={0} r={rx + 130} color={RC.floor} k={0.95} />
         <Glow x={0} y={0} r={rx + 40} color={CHIEF} k={0.3} />
       </g>
       {agents.filter((g) => g.d < 0.5).sort((p, q) => p.d - q.d).map(fig)}
-      <Glow x={0} y={cy - 132} r={150} color={CHIEF} k={0.55 + 0.08 * breathe} />
-      <ChiefFigure x={0} y={cy + 2} s={0.6} look={chiefLook} breathe={breathe} eyes={blink(life, 0)} />
+      {step(chiefIn, 'chief', (
+        <g>
+          <Glow x={0} y={cy - 132} r={150} color={CHIEF} k={0.55 + 0.08 * breathe} />
+          {sun > 0.01 && <SunRim x={0} y={cy + 2} s={0.6} o={sun} at={sunAt} chief />}
+          <ChiefFigure x={0} y={cy + 2} s={0.6} look={chiefLook} breathe={breathe} eyes={blink(life, 0)} />
+        </g>
+      ))}
       {agents.filter((g) => g.d >= 0.5).sort((p, q) => p.d - q.d).map(fig)}
+    </g>
+  )
+}
+
+/** The sunrise's rim on a figure: the sun is low behind the loop, so its light catches the top edge of the figure's
+ *  silhouette: the same silhouette in the sun's colour, a few units higher, drawn just behind the figure. */
+function SunRim({ x, y, s, o, chief, at }: { x: number; y: number; s: number; o: number; chief?: boolean; at?: number }) {
+  const sun = mixLab(LAMP.glass, LAMP.warm, 0.4)
+  const d = chief
+    ? 'M-46 0 Q-56 -110 -40 -184 L-36 -194 L-44 -252 Q0 -290 44 -252 L36 -194 L40 -184 Q56 -110 46 0 Z'
+    : 'M-30 0 Q-36 -58 -24 -92 L-24 -96 Q-28 -118 -26 -136 Q0 -162 26 -136 Q28 -118 24 -96 L24 -92 Q36 -58 30 0 Z'
+  return (
+    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`} opacity={o}
+      className={at !== undefined ? 'lr-sunrise' : undefined} style={at !== undefined ? { animationDelay: `${at}ms` } : undefined}>
+      <path d={d} fill={sun} transform={`translate(${chief ? 2 : 1.5} ${chief ? -7 : -6})`} />
     </g>
   )
 }
