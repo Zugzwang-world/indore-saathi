@@ -233,7 +233,7 @@ export function Ring(p: RingProps): ReactElement {
           style={{ paintOrder: 'stroke' }} stroke={RC.night} strokeWidth={fs * 0.16} strokeLinejoin="round">
           {stations.map((s) => {
             const top = s.i === 0
-            const y = top ? s.pt.y - 150 * s.sc - 16 : s.pt.y + 22 + fs * 0.8
+            const y = top ? s.pt.y - (at === 0 ? 186 : 150) * s.sc - 16 : s.pt.y + 22 + fs * 0.8
             const lit = at >= 1 && at <= 5 ? clamp01(1 - Math.abs(at - (s.i + 1))) : 0
             return <text key={s.i} x={s.pt.x} y={y} fill={lit > 0.5 ? RC.amberHot : RC.cream}>{stopName(s.i)}</text>
           })}

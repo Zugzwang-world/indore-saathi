@@ -133,6 +133,10 @@
 .lp-narrow .lp-future { container-type: inline-size; height: auto; min-height: auto; overflow: visible; }
 .lp-narrow .lp-f-in { --u: calc(100cqw / 460); height: auto; grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 20); padding: calc(var(--u) * 24) 12px; }
 .lp-narrow .lp-f-ring { width: min(100%, 420px); }
+.lp-narrow .lp-f-right { display: contents; }
+.lp-narrow .lp-f-title { order: 0; }
+.lp-narrow .lp-f-left { order: 1; }
+.lp-narrow .lp-f-steps, .lp-narrow .lp-f-hook, .lp-narrow .lp-f-name { order: 2; }
 .lp-narrow .lp-f-steps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: calc(var(--u) * 26); }
 .lp-narrow .lp-f-step { grid-row: auto; grid-template-rows: none; }
 .lp-narrow .lp-f-art { height: calc(var(--u) * 110); }

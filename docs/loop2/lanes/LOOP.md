@@ -32,13 +32,18 @@ Brief: `docs/briefs/B14-loop-round-2.md` (R52, R53, R60, R61, C45; "The page"; "
   last step, the ring's move, the 7.6 s build, the hold), the same at 1920 with `-end.png`; `move/in-sheet.png` (the arrival
   shrinking into beat 1's thumbnail) and `move/thumb-zoom.png` (the thumbnail at 8 times).
 
-## Hand-back 1 (about 00:05 IST)
+## Hand-back 1 (23:58 IST)
 
 - Landed: `d1aa3c1` (the closing page, the Ring's first drawing, the Arrival), `d94936c` (the ring in the look: no outlines,
   a rim on the track, bloom on the travelling light, the stations answer the light, the jar of beads, tonight's three
-  reports waiting at Report on the arrival). Build and both type-checks pass.
+  reports waiting at Report on the arrival), `9e9a3cd` (the closing page's drawings in motion; the sun rising behind the
+  loop), and the last commit (the phone's order: title, loop, steps; Report's label clear of the three waiting lights).
+  Build and both type-checks pass.
 - Hidden: nothing.
-- Perf: not yet measured on its own (the Ring re-renders on each life frame; about 450 SVG nodes at k 1).
+- Perf (dev build, `?chapter&capture` at 1920x1080, 120 life frames, React work plus layout): the arrival median 2.2 ms,
+  worst 11.1 ms, 511 SVG nodes in the ring. To measure again on a production build after the freeze.
+- The phone's list (390x844): the closing page stacks title, loop, steps, hook, name; no sideways scroll
+  (`$OUT2/loop/phone-closing.png`).
 - The closing page's words, as built (all from loop.json's `future` through `say(7, key)`): "Our plan for Indore"; 2026
   "Built and working", "One loop, running on simulated history."; 2027 "Ready for the next summit at BCC", "The city's own
   reports take the place of simulated ones. More of Indore on the map, more local businesses on board."; 2036 "Every ward,
