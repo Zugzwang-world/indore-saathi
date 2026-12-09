@@ -88,6 +88,11 @@ const SPLIT = 0.02
 /** The hold: his hand raised over his head, where every route leaves from (M7 #7). */
 const HOLD_POSE = { armF: 178, look: 0, glow: 0.95 }
 const HELD: [AgentId, SummitReportId][] = [['women_safety', 'dark'], ['sanitation', 'garbage'], ['traffic', 'traffic'], ['streetlights', 'dark']]
+/** M7 #8: the dark road's two slips each carry that agent's part of her one report ("Street lights are off on the BCC
+ * parking road. It feels unsafe to walk."), on two lines; the others their one line. */
+const SLIP: Partial<Record<AgentId, [string, string]>> = { women_safety: ['Dark road:', 'unsafe to walk'], streetlights: ['Dark road:', 'lights off'] }
+const slipW = (ag: AgentId, id: SummitReportId) => { const two = SLIP[ag]; return two ? Math.max(...two.map((l) => l.length)) * 16 + 40 : WORD[id].length * 17 + 40 }
+const slipH = (ag: AgentId) => (SLIP[ag] ? 96 : 64)
 /** The city's far line behind the forecourt (world units): low roofs, a dome and a tower, standing on its horizon. */
 const FAR_LINE = (() => {
   const H = -410
@@ -264,7 +269,7 @@ export function OneChief(a: SceneArgs) {
         {holdK > 0 && (() => {
           const h = chiefHandAt(CHIEF, HOLD_POSE, 1)
           return HELD.map(([ag, id]) => {
-            const g = at(ag), e = { x: g.x + 30 * g.s - (id === 'traffic' ? ((WORD[id].length * 17 + 40) / 2 - 30) / 0.92 : 0), y: g.y - 46 * g.s - 34 }
+            const g = at(ag), e = { x: g.x + 30 * g.s - (id === 'traffic' ? (slipW(ag, id) / 2 - 30) / 0.92 : 0), y: g.y - 46 * g.s - (slipH(ag) / 2 + 2) / 0.92 }
             const top = h.y - 190
             const d = `M${h.x.toFixed(1)} ${h.y.toFixed(1)} C${h.x.toFixed(1)} ${top.toFixed(1)} ${e.x.toFixed(1)} ${top.toFixed(1)} ${e.x.toFixed(1)} ${e.y.toFixed(1)}`
             return (
@@ -275,13 +280,18 @@ export function OneChief(a: SceneArgs) {
             )
           })
         })()}
+        <filter id="s1-far" colorInterpolationFilters="sRGB">
+          <feFlood floodColor={TIME.night.far} floodOpacity={0.74} />
+          <feComposite in2="SourceAlpha" operator="in" result="tint" />
+          <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="tint" /></feMerge>
+        </filter>
         {AGENTS.filter((g) => !g.front).map((g, i) => {
           const m = phase(u, POSTER_AT, 800, 'inOut'), B = BACK[g.id] ?? g
           const x = g.x + (B.x - g.x) * m, y = g.y + (B.y - g.y) * m, sc = g.s + (BACK_S - g.s) * m
           return (
             <g key={g.id}>
-              <g transform={`translate(${x} ${y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
-                <Agent id={g.id} x={0} y={0} s={sc} lit={0} o={0.42 * m} gear={m > 0.5} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
+              <g filter="url(#s1-far)" transform={`translate(${x} ${y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
+                <Agent id={g.id} x={0} y={0} s={sc} lit={0} o={m} gear={m > 0.5} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
               </g>
               {m > 0 && <Label x={B.x} y={B.y + 30} text={a.say(`agent_${g.id}`)} size={27} anchor="middle" o={0.75 * phase(u, POSTER_AT + 600, 400, 'out')} />}
             </g>
@@ -393,13 +403,15 @@ function Flow({ a, u }: { a: SceneArgs; u: number }) {
       {HELD.map(([ag, id], i) => {
         const g = at(ag), H = F(g.x + 30 * g.s, g.y - 46 * g.s)
         const up = 0 * i
-        const w = WORD[id].length * 17 + 40
+        const w = slipW(ag, id), h = slipH(ag), two = SLIP[ag]
         return (
           <g key={ag} transform={`translate(${H.x.toFixed(1)} ${(H.y - up).toFixed(1)})`}>
             {up > 0 && <path d={`M0 34 V${34 + up}`} stroke="#9C8668" strokeWidth={4} />}
-            <rect x={-w / 2} y={-32} width={w} height={64} rx={3} fill={PAPER.base} />
-            <rect x={-w / 2} y={-32} width={8} height={64} fill={REPORT_LIGHT[id]} />
-            <text x={4} y={11} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={32} fill="#2A1A10">{WORD[id]}</text>
+            <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={3} fill={PAPER.base} />
+            <rect x={-w / 2} y={-h / 2} width={8} height={h} fill={REPORT_LIGHT[id]} />
+            {two
+              ? <text textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={30} fill="#2A1A10"><tspan x={4} y={-8}>{two[0]}</tspan><tspan x={4} y={28}>{two[1]}</tspan></text>
+              : <text x={4} y={11} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={32} fill="#2A1A10">{WORD[id]}</text>}
           </g>
         )
       })}

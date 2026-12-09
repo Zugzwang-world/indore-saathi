@@ -97,9 +97,9 @@ export function CityNight() {
   return (
     <g>
       <rect x={-4000} y={-4000} width={10000} height={10000} fill={NIGHT_CITY.bg} />
-      <path d={BLOCKS[0]} fill={NIGHT_CITY.block} />
-      <path d={BLOCKS[1]} fill={mixLab(NIGHT_CITY.block, NIGHT_CITY.road, 0.45)} />
-      <path d={BLOCKS[2]} fill="none" stroke={NIGHT_CITY.rim} strokeWidth={0.6} opacity={0.2} />
+      <path d={BLOCKS[0]} fill={mixLab(NIGHT_CITY.block, NIGHT_CITY.bg, 0.55)} />
+      <path d={BLOCKS[1]} fill={mixLab(mixLab(NIGHT_CITY.block, NIGHT_CITY.road, 0.12), NIGHT_CITY.bg, 0.5)} />
+      <path d={BLOCKS[2]} fill="none" stroke={NIGHT_CITY.rim} strokeWidth={0.6} opacity={0.07} />
     </g>
   )
 }
@@ -338,15 +338,16 @@ export function TonightsForecast(a: SceneArgs) {
         const east = a.summit.tonight.with.some((v) => close(v, false))
         // list 6: a close pair is split, one name above-left and one below-right, each with a leader to its pool
         const low = f.y > 640
-        const dy = west ? -96 : east ? 70 : low ? -150 : -70
-        const lx = f.x + (west ? -64 : 70), an = west ? 'end' : 'start'
+        const dy = low ? -112 : -36
+        const lx = f.x + (west ? -70 : 70), an = west ? 'end' : 'start'
+        void east
         const o = phase(t, LAND(i) + 300, 400, 'out')
         const SW = 344, sx = west ? lx - SW / 2 : lx + SW / 2
         return (
           <g key={w.place_id}>
-            <Nights x={sx} y={f.y + dy + 92} s={SW / 313.2} count={w.in10} t={t - LAND(i) - 500} drops={Array.from({ length: 10 }, (_, k) => k * 80)} darkAt={w.in10 * 80 + 400} o={o} />
+            <Nights x={sx} y={f.y + dy + 90} s={SW / 313.2} count={w.in10} t={t - LAND(i) - 500} drops={Array.from({ length: 10 }, (_, k) => k * 80)} darkAt={w.in10 * 80 + 400} o={o} />
             <Landmark id={w.place_id} x={f.x} y={f.y - 8} s={1.25 * lens.zoom / MAP.zoom} />
-            <Label x={lx} y={f.y + dy} text={a.say(`next${i}_place`)} size={36} anchor={an} to={[f.x, f.y]} o={o} />
+            <Label x={lx} y={f.y + dy} text={a.say(`next${i}_place`)} size={36} anchor={an} o={o} />
             <Label x={lx} y={f.y + dy + 48} text={a.say(`next${i}_in10`)} size={34} anchor={an} o={o} />
           </g>
         )
@@ -377,8 +378,7 @@ export function TonightsForecast(a: SceneArgs) {
       </g>
       <BccNights a={a} t={t} lens={lens} />
       <Dive a={a} t={t} lens={lens} />
-      <Label x={720} y={78} text={a.say('legend')} size={40} anchor="middle" long o={phase(t, 3500, 450, 'out')}
-        to={[B.x - 120, B.y + 60]} />
+      <Label x={720} y={78} text={a.say('legend')} size={40} anchor="middle" long o={phase(t, 3500, 450, 'out')} />
       <Label x={1320} y={830} text={a.say('label')} size={30} anchor="end" long o={0.85} />
     </g>
   )
