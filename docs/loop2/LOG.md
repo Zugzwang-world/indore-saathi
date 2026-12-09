@@ -1444,3 +1444,4 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **3.2:** the wall names its unit: "Each line: one place, one time slot, one night", with "Nights" down and "Places and time slots" across (three new labels in loop.json).
   - **Skipped, the 7 and 11 brackets.** By the data's `from` field the split is 10 from the report and 8 from the city, and "The city right now" holds both kinds. The screen never claims 7 or 11; those numbers were only in the lead's sentence for the critics, so nothing on screen is wrong.
   - Words, overlap at end frames, timing and numbers pass.
+- 05:03 **S1's list 11, item 2 merged** (`f4d9bcd`): 5.1's BCC rail and marbles are now the others' size, so 9 of 10 reads as one marble more than 8 of 10. BCC wins by light: full-light marbles with a warm glow behind them. The lead looked at the 1920 end frame. S1 is done.
