@@ -27,7 +27,7 @@ function Places({ t, sm }: { t: number; sm: { reports: { id: string; place: stri
         const rep = sm.reports.find((r) => r.id === id), p = PASSES[id]
         if (!rep || !p) return null
         return <Label key={id} x={rowHead(id).x - 80} y={ROW.y[id] + 12} text={rep.place.replace(/^BCC /, '')} size={36} weight={800} anchor="end"
-          o={phase(t, p.rowAt + p.rowDur, 400, 'out')} />
+          o={phase(t, Math.max(9500, p.rowAt + p.rowDur), 400, 'out')} />
       })}
     </g>
   )
@@ -36,17 +36,6 @@ function Places({ t, sm }: { t: number; sm: { reports: { id: string; place: stri
 const END_CARD = { at: SIGNALS_AT - 300, x: 260, y: 753, s: 1.05 }
 /** The one column lit down all three rows (open issues here), so the eye compares one thing. */
 const COMPARE = 15
-function FlatCard({ t, say, text }: { t: number; say: (k: string) => string; text: string }) {
-  const k = phase(t, END_CARD.at, 700, 'inOut')
-  if (k <= 0) return null
-  return (
-    <g opacity={k} transform={`translate(0 ${r1(24 * (1 - k))})`}>
-      <ReportCard x={END_CARD.x} y={END_CARD.y} s={END_CARD.s} id="dark" words={text} time="" />
-      <Label x={END_CARD.x} y={END_CARD.y - 128} text={say('reads')} size={32} weight={800} o={phase(t, END_CARD.at + 500, 400, 'out')} />
-    </g>
-  )
-}
-const r1 = (n: number) => Math.round(n * 10) / 10
 function EndCard({ t, uid }: { t: number; uid: string }) {
   const k = phase(t, END_CARD.at, 700, 'inOut')
   if (k <= 0) return null
@@ -85,7 +74,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
         {/* the vessels and the window's things belong to the set: the near arcade passes in front of them */}
         <MachineSet part="buckets" view={view} uid={uid} focus={0.12 + 0.88 * lamp}>
-          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} names={phase(t, 700, 500, 'out')} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
+          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} winO={1 - phase(t, STEP1_END + 200, 600, 'inOut')} names={phase(t, 700, 500, 'out')} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
         </MachineSet>
         <Depth depth={0.5}><path d={DEAD_GLASS} fill={LAMP.dead} /></Depth>
         <defs>
@@ -107,7 +96,6 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
           <BeadLights t={t} sm={sm} />
         </Lights>
       </Camera>
-      <FlatCard t={t} say={say} text={sm.reports.find((r) => r.id === 'dark')?.text ?? ''} />
       {/* honest, once, at the foot: these are sample reports */}
       <Label x={800} y={872} text={say('sample')} size={32} fill={MUTED} o={phase(t, 300, 400, 'out')} />
     </g>

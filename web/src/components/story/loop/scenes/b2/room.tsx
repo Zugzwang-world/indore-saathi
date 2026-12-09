@@ -14,8 +14,8 @@ function lines(name: string): string[] {
   return [w.slice(0, h).join(' '), w.slice(h).join(' ')]
 }
 
-export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 }, names = 1, held = 1, arrive }: {
-  say: (k: string) => string; life: number; uid: string; dim?: number; fill?: Map<string, number>; win?: { tip: number; ticks: number; moon?: number }; names?: number; held?: number
+export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 }, names = 1, held = 1, arrive, winO = 1 }: {
+  say: (k: string) => string; life: number; uid: string; dim?: number; fill?: Map<string, number>; win?: { tip: number; ticks: number; moon?: number }; names?: number; held?: number; winO?: number
   /** 0..1 per vessel: it rises into its niche as it is about to receive (omit: all there). */
   arrive?: (id: string) => number
 }) {
@@ -31,7 +31,7 @@ export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 }
             <Text x={j.x} y={headY(j.id)} lines={lines(say(j.id))} size={34} o={names} lead={38 / 34} />
           </g>
         ))}
-        <CityWindow x={WINDOW.x} y={WINDOW.y} tip={win.tip} ticks={win.ticks} moon={win.moon} />
+        {winO > 0 && <g opacity={winO}><CityWindow x={WINDOW.x} y={WINDOW.y} tip={win.tip} ticks={win.ticks} moon={win.moon} /></g>}
       </g>
     </g>
   )

@@ -245,16 +245,17 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
   if (t < sp.at) return hidden
   // rising into the row: by bucket, as a group (Recent first), each bead 400 ms (or 300 for the faster passes)
   const b = JARS.findIndex((q) => q.id === c.bucket)
-  const riseDur = pass.rowDur >= 800 ? 400 : 300
-  const riseAt = pass.id === 'dark' ? pass.rowAt + c.i * 50 : pass.rowAt + rush(b, 5, pass.rowDur - riseDur, 5) + c.k * 24
+  // the dark road's row fills one vessel at a time, left to right, each bead on an arc with a small overshoot (list 7)
+  const riseDur = pass.id === 'dark' ? 480 : pass.rowDur >= 800 ? 400 : 300
+  const riseAt = pass.id === 'dark' ? pass.rowAt + b * 300 + c.k * 70 : pass.rowAt + rush(b, 5, pass.rowDur - riseDur, 5) + c.k * 24
   const hov = pass.id === 'dark' && c.moved ? HOVER[c.key] : undefined
   const held = hov ? phase(t, sp.at + sp.dur + 120, 420, 'inOut') : 0
   const restAt = hov ? { x: lerp(slot.x, hov.x, held), y: lerp(slot.y, hov.y, held) - 30 * Math.sin(Math.PI * held) } : slot
   const restS = hov ? lerp(IN_VESSEL, 1.35, held) : IN_VESSEL
   if (t >= riseAt) {
     const p = c01((t - riseAt) / riseDur)
-    const u = 1 - (1 - p) ** 3
-    const pt = arcPt(restAt, cell, u, 0.12)
+    const u = pass.id === 'dark' ? 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2 : 1 - (1 - p) ** 3
+    const pt = arcPt(restAt, cell, u, pass.id === 'dark' ? 0.3 : 0.12)
     const s = lerp(restS, COL_BEAD * ROW.s, u)
     return { x: pt.x, y: pt.y, s, o: 1, sx: 1, sy: 1, shown: true, inRow: u }
   }
@@ -287,9 +288,9 @@ export const SHOTS: Shot[] = [
   { at: 600, x: 600, y: 262, zoom: 1.9 },
   { at: 2600, x: 820, y: 450, zoom: 1.06, ease: 'inOut' },
   { at: 8300, x: 820, y: 450, zoom: 1.06 },
-  { at: 9300, x: 730, y: 450, zoom: 1.12, ease: 'inOut' },
-  { at: 12800, x: 730, y: 450, zoom: 1.12 },
-  { at: 14200, x: 613, y: 470, zoom: 0.86, ease: 'inOut' },
+  { at: 9300, x: 514, y: 425, zoom: 0.99, ease: 'inOut' },
+  { at: 12800, x: 514, y: 425, zoom: 0.99 },
+  { at: 14200, x: 514, y: 400, zoom: 0.99, ease: 'inOut' },
 ]
 /** A scene point as the stage sees it through a shot (the stage's centre is the safe area's, 800 by 450). */
 export const onStage = (p: { x: number; y: number; s: number }, sh: Shot) =>
