@@ -8,8 +8,8 @@ export const START = [0, 7000, 16000] as const
 /** Step 1: the fold, the flight to the ribbon, the wrap round the loop, two laps of light. */
 export const M = {
   antic: 250, // the ticks lift, the lamps brighten
-  foldA: 450, // the evening squeezes upright into a band of light
-  foldB: 950, // the band pinches into one night
+  foldA: 450, // the dark closes round the summit night: it is seen through one window
+  foldB: 950, // the window shrinks to one night's size, warming to amber
   born: 1250, // one amber night
   ribbonIn: 900, // beat 3's ribbon rises into the ground band
   fly: 1500, // tonight flies to the ribbon's empty end
@@ -45,8 +45,8 @@ export const R = {
   crowd: 17300, // three volunteers
   garbage: 18300, // the bin crew and the extra bin
   light: 19100, // the electrician, the lamp, the patrol
-  traffic: 20000, // the officer at Gate 2
-  arrive: 20600, // the crowd, phones away
+  traffic: 19400, // the officer at Gate 2 (his cone is down at +2,000, before the crowd)
+  arrive: 21400, // the crowd, phones away: after every crew is in place
   words: 21500, // "What the forecast tells the chief to prepare.", the proof line, the honest line
   figure: 22000,
 } as const

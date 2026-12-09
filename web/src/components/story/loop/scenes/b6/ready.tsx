@@ -24,7 +24,10 @@ import { R } from './time'
 const A = BCC_ANCHORS
 const WS = WORLD.s
 /** The crowd's stage cheat: the forecourt's people drawn this much larger than true, so they read as a crowd. */
-const CHEAT = 1.6
+const CHEAT = 1.35
+/** The crews are the picture: they, their things, the woman and the patrol are drawn this much larger than true. */
+const CREW = 1.4
+const WC = WS * CREW
 
 /** Where the camera rests at the end: BCC at 1.5, the gate a little right of centre, the sky kept for the lamp. */
 export const SHOT3 = { x: 820, y: 700, zoom: 1.5, ax: SAFE_W / 2, ay: 540 }
@@ -61,6 +64,9 @@ const GOLD = TIME.gold
 const SUN = { light: 196 }
 /** The people at the first gold: the low sun rims them (one RimFilter for the frame, named in each figure's Light). */
 const GOLD_LIGHT: Light = { time: 'gold', angle: SUN.light, k: 0.5, rim: 0.85 }
+/** The crews lit full in the gold (the frame's subject); the crowd behind them a step down. */
+const CREW_LIGHT: Light = { time: 'gold', angle: SUN.light, k: 0.74, rim: 1 }
+const CROWD_LIGHT: Light = { time: 'gold', side: -1, k: 0.42, rim: 0.6 }
 /** In the relit lamp's pool: lit from above in the lamp's amber, raised to 0.75 (CAST-P: people read dark otherwise). */
 const POOL_LIGHT: Light = { time: 'gold', angle: 270, k: 0.75, rim: 0.9, color: LAMP.amber }
 
@@ -72,7 +78,7 @@ const relightT = (t: number) => Math.max(0, (t - RELIGHT_AT) * 1.3)
 const lampOf = (t: number) => Math.min(1.1, relight(relightT(t)).lamp)
 /** The ladder rests on the lamp's arm just under its head; k stretches CAST-P's ladder (and the climb) to reach it. */
 const LADDER = (() => {
-  const y = A.ladder.y, s = WS * sAt(A.ladder.y)
+  const y = A.ladder.y, s = WC * sAt(A.ladder.y)
   const lean = (RELIGHT.ladder.lean * Math.PI) / 180
   const len = (y - (BULB.y + 44)) / Math.cos(lean)
   return { x: BULB.x - 30 - len * Math.sin(lean), y, s, k: len / (RELIGHT.ladder.h * s) }
@@ -120,7 +126,7 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
           <Glow x={A.gate2.x + 20} y={GROUND - 40} r={260} color={GOLD.rim} k={0.32 * shown(t, R.crowd, 600)} />
           <Stage t={t} uid={uid} />
           <LampLight lamp={lamp} uid={uid} />
-          <LightOf.Provider value={{ ...GOLD_LIGHT, filter: `${uid}-rim` }}>
+          <LightOf.Provider value={{ ...CREW_LIGHT, filter: `${uid}-rim` }}>
             <Arrivals t={t} life={life} />
             {order.includes('crowd') && <Volunteers t={t} life={life} n={crews.event_ops ?? 1} breath={breath} />}
             {order.includes('garbage') && <Garbage t={t} life={life} n={crews.sanitation ?? 1} breath={breath} />}
@@ -197,10 +203,10 @@ function Volunteers({ t, life, n, breath }: { t: number; life: number; n: number
       {Array.from({ length: n }, (_, j) => {
         const start = R.crowd + rush(j, n, 520, 2)
         const q = ph(t, start, 640, ARRIVE)
-        const x = mix(A.gate2.x + 30 + j * 20, A.gate2.x + 20 + (j - (n - 1) / 2) * 110, q)
+        const x = mix(A.gate2.x + 30 + j * 20, A.gate2.x - 30 + (j - (n - 1) / 2) * 120, q)
         const y = mix(GROUND - 30, GROUND + 6 + (j % 2) * 10, q)
         const there = start + 640
-        return <Crew key={j} kind="volunteer" x={x} y={y} s={WS * sAt(y)} walk={t > start && q < 1 ? (t - start) / 115 : undefined} o={shown(t, start, 140)}
+        return <Crew key={j} kind="volunteer" x={x} y={y} s={WC * sAt(y)} walk={t > start && q < 1 ? (t - start) / 115 : undefined} o={shown(t, start, 140)}
           pose={{ breath: breath(40 + j) }} act={t >= there ? guideAtGate(t - there + life, j + 1) : undefined} />
       })}
     </g>
@@ -215,7 +221,7 @@ function Garbage({ t, life, n, breath }: { t: number; life: number; n: number; b
   const down = R.garbage + 640
   const set = ph(t, down, 160, SMALL)
   const [sx, sy] = landing(t, down + 160)
-  const bs = WS * sAt(by)
+  const bs = WC * sAt(by)
   return (
     <g>
       <Bin x={bx} y={by} s={bs} full={0.12} />
@@ -226,7 +232,7 @@ function Garbage({ t, life, n, breath }: { t: number; life: number; n: number; b
       )}
       <Cart x={cx} y={by + 8} s={bs} roll={(cx - bx) * 0.9} load={t < down ? 1 : 0} o={shown(t, R.garbage, 160)} flip />
       {Array.from({ length: n }, (_, j) => (
-        <Crew key={j} kind="sanitation" x={cx - 70 - j * 50} y={by + 14} s={WS * sAt(by + 14)} flip walk={q > 0 && q < 1 ? (t - R.garbage) / 120 : undefined}
+        <Crew key={j} kind="sanitation" x={cx - 84 - j * 60} y={by + 14} s={WC * sAt(by + 14)} flip walk={q > 0 && q < 1 ? (t - R.garbage) / 120 : undefined}
           o={shown(t, R.garbage, 160)} pose={{ breath: breath(50 + j) }} act={t >= down + 160 ? standReady(900 + t - down - 160, life, 3 + j).pose : undefined} />
       ))}
     </g>
@@ -260,7 +266,7 @@ function Light({ t, life, nE, lamp }: { t: number; life: number; nE: number; lam
 /** Traffic: in the foreground, on the road before Gate 2, an officer walks in with a cone, sets it down, pats it and points the lane on (setCone). */
 function Traffic({ t, life, n }: { t: number; life: number; n: number }): ReactElement {
   const px = A.gate2.x - 170, py = 836
-  const sp = WS * sAt(py)
+  const sp = WC * sAt(py)
   return (
     <g>
       {Array.from({ length: n }, (_, j) => {
@@ -289,7 +295,7 @@ function Traffic({ t, life, n }: { t: number; life: number; n: number }): ReactE
  */
 function Arrivals({ t, life }: { t: number; life: number }): ReactElement {
   const lead = 7
-  const light = { ...GOLD_LIGHT, side: -1 }
+  const light = CROWD_LIGHT
   return (
     <g>
       {FORECOURT.map((row, r) => {
@@ -310,7 +316,7 @@ function Arrivals({ t, life }: { t: number; life: number }): ReactElement {
         const from = { x: A.gate2.x + (j % 2 ? 40 : -40), y: GROUND - 18 }
         const to = { x: mix(A.gate2.x - 60, A.gate2.x + 160, (j + 0.5) / lead), y: 738 + (j % 3) * 8 }
         const x = mix(from.x, to.x, k), y = mix(from.y, to.y, k)
-        return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={y} s={WS * sAt(y)} flip={to.x < from.x} o={shown(t, start, 220)}
+        return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={y} s={WS * sAt(y)} flip={to.x < from.x} o={shown(t, start, 220)} light={CROWD_LIGHT}
           walk={k < 1 ? (t - start) / 125 : undefined} pose={{ ease: 0.7, breath: life > 0 ? 0.5 + 0.5 * sway(90 + j, life, 0.3) : 0 }} />
       })}
     </g>
@@ -333,7 +339,7 @@ const SAFE_GO = roadWomanAtEase(SAFE.stop).x
 function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp: number }): ReactElement | null {
   if (t < SAFE.at) return null
   const k = Math.min(t - SAFE.at, SAFE.stop)
-  const wy = A.woman.y + 6, sw = WS * sAt(wy)
+  const wy = A.woman.y + 6, sw = WC * sAt(wy)
   const x0 = A.woman.x + 40 - SAFE_GO * sw
   const w = roadWomanAtEase(k, SAFE.ease, life)
   const light = lamp > 0.5 ? POOL_LIGHT : undefined
@@ -342,21 +348,21 @@ function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp
       {Array.from({ length: nP }, (_, j) => {
         const p = walkBeside(k, SAFE.ease, life)
         const y = wy - 8 - 6 * j
-        return <Crew key={j} kind="patrol" x={x0 + p.x * sw + 36 + 40 * j} y={y} s={WS * sAt(y)} act={p.pose} light={light} torch={0.4} />
+        return <Crew key={j} kind="patrol" x={x0 + p.x * sw + 48 + 52 * j} y={y} s={WC * sAt(y)} act={p.pose} light={light} torch={0.4} />
       })}
       <Person who="road" x={x0 + w.x * sw} y={wy} s={sw} act={w.pose} light={light} />
     </g>
   )
 }
 
-/** Each action's one figure, small, in the sky over its own thing and tied to it by a line of light; the model's order. */
+/** Each action's one figure, over its own crew and tied to it by a line of light; the model's order. */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
   // Label (screen) and the thing it points at (BCC units); ART's leader joins them, from the line nearest the thing.
   const at: Record<string, { lx: number; ly: number; to: [number, number]; t: number }> = {
-    crowd: { lx: 930, ly: 250, to: [870, 640], t: R.crowd + 700 },
-    garbage: { lx: 1400, ly: 372, to: [A.bins.x - 20, A.bins.y - 40], t: R.garbage + 640 },
-    light: { lx: 470, ly: 214, to: [BULB.x + 10, BULB.y - 4], t: R.light + 900 },
-    traffic: { lx: 560, ly: 700, to: [A.gate2.x - 186, 836 - 90], t: R.traffic + CONE_SET },
+    crowd: { lx: 1060, ly: 268, to: [A.gate2.x - 30, GROUND - 96], t: R.crowd + 700 },
+    garbage: { lx: 1440, ly: 330, to: [A.bins.x + 36, A.bins.y - 110], t: R.garbage + 640 },
+    light: { lx: 520, ly: 214, to: [BULB.x - 34, BULB.y + 96], t: R.light + 900 },
+    traffic: { lx: 520, ly: 760, to: [A.gate2.x - 176, 836 - 120], t: R.traffic + CONE_SET },
   }
   return (
     <g>

@@ -9,6 +9,7 @@ import { BCC_ANCHORS, BccSet } from '../../sets'
 import { CREW_COLOR, Tick } from './cast'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, sway } from './ease'
 import { Haze, LAMP, Sky, TIME } from '../../art'
+import { Glow } from '../../kit'
 import { NIGHTS, NIGHTS_N, NightWindow, ORBIT, orbitAt, ribbonAt, thetaOf } from './props'
 import { M } from './time'
 
@@ -23,29 +24,39 @@ const TICKS = [
   { at: BCC_ANCHORS.cardRoad, color: CREW_COLOR.patrol },
 ]
 
-/** BCC at night, lit and calm, folding into one night. */
+/** Tonight's window at the moment it is born: the size NightWindow draws tonight at s 2.6 (TILE 15 x 17.6, tonight 1.4 times). */
+const BORN = { w: 15 * 2.6 * 1.4, h: 17.6 * 2.6 * 1.4 }
+/** The window the evening is seen through before it shrinks: the hall's door and Gate 2, in a window's proportions. */
+const WIN = { w: 430, h: 430 * (42 / 36) }
+
+/**
+ * BCC at night, lit and calm, becoming one lit window: the dark closes in round the summit night until it is seen
+ * through a window (NightTile's proportions, a soft lamp glow round it), then the window shrinks to one night's size,
+ * warming to tonight's amber as it goes, and tonight's NightTile takes its place.
+ */
 export function Evening({ t, view, uid }: { t: number; view: View; uid: string }): ReactElement | null {
-  if (t >= M.born) return null
+  if (t >= M.born + 40) return null
   const antic = ph(t, M.antic, M.foldA - M.antic, SMALL)
-  const sy = t < M.foldA ? 1 + 0.015 * antic : mix(1.015, 0.045, ph(t, M.foldA, M.foldB - M.foldA, LEAVE))
-  const sx = mix(1, 0.03, ph(t, M.foldB, M.born - M.foldB, ARRIVE))
-  const zoom = mix(1, 0.94, ph(t, M.antic, M.born - M.antic, CAM))
-  const warm = clamp01((1 - sy) * 1.3)
+  const close = ph(t, M.foldA, M.foldB - M.foldA, CAM)
+  const shrink = ph(t, M.foldB, M.born - M.foldB, (u) => u * u * u)
+  const W = mix(view.w * 1.2, WIN.w, close), H = mix(view.h * 1.2, WIN.h, close)
+  const k = mix(1, BORN.w / WIN.w, shrink)
+  const warm = Math.pow(shrink, 1.4)
+  const rx = mix(0, 26, close)
   return (
-    <g transform={`translate(${FOLD.x} ${FOLD.y}) scale(${(sx * zoom).toFixed(4)} ${(sy * zoom).toFixed(4)}) translate(${-FOLD.x} ${-FOLD.y})`}>
-      <BccSet time="night" lamp={1} calm={1} view={view} uid={`${uid}-eve`} />
-      {TICKS.map((k, i) => (
-        <Tick key={i} x={k.at.x} y={k.at.y - 6 * antic} color={k.color} />
-      ))}
-      {/* The band of light it folds into: amber only as it thins, brightest along the fold, soft at its edges. */}
+    <g transform={`translate(${FOLD.x} ${FOLD.y}) scale(${k.toFixed(4)}) translate(${-FOLD.x} ${-FOLD.y})`}>
       <defs>
-        <linearGradient id={`${uid}-band`} x1="0" y1={view.y} x2="0" y2={view.y + view.h} gradientUnits="userSpaceOnUse">
-          <stop offset={0} stopColor={LAMP.amber} stopOpacity={0} />
-          <stop offset={clamp01((FOLD.y - view.y) / view.h)} stopColor={LAMP.glass} stopOpacity={1} />
-          <stop offset={1} stopColor={LAMP.amber} stopOpacity={0} />
-        </linearGradient>
+        <clipPath id={`${uid}-win`}><rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} rx={rx} /></clipPath>
       </defs>
-      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={`url(#${uid}-band)`} opacity={0.9 * Math.pow(warm, 2.2)} />
+      {close > 0.02 && <Glow x={FOLD.x} y={FOLD.y} r={Math.max(W, H) * 0.9} color={LAMP.glass} k={0.35 * close} />}
+      <g clipPath={`url(#${uid}-win)`}>
+        <BccSet time="night" lamp={1} calm={1} view={view} uid={`${uid}-eve`} />
+        {TICKS.map((q, i) => (
+          <Tick key={i} x={q.at.x} y={q.at.y - 6 * antic} color={q.color} o={1 - close} />
+        ))}
+        {/* The night warms to tonight's amber as the window shrinks to one night. */}
+        <rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} fill={LAMP.amber} opacity={warm} />
+      </g>
     </g>
   )
 }
@@ -130,8 +141,8 @@ function LapFront({ t }: { t: number }): ReactElement | null {
 
 /** Tonight's night: born from the fold, flies to the ribbon's end, rides the wrap to the front of the orbit. */
 function Tonight({ t, life }: { t: number; life: number }): ReactElement | null {
-  if (t < M.foldB + 150) return null
-  const born = ph(t, M.foldB + 150, M.born - M.foldB, ARRIVE)
+  if (t < M.born) return null
+  const born = ph(t, M.born, 300, ARRIVE)
   const end = ribbonAt(NIGHTS_N)
   let x = FOLD.x, y = FOLD.y, s = mix(2.6, 1.9, born), r = 0
   if (t >= M.fly && t < M.wrap) {
