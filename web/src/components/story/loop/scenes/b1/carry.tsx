@@ -6,7 +6,7 @@
 // Drawn on the frame, outside the camera: it starts on the frame where the ring left it and ends on the world's place.
 import { arrivalLightsOnStage } from '../../engine/arrival'
 import { LIGHT } from '../../art'
-import { Glow, Lights, lensAt, phase, type Shot } from '../../kit'
+import { Glow, lensAt, phase, type Shot } from '../../kit'
 import type { View } from '../../engine/kit'
 import { CARD, onFrame } from './staging'
 
@@ -55,9 +55,6 @@ export function Carry({ t, life, view, shots, dips }: { t: number; life: number;
           <circle cx={l.x} cy={l.y} r={l.r * 0.45} fill="#FFF6DC" opacity={0.9} />
         </g>
       ))}
-      <Lights mode={LIGHT.bloom.world} blur={LIGHT.bloom.blur}>
-        {lights.map((l) => l && <circle key={l.id} cx={l.x} cy={l.y} r={l.r * 1.3} fill={l.color} opacity={l.o} />)}
-      </Lights>
     </g>
   )
 }

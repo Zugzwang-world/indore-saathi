@@ -8,7 +8,7 @@ import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
 import { LIGHT, Label, PHONE, REPORT_LIGHT } from '../../art'
 import { POSE, ReportCard, walk, type Pose } from '../../cast'
-import { Camera, Glow, Layer, Lights, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
+import { Camera, Glow, Layer, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc, type BccState } from './bcc'
 import { Carry } from './carry'
 import { CARD, FRAME, SPOT } from './staging'
@@ -151,19 +151,26 @@ export function Cards({ t, shots, view, life, o = 1 }: { t: number; shots: Shot[
           </g>
         )
       })}
-      <Lights mode={LIGHT.bloom.world} blur={LIGHT.bloom.blur}>
-        {IDS.map((id) => {
-          const c = cardAt(id, t)
-          if (!c) return null
-          const [px, py] = CARD[id].phone
-          return (
-            <g key={id}>
-              {c.bead > 0 && <circle cx={c.x} cy={c.y} r={12 / z} fill={REPORT_LIGHT[id]} opacity={c.bead} />}
-              <circle cx={px} cy={py} r={8 / z} fill={PHONE.screen} opacity={Math.max(c.bead, 0.4)} />
-            </g>
-          )
-        })}
-      </Lights>
+    </Layer>
+  )
+}
+
+/** The sparks and the phones' screens as light sources, for the set's one bloom (Bcc's glow). */
+export function CardSparks({ t, shots, view }: { t: number; shots: Shot[]; view: SceneArgs['view'] }) {
+  const z = lensAt(t, shots, view).zoom
+  return (
+    <Layer depth={0.5}>
+      {IDS.map((id) => {
+        const c = cardAt(id, t)
+        if (!c) return null
+        const [px, py] = CARD[id].phone
+        return (
+          <g key={id}>
+            {c.bead > 0 && <circle cx={c.x} cy={c.y} r={12 / z} fill={REPORT_LIGHT[id]} opacity={c.bead} />}
+            <circle cx={px} cy={py} r={8 / z} fill={PHONE.screen} opacity={Math.max(c.bead, 0.4)} />
+          </g>
+        )
+      })}
     </Layer>
   )
 }
@@ -174,7 +181,7 @@ export function ThreeReports(a: SceneArgs) {
   return (
     <g>
       <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 3 : 0}>
-        <Bcc {...evening(t, a.life, a.view)} />
+        <Bcc {...evening(t, a.life, a.view)} glow={<CardSparks t={t} shots={SHOTS} view={a.view} />} />
         <Cards t={t} shots={SHOTS} view={a.view} life={a.life} />
       </Camera>
       <Carry t={t} life={a.life} view={a.view} shots={SHOTS} dips={{ garbage: FLIGHT.garbage.dip, traffic: FLIGHT.traffic.dip, dark: FLIGHT.dark.dip }} />
