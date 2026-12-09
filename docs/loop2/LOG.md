@@ -1265,3 +1265,25 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
     - the closing page built in 7.2 s;
     - every step is inside the frame budget on a production build (highest median 11.2 ms on 6.2, worst frame 29.5 ms on 5.2).
   - **Watch:** the run is now 4 s under its 115 s cap. No step may grow before the freeze.
+- 04:21 **S4's list 10 merged** (`58150e9`).
+  - **6.1:** the street folds into a card that arcs into History; the ring is at 1.45; there is no `quiet`.
+  - **6.2:** the ring pours into the chief's lantern; the nights fan as halos with large "1" and "13"; "12.6×" sits on the gold cloud; the ×1.9 tags leave before the hold.
+  - **6.3:** the clock sits on BCC's gate, then a corner clock goes to 18:00; dusk; the woman glances at the lit lamp and walks on, her phone away; vest glow, no rims.
+  - **Checks:** words 0, overlap 0 on nine screens, perf inside the budget.
+- 04:21 **LOOP's list 14 merged** (`532b159`), the last before the freeze.
+  - **The arrival:**
+    - the stops pop as the ball reaches them;
+    - the council rises after History, labelled "One chief, eight AI agents" (the number from FIGS);
+    - the return path waits for Forecast's lamp, and "Forecast" sits above its lamp;
+    - the crews leave 700 ms apart and settle in a row in front of BCC;
+    - the woman stands right of Report;
+    - the sky dims as the crews go out.
+  - **The closing page:**
+    - the wordmark gets its own beat at 6.55 s, with no ghost outline, and the page dims to 84%;
+    - 2036's wards are lit by a glow along the chain;
+    - the horizon pictures are larger;
+    - the loop's year marks are quieter.
+  - **The Ring takes `hits`.**
+  - **Checks:** timing passes on the lead's server; the arrival is whole at 3.4 s; the closing page settles at 7.7 of 8 s. That leaves 0.3 s spare, so nothing more may be added to it.
+- 04:21 **Round 8 stranger on beats 2 and 3: 4 of 4.** 3.2: "shrinks into one row of 18 signals for a single place, time slot and night (BCC Food Court, 18:00 to 21:00, 5 Sep, 8 reports that night), which then copies out into a grid that grows to 180 days, 56 places and 20,155 reports".
+- 04:21 **Round 9 stranger on beat 6: 3 of 3.** 6.3: "the model never saw this summit but learned from 13 simulated event nights and, on 28 hidden nights, named more trouble spots than the best simple rule".
