@@ -57,3 +57,6 @@ figcaption { padding: 5px 8px; font: 600 13px/1.3 var(--font-text); color: var(-
    size would swell past the ring and overlap. On a tile the ring's labels (stops and years) are hidden; the stage is
    unchanged. */
 .dv-tile svg[aria-label="The loop"] text { display: none; }
+/* On the board's many tiles the skin's own layers (will-change) are too many for Chromium to raster in one full-page
+   shot (bands and scenes went missing far down the storyboard): a tile paints them flat. */
+.dv-tile .lp-grain, .dv-tile .lp-edge { will-change: auto; }
