@@ -131,7 +131,7 @@ export function CityWindow({ x, y, o = 1, tip = 0, ticks = 0, moon = 0 }: { x: n
   return (
     <g opacity={o}>
       <path d={`M${m.x} ${m.y - m.r}A${m.r} ${m.r} 0 1 0 ${m.x} ${m.y + m.r}A${m.r * 0.72} ${m.r} 0 1 1 ${m.x} ${m.y - m.r}Z`} fill="#F6E7C8" />
-      <CalendarPage x={x - 30} y={y + 4} s={0.42} r={-8 + 22 * tip} />
+      <CalendarPage x={x - 30} y={y + 4} s={0.46} r={-8 + 22 * tip} />
       {moon > 0 && <circle cx={m.x} cy={m.y} r={m.r * 2.2} fill="#F6E7C8" opacity={0.22 * moon} />}
       <g transform={`${tf(x + 34, y + 48)} scale(0.72)`}>
         <rect x={-46} y={-34} width={92} height={62} rx={8} fill="#2A2146" stroke="#C9A25C" strokeWidth={3} />
