@@ -17,12 +17,12 @@ import { cellDx } from '../b2/model'
  *  cloud overhead, the venue at the street's end, a bin filling as people pass at the kerb, people and crews in front.
  *  (x, y) the thing; (lx, ly) its name, once. */
 export const INGREDIENTS = [
-  { key: 'places_real', at: 1700, x: 450, y: 420, lx: 450, ly: 548 },
-  { key: 'festivals', at: 2470, x: 800, y: 404, lx: 800, ly: 330 },
-  { key: 'monsoon', at: 2710, x: 1150, y: 270, lx: 1150, ly: 418 },
-  { key: 'events', at: 2900, x: 800, y: 548, lx: 800, ly: 640 },
-  { key: 'behaves', at: 3070, x: 560, y: 640, lx: 520, ly: 742 },
-  { key: 'people', at: 4100, x: 1080, y: 600, lx: 1220, ly: 742 },
+  { key: 'places_real', at: 1500, x: 450, y: 420, lx: 450, ly: 548 },
+  { key: 'festivals', at: 2900, x: 800, y: 404, lx: 800, ly: 330 },
+  { key: 'monsoon', at: 4300, x: 1150, y: 270, lx: 1150, ly: 418 },
+  { key: 'events', at: 4500, x: 800, y: 548, lx: 800, ly: 640 },
+  { key: 'behaves', at: 4700, x: 560, y: 640, lx: 520, ly: 742 },
+  { key: 'people', at: 4900, x: 1080, y: 600, lx: 1220, ly: 742 },
 ] as const
 
 /** The street: a road running back to the venue, roofs on both sides with a few lit windows (one static path each). */
@@ -162,7 +162,9 @@ function People({ t, life }: { t: number; life: number }) {
 
 /** Staging by light: the newest ingredient leads (a little large, on its own warm light) while the earlier ones step
  *  back; once all six are in (ALL_IN) they come back together and the light gathers where they will pour. */
-const ALL_IN = 5400
+const ALL_IN = 6300
+/** The three beats' captions (the lead's list 4): one large caption each; the one before dims as the next comes. */
+const CAPTION: Record<string, number | undefined> = { places_real: 2900, festivals: 4300, behaves: undefined }
 export function PutIn({ t, life, say }: { t: number; life: number; say: (k: string) => string }) {
   if (t > POUR_END) return null
   const gather = phase(t, ALL_IN + 200, 900, 'inOut') * (1 - phase(t, POUR_END - 600, 500, 'in'))
@@ -207,7 +209,10 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
             {lead > 0 && <ellipse cx={g.x} cy={g.y + 70} rx={170} ry={46} fill="url(#s2-lead)" opacity={lead} />}
             <g opacity={p * (1 - c01(pu * 1.3))} transform={`translate(${g.x} ${g.y + rise}) scale(${big})`}>{draw()}</g>
             {drop > 0 && <circle cx={px} cy={py} r={10} fill={LAMP.amber} opacity={drop} />}
-            <Label x={g.lx} y={g.ly} text={say(g.key)} size={32} weight={800} o={p * (1 - phase(t, 8000, 300, 'in'))} />
+            {g.key in CAPTION && (
+              <Label x={g.lx} y={g.ly} text={say(g.key)} size={44} weight={900}
+                o={p * (1 - 0.6 * phase(t, CAPTION[g.key] ?? Infinity, 400, 'inOut')) * (1 - phase(t, 8000, 300, 'in'))} />
+            )}
           </g>
         )
       })}
