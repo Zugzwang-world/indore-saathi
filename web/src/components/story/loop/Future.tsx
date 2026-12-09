@@ -41,6 +41,8 @@ const AT = {
   legs: [2150, 2950],
   /** the years step back so the name and the hook carry the last frame */
   dim: 5700,
+  /** one ball leaves the loop at Forecast, runs the horizon and lands as 2026's lamp switching on (its u 620) */
+  ball: [1180, 2020],
   fly: 5600,
   name: 6550,
   tagline: 6850,
@@ -90,6 +92,41 @@ function Listen({ text }: { text: string }) {
 /** born before he enters: far ahead of the life clock, so every arrival is still at its start. */
 const NOT_YET = 1e9
 
+/** The plan grows out of the loop: one ball leaves the closing ring at Forecast, rises to the horizon, runs along it and
+ *  climbs 2026's lamp, landing as the lamp switches on. `path` is in px from the section (measured); a picture of life. */
+function Ball({ path, born }: { path: [number, number][]; born: number }) {
+  const life = useLife()
+  const t = life - born
+  const [t0, t1] = AT.ball
+  if (path.length < 2 || t < t0 - 60 || t > t1 + 260) return null
+  const len: number[] = [0]
+  for (let i = 1; i < path.length; i++) len.push(len[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]))
+  const L = len[len.length - 1]
+  const at = (ms: number) => {
+    const x = Math.max(0, Math.min(1, (ms - t0) / (t1 - t0)))
+    const e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+    const s = e * L
+    let i = 1
+    while (i < len.length - 1 && len[i] < s) i++
+    const f = (s - len[i - 1]) / Math.max(1e-6, len[i] - len[i - 1])
+    return [path[i - 1][0] + (path[i][0] - path[i - 1][0]) * f, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * f]
+  }
+  const o = smooth((t - t0 + 60) / 120) * (1 - smooth((t - t1) / 240))
+  const head = at(t)
+  return (
+    <svg className="lp-f-ball" aria-hidden="true">
+      <g opacity={o}>
+        {[7, 6, 5, 4, 3, 2, 1].map((k) => {
+          const p = at(t - k * 26)
+          return <circle key={k} cx={p[0]} cy={p[1]} r={6 - k * 0.6} fill={LAMP.amber} opacity={0.7 - k * 0.08} />
+        })}
+        <Glow x={head[0]} y={head[1]} r={46} color={LAMP.amber} k={1} />
+        <circle cx={head[0]} cy={head[1]} r={7} fill="#FFF3D6" />
+      </g>
+    </svg>
+  )
+}
+
 export default function Future(p: { arrived: boolean; still?: boolean }) {
   const reduced = useReduced()
   const build = p.arrived && !p.still && !reduced
@@ -104,6 +141,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
   // variables in px from the section
   const sec = useRef<HTMLElement | null>(null)
   const [skyTop, setSkyTop] = useState<number | undefined>(undefined)
+  const [ball, setBall] = useState<[number, number][]>([])
   const [fly, setFly] = useState<{ spark: CSSProperties; spark0: CSSProperties; ring: CSSProperties; legs: CSSProperties[] }>({ spark: {}, spark0: {}, ring: {}, legs: [] })
   useLayoutEffect(() => {
     const s = sec.current
@@ -156,6 +194,16 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
         ring = fly1(from0, to1, S.height * 0.12)
         // one light: it leaves the loop's Report stop and runs along the horizon, to the lamp, the hall, then the wards
         spark0 = arc(ringAt(0, -250), [lamp.x, lamp.y], S.height * 0.05)
+        // the ball's road: up from Forecast's lamp on the ring to the horizon, along it, and up 2026's lamp post
+        const A0 = arts[0], k0b = Math.min(A0.width / 156, A0.height / 150)
+        const ox = A0.left + (A0.width - 156 * k0b) / 2 - S.left, oy = A0.top + (A0.height - 150 * k0b) - S.top
+        const lx = ox + (149.1 - 72) * k0b, ly = oy + 40.6 * k0b, hz = oy + 140 * k0b
+        const [fx, fy] = ringAt(-390, -150)
+        const road: [number, number][] = []
+        for (let i = 0; i <= 10; i++) { const u = i / 10; road.push([fx + 70 * u * u, fy + (hz + 7 - fy) * (2 * u - u * u)]) }
+        road.push([lx - 14, hz + 7])
+        for (let i = 1; i <= 6; i++) { const u = i / 6; road.push([lx - 14 + 14 * (2 * u - u * u), hz + 7 + (ly - hz - 7) * u * u]) }
+        setBall(road)
         const hall = inArt(1), wards = inArt(2)
         legs = [arc([lamp.x, lamp.y], [hall.x, hall.y], S.height * 0.03), arc([hall.x, hall.y], [wards.x, wards.y], S.height * 0.03)]
       }
@@ -170,6 +218,7 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
 
   return (
     <section ref={sec} className={`lp-future${build ? ' is-build' : ''}`} aria-labelledby="lp-f-title" style={{ ['--lp-f-nameat' as string]: `${AT.name}ms` }}>
+      {build && <Ball path={ball} born={born} />}
       <div className="lp-f-in">
         <div className="lp-f-left">
           <FutureRing build={build} born={born} skyTop={skyTop} />
