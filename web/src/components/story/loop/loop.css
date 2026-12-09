@@ -14,6 +14,8 @@
 .lp-slot { position: absolute; inset: 0; }
 .lp-slot-pre { visibility: hidden; pointer-events: none; }
 .lp-slot-pre * { animation-play-state: paused !important; }
+.lp-futurebox.lp-pre { visibility: hidden; pointer-events: none; }
+.lp-futurebox.lp-pre, .lp-futurebox.lp-pre * { animation-play-state: paused !important; }
 .lp-slot-leaving { z-index: 1; pointer-events: none; will-change: opacity, transform; }
 .lp-scenebox > .lp-edge { z-index: 2; }
 /* Leaving, its pictures show without their words and the words layer (a clone made at the hold) shows only the words. */
@@ -72,7 +74,7 @@
 .lp-lines { display: grid; grid-template-columns: minmax(0, 1fr); }
 .lp-lines > .lp-line { grid-area: 1 / 1; }
 .lp-line-in { animation: lp-in 360ms ease both; }
-.lp-line-out { animation: lp-out 360ms ease both; pointer-events: none; }
+.lp-line-out { animation: lp-out 150ms ease both; pointer-events: none; }
 
 /* The phone: the head, the label, the six beats' last frames, the closing page. */
 .lp-narrow { display: grid; gap: 22px; height: auto; }

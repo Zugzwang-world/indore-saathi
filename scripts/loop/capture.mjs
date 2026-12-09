@@ -383,7 +383,7 @@ async function perf() {
   const [w, h] = sizeOf('1920x1080')
   const beats = beatArg !== undefined ? [Number(beatArg)] : [1, 2, 3, 4, 5, 6]
   report.perf = []
-  if (opt('handoffs', false)) return perfHandoffs(w, h, beats)
+  if (opt('handoffs', false)) return perfHandoffs(w, h, beatArg !== undefined ? beats : [1, 2, 3, 4, 5, 6, 7])
   for (const n of beats) {
     const probe = await open(w, h, `beat=${n}&capture`)
     const info = await sceneInfo(probe.page)
@@ -477,7 +477,7 @@ async function perfHandoffs(w, h, beats) {
       const hb = [...held].sort((x, y) => x - y)
       return { hold: +hb[hb.length - 1].toFixed(1), holdAt: Math.round(held.indexOf(hb[hb.length - 1]) * fr), first: +work[0].toFixed(1), median: +b[Math.floor(b.length / 2)].toFixed(1), worst: +b[b.length - 1].toFixed(1), over: work.filter((x) => x > 33).length, worstAt: work.indexOf(b[b.length - 1]), frames: work.map((x) => +x.toFixed(1)) }
     }, [at, 1000 / 60])
-    const line = `hand-off into ${at}.1 at ${w}x${h}: the hold's worst frame ${res.hold} ms (${res.holdAt} ms in); first frame ${res.first} ms, median ${res.median}, worst ${res.worst} (frame ${res.worstAt + 1}), ${res.over} of 24 over 33 ms`
+    const line = `hand-off into ${at === 7 ? 'the closing page' : `${at}.1`} at ${w}x${h}: the hold's worst frame ${res.hold} ms (${res.holdAt} ms in); first frame ${res.first} ms, median ${res.median}, worst ${res.worst} (frame ${res.worstAt + 1}), ${res.over} of 24 over 33 ms`
     console.log(line)
     report.perf.push({ into: at, line, ...res })
   }
@@ -486,8 +486,18 @@ async function perfHandoffs(w, h, beats) {
 }
 
 /** Frames at 30 fps from the capture clocks into dir from index i; returns the next index. */
+/** The films' own clock (ms of film), for CSS animations: each runs from the frame the film first saw it, as it does on
+ *  the page, so an animation started at a beat's start (the band's title coming in) is not started again at every step. */
+let filmT = 0, filmSince = null
+const filmAnimations = (page, t) => page.evaluate((now) => {
+  for (const a of document.getAnimations()) { a.pause(); if (a.__born === undefined) a.__born = now; a.currentTime = now - a.__born }
+}, t)
+
 async function shoot(page, dir, i, sinceChange) {
-  await setAnimations(page, sinceChange)
+  // sinceChange counts from the step's start; going back (a new step) is one frame of film
+  filmT += filmSince === null ? 0 : sinceChange > filmSince ? sinceChange - filmSince : FRAME
+  filmSince = sinceChange
+  await filmAnimations(page, filmT)
   await page.screenshot({ path: join(dir, `f${pad(i, 6)}.jpg`), type: 'jpeg', quality: 90 })
   return i + 1
 }
@@ -1277,6 +1287,38 @@ async function slots() {
     if (r.handSlots === 2 && r.handLeaving && r.afterSlots === 1) ok(`${at} > ${at + 1}.1: leaving and live, then the live one alone at 400 ms`)
     else fail(`${at} > ${at + 1}.1: ${JSON.stringify(r)}`)
   }
+  // The closing page: hidden from PRE_AFTER_MS into 6.3's hold, its life held (no DOM change), shown on the press.
+  const clo = await page.evaluate(async () => {
+    window.__loop.go(6, 0, false)
+    const ends = (window.__scene?.steps ?? []).map((s) => s.end)
+    window.__loop.go(6, ends.length - 1, false)
+    const end = ends[ends.length - 1], k = ends.length - 1
+    window.__seek(end, 5000, k)
+    const early = document.querySelectorAll('.lp-futurebox').length
+    window.__seek(end, 6000, k)
+    await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d)))
+    const box = document.querySelector('.lp-futurebox.lp-pre')
+    const out = { early, pre: Boolean(box), vis: box ? getComputedStyle(box).visibility : '', inert: box?.hasAttribute('inert') ?? false, anims: 0, moving: 0, muts: 0 }
+    if (box) {
+      const an = document.getAnimations().filter((x) => box === x.effect?.target || box.contains(x.effect?.target))
+      out.anims = an.length
+      out.moving = an.filter((x) => x.playState !== 'paused' || (x.currentTime ?? 0) > 0).length
+      const mo = new MutationObserver((m) => { out.muts += m.length })
+      mo.observe(box, { subtree: true, attributes: true, childList: true, characterData: true })
+      for (let i = 0; i < 30; i++) window.__seek(end, 6000 + 16 * (i + 1), k)
+      await new Promise((d) => setTimeout(d, 0))
+      mo.disconnect()
+    }
+    window.__loop.next()
+    window.__tick(16)
+    await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d)))
+    const shown = document.querySelector('.lp-futurebox')
+    out.shown = Boolean(shown && !shown.classList.contains('lp-pre') && getComputedStyle(shown).visibility === 'visible')
+    out.running = shown ? document.getAnimations().filter((x) => shown.contains(x.effect?.target) && x.playState === 'running').length : 0
+    return out
+  })
+  if (clo.early === 0 && clo.pre && clo.vis === 'hidden' && clo.inert && clo.moving === 0 && clo.muts === 0 && clo.shown) ok(`6.last held: the closing page hidden from 600 ms, inert, ${clo.anims} CSS animations paused at 0, no DOM change over 30 ticks; shown on the press (${clo.running} animations running)`)
+  else fail(`closing: ${JSON.stringify(clo)}`)
   // ← and PageUp step back (the page's key listener, as a presenter's clicker sends them).
   for (const key of ['ArrowLeft', 'PageUp']) {
     const before = await page.evaluate(() => { window.__loop.go(3, 0, false); window.__loop.go(3, 1, false); return window.__loop.snap() })

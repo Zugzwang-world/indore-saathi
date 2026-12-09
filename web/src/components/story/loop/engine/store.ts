@@ -13,7 +13,7 @@
 // start, window.__tick(ms) adds wall ms to life and (times the step's rate) to t, window.__seek(ms, life?) puts the beat at
 // its own ms (and life at `life`, default ms). window.__scene = { beat, step, steps, duration, rate, time() };
 // window.__loop = { next, prev, go, snap }.
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore, createContext, useContext } from 'react'
 import { flushSync } from 'react-dom'
 import { fill, words } from '../figs'
 import { BEATS } from '../scenes'
@@ -162,9 +162,20 @@ export function lifeVisible(v: boolean) {
   if (v) lifeStart()
 }
 /** The life clock's ms: 0 under reduced motion. Re-renders on every frame while it runs. */
+const lifeSub = (f: () => void) => { life.subs.add(f); return () => { life.subs.delete(f) } }
+const lifeGet = () => life.t
+const noSub = () => () => {}
+/** A subtree mounted ahead, hidden (the closing page from 6.3's hold): useLife there gives this life and subscribes to
+ *  nothing, so it runs no clock until the value is null again. */
+export const LifeHold = createContext<number | null>(null)
 export function useLife(): number {
-  const t = useSyncExternalStore((f) => { life.subs.add(f); return () => { life.subs.delete(f) } }, () => life.t, () => life.t)
+  const hold = useContext(LifeHold)
+  const t = useSyncExternalStore(hold === null ? lifeSub : noSub, hold === null ? lifeGet : () => hold, hold === null ? lifeGet : () => hold)
   return reducedNow() ? 0 : t
+}
+/** The life clock only while `on` (the closing page's pre-mount waits PRE_AFTER_MS of it into 6.3's hold). */
+export function useLifeWhile(on: boolean): number {
+  return useSyncExternalStore(on ? lifeSub : noSub, lifeGet, lifeGet)
 }
 export const lifeNow = () => (reducedNow() ? 0 : life.t)
 
@@ -239,6 +250,10 @@ export function ringWords(s: LoopSnap): number {
  *  mounts it PRE_AFTER_MS of life later, so the mount never lands on the frame the hold lands. */
 export const ARRIVAL_BUILT_MS = 4400
 export const PRE_AFTER_MS = 600
+/** The closing page is due to mount ahead (LoopPanel's ClosingBox): beat 6's last step holds, not under reduced motion. */
+export function closingDue(s: LoopSnap): boolean {
+  return s.at === 6 && s.state === 'held' && s.step === stepsOf(6).length - 1 && !reducedNow()
+}
 export function preOf(s: LoopSnap, lifeMs: number): number | null {
   if (reducedNow()) return null
   if (s.at === 0) return lifeMs >= ARRIVAL_BUILT_MS ? 1 : null
