@@ -6,7 +6,8 @@
 //
 //   node scripts/loop/check.mjs URL [--size 1920x1080] [--shots DIR] [--wait MS] [--json]
 //
-//   URL  the loop's dev page (http://localhost:5403/): each step is opened as ?beat=N&step=K&still, the arrival and the
+//   URL  the loop's dev page (http://localhost:5403/): each step is opened as ?beat=N&step=K&still (K from 1; the
+//        bar is not read), the arrival and the
 //        closing page as ?chapter (the closing page through window.__loop.go(7)); or the site (https://…vercel.app,
 //        http://localhost:5173): chapter 6 is opened with ?chapter=6 and every screen is reached through window.__loop.go.
 //   --size     the window (default 1920x1080).   --shots DIR   a PNG of each screen checked (arrival.png, b1-s1.png …, closing.png).
@@ -77,8 +78,8 @@ const open = async (u) => {
   await page.waitForFunction(() => Boolean(window.__loop), null, { timeout: 30000 }).catch(() => {});
   return page.evaluate(() => Boolean(window.__loop));
 };
-/** window.__loop.go(at, step, play): round 2's signature; round 1's was go(at, play). */
-const go = (at, step) => page.evaluate(([a, s]) => (window.__loop.go.length >= 3 ? window.__loop.go(a, s, false) : window.__loop.go(a, false)), [at, step]);
+/** window.__loop.go(at, step, play): step from 0; play false lands on its end frame, held. */
+const go = (at, step) => page.evaluate(([a, s]) => window.__loop.go(a, s, false), [at, step]);
 
 /** Every visible text on screen: its numbers, with the text they sit in. */
 const onScreen = () => page.evaluate(() => {
@@ -101,7 +102,7 @@ const onScreen = () => page.evaluate(() => {
     if (!s || !/\d/.test(s)) continue;
     const el = n.parentElement;
     if (!el || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TITLE', 'title'].includes(el.tagName)) continue;
-    if (el.closest('[data-dev], .dv-bar, .dv-note')) continue; // the dev page's own controls (scrub bar, beat and step picker)
+    if (el.closest('[data-dev], .dv-bar, .dv-note, .dv-steps, .dv-links, .dv-t')) continue; // the dev page's own controls (scrub bar, beat and step picker)
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) continue;
     if (r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) continue;
@@ -142,7 +143,7 @@ await look('arrival');
 for (let b = 1; b <= 6; b++) {
   for (let k = 0; k < stepsN[b - 1]; k++) {
     if (dev) {
-      if (!(await open(urlFor({ beat: String(b), step: String(k), still: '' })))) { report.push({ screen: `b${b}-s${k + 1}`, numbers: 0, strays: [], missing: true }); continue; }
+      if (!(await open(urlFor({ beat: String(b), step: String(k + 1), still: '' })))) { report.push({ screen: `b${b}-s${k + 1}`, numbers: 0, strays: [], missing: true }); continue; }
     } else await go(b, k);
     await page.waitForTimeout(dev ? 600 : 900);
     await look(`b${b}-s${k + 1}`);
