@@ -2,27 +2,30 @@
 // which has seen one event night at BCC, expects one report and sends one crew, and guesses; on day 90, having seen
 // thirteen, it expects nineteen reports and sends three crews. Two arches onto the same BCC at the same scale (Gate 2 at
 // their centre): things and people in proportion, never bars. Every count from the files: the nights by date
-// (summit.plan.train), the people from PLAN_DAY1_CROWD and PLAN_DAY90_CROWD, the crews by crews_for's rule.
+// (summit.plan.train), the people from PLAN_DAY1_CROWD and PLAN_DAY90_CROWD, the crews from PLAN_DAY1_CROWD_CREWS and PLAN_DAY90_CROWD_CREWS.
 import type { ReactElement, ReactNode } from 'react'
 import type { CitizenWho } from '../../cast'
 import { C, GROUND, SAFE_W } from '../../engine/kit'
 import type { View } from '../../engine/kit'
 import type { Summit } from '../../data'
 import { BCC_ANCHORS, BccSet } from '../../sets'
-import { Chief, Crew, Person } from './cast'
-import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, mix, ph, rand, rush, shown, sway } from './ease'
-import { Label, NIGHTS, NightWindow, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
+import { Chief, Crew, LightOf, Person, type Light } from './cast'
+import { Crowd, crowdPhones, type CrowdProps } from '../../cast'
+import { Lights, anticipate } from '../../kit'
+import { ARCH as ART_ARCH, BRASS, LAMP, mixLab } from '../../art'
+import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, rush, shown, sway } from './ease'
+import { Label, NIGHTS, NightWindow, TILE, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
 import { Q } from './time'
 
 /** The two arches, in safe units. Their insides show BCC at INSIDE.k of full size, FOCUS (Gate 2) at the arch's centre. */
 export const ARCH = { w: 560, h: 410, foot: GROUND, crown: GROUND - 410 }
 export const ARCH_X = [SAFE_W * 0.2625, SAFE_W * 0.7375] as const
-export const INSIDE = { k: 0.75, ground: GROUND - 40 }
+export const INSIDE = { k: 0.88, ground: GROUND - 34 }
 export const FOCUS = { x: BCC_ANCHORS.gate2.x, y: GROUND }
 const WS = WORLD.s
 
-/** crews_for's rule (model code; the brief's appendix B): min(3, max(1, ceil(evening reports / 2))). */
-export const crewsFor = (n: number) => Math.min(3, Math.max(1, Math.ceil(n / 2)))
+/** The crews each side sends for the crowd, as FIGS read them from the model code's crews_for (model/write_decisions.py). */
+const crewsOf = (fig: (k: string) => string, key: string, fallback?: number) => Math.max(1, int(fig(key)) || fallback || 1)
 const int = (s: string) => Math.round(Number(String(s).replace(/,/g, ''))) || 0
 
 /** The transform that puts BCC's safe-area picture inside arch `side` (0 Day 1, 1 Day 90). */
@@ -51,22 +54,38 @@ export interface QArgs { t: number; life: number; view: View; uid: string; fig: 
 
 const breathOf = (seed: number, life: number) => (life > 0 ? 0.5 + 0.5 * sway(seed, life, 0.35) : 0)
 
+/** Day 90's crowd in three rows, back (0) to front (2); row r holds every third of the count, and of the lit phones. */
+const DAY90_ROWS = [0, 1, 2]
+const rowCount = (n: number, r: number) => Math.floor(n / 3) + (r < n % 3 ? 1 : 0)
+/** How many of row r's phones are lit when `lit` of the whole crowd are: the reports come in across the rows in turn. */
+const litIn = (n: number, r: number, lit: number) => Math.min(rowCount(n, r), Math.floor(lit / 3) + (r < lit % 3 ? 1 : 0))
+
 /** Day 90's answer, in BCC units: the expected crowd with its lit phones, and the crews. Step 3 draws it too, fading. */
 export function Day90People({ t, life, fig, summit, o = 1 }: { t: number; life: number; fig: (k: string) => string; summit: Summit; o?: number }): ReactElement | null {
   if (o <= 0.001) return null
   const n90 = Math.max(1, int(fig('PLAN_DAY90_CROWD')))
-  const c90 = summit.plan.crews.event_ops ?? crewsFor(summit.plan.day90.crowd.event)
+  const c90 = crewsOf(fig, 'PLAN_DAY90_CROWD_CREWS', summit.plan.crews.event_ops)
+  const lit = Math.round(n90 * ph(t, Q.day90 + 700, 1300))
+  const rows = DAY90_ROWS.map((r) => {
+    const y = GROUND - 12 + r * 22, s = WS * sAt(y), at = Q.day90 + 150 + (2 - r) * 160
+    const props: CrowdProps = {
+      x: FOCUS.x + (r - 1) * 24, y, s, count: rowCount(n90, r), seed: 90 + r, rows: 1, w: 600 / s, facing: 0,
+      life: Math.max(0, t - Q.day90) + life, lit: litIn(n90, r, lit), glow: 1, light: NIGHT_LIGHT, o: shown(t, at, 300),
+    }
+    return { r, dy: -10 * (1 - ph(t, at, 520, ARRIVE)), props }
+  })
   return (
+    <LightOf.Provider value={NIGHT_LIGHT}>
     <g opacity={o}>
-      {Array.from({ length: n90 }, (_, j) => j).sort((a, b) => crowdSpot(a, n90).y - crowdSpot(b, n90).y).map((j) => {
-        const spot = crowdSpot(j, n90)
-        const start = Q.day90 + 200 + rush(j, n90, 1100, 9)
-        const p = ph(t, start, 700, ARRIVE)
-        const up = ph(t, start + 650, 320, SMALL)
-        const x = mix(FOCUS.x + spot.from * 560, spot.x, p)
-        return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={spot.y} s={spot.s} flip={spot.from > 0} walk={p > 0 && p < 1 ? (t - start) / 120 : undefined}
-          pose={{ phone: up, glow: up, breath: breathOf(j, life) }} o={shown(t, start, 160)} />
-      })}
+      {/* CAST-P's Crowd: as many people as Day 90's crowd reports, in three rows; it gathers (each row a beat after the
+          one behind), then their phones light one by one in the crowd's own order, each a report. */}
+      {rows.map(({ r, dy, props }) => (
+        <g key={r} transform={`translate(0 ${dy.toFixed(2)})`}><Crowd {...props} /></g>
+      ))}
+      {/* Each lit phone is a report: its screen blooms (one Lights for the crowd, ART's phone glow). */}
+      <Lights blur={7} strength={0.9} mode="add">
+        {rows.flatMap(({ r, dy, props }) => crowdPhones(props).map((p, i) => <circle key={`${r}-${i}`} cx={p.x} cy={p.y + dy} r={5} fill={LAMP.amber} />))}
+      </Lights>
       {Array.from({ length: c90 }, (_, j) => {
         const start = Q.crews90 + rush(j, c90, 420, 3)
         const p = ph(t, start, 560, ARRIVE)
@@ -76,14 +95,18 @@ export function Day90People({ t, life, fig, summit, o = 1 }: { t: number; life: 
           pose={{ breath: breathOf(j + 30, life), wave: j === c90 - 1 ? ph(t, start + 600, 300, SMALL) : 0 }} o={shown(t, start, 160)} />
       })}
     </g>
+    </LightOf.Provider>
   )
 }
+
+/** BCC at night inside the arches: the hall's glass is the key on the right; the forecourt is lit, so faces read (k 0.6). */
+export const NIGHT_LIGHT: Light = { time: 'night', side: 1, k: 0.6, night: 0.1, rim: 0.8 }
 
 /** Step 2 whole. In step 3 (`away` 0..1) Day 1, the chief and the words slide off, and Day 90's arch is step 3's to open. */
 export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3 = false }: QArgs & { away?: number; step3?: boolean }): ReactElement {
   const n1 = Math.max(1, int(fig('PLAN_DAY1_CROWD')))
-  const c1 = crewsFor(summit.plan.day1.crowd.event)
-  const dim1 = mix(0.38, 0.58, ph(t, Q.lookR, 400, SMALL)) // Day 1 is dim; dimmer while Day 90 answers
+  const c1 = crewsOf(fig, 'PLAN_DAY1_CROWD_CREWS', summit.plan.crews_day1?.event_ops)
+  const dim1 = mix(0.3, 0.44, ph(t, Q.lookR, 400, SMALL)) // Day 1 is cool and dim; dimmer while Day 90 answers
   const awayT = `translate(${(-300 * away).toFixed(1)} 0)`
   const goneO = 1 - away
   return (
@@ -115,8 +138,8 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
               pose={{ breath: breathOf(j + 7, life) }} o={shown(t, Q.day1 + 450, 200)} />
           })}
         </Arch>
-        <Label x={ARCH_X[0]} y={ARCH.foot + 56} size={30} color={C.muted} o={shown(t, Q.day1 + 800, 300)}>{say('crowd1')}</Label>
-        <Label x={ARCH_X[0] - 30} y={ARCH.crown + 120} size={46} weight={900} color="#d8cbe6" rotate={-7} o={shown(t, Q.guesses, 260) * 0.95}>{say('guesses')}</Label>
+        <Label x={ARCH_X[0]} y={ARCH.foot + 56} size={30} dim o={shown(t, Q.day1 + 800, 300)}>{say('crowd1')}</Label>
+        <Label x={ARCH_X[0]} y={ARCH.crown + 150} size={44} weight={900} o={shown(t, Q.guesses, 260) * 0.92}>{say('guesses')}</Label>
         <Heading side={0} t={t} title={say('day1')} seen={say('seen1')} count={SEEN1.length ? 1 : 0} />
       </g>
       {!step3 && (
@@ -145,10 +168,11 @@ function Arch({ side, t, uid, view, dim, warm = 0, children }: { side: 0 | 1; t:
       <g clipPath={`url(#${uid}-arch${side})`} opacity={fill}>
         <g transform={insideOf(side)}>
           <BccSet time="night" lamp={side === 1 ? warm : 0} calm={1} view={view} uid={`${uid}-a${side}`} />
-          {children}
         </g>
-        {warm > 0 && <rect x={ARCH_X[side] - ARCH.w / 2} y={ARCH.crown} width={ARCH.w} height={ARCH.h} fill={`url(#${uid}-warm)`} opacity={warm} />}
-        {dim > 0 && <rect x={ARCH_X[side] - ARCH.w / 2} y={ARCH.crown} width={ARCH.w} height={ARCH.h} fill="#0b1226" opacity={dim} />}
+        {warm > 0 && <rect x={ARCH_X[side] - ARCH.w / 2} y={ARCH.crown - 80} width={ARCH.w} height={ARCH.h + 80} fill={`url(#${uid}-warm)`} opacity={warm} />}
+        {/* Day 1 is cool and dim: the set behind a blue veil, its one person and one crew in front of it, readable. */}
+        {dim > 0 && <rect x={ARCH_X[side] - ARCH.w / 2} y={ARCH.crown - 80} width={ARCH.w} height={ARCH.h + 80} fill="#18244e" opacity={dim} />}
+        <g transform={insideOf(side)}><LightOf.Provider value={NIGHT_LIGHT}>{children}</LightOf.Provider></g>
       </g>
       <ArchFrame side={side} draw={draw} />
     </g>
@@ -156,10 +180,16 @@ function Arch({ side, t, uid, view, dim, warm = 0, children }: { side: 0 | 1; t:
 }
 
 /** The arch's own stone frame, drawn on as a stroke. */
+/** The arch's brass frame (ART's ARCH): a band of brass, no outline; Day 90's catches the light on its inner edge. */
 export function ArchFrame({ side, draw = 1, o = 1 }: { side: 0 | 1; draw?: number; o?: number }): ReactElement {
+  const d = archPath(ARCH_X[side], ARCH.foot, ARCH.w, ARCH.h)
+  const dash = { pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - draw, strokeLinejoin: 'round' as const, fill: 'none' }
+  const lit = side === 1
   return (
-    <path d={archPath(ARCH_X[side], ARCH.foot, ARCH.w, ARCH.h)} fill="none" stroke={side === 1 ? '#e9c98f' : '#6d6488'} strokeWidth={9} opacity={o}
-      pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} strokeLinejoin="round" />
+    <g opacity={o}>
+      <path d={d} {...dash} stroke={lit ? BRASS.base : mixLab(BRASS.shade, '#2E3A7A', 0.35)} strokeWidth={16} />
+      <path d={d} {...dash} stroke={lit ? ART_ARCH.rim : BRASS.base} strokeOpacity={lit ? 0.9 : 0.35} strokeWidth={3} transform="translate(0 2)" />
+    </g>
   )
 }
 
@@ -168,16 +198,28 @@ function Heading({ side, t, title, seen, count }: { side: 0 | 1; t: number; titl
   const x = ARCH_X[side]
   return (
     <g>
-      <Label x={x} y={ARCH.crown - 185} size={50} weight={900} color={side === 1 ? C.fg : C.muted} o={shown(t, Q.nights + 300 + side * 400, 300)}>{title}</Label>
-      <Label x={x} y={ARCH.crown - 88} size={30} weight={700} color={side === 1 ? C.fg : C.muted} o={count > 0 ? shown(t, Q.nights + 700 + side * 400, 300) : 0}>{seen}</Label>
+      <Label x={x} y={ARCH.crown - 185} size={50} weight={900} dim={side === 0} o={shown(t, Q.nights + 300 + side * 400, 300)}>{title}</Label>
+      <Label x={x} y={ARCH.crown - 88} size={30} weight={700} dim={side === 0} o={count > 0 ? shown(t, Q.nights + 700 + side * 400, 300) : 0}>{seen}</Label>
     </g>
   )
 }
 
-/** Where night j of a crown's row lands (centred over its arch). */
+
+/** A crown's tile size: the nights as separate tiles, the large events larger (NightWindow is TILE.w wide at s 1). */
+const CROWN_S = 1.6
+const tileW = (size: number) => TILE.w * CROWN_S * (size === 3 ? 1.6 : size === 2 ? 1.25 : 1)
+const CROWN_GAP = 12
+
+/** Where night j of a crown's row lands: a row of separate tiles centred over its arch, each its own width apart. */
 export function crownAt(side: 0 | 1, j: number, n: number): { x: number; y: number } {
-  const gap = 26
-  return { x: ARCH_X[side] + (j - (n - 1) / 2) * gap, y: ARCH.crown - 138 }
+  const row = side === 1 ? SEEN90 : SEEN90.slice(-1)
+  const sizes = row.length === n ? row.map((r) => r.size) : Array.from({ length: n }, () => 1)
+  const total = sizes.reduce((a, s) => a + tileW(s), 0) + CROWN_GAP * (n - 1)
+  let x = ARCH_X[side] - total / 2
+  for (let k = 0; k < j; k++) x += tileW(sizes[k]) + CROWN_GAP
+  // Feet on one line: a larger tile stands taller, not lower.
+  const h = (tileW(sizes[j] ?? 1) / TILE.w) * TILE.h * 0.5
+  return { x: x + tileW(sizes[j] ?? 1) / 2, y: ARCH.crown - 120 - h }
 }
 
 /** The orbit letting go (the loop shrinks back), and the two memories flying to their crowns. */
@@ -201,7 +243,12 @@ function Letting({ t }: { t: number }): ReactElement {
     const a = orbitAt(i)
     const b = crownAt(side, j, count)
     const at = arcAt([a.x, a.y], [b.x, b.y], p, 0.22)
-    return <NightWindow key={key} x={at.x} y={at.y} s={mix(a.s, 1.3, p)} lit={1} ev={1} size={n.size} />
+    const [sx, sy] = landing(t, start + 520)
+    return (
+      <g key={key} transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`}>
+        <NightWindow x={0} y={0} s={mix(a.s, CROWN_S, p)} lit={1} ev={1} size={n.size} halo={mix(1, 0.3, p)} />
+      </g>
+    )
   }
   return (
     <g>
@@ -219,22 +266,36 @@ export function Crowns({ o = 1, shift = 0 }: { o?: number; shift?: number }): Re
   const d1 = crownAt(0, 0, 1)
   return (
     <g opacity={o}>
-      {last && SEEN1.length > 0 && <NightWindow x={d1.x + shift} y={d1.y} s={1.3} lit={1} ev={1} size={last.size} />}
-      {SEEN90.map((n, j) => <NightWindow key={n.i} x={crownAt(1, j, SEEN90.length).x} y={crownAt(1, j, SEEN90.length).y} s={1.3} lit={1} ev={1} size={n.size} />)}
+      {last && SEEN1.length > 0 && <NightWindow x={d1.x + shift} y={d1.y} s={CROWN_S} lit={1} ev={1} size={last.size} halo={0.3} />}
+      {SEEN90.map((n, j) => {
+        const c = crownAt(1, j, SEEN90.length)
+        return <NightWindow key={n.i} x={c.x} y={c.y} s={CROWN_S} lit={1} ev={1} size={n.size} halo={0.3} />
+      })}
     </g>
   )
 }
 
-/** The question, put to the chief, who stands between the arches and turns to each. */
+/**
+ * The question, put to the chief, who stands between the windows and acts: he reads it, turns to Day 1 with an open
+ * hand toward it (a small wind-up first), lets it fall, turns to Day 90 and gives it the other hand, and holds there.
+ */
 function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElement {
   const rise = ph(t, Q.ask, 600, ARRIVE)
-  const look = t < Q.lookL ? 0 : t < Q.lookR ? -ph(t, Q.lookL, 320, SMALL) : mix(-1, 1, ph(t, Q.lookR, 380, SMALL))
+  const toL = anticipate(t, Q.lookL, 520, 0.15)
+  const toR = anticipate(t, Q.lookR, 560, 0.15)
+  const look = t < Q.lookR ? -toL : mix(-1, 1, toR)
   const read = ph(t, Q.ask + 300, 300, SMALL) * (1 - ph(t, Q.lookL, 300, SMALL))
+  // Arms in degrees out from hanging (CAST's chief): armB is the screen-left hand, armF the screen-right.
+  const armB = 12 + 66 * clamp01(toL) * (1 - ph(t, Q.lookR, 360, SMALL))
+  const armF = 12 + 72 * clamp01(toR) - 22 * ph(t, Q.figure, 600, SMALL)
+  const lean = (-4 * clamp01(toL) * (1 - ph(t, Q.lookR, 360, SMALL)) + 4 * clamp01(toR)).toFixed(2)
+  const y = GROUND + 50 * (1 - rise)
   return (
     <g>
       <Label x={SAFE_W / 2} y={70 + 16 * (1 - rise)} size={42} weight={900} o={shown(t, Q.ask, 350)}>{say('question')}</Label>
-      <path d={`M${SAFE_W / 2} 96 L${SAFE_W / 2} ${GROUND - 160}`} stroke={C.fg} strokeOpacity={0.22} strokeWidth={2} strokeDasharray="3 9" opacity={ph(t, Q.ask + 250, 400, SMALL)} />
-      <Chief x={SAFE_W / 2} y={GROUND + 50 * (1 - rise)} s={0.55} look={look} read={read} o={clamp01(rise * 1.4)} />
+      <g transform={`rotate(${lean} ${SAFE_W / 2} ${y})`}>
+        <Chief x={SAFE_W / 2} y={y} s={0.62} look={look} read={read} armF={armF} armB={armB} o={clamp01(rise * 1.4)} />
+      </g>
     </g>
   )
 }

@@ -1,54 +1,91 @@
 // Beat 6, step 3, "In place before the first report" (B14 S4). It says: at the next summit at BCC, before the crowd, the
 // crews the forecast asked for are already in place; the crowd arrives and nobody has to report. The plan is the forecast
 // turned into crews by the model code's own rule (C31): how many of each exactly summit.plan.crews, in the model's order
-// (summit.plan.shown), each figure small beside its action (C30). Never "the chief's answer".
+// (summit.plan.shown), each figure small beside its own thing, tied to it by a short line of light (C30).
+// The poster: a middle shot on Gate 2. One focal point, the volunteers in place at the gate before the crowd; set in
+// depth: the traffic officer and his cone in the foreground on the road, the crews at the gate, the bins and the relit
+// lamp in the middle, the crowd behind on the forecourt (lifted by the stage cheat so it reads as a crowd). The relit
+// lamp is the warmest light in the dawn, so the eye starts there; the woman of beat 1 stands in its pool.
 import type { ReactElement } from 'react'
 import type { CitizenWho } from '../../cast'
-import { C, GROUND, SAFE_W } from '../../engine/kit'
+import { GROUND, SAFE_W } from '../../engine/kit'
 import type { View } from '../../engine/kit'
 import type { Summit } from '../../data'
+import { Glow, Lights } from '../../kit'
+import { LAMP, RimFilter, TIME } from '../../art'
 import { BCC_ANCHORS, BCC_CROWD, BccSet } from '../../sets'
-import { Bin, Cart, Cone, Crew, Person } from './cast'
-import { ARRIVE, CAM, LEAVE, SMALL, clamp01, landing, mix, ph, rush, shown, sway } from './ease'
+import { Bin, Cart, Cone, Crew, LightOf, Person, type Light } from './cast'
+import { Crowd, Ladder, RELIGHT, guideAtGate, relight, roadWomanAtEase, setCone, standReady, walkBeside } from '../../cast'
+import { ARRIVE, CAM, LEAVE, SMALL, landing, mix, ph, rush, shown, sway } from './ease'
 import { Label, WORLD, archPath, sAt } from './props'
 import { ARCH, ARCH_X, Day90People, FOCUS, INSIDE } from './question'
 import { R } from './time'
 
 const A = BCC_ANCHORS
 const WS = WORLD.s
+/** The crowd's stage cheat: the forecourt's people drawn this much larger than true, so they read as a crowd. */
+const CHEAT = 1.35
+/** The crews are the picture: they, their things, the woman and the patrol are drawn this much larger than true. */
+const CREW = 1.4
+const WC = WS * CREW
 
-/** How far the camera has pushed through Day 90's arch: 0 the arch as step 2 left it, 1 BCC filling the stage. */
+/** Where the camera rests at the end: BCC at 1.5, the gate a little right of centre, the sky kept for the lamp. */
+export const SHOT3 = { x: 820, y: 700, zoom: 1.5, ax: SAFE_W / 2, ay: 540 }
+/** A BCC point on screen in the resting shot (labels and their lines live on screen, at one size). */
+const cam = (x: number, y: number): [number, number] => [(x - SHOT3.x) * SHOT3.zoom + SHOT3.ax, (y - SHOT3.y) * SHOT3.zoom + SHOT3.ay]
+
+/** How far the camera has pushed through Day 90's arch: 0 the arch as step 2 left it, 1 the resting shot. */
 export const openOf = (t: number) => ph(t, R.open, 1200, CAM)
 
-/** The push: the transform that carries BCC from inside the arch to the whole stage. */
+/** The push: from the arch's view of BCC (Gate 2 at its centre, at INSIDE.k) to the resting shot. */
 function pushOf(t: number): string {
   const p = openOf(t)
-  const s = Math.exp(mix(Math.log(INSIDE.k), 0, p))
-  const fx = mix(FOCUS.x, SAFE_W / 2, p), fy = FOCUS.y
-  const ax = mix(ARCH_X[1], SAFE_W / 2, p), ay = mix(INSIDE.ground, GROUND, p)
-  return `translate(${ax.toFixed(2)} ${ay.toFixed(2)}) scale(${s.toFixed(5)}) translate(${(-fx).toFixed(2)} ${-fy})`
+  const s = Math.exp(mix(Math.log(INSIDE.k), Math.log(SHOT3.zoom), p))
+  const fx = mix(FOCUS.x, SHOT3.x, p), fy = mix(FOCUS.y, SHOT3.y, p)
+  const ax = mix(ARCH_X[1], SHOT3.ax, p), ay = mix(INSIDE.ground, SHOT3.ay, p)
+  return `translate(${ax.toFixed(2)} ${ay.toFixed(2)}) scale(${s.toFixed(5)}) translate(${(-fx).toFixed(2)} ${(-fy).toFixed(2)})`
 }
 
 /** Half a label each side of the space nearest its middle, for a long one. */
 function twoLines(s: string): [string, string] {
-  if (s.length < 30) return [s, '']
+  if (s.length < 26) return [s, '']
+  // The figure stays whole on the first line ("Crowd at BCC: 12.6 times" / "a usual evening"), when there is one.
+  const fig = /^(.*?\d[\d.,]*\s+times)\s+(.+)$/.exec(s)
+  if (fig && fig[1].length <= 30) return [fig[1], fig[2]]
   const mid = s.length / 2
   let at = -1
   for (let i = 0; i < s.length; i++) if (s[i] === ' ' && (at < 0 || Math.abs(i - mid) < Math.abs(at - mid))) at = i
   return at < 0 ? [s, ''] : [s.slice(0, at), s.slice(at + 1)]
 }
 
-/** A lamp coming on: two short flickers, then a warm-up a little past full that settles. */
-function lampOn(t: number, at: number): number {
-  const u = t - at
-  if (u < 0) return 0
-  if (u < 60) return 0.7
-  if (u < 120) return 0.05
-  if (u < 180) return 0.8
-  if (u < 240) return 0.1
-  const w = clamp01((u - 240) / 600)
-  return w < 0.6 ? ARRIVE(w / 0.6) * 1.1 : 1.1 - 0.1 * SMALL((w - 0.6) / 0.4)
-}
+/** ART's first gold (SETS draws its sky and its sun, low behind the city on the left: TIME.gold.key at x 0.25). The
+ * people's rim comes from there: low, from the left (ART's degrees: 180 the left, 270 above). */
+const GOLD = TIME.gold
+const SUN = { light: 196 }
+/** The people at the first gold: the low sun rims them (one RimFilter for the frame, named in each figure's Light). */
+const GOLD_LIGHT: Light = { time: 'gold', angle: SUN.light, k: 0.5, rim: 0.85 }
+/** The crews lit full in the gold (the frame's subject); the crowd behind them a step down. */
+const CREW_LIGHT: Light = { time: 'gold', angle: SUN.light, k: 0.74, rim: 1 }
+const CROWD_LIGHT: Light = { time: 'gold', side: -1, k: 0.42, rim: 0.6 }
+/** In the relit lamp's pool: lit from above in the lamp's amber, raised to 0.75 (CAST-P: people read dark otherwise). */
+const POOL_LIGHT: Light = { time: 'gold', angle: 270, k: 0.75, rim: 0.9, color: LAMP.amber }
+
+/** The relit lamp: the light leaving its head (BCC units). */
+const BULB = { x: A.deadLampHead.x, y: A.deadLampHead.y + 16 }
+/** relight's clock: from just after the arch opens, a little brisker than CAST-P's (1.3), so the lamp comes on as the light's figure lands. */
+const RELIGHT_AT = R.open + 200
+const relightT = (t: number) => Math.max(0, (t - RELIGHT_AT) * 1.3)
+const lampOf = (t: number) => Math.min(1.1, relight(relightT(t)).lamp)
+/** The ladder rests on the lamp's arm just under its head; k stretches CAST-P's ladder (and the climb) to reach it. */
+const LADDER = (() => {
+  const y = A.ladder.y, s = WC * sAt(A.ladder.y)
+  const lean = (RELIGHT.ladder.lean * Math.PI) / 180
+  const len = (y - (BULB.y + 44)) / Math.cos(lean)
+  return { x: BULB.x - 30 - len * Math.sin(lean), y, s, k: len / (RELIGHT.ladder.h * s) }
+})()
+/** setCone: where he ends (body units from his start) and when the cone touches the ground. */
+const CONE_END = setCone(4000).x
+const CONE_SET = 2000
 
 export interface RArgs { t: number; life: number; view: View; uid: string; fig: (k: string) => string; say: (k: string) => string; summit: Summit }
 type Breath = (seed: number) => number
@@ -59,27 +96,49 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
   // The arch passes beyond the frame faster than the picture grows: we go through it. The clip lives in BCC's units.
   const g = mix(1, 3.6, p * p)
   const footB = FOCUS.y + (ARCH.foot - INSIDE.ground) / INSIDE.k
-  const clip = archPath(FOCUS.x, FOCUS.y + (footB - FOCUS.y) * g, (ARCH.w / INSIDE.k) * g, (ARCH.h / INSIDE.k) * g)
+  const footY = FOCUS.y + (footB - FOCUS.y) * g
+  const clip = archPath(FOCUS.x, footY,(ARCH.w / INSIDE.k) * g, (ARCH.h / INSIDE.k) * g)
   const crews = summit.plan.crews
   const order = summit.plan.shown.length ? summit.plan.shown : ['crowd', 'garbage', 'light', 'traffic']
   const breath: Breath = (seed) => (life > 0 ? 0.5 + 0.5 * sway(seed, life, 0.35) : 0)
-  const lamp = order.includes('light') ? lampOn(t, R.light + 520) : 0
-  const scale = Math.exp(mix(Math.log(INSIDE.k), 0, p))
+  const lamp = order.includes('light') ? lampOf(t) * (life > 0 ? 1 + 0.03 * sway(61, life, 3) : 1) : 0
+  const scale = Math.exp(mix(Math.log(INSIDE.k), Math.log(SHOT3.zoom), p))
   return (
     <g>
       <defs>
-        <clipPath id={`${uid}-open`}><path d={clip} /></clipPath>
+        <clipPath id={`${uid}-open`}>
+          <path d={clip} />
+          {/* The doorway opens to the floor as we go through: its jambs run on down, so no sill crosses the frame. */}
+          <rect x={FOCUS.x - (ARCH.w / INSIDE.k) * g / 2} y={footY - 1} width={(ARCH.w / INSIDE.k) * g} height={2000 * ph(t, R.open + 150, 700, SMALL)} />
+        </clipPath>
+        <linearGradient id={`${uid}-beam`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={LAMP.glass} stopOpacity={0.5} />
+          <stop offset="1" stopColor={LAMP.glass} stopOpacity={0} />
+        </linearGradient>
+        <RimFilter id={`${uid}-rim`} rim={GOLD.rim} w={1.8} light={SUN.light} />
       </defs>
       <g transform={pushOf(t)}>
         <g clipPath={p < 1 ? `url(#${uid}-open)` : undefined}>
-          <BccSet time="dawn" lamp={lamp} calm={1} view={view} uid={`${uid}-dawn`} />
+          <BccSet time="dawn" lamp={Math.min(1, lamp)} calm={1} view={view} uid={`${uid}-dawn`} />
           {night > 0.001 && <g opacity={night}><BccSet time="night" lamp={1} calm={1} view={view} uid={`${uid}-a1`} /></g>}
           <Day90People t={Math.min(t, R.open)} life={life} fig={fig} summit={summit} o={1 - ph(t, R.open, 500, LEAVE)} />
-          <Arrivals t={t} life={life} />
-          {order.includes('garbage') && <Garbage t={t} n={crews.sanitation ?? 1} breath={breath} />}
-          {order.includes('traffic') && <Traffic t={t} n={crews.traffic ?? 1} breath={breath} />}
-          {order.includes('crowd') && <Volunteers t={t} n={crews.event_ops ?? 1} breath={breath} />}
-          {order.includes('light') && <Light t={t} nE={crews.streetlights ?? 1} nP={crews.women_safety ?? 1} breath={breath} />}
+          {/* The gate's own soft light, behind the volunteers: the focal point, a step below the lamp. */}
+          <Glow x={A.gate2.x + 20} y={GROUND - 40} r={260} color={GOLD.rim} k={0.32 * shown(t, R.crowd, 600)} />
+          <Stage t={t} uid={uid} />
+          <LampLight lamp={lamp} uid={uid} />
+          <LightOf.Provider value={{ ...CREW_LIGHT, filter: `${uid}-rim` }}>
+            <Arrivals t={t} life={life} />
+            {order.includes('crowd') && <Volunteers t={t} life={life} n={crews.event_ops ?? 1} breath={breath} />}
+            {order.includes('garbage') && <Garbage t={t} life={life} n={crews.sanitation ?? 1} breath={breath} />}
+            {order.includes('light') && <Light t={t} life={life} nE={crews.streetlights ?? 1} lamp={lamp} />}
+            <Safe t={t} life={life} nP={order.includes('light') ? crews.women_safety ?? 1 : 0} lamp={lamp} />
+            {order.includes('traffic') && <Traffic t={t} life={life} n={crews.traffic ?? 1} />}
+          </LightOf.Provider>
+          <Lights blur={16} strength={0.85 * Math.min(1, lamp)} mode="add">
+            {/* An empty square widens the blur's box, so the bloom is never cut square. */}
+            <rect x={BULB.x - 160} y={BULB.y - 160} width={320} height={320} fill="none" />
+            <circle cx={BULB.x} cy={BULB.y} r={16} fill="#FFE2A8" />
+          </Lights>
         </g>
         {p < 1 && <path d={clip} fill="none" stroke="#e9c98f" strokeWidth={9 / scale} opacity={1 - ph(t, R.open + 500, 600, LEAVE)} />}
       </g>
@@ -89,31 +148,80 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
   )
 }
 
-/** Crowd: the volunteers come down the forecourt to Gate 2's mouth and take their places, the last one late. */
-function Volunteers({ t, n, breath }: { t: number; n: number; breath: Breath }): ReactElement {
+/**
+ * Staging by light (ART's LIGHT.stage): while each action happens, the rest of BCC sits a little darker and the light
+ * gathers on the one that moves; the spot travels crowd, garbage, light, traffic in the model's order, then opens wide
+ * on the gate (the focal point) as the crowd arrives. One rect, one radial gradient, in BCC's units.
+ */
+function Stage({ t, uid }: { t: number; uid: string }): ReactElement | null {
+  const at: [number, number, number][] = [
+    [R.crowd - 300, A.gate2.x + 20, 720],
+    [R.garbage - 200, A.bins.x, 720],
+    [R.light - 200, BULB.x + 40, 640],
+    [R.traffic - 200, A.gate2.x - 150, 790],
+    [R.arrive + 200, A.gate2.x + 20, 700],
+  ]
+  let x = at[0][1], y = at[0][2]
+  for (let i = 1; i < at.length; i++) {
+    const p = ph(t, at[i][0], 420, CAM)
+    x = mix(x, at[i][1], p); y = mix(y, at[i][2], p)
+  }
+  const k = 0.34 * ph(t, R.crowd - 300, 300, SMALL) - 0.2 * ph(t, R.arrive + 200, 900, SMALL)
+  const r = mix(360, 620, ph(t, R.arrive + 200, 900, SMALL))
+  if (k <= 0.01) return null
+  return (
+    <g pointerEvents="none">
+      <defs>
+        <radialGradient id={`${uid}-stage`} cx={x} cy={y} r={r} gradientUnits="userSpaceOnUse">
+          <stop offset={0} stopColor={GOLD.shadowTint} stopOpacity={0} />
+          <stop offset={0.55} stopColor={GOLD.shadowTint} stopOpacity={0.4} />
+          <stop offset={1} stopColor={GOLD.shadowTint} stopOpacity={1} />
+        </radialGradient>
+      </defs>
+      <rect x={-600} y={200} width={2800} height={900} fill={`url(#${uid}-stage)`} opacity={k} />
+    </g>
+  )
+}
+
+/** The relit lamp's light: a wide warm glow at its head, a soft beam to the ground, a pool on the road. */
+function LampLight({ lamp, uid }: { lamp: number; uid: string }): ReactElement | null {
+  if (lamp <= 0.01) return null
+  const k = Math.min(1, lamp)
+  return (
+    <g>
+      <Glow x={BULB.x} y={BULB.y} r={300} color="#FFC46B" k={k} />
+      <path d={`M${BULB.x - 14} ${BULB.y} L${BULB.x - 170} ${GROUND + 10} L${BULB.x + 170} ${GROUND + 10} L${BULB.x + 14} ${BULB.y} Z`} fill={`url(#${uid}-beam)`} opacity={0.55 * k} />
+      <ellipse cx={BULB.x} cy={GROUND + 8} rx={200} ry={34} fill="#FFC46B" opacity={0.28 * k} />
+    </g>
+  )
+}
+
+/** Crowd: the volunteers come out to Gate 2's mouth, take their places in a loose line and guide people in (guideAtGate). */
+function Volunteers({ t, life, n, breath }: { t: number; life: number; n: number; breath: Breath }): ReactElement {
   return (
     <g>
       {Array.from({ length: n }, (_, j) => {
         const start = R.crowd + rush(j, n, 520, 2)
         const q = ph(t, start, 640, ARRIVE)
-        const x = mix(A.gate2.x + 40 + j * 30, A.gate2.x + 20 + (j - (n - 1) / 2) * 105, q)
-        const y = mix(GROUND - 70, GROUND - 22, q)
-        return <Crew key={j} kind="volunteer" x={x} y={y} s={WS * sAt(y)} walk={t > start && q < 1 ? (t - start) / 115 : undefined} o={shown(t, start, 140)}
-          pose={{ breath: breath(40 + j), wave: j === n - 1 ? ph(t, start + 700, 320, SMALL) : 0 }} />
+        const x = mix(A.gate2.x + 30 + j * 20, A.gate2.x - 30 + (j - (n - 1) / 2) * 120, q)
+        const y = mix(GROUND - 30, GROUND + 6 + (j % 2) * 10, q)
+        const there = start + 640
+        return <Crew key={j} kind="volunteer" x={x} y={y} s={WC * sAt(y)} walk={t > start && q < 1 ? (t - start) / 115 : undefined} o={shown(t, start, 140)}
+          pose={{ breath: breath(40 + j) }} act={t >= there ? guideAtGate(t - there + life, j + 1) : undefined} />
       })}
     </g>
   )
 }
 
-/** Garbage: the bin crew wheels an extra bin to the food court and sets it down beside the first. */
-function Garbage({ t, n, breath }: { t: number; n: number; breath: Breath }): ReactElement {
+/** Garbage: the bin crew wheels an extra bin to the food court, sets it down beside the first, and stands ready. */
+function Garbage({ t, life, n, breath }: { t: number; life: number; n: number; breath: Breath }): ReactElement {
   const bx = A.bins.x, by = A.bins.y
   const q = ph(t, R.garbage, 600, ARRIVE)
-  const cx = mix(bx + 520, bx + 150, q)
+  const cx = mix(bx + 420, bx + 120, q)
   const down = R.garbage + 640
   const set = ph(t, down, 160, SMALL)
   const [sx, sy] = landing(t, down + 160)
-  const bs = WS * sAt(by)
+  const bs = WC * sAt(by)
   return (
     <g>
       <Bin x={bx} y={by} s={bs} full={0.12} />
@@ -124,84 +232,137 @@ function Garbage({ t, n, breath }: { t: number; n: number; breath: Breath }): Re
       )}
       <Cart x={cx} y={by + 8} s={bs} roll={(cx - bx) * 0.9} load={t < down ? 1 : 0} o={shown(t, R.garbage, 160)} flip />
       {Array.from({ length: n }, (_, j) => (
-        <Crew key={j} kind="sanitation" x={cx + 90 + j * 50} y={by + 12} s={WS * sAt(by + 12)} flip walk={q > 0 && q < 1 ? (t - R.garbage) / 120 : undefined}
-          o={shown(t, R.garbage, 160)} pose={{ breath: breath(50 + j) }} />
+        <Crew key={j} kind="sanitation" x={cx - 84 - j * 60} y={by + 14} s={WC * sAt(by + 14)} flip walk={q > 0 && q < 1 ? (t - R.garbage) / 120 : undefined}
+          o={shown(t, R.garbage, 160)} pose={{ breath: breath(50 + j) }} act={t >= down + 160 ? standReady(900 + t - down - 160, life, 3 + j).pose : undefined} />
       ))}
     </g>
   )
 }
 
-/** The light: the electrician props his ladder on the parking road's lamp and reaches; the patrol walks in under it. */
-function Light({ t, nE, nP, breath }: { t: number; nE: number; nP: number; breath: Breath }): ReactElement {
-  const lx = A.ladder.x, ly = A.ladder.y
-  const walkE = ph(t, R.light, 450, ARRIVE)
-  const reach = ph(t, R.light + 420, 300, SMALL) * (1 - ph(t, R.light + 1300, 400, SMALL))
-  const walkP = ph(t, R.light + 320, 560, ARRIVE)
+/**
+ * The light: CAST-P's relight. The electrician is at the ladder's foot as the arch opens (the crews are there first),
+ * climbs, reaches into the lantern and the lamp comes on, warming past full and settling. SETS's lamp stands 3.6
+ * people tall, so the ladder (resting on the lamp's arm, just under its head) and his climb are drawn LADDER.k times
+ * longer than CAST-P's, rung for rung. He stands in its pool once it is lit.
+ */
+function Light({ t, life, nE, lamp }: { t: number; life: number; nE: number; lamp: number }): ReactElement {
+  const e = relight(relightT(t), life)
+  const inPool = lamp > 0.5 ? POOL_LIGHT : undefined
+  const se = LADDER.s, k = LADDER.k
   return (
     <g>
+      <Ladder x={LADDER.x} y={LADDER.y} s={se * k} h={RELIGHT.ladder.h} lean={RELIGHT.ladder.lean} o={shown(t, R.open, 300)} />
       {Array.from({ length: nE }, (_, j) => (
-        <Crew key={`e${j}`} kind="electrician" x={mix(lx - 420, lx + 40 - j * 60, walkE)} y={ly + 6} s={WS * sAt(ly + 6)} ladder={walkE}
-          walk={walkE > 0 && walkE < 1 ? (t - R.light) / 120 : undefined} o={shown(t, R.light, 140)} pose={{ reach, breath: breath(60 + j) }} />
-      ))}
-      {Array.from({ length: nP }, (_, j) => (
-        <Crew key={`p${j}`} kind="patrol" x={mix(A.woman.x + 420, A.woman.x + 70 + j * 60, walkP)} y={A.woman.y + 6} s={WS * sAt(A.woman.y + 6)} flip
-          walk={walkP > 0 && walkP < 1 ? (t - R.light - 320) / 120 : undefined} o={shown(t, R.light + 320, 140)} pose={{ breath: breath(70 + j) }} />
-      ))}
-    </g>
-  )
-}
-
-/** Traffic: an officer steps to Gate 2's pillar, sets a cone and holds up a hand. */
-function Traffic({ t, n, breath }: { t: number; n: number; breath: Breath }): ReactElement {
-  const px = A.police.x, py = A.police.y
-  const q = ph(t, R.traffic, 420, ARRIVE)
-  const cone = ph(t, R.traffic + 300, 140, SMALL)
-  const [sx, sy] = landing(t, R.traffic + 440)
-  const cx = px - 70, cy = py + 30
-  return (
-    <g>
-      {cone > 0 && (
-        <g transform={`translate(${cx} ${cy}) scale(${sx} ${sy}) translate(${-cx} ${-cy})`}>
-          <Cone x={cx} y={cy - 20 * (1 - cone)} s={WS * sAt(cy)} />
-        </g>
-      )}
-      {Array.from({ length: n }, (_, j) => (
-        <Crew key={j} kind="traffic" x={mix(px - 300, px - j * 60, q)} y={py} s={WS * sAt(py)}
-          walk={q > 0 && q < 1 ? (t - R.traffic) / 110 : undefined} o={shown(t, R.traffic, 140)}
-          pose={{ stop: ph(t, R.traffic + 480, 260, SMALL), breath: breath(80 + j) }} />
+        j === 0
+          ? <Crew key={`e${j}`} kind="electrician" x={LADDER.x + (-16 + (e.x + 16) * k) * se} y={LADDER.y + e.y * k * se} lift={-e.y * k} s={se}
+              act={e.pose} light={inPool} />
+          : <Crew key={`e${j}`} kind="electrician" x={LADDER.x - 70 * j} y={LADDER.y + 6} s={se} light={inPool}
+              act={standReady(1800, life, 7 + j).pose} />
       ))}
     </g>
   )
 }
 
-/** The crowd arrives on the forecourt, phones in pockets, at ease; the woman from beat 1 walks the lit parking road. */
-function Arrivals({ t, life }: { t: number; life: number }): ReactElement {
-  const spots = BCC_CROWD.filter((_, i) => i % 2 === 0)
-  const n = spots.length
-  const q = ph(t, R.arrive + 200, 1500, ARRIVE)
+/** Traffic: in the foreground, on the road before Gate 2, an officer walks in with a cone, sets it down, pats it and points the lane on (setCone). */
+function Traffic({ t, life, n }: { t: number; life: number; n: number }): ReactElement {
+  const px = A.gate2.x - 170, py = 836
+  const sp = WC * sAt(py)
   return (
     <g>
-      {spots.map((sp, j) => {
-        const from = sp.x < FOCUS.x ? -1 : 1
-        const start = R.arrive + rush(j, n, 900, 11)
-        const k = ph(t, start, 900, ARRIVE)
-        const x = mix(sp.x + from * 420, sp.x, k)
-        return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={sp.y} s={WS * sp.s} flip={from > 0} o={shown(t, start, 160)}
-          walk={k > 0 && k < 1 ? (t - start) / 125 : undefined} pose={{ ease: 0.7, breath: life > 0 ? 0.5 + 0.5 * sway(90 + j, life, 0.3) : 0 }} />
+      {Array.from({ length: n }, (_, j) => {
+        const c = setCone(Math.max(0, t - R.traffic - 160 * j), life)
+        const x0 = px - 70 * j - CONE_END * sp
+        const [sx, sy] = landing(t, R.traffic + 160 * j + CONE_SET)
+        const cx = x0 + c.cone.x * sp, cy = py + c.cone.y * sp
+        return (
+          <g key={j} opacity={shown(t, R.traffic + 160 * j, 140)}>
+            {!c.cone.held && (
+              <g transform={`translate(${cx} ${cy}) scale(${sx} ${sy}) translate(${-cx} ${-cy})`}>
+                <Cone x={cx} y={cy} s={sp} />
+              </g>
+            )}
+            <Crew kind="traffic" x={x0 + c.x * sp} y={py} s={sp} act={c.pose} cone={c.cone.held} />
+          </g>
+        )
       })}
-      <Person who="road" x={mix(A.womanFrom.x, A.womanTo.x, q)} y={A.woman.y} s={WS * A.woman.s} o={shown(t, R.arrive + 200, 200)}
-        walk={q > 0 && q < 1 ? (t - R.arrive) / 130 : undefined} pose={{ ease: 1 }} />
     </g>
   )
 }
 
-/** Each action's one figure, small beside it, landing as the action does, in the model's order. */
+/**
+ * The crowd comes in through Gate 2, past the volunteers: a few on foot lead in, and the forecourt fills behind them as
+ * CAST-P's Crowd, four rows from the back, each a beat after the last (lifted by the stage cheat, lit by the low sun).
+ */
+function Arrivals({ t, life }: { t: number; life: number }): ReactElement {
+  const lead = 7
+  const light = CROWD_LIGHT
+  return (
+    <g>
+      {FORECOURT.map((row, r) => {
+        const at = R.arrive + 250 + r * 300
+        const q = ph(t, at, 600, ARRIVE)
+        if (q <= 0) return null
+        return (
+          <g key={r} transform={`translate(${(-14 * (1 - q)).toFixed(2)} ${(-8 * (1 - q)).toFixed(2)})`}>
+            <Crowd x={row.x} y={row.y} s={row.s} count={row.n} seed={60 + r} rows={1} w={row.w / row.s} facing={0}
+              life={Math.max(0, t - at) + life} light={light} o={shown(t, at, 320)} />
+          </g>
+        )
+      })}
+      {BCC_CROWD.slice(0, lead).map((sp, j) => {
+        const start = R.arrive + rush(j, lead, 900, 11)
+        const k = ph(t, start, 1100, ARRIVE)
+        if (k <= 0) return null
+        const from = { x: A.gate2.x + (j % 2 ? 40 : -40), y: GROUND - 18 }
+        const to = { x: mix(A.gate2.x - 60, A.gate2.x + 160, (j + 0.5) / lead), y: 738 + (j % 3) * 8 }
+        const x = mix(from.x, to.x, k), y = mix(from.y, to.y, k)
+        return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={y} s={WS * sAt(y)} flip={to.x < from.x} o={shown(t, start, 220)} light={CROWD_LIGHT}
+          walk={k < 1 ? (t - start) / 125 : undefined} pose={{ ease: 0.7, breath: life > 0 ? 0.5 + 0.5 * sway(90 + j, life, 0.3) : 0 }} />
+      })}
+    </g>
+  )
+}
+
+/** The forecourt's crowd, back row first: where each row stands (BCC units), its scale (with the stage cheat), its width and count. */
+const FORECOURT = [0, 1, 2, 3].map((r) => {
+  const y = 664 + r * 20
+  return { x: 880 - r * 10, y, s: WS * (0.32 + (r / 3) * 0.3) * CHEAT, w: 640 - r * 20, n: 11 - r }
+})
+
+/**
+ * The woman of beat 1 and the patrol walk the parking road together into the relit lamp's pool, on one stride (CAST-P's
+ * roadWomanAtEase and walkBeside): wary in the dark, she eases once they are in the light, glances across and smiles.
+ * The stride's clock stops on a whole stride (feet together), so they stand in the pool; only the breath goes on.
+ */
+const SAFE = { at: R.light - 200, ease: 2400, stop: 4400 }
+const SAFE_GO = roadWomanAtEase(SAFE.stop).x
+function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp: number }): ReactElement | null {
+  if (t < SAFE.at) return null
+  const k = Math.min(t - SAFE.at, SAFE.stop)
+  const wy = A.woman.y + 6, sw = WC * sAt(wy)
+  const x0 = A.woman.x + 40 - SAFE_GO * sw
+  const w = roadWomanAtEase(k, SAFE.ease, life)
+  const light = lamp > 0.5 ? POOL_LIGHT : undefined
+  return (
+    <g opacity={shown(t, SAFE.at, 240)}>
+      {Array.from({ length: nP }, (_, j) => {
+        const p = walkBeside(k, SAFE.ease, life)
+        const y = wy - 8 - 6 * j
+        return <Crew key={j} kind="patrol" x={x0 + p.x * sw + 48 + 52 * j} y={y} s={WC * sAt(y)} act={p.pose} light={light} torch={0.4} />
+      })}
+      <Person who="road" x={x0 + w.x * sw} y={wy} s={sw} act={w.pose} light={light} />
+    </g>
+  )
+}
+
+/** Each action's one figure, over its own crew and tied to it by a line of light; the model's order. */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
-  const at: Record<string, { x: number; y: number; t: number }> = {
-    crowd: { x: A.gate2.x + 40, y: GROUND - 290, t: R.crowd + 700 },
-    garbage: { x: A.bins.x + 110, y: GROUND - 190, t: R.garbage + 600 },
-    light: { x: A.deadLampHead.x - 60, y: A.deadLampHead.y - 70, t: R.light + 700 },
-    traffic: { x: A.police.x - 40, y: GROUND - 175, t: R.traffic + 400 },
+  // Label (screen) and the thing it points at (BCC units); ART's leader joins them, from the line nearest the thing.
+  const at: Record<string, { lx: number; ly: number; to: [number, number]; t: number }> = {
+    crowd: { lx: 1060, ly: 268, to: [A.gate2.x - 30, GROUND - 96], t: R.crowd + 700 },
+    garbage: { lx: 1440, ly: 330, to: [A.bins.x + 36, A.bins.y - 110], t: R.garbage + 640 },
+    light: { lx: 520, ly: 214, to: [BULB.x - 34, BULB.y + 96], t: R.light + 900 },
+    traffic: { lx: 520, ly: 760, to: [A.gate2.x - 176, 836 - 120], t: R.traffic + CONE_SET },
   }
   return (
     <g>
@@ -210,10 +371,12 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
         if (!a) return null
         const [l1, l2] = twoLines(say(k))
         const o = shown(t, a.t, 320)
+        const to = cam(a.to[0], a.to[1])
+        const up = to[1] < a.ly
         return (
           <g key={k}>
-            <Label x={a.x} y={a.y + 8 * (1 - o)} size={30} o={o}>{l1}</Label>
-            {l2 && <Label x={a.x} y={a.y + 36 + 8 * (1 - o)} size={30} o={o}>{l2}</Label>}
+            <Label x={a.lx} y={a.ly} size={30} o={o} to={up || !l2 ? to : undefined}>{l1}</Label>
+            {l2 && <Label x={a.lx} y={a.ly + 36} size={30} o={o} to={up ? undefined : to}>{l2}</Label>}
           </g>
         )
       })}
@@ -221,14 +384,14 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
   )
 }
 
-/** The place, named once; what the plan is; the proof line and the honest line on the ground band. */
+/** The place, named once; what the plan is; the proof line and the honest line on the road band. */
 function Words({ t, say }: { t: number; say: (k: string) => string }): ReactElement {
   return (
     <g>
-      <Label x={40} y={70} size={42} weight={900} anchor="start" o={shown(t, R.place, 380)}>{say('next_summit')}</Label>
-      <Label x={40} y={112} size={30} weight={700} anchor="start" color={C.muted} o={shown(t, R.words, 380)}>{say('prepare')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 82} size={30} weight={700} o={shown(t, R.words + 150, 380)}>{say('proof')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 122} size={30} weight={800} color={C.accent2} o={shown(t, R.words + 350, 380)}>{say('honest')}</Label>
+      <Label x={SAFE_W - 40} y={70} size={42} weight={900} anchor="end" o={shown(t, R.place, 380)}>{say('next_summit')}</Label>
+      <Label x={SAFE_W - 40} y={112} size={30} weight={700} anchor="end" dim o={shown(t, R.words, 380)}>{say('prepare')}</Label>
+      <Label x={SAFE_W / 2} y={GROUND + 92} size={30} weight={700} o={shown(t, R.words + 150, 380)}>{say('proof')}</Label>
+      <Label x={SAFE_W / 2} y={GROUND + 130} size={30} weight={800} tone="amber" o={shown(t, R.words + 350, 380)}>{say('honest')}</Label>
     </g>
   )
 }

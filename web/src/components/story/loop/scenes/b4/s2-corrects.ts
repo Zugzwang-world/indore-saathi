@@ -68,10 +68,10 @@ export const drop = (i: number) => (i <= 0 || i >= STILL.length ? 0 : STILL[i - 
 export const label2 = (t: number) => phase(t, 10150, 420, 'out')
 export const wrongLabel2 = (t: number) => phase(t, 9500, 400, 'out')
 
-/** The camera's one idea: a pull back, so the one tree becomes the first of many. */
+/** The camera's one idea: down to the floor with the stepping tree, so the grove stands over its pool. */
 export const SHOTS2: Shot[] = [
   { at: 8000, x: 800, y: 452, zoom: 1 },
   { at: 8250, x: 800, y: 452, zoom: 1.015, ease: 'inOut' },
-  { at: 10400, x: 800, y: 470, zoom: 0.94, ease: 'inOut' },
-  { at: 13200, x: 812, y: 466, zoom: 0.92, ease: 'out' },
+  { at: 9800, x: 800, y: 500, zoom: 1.15, ease: 'inOut' },
+  { at: 13200, x: 800, y: 504, zoom: 1.13, ease: 'out' },
 ]

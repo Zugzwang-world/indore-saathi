@@ -1,116 +1,126 @@
-// Beat 4's grove and its seventeen (B14 S3): where every tree stands. Step 2: the Sanitation model's trees, one by one,
-// in a garden that runs back from the one tree (each slot a place on the floor and a size, nearer is larger). Step 3:
-// the same trees gather into their model's patch, and the other sixteen models' patches grow beside it, each with its
-// true number of trees (figs.models[].trees), in three groups as the brief names them. Pure geometry: no clock.
+// Beat 4's grove and its seventeen (B14 S3): where every tree stands, on SETS's garden floor, which recedes to a
+// horizon (grovePoint: u across, d into the distance, s the size a thing standing there is drawn). Step 2: the one tree
+// steps back into the garden and the Sanitation model's other trees grow around and behind it, nearest first. Step 3:
+// they gather into one tree, the Sanitation model, and sixteen more stand beside it, each one tree sized by its model's
+// true tree count (figs.models[].trees), in three beds as the brief names them. Pure geometry: no clock.
 import type { AgentId } from '../../../../../../shared/types'
 import { figs } from '../../figs'
 import { hash } from '../../kit'
+import { grovePoint } from '../../sets'
 import { FLOOR } from './tree'
 
 export interface Slot { x: number; y: number; s: number }
 
-/** The one tree's own size, at s 1: about 1,150 wide and 620 tall, feet at FLOOR. A grove tree is drawn about its feet. */
-export const TREE_FOOT = { x: 800, y: FLOOR }
+/** A grove tree is the one tree drawn narrower (its crown 0.62 as wide), so a bed of them reads as trees, not a carpet. */
+export const NARROW = 0.62
 
-/** Step 2: where the one tree steps back to, and the slots of the trees that grow after it, nearest first. */
-export const STEP_BACK: Slot = { x: 360, y: 742, s: 0.42 }
+/** The one tree is drawn about its foot, which stands 146 right of its crown's middle (at s 1): a slot names where the
+ *  crown's middle is over the floor, and its x is moved so the crown is centred there. */
+const CROWN_DX = 146
+const place = (u: number, d: number, size = 1): Slot => {
+  const p = grovePoint(u, d)
+  const s = p.s * size
+  return { x: p.x + CROWN_DX * s * NARROW, y: p.y, s }
+}
+
+/** Step 2: the one tree steps back into the garden, to the grove's front middle; the others grow after it. */
+const D_FRONT = 0.42
+export const GROVE_SIZE = 0.72
+export const STEP_BACK: Slot = place(0, D_FRONT, GROVE_SIZE)
 
 const N_SAN = figs.models?.find((m) => m.id === figs.tree?.model)?.trees ?? figs.models?.[0]?.trees ?? 0
 
 /**
- * The garden runs back in rows, seen from above the crowns: a tree's size is in proportion to its feet's distance below
- * the horizon (HORIZON), as one camera sees a level floor, so the field reads as depth and not as a band. Row 1 starts
- * right of the one tree; far rows narrow towards the vanishing point. Seeded jitter, so no row is a ruler line.
+ * The grove runs back from the one tree to the horizon as an avenue: three trees each side of an open aisle, rows wider
+ * apart in front and crowding towards the horizon as a level field does, each row filled from the aisle outwards. The
+ * aisle keeps the one tree alone at its head, with nothing behind it but the horizon (a column of trees down the
+ * middle drew every far trunk into one fan at the vanishing point). All the same tree at the same real size, so the
+ * far ones are small by distance alone. Seeded jitter, so no row is a ruler line.
  */
-const HORIZON = 300
+const PER_SIDE = 3
+const AISLE = 0.4
+const GAP = 0.44
 export const FIELD: Slot[] = (() => {
   const out: Slot[] = [STEP_BACK]
-  const k = STEP_BACK.s / (STEP_BACK.y - HORIZON)
-  let row = 0
-  while (out.length < N_SAN && row < 40) {
-    row++
-    const y = HORIZON + (STEP_BACK.y - HORIZON) * Math.pow(0.8, row)
-    const s = k * (y - HORIZON)
-    const half = 720 * (0.5 + 0.5 * (y - HORIZON) / (STEP_BACK.y - HORIZON))
-    const x0 = row === 1 ? 700 : 820 - half
-    const x1 = 820 + half
-    const n = Math.max(1, Math.round((x1 - x0) / (1150 * s * 0.74)))
-    for (let i = 0; i < n && out.length < N_SAN; i++) {
-      const j = (hash(row, i + 11) % 1000) / 1000 - 0.5
-      const jy = (hash(i + 5, row) % 1000) / 1000 - 0.5
-      const yy = y + jy * (y - HORIZON) * 0.08
-      out.push({ x: x0 + (i + 0.5) * ((x1 - x0) / n) + j * 1150 * s * 0.25, y: yy, s: k * (yy - HORIZON) })
+  const rows = Math.ceil((N_SAN - 1) / (2 * PER_SIDE))
+  for (let r = 0; r < rows && out.length < N_SAN; r++) {
+    const d = D_FRONT + (1 - D_FRONT) * Math.pow(r / Math.max(1, rows - 1), 0.55)
+    for (let j = 0; j < 2 * PER_SIDE && out.length < N_SAN; j++) {
+      const side = j % 2 ? 1 : -1
+      const k = j >> 1
+      const u = side * (AISLE + k * GAP + (r % 2 ? 0.16 : 0)) + ((hash(r, j + 11) % 1000) / 1000 - 0.5) * 0.14
+      const dd = Math.min(1, d + ((hash(j + 5, r) % 1000) / 1000 - 0.5) * 0.012)
+      out.push(place(u, dd, GROVE_SIZE))
     }
   }
+  // Drawn far to near by the caller; kept here nearest first (the order they grow in).
   return out
 })()
 
 export type ModelKind = 'demand' | 'ttf' | 'doubt'
+/** One of the seventeen: one tree, sized by its model's true tree count, standing in its bed, its lantern in its crown. */
 export interface Patch {
   id: string
   kind: ModelKind
   agent: AgentId | null
   trees: number
-  /** The patch's middle on the floor, and its scale (the back row is smaller). */
+  /** The tree's feet on the floor and its drawn scale (its size for its count times its depth's). */
   x: number
   y: number
   s: number
-  /** Each tree's place in the patch, relative to its middle, at s 1. */
-  pts: [number, number][]
-  /** Its order of arrival in step 3 (0 the Sanitation model, already there). */
+  /** Its depth's scale alone (for the lantern, which is the same size in every bed). */
+  ds: number
+  /** Its order of arrival in step 3 (0 the Sanitation model, the grove we watched grow). */
   order: number
-}
-
-/** A patch's density: one tree to every (3.8 units)^2 of the spiral's circle, the same for every patch. */
-const DENSITY = 3.8
-
-/** A patch's tree places: a sunflower spiral squashed to the floor, so its area is in proportion to its count. */
-function spiral(n: number): [number, number][] {
-  const out: [number, number][] = []
-  const golden = Math.PI * (3 - Math.sqrt(5))
-  for (let i = 0; i < n; i++) {
-    const r = DENSITY * Math.sqrt(i + 0.5)
-    const a = i * golden
-    out.push([Math.cos(a) * r, Math.sin(a) * r * 0.42])
-  }
-  // Nearer trees are drawn last.
-  return out.sort((a, b) => a[1] - b[1])
 }
 
 const MODELS = figs.models ?? []
 const ORDER_AGENT = MODELS.filter((m) => m.kind === 'demand').map((m) => m.agent)
+const MOST = Math.max(1, ...MODELS.map((m) => m.trees))
 
-/** The seventeen, in three groups: eight "How many reports tonight?" in front, eight "How long to fix?" behind them,
- *  and "Is this report real?" set apart on the right. */
+/** A tree's real size for its count: its area in proportion to the count (by the square root), the smallest still a tree. */
+export const sizeFor = (trees: number) => 0.15 + 0.3 * Math.sqrt(trees / MOST)
+
+/**
+ * The garden of seventeen: two beds running back into the garden on either side, four deep and two wide, "How many
+ * reports tonight?" on the left and "How long to fix?" on the right, the same agent at the same place in each; "Is
+ * this report real?" set apart in front, between them.
+ */
+export const BED = { rows: [-0.02, 0.2, 0.4, 0.58], cols: [0.62, 0.3], doubt: { u: 0, d: -0.16 } }
 export const PATCHES: Patch[] = (() => {
   const out: Patch[] = []
-  const front = { x0: 150, x1: 1190, y: FLOOR - 6, s: 1 }
-  const back = { x0: 230, x1: 1150, y: FLOOR - 170, s: 0.8 }
   MODELS.forEach((m) => {
     if (m.kind === 'doubt') {
-      out.push({ id: m.id, kind: m.kind, agent: null, trees: m.trees, x: 1420, y: FLOOR - 64, s: 0.92, pts: spiral(m.trees), order: 0 })
+      const p = place(BED.doubt.u, BED.doubt.d, sizeFor(m.trees))
+      out.push({ id: m.id, kind: m.kind, agent: null, trees: m.trees, ...p, ds: grovePoint(BED.doubt.u, BED.doubt.d).s, order: 0 })
       return
     }
-    const row = m.kind === 'demand' ? front : back
+    const side = m.kind === 'demand' ? -1 : 1
     const i = Math.max(0, ORDER_AGENT.indexOf(m.agent))
-    const x = row.x0 + (i + 0.5) * ((row.x1 - row.x0) / 8)
-    out.push({ id: m.id, kind: m.kind, agent: m.agent, trees: m.trees, x, y: row.y, s: row.s, pts: spiral(m.trees), order: 0 })
+    const d = BED.rows[Math.floor(i / 2)] ?? 0.6
+    const u = side * (BED.cols[i % 2] ?? 0.3)
+    const p = place(u, d, sizeFor(m.trees))
+    out.push({ id: m.id, kind: m.kind, agent: m.agent, trees: m.trees, ...p, ds: grovePoint(u, d).s, order: 0 })
   })
-  // Arrival: the Sanitation model first (it is the grove we watched grow), then the rest of the front row, then the back
-  // row, then the one set apart, last.
+  // Arrival: the Sanitation model first (it is the grove we watched grow), then its bed from the front back, then the
+  // other bed, then the one set apart, last.
   const rank = (p: Patch) => (p.id === figs.tree?.model ? 0 : p.kind === 'demand' ? 1 : p.kind === 'ttf' ? 2 : 3)
-  out.sort((a, b) => rank(a) - rank(b) || a.x - b.x)
+  out.sort((a, b) => rank(a) - rank(b) || b.y - a.y || a.x - b.x)
   out.forEach((p, i) => (p.order = i))
   return out
 })()
 
 export const SAN_PATCH = PATCHES.find((p) => p.id === figs.tree?.model) ?? PATCHES[0]
 
-/** Where the lantern of a patch hangs: above its trees. */
-export const lanternAt = (p: Patch): { x: number; y: number } => ({ x: p.x, y: p.y - 70 * p.s - Math.sqrt(p.trees) * 1.6 * p.s })
+/** Where a model's lantern hangs: in the middle of its tree's crown, so a model reads as one thing, its trees and its
+ *  light (the crown's middle is 300 above the foot at s 1). */
+export const lanternAt = (p: Patch): { x: number; y: number } => ({ x: p.x - CROWN_DX * p.s * NARROW, y: p.y - 300 * p.s })
 
-/** The tiny tree a patch is drawn with, about its feet, as path data: a stem and a crown, about 6 by 10 units at s 1. */
-export function tiny(x: number, y: number, s = 1): string {
-  const f = (v: number) => v.toFixed(1)
-  return `M${f(x)} ${f(y)}V${f(y - 4 * s)}M${f(x - 3.2 * s)} ${f(y - 3.6 * s)}L${f(x)} ${f(y - 10.5 * s)}L${f(x + 3.2 * s)} ${f(y - 3.6 * s)}Z`
+/** The bed's name sits on the floor in front of its front row, clear of the floor's channel (y 816). */
+export const bedFront = (kind: 'demand' | 'ttf') => {
+  const p = grovePoint((kind === 'demand' ? -1 : 1) * 0.46, 0)
+  return { x: p.x, y: p.y + 26 }
 }
+
+/** The one tree's foot in step 1 (on the front line). */
+export const TREE_FOOT = { x: 800, y: FLOOR }

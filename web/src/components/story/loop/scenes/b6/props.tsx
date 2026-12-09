@@ -1,12 +1,14 @@
 // Beat 6's own props (B14 S4): the memory (the half year's nights plus tonight, as a ribbon and as an orbit round the
 // loop), the night window, the scalloped arch, the label. Every count comes from the files: the nights from
 // figs.history (from, to, days), BCC's event nights from summit.history.events, the models' windows from summit.plan.train.
-import type { ReactElement, ReactNode } from 'react'
-import { C, FONT_DISPLAY, GROUND, SAFE_H, SAFE_W } from '../../engine/kit'
+import type { ReactElement } from 'react'
+import { LAMP, Label as ArtLabel } from '../../art'
+import { GROUND, SAFE_H, SAFE_W } from '../../engine/kit'
 import { RING_STAGE } from '../../engine/types'
 import { figs } from '../../figs'
 import { summit } from '../../data'
-import { SHOT } from '../../cast'
+import { NightTile, SHOT, type NightKind } from '../../cast'
+import { Glow, hash } from '../../kit'
 
 /** The world's scale at BCC in this beat: SETS's wide shot, a person 90 units tall on the ground line (CAST's SHOT.wide). */
 export const WORLD = { s: SHOT.wide }
@@ -50,15 +52,21 @@ export const SEEN90 = inside(summit.plan.train?.day90)
 
 // ------------------------------------------------------------------ where the nights stand
 
-/** The ribbon (beat 3's): left to right, oldest to tonight, on the ground band. */
-export const RIBBON = { x0: SAFE_W * 0.0625, x1: SAFE_W * 0.94, y: GROUND + 50 }
+/**
+ * The half year before it wraps: the nights in rows of 30, oldest at the top left, the newest at the bottom right, and
+ * tonight in the last row's empty slot. Large enough to read as nights (each window 28 x 40 at the grid's scale).
+ */
+export const RIBBON = { cols: 30, x0: SAFE_W * 0.5 - 15 * 42, pitchX: 42, y0: 240, pitchY: 64, s: 1.85 }
 export function ribbonAt(i: number): { x: number; y: number; s: number } {
-  const n = NIGHTS.length
-  return { x: RIBBON.x0 + ((RIBBON.x1 - RIBBON.x0) * i) / (n - 1), y: RIBBON.y, s: i === NIGHTS_N ? 1.5 : 0.62 }
+  const last = i >= NIGHTS_N
+  const row = last ? Math.floor((NIGHTS_N - 1) / RIBBON.cols) : Math.floor(i / RIBBON.cols)
+  const col = last ? RIBBON.cols : i % RIBBON.cols
+  return { x: RIBBON.x0 + col * RIBBON.pitchX, y: RIBBON.y0 + row * RIBBON.pitchY, s: i === NIGHTS_N ? RIBBON.s * 1.15 : RIBBON.s }
 }
 
 /** The orbit round the large loop: an ellipse seen a little from above, tonight at the front (bottom centre). */
-export const ORBIT = { cx: RING_STAGE.x, cy: RING_STAGE.y, rx: SAFE_W * 0.406, ry: Math.min(RING_STAGE.r + 48, SAFE_H - RING_STAGE.y - 105) }
+// Concentric with LOOP's ring track (its centre sits 0.044 r below the stage's), at the track's tilt (0.585).
+export const ORBIT = { cx: RING_STAGE.x, cy: RING_STAGE.y + 0.044 * RING_STAGE.r, rx: SAFE_W * 0.406, ry: Math.min(SAFE_W * 0.406 * 0.585, SAFE_H - RING_STAGE.y - 80) }
 /** The night's angle, clockwise on screen from the bottom: tonight 0, the oldest just after it, the newest just before. */
 export const thetaOf = (i: number) => (i === NIGHTS_N ? 0 : ((i + 1) / (NIGHTS_N + 1)) * Math.PI * 2)
 export function orbitAt(i: number): { x: number; y: number; s: number; d: number } {
@@ -69,40 +77,31 @@ export function orbitAt(i: number): { x: number; y: number; s: number; d: number
 
 // ------------------------------------------------------------------ the night window
 
-export const NIGHT_COLOR = {
-  dark: '#2a2142',
-  frame: '#4a3d68',
-  lit: '#F5E6C8',
-  event: C.kind.event,
-  tonight: C.accent,
-}
+/** A tile's size at s 1 (CAST-T's NightTile, 36 x 42, at the beat's scale): 15 wide, 17.6 tall. */
+export const TILE = { k: 0.42, w: 36 * 0.42, h: 42 * 0.42 }
 
 /**
- * One night: a small arched window, 14 x 20 at s 1, centred. lit 0..1 lights it cream; ev 0..1 turns an event night to
- * the event colour (size sets how big it stands: small 1, medium 1.25, large 1.6); flare 0..1 a passing burst of light.
+ * One night: CAST-T's NightTile (panel 06's window, the piece S2's wall uses), 15 x 17.6 at s 1, centred. lit 0..1 lights
+ * it; i varies a past night's brightness (panel 06: 0.55 to 0.95); ev 0..1 brings an event night forward (brighter, and
+ * as large as its size: small 1, medium 1.25, large 1.6) with a soft glow; flare 0..1 a passing burst of light.
  */
-export function NightWindow({ x, y, s = 1, lit = 0, ev = 0, size = 0, tonight, flare = 0, o = 1 }: {
-  x: number; y: number; s?: number; lit?: number; ev?: number; size?: number; tonight?: boolean; flare?: number; o?: number
+export function NightWindow({ x, y, s = 1, i = 0, lit = 0, ev = 0, size = 0, tonight, flare = 0, o = 1, halo = 1 }: {
+  x: number; y: number; s?: number; i?: number; lit?: number; ev?: number; size?: number; tonight?: boolean; flare?: number; o?: number; halo?: number
 }): ReactElement | null {
   if (o <= 0.001) return null
   const big = tonight ? 1.4 : size === 3 ? 1.6 : size === 2 ? 1.25 : 1
   const k = s * (1 + (big - 1) * (tonight ? 1 : ev))
-  const color = tonight ? NIGHT_COLOR.tonight : ev > 0.02 ? mixHex(NIGHT_COLOR.lit, NIGHT_COLOR.event, ev) : NIGHT_COLOR.lit
   const on = tonight ? 1 : Math.max(lit, ev)
-  const w = 7 * k, h = 10 * k
+  const kind: NightKind = tonight ? 'tonight' : size === 3 ? 'large' : size > 0 ? 'event' : 'plain'
+  const base = 0.55 + 0.35 * hash(i, 6)
+  const glow = base + (1 - base) * ev
   return (
     <g opacity={o}>
-      {(on > 0.05 || flare > 0) && <circle cx={x} cy={y} r={(13 + 10 * flare) * k} fill={color} opacity={0.16 * on + 0.3 * flare} />}
-      <path d={`M${x - w} ${y + h} L${x - w} ${y - h + w} A${w} ${w} 0 0 1 ${x + w} ${y - h + w} L${x + w} ${y + h} Z`}
-        fill={on > 0.02 ? color : NIGHT_COLOR.dark} fillOpacity={on > 0.02 ? 0.35 + 0.65 * on : 1} stroke={NIGHT_COLOR.frame} strokeWidth={1.2 * k} />
+      {!tonight && ev > 0.05 && halo > 0 && <Glow x={x} y={y} r={22 * k * halo} color={LAMP.glass} k={0.4 * ev} />}
+      {flare > 0.02 && <Glow x={x} y={y} r={30 * k} color={tonight ? LAMP.amber : LAMP.glass} k={0.6 * flare} />}
+      <NightTile x={x} y={y} s={k * TILE.k} kind={kind} lit={on} glow={tonight ? undefined : glow} />
     </g>
   )
-}
-
-function mixHex(a: string, b: string, p: number): string {
-  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16))
-  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16))
-  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * Math.max(0, Math.min(1, p)))).join(',')})`
 }
 
 // ------------------------------------------------------------------ the arch and the label
@@ -122,15 +121,14 @@ export function archPath(x: number, y: number, w: number, h: number, lobes = 5):
   return `${d} L${x + r} ${y} Z`
 }
 
-/** One label in the beat's style: Nunito, cream on the dark, at least 28 units tall, with a soft dark halo. */
-export function Label({ x, y, size = 30, children, color = C.fg, anchor = 'middle', weight = 800, o = 1, rotate = 0 }: {
-  x: number; y: number; size?: number; children: ReactNode; color?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number; o?: number; rotate?: number
+/**
+ * One label: ART's one style (Nunito, cream or amber, a soft halo of night, at least 30 units, never a box or outline),
+ * centred by default. `dim` for the side that is not the lead (Day 1); `to` a thing it names, by ART's leader.
+ */
+export function Label({ x, y, size = 30, children, tone = 'cream', anchor = 'middle', weight, o = 1, dim = false, to }: {
+  x: number; y: number; size?: number; children: string; tone?: 'cream' | 'amber'; anchor?: 'start' | 'middle' | 'end'; weight?: number; o?: number; dim?: boolean; to?: [number, number]
 }): ReactElement | null {
   if (o <= 0.001) return null
-  return (
-    <text x={x} y={y} fontFamily={FONT_DISPLAY} fontWeight={weight} fontSize={size} fill={color} textAnchor={anchor} opacity={o}
-      stroke="#140e26" strokeWidth={size * 0.16} strokeLinejoin="round" paintOrder="stroke" transform={rotate ? `rotate(${rotate} ${x} ${y})` : undefined}>
-      {children}
-    </text>
-  )
+  const text = String(children)
+  return <ArtLabel x={x} y={y} text={text} size={size} tone={tone} anchor={anchor} weight={weight} o={o * (dim ? 0.7 : 1)} to={to} long={text.trim().split(/\s+/).length > 4} />
 }

@@ -2,79 +2,151 @@
 // The timeline in words is docs/loop2/lanes/S3.md. A picture of t only.
 import type { Shot } from '../../kit'
 import { phase, track } from '../../kit'
-import { LEAVES, NODES, ROOT } from './tree'
+import { SHEET_BOX } from '../../sets'
+import { INFLOW, LEAVES, NODES, ROOT, SHEET_EDGE, TRUNK, at } from './tree'
 
 export const S1 = {
   start: 0,
   end: 8000,
-  /** The storyboard's moments: the rows leave the sheet; the root asks its question; the crown lit. */
-  keys: [1300, 2500, 4400, 8000],
-  figureAt: 6000,
+  /** The storyboard's moments: one row shown as a row; the root asks its question; the crown filling; the hold. */
+  keys: [700, 3200, 5100, 8000],
+  figureAt: 6400,
 }
+
+/** The history bay sits one bay to the left of the grove's: beat 3's world, moved. */
+export const HX = -1600
+
+/**
+ * One row, shown as a row once (the stranger read the sheet as a grid of dots): the history row just above tonight's
+ * three is lifted out of the sheet and drawn large (0 to 420), held, its eighteen signals gather into one bead (720 to
+ * 1,000), and that bead is the stream's front from the sheet to the tree. The other rows follow it.
+ */
+export const ROW = { j: 6, x: HX + SHEET_BOX.x + SHEET_BOX.w / 2, y: SHEET_BOX.y + 30 + 6 * 36, s: 0.8, big: 1.3 }
+export const row1 = (t: number) => ({
+  lift: phase(t, 0, 420, 'inOut'),
+  gather: phase(t, 720, 280, 'inOut'),
+  /** The rest of the sheet steps back while the row is shown. */
+  focus: phase(t, 0, 420, 'inOut') * (1 - phase(t, 950, 450, 'inOut')),
+})
+
+/** The bead's way: from the row to the sheet's edge, then the inflow along the floor to the trunk's foot, in one move. */
+const L0 = Math.hypot(SHEET_EDGE.x - ROW.x, SHEET_EDGE.y - ROW.y)
+const TRAVEL: [number, number] = [1000, 1350]
+const front1 = (t: number) => phase(t, TRAVEL[0], TRAVEL[1], 'inOut') * (L0 + INFLOW.length)
+
+/** Everything in the tree runs 500 ms later than the first cut, to make room for the row. */
+const D = 500
 
 /** Each level's limbs grow over [start, dur] (level of the node they lead to; 1 is the trunk up to the root's fork). */
 const LEVEL: [number, number][] = [
   [0, 0],
-  [1500, 450], // the trunk
-  [2750, 520], // the root's split: the stream parts, most of it to "No"
-  [3480, 420],
-  [4120, 330],
-  [4520, 270],
-  [4860, 230],
+  [TRAVEL[0] + TRAVEL[1], 450], // the trunk, as the front arrives (2,350)
+  [2950 + D, 520], // the root's split: the stream parts, most of it to "No"
+  [3600 + D, 420],
+  [4200 + D, 330],
+  [4560 + D, 270],
+  [4880 + D, 230],
 ]
-/** The plates of the first three levels: their questions arrive as the fork forms, and are asked (a flash) after. */
-const ASK: Record<number, number> = { 1: 1950, 2: 3230, 3: 3900 }
 
 const levelOf = (id: number) => (id === -2 ? 0 : NODES.get(id)?.level ?? 6)
 
-/** How far the limb leading to `id` has grown (the inflow along the floor is -2). */
+/** The way most rows go: from the root, the larger share at every fork, to a leaf (0, 1, 2, 3, 4, 5 in this tree). */
+export const MAIN: number[] = (() => {
+  const out: number[] = []
+  let n = ROOT
+  while (n) {
+    out.push(n.id)
+    if (n.no === undefined || n.yes === undefined) break
+    const a = NODES.get(n.no), b = NODES.get(n.yes)
+    n = (a?.share ?? 0) >= (b?.share ?? 0) ? a : b
+  }
+  return out
+})()
+const ON_MAIN = new Set(MAIN)
+export const onMain = (id: number) => id < 0 || ON_MAIN.has(id)
+
+/** The questions on that way (levels 1 to 3), each asked when its fork has formed: large while asked, then small. */
+export const ASKED: { id: number; at: number; until: number }[] = (() => {
+  const times = [2350 + D, 3550 + D, 4300 + D]
+  const qs = MAIN.filter((id) => (NODES.get(id)?.level ?? 9) <= 3)
+  return qs.map((id, i) => ({ id, at: times[i] ?? 5000 + D, until: times[i + 1] ?? 5300 + D }))
+})()
+/** "No" and "Yes" land with the root's split. */
+export const YES_NO_AT = 3150 + D
+
+/** How far the limb leading to `id` has grown (the inflow along the floor is -2: it runs behind the bead's front). */
 export function grow1(t: number, id: number): number {
-  if (id === -2) return phase(t, 650, 900, 'out')
-  const [s, d] = LEVEL[levelOf(id)] ?? [5000, 200]
+  if (id === -2) return Math.min(1, Math.max(0, (front1(t) - L0) / INFLOW.length))
+  const [s, d] = LEVEL[levelOf(id)] ?? [5000 + D, 200]
   return phase(t, s, d, 'out')
 }
 
-/** A plate's words (levels 1 to 3): in as its fork forms, and there to the end of the step. */
-export function plate1(t: number, id: number): number {
-  const at = ASK[levelOf(id)]
-  return at === undefined ? 0 : phase(t, at, 320, 'out')
+/** The row's bead: where it is, and how present (it rides the front, then the trunk's tip, and joins the root's line). */
+export function bead1(t: number): { x: number; y: number; k: number } {
+  const d = front1(t)
+  let p: [number, number]
+  if (d < L0) p = [ROW.x + ((SHEET_EDGE.x - ROW.x) * d) / L0, ROW.y + ((SHEET_EDGE.y - ROW.y) * d) / L0]
+  else if (t < TRAVEL[0] + TRAVEL[1]) p = at(INFLOW, d - L0)
+  else p = at(TRUNK, TRUNK.length * grow1(t, 0))
+  return { x: p[0], y: p[1], k: 1 - phase(t, LEVEL[1][0] + LEVEL[1][1] - 40, 260, 'in') }
 }
 
-/** The gate's flash as its question is asked: up fast, held, down slow. */
+/** A question's presence (0..1) and its size (1 large while asked, 0 small after). */
+export function question1(t: number, id: number): { k: number; big: number } {
+  const a = ASKED.find((q) => q.id === id)
+  if (!a) return { k: 0, big: 0 }
+  return { k: phase(t, a.at, 360, 'out'), big: 1 - phase(t, a.until, 450, 'inOut') }
+}
+
+/** The gate's flash as its question is asked (the main way's forks only): up fast, held, down slow. */
 export function ask1(t: number, id: number): number {
-  const at = ASK[levelOf(id)]
-  if (at === undefined) return 0
-  return track(t, [[at + 250, 0], [at + 420, 1, 'out'], [at + 900, 1], [at + 1500, 0.15, 'inOut']])
+  const a = ASKED.find((q) => q.id === id)
+  if (!a) return 0
+  return track(t, [[a.at - 100, 0], [a.at + 120, 1, 'out'], [a.until - 200, 1], [a.until + 400, 0.2, 'inOut']])
 }
 
 /** A blossom's light: on when its limb arrives; the brightest one (the busiest rows, on a festival day) last, and late. */
 const HOT = LEAVES.reduce((a, b) => ((b.leaf ?? 0) > (a.leaf ?? 0) ? b : a), LEAVES[0])
 export function light1(t: number, id: number): number {
-  if (id === HOT?.id) return phase(t, 5350, 700, 'out')
-  const [s, d] = LEVEL[levelOf(id)] ?? [5000, 200]
+  if (id === HOT?.id) return phase(t, 5800, 600, 'out')
+  const [s, d] = LEVEL[levelOf(id)] ?? [5000 + D, 200]
   return phase(t, s + d, 420, 'out')
 }
 
-/** The stream's light, and the beads in it. */
-export const stream1 = (t: number) => phase(t, 1500, 500, 'out')
-export const beads1 = (t: number) => phase(t, 700, 500, 'out')
+/** The stream's light, and the beads in it, from the moment the row's bead sets off. */
+export const stream1 = (t: number) => phase(t, TRAVEL[0], 500, 'out')
+export const beads1 = (t: number) => phase(t, TRAVEL[0] - 50, 400, 'out')
 
-/** The root's queue: the rows line up under the fork while the question is asked (1,900 to 2,600), the gate opens with
- *  the split (2,750), and the stream's own beads stay on the floor until the line has gone up (3,250). */
-export const queue1 = (t: number) => ({ fill: phase(t, 1900, 700, 'out'), release: t - 2750, k: 1, holding: t < 3250 })
+/** The root's queue: the rows line up under the fork while the question is asked (2,750 to 3,400), the gate opens with
+ *  the split (3,450), and the stream's own beads stay on the floor until the line has gone up (3,950). */
+export const queue1 = (t: number) => ({ fill: phase(t, 2250 + D, 650, 'out'), release: t - (2950 + D), k: 1, holding: t > 1900 + D && t < 3450 + D })
 
-/** The rows that leave the sheet first, one by one (a group: the first at once, the rest in a rush). */
-export const LEAVING = [700, 860, 960, 1040, 1110]
+/** The other history rows leave after the row, one by one from the bottom (rows 0 to 5 of the sheet; row 6 is the row). */
+export const LEAVING = [1460, 1420, 1370, 1310, 1240, 1150]
 
 /**
- * The camera's one idea: it travels with the rows, from the sheet in the history bay along the floor to the trunk, and
- * rises with the tree as it grows, landing on the whole crown (an ease out: it arrives, it does not stop dead).
+ * The camera's one idea: it starts where beat 3 left it (on the sheet), leans in on the row, travels with its bead along
+ * the floor to the trunk, rises with the trunk to the root's question, and lands on the whole crown (an ease out: it
+ * arrives, it does not stop dead).
  */
 const R = ROOT ?? { x: 800, y: 640 }
-export const SHOTS1: Shot[] = [
-  { at: 0, x: -360, y: 470, zoom: 0.7 },
-  { at: 700, x: -360, y: 470, zoom: 0.7 },
-  { at: 2300, x: R.x + 60, y: 600, zoom: 1.12, ease: 'inOut' },
-  { at: 3000, x: R.x + 40, y: 585, zoom: 1.12, ease: 'inOut' },
-  { at: 5800, x: 800, y: 452, zoom: 1, ease: 'out' },
-]
+export const SHOTS1: Shot[] = (() => {
+  const out: Shot[] = [
+    { at: 0, x: -800, y: 470, zoom: 1.05 },
+    { at: 700, x: -800, y: 505, zoom: 1.1, ease: 'inOut' },
+    { at: TRAVEL[0], x: -790, y: 508, zoom: 1.1, ease: 'inOut' },
+  ]
+  // Ride the front: one move on the bead's own clock, through its middle with the lens opened a little, so the bead
+  // stays in the frame's middle from the sheet to the trunk's foot.
+  const mid = TRAVEL[0] + TRAVEL[1] / 2
+  const m = bead1(mid)
+  out.push({ at: Math.round(mid), x: m.x + 80, y: 560, zoom: 0.9, ease: 'in' })
+  out.push({ at: TRAVEL[0] + TRAVEL[1], x: R.x + 40, y: 600, zoom: 1.04, ease: 'out' })
+  out.push({ at: 2450 + D, x: R.x + 90, y: 600, zoom: 1.1, ease: 'inOut' })
+  out.push({ at: 3200 + D, x: R.x + 20, y: 590, zoom: 1.1, ease: 'inOut' })
+  // Up the main way with each question as it is asked, then back to the whole crown.
+  out.push({ at: 3800 + D, x: 720, y: 530, zoom: 1.06, ease: 'inOut' })
+  out.push({ at: 4550 + D, x: 560, y: 470, zoom: 1.03, ease: 'inOut' })
+  out.push({ at: S1.figureAt, x: 800, y: 452, zoom: 1, ease: 'out' })
+  return out
+})()

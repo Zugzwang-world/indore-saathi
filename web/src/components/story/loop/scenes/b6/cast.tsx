@@ -1,8 +1,8 @@
 // Beat 6's view of the cast (B14 S4). Every person and thing the beat draws goes through this one file, so CAST's pieces
 // (loop/cast: people, things, system) are mapped onto the beat's few needs here and nowhere else. A person is PERSON_H
 // (220) units tall at s 1, feet at the origin, facing right (flip: left). Joint names: docs/loop2/lanes/CAST-T.md.
-import type { ReactElement } from 'react'
-import { Bin as CastBin, Chief as CastChief, Citizen, Cone as CastCone, CrewCart, Electrician, Patrol, POSE, SanitationCrew, StreetLamp, TrafficPolice, Volunteer, walk as stride, type CitizenWho, type Pose as CastPose } from '../../cast'
+import { createContext, useContext, type ReactElement } from 'react'
+import { Bin as CastBin, Chief as CastChief, Citizen, Cone as CastCone, CrewCart, Electrician, Patrol, POSE, SanitationCrew, StreetLamp, TrafficPolice, Volunteer, walk as stride, type CitizenWho, type PersonProps, type Pose as CastPose } from '../../cast'
 import { C, tf } from '../../engine/kit'
 
 export { PERSON_H, SHOT } from '../../cast'
@@ -57,26 +57,39 @@ export function castPose(p: Pose = {}, walk?: number): CastPose {
   return q
 }
 
-interface Placed { x: number; y: number; s?: number; flip?: boolean; o?: number }
+/** The light the people stand in (CAST-P's Light). A scene sets it once round a group; a person may override it. */
+export type Light = NonNullable<PersonProps['light']>
+export const LightOf = createContext<Light | undefined>(undefined)
+
+interface Placed { x: number; y: number; s?: number; flip?: boolean; o?: number; light?: Light }
 
 /** A citizen: one of the story's three ('road' is the woman from beat 1) or one of six for the crowd. */
-export function Person({ who, pose, walk, ...at }: Placed & { who: CitizenWho; pose?: Pose; walk?: number }): ReactElement {
-  return <Citizen who={who} {...at} pose={castPose(pose, walk)} />
+export function Person({ who, pose, act, walk, light, ...at }: Placed & { who: CitizenWho; pose?: Pose; act?: CastPose; walk?: number }): ReactElement {
+  const lit = useContext(LightOf)
+  return <Citizen who={who} {...at} light={light ?? lit} pose={act ?? castPose(pose, walk)} />
 }
 
-/** A crew member of an agent, in its colour. */
-export function Crew({ kind, pose, walk, ladder = 0, torch = 0, ...at }: Placed & { kind: CrewKind; pose?: Pose; walk?: number; ladder?: number; torch?: number }): ReactElement {
-  const p = castPose(pose, walk)
+/**
+ * A crew member of an agent, in its uniform. `act` is a pose straight from CAST-P's crew acts (standReady, setCone,
+ * guideAtGate, relight), used instead of the beat's pose words; `cone` puts the cone in the traffic officer's hand;
+ * `lift` is how high the feet stand above the ground (units at s 1: on a ladder).
+ */
+export function Crew({ kind, pose, act, walk, ladder = 0, torch = 0, cone = false, lift, light, ...placed }: Placed & {
+  kind: CrewKind; pose?: Pose; act?: CastPose; walk?: number; ladder?: number; torch?: number; cone?: boolean; lift?: number
+}): ReactElement {
+  const lit = useContext(LightOf)
+  const p = act ?? castPose(pose, walk)
+  const at = { ...placed, light: light ?? lit, lift }
   if (kind === 'sanitation') return <SanitationCrew {...at} pose={p} />
   if (kind === 'electrician') return <Electrician {...at} pose={p} ladder={ladder} />
   if (kind === 'patrol') return <Patrol {...at} pose={p} torch={torch} />
-  if (kind === 'traffic') return <TrafficPolice {...at} pose={p} />
+  if (kind === 'traffic') return <TrafficPolice {...at} pose={p} cone={cone} />
   return <Volunteer {...at} pose={p} />
 }
 
 /** The chief, who is asked. look -1 left, 1 right; read 0..1 holds the message up. */
-export function Chief({ look = 0, read = 0, ...at }: Placed & { look?: number; read?: number }): ReactElement {
-  return <CastChief {...at} pose={{ look, read }} />
+export function Chief({ look = 0, read = 0, armF = 12, armB = 12, ...at }: Placed & { look?: number; read?: number; armF?: number; armB?: number }): ReactElement {
+  return <CastChief {...at} pose={{ look, read, armF, armB }} />
 }
 
 export const Bin = ({ full = 0, ...at }: Placed & { full?: number }) => <CastBin {...at} full={full} />
