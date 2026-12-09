@@ -20,14 +20,22 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 | T+475 | 07:04 | The pack on the Desktop; NOW.md and DECISIONS pushed |
 | T+480 | 07:09 | Hard stop |
 
-## State (rewritten at each cut-off; last 01:35, T+148)
+## State (rewritten at each cut-off; last 03:12, T+250)
 
-- **T+170's line was met at T+116;** round 1 ran on every screen by 01:08, round 2 by 01:35.
-- **Round 2 is complete** on all fourteen steps, the arrival and the closing page. Strangers 14 of 14 (round 1 was 12 of 14). Critics, all honest on round 1's control: most lines at 2 to 3; the 4s are 1.1's light (both), 5.2's light (one). The lowest lines across the board: character (1 to 2) and craft (2). Worst screens: 5.1 (all 2s), 3.1, 4.1, 4.2, 6.1. No step is near the pass yet.
-- **Gate checks now automatic:** M3's words (`capture.mjs words`: 31 pieces under 18 px at 01:15, fixed lane by lane, each lane must hand back at 0); M8's timing (`check.mjs --timing`: 109 s of 115; the closing page 7.3 s of 8).
-- **Lists out (round 2):** S1 list 4 (5.1, 5.2 first), S2 list 3 (2.1's truth fault, 3.1 as one street), S3 list 4 (every row streams; the pile before and after; the forest splits), S4 list 4 (nights you can read; one move at a time; Day 1 against Day 90 as pictures), LOOP list 4 (the build in the loop's order; the crews go out and come back; one BCC; a real sun), ENGINE (the flight to the closing page drops the year row and eases on an arc), CAST-T (the chief and the agents act: throw, tear, place, think, catch), CAST-P (a walking crowd; acting poses; a held figure's life). Hand-backs from 02:05 to 02:25; round 3 follows each at once.
-- **Calls since T+116:** the calendar page has only the month and the day (no weekday); the machine's things are things (ART: marbles, rails, bark, NightWindows, lit ground); 6.3 runs to 10 s; beat 4's centre heading goes, the band's line carries it; 5.2's history lights follow the brief's last arc to Report.
-- **A slip, corrected:** for about ten minutes the lead stamped log entries from an estimate, not the clock; they were re-stamped at 01:30 and every stamp since is read from `date`.
+- **T+250's line is met.** GATE's dry run of gate M at 1440x900 found all 14 steps playing and holding in chapter 6 by the keys (M2), and round 1 was done at 01:08. Every screen has now had at least five critique rounds: the arrival and closing page eight, beat 6 six, the rest five. The strangers read every step in every round since round 2.
+- **Nothing is near the pass** (two rounds in a row at 4 or more on every line from both critics). Most lines sit at 3. The 4s are on light (1.1, 1.2, 5.2, 6.2, 6.3), on continuity (6.2, 6.3) and on motion once (the arrival, critic A, round 8). Character and craft are still the lowest lines, at 2 to 3. Every critic scored round 1's control frame X honestly at 1 to 3.
+- **M7 is the main risk.** Dry run #3 put round 1 ahead 4 to 0; dry run #4, on the explaining frames, came out 3 to 0 with 3 split. That is exactly the stop line: round 1 winning 3 of 6 keeps production on loop1. The jurors reward round 1's posters because they show the mechanism with its numbers. The call at 02:50 fixed the gate's frames as 1.2, 2.2, 3.2, 4.3, 5.1 and 6.2, chosen before any gate jury, and each lane is making its frame carry its structure and its figs numbers. Dry run #5 follows the next merges.
+- **Gate M's machinery is on loop2.** GATE's scripts cover M1 to M4, M6, M9 and the regress check, and its M8 timer is being built. ENGINE's overlap check now includes the story rail. M7 runs on the lead's pairing script. The 5 fails from the dry run are routed to lanes or answered by calls: M3 means 6.1, and "right now" is appendix A's label.
+- **Out now, all due back between 03:25 and 03:55:**
+  - S1 list 7: words on 1.2's cards, the honest label cleared.
+  - S2 list 6: the strip without the test band, words right of the rail, GPU perf on 2.1 and 2.2.
+  - S3 list 7: the 4.3 grid, 57%, the rail.
+  - S4 list 8: Tonight into the ribbon, 2027 lit on 6.1, pins and crews in the clouds, the four actions on 6.3.
+  - LOOP list 10: the council out, BCC whole, the years last, the sun rising, ward rings.
+  - GATE: the M3, M6 and M8 changes.
+  - FIGS, ART, CAST-T, CAST-P, SETS, KIT and ENGINE idle.
+- **Corrections today, by the lead:** the 3.2 test band (against M4) is undone; 6.2 and 6.3 follow the brief over the lead's addendum; 6.1's 2027 mark goes back on.
+- **Next cut-off: T+320 (04:29).** Round 6 or later on every screen and the chapter pass started (lead, ART and one fresh critic, `capture.mjs strip`). Freeze no earlier than 05:39 and at 05:49 at the latest.
 
 ## Events
 
