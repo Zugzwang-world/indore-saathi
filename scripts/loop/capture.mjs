@@ -23,7 +23,7 @@
 //   node scripts/loop/capture.mjs words [--sizes 1280x720,1440x900,1920x1080] [--steps all|1.1,...] [--arrival] [--closing]
 //                                                                          gate M3: every visible word's drawn size on each
 //                                                                          screen's end frame; words.json; exit 1 if any < 18 px
-//   node scripts/loop/capture.mjs overlap [--steps 1.1,... | --arrival | --closing] [--sizes 1280x720,1920x1080] [--every 250]
+//   node scripts/loop/capture.mjs overlap [--steps 1.1,... | --arrival | --closing] [--sizes 1280x720,1920x1080] [--every 250] [--gap 4|auto]
 //                                                                          craft: every --every ms and the end frame, text
 //                                                                          too close (<4 px), off the frame, over a band;
 //                                                                          overlap.json; exit 1 if any at an end frame
@@ -968,6 +968,14 @@ const hits = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min
 /** One sample's findings: (a) two pieces overlapping or under 4 px apart (not ENGINE's own band, head or label words,
  *  not a paragraph's own lines, not a halo's twin); (b) a piece partly outside the stage's frame; (c) a scene's piece
  *  over the title band or the bottom band. */
+/** The "too close" gap for two pieces: --gap N (default 4) px; --gap auto: 4 px, or for labels at 18 px or larger half
+ *  the smaller font's size (the critics read 18 px labels 4 to 9 px apart as touching). */
+const GAP = String(opt('gap', 4))
+const gapFor = (a, b) => {
+  if (GAP !== 'auto') return Number(GAP)
+  const small = Math.min(a.px, b.px)
+  return small >= 18 ? Math.max(4, small / 2) : 4
+}
 function findings(snap) {
   const out = []
   if (!snap) return out
@@ -981,7 +989,8 @@ function findings(snap) {
     for (let j = i + 1; j < scene.length; j++) {
       const a = scene[i], b = scene[j]
       const g = gapOf(ink(a), ink(b))
-      if (g >= 4) continue
+      const need = gapFor(a, b)
+      if (g >= need) continue
       // Words of one set text (one parent, one size, a single word among them): the scene's own layout, moving or not.
       if (a.svg && b.svg && a.pid === b.pid && Math.abs(a.px - b.px) < 0.6 && (!/\s/.test(a.text) || !/\s/.test(b.text))) continue
       // A halo's twin: the same words at the same place.
@@ -990,7 +999,7 @@ function findings(snap) {
       const stacked = Math.min(a.box.r, b.box.r) - Math.max(a.box.l, b.box.l) > 0
       const dy = Math.max(a.box.t, b.box.t) - Math.min(a.box.b, b.box.b)
       if (a.pid === b.pid && Math.abs(a.px - b.px) < 0.6 && stacked && dy > -0.6 * a.px && dy < 0.6 * a.px) continue
-      out.push({ kind: 'a', a: a.text.slice(0, 40), b: b.text.slice(0, 40), px: [a.px, b.px], gap: r1(g) })
+      out.push({ kind: 'a', a: a.text.slice(0, 40), b: b.text.slice(0, 40), px: [a.px, b.px], gap: r1(g), need: r1(need) })
     }
   }
   for (const x of items) {
@@ -1106,7 +1115,7 @@ async function overlap() {
     }
   }
   const file = join(OUT, 'overlap.json')
-  writeFileSync(file, JSON.stringify({ when: new Date().toISOString(), url: BASE, every, atEnd, screens: all }, null, 1))
+  writeFileSync(file, JSON.stringify({ when: new Date().toISOString(), url: BASE, every, gap: GAP, atEnd, screens: all }, null, 1))
   report.overlap = file
   report.atEnd = atEnd
   console.log(`${all.reduce((t, s) => t + s.findings.length, 0)} findings on ${all.filter((s) => s.findings.length).length} of ${all.length} screens, ${atEnd} at an end frame; ${file}`)
