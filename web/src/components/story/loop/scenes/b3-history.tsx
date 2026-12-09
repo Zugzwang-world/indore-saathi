@@ -58,7 +58,7 @@ function HistoryScene(a: SceneArgs): ReactElement {
     const rise = ph(t, 7200 + k * 140, 600)
     const flip = lin(t, 9000 + k * 150, 500)
     const slide = smooth(t, 9550 + k * 150, 800)
-    return { k, rise, sx: Math.abs(Math.cos(Math.PI * flip)), face: flip < 0.5, y: lerp(CARD.y + 40, CARD.y, rise) - slide * 120 }
+    return { k, rise, sx: Math.abs(Math.cos(Math.PI * flip)), face: flip < 0.5, y: lerp(CARD.y + 40, CARD.y, rise) - slide * 100 }
   })
   const testDays = Number(safe(() => a.fig('MODEL_TEST_DAYS'))) || 0
   const cover = smooth(t, 10500, 800)

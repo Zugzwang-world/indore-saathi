@@ -13,9 +13,9 @@ import { say as sayAt } from '../figs'
 import { BUCKETS, Clock, Pin, TOKEN_S, Tray, TrayLip, hoursOf, safe, signalsOf, slotOf, splitCount, trayLines, valueOf } from './b2-parts'
 
 const DURATION = 12000
-const CHIP = { x: 600, y: 200, s: 1.25 }
+const CHIP = { x: 600, y: 252, s: 1.25 }
 /** The chip arrives from beat 1 a little smaller and lower, and settles. */
-const IN = { x: 600, y: 214, s: 1.05 }
+const IN = { x: 600, y: 264, s: 1.05 }
 const FLY = 700
 const TOKENS_AT = 4300
 const AMBER_AT = 8600
@@ -75,7 +75,7 @@ function SignalsScene(a: SceneArgs): ReactElement {
   const lineW = 34 + w1 + 44 + 34 + w2
   const lx = CHIP.x - lineW / 2
   const chipH = (wrap(thread.words).length * 34 + 34) * CHIP.s
-  const ly = CHIP.y + chipH / 2 + 50
+  const ly = CHIP.y - chipH / 2 - 34
 
   const sample = thread.sample ? safe(() => sayAt(0, 'sample')) : ''
 
@@ -95,10 +95,22 @@ function SignalsScene(a: SceneArgs): ReactElement {
         return <Tray key={id} b={b} o={r} rise={(1 - r) * 60} names={trayLines(safe(() => say(id)))} ns={ns * 0.9} />
       })}
 
+      {/* the signals: off the chip, into their buckets */}
+      {sigs.map((s, i) => {
+        const st = starts[i]
+        if (t < st) return null
+        const from: [number, number] = [CHIP.x + ((i + 0.5) / sigs.length - 0.5) * 400, CHIP.y + chipH / 2 - 30]
+        const to = slotOf(s)
+        const [x, y] = arc(t, st, FLY, from, to, 40)
+        const k = moved.indexOf(s)
+        const amber = k >= 0 ? ph(t, AMBER_AT + k * 150, 400) : 0
+        return <SignalToken key={s.key} x={x} y={y} s={lerp(0.55, TOKEN_S, ph(t, st, FLY))} bucket={s.bucket} changed={amber} />
+      })}
+
       {/* his chip */}
       <ReportChip x={cx} y={cy} s={cs} own words={thread.words} tags={thread.agents} />
-      {sweepO > 0 && <rect x={CHIP.x - 300 + sweep * 600 - 80} y={CHIP.y - chipH / 2} width={160} height={chipH} fill={`url(#${uid}-sweep)`} opacity={sweepO} />}
-      {sample && <text x={CHIP.x} y={CHIP.y - chipH / 2 - 22} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns * 0.9} fill={C.accent2} opacity={placeO}>{sample}</text>}
+      {sweepO > 0 && <rect x={CHIP.x - 262 + sweep * 365} y={CHIP.y - chipH / 2} width={160} height={chipH} fill={`url(#${uid}-sweep)`} opacity={sweepO} />}
+      {sample && <text x={CHIP.x} y={ly - 52} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns * 0.9} fill={C.accent2} opacity={placeO}>{sample}</text>}
       <g opacity={placeO}>
         <Pin x={lx + 14} y={ly - 10} />
         <text x={lx + 34} y={ly} fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns} fill={C.fg}>{place}</text>
@@ -112,18 +124,6 @@ function SignalsScene(a: SceneArgs): ReactElement {
         <text x={1050} y={CHIP.y + 16} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={ns * 1.3} fill={C.fg} opacity={countO}>{countText}</text>
       )}
 
-      {/* the signals: off the chip, into their buckets */}
-      {sigs.map((s, i) => {
-        const st = starts[i]
-        if (t < st) return null
-        const from: [number, number] = [CHIP.x + ((i + 0.5) / sigs.length - 0.5) * 440, CHIP.y + 34]
-        const to = slotOf(s)
-        const [x, y] = arc(t, st, FLY, from, to, 70)
-        const k = moved.indexOf(s)
-        const amber = k >= 0 ? ph(t, AMBER_AT + k * 150, 400) : 0
-        return <SignalToken key={s.key} x={x} y={y} s={lerp(0.55, TOKEN_S, ph(t, st, FLY))} bucket={s.bucket} changed={amber} />
-      })}
-
       {BUCKETS.map((id, b) => {
         const r = ph(t, 2600 + b * 140, 700)
         return <TrayLip key={id} b={b} o={r} rise={(1 - r) * 60} />
@@ -136,10 +136,10 @@ function SignalsScene(a: SceneArgs): ReactElement {
         const x = cxs[k]
         return (
           <g key={s.key} opacity={o}>
-            {s.name && <text x={x} y={392} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns * 0.9} fill={C.fg}>{s.name}</text>}
-            <text x={x - 26} y={444} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={ns * 1.1} fill={C.muted}>{valueOf(s.before ?? 0)}</text>
-            <path d={`M${x - 16} 432 H${x + 14} M${x + 5} 423 L${x + 15} 432 L${x + 5} 441`} stroke={C.accent} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-            <text x={x + 26} y={444} textAnchor="start" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={ns * 1.25} fill={C.accent}>{valueOf(s.after ?? 0)}</text>
+            {s.name && <text x={x} y={404} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns * 0.9} fill={C.fg}>{s.name}</text>}
+            <text x={x - 26} y={456} textAnchor="end" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={ns * 1.1} fill={C.muted}>{valueOf(s.before ?? 0)}</text>
+            <path d={`M${x - 16} 444 H${x + 14} M${x + 5} 435 L${x + 15} 444 L${x + 5} 453`} stroke={C.accent} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <text x={x + 26} y={456} textAnchor="start" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={ns * 1.25} fill={C.accent}>{valueOf(s.after ?? 0)}</text>
           </g>
         )
       })}
