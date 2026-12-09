@@ -1416,3 +1416,9 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - 2.2's count never shows fewer than the beads on screen;
   - 7 and 11 brackets, if the split falls on vessel boundaries;
   - 3.2's axis words checked against what a row is.
+- 04:54 **Round 9 critic A on beats 2 and 3:**
+  - 2.1: 2,2,2,3,3,3,2,2,3
+  - 2.2: 2,2,2,3,2,3,2,2,4
+  - 3.1: 3,3,2,4,2,3,2,2,4
+  - 3.2: 3,2,1,3,2,3,3,2,4
+  - Both critics want the 7 and 11 counted on screen, and the count tied to the beads. The screen itself never claims 7 or 11 (the step lines don't), so nothing on it is false. S2's list 10 handles the count.
