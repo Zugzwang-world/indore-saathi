@@ -14,7 +14,8 @@ import { CarriedRow } from '../b2/rows'
 import { Room } from '../b2/room'
 import { SignalsFig } from '../b2/same18'
 import { B3_LAST_SHOT, TONIGHT_ROWS } from './geom'
-import { History, LIFT, TONIGHT_AT, UNIT, Wall } from './history'
+import { FILL, History, SHRINK, TONIGHT_AT, fillAt } from './history'
+import { Sheet } from './sheet'
 import { slotOf } from './row'
 import { PutIn } from './put-in'
 
@@ -36,10 +37,8 @@ export const SHOTS = [
   { at: PULL.at + PULL.dur, x: 800, y: 470, zoom: 1.12, ease: 'inOut' as const },
   { at: 8800, x: 800, y: 470, zoom: 1.12 },
   { at: 9500, x: 800, y: 430, zoom: 1.25, ease: 'inOut' as const },
-  { at: 12350, x: 800, y: 430, zoom: 1.25 },
-  { at: 13300, x: 800, y: 540, zoom: 1.2, ease: 'inOut' as const },
-  { at: TONIGHT_AT, x: 800, y: 540, zoom: 1.2 },
-  { at: STEP2_END - 1200, ...B3_LAST_SHOT, ease: 'inOut' as const },
+  { at: SHRINK.at, x: 800, y: 430, zoom: 1.25 },
+  { at: SHRINK.at + SHRINK.dur, ...B3_LAST_SHOT, ease: 'inOut' as const },
 ]
 
 /** Where tonight's rows are at t: beat 2's three leave with its bay; they come back only when the wall is done, rising
@@ -56,7 +55,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
   const xf = phase(t, XF.at, XF.dur, 'inOut')
   const signals = 1 - phase(t, 0, 320, 'in')
   const railL = TONIGHT_ROWS.x - 394 * TONIGHT_ROWS.s, railR = TONIGHT_ROWS.x + 394 * TONIGHT_ROWS.s
-  const wallO = phase(t, 12150, 450, 'out') * (1 - 0.45 * phase(t, LIFT.at, 500, 'inOut'))
+  const wallO = phase(t, SHRINK.at - 200, 500, 'out')
   return (
     <g>
     <BeadDefs />
@@ -69,8 +68,8 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       {xf > 0 && (
         <g opacity={xf}>
           <MachineSet part="history" view={view} uid={uid}>
-            {/* the wall of nights comes up as the one row flies into its window */}
-            {wallO > 0 && <g opacity={wallO}><Wall t={t} sm={sm} /></g>}
+            {/* the sheet of row strips comes up as the one row shrinks into its first strip */}
+            <Sheet k={fillAt(t)} o={wallO} tonight={phase(t, TONIGHT_AT, 400, 'out')} uid={uid} />
           </MachineSet>
         </g>
       )}
@@ -95,13 +94,13 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <SignalsFig k={1} o={signals} text={sayBeat(2, 'signals')} />
       <Label x={railR + 18} y={TONIGHT_ROWS.y.garbage - 46} text={say('tonight')} size={36} anchor="start" fill="#FFB547" weight={800}
         o={phase(t, TONIGHT_AT + 700, 400, 'out')} />
-      {/* the honest label, cut into the arch's plinth: always in view, never under tonight's rows */}
-      <Label x={300} y={746} text={say('label')} size={30} anchor="start" fill={MUTED} long o={phase(t, XF.at + XF.dur, 400, 'out')} />
       <Lights blur={12} strength={0.9} mode="screen">
         {xf < 1 && <g opacity={1 - xf}><MachineLights part="buckets" /></g>}
         {xf > 0 && <g opacity={xf}><MachineLights part="history" /></g>}
       </Lights>
     </Camera>
+    {/* honest, once, at the foot (off the arch's floor line) */}
+    <Label x={800} y={872} text={say('label')} size={32} fill={MUTED} long o={phase(t, 600, 400, 'out')} />
     </g>
   )
 }

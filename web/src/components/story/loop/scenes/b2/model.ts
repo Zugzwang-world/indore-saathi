@@ -167,7 +167,7 @@ export const PASSES: Record<SummitReportId, Pass> = {
       piece('time', 2200, 250, 300, 100, 180, 120, 380, 0.36),
       piece('words', 3900, 250, 300, 100, 200, 150, 460, 0.3),
     ],
-    city: 5800, rowAt: 8300, rowDur: 700, foldAt: 8000,
+    city: 5500, rowAt: 8300, rowDur: 700, foldAt: 8000,
   },
   garbage: {
     id: 'garbage', open: 9600,
@@ -232,7 +232,7 @@ export function spawnOf(pass: Pass, c: Cell, cells: Cell[]): { at: number; from:
   const j = group.indexOf(c)
   // the dark road's pass is the city's own act: each thing gives its beads in turn, slow enough to follow across
   const dark = pass.id === 'dark'
-  const base = pass.city + (dark ? order * 380 : rush(order, 3, 190, 11))
+  const base = pass.city + (dark ? order * 360 : rush(order, 3, 190, 11))
   return { at: base + j * (dark ? 90 : 36), from: CITY_FROM[src as 'calendar' | 'weather' | 'city'], dur: dark ? 600 : 250 }
 }
 

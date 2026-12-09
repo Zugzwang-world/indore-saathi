@@ -3,7 +3,7 @@
 // places light as pins drop; a festival string lights bulb by bulb; rain falls from a cloud; a crowd gathers at a venue; a
 // bin fills as people pass (how a city behaves); a crew walks its round past a woman with her phone. Step 2 pours each into
 // the arch on its own arc, at its own speed (pourAt).
-import { Pin, SanitationCrew, Citizen, walk } from '../../cast'
+import { Bin, Pin, SanitationCrew, Citizen, walk } from '../../cast'
 import { NightTile } from '../../cast'
 import { BRASS, CLAY, LAMP, alpha } from '../../art'
 import { hash, phase } from '../../kit'
@@ -13,14 +13,46 @@ import { U } from './row'
 import { cellDx } from '../b2/model'
 
 /** The six, in the order they arrive (STUDY 11's group offsets over 2,400 ms from 1,700). Three over three. */
+/** On one Indore street under the arch: pins on the left roofs, festival lights strung across the street, the monsoon
+ *  cloud overhead, the venue at the street's end, a bin filling as people pass at the kerb, people and crews in front.
+ *  (x, y) the thing; (lx, ly) its name, once. */
 export const INGREDIENTS = [
-  { key: 'places_real', at: 1700, x: 470, y: 300 },
-  { key: 'festivals', at: 2470, x: 800, y: 300 },
-  { key: 'monsoon', at: 2710, x: 1130, y: 300 },
-  { key: 'events', at: 2900, x: 470, y: 560 },
-  { key: 'behaves', at: 3070, x: 800, y: 560 },
-  { key: 'people', at: 4100, x: 1130, y: 560 },
+  { key: 'places_real', at: 1700, x: 450, y: 420, lx: 450, ly: 548 },
+  { key: 'festivals', at: 2470, x: 800, y: 404, lx: 800, ly: 330 },
+  { key: 'monsoon', at: 2710, x: 1150, y: 270, lx: 1150, ly: 418 },
+  { key: 'events', at: 2900, x: 800, y: 548, lx: 800, ly: 640 },
+  { key: 'behaves', at: 3070, x: 560, y: 640, lx: 520, ly: 742 },
+  { key: 'people', at: 4100, x: 1080, y: 600, lx: 1220, ly: 742 },
 ] as const
+
+/** The street: a road running back to the venue, roofs on both sides with a few lit windows (one static path each). */
+const STREET = (() => {
+  const roofs: string[] = [], wins: string[] = []
+  const side = (x0: number, x1: number, dir: number) => {
+    let x = x0, i = 0
+    while (dir > 0 ? x < x1 : x > x1) {
+      const w = 62 + ((i * 37) % 30), h = 70 + ((i * 53) % 46)
+      const xa = dir > 0 ? x : x - w
+      roofs.push(`M${xa} 520V${520 - h}l${w / 2} -18l${w / 2} 18V520Z`)
+      if (i % 2 === 0) wins.push(`M${xa + w * 0.3} ${520 - h * 0.55}h10v12h-10Z`)
+      if (i % 3 === 1) wins.push(`M${xa + w * 0.6} ${520 - h * 0.4}h10v12h-10Z`)
+      x += dir * (w + 6); i++
+    }
+  }
+  side(300, 640, 1); side(1300, 960, -1)
+  return { roofs: roofs.join(''), wins: wins.join('') }
+})()
+function Street({ o }: { o: number }) {
+  if (o <= 0) return null
+  return (
+    <g opacity={o}>
+      <path d="M330 720L700 520H900L1270 720Z" fill="#1A1430" />
+      <path d="M800 528V716" stroke="#3A2F55" strokeWidth={4} strokeDasharray="18 16" />
+      <path d={STREET.roofs} fill="#241B3C" />
+      <path d={STREET.wins} fill={LAMP.glass} opacity={0.55} />
+    </g>
+  )
+}
 
 /** Step 2's pour: each into the arch's opening on its own arc and at its own speed. */
 export const POUR_END = 9700
@@ -99,9 +131,7 @@ function Behaves({ k }: { k: number }) {
   const level = c01((k - 0.25) / 0.75)
   return (
     <g>
-      <path d="M-40 -40H40L32 50H-32Z" fill={alpha(CLAY.shade, 0.9)} />
-      <clipPath id="s2b3-bin"><path d="M-40 -40H40L32 50H-32Z" /></clipPath>
-      <rect clipPath="url(#s2b3-bin)" x={-44} y={50 - 90 * level} width={88} height={90} fill={LAMP.amber} opacity={0.7} />
+      <Bin x={0} y={50} s={0.62} full={level} />
       {Array.from({ length: 5 }, (_, i) => {
         const p = c01(k * 1.4 - i * 0.12)
         return <circle key={i} cx={lerp(-170, 170, p)} cy={40 - Math.abs(Math.sin(p * 18)) * 4} r={7} fill="#E6DCFF" opacity={p > 0 && p < 1 ? 0.9 : 0} />
@@ -114,8 +144,10 @@ function People({ k, life }: { k: number; life: number }) {
   const x = lerp(-150, 40, k)
   return (
     <g>
-      <Citizen who={1} x={110} y={60} s={0.42} />
-      <SanitationCrew x={x} y={60} s={0.42} pose={walk(life / 140, k < 1 ? 1 : 0.2)} />
+      <g transform="scale(2.1)">
+        <Citizen who={1} x={70} y={60} s={0.42} />
+        <SanitationCrew x={x * 0.7} y={60} s={0.42} pose={walk(life / 140, k < 1 ? 1 : 0.2)} />
+      </g>
     </g>
   )
 }
@@ -131,6 +163,7 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
       <defs>
         <radialGradient id="s2-lead"><stop offset="0" stopColor="#FFB547" stopOpacity={0.55} /><stop offset="1" stopColor="#FFB547" stopOpacity={0} /></radialGradient>
       </defs>
+      <Street o={phase(t, 1200, 600, 'out') * (1 - phase(t, 8000, 600, 'in'))} />
       <ellipse cx={UNIT.x} cy={UNIT.y} rx={360} ry={170} fill="url(#s2-lead)" opacity={0.8 * gather} />
       {INGREDIENTS.map((g, i) => {
         const p = phase(t, g.at, 500, 'out')
@@ -167,7 +200,7 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
             {lead > 0 && <ellipse cx={g.x} cy={g.y + 20} rx={190} ry={130} fill="url(#s2-lead)" opacity={lead} />}
             <g opacity={p * (1 - c01(pu * 2))} transform={`translate(${pu > 0 ? px : g.x} ${(pu > 0 ? py : g.y) + rise}) scale(${shrink * big})`}>{draw()}</g>
             {drop > 0 && <circle cx={px} cy={py} r={10} fill={LAMP.amber} opacity={drop} />}
-            <Label x={g.x} y={g.y + 130} text={say(g.key)} size={32} o={p * (1 - phase(t, 8000, 300, 'in'))} />
+            <Label x={g.lx} y={g.ly} text={say(g.key)} size={32} weight={800} o={p * (1 - phase(t, 8000, 300, 'in'))} />
           </g>
         )
       })}
