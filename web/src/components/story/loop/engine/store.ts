@@ -15,8 +15,9 @@ import { CAPTURE, fontsReady } from './clock'
 import type { SceneModule } from './types'
 
 export type LoopState = 'idle' | 'playing' | 'held'
-/** `far`: the furthest screen shown since the arrival (a stop passed keeps its figure when he steps back). */
-export interface LoopSnap { at: number; state: LoopState; t: number; far: number }
+/** `far`: the furthest screen shown since the arrival (a stop passed keeps its figure when he steps back).
+ *  `again`: the screen on now was shown before (he stepped back onto it): the future page shows built, at once. */
+export interface LoopSnap { at: number; state: LoopState; t: number; far: number; again: boolean }
 
 /** The future page's place in `at`. */
 export const FUTURE = 7
@@ -49,7 +50,7 @@ export const lineOf = (at: number) => filled(W.beats[at - 1]?.line ?? '')
 
 // ---- the store -------------------------------------------------------------------------------------------------------
 
-let snap: LoopSnap = { at: 0, state: 'idle', t: 0, far: 0 }
+let snap: LoopSnap = { at: 0, state: 'idle', t: 0, far: 0, again: false }
 let pos: { at: number; state: LoopState } = { at: 0, state: 'idle' }
 const subs = new Set<() => void>()
 const sub = (f: () => void) => {
@@ -58,7 +59,9 @@ const sub = (f: () => void) => {
 }
 function set(p: Partial<LoopSnap>) {
   const was = snap.at
+  const farWas = snap.far
   snap = { ...snap, ...p }
+  if (snap.at !== was) snap.again = snap.at > 0 && snap.at <= farWas
   if (snap.at > snap.far) snap.far = snap.at
   if (snap.at !== pos.at || snap.state !== pos.state) pos = { at: snap.at, state: snap.state }
   if (snap.at !== was || !probed) probe()
@@ -214,7 +217,7 @@ export function stopLoop(): void {
 /** The stage back at the arrival (a fresh room). */
 export function resetLoop(): void {
   runId++
-  set({ at: 0, state: 'idle', t: 0, far: 0 })
+  set({ at: 0, state: 'idle', t: 0, far: 0, again: false })
 }
 
 // ---- capture -----------------------------------------------------------------------------------------------------------

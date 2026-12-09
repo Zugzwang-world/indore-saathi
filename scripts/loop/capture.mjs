@@ -3,6 +3,7 @@
 // Then, from the repo:
 //   node scripts/loop/capture.mjs frames --beat N [--size 1280x720] [--at ms,ms,...]   12 frames (or --at) to one contact sheet
 //   node scripts/loop/capture.mjs frames --beat 0                                     the arrival (12 frames over 6 s, real time)
+//   node scripts/loop/capture.mjs frames --chapter                                    the chapter stepped: arrival, six posters, future
 //   node scripts/loop/capture.mjs perf [--beat N] [--size 1920x1080]                  live play: frames over 50 ms (all beats by default)
 //   node scripts/loop/capture.mjs still [--beat N|--future] [--size 1920x1080]        the poster (all six by default)
 //   node scripts/loop/capture.mjs mp4 --beat N [--size 1920x1080] [--hold 2000]       one beat at 30 fps, held on its poster
@@ -103,6 +104,34 @@ async function frames() {
   const [w, h] = sizeOf('1280x720')
   const n = Number(beatArg ?? 1)
   const shots = []
+  if (opt('chapter', false)) {
+    // The chapter stepped by the keys: the arrival, each beat's poster, the future page built (8 screens).
+    const { ctx, page, errors } = await open(w, h, 'chapter&capture')
+    await setAnimations(page, 4000)
+    let f = join(OUT, `chapter-${w}-0.png`)
+    await page.screenshot({ path: f })
+    shots.push({ f, label: 'arrival' })
+    for (let b = 1; b <= 7; b++) {
+      await page.evaluate(() => window.__loop.next())
+      await page.waitForTimeout(80)
+      if (b <= 6) {
+        await page.evaluate(() => window.__seek(window.__scene.duration))
+        await page.waitForTimeout(900)
+        await setAnimations(page, 60000)
+      } else {
+        await page.waitForTimeout(200)
+        await setAnimations(page, 60000)
+      }
+      await page.waitForTimeout(60)
+      f = join(OUT, `chapter-${w}-${b}.png`)
+      await page.screenshot({ path: f })
+      shots.push({ f, label: b <= 6 ? `beat ${b}, its poster` : 'the future page, built' })
+    }
+    report.errors = errors
+    await ctx.close()
+    report.sheet = await sheet(shots, `chapter-${w}-sheet`, `Chapter 6 stepped by the keys, ${w}x${h}`, w, h)
+    return
+  }
   if (n === 0) {
     const { ctx, page, errors } = await open(w, h, 'chapter&capture')
     for (let i = 0; i < 12; i++) {

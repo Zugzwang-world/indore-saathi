@@ -55,7 +55,7 @@ function arcPath(a0: number, a1: number, r = R): string {
 }
 
 /** How far the names reach beyond the ring's box, in px, so the stage can leave them room. */
-export const dialReach = (big: boolean) => ({ side: big ? 150 : 80, top: big ? 44 : 36, bottom: big ? 70 : 56 })
+export const dialReach = (big: boolean) => ({ side: big ? 150 : 88, top: big ? 44 : 38, bottom: big ? 70 : 60 })
 
 export interface DialProps {
   at: number
