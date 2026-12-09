@@ -1445,3 +1445,9 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **Skipped, the 7 and 11 brackets.** By the data's `from` field the split is 10 from the report and 8 from the city, and "The city right now" holds both kinds. The screen never claims 7 or 11; those numbers were only in the lead's sentence for the critics, so nothing on screen is wrong.
   - Words, overlap at end frames, timing and numbers pass.
 - 05:03 **S1's list 11, item 2 merged** (`f4d9bcd`): 5.1's BCC rail and marbles are now the others' size, so 9 of 10 reads as one marble more than 8 of 10. BCC wins by light: full-light marbles with a warm glow behind them. The lead looked at the 1920 end frame. S1 is done.
+- 05:03 **S4's list 13 merged** (`a82b7bc`).
+  - **6.2:** the learned lines come one at a time in each cloud's sky (Garbage, then the light), with a glow on the object. 12.6× is set at 40 against the 13 at 60.
+  - **6.1:** 181 is large beside the stack and lands with a squash and settle. The evening's edges dissolve into the loop's sky as it folds.
+  - **6.3:** the crowd comes in staggered clusters on a plane behind the crews, and the caption sits clear of the source line.
+  - **Checks:** perf --gpu on the production build is inside the budget; numbers, words, overlap and timing pass.
+- 05:03 **All lanes are done.** Every list is in, and nothing more goes to the scene lanes before the freeze.
