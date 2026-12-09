@@ -9,9 +9,9 @@ import type { AgentId } from '../../../../../../shared/types'
 import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
 import { C } from '../../engine/kit'
-import { CHIEF as CHIEF_LIGHT, Label } from '../../art'
+import { Label } from '../../art'
 import { AGENT_NAME, Agent, Chief, ReportCard } from '../../cast'
-import { Camera, Glow, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
+import { Camera, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
 import { LEN as STEP1, evening } from './reports'
 import { CARD, FRAME, onFrame } from './staging'
@@ -122,7 +122,8 @@ function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitR
   const reach = phase(u, land - 300, 220, 'out')
   const hop = Math.sin(Math.PI * phase(u, land, 260, 'out'))
   const holds = u >= land
-  const lit = track(u, [[land - 100, 0], [land + 220, 1, 'out']])
+  // a step below the chief (ART, 00:35): an agent lights to 0.7 when its card lands, never to full
+  const lit = 0.7 * track(u, [[land - 100, 0], [land + 220, 1, 'out']])
   const lean = (g.x < 800 ? 1 : -1) * (5 * reach * (1 - phase(u, land + 100, 300, 'inOut')))
   const breath = 1 + 0.012 * sway(g.x, life, 0.3)
   const arm = holds ? 150 - 50 * phase(u, land + 60, 260, 'out') : 14 + 136 * reach
@@ -163,12 +164,7 @@ export function OneChief(a: SceneArgs) {
             <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.85} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
           </g>
         ))}
-        {/* His own light, as at the loop's centre (LOOP's council): a pool of it on the ground round his feet, and the glow
-            of his lantern head behind him, so the dark coat reads against the night. */}
-        <g transform={`translate(${CHIEF.x} ${CHIEF.y}) scale(1 0.26)`}>
-          <Glow x={0} y={0} r={420 * CHIEF.s} color={CHIEF_LIGHT} k={0.32 * (0.6 + 0.4 * chief.glow)} />
-        </g>
-        <Glow x={CHIEF.x} y={CHIEF.y - 230 * CHIEF.s} r={270 * CHIEF.s} color={CHIEF_LIGHT} k={(0.5 + 0.06 * sway(5, a.life, 0.25)) * (0.6 + 0.4 * chief.glow)} />
+        {/* His own mint lantern light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
         <Chief x={CHIEF.x} y={CHIEF.y} s={CHIEF.s} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
           <Label x={CHIEF.x - 96} y={CHIEF.y - 150} text={a.say('chief')} size={44} anchor="end" o={named} />
