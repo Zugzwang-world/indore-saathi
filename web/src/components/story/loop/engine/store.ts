@@ -234,6 +234,12 @@ export function ringWords(s: LoopSnap): number {
   if (m.from <= m.to || m.p >= 1) return 1
   return 1 - ease(s.t / WORDS_OUT_MS)
 }
+/** The beat to mount ahead of time, hidden (LoopPanel's pre slot): n + 1 once beat n's last step holds, for beats 1 to 5;
+ *  null otherwise, and under reduced motion (no hand-off there). */
+export function preOf(s: LoopSnap): number | null {
+  if (s.at < 1 || s.at > 5 || s.state !== 'held' || reducedNow()) return null
+  return s.step === stepsOf(s.at).length - 1 ? s.at + 1 : null
+}
 export function handoffOf(s: LoopSnap): number | null {
   if (s.at < 2 || s.at > 6 || s.step !== 0 || s.t >= HANDOFF_MS || reducedNow()) return null
   const prev = stepsOf(s.at - 1)
@@ -306,6 +312,31 @@ export function ringYears(s: LoopSnap): number {
   if (own === was) return own
   const [start] = spanOf(s.at, s.step)
   return was + (own - was) * ease((s.t - start) / YEARS_FADE)
+}
+
+/** How many year marks are lit (LOOP's Ring `yearsLit`, fractional), a picture of t: 1 (2026) on the arrival and until a
+ *  step's `ring.yearsLit` says otherwise, which every later step keeps (6.1 rising to 2 keeps 2027 lit on 6.2 and 6.3's
+ *  thumbnail); a number holds from its step's start, { at, dur?, to } rises to `to` over `dur` (YEARS_LIT_MS) from `at`
+ *  ms into its step. A step with only `ring.year` (the older switch) adds one mark at `year`. 3 on the closing page. */
+export const YEARS_LIT_MS = 600
+export function ringYearsLit(s: LoopSnap): number {
+  if (s.at >= CLOSING) return 3
+  let lit = 1
+  for (let a = 1; a <= Math.min(6, s.at); a++) {
+    const steps = stepsOf(a)
+    for (let i = 0; i < steps.length; i++) {
+      if (a === s.at && i > s.step) break
+      const r = steps[i].ring
+      const now = a === s.at && i === s.step
+      const start = spanOf(a, i)[0]
+      const v = r?.yearsLit
+      if (v === undefined) {
+        if (r?.year !== undefined && (!now || s.t >= start + r.year)) lit = Math.min(3, Math.floor(lit) + 1)
+      } else if (typeof v === 'number') lit = v
+      else lit = now ? lit + (v.to - lit) * ease((s.t - start - v.at) / (v.dur ?? YEARS_LIT_MS)) : v.to
+    }
+  }
+  return lit
 }
 
 export function yearsOf(s: LoopSnap): 1 | 2 | 3 {

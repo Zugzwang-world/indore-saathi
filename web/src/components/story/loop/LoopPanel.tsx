@@ -10,7 +10,7 @@
 // between the arrival and beat 1, beat 6's growth and the closing page are one picture of k. No frame shows two loops: when
 // Arrival or Future draw their own ring (marked data-loop-ring, or LOOP's svg), the floating one hides once k reaches 1 and
 // theirs hides while k moves.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { MODEL_LABEL } from '../../model'
 import Arrival from './Arrival'
 import { useReduced } from './engine/clock'
@@ -20,7 +20,7 @@ import { setArrivalGeom } from './engine/arrival'
 import { setStageGeom } from './engine/ringstop'
 import { ringBox } from './engine/flight'
 import {
-  CLOSING, HANDOFF_MS, WORDS_OUT_MS, beatOf, handoffOf, holdLife, ringWords, ringQuiet, ringScale, ringStop, ringYears, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
+  CLOSING, HANDOFF_MS, WORDS_OUT_MS, beatOf, handoffOf, holdLife, preOf, ringWords, ringYearsLit, ringQuiet, ringScale, ringStop, ringYears, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK, useRingMove,
 } from './engine/store'
 import type { View } from './engine/kit'
@@ -56,66 +56,85 @@ const startWord = () => {
 const ringIn = (el: HTMLElement | null): HTMLElement | null =>
   (el?.querySelector('[data-loop-ring]') as HTMLElement | null) ?? (el?.querySelector('svg[aria-label="The loop"]') as HTMLElement | null)
 
-/** The beat's drawing, re-rendered every frame while it plays and on the life clock while it holds. */
+/**
+ * The beats on the stage, one slot each, keyed by the beat so a slot keeps its drawing as it changes part (B14 ENGINE):
+ * - live: the beat on screen, re-rendered every frame while it plays and on the life clock while it holds;
+ * - pre: the next beat, mounted once the current beat's last step holds, hidden (no paint, no pointer, inert, its CSS
+ *   animations paused) at its t 0 with its life held, so the press only shows it and starts its clock;
+ * - leaving: the last beat's end frame over the next beat's first 300 ms (the hand-off), the same slot that was live.
+ * At most two are mounted: the live beat and the next (or, in a hand-off, the leaving one). Not under reduced motion.
+ */
 function LiveScene({ w, h, inset }: { w: number; h: number; inset: { l: number; t: number; b: number } }) {
   const s = useLoop()
   const life = useLife()
+  const pre = useRef<{ at: number; life: number } | null>(null)
   if (!beatOf(s.at) || w <= 0) return null
   const { view } = stageView(w, h, inset)
   const hand = handoffOf(s)
+  const next = preOf(s)
+  if (next === null) pre.current = null
+  else if (pre.current?.at !== next) pre.current = { at: next, life }
+  const slots = []
+  if (hand !== null) slots.push(<Slot key={s.at - 1} at={s.at - 1} mode="leaving" t={0} step={0} life={life} view={view} w={w} to={s.at} p={hand} />)
+  slots.push(<Slot key={s.at} at={s.at} mode="live" t={s.t} step={s.step} life={life} view={view} w={w} held={next !== null} />)
+  if (next !== null && pre.current) slots.push(<Slot key={next} at={next} mode="pre" t={0} step={0} life={pre.current.life} view={view} w={w} />)
   return (
     <>
-      <BeatDrawing key={s.at} at={s.at} t={s.t} step={s.step} life={life} view={view} uid={`lp${s.at}`} />
-      {hand !== null && <Leaving from={s.at - 1} to={s.at} p={hand} life={life} view={view} w={w} />}
+      {slots}
       <EdgeBox k={edgeOf(s)} />
     </>
   )
 }
 
+/** BeatDrawing, rendered again only when what it draws changes: a pre-mounted beat (its life held) costs nothing per frame. */
+const Drawing = memo(BeatDrawing, (a, b) => a.at === b.at && a.t === b.t && a.step === b.step && a.life === b.life && a.uid === b.uid
+  && a.className === b.className && a.view.x === b.view.x && a.view.y === b.view.y && a.view.w === b.view.w && a.view.h === b.view.h)
+
+/** Copy the slot's drawing into its words layer (the browser's clone: no React work), shown only while it leaves. */
+function cloneWords(box: HTMLDivElement | null, words: HTMLDivElement | null) {
+  const svg = box?.querySelector(':scope > svg')
+  if (svg && words) words.replaceChildren(svg.cloneNode(true))
+}
+
 /**
- * The hand-off (B14 ENGINE): beat `from`'s end frame over beat `to`'s first 300 ms, fading out; a picture of `t`, so the
- * capture films it exactly. When both beats name their anchors (from's handOut, to's handIn) the frame also moves and
- * scales so the thing it ends on lands where the next beat takes it up. It sits in the scene box, under the band.
+ * One beat's slot. Leaving, its words leave first, gone WORDS_OUT_MS in, before the pictures cross: the pictures (words
+ * hidden) fade over the whole hand-off, and a copy of the frame with only its words over the first WORDS_OUT_MS. The copy
+ * is made when the last step's hold is reached (or on the hand-off's first frame, if the press came before the hold).
+ * When both beats name their anchors (from's handOut, to's handIn) the frame also moves and scales so the thing it ends on
+ * lands where the next beat takes it up. A picture of t, so the capture films it exactly.
  */
-function Leaving({ from, to, p, life, view, w }: { from: number; to: number; p: number; life: number; view: View; w: number }) {
-  // Its words leave first, gone WORDS_OUT_MS in, before the pictures cross: the pictures (words hidden) fade over the
-  // whole hand-off, and a copy of the frame with only its words over the first WORDS_OUT_MS. The copy is the browser's
-  // clone of the drawing made once on the first frame (its life held there), not a second React drawing on every frame.
-  const pics = useRef<HTMLDivElement>(null)
+function Slot(p: { at: number; mode: 'live' | 'pre' | 'leaving'; t: number; step: number; life: number; view: View; w: number; held?: boolean; to?: number; p?: number }) {
+  const box = useRef<HTMLDivElement>(null)
   const words = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const svg = pics.current?.querySelector('svg')
-    if (svg && words.current) words.current.replaceChildren(svg.cloneNode(true))
-  }, [from])
-  const a = beatOf(from)
-  const b = beatOf(to)
-  if (!a || !b) return null
-  const e = p * p * (3 - 2 * p)
-  const wq = Math.min(1, (p * HANDOFF_MS) / WORDS_OUT_MS)
-  const we = 1 - wq * wq * (3 - 2 * wq)
-  const layers = (
-    <>
-      <div ref={pics} className="lp-leaving-pics">
-        <BeatDrawing at={from} t={lengthOf(from)} step={a.steps.length - 1} life={life} view={view} uid={`lpl${from}`} />
-      </div>
-      <div ref={words} className="lp-leaving-words" style={we > 0.001 ? { opacity: we } : { display: 'none' }} />
-    </>
-  )
-  let transform: string | undefined
-  if (a.handOut && b.handIn) {
-    const [ox, oy] = toPx(view, w, a.handOut.x, a.handOut.y)
-    const [ix, iy] = toPx(view, w, b.handIn.x, b.handIn.y)
-    const sc = a.handOut.s > 0 ? 1 + (b.handIn.s / a.handOut.s - 1) * e : 1
-    transform = `translate(${((ix - ox) * e).toFixed(1)}px, ${((iy - oy) * e).toFixed(1)}px) scale(${sc.toFixed(4)})`
-    return (
-      <div className="lp-leaving" style={{ opacity: 1 - e, transform, transformOrigin: `${ox.toFixed(1)}px ${oy.toFixed(1)}px` }} aria-hidden="true">
-        {layers}
-      </div>
-    )
+  const leaving = p.mode === 'leaving'
+  const { view } = p
+  useEffect(() => { if (p.held) cloneWords(box.current, words.current) }, [p.held, view.x, view.y, view.w, view.h])
+  useLayoutEffect(() => { if (leaving && !words.current?.firstChild) cloneWords(box.current, words.current) }, [leaving])
+  const a = beatOf(p.at)
+  if (!a) return null
+  const t = leaving ? lengthOf(p.at) : p.t
+  const step = leaving ? a.steps.length - 1 : p.step
+  let style: CSSProperties | undefined
+  let we = 0
+  if (leaving) {
+    const q = p.p ?? 0
+    const e = q * q * (3 - 2 * q)
+    const wq = Math.min(1, (q * HANDOFF_MS) / WORDS_OUT_MS)
+    we = 1 - wq * wq * (3 - 2 * wq)
+    style = { opacity: 1 - e }
+    const b = p.to !== undefined ? beatOf(p.to) : undefined
+    if (a.handOut && b?.handIn) {
+      const [ox, oy] = toPx(view, p.w, a.handOut.x, a.handOut.y)
+      const [ix, iy] = toPx(view, p.w, b.handIn.x, b.handIn.y)
+      const sc = a.handOut.s > 0 ? 1 + (b.handIn.s / a.handOut.s - 1) * e : 1
+      style.transform = `translate(${((ix - ox) * e).toFixed(1)}px, ${((iy - oy) * e).toFixed(1)}px) scale(${sc.toFixed(4)})`
+      style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`
+    }
   }
   return (
-    <div className="lp-leaving" style={{ opacity: 1 - e }} aria-hidden="true">
-      {layers}
+    <div ref={box} className={`lp-slot lp-slot-${p.mode}`} style={style} aria-hidden={p.mode !== 'live' || undefined} inert={p.mode === 'pre' || undefined}>
+      <Drawing at={p.at} t={t} step={step} life={p.life} view={view} uid={`lp${p.at}`} />
+      <div ref={words} className={`lp-slot-words${leaving && we > 0.001 ? ' on' : ''}`} style={leaving && we > 0.001 ? { opacity: we } : undefined} aria-hidden="true" />
     </div>
   )
 }
@@ -154,6 +173,7 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   const quiet = useLoopFact((s) => ringQuiet(s))
   const scale = useLoopFact((s) => ringScale(s))
   const yearsShown = useLoopFact((s) => ringYears(s))
+  const yearsLit = useLoopFact((s) => ringYearsLit(s))
   const named = useLoopFact((s) => ringWords(s))
   const settled = k >= 0.999
   // On the arrival and the closing page their own ring is the loop once k has landed. A closing page with no ring of its
@@ -177,7 +197,7 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
     <div className={`lp-ring${small ? ' small' : ''}${named < 1 ? ' lp-wout' : ''}`}
       style={{ left: x - d / 2, top: y - d / 2, width: d, height: d, opacity: o < 1 ? o : undefined, ['--lp-w' as string]: named < 1 ? named.toFixed(3) : undefined }}
       onClick={small ? () => loopGo(0, 0, false) : undefined} role={small ? 'button' : undefined} aria-label={small ? 'Back to the loop' : undefined}>
-      <Ring k={k} at={lit} state={state} life={life} years={years} yearRow={yearRow} quiet={quiet} onStop={k > 0.9 ? (n) => loopGo(n, 0, true) : undefined} />
+      <Ring k={k} at={lit} state={state} life={life} years={years} yearsLit={yearsLit} yearRow={yearRow} quiet={quiet} onStop={k > 0.9 ? (n) => loopGo(n, 0, true) : undefined} />
     </div>
   )
 }

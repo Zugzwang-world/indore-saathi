@@ -9,11 +9,17 @@
 .lp-scenebox { position: absolute; z-index: 0; top: 0; bottom: 0; overflow: hidden; contain: strict; }
 .lp-svg { display: block; width: 100%; height: 100%; }
 /* The hand-off: the last beat's end frame over the next beat's first 300 ms (opacity and move set inline from t). */
-.lp-leaving { position: absolute; inset: 0; pointer-events: none; will-change: opacity, transform; }
-/* A hand-off's two layers: the pictures (words hidden) and the words alone, which leave first. */
-.lp-leaving-pics, .lp-leaving-words { position: absolute; inset: 0; }
-.lp-leaving-pics text, .lp-leaving-words * { visibility: hidden; }
-.lp-leaving-words text, .lp-leaving-words text * { visibility: visible; }
+/* A beat's slot (LoopPanel's Slot): live, pre (the next beat mounted ahead, drawing nothing, its CSS animations held at
+   their start) or leaving (the hand-off, over the live beat and under the edge). */
+.lp-slot { position: absolute; inset: 0; }
+.lp-slot-pre { visibility: hidden; pointer-events: none; }
+.lp-slot-pre * { animation-play-state: paused !important; }
+.lp-slot-leaving { z-index: 1; pointer-events: none; will-change: opacity, transform; }
+.lp-scenebox > .lp-edge { z-index: 2; }
+/* Leaving, its pictures show without their words and the words layer (a clone made at the hold) shows only the words. */
+.lp-slot-leaving > svg text { visibility: hidden; }
+.lp-slot-words { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.lp-slot-words.on text, .lp-slot-words.on text * { visibility: visible; }
 /* The floating Ring letting its words go (1.1's first WORDS_OUT_MS): --lp-w scales its names' fill and halo. */
 .lp-ring.lp-wout text { fill-opacity: var(--lp-w); stroke-opacity: calc(0.85 * var(--lp-w)); }
 /* ART's skin, laid once by the stage (engine/skin.tsx): the edge over each box, the grain over the whole stage. Each on
