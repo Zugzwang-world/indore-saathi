@@ -68,7 +68,7 @@ function FutureRing({ build, born, skyTop }: { build: boolean; born: number; sky
     <div className="lp-f-stage">
       <Skyline tone="dawn" span={[-1500, -560]} sky={[-1500, 4200]} hall={false} sun={false} at={build ? AT.sky : undefined} skyTop={skyTop} />
       <div className="lp-f-ring" data-loop-ring="">
-        <Ring k={1} at={6} state="idle" life={life} years={3} yearsLit={lit} yearIcons={false} dawn={dawn} sun={build ? { at: AT.sky + 700 } : {}} />
+        <Ring k={1} at={6} state="idle" life={life} years={3} yearsLit={lit} yearIcons={false} yearRow={false} dawn={dawn} sun={build ? { at: AT.sky + 700 } : {}} />
       </div>
     </div>
   )
