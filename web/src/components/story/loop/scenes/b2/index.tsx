@@ -6,10 +6,10 @@ import type { SceneArgs, SceneModule } from '../../engine/types'
 import { stepsOf } from '../../figs'
 import { Camera, Lights, phase } from '../../kit'
 import { MachineLights, MachineSet } from '../../sets'
-import { Apart, cardWordsAt, dimAt, windowAt } from './apart'
+import { Apart, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
-import { CARD, CARD2, ROW, SHOTS, STEP1_END, STEP2_END, WINDOW, onStage } from './model'
+import { ARRIVE, CARD, ROW, SHOTS, STEP1_END, STEP2_END, WINDOW, onStage } from './model'
 import { BeadDefs, Label, MUTED, WindowLight } from './props'
 import { Room } from './room'
 import { Same18 } from './same18'
@@ -27,23 +27,22 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
         {/* the vessels and the window's things belong to the set: the near arcade passes in front of them */}
         <MachineSet part="buckets" view={view} uid={uid}>
-          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} />
+          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} names={phase(t, 700, 500, 'out') * (1 - phase(t, 8600, 400, 'inOut'))} />
         </MachineSet>
         <Same18 t={t} say={say} />
         {(['garbage', 'traffic', 'dark'] as const).map((id) => (
-          <PassCard key={id} t={t} id={id} sm={sm} reads={readsAt(t, id)} show={id === 'dark' || t >= 8000 ? 1 : 0} />
+          <PassCard key={id} t={t} id={id} sm={sm} reads={readsAt(t, id)} show={id === 'dark' ? 1 : phase(t, ARRIVE[id].at, 160, 'out')} />
         ))}
         <Beads t={t} life={life} sm={sm} />
         <Apart t={t} sm={sm} say={say} />
-        {/* honest: these are sample reports; the label stays beside whichever card is in play */}
-        <Label x={CARD.x + 260} y={160} text={say('sample')} size={30} anchor="end" fill={MUTED} o={0.9 * cardWordsAt(t) * (1 - phase(t, STEP1_END, 400, 'inOut'))} />
-        <Label x={CARD2.x + 200} y={200} text={say('sample')} size={30} anchor="start" fill={MUTED} o={0.9 * phase(t, STEP1_END + 400, 400, 'inOut') * (1 - phase(t, 11000, 400, 'inOut'))} />
         <Lights blur={12} strength={0.9} mode="screen">
           <MachineLights part="buckets" />
           <WindowLight x={WINDOW.x} y={WINDOW.y} k={win.light} />
           <BeadLights t={t} sm={sm} />
         </Lights>
       </Camera>
+      {/* honest, once, at the foot: these are sample reports */}
+      <Label x={800} y={872} text={say('sample')} size={32} fill={MUTED} o={phase(t, 300, 400, 'out')} />
     </g>
   )
 }

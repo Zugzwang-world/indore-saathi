@@ -8,20 +8,17 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export const dayOf = (d: string) => `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1] ?? ''}`
 export const slotOf = (s: string) => s.split('-').map((h) => `${h.padStart(2, '0')}:00`).join('–')
 
-/** FIGS's history rows carry their night's date in loop.figs.json; FigRow's type does not name it yet (asked of FIGS). */
-export type HRow = FigRow & { date: string }
-const H_ROWS = figs.history.rows as HRow[]
+export type HRow = FigRow
+const H_ROWS = figs.history.rows
 
-/** The night shown: the one with the most sample rows (the latest if tied); its rows in slot order. */
-export const NIGHT_ROWS: HRow[] = (() => {
-  const by = new Map<string, HRow[]>()
-  for (const r of H_ROWS) by.set(r.date, [...(by.get(r.date) ?? []), r])
-  let best: HRow[] = []
-  for (const g of by.values()) if (g.length >= best.length) best = g
-  return [...best].sort((a, b) => a.slot.localeCompare(b.slot) || a.place.localeCompare(b.place))
-})()
-/** The one row: the one with the most reports that night. */
-export const THE_ROW: HRow = NIGHT_ROWS.reduce((a, b) => ((b.y ?? 0) > (a.y ?? 0) ? b : a), NIGHT_ROWS[0] ?? H_ROWS[0])
+/** The one row: on one of BCC's event nights (FIGS's summit.history.events), at a place whose name has no digit (so it
+ *  never reads as a count), the one with the most reports; else any such row with the most. */
+const EVENT_NIGHTS = new Set((figs.summit?.history?.events ?? []).map((e: { date: string }) => e.date))
+const most = (rs: HRow[]) => rs.reduce<HRow | undefined>((a, b) => (!a || (b.y ?? 0) > (a.y ?? 0) ? b : a), undefined)
+const named = H_ROWS.filter((r) => !/[0-9]/.test(r.place))
+export const THE_ROW: HRow = most(named.filter((r) => EVENT_NIGHTS.has(r.date))) ?? most(named) ?? H_ROWS[0]
+/** That night's sample rows, in slot order. */
+export const NIGHT_ROWS: HRow[] = H_ROWS.filter((r) => r.date === THE_ROW.date).sort((a, b) => a.slot.localeCompare(b.slot) || a.place.localeCompare(b.place))
 export const ROW_IN_STACK = Math.max(0, NIGHT_ROWS.indexOf(THE_ROW))
 export const GHOST_ROWS = (n: number) => H_ROWS.filter((r) => r.date !== THE_ROW.date).slice(0, n)
 /** The night's place in the calendar (its window on the wall). */
@@ -36,7 +33,7 @@ export const beadState = (v: number, i: number) => (v > 0 || i === 6 || i === 7 
  *  apart about y. */
 export const U = { names: 352, icon: 388, value: 416, brace: 668, rx: 997, y: 430, rs: 0.8, chip: 1378, pitch: 48 }
 /** Where it ends, lifted out of its window: the rail's centre and the layout's scale (beat 3's last picture). */
-export const LIFT = { at: 14700, dur: 700, rx: 967, y: 470, f: 0.85 }
+export const LIFT = { at: 14850, dur: 650, rx: 967, y: 470, f: 0.85 }
 
 /** The lifted row's parts in the history bay's frame, for S3: every place its first frame needs. */
 export const LIFTED_ROW = (() => {

@@ -4,12 +4,12 @@
 // then an arc down into the vessel (up slowly, down fast), trailing light. Once its pieces have gone the paper settles
 // and dims; in step 2 it folds into the row's head chip. Pure: a picture of t.
 import type { Summit, SummitReportId } from '../../data'
-import { AGENT_COLOR, CardWords, ReportCard, cardGeom, cardSpanAt, measure } from '../../cast'
+import { AGENT_COLOR, Bin, Car, CardWords, ReportCard, StreetLamp, cardGeom, cardSpanAt, measure } from '../../cast'
 import { PAL } from '../../cast/things/base'
 import { FONT_DISPLAY, tf } from '../../engine/kit'
 import { phase, track } from '../../kit'
 import { ARRIVE, CARD, CARD2, PASSES, PERCH, TARGET, arcPt, fall, flyEnd, flyStart, mouth, rowHead, type Pass, type Piece } from './model'
-import { INK, RED, VIOLET } from './props'
+import { BRASS, INK, RED, SHADOW, VIOLET } from './props'
 
 const TOP = { size: 26, y: 40, pad: 34, right: 22 }
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p
@@ -42,7 +42,7 @@ export function cardAt(t: number, pass: Pass): { x: number; y: number; s: number
     x = CARD.x; y = CARD.y; s = lerp(1.26, CARD.s, k); r = lerp(-3, 0, k)
     // its pieces gone, the paper settles a little and dims
     const settle = phase(t, flyEnd(pass.pieces[2]), 600, 'inOut')
-    y += 14 * settle; dim = 1 - 0.5 * settle
+    y += 14 * settle; dim = 1 - 0.65 * settle
   } else {
     const a = ARRIVE[pass.id as 'garbage' | 'traffic']
     const p = phase(t, a.at, a.dur, 'out')
@@ -98,12 +98,21 @@ function pieceAt(t: number, pass: Pass, pc: Piece, sm: Summit, card: ReturnType<
   const m = mouth(TARGET[pc.from])
   const p = c01((t - fs) / pc.fly)
   const u = fall(p)
-  const a = arcPt(lifted, m, u, pc.arc)
-  const b = arcPt(lifted, m, Math.min(1, u + 0.02), pc.arc)
+  // up over the card's edge and down round its side, never across its words: a curve out past the paper's nearer side
+  const half = (g.w / 2) * card.s
+  const side = m.x < card.x - half * 0.2 ? -1 : 1
+  const edge = card.x + side * (half + 90)
+  const c1 = { x: edge + side * 50, y: lifted.y - 70 }, c2 = { x: edge + side * 10, y: Math.max(card.y + (g.h / 2) * card.s + 40, m.y - 220) }
+  const path = (v: number) => {
+    const w = 1 - v
+    return { x: w * w * w * lifted.x + 3 * w * w * v * c1.x + 3 * w * v * v * c2.x + v * v * v * m.x, y: w * w * w * lifted.y + 3 * w * w * v * c1.y + 3 * w * v * v * c2.y + v * v * v * m.y }
+  }
+  const a = path(u)
+  const b = path(Math.min(1, u + 0.02))
   const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
   const tilt = Math.max(-8, Math.min(8, 0.3 * (ang > 90 ? ang - 180 : ang < -90 ? ang + 180 : ang)))
   const shrink = lerp(grow, pc.from === 'words' ? 0.5 : 0.62, u)
-  const trail = Array.from({ length: 8 }, (_, i) => arcPt(lifted, m, fall(c01(p - (i + 1) * 0.045)), pc.arc))
+  const trail = Array.from({ length: 8 }, (_, i) => path(fall(c01(p - (i + 1) * 0.045))))
   const gone = t > land ? 1 - (t - land) / 100 : 1
   return { text, x: a.x, y: a.y, size: size * shrink, hot: 1, o: Math.max(0, gone), r: tilt, trail }
 }
@@ -123,16 +132,21 @@ function PieceText({ v }: { v: PieceView }) {
   )
 }
 
-/** A row's head: the report's own small chip, its agent's colour at the left edge, its time large enough to read. */
-export function HeadChip({ x, y, o = 1, time, color }: { x: number; y: number; o?: number; time: string; color: string }) {
+/** A row's head: the report's own thing (the bin, the stuck car, the dark lamp) on a small plate in its agent's colour, so
+ *  three different problems are seen giving the same shape. */
+export function HeadChip({ x, y, o = 1, id, color }: { x: number; y: number; o?: number; id: SummitReportId; color: string }) {
   if (o <= 0) return null
   return (
     <g transform={tf(x, y)} opacity={o}>
-      <ellipse cx={0} cy={4} rx={86} ry={40} fill={color} opacity={0.14} />
-      <rect x={-64} y={-27} width={128} height={54} rx={14} fill={PAL.paper} />
-      <rect x={-64} y={-27} width={12} height={54} rx={6} fill={color} />
-      <text x={6} y={12} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={900} fontSize={34} fill={PAL.paperInk}
-        style={{ fontVariantNumeric: 'tabular-nums' }}>{time}</text>
+      {/* a brass plate at the rail's end, the report's thing painted on it (ART: an icon is painted on a thing) */}
+      <rect x={-38} y={-21} width={80} height={48} rx={3} fill={SHADOW} opacity={0.5} />
+      <rect x={-42} y={-25} width={80} height={48} rx={3} fill={BRASS.base} />
+      <rect x={-42} y={-25} width={80} height={4} rx={2} fill={BRASS.lit} opacity={0.8} />
+      <rect x={24} y={-25} width={14} height={48} fill={BRASS.shade} opacity={0.4} />
+      <rect x={-42} y={-25} width={6} height={48} fill={color} opacity={0.9} />
+      {id === 'garbage' && <Bin x={0} y={18} s={0.24} full={1} />}
+      {id === 'traffic' && <Car x={0} y={12} s={0.14} lights={1} />}
+      {id === 'dark' && <StreetLamp x={0} y={20} s={0.12} on={0} pool={false} face={false} />}
     </g>
   )
 }
@@ -148,7 +162,9 @@ export function PassCard({ t, id, sm, reads, show = 1 }: { t: number; id: Summit
   const lifted = (from: Piece['from']) => { const pc = pass.pieces.find((q) => q.from === from); return pc ? t >= pc.lift : false }
   const rg = wordsRange(id, rep.text)
   const wordsPc = pass.pieces.find((q) => q.from === 'words')
-  const gone: [number, number][] = rg && lifted('words') ? [rg] : []
+  // the dark road's card, its pieces gone, holds no words: an emptied, dim paper (the brief's hold)
+  const emptied = id === 'dark' && wordsPc ? t >= flyEnd(wordsPc) + 150 : false
+  const gone: [number, number][] = emptied ? [[0, 999]] : rg && lifted('words') ? [rg] : []
   const hot = rg && wordsPc && t >= wordsPc.red && !lifted('words') ? rg : undefined
   const hotK = wordsPc ? phase(t, wordsPc.red, wordsPc.redDur, 'out') : 0
   const paper = 1 - c01(card.fold / 0.6)
@@ -172,7 +188,7 @@ export function PassCard({ t, id, sm, reads, show = 1 }: { t: number; id: Summit
           )}
         </g>
       )}
-      {chip > 0 && <HeadChip x={lerp(card.x, head.x, chip)} y={lerp(card.y, head.y, chip)} o={chip} time={rep.at} color={color} />}
+      {chip > 0 && <HeadChip x={lerp(card.x, head.x, chip)} y={lerp(card.y, head.y, chip)} o={chip} id={id} color={color} />}
       {views.map(({ pc, v }) => v && t >= pc.lift && (pc.from === 'words' && t < flyStart(pc)
         ? <CardWords key={pc.from} x={v.x - (measure(v.text, 28, 800) * (v.size / 28)) / 2} y={v.y} s={v.size / 28} r={v.r} text={v.text} hot={1} o={v.o} />
         : <PieceText key={pc.from} v={v} />))}
