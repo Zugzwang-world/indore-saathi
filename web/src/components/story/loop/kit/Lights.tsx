@@ -2,6 +2,7 @@
 // screen, a lit window, a spark), blurred as one layer and added to the picture: that is the bloom. `Glow` is a soft
 // pool of light drawn as a wide radial gradient, with no filter at all.
 import { useId, type ReactNode } from 'react'
+import { OFF } from './diag'
 
 /** `add`: plus-lighter adds light to light (Chrome, Safari; screen where it is missing). It clips bright things to white. */
 const ADD = typeof CSS !== 'undefined' && CSS.supports?.('mix-blend-mode', 'plus-lighter') ? 'plus-lighter' : 'screen'
@@ -16,7 +17,7 @@ export function Lights(p: { blur?: number; strength?: number; mode?: 'screen' | 
   const id = useId().replace(/:/g, '')
   const blur = p.blur ?? 14
   const strength = p.strength ?? 0.9
-  if (strength <= 0) return null
+  if (strength <= 0 || OFF.has('lights')) return null
   return (
     <g style={{ mixBlendMode: p.mode === 'add' ? ADD : 'screen', opacity: strength }} pointerEvents="none" aria-hidden="true">
       <defs>
@@ -29,24 +30,67 @@ export function Lights(p: { blur?: number; strength?: number; mode?: 'screen' | 
   )
 }
 
+/** The glow's fall-off, the same for every colour: [offset, opacity at full strength]. */
+const FALL: [number, number][] = [[0, 0.9], [0.12, 0.62], [0.3, 0.3], [0.55, 0.1], [0.8, 0.025], [1, 0]]
+const GLOWS = new Map<string, string>()
+let glowDefs: SVGDefsElement | null = null
+
+/**
+ * One radial gradient per colour for the whole page, kept in a hidden <svg> outside React (a Glow is then one circle,
+ * not eight elements drawn again each frame). Returns the fill, or the plain colour where there is no document.
+ */
+function glowFill(color: string): string {
+  if (typeof document === 'undefined') return color
+  if (!glowDefs || !glowDefs.isConnected) {
+    const host = document.createElementNS(SVGNS, 'svg')
+    host.setAttribute('aria-hidden', 'true')
+    host.setAttribute('width', '0')
+    host.setAttribute('height', '0')
+    host.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;pointer-events:none'
+    glowDefs = document.createElementNS(SVGNS, 'defs')
+    host.appendChild(glowDefs)
+    document.body.appendChild(host)
+    GLOWS.clear()
+  }
+  const hit = GLOWS.get(color)
+  if (hit) return hit
+  const id = `kglow-${GLOWS.size}`
+  const g = document.createElementNS(SVGNS, 'radialGradient')
+  g.setAttribute('id', id)
+  for (const [o, a] of FALL) {
+    const st = document.createElementNS(SVGNS, 'stop')
+    st.setAttribute('offset', String(o))
+    st.setAttribute('stop-color', color)
+    st.setAttribute('stop-opacity', String(a))
+    g.appendChild(st)
+  }
+  glowDefs.appendChild(g)
+  const fill = `url(#${id})`
+  GLOWS.set(color, fill)
+  return fill
+}
+const SVGNS = 'http://www.w3.org/2000/svg'
+
 /**
  * A pool of light at (x, y), `r` units wide to where it fades out: bright at the heart, falling off like real light.
- * `k` (0 to 1, default 1) is how lit it is: a lamp warming up, a glow that breathes.
+ * `k` (0 to 1, default 1) is how lit it is: a lamp warming up, a glow that breathes. One circle: its gradient is shared
+ * by every Glow of the same colour.
  */
 export function Glow(p: { x: number; y: number; r: number; color: string; k?: number }) {
-  const id = useId().replace(/:/g, '')
   const k = Math.max(0, Math.min(1, p.k ?? 1))
-  if (k <= 0 || p.r <= 0) return null
+  if (k <= 0 || p.r <= 0 || OFF.has('glow')) return null
+  if (OFF.has('sharedglow')) return <GlowEach {...p} k={k} />
+  return <circle cx={p.x} cy={p.y} r={p.r} fill={glowFill(p.color)} opacity={k < 1 ? +k.toFixed(4) : undefined} pointerEvents="none" aria-hidden="true" />
+}
+
+/** The Glow before B14's frame budget (its own gradient, the strength in the stops): ?kitoff=sharedglow, to compare. */
+function GlowEach(p: { x: number; y: number; r: number; color: string; k: number }) {
+  const id = useId().replace(/:/g, '')
   return (
     <g pointerEvents="none" aria-hidden="true">
       <defs>
         <radialGradient id={`gw${id}`}>
-          <stop offset="0" stopColor={p.color} stopOpacity={0.9 * k} />
-          <stop offset="0.12" stopColor={p.color} stopOpacity={0.62 * k} />
-          <stop offset="0.3" stopColor={p.color} stopOpacity={0.3 * k} />
-          <stop offset="0.55" stopColor={p.color} stopOpacity={0.1 * k} />
-          <stop offset="0.8" stopColor={p.color} stopOpacity={0.025 * k} />
-          <stop offset="1" stopColor={p.color} stopOpacity="0" />
+          {FALL.map(([o, a]) => <stop key={o} offset={o} stopColor={p.color} stopOpacity={a * p.k} />)}
         </radialGradient>
       </defs>
       <circle cx={p.x} cy={p.y} r={p.r} fill={`url(#gw${id})`} />
