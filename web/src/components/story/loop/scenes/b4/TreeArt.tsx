@@ -341,8 +341,13 @@ export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: n
         const s1 = Math.max(30, Math.round(s2 * 0.78))
         const [l1, ...rest] = split?.q_lead && split.q_diff ? [split.q_lead, split.q_diff] : twoLines(n.q)
         const o = k * (0.42 + 0.58 * big)
+        // The gate's rail (list 7): every word stays right of the story rail and inside the frame at all sizes; in 4.1's
+        // camera the safe world is about x 40 to 1580, so a line that would cross it is moved in (by its widest size).
+        const s2m = Math.round(Q_SIZE * (root ? 0.95 : 1)), s1m = Math.max(30, Math.round(s2m * 0.78))
+        const wm = Math.max(measure(l1, s1m, 800), measure(rest.join(' '), s2m, 800))
+        const qx = root ? Math.min(ax, 1580 - wm) : Math.max(ax, 40 + wm)
         return (
-          <g key={id} transform={`translate(${ax} ${ay})`}>
+          <g key={id} transform={`translate(${qx.toFixed(1)} ${ay})`}>
             <Label x={0} y={0} text={l1} size={s1} anchor={root ? "start" : "end"} o={o * 0.8} long />
             {rest.length > 0 && <Label x={0} y={s1 * 0.28 + s2 * 0.92} text={rest.join(" ")} size={s2} anchor={root ? "start" : "end"} o={o} long />}
           </g>

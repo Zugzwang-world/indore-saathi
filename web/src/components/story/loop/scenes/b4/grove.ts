@@ -102,7 +102,7 @@ export const PER_TREE = 20
 export const TREE_S = 0.1
 const BACK_S = 0.08
 const SP = 6
-export const COLW = 132, COL0 = 400
+export const COLW = 150, COL0 = 380
 export const TERRACE = { ttf: 470, demand: 690 }
 const drawnOf = (trees: number) => Math.max(1, Math.round(trees / PER_TREE))
 const widthOf = (n: number, s: number) => (n - 1) * SP * (s / TREE_S) + 60 * (s / TREE_S)
@@ -113,13 +113,13 @@ export const PATCHES: Patch[] = (() => {
     for (const m of MODELS.filter((mm) => mm.kind === kind)) {
       const i = Math.max(0, ORDER_AGENT.indexOf(m.agent))
       const n = drawnOf(m.trees)
-      out.push({ id: m.id, kind, agent: m.agent, trees: m.trees, x: COL0 + i * COLW, y: TERRACE[kind], s, ds: kind === 'ttf' ? 0.36 : 0.42, order: 0, n, w: widthOf(n, s) })
+      out.push({ id: m.id, kind, agent: m.agent, trees: m.trees, x: COL0 + i * COLW, y: TERRACE[kind], s, ds: kind === 'ttf' ? 0.5 : 0.6, order: 0, n, w: widthOf(n, s) })
     }
   }
   const doubt = MODELS.find((m) => m.kind === 'doubt')
   if (doubt) {
     const n = drawnOf(doubt.trees)
-    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: COL0 + 7 * COLW + 176, y: (TERRACE.ttf + TERRACE.demand) / 2, s: TREE_S, ds: 0.42, order: 0, n, w: widthOf(n, TREE_S) })
+    out.push({ id: doubt.id, kind: 'doubt', agent: null, trees: doubt.trees, x: COL0 + 7 * COLW + 115, y: (TERRACE.ttf + TERRACE.demand) / 2, s: TREE_S, ds: 0.6, order: 0, n, w: widthOf(n, TREE_S) })
   }
   // Arrival: the Sanitation model first (the forest we watched grow), then the front terrace left to right, then the
   // back terrace, then the one apart, last.

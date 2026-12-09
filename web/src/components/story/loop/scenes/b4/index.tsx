@@ -10,12 +10,13 @@ import { AGENT_COLOR, AGENT_ICON, Icon, RowStrip } from '../../cast'
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { Camera, Lights, phase, sway } from '../../kit'
 import { MachineSet, SHEET_BOX, grovePoint } from '../../sets'
+import { say as sayIn } from '../../figs'
 import { cellsOf } from '../b2/model'
 import { TONIGHT_ROWS } from '../b3/geom'
 import { COL0, FIELD, PATCHES, SAN_PATCH, NARROW, STEP_BACK, bedFront, groveTree, lanternAt, type Patch } from './grove'
 import { ASKED, CHOSEN, ask1, bead1, beads1, pour1, grow1, piles1, HX, LEAVING, light1, onMain, queue1, question1, ROW, row1, S1, SHOTS1, stream1 } from './s1-one-tree'
 import { back2, count2, drop, fall2, left2, warm2, lift2, PILE, pool2, S2, SHOTS2, still2, TAKER, treeAt, wrongLabel2 } from './s2-corrects'
-import { flare3, gather3, ground3, groupLabel3, landAt, lantern3, leave3, lgbm3, lit3, once3, patch3, S3, SHOTS3, shrink3, swap3, total3 } from './s3-seventeen'
+import { flare3, gather3, ground3, groupLabel3, landAt, litAt, lantern3, leave3, lgbm3, lit3, once3, patch3, S3, SHOTS3, shrink3, swap3, total3 } from './s3-seventeen'
 import { CHANNEL_Y, FLOOR, INFLOW, LEAVES, ROOT, SHEET_EDGE, TRUNK } from './tree'
 import { BeadDefs, BlossomLights, MiniTreeDefs, Questions, StreamLights, TP, TreeArt, YesNo } from './TreeArt'
 
@@ -288,7 +289,7 @@ function Lantern({ p, k, lit }: { p: Patch; k: number; lit: number }) {
       <path d={body} fill={glass} />
       <ellipse cx={-8} cy={-12} rx={10} ry={14} fill={MODEL.core} opacity={0.18 + 0.3 * kk} />
       {/* List 7: the agent's own icon from CAST inside the glass (no circle, no badge), with its colour; no centre bar. */}
-      {p.agent && AGENT_ICON[p.agent] ? <Icon d={AGENT_ICON[p.agent]} size={34} color={mixLab(tintC, LABEL.cream, 0.7)} w={2.4} /> : null}
+      {p.agent && AGENT_ICON[p.agent] ? <Icon d={AGENT_ICON[p.agent]} size={46} color={mixLab(tintC, LABEL.cream, 0.7)} w={2.4} /> : null}
       <path d="M0 -36 V36" stroke={BRASS.base} strokeWidth={3} opacity={p.kind === 'doubt' || p.agent ? 0 : 0.9} />
       <path d="M-24 -38 L-16 -48 H16 L24 -38 Z" fill={BRASS.base} />
       <path d="M-16 -48 H16" stroke={BRASS.lit} strokeWidth={2} />
@@ -376,7 +377,9 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   // The 199 becomes the first grove's tag ("199 trees"), pinned under that grove for the rest of the step (list 6).
   // List 6: in 4.2 the count stands left of the pile, on the floor, not stacked over "Still wrong".
   const C0 = { x: POOL.x - 205, y: POOL.y - 4 }
-  const cAt = { x: C0.x + (SAN_PATCH.x - C0.x) * sh, y: C0.y + (SAN_PATCH.y + 50 - C0.y) * sh }
+  // List 7: in 4.3 the tag sits just left of Sanitation's front bundle, tied to it by a short leader.
+  const TAG = { x: SAN_PATCH.x - SAN_PATCH.w / 2 - 36, y: SAN_PATCH.y - 18 }
+  const cAt = { x: C0.x + (TAG.x - C0.x) * sh, y: C0.y + (TAG.y - C0.y) * sh }
   const leafOf = (b: number): [number, number] => { const n = LEAVES[(b * 7) % Math.max(1, LEAVES.length)]; return [gx + ((n?.x ?? RX) - RX) * gs, gy + ((n?.y ?? FLOOR) - FLOOR) * gs] }
 
   // List 7: each question pinned to its row's first lantern, at the lantern's height, in two lines; the one apart's
@@ -390,11 +393,11 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
   const halves = (s: string): [string, string] => { const w = s.split(" "); let best = 1, bl = 1e9; for (let h = 1; h < w.length; h++) { const l = Math.max(w.slice(0, h).join(" ").length, w.slice(h).join(" ").length); if (l < bl) { bl = l; best = h } } return [w.slice(0, best).join(" "), w.slice(best).join(" ")] }
   // "Trained once" as a picture (list 7): one strip of the history, 3 Jun to 29 Nov, under all seventeen; one light runs
   // along it once, lighting each lantern as it passes, and then the strip goes dark.
-  const STRIP = { x0: COL0 - 40, x1: lanternAt(DOUBT).x + 50, y: SAN_PATCH.y + 92 }
-  const stripK = phase(t, 15700, 700, 'out') * (1 - 0.7 * phase(t, 21300, 600, 'inOut'))
+  const STRIP = { x0: COL0 - 40, x1: lanternAt(DOUBT).x + 50, y: SAN_PATCH.y + 122 }
+  const stripK = phase(t, 15700, 700, 'out') * (1 - 0.35 * phase(t, 21300, 600, 'inOut'))
   const runX = 1600 * Math.max(0, Math.min(1.08, (t - 19650) / 1500))
   const runK = t > 19650 && t < 21350 ? 1 - phase(t, 21000, 350) : 0
-  const sum = `${fig('MODELS_DEMAND_N')} + ${fig('MODELS_TTF_N')} + ${fig('MODELS_DOUBT_N')} = ${(cut > 0 ? full.slice(0, cut) : full).replace(/[,\s]+$/, "")}`
+  const sum = say('models_sum')
 
   return (
     <g>
@@ -460,12 +463,19 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {/* The history strip, 3 Jun to 29 Nov, under all seventeen (list 7: "Trained once" as a picture). */}
         {t >= S3.start && stripK > 0 && (
           <g opacity={stripK.toFixed(3)}>
-            <rect x={STRIP.x0} y={STRIP.y - 5} width={STRIP.x1 - STRIP.x0} height={10} rx={5} fill={mixLab(NIGHT, LABEL.cream, 0.32)} />
-            {[1, 2, 3, 4, 5].map((m) => <rect key={m} x={(STRIP.x0 + (STRIP.x1 - STRIP.x0) * m / 6 - 1).toFixed(1)} y={STRIP.y - 5} width={2} height={10} fill={NIGHT} opacity={0.6} />)}
-            <Label x={STRIP.x0} y={STRIP.y + 40} text={fig('HISTORY_FROM_SHORT')} size={LABEL.min} anchor="start" o={1} />
-            <Label x={STRIP.x1} y={STRIP.y + 40} text={fig('HISTORY_TO_SHORT')} size={LABEL.min} anchor="end" o={1} />
+            <rect x={STRIP.x0} y={STRIP.y - 7} width={STRIP.x1 - STRIP.x0} height={14} rx={7} fill={mixLab(NIGHT, LABEL.cream, 0.62)} />
+            {[1, 2, 3, 4, 5].map((m) => <rect key={m} x={(STRIP.x0 + (STRIP.x1 - STRIP.x0) * m / 6 - 1.5).toFixed(1)} y={STRIP.y - 7} width={3} height={14} fill={NIGHT} opacity={0.7} />)}
+            <Label x={STRIP.x0} y={STRIP.y + 42} text={fig('HISTORY_FROM_SHORT')} size={LABEL.min} anchor="start" o={1} />
+            <Label x={STRIP.x1} y={STRIP.y + 42} text={fig('HISTORY_TO_SHORT')} size={LABEL.min} anchor="end" o={1} />
           </g>
         )}
+        {/* List 7: each column's agent named once under the front row (FIGS's agent_* words, beat 1), staggered in two
+            lines so the long names never touch; "199 trees" tied to Sanitation's bundle by a short leader. */}
+        {t >= S3.start && PATCHES.filter((p) => p.kind === 'demand' && p.agent).map((p, i) => {
+          const j = Math.round((p.x - COL0) / 150)
+          return <Label key={`n-${p.id}`} x={p.x} y={p.y + 36 + (j % 2) * 36} text={sayIn(1, `agent_${p.agent}`)} size={LABEL.min} anchor="middle" o={0.92 * groupLabel3(t, 'demand') * (i >= 0 ? 1 : 0)} />
+        })}
+        {sh > 0.5 && <path d={`M${(SAN_PATCH.x - SAN_PATCH.w / 2 - 30).toFixed(1)} ${SAN_PATCH.y - 30} H${(SAN_PATCH.x - SAN_PATCH.w / 2 + 2).toFixed(1)}`} stroke={LABEL.cream} strokeWidth={2} opacity={(0.7 * (sh - 0.5) * 2).toFixed(3)} />}
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}
         <Lights blur={12} strength={0.9} mode="screen">
           {q0 < 1 && fo > 0 && (
@@ -489,10 +499,19 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             // ART round 4: a lantern throws a small pool on the counter (no glow pad, no haze); a little glow at its glass.
             return <g key={p.id}><ellipse cx={p.x} cy={p.y + 4} rx={(p.w / 2 + 24).toFixed(1)} ry={10} fill={MODEL.glow} opacity={(0.26 * lk + 0.3 * flare3(t, p)).toFixed(3)} /><ellipse cx={L.x} cy={L.y} rx={9 * sc} ry={11 * sc} fill={MODEL.core} opacity={((0.4 + 0.05 * sway(p.order + 50, life, 0.2)) * lk + 0.6 * flare3(t, p)).toFixed(3)} /></g>
           })}
-          {runK > 0 && runX > STRIP.x0 && runX < STRIP.x1 + 120 && <rect x={(Math.min(runX, STRIP.x1) - 110).toFixed(1)} y={STRIP.y - 6} width={110} height={12} rx={6} fill={LABEL.cream} opacity={(0.95 * runK).toFixed(3)} />}
+          {/* List 7: as the light runs along the history, it rises once up each column into its bundles and lights the lanterns. */}
+          {t >= 19300 && t < 21800 && PATCHES.filter((p) => p.kind !== 'ttf').map((p) => {
+            const u = phase(t, litAt(p) - 320, 640)
+            if (u <= 0 || u >= 1) return null
+            const back = PATCHES.find((q) => q.kind === 'ttf' && q.agent === p.agent && p.agent)
+            const top = lanternAt(back ?? p).y
+            const y = STRIP.y - (STRIP.y - top) * u
+            return <rect key={`r-${p.id}`} x={p.x - 10} y={y.toFixed(1)} width={20} height={(STRIP.y - y).toFixed(1)} rx={10} fill={`url(#${uid}-pass)`} opacity={(0.9 * Math.sin(Math.PI * u)).toFixed(3)} />
+          })}
+          {runK > 0 && runX > STRIP.x0 && runX < STRIP.x1 + 120 &&<rect x={(Math.min(runX, STRIP.x1) - 110).toFixed(1)} y={STRIP.y - 6} width={110} height={12} rx={6} fill={LABEL.cream} opacity={(0.95 * runK).toFixed(3)} />}
         </Lights>
         {/* Step 2's count, "199 trees" (list 6: the unit in words); in step 3 it becomes the Sanitation grove's own tag, under it. */}
-        {t >= S2.start && <Label x={cAt.x} y={cAt.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={Math.round(LABEL.size.big + (LABEL.size.name - LABEL.size.big) * sh)} anchor={sh > 0.5 ? 'middle' : 'end'} o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - 0.15 * sh)} />}
+        {t >= S2.start && <Label x={cAt.x} y={cAt.y} text={t >= S2.figureAt ? say('unit_trees') : say('unit_trees').replace(fig('TREE_SANITATION_N'), String(Math.max(2, Math.floor(n))))} size={Math.round(LABEL.size.big + (LABEL.size.name - LABEL.size.big) * sh)} anchor="end" o={phase(t, Math.max(10300, treeAt(1) - 300), 300, 'out') * (1 - 0.15 * sh)} />}
       </Camera>
 
 
