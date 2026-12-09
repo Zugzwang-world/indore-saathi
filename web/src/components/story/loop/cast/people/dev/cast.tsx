@@ -10,7 +10,8 @@ import {
 } from '..'
 
 const FONT = 'Nunito, system-ui, sans-serif'
-const night: Light = { time: 'night', side: 1 }
+// ?side=-1 lights the whole sheet from the left (the key's side is the scene's, never a default)
+const night: Light = { time: 'night', side: Number(new URLSearchParams(location.search).get('side') ?? 1) }
 
 export const WHO = ['road', 'foodcourt', 'auto', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'sanitation', 'traffic', 'electrician', 'patrol', 'volunteer', 'vendor'] as const
 type Who = (typeof WHO)[number]

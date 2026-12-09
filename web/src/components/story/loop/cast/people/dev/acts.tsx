@@ -1,5 +1,5 @@
 // CAST-P's throwaway page for the crews' actions and the phone's spot (never in the production build).
-// ?page=act&act=bin|gate|lamp|beside|ready|cone|guide|vendor|crowd|dawn&t=ms ; ?page=spot
+// ?page=act&act=bin|gate|lamp|lamp-tall|beside|ready|cone|guide|vendor|crowd|dawn&t=ms ; ?page=spot
 import type { ReactElement, ReactNode } from 'react'
 import { Bin, Cone, CrewCart, StreetLamp } from '../../things'
 import { SHOT } from '../../things/base'
@@ -72,6 +72,23 @@ export function ActPage({ act, t }: { act: string; t: number }): ReactElement {
       </Back>
     )
   }
+  if (act === 'lamp-tall') {
+    // a lamp 3.6 people tall (SETS's): relight builds the ladder and the climb to its arm; CAST-T's StreetLamp scaled to it
+    const armY = 790
+    const sp = 0.75
+    const x0 = 700
+    const a = relight(t, life, { armY })
+    const k = armY / 400
+    const lit = a.lamp > 0.05
+    const lampX = x0 + (a.plan.rest.x + 122 * k) * sp
+    return (
+      <Back title={`relight(t, life, { armY: 790 }): ${a.plan.rungs} rungs at 36, ${Math.round(a.plan.step)} ms a rung, t ${t}`}>
+        <StreetLamp x={lampX} y={G} s={sp * k} on={Math.min(1, a.lamp)} flip />
+        <Ladder x={x0} y={G} s={sp} h={a.plan.ladder.h} lean={a.plan.ladder.lean} />
+        <Electrician x={x0 + a.x * sp} y={G + a.y * sp} s={sp} pose={a.pose} ladder={0} lift={-a.y} light={lit ? inPool({ time: 'night', keyX: x0 + a.plan.rest.x * sp }, 0.35 + 0.4 * Math.min(1, a.lamp)) : night} />
+      </Back>
+    )
+  }
   if (act === 'beside') {
     const easeAt = 900
     const w = roadWomanAtEase(t, easeAt, life)
@@ -117,8 +134,8 @@ export function ActPage({ act, t }: { act: string; t: number }): ReactElement {
   if (act === 'vendor') {
     return (
       <Back title={`The vendor at his stall, life ${t}`}>
-        <VendorAtStall x={500} y={G} s={1.4} life={life} />
-        <VendorAtStall x={1180} y={G} s={0.8} life={life} seed={2} />
+        <VendorAtStall x={500} y={G} s={1.4} life={life} light={night} />
+        <VendorAtStall x={1180} y={G} s={0.8} life={life} seed={2} light={night} />
       </Back>
     )
   }

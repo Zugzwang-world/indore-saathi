@@ -42,12 +42,19 @@ export interface Dress {
   build?: number
 }
 
-/** The light a figure stands in (ART.md, "Light"). */
-export interface Light {
+/**
+ * The light a figure stands in (ART.md, "Light"). The key's side has no default: every Light names it, by `side`
+ * (-1 left, 1 right of the screen), `keyX` (the key's x in the scene: the side is worked out per figure) or `angle`.
+ */
+export type Light = LightBase & ({ side: number } | { keyX: number } | { angle: number })
+
+interface LightBase {
   /** The time of day (ART's TIME): its shadow tint and its rim's colour. Default 'night'. */
   time?: TimeOfDay
-  /** Where the key light is on screen: -1 left, 1 right (the screen's sides, whatever the figure faces). Default 1. */
+  /** Where the key light is on screen: -1 left, 1 right (the screen's sides, whatever the figure faces). */
   side?: number
+  /** Or the key's x in the scene (a lamp, the sun's foot): the side then comes from where each figure stands. */
+  keyX?: number
   /** Or the direction the key comes from, in degrees as ART's RimFilter has it (0 from the right, 180 the left, 270 above). */
   angle?: number
   /** ART's inLight k for the figure's colours, if a scene wants it exactly (default 0.35, lower as `night` rises). */
@@ -82,6 +89,7 @@ export interface FigureProps extends At {
   atHand?: ReactNode
   /** How high the feet are above the ground (units at s 1; on a ladder): the contact shadow stays on the ground and fades. */
   lift?: number
+  /** The light it stands in. A Light always names its key's side (see Light); with no light at all the figure has no rim. */
   light?: Light
 }
 
@@ -172,7 +180,15 @@ export function PhoneInHand({ glow = 0, hand }: { glow?: number; hand?: string }
  */
 export const FIGURE_K = 0.58
 /** A figure standing in a lamp's pool (or the hall's light): its colours at k (default 0.75) and a fuller rim. */
-export function inPool(light: Light = {}, k = 0.75): Light {
+/** The key's direction (degrees, RimFilter's: 0 from the right, 270 above) for a figure at scene x: from the light's
+ * angle, else its side, else where its keyX is. A key from the side sits a little above (320 or 220). */
+export function keyAngle(light: Light, x = 0): number {
+  if (light.angle != null) return light.angle
+  const side = light.side ?? ((light.keyX ?? x) >= x ? 1 : -1)
+  return side >= 0 ? 320 : 220
+}
+
+export function inPool(light: Light, k = 0.75): Light {
   return { ...light, k, night: 0, rim: Math.max(light.rim ?? 0.8, 0.9) }
 }
 
@@ -230,11 +246,11 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, atH
   const p = pose
   const time: TimeOfDay = light?.time ?? 'night'
   const night = clamp01(light?.night ?? 0)
-  const rim = clamp01(light?.rim ?? 0.8)
+  const rim = light ? clamp01(light.rim ?? 0.8) : 0 // no light named, no key: no rim (never a rim on a guessed side)
   const rimC = light?.color ?? rimAt(time)
   const kIn = light?.k ?? FIGURE_K * (1 - 0.8 * night)
   const kFace = Math.min(1, kIn + 0.12) // a face reads a little above its clothes
-  const ang = ((light?.angle ?? ((light?.side ?? 1) >= 0 ? 320 : 220)) * Math.PI) / 180
+  const ang = ((light ? keyAngle(light, x) : 270) * Math.PI) / 180
   const fx = flip ? -1 : 1
   const side = Math.cos(ang) * fx >= 0 ? 1 : -1 // the lit side, in the body's frame
   // the rim's width by shot, in the scene's units (ART: wide 1.5, middle 2.5, close 4)
@@ -294,7 +310,6 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, atH
     const fine = base && s >= 0.7 // the small things, only where they can be seen
     const P = (c: string) => (base ? inLight(c, time, kIn) : rimC)
     const F = (c: string) => (base ? inLight(c, time, kFace + Math.max(0, 0.72 - kFace) * faceLight) : rimC) // the warm pool itself is in face.tsx
-    const lit = (c: string) => mixC(P(c), toneOf(c).lit, 0.3 * rim)
     const shade = (c: string) => P(mixC(c, toneOf(c).shade, 0.5))
     const sleeveC = P(dress.top)
     const foreC = sleeve === 'long' ? sleeveC : P(dress.skin)
@@ -304,7 +319,7 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, atH
       <g>
         <path d={band(lv)} fill={P(c)} />
         {base && <path d={band(lv, side > 0 ? 0 : 0.72, side > 0 ? 0.28 : 1)} fill={shade(c)} />}
-        {base && rim > 0.05 && <path d={band(lv, side > 0 ? 0.88 : 0, side > 0 ? 1 : 0.12)} fill={lit(c)} />}
+        {/* no lit band per part: the rim is the figure's, on its outer edge only (ART, list 3) */}
         {base && trim && <path d={band(lv.slice(-2).map(([yy, l, r], i) => [i ? yy : yy + (lv[lv.length - 1][0] - yy) * 0.62, l - 0.2, r + 0.2] as Lv))} fill={P(trim)} />}
       </g>
     )
