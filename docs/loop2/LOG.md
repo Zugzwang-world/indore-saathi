@@ -20,11 +20,12 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 | T+475 | 07:04 | The pack on the Desktop; NOW.md and DECISIONS pushed |
 | T+480 | 07:09 | Hard stop |
 
-## State (rewritten at each cut-off)
+## State (rewritten at each cut-off; last 23:41, T+32)
 
-- Merged into loop2: the brief; gsap 3.15.1 and @gsap/react 2.1.2 (package.json and lock; copied once into the main checkout's node_modules); the `Summit` contract in `loop/data.ts`.
-- Out: wave 1.
-- Next cut-off: T+45, 23:54.
+- **Merged into loop2** (`93c69b8`): the brief; gsap and @gsap/react; the lead's contracts (Summit, Ring, Arrival and set stubs); C41's fact; ENGINE's floor and list 1 (stepping, life clock, band, full-width stage, registry by glob, dev page, capture with byte-equal filming and per-frame perf); KIT (every helper, Camera, Layer, Lights, Glow, Count, the GSAP bridge, proof passed); FIGS (summit with parity, loop.json with 14 steps, check.mjs and pack.mjs by step; round 1's rang and Thread gone); CAST-T's stubs and people rig; SETS's geometry; the three trial folders (dev only, deleted at the freeze).
+- **T+45 met at T+31**: contracts merged, a stub beat of two steps plays full width and holds, summit with parity, steps in loop.json, STUDY.md. **T+80 met at T+29**: the look is direction 1 joined with direction 3's acting and vessels (the jury in Events at 23:38).
+- **Out (agent memo in the lead's scratchpad):** ART (art bible, tokens, colour script; due 00:45), CAST-P (people; the woman and man first, 00:50), CAST-T (things and system in the look; 01:30), SETS (sets in the look; 01:20), LOOP (closing page first, the ring; 00:30), S1 (beats 1, 5), S2 (beats 2, 3), S3 (beat 4), S4 (beat 6): timelines and blocking, then storyboards by 01:59. ENGINE, FIGS, KIT idle, to be called back with lists.
+- **Next cut-offs:** T+100 00:49 (ART.md, tokens, colour script; the kit on the dev page: done); T+170 01:59 (cast sheet, sets, storyboards; jury's first sitting).
 
 ## Events
 
