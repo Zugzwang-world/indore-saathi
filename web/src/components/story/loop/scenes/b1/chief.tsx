@@ -23,8 +23,8 @@ export const KEYS = [1600, 4300]
 
 /** The rise: from step 1's hold up into the night above BCC; the chief large, BCC a lit strip at the foot. */
 export const SHOTS: Shot[] = [
-  { at: 0, ...FRAME.hold },
-  { at: 450, ...FRAME.hold },
+  { at: 0, ...FRAME.hold1 },
+  { at: 450, ...FRAME.hold1 },
   { at: 1200, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
   { at: 5300, x: 800, y: -250, zoom: 1.12 },
   // addendum A: the end frame pulls back to the whole flow (reports, the chief, all eight agents in two ranks)

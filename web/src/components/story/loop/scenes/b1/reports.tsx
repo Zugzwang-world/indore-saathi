@@ -10,14 +10,15 @@ import { LAMP, LIGHT, Label, NIGHT, PHONE, REPORT_LIGHT } from '../../art'
 import { AGENT_COLOR, POSE, ReportCard, glanceBack, recoilFromBin, walk, type Pose } from '../../cast'
 import { Camera, Glow, Layer, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc, type BccState } from './bcc'
+import { SET_HOURS } from '../../sets'
 import { Carry } from './carry'
 import { CARD, DEPTH, FRAME, SPOT, onFrame } from './staging'
 
 /** The agent each report goes to (the dark road's goes to two; its card glows in Women safety's colour). */
 const AGENT_OF = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' } as const
 
-export const LEN = 8000
-export const FIGURE_AT = 7500
+export const LEN = 8500
+export const FIGURE_AT = 8000
 export const KEYS = [800, 2950, 4600]
 const IDS = ['garbage', 'traffic', 'dark'] as const
 
@@ -27,16 +28,16 @@ const shot = (at: number, f: { x: number; y: number; zoom: number }, ease?: Shot
 /** Right to left with the clock, in close on her, back for the three. */
 export const SHOTS: Shot[] = [
   shot(0, BIN_IN), shot(800, BIN_IN), shot(1800, FRAME.food, 'inOut'), shot(2800, FRAME.gate, 'inOut'), shot(3600, FRAME.gate),
-  shot(4700, FRAME.close, 'inOut'), shot(6500, FRAME.close), shot(7500, FRAME.hold, 'inOut'),
+  shot(4700, FRAME.close, 'inOut'), shot(7050, FRAME.close), shot(7950, FRAME.hold1, 'inOut'),
 ]
 /** The pull back to the hold: the cards shrink down to their places as it runs. */
-const BACK = { at: 6500, dur: 1000 }
+const BACK = { at: 7050, dur: 900 }
 
 /** Each report's light: it leaves the phone (dip, then rise), flies `dur` on an arc, and opens into its card. */
 const FLIGHT: Record<SummitReportId, { dip: number; rise: number; dur: number }> = {
   garbage: { dip: 1000, rise: 1080, dur: 450 },
   traffic: { dip: 2950, rise: 3030, dur: 350 },
-  dark: { dip: 5650, rise: 5730, dur: 420 },
+  dark: { dip: 6050, rise: 6130, dur: 420 },
 }
 const OPEN = 260
 export const OPENED: Record<SummitReportId, number> = {
@@ -77,8 +78,8 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
   const going = t < 3300 ? 0 : 1 - phase(t, 4100, 400, 'out')
   // S1 list 5: her lamp is the last one lit as the camera pans to her; it flickers and dies on screen (dead by 4,290),
   // then she looks up and back
-  const FLICK: [number, number][] = [[3900, 0.75], [4000, 0.12], [4120, 0.7], [4290, 0]]
-  const flick = t >= 4290 + 40 ? 0 : (FLICK.filter(([at]) => t >= at).pop()?.[1] ?? 0.75)
+  const FLICK: [number, number][] = [[4350, 0.8], [4450, 0.15], [4560, 0.7], [4680, 0.1], [4760, 0.55], [4840, 0]]
+  const flick = t >= 4840 ? 0 : (FLICK.filter(([at]) => t >= at).pop()?.[1] ?? 0.8)
   const manPhone = pose(t, [
     [0, { lean: 0, phone: 0, glow: 0, brow: 0, mouth: 0, eyes: 0, legF: 0, legB: 0, armF: 6, elbowF: 8, armB: -6, elbowB: 6 }],
     [150, {}],
@@ -99,16 +100,19 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
   ], { elbowB: 80 })
   const womanIn = pose(t, [
     [0, { turn: 0, eyes: 0, shrug: 0, brow: 0, mouth: 0.1, hip: 0, tilt: 0, phone: 0, glow: 0, eyesY: 0 }],
-    [4100, {}],
-    [4500, { shrug: 0.3, brow: 0.3, mouth: 0 }, 'inOut'],
-    [4600, { brow: 1, mouth: -0.5 }, 'snap'],
-    [4900, { ...POSE.lookBack }, 'snap'],
-    [5150, {}],
-    [5450, { ...POSE.phoneInDark, turn: 0, eyes: 0, hip: 0 }, 'snap'],
+    [4850, {}],
+    [5250, { shrug: 0.3, brow: 0.3, mouth: 0 }, 'inOut'],
+    [5350, { brow: 1, mouth: -0.5 }, 'snap'],
+    [5650, { ...POSE.lookBack }, 'snap'],
+    [5900, {}],
+    [6200, { ...POSE.phoneInDark, turn: 0, eyes: 0, hip: 0 }, 'snap'],
   ], { turn: 60, tilt: 90, shrug: 120 })
   // CAST-P's glanceBack, from 4,000 at 1.4 times its pace: eyes back as she slows, head and shoulders round, a pause,
   // back to the phone, the taps (her report leaves at 5,650)
-  const woman = blend(womanIn, glanceBack((t - 4000) * 1.4, life), phase(t, 4000, 250, 'inOut'))
+  // list 9: the glance comes after the lamp dies (4,840): over her shoulder, the bag pulled in, then the phone
+  const glanced = blend(womanIn, glanceBack((t - 4850) * 1.8, life), phase(t, 4850, 250, 'inOut'))
+  const clutch = phase(t, 5000, 280, 'inOut') * (1 - phase(t, 5800, 300, 'inOut'))
+  const woman = clutch > 0 ? { ...glanced, armB: (glanced.armB ?? -6) + 28 * clutch, elbowB: (glanced.elbowB ?? 6) + 70 * clutch, shrug: (glanced.shrug ?? 0) + 0.25 * clutch } : glanced
   return {
     night: phase(t, 0, 6200, 'smooth'),
     lamp: flick,
@@ -120,7 +124,9 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
     view,
     man: { pose: man, dx: track(t, [[300, SPOT.man.x - 45 - SPOT.bins.x], [650, SPOT.manBack.x - SPOT.bins.x, 'snap']]) },
     passenger: { pose: passenger, dx: track(t, [[2400, 0], [2550, -4, 'in'], [2950, 10, 'snap']]) },
-    woman: { pose: { ...striding(woman, stride, going), cloth: 10 * going + 4 * Math.sin(stride) * going }, dx: track(t, [[3300, SPOT.womanFrom.x - SPOT.woman.x], [4100, -60, 'linear'], [4500, 0, 'out']]) },
+    woman: { pose: { ...striding(woman, stride, going), cloth: 10 * going + 4 * Math.sin(stride) * going }, dx: track(t, [[3300, SPOT.womanFrom.x - SPOT.woman.x], [4100, -60, 'linear'], [4500, 0, 'out']]),
+      light: flick > 0 ? { k: 0.42 + 0.33 * flick, side: 1, color: LAMP.warm, rim: 0.6 + 0.3 * flick } : undefined },
+    lampHour: t > 7050 ? SET_HOURS.dusk + (SET_HOURS.night - SET_HOURS.dusk) * (1 - phase(t, 7050, 900, 'inOut')) : undefined,
   }
 }
 
@@ -131,19 +137,17 @@ export function cardAt(id: SummitReportId, t: number) {
   const c = CARD[id]
   const [x0, y0] = c.phone
   const dip = t < f.rise ? 5 * Math.sin(Math.PI * Math.min(1, (t - f.dip) / (f.rise - f.dip))) : 0
-  const p = phase(t, f.rise, f.dur, 'snap')
-  const lift = Math.hypot(c.near.x - x0, c.near.y - y0) * 0.3
-  const cx = (x0 + c.near.x) / 2, cy = Math.min(y0, c.near.y) - lift
+  const p = phase(t, f.rise, f.dur + OPEN, 'out')
   const u = 1 - p
+  const cx = x0, cy = c.near.y
   let x = u * u * x0 + 2 * u * p * cx + p * p * c.near.x
   let y = u * u * y0 + 2 * u * p * cy + p * p * c.near.y + dip
-  const open = phase(t, f.rise + f.dur, OPEN, 'snap')
+  const open = p
   const back = phase(t, BACK.at, BACK.dur, 'inOut')
   x += (c.x - c.near.x) * back
   y += (c.y - c.near.y) * back
-  const vx = 2 * u * (cx - x0) + 2 * p * (c.near.x - cx)
-  const r = open >= 1 ? 0 : Math.max(-8, Math.min(8, (vx / 500) * 8 * (1 - open)))
-  return { x, y, s: c.near.s + (1 - c.near.s) * back, r, open, back, bead: p < 1 ? 1 : 1 - open }
+  const r = 0
+  return { x, y, s: c.near.s + (1 - c.near.s) * back, r, open, back, bead: Math.max(0, 1 - p * 4) }
 }
 
 /** The report's own opening words, for its slip in the hold (S1 list 3, item 1): word ranges of its text, joined by "…". */
@@ -221,7 +225,8 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
         const word = phase(t, BACK.at + BACK.dur * 0.6, 400, 'out')
         // its word just above its thing in the hold, kept inside the frame
         const half = 0.27 * 46 * WORD[id].length
-        const WL = { x: Math.max(40 + half, Math.min(1560 - half, PL.x)), y: PL.y - (id === "garbage" ? 70 : 34) }
+        const OFF = { dark: { dx: 200, dy: 112 }, traffic: { dx: -40, dy: -310 }, garbage: { dx: 0, dy: -70 } }[id]
+        const WL = { x: Math.max(40 + half, Math.min(1560 - half, PL.x + OFF.dx)), y: PL.y + OFF.dy }
         // held at the margin through a short pan; when the camera has gone well away (her close shot), it fades out
         const off = b > 0 || pin > 0 ? 0 : Math.hypot(C.x - raw.x, C.y - raw.y)
         const edge = 1 - Math.max(0, Math.min(1, (off - 90) / 220))
@@ -273,7 +278,7 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
             {word > 0 && (
               <g>
                 <Glow x={WL.x} y={WL.y - 14} r={130} color={NIGHT} k={0.7 * word} />
-                <path d={`M${WL.x} ${WL.y + 10} L${PL.x} ${PL.y - 10}`} stroke="#FFF6E4" strokeWidth={2} opacity={0.75 * word} />
+                <path d={WL.y < PL.y ? `M${WL.x} ${WL.y + 12} L${PL.x} ${PL.y - 10}` : `M${WL.x - half} ${WL.y - 16} L${PL.x + 8} ${PL.y + 8}`} stroke="#FFF6E4" strokeWidth={2} opacity={0.75 * word} />
                 <Label x={WL.x} y={WL.y} text={WORD[id]} size={46} anchor="middle" o={word} />
               </g>
             )}
@@ -313,7 +318,7 @@ export function CardSparks({ t, shots, view }: { t: number; shots: Shot[]; view:
 
 export function ThreeReports(a: SceneArgs) {
   const t = a.t
-  const named = Math.min(phase(t, 200, 500, 'out'), 1 - phase(t, 1150, 350, 'in'))
+  const named = Math.min(phase(t, 1350, 450, 'out'), 1 - phase(t, 2350, 350, 'in'))
   return (
     <g>
       <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 3 : 0}>
@@ -321,6 +326,13 @@ export function ThreeReports(a: SceneArgs) {
           add={<g>
             <Glow x={SPOT.bins.x + 40} y={SPOT.bins.y - 40} r={150} color={LAMP.warm} k={0.55 * (1 - phase(t, 1500, 700, 'inOut'))} />
             {/* list 7: a dead lamp post right beside her on the parking road: grey head, no glow */}
+            {(() => { const fl = evening(t, a.life, a.view).lamp; return fl > 0 && (
+              <g>
+                <ellipse cx={SPOT.woman.x + 20} cy={SPOT.woman.y + 4} rx={170} ry={36} fill={LAMP.warm} opacity={0.32 * fl} />
+                <Glow x={SPOT.woman.x + 30} y={SPOT.woman.y - 90} r={230} color={LAMP.warm} k={0.55 * fl} />
+                <Glow x={SPOT.woman.x + 62 - 30} y={SPOT.woman.y - 180} r={46} color={LAMP.glass} k={fl} />
+              </g>
+            ) })()}
             <g transform={`translate(${SPOT.woman.x + 62} ${SPOT.woman.y})`}>
               <path d="M0 0 V-178 Q0 -196 -18 -196 H-30" stroke="#2C2A3C" strokeWidth={6} fill="none" strokeLinecap="round" />
               <path d="M-44 -196 H-16 L-20 -184 H-40 Z" fill="#3A3848" />
@@ -332,9 +344,9 @@ export function ThreeReports(a: SceneArgs) {
       <Cards t={t} shots={SHOTS} view={a.view} life={a.life} texts={Object.fromEntries(a.summit.reports.map((r) => [r.id, r.text]))} />
       <Carry t={t} life={a.life} view={a.view} shots={SHOTS} dips={{ garbage: FLIGHT.garbage.dip, traffic: FLIGHT.traffic.dip, dark: FLIGHT.dark.dip }} />
       {named > 0 && (
-        <g transform={`translate(0 ${(-90 * phase(t, 1050, 450, 'in')).toFixed(1)})`}>
-          <Label x={1540} y={168} text={a.say('place')} size={46} anchor="end" o={named} />
-          <Label x={1540} y={212} text={a.say('date')} size={32} tone="amber" anchor="end" o={named} />
+        <g>
+          <Label x={520} y={196} text={a.say('place')} size={46} anchor="middle" o={named} />
+          <Label x={520} y={240} text={a.say('date')} size={32} tone="amber" anchor="middle" o={named} />
         </g>
       )}
       <Label x={1560} y={874} text={a.say('sample')} size={30} anchor="end" o={0.85 * phase(t, 1500, 400)} />
