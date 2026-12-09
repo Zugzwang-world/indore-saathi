@@ -89,6 +89,61 @@ Beats 2 to 5 are the same world as the street: objects in light, never diagrams 
 - **No icon sits in a circle. No pill. No badge.** An icon is painted on a thing (a vessel, a plate, a slip of `PAPER`).
 - **One material palette:** `WOOD`, `BRASS`, `GLASS`, `PAPER` (and `BARK` for the models' trees), lit by `LAMP` and `MODEL` light.
 
+## Chapter colour, round 4 (02:03; the mock is `round4.png`)
+
+The middle had drifted to one dark violet at one low contrast. Measured on the 02:01 strip, 4.1 and 4.3 have a mean of 0.105 and chroma 0.05, and 86% of 5.1's pixels are violet. Each screen now gets a palette for its moment and one light that leads. Violet stays in the models' small things (leaves, lantern glass) and is never a glow mass or a wash.
+
+The parts, one line each:
+- `<NightStage stage light at k />` draws the stage, the key's cone and its pool on the floor.
+- `nightStage(stage, key, accent)` returns those values.
+- `litEdge(light, base, k)` gives a form's lit edge.
+- `STAGE.machine | grove | city` are the darks.
+- `MOON #B8C4FF` is the cool rim.
+- Changed in the tokens: `BARK` is now warm dark wood (`#3A2A26`, lit `#B08A6A`). `Branch` takes its edge from the lantern (`LAMP.warm`). `GroundPool` is warm by default (`LAMP.pool` to `LAMP.core` on `STAGE.city.block`). `TIME.firstLight` is now a blue hour (`#0C1430` to `#3E4A78`, horizon `#C98C86`). The forecast's light is warm (`LIGHT.glow.forecast`, `TIME.late.key #FFB45E`).
+
+**4.1 One tree** (S3)
+- Stage: `STAGE.machine`, bg `#110D12`, floor `#2A1A14`; mean about 0.10, the tree and its path at 0.7 or more.
+- Key: the hanging lantern, upper left (`LAMP.glass #FFD98A`), its cone and pool `LAMP.warm #FFC27A`: `<NightStage stage="machine" at={[0.36, 0.06]} />`.
+- Warm accent: the lit path the row takes ("No, No, No"), as cream marbles (`LAMP.core #FFF6DC`). These are history's rows, not tonight's amber.
+- Rim and edge: trunk and branches in `BARK.base #3A2A26` with `litEdge(LAMP.warm, BARK.base)` on the lantern's side. The "Yes" branches stay unlit bark. Leaves are `<Marble kind="violet" />` (`MODEL.glow #B89CFF`). No glowing tubes.
+
+**4.2 The grove** (S3)
+- Stage: `STAGE.grove`, bg `#0E0F16`, floor `#221A16`. A far window onto the night lets in `MOON #B8C4FF` at 0.12. Mean about 0.12.
+- Key: one lantern over the newest tree, front centre (`LAMP.warm`). Older rows step back into the dark at `mixLab(BARK.base, STAGE.grove.bg, 0.3 / 0.6)`.
+- Warm accent: the heap of still-wrong marbles (`<Marble kind="amber" rest />`, `LAMP.amber #FFB547`), shrinking. It replaces the glowing ring.
+- Rim and edge: the newest tree gets `litEdge(LAMP.warm, BARK.base)`. The back rows get a `MOON` edge on their far side. No glow under the canopy.
+
+**4.3 Seventeen models** (S3)
+- Stage: `STAGE.machine` with the room's lantern at half (`<NightStage k={0.5} />`); mean about 0.10.
+- Key: the seventeen lanterns themselves.
+  - Brass caps `BRASS.base #C8943E`; glass `mixLab(MODEL.dim, MODEL.core, 0.7)`.
+  - Each throws a small pool on the counter (`MODEL.glow` at 0.16, about 46 units wide), with no glow pads and no haze.
+- Warm accent: tonight's report waiting at the counter's left end, one amber marble on its rail (`<Rail beads={['amber']} plate="Tonight" />`). It is what the models are asked next, in 5.1.
+- Rim and edge: the caps catch `BRASS.lit #F2C877`. Any tree under a lantern takes `litEdge(MODEL.glow, BARK.base, 0.5)`, the one place violet lights an edge.
+
+**5.1 Tonight's forecast** (S1)
+- Stage: `STAGE.city`, a night city, cool and dark, with no speckle and no violet (mean about 0.12).
+  - bg `#0D111C`
+  - blocks `#1A2030`
+  - roads `#242A3A`
+  - river `#16304A`
+- Key: the forecast's warm pools, `<GroundPool />` (`LAMP.pool #FFB45E` to `LAMP.core #FFF6DC`). It is light on drawn blocks, never a blob.
+- Warm accent: BCC's pool, the largest and the only one at full `k`; the others sit at k 0.5 to 0.8. The calendar is a `PAPER` thing standing in BCC's light.
+- Rim and edge: blocks at a pool's edge catch `LAMP.warm`. The rest of the city gets a faint `MOON` edge at 0.2. Likelihoods are short rails of violet marbles; no badges.
+
+**6.1 Tonight joins the memory** (S4, LOOP's ring)
+- Stage: `TIME.firstLight`, now a blue hour (mean about 0.2), cool before the gold.
+  - sky `#0C1430`, `#1C2C58`, `#3E4A78`, `#8A7088`, horizon `#C98C86`
+  - far `#283256`
+  - ground `#20253A`
+- Key: the sky low in the east (`TIME.firstLight.key #F2C9B0`), behind the city's line.
+- Warm accent: tonight's window, the only one at `<NightWindow k={1} warm={LAMP.amber} />`. The other nights sit at k 0.4 to 0.7 (`LAMP.warm`), the event nights a little brighter.
+- Rim and edge: the ring's figures get `TIME.firstLight.rim #F2C9B0` on the east side. No violet.
+
+**Others**
+- 2.1 to 3.2 have the right stage (warm wood) but are too flat (chroma 0.08): put the room's lantern over the vessel or row the step is about (`<NightStage stage="machine" at={...} />`).
+- The arrival's and the closing page's violet is the site's own ground (`C.bg`): keep it.
+
 ## Labels (`labels.png`)
 
 `<Label x y text size tone anchor to long />`: Nunito 800, **cream or amber on the dark**, **at least 30 units** (the lead's change from 28), sentence case, **at most four words** for a name (a line appendix A gives may be longer: pass `long`), a **leader** (a hairline to a small dot on the thing) when it does not touch its thing, a **soft halo** of night behind (two strokes, no filter), **never a box**, no arrows or "A · B" strings, no small capitals. In development a label that breaks a rule warns in the console. In HTML: `labelCss(size, tone)`. Text and numbers never bounce or squash.

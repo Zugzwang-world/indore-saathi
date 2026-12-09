@@ -137,12 +137,13 @@ export const TIME: Record<TimeOfDay, Time> = {
   late: {
     sky: [[0, '#0A0820'], [0.45, '#151036'], [0.8, '#22184A'], [1, '#3A2A5E']],
     haze: '#3A2A5E', hazeO: 0.2, far: '#1E1638', ground: '#1D1633', rim: '#B8C4FF',
-    shadowTint: '#0C0A22', shadowK: 0.72, key: { x: 0.5, y: 0.6, color: '#E6DCFF', what: "the forecast falling as the models' light" }, stars: 0.9,
+    shadowTint: '#0C0A22', shadowK: 0.72, key: { x: 0.5, y: 0.6, color: '#FFB45E', what: 'the forecast falling as warm pools on the night city' }, stars: 0.9,
   },
   /** Beat 6, steps 1 and 2: the blue hour before dawn. No gold yet. */
   firstLight: {
-    sky: [[0, '#141238'], [0.45, '#2A2A5C'], [0.75, '#5A4A7A'], [0.92, '#9A6E86'], [1, '#C98C86']],
-    haze: '#9A8AB0', hazeO: 0.25, far: '#3A3460', ground: '#2E2840', rim: '#F2C9B0',
+    // Round 4 (02:03): blue, not violet, so beat 6 opens cool and warms to gold (no violet haze in the middle).
+    sky: [[0, '#0C1430'], [0.45, '#1C2C58'], [0.75, '#3E4A78'], [0.92, '#8A7088'], [1, '#C98C86']],
+    haze: '#8A96B8', hazeO: 0.22, far: '#283256', ground: '#20253A', rim: '#F2C9B0',
     shadowTint: '#22204A', shadowK: 0.5, key: { x: 0.5, y: 0.85, color: '#F2C9B0', what: 'the sky low in the east' }, stars: 0.3,
   },
   /** Beat 6, step 3 only: first light at BCC for the next summit. The gold the chapter held back. */
@@ -245,8 +246,8 @@ export const LIGHT = {
     spark: { r: 18, k: 0.9 },
     bead: { r: 14, k: 0.5 },
     lantern: { r: 70, k: 0.6 },
-    /** The forecast is the models' light falling on the city (MODEL.core at the heart, MODEL.glow round it); amber only where a report changed it. */
-    forecast: { r: 120, k: 0.7, core: '#F0E8FF', color: '#B89CFF' },
+    /** The forecast: warm pools on the night city (LAMP.core at the heart, LAMP.pool round it), the lead's call at 02:03. */
+    forecast: { r: 120, k: 0.7, core: '#FFF6DC', color: '#FFB45E' },
   },
   /** KIT's Shadow under every foot and every thing that stands: w = 0.4 x the figure's height; colour SHADOW. */
   contact: { w: 0.4, color: SHADOW, o: 0.42 },
@@ -418,3 +419,31 @@ export const GRAIN = { url: '/loop/grain.png', tile: 200, blend: 'overlay' as co
 
 /** The edge where the scene meets the page: the frame's last 8% falls to the site's ground (full on the first and last frames). */
 export const EDGE = { color: GROUND_SITE, from: 0.72, o: 0.35, full: 1 }
+
+// ---- chapter colour, round 4 (02:03): night stages, lit edges --------------------------------------------------------
+
+/**
+ * The dark a screen sits on, chosen for its moment: neutral or cool, never a violet wash. `machine` is the room's warm
+ * neutral black over the counter's wood (beats 2 to 4, step 1); `grove` a cooler black with the window's moonlight
+ * behind (beat 4, steps 2 and 3); `city` the night city seen from above (beat 5, step 1).
+ */
+export const STAGE = {
+  machine: { bg: '#110D12', wall: '#1A1418', floor: '#2A1A14', far: '#0C0A10' },
+  grove: { bg: '#0E0F16', wall: '#151722', floor: '#221A16', far: '#0A0B12' },
+  city: { bg: '#0D111C', block: '#1A2030', road: '#242A3A', river: '#16304A', far: '#0A0D16' },
+} as const
+export type StageId = keyof typeof STAGE
+/** The moon through the far window: the cool rim on the side away from the key (beat 4, beat 5 step 1). */
+export const MOON = '#B8C4FF'
+/** The edge a form catches from a light: its base pushed towards the light's colour (k 0..1). */
+export function litEdge(light: string, base: string, k = 0.7): string {
+  return mixLab(base, light, k)
+}
+/**
+ * A screen's colour in one call: its stage (background values), its key light, its one warm accent and its rim. The
+ * key's pool on the floor is `pool`; `edge(base)` gives a form's lit edge in the key's light.
+ */
+export function nightStage(stage: StageId, key: string, accent: string, rim: string = MOON) {
+  const S = STAGE[stage]
+  return { ...S, key, accent, rim, pool: alpha(key, 0.22), edge: (b: string, k = 0.7) => litEdge(key, b, k) }
+}

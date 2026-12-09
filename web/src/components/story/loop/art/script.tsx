@@ -7,7 +7,7 @@ import { C } from '../engine/kit'
 import { Edge, Haze, Sky } from './parts'
 import { COLOUR_SCRIPT, type Screen } from './script-data'
 import {
-  AGENT, BEAD, BRASS, CANE, CHIEF, CLAY, GLASS, HALL, LABEL, LAMP, MODEL, RED, ROAD, SHADOW, TIME, WOOD,
+  AGENT, BEAD, BRASS, CANE, CHIEF, CLAY, GLASS, HALL, LABEL, LAMP, MODEL, RED, ROAD, SHADOW, STAGE, TIME, WOOD,
   alpha, inLight, mixLab, skyBetween, stopAt, uniform, type AgentId, type TimeOfDay,
 } from './tokens'
 
@@ -245,15 +245,15 @@ function City() {
   const pools: [number, number, number][] = [[1000, 420, 0.9], [760, 520, 0.84], [700, 470, 0.79], [820, 560, 0.75], [600, 420, 0.72]]
   return (
     <g>
-      <rect x={-100} y={-100} width={1800} height={1100} fill={C.map.land} />
+      <rect x={-100} y={-100} width={1800} height={1100} fill={STAGE.city.bg} />
       <path d="M0 640 C300 600 500 700 800 640 S1300 560 1600 620" stroke={C.map.water} strokeWidth={26} fill="none" />
       {[[100, 300, 1500, 640], [300, 840, 1300, 120], [0, 480, 1600, 470]].map(([a, b, c, d], i) => (
-        <path key={i} d={`M${a} ${b} L${c} ${d}`} stroke={C.map.minor} strokeWidth={8} />
+        <path key={i} d={`M${a} ${b} L${c} ${d}`} stroke={STAGE.city.road} strokeWidth={8} />
       ))}
-      {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={7} fill={C.map.labelDim} />)}
-      {pools.map(([x, y, c], i) => <G key={i} x={x} y={y} r={90 + c * c * 150 * (i === 0 ? 1.15 : 0.8)} c={MODEL.glow} o={0.55 + c * 0.4} />)}
-      {pools.map(([x, y], i) => <circle key={`p${i}`} cx={x} cy={y} r={11} fill={MODEL.core} />)}
-      {/* What the dark-road report changed, in amber, at BCC's parking road. */}
+      {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={7} fill={STAGE.city.block} />)}
+      {pools.map(([x, y, c], i) => <G key={i} x={x} y={y} r={90 + c * c * 150 * (i === 0 ? 1.15 : 0.8)} c={LAMP.pool} o={0.55 + c * 0.4} />)}
+      {pools.map(([x, y], i) => <circle key={`p${i}`} cx={x} cy={y} r={11} fill={LAMP.core} />)}
+      {/* BCC: the largest pool, tonight. */}
       <G x={1050} y={455} r={80} c={LAMP.amber} o={0.95} />
       <circle cx={1050} cy={455} r={9} fill={LAMP.core} />
     </g>
