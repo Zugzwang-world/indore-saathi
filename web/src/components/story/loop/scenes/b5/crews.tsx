@@ -241,7 +241,7 @@ export function CrewsFirst(a: SceneArgs) {
         </g>
       )}
       {/* On the dark road's foot, clear of the lamps and the crews. */}
-      <Label x={800} y={236} text={a.say('crews')} size={46} anchor="middle" o={phase(u, 5300, 500, 'out')} />
+      <Label x={800} y={200} text={a.say('crews')} size={58} anchor="middle" o={phase(u, 5300, 500, 'out')} />
       <Label x={1560} y={874} text={a.say('label')} size={30} anchor="end" long o={0.85} />
     </g>
   )

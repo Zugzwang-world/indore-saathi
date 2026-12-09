@@ -261,6 +261,14 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
                 <circle cx={PL.x} cy={PL.y} r={5} fill={col} />
               </g>
             )}
+            {/* in the hold: a bright beam from its reporter's phone to its words */}
+            {word > 0 && (
+              <g fill="none" strokeLinecap="round" opacity={word * pulse}>
+                <path d={`M${P.x} ${P.y} Q${(P.x + WL.x) / 2} ${Math.min(P.y, WL.y) - 40} ${WL.x} ${WL.y + 12}`} stroke={col} strokeWidth={16} opacity={0.3} />
+                <path d={`M${P.x} ${P.y} Q${(P.x + WL.x) / 2} ${Math.min(P.y, WL.y) - 40} ${WL.x} ${WL.y + 12}`} stroke={col} strokeWidth={5} />
+                <path d={`M${P.x} ${P.y} Q${(P.x + WL.x) / 2} ${Math.min(P.y, WL.y) - 40} ${WL.x} ${WL.y + 12}`} stroke="#FFF6E4" strokeWidth={1.6} opacity={0.8} />
+              </g>
+            )}
             {/* in the hold: its words, large, just above its thing (a soft night behind them, never a box) */}
             {word > 0 && (
               <g>
