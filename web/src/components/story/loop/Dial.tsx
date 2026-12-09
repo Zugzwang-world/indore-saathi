@@ -126,7 +126,7 @@ export default function Dial({ at, state, landed, far, hollow, big, wordy, class
               {on && <circle cx={x} cy={y} r={STOP_R * 2.2} fill="url(#lpd-glow)" />}
               <circle cx={x} cy={y} r={STOP_R} fill={on ? C.accent : seen ? C.surface : C.bg} stroke={on ? C.accent : seen ? C.ring : C.map.major} strokeWidth={1.8} />
               <g opacity={on || seen ? 1 : 0.75}>
-                <StopIcon stop={i as 0 | 1 | 2 | 3 | 4} x={x} y={y} s={0.5} />
+                <StopIcon stop={i as 0 | 1 | 2 | 3 | 4} x={x} y={y} s={0.42} />
               </g>
             </g>
           )

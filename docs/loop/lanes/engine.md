@@ -18,3 +18,5 @@ Branch `loop-engine-wt` (not `loop-engine`: the harness isolated this lane in it
 - 18:38 Chapter 6's section is one screen (`.story .s-ch-6 { height: 100svh }`); under 700 px it grows to the posters' list.
 - 18:39 "Start over" also puts the loop back on the arrival (`resetLoop()` in StoryPage's forgetProgress). "Do it all for me" ends with chapter 6 in view (the closing frame it scrolled to is gone).
 - 18:41 Chapter 6's number, side and buttons are 18 px on the stage (story.css's shared `.s-num` is 16 px at 1280).
+- 18:42 The hand-off (stretch, landed early): when a beat follows the one before it (1 to 5; never with reduced motion, never on ←), the last poster stays over the next beat's first frame and fades in 300 ms; if both beats export anchors (`handOut` on the last, `handIn` on the next) the poster also moves and scales so the one meets the other. Beat 5 to 6 is a plain fade: the stage's layout changes there.
+- 18:43 The dial's centre is CAST's `Chief` and eight `AgentNode`s (lit), not icons of its own: one cast.

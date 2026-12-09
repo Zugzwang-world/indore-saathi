@@ -30,7 +30,8 @@ function dialBox(at: number, W: number, H: number, headW: number, col: number, s
     const r = dialReach(true)
     const areaW = W - headW
     const d = Math.max(160, Math.min(areaW - 2 * r.side - 32, H - r.top - r.bottom - 150))
-    return { x: headW + areaW / 2, y: r.top + 40 + d / 2, d }
+    const block = r.top + d + r.bottom + 56
+    return { x: headW + areaW / 2, y: Math.max(16, (H - block) / 2) + r.top + d / 2, d }
   }
   if (at === 6) {
     const v = viewFor(scene.w, scene.h)
