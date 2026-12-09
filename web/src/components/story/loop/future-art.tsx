@@ -1,153 +1,90 @@
-// The future page's three small drawings (B13, S4). Drawn at rest; when the page builds, CSS animations (future.css,
-// under .lp-future.is-build) play each one once from `at` ms, so the loop's capture can pause and set them like the rest
-// of the build. The look's colours only (engine/kit.ts C); glows are gradients, never filters.
-// 1. More of Indore: the city's lamps multiply and two food stalls join.
-// 2. A sharper model, smoother operations: the loop, turning once, its centre growing sharper.
-// 3. The next city: Indore's loop lights a second loop and a third, as lights with no map under them (C23).
-import type { CSSProperties, ReactNode } from 'react'
-import { PlaceLamp, Stall as CastStall } from './cast'
-import { C, seeded } from './engine/kit'
+// The closing page's three drawings (B14 LOOP), one above each step, drawn from the cast (loop/cast/) so they match the
+// chapter: 2026, the chief and the summit's four agents at work (built and working); 2027, the next summit at BCC with the
+// crews in place before the crowd (ready); 2036, a street of the city with every lamp lit (every ward, every night). Each
+// returns an <svg> that fills its box; `life` (the life clock) gives the small life of a hold (breath, a lamp's flicker),
+// `at` (ms from the press, 0 when the page shows built) is when it arrives.
+import type { ReactElement } from 'react'
+import type { AgentId } from '../../../../shared/types'
+import { Agent, Chief, Cone, POSE, StreetLamp, TrafficPolice, Volunteer } from './cast'
+import { Glow, sway } from './kit'
+import { RC } from './ring/palette'
 
-const W = 240
-const H = 120
-/** How long each drawing's own motion lasts, from its `at`. */
-export const ART_MS = 1250
+export interface ArtProps { life: number; at: number; id: string }
 
-const d = (ms: number): CSSProperties => ({ animationDelay: `${Math.round(ms)}ms` })
+const VB = '0 0 300 120'
+const Svg = ({ children, id }: { children: ReactElement | ReactElement[]; id: string }) => (
+  <svg className="lp-f-svg" id={id} viewBox={VB} preserveAspectRatio="xMinYMax meet">{children}</svg>
+)
+const GROUND = 116
 
-function Frame({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+/** 2026: built and working. The chief, and the four agents the summit's reports went to, lit. */
+function Built({ life, id }: ArtProps) {
+  const four: AgentId[] = ['sanitation', 'traffic', 'women_safety', 'streetlights']
+  const b = sway(11, life, 0.25)
   return (
-    <svg className="lp-f-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
-      <defs>
-        <radialGradient id={`${id}-amber`}>
-          <stop offset="0" stopColor={C.accent} stopOpacity={0.75} />
-          <stop offset="1" stopColor={C.accent} stopOpacity={0} />
-        </radialGradient>
-        <radialGradient id={`${id}-violet`}>
-          <stop offset="0" stopColor={C.model} stopOpacity={0.6} />
-          <stop offset="1" stopColor={C.model} stopOpacity={0} />
-        </radialGradient>
-      </defs>
-      {children}
-    </svg>
-  )
-}
-
-// ---- 1. More of Indore ----
-
-const rnd = seeded(13)
-/** The city's places as lamps on a loose grid: the six nearest the centre are lit from the start, the rest join from the
- *  centre outward, one after another. */
-const LAMPS = Array.from({ length: 24 }, (_, i) => {
-  const col = i % 8
-  const row = Math.floor(i / 8)
-  const x = 22 + col * 28 + (row % 2) * 12 + (rnd() - 0.5) * 12
-  const y = 16 + row * 26 + (rnd() - 0.5) * 10
-  return { x, y, d: Math.hypot((x - 120) / 1.6, y - 42) }
-})
-  .sort((a, b) => a.d - b.d)
-  .map((l, i) => ({ ...l, i }))
-
-/** CAST's food stall, small, rising into place as it joins. */
-function Stall({ x, delay }: { x: number; delay: number }) {
-  return (
-    <g className="lp-f-rise" style={d(delay)}>
-      <CastStall x={x} y={118} s={0.2} bulb={1} />
-    </g>
-  )
-}
-
-/** The city's places as CAST's place lamps: dim, and lit amber as they join (the first six are lit from the start). */
-export function ArtMore({ at, id }: { at: number; id: string }) {
-  return (
-    <Frame id={id} label="The city's lamps multiply and food stalls join">
-      {LAMPS.map((l) => (
-        <g key={l.i}>
-          <PlaceLamp x={l.x} y={l.y} s={0.8} on={0} />
-          <g className={l.i < 6 ? undefined : 'lp-f-on'} style={l.i < 6 ? undefined : d(at + (0.08 + (l.i - 6) * 0.04) * ART_MS)}>
-            <PlaceLamp x={l.x} y={l.y} s={0.8} on={1} />
-          </g>
-        </g>
-      ))}
-      <Stall x={78} delay={at + 0.66 * ART_MS} />
-      <Stall x={162} delay={at + 0.78 * ART_MS} />
-    </Frame>
-  )
-}
-
-// ---- 2. The loop, turning ----
-
-const R = 48
-const CX = 120
-const CY = 60
-const onRing = (u: number): [number, number] => [CX + Math.sin(u * Math.PI * 2) * R, CY - Math.cos(u * Math.PI * 2) * R]
-const TURN = 0.85 * ART_MS
-
-export function ArtLoop({ at, id }: { at: number; id: string }) {
-  return (
-    <Frame id={id} label="The loop turning, its centre growing sharper">
-      <circle cx={CX} cy={CY} r={R} fill="none" stroke={C.map.major} strokeWidth={5} />
-      <circle className="lp-f-draw" style={{ ...d(at), animationDuration: `${TURN}ms` }} cx={CX} cy={CY} r={R} fill="none" stroke={C.ring} strokeWidth={5} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" transform={`rotate(-90 ${CX} ${CY})`} opacity={0.9} />
-      {[0, 1, 2, 3, 4].map((k) => {
-        const [x, y] = onRing(k / 5)
-        return (
-          <g key={k}>
-            <circle cx={x} cy={y} r={7.5} fill={C.map.minor} stroke={C.bg} strokeWidth={2.5} />
-            <circle className="lp-f-on" style={d(at + (k / 5) * TURN)} cx={x} cy={y} r={7.5} fill={C.fg} stroke={C.bg} strokeWidth={2.5} />
-          </g>
-        )
-      })}
-      <circle className="lp-f-on" style={{ ...d(at + 0.2 * ART_MS), animationDuration: `${0.7 * ART_MS}ms` }} cx={CX} cy={CY} r={34} fill={`url(#${id}-violet)`} />
-      <circle className="lp-f-grow" style={{ ...d(at + 0.2 * ART_MS), animationDuration: `${0.7 * ART_MS}ms` }} cx={CX} cy={CY} r={17} fill={C.model} />
-      <g className="lp-f-light" style={{ ...d(at), animationDuration: `${TURN}ms` }}>
-        <circle cx={CX} cy={CY - R} r={18} fill={`url(#${id}-amber)`} />
-        <circle cx={CX} cy={CY - R} r={5.5} fill={C.accent} />
+    <Svg id={id}>
+      <g>
+        <ellipse cx={120} cy={GROUND - 2} rx={118} ry={9} fill={RC.floor} opacity={0.7} />
+        <Glow x={120} y={GROUND - 50} r={120} color={RC.violet} k={0.42 + 0.06 * b} />
+        {four.map((a, i) => {
+          const x = [38, 76, 164, 202][i]
+          return <Agent key={a} id={a} x={x} y={GROUND - (i === 1 || i === 2 ? 4 : 0)} s={0.42} lit={0.85 + 0.15 * sway(i + 3, life, 0.3)} pose={{ look: x < 120 ? 0.7 : -0.7, armF: i % 2 ? 60 : 20 }} />
+        })}
+        <Chief x={120} y={GROUND} s={0.4} pose={{ glow: 0.8 + 0.15 * b, armF: 26, armB: 26 }} />
       </g>
-    </Frame>
+    </Svg>
   )
 }
 
-// ---- 3. The next city ----
-
-const LOOPS: { x: number; y: number; r: number }[] = [
-  { x: 50, y: 64, r: 34 },
-  { x: 138, y: 40, r: 25 },
-  { x: 206, y: 82, r: 21 },
-]
-
-function SmallLoop({ x, y, r, id, delay }: { x: number; y: number; r: number; id: string; delay?: number }) {
-  const dots = [0, 1, 2, 3, 4].map((k) => [x + Math.sin((k / 5) * Math.PI * 2) * r, y - Math.cos((k / 5) * Math.PI * 2) * r])
+/** 2027: ready for the next summit at BCC. A volunteer and the traffic police in place under a lit lamp, before the crowd. */
+function Ready({ life, id }: ArtProps) {
+  const f = 0.92 + 0.08 * sway(21, life, 1.4)
   return (
-    <g>
-      <circle cx={x} cy={y} r={r} fill="none" stroke={C.map.minor} strokeWidth={4.5} opacity={0.6} />
-      {dots.map(([dx, dy], k) => <circle key={k} cx={dx} cy={dy} r={4} fill={C.map.minor} />)}
-      <g className={delay === undefined ? undefined : 'lp-f-on'} style={delay === undefined ? undefined : d(delay)}>
-        <circle cx={x} cy={y} r={r * 1.6} fill={`url(#${id}-amber)`} opacity={0.4} />
-        <circle cx={x} cy={y} r={r} fill="none" stroke={C.accent} strokeWidth={4.5} />
-        {dots.map(([dx, dy], k) => <circle key={k} cx={dx} cy={dy} r={4} fill={C.fg} />)}
-        <circle cx={x} cy={y - r} r={5.5} fill={C.accent} />
+    <Svg id={id}>
+      <g>
+        <ellipse cx={130} cy={GROUND - 1} rx={130} ry={8} fill={RC.floor} opacity={0.7} />
+        <Glow x={200} y={GROUND - 20} r={110} color={RC.amber} k={0.5 * f} />
+        <StreetLamp x={200} y={GROUND} s={0.24} on={f} pool={false} />
+        <Cone x={250} y={GROUND} s={0.42} />
+        <Cone x={276} y={GROUND} s={0.36} />
+        <Volunteer x={78} y={GROUND} s={0.42} pose={{ ...POSE.ready, breath: 0.5 + 0.5 * sway(4, life, 0.25) }} />
+        <TrafficPolice x={138} y={GROUND} s={0.42} pose={{ ...POSE.ready, breath: 0.5 + 0.5 * sway(5, life, 0.25) }} flip />
       </g>
-    </g>
+    </Svg>
   )
 }
 
-/** A thread of light from one loop to the next, drawn as it carries the loop across. */
-function Thread({ a, b, lift, delay }: { a: (typeof LOOPS)[number]; b: (typeof LOOPS)[number]; lift: number; delay: number }) {
-  const x0 = a.x + a.r, y0 = a.y - 4, x1 = b.x - b.r, y1 = b.y
-  const path = `M${x0} ${y0} Q${(x0 + x1) / 2} ${Math.min(y0, y1) - lift} ${x1} ${y1}`
-  return <path className="lp-f-draw" style={{ ...d(delay), animationDuration: `${0.26 * ART_MS}ms` }} d={path} fill="none" stroke={C.accent} strokeWidth={2.5} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" opacity={0.55} />
-}
+/** A row of the city's houses, and its lamps, every one lit. */
+const HOUSES = [
+  [6, 58, 46], [50, 44, 62], [96, 54, 40], [146, 40, 56], [188, 50, 36], [232, 44, 50], [270, 30, 40],
+] as const
 
-export function ArtCities({ at, id }: { at: number; id: string }) {
+/** 2036: every ward, every night. A street of the city, every window and every lamp lit, as far as the eye goes. */
+function Every({ life, id }: ArtProps) {
   return (
-    <Frame id={id} label="Indore's loop lights a second loop and a third">
-      <Thread a={LOOPS[0]} b={LOOPS[1]} lift={18} delay={at + 0.08 * ART_MS} />
-      <Thread a={LOOPS[1]} b={LOOPS[2]} lift={14} delay={at + 0.5 * ART_MS} />
-      <SmallLoop {...LOOPS[0]} id={id} />
-      <SmallLoop {...LOOPS[1]} id={id} delay={at + 0.36 * ART_MS} />
-      <SmallLoop {...LOOPS[2]} id={id} delay={at + 0.78 * ART_MS} />
-    </Frame>
+    <Svg id={id}>
+      <g>
+        <ellipse cx={150} cy={GROUND - 1} rx={150} ry={7} fill={RC.floor} opacity={0.7} />
+        {HOUSES.map(([x, w, h], i) => (
+          <g key={i}>
+            <rect x={x} y={GROUND - h} width={w} height={h} rx={3} fill={i % 2 ? RC.wall : RC.metalDark} />
+            <path d={`M${x - 3} ${GROUND - h} L${x + w / 2} ${GROUND - h - 14} L${x + w + 3} ${GROUND - h} Z`} fill={RC.inkSoft} />
+            {Array.from({ length: Math.floor(w / 14) * Math.floor(h / 18) }, (_, j) => {
+              const cols = Math.floor(w / 14)
+              const cx = x + 6 + (j % cols) * 14, cy = GROUND - h + 8 + Math.floor(j / cols) * 18
+              return <rect key={j} x={cx} y={cy} width={7} height={9} rx={1.5} fill={RC.window} opacity={0.7 + 0.3 * sway(i * 9 + j, life, 0.2)} />
+            })}
+          </g>
+        ))}
+        {[24, 112, 200, 284].map((x, i) => (
+          <g key={x}>
+            <Glow x={x} y={GROUND - 64} r={60} color={RC.amber} k={0.55} />
+            <StreetLamp x={x} y={GROUND} s={0.15} on={0.95 + 0.05 * sway(30 + i, life, 1.2)} pool={false} />
+          </g>
+        ))}
+      </g>
+    </Svg>
   )
 }
 
-export const ARTS = [ArtMore, ArtLoop, ArtCities]
+export const ARTS: ((p: ArtProps) => ReactElement)[] = [Built, Ready, Every]

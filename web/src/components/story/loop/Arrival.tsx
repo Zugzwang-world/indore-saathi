@@ -1,19 +1,27 @@
-// The arrival (B14 contract; LOOP owns it): the loop large and alive, one line of hook, the three year marks. The lead's
-// stub, so ENGINE can place it from T+0. LOOP replaces the drawing and keeps this export and its props.
+// The arrival (B14 LOOP; docs/briefs/B14-loop-round-2.md, "The arrival"): chapter 6's first screen, on the right of the
+// chapter's head (ENGINE's). The loop, large and alive: the light travels the ring, each stop's small picture lives, the
+// chief and his eight agents stand at its centre. Under it, the three year marks (only 2026 lit) and one line of hook.
+// The ring's box carries data-loop-ring, so ENGINE's move between sizes lands exactly on it. Dusk: the colour script's
+// first frame, meeting the site's ground with no flash.
+import { say } from './figs'
 import { Ring } from './ring'
+import './future.css'
 
 export interface ArrivalProps { life: number; years: 1 | 2 | 3; onStop?: (stop: number) => void; hook?: string }
 
+const hookWord = () => {
+  try { return say(0, 'hook') } catch { return '' }
+}
+
 export function Arrival(p: ArrivalProps) {
+  const hook = p.hook ?? hookWord()
   return (
-    <div className="lp-arrival" style={{ display: 'grid', placeItems: 'center', width: '100%', height: '100%' }}>
-      <div style={{ width: 'min(60vh, 100%)', aspectRatio: '1' }}>
+    <div className="lp-arrival">
+      <div className="lp-a-dusk" aria-hidden="true" />
+      <div className="lp-a-ring" data-loop-ring="">
         <Ring k={1} at={0} state="idle" life={p.life} years={p.years} onStop={p.onStop} />
       </div>
-      {p.hook ? <p style={{ fontSize: 22, margin: 0 }}>{p.hook}</p> : null}
-      <p style={{ fontSize: 20, margin: 0, letterSpacing: '0.1em' }}>
-        {['2026', '2027', '2036'].map((y, i) => <span key={y} style={{ opacity: i < p.years ? 1 : 0.4, margin: '0 0.6em' }}>{y}</span>)}
-      </p>
+      {hook ? <p className="lp-a-hook">{hook}</p> : null}
     </div>
   )
 }
