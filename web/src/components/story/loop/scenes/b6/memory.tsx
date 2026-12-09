@@ -95,7 +95,7 @@ export function Memory({ t, life }: { t: number; life: number }): ReactElement {
     const at = placeOf(n.i, t)
     const th = thetaOf(n.i)
     // Before the laps the half year is softly lit, its event nights faintly in their colour; the laps bring it all up.
-    const lit = Math.max(0.32, clamp01((lap1 - th) / 0.35))
+    const lit = Math.max(0.5, clamp01((lap1 - th) / 0.35))
     const ev = n.size > 0 ? Math.max(0.45, clamp01((lap2 - th) / 0.12)) : 0
     const flare = n.size > 0 && lap2 > th ? Math.max(0, 1 - (lap2 - th) / 0.9) * (n.size === 3 ? 1.4 : 0.8) : 0
     const rip = ripple >= 0 ? Math.max(0, 1 - Math.abs(ripple - (NIGHTS_N - n.i) / NIGHTS_N) * 8) : 0

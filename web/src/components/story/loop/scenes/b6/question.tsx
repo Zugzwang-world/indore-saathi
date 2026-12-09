@@ -10,9 +10,9 @@ import type { View } from '../../engine/kit'
 import type { Summit } from '../../data'
 import { BCC_ANCHORS, BccSet } from '../../sets'
 import { Chief, Crew, LightOf, Person, type Light } from './cast'
-import { Crowd } from '../../cast'
-import { anticipate } from '../../kit'
-import { ARCH as ART_ARCH, BRASS, mixLab } from '../../art'
+import { Crowd, crowdPhones, type CrowdProps } from '../../cast'
+import { Lights, anticipate } from '../../kit'
+import { ARCH as ART_ARCH, BRASS, LAMP, mixLab } from '../../art'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, rush, shown, sway } from './ease'
 import { Label, NIGHTS, NightWindow, TILE, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
 import { Q } from './time'
@@ -65,19 +65,27 @@ export function Day90People({ t, life, fig, summit, o = 1 }: { t: number; life: 
   if (o <= 0.001) return null
   const n90 = Math.max(1, int(fig('PLAN_DAY90_CROWD')))
   const c90 = crewsOf(fig, 'PLAN_DAY90_CROWD_CREWS', summit.plan.crews.event_ops)
+  const lit = Math.round(n90 * ph(t, Q.day90 + 700, 1300))
+  const rows = DAY90_ROWS.map((r) => {
+    const y = GROUND - 12 + r * 22, s = WS * sAt(y), at = Q.day90 + 150 + (2 - r) * 160
+    const props: CrowdProps = {
+      x: FOCUS.x + (r - 1) * 24, y, s, count: rowCount(n90, r), seed: 90 + r, rows: 1, w: 600 / s, facing: 0,
+      life: Math.max(0, t - Q.day90) + life, lit: litIn(n90, r, lit), glow: 1, light: NIGHT_LIGHT, o: shown(t, at, 300),
+    }
+    return { r, dy: -10 * (1 - ph(t, at, 520, ARRIVE)), props }
+  })
   return (
     <LightOf.Provider value={NIGHT_LIGHT}>
     <g opacity={o}>
       {/* CAST-P's Crowd: as many people as Day 90's crowd reports, in three rows; it gathers (each row a beat after the
           one behind), then their phones light one by one in the crowd's own order, each a report. */}
-      {DAY90_ROWS.map((r) => (
-        <g key={r} transform={`translate(0 ${(-10 * (1 - ph(t, Q.day90 + 150 + (2 - r) * 160, 520, ARRIVE))).toFixed(2)})`}>
-          <Crowd x={FOCUS.x + (r - 1) * 24} y={GROUND - 12 + r * 22} s={WS * sAt(GROUND - 12 + r * 22)} count={rowCount(n90, r)} seed={90 + r}
-            rows={1} w={600 / (WS * sAt(GROUND - 12 + r * 22))} life={Math.max(0, t - Q.day90) + life} facing={0}
-            lit={litIn(n90, r, Math.round(n90 * ph(t, Q.day90 + 700, 1300)))} glow={1} light={NIGHT_LIGHT}
-            o={shown(t, Q.day90 + 150 + (2 - r) * 160, 300)} />
-        </g>
+      {rows.map(({ r, dy, props }) => (
+        <g key={r} transform={`translate(0 ${dy.toFixed(2)})`}><Crowd {...props} /></g>
       ))}
+      {/* Each lit phone is a report: its screen blooms (one Lights for the crowd, ART's phone glow). */}
+      <Lights blur={7} strength={0.9} mode="add">
+        {rows.flatMap(({ r, dy, props }) => crowdPhones(props).map((p, i) => <circle key={`${r}-${i}`} cx={p.x} cy={p.y + dy} r={5} fill={LAMP.amber} />))}
+      </Lights>
       {Array.from({ length: c90 }, (_, j) => {
         const start = Q.crews90 + rush(j, c90, 420, 3)
         const p = ph(t, start, 560, ARRIVE)
