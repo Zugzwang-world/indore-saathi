@@ -34,7 +34,7 @@ function runs(days: Day[], key: (d: Day) => string | null): { from: number; to: 
 }
 
 /** The calendar from the history's first day to its last: months under it, the monsoon as a hatched band, festivals as marks. */
-export function Calendar({ uid, festO, ns }: { uid: string; festO: (k: number) => number; ns: number }): ReactElement {
+export function Calendar({ uid, festO, ns, from, to }: { uid: string; festO: (k: number) => number; ns: number; from?: string; to?: string }): ReactElement {
   const days = H.calendar
   const n = Math.max(1, days.length)
   const dw = (CAL.x1 - CAL.x0) / n
@@ -69,12 +69,18 @@ export function Calendar({ uid, festO, ns }: { uid: string; festO: (k: number) =
           </g>
         )
       })}
-      {months.map(({ i, m }) => (
-        <g key={i}>
-          <rect x={CAL.x0 + i * dw - 1} y={CAL.y + CAL.h} width={2.5} height={10} fill={C.haze} />
-          <text x={CAL.x0 + i * dw + 6} y={CAL.y + CAL.h + 40} fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns * 0.9} fill={C.fg} opacity={0.82}>{m}</text>
-        </g>
-      ))}
+      {months.map(({ i, m }, k) => {
+        // the first day and the last are written as dates (from loop.json); the months between by name
+        const first = k === 0 && from
+        const last = k === months.length - 1 && to
+        return (
+          <g key={i}>
+            <rect x={CAL.x0 + i * dw - 1} y={CAL.y + CAL.h} width={2.5} height={10} fill={C.haze} />
+            {!last && <text x={CAL.x0 + i * dw + 6} y={CAL.y + CAL.h + 40} fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns * 0.9} fill={C.fg} opacity={0.82}>{first ? from : m}</text>}
+          </g>
+        )
+      })}
+      {to && <text x={CAL.x1} y={CAL.y + CAL.h + 40} textAnchor="end" fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns * 0.9} fill={C.fg} opacity={0.82}>{to}</text>}
     </g>
   )
 }

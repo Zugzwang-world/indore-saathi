@@ -136,7 +136,7 @@ function HistoryScene(a: SceneArgs): ReactElement {
         <g>
           <clipPath id={`${uid}-wipe`}><rect x={CAL.x0 - 20} y={0} width={(CAL.x1 - CAL.x0 + 40) * calWipe} height={170} /></clipPath>
           <g clipPath={`url(#${uid}-wipe)`}>
-            <Calendar uid={uid} festO={(k) => ph(t, 5500 + k * 150, 350)} ns={ns} />
+            <Calendar uid={uid} festO={(k) => ph(t, 5500 + k * 150, 350)} ns={ns} from={safe(() => say('from'))} to={safe(() => say('to'))} />
             {mid !== null && <text x={mid} y={CAL.y - 12} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={ns * 0.9} fill={C.fg} opacity={0.85 * ph(t, 5300, 400)}>{safe(() => say('monsoon'))}</text>}
           </g>
         </g>
