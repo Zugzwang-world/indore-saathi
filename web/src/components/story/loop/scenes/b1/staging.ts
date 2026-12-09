@@ -19,31 +19,41 @@ export const sAt = (a: { s: number }) => SHOT.wide * a.s
  * hold (about 170 units there) and a true close shot in hers. The patrol beside her in beat 5 is cheated the same. */
 export const CHEAT = 1.4
 
+/** The woman walks the footpath's front edge (by the kerb, 778, not SETS's 764), so in the hold she is the nearest person
+ * as well as the largest and warmest; the dead lamp still stands above her (S1 list 2). */
+const FRONT = (a: { x: number; y: number; s: number }) => ({ x: a.x, y: 778, s: 1.04 })
+
 /** People and places on the near ground (feet or wheels on y). Gate 2's queue: the auto and two cars (the third car,
  * queue2, would stand in the woman's close shot, so it is left out). */
 export const SPOT = {
-  woman: A.woman, womanFrom: A.womanFrom, womanTo: A.womanTo, lamp: A.deadLamp, lampHead: A.deadLampHead,
+  woman: FRONT(A.woman), womanFrom: FRONT(A.womanFrom), womanTo: FRONT(A.womanTo), lamp: A.deadLamp, lampHead: A.deadLampHead,
   auto: A.auto, queue: [A.queue0, A.queue3], gate: A.gate2, police: A.police,
   man: A.bins, manBack: A.binsMan, bins: A.bins, ladder: A.ladder, hall: A.hall, chief: A.chief,
+  /** The food court's four stalls (each with its vendor), the people queueing on foot for Gate 2 on the footpath left of
+   * its mouth (a little back, so she stays the focal point), and the volunteer just inside the gate's mouth, guiding them in. */
+  stalls: [A.stall0, A.stall1, A.stall2, A.stall3],
+  crowd: { x: 640, y: 750, s: 0.98 },
+  volunteer: { x: 884, y: 772, s: 1.03 },
 }
 
 /** Beat 1's four framings (beat 5 comes back through the last two): the food court, Gate 2, close on the woman, the hold. */
 export const FRAME = {
   food: { x: 1170, y: 640, zoom: 2.2 },
   gate: { x: 840, y: 660, zoom: 2.2 },
-  close: { x: 420, y: 690, zoom: 3.4 },
-  hold: { x: 785, y: 596, zoom: 1.45 },
+  close: { x: 420, y: 704, zoom: 3.4 },
+  hold: { x: 705, y: 600, zoom: 1.52 },
 }
 const toWorld = (f: { x: number; y: number; zoom: number }, sx: number, sy: number) => ({ x: f.x + (sx - W / 2) / f.zoom, y: f.y + (sy - H / 2) / f.zoom })
 
 /** Each report's phone (where its light leaves, near ground), where its card opens in its own shot (`near`, readable beside
- * the one who wrote it) and where it hangs in the hold (`x`, `y`), with its size on the frame there (`s`). In the hold the
- * three are not a row: the dark road's is nearest and largest and lowest, the bins' farthest, smallest and highest, each
- * tied to its own place by its thread of light. */
+ * the one who wrote it) and where it hangs in the hold (`x`, `y`), with its size on the frame there (`s`). In the hold each
+ * is a small message of light (about 60% of round 1's) held close above the one who wrote it and tied to the phone by its
+ * thread, so the people and the places stay the picture: the dark road's a little larger and to the left of her, clear of
+ * the dead lamp above her; the jam's over the auto; the bins' over the man. */
 export const CARD: Record<SummitReportId, { x: number; y: number; s: number; near: { x: number; y: number; s: number }; phone: [number, number]; depth: number }> = {
-  garbage: { ...toWorld(FRAME.hold, 1318, 214), s: 0.82, near: { ...toWorld(FRAME.food, 1170, 250), s: 0.9 }, phone: [A.binsMan.x + 9, A.binsMan.y - 62], depth: DEPTH.near },
-  traffic: { ...toWorld(FRAME.hold, 836, 282), s: 0.95, near: { ...toWorld(FRAME.gate, 1120, 240), s: 0.9 }, phone: [A.auto.x - 30, A.auto.y - 70], depth: DEPTH.near },
-  dark: { ...toWorld(FRAME.hold, 340, 350), s: 1.15, near: { ...toWorld(FRAME.close, 1110, 270), s: 1.15 }, phone: [A.woman.x + 12 * CHEAT, A.woman.y - 72 * CHEAT], depth: DEPTH.near },
+  garbage: { ...toWorld(FRAME.hold, 1416, 478), s: 0.52, near: { ...toWorld(FRAME.food, 1170, 250), s: 0.9 }, phone: [A.binsMan.x + 9, A.binsMan.y - 62], depth: DEPTH.near },
+  traffic: { ...toWorld(FRAME.hold, 944, 560), s: 0.58, near: { ...toWorld(FRAME.gate, 1120, 240), s: 0.9 }, phone: [A.auto.x - 30, A.auto.y - 70], depth: DEPTH.near },
+  dark: { ...toWorld(FRAME.hold, 196, 418), s: 0.7, near: { ...toWorld(FRAME.close, 1110, 270), s: 1.15 }, phone: [A.woman.x + 12 * CHEAT, 778 - 72 * CHEAT], depth: DEPTH.near },
 }
 
 /** The shot that puts (x, y) of the layer at `depth` in the middle of the frame, that layer seen at `zoom` (KIT's layers

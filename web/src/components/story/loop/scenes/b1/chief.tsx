@@ -24,7 +24,7 @@ export const KEYS = [1600, 3700]
 export const SHOTS: Shot[] = [
   { at: 0, ...FRAME.hold },
   { at: 200, ...FRAME.hold },
-  { at: 1700, x: 800, y: -200, zoom: 0.95, ease: 'inOut' },
+  { at: 1700, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
 ]
 
 export const CHIEF = { x: 800, y: -230, s: 1.15 }
@@ -35,10 +35,11 @@ export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: bool
   { id: 'roads', x: 420, y: -290, s: 0.85, front: false },
   { id: 'emergency', x: 1180, y: -290, s: 0.85, front: false },
   { id: 'event_ops', x: 1400, y: -250, s: 0.85, front: false },
-  { id: 'women_safety', x: 330, y: -40, s: 1.25, front: true },
-  { id: 'sanitation', x: 620, y: -10, s: 1.25, front: true },
-  { id: 'traffic', x: 980, y: -10, s: 1.25, front: true },
-  { id: 'streetlights', x: 1270, y: -40, s: 1.25, front: true },
+  // stepped down (ART, 00:35): smaller than round 1's 1.25, so the chief leads
+  { id: 'women_safety', x: 340, y: -50, s: 1.02, front: true },
+  { id: 'sanitation', x: 625, y: -25, s: 1.02, front: true },
+  { id: 'traffic', x: 975, y: -25, s: 1.02, front: true },
+  { id: 'streetlights', x: 1260, y: -50, s: 1.02, front: true },
 ]
 const at = (id: AgentId) => AGENTS.find((a) => a.id === id)!
 /** An agent's front hand holding a card up (Agent's armF 100: hand at 30 + 45, -96 - 8), with the card above it. */
@@ -121,7 +122,8 @@ function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitR
   const reach = phase(u, land - 300, 220, 'out')
   const hop = Math.sin(Math.PI * phase(u, land, 260, 'out'))
   const holds = u >= land
-  const lit = track(u, [[land - 100, 0], [land + 220, 1, 'out']])
+  // a step below the chief (ART, 00:35): an agent lights to 0.7 when its card lands, never to full
+  const lit = 0.7 * track(u, [[land - 100, 0], [land + 220, 1, 'out']])
   const lean = (g.x < 800 ? 1 : -1) * (5 * reach * (1 - phase(u, land + 100, 300, 'inOut')))
   const breath = 1 + 0.012 * sway(g.x, life, 0.3)
   const arm = holds ? 150 - 50 * phase(u, land + 60, 260, 'out') : 14 + 136 * reach
@@ -162,6 +164,7 @@ export function OneChief(a: SceneArgs) {
             <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.85} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
           </g>
         ))}
+        {/* His own mint lantern light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
         <Chief x={CHIEF.x} y={CHIEF.y} s={CHIEF.s} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
           <Label x={CHIEF.x - 96} y={CHIEF.y - 150} text={a.say('chief')} size={44} anchor="end" o={named} />
