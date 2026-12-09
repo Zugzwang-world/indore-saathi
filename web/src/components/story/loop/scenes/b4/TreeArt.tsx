@@ -87,7 +87,7 @@ function beadPath(i: number) {
   }
   return p
 }
-function Beads({ flow, grow, k }: { flow: number; grow: Grow; k: number }) {
+function Beads({ flow, grow, k, fill }: { flow: number; grow: Grow; k: number; fill: string }) {
   if (k <= 0) return null
   const now = flow / 1000
   const first = Math.floor((now - 3.6) * RATE)
@@ -105,7 +105,7 @@ function Beads({ flow, grow, k }: { flow: number; grow: Grow; k: number }) {
     if (!e || s > e.length * grow(e.to)) continue
     const [x, y] = at(e, s)
     const v = leafK(p.leaf.leaf ?? 0)
-    out.push(<circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={3.6 + 1.6 * v} fill={TP.bead} opacity={(0.35 + 0.65 * v) * k} />)
+    out.push(<circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={4.2 + 2 * v} fill={fill} opacity={(0.45 + 0.55 * v) * k} />)
   }
   return <g>{out}</g>
 }
@@ -145,6 +145,20 @@ function Blossoms({ grow, light }: { grow: Grow; light: (id: number) => number }
             <circle cx={n.x} cy={n.y - 6} r={7 + 7 * v} fill={l > 0 ? (v > 0.8 ? TP.blossomHot : TP.blossom) : TP.limbDim} opacity={0.35 + 0.65 * l * (0.45 + 0.55 * v)} />
           </g>
         )
+      })}
+    </g>
+  )
+}
+
+/** The blossoms' cores again, for the light layer (KIT's Lights): drawn at the same places, blurred and laid over. */
+export function BlossomLights({ grow, light }: { grow: Grow; light: (id: number) => number }) {
+  return (
+    <g>
+      {LEAVES.map((n) => {
+        const l = light(n.id)
+        if (grow(n.id) < 1 || l <= 0) return null
+        const v = leafK(n.leaf ?? 0)
+        return <circle key={n.id} cx={n.x} cy={n.y - 6} r={6 + 12 * v} fill={v > 0.8 ? TP.blossomHot : TP.blossom} opacity={l * (0.35 + 0.65 * v)} />
       })}
     </g>
   )
@@ -200,18 +214,33 @@ export interface TreeArtProps {
   ask: (id: number) => number
   light: (id: number) => number
   dim?: number
+  /** The beads' glossy fill: a gradient id from BeadDefs. */
+  beadFill: string
 }
 
 export function TreeArt(p: TreeArtProps) {
   return (
     <g>
       <Limbs grow={p.grow} stream={p.stream} dim={p.dim ?? 0} />
-      <Beads flow={p.flow} grow={p.grow} k={p.beads} />
+      <Beads flow={p.flow} grow={p.grow} k={p.beads} fill={p.beadFill} />
       <Gates grow={p.grow} ask={p.ask} />
       <Blossoms grow={p.grow} light={p.light} />
     </g>
   )
 }
+
+/** A bead of light, as in the look's frames: pale violet glass with a highlight up and to the left. */
+export const BeadDefs = memo(function BeadDefs({ id }: { id: string }) {
+  return (
+    <defs>
+      <radialGradient id={id} cx="0.38" cy="0.34" r="0.7">
+        <stop offset="0" stopColor="#FFFFFF" />
+        <stop offset="0.35" stopColor="#E6DCFF" />
+        <stop offset="1" stopColor="#9C86E0" />
+      </radialGradient>
+    </defs>
+  )
+})
 
 /** The same tree, small and whole, for the grove: its limbs and blossoms as two paths, drawn once. */
 export const MINI_LIMBS = [TRUNK, ...EDGES].map((e) => e.d).join('')

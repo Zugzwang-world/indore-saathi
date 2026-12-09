@@ -18,24 +18,39 @@ export const STILL = figs.tree?.still_wrong ?? []
 export const N_TREES = Math.max(1, STILL.length || FIELD.length)
 
 /** The one tree stepping back: 0 where it grew, 1 at its place in the grove (a small lean forward first). */
-export const back2 = (t: number) => anticipate(t, 8150, 1350, 0.06)
+export const back2 = (t: number) => anticipate(t, 8250, 1500, 0.05)
 
 /** The pool: it gathers from the tree's foot, then holds its size (the first tree's error, 1 by the file's scale). */
-export const pool2 = (t: number) => phase(t, 9150, 650, 'out')
+export const pool2 = (t: number) => phase(t, 9200, 700, 'out')
 
-/** When tree i (0 the one tree) appears: one at a time at first, then faster and faster: i trees by T(i). */
-const G0 = 9900, G1 = 13000, POW = 2.5
-export function treeAt(i: number): number {
-  if (i <= 0) return 0
-  const u = Math.pow(i / Math.max(1, N_TREES - 1), 1 / POW)
-  return G0 + (G1 - G0) * u
-}
-/** How many trees stand at t (1 to N_TREES), fractional for the one growing. */
+/**
+ * When tree i (0 the one tree) appears. The first four one at a time, each gap shorter than the last (each is its own
+ * moment: its sip is large enough to see), then the rest faster and faster, the last of them at G1.
+ */
+const FIRST = [10000, 10640, 11160, 11560, 11880]
+const G1 = 13000, POW = 1.7
+const T: number[] = (() => {
+  const out = [0]
+  for (let i = 1; i < N_TREES; i++) {
+    if (i <= FIRST.length) { out.push(FIRST[i - 1]); continue }
+    const u = (i - FIRST.length) / Math.max(1, N_TREES - 1 - FIRST.length)
+    const a = FIRST[FIRST.length - 1] + 220
+    out.push(a + (G1 - a) * Math.pow(u, 1 / POW))
+  }
+  return out
+})()
+export const treeAt = (i: number): number => (i <= 0 ? 0 : T[Math.min(i, T.length - 1)])
+/** The sip's length: a new tree's drink takes this long, and the pool follows it. */
+const SIP = 320
+/** How many trees stand at t (1 to N_TREES), fractional while one drinks. */
 export function count2(t: number): number {
-  if (t < G0) return 1
-  if (t >= G1) return N_TREES
-  const u = (t - G0) / (G1 - G0)
-  return 1 + (N_TREES - 1) * Math.pow(u, POW)
+  if (t < FIRST[0] - SIP) return 1
+  let n = 1
+  for (let i = 1; i < T.length; i++) {
+    if (t < T[i] - SIP) break
+    n += phase(t, T[i] - SIP, SIP, 'inOut')
+  }
+  return n
 }
 /** What is still wrong at t: the series at the trees standing, between two trees eased along the sip. */
 export function still2(t: number): number {

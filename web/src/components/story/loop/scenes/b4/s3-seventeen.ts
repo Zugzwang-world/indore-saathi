@@ -32,7 +32,10 @@ export const lantern3 = (t: number, p: Patch) => phase(t, patchStart(p) + (p.ord
 export const groupLabel3 = (t: number, kind: Patch['kind']) => phase(t, kind === 'demand' ? 17300 : kind === 'ttf' ? 18500 : 19250, 420, 'out')
 
 /** The count line counts as the patches arrive, and lands on the files' figures; then LightGBM and "Trained once". */
-export const total3 = (t: number) => phase(t, 15600, 300, 'out')
+// It appears when the second model has landed, so it never reads "1 models".
+const SECOND = PATCHES.find((p) => p.order === 1)
+const TOTAL_AT = SECOND ? patchStart(SECOND) + 650 : 16600
+export const total3 = (t: number) => phase(t, TOTAL_AT, 320, 'out')
 export const lgbm3 = (t: number) => phase(t, 19500, 400, 'out')
 export const once3 = (t: number) => phase(t, 19750, 450, 'out')
 

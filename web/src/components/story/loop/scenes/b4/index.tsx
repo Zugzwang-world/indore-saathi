@@ -6,14 +6,14 @@
 import type { ReactElement } from 'react'
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { AGENT_COLOR, Lantern, RowStrip } from '../../cast'
-import { Camera, Glow, lensAt, phase, sway, type Lens } from '../../kit'
+import { Camera, Glow, Lights, lensAt, phase, sway, type Lens } from '../../kit'
 import { MachineSet } from '../../sets'
 import { FIELD, PATCHES, SAN_PATCH, STEP_BACK, lanternAt, tiny } from './grove'
 import { ask1, beads1, grow1, LEAVING, light1, plate1, S1, SHOTS1, stream1 } from './s1-one-tree'
-import { back2, count2, drop, label2, N_TREES, pool2, S2, SHOTS2, still2, treeAt, wrongLabel2 } from './s2-corrects'
+import { back2, count2, drop, label2, pool2, S2, SHOTS2, still2, treeAt, wrongLabel2 } from './s2-corrects'
 import { gather3, groupLabel3, lantern3, leave3, lgbm3, once3, patch3, S3, SHOTS3, total3 } from './s3-seventeen'
 import { INFLOW, ROOT, SHEET_EDGE, FLOOR } from './tree'
-import { MiniTreeDefs, Plates, TP, TreeArt } from './TreeArt'
+import { BeadDefs, BlossomLights, MiniTreeDefs, Plates, TP, TreeArt } from './TreeArt'
 
 const FONT = "Nunito, 'Noto Sans Devanagari', system-ui, sans-serif"
 const SHOTS = [...SHOTS1, ...SHOTS2.slice(1), ...SHOTS3.slice(1)]
@@ -98,13 +98,15 @@ function Sips({ t }: { t: number }) {
   const out: ReactElement[] = []
   for (let i = 1; i < Math.min(FIELD.length, 14); i++) {
     const at = treeAt(i)
-    const k = phase(t, at - 260, 300, 'out') * (1 - phase(t, at + 120, 260, 'in'))
+    // The thread draws itself up from the pool to the new tree's foot, then lets go as the tree grows.
+    const up = phase(t, at - 320, 320, 'inOut')
+    const k = up * (1 - phase(t, at + 100, 300, 'in'))
     if (k <= 0) continue
     const slot = FIELD[i]
-    const w = Math.max(1, drop(i) * 420)
+    const w = Math.max(1.2, drop(i) * 200)
     const x0 = POOL.x + (slot.x - POOL.x) * 0.25, y0 = POOL.y - 8
-    const d = `M${x0.toFixed(1)} ${y0}Q${((x0 + slot.x) / 2).toFixed(1)} ${(Math.min(y0, slot.y) - 60).toFixed(1)} ${slot.x.toFixed(1)} ${slot.y.toFixed(1)}`
-    out.push(<path key={i} d={d} fill="none" stroke={TP.stream} strokeWidth={w.toFixed(2)} strokeLinecap="round" opacity={0.75 * k} />)
+    const d = `M${x0.toFixed(1)} ${y0}Q${((x0 + slot.x) / 2).toFixed(1)} ${(Math.min(y0, slot.y) - 70).toFixed(1)} ${slot.x.toFixed(1)} ${slot.y.toFixed(1)}`
+    out.push(<path key={i} d={d} fill="none" stroke={TP.stream} strokeWidth={w.toFixed(2)} strokeLinecap="round" opacity={0.8 * k} pathLength={100} strokeDasharray={`${(100 * up).toFixed(1)} 200`} />)
   }
   return <g>{out}</g>
 }
@@ -160,6 +162,7 @@ function Scene({ t, life, view, fig, say, uid }: SceneArgs): ReactElement {
   const gx = tx0 + (SAN_PATCH.x + p0[0] * SAN_PATCH.s - tx0) * q0
   const gy = ty0 + (SAN_PATCH.y + p0[1] * SAN_PATCH.s - ty0) * q0
   const gs = Math.exp(Math.log(s0) + (Math.log(0.009 * SAN_PATCH.s) - Math.log(s0)) * q0)
+  const tree0 = `translate(${gx.toFixed(1)} ${gy.toFixed(1)}) scale(${gs.toFixed(4)}) translate(${-RX} ${-FLOOR})`
   const dim = phase(t, 8100, 600, 'out')
   const n = count2(t)
   const still = still2(t)
@@ -183,6 +186,7 @@ function Scene({ t, life, view, fig, say, uid }: SceneArgs): ReactElement {
   return (
     <g>
       <MiniTreeDefs id={`${uid}-mini`} />
+      <BeadDefs id={`${uid}-bead`} />
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={2.5}>
         <MachineSet part="grove" view={view} uid={uid} />
         {t < S2.start + 600 && <SheetFoot t={t} />}
@@ -191,13 +195,23 @@ function Scene({ t, life, view, fig, say, uid }: SceneArgs): ReactElement {
         {t >= S2.start && <Sips t={t} />}
         {t >= S2.start && <Grove t={t} uid={uid} />}
         {q0 < 1 && (
-          <g transform={`translate(${gx.toFixed(1)} ${gy.toFixed(1)}) scale(${gs.toFixed(4)}) translate(${-RX} ${-FLOOR})`}>
+          <g transform={tree0}>
             <TreeArt grow={(id) => grow1(t, id)} stream={stream1(t) * (1 - 0.6 * dim)} flow={flow} beads={beads1(t) * (1 - dim)}
-              ask={(id) => ask1(t, id)} light={(id) => light1(t, id)} dim={dim} />
+              ask={(id) => ask1(t, id)} light={(id) => light1(t, id)} dim={dim} beadFill={`url(#${uid}-bead)`} />
             {t < S2.start + 600 && <g opacity={1 - phase(t, 8000, 450, 'in')}><Plates k={(id) => (id === -1 ? phase(t, 2950, 350, 'out') : plate1(t, id))} say={say} /></g>}
           </g>
         )}
         {t >= S3.start && <Patches t={t} life={life} />}
+        {/* The light layer: the blossoms' cores and the lanterns' hearts, blurred and laid over (KIT's bloom). */}
+        <Lights blur={10} strength={0.9}>
+          {q0 < 1 && <g transform={tree0}><BlossomLights grow={(id) => grow1(t, id)} light={(id) => light1(t, id) * (1 - 0.5 * dim)} /></g>}
+          {t >= S3.start && PATCHES.map((p) => {
+            const lk = lantern3(t, p)
+            if (lk <= 0) return null
+            const L = lanternAt(p)
+            return <circle key={p.id} cx={L.x} cy={L.y + 2 * sway(p.order + 50, life, 0.25)} r={13 * p.s} fill={p.agent ? AGENT_COLOR[p.agent] : TP.limb} opacity={lk} />
+          })}
+        </Lights>
       </Camera>
 
       {/* Step 2's words: the line once, "Still wrong" at the pool, and the count of trees. */}
