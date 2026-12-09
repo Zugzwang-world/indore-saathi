@@ -14,7 +14,7 @@ import { CarriedRow } from '../b2/rows'
 import { Room } from '../b2/room'
 import { SignalsFig } from '../b2/same18'
 import { B3_LAST_SHOT, TONIGHT_ROWS } from './geom'
-import { History, TONIGHT_AT, UNIT, Wall, WallLights } from './history'
+import { History, TONIGHT_AT, UNIT, Wall } from './history'
 import { PutIn } from './put-in'
 
 const ids = stepsOf(3).map((s) => s.id)
@@ -33,9 +33,9 @@ export const SHOTS = [
   { at: PAN.at, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
   { at: PAN.at + PAN.dur, x: 800, y: 470, zoom: 1.28, ease: 'inOut' as const },
   { at: 8800, x: 800, y: 470, zoom: 1.28 },
-  { at: UNIT.at + 400, x: 800, y: 420, zoom: 1.3, ease: 'inOut' as const },
-  { at: UNIT.into, x: 800, y: 420, zoom: 1.3 },
-  { at: UNIT.into + 1300, x: 800, y: 540, zoom: 1.2, ease: 'inOut' as const },
+  { at: UNIT.at + 400, x: 800, y: 430, zoom: 1.25, ease: 'inOut' as const },
+  { at: 12350, x: 800, y: 430, zoom: 1.25 },
+  { at: 13300, x: 800, y: 540, zoom: 1.2, ease: 'inOut' as const },
   { at: TONIGHT_AT, x: 800, y: 540, zoom: 1.2 },
   { at: STEP2_END - 1200, ...B3_LAST_SHOT, ease: 'inOut' as const },
 ]
@@ -59,6 +59,7 @@ function rowsAt(t: number, i: number) {
 function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
   const pan = phase(t, PAN.at, PAN.dur, 'inOut')
   const signals = 1 - phase(t, 0, 320, 'in')
+  const wallO = phase(t, 12150, 450, 'out')
   return (
     <g>
     <BeadDefs />
@@ -66,7 +67,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <MachineSet part="history" view={view} at={pan} uid={uid}>
         {pan < 1 && <g transform={`translate(${-pan * 1600} 0)`}><Room say={sayB2} life={life} uid={`${uid}-b2`} /></g>}
         {/* the wall of nights comes up as the one row flies into its window */}
-        <g opacity={phase(t, UNIT.into - 500, 500, 'out')}><Wall t={t} sm={sm} /></g>
+        {wallO > 0 && <g opacity={wallO}><Wall t={t} sm={sm} /></g>}
       </MachineSet>
       <PutIn t={t} life={life} say={say} />
       <History t={t} say={say} sm={sm} />
@@ -82,7 +83,6 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <Label x={300} y={746} text={say('label')} size={30} anchor="start" fill={MUTED} long o={phase(t, PAN.at + PAN.dur, 400, 'out')} />
       <Lights blur={12} strength={0.9} mode="screen">
         <MachineLights part="history" at={pan} />
-        <WallLights t={t} />
       </Lights>
     </Camera>
     </g>
@@ -93,7 +93,7 @@ const last = SHOTS[SHOTS.length - 1]
 const beat: SceneModule = {
   steps: [
     { id: ids[0] ?? 'put-in', end: STEP1_END, keys: [900, 3200, STEP1_END], figureAt: 5800 },
-    { id: ids[1] ?? 'history', end: STEP2_END, keys: [10200, 12600, STEP2_END], figureAt: 13600 },
+    { id: ids[1] ?? 'history', end: STEP2_END, keys: [11000, 12100, STEP2_END], figureAt: 14400 },
   ],
   Scene,
   handIn: onStage({ x: ROW.x, y: ROW.y.traffic, s: ROW.s }, B2_END),

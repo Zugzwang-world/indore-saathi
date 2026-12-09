@@ -6,7 +6,7 @@ import { JARS, WINDOW } from './model'
 import { CityWindow, Label, MUTED } from './props'
 
 export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 } }: {
-  say: (k: string) => string; life: number; uid: string; dim?: number; fill?: Map<string, number>; win?: { tip: number; ticks: number }
+  say: (k: string) => string; life: number; uid: string; dim?: number; fill?: Map<string, number>; win?: { tip: number; ticks: number; moon?: number }
 }) {
   return (
     <g>
@@ -17,7 +17,7 @@ export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 }
             <Label x={j.x} y={798} text={say(j.id)} size={30} fill={MUTED} />
           </g>
         ))}
-        <CityWindow x={WINDOW.x} y={WINDOW.y} tip={win.tip} ticks={win.ticks} />
+        <CityWindow x={WINDOW.x} y={WINDOW.y} tip={win.tip} ticks={win.ticks} moon={win.moon} />
       </g>
     </g>
   )

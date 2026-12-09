@@ -95,15 +95,27 @@ export function Callout({ x, y, name, before, after, k, o = 1, to }: {
  * forward as it gives its beads), a dry sky with a moon (no cloud), and the city's board of open issues here (a tally
  * that gains a stroke). `tip` 0..1 tips the page; `ticks` the board's strokes (fractional for the one drawing on).
  */
-export function CityWindow({ x, y, o = 1, tip = 0, ticks = 0 }: { x: number; y: number; o?: number; tip?: number; ticks?: number }) {
+/** The city window's own light (the Lights layer): its glass, and its spill on the counter below. */
+export function WindowLight({ x, y, k }: { x: number; y: number; k: number }) {
+  if (k <= 0) return null
+  return (
+    <g opacity={k}>
+      <ellipse cx={x} cy={y - 10} rx={84} ry={112} fill="#B9C8F2" opacity={0.42} />
+      <ellipse cx={x - 140} cy={738} rx={300} ry={34} fill="#B9C8F2" opacity={0.12} />
+    </g>
+  )
+}
+
+export function CityWindow({ x, y, o = 1, tip = 0, ticks = 0, moon = 0 }: { x: number; y: number; o?: number; tip?: number; ticks?: number; moon?: number }) {
   // What the city knows, in SETS's scalloped window (its frame, sky, stars and roofs are the set's; x, y its cityArch):
   // the moon of a dry, clear night, the calendar page that tips forward to give its beads, the board of open issues.
-  const m = { x: x + 34, y: y - 74, r: 13 }
+  const m = { x: x + 34, y: y - 74, r: 13 * (1 + 0.3 * moon) }
   return (
     <g opacity={o}>
       <path d={`M${m.x} ${m.y - m.r}A${m.r} ${m.r} 0 1 0 ${m.x} ${m.y + m.r}A${m.r * 0.72} ${m.r} 0 1 1 ${m.x} ${m.y - m.r}Z`} fill="#F6E7C8" />
       <CalendarPage x={x - 30} y={y + 4} s={0.42} r={-8 + 22 * tip} />
-      <g transform={`${tf(x + 34, y + 70)} scale(0.72)`}>
+      {moon > 0 && <circle cx={m.x} cy={m.y} r={m.r * 2.2} fill="#F6E7C8" opacity={0.22 * moon} />}
+      <g transform={`${tf(x + 34, y + 48)} scale(0.72)`}>
         <rect x={-46} y={-34} width={92} height={62} rx={8} fill="#2A2146" stroke="#C9A25C" strokeWidth={3} />
         {Array.from({ length: 4 }, (_, i) => {
           const k = Math.max(0, Math.min(1, ticks - i))

@@ -9,8 +9,8 @@ import { MachineLights, MachineSet } from '../../sets'
 import { Apart, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
-import { CARD, CARD2, ROW, SHOTS, STEP1_END, STEP2_END, onStage } from './model'
-import { BeadDefs, Label, MUTED } from './props'
+import { CARD, CARD2, ROW, SHOTS, STEP1_END, STEP2_END, WINDOW, onStage } from './model'
+import { BeadDefs, Label, MUTED, WindowLight } from './props'
 import { Room } from './room'
 import { Same18 } from './same18'
 
@@ -40,6 +40,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
         <Label x={CARD2.x + 200} y={200} text={say('sample')} size={30} anchor="start" fill={MUTED} o={0.9 * phase(t, STEP1_END + 400, 400, 'inOut') * (1 - phase(t, 11000, 400, 'inOut'))} />
         <Lights blur={12} strength={0.9} mode="screen">
           <MachineLights part="buckets" />
+          <WindowLight x={WINDOW.x} y={WINDOW.y} k={win.light} />
           <BeadLights t={t} sm={sm} />
         </Lights>
       </Camera>

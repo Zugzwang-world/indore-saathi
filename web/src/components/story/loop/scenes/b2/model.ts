@@ -29,7 +29,7 @@ export const CARD2 = { x: 480, y: 160, s: 0.92 }
 export const PERCH: Record<'garbage' | 'traffic', { x: number; y: number }> = { garbage: { x: -260, y: 150 }, traffic: { x: -260, y: 250 } }
 /** The city's side: the calendar page, the window of sky, the city's board. */
 export const WINDOW = { x: MACHINE_BAYS.buckets.cityArch.x, y: MACHINE_BAYS.buckets.cityArch.y }
-export const CITY = { calendar: { x: WINDOW.x - 30, y: WINDOW.y + 4 }, sky: { x: WINDOW.x + 34, y: WINDOW.y - 74 }, board: { x: WINDOW.x + 34, y: WINDOW.y + 70 } }
+export const CITY = { calendar: { x: WINDOW.x - 30, y: WINDOW.y + 4 }, sky: { x: WINDOW.x + 34, y: WINDOW.y - 74 }, board: { x: WINDOW.x + 34, y: WINDOW.y + 48 } }
 
 /** The three rows (step 2): RowStrip-like, centre x, each report's y, cells at scale ROW_S. */
 export const ROW = { x: 720, s: 1.0, bead: 0.72, y: { garbage: 296, traffic: 356, dark: 416 } as Record<SummitReportId, number> }
@@ -143,7 +143,7 @@ export const PASSES: Record<SummitReportId, Pass> = {
       piece('time', 2250, 250, 450, 100, 200, 140, 380, 0.2),
       piece('words', 3500, 250, 450, 100, 220, 180, 520, 0.12),
     ],
-    city: 5220, rowAt: 8120, rowDur: 800, foldAt: 8120,
+    city: 5700, rowAt: 8120, rowDur: 800, foldAt: 8120,
   },
   garbage: {
     id: 'garbage', open: 9120,
@@ -206,9 +206,10 @@ export function spawnOf(pass: Pass, c: Cell, cells: Cell[]): { at: number; from:
   const order = CITY_ORDER.indexOf(src)
   const group = cells.filter((q) => q.from === src)
   const j = group.indexOf(c)
-  const fast = pass.id === 'dark' ? 1 : 0.6
-  const base = pass.city + rush(order, 3, 320 * fast, 11)
-  return { at: base + j * 60 * fast, from: CITY_FROM[src as 'calendar' | 'weather' | 'city'], dur: 420 * fast }
+  // the dark road's pass is the city's own act: each thing gives its beads in turn, slow enough to follow across
+  const dark = pass.id === 'dark'
+  const base = pass.city + (dark ? order * 450 : rush(order, 3, 190, 11))
+  return { at: base + j * (dark ? 90 : 36), from: CITY_FROM[src as 'calendar' | 'weather' | 'city'], dur: dark ? 650 : 250 }
 }
 
 /** Where a pass's bead is at t: dropping into its jar, resting, rising into its row cell. */
@@ -257,10 +258,10 @@ export const SHOTS: Shot[] = [
   { at: 1500, x: 640, y: 262, zoom: 1.72 },
   { at: 2350, x: 540, y: 440, zoom: 1.25, ease: 'inOut' },
   { at: 4250, x: 540, y: 440, zoom: 1.25 },
-  { at: 5250, x: 940, y: 430, zoom: 1.2, ease: 'inOut' },
-  { at: 6050, x: 940, y: 430, zoom: 1.2 },
-  { at: 7000, x: 820, y: 460, zoom: 1.12, ease: 'inOut' },
-  { at: 8050, x: 820, y: 460, zoom: 1.12 },
+  { at: 5550, x: 1170, y: 470, zoom: 1.3, ease: 'inOut' },
+  { at: 7250, x: 1170, y: 470, zoom: 1.3 },
+  { at: 7950, x: 820, y: 450, zoom: 1.12, ease: 'inOut' },
+  { at: 8050, x: 820, y: 450, zoom: 1.12 },
   { at: 9000, x: 680, y: 330, zoom: 1.45, ease: 'inOut' },
   { at: 12000, x: 680, y: 330, zoom: 1.45 },
   { at: 14000, x: 690, y: 340, zoom: 1.55, ease: 'inOut' },
