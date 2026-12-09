@@ -1432,3 +1432,9 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **Stranger: 4 of 4.** 5.1: "until BCC glows brightest with '9 of 10: on nine evenings like this one, a report comes from here.'" 5.2: "crews being sent out at 18:00, ahead of the 19:10 trouble".
   - **Critic B:** 1.1 3,3,3,4,3,3,2,3,4; 1.2 3,3,3,3,3,3,3,2,4; 5.1 3,3,2,3,2,3,3,3,4; 5.2 2,3,3,4,3,3,2,3,4.
   - B reads BCC's larger rail on 5.1 as a longer tray for 9 against 8. It holds ten marbles like the others and is drawn larger as the step's subject, so the lead keeps it; the count is in marbles, not length.
+- 04:58 **Round 9 critic A on beats 1 and 5:**
+  - 1.1: 3,3,3,4,3,3,3,3,4
+  - 1.2: 3,3,3,3,3,3,3,2,4
+  - 5.1: 3,2,2,3,2,3,3,3,4
+  - 5.2: 2,3,3,4,3,3,2,3,4
+  - A, like B, reads BCC's larger rail as a bigger quantity. Two critics independently is enough, so the lead reverses the call from 04:58. S1's list 11 item 2: BCC's marbles and rail at the others' size, winning by one marble and by light. Hard cut at 05:15.
