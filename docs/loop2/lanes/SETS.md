@@ -32,19 +32,21 @@ Owns `web/src/components/story/loop/sets/` only. Brief: `docs/briefs/B14-loop-ro
 - 23:53 For S1, `hour`; for S2, the great arch raised (apex y 120, spring 340) so `SHEET_BOX` sits inside its opening (`SHEET_BOX` unchanged).
 - 00:02 (10 Dec) On ART's tokens: every colour from `loop/art/`; `hour` in TIME's order; gold's sun; ART's `Haze` between the far and middle layers; `children` on all three sets.
 - 00:04 For S3, the grove bay's floor receding to a horizon (`grovePoint`, `groveDepth`); the arcade ends on a pier and the garden opens; a wooden counter under the vessels; the late city through the brass window.
-- 00:10 Every still (23) at 1280x720 and 1920x1080 and five films at 1920x1080 (`bcc-lamp`, `bcc-calm`, `bcc-hour` dusk into night, `bcc-sunrise` firstLight into gold, `machine-pan` through the three bays) in `$OUT2/sets/`.
+- 00:18 The machine's one hanging lantern (ART's key), over the table; its glass in `MachineLights`.
+- 00:20 Every still (23) at 1280x720 and 1920x1080 and five films at 1920x1080 (`bcc-lamp`, `bcc-calm`, `bcc-hour` dusk into night, `bcc-sunrise` firstLight into gold, `machine-pan` through the three bays) in `$OUT2/sets/`.
 
 ## The frame budget (`dev/perf.mjs`, production build, 1920x1080, 360 frames, the camera moving and each set's props running)
 
 With the GPU flags (Chrome on the stage Mac): every set holds 60 fps, none dropped; work median BCC 1.2 to 1.6 ms (p95 2.3), the city 0.4, the machine 0.5. About a tenth of the 12 ms median budget each. `$OUT2/sets/perf-gpu.json`.
-On the headless software raster (load average about 12 from other agents): BCC paints at 30 fps or worse (the near ground's layer tips it over; removing it alone restores 60), the machine drops 4 of 360, the city's numbers swing with the load. `$OUT2/sets/perf.json`. The capture films frame by frame, so this only matters if the stage runs without the GPU.
+On the headless software raster (load average 10 to 12 from other agents): BCC paints at 20 to 30 fps (gaps median 33 to 50 ms; the work stays under 1.5 ms median, so it is the raster: the near ground's layer tips it over, removing it alone restored 60 before ART's colours), the machine drops none, the city 11 of 360 with a work median of 9 to 18 ms that swings with the load. `$OUT2/sets/perf.json`. The capture films frame by frame, so this only matters if the stage runs without the GPU.
 
 ## Open
 
 - BCC on the software raster (above).
 - `hour` blends two key times as an opacity over the same drawing: RGB between the two, not OKLab (each key itself is ART's, in OKLab). Close at these colours; a true OKLab blend per frame would redraw every layer.
 - BCC's rims are fixed in place (lamp side); at gold the key is the sun on the left and the rims do not turn with it.
-- The machine's one hanging lantern (ART.md) is not drawn: the focal glow over the table stands for it, so it does not sit on `intake` and `chief`.
+- CAST-T's vessels (`VESSEL_GEOM`) are 164 to 224 wide at s 1 and a niche is 200 wide inside: the basket (224) and the box (196) want s 0.85 to sit inside their niches, or the niches widen to about 214 (they are 250 apart).
+- The machine's hanging lantern hangs at (800, 94) in the buckets bay, just above `intake` (150) and `chief` (170): a scene that puts the chief there stands it under the lantern.
 
 ## Calls
 
