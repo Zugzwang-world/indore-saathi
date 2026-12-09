@@ -65,7 +65,8 @@ export function ribbonAt(i: number): { x: number; y: number; s: number } {
 }
 
 /** The orbit round the large loop: an ellipse seen a little from above, tonight at the front (bottom centre). */
-export const ORBIT = { cx: RING_STAGE.x, cy: RING_STAGE.y, rx: SAFE_W * 0.406, ry: Math.min(RING_STAGE.r + 48, SAFE_H - RING_STAGE.y - 105) }
+// Concentric with LOOP's ring track (its centre sits 0.044 r below the stage's), at the track's tilt (0.585).
+export const ORBIT = { cx: RING_STAGE.x, cy: RING_STAGE.y + 0.044 * RING_STAGE.r, rx: SAFE_W * 0.406, ry: Math.min(SAFE_W * 0.406 * 0.585, SAFE_H - RING_STAGE.y - 80) }
 /** The night's angle, clockwise on screen from the bottom: tonight 0, the oldest just after it, the newest just before. */
 export const thetaOf = (i: number) => (i === NIGHTS_N ? 0 : ((i + 1) / (NIGHTS_N + 1)) * Math.PI * 2)
 export function orbitAt(i: number): { x: number; y: number; s: number; d: number } {
