@@ -34,7 +34,7 @@ export const WINDOW = { x: MACHINE_BAYS.buckets.cityArch.x, y: MACHINE_BAYS.buck
 export const CITY = { calendar: { x: WINDOW.x - 30, y: WINDOW.y + 4 }, sky: { x: WINDOW.x + 34, y: WINDOW.y - 74 }, board: { x: WINDOW.x + 34, y: WINDOW.y + 48 } }
 
 /** The three rows (step 2): RowStrip-like, centre x, each report's y, cells at scale ROW_S. */
-export const ROW = { x: 800, s: 1.0, bead: 0.72, y: { garbage: 300, traffic: 362, dark: 424 } as Record<SummitReportId, number> }
+export const ROW = { x: 800, s: 1.0, bead: 0.72, y: { garbage: 286, traffic: 344, dark: 402 } as Record<SummitReportId, number> }
 /** Beat 2's rows: each bead in the column under the vessel it came from (a group centred on its vessel), PITCH apart,
  *  a bead at COL_BEAD (15 x 1: big enough to count). Beat 3's rows keep cellDx's compact strip. */
 export const PITCH = 40
