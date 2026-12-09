@@ -192,7 +192,7 @@ export const LAP_POPS: number[] = [stopAt(3), stopAt(4), stopAt(5), stopAt(1), s
 
 /**
  * History as a visible stack of earlier nights (small framed nights) just past its stop: tonight lands on its top with a
- * squash and settle, and History's count ticks up by one. The count is figs' history days (NIGHTS_N), then one more.
+ * squash and settle, and History's count ticks up by one: the half year's days from figs (NIGHTS_N), then FIGS's HISTORY_NIGHTS_WITH_TONIGHT, each with its word.
  */
 const STACK = { n: 5, dx: 3, dy: -12, s: 2.6 }
 export const STACK_TOP = { x: GAP_AT.x + STACK.n * STACK.dx, y: GAP_AT.y + STACK.n * STACK.dy }
@@ -207,8 +207,8 @@ function HistoryStack({ t }: { t: number }): ReactElement {
         <NightWindow key={k} i={NIGHTS_N - 1 - k} x={GAP_AT.x + k * STACK.dx} y={GAP_AT.y + k * STACK.dy + (4 * give * (k + 1)) / STACK.n} s={STACK.s}
           lit={0.5} ev={0} size={0} flare={0} o={1} scene={1} halo={0.3} />
       ))}
-      <Label x={cx} y={cy - 16 * tick} size={36} anchor="start" o={oc * (1 - tick)}>{String(NIGHTS_N)}</Label>
-      <Label x={cx} y={cy + 16 * (1 - tick)} size={36} anchor="start" tone="amber" o={tick}>{String(NIGHTS_N + 1)}</Label>
+      <Label x={cx} y={cy - 16 * tick} size={36} anchor="start" o={oc * (1 - tick)}>{`${NIGHTS_N} ${sayIn(6, 'nights')}`}</Label>
+      <Label x={cx} y={cy + 16 * (1 - tick)} size={36} anchor="start" tone="amber" o={tick}>{sayIn(6, 'history_nights')}</Label>
     </g>
   )
 }
