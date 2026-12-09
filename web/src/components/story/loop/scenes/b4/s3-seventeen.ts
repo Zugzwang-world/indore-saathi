@@ -4,7 +4,7 @@
 // true tree count. The tree count settles on 1,927 and the model count on 17.
 import type { Shot } from '../../kit'
 import { hash, phase, rush } from '../../kit'
-import { FIELD, PATCHES, lanternAt, type Patch } from './grove'
+import { COL0, COLW, FIELD, PATCHES, lanternAt, type Patch } from './grove'
 
 export const S3 = {
   start: 15000,
@@ -17,10 +17,10 @@ export const S3 = {
 export const leave3 = (t: number) => phase(t, 15150, 800, 'inOut')
 /** List 5: the forest is the first grove: it shrinks as one into the Sanitation grove's place while the camera pulls
  *  back, then hands over to that grove drawn as the others are (one tree for every 20). */
-export const shrink3 = (t: number) => phase(t, 15250, 550, 'inOut')
+export const shrink3 = (t: number) => phase(t, 16050, 550, 'inOut')
 /** List 7: the forest compresses as one into one large model in the centre of the light (it then holds, 15.9 to 16.55 s). */
-export const gatherMid3 = (t: number) => phase(t, 15250, 550, 'inOut')
-export const swap3 = (t: number) => phase(t, 15800, 300, 'inOut')
+export const gatherMid3 = (t: number) => phase(t, 15100, 800, 'inOut')
+export const swap3 = (t: number) => phase(t, 16550, 100, 'inOut')
 
 /**
  * Tree i of the grove gathering into the Sanitation model's one tree: in small groups (three rows of the avenue, 18
@@ -28,10 +28,12 @@ export const swap3 = (t: number) => phase(t, 15800, 300, 'inOut')
  * at once. Each flies on an arc (ARC3 units high at the front, less far back).
  */
 /** Patch p growing (its trees from the middle out), and its lantern forming after. */
-const P0 = 16000, SPREAD = 2200
+const P0 = 16650, SPREAD = 2200
 export function patchStart(p: Patch): number {
-  if (p.order === 0) return 15800
-  return P0 + rush(p.order - 1, PATCHES.length - 1, SPREAD, 5) + (p.kind === 'doubt' ? 250 : 0)
+  if (p.order === 0) return 16550
+  // List 10: a wave along each row, left to right, the two rows together (the back row a beat behind), the one apart last.
+  if (p.kind === 'doubt') return P0 + 7 * 170 + 400
+  return P0 + Math.round((p.x - COL0) / COLW) * 170 + (p.kind === 'ttf' ? 90 : 0)
 }
 
 /**
@@ -49,11 +51,11 @@ export const gatherTo = (i: number): Patch => {
 }
 /** List 5: the forest no longer flies apart (it shrinks as one, shrink3); kept at 0 for the grove's drawing. */
 export const gather3 = (_t: number, _i: number, _n: number) => 0
-void hash
+void hash; void rush
 export const ARC3 = 90
 export const patch3 = (t: number, p: Patch) => (p.order === 0 ? swap3(t) : phase(t, patchStart(p), 520, "out"))
 /** List 6: the moment a grove lands (it is all but grown): the models count ticks then, with a small drop. */
-export const landAt = (p: Patch) => (p.order === 0 ? 15850 : patchStart(p) + 60)
+export const landAt = (p: Patch) => (p.order === 0 ? 16600 : patchStart(p) + 60)
 export const lantern3 = (t: number, p: Patch) => patch3(t, p)
 /** "Trained once" (list 5): all seventeen lanterns light in one sweep, left to right, and stay lit (no band of light). */
 // Round 6: one bright sweep along the strip (RUN0 to RUN1), then all seventeen light at the same moment and lock.

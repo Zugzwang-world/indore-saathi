@@ -103,7 +103,7 @@ export const PER_TREE = 20
 export const TREE_S = 0.12
 const BACK_S = 0.12
 const SP = 6
-export const COLW = 144, COL0 = 338
+export const COLW = 144, COL0 = 300
 export const TERRACE = { ttf: 440, demand: 767 }
 // List 9 (one tree for the chapter): each model is one of 4.1's trees in miniature, its size by its own tree count (by the
 // square root, so area follows the count): Traffic's 264 the largest, then Sanitation's 199; the smallest still a tree.
