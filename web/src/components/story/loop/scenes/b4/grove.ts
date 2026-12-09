@@ -31,22 +31,25 @@ export const STEP_BACK: Slot = place(0, D_FRONT, GROVE_SIZE)
 const N_SAN = figs.models?.find((m) => m.id === figs.tree?.model)?.trees ?? figs.models?.[0]?.trees ?? 0
 
 /**
- * The grove runs back from the one tree to the horizon: rows of seven, wider apart in front and crowding towards the
- * horizon as a level field does, each row filled from the middle outwards. All the same tree at the same real size, so
- * the far ones are small by distance alone. Seeded jitter, so no row is a ruler line.
+ * The grove runs back from the one tree to the horizon as an avenue: three trees each side of an open aisle, rows wider
+ * apart in front and crowding towards the horizon as a level field does, each row filled from the aisle outwards. The
+ * aisle keeps the one tree alone at its head, with nothing behind it but the horizon (a column of trees down the
+ * middle drew every far trunk into one fan at the vanishing point). All the same tree at the same real size, so the
+ * far ones are small by distance alone. Seeded jitter, so no row is a ruler line.
  */
-const PER_ROW = 7
+const PER_SIDE = 3
+const AISLE = 0.4
+const GAP = 0.44
 export const FIELD: Slot[] = (() => {
   const out: Slot[] = [STEP_BACK]
-  const rows = Math.ceil((N_SAN + 1) / PER_ROW)
+  const rows = Math.ceil((N_SAN - 1) / (2 * PER_SIDE))
   for (let r = 0; r < rows && out.length < N_SAN; r++) {
     const d = D_FRONT + (1 - D_FRONT) * Math.pow(r / Math.max(1, rows - 1), 0.55)
-    const order = Array.from({ length: PER_ROW }, (_, i) => i).sort((a, b) => Math.abs(a - 3) - Math.abs(b - 3))
-    for (const i of order) {
-      if (out.length >= N_SAN) break
-      if (r === 0 && i === 3) continue // the one tree's own place
-      const u = (i - 3) * 0.42 + ((hash(r, i + 11) % 1000) / 1000 - 0.5) * 0.18 + (r % 2 ? 0.21 : 0)
-      const dd = Math.min(1, d + ((hash(i + 5, r) % 1000) / 1000 - 0.5) * 0.012)
+    for (let j = 0; j < 2 * PER_SIDE && out.length < N_SAN; j++) {
+      const side = j % 2 ? 1 : -1
+      const k = j >> 1
+      const u = side * (AISLE + k * GAP + (r % 2 ? 0.16 : 0)) + ((hash(r, j + 11) % 1000) / 1000 - 0.5) * 0.14
+      const dd = Math.min(1, d + ((hash(j + 5, r) % 1000) / 1000 - 0.5) * 0.012)
       out.push(place(u, dd, GROVE_SIZE))
     }
   }
