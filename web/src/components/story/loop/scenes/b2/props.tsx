@@ -79,8 +79,10 @@ export function Label({ x, y, text, size = 34, anchor = 'middle', o = 1, fill = 
  * A moved signal's name with its before and after: "lights out nearby" over a dim "0", a small drawn arrow, and the
  * after in amber, counting in at k (0..1). A leader drops to the bead. Digits never bounce.
  */
-export function Callout({ x, y, name, before, after, k, o = 1, anchor = 'middle' }: {
+export function Callout({ x, y, name, before, after, k, o = 1, anchor = 'middle', pair = false }: {
   x: number; y: number; name: string; before: string; after: string; k: number; o?: number; anchor?: 'start' | 'middle' | 'end'
+  /** Keep the before beside the after, struck through (the one comparison at the hold). */
+  pair?: boolean
 }) {
   if (o <= 0) return null
   const show = Math.min(1, k * 3)
@@ -90,8 +92,18 @@ export function Callout({ x, y, name, before, after, k, o = 1, anchor = 'middle'
   return (
     <g opacity={o * show}>
       {name && <Label x={x} y={y} text={name} size={36} fill={INK} weight={800} anchor={anchor} />}
-      <Label x={x} y={y + 54 - 16 * a} text={before} size={44} fill={MUTED} weight={800} o={1 - a} anchor={anchor} />
-      <Label x={x} y={y + 54 + 16 * (1 - a)} text={after} size={50} fill={AMBER} weight={900} o={a} anchor={anchor} />
+      {pair ? (
+        <g>
+          <Label x={x} y={y + 54} text={before} size={44} fill={MUTED} weight={800} o={1 - 0.35 * a} anchor={anchor} />
+          <path d={`M${x - 4} ${y + 40} L${x + 30} ${y + 40}`} stroke={MUTED} strokeWidth={4} strokeLinecap="round" opacity={a} />
+          <Label x={x + 46} y={y + 54 + 16 * (1 - a)} text={after} size={50} fill={AMBER} weight={900} o={a} anchor={anchor} />
+        </g>
+      ) : (
+        <g>
+          <Label x={x} y={y + 54 - 16 * a} text={before} size={44} fill={MUTED} weight={800} o={1 - a} anchor={anchor} />
+          <Label x={x} y={y + 54 + 16 * (1 - a)} text={after} size={50} fill={AMBER} weight={900} o={a} anchor={anchor} />
+        </g>
+      )}
     </g>
   )
 }

@@ -37,6 +37,9 @@ export function windowAt(t: number, sm: Summit): { tip: number; ticks: number; l
 /** The three moved signals the brief names, each with its before and after, landing as its bead does. */
 /** Each moved token, held up above its vessel, carries its own before and after: its name over it, its value beside it. */
 const CALLOUTS = AMBER3.map((key) => ({ key, ...HOVER[key] }))
+/** The one comparison kept at the hold (the lead's list 3): the city's own act, the last to land. The other two tick
+ *  from before to after as they land, then their numbers go and their amber beads keep the change. */
+const KEEP = 'backlog'
 
 export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) => string }) {
   const dark = sm.reports.find((r) => r.id === 'dark')
@@ -55,7 +58,8 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
         return (
           <g key={c.key} opacity={leave * phase(t, held - 200, 300, 'out')}>
             <Label x={c.x} y={c.y - 40} text={m.name} size={32} weight={800} />
-            <Callout x={c.x + 34} y={c.y - 42} anchor="start" name="" before={String(m.before)} after={String(m.after)} k={phase(t, held, 500, 'linear')} />
+            <Callout x={c.x + 34} y={c.y - 42} anchor="start" name="" before={String(m.before)} after={String(m.after)} k={phase(t, held, 500, 'linear')}
+              o={c.key === KEEP ? 1 : 1 - phase(t, held + 1300, 400, 'inOut')} pair={c.key === KEEP} />
           </g>
         )
       })}
