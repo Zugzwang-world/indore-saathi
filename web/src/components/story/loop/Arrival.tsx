@@ -25,7 +25,7 @@ export function Arrival(p: ArrivalProps) {
     <div className="lp-arrival">
       <div className="lp-a-dusk" style={DUSK} aria-hidden="true" />
       <div className="lp-a-ring" data-loop-ring="">
-        <Ring k={1} at={0} state="idle" life={p.life} years={p.years} onStop={p.onStop} />
+        <Ring k={1} at={0} state="idle" life={p.life} years={p.years} onStop={p.onStop} labels={42} />
       </div>
       {hook ? <p className="lp-a-hook">{hook}</p> : null}
     </div>
