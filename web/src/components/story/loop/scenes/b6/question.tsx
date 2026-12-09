@@ -10,6 +10,7 @@ import type { View } from '../../engine/kit'
 import type { Summit } from '../../data'
 import { BCC_ANCHORS, BccSet } from '../../sets'
 import { Chief, Crew, LightOf, Person, type Light } from './cast'
+import { Crowd } from '../../cast'
 import { anticipate } from '../../kit'
 import { ARCH as ART_ARCH, BRASS, mixLab } from '../../art'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, rush, shown, sway } from './ease'
@@ -53,6 +54,12 @@ export interface QArgs { t: number; life: number; view: View; uid: string; fig: 
 
 const breathOf = (seed: number, life: number) => (life > 0 ? 0.5 + 0.5 * sway(seed, life, 0.35) : 0)
 
+/** Day 90's crowd in three rows, back (0) to front (2); row r holds every third of the count, and of the lit phones. */
+const DAY90_ROWS = [0, 1, 2]
+const rowCount = (n: number, r: number) => Math.floor(n / 3) + (r < n % 3 ? 1 : 0)
+/** How many of row r's phones are lit when `lit` of the whole crowd are: the reports come in across the rows in turn. */
+const litIn = (n: number, r: number, lit: number) => Math.min(rowCount(n, r), Math.floor(lit / 3) + (r < lit % 3 ? 1 : 0))
+
 /** Day 90's answer, in BCC units: the expected crowd with its lit phones, and the crews. Step 3 draws it too, fading. */
 export function Day90People({ t, life, fig, summit, o = 1 }: { t: number; life: number; fig: (k: string) => string; summit: Summit; o?: number }): ReactElement | null {
   if (o <= 0.001) return null
@@ -61,15 +68,16 @@ export function Day90People({ t, life, fig, summit, o = 1 }: { t: number; life: 
   return (
     <LightOf.Provider value={NIGHT_LIGHT}>
     <g opacity={o}>
-      {Array.from({ length: n90 }, (_, j) => j).sort((a, b) => crowdSpot(a, n90).y - crowdSpot(b, n90).y).map((j) => {
-        const spot = crowdSpot(j, n90)
-        const start = Q.day90 + 200 + rush(j, n90, 1100, 9)
-        const p = ph(t, start, 700, ARRIVE)
-        const up = ph(t, start + 650, 320, SMALL)
-        const x = mix(FOCUS.x + spot.from * 560, spot.x, p)
-        return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={spot.y} s={spot.s} flip={spot.from > 0} walk={p > 0 && p < 1 ? (t - start) / 120 : undefined}
-          pose={{ phone: up, glow: up, breath: breathOf(j, life) }} o={shown(t, start, 160)} />
-      })}
+      {/* CAST-P's Crowd: as many people as Day 90's crowd reports, in three rows; it gathers (each row a beat after the
+          one behind), then their phones light one by one in the crowd's own order, each a report. */}
+      {DAY90_ROWS.map((r) => (
+        <g key={r} transform={`translate(0 ${(-10 * (1 - ph(t, Q.day90 + 150 + (2 - r) * 160, 520, ARRIVE))).toFixed(2)})`}>
+          <Crowd x={FOCUS.x + (r - 1) * 24} y={GROUND - 12 + r * 22} s={WS * sAt(GROUND - 12 + r * 22)} count={rowCount(n90, r)} seed={90 + r}
+            rows={1} w={600 / (WS * sAt(GROUND - 12 + r * 22))} life={Math.max(0, t - Q.day90) + life} facing={0}
+            lit={litIn(n90, r, Math.round(n90 * ph(t, Q.day90 + 700, 1300)))} glow={1} light={NIGHT_LIGHT}
+            o={shown(t, Q.day90 + 150 + (2 - r) * 160, 300)} />
+        </g>
+      ))}
       {Array.from({ length: c90 }, (_, j) => {
         const start = Q.crews90 + rush(j, c90, 420, 3)
         const p = ph(t, start, 560, ARRIVE)

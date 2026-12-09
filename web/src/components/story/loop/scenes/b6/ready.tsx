@@ -15,7 +15,7 @@ import { Glow, Lights } from '../../kit'
 import { LAMP, RimFilter, TIME } from '../../art'
 import { BCC_ANCHORS, BCC_CROWD, BccSet } from '../../sets'
 import { Bin, Cart, Cone, Crew, LightOf, Person, type Light } from './cast'
-import { Ladder, RELIGHT, guideAtGate, relight, setCone, standReady } from '../../cast'
+import { Crowd, Ladder, RELIGHT, guideAtGate, relight, setCone, standReady } from '../../cast'
 import { ARRIVE, CAM, LEAVE, SMALL, landing, mix, ph, rush, shown, sway } from './ease'
 import { Label, WORLD, archPath, sAt } from './props'
 import { ARCH, ARCH_X, Day90People, FOCUS, INSIDE } from './question'
@@ -288,24 +288,45 @@ function Traffic({ t, life, n }: { t: number; life: number; n: number }): ReactE
   )
 }
 
-/** The crowd comes in through Gate 2, past the volunteers, onto the forecourt: phones away, at ease. */
+/**
+ * The crowd comes in through Gate 2, past the volunteers: a few on foot lead in, and the forecourt fills behind them as
+ * CAST-P's Crowd, four rows from the back, each a beat after the last (lifted by the stage cheat, lit by the low sun).
+ */
 function Arrivals({ t, life }: { t: number; life: number }): ReactElement {
-  const n = BCC_CROWD.length
+  const lead = 7
+  const light = { ...GOLD_LIGHT, side: -1 }
   return (
     <g>
-      {BCC_CROWD.map((sp, j) => {
-        const start = R.arrive + rush(j, n, 1500, 11)
-        const k = ph(t, start, 1000, ARRIVE)
+      {FORECOURT.map((row, r) => {
+        const at = R.arrive + 250 + r * 300
+        const q = ph(t, at, 600, ARRIVE)
+        if (q <= 0) return null
+        return (
+          <g key={r} transform={`translate(${(-14 * (1 - q)).toFixed(2)} ${(-8 * (1 - q)).toFixed(2)})`}>
+            <Crowd x={row.x} y={row.y} s={row.s} count={row.n} seed={60 + r} rows={1} w={row.w / row.s} facing={0}
+              life={Math.max(0, t - at) + life} light={light} o={shown(t, at, 320)} />
+          </g>
+        )
+      })}
+      {BCC_CROWD.slice(0, lead).map((sp, j) => {
+        const start = R.arrive + rush(j, lead, 900, 11)
+        const k = ph(t, start, 1100, ARRIVE)
         if (k <= 0) return null
         const from = { x: A.gate2.x + (j % 2 ? 40 : -40), y: GROUND - 18 }
-        const x = mix(from.x, sp.x, k), y = mix(from.y, sp.y, k)
-        const s = mix(WS * sAt(from.y), WS * sp.s * CHEAT, k)
-        return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={y} s={s} flip={sp.x > from.x} o={shown(t, start, 220)}
+        const to = { x: mix(A.gate2.x - 60, A.gate2.x + 160, (j + 0.5) / lead), y: 738 + (j % 3) * 8 }
+        const x = mix(from.x, to.x, k), y = mix(from.y, to.y, k)
+        return <Person key={j} who={(j % 6) as CitizenWho} x={x} y={y} s={WS * sAt(y)} flip={to.x < from.x} o={shown(t, start, 220)}
           walk={k < 1 ? (t - start) / 125 : undefined} pose={{ ease: 0.7, breath: life > 0 ? 0.5 + 0.5 * sway(90 + j, life, 0.3) : 0 }} />
       })}
     </g>
   )
 }
+
+/** The forecourt's crowd, back row first: where each row stands (BCC units), its scale (with the stage cheat), its width and count. */
+const FORECOURT = [0, 1, 2, 3].map((r) => {
+  const y = 664 + r * 20
+  return { x: 880 - r * 10, y, s: WS * (0.32 + (r / 3) * 0.3) * CHEAT, w: 640 - r * 20, n: 11 - r }
+})
 
 /** The woman of beat 1 walks the parking road and stops in the relit lamp's pool. */
 function Woman({ t }: { t: number }): ReactElement | null {
