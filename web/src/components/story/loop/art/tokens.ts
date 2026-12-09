@@ -147,8 +147,9 @@ export const TIME: Record<TimeOfDay, Time> = {
   },
   /** Beat 6, step 3 only: first light at BCC for the next summit. The gold the chapter held back. */
   gold: {
-    sky: [[0, '#2A2A5C'], [0.4, '#6A5A8A'], [0.7, '#C98C86'], [0.88, '#F2B47A'], [1, '#FFD99A']],
-    haze: '#FFC9A0', hazeO: 0.28, far: '#5A4A72', ground: '#3A3046', rim: '#FFD99A',
+    // 00:40: darker and the bright band narrower, so BCC at gold sits near panel 14 (about 0.30 mean, was 0.37).
+    sky: [[0, '#1C1A46'], [0.45, '#463C6C'], [0.72, '#8A5E7E'], [0.88, '#D68C6E'], [1, '#F4BE82']],
+    haze: '#E6AC8E', hazeO: 0.22, far: '#46395E', ground: '#2A2236', rim: '#FFD99A',
     shadowTint: '#3A2A50', shadowK: 0.4, key: { x: 0.25, y: 0.82, color: '#FFD99A', what: 'the sun about to rise behind the city' }, stars: 0,
   },
   /** The closing page: sunrise low on the page; its top is the site's ground, so it closes with no flash. */

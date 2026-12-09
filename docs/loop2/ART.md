@@ -84,7 +84,7 @@ One room, deep night, lit only by what is in it: a long wooden counter (`WOOD`),
 
 ## Texture
 
-One recipe: **the grain**, a 256 px tile of fine mono noise (`web/public/loop/grain.png`, rendered once from an SVG fractal noise with stitched tiles), laid **once over the whole stage** with `overlay` at 0.08: `<Grain />` last in the scene's SVG, outside the Camera, or `grainCss` on an HTML box over the scene (ENGINE may lay it once on the stage instead of each scene: either way, once).
+One recipe: **the grain**, a 256 px tile of fine mono noise (`web/public/loop/grain.png`, rendered once from an SVG fractal noise with stitched tiles). ENGINE lays it, not the scenes: specks of the tile on transparency, blended normally at about 0.04, **on the stills, the arrival and the closing page only** (the lead's call, 00:35: on the GPU it doubled beat 1 step 1's late frames; the frame budget wins). The edge stays on every step. A scene draws no grain of its own.
 
 ## What ART checks in a hand-back
 
