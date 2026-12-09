@@ -1,12 +1,19 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy==2.5.5"]
+# dependencies = ["lightgbm==4.7.0", "numpy==2.5.5", "scikit-learn==1.9.1"]
 # ///
-"""B13 FIGS: every figure chapter 6's loop draws, read from the model's files, into web/content/story/loop.figs.json.
+"""B13 and B14 FIGS: every figure chapter 6's loop draws, read from the model's files, into web/content/story/loop.figs.json.
 
     uv run scripts/loop/figs.py            write the file and print what it wrote
     uv run scripts/loop/figs.py --check    write nothing; fail if the file on disk differs (made_at aside)
+
+B14 adds `summit`, the summit night at BCC (docs/briefs/B14-loop-round-2.md, appendix B and C), from two reads that change
+nothing: scripts/loop/room.mjs (the site's own computeForecast for the evening, offline; run here with node, its JSON under
+out/loop-2/figs/) and the checkpoint read below (from docs/briefs/B14/summit_models.py: the day-1 and day-90 checkpoint
+models fitted in memory exactly as model/run.py fits them, asked about a large-event evening at BCC). The checkpoint read
+first prints its parity lines (Rang Panchami's stored numbers and the curve's hits); if they differ from the files, it
+stops and `summit.plan` is left out (beat 6 is then built from `tonight` alone).
 
 Reads only: web/content/model/{bundle,eval,decisions,state}.json, web/content/numbers.json, web/content/places.json,
 web/content/agents.json, web/content/story/loop.json (the bucket names), web/src/components/story/loop/words.ts (the
@@ -330,6 +337,272 @@ def history_rows(state: dict, names_by_id: dict[str, str], n: int = 24) -> list[
              "slot": rows[i]["slot"], "x": rows[i]["x"], "y": None} for i in picked]
 
 
+# ---- B14: the summit night at BCC ----
+
+ROOM_MJS = ROOT / "scripts" / "loop" / "room.mjs"
+ROOM_JSON = ROOT / "out" / "loop-2" / "figs" / "room.json"
+BCC_OWN = ["bcc", "bcc-food-court", "bcc-parking-road", "bcc-gate-2"]
+SHOWN_AGENTS = ["event_ops", "sanitation", "traffic", "women_safety", "streetlights"]
+# Where each of the 18 signals comes from, as the code sets it (web/server/model/live.ts): from the report (its place, its
+# time, its words) or from the city's side (the calendar, the weather, the city's own state).
+FROM = {"c1": "place", "c7": "place", "c14": "place", "c28": "place", "c7_place": "place", "neigh_c7": "place",
+        "hour": "time", "dow": "time", "weekend": "time", "lights_out": "words",
+        "festival": "calendar", "event": "calendar", "crowd": "calendar",
+        "monsoon": "weather", "rain_1d": "weather", "rain_7d": "weather",
+        "backlog": "city", "verified_28d": "city"}
+# The hackathon's own horizon (Build 2036): the third year mark. A constant of the story, not a model figure.
+YEAR_HORIZON = 2036
+WORD_N = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+SHOWN_AT = 1.5  # the brief: a difference gets a figure only when day 90's answer is at least 1.5 times its usual
+
+
+def in10(p: float) -> int:
+    """round(chance * 10) as JavaScript's Math.round does it (no banker's rounding)."""
+    return int(math.floor(p * 10 + 0.5))
+
+
+def room_read() -> dict:
+    """scripts/loop/room.mjs, run with node; its JSON lands under out/loop-2/figs/ (gitignored)."""
+    import subprocess
+    ROOM_JSON.parent.mkdir(parents=True, exist_ok=True)
+    r = subprocess.run(["node", "--experimental-strip-types", "--no-warnings", str(ROOM_MJS), "--json", str(ROOM_JSON)],
+                       cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit(f"figs: room.mjs failed:\n{r.stderr[-2000:]}")
+    return load(ROOM_JSON)
+
+
+def checkpoint_read(dec: dict, numbers: dict) -> tuple[dict | None, list[str]]:
+    """The day-1 and day-90 checkpoint models asked about a large-event evening at BCC (docs/briefs/B14/summit_models.py,
+    folded in). Fitted in memory exactly as model/run.py fits them (the fit is seeded); nothing written under model/.
+    Returns (the read, the parity lines as printed); the read is None when parity fails."""
+    import numpy as np  # noqa: E402
+    s, _, _ = simulated()
+    import common  # noqa: E402
+    import evaluate as E  # noqa: E402
+    from common import A, DEMAND_ALL, NEIGH06, NEIGH15, N_DAYS, P, PIDX, SLOTS, START, TEST_START  # noqa: E402
+    from features import demand_features  # noqa: E402
+
+    IX = {n: i for i, n in enumerate(DEMAND_ALL)}
+    own_m = np.zeros(P, dtype=bool)
+    own_m[[PIDX[x] for x in BCC_OWN]] = True
+    next_to = NEIGH06[PIDX["bcc"]] & ~own_m
+    evening_slots = [SLOTS.index("18-21"), SLOTS.index("21-24")]
+
+    def evening(base, event: bool, lights: int = 0, size: int = 3):
+        X = base.copy()
+        X[..., IX["dow"]] = 0  # 14 Dec 2026 is a Monday
+        X[..., IX["weekend"]] = 0
+        for k in ("monsoon", "rain_1d", "rain_7d", "festival", "event", "crowd"):
+            X[..., IX[k]] = 0
+        if event:
+            crowd = np.zeros(P)
+            crowd[own_m] = size
+            crowd[next_to] = np.maximum(crowd[next_to], size - 1)
+            near = (NEIGH06 & own_m[None, :]).any(axis=1)
+            X[:, :, :, IX["crowd"]] = crowd[None, :, None]
+            X[:, own_m | near | (crowd >= 2), :, IX["event"]] = 1
+        if lights:
+            road = PIDX["bcc-parking-road"]
+            m = NEIGH06[road].copy()
+            m[road] = True
+            X[:, m, :, IX["lights_out"]] += lights
+        return X
+
+    def rang(base, festival: bool):
+        """model/write_decisions.py scenario_features, word for word: the parity check."""
+        X = base.copy()
+        X[..., IX["dow"]] = 5
+        X[..., IX["weekend"]] = 1
+        for k in ("monsoon", "rain_1d", "rain_7d", "festival", "event", "crowd"):
+            X[..., IX[k]] = 0
+        if festival:
+            X[..., IX["festival"]] = 1
+            r = PIDX["rajwada"]
+            near = np.zeros(P, dtype=bool)
+            near[r] = True
+            near |= NEIGH15[r]
+            X[:, near, :, IX["event"]] = 1
+            X[:, near, :, IX["crowd"]] = 3
+        return X
+
+    def predict(res, X):
+        out = np.zeros((A, P, len(SLOTS)))
+        for a in range(A):
+            out[a] = res["models"][a].predict(X[a].reshape(-1, X.shape[-1])).reshape(P, len(SLOTS))
+        return out
+
+    def own(pred, agent: str) -> float:
+        return float(pred[common.AIDX[agent]][own_m][:, evening_slots].sum())
+
+    C = E.counts_tensor(s)
+    cal = s["cal"]
+    size = np.zeros(N_DAYS, dtype=int)
+    for e in cal["events"]:
+        if e["venue"] == "bcc":
+            size[e["day"]] = max(size[e["day"]], e["size"])
+    stored = {1: dec["chief"]["day1"]["numbers"], 90: dec["chief"]["day90"]["numbers"]}
+    out: dict = {"reports": int(s["n_reports"]), "bcc_event_days": {str(k): int((size == k).sum()) for k in (1, 2, 3)},
+                 "bcc_events": [{"date": (START + timedelta(days=int(d))).isoformat(), "size": int(size[d])} for d in range(N_DAYS) if size[d]],
+                 "days": {}}
+    lines: list[str] = []
+    ok = True
+    for c in (1, 90):
+        res = E.run_checkpoint(s, C, c, {})
+        base = demand_features(s, res["launch"])[:, TEST_START]
+        pf, pw = predict(res, rang(base, True)), predict(res, rang(base, False))
+        r = PIDX["rajwada"]
+        area = np.zeros(P, dtype=bool)
+        area[r] = True
+        area |= NEIGH15[r]
+        a = common.AIDX["sanitation"]
+        by = pf[a][area].sum(axis=0)
+        sl = int(np.argmax(by))
+        fest, usual = float(by[sl]), float(pw[a][area][:, sl].sum())
+        times = fest / max(usual, 0.2)
+        line = (f"day {c}: parity: hits {res['pooled']['hits']} of {res['pooled']['of']}; Rang Panchami, Sanitation, {SLOTS[sl]}: "
+                f"{fest:.1f} against a usual {usual:.1f}, {times:.1f} times")
+        lines.append(line)
+        # against the files: decisions.json's stored Rang Panchami and numbers.json's hits
+        n = stored[c]
+        want_hits = int(numbers[f"MODEL_DAY{c}_HITS_N"]), int(numbers[f"MODEL_DAY{c}_HITS_M"])
+        if (int(res["pooled"]["hits"]), int(res["pooled"]["of"])) != want_hits or f"{times:.1f}" != str(n["sanitation_times_usual"]):
+            ok = False
+        if c == 90 and (f"{fest:.1f}" != str(n["sanitation_reports_area"]) or f"{usual:.1f}" != str(n["sanitation_reports_area_usual"])):
+            ok = False
+        seen = size[res["launch"]:TEST_START]
+        row: dict = {"hits": int(res["pooled"]["hits"]), "of": int(res["pooled"]["of"]),
+                     "nights": {"all": int((seen >= 1).sum()), **{str(k): int((seen == k).sum()) for k in (1, 2, 3)}},
+                     "train": {"from": (START + timedelta(days=int(res["launch"]))).isoformat(),
+                               "to": (START + timedelta(days=int(TEST_START - 1))).isoformat()},
+                     "agents": {}}
+        usual_p, event_p, dark_p = predict(res, evening(base, False)), predict(res, evening(base, True)), predict(res, evening(base, True, lights=1))
+        for ag in SHOWN_AGENTS:
+            u, e, d = own(usual_p, ag), own(event_p, ag), own(dark_p, ag)
+            peak = SLOTS[evening_slots[int(np.argmax(event_p[common.AIDX[ag]][own_m][:, evening_slots].sum(axis=0)))]]
+            row["agents"][ag] = {"usual": u, "event": e, "times": e / max(u, 0.2), "peak": peak, "light_out": d, "light_out_times": d / max(e, 0.2)}
+        out["days"][str(c)] = row
+    return (out if ok else None), lines
+
+
+def summit_block(room: dict, ck: dict | None, feats: list[str], names: dict[str, str], bucket_of: dict[str, str]) -> tuple[dict, dict]:
+    """loop.figs.json's `summit` (the brief's contract), and the fig() keys the beats need for its digits."""
+    ev = room["event"]
+    day = date.fromisoformat(room["date"])
+    if list(room["demand_features"]) != list(feats):
+        sys.exit("figs: the forecast's demand features are not the model's 18")
+
+    def value(key: str, x: float, slot: str) -> str:
+        if key == "hour":
+            return hours(slot)
+        if key == "dow":
+            return DOW[int(x)]
+        if key in ("weekend", "festival", "event", "monsoon", "rain_1d"):
+            return "yes" if x else "no"
+        if key == "verified_28d":
+            return f"{round(x * 100)}%"
+        return str(int(x)) if x == int(x) else f"{x:g}"
+
+    reports = []
+    for r in room["reports"]:
+        moved = [{"key": f["name"], "bucket": bucket_of[f["name"]], "name": names[f["name"]], "before": f["before"], "after": f["after"]}
+                 for f in r["moved"] if f["name"] in bucket_of]
+        reports.append({"id": r["id"], "text": r["text"], "at": r["at"], "place_id": r["place_id"], "place": r["place"],
+                        "agents": r["agents"], "slot": r["slot"], "kind": r["kind"], "moved": moved,
+                        "rank": {"before": r["rank"]["before"], "after": r["rank"]["after"], "of": r["rank"]["of"]}})
+    dark = next(r for r in room["reports"] if r["id"] == "dark")
+    by_key = {c["key"]: c["x"] for c in dark["row"]}
+    row = [{"key": k, "bucket": bucket_of[k], "name": names[k], "value": value(k, by_key[k], dark["slot"]), "x": by_key[k], "from": FROM[k]}
+           for _, ks in BUCKETS for k in ks]
+
+    def spots(xs: list[dict]) -> list[dict]:
+        return [{"place_id": x["place_id"], "place": x["place"], "kind": x["kind"], "slot": x["slot"], "chance": x["chance"], "in10": in10(x["chance"])} for x in xs]
+
+    t = room["tonight"]
+    if [x["place_id"] for x in t["with_reports"]] != [x["place_id"] for x in t["with_summit"]]:
+        print("figs: note: tonight's five with the three reports differ from the summit's alone; `with` is with the reports", file=sys.stderr)
+    road = next(x for x in t["parking_road"] if x["signals"] == ["dark_spot"] and x["slot"] == dark["slot"])
+    tonight = {
+        "without": spots(t["without_summit"]), "with": spots(t["with_reports"]),
+        "decisions": [{"agent": d["agent"], "place_id": d["place_id"], "place": d["place"], "what": d["what"], "from": d["from"],
+                       "report": bool(d["yours"]), "crew": d["crew"]} for d in t["decisions"]],
+        "road": {"before": road["before"], "after": road["after"], "in10_before": in10(road["before"]), "in10_after": in10(road["after"])},
+    }
+    if any(x["place_id"] == ev["place_id"] for x in tonight["without"]):
+        print("figs: warning: BCC is in tonight's five without the summit", file=sys.stderr)
+
+    # the checkpoint read
+    plan = None
+    hist = {"bcc_event_days": 0, "small": 0, "medium": 0, "large": 0, "events": []}
+    if ck:
+        bd = ck["bcc_event_days"]
+        hist = {"bcc_event_days": sum(bd.values()), "small": bd["1"], "medium": bd["2"], "large": bd["3"], "events": ck["bcc_events"]}
+        d1, d90 = ck["days"]["1"], ck["days"]["90"]
+        a1, a90 = d1["agents"], d90["agents"]
+        r1, r2 = lambda v: round(v, 1), lambda v: round(v, 2)
+        cand = [("crowd", a90["event_ops"]["times"]), ("garbage", a90["sanitation"]["times"]), ("light", a90["women_safety"]["light_out_times"]),
+                ("traffic", a90["traffic"]["times"]), ("safety", a90["women_safety"]["times"])]
+        shown = [k for k, v in sorted(cand, key=lambda kv: -kv[1]) if r1(v) >= SHOWN_AT]
+
+        def crews(ag: str) -> int:  # model/write_decisions.py crews_for's rule, on the evening's expected reports
+            x = a90[ag]
+            return int(min(3, max(1, math.ceil(max(x["event"], x["light_out"]) / 2.0))))
+
+        plan = {
+            "nights": {"day1": d1["nights"]["all"], "day90": d90["nights"]["all"], "day90_large": d90["nights"]["3"]},
+            "train": {"day1": d1["train"], "day90": d90["train"]},
+            "day1": {"crowd": {"event": r2(a1["event_ops"]["event"]), "usual": r2(a1["event_ops"]["usual"])},
+                     "garbage_times": r1(a1["sanitation"]["times"]), "light_times": r1(a1["women_safety"]["light_out_times"])},
+            "day90": {"crowd": {"event": r2(a90["event_ops"]["event"]), "usual": r2(a90["event_ops"]["usual"]), "times": r1(a90["event_ops"]["times"]),
+                                "from": a90["event_ops"]["peak"].split("-")[0] + ":00"},
+                      "garbage_times": r1(a90["sanitation"]["times"]), "traffic_times": r1(a90["traffic"]["times"]),
+                      "safety_times": r1(a90["women_safety"]["times"]), "light_times": r1(a90["women_safety"]["light_out_times"])},
+            "crews": {ag: crews(ag) for ag in SHOWN_AGENTS},
+            "shown": shown,
+            "read": {c: {ag: {k: (round(v, 4) if isinstance(v, float) else v) for k, v in x.items()} for ag, x in ck["days"][c]["agents"].items()}
+                     for c in ("1", "90")},
+        }
+    summit = {
+        "evening": {"date": room["date"], "weekday": DOW[day.weekday()], "now": room["now_ist"], "event": ev["title"], "place_id": ev["place_id"]},
+        "reports": reports, "row": row, "tonight": tonight, "history": hist,
+    }
+    if plan:
+        summit["plan"] = plan
+
+    def at(i: str) -> str:
+        return next(r["at"] for r in reports if r["id"] == i)
+
+    top = tonight["with"][0]
+    keys = {
+        "SUMMIT_DATE": day_str(room["date"]),
+        "SUMMIT_DAY": day_str(room["date"]).rsplit(" ", 1)[0],
+        "SUMMIT_WEEKDAY": DOW[day.weekday()],
+        "SUMMIT_NOW": room["now_ist"],
+        "SUMMIT_GARBAGE_AT": at("garbage"), "SUMMIT_TRAFFIC_AT": at("traffic"), "SUMMIT_DARK_AT": at("dark"),
+        "SUMMIT_REPORTS_N": str(len(reports)),
+        "SUMMIT_AGENTS_N": str(len({a for r in reports for a in r["agents"]})),
+        "YEAR_NOW": str(day.year), "YEAR_NEXT": str(day.year + 1), "YEAR_HORIZON": str(YEAR_HORIZON),
+        "EVENINGS_N": "10",
+        "TONIGHT_TOP_IN10": str(top["in10"]), "TONIGHT_TOP_IN10_WORD": WORD_N[top["in10"]],
+        "ROAD_BEFORE_IN10": str(tonight["road"]["in10_before"]), "ROAD_AFTER_IN10": str(tonight["road"]["in10_after"]),
+    }
+    if plan:
+        p1, p90 = plan["day1"], plan["day90"]
+        keys.update({
+            "BCC_EVENT_DAYS": str(hist["bcc_event_days"]),
+            "PLAN_DAY1": "1", "PLAN_DAY90": "90",
+            "PLAN_DAY1_NIGHTS": str(plan["nights"]["day1"]), "PLAN_DAY90_NIGHTS": str(plan["nights"]["day90"]),
+            "PLAN_DAY90_LARGE_NIGHTS": str(plan["nights"]["day90_large"]),
+            "PLAN_DAY1_CROWD": str(round(p1["crowd"]["event"])), "PLAN_DAY90_CROWD": str(round(p90["crowd"]["event"])),
+            "PLAN_DAY90_CROWD_USUAL": f"{p90['crowd']['usual']:.1f}",
+            "PLAN_DAY90_CROWD_TIMES": f"{p90['crowd']['times']:.1f}", "PLAN_DAY90_CROWD_FROM": p90["crowd"]["from"],
+            "PLAN_DAY90_GARBAGE_TIMES": f"{p90['garbage_times']:.1f}", "PLAN_DAY90_LIGHT_TIMES": f"{p90['light_times']:.1f}",
+            "PLAN_DAY90_TRAFFIC_TIMES": f"{p90['traffic_times']:.1f}", "PLAN_DAY90_SAFETY_TIMES": f"{p90['safety_times']:.1f}",
+            "PLAN_DAY1_GARBAGE_TIMES": f"{p1['garbage_times']:.1f}", "PLAN_DAY1_LIGHT_TIMES": f"{p1['light_times']:.1f}",
+        })
+    return summit, keys
+
+
 def main() -> None:
     check = "--check" in sys.argv
     paths = {k: CONTENT / p for k, p in {
@@ -443,6 +716,16 @@ def main() -> None:
         "RANG_TRAIN_FROM": day_str(c90["train"]["from"]),
         "RANG_TRAIN_TO": day_str(c90["train"]["to"]),
     }
+    # B14: the summit night at BCC
+    room = room_read()
+    ck, parity = checkpoint_read(dec, numbers)
+    bucket_of = {k: b for b, ks in BUCKETS for k in ks}
+    summit, skeys = summit_block(room, ck, feats, names, bucket_of)
+    dup = sorted(set(skeys) & set(keys))
+    if dup:
+        sys.exit(f"figs: summit keys repeat round 1's: {dup}")
+    keys.update(skeys)
+
     clash = sorted(set(keys) & set(numbers))
     if clash:
         sys.exit(f"figs: keys already in numbers.json: {clash}")
@@ -450,9 +733,9 @@ def main() -> None:
         print("figs: warning: day 1's answer does not call itself a guess; RANG_DAY1_WORD is empty", file=sys.stderr)
 
     out = {
-        "_note": "B13 FIGS. Written by `uv run scripts/loop/figs.py`, never by hand. Simulated history, real model.",
+        "_note": "B13 and B14 FIGS. Written by `uv run scripts/loop/figs.py`, never by hand. Simulated history, real model. `summit` is one offline run of the site's own forecast for a sample evening, and the checkpoint models asked about it.",
         "made_at": datetime.now(timezone(timedelta(hours=5, minutes=30))).isoformat(timespec="seconds"),
-        "from": [rel(p) for p in paths.values()] + [rel(WORDS_TS), "model/sim.py"],
+        "from": [rel(p) for p in paths.values()] + [rel(WORDS_TS), "model/sim.py", rel(ROOM_MJS), "model/evaluate.py run_checkpoint"],
         "keys": keys,
         "signals": {"buckets": buckets, "names": {k: names[k] for k in flat}},
         "places": place_points(places),
@@ -467,6 +750,7 @@ def main() -> None:
         "trees_total": trees_total,
         "curve": curve,
         "rang": rang,
+        "summit": summit,
     }
     if agent_ids:
         out["agents"] = agent_ids
@@ -501,6 +785,32 @@ def main() -> None:
     print(f"  rang      {rang['date']}: day 1 {rang['day1']['times_usual']}x ({word1 or 'no word'}), day 90 {rang['day90']['times_usual']}x, "
           f"{rang['day90']['reports']} vs {rang['day90']['usual']}, {rang['day90']['crews']} crews {rang['day90']['slot']}")
     print(f"            day 90 trained {c90['train']['from']} to {c90['train']['to']}: seen {seen}; in the test: {in_test}")
+    for line in parity:
+        print(f"  parity    {line}")
+    print(f"  parity    {'held' if ck else 'FAILED: summit.plan left out; beat 6 is built from tonight alone'}"
+          f" (decisions.json: day 1 {n1['sanitation_times_usual']}x; day 90 {n90['sanitation_reports_area']} against {n90['sanitation_reports_area_usual']}, {n90['sanitation_times_usual']}x;"
+          f" numbers.json: hits {numbers['MODEL_DAY1_HITS_N']} and {numbers['MODEL_DAY90_HITS_N']} of {numbers['MODEL_DAY90_HITS_M']})")
+    sm = summit
+    print(f"  summit    {sm['evening']['weekday']} {sm['evening']['date']} at {sm['evening']['place_id']}, asked at {sm['evening']['now']}: {sm['evening']['event']}")
+    for r in sm["reports"]:
+        print(f"            {r['at']} {r['place']} -> {' + '.join(r['agents'])} ({r['slot']}); moved "
+              + ", ".join(f"{m['key']} {m['before']} to {m['after']}" for m in r["moved"])
+              + f"; list {r['rank']['before']} to {r['rank']['after']} of {r['rank']['of']}")
+    print("  row       " + ", ".join(f"{c['key']}={c['value']} ({c['from']})" for c in sm["row"]))
+    for k in ("without", "with"):
+        print(f"  tonight   {k:7s} " + " | ".join(f"{x['place']} ({x['kind']}, {x['slot']}) {x['chance']} = {x['in10']} of 10" for x in sm["tonight"][k]))
+    print("  decisions " + " | ".join(f"{d['what']} from {d['from']}{' (a report)' if d['report'] else ''}" for d in sm["tonight"]["decisions"]))
+    rd = sm["tonight"]["road"]
+    print(f"  road      another dark-road report on the parking road: {rd['before']} to {rd['after']} ({rd['in10_before']} to {rd['in10_after']} of 10)")
+    if "plan" in sm:
+        pl = sm["plan"]
+        print(f"  plan      nights seen at BCC: day 1 {pl['nights']['day1']}, day 90 {pl['nights']['day90']} ({pl['nights']['day90_large']} large)")
+        print(f"            day 1: crowd {pl['day1']['crowd']['event']} against {pl['day1']['crowd']['usual']}; garbage {pl['day1']['garbage_times']}x; light out {pl['day1']['light_times']}x")
+        print(f"            day 90: crowd {pl['day90']['crowd']['event']} against {pl['day90']['crowd']['usual']}, {pl['day90']['crowd']['times']}x from {pl['day90']['crowd']['from']}; "
+              f"garbage {pl['day90']['garbage_times']}x; traffic {pl['day90']['traffic_times']}x; women's safety {pl['day90']['safety_times']}x; light out {pl['day90']['light_times']}x")
+        print(f"            crews {pl['crews']}; shown (at least {SHOWN_AT}x, the model's order): {pl['shown']}")
+    h2 = sm["history"]
+    print(f"  bcc       event days in the half year: {h2['bcc_event_days']} ({h2['small']} small, {h2['medium']} medium, {h2['large']} large)")
     print(f"  keys      {len(keys)}: " + ", ".join(f"{k}={v}" for k, v in keys.items()))
 
 
