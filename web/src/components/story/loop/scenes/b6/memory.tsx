@@ -161,11 +161,11 @@ function placeOf(i: number, t: number): { x: number; y: number; s: number; o: nu
   if (t < M.wrap) return { x: r.x, y: r.y + 22 * (1 - rise), s: r.s, o: rise * o0 }
   // A row at a time, the far rows first: each frame lifts off on its own arc (the centre of its row a little before
   // its ends), passes its place by a hair and settles back; the far rows come out of the dark as they fly.
-  const start = M.wrap + (ROWS - 1 - row) * M.rowGap + 90 * Math.min(1, Math.abs(r.x - SAFE_W / 2) / 700)
+  const start = M.wrap + (thetaOf(i) / TAU) * M.stream // one ordered stream from tonight, round the loop
   const m = CAM(ph(t, start, M.rowDur))
   const q = orbitAt(i)
   const dx = q.x - ORBIT.cx, dy = q.y - ORBIT.cy, d = Math.hypot(dx, dy) || 1
-  const out = Math.sin(Math.PI * m) * 90 - 10 * Math.sin(Math.PI * ph(t, start + M.rowDur - 120, 300))
+  const out = Math.sin(Math.PI * m) * 36 - 8 * Math.sin(Math.PI * ph(t, start + M.rowDur - 120, 300))
   return { x: mix(r.x, q.x, m) + (dx / d) * out, y: mix(r.y, q.y, m) + (dy / d) * out - 40 * Math.sin(Math.PI * m), s: mix(r.s, q.s, m), o: mix(o0, 1, m) }
 }
 

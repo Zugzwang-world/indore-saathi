@@ -386,10 +386,16 @@ const SAFE = { at: R.arrive + 200, ease: 2400, stop: 4400, skip: 2400 } // she c
 const SAFE_GO = roadWomanAtEase(SAFE.stop).x
 function Safe({ t, life, nP, lamp }: { t: number; life: number; nP: number; lamp: number }): ReactElement | null {
   if (t < SAFE.at) return null
-  const k = Math.min(t - SAFE.at, SAFE.stop)
+  const k = Math.min(t - SAFE.at + SAFE.skip, SAFE.stop)
   const wy = A.woman.y + 6, sw = WC * sAt(wy)
   const x0 = A.woman.x + 40 - SAFE_GO * sw
-  const w = roadWomanAtEase(k, SAFE.ease, life)
+  const w0 = roadWomanAtEase(k, SAFE.ease, life)
+  // Nobody had to report it: stopped in the lamp's pool, her phone still in her hand, she glances up at the working lamp,
+  // across at the emptied bin, and puts the phone away.
+  const stop = SAFE.at + SAFE.stop - SAFE.skip
+  const glance = -0.9 * Math.sin(Math.PI * ph(t, stop + 100, 600)) + 0.9 * Math.sin(Math.PI * ph(t, stop + 650, 600))
+  const phone = 1 - ph(t, stop + 1250, 450, SMALL)
+  const w = { ...w0, pose: { ...w0.pose, phone, glow: 0.6 * phone, eyes: glance, eyesY: t > stop ? -0.4 * Math.sin(Math.PI * ph(t, stop + 100, 600)) : 0.6 } }
   const light = lamp > 0.5 ? POOL_LIGHT : undefined
   return (
     <g opacity={shown(t, SAFE.at, 240)}>
@@ -418,7 +424,7 @@ const SHOWN = (k: string) => HOLD.has(k)
  */
 function Figures({ t, say, order }: { t: number; say: (k: string) => string; order: string[] }): ReactElement {
   const at: Record<string, { p: [number, number]; to: [number, number]; t: number }> = {
-    light: { p: cam(BULB.x + 230, BULB.y + 10), to: cam(BULB.x + 24, BULB.y + 4), t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K },
+    light: { p: cam(BULB.x + 250, BULB.y - 96), to: cam(BULB.x + 22, BULB.y - 8), t: RELIGHT_AT + LADDER.plan.on / RELIGHT_K },
     crowd: { p: cam(A.gate2.x + 40, 560), to: cam(A.gate2.x + 40, 640), t: R.arrive + 700 },
   }
   const crowdAt = at.crowd.t
@@ -429,7 +435,7 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
         if (!a) return null
         const [l1, l2] = twoLines(say(k))
         const o = k === 'light' ? shown(t, a.t, 320, Math.min(a.t + 1800, crowdAt - 500), 400) : shown(t, a.t, 320)
-        const z = k === 'crowd' ? FIG_SIZE.lead : FIG_SIZE.rest
+        const z = FIG_SIZE.lead // each figure large in its own moment
         const [x, y] = [Math.min(SAFE_W - 220, Math.max(220, a.p[0])), a.p[1]]
         const y1 = l2 ? y - z[1] * 0.9 : y
         const y2 = y1 + z[0] * 0.5 + z[1] * 0.75
