@@ -801,3 +801,26 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - 6.1: Tonight flies into the ribbon at History and the ribbon gains one; one ribbon, the same as beat 3's, wrapped round the ring, with the 13 BCC nights large and warm and the rest small beads; the year row on with 2027 lighting at the hold.
   - 6.2: the loop shrinks to the thumbnail as the chief steps out; 1 pin and 1 crew against 19 pins and 3 crews drawn inside the clouds; the 13 nights fanned larger from the lantern; one line under each cloud, with ×1.9 tags on the lamp and bin inside.
   - 6.3: the clock at 17:30 with hands during the set-up; the lamp dark, then fixed, then lit, then labelled; all four actions with crew counts from `summit.plan.crews`; staggered arrivals and a usual evening first; the end lines larger; the last motion is the woman walking under the fixed lamp.
+- 03:16 **S1's list 7 merged** (`bf5d693`). 1.2's end frame is the gate's beat 1 poster:
+  - three cream report cards ("Bins overflowing", "Jam at Gate 2", "Dark road") with their places, right of the rail;
+  - lines in each report's colour from the card to the chief and on to the agent who took it;
+  - tonight's four agents lit in front, Water, Roads, Emergency and Event ops dim and named behind;
+  - "Eight AI agents. Four take tonight's reports." under them;
+  - each card stays up until its own agent lights (the pairing lag fixed).
+  
+  5.1's end frame ranks BCC's 9 of 10 evenings against Rajwada food stalls, Rajendra Nagar and Sarafa Bazaar at 8 of 10 and Bengali Square at 7 of 10. In 5.2, history is a stack of 1.1's own cards stamped "Fixed". Overlap shows 0 at every end frame at three sizes, and words 0 on 12 screens. Not built yet: the phrase lifting off its card to become the chip; her face lit by her phone; a match cut on the gate arch (5.2 pushes through BCC's glow instead).
+- 03:16 **Round 6 stranger on beats 1 and 5: 4 of 4.** 1.2: "The reports fly to a lantern-headed 'chief' figure, who reads each one, highlights the key words and hands it to the right department robot (Sanitation, Traffic, Women safety, Streetlights), ending with 'Eight AI agents. Four take tonight's reports.'" 5.1: "a row of ten lamps fills in to show that on 9 of 10 evenings like this one a report comes from BCC, with each other spot getting its own score out of 10."
+- 03:16 **GATE's second dry run** on preview `c8b704f` at 1440x900 (built before S4's list 7 and LOOP's list 9 merged): **142 pass, 7 fail.** The M3 large-loop check on 6.1, the "right now" check and the 6.3 numbers check now pass.
+  - **The 7 fails:**
+    - M1: no year row on the arrival.
+    - M3: words under the rail on 2.1, 2.2, 4.1 and 4.3 (with S2 and S3).
+    - M3: 2.2's "Dec 14" off the right edge.
+    - M6: the proof line missing on 6.3.
+  - The M1 and M6 fails come from a build that predates LOOP's list 9 (years from 1.3 s) and S4's list 7 (both lines on 6.3). They are checked again on the next preview.
+  - **M8, the new `loop2-timed.mjs`:**
+    - The timed run passes: 109.0 s by the steps' lengths, 110.5 s measured, and the closing page built 7.1 s after the press.
+    - **The frame budget fails on 9 of 14 steps** at 1920x1080 (`capture.mjs perf --gpu`). By median and worst frame: 1.1 17.1 and 110 ms; 1.2 19.3 and 93; 2.2 11 and 41; 4.1 8 and 35; 5.1 16.4 and 81; 5.2 17 and 90; 6.1 29.1 and 126; 6.2 25.1 and 133; 6.3 18.2 and 159.
+    - The Mac was busy with four lanes filming at the time, so the figures are high, but the margin is too large to blame on that alone.
+- 03:16 **Calls.**
+  - The frame budget is now the second risk after M7. KIT, which built the light layer and the perf tool, gets a perf pass: find what costs on the failing steps, fix what is in the kit, and give each lane its own hot spots. The lanes fix their scenes in their next lists.
+  - "Each new tree corrects the last" and "How long to fix?" are appendix A's own words (brief lines 812 and 825), not the banned claim "correct" or the time-to-fix panel. GATE's check allows both phrases.
