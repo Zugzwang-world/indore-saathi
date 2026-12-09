@@ -4,7 +4,7 @@
 // then an arc down into the vessel (up slowly, down fast), trailing light. Once its pieces have gone the paper settles
 // and dims; in step 2 it folds into the row's head chip. Pure: a picture of t.
 import type { Summit, SummitReportId } from '../../data'
-import { AGENT_COLOR, CardWords, ReportCard, cardGeom, cardSpanAt, measure } from '../../cast'
+import { AGENT_COLOR, Bin, Car, CardWords, ReportCard, StreetLamp, cardGeom, cardSpanAt, measure } from '../../cast'
 import { PAL } from '../../cast/things/base'
 import { FONT_DISPLAY, tf } from '../../engine/kit'
 import { phase, track } from '../../kit'
@@ -42,7 +42,7 @@ export function cardAt(t: number, pass: Pass): { x: number; y: number; s: number
     x = CARD.x; y = CARD.y; s = lerp(1.26, CARD.s, k); r = lerp(-3, 0, k)
     // its pieces gone, the paper settles a little and dims
     const settle = phase(t, flyEnd(pass.pieces[2]), 600, 'inOut')
-    y += 14 * settle; dim = 1 - 0.5 * settle
+    y += 14 * settle; dim = 1 - 0.65 * settle
   } else {
     const a = ARRIVE[pass.id as 'garbage' | 'traffic']
     const p = phase(t, a.at, a.dur, 'out')
@@ -123,16 +123,18 @@ function PieceText({ v }: { v: PieceView }) {
   )
 }
 
-/** A row's head: the report's own small chip, its agent's colour at the left edge, its time large enough to read. */
-export function HeadChip({ x, y, o = 1, time, color }: { x: number; y: number; o?: number; time: string; color: string }) {
+/** A row's head: the report's own thing (the bin, the stuck car, the dark lamp) on a small plate in its agent's colour, so
+ *  three different problems are seen giving the same shape. */
+export function HeadChip({ x, y, o = 1, id, color }: { x: number; y: number; o?: number; id: SummitReportId; color: string }) {
   if (o <= 0) return null
   return (
     <g transform={tf(x, y)} opacity={o}>
-      <ellipse cx={0} cy={4} rx={86} ry={40} fill={color} opacity={0.14} />
-      <rect x={-64} y={-27} width={128} height={54} rx={14} fill={PAL.paper} />
-      <rect x={-64} y={-27} width={12} height={54} rx={6} fill={color} />
-      <text x={6} y={12} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={900} fontSize={34} fill={PAL.paperInk}
-        style={{ fontVariantNumeric: 'tabular-nums' }}>{time}</text>
+      <ellipse cx={0} cy={4} rx={70} ry={40} fill={color} opacity={0.16} />
+      <rect x={-40} y={-28} width={80} height={56} rx={14} fill="#1D1636" />
+      <rect x={-40} y={-28} width={8} height={56} rx={4} fill={color} />
+      {id === 'garbage' && <Bin x={4} y={22} s={0.3} full={1} />}
+      {id === 'traffic' && <Car x={4} y={16} s={0.24} lights={1} />}
+      {id === 'dark' && <StreetLamp x={4} y={24} s={0.15} on={0} pool={false} face={false} />}
     </g>
   )
 }
@@ -148,7 +150,9 @@ export function PassCard({ t, id, sm, reads, show = 1 }: { t: number; id: Summit
   const lifted = (from: Piece['from']) => { const pc = pass.pieces.find((q) => q.from === from); return pc ? t >= pc.lift : false }
   const rg = wordsRange(id, rep.text)
   const wordsPc = pass.pieces.find((q) => q.from === 'words')
-  const gone: [number, number][] = rg && lifted('words') ? [rg] : []
+  // the dark road's card, its pieces gone, holds no words: an emptied, dim paper (the brief's hold)
+  const emptied = id === 'dark' && wordsPc ? t >= flyEnd(wordsPc) + 150 : false
+  const gone: [number, number][] = emptied ? [[0, 999]] : rg && lifted('words') ? [rg] : []
   const hot = rg && wordsPc && t >= wordsPc.red && !lifted('words') ? rg : undefined
   const hotK = wordsPc ? phase(t, wordsPc.red, wordsPc.redDur, 'out') : 0
   const paper = 1 - c01(card.fold / 0.6)
@@ -172,7 +176,7 @@ export function PassCard({ t, id, sm, reads, show = 1 }: { t: number; id: Summit
           )}
         </g>
       )}
-      {chip > 0 && <HeadChip x={lerp(card.x, head.x, chip)} y={lerp(card.y, head.y, chip)} o={chip} time={rep.at} color={color} />}
+      {chip > 0 && <HeadChip x={lerp(card.x, head.x, chip)} y={lerp(card.y, head.y, chip)} o={chip} id={id} color={color} />}
       {views.map(({ pc, v }) => v && t >= pc.lift && (pc.from === 'words' && t < flyStart(pc)
         ? <CardWords key={pc.from} x={v.x - (measure(v.text, 28, 800) * (v.size / 28)) / 2} y={v.y} s={v.size / 28} r={v.r} text={v.text} hot={1} o={v.o} />
         : <PieceText key={pc.from} v={v} />))}

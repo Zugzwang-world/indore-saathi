@@ -15,14 +15,16 @@ import { Room } from '../b2/room'
 import { SignalsFig } from '../b2/same18'
 import { B3_LAST_SHOT, TONIGHT_ROWS } from './geom'
 import { History, LIFT, TONIGHT_AT, UNIT, Wall } from './history'
+import { slotOf } from './row'
 import { PutIn } from './put-in'
 
 const ids = stepsOf(3).map((s) => s.id)
 export const STEP1_END = 8000
 export const STEP2_END = 16000
-const PAN = { at: 200, dur: 1300 }
-const REST = { x: 1300, y: 752, s: 0.42 }
-const lerp = (a: number, b: number, p: number) => a + (b - a) * p
+/** Out of beat 2's bay into the great arch's: the camera pulls back while the arch's bay comes up through the same near
+ *  arcade (both bays sit in it alike, so the piers hold still): no pan, nothing sweeps the frame. */
+const XF = { at: 450, dur: 750 }
+const PULL = { at: 150, dur: 1250 }
 const IDS = ['garbage', 'traffic', 'dark'] as const
 const B2_END = B2_SHOTS[B2_SHOTS.length - 1]
 const sayB2 = (k: string) => sayBeat(2, k)
@@ -30,9 +32,9 @@ const sayB2 = (k: string) => sayBeat(2, k)
 /** Beat 3's camera: from beat 2's last shot, along the arcade to the arch; in on the one row; back for the many. */
 export const SHOTS = [
   { at: 0, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
-  { at: PAN.at, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
-  { at: PAN.at + PAN.dur, x: 800, y: 470, zoom: 1.28, ease: 'inOut' as const },
-  { at: 8800, x: 800, y: 470, zoom: 1.28 },
+  { at: PULL.at, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
+  { at: PULL.at + PULL.dur, x: 800, y: 470, zoom: 1.12, ease: 'inOut' as const },
+  { at: 8800, x: 800, y: 470, zoom: 1.12 },
   { at: UNIT.at + 400, x: 800, y: 430, zoom: 1.25, ease: 'inOut' as const },
   { at: 12350, x: 800, y: 430, zoom: 1.25 },
   { at: 13300, x: 800, y: 540, zoom: 1.2, ease: 'inOut' as const },
@@ -40,49 +42,64 @@ export const SHOTS = [
   { at: STEP2_END - 1200, ...B3_LAST_SHOT, ease: 'inOut' as const },
 ]
 
-/** Where tonight's rows are at t: carried through the pan, resting at the foot of the bay in step 1, then to the floor
- *  below the wall. */
+/** Where tonight's rows are at t: beat 2's three leave with its bay; they come back only when the wall is done, rising
+ *  into place below it, each named by its place and its time slot like every other row. */
 function rowsAt(t: number, i: number) {
   const id = IDS[i]
-  const settle = phase(t, PAN.at + 300 + (2 - i) * 60, 1200, 'soft') // the lowest row leads, so they never cross
-  const land = phase(t, TONIGHT_AT + i * 120, 750, 'out')
-  // as one group: the middle row leads, the others keep their places at the group's scale
-  let x = lerp(ROW.x, REST.x, settle)
-  let s = lerp(ROW.s, REST.s, settle)
-  let y = lerp(ROW.y.traffic, REST.y, settle) + (ROW.y[id] - ROW.y.traffic) * (s / ROW.s)
-  if (land > 0) {
-    x = lerp(x, TONIGHT_ROWS.x, land); y = lerp(y, TONIGHT_ROWS.y[id], land) - Math.sin(Math.PI * land) * 70; s = lerp(s, TONIGHT_ROWS.s, land)
-  }
-  return { x, y, s, warm: phase(t, TONIGHT_AT + 500 + i * 120, 400, 'out') }
+  const leave = 1 - phase(t, 0, 380, 'in')
+  if (leave > 0) return { x: ROW.x, y: ROW.y[id], s: ROW.s, o: leave, warm: 0, named: 0 }
+  const land = phase(t, TONIGHT_AT + i * 120, 650, 'out')
+  return { x: TONIGHT_ROWS.x, y: TONIGHT_ROWS.y[id] + 60 * (1 - land), s: TONIGHT_ROWS.s, o: land, warm: phase(t, TONIGHT_AT + 400 + i * 120, 400, 'out'), named: phase(t, TONIGHT_AT + 300 + i * 120, 350, 'out') }
 }
 
 function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
-  const pan = phase(t, PAN.at, PAN.dur, 'inOut')
+  const xf = phase(t, XF.at, XF.dur, 'inOut')
   const signals = 1 - phase(t, 0, 320, 'in')
+  const railL = TONIGHT_ROWS.x - 394 * TONIGHT_ROWS.s, railR = TONIGHT_ROWS.x + 394 * TONIGHT_ROWS.s
   const wallO = phase(t, 12150, 450, 'out') * (1 - 0.45 * phase(t, LIFT.at, 500, 'inOut'))
   return (
     <g>
     <BeadDefs />
     <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
-      <MachineSet part="history" view={view} at={pan} uid={uid}>
-        {pan < 1 && <g transform={`translate(${-pan * 1600} 0)`}><Room say={sayB2} life={life} uid={`${uid}-b2`} /></g>}
-        {/* the wall of nights comes up as the one row flies into its window */}
-        {wallO > 0 && <g opacity={wallO}><Wall t={t} sm={sm} /></g>}
-      </MachineSet>
+      {xf < 1 && (
+        <MachineSet part="buckets" view={view} uid={`${uid}-b2`}>
+          <Room say={sayB2} life={life} uid={`${uid}-b2r`} />
+        </MachineSet>
+      )}
+      {xf > 0 && (
+        <g opacity={xf}>
+          <MachineSet part="history" view={view} uid={uid}>
+            {/* the wall of nights comes up as the one row flies into its window */}
+            {wallO > 0 && <g opacity={wallO}><Wall t={t} sm={sm} /></g>}
+          </MachineSet>
+        </g>
+      )}
       <PutIn t={t} life={life} say={say} />
       <History t={t} say={say} sm={sm} />
       {IDS.map((id, i) => {
         const r = rowsAt(t, i)
-        return <CarriedRow key={id} id={id} sm={sm} x={r.x} y={r.y} s={r.s} warm={r.warm} />
+        const rep = sm.reports.find((q) => q.id === id)
+        return (
+          <g key={id}>
+            <CarriedRow id={id} sm={sm} x={r.x} y={r.y} s={r.s} o={r.o} warm={r.warm} chip={r.named > 0 ? 0 : 1} />
+            {r.named > 0 && rep && (
+              <g opacity={r.named}>
+                <Label x={railL - 18} y={r.y + 11} text={rep.place} size={32} anchor="end" weight={800} />
+                <Label x={railR + 18} y={r.y + 11} text={slotOf(rep.slot)} size={32} anchor="start" fill={MUTED} />
+              </g>
+            )}
+          </g>
+        )
       })}
       {/* beat 2's figure, leaving */}
       <SignalsFig k={1} o={signals} text={sayBeat(2, 'signals')} />
-      <Label x={TONIGHT_ROWS.x - 466 * TONIGHT_ROWS.s - 76} y={TONIGHT_ROWS.y.traffic + 12} text={say('tonight')} size={36} anchor="end" fill="#FFB547"
-        o={phase(t, TONIGHT_AT + 800, 400, 'out')} />
+      <Label x={railR + 18} y={TONIGHT_ROWS.y.garbage - 46} text={say('tonight')} size={36} anchor="start" fill="#FFB547" weight={800}
+        o={phase(t, TONIGHT_AT + 700, 400, 'out')} />
       {/* the honest label, cut into the arch's plinth: always in view, never under tonight's rows */}
-      <Label x={300} y={746} text={say('label')} size={30} anchor="start" fill={MUTED} long o={phase(t, PAN.at + PAN.dur, 400, 'out')} />
+      <Label x={300} y={746} text={say('label')} size={30} anchor="start" fill={MUTED} long o={phase(t, XF.at + XF.dur, 400, 'out')} />
       <Lights blur={12} strength={0.9} mode="screen">
-        <MachineLights part="history" at={pan} />
+        {xf < 1 && <g opacity={1 - xf}><MachineLights part="buckets" /></g>}
+        {xf > 0 && <g opacity={xf}><MachineLights part="history" /></g>}
       </Lights>
     </Camera>
     </g>

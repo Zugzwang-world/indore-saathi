@@ -41,7 +41,7 @@ export function CarriedRow({ id, sm, x, y, s = 1, o = 1, warm = 0, chip = 1 }: {
       })}
       {chip > 0 && rep && (
         <g transform={tf(x - 466 * s, y, s)} opacity={chip}>
-          <HeadChip x={0} y={0} time={rep.at} color={AGENT_COLOR[agent]} />
+          <HeadChip x={0} y={0} id={id} color={AGENT_COLOR[agent]} />
         </g>
       )}
     </g>

@@ -69,8 +69,8 @@ export function Label({ x, y, text, size = 34, anchor = 'middle', o = 1, fill = 
  * A moved signal's name with its before and after: "lights out nearby" over a dim "0", a small drawn arrow, and the
  * after in amber, counting in at k (0..1). A leader drops to the bead. Digits never bounce.
  */
-export function Callout({ x, y, name, before, after, k, o = 1, to }: {
-  x: number; y: number; name: string; before: string; after: string; k: number; o?: number; to?: { x: number; y: number }
+export function Callout({ x, y, name, before, after, k, o = 1, anchor = 'middle' }: {
+  x: number; y: number; name: string; before: string; after: string; k: number; o?: number; anchor?: 'start' | 'middle' | 'end'
 }) {
   if (o <= 0 || !name) return null
   const show = Math.min(1, k * 3)
@@ -79,9 +79,9 @@ export function Callout({ x, y, name, before, after, k, o = 1, to }: {
   // rises and fades as the new one comes up, amber.
   return (
     <g opacity={o * show}>
-      <Label x={x} y={y} text={name} size={30} fill={INK} weight={800} to={to ? [to.x, to.y - 30] : undefined} />
-      <Label x={x} y={y + 44 - 14 * a} text={before} size={34} fill={MUTED} weight={800} o={1 - a} />
-      <Label x={x} y={y + 44 + 14 * (1 - a)} text={after} size={38} fill={AMBER} weight={900} o={a} />
+      <Label x={x} y={y} text={name} size={36} fill={INK} weight={800} anchor={anchor} />
+      <Label x={x} y={y + 54 - 16 * a} text={before} size={44} fill={MUTED} weight={800} o={1 - a} anchor={anchor} />
+      <Label x={x} y={y + 54 + 16 * (1 - a)} text={after} size={50} fill={AMBER} weight={900} o={a} anchor={anchor} />
     </g>
   )
 }

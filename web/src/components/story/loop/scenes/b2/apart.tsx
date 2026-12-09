@@ -7,12 +7,11 @@
 import type { Summit } from '../../data'
 import { phase } from '../../kit'
 import { landOf } from './beads'
-import { CARD, PASSES, WINDOW, slotAt, STEP1_END } from './model'
-import { Callout, Label, MUTED } from './props'
+import { CARD, PASSES, WINDOW, STEP1_END, flyEnd } from './model'
+import { Callout, Label } from './props'
 
-/** The card's words step out while the city has the stage (the camera is on the window; they would hang cut at the
- *  frame's edge), and come back for the hold. */
-export const cardWordsAt = (t: number) => 1 - phase(t, PASSES.dark.city - 650, 300, 'in') + phase(t, 7350, 400, 'out')
+/** The card's own words (its labels): the camera pulls back rather than panning, so they stay whole in frame throughout. */
+export const cardWordsAt = (_t: number) => 1
 
 /** The staging light: the room dims while the dark road's pieces lead, and comes back after the city has spoken. */
 export const dimAt = (t: number) => 1 - 0.4 * phase(t, 500, 300, 'inOut') + 0.4 * phase(t, PASSES.dark.city - 400, 400, 'inOut')
@@ -36,10 +35,11 @@ export function windowAt(t: number, sm: Summit): { tip: number; ticks: number; l
 }
 
 /** The three moved signals the brief names, each with its before and after, landing as its bead does. */
-const CALLOUTS: { key: string; x: number; y: number }[] = [
-  { key: 'c1', x: 300, y: 486 },
-  { key: 'lights_out', x: 1170, y: 486 },
-  { key: 'backlog', x: 1432, y: 486 },
+const CALLOUTS: { key: string; x: number; y: number; anchor: 'middle' | 'end' }[] = [
+  { key: 'c1', x: 300, y: 410, anchor: 'middle' },
+  { key: 'lights_out', x: 1300, y: 410, anchor: 'middle' },
+  // the city's count of open issues here goes up by one: by its board, in the window
+  { key: 'backlog', x: 1412, y: 286, anchor: 'end' },
 ]
 
 export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) => string }) {
@@ -47,26 +47,19 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
   if (!dark) return null
   const leave = 1 - phase(t, STEP1_END, 320, 'in')
   if (leave <= 0) return null
-  const place = PASSES.dark.pieces[0]
   const words = PASSES.dark.pieces[2]
   return (
     <g>
-      <Label x={CARD.x - 260} y={160} text={say('from_report')} size={34} anchor="start" o={leave * cardWordsAt(t) * phase(t, place.lift, 320, 'out')} />
-      <Label x={WINDOW.x - 104} y={214} text={say('from_city')} size={40} anchor="end" weight={800} o={leave * phase(t, PASSES.dark.city - 500, 360, 'out')} />
-      <Label x={CARD.x + 260} y={CARD.y + 152} text={say('reads')} size={30} anchor="end" fill={MUTED} o={leave * cardWordsAt(t) * phase(t, words.red - 200, 320, 'out')} />
+      <Label x={WINDOW.x - 104} y={206} text={say('from_city')} size={40} anchor="end" weight={800} o={leave * phase(t, PASSES.dark.city - 500, 360, 'out')} />
+      {/* honest, while it happens: Claude reads the words */}
+      <Label x={CARD.x + 360} y={CARD.y + 12} text={say('reads')} size={34} anchor="start" weight={800} o={leave * phase(t, words.red - 300, 320, 'out') * (1 - phase(t, flyEnd(words) + 300, 400, 'in'))} />
       {CALLOUTS.map((c) => {
         const m = dark.moved.find((q) => q.key === c.key)
         if (!m) return null
         const land = landOf(sm, 'dark', c.key)
-        const cells = sm.row
-        const cell = cells.findIndex((q) => q.key === c.key)
-        if (cell < 0) return null
-        const bucket = cells[cell].bucket
-        const k = cells.filter((q, i) => q.bucket === bucket && i < cell).length
-        const slot = slotAt(bucket, k)
         return (
-          <Callout key={c.key} x={c.key === 'c1' ? c.x : slot.x + (c.key === 'lights_out' ? 96 : -96)} y={c.y} name={m.name} before={String(m.before)} after={String(m.after)}
-            k={phase(t, land, 500, 'linear')} o={leave * phase(t, land - 900, 300, 'out')} to={slot} />
+          <Callout key={c.key} x={c.x} y={c.y} anchor={c.anchor} name={m.name} before={String(m.before)} after={String(m.after)}
+            k={phase(t, land, 500, 'linear')} o={leave * phase(t, land - 500, 300, 'out')} />
         )
       })}
     </g>

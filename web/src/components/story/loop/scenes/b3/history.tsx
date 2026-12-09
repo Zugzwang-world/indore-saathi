@@ -7,33 +7,28 @@
 //   wall: the row S3's beat 4 lifts on (row.ts's LIFTED_ROW).
 import type { ReactElement } from 'react'
 import type { Summit } from '../../data'
-import { LAMP, TIME, WOOD } from '../../art'
-import { tint } from '../../cast/things/base'
+import { CLOTH, LAMP, TIME, WOOD, mixLab } from '../../art'
 import { NightTile, Pin } from '../../cast'
-import { figs, say as sayBeat } from '../../figs'
+import { figs, say as sayBeat, type FigRow } from '../../figs'
 import { Count, phase } from '../../kit'
 import { cellDx } from '../b2/model'
 import { Bead, INK, Label, MUTED } from '../b2/props'
 import { Rail } from '../b2/rows'
 import { NIGHT, TONIGHT_WIN, WINDOWS } from './geom'
-import { GHOST_ROWS, LIFT, NIGHT_I, NIGHT_ROWS, ROW_IN_STACK, THE_ROW, U, beadState, dayOf, slotOf, type HRow } from './row'
+import { GHOST_ROWS, LIFT, NIGHT_I, NIGHT_ROWS, ROW_IN_STACK, THE_ROW, U, beadState, dayOf, slotOf } from './row'
 
 /** The one row: where the pour lands (its rail's middle line). */
 export const UNIT = { at: 9200, x: 800, y: U.y }
 /** That night's rows, stacked: the stack's rail centre x, first row y, pitch, scale; then the fold into the window. */
 const STACK = { at: 11500, morph: 450, x: 798, y0: 300, pitch: 50, s: 0.75, ghosts: 3, fold: 12350, foldDur: 600 }
-export const WALL_LIGHT = { at: 12950, dur: 1350 }
-export const TONIGHT_AT = 13900
+export const WALL_LIGHT = { at: 12950, dur: 1100 }
+/** Tonight's rows stay hidden until the wall of nights is done. */
+export const TONIGHT_AT = 14150
 export { LIFT }
 
 const c01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p
 
-/** The words that name a row's parts. Asked of FIGS for loop.json (beat 3: unit_place, unit_slot, unit_night, stack);
- *  until then the plain words. */
-function sayOr(say: (k: string) => string, key: string, plain: string) {
-  try { return say(key) || plain } catch { return plain }
-}
 
 /** What kind of night each of the 180 is (the calendar's festivals and monsoon, BCC's event nights). */
 function kinds(sm: Summit): ('plain' | 'festival' | 'event' | 'rain')[] {
@@ -49,12 +44,18 @@ const clock = (s = 1) => (
 )
 
 /** NightTile's marks (cast/system), drawn for every fully lit night at once: the paths in a tile's own units. */
-const MARK = tint(LAMP.glass, WOOD.shade, 0.6)
+const MARK = mixLab(LAMP.glass, WOOD.shade, 0.6)
 const MARKS: Record<'festival' | 'event' | 'rain', { id: string; d: string }[]> = {
   rain: [{ id: 'rain', d: 'M-6 -9 L-9 3 M1 -9 L-2 3 M8 -9 L5 3' }],
-  festival: [{ id: 'festBowl', d: 'M-8 8 Q0 15 8 8 Z' }, { id: 'festFlame', d: 'M0 6 Q-4 0 0 -8 Q4 0 0 6 Z' }],
+  // CAST-T's string of festival lights: the wire (the bulbs are BULBS below)
+  festival: [{ id: 'festWire', d: 'M-16 -15 Q0 -1 16 -15' }],
   event: [{ id: 'event', d: 'M0 -6 L1.8 -1.8 L6 -1.8 L2.6 1 L3.8 5.4 L0 2.8 L-3.8 5.4 L-2.6 1 L-6 -1.8 L-1.8 -1.8 Z' }],
 }
+/** The five bulbs on the wire (CAST-T's recipe): at t along it, moved 2.6 down, r 2.9, in ART's cloth colours. */
+const BULBS = [0.12, 0.31, 0.5, 0.69, 0.88].map((u, i) => ({
+  x: 32 * u - 16, y: -15 + 28 * u * (1 - u) + 2.6, color: [CLOTH.rose.lit, CLOTH.marigold.lit, CLOTH.sky.lit, CLOTH.leaf.lit, CLOTH.rani.lit][i],
+}))
+const dot = (x: number, y: number, r: number) => { const f = (n: number) => Math.round(n * 10) / 10; return `M${f(x - r)} ${f(y)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0` }
 /** A path of absolute M/L/Q/Z pairs, moved to (x, y) at NIGHT.s. */
 function at(d: string, x: number, y: number) {
   let i = 0
@@ -81,7 +82,8 @@ export function Wall({ t, sm }: { t: number; sm: Summit }) {
   const tonight = phase(t, TONIGHT_AT + 300, 500, 'out')
   const wash = 0.15 + 0.6 * (lit / 180)
   let dark = '', full = ''
-  const marks: Record<string, string> = { rain: '', festBowl: '', festFlame: '', event: '' }
+  const marks: Record<string, string> = { rain: '', festWire: '', event: '' }
+  const bulbs = ['', '', '', '', '']
   const own: ReactElement[] = []
   for (const w of WINDOWS) {
     if (w.i === TONIGHT_WIN) { own.push(<NightTile key={w.i} x={w.x} y={w.y} s={NIGHT.s} kind="tonight" lit={tonight} o={0.5 + 0.5 * tonight} />); continue }
@@ -91,6 +93,7 @@ export function Wall({ t, sm }: { t: number; sm: Summit }) {
     else if (k >= 1) {
       full += pane(w.x, w.y)
       if (kind !== 'plain') for (const m of MARKS[kind]) marks[m.id] += at(m.d, w.x, w.y)
+      if (kind === 'festival') BULBS.forEach((b, j) => { bulbs[j] += dot(w.x + b.x * NIGHT.s, w.y + b.y * NIGHT.s, 2.9 * NIGHT.s) })
     } else own.push(<NightTile key={w.i} x={w.x} y={w.y} s={NIGHT.s} kind={k > 0.05 ? kind : 'plain'} lit={k} o={0.8 + 0.2 * k} />)
   }
   return (
@@ -105,8 +108,10 @@ export function Wall({ t, sm }: { t: number; sm: Summit }) {
       <path d={full} fill={TIME.machine.far} />
       <path d={full} fill={LAMP.glass} opacity={0.83} />
       <path d={marks.rain} fill="none" stroke={MARK} strokeWidth={2.2 * NIGHT.s} strokeLinecap="round" opacity={0.6} />
-      <path d={marks.festBowl} fill={MARK} opacity={0.75} />
-      <path d={marks.festFlame} fill={LAMP.ember} opacity={0.75} />
+      <g opacity={0.9}>
+        <path d={marks.festWire} fill="none" stroke={MARK} strokeWidth={1.4 * NIGHT.s} />
+        {BULBS.map((b, j) => <path key={j} d={bulbs[j]} fill={b.color} />)}
+      </g>
       <path d={marks.event} fill={MARK} opacity={0.7} />
       {own}
     </g>
@@ -119,9 +124,9 @@ function NamedRow({ say, cx, cy, f, parts, beads, signals, chip, words }: {
 }) {
   const y = U.y
   const lines = [
-    { key: 'unit_place', plain: 'A place', value: THE_ROW.place, icon: <Pin x={0} y={12} s={0.62} /> },
-    { key: 'unit_slot', plain: 'A time slot', value: slotOf(THE_ROW.slot), icon: clock(0.95) },
-    { key: 'unit_night', plain: 'A night', value: dayOf(THE_ROW.date), icon: <NightTile x={0} y={0} s={0.7} kind="plain" lit={1} /> },
+    { key: 'unit_place', value: THE_ROW.place, icon: <Pin x={0} y={12} s={0.62} /> },
+    { key: 'unit_slot', value: slotOf(THE_ROW.slot), icon: clock(0.95) },
+    { key: 'unit_night', value: dayOf(THE_ROW.date), icon: <NightTile x={0} y={0} s={0.7} kind="plain" lit={1} /> },
   ]
   const x0 = U.rx + U.rs * (cellDx(0) - 18), x1 = U.rx + U.rs * (cellDx(17) + 18)
   return (
@@ -134,7 +139,7 @@ function NamedRow({ say, cx, cy, f, parts, beads, signals, chip, words }: {
         {lines.map((p, k) => (
           <g key={p.key} opacity={parts[k]}>
             <g transform={`translate(${U.icon} ${y + (k - 1) * U.pitch})`}>{p.icon}</g>
-            <Label x={U.names} y={y + (k - 1) * U.pitch + 11} text={sayOr(say, p.key, p.plain)} size={32} anchor="end" fill={MUTED} />
+            <Label x={U.names} y={y + (k - 1) * U.pitch + 11} text={say(p.key)} size={32} anchor="end" fill={MUTED} />
             <Label x={U.value} y={y + (k - 1) * U.pitch + 12} text={p.value} size={34} anchor="start" weight={800} />
           </g>
         ))}
@@ -190,7 +195,7 @@ function Lifted({ t, say }: { t: number; say: (k: string) => string }) {
 }
 
 /** One row of the stack (no words: the one row taught its parts): a pin, a clock, its rail and beads, its reports as dots. */
-function StackRow({ r, x, y, s, o }: { r: HRow; x: number; y: number; s: number; o: number }) {
+function StackRow({ r, x, y, s, o }: { r: FigRow; x: number; y: number; s: number; o: number }) {
   if (o <= 0) return null
   const n = Math.min(4, Math.round(r.y ?? 0))
   return (
@@ -230,7 +235,7 @@ function Stack({ t, say }: { t: number; say: (k: string) => string }) {
       <g opacity={head}>
         <NightTile x={318} y={STACK.y0 - 56} s={0.8} kind="plain" lit={1} />
         <Label x={346} y={STACK.y0 - 44} text={dayOf(THE_ROW.date)} size={34} anchor="start" weight={800} />
-        <Label x={1290} y={STACK.y0 - 44} text={sayOr(say, 'stack', 'Every place, every time slot')} size={32} anchor="end" fill={MUTED} />
+        <Label x={1290} y={STACK.y0 - 44} text={say('stack')} size={32} anchor="end" fill={MUTED} />
       </g>
       {/* the night's name stays by its window a moment */}
       <Label x={w.x} y={w.y - 34} text={dayOf(THE_ROW.date)} size={30} o={phase(t, STACK.fold + 500, 300, 'out') * (1 - phase(t, WALL_LIGHT.at + 300, 400, 'in'))} />
