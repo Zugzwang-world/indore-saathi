@@ -88,7 +88,9 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
   const life = useLife()
   const { state } = useLoopAt()
   const settled = k >= 0.999
-  const hidden = (p.at === 0 || p.at >= CLOSING) && settled && Boolean(p.own)
+  // On the arrival and the closing page their own ring is the loop once k has landed. A closing page with no ring of its
+  // own (round 1's Future) gets none: the loop never sits over its words.
+  const hidden = ((p.at === 0 || p.at >= CLOSING) && settled && Boolean(p.own)) || (p.at >= CLOSING && !p.own)
   // Their own ring hides while ours moves (no frame shows two loops).
   useLayoutEffect(() => {
     if (p.own) p.own.style.visibility = (p.at === 0 || p.at >= CLOSING) && !settled ? 'hidden' : ''

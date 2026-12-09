@@ -1,23 +1,28 @@
-// The loop's capture (B13 ENGINE): films the dev page (web/src/components/story/loop/dev/README.md). Start the dev page first:
-//   cd web && npx vite --config src/components/story/loop/dev/vite.config.ts --port 5301
-// Then, from the repo:
-//   node scripts/loop/capture.mjs frames --beat N [--size 1280x720] [--at ms,ms,...]   12 frames (or --at) to one contact sheet
-//   node scripts/loop/capture.mjs frames --beat 0                                     the arrival (12 frames over 6 s, real time)
-//   node scripts/loop/capture.mjs frames --chapter                                    the chapter stepped: arrival, six posters, future
-//   node scripts/loop/capture.mjs handoff [--beat N] [--size 1280x720]                 N's poster, then N+1's first 600 ms (all five)
-//   node scripts/loop/capture.mjs perf [--beat N] [--size 1920x1080]                  live play: frames over 50 ms (all beats by default)
-//   node scripts/loop/capture.mjs still [--beat N|--future] [--size 1920x1080]        the poster (all six by default)
-//   node scripts/loop/capture.mjs mp4 --beat N [--size 1920x1080] [--hold 2000]       one beat at 30 fps, held on its poster
-//   node scripts/loop/capture.mjs mp4 --chapter [--size 1920x1080] [--hold 2000]      the arrival, the six beats, the future page
-//   node scripts/loop/capture.mjs board [--size 1440x900]                             the ?board page, whole
-// Options: --url (default $LOOP_URL or http://localhost:5301/), --out (default out/loop/<lane>/, the lane from .kit/lane.json),
-//          --bare (the drawing alone, not the stage), --nowords (the stage without the beat's title and line), --reduced (reduced motion).
-// It waits for the fonts (window.__ready and document.fonts.ready) before the first frame. A beat's frames come from the
-// capture clock (?capture: window.__seek, __tick), never from real time; the arrival's ring light and the future page's
-// build run in real time (their CSS animations are paused and set to each frame's time).
+// The loop's capture (B14 ENGINE): films the dev page (web/src/components/story/loop/dev/README.md). Start your dev page first
+// (each lane on its own port, docs/loop2/LANES.md):
+//   cd web && npx vite --config src/components/story/loop/dev/vite.config.ts --port 5401
+// Then, from the repo (N a beat 1 to 6, K a step from 1):
+//   node scripts/loop/capture.mjs frames --beat N --step K [--dense]       12 frames of the step (36 with --dense) on one sheet
+//   node scripts/loop/capture.mjs frames --beat N                          every step of the beat, one sheet each
+//   node scripts/loop/capture.mjs frames --arrival                         the arrival over 6 s of its life clock
+//   node scripts/loop/capture.mjs frames --chapter                         every screen's end frame: arrival, 14 steps, closing
+//   node scripts/loop/capture.mjs ghost --beat N --step K [--every 100] [--mode lighten|average]
+//                                                                          one picture of the step: its frames every 100 ms laid
+//                                                                          over each other, so arcs and spacing read from a still
+//   node scripts/loop/capture.mjs still --beat N [--step K] | --arrival | --closing | (nothing: all 16 screens)   end frames
+//   node scripts/loop/capture.mjs perf [--beat N] [--step K]               each step's median and worst frame (ms of work)
+//   node scripts/loop/capture.mjs mp4 --beat N --step K | --beat N | --chapter [--hold 2000]   30 fps, silent
+//   node scripts/loop/capture.mjs board                                    the ?board page, whole
+//   node scripts/loop/capture.mjs pair --a A.png --b B.png [--seed 7]       two pictures side by side, sides shuffled by the
+//                                                                          seed; the mapping is written to a JSON beside it
+// Options: --url (default $LOOP_URL or http://localhost:5401/), --port P (http://localhost:P/), --out (default
+//          $OUT2/<lane> or out/loop-2/<lane>; the lane from --lane, else .kit/lane.json, else "lead"), --size WxH,
+//          --nowords (the band's words hidden), --bare (the drawing alone), --reduced (reduced motion), --name (file prefix).
+// Deterministic: every frame comes from the capture clocks (?capture: window.__start, __tick, __seek), never real time. The
+// stage's own CSS motion (the band's fade, the arrival's and the closing page's builds) is paused and set to each frame's ms.
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { REPO, launch } from '../reel/paths.mjs'
 
 const argv = process.argv.slice(2)
@@ -28,22 +33,47 @@ const opt = (k, d) => {
   const v = argv[i + 1]
   return v === undefined || v.startsWith('--') ? true : v
 }
-const lane = (() => {
+const lane = String(opt('lane', (() => {
   try { return JSON.parse(readFileSync(join(REPO, '.kit', 'lane.json'), 'utf8')).lane ?? 'lead' } catch { return 'lead' }
-})()
-const BASE = String(opt('url', process.env.LOOP_URL ?? 'http://localhost:5301/'))
-const OUT = resolve(String(opt('out', join(REPO, 'out', 'loop', lane))))
+})()))
+const port = opt('port', undefined)
+const BASE = String(opt('url', port ? `http://localhost:${port}/` : process.env.LOOP_URL ?? 'http://localhost:5401/'))
+const OUT = resolve(String(opt('out', process.env.OUT2 ? join(process.env.OUT2, lane) : join(REPO, 'out', 'loop-2', lane))))
 mkdirSync(OUT, { recursive: true })
 const sizeOf = (d) => String(opt('size', d)).split('x').map(Number)
 const beatArg = opt('beat', undefined)
+const stepArg = opt('step', undefined)
 const bare = Boolean(opt('bare', false))
-/** --nowords: the stage as chapter 6 shows it, with the beat's title and line hidden (the lead's stranger test, B13). */
 const nowords = Boolean(opt('nowords', false))
 const reduced = Boolean(opt('reduced', false))
+const prefix = opt('name', undefined)
 const FPS = 30
+const FRAME = 1000 / FPS
+
+const report = { what, lane, url: BASE, out: OUT }
+const pad = (n, k = 5) => String(Math.round(n)).padStart(k, '0')
+const tag = (s) => (prefix ? `${prefix}-${s}` : s) + (nowords ? '-nowords' : '')
+
+// `pair` needs no page.
+if (what === 'pair') {
+  const a = resolve(String(opt('a', ''))), b = resolve(String(opt('b', '')))
+  if (!existsSync(a) || !existsSync(b)) { console.error('pair: --a and --b must be PNG files'); process.exit(2) }
+  const seed = Number(opt('seed', 7))
+  // A small seeded generator (mulberry32): the same seed, the same sides.
+  let s = seed >>> 0
+  const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296 }
+  const swap = rnd() < 0.5
+  const [L, R] = swap ? [b, a] : [a, b]
+  const name = String(prefix ?? `pair-${seed}`)
+  const png = join(OUT, `${name}.png`)
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', L, '-i', R, '-filter_complex', '[0:v]scale=-2:1080,pad=iw+24:ih:0:0:color=0x0D0919[l];[1:v]scale=-2:1080[r];[l][r]hstack=inputs=2', '-frames:v', '1', png])
+  const map = { seed, left: basename(L), right: basename(R), a: basename(a), b: basename(b), a_is: swap ? 'right' : 'left' }
+  writeFileSync(join(OUT, `${name}.json`), JSON.stringify(map, null, 1))
+  console.log(JSON.stringify({ png, ...map }, null, 1))
+  process.exit(0)
+}
 
 const browser = await launch()
-const report = { what, lane, url: BASE }
 
 async function open(w, h, query) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference' })
@@ -51,34 +81,44 @@ async function open(w, h, query) {
   const errors = []
   page.on('pageerror', (e) => errors.push(String(e)))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-  await page.goto(`${BASE}?${query}`, { waitUntil: 'networkidle' })
+  const qs = `${query}${nowords ? '&nowords' : ''}`
+  await page.goto(`${BASE}?${qs}`, { waitUntil: 'networkidle' })
   await page.evaluate(() => Promise.all([window.__ready, document.fonts?.ready]))
-  if (nowords) await page.addStyleTag({ content: '.lp-words { visibility: hidden !important }' })
-  await page.waitForTimeout(250)
+  await page.waitForTimeout(200)
   return { ctx, page, errors }
 }
 
-const pad = (n, k = 5) => String(Math.round(n)).padStart(k, '0')
+/** Pause every CSS and Web animation on the page and put it at `ms` from its start. */
+const setAnimations = (page, ms) => page.evaluate((t) => {
+  for (const a of document.getAnimations()) { a.pause(); a.currentTime = t }
+}, ms)
 
-/** 12 moments of a beat: its five key moments, then the evenly spaced moments farthest from those, in order. */
-function twelve(duration, keys) {
-  const pts = [...new Set(keys.map((k) => Math.max(0, Math.min(duration, k))))]
-  const even = Array.from({ length: 24 }, (_, i) => Math.round(((i + 0.5) / 24) * duration))
-  while (pts.length < 12) {
-    let best = even[0]
-    let far = -1
+/** The beat's steps as the page reports them. */
+const sceneInfo = (page) => page.evaluate(() => {
+  const s = window.__scene ?? {}
+  return { beat: s.beat, steps: s.steps ?? [], duration: s.duration ?? 0, rate: s.rate ?? 1 }
+})
+const spanOf = (steps, k) => [k > 0 ? steps[k - 1].end : 0, steps[k].end]
+
+/** n moments of a step: its keys, then the evenly spaced moments farthest from those, in order; never the step's start
+ *  (which is the last step's end frame). */
+function moments(start, end, keys, n) {
+  const pts = [...new Set(keys.filter((k) => k > start && k <= end))]
+  const even = Array.from({ length: n * 2 }, (_, i) => Math.round(start + ((i + 1) / (n * 2)) * (end - start)))
+  while (pts.length < n) {
+    let best = even[0], far = -1
     for (const e of even) {
-      const d = Math.min(...pts.map((p) => Math.abs(p - e)))
+      const d = Math.min(...pts.map((p) => Math.abs(p - e)), Infinity)
       if (d > far) { far = d; best = e }
     }
+    if (far <= 0) break
     pts.push(best)
   }
-  return pts.sort((a, b) => a - b).slice(0, 12)
+  return pts.sort((a, b) => a - b).slice(0, n)
 }
 
-async function sheet(shots, name, title, w, h) {
-  const cols = 4
-  const cw = 440
+async function sheet(shots, name, title, w, h, cols = 4) {
+  const cw = cols > 4 ? 320 : 440
   const cell = (s) => `<figure><img src="file://${s.f}"><figcaption>${s.label}</figcaption></figure>`
   const html = `<!doctype html><meta charset=utf-8><style>body{margin:0;padding:16px;background:#0D0919;color:#CDBFD3;font:14px ui-monospace,Menlo,monospace}
   h1{font:700 16px ui-monospace,Menlo,monospace;margin:0 0 10px;color:#FFF3E6}.g{display:grid;grid-template-columns:repeat(${cols},${cw}px);gap:10px}
@@ -89,113 +129,181 @@ async function sheet(shots, name, title, w, h) {
   const ctx = await browser.newContext({ viewport: { width: cols * cw + (cols - 1) * 10 + 32, height: 600 }, deviceScaleFactor: 1 })
   const page = await ctx.newPage()
   await page.goto('file://' + file)
-  await page.waitForTimeout(200)
+  await page.waitForTimeout(250)
   const png = join(OUT, `${name}.png`)
   await page.screenshot({ path: png, fullPage: true })
   await ctx.close()
+  rmSync(file, { force: true })
   return png
 }
 
-/** Pause every CSS and Web animation on the page and put it at `ms` from its start (the arrival, the future page). */
-const setAnimations = (page, ms) => page.evaluate((t) => {
-  for (const a of document.getAnimations()) {
-    a.pause()
-    a.currentTime = t
-  }
-}, ms)
-
-/** The hand-offs: beat N's poster, then N+1's first 600 ms after the press, every CSS animation at the same ms. */
-async function handoff() {
-  const [w, h] = sizeOf('1280x720')
-  const list = beatArg !== undefined ? [Number(beatArg)] : [1, 2, 3, 4, 5]
-  const at = [0, 60, 120, 180, 240, 300, 400, 600]
-  report.handoffs = []
-  for (const n of list) {
-    const { ctx, page, errors } = await open(w, h, 'chapter&capture')
-    await page.evaluate((k) => window.__loop.go(k, false), n)
-    await page.waitForTimeout(900)
-    const shots = []
-    let f = join(OUT, `handoff${n}-${w}-before.png`)
-    await page.screenshot({ path: f })
-    shots.push({ f, label: `beat ${n}, its poster` })
-    await page.evaluate(() => window.__loop.next())
-    await page.waitForTimeout(120)
-    for (const ms of at) {
-      await page.evaluate((t) => window.__seek(t), ms)
-      await setAnimations(page, ms)
-      await page.waitForTimeout(40)
-      f = join(OUT, `handoff${n}-${w}-${pad(ms, 4)}.png`)
-      await page.screenshot({ path: f })
-      shots.push({ f, label: `beat ${n + 1} at ${ms} ms` })
-    }
-    await ctx.close()
-    const png = await sheet(shots, `handoff${n}-${w}-sheet`, `Hand-off ${n} to ${n + 1}, ${w}x${h}`, w, h)
-    report.handoffs.push({ from: n, sheet: png, errors })
-  }
+/** Open beat n at step k (0-based) under the capture clocks, at the step's start, playing. */
+async function openStep(w, h, n, k) {
+  const o = await open(w, h, `beat=${n}&step=${k + 1}&capture${bare ? '&bare' : ''}`)
+  await setAnimations(o.page, 5000)
+  return o
 }
 
 async function frames() {
   const [w, h] = sizeOf('1280x720')
-  const n = Number(beatArg ?? 1)
-  const shots = []
   if (opt('chapter', false)) {
-    // The chapter stepped by the keys: the arrival, each beat's poster, the future page built (8 screens).
-    const { ctx, page, errors } = await open(w, h, 'chapter&capture')
-    await setAnimations(page, 4000)
-    let f = join(OUT, `chapter-${w}-0.png`)
-    await page.screenshot({ path: f })
-    shots.push({ f, label: 'arrival' })
-    for (let b = 1; b <= 7; b++) {
-      await page.evaluate(() => window.__loop.next())
-      await page.waitForTimeout(80)
-      if (b <= 6) {
-        await page.evaluate(() => window.__seek(window.__scene.duration))
-        await page.waitForTimeout(900)
-        await setAnimations(page, 60000)
-      } else {
-        await page.waitForTimeout(200)
-        await setAnimations(page, 60000)
-      }
-      await page.waitForTimeout(60)
-      f = join(OUT, `chapter-${w}-${b}.png`)
-      await page.screenshot({ path: f })
-      shots.push({ f, label: b <= 6 ? `beat ${b}, its poster` : 'the future page, built' })
-    }
-    report.errors = errors
-    await ctx.close()
-    report.sheet = await sheet(shots, `chapter-${w}-sheet`, `Chapter 6 stepped by the keys, ${w}x${h}`, w, h)
+    const shots = await screens(w, h, (s) => join(OUT, `${tag('chapter')}-${w}-${s}.png`))
+    report.sheet = await sheet(shots, `${tag('chapter')}-${w}-sheet`, `Chapter 6, every screen's end frame, ${w}x${h}`, w, h)
     return
   }
-  if (n === 0) {
+  if (opt('arrival', false) || beatArg === '0') {
     const { ctx, page, errors } = await open(w, h, 'chapter&capture')
+    const shots = []
     for (let i = 0; i < 12; i++) {
       const ms = i * 500
+      await page.evaluate((t) => window.__seek(t), ms)
       await setAnimations(page, ms)
-      const f = join(OUT, `arrival-${w}-${pad(ms)}.png`)
+      const f = join(OUT, `${tag('arrival')}-${w}-${pad(ms)}.png`)
       await page.screenshot({ path: f })
-      shots.push({ f, label: `arrival · ${(ms / 1000).toFixed(1)} s` })
+      shots.push({ f, label: `arrival · life ${(ms / 1000).toFixed(1)} s` })
     }
     report.errors = errors
     await ctx.close()
-    report.sheet = await sheet(shots, `arrival-${w}-sheet`, `The arrival, ${w}x${h}`, w, h)
+    report.sheet = await sheet(shots, `${tag('arrival')}-${w}-sheet`, `The arrival, ${w}x${h}, its life clock`, w, h)
     return
   }
-  const { ctx, page, errors } = await open(w, h, `beat=${n}&capture${bare ? '&bare' : ''}`)
-  const info = await page.evaluate(() => ({ duration: window.__scene?.duration ?? 0, rate: window.__scene?.rate ?? 1, keys: window.__scene?.keys ?? [] }))
-  const at = opt('at', undefined)
-  const times = at ? String(at).split(',').map(Number) : twelve(info.duration, info.keys)
-  await page.evaluate(() => window.__start())
-  for (const ms of times) {
-    await page.evaluate((t) => window.__seek(t), ms)
-    await page.waitForTimeout(16)
-    const f = join(OUT, `beat${n}-${w}-${pad(ms)}.png`)
+  const n = Number(beatArg ?? 1)
+  const probe = await open(w, h, `beat=${n}&capture`)
+  const info = await sceneInfo(probe.page)
+  await probe.ctx.close()
+  const list = stepArg !== undefined ? [Number(stepArg) - 1] : info.steps.map((_, i) => i)
+  const count = opt('dense', false) ? 36 : 12
+  report.sheets = []
+  for (const k of list) {
+    if (!info.steps[k]) { console.error(`frames: beat ${n} has no step ${k + 1}`); continue }
+    const { ctx, page, errors } = await openStep(w, h, n, k)
+    const [start, end] = spanOf(info.steps, k)
+    const at = opt('at', undefined)
+    const times = at ? String(at).split(',').map(Number) : moments(start, end, info.steps[k].keys, count)
+    const shots = []
+    for (const ms of times) {
+      await page.evaluate(([t, s]) => window.__seek(t, t, s), [ms, k])
+      const f = join(OUT, `${tag(`b${n}s${k + 1}`)}-${w}-${pad(ms)}.png`)
+      await page.screenshot({ path: f })
+      const isKey = info.steps[k].keys.includes(ms)
+      shots.push({ f, label: `${n}.${k + 1} · ${((ms - start) / 1000).toFixed(2)} s${isKey ? ' · key' : ''}${ms === end ? ' · end' : ''}` })
+    }
+    await ctx.close()
+    const png = await sheet(shots, `${tag(`b${n}s${k + 1}`)}-${w}-sheet${count > 12 ? '-dense' : ''}`,
+      `Beat ${n}, step ${k + 1} (${info.steps[k].id}), ${w}x${h}, ${((end - start) / 1000).toFixed(1)} s at rate 1`, w, h, count > 12 ? 6 : 4)
+    // The frames themselves are scratch: the sheet is what a critic reads.
+    for (const s of shots) rmSync(s.f, { force: true })
+    report.sheets.push({ step: k + 1, sheet: png, times, errors })
+  }
+}
+
+/** Every screen's end frame in the presenter's order (the arrival, the 14 steps, the closing page), via the keys. */
+async function screens(w, h, fileOf) {
+  const { ctx, page, errors } = await open(w, h, 'chapter&capture')
+  const shots = []
+  await page.evaluate(() => window.__seek(0, 4000))
+  await setAnimations(page, 60000)
+  let f = fileOf('00-arrival')
+  await page.screenshot({ path: f })
+  shots.push({ f, label: 'the arrival' })
+  for (let i = 1; i <= 15; i++) {
+    await page.evaluate(() => window.__loop.next())
+    const s = await page.evaluate(() => window.__loop.snap())
+    if (s.at >= 1 && s.at <= 6) {
+      // Land on the step's end, with life a little on.
+      await page.evaluate(() => window.__loop.next())
+      await page.evaluate(() => { const t = window.__loop.snap().t; window.__seek(t, t + 1200, window.__loop.snap().step) })
+    } else {
+      await page.evaluate(() => window.__tick(1500))
+    }
+    await setAnimations(page, 60000)
+    await page.waitForTimeout(40)
+    const at = await page.evaluate(() => window.__loop.snap())
+    const name = at.at >= 7 ? '15-closing' : `${pad(i, 2)}-b${at.at}s${at.step + 1}`
+    f = fileOf(name)
     await page.screenshot({ path: f })
-    shots.push({ f, label: `beat ${n} · ${(ms / 1000).toFixed(2)} s${info.keys.includes(ms) ? ' · key' : ''}` })
+    shots.push({ f, label: at.at >= 7 ? 'the closing page' : `${at.at}.${at.step + 1}` })
+    if (at.at >= 7) break
   }
   report.errors = errors
-  report.times = times
   await ctx.close()
-  report.sheet = await sheet(shots, `beat${n}-${w}-sheet`, `Beat ${n}, ${w}x${h}, ${(info.duration / 1000).toFixed(1)} s at rate ${info.rate}`, w, h)
+  return shots
+}
+
+async function ghost() {
+  const [w, h] = sizeOf('1280x720')
+  const n = Number(beatArg ?? 1)
+  const k = Number(stepArg ?? 1) - 1
+  const every = Number(opt('every', 100))
+  const mode = String(opt('mode', 'lighten'))
+  const { ctx, page, errors } = await openStep(w, h, n, k)
+  const info = await sceneInfo(page)
+  if (!info.steps[k]) throw new Error(`ghost: beat ${n} has no step ${k + 1}`)
+  const [start, end] = spanOf(info.steps, k)
+  const dir = join(OUT, `ghost-b${n}s${k + 1}-frames`)
+  rmSync(dir, { recursive: true, force: true })
+  mkdirSync(dir, { recursive: true })
+  const files = []
+  for (let ms = start; ms <= end; ms += every) {
+    // Life held still, so only the story's motion leaves a trail.
+    await page.evaluate(([t, s]) => window.__seek(t, 0, s), [ms, k])
+    const f = join(dir, `g${pad(files.length, 4)}.png`)
+    await page.screenshot({ path: f })
+    files.push(f)
+  }
+  await ctx.close()
+  // Lay them over each other in a canvas: lighten keeps every bright thing where it passed; average shows the spacing.
+  const imgs = files.map((f) => `<img src="file://${f}">`).join('')
+  const html = `<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}img{display:none}canvas{display:block}</style>${imgs}
+  <canvas id=c width=${w} height=${h}></canvas><script>
+  window.done = new Promise((ok) => { window.onload = () => {
+    const c = document.getElementById('c').getContext('2d'); const im = [...document.images]
+    if (${JSON.stringify(mode)} === 'average') { im.forEach((m, i) => { c.globalAlpha = 1 / (i + 1); c.drawImage(m, 0, 0) }) }
+    else { c.drawImage(im[0], 0, 0); c.globalCompositeOperation = 'lighten'; im.forEach((m) => c.drawImage(m, 0, 0));
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.35; c.drawImage(im[im.length - 1], 0, 0) }
+    ok() } })</script>`
+  const file = join(dir, 'ghost.html')
+  writeFileSync(file, html)
+  const gctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 })
+  const gp = await gctx.newPage()
+  await gp.goto('file://' + file)
+  await gp.evaluate(() => window.done)
+  const png = join(OUT, `${tag(`b${n}s${k + 1}`)}-${w}-ghost${mode === 'average' ? '-avg' : ''}.png`)
+  await gp.screenshot({ path: png })
+  await gctx.close()
+  rmSync(dir, { recursive: true, force: true })
+  report.ghost = png
+  report.frames = files.length
+  report.errors = errors
+}
+
+async function still() {
+  const [w, h] = sizeOf('1920x1080')
+  report.stills = []
+  if (beatArg !== undefined && !opt('arrival', false) && !opt('closing', false)) {
+    const n = Number(beatArg)
+    const probe = await open(w, h, `beat=${n}&capture`)
+    const info = await sceneInfo(probe.page)
+    await probe.ctx.close()
+    const list = stepArg !== undefined ? [Number(stepArg) - 1] : info.steps.map((_, i) => i)
+    for (const k of list) {
+      const { ctx, page, errors } = await openStep(w, h, n, k)
+      const end = info.steps[k].end
+      await page.evaluate(([t, s]) => window.__seek(t, t, s), [end, k])
+      await page.waitForTimeout(30)
+      const f = join(OUT, `${tag(`b${n}s${k + 1}`)}-${w}-end.png`)
+      await page.screenshot({ path: f })
+      report.stills.push({ f, errors })
+      await ctx.close()
+    }
+    return
+  }
+  const all = await screens(w, h, (s) => join(OUT, `${tag('screen')}-${w}-${s}.png`))
+  const want = opt('arrival', false) ? ['the arrival'] : opt('closing', false) ? ['the closing page'] : null
+  for (const s of all) {
+    if (want && !want.includes(s.label)) { rmSync(s.f, { force: true }); continue }
+    report.stills.push({ f: s.f, label: s.label })
+  }
 }
 
 async function perf() {
@@ -203,97 +311,77 @@ async function perf() {
   const beats = beatArg !== undefined ? [Number(beatArg)] : [1, 2, 3, 4, 5, 6]
   report.perf = []
   for (const n of beats) {
-    const { ctx, page, errors } = await open(w, h, `beat=${n}&still${bare ? '&bare' : ''}`)
-    const res = await page.evaluate(async (beat) => {
-      const long = []
-      try {
-        new PerformanceObserver((l) => l.getEntries().forEach((e) => long.push(Math.round(e.duration)))).observe({ type: 'long-animation-frame', buffered: false })
-      } catch { /* not supported */ }
-      window.__loop.go(beat, true)
-      const t0 = performance.now()
-      const gaps = []
-      let last = t0
-      await new Promise((resolve) => {
-        const f = (ts) => {
-          gaps.push(ts - last)
-          last = ts
-          const s = window.__loop.snap()
-          if (s.state !== 'playing' || ts - t0 > 60000) resolve()
-          else requestAnimationFrame(f)
+    const probe = await open(w, h, `beat=${n}&capture`)
+    const info = await sceneInfo(probe.page)
+    await probe.ctx.close()
+    const list = stepArg !== undefined ? [Number(stepArg) - 1] : info.steps.map((_, i) => i)
+    for (const k of list) {
+      const { ctx, page, errors } = await openStep(w, h, n, k)
+      // Each frame: the clock's tick renders the step (flushSync), then layout is forced; the time is the frame's work.
+      const res = await page.evaluate(async ([kk, fr]) => {
+        const s = window.__scene
+        const start = kk > 0 ? s.steps[kk - 1].end : 0
+        const end = s.steps[kk].end
+        window.__seek(start, 0, kk)
+        const times = []
+        for (let i = 0; i < 2000 && window.__loop.snap().t < end && window.__loop.snap().state === 'playing'; i++) {
+          const t0 = performance.now()
+          window.__tick(fr)
+          document.body.getBoundingClientRect()
+          times.push(performance.now() - t0)
+          if (i % 10 === 0) await new Promise((r) => requestAnimationFrame(() => r()))
         }
-        requestAnimationFrame(f)
-      })
-      gaps.shift()
-      const sorted = [...gaps].sort((a, b) => b - a)
-      return {
-        lengthMs: Math.round(performance.now() - t0),
-        frames: gaps.length,
-        over50: gaps.filter((g) => g > 50).length,
-        worst: Math.round(sorted[0] ?? 0),
-        p95: Math.round(sorted[Math.floor(sorted.length * 0.05)] ?? 0),
-        longFrames: long.filter((d) => d > 50),
-        nodes: document.querySelector('.lp-scene svg, .dv-svg')?.querySelectorAll('*').length ?? 0,
-      }
-    }, n)
-    const line = `beat ${n} at ${w}x${h}: ${res.over50} of ${res.frames} frames over 50 ms (worst ${res.worst} ms, p95 ${res.p95} ms), ${res.lengthMs} ms, ${res.nodes} SVG nodes on the poster`
-    console.log(line)
-    report.perf.push({ beat: n, line, ...res, errors })
-    await ctx.close()
-  }
-}
-
-async function still() {
-  const [w, h] = sizeOf('1920x1080')
-  const list = opt('future', false) ? ['future'] : beatArg !== undefined ? [Number(beatArg)] : [1, 2, 3, 4, 5, 6]
-  report.stills = []
-  for (const n of list) {
-    if (n === 'future') {
-      const { ctx, page, errors } = await open(w, h, 'chapter&capture')
-      await page.evaluate(() => window.__loop.go(7, false))
-      await page.waitForTimeout(300)
-      await setAnimations(page, 60000)
-      const f = join(OUT, `future-${w}-still.png`)
-      await page.screenshot({ path: f })
-      report.stills.push({ f, errors })
+        const sorted = [...times].sort((a, b) => a - b)
+        return {
+          frames: times.length,
+          median: +(sorted[Math.floor(sorted.length / 2)] ?? 0).toFixed(1),
+          worst: +(sorted[sorted.length - 1] ?? 0).toFixed(1),
+          over12: times.filter((t) => t > 12).length,
+          over33: times.filter((t) => t > 33).length,
+          nodes: document.querySelector('.lp-scenebox svg, .dv-svg')?.querySelectorAll('*').length ?? 0,
+        }
+      }, [k, 1000 / 60])
+      const ok = res.median <= 12 && res.worst <= 33
+      const line = `${n}.${k + 1} at ${w}x${h}: median ${res.median} ms, worst ${res.worst} ms over ${res.frames} frames (${res.over12} over 12, ${res.over33} over 33), ${res.nodes} SVG nodes: ${ok ? 'inside' : 'OVER'} the budget`
+      console.log(line)
+      report.perf.push({ beat: n, step: k + 1, line, ok, ...res, errors })
       await ctx.close()
-      continue
     }
-    const { ctx, page, errors } = await open(w, h, `beat=${n}&still&capture${bare ? '&bare' : ''}`)
-    await page.waitForTimeout(150)
-    const f = join(OUT, `beat${n}-${w}-poster.png`)
-    await page.screenshot({ path: f })
-    report.stills.push({ f, errors })
-    await ctx.close()
   }
 }
 
-/** Frames of a beat at 30 fps from the capture clock, into dir from index i; returns the next index. */
-async function filmBeat(page, dir, i, holdMs) {
+/** Frames at 30 fps from the capture clocks into dir from index i; returns the next index. */
+async function shoot(page, dir, i, sinceChange) {
+  await setAnimations(page, sinceChange)
+  await page.screenshot({ path: join(dir, `f${pad(i, 6)}.jpg`), type: 'jpeg', quality: 90 })
+  return i + 1
+}
+
+/** Play the step on screen from its start to its end at 30 fps, then hold (life going on) for holdMs. */
+async function filmStep(page, dir, i, holdMs) {
   await page.evaluate(() => window.__start())
-  const dur = await page.evaluate(() => window.__scene.duration / (window.__scene.rate || 1))
-  const n = Math.ceil((dur / 1000) * FPS)
-  for (let k = 0; k <= n; k++) {
-    if (k > 0) await page.evaluate((d) => window.__tick(d), 1000 / FPS)
-    // The stage's own CSS motion at the step (the hand-off, the dial's move, the words' fade) follows the same clock.
-    if (k * (1000 / FPS) <= 1100) await setAnimations(page, k * (1000 / FPS))
-    await page.screenshot({ path: join(dir, `f${pad(i++, 6)}.jpg`), type: 'jpeg', quality: 92 })
+  let since = 0
+  i = await shoot(page, dir, i, since)
+  for (let guard = 0; guard < 30 * 60; guard++) {
+    const s = await page.evaluate(() => window.__loop.snap())
+    if (s.state !== 'playing') break
+    await page.evaluate((d) => window.__tick(d), FRAME)
+    since += FRAME
+    i = await shoot(page, dir, i, since)
   }
-  return hold(dir, i, holdMs)
+  return holdFor(page, dir, i, holdMs, since)
 }
 
-/** The last frame again for holdMs. */
-function hold(dir, i, holdMs) {
-  const lastFrame = join(dir, `f${pad(i - 1, 6)}.jpg`)
-  for (let k = 0; k < Math.round((holdMs / 1000) * FPS); k++) copyFileSync(lastFrame, join(dir, `f${pad(i++, 6)}.jpg`))
-  return i
-}
-
-/** Real-time-free frames of a screen whose motion is CSS animation (the arrival's ring, the future page's build). */
-async function filmAnimations(page, dir, i, ms) {
-  const n = Math.round((ms / 1000) * FPS)
-  for (let k = 0; k < n; k++) {
-    await setAnimations(page, (k * 1000) / FPS)
-    await page.screenshot({ path: join(dir, `f${pad(i++, 6)}.jpg`), type: 'jpeg', quality: 92 })
+async function holdFor(page, dir, i, holdMs, since) {
+  if (opt('copyhold', false)) {
+    const last = join(dir, `f${pad(i - 1, 6)}.jpg`)
+    for (let k = 0; k < Math.round(holdMs / FRAME); k++) copyFileSync(last, join(dir, `f${pad(i++, 6)}.jpg`))
+    return i
+  }
+  for (let k = 0; k < Math.round(holdMs / FRAME); k++) {
+    await page.evaluate((d) => window.__tick(d), FRAME)
+    since += FRAME
+    i = await shoot(page, dir, i, since)
   }
   return i
 }
@@ -302,28 +390,38 @@ async function mp4() {
   const [w, h] = sizeOf('1920x1080')
   const holdMs = Number(opt('hold', 2000))
   const chapter = Boolean(opt('chapter', false))
-  const name = chapter ? `loop-${w}` : `beat${beatArg ?? 1}-${w}`
+  const n = Number(beatArg ?? 1)
+  const one = stepArg !== undefined ? Number(stepArg) - 1 : null
+  const name = tag(chapter ? `loop-${w}` : one !== null ? `b${n}s${one + 1}-${w}` : `b${n}-${w}`)
   const dir = join(OUT, `${name}-frames`)
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
   let i = 0
+  let errs = []
   if (!chapter) {
-    const { ctx, page, errors } = await open(w, h, `beat=${Number(beatArg ?? 1)}&capture${bare ? '&bare' : ''}`)
-    i = await filmBeat(page, dir, i, holdMs)
-    report.errors = errors
+    const { ctx, page, errors } = await openStep(w, h, n, one ?? 0)
+    errs = errors
+    const info = await sceneInfo(page)
+    const steps = one !== null ? [one] : info.steps.map((_, k) => k)
+    for (const k of steps) {
+      if (k !== (one ?? 0)) await page.evaluate(() => window.__loop.next())
+      i = await filmStep(page, dir, i, holdMs)
+    }
     await ctx.close()
   } else {
     const { ctx, page, errors } = await open(w, h, 'chapter&capture')
-    i = await filmAnimations(page, dir, i, holdMs)
-    for (let b = 1; b <= 6; b++) {
+    errs = errors
+    i = await holdFor(page, dir, i, holdMs, 0)
+    for (let guard = 0; guard < 16; guard++) {
       await page.evaluate(() => window.__loop.next())
-      await page.waitForTimeout(60)
-      i = await filmBeat(page, dir, i, holdMs)
+      const s = await page.evaluate(() => window.__loop.snap())
+      if (s.at >= 7) {
+        // The closing page builds by itself (CSS) in at most 8 s; then the hold.
+        i = await holdFor(page, dir, i, 8000 + holdMs, 0)
+        break
+      }
+      i = await filmStep(page, dir, i, holdMs)
     }
-    await page.evaluate(() => window.__loop.next())
-    await page.waitForTimeout(100)
-    i = await filmAnimations(page, dir, i, 8000 + holdMs)
-    report.errors = errors
     await ctx.close()
   }
   const file = join(OUT, `${name}.mp4`)
@@ -331,27 +429,30 @@ async function mp4() {
   rmSync(dir, { recursive: true, force: true })
   report.mp4 = file
   report.seconds = +(i / FPS).toFixed(1)
+  report.errors = errs
 }
 
 async function board() {
   const [w, h] = sizeOf('1440x900')
-  const { ctx, page, errors } = await open(w, h, 'board')
-  const f = join(OUT, `board-${w}.png`)
+  const { ctx, page, errors } = await open(w, h, 'board&capture')
+  const f = join(OUT, `${tag('board')}-${w}.png`)
   await page.screenshot({ path: f, fullPage: true })
   report.board = f
   report.errors = errors
   await ctx.close()
 }
 
-const RUN = { frames, handoff, perf, still, mp4, board }
+const RUN = { frames, ghost, still, perf, mp4, board }
 if (!RUN[what]) {
-  console.error(`capture: unknown "${what}" (frames, handoff, perf, still, mp4, board)`)
+  console.error(`capture: unknown "${what}" (frames, ghost, still, perf, mp4, board, pair)`)
   process.exitCode = 2
 } else {
-  await RUN[what]()
-  const rep = join(OUT, `capture-${what}.json`)
-  writeFileSync(rep, JSON.stringify(report, null, 1))
+  try {
+    await RUN[what]()
+  } finally {
+    writeFileSync(join(OUT, `capture-${what}.json`), JSON.stringify(report, null, 1))
+  }
   console.log(JSON.stringify({ ...report, perf: report.perf?.map((p) => p.line) }, null, 1))
 }
 await browser.close()
-if (!existsSync(OUT)) process.exitCode = 1
+void dirname

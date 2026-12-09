@@ -14,6 +14,7 @@
 // its own ms (and life at `life`, default ms). window.__scene = { beat, step, steps, duration, rate, time() };
 // window.__loop = { next, prev, go, snap }.
 import { useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 import { fill, words } from '../figs'
 import { BEATS } from '../scenes'
 import { CAPTURE, fontsReady } from './clock'
@@ -382,7 +383,7 @@ export function resetLoop(): void {
 
 declare global {
   interface Window {
-    __seek?: (ms: number, life?: number) => void
+    __seek?: (ms: number, life?: number, step?: number) => void
     __life?: () => number
     __loop?: {
       next: () => boolean; prev: () => boolean; go: (at: number, step?: number, play?: boolean) => void; snap: () => LoopSnap
@@ -398,24 +399,28 @@ if (typeof window !== 'undefined') {
   if (CAPTURE) {
     const prevStart = window.__start
     const prevTick = window.__tick
+    // Each call renders the frame before it returns (flushSync), so the capture's perf pass can time a frame's work.
     window.__start = () => {
       prevStart?.()
-      if (beatOf(snap.at)) set({ state: 'playing', t: spanOf(snap.at, snap.step)[0] })
+      flushSync(() => { if (beatOf(snap.at)) set({ state: 'playing', t: spanOf(snap.at, snap.step)[0] }) })
     }
     window.__tick = (ms: number) => {
       prevTick?.(ms)
-      life.t += ms
-      life.subs.forEach((f) => f())
-      advance(ms)
+      flushSync(() => {
+        life.t += ms
+        life.subs.forEach((f) => f())
+        advance(ms)
+      })
     }
-    window.__seek = (ms: number, lifeMs?: number) => {
-      const b = beatOf(snap.at)
-      life.t = lifeMs ?? ms
-      life.subs.forEach((f) => f())
-      if (!b) return
-      const t = Math.max(0, Math.min(lengthOf(snap.at), ms))
-      const step = stepAt(snap.at, t)
-      set({ t, step, state: t >= spanOf(snap.at, step)[1] ? 'held' : 'playing' })
+    window.__seek = (ms: number, lifeMs?: number, stepIx?: number) => {
+      flushSync(() => {
+        life.t = lifeMs ?? ms
+        life.subs.forEach((f) => f())
+        if (!beatOf(snap.at)) return
+        const t = Math.max(0, Math.min(lengthOf(snap.at), ms))
+        const step = stepIx ?? stepAt(snap.at, t)
+        set({ t, step, state: t >= spanOf(snap.at, step)[1] ? 'held' : 'playing' })
+      })
     }
   }
 }
