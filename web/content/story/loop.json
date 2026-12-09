@@ -32,7 +32,8 @@
       "says": "The history goes into decision trees, each new tree corrects the ones before it, and together they become 17 models.",
       "labels": { "corrects": "Each new tree corrects the last", "wrong": "Still wrong", "demand": "How many reports tonight?", "ttf": "How long to fix?", "doubt": "Is this report real?",
                   "total": "{{MODELS_N}} models, {{TREES_TOTAL}} decision trees", "lgbm": "LightGBM", "once": "Trained once, on the simulated half year.",
-                  "yes": "Yes", "no": "No" },
+                  "yes": "Yes", "no": "No",
+                  "wrong_guess": "Wrong guess", "unit_trees": "{{TREE_SANITATION_N}} trees", "errors_left": "Errors left" },
       "steps": [
         { "id": "one-tree", "name": "One tree", "line": "One tree asks plain questions of every row.", "rate": 1, "hold": true },
         { "id": "corrects", "name": "Each new tree corrects the last", "line": "Each new tree corrects the ones before it.", "rate": 1, "hold": true },
