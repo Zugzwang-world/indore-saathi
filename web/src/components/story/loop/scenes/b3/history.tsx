@@ -94,12 +94,22 @@ function Unit({ t, say }: { t: number; say: (k: string) => string }) {
   )
 }
 
+/** The one row, now one hairline in its slot of the sheet, flashes once. */
+function Hairline({ t }: { t: number }) {
+  const u = (t - (SHRINK.at + SHRINK.dur)) / 520
+  if (u <= 0 || u >= 1) return null
+  const s0 = stripAt(0)
+  const w = STRIP.colW * 0.92
+  return <rect x={s0.x - w / 2} y={s0.y - 2.5} width={w} height={5} rx={2.5} fill="#FFE2A8" opacity={Math.sin(Math.PI * u)} />
+}
+
 export function History({ t, say }: { t: number; say: (k: string) => string; sm: Summit }) {
   if (t < 8000) return null
   const k = fillAt(t)
   return (
     <g>
       <Unit t={t} say={say} />
+      <Hairline t={t} />
       {k > 0 && (
         <g opacity={phase(t, FILL.at - 200, 300, 'out')}>
           <Count to={say('days')} k={k} x={540} y={248} size={36} anchor="middle" />

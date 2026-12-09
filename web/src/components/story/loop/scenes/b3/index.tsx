@@ -34,8 +34,8 @@ const sayB2 = (k: string) => sayBeat(2, k)
 export const SHOTS = [
   { at: 0, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
   { at: PULL.at, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
-  { at: PULL.at + PULL.dur, x: 800, y: 470, zoom: 1.12, ease: 'inOut' as const },
-  { at: 8800, x: 800, y: 470, zoom: 1.12 },
+  { at: PULL.at + PULL.dur, x: 800, y: 478, zoom: 1.3, ease: 'inOut' as const },
+  { at: 8800, x: 800, y: 478, zoom: 1.3 },
   { at: 9500, x: 800, y: 430, zoom: 1.25, ease: 'inOut' as const },
   { at: SHRINK.at, x: 800, y: 430, zoom: 1.25 },
   { at: SHRINK.at + SHRINK.dur, ...B3_LAST_SHOT, ease: 'inOut' as const },
