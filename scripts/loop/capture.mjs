@@ -16,6 +16,9 @@
 //   node scripts/loop/capture.mjs perf [--beat N] [--step K]               each step's work per frame (median, p95, worst) and
 //                                                                          the gaps between frames, at 1920x1080 (KIT's measure)
 //   node scripts/loop/capture.mjs mp4 --beat N --step K | --beat N | --chapter [--hold 2000]   30 fps, silent
+//   node scripts/loop/capture.mjs words [--sizes 1280x720,1440x900,1920x1080] [--steps all|1.1,...] [--arrival] [--closing]
+//                                                                          gate M3: every visible word's drawn size on each
+//                                                                          screen's end frame; words.json; exit 1 if any < 18 px
 //   node scripts/loop/capture.mjs board [--keys]                           the ?board page, whole; --keys the storyboard
 //                                                                          (two key poses and the end frame a step), 1920 wide
 //   node scripts/loop/capture.mjs strip [--tile 1280] [--out DIR]          every screen's end frame, eight to a row, under
@@ -551,6 +554,120 @@ async function strip() {
   report.screens = shots.length
 }
 
+/** Every visible word on a screen, measured in CSS px as it is drawn: SVG text by its font-size times the screen CTM's
+ *  vertical scale, HTML text by its computed font-size times any transform's scale. Skips what is not drawn (display
+ *  none, visibility hidden, opacity 0 through its ancestors, an SVG halo copy with no fill, defs and the like), what lies
+ *  off the stage, and the dev page's own chrome. Runs in the page. */
+const MEASURE = () => {
+  const vw = innerWidth, vh = innerHeight
+  const stage = document.querySelector('.lp-root')
+  const SKIP = 'defs, clipPath, mask, symbol, marker, pattern, title, desc, style, script, noscript, .dv-bar, .dv-note, figcaption, .sr-only'
+  const out = []
+  const seen = new Map()
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const text = (n.textContent ?? '').replace(/\s+/g, ' ').trim()
+    if (!text) continue
+    const el = n.parentElement
+    if (!el || el.closest(SKIP)) continue
+    if (stage && !stage.contains(el)) continue
+    if (el.checkVisibility && !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, opacityProperty: true, visibilityProperty: true })) continue
+    // Opacity through the ancestors (SVG opacity attributes included), and the fill for SVG text.
+    let op = 1
+    for (let e = el; e && e !== document.body; e = e.parentElement) op *= Number(getComputedStyle(e).opacity)
+    if (op < 0.02) continue
+    const cs = getComputedStyle(el)
+    const svg = el instanceof SVGElement
+    if (svg && (cs.fill === 'none' || Number(cs.fillOpacity) === 0)) continue
+    const range = document.createRange()
+    range.selectNodeContents(n)
+    const r = svg ? el.getBoundingClientRect() : range.getBoundingClientRect()
+    if (r.width < 2 || r.height < 2) continue
+    if (r.right <= 0 || r.bottom <= 0 || r.left >= vw || r.top >= vh) continue
+    const fs = parseFloat(cs.fontSize)
+    let px
+    if (svg) {
+      const m = el.getScreenCTM?.()
+      px = m ? fs * Math.hypot(m.c, m.d) : fs
+    } else {
+      const k = el.offsetHeight > 0 ? el.getBoundingClientRect().height / el.offsetHeight : 1
+      px = fs * (Number.isFinite(k) && k > 0 ? k : 1)
+    }
+    // One entry per piece of text: an SVG <text> with its tspans, and sibling <text>s at the same size under one parent
+    // (a card set a word to a <text>) together, at the smallest size; an HTML element's own text.
+    const host = svg ? el.closest('text') ?? el : el
+    const v = Math.round(px * 10) / 10
+    const key = svg ? host.parentElement : host
+    const bySize = seen.get(key) ?? new Map()
+    seen.set(key, bySize)
+    const had = bySize.get(Math.round(v))
+    if (had) {
+      if (!had.hosts.has(host)) { had.hosts.add(host); if (had.text.length < 30) had.text = `${had.text} ${text}`.slice(0, 30) }
+      had.px = Math.min(had.px, v)
+      continue
+    }
+    const item = { text: text.slice(0, 30), px: v, svg, op: Math.round(op * 100) / 100, x: Math.round(r.left), y: Math.round(r.top), hosts: new Set([host]) }
+    bySize.set(Math.round(v), item)
+    out.push(item)
+  }
+  return out.map(({ hosts, ...x }) => ({ ...x, pieces: hosts.size }))
+}
+
+/** Gate M's M3: no word under 18 px. Each screen's end frame (and the arrival and the closing page once built) at each
+ *  size; words.json and one line per screen; exits non-zero when any word is under 18 px. */
+async function words() {
+  const sizes = String(opt('sizes', '1280x720,1440x900,1920x1080')).split(',').map((x) => x.split('x').map(Number))
+  const stepsOpt = opt('steps', undefined)
+  const wantArr = Boolean(opt('arrival', false)), wantClo = Boolean(opt('closing', false))
+  const everything = stepsOpt === undefined && !wantArr && !wantClo
+  const pick = stepsOpt === undefined || stepsOpt === true || stepsOpt === 'all' ? null : new Set(String(stepsOpt).split(',').map((x) => x.trim()))
+  const want = (name) => name === 'arrival' ? everything || wantArr : name === 'closing' ? everything || wantClo
+    : (everything || stepsOpt !== undefined) && (!pick || pick.has(name))
+  const MIN = 18
+  const all = []
+  let under = 0
+  for (const [w, h] of sizes) {
+    const { ctx, page, errors } = await open(w, h, 'chapter&capture', false)
+    const measure = async (name) => {
+      await setAnimations(page, 60000)
+      await page.waitForTimeout(60)
+      const items = await page.evaluate(MEASURE)
+      items.sort((a, b) => a.px - b.px)
+      const small = items.filter((x) => x.px < MIN)
+      under += small.length
+      all.push({ screen: name, size: `${w}x${h}`, words: items.length, under: small.length, smallest: items.slice(0, 5), small })
+      const five = items.slice(0, 5).map((x) => `"${x.text}" ${x.px}`).join(', ')
+      console.log(`${name.padEnd(8)} ${`${w}x${h}`.padEnd(10)} ${String(small.length).padStart(3)} under ${MIN} px of ${String(items.length).padStart(3)}; smallest: ${five}`)
+    }
+    // The arrival, built (life well on).
+    await page.evaluate(() => window.__seek(0, 8000))
+    if (want('arrival')) await measure('arrival')
+    for (let i = 1; i <= 15; i++) {
+      await page.evaluate(() => window.__loop.next())
+      const s0 = await page.evaluate(() => window.__loop.snap())
+      if (s0.at >= 1 && s0.at <= 6) {
+        await page.evaluate(() => window.__loop.next())
+        await page.evaluate(() => { const t = window.__loop.snap().t; window.__seek(t, t + 1200, window.__loop.snap().step) })
+      } else {
+        await page.evaluate(() => window.__tick(9000))
+      }
+      const s = await page.evaluate(() => window.__loop.snap())
+      const name = s.at >= 7 ? 'closing' : `${s.at}.${s.step + 1}`
+      if (want(name)) await measure(name)
+      if (s.at >= 7) break
+    }
+    if (errors.length) console.error(`${w}x${h}: ${errors.length} page errors: ${errors[0]}`)
+    await ctx.close()
+  }
+  const file = join(OUT, 'words.json')
+  writeFileSync(file, JSON.stringify({ when: new Date().toISOString(), url: BASE, min: MIN, under, screens: all }, null, 1))
+  report.words = file
+  report.under = under
+  report.screens = all.length
+  console.log(`${under} words under ${MIN} px on ${all.filter((x) => x.under).length} of ${all.length} screens; ${file}`)
+  if (under > 0) process.exitCode = 1
+}
+
 async function board() {
   // --keys: the storyboard (?board&keys), each step's two key poses and its end frame in a row, 1920 wide.
   const keys = Boolean(opt('keys', false))
@@ -565,9 +682,9 @@ async function board() {
   await ctx.close()
 }
 
-const RUN = { frames, ghost, still, perf, mp4, board, sitting, strip }
+const RUN = { frames, ghost, still, perf, mp4, board, sitting, strip, words }
 if (!RUN[what]) {
-  console.error(`capture: unknown "${what}" (frames, ghost, sitting, strip, still, perf, mp4, board, pair)`)
+  console.error(`capture: unknown "${what}" (frames, ghost, sitting, strip, words, still, perf, mp4, board, pair)`)
   process.exitCode = 2
 } else {
   try {
