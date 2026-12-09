@@ -1,0 +1,57 @@
+# FIGS lane (B13)
+
+Built from `docs/briefs/B13-the-loop.md` (FIGS's section and appendices A and B). Branch `worktree-agent-aeea7b8c7096da345` (the harness's worktree; the lead's correction at 18:30).
+
+## Calls (one line each)
+
+- 18:27 The script is Python (`uv run scripts/loop/figs.py`, numpy pinned as model/run.py pins it) so it can import the simulator's calendar; it needs nothing else.
+- 18:27 The calendar comes from `model/sim.py`'s `build_calendar(default_rng(SEED))`, the first call `simulate()` makes, with `sys.dont_write_bytecode` so nothing is written under model/. It worked first try, so the NOTES.md fallback was not needed. It matches NOTES.md: monsoon 20 Jun to 4 Oct, Ganesh Chaturthi 14 to 25 Sep, Navratri 11 to 20 Oct (with Dussehra), Diwali 2 to 10 Nov.
+- 18:27 The simulator's festival code names become plain names in the script (ganesh: Ganesh Chaturthi, navratri: Navratri, diwali: Diwali), from sim.py's own comments and NOTES.md.
+- 18:27 rang.seen is the festivals with any day inside checkpoint 90's train days (4 Aug to 1 Nov 2026): Ganesh Chaturthi and Navratri. Diwali falls in the test (2 to 29 Nov). So beat 6's last line ships as written; it reads `{{RANG_SEEN}}`.
+- 18:27 The four named places: Rajwada, 56 Dukan, Vijay Nagar (Vijay Nagar Square), Airport: one in the old city, two that everyone in Indore knows on the east side, one far west, so the names spread over the map.
+- 18:27 The map: an equirectangular fit (longitude scaled by cos of the mean latitude) of all 56 places into the 1200x900 safe area with a 60-unit margin, centred. IIM Indore and Rau sit far south-west, so the centre is denser. Each place also carries u and v (0 to 1 in the places' own box) so a scene can fit the map into its own box.
+- 18:27 Rows: the 24 rows of state.json with the most non-zero signals, one per agent, place and slot, sorted by place. y is null until the simulator's true values are in.
+- 18:27 The tree's questions: yes is the right child (the model goes left when the signal is at or below the threshold, web/server/model/gbm.ts). A threshold of k.5 on a count reads "More than k"; LightGBM's zero threshold (1e-35) reads "Any ...?"; the verified share reads as a percent; the time slot as the slots each side holds (with `slots.yes` and `slots.no` on the node); the weekday as the days each side holds.
+- 18:27 Every internal node keeps its signal, plain name and threshold (not drawn below level 3) so the lead can read the tree against bundle.json.
+- 18:27 `keys` never repeats a numbers.json key (the script refuses), so fig()'s order does not matter; it reads numbers.json first, then `keys`, as the lead asked.
+- 18:28 RANG_DAY1_WORD is "Guesses" only because day 1's own answer calls its figures guesses ("So the slots, jumps and crew numbers are guesses."); the script looks for the word and leaves the key empty if the answer ever stops saying it.
+- 18:29 loop.json: appendix A's words as the lead laid them, every number inside a label as {{KEY}} ("Day {{RANG_DAY1}}", "All {{RANG_DAY90_CREWS}} Sanitation crews, {{RANG_DAY90_SLOT}}", "It learned from {{RANG_SEEN}}."). Added labels, none renamed: beat 3's counts and dates, beat 4's "models"/"trees"/"Yes"/"No", beat 5's time-to-fix figures, beat 6's question, date, garbage lines and score, "Sample report" on beats 2 and 5, and the dial's figures and their few words under top-level `labels` (dial_*), for ENGINE to use or ignore.
+- 18:29 say(): beats 1 to 6 read the beat's labels, then its own title, line and says; 7 reads the future page by dotted path ("steps.0.head", "links.map"); 0 the top-level labels. In production a label whose figure is missing comes back empty, never half written.
+- 18:30 future.source is the lead's line (C22, the scout's PIB read): "Swachh Survekshan 2024-25: Indore in the Super Swachh League. 2025-26: a mentor city, with Depalpur (Swachh Shehar Jodi). Source: MoHUA, PIB."
+- 18:30 threadOf: his own when `forecast.update` exists and the source is not 'fixture' (gaugeOf's rule). His report is the one whose pin is the update's `from_pin_id`, else the one at the update's place, else his last. Words: his text, else the pin's summary, cut at a word near 60 characters (a line up to 66 stays whole). Agents: his report's, primary first, else the update's agent. A signal gets before and after only when the update names it and the two differ; chance from `update.p_any`; rank from `update.rank` only when both are known (the server writes 0 for unknown).
+- 18:30 The sample: words and agent from cases.json's first line (the Hinglish bins line), place, place id and slot from the forecast fixture's first slot (Rajwada food stalls, 21-24). No chance, no rank, no amber token: nothing in the files says his report moved anything.
+- 18:30 Thread gained one optional field, `place_id`, so the map can light the thread's place. Additive; nothing renamed.
+- 18:32 True "Reports that night": figs.py runs the simulator once in memory (`simulate(SEED)`, about 1.5 s, nothing written anywhere, git status clean under model/ and web/content/model/). It first checks the run against the files: 20,155 reports (eval.json) and tonight's features equal to every one of state.json's 2,688 rows. Then 24 rows: the history's cells with the most non-zero signals, one per place and night, at most two per place; y is that cell's own report count (the demand model's target). If the run ever fails, the script falls back to state.json's rows with y null and says so.
+- 18:35 Beat 4's "Still wrong" bar, true: the sanitation demand model's Poisson deviance on all 60,480 of its history rows after each of its 199 trees, against the first tree's (1.0, 0.785 after 10, 0.628 after 50, 0.575 after 199). Trees evaluated as gbm.ts does.
+- 18:36 Each node of the first tree carries `share`: the fraction of those 60,480 rows that reach it (the root 1.0; 98.9 percent go "no" at the root). For "rows fall to one side or the other".
+
+## Hand-back, round 1 (18:37 IST)
+
+Landed (all committed, every commit builds; the lead merged the floor into `loop` at T+30):
+
+- `uv run scripts/loop/figs.py` writes `web/content/story/loop.figs.json` (31 KB) and prints what it wrote; `--check` fails if the file is stale. Reads bundle, eval, decisions, state, numbers, places, agents, loop.json (bucket names), loop/words.ts (signal names) and the simulator (model/sim.py, read only). The bundle never reaches the browser.
+- `loop/figs.ts`: `fig`, `say`, `fill`, `rateOf`, `words`, `figs` (typed as `LoopFigs`). `loop/data.ts`: `Thread` (plus optional `place_id`), `threadOf`, `cut`. `loop/words.ts`: `FEAT_WORD`, `FEATURE`, `featWord`, `hoursOf`, `AGENT_SHORT`.
+- `loop.json`: appendix A, the lead's source line, every number as {{KEY}}; extra labels (below). Probed in the dev page: every label of beats 1 to 6, the future page and the chapter resolves; `fig('NOPE')` throws in dev; threadOf gives the sample with no figures, his own with before and after on exactly the update's changed signals, chance and rank.
+- `node scripts/loop/check.mjs URL [--size WxH] [--shots DIR]`: the number check (L4) on the six posters and the future page, through `window.__loop`. Ran on the dev page at 1280x720: all numbers from the files (the beats are stubs today, so it saw few).
+- `node scripts/loop/pack.mjs [--from out/loop/lead] [--live URL --fixed URL --fallback URL] [--desktop]`: copies the capture's files into `out/loop-1/` (names below), the lead's REPORT.md, writes LINKS.txt from the URLs, names what is missing (exit 1) and any poster not 1920 wide.
+
+What each piece of loop.figs.json holds, and where from:
+
+- `keys` (fig() reads numbers.json first, then these; none repeats a numbers.json key): SIGNALS_N 18 and SIGNALS_{RECENT,TIME,CALENDAR,WEATHER,NOW}_N 6, 3, 3, 3, 3 (bundle demand:sanitation features, the brief's buckets); MODELS_N 17, MODELS_DEMAND_N 8, MODELS_TTF_N 8, MODELS_DOUBT_N 1 (bundle models); TREES_TOTAL "1,927" (sum of trees); TREE_SANITATION_N 199, TREE_QUESTIONS_N 14, TREE_LEAVES_N 15 (the first tree); HISTORY_FROM "3 Jun 2026", HISTORY_TO "29 Nov 2026", and _SHORT "3 Jun", "29 Nov" (eval.json history); TEST_FROM "2 Nov 2026", TEST_TO "29 Nov 2026" (eval.json curve test); REPORTS_N "20,155" (eval.json history); ROWS_PER_AGENT "60,480", SLOTS_N 6; RANG_DATE "27 Mar 2027", RANG_DAY1 "1", RANG_DAY90 "90", RANG_DAY1_TIMES "1.0", RANG_DAY1_WORD "Guesses", RANG_DAY90_TIMES "5.1", RANG_DAY90_REPORTS "55.2", RANG_DAY90_USUAL "10.8", RANG_DAY90_CREWS "3", RANG_DAY90_SLOT "21:00 to 24:00" (decisions.json chief); RANG_SEEN "Ganesh Chaturthi and Navratri", RANG_TRAIN_FROM "4 Aug 2026", RANG_TRAIN_TO "1 Nov 2026" (eval.json checkpoint 90 train days, by the simulator's calendar).
+- `signals`: the five buckets in order with their plain names (from loop.json beat 2) and keys; `names`: the 18 plain names (words.ts).
+- `places`: all 56 (places.json) with x, y in the 1200x900 safe area, u, v in 0..1, area, type; four `named` with a `label`: Rajwada, 56 Dukan, Vijay Nagar, Airport.
+- `history`: from, to, days, places, reports, slots, rows_per_agent, test; `calendar` (180 days: date, monsoon, festival plain name or null) and `festivals` (spans) and `monsoon` (20 Jun to 4 Oct), from the simulator; `rows` (24 true rows: place, place_id, agent, slot, date, x in `columns` order, y = reports that night); `columns` (the 18 signal keys).
+- `tree`: demand:sanitation's first tree, every node: id, level, share; a split has yes, no, signal, name, at, and q on levels 1 to 3 (slots or days on a time split); a leaf has `leaf` (exp(v) against the largest leaf). `still_wrong`: 199 values.
+- `models`: 17 with id, agent, kind, trees. `trees_total` 1927. `curve`: day, hits, of, rule (numbers.json, checked against eval.json), train, test. `rang`: question, date, day1, day90, seen, in_test (Diwali), train. `agents`: the eight ids.
+
+Labels I added to loop.json (none renamed): beat 2 and 5 "sample"; beat 3 days, places, reports, from, to, from_year, to_year, monsoon; beat 4 models, trees, yes, no; beat 5 ttf, fcfs_h, chief_h, tonight; beat 6 question, date, times1, times90, reports90, score; chapter labels dial_signals, dial_history, dial_models, dial_forecast (and _words), dial_centre "222 of 560" (and _words), simulated (MODEL_LABEL). Beat 6's day labels and crews line are now templated ("Day {{RANG_DAY1}}", "All {{RANG_DAY90_CREWS}} Sanitation crews, {{RANG_DAY90_SLOT}}").
+
+Figures the files do not hold (draw no digit for these):
+
+- On fixtures (`?mock=1`, or a failed live call) the forecast's chances come from web/shared/storyFixtures.ts, B8's placeholder slots (0.88, 0.67 ...), not from the model's files. Beat 5's halos may be sized by them; it should not write a fixture's chance as a digit. check.mjs allows them only as "forecast fixture".
+- The sample thread has no chance, rank or before-and-after: nothing in the files says the sample moved anything.
+- The day-90 "Day 90" Rajwada crew line names Sanitation from the answer's own slot field; "Sanitation" itself is a word in loop.json, as the brief writes it.
+
+Capture names pack.mjs looks for (ENGINE's capture, `--from`, default out/loop/lead/): loop-1920.mp4; beat{N}-1920-poster.png; beat{N}-1920-sheet.png; arrival-1920-still.png (else arrival-1920-sheet.png); future-1920-still.png; any *phone*.png or *-390-*.png for the phone's list.
+
+Not done: nothing of the floor or the stretch is left. No contact sheet or perf line: this lane draws nothing.

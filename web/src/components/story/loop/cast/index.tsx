@@ -1,38 +1,302 @@
-// The shared cast (B13; CAST owns this folder). Stubs by the lead at T+0 so every beat can block: each piece is a plain
-// shape of about the right size with its name. Each piece is drawn about its own origin (the feet, or a thing's centre),
-// takes { x, y, s } and its own few props, and never reads the clock: a scene gives it poses and progress.
+// The shared cast (B13 CAST), drawn once in the chosen style: lamp-lit cut paper (picked by the lead at 18:35). Flat
+// shapes, no outlines; people in a light mid violet, always lighter than the city behind them, with a warm rim on the side
+// of the light; faces plain cream with two dots; the phone and its hand one amber spot; the city in the map's tones.
+// Each piece is drawn about its own origin (the feet, or a thing's centre), takes { x, y, s } and its own few props, and
+// never reads the clock: a scene gives it poses and progress. Nothing carries text except ReportChip (and a SignalToken's
+// optional number, which the beat writes through fig()). Glows are gradients, never filters.
 import type { ReactElement } from 'react'
 import type { AgentId } from '../../../../../shared/types'
 import type { BucketId } from '../data'
-import { C, FONT_TEXT, tf } from '../engine/kit'
+import { C, FONT_TEXT, clamp01, lerp, tf } from '../engine/kit'
+import { BinG, CHIEF_ICON, ChipG, CitizenG, iconOf, LampG, RajwadaG, StallG, type Look } from './draw'
+import { box, circ, CUT, Glow, Limb, Part, RIM } from './paint'
+
+export { box, circ, CUT, Glow, Limb, Part, RIM }
+export { wrap } from './draw'
 
 export interface At { x: number; y: number; s?: number }
 
-function Stub({ x, y, s = 1, w, h, name, fill = C.surface, feet = true, o = 1 }: At & { w: number; h: number; name: string; fill?: string; feet?: boolean; o?: number }): ReactElement {
-  const y0 = feet ? -h : -h / 2
+const rad = (d: number) => (d * Math.PI) / 180
+
+// ------------------------------------------------------------------ people
+
+/**
+ * A citizen, feet at the origin, facing right (flip: left), about 236 units tall (48 px at s 0.25 on a 1280 x 720 stage).
+ * look 0 kurta and pyjama, 1 saree, 2 salwar kameez with a dupatta, 3 shirt and satchel. phone 0..1 lifts the phone from
+ * the hip to beside the face; glow 0..1 lights its screen. rim: the side the light comes from (-1 left, 1 right, 0 none).
+ */
+export function Citizen({ x, y, s = 1, look, phone = 1, glow = 0, flip, rim = -1, o }: At & { look: Look; phone?: number; glow?: number; flip?: boolean; rim?: -1 | 0 | 1; o?: number }): ReactElement {
   return (
-    <g transform={tf(x, y, s)} opacity={o}>
-      <rect x={-w / 2} y={y0} width={w} height={h} rx={Math.min(10, w / 4)} fill={fill} stroke={C.ring} strokeWidth={2} />
-      <text x={0} y={y0 + h / 2 + 6} textAnchor="middle" fontFamily={FONT_TEXT} fontSize={14} fill={C.fg}>{name}</text>
+    <g opacity={o}>
+      {rim !== 0 && <g transform={tf(x + rim * 4 * s, y - 2 * s, s, 0, flip)}><CitizenG p={RIM} look={look} phone={phone} /></g>}
+      <g transform={tf(x, y, s, 0, flip)}><CitizenG p={CUT} look={look} phone={phone} glow={glow} /></g>
     </g>
   )
 }
 
-// People
-export const Citizen = (p: At & { look: 0 | 1 | 2 | 3; phone?: number; glow?: number }) => <Stub {...p} w={46} h={130} name="Citizen" fill={(p.glow ?? 0) > 0.5 ? C.accentInk : C.surface} />
-export const CrewWorker = (p: At & { walk?: number; broom?: boolean }) => <Stub {...p} w={46} h={130} name="Crew" />
-// City
-export const Rajwada = (p: At & { lit?: number }) => <Stub {...p} w={260} h={300} name="Rajwada" />
-export const Lamp = (p: At & { on?: number }) => <Stub {...p} w={16} h={150} name="" fill={(p.on ?? 0) > 0.5 ? C.accent : C.surface} />
-export const Stall = (p: At) => <Stub {...p} w={120} h={110} name="Stall" />
-export const CrewCart = (p: At) => <Stub {...p} w={110} h={70} name="Cart" />
-export const PlaceLamp = (p: At & { on?: number }) => <circle cx={p.x} cy={p.y} r={7 * (p.s ?? 1)} fill={(p.on ?? 0) > 0.5 ? C.accent : C.map.lit} />
-export const Pin = (p: At & { closed?: number }) => <Stub {...p} w={34} h={46} name={(p.closed ?? 0) > 0.5 ? 'ok' : 'pin'} />
-export const Colour = (p: At & { k: number }) => <circle cx={p.x} cy={p.y} r={60 * p.k * (p.s ?? 1)} fill={C.kind.event} opacity={0.4} />
-// System
-export const ReportChip = (p: At & { own?: boolean; words?: string; tags?: AgentId[] }) => <Stub {...p} w={p.words ? 300 : 120} h={56} feet={false} name={p.words ?? 'Report'} fill={p.own ? C.accent : C.surface} />
-export const Chief = (p: At & { busy?: number }) => <Stub {...p} w={120} h={120} feet={false} name="Chief" />
-export const AgentNode = (p: At & { id: AgentId; lit?: number }) => <Stub {...p} w={70} h={70} feet={false} name={p.id.slice(0, 6)} fill={(p.lit ?? 0) > 0.5 ? C.agent[p.id] : C.surface} />
-export const SignalToken = (p: At & { bucket: BucketId; changed?: number; label?: string }) => <Stub {...p} w={64} h={30} feet={false} name={p.label ?? p.bucket} fill={(p.changed ?? 0) > 0.5 ? C.accent : C.surface} />
-export const Seal = (p: At & { kind: 'demand' | 'ttf' | 'doubt'; agent?: AgentId; k?: number }) => <Stub {...p} w={64} h={64} feet={false} name={p.kind} fill={C.model} o={p.k ?? 1} />
-export const StopIcon = (p: At & { stop: 0 | 1 | 2 | 3 | 4 }) => <Stub {...p} w={40} h={40} feet={false} name={String(p.stop)} />
+/** A Sanitation crew worker: cap, a vest with its band, and the long broom. walk: a phase in radians (undefined: still). */
+export function CrewWorker({ x, y, s = 1, walk, broom = true, flip, o }: At & { walk?: number; broom?: boolean; flip?: boolean; o?: number }): ReactElement {
+  const sw = walk === undefined ? 0 : Math.sin(walk)
+  const bob = walk === undefined ? 0 : -Math.abs(Math.cos(walk)) * 4
+  const leg = (k: number) => {
+    const a = rad(22 * k * sw)
+    return `M${k * 8} -100 L${(k * 8 + Math.sin(a) * 96).toFixed(1)} ${(-100 + Math.cos(a) * 96).toFixed(1)}`
+  }
+  const body = (p: typeof CUT) => (
+    <g>
+      <Limb p={p} r="legs" d={leg(-1)} w={15} />
+      <Limb p={p} r="legs" d={leg(1)} w={15} />
+      <Part p={p} r="dark" d={circ(-8 + Math.sin(rad(-22 * sw)) * 96 + 5, -3, 10, 4)} />
+      <Part p={p} r="dark" d={circ(8 + Math.sin(rad(22 * sw)) * 96 + 5, -3, 10, 4)} />
+      <Limb p={p} r="cloth" d="M-12 -180 Q-18 -150 -12 -122" w={12} />
+      <Part p={p} r="cloth" d="M-20 -190 Q0 -198 20 -190 L23 -98 L-23 -98 Z" />
+      <Part p={p} r="drape" d="M-20 -186 L-8 -188 L-4 -104 L-22 -104 Z M20 -186 L8 -188 L4 -104 L22 -104 Z" />
+      <Part p={p} r="skin" d={box(-21, -142, 42, 8)} />
+      <Part p={p} r="skin" d={box(-4, -200, 11, 14)} />
+      <Part p={p} r="skin" d={circ(4, -212, 18.5)} />
+      <Part p={p} r="hair" d="M-16 -212 Q-15 -236 6 -236 Q24 -235 24 -218 Q6 -224 -16 -212 Z" />
+      <Part p={p} r="eye" d={circ(11, -212, 2.3)} />
+      <Part p={p} r="eye" d={circ(19.5, -211, 2.3)} />
+      {broom && (
+        <>
+          <Limb p={p} r="stick" d="M18 -176 L66 -14" w={6} />
+          <Part p={p} r="bristle" d="M58 -26 L80 -30 L92 0 L48 0 Z" />
+        </>
+      )}
+      <Limb p={p} r="cloth" d={broom ? 'M14 -180 L26 -150 L30 -140' : 'M12 -180 Q18 -150 16 -120'} w={12} />
+      <Part p={p} r="skin" d={circ(broom ? 30 : 16, broom ? -138 : -116, 6.5)} />
+      {broom && <Part p={p} r="skin" d={circ(48, -78, 6.5)} />}
+      {broom && <Limb p={p} r="cloth" d="M-6 -176 Q20 -120 46 -82" w={11} />}
+    </g>
+  )
+  return (
+    <g opacity={o}>
+      <g transform={tf(x - 4 * s, y + (bob - 2) * s, s, 0, flip)}>{body(RIM)}</g>
+      <g transform={tf(x, y + bob * s, s, 0, flip)}>{body(CUT)}</g>
+    </g>
+  )
+}
+
+// ------------------------------------------------------------------ the city
+
+/** Rajwada: seven storeys, three of stone under four of wood, the great arch, the wings. Base at the origin, 520 x 485. */
+export const Rajwada = ({ x, y, s = 1, lit = 0.5, o }: At & { lit?: number; o?: number }) => (
+  <g transform={tf(x, y, s)} opacity={o}><RajwadaG p={CUT} lit={lit} /></g>
+)
+
+/** The old city's street lamp: plinth, fluted post, lantern. Base at the origin, 320 tall. on 0..1 lights it. */
+export const Lamp = ({ x, y, s = 1, on = 1, o }: At & { on?: number; o?: number }) => (
+  <g transform={tf(x, y, s)} opacity={o}><LampG p={CUT} on={on} /></g>
+)
+
+/** A food stall at night: counter, posts, the striped awning with its scalloped edge, one bulb. Base at the origin, 172 x 205. */
+export const Stall = ({ x, y, s = 1, bulb = 1, o, bin }: At & { bulb?: number; o?: number; bin?: boolean }) => (
+  <g opacity={o}>
+    <g transform={tf(x - 3 * s, y - s, s)}><StallG p={RIM} bulb={0} /></g>
+    <g transform={tf(x, y, s)}><StallG p={CUT} bulb={bulb} /></g>
+    {bin && <g transform={tf(x + 122 * s, y, s)}><BinG p={CUT} /></g>}
+  </g>
+)
+
+/** The overflowing bin by the stalls (the sample report). Base at the origin. */
+export const Bin = ({ x, y, s = 1, o }: At & { o?: number }) => <g transform={tf(x, y, s)} opacity={o}><BinG p={CUT} /></g>
+
+/** The Sanitation crew's hand cart: a tub on two wheels with its handle. Base at the origin, about 200 x 120. roll: degrees. */
+export function CrewCart({ x, y, s = 1, roll = 0, flip, o }: At & { roll?: number; flip?: boolean; o?: number }): ReactElement {
+  const wheel = (wx: number) => (
+    <g transform={`translate(${wx} -24) rotate(${roll.toFixed(1)})`}>
+      <Part p={CUT} r="wheel" d={circ(0, 0, 24)} />
+      <Part p={CUT} r="cart" d="M-3 -20 H3 V20 H-3 Z M-20 -3 H20 V3 H-20 Z" />
+    </g>
+  )
+  return (
+    <g transform={tf(x, y, s, 0, flip)} opacity={o}>
+      <Limb p={CUT} r="stick" d="M58 -64 L104 -84" w={7} />
+      <Part p={CUT} r="cart" d="M-66 -118 L66 -118 L58 -42 L-58 -42 Z" />
+      <Part p={CUT} r="trim" d={box(-72, -126, 144, 12, 4)} />
+      <Part p={CUT} r="drape" d="M-52 -126 Q-38 -148 -16 -136 Q2 -152 24 -134 Q44 -146 56 -126 Z" />
+      {wheel(-36)}
+      {wheel(36)}
+    </g>
+  )
+}
+
+/** A place on the city's map, as a lamp: a dim dot, or lit amber with its glow. About its centre. */
+export function PlaceLamp({ x, y, s = 1, on = 0 }: At & { on?: number }): ReactElement {
+  return (
+    <g transform={tf(x, y, s)}>
+      <circle r={5.5} fill={C.map.lit} opacity={1 - on} />
+      {on > 0 && (
+        <g opacity={clamp01(on)}>
+          <Glow x={0} y={0} r={30} k={1.3} />
+          <circle r={7} fill={C.accent} />
+          <circle r={2.6} cx={-1.5} cy={-1.5} fill={C.fg} />
+        </g>
+      )}
+    </g>
+  )
+}
+
+/** A report's pin on the map, origin at its tip: amber while open; closed 0..1 turns it to the places' green with a tick. */
+export function Pin({ x, y, s = 1, closed = 0, o }: At & { closed?: number; o?: number }): ReactElement {
+  const d = 'M0 0C-12 -16 -22 -28 -22 -42A22 22 0 1 1 22 -42C22 -28 12 -16 0 0Z'
+  const c = clamp01(closed)
+  return (
+    <g transform={tf(x, y, s)} opacity={o}>
+      <path d={d} fill={C.accent} />
+      {c > 0 && <path d={d} fill={C.kind.place} opacity={c} />}
+      <circle cy={-42} r={8} fill={C.accentInk} opacity={1 - c} />
+      {c > 0 && <path d="M-10 -42 L-3 -34 L11 -50" fill="none" stroke={C.bg} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - c} />}
+    </g>
+  )
+}
+
+const GULAL = [C.kind.event, C.kind.safety, C.kind.water, C.kind.place, C.kind.crowd, C.kind.garbage, C.kind.event, C.kind.water]
+const PUFFS: [number, number, number][] = [[-150, -40, 150], [40, -110, 170], [170, -20, 140], [-40, 30, 130], [-230, 60, 110], [250, 70, 120], [90, 60, 120], [-110, -150, 110]]
+
+/** Rang Panchami's colour over Rajwada (beat 6): puffs of gulal in the look's kind colours, blooming one after another.
+ * About its centre, about 600 x 400. k 0..1. The one moment the chapter leaves amber and violet. */
+export function Colour({ x, y, s = 1, k }: At & { k: number }): ReactElement | null {
+  if (k <= 0) return null
+  return (
+    <g transform={tf(x, y, s)}>
+      {PUFFS.map(([px, py, r], i) => {
+        const p = clamp01((k - i * 0.07) / 0.5)
+        if (p <= 0) return null
+        const e = 1 - (1 - p) * (1 - p)
+        return <Glow key={i} x={px} y={py - 30 * e} r={r * (0.35 + 0.65 * e)} color={GULAL[i]} k={1.5} o={Math.min(1, e * 1.4)} />
+      })}
+      {PUFFS.slice(0, 6).map(([px, py], i) => {
+        const p = clamp01((k - 0.2 - i * 0.06) / 0.6)
+        return p > 0 ? <circle key={`d${i}`} cx={px * 0.8 + 20} cy={py - 60 - 90 * p} r={5} fill={GULAL[i + 1]} opacity={0.9 * (1 - p * 0.6)} /> : null
+      })}
+    </g>
+  )
+}
+
+// ------------------------------------------------------------------ the system
+
+/** A report chip, about its centre. own: amber, with its agents' tags and his words (420 wide with words, else 92).
+ * Plain (another citizen's): haze, no words. */
+export const ReportChip = ({ x, y, s = 1, own, words, tags, r = 0, o }: At & { own?: boolean; words?: string; tags?: AgentId[]; r?: number; o?: number }) => (
+  <g transform={tf(x, y, s, r)} opacity={o}>
+    {own && <Glow x={0} y={0} r={words ? 300 : 90} ry={words ? 120 : 60} o={0.55} />}
+    <ChipG p={CUT} own={own} words={words} tags={tags} />
+  </g>
+)
+
+/** An agent's icon (agents.json, a 16-unit line drawing) set in a disc of radius r, about its centre. */
+function Icon({ d, r, color, w = 1.4 }: { d: string; r: number; color: string; w?: number }) {
+  const k = (r * 1.25) / 16
+  return <path d={d} transform={`translate(${(-8 * k).toFixed(2)} ${(-8 * k).toFixed(2)}) scale(${k.toFixed(3)})`} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
+}
+
+/** The chief: the one that sorts every report, in its own icon and colour (agents.json). About its centre, radius 64.
+ * busy 0..1: its glow, and a ring that fills as it hands reports on. */
+export function Chief({ x, y, s = 1, busy = 0, o }: At & { busy?: number; o?: number }): ReactElement {
+  const col = C.kind.place
+  const b = clamp01(busy)
+  return (
+    <g transform={tf(x, y, s)} opacity={o}>
+      <Glow x={0} y={0} r={150} color={col} o={0.35 + 0.65 * b} />
+      <circle r={64} fill={C.map.major} />
+      <circle r={64} fill={col} opacity={0.18 + 0.2 * b} />
+      <circle r={54} fill={C.bg} />
+      {b > 0 && <circle r={59} fill="none" stroke={col} strokeWidth={5} pathLength={1} strokeDasharray={`${b} 1`} transform="rotate(-90)" strokeLinecap="round" />}
+      <Icon d={CHIEF_ICON} r={46} color={col} w={1.15} />
+    </g>
+  )
+}
+
+/** An AI agent: its own icon in its own colour (agents.json), in a disc of radius 36. lit 0..1: dim haze to its colour. */
+export function AgentNode({ x, y, s = 1, id, lit = 0, o }: At & { id: AgentId; lit?: number; o?: number }): ReactElement {
+  const col = C.agent[id]
+  const l = clamp01(lit)
+  return (
+    <g transform={tf(x, y, s)} opacity={o}>
+      {l > 0 && <Glow x={0} y={0} r={84} color={col} o={l * 0.8} />}
+      <circle r={36} fill={C.map.minor} />
+      {l > 0 && <circle r={36} fill={col} opacity={0.28 * l} />}
+      <circle r={30} fill={C.bg} />
+      <g opacity={1 - l}><Icon d={iconOf(id)} r={25} color={C.haze} /></g>
+      {l > 0 && <g opacity={l}><Icon d={iconOf(id)} r={25} color={col} /></g>}
+    </g>
+  )
+}
+
+/** The five buckets' marks, told apart by drawing, never by colour (a 24-unit line drawing about the centre). */
+const BUCKET_MARK: Record<BucketId, string> = {
+  recent: 'M-11 -9h14a3 3 0 0 1 0 6h-14a3 3 0 0 1 0-6Z M-7 -1h14a3 3 0 0 1 0 6h-14a3 3 0 0 1 0-6Z M-3 7h14a3 3 0 0 1 0 6h-14a3 3 0 0 1 0-6Z',
+  time: 'M0 -11a11 11 0 1 0 0.01 0Z M0 -6V0L5 4',
+  calendar: 'M-10 -7h20v17h-20Z M-10 -2h20 M-5 -11v6 M5 -11v6',
+  weather: 'M-9 2a6 6 0 0 1 2-11a8 8 0 0 1 14 2a5 5 0 0 1 1 9Z M-5 7l-2 5 M1 7l-2 5 M7 7l-2 5',
+  now: 'M-12 2h6l3-9 5 15 3-6h7',
+}
+
+/** A signal token, about its centre (76 x 40): the bucket's mark on a haze pill; changed 0..1 turns it amber (his report
+ * moved it). label: the beat's own figure (fig()), set to its right. */
+export function SignalToken({ x, y, s = 1, bucket, changed = 0, label, o }: At & { bucket: BucketId; changed?: number; label?: string; o?: number }): ReactElement {
+  const c = clamp01(changed)
+  return (
+    <g transform={tf(x, y, s)} opacity={o}>
+      {c > 0 && <Glow x={0} y={0} r={70} ry={44} o={c * 0.7} />}
+      <rect x={-38} y={-20} width={76} height={40} rx={20} fill={C.haze} />
+      {c > 0 && <rect x={-38} y={-20} width={76} height={40} rx={20} fill={C.accent} opacity={c} />}
+      <path d={BUCKET_MARK[bucket]} fill="none" stroke={c > 0.5 ? C.accentInk : C.bg} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
+      {label && <text x={50} y={11} fontFamily={FONT_TEXT} fontWeight={800} fontSize={30} fill={c > 0.5 ? C.accent : C.fg}>{label}</text>}
+    </g>
+  )
+}
+
+/** A seal's scalloped rim: twelve bumps round a disc of radius 38. */
+const ROSETTE = (() => {
+  const R = 38
+  const n = 12
+  const pt = (i: number) => [R * Math.sin((i / n) * 2 * Math.PI), -R * Math.cos((i / n) * 2 * Math.PI)]
+  const rr = R * Math.sin(Math.PI / n) * 1.12
+  let d = `M${pt(0)[0].toFixed(1)} ${pt(0)[1].toFixed(1)}`
+  for (let i = 1; i <= n; i++) d += `A${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${pt(i)[0].toFixed(1)} ${pt(i)[1].toFixed(1)}`
+  return d + 'Z'
+})()
+const CLOCK_TICKS = Array.from({ length: 12 }, (_, i) => {
+  const a = (i / 12) * 2 * Math.PI
+  return `M${(Math.sin(a) * 27).toFixed(1)} ${(-Math.cos(a) * 27).toFixed(1)}L${(Math.sin(a) * 31).toFixed(1)} ${(-Math.cos(a) * 31).toFixed(1)}`
+}).join('')
+
+/** A model, as a violet seal with a scalloped rim, about its centre (radius about 46). demand: the agent's icon ("How many
+ * reports tonight?"); ttf: the icon inside a clock's ticks ("How long to fix?"); doubt: a magnifier ("Is this report
+ * real?"). k 0..1: the seal forming. */
+export function Seal({ x, y, s = 1, kind, agent, k = 1, o }: At & { kind: 'demand' | 'ttf' | 'doubt'; agent?: AgentId; k?: number; o?: number }): ReactElement | null {
+  const p = clamp01(k)
+  if (p <= 0) return null
+  return (
+    <g transform={tf(x, y, s * lerp(0.7, 1, p))} opacity={(o ?? 1) * p}>
+      <path d={ROSETTE} fill={C.model} />
+      <circle r={31} fill={C.bg} />
+      {kind === 'ttf' && <path d={CLOCK_TICKS} stroke={C.model} strokeWidth={2.5} strokeLinecap="round" />}
+      {kind !== 'doubt' && agent && <Icon d={iconOf(agent)} r={kind === 'ttf' ? 17 : 22} color={C.agent[agent]} w={1.5} />}
+      {kind === 'doubt' && <path d="M-16 -4a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z M3 5 L13 15" fill="none" stroke={C.model} strokeWidth={5} strokeLinecap="round" />}
+    </g>
+  )
+}
+
+/** The dial's five stops (Report, Signals, History, Models, Forecast) as marks about their centre, 48 units across. */
+const STOP_MARK = [
+  'M-9 -18h18a4 4 0 0 1 4 4v28a4 4 0 0 1 -4 4h-18a4 4 0 0 1 -4 -4v-28a4 4 0 0 1 4 -4Z M-4 -8h8',
+  'M-9 -19h18v10h-18Z M0 -9L-13 9 M0 -9V9 M0 -9L13 9',
+  'M-18 -14h36v28h-36Z M-18 -5h36 M-18 4h36 M-6 -14v28 M6 -14v28',
+  'M0 -18V-8 M0 -8L-12 4 M0 -8L12 4 M-12 4L-18 16 M-12 4L-6 16 M12 4L6 16 M12 4L18 16',
+  'M0 6C-5 -1 -9 -6 -9 -11A9 9 0 1 1 9 -11C9 -6 5 -1 0 6Z M-18 12a18 6 0 1 0 36 0a18 6 0 1 0 -36 0Z',
+]
+
+/** One of the dial's stops, about its centre. color: cream by default; the dial lights the current stop amber. */
+export function StopIcon({ x, y, s = 1, stop, color = C.fg, o }: At & { stop: 0 | 1 | 2 | 3 | 4; color?: string; o?: number }): ReactElement {
+  return (
+    <g transform={tf(x, y, s)} opacity={o}>
+      <path d={STOP_MARK[stop]} fill="none" stroke={color} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+      {stop === 0 && <rect x={-6} y={-6} width={12} height={10} rx={2} fill={color} />}
+      {stop === 1 && [-13, 0, 13].map((dx) => <circle key={dx} cx={dx} cy={11} r={4.5} fill={color} />)}
+      {stop === 4 && <circle cy={-11} r={3.5} fill={color} />}
+    </g>
+  )
+}
