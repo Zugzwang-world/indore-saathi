@@ -5,7 +5,7 @@
 // picture of u. `life` (the life clock) turns the rings. Nothing random: every seed is fixed.
 import type { ReactElement, ReactNode } from 'react'
 import { AGENT, IRON, LAMP, NIGHT, TIME, mixLab } from './art'
-import { Citizen, POSE, SanitationCrew, alive, phoneSpot } from './cast'
+import { Citizen, Crowd, POSE, SanitationCrew, alive, phoneSpot } from './cast'
 import { Glow } from './kit'
 import { clamp01, lightDeg, smooth } from './ring/geom'
 import { RC } from './ring/palette'
@@ -143,33 +143,23 @@ function Hall({ life, u }: ArtProps) {
         <rect x={198} y={-14} width={264} height={8} fill={LAMP.amber} opacity={0.2 + 0.7 * lit} />
       </g>
       {/* the crowd, stepping in */}
-      {crowd.map((p, i) => {
-        const e = smooth((u - 200 - (i % 8) * 50) / 600)
-        if (e <= 0) return null
-        const y = GROUND + 6
-        const from = i < 7 ? -60 : 60
-        const bob = e < 1 ? Math.abs(Math.sin(life / 120 + i)) * 2 : 0
-        return (
-          <g key={i} opacity={Math.min(1, e * 3)} transform={`translate(${(p.x + from * (1 - e)).toFixed(1)} ${(y - bob).toFixed(1)}) scale(${p.s})`}>
-            <path d="M-4.5 0 Q-5 -9 -3 -13 L3 -13 Q5 -9 4.5 0 Z" fill={mixLab(p.c, NIGHT, 0.45)} />
-            <circle cy={-16} r={3.4} fill={mixLab(p.c, NIGHT, 0.2)} />
-            <path d="M-3 -18.5 Q0 -20.5 3 -18.5" stroke={RC.sunrise} strokeWidth={1.2} fill="none" />
-          </g>
-        )
-      })}
+      <g opacity={smooth((u - 200) / 600)}>
+        <Crowd x={150} y={GROUND + 5} s={0.1} count={crowd.length} seed={6} life={life} w={1300} rows={1} light={{ time: 'sunrise', side: 1, rim: 0 }} />
+      </g>
     </g>
   )
 }
 
 /** 2036: every ward on the loop. Three wards, each a cluster of blocks; one ring of the same size drops and settles
  *  round each, one after another, quickening, and the ward's windows light under it. */
-const WARDS = [18, 85, 152]
+const WARDS = [30, 90, 150, 210, 270]
 const WARD_BLOCKS: [number, number, number][][] = [
-  [[-19, 12, 72], [-6, 13, 108], [8, 11, 84]], [[-18, 13, 94], [-4, 12, 128], [9, 11, 76]], [[-19, 12, 86], [-6, 14, 116], [9, 11, 70]],
+  [[-18, 12, 66], [-5, 13, 92], [8, 11, 74]], [[-19, 12, 88], [-5, 14, 116], [9, 11, 80]], [[-20, 13, 100], [-6, 14, 128], [9, 12, 106]],
+  [[-18, 12, 84], [-4, 13, 112], [9, 11, 78]], [[-17, 11, 62], [-4, 12, 86], [8, 11, 70]],
 ]
-const WARD_R = 34
+const WARD_R = 28
 /** When ward i's ring lands (ms after the drawing arrives): one after another, quickening. */
-const DROP = (i: number) => 150 + 800 * Math.pow(i / 2, 0.6)
+const DROP = (i: number) => 150 + 1150 * Math.pow(i / 4, 0.75)
 function Many({ life, u }: ArtProps) {
   const city = smooth(u / 500)
   const y = GROUND - 2
@@ -189,7 +179,7 @@ function Many({ life, u }: ArtProps) {
             <Glow x={cx} y={GROUND - 50} r={70} color={RC.amber} k={0.7 * lit} />
             <Glow x={cx} y={y} r={WARD_R + 14} color={RC.amberHot} k={0.55 * lit} />
             {ring('back')}
-            <g opacity={city}>{WARD_BLOCKS[i].map(([dx, w, h], j) => <Block key={j} x={cx + dx} w={w} h={h} n={1} lit={lit} warm={lit} />)}</g>
+            <g opacity={city * smooth((u - DROP(i) + 500) / 250)}>{WARD_BLOCKS[i].map(([dx, w, h], j) => <Block key={j} x={cx + dx} w={w} h={h * (0.25 + 0.75 * smooth((u - DROP(i) + 500) / 520))} n={1} lit={lit} warm={lit} />)}</g>
             {ring('front')}
           </g>
         )
@@ -199,4 +189,4 @@ function Many({ life, u }: ArtProps) {
 }
 
 const wrap = (Draw: (p: ArtProps) => ReactElement, vb: string) => (p: ArtProps) => <Svg id={p.id} vb={vb}><Draw {...p} /></Svg>
-export const ARTS: ((p: ArtProps) => ReactElement)[] = [wrap(One, '72 0 156 150'), wrap(Hall, '40 0 220 150'), wrap(Many, '-4 0 178 150')]
+export const ARTS: ((p: ArtProps) => ReactElement)[] = [wrap(One, '72 0 156 150'), wrap(Hall, '40 0 220 150'), wrap(Many, '0 0 300 150')]

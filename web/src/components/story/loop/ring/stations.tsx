@@ -4,7 +4,7 @@
 // nothing random: every seed is fixed.
 import { useId, type ReactElement } from 'react'
 import { clamp01, lerp, smooth } from './geom'
-import { BEAD, GLASS, MODEL, PHONE } from '../art'
+import { BEAD, GLASS, LABEL, MODEL, NIGHT, PHONE, mixLab } from '../art'
 import { Glow } from '../kit'
 import { RC } from './palette'
 
@@ -169,6 +169,8 @@ const LEAVES = Array.from({ length: 22 }, (_, i) => {
 })
 
 /** 4. Models: a tree of light. Light climbs the trunk and one limb, and the leaves at its end flare; a different limb each time. */
+/** 4.1's ivory (LABEL.cream a touch into the night, as S3's limbs read under the lantern). */
+const IVORY = mixLab(LABEL.cream, NIGHT, 0.12)
 export function ModelsStation({ l, lit, hit = 1e9, lap = 0 }: StationProps) {
   void l
   // the light arrives: it climbs the trunk and one limb (a different one each lap), the leaves there flare, and a new leaf
@@ -185,9 +187,9 @@ export function ModelsStation({ l, lit, hit = 1e9, lap = 0 }: StationProps) {
   return (
     <g transform="scale(0.82)">
       <Pad lit={lit} w={56} />
-      <path d="M-9 -2 Q-4 -24 -4 -44 L4 -44 Q4 -24 9 -2 Z" fill={RC.wood} />
-      {LIMBS.map((m, i) => <path key={i} d={m.d} fill="none" stroke={RC.wood} strokeWidth={6} strokeLinecap="round" />)}
-      {LIMBS.map((m, i) => <path key={`g${i}`} d={m.d} fill="none" stroke={RC.violet} strokeWidth={2} strokeLinecap="round" opacity={0.35 + 0.3 * lit} />)}
+      {/* 4.1's tree (S3's): ivory limbs, violet nodes */}
+      <path d="M-9 -2 Q-4 -24 -4 -44 L4 -44 Q4 -24 9 -2 Z" fill={IVORY} />
+      {LIMBS.map((m, i) => <path key={i} d={m.d} fill="none" stroke={IVORY} strokeWidth={6} strokeLinecap="round" />)}
       {/* the light climbing: up the trunk, then along the limb (drawn as a dash that grows) */}
       {climb < 0.5 && <circle cx={0} cy={pulseY} r={6} fill={RC.violetHot} />}
       {up > 0 && <path d={L.d} fill="none" stroke={RC.violetHot} strokeWidth={3.5} strokeLinecap="round" pathLength={1} strokeDasharray={`${up} 1`} opacity={1 - flare * 0.4} />}
@@ -201,8 +203,8 @@ export function ModelsStation({ l, lit, hit = 1e9, lap = 0 }: StationProps) {
         const hot = f.limb === limb ? flare : 0
         return (
           <g key={i}>
-            <circle cx={f.x} cy={f.y} r={(9 + 4 * hot) * f.s} fill={RC.violet} opacity={(0.1 + 0.3 * hot) * (0.6 + 0.4 * lit)} />
-            <circle cx={f.x} cy={f.y} r={4.6 * f.s} fill={hot > 0.3 ? RC.violetHot : RC.violet} opacity={0.55 + 0.25 * lit + 0.2 * hot} />
+            <circle cx={f.x} cy={f.y} r={(9 + 4 * hot) * f.s} fill={MODEL.glow} opacity={(0.12 + 0.3 * hot) * (0.6 + 0.4 * lit)} />
+            <circle cx={f.x} cy={f.y} r={5.2 * f.s} fill={hot > 0.3 ? MODEL.core : MODEL.glow} />
           </g>
         )
       })}
