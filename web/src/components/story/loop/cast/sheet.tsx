@@ -8,7 +8,7 @@ import { SAFE_W } from '../engine/kit'
 import { TIME as ART_TIME } from '../art'
 import { Citizen, Electrician, Patrol, POSE, SanitationCrew, TrafficPolice, Vendor, Volunteer, walk, type CitizenWho } from './people'
 import { AGENT_COLOR, Agent, Bucket, CHIEF_COLOR, CalendarPage, Chief, Lantern, NightTile, Pin, Pool, RowStrip, StopIcon, TenEvenings, Token, type NightKind } from './system'
-import { ChiefLight, SlipHalf, ThoughtDots, agentAct, agentCatch, chiefHeadAt, chiefLook, chiefPlace, chiefTear, chiefThrow, type ChiefAt } from './system/acting'
+import { ChiefLight, SlipHalf, ThoughtDots, agentAct, agentCatch, agentHold, chiefHeadAt, chiefLook, chiefPlace, chiefTear, chiefThrow, type ChiefAt } from './system/acting'
 import { Glow } from '../kit'
 import { clamp01 } from './things/base'
 import { AUTO_SEAT, Auto, Banner, Bin, Car, CardWords, Cone, CrewCart, Phone, ReportCard, SHOT, Spark, Stall, StreetLamp, cardGeom, cardSpanAt } from './things'
@@ -451,6 +451,8 @@ function ShotTest({ time }: { time: 'night' | 'machine' }) {
 /** The sheet's clock for the acting pages (the dev page's ?t=, in ms); every demo loops on a 2.2 s cycle. */
 const ActT = createContext(0)
 const CYCLE = 2200
+const HAS_GEAR = true
+const HOLD = (id: AgentId) => agentHold(id)
 const AGENT_DEMO: AgentId[] = ['sanitation', 'traffic', 'streetlights', 'women_safety', 'roads', 'water', 'emergency', 'event_ops']
 
 /** The acting page: every helper in ./system/acting at the sheet's t (see the lane file for how to call each). */
@@ -524,7 +526,39 @@ function ActingBig() {
   )
 }
 
-const PAGES = [Citizens, Crews, Beat1, Beat56, Things, States, Vessels, System, Small, () => <ShotTest time="night" />, () => <ShotTest time="machine" />, Acting, ActingBig]
+/** The agents' silhouettes: each department at s 1.1, at 60 px (s 0.5 at 1280), and as a flat silhouette on a pale band
+ * (does each read from its outline alone?); with ?t= above 0, held mid-action (agentHold). */
+function Silhouettes() {
+  const T = useContext(ActT)
+  const held = T > 0
+  const extra = (id: AgentId) => (HAS_GEAR ? { gear: true } : {}) as Record<string, unknown> & { id?: AgentId }
+  return (
+    <Room title="The agents: a silhouette each, at 60 px, and held mid-action" counter={330}>
+      <defs>
+        <filter id="cs-flat" x="-20%" y="-20%" width="140%" height="140%">
+          <feFlood floodColor="#17112A" />
+          <feComposite in2="SourceAlpha" operator="in" />
+        </filter>
+      </defs>
+      {AGENT_DEMO.map((id, i) => (
+        <g key={id}>
+          <Agent id={id} x={110 + i * 190} y={320} s={1.1} lit={0.8} {...extra(id)} {...(held ? HOLD(id) : {})} />
+          <Name x={110 + i * 190} y={366} text={id.replace('_', ' ')} size={18} />
+          <Agent id={id} x={110 + i * 190} y={500} s={0.5} lit={0.8} {...extra(id)} />
+        </g>
+      ))}
+      <rect x={-200} y={560} width={2000} height={200} fill="#E9DFCF" />
+      {AGENT_DEMO.map((id, i) => (
+        <g key={id} filter="url(#cs-flat)">
+          <Agent id={id} x={110 + i * 190} y={740} s={1.1} lit={0} {...extra(id)} />
+        </g>
+      ))}
+      <Name x={800} y={800} text="at s 1.1, at 60 px, and as a flat silhouette" size={18} />
+    </Room>
+  )
+}
+
+const PAGES = [Citizens, Crews, Beat1, Beat56, Things, States, Vessels, System, Small, () => <ShotTest time="night" />, () => <ShotTest time="machine" />, Acting, ActingBig, Silhouettes]
 export const SHEET_PAGES = PAGES.length
 
 /** One page of the sheet. native: drawn in 1600 x 900 as it is (else scaled to the stage's SAFE_W). */
