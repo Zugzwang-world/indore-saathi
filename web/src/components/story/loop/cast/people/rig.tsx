@@ -78,6 +78,10 @@ export interface FigureProps extends At {
   holding?: ReactNode
   /** Drawn behind everything, in the body's frame, not leaning with it (a ladder, a cart's handle). */
   behind?: ReactNode
+  /** Drawn at the front hand, upright (not turning with the hand or the lean): a thing that hangs from it (a bag, a cone). */
+  atHand?: ReactNode
+  /** How high the feet are above the ground (units at s 1; on a ladder): the contact shadow stays on the ground and fades. */
+  lift?: number
   light?: Light
 }
 
@@ -162,24 +166,74 @@ export function PhoneInHand({ glow = 0, hand }: { glow?: number; hand?: string }
   )
 }
 
-/** Where a figure's phone screen is in the scene (for a Lights layer or a spark that leaves it). */
-export function phoneSpot({ x, y, s = 1, pose, flip }: { x: number; y: number; s?: number; pose?: Pose; flip?: boolean }): { x: number; y: number } {
-  const k = smooth01(clamp01(j(pose, 'phone')))
-  const bx = j(pose, 'x') + j(pose, 'hip') * 5 + mix(30, PHONE_AT[0], k) - 4
-  const by = j(pose, 'y') + mix(-80, PHONE_AT[1], k) - 16
-  const lean = (j(pose, 'lean') * Math.PI) / 180
-  const rx = bx * Math.cos(lean) - (by + 90) * Math.sin(lean)
-  const ry = bx * Math.sin(lean) + (by + 90) * Math.cos(lean) - 90
+/**
+ * The figure's default light (ART's inLight k): 0.58, so a person in TIME.night still reads by its rim and face at
+ * 48 px. ART's 0.35 is for things; a scene lowers it with `night` (a dark road) or raises it with inPool (a lamp's pool).
+ */
+export const FIGURE_K = 0.58
+/** A figure standing in a lamp's pool (or the hall's light): its colours at k (default 0.75) and a fuller rim. */
+export function inPool(light: Light = {}, k = 0.75): Light {
+  return { ...light, k, night: 0, rim: Math.max(light.rim ?? 0.8, 0.9) }
+}
+
+/** The arms in the upper body's frame (before the lean): shoulders, elbows, wrists; `phone` reaches the front hand to
+ * the phone-up place in front of the face (two-bone reach). One function for the figure and for handAt. */
+function arms(p: Pose | undefined) {
+  const shrug = clamp01(j(p, 'shrug'))
+  const phone = clamp01(j(p, 'phone'))
+  const shY = shrug * 6
+  const shF: Pt = [SH.f[0] - 2 * shrug, SH.f[1] + shY]
+  const shB: Pt = [SH.b[0] + 2 * shrug, SH.b[1] + shY]
+  let aF = j(p, 'armF', 6) - shrug * 4
+  let eF = j(p, 'elbowF', 8)
+  if (phone > 0) {
+    const restMid = bone(shF[0], shF[1], aF, ARM[0])
+    const rest = bone(restMid[0], restMid[1], aF + eF, ARM[1])
+    const k = smooth01(phone)
+    ;[aF, eF] = reach(shF[0], shF[1], mix(rest[0], PHONE_AT[0], k), mix(rest[1], PHONE_AT[1], k), ARM[0], ARM[1])
+  }
+  const aB = j(p, 'armB', -6) - shrug * 6
+  const eB = j(p, 'elbowB', 6)
+  const elF = bone(shF[0], shF[1], aF, ARM[0])
+  const hdF = bone(elF[0], elF[1], aF + eF, ARM[1])
+  const elB = bone(shB[0], shB[1], aB, ARM[0])
+  const hdB = bone(elB[0], elB[1], aB + eB, ARM[1])
+  return { shF, shB, elF, hdF, elB, hdB, handA: aF + eF, handB: aB + eB }
+}
+
+/** A point in the upper body's frame, through the lean and the figure's place, into the scene. */
+function toScene(pt: Pt, p: Pose | undefined, x: number, y: number, s: number, flip?: boolean): { x: number; y: number } {
+  const bx = j(p, 'x') + j(p, 'hip') * 5
+  const by = j(p, 'y') - j(p, 'breath') * 1.5
+  const a = (j(p, 'lean') * Math.PI) / 180
+  const rx = pt[0] * Math.cos(a) - (pt[1] + 90) * Math.sin(a) + bx
+  const ry = pt[0] * Math.sin(a) + (pt[1] + 90) * Math.cos(a) - 90 + by
   return { x: x + (flip ? -rx : rx) * s, y: y + ry * s }
 }
 
-export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, light }: FigureProps) {
+/** Where a figure's hand is in the scene (the wrist; 'back' for the other hand), for a thing a scene hands over or takes. */
+export function handAt({ x, y, s = 1, pose, flip }: { x: number; y: number; s?: number; pose?: Pose; flip?: boolean }, which: 'front' | 'back' = 'front'): { x: number; y: number } {
+  const a = arms(pose)
+  return toScene(which === 'front' ? a.hdF : a.hdB, pose, x, y, s, flip)
+}
+
+/** Where a figure's phone screen is in the scene (for a Lights layer, or a spark that leaves it): exact, from the rig. */
+export function phoneSpot({ x, y, s = 1, pose, flip }: { x: number; y: number; s?: number; pose?: Pose; flip?: boolean }): { x: number; y: number } {
+  const a = arms(pose)
+  const r = (16 * clamp01(j(pose, 'phone')) * Math.PI) / 180
+  // the screen's centre in the phone's frame (PhoneInHand: the strip at x -6..-1.8, y -29..-4)
+  const cx = -3.9, cy = -16.5
+  return toScene([a.hdF[0] + cx * Math.cos(r) - cy * Math.sin(r), a.hdF[1] + cx * Math.sin(r) + cy * Math.cos(r)], pose, x, y, s, flip)
+}
+
+export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, atHand, lift = 0, light }: FigureProps) {
   const p = pose
   const time: TimeOfDay = light?.time ?? 'night'
   const night = clamp01(light?.night ?? 0)
   const rim = clamp01(light?.rim ?? 0.8)
   const rimC = light?.color ?? rimAt(time)
-  const kIn = light?.k ?? 0.35 * (1 - night)
+  const kIn = light?.k ?? FIGURE_K * (1 - 0.8 * night)
+  const kFace = Math.min(1, kIn + 0.12) // a face reads a little above its clothes
   const ang = ((light?.angle ?? ((light?.side ?? 1) >= 0 ? 320 : 220)) * Math.PI) / 180
   const fx = flip ? -1 : 1
   const side = Math.cos(ang) * fx >= 0 ? 1 : -1 // the lit side, in the body's frame
@@ -200,24 +254,7 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
   const faceLight = glow * smooth01(phone)
   const shY = shrug * 6
 
-  // the arms; `phone` reaches the front hand to the phone-up place in front of the face (two-bone reach)
-  const shF: Pt = [SH.f[0] - 2 * shrug, SH.f[1] + shY]
-  const shB: Pt = [SH.b[0] + 2 * shrug, SH.b[1] + shY]
-  let aF = j(p, 'armF', 6) - shrug * 4
-  let eF = j(p, 'elbowF', 8)
-  if (phone > 0) {
-    const restMid = bone(shF[0], shF[1], aF, ARM[0])
-    const rest = bone(restMid[0], restMid[1], aF + eF, ARM[1])
-    const k = smooth01(phone)
-    ;[aF, eF] = reach(shF[0], shF[1], mix(rest[0], PHONE_AT[0], k), mix(rest[1], PHONE_AT[1], k), ARM[0], ARM[1])
-  }
-  const aB = j(p, 'armB', -6) - shrug * 6
-  const eB = j(p, 'elbowB', 6)
-  const elF = bone(shF[0], shF[1], aF, ARM[0])
-  const hdF = bone(elF[0], elF[1], aF + eF, ARM[1])
-  const elB = bone(shB[0], shB[1], aB, ARM[0])
-  const hdB = bone(elB[0], elB[1], aB + eB, ARM[1])
-  const handA = aF + eF
+  const { shF, shB, elF, hdF, elB, hdB, handA, handB } = arms(p)
   // the legs
   const kL = (hx: number, a: number, kn: number) => {
     const m = bone(hx, -90, a, LEG[0])
@@ -256,7 +293,7 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
   function body(base: boolean) {
     const fine = base && s >= 0.7 // the small things, only where they can be seen
     const P = (c: string) => (base ? inLight(c, time, kIn) : rimC)
-    const F = (c: string) => (base ? inLight(c, time, kIn + (0.6 - kIn) * faceLight) : rimC) // the warm pool itself is in face.tsx
+    const F = (c: string) => (base ? inLight(c, time, kFace + Math.max(0, 0.72 - kFace) * faceLight) : rimC) // the warm pool itself is in face.tsx
     const lit = (c: string) => mixC(P(c), toneOf(c).lit, 0.3 * rim)
     const shade = (c: string) => P(mixC(c, toneOf(c).shade, 0.5))
     const sleeveC = P(dress.top)
@@ -308,7 +345,7 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
               {base && <circle cx={-25} cy={-101} r={1.8} fill={P(LOOK.gold)} />}
             </g>
           )}
-          {arm(shB, elB, hdB, aB + eB, false)}
+          {arm(shB, elB, hdB, handB, false)}
         </g>
         <g transform={`translate(${f1(-hipShift)} 0)`}>
           {leg(legF, HIP.f[0])}
@@ -354,6 +391,8 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
           )}
           {/* a bag's strap across the chest */}
           {base && dress.bag && <path d={`M16 ${f1(top + 4)}Q2 -120 -20 -108`} fill="none" stroke={shade(dress.bag)} strokeWidth={3} />}
+          {/* a thing hanging from the front hand, upright, behind the hand that holds it */}
+          {base && atHand && <g transform={`translate(${f1(hdF[0])} ${f1(hdF[1])}) rotate(${f1(-lean)})`}>{atHand}</g>}
           {/* the front arm's own shade on the body, on the side away from the light (the cloth's shade tone, not a line) */}
           {base && (
             <path transform={`translate(${f1(occX)} ${f1(occY)})`} d={`M${f1(shF[0])} ${f1(shF[1] + 4)}L${f1(elF[0])} ${f1(elF[1])}L${f1(hdF[0])} ${f1(hdF[1])}`} fill="none" stroke={shade(dress.top)} strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" opacity={0.7} />
@@ -383,7 +422,7 @@ export function Figure({ x, y, s = 1, o, pose, dress, flip, holding, behind, lig
         </defs>
       )}
       <g transform={tf(x, y, s, 0, flip)}>
-        <Shadow x={-side * 3} y={0} w={88} lift={-Math.min(0, j(p, 'y'))} />
+        <Shadow x={-side * 3} y={Math.max(0, lift)} w={88} lift={Math.max(0, lift) - Math.min(0, j(p, 'y'))} />
       </g>
       <g filter={rim > 0.02 ? `url(#${light?.filter ?? uid})` : undefined}>
         <g transform={tf(x, y, s, 0, flip)}>

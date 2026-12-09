@@ -23,14 +23,14 @@ export function blinkAt(life: number, seed = 1): number {
 }
 
 /** Merge poses, later ones winning; numbers in `add` are added instead (breath, hip). */
-const with_ = (p: Pose, add: Pose): Pose => {
+export const with_ = (p: Pose, add: Pose): Pose => {
   const out = { ...p }
   for (const k in add) out[k] = (out[k] ?? 0) + add[k]
   return out
 }
 
 /** How far a walker has gone (body units at s 1) with the stride's phase and amount at t: one cycle is two steps, ~146 units. */
-function strideOf(t: number, keys: [at: number, period: number, amount: number][]): { phase: number; amount: number; x: number } {
+export function strideOf(t: number, keys: [at: number, period: number, amount: number][]): { phase: number; amount: number; x: number } {
   let phase = 0
   let x = 0
   const N = 60

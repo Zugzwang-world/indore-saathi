@@ -1,11 +1,12 @@
 // CAST-P's throwaway page: the people on a night ground, for filming (never in the production build).
 // Run from web/: npx vite src/components/story/loop/cast/people/dev --config src/components/story/loop/dev/vite.config.ts --port 5405
-// ?page=woman|man|face|sizes|crews|crowd|read|auto ; &t=ms plays a beat's acting at that time (woman, man, auto).
+// ?page=woman|man|face|sizes|crews|crowd|read|auto|act|spot ; &t=ms plays a beat's acting at that time (woman, man, auto, act).
 import { createRoot } from 'react-dom/client'
 import type { ReactElement, ReactNode } from 'react'
 import { sway } from '../../../kit'
 import { SHOT, type Pose } from '../../things/base'
-import { Citizen, Electrician, foodcourtMan, Patrol, POSE, roadWoman, SanitationCrew, TrafficPolice, Vendor, Volunteer, walk, autoPassenger, type CitizenWho, type Light } from '..'
+import { ActPage, SpotPage } from './acts'
+import { Citizen, Electrician, foodcourtMan, Patrol, POSE, roadWoman, SanitationCrew, TrafficPolice, Vendor, Volunteer, walk, autoPassenger, inPool, type CitizenWho, type Light } from '..'
 
 const q = new URLSearchParams(location.search)
 const page = q.get('page') ?? 'woman'
@@ -41,7 +42,7 @@ function Name({ x, y, text }: { x: number; y: number; text: string }) {
   return <text x={x} y={y} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={20} fill="#CDBFD3">{text}</text>
 }
 
-const lamp: Light = { time: 'night', side: 1, rim: 0.85, k: 0.75 } // in a lamp's pool
+const lamp: Light = inPool({ time: 'night', side: 1 }) // in a lamp's pool
 const dark: Light = { time: 'night', side: 1, rim: 0.3, night: 0.75 }
 
 const W = (who: CitizenWho, x: number, p: Pose, s = SHOT.close, light: Light = lamp) => <Citizen who={who} x={x} y={G} s={s} pose={p} light={light} />
@@ -168,6 +169,9 @@ function Auto() {
   )
 }
 
-const pages: Record<string, () => ReactElement> = { woman: Woman, man: Man, face: Face, sizes: Sizes, crews: Crews, crowd: Crowd, read: Read, auto: Auto }
+const pages: Record<string, () => ReactElement> = {
+  woman: Woman, man: Man, face: Face, sizes: Sizes, crews: Crews, crowd: Crowd, read: Read, auto: Auto,
+  act: () => <ActPage act={q.get('act') ?? 'bin'} t={Math.max(0, t)} />, spot: SpotPage,
+}
 const P = pages[page] ?? Woman
 createRoot(document.getElementById('root')!).render(<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><P /></svg>)

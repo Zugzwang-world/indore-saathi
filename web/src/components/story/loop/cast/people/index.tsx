@@ -5,9 +5,9 @@ import type { ReactNode } from 'react'
 import { type At, type Pose } from '../things/base'
 import { uniform, type AgentId } from '../../art'
 import { LOOK } from './look'
-import { Figure, PhoneInHand, phoneSpot, type Dress, type Light } from './rig'
+import { FIGURE_K, Figure, PhoneInHand, handAt, inPool, phoneSpot, type Dress, type Light } from './rig'
 
-export { Figure, PhoneInHand, phoneSpot, type Dress, type Light }
+export { FIGURE_K, Figure, PhoneInHand, handAt, inPool, phoneSpot, type Dress, type Light }
 export { LOOK, mixC, toneOf } from './look'
 
 export interface PersonProps extends At {
@@ -17,6 +17,8 @@ export interface PersonProps extends At {
   holding?: ReactNode
   /** The light the person stands in: where the rim comes from, how dark it is. */
   light?: Light
+  /** How high the feet are above the ground (on a ladder): the shadow stays on the ground. */
+  lift?: number
 }
 
 export type CitizenWho = 'foodcourt' | 'auto' | 'road' | 0 | 1 | 2 | 3 | 4 | 5
@@ -57,14 +59,37 @@ const crew = (agent: AgentId, o: Partial<Dress> = {}): Dress => {
   return { skin: SK[2], hair: HAIR[0], hairKind: 'cap', hat: u.cap, top: u.cloth.lit, topKind: 'vest', vest: u.vest.base, legs: u.cloth.base, ...o }
 }
 
-/** Sanitation's crew: an amber vest and cap; a long broom. */
-export function SanitationCrew({ broom = true, ...p }: PersonProps & { broom?: boolean }) {
+/** Sanitation's crew: an amber vest and cap; a long broom, or (bag 1) a bin bag hanging from the hand (emptyBin). */
+export function SanitationCrew({ broom = true, bag = 0, ...p }: PersonProps & { broom?: boolean; bag?: number }) {
   return (
     <Figure
       {...p}
       dress={crew('sanitation', { skin: SK[4], build: 1 })}
-      holding={p.holding ?? (broom ? <Broom /> : undefined)}
+      holding={p.holding ?? (broom && !bag ? <Broom /> : undefined)}
+      atHand={bag > 0 ? <BinBag x={0} y={22} o={Math.min(1, bag)} /> : undefined}
     />
+  )
+}
+
+/** A full bin bag, its knot at (x, y - 20), about its centre; r turns it (in flight). From emptyBin's `bag`. */
+export function BinBag({ x, y, s = 1, r = 0, o = 1 }: { x: number; y: number; s?: number; r?: number; o?: number }) {
+  return (
+    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)}) scale(${s})`} opacity={o}>
+      <path d="M-4 -22 L4 -22 L6 -14 L-6 -14 Z" fill={LOOK.iron.shade} />
+      <path d="M-6 -15 C-24 -12 -24 20 -12 22 C-4 24 6 24 13 21 C24 16 22 -12 6 -15 Z" fill={LOOK.iron.base} />
+      <path d="M8 -10 C16 -4 16 8 11 14" fill="none" stroke={LOOK.iron.lit} strokeWidth={2.4} strokeLinecap="round" opacity={0.8} />
+    </g>
+  )
+}
+
+/** A traffic cone held by its tip (the tip at the hand), the same size as CAST-T's Cone so the two swap cleanly. */
+export function HeldCone() {
+  return (
+    <g transform="translate(0 86)">
+      <path d={'M-30 -8 H30 V0 H-30 Z'} fill={LOOK.cloth.red.shade} />
+      <path d="M-22 -8 L-6 -92 H6 L22 -8 Z" fill={LOOK.cloth.red.base} />
+      <path d="M-15 -42 L-11 -60 H11 L15 -42 Z" fill={LOOK.steel.lit} />
+    </g>
   )
 }
 
@@ -80,13 +105,14 @@ export function Broom() {
   )
 }
 
-/** Traffic police: a violet vest and cap over the crews' workwear, a white baton. */
-export function TrafficPolice(p: PersonProps) {
+/** Traffic police: a violet vest and cap over the crews' workwear, a white baton; cone: a cone held by its tip (setCone). */
+export function TrafficPolice({ cone = false, ...p }: PersonProps & { cone?: boolean }) {
   return (
     <Figure
       {...p}
       dress={crew('traffic', { skin: SK[3], build: 2 })}
-      holding={p.holding ?? <path d="M-4 0 L44 0" stroke={LOOK.reflect} strokeWidth={6} strokeLinecap="round" />}
+      holding={p.holding ?? (cone ? undefined : <path d="M-4 0 L44 0" stroke={LOOK.reflect} strokeWidth={6} strokeLinecap="round" />)}
+      atHand={cone ? <HeldCone /> : undefined}
     />
   )
 }
@@ -102,13 +128,16 @@ export function Electrician({ ladder = 1, ...p }: PersonProps & { ladder?: numbe
   )
 }
 
-/** A ladder leaning back from the electrician's side: 330 tall, feet at the origin. */
-export function Ladder({ o = 1, x = -46 }: { o?: number; x?: number }) {
-  const rungs = Array.from({ length: 9 }, (_, i) => -20 - i * 36)
+/**
+ * A ladder, feet at (x, y), scaled by s like a person: h tall (default 330), leaning `lean` degrees (default -8, back from the electrician's side;
+ * relight's RELIGHT.ladder leans it towards the lamp). A rung every 36 units, so a climber's feet land on them.
+ */
+export function Ladder({ o = 1, x = -46, y = 0, s = 1, h = 330, lean = -8 }: { o?: number; x?: number; y?: number; s?: number; h?: number; lean?: number }) {
+  const rungs = Array.from({ length: Math.floor((h - 10) / 36) }, (_, i) => -36 - i * 36)
   return (
-    <g opacity={o} transform={`translate(${x} 0) rotate(-8)`}>
-      <path d="M-18 0 L-14 -330 M18 0 L14 -330" stroke={LOOK.steel.base} strokeWidth={7} strokeLinecap="round" />
-      <path d="M-16 0 L-12.5 -330" stroke={LOOK.steel.lit} strokeWidth={2} strokeLinecap="round" />
+    <g opacity={o} transform={`translate(${x} ${y}) rotate(${lean}) scale(${s})`}>
+      <path d={`M-18 0 L-14 ${-h} M18 0 L14 ${-h}`} stroke={LOOK.steel.base} strokeWidth={7} strokeLinecap="round" />
+      <path d={`M-16 0 L-12.5 ${-h}`} stroke={LOOK.steel.lit} strokeWidth={2} strokeLinecap="round" />
       {rungs.map((ry) => <path key={ry} d={`M-17 ${ry} L17 ${ry}`} stroke={LOOK.steel.shade} strokeWidth={5} strokeLinecap="round" />)}
     </g>
   )
@@ -149,3 +178,4 @@ export function Vendor(p: PersonProps) {
 
 export { POSE, walk } from './poses'
 export { autoPassenger, beckon, blinkAt, climb, foodcourtMan, idle, roadWoman, roadWomanAtEase, tipBin } from './acts'
+export { EMPTY_BIN, RELIGHT, emptyBin, guideAtGate, openGate, relight, setCone, standReady, walkBeside, type BagState, type ConeState } from './crews'
