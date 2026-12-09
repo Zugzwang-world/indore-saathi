@@ -24,7 +24,7 @@ import { CAPTURE, URL_STILL } from '../engine/clock'
 import { SAFE_H, SAFE_W } from '../engine/kit'
 import {
   BeatDrawing, CLOSING, LoopStage, RING_STAGE, beatOf, holdLife, lengthOf, lineOf, loopGo, loopNext, loopPrev, loopSeek, playLoop, spanOf,
-  stageView, titleOf, toPx, useLife, useLoop, yearsOf, EdgeBox, GrainBox, edgeOf, ringK, ringMove, ringBox, ringQuiet, ringScale, ringYears,
+  stageView, titleOf, toPx, useLife, useLoop, yearsOf, EdgeBox, GrainBox, edgeOf, ringK, ringMove, ringBox, ringQuiet, ringScale, ringYears, ringYearsLit,
 } from '../engine/stage'
 import { EDGE } from '../art'
 const EDGE_O = EDGE.o
@@ -168,7 +168,7 @@ function StillScreen({ at, step, t: tAt }: { at: number; step: number; t?: numbe
       <div className="lp-scenebox" style={{ left: 0, width: W }}><BeatDrawing at={at} t={end} step={step} life={0} view={view} uid={`st${at}-${step}`} /><EdgeBox k={edgeOf({ at, step, t: end })} /></div>
       <GrainBox />
       <div className="lp-band"><div className="lp-band-words"><h3 className="lp-title">{titleOf(at)}</h3><p className="lp-line">{lineOf(at, step)}</p></div></div>
-      <div className="lp-ring" style={{ left: rb.x - rb.d / 2, top: rb.y - rb.d / 2, width: rb.d, height: rb.d }}><Ring k={k} at={at <= 5 ? at : 6} state="held" life={0} years={years} quiet={ringQuiet(held)} yearRow={ringYears(held)} /></div>
+      <div className="lp-ring" style={{ left: rb.x - rb.d / 2, top: rb.y - rb.d / 2, width: rb.d, height: rb.d }}><Ring k={k} at={at <= 5 ? at : 6} state="held" life={0} years={years} yearsLit={ringYearsLit(held)} quiet={ringQuiet(held)} yearRow={ringYears(held)} /></div>
     </div>
   )
 }
