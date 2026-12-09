@@ -5,6 +5,7 @@
 // 2. A sharper model, smoother operations: the loop, turning once, its centre growing sharper.
 // 3. The next city: Indore's loop lights a second loop and a third, as lights with no map under them (C23).
 import type { CSSProperties, ReactNode } from 'react'
+import { PlaceLamp, Stall as CastStall } from './cast'
 import { C, seeded } from './engine/kit'
 
 const W = 240
@@ -47,27 +48,24 @@ const LAMPS = Array.from({ length: 24 }, (_, i) => {
   .sort((a, b) => a.d - b.d)
   .map((l, i) => ({ ...l, i }))
 
+/** CAST's food stall, small, rising into place as it joins. */
 function Stall({ x, delay }: { x: number; delay: number }) {
   return (
-    <g transform={`translate(${x} 116) scale(1.2)`}>
-      <g className="lp-f-rise" style={d(delay)}>
-        <rect x={-17} y={-14} width={34} height={14} rx={2} fill={C.surface} />
-        <path d="M-20 -26 H20 V-19 Q15 -14 10 -19 Q5 -14 0 -19 Q-5 -14 -10 -19 Q-15 -14 -20 -19 Z" fill={C.accent2} />
-        <rect x={-6} y={-12} width={12} height={8} rx={2} fill={C.accent} />
-      </g>
+    <g className="lp-f-rise" style={d(delay)}>
+      <CastStall x={x} y={118} s={0.2} bulb={1} />
     </g>
   )
 }
 
+/** The city's places as CAST's place lamps: dim, and lit amber as they join (the first six are lit from the start). */
 export function ArtMore({ at, id }: { at: number; id: string }) {
   return (
     <Frame id={id} label="The city's lamps multiply and food stalls join">
       {LAMPS.map((l) => (
         <g key={l.i}>
-          <circle cx={l.x} cy={l.y} r={4.5} fill={C.map.lit} />
+          <PlaceLamp x={l.x} y={l.y} s={0.8} on={0} />
           <g className={l.i < 6 ? undefined : 'lp-f-on'} style={l.i < 6 ? undefined : d(at + (0.08 + (l.i - 6) * 0.04) * ART_MS)}>
-            <circle cx={l.x} cy={l.y} r={14} fill={`url(#${id}-amber)`} />
-            <circle cx={l.x} cy={l.y} r={4.5} fill={C.accent} />
+            <PlaceLamp x={l.x} y={l.y} s={0.8} on={1} />
           </g>
         </g>
       ))}

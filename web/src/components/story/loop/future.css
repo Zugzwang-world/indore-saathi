@@ -102,7 +102,7 @@
   gap: calc(var(--u) * 6);
   justify-items: center;
   margin-top: calc(var(--u) * 4);
-  font: 600 18px/1.4 var(--font-text);
+  font: 600 max(18px, calc(var(--u) * 17))/1.4 var(--font-text);
   color: var(--muted);
 }
 .lp-f-src { max-width: min(100%, 68em); text-wrap: balance; }
