@@ -1,6 +1,6 @@
 # B14 study: twenty moves this run uses
 
-Folded by the lead on 9 Dec 2026 (23:30 IST) from three read-only studies, each opened and looked at, not remembered: Fanproof (`out/loop-2/study/fanproof.md`, its code and 11 scenes filmed live), motion as a craft (`out/loop-2/study/motion.md`), and a model in pictures (`out/loop-2/study/model.md`). Sources, line numbers and dates are in those pages. Every lane reads this page; the critics judge against it.
+Folded by the lead on 9 Dec 2026 (23:24 IST) from three read-only studies, each opened and looked at, not remembered: Fanproof (`out/loop-2/study/fanproof.md`, its code and 11 scenes filmed live), motion as a craft (`out/loop-2/study/motion.md`), and a model in pictures (`out/loop-2/study/model.md`). Sources, line numbers and dates are in those pages. Every lane reads this page; the critics judge against it.
 
 ## The world and the people
 
