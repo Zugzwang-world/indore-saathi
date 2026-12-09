@@ -10,7 +10,7 @@ import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
 import { C } from '../../engine/kit'
 import { Label } from '../../art'
-import { AGENT_NAME, Agent, Chief, ReportCard } from '../../cast'
+import { AGENT_NAME, Agent, Chief, ReportCard, agentAct } from '../../cast'
 import { Camera, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
 import { LEN as STEP1, evening } from './reports'
@@ -28,6 +28,9 @@ export const SHOTS: Shot[] = [
 ]
 
 export const CHIEF = { x: 800, y: -230, s: 1.15 }
+/** Gate 2's left lamp in step 1's hold (world units): the chief's lantern head starts there. */
+const GATE_LAMP = { x: 825, y: 485 }
+const S0 = 0.3
 /** The four that light stand at the front, the dark road's two at the outer ends (so its card goes two ways); the four
  * that wait stand behind, smaller. */
 export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: boolean }[] = [
@@ -38,10 +41,11 @@ export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: bool
   { id: 'event_ops', x: 1450, y: -330, s: 0.55, front: false },
   // stepped down (ART, 00:35): smaller than round 1's 1.25, so the chief leads
   // the four that light: one ground line, closer to the chief, larger than the waiting ones but under him
-  { id: 'women_safety', x: 360, y: -40, s: 1.15, front: true },
-  { id: 'sanitation', x: 610, y: -40, s: 1.15, front: true },
-  { id: 'traffic', x: 990, y: -40, s: 1.15, front: true },
-  { id: 'streetlights', x: 1240, y: -40, s: 1.15, front: true },
+  // S1 list 4: twice round 2's size, down in the lower third of the frame
+  { id: 'women_safety', x: 330, y: 40, s: 2.1, front: true },
+  { id: 'sanitation', x: 590, y: 40, s: 2.1, front: true },
+  { id: 'traffic', x: 1010, y: 40, s: 2.1, front: true },
+  { id: 'streetlights', x: 1270, y: 40, s: 2.1, front: true },
 ]
 const at = (id: AgentId) => AGENTS.find((a) => a.id === id)!
 /** An agent's front hand holding a card up (Agent's armF 100: hand at 30 + 45, -96 - 8), with the card above it. */
@@ -60,12 +64,16 @@ const HOLD_S = 0.8
 
 /** Each card's moments (step 2's ms): leave, reach the fan, go to the reading place, read, hand on, land. */
 const PLAN: Record<SummitReportId, { lift: number; fan: number; toRead: number; read: number; hand: number; land: number; to: AgentId[] }> = {
-  garbage: { lift: 120, fan: 1300, toRead: 1700, read: 1900, hand: 2200, land: 2520, to: ['sanitation'] },
-  traffic: { lift: 220, fan: 1450, toRead: 2520, read: 2640, hand: 2840, land: 3160, to: ['traffic'] },
-  dark: { lift: 360, fan: 1600, toRead: 3160, read: 3320, hand: 3980, land: 4460, to: ['women_safety', 'streetlights'] },
+  garbage: { lift: 120, fan: 1550, toRead: 1760, read: 1900, hand: 2200, land: 2520, to: ['sanitation'] },
+  traffic: { lift: 220, fan: 1650, toRead: 2520, read: 2640, hand: 2840, land: 3160, to: ['traffic'] },
+  dark: { lift: 360, fan: 1750, toRead: 3160, read: 3320, hand: 3980, land: 4460, to: ['women_safety', 'streetlights'] },
 }
 /** The dark road's card is torn in two before it goes: from TEAR to the hand-on, its halves move apart. */
 const TEAR = 3700
+/** The tear's ragged line through the card's middle (card units), and the two halves it leaves. */
+const RAG = 'L6 -300 L-7 -70 L8 -36 L-6 -2 L9 30 L-5 64 L4 300'
+const TEAR_L = `M-500 -300 ${RAG} L-500 300 Z`
+const TEAR_R = `M500 -300 ${RAG} L500 300 Z`
 
 /** The word ranges that tell what is wrong in a report's words. */
 const TELLING: Record<SummitReportId, string[][]> = {
@@ -98,7 +106,7 @@ function cardAt(id: SummitReportId, u: number, twin = false) {
     // card's width, and opens into the card in his hands
     const s0 = (0.95 * CARD[id].s) / FRAME.hold.zoom
     const dip = u < P.lift ? 6 * Math.sin(Math.PI * (u / Math.max(1, P.lift))) : 0
-    const p = phase(u, P.lift, P.fan - P.lift, 'inOut')
+    const p = phase(u, P.lift, P.fan - P.lift, 'in')
     const q = quad(p, CARD[id], fan, 60)
     const slip = p < 0.9
     const sc = s0 + ((FAN_S * 400) / 120 - s0) * p
@@ -134,10 +142,16 @@ function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitR
   const lean = (g.x < 800 ? 1 : -1) * (5 * reach * (1 - phase(u, land + 100, 300, 'inOut')))
   const breath = 1 + 0.012 * sway(g.x, life, 0.3)
   const arm = holds ? 150 - 50 * phase(u, land + 60, 260, 'out') : 14 + 136 * reach
+  // then a second in character (CAST-T's agentAct): a broom, a whistle, a bulb up its ladder, a torch; Women safety
+  // keeps the dark road's half in hand (beat 2 opens on it)
+  const ACT = land + 420
+  const act = u >= ACT ? agentAct(g.id, u, ACT) : null
+  const keep = g.id === 'women_safety'
   return (
     <g transform={`translate(${g.x} ${g.y + 6 * dip - 10 * hop}) rotate(${lean}) scale(1 ${breath})`}>
-      <Agent id={g.id} x={0} y={0} s={g.s} lit={lit} pose={{ armF: arm, look: holds ? 0.5 : 0.3 * reach }}
-        holding={holds ? <ReportCard id={card} x={0} y={-30} s={HOLD_S / g.s} compact /> : undefined} />
+      <Agent id={g.id} x={0} y={0} s={g.s} lit={act ? Math.max(lit, act.flare ?? 0) : lit} {...(act ?? {})}
+        pose={act ? (keep ? { ...act.pose, armF: 100 } : act.pose) : { armF: arm, look: holds ? 0.5 : 0.3 * reach }}
+        holding={holds && (!act || keep) ? <ReportCard id={card} x={0} y={-30} s={HOLD_S / g.s} compact /> : undefined} />
     </g>
   )
 }
@@ -159,7 +173,7 @@ export function OneChief(a: SceneArgs) {
     [4900, { armF: 12, armB: 12, glow: 0.7 }, 'inOut'],
   ], { armF: 80, look: 60 })
   const named = phase(u, 1500, 400, 'out')
-  const rise = phase(u, 250, 1500, 'out')
+  const rise = phase(u, 250, 1550, 'inOut')
   // The four that wait: unlit, breathing, glancing at the card in the chief's hands.
   const glance = reading ? 0.6 : 0
   return (
@@ -169,20 +183,20 @@ export function OneChief(a: SceneArgs) {
         <ellipse cx={CHIEF.x} cy={-60} rx={720} ry={130} fill={C.kind.place} opacity={0.07 * named} />
         {AGENTS.filter((g) => !g.front).map((g, i) => (
           <g key={g.id} transform={`translate(${g.x} ${g.y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
-            <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.22} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
+            <Agent id={g.id} x={0} y={0} s={g.s} lit={0} o={0.22 * phase(u, 1550, 400, 'out')} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
           </g>
         ))}
         {/* His own mint lantern light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
-        <Chief x={CHIEF.x} y={CHIEF.y + 300 * (1 - rise)} o={Math.min(1, rise * 1.6)} s={CHIEF.s} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
+        <Chief x={GATE_LAMP.x + (CHIEF.x - GATE_LAMP.x) * rise} y={GATE_LAMP.y + 252 * S0 + (CHIEF.y - GATE_LAMP.y - 252 * S0) * rise} s={S0 + (CHIEF.s - S0) * rise} pose={{ ...chief, glow: chief.glow + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
-          <Label x={CHIEF.x + 64} y={CHIEF.y - 14} text={a.say('chief')} size={44} o={named} />
+          <Label x={CHIEF.x - 86} y={CHIEF.y - 250} text={a.say('chief')} size={44} anchor="end" o={named} />
         )}
         {AGENTS.filter((g) => g.front).map((g) => {
           const card = ORDER.find((r) => PLAN[r].to.includes(g.id))!
           const l = phase(u, PLAN[card].land - 100, 320, 'out')
           return (
             <g key={g.id}>
-              <Taker g={g} card={card} u={u} life={a.life} />
+              <g opacity={phase(u, 1150, 450, 'out')}><Taker g={g} card={card} u={u} life={a.life} /></g>
               {l > 0 && (
                 <Label x={g.x} y={g.y + 52} text={AGENT_NAME[g.id]} size={36} anchor="middle" o={l} />
               )}
@@ -200,10 +214,17 @@ export function OneChief(a: SceneArgs) {
           const hotK = phase(u, P.read, Math.max(200, (P.hand - P.read) * 0.5), 'out')
           return copies.map((twin) => {
             const c = cardAt(id, u, twin)
-            return (
-              <ReportCard key={`${id}${twin ? '2' : ''}`} id={id} x={c.x} y={c.y} s={c.s} r={c.r} o={dim} compact={c.compact}
-                hot={u >= P.read ? hot : undefined} hotK={hotK} />
-            )
+            const card = <ReportCard id={id} x={0} y={0} s={1} r={0} o={dim} compact={c.compact} hot={u >= P.read ? hot : undefined} hotK={hotK} />
+            // the one real decision: the dark road's card torn in two along a ragged line, each half to its agent
+            if (copies.length > 1) {
+              return (
+                <g key={`${id}${twin ? '2' : ''}`} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.r.toFixed(2)}) scale(${c.s.toFixed(3)})`}>
+                  <clipPath id={`s1-tear-${twin ? 'r' : 'l'}`}><path d={twin ? TEAR_R : TEAR_L} /></clipPath>
+                  <g clipPath={`url(#s1-tear-${twin ? 'r' : 'l'})`}>{card}</g>
+                </g>
+              )
+            }
+            return <g key={id} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.r.toFixed(2)}) scale(${c.s.toFixed(3)})`}>{card}</g>
           })
         })}
       </Camera>
