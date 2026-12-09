@@ -14,7 +14,7 @@ import { say, words } from '../figs'
 import { BRASS, LABEL, NIGHT, WOOD, mixLab } from '../art'
 import { Glow, Lights } from '../kit'
 import { ARRIVE, BOX, PERIOD, band, clamp01, lerp, lightDeg, near, ringGeom, sinceStop, smooth, stopDeg, STOPS_N, YEARS_X, YEARS_Y } from './geom'
-import { Citizen, POSE, alive, phoneSpot } from '../cast'
+import { Citizen, POSE, alive, phoneSpot, walkersAt } from '../cast'
 import { HALL } from './skyline'
 import { RC } from './palette'
 import { AgentFigure, Council, blink } from './council'
@@ -354,32 +354,29 @@ export function Ring(p: RingProps): ReactElement {
     // the road: from under Forecast's lamp, out to the left of the ring and round to the hall's door
     const A = { x: f.pt.x - 12, y: f.pt.y + 8 }, C = { x: f.pt.x - 170, y: f.pt.y - 40 }, D = { x: HALL.x - 20, y: HALL.y + 46 }
     const road = (u: number) => ({ x: (1 - u) * (1 - u) * A.x + 2 * (1 - u) * u * C.x + u * u * D.x, y: (1 - u) * (1 - u) * A.y + 2 * (1 - u) * u * C.y + u * u * D.y })
-    // two small groups, one after the other; where each settles at the door
-    const CREWS = [{ g: 0, off: [-58, 0] }, { g: 0, off: [-26, 10] }, { g: 1, off: [16, 2] }, { g: 1, off: [50, 12] }]
     const fs4 = f.gi
+    // the walk is CAST-P's walkersAt: small clusters, each on its own pace, a step bob, a stray either side of the road, an
+    // overshoot and settle at the door; LOOP draws its own crews on it
+    const ws = t4 > 250 ? walkersAt({ x: D.x + 20, y: D.y, s: 1, count: 4, seed: 8, t: t4 - 250, life, rows: 1, w: 150, cluster: 2, bob: 2,
+      overshoot: 10, spread: 14, path: [A, road(0.35), road(0.7)], stagger: 650, period: 1000, light: { time: 'night', side: -1 } }).sort((a, z) => a.y - z.y) : []
     return (
       <g>
         {fs4 > 0.01 && <path d={`M${A.x} ${A.y} Q${C.x} ${C.y} ${D.x} ${D.y}`} fill="none" stroke={RC.track} strokeWidth={22} strokeLinecap="round" opacity={0.55 * fs4} />}
         {fs4 > 0.01 && <path d={`M${A.x} ${A.y} Q${C.x} ${C.y} ${D.x} ${D.y}`} fill="none" stroke={RC.amber} strokeWidth={2.5} strokeDasharray="2 14" strokeLinecap="round" opacity={0.35 * fs4} />}
         {beam > 0.01 && <path d={`M${lamp.x} ${lamp.y} L${HALL.x - w} ${HALL.y + 30} L${HALL.x + w} ${HALL.y + 30} Z`} fill={RC.amber} opacity={0.22 * beam} />}
         <Glow x={HALL.x} y={HALL.y + 10} r={180} color={RC.amber} k={0.35 + 0.45 * beam} />
-        {CREWS.map((c, j) => {
-          // the first lap: out from under the lamp along the road, easing in at the door; they stay there in its light;
-          // the first to arrive points at the hall (the arrival beat); each later lap the beam finds them and a hand goes up
-          const t = t4 - 250 - c.g * 650 - (j % 2) * 140
-          if (t <= 0) return null
-          const u = ease(t / 2000)
-          const q = road(u), k2 = smooth(u)
-          const x = q.x + c.off[0] * k2 + (j % 2) * 12 * (1 - k2), y = q.y + c.off[1] * k2 + (j % 2) * 8 * (1 - k2)
-          const walking = u < 1
-          const step = walking ? Math.sin(life / 150 + j * 1.7) * (1 - smooth((u - 0.8) / 0.2)) : 0
-          const point = j === 0 ? smooth((t - 2050) / 300) * (1 - smooth((t - 3300) / 400)) : 0
-          const wave = walking ? 0 : swing * Math.max(0, Math.sin((h4 - 300 - j * 180) / 260))
+        {ws.map((a) => {
+          // they stay at the door in its light; the first there points at the hall (the arrival beat); each later lap the
+          // beam finds them and a hand goes up
+          const j = a.i
+          const prog = clamp01((A.y - a.y) / (A.y - D.y))
+          const point = j === 0 && !a.walking ? smooth((t4 - 3000) / 300) * (1 - smooth((t4 - 4300) / 400)) : 0
+          const wave = a.walking ? 0 : swing * Math.max(0, Math.sin((h4 - 300 - j * 180) / 260))
           return (
-            <g key={j} opacity={smooth(t / 200)}>
-              <AgentFigure id="sanitation" x={x} y={y - Math.abs(step) * 6 + (walking ? 0 : 1.2 * Math.sin(life / (2300 + 300 * j) + j))} s={lerp(0.66, 0.54, u) * big}
-                look={walking ? -0.4 : 0.3 - 0.25 * j} lean={walking ? 3 : 1.5 * Math.sin(life / (2900 + 250 * j) + 2 * j)}
-                arm={walking ? 14 + 24 * step : 10 + Math.max(120 * point, 110 * wave)} lit={0.95} rimDx={0} rimDy={-3} eyes={blink(life, j + 4)} dark={0.05} />
+            <g key={j} opacity={smooth((t4 - 250) / 200)}>
+              <AgentFigure id="sanitation" x={a.x} y={a.y - Math.abs(a.step) * 6 + (a.walking ? 0 : 1.2 * Math.sin(life / (2300 + 300 * j) + j))} s={a.s * lerp(0.66, 0.54, prog) * big}
+                look={a.walking ? (a.flip ? -0.5 : 0.5) : 0.3 - 0.25 * j} lean={a.walking ? 3 : 1.5 * Math.sin(life / (2900 + 250 * j) + 2 * j)}
+                arm={a.walking ? 14 + 24 * a.step : 10 + Math.max(120 * point, 110 * wave)} lit={0.95} rimDx={0} rimDy={-3} eyes={blink(life, j + 4)} dark={0.05} />
             </g>
           )
         })}
