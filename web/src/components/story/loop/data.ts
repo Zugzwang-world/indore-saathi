@@ -88,3 +88,64 @@ export function threadOf(mine: OwnReport[] | undefined, forecast: ForecastRespon
     chance: { before: u.p_any.before, after: u.p_any.after }, rank, spots,
   }
 }
+
+// ---- B14 contract (the lead, 9 Dec 2026): the fixed summit story (C28), docs/briefs/B14-loop-round-2.md "The contracts".
+// FIGS writes `summit` into loop.figs.json from two reads that change nothing (scripts/loop/figs.py, scripts/loop/room.mjs);
+// scenes read it as SceneArgs.summit. Until FIGS lands it is EMPTY_SUMMIT. `Thread` and `threadOf` above go once ENGINE no
+// longer imports them.
+export type SignalFrom = 'place' | 'time' | 'words' | 'calendar' | 'weather' | 'city'
+export type SummitReportId = 'garbage' | 'traffic' | 'dark'
+export interface SummitMoved { key: string; bucket: BucketId; name: string; before: number; after: number }
+export interface SummitReport {
+  id: SummitReportId
+  text: string
+  /** "19:10" */
+  at: string
+  place_id: string
+  place: string
+  /** Primary first, as the chief routes it. */
+  agents: AgentId[]
+  slot: HourBand
+  /** That report alone in the room: the signals of the 18 it moved. */
+  moved: SummitMoved[]
+  /** Its place on the chief's list, before and after. */
+  rank: { before: number; after: number; of: number }
+}
+export interface SummitRowCell { key: string; bucket: BucketId; name: string; value: string; from: SignalFrom }
+export interface SummitSpot { place_id: string; place: string; kind: string; slot: HourBand; chance: number; in10: number }
+export interface SummitDecision { agent: AgentId; place_id: string; what: string; from: string; report: boolean }
+export interface Summit {
+  evening: { date: string; weekday: string; now: string; event: string; place_id: string }
+  /** Three, in the story's order: garbage, traffic, dark. */
+  reports: SummitReport[]
+  /** The dark road's own row: all 18 signals, in bucket order. */
+  row: SummitRowCell[]
+  tonight: { without: SummitSpot[]; with: SummitSpot[]; decisions: SummitDecision[]; road: { before: number; after: number } }
+  plan: {
+    nights: { day1: number; day90: number; day90_large: number }
+    day1: { crowd: { event: number; usual: number }; garbage_times: number; light_times: number }
+    day90: {
+      crowd: { event: number; usual: number; times: number; from: string }
+      garbage_times: number; traffic_times: number; safety_times: number; light_times: number
+    }
+    /** min(3, max(1, ceil(evening reports / 2))): crews_for's rule. */
+    crews: Partial<Record<AgentId, number>>
+    /** What clears 1.5 times, in the model's order: 'crowd' | 'garbage' | 'light' | 'traffic' | 'safety'. */
+    shown: string[]
+  }
+  history: { bcc_event_days: number; small: number; medium: number; large: number }
+}
+export const EMPTY_SUMMIT: Summit = {
+  evening: { date: '', weekday: '', now: '', event: '', place_id: 'bcc' },
+  reports: [], row: [],
+  tonight: { without: [], with: [], decisions: [], road: { before: 0, after: 0 } },
+  plan: {
+    nights: { day1: 0, day90: 0, day90_large: 0 },
+    day1: { crowd: { event: 0, usual: 0 }, garbage_times: 0, light_times: 0 },
+    day90: { crowd: { event: 0, usual: 0, times: 0, from: '' }, garbage_times: 0, traffic_times: 0, safety_times: 0, light_times: 0 },
+    crews: {}, shown: [],
+  },
+  history: { bcc_event_days: 0, small: 0, medium: 0, large: 0 },
+}
+/** The fixed story every scene draws (C28): the same every time, no network. */
+export const summit: Summit = ((FIGS as unknown as { summit?: Summit }).summit) ?? EMPTY_SUMMIT
