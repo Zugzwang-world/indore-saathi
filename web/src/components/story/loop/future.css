@@ -1,6 +1,7 @@
-/* The future page (B13, S4): chapter 6's last screen. It fills the box the stage gives it and sizes everything from that
+/* The closing page (B14 LOOP): chapter 6's last screen. It fills the box the stage gives it and sizes everything from that
    box (container units), so one screen holds it at 1280x720, 1440x900 and 1920x1080 with no scroll. --u is one pixel of a
-   1280 x 640 box. Nothing is ever under 18 px. The look's colours only: violet ink ground, cream type, amber light. */
+   1280 x 640 box. Nothing is ever under 18 px. The loop large on the left; on the right, in the order they build: the
+   title, the three steps on the years, the hook, the name. The colour script ends here: sunrise, low behind the loop. */
 .lp-future {
   container-type: size;
   position: relative;
@@ -12,130 +13,166 @@
   font-family: var(--font-text);
 }
 
+/* Sunrise: a warm light low behind the loop that rises as the page builds. Its edges are the site's own ground, so the
+   chapter's last frame meets the page with no flash. */
+.lp-f-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 52% at 24% 100%, rgba(255, 196, 120, 0.30), rgba(233, 120, 74, 0.16) 42%, rgba(150, 70, 120, 0.08) 68%, transparent 86%),
+    radial-gradient(90% 40% at 50% 100%, rgba(255, 150, 110, 0.10), transparent 80%),
+    linear-gradient(to top, rgba(120, 58, 96, 0.16), transparent 46%);
+}
+
 .lp-f-in {
   --u: min(calc(100cqh / 640), calc(100cqw / 1280));
+  position: relative;
   box-sizing: border-box;
   height: 100%;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: calc(var(--u) * 18);
-  padding: calc(var(--u) * 20) calc(var(--u) * 48);
-  text-align: center;
+  column-gap: calc(var(--u) * 44);
+  padding: calc(var(--u) * 22) calc(var(--u) * 52) calc(var(--u) * 14) calc(var(--u) * 36);
 }
 .lp-f-in p, .lp-f-in h2, .lp-f-in h3, .lp-f-in ol { margin: 0; }
 
+.lp-f-left { position: relative; display: grid; place-items: center; }
+/* The sun coming up behind the loop: the city learned overnight and is ready by morning. */
+.lp-f-sun {
+  position: absolute;
+  left: 50%;
+  top: 27%;
+  width: 104%;
+  aspect-ratio: 1.7;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 228, 184, 0.42), rgba(255, 190, 120, 0.26) 22%, rgba(240, 130, 90, 0.14) 46%, rgba(160, 70, 120, 0.06) 70%, transparent 100%);
+}
+.lp-f-ring { width: min(calc(100cqh - var(--u) * 60), 37cqw); aspect-ratio: 1; }
+.lp-f-ring > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.lp-f-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 24);
+  max-width: calc(var(--u) * 820);
+  min-width: 0;
+}
+
 .lp-f-title {
-  font: 900 max(30px, calc(var(--u) * 50))/1.05 var(--font-display);
+  font: 900 max(30px, calc(var(--u) * 44))/1.05 var(--font-display);
   letter-spacing: -0.02em;
   color: var(--fg);
 }
 
-/* The three steps, numbered because they are a sequence. */
+/* The three steps on the years: a drawing, then the year and its head, then one line. */
 .lp-f-steps {
   list-style: none;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: auto auto auto auto;
-  column-gap: calc(var(--u) * 44);
-  width: min(100%, calc(var(--u) * 1150));
-}
-/* Each step spans the four shared rows (drawing, number, head, line), so the numbers, the heads' first lines and the lines
-   line up across the row however each head wraps. */
-.lp-f-step { display: grid; grid-row: span 4; grid-template-rows: subgrid; justify-items: center; row-gap: calc(var(--u) * 6); min-width: 0; }
-.lp-f-art {
-  position: relative;
+  grid-template-rows: auto auto auto;
+  column-gap: calc(var(--u) * 28);
   width: 100%;
-  height: calc(var(--u) * 116);
-  margin-bottom: calc(var(--u) * 4);
 }
+/* Each step spans the three shared rows, so the heads and the lines line up across the row however each head wraps. */
+.lp-f-step { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: calc(var(--u) * 8); min-width: 0; }
+.lp-f-art { position: relative; width: 100%; height: calc(var(--u) * 100); }
 .lp-f-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
-.lp-f-step > .lp-f-head { align-self: start; }
-.lp-f-step > .lp-f-line { align-self: start; }
-.lp-f-nb { white-space: nowrap; }
-.lp-f-head {
-  text-align: center;
-  font: 800 max(19px, calc(var(--u) * 23))/1.2 var(--font-display);
-  color: var(--fg);
-  text-wrap: balance;
-}
-.lp-f-n {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: max(28px, calc(var(--u) * 32));
-  height: max(28px, calc(var(--u) * 32));
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--ring);
-  font: 900 max(18px, calc(var(--u) * 19))/1 var(--font-display);
-  color: var(--fg);
-}
+.lp-f-head { display: grid; gap: calc(var(--u) * 2); align-self: start; }
+.lp-f-year { font: 900 max(18px, calc(var(--u) * 19))/1.1 var(--font-display); color: var(--accent); letter-spacing: 0.01em; }
+.lp-f-headw { font: 800 max(19px, calc(var(--u) * 21))/1.2 var(--font-display); color: var(--fg); text-wrap: balance; }
 .lp-f-line {
-  font: 600 max(18px, calc(var(--u) * 19))/1.35 var(--font-text);
+  align-self: start;
+  font: 600 max(18px, calc(var(--u) * 18))/1.34 var(--font-text);
   color: var(--muted);
-  max-width: 30ch;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
-/* The hook, large, on two lines; the second carries the citizen's light. */
+/* The hook, on two lines; the second carries the citizen's light. */
 .lp-f-hook {
   display: grid;
   gap: calc(var(--u) * 2);
-  margin-top: calc(var(--u) * 6) !important;
-  font: 900 max(28px, calc(var(--u) * 44))/1.12 var(--font-display);
-  letter-spacing: -0.02em;
+  font: 800 max(22px, calc(var(--u) * 27))/1.18 var(--font-display);
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .lp-f-hook > span { display: block; color: var(--fg); }
 .lp-f-hook > .lp-f-hook2 { color: var(--accent); }
 
-.lp-f-name { display: grid; gap: calc(var(--u) * 2); }
-.lp-f-brand { font: 900 max(24px, calc(var(--u) * 34))/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--fg); }
-.lp-f-tag { font: 800 max(18px, calc(var(--u) * 21))/1.3 var(--font-text); color: var(--muted); }
-
-/* Small at the foot, never under 18 px: the source line, who it was built for, and the four links. */
-.lp-f-foot {
-  display: grid;
-  gap: calc(var(--u) * 6);
-  justify-items: center;
-  margin-top: calc(var(--u) * 4);
-  font: 600 max(18px, calc(var(--u) * 17))/1.4 var(--font-text);
-  color: var(--muted);
+/* The name: the largest words on the page. */
+.lp-f-name { display: grid; gap: calc(var(--u) * 4); }
+.lp-f-brand {
+  font: 900 max(46px, calc(var(--u) * 74))/0.98 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--fg);
+  text-shadow: 0 0 calc(var(--u) * 40) rgba(255, 190, 110, 0.28);
 }
-.lp-f-src { max-width: min(100%, 68em); text-wrap: balance; }
-.lp-f-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 6px 26px; }
-.lp-f-row > span { color: var(--fg); font-weight: 700; }
-.lp-f-row .link { color: var(--fg); text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent); }
-.lp-f-row .link:hover { text-decoration-color: var(--fg); }
+.lp-f-tag { font: 700 max(19px, calc(var(--u) * 22))/1.3 var(--font-text); color: var(--accent2, #E8C7A0); }
 
-/* The build: only while .is-build is on (he has just arrived). Each part carries its own animation-delay; the site's ease,
-   no bounce. At rest (no .is-build: still, reduced motion, coming back) nothing animates and everything is in place.
-   The drawings' own parts: lamps and loops light (.lp-f-on), the stalls rise (.lp-f-rise), rings and threads draw
-   (.lp-f-draw), the model's centre grows (.lp-f-grow), and one light runs round the loop once (.lp-f-light). */
-.lp-future.is-build .lp-f-a { animation: lp-f-rise 600ms cubic-bezier(.2,.7,.2,1) both; }
-.lp-future.is-build .lp-f-on { animation: lp-f-on 240ms cubic-bezier(.2,.7,.2,1) both; }
-.lp-future.is-build .lp-f-rise { animation: lp-f-rise 300ms cubic-bezier(.2,.7,.2,1) both; --dy: 10px; }
-.lp-future.is-build .lp-f-draw { animation: lp-f-draw 1000ms cubic-bezier(.45,0,.55,1) both; }
-.lp-future.is-build .lp-f-grow { animation: lp-f-grow 875ms cubic-bezier(.2,.7,.2,1) both; transform-box: fill-box; transform-origin: center; }
-.lp-future.is-build .lp-f-light { animation: lp-f-light 1060ms cubic-bezier(.45,0,.55,1) both; transform-box: view-box; transform-origin: 120px 60px; }
-.lp-f-light { opacity: 0; }
+/* The build: only while .is-build is on (he has just arrived). Each part carries its own animation-delay. At rest (no
+   .is-build: still, reduced motion, coming back) nothing animates and everything is in place. Text never bounces. */
+.lp-future.is-build .lp-f-a { animation: lp-f-rise 700ms cubic-bezier(0.05, 0.7, 0.1, 1) both; }
+.lp-future.is-build .lp-f-dawn { animation: lp-f-dawn 2600ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+.lp-future.is-build .lp-f-on { animation: lp-f-on 900ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+.lp-future.is-build .lp-f-sun { animation: lp-f-sun 3200ms cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes lp-f-sun { from { opacity: 0; transform: translateY(14%) scale(0.86); } to { opacity: 1; transform: none; } }
 @keyframes lp-f-rise { from { opacity: 0; transform: translateY(var(--dy, 14px)); } to { opacity: 1; transform: none; } }
+@keyframes lp-f-dawn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lp-f-on { from { opacity: 0; } to { opacity: 1; } }
-@keyframes lp-f-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes lp-f-grow { from { transform: scale(0.6); opacity: 0.55; } to { transform: none; opacity: 1; } }
-@keyframes lp-f-light {
-  0% { transform: rotate(0deg); opacity: 0; }
-  8% { opacity: 1; }
-  92% { opacity: 1; }
-  100% { transform: rotate(360deg); opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-future.is-build .lp-f-a, .lp-future.is-build .lp-f-dawn, .lp-future.is-build .lp-f-on, .lp-future.is-build .lp-f-sun { animation: none; }
 }
 
 /* In the phone's list (LoopPanel under 700 px wide) the page has no box of its own to fill: it takes its height from its
-   content, sizes from its width, and the three steps stack. */
+   content, sizes from its width, and stacks: the loop, the title, the three steps, the hook, the name. */
 .lp-narrow .lp-future { container-type: inline-size; height: auto; min-height: auto; overflow: visible; }
-.lp-narrow .lp-f-in { --u: calc(100cqw / 460); height: auto; padding: calc(var(--u) * 24) 12px; gap: calc(var(--u) * 22); }
-.lp-narrow .lp-f-steps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: calc(var(--u) * 30); }
+.lp-narrow .lp-f-in { --u: calc(100cqw / 460); height: auto; grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 20); padding: calc(var(--u) * 24) 12px; }
+.lp-narrow .lp-f-ring { width: min(100%, 420px); }
+.lp-narrow .lp-f-right { display: contents; }
+.lp-narrow .lp-f-title { order: 0; }
+.lp-narrow .lp-f-left { order: 1; }
+.lp-narrow .lp-f-steps, .lp-narrow .lp-f-hook, .lp-narrow .lp-f-name { order: 2; }
+.lp-narrow .lp-f-steps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: calc(var(--u) * 26); }
 .lp-narrow .lp-f-step { grid-row: auto; grid-template-rows: none; }
-.lp-narrow .lp-f-art { height: calc(var(--u) * 120); }
+.lp-narrow .lp-f-art { height: calc(var(--u) * 110); }
+.lp-narrow .lp-f-brand { font-size: max(40px, calc(var(--u) * 56)); }
+
+/* The arrival (B14 LOOP): the loop large and alive on the right of the chapter's head, the year marks under it (drawn by
+   the Ring), then one line of hook. Dusk: a low ember glow behind the loop, its edges the site's own ground. */
+.lp-arrival {
+  container-type: size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 24px 8px;
+}
+.lp-a-dusk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(56% 40% at 50% 62%, rgba(233, 120, 74, 0.16), rgba(150, 70, 120, 0.08) 55%, transparent 80%),
+    radial-gradient(70% 50% at 50% 46%, rgba(120, 90, 200, 0.10), transparent 75%);
+}
+.lp-a-ring { position: relative; width: min(calc(100cqh - 96px), calc(100cqw - 48px)); aspect-ratio: 1; }
+.lp-a-ring > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lp-a-hook {
+  position: relative;
+  margin: 0;
+  max-width: 34em;
+  font: 800 max(20px, min(2.6cqh, 2.2cqw))/1.25 var(--font-display);
+  color: var(--fg);
+  text-align: center;
+  text-wrap: balance;
+}

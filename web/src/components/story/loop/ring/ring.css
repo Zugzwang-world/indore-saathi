@@ -1,0 +1,16 @@
+/* The loop (B14 LOOP). A stop of the large loop is a button: it brightens under the pointer and shows its focus. The newest
+   year mark warms up like a lamp (the closing page): a CSS animation, so the capture sets it to each frame's time. */
+.lr .lr-click { cursor: pointer; outline: none; }
+.lr .lr-click:hover, .lr .lr-click:focus-visible { filter: brightness(1.18); }
+.lr .lr-click:focus-visible .lr-hit { stroke: #FFE2A8; stroke-width: 4; stroke-dasharray: 10 8; }
+.lr .lr-lightnow { animation: lr-warm 1300ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes lr-warm {
+  0% { opacity: 0; }
+  18% { opacity: 0.75; }
+  26% { opacity: 0.2; }
+  40% { opacity: 0.9; }
+  48% { opacity: 0.55; }
+  70% { opacity: 1; }
+  100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .lr .lr-lightnow { animation: none; } }
