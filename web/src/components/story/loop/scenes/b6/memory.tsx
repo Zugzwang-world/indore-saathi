@@ -1,17 +1,19 @@
-// Beat 6, step 1, "Tonight joins the memory" (B14 S4). It says: BCC's evening folds into one lit night; it takes its
-// place as one more night after the half year's, a beat of stillness; then the rows lift as rows and curve round the
-// loop, nearest first, into an orbit in depth (large windows at the front, small behind); the loop turns and the memory
-// lights, BCC's event nights glowing among them. Timeline: docs/loop2/lanes/S4.md. The large loop itself is the stage's
-// (ENGINE places LOOP's Ring over the scene from M.wrap); this file draws round it and never draws a ring.
+// Beat 6, step 1, "Tonight joins the memory" (B14 S4). It says: BCC's evening, the same picture, folds into one window
+// and shrinks to one night; it takes its place in the gap at the front of the half year's wall of nights (the near rows
+// each a small lit evening of their own, the far rows falling away small); one glow ripples out through its neighbours,
+// a held beat; the camera pulls back while the loop grows (ENGINE); then the rows wrap round the loop in one move,
+// tonight to the History stop, two and a half times the others and the brightest; one lap of light, and the memory rests
+// dim round the loop. One move at a time. Timeline: time.ts, docs/loop2/lanes/S4.md. The large loop is the stage's
+// (ENGINE places LOOP's Ring over the scene); this file draws round it and never draws a ring.
 import type { ReactElement } from 'react'
-import { C, GROUND, SAFE_W } from '../../engine/kit'
+import { GROUND, SAFE_W } from '../../engine/kit'
 import type { View } from '../../engine/kit'
 import { BCC_ANCHORS, BccSet } from '../../sets'
 import { CREW_COLOR, Tick } from './cast'
 import { ARRIVE, CAM, SMALL, clamp01, landing, mix, ph, rand, shown, sway } from './ease'
-import { Haze, LAMP, Sky, TIME } from '../../art'
+import { Haze, LAMP, Sky, TIME, WOOD } from '../../art'
 import { Glow } from '../../kit'
-import { Label, NIGHTS, NIGHTS_N, NightSky, NightWindow, ORBIT, ROWS, TILE, orbitAt, ribbonAt, rowOf, thetaOf } from './props'
+import { Label, NIGHTS, NIGHTS_N, NightWindow, ORBIT, REST, ROWS, TILE, orbitAt, ribbonAt, rowOf, thetaOf } from './props'
 import { say as sayIn } from '../../figs'
 import { M } from './time'
 
@@ -26,40 +28,80 @@ const TICKS = [
   { at: BCC_ANCHORS.cardRoad, color: CREW_COLOR.patrol },
 ]
 
-/** Tonight's window at the moment it is born: the size NightWindow draws tonight at s 2.6 (TILE 15 x 17.6, tonight 1.4 times). */
-const BORN = { w: TILE.w * 2.6 * 1.4, h: TILE.h * 2.6 * 1.4 }
-/** The window the evening is seen through before it shrinks: the hall's door and Gate 2, in a window's proportions. */
-const WIN = { w: 430, h: 430 * (42 / 36) }
+/** The window the evening is seen through: NightWindow's glass (30 x 38) round the hall's door and Gate 2. */
+const WIN = { w: 440, h: (440 * 38) / 30 }
+/** Tonight's glass width on the stage at NightWindow's s (tonight is drawn 1.4 times). */
+const glassW = (s: number) => 30 * TILE.k * 1.4 * s
+/** Tonight's size once it is one night: a little larger than its place in the wall's gap. */
+const BORN_S = ribbonAt(NIGHTS_N).s * 1.14
+/** The camera's pull-back while the loop grows: the wall draws back toward the loop's middle. */
+const PULL = { x: SAFE_W / 2, y: 470, k: 0.64 }
+
+/** Where tonight is at t (its centre) and its size (NightWindow's s, tonight's), and how far the fold has closed. */
+function tonightAt(t: number): { x: number; y: number; s: number } {
+  const gap = ribbonAt(NIGHTS_N)
+  if (t < M.fly) {
+    const shrink = ph(t, M.foldB, M.born - M.foldB, CAM)
+    return { x: FOLD.x, y: FOLD.y, s: mix(WIN.w / glassW(1), BORN_S, shrink) }
+  }
+  if (t < M.ring) {
+    // One arc: a small dip first, then up and a little past the gap, then back into it.
+    const p = ph(t, M.fly, M.landed - M.fly, CAM)
+    const P = [[FOLD.x, FOLD.y], [FOLD.x - 70, FOLD.y + 60], [gap.x - 40, gap.y - 110], [gap.x, gap.y - 14]] as const
+    const u = 1 - p
+    const x = u * u * u * P[0][0] + 3 * u * u * p * P[1][0] + 3 * u * p * p * P[2][0] + p * p * p * P[3][0]
+    const y = u * u * u * P[0][1] + 3 * u * u * p * P[1][1] + 3 * u * p * p * P[2][1] + p * p * p * P[3][1]
+    return { x, y: y + 14 * ph(t, M.landed, 250, CAM), s: mix(BORN_S, gap.s, p) }
+  }
+  const k = mix(1, PULL.k, ph(t, M.ring, M.ringDur, CAM))
+  const wx = PULL.x + (gap.x - PULL.x) * k, wy = PULL.y + (gap.y - PULL.y) * k, ws = gap.s * k
+  const m = CAM(ph(t, M.wrap, M.wrapDur))
+  const q = orbitAt(NIGHTS_N)
+  return { x: mix(wx, q.x, m), y: mix(wy, q.y, m) - 30 * Math.sin(Math.PI * m), s: mix(ws, q.s, m) }
+}
 
 /**
- * BCC at night, lit and calm, becoming one lit window: the dark closes in round the summit night until it is seen
- * through a window (NightTile's proportions, a soft lamp glow round it), then the window shrinks to one night's size,
- * warming to tonight's amber as it goes, and tonight's NightTile takes its place.
+ * Tonight: one object from the first frame. BCC at night, lit and calm, dims as one layer; the dark closes round it
+ * until it is seen through a window (ART's wood frame and sill come in round it); the same picture then shrinks to one
+ * night's size, its panes' wood coming in, warmer as it goes; it flies to the gap, rides the pull-back and the wrap, and
+ * rests at the History stop. Its glass always holds BCC's own evening.
  */
-export function Evening({ t, view, uid }: { t: number; view: View; uid: string }): ReactElement | null {
-  if (t >= M.born + 40) return null
-  // Beat 5's scene dims as one layer first (nothing in it moves), then folds.
+export function Tonight({ t, life, view, uid }: { t: number; life: number; view: View; uid: string }): ReactElement {
   const dim = ph(t, M.antic, M.foldA - M.antic, SMALL)
   const close = ph(t, M.foldA, M.foldB - M.foldA, CAM)
-  const shrink = ph(t, M.foldB, M.born - M.foldB, (u) => u * u * u)
-  const W = mix(view.w * 1.2, WIN.w, close), H = mix(view.h * 1.2, WIN.h, close)
-  const k = mix(1, BORN.w / WIN.w, shrink)
-  const warm = Math.pow(shrink, 1.4)
-  const rx = mix(0, 26, close)
+  const shrink = ph(t, M.foldB, M.born - M.foldB, CAM)
+  const at = tonightAt(t)
+  const breathe = life > 0 && t >= M.figure ? 1 + 0.04 * sway(99, life, 0.4) : 1
+  const [bx, by] = landing(t, M.landed)
+  const k = (glassW(at.s) / WIN.w) * breathe
+  const W = mix(view.w * 1.3, WIN.w, close), H = mix(view.h * 1.3, WIN.h, close)
+  const f = WIN.w * 0.09 // ART's frame, in the picture's own units
+  const x0 = FOLD.x - WIN.w / 2, y0 = FOLD.y - WIN.h / 2
+  // Its light: on as it becomes one night, one pulse that ripples out, brightest once it rests.
+  const pulse = Math.sin(Math.PI * ph(t, M.ripple, 420))
+  const glow = shrink * (0.55 + 0.35 * pulse) + 0.25 * ph(t, M.figure - 300, 500)
   return (
-    <g transform={`translate(${FOLD.x} ${FOLD.y}) scale(${k.toFixed(4)}) translate(${-FOLD.x} ${-FOLD.y})`}>
+    <g transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${(k * bx).toFixed(4)} ${(k * by).toFixed(4)}) translate(${-FOLD.x} ${-FOLD.y})`}>
       <defs>
-        <clipPath id={`${uid}-win`}><rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} rx={rx} /></clipPath>
+        <clipPath id={`${uid}-win`}><rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} /></clipPath>
       </defs>
-      {close > 0.02 && <Glow x={FOLD.x} y={FOLD.y} r={Math.max(W, H) * 0.9} color={LAMP.glass} k={0.35 * close} />}
+      {glow > 0.01 && <Glow x={FOLD.x} y={FOLD.y} r={WIN.w * 1.25} color={LAMP.amber} k={glow} />}
+      <g opacity={close}>
+        <ellipse cx={FOLD.x} cy={y0 + WIN.h + f * 2} rx={WIN.w * 0.9} ry={WIN.h * 0.4} fill={LAMP.amber} opacity={0.3} />
+        <rect x={x0 - f} y={y0 - f} width={WIN.w + 2 * f} height={WIN.h + 2 * f} rx={6} fill={WOOD.shade} />
+        <rect x={x0 - f * 1.6} y={y0 + WIN.h + f * 0.6} width={WIN.w + f * 3.2} height={f * 1.1} rx={4} fill={WOOD.base} />
+        <rect x={x0 - f * 1.6} y={y0 + WIN.h + f * 0.6} width={WIN.w + f * 3.2} height={f * 0.35} fill={LAMP.warm} opacity={0.7} />
+      </g>
       <g clipPath={`url(#${uid}-win)`}>
         <BccSet time="night" lamp={1} calm={1} view={view} uid={`${uid}-eve`} />
-        {TICKS.map((q, i) => (
-          <Tick key={i} x={q.at.x} y={q.at.y} color={q.color} o={1 - dim} />
-        ))}
+        {TICKS.map((q, i) => <Tick key={i} x={q.at.x} y={q.at.y} color={q.color} o={1 - dim} />)}
         <rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} fill={TIME.firstLight.sky[0][1]} opacity={0.38 * dim * (1 - close)} />
-        {/* The night warms to tonight's amber as the window shrinks to one night. */}
-        <rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} fill={LAMP.amber} opacity={warm} />
+        {/* Warmer as it becomes one night: tonight's amber, never so much that the picture goes. */}
+        <rect x={x0} y={y0} width={WIN.w} height={WIN.h} fill={LAMP.amber} opacity={0.16 * shrink + 0.22 * pulse} />
+      </g>
+      <g opacity={shrink}>
+        <rect x={FOLD.x - f * 0.35} y={y0} width={f * 0.7} height={WIN.h} fill={WOOD.shade} />
+        <rect x={x0} y={y0 + WIN.h * 0.45 - f * 0.35} width={WIN.w} height={f * 0.7} fill={WOOD.shade} />
       </g>
     </g>
   )
@@ -106,110 +148,67 @@ export function MemorySky({ view, k = 1 }: { view: View; uid: string; k?: number
   )
 }
 
-
-/** Where one night is at t (step 1): its row rising, the row lifting and curving round to the orbit, nearest first. */
+/** Where one night is at t: its row rising, held, drawn back with the camera, then wrapped round the loop in one move. */
 function placeOf(i: number, t: number): { x: number; y: number; s: number; o: number } {
   const r = ribbonAt(i)
   const row = rowOf(i)
-  const rs = r.s
-  // The half year comes up row by row, oldest first, a small rise each (a sweep, not a pop).
-  const rise = ph(t, M.ribbonIn + row * 70, 360, ARRIVE)
-  if (t < M.wrap) return { x: r.x, y: r.y + 22 * (1 - rise), s: rs, o: i >= NIGHTS_N ? 1 : rise }
-  // The wrap: the bottom row (tonight's) first, the top row last. A row lifts as one, then curves round to its arc.
-  const p = ph(t, M.wrap + (ROWS - 1 - row) * M.rowGap, M.rowDur)
-  const m = CAM(clamp01((p - 0.12) / 0.88))
-  const lift = 16 * Math.sin(Math.PI * p)
+  // The half year comes up row by row, the oldest (far) row first, a small rise each (a sweep, not a pop).
+  const rise = ph(t, M.ribbonIn + (ROWS - 1 - row) * 60, 380, ARRIVE)
+  const k = mix(1, PULL.k, ph(t, M.ring, M.ringDur, CAM))
+  const wx = PULL.x + (r.x - PULL.x) * k, wy = PULL.y + (r.y - PULL.y) * k
+  if (t < M.wrap) return { x: wx, y: wy + 22 * (1 - rise), s: r.s * k, o: rise }
+  // One eased move for the whole wall, the near row a breath ahead; each window bows out a little as it curves round.
+  const lead = 30 * (ROWS - 1)
+  const m = CAM(ph(t, M.wrap + row * 30, M.wrapDur - lead))
   const q = orbitAt(i)
   const dx = q.x - ORBIT.cx, dy = q.y - ORBIT.cy, d = Math.hypot(dx, dy) || 1
-  const out = Math.sin(Math.PI * m) * 40
-  return { x: mix(r.x, q.x, m) + (dx / d) * out, y: mix(r.y, q.y, m) + (dy / d) * out - lift, s: mix(rs, q.s, m), o: 1 }
+  const out = Math.sin(Math.PI * m) * 26
+  return { x: mix(wx, q.x, m) + (dx / d) * out, y: mix(wy, q.y, m) + (dy / d) * out, s: mix(r.s * k, q.s, m), o: 1 }
 }
 
-/** The memory: the half year's nights, as rows and then as the orbit, and the two laps of light. Tonight is drawn last. */
-export function Memory({ t, life, uid }: { t: number; life: number; uid: string }): ReactElement {
-  const sky = `${uid}-nsky`
-  // Lap one: a front of light, once round, clockwise from tonight (a machine: linear). Lap two, faster.
-  const lap1 = ph(t, M.lap1, M.lap2 - M.lap1) * (TAU + 0.35) // past the end by its own width, so the newest nights light fully
-  const lap2 = ph(t, M.lap2, M.figure - M.lap2 - 60) * (TAU + 0.12)
+/** The glow that ripples out from tonight through its neighbours once it has settled: one ring of light, fading. */
+const GAP_AT = ribbonAt(NIGHTS_N)
+function ripple(i: number, t: number): number {
+  if (t < M.ripple || t > M.ripple + 900) return 0
+  const r = ribbonAt(i)
+  const d = Math.hypot(r.x - GAP_AT.x, (r.y - GAP_AT.y) * 1.5)
+  const front = (t - M.ripple) * 1.15
+  return Math.max(0, 1 - Math.abs(front - d) / 120) * Math.max(0, 1 - d / 760)
+}
+
+/** When the lap's front of light reaches night i (it goes once round, clockwise from tonight). */
+const LAP_MS = M.figure - M.lap - 80
+const lapAt = (i: number) => M.lap + (thetaOf(i) / TAU) * LAP_MS
+
+/** The memory: the half year's nights, as the wall and then round the loop, and the lap of light. Tonight last. */
+export function Memory({ t, life, view, uid }: { t: number; life: number; view: View; uid: string }): ReactElement {
+  const wrapM = ph(t, M.wrap, M.wrapDur)
   const placed = NIGHTS.filter((n) => !n.tonight).map((n) => ({ n, at: placeOf(n.i, t) }))
-  placed.sort((a, b) => a.at.y - b.at.y) // the back of the orbit first, the front last
+  placed.sort((a, b) => a.at.y - b.at.y) // the back first, the front last
   const nights = placed.map(({ n, at }) => {
-    const th = thetaOf(n.i)
-    // Cream before the laps, its event nights faintly forward; the laps bring every night up.
-    const lit = Math.max(0.72, clamp01((lap1 - th) / 0.35))
-    const ev = n.size > 0 ? Math.max(0.45, clamp01((lap2 - th) / 0.12)) : 0
-    const flare = n.size > 0 && lap2 > th ? Math.max(0, 1 - (lap2 - th) / 0.9) * (n.size === 3 ? 1.4 : 0.8) : 0
-    const tw = life > 0 && t >= M.figure ? 0.08 * sway(n.i, life, 0.6) : 0
+    // Lit as a wall; a little lower once wrapped; the lap brings each night up as it passes, then it rests dim.
+    const passAt = lapAt(n.i)
+    const pass = Math.max(0, 1 - Math.abs(t - passAt) / 260)
+    const rest = ph(t, passAt + 200, 500)
+    const lit = mix(mix(1, 0.86, wrapM), REST.lit, rest) + 0.3 * pass
+    const flare = Math.max(ripple(n.i, t), n.size > 0 ? pass * (n.size === 3 ? 1.3 : 0.8) : 0.35 * pass)
+    const tw = life > 0 && t >= M.figure ? 0.05 * sway(n.i, life, 0.6) : 0
+    const scene = clamp01((at.s - 1.9) / 1.1)
     return (
-      <NightWindow key={n.i} i={n.i} x={at.x} y={at.y} s={at.s} lit={Math.min(1, lit) + tw} ev={ev} size={n.size} flare={flare} o={at.o} sky={sky} />
+      <NightWindow key={n.i} i={n.i} x={at.x} y={at.y} s={at.s} lit={Math.min(1, lit) + tw} ev={n.size > 0 ? mix(0.5, 0.25, rest) + pass * 0.5 : 0}
+        size={n.size} flare={flare} o={at.o * mix(1, REST.o, rest)} scene={scene} halo={mix(1, 0.4, rest)} />
     )
   })
+  const tn = tonightAt(t)
+  const half = (glassW(tn.s) * 1.27) / 2
+  // Its name where it rests: under it in the gap through the held beat, under it at the History stop at the end;
+  // never while it moves.
+  const nameO = Math.max(shown(t, M.landed + 300, 300, M.ring, 200), shown(t, M.figure, 400))
   return (
     <g>
-      <NightSky id={sky} />
       {nights}
-      <LapFront t={t} />
-      <Tonight t={t} life={life} sky={sky} />
-    </g>
-  )
-}
-
-/** The bright front of each lap, riding the orbit. */
-function LapFront({ t }: { t: number }): ReactElement | null {
-  const on1 = t >= M.lap1 && t < M.lap2, on2 = t >= M.lap2 && t < M.figure
-  if (!on1 && !on2) return null
-  const a = on1 ? ph(t, M.lap1, M.lap2 - M.lap1) * TAU : ph(t, M.lap2, M.figure - M.lap2 - 60) * TAU
-  let i = 0
-  while (i < NIGHTS_N - 1 && thetaOf(i) < a) i++
-  const q = orbitAt(i)
-  return (
-    <g>
-      <circle cx={q.x} cy={q.y} r={15 * q.s} fill={on2 ? C.kind.event : '#fff3e6'} opacity={0.22} />
-      <circle cx={q.x} cy={q.y} r={4 * q.s} fill="#fff3e6" opacity={0.9} />
-    </g>
-  )
-}
-
-/** Tonight's night: born from the fold, flies to its slot after the last cream night, rides its row round to the front. */
-function Tonight({ t, life, sky }: { t: number; life: number; sky: string }): ReactElement | null {
-  if (t < M.born) return null
-  const born = ph(t, M.born, 300, ARRIVE)
-  const end = ribbonAt(NIGHTS_N)
-  let x = FOLD.x, y = FOLD.y, s = mix(2.6, 2.1, born)
-  if (t >= M.fly && t < M.wrap) {
-    // One arc: a small dip first, then up and a little past the gap, then back into it.
-    const p = ph(t, M.fly, M.landed - M.fly, CAM)
-    const P = [[FOLD.x, FOLD.y], [FOLD.x - 70, FOLD.y + 70], [end.x - 40, end.y - 120], [end.x, end.y - 14]] as const
-    const u = 1 - p
-    x = u * u * u * P[0][0] + 3 * u * u * p * P[1][0] + 3 * u * p * p * P[2][0] + p * p * p * P[3][0]
-    y = u * u * u * P[0][1] + 3 * u * u * p * P[1][1] + 3 * u * p * p * P[2][1] + p * p * p * P[3][1]
-    s = mix(2.1, end.s, p)
-    // The overshoot settles back into the gap.
-    const q = ph(t, M.landed, 300, CAM)
-    y += 14 * q
-  } else if (t >= M.wrap) {
-    const q = placeOf(NIGHTS_N, t)
-    x = q.x; y = q.y; s = q.s
-  }
-  // One pulse once it has settled in the gap; a breath once the memory is lit.
-  const pulse = 1 + 0.12 * Math.sin(Math.PI * ph(t, M.landed + 300, 360))
-  const [bx, by] = landing(t, M.born)
-  const breathe = life > 0 && t >= M.figure ? 1 + 0.05 * sway(99, life, 0.4) : 1
-  // Its name, beat 3's word for it, where it rests: under it when born, under it in the gap through the beat of
-  // stillness, over it at the front of the orbit; never while it moves.
-  const half = (TILE.h * 1.4 * s) / 2
-  const o = Math.max(
-    shown(t, M.born + 120, 260, M.fly, 160),
-    shown(t, M.landed + 400, 300, M.wrap, 160),
-    shown(t, M.figure, 400),
-  )
-  const under = t < M.wrap
-  return (
-    <g>
-      <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(bx * pulse).toFixed(3)} ${(by * pulse).toFixed(3)})`}>
-        <NightWindow x={0} y={0} s={s * breathe} tonight sky={sky} flare={t < M.born + 300 ? 0.8 * (1 - ph(t, M.born, 300)) : 0.35 + 0.5 * (pulse - 1) / 0.12} />
-      </g>
-      {o > 0.01 && <Label x={x} y={under ? y + half + 40 : y - half - 18} size={32} tone="amber" o={o}>{TONIGHT}</Label>}
+      <Tonight t={t} life={life} view={view} uid={uid} />
+      {nameO > 0.01 && <Label x={tn.x} y={tn.y + half + 46} size={34} tone="amber" o={nameO}>{TONIGHT}</Label>}
     </g>
   )
 }

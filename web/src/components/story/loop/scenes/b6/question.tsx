@@ -14,7 +14,7 @@ import { Crowd, crowdPhones, type CrowdProps } from '../../cast'
 import { Lights, anticipate } from '../../kit'
 import { ARCH as ART_ARCH, BRASS, LAMP, mixLab } from '../../art'
 import { ARRIVE, CAM, LEAVE, SMALL, arcAt, clamp01, landing, mix, ph, rand, rush, shown, sway } from './ease'
-import { Label, NIGHTS, NightSky, NightWindow, TILE, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
+import { Label, NIGHTS, NightSky, NightWindow, REST, TILE, SEEN1, SEEN90, WORLD, archPath, orbitAt, sAt } from './props'
 import { Q } from './time'
 
 /** The two arches, in safe units. Their insides show BCC at INSIDE.k of full size, FOCUS (Gate 2) at the arch's centre. */
@@ -244,7 +244,7 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
       const x = q.x + (q.x - SAFE_W / 2) * 0.12 * go, y = q.y + (q.y - 423) * 0.12 * go
       return n.tonight
         ? <NightWindow key={n.i} x={x} y={y} s={q.s} tonight o={1 - go} sky={sky} />
-        : <NightWindow key={n.i} i={n.i} x={x} y={y} s={q.s} lit={1} ev={n.size > 0 ? 1 : 0} size={n.size} o={1 - go} sky={sky} />
+        : <NightWindow key={n.i} i={n.i} x={x} y={y} s={q.s} lit={REST.lit} ev={n.size > 0 ? 0.25 : 0} size={n.size} o={(1 - go) * REST.o} halo={0.4} sky={sky} />
     })
     : null
   const fly = (i: number, side: 0 | 1, j: number, count: number, start: number, key: string) => {

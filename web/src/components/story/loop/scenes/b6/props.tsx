@@ -2,7 +2,7 @@
 // loop), the night window, the scalloped arch, the label. Every count comes from the files: the nights from
 // figs.history (from, to, days), BCC's event nights from summit.history.events, the models' windows from summit.plan.train.
 import type { ReactElement } from 'react'
-import { LAMP, Label as ArtLabel, NightWindow as ArtNightWindow, mixLab } from '../../art'
+import { LAMP, Label as ArtLabel, NightWindow as ArtNightWindow, WOOD, mixLab } from '../../art'
 import { GROUND, SAFE_H, SAFE_W } from '../../engine/kit'
 import { RING_STAGE } from '../../engine/types'
 import { figs } from '../../figs'
@@ -56,65 +56,74 @@ export const SEEN90 = inside(summit.plan.train?.day90)
 export const TILE = { k: 0.42, w: 36 * 0.42, h: 42 * 0.42 }
 
 /**
- * The wall: the half year as a wall of lit windows in perspective, rows of 26 from the far row (the oldest, small, at
- * the top) to the near row (the newest, large enough to read as nights: about NightTile 1.15). The near row holds the
- * rest of the nights with one gap left open at its centre: tonight's place.
+ * The wall: the half year as a wall of lit windows in real depth. The near row holds the newest nights, each window
+ * large enough to hold its own small lit evening (NightScene); every row behind is older and smaller, more windows to a
+ * row, so the far rows fall away small. The near row keeps one slot open at its centre: tonight's place. Row 0 is the
+ * near row.
  */
-const COLS = 26
-const FULL = Math.max(0, Math.floor((NIGHTS_N - 1) / COLS)) // full rows; the near row keeps at least one night
-const NEAR = NIGHTS_N - FULL * COLS // nights in the near row
-export const ROWS = FULL + 1
-const GAP = Math.floor((NEAR + 1) / 2) // the gap's slot in the near row (its centre)
-const WALL = { front: 520, far: 0.3, near: 1.15, pow: 1.35, x: SAFE_W / 2 }
-/** A row's window size (NightTile units): small far, large near. */
-const rowS = (r: number) => WALL.far + (WALL.near - WALL.far) * Math.pow(ROWS > 1 ? r / (ROWS - 1) : 1, WALL.pow)
-const ROW_Y = (() => {
-  const y: number[] = []
-  y[ROWS - 1] = WALL.front
-  for (let r = ROWS - 2; r >= 0; r--) y[r] = y[r + 1] - (42 * (rowS(r) + rowS(r + 1))) / 2 - 16 * rowS(r)
-  return y
+const WALL = { x: SAFE_W / 2, near: 604, span: 1300, narrow: 0.05, sizes: [5.4, 3.7, 2.5, 1.7, 1.18, 0.84, 0.6, 0.44] }
+const winW = (s: number) => TILE.w * s
+const winH = (s: number) => TILE.h * s * 1.12
+const NEAR_SLOTS = 11 // ten nights and tonight's gap
+export const GAP = (NEAR_SLOTS - 1) / 2
+const LAYOUT = (() => {
+  const rows: { s: number; n: number; dx: number; y: number; first: number; count: number }[] = []
+  let left = NIGHTS_N // nights still to place, newest first
+  let y = WALL.near
+  for (let r = 0; left > 0; r++) {
+    const s = WALL.sizes[Math.min(r, WALL.sizes.length - 1)] * (r >= WALL.sizes.length ? Math.pow(0.8, r - WALL.sizes.length + 1) : 1)
+    const span = WALL.span * (1 - WALL.narrow * r)
+    const n = r === 0 ? NEAR_SLOTS : Math.max(3, Math.round(span / (winW(s) * 1.32)))
+    const count = Math.min(left, r === 0 ? n - 1 : n)
+    if (r > 0) y -= (winH(rows[r - 1].s) + winH(s)) / 2 + 0.2 * winH(s)
+    rows.push({ s, n, dx: span / n, y, first: left - count, count })
+    left -= count
+  }
+  return rows
 })()
-export const rowOf = (i: number) => (i >= NIGHTS_N ? ROWS - 1 : Math.min(ROWS - 1, Math.floor(i / COLS)))
-/** Row and slot of night i on the wall (tonight: the gap). */
-function slotOf(i: number): { r: number; k: number; n: number } {
-  if (i >= NIGHTS_N) return { r: ROWS - 1, k: GAP, n: NEAR + 1 }
-  const r = rowOf(i)
-  if (r < ROWS - 1) return { r, k: i % COLS, n: COLS }
-  const j = i - FULL * COLS
-  return { r, k: j < GAP ? j : j + 1, n: NEAR + 1 }
-}
-/** Where night i stands on the wall; s in NightWindow's units. Tonight in the gap is larger than any window. */
+export const ROWS = LAYOUT.length
+export const rowOf = (i: number) => (i >= NIGHTS_N ? 0 : LAYOUT.findIndex((q) => i >= q.first))
+/** Where night i stands on the wall; s in NightWindow's units. Tonight in the gap is larger than its row. */
 export function ribbonAt(i: number): { x: number; y: number; s: number } {
-  const { r, k, n } = slotOf(i)
-  const s = rowS(r)
-  const x = WALL.x + (k - (n - 1) / 2) * 44 * s
-  return { x, y: ROW_Y[r], s: (i >= NIGHTS_N ? (s * 1.3) / 1.4 : s) / TILE.k }
+  const r = rowOf(i)
+  const q = LAYOUT[r]
+  let k: number
+  if (i >= NIGHTS_N) k = GAP
+  else if (r === 0) { const j = i - q.first; k = j < GAP ? j : j + 1 }
+  else k = i - q.first + (q.n - q.count) / 2 // a short far row stands centred
+  return { x: WALL.x + (k - (q.n - 1) / 2) * q.dx, y: q.y, s: i >= NIGHTS_N ? (q.s * 1.18) / 1.4 : q.s }
 }
 
-/** The orbit round the large loop: an ellipse seen a little from above, tonight at the front (bottom centre). */
-// Concentric with LOOP's ring track (its centre sits 0.044 r below the stage's), at the track's tilt (0.585).
-export const ORBIT = { cx: RING_STAGE.x, cy: RING_STAGE.y + 0.044 * RING_STAGE.r, rx: SAFE_W * 0.406, ry: Math.min(SAFE_W * 0.406 * 0.585, SAFE_H - RING_STAGE.y - 80) }
+/** LOOP's ring track on the stage at its large size (ring/geom.ts at k 1, RING_STAGE's box 2r across 1,000 units). */
+const RU = RING_STAGE.r / 500
+const TRACK = { cx: RING_STAGE.x, cy: RING_STAGE.y + 22 * RU, rx: 410 * RU, ry: 410 * 0.585 * RU }
+/** The orbit round the large loop: close round its track, clear of its stations and names, at the track's tilt. */
+export const ORBIT = { cx: TRACK.cx, cy: TRACK.cy + 8, rx: TRACK.rx + 152, ry: TRACK.ry + 96 }
+/** Where tonight comes to rest: at the History stop's angle (54 degrees on LOOP's ring), so it joins the history. */
+const TH0 = -(36 * Math.PI) / 180
 
 /**
- * The orbit in depth: each night's window is large at the front (about NightTile 0.85, tonight 1.4 times that) and small
- * at the back (0.22), and the windows are spaced by their size, so the front holds few large nights and the back many
- * small ones; every night of the half year is on it. Solved once, here: the front size that fits them all round.
+ * The orbit in depth: each night's window is large at the front and small at the back, spaced by its size, so every
+ * night of the half year is on it. Angles are measured clockwise from tonight; the depth is the screen's. Solved once.
  */
-const DEPTH = { min: 0.2, pow: 2.5, gap: 6, steps: 1440 }
+const DEPTH = { min: 0.3, pow: 1.5, gap: 4, steps: 1440, tonight: 3 }
+/** Two bands of nights round the loop, side by side: each window twice the size one band would allow. */
+const BAND_N = Math.ceil(NIGHTS_N / 2)
+const depthAt = (phi: number) => (1 + Math.cos(phi)) / 2
 const ORBIT_TABLE = (() => {
   const TAU = Math.PI * 2
-  const slots = NIGHTS_N + 2 // tonight takes two slots, centred at the front
+  const slots = BAND_N + DEPTH.tonight
   const per = (max: number) => {
     const out: number[] = []
     for (let k = 0; k < DEPTH.steps; k++) {
-      const a = ((k + 0.5) / DEPTH.steps) * TAU
+      const a = ((k + 0.5) / DEPTH.steps) * TAU + TH0
       const dx = ORBIT.rx * Math.cos(a), dy = ORBIT.ry * Math.sin(a), L = Math.hypot(dx, dy)
-      const s = DEPTH.min + (max - DEPTH.min) * Math.pow((1 + Math.cos(a)) / 2, DEPTH.pow)
+      const s = DEPTH.min + (max - DEPTH.min) * Math.pow(depthAt(a), DEPTH.pow)
       out.push(((L * TAU) / DEPTH.steps) / ((36 * Math.abs(dx) / L + 42 * Math.abs(dy) / L + DEPTH.gap) * s))
     }
     return out
   }
-  let lo = 0.2, hi = 3
+  let lo = 0.1, hi = 3
   for (let n = 0; n < 28; n++) {
     const mid = (lo + hi) / 2
     if (per(mid).reduce((a, b) => a + b, 0) > slots) lo = mid
@@ -129,19 +138,19 @@ const ORBIT_TABLE = (() => {
     const f = (c - cum[k]) / Math.max(1e-9, cum[k + 1] - cum[k])
     return ((k + Math.min(1, Math.max(0, f))) / DEPTH.steps) * TAU
   }
-  const theta = Array.from({ length: NIGHTS_N }, (_, i) => angleAt(1.5 + i))
+  const theta = Array.from({ length: BAND_N }, (_, i) => angleAt(DEPTH.tonight / 2 + 0.5 + i))
   return { max, theta }
 })()
 
 /**
- * Which orbit slot each night takes: the wall curves round as it stands, so a row's left half goes to the orbit's left
- * and its right half to the right, the near row to the front and the far row to the back; inside each half, the window
- * nearest the centre stays nearest the front. No window crosses another on the way.
+ * Which orbit slot each night takes: the wall curves round as it stands, so a row's left half goes one way round from
+ * tonight and its right half the other, the near row nearest tonight and the far row furthest; inside each half, the
+ * window nearest the centre stays nearest tonight. No window crosses another on the way.
  */
 const SLOT = (() => {
   const out = new Array<number>(NIGHTS_N).fill(0)
   let left = 0, right = NIGHTS_N - 1
-  for (let r = ROWS - 1; r >= 0; r--) {
+  for (let r = 0; r < ROWS; r++) {
     const row = NIGHTS.filter((n) => !n.tonight && rowOf(n.i) === r).map((n) => ({ i: n.i, x: ribbonAt(n.i).x }))
     const l = row.filter((q) => q.x < WALL.x).sort((a, b) => b.x - a.x)
     const rt = row.filter((q) => q.x >= WALL.x).sort((a, b) => a.x - b.x)
@@ -151,50 +160,115 @@ const SLOT = (() => {
   return out
 })()
 
-/** The night's angle on the orbit, clockwise on screen from the bottom: tonight 0, at the front. */
-export const thetaOf = (i: number) => (i >= NIGHTS_N ? 0 : ORBIT_TABLE.theta[SLOT[i]])
+/** The night's angle on the orbit, clockwise on screen from tonight (tonight 0). */
+export const thetaOf = (i: number) => (i >= NIGHTS_N ? 0 : ORBIT_TABLE.theta[Math.floor(SLOT[i] / 2)])
+/** Tonight on the orbit: about two and a half times the nights beside it (NightWindow draws tonight 1.4 times). */
+const TONIGHT_S = (2.5 / 1.4) * (DEPTH.min + (ORBIT_TABLE.max - DEPTH.min) * Math.pow(depthAt(TH0), DEPTH.pow)) / TILE.k
 /** Where night i sits on the orbit; s in NightWindow's units, d 1 at the front, 0 at the back. */
 export function orbitAt(i: number): { x: number; y: number; s: number; d: number } {
-  const th = thetaOf(i)
-  const d = (1 + Math.cos(th)) / 2
+  const phi = thetaOf(i) + TH0
+  const d = depthAt(phi)
   const tile = DEPTH.min + (ORBIT_TABLE.max - DEPTH.min) * Math.pow(d, DEPTH.pow)
-  return { x: ORBIT.cx - ORBIT.rx * Math.sin(th), y: ORBIT.cy + ORBIT.ry * Math.cos(th), s: tile / TILE.k, d }
+  const s = i >= NIGHTS_N ? TONIGHT_S : tile / TILE.k
+  // Tonight stands just outside the track's line of nights, so its larger window clears the History station.
+  // The two bands: the even slots inside, the odd outside, half a window's height either side of the line; tonight on it.
+  const off = i >= NIGHTS_N ? 0 : (SLOT[i] % 2 ? 1 : -1) * 0.62 * 42 * tile
+  return { x: ORBIT.cx - (ORBIT.rx + off) * Math.sin(phi), y: ORBIT.cy + (ORBIT.ry + off * 0.75) * Math.cos(phi), s, d }
 }
+/** The memory at rest round the loop: every other night dimmed, so tonight is the brightest thing. */
+export const REST = { lit: 0.5, o: 0.72 }
 
 // ------------------------------------------------------------------ the night window
 
+/** The night outside: blue hour over BCC (ART's firstLight), its afterglow low, the forecourt lit by its lamps. */
+const EVE = { top: '#3A3F78', low: '#B07898', glow: '#F0B07A', hall: '#22193A', ground: '#7A5560', speck: '#140F22', win: '#FFD58A' }
 
 /**
- * One night: CAST-T's NightTile (panel 06's window, the piece S2's wall uses), 15 x 17.6 at s 1, centred. lit 0..1 lights
- * it; i varies a past night's brightness (panel 06: 0.55 to 0.95); ev 0..1 brings an event night forward (brighter, and
- * as large as its size: small 1, medium 1.25, large 1.6) with a soft glow; flare 0..1 a passing burst of light.
+ * One past night's small lit evening, seen through its window's glass (x, y the glass's top-left): the sky at blue
+ * hour, BCC's hall on the skyline with its windows lit, a lamp and its pool, people as specks; an event night has its
+ * string of lights, a crowd and a burst over the hall. Varied by the night (hash), deterministic.
  */
-export function NightWindow({ x, y, s = 1, i = 0, lit = 0, ev = 0, size = 0, tonight, flare = 0, o = 1, halo = 1 }: {
-  x: number; y: number; s?: number; i?: number; lit?: number; ev?: number; size?: number; tonight?: boolean; flare?: number; o?: number; halo?: number
-  /** The id of NightSky's gradient (one per scene); without it the glass is one flat night colour. */
+function NightScene({ x, y, w, h, i, size, k }: { x: number; y: number; w: number; h: number; i: number; size: number; k: number }): ReactElement {
+  const r = (n: number) => hash(i, n)
+  const gy = y + h * (0.7 + 0.06 * r(1)) // the ground line
+  const hx0 = x + w * (0.08 + 0.1 * r(2)), hx1 = x + w * (0.92 - 0.1 * r(3))
+  const ht = gy - h * (0.16 + 0.06 * r(4))
+  const lampX = x + w * (r(5) < 0.5 ? 0.18 : 0.82)
+  const lampY = gy - h * 0.34
+  const people = size > 0 ? 5 + size * 3 : 1 + Math.floor(r(6) * 3)
+  const sp = Math.max(0.6, w * 0.022)
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={gy - y} fill={EVE.top} />
+      <rect x={x} y={y + (gy - y) * 0.4} width={w} height={(gy - y) * 0.6} fill={EVE.low} opacity={0.7} />
+      <rect x={x} y={y + (gy - y) * 0.78} width={w} height={(gy - y) * 0.22} fill={EVE.glow} opacity={0.55} />
+      {size > 0 && <path d={BURST} transform={`translate(${(x + w * (0.3 + 0.4 * r(7))).toFixed(1)} ${(y + h * 0.18).toFixed(1)}) scale(${(w / 60).toFixed(3)})`} fill="#FFF3E6" opacity={0.9} />}
+      {/* The hall: a low body, its pediment, a row of lit windows. */}
+      <path d={`M${hx0} ${gy}V${ht}L${(hx0 + hx1) / 2} ${ht - h * 0.06}L${hx1} ${ht}V${gy}Z`} fill={EVE.hall} />
+      {Array.from({ length: 5 }, (_, j) => (
+        <rect key={j} x={hx0 + ((hx1 - hx0) * (j + 0.5)) / 5 - w * 0.025} y={ht + h * 0.04} width={w * 0.05} height={h * 0.07} fill={EVE.win} opacity={0.55 + 0.4 * r(10 + j)} />
+      ))}
+      {size > 0 && <path d={`M${hx0} ${ht + h * 0.02}Q${(hx0 + hx1) / 2} ${ht + h * 0.12} ${hx1} ${ht + h * 0.02}`} stroke={EVE.win} strokeWidth={Math.max(0.6, w * 0.018)} strokeDasharray={`${(w * 0.02).toFixed(2)} ${(w * 0.045).toFixed(2)}`} fill="none" />}
+      <rect x={x} y={gy} width={w} height={y + h - gy} fill={EVE.ground} />
+      <ellipse cx={lampX} cy={gy + h * 0.06} rx={w * 0.3} ry={h * 0.07} fill={LAMP.warm} opacity={0.7} />
+      <rect x={lampX - w * 0.008} y={lampY} width={Math.max(0.5, w * 0.016)} height={gy - lampY} fill={EVE.speck} />
+      <circle cx={lampX} cy={lampY} r={w * 0.09} fill={LAMP.warm} opacity={0.3} />
+      <circle cx={lampX} cy={lampY} r={w * 0.035} fill={LAMP.amber} />
+      {Array.from({ length: people }, (_, j) => {
+        const px = x + w * (0.1 + 0.8 * r(20 + j)), py = gy + h * (0.02 + 0.1 * r(40 + j))
+        return (
+          <g key={j} fill={EVE.speck}>
+            <rect x={px - sp} y={py - sp * 4.2} width={sp * 2} height={sp * 3.4} rx={sp} />
+            <circle cx={px} cy={py - sp * 5} r={sp * 0.9} />
+          </g>
+        )
+      })}
+      {k < 1 && <rect x={x} y={y} width={w} height={h} fill={EVE.speck} opacity={0.55 * (1 - k)} />}
+    </g>
+  )
+}
+
+/**
+ * One night: ART's NightWindow (art/things.tsx: frame, four panes, sill, the light spilling down), 15 x 17.6 at s 1,
+ * centred. lit 0..1 lights it; i varies a past night's brightness; ev 0..1 brings an event night forward (brighter, as
+ * large as its size, a soft glow); flare 0..1 a passing burst of light; scene 0..1 shows the night's own small evening
+ * through the glass (the wall's near rows, where a window is large enough to hold one).
+ */
+export function NightWindow({ x, y, s = 1, i = 0, lit = 0, ev = 0, size = 0, tonight, flare = 0, o = 1, halo = 1, scene = 0 }: {
+  x: number; y: number; s?: number; i?: number; lit?: number; ev?: number; size?: number; tonight?: boolean; flare?: number; o?: number; halo?: number; scene?: number
+  /** Kept for the scenes' calls; ART's window needs no shared gradient. */
   sky?: string
 }): ReactElement | null {
   if (o <= 0.001) return null
   const big = tonight ? 1.4 : size === 3 ? 1.3 : size === 2 ? 1.15 : 1
   const k = s * (1 + (big - 1) * (tonight ? 1 : ev))
   const on = tonight ? 1 : Math.max(lit, ev)
-  // ART's night (art/things.tsx): a lit window in a wall, frame, panes, sill, the light spilling down; the same
-  // window as beat 3's wall. Its glass is 30 x 38 at NightTile's scale, so the frame and sill come to about 36 x 44.
   const sc = k * TILE.k
   const w = 30 * sc, h = 38 * sc
+  const f = Math.max(2, w * 0.09)
   const warm = tonight ? LAMP.amber : size > 0 ? mixLab(LAMP.warm, LAMP.amber, 0.7) : LAMP.warm
   const vary = 0.82 + 0.18 * hash(i, 6) // past nights are not all equally lit
   const burst = tonight ? 1 : size > 0 ? Math.max(0.6, ev) : 0
+  const sceneK = Math.min(1, Math.max(0, scene))
   return (
     <g opacity={o}>
       {!tonight && ev > 0.05 && halo > 0 && <Glow x={x} y={y} r={22 * k * halo} color={LAMP.amber} k={0.45 * ev} />}
       {(tonight || flare > 0.02) && <Glow x={x} y={y} r={(tonight ? 40 : 30) * k} color={tonight ? LAMP.amber : LAMP.glass} k={tonight ? 0.5 + 0.3 * flare : 0.6 * flare} />}
       <ArtNightWindow x={x - w / 2} y={y - h / 2} w={w} h={h} k={Math.min(1, on * (tonight ? 1 : vary))} warm={warm} />
-      {/* BCC's event nights: warm, and a burst of light seen through the top pane. */}
-      {burst > 0 && (
+      {sceneK > 0.02 ? (
+        <g>
+          <g opacity={sceneK}>
+            <NightScene x={x - w / 2} y={y - h / 2} w={w} h={h} i={i} size={size} k={Math.min(1, on * vary + flare * 0.3)} />
+          </g>
+          {/* The panes' wood over the evening, as ART's window has it. */}
+          <rect x={x - f * 0.3} y={y - h / 2} width={f * 0.6} height={h} fill={WOOD.shade} opacity={sceneK} />
+          <rect x={x - w / 2} y={y - h / 2 + h * 0.45 - f * 0.3} width={w} height={f * 0.6} fill={WOOD.shade} opacity={sceneK} />
+          {flare > 0.02 && <rect x={x - w / 2} y={y - h / 2} width={w} height={h} fill={LAMP.glass} opacity={0.35 * flare} />}
+        </g>
+      ) : burst > 0 ? (
         <path d={size === 3 || tonight ? BURST_L : BURST} transform={`translate(${(x - w * 0.24).toFixed(1)} ${(y - h * 0.24).toFixed(1)}) scale(${(sc * 0.62).toFixed(4)})`}
           fill="#FFF3E6" opacity={0.85 * burst} />
-      )}
+      ) : null}
     </g>
   )
 }
