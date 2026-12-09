@@ -3,6 +3,8 @@
 import type { Shot } from '../../kit'
 import { phase, track } from '../../kit'
 import { SHEET_BOX } from '../../sets'
+import { B3_LAST_SHOT } from '../b3/geom'
+import { LEDGER, rowY } from '../b3/ledger'
 import { INFLOW, LEAVES, NODES, ROOT, SHEET_EDGE, TRUNK, at } from './tree'
 
 export const S1 = {
@@ -21,7 +23,13 @@ export const HX = -1600
  * three is lifted out of the sheet and drawn large (0 to 420), held, its eighteen signals gather into one bead (720 to
  * 1,000), and that bead is the stream's front from the sheet to the tree. The other rows follow it.
  */
-export const ROW = { j: 6, x: HX + SHEET_BOX.x + SHEET_BOX.w / 2, y: SHEET_BOX.y + 30 + 6 * 36, s: 0.8, big: 1.3 }
+// List 8: the ledger's columns (b3/ledger): its eighteen beads span 450 to 1,130, so a RowStrip of scale LS centred at LX
+// lies on them; the lifted row is the history row just above tonight's three (the ledger's sixth, j 5).
+// (Lead, 03:40: 3.2's ledger moved its columns; these follow LEDGER, so they track it. A RowStrip's 18 beads span 558
+// at scale 1, centred 39 left of its x: CAST's cell layout, the same as CELLS in index.tsx.)
+export const LS = (17 * LEDGER.dx + 4 * LEDGER.gap) / 558
+export const LX = LEDGER.x0 + (17 * LEDGER.dx + 4 * LEDGER.gap) / 2 + 39 * LS
+export const ROW = { j: 5, x: HX + LX, y: rowY(5), s: LS, big: 1.45 }
 export const row1 = (t: number) => ({
   lift: phase(t, 0, 420, 'inOut'),
   gather: phase(t, 720, 280, 'inOut'),
@@ -62,6 +70,9 @@ export const MAIN: number[] = (() => {
   }
   return out
 })()
+/** Round 6: the leaf the row lands on (the main path's end), and the light's move along the path towards it. */
+export const LAND = (() => { const n = NODES.get(MAIN[MAIN.length - 1]); return { x: n?.x ?? 800, y: n?.y ?? 300 } })()
+export const seek1 = (t: number) => phase(t, 3000 + D, 3200, 'inOut')
 const ON_MAIN = new Set(MAIN)
 export const onMain = (id: number) => id < 0 || ON_MAIN.has(id)
 
@@ -74,7 +85,8 @@ export const ASKED: { id: number; at: number; until: number }[] = (() => {
 /** "No" and "Yes" land with the root's split. */
 export const YES_NO_AT = 3150 + D
 /** When the row chooses at each asked fork (in the pause before it goes on): its Yes or No lands then (list 4). */
-export const CHOSEN = [LEVEL[2][0], LEVEL[3][0], LEVEL[4][0]].map((at) => at - 150)
+// Round 6: each fork's Yes and No land once its two branches are drawn (never before them).
+export const CHOSEN = [LEVEL[2], LEVEL[3], LEVEL[4]].map(([s, d]) => s + d - 40)
 
 /** How far the limb leading to `id` has grown (the inflow along the floor is -2: it runs behind the bead's front). */
 export function grow1(t: number, id: number): number {
@@ -98,8 +110,8 @@ export function question1(t: number, id: number): { k: number; big: number } {
   const a = ASKED.find((q) => q.id === id)
   if (!a) return { k: 0, big: 0 }
   // List 7: one question at a time; an earlier one goes as the next is asked, and the last stays for the hold.
-  if (a === ASKED[ASKED.length - 1]) return { k: phase(t, a.at, 360, 'out'), big: 1 }
-  return { k: phase(t, a.at, 360, 'out') * (1 - phase(t, a.until, 450, 'inOut')), big: 1 }
+  if (a === ASKED[ASKED.length - 1]) return { k: phase(t, a.at + (a === ASKED[0] ? 0 : 320), 360, 'out'), big: 1 }
+  return { k: phase(t, a.at + (a === ASKED[0] ? 0 : 320), 360, 'out') * (1 - phase(t, a.until, 300, 'inOut')), big: 1 }
 }
 
 /** The gate's flash as its question is asked (the main way's forks only): up fast, held, down slow. */
@@ -140,9 +152,9 @@ export const LEAVING = [1460, 1420, 1370, 1310, 1240, 1150]
 const R = ROOT ?? { x: 800, y: 640 }
 export const SHOTS1: Shot[] = (() => {
   const out: Shot[] = [
-    { at: 0, x: -800, y: 470, zoom: 1.05 },
-    { at: 700, x: -800, y: 505, zoom: 1.1, ease: 'inOut' },
-    { at: TRAVEL[0], x: -790, y: 508, zoom: 1.1, ease: 'inOut' },
+    { at: 0, x: HX + B3_LAST_SHOT.x, y: B3_LAST_SHOT.y, zoom: B3_LAST_SHOT.zoom },
+    { at: 700, x: -800, y: 560, zoom: 1, ease: 'inOut' },
+    { at: TRAVEL[0], x: -790, y: 562, zoom: 1, ease: 'inOut' },
   ]
   // Ride the front: one move on the bead's own clock, through its middle with the lens opened a little, so the bead
   // stays in the frame's middle from the sheet to the trunk's foot.
@@ -152,6 +164,9 @@ export const SHOTS1: Shot[] = (() => {
   out.push({ at: TRAVEL[0] + TRAVEL[1], x: R.x + 40, y: 600, zoom: 1.04, ease: 'out' })
   // Up with the trunk to the whole tree, then still while the questions are asked (list 3: lock the camera).
   out.push({ at: LEVEL[1][0] + LEVEL[1][1], x: 790, y: 404, zoom: 0.97, ease: 'inOut' })
-  out.push({ at: S1.figureAt, x: 790, y: 402, zoom: 0.97, ease: 'inOut' })
+  // Round 6: the frame drifts with the path towards the leaf it lands on, so that leaf ends nearer the middle, in the light.
+  const LANDED = { x: 790 + (LAND.x - 790) * 0.4, y: 402 + (LAND.y - 402) * 0.12, zoom: 1 }
+  out.push({ at: S1.figureAt, ...LANDED, ease: 'inOut' })
+  out.push({ at: S1.end - 10, ...LANDED, ease: 'inOut' })
   return out
 })()

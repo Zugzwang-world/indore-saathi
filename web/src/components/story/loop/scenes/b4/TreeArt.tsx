@@ -4,6 +4,8 @@
 // proportion to the tree's answer there (no digits). A picture of what it is given: no clock.
 import { memo, type ReactElement } from 'react'
 import { BARK, LABEL, LAMP, Label, MODEL, MOON, Marble, SHADOW, STAGE, litEdge, mixLab } from '../../art'
+// KIT's perf pass (3996fde): a marble redraws only when its props change.
+const StillMarble = memo(Marble)
 import { measure } from '../../cast'
 import { hash } from '../../kit'
 import { figs } from '../../figs'
@@ -243,7 +245,7 @@ function Blossoms({ grow, light }: { grow: Grow; light: (id: number) => number }
         const v = leafK(n.leaf ?? 0)
         // ART: leaves are violet marbles; the lit path's leaf the brightest and the only one that throws a glow.
         const lead = n.id === LEAD
-        return <Marble key={n.id} x={n.x} y={n.y - 6} r={lead ? 14 : 7 + 6 * v} kind="violet" k={lead ? 0.2 + 0.8 * l : 0.15 + 0.55 * l * (0.35 + 0.65 * v)} glow={lead} light={200} />
+        return <StillMarble key={n.id} x={n.x} y={n.y - 6} r={lead ? 14 : 7 + 6 * v} kind="violet" k={lead ? 0.2 + 0.8 * l : 0.15 + 0.55 * l * (0.35 + 0.65 * v)} glow={lead} light={200} />
       })}
     </g>
   )
