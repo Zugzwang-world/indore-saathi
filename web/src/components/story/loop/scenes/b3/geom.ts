@@ -50,7 +50,7 @@ export const TONIGHT_ROWS = { x: ARCH_IN.cx + 40, s: 0.9, y: { garbage: 786, tra
 
 /** The camera's last shot in beat 3 (safe-area units; the stage's centre is 800 by 450): the counts in the arch's head
  *  down to tonight's last row, inside the safe area. */
-export const B3_LAST_SHOT = { x: 800, y: 572, zoom: 1.12 }
+export const B3_LAST_SHOT = { x: 768, y: 510, zoom: 0.92 }
 
 /** For S3's beat 4: everything its first frame needs to pick up where beat 3 leaves. Rows are ROW-shaped: 18 beads at
  *  b2/model's cellDx(i) times `s`, a bead's radius 15 x ROW.bead x s, the head chip 128 by 54 at x - 466 s. */

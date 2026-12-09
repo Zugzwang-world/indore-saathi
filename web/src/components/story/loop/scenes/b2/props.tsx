@@ -94,9 +94,9 @@ export function Callout({ x, y, name, before, after, k, o = 1, anchor = 'middle'
       {name && <Label x={x} y={y} text={name} size={36} fill={INK} weight={800} anchor={anchor} />}
       {pair ? (
         <g>
-          <Label x={x} y={y + 54} text={before} size={44} fill={MUTED} weight={800} o={1 - 0.35 * a} anchor={anchor} />
+          <Label x={x} y={y + 66} text={before} size={44} fill={MUTED} weight={800} o={1 - 0.35 * a} anchor={anchor} />
           <path d={`M${x - 4} ${y + 40} L${x + 30} ${y + 40}`} stroke={MUTED} strokeWidth={4} strokeLinecap="round" opacity={a} />
-          <Label x={x + 46} y={y + 54 + 16 * (1 - a)} text={after} size={50} fill={AMBER} weight={900} o={a} anchor={anchor} />
+          <Label x={x + 72} y={y + 66 + 16 * (1 - a)} text={after} size={50} fill={AMBER} weight={900} o={a} anchor={anchor} />
         </g>
       ) : (
         <g>
@@ -131,7 +131,7 @@ export function CityWindow({ x, y, o = 1, tip = 0, ticks = 0, moon = 0 }: { x: n
   return (
     <g opacity={o}>
       <path d={`M${m.x} ${m.y - m.r}A${m.r} ${m.r} 0 1 0 ${m.x} ${m.y + m.r}A${m.r * 0.72} ${m.r} 0 1 1 ${m.x} ${m.y - m.r}Z`} fill="#F6E7C8" />
-      <CalendarPage x={x - 30} y={y + 4} s={0.42} r={-8 + 22 * tip} />
+      <CalendarPage x={x - 30} y={y + 4} s={0.46} r={-8 + 22 * tip} />
       {moon > 0 && <circle cx={m.x} cy={m.y} r={m.r * 2.2} fill="#F6E7C8" opacity={0.22 * moon} />}
       <g transform={`${tf(x + 34, y + 48)} scale(0.72)`}>
         <rect x={-46} y={-34} width={92} height={62} rx={8} fill="#2A2146" stroke="#C9A25C" strokeWidth={3} />

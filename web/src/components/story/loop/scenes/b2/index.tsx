@@ -12,29 +12,55 @@ import { LAMP } from '../../art'
 import { Apart, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
-import { ARRIVE, CARD, JARS, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, onStage, rowHead } from './model'
+import { ARRIVE, CARD, JARS, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, colDx, onStage, rowHead } from './model'
 import { BeadDefs, Label, MUTED, WindowLight } from './props'
 import { Room } from './room'
 import { Same18 } from './same18'
 
 const ids = stepsOf(2).map((s) => s.id)
 
-const END_CARD = { at: SIGNALS_AT - 300, x: -175, y: 372, s: 1.1 }
-function EndCard({ t, say, text, uid }: { t: number; say: (k: string) => string; text: string; uid: string }) {
+/** Each report's place at the start of its row, as the row lands: three different reports, now comparable. */
+function Places({ t, sm }: { t: number; sm: { reports: { id: string; place: string }[] } }) {
+  return (
+    <g>
+      {(['garbage', 'traffic', 'dark'] as const).map((id) => {
+        const rep = sm.reports.find((r) => r.id === id), p = PASSES[id]
+        if (!rep || !p) return null
+        return <Label key={id} x={rowHead(id).x - 80} y={ROW.y[id] + 12} text={rep.place.replace(/^BCC /, '')} size={36} weight={800} anchor="end"
+          o={phase(t, p.rowAt + p.rowDur, 400, 'out')} />
+      })}
+    </g>
+  )
+}
+/** The returning card, in safe-area units (outside the camera): right of the story rail, under the rows' heads. */
+const END_CARD = { at: SIGNALS_AT - 300, x: 260, y: 753, s: 1.05 }
+/** The one column lit down all three rows (open issues here), so the eye compares one thing. */
+const COMPARE = 15
+function FlatCard({ t, say, text }: { t: number; say: (k: string) => string; text: string }) {
   const k = phase(t, END_CARD.at, 700, 'inOut')
   if (k <= 0) return null
-  const from = rowHead('dark')
-  const x = from.x + (END_CARD.x - from.x) * k, y = from.y + (END_CARD.y - from.y) * k
+  return (
+    <g opacity={k} transform={`translate(0 ${r1(24 * (1 - k))})`}>
+      <ReportCard x={END_CARD.x} y={END_CARD.y} s={END_CARD.s} id="dark" words={text} time="" />
+      <Label x={END_CARD.x} y={END_CARD.y - 128} text={say('reads')} size={32} weight={800} o={phase(t, END_CARD.at + 500, 400, 'out')} />
+    </g>
+  )
+}
+const r1 = (n: number) => Math.round(n * 10) / 10
+function EndCard({ t, uid }: { t: number; uid: string }) {
+  const k = phase(t, END_CARD.at, 700, 'inOut')
+  if (k <= 0) return null
   return (
     <g>
       <defs>
         <radialGradient id={`s2-pool-${uid}`}><stop offset="0" stopColor="#FFB547" stopOpacity={0.45} /><stop offset="1" stopColor="#FFB547" stopOpacity={0} /></radialGradient>
       </defs>
       {JARS.map((j) => <ellipse key={j.id} cx={j.x} cy={758} rx={150} ry={34} fill={`url(#s2-pool-${uid})`} opacity={k} />)}
-      <g opacity={k}>
-        <ReportCard x={x} y={y} s={0.3 + (END_CARD.s - 0.3) * k} id="dark" words={text} time="" />
-        <Label x={END_CARD.x} y={END_CARD.y - 134} text={say('reads')} size={32} weight={800} o={phase(t, END_CARD.at + 500, 400, 'out')} />
-      </g>
+      {/* one column lit down the three rows */}
+      <rect x={ROW.x + colDx(COMPARE) - 24} y={ROW.y.garbage - 26} width={48} height={ROW.y.dark - ROW.y.garbage + 40} rx={22}
+        fill="#FFB547" opacity={0.22 * phase(t, END_CARD.at + 700, 500, 'out')} />
+      <rect x={ROW.x + colDx(COMPARE) - 24} y={ROW.y.garbage - 26} width={48} height={ROW.y.dark - ROW.y.garbage + 40} rx={22}
+        fill="none" stroke="#FFB547" strokeWidth={2.5} opacity={0.8 * phase(t, END_CARD.at + 700, 500, 'out')} />
     </g>
   )
 }
@@ -73,13 +99,15 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
         <Beads t={t} life={life} sm={sm} />
         {/* the end frame (the lead's addendum): the vessels in their pools, and the dark road's card back, large, at the
             left of the rows, its words as sent, with what read them */}
-        <EndCard t={t} say={say} text={sm.reports.find((r) => r.id === 'dark')?.text ?? ''} uid={uid} />
+        <Places t={t} sm={sm} />
+        <EndCard t={t} uid={uid} />
         <Apart t={t} sm={sm} say={say} />
         <Lights blur={12} strength={0.9} mode="screen">
           <WindowLight x={WINDOW.x} y={WINDOW.y} k={win.light} />
           <BeadLights t={t} sm={sm} />
         </Lights>
       </Camera>
+      <FlatCard t={t} say={say} text={sm.reports.find((r) => r.id === 'dark')?.text ?? ''} />
       {/* honest, once, at the foot: these are sample reports */}
       <Label x={800} y={872} text={say('sample')} size={32} fill={MUTED} o={phase(t, 300, 400, 'out')} />
     </g>

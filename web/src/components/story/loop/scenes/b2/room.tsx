@@ -2,6 +2,7 @@
 // by beat 2, and by beat 3 as it pans away (so the hand-off is the same picture). `fill` counts the beads resting in each
 // vessel (its glass warms with them); `dim` is the staging light; `win` the window's acting.
 import { Bucket } from '../../cast'
+import { Text } from '../b3/ledger'
 import { JARS, WINDOW, headY } from './model'
 import { CityWindow, Label, MUTED } from './props'
 
@@ -26,9 +27,8 @@ export function Room({ say, life, uid, dim = 1, fill, win = { tip: 0, ticks: 1 }
           <g key={j.id} opacity={(j.id === 'calendar' || j.id === 'weather' ? held : 1) * (arrive ? arrive(j.id) : 1)}
             transform={arrive ? `translate(0 ${30 * (1 - arrive(j.id))})` : undefined}>
             <Bucket x={j.x} y={760 - 10} id={j.id} lit={0.3 + 0.12 * (fill?.get(j.id) ?? 0)} />
-            {lines(say(j.id)).map((ln, k, all) => (
-              <Label key={k} x={j.x} y={headY(j.id) - 38 * (all.length - 1 - k)} text={ln} size={34} weight={800} o={names} />
-            ))}
+            {/* one <text>, its lines as tspans, so a two-line name reads as one piece */}
+            <Text x={j.x} y={headY(j.id)} lines={lines(say(j.id))} size={34} o={names} lead={38 / 34} />
           </g>
         ))}
         <CityWindow x={WINDOW.x} y={WINDOW.y} tip={win.tip} ticks={win.ticks} moon={win.moon} />
