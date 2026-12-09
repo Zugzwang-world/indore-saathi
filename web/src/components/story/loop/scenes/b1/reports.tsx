@@ -77,7 +77,7 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
   const going = t < 3300 ? 0 : 1 - phase(t, 4100, 400, 'out')
   // S1 list 5: her lamp is the last one lit as the camera pans to her; it flickers and dies on screen (dead by 4,290),
   // then she looks up and back
-  const FLICK: [number, number][] = [[3900, 0.75], [3960, 0.2], [4040, 0.7], [4100, 0], [4130, 0.6], [4250, 0.1], [4290, 0.45]]
+  const FLICK: [number, number][] = [[3900, 0.75], [4000, 0.12], [4120, 0.7], [4290, 0]]
   const flick = t >= 4290 + 40 ? 0 : (FLICK.filter(([at]) => t >= at).pop()?.[1] ?? 0.75)
   const manPhone = pose(t, [
     [0, { lean: 0, phone: 0, glow: 0, brow: 0, mouth: 0, eyes: 0, legF: 0, legB: 0, armF: 6, elbowF: 8, armB: -6, elbowB: 6 }],
@@ -332,7 +332,7 @@ export function ThreeReports(a: SceneArgs) {
       <Cards t={t} shots={SHOTS} view={a.view} life={a.life} texts={Object.fromEntries(a.summit.reports.map((r) => [r.id, r.text]))} />
       <Carry t={t} life={a.life} view={a.view} shots={SHOTS} dips={{ garbage: FLIGHT.garbage.dip, traffic: FLIGHT.traffic.dip, dark: FLIGHT.dark.dip }} />
       {named > 0 && (
-        <g>
+        <g transform={`translate(0 ${(-90 * phase(t, 1050, 450, 'in')).toFixed(1)})`}>
           <Label x={1540} y={168} text={a.say('place')} size={46} anchor="end" o={named} />
           <Label x={1540} y={212} text={a.say('date')} size={32} tone="amber" anchor="end" o={named} />
         </g>
