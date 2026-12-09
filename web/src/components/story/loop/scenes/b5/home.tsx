@@ -38,8 +38,8 @@ function lastArc(life: number) {
  * of BCC, one from each fix, and run the loop's last arc (Forecast round to Report) while the thumbnail answers. The hold:
  * BCC lit and calm, three ticks, the words. Frame units. */
 export const CARD_AT = { x: 1330, y: 262 }
-const UP = 700
-const RUN = 650
+const UP = 900
+const RUN = 1300
 
 export function HomeSparks({ u, life, view, shots, fixed, words }: { u: number; life: number; view: View; shots: Shot[]; fixed: Fixed[]; words: string }) {
   const lens = lensAt(u, shots, view)
@@ -62,10 +62,8 @@ export function HomeSparks({ u, life, view, shots, fixed, words }: { u: number; 
         const P = onFrame(lens, DEPTH.near, f.x, f.y)
         const y = Math.max(150, P.y - 60)
         return (
-          <g key={f.id} transform={`translate(${P.x.toFixed(1)} ${y.toFixed(1)}) scale(${(0.6 + 0.4 * k).toFixed(3)})`} opacity={k}>
-            <Glow x={0} y={0} r={70} color={REPORT_LIGHT[f.id]} k={0.5} />
-            <circle r={26} fill={REPORT_LIGHT[f.id]} stroke="#FFF6E4" strokeWidth={3} />
-            <path d="M-11 1 L-3 9 L12 -8" fill="none" stroke="#FFF6E4" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+          <g key={f.id} transform={`translate(${P.x.toFixed(1)} ${y.toFixed(1)})`} opacity={k}>
+            <path d="M-12 1 L-3 10 L14 -9" fill="none" stroke={REPORT_LIGHT[f.id]} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
           </g>
         )
       })}
@@ -78,11 +76,11 @@ export function HomeSparks({ u, life, view, shots, fixed, words }: { u: number; 
         const m = 1 - q, cx = (P.x + arc.from.x) / 2, cy = Math.min(P.y, arc.from.y) - 120
         let pos = { x: m * m * P.x + 2 * m * q * cx + q * q * arc.from.x, y: m * m * P.y + 2 * m * q * cy + q * q * arc.from.y }
         const r = phase(u, L0 + 300 + UP, RUN, 'inOut')
-        if (r > 0) pos = arc.at(Math.max(0, r - 0.06 * i))
+        if (r > 0) pos = arc.at(Math.max(0, r - 0.12 * i))
         return (
           <g key={f.id}>
-            <Glow x={pos.x} y={pos.y} r={60} color={REPORT_LIGHT[f.id]} k={0.9} />
-            <circle cx={pos.x} cy={pos.y} r={11} fill="#FFF6E4" />
+            <Glow x={pos.x} y={pos.y} r={120} color={REPORT_LIGHT[f.id]} k={1} />
+            <circle cx={pos.x} cy={pos.y} r={20} fill="#FFF6E4" />
           </g>
         )
       })}

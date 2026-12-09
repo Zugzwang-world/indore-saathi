@@ -28,14 +28,14 @@ export const SHOTS: Shot[] = [
   { at: 1200, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
   { at: 5300, x: 800, y: -250, zoom: 1.12 },
   // addendum A: the end frame pulls back to the whole flow (reports, the chief, all eight agents in two ranks)
-  { at: 6100, x: 805, y: -322, zoom: 0.85, ease: 'inOut' },
+  { at: 6100, x: 805, y: -150, zoom: 0.8, ease: 'inOut' },
 ]
 
 export const CHIEF = { x: 800, y: -230, s: 1.35 }
 /** Addendum A: the poster's lens, and the four that wait as a back rank either side of the chief (world units). */
 const POSTER_AT = 5300
 const BACK: Partial<Record<AgentId, { x: number; y: number }>> = {
-  water: { x: 330, y: -300 }, roads: { x: 530, y: -300 }, emergency: { x: 1090, y: -300 }, event_ops: { x: 1300, y: -300 },
+  water: { x: 300, y: -300 }, roads: { x: 500, y: -300 }, emergency: { x: 1120, y: -300 }, event_ops: { x: 1330, y: -300 },
 }
 const BACK_S = 1.15
 /** Gate 2's left pillar top in step 1's hold (world units): the chief stands on it, solid, before he rises. */
@@ -78,13 +78,13 @@ const HOLD_S = 0.8
 /** Each card's moments (step 2's ms): leave, reach the fan, go to the reading place, read, hand on, land. */
 const PLAN: Record<SummitReportId, { lift: number; fan: number; toRead: number; read: number; hand: number; land: number; to: AgentId[] }> = {
   // S1 list 7 (truth): each card is read, thrown and lands, and its agent lights, before the next card comes up
-  garbage: { lift: 120, fan: 1150, toRead: 1760, read: 1900, hand: 2200, land: 2520, to: ['sanitation'] },
-  traffic: { lift: 200, fan: 1250, toRead: 2950, read: 3070, hand: 3270, land: 3590, to: ['traffic'] },
-  dark: { lift: 280, fan: 1350, toRead: 4000, read: 4160, hand: 4550, land: 5250, to: ['women_safety', 'streetlights'] },
+  garbage: { lift: 120, fan: 1150, toRead: 1760, read: 1900, hand: 2250, land: 2900, to: ['sanitation'] },
+  traffic: { lift: 200, fan: 1250, toRead: 3050, read: 3150, hand: 3330, land: 3620, to: ['traffic'] },
+  dark: { lift: 280, fan: 1350, toRead: 3780, read: 3900, hand: 4150, land: 4650, to: ['women_safety', 'streetlights'] },
 }
 /** List 5: the dark road's card is thrown whole towards the two, and splits mid-air (at SPLIT of its flight), each half
  * going on to its own agent. */
-const SPLIT = 0.3
+const SPLIT = 0.02
 const TEAR = PLAN.dark.hand + SPLIT * (PLAN.dark.land - PLAN.dark.hand)
 /** The tear's ragged line through the card's middle (card units), and the two halves it leaves. */
 const RAG = 'L6 -300 L-7 -70 L8 -36 L-6 -2 L9 30 L-5 64 L4 300'
@@ -165,14 +165,14 @@ function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitR
   const lit = track(u, [[land - 100, 0], [land + 120, 1, 'out'], [land + 650, 0.7, 'inOut']])
   const lean = (g.x < 800 ? 1 : -1) * (5 * reach * (1 - phase(u, land + 100, 300, 'inOut')))
   // it wakes as the chief turns to it (reads its card): eyes on, a small stretch
-  const wakeAt = PLAN[card].read - 150
+  const wakeAt = land - 120
   const wake = phase(u, wakeAt, 300, 'out')
   const stretch = Math.sin(Math.PI * phase(u, wakeAt, 520, 'inOut'))
   const breath = 1 + 0.012 * sway(g.x, life, 0.3) + 0.06 * stretch
   const arm = holds ? 150 - 50 * phase(u, land + 60, 260, 'out') : 14 + 136 * reach
   // then a second in character (CAST-T's agentAct): a broom, a whistle, a bulb up its ladder, a torch; Women safety
   // keeps the dark road's half in hand (beat 2 opens on it)
-  const ACT = land + 420
+  const ACT = land + 140
   // list 6: a held action with its tool (CAST-T's agentHold after the act), so the four read as four different workers
   const act = u < ACT ? null : u < ACT + 520 ? agentAct(g.id, u, ACT) : agentHold(g.id)
   const keep = g.id === 'women_safety'
@@ -238,7 +238,7 @@ export function OneChief(a: SceneArgs) {
           return (
             <g key={g.id}>
               <g transform={`translate(${x} ${y}) scale(1 ${1 + 0.012 * sway(20 + i, a.life, 0.27)})`}>
-                <Agent id={g.id} x={0} y={0} s={sc} lit={0} o={(0.22 + 0.33 * m) * phase(u, 1150, 400, 'out')} gear={m > 0.5} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
+                <Agent id={g.id} x={0} y={0} s={sc} lit={0} o={0.55 * m} gear={m > 0.5} pose={{ look: (g.x < 800 ? 1 : -1) * glance * 0.7 + 0.35 * sway(40 + i, a.life, 0.09) }} />
               </g>
               {m > 0 && <Label x={B.x} y={B.y - 128 * BACK_S} text={a.say(`agent_${g.id}`)} size={34} anchor="middle" o={0.8 * phase(u, POSTER_AT + 600, 400, 'out')} />}
             </g>
@@ -248,18 +248,17 @@ export function OneChief(a: SceneArgs) {
         <Chief o={phase(u, 0, 220, 'out')} x={GATE_LAMP.x + (CHIEF.x - GATE_LAMP.x) * rise} y={GATE_LAMP.y + 252 * S0 + (CHIEF.y - GATE_LAMP.y - 252 * S0) * rise} s={S0 + (CHIEF.s - S0) * rise} pose={{ ...thrown, glow: (chief.glow ?? 0.7) + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
           <>
-            <Label x={CHIEF.x - 100} y={CHIEF.y - 300} text={a.say('chief')} size={44} anchor="end" o={named * (1 - phase(u, POSTER_AT, 400, 'inOut'))} />
-            <Label x={CHIEF.x - 30} y={CHIEF.y - 330 * CHIEF.s} text={a.say('chief')} size={44} anchor="middle" o={named * phase(u, POSTER_AT + 500, 400, 'inOut')} />
+            <Label x={CHIEF.x - 100} y={CHIEF.y - 300} text={a.say('chief')} size={44} anchor="end" o={named} />
           </>
         )}
         {AGENTS.filter((g) => g.front).map((g, i) => {
           const card = ORDER.find((r) => PLAN[r].to.includes(g.id))!
           const l = phase(u, PLAN[card].land - 100, 320, 'out')
           // list 6: they step up one after another (not ghosts fading in), each landing with a small squash
-          const at = 1050 + [0, 160, 80, 240][i]
+          const at = -2000 + 0 * i
           const up = phase(u, at, 280, 'out') + 0.1 * Math.sin(Math.PI * phase(u, at + 200, 280, 'out'))
           const sq = 0.09 * Math.sin(Math.PI * phase(u, at + 280, 240, 'out'))
-          const rim = phase(u, at, 200, 'out') * (1 - 0.6 * phase(u, at + 400, 600, 'inOut'))
+          const rim = phase(u, PLAN[card].land - 100, 200, 'out') * (1 - 0.6 * phase(u, PLAN[card].land + 300, 600, 'inOut'))
           return (
             <g key={g.id}>
               {rim > 0 && <Glow x={g.x} y={g.y - 80 * g.s} r={130 * g.s} color={AGENT_COLOR[g.id]} k={0.55 * rim} />}
@@ -328,17 +327,23 @@ function Flow({ a, u }: { a: SceneArgs; u: number }) {
   return (
     <g opacity={k}>
       {HELD.map(([ag, id], i) => {
-        const h = handOf(ag), H = F(h.x, h.y)
+        const g = at(ag), H = F(g.x + 30 * g.s, g.y - 46 * g.s)
         const up = 0 * i
-        const w = WORD[id].length * 17 + 40
+        const w = WORD[id].length * 15 + 34
         return (
-          <g key={ag} transform={`translate(${H.x.toFixed(1)} ${(H.y - 44 - up).toFixed(1)})`}>
+          <g key={ag} transform={`translate(${H.x.toFixed(1)} ${(H.y - up).toFixed(1)})`}>
             {up > 0 && <path d={`M0 34 V${34 + up}`} stroke="#9C8668" strokeWidth={4} />}
-            <rect x={-w / 2} y={-32} width={w} height={64} rx={12} fill="#F4E6CC" stroke={REPORT_LIGHT[id]} strokeWidth={5} />
-            <text x={0} y={11} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={32} fill="#2A1A10">{WORD[id]}</text>
+            <rect x={-w / 2} y={-28} width={w} height={56} rx={11} fill="#F4E6CC" stroke={REPORT_LIGHT[id]} strokeWidth={5} />
+            <text x={0} y={10} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={28} fill="#2A1A10">{WORD[id]}</text>
           </g>
         )
       })}
+      <linearGradient id="s1-street-veil" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#0D111C" stopOpacity={0} />
+        <stop offset="0.55" stopColor="#0D111C" stopOpacity={0.75} />
+        <stop offset="1" stopColor="#0D111C" stopOpacity={0.97} />
+      </linearGradient>
+      <rect x={-400} y={740} width={2400} height={400} fill="url(#s1-street-veil)" />
       {line && <Label x={800} y={864} text={line} size={40} anchor="middle" o={phase(u, POSTER_AT + 900, 500, 'out')} />}
     </g>
   )
