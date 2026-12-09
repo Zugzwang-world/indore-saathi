@@ -348,9 +348,11 @@ export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: n
         const s2m = Math.round(Q_SIZE * (root ? 0.95 : 1)), s1m = Math.max(30, Math.round(s2m * 0.78))
         const wm = Math.max(measure(l1, s1m, 800), measure(rest.join(' '), s2m, 800))
         const qx = root ? Math.min(ax, 1580 - wm) : Math.max(ax, 100 + wm)
+        const qy = ay + (qx > ax + 1 ? 72 : 0)
+        // List 9: each question pinned to its own fork by a short leader (ART's Label leader), kept as it shrinks to a tag.
         return (
-          <g key={id} transform={`translate(${qx.toFixed(1)} ${ay + (qx > ax + 1 ? 72 : 0)})`}>
-            <Label x={0} y={0} text={l1} size={s1} anchor={root ? "start" : "end"} o={o * 0.8} long />
+          <g key={id} transform={`translate(${qx.toFixed(1)} ${qy})`}>
+            <Label x={0} y={0} text={l1} size={s1} anchor={root ? "start" : "end"} o={o * 0.8} long to={Math.abs(qx - ax) < 1 ? [n.x - qx, n.y - qy + 8] : undefined} />
             {rest.length > 0 && <Label x={0} y={s1 * 0.6 + s2 * 0.92} text={rest.join(" ")} size={s2} anchor={root ? "start" : "end"} o={o} long />}
           </g>
         )
