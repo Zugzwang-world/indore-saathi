@@ -47,6 +47,8 @@ export interface BccState {
   roll: number
   /** How far the two cars have rolled on (default roll): they go on out of the frame, clear of the crews. */
   rollCars?: number
+  /** The near cars' brake lights 0..1 (S1 list 6: on when they stop); default, on whenever they have not rolled on. */
+  brakes?: number
   /** The evening's calm (SETS): 0 the jam's brake lights redden the road, 1 gone. */
   calm?: number
   man?: Who
@@ -78,7 +80,7 @@ export function Bcc(s: BccState) {
   const n = Math.max(0, Math.min(1, s.night))
   const posed = (w: Who | undefined, seed: number): Pose | undefined => (w ? { ...idle(s.life, seed), ...w.pose } : undefined)
   const rollCars = s.rollCars ?? s.roll
-  const brake = (i: number) => (rollCars > 4 ? 0 : 0.6 + 0.4 * Math.max(0, sway(40 + i, s.life, 0.6)))
+  const brake = (i: number) => (s.brakes !== undefined ? s.brakes : rollCars > 4 ? 0 : 1) * (0.6 + 0.4 * Math.max(0, sway(40 + i, s.life, 0.6)))
   const set = { calm: s.calm ?? 0, lamp: s.lamp, view: s.view }
   const at = (a: { x: number; y: number; s: number }, dx = 0) => ({ x: a.x + dx, y: a.y, s: sAt(a) })
   const hour = SET_HOURS.dusk + (SET_HOURS.night - SET_HOURS.dusk) * n

@@ -27,7 +27,7 @@ export const SHOTS: Shot[] = [
   { at: 1200, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
 ]
 
-export const CHIEF = { x: 800, y: -230, s: 1.15 }
+export const CHIEF = { x: 800, y: -230, s: 1.35 }
 /** Gate 2's left lamp in step 1's hold (world units): the chief's lantern head starts there. */
 const GATE_LAMP = { x: 825, y: 485 }
 const S0 = 0.3
@@ -43,12 +43,14 @@ export const AGENTS: { id: AgentId; x: number; y: number; s: number; front: bool
   // the four that light: one ground line, closer to the chief, larger than the waiting ones but under him
   // S1 list 4: twice round 2's size, down in the lower third of the frame
   // S1 list 5: staggered in depth (the outer two nearer and larger, the inner two a step back)
-  { id: 'women_safety', x: 300, y: 70, s: 2.2, front: true },
+  { id: 'women_safety', x: 340, y: 70, s: 2.2, front: true },
   { id: 'sanitation', x: 590, y: 10, s: 1.9, front: true },
   { id: 'traffic', x: 1010, y: 20, s: 1.95, front: true },
-  { id: 'streetlights', x: 1290, y: 60, s: 2.15, front: true },
+  { id: 'streetlights', x: 1240, y: 60, s: 2.15, front: true },
 ]
 const at = (id: AgentId) => AGENTS.find((a) => a.id === id)!
+/** The four names on one baseline (list 6), under the nearest's feet. */
+const NAME_Y = 112
 /** An agent's front hand holding a card up (Agent's armF 100: hand at 30 + 45, -96 - 8), with the card above it. */
 const handOf = (id: AgentId) => { const a = at(id); return { x: a.x + 75 * a.s, y: a.y - 104 * a.s - 30 * a.s } }
 
@@ -132,7 +134,7 @@ function cardAt(id: SummitReportId, u: number, twin = false) {
     const M = { x: 800, y: Math.min(A.y, B.y) + 30 }
     const qm = quad(p, READ, M, 120), qo = quad(p, READ, twin ? B : A, 120)
     const k = phase(u, TEAR, dur * 0.5, 'inOut')
-    return { x: qm.x + (qo.x - qm.x) * k, y: qm.y + (qo.y - qm.y) * k, s: READ.s + (HOLD_S - READ.s) * p, r: side * 16 * k * (1 - k) + 4 * Math.sin(Math.PI * p), compact: u > P.hand + 0.78 * dur }
+    return { x: qm.x + (qo.x - qm.x) * k, y: qm.y + (qo.y - qm.y) * k, s: READ.s + (HOLD_S - READ.s) * p, r: side * 16 * k * (1 - k) + 4 * Math.sin(Math.PI * p), compact: k > 0.4 }
   }
   const p = phase(u, P.hand, P.land - P.hand, 'inOut')
   const q = quad(p, READ, handOf(P.to[0]), 140)
@@ -194,7 +196,8 @@ function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitR
   // then a second in character (CAST-T's agentAct): a broom, a whistle, a bulb up its ladder, a torch; Women safety
   // keeps the dark road's half in hand (beat 2 opens on it)
   const ACT = land + 420
-  const act = u >= ACT ? agentAct(g.id, u, ACT) : null
+  // list 6: a held action with its tool (the act's middle, held), so the four read as four different workers
+  const act = u >= ACT ? agentAct(g.id, Math.min(u, ACT + 520), ACT) : null
   const keep = g.id === 'women_safety'
   // the report's own colour stays with it to the end of its route: an agent whose colour is not the report's (Streetlights
   // with the dark road's half) lights only a little in its own colour and glows in the report's
@@ -254,16 +257,22 @@ export function OneChief(a: SceneArgs) {
         {/* His own mint lantern light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
         <Chief x={GATE_LAMP.x + (CHIEF.x - GATE_LAMP.x) * rise} y={GATE_LAMP.y + 252 * S0 + (CHIEF.y - GATE_LAMP.y - 252 * S0) * rise} s={S0 + (CHIEF.s - S0) * rise} pose={{ ...thrown, glow: (chief.glow ?? 0.7) + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
-          <Label x={CHIEF.x - 86} y={CHIEF.y - 250} text={a.say('chief')} size={44} anchor="end" o={named} />
+          <Label x={CHIEF.x - 100} y={CHIEF.y - 300} text={a.say('chief')} size={44} anchor="end" o={named} />
         )}
-        {AGENTS.filter((g) => g.front).map((g) => {
+        {AGENTS.filter((g) => g.front).map((g, i) => {
           const card = ORDER.find((r) => PLAN[r].to.includes(g.id))!
           const l = phase(u, PLAN[card].land - 100, 320, 'out')
+          // list 6: they step up one after another (not ghosts fading in), each landing with a small squash
+          const at = 1050 + i * 130
+          const up = phase(u, at, 280, 'out')
+          const sq = 0.09 * Math.sin(Math.PI * phase(u, at + 280, 240, 'out'))
           return (
             <g key={g.id}>
-              <g opacity={phase(u, 850, 400, 'out')}><Taker g={g} card={card} u={u} life={a.life} /></g>
+              <g opacity={phase(u, at, 140, 'out')} transform={`translate(${g.x} ${g.y + 90 * (1 - up)}) scale(${1 + sq} ${1 - sq}) translate(${-g.x} ${-g.y})`}>
+                <Taker g={g} card={card} u={u} life={a.life} />
+              </g>
               {l > 0 && (
-                <Label x={g.x} y={g.y + 80} text={AGENT_NAME[g.id]} size={36} anchor="middle" o={l} />
+                <Label x={g.x} y={NAME_Y} text={AGENT_NAME[g.id]} size={36} anchor="middle" o={l} />
               )}
             </g>
           )
