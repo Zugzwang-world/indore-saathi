@@ -122,7 +122,7 @@ function Lines({ z, o }: { z: number; o: number }) {
  * Ten evenings as ten nights in a wall (ART's things: never a grid of squares): a strip of wall with ten windows in a row,
  * `lit` of them lit (fractional: the next one warming), in the models' violet-white. x, y: the row's centre.
  */
-function Nights({ x, y, s, count, t, drops, darkAt, o = 1, wait = 0 }: { x: number; y: number; s: number; count: number; t: number; drops: number[]; darkAt: number; o?: number; wait?: number }) {
+function Nights({ x, y, s, count, t, drops, darkAt, o = 1, wait = 0, k = 1 }: { x: number; y: number; s: number; count: number; t: number; drops: number[]; darkAt: number; o?: number; wait?: number; k?: number }) {
   if (o <= 0) return null
   const pitch = 30, r = 11, W = 10 * pitch + r * 1.2
   const FALL = 170, SET = 330
@@ -133,7 +133,7 @@ function Nights({ x, y, s, count, t, drops, darkAt, o = 1, wait = 0 }: { x: numb
   const beads: (MarbleKind | null)[] = Array.from({ length: 10 }, (_, i) => (i < count ? (t - drops[i] >= SET ? 'amber' : null) : t >= darkAt ? 'dark' : null))
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o}>
-      <Rail x={-W / 2} y={0} beads={beads} pitch={pitch} r={r} />
+      <Rail x={-W / 2} y={0} beads={beads} pitch={pitch} r={r} k={k} />
       {/* the one dropping now: it falls into its socket, squashes, bounces once and settles */}
       {Array.from({ length: 10 - count }, (_, j) => {
         const i = count + j, d0 = darkAt - DARK_FALL
@@ -155,7 +155,7 @@ function Nights({ x, y, s, count, t, drops, darkAt, o = 1, wait = 0 }: { x: numb
         const hop = lt > FALL + 50 ? 7 * Math.sin(Math.PI * Math.min(1, (lt - FALL - 50) / (SET - FALL - 50))) : 0
         return (
           <g key={i} transform={`translate(${cx} ${(-46 * (1 - fall) - hop).toFixed(1)}) scale(${1 + 0.16 * sq} ${1 - 0.2 * sq})`}>
-            <Marble x={0} y={0} r={r} kind="amber" />
+            <Marble x={0} y={0} r={r} kind="amber" k={k} />
           </g>
         )
       })}
@@ -253,12 +253,23 @@ export function Forecast({ a, t, fade = 0, zoom }: { a: SceneArgs; t: number; fa
 
 /** BCC's own ten evenings, on the frame under BCC: each window 30 units wide or more; one lit at a time in the hold. */
 const BCC_DROPS = [0, 90, 170, 240, 320, 430, 570, 750, 990]
+/** Every place's rail at one size on 5.1's end frame (344 units wide); the others' marbles a step dimmer than BCC's. */
+const ROW_S = 344 / 313.2
+const OTHERS_K = 0.82
 export function BccNights({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   const bcc = a.summit.tonight.with.find((w) => w.place_id === 'bcc')
   if (!bcc) return null
   const B = fr(lens, place('bcc').x, place('bcc').y)
   const g = lens.zoom / MAP.zoom
-  return <Nights x={B.x} y={B.y + 112 * g} s={1.9 * g} count={bcc.in10} t={t - TICK_AT} drops={BCC_DROPS} darkAt={BCC_DROPS[8] + 330 + 450 + 460} wait={450} o={phase(t, ROW_IN, 350, 'out')} />
+  // list 11 (sizes in proportion): the same rail as the other places (ROW_S on 5.1's end frame), so 9 of 10 reads one
+  // marble more than 8 of 10, not twice; BCC wins by light: its marbles full, its glow the strongest
+  void g
+  const sc = ROW_S * lens.zoom / END_SHOT.zoom
+  const o = phase(t, ROW_IN, 350, 'out')
+  return <g>
+    <Glow x={B.x} y={B.y + 70 * sc} r={300 * sc} color={LAMP.warm} k={0.55 * o} />
+    <Nights x={B.x} y={B.y + 70 * sc} s={sc} count={bcc.in10} t={t - TICK_AT} drops={BCC_DROPS} darkAt={BCC_DROPS[8] + 330 + 450 + 460} wait={450} o={o} />
+  </g>
 }
 
 /** The chief on the map (frame units): he raises his lantern hand and the forecast's light goes out from it to the places. */
@@ -365,7 +376,7 @@ export function TonightsForecast(a: SceneArgs) {
         const SW = 344, sx = west ? lx - SW / 2 : lx + SW / 2
         return (
           <g key={w.place_id}>
-            <Nights x={sx} y={f.y + dy + 100} s={SW / 313.2} count={w.in10} t={t - LAND(i) - 500} drops={Array.from({ length: 10 }, (_, k) => k * 80)} darkAt={w.in10 * 80 + 400} o={o} />
+            <Nights x={sx} y={f.y + dy + 100} s={SW / 313.2} k={OTHERS_K} count={w.in10} t={t - LAND(i) - 500} drops={Array.from({ length: 10 }, (_, k) => k * 80)} darkAt={w.in10 * 80 + 400} o={o} />
             <Landmark id={w.place_id} x={f.x} y={f.y - 8} s={1.25 * lens.zoom / MAP.zoom} />
             <Label x={lx} y={f.y + dy} text={a.say(`next${i}_place`)} size={36} anchor={an} o={o} />
             <Label x={lx} y={f.y + dy + 54} text={a.say(`next${i}_in10`)} size={44} anchor={an} o={o} />
