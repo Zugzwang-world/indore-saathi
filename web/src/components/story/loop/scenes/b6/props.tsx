@@ -56,43 +56,78 @@ export const SEEN90 = inside(summit.plan.train?.day90)
 export const TILE = { k: 0.42, w: 36 * 0.42, h: 42 * 0.42 }
 
 /**
- * The wall: the half year as a wall of lit windows in real depth. The near row holds the newest nights, each window
- * large enough to hold its own small lit evening (NightScene); every row behind is older and smaller, more windows to a
- * row, so the far rows fall away small. The near row keeps one slot open at its centre: tonight's place. Row 0 is the
- * near row.
+ * The wall: the half year as the city remembers it. In front, eighteen nights large enough to tell apart, each its own
+ * small lit evening through ART's window (BCC's event nights with their crowd and string lights, an ordinary evening,
+ * rain, a festival, a match): eight in the near row with one slot opening at its centre for tonight, ten behind. Every
+ * other night of the half year falls back into a texture of small dim windows behind them, a facade the full width of
+ * the wall (no pyramid). Row 0 is the near row; rows from 2 are the texture, its newest row lowest.
  */
-const WALL = { x: SAFE_W / 2, near: 604, span: 1300, narrow: 0.05, sizes: [5.4, 3.7, 2.5, 1.7, 1.18, 0.84, 0.6, 0.44] }
-const winW = (s: number) => TILE.w * s
+export type NightKind = 'bcc' | 'evening' | 'rain' | 'festival' | 'match'
+const WALL = { x: SAFE_W / 2, near: 640, span: 1340, s0: 7.4, s1: 5.6, tex: 1.2, texCols: 27 }
 const winH = (s: number) => TILE.h * s * 1.12
-const NEAR_SLOTS = 11 // ten nights and tonight's gap
-export const GAP = (NEAR_SLOTS - 1) / 2
-const LAYOUT = (() => {
-  const rows: { s: number; n: number; dx: number; y: number; first: number; count: number }[] = []
-  let left = NIGHTS_N // nights still to place, newest first
-  let y = WALL.near
-  for (let r = 0; left > 0; r++) {
-    const s = WALL.sizes[Math.min(r, WALL.sizes.length - 1)] * (r >= WALL.sizes.length ? Math.pow(0.8, r - WALL.sizes.length + 1) : 1)
-    const span = WALL.span * (1 - WALL.narrow * r)
-    const n = r === 0 ? NEAR_SLOTS : Math.max(3, Math.round(span / (winW(s) * 1.32)))
-    const count = Math.min(left, r === 0 ? n - 1 : n)
-    if (r > 0) y -= (winH(rows[r - 1].s) + winH(s)) / 2 + 0.2 * winH(s)
-    rows.push({ s, n, dx: span / n, y, first: left - count, count })
-    left -= count
-  }
-  return rows
+const NEAR_N = 18
+const NEAR_SET = (() => {
+  const past = NIGHTS.filter((n) => !n.tonight)
+  const ev = past.filter((n) => n.size > 0).slice(-6)
+  const rest = past.filter((n) => n.size === 0).slice(-(NEAR_N - ev.length))
+  return [...ev, ...rest].sort((a, b) => a.i - b.i).map((n) => n.i)
 })()
-export const ROWS = LAYOUT.length
-export const rowOf = (i: number) => (i >= NIGHTS_N ? 0 : LAYOUT.findIndex((q) => i >= q.first))
-/** Where night i stands on the wall; s in NightWindow's units. Tonight in the gap is larger than its row. */
-export function ribbonAt(i: number): { x: number; y: number; s: number } {
-  const r = rowOf(i)
-  const q = LAYOUT[r]
-  let k: number
-  if (i >= NIGHTS_N) k = GAP
-  else if (r === 0) { const j = i - q.first; k = j < GAP ? j : j + 1 }
-  else k = i - q.first + (q.n - q.count) / 2 // a short far row stands centred
-  return { x: WALL.x + (k - (q.n - 1) / 2) * q.dx, y: q.y, s: i >= NIGHTS_N ? (q.s * 1.18) / 1.4 : q.s }
+const NEAR_AT = new Map(NEAR_SET.map((i, j) => [i, j]))
+const BACK_N = 10 // the older ten stand behind; the newest eight in front
+const FRONT_N = NEAR_SET.length - BACK_N
+export const GAP = FRONT_N / 2 // tonight's slot, at the near row's centre
+const TEXTURE = NIGHTS.filter((n) => !n.tonight && !NEAR_AT.has(n.i)).map((n) => n.i).reverse() // newest first
+const TEX_AT = new Map(TEXTURE.map((i, k) => [i, k]))
+const TEX_ROWS = Math.ceil(TEXTURE.length / WALL.texCols)
+export const ROWS = 2 + TEX_ROWS
+const ROW_Y = (() => {
+  const y = [WALL.near, WALL.near - (winH(WALL.s0) + winH(WALL.s1)) / 2 - 0.12 * winH(WALL.s1)]
+  let top = y[1] - winH(WALL.s1) / 2 - 26
+  for (let r = 0; r < TEX_ROWS; r++) { y.push(top - winH(WALL.tex) / 2); top -= winH(WALL.tex) * 1.3 }
+  return y
+})()
+export const rowOf = (i: number): number => {
+  if (i >= NIGHTS_N) return 0
+  const j = NEAR_AT.get(i)
+  if (j !== undefined) return j < BACK_N ? 1 : 0
+  return 2 + Math.floor((TEX_AT.get(i) ?? 0) / WALL.texCols)
 }
+/** A night's kind, for its small evening: BCC's event nights as themselves; the rest of the near nights in turn. */
+const KINDS: NightKind[] = ['evening', 'rain', 'festival', 'match']
+export function kindOf(i: number): NightKind {
+  const n = NIGHTS[i]
+  if (!n || n.size > 0 || n.tonight) return 'bcc'
+  const j = NEAR_AT.get(i)
+  return KINDS[((j ?? i) * 3 + 1) % KINDS.length]
+}
+/** Is night i one of the eighteen pictures (else part of the texture)? */
+export const isNear = (i: number) => NEAR_AT.has(i)
+/**
+ * Where night i stands on the wall; s in NightWindow's units. `open` 0..1: the near row's neighbours shuffle apart to
+ * make tonight's slot (0 closed, evenly spaced; 1 the gap open at the centre). Tonight in the gap is larger than its row.
+ */
+export function ribbonAt(i: number, open = 1): { x: number; y: number; s: number } {
+  const r = rowOf(i)
+  if (i >= NIGHTS_N) return { x: WALL.x, y: ROW_Y[0], s: (WALL.s0 * 1.16) / 1.4 }
+  if (r === 0) {
+    const j = (NEAR_AT.get(i) ?? 0) - BACK_N
+    const dx = WALL.span / (FRONT_N + 1)
+    const closed = WALL.x + (j - (FRONT_N - 1) / 2) * dx * 1.04
+    const k = j < GAP ? j : j + 1
+    const opened = WALL.x + (k - FRONT_N / 2) * dx
+    return { x: closed + (opened - closed) * open, y: ROW_Y[0], s: WALL.s0 }
+  }
+  if (r === 1) {
+    const j = NEAR_AT.get(i) ?? 0
+    const dx = (WALL.span * 0.9) / BACK_N
+    return { x: WALL.x + (j - (BACK_N - 1) / 2) * dx, y: ROW_Y[1], s: WALL.s1 }
+  }
+  const k = TEX_AT.get(i) ?? 0
+  const col = WALL.texCols - 1 - (k % WALL.texCols)
+  const dx = WALL.span / WALL.texCols
+  return { x: WALL.x + (col - (WALL.texCols - 1) / 2) * dx, y: ROW_Y[r], s: WALL.tex }
+}
+
 
 /** LOOP's ring track on the stage at its large size (ring/geom.ts at k 1, RING_STAGE's box 2r across 1,000 units). */
 const RU = RING_STAGE.r / 500
@@ -181,52 +216,82 @@ export const REST = { lit: 0.5, o: 0.72 }
 // ------------------------------------------------------------------ the night window
 
 /** The night outside: blue hour over BCC (ART's firstLight), its afterglow low, the forecourt lit by its lamps. */
-const EVE = { top: '#3A3F78', low: '#B07898', glow: '#F0B07A', hall: '#22193A', ground: '#7A5560', speck: '#140F22', win: '#FFD58A' }
+const EVE = { top: '#3A3F78', low: '#B07898', glow: '#F0B07A', hall: '#22193A', ground: '#7A5560', speck: '#140F22', win: '#FFD58A', rain: '#2B3150', drop: '#B9C8EA', flood: '#F4F7FF' }
+const FEST = ['#FFC861', '#FF7A8A', '#7FE0C0', '#FFE6A0']
 
 /**
- * One past night's small lit evening, seen through its window's glass (x, y the glass's top-left): the sky at blue
- * hour, BCC's hall on the skyline with its windows lit, a lamp and its pool, people as specks; an event night has its
- * string of lights, a crowd and a burst over the hall. Varied by the night (hash), deterministic.
+ * One past night's small lit evening, seen through its window's glass (x, y the glass's top-left), told apart by its
+ * kind: BCC's event night (the hall lit, string lights, a crowd, a burst over it), an ordinary evening (a lamp, two or
+ * three people), rain (a darker sky, slanting rain, umbrellas, the lamp's light smeared on the wet ground), a festival
+ * (strings of coloured lights, diyas along the ground, people out), a match (a floodlight's beam, a row of watchers).
  */
-function NightScene({ x, y, w, h, i, size, k }: { x: number; y: number; w: number; h: number; i: number; size: number; k: number }): ReactElement {
+function NightScene({ x, y, w, h, i, kind, k }: { x: number; y: number; w: number; h: number; i: number; kind: NightKind; k: number }): ReactElement {
   const r = (n: number) => hash(i, n)
-  const gy = y + h * (0.7 + 0.06 * r(1)) // the ground line
-  const hx0 = x + w * (0.08 + 0.1 * r(2)), hx1 = x + w * (0.92 - 0.1 * r(3))
-  const ht = gy - h * (0.16 + 0.06 * r(4))
+  const gy = y + h * 0.72 // the ground line
+  const hx0 = x + w * 0.12, hx1 = x + w * 0.88, ht = gy - h * 0.2
   const lampX = x + w * (r(5) < 0.5 ? 0.18 : 0.82)
   const lampY = gy - h * 0.34
-  const people = size > 0 ? 5 + size * 3 : 1 + Math.floor(r(6) * 3)
   const sp = Math.max(0.6, w * 0.022)
+  const people = kind === 'bcc' ? 11 : kind === 'match' ? 8 : kind === 'festival' ? 5 : kind === 'rain' ? 2 : 2 + Math.floor(r(6) * 2)
+  const rain = kind === 'rain'
+  const person = (j: number) => {
+    const px = kind === 'match' ? x + w * (0.12 + 0.76 * (j + 0.5) / people) : x + w * (0.1 + 0.8 * r(20 + j))
+    const py = gy + h * (kind === 'match' ? 0.05 : 0.02 + 0.1 * r(40 + j))
+    return (
+      <g key={j} fill={EVE.speck}>
+        <rect x={px - sp} y={py - sp * 4.2} width={sp * 2} height={sp * 3.4} rx={sp} />
+        <circle cx={px} cy={py - sp * 5} r={sp * 0.9} />
+        {rain && <path d={`M${px - sp * 3} ${py - sp * 5.6} A${sp * 3} ${sp * 2.4} 0 0 1 ${px + sp * 3} ${py - sp * 5.6} Z`} fill={j ? '#D96A7A' : '#5E7FD0'} />}
+        {kind === 'match' && j % 2 === 0 && <rect x={px - sp * 0.4} y={py - sp * 8.5} width={sp * 0.8} height={sp * 3.6} />}
+      </g>
+    )
+  }
   return (
     <g>
-      <rect x={x} y={y} width={w} height={gy - y} fill={EVE.top} />
-      <rect x={x} y={y + (gy - y) * 0.4} width={w} height={(gy - y) * 0.6} fill={EVE.low} opacity={0.7} />
-      <rect x={x} y={y + (gy - y) * 0.78} width={w} height={(gy - y) * 0.22} fill={EVE.glow} opacity={0.55} />
-      {size > 0 && <path d={BURST} transform={`translate(${(x + w * (0.3 + 0.4 * r(7))).toFixed(1)} ${(y + h * 0.18).toFixed(1)}) scale(${(w / 60).toFixed(3)})`} fill="#FFF3E6" opacity={0.9} />}
-      {/* The hall: a low body, its pediment, a row of lit windows. */}
+      <rect x={x} y={y} width={w} height={gy - y} fill={rain ? EVE.rain : EVE.top} />
+      <rect x={x} y={y + (gy - y) * 0.4} width={w} height={(gy - y) * 0.6} fill={EVE.low} opacity={rain ? 0.3 : 0.7} />
+      <rect x={x} y={y + (gy - y) * 0.78} width={w} height={(gy - y) * 0.22} fill={EVE.glow} opacity={rain ? 0.2 : 0.55} />
+      {kind === 'bcc' && <path d={BURST} transform={`translate(${(x + w * (0.3 + 0.4 * r(7))).toFixed(1)} ${(y + h * 0.18).toFixed(1)}) scale(${(w / 55).toFixed(3)})`} fill="#FFF3E6" opacity={0.95} />}
+      {kind === 'match' && (
+        <g>
+          <path d={`M${x + w * 0.86} ${y + h * 0.16} L${x + w * 0.1} ${gy} L${x + w * 0.62} ${gy} Z`} fill={EVE.flood} opacity={0.22} />
+          <rect x={x + w * 0.855} y={y + h * 0.16} width={Math.max(0.6, w * 0.014)} height={gy - y - h * 0.16} fill={EVE.speck} />
+          <rect x={x + w * 0.8} y={y + h * 0.12} width={w * 0.12} height={h * 0.05} fill={EVE.flood} />
+          <circle cx={x + w * 0.86} cy={y + h * 0.145} r={w * 0.12} fill={EVE.flood} opacity={0.25} />
+        </g>
+      )}
+      {/* The hall: a low body, its pediment, a row of lit windows (BCC's lit brightest). */}
       <path d={`M${hx0} ${gy}V${ht}L${(hx0 + hx1) / 2} ${ht - h * 0.06}L${hx1} ${ht}V${gy}Z`} fill={EVE.hall} />
       {Array.from({ length: 5 }, (_, j) => (
-        <rect key={j} x={hx0 + ((hx1 - hx0) * (j + 0.5)) / 5 - w * 0.025} y={ht + h * 0.04} width={w * 0.05} height={h * 0.07} fill={EVE.win} opacity={0.55 + 0.4 * r(10 + j)} />
+        <rect key={j} x={hx0 + ((hx1 - hx0) * (j + 0.5)) / 5 - w * 0.025} y={ht + h * 0.04} width={w * 0.05} height={h * 0.07} fill={EVE.win} opacity={kind === 'bcc' ? 1 : 0.35 + 0.4 * r(10 + j)} />
       ))}
-      {size > 0 && <path d={`M${hx0} ${ht + h * 0.02}Q${(hx0 + hx1) / 2} ${ht + h * 0.12} ${hx1} ${ht + h * 0.02}`} stroke={EVE.win} strokeWidth={Math.max(0.6, w * 0.018)} strokeDasharray={`${(w * 0.02).toFixed(2)} ${(w * 0.045).toFixed(2)}`} fill="none" />}
-      <rect x={x} y={gy} width={w} height={y + h - gy} fill={EVE.ground} />
-      <ellipse cx={lampX} cy={gy + h * 0.06} rx={w * 0.3} ry={h * 0.07} fill={LAMP.warm} opacity={0.7} />
+      {(kind === 'bcc' || kind === 'festival') && [0, 1].map((row) => {
+        const y0 = ht + h * (0.02 - row * 0.1)
+        return Array.from({ length: 9 }, (_, j) => {
+          const u = (j + 0.5) / 9
+          return <circle key={`${row}-${j}`} cx={x + w * (0.06 + 0.88 * u)} cy={y0 + h * 0.08 * Math.sin(Math.PI * u)} r={Math.max(0.5, w * 0.012)} fill={kind === 'bcc' ? EVE.win : FEST[(j + row) % FEST.length]} />
+        })
+      })}
+      <rect x={x} y={gy} width={w} height={y + h - gy} fill={rain ? '#3E3550' : EVE.ground} />
+      {kind === 'festival' && Array.from({ length: 7 }, (_, j) => (
+        <circle key={j} cx={x + w * (0.08 + 0.84 * (j + 0.5) / 7)} cy={gy + h * 0.015} r={Math.max(0.5, w * 0.012)} fill="#FFC861" />
+      ))}
+      {rain
+        ? <rect x={lampX - w * 0.05} y={gy} width={w * 0.1} height={y + h - gy} fill={LAMP.warm} opacity={0.5} />
+        : <ellipse cx={lampX} cy={gy + h * 0.06} rx={w * 0.3} ry={h * 0.07} fill={LAMP.warm} opacity={kind === 'match' ? 0.35 : 0.7} />}
       <rect x={lampX - w * 0.008} y={lampY} width={Math.max(0.5, w * 0.016)} height={gy - lampY} fill={EVE.speck} />
       <circle cx={lampX} cy={lampY} r={w * 0.09} fill={LAMP.warm} opacity={0.3} />
       <circle cx={lampX} cy={lampY} r={w * 0.035} fill={LAMP.amber} />
-      {Array.from({ length: people }, (_, j) => {
-        const px = x + w * (0.1 + 0.8 * r(20 + j)), py = gy + h * (0.02 + 0.1 * r(40 + j))
-        return (
-          <g key={j} fill={EVE.speck}>
-            <rect x={px - sp} y={py - sp * 4.2} width={sp * 2} height={sp * 3.4} rx={sp} />
-            <circle cx={px} cy={py - sp * 5} r={sp * 0.9} />
-          </g>
-        )
-      })}
+      {Array.from({ length: people }, (_, j) => person(j))}
+      {rain && (
+        <path d={Array.from({ length: 11 }, (_, j) => { const rx = x + w * ((j + 0.3 * r(60 + j)) / 11), ry = y + h * (0.05 + 0.6 * r(80 + j)); return `M${rx.toFixed(1)} ${ry.toFixed(1)}l${(-w * 0.04).toFixed(1)} ${(h * 0.12).toFixed(1)}` }).join('')}
+          stroke={EVE.drop} strokeWidth={Math.max(0.5, w * 0.008)} opacity={0.7} />
+      )}
       {k < 1 && <rect x={x} y={y} width={w} height={h} fill={EVE.speck} opacity={0.55 * (1 - k)} />}
     </g>
   )
 }
+
 
 /**
  * One night: ART's NightWindow (art/things.tsx: frame, four panes, sill, the light spilling down), 15 x 17.6 at s 1,
@@ -258,7 +323,7 @@ export function NightWindow({ x, y, s = 1, i = 0, lit = 0, ev = 0, size = 0, ton
       {sceneK > 0.02 ? (
         <g>
           <g opacity={sceneK}>
-            <NightScene x={x - w / 2} y={y - h / 2} w={w} h={h} i={i} size={size} k={Math.min(1, on * vary + flare * 0.3)} />
+            <NightScene x={x - w / 2} y={y - h / 2} w={w} h={h} i={i} kind={tonight ? "bcc" : kindOf(i)} k={Math.min(1, on * vary + flare * 0.3)} />
           </g>
           {/* The panes' wood over the evening, as ART's window has it. */}
           <rect x={x - f * 0.3} y={y - h / 2} width={f * 0.6} height={h} fill={WOOD.shade} opacity={sceneK} />

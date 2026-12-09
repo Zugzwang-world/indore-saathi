@@ -12,15 +12,15 @@ export const M = {
   foldB: 950, // the same picture, in its window, shrinks to one night's size
   born: 1500, // tonight's window, the size of a near night and a little larger
   ribbonIn: 800, // the wall of nights rises, far row first, and holds still with its gap open
-  fly: 1600, // tonight flies to the gap on one arc: a small dip, up, past the gap
-  landed: 2200, // in the gap: it settles (to 2,450)
-  ripple: 2450, // one glow pulse ripples out through its neighbours (to about 3,000); then a 400 ms hold
-  ring: 3400, // ENGINE grows the loop from its thumbnail; one slow camera pull-back with it, nothing else moves
+  fly: 1750, // after a lift (1,500: a small dip and a swell), tonight flies to the gap on one arc while its neighbours shuffle apart
+  landed: 2350, // in the gap, past it and back: it settles (to 2,600)
+  ripple: 2600, // one warm pulse runs out through the stack (to about 3,150); then a held beat on the remembered night
+  ring: 3600, // only then: ENGINE grows the loop in place, centred; one slow camera pull-back with it, nothing else moves
   ringDur: 1100,
-  wrap: 4550, // then the rows wrap round the loop in one eased move, tonight to the History stop
+  wrap: 4750, // then the nights fold round the loop in one eased move, tonight to the History stop
   wrapDur: 1050,
-  lap: 5650, // a front of light once round the memory; the event nights flare as it passes
-  figure: 6250, // the memory at rest round the loop, tonight the brightest; 2027
+  lap: 5850, // a front of light once round the memory; the event nights flare gold as it passes
+  figure: 6400, // the memory at rest round the loop: tonight the largest and warmest, BCC's event nights gold; 2027
 } as const
 
 /** Step 2 (beat ms). */

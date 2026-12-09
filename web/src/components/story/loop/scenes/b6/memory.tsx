@@ -12,8 +12,8 @@ import { BCC_ANCHORS, BccSet } from '../../sets'
 import { CREW_COLOR, Tick } from './cast'
 import { ARRIVE, CAM, SMALL, clamp01, landing, mix, ph, rand, shown, sway } from './ease'
 import { Haze, LAMP, Sky, TIME, WOOD } from '../../art'
-import { Glow } from '../../kit'
-import { Label, NIGHTS, NIGHTS_N, NightWindow, ORBIT, REST, ROWS, TILE, orbitAt, ribbonAt, rowOf, thetaOf } from './props'
+import { Glow, hash } from '../../kit'
+import { Label, NIGHTS, NIGHTS_N, NightWindow, ORBIT, REST, ROWS, TILE, isNear, orbitAt, ribbonAt, rowOf, thetaOf } from './props'
 import { say as sayIn } from '../../figs'
 import { M } from './time'
 
@@ -42,7 +42,9 @@ function tonightAt(t: number): { x: number; y: number; s: number } {
   const gap = ribbonAt(NIGHTS_N)
   if (t < M.fly) {
     const shrink = ph(t, M.foldB, M.born - M.foldB, CAM)
-    return { x: FOLD.x, y: FOLD.y, s: mix(WIN.w / glassW(1), BORN_S, shrink) }
+    // The lift before the flight: a small dip and a swell (anticipation), then it goes.
+    const lift = ph(t, M.born, M.fly - M.born)
+    return { x: FOLD.x, y: FOLD.y + 12 * Math.sin(Math.PI * lift), s: mix(WIN.w / glassW(1), BORN_S, shrink) * (1 + 0.08 * ARRIVE(lift)) }
   }
   if (t < M.ring) {
     // One arc: a small dip first, then up and a little past the gap, then back into it.
@@ -51,7 +53,9 @@ function tonightAt(t: number): { x: number; y: number; s: number } {
     const u = 1 - p
     const x = u * u * u * P[0][0] + 3 * u * u * p * P[1][0] + 3 * u * p * p * P[2][0] + p * p * p * P[3][0]
     const y = u * u * u * P[0][1] + 3 * u * u * p * P[1][1] + 3 * u * p * p * P[2][1] + p * p * p * P[3][1]
-    return { x, y: y + 14 * ph(t, M.landed, 250, CAM), s: mix(BORN_S, gap.s, p) }
+    // Past the gap and back, a little larger as it arrives, then settled.
+    const over = 1 + 0.07 * Math.sin(Math.PI * ph(t, M.landed - 120, 380))
+    return { x, y: y + 14 * ph(t, M.landed, 250, CAM), s: mix(BORN_S * 1.08, gap.s, p) * over }
   }
   const k = mix(1, PULL.k, ph(t, M.ring, M.ringDur, CAM))
   const wx = PULL.x + (gap.x - PULL.x) * k, wy = PULL.y + (gap.y - PULL.y) * k, ws = gap.s * k
@@ -150,7 +154,7 @@ export function MemorySky({ view, k = 1 }: { view: View; uid: string; k?: number
 
 /** Where one night is at t: its row rising, held, drawn back with the camera, then wrapped round the loop in one move. */
 function placeOf(i: number, t: number): { x: number; y: number; s: number; o: number } {
-  const r = ribbonAt(i)
+  const r = ribbonAt(i, ph(t, M.fly + 80, 520, CAM)) // the near row's neighbours shuffle apart as tonight comes
   const row = rowOf(i)
   // The half year comes up row by row, the oldest (far) row first, a small rise each (a sweep, not a pop).
   const rise = ph(t, M.ribbonIn + (ROWS - 1 - row) * 60, 380, ARRIVE)
@@ -190,13 +194,18 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
     const passAt = lapAt(n.i)
     const pass = Math.max(0, 1 - Math.abs(t - passAt) / 260)
     const rest = ph(t, passAt + 200, 500)
-    const lit = mix(mix(1, 0.86, wrapM), REST.lit, rest) + 0.3 * pass
+    // The eighteen pictures lit as a wall; the texture behind dim; once wrapped and passed by the lap, every night rests
+    // dim except BCC's event nights, picked out in gold.
+    const gold = n.size > 0
+    const near = isNear(n.i)
+    const lit0 = near ? mix(1, 0.86, wrapM) : 0.3 + 0.32 * hash(n.i, 9)
+    const lit = mix(lit0, gold ? 1 : REST.lit, rest) + 0.3 * pass
     const flare = Math.max(ripple(n.i, t), n.size > 0 ? pass * (n.size === 3 ? 1.3 : 0.8) : 0.35 * pass)
     const tw = life > 0 && t >= M.figure ? 0.05 * sway(n.i, life, 0.6) : 0
-    const scene = clamp01((at.s - 1.9) / 1.1)
+    const scene = near ? clamp01((at.s - 2.4) / 1.2) : 0
     return (
-      <NightWindow key={n.i} i={n.i} x={at.x} y={at.y} s={at.s} lit={Math.min(1, lit) + tw} ev={n.size > 0 ? mix(0.5, 0.25, rest) + pass * 0.5 : 0}
-        size={n.size} flare={flare} o={at.o * mix(1, REST.o, rest)} scene={scene} halo={mix(1, 0.4, rest)} />
+      <NightWindow key={n.i} i={n.i} x={at.x} y={at.y} s={at.s} lit={Math.min(1, lit) + tw} ev={gold ? mix(near ? 0.5 : 0.7, 1, rest) + pass * 0.4 : 0}
+        size={n.size} flare={flare} o={at.o * (gold ? 1 : mix(near ? 1 : 0.85, REST.o, rest))} scene={scene} halo={gold ? 1 : mix(1, 0.4, rest)} />
     )
   })
   const tn = tonightAt(t)
