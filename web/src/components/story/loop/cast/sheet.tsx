@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import type { AgentId } from '../../../../../shared/types'
 import { summit, type BucketId } from '../data'
 import { SAFE_W } from '../engine/kit'
+import { TIME as ART_TIME } from '../art'
 import { Citizen, Electrician, Patrol, POSE, SanitationCrew, TrafficPolice, Vendor, Volunteer, walk, type CitizenWho } from './people'
 import { AGENT_COLOR, Agent, Bucket, CalendarPage, Chief, Lantern, NightTile, Pin, Pool, RowStrip, StopIcon, TenEvenings, Token, type NightKind } from './system'
 import { AUTO_SEAT, Auto, Banner, Bin, Car, CardWords, Cone, CrewCart, Phone, ReportCard, SHOT, Spark, Stall, StreetLamp, cardGeom, cardSpanAt } from './things'
@@ -311,9 +312,10 @@ function System() {
       <Name x={1060} y={650} text="models as lanterns: how many, how long, real? (one forming)" size={16} />
       <Pool x={860} y={790} chance={0.9} s={0.5} tilt={0.6} />
       <Pool x={990} y={790} chance={0.3} s={0.5} tilt={0.6} />
-      <Name x={925} y={860} text="pools: chance 0.9 and 0.3" size={16} />
-      <TenEvenings x={1180} y={790} lit={7.5} s={0.85} />
-      <Name x={1180} y={860} text="ten evenings, 7 lit and one warming" size={16} />
+      <Name x={905} y={860} text="pools: 0.9 and 0.3" size={16} />
+      <TenEvenings x={1104} y={800} lit={7.5} s={0.52} tones={[undefined, undefined, 'amber']} />
+      <TenEvenings x={1250} y={800} lit={4} s={0.52} tone="amber" />
+      <Name x={1177} y={860} text="evenings: forecast, one changed; amber" size={16} />
       <Pin x={1370} y={820} s={0.8} />
       <Pin x={1430} y={820} s={0.8} color={AGENT_COLOR.women_safety} />
       <Pin x={1490} y={820} s={0.8} closed={1} />
@@ -325,10 +327,9 @@ function System() {
 }
 
 /** Page 8: every piece at 48 px tall at 1280 x 720 (60 units of the safe area), the reading test; and the stops. */
-function Small() {
-  const u = 60
-  const row1 = 300, row2 = 560
-  const items: [ReactNode, string][] = [
+const U48 = 60
+function smallThings(u: number): [ReactNode, string][] {
+  return [
     [<Citizen key="c" who="road" x={0} y={0} s={u / 220} pose={POSE.phoneInDark} />, 'citizen'],
     [<SanitationCrew key="s" x={0} y={0} s={u / 220} />, 'sanitation'],
     [<TrafficPolice key="t" x={0} y={0} s={u / 220} />, 'traffic'],
@@ -341,7 +342,9 @@ function Small() {
     [<Car key="r" x={0} y={0} s={u / 186} />, 'car'],
     [<Stall key="k" x={0} y={0} s={u / 326} />, 'stall'],
   ]
-  const sys: [ReactNode, string, number][] = [
+}
+function smallSystem(u: number): [ReactNode, string, number][] {
+  return [
     [<Chief key="ch" x={0} y={0} s={u / 292} />, 'chief', 90],
     [<Agent key="ag" x={0} y={0} s={u / 152} id="streetlights" lit={1} />, 'agent', 230],
     [<Bucket key="bk" x={0} y={0} s={u / 190} id="time" n={3} />, 'bucket', 370],
@@ -351,6 +354,12 @@ function Small() {
     [<CalendarPage key="cp" x={0} y={-u / 2} s={u / 180} mark={1} day="14" month="Dec" weekday="" />, 'calendar', 1220],
     [<ReportCard key="rc" id="garbage" words={SAMPLE.garbage} time="19:10" x={0} y={-u / 2} s={u / 210} />, 'report', 1420],
   ]
+}
+
+function Small() {
+  const row1 = 300, row2 = 560
+  const items = smallThings(U48)
+  const sys = smallSystem(U48)
   return (
     <Page title="The reading test: each piece 48 px tall at 1280 x 720" ground={[row1, row2]}>
       {items.map(([n, t], i) => (
@@ -373,7 +382,70 @@ function Small() {
   )
 }
 
-const PAGES = [Citizens, Crews, Beat1, Beat56, Things, States, Vessels, System, Small]
+/**
+ * The reading test in one of ART's times: its sky and ground behind every piece, at the wide shot (a person 90 tall,
+ * every world thing at its true size beside him) and at 48 px. Middle and close are the same silhouettes larger.
+ */
+function ShotTest({ time }: { time: 'night' | 'machine' }) {
+  const T = ART_TIME[time]
+  const rowW = 250, row1 = 510, row2 = 760
+  const k = SHOT.wide
+  const wide: [ReactNode, number][] = [
+    [<Citizen key="c" who="road" x={0} y={0} s={k} pose={POSE.phoneInDark} />, 70],
+    [<SanitationCrew key="s" x={0} y={0} s={k} />, 120],
+    [<TrafficPolice key="t" x={0} y={0} s={k} />, 165],
+    [<Electrician key="e" x={0} y={0} s={k} ladder={0} />, 210],
+    [<Patrol key="p" x={0} y={0} s={k} />, 255],
+    [<Volunteer key="v" x={0} y={0} s={k} />, 300],
+    [<Bin key="b" x={0} y={0} s={k} full={1} />, 360],
+    [<StreetLamp key="l0" x={-40} y={0} s={k} on={0} pool={false} />, 440],
+    [<StreetLamp key="l1" x={-40} y={0} s={k} on={1} />, 530],
+    [<Auto key="a" x={0} y={0} s={k} lights={1} />, 660],
+    [<Car key="r" x={0} y={0} s={k} lights={1} />, 840],
+    [<Stall key="k" x={0} y={0} s={k} bulb={1} />, 1010],
+    [<CrewCart key="cc" x={0} y={0} s={k} load={1} />, 1130],
+    [<Cone key="cn" x={0} y={0} s={k} />, 1200],
+    [<Chief key="ch" x={0} y={0} s={k} />, 1270],
+    [<Agent key="ag0" x={0} y={0} s={k} id="water" lit={0} />, 1330],
+    [<Agent key="ag1" x={0} y={0} s={k} id="sanitation" lit={1} />, 1380],
+    [<Bucket key="bk" x={0} y={0} s={k} id="calendar" n={3} />, 1450],
+    [<Lantern key="ln" x={0} y={-30} s={k} kind="ttf" lit={0.2} />, 1520],
+  ]
+  const items = smallThings(U48)
+  const sys = smallSystem(U48)
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`cs-t-${time}`} x1={0} y1={0} x2={0} y2={1}>
+          {T.sky.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />)}
+        </linearGradient>
+      </defs>
+      <rect x={-200} y={-100} width={W + 400} height={H + 200} fill={`url(#cs-t-${time})`} />
+      <rect x={-200} y={rowW} width={W + 400} height={H + 100 - rowW} fill={T.ground} />
+      <text x={32} y={48} fontFamily={FONT} fontWeight={800} fontSize={30} fill="#FFF3E6">{`The reading test in ART's ${time}: the wide shot, then 48 px`}</text>
+      {wide.map(([n, x], i) => <g key={i} transform={`translate(${x} ${rowW})`}>{n}</g>)}
+      <Name x={800} y={rowW + 40} text="the wide shot: a person 90 tall, each thing at its true size" size={18} />
+      {items.map(([n, t], i) => (
+        <g key={t}>
+          <g transform={`translate(${90 + i * 135} ${row1 - 40})`}>{n}</g>
+          <Name x={90 + i * 135} y={row1 - 6} text={t} size={16} />
+        </g>
+      ))}
+      {sys.map(([n, t, sx]) => (
+        <g key={t}>
+          <g transform={`translate(${sx} ${row2 - 40})`}>{n}</g>
+          <Name x={sx} y={row2 - 6} text={t} size={16} />
+        </g>
+      ))}
+      {[0, 1, 2].map((i) => <Phone key={i} x={680 + i * 40} y={row2 + 70} s={60 / 40} glow={i / 2} />)}
+      {(['plain', 'event', 'tonight'] as const).map((n, i) => <NightTile key={n} x={880 + i * 48} y={row2 + 70} kind={n} lit={i === 0 ? 0 : 1} />)}
+      <RowStrip x={1260} y={row2 + 70} s={0.4} place="road" shown={18} changed={[2, 7]} count={2} />
+      <Name x={1000} y={row2 + 120} text="phone, nights, a row: at the size beats 2 to 4 use" size={16} />
+    </g>
+  )
+}
+
+const PAGES = [Citizens, Crews, Beat1, Beat56, Things, States, Vessels, System, Small, () => <ShotTest time="night" />, () => <ShotTest time="machine" />]
 export const SHEET_PAGES = PAGES.length
 
 /** One page of the sheet. native: drawn in 1600 x 900 as it is (else scaled to the stage's SAFE_W). */
