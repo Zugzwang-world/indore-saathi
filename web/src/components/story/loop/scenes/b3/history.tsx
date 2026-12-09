@@ -15,6 +15,7 @@ import { cellDx } from '../b2/model'
 import { Bead, INK, Label, MUTED } from '../b2/props'
 import { Rail } from '../b2/rows'
 import { NIGHT, TONIGHT_WIN, WINDOWS } from './geom'
+import { STRIP, STRIP_N, stripAt } from './sheet'
 import { GHOST_ROWS, LIFT, NIGHT_I, NIGHT_ROWS, ROW_IN_STACK, THE_ROW, U, beadState, dayOf, slotOf } from './row'
 
 /** The one row: where the pour lands (its rail's middle line). */
@@ -32,8 +33,14 @@ const beadOn = (i: number) => (i < 6 ? end(0) : i < 9 ? 9600 : i < 12 ? Math.min
 /** That night's rows, stacked: the stack's rail centre x, first row y, pitch, scale; then the fold into the window. */
 const STACK = { at: 11500, morph: 450, x: 798, y0: 300, pitch: 50, s: 0.75, ghosts: 3, fold: 12350, foldDur: 600 }
 export const WALL_LIGHT = { at: 12950, dur: 1100 }
-/** Tonight's rows stay hidden until the wall of nights is done. */
-export const TONIGHT_AT = 14150
+/** The one row, named, shrinks into the sheet's first strip as the camera pulls back; then the sheet fills strip by
+ *  strip, the ribbon of nights and the counts with it. */
+export const SHRINK = { at: 11700, dur: 800 }
+export const FILL = { at: SHRINK.at + SHRINK.dur, dur: 1700 }
+/** The sheet's fill at t: its first strip (the one row) lit as the shrink ends, all of it by FILL's end. */
+export const fillAt = (t: number) => (t < FILL.at ? 0 : 1 / STRIP_N + (1 - 1 / STRIP_N) * phase(t, FILL.at, FILL.dur, 'linear'))
+/** Tonight's rows stay hidden until the sheet is full. */
+export const TONIGHT_AT = FILL.at + FILL.dur + 100
 export { LIFT }
 
 const c01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
@@ -172,14 +179,15 @@ function NamedRow({ say, cx, cy, f, parts, beads, signals, chip, words }: {
 /** The one row, large and named. As the stack forms it shrinks into its place in the stack. */
 function Unit({ t, say }: { t: number; say: (k: string) => string }) {
   const show = phase(t, UNIT.at, 500, 'out')
-  const e = phase(t, STACK.at, STACK.morph, 'inOut')
-  if (show <= 0 || t >= STACK.at + STACK.morph) return null
+  const e = phase(t, SHRINK.at, SHRINK.dur, 'inOut')
+  if (show <= 0 || t >= SHRINK.at + SHRINK.dur) return null
+  const s0 = stripAt(0)
   const at = (k: number) => phase(t, 9800 + k * 250, 320, 'out')
   return (
     <g opacity={show}>
-      <NamedRow say={say} cx={lerp(U.rx, STACK.x, e)} cy={lerp(U.y, STACK.y0 + ROW_IN_STACK * STACK.pitch, e)} f={lerp(1, STACK.s / U.rs, e)}
+      <NamedRow say={say} cx={lerp(U.rx, s0.x, e)} cy={lerp(U.y, s0.y, e)} f={lerp(1, STRIP.s / U.rs, e)}
         parts={[at(0), at(1), at(2)]} beads={(i) => phase(t, beadOn(i), 200, 'out')}
-        signals={phase(t, 10500, 320, 'out')} chip={phase(t, 10750, 320, 'out')} words={1 - c01(e * 2.5)} />
+        signals={phase(t, 10500, 320, 'out')} chip={phase(t, 10750, 320, 'out')} words={1 - phase(t, SHRINK.at - 300, 300, 'in')} />
     </g>
   )
 }
@@ -253,19 +261,17 @@ function Stack({ t, say }: { t: number; say: (k: string) => string }) {
 
 export function History({ t, say }: { t: number; say: (k: string) => string; sm: Summit }) {
   if (t < 8000) return null
-  const days = phase(t, WALL_LIGHT.at, WALL_LIGHT.dur, 'linear')
+  const k = fillAt(t)
   return (
     <g>
       <Unit t={t} say={say} />
-      <Stack t={t} say={say} />
-      {days > 0 && (
-        <g>
-          <Count to={say('days')} k={days} x={520} y={284} size={36} anchor="middle" />
-          <Count to={say('places')} k={phase(t, WALL_LIGHT.at + 300, 1000, 'linear')} x={800} y={274} size={36} anchor="middle" />
-          <Count to={say('reports')} k={phase(t, WALL_LIGHT.at + 500, 850, 'linear')} x={1080} y={284} size={36} anchor="middle" />
+      {k > 0 && (
+        <g opacity={phase(t, FILL.at - 200, 300, 'out')}>
+          <Count to={say('days')} k={k} x={540} y={248} size={36} anchor="middle" />
+          <Count to={say('places')} k={k} x={800} y={248} size={36} anchor="middle" />
+          <Count to={say('reports')} k={k} x={1060} y={248} size={36} anchor="middle" />
         </g>
       )}
-      <Lifted t={t} say={say} />
     </g>
   )
 }

@@ -3,7 +3,7 @@
 // 1600 x 900, ground 760. Every value a bead shows comes from loop.figs.json (summit.row, summit.reports[].moved).
 import type { BucketId, Summit, SummitReportId } from '../../data'
 import { figs } from '../../figs'
-import { rush } from '../../kit'
+import { phase, rush } from '../../kit'
 import { MACHINE_BAYS } from '../../sets'
 import { VESSEL_GEOM, bucketSlot } from '../../cast'
 
@@ -26,7 +26,7 @@ export function slotAt(b: BucketId, k: number) {
 
 /** The card's place (the dark road's, large) and the smaller place the bins and the jam open at. */
 export const CARD = { x: 560, y: 262, s: 1.1 }
-export const CARD2 = { x: 560, y: 232, s: 1.0 }
+export const CARD2 = { x: 600, y: 200, s: 1.0 }
 /** Where the bins and the jam come in from: down out of the lantern's light, as the first did (SETS's lantern, 800 by 94). */
 export const PERCH: Record<'garbage' | 'traffic', { x: number; y: number }> = { garbage: { x: 800, y: 60 }, traffic: { x: 800, y: 60 } }
 /** The city's side: the calendar page, the window of sky, the city's board. */
@@ -34,7 +34,22 @@ export const WINDOW = { x: MACHINE_BAYS.buckets.cityArch.x, y: MACHINE_BAYS.buck
 export const CITY = { calendar: { x: WINDOW.x - 30, y: WINDOW.y + 4 }, sky: { x: WINDOW.x + 34, y: WINDOW.y - 74 }, board: { x: WINDOW.x + 34, y: WINDOW.y + 48 } }
 
 /** The three rows (step 2): RowStrip-like, centre x, each report's y, cells at scale ROW_S. */
-export const ROW = { x: 800, s: 1.0, bead: 0.72, y: { garbage: 352, traffic: 410, dark: 468 } as Record<SummitReportId, number> }
+export const ROW = { x: 800, s: 1.0, bead: 0.72, y: { garbage: 330, traffic: 392, dark: 454 } as Record<SummitReportId, number> }
+/** Beat 2's rows: each bead in the column under the vessel it came from (a group centred on its vessel), PITCH apart,
+ *  a bead at COL_BEAD (15 x 1: big enough to count). Beat 3's rows keep cellDx's compact strip. */
+export const PITCH = 40
+export const COL_BEAD = 1
+const GROUPS = [6, 3, 3, 3, 3]
+export function colDx(i: number): number {
+  let n = 0
+  for (let b = 0; b < GROUPS.length; b++) {
+    if (i < n + GROUPS[b]) return JARS[b].x - ROW.x + (i - n - (GROUPS[b] - 1) / 2) * PITCH
+    n += GROUPS[b]
+  }
+  return 0
+}
+/** A column group's span (its first and last bead's dx), for the rail. */
+export const colSpan = (b: number) => { const a = GROUPS.slice(0, b).reduce((p, q) => p + q, 0); return [colDx(a), colDx(a + GROUPS[b] - 1)] as const }
 /** Cell i's x offset in a row strip at s 1 (CAST-T's RowStrip geometry: groups of 6, 3, 3, 3, 3; 36 apart, 16 between). */
 export function cellDx(i: number): number {
   const groups = [6, 3, 3, 3, 3]
@@ -49,9 +64,9 @@ export function cellDx(i: number): number {
   }
   return cx
 }
-export const rowCell = (id: SummitReportId, i: number) => ({ x: ROW.x + ROW.s * cellDx(i), y: ROW.y[id] })
-/** The report's small card at the row's head. */
-export const rowHead = (id: SummitReportId) => ({ x: ROW.x - ROW.s * 394 - 72, y: ROW.y[id] })
+export const rowCell = (id: SummitReportId, i: number) => ({ x: ROW.x + colDx(i), y: ROW.y[id] })
+/** The report's brass plate at the row's head, left of the first column. */
+export const rowHead = (id: SummitReportId) => ({ x: ROW.x + colDx(0) - 90, y: ROW.y[id] })
 
 // ---------------------------------------------------------------- the 18 cells
 
@@ -74,6 +89,12 @@ export interface Cell {
 
 const ORDER: { key: string; bucket: BucketId }[] = figs.signals.buckets.flatMap((b) => b.keys.map((key) => ({ key, bucket: b.id })))
 const CATEGORICAL = new Set(['hour', 'dow'])
+/** The dark road's three moved signals the brief names: the only amber tokens in step 1, each held up above its vessel
+ *  carrying its before and after (a number never sits beside a pile it does not count). */
+export const AMBER3 = ['c1', 'lights_out', 'backlog'] as const
+export const HOVER: Record<string, { x: number; y: number }> = {
+  c1: { x: 300, y: 470 }, lights_out: { x: 1300, y: 470 }, backlog: { x: 1250, y: 372 },
+}
 
 /** A report's 18 cells, true to the file: each report's own row (`summit.reports[].row`, FIGS list 2: after is the report
  *  alone in the room with the summit on the calendar, before the same room with no report); the dark road's `summit.row`
@@ -91,7 +112,8 @@ export function cellsOf(sm: Summit, id: SummitReportId): Cell[] {
     const from = (own?.from ?? darkRow.get(o.key)?.from ?? 'city') as Source
     const x = own?.x ?? 0
     const lit = CATEGORICAL.has(o.key) || x > 0
-    const moved = movedList.has(o.key) || (own?.before !== undefined && own.x !== undefined && own.before !== own.x && !CATEGORICAL.has(o.key))
+    const movedAny = movedList.has(o.key) || (own?.before !== undefined && own.x !== undefined && own.before !== own.x && !CATEGORICAL.has(o.key))
+    const moved = id === 'dark' ? (AMBER3 as readonly string[]).includes(o.key) : movedAny
     let ride: string | undefined
     if (id === 'dark') {
       if (o.key === 'hour' || o.key === 'dow') ride = own?.value
@@ -143,29 +165,29 @@ export const PASSES: Record<SummitReportId, Pass> = {
     pieces: [
       piece('place', 500, 250, 400, 100, 200, 150, 420, 0.32),
       piece('time', 2200, 250, 300, 100, 180, 120, 380, 0.36),
-      piece('words', 3650, 250, 300, 100, 200, 150, 460, 0.3),
+      piece('words', 3900, 250, 300, 100, 200, 150, 460, 0.3),
     ],
-    city: 5700, rowAt: 8300, rowDur: 700, foldAt: 8820,
+    city: 5500, rowAt: 8300, rowDur: 700, foldAt: 8000,
   },
   garbage: {
-    id: 'garbage', open: 9420,
-    pieces: [piece('place', 9420, 200, 100, 60, 100, 60, 240, 0.3), piece('time', 9600, 200, 100, 60, 100, 60, 240, 0.32)],
-    city: 10150, rowAt: 10700, rowDur: 450, foldAt: 10950,
+    id: 'garbage', open: 9600,
+    pieces: [piece('place', 9600, 220, 200, 80, 140, 100, 320, 0.3), piece('time', 10180, 220, 160, 80, 140, 100, 300, 0.32)],
+    city: 10900, rowAt: 11250, rowDur: 520, foldAt: 11500,
   },
   traffic: {
-    id: 'traffic', open: 11550,
-    pieces: [piece('place', 11550, 180, 80, 60, 100, 60, 220, 0.3), piece('time', 11650, 180, 80, 60, 100, 60, 220, 0.32)],
-    city: 12150, rowAt: 12650, rowDur: 450, foldAt: 12950,
+    id: 'traffic', open: 12150,
+    pieces: [piece('place', 12150, 120, 40, 40, 60, 30, 180, 0.3), piece('time', 12150, 120, 40, 40, 60, 30, 180, 0.32)],
+    city: 12350, rowAt: 12650, rowDur: 300, foldAt: 12800,
   },
 }
 /** When each report's card arrives from the perch (step 2) and how long it takes to open. */
-export const ARRIVE: Record<'garbage' | 'traffic', { at: number; dur: number }> = { garbage: { at: 9000, dur: 420 }, traffic: { at: 11200, dur: 350 } }
+export const ARRIVE: Record<'garbage' | 'traffic', { at: number; dur: number }> = { garbage: { at: 9100, dur: 500 }, traffic: { at: 11850, dur: 300 } }
 
 /** The bucket each source drops into (a piece from the card, or the city's own things). */
 export const TARGET: Record<'place' | 'time' | 'words', BucketId> = { place: 'recent', time: 'time', words: 'now' }
 
 /** The figure ("18 signals") lands. */
-export const SIGNALS_AT = 13450
+export const SIGNALS_AT = 13200
 export const STEP1_END = 8000
 export const STEP2_END = 14000
 
@@ -210,8 +232,8 @@ export function spawnOf(pass: Pass, c: Cell, cells: Cell[]): { at: number; from:
   const j = group.indexOf(c)
   // the dark road's pass is the city's own act: each thing gives its beads in turn, slow enough to follow across
   const dark = pass.id === 'dark'
-  const base = pass.city + (dark ? order * 450 : rush(order, 3, 190, 11))
-  return { at: base + j * (dark ? 90 : 36), from: CITY_FROM[src as 'calendar' | 'weather' | 'city'], dur: dark ? 650 : 250 }
+  const base = pass.city + (dark ? order * 360 : rush(order, 3, 190, 11))
+  return { at: base + j * (dark ? 90 : 36), from: CITY_FROM[src as 'calendar' | 'weather' | 'city'], dur: dark ? 600 : 250 }
 }
 
 /** Where a pass's bead is at t: dropping into its jar, resting, rising into its row cell. */
@@ -225,13 +247,18 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
   const b = JARS.findIndex((q) => q.id === c.bucket)
   const riseDur = pass.rowDur >= 800 ? 400 : 300
   const riseAt = pass.rowAt + rush(b, 5, pass.rowDur - riseDur, 5) + c.k * 24
+  const hov = pass.id === 'dark' && c.moved ? HOVER[c.key] : undefined
+  const held = hov ? phase(t, sp.at + sp.dur + 120, 420, 'inOut') : 0
+  const restAt = hov ? { x: lerp(slot.x, hov.x, held), y: lerp(slot.y, hov.y, held) - 30 * Math.sin(Math.PI * held) } : slot
+  const restS = hov ? lerp(IN_VESSEL, 1.35, held) : IN_VESSEL
   if (t >= riseAt) {
     const p = c01((t - riseAt) / riseDur)
     const u = 1 - (1 - p) ** 3
-    const pt = arcPt(slot, cell, u, 0.12)
-    const s = lerp(IN_VESSEL, ROW.bead * ROW.s, u)
+    const pt = arcPt(restAt, cell, u, 0.12)
+    const s = lerp(restS, COL_BEAD * ROW.s, u)
     return { x: pt.x, y: pt.y, s, o: 1, sx: 1, sy: 1, shown: true, inRow: u }
   }
+  if (held > 0) return { x: restAt.x, y: restAt.y, s: restS, o: 1, sx: 1, sy: 1, shown: true, inRow: 0 }
   const p = c01((t - sp.at) / sp.dur)
   if (p < 1) {
     const local = sp.from === mouth(c.bucket) || (sp.from.x === mouth(c.bucket).x && sp.from.y === mouth(c.bucket).y)
@@ -259,12 +286,12 @@ export const SHOTS: Shot[] = [
   { at: 0, x: 600, y: 262, zoom: 1.9 },
   { at: 600, x: 600, y: 262, zoom: 1.9 },
   { at: 1250, x: 790, y: 455, zoom: 1.15, ease: 'inOut' },
-  { at: 4900, x: 790, y: 455, zoom: 1.15 },
-  { at: 5700, x: 900, y: 455, zoom: 1.03, ease: 'inOut' },
-  { at: 8300, x: 900, y: 455, zoom: 1.03 },
-  { at: 9300, x: 760, y: 420, zoom: 1.2, ease: 'inOut' },
-  { at: 12800, x: 760, y: 420, zoom: 1.2 },
-  { at: 14000, x: 760, y: 410, zoom: 1.24, ease: 'inOut' },
+  { at: 4250, x: 790, y: 455, zoom: 1.15 },
+  { at: 4900, x: 890, y: 455, zoom: 1.04, ease: 'inOut' },
+  { at: 8300, x: 890, y: 455, zoom: 1.04 },
+  { at: 9300, x: 730, y: 450, zoom: 1.12, ease: 'inOut' },
+  { at: 12800, x: 730, y: 450, zoom: 1.12 },
+  { at: 14000, x: 730, y: 440, zoom: 1.15, ease: 'inOut' },
 ]
 /** A scene point as the stage sees it through a shot (the stage's centre is the safe area's, 800 by 450). */
 export const onStage = (p: { x: number; y: number; s: number }, sh: Shot) =>
