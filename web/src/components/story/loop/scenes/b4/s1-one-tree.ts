@@ -4,7 +4,7 @@ import type { Shot } from '../../kit'
 import { phase, track } from '../../kit'
 import { SHEET_BOX } from '../../sets'
 import { B3_LAST_SHOT } from '../b3/geom'
-import { rowY } from '../b3/ledger'
+import { LEDGER, rowY } from '../b3/ledger'
 import { INFLOW, LEAVES, NODES, ROOT, SHEET_EDGE, TRUNK, at } from './tree'
 
 export const S1 = {
@@ -25,7 +25,10 @@ export const HX = -1600
  */
 // List 8: the ledger's columns (b3/ledger): its eighteen beads span 450 to 1,130, so a RowStrip of scale LS centred at LX
 // lies on them; the lifted row is the history row just above tonight's three (the ledger's sixth, j 5).
-export const LX = 832, LS = 1.07
+// (Lead, 03:40: 3.2's ledger moved its columns; these follow LEDGER, so they track it. A RowStrip's 18 beads span 558
+// at scale 1, centred 39 left of its x: CAST's cell layout, the same as CELLS in index.tsx.)
+export const LS = (17 * LEDGER.dx + 4 * LEDGER.gap) / 558
+export const LX = LEDGER.x0 + (17 * LEDGER.dx + 4 * LEDGER.gap) / 2 + 39 * LS
 export const ROW = { j: 5, x: HX + LX, y: rowY(5), s: LS, big: 1.45 }
 export const row1 = (t: number) => ({
   lift: phase(t, 0, 420, 'inOut'),
@@ -150,8 +153,8 @@ const R = ROOT ?? { x: 800, y: 640 }
 export const SHOTS1: Shot[] = (() => {
   const out: Shot[] = [
     { at: 0, x: HX + B3_LAST_SHOT.x, y: B3_LAST_SHOT.y, zoom: B3_LAST_SHOT.zoom },
-    { at: 700, x: -800, y: 505, zoom: 1.1, ease: 'inOut' },
-    { at: TRAVEL[0], x: -790, y: 508, zoom: 1.1, ease: 'inOut' },
+    { at: 700, x: -800, y: 560, zoom: 1, ease: 'inOut' },
+    { at: TRAVEL[0], x: -790, y: 562, zoom: 1, ease: 'inOut' },
   ]
   // Ride the front: one move on the bead's own clock, through its middle with the lens opened a little, so the bead
   // stays in the frame's middle from the sheet to the trunk's foot.
