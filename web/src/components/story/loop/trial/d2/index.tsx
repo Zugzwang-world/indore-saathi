@@ -3,7 +3,7 @@
 // A pure picture of t (ms). The table is one plate per camera (world.ts), drawn once; only what moves is drawn each frame.
 import { useEffect, useMemo, useState } from 'react'
 import { camera, clamp, ease, easeBack, easeOut, mix, seeded, span, type Cam, type V3 } from './proj'
-import { DEEP, LAMPS, LAMP_H, NIGHT, along, plate } from './world'
+import { DEEP, LAMPS, LAMP_H, NIGHT, PARK, along, plate } from './world'
 
 const FONT = 'Nunito, system-ui, sans-serif'
 const CREAM = '#FFF3E6'
@@ -14,6 +14,9 @@ const RED = '#FF3B3B'
 // ---- frame a's camera: low over the parking road, ahead of her, on the south kerb ----
 const CAM_A: Cam = { eye: [...along(-24, -24), 14] as V3, at: [...along(12, 14), 0] as V3, f: 2500, cx: 800, cy: 420 }
 // ---- frame b's camera: on the table beside the board, looking across the model at the hall ----
+// ---- frame a opens wide: the whole model on its table, from high over the south-west corner ----
+const CAM_W: Cam = { eye: [PARK[0] - 260, PARK[1] - 560, 330], at: [PARK[0] + 10, PARK[1] + 60, 0], f: 1500, cx: 800, cy: 450 }
+const WIDE_FOOT = camera(CAM_W).pt([...along(9.5, 2.3), 0] as V3)
 const CAM_B: Cam = { eye: [-150, -560, 70], at: [10, 0, 6], f: 1550, cx: 800, cy: 300 }
 
 /** The plate as a bitmap (2x the safe area), made once per camera: an SVG image would be painted again each frame. */
@@ -38,10 +41,12 @@ export default function TrialFrame({ frame, t, life }: { frame: 'a' | 'b'; t: nu
   const P = useMemo(() => camera(frame === 'a' ? CAM_A : CAM_B), [frame])
   const svg = useMemo(() => (frame === 'a' ? plate(CAM_A, NIGHT, 'a', [560, 760]) : plate(CAM_B, DEEP, 'b', [-400, -300])), [frame])
   const href = useBitmap(frame, svg)
+  const wideSvg = useMemo(() => (frame === 'a' ? plate(CAM_W, NIGHT, 'w', [WIDE_FOOT[1] - 60, WIDE_FOOT[1] + 40]) : ''), [frame])
+  const wide = useBitmap(frame === 'a' ? 'w' : 'none', wideSvg || svg)
   return (
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" style={{ background: '#17112A' }}>
       <Defs />
-      {frame === 'a' ? <FrameA t={t} lt={lt} P={P} href={href} /> : <FrameB t={t} lt={lt} href={href} />}
+      {frame === 'a' ? <FrameA t={t} lt={lt} P={P} href={href} wide={wide} /> : <FrameB t={t} lt={lt} href={href} />}
       {/* grain and a soft vignette: one layer each, over everything */}
       <rect width="1600" height="900" fill="url(#vig)" pointerEvents="none" />
     </svg>
@@ -65,8 +70,9 @@ function Defs() {
 
 // ============================== frame a ==============================
 
-function FrameA({ t, lt, P, href }: { t: number; lt: number; P: ReturnType<typeof camera>; href: string }) {
+function FrameA({ t, lt, P, href, wide }: { t: number; lt: number; P: ReturnType<typeof camera>; href: string; wide: string }) {
   // she walks toward us along the north kerb, slows, and stops under the dead lamp
+  const dive = ease(span(t, 300, 1400)) // 0: the whole table (held a moment); 1: down on the parking road
   const walkK = easeOut(span(t, 0, 2000))
   const s = mix(9.5, 0.6, walkK)
   const speed = 1 - walkK // how fast she is still going
@@ -111,9 +117,22 @@ function FrameA({ t, lt, P, href }: { t: number; lt: number; P: ReturnType<typeo
       {phoneOn > 0 && <circle cx={foot[0] - hpx * 0.07} cy={foot[1] - hpx * 0.74} r={hpx * 0.2} fill="url(#d2screen)" opacity={phoneOn * (0.75 + 0.05 * Math.sin(lt / 300))} style={{ mixBlendMode: 'screen' }} />}
     </g>
     <g transform={`translate(${ox} ${oy}) scale(${1 + (push - 1) * 2.4}) translate(${-ox} ${-oy})`}><image href={AUTO} x={1180} y={600} width="560" height="420" /></g>
+    {dive < 1 && <WideOpen dive={dive} wide={wide} to={at(...(P.pt([...along(9.5, 2.3), 0] as V3).slice(0, 2) as [number, number]))} />}
     <Report t={t} x={at(foot[0] - hpx * 0.07, 0)[0]} y={at(0, foot[1] - hpx * 0.7)[1]} />
     <Label x={64} y={96} text="BCC, summit night" sub="22:05, the parking road" k={ease(span(t, 200, 900))} />
     </>
+  )
+}
+
+/** The opening: the whole model on its table, then a dive to the parking road that dissolves into the close plate. */
+function WideOpen({ dive, wide, to }: { dive: number; wide: string; to: [number, number] }) {
+  const z = Math.pow(9, dive) // the wide plate grows about her spot until it hands over
+  const x = mix(WIDE_FOOT[0], to[0], dive), y = mix(WIDE_FOOT[1], to[1], dive)
+  return (
+    <g opacity={1 - span(dive, 0.55, 1)} transform={`translate(${x} ${y}) scale(${z}) translate(${-WIDE_FOOT[0]} ${-WIDE_FOOT[1]})`}>
+      <image href={wide} width="1600" height="900" />
+      <circle cx={WIDE_FOOT[0]} cy={WIDE_FOOT[1]} r={10} fill="url(#d2pink)" opacity={1 - dive} />
+    </g>
   )
 }
 
