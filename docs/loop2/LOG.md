@@ -929,3 +929,28 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - Keep: A "The five stops are real objects on a ring in perspective under a dusk skyline (phone, jar of marbles, building with lit windows, glowing tree, street lamp), and each lights up when the dot reaches it"; B "Reading the horizon left to right as time, with the opening's citizen and crew under the lamp in 2026 and BCC returning in 2027 as real callbacks".
   - Added to list 12: the orbs and the rim line gone; the closing pictures about twice the size and the body lines a step smaller; the arrival's crews twice the size, stepping out of Forecast's cone; her tap and the report as a note on an arc; chevrons in the trail; each stop dark until the dot arrives.
 - 03:33 **Round 7 stranger on beat 6: 3 of 3, with one misread.** 6.2: "a bright, crowded Day 90 with 13 crews". The 13 nights beside "Day 90" read as crews, so S4 is told to name them as nights in words.
+- 03:35 **Round 7 critics on beat 6** (S4's list 8 films, 03:24 to 03:25; A: Fanproof 3 and 6, X round 1's beat 1, scored X 2, 2, 2, 2; B: Fanproof 6 and 4, X round 1's beat 6, scored X 2, 2, 3, 2; both honest).
+  - **Scores:**
+    - 6.1: A 2, 2, 2, 3, 2, 3, 2, 2, 4. B 2, 2, 2, 3, 2, 3, 2, 3, 4.
+    - 6.2: A 3, 3, 2, 3, 2, 3, 3, 3, 4. B 3, 3, 2, 3, 3, 3, 3, 2, 4.
+    - 6.3: A 3, 3, 3, 3, 3, **4**, 2, 2, 4. B 3, 3, 3, 3, 3, **4**, 2, 2, 4.
+  - Light came down from 4 to 3 on 6.2 and 6.3 (round 6 had 4 from both).
+  - **6.1, both critics:**
+    - the card jumps small to the corner, then a dead frame;
+    - Tonight reaches History and vanishes;
+    - for four seconds one spark circles a small wheel.
+  - **6.2, both critics:**
+    - the chief alone in an empty sky at 1130 (third round running);
+    - the 13 nights tiny and crossing "Day 90";
+    - the three crews not visible in the cloud.
+  - **6.3, both critics:**
+    - three labels pop at once;
+    - the ending's phone beat is not seen.
+  - **Keep:**
+    - A, 6.3: "The order itself: crew walks in, the lamp is fixed and glows, the clock reaches 18:00, then the crowd comes. The sequence makes 'before' visible."
+    - B, 6.3: "The gold Day 90 cloud opening out into the full street. The forecast becomes the place."
+- 03:35 **List 9 to S4** (back by 04:15):
+  - **Brief misses:** the prepare line back on 6.3's hold; 2027 lit on 6.1 (with ENGINE's `ring.yearsLit`); the 13 and the 1 named as nights in words.
+  - **6.1:** one arc for tonight's tile into the ribbon, which visibly gains it; one lap with each stop reacting, the hold cut to about 1.5 s.
+  - **6.2:** the lantern raised so the clouds bloom from it; the nights as tiles of at least 40 px flown from the lantern into a pile, one against thirteen; the 3 crews large inside the gold cloud.
+  - **6.3:** 6.2's words cleared before the cloud opens; a large clock at 17:30 that shrinks to its corner; labels one at a time on their objects; the woman's phone beat in the foreground, with the end lines 1.5 s later.
