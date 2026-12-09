@@ -115,7 +115,6 @@ function BareBeat({ n }: { n: number }) {
     <div className="dv-barebox">
       <BeatDrawing at={n} t={s.at === n ? s.t : lengthOf(n)} step={s.at === n ? s.step : 0} life={life} view={view} uid={`bare${n}`} className="dv-svg" />
       <EdgeBox k={s.at === n ? edgeOf(s) : EDGE_O} />
-      <GrainBox />
     </div>
   )
 }
