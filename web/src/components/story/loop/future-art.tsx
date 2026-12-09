@@ -6,8 +6,9 @@
 // `life` (the life clock) gives the small life of the hold: breath, a lamp's flicker. Nothing random: every seed is fixed.
 import type { ReactElement } from 'react'
 import type { AgentId } from '../../../../shared/types'
-import { Agent, Chief, Cone, POSE, StreetLamp, TrafficPolice, Volunteer, walk } from './cast'
+import { Cone, POSE, StreetLamp, TrafficPolice, Volunteer, walk } from './cast'
 import { Glow, phase, sway, warmUp } from './kit'
+import { AgentFigure, ChiefFigure, blink } from './ring/council'
 import { RC } from './ring/palette'
 
 export interface ArtProps { life: number; u: number; id: string }
@@ -26,16 +27,20 @@ function Built({ life, u, id }: ArtProps) {
   return (
     <Svg id={id}>
       <g>
-        <ellipse cx={130} cy={GROUND - 2} rx={128} ry={9} fill={RC.floor} opacity={0.7} />
-        <Glow x={130} y={GROUND - 50} r={130} color={RC.violet} k={(0.42 + 0.06 * b) * chief} />
+        <g transform={`translate(130 ${GROUND - 2}) scale(1 0.12)`}><Glow x={0} y={0} r={150} color={RC.floor} k={0.95} /></g>
+        <Glow x={130} y={GROUND - 66} r={110} color={RC.chief} k={(0.34 + 0.06 * b) * chief} />
         {four.map((a, i) => {
           const x = [28, 74, 186, 232][i]
           const on = phase(u, 250 + i * 170 + (i === 3 ? 90 : 0), 520, 'out')
           // each agent lifts its arm as it lights, then lets it settle
           const arm = 14 + 56 * phase(u, 250 + i * 170, 380, 'back') - 30 * phase(u, 900 + i * 170, 700, 'inOut')
-          return <Agent key={a} id={a} x={x} y={GROUND - (i === 1 || i === 2 ? 5 : 0)} s={0.4} lit={on * (0.85 + 0.15 * sway(i + 3, life, 0.3))} pose={{ look: x < 130 ? 0.7 : -0.7, armF: arm }} />
+          const look = (x < 130 ? 0.7 : -0.7) * (0.8 + 0.2 * sway(i + 7, life, 0.2))
+          return (
+            <AgentFigure key={a} id={a} x={x} y={GROUND - (i === 1 || i === 2 ? 5 : 0)} s={0.42} look={look} lean={look * 3} arm={arm}
+              lit={on * (0.85 + 0.15 * sway(i + 3, life, 0.3))} rimDx={x < 130 ? 3 : -3} rimDy={-2} eyes={blink(life, i + 2)} dark={0.55 * (1 - on)} />
+          )
         })}
-        <Chief x={130} y={GROUND} s={0.4} pose={{ glow: (0.8 + 0.15 * b) * chief, armF: 26, armB: 26 }} />
+        <g opacity={0.35 + 0.65 * chief}><ChiefFigure x={130} y={GROUND} s={0.4} look={0.15 * b} breathe={b} eyes={blink(life, 0)} /></g>
       </g>
     </Svg>
   )
