@@ -26,7 +26,8 @@ export {
 export {
   BinBag, Broom, CITIZEN_HEIGHT, EMPTY_BIN, FIGURE_K, HeldCone, LOOK as PEOPLE_LOOK, RELIGHT, autoPassenger, beckon, blinkAt,
   climb, emptyBin, foodcourtMan, guideAtGate, handAt, idle, inPool, openGate, phoneSpot, relight, roadWoman, roadWomanAtEase,
-  setCone, standReady, tipBin, toneOf, walkBeside, type BagState, type ConeState, type Light,
+  setCone, standReady, tipBin, toneOf, walkBeside, Crowd, crowdDress, crowdPhones, VendorAtStall, Ladle, vendorWork,
+  type BagState, type ConeState, type CrowdProps, type Light,
 } from './people'
 
 /**
