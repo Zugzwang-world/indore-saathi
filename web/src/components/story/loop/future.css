@@ -372,3 +372,10 @@
 
 .lp-f-in { grid-template-columns: minmax(0, 33fr) minmax(0, 67fr); }
 .lp-f-steps { grid-template-columns: minmax(0, 1.3fr) minmax(0, 2.45fr) minmax(0, 1.08fr); column-gap: calc(var(--u) * 16); }
+/* A year is written only when its drawing lands: nothing of it shows before (no faint years waiting on the page). */
+.lp-future.is-build .lp-f-year.lp-f-light { animation-name: lp-f-yearin; animation-duration: 700ms; display: inline-block; }
+@keyframes lp-f-yearin {
+  0% { opacity: 0; transform: scale(0.8); text-shadow: none; }
+  45% { opacity: 1; transform: scale(1.06); text-shadow: 0 0 14px rgba(255, 196, 120, 0.9); }
+  100% { opacity: 1; transform: none; }
+}
