@@ -174,7 +174,8 @@ function Dev() {
   const beat = q.get('beat')
   if (beat !== null) {
     const n = Number(beat) || 1
-    if (CAPTURE) { loopGo(n, false); loopSeek(0) } else if (URL_STILL) loopGo(n, false)
+    if (URL_STILL) loopGo(n, false)
+    else if (CAPTURE) { loopGo(n, false); loopSeek(0) }
     else loopGo(n, true)
   } else if (q.has('chapter')) loopGo(0, false)
 }

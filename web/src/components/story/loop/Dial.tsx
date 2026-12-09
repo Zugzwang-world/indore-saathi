@@ -7,7 +7,8 @@
 // at every stage size), set round the ring, so the ring can be any size and the words still read from the back of a hall.
 import type { CSSProperties } from 'react'
 import AGENTS from '../../../../content/agents.json'
-import { StopIcon } from './cast'
+import type { AgentId } from '../../../../shared/types'
+import { AgentNode, Chief, StopIcon } from './cast'
 import { fig, words } from './figs'
 import { C, FONT_DISPLAY } from './engine/kit'
 import { FUTURE, loopGo, type LoopState } from './engine/store'
@@ -15,7 +16,7 @@ import { FUTURE, loopGo, type LoopState } from './engine/store'
 /** The ring's radius in the SVG's own units (viewBox -100 -100 200 200). */
 const R = 70
 const STOP_R = 15
-const A = AGENTS as unknown as { chief: { icon: string; color: string }; agents: { id: string; icon: string; color: string; name_en: string }[] }
+const A = AGENTS as unknown as { agents: { id: string }[] }
 const STOPS = (words as unknown as { stops: string[] }).stops
 
 /** A stop's figure, and in the large view its few words ({{KEY}} written by fig()). Report earns none (beat 1). */
@@ -108,22 +109,12 @@ export default function Dial({ at, state, landed, far, hollow, big, wordy, class
         {!hollow && <circle r={R - STOP_R - 5} fill="url(#lpd-core)" />}
         {!hollow && A.agents.map((ag, i) => {
           const [x, y] = pt(-90 + i * 45 + 22.5, 34)
-          return (
-            <g key={ag.id} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}>
-              <circle r={9.5} fill={C.bg} stroke={ag.color} strokeWidth={1.3} />
-              <path d={ag.icon} transform="translate(-6 -6) scale(0.75)" fill="none" stroke={ag.color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
-            </g>
-          )
+          return <AgentNode key={ag.id} id={ag.id as AgentId} x={x} y={y} s={0.27} lit={1} />
         })}
         {hollow ? null : centreOn && centre[0] ? (
-          <g>
-            <circle r={24} fill={C.bg} stroke={C.model} strokeWidth={1.6} />
-          </g>
+          <circle r={24} fill={C.bg} stroke={C.model} strokeWidth={1.6} />
         ) : (
-          <g>
-            <circle r={15} fill={C.bg} stroke={A.chief.color} strokeWidth={1.5} />
-            <path d={A.chief.icon} transform="translate(-9.6 -9.6) scale(1.2)" fill="none" stroke={A.chief.color} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
-          </g>
+          <Chief x={0} y={0} s={0.25} busy={0.3} />
         )}
         {/* The five stops. */}
         {STOPS.map((_, i) => {
