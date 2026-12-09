@@ -17,6 +17,8 @@
 //                                                                          the gaps between frames, at 1920x1080 (KIT's measure)
 //   node scripts/loop/capture.mjs mp4 --beat N --step K | --beat N | --chapter [--hold 2000]   30 fps, silent
 //   node scripts/loop/capture.mjs board                                    the ?board page, whole
+//   node scripts/loop/capture.mjs strip [--tile 1280] [--out DIR]          every screen's end frame, eight to a row, under
+//                                                                          ART's colour script: chapter-strip-TILE.png
 //   node scripts/loop/capture.mjs pair --a A.png --b B.png [--seed 7]       two pictures side by side, sides shuffled by the
 //                                                                          seed; the mapping is written to a JSON beside it
 // Options: --url (default $LOOP_URL or http://localhost:5401/), --port P (http://localhost:P/), --out (default
@@ -488,6 +490,52 @@ async function mp4() {
   report.errors = errs
 }
 
+/** The chapter strip for the sittings: every screen's end frame in the presenter's order (the arrival, the 14 steps, the
+ *  closing page) shot at --size (1280x720), laid eight to a row at --tile px wide (default 1280, full size), with ART's
+ *  colour script (the dev page's ?script) above it at the same width, for comparison. One PNG: chapter-strip-W.png. */
+async function strip() {
+  const [w, h] = sizeOf('1280x720')
+  const tileW = Number(opt('tile', w))
+  const cols = 8, gap = Math.round(tileW / 64), pad = gap * 2
+  const tileH = Math.round((tileW * h) / w)
+  const total = cols * tileW + (cols - 1) * gap
+  const fs = Math.max(14, Math.round(tileW / 40))
+  const shots = await screens(w, h, (n) => join(OUT, `strip-${n}.png`))
+  // The colour script, drawn crisp at the strip's width.
+  let script = null
+  const sw = 1440
+  const sctx = await browser.newContext({ viewport: { width: sw, height: 900 }, deviceScaleFactor: Math.min(4, Math.max(1, total / sw)) })
+  const sp = await sctx.newPage()
+  await sp.goto(`${BASE}?script`, { waitUntil: 'networkidle' })
+  await sp.evaluate(() => Promise.all([window.__ready, document.fonts?.ready]))
+  await sp.waitForTimeout(300)
+  const el = await sp.$('.dv-board')
+  if (el) { script = join(OUT, 'strip-script.png'); await el.screenshot({ path: script }) }
+  else console.error('strip: no colour script on the dev page (?script); the strip has none above it')
+  await sctx.close()
+  const cell = (x) => `<figure><img src="file://${x.f}"><figcaption>${x.label}</figcaption></figure>`
+  const html = `<!doctype html><meta charset=utf-8><style>body{margin:0;padding:${pad}px;background:#0D0919;color:#CDBFD3;font:${fs}px ui-monospace,Menlo,monospace;width:${total}px}
+  h1{font:700 ${Math.round(fs * 1.2)}px ui-monospace,Menlo,monospace;margin:0 0 ${gap}px;color:#FFF3E6}.s{display:block;width:${total}px;margin:0 0 ${pad}px}
+  .g{display:grid;grid-template-columns:repeat(${cols},${tileW}px);gap:${gap}px}figure{margin:0;background:#17112A;outline:1px solid #3B3054}
+  img.t,figure img{display:block;width:${tileW}px;height:${tileH}px}figcaption{padding:${Math.round(fs / 4)}px ${Math.round(fs / 2)}px}</style>
+  <h1>Chapter 6: ART's colour script, then every screen's end frame (${w}x${h}), in the presenter's order</h1>
+  ${script ? `<img class="s" src="file://${script}">` : ''}<div class="g">${shots.map(cell).join('')}</div>`
+  const file = join(OUT, 'strip.html')
+  writeFileSync(file, html)
+  const ctx = await browser.newContext({ viewport: { width: total + 2 * pad, height: 800 }, deviceScaleFactor: 1 })
+  const page = await ctx.newPage()
+  await page.goto('file://' + file)
+  await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))))
+  const png = join(OUT, `${prefix ? `${prefix}-` : ''}chapter-strip-${tileW}.png`)
+  await page.screenshot({ path: png, fullPage: true })
+  await ctx.close()
+  rmSync(file, { force: true })
+  for (const x of shots) rmSync(x.f, { force: true })
+  if (script) rmSync(script, { force: true })
+  report.strip = png
+  report.screens = shots.length
+}
+
 async function board() {
   const [w, h] = sizeOf('1440x900')
   const { ctx, page, errors } = await open(w, h, 'board&capture')
@@ -498,9 +546,9 @@ async function board() {
   await ctx.close()
 }
 
-const RUN = { frames, ghost, still, perf, mp4, board, sitting }
+const RUN = { frames, ghost, still, perf, mp4, board, sitting, strip }
 if (!RUN[what]) {
-  console.error(`capture: unknown "${what}" (frames, ghost, sitting, still, perf, mp4, board, pair)`)
+  console.error(`capture: unknown "${what}" (frames, ghost, sitting, strip, still, perf, mp4, board, pair)`)
   process.exitCode = 2
 } else {
   try {
