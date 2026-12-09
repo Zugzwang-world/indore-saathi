@@ -16,6 +16,7 @@ import { SignalsFig } from '../b2/same18'
 import { B3_LAST_SHOT, TONIGHT_ROWS } from './geom'
 import { FILL, History, SHRINK, TONIGHT_AT, fillAt } from './history'
 import { STRIP, STRIP_ROWS, Sheet } from './sheet'
+import { Ledger } from './ledger'
 import { slotOf } from './row'
 import { PutIn } from './put-in'
 
@@ -77,7 +78,9 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
   const railL = TONIGHT_ROWS.x - 394 * TONIGHT_ROWS.s, railR = TONIGHT_ROWS.x + 394 * TONIGHT_ROWS.s
   // the place names' left edge (they end at railL - 18; about 0.45 em a letter at 32), so "Tonight" sits over them, left-aligned
   const nameL = railL - 18 - Math.max(...sm.reports.map((r) => r.place.length)) * 32 * 0.45
-  const wallO = phase(t, SHRINK.at - 200, 500, 'out')
+  // the end frame: the sheet's texture gives way to the ledger of real rows you can read
+  const ledgerAt = FILL.at + FILL.dur - 100
+  const wallO = phase(t, SHRINK.at - 200, 500, 'out') * (1 - phase(t, ledgerAt, 500, 'inOut'))
   return (
     <g>
     <BeadDefs />
@@ -93,7 +96,8 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
             {/* the sheet of row strips comes up as the one row shrinks into its first strip */}
             <Sheet k={fillAt(t)} o={wallO} tonight={phase(t, TONIGHT_AT, 400, 'out')} uid={uid} />
             {/* the sheet's axes, named faintly while the counts run: nights running down, places and time slots across */}
-            <SheetAxes say={say} o={0.6 * phase(t, FILL.at, 400, 'out') * (1 - phase(t, TONIGHT_AT, 400, 'inOut'))} />
+            <SheetAxes say={say} o={0.6 * phase(t, FILL.at, 400, 'out') * (1 - phase(t, ledgerAt, 400, 'inOut'))} />
+            <Ledger t={t} at={ledgerAt} names={['recent', 'time', 'calendar', 'weather', 'now'].map(sayB2)} col={say('col')} />
           </MachineSet>
         </g>
       )}

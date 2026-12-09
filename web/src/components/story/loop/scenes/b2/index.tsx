@@ -6,17 +6,38 @@ import type { SceneArgs, SceneModule } from '../../engine/types'
 import { stepsOf } from '../../figs'
 import { Camera, Lights, phase } from '../../kit'
 import { MachineSet } from '../../sets'
+import { ReportCard } from '../../cast'
 import { Depth } from '../../sets/common'
 import { LAMP } from '../../art'
 import { Apart, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
-import { ARRIVE, CARD, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, onStage } from './model'
+import { ARRIVE, CARD, JARS, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, onStage, rowHead } from './model'
 import { BeadDefs, Label, MUTED, WindowLight } from './props'
 import { Room } from './room'
 import { Same18 } from './same18'
 
 const ids = stepsOf(2).map((s) => s.id)
+
+const END_CARD = { at: SIGNALS_AT - 300, x: -150, y: 372, s: 0.84 }
+function EndCard({ t, say, text, uid }: { t: number; say: (k: string) => string; text: string; uid: string }) {
+  const k = phase(t, END_CARD.at, 700, 'inOut')
+  if (k <= 0) return null
+  const from = rowHead('dark')
+  const x = from.x + (END_CARD.x - from.x) * k, y = from.y + (END_CARD.y - from.y) * k
+  return (
+    <g>
+      <defs>
+        <radialGradient id={`s2-pool-${uid}`}><stop offset="0" stopColor="#FFB547" stopOpacity={0.45} /><stop offset="1" stopColor="#FFB547" stopOpacity={0} /></radialGradient>
+      </defs>
+      {JARS.map((j) => <ellipse key={j.id} cx={j.x} cy={758} rx={150} ry={34} fill={`url(#s2-pool-${uid})`} opacity={k} />)}
+      <g opacity={k}>
+        <ReportCard x={x} y={y} s={0.3 + (END_CARD.s - 0.3) * k} id="dark" words={text} time="" />
+        <Label x={END_CARD.x} y={END_CARD.y - 112} text={say('reads')} size={32} weight={800} o={phase(t, END_CARD.at + 500, 400, 'out')} />
+      </g>
+    </g>
+  )
+}
 
 /** The truth of the dark road (the lead's list 5): the lamp over the card is dead from the first frame; the card's only
  *  light is the glow of the phone it was sent from. */
@@ -38,7 +59,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
         {/* the vessels and the window's things belong to the set: the near arcade passes in front of them */}
         <MachineSet part="buckets" view={view} uid={uid} focus={0.12 + 0.88 * lamp}>
-          <Room say={say} life={life} uid={uid} dim={dim * (1 - 0.35 * phase(t, SIGNALS_AT, 600, 'inOut'))} fill={inJar} win={win} names={phase(t, 700, 500, 'out')} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
+          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} names={phase(t, 700, 500, 'out')} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
         </MachineSet>
         <Depth depth={0.5}><path d={DEAD_GLASS} fill={LAMP.dead} /></Depth>
         <defs>
@@ -50,6 +71,9 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
           <PassCard key={id} t={t} id={id} sm={sm} reads={readsAt(t, id)} readsLabel={say('reads')} show={id === 'dark' ? 1 : phase(t, ARRIVE[id].at, 160, 'out')} />
         ))}
         <Beads t={t} life={life} sm={sm} />
+        {/* the end frame (the lead's addendum): the vessels in their pools, and the dark road's card back, large, at the
+            left of the rows, its words as sent, with what read them */}
+        <EndCard t={t} say={say} text={sm.reports.find((r) => r.id === 'dark')?.text ?? ''} uid={uid} />
         <Apart t={t} sm={sm} say={say} />
         <Lights blur={12} strength={0.9} mode="screen">
           <WindowLight x={WINDOW.x} y={WINDOW.y} k={win.light} />
