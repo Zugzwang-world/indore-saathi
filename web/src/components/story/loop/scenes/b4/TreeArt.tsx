@@ -349,7 +349,7 @@ export function Questions({ ids, q }: { ids: number[]; q: (id: number) => { k: n
         return (
           <g key={id} transform={`translate(${qx.toFixed(1)} ${ay})`}>
             <Label x={0} y={0} text={l1} size={s1} anchor={root ? "start" : "end"} o={o * 0.8} long />
-            {rest.length > 0 && <Label x={0} y={s1 * 0.28 + s2 * 0.92} text={rest.join(" ")} size={s2} anchor={root ? "start" : "end"} o={o} long />}
+            {rest.length > 0 && <Label x={0} y={s1 * 0.6 + s2 * 0.92} text={rest.join(" ")} size={s2} anchor={root ? "start" : "end"} o={o} long />}
           </g>
         )
       })}
@@ -375,7 +375,7 @@ export function YesNo({ ids, k, say }: { ids: number[]; k: (j: number) => number
           const taken = MAIN.includes(e.to) // list 5: Yes and No the same size; the side not taken at 60 % (both critics read 2x as Yes being invisible)
           const [x, y] = at(e, e.length * 0.42)
           // List 6: off the stroke, out to its own side of the branch.
-          return <Label key={`${id}-${side}`} x={x + (side === 'no' ? -30 : 30)} y={y - 30} text={say(side)} size={Math.round(SMALL * 1.4)} anchor="middle" o={o * (taken ? 1 : 0.6)} />
+          return <Label key={`${id}-${side}`} x={x + (side === 'no' ? 26 : 30)} y={y - 30} text={say(side)} size={Math.round(SMALL * 1.4)} anchor="middle" o={o * (taken ? 1 : 0.6)} />
         })
       })}
     </g>

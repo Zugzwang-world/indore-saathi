@@ -432,6 +432,10 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             {t >= 8300 && t < 9800 && (() => { const [lx, ly] = leafOf(PILE.length - 1); return <Label x={lx - 22} y={ly + 8} text={say('wrong_guess')} size={LABEL.size.name} anchor="end" o={warm2(t, PILE.length - 1) * (1 - phase(t, 9300, 400))} /> })()}
             {/* List 7: one name for the pile, "Errors left", in 4.2 and 4.3. */}
             {t >= S2.start && <Label x={POOL.x + 200} y={POOL.y - 4} text={say('errors_left')} size={LABEL.size.name} anchor="start" o={wrongLabel2(t)} />}
+            {/* List 7, the curve's two numbers (FIGS): the first tree's error by its dashed outline, 199 trees' by the pile.
+                The pile ends at 57 % of its first size (round(100 x still_wrong)), never smaller. */}
+            {t >= 13500 && <Label x={POOL.x - 112} y={POOL.y - 128} text={say('errors_first')} size={22} anchor="end" o={phase(t, 13600, 500, 'out')} />}
+            {t >= 13500 && <Label x={POOL.x - 205} y={POOL.y + 46} text={say('errors_last')} size={22} anchor="end" o={phase(t, 13900, 500, 'out')} />}
           </g>
         )}
         {t >= S2.start && t < S3.start && <Sips t={t} />}
@@ -456,8 +460,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {t >= S3.start && groups.map((g) => {
           const [a, b] = g.two ? halves(say(g.kind)) : [say(g.kind), '']
           return <g key={g.kind}>
-            <Label x={g.x} y={b ? g.y - 22 : g.y} text={a} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />
-            {b && <Label x={g.x} y={g.y + 22} text={b} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />}
+            <Label x={g.x} y={b ? g.y - 25 : g.y} text={a} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />
+            {b && <Label x={g.x} y={g.y + 25} text={b} size={LABEL.size.name} anchor={g.anchor} o={groupLabel3(t, g.kind)} />}
           </g>
         })}
         {/* The history strip, 3 Jun to 29 Nov, under all seventeen (list 7: "Trained once" as a picture). */}
@@ -473,7 +477,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             lines so the long names never touch; "199 trees" tied to Sanitation's bundle by a short leader. */}
         {t >= S3.start && PATCHES.filter((p) => p.kind === 'demand' && p.agent).map((p, i) => {
           const j = Math.round((p.x - COL0) / 150)
-          return <Label key={`n-${p.id}`} x={p.x} y={p.y + 36 + (j % 2) * 36} text={sayIn(1, `agent_${p.agent}`)} size={LABEL.min} anchor="middle" o={0.92 * groupLabel3(t, 'demand') * (i >= 0 ? 1 : 0)} />
+          return <Label key={`n-${p.id}`} x={p.x} y={p.y + 36 + (j % 2) * 44} text={sayIn(1, `agent_${p.agent}`)} size={LABEL.min} anchor="middle" o={0.92 * groupLabel3(t, 'demand') * (i >= 0 ? 1 : 0)} />
         })}
         {sh > 0.5 && <path d={`M${(SAN_PATCH.x - SAN_PATCH.w / 2 - 30).toFixed(1)} ${SAN_PATCH.y - 30} H${(SAN_PATCH.x - SAN_PATCH.w / 2 + 2).toFixed(1)}`} stroke={LABEL.cream} strokeWidth={2} opacity={(0.7 * (sh - 0.5) * 2).toFixed(3)} />}
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}
