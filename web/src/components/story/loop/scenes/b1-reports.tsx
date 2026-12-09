@@ -174,7 +174,7 @@ function Reports(a: SceneArgs): ReactElement {
       {restEls}
       {west && <Big x={west.x + 10} y={west.y + 52} text={say("citizens")} v={v} o={shown(t, 1400, 500)} color={C.fg} />}
       <Big x={CHIEF[0] - 90} y={CHIEF[1] + 14} text={say('chief')} v={v} o={shown(t, 5200, 500)} anchor="end" />
-      <Big x={600} y={ROW_Y + 80} text={say("agents")} v={v} o={shown(t, 9000, 500)} />
+      <Big x={600} y={ROW_Y + (v.narrow ? 104 : 80)} text={say("agents")} v={v} o={shown(t, 9000, 500)} />
       {sample && mineAt && (
         <text x={OPEN[0]} y={OPEN[1] + 112} textAnchor="middle" fontFamily={FONT_TEXT} fontWeight={700} fontSize={30} fill={C.accent} stroke={C.bg} strokeWidth={7} paintOrder="stroke" opacity={shown(t, 2700, 300, 3600, 300)}>
           {sample}
@@ -196,7 +196,7 @@ function lin01(t: number, start: number, dur: number): number {
 const mod: SceneModule = {
   duration: DURATION,
   Scene: Reports,
-  keys: [1800, 3200, 6000, 9600, DURATION],
+  keys: [1800, 3000, 6000, 9600, DURATION],
   // his chip at rest on its agent (sanitation's place in the row when the thread is the sample)
   handOut: { x: AGENT_AT.get('sanitation') ?? 0, y: ROW_Y - 78, s: REST_S },
 }

@@ -90,8 +90,8 @@ function Crews(a: SceneArgs): ReactElement {
   const bar1 = ph(t, 8100, 800)
   const bar2 = ph(t, 8500, 800)
   const top = spots[0]
-  const close = ph(t, 10100, 600)
-  const ride = smooth(t, 10700, 1000)
+  const close = ph(t, 10300, 600)
+  const ride = smooth(t, 10900, 1000)
   const back: [number, number] = [v.x + 24, 300]
 
   return (
@@ -147,8 +147,8 @@ function Crews(a: SceneArgs): ReactElement {
         </g>
       )}
       {top && ride > 0 && ride < 1 && (() => {
-        const [x, y] = arc(t, 10700, 1000, [top.at.x, top.at.y - 44], back, 60)
-        return <circle cx={x} cy={y} r={12} fill={C.accent} stroke={C.bg} strokeWidth={3} opacity={1 - ph(t, 11400, 300)} />
+        const [x, y] = arc(t, 10900, 1000, [top.at.x, top.at.y - 44], back, 60)
+        return <circle cx={x} cy={y} r={12} fill={C.accent} stroke={C.bg} strokeWidth={3} opacity={1 - ph(t, 11600, 300)} />
       })()}
       {/* the chief and his list */}
       <g opacity={chiefIn}>
