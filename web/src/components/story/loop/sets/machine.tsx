@@ -1,10 +1,12 @@
-// SETS (B14): the machine, where the city learns. One long arcade at deep night, three bays wide, lit by what is in it:
-// on the left the five niches where a report comes apart into its buckets; in the middle the great arch where the nights
-// are kept (the sheet hangs in it); on the right the arcade opens on a night garden where the trees grow. A channel of light
-// runs along the floor from the niches to the arch to the garden, so from any one bay the other two are where the channel goes.
+// SETS (B14): the machine, where the city learns, in the look: one long arcade at deep night (under 15% brightness, STUDY
+// move 14), lit only by what is in it. Three bays: on the left five niches, each lit low by the vessel in it (CAST-T draws
+// the vessels), and the scalloped window high on the right through which what comes from the city enters; in the middle
+// the great arch where the nights are kept (the sheet hangs in it); on the right the arcade opens on a night garden where
+// the trees grow. One focal point per bay, its glow set by `focus`: the report's light over the table, the sheet's arch,
+// the garden's middle opening. A faint channel of light runs along the floor from bay to bay. The near arcade (its piers
+// and scalloped arches) is a near layer, so a pan between bays has depth.
 // MachineSet's `part` puts its bay in the safe area; `at` (0 buckets, 1 history, 2 grove, and between) is for a pan.
 import type { View } from '../engine/kit'
-import { C } from '../engine/kit'
 import { Depth, PAINT, SET_GROUND, SET_W, Still, f1, rng, type SetAnchor, type SetShot } from './common'
 
 export type MachinePart = 'buckets' | 'history' | 'grove'
@@ -12,42 +14,48 @@ const PART_AT: Record<MachinePart, number> = { buckets: 0, history: 1, grove: 2 
 /** The three bays' left edges in the arcade's own units: one safe area each. */
 const BAY = SET_W
 const FLOOR = SET_GROUND
-const VAULT = 96
+/** The near arcade's depth and how much faster than the arcade it moves in a pan. */
+const NEAR_D = 0.3
+const NEAR_K = 1.7 - 1.4 * NEAR_D
 
+/** Deep night, lit from inside: d1's room, darker. Warm is the report's light; violet is the model's. */
 const PAL = {
-  void: '#07051a',
-  wall: '#120d26',
-  wall2: '#17112e',
-  stone: '#221a3e',
-  stoneHi: '#2e2450',
-  niche: '#0c0820',
-  floor: '#0d0a1f',
-  floor2: '#151030',
-  channel: C.accent,
-  model: C.model,
-  sky: ['#06040f', '#0e0a24', '#1c1538'],
-  leaf: '#1a2430',
-  star: C.fg,
+  void: '#05040C',
+  wall: '#0D0A1A',
+  wallLit: '#241A40',
+  near: '#050309',
+  nearRim: '#3A2A50',
+  stone: '#17112A',
+  stoneHi: '#2A1F44',
+  brass: '#C98A4A',
+  niche: '#08060F',
+  floor: '#110D20',
+  warm: '#FFB547',
+  warm2: '#FFE2A8',
+  violet: '#B89CFF',
+  sky: ['#0A0D2C', '#1E1640', '#3A1E40'],
+  far: '#0B0818',
+  farLit: '#FFC27A',
+  leaf: '#0E1420',
+  leafRim: '#3E3060',
+  star: '#FFF3E6',
 }
 
-/** A scalloped (cusped) arch: jambs from the floor to `spring`, then a pointed head of `lobes` small arcs. As a closed path. */
-function arch(cx: number, w: number, spring: number, rise: number, lobes = 7, foot = FLOOR) {
+/** A scalloped (cusped) arch: jambs from `foot` to `spring`, then a pointed head of `lobes` round scallops. A closed path. */
+function arch(cx: number, w: number, spring: number, rise: number, lobes = 7, foot = FLOOR, cusp = 0.42) {
   const l = cx - w / 2, r = cx + w / 2
   const head: [number, number][] = []
   for (let i = 0; i <= lobes; i++) {
     const t = i / lobes
-    // A pointed arch: two arcs meeting at the apex, sampled evenly.
     const a = t <= 0.5 ? t * 2 : (1 - t) * 2
-    const x = l + (r - l) * t
-    const y = spring - rise * Math.sin((a * Math.PI) / 2) ** 0.8
-    head.push([x, y])
+    head.push([l + (r - l) * t, spring - rise * Math.sin((a * Math.PI) / 2) ** 0.8])
   }
   let d = `M${f1(l)} ${f1(foot)}L${f1(l)} ${f1(spring)}`
   for (let i = 1; i < head.length; i++) {
     const [x0, y0] = head[i - 1], [x1, y1] = head[i]
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2
-    const k = (w / lobes) * 0.32
-    // Each lobe bulges inward, towards the arch's centre line below the apex.
+    const k = (w / lobes) * cusp
+    // Each scallop bulges inward, towards the arch's middle.
     const vx = cx - mx, vy = spring - rise * 0.35 - my, vl = Math.hypot(vx, vy) || 1
     d += `Q${f1(mx + (vx / vl) * k)} ${f1(my + (vy / vl) * k)} ${f1(x1)} ${f1(y1)}`
   }
@@ -57,23 +65,38 @@ function arch(cx: number, w: number, spring: number, rise: number, lobes = 7, fo
 /** The anchors of every bay, in each bay's own frame (the frame MachineSet draws in when `part` is that bay). */
 const BUCKET_IDS = ['recent', 'time', 'calendar', 'weather', 'now'] as const
 const NICHE_X = [300, 550, 800, 1050, 1300]
+const NICHE_W = 200
+const NICHE_SPRING = FLOOR - 300
+const NICHE_RISE = 120
+/** One niche's inside, for CAST-T's vessels: 200 wide, from the sill (y 750) up to the arch's top (y 340); vessels stand on the sill. */
+export const NICHE_BOX = { w: NICHE_W, sill: FLOOR - 10, top: NICHE_SPRING - NICHE_RISE, spring: NICHE_SPRING }
+/** The scalloped window for what comes from the city (buckets bay): centre, width, top, sill. */
+const WIN = { x: 1470, w: 170, spring: 260, rise: 92, sill: 400 }
+/** The great arch where the sheet hangs (history bay). */
+const GREAT = { x: 800, w: 1100, spring: 360, rise: 210, foot: FLOOR - 40 }
+/** The garden's three openings (grove bay). */
+const GARDEN_X = [330, 800, 1270]
+const GARDEN = { w: 400, spring: FLOOR - 330, rise: 150 }
+
 export const MACHINE_BAYS = {
   buckets: {
     /** The middle of the five buckets' row. */
     buckets: { x: 800, y: FLOOR - 10, s: 1 },
-    /** Where each bucket stands, in its niche, left to right as the brief lists them. */
+    /** Where each vessel stands, on its niche's sill, left to right as the brief lists them. */
     ...Object.fromEntries(BUCKET_IDS.map((id, i) => [`bucket_${id}`, { x: NICHE_X[i], y: FLOOR - 10, s: 1 }])) as Record<`bucket_${(typeof BUCKET_IDS)[number]}`, SetAnchor>,
     /** Where a report comes in: the intake high in the middle, and the table under it where it is taken apart. */
     intake: { x: 800, y: 150, s: 1 },
     table: { x: 800, y: 430, s: 1 },
-    /** The city's side (calendar, weather, the city now) comes in from the right. */
+    /** The city's side (calendar, weather, the city now) comes in from the right, through the window above. */
     city: { x: 1500, y: 360, s: 1 },
+    /** The scalloped window it comes through: its middle. */
+    cityArch: { x: WIN.x, y: WIN.spring + 30, s: 1 },
     chief: { x: 800, y: 170, s: 1 },
   },
   history: {
-    /** The great arch's frame, where the sheet hangs: its centre; `sheetBox` gives its inside. */
+    /** The great arch's frame, where the sheet hangs: its centre; SHEET_BOX gives its inside. */
     sheet: { x: 800, y: 470, s: 1 },
-    /** The six ingredients' row, above the sheet. */
+    /** The six ingredients' row, above the sheet, inside the arch's head. */
     ingredients: { x: 800, y: 200, s: 1 },
     /** The ribbon of nights runs along the floor under the arch, from x 200 to 1400. */
     ribbon: { x: 800, y: FLOOR - 24, s: 1 },
@@ -118,102 +141,192 @@ export const MACHINE_SHOTS = {
 // In the arcade's own units: bay 0 from 0 to 1600, bay 1 from 1600 to 3200, bay 2 from 3200 to 4800.
 
 function Far() {
-  // Through the garden's openings: the night sky and the far trees. Behind everything, so the arches frame it.
+  // Through the garden's openings: the night sky, its stars, a low moonlit haze behind the middle opening, the far trees.
   const r = rng(31)
   let stars = ''
-  for (let i = 0; i < 90; i++) { const x = 2 * BAY + r() * BAY * 1.6, y = -300 + r() * 700, s = 0.8 + r() * 1.6; stars += `M${f1(x)} ${f1(y)}h${f1(s)}v${f1(s)}h${f1(-s)}z` }
-  let trees = `M${2 * BAY - 200} ${FLOOR - 120}`
-  for (let x = 2 * BAY - 200; x < 3 * BAY + 400; x += 40 + r() * 50) trees += `Q${f1(x + 30)} ${f1(FLOOR - 220 - r() * 120)} ${f1(x + 60)} ${f1(FLOOR - 140 - r() * 40)}`
-  trees += `L${3 * BAY + 400} ${FLOOR}L${2 * BAY - 200} ${FLOOR}Z`
+  for (let i = 0; i < 110; i++) { const x = 2 * BAY - 200 + r() * BAY * 1.8, y = -300 + r() * 700, s = 0.5 + r() * 1.3; stars += `M${f1(x)} ${f1(y)}h${f1(s)}v${f1(s)}h${f1(-s)}z` }
+  const tree = (x0: number, x1: number, base: number, h: number) => {
+    let d = `M${x0} ${FLOOR}V${base}`
+    for (let x = x0; x < x1; x += 30 + r() * 40) d += `Q${f1(x + 22)} ${f1(base - h - r() * h * 0.8)} ${f1(x + 48)} ${f1(base - r() * 30)}`
+    return `${d}L${x1} ${FLOOR}Z`
+  }
+  const back = tree(BAY - 1600, 3 * BAY + 2400, FLOOR - 120, 90)
+  const front = tree(BAY - 1600, 3 * BAY + 2400, FLOOR - 40, 130)
+  const mx = 2 * BAY + 320
   return (
     <>
       <defs>
         <linearGradient id="mach-sky" x1="0" y1="-300" x2="0" y2={FLOOR} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={PAL.sky[0]} /><stop offset="0.6" stopColor={PAL.sky[1]} /><stop offset="1" stopColor={PAL.sky[2]} />
+          <stop offset="0" stopColor={PAL.sky[0]} /><stop offset="0.65" stopColor={PAL.sky[1]} /><stop offset="1" stopColor={PAL.sky[2]} />
         </linearGradient>
+        <radialGradient id="mach-moon">
+          <stop offset="0" stopColor={PAL.violet} stopOpacity="0.32" /><stop offset="0.4" stopColor={PAL.violet} stopOpacity="0.1" /><stop offset="1" stopColor={PAL.violet} stopOpacity="0" />
+        </radialGradient>
       </defs>
       <rect x={PAINT.x0} y={PAINT.y0} width={3 * BAY + PAINT.x1 - PAINT.x0} height={PAINT.y1 - PAINT.y0} fill={PAL.void} />
       <rect x={BAY} y={PAINT.y0} width={2 * BAY + PAINT.x1} height={FLOOR - PAINT.y0} fill="url(#mach-sky)" />
-      <path d={stars} fill={PAL.star} opacity={0.6} />
-      <path d={trees} fill={PAL.leaf} />
+      <path d={stars} fill={PAL.star} opacity={0.55} />
+      <ellipse cx={mx} cy={FLOOR - 220} rx={520} ry={420} fill="url(#mach-moon)" />
+      <path d={back} fill={PAL.far} />
+      <path d={back} fill="none" stroke={PAL.leafRim} strokeWidth={2} opacity={0.35} />
+      <path d={front} fill={PAL.leaf} />
     </>
+  )
+}
+
+function Defs() {
+  return (
+    <defs>
+      <radialGradient id="mach-room">
+        <stop offset="0" stopColor={PAL.wallLit} /><stop offset="1" stopColor={PAL.wall} stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="mach-niche" cx="0.5" cy="0.9" r="0.7">
+        <stop offset="0" stopColor={PAL.violet} stopOpacity="0.2" /><stop offset="0.5" stopColor={PAL.warm} stopOpacity="0.05" /><stop offset="1" stopColor={PAL.warm} stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="mach-warm">
+        <stop offset="0" stopColor={PAL.warm2} stopOpacity="0.3" /><stop offset="0.3" stopColor={PAL.warm} stopOpacity="0.12" /><stop offset="1" stopColor={PAL.warm} stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="mach-great" cx="0.5" cy="0.55" r="0.6">
+        <stop offset="0" stopColor={PAL.violet} stopOpacity="0.2" /><stop offset="0.55" stopColor={PAL.warm} stopOpacity="0.05" /><stop offset="1" stopColor={PAL.warm} stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="mach-win" x1="0" y1={WIN.spring - WIN.rise} x2="0" y2={WIN.sill} gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor="#0E1236" /><stop offset="0.7" stopColor="#2A1A44" /><stop offset="1" stopColor="#4A2442" />
+      </linearGradient>
+      <linearGradient id="mach-floor" x1="0" y1={FLOOR} x2="0" y2={PAINT.y1} gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor={PAL.floor} /><stop offset="0.35" stopColor={PAL.void} /><stop offset="1" stopColor={PAL.void} />
+      </linearGradient>
+      <linearGradient id="mach-chan" x1="0" y1="0" x2={3 * BAY} y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor={PAL.warm} stopOpacity="0.1" /><stop offset="0.5" stopColor={PAL.warm} stopOpacity="0.16" /><stop offset="1" stopColor={PAL.violet} stopOpacity="0.16" />
+      </linearGradient>
+    </defs>
   )
 }
 
 function Walls() {
-  // The back wall, with its openings cut: the five niches (bay 0), the great arch (bay 1), the garden's three arches (bay 2).
-  const nicheW = 200, nicheSpring = FLOOR - 300, nicheRise = 120
-  const greatW = 960, greatSpring = 300, greatRise = 190
-  const gardenX = [2 * BAY + 330, 2 * BAY + 800, 2 * BAY + 1270], gardenW = 400
+  // The back wall with its openings cut: the five niches and the city's window (bay 0), the great arch (bay 1), the garden (bay 2).
   const wall = `M${PAINT.x0} ${PAINT.y0}H${3 * BAY + PAINT.x1}V${FLOOR}H${PAINT.x0}Z`
-  const holes = [
-    ...NICHE_X.map((x) => arch(x, nicheW, nicheSpring, nicheRise)),
-    arch(BAY + 800, greatW, greatSpring + 380, greatRise + 60, 11, FLOOR - 40),
-    ...gardenX.map((x) => arch(x, gardenW, FLOOR - 330, 150, 9)),
-  ]
-  // The arcade's front: a row of piers and arches nearest the lens, one every 800, that the camera passes as it pans.
-  let piers = ''
-  for (let x = -BAY; x <= 4 * BAY; x += BAY) piers += `M${x - 34} ${PAINT.y0}H${x + 34}V${PAINT.y1}H${x - 34}Z`
-  let vaults = ''
-  for (let x = -BAY; x < 4 * BAY; x += BAY) vaults += `M${x} ${VAULT}Q${x + BAY / 2} ${VAULT - 150} ${x + BAY} ${VAULT}V${PAINT.y0}H${x}Z`
+  const win = arch(WIN.x, WIN.w, WIN.spring, WIN.rise, 7, WIN.sill)
+  const great = arch(BAY + GREAT.x, GREAT.w, GREAT.spring, GREAT.rise, 13, GREAT.foot)
+  const garden = GARDEN_X.map((x) => arch(2 * BAY + x, GARDEN.w, GARDEN.spring, GARDEN.rise, 9))
+  const niches = NICHE_X.map((x) => arch(x, NICHE_W, NICHE_SPRING, NICHE_RISE))
+  // The city seen through the window: a strip of roofs with a few lit windows.
+  const r = rng(4)
+  let roofs = `M${WIN.x - WIN.w / 2} ${WIN.sill}`
+  let lit = ''
+  for (let x = WIN.x - WIN.w / 2; x < WIN.x + WIN.w / 2; x += 12) {
+    const h = 10 + r() * 34
+    roofs += `V${f1(WIN.sill - h)}H${x + 12}`
+    if (r() < 0.45) lit += `M${f1(x + 4)} ${f1(WIN.sill - h + 6)}h3v4h-3z`
+  }
+  roofs += `V${WIN.sill}Z`
+  let stars = ''
+  for (let i = 0; i < 16; i++) stars += `M${f1(WIN.x - 60 + r() * 120)} ${f1(WIN.spring - 60 + r() * 100)}h1.4v1.4h-1.4z`
   return (
     <>
-      <defs>
-        <radialGradient id="mach-niche" cx="0.5" cy="0.85" r="0.75">
-          <stop offset="0" stopColor={PAL.model} stopOpacity="0.32" /><stop offset="1" stopColor={PAL.model} stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="mach-great" cx="0.5" cy="0.6" r="0.6">
-          <stop offset="0" stopColor={C.accent} stopOpacity="0.12" /><stop offset="1" stopColor={C.accent} stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="mach-floor" x1="0" y1={FLOOR} x2="0" y2={PAINT.y1} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={PAL.floor2} /><stop offset="0.3" stopColor={PAL.floor} /><stop offset="1" stopColor={PAL.void} />
-        </linearGradient>
-      </defs>
-      <path d={[wall, ...holes].join('')} fill={PAL.wall} fillRule="evenodd" />
-      {NICHE_X.map((x) => <path key={x} d={arch(x, nicheW, nicheSpring, nicheRise)} fill={PAL.niche} />)}
-      {NICHE_X.map((x) => <path key={`g${x}`} d={arch(x, nicheW, nicheSpring, nicheRise)} fill="url(#mach-niche)" />)}
-      {NICHE_X.map((x) => <path key={`o${x}`} d={arch(x, nicheW + 28, nicheSpring - 6, nicheRise + 14)} fill="none" stroke={PAL.stone} strokeWidth={10} />)}
-      <path d={arch(BAY + 800, greatW, greatSpring + 380, greatRise + 60, 11, FLOOR - 40)} fill={PAL.niche} />
-      <path d={arch(BAY + 800, greatW, greatSpring + 380, greatRise + 60, 11, FLOOR - 40)} fill="url(#mach-great)" />
-      <path d={arch(BAY + 800, greatW + 50, greatSpring + 372, greatRise + 82, 11, FLOOR - 40)} fill="none" stroke={PAL.stoneHi} strokeWidth={16} />
-      {gardenX.map((x) => <path key={x} d={arch(x, gardenW + 30, FLOOR - 336, 166, 9)} fill="none" stroke={PAL.stone} strokeWidth={12} />)}
-      {/* The plinth the sheet's arch stands on, and the ledge under the niches. */}
-      <rect x={BAY + 280} y={FLOOR - 40} width={1040} height={40} fill={PAL.stone} />
+      <Defs />
+      {/* The wall, with a dim room-light behind each bay's focal point. */}
+      <path d={[wall, ...niches, win, great, ...garden].join('')} fill={PAL.wall} fillRule="evenodd" />
+      <clipPath id="mach-wallclip"><path d={[wall, ...niches, win, great, ...garden].join('')} clipRule="evenodd" /></clipPath>
+      <g clipPath="url(#mach-wallclip)">
+        <ellipse cx={800} cy={440} rx={760} ry={520} fill="url(#mach-room)" opacity={0.7} />
+        <ellipse cx={BAY + 800} cy={470} rx={900} ry={560} fill="url(#mach-room)" opacity={0.75} />
+        <ellipse cx={2 * BAY + 800} cy={520} rx={760} ry={480} fill="url(#mach-room)" opacity={0.5} />
+      </g>
+      {/* Bay 0: the niches, dark inside but for what their vessels give off; their scalloped rims. */}
+      <path d={niches.join('')} fill={PAL.niche} />
+      {niches.map((d, i) => <path key={i} d={d} fill="url(#mach-niche)" />)}
+      <path d={NICHE_X.map((x) => arch(x, NICHE_W + 26, NICHE_SPRING - 6, NICHE_RISE + 14, 7, FLOOR - 14)).join('')} fill="none" stroke={PAL.stone} strokeWidth={9} />
       <rect x={140} y={FLOOR - 14} width={1320} height={14} fill={PAL.stone} />
-      {/* The floor, and a line where it meets the wall. */}
+      <path d={`M140 ${FLOOR - 14}h1320`} stroke={PAL.brass} strokeWidth={1.5} opacity={0.22} />
+      {/* The city's window: tonight's sky and the lit city, in a brass scalloped frame, with its sill. */}
+      <path d={win} fill="url(#mach-win)" />
+      <path d={stars} fill={PAL.star} opacity={0.7} />
+      <path d={roofs} fill={PAL.far} />
+      <path d={lit} fill={PAL.farLit} opacity={0.8} />
+      <path d={win} fill="none" stroke={PAL.brass} strokeWidth={7} opacity={0.4} />
+      <rect x={WIN.x - WIN.w / 2 - 16} y={WIN.sill} width={WIN.w + 32} height={14} rx={3} fill={PAL.stone} />
+      {/* Bay 1: the great arch, its inside lit by the sheet that hangs in it, on its plinth. */}
+      <path d={great} fill={PAL.niche} />
+      <path d={great} fill="url(#mach-great)" />
+      <path d={arch(BAY + GREAT.x, GREAT.w + 44, GREAT.spring - 8, GREAT.rise + 24, 13, GREAT.foot)} fill="none" stroke={PAL.stoneHi} strokeWidth={14} />
+      <path d={arch(BAY + GREAT.x, GREAT.w + 44, GREAT.spring - 8, GREAT.rise + 24, 13, GREAT.foot)} fill="none" stroke={PAL.brass} strokeWidth={1.5} opacity={0.3} transform="translate(0 -6)" />
+      <rect x={BAY + GREAT.x - GREAT.w / 2 - 40} y={GREAT.foot} width={GREAT.w + 80} height={40} fill={PAL.stone} />
+      {/* Bay 2: the garden's openings; the two side ones dimmer, so the middle one leads. */}
+      {GARDEN_X.map((x) => <path key={x} d={arch(2 * BAY + x, GARDEN.w + 30, GARDEN.spring - 6, GARDEN.rise + 16, 9)} fill="none" stroke={PAL.stone} strokeWidth={12} />)}
+      <path d={[garden[0], garden[2]].join('')} fill={PAL.void} opacity={0.45} />
+      {/* The floor, its line where it meets the wall, and the faint channel of light from bay to bay. */}
       <rect x={PAINT.x0} y={FLOOR} width={3 * BAY + PAINT.x1 - PAINT.x0} height={PAINT.y1 - FLOOR} fill="url(#mach-floor)" />
-      <path d={`M${PAINT.x0} ${FLOOR}H${3 * BAY + PAINT.x1}`} stroke={PAL.stoneHi} strokeWidth={3} />
-      <path d={vaults} fill={PAL.wall2} />
-      <path d={piers} fill={PAL.wall2} />
+      <path d={`M${PAINT.x0} ${FLOOR}H${3 * BAY + PAINT.x1}`} stroke={PAL.stoneHi} strokeWidth={2} />
+      <path d={`M120 ${FLOOR + 60}H${3 * BAY - 200}`} stroke="url(#mach-chan)" strokeWidth={4} strokeLinecap="round" />
+      <path d={`M120 ${FLOOR + 60}H${3 * BAY - 200}`} stroke="url(#mach-chan)" strokeWidth={34} strokeLinecap="round" opacity={0.22} />
     </>
   )
 }
 
-/** The channel of light along the floor, from the niches through the great arch into the garden. */
-function Channel() {
-  const y = FLOOR + 60
+/** Each bay's focal glow, 0..1: the report's light over the table, the sheet's arch, the garden's middle opening. */
+function Focus({ k }: { k: number }) {
+  if (k < 0.01) return null
+  return (
+    <g opacity={k}>
+      <ellipse cx={800} cy={420} rx={520} ry={380} fill="url(#mach-warm)" />
+      <ellipse cx={800} cy={FLOOR + 30} rx={420} ry={60} fill="url(#mach-warm)" />
+      <ellipse cx={BAY + 800} cy={480} rx={620} ry={440} fill="url(#mach-great)" />
+      <ellipse cx={BAY + 800} cy={FLOOR + 30} rx={520} ry={60} fill="url(#mach-warm)" opacity={0.6} />
+      <ellipse cx={2 * BAY + 800} cy={FLOOR + 30} rx={460} ry={60} fill="url(#mach-great)" />
+    </g>
+  )
+}
+
+/** The near arcade: one pier at every bay's edge and a scalloped arch between them, nearest the lens, framing each bay. */
+function Near() {
+  // In the near layer's own units, which pan NEAR_K times as fast: bay k spans k * NEAR_K * BAY to that plus NEAR_K * BAY.
+  const span = NEAR_K * BAY
+  const off = (span - BAY) / 2
+  const PW = 150
+  let piers = '', spandrels = '', rims = '', edge = ''
+  for (let k = -1; k <= 3; k++) {
+    const l = k * span - off, r = l + span
+    piers += `M${f1(l - PW / 2)} ${PAINT.y0}H${f1(l + PW / 2)}V${PAINT.y1}H${f1(l - PW / 2)}Z`
+    const a = arch((l + r) / 2, span - PW, 300, 310, 9, 300, 0.34)
+    spandrels += `M${f1(l)} ${PAINT.y0}H${f1(r)}V300H${f1(l)}Z` + a
+    edge += a.slice(0, a.lastIndexOf('L'))
+    rims += `M${f1(l + PW / 2)} 300V${PAINT.y1}`
+  }
   return (
     <>
-      <defs>
-        <linearGradient id="mach-chan" x1="0" y1="0" x2={3 * BAY} y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor={PAL.channel} stopOpacity="0.15" />
-          <stop offset="0.5" stopColor={PAL.channel} stopOpacity="0.4" />
-          <stop offset="1" stopColor={PAL.model} stopOpacity="0.4" />
-        </linearGradient>
-      </defs>
-      <path d={`M${120} ${y}H${3 * BAY - 200}`} stroke="url(#mach-chan)" strokeWidth={10} strokeLinecap="round" />
-      <path d={`M${120} ${y}H${3 * BAY - 200}`} stroke="url(#mach-chan)" strokeWidth={40} strokeLinecap="round" opacity={0.25} />
+      <path d={spandrels} fill={PAL.near} fillRule="evenodd" />
+      <path d={piers} fill={PAL.near} />
+      <path d={rims} stroke={PAL.nearRim} strokeWidth={3} opacity={0.6} />
+      <path d={edge} fill="none" stroke={PAL.nearRim} strokeWidth={4} opacity={0.7} />
+      <path d={edge} fill="none" stroke={PAL.brass} strokeWidth={1.2} opacity={0.25} transform="translate(0 3)" />
     </>
   )
 }
 
-export function MachineSet(p: { part: MachinePart; view: View; at?: number; uid?: string }) {
+/** The small light sources alone, for the scene's KIT `Lights`: the city's lit windows in the frame, and the floor channel. */
+export function MachineLights(p: { part: MachinePart; at?: number }) {
+  const ox = -(p.at ?? PART_AT[p.part]) * BAY
+  return (
+    <Depth depth={0.5}>
+      <path d={`M120 ${FLOOR + 60}H${3 * BAY - 200}`} transform={`translate(${f1(ox)} 0)`} stroke={PAL.warm} strokeWidth={2} opacity={0.3} />
+    </Depth>
+  )
+}
+
+export function MachineSet(p: { part: MachinePart; view: View; at?: number; focus?: number; uid?: string }) {
   const at = p.at ?? PART_AT[p.part]
   const ox = -at * BAY
+  const focus = Math.round(Math.max(0, Math.min(1, p.focus ?? 1)) * 50) / 50
   return (
     <g className="set-machine">
       <Depth depth={1} still name="The machine: through the garden"><g transform={`translate(${f1(ox * 0.85)} 0)`}><Still k="far" draw={() => <Far />} /></g></Depth>
-      <Depth depth={0.5} still name="The machine: the arcade"><g transform={`translate(${f1(ox)} 0)`}><Still k="walls" draw={() => <Walls />} /><Still k="chan" draw={() => <Channel />} /></g></Depth>
+      <Depth depth={0.5} still name="The machine: the arcade">
+        <g transform={`translate(${f1(ox)} 0)`}>
+          <Still k="walls" draw={() => <Walls />} />
+          <Still k={`focus-${focus}`} draw={() => <Focus k={focus} />} />
+        </g>
+      </Depth>
+      <Depth depth={NEAR_D} still name="The machine: the near arcade"><g transform={`translate(${f1(ox * NEAR_K)} 0)`}><Still k="near" draw={() => <Near />} /></g></Depth>
     </g>
   )
 }
