@@ -353,7 +353,7 @@ export const REPORT_LIGHT = { garbage: AGENT.sanitation, traffic: AGENT.traffic,
 export function uniform(agent: AgentId): { cloth: Tone; band: string; cap: string } {
   const a = AGENT[agent]
   return {
-    cloth: { lit: mixLab(a, C.bg, 0.25), base: mixLab(a, C.bg, 0.52), shade: mixLab(a, NIGHT, 0.75) },
+    cloth: { lit: mixLab(a, C.bg, 0.18), base: mixLab(a, C.bg, 0.42), shade: mixLab(a, NIGHT, 0.72) },
     band: a,
     cap: mixLab(a, C.bg, 0.4),
   }
