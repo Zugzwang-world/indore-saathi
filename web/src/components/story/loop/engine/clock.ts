@@ -10,7 +10,7 @@ declare global {
     __start?: () => void
     __tick?: (ms: number) => void
     __ready?: Promise<unknown>
-    __scene?: { beat: number; duration: number; time: () => number }
+    __scene?: { beat: number; duration: number; time: () => number; rate?: number; keys?: number[] }
   }
 }
 
