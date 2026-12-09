@@ -1354,3 +1354,12 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - **6.1:** the count reads "180 nights" to "181 nights" from `HISTORY_NIGHTS_WITH_TONIGHT`. check.mjs: every beat 6 number is from the files.
   - S4 added two words keys to loop.json at the lead's request. `figs.py --check` is still current.
 - 04:44 **Round 13 stranger on the arrival and the closing page: 2 of 2.** The arrival: "the forecast sends glowing dots and figures toward a building marked BCC, under a 2026 to 2036 timeline and the line 'Tonight the summit is at BCC.'"
+- 04:45 **S3's list 10 merged** (`b74e50d`).
+  - **4.3:**
+    - "trained once" is one moment: the sweep ends on the strip and all 17 trees and lanterns light together;
+    - the forest folds into Sanitation's lantern in the centre;
+    - the others arrive in a wave with a swing and settle;
+    - "Is this report real?" is inboard.
+  - **4.2:** wrong balls hop off their leaves; the newest tree is bright at the front, with older ones receding.
+  - **4.1:** only the live question is large.
+  - **Not done:** the beads peeling off at each fork. They follow the true shares, and at the root that is 98.9% "No".
