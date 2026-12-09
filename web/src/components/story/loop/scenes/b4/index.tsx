@@ -488,8 +488,8 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
         {t >= S3.start && groups.map((g) => {
           const [a, b] = g.two ? halves(say(g.kind)) : [say(g.kind), '']
           return <g key={g.kind}>
-            <Label x={g.x} y={b ? g.y - 21 : g.y} text={a} size={g.kind === 'doubt' ? LABEL.size.name : LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />
-            {b && <Label x={g.x} y={g.y + 21} text={b} size={g.kind === 'doubt' ? LABEL.size.name : LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />}
+            <Label x={g.x} y={b ? g.y - 24 : g.y} text={a} size={g.kind === 'doubt' ? LABEL.size.name : LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />
+            {b && <Label x={g.x} y={g.y + 24} text={b} size={g.kind === 'doubt' ? LABEL.size.name : LABEL.size.big} anchor={g.anchor} o={groupLabel3(t, g.kind)} />}
           </g>
         })}
         {/* The history strip, 3 Jun to 29 Nov, under all seventeen (list 7: "Trained once" as a picture). */}
@@ -507,7 +507,7 @@ function Scene({ t, life, view, fig, say, summit, uid }: SceneArgs): ReactElemen
             lines so the long names never touch; "199 trees" tied to Sanitation's bundle by a short leader. */}
         {t >= S3.start && PATCHES.filter((p) => p.kind === 'demand' && p.agent).map((p, i) => {
           const j = Math.round((p.x - COL0) / COLW)
-          return <Label key={`n-${p.id}`} x={p.x} y={p.y + 34 + (j % 2) * 42} text={sayIn(1, `agent_${p.agent}`)} size={LABEL.size.name} anchor="middle" o={0.92 * groupLabel3(t, 'demand') * (i >= 0 ? 1 : 0)} />
+          return <Label key={`n-${p.id}`} x={p.x} y={p.y + 32 + (j % 2) * 46} text={sayIn(1, `agent_${p.agent}`)} size={LABEL.size.name} anchor="middle" o={0.92 * groupLabel3(t, 'demand') * (i >= 0 ? 1 : 0)} />
         })}
         {/* List 9: no leader; the tag sits under Sanitation's bundle while it forms. */}
         {/* The light layer (KIT's bloom, one a scene, 'screen' in the machine): the stream, the blossoms, the pool's rim, the lanterns. */}

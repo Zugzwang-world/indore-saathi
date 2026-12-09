@@ -111,7 +111,8 @@ export function question1(t: number, id: number): { k: number; big: number } {
   if (!a) return { k: 0, big: 0 }
   // List 7: one question at a time; an earlier one goes as the next is asked, and the last stays for the hold.
   if (a === ASKED[ASKED.length - 1]) return { k: phase(t, a.at + (a === ASKED[0] ? 0 : 320), 360, 'out'), big: 1 }
-  return { k: phase(t, a.at + (a === ASKED[0] ? 0 : 320), 360, 'out') * (1 - phase(t, a.until, 300, 'inOut')), big: 1 }
+  // List 9: an asked question stays pinned to its fork, shrinking to a small tag as the next is asked.
+  return { k: phase(t, a.at + (a === ASKED[0] ? 0 : 320), 360, 'out'), big: 1 - phase(t, a.until, 300, 'inOut') }
 }
 
 /** The gate's flash as its question is asked (the main way's forks only): up fast, held, down slow. */
