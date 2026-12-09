@@ -22,6 +22,13 @@ export const RAJWADA = 'rajwada'
 export const CITY_BOX: MapBox = { x: 120, y: 40, w: 960, h: 440 }
 /** The chief's place under the city, in both beats. */
 export const CHIEF_AT: [number, number] = [600, 612]
+/** Where a point drawn under cam(t, v, dur, 600, push) sits on the beat's last frame, for handIn and handOut (the kit's
+ *  zoom is 1 at every size, so the anchor does not depend on the view). */
+export function camEnd(x: number, y: number, s: number, push: number, at = 1): { x: number; y: number; s: number } {
+  const z = 1 + push * at
+  const r = (n: number) => Math.round(n * 100) / 100
+  return { x: r(600 + (x - 600) * z), y: r(720 + (y - 720) * z), s: Math.round(s * z * 1000) / 1000 }
+}
 
 export interface MapFit {
   all: OnMap[]

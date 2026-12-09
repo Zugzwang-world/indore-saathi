@@ -65,10 +65,8 @@ export default function Future(p: { arrived: boolean; still?: boolean }) {
                 <div className="lp-f-art lp-f-a" style={at(ms, 10)} aria-hidden="true">
                   <Art at={ms + 150} id={`lp-f-art${i}`} />
                 </div>
-                <h3 className="lp-f-head lp-f-a" style={at(ms + 200)}>
-                  <span className="lp-f-n">{i + 1}</span>
-                  <span>{s.head}</span>
-                </h3>
+                <span className="lp-f-n lp-f-a" style={at(ms + 200)} aria-hidden="true">{i + 1}</span>
+                <h3 className="lp-f-head lp-f-a" style={at(ms + 200)}>{s.head}</h3>
                 <p className="lp-f-line lp-f-a" style={at(ms + 380)}>{s.line}</p>
               </li>
             )
