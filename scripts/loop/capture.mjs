@@ -682,9 +682,115 @@ async function board() {
   await ctx.close()
 }
 
-const RUN = { frames, ghost, still, perf, mp4, board, sitting, strip, words }
+/**
+ * The floating ring's moves (the lead's task at 01:33): `flight [--move arrival,grow,shrink,closing] [--every 40]`.
+ * arrival: the arrival into beat 1 (the loop shrinks to its thumbnail); grow: 6.1, the thumbnail to the large loop (in
+ * place); shrink: 6.2's start, back to the thumbnail; closing: beat 6's end to the closing page (the life clock). For each,
+ * the screen every --every ms through the move as two ghosts (flight-<move>-W.png, the whole screen lightened;
+ * flight-<move>-W-ring.png, the ring alone) and its path in flight-<move>-W.json: the ring's centre, side and opacity per
+ * frame, with the bow off the straight way (px), the overshoot past the end (px, and the side's, %) and the year row seen.
+ */
+async function flight() {
+  const [w, h] = sizeOf('1280x720')
+  const every = Number(opt('every', 40))
+  const want = String(opt('move', 'arrival,grow,shrink,closing')).split(',')
+  report.flight = []
+  const ONLY = 'body * { visibility: hidden !important } .lp-ring, .lp-ring * { visibility: visible !important }'
+  for (const mv of want) {
+    let o, step, count
+    if (mv === 'closing') {
+      const info = await stepsOf(w, h, 6)
+      const k = info.steps.length - 1
+      o = await openStep(w, h, 6, k)
+      await o.page.evaluate(([t, st]) => window.__seek(t, 0, st), [info.steps[k].end, k])
+      await o.page.evaluate(() => window.__loop.next())
+      count = Math.ceil(1100 / every) + 1
+      step = (i) => (i > 0 ? o.page.evaluate((ms) => window.__tick(ms), every) : null)
+    } else if (mv === 'arrival') {
+      o = await open(w, h, 'chapter&capture')
+      await o.page.evaluate(() => window.__seek(6000))
+      await o.page.evaluate(() => window.__loop.next())
+      await setAnimations(o.page, 5000)
+      count = Math.ceil(1100 / every) + 1
+      step = (i) => o.page.evaluate((t) => window.__seek(t, 6000 + t, 0), i * every)
+    } else {
+      const [n, k] = mv === 'grow' ? [6, 0] : [6, 1]
+      const info = await stepsOf(w, h, n)
+      const r = info.steps[k].ring ?? {}
+      const [start] = spanOf(info.steps, k)
+      const t0 = start + (r.at ?? 0) - every, dur = (r.dur ?? 900) + 2 * every
+      o = await openStep(w, h, n, k)
+      count = Math.ceil(dur / every) + 1
+      step = (i) => o.page.evaluate(([t, st]) => window.__seek(t, t, st), [t0 + i * every, k])
+    }
+    const dir = join(OUT, `flight-${mv}-frames`)
+    rmSync(dir, { recursive: true, force: true })
+    mkdirSync(dir, { recursive: true })
+    const full = [], ring = [], path = []
+    for (let i = 0; i < count; i++) {
+      await step(i)
+      const at = await o.page.evaluate(() => {
+        const e = document.querySelector('.lp-ring')
+        if (!e) return null
+        const r = e.getBoundingClientRect()
+        const yr = [...e.querySelectorAll('text')].filter((t) => /^20\d\d$/.test(t.textContent.trim()) && getComputedStyle(t).opacity !== '0')
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2, d: r.width, o: Number(getComputedStyle(e).opacity), years: yr.length }
+      })
+      path.push({ i, ms: i * every, ...(at ?? { gone: true }) })
+      const f = join(dir, `f${pad(i, 3)}.png`)
+      await o.page.screenshot({ path: f })
+      full.push(f)
+      const g = join(dir, `r${pad(i, 3)}.png`)
+      const tagEl = await o.page.addStyleTag({ content: ONLY })
+      await o.page.screenshot({ path: g })
+      await tagEl.evaluate((n) => n.remove())
+      ring.push(g)
+    }
+    await o.ctx.close()
+    const pics = {}
+    for (const [key, files] of [['full', full], ['ring', ring]]) {
+      const imgs = files.map((f) => `<img src="file://${f}">`).join('')
+      const html = `<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}img{display:none}canvas{display:block}</style>${imgs}
+      <canvas id=c width=${w} height=${h}></canvas><script>
+      window.done = new Promise((ok) => { window.onload = () => {
+        const c = document.getElementById('c').getContext('2d'); const im = [...document.images]
+        c.drawImage(im[0], 0, 0); c.globalCompositeOperation = 'lighten'; im.forEach((m) => c.drawImage(m, 0, 0)); ok() } })</script>`
+      const file = join(dir, `${key}.html`)
+      writeFileSync(file, html)
+      const gctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 })
+      const gp = await gctx.newPage()
+      await gp.goto('file://' + file)
+      await gp.evaluate(() => window.done)
+      pics[key] = join(OUT, `flight-${mv}-${w}${key === 'ring' ? '-ring' : ''}.png`)
+      await gp.screenshot({ path: pics[key] })
+      await gctx.close()
+    }
+    rmSync(dir, { recursive: true, force: true })
+    // The path's measures: the bow off the chord (first seen to last), the overshoot past the end along the chord, the side's.
+    const pts = path.filter((p) => !p.gone && p.o > 0.02)
+    const a = pts[0], b = pts[pts.length - 1]
+    const cx = b.x - a.x, cy = b.y - a.y, L = Math.hypot(cx, cy) || 1
+    let bow = 0, past = 0
+    for (const p of pts) {
+      const off = ((p.x - a.x) * cy - (p.y - a.y) * cx) / L
+      if (Math.abs(off) > Math.abs(bow)) bow = off
+      past = Math.max(past, ((p.x - a.x) * cx + (p.y - a.y) * cy) / L - L)
+    }
+    const dEnd = b.d, dMax = Math.max(...pts.map((p) => p.d)), dMin = Math.min(...pts.map((p) => p.d))
+    const side = dEnd >= a.d ? (dMax / dEnd - 1) * 100 : (1 - dMin / dEnd) * 100
+    const sum = {
+      move: mv, frames: count, every, from: { x: +a.x.toFixed(1), y: +a.y.toFixed(1), d: +a.d.toFixed(1) }, to: { x: +b.x.toFixed(1), y: +b.y.toFixed(1), d: +b.d.toFixed(1) },
+      way: +L.toFixed(1), bow: +bow.toFixed(1), bowShare: +(Math.abs(bow) / L).toFixed(3), past: +past.toFixed(1), sideOver: +side.toFixed(1),
+      yearsSeen: Math.max(0, ...path.map((p) => p.years ?? 0)), errors: o.errors, ghost: pics.full, ring: pics.ring,
+    }
+    writeFileSync(join(OUT, `flight-${mv}-${w}.json`), JSON.stringify({ ...sum, path }, null, 1))
+    report.flight.push(sum)
+  }
+}
+
+const RUN = { frames, ghost, still, perf, mp4, board, sitting, strip, words, flight }
 if (!RUN[what]) {
-  console.error(`capture: unknown "${what}" (frames, ghost, sitting, strip, words, still, perf, mp4, board, pair)`)
+  console.error(`capture: unknown "${what}" (frames, ghost, sitting, strip, words, flight, still, perf, mp4, board, pair)`)
   process.exitCode = 2
 } else {
   try {

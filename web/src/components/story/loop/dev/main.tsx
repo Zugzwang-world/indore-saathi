@@ -24,7 +24,7 @@ import { CAPTURE, URL_STILL } from '../engine/clock'
 import { SAFE_H, SAFE_W } from '../engine/kit'
 import {
   BeatDrawing, CLOSING, LoopStage, RING_STAGE, beatOf, holdLife, lengthOf, lineOf, loopGo, loopNext, loopPrev, loopSeek, playLoop, spanOf,
-  stageView, titleOf, toPx, useLife, useLoop, yearsOf, EdgeBox, GrainBox, edgeOf, ringK,
+  stageView, titleOf, toPx, useLife, useLoop, yearsOf, EdgeBox, GrainBox, edgeOf, ringK, ringMove, ringBox,
 } from '../engine/stage'
 import { EDGE } from '../art'
 const EDGE_O = EDGE.o
@@ -146,7 +146,7 @@ function StillScreen({ at, step, t: tAt }: { at: number; step: number; t?: numbe
   const [rx, ry] = toPx(view, W, RING_STAGE.x, RING_STAGE.y)
   const rd = 2 * RING_STAGE.r * s
   const tb = { x: 18 + m.thumb / 2, y: m.band / 2, d: m.thumb }
-  const rb = { x: tb.x + (rx - tb.x) * k, y: tb.y + (ry - tb.y) * k, d: tb.d + (rd - tb.d) * k }
+  const rb = ringBox(tb, { x: rx, y: ry, d: rd }, ringMove(held, 0))
   const years = yearsOf(held)
   return (
     <div className="dv-screen lp-stage" style={{ width: W, height: H, ['--lp-band' as string]: `${m.band}px`, ['--lp-thumb' as string]: `${m.thumb}px`, ['--lp-foot' as string]: `${m.foot}px` }}>

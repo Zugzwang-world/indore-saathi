@@ -18,9 +18,10 @@ import { BeatDrawing, stageView, toPx, useBox } from './engine/drawing'
 import { EdgeBox, GrainBox, edgeOf } from './engine/skin'
 import { setArrivalGeom } from './engine/arrival'
 import { setStageGeom } from './engine/ringstop'
+import { ringBox } from './engine/flight'
 import {
   CLOSING, beatOf, handoffOf, holdLife, ringStop, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
-  useLoopFact, useRingK,
+  useLoopFact, useRingK, useRingMove,
 } from './engine/store'
 import type { View } from './engine/kit'
 import { RING_STAGE } from './engine/types'
@@ -126,6 +127,7 @@ function Marks({ at }: { at: number }) {
 /** The one Ring, placed between its thumbnail box and its large box by k. */
 function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement | null }) {
   const k = useRingK()
+  const move = useRingMove()
   const life = useLife()
   const { state } = useLoopAt()
   const lit = useLoopFact((s) => ringStop(s))
@@ -139,14 +141,16 @@ function FloatingRing(p: { thumb: Box; large: Box; at: number; own: HTMLElement 
     if (p.own) p.own.style.visibility = (p.at === 0 || p.at >= CLOSING) && !settled ? 'hidden' : ''
   }, [p.own, p.at, settled])
   if (hidden) return null
-  const x = p.thumb.x + (p.large.x - p.thumb.x) * k
-  const y = p.thumb.y + (p.large.y - p.thumb.y) * k
-  const d = p.thumb.d + (p.large.d - p.thumb.d) * k
+  // The box on its path (flight.ts): an arc with an overshoot and a settle, or a growth in place inside a beat.
+  const { x, y, d, o } = ringBox(p.thumb, p.large, move)
   const small = k < 0.5
+  // Flying into the closing page, the ring's own year row stays off from the first frame: the closing page's column heads
+  // take the years (LOOP flies its three year marks there), so the years never show twice.
+  const yearRow = p.at >= CLOSING ? false : undefined
   return (
-    <div className={`lp-ring${small ? ' small' : ''}`} style={{ left: x - d / 2, top: y - d / 2, width: d, height: d }}
+    <div className={`lp-ring${small ? ' small' : ''}`} style={{ left: x - d / 2, top: y - d / 2, width: d, height: d, opacity: o < 1 ? o : undefined }}
       onClick={small ? () => loopGo(0, 0, false) : undefined} role={small ? 'button' : undefined} aria-label={small ? 'Back to the loop' : undefined}>
-      <Ring k={k} at={lit} state={state} life={life} years={years} onStop={k > 0.9 ? (n) => loopGo(n, 0, true) : undefined} />
+      <Ring k={k} at={lit} state={state} life={life} years={years} yearRow={yearRow} onStop={k > 0.9 ? (n) => loopGo(n, 0, true) : undefined} />
     </div>
   )
 }

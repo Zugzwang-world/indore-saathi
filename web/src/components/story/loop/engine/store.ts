@@ -191,18 +191,26 @@ function ringBefore(at: number, step: number): number {
  * the life clock (under reduced motion, at once).
  */
 export function ringK(s: LoopSnap, lifeMs: number): number {
-  const target = ringTarget(s.at, s.step)
+  const m = ringMove(s, lifeMs)
+  return m.from + (m.to - m.from) * ease(m.p)
+}
+/** The ring's move on screen now: from k, to k, and how far through it (p, linear 0 to 1; 1 when it rests). `inBeat` is a
+ *  move inside a beat (a picture of t); otherwise it is the arrival's or the closing page's (on the life clock). The
+ *  stage's path (flight.ts) reads this; k itself is `from + (to - from) * ease(p)`. */
+export interface RingMove { from: number; to: number; p: number; inBeat: boolean }
+export function ringMove(s: LoopSnap, lifeMs: number): RingMove {
+  const to = ringTarget(s.at, s.step)
   if (s.at >= 1 && s.at <= 6) {
     const from = ringBefore(s.at, s.step)
-    if (from === target) return target
+    if (from === to) return { from, to, p: 1, inBeat: true }
     const r = stepsOf(s.at)[s.step]?.ring
     const [start] = spanOf(s.at, s.step)
-    const p = ease((s.t - start - (r?.at ?? 0)) / (r?.dur ?? RING_MS))
-    return from + (target - from) * p
+    return { from, to, p: clamp01((s.t - start - (r?.at ?? 0)) / (r?.dur ?? RING_MS)), inBeat: true }
   }
-  if (reducedNow() || ringFrom.k === target) return target
-  return ringFrom.k + (target - ringFrom.k) * ease((lifeMs - ringFrom.life) / RING_MS)
+  if (reducedNow() || ringFrom.k === to) return { from: to, to, p: 1, inBeat: false }
+  return { from: ringFrom.k, to, p: clamp01((lifeMs - ringFrom.life) / RING_MS), inBeat: false }
 }
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
 /** The hand-off between two beats played in a row: how far (0 to 1) beat `at`'s first step is through the 300 ms in
  *  which the last beat's end frame fades over it, or null when there is none (a jump, a step back, reduced motion). */
 export const HANDOFF_MS = 300
@@ -249,6 +257,11 @@ export function useRingK(): number {
   const l = useLife()
   const s = useLoop()
   return ringK(s, l)
+}
+export function useRingMove(): RingMove {
+  const l = useLife()
+  const s = useLoop()
+  return ringMove(s, l)
 }
 
 // ---- the story clock: one requestAnimationFrame loop while a step plays (never in capture) -------------------------

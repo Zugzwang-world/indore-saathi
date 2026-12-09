@@ -6,7 +6,7 @@ import LoopPanel, { type LoopHead } from '../LoopPanel'
 
 export {
   CLOSING, FUTURE, RING_MS, beatOf, holdLife, holdsAt, lengthOf, lifeNow, lineOf, loopGo, loopNext, loopPrev, loopSeek, loopSnap,
-  playLoop, rateOf, resetLoop, ringK, ringStop, spanOf, stepAt, stopLoop, titleOf, useLife, useLoop, useLoopAt, useLoopFact, useRingK,
+  playLoop, rateOf, resetLoop, ringK, ringMove, type RingMove, ringStop, spanOf, stepAt, stopLoop, titleOf, useLife, useLoop, useLoopAt, useLoopFact, useRingK,
   yearsOf,
 } from './store'
 export type { LoopSnap, LoopState } from './store'
@@ -14,6 +14,7 @@ export { BeatDrawing, stageView, toPx, useBox } from './drawing'
 export { EDGE_IN_MS, EdgeBox, GrainBox, edgeOf } from './skin'
 export { arrivalLightsOnStage, type StageLight } from './arrival'
 export { ringStopOnStage, type StopName } from './ringstop'
+export { ringBox, settle, type FlightBox } from './flight'
 export { RING_STAGE } from './types'
 export type { LoopHead }
 
