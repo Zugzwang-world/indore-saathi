@@ -91,8 +91,8 @@ export function threadOf(mine: OwnReport[] | undefined, forecast: ForecastRespon
 
 // ---- B14 contract (the lead, 9 Dec 2026): the fixed summit story (C28), docs/briefs/B14-loop-round-2.md "The contracts".
 // FIGS writes `summit` into loop.figs.json from two reads that change nothing (scripts/loop/figs.py, scripts/loop/room.mjs);
-// scenes read it as SceneArgs.summit. Until FIGS lands it is EMPTY_SUMMIT. `Thread` and `threadOf` above go once ENGINE no
-// longer imports them.
+// scenes read it as SceneArgs.summit. The names and shapes below are the contract's; FIGS added the optional fields.
+// `Thread` and `threadOf` above go once ENGINE no longer imports them.
 export type SignalFrom = 'place' | 'time' | 'words' | 'calendar' | 'weather' | 'city'
 export type SummitReportId = 'garbage' | 'traffic' | 'dark'
 export interface SummitMoved { key: string; bucket: BucketId; name: string; before: number; after: number }
@@ -106,23 +106,50 @@ export interface SummitReport {
   /** Primary first, as the chief routes it. */
   agents: AgentId[]
   slot: HourBand
-  /** That report alone in the room: the signals of the 18 it moved. */
+  /** The kind the understand step gives such words (set by hand: these are sample reports). */
+  kind?: string
+  /** That report alone in the room: the signals of the 18 it moved (the forecast's other inputs stay off the screen). */
   moved: SummitMoved[]
-  /** Its place on the chief's list, before and after. */
+  /** Its place on the chief's list, before and after; `of` is the list's length (every public row). Drawn as a climb, no digits. */
   rank: { before: number; after: number; of: number }
 }
-export interface SummitRowCell { key: string; bucket: BucketId; name: string; value: string; from: SignalFrom }
+export interface SummitRowCell {
+  key: string; bucket: BucketId; name: string
+  /** As the screen writes it: "21:00 to 24:00", "Monday", "yes", "1", "0%". */
+  value: string
+  /** The number the model reads. */
+  x?: number
+  from: SignalFrom
+}
 export interface SummitSpot { place_id: string; place: string; kind: string; slot: HourBand; chance: number; in10: number }
-export interface SummitDecision { agent: AgentId; place_id: string; what: string; from: string; report: boolean }
+export interface SummitDecision {
+  agent: AgentId; place_id: string; what: string; from: string
+  /** The decision covers one of the three reports. */
+  report: boolean
+  place?: string
+  /** The crew size the code gives it. */
+  crew?: number
+}
 export interface Summit {
   evening: { date: string; weekday: string; now: string; event: string; place_id: string }
   /** Three, in the story's order: garbage, traffic, dark. */
   reports: SummitReport[]
   /** The dark road's own row: all 18 signals, in bucket order. */
   row: SummitRowCell[]
-  tonight: { without: SummitSpot[]; with: SummitSpot[]; decisions: SummitDecision[]; road: { before: number; after: number } }
+  tonight: {
+    /** Tonight's five likeliest places with no summit on the calendar (and no report): BCC is not among them. */
+    without: SummitSpot[]
+    /** The same with the summit and the three reports. */
+    with: SummitSpot[]
+    decisions: SummitDecision[]
+    /** Another dark-road report on the parking road tonight (its 21-24 slot): the chance before and after the report,
+     *  and as evenings of ten. */
+    road: { before: number; after: number; in10_before?: number; in10_after?: number }
+  }
   plan: {
     nights: { day1: number; day90: number; day90_large: number }
+    /** Each checkpoint's training days. */
+    train?: { day1: { from: string; to: string }; day90: { from: string; to: string } }
     day1: { crowd: { event: number; usual: number }; garbage_times: number; light_times: number }
     day90: {
       crowd: { event: number; usual: number; times: number; from: string }
@@ -133,7 +160,11 @@ export interface Summit {
     /** What clears 1.5 times, in the model's order: 'crowd' | 'garbage' | 'light' | 'traffic' | 'safety'. */
     shown: string[]
   }
-  history: { bcc_event_days: number; small: number; medium: number; large: number }
+  history: {
+    bcc_event_days: number; small: number; medium: number; large: number
+    /** BCC's event days in the half year, in order; size 1 small, 2 medium, 3 large. */
+    events?: { date: string; size: number }[]
+  }
 }
 export const EMPTY_SUMMIT: Summit = {
   evening: { date: '', weekday: '', now: '', event: '', place_id: 'bcc' },
@@ -147,5 +178,8 @@ export const EMPTY_SUMMIT: Summit = {
   },
   history: { bcc_event_days: 0, small: 0, medium: 0, large: 0 },
 }
-/** The fixed story every scene draws (C28): the same every time, no network. */
-export const summit: Summit = ((FIGS as unknown as { summit?: Summit }).summit) ?? EMPTY_SUMMIT
+/** The fixed story every scene draws (C28): the same every time, no network. A part the file lacks (the plan, when the
+ *  checkpoint read's parity failed) is EMPTY_SUMMIT's. */
+export const summit: Summit = { ...EMPTY_SUMMIT, ...((FIGS as unknown as { summit?: Partial<Summit> }).summit ?? {}) }
+/** The summit's report by id. */
+export const reportOf = (id: SummitReportId): SummitReport | undefined => summit.reports.find((r) => r.id === id)
