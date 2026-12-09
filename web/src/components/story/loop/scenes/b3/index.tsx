@@ -15,7 +15,7 @@ import { Room } from '../b2/room'
 import { SignalsFig } from '../b2/same18'
 import { B3_LAST_SHOT, TONIGHT_ROWS } from './geom'
 import { FILL, History, SHRINK, TONIGHT_AT, fillAt } from './history'
-import { Sheet } from './sheet'
+import { STRIP, STRIP_ROWS, Sheet } from './sheet'
 import { slotOf } from './row'
 import { PutIn } from './put-in'
 
@@ -51,10 +51,10 @@ function SheetAxes({ say, o }: { say: (k: string) => string; o: number }) {
   const lx = SHEET_BOX.x - 28, ty = SHEET_BOX.y + 24, by = SHEET_BOX.y + SHEET_BOX.h
   return (
     <g opacity={o}>
-      <g transform={`rotate(-90 ${lx} ${ty + 90})`}><Label x={lx} y={ty + 90} text={say('unit_night')} size={30} fill={MUTED} anchor="end" /></g>
-      <path d={`M${lx - 10} ${ty + 104}V${by - 20}M${lx - 18} ${by - 32}L${lx - 10} ${by - 20}L${lx - 2} ${by - 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
-      <Label x={SHEET_BOX.x + 4} y={by + 34} text={`${say('unit_place')}, ${say('unit_slot').toLowerCase()}`} size={30} fill={MUTED} anchor="start" />
-      <path d={`M${SHEET_BOX.x + 330} ${by + 24}H${SHEET_BOX.x + SHEET_BOX.w}M${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 16}L${SHEET_BOX.x + SHEET_BOX.w} ${by + 24}L${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      <Label x={lx + 6} y={ty} text={say('unit_night')} size={38} weight={800} fill={MUTED} anchor="end" />
+      <path d={`M${lx - 10} ${ty + 30}V${by - 20}M${lx - 18} ${by - 32}L${lx - 10} ${by - 20}L${lx - 2} ${by - 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      <Label x={SHEET_BOX.x + 4} y={by + 34} text={`${say('unit_place')}, ${say('unit_slot').toLowerCase()}`} size={38} weight={800} fill={MUTED} anchor="start" />
+      <path d={`M${SHEET_BOX.x + 420} ${by + 24}H${SHEET_BOX.x + SHEET_BOX.w}M${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 16}L${SHEET_BOX.x + SHEET_BOX.w} ${by + 24}L${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
     </g>
   )
 }
@@ -66,7 +66,9 @@ function rowsAt(t: number, i: number) {
   const leave = 1 - phase(t, 0, 380, 'in')
   if (leave > 0) return { x: ROW.x, y: ROW.y[id], s: ROW.s, o: leave, warm: 0, named: 0 }
   const land = phase(t, TONIGHT_AT + i * 120, 650, 'out')
-  return { x: TONIGHT_ROWS.x, y: TONIGHT_ROWS.y[id] + 60 * (1 - land), s: TONIGHT_ROWS.s, o: land, warm: phase(t, TONIGHT_AT + 400 + i * 120, 400, 'out'), named: phase(t, TONIGHT_AT + 300 + i * 120, 350, 'out') }
+  // out of the sheet's newest line (its foot), growing into their own space below
+  const from = SHEET_BOX.y + (STRIP_ROWS - 1) * STRIP.pitchY
+  return { x: TONIGHT_ROWS.x, y: from + (TONIGHT_ROWS.y[id] - from) * land, s: TONIGHT_ROWS.s * (0.3 + 0.7 * land), o: Math.min(1, land * 3), warm: phase(t, TONIGHT_AT + 400 + i * 120, 400, 'out'), named: phase(t, TONIGHT_AT + 300 + i * 120, 350, 'out') }
 }
 
 function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {

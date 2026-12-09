@@ -112,9 +112,9 @@ export function History({ t, say }: { t: number; say: (k: string) => string; sm:
       <Hairline t={t} />
       {k > 0 && (
         <g opacity={phase(t, FILL.at - 200, 300, 'out')}>
-          <Count to={say('days')} k={k} x={540} y={248} size={36} anchor="middle" />
-          <Count to={say('places')} k={k} x={800} y={248} size={36} anchor="middle" />
-          <Count to={say('reports')} k={k} x={1060} y={248} size={36} anchor="middle" />
+          <Count to={say('days')} k={k} x={540} y={252} size={30} anchor="middle" />
+          <Count to={say('places')} k={k} x={800} y={252} size={30} anchor="middle" />
+          <Count to={say('reports')} k={k} x={1060} y={252} size={30} anchor="middle" />
         </g>
       )}
     </g>
