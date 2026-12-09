@@ -12,7 +12,7 @@ import { JARS, ROW, SHOTS as B2_SHOTS, onStage } from '../b2/model'
 import { BeadDefs, Label, MUTED } from '../b2/props'
 import { CarriedRow } from '../b2/rows'
 import { Room } from '../b2/room'
-import { CountRings, SignalsFig } from '../b2/same18'
+import { BeadKey, CountRings, Heads, SignalsFig } from '../b2/same18'
 import { B3_LAST_SHOT, TONIGHT_ROWS } from './geom'
 import { FILL, History, SHRINK, TONIGHT_AT, fillAt } from './history'
 import { STRIP, STRIP_ROWS, Sheet } from './sheet'
@@ -100,7 +100,8 @@ function Scene({ t, life, view, say, fig, summit: sm, uid }: SceneArgs) {
     <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
       {xf < 1 && (
         <MachineSet part="buckets" view={view} uid={`${uid}-b2`}>
-          <Room say={sayB2} life={life} uid={`${uid}-b2r`} />
+          {/* beat 2's end: its vessels lower and dimmer (M7 #8), so the cut matches */}
+          <g transform="translate(800 760) scale(0.84) translate(-800 -760)"><Room say={sayB2} life={life} uid={`${uid}-b2r`} dim={0.55} names={0} /></g>
         </MachineSet>
       )}
       {xf > 0 && (
@@ -136,6 +137,8 @@ function Scene({ t, life, view, say, fig, summit: sm, uid }: SceneArgs) {
         )
       })}
       {t < 400 && <CountRings t={1e9} o={signals} />}
+      {t < 400 && <BeadKey k={signals} />}
+      {t < 400 && <Heads k={signals} say={sayB2} reads={sayB2('reads')} />}
       {/* beat 2's figure, leaving */}
       <SignalsFig k={1} o={signals} text={sayBeat(2, 'signals')} />
       <Label x={nameL} y={TONIGHT_ROWS.y.garbage - 46} text={say('tonight')} size={36} anchor="start" fill="#FFB547" weight={800}

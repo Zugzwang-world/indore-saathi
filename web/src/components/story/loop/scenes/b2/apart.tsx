@@ -112,7 +112,7 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
         return (
           <g key={c.key} opacity={leave * phase(t, held - 200, 300, 'out')}>
             {/* the brief's two sub-captions only: a moved signal is named only where it is the one comparison */}
-            {c.key === KEEP && <Label x={c.x} y={c.y - 40} text={m.name} size={32} weight={800} />}
+            {c.key === KEEP && <Label x={c.x} y={c.y - 52} text={m.name} size={32} weight={800} />}
             {c.key === KEEP && <Callout x={c.x + 46} y={c.y - 42} anchor="start" name="" before={String(m.before)} after={String(m.after)} k={phase(t, held, 500, 'linear')} />}
           </g>
         )

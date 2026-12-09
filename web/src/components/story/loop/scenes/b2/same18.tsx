@@ -8,7 +8,7 @@ import { countText, phase } from '../../kit'
 import { COL_BEAD, COUNT_AT, COUNT_GAP, JARS, OTHERS_AT, PASSES, ROW, SIGNALS_AT, SLIP, colDx, colSpan } from './model'
 import { Bucket } from '../../cast'
 import { Text } from '../b3/ledger'
-import { AMBER, INK, Label } from './props'
+import { AMBER, Bead, INK, Label } from './props'
 import { Rail } from './rows'
 
 const IDS = ['garbage', 'traffic', 'dark'] as const
@@ -77,6 +77,27 @@ export function Heads({ k, say, reads, readsK = 1 }: { k: number; say: (k: strin
   )
 }
 
+/** What a bead says (M7 #8), true to the rows: amber, this report moved the signal; pale, it holds a value; dark, it is
+ *  zero. Plain words (no key for them in loop.json yet: FIGS's to add). */
+const KEY = [
+  { state: 'amber' as const, text: 'Moved by this report' },
+  { state: 'lit' as const, text: 'Has a value' },
+  { state: 'dark' as const, text: 'Zero' },
+]
+export function BeadKey({ k }: { k: number }) {
+  if (k <= 0) return null
+  return (
+    <g opacity={k}>
+      {KEY.map((q, i) => (
+        <g key={q.state}>
+          <Bead x={122} y={128 + i * 40} s={0.9} state={q.state} rest={false} glow={0.6} />
+          <Label x={150} y={139 + i * 40} text={q.text} size={30} weight={700} anchor="start" />
+        </g>
+      ))}
+    </g>
+  )
+}
+
 export function Same18({ t, say }: { t: number; say: (k: string) => string }) {
   if (t < PASSES.dark.rowAt - 300) return null
   const n = Math.max(0, Math.min(18, Math.floor((t - COUNT_AT) / COUNT_GAP) + 1))
@@ -89,6 +110,7 @@ export function Same18({ t, say }: { t: number; say: (k: string) => string }) {
       {/* the number ticking as the top row is counted */}
       {num && numO > 0 && <Label x={MID} y={BY - 20} text={num.shown} size={80} weight={900} fill={AMBER} o={numO} />}
       <SignalsFig k={phase(t, SIGNALS_AT, 280, 'out')} text={say('signals')} />
+      <BeadKey k={phase(t, SIGNALS_AT + 150, 400, 'out')} />
     </g>
   )
 }

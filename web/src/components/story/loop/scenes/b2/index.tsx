@@ -12,7 +12,7 @@ import { LAMP } from '../../art'
 import { Apart, dimAt, windowAt } from './apart'
 import { BeadLights, Beads, beadsAt } from './beads'
 import { PassCard, readsAt } from './card'
-import { ARRIVE, CARD, JARS, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, colDx, onStage, rowHead, TARGET, flyEnd } from './model'
+import { ARRIVE, CARD, COUNT_AT, JARS, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, colDx, onStage, rowHead, TARGET, flyEnd } from './model'
 import { BeadDefs, Label, MUTED, WindowLight } from './props'
 import { Room } from './room'
 import { Text } from '../b3/ledger'
@@ -90,6 +90,8 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
   const dim = dimAt(t)
   const win = windowAt(t, sm)
   const lamp = 0
+  // the hold (M7 #8): the vessels go lower and dimmer, so the named columns and the slips lead
+  const quiet = phase(t, COUNT_AT - 700, 800, 'inOut')
   const inJar = new Map<string, number>()
   for (const b of beadsAt(t, sm)) if (b.inVessel) inJar.set(b.c.bucket, (inJar.get(b.c.bucket) ?? 0) + 1)
   return (
@@ -98,7 +100,9 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
         {/* the vessels and the window's things belong to the set: the near arcade passes in front of them */}
         <MachineSet part="buckets" view={view} uid={uid} focus={0.12 + 0.88 * lamp}>
-          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} winO={1 - phase(t, STEP1_END + 2100, 500, 'inOut')} gulp={(id) => catchK(t, id)} names={phase(t, 700, 500, 'out') * (1 - phase(t, PASSES.dark.rowAt, 400, 'inOut'))} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
+          <g transform={quiet > 0 ? `translate(800 760) scale(${(1 - 0.16 * quiet).toFixed(4)}) translate(-800 -760)` : undefined}>
+          <Room say={say} life={life} uid={uid} dim={dim * (1 - 0.45 * quiet)} fill={inJar} win={win} winO={1 - phase(t, STEP1_END + 2100, 500, 'inOut')} gulp={(id) => catchK(t, id)} names={phase(t, 700, 500, 'out') * (1 - phase(t, PASSES.dark.rowAt, 400, 'inOut'))} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
+          </g>
         </MachineSet>
         <Depth depth={0.5}><Lantern t={t} /></Depth>
         <defs>
