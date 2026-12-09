@@ -24,8 +24,11 @@ export const STEP1_END = 8000
 export const STEP2_END = 16000
 /** Out of beat 2's bay into the great arch's: the camera pulls back while the arch's bay comes up through the same near
  *  arcade (both bays sit in it alike, so the piers hold still): no pan, nothing sweeps the frame. */
-const XF = { at: 450, dur: 750 }
-const PULL = { at: 150, dur: 1250 }
+/** The step through: the camera closes on the shelf's front (THROUGH), the bays swap while the frame is all shelf (XF),
+ *  then it pulls back onto the street. */
+const THROUGH = { at: 700, x: 925, y: 800, zoom: 3.4 }
+const XF = { at: 560, dur: 300 }
+const PULL = { at: 100, dur: 1500 }
 const IDS = ['garbage', 'traffic', 'dark'] as const
 const B2_END = B2_SHOTS[B2_SHOTS.length - 1]
 const sayB2 = (k: string) => sayBeat(2, k)
@@ -34,6 +37,8 @@ const sayB2 = (k: string) => sayBeat(2, k)
 export const SHOTS = [
   { at: 0, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
   { at: PULL.at, x: B2_END.x, y: B2_END.y, zoom: B2_END.zoom },
+  // the camera pushes through the shelf (the lead's list 5): in close on the counter's dark front, the street is behind it
+  { at: THROUGH.at, x: THROUGH.x, y: THROUGH.y, zoom: THROUGH.zoom, ease: 'inOut' as const },
   { at: PULL.at + PULL.dur, x: 800, y: 478, zoom: 1.3, ease: 'inOut' as const },
   { at: 8800, x: 800, y: 478, zoom: 1.3 },
   { at: 9500, x: 800, y: 430, zoom: 1.25, ease: 'inOut' as const },
