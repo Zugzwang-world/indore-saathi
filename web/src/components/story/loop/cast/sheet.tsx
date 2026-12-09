@@ -20,8 +20,9 @@ function Name({ x, y, text, size = 20, anchor = 'middle' }: { x: number; y: numb
 }
 
 /** A dusk page: sky from indigo to plum to ember, the ground at `ground`, the title top left. */
-function Page({ title, ground = G, children }: { title: string; ground?: number | number[]; children: ReactNode }) {
+function Page({ title, ground = G, room, children }: { title: string; ground?: number | number[]; room?: boolean; children: ReactNode }) {
   const gs = Array.isArray(ground) ? ground : [ground]
+  if (room) return <Room title={title} counter={gs[0]}>{children}</Room>
   return (
     <g>
       <defs>
@@ -34,6 +35,31 @@ function Page({ title, ground = G, children }: { title: string; ground?: number 
       </defs>
       <rect x={-200} y={-100} width={W + 400} height={H + 200} fill="url(#cs-sky)" />
       {gs.map((g, i) => <rect key={i} x={-200} y={g} width={W + 400} height={i === gs.length - 1 ? H + 100 - g : 22} fill="#221836" />)}
+      <text x={32} y={48} fontFamily={FONT} fontWeight={800} fontSize={30} fill="#FFF3E6">{title}</text>
+      {children}
+    </g>
+  )
+}
+
+/** A night page: the machine's room, lit only by what is in it, with a wooden counter at `counter`. */
+function Room({ title, counter, children }: { title: string; counter: number; children: ReactNode }) {
+  return (
+    <g>
+      <defs>
+        <radialGradient id="cs-room" cx="0.5" cy="0.62" r="0.75">
+          <stop offset="0" stopColor="#2A1D4A" />
+          <stop offset="0.6" stopColor="#150F2B" />
+          <stop offset="1" stopColor="#08060F" />
+        </radialGradient>
+        <linearGradient id="cs-wood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4A2C1C" />
+          <stop offset="0.12" stopColor="#3A2216" />
+          <stop offset="1" stopColor="#140B08" />
+        </linearGradient>
+      </defs>
+      <rect x={-200} y={-100} width={W + 400} height={H + 200} fill="url(#cs-room)" />
+      <rect x={-200} y={counter} width={W + 400} height={H + 100 - counter} fill="url(#cs-wood)" />
+      <path d={`M-200 ${counter} H${W + 200}`} stroke="#B07A48" strokeWidth={3} opacity={0.7} />
       <text x={32} y={48} fontFamily={FONT} fontWeight={800} fontSize={30} fill="#FFF3E6">{title}</text>
       {children}
     </g>
@@ -229,6 +255,35 @@ function Lifted({ x, y, s }: { x: number; y: number; s: number }) {
   )
 }
 
+const BUCKET_NAME: Record<BucketId, string> = { recent: 'Recent reports', time: 'Time', calendar: "The city's calendar", weather: 'Weather', now: 'The city right now' }
+
+/** Page: the signals. Five vessels on the counter, lit by their beads; a bead's value, its amber, its landing. */
+function Vessels() {
+  const base = 700
+  const xs = [190, 480, 790, 1090, 1390]
+  const land = [-0.7, 1, 0.55, -0.15, 0]
+  return (
+    <Page title="The signals: five vessels, beads of light" ground={[base]} room>
+      {[0, 0.25, 0.5, 0.75, 1].map((v, i) => <Token key={v} x={120 + i * 70} y={150} bucket="recent" value={v} />)}
+      <Name x={260} y={200} text="value 0 to 1" />
+      {[0.5, 1].map((v, i) => <Token key={v} x={520 + i * 70} y={150} bucket="recent" value={v} changed={1} />)}
+      <Name x={555} y={200} text="moved by this report" />
+      {land.map((k, i) => <Token key={i} x={760 + i * 70} y={150} bucket="recent" value={1} changed={i === 1 ? 1 : 0} squash={k} />)}
+      <Name x={900} y={200} text="falling, landing, settling" />
+      <Token x={1150} y={150} bucket="time" value={1} label="22:05" />
+      <Name x={1190} y={200} text="with a figure" />
+      {BUCKETS.map((b, i) => (
+        <g key={b}>
+          <Bucket x={xs[i]} y={base} id={b} n={[6, 3, 3, 3, 3][i]} changed={i === 0 ? 1 : i === 4 ? 1 : 0} values={i === 3 ? [1, 0.6, 0.3] : undefined} />
+          <text x={xs[i]} y={base + 76} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={30} fill="#FFF3E6" opacity={0.92}>{BUCKET_NAME[b]}</text>
+        </g>
+      ))}
+      {BUCKETS.map((b, i) => <Bucket key={`e${b}`} x={1240 + i * 70} y={340} s={0.3} id={b} n={0} open={b === 'calendar' ? 0 : 1} />)}
+      <Name x={1380} y={380} text="empty, the box shut" size={16} />
+    </Page>
+  )
+}
+
 const NIGHTS: NightKind[] = ['plain', 'event', 'large', 'festival', 'rain', 'tonight']
 
 /** Page 7: the system's pieces. */
@@ -312,7 +367,7 @@ function Small() {
   )
 }
 
-const PAGES = [Citizens, Crews, Beat1, Beat56, Things, States, System, Small]
+const PAGES = [Citizens, Crews, Beat1, Beat56, Things, States, Vessels, System, Small]
 export const SHEET_PAGES = PAGES.length
 
 /** One page of the sheet. native: drawn in 1600 x 900 as it is (else scaled to the stage's SAFE_W). */

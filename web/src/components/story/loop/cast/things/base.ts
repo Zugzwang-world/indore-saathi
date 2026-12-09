@@ -83,3 +83,56 @@ export const PAL = {
   shadow: 'rgba(8, 4, 18, 0.45)',
   agent: C.agent,
 } as const
+
+/** Mix two #rrggbb colours (k 0 is a, 1 is b). */
+export function tint(a: string, b: string, k: number): string {
+  const p = (c: string, i: number) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16)
+  const kk = clamp01(k)
+  let s = '#'
+  for (let i = 0; i < 3; i++) s += Math.round(p(a, i) + (p(b, i) - p(a, i)) * kk).toString(16).padStart(2, '0')
+  return s
+}
+
+/** A gradient id that is unique per drawn piece (React's useId without its colons). */
+export const uid = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '')
+
+/**
+ * The look (B14 pick, 23:38: direction 1's lamp-light with direction 3's acting and vessels), by role. Taken from
+ * loop/trial/d1/ until ART's tokens land in loop/art/. No ink outlines: shapes are fills, lit by what is in the
+ * picture, with a rim of `rim` on the side that faces the light and a soft contact shadow under each.
+ */
+export const LOOK = {
+  night: '#0E0A1C',
+  dark: '#120C18', // a silhouette against the sky: iron, a post, a wheel
+  darkLit: '#2A2434',
+  cream: '#FFF3E6',
+  amber: '#FFB547',
+  ember: '#E9784A',
+  rose: '#FF7B8C',
+  red: '#FF3B4E',
+  violet: '#B89CFF',
+  rim: '#FFC27A',
+  lampOn: '#FFD98C',
+  lampHot: '#FFF4D2',
+  lampOff: '#2A2434',
+  cool: '#CFDDFF', // a phone's screen
+  /** Beads: [core, body, edge], lit amber (this report moved it), lit pale violet, and dark. */
+  beadAmber: ['#FFFBEF', '#FFD27A', '#E07A2A'],
+  beadPale: ['#FFFFFF', '#E6DCFF', '#8E78D8'],
+  beadOff: ['#5A4E7A', '#3A3058', '#241C38'],
+  brass: ['#4A3216', '#E3B566', '#B8843C', '#3A2410'],
+  wood: ['#6A4226', '#4A2C1C', '#2A170C'],
+  woodLit: '#B07A48',
+  cane: ['#E0A858', '#A8722E', '#5E3A16'],
+  clay: ['#5A200E', '#D0633A', '#A8462A', '#4A1A0C'],
+  glass: '#C9B8FF',
+  paper: '#FFF3E6',
+  paperShade: '#E8D6BE',
+  paperInk: '#2A1704',
+  rani: '#D9407A',
+  leaf: '#2F7A4A',
+  leafDk: '#1C4A2E',
+  autoYellow: '#E6B83A',
+  autoYellowLit: '#FFE7A0',
+  shadow: '#05030A',
+} as const

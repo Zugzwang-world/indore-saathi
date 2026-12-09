@@ -104,70 +104,10 @@ export function Agent({ x, y, s = 1, o, id, lit = 0, pose, holding }: At & { id:
   )
 }
 
-// ------------------------------------------------------------------ signals
+// ------------------------------------------------------------------ signals (system/vessels.tsx)
 
-/** Each bucket's shape: told apart by outline and mark, never by colour alone. */
-export const BUCKET_SHAPE: Record<BucketId, string> = {
-  recent: box(-16, -16, 32, 32, 7),
-  time: circ(0, 0, 17),
-  calendar: 'M-16 -12 H16 V16 H-16 Z M-10 -18 V-10 M10 -18 V-10',
-  weather: 'M0 -19 C10 -6 15 2 15 7 A15 15 0 0 1 -15 7 C-15 2 -10 -6 0 -19 Z',
-  now: 'M0 -18 L17 -6 L11 14 H-11 L-17 -6 Z',
-}
-const BUCKET_MARK: Record<BucketId, string> = {
-  recent: 'M-8 -5 H8 M-8 1 H8 M-8 7 H3',
-  time: 'M0 -9 V0 L6 4',
-  calendar: 'M-9 -3 H9 M-6 4 H-2 M2 4 H6 M-6 10 H-2',
-  weather: 'M-6 6 Q0 12 6 6',
-  now: 'M-10 2 H-4 L-1 -6 L3 9 L6 2 H10',
-}
-
-/** A signal: one bead of light, 40 across, about its centre, in its bucket's shape. changed 0..1 turns it amber (this
- * report moved it); label: a figure the beat writes (fig()), set to its right. */
-export function Token({ x, y, s = 1, o, bucket, changed = 0, label }: At & { bucket: BucketId; changed?: number; label?: string }) {
-  const c = clamp01(changed)
-  return (
-    <g transform={tf(x, y, s)} opacity={o}>
-      {c > 0 && <circle r={34} fill={PAL.amber} opacity={0.3 * c} />}
-      <path d={BUCKET_SHAPE[bucket]} fill={c > 0.5 ? PAL.amber : '#D9CCE8'} {...ink} strokeWidth={2.5} />
-      <path d={BUCKET_MARK[bucket]} fill="none" stroke={PAL.ink} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
-      {label && <text x={28} y={10} fontFamily={FONT} fontWeight={800} fontSize={28} fill={c > 0.5 ? PAL.amber : PAL.paper}>{label}</text>}
-    </g>
-  )
-}
-
-/** Where a token sits inside a bucket: slot i of the bucket's rows of three, from the bottom (bucket units). */
-export function bucketSlot(i: number): { x: number; y: number } {
-  const row = Math.floor(i / 3), col = i % 3
-  return { x: (col - 1) * 46, y: -40 - row * 44 }
-}
-
-/** The mouth of a bucket, where tokens drop in (bucket units). */
-export const BUCKET_MOUTH = { x: 0, y: -190 }
-
-/**
- * A bucket, 180 x 190, feet at the origin: a glass vessel in its bucket's outline with the bucket's mark on its front.
- * n tokens rest inside (rows of three); the first `changed` of them are amber. lit 0..1 warms the glass.
- */
-export function Bucket({ x, y, s = 1, o, id, n = 0, changed = 0, lit = 0 }: At & { id: BucketId; n?: number; changed?: number; lit?: number }) {
-  const l = clamp01(lit)
-  return (
-    <g transform={tf(x, y, s)} opacity={o}>
-      <ellipse rx={100} ry={10} fill={PAL.shadow} />
-      <path d="M-86 -190 L-74 -8 Q-72 0 -62 0 H62 Q72 0 74 -8 L86 -190 Z" fill="#3A3054" fillOpacity={0.55 + 0.2 * l} {...ink} />
-      {Array.from({ length: n }, (_, i) => {
-        const p = bucketSlot(i)
-        return <Token key={i} x={p.x} y={p.y} bucket={id} changed={i < changed ? 1 : 0} />
-      })}
-      <path d="M-92 -196 H92" stroke={PAL.ink} strokeWidth={10} strokeLinecap="round" />
-      <path d="M-90 -196 H90" stroke="#9A8AAE" strokeWidth={5} strokeLinecap="round" />
-      <g transform="translate(0 -232) scale(1.6)">
-        <path d={BUCKET_SHAPE[id]} fill="#221A38" stroke="#D9CCE8" strokeWidth={2} />
-        <path d={BUCKET_MARK[id]} fill="none" stroke="#D9CCE8" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-    </g>
-  )
-}
+export { BEAD_R, BUCKET_MOUTH, BUCKET_SHAPE, Bucket, Token, VESSEL, bucketMouth, bucketSlot } from './vessels'
+export type { VesselGeom } from './vessels'
 
 // ------------------------------------------------------------------ the history
 
