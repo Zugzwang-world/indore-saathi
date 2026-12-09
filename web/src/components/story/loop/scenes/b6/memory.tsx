@@ -44,7 +44,7 @@ const glassW = (s: number) => 30 * TILE.k * 1.4 * s
 const CARD_S = 8.5
 const CARD_AT = { x: 1400, y: 520 } // right of the loop (the Ring is drawn over the scene), clear of the footer
 function tonightAt(t: number): { x: number; y: number; s: number } {
-  const q = orbitAt(NIGHTS_N)
+  const q = { ...orbitAt(NIGHTS_N), ...STACK_TOP } // onto the top of History's stack
   const s0 = WIN.w / glassW(1)
   if (t < M.foldB) return { x: FOLD.x, y: FOLD.y, s: s0 }
   if (t < M.fly) {
@@ -182,6 +182,36 @@ const LAP_MS = M.figure - M.lap - 200
 // lingers at each stop and runs between them.
 const STOPS = (u: number) => u + (0.7 * Math.sin(10 * Math.PI * u)) / (10 * Math.PI)
 const lapAt = (i: number) => M.lap + (Math.acos(1 - 2 * STOPS(thetaOf(i) / TAU)) / Math.PI) * LAP_MS
+/**
+ * When the light reaches each of the Ring's stops (ms into step 1), for ENGINE's `ring.react.pops` (Report, Signals,
+ * History, Models, Forecast). The angles count from History in the light's direction: Models at a fifth, Forecast two,
+ * Report three, Signals four, History home at five. The same curve as the lap, so each pop lands on the light.
+ */
+const stopAt = (k: number) => Math.round(M.lap + (Math.acos(1 - 2 * STOPS(k / 5)) / Math.PI) * LAP_MS)
+export const LAP_POPS: number[] = [stopAt(3), stopAt(4), stopAt(5), stopAt(1), stopAt(2)]
+
+/**
+ * History as a visible stack of earlier nights (small framed nights) just past its stop: tonight lands on its top with a
+ * squash and settle, and History's count ticks up by one. The count is figs' history days (NIGHTS_N), then one more.
+ */
+const STACK = { n: 5, dx: 3, dy: -12, s: 2.6 }
+export const STACK_TOP = { x: GAP_AT.x + STACK.n * STACK.dx, y: GAP_AT.y + STACK.n * STACK.dy }
+function HistoryStack({ t }: { t: number }): ReactElement {
+  const o = shown(t, M.ring + 500, 500), oc = shown(t, M.fly + 250, 300) // the count once the card has left its side
+  const tick = ph(t, M.landed + 40, 300, CAM)
+  const give = Math.sin(Math.PI * ph(t, M.landed - 30, 320)) // the stack gives a little under tonight's weight
+  const cx = GAP_AT.x + 70, cy = GAP_AT.y - 6
+  return (
+    <g opacity={o}>
+      {Array.from({ length: STACK.n }, (_, k) => (
+        <NightWindow key={k} i={NIGHTS_N - 1 - k} x={GAP_AT.x + k * STACK.dx} y={GAP_AT.y + k * STACK.dy + (4 * give * (k + 1)) / STACK.n} s={STACK.s}
+          lit={0.5} ev={0} size={0} flare={0} o={1} scene={1} halo={0.3} />
+      ))}
+      <Label x={cx} y={cy - 16 * tick} size={36} anchor="start" o={oc * (1 - tick)}>{String(NIGHTS_N)}</Label>
+      <Label x={cx} y={cy + 16 * (1 - tick)} size={36} anchor="start" tone="amber" o={tick}>{String(NIGHTS_N + 1)}</Label>
+    </g>
+  )
+}
 
 /** The memory round the loop, the lap of light, and tonight flying into it. */
 export function Memory({ t, life, view, uid }: { t: number; life: number; view: View; uid: string }): ReactElement {
@@ -207,6 +237,7 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
   return (
     <g>
       {nights}
+      <HistoryStack t={t} />
       <Tonight t={t} life={life} view={view} uid={uid} />
       {/* History pulses once as tonight lands. */}
       <Glow x={GAP_AT.x} y={GAP_AT.y} r={170} color={LAMP.amber} k={0.85 * Math.sin(Math.PI * ph(t, M.landed - 50, 750))} />
