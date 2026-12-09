@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactElement, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Bin } from '../../things'
 import {
-  CarriedLadder, Citizen, Electrician, Vendor, Volunteer, WalkingCrowd, carryLadder, glanceBack, nodAndPoint, pointAt,
+  CarriedLadder, Citizen, Electrician, Patrol, SanitationCrew, Vendor, Volunteer, WalkingCrowd, carryLadder, walkersAt, glanceBack, nodAndPoint, pointAt,
   recoilFromBin, shrugAt, turnToLight, type Light,
 } from '..'
 
@@ -107,8 +107,74 @@ function Walk({ t, n = 19, perf = false }: { t: number; n?: number; perf?: boole
   )
 }
 
+/** Three depth rows from the left (6.3's ask): clusters of two or three, a bigger bob, an overshoot; a rope at x 520 until 6,000. */
+function Rows3({ t, rope = false }: { t: number; rope?: boolean }) {
+  return (
+    <WalkingCrowd x={950} y={840} s={0.62} count={27} seed={11} t={t} life={t + 5000} rows={3} depth={1} cluster={3} bob={2} overshoot={14}
+      w={1100} from={{ x: -60, y: 840 }} stagger={420} period={760} light={{ time: 'night', side: 1 }} {...(rope ? { stopAt: 520, release: 6000 } : {})} />
+  )
+}
+
+/** A group of three walking a curved road (2.x's arrival road), straying either side of it. */
+const ROAD = [{ x: -120, y: 640 }, { x: 300, y: 700 }, { x: 700, y: 790 }, { x: 1100, y: 820 }]
+function PathWalk({ t, spread = 40 }: { t: number; spread?: number }) {
+  return (
+    <WalkingCrowd x={1320} y={830} s={0.8} count={3} seed={4} t={t} life={t + 3000} rows={1} w={170} cluster={3} bob={1.6} overshoot={10} spread={spread}
+      path={ROAD} stagger={400} period={1050} light={{ time: 'night', side: 1 }} />
+  )
+}
+
+/** The arrival's crews on walkersAt: three crews walking out along an arc, each on their own pace, bob and line. */
+const ARC = [{ x: -80, y: 560 }, { x: 260, y: 650 }, { x: 600, y: 720 }, { x: 900, y: 760 }]
+function CrewsWalk({ t }: { t: number }) {
+  const L: Light = { time: 'night', side: 1 }
+  return (
+    <g>
+      {walkersAt({ x: 1150, y: 790, s: 0.75, count: 3, seed: 8, t, life: t + 2000, rows: 1, w: 200, cluster: 3, bob: 2, overshoot: 10, spread: 34, path: ARC, stagger: 300, period: 1000, light: L }).map((a) => {
+        const P = { x: a.x, y: a.y, s: a.s, flip: a.flip, pose: a.pose, light: L }
+        return a.i === 0 ? <SanitationCrew key={a.i} {...P} broom={false} /> : a.i === 1 ? <Electrician key={a.i} {...P} ladder={0} /> : <Patrol key={a.i} {...P} />
+      })}
+    </g>
+  )
+}
+
 export function ActingPage({ act, t }: { act: string; t: number }): ReactElement {
   const [kind, num] = act.split('.')
+  if (kind === 'crews' || kind === 'crewsghost') {
+    const ts = kind === 'crewsghost' ? [500, 1100, 1700, 2300, 2900, 3500, 4100, 4700, 5300, 5900, 6500, 7100, 8500] : [t]
+    return (
+      <Frame title={kind === 'crewsghost' ? 'walkersAt({ path, count: 3, cluster: 3, spread: 34, bob: 2, overshoot: 10, … }) drawing three crews, every 600 ms (the last solid)' : `Three crews on walkersAt, t ${t}`}>
+        <path d={`M${ARC.map((q) => `${q.x} ${q.y}`).join(' L')} L1150 790`} fill="none" stroke="rgba(255,236,220,0.16)" strokeWidth={46} strokeLinejoin="round" />
+        {ts.map((tt, i) => <g key={tt} opacity={i === ts.length - 1 ? 1 : 0.14 + 0.04 * i}><CrewsWalk t={tt} /></g>)}
+      </Frame>
+    )
+  }
+  if (kind === 'rows3' || kind === 'rope') {
+    return (
+      <Frame title={`WalkingCrowd rows={3} depth={1} cluster={3} bob={2} overshoot={14}${kind === 'rope' ? ' stopAt={520} release={6000}' : ''}, t ${t}`}>
+        {kind === 'rope' && <path d="M520 600 L520 900" stroke="#C9A06A" strokeWidth={4} strokeDasharray="10 8" />}
+        <Rows3 t={t} rope={kind === 'rope'} />
+      </Frame>
+    )
+  }
+  if (kind === 'rows3ghost' || kind === 'ropeghost') {
+    const ts = kind === 'ropeghost' ? [1000, 2000, 3000, 4500, 6000, 6800, 7600, 8400, 11000] : [800, 1600, 2400, 3200, 4000, 4800, 5600, 6400, 7200, 9000]
+    return (
+      <Frame title={`Three depth rows laid over themselves${kind === 'ropeghost' ? ', held at a rope (x 520) until 6,000' : ''} (the last solid): rows at their own pace, clusters, bob, overshoot`}>
+        {kind === 'ropeghost' && <path d="M520 600 L520 900" stroke="#C9A06A" strokeWidth={4} strokeDasharray="10 8" />}
+        {ts.map((tt, i) => <g key={tt} opacity={i === ts.length - 1 ? 1 : 0.12 + 0.05 * i}><Rows3 t={tt} rope={kind === 'ropeghost'} /></g>)}
+      </Frame>
+    )
+  }
+  if (kind === 'path' || kind === 'pathghost') {
+    const ts = kind === 'pathghost' ? [600, 1200, 1800, 2400, 3000, 3600, 4200, 4800, 5400, 6000, 6600, 7200, 7800, 8400, 11000] : [t]
+    return (
+      <Frame title={kind === 'pathghost' ? 'Three on a curved road, every 600 ms (the last solid): spread={40}, own pace and bob, overshoot' : `A path walk: three on a curved road, spread={40}, t ${t}`}>
+        <path d={`M${ROAD.map((q) => `${q.x} ${q.y}`).join(' L')} L1320 830`} fill="none" stroke="rgba(255,236,220,0.18)" strokeWidth={40} strokeLinejoin="round" />
+        {ts.map((tt, i) => <g key={tt} opacity={i === ts.length - 1 ? 1 : 0.14 + 0.04 * i}><PathWalk t={tt} /></g>)}
+      </Frame>
+    )
+  }
   if (kind === 'walk') {
     return (
       <Frame title={`WalkingCrowd: 19 from the right, groups of two to four, t ${t}`}>
