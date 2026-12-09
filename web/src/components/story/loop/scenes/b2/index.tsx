@@ -15,7 +15,9 @@ import { PassCard, readsAt } from './card'
 import { ARRIVE, CARD, JARS, PASSES, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, colDx, onStage, rowHead, TARGET, flyEnd } from './model'
 import { BeadDefs, Label, MUTED, WindowLight } from './props'
 import { Room } from './room'
-import { Same18 } from './same18'
+import { Text } from '../b3/ledger'
+import { CountRings, Same18 } from './same18'
+import { Glow } from '../../kit'
 
 const ids = stepsOf(2).map((s) => s.id)
 
@@ -34,7 +36,10 @@ function Places({ t, sm }: { t: number; sm: { reports: { id: string; place: stri
       {(['garbage', 'traffic', 'dark'] as const).map((id) => {
         const rep = sm.reports.find((r) => r.id === id), p = PASSES[id]
         if (!rep || !p) return null
-        return <Label key={id} x={rowHead(id).x - 80} y={ROW.y[id] + 12} text={rep.place.replace(/^BCC /, '')} size={36} weight={800} anchor="end"
+        // two lines when the place is two words, so the names stay clear of the story rail
+        const name = rep.place.replace(/^BCC /, '')
+        const lines = name.length > 7 && name.includes(' ') ? [name.slice(0, name.indexOf(' ')), name.slice(name.indexOf(' ') + 1)] : [name]
+        return <Text key={id} x={rowHead(id).x - 60} y={ROW.y[id] + (lines.length > 1 ? 28 : 11)} lines={lines} size={32} lead={1.2} anchor="end"
           o={phase(t, Math.max(9500, p.rowAt + p.rowDur), 400, 'out')} />
       })}
     </g>
@@ -42,8 +47,6 @@ function Places({ t, sm }: { t: number; sm: { reports: { id: string; place: stri
 }
 /** The returning card, in safe-area units (outside the camera): right of the story rail, under the rows' heads. */
 const END_CARD = { at: SIGNALS_AT - 300, x: 260, y: 753, s: 1.05 }
-/** The one column lit down all three rows (open issues here), so the eye compares one thing. */
-const COMPARE = 15
 function EndCard({ t, uid }: { t: number; uid: string }) {
   const k = phase(t, END_CARD.at, 700, 'inOut')
   if (k <= 0) return null
@@ -53,11 +56,6 @@ function EndCard({ t, uid }: { t: number; uid: string }) {
         <radialGradient id={`s2-pool-${uid}`}><stop offset="0" stopColor="#FFB547" stopOpacity={0.45} /><stop offset="1" stopColor="#FFB547" stopOpacity={0} /></radialGradient>
       </defs>
       {JARS.map((j) => <ellipse key={j.id} cx={j.x} cy={758} rx={150} ry={34} fill={`url(#s2-pool-${uid})`} opacity={k} />)}
-      {/* one column lit down the three rows */}
-      <rect x={ROW.x + colDx(COMPARE) - 24} y={ROW.y.garbage - 26} width={48} height={ROW.y.dark - ROW.y.garbage + 40} rx={22}
-        fill="#FFB547" opacity={0.22 * phase(t, END_CARD.at + 700, 500, 'out')} />
-      <rect x={ROW.x + colDx(COMPARE) - 24} y={ROW.y.garbage - 26} width={48} height={ROW.y.dark - ROW.y.garbage + 40} rx={22}
-        fill="none" stroke="#FFB547" strokeWidth={2.5} opacity={0.8 * phase(t, END_CARD.at + 700, 500, 'out')} />
     </g>
   )
 }
@@ -69,6 +67,24 @@ const PHONE = { x: CARD.x - 150, y: CARD.y + 150 }
 const ARRIVES: Record<string, number> = { recent: 500, time: 2100, now: 3800, calendar: PASSES.dark.city - 450, weather: PASSES.dark.city - 100 }
 /** The lantern's glass, dead (SETS's lantern: its middle at 800, 94, 54 tall), painted over the lit one. */
 const DEAD_GLASS = 'M783.3 67L816.7 67L812.7 110.2L787.3 110.2Z'
+/** The room's lantern comes on as the camera leaves the card (ART's chapter pass): it leads, its cone and pool on the
+ *  vessels' counter. Dead over the card's close-up (the dark road's truth, list 5). */
+const LANTERN_ON = 2500
+function Lantern({ t }: { t: number }) {
+  const k = phase(t, LANTERN_ON, 700, 'inOut')
+  return (
+    <g>
+      <path d={DEAD_GLASS} fill={LAMP.dead} />
+      {k > 0 && (
+        <g opacity={k}>
+          <path d={DEAD_GLASS} fill={LAMP.glass} />
+          <ellipse cx={800} cy={90} rx={9} ry={14} fill={LAMP.core} />
+          <path d="M787 110L560 700H1040L813 110Z" fill={LAMP.warm} opacity={0.06} />
+        </g>
+      )}
+    </g>
+  )
+}
 
 function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
   const dim = dimAt(t)
@@ -82,9 +98,9 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
       <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
         {/* the vessels and the window's things belong to the set: the near arcade passes in front of them */}
         <MachineSet part="buckets" view={view} uid={uid} focus={0.12 + 0.88 * lamp}>
-          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} winO={1 - phase(t, STEP1_END + 200, 600, 'inOut')} gulp={(id) => catchK(t, id)} names={phase(t, 700, 500, 'out')} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
+          <Room say={say} life={life} uid={uid} dim={dim} fill={inJar} win={win} winO={1 - phase(t, STEP1_END + 2100, 500, 'inOut')} gulp={(id) => catchK(t, id)} names={phase(t, 700, 500, 'out') * (1 - phase(t, PASSES.dark.rowAt, 400, 'inOut'))} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
         </MachineSet>
-        <Depth depth={0.5}><path d={DEAD_GLASS} fill={LAMP.dead} /></Depth>
+        <Depth depth={0.5}><Lantern t={t} /></Depth>
         <defs>
           <radialGradient id={`s2-phone-${uid}`}><stop offset="0" stopColor="#CFE0FF" stopOpacity={0.5} /><stop offset="1" stopColor="#CFE0FF" stopOpacity={0} /></radialGradient>
         </defs>
@@ -94,14 +110,15 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
           <PassCard key={id} t={t} id={id} sm={sm} reads={readsAt(t, id)} readsLabel={say('reads')} show={id === 'dark' ? 1 : phase(t, ARRIVE[id].at, 160, 'out')} />
         ))}
         <Beads t={t} life={life} sm={sm} />
+        <CountRings t={t} />
         {/* the end frame (the lead's addendum): the vessels in their pools, and the dark road's card back, large, at the
             left of the rows, its words as sent, with what read them */}
-        <Places t={t} sm={sm} />
         <EndCard t={t} uid={uid} />
         <Apart t={t} sm={sm} say={say} />
         <Lights blur={12} strength={0.9} mode="screen">
           {/* the window leaves in 2.2: its light goes with it (the frame budget, list 7) */}
-          {t < STEP1_END + 800 && <WindowLight x={WINDOW.x} y={WINDOW.y} k={win.light} />}
+          {t < STEP1_END + 2600 && <WindowLight x={WINDOW.x} y={WINDOW.y} k={win.light} />}
+          <Glow x={800} y={700} r={260} color={LAMP.warm} k={0.5 * phase(t, LANTERN_ON, 700, 'inOut')} />
           <BeadLights t={t} sm={sm} />
         </Lights>
       </Camera>
@@ -114,7 +131,7 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
 const beat: SceneModule = {
   steps: [
     { id: ids[0] ?? 'taken-apart', end: STEP1_END, keys: [1200, 4100, STEP1_END], figureAt: 6000 },
-    { id: ids[1] ?? 'same-18', end: STEP2_END, keys: [9400, 11400, STEP2_END], figureAt: 12000 },
+    { id: ids[1] ?? 'same-18', end: STEP2_END, keys: [9400, 11400, STEP2_END], figureAt: SIGNALS_AT },
   ],
   Scene,
   // on the stage, through the first and the last shot

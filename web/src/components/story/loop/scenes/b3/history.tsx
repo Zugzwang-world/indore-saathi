@@ -113,9 +113,10 @@ export function History({ t, say }: { t: number; say: (k: string) => string; sm:
       {k > 0 && (
         <g opacity={phase(t, FILL.at - 200, 300, 'out')}>
           {/* only the nights tick as the sheet fills; the places stand; the reports land once, when it is full */}
-          <Count to={say('days')} k={k} x={520} y={240} size={40} anchor="middle" />
-          <Count to={say('places')} k={1} x={800} y={240} size={40} anchor="middle" />
-          {k >= 1 && <g opacity={phase(t, FILL.at + FILL.dur, 350, 'out')}><Count to={say('reports')} k={1} x={1090} y={240} size={40} anchor="middle" /></g>}
+          {/* the headline (M7 #6): large */}
+          <Count to={say('days')} k={k} x={390} y={234} size={62} anchor="middle" />
+          <Count to={say('places')} k={1} x={800} y={234} size={62} anchor="middle" />
+          {k >= 1 && <g opacity={phase(t, FILL.at + FILL.dur, 350, 'out')}><Count to={say('reports')} k={1} x={1240} y={234} size={62} anchor="middle" /></g>}
         </g>
       )}
     </g>

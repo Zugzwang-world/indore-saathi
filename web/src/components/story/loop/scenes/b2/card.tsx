@@ -9,7 +9,8 @@ import { PAL } from '../../cast/things/base'
 import { PAPER } from '../../art'
 import { FONT_DISPLAY, tf } from '../../engine/kit'
 import { phase, track } from '../../kit'
-import { ARRIVE, CARD, CARD2, PASSES, PERCH, TARGET, arcPt, fall, flyEnd, flyStart, mouth, rowHead, type Pass, type Piece } from './model'
+import { ARRIVE, CARD, CARD2, PASSES, PERCH, ROW, SLIP, TARGET, arcPt, fall, flyEnd, flyStart, mouth, rowHead, type Pass, type Piece } from './model'
+import { LABEL } from '../../art'
 import { BRASS, INK, Label, RED, SHADOW, VIOLET } from './props'
 
 const TOP = { size: 26, y: 40, pad: 34, right: 22 }
@@ -48,7 +49,8 @@ export function cardAt(t: number, pass: Pass): { x: number; y: number; s: number
     const a = ARRIVE[pass.id as 'garbage' | 'traffic']
     const p = phase(t, a.at, a.dur, 'out')
     const from = PERCH[pass.id as 'garbage' | 'traffic']
-    const pt = arcPt(from, CARD2, p, 0.18)
+    const to = { x: SLIP.x, y: ROW.y[pass.id] - 10 }
+    const pt = arcPt(from, to, p, 0.18)
     x = pt.x; y = pt.y; s = lerp(0.6, CARD2.s, p); r = lerp(-6, 0, p)
     const settle = phase(t, flyEnd(pass.pieces[pass.pieces.length - 1]) + 100, 400, 'inOut')
     dim = 1 - 0.4 * settle
@@ -135,6 +137,39 @@ function PieceText({ v }: { v: PieceView }) {
 
 /** A row's head: the report's own thing (the bin, the stuck car, the dark lamp) on a small plate in its agent's colour, so
  *  three different problems are seen giving the same shape. */
+/** A report's own words, two lines at most (its first sentence when the whole will not fit), for its slip. */
+export function slipLines(text: string, max = 26): string[] {
+  const wrap = (s: string) => {
+    const out: string[] = []
+    for (const w of s.split(/\s+/).filter(Boolean)) {
+      const last = out[out.length - 1]
+      if (last !== undefined && (last + ' ' + w).length <= max) out[out.length - 1] = last + ' ' + w
+      else out.push(w)
+    }
+    return out
+  }
+  const all = wrap(text)
+  if (all.length <= 2) return all
+  const first = text.split(/(?<=\.)\s+/)[0]
+  return wrap(first).slice(0, 2)
+}
+/** The report as a small slip of the card's paper at its row's start, its words readable (M7 #6). */
+export function Slip({ x, y, o = 1, text }: { x: number; y: number; o?: number; text: string }) {
+  if (o <= 0) return null
+  const ls = slipLines(text)
+  const size = 29, lead = 33
+  const top = y - (lead * (ls.length - 1)) / 2 + 10
+  return (
+    <g opacity={o}>
+      <rect x={x - SLIP.w / 2 + 5} y={y - SLIP.h / 2 + 6} width={SLIP.w} height={SLIP.h} rx={4} fill={SHADOW} opacity={0.5} />
+      <rect x={x - SLIP.w / 2} y={y - SLIP.h / 2} width={SLIP.w} height={SLIP.h} rx={4} fill={PAPER.base} />
+      <text fontFamily={LABEL.font} fontWeight={700} fontSize={size} fill="#2A1D14" textAnchor="start">
+        {ls.map((l, i) => <tspan key={i} x={x - SLIP.w / 2 + 16} y={top + i * lead}>{l}</tspan>)}
+      </text>
+    </g>
+  )
+}
+
 export function HeadChip({ x, y, o = 1, id, color }: { x: number; y: number; o?: number; id: SummitReportId; color: string }) {
   if (o <= 0) return null
   return (
@@ -174,8 +209,8 @@ export function PassCard({ t, id, sm, reads, show = 1, readsLabel = '' }: { t: n
   const head = rowHead(id)
   const color = AGENT_COLOR[agentOf(sm, id)]
   const readsX = (g.w / 2) * card.s
-  // the full card shrinks towards the chip as it folds
-  const fs = lerp(card.s, 0.32, card.fold)
+  // the full card becomes its slip as it folds
+  const fs = lerp(card.s, 0.95, card.fold)
   return (
     <g opacity={show}>
       {paper > 0 && (
@@ -200,7 +235,7 @@ export function PassCard({ t, id, sm, reads, show = 1, readsLabel = '' }: { t: n
           )}
         </g>
       )}
-      {chip > 0 && <HeadChip x={lerp(card.x, head.x, chip)} y={lerp(card.y, head.y, chip)} o={chip} id={id} color={color} />}
+      {chip > 0 && <Slip x={head.x} y={head.y} o={chip} text={rep.text} />}
       {views.map(({ pc, v }) => v && t >= pc.lift && (pc.from === 'words' && t < flyStart(pc)
         ? <CardWords key={pc.from} x={v.x - (measure(v.text, 28, 800) * (v.size / 28)) / 2} y={v.y} s={v.size / 28} r={v.r} text={v.text} hot={1} o={v.o} />
         : <PieceText key={pc.from} v={v} />))}

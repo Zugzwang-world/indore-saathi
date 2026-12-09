@@ -12,7 +12,7 @@ import { JARS, ROW, SHOTS as B2_SHOTS, onStage } from '../b2/model'
 import { BeadDefs, Label, MUTED } from '../b2/props'
 import { CarriedRow } from '../b2/rows'
 import { Room } from '../b2/room'
-import { SignalsFig } from '../b2/same18'
+import { CountRings, SignalsFig } from '../b2/same18'
 import { B3_LAST_SHOT, TONIGHT_ROWS } from './geom'
 import { FILL, History, SHRINK, TONIGHT_AT, fillAt } from './history'
 import { STRIP, STRIP_ROWS, Sheet } from './sheet'
@@ -33,6 +33,8 @@ const THROUGH = { at: 700, x: CHEST_X, y: 690, zoom: 3.0 }
 const XF = { at: 560, dur: 300 }
 const PULL = { at: 100, dur: 1500 }
 const IDS = ['garbage', 'traffic', 'dark'] as const
+/** How far the view goes into the wall to reach the ledger. */
+const ZOOM_IN = 2.5
 const B2_END = B2_SHOTS[B2_SHOTS.length - 1]
 const sayB2 = (k: string) => sayBeat(2, k)
 
@@ -82,7 +84,13 @@ function Scene({ t, life, view, say, fig, summit: sm, uid }: SceneArgs) {
   const nameL = railL - 18 - Math.max(...sm.reports.map((r) => r.place.length)) * 32 * 0.45
   // the end frame: the sheet's texture gives way to the ledger of real rows you can read
   const ledgerAt = FILL.at + FILL.dur - 100
-  const wallO = phase(t, SHRINK.at - 200, 500, 'out') * (1 - phase(t, ledgerAt, 500, 'inOut'))
+  const wallO = phase(t, SHRINK.at - 200, 500, 'out') * (1 - 0.6 * phase(t, ledgerAt + 200, 600, 'inOut'))
+  // list 8: no crossfade; the camera's view zooms into the wall until a few rows are legible: the wall grows Z times about
+  // its middle while the ledger grows from 1 / Z to its size about the same point, so the table is the same grid, close
+  const zk = phase(t, ledgerAt - 300, 1100, 'inOut')
+  const zoom = 1 + (ZOOM_IN - 1) * zk
+  const P = { x: SHEET_BOX.x + SHEET_BOX.w / 2, y: SHEET_BOX.y + SHEET_BOX.h / 2 }
+  const about = (z: number) => (z === 1 ? undefined : `translate(${P.x} ${P.y}) scale(${z.toFixed(4)}) translate(${-P.x} ${-P.y})`)
   return (
     <g>
     <BeadDefs />
@@ -96,11 +104,13 @@ function Scene({ t, life, view, say, fig, summit: sm, uid }: SceneArgs) {
         <g opacity={xf}>
           <MachineSet part="history" view={view} uid={uid}>
             {/* the sheet of row strips comes up as the one row shrinks into its first strip */}
-            <Sheet k={fillAt(t)} o={wallO} tonight={phase(t, TONIGHT_AT, 400, 'out')} uid={uid} />
+            <g transform={about(zoom)}><Sheet k={fillAt(t)} o={wallO} tonight={phase(t, TONIGHT_AT, 400, 'out')} uid={uid} /></g>
             {/* the sheet's axes, named faintly while the counts run: nights running down, places and time slots across */}
             <SheetAxes say={say} o={0.6 * phase(t, FILL.at, 400, 'out') * (1 - phase(t, ledgerAt, 400, 'inOut'))} />
-            <Ledger t={t} at={ledgerAt} tonightAt={TONIGHT_AT} names={['recent', 'time', 'calendar', 'weather', 'now'].map(sayB2)} col={say('col')}
-              tonight={say('tonight')} sm={sm} fig={fig} say={say} />
+            <g transform={about(zoom / ZOOM_IN)}>
+              <Ledger t={t} at={ledgerAt} tonightAt={TONIGHT_AT} names={['recent', 'time', 'calendar', 'weather', 'now'].map(sayB2)} col={say('col')}
+                tonight={say('tonight')} sm={sm} fig={fig} say={say} />
+            </g>
           </MachineSet>
         </g>
       )}
@@ -122,6 +132,7 @@ function Scene({ t, life, view, say, fig, summit: sm, uid }: SceneArgs) {
           </g>
         )
       })}
+      {t < 400 && <CountRings t={1e9} o={signals} />}
       {/* beat 2's figure, leaving */}
       <SignalsFig k={1} o={signals} text={sayBeat(2, 'signals')} />
       <Label x={nameL} y={TONIGHT_ROWS.y.garbage - 46} text={say('tonight')} size={36} anchor="start" fill="#FFB547" weight={800}

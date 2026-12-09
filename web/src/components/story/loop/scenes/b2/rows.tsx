@@ -4,8 +4,8 @@
 import type { Summit, SummitReportId } from '../../data'
 import { AGENT_COLOR } from '../../cast'
 import { tf } from '../../engine/kit'
-import { HeadChip } from './card'
-import { COL_BEAD, ROW, cellDx, cellsOf, colDx, colSpan } from './model'
+import { HeadChip, Slip } from './card'
+import { COL_BEAD, ROW, SLIP, cellDx, cellsOf, colDx, colSpan } from './model'
 import { Bead, SHADOW, WOOD } from './props'
 import { stateOf } from './beads'
 
@@ -14,21 +14,22 @@ export function Rail({ x = ROW.x, y, s = ROW.s, k = 1, cols = false }: { x?: num
   if (k <= 0) return null
   if (cols) {
     // beat 2's rows: one length of wood under each vessel's column, its beads seated in sockets
-    const top = y + 8 * s
+    // a length of wood a vessel's group, the beads (radius 15 x COL_BEAD) seated in its top
+    const r = 15 * COL_BEAD, top = y + (r - 10) * s
     return (
       <g opacity={k}>
         {[0, 1, 2, 3, 4].map((b) => {
           const [a, z] = colSpan(b)
-          const x0 = x + s * (a - 24), w = s * (z - a + 48)
+          const x0 = x + s * (a - r - 8), w = s * (z - a + 2 * r + 16)
           return (
             <g key={b}>
-              <rect x={x0 + 4 * s} y={top + 24 * s} width={w} height={7 * s} rx={3 * s} fill={SHADOW} opacity={0.45} />
-              <rect x={x0} y={top} width={w} height={26 * s} rx={4 * s} fill="url(#s2-rail-wood)" />
+              <rect x={x0 + 4 * s} y={top + 26 * s} width={w} height={7 * s} rx={3 * s} fill={SHADOW} opacity={0.45} />
+              <rect x={x0} y={top} width={w} height={28 * s} rx={4 * s} fill="url(#s2-rail-wood)" />
               <rect x={x0} y={top} width={w} height={3 * s} rx={1.5} fill={WOOD.lit} opacity={0.8} />
             </g>
           )
         })}
-        {Array.from({ length: 18 }, (_, i) => <ellipse key={i} cx={x + s * colDx(i)} cy={top + 2 * s} rx={17 * s} ry={5 * s} fill={WOOD.shade} />)}
+        {Array.from({ length: 18 }, (_, i) => <ellipse key={i} cx={x + s * colDx(i)} cy={top + 2 * s} rx={(r + 2) * s} ry={6 * s} fill={WOOD.shade} />)}
       </g>
     )
   }
@@ -67,8 +68,9 @@ export function CarriedRow({ id, sm, x, y, s = 1, o = 1, warm = 0, chip = 1, col
         const state = st === 'lit' && warm >= 0.5 ? 'amber' : st
         return <Bead key={c.i} x={x + s * (cols ? colDx(c.i) : cellDx(c.i))} y={y} s={(cols ? COL_BEAD : ROW.bead) * s} state={state} glow={1 + 0.4 * warm} />
       })}
-      {chip > 0 && rep && (
-        <g transform={tf(cols ? x + s * (colDx(0) - 90) : x - 466 * s, y, s)} opacity={chip}>
+      {chip > 0 && rep && cols && <Slip x={SLIP.x} y={y} o={chip} text={rep.text} />}
+      {chip > 0 && rep && !cols && (
+        <g transform={tf(x - 466 * s, y, s)} opacity={chip}>
           <HeadChip x={0} y={0} id={id} color={AGENT_COLOR[agent]} />
         </g>
       )}

@@ -26,7 +26,7 @@ export function slotAt(b: BucketId, k: number) {
 
 /** The card's place (the dark road's, large) and the smaller place the bins and the jam open at. */
 export const CARD = { x: 560, y: 262, s: 1.1 }
-export const CARD2 = { x: 600, y: 200, s: 1.0 }
+export const CARD2 = { x: 540, y: 104, s: 1.0 }
 /** Where the bins and the jam come in from: down out of the lantern's light, as the first did (SETS's lantern, 800 by 94). */
 export const PERCH: Record<'garbage' | 'traffic', { x: number; y: number }> = { garbage: { x: 800, y: 60 }, traffic: { x: 800, y: 60 } }
 /** The city's side: the calendar page, the window of sky, the city's board. */
@@ -34,16 +34,19 @@ export const WINDOW = { x: MACHINE_BAYS.buckets.cityArch.x, y: MACHINE_BAYS.buck
 export const CITY = { calendar: { x: WINDOW.x - 30, y: WINDOW.y + 4 }, sky: { x: WINDOW.x + 34, y: WINDOW.y - 74 }, board: { x: WINDOW.x + 34, y: WINDOW.y + 48 } }
 
 /** The three rows (step 2): RowStrip-like, centre x, each report's y, cells at scale ROW_S. */
-export const ROW = { x: 800, s: 1.0, bead: 0.72, y: { garbage: 286, traffic: 344, dark: 402 } as Record<SummitReportId, number> }
-/** Beat 2's rows: each bead in the column under the vessel it came from (a group centred on its vessel), PITCH apart,
- *  a bead at COL_BEAD (15 x 1: big enough to count). Beat 3's rows keep cellDx's compact strip. */
-export const PITCH = 40
-export const COL_BEAD = 1
+export const ROW = { x: 800, s: 1.0, bead: 0.72, y: { garbage: 340, traffic: 416, dark: 492 } as Record<SummitReportId, number> }
+/** Beat 2's rows (list 8): beads large enough to count (COL_BEAD 1.6), PITCH apart inside a vessel's group, the five
+ *  groups GAP further apart so the grouping reads, in the vessels' order left to right from ROW_L. Beat 3's rows keep
+ *  cellDx's compact strip. */
+export const PITCH = 45
+export const COL_BEAD = 1.27
+const GAP = 20
+const ROW_L = 560
 const GROUPS = [6, 3, 3, 3, 3]
 export function colDx(i: number): number {
   let n = 0
   for (let b = 0; b < GROUPS.length; b++) {
-    if (i < n + GROUPS[b]) return JARS[b].x - ROW.x + (i - n - (GROUPS[b] - 1) / 2) * PITCH
+    if (i < n + GROUPS[b]) return ROW_L - ROW.x + i * PITCH + b * GAP
     n += GROUPS[b]
   }
   return 0
@@ -66,7 +69,9 @@ export function cellDx(i: number): number {
 }
 export const rowCell = (id: SummitReportId, i: number) => ({ x: ROW.x + colDx(i), y: ROW.y[id] })
 /** The report's brass plate at the row's head, left of the first column. */
-export const rowHead = (id: SummitReportId) => ({ x: ROW.x + colDx(0) - 90, y: ROW.y[id] })
+export const rowHead = (id: SummitReportId) => ({ x: SLIP.x, y: ROW.y[id] })
+/** Each row's report as a slip of paper at its start (M7 #6: input, reader and output in one picture). */
+export const SLIP = { x: 295, w: 410, h: 72 }
 
 // ---------------------------------------------------------------- the 18 cells
 
@@ -186,10 +191,14 @@ export const ARRIVE: Record<'garbage' | 'traffic', { at: number; dur: number }> 
 /** The bucket each source drops into (a piece from the card, or the city's own things). */
 export const TARGET: Record<'place' | 'time' | 'words', BucketId> = { place: 'recent', time: 'time', words: 'now' }
 
-/** The figure ("18 signals") lands. */
-export const SIGNALS_AT = 13200
+/** The last beat (list 8): the top row's 18 light one after another under a number ticking 1 to 18, then the other two
+ *  rows at once (the same), then "18 signals" lands. */
+export const COUNT_AT = 13250
+export const COUNT_GAP = 70
+export const OTHERS_AT = COUNT_AT + 18 * COUNT_GAP + 200
+export const SIGNALS_AT = OTHERS_AT + 450
 export const STEP1_END = 8000
-export const STEP2_END = 14000
+export const STEP2_END = SIGNALS_AT + 700
 
 // ---------------------------------------------------------------- a bead's path through both steps
 
@@ -244,10 +253,10 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
   const hidden: BeadAt = { x: slot.x, y: slot.y, s: IN_VESSEL, o: 0, sx: 1, sy: 1, shown: false, inRow: 0 }
   if (t < sp.at) return hidden
   // rising into the row: by bucket, as a group (Recent first), each bead 400 ms (or 300 for the faster passes)
-  const b = JARS.findIndex((q) => q.id === c.bucket)
   // the dark road's row fills one vessel at a time, left to right, each bead on an arc with a small overshoot (list 7)
-  const riseDur = pass.id === 'dark' ? 480 : pass.rowDur >= 800 ? 400 : 300
-  const riseAt = pass.id === 'dark' ? pass.rowAt + b * 300 + c.k * 70 : pass.rowAt + rush(b, 5, pass.rowDur - riseDur, 5) + c.k * 24
+  const riseDur = pass.id === 'dark' ? 460 : pass.rowDur >= 800 ? 400 : 300
+  // a left-to-right wave, column by column, each bead on a short arc out of its vessel (list 8)
+  const riseAt = pass.id === 'dark' ? pass.rowAt + c.i * 80 : pass.rowAt + (c.i * (pass.rowDur - riseDur)) / 17
   const hov = pass.id === 'dark' && c.moved ? HOVER[c.key] : undefined
   const held = hov ? phase(t, sp.at + sp.dur + 120, 420, 'inOut') : 0
   const restAt = hov ? { x: lerp(slot.x, hov.x, held), y: lerp(slot.y, hov.y, held) - 30 * Math.sin(Math.PI * held) } : slot
@@ -255,7 +264,7 @@ export function beadAt(t: number, pass: Pass, c: Cell, cells: Cell[]): BeadAt {
   if (t >= riseAt) {
     const p = c01((t - riseAt) / riseDur)
     const u = pass.id === 'dark' ? 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2 : 1 - (1 - p) ** 3
-    const pt = arcPt(restAt, cell, u, pass.id === 'dark' ? 0.3 : 0.12)
+    const pt = arcPt(restAt, cell, u, pass.id === 'dark' ? 0.22 : 0.12)
     const s = lerp(restS, COL_BEAD * ROW.s, u)
     return { x: pt.x, y: pt.y, s, o: 1, sx: 1, sy: 1, shown: true, inRow: u }
   }
@@ -288,9 +297,8 @@ export const SHOTS: Shot[] = [
   { at: 600, x: 600, y: 262, zoom: 1.9 },
   { at: 2600, x: 820, y: 450, zoom: 1.06, ease: 'inOut' },
   { at: 8300, x: 820, y: 450, zoom: 1.06 },
-  { at: 9300, x: 514, y: 425, zoom: 0.99, ease: 'inOut' },
-  { at: 12800, x: 514, y: 425, zoom: 0.99 },
-  { at: 14200, x: 514, y: 400, zoom: 0.99, ease: 'inOut' },
+  // step 2: one eased move out to the whole room, the right arch inside the frame; no sideways slide after it
+  { at: 9500, x: 800, y: 450, zoom: 1, ease: 'inOut' },
 ]
 /** A scene point as the stage sees it through a shot (the stage's centre is the safe area's, 800 by 450). */
 export const onStage = (p: { x: number; y: number; s: number }, sh: Shot) =>
