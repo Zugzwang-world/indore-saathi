@@ -78,6 +78,7 @@ export function Tonight({ t, life, view, uid }: { t: number; life: number; view:
   const [bx, by] = landing(t, M.landed)
   const k = (glassW(at.s) / WIN.w) * breathe
   const W = mix(view.w * 1.3, WIN.w, close), H = mix(view.h * 1.3, WIN.h, close)
+  const soft = Math.min(1, 1.6 * Math.sin(Math.PI * close)) // softest mid-fold, sharp again as the frame closes on it
   const f = WIN.w * 0.09 // ART's frame, in the picture's own units
   const x0 = FOLD.x - WIN.w / 2, y0 = FOLD.y - WIN.h / 2
   // Its light: on as it becomes one night, one pulse that ripples out, brightest once it rests.
@@ -87,6 +88,12 @@ export function Tonight({ t, life, view, uid }: { t: number; life: number; view:
     <g transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${(k * bx).toFixed(4)} ${(k * by).toFixed(4)}) translate(${-FOLD.x} ${-FOLD.y})`}>
       <defs>
         <clipPath id={`${uid}-win`}><rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} /></clipPath>
+        {/* List 13: as it folds, its edges dissolve into the loop's sky (a soft oval), and the frame forms once it is one night. */}
+        <radialGradient id={`${uid}-feather`}><stop offset={0.5} stopColor="#fff" /><stop offset={1} stopColor="#000" /></radialGradient>
+        <mask id={`${uid}-soft`} maskUnits="userSpaceOnUse" x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H}>
+          <rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} fill={`url(#${uid}-feather)`} />
+          <rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} fill="#fff" opacity={1 - soft} />
+        </mask>
       </defs>
       {glow > 0.01 && <Glow x={FOLD.x} y={FOLD.y} r={WIN.w * 1.25} color={LAMP.amber} k={glow} />}
       <g opacity={close}>
@@ -95,7 +102,7 @@ export function Tonight({ t, life, view, uid }: { t: number; life: number; view:
         <rect x={x0 - f * 1.6} y={y0 + WIN.h + f * 0.6} width={WIN.w + f * 3.2} height={f * 1.1} rx={4} fill={WOOD.base} />
         <rect x={x0 - f * 1.6} y={y0 + WIN.h + f * 0.6} width={WIN.w + f * 3.2} height={f * 0.35} fill={LAMP.warm} opacity={0.7} />
       </g>
-      <g clipPath={`url(#${uid}-win)`}>
+      <g clipPath={`url(#${uid}-win)`} mask={close > 0 && close < 1 ? `url(#${uid}-soft)` : undefined}>
         <BccSet time="night" lamp={1} calm={1} view={view} uid={`${uid}-eve`} />
         {TICKS.map((q, i) => <Tick key={i} x={q.at.x} y={q.at.y} color={q.color} o={1 - dim} />)}
         <rect x={FOLD.x - W / 2} y={FOLD.y - H / 2} width={W} height={H} fill={TIME.firstLight.sky[0][1]} opacity={0.38 * dim * (1 - close)} />
