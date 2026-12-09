@@ -7,10 +7,40 @@
 import type { ReactNode } from 'react'
 import { LABEL, LAMP, GLASS, TIME } from '../../art'
 import { figs } from '../../figs'
-import { phase } from '../../kit'
+import { Glow, phase } from '../../kit'
 import type { Summit } from '../../data'
 import { beadState, dayOf } from './row'
-import { Bucket } from '../../cast'
+import { Icon } from '../../cast'
+import { Bead, WOOD } from '../b2/props'
+
+/** A ledger row as a thing on the counter (ART's chapter pass): a wooden rail a vessel's group, its 18 marbles seated in
+ *  it; `warm` turns the lit ones amber (tonight's). */
+const GROUPS5 = [[0, 5], [6, 8], [9, 11], [12, 14], [15, 17]]
+/** Plain column icons (M7 #6), 16-unit line drawings: a report, a clock, a calendar page, a cloud, a skyline. */
+const PLAIN: Record<BucketId, string> = {
+  recent: 'M4 1.5h8v13H4zM6 5h4M6 8h4M6 11h2.5',
+  time: 'M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M8 4.5V8l2.5 1.5',
+  calendar: 'M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3',
+  weather: 'M4.5 12.5h7a3 3 0 0 0 0-6a4 4 0 0 0-7.6 1.2A2.4 2.4 0 0 0 4.5 12.5z',
+  now: 'M1.5 14.5h13M3 14.5V8h3v6.5M6 14.5V4h4v10.5M10 14.5V7h3v7.5',
+}
+function LedgerRow({ y, x: vals, warm = false }: { y: number; x: number[]; warm?: boolean }) {
+  const r = LEDGER.r
+  return (
+    <g>
+      {GROUPS5.map(([a, z]) => (
+        <g key={a}>
+          <rect x={lx(a) - r - 5} y={y + 2} width={lx(z) - lx(a) + 2 * r + 10} height={12} rx={3} fill={WOOD.shade} />
+          <rect x={lx(a) - r - 5} y={y + 2} width={lx(z) - lx(a) + 2 * r + 10} height={2.5} rx={1} fill={WOOD.base} />
+        </g>
+      ))}
+      {vals.map((v, i) => {
+        const st = beadState(v, i)
+        return <Bead key={i} x={lx(i)} y={y} s={r / 15} state={st === 'lit' ? (warm ? 'amber' : 'lit') : 'dark'} glow={warm ? 0.7 : 0.35} rest={false} />
+      })}
+    </g>
+  )
+}
 import type { BucketId } from '../../data'
 
 const H = figs.history
@@ -78,58 +108,51 @@ export function Ledger({ t, at, tonightAt, names, col, tonight, sm, fig, say }: 
   if (k <= 0) return null
   const S = LEDGER.strip
   const tonightX = sm.evening.date ? xOf(sm.evening.date) : S.r + 90
-  // the history's rows, batched: lit, dark, bars
-  let lit = '', dark = '', bars = ''
-  ROWS.forEach((row, j) => {
-    const y = rowY(j)
-    row.x.forEach((v, i) => { const d = dot(lx(i), y, LEDGER.r); if (beadState(v, i) === 'lit') lit += d; else dark += d })
-    const w = (LEDGER.barMax * (row.y ?? 0)) / yMax
-    if (w > 0) bars += `M${LEDGER.barX} ${r1(y - 6)}h${r1(w)}v12h${r1(-w)}z`
-  })
   const reps = sm.reports
   const tonO = (i: number) => phase(t, tonightAt + i * 140, 450, 'out')
   const tiers = LEDGER.tiers
   return (
     <g opacity={k}>
       {/* the board under it all, so the bay's arches do not cut the table */}
-      <rect x={-30} y={256} width={1660} height={rowY(ROWS.length + 2) + 34 - 256} rx={10} fill={TIME.machine.far} opacity={0.94} />
+      {/* a band in front of the wall (the wall stays behind it, so the scale reads) */}
+      <rect x={110} y={262} width={1380} height={rowY(ROWS.length + 2) + 34 - 262} rx={14} fill={TIME.machine.far} opacity={0.86} />
+      <Glow x={800} y={560} r={760} color={LAMP.warm} k={0.15} />
+      <Glow x={(LEDGER.x0 + lx(17)) / 2} y={rowY(ROWS.length + 1)} r={420} color={LAMP.glass} k={0.35 * tonO(1)} />
       {/* the strip: the half year, its event nights, and tonight past its end */}
-      <rect x={S.l} y={S.y} width={S.r - S.l} height={S.h} rx={S.h / 2} fill={GLASS.dark} stroke={GLASS.reflect} strokeOpacity={0.4} strokeWidth={1} />
+      <rect x={S.l} y={S.y} width={S.r - S.l} height={S.h} rx={S.h / 2} fill={WOOD.shade} />
+      <rect x={S.l + 4} y={S.y} width={S.r - S.l - 8} height={3} rx={1.5} fill={WOOD.base} />
       {(sm.history.events ?? []).map((e) => <circle key={e.date} cx={r1(xOf(e.date) + 2.4)} cy={S.y + S.h / 2} r={2 + 1.6 * e.size} fill="#FFE2A8" opacity={0.95} />)}
       <circle cx={tonightX} cy={S.y + S.h / 2} r={11} fill={LAMP.amber} />
       <circle cx={tonightX} cy={S.y + S.h / 2} r={22} fill={LAMP.amber} opacity={0.25} />
       <Text x={tonightX} y={S.above} lines={[tonight]} amber />
       <Text x={S.l} y={S.below} lines={[fig('HISTORY_FROM_SHORT')]} anchor="start" muted />
-      <Text x={S.r} y={S.below} lines={[fig('HISTORY_TO_SHORT')]} anchor="end" muted />
+      <Text x={S.r - 24} y={S.below} lines={[fig('HISTORY_TO_SHORT')]} anchor="end" muted />
       <Text x={tonightX} y={S.below} lines={[say('tonight_day')]} amber />
       {/* the five names over their columns: Weather a tier up, so no two names share a line's room */}
       {/* the five vessels of beat 2 as the columns' heads, on one tier */}
       {(['recent', 'time', 'calendar', 'weather', 'now'] as BucketId[]).map((id, b) => (
-        <Bucket key={id} x={groupX[b]} y={tiers[0]} s={0.34} id={id} lit={0.5} />
+        <g key={id} transform={`translate(${groupX[b]} ${tiers[0] - 18})`}><Icon d={PLAIN[id]} size={44} color={LABEL.cream} w={1.6} /></g>
       ))}
       <Text x={LEDGER.barX} y={tiers[0]} lines={[col.slice(0, col.indexOf(' ')), col.slice(col.indexOf(' ') + 1)]} anchor="start" amber />
       {/* the rows: the night once, the place, the lights, the slot, the bar */}
-      <path d={dark} fill={GLASS.dark} stroke={GLASS.reflect} strokeWidth={0.8} strokeOpacity={0.35} />
-      <path d={lit} fill="#FFE2A8" />
-      <path d={bars} fill={LAMP.amber} opacity={0.9} />
       {ROWS.map((row, j) => (
         <g key={j}>
+          <LedgerRow y={rowY(j)} x={row.x} />
           <Text x={LEDGER.labelR} y={rowY(j) + 11} lines={[`${dayOf(row.date)} · ${row.place} · ${short(row.slot)}`]} anchor="end" weight={700} />
+          {/* reports that night, as the number (the file's own count) */}
+          <Text x={LEDGER.barX + 52} y={rowY(j) + 11} lines={[String(row.y ?? 0)]} amber weight={900} />
         </g>
       ))}
       {/* tonight: the newest lines, warm */}
       {reps.map((rep, i) => {
         const y = rowY(ROWS.length + i), o = tonO(i)
         if (o <= 0 || !rep.values) return null
-        let l = '', d = ''
-        rep.values.after.forEach((v, c) => { const p = dot(lx(c), y, LEDGER.r); if (beadState(v, c) === 'lit') l += p; else d += p })
         return (
           <g key={rep.id} opacity={o}>
-            <rect x={LEDGER.x0 - 24} y={y - 20} width={lx(17) - LEDGER.x0 + 48} height={40} rx={8} fill={LAMP.amber} opacity={0.16} />
-            <path d={d} fill={GLASS.dark} stroke={LAMP.amber} strokeWidth={0.8} strokeOpacity={0.5} />
-            <path d={l} fill={LAMP.amber} />
+            <rect x={LEDGER.x0 - 24} y={y - 22} width={lx(17) - LEDGER.x0 + 48} height={44} rx={8} fill={LAMP.glass} opacity={0.2} />
+            <LedgerRow y={y} x={rep.values.after} warm />
             {i === 0 && <Text x={LEDGER.labelR} y={y - 40} lines={[tonight]} anchor="end" amber />}
-            <Text x={LEDGER.labelR} y={y + 11} lines={[`${rep.place} · ${short(rep.slot)}`]} anchor="end" amber weight={800} />
+            <Text x={LEDGER.labelR} y={y + 11} lines={[`${rep.place} · ${short(rep.slot)}`]} anchor="end" amber weight={900} />
           </g>
         )
       })}

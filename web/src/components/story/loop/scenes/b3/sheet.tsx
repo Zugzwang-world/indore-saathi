@@ -50,7 +50,7 @@ function StripTile({ id }: { id: string }) {
 
 /** The sheet at fill k (0..1 of its strips lit, the first lit at the first strip), the ribbon at the same k; `o` the
  *  whole; `tonight` 0..1 lights tonight's night amber. */
-export function Sheet({ k, o = 1, tonight = 0, uid }: { k: number; o?: number; tonight?: number; uid: string }) {
+export function Sheet({ k, o = 1, tonight = 0, hero = 0, uid }: { k: number; o?: number; tonight?: number; hero?: number; uid: string }) {
   if (o <= 0) return null
   const n = k * STRIP_N
   const full = Math.floor(n / STRIP.cols) // whole lines of strips lit
@@ -65,10 +65,12 @@ export function Sheet({ k, o = 1, tonight = 0, uid }: { k: number; o?: number; t
           <rect x={SHEET_BOX.x} y={SHEET_BOX.y + full * STRIP.pitchY} width={SHEET_BOX.w * part} height={STRIP.pitchY} />
         </clipPath>
       </defs>
-      {/* the sheet's backing: dark, its strips waiting faintly */}
-      <rect x={SHEET_BOX.x - 8} y={SHEET_BOX.y - 6} width={SHEET_BOX.w + 16} height={STRIP_ROWS * STRIP.pitchY + 12} rx={4} fill={TIME.machine.far} opacity={0.85} />
-      <rect x={SHEET_BOX.x} y={SHEET_BOX.y} width={SHEET_BOX.w} height={STRIP_ROWS * STRIP.pitchY} fill={`url(#${pid})`} opacity={0.16} />
+      {/* the block grows down the night axis as the nights tick (list 8: 35 days and 180 in proportion); nothing waits */}
+      <rect x={SHEET_BOX.x - 8} y={SHEET_BOX.y - 6} width={SHEET_BOX.w + 16} height={Math.max(1, full + (part > 0 ? 1 : 0)) * STRIP.pitchY + 12} rx={4} fill={TIME.machine.far} opacity={0.85} />
       {k > 0 && <rect x={SHEET_BOX.x} y={SHEET_BOX.y} width={SHEET_BOX.w} height={STRIP_ROWS * STRIP.pitchY} fill={`url(#${pid})`} clipPath={`url(#${pid}-lit)`} />}
+      {/* the one row, gold, the reference in the wall */}
+      {hero > 0 && <rect x={stripAt(0).x - STRIP.colW / 2 + 4} y={SHEET_BOX.y} width={STRIP.colW - 8} height={STRIP.pitchY} rx={3} fill="none" stroke={LAMP.amber} strokeWidth={2.5} opacity={hero} />}
+      {hero > 0 && <rect x={stripAt(0).x - STRIP.colW / 2 + 4} y={SHEET_BOX.y} width={STRIP.colW - 8} height={STRIP.pitchY} rx={3} fill={LAMP.amber} opacity={0.35 * hero} />}
       {/* the newest line, where tonight's rows come from, warms as they leave it */}
       <rect x={SHEET_BOX.x} y={SHEET_BOX.y + (STRIP_ROWS - 1) * STRIP.pitchY} width={SHEET_BOX.w} height={STRIP.pitchY} fill={LAMP.amber} opacity={0.35 * tonight} />
     </g>

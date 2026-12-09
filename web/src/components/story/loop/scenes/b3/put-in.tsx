@@ -5,11 +5,14 @@
 // the arch on its own arc, at its own speed (pourAt).
 import { Bin, Pin, Citizen, Electrician, CarriedLadder, carryLadder, pointAt } from '../../cast'
 import { NightTile } from '../../cast'
-import { BRASS, CLAY, LAMP, alpha } from '../../art'
+import { BRASS, CLAY, LABEL, LAMP, PAPER, alpha } from '../../art'
+import { figs } from '../../figs'
 import { phase } from '../../kit'
 import { Label } from '../b2/props'
 import { POUR, UNIT } from './history'
-import { U } from './row'
+import { U, dayOf } from './row'
+/** The venue's name for its pin: the summit's place, its first word. */
+const BCC = (figs.history.rows.find((r) => r.place.startsWith('BCC'))?.place ?? '').split(' ')[0]
 import { cellDx } from '../b2/model'
 
 /** The six, in the order they arrive (STUDY 11's group offsets over 2,400 ms from 1,700). Three over three. */
@@ -17,7 +20,7 @@ import { cellDx } from '../b2/model'
  *  cloud overhead, the venue at the street's end, a bin filling as people pass at the kerb, people and crews in front.
  *  (x, y) the thing; (lx, ly) its name, once. */
 export const INGREDIENTS = [
-  { key: 'places_real', at: 1500, x: 450, y: 420, lx: 450, ly: 548 },
+  { key: 'places_real', at: 900, x: 450, y: 420, lx: 450, ly: 548 },
   { key: 'festivals', at: 2900, x: 800, y: 404, lx: 800, ly: 330 },
   { key: 'monsoon', at: 4300, x: 1150, y: 270, lx: 1150, ly: 418 },
   { key: 'events', at: 4500, x: 800, y: 548, lx: 800, ly: 640 },
@@ -42,14 +45,17 @@ const STREET = (() => {
   side(300, 640, 1); side(1300, 960, -1)
   return { roofs: roofs.join(''), wins: wins.join('') }
 })()
-function Street({ o }: { o: number }) {
+function Street({ o, rise = 1 }: { o: number; rise?: number }) {
   if (o <= 0) return null
   return (
     <g opacity={o}>
       <path d="M330 720L700 520H900L1270 720Z" fill="#1A1430" />
       <path d="M800 528V716" stroke="#3A2F55" strokeWidth={4} strokeDasharray="18 16" />
-      <path d={STREET.roofs} fill="#241B3C" />
-      <path d={STREET.wins} fill={LAMP.glass} opacity={0.55} />
+      {/* the houses rise during the push (list 8: no dead frame) */}
+      <g transform={rise < 1 ? `translate(0 ${(60 * (1 - rise)).toFixed(1)})` : undefined} opacity={rise}>
+        <path d={STREET.roofs} fill="#241B3C" />
+        <path d={STREET.wins} fill={LAMP.glass} opacity={0.55} />
+      </g>
     </g>
   )
 }
@@ -60,19 +66,37 @@ const lerp = (a: number, b: number, p: number) => a + (b - a) * p
 const c01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 const fall = (p: number) => 0.4 * p + 0.6 * p * p * p
 
-function Places({ k, life }: { k: number; life: number }) {
-  const dots = [[-110, 30], [-70, -20], [80, 20], [120, -30], [-20, 50], [40, -50], [150, 40], [-140, -40]]
+/** The 56 real places (list 8): a fast left-to-right cascade of small pins across the rooftops, each dropping with a
+ *  bounce; BCC's, at the street's end, named. Relative to the ingredient's anchor (450, 420). */
+const PIN_D = 'M0 0C-5 -7 -10 -12 -10 -18A10 10 0 1 1 10 -18C10 -12 5 -7 0 0Z'
+const PINS = (() => {
+  const n = figs.history.places
+  const out: { x: number; y: number; bcc: boolean }[] = []
+  const half = Math.floor((n - 1) / 2)
+  for (let i = 0; i < half; i++) out.push({ x: 296 + (350 * i) / (half - 1), y: 418 + (i % 2) * 30 + ((i * 7) % 3) * 5, bcc: false })
+  out.push({ x: 800, y: 500, bcc: true })
+  const rest = n - 1 - half
+  for (let i = 0; i < rest; i++) out.push({ x: 956 + (350 * i) / (rest - 1), y: 418 + (i % 2) * 30 + ((i * 5) % 3) * 5, bcc: false })
+  return out
+})()
+function Places({ k, bcc }: { k: number; life: number; bcc: string }) {
+  const ms = k * 1300
   return (
-    <g>
-      {dots.map(([dx, dy], i) => {
-        const on = c01((k - 0.1 - i * 0.07) * 4)
-        return <circle key={i} cx={dx} cy={dy} r={5} fill={LAMP.amber} opacity={on * (0.6 + 0.3 * Math.sin(life / 500 + i))} />
+    <g transform="translate(-450 -420)">
+      {PINS.map((p, i) => {
+        const u = c01((ms - i * 18) / 300)
+        if (u <= 0) return null
+        const drop = fall(Math.min(1, u / 0.7))
+        const b = u > 0.7 ? Math.sin(Math.PI * (u - 0.7) / 0.3) : 0
+        const s = p.bcc ? 1.5 : 0.8
+        return (
+          <g key={i} transform={`translate(${p.x} ${(p.y - 70 * (1 - drop)).toFixed(1)}) scale(${(s * (1 + 0.12 * b)).toFixed(3)} ${(s * (1 - 0.22 * b)).toFixed(3)})`}>
+            <path d={PIN_D} fill={LAMP.amber} />
+            <circle cx={0} cy={-18} r={3.6} fill="#FFF6DC" />
+          </g>
+        )
       })}
-      {[-50, 0, 50].map((dx, j) => {
-        const d = c01((k - j * 0.12) * 2.4)
-        const sq = d >= 1 ? 1 : d > 0.8 ? 1 - 0.12 * Math.sin(Math.PI * (d - 0.8) / 0.2) : 1
-        return <g key={j} transform={`translate(${dx} ${lerp(-90, j === 1 ? -14 : 0, fall(Math.min(1, d / 0.8)))}) scale(${1 / sq} ${sq})`} opacity={c01(d * 3)}><Pin x={0} y={0} s={0.9} /></g>
-      })}
+      {ms > PINS.length * 18 && <Label x={826} y={474} text={bcc} size={32} weight={900} anchor="start" o={c01((ms - PINS.length * 18) / 300)} />}
     </g>
   )
 }
@@ -88,7 +112,14 @@ function Festival({ k }: { k: number }) {
         const on = c01((k - i * 0.08) * 5)
         return <g key={i}><circle cx={x} cy={y + 8} r={14} fill={LAMP.amber} opacity={0.25 * on} /><circle cx={x} cy={y + 8} r={6} fill={on > 0.5 ? '#FFE7B8' : '#4A3A5A'} /></g>
       })}
-      {[-40, 0, 40].map((dx, j) => <NightTile key={j} x={dx} y={40} s={0.9} kind={j === 1 ? 'festival' : 'plain'} lit={j === 1 ? k : 0.3} />)}
+      {/* a date leaf hung from the string: the three festivals as text dates (list 8; no symbol) */}
+      <g opacity={c01((k - 0.5) * 3)}>
+        <path d="M-158 -44L-250 70" stroke={BRASS.shade} strokeWidth={2} />
+        <rect x={-500} y={70} width={380} height={118} rx={5} fill={PAPER.base} />
+        <text fontFamily={LABEL.font} fontWeight={800} fontSize={26} fill="#2A1D14" textAnchor="middle">
+          {figs.history.festivals.map((f, i) => <tspan key={f.name} x={-310} y={106 + i * 34}>{`${f.name} · ${dayOf(f.from)}`}</tspan>)}
+        </text>
+      </g>
     </g>
   )
 }
@@ -167,7 +198,7 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
       <defs>
         <radialGradient id="s2-lead"><stop offset="0" stopColor="#FFB547" stopOpacity={0.55} /><stop offset="1" stopColor="#FFB547" stopOpacity={0} /></radialGradient>
       </defs>
-      <Street o={phase(t, 520, 380, 'out') * (1 - phase(t, 8000, 600, 'in'))} />
+      <Street o={phase(t, 520, 380, 'out') * (1 - phase(t, 8000, 600, 'in'))} rise={phase(t, 450, 700, 'out')} />
       <ellipse cx={UNIT.x} cy={UNIT.y} rx={360} ry={170} fill="url(#s2-lead)" opacity={0.8 * gather} />
       {INGREDIENTS.map((g, i) => {
         const p = phase(t, g.at, 500, 'out')
@@ -190,7 +221,7 @@ export function PutIn({ t, life, say }: { t: number; life: number; say: (k: stri
         const rise = (1 - p) * 30
         const draw = () => {
           switch (g.key) {
-            case 'places_real': return <Places k={act} life={life} />
+            case 'places_real': return <Places k={act} life={life} bcc={BCC} />
             case 'festivals': return <Festival k={act} />
             case 'monsoon': return <Monsoon k={act} t={t} />
             case 'events': return <Venue k={act} />

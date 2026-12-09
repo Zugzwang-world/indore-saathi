@@ -42,6 +42,8 @@ const CALLOUTS = AMBER3.map((key) => ({ key, ...HOVER[key] }))
 /** The one comparison kept at the hold (the lead's list 3): the city's own act, the last to land. The other two tick
  *  from before to after as they land, then their numbers go and their amber beads keep the change. */
 const KEEP = 'backlog'
+/** "From the city" captions the window the city's things leave from (list 8: it names the tokens, not a vessel). */
+const CITY_CAP = { x: WINDOW.x - 80, y: 178 }
 
 /** The city adds what it knows, as an act (the lead's list 4): an object leaves the window on an arc, lands on its
  *  vessel's mouth with a small squash and bounce, and sinks in. `dur` the flight; `lift` the arc; `drift` eases it like
@@ -86,7 +88,7 @@ function CityAct({ t }: { t: number }) {
   return (
     <g>
       <Dropped t={t} at={c - 150} dur={650} from={{ x: WINDOW.x - 40, y: WINDOW.y + 60 }} to={{ x: cal.x, y: cal.y + 6 }} lift={0.3}><Page /></Dropped>
-      <Dropped t={t} at={c + 200} dur={900} from={{ x: WINDOW.x + 10, y: WINDOW.y - 20 }} to={{ x: sky.x, y: sky.y + 4 }} lift={0.12} drift><Cloud /></Dropped>
+      <Dropped t={t} at={c + 200} dur={900} from={{ x: WINDOW.x + 44, y: WINDOW.y - 48 }} to={{ x: sky.x, y: sky.y + 4 }} lift={0.12} drift><Cloud /></Dropped>
     </g>
   )
 }
@@ -101,7 +103,7 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
     <g>
       <CityAct t={t} />
       <Label x={CARD.x} y={CARD.y + 162} text={say('from_report')} size={36} weight={800} o={leave * phase(t, 2700, 400, 'out')} />
-      <Label x={WINDOW.x - 104} y={206} text={say('from_city')} size={40} anchor="end" weight={800} o={leave * phase(t, PASSES.dark.city - 500, 360, 'out')} />
+      <Label x={CITY_CAP.x} y={CITY_CAP.y} text={say('from_city')} size={38} weight={800} o={leave * phase(t, PASSES.dark.city - 500, 360, 'out')} />
       {CALLOUTS.map((c) => {
         const m = dark.moved.find((q) => q.key === c.key)
         if (!m) return null
@@ -110,8 +112,8 @@ export function Apart({ t, sm, say }: { t: number; sm: Summit; say: (k: string) 
         return (
           <g key={c.key} opacity={leave * phase(t, held - 200, 300, 'out')}>
             {/* the brief's two sub-captions only: a moved signal is named only where it is the one comparison */}
-            {c.key === KEEP && <Label x={c.x} y={c.y - 40} text={m.name} size={32} weight={800} />}
-            {c.key === KEEP && <Callout x={c.x + 34} y={c.y - 42} anchor="start" name="" before={String(m.before)} after={String(m.after)} k={phase(t, held, 500, 'linear')} pair />}
+            {c.key === KEEP && <Label x={c.x} y={c.y - 52} text={m.name} size={32} weight={800} />}
+            {c.key === KEEP && <Callout x={c.x + 46} y={c.y - 42} anchor="start" name="" before={String(m.before)} after={String(m.after)} k={phase(t, held, 500, 'linear')} />}
           </g>
         )
       })}
