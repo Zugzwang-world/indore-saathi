@@ -10,7 +10,7 @@ import type { AgentId } from '../../../../../../shared/types'
 import type { SceneArgs } from '../../engine/types'
 import { CHIEF, Label, LAMP, NIGHT } from '../../art'
 import {
-  BinBag, Chief, Citizen, CrewCart, EMPTY_BIN, Electrician, Ladder, Patrol, RELIGHT, SanitationCrew, TrafficPolice, Volunteer, emptyBin, handAt,
+  BinBag, Chief, Citizen, chiefPlace, CrewCart, EMPTY_BIN, Electrician, Ladder, Patrol, RELIGHT, SanitationCrew, TrafficPolice, Volunteer, emptyBin, handAt,
   inPool, openGate, relight, roadWomanAtEase, walkBeside, type PersonProps,
 } from '../../cast'
 import { Camera, Glow, Layer, lensAt, phase, type Shot } from '../../kit'
@@ -132,9 +132,16 @@ export function CrewsFirst(a: SceneArgs) {
   const grow = lens.zoom / MAP.zoom
   const push = phase(u, PUSH, CUT - PUSH, 'inOut')
   const others = 1 - phase(u, PUSH, 300, 'inOut')
-  // the chief's arm goes up towards each crew's place as he sends it
-  const gest = placed.reduce((m, { j }) => Math.max(m, bump(u, PLACE_AT + j * PLACE_GAP - 120, FLY + 260)), 0)
-  const hand = { x: CHIEF_AT.x - 100 * CHIEF_AT.s, y: CHIEF_AT.y - (176 + 60 * gest) * CHIEF_AT.s }
+  // CAST-T's chiefPlace: for the crew going now, his hand rises palm down and presses it onto its place as he dips
+  const endOf = (id: string) => {
+    const pl = CITY_ANCHORS[id] ?? CITY_ANCHORS.bcc, sd = STAND[id] ?? { dx: 0, dy: 0 }
+    const at = onFrame(lens, 0.5, pl.x, pl.y)
+    return { x: at.x + sd.dx * grow, y: at.y + sd.dy * grow }
+  }
+  const now = [...placed].reverse().find(({ j }) => u >= PLACE_AT + j * PLACE_GAP - 250)
+  const act = now ? chiefPlace(u, PLACE_AT + now.j * PLACE_GAP - 250, CHIEF_AT, endOf(now.d.place_id)) : null
+  const gest = act ? Math.max(0, Math.min(1, ((act.pose.armF ?? 12) - 12) / 78)) : 0
+  const hand = { x: CHIEF_AT.x + 60 * CHIEF_AT.s, y: CHIEF_AT.y - (150 + 70 * gest) * CHIEF_AT.s }
   return (
     <g>
       {dis < 1 && (
@@ -146,7 +153,7 @@ export function CrewsFirst(a: SceneArgs) {
           {/* The chief places the crews, one at a time (S1 list 4): his mint light carries each from his raised hand on an
               arc to its pool, where it lands with a small hop; its words show large once, then a word or two by it. */}
           <g opacity={others * phase(u, 0, 300, 'out')}>
-            <Chief x={CHIEF_AT.x} y={CHIEF_AT.y} s={CHIEF_AT.s} pose={{ look: -0.8, armB: 18 + 112 * gest, armF: 14, glow: 0.65 + 0.3 * gest }} />
+            <Chief x={CHIEF_AT.x} y={CHIEF_AT.y} s={CHIEF_AT.s} pose={act ? act.pose : { look: -0.5, glow: 0.65 }} />
             <Glow x={hand.x} y={hand.y} r={70} color={CHIEF} k={0.6 * gest} />
           </g>
           {placed.map(({ d, j }) => {

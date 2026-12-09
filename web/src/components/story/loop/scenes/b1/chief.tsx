@@ -10,7 +10,7 @@ import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
 import { C } from '../../engine/kit'
 import { Label } from '../../art'
-import { AGENT_NAME, Agent, Chief, ReportCard } from '../../cast'
+import { AGENT_NAME, Agent, Chief, ReportCard, agentAct } from '../../cast'
 import { Camera, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
 import { Bcc } from './bcc'
 import { LEN as STEP1, evening } from './reports'
@@ -138,10 +138,16 @@ function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitR
   const lean = (g.x < 800 ? 1 : -1) * (5 * reach * (1 - phase(u, land + 100, 300, 'inOut')))
   const breath = 1 + 0.012 * sway(g.x, life, 0.3)
   const arm = holds ? 150 - 50 * phase(u, land + 60, 260, 'out') : 14 + 136 * reach
+  // then a second in character (CAST-T's agentAct): a broom, a whistle, a bulb up its ladder, a torch; Women safety
+  // keeps the dark road's half in hand (beat 2 opens on it)
+  const ACT = land + 420
+  const act = u >= ACT ? agentAct(g.id, u, ACT) : null
+  const keep = g.id === 'women_safety'
   return (
     <g transform={`translate(${g.x} ${g.y + 6 * dip - 10 * hop}) rotate(${lean}) scale(1 ${breath})`}>
-      <Agent id={g.id} x={0} y={0} s={g.s} lit={lit} pose={{ armF: arm, look: holds ? 0.5 : 0.3 * reach }}
-        holding={holds ? <ReportCard id={card} x={0} y={-30} s={HOLD_S / g.s} compact /> : undefined} />
+      <Agent id={g.id} x={0} y={0} s={g.s} lit={act ? Math.max(lit, act.flare ?? 0) : lit} {...(act ?? {})}
+        pose={act ? (keep ? { ...act.pose, armF: 100 } : act.pose) : { armF: arm, look: holds ? 0.5 : 0.3 * reach }}
+        holding={holds && (!act || keep) ? <ReportCard id={card} x={0} y={-30} s={HOLD_S / g.s} compact /> : undefined} />
     </g>
   )
 }
@@ -163,7 +169,7 @@ export function OneChief(a: SceneArgs) {
     [4900, { armF: 12, armB: 12, glow: 0.7 }, 'inOut'],
   ], { armF: 80, look: 60 })
   const named = phase(u, 1500, 400, 'out')
-  const rise = phase(u, 0, 1700, 'inOut')
+  const rise = phase(u, 250, 1550, 'inOut')
   // The four that wait: unlit, breathing, glancing at the card in the chief's hands.
   const glance = reading ? 0.6 : 0
   return (
@@ -186,7 +192,7 @@ export function OneChief(a: SceneArgs) {
           const l = phase(u, PLAN[card].land - 100, 320, 'out')
           return (
             <g key={g.id}>
-              <Taker g={g} card={card} u={u} life={a.life} />
+              <g opacity={phase(u, 1150, 450, 'out')}><Taker g={g} card={card} u={u} life={a.life} /></g>
               {l > 0 && (
                 <Label x={g.x} y={g.y + 52} text={AGENT_NAME[g.id]} size={36} anchor="middle" o={l} />
               )}
