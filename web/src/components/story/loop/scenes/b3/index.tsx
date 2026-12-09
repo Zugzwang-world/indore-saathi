@@ -7,7 +7,7 @@
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { say as sayBeat, stepsOf } from '../../figs'
 import { Camera, Lights, phase } from '../../kit'
-import { MachineLights, MachineSet } from '../../sets'
+import { MachineLights, MachineSet, SHEET_BOX } from '../../sets'
 import { ROW, SHOTS as B2_SHOTS, onStage } from '../b2/model'
 import { BeadDefs, Label, MUTED } from '../b2/props'
 import { CarriedRow } from '../b2/rows'
@@ -41,6 +41,19 @@ export const SHOTS = [
   { at: SHRINK.at + SHRINK.dur, ...B3_LAST_SHOT, ease: 'inOut' as const },
 ]
 
+function SheetAxes({ say, o }: { say: (k: string) => string; o: number }) {
+  if (o <= 0) return null
+  const lx = SHEET_BOX.x - 28, ty = SHEET_BOX.y + 24, by = SHEET_BOX.y + SHEET_BOX.h
+  return (
+    <g opacity={o}>
+      <g transform={`rotate(-90 ${lx} ${ty + 90})`}><Label x={lx} y={ty + 90} text={say('unit_night')} size={30} fill={MUTED} anchor="end" /></g>
+      <path d={`M${lx - 10} ${ty + 104}V${by - 20}M${lx - 18} ${by - 32}L${lx - 10} ${by - 20}L${lx - 2} ${by - 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      <Label x={SHEET_BOX.x + 4} y={by + 34} text={`${say('unit_place')}, ${say('unit_slot').toLowerCase()}`} size={30} fill={MUTED} anchor="start" />
+      <path d={`M${SHEET_BOX.x + 330} ${by + 24}H${SHEET_BOX.x + SHEET_BOX.w}M${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 16}L${SHEET_BOX.x + SHEET_BOX.w} ${by + 24}L${SHEET_BOX.x + SHEET_BOX.w - 12} ${by + 32}`} stroke={MUTED} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+    </g>
+  )
+}
+
 /** Where tonight's rows are at t: beat 2's three leave with its bay; they come back only when the wall is done, rising
  *  into place below it, each named by its place and its time slot like every other row. */
 function rowsAt(t: number, i: number) {
@@ -72,6 +85,8 @@ function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
           <MachineSet part="history" view={view} uid={uid}>
             {/* the sheet of row strips comes up as the one row shrinks into its first strip */}
             <Sheet k={fillAt(t)} o={wallO} tonight={phase(t, TONIGHT_AT, 400, 'out')} uid={uid} />
+            {/* the sheet's axes, named faintly while the counts run: nights running down, places and time slots across */}
+            <SheetAxes say={say} o={0.6 * phase(t, FILL.at, 400, 'out') * (1 - phase(t, TONIGHT_AT, 400, 'inOut'))} />
           </MachineSet>
         </g>
       )}
