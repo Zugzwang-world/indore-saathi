@@ -11,6 +11,9 @@ import { say } from '../../../figs'
 export interface Item extends Cue { id: string; gap?: number }
 type Draft = Omit<Item, 'at'>
 
+/** Room for the probe's 100 ms frames and its 95%-opacity landing (pace.mjs measures the drawn thing). */
+const MARGIN = 200
+
 /** Lays cues end to end under the pacing rule as kit/info.tsx's paceOf reads it: gaps are landing to landing (a cue lands
  *  at at + dur); each cue starts once the one before has landed (one thing at a time) and lands once that one has had its
  *  read time (rows of one table: the first row its read time, later rows 1.4 s; a travel carries, it starts none). */
@@ -23,7 +26,7 @@ export function lay(start: number, drafts: Draft[]): Item[] {
     out.push({ ...d, at })
     land = at + d.dur
     const laterRow = d.kind === 'row' && !!d.table && seen.has(d.table)
-    need = d.off || d.kind === 'travel' ? 0 : laterRow ? PACE.row : readMs(d.words)
+    need = d.off || d.kind === 'travel' ? 0 : (laterRow ? PACE.row : readMs(d.words)) + MARGIN
     if (d.kind === 'row' && d.table) seen.add(d.table)
   }
   return out
@@ -84,9 +87,10 @@ export const W = {
   month: `× ${c.volume} ${s6('cost_month')} = ${s6('cost_about')} ₹${c.monthly_inr} ${s6('cost_a_month')}`,
 }
 
-/** How long a tile takes to land (KIT's Tile: frame, figure, label and mark, then its origin slot, where the bars grow
- *  and the voice note travels over its last 480 ms). */
-export const TILE_DUR = 1600
+/** A tile's drawing first (the voice note travels phone to pin; the two bars grow), then KIT's Tile lands whole over its
+ *  last 500 ms (figure, label, mark and origin together: Tile with dur 0), so its words are one landing at at + dur. */
+export const TILE_PRE = 900
+export const TILE_DUR = TILE_PRE + 500
 
 /** The step's cues, in order. */
 export const ITEMS: Item[] = lay(0, [

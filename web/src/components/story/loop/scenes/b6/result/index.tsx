@@ -16,11 +16,15 @@ import { Cell, PT, WEIGHT, Words, est, write } from '../../../kit/plain'
 import { MemorySky } from '../memory'
 import { Ready } from '../ready'
 import { END } from '../time'
-import { AT, COST_RATE, DUR, SHEET, TILES, TILE_DUR, type TileWords } from './cues'
+import { AT, COST_RATE, DUR, SHEET, TILES, TILE_DUR, TILE_PRE, type TileWords } from './cues'
 import { Ledger, Mic, Phone, Pin, Speaker, Spark } from './marks'
 
 const COST = round4.result.cost
 const CS = COST.s
+/** When a cue's words are whole on screen: its at + dur (the probe reads a landing there). */
+const LAND = (id: string) => AT[id] + DUR[id]
+/** How long a piece of words takes to write in (it ends on its cue's landing). */
+const WR = 450
 
 // ---- the street behind ---------------------------------------------------------------------------------------------------
 
@@ -51,12 +55,12 @@ const TILE_AT: Record<TileWords['id'], string> = { pin: 'pin', named: 'named', f
 /** Tile 1's origin: a phone, a line and a pin; the voice note (one report slip) travels from the phone to the pin as
  *  the tile lands, and the pin lights as the figure is born (KIT's Tile writes it at 25% + 500 ms of its landing). */
 function PinTrip({ x, y, w, t, at }: { x: number; y: number; w: number; t: number; at: number }): ReactElement | null {
-  const k = write(t, at, 500)
+  const k = write(t, at, 300)
   if (k <= 0) return null
   const px = x + 26, py = y + 28, qx = x + w - 34, qy = y + 52
-  const go = clamp01((t - at) / 900)
+  const go = clamp01((t - at) / TILE_PRE)
   const u = go * go * (3 - 2 * go)
-  const lit = write(t, at + 800, 300)
+  const lit = write(t, at + TILE_PRE - 100, 300)
   const lx0 = px + 22, lx1 = qx - 22
   return (
     <g opacity={k}>
@@ -80,8 +84,10 @@ function PairBars({ x, y, w, tw, t, at }: { x: number; y: number; w: number; tw:
   return (
     <g>
       {bars.map((b, i) => (
-        <Bar key={i} x={x} y={y + 18 + i * 38} w={W} h={18} value={b.value} max={max} t={t} at={at + i * 120} dur={700}
-          color={b.ours ? C.model : C.rule} label={b.name} labelSize={PT.min} labelTone={b.ours ? 'plain' : 'quiet'} />
+        <g key={i}>
+          <Bar x={x} y={y + 18 + i * 38} w={W} h={18} value={b.value} max={max} t={t} at={at} dur={TILE_PRE} color={b.ours ? C.model : C.rule} />
+          <Words x={x + W * (b.value / max) + 14} y={y + 18 + i * 38 + PT.min * 0.36} text={b.name} size={PT.min} weight={WEIGHT.head} tone={b.ours ? 'plain' : 'quiet'} o={write(t, at + TILE_PRE, 500)} />
+        </g>
       ))}
     </g>
   )
@@ -96,12 +102,12 @@ function OneTile({ tw, i, t, newest, o = 1 }: { tw: TileWords; i: number; t: num
   return (
     <g opacity={o}>
       <rect x={x} y={y} width={w} height={h} rx={16} fill={alpha('#0c0a18', 0.45)} opacity={write(t, at, 500)} />
-      <Tile x={x} y={y} w={w} h={h} figure={tw.figure} label={tw.label} mark={tw.mark} t={t} at={at} size={size} dur={TILE_DUR}
+      <Tile x={x} y={y} w={w} h={h} figure={tw.figure} label={tw.label} mark={tw.mark} t={t} at={at + TILE_PRE} size={size} dur={0}
         tone={newest ? 'bright' : 'plain'}
         origin={<Words x={0} y={102} text={tw.origin} size={PT.min} tone="quiet" />} />
       {tw.id === 'pin'
         ? <PinTrip x={slot.x} y={slot.y} w={slot.w} t={t} at={at} />
-        : <PairBars x={slot.x} y={slot.y} w={slot.w} tw={tw} t={t} at={at + TILE_DUR * 0.5} />}
+        : <PairBars x={slot.x} y={slot.y} w={slot.w} tw={tw} t={t} at={at} />}
     </g>
   )
 }
@@ -140,6 +146,7 @@ function Flow({ t, say }: { t: number; say: (k: string) => string }): ReactEleme
   const names = [say('cost_hear'), say('cost_claude'), say('cost_voice')]
   const Marks = [Mic, Spark, Speaker]
   const done = write(t, AT.stream + DUR.stream - 200, 300)
+  const wk = write(t, LAND('reports') - 400, 400)
   return (
     <g opacity={k}>
       {/* the line the reports travel along */}
@@ -150,18 +157,18 @@ function Flow({ t, say }: { t: number; say: (k: string) => string }): ReactEleme
         const gone = t >= leaveOf(i)
         return <Slip key={i} x={s.x} y={s.y} size={ROW1.slipSize} bright={!gone} o={show * (gone ? 0.55 : 1)} />
       })}
-      <Words x={ROW1.slipX} y={ROW1.names} text={`${CS.n_reports} ${say('cost_reports')}`} size={PT.body} weight={WEIGHT.head} />
+      <Words x={ROW1.slipX} y={ROW1.names} text={`${CS.n_reports} ${say('cost_reports')}`} size={PT.body} weight={WEIGHT.head} o={wk} />
       {STATIONS.map((sx, i) => {
         const M = Marks[i]
         return (
           <g key={i}>
             <M x={sx} y={ROW1.y} s={1} lit={litAt(sx)} />
-            <Words x={sx} y={ROW1.names} text={names[i]} size={PT.min} tone="quiet" anchor="middle" />
+            <Words x={sx} y={ROW1.names} text={names[i]} size={PT.min} tone="quiet" anchor="middle" o={wk} />
           </g>
         )
       })}
       <Ledger x={LEDGER.x} y={ROW1.y} s={1} lit={Math.max(litAt(LEDGER.x), 0.6 * done)} fill={arrived / N} />
-      <Words x={LEDGER.x} y={ROW1.y - 58} text={say('cost_ledger')} size={PT.min} tone="quiet" anchor="middle" />
+      <Words x={LEDGER.x} y={ROW1.y - 58} text={say('cost_ledger')} size={PT.min} tone="quiet" anchor="middle" o={wk} />
       {moving.map((p, j) => <Slip key={`m${j}`} x={p.x - 9} y={p.y + 13} size={26} />)}
     </g>
   )
@@ -175,7 +182,7 @@ function Run({ x, y, pieces, t }: { x: number; y: number; pieces: Piece[]; t: nu
     <g>
       {pieces.map((p, i) => {
         const w = est(p.text, p.size, p.weight ?? WEIGHT.head)
-        const el = <Cell key={i} t={t} at={p.at} dur={450} x={cx} y={y} text={p.text} size={p.size} weight={p.weight ?? WEIGHT.head} tone={p.tone ?? 'plain'} fill={p.fill} />
+        const el = <Cell key={i} t={t} at={p.at} dur={WR} x={cx} y={y} text={p.text} size={p.size} weight={p.weight ?? WEIGHT.head} tone={p.tone ?? 'plain'} fill={p.fill} />
         cx += w + (p.gap ?? p.size * 0.3)
         return el
       })}
@@ -190,43 +197,43 @@ const runX = (x: number, pieces: Pick<Piece, 'text' | 'size' | 'weight' | 'gap'>
 function Sum({ t, say }: { t: number; say: (k: string) => string }): ReactElement {
   const newest = (id: string, next: string) => t >= AT[id] && t < AT[next]
   // row 1, beside the ledger: ÷ 30 = 0.0132 USD
-  const u = AT.usd
+  const u = LAND('usd') - WR
   const usd: Piece[] = [
     { text: `÷ ${CS.n_reports}`, size: 52, at: u },
-    { text: '=', size: 52, tone: 'quiet', at: u + 150 },
-    { text: CS.per_report_usd, size: 56, weight: 900, tone: newest('usd', 'rate') ? 'bright' : 'plain', at: u + 250 },
-    { text: say('cost_usd'), size: PT.head, at: u + 350 },
+    { text: '=', size: 52, tone: 'quiet', at: u },
+    { text: CS.per_report_usd, size: 56, weight: 900, tone: newest('usd', 'rate') ? 'bright' : 'plain', at: u },
+    { text: say('cost_usd'), size: PT.head, at: u },
   ]
   // row 2: 0.0132 USD × 92.48 = ₹1.22 per query
-  const r = AT.rate, q = AT.inr
+  const r = LAND('rate') - WR, q = LAND('inr') - WR
   const Y2 = 690
   const row2: Piece[] = [
     { text: CS.per_report_usd, size: 46, at: r },
     { text: say('cost_usd'), size: PT.min, at: r, gap: 22 },
-    { text: `× ${CS.rate}`, size: 56, at: r + 200, gap: 28 },
+    { text: `× ${CS.rate}`, size: 56, at: r, gap: 28 },
     { text: '=', size: 64, tone: 'quiet', at: q, gap: 22 },
-    { text: `₹${CS.per_report_inr}`, size: 150, weight: 900, tone: 'bright', at: q + 120, gap: 26 },
+    { text: `₹${CS.per_report_inr}`, size: 150, weight: 900, tone: 'bright', at: q, gap: 26 },
   ]
   const rateX = runX(30, row2, 2)
   const heroEnd = runX(30, row2, 5)
   // row 3, under the hero: × 1,00,000 queries a month, assumed = about ₹1,22,000 a month
-  const m = AT.month
+  const m = LAND('month') - WR
   const row3: Piece[] = [
     { text: `₹${CS.per_report_inr}`, size: 40, at: m },
     { text: `× ${CS.volume}`, size: 40, at: m, gap: 18 },
-    { text: say('cost_month'), size: PT.min, tone: 'quiet', at: m + 100, gap: 26 },
-    { text: `= ${say('cost_about')}`, size: 36, tone: 'quiet', at: m + 250, gap: 14 },
-    { text: `₹${CS.monthly_inr}`, size: 44, weight: 900, at: m + 350 },
-    { text: say('cost_a_month'), size: PT.head, at: m + 450 },
+    { text: say('cost_month'), size: PT.min, tone: 'quiet', at: m, gap: 26 },
+    { text: `= ${say('cost_about')}`, size: 36, tone: 'quiet', at: m, gap: 14 },
+    { text: `₹${CS.monthly_inr}`, size: 44, weight: 900, at: m },
+    { text: say('cost_a_month'), size: PT.head, at: m },
   ]
   return (
     <g>
       <Run x={LEDGER.x + 70} y={ROW1.y + 18} pieces={usd} t={t} />
       {/* the dollar figure is carried down from beside the ledger to start the next line (both ends on screen) */}
       <Run x={30} y={Y2} pieces={row2} t={t} />
-      <Cell t={t} at={r + 300} dur={450} x={rateX} y={Y2 + 44} text={`${COST_RATE}, ${COST.rate_date}`} size={PT.min} tone="quiet" />
-      <Cell t={t} at={q + 300} dur={450} x={heroEnd} y={Y2 - 52} text={say('cost_per_query')} size={52} weight={WEIGHT.head} />
-      <Cell t={t} at={q + 450} dur={500} x={heroEnd} y={Y2} text={say('cost_under')} size={PT.min} tone="quiet" />
+      <Cell t={t} at={r} dur={WR} x={rateX} y={Y2 + 44} text={`${COST_RATE}, ${COST.rate_date}`} size={PT.min} tone="quiet" />
+      <Cell t={t} at={q} dur={WR} x={heroEnd} y={Y2 - 52} text={say('cost_per_query')} size={52} weight={WEIGHT.head} />
+      <Cell t={t} at={q} dur={WR} x={heroEnd} y={Y2} text={say('cost_under')} size={PT.min} tone="quiet" />
       <Run x={30} y={Y2 + 118} pieces={row3} t={t} />
     </g>
   )
@@ -234,7 +241,7 @@ function Sum({ t, say }: { t: number; say: (k: string) => string }): ReactElemen
 
 /** The ground it stands on, one strip along the bottom. */
 function Basis({ t, say }: { t: number; say: (k: string) => string }): ReactElement | null {
-  return <Cell t={t} at={AT.basis} dur={DUR.basis} x={800} y={888} text={say('basis')} size={PT.min} tone="quiet" anchor="middle" />
+  return <Cell t={t} at={LAND('basis') - WR} dur={WR} x={800} y={888} text={say('basis')} size={PT.min} tone="quiet" anchor="middle" />
 }
 
 /** Everything that lands on press 9, drawn at `t` (press 10 draws it at its end, stepped back). */
