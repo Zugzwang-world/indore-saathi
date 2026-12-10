@@ -15,7 +15,7 @@ import { SHEET as RESULT } from '../result/cues'
 import { AT, DUR, NOW, PAIRS, SHEET, THEN } from './cues'
 
 /** The aim's places (stage units): a panel in front of the stepped-back result, two columns and an arrow between. */
-const PANEL = { x: 110, y: 70, w: 1380, h: 780 }
+const PANEL = { x: 110, y: 70, w: 1380, h: 760 }
 const COL = { now: 400, then: 1180, arrow: [668, 866] as const }
 const HEAD_Y = 296
 const ROW_Y = [470, 615, 760]
@@ -85,7 +85,7 @@ function Scene({ t, life, view, uid, fig, say, summit }: SceneArgs): ReactElemen
       </g>
       {/* "Our aim", small, and the two years: this year, and 2036 lighting */}
       <Cell t={t} at={head} dur={450} x={800} y={PANEL.y + 92} text={say('aim')} size={PT.body} weight={WEIGHT.head} tone="bright" anchor="middle" pace="row" />
-      <Cell t={t} at={years} dur={450} x={COL.now} y={HEAD_Y} text={NOW} size={PT.title} weight={900} tone="quiet" anchor="middle" pace="row" />
+      <Cell t={t} at={years} dur={450} x={COL.now} y={HEAD_Y} text={NOW} size={PT.title} weight={900} tone="plain" anchor="middle" pace="row" />
       {t >= years && (
         <g>
           <rect x={COL.then - 110} y={HEAD_Y - 62} width={220} height={82} rx={16} fill={alpha(C.accent, 0.16 * lit)} />

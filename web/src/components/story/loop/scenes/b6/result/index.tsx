@@ -18,7 +18,7 @@ import { MemorySky } from '../memory'
 import { Ready } from '../ready'
 import { END } from '../time'
 import { AT, COST_RATE, DUR, SHEET, TILES, TILE_DUR, TILE_PRE, type TileBar, type TileWords } from './cues'
-import { Ledger, Mic, Phone, Pin, Speaker, Spark } from './marks'
+import { Ledger, Phone, Pin } from './marks'
 
 const COST = round4.result.cost
 const CS = COST.s
@@ -87,7 +87,7 @@ function PairBars({ x, y, w, tw, t, at }: { x: number; y: number; w: number; tw:
       {bars.map((b, i) => (
         <g key={i}>
           <Bar x={x} y={y + 18 + i * 38} w={W} h={18} value={b.value} max={max} t={t} at={at} dur={TILE_PRE} color={BAR_TONE[b.who]} />
-          <Words x={x + W * (b.value / max) + 14} y={y + 18 + i * 38 + PT.min * 0.36} text={b.name} size={PT.min} weight={WEIGHT.head} tone={b.ours ? 'plain' : 'quiet'} o={write(t, at + TILE_PRE, 500)} />
+          <Words x={x + W * (b.value / max) + 14} y={y + 18 + i * 38 + PT.min * 0.36} text={b.name} size={PT.min} weight={WEIGHT.head} tone="plain" o={write(t, at + TILE_PRE, 500)} />
         </g>
       ))}
     </g>
@@ -98,6 +98,9 @@ function PairBars({ x, y, w, tw, t, at }: { x: number; y: number; w: number; tw:
  *  for the chief's plan, grey for the simple rules. */
 const BAR_TONE: Record<TileBar['who'], string> = { model: C.model, chief: CHIEF, rule: C.rule }
 
+/** The tile's tag ("Measured", "Simulated") where KIT's Tile puts its mark (its pad), one size up. */
+const TAG = { pad: 32 }
+
 /** One tile: KIT's Tile (mark, figure, label, origin text in its slot), with its drawing beside: the trip or the bars. */
 function OneTile({ tw, i, t, newest, o = 1, carried = false }: { tw: TileWords; i: number; t: number; newest: boolean; o?: number; carried?: boolean }): ReactElement | null {
   const at = AT[TILE_AT[tw.id]]
@@ -107,10 +110,12 @@ function OneTile({ tw, i, t, newest, o = 1, carried = false }: { tw: TileWords; 
   return (
     // the three tiles are rows of one table (lead, 00:34): one shape, each lands whole
     <g opacity={o} data-pace={carried ? 'off' : 'row'}>
-      <rect x={x} y={y} width={w} height={h} rx={16} fill={alpha('#0c0a18', 0.82)} opacity={write(t, at, 500)} />
-      <Tile x={x} y={y} w={w} h={h} figure={tw.figure} label={tw.label} mark={tw.mark} t={t} at={at + TILE_PRE} size={size} dur={0} together={false}
+      <rect x={x} y={y} width={w} height={h} rx={16} fill={alpha('#0c0a18', 0.94)} opacity={write(t, at, 500)} />
+      <Tile x={x} y={y} w={w} h={h} figure={tw.figure} label={tw.label} t={t} at={at + TILE_PRE} size={size} dur={0} together={false}
         tone={newest ? 'bright' : 'plain'}
-        origin={<Words x={0} y={102} text={tw.origin} size={PT.min} tone="quiet" />} />
+        origin={<Words x={0} y={104} text={tw.origin} size={PT.body} tone="plain" />} />
+      {/* the tag over KIT's panel, one size up */}
+      <Words x={x + TAG.pad} y={y + TAG.pad + PT.body * 0.8} text={tw.mark} size={PT.body} weight={WEIGHT.head} tone="plain" o={write(t, at + TILE_PRE, 400)} />
       {tw.id === 'pin'
         ? <PinTrip x={slot.x} y={slot.y} w={slot.w} t={t} at={at} />
         : <PairBars x={slot.x} y={slot.y} w={slot.w} tw={tw} t={t} at={at} />}
@@ -123,7 +128,6 @@ function OneTile({ tw, i, t, newest, o = 1, carried = false }: { tw: TileWords; 
 /** The cost's places (stage units). Row 1: the slips, the three marks, the ledger, ÷ 30 = USD. Row 2: × the rate = ₹ per
  *  query (the largest figure). Row 3: × an assumed month. */
 const ROW1 = { y: 440, slipX: 30, slipStep: 30, slipSize: 34, rows: [430, 472], names: 514 }
-const STATIONS = [580, 760, 920] as const
 const LEDGER = { x: 1060, y: 440 }
 const N = Number(CS.n_reports) || COST.n_reports || 30
 const PER_ROW = Math.ceil(N / 2)
@@ -150,8 +154,6 @@ function Flow({ t, say }: { t: number; say: (k: string) => string }): ReactEleme
     moving.push({ x: s.x + 12 + (LEDGER.x - 30 - s.x - 12) * e, y: s.y - 17 + (ROW1.y - (s.y - 17)) * rise })
   }
   const litAt = (sx: number) => moving.reduce((m, p) => Math.max(m, clamp01(1 - Math.abs(p.x - sx) / 60)), 0)
-  // the three marks stay unnamed (lead, 00:34): a mic, Claude's spark, a speaker
-  const Marks = [Mic, Spark, Speaker]
   const done = write(t, AT.usd + 1300, 300)
   return (
     <g opacity={k}>
@@ -164,14 +166,8 @@ function Flow({ t, say }: { t: number; say: (k: string) => string }): ReactEleme
         return <Slip key={i} x={s.x} y={s.y} size={ROW1.slipSize} bright={!gone} o={show * (gone ? 0.55 : 1)} />
       })}
       <Cell t={t} at={LAND('usd') - WR} dur={WR} x={ROW1.slipX} y={ROW1.names} text={`${CS.n_reports} ${say('cost_reports')}`} size={PT.body} weight={WEIGHT.head} />
-      {STATIONS.map((sx, i) => {
-        const M = Marks[i]
-        return (
-          <M key={i} x={sx} y={ROW1.y} s={1} lit={litAt(sx)} />
-        )
-      })}
       <Ledger x={LEDGER.x} y={ROW1.y} s={1} lit={Math.max(litAt(LEDGER.x), 0.6 * done)} fill={arrived / N} />
-      <Cell t={t} at={LAND('usd') - WR} dur={WR} x={LEDGER.x} y={ROW1.y - 58} text={say('cost_ledger')} size={PT.min} tone="plain" anchor="middle" />
+      <Cell t={t} at={LAND('usd') - WR} dur={WR} x={LEDGER.x} y={ROW1.y - 58} text={say('cost_ledger')} size={PT.body} tone="plain" anchor="middle" />
       {moving.map((p, j) => <Slip key={`m${j}`} x={p.x - 9} y={p.y + 13} size={26} />)}
     </g>
   )
@@ -232,16 +228,16 @@ function Sum({ t, say }: { t: number; say: (k: string) => string }): ReactElemen
       <Run x={LEDGER.x + 70} y={ROW1.y + 18} pieces={usd} t={t} />
       {/* the dollar figure is carried down from beside the ledger to start the next line (both ends on screen) */}
       <Run x={30} y={Y2} pieces={row2} t={t} />
-      <Cell t={t} at={m} dur={WR} x={rateX} y={Y2 + 44} text={`${COST_RATE}, ${COST.rate_date}`} size={PT.min} tone="plain" />
+      <Cell t={t} at={m} dur={WR} x={rateX} y={Y2 + 46} text={`${COST_RATE}, ${COST.rate_date}`} size={PT.body} tone="plain" />
       <Cell t={t} at={q} dur={WR} x={heroEnd} y={Y2 - 52} text={say('cost_per_query')} size={52} weight={WEIGHT.head} />
-      <Cell t={t} at={m} dur={WR} x={heroEnd} y={Y2} text={say('cost_under')} size={PT.min} tone="plain" />
+      <Cell t={t} at={m} dur={WR} x={heroEnd} y={Y2} text={say('cost_under')} size={PT.body} tone="plain" />
       <Run x={30} y={Y2 + 118} pieces={row3} t={t} />
     </g>
   )
 }
 
 /** The ground it stands on, one strip along the bottom (press 10 keeps it, whole, below its card). */
-export const BASIS_AT = { x: 800, y: 888, size: PT.min }
+export const BASIS_AT = { x: 800, y: 888, size: PT.body }
 export function Basis({ t, say }: { t: number; say: (k: string) => string }): ReactElement | null {
   return <Cell t={t} at={LAND('month') - WR} dur={WR} x={BASIS_AT.x} y={BASIS_AT.y} text={say('basis')} size={BASIS_AT.size} tone="plain" anchor="middle" />
 }
@@ -253,7 +249,7 @@ export function Board({ t, say, o = 1, carried = false, basis = true }: { t: num
   return (
     <g opacity={o}>
       {/* the cost's backing, so its figures read over the street */}
-      <rect x={0} y={362} width={1600} height={492} rx={18} fill={alpha('#0c0a18', 0.82)} opacity={write(t, AT.usd, 300)} />
+      <rect x={0} y={362} width={1600} height={492} rx={18} fill={alpha('#0c0a18', 0.94)} opacity={write(t, AT.usd, 300)} />
       {TILES.map((tw, i) => <OneTile key={tw.id} tw={tw} i={i} t={t} newest={i === newestTile} carried={carried} />)}
       <Flow t={t} say={say} />
       <Sum t={t} say={say} />
