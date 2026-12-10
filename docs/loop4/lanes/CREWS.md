@@ -42,3 +42,14 @@ Calls:
 - A dimmed row's dim is in the fill, not the opacity: the probe reads opacity, and a carried word that brightens would read as a landing.
 - Our slip goes to our row's crew column, where the crew's tick lands on it ("our row's tick carries the report slip"); its dashed outline stays beside our place (ANSWER's meaning: the report we follow was counted here).
 - RankList's new gap slots (KIT, 00:30) not used: the row offsets already work.
+
+## Round 2 (hand-back about 01:15 IST, 11 Dec)
+
+Done (on ANSWER's round 2 press 6, loop4 8d4b8e5):
+- 1, the opening: matched again. Press 6's end frame against press 7 at 500 ms, scene area, 1920x1080: 0 pixels differ at 3% fuzz; exactly, 47 pixels differ by at most 9 of 255 (antialiasing). Files `$OUT4/crews/r3-open-p6-end.png`, `r3-open-p7-500ms.png`. The magnifier (`Looked`) rides on our slip from Sanitation's hand to our row's crew column and stays until its crew's tick lands on it (the slip then ticked, the magnifier gone). The formula's legend (the chip round "severity", the slip after "open here") is carried in press 7's header: ANSWER's own `Head` draws it, slid left with the column (its questions at k 1e-4, invisible; wrapped in data-pace="off"). INK.soft 0.94, chip fill 0.04 and stroke 0.55 (ours 0.75), dimmed words 0.94, as ANSWER's Row.
+- 2, the back row: line 2 and the chips take ANSWER's values; the header line is ANSWER's Formula (0.94). Words under 18 px at 1280x720: 0.
+- 3, the hours: each crewed row's hours ("2.1 h") rise from its folding hours cell during the fold (0.5 to 1.5 s, no new time, no new words), shrinking to the tag's size, and wait at 40% in the tag's place, riding with the row through the sort, until its crew lands and "2.1 h to fix" lands round them. At mid-fold they cross the priority sliding left (about 0.2 s).
+- Length 15.4 s at rate 1; `paceOf(CUES)` []; `pace.mjs --steps 5.2` pass (5 landings, fastest 2,800 needs 2,700); overlap at the end frame 0.
+- Frames `$OUT4/crews/r3-b5s2-1920-end.png`, `r3-b5s2-1280-end.png`; film `r3-b5s2-1920.mp4`.
+
+Request to ANSWER (optional): export `Formula` (and its x), so press 7 need not draw `Head` at k 1e-4 to carry it.
