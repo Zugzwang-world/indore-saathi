@@ -1,11 +1,11 @@
 // B16 KIT: a sheet that shows every piece of the infographic kit (info.tsx) at a few states, as a picture of `t` (ms,
-// 0 to about 12,000, then it holds), inside a 1600x900 viewBox. The lead wires it into the loop's dev page at `?info`.
+// 0 to about 16,000, then it holds), inside a 1600x900 viewBox. The lead wires it into the loop's dev page at `?info`.
 // Also the paceOf self-test: PACE_SAMPLES (sample cue sheets with their expected problem counts) and paceSelfTest().
 import { round4, gauges } from '../data'
 import { C } from '../engine/kit'
 import { alpha } from '../art'
 import { PT, WEIGHT, Words, write } from './plain'
-import { Bar, Fly, Gauge, RankList, Slip, Slips, Sum, Tick, Tile, TreeMark, gaugeValueAt, paceOf, slipsLayout, tileSlot, type CueSheet, type RankSlot } from './info'
+import { Bar, Fly, Gauge, RankList, Slip, Slips, Sum, Tick, Tile, TreeMark, gaugeValueAt, paceOf, readMs, slipsLayout, tileLand, tileSlot, type CueSheet, type RankSlot } from './info'
 
 // ---- the paceOf self-test ----------------------------------------------------------------------------------------------
 
@@ -29,6 +29,11 @@ export const PACE_SAMPLES: { sheet: CueSheet; expect: number; why: string }[] = 
     { at: 0, dur: 400, words: 'Water Chhatri Bagh 0.7', kind: 'row', table: 'w' }, { at: 0, dur: 500, words: '', kind: 'shape' }, { at: 3500, dur: 300, words: '0.20', kind: 'number' }] } },
   { why: 'a travel carries its number: the number lands at its home as the travel ends, no read time owed', expect: 0, sheet: { id: 'carry', len: 7000, cues: [
     { at: 0, dur: 300, words: '4', kind: 'number' }, { at: 1500, dur: 1000, words: '4', kind: 'travel' }, { at: 2500, dur: 380, words: '', kind: 'shape' }, { at: 2900, dur: 450, words: 'No', kind: 'text' }] } },
+  { why: 'a Tile lands as one (together): its mark, figure, label and origin read together; the next tile waits its read time', expect: 0, sheet: { id: 'tile', len: 9000, cues: [
+    { at: 0, dur: 500, words: 'Simulated 222 against 174 spots named ahead 222 174', kind: 'text' }, { at: 3600, dur: 500, words: 'Measured 2.6 s voice note to pin', kind: 'text' }] } },
+  { why: 'the old staggered Tile (together: false, dur 1200): three landings too close, each starting before the last has landed', expect: 5, sheet: { id: 'tile-stagger', len: 9000, cues: [
+    { at: 0, dur: 500, words: '', kind: 'shape' }, { at: 300, dur: 500, words: '222 against 174', kind: 'number' },
+    { at: 600, dur: 400, words: 'Simulated spots named ahead', kind: 'text' }, { at: 840, dur: 500, words: '222 174', kind: 'text' }] } },
   { why: 'signs are not words: "0.203 × 2 × 1.2 = 0.49" is four words (2,100 ms), not seven', expect: 0, sheet: { id: 'signs', len: 6000, cues: [
     { at: 0, dur: 500, words: '0.203 × 2 × 1.2 = 0.49', kind: 'text' }, { at: 2300, dur: 300, words: 'priority', kind: 'text' }] } },
 ]
@@ -40,7 +45,15 @@ export function paceSelfTest(): { pass: number; total: number; fail: string[] } 
     const got = paceOf(s.sheet)
     if (got.length !== s.expect) fail.push(`${s.sheet.id}: expected ${s.expect}, got ${got.length} (${s.why})${got.length ? ': ' + got.join(' | ') : ''}`)
   }
-  return { pass: PACE_SAMPLES.length - fail.length, total: PACE_SAMPLES.length, fail }
+  // the kit's own landing times agree with the samples above
+  const lands: [string, number, number][] = [
+    ['tileLand, together', tileLand({ at: 0 }), 500], ['tileLand, slide 600', tileLand({ at: 1000, slide: 600 }), 1600],
+    ['tileLand, staggered', tileLand({ at: 0, together: false, dur: 1200 }), 1340],
+    ['readMs, signs', readMs('0.203 × 2 × 1.2 = 0.49'), 2100],
+  ]
+  for (const [what, got, want] of lands) if (got !== want) fail.push(`${what}: expected ${want}, got ${got}`)
+  const total = PACE_SAMPLES.length + lands.length
+  return { pass: total - fail.length, total, fail }
 }
 
 // ---- the sheet ---------------------------------------------------------------------------------------------------------
@@ -87,6 +100,8 @@ export default function InfoSheet({ t }: { t: number }) {
   const climbK = () => Math.min(1, Math.max(0, (t - 9800) / 2600))
   const tile1 = { x: 770, y: 650, w: 360, h: 240 }, tile2 = { x: 1160, y: 650, w: 400, h: 240 }
   const slot2 = tileSlot({ ...tile2, size: 48 })
+  // the tiles land as one each (Tile's `together`), the second after the first's read time (its ten words: 3,900 ms)
+  const TILE_AT = [10600, 10600 + 600 + readMs('Measured 2.6 s voice note to pin median, 30 reports')]
   const [n222, n174] = round4.result.tiles[1]?.values ?? [222, 174]
   return (
     <svg viewBox="0 0 1600 900" width="100%" height="100%" style={{ background: C.bg, display: 'block' }}>
@@ -144,12 +159,12 @@ export default function InfoSheet({ t }: { t: number }) {
         }} />
 
       {/* Tile: a figure, its label, its origin drawn in the slot, its mark */}
-      <Tile {...tile1} figure={round4.result.tiles[0]?.figure ?? '2.6 s'} label="voice note to pin" mark="Measured" t={t} at={10600} size={48} tone="quiet"
+      <Tile {...tile1} figure={round4.result.tiles[0]?.figure ?? '2.6 s'} label="voice note to pin" mark="Measured" t={t} at={TILE_AT[0]} slide={600} size={48} tone={t >= TILE_AT[1] ? 'quiet' : 'bright'}
         origin={<Words x={0} y={PT.min} text="median, 30 reports" size={PT.min} tone="quiet" />} />
-      <Tile {...tile2} figure={round4.result.tiles[1]?.figure ?? '222 against 174'} label="spots named ahead" mark="Simulated" t={t} at={11400} size={48} tone="bright"
+      <Tile {...tile2} figure={round4.result.tiles[1]?.figure ?? '222 against 174'} label="spots named ahead" mark="Simulated" t={t} at={TILE_AT[1]} slide={600} size={48} tone="bright"
         origin={<g>
-          <Bar x={0} y={12} w={slot2.w - 60} value={n222} max={560} t={t} at={12000} h={14} label={String(n222)} labelSize={PT.min} labelTone="bright" />
-          <Bar x={0} y={46} w={slot2.w - 60} value={n174} max={560} t={t} at={12000} h={14} color={C.rule} label={String(n174)} labelSize={PT.min} labelTone="quiet" />
+          <Bar x={0} y={12} w={slot2.w - 60} value={n222} max={560} t={1000} at={0} dur={0} h={14} label={String(n222)} labelSize={PT.min} labelTone="bright" />
+          <Bar x={0} y={46} w={slot2.w - 60} value={n174} max={560} t={1000} at={0} dur={0} h={14} color={C.rule} label={String(n174)} labelSize={PT.min} labelTone="quiet" />
         </g>} />
       {test.fail.length > 0 && <Words x={60} y={890} text={test.fail[0].slice(0, 110)} size={PT.min} tone="bright" />}
     </svg>
