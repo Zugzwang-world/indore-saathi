@@ -107,7 +107,7 @@ export function Climb({ t, say }: { t: number; say: (k: string) => string }) {
       {/* The answer travels into the sum as the picture steps back. */}
       <Fly text={fig} x0={ANSWER.x + est(fig, PT.title, WEIGHT.big) / 2} y0={ANSWER.y} x1={L.centres[0]} y1={SUM.y} t={t} at={CLIMB.at('move')} dur={CLIMB.cue('move').dur} size={PT.title} size1={SUM.size} weight={WEIGHT.big} arc={60} />
       {/* where it landed, until the sum's first factor has taken its place */}
-      {t >= CLIMB.end('move') && <Words x={L.centres[0]} y={SUM.y} text={fig} size={SUM.size} weight={WEIGHT.big} tone="bright" anchor="middle" o={1 - write(t, landed - 300, 300)} pace="off" />}
+      {t >= CLIMB.end('move') && <Words x={L.centres[0]} y={SUM.y} text={fig} size={SUM.size} weight={WEIGHT.big} tone="bright" anchor="middle" o={1 - write(t, sumAt, 250)} pace="off" />}
       <Severity t={t} sevX={L.centres[1]} />
       <Sum x={SUM.x} y={SUM.y} size={SUM.size} t={t} at={sumAt} productAt={sumAt} slide={SUM_SLIDE} factors={factors} product={SA.priority} productName={say4(say, 's_priority')} />
       {/* The sum before the report, faint, labelled: it lands with the sum, as one. */}
