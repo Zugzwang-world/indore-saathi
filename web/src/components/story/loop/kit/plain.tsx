@@ -1,7 +1,7 @@
 // B15 (C59): the plain kit. One kind of table for beats 2, 3 and 4, so three lanes draw the same thing. Words, numbers,
 // table cells and lines stand for data; nothing here is a metaphor object. Every piece is a picture of `t` (beat ms):
 // no clock, no randomness, no CSS animation. The lamp-light palette and type stay (docs/loop2/ART.md).
-//   import { Sheet, Cell, RealMark, Change, TenBar, Words, PT, TONE, write, est } from '../../kit/plain'
+//   import { Sheet, Cell, RealMark, Change, Words, PT, TONE, write, est } from '../../kit/plain'
 // Lanes may add to their own files; they do not fork these.
 import type { ReactNode } from 'react'
 import { BRASS, alpha } from '../art'
@@ -104,19 +104,6 @@ export function Change({ x, y, before, after, t, at, size = PT.body, anchor = 's
       <Words x={x0} y={y} text={before} size={size} weight={WEIGHT.head} tone="quiet" />
       <Cell t={t} at={at} dur={250} x={x0 + wb + gap} y={y} text="→" size={size} weight={WEIGHT.head} tone="bright" />
       <Cell t={t} at={at + 150} dur={300} x={x0 + wb + wa + gap * 2} y={y} text={after} size={size} weight={WEIGHT.head} tone="bright" />
-    </g>
-  )
-}
-
-/** Ten flat parts, `n` of them filled: a chance as evenings of ten. Rectangles, not spheres. `k` fills them in order. */
-export function TenBar({ x, y, w, h = 22, n, k = 1, color = C.accent }: { x: number; y: number; w: number; h?: number; n: number; k?: number; color?: string }) {
-  const gap = w * 0.02, pw = (w - gap * 9) / 10
-  return (
-    <g>
-      {Array.from({ length: 10 }, (_, i) => {
-        const on = i < n && k * 10 > i
-        return <rect key={i} x={x + i * (pw + gap)} y={y} width={pw} height={h} rx={2} fill={on ? color : 'none'} stroke={on ? color : alpha(C.fg, 0.3)} strokeWidth={1.5} />
-      })}
     </g>
   )
 }
