@@ -28,8 +28,8 @@ function Scene({ t, view: v, uid, say }: SceneArgs) {
 
 const mod: SceneModule = {
   steps: [
-    { id: 'one-tree', end: ONE.len, keys: [ONE.end('tree') + 600, ONE.end('ans2') + 400, ONE.len], figureAt: ONE.end('answer') },
-    { id: 'climb', end: S2 + CLIMB.len, keys: [S2 + CLIMB.end('product') + 400, S2 + CLIMB.end('list') + 600, S2 + CLIMB.len], figureAt: S2 + CLIMB.end('climb') },
+    { id: 'one-tree', end: ONE.len, keys: [ONE.end('strip') + 600, ONE.end('check2') + 400, ONE.len], figureAt: ONE.end('answer') },
+    { id: 'climb', end: S2 + CLIMB.len, keys: [S2 + CLIMB.end('sum') + 400, S2 + CLIMB.end('list') + 600, S2 + CLIMB.len], figureAt: S2 + CLIMB.end('arrive') },
   ],
   Scene,
 }

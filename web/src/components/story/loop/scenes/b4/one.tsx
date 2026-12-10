@@ -1,16 +1,16 @@
 // Press 4, "One tree, read" (B16 TREE; beat 4 step 1, `one-tree`; docs/briefs/B16-loop-round-4.md, press 4). The strip:
-// tonight's cell and the three counts the tree asks about, each drawn as report slips (earlier faint, tonight's bright)
-// with its number and name. The tree as drawn, whole and faint, the true path lighting box by box. On the right five
-// gauges, one per check, level with its box, all on one scale: as a box lights, tonight's value travels from its count on
-// the strip to the gauge's marker, lands on its side of the tick, and Yes or No lights; then the branch lights. The leaf
-// becomes the answer: faint copies of the tree gather behind it ("many trees, added") and the expected count forms, with
-// the figure before the report faint beside it. Every time is the cue sheet's (cues.ts). A picture of t.
+// the place and the three counts the tree asks about, each drawn as report slips (earlier faint, tonight's bright) with its
+// number and short name. The tree as drawn, whole and faint, the true path lighting box by box. On the right five gauges,
+// one per check, level with its box, all on one scale: tonight's value travels from its count on the strip to the gauge,
+// and the row's count name, its threshold, the value and Yes or No land as one; the branch lights to the next box. Then
+// faint copies of the tree gather into a stack, and the expected count rises out of the stack ("many trees, added") to its
+// place, with the figure without tonight's report beside it. Every time is the cue sheet's (cues.ts). A picture of t.
 import { alpha } from '../../art'
 import { round4, gauges } from '../../data'
 import { C, clamp01 } from '../../engine/kit'
-import { Fly, Gauge, Slips, slipsLayout } from '../../kit/info'
+import { Fly, Gauge, Slip, Slips, gaugeX, slipsLayout } from '../../kit/info'
 import { PT, WEIGHT, Words, est, write } from '../../kit/plain'
-import { COUNTS, ONE, STRIP_PARTS, tickWords } from './cues'
+import { COUNTS, ONE, STRIP_PARTS, countName, tickWords } from './cues'
 import { BOX, FaintTree, GAUGE, HAIRS, LEAF, LEAF_NODE, LEVEL_Y, PATH, POS, STUB, TREE_X, elbow } from './tree'
 
 const B = round4.bins
@@ -29,33 +29,36 @@ export function countAt(j: number) {
 }
 const countOf = (key: string) => Math.max(0, COUNTS.findIndex((c) => c.key === key))
 
-/** Times from the sheet: when check i is the newest (its value leaves) and when it is done (its answer read). */
+/** Times from the sheet. Check i: its value leaves the strip at `fly(i)` and everything of the check lands at `land(i)`. */
 const T = {
-  draw: ONE.at('draw'), strip: ONE.at('strip'), stripWords: ONE.end('strip') - 350, tree: ONE.at('tree'), treeEnd: ONE.end('tree'), box0: ONE.at('box0'),
-  fly: (i: number) => ONE.at(`fly${i}`), land: (i: number) => ONE.end(`fly${i}`),
-  branch: (i: number) => ONE.at(`branch${i}`), branchEnd: (i: number) => ONE.end(`branch${i}`),
-  trees: ONE.at('trees'), treesEnd: ONE.end('trees'), answer: ONE.at('answer'), answerEnd: ONE.end('answer'),
+  strip: ONE.at('strip'), stripEnd: ONE.end('strip'), draw: ONE.at('draw'),
+  fly: (i: number) => ONE.at(`check${i}`), land: (i: number) => ONE.end(`check${i}`),
+  gather: ONE.at('gather'), gatherEnd: ONE.end('gather'), answer: ONE.at('answer'), answerEnd: ONE.end('answer'),
 }
-/** Box i lights: the root at box0, the others as the branch above them arrives. */
-const boxAt = (i: number) => (i === 0 ? T.box0 : T.branchEnd(i - 1) - 250)
-/** The check on screen now (the newest), or -1 before the first and after the last. */
+const N = gauges.length
+/** Box i lights as its value leaves the strip (the root) or as the branch above it arrives (the others). */
+const boxAt = (i: number) => (i === 0 ? T.fly(0) : T.land(i - 1))
+/** The branch below box i draws in the last 450 ms of its check, arriving as the answer lands. */
+const branchAt = (i: number) => T.land(i) - 450
+/** The check on screen now (the newest), or -1 before the first and from the stack on. */
 const activeAt = (t: number) => {
   let a = -1
-  for (let i = 0; i < gauges.length; i++) if (t >= boxAt(i)) a = i
-  return t >= T.trees ? -1 : a
+  for (let i = 0; i < N; i++) if (t >= T.fly(i)) a = i
+  return t >= T.gather ? -1 : a
 }
 
 /** The answer's place (level 6, on the gauges' column): the figure, then its words. */
 export const ANSWER = { x: GAUGE.x - 60, y: LEVEL_Y(6) + 32 }
-/** Tonight's value on a gauge: at its left end, level with the scale (the kit's place under the marker would crowd the
- *  next gauge's tick words). */
+/** Tonight's value on a gauge: at its left end, level with the scale. */
 export const valueAt = (y: number) => ({ x: GAUGE.x - 22, y: y + PT.head * 0.36 })
+/** The stack of trees: "many trees, added" under it, where the expected count rises from. */
+const STACK = { x: TREE_X[0], y: LEVEL_Y(6) + 58 }
 
 function Strip({ t, active, bare }: { t: number; active: number; bare: boolean }) {
   const k = write(t, T.strip, 400)
   if (k <= 0) return null
-  // Every word of the strip lands at once, as the slips settle: one landing for the probe.
-  const kw = write(t, T.stripWords, 350)
+  // Every word of the strip lands at once, as the slips settle: one landing.
+  const kw = write(t, T.stripEnd - 350, 350)
   const used = active >= 0 ? countOf(gauges[active].key) : -1
   let hx = STRIP.x + 30
   return (
@@ -77,10 +80,43 @@ function Strip({ t, active, bare }: { t: number; active: number; bare: boolean }
           <g key={c.key}>
             {on > 0 && <rect x={p.x - 16} y={p.y - SLIP - 12} width={COL_W - 30} height={SLIP + 58} rx={10} fill={alpha(C.accent, 0.12)} />}
             <Slips x={p.x} y={p.y} before={c.before} after={c.after} t={t} at={T.strip + 200} dur={ONE.cue('strip').dur - 550} size={SLIP} number={!bare} />
-            {!bare && <Words x={p.x} y={p.y + PT.body * 1.15} text={c.label} size={PT.body} tone="quiet" o={kw} />}
+            {!bare && <Words x={p.x} y={p.y + PT.body * 1.15} text={c.label} size={PT.body} tone="plain" o={kw} />}
           </g>
         )
       })}
+    </g>
+  )
+}
+
+/** One check's row (data-pace="row": the five gauges are one table, read row by row): the gauge, its count's name above
+ *  its left end, its threshold under the tick, tonight's value at its left, all landing with Yes or No at land(i). */
+function Check({ i, t, active, bare, yes, no }: { i: number; t: number; active: number; bare: boolean; yes: string; no: string }) {
+  const n = PATH[i]?.n
+  if (!n) return null
+  const g = gauges[i], y = POS.get(n.id)!.y
+  const newest = i === active, done = active < 0 ? t >= T.land(i) : i < active
+  // a done check steps back, gently, as the next one starts (all of them as the stack gathers)
+  const next = i + 1 < N ? T.fly(i + 1) : T.gather
+  const back = done && !newest ? 0.6 * write(t, next, 400) : 0
+  const dim = 1 - 0.4 * back
+  const kw = write(t, T.land(i) - 450, 450)
+  const tw = est(tickWords(i), PT.body, WEIGHT.body)
+  const tx = Math.max(GAUGE.x + tw / 2, Math.min(GAUGE.x + GAUGE.w - tw / 2, gaugeX(GAUGE.x, GAUGE.w, g.scale_max, g.more_than + 0.5)))
+  const v = valueAt(y)
+  const c = countAt(countOf(g.key)), vw = est(g.value, PT.head, WEIGHT.head)
+  return (
+    <g data-pace="row">
+      <Gauge x={GAUGE.x} y={y} w={GAUGE.w} max={g.scale_max} threshold={g.more_than} thresholdLabel=""
+        value={g.x} valueLabel="" valueAt="left" t={t} at={T.draw} landAt={T.land(i) - 380} answerAt={T.land(i) - 450}
+        yes={bare ? '' : yes} no={bare ? '' : no} back={back} />
+      {!bare && kw > 0 && (
+        <g opacity={dim}>
+          <Words x={GAUGE.x} y={y - 30} text={countName(i)} size={PT.body} tone="plain" o={kw} />
+          <Words x={tx} y={y + 52} text={tickWords(i)} size={PT.body} tone="plain" anchor="middle" o={kw} />
+          <Words x={v.x} y={v.y} text={g.value} size={PT.head} weight={WEIGHT.head} tone={newest ? 'bright' : 'plain'} anchor="end" o={write(t, T.land(i) - 300, 300)} />
+        </g>
+      )}
+      {!bare && <Fly text={g.value} x0={c.nx} y0={c.ny} x1={v.x - vw / 2} y1={v.y} t={t} at={T.fly(i)} dur={T.land(i) - T.fly(i)} size={PT.head} arc={30} />}
     </g>
   )
 }
@@ -91,11 +127,11 @@ export function OneTree({ t, say, bare = false }: { t: number; say: (k: string) 
   const lv = Math.max(0, Math.min(6, Math.floor((t - T.draw) / 120) + 1))
   const yes = say4(say, 'yes'), no = say4(say, 'no')
   const leaf = LEAF_NODE ? POS.get(LEAF_NODE.id)! : null
-  const gather = write(t, T.trees, 1200)
+  const gather = write(t, T.gather, T.gatherEnd - T.gather)
   return (
     <g>
       <Strip t={t} active={active} bare={bare} />
-      {/* Many trees, added: faint copies gather behind the tree once the path has ended. */}
+      {/* Many trees: faint copies slide in and gather behind the tree, a stack. */}
       {gather > 0 && [3, 2, 1].map((c) => {
         const far = 1 - gather
         return (
@@ -106,7 +142,7 @@ export function OneTree({ t, say, bare = false }: { t: number; say: (k: string) 
       })}
       {/* The leaders from each box on the path to its gauge run under the faint tree. */}
       {HAIRS.map((h, i) => {
-        const at = i < PATH.length ? boxAt(i) : T.branchEnd(PATH.length - 1) - 250
+        const at = i < PATH.length ? boxAt(i) : T.land(PATH.length - 1)
         const s0 = write(t, at, 150), k = write(t, at + 120, 330)
         if (!h || s0 <= 0) return null
         return (
@@ -120,7 +156,7 @@ export function OneTree({ t, say, bare = false }: { t: number; say: (k: string) 
       {PATH.map(({ n, next }, i) => {
         if (!n || t < boxAt(i)) return null
         const p = POS.get(n.id)!, on = write(t, boxAt(i), 300)
-        const e = next ? elbow(n, next) : null, br = write(t, T.branch(i), 600)
+        const e = next ? elbow(n, next) : null, br = write(t, branchAt(i), 450)
         return (
           <g key={i}>
             {e && br > 0 && <path d={e.d} fill="none" stroke={C.accent} strokeWidth={4} strokeLinejoin="round" strokeDasharray={`${e.len} ${e.len + 4}`} strokeDashoffset={e.len * (1 - br)} />}
@@ -128,53 +164,34 @@ export function OneTree({ t, say, bare = false }: { t: number; say: (k: string) 
           </g>
         )
       })}
-      {leaf && t >= T.branchEnd(PATH.length - 1) - 250 && (
-        <rect x={leaf.x - LEAF.w / 2 - 2} y={leaf.y - LEAF.h / 2 - 2} width={LEAF.w + 4} height={LEAF.h + 4} rx={3} fill={C.accent} opacity={write(t, T.branchEnd(PATH.length - 1) - 250, 250)} />
+      {/* the leaf: one tree's small answer, lit as the path reaches it (the figure comes from the stack, not from here) */}
+      {leaf && t >= T.land(PATH.length - 1) && (
+        <rect x={leaf.x - LEAF.w / 2 - 2} y={leaf.y - LEAF.h / 2 - 2} width={LEAF.w + 4} height={LEAF.h + 4} rx={3} fill={C.accent} opacity={0.8 * write(t, T.land(PATH.length - 1), 250)} />
       )}
       {/* The five gauges, one per check, level with its box, all on the one scale. */}
-      {gauges.map((g, i) => {
-        const n = PATH[i]?.n
-        if (!n) return null
-        const y = POS.get(n.id)!.y
-        const newest = i === active, done = active < 0 ? t >= T.land(i) : i < active
-        return (
-          <Gauge key={i} x={GAUGE.x} y={y} w={GAUGE.w} max={g.scale_max} threshold={g.more_than} thresholdLabel={bare ? '' : tickWords(i)}
-            value={g.x} valueLabel="" t={t} at={T.tree} landAt={T.land(i)} answerAt={T.land(i)}
-            yes={bare ? '' : yes} no={bare ? '' : no} back={done && !newest ? 0.6 : 0} />
-        )
-      })}
-      {/* Tonight's value travels from its count on the strip to its gauge's marker. */}
-      {!bare && gauges.map((g, i) => {
-        const c = countAt(countOf(g.key)), n = PATH[i]?.n
-        if (!n) return null
-        const y = POS.get(n.id)!.y, v = valueAt(y), w = est(g.value, PT.head, WEIGHT.head)
-        const land = write(t, T.land(i), 450), back = i === active ? 0 : 1
-        return (
-          <g key={i}>
-            <Fly text={g.value} x0={c.nx} y0={c.ny} x1={v.x - w / 2} y1={v.y} t={t} at={T.fly(i)} dur={ONE.cue(`fly${i}`).dur} size={PT.head} arc={30} />
-            {land > 0 && <Words x={v.x} y={v.y} text={g.value} size={PT.head} weight={WEIGHT.head} tone={back ? 'plain' : 'bright'} anchor="end" o={land} />}
-          </g>
-        )
-      })}
-      {!bare && t >= T.trees && <Words x={TREE_X[0]} y={LEVEL_Y(6) + 58} text={say4(say, 'trees')} size={PT.body} tone="quiet" o={write(t, T.treesEnd - 300, 300)} />}
-      {!bare && leaf && <Answer t={t} say={say} lx={leaf.x} ly={leaf.y} />}
+      {gauges.map((_, i) => <Check key={i} i={i} t={t} active={active} bare={bare} yes={yes} no={no} />)}
+      {!bare && <Answer t={t} say={say} />}
     </g>
   )
 }
 
-/** The leaf becomes the answer: the expected count travels from the leaf to its place and lands with its words; the
- *  figure before the report faint beside it. */
-function Answer({ t, say, lx, ly }: { t: number; say: (k: string) => string; lx: number; ly: number }) {
+/** The answer rises out of the stack: "many trees, added" written there, the expected count travelling from it to its
+ *  place, its words and the figure without tonight's report (with tonight's bright slip) landing with it, as one. */
+function Answer({ t, say }: { t: number; say: (k: string) => string }) {
   if (t < T.answer) return null
   const fig = B.cell.s.expected.after, figW = est(fig, PT.title, WEIGHT.big)
-  const land = write(t, T.answerEnd - 150, 250)
+  const land = write(t, T.answerEnd - 450, 450)
+  const trees = say4(say, 'trees'), tw = est(trees, PT.body, WEIGHT.body)
   const label = say4(say, 'expected_here'), before = `${B.cell.s.expected.before} ${say4(say, 'before_report')}`
+  const bx = ANSWER.x + figW + 18, bw = est(before, PT.body, WEIGHT.body)
   return (
     <g>
-      <Fly text={fig} x0={lx} y0={ly + 10} x1={ANSWER.x + figW / 2} y1={ANSWER.y} t={t} at={T.answer} dur={T.answerEnd - T.answer} size={PT.title} weight={WEIGHT.big} arc={20} />
+      <Words x={STACK.x} y={STACK.y} text={trees} size={PT.body} tone="plain" o={land} />
+      <Fly text={fig} x0={STACK.x + tw / 2} y0={STACK.y - 44} x1={ANSWER.x + figW / 2} y1={ANSWER.y} t={t} at={T.answer} dur={T.answerEnd - T.answer} size={PT.head} size1={PT.title} weight={WEIGHT.big} arc={40} />
       {t >= T.answerEnd && <Words x={ANSWER.x} y={ANSWER.y} text={fig} size={PT.title} weight={WEIGHT.big} tone="bright" />}
-      <Words x={ANSWER.x + figW + 18} y={ANSWER.y} text={label} size={PT.head} weight={WEIGHT.head} tone="plain" o={land} />
-      <Words x={ANSWER.x + figW + 18} y={ANSWER.y + 40} text={before} size={PT.body} tone="quiet" o={land} />
+      <Words x={bx} y={ANSWER.y - 6} text={label} size={PT.head} weight={WEIGHT.head} tone="plain" o={land} />
+      <Words x={bx} y={ANSWER.y + 34} text={before} size={PT.body} tone="plain" o={land} />
+      <Slip x={bx + bw + 34} y={ANSWER.y + 42} size={42} bright o={land} />
     </g>
   )
 }
