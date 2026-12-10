@@ -100,7 +100,7 @@ function Check({ i, t, active, bare, yes, no }: { i: number; t: number; active: 
   const back = done && !newest ? 0.6 * write(t, next, 400) : 0
   const dim = 1 - 0.4 * back
   const kw = write(t, T.land(i) - 450, 450)
-  const tw = est(tickWords(i), PT.body, WEIGHT.body)
+  const tw = est(tickWords(i), PT.head, WEIGHT.body)
   const tx = Math.max(GAUGE.x + tw / 2, Math.min(GAUGE.x + GAUGE.w - tw / 2, gaugeX(GAUGE.x, GAUGE.w, g.scale_max, g.more_than + 0.5)))
   const v = valueAt(y)
   const c = countAt(countOf(g.key)), vw = est(g.value, PT.head, WEIGHT.head)
@@ -112,7 +112,7 @@ function Check({ i, t, active, bare, yes, no }: { i: number; t: number; active: 
       {!bare && kw > 0 && (
         <g opacity={dim}>
           <Words x={GAUGE.x} y={y - 30} text={countName(i)} size={PT.body} tone="plain" o={kw} />
-          <Words x={tx} y={y + 52} text={tickWords(i)} size={PT.body} tone="plain" anchor="middle" o={kw} />
+          <Words x={tx} y={y + 54} text={tickWords(i)} size={PT.head} tone="plain" anchor="middle" o={kw} />
           <Words x={v.x} y={v.y} text={g.value} size={PT.head} weight={WEIGHT.head} tone={newest ? 'bright' : 'plain'} anchor="end" o={write(t, T.land(i) - 300, 300)} />
         </g>
       )}
@@ -121,8 +121,9 @@ function Check({ i, t, active, bare, yes, no }: { i: number; t: number; active: 
   )
 }
 
-/** Press 4, at step ms t. `bare`: shapes only (press 5 draws it small, where words would fall under the type floor). */
-export function OneTree({ t, say, bare = false }: { t: number; say: (k: string) => string; bare?: boolean }) {
+/** Press 4, at step ms t. `bare`: shapes only (press 5 draws it small, where words would fall under the type floor).
+ *  `held`: without the answer's lines (press 5 holds them at full size and carries their figures). */
+export function OneTree({ t, say, bare = false, held = false }: { t: number; say: (k: string) => string; bare?: boolean; held?: boolean }) {
   const active = activeAt(t)
   const lv = Math.max(0, Math.min(6, Math.floor((t - T.draw) / 120) + 1))
   const yes = say4(say, 'yes'), no = say4(say, 'no')
@@ -170,28 +171,47 @@ export function OneTree({ t, say, bare = false }: { t: number; say: (k: string) 
       )}
       {/* The five gauges, one per check, level with its box, all on the one scale. */}
       {gauges.map((_, i) => <Check key={i} i={i} t={t} active={active} bare={bare} yes={yes} no={no} />)}
-      {!bare && <Answer t={t} say={say} />}
+      {!bare && <Answer t={t} say={say} held={held} />}
     </g>
   )
 }
 
-/** The answer rises out of the stack: "many trees, added" written there, the expected count travelling from it to its
- *  place, its words and the figure without tonight's report (with tonight's bright slip) landing with it, as one. */
-function Answer({ t, say }: { t: number; say: (k: string) => string }) {
-  if (t < T.answer) return null
+/** The answer's lines, where press 5 finds them (it carries 0.20 and 0.18 from here): the figure, its words, and the
+ *  figure without tonight's report as two runs ("0.18", then its words) with tonight's bright slip after them. */
+export function answerLines(say: (k: string) => string) {
   const fig = B.cell.s.expected.after, figW = est(fig, PT.title, WEIGHT.big)
+  const bx = ANSWER.x + figW + 18
+  const b0 = B.cell.s.expected.before, b0w = est(b0, PT.body, WEIGHT.body)
+  const rest = say4(say, 'before_report'), rx = bx + b0w + PT.body * 0.3, rw = est(rest, PT.body, WEIGHT.body)
+  return {
+    fig, figW, figX: ANSWER.x, figY: ANSWER.y,
+    label: say4(say, 'expected_here'), labelX: bx, labelY: ANSWER.y - 6,
+    b0, b0X: bx, b0W: b0w, beforeY: ANSWER.y + 34,
+    rest, restX: rx, slipX: rx + rw + 34, slipY: ANSWER.y + 42,
+  }
+}
+
+/** The answer rises out of the stack: "many trees, added" written there, the expected count travelling from it to its
+ *  place, its words and the figure without tonight's report (with tonight's bright slip) landing with it, as one.
+ *  `held`: only "many trees, added" (press 5 draws the lines itself, at full size, and carries their figures away). */
+function Answer({ t, say, held = false }: { t: number; say: (k: string) => string; held?: boolean }) {
+  if (t < T.answer) return null
+  const A = answerLines(say)
   const land = write(t, T.answerEnd - 450, 450)
   const trees = say4(say, 'trees'), tw = est(trees, PT.body, WEIGHT.body)
-  const label = say4(say, 'expected_here'), before = `${B.cell.s.expected.before} ${say4(say, 'before_report')}`
-  const bx = ANSWER.x + figW + 18, bw = est(before, PT.body, WEIGHT.body)
   return (
     <g>
       <Words x={STACK.x} y={STACK.y} text={trees} size={PT.body} tone="plain" o={land} />
-      <Fly text={fig} x0={STACK.x + tw / 2} y0={STACK.y - 44} x1={ANSWER.x + figW / 2} y1={ANSWER.y} t={t} at={T.answer} dur={T.answerEnd - T.answer} size={PT.head} size1={PT.title} weight={WEIGHT.big} arc={40} />
-      {t >= T.answerEnd && <Words x={ANSWER.x} y={ANSWER.y} text={fig} size={PT.title} weight={WEIGHT.big} tone="bright" />}
-      <Words x={bx} y={ANSWER.y - 6} text={label} size={PT.head} weight={WEIGHT.head} tone="plain" o={land} />
-      <Words x={bx} y={ANSWER.y + 34} text={before} size={PT.body} tone="plain" o={land} />
-      <Slip x={bx + bw + 34} y={ANSWER.y + 42} size={42} bright o={land} />
+      {!held && (
+        <>
+          <Fly text={A.fig} x0={STACK.x + tw / 2} y0={STACK.y - 44} x1={A.figX + A.figW / 2} y1={A.figY} t={t} at={T.answer} dur={T.answerEnd - T.answer} size={PT.head} size1={PT.title} weight={WEIGHT.big} arc={40} />
+          {t >= T.answerEnd && <Words x={A.figX} y={A.figY} text={A.fig} size={PT.title} weight={WEIGHT.big} tone="bright" />}
+          <Words x={A.labelX} y={A.labelY} text={A.label} size={PT.head} weight={WEIGHT.head} tone="plain" o={land} />
+          <Words x={A.b0X} y={A.beforeY} text={A.b0} size={PT.body} tone="plain" o={land} />
+          <Words x={A.restX} y={A.beforeY} text={A.rest} size={PT.body} tone="plain" o={land} />
+          <Slip x={A.slipX} y={A.slipY} size={42} bright o={land} />
+        </>
+      )}
     </g>
   )
 }
