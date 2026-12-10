@@ -17,8 +17,6 @@ import { PT, WEIGHT, Words, est, write, type Tone } from './plain'
 const inOut = (u: number) => { const k = clamp01(u); return k * k * k * (k * (k * 6 - 15) + 10) }
 /** 0..1 from `at` over `dur`, in-out. */
 const glide = (t: number, at: number, dur: number) => (dur <= 0 ? (t >= at ? 1 : 0) : inOut((t - at) / dur))
-/** A settle: eased out to 1 with one small overshoot (about 4%), for a thing that lands. */
-const settle = (u: number) => { const k = clamp01(u); return k >= 1 ? 1 : 1 + 1.6 * Math.pow(k - 1, 3) + 0.6 * Math.pow(k - 1, 2) * k }
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k
 
 // ---- pacing (C79; "Pacing" in the brief) -------------------------------------------------------------------------------
@@ -247,7 +245,8 @@ export function Gauge({ x, y, w, max, threshold, thresholdLabel, value, valueLab
   const isYes = value > threshold
   const lit = write(t, answerAt, 450)
   const m = t >= landAt ? clamp01((t - landAt) / 380) : 0
-  const mk = settle(m)
+  // eased out, never past its spot: the notch comes to rest, it does not bounce
+  const mk = write(t, landAt, 380)
   const mx = sx(value)
   const bright = q > 0.5 ? alpha(C.accent, 0.7) : C.accent
   const tw = est(thresholdLabel, PT.min, WEIGHT.body)
