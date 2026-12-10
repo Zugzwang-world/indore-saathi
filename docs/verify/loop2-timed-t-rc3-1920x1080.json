@@ -1,0 +1,496 @@
+{
+ "base": "http://localhost:5831",
+ "size": "1920x1080",
+ "tag": "t-rc3",
+ "started": "2026-12-10T00:25:09.358Z",
+ "checks": [
+  {
+   "line": "M8",
+   "id": "the fourteen steps, a press at each hold, at most 115 s of motion at rate 1 (the steps' own lengths, window.__scene)",
+   "status": "pass",
+   "detail": "14 steps, 108.8 s at rate 1 (on stage at loop.json's rates: 108.8 s): 1.1 8.5, 1.2 7.4, 2.1 8.0, 2.2 5.7, 3.1 8.0, 3.2 8.0, 4.1 8.0, 4.2 7.0, 4.3 7.0, 5.1 7.3, 5.2 9.0, 6.1 6.0, 6.2 9.0, 6.3 10.0"
+  },
+  {
+   "line": "M8",
+   "id": "the same, measured: wall time from each press to its hold, real time at 1920x1080",
+   "status": "pass",
+   "detail": "109.4 s in all (each includes up to ~60 ms of polling): 1.1 8.5, 1.2 7.4, 2.1 8.1, 2.2 5.7, 3.1 8.0, 3.2 8.0, 4.1 8.0, 4.2 7.1, 4.3 7.0, 5.1 7.3, 5.2 9.0, 6.1 6.0, 6.2 9.0, 6.3 10.0"
+  },
+  {
+   "line": "M8",
+   "id": "real-time animation-frame gaps per step on the site (this Mac, headless Chromium; for the eye: the budget is the next part)",
+   "status": "info",
+   "detail": "1.1: 412 frames, gap median 16.7 ms, worst 50 ms, 8 over 33 ms; 1.2: 442 frames, gap median 16.7 ms, worst 17 ms, 0 over 33 ms; 2.1: 385 frames, gap median 16.7 ms, worst 33 ms, 25 over 33 ms; 2.2: 291 frames, gap median 16.7 ms, worst 33 ms, 10 over 33 ms; 3.1: 451 frames, gap median 16.7 ms, worst 50 ms, 13 over 33 ms; 3.2: 469 frames, gap median 16.7 ms, worst 33 ms, 2 over 33 ms; 4.1: 456 frames, gap median 16.7 ms, worst 50 ms, 5 over 33 ms; 4.2: 358 frames, gap median 16.7 ms, worst 34 ms, 20 over 33 ms; 4.3: 378 frames, gap median 16.7 ms, worst 33 ms, 7 over 33 ms; 5.1: 429 frames, gap median 16.7 ms, worst 34 ms, 2 over 33 ms; 5.2: 530 frames, gap median 16.7 ms, worst 33 ms, 1 over 33 ms; 6.1: 349 frames, gap median 16.7 ms, worst 50 ms, 3 over 33 ms; 6.2: 535 frames, gap median 16.7 ms, worst 33 ms, 1 over 33 ms; 6.3: 469 frames, gap median 16.7 ms, worst 50 ms, 25 over 33 ms"
+  },
+  {
+   "line": "M8",
+   "id": "the closing page has built within 8 s of the press",
+   "status": "pass",
+   "detail": "94 build animations; the last one ends at 7.5 s; none running 7.6 s after the press; {\"at\":7,\"step\":0,\"state\":\"held\",\"t\":0,\"far\":7,\"again\":false}"
+  },
+  {
+   "line": "-",
+   "id": "page errors on the timed run",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "M8",
+   "id": "every step inside the frame budget at 1920x1080: work median at most 12 ms, no frame over 33 ms (capture.mjs perf --gpu, KIT's measure, 14 steps, on a production build (vite build + vite preview))",
+   "status": "pass",
+   "detail": "All: 1.1 5/10.8 ms, 1.2 5.4/8 ms, 2.1 2.2/4.3 ms, 2.2 2.7/4.5 ms, 3.1 3.4/10.1 ms, 3.2 2.2/6 ms, 4.1 2.1/7 ms, 4.2 3.1/7 ms, 4.3 2/4 ms, 5.1 6.1/10.1 ms, 5.2 5.8/17.5 ms, 6.1 4.6/10.1 ms, 6.2 5.9/9 ms, 6.3 5/12.2 ms"
+  },
+  {
+   "line": "M8",
+   "id": "frame gaps over 33 ms during the perf pass (raster included; for the eye)",
+   "status": "info",
+   "detail": "none"
+  }
+ ],
+ "notes": [
+  "closing page: never-ending animations still running after the build: none (8.7 s after the press)"
+ ],
+ "errors": [],
+ "shots": [
+  "docs/verify/img/loop2/timed-t-rc3-1920x1080-closing.jpg"
+ ],
+ "perf": [
+  {
+   "beat": 1,
+   "step": 1,
+   "line": "1.1 (gpu) at 1920x1080, 1858 SVG nodes: work median 5 ms, p95 9.1, worst 10.8; gaps median 16.7, worst 16.8, 0 over 33 ms of 510: inside the budget",
+   "ok": true,
+   "frames": 510,
+   "work": {
+    "median": 5,
+    "p95": 9.1,
+    "worst": 10.8
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.7,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 1858
+  },
+  {
+   "beat": 1,
+   "step": 2,
+   "line": "1.2 (gpu) at 1920x1080, 2240 SVG nodes: work median 5.4 ms, p95 6.5, worst 8; gaps median 16.7, worst 16.8, 0 over 33 ms of 445: inside the budget",
+   "ok": true,
+   "frames": 445,
+   "work": {
+    "median": 5.4,
+    "p95": 6.5,
+    "worst": 8
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.7,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 2240
+  },
+  {
+   "beat": 2,
+   "step": 1,
+   "line": "2.1 (gpu) at 1920x1080, 593 SVG nodes: work median 2.2 ms, p95 3.4, worst 4.3; gaps median 16.7, worst 16.8, 0 over 33 ms of 480: inside the budget",
+   "ok": true,
+   "frames": 480,
+   "work": {
+    "median": 2.2,
+    "p95": 3.4,
+    "worst": 4.3
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.7,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 593
+  },
+  {
+   "beat": 2,
+   "step": 2,
+   "line": "2.2 (gpu) at 1920x1080, 1031 SVG nodes: work median 2.7 ms, p95 3.7, worst 4.5; gaps median 16.7, worst 16.8, 0 over 33 ms of 340: inside the budget",
+   "ok": true,
+   "frames": 340,
+   "work": {
+    "median": 2.7,
+    "p95": 3.7,
+    "worst": 4.5
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.8,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 1031
+  },
+  {
+   "beat": 3,
+   "step": 1,
+   "line": "3.1 (gpu) at 1920x1080, 669 SVG nodes: work median 3.4 ms, p95 5, worst 10.1; gaps median 16.7, worst 16.8, 0 over 33 ms of 480: inside the budget",
+   "ok": true,
+   "frames": 480,
+   "work": {
+    "median": 3.4,
+    "p95": 5,
+    "worst": 10.1
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.8,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 669
+  },
+  {
+   "beat": 3,
+   "step": 2,
+   "line": "3.2 (gpu) at 1920x1080, 1355 SVG nodes: work median 2.2 ms, p95 3.6, worst 6; gaps median 16.7, worst 16.8, 0 over 33 ms of 481: inside the budget",
+   "ok": true,
+   "frames": 481,
+   "work": {
+    "median": 2.2,
+    "p95": 3.6,
+    "worst": 6
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.7,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 1355
+  },
+  {
+   "beat": 4,
+   "step": 1,
+   "line": "4.1 (gpu) at 1920x1080, 830 SVG nodes: work median 2.1 ms, p95 3.2, worst 7; gaps median 16.7, worst 16.8, 0 over 33 ms of 480: inside the budget",
+   "ok": true,
+   "frames": 480,
+   "work": {
+    "median": 2.1,
+    "p95": 3.2,
+    "worst": 7
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.8,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 830
+  },
+  {
+   "beat": 4,
+   "step": 2,
+   "line": "4.2 (gpu) at 1920x1080, 775 SVG nodes: work median 3.1 ms, p95 4.5, worst 7; gaps median 16.7, worst 16.8, 0 over 33 ms of 421: inside the budget",
+   "ok": true,
+   "frames": 421,
+   "work": {
+    "median": 3.1,
+    "p95": 4.5,
+    "worst": 7
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.8,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 775
+  },
+  {
+   "beat": 4,
+   "step": 3,
+   "line": "4.3 (gpu) at 1920x1080, 631 SVG nodes: work median 2 ms, p95 2.7, worst 4; gaps median 16.7, worst 16.8, 0 over 33 ms of 420: inside the budget",
+   "ok": true,
+   "frames": 420,
+   "work": {
+    "median": 2,
+    "p95": 2.7,
+    "worst": 4
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.7,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 631
+  },
+  {
+   "beat": 5,
+   "step": 1,
+   "line": "5.1 (gpu) at 1920x1080, 6275 SVG nodes: work median 6.1 ms, p95 6.8, worst 10.1; gaps median 16.7, worst 16.8, 0 over 33 ms of 438: inside the budget",
+   "ok": true,
+   "frames": 438,
+   "work": {
+    "median": 6.1,
+    "p95": 6.8,
+    "worst": 10.1
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.7,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 6275
+  },
+  {
+   "beat": 5,
+   "step": 2,
+   "line": "5.2 (gpu) at 1920x1080, 2123 SVG nodes: work median 5.8 ms, p95 7.3, worst 17.5; gaps median 16.7, worst 16.8, 0 over 33 ms of 541: inside the budget",
+   "ok": true,
+   "frames": 541,
+   "work": {
+    "median": 5.8,
+    "p95": 7.3,
+    "worst": 17.5
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.7,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 2123
+  },
+  {
+   "beat": 6,
+   "step": 1,
+   "line": "6.1 (gpu) at 1920x1080, 5701 SVG nodes: work median 4.6 ms, p95 5.8, worst 10.1; gaps median 16.7, worst 16.8, 0 over 33 ms of 360: inside the budget",
+   "ok": true,
+   "frames": 360,
+   "work": {
+    "median": 4.6,
+    "p95": 5.8,
+    "worst": 10.1
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.8,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 5701
+  },
+  {
+   "beat": 6,
+   "step": 2,
+   "line": "6.2 (gpu) at 1920x1080, 4101 SVG nodes: work median 5.9 ms, p95 7.4, worst 9; gaps median 16.7, worst 33.4, 0 over 33 ms of 541: inside the budget",
+   "ok": true,
+   "frames": 541,
+   "work": {
+    "median": 5.9,
+    "p95": 7.4,
+    "worst": 9
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.8,
+    "worst": 33.4
+   },
+   "over33": 0,
+   "nodes": 4101
+  },
+  {
+   "beat": 6,
+   "step": 3,
+   "line": "6.3 (gpu) at 1920x1080, 5311 SVG nodes: work median 5 ms, p95 10.7, worst 12.2; gaps median 16.7, worst 16.8, 0 over 33 ms of 600: inside the budget",
+   "ok": true,
+   "frames": 600,
+   "work": {
+    "median": 5,
+    "p95": 10.7,
+    "worst": 12.2
+   },
+   "gaps": {
+    "median": 16.7,
+    "p95": 16.7,
+    "worst": 16.8
+   },
+   "over33": 0,
+   "nodes": 5311
+  }
+ ],
+ "timed": [
+  {
+   "step": "1.1",
+   "wall_ms": 8536,
+   "length_ms": 8500,
+   "rate": 1,
+   "on_stage_ms": 8500,
+   "held": true,
+   "frames": 412,
+   "gap_median": 16.7,
+   "gap_worst": 50,
+   "over33": 8
+  },
+  {
+   "step": "1.2",
+   "wall_ms": 7429,
+   "length_ms": 7400,
+   "rate": 1,
+   "on_stage_ms": 7400,
+   "held": true,
+   "frames": 442,
+   "gap_median": 16.7,
+   "gap_worst": 17,
+   "over33": 0
+  },
+  {
+   "step": "2.1",
+   "wall_ms": 8055,
+   "length_ms": 8000,
+   "rate": 1,
+   "on_stage_ms": 8000,
+   "held": true,
+   "frames": 385,
+   "gap_median": 16.7,
+   "gap_worst": 33,
+   "over33": 25
+  },
+  {
+   "step": "2.2",
+   "wall_ms": 5689,
+   "length_ms": 5650,
+   "rate": 1,
+   "on_stage_ms": 5650,
+   "held": true,
+   "frames": 291,
+   "gap_median": 16.7,
+   "gap_worst": 33,
+   "over33": 10
+  },
+  {
+   "step": "3.1",
+   "wall_ms": 8025,
+   "length_ms": 8000,
+   "rate": 1,
+   "on_stage_ms": 8000,
+   "held": true,
+   "frames": 451,
+   "gap_median": 16.7,
+   "gap_worst": 50,
+   "over33": 13
+  },
+  {
+   "step": "3.2",
+   "wall_ms": 8046,
+   "length_ms": 8000,
+   "rate": 1,
+   "on_stage_ms": 8000,
+   "held": true,
+   "frames": 469,
+   "gap_median": 16.7,
+   "gap_worst": 33,
+   "over33": 2
+  },
+  {
+   "step": "4.1",
+   "wall_ms": 8032,
+   "length_ms": 8000,
+   "rate": 1,
+   "on_stage_ms": 8000,
+   "held": true,
+   "frames": 456,
+   "gap_median": 16.7,
+   "gap_worst": 50,
+   "over33": 5
+  },
+  {
+   "step": "4.2",
+   "wall_ms": 7077,
+   "length_ms": 7000,
+   "rate": 1,
+   "on_stage_ms": 7000,
+   "held": true,
+   "frames": 358,
+   "gap_median": 16.7,
+   "gap_worst": 34,
+   "over33": 20
+  },
+  {
+   "step": "4.3",
+   "wall_ms": 7036,
+   "length_ms": 7000,
+   "rate": 1,
+   "on_stage_ms": 7000,
+   "held": true,
+   "frames": 378,
+   "gap_median": 16.7,
+   "gap_worst": 33,
+   "over33": 7
+  },
+  {
+   "step": "5.1",
+   "wall_ms": 7334,
+   "length_ms": 7300,
+   "rate": 1,
+   "on_stage_ms": 7300,
+   "held": true,
+   "frames": 429,
+   "gap_median": 16.7,
+   "gap_worst": 34,
+   "over33": 2
+  },
+  {
+   "step": "5.2",
+   "wall_ms": 9033,
+   "length_ms": 9000,
+   "rate": 1,
+   "on_stage_ms": 9000,
+   "held": true,
+   "frames": 530,
+   "gap_median": 16.7,
+   "gap_worst": 33,
+   "over33": 1
+  },
+  {
+   "step": "6.1",
+   "wall_ms": 6042,
+   "length_ms": 6000,
+   "rate": 1,
+   "on_stage_ms": 6000,
+   "held": true,
+   "frames": 349,
+   "gap_median": 16.7,
+   "gap_worst": 50,
+   "over33": 3
+  },
+  {
+   "step": "6.2",
+   "wall_ms": 9033,
+   "length_ms": 9000,
+   "rate": 1,
+   "on_stage_ms": 9000,
+   "held": true,
+   "frames": 535,
+   "gap_median": 16.7,
+   "gap_worst": 33,
+   "over33": 1
+  },
+  {
+   "step": "6.3",
+   "wall_ms": 10045,
+   "length_ms": 10000,
+   "rate": 1,
+   "on_stage_ms": 10000,
+   "held": true,
+   "frames": 469,
+   "gap_median": 16.7,
+   "gap_worst": 50,
+   "over33": 25
+  }
+ ],
+ "finished": "2026-12-10T00:29:22.250Z"
+}
