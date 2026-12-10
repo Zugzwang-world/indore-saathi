@@ -44,7 +44,8 @@ const canon = (tok) => { const v = Number(String(tok).replace(/,/g, '')); return
 const allowed = new Map(); // canonical value -> where it comes from
 const allow = (v, from) => { const c = canon(v); if (c !== null && !allowed.has(c)) allowed.set(c, from); };
 // Geometry and machinery never drawn as digits: the map's positions, the tree's raw thresholds and leaf sizes, made_at.
-const SKIP = new Set(['x', 'y', 'u', 'v', 'at', 'leaf', 'made_at', 'id', 'yes', 'no', 'index', 'lat', 'lon', 'read', 'share', 'still_wrong']);
+// B15: a sample row's simulator index (`report`), the path's leaf in log units (`raw`) and its node ids (`node`) too.
+const SKIP = new Set(['x', 'y', 'u', 'v', 'at', 'leaf', 'made_at', 'id', 'yes', 'no', 'index', 'lat', 'lon', 'read', 'share', 'still_wrong', 'report', 'raw', 'node']);
 /** pct: a chance (0 to 1) may be written as a percent. */
 const walk = (o, from, pct = false) => {
   if (typeof o === 'number') {
