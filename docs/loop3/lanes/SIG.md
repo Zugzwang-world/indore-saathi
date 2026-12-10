@@ -60,3 +60,9 @@ For the lead:
 1. "Expected crowd 2" may read as two people. The row's value for `crowd` is the size code. FIGS could write it as a word (2 is "medium", as in `summit.history`).
 2. In "moved" mode the end line still says "18 signals. Every report becomes the same 18." over 7 shown. A moved-mode line would need a new label in loop.json (FIGS).
 3. The kit's `Change` has the two width issues above, if HIST or TREE use it.
+
+## The lead's list 1 (17:42) and what was done
+
+1. The legend came too late: a stranger puzzled over the arrows before finding it under the rows. It now sits under the chips, on the line above the three columns, left-aligned with the chips, and still lands with the first amber signal. The groups moved down 24 units (GY 324) to make room; the tallest column now ends at y 860 of 900.
+2. FIGS's longer end line ("18 signals for the models. …") and "Expected crowd" as a word: the first line is about 565 units at 46, inside the first column's 650. If a later line outgrows the column, it steps down to 36. "Expected crowd" with "medium" is 358 of the column's 380.
+3. The kit's `Change` is fixed on `loop3`; beat 2 keeps its own `Shift`, as the lead said.
