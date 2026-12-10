@@ -34,6 +34,7 @@ Built from [docs/briefs/B16-loop-round-4.md](../../briefs/B16-loop-round-4.md), 
 - [D] Round 3 budget: the strip's heading is "Bins · BCC Food Court" (one word fewer, 300 ms), and the gather (0.9 s) runs inside the end of check 5's read time; with those the 35.0 s cap holds.
 - [D] Round 3 item 5, press 4: thresholds PT.big, weight 800; the row names weight 800 and stepped back by 0.15, not 0.4; "many trees, added" and "0.18 without tonight's report" at PT.head (0.18 weight 800); the answer block 8 units higher and the thresholds 54 under the track, so the line clears the honest label.
 - [D] Round 3 item 5, press 5: the sum's names at PT.body, plain (KIT's `nameSize`, `nameTone`, passed to Sum and sumLayout alike); the list's size at PT.head; the rows' times at PT.head.
+- [D] Round 4, press 5: the before sum at PT.big (the main sum's size), plain, stepped back by 0.15 (was PT.head, 0.55), "before" quiet; the list moved 14 down to keep the gaps. The severity chips' names plain (Sanitation still lit). The rows' scores at PT.body, weight 800 (was PT.min); the 40-unit rows hold them.
 
 ## Hand-back 2 (round 1 list, items 1 to 5)
 
@@ -77,3 +78,12 @@ Branch `worktree-agent-a31a8ad1675cca2a9`: `6fb225d` (sheets), `7ad1b60` (drawin
 
 - KIT: one wish, not blocking: Gauge `tickAt` (the scale's grey tick drawn only from that time), so the track has no tick before its cut-off arrives; today the grey tick is there from the start and lights amber when "> N" lands on it.
 - Both 4.1's first gap (strip to check 1) and 4.2's "before" to the list run at exactly their read time (the `tail` rule); the probe passes them with 0 ms to spare.
+
+## Hand-back 5 (round 4 list, items 1 to 3)
+
+Branch `worktree-agent-a31a8ad1675cca2a9`: `e8ae312` on loop4's merge (`b01bd0f`, the cleanup), then this lane file. Each builds.
+
+- All three done in press 5, no new time: one-tree 22.8 s, climb 12.2 s. `node scripts/loop/pace.mjs --port 5604 --steps 4.1,4.2`: both pass (4.1: 8 landings, fastest 4800 ms, needs 4800; 4.2: 4 landings, fastest 2400 ms, needs 2400).
+- `node scripts/loop/check.mjs --words`: pass. Words (`capture.mjs words`, 1280x720 and 1920x1080): 0 under 18 px. Overlap (both sizes): 0 at either end frame. `npm run build`: pass.
+- None of the deleted labels is read by b4.
+- `$OUT4/tree`: all four end frames fresh, `b4s2-1920.mp4` and `b4s2-1280-sheet.png` fresh; press 4's film and sheets are round 3's (press 4 unchanged).
