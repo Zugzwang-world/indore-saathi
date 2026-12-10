@@ -3,6 +3,19 @@
 Built from `docs/briefs/B16-loop-round-4.md` (press 8; R74, R78, R79, R81, C74, C78; the five rules, the word budget,
 pacing, the infographic kit). Owns `loop/scenes/b6/closes/` and, for the closing lap only, `loop/ring/`.
 
+## Round 2 list (the lead, 01:02), done by 01:12 IST
+
+Press 8 is **18.3 s** (the lead's 0.3 s for one word). paceOf: [] ; `pace.mjs --steps 6.1` pass (3 landings, fastest gap
+4.5 s against 4.5 s); `capture.mjs words` 0 under 18 px; `capture.mjs overlap` 0 at both sizes; `check.mjs --words` pass;
+build clean. Frames and film re-taken: `$OUT4/close/b6s1-1920-end.png`, `b6s1-1280-end.png`, `b6s1-1920.mp4` (20.3 s).
+- 1. "Simulated" now sits on the chart's heading line, right after "of 560": "of 560 · Simulated" (pace-off, PT.body,
+  weight head, readable at 640x360). Nothing under the bars but the days and "days of history".
+- 2. The heading's second part takes the heading's tone and a size up (PT.body, plain, weight body).
+- 3. One name: line 1 reads press 9's own key `tile_named` ("trouble spots named ahead"); `curve_of` is now
+  "of {{MODEL_DAY90_HITS_M}}" (line 2). As one key of six words it failed `check.mjs --words` (labels five at most); two
+  lines, two keys, each within the budget. On one line it would reach the Forecast stop.
+- The claim's landing is 12 words (4.5 s); the feed, counts, lap and close each start 0.3 s later.
+
 ## Round 1 list (the lead, 00:28 to 00:40), done by 01:00 IST on `worktree-agent-a9b53a9bf6ac13097`
 
 Press 8 is **18.0 s** at rate 1 (was 24.7 s). `paceOf(SHEET)`: **[]** (`cd web && node

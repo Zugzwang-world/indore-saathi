@@ -37,18 +37,18 @@ export const T = {
   slip: [{ at: 2900, dur: 900 }, { at: 3800, dur: 900 }, { at: 4700, dur: 900 }] as At[],
   /** The chief passes them on: the three slips travel together to three new rows on the history table. */
   pass: { at: 5600, dur: 900 },
-  /** "Fixed tonight" over the new rows, and the claim beside the Models stop ("More history, better forecasts", "spots
-   *  named ahead, of 560"): one landing, 11 words, 4.2 s. */
+  /** "Fixed tonight" over the new rows, and the claim beside the Models stop ("More history, better forecasts", "trouble
+   *  spots named ahead, of 560", press 9's words): one landing, 12 words, 4.5 s. Round 2: 18.3 s (the lead's 0.3 s). */
   curve: { at: 6500, dur: 250 },
   /** History feeds the model: a light runs along the ring from History to Models (FEED_LIGHT ms), then the five bars rise
    *  out of it one at a time, left to right, each count riding half-bright on its bar. One move, no new words. */
-  feed: { at: 9650, dur: 1300 },
+  feed: { at: 9950, dur: 1300 },
   /** As the last bar lands: the days, "days of history" and the five counts brighten together (13 words, 4.8 s). */
-  counts: { at: 10650, dur: 300 },
+  counts: { at: 10950, dur: 300 },
   /** One lap of the light, landing at the counts' read time. */
-  lap: { at: 12550, dur: 5 * LEG },
+  lap: { at: 12850, dur: 5 * LEG },
   /** "The loop, closed.", as the light settles home at Report. */
-  closed: { at: 12550 + 5 * LEG, dur: 250 },
+  closed: { at: 12850 + 5 * LEG, dur: 250 },
 }
 /** The feed's light, History to Models along the ring; the bars rise in the rest of the feed. */
 export const FEED_LIGHT = 450
@@ -68,6 +68,8 @@ export const KEYS = [T.lamp.at + T.lamp.dur, T.pass.at + T.pass.dur, T.counts.at
 export const W = {
   caption: say(6, 'crews_label'),
   head: say(6, 'curve_head'),
+  /** Press 9's tile's words, the same key (one name for one thing), then "of 560" on the next line. */
+  named: say(6, 'tile_named'),
   of: say(6, 'curve_of'),
   simulated: say(6, 'simulated'),
   /** The days axis, once, under the day numbers. */
@@ -92,7 +94,7 @@ export function sheetOf(w: SheetWords): CueSheet {
     { ...T.pass, words: '', kind: 'travel', note: 'the chief passes them on: three new rows (the reports\' own words: off)' },
     { ...T.curve, words: w.claim, kind: 'text', note: 'Fixed tonight (the rows head); the claim: header, of 560' },
     { ...T.feed, words: '', kind: 'travel', note: 'a light History to Models along the ring; the bars rise out of it one at a time, counts half-bright' },
-    { ...T.counts, words: w.axis, kind: 'number', note: 'days, days of history, the five counts brighten (Simulated under the axis: off, the honest label)' },
+    { ...T.counts, words: w.axis, kind: 'number', note: 'days, days of history, the five counts brighten (Simulated, the chart tag on its heading line: off, the honest label)' },
     { ...T.lap, words: '', kind: 'travel', note: 'one lap: Report, Signals, History, Models, Forecast, home' },
     { ...T.closed, words: w.closed, kind: 'text', note: 'The loop, closed.' },
   ]
@@ -102,7 +104,7 @@ export function sheetOf(w: SheetWords): CueSheet {
 /** The step's cue sheet with the screen's own words. */
 export const SHEET: CueSheet = sheetOf({
   caption: W.caption,
-  claim: [W.fixed, W.head, W.of].join(' '),
+  claim: [W.fixed, W.head, W.named, W.of].join(' '),
   axis: [W.axis, ...W.days, ...W.counts].join(' '),
   closed: W.closed,
 })

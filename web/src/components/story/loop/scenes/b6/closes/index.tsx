@@ -177,6 +177,11 @@ function Curve({ t }: { t: number }): ReactElement | null {
   if (k <= 0) return null
   const max = Math.max(...round4.curve.map((p) => p.hits))
   const head = W.head.includes(', ') ? [W.head.slice(0, W.head.indexOf(', ') + 1), W.head.slice(W.head.indexOf(', ') + 2)] : [W.head]
+  // "trouble spots named ahead" (press 9's words), then "of 560" (one line would reach the Forecast stop)
+  const of = [W.named, W.of]
+  const OF_Y = CUR.head + head.length * 44 + 8
+  // the drawn width of the heading's last line ("of 560" at PT.body, measured on the end frame), so the tag follows it
+  const OF_TAIL_W = 94
   const n = round4.curve.length
   // the feed: the light runs History to Models, then the bars rise out of it one at a time, left to right
   const barsAt = T.feed.at + FEED_LIGHT
@@ -193,7 +198,10 @@ function Curve({ t }: { t: number }): ReactElement | null {
     <g>
       <g opacity={k}>
         {head.map((line, j) => <Words key={j} x={CUR.x} y={CUR.head + j * 44} text={line} size={PT.head} weight={WEIGHT.head} tone="plain" />)}
-        <Words x={CUR.x} y={CUR.head + head.length * 44 + 6} text={W.of} size={PT.min} tone="plain" />
+        {/* what the bar numbers mean, the heading's tone a size up; on its line, "· Simulated", the honest tag that covers
+            the whole chart (not timed) */}
+        {of.map((line, j) => <Words key={j} x={CUR.x} y={OF_Y + j * 40} text={line} size={PT.body} weight={WEIGHT.body} tone="plain" />)}
+        <Words x={CUR.x + OF_TAIL_W + 12} y={OF_Y + (of.length - 1) * 40} text={`· ${W.simulated}`} size={PT.body} weight={WEIGHT.head} tone="plain" pace="off" />
         <line x1={CUR.x} x2={right} y1={CUR.base} y2={CUR.base} stroke={alpha(C.fg, 0.34)} strokeWidth={2} />
       </g>
       {at && <Glow x={at.x} y={at.y} r={80} color={LAMP.amber} k={lightO} />}
@@ -217,8 +225,6 @@ function Curve({ t }: { t: number }): ReactElement | null {
         )
       })}
       {axis > 0 && <Words x={CUR.x} y={AXIS_Y} text={W.axis} size={PT.min} tone="plain" o={axis} />}
-      {/* the honest label, with the chart it covers (not timed, as press 7's "Crews simulated") */}
-      {axis > 0 && <Words x={right} y={AXIS_Y} text={W.simulated} size={PT.min} weight={WEIGHT.head} tone="plain" anchor="end" pace="off" o={axis} />}
     </g>
   )
 }
