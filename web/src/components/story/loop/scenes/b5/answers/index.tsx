@@ -12,11 +12,11 @@ import { LAMP, STAGE } from '../../../art'
 import { C, clamp01, ease } from '../../../engine/kit'
 import type { Part } from '../../../engine/parts'
 import type { SceneArgs } from '../../../engine/types'
-import { Fly, Tick } from '../../../kit/info'
+import { Fly } from '../../../kit/info'
 import { PT, WEIGHT, est, write } from '../../../kit/plain'
-import { FLY, SHEET, cue, landOf } from './cues'
+import { FLY, ROW, SHEET, cue, landOf } from './cues'
 import { round4 } from '../../../data'
-import { ANSWERS, Aside, CalledLabel, GEOM, Head, LINE, QCOLS, Row, SLIP_H, TREE_S, Slip, cellAt, handAt, pieceAt, rowTexts, rowTop } from './table'
+import { ANSWERS, Aside, CalledLabel, GEOM, Head, LINE, Looked, QCOLS, Row, SLIP_H, TREE_S, Slip, cellAt, handAt, pieceAt, rowTexts, rowTop } from './table'
 
 const OURS_I = Math.max(0, ANSWERS.findIndex((r) => r.ours))
 const OURS = ANSWERS[OURS_I]
@@ -37,10 +37,16 @@ function Scene({ t, view }: SceneArgs): ReactElement {
   const kPrio = write(t, psumn.at - 150, psumn.dur + 150)
   const kCall = write(t, call.at, call.dur)
   // the tree marks light their paths while the answers fly, then rest
-  const treeLit = write(t, ans.at, 250) * (1 - 0.75 * write(t, ansn.at + ansn.dur + 600, 600))
   const X = rowTexts(OURS)
   // the department rows' cues, in the table's order; a row's agent is brightest while its row is the newest (rule 1)
   const rowCue = ANSWERS.map((r) => (r.ours ? null : cue(`row:${r.key}`)))
+  // ... and again, briefly, as each department's answers drop from them
+  const rowPulse = rowCue.reduce((m, c) => {
+    if (!c) return m
+    const at = c.at + ROW.dur - ROW.write - ROW.fly + 150
+    return Math.max(m, 0.8 * write(t, at - 100, 200) * (1 - write(t, at + ROW.fly - 300, 300)))
+  }, 0)
+  const treeLit = Math.max(write(t, ans.at, 250) * (1 - 0.75 * write(t, ansn.at + ansn.dur + 600, 600)), rowPulse)
   const nextAt = (i: number) => {
     for (let j = i + 1; j < ANSWERS.length; j++) { const c = rowCue[j]; if (c) return c.at }
     return call.at
@@ -101,10 +107,10 @@ function Scene({ t, view }: SceneArgs): ReactElement {
         const fwd = r.called ? kCall : 0
         const dim = r.called ? 0 : kCall
         if (t < c.at) {
-          return kOpen > 0 ? <Row key={r.key} row={r} x={GEOM.x} y={rowTop(i)} t={t} land={{ row: c.at + 150, dur: 300 }} lit={0} figureO={0.55 * kOpen} /> : null
+          return kOpen > 0 ? <Row key={r.key} row={r} x={GEOM.x} y={rowTop(i)} t={t} land={{ row: c.at + ROW.dur - ROW.write, dur: ROW.write }} lit={0} figureO={0.55 * kOpen} /> : null
         }
         return (
-          <Row key={r.key} row={r} x={GEOM.x} y={rowTop(i)} t={t} land={{ row: c.at + 150, dur: 300 }}
+          <Row key={r.key} row={r} x={GEOM.x} y={rowTop(i)} t={t} land={{ row: c.at + ROW.dur - ROW.write, dur: ROW.write }}
             lit={Math.max(litOf(i), 0.3 * write(t, c.at, 250))} forward={fwd} dim={dim} raise={i === LIFTER_I ? raise : 0} />
         )
       })}
@@ -112,6 +118,20 @@ function Scene({ t, view }: SceneArgs): ReactElement {
       {/* our answers arrive from the tree marks; our first answer travels into the priority (an arc over the hours) */}
       <Fly text={X.expected} x0={e0.x} y0={e0.y} x1={ce.x + est(X.expected, PT.head, WEIGHT.head) / 2} y1={ce.y} t={t} at={ans.at} dur={FLY} size={PT.head} tone="bright" arc={30} />
       <Fly text={X.fix} x0={f0.x} y0={f0.y} x1={cf.x + est(X.fix, PT.head, WEIGHT.head) / 2} y1={cf.y} t={t} at={ans.at} dur={FLY} size={PT.head} tone="bright" arc={30} />
+      {/* each department's two answers drop from the same tree marks as its row lands (R74: the same move as ours, faster) */}
+      {ANSWERS.map((r, i) => {
+        const c = rowCue[i]
+        if (!c) return null
+        const at = c.at + ROW.dur - ROW.write - ROW.fly + 150
+        if (t < at || t >= at + ROW.fly) return null
+        const T2 = rowTexts(r), de = cellAt(i, 'expected'), df = cellAt(i, 'fix')
+        return (
+          <g key={`fly:${r.key}`}>
+            <Fly text={T2.expected} x0={e0.x} y0={e0.y} x1={de.x + est(T2.expected, PT.head, WEIGHT.head) / 2} y1={de.y} t={t} at={at} dur={ROW.fly} size={PT.head} tone="plain" arc={30} trail={false} />
+            <Fly text={T2.fix} x0={f0.x} y0={f0.y} x1={df.x + est(T2.fix, PT.head, WEIGHT.head) / 2} y1={df.y} t={t} at={at} dur={ROW.fly} size={PT.head} tone="plain" arc={30} trail={false} />
+          </g>
+        )
+      })}
       {/* our sum assembles from its three origins at once: the first answer, Sanitation's severity chip, our open slip */}
       <Fly text={X.expected} x0={ce.x + est(X.expected, PT.head, WEIGHT.head) / 2} y0={ce.y} x1={cp.x + est(X.expected, PT.min) / 2} y1={cp.y} t={t} at={psum.at} dur={FLY} size={PT.head} size1={PT.min} tone="bright" arc={80} />
       <Fly text={OURS.s.severity} x0={chip.x} y0={chip.y} x1={sevX + est(OURS.s.severity, PT.min) / 2} y1={cp.y} t={t} at={psum.at} dur={FLY} size={PT.min} tone="bright" arc={60} />
@@ -123,8 +143,8 @@ function Scene({ t, view }: SceneArgs): ReactElement {
 
       {/* our report slip, lifted by Sanitation's agent as it steps forward: a citizen's report is on tonight's plan too */}
       {lifting && <Slip x={slipNow.x} y={slipNow.y} h={SLIP_H + 8 * kl} />}
-      {/* the badge's tick rides on our slip, wherever it is */}
-      {badge && lifting && <Tick x={slipNow.x} y={slipNow.y + 2} s={0.42 * (1 + 0.25 * kl)} t={1} at={0} dur={1} color={C.accentInk} />}
+      {/* the doubt check's mark (a magnifier, not a tick: a tick means fixed) rides on our slip, wherever it is */}
+      {badge && lifting && <Looked x={slipNow.x} y={slipNow.y} s={1 + (8 * kl) / SLIP_H} />}
     </g>
   )
 }

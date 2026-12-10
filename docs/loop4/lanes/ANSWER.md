@@ -46,3 +46,14 @@ Changes in `table.tsx` for CREWS. The exports are unchanged in name, and these w
 - `Row` has a new prop, `badge`;
 - `rowTexts` gained `dept`, `sev`, `slot` and `badge`, and its `who` string now includes the "×n" chip text;
 - new exports: `pieceAt`, `SLIP_H`, `TREE_S`, `INK.soft`.
+
+## Round 2 list (lead 00:40; hand-back by 01:30)
+
+Press 6 is 25.7 s at rate 1. `paceOf` is [], and the probe passes: 11 landings, the tightest gap 1,500 ms where 1,400 is needed. Later rows now get a 180 ms margin instead of 120, because one gap had measured exactly 1,400 at the probe's 100 ms steps. The rest after the last landing went from 2.2 s to 2.1 s.
+
+1. **Rule 4.** The doubt check's mark is now a magnifier (`Looked`), not a tick, both on our slip and on the lifted slip. The words "Looks real" and the dashed outline are unchanged. The lifted slip sits at Sanitation's hand, well clear of Rajwada's own slip.
+2. **R74, the other rows' answers.** Each department row's cue now starts 1.3 s before its landing. Its agent lights, its two answers drop from the header's tree marks (0.95 s each, cream, no trail; the tree marks light briefly), and the row writes in as they arrive. No words were added, and the 1.4 s spacing still holds.
+3. **Legend.** In the priority formula, "severity" sits inside the rows' chip outline and a small slip follows "open here". The words are unchanged, and the formula ends by x 1590.
+4. **Back row.** `INK.soft` is now 0.94 (was 0.8); the sums' factors, the department names and the time windows use it, and ours are full amber. A dimmed row keeps its text at 0.94 or more (was 0.8), while its figure and bars still dim. Chip strokes are 0.55 (were 0.42). At 640 wide (a downscale of the 1920 frame), 1.0 against 1.2 and ×3 against ×4 now read.
+
+No row moved or changed size, and no export was renamed; `Looked` is new. Frames are in `$OUT4/answer`: `b5s1-1920-end.png`, `b5s1-1280-end.png`, `b5s1-1920.mp4` (27.8 s with the hold), and `at-14700.png` (a department's drop).

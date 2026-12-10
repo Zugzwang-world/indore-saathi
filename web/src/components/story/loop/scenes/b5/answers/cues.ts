@@ -13,7 +13,8 @@
 //                two "?"; "Looks real" with them, and a small tick on our slip (only if round4.bins.doubt is not null)
 //   psum, psumn  our 0.20 travels into the third column (an arc over the hours: C67), and the column's head lands with
 //                our sum: "Priority", "expected × severity × open here", 0.20 × 2 × 1.2 = 0.5
-//   row:*        the seven departments, in the data's order: the agent lights, its row writes in whole (1.4 s apart)
+//   row:*        the seven departments, in the data's order: the agent lights, its two answers drop from the tree marks
+//                (round 2) and its row writes in whole as they arrive (1.4 s apart; the drop starts after the row before)
 //   call         the three called rows step forward, their agents lit, the rest step back; Sanitation's agent lifts our
 //                report slip as it steps forward
 //   calln        "Called up tonight", and Emergency aside, dim: "Officials only"
@@ -32,8 +33,10 @@ const read = (text: string): number => { const n = spoken(text) ? spoken(text).s
 
 /** The probe steps t by 100 ms: a margin on every gap that waits for a read. */
 const MARGIN = 120
+/** Later rows get a little more: their 1.4 s is the floor the probe measures at 100 ms steps (round 2: a gap read 1,400). */
+const ROW_MARGIN = 180
 /** The rest after the last arrival before the hold (the rule: at least 2 s). */
-const REST = 2200
+const REST = 2100
 
 /** Each cue lands as soon as the rule lets it after the one before. */
 function schedule(start: number, plans: Plan[]): NamedCue[] {
@@ -41,14 +44,16 @@ function schedule(start: number, plans: Plan[]): NamedCue[] {
   const seen = new Set<string>()
   let prevLand = -Infinity
   let need = 0
+  let margin = MARGIN
   for (const p of plans) {
-    const at = out.length ? Math.max(prevLand, prevLand + need - p.dur) + (need > 0 ? MARGIN : 0) : start
+    const at = out.length ? Math.max(prevLand, prevLand + need - p.dur) + (need > 0 ? margin : 0) : start
     const words = spoken(p.words)
     const c: NamedCue = { id: p.id, at: Math.round(at), dur: p.dur, words, kind: p.kind, ...(p.table ? { table: p.table } : {}) }
     out.push(c)
     prevLand = c.at + c.dur
     const laterRow = p.kind === 'row' && !!p.table && seen.has(p.table)
     need = p.kind === 'travel' ? 0 : laterRow ? PACE.row : read(words)
+    margin = laterRow ? ROW_MARGIN : MARGIN
     if (p.kind === 'row' && p.table) seen.add(p.table)
   }
   return out
@@ -60,6 +65,9 @@ const T = rowTexts(ours)
 const doubt = round4.bins.doubt
 /** A flight (travel time: at least 0.9 s). */
 export const FLY = 1000
+/** A department row (round 2, R74): its agent lights at the cue, its two answers drop from the tree marks (`fly`, at
+ *  least 0.9 s) and the row writes in whole as they arrive (`write`), landing at the cue's end: inside the 1.4 s. */
+export const ROW = { dur: 1300, fly: 950, write: 250 } as const
 
 const plans: Plan[] = [
   { id: 'open', dur: 700, words: `${Q.reports} ${Q.fix} ${wordsOf(ours, ['place', 'who'])} ? ?`, kind: 'text' },
@@ -67,7 +75,7 @@ const plans: Plan[] = [
   { id: 'ansn', dur: 250, words: `${T.expected} ${T.fix}${doubt ? ` ${w5('badge')}` : ''}`, kind: 'row', table: 'answers' },
   { id: 'psum', dur: FLY, words: '', kind: 'travel' },
   { id: 'psumn', dur: 300, words: `${w5('priority')} ${w5('header')} ${T.factors} ${T.product}`, kind: 'text' },
-  ...ANSWERS.filter((r) => !r.ours).map((r) => ({ id: `row:${r.key}`, dur: 550, words: wordsOf(r, ['place', 'who', 'expected', 'fix', 'factors', 'product']), kind: 'row' as const, table: 'answers' })),
+  ...ANSWERS.filter((r) => !r.ours).map((r) => ({ id: `row:${r.key}`, dur: ROW.dur, words: wordsOf(r, ['place', 'who', 'expected', 'fix', 'factors', 'product']), kind: 'row' as const, table: 'answers' })),
   { id: 'call', dur: 1100, words: '', kind: 'travel' },
   { id: 'calln', dur: 400, words: `${w5('called')} ${deptOf('emergency')} ${w5('aside')}`, kind: 'text' },
 ]
