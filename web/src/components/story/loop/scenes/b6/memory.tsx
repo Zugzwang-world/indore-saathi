@@ -264,5 +264,3 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
   )
 }
 
-/** Tonight's name: beat 3's word for it (its wall labels tonight's rows the same way). */
-const TONIGHT = sayIn(3, 'tonight')

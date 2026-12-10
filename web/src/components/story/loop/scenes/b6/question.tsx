@@ -166,9 +166,9 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
           <Day90People t={t} life={life} fig={fig} summit={summit} />
         </Arch>
       )}
-      {!step3 && <Knows t={t} say={say} />}
-      {/* The better guess, large on the gold cloud once its crowd has filled. */}
-      {!step3 && <Label x={ARCH_X[1]} y={ARCH.foot - ARCH.h + 196} size={40} tone="amber" o={shown(t, Q.crews90 + 400, 400)}>{`${fig('PLAN_DAY90_CROWD_TIMES')}×`}</Label>}
+      <g opacity={goneO}><Knows t={t} say={say} /></g>
+      {/* The crowd's guess on the gold cloud once its crowd has filled: quieter than the garbage line (B15). */}
+      {!step3 && <Label x={ARCH_X[1]} y={ARCH.foot - ARCH.h + 196} size={34} o={0.72 * shown(t, Q.crews90 + 400, 400)}>{`${fig('PLAN_DAY90_CROWD_TIMES')}×`}</Label>}
       <g opacity={goneO}>
         <Heading side={1} t={t} title={say('day90')} seen={say('seen90')} num={fig('PLAN_DAY90_NIGHTS')} count={SEEN90.length} />
         <Answer side={0} t={t} say={say} />
@@ -252,14 +252,15 @@ function Heading({ side, t, title, seen, count, num }: { side: 0 | 1; t: number;
 function Answer({ side, t, say }: { side: 0 | 1; t: number; say: (k: string) => string }): ReactElement | null {
   // Day 1 answers as soon as its one crew is in (a plain fade: it has little to say); Day 90 last, rising out of its
   // cloud once the thirteen have landed.
-  const at = side ? Q.crews90 + 600 : Q.day1 + 1200
-  const o = shown(t, at, side ? 360 : 500)
+  // B15: after the garbage lines, a line lower, smaller and quieter (the garbage line leads)
+  const at = side ? Q.crews90 + 1200 : Q.day1 + 1700
+  const o = 0.78 * shown(t, at, side ? 360 : 500)
   if (o <= 0.01) return null
   const x = ARCH_X[side]
   const rise = side ? 18 * (1 - ph(t, at, 520, ARRIVE)) : 0
   return (
     <g opacity={o} transform={`translate(0 ${-rise.toFixed(1)})`}>
-      <Label x={x - (side ? 24 : 0)} y={ARCH.foot + 80} size={36} dim={side === 0} tone={side ? 'amber' : undefined}>{say(side ? 'day90_answer' : 'day1_answer')}</Label>
+      <Label x={x - (side ? 24 : 0)} y={ARCH.foot + 128} size={30} dim={side === 0}>{say(side ? 'day90_answer' : 'day1_answer')}</Label>
     </g>
   )
 }
@@ -271,12 +272,13 @@ function Answer({ side, t, say }: { side: 0 | 1; t: number; say: (k: string) => 
 const KNOWS = { lamp: { x: ARCH_X[1] - 196, y: ARCH.foot - 64 }, bin: { x: ARCH_X[1] + 206, y: ARCH.foot - 40 } }
 const SAFETY_PIN = '#B79CF0'
 /**
- * What Day 90 learned (the brief's step 2, item 3), once 1 against 13 and the crowd's answer have landed: in Day 90's
- * cloud the bin with "Garbage: 1.9 times", then the parking road's dark lamp with "A light out: 1.9 times the women's
- * safety reports"; Day 1's quiet lines across from each ("Garbage as on any evening", "A light out changes nothing").
- * Every word and number from FIGS's keys. The lines leave before the hold, so the hold is the proportion picture.
+ * What Day 90 learned (the brief's step 2, item 3), B15's order: our report's thread leads. As Day 90's crowd gathers, the
+ * bin in its cloud lights and the garbage line lands under each cloud, large: Day 1 "Garbage as on any evening", Day 90
+ * "Garbage: 1.9 times a usual evening" (amber, the brightest words on the step). Then, quieter, the parking road's dark
+ * lamp with "A light out: 1.9 times the women's safety reports" in Day 90's sky and Day 1's "A light out changes nothing"
+ * across from it. They stay to the step's end and leave with Day 1 as step 3 opens. Every word and number from FIGS's keys.
  */
-const KNOW_AT = { bin: Q.day90 + 1000, lamp: Q.day90 + 1900, out: Q.figure + 1650, outDur: 400 } // one at a time: Garbage, then the light
+const KNOW_AT = { bin: Q.day90 + 400, lamp: Q.day90 + 2000 } // garbage first, then the light
 const halves = (s: string): [string, string] => {
   const w = s.split(' ')
   let best = 1, diff = Infinity
@@ -286,34 +288,40 @@ const halves = (s: string): [string, string] => {
   }
   return [w.slice(0, best).join(' '), w.slice(best).join(' ')]
 }
+/** The first of `keys` loop.json holds (FIGS may name the day-90 garbage line `garbage_lead`; `garbage` meanwhile). */
+const sayFirst = (say: (k: string) => string, keys: string[]) => {
+  for (const k of keys) { try { const v = say(k); if (v) return v } catch { /* not in loop.json (yet) */ } }
+  return ''
+}
 function Knows({ t, say }: { t: number; say: (k: string) => string }): ReactElement | null {
   const b = ph(t, KNOW_AT.bin, 420, ARRIVE), a = ph(t, KNOW_AT.lamp, 420, ARRIVE)
   if (b <= 0) return null
-  const line = (at: number) => shown(t, at, 360, KNOW_AT.out, KNOW_AT.outDur)
+  const g90 = shown(t, KNOW_AT.bin + 200, 360), g1 = shown(t, KNOW_AT.bin + 500, 360)
+  const light = shown(t, KNOW_AT.lamp + 200, 360), light1 = shown(t, KNOW_AT.lamp + 400, 360)
   const [l1, l2] = halves(say('light'))
   const [q1, q2] = halves(say('light1'))
   const L = { y: ARCH.crown + 72 } // in the cloud's sky, above the people, clear of the 13 and the 12.6x
-  const gOnly = (at: number) => shown(t, at, 360, KNOW_AT.lamp - 100, 300) // Garbage leaves as the light comes
+  const QUIET = 0.72
   return (
     <g>
       <g opacity={b}>
         <Bin x={KNOWS.bin.x} y={KNOWS.bin.y} s={0.62} full={1} />
-        <Glow x={KNOWS.bin.x} y={KNOWS.bin.y - 24} r={80} color={LAMP.amber} k={0.55 * gOnly(KNOW_AT.bin + 200)} />
-        <Label x={ARCH_X[1] + 150} y={L.y} size={30} tone="amber" o={gOnly(KNOW_AT.bin + 200)}>{say('garbage')}</Label>
+        <Glow x={KNOWS.bin.x} y={KNOWS.bin.y - 24} r={90} color={LAMP.amber} k={0.75 * g90} />
       </g>
       <g opacity={a}>
         <StreetLamp x={KNOWS.lamp.x} y={KNOWS.lamp.y} s={0.42} on={0} pool={false} face={false} />
         {[[-40, -10, 0], [34, -4, 1], [-8, 14, 2]].map(([dx, dy, k]) => (
           <Pin key={k} x={KNOWS.lamp.x + dx} y={KNOWS.lamp.y + dy} s={0.3 * ph(t, KNOW_AT.lamp + 250 + k * 140, 240, ARRIVE)} color={SAFETY_PIN} />
         ))}
-        <Glow x={KNOWS.lamp.x} y={KNOWS.lamp.y - 60} r={90} color={LAMP.amber} k={0.5 * line(KNOW_AT.lamp + 200)} />
-        <Label x={ARCH_X[1] - 40} y={L.y} size={30} tone="amber" o={line(KNOW_AT.lamp + 200)}>{l1}</Label>
-        <Label x={ARCH_X[1] - 40} y={L.y + 46} size={30} tone="amber" o={line(KNOW_AT.lamp + 200)}>{l2}</Label>
+        <Label x={ARCH_X[1] - 40} y={L.y} size={30} o={QUIET * light}>{l1}</Label>
+        <Label x={ARCH_X[1] - 40} y={L.y + 46} size={30} o={QUIET * light}>{l2}</Label>
       </g>
-      {/* Day 1's quiet lines, across from each. */}
-      <Label x={ARCH_X[0]} y={L.y} size={30} dim o={gOnly(KNOW_AT.bin + 400)}>{say('garbage1')}</Label>
-      <Label x={ARCH_X[0]} y={L.y} size={30} dim o={line(KNOW_AT.lamp + 400)}>{q1}</Label>
-      <Label x={ARCH_X[0]} y={L.y + 46} size={30} dim o={line(KNOW_AT.lamp + 400)}>{q2}</Label>
+      {/* Day 1's quiet light line, across from Day 90's. */}
+      <Label x={ARCH_X[0]} y={L.y} size={30} dim o={QUIET * light1}>{q1}</Label>
+      <Label x={ARCH_X[0]} y={L.y + 46} size={30} dim o={QUIET * light1}>{q2}</Label>
+      {/* B15: the garbage lines lead, under each cloud, large; Day 90's is the one bright line. */}
+      <Label x={ARCH_X[1] - 24} y={ARCH.foot + 82} size={42} tone="amber" o={g90}>{sayFirst(say, ['garbage_lead', 'garbage'])}</Label>
+      <Label x={ARCH_X[0]} y={ARCH.foot + 82} size={42} o={g1}>{say('garbage1')}</Label>
     </g>
   )
 }
