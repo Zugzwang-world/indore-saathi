@@ -29,6 +29,8 @@ export const PACE_SAMPLES: { sheet: CueSheet; expect: number; why: string }[] = 
     { at: 0, dur: 400, words: 'Water Chhatri Bagh 0.7', kind: 'row', table: 'w' }, { at: 0, dur: 500, words: '', kind: 'shape' }, { at: 3500, dur: 300, words: '0.20', kind: 'number' }] } },
   { why: 'a travel carries its number: the number lands at its home as the travel ends, no read time owed', expect: 0, sheet: { id: 'carry', len: 7000, cues: [
     { at: 0, dur: 300, words: '4', kind: 'number' }, { at: 1500, dur: 1000, words: '4', kind: 'travel' }, { at: 2500, dur: 380, words: '', kind: 'shape' }, { at: 2900, dur: 450, words: 'No', kind: 'text' }] } },
+  { why: 'signs are not words: "0.203 × 2 × 1.2 = 0.49" is four words (2,100 ms), not seven', expect: 0, sheet: { id: 'signs', len: 6000, cues: [
+    { at: 0, dur: 500, words: '0.203 × 2 × 1.2 = 0.49', kind: 'text' }, { at: 2300, dur: 300, words: 'priority', kind: 'text' }] } },
 ]
 
 /** Runs PACE_SAMPLES: the failures, one line each ([] when paceOf behaves). */

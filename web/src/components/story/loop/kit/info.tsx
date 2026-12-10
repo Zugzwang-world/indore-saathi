@@ -46,15 +46,20 @@ export interface CueSheet { id: string; len: number; cues: Cue[] }
 /** The pacing rule's numbers (the brief's "Pacing"), so the cue sheets and scripts/loop/pace.mjs use the same ones. */
 export const PACE = { base: 900, perWord: 300, row: 1400, travel: 900, rest: 2000, group: 150 } as const
 
-/** Read time after a text lands: 0.9 s + 0.3 s a word (numbers count as words). A five-word label: 2,400 ms. */
+/** The words a text holds for the read time: tokens with a letter or a digit. Numbers count as words; signs (× = · → ÷
+ *  + −) do not. scripts/loop/pace.mjs counts the same way. */
+export const wordCount = (text: string) => (text.match(/\S+/g) ?? []).filter((w) => /[\p{L}\p{N}]/u.test(w)).length
+/** Read time after a text lands: 0.9 s + 0.3 s a word (numbers count as words, signs do not). A five-word label: 2,400 ms;
+ *  "0.203 × 2 × 1.2 = 0.49": four words, 2,100 ms. */
 export function readMs(text: string): number {
-  const n = text.trim() ? text.trim().split(/\s+/).length : 0
+  const n = wordCount(text ?? '')
   return n ? PACE.base + PACE.perWord * n : 0
 }
 
 /**
  * The pacing rule's problems on a cue sheet, one readable line each ([] when it passes). The rule, as the brief states it:
- * - read time: after words land, nothing else new lands for 0.9 s + 0.3 s a word (numbers count as words);
+ * - read time: after words land, nothing else new lands for 0.9 s + 0.3 s a word (numbers count as words; signs such as
+ *   × = · → ÷ + − do not);
  * - rows of one table: once the table's first row has had its read time, a later row of it needs 1.4 s, not its words;
  * - travel: at least 900 ms;
  * - one thing at a time: nothing starts before the landing before it has landed;
