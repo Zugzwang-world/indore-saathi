@@ -264,7 +264,9 @@ async function screens(w, h, fileOf) {
       await page.evaluate(() => window.__loop.next())
       await page.evaluate(() => { const t = window.__loop.snap().t; window.__seek(t, t + 1200, window.__loop.snap().step) })
     } else {
-      await page.evaluate(() => window.__tick(1500))
+      // B15 (EDGE, the lead's 17:55): the closing page filmed built, its drawings (life-driven, in code) and its CSS build
+      // both at their end: life on 9 s in 100 ms ticks (the build is at most 8 s), as the mp4 holds it. Was 1.5 s, half drawn.
+      await page.evaluate(() => { for (let k = 0; k < 9000; k += 100) window.__tick(100) })
     }
     await setAnimations(page, 60000)
     await page.waitForTimeout(40)

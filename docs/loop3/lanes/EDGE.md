@@ -70,3 +70,41 @@ These numbers are not a reading of the scenes. The lead needs to rerun them on a
 - hold at 6.2 (loop.json `hold`, one more press);
 - a slower 6.2 rate;
 - in round two, EDGE moves 6.3's clock 1.5 s later (all of `R` in b6/time.ts).
+
+## Second hand-back (round two, the lead's 17:55 and 18:0x)
+
+Merged loop3 with FIGS's b43e5b9 (6.2 holds; 1.1, 1.2, 5.1, 5.2 at rate 1.3) and the lead's ring. No step got longer. Frames are in `$OUT3/EDGE/r2/`.
+
+1. **6.2 as a held step.**
+   - Once the garbage lines are in, the question and Day 90's heading step back to 68%. Day 1's garbage line is at 82%.
+   - On the held end frame, "Garbage: 1.9 times a usual evening" (amber, 42) is the brightest words.
+   - Nothing driven by the step's clock moves after about 14.3 s. I diffed frames at a fixed life: only the band's progress bar and the ring thumbnail change.
+   - The last 0.4 s only waited on 6.3, so 6.2 now ends at 14.6 s (was 15.0). 6.3's clock (`R`, `START[2]`, `END[2]`) moves 400 ms earlier, and 6.3's length is unchanged.
+   - The two bottom lines rise 5 and 8 units, clear of the honest band (overlap had found them 2 px into it).
+   - Frames: `b6s2-{1920,1280}-end.png`.
+2. **Words at rate 1.3** in 1.1, 1.2, 5.1 and 5.2 (`overlap`, both sizes, every 250 ms; times from EDGE's word timer, in real seconds).
+   - **Cut or overlapping:**
+     - 1.1 at 0 ms: the ring's station names from the arrival's ring flight ("Report" over the title band; "Signals" outside the frame). This is the ring's move, not EDGE's.
+     - 1.1 at 7.5 s: the dark road's phone text, at 2 to 3 px, is too close. It is a drawing at that size.
+     - 5.2 at 0.75 s: our card over the first crew's "18:00". It came in with this round's longer card and is fixed: the card is gone by 0.55 s.
+     - None of these is on an end frame.
+   - **Up under 2 s:**
+     - 1.1: each phone's report text is up 1.0 s (bins), 0.85 s (jam) and 0.7 s (dark road). The card titles that carry them stay.
+     - 1.2: the chief's open slips show their text for 0.5, 0.2 and 0.15 s.
+     - 5.1: "Summit tonight", flying to BCC, is up 0.2 s.
+     - 5.2: each crew's time tag is up 1.7 s, one at a time by design. The patrol's tag (0.2 s, under the push) is removed.
+     - Our card was up 2.2 s. It now lands 0.3 s sooner (4.2 s) and is up about 2.5 s in all.
+     - Words that land late in 1.2 ("Eight AI agents", "We follow this one.") are on the held frame.
+3. `capture.mjs`: the closing page's still now ticks life 9 s in 100 ms steps, so it films the page built. That was the only change to the file. Frames: `screen-{1920,1280}-15-closing.png`.
+4. `check.mjs --timing` gives a press length as the sum of the steps up to each hold; there is no per-press line.
+   - Press 1 (1.1 and 1.2) 11.9 s.
+   - Press 2 (2.1) 13.0 s.
+   - Press 3 (3.1) 16.0 s.
+   - Press 4 (4.1) 16.6 s.
+   - Press 5 (4.2) 9.0 s.
+   - Press 6 (5.1 and 5.2) 12.5 s.
+   - Press 7 (6.1 and 6.2) 10.6 s.
+   - Press 8 (6.3) 10.0 s.
+   - Press 9: the closing page, built in 7.5 s.
+   - On stage: 99.6 s (was 100.0; EDGE's 6.2 trim).
+   - The check still FAILs: 110.9 s at rate 1, against a 100 s limit, because the check counts rate 1.
