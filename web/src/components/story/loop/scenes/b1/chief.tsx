@@ -430,7 +430,7 @@ export function OneChief(a: SceneArgs) {
           card row as the camera pulls back to the end frame, so it labels the four cards (not read as it lands) */}
       {(() => {
         const k = phase(u, POSTER_AT, 800, 'inOut')
-        return <g data-pace="off"><Label x={lerp(railEdgeOnStage() + 30, -60, k)} y={lerp(874, 668, k)} text={a.say('sample')} size={lerp(30, 28, k)} anchor="start" o={0.85} /></g>
+        return <g data-pace="off"><Label x={lerp(railEdgeOnStage() + 30, -100, k)} y={lerp(874, 668, k)} text={a.say('sample')} size={lerp(30, 28, k)} anchor="start" o={0.85} /></g>
       })()}
     </g>
   )
