@@ -1,69 +1,76 @@
 // Press 7, "The crews" (B16 CREWS; beat 5 step 2, `crews`; docs/briefs/B16-loop-round-4.md, "Press 7"). A stranger must be
 // able to say: "The places are sorted by priority, most severe first. Crews go to the top of the list before anyone
 // complains, and to the place a citizen reported."
-//   1. It opens on press 6's end frame: the same eight rows in the same place (ANSWER's GEOM, ORDER and Row), department
-//      order, priority bars. Press 6's ornaments fade; the rows make room on the left.
+//   1. It opens on press 6's end frame, exactly (ANSWER's part at its length), and changes from it: the two answer
+//      columns, the factors, the aside and "Called up tonight" leave; the priority (its name, its sum in words, each row's
+//      product and bar) slides left beside the places; the called rows keep their mark; our slip goes back from
+//      Sanitation's hand to our row. The rows stay where press 6 had them (ANSWER's Row, GEOM, rowTop).
 //   2. Beside them, the city of lights (round 3's 5.1 ground): each row's place lit as bright as its priority.
-//   3. Under the header "expected × severity × open here" the rows fly into priority order, each keeping its bar
-//      (RankList). A row's place on the list is its rank: no rank is written.
-//   4. The chief sends the crews one at a time, in round4.bins.crews' order (C69): each crew travels from him to its place
-//      on the map, and its row gets a tick, the task and a time, and the crew's tag "fix in about N h" (the second answer,
-//      never part of the rank: C67). A thin line under the crews placed ahead: "Placed ahead". Then our row, its tick on
-//      the report slip: "A citizen reported".
-//   5. The rows without a crew stay lit, watched, without a tick. "Crews simulated" stays small at the foot.
+//   3. The rows fly into priority order, largest first, each keeping its bar (RankList). A row's place is its rank.
+//   4. The chief sends the crews one at a time, in round4.bins.crews' order (C69): each travels from him to its place on
+//      the map; its row gets a tick, the task, the time and the crew's tag "fix in about N h" (the second answer, never
+//      part of the rank: C67), and a thin line to its place. "Placed ahead" under the crews placed ahead; then our row,
+//      its tick on the citizen's slip: "A citizen reported".
+//   5. The rows without a crew stay lit, without a tick. "Crews simulated" stays small at the foot.
 // Every time is the cue sheet's (./cues.ts); every number is round4's string; every word is loop.json's (say).
 import type { ReactElement } from 'react'
 import type { AgentId } from '../../../../../../../shared/types'
 import type { Part } from '../../../engine/parts'
 import type { SceneArgs } from '../../../engine/types'
 import { C, clamp01 } from '../../../engine/kit'
-import { CHIEF, LAMP, GroundPool, alpha } from '../../../art'
+import { CHIEF, LAMP, STAGE, GroundPool, alpha } from '../../../art'
 import { Chief, Electrician, Patrol, SanitationCrew, TrafficPolice, Volunteer, chiefPlace, type PersonProps } from '../../../cast'
 import { Glow, phase } from '../../../kit'
 import { CITY_ANCHORS } from '../../../sets'
 import { figs } from '../../../figs'
 import { round4, type AnswerRow, type CrewRow } from '../../../data'
-import { Bar, RankList, Slip, Tick, type RankSlot } from '../../../kit/info'
-import { PT, WEIGHT, Words, est } from '../../../kit/plain'
+import { Bar, RankList, Slip as KitSlip, Tick, type RankSlot } from '../../../kit/info'
+import { PT, RULE_HEAD, TONE, WEIGHT, Words, est } from '../../../kit/plain'
 import { BccOnMap, CityNight } from '../forecast'
 import { part as answers } from '../answers'
-import { GEOM, ORDER, Row } from '../answers/table'
-import { AHEAD, COMPACT, CREW_T, CUES, FIGURE_AT, HEADER, KEYS, LAND, LEN, MAP_IN, OPEN, SORT, TRAVEL } from './cues'
+import { Aside, CalledLabel, GEOM, Head, INK, LINE, ORDER, Row, SCALE, X_PRIO, handAt, rowTexts, rowTop, w5 } from '../answers/table'
+import { AHEAD, COMPACT, CREW_T, CUES, FIGURE_AT, KEYS, LAND, LEN, MAP_IN, OPEN, SLIP, SORT, TRAVEL, tagOf } from './cues'
 
 // ---- the data ----------------------------------------------------------------------------------------------------------------
 
 const ROWS = round4.bins.answers
 const BY_KEY: Record<string, AnswerRow> = Object.fromEntries(ROWS.map((r) => [r.key, r]))
-const MAX_P = Math.max(...ROWS.map((r) => r.priority))
-/** Press 6's order (the cast's department order), and the priority order, largest first. */
+const MAX_P = SCALE.priority
+/** Press 6's order (the cast's department order), and the priority order, largest first (numeric: two rows show 4.7). */
 const FROM = ORDER(ROWS)
 const SORTED = [...ROWS].sort((a, b) => b.priority - a.priority || a.rank - b.rank).map((r) => r.key)
+const TO: RankSlot[] = SORTED
 const CREWS = round4.bins.crews
+type CrewSlot = CrewRow & { slot?: string }
 /** A crew's row: the answer row with its department and place (the citizen's crew: our row). */
-const rowOf = (c: CrewRow): AnswerRow | undefined =>
-  ROWS.find((r) => (c.yours ? r.ours : !r.ours && r.agent === c.agent && (r.place_id === c.place_id || r.place === c.place)
-    && (!(c as CrewRow & { slot?: string }).slot || (c as CrewRow & { slot?: string }).slot === r.slot)))
+const rowOf = (c: CrewSlot): AnswerRow | undefined =>
+  ROWS.find((r) => (c.yours ? r.ours : !r.ours && r.agent === c.agent && (r.place_id === c.place_id || r.place === c.place) && (!c.slot || c.slot === r.slot)))
 const CREW_OF: Record<string, number> = {}
 CREWS.forEach((c, i) => { const r = rowOf(c); if (r) CREW_OF[r.key] = i })
-/** Gaps in the sorted list: under the last row placed ahead ("Placed ahead"), and under ours ("A citizen reported"). */
-const GAP = 44
+const OURS = ROWS.find((r) => r.ours)
+/** Press 6: Sanitation's called row lifts our slip (its agent's arm raised). */
+const LIFTER = ROWS.find((r) => !r.ours && r.agent === OURS?.agent && r.called) ?? ROWS.find((r) => !r.ours && r.agent === OURS?.agent)
+
+/** Gaps that open with the sort: under the crews placed ahead ("Placed ahead"), and under ours ("A citizen reported"). */
+const GAP = 36
 const lastAhead = SORTED.reduce((m, k, i) => (CREW_OF[k] !== undefined && !CREWS[CREW_OF[k]].yours ? i : m), -1)
 const oursAt = SORTED.findIndex((k) => BY_KEY[k].ours)
-/** The gaps open as the rows sort (each row eases its own share in with RankList's k): no fold, no line. */
 const gapsBefore = (i: number) => (i > lastAhead && lastAhead >= 0 ? 1 : 0) + (i > oursAt && oursAt >= 0 && oursAt < SORTED.length - 1 ? 1 : 0)
-const TO: RankSlot[] = SORTED
+/** Row i's top on the sorted list, gaps included. */
+const sortedTop = (i: number) => rowTop(i) + gapsBefore(i) * GAP
 
 // ---- the layout (safe-area units, 1600 x 900 under the band) ------------------------------------------------------------------
 
-/** The list on the left: its rows' top, height, width; the columns inside a row. */
-const LIST = { x: 0, y: 78, w: 1010, rowH: 80 }
-const COL = { tick: 22, place: 46, bar: 486, barW: 150, crew: 660 }
-const rowTop = (i: number) => LIST.y + i * LIST.rowH + gapsBefore(i) * GAP
-/** Press 6's rows: where ANSWER's Row writes row i (its baseline), on press 6's end frame. */
-const WIDE_BASE = (i: number) => GEOM.y + i * GEOM.rowH + GEOM.rowH * 0.55
+/** The list keeps press 6's left edge, rows and place column; the priority moves to where the first answer was; the crews'
+ *  column follows; the list ends at RIGHT. */
+const PRIO = { x: GEOM.x + GEOM.cols.expected + 10, barW: 150 }
+const CREW_X = { mark: 762, text: 792 }
+const RIGHT = 1130
 /** The map: the eight places fitted into this box on the right; the chief stands under it. */
-const MAP = { x0: 1110, x1: 1585, y0: 120, y1: 540, clip: 1030 }
-const CHIEF_AT = { x: 1340, y: 845, s: 0.48 }
+const MAP = { x0: 1185, x1: 1585, y0: 175, y1: 540, clip: 1140 }
+const CHIEF_AT = { x: 1360, y: 850, s: 0.46 }
+/** Press 6's head (ANSWER's Head): where "Priority" and its sum in words stand, and where they go. */
+const H = GEOM.head
 
 const placeId = (r: { place_id: string; place: string }) =>
   CITY_ANCHORS[r.place_id] ? r.place_id : (figs.places.find((p) => p.name === r.place)?.id ?? 'bcc')
@@ -77,56 +84,95 @@ const FIT = (() => {
 const onMap = (id: string) => { const p = CITY_ANCHORS[id] ?? CITY_ANCHORS.bcc; return { x: FIT.tx + FIT.s * p.x, y: FIT.ty + FIT.s * p.y } }
 
 /** Where each crew stands at its place (two crews at one spot stand apart). */
-const CREW_S = 0.27
+const CREW_S = 0.26
 const STAND = CREWS.map((c, i) => {
   const p = onMap(placeId(c))
-  const near = CREWS.slice(0, i).filter((d) => { const q = onMap(placeId(d)); return Math.hypot(q.x - p.x, q.y - p.y) < 60 }).length
-  return { x: p.x + (near ? 40 * near : CREWS.some((d, j) => j > i && Math.hypot(onMap(placeId(d)).x - p.x, onMap(placeId(d)).y - p.y) < 60) ? -26 : 0), y: p.y + 6 }
+  const close = (d: CrewRow) => { const q = onMap(placeId(d)); return Math.hypot(q.x - p.x, q.y - p.y) < 60 }
+  const before = CREWS.slice(0, i).filter(close).length
+  const after = CREWS.slice(i + 1).some(close)
+  return { x: p.x + (before ? 26 + 22 * before : after ? -24 : 0), y: p.y + 6 }
 })
 const PIECE: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = {
   traffic: TrafficPolice, event_ops: Volunteer, sanitation: SanitationCrew, women_safety: Patrol, streetlights: Electrician,
 }
 const LIT = { k: 0.8, side: 1, color: CHIEF, rim: 0.9 }
 
-const slotText = (s: string) => `${s.slice(0, 2)}:00–${s.slice(3, 5)}:00`
+/** Our slip: in Sanitation's raised hand on press 6's end frame (ANSWER's own lift), back to our row's crew mark on press 7. */
+const SLIP_FROM = (() => {
+  const i = LIFTER ? FROM.indexOf(LIFTER.key) : 0
+  const h = handAt(i, 1, LIFTER?.called ? 1 : 0)
+  return { x: h.x + 6, y: h.y - 20, h: 38 }
+})()
+const SLIP_H = 44
+/** ANSWER's Row with its own words not yet written (`land.row` never comes): the band, the called edge and the agent only;
+ *  and with only the two answers written (they fold away). */
+const NO_TEXT = { row: Number.POSITIVE_INFINITY }
+const ANSWERS_ONLY = { row: Number.POSITIVE_INFINITY, expected: Number.NEGATIVE_INFINITY, fix: Number.NEGATIVE_INFINITY }
+/** Our slip's place in our row: the crew column's mark, the row's middle (its centre; dy from the row's top). */
+const SLIP_TO = { x: CREW_X.mark + 4, dy: GEOM.rowH / 2 }
+/** Where a crew's tag ends on line 2 (its line to the map starts there). */
+const tagX = (c: CrewRow) => CREW_X.text + est(c.from, PT.min) + 22
+const tagEnd = (c: CrewRow) => tagX(c) + est(tagOf(c), PT.min, WEIGHT.head) + 12
 
 // ---- the pieces ------------------------------------------------------------------------------------------------------------
 
-/** One row as press 7 draws it: tick slot, place over department and slot, the priority bar with its value under it, and
- *  (once its crew has landed) the task and time over the crew's tag. */
-function ListRow({ a, row, y, t, o }: { a: SceneArgs; row: AnswerRow; y: number; t: number; o: number }) {
+/** One row: press 6's row (ANSWER's Row: the agent, the place, the department and slot, the called mark) clipped to the list
+ *  as it narrows; its two answers and factors leave; its priority (product and bar) slides from press 6's column to PRIO;
+ *  then, once its crew has landed, the tick, the task and time, and the crew's tag. */
+function ListRow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number; kc: number; clip: string }) {
   const ci = CREW_OF[row.key]
   const crew = ci !== undefined ? CREWS[ci] : undefined
   const T = ci !== undefined ? CREW_T[ci] : undefined
   const landed = T ? phase(t, T.land, LAND, 'out') : 0
-  const x = LIST.x
-  // rule 1: the newest is the brightest; a crewed row stays plain, the rest step back a little once the crews go
-  const watch = crew ? 1 : 1 - 0.22 * phase(t, CREW_T[0]?.at ?? LEN, 600, 'inOut')
+  const called = row.called ? 1 : 0
+  // press 6 dims the rows it did not call up; press 7 lights them all again as the table makes room
+  const dim = !row.called && !row.ours ? 1 - kc : 0
+  const fade = 1 - 0.42 * dim
+  const X = rowTexts(row)
+  const fx = GEOM.x + GEOM.cols.priority + 10
+  const px0 = fx + est(X.factors, PT.min) + PT.min * 0.45
   const tone = row.ours ? 'bright' : 'plain'
+  const raise = row.key === LIFTER?.key ? 1 - phase(t, SLIP.at, SLIP.dur, 'inOut') : 0
+  const kSlip = phase(t, SLIP.at, SLIP.dur, 'inOut')
+  const slipTick = T ? phase(t, T.land, LAND, 'out') : 0
   return (
-    <g opacity={o * watch}>
-      {row.ours && <rect x={x} y={y + 4} width={LIST.w} height={LIST.rowH - 8} rx={10} fill={alpha(C.accent, 0.08)} stroke={alpha(C.accent, 0.4)} strokeWidth={2} />}
-      <Words x={x + COL.place} y={y + 34} text={row.place} size={PT.body} weight={WEIGHT.head} tone={tone} pace="off" />
-      <Words x={x + COL.place} y={y + 67} text={`${a.say(`dept_${row.agent}`)} · ${slotText(row.slot)}`} size={PT.min} tone="quiet" pace="off" />
-      <Bar x={x + COL.bar} y={y + 25} w={COL.barW} h={16} value={row.priority} max={MAX_P} t={t} at={-1} dur={0} color={row.ours ? C.accent : alpha(C.fg, 0.7)} track />
-      <Words x={x + COL.bar} y={y + 67} text={row.s.priority} size={PT.min} weight={WEIGHT.head} tone={tone} pace="off" />
-      {crew && T && landed > 0 && (
-        <g opacity={landed}>
-          {crew.yours
-            ? <Slip x={x + COL.tick - 16} y={y + 62} size={44} ticked={phase(t, T.land, LAND, 'out')} />
-            : <Tick x={x + COL.tick} y={y + 38} s={0.85} t={t} at={T.land} dur={LAND} />}
-          <Words x={x + COL.crew} y={y + 34} text={crew.short} size={PT.min} weight={WEIGHT.head} tone="bright" pace="row" />
-          {/* the time, then the crew's tag (the second answer), apart: no separator to read */}
-          <Words x={x + COL.crew} y={y + 67} text={crew.from} size={PT.min} tone="plain" pace="row" />
-          <Words x={x + COL.crew + est(crew.from, PT.min) + 22} y={y + 67} text={`${a.say('fix_tag')} ${crew.fix_s} h`} size={PT.min} tone="plain" pace="row" />
+    <g>
+      <g clipPath={`url(#${clip})`}>
+        <Row row={row} x={GEOM.x} y={y} show={{}} forward={called} dim={dim} raise={raise} slip={0} t={0} land={NO_TEXT} />
+      </g>
+      {/* the place and line 2 (department · slot), as press 6 draws them (Row's own text is read as a table row: carried
+          here, it must not land again as it moves); line 2 brightens, press 6 drew it grey and the back row must read it */}
+      {/* (the dim is in the fill, not the opacity: the probe reads opacity, and these words are carried, not landing) */}
+      <Words x={GEOM.x + GEOM.cols.who + 10} y={y + LINE.one} text={X.place} size={PT.min} weight={WEIGHT.head} fill={alpha(TONE[tone], fade)} pace="off" />
+      <Words x={GEOM.x + GEOM.cols.who + 10} y={y + LINE.two} text={X.who} size={PT.min}
+        fill={row.ours ? alpha(C.accent, 0.75 + 0.25 * kc) : alpha(C.fg, (0.66 + 0.28 * kc) * fade)} pace="off" />
+      {kc < 1 && (
+        <g opacity={1 - kc}>
+          <g clipPath={`url(#${clip}-ans)`}><Row row={row} x={GEOM.x} y={y} show={{ expected: true, fix: true }} figure={false} dim={dim} t={0} land={ANSWERS_ONLY} /></g>
+          <Words x={fx} y={y + LINE.num} text={X.factors} size={PT.min} fill={row.ours ? alpha(C.accent, 0.75) : alpha(C.fg, 0.66)} o={fade * clamp01(1 - kc * 1.8)} pace="off" />
         </g>
       )}
+      <g opacity={fade}>
+        <Words x={px0 + (PRIO.x - px0) * kc} y={y + LINE.num} text={X.product} size={PT.head} weight={WEIGHT.big} tone={tone} pace="off" />
+        <Bar x={fx + (PRIO.x - fx) * kc} y={y + LINE.bar} w={(GEOM.colW.priority - 30) + (PRIO.barW - (GEOM.colW.priority - 30)) * kc} h={LINE.barH}
+          value={row.priority} max={MAX_P} t={t} at={-1} dur={0} color={row.ours ? INK.ours : INK.sum} />
+      </g>
+      {crew && T && landed > 0 && (
+        <g opacity={landed}>
+          {!crew.yours && <Tick x={CREW_X.mark} y={y + 36} s={0.8} t={t} at={T.land} dur={LAND} />}
+          <Words x={CREW_X.text} y={y + LINE.one} text={crew.short} size={PT.min} weight={WEIGHT.head} tone="bright" pace="row" />
+          <Words x={CREW_X.text} y={y + LINE.two} text={crew.from} size={PT.min} tone="plain" pace="row" />
+          <Words x={tagX(crew)} y={y + LINE.two} text={tagOf(crew)} size={PT.min} weight={WEIGHT.head} tone="plain" pace="row" />
+        </g>
+      )}
+      {/* our slip, back in our row's crew column once it has travelled there; its crew's tick lands on it */}
+      {row.ours && kSlip >= 1 && <KitSlip x={SLIP_TO.x - (SLIP_H * 0.72) / 2} y={y + SLIP_TO.dy + SLIP_H / 2} size={SLIP_H} ticked={slipTick} />}
     </g>
   )
 }
 
 /** The city of lights: round 3's night ground, the 56 places as small lights, each row's place as a pool as bright as its
- *  priority, BCC's hall. Clipped to the right of the list, with a soft left edge. */
+ *  priority, BCC's hall. Right of the list, with a soft left edge. */
 function City({ a, t, uid }: { a: SceneArgs; t: number; uid: string }) {
   const k = phase(t, MAP_IN.at, MAP_IN.dur, 'out')
   if (k <= 0) return null
@@ -149,11 +195,11 @@ function City({ a, t, uid }: { a: SceneArgs; t: number; uid: string }) {
         })}
         {ROWS.map((r) => {
           const q = onMap(placeId(r))
-          return <GroundPool key={r.key} x={q.x} y={q.y} r={62} cell={14} k={0.25 + 0.75 * (r.priority / MAX_P)} />
+          return <GroundPool key={r.key} x={q.x} y={q.y} r={56} cell={13} k={0.25 + 0.75 * (r.priority / MAX_P)} />
         })}
-        <BccOnMap x={B.x} y={B.y} z={2.6 / 0.42} lit={1} />
+        <BccOnMap x={B.x} y={B.y} z={2.6 / 0.4} lit={1} />
       </g>
-      <Words x={1580} y={870} text={a.say('crews_label')} size={PT.min} tone="quiet" anchor="end" pace="off" />
+      <Words x={1585} y={880} text={a.say('crews_label')} size={PT.min} tone="quiet" anchor="end" pace="off" />
     </g>
   )
 }
@@ -165,6 +211,7 @@ function Crews({ t, life }: { t: number; life: number }) {
   const act = now ? chiefPlace(t, now.c.at - 300, CHIEF_AT, STAND[now.i], 900) : null
   const head = { x: CHIEF_AT.x, y: CHIEF_AT.y - 230 * CHIEF_AT.s }
   const o = phase(t, MAP_IN.at, MAP_IN.dur, 'out')
+  if (o <= 0) return null
   return (
     <g opacity={o}>
       <Chief x={CHIEF_AT.x} y={CHIEF_AT.y} s={CHIEF_AT.s} pose={act ? act.pose : { look: -0.3, glow: 0.7 + 0.05 * Math.sin(life / 900) }} />
@@ -201,77 +248,106 @@ function Crews({ t, life }: { t: number; life: number }) {
 
 function Scene(a: SceneArgs): ReactElement {
   const t = a.t
+  // Press 6's end frame, exactly, until the table starts to change.
+  if (t < OPEN) return <answers.Scene {...a} t={answers.len} step={0} />
   const kc = phase(t, COMPACT.at, COMPACT.dur, 'inOut')
   const ks = clamp01((t - SORT.at) / SORT.dur)
   const before = t < SORT.at
-  // During the opening the list is press 6's, then the compact list; RankList draws both moves.
-  const y0 = GEOM.y + (LIST.y - GEOM.y) * kc
-  const rowH = GEOM.rowH + (LIST.rowH - GEOM.rowH) * kc
+  const uid = `${a.uid}-cover`
+  const v = a.view
+  // the list's clip narrows from press 6's table to the list; the answers fold under the priority as it slides over them
+  const right = GEOM.x + GEOM.w + 12 + (RIGHT - (GEOM.x + GEOM.w + 12)) * kc
+  const ansX = GEOM.x + GEOM.cols.expected
+  const prioX = X_PRIO + (PRIO.x - X_PRIO) * kc
+  // our slip: from Sanitation's raised hand back to our row's crew column (rows still in press 6's order); then it rides
+  // with our row (ListRow draws it)
+  const oursIdxFrom = OURS ? FROM.indexOf(OURS.key) : 0
+  const kSlip = phase(t, SLIP.at, SLIP.dur, 'inOut')
+  const slipTo = { x: SLIP_TO.x, y: rowTop(oursIdxFrom) + SLIP_TO.dy }
+  const slip = {
+    x: SLIP_FROM.x + (slipTo.x - SLIP_FROM.x) * kSlip,
+    y: SLIP_FROM.y + (slipTo.y - SLIP_FROM.y) * kSlip - Math.sin(kSlip * Math.PI) * 40,
+    h: SLIP_FROM.h + (SLIP_H - SLIP_FROM.h) * kSlip,
+  }
+  const oc = OURS ? CREW_OF[OURS.key] : undefined
+  const slipTick = oc !== undefined ? phase(t, CREW_T[oc].land, LAND, 'out') : 0
+  const badge = round4.bins.doubt
   return (
     <g>
-      {/* Press 6's end frame, whole, until the rows start to move; then its ornaments fade under them. */}
-      {t < COMPACT.at + 300 && (
-        <g opacity={1 - phase(t, COMPACT.at - 100, 400, 'inOut')}>
-          <answers.Scene {...a} t={answers.len} step={0} />
-        </g>
-      )}
-      <City a={a} t={t} uid={`${a.uid}-cover`} />
-      {/* A crewed row's thin line to its place on the map, as its crew lands: this row is that place. */}
+      <defs>
+        <clipPath id={uid}><rect x={v.x - 10} y={v.y - 10} width={right - v.x + 10} height={v.h + 20} /></clipPath>
+        <clipPath id={`${uid}-ans`}><rect x={ansX} y={v.y - 10} width={Math.max(0, prioX - 10 - ansX)} height={v.h + 20} /></clipPath>
+        <radialGradient id={`${uid}-lamp`} cx="0.5" cy="0" r="0.9">
+          <stop offset="0" stopColor={LAMP.warm} stopOpacity={0.08} />
+          <stop offset="1" stopColor={LAMP.warm} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      {/* press 6's ground, kept */}
+      <rect x={v.x} y={v.y} width={v.w} height={v.h} fill={STAGE.machine.bg} />
+      <rect x={v.x} y={v.y} width={v.w} height={v.h} fill={`url(#${uid}-lamp)`} />
+      <City a={a} t={t} uid={uid} />
+      {/* A crewed row's line, unbroken, from its tag to its crew standing at its place: this row is that place. */}
       {CREWS.map((c, i) => {
         const r = rowOf(c)
-        const k = phase(t, CREW_T[i].land, LAND, 'out')
+        const k = phase(t, CREW_T[i].land, LAND + 200, 'out')
         if (!r || k <= 0) return null
-        const y0 = rowTop(SORTED.indexOf(r.key)) + LIST.rowH / 2
-        const x0 = LIST.x + LIST.w + 8, p = { x: STAND[i].x, y: STAND[i].y - 34 }
-        return <path key={i} d={`M${x0} ${y0} C${x0 + 70} ${y0} ${p.x - 60} ${p.y} ${p.x - 14} ${p.y}`} fill="none" stroke={alpha(CHIEF, 0.42)} strokeWidth={2} strokeDasharray="3 7" strokeLinecap="round" opacity={k} />
+        const y0 = sortedTop(SORTED.indexOf(r.key)) + LINE.two - 8
+        const x0 = tagEnd(c), x1 = RIGHT + 12
+        const p = { x: STAND[i].x - 16, y: STAND[i].y - 26 }
+        const d = `M${x0} ${y0} H${x1} C${x1 + 70} ${y0} ${p.x - 70} ${p.y} ${p.x} ${p.y}`
+        return <path key={i} d={d} pathLength={1} fill="none" stroke={c.yours ? C.accent : CHIEF} strokeWidth={2.5} strokeLinecap="round" strokeDasharray={`${k} 1`} opacity={0.9} />
       })}
       <Crews t={t} life={a.life} />
-      {/* The header: "Priority" came from press 6's column; the sum it is lands over the bars. */}
-      <g opacity={kc}>
-        <Words x={LIST.x + COL.bar - 14} y={LIST.y - 22} text={a.say('priority')} size={PT.min} weight={WEIGHT.head} tone="plain" anchor="end" pace="off" />
-      </g>
-      <Words x={LIST.x + COL.bar} y={LIST.y - 22} text={HEADER.words} size={PT.min} tone="bright" o={phase(t, HEADER.at, HEADER.dur, 'out')} />
-      {t >= COMPACT.at && (
-        <RankList x={LIST.x} y={before ? y0 : LIST.y} w={LIST.w} rowH={before ? rowH : LIST.rowH} rows={BY_KEY}
-          from={FROM} to={before ? FROM : TO} k={before ? 0 : ks}
-          draw={(row, key, pos) => {
-            const i = FROM.indexOf(key)
-            // the two gaps open with the sort: each row eases in its share as it moves (pos.k: RankList's own ease)
-            const dy = before ? 0 : (pos.k ?? ks) * gapsBefore(SORTED.indexOf(key)) * GAP
-            return (
-              <g>
-                {kc < 0.4 && <Row row={row} x={GEOM.x} y={WIDE_BASE(i)} o={1 - clamp01(kc / 0.4)} />}
-                <ListRow a={a} row={row} y={pos.y + dy} t={t} o={clamp01((kc - 0.35) / 0.65)} />
-              </g>
-            )
-          }} />
+
+      {/* press 6's head: the two questions and the rules leave; "Priority" and its sum in words slide beside the places */}
+      <Head k={1} kPrio={0} lit={[0.25, 0.25]} o={1 - kc} />
+      <line x1={GEOM.x} x2={right - 12} y1={H.rule} y2={H.rule} stroke={RULE_HEAD} strokeWidth={2} opacity={kc} />
+      <Words x={prioX} y={H.y1} text={w5('priority')} size={H.size} weight={WEIGHT.big} tone="plain" pace="off" />
+      <Words x={prioX} y={H.y2} text={w5('header')} size={PT.min} fill={alpha(C.fg, 0.66 + 0.3 * kc)} pace="off" />
+      <Aside o={1 - kc} />
+      <CalledLabel o={1 - kc} />
+      {badge && OURS && kc < 1 && (
+        <Words x={GEOM.x + GEOM.cols.who + 10 + est(OURS.place, PT.min, WEIGHT.head) + 22} y={rowTop(oursIdxFrom) + LINE.one} text={w5('badge')} size={PT.min} tone="quiet" o={1 - kc} pace="off" />
       )}
-      {/* "Placed ahead": a thin line under the crews placed ahead, and its label. */}
+
+      <RankList x={GEOM.x} y={GEOM.y} w={RIGHT - GEOM.x} rowH={GEOM.rowH} rows={BY_KEY}
+        from={FROM} to={before ? FROM : TO} k={before ? 0 : ks}
+        draw={(row, key, pos) => {
+          // the two gaps open with the sort: each row eases in its share as it moves (pos.k: RankList's own ease)
+          const dy = before ? 0 : (pos.k ?? ks) * gapsBefore(SORTED.indexOf(key)) * GAP
+          return <ListRow row={row} y={pos.y + dy} t={t} kc={kc} clip={uid} />
+        }} />
+
+      {/* our slip, the citizen's report, in Sanitation's hand (press 6) and back to our row */}
+      {kSlip < 1 && <KitSlip x={slip.x - (slip.h * 0.72) / 2} y={slip.y + slip.h / 2} size={slip.h} ticked={slipTick} />}
+      {badge && kc < 1 && <Tick x={SLIP_FROM.x + 20} y={SLIP_FROM.y - 22} s={0.5} t={t} at={-1} dur={1} color={C.accent} o={1 - kc} />}
+
+      {/* "Placed ahead": a bracket along the crews placed ahead, closed by the line under the last of them, and its label */}
       {lastAhead >= 0 && (() => {
         const k = phase(t, AHEAD.at, AHEAD.dur, 'out')
         if (k <= 0) return null
-        const y = rowTop(lastAhead) + LIST.rowH + GAP / 2
+        const top = sortedTop(0) + 8
+        const y = sortedTop(lastAhead) + GEOM.rowH + GAP / 2
+        const bx = 14
+        const x0 = GEOM.x + GEOM.cols.who + 10
         const lw = est(AHEAD.words, PT.min, WEIGHT.head)
+        const ink = alpha(CHIEF, 0.9)
         return (
           <g opacity={k}>
-            <Words x={LIST.x + COL.place} y={y + 10} text={AHEAD.words} size={PT.min} weight={WEIGHT.head} tone="bright" />
-            <line x1={LIST.x + COL.place + lw + 18} x2={(LIST.x + COL.place + lw + 18) + (LIST.w - COL.place - lw - 18) * k} y1={y} y2={y} stroke={alpha(C.accent, 0.6)} strokeWidth={2} />
+            <path d={`M${bx + 12} ${top} H${bx} V${y}`} fill="none" stroke={ink} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+            <path d={`M${bx} ${y} H${x0 - 14}`} fill="none" stroke={ink} strokeWidth={3} strokeLinecap="round" />
+            <Words x={x0} y={y + 10} text={AHEAD.words} size={PT.min} weight={WEIGHT.head} fill={CHIEF} />
+            <line x1={x0 + lw + 18} x2={x0 + lw + 18 + (RIGHT - x0 - lw - 18) * k} y1={y} y2={y} stroke={ink} strokeWidth={2} />
           </g>
         )
       })()}
-      {/* "A citizen reported", under our row, as its crew lands. */}
-      {oursAt >= 0 && (() => {
-        const ci = CREWS.findIndex((c) => c.yours)
-        if (ci < 0) return null
-        const k = phase(t, CREW_T[ci].land, LAND, 'out')
-        if (k <= 0) return null
-        const y = rowTop(oursAt) + LIST.rowH + GAP / 2 + 10
-        return <Words x={LIST.x + COL.crew} y={y} text={a.say('citizen')} size={PT.min} weight={WEIGHT.head} tone="bright" o={k} />
-      })()}
+      {/* "A citizen reported", under our row, as its crew lands */}
+      {oc !== undefined && oursAt >= 0 && slipTick > 0 && (
+        <Words x={CREW_X.text} y={sortedTop(oursAt) + GEOM.rowH + GAP / 2 + 10} text={a.say('citizen')} size={PT.min} weight={WEIGHT.head} tone="bright" o={slipTick} />
+      )}
     </g>
   )
 }
 
 export const part: Part = { id: 'crews', len: LEN, keys: KEYS, figureAt: FIGURE_AT, Scene }
 export { CUES }
-void OPEN
