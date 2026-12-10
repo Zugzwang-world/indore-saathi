@@ -254,7 +254,9 @@ export interface CrewRow {
 }
 export interface Bins {
   /** 56 places × 7 departments × 6 time slots = 2,352 rows (Emergency is ranked for officials only). */
-  list_of: { places: number; departments: number; slots: number; rows: number }
+  list_of: { places: number; departments: number; slots: number; rows: number
+    /** FIGS: as press 5 writes the origin: "56" × "7" × "6" = "2,352" (rule 5: multiplies out). */
+    s?: { places: string; departments: string; slots: string; rows: string } }
   cell: BinsCell
   /** Press 5's two sums (three decimals on the expected count, so both multiply out). */
   sums: BA<SumWords>

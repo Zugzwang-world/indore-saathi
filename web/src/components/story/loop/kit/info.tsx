@@ -17,8 +17,6 @@ import { PT, WEIGHT, Words, est, write, type Tone } from './plain'
 const inOut = (u: number) => { const k = clamp01(u); return k * k * k * (k * (k * 6 - 15) + 10) }
 /** 0..1 from `at` over `dur`, in-out. */
 const glide = (t: number, at: number, dur: number) => (dur <= 0 ? (t >= at ? 1 : 0) : inOut((t - at) / dur))
-/** A settle: eased out to 1 with one small overshoot (about 4%), for a thing that lands. */
-const settle = (u: number) => { const k = clamp01(u); return k >= 1 ? 1 : 1 + 1.6 * Math.pow(k - 1, 3) + 0.6 * Math.pow(k - 1, 2) * k }
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k
 
 // ---- pacing (C79; "Pacing" in the brief) -------------------------------------------------------------------------------
@@ -46,15 +44,20 @@ export interface CueSheet { id: string; len: number; cues: Cue[] }
 /** The pacing rule's numbers (the brief's "Pacing"), so the cue sheets and scripts/loop/pace.mjs use the same ones. */
 export const PACE = { base: 900, perWord: 300, row: 1400, travel: 900, rest: 2000, group: 150 } as const
 
-/** Read time after a text lands: 0.9 s + 0.3 s a word (numbers count as words). A five-word label: 2,400 ms. */
+/** The words a text holds for the read time: tokens with a letter or a digit. Numbers count as words; signs (× = · → ÷
+ *  + −) do not. scripts/loop/pace.mjs counts the same way. */
+export const wordCount = (text: string) => (text.match(/\S+/g) ?? []).filter((w) => /[\p{L}\p{N}]/u.test(w)).length
+/** Read time after a text lands: 0.9 s + 0.3 s a word (numbers count as words, signs do not). A five-word label: 2,400 ms;
+ *  "0.203 × 2 × 1.2 = 0.49": four words, 2,100 ms. */
 export function readMs(text: string): number {
-  const n = text.trim() ? text.trim().split(/\s+/).length : 0
+  const n = wordCount(text ?? '')
   return n ? PACE.base + PACE.perWord * n : 0
 }
 
 /**
  * The pacing rule's problems on a cue sheet, one readable line each ([] when it passes). The rule, as the brief states it:
- * - read time: after words land, nothing else new lands for 0.9 s + 0.3 s a word (numbers count as words);
+ * - read time: after words land, nothing else new lands for 0.9 s + 0.3 s a word (numbers count as words; signs such as
+ *   × = · → ÷ + − do not);
  * - rows of one table: once the table's first row has had its read time, a later row of it needs 1.4 s, not its words;
  * - travel: at least 900 ms;
  * - one thing at a time: nothing starts before the landing before it has landed;
@@ -203,8 +206,8 @@ export function Slips({ x, y, before, after, t, at, dur = 900, size = 44, label,
  *  bright marker with its number, and the side it falls on lit: Yes (value above the threshold) or No. The scale draws
  *  from `at`; the marker lands at `landAt` (it arrives from wherever the caller flies it from); the answer lights at
  *  `answerAt`: the side it fell on fills, and the answer word writes at the right end. Layout: (x, y) is the scale's left
- *  end, on its centre line; the threshold words sit above (y - 34), the value's number below (y + 62), the answer word to
- *  the right (x + w + 28). "more than n" sits between n and n + 1, so a whole value never sits on the tick. */
+ *  end, on its centre line; the threshold words sit above (y - 34), the value's number below (y + 62; `valueAt` moves
+ *  it), the answer word to the right (x + w + 28). "more than n" sits between n and n + 1, so a whole value never sits on the tick. */
 export interface GaugeProps {
   x: number; y: number; w: number; max: number
   /** The tree's threshold as a whole number ("more than 9": yes when value > threshold). */
@@ -221,10 +224,18 @@ export interface GaugeProps {
   ends?: boolean
   /** KIT: faint whole-number ticks along the scale (default true). */
   units?: boolean
+  /** KIT: where the value's number sits: 'under' the notch (default, y + 62), 'above' it (y - 34, the threshold words'
+   *  line: keep them apart), or 'left' of the scale's left end (x - 24, on the centre line), for gauges stacked close. */
+  valueAt?: 'under' | 'above' | 'left'
 }
 /** Where a Gauge puts a value on its scale (x), for a caller that flies a number to the marker. */
 export const gaugeX = (x: number, w: number, max: number, v: number) => x + w * clamp01(v / max)
-export function Gauge({ x, y, w, max, threshold, thresholdLabel, value, valueLabel, t, at, landAt, answerAt, yes, no, o = 1, tone = 'plain', back, ends = false, units = true }: GaugeProps): ReactElement | null {
+/** Where a Gauge writes the value's number (its baseline point and anchor), for a caller that flies the number there. */
+export function gaugeValueAt({ x, y, w, max, value, valueAt = 'under' }: Pick<GaugeProps, 'x' | 'y' | 'w' | 'max' | 'value' | 'valueAt'>) {
+  if (valueAt === 'left') return { x: x - 24, y: y + PT.head * 0.36, anchor: 'end' as const }
+  return { x: gaugeX(x, w, max, value), y: valueAt === 'above' ? y - 34 : y + 62, anchor: 'middle' as const }
+}
+export function Gauge({ x, y, w, max, threshold, thresholdLabel, value, valueLabel, t, at, landAt, answerAt, yes, no, o = 1, tone = 'plain', back, ends = false, units = true, valueAt = 'under' }: GaugeProps): ReactElement | null {
   const k = write(t, at, 500)
   if (o <= 0 || k <= 0) return null
   const q = clamp01(back ?? (tone === 'quiet' ? 1 : 0))
@@ -234,12 +245,14 @@ export function Gauge({ x, y, w, max, threshold, thresholdLabel, value, valueLab
   const isYes = value > threshold
   const lit = write(t, answerAt, 450)
   const m = t >= landAt ? clamp01((t - landAt) / 380) : 0
-  const mk = settle(m)
+  // eased out, never past its spot: the notch comes to rest, it does not bounce
+  const mk = write(t, landAt, 380)
   const mx = sx(value)
   const bright = q > 0.5 ? alpha(C.accent, 0.7) : C.accent
   const tw = est(thresholdLabel, PT.min, WEIGHT.body)
   const lx = Math.max(x + tw / 2, Math.min(x + w - tw / 2, tx))
   const answer = isYes ? yes : no
+  const vp = gaugeValueAt({ x, y, w, max, value, valueAt })
   return (
     <g opacity={o * k * (1 - 0.4 * q)}>
       {/* the scale: a track, faint whole-number ticks, the side the value fell on lit */}
@@ -251,9 +264,9 @@ export function Gauge({ x, y, w, max, threshold, thresholdLabel, value, valueLab
       <Words x={lx} y={y - 34} text={thresholdLabel} size={PT.min} tone="quiet" anchor="middle" />
       {ends && <Words x={x} y={y + 50} text="0" size={PT.min} tone="quiet" anchor="middle" o={0.8} />}
       {ends && <Words x={x + w} y={y + 50} text={String(max)} size={PT.min} tone="quiet" anchor="middle" o={0.8} />}
-      {/* tonight's value: a notch that drops onto the scale, and its number under it */}
+      {/* tonight's value: a notch that drops onto the scale, and its number (under it, above it, or left of the scale) */}
       {m > 0 && <rect x={mx - 6} y={y - 26 - 24 * (1 - mk)} width={12} height={52} rx={3} fill={bright} opacity={Math.min(1, m * 2)} />}
-      {m > 0 && <Words x={mx} y={y + 62} text={valueLabel ?? String(value)} size={PT.head} weight={WEIGHT.head} tone={q > 0.5 ? 'plain' : 'bright'} anchor="middle" o={Math.min(1, m * 1.5)} />}
+      {m > 0 && <Words x={vp.x} y={vp.y} text={valueLabel ?? String(value)} size={PT.head} weight={WEIGHT.head} tone={q > 0.5 ? 'plain' : 'bright'} anchor={vp.anchor} o={Math.min(1, m * 1.5)} />}
       {/* the answer, at the right end */}
       {lit > 0 && <Words x={x + w + 28} y={y + PT.head * 0.36} text={answer} size={PT.head} weight={WEIGHT.head} tone={q > 0.5 ? 'plain' : 'bright'} o={lit} />}
     </g>
@@ -296,18 +309,31 @@ export interface SumFactor {
   value: string; name: string; origin?: ReactNode; tone?: Tone
   /** KIT: where this factor arrives from (absolute units), e.g. its origin on the screen; default: slightly to the right. */
   from?: { x: number; y: number }
+  /** KIT: when this factor starts (ms, the Sum's own t); default `at + i * step`. It lands `slide` ms later. */
+  at?: number
 }
-/** Factors that slide together with × between them and resolve to a product: factor i lands at `at + i * step` (its ×
- *  with it), then "=" and the product, bright, at `at + factors.length * step`. A picture of t. `anchor`: x is the sum's
- *  left edge or its centre; y is the values' baseline. Each factor's name sits under it (PT.min, quiet); its `origin` is
- *  drawn in the slot under the name, translated so (0, 0) is the slot's top centre (y + size * 0.95 + 18). */
+/** Factors that slide together with × between them and resolve to a product: factor i starts at its own `at` (default
+ *  `at + i * step`), then "=" and the product, bright, at `productAt` (default `at + factors.length * step`). Each part is
+ *  ONE landing: its value, its sign (× before a factor, = before the product), its name and its origin all reach full
+ *  opacity together, `slide` ms after the part starts (sumTimes() gives the times, for a cue sheet). While a value slides
+ *  it is written data-pace="off"; it is read where it lands. A picture of t. `anchor`: x is the sum's left edge or its
+ *  centre; y is the values' baseline. Each factor's name sits under it (PT.min, quiet); its `origin` is drawn in the slot
+ *  under the name, translated so (0, 0) is the slot's top centre (y + size * 0.95 + 18). */
 export interface SumProps {
   x: number; y: number; factors: SumFactor[]; product: string; productName?: string
   t: number; at: number; step?: number; size?: number; o?: number; tone?: Tone; anchor?: 'start' | 'middle'
-  /** KIT: how long each factor takes to slide in and settle (default 700, at most `step`). */
+  /** KIT: how long each part takes to slide in and land (default 700, at most `step` when `step` is set). */
   slide?: number
   /** KIT: 0..1 steps the whole sum back (the "before" sum beside the new one). */
   back?: number
+  /** KIT: when "=" and the product start (default `at + factors.length * step`). */
+  productAt?: number
+}
+/** When each part of a Sum starts and lands (the factors, then the product), for a cue sheet: one landing a part. */
+export function sumTimes({ factors, at, step = 1200, slide = 700, productAt }: Pick<SumProps, 'factors' | 'at' | 'step' | 'slide' | 'productAt'>) {
+  const sl = Math.max(1, Math.min(slide, step || slide))
+  const start = [...factors.map((f, i) => f.at ?? at + i * step), productAt ?? at + factors.length * step]
+  return { slide: sl, start, land: start.map((s0) => s0 + sl) }
 }
 /** Where a Sum puts each part (the factors, then the product): centres in absolute units, and the total width. */
 export function sumLayout({ x, factors, product, productName, size = PT.big, anchor = 'start' }: Pick<SumProps, 'x' | 'factors' | 'product' | 'productName' | 'size' | 'anchor'>) {
@@ -328,43 +354,46 @@ export function sumLayout({ x, factors, product, productName, size = PT.big, anc
   })
   return { centres, signs, widths, total, left: anchor === 'middle' ? x - total / 2 : x }
 }
-export function Sum({ x, y, factors, product, productName, t, at, step = 1200, size = PT.big, o = 1, tone = 'plain', anchor = 'start', slide = 700, back = 0 }: SumProps): ReactElement | null {
-  if (o <= 0 || t < at) return null
+export function Sum({ x, y, factors, product, productName, t, at, step = 1200, size = PT.big, o = 1, tone = 'plain', anchor = 'start', slide = 700, back = 0, productAt }: SumProps): ReactElement | null {
+  if (o <= 0) return null
+  const T = sumTimes({ factors, at, step, slide, productAt })
+  if (t < Math.min(...T.start)) return null
   const L = sumLayout({ x, factors, product, productName, size, anchor })
-  const sl = Math.max(1, Math.min(slide, step || slide))
+  const sl = T.slide
   const n = factors.length
   const dim = 1 - 0.45 * clamp01(back)
   const nameY = y + size * 0.95
   const out: ReactNode[] = []
   for (let i = 0; i <= n; i++) {
-    const t0 = at + i * step
-    if (t < t0) break
+    const t0 = T.start[i]
+    if (t < t0) continue
     const u = clamp01((t - t0) / sl)
+    const landed = u >= 1
     const isProduct = i === n
     const f = factors[i]
     const cx = L.centres[i]
-    // arrival: from its origin, or from slightly right, settling into its place
+    // arrival: from its origin, or from slightly right, coming to rest on its place (no overshoot)
     const fx = f?.from ? f.from.x : cx + size * 1.4
     const fy = f?.from ? f.from.y : y
     const g = inOut(u)
-    const px = isProduct ? cx : lerp(fx, cx, g)
-    const py = isProduct ? y : lerp(fy, y, g) - (f?.from ? Math.sin(Math.PI * g) * 30 : 0)
-    const ko = isProduct ? write(t, t0, 500) : Math.min(1, u * 2.2)
-    const sc = isProduct ? 0.86 + 0.14 * settle(clamp01((t - t0) / 600)) : 1
+    const px = isProduct || landed ? cx : lerp(fx, cx, g)
+    const py = isProduct || landed ? y : lerp(fy, y, g) - (f?.from ? Math.sin(Math.PI * g) * 30 : 0)
+    // one landing: the value (seen as it slides, read where it lands), its sign, its name and its origin are whole at t0 + sl
+    const ko = landed ? 1 : isProduct ? 0.95 * write(t, t0, sl) : Math.min(0.95, u * 2.2)
+    const sc = isProduct && !landed ? 0.9 + 0.1 * write(t, t0, sl) : 1
+    const partK = landed ? 1 : 0.95 * write(t, t0 + sl * 0.35, sl * 0.65)
     const name = isProduct ? productName : f?.name
-    const nk = write(t, t0 + sl * 0.6, 350)
     out.push(
       <g key={`p${i}`}>
         <g opacity={ko} transform={sc !== 1 ? `translate(${px} ${py}) scale(${sc}) translate(${-px} ${-py})` : undefined}>
           {isProduct && <rect x={cx - L.widths[i] / 2 - 12} y={y - size * 0.86} width={L.widths[i] + 24} height={size * 1.18} rx={8} fill={alpha(C.accent, 0.12)} stroke={alpha(C.accent, 0.55)} strokeWidth={2} />}
-          <Words x={px} y={py} text={isProduct ? product : f.value} size={size} weight={WEIGHT.big} tone={isProduct ? 'bright' : (f?.tone ?? tone)} anchor="middle" />
+          <Words x={px} y={py} text={isProduct ? product : f.value} size={size} weight={WEIGHT.big} tone={isProduct ? 'bright' : (f?.tone ?? tone)} anchor="middle" pace={landed ? undefined : 'off'} />
         </g>
-        {name && <Words x={cx} y={nameY} text={name} size={PT.min} tone="quiet" anchor="middle" o={nk} />}
-        {!isProduct && f?.origin && <g opacity={nk} transform={`translate(${cx} ${nameY + 18})`}>{f.origin}</g>}
+        {name && <Words x={cx} y={nameY} text={name} size={PT.min} tone="quiet" anchor="middle" o={partK} />}
+        {!isProduct && f?.origin && <g opacity={partK} transform={`translate(${cx} ${nameY + 18})`}>{f.origin}</g>}
+        {i > 0 && <Words x={L.signs[i - 1]} y={y} text={isProduct ? '=' : '×'} size={size} weight={WEIGHT.big} tone="quiet" anchor="middle" o={partK} />}
       </g>,
     )
-    // the sign before this part: × between factors, = before the product; it lands as its right-hand part settles
-    if (i > 0) out.push(<Words key={`s${i}`} x={L.signs[i - 1]} y={y} text={isProduct ? '=' : '×'} size={size} weight={WEIGHT.big} tone="quiet" anchor="middle" o={write(t, t0 + sl * 0.35, 300)} />)
   }
   return <g opacity={o * dim}>{out}</g>
 }
@@ -402,15 +431,22 @@ export function Fly({ text, x0, y0, x1, y1, t, at, dur = 1000, size = PT.head, t
 
 // ---- the ranked list ---------------------------------------------------------------------------------------------------
 
-/** A place on a RankList: a row's key, or a fold that stands for `n` rows drawn as thin lines. */
-export type RankSlot = string | { fold: number; key: string }
+/** A place on a RankList: a row's key, or a fold that stands for `fold` rows drawn as thin lines. KIT added: `gap` (units)
+ *  makes the slot an empty space that tall with no line drawn (it still stands for `fold` rows on the ranks; use fold 0
+ *  for a plain gap between two rows); `lines: false` keeps a fold's height and rows but draws no line. A gap in only one
+ *  order opens or closes as the rows move. */
+export type RankSlot = string | { fold: number; key: string; gap?: number; lines?: boolean }
+type FoldSlot = Exclude<RankSlot, string>
+/** A fold's or a gap's height on the list. */
+const slotH = (s: FoldSlot, foldH: number) => (s.gap !== undefined ? Math.max(0, s.gap) : (Math.min(12, Math.max(1, s.fold)) + 1) * foldH)
 /** Where a row sits right now, for its drawing. KIT added: `k` (its eased progress), `ordFrom` and `ordTo` (its place on
  *  each order counting the rows a fold stands for, from 0), `rank` (its rank now, when `first` is given: it ticks as the
  *  row passes the rows it climbs past), `held` (the `hold` row) and `o` (its opacity, already applied). */
 export interface RankPos { x: number; y: number; w: number; h: number; index: number; moving: boolean; k?: number; ordFrom?: number; ordTo?: number; rank?: number; held?: boolean; o?: number }
 /** Rows with a key each between two orders: at k = 0 every row is at its place in `from`, at k = 1 in `to`; in between
  *  each row slides between them (a row in only one order fades in or out at its place, or into the fold beside it). Folds
- *  draw as thin lines (one per row they stand for, at most 12) and slide too (a fold keeps its key across the orders).
+ *  draw as thin lines (one per row they stand for, at most 12) and slide too (a fold keeps its key across the orders); a
+ *  slot with `gap` is empty space, no line.
  *  `hold`: a row kept in view and drawn last (on top), on a plate so it passes cleanly over the rows it climbs past; the
  *  rows it passes make way one by one as it reaches them (`makeWay`). `k` may be a function of the row's key (or a fold's
  *  key), for a row that moves later than the rest. Moving rows draw over still ones. */
@@ -430,20 +466,22 @@ export interface RankListProps<R> {
   /** KIT: a plate behind the held row (default true) and behind every moving row (default true), so crossing rows read. */
   plate?: boolean
 }
-interface Laid { at: Map<string, number>; ord: Map<string, number>; folds: Map<string, { y: number; n: number; h: number }>; nextTo: Map<string, { fold: string; side: 'above' | 'below' }>; slots: RankSlot[] }
+interface Fold { y: number; n: number; h: number; lines: boolean; gap: boolean }
+interface Laid { at: Map<string, number>; ord: Map<string, number>; folds: Map<string, Fold>; nextTo: Map<string, { fold: string; side: 'above' | 'below' }>; slots: RankSlot[] }
 function layList(slots: RankSlot[], y: number, rowH: number, foldH: number): Laid {
-  const at = new Map<string, number>(), ord = new Map<string, number>(), folds = new Map<string, { y: number; n: number; h: number }>()
+  const at = new Map<string, number>(), ord = new Map<string, number>(), folds = new Map<string, Fold>()
   const nextTo = new Map<string, { fold: string; side: 'above' | 'below' }>()
   let cy = y, n = 0
   slots.forEach((s, i) => {
     if (typeof s === 'string') {
       at.set(s, cy); ord.set(s, n); cy += rowH; n += 1
+      // a row beside a fold (not a gap) slides into it, or out of it, when it is in one order only
       const a = slots[i + 1], b = slots[i - 1]
-      if (a && typeof a !== 'string') nextTo.set(s, { fold: a.key, side: 'above' })
-      else if (b && typeof b !== 'string') nextTo.set(s, { fold: b.key, side: 'below' })
+      if (a && typeof a !== 'string' && a.gap === undefined) nextTo.set(s, { fold: a.key, side: 'above' })
+      else if (b && typeof b !== 'string' && b.gap === undefined) nextTo.set(s, { fold: b.key, side: 'below' })
     } else {
-      const h = (Math.min(12, Math.max(1, s.fold)) + 1) * foldH
-      folds.set(s.key, { y: cy, n: s.fold, h }); cy += h; n += s.fold
+      const h = slotH(s, foldH)
+      folds.set(s.key, { y: cy, n: s.fold, h, lines: s.gap === undefined && s.lines !== false, gap: s.gap !== undefined }); cy += h; n += s.fold
     }
   })
   return { at, ord, folds, nextTo, slots }
@@ -453,8 +491,8 @@ function ordAt(L: Laid, yy: number, y: number, rowH: number, foldH: number): num
   let cy = y, n = 0
   for (const s of L.slots) {
     if (typeof s === 'string') { if (yy < cy + rowH / 2) return n; cy += rowH; n += 1 } else {
-      const h = (Math.min(12, Math.max(1, s.fold)) + 1) * foldH
-      if (yy < cy + h) return n + Math.floor(clamp01((yy - cy) / h) * s.fold)
+      const h = slotH(s, foldH)
+      if (h > 0 && yy < cy + h) return n + Math.floor(clamp01((yy - cy) / h) * s.fold)
       cy += h; n += s.fold
     }
   }
@@ -488,7 +526,9 @@ export function RankList<R>({ x, y, w, rowH, foldH = 6, rows, from, to, k, hold,
     const kk = glide(typeof k === 'function' ? kOf(fk) : kGlobal, 0, 1)
     const fy = fa && fb ? lerp(fa.y, fb.y, kk) : (fa ?? fb)!.y
     const n = fa && fb ? Math.round(lerp(fa.n, fb.n, kk)) : (fa ?? fb)!.n
-    const op = fa && fb ? 1 : fa ? 1 - kk : kk
+    // a gap, or a fold with lines: false, draws nothing; between the two, its lines fade
+    const lk = fa && fb ? lerp(fa.lines ? 1 : 0, fb.lines ? 1 : 0, kk) : (fa ?? fb)!.lines ? 1 : 0
+    const op = (fa && fb ? 1 : fa ? 1 - kk : kk) * lk
     if (op <= 0) return null
     const lines = Math.min(12, Math.max(1, n))
     return (

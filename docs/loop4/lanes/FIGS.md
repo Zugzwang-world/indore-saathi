@@ -62,6 +62,21 @@ The tool: `node scripts/loop/check.mjs --unread [--gone scenes/b4/models.tsx,...
 
 At apply: re-run `--unread` on the merged loop4 with the files the lead deleted (the list above is provisional); remove those labels from loop.json; add the keys to UNREAD_KEYS and filter figs.py's main `keys` by it too (today UNREAD_KEYS filters only the summit block's); drop `models[].trained_for` if the seventeen table is gone; empty `OLD3` in check.mjs so every label is judged; then `uv run scripts/loop/figs.py`, `--check`, `npm run build`, `check.mjs --words`, `--sums`, and the number check on the dev page.
 
+## Round 1 requests (the lead, 00:27; done 00:29 IST, on loop4 at 1e778df with every lane's round 1)
+
+1. Lanes edit their own beat's words in loop.json this round; FIGS runs the checks after each merge.
+2. `why_recent`: "Reporting here lately?" (EDGE's stand-in, the same question in three words). EDGE can read `say('why_recent')` again and drop WORDS-TODO.
+3. `round4.bins.list_of.s`: `{ places: "56", departments: "7", slots: "6", rows: "2,352" }`; figs.py refuses a list that is not the product, `figs.py --check` and `check.mjs --sums` check it (rule 5).
+4. Words are counted as pace.mjs's readMs counts them (whitespace tokens with a letter or a digit; signs are not words; a {{KEY}} is one word). `--timing` counts no words (it reads the stage's step lengths).
+5. `--unread` now also reads say() template prefixes and suffixes (`next${i}_place`, `${word(k)}_name`); ready for the file list at 01:48.
+
+Runs on the merged loop4 (dev page, 1920x1080), 00:28:
+- `figs.py --check`: pass (both parity checks; rule 5 on 10 priority sums, the list's size, the cost).
+- `check.mjs --sums`: 14 of 14. `--words` (static): pass.
+- `check.mjs URL` (numbers): every screen passes, presses 4 to 10 strict.
+- `check.mjs --words URL`: one fail, TREE's press 5: "56 places × 7 departments × 6 time slots = 2,352 rows" is nine words (numbers count), over a legend's eight. Fix options: `list_slots` "slots" (eight words, the one legend on the screen), or the lead rules that a sum's figures do not count against the word budget.
+- `check.mjs --timing URL`: 259.1 s on stage at pace 1, over 165 (1.2 18.8 s, 2.1 23.0, 3.1 30.0, 4.1 40.9, 4.2 32.4, 5.1 37.1, 5.2 16.2, 6.1 24.7, 6.2 and 6.3 stubs 18.0 and 8.0).
+
 ## Open
 
 - The stage's beat 4 still registers `seventeen` as step 2 (loop.json says `climb`): TREE's module.
