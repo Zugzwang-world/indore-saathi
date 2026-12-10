@@ -13,10 +13,10 @@ import { C, clamp01, ease } from '../../../engine/kit'
 import type { Part } from '../../../engine/parts'
 import type { SceneArgs } from '../../../engine/types'
 import { Fly, Tick } from '../../../kit/info'
-import { PT, WEIGHT, Words, est, write } from '../../../kit/plain'
+import { PT, WEIGHT, est, write } from '../../../kit/plain'
 import { FLY, SHEET, cue, landOf } from './cues'
 import { round4 } from '../../../data'
-import { ANSWERS, Aside, CalledLabel, GEOM, Head, LINE, QCOLS, Row, Slip, cellAt, handAt, rowTexts, rowTop, w5 } from './table'
+import { ANSWERS, Aside, CalledLabel, GEOM, Head, LINE, QCOLS, Row, SLIP_H, TREE_S, Slip, cellAt, handAt, pieceAt, rowTexts, rowTop } from './table'
 
 const OURS_I = Math.max(0, ANSWERS.findIndex((r) => r.ours))
 const OURS = ANSWERS[OURS_I]
@@ -26,7 +26,7 @@ const LIFTER_I = (() => {
   return i >= 0 ? i : ANSWERS.findIndex((r) => !r.ours && r.agent === OURS.agent)
 })()
 /** A flight leaves its tree mark's lit leaf. */
-const FLY_FROM = (c: 'expected' | 'fix') => { const q = QCOLS.find((k) => k.c === c)!; return { x: q.tree.x - 7, y: q.tree.y + 44 } }
+const FLY_FROM = (c: 'expected' | 'fix') => { const q = QCOLS.find((k) => k.c === c)!; return { x: q.tree.x - 13 * TREE_S, y: q.tree.y + 62 * TREE_S } }
 const badge = round4.bins.doubt
 
 function Scene({ t, view }: SceneArgs): ReactElement {
@@ -34,7 +34,7 @@ function Scene({ t, view }: SceneArgs): ReactElement {
   const call = cue('call'), calln = cue('calln')
   const kOpen = write(t, open.at, open.dur)
   // the priority's head fades in as our 0.20 travels to it, and is whole when the sum lands (one landing)
-  const kPrio = write(t, psum.at + 400, psumn.at + psumn.dur - (psum.at + 400))
+  const kPrio = write(t, psumn.at - 150, psumn.dur + 150)
   const kCall = write(t, call.at, call.dur)
   // the tree marks light their paths while the answers fly, then rest
   const treeLit = write(t, ans.at, 250) * (1 - 0.75 * write(t, ansn.at + ansn.dur + 600, 600))
@@ -53,7 +53,7 @@ function Scene({ t, view }: SceneArgs): ReactElement {
     return on * (1 - 0.7 * off)
   }
   // our row rises into its place with the questions (press 3's call-back): small, with its two "?"
-  const kOurs = ease(clamp01((t - open.at) / open.dur))
+  const kOurs = ease(clamp01((t - open.at) / Math.max(1, open.dur - 250)))
   const oursDy = 150 * (1 - kOurs)
   // the travels: our two answers together from their tree marks; our first answer into the priority (over the hours)
   const e0 = FLY_FROM('expected'), f0 = FLY_FROM('fix')
@@ -62,7 +62,13 @@ function Scene({ t, view }: SceneArgs): ReactElement {
   const raise = LIFTER_I >= 0 ? write(t, call.at + 150, 700) : 0
   const lifterFwd = LIFTER_I >= 0 && ANSWERS[LIFTER_I].called ? kCall : 0
   const hand = LIFTER_I >= 0 ? handAt(LIFTER_I, raise, lifterFwd) : { x: 0, y: 0 }
-  const slip0 = { x: GEOM.x + GEOM.cols.fig + GEOM.colW.fig / 2, y: rowTop(OURS_I) + GEOM.rowH / 2 }
+  // our row's pieces: its open slip (our report) and its severity chip, the sum's origins
+  const P = pieceAt(OURS, GEOM.x, rowTop(OURS_I))
+  const slipC = { x: P.slips[0].x + SLIP_H * 0.36, y: P.slips[0].y - SLIP_H / 2 }
+  const chip = { x: P.chip.x + P.chip.w / 2 + 6, y: rowTop(OURS_I) + LINE.two }
+  const sevX = cp.x + est(`${X.expected} × `, PT.min)
+  const facX = cp.x + est(`${X.expected} × ${OURS.s.severity} × `, PT.min)
+  const slip0 = slipC
   const slip1 = { x: hand.x + 6, y: hand.y - 20 }
   const kl = ease(clamp01((t - call.at - 150) / (call.dur - 150)))
   const lifting = t >= call.at
@@ -86,9 +92,9 @@ function Scene({ t, view }: SceneArgs): ReactElement {
         if (r.ours) {
           if (t < open.at) return null
           return (
-            <Row key={r.key} row={r} x={GEOM.x} y={rowTop(i) + oursDy} o={clamp01(kOurs * 1.6)} t={t}
+            <Row key={r.key} row={r} x={GEOM.x} y={rowTop(i) + oursDy} o={kOpen} t={t}
               land={{ row: open.at, expected: ansn.at, fix: ansn.at, priority: psumn.at, dur: 250 }}
-              slip={lifting ? 0 : 1} />
+              slip={lifting ? 0 : 1} badge={badge ? write(t, ansn.at, ansn.dur) : 0} />
           )
         }
         const c = rowCue[i]!
@@ -106,21 +112,19 @@ function Scene({ t, view }: SceneArgs): ReactElement {
       {/* our answers arrive from the tree marks; our first answer travels into the priority (an arc over the hours) */}
       <Fly text={X.expected} x0={e0.x} y0={e0.y} x1={ce.x + est(X.expected, PT.head, WEIGHT.head) / 2} y1={ce.y} t={t} at={ans.at} dur={FLY} size={PT.head} tone="bright" arc={30} />
       <Fly text={X.fix} x0={f0.x} y0={f0.y} x1={cf.x + est(X.fix, PT.head, WEIGHT.head) / 2} y1={cf.y} t={t} at={ans.at} dur={FLY} size={PT.head} tone="bright" arc={30} />
+      {/* our sum assembles from its three origins at once: the first answer, Sanitation's severity chip, our open slip */}
       <Fly text={X.expected} x0={ce.x + est(X.expected, PT.head, WEIGHT.head) / 2} y0={ce.y} x1={cp.x + est(X.expected, PT.min) / 2} y1={cp.y} t={t} at={psum.at} dur={FLY} size={PT.head} size1={PT.min} tone="bright" arc={80} />
-
-      {/* the badge (C61): only when FIGS has the doubt model's read of this report */}
-      {badge && t >= ansn.at && (
-        <Words x={GEOM.x + GEOM.cols.who + 10 + est(OURS.place, PT.min, WEIGHT.head) + 22} y={rowTop(OURS_I) + LINE.one} text={w5('badge')} size={PT.min} tone="quiet" o={write(t, ansn.at, ansn.dur)} pace="row" />
-      )}
+      <Fly text={OURS.s.severity} x0={chip.x} y0={chip.y} x1={sevX + est(OURS.s.severity, PT.min) / 2} y1={cp.y} t={t} at={psum.at} dur={FLY} size={PT.min} tone="bright" arc={60} />
+      <Fly text={OURS.s.factor} x0={slipC.x} y0={slipC.y} x1={facX + est(OURS.s.factor, PT.min) / 2} y1={cp.y} t={t} at={psum.at} dur={FLY} size={PT.min} tone="bright" arc={110} />
 
       {/* the one label for the called rows, and Emergency aside, dim: ranked for officials only (one landing) */}
       {t >= calln.at && <CalledLabel o={write(t, calln.at, calln.dur)} />}
       <Aside o={write(t, calln.at, calln.dur)} />
 
       {/* our report slip, lifted by Sanitation's agent as it steps forward: a citizen's report is on tonight's plan too */}
-      {lifting && <Slip x={slipNow.x} y={slipNow.y} h={46 - 8 * kl} />}
+      {lifting && <Slip x={slipNow.x} y={slipNow.y} h={SLIP_H + 8 * kl} />}
       {/* the badge's tick rides on our slip, wherever it is */}
-      {badge && t >= ansn.at && <Tick x={slipNow.x + 20} y={slipNow.y - 22} s={0.5} t={t} at={ansn.at} color={C.accent} />}
+      {badge && lifting && <Tick x={slipNow.x} y={slipNow.y + 2} s={0.42 * (1 + 0.25 * kl)} t={1} at={0} dur={1} color={C.accentInk} />}
     </g>
   )
 }

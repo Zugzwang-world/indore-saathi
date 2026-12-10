@@ -231,7 +231,7 @@
           "id": "answers",
           "name": "The answer",
           "title": "Two answers for every place tonight",
-          "line": "Each department answers for its places.",
+          "line": "Each department's model answers both questions.",
           "rate": 1,
           "hold": true
         },
