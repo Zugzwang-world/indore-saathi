@@ -159,14 +159,14 @@ const INDORE = { x: 40, r: 30 }
 /** Indore's blocks: [dx, w, h] round its centre. */
 const INDORE_BLOCKS: [number, number, number][] = [[-24, 13, 70], [-10, 15, 104], [6, 12, 84], [19, 11, 60]]
 /** The cities after Indore: each nearer the horizon's end, smaller and closer to the next. */
-const CITY_N = 14
+const CITY_N = 12
 const hash = (k: number) => { const v = Math.sin(k * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v) }
 const CITIES = Array.from({ length: CITY_N }, (_, j) => {
   const i = j + 1
   const f = (1 - Math.pow(0.84, i)) / (1 - Math.pow(0.84, CITY_N))
   const s = 0.72 * Math.pow(0.86, j)
   const n = 2 + Math.round(hash(i) * 2)
-  const blocks = Array.from({ length: n }, (_, k) => ({ dx: (k - (n - 1) / 2) * 13 * s, w: (9 + 4 * hash(i * 7 + k)) * s, h: (40 + 62 * hash(i * 13 + k)) * s }))
+  const blocks = Array.from({ length: n }, (_, k) => ({ dx: (k - (n - 1) / 2) * 9 * s, w: (6 + 3 * hash(i * 7 + k)) * s, h: (30 + 52 * hash(i * 13 + k)) * s }))
   return { x: INDORE.x + 52 + 214 * f, s, blocks }
 })
 /** The far line of lights: specks along the horizon past the last city, to the drawing's end. */
@@ -185,7 +185,7 @@ function CityLights({ x, s, blocks, lit }: { x: number; s: number; blocks: { dx:
         const rows = Math.max(1, Math.floor((b.h - 4 * s) / (9 * s)))
         return (
           <g key={k}>
-            <rect x={x + b.dx - b.w / 2} y={GROUND - b.h} width={b.w} height={b.h} fill={lit > 0 ? mixLab(haze, '#D98A52', 0.45 * lit) : haze} />
+            <rect x={x + b.dx - b.w / 2} y={GROUND - b.h} width={b.w} height={b.h} fill={haze} />
             {s > 0.3 && Array.from({ length: rows }, (_, r) => (
               <rect key={r} x={x + b.dx - b.w / 2 + 2 * s} y={GROUND - b.h + 4 * s + r * 9 * s} width={b.w - 4 * s} height={3.4 * s} fill={WIN} opacity={(0.15 + 0.85 * lit) * (((r + k) % 3) === 1 ? 0.45 : 1)} />
             ))}
@@ -235,7 +235,7 @@ function Many({ life, u }: ArtProps) {
         <Glow x={INDORE.x} y={GROUND - 50} r={74} color={RC.amber} k={0.75} />
         <Glow x={INDORE.x} y={y} r={INDORE.r + 14} color={RC.amberHot} k={0.55} />
         <Mini x={INDORE.x} y={y} r={INDORE.r} life={life} draw={1} on={1} half="back" />
-        {INDORE_BLOCKS.map(([dx, w, h], j) => <Block key={j} x={INDORE.x + dx} w={w} h={h} n={1} lit={1} warm={1} />)}
+        {INDORE_BLOCKS.map(([dx, w, h], j) => <Block key={j} x={INDORE.x + dx} w={w} h={h} n={1} lit={1} />)}
         <Mini x={INDORE.x} y={y} r={INDORE.r} life={life} draw={1} on={1} half="front" />
       </g>
       {hop && <Glow x={hop[0]} y={hop[1]} r={14} color={RC.amberHot} k={0.95} />}
