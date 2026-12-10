@@ -288,7 +288,7 @@ export function Ring(p: RingProps): ReactElement {
       {r.map(([a, b], i) => <path key={`l${i}`} d={g.arc(a, b)} fill="none" stroke={RC.violet} strokeWidth={lerp(5, 2.5, g.e)} strokeLinecap="round" opacity={0.25} />)}
     </g>
   ) }
-  // the return: amber beads flowing home, Forecast to Report
+  // the return: amber dashes flowing home, Forecast to Report
   const beadN = 13
   // the arrival: the return beads wait for Forecast's lamp on the lap
   const beadsK = p.at === 0 && b !== undefined ? smooth((sl - ARRIVE[4]) / 500) : 1
@@ -297,9 +297,9 @@ export function Ring(p: RingProps): ReactElement {
     const u = (i + flow) / beadN
     const deg = RET_A + (RET_B - RET_A) * u
     if (deg > drawn) return null
-    const pt = g.at(deg)
     const fade = Math.sin(Math.PI * u)
-    return <circle key={i} cx={pt.x} cy={pt.y} r={lerp(13, 8, g.e) * (0.7 + 0.3 * fade)} fill={RC.amber} opacity={(0.25 + 0.6 * fade) * beadsK} />
+    // B15 lead (R63 [F]): short dashes of light, not beads
+    return <path key={i} d={g.arc(deg - 1.6, Math.min(deg + 1.6, drawn))} fill="none" stroke={RC.amber} strokeWidth={lerp(11, 7, g.e) * (0.7 + 0.3 * fade)} strokeLinecap="round" opacity={(0.25 + 0.6 * fade) * beadsK} />
   })
 
   // ---- the travelling light: a head and a tail of fading beads, amber on the return arc
