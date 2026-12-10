@@ -7,6 +7,7 @@ import type { BucketId, Summit, SummitRowCell } from '../../data'
 import { round3 } from '../../data'
 import { figs, words } from '../../figs'
 import { PT } from '../../kit/plain'
+import { T2 } from './cues'
 
 /** The text sizes: every signal at the floor (30 units, 20 px at 1280x720); a group's heading one step up. */
 export const SZ = { sig: PT.min, why: PT.min, head: PT.head, chip: PT.body, end: PT.big, endLine: PT.head } as const
@@ -132,12 +133,13 @@ export function layout(sm: Summit, show: Show = SHOW): Group[] {
 }
 export const HEAD_AT = HEAD
 
-// ---- the clock (beat ms, rate 1): about 13 s, the figure landed 2 s before the end
+// ---- the clock (beat ms, rate 1): B16, every time is the cue sheet's (cues.ts), paced so it can be read (R81)
 export const T = {
-  card: 0, sample: 300, reads: 700, sweep: [800, 900] as const, chips: 1500, chipGap: 450, chipDur: 650,
-  groups: 3000, end: 10300, endDur: 500, figure: 11000, stepEnd: 13000,
+  card: T2.card, sample: T2.reads, reads: T2.reads, readsDur: T2.readsDur, sweep: T2.sweep, chips: T2.chips,
+  chipWords: T2.chipWords, chipFade: T2.chipFade, groups: T2.groups, groupFade: T2.groupFade, legend: T2.legend,
+  legendDur: T2.legendDur, end: T2.end, endDur: T2.endDur, figure: T2.figure, stepEnd: T2.stepEnd,
 }
-/** When group `i` of `n` starts: 1.5 s apart for five; spread wider when "moved" leaves fewer. */
-export const groupAt = (i: number, n: number) => T.groups + i * (n >= 5 ? 1500 : Math.min(2400, 7200 / Math.max(1, n)))
+/** When group `i` of `n` starts (the cue sheet's five; "moved" leaves fewer, on the same times). */
+export const groupAt = (i: number, _n: number) => T.groups[Math.min(i, T.groups.length - 1)]
 /** Inside a group: heading, why, rule, then each signal 130 ms apart; a changed value's arrow 300 ms after its row. */
 export const IN = { why: 200, rule: 300, sig: 600, each: 130, write: 350, arrow: 300 }

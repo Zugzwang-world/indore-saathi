@@ -1,0 +1,38 @@
+# EDGE (B16): presses 0 to 3, paced and trimmed
+
+Built from `docs/briefs/B16-loop-round-4.md` ("Presses 0 to 3", R79, R81, C71, C78, "The word budget", "Pacing", appendix A). Owns `loop/scenes/b1/`, `b2/`, `b3/`, `loop/Arrival.tsx`, `loop/Future.tsx`, `loop/future.css`, `loop/future-art.tsx`.
+
+## Round 1 (hand-back 11 Dec, about 00:30 IST)
+
+Done:
+
+- Pace (R81). Every step at rate 1 passes `scripts/loop/pace.mjs` (the lead's probe) and KIT's `paceOf` on its cue sheet (`b1/cues.ts`, `b2/cues.ts`, `b3/cues.ts`; the scenes read their times from them).
+  - 1.1: 8.0 s to 10.0 s. Only its length and two labels' times: the hold's three words (8 words) get their read time before 1.2 rises, and a 2 s rest; the place and date stay up 2.5 s (they were up half a second); the sample tag lands with them.
+  - 1.2: 7.4 s to 18.8 s. Round 3's choreography untouched, played through a time warp (`b1/cues.ts` WARP, `oldOf`): the rise and the three throws take 0.9 s or more (the jam's was 0.29 s), the clock pauses while each name is read (the life clock still breathes), the first pull back ends as the dark road's halves land, the poster pull back waits for the two agents' acts.
+  - 2.1: 13.0 s to 23.0 s. "Claude reads the words" and the sample tag land together; the three chips are rows (the first gets its read time); each group's name and reason fade in together as a row of the signals table, 1.7 s apart; the 18 signals write after them, read on the hold; then the legend, then the figure.
+  - 3.1: 16.0 s to 30.0 s. The header is the table's first row (20 words, its full read time; row 1's sample words write meanwhile); each row's cells land together after its sample words; rows 1.4 s or more apart; the counts and the short legend land together; tonight's row; the two questions one at a time.
+- Sentences off (R79). 1.2: `say('agents_label')` ("Eight AI agents · Four on tonight's reports"), landing with the four that wait. 2.1: `say('end_label')`, one line. 3.1: "Every thin line is one more row like these." and "The models learn to fill this cell." are gone; the legend is `say('legend_short')`. `check.mjs --words`: b1-s1 30, b1-s2 48, b2-s1 16, b3-s1 11 words, all within budget.
+- Press 3 ends on the two questions (C71). An eighth column, "Hours to fix" (`say('h_fix')`), showing FIGS's `fix_s` on the history rows (2.8, 5.6, 9.3, 2.0, 5.4, 7.2); tonight's row is written last, bright, ending on two amber-boxed "?" cells; "Reports tonight?" (`q_reports`) and "Hours to fix?" (`q_fix`) land one at a time under them, each tied to its cell by a short amber line. Header type steps from 32 to 30 (the floor) so eight columns fit the safe width.
+- Pace marks: the citizens' words on every card, the 18 signals, the moved and repeated names in 1.2, the held slips are `data-pace="off"`; table rows, chips and group names are `data-pace="row"`.
+
+Paths (`$OUT4/edge/`): `b1s1-1920-end.png`, `b1s1-1280-end.png`, `b1s2-1920-end.png`, `b1s2-1280-end.png`, `b2s1-1920-end.png`, `b2s1-1280-end.png`, `b3s1-1920-end.png`, `b3s1-1280-end.png`, and the film of 3.1.
+
+`paceOf`: [] on 1.1, 1.2, 2.1, 3.1. `pace.mjs --steps 1.1,1.2,2.1,3.1`: all pass (fastest gaps: 1.1 6.2 s for 3.3; 1.2 2.2 s for 1.8; 2.1 1.4 s for 1.4; 3.1 7.3 s for 6.9).
+
+Open:
+
+- The arrival and the closing page are unchanged. The closing page (`Future.tsx` AT) does not meet the rule: its three years land at 2.3, 3.7 and 4.8 s, the hook at 5.0 and 5.25 s, the name at 6.55 s and the tagline at 6.85 s, inside M8's 7.5 s cap on the build. Meeting R81 would take the build to roughly 20 s, so it is the lead's call (M8 against R81); it then holds, so all of it is readable on the hold.
+- The rule's cost: my four steps went from 44.4 s to 81.8 s on stage. The biggest single costs: 3.1's header (6.9 s of read time) and 1.2's 13-word poster landing (4.8 s).
+
+Calls (one line each):
+
+- 1.1's three report lights (phone to card, 0.6 to 0.7 s) are treated as the report opening in its own shot, not a cause travel; left as they were (stretching them cascades through the woman's lamp and pans).
+- 1.2 is retimed by a time warp over round 3's clock rather than redrawn, so no pose, shot or card path changed; only the pull backs' keyframes and two label times moved.
+- The four that wait ("Water", "Roads", "Emergency", "Event ops") count as read words: they land with the agents label as one 13-word landing (4.8 s). Marking them off would save 1.5 s.
+- 2.1's 18 signals are table cells read on the hold (`data-pace="off"`); the group names and reasons are the rows the audience reads as they land. Reading every signal as it lands would take 25 s.
+- 3.1's header counts as the table's first row and gets its full read time (6.9 s); row 1's sample words write slowly during it.
+- A row's cells now fade in together after its sample words (they wrote cell by cell), so each row is one landing; R65's order stands: the query is written, then its parameters fill.
+- 3.1's legend lands with the counts (the table's summary) rather than during row 1.
+- "Has this place been reporting lately?" is six words: a stand-in "Reporting here lately?" in `b2/index.tsx` (WORDS-TODO beat 2 why_recent) until FIGS shortens `why_recent`.
+
+Word requests (FIGS): beat 2 `why_recent` → "Reporting here lately?" (five words at most, R79). Beat 1's `agents_line`, beat 2's `end`, beat 3's `last`, `fold` and `legend` are no longer read by my scenes (except `legend` as a fallback) and may leave at the cleanup.
