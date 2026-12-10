@@ -70,6 +70,14 @@ const trialMods = import.meta.glob<{ default?: TrialFrame; TrialFrame?: TrialFra
 // ART's colour script (loop/art/script.tsx: ColourScript, COLOUR_SCRIPT): ?script, and a strip above ?board.
 const scriptMods = import.meta.glob<{ ColourScript?: ComponentType<Record<string, unknown>>; default?: ComponentType<Record<string, unknown>> }>('../art/script.tsx', { eager: true })
 const ColourScript = (() => { const m = Object.values(scriptMods)[0]; return m?.ColourScript ?? m?.default })()
+// B16: KIT's infographic sheet (loop/kit/info.dev.tsx, default export InfoSheet({ t })): ?info[&t=ms]. Found by glob, so the
+// page never breaks while it is missing.
+const infoMods = import.meta.glob<{ default?: ComponentType<{ t: number }> }>('../kit/info.dev.tsx', { eager: true })
+const InfoSheet = Object.values(infoMods)[0]?.default
+function InfoPage() {
+  const t = Number(q.get('t') ?? 60000)
+  return InfoSheet ? <div className="dv-board" style={{ background: '#16122a' }}><svg viewBox="0 0 1600 900" style={{ width: '100%', display: 'block' }}><InfoSheet t={t} /></svg></div> : <p className="dv-note">No loop/kit/info.dev.tsx yet.</p>
+}
 
 function useArrows() {
   useEffect(() => {
@@ -380,6 +388,7 @@ function Dev() {
   if (q.has('sets')) return <Sets />
   if (q.has('ring')) return <RingPage />
   if (q.has('kit')) return <KitPage />
+  if (q.has('info')) return <InfoPage />
   if (q.has('trial')) return <TrialPage />
   if (q.has('chapter')) return <Chapter />
   return <Index />
