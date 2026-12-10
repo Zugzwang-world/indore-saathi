@@ -70,7 +70,10 @@ const rowOf = (samples, events, agent, place, slot) => {
 // The chief's list: every public row (computeForecast ranks all but Emergency, officials-only).
 const listOf = ROWS.filter((r) => r.agent !== 'emergency').length
 
-const out = { date: DATE, now: NOW.toISOString(), now_ist: '22:30', event: SUMMIT, list_of: listOf, demand_features: STATE.demand_features, reports: [], tonight: {} }
+// B15: the summit's own size, as live.ts sets it (eventCrowd: the TiE Summit at BCC is taken as large, 3, at its venue; its
+// neighbours, the food court among them, get one less).
+const eventSize = L.calendarOf(DATE, [SUMMIT]).crowd.get(SUMMIT.place_id) ?? 0
+const out = { date: DATE, now: NOW.toISOString(), now_ist: '22:30', event: SUMMIT, event_size: eventSize, list_of: listOf, demand_features: STATE.demand_features, reports: [], tonight: {} }
 for (const m of made) {
   const params = buildParams(m.report, m.pin, [SUMMIT])
   const u = F.computeForecast('loop', room([m], [SUMMIT]), NOW).update

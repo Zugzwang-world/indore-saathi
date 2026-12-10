@@ -525,6 +525,8 @@ def summit_block(room: dict, ck: dict | None, feats: list[str], names: dict[str,
             return "yes" if x else "no"
         if key == "verified_28d":
             return f"{round(x * 100)}%"
+        if key == "crowd":  # B15: a level, not a head count (sim.py, live.ts: 0 to 3; an event's size at its venue, one less next to it)
+            return CROWD_WORD[int(x)]
         return str(int(x)) if x == int(x) else f"{x:g}"
 
     order = [k for _, ks in BUCKETS for k in ks]  # the order of figs.signals.names
@@ -610,7 +612,9 @@ def summit_block(room: dict, ck: dict | None, feats: list[str], names: dict[str,
                      for c in ("1", "90")},
         }
     summit = {
-        "evening": {"date": room["date"], "weekday": DOW[day.weekday()], "now": room["now_ist"], "event": ev["title"], "place_id": ev["place_id"]},
+        "evening": {"date": room["date"], "weekday": DOW[day.weekday()], "now": room["now_ist"], "event": ev["title"], "place_id": ev["place_id"],
+                    # B15: the summit's size at its venue as live.ts takes it (3, large), and as a word
+                    "size": int(room["event_size"]), "size_word": SIZE_WORD.get(int(room["event_size"]))},
         "reports": reports, "row": row, "tonight": tonight, "history": hist,
     }
     if plan:
@@ -660,6 +664,8 @@ def summit_block(room: dict, ck: dict | None, feats: list[str], names: dict[str,
 # ---- B15: one report, shown plainly (docs/briefs/B15-loop-round-3.md, "Data and words") ----
 
 SIZE_WORD = {1: "small", 2: "medium", 3: "large"}  # the simulator's event sizes (model/sim.py build_calendar)
+# The crowd signal (0 to 3) as the screen writes it, in the same words as an event's size: a level, not a head count.
+CROWD_WORD = {0: "none", **SIZE_WORD}
 B15_PLACE = "bcc-food-court"
 B15_AGENT = "sanitation"
 B15_SLOT = "18-21"  # tonight's slot: the bins report's
@@ -857,7 +863,12 @@ def verify_round3(disk: dict, model: dict, words3: dict) -> list[str]:
     # 3. tonight
     tn = disk["history"]["tonight"]
     want = {"date": disk["summit"]["evening"]["date"], "time": rep0["at"], "slot": rep0["slot"], "place_id": rep0["place_id"],
-            "week": int(row["c7"]["x"]), "monsoon": bool(row["monsoon"]["x"]), "rain_1d": bool(row["rain_1d"]["x"]), "night": None}
+            "week": int(row["c7"]["x"]), "monsoon": bool(row["monsoon"]["x"]), "rain_1d": bool(row["rain_1d"]["x"]), "night": None,
+            "event": SIZE_WORD.get(int(disk["summit"]["evening"]["size"])) if row["event"]["x"] else None}
+    for r_ in disk["summit"]["reports"]:  # the crowd is written as a word, never as a number that reads as people
+        c_ = next(c for c in r_["row"] if c["key"] == "crowd")
+        if c_["value"] != CROWD_WORD[int(c_["x"])]:
+            fail.append(f"{r_['id']}: the crowd cell reads {c_['value']!r}, its level {c_['x']} is {CROWD_WORD[int(c_['x'])]!r}")
     bad = {kk: (tn.get(kk), v) for kk, v in want.items() if tn.get(kk) != v}
     if bad:
         fail.append("tonight: " + "; ".join(f"{kk} file {u!r}, bins row {v!r}" for kk, (u, v) in bad.items()))
@@ -981,11 +992,13 @@ def main() -> None:
     if (bins["place_id"], bins["slot"], bins.get("row_agent")) != (B15_PLACE, B15_SLOT, B15_AGENT):
         sys.exit(f"figs: the bins report is not {B15_AGENT} at {B15_PLACE} in {B15_SLOT}: {bins['place_id']} {bins['slot']} {bins.get('row_agent')}")
     cell = {c["key"]: c for c in bins["row"]}
-    crowd = int(cell["crowd"]["x"])  # the venue's own places carry the event's size as their crowd (sim.py, live.ts)
+    # The summit's own size at its venue, as live.ts takes it (3, large). The food court is BCC's neighbour in live.ts, so
+    # its crowd is one less (2, "medium"); the event column writes the event's size, as the history rows do.
+    size = int(summit["evening"]["size"])
     tonight_row = {
         "date": room["date"], "day": short_day(room["date"]), "time": bins["at"], "slot": bins["slot"],
         "place_id": bins["place_id"], "place": bins["place"],
-        "event": SIZE_WORD.get(crowd) if cell["event"]["x"] else None,
+        "event": SIZE_WORD.get(size) if cell["event"]["x"] else None,
         "festival": None if not cell["festival"]["x"] else "festival",
         "monsoon": bool(cell["monsoon"]["x"]), "rain_1d": bool(cell["rain_1d"]["x"]),
         "week": int(cell["c7"]["x"]), "night": None,
