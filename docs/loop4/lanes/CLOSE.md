@@ -3,6 +3,15 @@
 Built from `docs/briefs/B16-loop-round-4.md` (press 8; R74, R78, R79, R81, C74, C78; the five rules, the word budget,
 pacing, the infographic kit). Owns `loop/scenes/b6/closes/` and, for the closing lap only, `loop/ring/`.
 
+## Round 4 (the lead, 01:34), done by 01:45 IST
+
+Still **18.3 s**. paceOf: [] ; `pace.mjs --steps 6.1` pass (3 landings, fastest gap 3.9 s against 3.9 s); words 0 under
+18 px and overlap 0 at 1280x720 and 1920x1080; `check.mjs --words` pass; build clean. Frames and film re-taken in
+`$OUT4/close/`.
+- 1. "of 560" is PT.head, weight head, full foreground (plain tone is C.fg), beside 222 at `est()`'s width of "222" plus
+  12; the chart is a little narrower and lower (pitch 72, width 44, height 160) so it stays clear of the ring's track.
+- 2. "Sample reports" is PT.body (a size up), plain tone, pace-off, under the rows.
+
 ## Round 3 list (the lead, 01:20), done by 01:35 IST
 
 Still **18.3 s**. paceOf: [] ; `pace.mjs --steps 6.1` pass (3 landings, fastest gap 3.9 s against 3.9 s); words 0 under
