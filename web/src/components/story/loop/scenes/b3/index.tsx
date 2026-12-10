@@ -43,11 +43,13 @@ const FIGURE_AT = LAST_AT + 400
 const END = Math.max(16000, FIGURE_AT + 2000)
 
 // ---- the end frame's geometry (safe-area units)
-/** The block of thin rules the folded rows become, at the table's head, with a band in its middle for the counts. */
-const BLOCK_H = 300
-const BAND = 80
+/** The block of thin rules the folded rows become, at the table's head, with a band in its middle for the counts and the
+ *  line that says what the rules are (the lead's list, 17:50: a stranger took them for empty rows). */
+const BLOCK_H = 290
+const BAND = 124
 const PITCH = 7
-const GAP = 18
+/** Room above tonight's row for its name, "Tonight" (the lead's list: it is the case to predict, not a past one). */
+const GAP = 50
 const keptTop = (k: number) => BODY + BLOCK_H + k * ROW_H
 const TONIGHT_TOP = keptTop(KEEP) + GAP
 const BAND_Y = BODY + (BLOCK_H - BAND) / 2
@@ -85,6 +87,9 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
   const legendHead = legend.includes(':') ? legend.slice(0, legend.indexOf(':')) : ''
   const legendO = write(t, PLANS[0] ? PLANS[0].at[1] + PLANS[0].dur[1] + 300 : 2000, 500)
   const lastW = measure(say('last'), PT.body, WEIGHT.head)
+  const fold = say('fold')
+  const foldW = measure(fold)
+  const tonight = say('tonight')
   const qx = colX(6), qw = colW(6)
   return (
     <g>
@@ -110,8 +115,9 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
       {counts.map((text, i) => {
         const x = cx
         cx += cw[i] + cgap
-        return <Cell key={text} t={t} at={COUNT_AT + i * 260} dur={450} w={cw[i]} x={x} y={BAND_Y + BAND / 2 + PT.big * 0.36} text={text} size={PT.big} weight={WEIGHT.big} tone="plain" />
+        return <Cell key={text} t={t} at={COUNT_AT + i * 260} dur={450} w={cw[i]} x={x} y={BAND_Y + 50} text={text} size={PT.big} weight={WEIGHT.big} tone="plain" />
       })}
+      {fold && <Cell t={t} at={COUNT_AT + counts.length * 260} dur={500} w={foldW} x={X0 + W / 2} y={BAND_Y + 102} text={fold} size={SIZE} tone="quiet" anchor="middle" />}
 
       {ROWS.map((row, r) => {
         const folded = r < FOLDED
@@ -128,12 +134,13 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
           <Rule t={t} at={TONIGHT_AT + 100} y={TONIGHT_TOP + ROW_H} color={alpha(C.accent, 0.6)} sw={2} />
         </g>
       )}
+      {tonight && <Cell t={t} at={TONIGHT_AT - 150} dur={350} w={measure(tonight, PT.body, WEIGHT.head)} x={X0 + PAD} y={TONIGHT_TOP - 16} text={tonight} size={PT.body} weight={WEIGHT.head} tone="bright" />}
       <Row t={t} cells={cellsOf(TONIGHT, w3, TONIGHT.words || say('words_1'))} p={TONIGHT_PLAN} top={TONIGHT_TOP} bright />
       {t >= TONIGHT_PLAN.at[6] && (
         <rect x={qx + 6} y={TONIGHT_TOP + 8} width={qw - 12} height={ROW_H - 16} rx={10} fill="none" stroke={C.accent}
           strokeWidth={2.5} opacity={write(t, TONIGHT_PLAN.at[6], 300)} />
       )}
-      <Cell t={t} at={LAST_AT} dur={400} w={lastW} x={X0 + W - PAD} y={TONIGHT_TOP + ROW_H + 50} text={say('last')} size={PT.body}
+      <Cell t={t} at={LAST_AT} dur={400} w={lastW} x={X0 + W - PAD} y={TONIGHT_TOP + ROW_H + 46} text={say('last')} size={PT.body}
         weight={WEIGHT.head} tone="plain" anchor="end" />
 
       {/* one legend line, at the foot: what the brass mark means, and that the reports are simulated */}
