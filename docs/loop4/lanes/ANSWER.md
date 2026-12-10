@@ -22,3 +22,27 @@ Calls (one line each):
 
 Open:
 - No word requests. No kit requests.
+
+## Round 1 list (lead 00:28 and 00:37; hand-back by 01:45)
+
+Item 1, the budget (26 s): press 6 is 25.4 s at rate 1. `paceOf(SHEET)` = []; the probe passes (11 landings, fastest gap 3,700 ms, needs 3,600). Nothing in the brief was cut. Instead, landings were folded:
+- The two questions and tonight's row, with its "?", land as one (the opening).
+- 0.20 and 7.2 h fly together from their tree marks; the badge lands with them.
+- The priority head, its formula and our sum land as one; the sum's three factors fly in together from their origins.
+- The seven department rows hold the 1.4 s floor.
+- The call-up and the lift are one move: the called rows step forward while Sanitation's agent lifts our slip.
+- "Called up tonight" and Emergency's "Officials only" land together.
+
+Items 2 to 5:
+- R74 origins: each row's second line carries its department's severity as a chip ("Sanitation ×2 · 18:00–21:00"). Each place carries one slip per report open there, read from `round4.bins.answers[].open`: today that is ours, Rajwada's and Bengali Square's. On our row, the sum's 2 flies from our severity chip and its 1.2 from our slip, at the same moment the 0.20 flies from the first answer. Chips and slips land with their rows.
+- The badge sits on our slip: a tick on the slip and "Looks real" beside it. When the slip goes up to Sanitation's hand, a dashed amber outline stays in our row, and the tick goes with the slip.
+- Back row: the tree marks are 0.85 (were 0.55), with the questions moved right to fit. Secondary text is at 0.8 of the fg (was 0.66). A dimmed row dims its figure and bars to 0.45, but its words only to 0.8. Emergency and "Officials only" are at 0.78.
+- The band's line in loop.json, beat 5 step 1, reads: "Each department's model answers both questions."
+
+Frames are in `$OUT4/answer`: `b5s1-1920-end.png`, `b5s1-1280-end.png`, `b5s1-1920.mp4` (27.5 s with the hold), and the mid frames `at-4900.png`, `at-7700.png`, `at-22000.png`.
+
+Changes in `table.tsx` for CREWS. The exports are unchanged in name, and these were added:
+- the column edges moved right by 50, and the who column is 470 wide, to fit the chips and slips;
+- `Row` has a new prop, `badge`;
+- `rowTexts` gained `dept`, `sev`, `slot` and `badge`, and its `who` string now includes the "×n" chip text;
+- new exports: `pieceAt`, `SLIP_H`, `TREE_S`, `INK.soft`.

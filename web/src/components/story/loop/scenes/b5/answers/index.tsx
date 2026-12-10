@@ -72,7 +72,7 @@ function Scene({ t, view }: SceneArgs): ReactElement {
   const slip1 = { x: hand.x + 6, y: hand.y - 20 }
   const kl = ease(clamp01((t - call.at - 150) / (call.dur - 150)))
   const lifting = t >= call.at
-  const slipNow = lifting ? { x: slip0.x + (slip1.x - slip0.x) * kl, y: slip0.y + (slip1.y - slip0.y) * kl - Math.sin(kl * Math.PI) * 24 } : slip0
+  const slipNow = lifting ? { x: slip0.x + (slip1.x - slip0.x) * kl, y: slip0.y + (slip1.y - slip0.y) * kl - Math.sin(kl * Math.PI) * 80 } : slip0
   return (
     <g>
       <defs>
