@@ -9,21 +9,25 @@
 //   `step` counts from 0, as LoopSnap.step does (the dev page's ?step=K counts from 1).
 // figs: everything in loop.figs.json, typed; figs.summit is also loop/data.ts's `summit`.
 //
-// The labels each beat's scene calls through say() (B14, appendix A; the words are in web/content/story/loop.json):
-//   0 (chapter):  sample, start, simulated; arrival: hook, years.0, years.1, years.2
-//   1 summit:     place, date, chief, sample, agents_line, agent_<id> (the eight agents' short names; agentName() is
+// The labels each beat's scene calls through say() (B15, after the cleanup of 10 Dec 2026; the words are in
+// web/content/story/loop.json, and FIGS removes a label once nothing reads it):
+//   0 (chapter):  start; arrival: hook, years.0, years.1, years.2
+//   1 summit:     place, date, chief, sample, agents_line, follow, agent_<id> (the eight agents' short names; agentName() is
 //                 agents.json's long one); the reports' words and times: summit.reports
-//   2 signals:    reads, recent, time, calendar, weather, now, from_report, from_city, signals, sample
-//   3 history:    places_real, festivals, monsoon, events, behaves, people, days, places, reports, col, tonight, label,
-//                 unit_place, unit_slot, unit_night, stack, test_band, history_span, tonight_day
-//   4 trees:      corrects, wrong, demand, ttf, doubt, total, lgbm, once, yes, no, wrong_guess, unit_trees, errors_left,
-//                 models_sum, errors_unit, errors_first, errors_last (the error left as a percent of the first tree's)
-//   5 forecast:   legend, summit_tonight, crews, fixed, label, nextN_place and nextN_in10 (N 1..4: tonight's list after
+//   2 signals:    reads, where, when, what, sample, recent, time, calendar, weather, now (the groups; bucketWord()),
+//                 why_<group>, legend, end
+//   3 history:    h_report, h_where, h_when, h_on, h_weather, h_week, h_night, words_1..6, event_at, no_event, monsoon_w,
+//                 rain, dry, days, places, reports, legend, last, fold, tonight
+//   4 trees:      one-tree: yes, no, row, leaf, bridge, answer, chance; seventeen: demand, ttf, doubt, trained_<kind>,
+//                 one_model, all_departments, ours, footer
+//   5 forecast:   legend, summit_tonight, fixed, label, ours, nextN_place and nextN_in10 (N 1..4: tonight's list after
 //                 the top place)   (the decisions' words: summit.tonight.decisions[].what)
-//   6 next:       question, day1, guesses, day90, seen1, seen90, crowd1, garbage1, light1, crowd90, crowd, garbage, light,
-//                 traffic, safety, prepare, next_summit, honest, proof, day1_answer, day90_answer, bins_name, bins_x,
-//                 light_name, light_x, traffic_name, traffic_x, safety_name, safety_x
+//   6 next:       nights; question, day1, day90, seen1, seen90, garbage_lead (garbage its fallback), garbage1, light,
+//                 light1, day1_answer, day90_answer; crowd, prepare, next_summit, honest, proof, <bins|light|traffic|safety>_name
+//                 and _x
 //   7 (closing):  title, steps.N.year, steps.N.head, steps.N.line (N 0..2), hook.0, hook.1, name, tagline
+// B15's fig() keys: SUMMIT_GARBAGE_RANK_BEFORE_TH, SUMMIT_GARBAGE_RANK_AFTER_TH, SUMMIT_RANK_OF, SUMMIT_GARBAGE_SLOT,
+//   SUMMIT_GARBAGE_IN10, TREE_PATH_N.
 // The fig() keys B14 adds (loop.figs.json `keys`): SUMMIT_DATE, SUMMIT_DAY, SUMMIT_WEEKDAY, SUMMIT_NOW, SUMMIT_GARBAGE_AT,
 //   SUMMIT_TRAFFIC_AT, SUMMIT_DARK_AT, SUMMIT_REPORTS_N, SUMMIT_AGENTS_N, YEAR_NOW, YEAR_NEXT, YEAR_HORIZON, EVENINGS_N,
 //   TONIGHT_TOP_IN10, TONIGHT_TOP_IN10_WORD, ROAD_BEFORE_IN10, ROAD_AFTER_IN10, BCC_EVENT_DAYS, PLAN_DAY1, PLAN_DAY90,

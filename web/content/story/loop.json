@@ -34,14 +34,14 @@
           "id": "three-reports",
           "name": "Three reports",
           "line": "Bins at the food court. A jam at Gate 2. A dark parking road.",
-          "rate": 1,
+          "rate": 1.3,
           "hold": false
         },
         {
           "id": "one-chief",
           "name": "One chief, four agents",
           "line": "Three reports from one summit night. We follow the first.",
-          "rate": 1,
+          "rate": 1.3,
           "hold": true
         }
       ]
@@ -171,7 +171,6 @@
       "labels": {
         "legend": "{{TONIGHT_TOP_IN10}} of {{EVENINGS_N}}: on {{TONIGHT_TOP_IN10_WORD}} evenings like this one, a report comes from here.",
         "summit_tonight": "Summit tonight",
-        "crews": "Crews, placed first",
         "fixed": "What gets fixed becomes history.",
         "label": "Sample reports. Crews simulated.",
         "next1_place": "{{TONIGHT_2_PLACE}}",
@@ -189,14 +188,14 @@
           "id": "forecast",
           "name": "Tonight's forecast",
           "line": "Where a report is likely tonight, and how likely.",
-          "rate": 1,
+          "rate": 1.3,
           "hold": false
         },
         {
           "id": "crews",
           "name": "Crews, placed first",
           "line": "The chief places crews first. What they fix becomes history.",
-          "rate": 1,
+          "rate": 1.3,
           "hold": true
         }
       ]
@@ -209,20 +208,15 @@
       "labels": {
         "question": "What should we prepare for a summit night at BCC?",
         "day1": "Day {{PLAN_DAY1}}",
-        "guesses": "Guesses",
         "day90": "Day {{PLAN_DAY90}}",
         "seen1": "{{PLAN_DAY1_NIGHTS}} event night seen",
         "seen90": "{{PLAN_DAY90_NIGHTS}} event nights seen",
-        "crowd1": "About {{PLAN_DAY1_CROWD}} crowd report",
         "garbage1": "Garbage as on any evening",
         "light1": "A light out changes nothing",
-        "crowd90": "About {{PLAN_DAY90_CROWD}} crowd reports from {{PLAN_DAY90_CROWD_FROM}}",
         "crowd": "Crowd at BCC: {{PLAN_DAY90_CROWD_TIMES}} times a usual evening",
         "garbage": "Garbage: {{PLAN_DAY90_GARBAGE_TIMES}} times",
         "garbage_lead": "Garbage: {{PLAN_DAY90_GARBAGE_TIMES}} times a usual evening",
         "light": "A light out: {{PLAN_DAY90_LIGHT_TIMES}} times the women's safety reports",
-        "traffic": "Traffic: {{PLAN_DAY90_TRAFFIC_TIMES}} times",
-        "safety": "Women's safety: a little more",
         "prepare": "What the forecast tells the chief to prepare.",
         "next_summit": "The next summit at BCC, {{YEAR_NEXT}}",
         "day1_answer": "{{PLAN_DAY1_CROWD_CREWS}} crew, as usual",
@@ -237,7 +231,6 @@
         "safety_x": "×{{PLAN_DAY90_SAFETY_TIMES}}",
         "honest": "It has not seen this summit. It learned from {{PLAN_DAY90_NIGHTS}} simulated event nights at BCC.",
         "nights": "nights",
-        "history_nights": "{{HISTORY_NIGHTS_WITH_TONIGHT}} nights",
         "proof": "On {{MODEL_TEST_DAYS}} hidden nights it named more trouble spots than the best simple rule."
       },
       "steps": [
@@ -253,7 +246,7 @@
           "name": "The same question, day {{PLAN_DAY1}} and day {{PLAN_DAY90}}",
           "line": "Day {{PLAN_DAY1}} guesses. Day {{PLAN_DAY90}} has seen {{PLAN_DAY90_NIGHTS}} event nights at BCC.",
           "rate": 1,
-          "hold": false
+          "hold": true
         },
         {
           "id": "in-place",
@@ -297,20 +290,10 @@
       "Now it can show India's cities how to listen."
     ],
     "name": "Indore Saathi",
-    "tagline": "A city that listens, acts and learns.",
-    "source": "",
-    "built": "",
-    "links": {
-      "map": "",
-      "model": "",
-      "how": "",
-      "code": ""
-    }
+    "tagline": "A city that listens, acts and learns."
   },
   "labels": {
-    "sample": "Sample reports",
-    "start": "Start",
-    "simulated": "{{MODEL_LABEL}}"
+    "start": "Start"
   },
   "signals_show": "all"
 }
