@@ -8,7 +8,7 @@
 import { alpha } from '../../art'
 import { round4, gauges } from '../../data'
 import { C, clamp01 } from '../../engine/kit'
-import { Fly, Gauge, Slips } from '../../kit/info'
+import { Fly, Gauge, Slips, slipsLayout } from '../../kit/info'
 import { PT, WEIGHT, Words, est, write } from '../../kit/plain'
 import { COUNTS, ONE, STRIP_PARTS, tickWords } from './cues'
 import { BOX, FaintTree, GAUGE, HAIRS, LEAF, LEAF_NODE, LEVEL_Y, PATH, POS, STUB, TREE_X, elbow } from './tree'
@@ -17,16 +17,15 @@ const B = round4.bins
 const say4 = (say: (k: string) => string, k: string) => { try { return say(k) } catch { return '' } }
 
 // ---- the strip ------------------------------------------------------------------------------------------------------------
-export const STRIP = { x: 30, y: 14, w: 1540, h: 192 }
+export const STRIP = { x: 30, y: 12, w: 1540, h: 176 }
 const SLIP = 44
 const COL_W = 510
 /** Where count j sits on the strip: its slips' left edge and foot, and its number's centre (where a value leaves from). */
 export function countAt(j: number) {
   const c = COUNTS[j]
-  const x = STRIP.x + 34 + j * COL_W, y = STRIP.y + 128
-  const w = SLIP * 0.72, gap = SLIP * 0.18
-  const nx = x + Math.max(c.after, 1) * (w + gap) + gap
-  return { x, y, nx: nx + est(String(c.after), PT.big, WEIGHT.big) / 2, ny: y - SLIP * 0.22 }
+  const x = STRIP.x + 34 + j * COL_W, y = STRIP.y + 112
+  const L = slipsLayout({ x, y, before: c.before, after: c.after, size: SLIP })
+  return { x, y, nx: L.numberX + est(String(c.after), PT.big, WEIGHT.big) / 2, ny: L.numberY }
 }
 const countOf = (key: string) => Math.max(0, COUNTS.findIndex((c) => c.key === key))
 
@@ -47,7 +46,10 @@ const activeAt = (t: number) => {
 }
 
 /** The answer's place (level 6, on the gauges' column): the figure, then its words. */
-export const ANSWER = { x: GAUGE.x, y: LEVEL_Y(6) + 18 }
+export const ANSWER = { x: GAUGE.x - 60, y: LEVEL_Y(6) + 32 }
+/** Tonight's value on a gauge: at its left end, level with the scale (the kit's place under the marker would crowd the
+ *  next gauge's tick words). */
+export const valueAt = (y: number) => ({ x: GAUGE.x - 22, y: y + PT.head * 0.36 })
 
 function Strip({ t, active, bare }: { t: number; active: number; bare: boolean }) {
   const k = write(t, T.strip, 400)
@@ -71,7 +73,7 @@ function Strip({ t, active, bare }: { t: number; active: number; bare: boolean }
         const p = countAt(j), on = j === used ? 1 : 0
         return (
           <g key={c.key}>
-            {on > 0 && <rect x={p.x - 16} y={p.y - SLIP - 12} width={COL_W - 30} height={SLIP + 70} rx={10} fill={alpha(C.accent, 0.12)} />}
+            {on > 0 && <rect x={p.x - 16} y={p.y - SLIP - 12} width={COL_W - 30} height={SLIP + 58} rx={10} fill={alpha(C.accent, 0.12)} />}
             <Slips x={p.x} y={p.y} before={c.before} after={c.after} t={t} at={T.strip + 300 + j * 250} dur={700} size={SLIP} label={bare ? undefined : c.label} number={!bare} />
           </g>
         )
@@ -91,10 +93,10 @@ export function OneTree({ t, say, bare = false }: { t: number; say: (k: string) 
     <g>
       <Strip t={t} active={active} bare={bare} />
       {/* Many trees, added: faint copies gather behind the tree once the path has ended. */}
-      {gather > 0 && [4, 3, 2, 1].map((c) => {
+      {gather > 0 && [3, 2, 1].map((c) => {
         const far = 1 - gather
         return (
-          <g key={c} transform={`translate(${(-10 * c - 60 * far * c).toFixed(1)} ${(-12 * c).toFixed(1)})`} opacity={(0.55 - c * 0.08) * gather}>
+          <g key={c} transform={`translate(${(-14 * c - 80 * far * c).toFixed(1)} ${(-9 * c).toFixed(1)})`} opacity={(0.42 - c * 0.1) * gather}>
             <FaintTree lv={6} />
           </g>
         )
@@ -134,18 +136,24 @@ export function OneTree({ t, say, bare = false }: { t: number; say: (k: string) 
         const newest = i === active, done = active < 0 ? t >= T.land(i) : i < active
         return (
           <Gauge key={i} x={GAUGE.x} y={y} w={GAUGE.w} max={g.scale_max} threshold={g.more_than} thresholdLabel={bare ? '' : tickWords(i)}
-            value={g.x} valueLabel={bare ? '' : g.value} t={t} at={T.tree + 400 + i * 120} landAt={T.land(i)} answerAt={T.land(i)}
-            yes={bare ? '' : yes} no={bare ? '' : no} o={newest ? 1 : done ? 0.78 : 0.6} tone={newest ? 'plain' : 'quiet'} />
+            value={g.x} valueLabel="" t={t} at={T.tree + 400 + i * 120} landAt={T.land(i)} answerAt={T.land(i)}
+            yes={bare ? '' : yes} no={bare ? '' : no} back={newest ? 0 : done ? 0.6 : 0.85} />
         )
       })}
       {/* Tonight's value travels from its count on the strip to its gauge's marker. */}
       {!bare && gauges.map((g, i) => {
         const c = countAt(countOf(g.key)), n = PATH[i]?.n
         if (!n) return null
-        const y = POS.get(n.id)!.y, x1 = GAUGE.x + GAUGE.w * clamp01(g.x / g.scale_max)
-        return <Fly key={i} text={g.value} x0={c.nx} y0={c.ny} x1={x1} y1={y + 50} t={t} at={T.fly(i)} dur={ONE.cue(`fly${i}`).dur} size={PT.head} arc={30} />
+        const y = POS.get(n.id)!.y, v = valueAt(y), w = est(g.value, PT.head, WEIGHT.head)
+        const land = write(t, T.land(i), 200), back = i === active ? 0 : 1
+        return (
+          <g key={i}>
+            <Fly text={g.value} x0={c.nx} y0={c.ny} x1={v.x - w / 2} y1={v.y} t={t} at={T.fly(i)} dur={ONE.cue(`fly${i}`).dur} size={PT.head} arc={30} />
+            {land > 0 && <Words x={v.x} y={v.y} text={g.value} size={PT.head} weight={WEIGHT.head} tone={back ? 'plain' : 'bright'} anchor="end" o={land} />}
+          </g>
+        )
       })}
-      {!bare && t >= T.trees && <Words x={TREE_X[0]} y={LEVEL_Y(6) + 62} text={say4(say, 'trees')} size={PT.body} tone="quiet" o={write(t, T.treesEnd - 300, 300)} />}
+      {!bare && t >= T.trees && <Words x={TREE_X[0]} y={LEVEL_Y(6) + 58} text={say4(say, 'trees')} size={PT.body} tone="quiet" o={write(t, T.treesEnd - 300, 300)} />}
       {!bare && leaf && <Answer t={t} say={say} lx={leaf.x} ly={leaf.y} />}
     </g>
   )
@@ -163,7 +171,7 @@ function Answer({ t, say, lx, ly }: { t: number; say: (k: string) => string; lx:
       <Fly text={fig} x0={lx} y0={ly + 10} x1={ANSWER.x + figW / 2} y1={ANSWER.y} t={t} at={T.answer} dur={T.answerEnd - T.answer} size={PT.title} weight={WEIGHT.big} arc={20} />
       {t >= T.answerEnd && <Words x={ANSWER.x} y={ANSWER.y} text={fig} size={PT.title} weight={WEIGHT.big} tone="bright" />}
       <Words x={ANSWER.x + figW + 18} y={ANSWER.y} text={label} size={PT.head} weight={WEIGHT.head} tone="plain" o={land} />
-      <Words x={ANSWER.x + figW + 18} y={ANSWER.y + 46} text={before} size={PT.body} tone="quiet" o={land} />
+      <Words x={ANSWER.x + figW + 18} y={ANSWER.y + 40} text={before} size={PT.body} tone="quiet" o={land} />
     </g>
   )
 }

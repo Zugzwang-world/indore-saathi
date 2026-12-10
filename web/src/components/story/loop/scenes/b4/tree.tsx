@@ -11,12 +11,13 @@ import { figs, type FigNode } from '../../figs'
 
 // ---- the layout (safe-area units, 1600 x 900) ---------------------------------------------------------------------
 export const TREE_X = [48, 560] as const
-/** Level l's centre line: the strip above, the leaf level (6) at the foot. */
-export const LEVEL_Y = (l: number) => 270 + (l - 1) * 106
+/** Level l's centre line: the strip above, five check levels 122 apart (a gauge's tick words above and its value under
+ *  never meet the next gauge's), the leaf level (6) closer, at the foot. */
+export const LEVEL_Y = (l: number) => (l <= 5 ? 248 + (l - 1) * 122 : 248 + 4 * 122 + 78)
 /** The gauges' column: each check's gauge on its box's line. */
 export const GAUGE = { x: 720, w: 600 } as const
-/** Where a leader from a box on the path ends: just short of its gauge. */
-export const QX = GAUGE.x - 14
+/** Where a leader from a box on the path ends: just short of its gauge's value, which sits at the gauge's left end. */
+export const QX = GAUGE.x - 74
 export const BOX = { w: 30, h: 22 }, LEAF = { w: 24, h: 10 }
 
 export const NODES = figs.tree.nodes
