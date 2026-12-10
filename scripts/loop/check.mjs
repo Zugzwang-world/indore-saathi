@@ -98,6 +98,8 @@ const ALLOW = new Set([
   ...((FIGS0.summit?.reports ?? []).map((r) => r.text)),
   ...((FIGS0.history?.samples ?? []).map((r) => r.words)),
   WORDS0.beats[5]?.labels?.cost_under, WORDS0.beats[5]?.labels?.basis, WORDS0.beats[3]?.labels?.strip, WORDS0.beats[2]?.labels?.legend_short,
+  // the 18 signals' names are beat 2's table cells (a row label each), not labels over the scene
+  ...Object.values(FIGS0.signals?.names ?? {}),
 ].filter(Boolean).map((s) => s.trim()));
 // Round 3's labels the lead keeps until the cleanup (about 01:48): listed, not failed, while --old-labels is not given.
 const OLD3 = new Set(['agents_line', 'end', 'legend', 'last', 'fold', 'leaf', 'bridge', 'answer', 'trained_demand', 'trained_ttf', 'trained_doubt',
@@ -437,6 +439,7 @@ const wordsOfScreen = async (name, id) => {
   const runs = await runsOnScreen();
   const fails = [];
   let legends = 0, total = 0;
+  const legendRuns = [];
   for (const r of runs) {
     if (r.where === 'foot' || r.where === 'other' || ALLOW.has(r.s)) continue;
     const n = labelWords(r.s);
@@ -444,9 +447,9 @@ const wordsOfScreen = async (name, id) => {
     if (r.row) continue; // a table row's cells
     total += countWords(r.s);
     if (n > 8) fails.push(`${n} words, over a legend's eight: "${r.s.slice(0, 100)}"`);
-    else if (n > 5) legends += 1;
+    else if (n > 5) { legends += 1; legendRuns.push(r.s.slice(0, 80)); }
   }
-  if (legends > 1) fails.push(`${legends} runs of six to eight words (one legend a screen)`);
+  if (legends > 1) fails.push(`${legends} runs of six to eight words (one legend a screen): ${legendRuns.map((x) => `"${x}"`).join(", ")}`);
   if (REBUILT.has(id) && total > 45) fails.push(`${total} words on the end frame outside table rows (at most 45 on a rebuilt step)`);
   wordReport.push({ screen: name, id, words: total, legends, fails });
 };
