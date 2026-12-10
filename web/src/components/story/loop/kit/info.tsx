@@ -584,14 +584,25 @@ export function RankList<R>({ x, y, w, rowH, foldH = 6, rows, from, to, k, hold,
 // ---- the result tile ---------------------------------------------------------------------------------------------------
 
 /** A result tile: a small mark on top ("Measured", "Simulated"), a large figure, a label of four words at most, its origin
- *  drawn small under the label. Lands from `at`: the tile, then its figure (born), its label and mark, its origin. The `origin` is
- *  drawn translated to its slot: (0, 0) is the slot's top-left, `tileSlot()` gives its size. The figure shrinks to fit. */
+ *  drawn small under the label. Lands from `at` as ONE landing (`together`, the default): the tile rises and fades in over
+ *  `slide` ms, and its mark, figure, label and origin are whole together at `at + slide` (tileLand() gives the time; while
+ *  it rises its words are data-pace="off"), so the probe reads one landing, as a Sum's part. `together: false` is the
+ *  old build: the figure, then the label and mark, then the origin, over `dur`. The `origin` is drawn translated to its
+ *  slot: (0, 0) is the slot's top-left, `tileSlot()` gives its size. The figure shrinks to fit. */
 export interface TileProps {
   x: number; y: number; w: number; h: number; figure: string; label: string; origin?: ReactNode; mark?: string; t: number; at: number; o?: number; size?: number
   /** KIT: 'bright' the newest (an amber edge), 'quiet' stepped back; default 'plain'. */
   tone?: Tone
-  /** KIT: how long the tile takes to land, its parts in turn (default 1200). */
+  /** KIT: with `together: false`, how long the tile takes to land, its parts in turn (default 1200). */
   dur?: number
+  /** KIT: everything lands as one at `at + slide` (default true). */
+  together?: boolean
+  /** KIT: with `together`, how long the tile takes to rise and land (default 500). */
+  slide?: number
+}
+/** When a Tile has landed whole (its last part): `at + slide` together, else when its origin is whole. */
+export function tileLand({ at, slide = 500, together = true, dur = 1200 }: Pick<TileProps, 'at' | 'slide' | 'together' | 'dur'>) {
+  return together ? at + Math.max(1, slide) : Math.max(at + 500, at + dur * 0.7 + 500)
 }
 /** A Tile's lines, top to bottom: the mark (an eyebrow, always reserved), the figure, the label, the origin's slot. */
 const TILE = { pad: 32, eyebrow: 40 }
@@ -600,24 +611,29 @@ export function tileSlot({ x, y, w, h, size = 84 }: Pick<TileProps, 'x' | 'y' | 
   const top = y + TILE.pad + TILE.eyebrow + size * 0.9 + PT.head * 1.6
   return { x: x + TILE.pad, y: top, w: w - TILE.pad * 2, h: Math.max(0, y + h - TILE.pad - top) }
 }
-export function Tile({ x, y, w, h, figure, label, origin, mark, t, at, o = 1, size = 84, tone = 'plain', dur = 1200 }: TileProps): ReactElement | null {
-  const k = write(t, at, 500)
+export function Tile({ x, y, w, h, figure, label, origin, mark, t, at, o = 1, size = 84, tone = 'plain', dur = 1200, together = true, slide = 500 }: TileProps): ReactElement | null {
+  const sl = Math.max(1, slide)
+  const k = write(t, at, together ? sl : 500)
   if (o <= 0 || k <= 0) return null
   const pad = TILE.pad, top = y + pad + TILE.eyebrow
   const fit = Math.min(size, size * ((w - pad * 2) / Math.max(1, est(figure, size, 900))))
-  const fk = write(t, at + dur * 0.25, 500)
-  const lk = write(t, at + dur * 0.5, 400)
-  const ok = write(t, at + dur * 0.7, 500)
+  // together: one landing, every part whole at at + slide (just short of whole, and not read, while it rises)
+  const landed = t >= at + sl
+  const part = landed ? 1 : 0.95 * k
+  const pace = together && !landed ? 'off' as const : undefined
+  const fk = together ? part : write(t, at + dur * 0.25, 500)
+  const lk = together ? part : write(t, at + dur * 0.5, 400)
+  const ok = together ? part : write(t, at + dur * 0.7, 500)
   const slot = tileSlot({ x, y, w, h, size })
   const q = tone === 'quiet'
   return (
     <g opacity={o * k * (q ? 0.7 : 1)} transform={`translate(0 ${(1 - k) * 18})`}>
       <rect x={x} y={y} width={w} height={h} rx={16} fill={alpha('#0c0a18', 0.62)} stroke={tone === 'bright' ? alpha(C.accent, 0.6) : alpha(C.fg, 0.16)} strokeWidth={2} />
       {tone === 'bright' && <rect x={x + 16} y={y} width={Math.max(0, w - 32)} height={4} rx={2} fill={C.accent} />}
-      {mark && <Words x={x + pad} y={y + pad + PT.min * 0.8} text={mark} size={PT.min} tone="quiet" weight={WEIGHT.head} o={lk} />}
-      <Words x={x + pad} y={top + size * 0.9 - (size - fit) * 0.45} text={figure} size={fit} weight={900} tone={q ? 'plain' : 'bright'} o={fk} />
-      <Words x={x + pad} y={top + size * 0.9 + PT.head * 1.25} text={label} size={PT.head} weight={WEIGHT.head} tone="plain" o={lk} />
-      {origin && <g opacity={ok} transform={`translate(${slot.x} ${slot.y})`}>{origin}</g>}
+      {mark && <Words x={x + pad} y={y + pad + PT.min * 0.8} text={mark} size={PT.min} tone="quiet" weight={WEIGHT.head} o={lk} pace={pace} />}
+      <Words x={x + pad} y={top + size * 0.9 - (size - fit) * 0.45} text={figure} size={fit} weight={900} tone={q ? 'plain' : 'bright'} o={fk} pace={pace} />
+      <Words x={x + pad} y={top + size * 0.9 + PT.head * 1.25} text={label} size={PT.head} weight={WEIGHT.head} tone="plain" o={lk} pace={pace} />
+      {origin && <g opacity={ok} transform={`translate(${slot.x} ${slot.y})`} data-pace={pace}>{origin}</g>}
     </g>
   )
 }
