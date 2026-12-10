@@ -15,7 +15,7 @@ import type { Part } from '../../../engine/parts'
 import type { SceneArgs } from '../../../engine/types'
 import { Fly, Tick, TreeMark } from '../../../kit/info'
 import { PT, RULE, RULE_HEAD, WEIGHT, Words, est, write } from '../../../kit/plain'
-import { SHEET, cue, Q } from './cues'
+import { FLY, SHEET, Q, cue, landOf } from './cues'
 import { round4 } from '../../../data'
 import { ANSWERS, GEOM, LINE, Row, Slip, cellAt, deptOf, handAt, rowTexts, rowTop, w5 } from './table'
 
@@ -31,19 +31,24 @@ const H = GEOM.head
 const QCOLS = ([['expected', Q.reports], ['fix', Q.fix]] as const).map(([c, q]) => {
   const sp = q.indexOf(' ')
   const x = GEOM.x + GEOM.cols[c]
-  return { c, x, lines: sp > 0 ? [q.slice(0, sp), q.slice(sp + 1)] : [q], tree: { x: x + 20, y: H.y1 - 26 } }
+  return { c, x, lines: sp > 0 ? [q.slice(0, sp), q.slice(sp + 1)] : [q], tree: { x: x + 24, y: H.y1 - 30 } }
 })
-const FLY_FROM = (c: 'expected' | 'fix') => { const q = QCOLS.find((k) => k.c === c)!; return { x: q.tree.x, y: q.tree.y + 30 } }
-const BOTTOM = rowTop(ANSWERS.length) + 60
+/** A flight leaves its tree mark's lit leaf. */
+const FLY_FROM = (c: 'expected' | 'fix') => { const q = QCOLS.find((k) => k.c === c)!; return { x: q.tree.x - 7, y: q.tree.y + 44 } }
+/** The line under the table: Emergency aside at the left, "Called up tonight" under the priority. */
+const EM_Y = rowTop(ANSWERS.length) + 50
 const X_PRIO = GEOM.x + GEOM.cols.priority + 10
 const badge = round4.bins.doubt
 
 function Scene({ t, view }: SceneArgs): ReactElement {
   const head = cue('head'), oc = cue('ours'), a1 = cue('a1'), a2 = cue('a2'), prio = cue('prio'), psum = cue('psum')
+  const a1n = cue('a1n'), a2n = cue('a2n'), psumn = cue('psumn'), calln = cue('calln')
   const emerg = cue('emerg'), call = cue('call'), lift = cue('lift'), bc = cue('badge')
   const kHead = write(t, head.at, head.dur)
   const kPrio = write(t, prio.at, prio.dur)
-  const kCall = write(t, call.at, call.dur * 0.8)
+  const kCall = write(t, call.at, call.dur)
+  // a tree mark lights its path while its answer flies, then rests
+  const treeLit = (fly: typeof a1, n: typeof a1) => write(t, fly.at, 250) * (1 - 0.75 * write(t, n.at + n.dur + 500, 600))
   const kLift = clamp01((t - lift.at) / lift.dur)
   const X = rowTexts(OURS)
   // the department rows' cues, in the table's order; a row's agent is brightest while its row is the newest (rule 1)
@@ -65,17 +70,16 @@ function Scene({ t, view }: SceneArgs): ReactElement {
   // the travels: our answers from their tree marks; our first answer into the priority column (an arc over the hours)
   const e0 = FLY_FROM('expected'), f0 = FLY_FROM('fix')
   const ce = cellAt(OURS_I, 'expected'), cf = cellAt(OURS_I, 'fix'), cp = cellAt(OURS_I, 'priority')
-  const flyDur = 1000
   // the slip's lift: from our row's figure up into the raised hand of Sanitation's agent
   const raise = LIFTER_I >= 0 ? write(t, lift.at, lift.dur * 0.7) : 0
   const lifterFwd = LIFTER_I >= 0 && ANSWERS[LIFTER_I].called ? kCall : 0
   const hand = LIFTER_I >= 0 ? handAt(LIFTER_I, raise, lifterFwd) : { x: 0, y: 0 }
   const slip0 = { x: GEOM.x + GEOM.cols.fig + GEOM.colW.fig / 2, y: rowTop(OURS_I) + GEOM.rowH / 2 }
-  const slip1 = { x: hand.x + 4, y: hand.y - 16 }
+  const slip1 = { x: hand.x + 6, y: hand.y - 20 }
   const kl = ease(kLift)
   const slipNow = { x: slip0.x + (slip1.x - slip0.x) * kl, y: slip0.y + (slip1.y - slip0.y) * kl - Math.sin(kl * Math.PI) * 24 }
   const kEm = write(t, emerg.at, emerg.dur)
-  const emY = BOTTOM + 24
+  const emY = EM_Y
   return (
     <g>
       <defs>
@@ -90,8 +94,8 @@ function Scene({ t, view }: SceneArgs): ReactElement {
       {/* the two questions, large, as the columns; each with its small tree mark: the model that answers it */}
       {QCOLS.map((q) => (
         <g key={q.c} opacity={kHead}>
-          <TreeMark x={q.tree.x} y={q.tree.y} s={0.62} o={0.85} color={C.model} />
-          {q.lines.map((l, j) => <Words key={j} x={q.x + 48} y={j === 0 ? H.y1 : H.y2} text={l} size={H.size} weight={WEIGHT.big} tone="plain" />)}
+          <TreeMark x={q.tree.x} y={q.tree.y} s={0.55} o={0.9} color={C.model} t={t} at={head.at} leaf={1} lit={q.c === 'expected' ? treeLit(a1, a1n) : treeLit(a2, a2n)} />
+          {q.lines.map((l, j) => <Words key={j} x={q.x + 60} y={j === 0 ? H.y1 : H.y2} text={l} size={H.size} weight={WEIGHT.big} tone="plain" />)}
         </g>
       ))}
       {/* the third column: the priority, and its sum in words (the chief's score, C65) */}
@@ -109,7 +113,7 @@ function Scene({ t, view }: SceneArgs): ReactElement {
           if (t < oc.at) return null
           return (
             <Row key={r.key} row={r} x={GEOM.x} y={rowTop(i) + oursDy} o={clamp01(kOurs * 1.6)} t={t}
-              land={{ row: oc.at, expected: a1.at + flyDur - 150, fix: a2.at + flyDur - 150, priority: psum.at + flyDur - 150, dur: 300 }}
+              land={{ row: oc.at, expected: a1n.at, fix: a2n.at, priority: psumn.at, dur: 250 }}
               slip={t < lift.at ? 1 : 0} />
           )
         }
@@ -126,14 +130,13 @@ function Scene({ t, view }: SceneArgs): ReactElement {
       })}
 
       {/* our answers arrive from the tree marks; our first answer travels into the priority (an arc over the hours) */}
-      <Fly text={X.expected} x0={e0.x} y0={e0.y} x1={ce.x + est(X.expected, PT.head, WEIGHT.head) / 2} y1={ce.y} t={t} at={a1.at} dur={flyDur} size={PT.head} tone="bright" arc={30} />
-      <Fly text={X.fix} x0={f0.x} y0={f0.y} x1={cf.x + est(X.fix, PT.head, WEIGHT.head) / 2} y1={cf.y} t={t} at={a2.at} dur={flyDur} size={PT.head} tone="bright" arc={30} />
-      <Fly text={X.expected} x0={ce.x + est(X.expected, PT.head, WEIGHT.head) / 2} y0={ce.y} x1={cp.x + est(X.expected, PT.min) / 2} y1={cp.y} t={t} at={psum.at} dur={flyDur} size={PT.min} tone="bright" arc={70} weight={WEIGHT.body} />
+      <Fly text={X.expected} x0={e0.x} y0={e0.y} x1={ce.x + est(X.expected, PT.head, WEIGHT.head) / 2} y1={ce.y} t={t} at={a1.at} dur={FLY} size={PT.head} tone="bright" arc={30} />
+      <Fly text={X.fix} x0={f0.x} y0={f0.y} x1={cf.x + est(X.fix, PT.head, WEIGHT.head) / 2} y1={cf.y} t={t} at={a2.at} dur={FLY} size={PT.head} tone="bright" arc={30} />
+      <Fly text={X.expected} x0={ce.x + est(X.expected, PT.head, WEIGHT.head) / 2} y0={ce.y} x1={cp.x + est(X.expected, PT.min) / 2} y1={cp.y} t={t} at={psum.at} dur={FLY} size={PT.head} size1={PT.min} tone="bright" arc={80} />
 
       {/* the badge (C61): only when FIGS has the doubt model's read of this report */}
       {badge && t >= bc.at && (
         <g opacity={write(t, bc.at, bc.dur)}>
-          <Tick x={slip0.x + 2} y={slip0.y} s={0.55} t={t} at={bc.at} />
           <Words x={GEOM.x + GEOM.cols.who + 10 + est(OURS.place, PT.min, WEIGHT.head) + 22} y={rowTop(OURS_I) + LINE.one} text={w5('badge')} size={PT.min} tone="quiet" />
         </g>
       )}
@@ -141,32 +144,33 @@ function Scene({ t, view }: SceneArgs): ReactElement {
       {/* Emergency stands aside, dim: ranked for officials only */}
       {kEm > 0 && (
         <g opacity={kEm}>
-          <Agent x={GEOM.x + GEOM.cols.fig + GEOM.colW.fig / 2} y={emY + 18} s={0.36} id="emergency" lit={0} gear o={0.45} />
+          <Agent x={GEOM.x + GEOM.cols.fig + GEOM.colW.fig / 2} y={emY + 14} s={0.34} id="emergency" lit={0} gear o={0.45} />
           <Words x={GEOM.x + GEOM.cols.who + 10} y={emY} text={deptOf('emergency')} size={PT.min} weight={WEIGHT.head} tone="quiet" />
           <Words x={GEOM.x + GEOM.cols.who + 10 + est(deptOf('emergency'), PT.min, WEIGHT.head) + 20} y={emY} text={w5('aside')} size={PT.min} tone="quiet" />
         </g>
       )}
 
       {/* called up: one label, with the called rows' own mark */}
-      {kCall > 0 && (
-        <g opacity={kCall}>
+      {t >= calln.at && (
+        <g opacity={write(t, calln.at, calln.dur)}>
           <rect x={X_PRIO - 14} y={emY - 26} width={6} height={32} rx={3} fill={alpha(C.fg, 0.9)} />
           <Words x={X_PRIO + 6} y={emY} text={w5('called')} size={PT.min} weight={WEIGHT.head} tone="plain" />
         </g>
       )}
 
       {/* Sanitation's agent lifts our report slip: a citizen's report is on tonight's plan too */}
-      {t >= lift.at && <Slip x={slipNow.x} y={slipNow.y} h={38 - 8 * kl} />}
+      {t >= lift.at && <Slip x={slipNow.x} y={slipNow.y} h={46 - 8 * kl} />}
+      {/* the badge's tick rides on our slip, wherever it is */}
+      {badge && t >= bc.at && <Tick x={(t >= lift.at ? slipNow.x : slip0.x) + 20} y={(t >= lift.at ? slipNow.y : slip0.y) - 22} s={0.5} t={t} at={bc.at} color={C.accent} />}
     </g>
   )
 }
 
-const end = (id: string) => cue(id).at + cue(id).dur
 const lastRow = [...ANSWERS].reverse().find((r) => !r.ours)
 export const part: Part = {
   id: 'answers',
   len: SHEET.len,
-  keys: [end('a2'), end('psum'), lastRow ? end(`row:${lastRow.key}`) : end('psum'), SHEET.len],
-  figureAt: end('lift'),
+  keys: [landOf('a2n'), landOf('psumn'), lastRow ? landOf(`row:${lastRow.key}`) : landOf('psumn'), SHEET.len],
+  figureAt: landOf('lift'),
   Scene,
 }

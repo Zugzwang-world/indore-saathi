@@ -13,17 +13,17 @@ import { Agent } from '../../../cast'
 import { round4, type AnswerRow } from '../../../data'
 import { C, clamp01 } from '../../../engine/kit'
 import { fig, say } from '../../../figs'
-import { Bar } from '../../../kit/info'
+import { Bar, Slip as KitSlip } from '../../../kit/info'
 import { PT, WEIGHT, Words, est, write } from '../../../kit/plain'
 
 /** Where the eight rows sit on press 6's end frame (safe-area units): the table's left edge `x`, its first row's TOP `y`,
  *  its width and row height; `cols` are each column's left edge from `x`, `colW` their widths; `head` the header's two
  *  baselines and size. Row i's top is `y + i * rowH` (rowTop). */
 export const GEOM = {
-  x: 40, y: 216, w: 1530, rowH: 70,
+  x: 40, y: 164, w: 1530, rowH: 78,
   cols: { fig: 0, who: 70, expected: 505, fix: 780, priority: 1020 },
   colW: { fig: 60, who: 420, expected: 260, fix: 220, priority: 510 },
-  head: { y1: 150, y2: 192, size: 40, rule: 206 },
+  head: { y1: 98, y2: 140, size: 40, rule: 156 },
 }
 /** Row i's top (i from 0, press 6's order). */
 export const rowTop = (i: number) => GEOM.y + i * GEOM.rowH
@@ -76,17 +76,11 @@ export const INK = { model: C.model, sum: alpha(C.fg, 0.82), ours: C.accent }
 const NUM = PT.head
 const SMALL = PT.min
 /** Inside a row: line 1 (place; numbers), line 2 (department · slot), the bars' centre line. */
-export const LINE = { one: 31, two: 62, num: 34, bar: 54, barH: 12 }
+export const LINE = { one: 34, two: 67, num: 37, bar: 59, barH: 13 }
 /** The report slip, the bins card's shape small (rule 4: one slip is one report). */
-export function Slip({ x, y, h = 38, o = 1, r = 0 }: { x: number; y: number; h?: number; o?: number; r?: number }): ReactElement | null {
-  if (o <= 0) return null
-  const w = h * 0.72
-  return (
-    <g opacity={o} transform={`rotate(${r} ${x} ${y})`}>
-      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h * 0.12} fill={C.accent} />
-      <path d={`M${x - w * 0.28} ${y - h * 0.18} H${x + w * 0.28} M${x - w * 0.28} ${y} H${x + w * 0.2} M${x - w * 0.28} ${y + h * 0.18} H${x + w * 0.1}`} stroke={C.accentInk} strokeWidth={2.4} strokeLinecap="round" opacity={0.55} />
-    </g>
-  )
+/** KIT's slip, placed by its centre (KIT's Slip takes its bottom-left). */
+export function Slip({ x, y, h = 46, o = 1 }: { x: number; y: number; h?: number; o?: number }): ReactElement | null {
+  return <KitSlip x={x - (h * 0.72) / 2} y={y + h / 2} size={h} o={o} />
 }
 
 /** When each piece of a row lands (ms on the caller's clock), for the row that writes in piece by piece (ours on press 6).
@@ -158,7 +152,7 @@ export function Row({ row, x, y, show = { expected: true, fix: true, priority: t
       {show.priority && kP > 0 && (
         <g>
           <Words x={cx('priority') + 10} y={y + LINE.num} text={X.factors} size={SMALL} tone="quiet" fill={row.ours ? alpha(C.accent, 0.72) : undefined} o={kP} pace="row" />
-          <Words x={cx('priority') + 10 + est(X.factors, SMALL) + SMALL * 0.3} y={y + LINE.num} text={X.product} size={NUM} weight={WEIGHT.big} tone={row.ours ? 'bright' : 'plain'} o={kP} pace="row" />
+          <Words x={cx('priority') + 10 + est(X.factors, SMALL) + SMALL * 0.45} y={y + LINE.num} text={X.product} size={NUM} weight={WEIGHT.big} tone={row.ours ? 'bright' : 'plain'} o={kP} pace="row" />
           <Bar x={cx('priority') + 10} y={y + LINE.bar} w={bw('priority')} h={LINE.barH} value={row.priority} max={SCALE.priority} t={T} at={at(land?.priority) + d * 0.3} dur={d} color={row.ours ? INK.ours : INK.sum} />
         </g>
       )}
@@ -167,7 +161,7 @@ export function Row({ row, x, y, show = { expected: true, fix: true, priority: t
 }
 
 /** The agent's size in a row (a step forward makes it 14% larger). */
-export const agentScale = (forward: number) => 0.36 * (1 + 0.14 * clamp01(forward))
+export const agentScale = (forward: number) => 0.4 * (1 + 0.12 * clamp01(forward))
 /** Where an agent's front hand is in row i (world units), with its arm raised `raise` (0..1) and called up `forward`: the
  *  cast's Agent puts the hand at (32 + sin a · 44, −88 + cos a · 44) in its own units. */
 export function handAt(i: number, raise: number, forward: number) {
