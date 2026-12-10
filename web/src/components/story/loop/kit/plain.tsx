@@ -20,8 +20,14 @@ export const RULE_HEAD = alpha(C.fg, 0.34)
 
 /** 0..1 from `at` over `dur` ms, eased. The one progress every piece here uses. */
 export const write = (t: number, at: number, dur: number) => (dur <= 0 ? (t >= at ? 1 : 0) : ease(clamp01((t - at) / dur)))
-/** A text's width, estimated (Nunito at this weight runs about 0.56 em a character). Used for clips and marks only. */
-export const est = (text: string, size: number = PT.body, weight: number = WEIGHT.body) => text.length * size * (weight >= 700 ? 0.6 : 0.56)
+/** A text's width, estimated from Nunito's rough advances (em): narrow letters, wide ones, digits, "%", "→", a space.
+ *  Used for clips, marks and placing the next piece; measure with getBBox where it must be exact. */
+const ADV: Record<string, number> = { ' ': 0.26, '%': 0.86, '→': 1.0, ',': 0.24, '.': 0.24, ':': 0.24, "'": 0.2, i: 0.25, l: 0.25, j: 0.25, t: 0.36, f: 0.34, r: 0.38, m: 0.88, w: 0.8, M: 0.86, W: 1.0 }
+export const est = (text: string, size: number = PT.body, weight: number = WEIGHT.body) => {
+  let w = 0
+  for (const ch of text) w += ADV[ch] ?? (/[0-9]/.test(ch) ? 0.58 : /[A-Z]/.test(ch) ? 0.66 : 0.54)
+  return w * size * (weight >= 700 ? 1.06 : 1)
+}
 
 interface WordsProps { x: number; y: number; text: string; size?: number; tone?: Tone; weight?: number; anchor?: 'start' | 'middle' | 'end'; o?: number; fill?: string }
 /** Plain words in the UI face. No halo, no box. */
@@ -87,15 +93,16 @@ export function RealMark({ x, y, w, size = PT.body, k = 1 }: { x: number; y: num
   )
 }
 
-/** "before → after" for a changed value: the old value quiet, then the arrow and the new value write in, bright. */
+/** "before → after" for a changed value: the old value quiet, then the arrow and the new value write in, bright. The
+ *  three pieces are placed apart (SVG drops a leading space), with a gap of a third of an em round the arrow. */
 export function Change({ x, y, before, after, t, at, size = PT.body, anchor = 'start' }: { x: number; y: number; before: string; after: string; t: number; at: number; size?: number; anchor?: 'start' | 'end' }) {
-  const a = `${before} → `
-  const wa = est(a, size, WEIGHT.head), wb = est(after, size, WEIGHT.head)
-  const x0 = anchor === 'end' ? x - wa - wb : x
+  const wb = est(before, size, WEIGHT.head), wa = est('→', size, WEIGHT.head), wn = est(after, size, WEIGHT.head), gap = size * 0.33
+  const x0 = anchor === 'end' ? x - wb - wa - wn - gap * 2 : x
   return (
     <g>
       <Words x={x0} y={y} text={before} size={size} weight={WEIGHT.head} tone="quiet" />
-      <Cell t={t} at={at} dur={450} x={x0 + est(before, size, WEIGHT.head)} y={y} text={` → ${after}`} size={size} weight={WEIGHT.head} tone="bright" />
+      <Cell t={t} at={at} dur={250} x={x0 + wb + gap} y={y} text="→" size={size} weight={WEIGHT.head} tone="bright" />
+      <Cell t={t} at={at + 150} dur={300} x={x0 + wb + wa + gap * 2} y={y} text={after} size={size} weight={WEIGHT.head} tone="bright" />
     </g>
   )
 }

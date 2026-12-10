@@ -20,7 +20,7 @@ export const FEAT_WORD: Record<string, string> = {
  *  10 Dec 2026; where the words and the code differed, the words were changed). scripts/loop/figs.py reads this into
  *  loop.figs.json's signals.names, every summit row's `name` and the tree's `name`: the one source. */
 export const SIGNAL_NAME: Record<string, string> = {
-  c1: 'Reports here at this time, last day',
+  c1: 'Reports here at this time, since yesterday',
   c7: 'Reports here at this time, last 7 days',
   c14: 'Reports here at this time, last 14 days',
   c28: 'Reports here at this time, last 28 days',
