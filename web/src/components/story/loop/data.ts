@@ -141,8 +141,8 @@ export interface HistRow {
   festival: string | null
   monsoon: boolean
   rain_1d: boolean
-  /** Its row's 7-day count (c7): reports of this kind here, in this slot, the 7 days before. Tonight's: after the report,
-   *  as the site's forecast counts it (web/server/model/live.ts adds tonight's report to c7, so tonight's is 1). */
+  /** Its row's 7-day count (c7): reports of this kind here, in this slot, the 7 days before. Tonight's: before the report
+   *  (0), so the header holds on every row; after it, web/server/model/live.ts adds the report itself (press 2's 0 -> 1). */
   week: number
   /** Reports of this kind at this place in this slot that night (the row's target). null on tonight's row. */
   night: number | null

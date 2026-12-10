@@ -863,7 +863,7 @@ def verify_round3(disk: dict, model: dict, words3: dict) -> list[str]:
     # 3. tonight
     tn = disk["history"]["tonight"]
     want = {"date": disk["summit"]["evening"]["date"], "time": rep0["at"], "slot": rep0["slot"], "place_id": rep0["place_id"],
-            "week": int(row["c7"]["x"]), "monsoon": bool(row["monsoon"]["x"]), "rain_1d": bool(row["rain_1d"]["x"]), "night": None,
+            "week": int(row["c7"]["before"]), "monsoon": bool(row["monsoon"]["x"]), "rain_1d": bool(row["rain_1d"]["x"]), "night": None,
             "event": SIZE_WORD.get(int(disk["summit"]["evening"]["size"])) if row["event"]["x"] else None}
     for r_ in disk["summit"]["reports"]:  # the crowd is written as a word, never as a number that reads as people
         c_ = next(c for c in r_["row"] if c["key"] == "crowd")
@@ -1001,7 +1001,9 @@ def main() -> None:
         "event": SIZE_WORD.get(size) if cell["event"]["x"] else None,
         "festival": None if not cell["festival"]["x"] else "festival",
         "monsoon": bool(cell["monsoon"]["x"]), "rain_1d": bool(cell["rain_1d"]["x"]),
-        "week": int(cell["c7"]["x"]), "night": None,
+        # c7 before the report (the lead, 17:46): "Reports here, the 7 days before" counts the 7 days before tonight, as a
+        # history row's c7 does; after the report live.ts adds the report itself (press 2 shows 0 -> 1).
+        "week": int(cell["c7"]["before"]), "night": None,
         "real": ["place", "date"] + (["venue"] if cell["event"]["x"] else []),
         "words": bins["text"],
     }
