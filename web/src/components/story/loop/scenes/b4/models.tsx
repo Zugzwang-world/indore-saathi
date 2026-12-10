@@ -41,8 +41,12 @@ const FOOT: { rows: string[]; weight: 700 | 800 } = (() => {
 })()
 const TOP = TRAIN_Y + (Math.max(TRAIN.demand.length, TRAIN.ttf.length) - 1) * LH + 30
 const DOUBT_MAX = FOOT_Y - (FOOT.rows.length - 1) * FOOT_LH - 50 - 92 - (TRAIN.doubt.length - 1) * LH
-const ROW_H = Math.max(48, Math.min(60, (DOUBT_MAX - 16 - TOP) / AGENTS.length))
-const DOUBT_Y = TOP + AGENTS.length * ROW_H + 16
+/** Our row is taller: "Our bins report" sits under its name, in the name column, so it plainly means the whole row (the lead's fix 2). */
+const SAN = AGENTS.indexOf('sanitation'), OURS_LH = 32
+const ROW_H = Math.max(48, Math.min(60, (DOUBT_MAX - 16 - TOP - (SAN >= 0 ? OURS_LH : 0)) / AGENTS.length))
+const rowTop = (r: number) => TOP + r * ROW_H + (SAN >= 0 && r > SAN ? OURS_LH : 0)
+const rowH = (r: number) => ROW_H + (r === SAN ? OURS_LH : 0)
+const DOUBT_Y = rowTop(AGENTS.length) + 16
 const has = (kind: 'demand' | 'ttf', id: AgentId) => figs.models.some((m) => m.kind === kind && m.agent === id)
 const DOUBT_N = figs.models.filter((m) => m.kind === 'doubt').length
 
@@ -69,7 +73,7 @@ function Tick({ t, at, x, y, bright }: { t: number; at: number; x: number; y: nu
 
 /** The eight agents, still (memo: they never change in this step). */
 const Agents = memo(function Agents() {
-  return <g>{AGENTS.map((id, r) => <Agent key={id} id={id} x={COL[0].x + 26} y={TOP + r * ROW_H + ROW_H / 2 + 22} s={0.28} lit={id === 'sanitation' ? 0.7 : 0.15} gear />)}</g>
+  return <g>{AGENTS.map((id, r) => <Agent key={id} id={id} x={COL[0].x + 26} y={rowTop(r) + rowH(r) / 2 + 22} s={0.28} lit={id === 'sanitation' ? 0.7 : 0.15} gear />)}</g>
 })
 
 export function Seventeen({ t, S, say }: { t: number; S: number; say: (k: string) => string }) {
@@ -89,16 +93,16 @@ export function Seventeen({ t, S, say }: { t: number; S: number; say: (k: string
       ))}
       <line x1={COL[0].x - 10} x2={COL[0].x - 10 + (X1 - COL[0].x + 10) * o} y1={TOP} y2={TOP} stroke={RULE_HEAD} strokeWidth={2} />
       {/* the Sanitation row lit: our report's */}
-      {ours > 0 && <rect x={COL[0].x - 10} y={TOP + 1} width={X1 - COL[0].x + 10} height={ROW_H - 2} rx={6} fill={alpha(C.accent, 0.13 * ours)} stroke={alpha(C.accent, 0.6 * ours)} strokeWidth={2} />}
+      {ours > 0 && SAN >= 0 && <rect x={COL[0].x - 10} y={rowTop(SAN) + 1} width={X1 - COL[0].x + 10} height={rowH(SAN) - 2} rx={6} fill={alpha(C.accent, 0.13 * ours)} stroke={alpha(C.accent, 0.6 * ours)} strokeWidth={2} />}
       <g opacity={o}><Agents /></g>
       {AGENTS.map((id, r) => {
-        const y = TOP + r * ROW_H + ROW_H / 2 + 11, san = id === 'sanitation'
+        const y = rowTop(r) + ROW_H / 2 + 11, san = r === SAN
         return (
           <g key={id}>
-            <line x1={COL[0].x - 10} x2={X1} y1={TOP + (r + 1) * ROW_H} y2={TOP + (r + 1) * ROW_H} stroke={RULE} strokeWidth={1.5} opacity={o} />
+            <line x1={COL[0].x - 10} x2={X1} y1={rowTop(r + 1)} y2={rowTop(r + 1)} stroke={RULE} strokeWidth={1.5} opacity={o} />
             <Words x={COL[0].x + 66} y={y} text={sayIn(1, `agent_${id}`)} size={PT.body} weight={W7} o={write(u, T2.names + 100 + r * 60, 300)} fill={san && ours > 0 ? TONE.bright : undefined} />
             {kinds.map((k, c) => has(k, id) ? <Tick key={k} t={u} at={(k === 'demand' ? T2.demand : T2.ttf) + r * T2.row} x={COL[c + 1].x + 6} y={y} bright={san && ours >= 1} /> : null)}
-            {san && <Cell t={u} at={T2.ours + 100} dur={400} x={X1 - 14} y={y} text={say('ours')} size={PT.body} weight={800} tone="bright" anchor="end" w={measure(say('ours'), PT.body, 800)} />}
+            {san && <Cell t={u} at={T2.ours + 100} dur={400} x={COL[0].x + 66} y={y + OURS_LH} text={say('ours')} size={PT.min} weight={800} tone="bright" w={measure(say('ours'), PT.min, 800)} />}
           </g>
         )
       })}

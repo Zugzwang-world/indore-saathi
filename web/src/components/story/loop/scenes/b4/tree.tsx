@@ -62,19 +62,33 @@ const PATH = STEPS.map((s, i) => ({ s, n: BY.get(s.node), next: BY.get(i + 1 < S
 const LEAF_NODE = BY.get(round3.path.leaf.node)
 
 /**
- * The hairline from a box on the path to its words (the lead's list 2). Straight when no other box stands between it and
- * the words at its level; else it steps down under that level's boxes, runs to the gutter, and rises to the words' height.
+ * The leader from a box on the path to its words (the lead's lists 2 and 5). It leaves its own box at full amber for a
+ * short run (`stub`), then goes on as a thin line (`d`). Straight when no other box stands between it and the words at
+ * its level; else it slants under that level's boxes, runs to the gutter, and rises to the words' height. The leaf's
+ * neighbours sit too close for a run from its side, so its leader leaves from its foot, where the path flows on.
  */
+const STUB = 14
 function hair(n: FigNode) {
-  const p = POS.get(n.id)!, w = isLeaf(n) ? LEAF.w : BOX.w, x0 = p.x + w / 2 + 6, x1 = QX - 18
+  const p = POS.get(n.id)!, leaf = isLeaf(n), x1 = QX - 18, gx = QX - 34
   const blocked = NODES.some((m) => m.id !== n.id && m.level === n.level && POS.get(m.id)!.x > p.x)
-  if (!blocked) return { d: `M${x0.toFixed(1)} ${p.y} H${x1}`, len: x1 - x0 }
-  // A leader, not an edge: it leaves on a slant, runs under the level's other boxes, and rises on a slant at the gutter.
-  const dy = isLeaf(n) ? 20 : 30, gx = QX - 34, run = 18
-  const slant = Math.hypot(run, dy)
-  return { d: `M${x0.toFixed(1)} ${p.y} L${(x0 + run).toFixed(1)} ${p.y + dy} H${gx - run} L${gx} ${p.y} H${x1}`, len: 2 * slant + (gx - run - (x0 + run)) + (x1 - gx) }
+  if (leaf && blocked) {
+    const y0 = p.y + LEAF.h / 2, y1 = y0 + STUB + 6
+    return { stub: `M${p.x} ${y0} V${y0 + STUB}`, d: `M${p.x} ${y0 + STUB} V${y1} H${gx - 18} L${gx} ${p.y} H${x1}`, len: 6 + (gx - 18 - p.x) + Math.hypot(18, y1 - p.y) + (x1 - gx) }
+  }
+  const x0 = p.x + (leaf ? LEAF.w : BOX.w) / 2 + 1.5, xs = x0 + STUB
+  if (!blocked) return { stub: `M${x0} ${p.y} H${xs}`, d: `M${xs} ${p.y} H${x1}`, len: x1 - xs }
+  const dy = 30, run = 12
+  return { stub: `M${x0} ${p.y} H${xs}`, d: `M${xs} ${p.y} L${xs + run} ${p.y + dy} H${gx - 18} L${gx} ${p.y} H${x1}`, len: Math.hypot(run, dy) + (gx - 18 - xs - run) + Math.hypot(18, dy) + (x1 - gx) }
 }
-const HAIRS = [...PATH.map(({ n }) => n), LEAF_NODE].map((n) => (n ? hair(n) : { d: '', len: 0 }))
+const HAIRS = [...PATH.map(({ n }) => n), LEAF_NODE].map((n) => (n ? hair(n) : null))
+/** The grey boxes a leader passes under (its level, right of the path) step back, so the leader reads as its own box's. */
+const UNDER = new Set(
+  [...PATH.map(({ n }) => n), LEAF_NODE].flatMap((n) => {
+    if (!n) return []
+    const x = POS.get(n.id)!.x
+    return NODES.filter((m) => m.id !== n.id && m.level === n.level && POS.get(m.id)!.x > x).map((m) => m.id)
+  }),
+)
 
 /** The strip's signals: each key the questions ask about once, in the order first asked, two to a line. */
 const KEYS = STEPS.map((s) => s.key).filter((k, i, a) => a.indexOf(k) === i)
@@ -99,10 +113,10 @@ const FaintTree = memo(function FaintTree({ lv }: { lv: number }) {
       {EDGES.map(({ p, c }) => (c.level <= lv ? <path key={`${p.id}-${c.id}`} d={elbow(p, c).d} fill="none" stroke={alpha(C.fg, 0.2)} strokeWidth={2} /> : null))}
       {NODES.map((n) => {
         if (n.level > lv) return null
-        const q = POS.get(n.id)!
+        const q = POS.get(n.id)!, dim = UNDER.has(n.id) ? 0.4 : 1
         return isLeaf(n)
-          ? <rect key={n.id} x={q.x - LEAF.w / 2} y={q.y - LEAF.h / 2} width={LEAF.w} height={LEAF.h} rx={2} fill={alpha(C.fg, 0.22)} />
-          : <rect key={n.id} x={q.x - BOX.w / 2} y={q.y - BOX.h / 2} width={BOX.w} height={BOX.h} rx={5} fill="#141017" stroke={alpha(C.fg, 0.3)} strokeWidth={2} />
+          ? <rect key={n.id} x={q.x - LEAF.w / 2} y={q.y - LEAF.h / 2} width={LEAF.w} height={LEAF.h} rx={2} fill={alpha(C.fg, 0.22 * dim)} />
+          : <rect key={n.id} x={q.x - BOX.w / 2} y={q.y - BOX.h / 2} width={BOX.w} height={BOX.h} rx={5} fill="#141017" stroke={alpha(C.fg, 0.3 * dim)} strokeWidth={2} />
       })}
       {/* The tree's grammar, once, at its root: Yes goes left, No goes right. */}
       {lv >= 2 && ROOT_SIDES.map((r) => <Words key={r.word} x={r.x} y={r.y} text={r.word} size={PT.min} weight={W7} tone="quiet" anchor="middle" />)}
@@ -218,8 +232,14 @@ export function OneTree({ t, o, say, fig }: { t: number; o: number; say: (k: str
       <Strip t={t} lit={lit} fig={fig} />
       {/* The hairlines from each box on the path to its words run under the faint tree, and each meets only its own box. */}
       {HAIRS.map((h, i) => {
-        const k = write(t, i < PATH.length ? q0(i) + 100 : T1.leaf, 350)
-        return k > 0 ? <path key={i} d={h.d} fill="none" stroke={alpha(C.accent, 0.5)} strokeWidth={1.5} strokeLinejoin="round" strokeDasharray={`${h.len} ${h.len + 4}`} strokeDashoffset={h.len * (1 - k)} /> : null
+        const at = i < PATH.length ? q0(i) + 100 : T1.leaf, s0 = write(t, at, 150), k = write(t, at + 120, 330)
+        if (!h || s0 <= 0) return null
+        return (
+          <g key={i}>
+            <path d={h.stub} fill="none" stroke={C.accent} strokeWidth={3} strokeLinecap="round" strokeDasharray={`${STUB} ${STUB + 4}`} strokeDashoffset={STUB * (1 - s0)} />
+            {k > 0 && <path d={h.d} fill="none" stroke={alpha(C.accent, 0.5)} strokeWidth={1.5} strokeLinejoin="round" strokeDasharray={`${h.len} ${h.len + 4}`} strokeDashoffset={h.len * (1 - k)} />}
+          </g>
+        )
       })}
       <g opacity={clamp01((t - 850) / 300)}><FaintTree lv={lv} /></g>
       {PATH.map(({ s, n, next }, i) => {

@@ -50,3 +50,9 @@ Commits: `c5f80f5` (list 1, 2, 4), `ec3182a` (fits for the longer words), merge 
 - End frames, same names: `$OUT3/TREE/b4s1-1920-end.png`, `b4s1-1280-end.png`, `b4s2-1920-end.png`, `b4s2-1280-end.png`. Film: `$OUT3/TREE/b4-1920.mp4`.
 - Words: 0 under 18 px at 1280x720 and 1920x1080 on 4.1 and 4.2. Overlap: 0 findings at any ms on 4.1 and 4.2 at both sizes.
 - Perf at 1920x1080: 4.1 median 3.0 ms, p95 6.3, worst 10.2, 0 over 33 ms of 997; 4.2 median 2.8 ms, p95 6.9, worst 10.7, 0 over 33 of 540.
+
+## Hand-back 3 (18:01 IST): the lead's two fixes
+
+- [D] Press 4: every leader now leaves its own box at full amber for a short run (14 units, 3 wide) before it goes on thin; the fifth question's then slants under its neighbour. The leaf's neighbours sit 8 units from it, too close for a run from its side, so its leader leaves from its foot, where the path flows on. The grey boxes those two leaders pass under (level 5 and the leaf level, right of the path) are at 40%. Nothing else in the tree changed.
+- [D] Press 5: "Our bins report" sits under "Sanitation" in the name column (30 units, amber); the Sanitation row is 32 units taller to hold it, the other rows stay 48. Nothing at the right edge.
+- Step lengths unchanged (16.6 s and 9.0 s). Words: 0 under 18 px; overlap: 0 at any ms; 4.1 and 4.2 at 1280x720 and 1920x1080.
