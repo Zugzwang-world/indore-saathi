@@ -2,6 +2,17 @@
 
 Built from `docs/briefs/B16-loop-round-4.md` ("Presses 0 to 3", R79, R81, C71, C78, "The word budget", "Pacing", appendix A). Owns `loop/scenes/b1/`, `b2/`, `b3/`, `loop/Arrival.tsx`, `loop/Future.tsx`, `loop/future.css`, `loop/future-art.tsx`.
 
+## Round 3 (the lead's list, 00:56: the strangers' reads)
+
+Lengths unchanged (45.9 s); `pace.mjs` passes on 1.2 and 3.1; `check.mjs --words` passes; build passes.
+
+1. 3.1: every folded rule gets faint cell ticks at the column lines (`table.tsx` `Ticks`), written with its rule, so the bands read as this table's rows squashed.
+2. 3.1: tonight's event cell reads "Summit at BCC" (new key `event_tonight` in beat 3 of `loop.json`; history nights keep "Event at BCC"), wrapped to its column as "Summit" / "at BCC", BCC still marked real.
+3. 1.2: "Sample reports" no longer sits alone at the top right: it stays where 1.1 left it (bottom left), then settles beside the card row, left of "Dark road: unsafe to walk", as the camera pulls back to the end frame (off).
+4. 3.1: the table's quiet lines (a slot's hours, "Nothing on") at 0.7 of cream instead of the kit's quiet 0.52 (`table.tsx` `QUIET`).
+
+New end frames, `$OUT4/edge/`: `b1s2-1920-end.png`, `b1s2-1280-end.png`, `b3s1-1920-end.png`, `b3s1-1280-end.png`; the film `b3s1-1920.mp4`.
+
 ## Round 2 (the 46 s budget; the lead's list, 00:28 and 00:35)
 
 Presses 1 to 3: **45.9 s** at rate 1 (round 1: 81.8 s). 1.1 7.55 s + 1.2 9.17 s = 16.7 s (target 15); 2.1 11.2 s (13); 3.1 18.0 s (18). `pace.mjs --steps 1.1,1.2,2.1,3.1` passes all four (with the lead's 00:25 probe: signs not words, new text in the opening a landing); `paceOf` [] on all four sheets; `check.mjs --words` (static) passes; `npm run build` passes.
