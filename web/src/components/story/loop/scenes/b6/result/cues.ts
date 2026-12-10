@@ -46,8 +46,8 @@ export const BAR_RULE = 'best simple rule'
 export const BAR_FCFS = 'first come, first served'
 // WORDS-TODO beat 6 bar_chief
 export const BAR_CHIEF = "the chief's plan"
-// WORDS-TODO beat 6 cost_rate ("× 92.48" then this, then the rate's date as round4.result.cost.rate_date holds it)
-export const COST_RATE = 'rupees to the dollar'
+// WORDS-TODO beat 6 cost_rate ("× 92.48" then this, then the rate's date as round4.result.cost.rate_date holds it; ₹ is not a word)
+export const COST_RATE = '₹ per USD'
 
 const R = round4.result
 /** The three tiles as the screen writes them: the figure from round4.result.tiles (FIGS's string, a pair as "222 against

@@ -46,7 +46,7 @@ function Scene({ t, life, view, uid, fig, say, summit }: SceneArgs): ReactElemen
       {/* press 9's result, stepped back: quieter and a little further away, still there */}
       <g transform={`translate(800 470) scale(${s.toFixed(4)}) translate(-800 -470)`}>
         {/* carried from press 9, not read again (the probe skips it) */}
-        <g data-pace="off"><Board t={RESULT.len} say={say} o={1 - 0.86 * back} /></g>
+        <g data-pace="off"><Board t={RESULT.len} say={say} o={1 - 0.96 * back} /></g>
       </g>
       <g opacity={back}>
         <rect x={PANEL.x} y={PANEL.y} width={PANEL.w} height={PANEL.h} rx={22} fill={alpha('#0c0a18', 0.93)} stroke={alpha(C.fg, 0.14)} strokeWidth={2} />
