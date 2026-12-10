@@ -169,7 +169,7 @@ function Table({ t }: { t: number }): ReactElement | null {
  *  Ring is drawn over the scene, so on the track the light would sit under it). The stops as the Ring draws them now. */
 function feedAt(k: number): { x: number; y: number } {
   const h = ringStopOnStage(2), m = ringStopOnStage(3)
-  return { x: h.x + (m.x - h.x) * k, y: (h.y + m.y) / 2 + 16 + 16 * Math.sin(Math.PI * k) }
+  return { x: h.x + (m.x - h.x) * k, y: (h.y + m.y) / 2 + 38 + 22 * Math.sin(Math.PI * k) }
 }
 
 function Curve({ t }: { t: number }): ReactElement | null {
@@ -196,9 +196,10 @@ function Curve({ t }: { t: number }): ReactElement | null {
         <Words x={CUR.x} y={CUR.head + head.length * 44 + 6} text={W.of} size={PT.min} tone="plain" />
         <line x1={CUR.x} x2={right} y1={CUR.base} y2={CUR.base} stroke={alpha(C.fg, 0.34)} strokeWidth={2} />
       </g>
-      {at && <Glow x={at.x} y={at.y} r={70} color={LAMP.amber} k={lightO} />}
-      {at && <circle cx={at.x} cy={at.y} r={9} fill={LAMP.amber} opacity={lightO} />}
-      {t >= barsAt - 150 && <Glow x={models.x} y={models.y} r={110} color={LAMP.amber} k={0.5 * (1 - phase(t, barsAt + 4 * step, 900, 'inOut'))} />}
+      {at && <Glow x={at.x} y={at.y} r={80} color={LAMP.amber} k={lightO} />}
+      {at && <circle cx={at.x} cy={at.y} r={10} fill={LAMP.amber} opacity={lightO} />}
+      {/* the bars come out of the Models stop: its light stays while they rise */}
+      {t >= barsAt - 150 && <Glow x={models.x} y={models.y + 40} r={120} color={LAMP.amber} k={0.7 * (1 - phase(t, barsAt + 4 * step, 900, 'inOut'))} />}
       {round4.curve.map((p, i) => {
         const g = write(t, barsAt + i * step, rise)
         if (g <= 0) return null
