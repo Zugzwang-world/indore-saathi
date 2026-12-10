@@ -10,9 +10,10 @@ const found = import.meta.glob<{ default?: SceneModule }>('./b*/index.tsx', { ea
 /** Natural lengths (ms, at rate 1) and fallback ids for each beat's steps (appendix A). */
 const STUBS: { name: string; lens: number[]; ids: string[] }[] = [
   { name: 'Summit night at BCC', lens: [8000, 7000], ids: ['three-reports', 'one-chief'] },
-  { name: 'Each report becomes signals', lens: [8000, 6000], ids: ['taken-apart', 'same-18'] },
-  { name: 'Six months of Indore, simulated', lens: [8000, 8000], ids: ['what-we-put-in', 'the-history'] },
-  { name: 'Decision trees learn the patterns', lens: [8000, 7000, 7000], ids: ['one-tree', 'each-corrects', 'seventeen'] },
+  // B15: beats 2 and 3 are one step each, beat 4 two (docs/briefs/B15-loop-round-3.md, "The chapter, press by press").
+  { name: 'Each report becomes signals', lens: [13000], ids: ['signals'] },
+  { name: 'Six months of Indore, simulated', lens: [16000], ids: ['history'] },
+  { name: 'Decision trees learn the patterns', lens: [16000, 9000], ids: ['one-tree', 'seventeen'] },
   { name: 'Crews go out before the complaints', lens: [8000, 8000], ids: ['tonight', 'crews-first'] },
   { name: 'Ask it about the next summit', lens: [7000, 9000, 8000], ids: ['joins-memory', 'day1-day90', 'in-place'] },
 ]
