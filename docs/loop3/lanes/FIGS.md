@@ -62,6 +62,7 @@ Branch `worktree-agent-a718e6eb368d52e94`, commit `165607a`. `uv run scripts/loo
 1. The crowd is a level (0 to 3), not a head count: sim.py gives a venue's own places the event's size and its neighbours one less; live.ts's eventCrowd takes the TiE Summit at BCC as large (3) at BCC and gives its neighbours, the food court among them, 2. Every summit row's crowd `value` is now a word (`CROWD_WORD`: none, small, medium, large; the history's event-size words), `x` stays the number; check.mjs needs nothing for a word, and its strict set no longer turns an empty match into a 0. figs.py --check fails if a crowd cell is not its level's word.
 2. Correction to round 1's call: tonight's `event` is "large" (the summit's own size at BCC, from room.mjs's new `event_size`, now `summit.evening.size` and `size_word`), not "medium": the food court's crowd of 2 is because it neighbours BCC in live.ts, not the event's size. Press 2 says "Expected crowd: medium" at the food court; press 3's tonight row says the event at BCC is large. Both true to the code.
 3. "since yesterday" kept.
+4. [D] (the lead, from the stranger's read of press 2: the slide never said what the 18 feed into) beat 2's `end`: "{{SIGNALS_N}} signals for the models. Every report becomes the same {{SIGNALS_N}}."
 
 ## Open
 
