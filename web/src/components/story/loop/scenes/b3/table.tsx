@@ -15,7 +15,7 @@ export const PAD = 14
 const KEYS = ['h_report', 'h_where', 'h_when', 'h_on', 'h_weather', 'h_week', 'h_night'] as const
 /** Column widths: the words column is the widest; the rest fit their longest line at 30 and their header at 32 bold with
  *  room between (measured in Nunito). A sentence takes two lines, three only if two do not fit. */
-const WIDTHS = [404, 178, 232, 208, 164, 228, 170]
+const WIDTHS = [370, 170, 220, 198, 168, 306, 168]
 export const W = WIDTHS.reduce((s, w) => s + w, 0)
 export const X0 = (1600 - W) / 2
 export const colX = (c: number) => X0 + WIDTHS.slice(0, c).reduce((s, w) => s + w, 0)
@@ -49,7 +49,8 @@ export function wrap(text: string, max: number, size: number = SIZE, weight: num
   if (!text) return []
   if (measure(text, size, weight) <= max) return [text]
   const words = text.split(' ')
-  const widest = (ls: string[]) => Math.max(...ls.map((l) => measure(l, size, weight)))
+  // a break after a comma reads better: such a split scores a little shorter
+  const widest = (ls: string[]) => Math.max(...ls.map((l) => measure(l, size, weight))) - (ls.slice(0, -1).some((l) => l.endsWith(',')) ? size * 0.4 : 0)
   let best: string[] = [text]
   let bestW = Infinity
   for (let i = 1; i < words.length; i++) {
@@ -88,15 +89,15 @@ export function cellsOf(row: HistRow, w: Words3, words: string): RowCells {
   if (row.event) { const text = w.say('event_at'); on.push({ text, real: real('venue') && text.includes(venue) ? venue : false }) }
   // No size word (lead, 17:47): the event's size on a history night would contradict press 2's crowd signal.
   if (!on.length) on.push({ text: w.say('no_event'), quiet: true })
-  const weather: Line[] = row.monsoon ? [{ text: w.say('monsoon_w') }] : []
-  weather.push({ text: w.say(row.rain_1d ? 'rain' : 'dry') })
+  const weather: Line[] = row.monsoon ? [{ text: cap(w.say('monsoon_w')) }] : []
+  weather.push(...wrap(cap(w.say(row.rain_1d ? 'rain' : 'dry')), inner(4)).map((text) => ({ text })))
   return [
     wrap(words, inner(0)).map((text) => ({ text })),
     // a place's name breaks after the venue ("BCC" / "Food Court") when it does not fit on one line
     (measure(row.place) <= inner(1) || !row.place.includes(' ') ? [row.place] : [venue, row.place.slice(venue.length + 1)]).map((text) => ({ text, real: real('place') })),
     [{ text: row.day, real: real('date') }, { text: w.slot(row.slot), quiet: true }],
     on.slice(0, 2),
-    weather.map((l) => ({ ...l, text: cap(l.text) })),
+    weather,
     [{ text: String(row.week) }],
     [row.night === null || row.night === undefined ? { text: '?', big: true, center: true } : { text: String(row.night) }],
   ]
