@@ -112,6 +112,9 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
   const dim1 = mix(0.2, 0.3, ph(t, Q.lookR, 400, SMALL)) // Day 1 is grey and soft, still readable; a little dimmer while Day 90 answers
   const awayT = `translate(${(-300 * away).toFixed(1)} 0)`
   const goneO = 1 - away
+  // B15 (6.2 holds, the lead 17:55): once the garbage lines are in, the question and Day 90's heading step back, so on the
+  // held end frame the garbage lead is the brightest words
+  const back = 1 - 0.32 * ph(t, KNOW_AT.bin + 700, 500, SMALL)
   const sky = `${uid}-qsky`
   return (
     <g>
@@ -170,11 +173,11 @@ export function Question({ t, life, view, uid, fig, say, summit, away = 0, step3
       {/* The crowd's guess on the gold cloud once its crowd has filled: quieter than the garbage line (B15). */}
       {!step3 && <Label x={ARCH_X[1]} y={ARCH.foot - ARCH.h + 196} size={34} o={0.72 * shown(t, Q.crews90 + 400, 400)}>{`${fig('PLAN_DAY90_CROWD_TIMES')}×`}</Label>}
       <g opacity={goneO}>
-        <Heading side={1} t={t} title={say('day90')} seen={say('seen90')} num={fig('PLAN_DAY90_NIGHTS')} count={SEEN90.length} />
+        <g opacity={back}><Heading side={1} t={t} title={say('day90')} seen={say('seen90')} num={fig('PLAN_DAY90_NIGHTS')} count={SEEN90.length} /></g>
         <Answer side={0} t={t} say={say} />
         <Answer side={1} t={t} say={say} />
       </g>
-      <g transform={awayT} opacity={goneO}>
+      <g transform={awayT} opacity={goneO * back}>
         <Asked t={t} say={say} />
       </g>
       {!step3 ? <Letting t={t} sky={sky} /> : <Crowns o={goneO} shift={-300 * away} sky={sky} />}
@@ -260,7 +263,7 @@ function Answer({ side, t, say }: { side: 0 | 1; t: number; say: (k: string) => 
   const rise = side ? 18 * (1 - ph(t, at, 520, ARRIVE)) : 0
   return (
     <g opacity={o} transform={`translate(0 ${-rise.toFixed(1)})`}>
-      <Label x={x - (side ? 24 : 0)} y={ARCH.foot + 128} size={30} dim={side === 0}>{say(side ? 'day90_answer' : 'day1_answer')}</Label>
+      <Label x={x - (side ? 24 : 0)} y={ARCH.foot + 120} size={30} dim={side === 0}>{say(side ? 'day90_answer' : 'day1_answer')}</Label>
     </g>
   )
 }
@@ -320,8 +323,8 @@ function Knows({ t, say }: { t: number; say: (k: string) => string }): ReactElem
       <Label x={ARCH_X[0]} y={L.y} size={30} dim o={QUIET * light1}>{q1}</Label>
       <Label x={ARCH_X[0]} y={L.y + 46} size={30} dim o={QUIET * light1}>{q2}</Label>
       {/* B15: the garbage lines lead, under each cloud, large; Day 90's is the one bright line. */}
-      <Label x={ARCH_X[1] - 24} y={ARCH.foot + 82} size={42} tone="amber" o={g90}>{sayFirst(say, ['garbage_lead', 'garbage'])}</Label>
-      <Label x={ARCH_X[0]} y={ARCH.foot + 82} size={42} o={g1}>{say('garbage1')}</Label>
+      <Label x={ARCH_X[1] - 24} y={ARCH.foot + 77} size={42} tone="amber" o={g90}>{sayFirst(say, ['garbage_lead', 'garbage'])}</Label>
+      <Label x={ARCH_X[0]} y={ARCH.foot + 77} size={42} o={g1}>{say('garbage1')}</Label>
     </g>
   )
 }
