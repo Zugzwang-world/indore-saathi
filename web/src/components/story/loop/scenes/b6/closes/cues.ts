@@ -22,29 +22,30 @@ const LEG = LAP_REST + LAP_TRAVEL
 export const T = {
   /** The street is there from the first frame, its label with it. */
   caption: { at: 0, dur: 300 },
-  /** Sanitation empties the bins (ours, first): the tick lands at the bins as the bin empties. */
-  bins: { at: 1800, dur: 1000 },
+  /** Sanitation empties the bins (ours, first): the tick lands at the bins as the bin empties (it lands after the label's
+   *  read time; landing to landing, as paceOf and pace.mjs measure). */
+  bins: { at: 800, dur: 1000 },
   /** Traffic waves Gate 2 open and the jam moves: the tick at the gate. */
-  gate: { at: 2900, dur: 1000 },
+  gate: { at: 1900, dur: 1000 },
   /** The electrician relights the dead lamp: the tick at the lamp. */
-  lamp: { at: 4000, dur: 1000 },
+  lamp: { at: 3000, dur: 1000 },
   /** The street steps back; the loop grows from the thumbnail to the large loop (the engine's ring.large); the small history
    *  table's earlier rows come up beside the History stop (the sample words, not read as they land). */
-  ring: { at: 5100, dur: 1100 },
+  ring: { at: 4100, dur: 1100 },
   /** The three ticked slips, one after another, from their ticks to the chief at the loop's centre. */
-  slip: [{ at: 6300, dur: 900 }, { at: 7300, dur: 900 }, { at: 8300, dur: 900 }] as At[],
+  slip: [{ at: 5300, dur: 900 }, { at: 6300, dur: 900 }, { at: 7300, dur: 900 }] as At[],
   /** The chief passes them on: they travel together and land as three new rows on the history table. */
-  pass: { at: 9300, dur: 1000 },
+  pass: { at: 8300, dur: 1000 },
   /** The curve's frame: its header, what it counts, "Simulated", and the five days under their slots. */
-  curve: { at: 10400, dur: 400 },
-  /** The five bars rise, left to right, in proportion. */
-  bars: { at: 17700, dur: 1400 },
+  curve: { at: 9400, dur: 400 },
+  /** The five bars rise, left to right, in proportion: they land as the frame's read time ends. */
+  bars: { at: 15300, dur: 1400 },
   /** Their counts, on top of the bars. */
-  counts: { at: 19100, dur: 300 },
-  /** The lap of light, Report first, home to Report: five legs. */
-  lap: { at: 21800, dur: 5 * LEG },
+  counts: { at: 16700, dur: 300 },
+  /** The lap of light, Report first, home to Report: five legs; it comes home after the counts' read time. */
+  lap: { at: 18200, dur: 5 * LEG },
   /** "The loop, closed." */
-  closed: { at: 21800 + 5 * LEG + 100, dur: 400 },
+  closed: { at: 18200 + 5 * LEG + 100, dur: 400 },
 }
 
 /** Each stop's pop (0 Report .. 4 Forecast), ms from the step's start: the light reaches it (Report: it sets off). */

@@ -13,11 +13,11 @@ import { railEdgeOnStage } from '../../../engine/stage'
 import { C } from '../../../engine/kit'
 import { LAMP, NIGHT, alpha } from '../../../art'
 import {
-  BinBag, CrewCart, EMPTY_BIN, Electrician, Ladder, RELIGHT, ReportCard, SanitationCrew, TrafficPolice, Volunteer, emptyBin, handAt, inPool,
+  AGENT_COLOR, BinBag, CrewCart, EMPTY_BIN, Electrician, Ladder, RELIGHT, SanitationCrew, TrafficPolice, Volunteer, emptyBin, handAt, inPool,
   openGate, relight,
 } from '../../../cast'
 import { Camera, Glow, lensAt, phase, type Shot } from '../../../kit'
-import { Tick } from '../../../kit/info'
+import { Slip as KitSlip, Tick } from '../../../kit/info'
 import { PT, RULE, WEIGHT, Words, write } from '../../../kit/plain'
 import { round3, round4, type SummitReportId } from '../../../data'
 import { Bcc } from '../../b1/bcc'
@@ -95,12 +95,12 @@ function Street({ t, life, view }: { t: number; life: number; view: SceneArgs['v
 /** The chief at the loop's centre, where the slips go in (his hands, in front of the council). */
 const CHIEF = { x: RING_STAGE.x, y: RING_STAGE.y + 26 }
 /** The small history table, right of the History stop. */
-const TAB = { x: 1104, top: 468, rowH: 54, slipX: 1140, wordX: 1196, right: 1556 }
+const TAB = { x: 1116, top: 462, rowH: 54, slipX: 1150, wordX: 1204, right: 1580 }
 const FOLD_N = 8, FOLD_H = 6
 const rowY = (r: number) => TAB.top + FOLD_N * FOLD_H + 14 + r * TAB.rowH
 /** The curve, left of the Models stop. */
-const CUR = { x: 70, head: 292, base: 712, h: 214, pitch: 100, bw: 56, c0: 118 }
-const DAY_Y = CUR.base + 40
+const CUR = { x: 40, head: 300, base: 700, h: 200, pitch: 92, bw: 54, c0: 76 }
+const DAY_Y = CUR.base + 36
 
 /** The earlier rows' words: two of press 3's samples, the opening words. */
 const EARLIER = round3.history.samples.slice(-2).map((r) => {
@@ -109,15 +109,12 @@ const EARLIER = round3.history.samples.slice(-2).map((r) => {
 })
 const NEW_ROW = (i: number) => 2 + i
 
-/** A report slip, ticked: the compact card in its agent's colour with the tick on its corner. */
-function Slip({ id, x, y, s, o = 1, tick = 1 }: { id: SummitReportId; x: number; y: number; s: number; o?: number; tick?: number }) {
-  if (o <= 0) return null
-  return (
-    <g opacity={o}>
-      <ReportCard id={id} x={x} y={y} s={s} compact />
-      {tick > 0 && <Tick x={x + 46 * s} y={y - 26 * s} s={0.9 * s} t={1} at={0} dur={0} />}
-    </g>
-  )
+/** Each report's department, for its slip's band (press 1's cards are in their agent's colour). */
+const AGENT: Record<SummitReportId, 'sanitation' | 'traffic' | 'women_safety'> = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' }
+/** A report slip, ticked: KIT's slip (the bins card in small) about its centre, `s` 1 is 72 units tall. */
+function Slip({ id, x, y, s, o = 1 }: { id: SummitReportId; x: number; y: number; s: number; o?: number }) {
+  const h = 72 * s
+  return <KitSlip x={x - h * 0.36} y={y + h / 2} size={Math.max(42, h)} color={AGENT_COLOR[AGENT[id]]} ticked={1} o={o} />
 }
 
 /** Where slip i is at t, and its size: at its tick, then to the chief, then (with the others) to its new row. */
@@ -125,7 +122,7 @@ function slipAt(i: number, t: number, ticks: { x: number; y: number }[]): { x: n
   if (t < T.ring.at) return null
   const id = IDS[i]
   const from = ticks[i]
-  const s0 = 0.95, s1 = 0.62, s2 = 0.5
+  const s0 = 1.2, s1 = 0.8, s2 = 0.62
   const born = phase(t, T.ring.at + 200, 500, 'out')
   const go = T.slip[i]
   if (t < go.at) return { x: from.x, y: from.y, s: s0 * (0.6 + 0.4 * born), o: born }
@@ -156,7 +153,7 @@ function Table({ t }: { t: number }): ReactElement | null {
         ))}
         {EARLIER.map((w, r) => (
           <g key={r}>
-            <rect x={TAB.slipX - 30} y={rowY(r) - 17} width={60} height={34} rx={6} fill="none" stroke={alpha(C.fg, 0.35)} strokeWidth={2} />
+            <KitSlip x={TAB.slipX - 16} y={rowY(r) + 22} size={44} bright={false} />
             <Words x={TAB.wordX} y={rowY(r) + 11} text={w} size={PT.min} tone="quiet" pace="off" />
             <line x1={TAB.x} x2={TAB.right} y1={rowY(r) + TAB.rowH / 2} y2={rowY(r) + TAB.rowH / 2} stroke={RULE} strokeWidth={1.5} />
           </g>
@@ -189,7 +186,11 @@ function Curve({ t }: { t: number }): ReactElement | null {
         <Words x={CUR.x} y={CUR.head + head.length * 44 + 4} text={W.of} size={PT.min} tone="quiet" />
         <Words x={CUR.x} y={CUR.head + head.length * 44 + 44} text={W.simulated} size={PT.min} tone="quiet" />
         <line x1={CUR.x} x2={CUR.c0 + (round4.curve.length - 1) * CUR.pitch + 50} y1={CUR.base} y2={CUR.base} stroke={alpha(C.fg, 0.34)} strokeWidth={2} />
-        {round4.curve.map((p, i) => <Words key={i} x={CUR.c0 + i * CUR.pitch} y={DAY_Y} text={W.days[i]} size={PT.min} tone="plain" anchor="middle" />)}
+        {round4.curve.map((p, i) => {
+          // "Day 30" on two lines, so five fit under their bars: the word, then the number
+          const [d, n] = [W.days[i].slice(0, W.days[i].lastIndexOf(' ')), W.days[i].slice(W.days[i].lastIndexOf(' ') + 1)]
+          return <g key={i}><Words x={CUR.c0 + i * CUR.pitch} y={DAY_Y} text={d} size={PT.min} tone="quiet" anchor="middle" /><Words x={CUR.c0 + i * CUR.pitch} y={DAY_Y + 34} text={n} size={PT.min} tone="plain" anchor="middle" /></g>
+        })}
       </g>
       {round4.curve.map((p, i) => {
         const g = write(t, T.bars.at + i * step, 500)
@@ -210,7 +211,8 @@ function Curve({ t }: { t: number }): ReactElement | null {
 
 function Scene({ t, life, view, uid }: SceneArgs): ReactElement {
   const lens = lensAt(0, SHOTS, view)
-  const ticks = IDS.map((id) => { const p = onFrame(lens, DEPTH.near, FIX[id].x, FIX[id].y); return { x: p.x, y: p.y } })
+  // on the frame, kept below the band's rule and above the footer
+  const ticks = IDS.map((id) => { const p = onFrame(lens, DEPTH.near, FIX[id].x, FIX[id].y); return { x: Math.max(80, Math.min(1520, p.x)), y: Math.max(210, Math.min(700, p.y)) } })
   const back = phase(t, T.ring.at, T.ring.dur, 'inOut')
   const cap = write(t, T.caption.at, T.caption.dur) * (1 - back)
   const closed = write(t, T.closed.at, T.closed.dur)
@@ -220,7 +222,7 @@ function Scene({ t, life, view, uid }: SceneArgs): ReactElement {
     <g>
       <Street t={t} life={life} view={view} />
       {/* The street steps back under the loop: the night closes over it, BCC still there, calm. */}
-      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={NIGHT} opacity={0.8 * back} />
+      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={NIGHT} opacity={0.86 * back} />
       <defs>
         <radialGradient id={`${uid}-cl-v`}><stop offset={0.55} stopColor={NIGHT} stopOpacity={0} /><stop offset={1} stopColor={NIGHT} stopOpacity={0.5} /></radialGradient>
       </defs>
@@ -241,7 +243,7 @@ function Scene({ t, life, view, uid }: SceneArgs): ReactElement {
       })}
       {/* Home: the loop closes, one settle of light at Report. */}
       {t >= HOME - 100 && <Glow x={RING_STAGE.x} y={RING_STAGE.y - 120} r={180} color={LAMP.amber} k={0.6 * Math.sin(Math.PI * phase(t, HOME - 100, 900, 'linear'))} />}
-      <Words x={RING_STAGE.x} y={748} text={W.closed} size={PT.title} weight={900} tone="bright" anchor="middle" o={closed} />
+      <Words x={RING_STAGE.x} y={716} text={W.closed} size={PT.title} weight={900} tone="bright" anchor="middle" o={closed} />
     </g>
   )
 }
