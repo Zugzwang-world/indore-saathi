@@ -7,7 +7,7 @@
 // priority: its three factors small and the product bold, with a bar. Every figure is FIGS's string (rule 5); the hours
 // column takes no part in the priority (C67). Words come from loop.json beat 5 (say) and the slot from fig().
 import type { ReactElement } from 'react'
-import type { AgentId } from '../../../../../../shared/types'
+import type { AgentId } from '../../../../../../../shared/types'
 import { alpha } from '../../../art'
 import { Agent } from '../../../cast'
 import { round4, type AnswerRow } from '../../../data'
