@@ -155,6 +155,10 @@ export interface HistRow {
   words: string
   /** The simulator's report index (the first report of that night and slot there). Not for the screen. */
   report?: number
+  /** B16: the simulator's own hours from this report to its fix (its issue's finish − open, model/features.py's ttf), and
+   *  as the screen writes it ("5.6"). null on tonight's row (press 3's question) and on a false report (no fix). */
+  fix_h?: number | null
+  fix_s?: string
   stub?: boolean
 }
 /** One question on tonight's path through the first Sanitation tree. `answer` is the row's own. */
@@ -165,6 +169,8 @@ export interface TreeStep {
   answer: 'yes' | 'no'
   /** The number the tree reads, and the node's threshold (yes when x > at). Not for the screen. */
   x?: number; at?: number
+  /** B16 (figs.py): the count before the report, the whole number the question names, one scale for all five gauges. */
+  before?: number; more_than?: number; scale_max?: number
   stub?: boolean
 }
 export interface Round3 {
@@ -207,7 +213,7 @@ export interface BinsCell {
   open: BA<number>; factor: BA<number>; priority: BA<number>; rank: BA<number>
   /** As presses 4 and 6 write them: the expected count to two decimals ("0.18" → "0.20"), hours to fix to one ("5.8" →
    *  "7.2"), the priority to two ("0.36" → "0.49"). Press 5's sums use `sums` (three decimals on the expected count). */
-  s: { expected: BA<string>; fix_h: BA<string>; priority: BA<string> }
+  s: { expected: BA<string>; fix_h: BA<string>; priority: BA<string>; factor?: BA<string>; open?: BA<string>; severity?: string }
 }
 /** One sum as the screen writes it: expected × severity × factor = priority, each a string that multiplies out as shown. */
 export interface SumWords { expected: string; severity: string; factor: string; priority: string }
@@ -215,12 +221,18 @@ export interface SumWords { expected: string; severity: string; factor: string; 
 export interface BinsCount { key: string; name: string; before: number; after: number }
 /** One real row of the chief's list (press 5's slice). `ours` marks our cell. */
 export interface ListRow { rank: number; agent: AgentId; place: string; slot: HourBand; priority: number; s: string; ours?: boolean; key: string }
+/** FIGS: one row of the list between 43rd and 70th, before and after the report, so the climb can slide it (RankList). Every
+ *  row between 45th and 68th before slides exactly one place down; ours goes 69 → 45; the rest stay. */
+export interface ClimbMove {
+  key: string; agent: AgentId; place: string; slot: HourBand
+  rank: BA<number>; priority: BA<number>; s: BA<string>; ours?: boolean
+}
 /** One row of press 6 (and press 7): a public department's most urgent evening cell, or ours. */
 export interface AnswerRow {
   key: string; agent: AgentId; place_id: string; place: string; slot: HourBand
   expected: number; fix_h: number; severity: number; open: number; factor: number; priority: number; rank: number
   /** As the screen writes them (one decimal on the priority, rule 5). */
-  s: { expected: string; fix_h: string; severity: string; factor: string; priority: string }
+  s: { expected: string; fix_h: string; severity: string; factor: string; priority: string; open?: string }
   ours?: boolean
   /** One of the three highest priorities: "Called up tonight". */
   called?: boolean
@@ -228,6 +240,8 @@ export interface AnswerRow {
 /** One of the chief's four decisions for this room, in computeForecast's order (C69). */
 export interface CrewRow {
   agent: AgentId; place_id: string; place: string
+  /** The time slot of the decision's row (FIGS). */
+  slot?: HourBand
   /** The decision's words (what_en), and the task in three words ("extra bin, sweep"). */
   what: string; short: string
   /** "18:00" */
@@ -247,7 +261,7 @@ export interface Bins {
   /** The tree's three counts, in the order the strip draws them. */
   counts: BinsCount[]
   /** The real rows around 69th before (66 to 70) and around 45th after (43 to 47). */
-  climb: BA<ListRow[]>
+  climb: BA<ListRow[]> & { moves?: ClimbMove[] }
   /** Eight rows: the seven public departments' most urgent evening cells (18-21, 21-24) in the cast's department order,
    *  and ours. */
   answers: AnswerRow[]
@@ -256,7 +270,10 @@ export interface Bins {
   severity_of: { agent: AgentId; severity: number }[]
   crews: CrewRow[]
   /** The doubt model's read of the bins report, if FIGS can compute it offline; else null (then no badge). */
-  doubt: { real: boolean; p?: number } | null
+  doubt: { real: boolean; p?: number; p_false?: number; features?: Record<string, number> } | null
+  /** FIGS: the decimals each screen's sums use (rule 5), and the two parity checks' figures. */
+  precision?: { press5: { expected: number; priority: number }; press6: { expected: number; priority: number } }
+  parity?: { rank: { list: BA<number>; forecast: BA<number> | null }; fourth_crew_yours: boolean }
   stub?: boolean
 }
 /** One point of the learning curve: the same model trained on `day` days named `hits` of `of` trouble spots. */
@@ -278,6 +295,10 @@ export interface ResultCost {
   includes: string[]
   /** per_report_usd × n_reports, derived (not stored); the lead may leave it off the screen. */
   total_usd_about?: number
+  /** total_usd_about is derived (per_report_usd × n_reports), not stored by the bench. */
+  total_derived?: boolean
+  /** numbers.json's keys behind the sum. */
+  keys?: string[]
   /** As the screen writes each. */
   s: { per_report_usd: string; n_reports: string; rate: string; per_report_inr: string; volume: string; monthly_inr: string; total_usd_about?: string }
 }
@@ -371,20 +392,16 @@ const ROUND4_STUB: Round4 = {
   },
 }
 const R4 = FIGS as unknown as { round4?: Partial<Round4> }
-/** B16's data: loop.figs.json's `round4` (figs.py) where it has it, else the lead's stubs. */
-export const round4: Round4 = { ...ROUND4_STUB, ...(R4.round4 ?? {}) }
+/** B16's data: loop.figs.json's `round4` (figs.py, 11 Dec 2026). The stub stays only as the fallback should the file lack it. */
+export const round4: Round4 = (R4.round4 as Round4 | undefined) ?? ROUND4_STUB
 /** B16: tree.path.steps[i] gains `before` (the count before the report), `more_than` (the whole number the question
  *  names) and `scale_max` (one scale for all five gauges). FIGS writes them; until then, appendix B's. */
 export interface GaugeStep { key: string; name: string; value: string; x: number; before: number; more_than: number; scale_max: number; answer: 'yes' | 'no' }
-const GAUGE_STUB: Pick<GaugeStep, 'before' | 'more_than'>[] = [
-  { before: 0, more_than: 9 }, { before: 3, more_than: 10 }, { before: 1, more_than: 10 }, { before: 3, more_than: 2 }, { before: 1, more_than: 4 },
-]
-/** Press 4's five gauges, from round3.path.steps and the B16 fields. */
-export const gauges: GaugeStep[] = round3.path.steps.map((s, i) => {
+/** Press 4's five gauges, from round3.path.steps and the B16 fields figs.py writes on each step. */
+export const gauges: GaugeStep[] = round3.path.steps.map((s) => {
   const e = s as TreeStep & { before?: number; more_than?: number; scale_max?: number }
   return {
     key: s.key, name: s.name, value: s.value, x: Number(s.x ?? s.value), answer: s.answer,
-    before: e.before ?? GAUGE_STUB[i]?.before ?? 0, more_than: e.more_than ?? GAUGE_STUB[i]?.more_than ?? Math.floor(s.at ?? 0),
-    scale_max: e.scale_max ?? 12,
+    before: e.before ?? 0, more_than: e.more_than ?? Math.floor(s.at ?? 0), scale_max: e.scale_max ?? 12,
   }
 })
