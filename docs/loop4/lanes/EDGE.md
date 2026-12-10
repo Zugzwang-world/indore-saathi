@@ -21,7 +21,7 @@ Paths (`$OUT4/edge/`): `b1s1-1920-end.png`, `b1s1-1280-end.png`, `b1s2-1920-end.
 
 Open:
 
-- The arrival and the closing page are unchanged. The closing page's words land about 1.1 to 1.4 s apart in its 7 s build (it then holds, so all of it is readable on the hold); not retimed in round 1.
+- The arrival and the closing page are unchanged. The closing page (`Future.tsx` AT) does not meet the rule: its three years land at 2.3, 3.7 and 4.8 s, the hook at 5.0 and 5.25 s, the name at 6.55 s and the tagline at 6.85 s, inside M8's 7.5 s cap on the build. Meeting R81 would take the build to roughly 20 s, so it is the lead's call (M8 against R81); it then holds, so all of it is readable on the hold.
 - The rule's cost: my four steps went from 44.4 s to 81.8 s on stage. The biggest single costs: 3.1's header (6.9 s of read time) and 1.2's 13-word poster landing (4.8 s).
 
 Calls (one line each):
