@@ -49,9 +49,11 @@ BUCKETS = [
 NAMED = {"rajwada": "Rajwada", "56-dukan": "56 Dukan", "vijay-nagar-square": "Vijay Nagar", "airport": "Airport"}
 # The simulator's festival code names (model/sim.py, mark(...)) as the screen says them (model/NOTES.md, the festival dates).
 FESTIVAL_NAME = {"ganesh": "Ganesh Chaturthi", "navratri": "Navratri", "diwali": "Diwali"}
-# Each festival's own day, for the screen (model/NOTES.md's table, checked on the web 30 Nov 2026 and again 10 Dec 2026).
-# The span (from, to) is the simulator's festival window; Diwali's opens on 2 Nov with the shopping nights, so its day is not its first.
-FESTIVAL_DAY = {"Ganesh Chaturthi": "2026-09-14", "Navratri": "2026-10-11", "Diwali": "2026-11-08"}
+# B15: B14's summit keys that no screen word, scene, check or gate reads (grepped 10 Dec 2026). They are still computed (the
+# summit block's parity checks use them) but not written, so check.mjs's file-wide set no longer allows their numbers.
+UNREAD_KEYS = ("SUMMIT_NOW", "SUMMIT_GARBAGE_AT", "SUMMIT_TRAFFIC_AT", "SUMMIT_DARK_AT", "SUMMIT_REPORTS_N", "SUMMIT_AGENTS_N",
+               "SUMMIT_AGENTS_N_WORD", "ROAD_BEFORE_IN10", "ROAD_AFTER_IN10", "BCC_EVENT_DAYS",
+               "PLAN_DAY90_LARGE_NIGHTS", "PLAN_DAY90_CROWD_USUAL", "PLAN_DAY1_GARBAGE_TIMES", "PLAN_DAY1_LIGHT_TIMES")
 SAFE_W, SAFE_H, MARGIN = 1200, 900, 60
 DOW = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
@@ -90,25 +92,6 @@ def plain_names(const: str = "SIGNAL_NAME") -> dict[str, str]:
 
 # ---- the calendar, from the simulator itself ----
 
-def calendar(days_from: str, n_days: int) -> tuple[list[dict], str]:
-    """180 days: the monsoon and the festival days, from model/sim.py's build_calendar at the run's seed (read only)."""
-    sys.dont_write_bytecode = True  # nothing written under model/
-    sys.path.insert(0, str(ROOT / "model"))
-    import numpy as np  # noqa: E402
-    import common  # noqa: E402
-    import sim  # noqa: E402
-    if common.START.isoformat() != days_from or common.N_DAYS != n_days:
-        sys.exit(f"figs: the simulator's calendar ({common.START}, {common.N_DAYS} days) is not eval.json's history")
-    cal = sim.build_calendar(np.random.default_rng(common.SEED))
-    out = []
-    for d in range(common.N_DAYS):
-        day = common.START + timedelta(days=d)
-        code = cal["fest_name"][d]
-        if code and code not in FESTIVAL_NAME:
-            sys.exit(f"figs: festival {code!r} has no plain name")
-        out.append({"date": day.isoformat(), "monsoon": bool(cal["monsoon"][d]), "festival": FESTIVAL_NAME.get(code) if code else None})
-    return out, "model/sim.py build_calendar(default_rng(SEED)), as model/run.py runs it"
-
 
 _SIM: tuple | None = None
 
@@ -126,42 +109,6 @@ def simulated():
         s = SIM.simulate(common.SEED)
         _SIM = (s, demand_features(s), counts(s)[0])
     return _SIM
-
-
-def still_wrong(model: dict, agent: str) -> tuple[list[float], list[float], str]:
-    """How wrong the model still is after each of its trees, on every row it was trained on: the Poisson deviance of the
-    first k trees' forecast over all of the agent's place x slot x night rows of the history, for k = 1..n, against the
-    first tree's (1.0); and the share of those rows that reach each node of the first tree. Trees evaluated as web/server/model/gbm.ts does (left when the signal is at or below the threshold)."""
-    import numpy as np  # noqa: E402
-    _, X, C = simulated()
-    import common  # noqa: E402
-    a = common.AIDX[agent]
-    rows = X[a, : common.N_DAYS].reshape(-1, X.shape[-1]).astype(np.float64)
-    y = C[a].reshape(-1).astype(np.float64)
-    F = np.zeros(len(y)) + float(model.get("base", 0.0))
-    devs = []
-    share: list[float] = []
-    for n_t, t in enumerate(model["trees"]):
-        f, th, l, r, v = (np.asarray(t[k]) for k in ("f", "t", "l", "r", "v"))
-        node = np.zeros(len(y), dtype=np.int64)
-        visits = np.zeros(len(f))
-        visits[0] = len(y)
-        for _ in range(64):
-            inner = f[node] >= 0
-            if not inner.any():
-                break
-            i = node[inner]
-            go_left = rows[inner, f[i]] <= th[i]
-            node[inner] = np.where(go_left, l[i], r[i])
-            np.add.at(visits, node[inner], 1)
-        if n_t == 0:
-            share = [round(float(x) / len(y), 4) for x in visits]
-        F += v[node]
-        mu = np.exp(F)
-        dev = 2.0 * np.sum(np.where(y > 0, y * np.log(np.where(y > 0, y, 1.0) / mu), 0.0) - (y - mu))
-        devs.append(dev)
-    first = devs[0]
-    return [round(d / first, 4) for d in devs], share, f"Poisson deviance on all {len(y)} {agent} rows of the history, after each tree, against the first tree's"
 
 
 def true_rows(state: dict, names_by_id: dict[str, str], n: int = 24) -> tuple[list[dict], str]:
@@ -203,21 +150,6 @@ def true_rows(state: dict, names_by_id: dict[str, str], n: int = 24) -> tuple[li
                      "slot": common.SLOTS[sl], "date": (common.START + timedelta(days=d)).isoformat(),
                      "x": [int(v) if v == int(v) else v for v in x], "y": int(C[a, d, p, sl])})
     return rows, f"model/sim.py simulate(SEED) in memory ({int(s['n_reports']) if 'n_reports' in s else len(s['rep']['day'])} reports), checked against state.json"
-
-
-def festival_spans(cal: list[dict]) -> list[dict]:
-    spans: list[dict] = []
-    for c in cal:
-        f = c["festival"]
-        if f and spans and spans[-1]["name"] == f and date.fromisoformat(spans[-1]["to"]) + timedelta(days=1) == date.fromisoformat(c["date"]):
-            spans[-1]["to"] = c["date"]
-        elif f:
-            spans.append({"name": f, "from": c["date"], "to": c["date"]})
-    for sp in spans:
-        sp["day"] = FESTIVAL_DAY[sp["name"]]
-        if not sp["from"] <= sp["day"] <= sp["to"]:
-            sys.exit(f"figs: {sp['name']}'s day {sp['day']} is outside its span {sp['from']} to {sp['to']}")
-    return spans
 
 
 # ---- the tree ----
@@ -906,31 +838,15 @@ def main() -> None:
     def kind(mid: str) -> str:
         return mid.split(":")[0] if ":" in mid else mid
 
-    mlist = [{"id": m["id"], "agent": m["id"].split(":")[1] if ":" in m["id"] else None, "kind": kind(m["id"]), "trees": len(m["trees"])}
+    mlist = [{"id": m["id"], "agent": m["id"].split(":")[1] if ":" in m["id"] else None, "kind": kind(m["id"])}
              for m in bundle["models"]]
-    trees_total = sum(m["trees"] for m in mlist)
     nodes = tree_nodes(san, names)
-
-    # how wrong the model still is, tree after tree (beat 4's "Still wrong" bar); left out if the run fails
-    wrong: dict = {}
-    wrong_keys: dict = {}
-    try:
-        sw, share, sw_src = still_wrong(san, "sanitation")
-        wrong = {"still_wrong": sw, "still_wrong_source": sw_src}
-        # in plain words: the error left after the first tree and after the last, each as a percent of the first tree's
-        wrong_keys = {"TREE_WRONG_FIRST_PCT": str(math.floor(sw[0] * 100 + 0.5)),
-                      "TREE_WRONG_LAST_PCT": str(math.floor(sw[-1] * 100 + 0.5))}
-        for x in nodes:
-            x["share"] = share[x["id"]]
-    except Exception as e:
-        print(f"figs: warning: still wrong failed ({e}); tree.still_wrong left out", file=sys.stderr)
 
     # the history
     h = ev["history"]
-    cal, cal_src = calendar(h["from"], h["days"])
-    spans = festival_spans(cal)
-    slots = sorted({r["slot"] for r in state["rows"]})
     names_by_id = {p["id"]: p["name_en"] for p in places}
+    # B15: the rows are no longer written (no screen reads them); true_rows still runs as the simulator's parity check
+    # against the exported files, which the samples below rest on.
     try:
         rows, rows_src = true_rows(state, names_by_id)
     except Exception as e:  # the floor: state.json's rows, with no "reports that night"
@@ -939,7 +855,7 @@ def main() -> None:
     if rows_src.startswith("model/") and str(h["reports"]) not in rows_src:
         sys.exit(f"figs: the simulator's run does not match eval.json's {h['reports']} reports: {rows_src}")
 
-    # the curve: hits and the simple rule's, one source (numbers.json), checked against eval.json
+    # the curve: hits and the simple rule's, one source (numbers.json), checked against eval.json (B15: checked, not written)
     curve = []
     for c in ev["curve"]:
         d = c["checkpoint"]
@@ -950,27 +866,17 @@ def main() -> None:
     # Rang Panchami left the screen (C34); decisions.json's stored numbers stay the parity check's reference.
     n1, n90 = dec["chief"]["day1"]["numbers"], dec["chief"]["day90"]["numbers"]
 
-    tf = next(c for c in ev["curve"] if c["checkpoint"] == 1)["test"]
     keys = {
         "SIGNALS_N": str(len(feats)),
-        **{f"SIGNALS_{b.upper()}_N": str(len(ks)) for b, ks in BUCKETS},
         "MODELS_N": str(len(mlist)),
         "MODELS_DEMAND_N": str(sum(1 for m in mlist if m["kind"] == "demand")),
         "MODELS_TTF_N": str(sum(1 for m in mlist if m["kind"] == "ttf")),
         "MODELS_DOUBT_N": str(sum(1 for m in mlist if m["kind"] == "doubt")),
-        "TREES_TOTAL": thousands(trees_total),
-        "TREE_SANITATION_N": str(len(san["trees"])),
-        "TREE_QUESTIONS_N": str(sum(1 for x in nodes if "leaf" not in x)),
-        "TREE_LEAVES_N": str(sum(1 for x in nodes if "leaf" in x)),
         "HISTORY_FROM": day_str(h["from"]),
         "HISTORY_TO": day_str(h["to"]),
         "HISTORY_FROM_SHORT": day_str(h["from"]).rsplit(" ", 1)[0],
         "HISTORY_TO_SHORT": day_str(h["to"]).rsplit(" ", 1)[0],
-        "TEST_FROM": day_str(tf["from"]),
-        "TEST_TO": day_str(tf["to"]),
         "REPORTS_N": thousands(h["reports"]),
-        "ROWS_PER_AGENT": thousands(h["days"] * h["places"] * len(slots)),
-        "SLOTS_N": str(len(slots)),
         # B14 6.1: tonight joins the memory, so History holds the half year's nights and one more.
         "HISTORY_NIGHTS_WITH_TONIGHT": str(h["days"] + 1),
     }
@@ -982,8 +888,7 @@ def main() -> None:
     dup = sorted(set(skeys) & set(keys))
     if dup:
         sys.exit(f"figs: summit keys repeat round 1's: {dup}")
-    keys.update(skeys)
-    keys.update(wrong_keys)
+    keys.update({k: v for k, v in skeys.items() if k not in UNREAD_KEYS})
 
     # B15: one report, shown plainly: the bins report's history, its walk down the first tree, its ranks
     b3 = words["beats"][2]["labels"]
@@ -1036,16 +941,9 @@ def main() -> None:
         "signals": {"buckets": buckets, "names": {k: names[k] for k in flat}},
         "places": place_points(places),
         "history": {"from": h["from"], "to": h["to"], "days": h["days"], "places": h["places"], "reports": h["reports"],
-                    "slots": len(slots), "rows_per_agent": h["days"] * h["places"] * len(slots),
-                    "test": tf, "calendar_source": cal_src, "festivals": spans,
-                    "monsoon": {"from": next(c["date"] for c in cal if c["monsoon"]),
-                                "to": [c["date"] for c in cal if c["monsoon"]][-1]},
-                    "calendar": cal, "rows": rows, "rows_source": rows_src, "columns": feats,
-                    "samples": samples, "samples_source": samples_src, "tonight": tonight_row},
-        "tree": {"model": san["id"], "index": 0, "nodes": nodes, "path": path, **wrong},
+                    "columns": feats, "samples": samples, "samples_source": samples_src, "tonight": tonight_row},
+        "tree": {"model": san["id"], "index": 0, "nodes": nodes, "path": path},
         "models": mlist,
-        "trees_total": trees_total,
-        "curve": curve,
         "summit": summit,
     }
     if agent_ids:
@@ -1068,18 +966,12 @@ def main() -> None:
     print(f"figs: wrote {rel(OUT)} ({kb:.1f} KB)")
     print(f"  signals   {len(feats)} in 5 buckets: " + ", ".join(f"{b['name']} {len(b['keys'])}" for b in buckets))
     print(f"  places    {len(out['places'])}, named: " + ", ".join(NAMED.values()))
-    print(f"  history   {h['from']} to {h['to']}, {h['days']} days, {h['reports']} reports, calendar from {cal_src}")
-    print("  festivals " + "; ".join(f"{s['name']} {s['from']} to {s['to']}" for s in spans)
-          + f"; monsoon {out['history']['monsoon']['from']} to {out['history']['monsoon']['to']}")
-    print(f"  rows      {len(rows)} from {rows_src}; y: " + ", ".join(str(r["y"]) for r in rows))
-    print(f"  tree      {san['id']} tree 0: {keys['TREE_QUESTIONS_N']} questions, {keys['TREE_LEAVES_N']} leaves")
+    print(f"  history   {h['from']} to {h['to']}, {h['days']} days, {h['reports']} reports; parity rows {len(rows)} from {rows_src}")
+    print(f"  tree      {san['id']} tree 0: {sum(1 for x in nodes if 'leaf' not in x)} questions, {sum(1 for x in nodes if 'leaf' in x)} leaves")
     for x in nodes:
         if "q" in x:
             print(f"            L{x['level']} #{x['id']}: {x['q']}  [{x['signal']} > {x['at']:g}]")
-    if wrong:
-        sw = wrong["still_wrong"]
-        print(f"  wrong     after tree 1, 10, 50, 100, {len(sw)}: " + ", ".join(f"{sw[i - 1]:.3f}" for i in (1, 10, 50, 100, len(sw))))
-    print(f"  models    {len(mlist)}, trees {trees_total}")
+    print(f"  models    {len(mlist)}")
     print("  curve     " + ", ".join(f"day {c['day']} {c['hits']}/{c['of']} rule {c['rule']}" for c in curve))
     for line in parity:
         print(f"  parity    {line}")
