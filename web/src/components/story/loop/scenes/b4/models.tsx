@@ -25,10 +25,22 @@ function lines(text: string, w: number, size: number = PT.min, weight: 700 | 800
 // The layout follows the words (loop.json, FIGS's): the header block is as tall as the longer trained-for line, the row
 // under the table as tall as its own, the footer wraps if it must; the eight rows share what is left (48 to 60 each).
 const w4 = (k: string) => { try { return sayIn(4, k) } catch { return '' } }
-const TRAIN = { demand: lines(w4('trained_demand'), COL[1].w - 20), ttf: lines(w4('trained_ttf'), COL[2].w - 20), doubt: lines(w4('trained_doubt'), X1 - COL[1].x) }
-const FOOT = lines(w4('footer'), X1 - COL[0].x, PT.body, 800)
+const TRAIN = { demand: lines(w4('trained_demand'), COL[1].w - 20), ttf: lines(w4('trained_ttf'), COL[2].w - 20), doubt: lines(w4('trained_doubt'), X1 - COL[0].x) }
+/** The footer on one line if it fits (bold, else a step lighter); else whole sentences to a line, never one word alone. */
+const FOOT: { rows: string[]; weight: 700 | 800 } = (() => {
+  const f = w4('footer'), W = X1 - COL[0].x
+  if (measure(f, PT.body, 800) <= W) return { rows: [f], weight: 800 }
+  if (measure(f, PT.body, 700) <= W) return { rows: [f], weight: 700 }
+  const rows: string[] = []
+  for (const sn of f.split(/(?<=\.)\s+/)) {
+    const last = rows.length - 1
+    if (last >= 0 && measure(`${rows[last]} ${sn}`, PT.body, 800) <= W) rows[last] = `${rows[last]} ${sn}`
+    else rows.push(...(measure(sn, PT.body, 800) <= W ? [sn] : lines(sn, W, PT.body, 800)))
+  }
+  return { rows, weight: 800 }
+})()
 const TOP = TRAIN_Y + (Math.max(TRAIN.demand.length, TRAIN.ttf.length) - 1) * LH + 30
-const DOUBT_MAX = FOOT_Y - (FOOT.length - 1) * FOOT_LH - 50 - 92 - (TRAIN.doubt.length - 1) * LH
+const DOUBT_MAX = FOOT_Y - (FOOT.rows.length - 1) * FOOT_LH - 50 - 92 - (TRAIN.doubt.length - 1) * LH
 const ROW_H = Math.max(48, Math.min(60, (DOUBT_MAX - 16 - TOP) / AGENTS.length))
 const DOUBT_Y = TOP + AGENTS.length * ROW_H + 16
 const has = (kind: 'demand' | 'ttf', id: AgentId) => figs.models.some((m) => m.kind === kind && m.agent === id)
@@ -97,10 +109,10 @@ export function Seventeen({ t, S, say }: { t: number; S: number; say: (k: string
           <Words x={COL[0].x} y={DOUBT_Y + 46} text={say('doubt')} size={PT.head} weight={800} o={write(u, T2.doubt, 400)} />
           <Tick t={u} at={T2.doubt + 250} x={COL[1].x + 6} y={DOUBT_Y + 46} />
           <Cell t={u} at={T2.doubt + 550} dur={450} x={COL[1].x + 200} y={DOUBT_Y + 46} text={say('all_departments')} size={PT.body} weight={W7} w={measure(say('all_departments'), PT.body, W7)} />
-          <Para t={u} at={T2.trained[2]} x={COL[1].x} y={DOUBT_Y + 92} rows={TRAIN.doubt} />
+          <Para t={u} at={T2.trained[2]} x={COL[0].x} y={DOUBT_Y + 92} rows={TRAIN.doubt} />
         </g>
       )}
-      {FOOT.map((l, i) => <Cell key={i} t={u} at={T2.footer + i * 250} dur={500} x={COL[0].x} y={FOOT_Y - (FOOT.length - 1 - i) * FOOT_LH} text={l} size={PT.body} weight={800} w={measure(l, PT.body, 800)} />)}
+      {FOOT.rows.map((l, i) => <Cell key={i} t={u} at={T2.footer + i * 250} dur={500} x={COL[0].x} y={FOOT_Y - (FOOT.rows.length - 1 - i) * FOOT_LH} text={l} size={PT.body} weight={FOOT.weight} w={measure(l, PT.body, FOOT.weight)} />)}
     </g>
   )
 }

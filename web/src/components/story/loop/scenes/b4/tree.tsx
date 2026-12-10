@@ -203,7 +203,13 @@ export function OneTree({ t, o, say, fig }: { t: number; o: number; say: (k: str
   const n10 = safe(fig, 'SUMMIT_GARBAGE_IN10')
   const chance = maybe(4, 'chance') || (n10 && !round3.chance?.stub ? `A garbage report here on about ${n10} evenings in 10.` : '')
   const in10 = Number(round3.chance?.in10 ?? 0)
-  const ansLines = wrap(say('answer'), PT.head, 1590 - QX, 800)
+  // The answer on one line if it fits, else broken at its colon when both halves fit, else by words.
+  const ansLines = ((a: string, W: number) => {
+    if (measure(a, PT.head, 800) <= W) return [a]
+    const i = a.indexOf(': ')
+    if (i > 0 && measure(a.slice(0, i + 1), PT.head, 800) <= W && measure(a.slice(i + 2), PT.head, 800) <= W) return [a.slice(0, i + 1), a.slice(i + 2)]
+    return wrap(a, PT.head, W, 800)
+  })(say('answer'), 1590 - QX)
   return (
     <g opacity={o}>
       <Strip t={t} lit={lit} fig={fig} />
