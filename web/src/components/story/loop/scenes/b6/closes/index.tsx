@@ -248,16 +248,15 @@ function Scene({ t, life, view, uid }: SceneArgs): ReactElement {
     <g>
       {/* one element throughout, so the hold is a re-render with the end's props, never a remount */}
       <g data-cl="street"><HeldStreet t={t < STILL_AT ? t : LEN} life={t < STILL_AT || life === 0 ? life : LEN} view={view} /></g>
-      {/* The street steps back under the loop: the night closes over it, BCC still there, calm. */}
-      {/* The frame budget (gate Q7): the night is an HTML layer of its own (will-change), so its fade is the compositor's
-          and the street under it is not re-rastered at every frame of the step back. */}
-      <foreignObject x={view.x} y={view.y} width={view.w} height={view.h} style={{ pointerEvents: 'none' }}>
-        <div style={{ width: '100%', height: '100%', opacity: back, willChange: 'opacity',
-          background: `radial-gradient(closest-side, ${alpha(NIGHT, 0.86)} 55%, ${alpha(NIGHT, 0.93)} 100%)` }} />
-      </foreignObject>
+      {/* The street steps back under the loop: the night closes over it, BCC still there, calm. Two plain SVG rects, never
+          an HTML layer in a foreignObject: WebKit draws a composited foreignObject in the wrong place (bug 23113), which
+          put Safari's night over the words (DECISIONS 299). */}
+      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={NIGHT} opacity={0.86 * back} />
       <defs>
         <radialGradient id={`${uid}-cl-cap`}><stop offset={0} stopColor={NIGHT} stopOpacity={0.8} /><stop offset={1} stopColor={NIGHT} stopOpacity={0} /></radialGradient>
+        <radialGradient id={`${uid}-cl-v`}><stop offset={0.55} stopColor={NIGHT} stopOpacity={0} /><stop offset={1} stopColor={NIGHT} stopOpacity={0.5} /></radialGradient>
       </defs>
+      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={`url(#${uid}-cl-v)`} opacity={back} />
       {/* The ticks: where each fix happened, the newest brightest; they become the slips as the street steps back. */}
       {IDS.map((id, i) => {
         // each tick stays on the dimmed street until it lifts off as its slip (one after another)
