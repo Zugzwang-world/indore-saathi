@@ -133,7 +133,7 @@ export function block(start: number, words: number, land: number, stagger: numbe
 /** The header: each label in one or two lines, bottom-aligned, then the heavy rule writing in from the left. */
 export function Header({ t, at, say }: { t: number; at: number; say: (k: string) => string }) {
   // B16: the header is the table's first row for the pacing rule (data-pace="row": its full read time before the next)
-  const k = write(t, at, 600)
+  const k = write(t, at, 500)
   if (k <= 0) return null
   return (
     <g>

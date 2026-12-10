@@ -63,8 +63,9 @@ export function GroupView({ g, name, why, t, at, fade = 300 }: { g: Group; name:
   const hk = write(t, at, fade)
   return (
     <g>
-      <Words x={g.x} y={g.y + HEAD_AT.name} text={name} size={SZ.head} weight={WEIGHT.head} o={hk} pace="row" />
-      <Words x={g.x} y={g.y + HEAD_AT.why} text={why} size={SZ.why} fill={C.muted} o={hk} pace="row" />
+      {/* B16 round 2: the five names land as one (text, their read time); the question under each is read on the hold */}
+      <Words x={g.x} y={g.y + HEAD_AT.name} text={name} size={SZ.head} weight={WEIGHT.head} o={hk} />
+      <Words x={g.x} y={g.y + HEAD_AT.why} text={why} size={SZ.why} fill={C.muted} o={hk} pace="off" />
       <line x1={g.x} x2={g.x + g.w * rk} y1={g.y + HEAD_AT.rule} y2={g.y + HEAD_AT.rule} stroke={RULE_HEAD} strokeWidth={2} />
       <g data-pace="off">
         {g.sigs.map((s, j) => (

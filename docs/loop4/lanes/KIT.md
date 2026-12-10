@@ -28,6 +28,11 @@ Owns `web/src/components/story/loop/kit/info.tsx` and `info.dev.tsx`. Built from
 5. `a5f50c2` RankList: a slot `{ fold: 0, key, gap: 30 }` is empty space with no line (opens or closes as the rows move); `lines: false` keeps a fold's height and draws no line.
 - Checks: `node out/loop-4/kit/kit-check.mjs WORKTREE` (Vite SSR, no browser): 11 of 11 pass.
 
+## Request (lead, 00:48 IST, from RESULT)
+
+- Tile `together` (now the default): the tile rises and fades in over `slide` (default 500), and its mark, figure, label and origin are whole together at `at + slide`, one landing; while rising its words are data-pace="off". `together: false` keeps the old stagger over `dur`. `tileLand()` gives the landing for a cue sheet. RESULT's call with `dur={0}` lands at the same time as before (at + 500); it may now drop `dur` and set `slide`.
+- info.dev.tsx: the sheet's tiles land together, the second after the first's read time; PACE_SAMPLES gained a together tile (0 problems) and the old stagger (5 problems); paceSelfTest also checks tileLand and readMs's sign rule: 16 of 16 pass. kit-check: 14 of 14.
+
 ## Open
 
 - The lead wires `InfoSheet` into the dev page at `?info`.
@@ -47,3 +52,4 @@ Owns `web/src/components/story/loop/kit/info.tsx` and `info.dev.tsx`. Built from
 - No glow or circle anywhere in the kit: slips, notches, plates and ticks are rects and strokes (R63).
 - Sum: all of a part reaches full opacity at one moment (its landing); while sliding, the value shows at 95% at most and is data-pace="off", so the probe reads it once, where it lands.
 - RankList: a row next to a gap does not slide into it (only into a real fold); it fades where it stands.
+- Tile: `together` made the default, since only RESULT uses Tile and it had set `dur={0}` to defeat the stagger; slide defaults to 500 so its landing time does not move.

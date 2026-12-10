@@ -6,40 +6,35 @@
 // the two questions, one at a time, word for word as press 6 asks them.
 import { paceOf, type Cue, type CueSheet } from '../../kit/info'
 
-/** Ms from the step's start, at rate 1. `land`: when a row's cells (and its marks) have all landed. */
+/** Ms from the step's start, at rate 1. `land`: when a row's cells (and its marks) have all landed. B16 round 2 (the 46 s
+ *  budget, the lead 00:28): the header is 14 words (the lead's), four rows land at the row rule's floor, the fold and the
+ *  counts land as one, and tonight's row lands with its two questions as the last landing. 18.0 s. */
 export const T3 = {
-  head: 150,
-  headLand: 550,
+  head: 0,
+  headLand: 500,
   /** Each row: its sample words write (`words` for `wordsDur`), then its cells from `cells`, all landing at `land`. Row 1's
    *  words write slowly while the header is read. */
   rows: [
-    { words: 3000, wordsDur: 4300, cells: 7450, land: 7950 },
-    { words: 8450, wordsDur: 900, cells: 9400, land: 9850 },
-    { words: 10850, wordsDur: 400, cells: 11250, land: 11650 },
-    { words: 12650, wordsDur: 400, cells: 13050, land: 13450 },
-    { words: 14450, wordsDur: 400, cells: 14850, land: 15250 },
-    { words: 16250, wordsDur: 400, cells: 16650, land: 17050 },
+    { words: 1300, wordsDur: 3400, cells: 5200, land: 5600 },
+    { words: 5700, wordsDur: 500, cells: 6600, land: 7000 },
+    { words: 7100, wordsDur: 500, cells: 8000, land: 8400 },
+    { words: 8500, wordsDur: 500, cells: 9400, land: 9800 },
   ],
   /** The first rows fold into the thin rules; the last two step down under the block. */
-  fold: 17350,
+  fold: 10100,
   foldDur: 1100,
-  /** The three counts and the legend land together. */
-  count: 18450,
-  countLand: 18950,
-  /** Tonight's row: its words, then "Tonight" and its cells land together. */
-  tonightWords: 23100,
+  /** The three counts and the legend land together, as the fold settles. */
+  count: 10750,
+  countLand: 11200,
+  /** Tonight's row: its words, then "Tonight", its cells and the two questions land together (the last landing). */
+  tonightWords: 14900,
   tonightWordsDur: 600,
-  tonightCells: 23750,
-  tonightLand: 24250,
-  /** The two questions beside their "?" cells. */
-  q1: 25650,
-  q1Land: 26050,
-  q2: 27550,
-  q2Land: 27950,
-  end: 30000,
+  tonightCells: 15550,
+  tonightLand: 16000,
+  end: 18000,
 } as const
 
-const W = 'header: The report, Where, When, What was on, Weather, Reports here, the 7 days before, Reports that night, Hours to fix'
+const W = 'header: Report Where When Event Weather Last 7 days Reports that night Hours to fix'
 const row = (i: number, words: string): Cue => {
   const r = T3.rows[i]
   return { at: r.cells, dur: r.land - r.cells, words, kind: 'row', table: 'history', note: `row ${i + 1}'s cells land together` }
@@ -51,13 +46,11 @@ export const CUES: CueSheet = {
     { at: T3.head, dur: T3.headLand - T3.head, words: W.slice(8), kind: 'text', note: 'the header: the table\'s first row, its full read time' },
     ...T3.rows.map((r, i): Cue => ({ at: r.words, dur: r.wordsDur, words: '', kind: 'shape', off: true, note: `row ${i + 1}'s sample words (not read as they land)` })),
     // Rows: cells are table cells (the word budget does not count them); a row needs 1.4 s before the next.
-    row(0, ''), row(1, ''), row(2, ''), row(3, ''), row(4, ''), row(5, ''),
-    { at: T3.fold, dur: T3.foldDur, words: '', kind: 'shape', note: 'rows 1 to 4 fold into thin rules' },
-    { at: T3.count, dur: T3.countLand - T3.count, words: '180 days 56 places 20,155 reports Highlighted: real places and dates. Reports simulated.', kind: 'text', note: 'the counts and the legend, together' },
+    ...T3.rows.map((_, i) => row(i, '')),
+    { at: T3.fold, dur: T3.foldDur, words: '', kind: 'shape', note: 'rows 1 and 2 fold into thin rules' },
+    { at: T3.count, dur: T3.countLand - T3.count, words: '180 days 56 places 20,155 reports Highlighted: real places and dates. Reports simulated.', kind: 'text', note: 'the counts and the legend, together, as the fold settles' },
     { at: T3.tonightWords, dur: T3.tonightWordsDur, words: '', kind: 'shape', off: true, note: "tonight's sample words" },
-    { at: T3.tonightCells, dur: T3.tonightLand - T3.tonightCells, words: '', kind: 'row', table: 'history', note: 'Tonight and its cells, the two "?" among them' },
-    { at: T3.q1, dur: T3.q1Land - T3.q1, words: 'Reports tonight?', kind: 'text' },
-    { at: T3.q2, dur: T3.q2Land - T3.q2, words: 'Hours to fix?', kind: 'text' },
+    { at: T3.tonightCells, dur: T3.tonightLand - T3.tonightCells, words: 'Tonight Reports tonight? Hours to fix?', kind: 'text', note: 'tonight\'s row, its two "?" cells and their questions: the last landing' },
   ] as Cue[]).sort((a, b) => a.at - b.at),
 }
 
