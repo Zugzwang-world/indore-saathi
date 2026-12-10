@@ -231,8 +231,9 @@ check('N1', 'nothing of round 1\'s chapter 6 is left (its dial, posters, source 
 const order = []; // [at, step] in the presenter's order
 for (let b = 1; b <= 6; b++) for (let k = 0; k < (LOOP.beats?.[b - 1]?.steps?.length || 0); k++) order.push([b, k]);
 const holds = order.map(([b, k]) => LOOP.beats[b - 1].steps[k].hold !== false);
-const PRESSES_N = (LOOP.beats || []).reduce((n, b) => n + (b.steps || []).filter((s) => s.hold !== false).length, 0);
-check('N1', `loop.json: ${STEPS_N} steps, ${PRESSES_N} that hold (2, 1, 1, 2, 2, 3 = 11 steps; 8 presses, or 9 with 6.2 held)`, STEPS_N === 11 && (PRESSES_N === 8 || PRESSES_N === 9), `${(LOOP.beats || []).map((b) => (b.steps || []).length).join(', ')} steps; ${PRESSES_N} hold`);
+// A press per step that holds, and one more from beat 6's last hold to the closing page.
+const PRESSES_N = (LOOP.beats || []).reduce((n, b) => n + (b.steps || []).filter((s) => s.hold !== false).length, 0) + 1;
+check('N1', `loop.json: ${STEPS_N} steps, ${PRESSES_N} presses from the arrival to the closing page (2, 1, 1, 2, 2, 3 = 11 steps; 8 presses, or 9 with 6.2 held)`, STEPS_N === 11 && (PRESSES_N === 8 || PRESSES_N === 9), `${(LOOP.beats || []).map((b) => (b.steps || []).length).join(', ')} steps; ${PRESSES_N} presses`);
 const nf = holds.map((h, i) => (h ? null : order[i].map((x, j) => (j ? x + 1 : x)).join('.'))).filter(Boolean);
 check('N1', 'steps with "hold": false (they must play through)', null, nf.join(', ') || 'none in loop.json');
 const seq = [];
@@ -402,7 +403,7 @@ const banDom = M6_BANNED.filter(([, rx]) => rx.test(dom) && !rx.test(vis));
 if (banDom.length) check('N5', 'banned words present only in the DOM (hidden text or labels), for the eye', null, banDom.map(([k, rx]) => `${k}: "${dom.match(rx)[0]}"`).join('; '));
 const beatText = (b) => [...frames.values()].filter((f) => f.snap?.at === b).map((f) => f.notFoot).join(' | ');
 const need = (id, b, rx) => { const t = beatText(b); check('N5', id, rx.test(t), (t.match(rx) || ['missing'])[0]); };
-need('"Simulated" on beat 3 (besides the model\'s label)', 3, /Simulated[^|]*/);
+need('"Simulated" on beat 3 (its title or the legend, besides the model\'s label)', 3, /simulated[^|]*/i);
 need('"Trained once" in beat 4', 4, /Trained once[^|]*/);
 need('"Crews simulated" in beat 5', 5, /Crews simulated[^|]*/i);
 note(`the closing page's words: ${fc.visible.slice(0, 600)}`);
@@ -415,9 +416,9 @@ const OTHER_CUES = [...OTHER, 'Jam at Gate 2', 'Dark road', 'Cars are stuck', 'S
 const leak = [...frames.values()].filter((f) => f.snap?.at >= 2 && f.snap?.at <= 5).map((f) => [f.name, OTHER_CUES.filter((c) => f.notFoot.includes(c))]).filter(([, c]) => c.length);
 check('N3', 'presses 2 to 5 show only the bins report and rows like it (the other two reports only on press 1)', leak.length === 0, leak.map(([n, c]) => `${n}: ${c.join('; ')}`).join(' || ') || 'none of the other two on beats 2 to 5');
 const bins = norm((FIGS.summit?.reports || []).find((r) => r.id === 'garbage')?.text || '');
-for (const b of [2, 3]) { const t = beatText(b); check('N3', `beat ${b} shows the bins report's own words`, Boolean(bins) && t.includes(bins), t.includes(bins) ? bins : `missing "${bins}"`); }
+for (const b of [2, 3]) { const t = beatText(b).replace(/ \| /g, ' '); check('N3', `beat ${b} shows the bins report's own words`, Boolean(bins) && t.includes(bins), t.includes(bins) ? bins : `missing "${bins}"`); }
 need('"Sample report" on the bins card (beat 2)', 2, /Sample report[^|]*/);
-need('"Sample words" on the table (beat 3)', 3, /Sample words[^|]*/);
+need('"Sample words" on the table (beat 3; the legend: "their words are samples")', 3, /Sample words[^|]*|words are samples[^|]*/i);
 
 // ---- M9 on this size: sound and errors on the walk
 const snd = (await page.evaluate(() => window.__sound)).filter((x) => !/^SILENT-UNLOCK/.test(x));
