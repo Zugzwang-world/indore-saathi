@@ -156,7 +156,7 @@
         "count_c7": "7 evenings",
         "count_c28": "28 evenings",
         "count_c7_place": "7 days",
-        "more_than": "more than",
+        "more_than": ">",
         "expected_here": "reports expected tonight",
         "before_report": "without tonight's report",
         "trees": "many trees, added",
@@ -182,7 +182,7 @@
         {
           "id": "climb",
           "name": "The climb",
-          "title": "{{BINS_EXPECTED_AFTER}} moves the chief's list",
+          "title": "The forecast moves the chief's list",
           "line": "",
           "rate": 1,
           "hold": true

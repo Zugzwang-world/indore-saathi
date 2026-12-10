@@ -58,8 +58,8 @@ export const STRIP_PARTS = tryKey('strip').split('·').map((s) => s.trim()).filt
 export const COUNTS = B.counts.map((c) => ({ ...c, label: tryKey(`count_${c.key}`) || c.name }))
 /** A gauge's count, by its key: the same short name the strip writes. */
 export const countName = (i: number) => COUNTS.find((c) => c.key === gauges[i].key)?.label ?? ''
-/** The gauge's threshold: "more than 9" on the first, the number alone on the rest ("more than" said once). */
-export const tickWords = (i: number) => (i === 0 ? `${tryKey('more_than')} ${gauges[i].more_than}` : String(gauges[i].more_than))
+/** The gauge's threshold with its sign, "> 9" (loop.json `more_than` is the sign: a sign is not a word, R79). */
+export const tickWords = (i: number) => `${tryKey('more_than')} ${gauges[i].more_than}`
 export const answerWord = (i: number) => tryKey(gauges[i].answer === 'yes' ? 'yes' : 'no')
 /** Everything check i lands at once: its count's name, its threshold, tonight's value, Yes or No. */
 const checkWords = (i: number) => `${countName(i)} ${tickWords(i)} ${gauges[i].value} ${answerWord(i)}`
@@ -71,6 +71,8 @@ export const listSize = () => {
 const SA = B.sums.after, SB = B.sums.before
 const sumWords = `${SA.expected} ${tryKey('s_expected')} × ${SA.severity} ${tryKey('s_severity')} × ${SA.factor} ${tryKey('s_open')} = ${SA.priority} ${tryKey('s_priority')}`
 const beforeWords = `${tryKey('s_before')} ${SB.expected} × ${SB.severity} × ${SB.factor} = ${SB.priority}`
+/** Press 5's two travels from press 4's end frame, each at least 0.9 s and long enough to show on a 1 s sheet. */
+export const CARRY = { after: 1400, before: 1600 }
 
 // ---- press 4, one-tree ---------------------------------------------------------------------------------------------------
 
@@ -92,10 +94,11 @@ export const ONE: Timed = lay('one-tree', [
 /** The sum's parts all start together and land together (KIT's Sum: per-part `at`, `productAt`; sumTimes() gives it). */
 export const SUM_SLIDE = 600
 export const CLIMB: Timed = lay('climb', [
-  { id: 'move', kind: 'travel', dur: 1000, note: 'press 4 steps back to the top left, dim but whole; its answer travels into the sum\'s first place' },
-  { id: 'sevrow', kind: 'text', dur: 1000, with: 'move', off: true, note: 'the seven departments\' weights write in under the sum, Sanitation\'s lit (context, data-pace off)' },
-  { id: 'sum', kind: 'text', dur: SUM_SLIDE, words: `${sumWords} ${beforeWords}`, note: 'the sum lands whole: 2 slides up from Sanitation\'s weight, 1.2 from our report slip, = 0.49; the sum before the report, faint, labelled "before", with it' },
-  { id: 'list', kind: 'text', dur: 500, tail: true, words: `${tryKey('list')} ${B.cell.rank.before} ${SB.priority}`, note: 'the chief\'s list: our row at 69 with 0.36 among its real neighbours (their rows, and our row\'s place words, are context: data-pace off)' },
+  { id: 'carry', kind: 'travel', dur: CARRY.after, note: 'press 4 steps back to the top left as its 0.20 travels from its answer line into the sum\'s first place; "reports expected tonight" and "0.18 without tonight\'s report" stay where they were' },
+  { id: 'sevrow', kind: 'text', dur: CARRY.after, with: 'carry', off: true, note: 'the seven departments\' weights write in under the sum, Sanitation\'s lit (context, data-pace off)' },
+  { id: 'sum', kind: 'text', dur: SUM_SLIDE, words: sumWords, note: 'the sum lands whole: 0.20 gains its third decimal, 0.203; 2 slides up from Sanitation\'s weight, 1.2 from our report slip, = 0.49; "reports expected tonight" then fades' },
+  { id: 'before', kind: 'text', dur: CARRY.before + SUM_SLIDE, tail: true, words: beforeWords, note: '0.18 travels from its line into the before sum (1.6 s) and the before sum lands with it, labelled "before", 0.18 gaining its third decimal, 0.180; its line then fades, and the press 4 panel fades away' },
+  { id: 'list', kind: 'text', dur: 500, tail: true, words: `${tryKey('list')} ${B.cell.rank.before}`, note: 'the chief\'s list: our row at 69 among its real neighbours (their rows, our row\'s place words and its 0.36, the before sum\'s just read, are context: data-pace off)' },
   { id: 'rows', kind: 'row', dur: 500, with: 'list', off: true, table: 'list', note: 'the neighbours\' rows (data-pace off)' },
   { id: 'climb', kind: 'travel', dur: 1800, tail: true, note: 'our bar grows from 0.36 to 0.49 as the row climbs past the rows between, which slide down one each; the rank ticks 69 to 45' },
   { id: 'arrive', kind: 'text', dur: 100, words: `${B.cell.rank.after} ${SA.priority} ${B.cell.rank.before} ${listSize()}`, note: 'the row at rest at 45 with 0.49, the faint amber 69 it left, and the list\'s size as its product, as one landing' },

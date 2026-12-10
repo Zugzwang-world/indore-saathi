@@ -12,8 +12,8 @@ import { C, clamp01, ease } from '../../engine/kit'
 import { Bar, Fly, RankList, Slip, Sum, sumLayout, type RankSlot, type SumFactor } from '../../kit/info'
 import { PT, WEIGHT, Words, est, write } from '../../kit/plain'
 import { hoursOf } from '../../words'
-import { CLIMB, ONE, SUM_SLIDE, dept, listSize } from './cues'
-import { ANSWER, OneTree } from './one'
+import { CARRY, CLIMB, ONE, SUM_SLIDE, dept, listSize } from './cues'
+import { OneTree, answerLines } from './one'
 
 const B = round4.bins
 const say4 = (say: (k: string) => string, k: string) => { try { return say(k) } catch { return '' } }
@@ -25,12 +25,14 @@ const BACK = { x: 22, y: 16, s: 0.34 }
 const SUM = { x: 604, y: 96, size: PT.big }
 const SA = B.sums.after, SB = B.sums.before
 /** Under the sum: the seven departments' weights (severity_of), two lines, Sanitation's lit: where the "2" comes from. */
-const SEV = { x: SUM.x, y: 250, lineH: 38, gap: 40 }
-const BEFORE_Y = 340
+const SEV = { x: SUM.x, y: 250, lineH: 42, gap: 40 }
+const BEFORE_Y = 342
 
 // ---- the list (bottom); a margin on its left for the rank our row left and its trail ----------------------------------------
 const LIST = { x: 100, y: 404, w: 1470, rowH: 40, foldH: 5, head: 386 }
-const COLS = { rank: 92, dept: 122, place: 352, slot: 700, bar: 950, barW: 420, value: 1392 }
+const COLS = { rank: 92, dept: 122, place: 352, slot: 700, bar: 960, barW: 410, value: 1392 }
+/** Our row's value is read from the moment it climbs (it lands as 0.49 with the row at rest). */
+const arrivedOrMoving = (t: number) => t > CLIMB.at('climb')
 const MARGIN = { label: 62, line: 80 }
 /** The bars' scale: priority 0 to 0.55 over barW (every row on the slice is under it). */
 const SCALE = 0.55
@@ -78,9 +80,12 @@ function Trail({ t }: { t: number }) {
 }
 
 export function Climb({ t, say }: { t: number; say: (k: string) => string }) {
-  const kb = write(t, CLIMB.at('move'), CLIMB.cue('move').dur)
+  const carryAt = CLIMB.at('carry'), carryEnd = CLIMB.end('carry')
+  const kb = write(t, carryAt, CARRY.after)
   const tx = BACK.x * kb, ty = BACK.y * kb, s = 1 - (1 - BACK.s) * kb
   const words = 1 - write(t, 0, 450)
+  // once both figures have left it, the stepped-back panel fades away
+  const panel = 1 - write(t, CLIMB.end('before'), 700)
   const kc = clamp01((t - CLIMB.at('climb')) / CLIMB.cue('climb').dur)
   const list = write(t, CLIMB.end('list') - 450, 450)
   const listHead = say4(say, 'list')
@@ -95,25 +100,36 @@ export function Climb({ t, say }: { t: number; say: (k: string) => string }) {
   factors[0].from = { x: L.centres[0], y: SUM.y }
   factors[1].from = sevFrom()
   factors[2].from = { x: L.centres[2], y: nameY + 18 + 30 }
-  const fig = B.cell.s.expected.after
+  // the sum before the report: 0.18 travels into its first place, then it lands whole
+  const bAt = CLIMB.at('before') + CARRY.before, bLanded = CLIMB.end('before')
+  const bFactors: SumFactor[] = [{ value: SB.expected, name: '', at: bAt }, { value: SB.severity, name: '', at: bAt }, { value: SB.factor, name: '', at: bAt }]
+  const BL = sumLayout({ x: SUM.x, factors: bFactors, product: SB.priority, size: PT.head })
+  const A = answerLines(say)
   const before = say4(say, 's_before')
   return (
     <g>
-      {/* Press 4, stepping back: its words fade, its drawing stays, dim but whole. */}
-      <g transform={`translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${s.toFixed(4)})`}>
-        {words > 0 && <g opacity={words}><OneTree t={ONE.len} say={say} /></g>}
-        <g opacity={(1 - words) * (1 - 0.5 * kb)}><OneTree t={ONE.len} say={say} bare /></g>
-      </g>
-      {/* The answer travels into the sum as the picture steps back. */}
-      <Fly text={fig} x0={ANSWER.x + est(fig, PT.title, WEIGHT.big) / 2} y0={ANSWER.y} x1={L.centres[0]} y1={SUM.y} t={t} at={CLIMB.at('move')} dur={CLIMB.cue('move').dur} size={PT.title} size1={SUM.size} weight={WEIGHT.big} arc={60} />
-      {/* where it landed, until the sum's first factor has taken its place */}
-      {t >= CLIMB.end('move') && <Words x={L.centres[0]} y={SUM.y} text={fig} size={SUM.size} weight={WEIGHT.big} tone="bright" anchor="middle" o={1 - write(t, sumAt, 250)} pace="off" />}
+      {/* Press 4, stepping back: its words fade, its drawing stays, dim but whole, until both figures have left it. */}
+      {panel > 0 && (
+        <g transform={`translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${s.toFixed(4)})`} opacity={panel}>
+          {words > 0 && <g opacity={words}><OneTree t={ONE.len} say={say} held /></g>}
+          <g opacity={(1 - words) * (1 - 0.5 * kb)}><OneTree t={ONE.len} say={say} bare /></g>
+        </g>
+      )}
+      {/* Press 4's answer lines stay where they were, whole, until their figures have landed in the sums. */}
+      <Words x={A.labelX} y={A.labelY} text={A.label} size={PT.head} weight={WEIGHT.head} tone="plain" o={1 - write(t, landed, 400)} />
+      {t < CLIMB.at('before') && <Words x={A.b0X} y={A.beforeY} text={A.b0} size={PT.body} tone="plain" />}
+      <Words x={A.restX} y={A.beforeY} text={A.rest} size={PT.body} tone="plain" o={1 - write(t, bLanded, 400)} />
+      <Slip x={A.slipX} y={A.slipY} size={42} bright o={1 - write(t, bLanded, 400)} />
+      {/* 0.20 travels into the sum as the picture steps back, and gains its third decimal as the sum lands. */}
+      <Fly text={A.fig} x0={A.figX + A.figW / 2} y0={A.figY} x1={L.centres[0]} y1={SUM.y} t={t} at={carryAt} dur={CARRY.after} size={PT.title} size1={SUM.size} weight={WEIGHT.big} arc={60} />
+      {t >= carryEnd && <Words x={L.centres[0]} y={SUM.y} text={A.fig} size={SUM.size} weight={WEIGHT.big} tone="bright" anchor="middle" o={1 - write(t, sumAt, 250)} pace="off" />}
       <Severity t={t} sevX={L.centres[1]} />
       <Sum x={SUM.x} y={SUM.y} size={SUM.size} t={t} at={sumAt} productAt={sumAt} slide={SUM_SLIDE} factors={factors} product={SA.priority} productName={say4(say, 's_priority')} />
-      {/* The sum before the report, faint, labelled: it lands with the sum, as one. */}
-      <Words x={SUM.x - 18} y={BEFORE_Y} text={before} size={PT.body} tone="plain" anchor="end" o={0.85 * write(t, landed - 450, 450)} />
-      <Sum x={SUM.x} y={BEFORE_Y} size={PT.head} t={t} at={sumAt} step={0} slide={SUM_SLIDE} back={1}
-        factors={[{ value: SB.expected, name: '' }, { value: SB.severity, name: '' }, { value: SB.factor, name: '' }]} product={SB.priority} />
+      {/* Then 0.18 travels into the sum before the report, and gains its third decimal as that sum lands, labelled. */}
+      <Fly text={A.b0} x0={A.b0X + A.b0W / 2} y0={A.beforeY} x1={BL.centres[0]} y1={BEFORE_Y} t={t} at={CLIMB.at('before')} dur={CARRY.before} size={PT.body} size1={PT.head} weight={WEIGHT.head} arc={50} />
+      {t >= bAt && <Words x={BL.centres[0]} y={BEFORE_Y} text={A.b0} size={PT.head} weight={WEIGHT.big} tone="plain" anchor="middle" o={0.8 * (1 - write(t, bAt, 250))} pace="off" />}
+      <Words x={SUM.x - 18} y={BEFORE_Y} text={before} size={PT.head} tone="plain" anchor="end" o={write(t, bLanded - 450, 450)} />
+      <Sum x={SUM.x} y={BEFORE_Y} size={PT.head} t={t} at={bAt} productAt={bAt} slide={SUM_SLIDE} back={0.55} factors={bFactors} product={SB.priority} />
       {/* The chief's list; its size, as a product, lands with the row at rest. */}
       {list > 0 && <Words x={LIST.x} y={LIST.head} text={listHead} size={PT.head} weight={WEIGHT.head} tone="plain" o={list} />}
       <Words x={LIST.x + est(listHead, PT.head, WEIGHT.head) + 36} y={LIST.head} text={listSize()} size={PT.body} tone="plain" o={write(t, CLIMB.end('arrive') - 450, 450)} />
@@ -133,16 +149,16 @@ function sevLayout() {
   return items.map((d, i) => {
     const line = i < half ? 0 : 1
     const before = items.slice(line ? half : 0, i)
-    const x = SEV.x + before.reduce((s, e) => s + est(e.name, PT.min, WEIGHT.body) + 14 + est(String(e.severity), PT.min, WEIGHT.head) + SEV.gap, 0)
+    const x = SEV.x + before.reduce((s, e) => s + est(e.name, PT.body, WEIGHT.body) + 14 + est(String(e.severity), PT.body, WEIGHT.head) + SEV.gap, 0)
     const y = SEV.y + line * SEV.lineH
-    const nw = est(d.name, PT.min, WEIGHT.body), w = nw + 14 + est(String(d.severity), PT.min, WEIGHT.head)
+    const nw = est(d.name, PT.body, WEIGHT.body), w = nw + 14 + est(String(d.severity), PT.body, WEIGHT.head)
     return { ...d, x, y, nw, w }
   })
 }
 const SEV_ITEMS = sevLayout()
 function sevFrom() {
   const d = SEV_ITEMS.find((e) => e.on)
-  return d ? { x: d.x + d.nw + 14 + est(String(d.severity), PT.min, WEIGHT.head) / 2, y: d.y } : { x: SUM.x, y: SEV.y }
+  return d ? { x: d.x + d.nw + 14 + est(String(d.severity), PT.body, WEIGHT.head) / 2, y: d.y } : { x: SUM.x, y: SEV.y }
 }
 
 /** The seven departments' weights, two lines, Sanitation's lit, with a line up to "severity": context (data-pace off). */
@@ -154,12 +170,12 @@ function Severity({ t, sevX }: { t: number; sevX: number }) {
   const lk = write(t, CLIMB.end('sum') - 300, 300)
   return (
     <g opacity={k}>
-      {lit && lk > 0 && <path d={`M${lit.x + lit.w / 2} ${lit.y - 28} V${lit.y - 44} H${sevX} V${nameY + 10}`} fill="none" stroke={alpha(C.accent, 0.6)} strokeWidth={2} strokeLinejoin="round" opacity={lk} />}
+      {lit && lk > 0 && <path d={`M${lit.x + lit.w / 2} ${lit.y - 30} V${lit.y - 44} H${sevX} V${nameY + 10}`} fill="none" stroke={alpha(C.accent, 0.6)} strokeWidth={2} strokeLinejoin="round" opacity={lk} />}
       {SEV_ITEMS.map((d) => (
         <g key={d.agent}>
-          {d.on && <rect x={d.x - 10} y={d.y - 27} width={d.w + 20} height={36} rx={8} fill={alpha(C.accent, 0.16)} stroke={alpha(C.accent, 0.5)} strokeWidth={1.5} />}
-          <Words x={d.x} y={d.y} text={d.name} size={PT.min} tone={d.on ? 'bright' : 'quiet'} pace="off" />
-          <Words x={d.x + d.nw + 14} y={d.y} text={String(d.severity)} size={PT.min} weight={WEIGHT.head} tone={d.on ? 'bright' : 'quiet'} pace="off" />
+          {d.on && <rect x={d.x - 10} y={d.y - 29} width={d.w + 20} height={39} rx={8} fill={alpha(C.accent, 0.16)} stroke={alpha(C.accent, 0.5)} strokeWidth={1.5} />}
+          <Words x={d.x} y={d.y} text={d.name} size={PT.body} tone={d.on ? 'bright' : 'quiet'} pace="off" />
+          <Words x={d.x + d.nw + 14} y={d.y} text={String(d.severity)} size={PT.body} weight={WEIGHT.head} tone={d.on ? 'bright' : 'plain'} pace="off" />
         </g>
       ))}
     </g>
@@ -170,9 +186,11 @@ function Severity({ t, sevX }: { t: number; sevX: number }) {
  *  and its priority are read (data-pace row); its place words, and every other row, are context (off). */
 function Row({ r, t, x, y, ours, rank }: { r: ClimbMove; t: number; x: number; y: number; ours: boolean; rank: number }): ReactNode {
   const dx = x - LIST.x
-  const by = y + LIST.rowH / 2, ty = by + PT.min * 0.36
+  const by = y + LIST.rowH / 2, ty = by + PT.min * 0.36, tb = by + PT.body * 0.36
   const tone = ours ? 'bright' : 'plain'
   const read = ours ? 'row' : 'off'
+  // our row's 0.36 is the before sum's, just read: context until it lands as 0.49
+  const readValue = ours && arrivedOrMoving(t) ? 'row' : 'off'
   const climb = CLIMB.at('climb'), arrived = t >= CLIMB.end('climb')
   const value = ours ? (arrived ? r.s.after : r.s.before) : r.s.after
   const X = (c: number) => LIST.x + dx + c
@@ -180,14 +198,14 @@ function Row({ r, t, x, y, ours, rank }: { r: ClimbMove; t: number; x: number; y
   return (
     <g opacity={moving ? 0.9 : 1}>
       {ours && <rect x={X(0)} y={y + 2} width={LIST.w} height={LIST.rowH - 4} rx={8} fill={alpha(C.accent, 0.14)} />}
-      <Words x={X(COLS.rank)} y={ty} text={String(rank)} size={PT.min} weight={WEIGHT.head} tone={ours ? 'bright' : 'quiet'} anchor="end" pace={read} />
+      <Words x={X(COLS.rank)} y={tb} text={String(rank)} size={PT.body} weight={WEIGHT.head} tone={ours ? 'bright' : 'plain'} anchor="end" pace={read} />
       <Words x={X(COLS.dept)} y={ty} text={dept(r.agent)} size={PT.min} tone={tone} pace="off" />
       <Words x={X(COLS.place)} y={ty} text={r.place} size={PT.min} tone={tone} pace="off" />
-      <Words x={X(COLS.slot)} y={ty} text={hoursOf(r.slot)} size={PT.min} tone={ours ? 'bright' : 'quiet'} pace="off" />
+      <Words x={X(COLS.slot)} y={tb} text={hoursOf(r.slot)} size={PT.body} tone={ours ? 'bright' : 'plain'} pace="off" />
       {ours && t >= climb
         ? <Bar x={X(COLS.bar)} y={by} w={COLS.barW} h={16} value={r.priority.after} from={r.priority.before} max={SCALE} t={t} at={climb} dur={CLIMB.cue('climb').dur} track />
         : <Bar x={X(COLS.bar)} y={by} w={COLS.barW} h={16} value={r.priority.before} max={SCALE} t={t} at={CLIMB.end('list') - 450} dur={450} color={ours ? C.accent : alpha(C.fg, 0.5)} track />}
-      <Words x={X(COLS.value)} y={ty} text={value} size={PT.min} weight={WEIGHT.head} tone={tone} pace={read} />
+      <Words x={X(COLS.value)} y={ty} text={value} size={PT.min} weight={WEIGHT.head} tone={tone} pace={readValue} />
     </g>
   )
 }
