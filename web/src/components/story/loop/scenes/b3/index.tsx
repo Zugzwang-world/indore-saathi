@@ -14,7 +14,10 @@ import { BODY, Header, NCOL, PAD, ROW_H, Row, Rule, SIZE, W, X0, block, cellsOf,
 import { T3 } from './cues'
 
 const ids = stepsOf(3).map((s) => s.id)
-const ROWS: HistRow[] = round3.history.samples.slice(0, 6)
+// B16 round 2 (the 46 s budget): four rows land, at the row rule's floor; the two that fold are the first two samples, the
+// two kept are the last two (the end frame's rows are unchanged)
+const ALL = round3.history.samples
+const ROWS: HistRow[] = ALL.length > 4 ? [...ALL.slice(0, 2), ...ALL.slice(-2)] : ALL
 const TONIGHT: HistRow = round3.history.tonight
 /** The rows that stay readable on the end frame: the last two, nearest tonight. The ones before fold into the rules. */
 const KEEP = Math.min(2, ROWS.length)
@@ -40,7 +43,7 @@ const FOLD = T3.foldDur
 const COUNT_AT = T3.count
 const TONIGHT_AT = T3.tonightWords
 const TONIGHT_PLAN = rowPlan(T3.tonightWords, T3.tonightWordsDur, T3.tonightCells, T3.tonightLand)
-const FIGURE_AT = T3.q2Land
+const FIGURE_AT = T3.tonightLand
 const END = T3.end
 
 // ---- the end frame's geometry (safe-area units)
@@ -93,8 +96,8 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
   const moved = t >= FOLD_AT
   // the two "?" cells (C71) and their questions, word for word as press 6 asks them
   const Q = [
-    { c: 6, text: say('q_reports'), at: T3.q1, land: T3.q1Land },
-    { c: 7, text: say('q_fix'), at: T3.q2, land: T3.q2Land },
+    { c: 6, text: say('q_reports'), at: T3.tonightCells, land: T3.tonightLand },
+    { c: 7, text: say('q_fix'), at: T3.tonightCells, land: T3.tonightLand },
   ]
   return (
     <g>
@@ -142,10 +145,10 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
       {/* "Tonight" lands with its row's cells (one landing) */}
       {tonight && <Words x={X0 + PAD} y={TONIGHT_TOP - 16} text={tonight} size={PT.body} weight={WEIGHT.head} tone="bright" pace="row" o={write(t, T3.tonightCells, T3.tonightLand - T3.tonightCells)} />}
       <Row t={t} cells={cellsOf(TONIGHT, w3, TONIGHT.words || say('words_1'))} p={TONIGHT_PLAN} top={TONIGHT_TOP} bright />
-      {/* the two empty cells, boxed in amber; each question lands under its own, one at a time (C71) */}
+      {/* the two empty cells, boxed in amber, each question under its own: they land with tonight's row (C71) */}
       {Q.map(({ c, text, at, land }, i) => {
         const x = colX(c), w = colW(c)
-        const box = write(t, T3.tonightLand, 300)
+        const box = write(t, T3.tonightCells, T3.tonightLand - T3.tonightCells)
         const k = write(t, at, land - at)
         const y = TONIGHT_TOP + ROW_H + 44 + i * 50
         return (
