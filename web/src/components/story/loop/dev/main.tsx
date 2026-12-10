@@ -70,6 +70,14 @@ const trialMods = import.meta.glob<{ default?: TrialFrame; TrialFrame?: TrialFra
 // ART's colour script (loop/art/script.tsx: ColourScript, COLOUR_SCRIPT): ?script, and a strip above ?board.
 const scriptMods = import.meta.glob<{ ColourScript?: ComponentType<Record<string, unknown>>; default?: ComponentType<Record<string, unknown>> }>('../art/script.tsx', { eager: true })
 const ColourScript = (() => { const m = Object.values(scriptMods)[0]; return m?.ColourScript ?? m?.default })()
+// B16: KIT's infographic sheet (loop/kit/info.dev.tsx, default export InfoSheet({ t })): ?info[&t=ms]. Found by glob, so the
+// page never breaks while it is missing.
+const infoMods = import.meta.glob<{ default?: ComponentType<{ t: number }> }>('../kit/info.dev.tsx', { eager: true })
+const InfoSheet = Object.values(infoMods)[0]?.default
+function InfoPage() {
+  const t = Number(q.get('t') ?? 60000)
+  return InfoSheet ? <div className="dv-board" style={{ background: '#16122a' }}><svg viewBox="0 0 1600 900" style={{ width: '100%', display: 'block' }}><InfoSheet t={t} /></svg></div> : <p className="dv-note">No loop/kit/info.dev.tsx yet.</p>
+}
 
 function useArrows() {
   useEffect(() => {
@@ -167,7 +175,7 @@ function StillScreen({ at, step, t: tAt }: { at: number; step: number; t?: numbe
     <div className="dv-screen lp-stage" style={{ width: W, height: H, ['--lp-band' as string]: `${m.band}px`, ['--lp-thumb' as string]: `${m.thumb}px`, ['--lp-foot' as string]: `${m.foot}px` }}>
       <div className="lp-scenebox" style={{ left: 0, width: W }}><BeatDrawing at={at} t={end} step={step} life={0} view={view} uid={`st${at}-${step}`} /><EdgeBox k={edgeOf({ at, step, t: end })} /></div>
       <GrainBox />
-      <div className="lp-band"><div className="lp-band-words"><h3 className="lp-title">{titleOf(at)}</h3><p className="lp-line">{lineOf(at, step)}</p></div></div>
+      <div className="lp-band"><div className="lp-band-words"><h3 className="lp-title">{titleOf(at, step)}</h3><p className="lp-line">{lineOf(at, step)}</p></div></div>
       <div className="lp-ring" style={{ left: rb.x - rb.d / 2, top: rb.y - rb.d / 2, width: rb.d, height: rb.d }}><Ring k={k} at={at <= 5 ? at : 6} state="held" life={0} years={years} yearsLit={ringYearsLit(held)} quiet={ringQuiet(held)} yearRow={ringYears(held)} /></div>
     </div>
   )
@@ -380,6 +388,7 @@ function Dev() {
   if (q.has('sets')) return <Sets />
   if (q.has('ring')) return <RingPage />
   if (q.has('kit')) return <KitPage />
+  if (q.has('info')) return <InfoPage />
   if (q.has('trial')) return <TrialPage />
   if (q.has('chapter')) return <Chapter />
   return <Index />

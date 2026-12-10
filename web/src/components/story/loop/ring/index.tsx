@@ -13,7 +13,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElemen
 import { fig, say, words } from '../figs'
 import { BRASS, LABEL, NIGHT, WOOD, mixLab } from '../art'
 import { Glow, Lights } from '../kit'
-import { ARRIVE, BOX, PERIOD, band, clamp01, lerp, lightDeg, near, ringGeom, sinceStop, smooth, stopDeg, STOPS_N, YEARS_X, YEARS_Y } from './geom'
+import { ARRIVE, BOX, LAP_REST, LAP_TRAVEL, PERIOD, band, clamp01, lapDeg, lerp, lightDeg, near, ringGeom, sinceStop, smooth, stopDeg, STOPS_N, YEARS_X, YEARS_Y } from './geom'
 import { Citizen, Electrician, Ladder, POSE, SanitationCrew, TrafficPolice, alive, phoneSpot, walkersAt, type Pose } from '../cast'
 import { HALL } from './skyline'
 import { RC } from './palette'
@@ -255,14 +255,20 @@ export function Ring(p: RingProps): ReactElement {
   const reacts = (p.at === 0 && b !== undefined) || p.react === true
   // the arrival: after its first lap the light rests at Report, dimmed (the page holds; the press goes on)
   const rests = p.at === 0 && b !== undefined
-  const headAt = (ago: number) => (b !== undefined && b - ago < BUILD_END ? buildDeg(b - ago) : rests && sl - ago >= PERIOD ? 270 : lightDeg(sl - ago, speed))
+  // B16 CLOSE: with a scene's own hits (press 8's closing lap) the light goes where the hits say, one lap, then home
+  const hits = b === undefined ? p.hits : undefined
+  const headAt = (ago: number) => (hits ? lapDeg(hits.map((h) => h - ago)) : b !== undefined && b - ago < BUILD_END ? buildDeg(b - ago) : rests && sl - ago >= PERIOD ? 270 : lightDeg(sl - ago, speed))
   const rested = rests ? smooth((sl - PERIOD) / 700) : 0
   const light = headAt(0)
   const drawn = building ? buildDeg(b) : 270
   const at = p.at
   const grow = (i: number) => (b === undefined ? 1 : i === 0 ? smooth((b - 200) / 420) : smooth((b - reachB(i) + 40) / 380))
   const hitOf = (i: number) => {
-    if (p.hits) return p.hits[i] ?? 1e9
+    if (p.hits) {
+      // B16 CLOSE: Report lights again when the light comes home after Forecast (the loop closes)
+      const home = i === 0 ? (p.hits[4] ?? 1e9) - LAP_REST - LAP_TRAVEL : -1
+      return home >= 0 && home < 1e8 ? home : p.hits[i] ?? 1e9
+    }
     const sh = sinceStop(sl, speed, i)
     if (b === undefined || (sl >= 0 && sh <= sl * speed)) return sh
     if (i === 0) return b >= HOME_B ? b - HOME_B : b - reachB(0)

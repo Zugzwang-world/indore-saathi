@@ -10,6 +10,9 @@ import { ReportCard, cardGeom } from '../../cast'
 import { say as sayBeat, stepsOf } from '../../figs'
 import { Cell, WEIGHT, Words, write } from '../../kit/plain'
 import { CARD, CHIPS, LEGEND, SAMPLE_Y, SZ, T, groupAt, layout, mw } from './lay'
+
+/** R79: a group's reason is a label of five words at most. loop.json's why_recent ("Has this place been reporting
+ *  lately?") is six; until FIGS shortens it, this stands in. */
 import { Chip, GroupView, Legend } from './parts'
 
 const ids = stepsOf(2).map((s) => s.id)
@@ -30,7 +33,7 @@ const LINES = (() => {
 function Sweep({ t }: { t: number }) {
   const total = LINES.reduce((s, l) => s + l.w, 0)
   let left = total * write(t, T.sweep[0], T.sweep[1])
-  const o = 1 - write(t, T.chips + 900, 600)
+  const o = 1 - write(t, T.chips[0] + 900, 600)
   if (left <= 0 || o <= 0) return null
   const size = 28 * CARD.s
   return (
@@ -56,12 +59,10 @@ function Scene({ t, view: v, say, fig, summit: sm, uid }: SceneArgs) {
   const labelW = Math.max(...chips.map((c) => mw(c.label, SZ.chip, true)))
   const chipW = CHIPS.pad * 2 + labelW + 16 + Math.max(...chips.map((c) => mw(c.value, SZ.chip)))
   const firstMoved = groups.find((g) => g.sigs.some((s) => s.changed))
-  const legendAt = firstMoved ? groupAt(firstMoved.order, groups.length) + 600 + firstMoved.sigs.findIndex((s) => s.changed) * 130 : T.end
-  // the figure's first line at 46 units if it fits the first column, else one step down
+  // the figure: one label (R79), at 46 units if it fits the first column, else one step down
   const colW = groups[0]?.w ?? 650
-  const end = say('end')
-  const cut = end.indexOf('. ')
-  const [endA, endB] = cut > 0 ? [end.slice(0, cut + 1), end.slice(cut + 2)] : [end, '']
+  const endA = say('end_label') || say('end')
+  const why = (id: string) => say(`why_${id}`)
   const cardIn = write(t, T.card, 400)
   return (
     <g>
@@ -79,25 +80,25 @@ function Scene({ t, view: v, say, fig, summit: sm, uid }: SceneArgs) {
       <ellipse cx={CARD.x + 120} cy={CARD.y + 40} rx={720} ry={420} fill={`url(#${uid}-b2p)`} />
 
       {/* what Claude read: the header, then each chip slides out from under the card */}
-      <Cell t={t} at={T.reads} dur={600} x={CHIPS.x} y={CHIPS.head} text={say('reads')} w={mw(say('reads'), SZ.chip, true)} size={SZ.chip} weight={WEIGHT.head} />
-      {chips.map((c, i) => <Chip key={c.label} i={i} label={c.label} value={c.value} w={chipW} labelW={labelW} t={t} at={T.chips + i * T.chipGap} />)}
-      <ReportCard id="garbage" x={CARD.x} y={CARD.y + 14 * (1 - cardIn)} s={CARD.s} o={cardIn} />
+      {/* B16 round 2: "Claude reads the words" goes; the band's line says it (cues.ts) */}
+      {chips.map((c, i) => <Chip key={c.label} i={i} label={c.label} value={c.value} w={chipW} labelW={labelW} t={t} at={T.chips[i] ?? T.chips[0]} words={T.chipWords} fade={T.chipFade} pace="row" />)}
+      <g data-pace="off"><ReportCard id="garbage" x={CARD.x} y={CARD.y + 14 * (1 - cardIn)} s={CARD.s} o={cardIn} /></g>
       <Sweep t={t} />
-      <Words x={0} y={SAMPLE_Y} text={say('sample')} size={SZ.sig} tone="quiet" o={write(t, T.sample, 400)} />
+      <Words x={0} y={SAMPLE_Y} text={say('sample')} size={SZ.sig} tone="quiet" o={write(t, T.reads, T.readsDur)} pace="off" />
 
       {/* the signals, group by group, left to right */}
-      {groups.map((g) => <GroupView key={g.id} g={g} name={say(g.id)} why={say(`why_${g.id}`)} t={t} at={groupAt(g.order, groups.length)} />)}
-      {firstMoved && <Legend x={LEGEND.x} y={LEGEND.y} text={say('legend')} t={t} at={legendAt} />}
+      {groups.map((g) => <GroupView key={g.id} g={g} name={say(g.id)} why={why(g.id)} t={t} at={groupAt(g.order, groups.length)} fade={T.groupFade} />)}
+      {firstMoved && <Legend x={LEGEND.x} y={LEGEND.y} text={say('legend')} t={t} at={T.legend} dur={T.legendDur} />}
 
-      {/* the figure: 18 signals, the same 18 for every report */}
-      <Cell t={t} at={T.end} dur={T.endDur} x={0} y={800} text={endA} w={mw(endA, SZ.end, true)} size={mw(endA, SZ.end, true) <= colW ? SZ.end : SZ.endLine} weight={WEIGHT.big} />
-      <Cell t={t} at={T.end + 250} dur={T.endDur} x={0} y={852} text={endB} w={mw(endB, SZ.endLine)} size={SZ.endLine} fill={alpha(C.fg, 0.86)} />
+      {/* the figure: 18 signals for the models (one label, R79) */}
+      {/* it lands with the legend: the last landing (cues.ts) */}
+      <Words x={0} y={820} text={endA} size={mw(endA, SZ.end, true) <= colW ? SZ.end : SZ.endLine} weight={WEIGHT.big} o={write(t, T.end, T.endDur)} />
     </g>
   )
 }
 
 const beat: SceneModule = {
-  steps: [{ id: ids[0] ?? 'signals', end: T.stepEnd, keys: [2600, 6200, T.stepEnd], figureAt: T.figure }],
+  steps: [{ id: ids[0] ?? 'signals', end: T.stepEnd, keys: [T.chips[0], T.groups[2], T.stepEnd], figureAt: T.figure }],
   Scene,
   handIn: { x: CARD.x, y: CARD.y, s: CARD.s },
   handOut: { x: CARD.x, y: CARD.y, s: CARD.s },

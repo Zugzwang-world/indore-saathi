@@ -39,25 +39,29 @@ export const RING_MS = 900
 
 // ---- words: loop.json's beats[].steps[] (FIGS), read defensively ---------------------------------------------------------
 
-interface StepWords { id?: string; line?: string; rate?: number; hold?: boolean }
+interface StepWords { id?: string; title?: string; line?: string; rate?: number; hold?: boolean }
 interface BeatWords { title?: string; line?: string; rate?: number; steps?: StepWords[] }
-const W = words as unknown as { beats?: BeatWords[] }
+const W = words as unknown as { beats?: BeatWords[]; pace?: number }
+/** B16: loop.json's `pace`, one number that multiplies every step's rate on stage (0.85 plays the chapter 15% slower). */
+export const PACE = (() => { const p = Number(W.pace ?? 1); return p > 0 ? p : 1 })()
 
 /** The beat module for `at` (1 to 6). */
 export const beatOf = (at: number): SceneModule | undefined => (at >= 1 && at <= 6 ? BEATS[at - 1] : undefined)
 const stepsOf = (at: number): Step[] => beatOf(at)?.steps ?? []
 const stepWords = (at: number, step: number): StepWords => W.beats?.[at - 1]?.steps?.[step] ?? {}
-/** A step's rate (loop.json): on stage it lasts its length / rate. Falls back to the beat's rate, then 1. */
+/** A step's rate (loop.json) times the chapter's `pace`: on stage it lasts its length / rate. Falls back to the beat's
+ *  rate, then 1. */
 export const rateOf = (at: number, step = 0): number => {
   const r = Number(stepWords(at, step).rate ?? W.beats?.[at - 1]?.rate ?? 1)
-  return r > 0 ? r : 1
+  return (r > 0 ? r : 1) * PACE
 }
 /** Whether a step holds at its end (loop.json `hold`, default true). */
 export const holdsAt = (at: number, step: number): boolean => stepWords(at, step).hold !== false
 const filled = (s: string) => {
   try { return fill(s) } catch { return s.replace(/\{\{(\w+)\}\}/g, '') }
 }
-export const titleOf = (at: number) => filled(W.beats?.[at - 1]?.title ?? '')
+/** The band's title: the step's own `title` (B16) over the beat's. */
+export const titleOf = (at: number, step = 0) => filled(stepWords(at, step).title ?? W.beats?.[at - 1]?.title ?? '')
 /** The step's line; a beat with no steps in loop.json yet shows its own line. */
 export const lineOf = (at: number, step = 0) => filled(stepWords(at, step).line ?? (step === 0 ? W.beats?.[at - 1]?.line ?? '' : ''))
 /** Where step `step` of beat `at` starts and ends, in the beat's ms. */
@@ -476,7 +480,11 @@ function play(at: number, step = 0) {
   const i = Math.max(0, Math.min(b.steps.length - 1, step))
   const [start, end] = spanOf(at, i)
   if (reducedNow()) {
-    set({ at, step: i, state: 'held', t: end })
+    // A step that plays on ("hold": false) has no hold of its own, so a press shows where it plays on to (B16: 1.1 into
+    // 1.2), and reduced motion takes the same 11 presses as motion (the B16 reviewer's note 4).
+    let j = i
+    while (j < b.steps.length - 1 && !holdsAt(at, j)) j++
+    set({ at, step: j, state: 'held', t: spanOf(at, j)[1] })
     return
   }
   set({ at, step: i, state: 'playing', t: start })

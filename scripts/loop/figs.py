@@ -696,6 +696,16 @@ def history_samples(words3: dict, names_by_id: dict[str, str]) -> tuple[list[dic
             "real": ["place", "date"] + (["festival"] if c["festival"] else []) + (["venue"] if c["event"] else []),
             "words": words3[f"words_{n}"], "report": c["i"],
         })
+        # B16: the simulator's own hours from this report to its fix (model/features.py's ttf: the issue's finish - open);
+        # a false report has no issue and no fix.
+        iid = int(rep["issue"][c["i"]])
+        if iid >= 0:
+            ttf = float(s["iss"]["finish"][iid] - s["iss"]["open"][iid])
+            rows[-1]["fix_h"] = round(ttf, 2)
+            rows[-1]["fix_s"] = dstr(ttf, 1)
+        else:
+            rows[-1]["fix_h"] = None
+            rows[-1]["fix_s"] = ""
     return rows, src
 
 
@@ -811,6 +821,306 @@ def verify_round3(disk: dict, model: dict, words3: dict) -> list[str]:
     return out
 
 
+# ---- B16 (docs/briefs/B16-loop-round-4.md, "Data and words"): the one room for presses 4 to 7 (C64), the curve, the result.
+# Rule 5, "Rounded once": every figure is written here as the string the screen shows, at a precision chosen so that every
+# sum on a screen multiplies out exactly as shown and equals the code's own score at that precision.
+from decimal import ROUND_HALF_UP, Decimal  # noqa: E402
+
+# The task in three words at most, per department, cut from the decision's own words (web/server/model/words.ts PREP);
+# round4_block refuses a short whose words are not all in the decision's what_en.
+SHORT = {"sanitation": "extra bin, sweep", "traffic": "marshals", "event_ops": "volunteers for crowd",
+         "women_safety": "patrol, lights checked", "streetlights": "lights checked", "roads": "road crew checks",
+         "water": "water crew standby"}
+# C77: 2036 carries no invented figure. These are aims in plain words, [D], set here so no label types a digit.
+AIM_HISTORY_YEARS = 10
+
+
+def dstr(x: float, d: int) -> str:
+    """x to d decimals, half up, from its shortest repr (the number the code holds, as JS prints it)."""
+    q = Decimal(1).scaleb(-d) if d > 0 else Decimal(1)
+    return str(Decimal(repr(float(x))).quantize(q, rounding=ROUND_HALF_UP))
+
+
+def multiplies(factors: list[str], product: str) -> bool:
+    """The shown factors, multiplied exactly, rounded half up to the shown product's decimals, give the shown product."""
+    p = Decimal(1)
+    for f in factors:
+        p *= Decimal(f)
+    d = len(product.split(".")[1]) if "." in product else 0
+    return str(p.quantize(Decimal(1).scaleb(-d) if d else Decimal(1), rounding=ROUND_HALF_UP)) == product
+
+
+def indian(n: int) -> str:
+    """1,00,000 and 1,22,000: the Indian grouping (the room is in Indore)."""
+    s = str(int(n))
+    if len(s) <= 3:
+        return s
+    head, tail = s[:-3], s[-3:]
+    parts = []
+    while len(head) > 2:
+        parts.insert(0, head[-2:])
+        head = head[:-2]
+    if head:
+        parts.insert(0, head)
+    return ",".join(parts + [tail])
+
+
+def sum_words(e: float, sev: int, factor: float, prio: float, de: int, dp: int) -> dict | None:
+    """One sum at (de, dp) decimals, or None when it does not multiply out or misses the code's own score."""
+    w = {"expected": dstr(e, de), "severity": str(int(sev)), "factor": dstr(factor, 1), "priority": dstr(prio, dp)}
+    ok = multiplies([w["expected"], w["severity"], w["factor"]], w["priority"]) and abs(factor - float(w["factor"])) < 1e-9
+    return w if ok else None
+
+
+def pick_precision(rows: list[tuple[float, int, float, float]], des=(2, 3, 4), dps=(1, 2)) -> tuple[int, int]:
+    """The first (expected decimals, priority decimals) at which every row's sum multiplies out (priority's first: the brief
+    names one decimal on presses 6 and 7 and two on press 5)."""
+    for dp in dps:
+        for de in des:
+            if all(sum_words(*r, de, dp) for r in rows):
+                return de, dp
+    sys.exit(f"figs: no precision makes these sums multiply out: {rows}")
+
+
+def round4_block(room: dict, numbers: dict, ev: dict, agent_order: list[str], words: dict, path: dict,
+                 bins_row: dict[str, dict], keys: dict) -> tuple[dict, list[str], dict]:
+    """loop.figs.json's `round4`, from room.mjs's `bins` (the site's own forecast code offline, the bins report alone in the
+    room with the summit on the calendar) and numbers.json. Returns the block, its log lines and the keys it adds."""
+    B = room["bins"]
+    log: list[str] = []
+    if not B["parity"]["rank_ok"]:
+        sys.exit(f"figs: PARITY FAIL: the list ranks our cell {B['parity']['rank']['list']}, computeForecast {B['parity']['rank']['forecast']}")
+    sev = {a: int(v) for a, v in B["severity"].items()}
+    public = [a for a in agent_order if a != "emergency"]
+    b4 = words["beats"][3]["labels"]
+    b6 = words["beats"][5]["labels"]
+    cb, ca = B["cell"]["before"], B["cell"]["after"]
+
+    # press 5's two sums: the priority to two decimals (as the list writes it), the expected count as few decimals as work
+    de5, dp5 = pick_precision([(cb["expected"], cb["severity"], cb["factor"], cb["priority"]),
+                               (ca["expected"], ca["severity"], ca["factor"], ca["priority"])], des=(2, 3, 4), dps=(2,))
+    sums = {"before": sum_words(cb["expected"], cb["severity"], cb["factor"], cb["priority"], de5, dp5),
+            "after": sum_words(ca["expected"], ca["severity"], ca["factor"], ca["priority"], de5, dp5)}
+    log.append(f"press 5: expected at {de5} decimals, priority at {dp5}: {sums['before']} and {sums['after']}")
+    cell = {
+        "agent": ca["agent"], "place_id": ca["place_id"], "place": ca["place"], "slot": ca["slot"],
+        "expected": {"before": cb["expected"], "after": ca["expected"]}, "fix_h": {"before": cb["fix_h"], "after": ca["fix_h"]},
+        "severity": ca["severity"], "open": {"before": cb["open"], "after": ca["open"]},
+        "factor": {"before": cb["factor"], "after": ca["factor"]}, "priority": {"before": cb["priority"], "after": ca["priority"]},
+        "rank": {"before": cb["rank"], "after": ca["rank"]},
+        "s": {"expected": {"before": dstr(cb["expected"], 2), "after": dstr(ca["expected"], 2)},
+              "fix_h": {"before": dstr(cb["fix_h"], 1), "after": dstr(ca["fix_h"], 1)},
+              "priority": {"before": dstr(cb["priority"], dp5), "after": dstr(ca["priority"], dp5)},
+              "factor": {"before": dstr(cb["factor"], 1), "after": dstr(ca["factor"], 1)},
+              "open": {"before": str(int(cb["open"])), "after": str(int(ca["open"]))}, "severity": str(int(ca["severity"]))},
+    }
+
+    def list_row(c: dict, when: str) -> dict:
+        r = {"rank": c["rank"], "agent": c["agent"], "place": c["place"], "slot": c["slot"], "priority": c["priority"],
+             "s": dstr(c["priority"], dp5), "key": c["key"]}
+        if c["key"] == B["ours"]:
+            r["ours"] = True
+        return r
+
+    moves = [{"key": m["key"], "agent": m["agent"], "place": m["place"], "slot": m["slot"], "rank": m["rank"],
+              "priority": m["priority"], "s": {"before": dstr(m["priority"]["before"], dp5), "after": dstr(m["priority"]["after"], dp5)},
+              **({"ours": True} if m["key"] == B["ours"] else {})} for m in B["moves"]]
+    climb = {"before": [list_row(c, "before") for c in B["climb"]["before"]],
+             "after": [list_row(c, "after") for c in B["climb"]["after"]], "moves": moves}
+    slid = [m for m in moves if m["key"] != B["ours"] and ca["rank"] <= m["rank"]["before"] < cb["rank"]]
+    if any(m["rank"]["after"] != m["rank"]["before"] + 1 for m in slid):
+        log.append("climb: WARNING a row between does not slide exactly one place down")
+    log.append(f"climb: {len(slid)} rows between slide one place down; window {moves[0]['rank']['before']} to {moves[-1]['rank']['before']}")
+
+    # press 6 (and 7): each public department's most urgent evening cell, in the cast's order, ours after Sanitation's own
+    tops = B["top"]
+    order: list[dict] = []
+    for a in public:
+        c = tops[a]
+        order.append(c)
+        if a == ca["agent"] and c["key"] != B["ours"]:
+            order.append(ca)
+    rows6 = [(c["expected"], c["severity"], c["factor"], c["priority"]) for c in order]
+    de6, dp6 = pick_precision(rows6, des=(2, 3), dps=(1, 2))
+    log.append(f"press 6: expected at {de6} decimals, priority at {dp6}")
+    top3 = sorted(order, key=lambda c: (-c["priority"], c["key"]))[:3]
+    answers = []
+    for c in order:
+        w = sum_words(c["expected"], c["severity"], c["factor"], c["priority"], de6, dp6)
+        r = {"key": c["key"], "agent": c["agent"], "place_id": c["place_id"], "place": c["place"], "slot": c["slot"],
+             "expected": c["expected"], "fix_h": c["fix_h"], "severity": c["severity"], "open": c["open"], "factor": c["factor"],
+             "priority": c["priority"], "rank": c["rank"],
+             "s": {"expected": w["expected"], "fix_h": dstr(c["fix_h"], 1), "severity": w["severity"], "factor": w["factor"],
+                   "priority": w["priority"], "open": str(int(c["open"]))}}
+        if c["key"] == B["ours"]:
+            r["ours"] = True
+        if c in top3:
+            r["called"] = True
+        answers.append(r)
+
+    # press 7: computeForecast's own decisions for this room, in its order
+    crews = []
+    for d in B["decisions"]:
+        short = SHORT[d["agent"]]
+        bad = [w for w in re.findall(r"[a-z]+", short.lower()) if w not in d["what"].lower()]
+        if bad or len(short.split()) > 3:
+            sys.exit(f"figs: crew short {short!r} is not cut from {d['what']!r} ({bad})")
+        crews.append({"agent": d["agent"], "place_id": d["place_id"], "place": d["place"], "slot": d["slot"], "what": d["what"],
+                      "short": short, "from": d["from"], "crew": d["crew"], "unit": d["unit"], "yours": bool(d["yours"]),
+                      "rank": d["rank"], "fix_h": d["fix_h"], "fix_s": dstr(d["fix_h"], 1) if d["fix_h"] is not None else ""})
+    if len(crews) != 4 or crews[3]["place_id"] != ca["place_id"] or not crews[3]["yours"] or any(c["yours"] for c in crews[:3]):
+        sys.exit(f"figs: PARITY FAIL: the fourth crew is not the food court's with the citizen's report: {crews}")
+    log.append("crews: " + " | ".join(f"{c['short']} at {c['place']} from {c['from']} (#{c['rank']}, fix {c['fix_s']} h){' yours' if c['yours'] else ''}" for c in crews))
+
+    counts = [{"key": c["key"], "name": b4[f"count_{c['key']}"], "before": int(c["before"]), "after": int(c["after"])} for c in B["counts"]]
+    doubt = None
+    if B.get("doubt"):
+        p = float(B["doubt"]["p_false"])
+        doubt = {"real": p < 0.5, "p": round(p, 4), "p_false": round(p, 4), "features": B["doubt"]["features"]}
+
+    # the learning curve (C74) and the best simple rule at day 90, from numbers.json, checked against eval.json
+    curve = []
+    for c in ev["curve"]:
+        d = c["checkpoint"]
+        curve.append({"day": d, "hits": int(numbers[f"MODEL_DAY{d}_HITS_N"]), "of": int(numbers[f"MODEL_DAY{d}_HITS_M"])})
+    curve_baseline = {"hits": int(numbers["MODEL_DAY90_BASELINE_HITS_N"]), "of": int(numbers["MODEL_DAY90_BASELINE_HITS_M"]),
+                      "name": numbers["MODEL_DAY90_BASELINE_HITS_NAME"]}
+
+    # the result: three tiles, the basis, the cost (C62, C76)
+    def tmpl(s: str) -> str:
+        def one(m):
+            k = m.group(1)
+            if k in numbers:
+                return str(numbers[k])
+            if k in keys:
+                return str(keys[k])
+            sys.exit(f"figs: no key {k} for {s!r}")
+        return re.sub(r"\{\{([A-Z0-9_]+)\}\}", one, s)
+
+    n = numbers
+    tiles = [
+        {"id": "pin", "keys": ["TIME_TO_PIN_MEDIAN_S", "BENCH_N"], "figure": f"{n['TIME_TO_PIN_MEDIAN_S']} s",
+         "label": b6["tile_pin"], "origin": tmpl(b6["tile_pin_origin"]), "mark": "Measured"},
+        {"id": "named", "keys": ["MODEL_DAY90_HITS_N", "MODEL_DAY90_BASELINE_HITS_N", "MODEL_DAY90_HITS_M", "MODEL_TEST_DAYS"],
+         "figure": f"{n['MODEL_DAY90_HITS_N']} against {n['MODEL_DAY90_BASELINE_HITS_N']}",
+         "pair": [n["MODEL_DAY90_HITS_N"], n["MODEL_DAY90_BASELINE_HITS_N"]],
+         "values": [int(n["MODEL_DAY90_HITS_N"]), int(n["MODEL_DAY90_BASELINE_HITS_N"])],
+         "label": b6["tile_named"], "origin": tmpl(b6["tile_named_origin"]), "mark": "Simulated"},
+        {"id": "fix", "keys": ["REPLAY_DAY90_FCFS_TTF_H", "REPLAY_DAY90_CHIEF_TTF_H", "REPLAY_TEST_DAYS", "REPLAY_CREWS_N"],
+         "figure": f"{n['REPLAY_DAY90_FCFS_TTF_H']} h → {n['REPLAY_DAY90_CHIEF_TTF_H']} h",
+         "pair": [f"{n['REPLAY_DAY90_FCFS_TTF_H']} h", f"{n['REPLAY_DAY90_CHIEF_TTF_H']} h"],
+         "values": [float(n["REPLAY_DAY90_FCFS_TTF_H"]), float(n["REPLAY_DAY90_CHIEF_TTF_H"])],
+         "label": b6["tile_fix"], "origin": tmpl(b6["tile_fix_origin"]), "mark": "Simulated"},
+    ]
+    h = ev["history"]
+    basis = {"days": int(n["MODEL_HISTORY_DAYS"]), "places": int(n["MODEL_PLACES_N"]), "reports": int(n["MODEL_REPORTS_N"])}
+    if (basis["days"], basis["places"], basis["reports"]) != (h["days"], h["places"], h["reports"]):
+        sys.exit(f"figs: numbers.json's history {basis} differs from eval.json's {h['days']}, {h['places']}, {h['reports']}")
+    usd, rate, nr = float(n["COST_PER_REPORT_USD"]), float(n["COST_USD_INR_RATE"]), int(n["BENCH_N"])
+    vol = int(str(n["COST_VOLUME_REPORTS_PER_MONTH"]).replace(",", ""))
+    inr_s = dstr(usd * rate, 2)  # by code, to the paisa
+    rate_s = dstr(rate, 2)
+    if not multiplies([n["COST_PER_REPORT_USD"], rate_s], inr_s):
+        sys.exit(f"figs: {n['COST_PER_REPORT_USD']} × {rate_s} does not give ₹{inr_s}")
+    monthly = int(Decimal(inr_s) * vol)  # from the rupee figure as shown, so the sum on screen multiplies out (rule 5)
+    total_s = dstr(usd * nr, 3)  # three decimals: at two (0.40) the ÷ 30 would not give 0.0132 back
+    if dstr(Decimal(total_s) / nr, 4) != n["COST_PER_REPORT_USD"]:
+        sys.exit(f"figs: {total_s} ÷ {nr} does not give {n['COST_PER_REPORT_USD']}")
+    cost = {"per_report_usd": usd, "n_reports": nr, "rate": rate, "rate_date": n["COST_USD_INR_RATE_DATE"],
+            "per_report_inr": float(inr_s), "volume": vol, "monthly_inr": monthly,
+            "includes": [b6["cost_hear"], b6["cost_claude"], b6["cost_voice"]],
+            "total_usd_about": round(usd * nr, 4), "total_derived": True,
+            "keys": ["COST_PER_REPORT_USD", "BENCH_N", "COST_USD_INR_RATE", "COST_USD_INR_RATE_DATE", "COST_VOLUME_REPORTS_PER_MONTH"],
+            "s": {"per_report_usd": n["COST_PER_REPORT_USD"], "n_reports": str(nr), "rate": rate_s, "per_report_inr": inr_s,
+                  "volume": indian(vol), "monthly_inr": indian(monthly), "total_usd_about": total_s}}
+    log.append(f"cost: {total_s} ÷ {nr} = {n['COST_PER_REPORT_USD']} USD × {rate_s} = ₹{inr_s} × {indian(vol)} = ₹{indian(monthly)} "
+               f"(numbers.json COST_MONTHLY_INR {n['COST_MONTHLY_INR']} used the unrounded rupee figure)")
+    # press 5's origin of the list: places × departments × time slots = rows, each as the screen writes it (rule 5)
+    lo = B["list_of"]
+    if lo["places"] * lo["departments"] * lo["slots"] != lo["rows"]:
+        sys.exit(f"figs: the list is not places × departments × slots: {lo}")
+    list_of = {**lo, "s": {"places": str(lo["places"]), "departments": str(lo["departments"]), "slots": str(lo["slots"]),
+                           "rows": thousands(lo["rows"])}}
+    new_keys = {
+        "LIST_PLACES_N": str(B["list_of"]["places"]), "LIST_DEPARTMENTS_N": str(B["list_of"]["departments"]),
+        "LIST_SLOTS_N": str(B["list_of"]["slots"]), "LIST_ROWS_N": thousands(B["list_of"]["rows"]),
+        "COST_INR_PER_QUERY": inr_s, "COST_RATE_SHOWN": rate_s, "COST_VOLUME_SHOWN": indian(vol),
+        "COST_MONTHLY_SHOWN": indian(monthly), "COST_TOTAL_USD_ABOUT": total_s,
+        "AIM_HISTORY_YEARS": str(AIM_HISTORY_YEARS), "CITIES_NOW_N": "1",
+        "BINS_EXPECTED_AFTER": cell["s"]["expected"]["after"], "BINS_EXPECTED_BEFORE": cell["s"]["expected"]["before"],
+    }
+    block = {
+        "bins": {"list_of": list_of, "cell": cell, "sums": sums, "counts": counts, "climb": climb, "answers": answers,
+                 "emergency": "officials only",
+                 "severity_of": [{"agent": a, "severity": sev[a]} for a in public],
+                 "crews": crews, "doubt": doubt,
+                 "precision": {"press5": {"expected": de5, "priority": dp5}, "press6": {"expected": de6, "priority": dp6}},
+                 "parity": {"rank": B["parity"]["rank"], "fourth_crew_yours": True}},
+        "curve": curve, "curve_baseline": curve_baseline,
+        "result": {"tiles": tiles, "basis": basis, "cost": cost},
+    }
+    return block, log, new_keys
+
+
+def verify_round4(disk: dict, room: dict) -> list[str]:
+    """--check, B16: the two parity checks (our cell's rank on this list equals computeForecast().update.rank; the fourth
+    crew is the food court's and carries includes_your_issue) and rule 5 on every sum the file writes for the screen
+    (press 5's two sums, press 6's eight rows, the cost), each read back from the file on disk."""
+    fail: list[str] = []
+    out: list[str] = []
+    r4 = disk.get("round4")
+    if not r4:
+        sys.exit("figs: check failed: loop.figs.json has no round4")
+    b = r4["bins"]
+    par = room["bins"]["parity"]
+    fc = par["rank"]["forecast"]
+    if not par["rank_ok"] or fc is None or (b["cell"]["rank"]["before"], b["cell"]["rank"]["after"]) != (fc["before"], fc["after"]):
+        fail.append(f"PARITY 1: our cell ranks {b['cell']['rank']} on the list, computeForecast {fc}")
+    else:
+        out.append(f"parity 1: our cell's rank {fc['before']} -> {fc['after']} on the list equals computeForecast().update.rank")
+    crews = b["crews"]
+    dec = room["bins"]["decisions"]
+    ok2 = (len(crews) == 4 and len(dec) == 4 and crews[3]["place_id"] == b["cell"]["place_id"] and crews[3]["yours"]
+           and dec[3]["yours"] and [c["what"] for c in crews] == [d["what"] for d in dec])
+    if not ok2:
+        fail.append(f"PARITY 2: the fourth crew is {crews[3] if len(crews) > 3 else None}")
+    else:
+        out.append(f"parity 2: the fourth crew is {crews[3]['what']!r} from {crews[3]['from']}, includes_your_issue true")
+    sums = [("press 5 before", b["sums"]["before"]), ("press 5 after", b["sums"]["after"])]
+    sums += [(f"press 6 {a['agent']} {a['place']}", a["s"]) for a in b["answers"]]
+    for name, w in sums:
+        if not multiplies([w["expected"], w["severity"], w["factor"]], w["priority"]):
+            fail.append(f"rule 5: {name}: {w['expected']} x {w['severity']} x {w['factor']} != {w['priority']}")
+    code = [("press 5 before", b["sums"]["before"]["priority"], b["cell"]["priority"]["before"]),
+            ("press 5 after", b["sums"]["after"]["priority"], b["cell"]["priority"]["after"])]
+    code += [(f"press 6 {a['agent']} {a['place']}", a["s"]["priority"], a["priority"]) for a in b["answers"]]
+    for name, shown, raw in code:
+        d = len(shown.split(".")[1]) if "." in shown else 0
+        if dstr(raw, d) != shown:
+            fail.append(f"rule 5: {name}: shows {shown}, the code's score {raw} is {dstr(raw, d)} at that precision")
+    c = r4["result"]["cost"]["s"]
+    if not multiplies([c["per_report_usd"], c["rate"]], c["per_report_inr"]):
+        fail.append(f"rule 5: cost {c['per_report_usd']} x {c['rate']} != {c['per_report_inr']}")
+    if not multiplies([c["per_report_inr"], c["volume"].replace(",", "")], c["monthly_inr"].replace(",", "")):
+        fail.append(f"rule 5: cost {c['per_report_inr']} x {c['volume']} != {c['monthly_inr']}")
+    if c.get("total_usd_about") and dstr(Decimal(c["total_usd_about"]) / Decimal(c["n_reports"]), 4) != c["per_report_usd"]:
+        fail.append(f"rule 5: cost {c['total_usd_about']} / {c['n_reports']} != {c['per_report_usd']}")
+    ls = b["list_of"].get("s")
+    sums.append(("press 5 the list", {"expected": ls["places"], "severity": ls["departments"], "factor": ls["slots"], "priority": ls["rows"]}) if ls else ("press 5 the list", None))
+    if not ls:
+        fail.append("rule 5: round4.bins.list_of has no s")
+    elif not multiplies([ls["places"], ls["departments"], ls["slots"]], ls["rows"].replace(",", "")):
+        fail.append(f"rule 5: the list {ls['places']} x {ls['departments']} x {ls['slots']} != {ls['rows']}")
+    if not any(f.startswith("rule 5") for f in fail):
+        out.append(f"rule 5: {len(sums) - 1} priority sums, the list's size and the cost's three steps multiply out as shown and match the code's scores")
+    called = sorted(b["answers"], key=lambda a: -a["priority"])[:3]
+    if {a["key"] for a in called} != {a["key"] for a in b["answers"] if a.get("called")}:
+        fail.append("called: the three marked are not the three highest priorities")
+    if fail:
+        sys.exit("figs: check failed:\n  " + "\n  ".join(fail))
+    return out
+
+
 def main() -> None:
     check = "--check" in sys.argv
     paths = {k: CONTENT / p for k, p in {
@@ -911,8 +1221,15 @@ def main() -> None:
         "week": int(cell["c7"]["before"]), "night": None,
         "real": ["place", "date"] + (["venue"] if cell["event"]["x"] else []),
         "words": bins["text"],
+        "fix_h": None,  # B16: tonight's hours to fix is the question press 3 ends on
     }
     path = tree_path(san, cell, names)
+    # B16 press 4's gauges: the count before the report, the whole number the question names, one scale for all five
+    scale = max(12, *(math.floor(st["at"]) + 2 for st in path["steps"]), *(int(st["x"]) + 1 for st in path["steps"]))
+    for st in path["steps"]:
+        st["before"] = int(cell[st["key"]]["before"])
+        st["more_than"] = math.floor(st["at"])
+        st["scale_max"] = scale
     rk = bins["rank"]
     keys.update({
         "SUMMIT_GARBAGE_RANK_BEFORE_TH": ordinal(rk["before"]), "SUMMIT_GARBAGE_RANK_AFTER_TH": ordinal(rk["after"]),
@@ -929,12 +1246,21 @@ def main() -> None:
         keys["AGENTS_N_WORD"] = WORD_N[len(agent_ids)]
         keys["AGENTS_N_WORD_CAP"] = WORD_N[len(agent_ids)].capitalize()
 
+    # B16: the one room (C64), the curve and the result
+    if not agent_ids:
+        sys.exit("figs: agents.json has no agent list (the cast's department order)")
+    round4, r4_log, r4_keys = round4_block(room, numbers, ev, agent_ids, words, path, cell, keys)
+    dup = sorted(set(r4_keys) & set(keys))
+    if dup:
+        sys.exit(f"figs: round4 keys repeat: {dup}")
+    keys.update(r4_keys)
+
     clash = sorted(set(keys) & set(numbers))
     if clash:
         sys.exit(f"figs: keys already in numbers.json: {clash}")
 
     out = {
-        "_note": "B13, B14 and B15 FIGS. Written by `uv run scripts/loop/figs.py`, never by hand. Simulated history, real model. `summit` is one offline run of the site's own forecast for a sample evening, and the checkpoint models asked about it.",
+        "_note": "B13 to B16 FIGS. Written by `uv run scripts/loop/figs.py`, never by hand. Simulated history, real model. `summit` is one offline run of the site's own forecast for a sample evening, and the checkpoint models asked about it.",
         "made_at": datetime.now(timezone(timedelta(hours=5, minutes=30))).isoformat(timespec="seconds"),
         "from": [rel(p) for p in paths.values()] + [rel(WORDS_TS), "model/sim.py", rel(ROOM_MJS), "model/evaluate.py run_checkpoint"],
         "keys": keys,
@@ -945,6 +1271,7 @@ def main() -> None:
         "tree": {"model": san["id"], "index": 0, "nodes": nodes, "path": path},
         "models": mlist,
         "summit": summit,
+        "round4": round4,
     }
     if agent_ids:
         out["agents"] = agent_ids
@@ -952,7 +1279,7 @@ def main() -> None:
     if check:
         old = load(OUT)
         old.pop("made_at", None)
-        lines = verify_round3(old, san, b3)
+        lines = verify_round3(old, san, b3) + verify_round4(old, room)
         for ln in lines:
             print(f"figs: check: {ln}")
         new = json.loads(text)
@@ -1012,6 +1339,11 @@ def main() -> None:
     print(f"            leaf #{path['leaf']['node']} (size {path['leaf']['value']}, raw {path['leaf']['raw']:.4f})")
     ch = bins["chance"]
     print(f"  b15 bins  chance {ch['before']} to {ch['after']} ({ch['in10']} evenings in 10); list {rk['before']} to {rk['after']} of {rk['of']}")
+    for ln in r4_log:
+        print(f"  b16       {ln}")
+    print("  b16 rows  " + " | ".join(f"{a['agent']} {a['place']} {a['slot']} {a['s']['expected']}×{a['s']['severity']}×{a['s']['factor']}={a['s']['priority']} #{a['rank']}{' ours' if a.get('ours') else ''}{' called' if a.get('called') else ''}" for a in round4["bins"]["answers"]))
+    print("  b16 hist  fix_h " + ", ".join(f"{x['day']} {x['fix_s'] or '-'}" for x in samples))
+    print(f"  b16 doubt {round4['bins']['doubt']}")
     print(f"  keys      {len(keys)}: " + ", ".join(f"{k}={v}" for k, v in keys.items()))
 
 

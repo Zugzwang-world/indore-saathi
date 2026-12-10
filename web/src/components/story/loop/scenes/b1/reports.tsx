@@ -14,14 +14,18 @@ import { SET_HOURS } from '../../sets'
 import { Carry } from './carry'
 import { CARD, DEPTH, FRAME, SPOT, onFrame } from './staging'
 import { railEdgeOnStage } from '../../engine/stage'
+import { WARP1, newOf1, oldOf1 } from './cues'
 
 /** The agent each report goes to (the dark road's goes to two; its card glows in Women safety's colour). */
 const AGENT_OF = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' } as const
 
-// B15 (C53): 8,500 to 8,000; it plays on into 1.2, and its last half second only waited on the landed hold
-export const LEN = 8000
-export const FIGURE_AT = 7950
-export const KEYS = [800, 2950, 4600]
+// B15 (C53): 8,500 to 8,000; B16 (R81): the step's clock is cues.ts WARP1 over round 3's (below, in round 3's ms): the
+// hold's three words land at 5.8 s, then 2 s of rest before 1.2 rises (docs/loop4/lanes/EDGE.md)
+export const LEN = WARP1[WARP1.length - 1][0]
+/** Round 3's ms of the hold (the camera's drift starts there). */
+const OLD_FIG = 7950
+export const FIGURE_AT = newOf1(OLD_FIG)
+export const KEYS = [800, 2950, 4600].map(newOf1)
 const IDS = ['garbage', 'traffic', 'dark'] as const
 
 /** In on the overflowing bin first (S1 list 4, item 5): its lid up, the bags spilled, the vendor recoiling. */
@@ -258,8 +262,9 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
                 <circle cx={raw.x} cy={raw.y} r={9} fill={PHONE.screen} />
               </g>
             )}
-            {/* The full card, paper dimmed (to 0.8) so the phones and the lamps lead. */}
-            {full > 0 && pin < 1 && <g filter="url(#s1-card-dim)"><ReportCard id={id} x={C.x} y={C.y} s={c.s * (0.2 + 0.8 * c.open) * (1 - 0.94 * pin)} r={c.r * (1 - pin)} o={full * (1 - 0.3 * pin)} /></g>}
+            {/* The full card, paper dimmed (to 0.8) so the phones and the lamps lead. Its words are the citizen's sample:
+                not read as they land (B16, data-pace="off"). */}
+            {full > 0 && pin < 1 && <g filter="url(#s1-card-dim)" data-pace="off"><ReportCard id={id} x={C.x} y={C.y} s={c.s * (0.2 + 0.8 * c.open) * (1 - 0.94 * pin)} r={c.r * (1 - pin)} o={full * (1 - 0.3 * pin)} /></g>}
             {/* the pin: a lit spot on its place, in its colour */}
             {pin > 0.6 && (
               <g opacity={phase(pin, 0.6, 0.4, 'out')}>
@@ -286,7 +291,7 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
             {/* In the hold: its slip, and its opening words large above it. */}
             {slip > 0 && (
               <g>
-                <ReportCard id={id} x={C.x} y={C.y} s={SLIP_S * c.s} compact o={slip} />
+                <g data-pace="off"><ReportCard id={id} x={C.x} y={C.y} s={SLIP_S * c.s} compact o={slip} /></g>
                 {text && <Label x={C.x + wd.dx} y={C.y - h / 2 - 14} text={openingWords(id, text)} size={32} anchor={wd.anchor} o={phase(t, BACK.at + BACK.dur * 0.5, 400, 'out')} />}
               </g>
             )}
@@ -318,11 +323,11 @@ export function CardSparks({ t, shots, view }: { t: number; shots: Shot[]; view:
 }
 
 export function ThreeReports(a: SceneArgs) {
-  const t = a.t
-  const named = Math.min(phase(t, 1350, 450, 'out'), 1 - phase(t, 2350, 350, 'in'))
+  // B16: round 3's choreography on the step's warped clock (cues.ts)
+  const t = oldOf1(a.t)
   return (
     <g>
-      <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 3 : 0}>
+      <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= OLD_FIG ? 3 : 0}>
         <Bcc {...evening(t, a.life, a.view)} glow={<CardSparks t={t} shots={SHOTS} view={a.view} />}
           add={<g>
             <Glow x={SPOT.bins.x + 40} y={SPOT.bins.y - 40} r={150} color={LAMP.warm} k={0.55 * (1 - phase(t, 1500, 700, 'inOut'))} />
@@ -344,14 +349,9 @@ export function ThreeReports(a: SceneArgs) {
       </Camera>
       <Cards t={t} shots={SHOTS} view={a.view} life={a.life} texts={Object.fromEntries(a.summit.reports.map((r) => [r.id, r.text]))} />
       <Carry t={t} life={a.life} view={a.view} shots={SHOTS} dips={{ garbage: FLIGHT.garbage.dip, traffic: FLIGHT.traffic.dip, dark: FLIGHT.dark.dip }} />
-      {named > 0 && (
-        <g>
-          <Label x={520} y={196} text={a.say('place')} size={46} anchor="middle" o={named} />
-          <Label x={520} y={240} text={a.say('date')} size={32} tone="amber" anchor="middle" o={named} />
-        </g>
-      )}
+      {/* B16 round 2: the place and the date go (the band's title says "Summit night at BCC") */}
       {/* list 10: in the foot band on the empty road, off the cars */}
-      <Label x={railEdgeOnStage() + 30} y={874} text={a.say('sample')} size={30} anchor="start" o={0.85 * phase(t, 1500, 400)} />
+      <Label x={railEdgeOnStage() + 30} y={874} text={a.say('sample')} size={30} anchor="start" o={0.85 * phase(t, 1350, 450, 'out')} />
     </g>
   )
 }

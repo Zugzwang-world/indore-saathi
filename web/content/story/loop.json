@@ -18,7 +18,6 @@
         "date": "{{SUMMIT_DATE}}",
         "chief": "The chief",
         "sample": "Sample reports",
-        "agents_line": "{{AGENTS_N_WORD_CAP}} AI agents. {{SUMMIT_AGENTS_N_WORD_CAP}} take tonight's reports.",
         "agent_sanitation": "Sanitation",
         "agent_women_safety": "Women safety",
         "agent_traffic": "Traffic",
@@ -27,21 +26,22 @@
         "agent_water": "Water",
         "agent_streetlights": "Streetlights",
         "agent_event_ops": "Event ops",
-        "follow": "We follow this one."
+        "follow": "We follow this one.",
+        "agents_label": "{{AGENTS_N_WORD_CAP}} AI agents · {{SUMMIT_AGENTS_N_WORD_CAP}} on tonight's reports"
       },
       "steps": [
         {
           "id": "three-reports",
           "name": "Three reports",
-          "line": "Bins at the food court. A jam at Gate 2. A dark parking road.",
-          "rate": 1.3,
+          "line": "Three reports from one summit night.",
+          "rate": 1,
           "hold": false
         },
         {
           "id": "one-chief",
           "name": "One chief, four agents",
-          "line": "Three reports from one summit night. We follow the first.",
-          "rate": 1.3,
+          "line": "We follow the first: the bins.",
+          "rate": 1,
           "hold": true
         }
       ]
@@ -52,29 +52,29 @@
       "title": "Each report becomes signals",
       "says": "The report was read and turned into a list of plain facts about the place and the evening.",
       "labels": {
-        "reads": "Claude reads the words",
         "recent": "Recent reports",
         "time": "Time",
-        "calendar": "The city's calendar",
+        "calendar": "Calendar",
         "weather": "Weather",
-        "now": "The city right now",
+        "now": "Right now",
         "sample": "Sample report",
         "where": "Where",
         "when": "When",
         "what": "What",
-        "why_recent": "Has this place been reporting lately?",
+        "why_recent": "Reporting here lately?",
         "why_time": "When is it?",
         "why_calendar": "What is on tonight?",
         "why_weather": "What is the weather doing?",
         "why_now": "What is already open here?",
         "legend": "Bright: changed by this report.",
-        "end": "{{SIGNALS_N}} signals for the models. Every report becomes the same {{SIGNALS_N}}."
+        "end": "{{SIGNALS_N}} signals for the models. Every report becomes the same {{SIGNALS_N}}.",
+        "end_label": "{{SIGNALS_N}} signals for the models"
       },
       "steps": [
         {
           "id": "signals",
           "name": "One report, {{SIGNALS_N}} signals",
-          "line": "Claude reads the report. The city adds what it knows.",
+          "line": "Claude reads it. The city adds context.",
           "rate": 1,
           "hold": true
         }
@@ -90,16 +90,14 @@
         "places": "{{MODEL_PLACES_N}} places",
         "reports": "{{REPORTS_N}} reports",
         "tonight": "Tonight",
-        "h_report": "The report",
+        "h_report": "Report",
         "h_where": "Where",
         "h_when": "When",
-        "h_on": "What was on",
+        "h_on": "Event",
         "h_weather": "Weather",
-        "h_week": "Reports here, the 7 days before",
+        "h_week": "Last 7 days",
         "h_night": "Reports that night",
         "legend": "Highlighted: real places and real dates. The reports are simulated; their words are samples.",
-        "last": "The models learn to fill this cell.",
-        "fold": "Every thin line is one more row like these.",
         "words_1": "The bins at the BCC food court are overflowing.",
         "words_2": "Food court ke dustbin bhar gaye hain, kachra bahar gir raha hai.",
         "words_3": "Plates and cups all over the floor near the food stalls.",
@@ -107,16 +105,21 @@
         "words_5": "Garbage is piling up behind the food court.",
         "words_6": "Dustbin overflow ho raha hai, bahut smell aa rahi hai.",
         "event_at": "Event at BCC",
+        "event_tonight": "Summit at BCC",
         "no_event": "Nothing on",
         "rain": "Rain the day before",
         "dry": "Dry",
-        "monsoon_w": "Monsoon"
+        "monsoon_w": "Monsoon",
+        "legend_short": "Highlighted: real places and dates. Reports simulated.",
+        "q_reports": "Reports tonight?",
+        "q_fix": "Hours to fix?",
+        "h_fix": "Hours to fix"
       },
       "steps": [
         {
           "id": "history",
           "name": "Six months of reports",
-          "line": "Every row is one report: where, when, and what was going on.",
+          "line": "One row, one report.",
           "rate": 1,
           "hold": true
         }
@@ -128,36 +131,46 @@
       "title": "Decision trees learn the patterns",
       "says": "The model asks yes or no questions about tonight's row, one after another, and ends at an answer. There is one model per department for how many reports to expect, one per department for how long a fix takes, and one that checks if a report is real.",
       "labels": {
-        "demand": "How many reports tonight?",
-        "ttf": "How long will a fix take?",
         "doubt": "Is this report real?",
         "yes": "Yes",
         "no": "No",
-        "leaf": "One small answer.",
-        "bridge": "A model adds up many small trees like this one.",
-        "answer": "On the chief's list for tonight: {{SUMMIT_GARBAGE_RANK_AFTER_TH}} of {{SUMMIT_RANK_OF}}, up from {{SUMMIT_GARBAGE_RANK_BEFORE_TH}} before this report.",
         "trained_demand": "Expects how many reports a department gets at each place, in each time slot. Learned from the simulated half year's counts.",
         "trained_ttf": "Expects the hours from a report to its fix. Learned from the simulated crews' fix times.",
         "trained_doubt": "Flags a report that is likely to be false. Learned from simulated reports made by one person with no verified photo, and which of them turned out false.",
         "ours": "Our bins report",
-        "one_model": "1 model",
-        "all_departments": "One model, for every department",
-        "footer": "{{MODELS_DEMAND_N}} + {{MODELS_TTF_N}} + {{MODELS_DOUBT_N}} = {{MODELS_N}} models. Trained once, on the simulated half year. LightGBM: decision trees added together.",
-        "chance": "A garbage report here on about {{SUMMIT_GARBAGE_IN10}} evenings in 10.",
-        "row": "Tonight"
+        "row": "Tonight",
+        "strip": "Bins · BCC Food Court",
+        "count_c7": "7 evenings",
+        "count_c28": "28 evenings",
+        "count_c7_place": "7 days",
+        "more_than": ">",
+        "expected_here": "reports expected tonight",
+        "before_report": "without tonight's report",
+        "trees": "many trees, added",
+        "s_expected": "reports expected",
+        "s_severity": "severity",
+        "s_open": "open here",
+        "s_priority": "priority",
+        "s_before": "before",
+        "list": "The chief's list",
+        "list_places": "places",
+        "list_departments": "departments",
+        "list_slots": "slots",
+        "list_rows": "rows"
       },
       "steps": [
         {
           "id": "one-tree",
-          "name": "One tree, our row",
-          "line": "One tree asks yes or no questions about tonight at the food court.",
+          "name": "One tree, read",
+          "line": "One tree checks tonight's counts.",
           "rate": 1,
           "hold": true
         },
         {
-          "id": "seventeen",
-          "name": "{{MODELS_N}} models",
-          "line": "{{MODELS_N}} models, each trained for one question.",
+          "id": "climb",
+          "name": "The climb",
+          "title": "The forecast moves the chief's list",
+          "line": "",
           "rate": 1,
           "hold": true
         }
@@ -169,33 +182,41 @@
       "title": "Crews go out before the complaints",
       "says": "Tonight's forecast shows where a report is likely and how likely, the chief places crews there first, and what they fix goes back into the loop.",
       "labels": {
-        "legend": "{{TONIGHT_TOP_IN10}} of {{EVENINGS_N}}: on {{TONIGHT_TOP_IN10_WORD}} evenings like this one, a report comes from here.",
-        "summit_tonight": "Summit tonight",
-        "fixed": "What gets fixed becomes history.",
         "label": "Sample reports. Crews simulated.",
-        "next1_place": "{{TONIGHT_2_PLACE}}",
-        "next1_in10": "{{TONIGHT_2_IN10}} of {{EVENINGS_N}}",
-        "next2_place": "{{TONIGHT_3_PLACE}}",
-        "next2_in10": "{{TONIGHT_3_IN10}} of {{EVENINGS_N}}",
-        "next3_place": "{{TONIGHT_4_PLACE}}",
-        "next3_in10": "{{TONIGHT_4_IN10}} of {{EVENINGS_N}}",
-        "next4_place": "{{TONIGHT_5_PLACE}}",
-        "next4_in10": "{{TONIGHT_5_IN10}} of {{EVENINGS_N}}",
-        "ours": "BCC Food Court, garbage, {{SUMMIT_GARBAGE_SLOT}}: {{SUMMIT_GARBAGE_RANK_AFTER_TH}} of {{SUMMIT_RANK_OF}} on the chief's list, up from {{SUMMIT_GARBAGE_RANK_BEFORE_TH}} before this report."
+        "q_reports": "Reports tonight?",
+        "q_fix": "Hours to fix?",
+        "priority": "Priority",
+        "badge": "Looks real",
+        "aside": "Officials only",
+        "called": "Called up tonight",
+        "header": "expected × severity × open here",
+        "fix_tag": "to fix",
+        "ahead": "Placed ahead",
+        "citizen": "A citizen reported",
+        "crews_label": "Crews simulated",
+        "dept_sanitation": "Sanitation",
+        "dept_women_safety": "Women safety",
+        "dept_traffic": "Traffic",
+        "dept_emergency": "Emergency",
+        "dept_roads": "Roads",
+        "dept_water": "Water",
+        "dept_streetlights": "Streetlights",
+        "dept_event_ops": "Event ops"
       },
       "steps": [
         {
-          "id": "forecast",
-          "name": "Tonight's forecast",
-          "line": "Where a report is likely tonight, and how likely.",
-          "rate": 1.3,
-          "hold": false
+          "id": "answers",
+          "name": "The answer",
+          "title": "Two answers for every place tonight",
+          "line": "Each department's model answers both questions.",
+          "rate": 1,
+          "hold": true
         },
         {
           "id": "crews",
-          "name": "Crews, placed first",
-          "line": "The chief places crews first. What they fix becomes history.",
-          "rate": 1.3,
+          "name": "The crews",
+          "line": "Most severe first.",
+          "rate": 1,
           "hold": true
         }
       ]
@@ -203,7 +224,7 @@
     {
       "id": "next",
       "stop": -1,
-      "title": "Ask it about the next summit",
+      "title": "The loop closes",
       "says": "Tonight becomes one more night in the city's memory; after ninety days of nights like it, the same question gets a plan; so at the next summit the crews are in place first.",
       "labels": {
         "question": "What should we prepare for a summit night at BCC?",
@@ -217,8 +238,6 @@
         "garbage": "Garbage: {{PLAN_DAY90_GARBAGE_TIMES}} times",
         "garbage_lead": "Garbage: {{PLAN_DAY90_GARBAGE_TIMES}} times a usual evening",
         "light": "A light out: {{PLAN_DAY90_LIGHT_TIMES}} times the women's safety reports",
-        "prepare": "What the forecast tells the chief to prepare.",
-        "next_summit": "The next summit at BCC, {{YEAR_NEXT}}",
         "day1_answer": "{{PLAN_DAY1_CROWD_CREWS}} crew, as usual",
         "day90_answer": "Crowd {{PLAN_DAY90_CROWD_TIMES}} times, from {{PLAN_DAY90_CROWD_FROM}}: {{PLAN_DAY90_CROWD_CREWS}} event crews",
         "bins_name": "Bins",
@@ -229,29 +248,70 @@
         "traffic_x": "×{{PLAN_DAY90_TRAFFIC_TIMES}}",
         "safety_name": "Women's safety",
         "safety_x": "×{{PLAN_DAY90_SAFETY_TIMES}}",
-        "honest": "It has not seen this summit. It learned from {{PLAN_DAY90_NIGHTS}} simulated event nights at BCC.",
         "nights": "nights",
-        "proof": "On {{MODEL_TEST_DAYS}} hidden nights it named more trouble spots than the best simple rule."
+        "crews_label": "Crews simulated",
+        "curve_head": "More history, better forecasts",
+        "curve_of": "of {{MODEL_DAY90_HITS_M}}",
+        "simulated": "Simulated",
+        "day": "Day",
+        "days_axis": "days of history",
+        "fixed_head": "Fixed tonight",
+        "closed": "The loop, closed.",
+        "cost_reports": "test reports",
+        "cost_usd": "USD",
+        "cost_per_query": "per query",
+        "cost_month": "queries a month, assumed",
+        "cost_about": "about",
+        "cost_a_month": "a month",
+        "cost_under": "AI cost. Measured on {{BENCH_N}} test reports.",
+        "cost_hear": "speech to text",
+        "cost_claude": "Claude",
+        "cost_voice": "voice",
+        "cost_ledger": "spend ledger",
+        "cost_average": "average",
+        "cost_rate": "₹ per USD",
+        "bar_model": "the model",
+        "bar_rule": "best simple rule",
+        "bar_fcfs": "first come, first served",
+        "bar_chief": "the chief's plan",
+        "basis": "Simulated: {{MODEL_HISTORY_DAYS}} days · {{MODEL_PLACES_N}} places · {{REPORTS_N}} reports",
+        "aim": "Our aim",
+        "pair1_now": "Simulated reports",
+        "pair1_then": "each city's own reports",
+        "pair2_now": "{{MODEL_HISTORY_DAYS}} days of history",
+        "pair2_then": "{{AIM_HISTORY_YEARS}} years of history",
+        "pair3_now": "Indore",
+        "pair3_then": "every Indian city",
+        "measured": "Measured",
+        "tile_pin": "voice note to pin",
+        "tile_pin_origin": "median, {{BENCH_N}} tests",
+        "tile_named": "trouble spots named ahead",
+        "tile_named_origin": "of {{MODEL_DAY90_HITS_M}}, nights it never saw",
+        "tile_fix": "report to fix",
+        "tile_fix_origin": "{{REPLAY_TEST_DAYS}} nights, {{REPLAY_CREWS_N}} crews"
       },
       "steps": [
         {
-          "id": "memory",
-          "name": "Tonight joins the memory",
-          "line": "Tonight becomes one more night the city remembers.",
-          "rate": 3,
-          "hold": false
-        },
-        {
-          "id": "day1-day90",
-          "name": "The same question, day {{PLAN_DAY1}} and day {{PLAN_DAY90}}",
-          "line": "Day {{PLAN_DAY1}} guesses. Day {{PLAN_DAY90}} has seen {{PLAN_DAY90_NIGHTS}} event nights at BCC.",
+          "id": "closes",
+          "name": "The loop closes",
+          "title": "The loop closes",
+          "line": "",
           "rate": 1,
           "hold": true
         },
         {
-          "id": "in-place",
-          "name": "In place before the first report",
-          "line": "Next summit, the crews are in place first.",
+          "id": "result",
+          "name": "What it achieved",
+          "title": "What it achieved",
+          "line": "",
+          "rate": 1,
+          "hold": true
+        },
+        {
+          "id": "aim",
+          "name": "By 2036",
+          "title": "By 2036",
+          "line": "",
           "rate": 1,
           "hold": true
         }
@@ -295,5 +355,7 @@
   "labels": {
     "start": "Start"
   },
-  "signals_show": "all"
+  "signals_show": "all",
+  "pace": 1,
+  "_note_pace": "B16: `pace` multiplies every step's rate on stage (0.85 plays the whole chapter 15% slower). One number for the founder."
 }

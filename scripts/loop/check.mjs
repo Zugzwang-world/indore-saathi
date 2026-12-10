@@ -22,6 +22,28 @@
 //   --size     the window (default 1920x1080).   --shots DIR   a PNG of each screen checked (arrival.png, b1-s1.png …, closing.png).
 //   --wait MS  how long the closing page builds before it is read (default 9000).   --json   the full report as JSON.
 // A protected preview: `vercel env run -- node scripts/loop/check.mjs URL` (the bypass header, as the smoke does).
+// B16 FIGS (11 Dec 2026):
+//   node scripts/loop/check.mjs --sums           rule 5 from the file, no browser: every sum loop.figs.json writes for the
+//        screen (press 5's two, press 6's eight, the cost's three) multiplies out exactly as shown. Also runs first in
+//        every other mode, and fails it.
+//   node scripts/loop/check.mjs --words [URL]    the word budget (R79). Without a URL, loop.json: every band line and title
+//        eight words at most, every B16 label five (a legend eight); round 3's labels kept until the cleanup are counted,
+//        not failed (--old-labels fails them, --verbose lists them). With a URL, also every step's end frame: the band's
+//        line eight words, a scene's text run at most eight, one run of six to eight (a legend) a screen, and at most 45
+//        words on a rebuilt end frame outside table rows (data-pace="row"); the footer, the sample reports' own words and
+//        the honest labels (ALLOW) are not judged.
+//        A sentence over several SVG <text> lines is read as one run when the lines share a parent <g>, an anchor and a
+//        font size and sit on consecutive baselines; text under data-pace="off" (the sample reports' own words) and the
+//        arrival and the closing page (kept as they are) are not judged. Limit: a sentence split across parents, or set as
+//        tspans of different <text>s at other anchors, is still read as pieces.
+//   The number check on presses 4 to 10 (B16_STEPS) is strict: a number must be a figure the files write (a string's token
+//        in numbers.json, loop.figs.json keys, round4, tree.path, the history rows, the step's loop.json words after fig(),
+//        or a whole number held exactly); times, dates, slot names and the years 2026, 2027, 2036 are not judged.
+//   node scripts/loop/check.mjs --unread [--gone b4/models.tsx,b5/forecast.tsx] [--json]   the cleanup's list: every
+//        loop.json label and loop.figs.json key that nothing reads (with the --gone files deleted).
+//   --timing now judges 165 s on stage (C80; --limit S to change it) at loop.json's rates × its "pace", and fails any
+//        step above rate 1. The strict number sets cover B16's steps: climb, answers, crews (round4.bins), closes, result,
+//        aim (round4's curve and result).
 // Exit 0: every number is from a file. Exit 1: the strays, each with its screen and its text. Exit 2: no stage.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,7 +52,170 @@ import { launch, REPO } from '../reel/paths.mjs';
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : dflt; };
 const url0 = args.find((a) => /^https?:\/\//.test(a));
-if (!url0) { console.error('usage: node scripts/loop/check.mjs URL [--size WxH] [--shots DIR] [--wait MS] [--json]'); process.exit(2); }
+
+// ---- B16 FIGS: rule 5, "Rounded once", read from the file (no browser): every sum loop.figs.json writes for the screen must
+// multiply out exactly as shown: press 5's two sums, press 6's eight rows, the cost's steps. Exact decimal arithmetic (BigInt),
+// the product rounded half up to the shown product's decimals. Runs first in every mode; `--sums` runs only this.
+const FIGS0 = JSON.parse(readFileSync(join(REPO, 'web/content/story/loop.figs.json'), 'utf8'));
+const WORDS0 = JSON.parse(readFileSync(join(REPO, 'web/content/story/loop.json'), 'utf8'));
+const dec = (x) => { const [i, d = ''] = String(x).replace(/,/g, '').split('.'); return { n: BigInt(i + d), d: d.length }; };
+/** factors multiplied exactly, rounded half up to product's decimals, equal product as written. */
+const multipliesOut = (factors, product) => {
+  let n = 1n, sc = 0;
+  for (const f of factors) { const v = dec(f); n *= v.n; sc += v.d; }
+  const t = dec(product);
+  const shift = sc - t.d;
+  const got = shift <= 0 ? n * 10n ** BigInt(-shift) : (n + 5n * 10n ** BigInt(shift - 1)) / 10n ** BigInt(shift);
+  return got === t.n;
+};
+const sumsOnScreen = () => {
+  const r4 = FIGS0.round4;
+  if (!r4) return [{ sum: 'round4', ok: false, why: 'loop.figs.json has no round4' }];
+  const out = [];
+  const one = (name, factors, product) => out.push({ sum: `${name}: ${factors.join(' × ')} = ${product}`, ok: multipliesOut(factors, product) });
+  const b = r4.bins;
+  for (const k of ['before', 'after']) { const w = b.sums[k]; one(`press 5 ${k}`, [w.expected, w.severity, w.factor], w.priority); }
+  for (const a of b.answers) one(`press 6 ${a.place} ${a.slot}`, [a.s.expected, a.s.severity, a.s.factor], a.s.priority);
+  const c = r4.result.cost.s;
+  one('cost, rupees', [c.per_report_usd, c.rate], c.per_report_inr);
+  one('cost, a month', [c.per_report_inr, c.volume], c.monthly_inr);
+  if (c.total_usd_about) one('cost, the ledger', [c.per_report_usd, c.n_reports], c.total_usd_about);
+  const ls = b.list_of?.s;
+  if (ls) one('press 5 the list', [ls.places, ls.departments, ls.slots], ls.rows);
+  else out.push({ sum: 'press 5 the list', ok: false, why: 'round4.bins.list_of has no s' });
+  return out;
+};
+{
+  const sums = sumsOnScreen();
+  const badSums = sums.filter((x) => !x.ok);
+  if ((args.includes('--sums') || !url0) && !args.includes('--unread')) {
+    for (const x of sums) console.log(`  ${x.ok ? 'ok  ' : 'FAIL'} ${x.sum}${x.why ? ` (${x.why})` : ''}`);
+    console.log(badSums.length ? `sums: FAIL: ${badSums.length} of ${sums.length} do not multiply out as shown` : `sums: pass: all ${sums.length} multiply out as shown`);
+  } else if (badSums.length) {
+    console.error(`sums: FAIL: ${badSums.map((x) => x.sum).join('; ')}`);
+  }
+  if (badSums.length && !args.includes('--words')) process.exit(1);
+  if (args.includes('--sums') && !args.includes('--words')) process.exit(0);
+}
+
+// ---- B16 FIGS: the word budget (R79), static half: every step's band line at most eight words; the B16 labels at most five
+// words, a legend (a key with "legend" in it) at most eight. Round 3's labels still in the file until the cleanup are listed,
+// not judged (OLD3); after the cleanup every label is judged. The screen half walks the end frames (below, with a URL).
+// Counted as scripts/loop/pace.mjs counts (readMs): whitespace tokens with a letter or a digit; signs (× = · → ÷ + −) are not
+// words; a {{KEY}} is one word (a number counts as a word).
+const countWords = (s) => String(s).replace(/\{\{\w+\}\}/g, 'N').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+// A run joined by " · " is labels side by side (the strip, beat 1's agents label): each part is judged on its own.
+const labelWords = (s) => Math.max(0, ...String(s).split(" · ").map(countWords));
+// The honest labels and the sample reports' own words (C78): never judged by length.
+const ALLOW = new Set([
+  ...['words_1', 'words_2', 'words_3', 'words_4', 'words_5', 'words_6'].map((k) => WORDS0.beats[2]?.labels?.[k]),
+  ...((FIGS0.summit?.reports ?? []).map((r) => r.text)),
+  ...((FIGS0.history?.samples ?? []).map((r) => r.words)),
+  WORDS0.beats[5]?.labels?.cost_under, WORDS0.beats[5]?.labels?.basis, WORDS0.beats[3]?.labels?.strip, WORDS0.beats[2]?.labels?.legend_short,
+  // the 18 signals' names are beat 2's table cells (a row label each), not labels over the scene
+  ...Object.values(FIGS0.signals?.names ?? {}),
+].filter(Boolean).map((s) => s.trim()));
+// Round 3's labels the lead keeps until the cleanup (about 01:48): listed, not failed, while --old-labels is not given.
+const OLD3 = new Set(['agents_line', 'end', 'legend', 'last', 'fold', 'leaf', 'bridge', 'answer', 'trained_demand', 'trained_ttf', 'trained_doubt',
+  'footer', 'chance', 'all_departments', 'next1_place', 'next2_place', 'next3_place', 'next4_place', 'ours', 'fixed', 'label', 'question', 'garbage1',
+  'light1', 'crowd', 'garbage', 'garbage_lead', 'light', 'prepare', 'next_summit', 'day1_answer', 'day90_answer', 'honest', 'proof', 'demand', 'ttf', 'doubt',
+  'why_recent', 'why_time', 'why_calendar', 'why_weather', 'why_now', 'reads', 'h_week', 'seen1', 'seen90', 'one_model']);
+const staticWords = () => {
+  const fails = [], listed = [];
+  WORDS0.beats.forEach((b, bi) => {
+    for (const st of b.steps ?? []) {
+      if (st.line && countWords(st.line) > 8) fails.push(`beat ${bi + 1} ${st.id}: the band's line has ${countWords(st.line)} words: "${st.line}"`);
+      if (st.title && countWords(st.title) > 8) fails.push(`beat ${bi + 1} ${st.id}: the title has ${countWords(st.title)} words: "${st.title}"`);
+    }
+    for (const [k, v] of Object.entries(b.labels ?? {})) {
+      if (typeof v !== 'string' || ALLOW.has(v.trim()) || /^words_\d$/.test(k)) continue;
+      const n = labelWords(v), max = /legend|origin/.test(k) ? 8 : 5;
+      if (n <= max) continue;
+      const line = `beat ${bi + 1} ${k}: ${n} words (at most ${max}): "${v}"`;
+      if (OLD3.has(k) && !args.includes('--old-labels')) listed.push(line); else fails.push(line);
+    }
+  });
+  return { fails, listed };
+};
+if (args.includes('--words')) {
+  const { fails, listed } = staticWords();
+  console.log(`words (static): ${fails.length ? `FAIL: ${fails.length}` : 'pass'}; round 3's labels over budget, kept until the cleanup: ${listed.length}`);
+  for (const f of fails) console.log(`  FAIL ${f}`);
+  if (args.includes('--verbose')) for (const f of listed) console.log(`  old  ${f}`);
+  if (!url0) process.exit(fails.length ? 1 : 0);
+  globalThis.__staticWordFails = fails.length;
+}
+// ---- B16 FIGS: the cleanup's list (`--unread [--gone a.tsx,b/]`, no browser). Every loop.json label and every loop.figs.json
+// key that nothing reads: a label is read when a source names it ('key', "key" or `key`, or a template prefix such as
+// `agent_${...}`); a key when a label still read, a step's words, or a source names it. Sources: chapter 6's code
+// (web/src/components/story/loop/, the story pages), scripts/loop/ (not this file or figs.py, which only list or write them)
+// and the gate walks (docs/verify/loop4-*). `--gone` leaves out files or folders (paths under loop/) the cleanup deletes.
+if (args.includes('--unread')) {
+  const { readdirSync, statSync } = await import('node:fs');
+  const LOOP = 'web/src/components/story/loop';
+  const gone = (opt('--gone', '') || '').split(',').filter(Boolean).map((g) => join(LOOP, g));
+  const files = [];
+  const walkDir = (d) => {
+    let names = [];
+    try { names = readdirSync(join(REPO, d)); } catch { return; }
+    for (const n of names) {
+      const f = join(d, n);
+      if (gone.some((g) => f === g || f.startsWith(g.endsWith('/') ? g : `${g}/`))) continue;
+      const st = statSync(join(REPO, f));
+      if (st.isDirectory()) { if (n !== 'node_modules' && n !== 'dev') walkDir(f); } else if (/\.(tsx?|mjs|py|css)$/.test(n)) files.push(f);
+    }
+  };
+  walkDir(LOOP); walkDir('web/src/components/story'); walkDir('web/src/pages'); walkDir('scripts/loop'); walkDir('docs/verify');
+  // labels: figs.py reads some (count_*, tile_*, cost_hear, words_*) into the file, so it counts; keys: figs.py only writes them
+  const pool = [...new Set(files)].filter((f) => !/scripts\/loop\/check\.mjs$/.test(f) && (!f.startsWith('docs/verify') || /loop4-/.test(f)));
+  const text = (fs) => fs.map((f) => readFileSync(join(REPO, f), 'utf8')).join('\n');
+  const src = text(pool);
+  const srcKeys = text(pool.filter((f) => !/scripts\/loop\/figs\.py$/.test(f)));
+  // A beat's label is read when: a say('key') or say(N, 'key') call names it in chapter 6's code; or it is quoted in the
+  // beat's own scenes (loop/scenes/bN/: say(side ? 'a' : 'b')); or figs.py or a gate walk quotes it (they read labels by
+  // name); or a template prefix in a say() names it (`agent_${...}`). A common word quoted elsewhere ('answer', 'legend',
+  // 'label') does not keep a label alive.
+  const inLoop = pool.filter((f) => f.startsWith(`${LOOP}/`));
+  const shared = text(inLoop.filter((f) => !f.startsWith(`${LOOP}/scenes/`)));
+  const py = text(pool.filter((f) => !f.startsWith(`${LOOP}/`)));
+  const memo = new Map();
+  // figs.py reads labels as b4[f"count_{...}"]: an f-string prefix keeps every label it can name
+  const pyPrefixes = new Set([...py.matchAll(/\[f["']([a-z][a-z0-9_]*_)\{/g)].map((m) => m[1]));
+  const named = (k, n) => {
+    if (!memo.has(n)) {
+      const own = text(inLoop.filter((f) => f.startsWith(`${LOOP}/scenes/b${n}/`)));
+      const code = `${shared}\n${own}`;
+      // a say() template names keys by a prefix (`next${i}_place`, `agent_${id}`) or a suffix (`${word(k)}_name`)
+      const prefixes = new Set([...code.matchAll(/say\(\s*(?:\w+\s*,\s*)?`([a-z][a-z0-9_]*)\$\{/g)].map((m) => m[1]));
+      const suffixes = new Set([...code.matchAll(/say\(\s*(?:\w+\s*,\s*)?`\$\{[^`]*\}([_a-z][a-z0-9_]*)`/g)].map((m) => m[1]));
+      memo.set(n, { own, code, prefixes, suffixes });
+    }
+    const { own, code, prefixes, suffixes } = memo.get(n);
+    const q = `['"\`]${k}['"\`]`;
+    return new RegExp(`say\\(\\s*(?:\\d+\\s*,\\s*)?${q}`).test(code) || new RegExp(q).test(own) || new RegExp(`\\[\\s*${q}\\s*\\]|labels\\??\\.${k}\\b`).test(py)
+      || [...prefixes].some((p) => k.startsWith(p)) || [...suffixes].some((x) => k.endsWith(x)) || [...pyPrefixes].some((p) => k.startsWith(p));
+  };
+  const unreadLabels = [], readText = [];
+  WORDS0.beats.forEach((b, bi) => {
+    for (const st of b.steps ?? []) readText.push(st.line ?? '', st.title ?? '');
+    readText.push(b.title ?? '', b.says ?? '');
+    for (const [k, v] of Object.entries(b.labels ?? {})) { if (named(k, bi + 1)) readText.push(String(v)); else unreadLabels.push({ beat: bi + 1, key: k, text: v }); }
+  });
+  for (const k of ['stops', 'arrival', 'future', 'labels']) readText.push(JSON.stringify(WORDS0[k] ?? ''));
+  const inWords = new Set(readText.join(' ').match(/\{\{(\w+)\}\}/g)?.map((m) => m.slice(2, -2)) ?? []);
+  const unreadKeys = Object.keys(FIGS0.keys ?? {}).filter((k) => !inWords.has(k) && !new RegExp(`['"\`]${k}['"\`]`).test(srcKeys));
+  if (args.includes('--json')) console.log(JSON.stringify({ gone, labels: unreadLabels, keys: unreadKeys }, null, 1));
+  else {
+    console.log(`unread: ${files.length} sources${gone.length ? `, leaving out ${gone.join(', ')}` : ''}`);
+    console.log(`  labels nothing reads (${unreadLabels.length}):`);
+    // B16's own labels (appendix A, laid down at T+0): unread only until their scene lands; never the cleanup's
+    const B16L = /^(agents_label|end_label|legend_short|q_reports|q_fix|h_fix|strip|count_\w+|more_than|expected_here|before_report|trees|s_\w+|list\w*|priority|badge|aside|called|header|fix_tag|ahead|citizen|crews_label|dept_\w+|curve_head|curve_of|simulated|day|closed|cost_\w+|basis|aim|pair\w+|measured|tile_\w+)$/;
+    for (const l of unreadLabels) console.log(`    beat ${l.beat} ${l.key}${B16L.test(l.key) ? ' (B16: its scene has not landed)' : ''}: "${String(l.text).slice(0, 70)}"`);
+    console.log(`  keys nothing reads (${unreadKeys.length}): ${unreadKeys.join(', ')}`);
+  }
+  process.exit(0);
+}
+if (!url0) { console.error('usage: node scripts/loop/check.mjs URL [--size WxH] [--shots DIR] [--wait MS] [--json] [--timing] [--words] | --sums | --words'); process.exit(2); }
 const [W, H] = opt('--size', '1920x1080').split('x').map(Number);
 const shots = opt('--shots', '');
 const closingWait = Number(opt('--wait', '9000'));
@@ -91,6 +276,7 @@ const stepsN = WORDS.beats.map((b) => b.steps?.length ?? 1);
 // writes it, and the model's label. A number outside the scene (the ring's years, the chapter's head) is held to the
 // file-wide set above.
 const NUMBERS = read('web/content/numbers.json');
+const R4 = FIGS.round4;
 const figOf = (k) => NUMBERS[k] ?? FIGS.keys?.[k];
 const strictFor = (b, id) => {
   const set = new Map();
@@ -127,18 +313,82 @@ const strictFor = (b, id) => {
   } else if (b === 4 && id === 'one-tree') {
     evening(); binsRow();
     w(FIGS.tree?.path ?? {}, 'tree.path');
+    if (R4) { w(R4.bins?.counts ?? [], 'round4.bins.counts'); w(R4.bins?.cell?.s ?? {}, 'round4.bins.cell.s'); }
+    for (const k of ['BINS_EXPECTED_AFTER', 'BINS_EXPECTED_BEFORE']) w(String(figOf(k) ?? ''), `fig ${k}`);
     for (const n of FIGS.tree?.nodes ?? []) if (n.q) w(n.q, 'tree.nodes q');
     w(bins?.rank ?? {}, 'the bins report rank'); w(bins?.chance ?? {}, 'the bins report chance', true);
     for (const k of ['SUMMIT_GARBAGE_RANK_BEFORE_TH', 'SUMMIT_GARBAGE_RANK_AFTER_TH', 'SUMMIT_RANK_OF', 'SUMMIT_GARBAGE_IN10', 'EVENINGS_N', 'TREE_PATH_N']) w(String(figOf(k) ?? ''), `fig ${k}`);
-  } else if (b === 4) {
+  } else if (b === 4 && id === 'seventeen') {
     for (const k of ['MODELS_N', 'MODELS_DEMAND_N', 'MODELS_TTF_N', 'MODELS_DOUBT_N', 'AGENTS_N_WORD']) w(String(figOf(k) ?? ''), `fig ${k}`);
     for (const m of FIGS.models ?? []) if (m.trained_for) w(m.trained_for, 'models.trained_for');
     put((FIGS.agents ?? []).length, 'agents');
+  } else if ((b === 4 || b === 5) && R4) {
+    // B16 presses 5 to 7 (climb, answers, crews): the one room (C64): round4.bins, its strings; the slots' hours; tonight's
+    // row from press 3 (the call-back); the tree's path (press 5 keeps the dim tree)
+    evening(); binsRow();
+    w(R4.bins ?? {}, 'round4.bins');
+    w(FIGS.tree?.path ?? {}, 'tree.path'); w(FIGS.history?.tonight ?? {}, 'history.tonight');
+    for (const k of ['LIST_PLACES_N', 'LIST_DEPARTMENTS_N', 'LIST_SLOTS_N', 'LIST_ROWS_N', 'BINS_EXPECTED_AFTER', 'BINS_EXPECTED_BEFORE']) w(String(figOf(k) ?? ''), `fig ${k}`);
+    for (const h of ['00:00', '06:00', '10:00', '14:00', '18:00', '21:00', '24:00']) w(h, 'the time slots');
+  } else if (b === 6 && R4) {
+    // B16 presses 8 to 10 (closes, result, aim): the curve, the result, the history's rows, the summit's three reports
+    evening();
+    w(R4.curve ?? [], 'round4.curve'); w(R4.curve_baseline ?? {}, 'round4.curve_baseline'); w(R4.result ?? {}, 'round4.result');
+    w(FIGS.history?.samples ?? [], 'history.samples'); w(FIGS.history?.tonight ?? {}, 'history.tonight');
+    for (const r of summit?.reports ?? []) { w(r.at, 'summit.reports'); w(r.slot, 'summit.reports'); }
+    for (const k of ['YEAR_NOW', 'YEAR_HORIZON', 'AIM_HISTORY_YEARS', 'CITIES_NOW_N', 'MODEL_HISTORY_DAYS', 'MODEL_PLACES_N', 'REPORTS_N', 'COST_INR_PER_QUERY',
+      'COST_RATE_SHOWN', 'COST_VOLUME_SHOWN', 'COST_MONTHLY_SHOWN', 'COST_TOTAL_USD_ABOUT']) w(String(figOf(k) ?? ''), `fig ${k}`);
   } else return null;
   return set;
 };
-const STRICT_IDS = { 2: ['signals'], 3: ['history'], 4: ['one-tree', 'seventeen'] };
-const strictOf = (b, k) => { const id = WORDS.beats[b - 1]?.steps?.[k]?.id; return (STRICT_IDS[b] ?? []).includes(id) ? strictFor(b, id) : null; };
+// ---- B16 (presses 4 to 10, the rebuilt steps): "fails on any number on an end frame that is not in the files". A number in the
+// scene or its band must be a figure the files write: a token of a string in numbers.json, in loop.figs.json's `keys`, in
+// `round4` (every `s`, `fix_s`, figure, pair, origin) or in tree.path and the history rows (press 4's gauges, press 8's table),
+// or of the step's own words in loop.json after fig(); or a whole number those files hold exactly (a rank, a count, a
+// threshold). A raw decimal is never allowed by rounding it here: the screen must draw the file's string (rule 5). Not judged
+// (skipped before the digits are read): times of day ("18:00"), dates ("14 Dec", "Dec 14"), slot names ("18-21") and the
+// years 2026, 2027 and 2036. The climb's ranks (43 to 70) are whole numbers in round4.bins.climb, so they pass as such.
+const B16_STEPS = new Set(['one-tree', 'climb', 'answers', 'crews', 'closes', 'result', 'aim']);
+const MONTH = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*';
+const UNJUDGED = [/\b\d{1,2}:\d{2}\b/g, new RegExp(`\\b\\d{1,2} ${MONTH}\\b`, 'g'), new RegExp(`\\b${MONTH} \\d{1,2}\\b`, 'g'), /\b\d{2}-\d{2}\b/g, /\b20(?:26|27|36)\b/g];
+const unjudged = (s) => UNJUDGED.reduce((t, re) => t.replace(re, ' '), s);
+/** exactInto(put): strings give their tokens; numbers only when whole (written exactly); SKIP's machinery left out. */
+const exactInto = (put) => {
+  const w = (o, from) => {
+    if (typeof o === 'number') { if (Number.isInteger(o)) put(o, from); return; }
+    if (typeof o === 'string') { for (const t of o.match(NUM) ?? []) put(t, from); return; }
+    if (Array.isArray(o)) { o.forEach((x) => w(x, from)); return; }
+    if (o && typeof o === 'object') for (const [k, x] of Object.entries(o)) { if (SKIP.has(k)) continue; w(x, from); }
+  };
+  return w;
+};
+const strictB16 = (b) => {
+  const set = new Map();
+  const put = (v, from) => { const c = canon(v); if (c !== null && !set.has(c)) set.set(c, from); };
+  const w = exactInto(put);
+  for (const v of Object.values(NUMBERS)) w(String(v), 'numbers.json');
+  for (const [k, v] of Object.entries(FIGS.keys ?? {})) w(String(v), `fig ${k}`);
+  w(R4 ?? {}, 'round4');
+  w(FIGS.tree?.path ?? {}, 'tree.path');
+  w(FIGS.history?.samples ?? [], 'history.samples'); w(FIGS.history?.tonight ?? {}, 'history.tonight');
+  const beat = WORDS.beats[b - 1] ?? {};
+  const wordsOf = (o) => {
+    if (typeof o === 'string') {
+      for (const t of unjudged(o.replace(/\{\{\w+\}\}/g, ' ')).match(NUM) ?? []) put(t, `loop.json beat ${b}`);
+      for (const m of o.matchAll(/\{\{(\w+)\}\}/g)) { const v = figOf(m[1]); if (v !== undefined) w(String(v), `fig ${m[1]}`); }
+    } else if (Array.isArray(o)) o.forEach(wordsOf);
+    else if (o && typeof o === 'object') Object.values(o).forEach(wordsOf);
+  };
+  wordsOf({ title: beat.title, labels: beat.labels, steps: beat.steps });
+  set.b16 = true;
+  return set;
+};
+const STRICT_IDS = { 2: ['signals'], 3: ['history'], 4: ['one-tree', 'seventeen', 'climb'], 5: ['answers', 'crews'], 6: ['closes', 'result', 'aim'] };
+const strictOf = (b, k) => {
+  const id = WORDS.beats[b - 1]?.steps?.[k]?.id;
+  if (B16_STEPS.has(id)) return strictB16(b);
+  return (STRICT_IDS[b] ?? []).includes(id) ? strictFor(b, id) : null;
+};
 
 // ---- the page ----
 const base = new URL(url0);
@@ -159,7 +409,9 @@ const go = (at, step) => page.evaluate(([a, s]) => window.__loop.go(a, s, false)
 
 // ---- gate M8: the timed run ----
 if (args.includes('--timing')) {
-  const LIMIT_MS = 100000, CLOSING_MS = 8000;
+  // B16 (C80): at most 165 s on stage; the store plays every step at rate × pace (loop.json's "pace", default 1).
+  const LIMIT_MS = Number(opt('--limit', '165')) * 1000, CLOSING_MS = 8000;
+  const PACE = Number(WORDS.pace ?? 1) > 0 ? Number(WORDS.pace ?? 1) : 1;
   const steps = [];
   for (let b = 1; b <= 6; b++) {
     if (!(await open(urlFor({ beat: String(b) })))) { console.error(`timing: no stage on beat ${b}`); await browser.close(); process.exit(2); }
@@ -172,7 +424,7 @@ if (args.includes('--timing')) {
     got.steps.forEach((st, k) => {
       const w = WORDS.beats[b - 1]?.steps?.[k] ?? {};
       const rate = Number(w.rate ?? 1) > 0 ? Number(w.rate ?? 1) : 1;
-      steps.push({ beat: b, step: k + 1, id: st.id, ms: st.end - prev, rate, stage_ms: (st.end - prev) / rate, hold: w.hold !== false, stub: got.stub });
+      steps.push({ beat: b, step: k + 1, id: st.id, ms: st.end - prev, rate, stage_ms: (st.end - prev) / (rate * PACE), hold: w.hold !== false, stub: got.stub });
       prev = st.end;
     });
   }
@@ -230,6 +482,7 @@ if (args.includes('--timing')) {
   if (steps.length !== want) fails.push(`${steps.length} steps on the stage, loop.json has ${want}`);
   // judged on the on-stage total as printed (to the tenth), so a printed 100.0 s passes
   if (Math.round(onStage / 100) / 10 > LIMIT_MS / 1000) fails.push(`the steps take ${(onStage / 1000).toFixed(1)} s on stage at the steps' rates, over ${LIMIT_MS / 1000} s`);
+  for (const s of steps) if (s.rate > 1) fails.push(`step ${s.beat}.${s.step} ${s.id} plays at rate ${s.rate}, above 1 (R81)`);
   if (closingMs > CLOSING_MS) fails.push(`the closing page builds in ${(closingMs / 1000).toFixed(1)} s, over ${CLOSING_MS / 1000} s`);
   if (asJson) console.log(JSON.stringify({ url: base.toString(), steps, total_ms: total, stage_ms: onStage, presses, arrival, closing, fails }, null, 1));
   else {
@@ -238,7 +491,7 @@ if (args.includes('--timing')) {
     for (const s of steps) {
       console.log(`  ${`${s.beat}.${s.step}`.padEnd(5)} ${String(s.id).padEnd(18)} ${(s.ms / 1000).toFixed(1).padStart(5)} s  ${String(s.rate).padStart(4)}  ${(s.stage_ms / 1000).toFixed(1).padStart(6)} s  ${s.hold ? 'hold ' : 'plays'}  ${s.stub ? 'stub' : 'its lane\'s'}`);
     }
-    console.log(`  ${steps.length} steps: ${(total / 1000).toFixed(1)} s at rate 1; ${(onStage / 1000).toFixed(1)} s on stage at the steps' rates (limit ${LIMIT_MS / 1000} s on stage); ${presses} presses from the arrival to the closing page`);
+    console.log(`  ${steps.length} steps: ${(total / 1000).toFixed(1)} s at rate 1; ${(onStage / 1000).toFixed(1)} s on stage at the steps' rates and pace ${PACE} (limit ${LIMIT_MS / 1000} s on stage); ${presses} presses from the arrival to the closing page`);
     console.log(`  the arrival's build: ${arrival.life !== null && arrival.life !== undefined ? `${(Math.max(arrival.life, arrival.end) / 1000).toFixed(1)} s (its life clock: the hook line whole at ${(arrival.life / 1000).toFixed(2)} s; its CSS: ${(arrival.end / 1000).toFixed(1)} s)` : `the hook line not found or never whole; its CSS: ${(arrival.end / 1000).toFixed(1)} s`}`);
     console.log(`  the closing page's build: ${(closing.end / 1000).toFixed(1)} s by its ${closing.animations} animations, settled after ${(closing.settled / 1000).toFixed(1)} s (limit ${CLOSING_MS / 1000} s)`);
     console.log(fails.length ? `timing: FAIL: ${fails.join('; ')}` : 'timing: pass');
@@ -277,6 +530,76 @@ const onScreen = () => page.evaluate(() => {
   return out;
 });
 
+/** B16 --words: the text runs on screen now, by unit (a whole SVG <text>, or an HTML element's text), with where they sit. */
+const runsOnScreen = () => page.evaluate(() => {
+  const out = [], seen = new Set();
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    if (!n.textContent?.trim()) continue;
+    const el = n.parentElement;
+    if (!el || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TITLE', 'title'].includes(el.tagName)) continue;
+    if (el.closest('[data-dev], .dv-bar, .dv-note, .dv-steps, .dv-links, .dv-t')) continue;
+    const unit = el.closest('text') ?? el;
+    if (seen.has(unit)) continue;
+    seen.add(unit);
+    const r = unit.getBoundingClientRect();
+    if ((r.width === 0 && r.height === 0) || r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) continue;
+    let k = 1, hidden = false;
+    for (let e = unit; e && e.nodeType === 1; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden') { hidden = true; break; }
+      k *= Number(cs.opacity || 1);
+      const fo = e.getAttribute && e.getAttribute('fill-opacity');
+      if (fo !== null && fo !== undefined && e.tagName.toLowerCase() === 'text') k *= Number(fo);
+    }
+    if (hidden || k < 0.05) continue;
+    const run = {
+      s: unit.textContent.replace(/\s+/g, ' ').trim(),
+      where: unit.closest('.lp-band') ? 'band' : unit.closest('.lp-foot') ? 'foot' : unit.closest('.lp-scenebox') ? 'scene' : 'other',
+      title: Boolean(unit.closest('.lp-title')),
+      row: Boolean(unit.closest('[data-pace="row"]')),
+      off: Boolean(unit.closest('[data-pace="off"]')),
+    };
+    // One sentence set over several SVG <text> lines is one run: the next line shares the parent <g>, the anchor (its x as
+    // the text anchors it), the font size, and sits on the next baseline (its top within 0.8 of a line below the last).
+    if (unit.tagName.toLowerCase() === 'text') {
+      const cs = getComputedStyle(unit), fs = parseFloat(cs.fontSize) || r.height;
+      const anchor = cs.textAnchor === 'middle' ? (r.left + r.right) / 2 : cs.textAnchor === 'end' ? r.right : r.left;
+      const prev = out[out.length - 1];
+      if (prev && prev.svg && prev.parent === unit.parentElement && Math.abs(prev.anchor - anchor) < 3 && Math.abs(prev.fs - fs) < 0.5
+        && r.top > prev.top && r.top - prev.bottom < 0.8 * fs && prev.where === run.where && prev.row === run.row && prev.off === run.off) {
+        prev.s = `${prev.s} ${run.s}`; prev.top = r.top; prev.bottom = r.bottom; prev.lines += 1;
+        continue;
+      }
+      Object.assign(run, { svg: true, parent: unit.parentElement, anchor, fs, top: r.top, bottom: r.bottom, lines: 1 });
+    }
+    out.push(run);
+  }
+  return out.map(({ s, where, title, row, off, lines }) => ({ s, where, title, row, off, lines: lines ?? 1 }));
+});
+const REBUILT = B16_STEPS; // presses 4 to 10
+const wordReport = [];
+const wordsOfScreen = async (name, id) => {
+  const runs = await runsOnScreen();
+  const fails = [];
+  let legends = 0, total = 0;
+  const legendRuns = [];
+  for (const r of runs) {
+    // a sample sentence wrapped over several lines arrives as pieces: a piece of an allowed text is allowed
+    if (r.where === 'foot' || r.where === 'other' || ALLOW.has(r.s) || [...ALLOW].some((a) => a.includes(r.s))) continue;
+    const n = labelWords(r.s);
+    if (r.where === 'band') { if (!r.title && n > 8) fails.push(`the band's line has ${n} words: "${r.s}"`); continue; }
+    if (r.row) continue; // a table row's cells and row labels
+    if (r.off) continue; // data-pace="off": the sample reports' own words, tiny axis ticks (not read as they land)
+    total += countWords(r.s);
+    if (n > 8) fails.push(`${n} words, over a legend's eight: "${r.s.slice(0, 100)}"`);
+    else if (n > 5) { legends += 1; legendRuns.push(r.s.slice(0, 80)); }
+  }
+  if (legends > 1) fails.push(`${legends} runs of six to eight words (one legend a screen): ${legendRuns.map((x) => `"${x}"`).join(", ")}`);
+  if (REBUILT.has(id) && total > 45) fails.push(`${total} words on the end frame outside table rows (at most 45 on a rebuilt step)`);
+  wordReport.push({ screen: name, id, words: total, legends, fails });
+};
+
 const report = [];
 let bad = 0;
 if (shots) mkdirSync(shots, { recursive: true });
@@ -290,7 +613,7 @@ const look = async (name, strict = null) => {
     const ok = strict && scene ? strict : allowed;
     for (const b of BANNED) { const m = s.match(b); if (m) words.push({ word: m[0], text: s.slice(0, 120) }); }
     if (/\{\{\s*\w*\s*\}\}|\{\{|\}\}/.test(s)) words.push({ word: 'an unfilled {{KEY}}', text: s.slice(0, 120) });
-    for (const tok of s.match(NUM) ?? []) {
+    for (const tok of (ok.b16 ? unjudged(s) : s).match(NUM) ?? []) {
       const c = canon(tok);
       seen.push(tok);
       if (c !== null && !ok.has(c)) strays.push({ number: tok, text: s.slice(0, 120), ...(ok === strict ? { strict: true } : {}) });
@@ -310,6 +633,8 @@ if (!(await open(chapterUrl))) {
 await go(0, 0);
 await page.waitForTimeout(900);
 await look('arrival');
+// The arrival's hook and the closing page's words stay "as now" and "unchanged" (the brief): their words are not judged.
+if (args.includes('--words')) wordReport.push({ screen: 'arrival', id: 'as now', words: 0, legends: 0, fails: [], exempt: true });
 for (let b = 1; b <= 6; b++) {
   for (let k = 0; k < stepsN[b - 1]; k++) {
     if (dev) {
@@ -317,16 +642,32 @@ for (let b = 1; b <= 6; b++) {
     } else await go(b, k);
     await page.waitForTimeout(dev ? 600 : 900);
     await look(`b${b}-s${k + 1}`, strictOf(b, k));
+    if (args.includes('--words')) await wordsOfScreen(`b${b}-s${k + 1}`, WORDS.beats[b - 1]?.steps?.[k]?.id);
   }
 }
 if (dev) await open(chapterUrl);
 await go(7, 0);
 await page.waitForTimeout(closingWait);
 await look('closing');
+if (args.includes('--words')) wordReport.push({ screen: 'closing', id: 'unchanged', words: 0, legends: 0, fails: [], exempt: true });
 const snap = await page.evaluate(() => window.__loop.snap());
 await browser.close();
 
 const missing = report.filter((r) => r.missing).length;
+const wordFails = wordReport.reduce((t, r) => t + r.fails.length, 0) + (globalThis.__staticWordFails ?? 0);
+if (args.includes('--words')) {
+  if (asJson) console.log(JSON.stringify({ words: wordReport }, null, 1));
+  else {
+    console.log(`words: ${base} at ${W}x${H} (R79: a label five words, a legend eight and one a screen, the band's line eight, 45 on a rebuilt end frame outside table rows)`);
+    for (const r of wordReport) {
+      if (r.exempt) { console.log(`  ${r.screen.padEnd(7)} ${String(r.id).padEnd(16)} not judged (the brief keeps it)`); continue; }
+      console.log(`  ${r.screen.padEnd(7)} ${String(r.id).padEnd(16)} ${String(r.words).padStart(3)} words${r.legends ? `, ${r.legends} legend${r.legends > 1 ? 's' : ''}` : ''}${r.fails.length ? '' : ', within budget'}`);
+      for (const f of r.fails) console.log(`          FAIL ${f}`);
+    }
+    console.log(wordFails ? `words: FAIL: ${wordFails}` : 'words: pass');
+  }
+  process.exit(wordFails ? 1 : 0);
+}
 if (asJson) console.log(JSON.stringify({ url: base.toString(), dev, size: `${W}x${H}`, errors, report }, null, 1));
 else {
   console.log(`check: ${base} (${dev ? 'the dev page, by step' : 'the site, chapter 6'}) at ${W}x${H}`);

@@ -20,17 +20,19 @@ export function Shift({ x, y, before, after, t, at }: { x: number; y: number; be
 }
 
 /** One fact Claude read off the card: "Where" and its value, in a plain ruled box that slides out from under the card. */
-export function Chip({ i, label, value, w, labelW, t, at }: { i: number; label: string; value: string; w: number; labelW: number; t: number; at: number }) {
-  const k = write(t, at, 650)
+export function Chip({ i, label, value, w, labelW, t, at, words = 350, fade = 250, pace }: { i: number; label: string; value: string; w: number; labelW: number; t: number; at: number; words?: number; fade?: number; pace?: 'row' }) {
+  // B16: the box slides out (over `words` ms), then its label and value fade in together: one landing (the pacing rule)
+  const k = write(t, at, words)
   if (k <= 0) return null
   const x = CHIPS.x - 140 * (1 - k)
   const y = CHIPS.y0 + i * CHIPS.pitch
   const base = y + CHIPS.h * 0.68
+  const wk = write(t, at + words, fade)
   return (
     <g opacity={Math.min(1, k * 1.6)}>
       <rect x={x} y={y} width={w} height={CHIPS.h} rx={12} fill={alpha(C.fg, 0.06)} stroke={RULE_HEAD} strokeWidth={2} />
-      <Words x={x + CHIPS.pad} y={base} text={label} size={SZ.chip} weight={WEIGHT.head} tone="quiet" />
-      <Cell t={t} at={at + 380} dur={450} x={x + CHIPS.pad + labelW + 16} y={base} text={value} w={mw(value, SZ.chip)} size={SZ.chip} />
+      <Words x={x + CHIPS.pad} y={base} text={label} size={SZ.chip} weight={WEIGHT.head} tone="quiet" o={wk} pace={pace} />
+      <Words x={x + CHIPS.pad + labelW + 16} y={base} text={value} size={SZ.chip} o={wk} pace={pace} />
     </g>
   )
 }
@@ -53,33 +55,41 @@ function Signal({ s, g, t, at }: { s: Sig; g: Group; t: number; at: number }) {
 }
 
 /** A group: its name, the reason its signals exist (R64), a rule, then its signals one after another. */
-export function GroupView({ g, name, why, t, at }: { g: Group; name: string; why: string; t: number; at: number }) {
+export function GroupView({ g, name, why, t, at, fade = 300 }: { g: Group; name: string; why: string; t: number; at: number; fade?: number }) {
   if (t < at) return null
   const rk = write(t, at + IN.rule, 500)
+  // B16: the name and its reason fade in together (one landing, a row of the signals table: data-pace="row"); the
+  // signals write after it and are read on the hold, as table cells (data-pace="off")
+  const hk = write(t, at, fade)
   return (
     <g>
-      <Cell t={t} at={at} dur={400} x={g.x} y={g.y + HEAD_AT.name} text={name} w={mw(name, SZ.head, true)} size={SZ.head} weight={WEIGHT.head} />
-      <Cell t={t} at={at + IN.why} dur={450} x={g.x} y={g.y + HEAD_AT.why} text={why} w={mw(why, SZ.why)} size={SZ.why} fill={C.muted} />
+      {/* B16 round 2: the five names land as one (text, their read time); the question under each is read on the hold */}
+      <Words x={g.x} y={g.y + HEAD_AT.name} text={name} size={SZ.head} weight={WEIGHT.head} o={hk} />
+      <Words x={g.x} y={g.y + HEAD_AT.why} text={why} size={SZ.why} fill={C.muted} o={hk} pace="off" />
       <line x1={g.x} x2={g.x + g.w * rk} y1={g.y + HEAD_AT.rule} y2={g.y + HEAD_AT.rule} stroke={RULE_HEAD} strokeWidth={2} />
-      {g.sigs.map((s, j) => (
-        <g key={s.key}>
-          {j > 0 && <line x1={g.x} x2={g.x + g.w * write(t, at + IN.sig + j * IN.each - 100, 300)} y1={s.y - 30} y2={s.y - 30} stroke={RULE} strokeWidth={1.2} opacity={0.6} />}
-          <Signal s={s} g={g} t={t} at={at + IN.sig + j * IN.each} />
-        </g>
-      ))}
+      <g data-pace="off">
+        {g.sigs.map((s, j) => (
+          <g key={s.key}>
+            {j > 0 && <line x1={g.x} x2={g.x + g.w * write(t, at + IN.sig + j * IN.each - 100, 300)} y1={s.y - 30} y2={s.y - 30} stroke={RULE} strokeWidth={1.2} opacity={0.6} />}
+            <Signal s={s} g={g} t={t} at={at + IN.sig + j * IN.each} />
+          </g>
+        ))}
+      </g>
     </g>
   )
 }
 
 /** A line whose part before the first ":" (or the first sentence) is set apart: "Bright:" bright, the rest quiet. */
-export function Legend({ x, y, text, t, at }: { x: number; y: number; text: string; t: number; at: number }) {
+export function Legend({ x, y, text, t, at, dur = 500 }: { x: number; y: number; text: string; t: number; at: number; dur?: number }) {
+  // B16: both parts fade in together (one landing)
+  const k = write(t, at, dur)
   const c = text.indexOf(':')
-  if (c < 0) return <Cell t={t} at={at} dur={500} x={x} y={y} text={text} size={SZ.sig} tone="quiet" />
+  if (c < 0) return <Words x={x} y={y} text={text} size={SZ.sig} tone="quiet" o={k} />
   const a = text.slice(0, c + 1), b = text.slice(c + 1).trim()
   return (
     <g>
-      <Cell t={t} at={at} dur={300} x={x} y={y} text={a} w={mw(a, SZ.sig, true)} size={SZ.sig} weight={WEIGHT.head} tone="bright" />
-      <Cell t={t} at={at + 250} dur={450} x={x + mw(`${a} `, SZ.sig, true)} y={y} text={b} w={mw(b, SZ.sig)} size={SZ.sig} fill={TONE.plain} />
+      <Words x={x} y={y} text={a} size={SZ.sig} weight={WEIGHT.head} tone="bright" o={k} />
+      <Words x={x + mw(`${a} `, SZ.sig, true)} y={y} text={b} size={SZ.sig} fill={TONE.plain} o={k} />
     </g>
   )
 }
