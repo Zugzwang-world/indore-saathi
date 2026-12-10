@@ -414,7 +414,7 @@ while (i < order.length) {
   heldStops++;
   const name = `${held?.at}.${(held?.step ?? 0) + 1}`;
   const press = PRESS_OF.get(name) ?? '?';
-  seq.push(`press ${press}: ${eb}.${ek + 1} ${key === 'ArrowRight' ? '→' : 'PgDn'} ${playing ? 'plays' : `NOT PLAYING ${JSON.stringify(a)}`}, ${how} ${atEnd ? `at its end (${end} ms)` : `NOT AT ITS END ${JSON.stringify(held)} end ${end}`}`);
+  seq.push(`press ${press}: ${eb}.${ek + 1}${name !== `${eb}.${ek + 1}` ? ` (plays on) to ${name}` : ''} ${key === 'ArrowRight' ? '→' : 'PgDn'} ${playing ? 'plays' : `NOT PLAYING ${JSON.stringify(a)}`}, ${how} ${atEnd ? `at its end (${end} ms)` : `NOT AT ITS END ${JSON.stringify(held)} end ${end}`}`);
   if (how === 'holds by itself' && gaps.length > 5 && held && held.at >= 4) {
     const g = [...gaps].sort((x, y) => x - y);
     frameGaps.push([name, { n: g.length, p95: Math.round(g[Math.floor(g.length * 0.95)]), max: Math.round(g[g.length - 1]), over50: Math.round((g.filter((x) => x > 50).length / g.length) * 1000) / 10 }]);
@@ -447,6 +447,17 @@ while (i < order.length) {
 check('Q1', `each press plays to the next hold; a press during a step lands on its end frame (→ and PageDown alternating)`, walkOk, seq.join(' || '));
 check('Q1', `the presses the walk made match loop.json's: ${PRESSES_N} (${PRESSES_N - 1} held end frames and the closing page)`, heldStops + 1 === PRESSES_N, `${heldStops} held end frames reached, then the closing page`);
 check('Q7', 'no frame shows two loops while the steps play (sampled every ~90 ms on the steps left to hold by themselves)', loopPeaks.length === 0, loopPeaks.slice(0, 6).map((p) => `${p.at} t=${p.t}: ${p.loops}`).join('; ') || 'one loop at most on every sample');
+{
+  // The stage plays loop.json's steps: each beat's step ids on the stage (window.__scene) are loop.json's, in order.
+  const off = [];
+  for (let b = 1; b <= BEATS.length; b++) {
+    const st = beatSteps.get(b);
+    const want = (BEATS[b - 1].steps || []).map((s) => s.id);
+    const got = st ? st.map((s) => s.id) : null;
+    if (!got || got.join('|') !== want.join('|')) off.push(`beat ${b}: stage ${got ? got.join(', ') : 'not read'}; loop.json ${want.join(', ')}`);
+  }
+  check('Q1', "the stage plays loop.json's steps (each beat's step ids in window.__scene equal loop.json's)", off.length === 0, off.join('; ') || 'all the same');
+}
 const rateOff = rateSeen.filter(([n, r]) => { const [b, k] = n.split('.').map(Number); return Math.abs((r ?? 0) - rateOf(b, k - 1) * PACE) > 1e-6; });
 if (rateOff.length) check('Q6', "window.__scene's rate differs from loop.json's rate × pace (for the eye)", null, rateOff.map(([n, r]) => `${n}: ${r}`).join('; '));
 
@@ -571,7 +582,7 @@ const need = (role, id, rx, extra = '') => { const f = fr(role); const t = flat(
   for (const [n, p] of presses) {
     const f = frames.get(n); const t = flat(f);
     const rx = p === 1 ? /Sample reports?/ : n === at('ask')?.name ? /Sample (report|words)|words are samples|Reports simulated/i : /Sample report/;
-    check('Q5', `press ${p} (${n}): "Sample report"${n === at('ask')?.name ? ' (or appendix A\'s "Reports simulated.")' : ''}`, Boolean(f) && rx.test(t), f ? (t.match(new RegExp(`[^.|]*(${rx.source})[^.|]*`, rx.flags)) || ['missing'])[0] : 'no end frame', f?.rel);
+    check('Q5', `press ${p} (${n}): "Sample report"${n === at('ask')?.name ? ' (or appendix A\'s "Reports simulated.")' : ''}`, Boolean(f) && rx.test(t), f ? (t.match(new RegExp(`[^.|]*(${rx.source})[^.|]*`, rx.flags)) || ['missing'])[0].trim().slice(0, 140) : 'no end frame', f?.rel);
   }
 }
 need('ask', '"Simulated" on the history table', /simulated[^.]*/i);
