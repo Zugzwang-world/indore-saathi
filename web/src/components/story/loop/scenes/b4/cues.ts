@@ -71,8 +71,9 @@ export const listSize = () => {
 const SA = B.sums.after, SB = B.sums.before
 const sumWords = `${SA.expected} ${tryKey('s_expected')} × ${SA.severity} ${tryKey('s_severity')} × ${SA.factor} ${tryKey('s_open')} = ${SA.priority} ${tryKey('s_priority')}`
 const beforeWords = `${tryKey('s_before')} ${SB.expected} × ${SB.severity} × ${SB.factor} = ${SB.priority}`
-/** Press 5's two travels from press 4's end frame, each at least 0.9 s and long enough to show on a 1 s sheet. */
-export const CARRY = { after: 1400, before: 1600 }
+/** Press 5's two travels from press 4's end frame, each at least 0.9 s (`fly`: 0.20's, `before`: 0.18's); `after`: how
+ *  long press 4 takes to step back (a shape, it runs on under the sum's landing). */
+export const CARRY = { after: 1400, before: 1600, fly: 900 }
 /** A check on press 4: its threshold's tick travels from its node to its track (TICK), a breath, then tonight's value
  *  flies from the strip (FLY); the check lands as the value arrives. */
 export const CHECK = { tick: 900, breath: 200, fly: 900 }
@@ -100,8 +101,9 @@ export const ONE: Timed = lay('one-tree', [
 /** The sum's parts all start together and land together (KIT's Sum: per-part `at`, `productAt`; sumTimes() gives it). */
 export const SUM_SLIDE = 600
 export const CLIMB: Timed = lay('climb', [
-  { id: 'sum', kind: 'text', dur: CARRY.after, words: sumWords, note: 'press 4 steps back to the top left as its 0.20 travels (1.4 s) from its answer line into the sum\'s first place; in the last 0.6 s the sum\'s other parts slide in (2 from Sanitation\'s weight, 1.2 from our report slip, = 0.49) and all land as one as 0.20 gains its third decimal, 0.203; "reports expected tonight" then fades' },
-  { id: 'sevrow', kind: 'text', dur: CARRY.after - SUM_SLIDE, with: 'sum', off: true, note: 'the seven departments\' weights write in under the sum, Sanitation\'s lit (context, data-pace off)' },
+  { id: 'carry', kind: 'travel', dur: CARRY.fly, note: 'press 4 steps back to the top left (1.4 s) as its 0.20 travels (0.9 s) from its answer line into the sum\'s first place; "reports expected tonight" and "0.18 without tonight\'s report" stay where they were' },
+  { id: 'sevrow', kind: 'text', dur: CARRY.fly, with: 'carry', off: true, note: 'the seven departments\' weights write in under the sum, Sanitation\'s lit (context, data-pace off)' },
+  { id: 'sum', kind: 'text', dur: SUM_SLIDE, words: sumWords, note: 'the sum lands whole: 0.20 gains its third decimal, 0.203; 2 slides up from Sanitation\'s weight, 1.2 from our report slip, = 0.49; "reports expected tonight" then fades' },
   { id: 'before', kind: 'text', dur: CARRY.before + SUM_SLIDE, tail: true, hold: 200, words: beforeWords, note: '0.18 travels from its line into the before sum (1.6 s) and the before sum lands with it, labelled "before", 0.18 gaining its third decimal, 0.180; its line then fades, and the press 4 panel fades away' },
   { id: 'list', kind: 'text', dur: 500, tail: true, words: `${tryKey('list')} ${B.cell.rank.before}`, note: 'the chief\'s list: our row at 69 among its real neighbours (their rows, our row\'s place words and its 0.36, the before sum\'s just read, are context: data-pace off)' },
   { id: 'rows', kind: 'row', dur: 500, with: 'list', off: true, table: 'list', note: 'the neighbours\' rows (data-pace off)' },
