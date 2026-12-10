@@ -14,8 +14,22 @@ const W7 = 700 as const
 /** Columns: the department, then the two questions (safe-area units). */
 const COL = [{ x: 40, w: 400 }, { x: 460, w: 550 }, { x: 1030, w: 550 }]
 const X1 = 1580
-const HEAD_Y = 46, TRAIN_Y = 92, LH = 36, TOP = 254, ROW_H = 50
+const HEAD_Y = 46, TRAIN_Y = 92, LH = 36, FOOT_Y = 884, FOOT_LH = 40
 const AGENTS: AgentId[] = (figs.agents?.length ? figs.agents : figs.models.map((m) => m.agent).filter((a, i, l): a is AgentId => !!a && l.indexOf(a) === i))
+/** Words broken into lines no wider than w (Nunito's own widths). */
+function lines(text: string, w: number, size: number = PT.min, weight: 700 | 800 = W7): string[] {
+  const out: string[] = []
+  for (const p of layoutWords(text, size, w, 1, weight)) out[p.line] = out[p.line] ? `${out[p.line]} ${p.w}` : p.w
+  return out
+}
+// The layout follows the words (loop.json, FIGS's): the header block is as tall as the longer trained-for line, the row
+// under the table as tall as its own, the footer wraps if it must; the eight rows share what is left (48 to 60 each).
+const w4 = (k: string) => { try { return sayIn(4, k) } catch { return '' } }
+const TRAIN = { demand: lines(w4('trained_demand'), COL[1].w - 20), ttf: lines(w4('trained_ttf'), COL[2].w - 20), doubt: lines(w4('trained_doubt'), X1 - COL[1].x) }
+const FOOT = lines(w4('footer'), X1 - COL[0].x, PT.body, 800)
+const TOP = TRAIN_Y + (Math.max(TRAIN.demand.length, TRAIN.ttf.length) - 1) * LH + 30
+const DOUBT_MAX = FOOT_Y - (FOOT.length - 1) * FOOT_LH - 50 - 92 - (TRAIN.doubt.length - 1) * LH
+const ROW_H = Math.max(48, Math.min(60, (DOUBT_MAX - 16 - TOP) / AGENTS.length))
 const DOUBT_Y = TOP + AGENTS.length * ROW_H + 16
 const has = (kind: 'demand' | 'ttf', id: AgentId) => figs.models.some((m) => m.kind === kind && m.agent === id)
 const DOUBT_N = figs.models.filter((m) => m.kind === 'doubt').length
@@ -24,11 +38,8 @@ const DOUBT_N = figs.models.filter((m) => m.kind === 'doubt').length
 export const T2 = { names: 300, demand: 1000, ttf: 2450, row: 150, doubt: 3900, trained: [4600, 4800, 5000], ours: 5800, footer: 6300, figureAt: 6900, len: 9000 }
 
 /** Words broken to a width (Nunito's own widths), written in line by line from `at`. */
-function Para({ t, at, x, y, w, text, tone = 'quiet' }: { t: number; at: number; x: number; y: number; w: number; text: string; tone?: 'quiet' | 'plain' }) {
-  const words = layoutWords(text, PT.min, w, LH, W7)
-  const lines: string[] = []
-  for (const p of words) lines[p.line] = lines[p.line] ? `${lines[p.line]} ${p.w}` : p.w
-  return <g>{lines.map((l, i) => <Cell key={i} t={t} at={at + i * 110} dur={380} x={x} y={y + i * LH} text={l} size={PT.min} weight={W7} tone={tone} w={measure(l, PT.min, W7)} />)}</g>
+function Para({ t, at, x, y, rows, tone = 'quiet' }: { t: number; at: number; x: number; y: number; rows: string[]; tone?: 'quiet' | 'plain' }) {
+  return <g>{rows.map((l, i) => <Cell key={i} t={t} at={at + i * 110} dur={380} x={x} y={y + i * LH} text={l} size={PT.min} weight={W7} tone={tone} w={measure(l, PT.min, W7)} />)}</g>
 }
 
 /** A plain tick and "1 model". */
@@ -46,7 +57,7 @@ function Tick({ t, at, x, y, bright }: { t: number; at: number; x: number; y: nu
 
 /** The eight agents, still (memo: they never change in this step). */
 const Agents = memo(function Agents() {
-  return <g>{AGENTS.map((id, r) => <Agent key={id} id={id} x={COL[0].x + 26} y={TOP + r * ROW_H + ROW_H - 3} s={0.28} lit={id === 'sanitation' ? 0.7 : 0.15} gear />)}</g>
+  return <g>{AGENTS.map((id, r) => <Agent key={id} id={id} x={COL[0].x + 26} y={TOP + r * ROW_H + ROW_H / 2 + 22} s={0.28} lit={id === 'sanitation' ? 0.7 : 0.15} gear />)}</g>
 })
 
 export function Seventeen({ t, S, say }: { t: number; S: number; say: (k: string) => string }) {
@@ -61,7 +72,7 @@ export function Seventeen({ t, S, say }: { t: number; S: number; say: (k: string
       {kinds.map((k, c) => (
         <g key={k}>
           <Words x={COL[c + 1].x} y={HEAD_Y} text={say(k)} size={PT.head} weight={800} o={o} />
-          <Para t={u} at={T2.trained[c]} x={COL[c + 1].x} y={TRAIN_Y} w={COL[c + 1].w - 20} text={say(`trained_${k}`)} />
+          <Para t={u} at={T2.trained[c]} x={COL[c + 1].x} y={TRAIN_Y} rows={TRAIN[k]} />
         </g>
       ))}
       <line x1={COL[0].x - 10} x2={COL[0].x - 10 + (X1 - COL[0].x + 10) * o} y1={TOP} y2={TOP} stroke={RULE_HEAD} strokeWidth={2} />
@@ -69,7 +80,7 @@ export function Seventeen({ t, S, say }: { t: number; S: number; say: (k: string
       {ours > 0 && <rect x={COL[0].x - 10} y={TOP + 1} width={X1 - COL[0].x + 10} height={ROW_H - 2} rx={6} fill={alpha(C.accent, 0.13 * ours)} stroke={alpha(C.accent, 0.6 * ours)} strokeWidth={2} />}
       <g opacity={o}><Agents /></g>
       {AGENTS.map((id, r) => {
-        const y = TOP + r * ROW_H + 34, san = id === 'sanitation'
+        const y = TOP + r * ROW_H + ROW_H / 2 + 11, san = id === 'sanitation'
         return (
           <g key={id}>
             <line x1={COL[0].x - 10} x2={X1} y1={TOP + (r + 1) * ROW_H} y2={TOP + (r + 1) * ROW_H} stroke={RULE} strokeWidth={1.5} opacity={o} />
@@ -86,10 +97,10 @@ export function Seventeen({ t, S, say }: { t: number; S: number; say: (k: string
           <Words x={COL[0].x} y={DOUBT_Y + 46} text={say('doubt')} size={PT.head} weight={800} o={write(u, T2.doubt, 400)} />
           <Tick t={u} at={T2.doubt + 250} x={COL[1].x + 6} y={DOUBT_Y + 46} />
           <Cell t={u} at={T2.doubt + 550} dur={450} x={COL[1].x + 200} y={DOUBT_Y + 46} text={say('all_departments')} size={PT.body} weight={W7} w={measure(say('all_departments'), PT.body, W7)} />
-          <Para t={u} at={T2.trained[2]} x={COL[1].x} y={DOUBT_Y + 92} w={X1 - COL[1].x} text={say('trained_doubt')} />
+          <Para t={u} at={T2.trained[2]} x={COL[1].x} y={DOUBT_Y + 92} rows={TRAIN.doubt} />
         </g>
       )}
-      <Cell t={u} at={T2.footer} dur={600} x={COL[0].x} y={884} text={say('footer')} size={PT.body} weight={800} w={measure(say('footer'), PT.body, 800)} />
+      {FOOT.map((l, i) => <Cell key={i} t={u} at={T2.footer + i * 250} dur={500} x={COL[0].x} y={FOOT_Y - (FOOT.length - 1 - i) * FOOT_LH} text={l} size={PT.body} weight={800} w={measure(l, PT.body, 800)} />)}
     </g>
   )
 }

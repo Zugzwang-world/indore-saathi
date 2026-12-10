@@ -5,8 +5,8 @@
 // Plain: boxes, elbow lines, words (C48, C50). A picture of t.
 import { memo } from 'react'
 import { alpha } from '../../art'
-import { measure } from '../../cast'
-import { round3 } from '../../data'
+import { layoutWords, measure } from '../../cast'
+import { round3, summit } from '../../data'
 import { C, clamp01, smooth } from '../../engine/kit'
 import { figs, say as sayIn, type FigNode } from '../../figs'
 import { Cell, PT, TONE, TenBar, Words, write } from '../../kit/plain'
@@ -22,7 +22,7 @@ const q0 = (i: number) => T1.W0 + i * T1.Q
 
 // ---- the layout (safe-area units, 1600 x 900) ---------------------------------------------------------------------
 const TREE_X = [48, 590] as const
-const LEVEL_Y = (l: number) => 200 + (l - 1) * 100
+const LEVEL_Y = (l: number) => 196 + (l - 1) * 94
 const QX = 652
 const BOX = { w: 30, h: 22 }, LEAF = { w: 24, h: 10 }
 const STRIP = { x: 30, y: 10, w: 1540, h: 140 }
@@ -60,6 +60,21 @@ const EDGES = NODES.flatMap((n) => (isLeaf(n) ? [] : [n.yes!, n.no!].map((c) => 
 /** The path: each question's node, the child it goes to, and the leaf. */
 const PATH = STEPS.map((s, i) => ({ s, n: BY.get(s.node), next: BY.get(i + 1 < STEPS.length ? STEPS[i + 1].node : round3.path.leaf.node) }))
 const LEAF_NODE = BY.get(round3.path.leaf.node)
+
+/**
+ * The hairline from a box on the path to its words (the lead's list 2). Straight when no other box stands between it and
+ * the words at its level; else it steps down under that level's boxes, runs to the gutter, and rises to the words' height.
+ */
+function hair(n: FigNode) {
+  const p = POS.get(n.id)!, w = isLeaf(n) ? LEAF.w : BOX.w, x0 = p.x + w / 2 + 6, x1 = QX - 18
+  const blocked = NODES.some((m) => m.id !== n.id && m.level === n.level && POS.get(m.id)!.x > p.x)
+  if (!blocked) return { d: `M${x0.toFixed(1)} ${p.y} H${x1}`, len: x1 - x0 }
+  // A leader, not an edge: it leaves on a slant, runs under the level's other boxes, and rises on a slant at the gutter.
+  const dy = isLeaf(n) ? 20 : 30, gx = QX - 34, run = 18
+  const slant = Math.hypot(run, dy)
+  return { d: `M${x0.toFixed(1)} ${p.y} L${(x0 + run).toFixed(1)} ${p.y + dy} H${gx - run} L${gx} ${p.y} H${x1}`, len: 2 * slant + (gx - run - (x0 + run)) + (x1 - gx) }
+}
+const HAIRS = [...PATH.map(({ n }) => n), LEAF_NODE].map((n) => (n ? hair(n) : { d: '', len: 0 }))
 
 /** The strip's signals: each key the questions ask about once, in the order first asked, two to a line. */
 const KEYS = STEPS.map((s) => s.key).filter((k, i, a) => a.indexOf(k) === i)
@@ -105,7 +120,8 @@ function Strip({ t, lit, fig }: { t: number; lit: (k: string) => number; fig: (k
   const y = STRIP.y + (760 - STRIP.y) * (1 - smooth(t, 0, 1000))
   const head = maybe(4, 'row') || maybe(3, 'tonight')
   const hw = head ? measure(head, PT.head, 800) + 28 : 0
-  const where = [tonight.place, tonight.day, safe(fig, 'SUMMIT_GARBAGE_SLOT')].filter(Boolean).join(', ')
+  // What the reports are about (the lead's list 1): the bins report's kind, so the questions' "reports" read as garbage.
+  const where = [tonight.place, summit.reports[0]?.kind, tonight.day, safe(fig, 'SUMMIT_GARBAGE_SLOT')].filter(Boolean).join(', ')
   return (
     <g transform={`translate(0 ${(y - STRIP.y).toFixed(1)})`}>
       <rect x={STRIP.x} y={STRIP.y} width={STRIP.w} height={STRIP.h} rx={12} fill={alpha(C.accent, 0.07)} stroke={alpha(C.accent, 0.45)} strokeWidth={2} />
@@ -123,6 +139,13 @@ function Strip({ t, lit, fig }: { t: number; lit: (k: string) => number; fig: (k
       })}
     </g>
   )
+}
+
+/** Words broken into lines no wider than w (Nunito's own widths). */
+function wrap(text: string, size: number, w: number, weight: 700 | 800 = W7): string[] {
+  const out: string[] = []
+  for (const p of layoutWords(text, size, w, 1, weight)) out[p.line] = out[p.line] ? `${out[p.line]} ${p.w}` : p.w
+  return out
 }
 
 /** The point at progress k (0..1) along a polyline, by length. */
@@ -180,14 +203,14 @@ export function OneTree({ t, o, say, fig }: { t: number; o: number; say: (k: str
   const n10 = safe(fig, 'SUMMIT_GARBAGE_IN10')
   const chance = maybe(4, 'chance') || (n10 && !round3.chance?.stub ? `A garbage report here on about ${n10} evenings in 10.` : '')
   const in10 = Number(round3.chance?.in10 ?? 0)
+  const ansLines = wrap(say('answer'), PT.head, 1590 - QX, 800)
   return (
     <g opacity={o}>
       <Strip t={t} lit={lit} fig={fig} />
-      {/* The hairlines from each box on the path to its words run under the faint tree, so they pass behind its boxes. */}
-      {[...PATH.map(({ n }, i) => (n ? { n, at: q0(i) + 100, w: BOX.w } : null)), LEAF_NODE ? { n: LEAF_NODE, at: T1.leaf, w: LEAF.w } : null].map((h, i) => {
-        if (!h) return null
-        const p = POS.get(h.n.id)!, k = write(t, h.at, 350), x0 = p.x + h.w / 2 + 8, x1 = QX - 18
-        return k > 0 ? <line key={i} x1={x0} x2={x0 + (x1 - x0) * k} y1={p.y} y2={p.y} stroke={alpha(C.fg, 0.34)} strokeWidth={1.5} /> : null
+      {/* The hairlines from each box on the path to its words run under the faint tree, and each meets only its own box. */}
+      {HAIRS.map((h, i) => {
+        const k = write(t, i < PATH.length ? q0(i) + 100 : T1.leaf, 350)
+        return k > 0 ? <path key={i} d={h.d} fill="none" stroke={alpha(C.accent, 0.5)} strokeWidth={1.5} strokeLinejoin="round" strokeDasharray={`${h.len} ${h.len + 4}`} strokeDashoffset={h.len * (1 - k)} /> : null
       })}
       <g opacity={clamp01((t - 500) / 300)}><FaintTree lv={lv} /></g>
       {PATH.map(({ s, n, next }, i) => {
@@ -211,14 +234,17 @@ export function OneTree({ t, o, say, fig }: { t: number; o: number; say: (k: str
           </g>
         )
       })()}
-      <Cell t={t} at={T1.bridge} dur={600} x={QX} y={leafY + 66} text={say('bridge')} size={PT.body} weight={W7} />
-      <Cell t={t} at={T1.answer} dur={600} x={QX} y={leafY + 124} text={say('answer')} size={PT.head + 2} weight={800} tone="bright" />
-      {chance && in10 > 0 && (
-        <g>
-          <Cell t={t} at={T1.chance} dur={600} x={QX} y={leafY + 178} text={chance} size={PT.body} weight={W7} />
-          <g opacity={write(t, T1.chance + 300, 400)}><TenBar x={QX + measure(chance, PT.body, W7) + 26} y={leafY + 155} w={Math.min(230, 1590 - QX - measure(chance, PT.body, W7) - 26)} h={26} n={in10} /></g>
-        </g>
-      )}
+      <Cell t={t} at={T1.bridge} dur={600} x={QX} y={leafY + 64} text={say('bridge')} size={PT.body} weight={W7} />
+      {ansLines.map((l, j) => <Cell key={j} t={t} at={T1.answer + j * 250} dur={500} x={QX} y={leafY + 120 + j * 42} text={l} size={PT.head} weight={800} tone="bright" w={measure(l, PT.head, 800)} />)}
+      {chance && in10 > 0 && (() => {
+        const cy = leafY + 120 + (ansLines.length - 1) * 42 + 52, cw = measure(chance, PT.body, W7)
+        return (
+          <g>
+            <Cell t={t} at={T1.chance} dur={600} x={QX} y={cy} text={chance} size={PT.body} weight={W7} w={cw} />
+            <g opacity={write(t, T1.chance + 300, 400)}><TenBar x={QX + cw + 26} y={cy - 23} w={Math.min(230, 1590 - QX - cw - 26)} h={26} n={in10} /></g>
+          </g>
+        )
+      })()}
     </g>
   )
 }
