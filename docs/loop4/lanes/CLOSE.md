@@ -3,6 +3,21 @@
 Built from `docs/briefs/B16-loop-round-4.md` (press 8; R74, R78, R79, R81, C74, C78; the five rules, the word budget,
 pacing, the infographic kit). Owns `loop/scenes/b6/closes/` and, for the closing lap only, `loop/ring/`.
 
+## Round 3 list (the lead, 01:20), done by 01:35 IST
+
+Still **18.3 s**. paceOf: [] ; `pace.mjs --steps 6.1` pass (3 landings, fastest gap 3.9 s against 3.9 s); words 0 under
+18 px; overlap 0 at both sizes; `check.mjs --words` pass; build clean. Frames and film re-taken in `$OUT4/close/`
+(`b6s1-1920-end.png`, `b6s1-1280-end.png`, `b6s1-1920.mp4`, 20.3 s).
+- 1. "of 560" now stands beside the brightest bar's count: "222 of 560" (it lands with the counts). The heading is
+  "trouble spots named ahead" (press 9's `tile_named`) and, on its second line, only "Simulated" (pace-off). The chart is
+  narrower (bar pitch 76, width 46, height 180) so "of 560" clears the ring's track; the Forecast stop is untouched.
+  The claim is now 10 words (3.9 s) and the counts' landing 15 (5.4 s): the feed and counts start 0.6 s earlier, the lap
+  and the close stay where they were.
+- 2. "Fixed tonight" is the head (PT.head); "Sample reports" is a tag under the three rows, right-aligned, PT.min, plain
+  tone (bright enough at 640x360), pace-off, shown whenever the rows show.
+- 3. The faint lines above "Fixed tonight" are gone (they read as an empty table).
+- 4. "days of history" and the heading's small line are one size up (PT.body and PT.head).
+
 ## Round 2 list (the lead, 01:02), done by 01:12 IST
 
 Press 8 is **18.3 s** (the lead's 0.3 s for one word). paceOf: [] ; `pace.mjs --steps 6.1` pass (3 landings, fastest gap

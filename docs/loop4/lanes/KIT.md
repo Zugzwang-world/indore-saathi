@@ -33,6 +33,10 @@ Owns `web/src/components/story/loop/kit/info.tsx` and `info.dev.tsx`. Built from
 - Tile `together` (now the default): the tile rises and fades in over `slide` (default 500), and its mark, figure, label and origin are whole together at `at + slide`, one landing; while rising its words are data-pace="off". `together: false` keeps the old stagger over `dur`. `tileLand()` gives the landing for a cue sheet. RESULT's call with `dur={0}` lands at the same time as before (at + 500); it may now drop `dur` and set `slide`.
 - info.dev.tsx: the sheet's tiles land together, the second after the first's read time; PACE_SAMPLES gained a together tile (0 problems) and the old stagger (5 problems); paceSelfTest also checks tileLand and readMs's sign rule: 16 of 16 pass. kit-check: 14 of 14.
 
+## Request (lead, 01:25 IST, from TREE)
+
+- Sum `nameSize` (default PT.min) and `nameTone` (default 'quiet'), used where the names are drawn and in sumLayout's widths (sumLayout takes `nameSize` too: pass the same one). A larger name moves the origin slot down by 0.3 of the extra size. With the defaults press 5's end frame at 1920x1080 is byte-identical to the one before the change (`capture.mjs still --beat 4 --step 2`, cmp). Build, `check.mjs --words` and kit-check pass.
+
 ## Open
 
 - The lead wires `InfoSheet` into the dev page at `?info`.

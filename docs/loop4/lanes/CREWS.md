@@ -53,3 +53,12 @@ Done (on ANSWER's round 2 press 6, loop4 8d4b8e5):
 - Frames `$OUT4/crews/r3-b5s2-1920-end.png`, `r3-b5s2-1280-end.png`; film `r3-b5s2-1920.mp4`.
 
 Request to ANSWER (optional): export `Formula` (and its x), so press 7 need not draw `Head` at k 1e-4 to carry it.
+
+## Round 3 (hand-back about 01:35 IST, 11 Dec)
+
+Done (loop4 merged, pace.mjs reading a run's pace each frame):
+- 1, the dashed outline after "BCC Food Court": it fades out while our slip travels from Sanitation's hand to our row (1.5 to 2.4 s). It marked where the slip had been; the slip is now beside its crew, so the row keeps no mark. On the end frame it is gone.
+- 2, our crew's mark: the same tick as the other three crews, at the same place in the column, with our slip beside it (its centre 45 units to the tick's left, in the room our short priority bar leaves), no longer one merged glyph. The magnifier stays on the slip until that tick lands. Checked on the 1920 end frame scaled to 640x360 (`r4-b5s2-640-backrow.png`): tick and slip read apart.
+- 3, the back row: the ×N chips grow from PT.min to PT.body (30 to 32) during the fold, chip stroke 0.55 to 0.75; the time windows go from INK.soft (0.94) to full cream; "Placed ahead" is PT.body. Line 2's longest row (Women safety ×4 · 21:00–24:00) ends at 591 units, the priority at 612. The opening still matches press 6 (0 pixels at 3% fuzz; exactly, the same 47 antialiased pixels, at most 9 of 255).
+- Length 15.4 s; `paceOf(CUES)` []; `pace.mjs --steps 5.2` pass (5 landings, fastest 2,800 needs 2,700); overlap at the end frame 0; words under 18 px at 1280x720: 0.
+- Frames `$OUT4/crews/r4-b5s2-1920-end.png`, `r4-b5s2-1280-end.png`, `r4-open-p6-end.png`, `r4-open-p7-500ms.png`, `r4-b5s2-640-backrow.png`; film `r4-b5s2-1920.mp4`.

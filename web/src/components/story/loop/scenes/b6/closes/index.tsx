@@ -95,16 +95,16 @@ function Street({ t, life, view }: { t: number; life: number; view: SceneArgs['v
 
 /** The chief at the loop's centre, where the slips go in (his hands, in front of the council). */
 const CHIEF = { x: RING_STAGE.x, y: RING_STAGE.y + 26 }
-/** The small history table, right of the History stop: the folded earlier history (thin lines), "Fixed tonight", then
- *  tonight's three rows. Press 3's sample rows are full sentences and cannot fit here whole, so they are not drawn. */
+/** The small history table, right of the History stop: "Fixed tonight", tonight's three rows, and press 1's honest tag
+ *  under them. (Press 3's sample rows are full sentences and cannot fit whole; the thin lines that stood for them read as
+ *  an empty table, so they are gone.) */
 const TAB = { x: 1116, top: 470, rowH: 54, slipX: 1150, wordX: 1204, right: 1580 }
-const FOLD_N = 8, FOLD_H = 6
-const HEAD_Y = TAB.top + FOLD_N * FOLD_H + 44
+const HEAD_Y = TAB.top + 92
 const rowY = (r: number) => HEAD_Y + 46 + r * TAB.rowH
 /** The curve, left of the Models stop. */
-const CUR = { x: 40, head: 300, base: 700, h: 200, pitch: 92, bw: 54, c0: 76 }
+const CUR = { x: 40, head: 300, base: 700, h: 180, pitch: 76, bw: 46, c0: 66 }
 const DAY_Y = CUR.base + 38
-const AXIS_Y = DAY_Y + 40
+const AXIS_Y = DAY_Y + 42
 
 /** Each report's department, for its slip's band (press 1's cards are in their agent's colour). */
 const AGENT: Record<SummitReportId, 'sanitation' | 'traffic' | 'women_safety'> = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' }
@@ -140,20 +140,15 @@ function slipAt(i: number, t: number, ticks: { x: number; y: number }[]): { x: n
 }
 
 function Table({ t }: { t: number }): ReactElement | null {
-  const k = write(t, T.ring.at + 300, 600)
-  if (k <= 0) return null
   const landed = write(t, T.pass.at + T.pass.dur - 120, 300)
   const head = write(t, T.curve.at, T.curve.dur)
+  if (landed <= 0 && head <= 0) return null
   return (
     <g>
-      <g opacity={k}>
-        {Array.from({ length: FOLD_N }, (_, j) => (
-          <line key={j} x1={TAB.x} x2={TAB.right} y1={TAB.top + FOLD_H * (j + 0.5)} y2={TAB.top + FOLD_H * (j + 0.5)} stroke={alpha(C.fg, 0.2)} strokeWidth={1.5} />
-        ))}
-      </g>
-      {head > 0 && <Words x={TAB.x} y={HEAD_Y} text={W.fixed} size={PT.body} weight={WEIGHT.head} tone="bright" o={head} />}
-      {/* the honest tag with the reports' words, as press 1 shows it (not timed, as "Crews simulated") */}
-      {landed > 0 && <Words x={TAB.right} y={HEAD_Y} text={W.sample} size={PT.min} weight={WEIGHT.body} tone="plain" anchor="end" pace="off" o={landed} />}
+      {head > 0 && <Words x={TAB.x} y={HEAD_Y} text={W.fixed} size={PT.head} weight={WEIGHT.head} tone="bright" o={head} />}
+      {/* the honest tag with the reports' words, as press 1 shows it: under the rows, right-aligned, small (not timed, as
+          "Crews simulated"), shown whenever the three reports show */}
+      {landed > 0 && <Words x={TAB.right} y={rowY(IDS.length - 1) + TAB.rowH / 2 + 38} text={W.sample} size={PT.min} weight={WEIGHT.body} tone="plain" anchor="end" pace="off" o={landed} />}
       {IDS.map((id, i) => {
         const r = i
         return (
@@ -180,10 +175,7 @@ function Curve({ t }: { t: number }): ReactElement | null {
   const max = Math.max(...round4.curve.map((p) => p.hits))
   const head = W.head.includes(', ') ? [W.head.slice(0, W.head.indexOf(', ') + 1), W.head.slice(W.head.indexOf(', ') + 2)] : [W.head]
   // "trouble spots named ahead" (press 9's words), then "of 560" (one line would reach the Forecast stop)
-  const of = [W.named, W.of]
-  const OF_Y = CUR.head + head.length * 44 + 8
-  // the drawn width of the heading's last line ("of 560" at PT.body, measured on the end frame), so the tag follows it
-  const OF_TAIL_W = 94
+  const OF_Y = CUR.head + head.length * 44 + 10
   const n = round4.curve.length
   // the feed: the light runs History to Models, then the bars rise out of it one at a time, left to right
   const barsAt = T.feed.at + FEED_LIGHT
@@ -200,10 +192,10 @@ function Curve({ t }: { t: number }): ReactElement | null {
     <g>
       <g opacity={k}>
         {head.map((line, j) => <Words key={j} x={CUR.x} y={CUR.head + j * 44} text={line} size={PT.head} weight={WEIGHT.head} tone="plain" />)}
-        {/* what the bar numbers mean, the heading's tone a size up; on its line, "· Simulated", the honest tag that covers
-            the whole chart (not timed) */}
-        {of.map((line, j) => <Words key={j} x={CUR.x} y={OF_Y + j * 40} text={line} size={PT.body} weight={WEIGHT.body} tone="plain" />)}
-        <Words x={CUR.x + OF_TAIL_W + 12} y={OF_Y + (of.length - 1) * 40} text={`· ${W.simulated}`} size={PT.body} weight={WEIGHT.head} tone="plain" pace="off" />
+        {/* what the bar numbers mean (press 9's words), the heading's tone; under it, the honest tag that covers the whole
+            chart (not timed) */}
+        <Words x={CUR.x} y={OF_Y} text={W.named} size={PT.head} weight={WEIGHT.body} tone="plain" />
+        <Words x={CUR.x} y={OF_Y + 42} text={W.simulated} size={PT.body} weight={WEIGHT.head} tone="plain" pace="off" />
         <line x1={CUR.x} x2={right} y1={CUR.base} y2={CUR.base} stroke={alpha(C.fg, 0.34)} strokeWidth={2} />
       </g>
       {at && <Glow x={at.x} y={at.y} r={80} color={LAMP.amber} k={lightO} />}
@@ -222,11 +214,13 @@ function Curve({ t }: { t: number }): ReactElement | null {
           <g key={i}>
             <rect x={cx - CUR.bw / 2} y={CUR.base - H * g} width={CUR.bw} height={H * g} rx={4} fill={last ? C.accent : alpha(C.accent, 0.62)} />
             <Words x={cx} y={CUR.base - H * g - 14} text={W.counts[i]} size={PT.head} weight={WEIGHT.head} tone="bright" anchor="middle" o={o} />
+            {/* the last bar's count says what it is a count of: "222 of 560" (clear of the ring's track on its right) */}
+            {last && <Words x={cx + 44} y={CUR.base - H * g - 14} text={W.of} size={PT.body} weight={WEIGHT.body} tone="plain" o={o} />}
             <Words x={cx} y={DAY_Y} text={W.days[i]} size={PT.min} tone="plain" anchor="middle" o={o} />
           </g>
         )
       })}
-      {axis > 0 && <Words x={CUR.x} y={AXIS_Y} text={W.axis} size={PT.min} tone="plain" o={axis} />}
+      {axis > 0 && <Words x={CUR.x} y={AXIS_Y} text={W.axis} size={PT.body} tone="plain" o={axis} />}
     </g>
   )
 }
