@@ -10,7 +10,8 @@ import { C, lin, smooth } from '../../engine/kit'
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { stepsOf } from '../../figs'
 import { Cell, PT, RULE, RULE_HEAD, RealMark, WEIGHT, Words, write } from '../../kit/plain'
-import { BODY, Header, PAD, ROW_H, Row, Rule, SIZE, W, X0, cellsOf, colW, colX, measure, plan, rowTop, type RowPlan } from './table'
+import { BODY, Header, NCOL, PAD, ROW_H, Row, Rule, SIZE, W, X0, block, cellsOf, colW, colX, measure, rowTop, type RowPlan } from './table'
+import { T3 } from './cues'
 
 const ids = stepsOf(3).map((s) => s.id)
 const ROWS: HistRow[] = round3.history.samples.slice(0, 6)
@@ -19,28 +20,28 @@ const TONIGHT: HistRow = round3.history.tonight
 const KEEP = Math.min(2, ROWS.length)
 const FOLDED = ROWS.length - KEEP
 
-// ---- the clock (beat ms at rate 1)
-const HEAD_AT = 150
-/** Row 1 slowly (about 3.5 s), row 2 a little faster, rows 3 to 6 faster still, each left to right. */
-const PLANS: RowPlan[] = (() => {
-  const out: RowPlan[] = []
-  let at = 800
-  ROWS.forEach((_, i) => {
-    const p = i === 0 ? plan(at, 1400, 300, 40) : i === 1 ? plan(at, 900, 200, 30) : plan(at, 380, 70, 12)
-    out.push(p)
-    at = p.end + (i === 0 ? 160 : 120)
-  })
-  return out
-})()
-const WRITTEN = PLANS.length ? PLANS[PLANS.length - 1].end : 800
-const FOLD_AT = WRITTEN + 200
-const FOLD = 1100
-const COUNT_AT = FOLD_AT + 700
-const TONIGHT_AT = COUNT_AT + 640
-const TONIGHT_PLAN = plan(TONIGHT_AT, 650, 120, 25)
-const LAST_AT = TONIGHT_PLAN.end
-const FIGURE_AT = LAST_AT + 400
-const END = Math.max(16000, FIGURE_AT + 2000)
+// ---- the clock (beat ms at rate 1): every time is the cue sheet's (cues.ts, B16)
+const HEAD_AT = T3.head
+/** A row's plan: its sample words, then its cells from `cells`, each a little after the one on its left, all landing at
+ *  `land` (one landing a row; the pacing rule, B16). */
+function rowPlan(words: number, wordsDur: number, cells: number, land: number): RowPlan {
+  const p = block(words, wordsDur, land, 0)
+  p.at = p.at.map((a, c) => (c === 0 ? a : cells))
+  p.dur = p.dur.map((d, c) => (c === 0 ? d : land - cells))
+  return p
+}
+const PLANS: RowPlan[] = ROWS.map((_, i) => {
+  const r = T3.rows[Math.min(i, T3.rows.length - 1)]
+  return rowPlan(r.words, r.wordsDur, r.cells, r.land)
+})
+const WRITTEN = T3.rows[T3.rows.length - 1].land
+const FOLD_AT = T3.fold
+const FOLD = T3.foldDur
+const COUNT_AT = T3.count
+const TONIGHT_AT = T3.tonightWords
+const TONIGHT_PLAN = rowPlan(T3.tonightWords, T3.tonightWordsDur, T3.tonightCells, T3.tonightLand)
+const FIGURE_AT = T3.q2Land
+const END = T3.end
 
 // ---- the end frame's geometry (safe-area units)
 /** The block of thin rules the folded rows become, at the table's head, with a band in its middle for the counts and the
@@ -83,14 +84,18 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
   const cw = counts.map((s) => measure(s, PT.big, WEIGHT.big))
   const cgap = 90
   let cx = X0 + (W - cw.reduce((s, w) => s + w, 0) - cgap * (counts.length - 1)) / 2
-  const legend = say('legend')
+  // B16 (R79): the short legend; it lands with the counts, the table's summary (cues.ts)
+  const legend = say('legend_short') || say('legend')
   const legendHead = legend.includes(':') ? legend.slice(0, legend.indexOf(':')) : ''
-  const legendO = write(t, PLANS[0] ? PLANS[0].at[1] + PLANS[0].dur[1] + 300 : 2000, 500)
-  const lastW = measure(say('last'), PT.body, WEIGHT.head)
-  const fold = say('fold')
-  const foldW = measure(fold)
+  const legendO = write(t, COUNT_AT, T3.countLand - COUNT_AT)
   const tonight = say('tonight')
-  const qx = colX(6), qw = colW(6)
+  // the kept rows only move in the fold: not a new landing (pace off once they move)
+  const moved = t >= FOLD_AT
+  // the two "?" cells (C71) and their questions, word for word as press 6 asks them
+  const Q = [
+    { c: 6, text: say('q_reports'), at: T3.q1, land: T3.q1Land },
+    { c: 7, text: say('q_fix'), at: T3.q2, land: T3.q2Land },
+  ]
   return (
     <g>
       <defs>
@@ -115,15 +120,15 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
       {counts.map((text, i) => {
         const x = cx
         cx += cw[i] + cgap
-        return <Cell key={text} t={t} at={COUNT_AT + i * 260} dur={450} w={cw[i]} x={x} y={BAND_Y + 50} text={text} size={PT.big} weight={WEIGHT.big} tone="plain" />
+        // all three landing together, with the legend (one landing)
+        return <Words key={text} x={x} y={BAND_Y + 76} text={text} size={PT.big} weight={WEIGHT.big} tone="plain" o={write(t, COUNT_AT, T3.countLand - COUNT_AT)} />
       })}
-      {fold && <Cell t={t} at={COUNT_AT + counts.length * 260} dur={500} w={foldW} x={X0 + W / 2} y={BAND_Y + 102} text={fold} size={SIZE} tone="quiet" anchor="middle" />}
 
       {ROWS.map((row, r) => {
         const folded = r < FOLDED
         const top = folded ? rowTop(r) + (BODY + r * PITCH - rowTop(r)) * f : rowTop(r) + (keptTop(r - FOLDED) - rowTop(r)) * f
         const cells = cellsOf(row, w3, row.words || say(`words_${r + 1}`))
-        return <Row key={row.date + r} t={t} cells={cells} p={PLANS[r]} top={top} o={folded ? fade : 1} />
+        return <Row key={row.date + r} t={t} cells={cells} p={PLANS[r]} top={top} o={folded ? fade : 1} pace={moved ? 'off' : 'row'} />
       })}
 
       {/* tonight: the bins report, in the citizen's amber, its last cell empty */}
@@ -134,14 +139,27 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
           <Rule t={t} at={TONIGHT_AT + 100} y={TONIGHT_TOP + ROW_H} color={alpha(C.accent, 0.6)} sw={2} />
         </g>
       )}
-      {tonight && <Cell t={t} at={TONIGHT_AT - 150} dur={350} w={measure(tonight, PT.body, WEIGHT.head)} x={X0 + PAD} y={TONIGHT_TOP - 16} text={tonight} size={PT.body} weight={WEIGHT.head} tone="bright" />}
+      {/* "Tonight" lands with its row's cells (one landing) */}
+      {tonight && <Words x={X0 + PAD} y={TONIGHT_TOP - 16} text={tonight} size={PT.body} weight={WEIGHT.head} tone="bright" pace="row" o={write(t, T3.tonightCells, T3.tonightLand - T3.tonightCells)} />}
       <Row t={t} cells={cellsOf(TONIGHT, w3, TONIGHT.words || say('words_1'))} p={TONIGHT_PLAN} top={TONIGHT_TOP} bright />
-      {t >= TONIGHT_PLAN.at[6] && (
-        <rect x={qx + 6} y={TONIGHT_TOP + 8} width={qw - 12} height={ROW_H - 16} rx={10} fill="none" stroke={C.accent}
-          strokeWidth={2.5} opacity={write(t, TONIGHT_PLAN.at[6], 300)} />
-      )}
-      <Cell t={t} at={LAST_AT} dur={400} w={lastW} x={X0 + W - PAD} y={TONIGHT_TOP + ROW_H + 46} text={say('last')} size={PT.body}
-        weight={WEIGHT.head} tone="plain" anchor="end" />
+      {/* the two empty cells, boxed in amber; each question lands under its own, one at a time (C71) */}
+      {Q.map(({ c, text, at, land }, i) => {
+        const x = colX(c), w = colW(c)
+        const box = write(t, T3.tonightLand, 300)
+        const k = write(t, at, land - at)
+        const y = TONIGHT_TOP + ROW_H + 44 + i * 50
+        return (
+          <g key={c}>
+            {box > 0 && <rect x={x + 6} y={TONIGHT_TOP + 8} width={w - 12} height={ROW_H - 16} rx={10} fill="none" stroke={C.accent} strokeWidth={2.5} opacity={box} />}
+            {k > 0 && text && (
+              <g>
+                <line x1={x + w / 2} x2={x + w / 2} y1={TONIGHT_TOP + ROW_H - 8} y2={y - PT.head * 0.85} stroke={C.accent} strokeWidth={2.5} opacity={k} />
+                <Words x={x + w / 2 + 14} y={y} text={text} size={PT.head} weight={WEIGHT.head} tone="bright" anchor="end" o={k} />
+              </g>
+            )}
+          </g>
+        )
+      })}
 
       {/* one legend line, at the foot: what the brass mark means, and that the reports are simulated */}
       {legendO > 0 && (
