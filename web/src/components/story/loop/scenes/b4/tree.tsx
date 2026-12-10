@@ -14,7 +14,7 @@ import { Cell, PT, TONE, TenBar, Words, write } from '../../kit/plain'
 /** The walk's clock (beat ms). Q: one question; LEAF: the leaf's words, then the bridge and the model's answer. */
 const STEPS = round3.path.steps
 export const T1 = (() => {
-  const W0 = 1400, Q = 2100, leaf = W0 + (STEPS.length - 1) * Q + 1900
+  const W0 = 1400, Q = 2200, leaf = W0 + (STEPS.length - 1) * Q + 1900
   const figureAt = leaf + 2500
   return { W0, Q, leaf, bridge: leaf + 700, answer: leaf + 1300, chance: leaf + 1900, figureAt, end: figureAt + 2000 }
 })()
@@ -89,9 +89,17 @@ const FaintTree = memo(function FaintTree({ lv }: { lv: number }) {
           ? <rect key={n.id} x={q.x - LEAF.w / 2} y={q.y - LEAF.h / 2} width={LEAF.w} height={LEAF.h} rx={2} fill={alpha(C.fg, 0.22)} />
           : <rect key={n.id} x={q.x - BOX.w / 2} y={q.y - BOX.h / 2} width={BOX.w} height={BOX.h} rx={5} fill="#141017" stroke={alpha(C.fg, 0.3)} strokeWidth={2} />
       })}
+      {/* The tree's grammar, once, at its root: Yes goes left, No goes right. */}
+      {lv >= 2 && ROOT_SIDES.map((r) => <Words key={r.word} x={r.x} y={r.y} text={r.word} size={PT.min} weight={W7} tone="quiet" anchor="middle" />)}
     </g>
   )
 })
+const ROOT_SIDES = (() => {
+  const r = NODES[0]
+  if (!r || isLeaf(r)) return []
+  const a = POS.get(r.id)!
+  return ([['yes', r.yes!], ['no', r.no!]] as const).map(([k, id]) => ({ word: maybe(4, k), x: (a.x + POS.get(id)!.x) / 2, y: (a.y + POS.get(id)!.y) / 2 - 8 }))
+})()
 
 function Strip({ t, lit, fig }: { t: number; lit: (k: string) => number; fig: (k: string) => string }) {
   const y = STRIP.y + (760 - STRIP.y) * (1 - smooth(t, 0, 1000))
@@ -117,28 +125,41 @@ function Strip({ t, lit, fig }: { t: number; lit: (k: string) => number; fig: (k
   )
 }
 
+/** The point at progress k (0..1) along a polyline, by length. */
+function along(pts: [number, number][], k: number): [number, number] {
+  const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]))
+  let d = k * seg.reduce((a, b) => a + b, 0)
+  for (let i = 0; i < seg.length; i++) {
+    if (d <= seg[i] || i === seg.length - 1) { const u = seg[i] ? Math.min(1, d / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u] }
+    d -= seg[i]
+  }
+  return pts[pts.length - 1]
+}
+
 /** A question's own row beside the tree: the question, the row's value for its signal, and Yes or No. */
 function Question({ t, i }: { t: number; i: number }) {
   const { s, n } = PATH[i]
   const at = q0(i), y = LEVEL_Y(n?.level ?? i + 1)
   const name = `${s.name}: `, nw = measure(name, PT.min, W7)
   const vx = QX + nw, vy = y + 48
-  // The value flies from the strip's line to its place here, then stays.
-  const src = slotOf(s.key), sw = measure(s.value, PT.body, 800)
-  const f = smooth(t, at + 750, 600)
-  const fx = src.vx - sw + (vx - (src.vx - sw)) * f, fy = src.y + (vy - src.y) * f
+  // The value travels from the strip to its place here, then stays. Its way runs through clear ground (down beside its
+  // strip column, along the gap under the strip, down the gutter between the tree and the words, then along its own empty
+  // line), so it never passes over other words.
+  const src = slotOf(s.key), sw = measure(s.value, PT.body, 800), gx = src.vx + 22
+  const route: [number, number][] = [[src.vx - sw, src.y], [gx, src.y], [gx, STRIP.y + STRIP.h + 28], [QX - 36, STRIP.y + STRIP.h + 28], [QX - 36, vy], [vx, vy]]
+  const [fx, fy] = along(route, smooth(t, at + 550, 700))
   const ans = write(t, at + 1350, 250)
   const pick = (yes: boolean) => (s.answer === 'yes') === yes
   return (
     <g>
       <Cell t={t} at={at + 150} dur={600} x={QX} y={y + 10} text={s.q} size={PT.body} weight={W7} w={measure(s.q, PT.body, W7)} />
-      <Cell t={t} at={at + 650} dur={400} x={QX} y={vy} text={name.trim()} size={PT.min} weight={W7} tone="quiet" w={nw} />
-      {t >= at + 750 && <Words x={fx} y={fy} text={s.value} size={PT.body} weight={800} tone="bright" />}
+      <Cell t={t} at={at + 1270} dur={350} x={QX} y={vy} text={name.trim()} size={PT.min} weight={W7} tone="quiet" w={nw} />
+      {t >= at + 450 && <Words x={fx} y={fy} text={s.value} size={PT.body} weight={800} tone="bright" />}
       {[true, false].map((yes) => {
         const x = QX + 640 + (yes ? 0 : 104), word = maybe(4, yes ? 'yes' : 'no'), on = pick(yes)
         const w = measure(word, PT.body, 800)
         return (
-          <g key={String(yes)} opacity={write(t, at + 650, 400)}>
+          <g key={String(yes)} opacity={write(t, at + 1150, 350)}>
             {on && ans > 0 && <rect x={x - 12} y={vy - 30} width={w + 24} height={42} rx={21} fill={alpha(C.accent, 0.16 * ans)} stroke={C.accent} strokeWidth={2.5} opacity={ans} />}
             <Words x={x} y={vy} text={word} size={PT.body} weight={800} fill={on && ans > 0 ? (ans >= 1 ? TONE.bright : TONE.plain) : alpha(C.fg, 0.38)} />
           </g>
@@ -153,7 +174,7 @@ export function OneTree({ t, o, say, fig }: { t: number; o: number; say: (k: str
   if (o <= 0) return null
   const lv = Math.max(0, Math.min(6, Math.floor((t - 500) / 110) + 1))
   const shownQ = STEPS.map((_, i) => t >= q0(i))
-  const lit = (k: string) => STEPS.reduce((m, s, i) => (s.key === k ? Math.max(m, Math.min(write(t, q0(i) + 600, 250), 1 - write(t, q0(i) + 1800, 300))) : m), 0)
+  const lit = (k: string) => STEPS.reduce((m, s, i) => (s.key === k ? Math.max(m, Math.min(write(t, q0(i) + 400, 250), 1 - write(t, q0(i) + 1800, 300))) : m), 0)
   const leafY = LEVEL_Y(LEAF_NODE?.level ?? 6)
   // The lead's words (18:0x, TREE's brief): the MODEL's answer, after the bridge; loop.json's `chance` wins once FIGS adds it.
   const n10 = safe(fig, 'SUMMIT_GARBAGE_IN10')
