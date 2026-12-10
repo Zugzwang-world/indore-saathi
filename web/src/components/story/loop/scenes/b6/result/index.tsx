@@ -179,7 +179,7 @@ function Flow({ t, say }: { t: number; say: (k: string) => string }): ReactEleme
       })}
       <Cell t={t} at={LAND('usd') - WR} dur={WR} x={ROW1.slipX} y={ROW1.names} text={`${CS.n_reports} ${say('cost_reports')}`} size={PT.body} weight={WEIGHT.head} />
       <Ledger x={LEDGER.x} y={ROW1.y} s={1} lit={Math.max(litAt(LEDGER.x), 0.6 * done)} fill={arrived / N} />
-      <Cell t={t} at={LAND('usd') - WR} dur={WR} x={LEDGER.x} y={ROW1.y - 70} text={say('cost_ledger')} size={PT.body} tone="plain" anchor="middle" />
+      <Cell t={t} at={LAND('usd') - WR} dur={WR} x={LEDGER.x} y={ROW1.names} text={say('cost_ledger')} size={PT.body} tone="plain" anchor="middle" />
       {moving.map((p, j) => <Slip key={`m${j}`} x={p.x - 9} y={p.y + 13} size={26} />)}
     </g>
   )
