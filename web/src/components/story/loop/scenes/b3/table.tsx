@@ -85,7 +85,7 @@ export function cellsOf(row: HistRow, w: Words3, words: string): RowCells {
   if (row.festival) on.push(...wrap(row.festival, inner(3)).map((text) => ({ text, real: real('festival') })))
   // The lead's call (17:34): on "Event at BCC" only the venue is marked; the event on a history night is the simulator's draw.
   const venue = row.place.split(' ')[0]
-  if (row.event) { const text = w.say('event_at'); on.push({ text, real: real('place') && text.includes(venue) ? venue : false }) }
+  if (row.event) { const text = w.say('event_at'); on.push({ text, real: real('venue') && text.includes(venue) ? venue : false }) }
   if (row.event && !row.festival) on.push({ text: `(${row.event})`, quiet: true })
   if (!on.length) on.push({ text: w.say('no_event'), quiet: true })
   const weather: Line[] = row.monsoon ? [{ text: w.say('monsoon_w') }] : []
