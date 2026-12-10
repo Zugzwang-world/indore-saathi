@@ -13,15 +13,21 @@ export const NOW = safe(() => fig('YEAR_NOW'))
 export const THEN = safe(() => fig('YEAR_HORIZON'))
 
 /** The three pairs, today → 2036 (loop.json beat 6 pair1_now .. pair3_then; C77: 2036 is an aim in words, no number). */
-export const PAIRS: [string, string][] = [1, 2, 3].map((i) => [s6(`pair${i}_now`), s6(`pair${i}_then`)])
+export const PAIRS: [string, string][] = [
+  [s6('pair1_now'), s6('pair1_then')],
+  [s6('pair2_now'), s6('pair2_then')],
+  [s6('pair3_now'), s6('pair3_then')],
+]
 
 /** Press 10 at most 7 s at rate 1 (lead, 00:28). "Our aim" is the header row of the pairs table; the two column heads
  *  (2026, 2036) land with the first pair; the pairs land 1.4 s apart (lead, 00:34). Every write is 450 ms on the 100 ms
  *  grid, so the gaps are exact and need no margin. */
 export const ITEMS: Item[] = lay(50, [
   { id: 'head', kind: 'row', table: 'pairs', dur: 450, words: s6('aim') },
+  // the second pair takes 1350 ms: "180 days" lifts out of press 9's strip, below the card, into the row (a 900 ms travel,
+  // R74), then the rest writes in beside it
   ...PAIRS.map(([a, b], i) => ({
-    id: `pair${i + 1}`, kind: 'row' as const, table: 'pairs', dur: 450,
+    id: `pair${i + 1}`, kind: 'row' as const, table: 'pairs', dur: i === 1 ? 1350 : 450,
     words: i === 0 ? `${NOW} ${THEN} ${a} ${b}` : `${a} ${b}`,
   })),
 ], 0)
