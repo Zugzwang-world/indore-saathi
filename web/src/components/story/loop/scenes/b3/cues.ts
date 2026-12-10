@@ -21,7 +21,7 @@ export const T3 = {
     { words: 16250, wordsDur: 400, cells: 16650, land: 17050 },
   ],
   /** The first rows fold into the thin rules; the last two step down under the block. */
-  fold: 17150,
+  fold: 17350,
   foldDur: 1100,
   /** The three counts and the legend land together. */
   count: 18450,

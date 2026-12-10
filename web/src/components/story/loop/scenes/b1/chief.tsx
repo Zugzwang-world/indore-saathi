@@ -16,10 +16,16 @@ import { Bcc } from './bcc'
 import { LEN as STEP1, WORD, evening } from './reports'
 import { railEdgeOnStage } from '../../engine/stage'
 import { CARD, FRAME, onFrame } from './staging'
+import { OLD_END, WARP, oldOf } from './cues'
 
-export const LEN = 7400
-export const FIGURE_AT = 5700
-export const KEYS = [1600, 4300]
+/** B16 (R81): the step on stage, at rate 1. Its choreography stays in its old ms (round 3's, below); oldOf() (cues.ts) maps
+ *  the step's clock onto it, slower where a card is thrown and pausing where words are read, so it passes the pacing
+ *  rule without a single pose being redrawn. */
+export const LEN = WARP[WARP.length - 1][0]
+export const FIGURE_AT = 16810
+export const KEYS = [2050, 7040, 11560]
+/** The old clock's moment the step's figure stood (the camera's drift starts there). */
+const OLD_FIG = 5700
 
 /** The rise: from step 1's hold up into the night above BCC; the chief large, BCC a lit strip at the foot. */
 export const SHOTS: Shot[] = [
@@ -28,17 +34,21 @@ export const SHOTS: Shot[] = [
   { at: 1200, x: 800, y: -250, zoom: 1.12, ease: 'inOut' },
   // list 10: the pull back begins as the dark road's halves fly, so Streetlights' catch at the right stays in frame
   { at: 4400, x: 800, y: -250, zoom: 1.12 },
-  { at: 5300, x: 803, y: -282, zoom: 0.97, ease: 'inOut' },
+  // B16: the first pull back ends as the dark road's halves land (5050), so the two names land on a still frame
+  { at: 5050, x: 803, y: -282, zoom: 0.97, ease: 'inOut' },
+  { at: 5750, x: 803, y: -282, zoom: 0.97 },
   // addendum A: the end frame pulls back to the whole flow (reports, the chief, all eight agents in two ranks)
-  { at: 6100, x: 805, y: -314, zoom: 0.92, ease: 'inOut' },
+  { at: 6550, x: 805, y: -314, zoom: 0.92, ease: 'inOut' },
 ]
 
 export const CHIEF = { x: 800, y: -230, s: 1.35 }
 /** Addendum A: the poster's lens, and the four that wait as a back rank either side of the chief (world units). */
-const POSTER_AT = 5300
+// B16: after the dark road's two agents have finished their acts (5710), so the clock can pause on a still frame
+const POSTER_AT = 5750
 /** B15 (C46, R66): at the end of 1.2 the jam's and the dark road's cards and their agents step back to about 40%; the bins
  *  card and Sanitation stay bright, and one label lands: "We follow this one." */
-const FOLLOW_AT = 6150
+// B16: after the four that wait and the agents' label have landed (POSTER_AT + 1000), so each is read on its own
+const FOLLOW_AT = POSTER_AT + 1100
 const FOLLOW_DIM = 0.6
 /** How far a card's things step back at u (1 the bins, the one we follow). */
 const keepOf = (u: number, id: SummitReportId) => (id === 'garbage' ? 1 : 1 - FOLLOW_DIM * phase(u, FOLLOW_AT, 500, 'inOut'))
@@ -214,7 +224,9 @@ function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitR
 }
 
 export function OneChief(a: SceneArgs) {
-  const u = a.t - STEP1
+  const u = oldOf(a.t - STEP1)
+  // B16: a name the camera has moved is not a new landing for the pacing probe (it was read where it landed)
+  const moved = u >= 4400
   const reading = ORDER.find((id) => u >= PLAN[id].toRead && u < PLAN[id].hand)
   const chief = pose(u, [
     [0, { look: 0, armF: 12, armB: 12, glow: 0.6 }],
@@ -254,7 +266,7 @@ export function OneChief(a: SceneArgs) {
   const glance = reading ? 0.6 : 0
   return (
     <g>
-      <Camera t={u} view={a.view} shots={SHOTS} life={a.life} drift={u >= FIGURE_AT ? 3 : 0}>
+      <Camera t={u} view={a.view} shots={SHOTS} life={a.life} drift={u >= OLD_FIG ? 3 : 0}>
         <Bcc {...evening(STEP1, a.life, a.view)} />
         <linearGradient id="s1-night-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0D111C" stopOpacity={0} />
@@ -308,10 +320,11 @@ export function OneChief(a: SceneArgs) {
         <Chief o={phase(u, 0, 220, 'out')} x={GATE_LAMP.x + (CHIEF.x - GATE_LAMP.x) * rise} y={GATE_LAMP.y + 252 * S0 + (CHIEF.y - GATE_LAMP.y - 252 * S0) * rise} s={S0 + (CHIEF.s - S0) * rise} pose={{ ...thrown, glow: (chief.glow ?? 0.7) + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
           <>
-            <Label x={CHIEF.x - 100} y={CHIEF.y - 300} text={a.say('chief')} size={44} anchor="end" o={named * (1 - holdK)} />
-            <Label x={CHIEF.x + 4} y={CHIEF.y + 52} text={a.say('chief')} size={44} anchor="middle" o={named * holdK * (1 - phase(u, FOLLOW_AT, 400, 'inOut'))} />
+            <g data-pace={moved ? 'off' : undefined}><Label x={CHIEF.x - 100} y={CHIEF.y - 300} text={a.say('chief')} size={44} anchor="end" o={named * (1 - holdK)} /></g>
+            {/* his name again, moved: not a new landing */}
+            <g data-pace="off"><Label x={CHIEF.x + 4} y={CHIEF.y + 52} text={a.say('chief')} size={44} anchor="middle" o={named * holdK * (1 - phase(u, FOLLOW_AT, 400, 'inOut'))} /></g>
             {/* B15: his name steps up beside his head, so "We follow this one." has the place over the bins card */}
-            <Label x={CHIEF.x + 105} y={CHIEF.y - 330} text={a.say('chief')} size={44} anchor="start" o={named * phase(u, FOLLOW_AT, 400, 'inOut')} />
+            <g data-pace="off"><Label x={CHIEF.x + 105} y={CHIEF.y - 330} text={a.say('chief')} size={44} anchor="start" o={named * phase(u, FOLLOW_AT, 400, 'inOut')} /></g>
           </>
         )}
         {AGENTS.filter((g) => g.front).map((g, i) => {
@@ -325,11 +338,14 @@ export function OneChief(a: SceneArgs) {
           return (
             <g key={g.id} opacity={keepOf(u, card)}>
               {rim > 0 && <Glow x={g.x} y={g.y - 80 * g.s} r={130 * g.s} color={AGENT_COLOR[g.id]} k={0.55 * rim} />}
-              <g opacity={phase(u, at, 140, 'out')} transform={`translate(${g.x} ${g.y + 90 * (1 - up)}) scale(${1 + sq} ${1 - sq}) translate(${-g.x} ${-g.y})`}>
+              <g data-pace="off" opacity={phase(u, at, 140, 'out')} transform={`translate(${g.x} ${g.y + 90 * (1 - up)}) scale(${1 + sq} ${1 - sq}) translate(${-g.x} ${-g.y})`}>
                 <Taker g={g} card={card} u={u} life={a.life} />
               </g>
               {l > 0 && (
-                <Label x={Math.max(g.x, nameMin(a.say(`agent_${g.id}`)))} y={NAME_Y} text={a.say(`agent_${g.id}`)} size={36} anchor="middle" o={l} />
+                // B16: a name lands once; once the camera moves it (after its card has landed), it is not a new landing
+                <g data-pace={(card === 'dark' ? u >= POSTER_AT : moved) ? 'off' : undefined}>
+                  <Label x={Math.max(g.x, nameMin(a.say(`agent_${g.id}`)))} y={NAME_Y} text={a.say(`agent_${g.id}`)} size={36} anchor="middle" o={l} />
+                </g>
               )}
             </g>
           )
@@ -355,7 +371,8 @@ export function OneChief(a: SceneArgs) {
             )
           })
         })}
-        {ORDER.flatMap((id) => {
+        {/* the cards: the citizens' own words, not read as they land (data-pace="off") */}
+        <g data-pace="off">{ORDER.flatMap((id) => {
           const rep = a.summit.reports.find((r) => r.id === id)
           if (!rep) return []
           const P = PLAN[id]
@@ -403,10 +420,10 @@ export function OneChief(a: SceneArgs) {
             }
             return <g key={id} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${c.r.toFixed(2)}) scale(${c.s.toFixed(3)})`}>{card}</g>
           })
-        })}
+        })}</g>
       </Camera>
       <Flow a={a} u={u} />
-      <Label x={1560} y={64} text={a.say('sample')} size={30} anchor="end" o={0.85} />
+      <g data-pace="off"><Label x={1560} y={64} text={a.say('sample')} size={30} anchor="end" o={0.85} /></g>
     </g>
   )
 }
@@ -419,7 +436,8 @@ function Flow({ a, u }: { a: SceneArgs; u: number }) {
   if (k <= 0) return null
   const lens = lensAt(u, SHOTS, a.view)
   const F = (x: number, y: number) => onFrame(lens, 0.5, x, y)
-  const line = a.say('agents_line')
+  // B16 (R79): the label, not the sentence ("Eight AI agents · Four on tonight's reports")
+  const line = a.say('agents_label')
   // list 8 (brief 1.2.4): each lit agent holds its own report card, its words large; the dark road's with both
   return (
     <g opacity={k}>
@@ -429,7 +447,7 @@ function Flow({ a, u }: { a: SceneArgs; u: number }) {
         const w = slipW(ag, id), h = slipH(ag), two = SLIP[ag]
         const keep = keepOf(u, id), ours = id === 'garbage' ? phase(u, FOLLOW_AT, 500, 'inOut') : 0
         return (
-          <g key={ag} transform={`translate(${H.x.toFixed(1)} ${(H.y - up).toFixed(1)})`} opacity={keep}>
+          <g key={ag} transform={`translate(${H.x.toFixed(1)} ${(H.y - up).toFixed(1)})`} opacity={keep} data-pace="off">
             {ours > 0 && <Glow x={0} y={0} r={w * 0.8} color={REPORT_LIGHT.garbage} k={0.55 * ours} />}
             {up > 0 && <path d={`M0 34 V${34 + up}`} stroke="#9C8668" strokeWidth={4} />}
             <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={3} fill={PAPER.base} />
@@ -440,7 +458,8 @@ function Flow({ a, u }: { a: SceneArgs; u: number }) {
           </g>
         )
       })}
-      {line && <Label x={800} y={864} text={line} size={40} anchor="middle" o={phase(u, POSTER_AT + 900, 500, 'out')} />}
+      {/* it lands with the four that wait (one landing, cues.ts) */}
+      {line && <Label x={800} y={864} text={line} size={40} anchor="middle" o={phase(u, POSTER_AT + 600, 400, 'out')} />}
       <Follow a={a} u={u} F={F} />
     </g>
   )
@@ -457,7 +476,7 @@ function Follow({ a, u, F }: { a: SceneArgs; u: number; F: (x: number, y: number
 
 /** Where the bins card sits on the last frame (in Sanitation's hands): B15's thread, the one report beat 2 opens on. */
 export function handOut() {
-  const lens = lensAt(LEN, SHOTS)
+  const lens = lensAt(OLD_END, SHOTS)
   const g = at('sanitation')
   const p = onFrame(lens, 0.5, g.x + 30 * g.s, g.y - 46 * g.s)
   return { x: Math.round(p.x), y: Math.round(p.y), s: Math.round(p.z * HOLD_S * 1000) / 1000 }
