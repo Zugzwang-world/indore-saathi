@@ -107,7 +107,7 @@ export const COLW = 147, COL0 = 295
 export const TERRACE = { ttf: 440, demand: 767 }
 // List 9 (one tree for the chapter): each model is one of 4.1's trees in miniature, its size by its own tree count (by the
 // square root, so area follows the count): Traffic's 264 the largest, then Sanitation's 199; the smallest still a tree.
-export const oneS = (trees: number) => 0.055 + 0.135 * (trees / MOST)
+export const oneS = (trees: number) => 0.17 * Math.sqrt(trees / MOST)
 // A row's lanterns hang in one line, over its tallest tree.
 const drawnOf = (trees: number) => Math.max(1, Math.round(trees / PER_TREE))
 const widthOf = (n: number, s: number) => (n - 1) * SP * (s / 0.1) + 60 * (s / 0.1)

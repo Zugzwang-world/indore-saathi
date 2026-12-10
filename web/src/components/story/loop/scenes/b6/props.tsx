@@ -105,13 +105,12 @@ export const rowOf = (i: number): number => {
 }
 /** How far back night i's row has receded into the dark on the wall (1 near, toward 0 far). */
 export const wallO = (i: number): number => (rowOf(i) < 2 ? 1 : FAR[rowOf(i) - 2].o)
-/** A night's kind, for its small evening: BCC's event nights as themselves; the rest of the near nights in turn. */
-const KINDS: NightKind[] = ['evening', 'rain', 'festival', 'match']
+/** A night's kind, for its small evening: BCC's event nights as themselves; every other night a plain evening, since the
+ * nights here hold only BCC's events (no rain, festival or match is drawn that the files do not hold; gate M5). */
 export function kindOf(i: number): NightKind {
   const n = NIGHTS[i]
   if (!n || n.size > 0 || n.tonight) return 'bcc'
-  const j = NEAR_AT.get(i)
-  return KINDS[((j ?? i) * 3 + 1) % KINDS.length]
+  return 'evening'
 }
 /** Is night i one of the eighteen pictures (else part of the texture)? */
 export const isNear = (i: number) => NEAR_AT.has(i)

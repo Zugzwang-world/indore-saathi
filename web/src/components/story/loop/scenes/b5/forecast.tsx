@@ -185,10 +185,11 @@ function Landmark({ id, x, y, s }: { id: string; x: number; y: number; s: number
   )
 }
 
-/** A forecast pool as light on the ground: the blocks round the place lit by how near they are (ART's GroundPool). */
+/** A forecast pool as light on the ground: the blocks round the place lit by how near they are (ART's GroundPool). Its area
+ * follows the chance (radius by the square root), every pool equally bright (gate M5, the reviewer's read at the freeze). */
 function Lit({ x, y, s, chance, k }: { x: number; y: number; s: number; chance: number; k: number }) {
   if (k <= 0) return null
-  return <GroundPool x={x} y={y} r={150 * ((chance * chance) / 0.81) * s} cell={18} k={k} ground={STAGE.city.block} />
+  return <GroundPool x={x} y={y} r={150 * Math.sqrt(chance / 0.9) * s} cell={18} k={k} ground={STAGE.city.block} />
 }
 
 /** BCC on the map: its long hall with lit glass and a roof that catches the light, large enough to be the landmark. */
@@ -232,8 +233,7 @@ export function Forecast({ a, t, fade = 0, zoom }: { a: SceneArgs; t: number; fa
       {tn.with.map((w, i) => {
         const p = place(w.place_id)
         const k = phase(t, LAND(i), 700, 'out')
-        const lead = w.place_id === 'bcc'
-        return <Lit key={w.place_id} x={p.x} y={p.y} s={1 + (lead ? 0.12 * swell : 0)} chance={w.chance} k={k * Math.min(1, 0.3 + 0.7 * (w.chance - 0.6) / 0.3)} />
+        return <Lit key={w.place_id} x={p.x} y={p.y} s={1} chance={w.chance} k={k} />
       })}
       {bcc && <Glow x={B.x} y={B.y} r={(70 + 30 * swell) / z * 1.55} color={LAMP.warm} k={0.7 * phase(t, LAND(0), 600, 'out')} />}
       <g><BccOnMap x={B.x} y={B.y} z={z} lit={phase(t, LAND(0), 500, "out")} /></g>
