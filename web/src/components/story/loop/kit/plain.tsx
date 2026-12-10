@@ -29,13 +29,14 @@ export const est = (text: string, size: number = PT.body, weight: number = WEIGH
   return w * size * (weight >= 700 ? 1.06 : 1)
 }
 
-interface WordsProps { x: number; y: number; text: string; size?: number; tone?: Tone; weight?: number; anchor?: 'start' | 'middle' | 'end'; o?: number; fill?: string }
-/** Plain words in the UI face. No halo, no box. */
-export function Words({ x, y, text, size = PT.body, tone = 'plain', weight = WEIGHT.body, anchor = 'start', o = 1, fill }: WordsProps) {
+interface WordsProps { x: number; y: number; text: string; size?: number; tone?: Tone; weight?: number; anchor?: 'start' | 'middle' | 'end'; o?: number; fill?: string; pace?: 'off' | 'row' }
+/** Plain words in the UI face. No halo, no box. `pace` (B16): the pacing probe's hint, written as data-pace ('off': not
+ *  read as it lands; 'row': a table row, under the row rule). */
+export function Words({ x, y, text, size = PT.body, tone = 'plain', weight = WEIGHT.body, anchor = 'start', o = 1, fill, pace }: WordsProps) {
   if (o <= 0 || !text) return null
   return (
     <text x={x} y={y} fontFamily={FONT_UI} fontSize={Math.max(PT.min, size)} fontWeight={weight} textAnchor={anchor}
-      fill={fill ?? TONE[tone]} opacity={o} style={{ fontVariantNumeric: 'tabular-nums' }}>{text}</text>
+      fill={fill ?? TONE[tone]} opacity={o} style={{ fontVariantNumeric: 'tabular-nums' }} data-pace={pace}>{text}</text>
   )
 }
 

@@ -353,7 +353,7 @@ export default function LoopPanel(p: { head?: LoopHead }) {
       {beat && (
         <div className="lp-band" key={`band${at}`}>
           <div className="lp-band-words" key={`w${at}`}>
-            <h3 className="lp-title">{titleOf(at)}</h3>
+            <h3 className="lp-title" key={`t${titleOf(at, step)}`} data-pace="off">{titleOf(at, step)}</h3>
             <BandLine at={at} step={step} />
           </div>
           <Marks at={at} />

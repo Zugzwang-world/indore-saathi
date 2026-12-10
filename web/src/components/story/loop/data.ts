@@ -191,3 +191,190 @@ export const round3: Round3 = {
   history: { samples: R3.history.samples, tonight: R3.history.tonight },
   path: R3.tree.path,
 }
+
+
+// ---- B16 (docs/briefs/B16-loop-round-4.md, "Data and words"): one room for presses 4 to 7 (C64), the curve and the result.
+// The lead laid these down at T+0 as typed stubs with appendix B's values (`stub: true`); FIGS fills them from
+// loop.figs.json (figs.py, room.mjs) by T+40 and keeps the names and shapes, adding only optional fields. Every figure is
+// also written as the string the screen shows (rule 5: `s`), so a sum on screen multiplies out exactly as shown.
+
+/** A value before and after the bins report. */
+export interface BA<T> { before: T; after: T }
+/** Our cell (Sanitation, BCC Food Court, 18:00 to 21:00) on the chief's list, before and after the bins report. */
+export interface BinsCell {
+  agent: AgentId; place_id: string; place: string; slot: HourBand
+  expected: BA<number>; fix_h: BA<number>; severity: number
+  open: BA<number>; factor: BA<number>; priority: BA<number>; rank: BA<number>
+}
+/** One sum as the screen writes it: expected × severity × factor = priority, each a string that multiplies out as shown. */
+export interface SumWords { expected: string; severity: string; factor: string; priority: string }
+/** One of the tree's three counts (the strip's report slips): its key, its short name, before and after the report. */
+export interface BinsCount { key: string; name: string; before: number; after: number }
+/** One real row of the chief's list (press 5's slice). `ours` marks our cell. */
+export interface ListRow { rank: number; agent: AgentId; place: string; slot: HourBand; priority: number; s: string; ours?: boolean; key: string }
+/** One row of press 6 (and press 7): a public department's most urgent evening cell, or ours. */
+export interface AnswerRow {
+  key: string; agent: AgentId; place_id: string; place: string; slot: HourBand
+  expected: number; fix_h: number; severity: number; open: number; factor: number; priority: number; rank: number
+  /** As the screen writes them (one decimal on the priority, rule 5). */
+  s: { expected: string; fix_h: string; severity: string; factor: string; priority: string }
+  ours?: boolean
+  /** One of the three highest priorities: "Called up tonight". */
+  called?: boolean
+}
+/** One of the chief's four decisions for this room, in computeForecast's order (C69). */
+export interface CrewRow {
+  agent: AgentId; place_id: string; place: string
+  /** The decision's words (what_en), and the task in three words ("extra bin, sweep"). */
+  what: string; short: string
+  /** "18:00" */
+  from: string
+  crew: number; unit: string
+  /** The decision counts the citizen's report in (includes_your_issue). */
+  yours: boolean
+  /** Its row's place on the chief's list, and its hours to fix (the second answer: the crew's tag, never the rank). */
+  rank: number | null; fix_h: number | null; fix_s: string
+}
+export interface Bins {
+  /** 56 places × 7 departments × 6 time slots = 2,352 rows (Emergency is ranked for officials only). */
+  list_of: { places: number; departments: number; slots: number; rows: number }
+  cell: BinsCell
+  /** Press 5's two sums (three decimals on the expected count, so both multiply out). */
+  sums: BA<SumWords>
+  /** The tree's three counts, in the order the strip draws them. */
+  counts: BinsCount[]
+  /** The real rows around 69th before (66 to 70) and around 45th after (43 to 47). */
+  climb: BA<ListRow[]>
+  /** Eight rows: the seven public departments' most urgent evening cells (18-21, 21-24) in the cast's department order,
+   *  and ours. */
+  answers: AnswerRow[]
+  emergency: 'officials only'
+  crews: CrewRow[]
+  /** The doubt model's read of the bins report, if FIGS can compute it offline; else null (then no badge). */
+  doubt: { real: boolean; p?: number } | null
+  stub?: boolean
+}
+/** One point of the learning curve: the same model trained on `day` days named `hits` of `of` trouble spots. */
+export interface CurvePoint { day: number; hits: number; of: number }
+export interface ResultTile {
+  id: 'pin' | 'named' | 'fix'
+  /** numbers.json's keys behind the figure. */
+  keys: string[]
+  /** As the screen writes it: "2.6 s"; or a pair, left and right ("222", "174"; "4.41 h", "4.01 h"). */
+  figure: string; pair?: [string, string]
+  /** The two sides' numbers, for bars in proportion. */
+  values?: [number, number]
+  label: string; origin: string; mark: 'Measured' | 'Simulated'
+}
+export interface ResultCost {
+  per_report_usd: number; n_reports: number; rate: number; rate_date: string; per_report_inr: number
+  volume: number; monthly_inr: number
+  /** What the cost counts: speech to text, Claude, voice. */
+  includes: string[]
+  /** per_report_usd × n_reports, derived (not stored); the lead may leave it off the screen. */
+  total_usd_about?: number
+  /** As the screen writes each. */
+  s: { per_report_usd: string; n_reports: string; rate: string; per_report_inr: string; volume: string; monthly_inr: string; total_usd_about?: string }
+}
+export interface Round4 {
+  bins: Bins
+  curve: CurvePoint[]
+  /** The best simple rule at day 90, of the same 560. */
+  curve_baseline?: { hits: number; of: number; name: string }
+  result: { tiles: ResultTile[]; basis: { days: number; places: number; reports: number }; cost: ResultCost }
+  stub?: boolean
+}
+
+const SLOT_STUB = (s: string) => s as HourBand
+/** Appendix B, as typed stubs (the lead, T+0). FIGS replaces every value from the files. */
+const ROUND4_STUB: Round4 = {
+  stub: true,
+  bins: {
+    stub: true,
+    list_of: { places: 56, departments: 7, slots: 6, rows: 2352 },
+    cell: {
+      agent: 'sanitation', place_id: 'bcc-food-court', place: 'BCC Food Court', slot: SLOT_STUB('18-21'),
+      expected: { before: 0.18, after: 0.203 }, fix_h: { before: 5.78, after: 7.24 }, severity: 2,
+      open: { before: 0, after: 1 }, factor: { before: 1, after: 1.2 }, priority: { before: 0.361, after: 0.486 }, rank: { before: 69, after: 45 },
+    },
+    sums: {
+      before: { expected: '0.180', severity: '2', factor: '1.0', priority: '0.36' },
+      after: { expected: '0.203', severity: '2', factor: '1.2', priority: '0.49' },
+    },
+    counts: [
+      { key: 'c7', name: 'Here, this time, 7 days', before: 0, after: 1 },
+      { key: 'c28', name: 'Here, this time, 28 days', before: 3, after: 4 },
+      { key: 'c7_place', name: 'Here, any hour, 7 days', before: 1, after: 2 },
+    ],
+    climb: {
+      before: [
+        { rank: 66, agent: 'roads', place: 'Super Corridor', slot: SLOT_STUB('18-21'), priority: 0.363, s: '0.36', key: 'roads|super-corridor|18-21' },
+        { rank: 67, agent: 'streetlights', place: 'Tilak Nagar', slot: SLOT_STUB('21-24'), priority: 0.362, s: '0.36', key: 'streetlights|tilak-nagar|21-24' },
+        { rank: 68, agent: 'traffic', place: 'Rajwada food stalls', slot: SLOT_STUB('18-21'), priority: 0.362, s: '0.36', key: 'traffic|rajwada-food-stalls|18-21' },
+        { rank: 69, agent: 'sanitation', place: 'BCC Food Court', slot: SLOT_STUB('18-21'), priority: 0.361, s: '0.36', ours: true, key: 'sanitation|bcc-food-court|18-21' },
+        { rank: 70, agent: 'traffic', place: 'BCC Parking Road', slot: SLOT_STUB('06-10'), priority: 0.345, s: '0.35', key: 'traffic|bcc-parking-road|06-10' },
+      ],
+      after: [
+        { rank: 43, agent: 'traffic', place: 'Yashwant Niwas Road', slot: SLOT_STUB('06-10'), priority: 0.498, s: '0.50', key: 'traffic|yashwant-niwas-road|06-10' },
+        { rank: 44, agent: 'roads', place: 'BCC Parking Road', slot: SLOT_STUB('10-14'), priority: 0.496, s: '0.50', key: 'roads|bcc-parking-road|10-14' },
+        { rank: 45, agent: 'sanitation', place: 'BCC Food Court', slot: SLOT_STUB('18-21'), priority: 0.486, s: '0.49', ours: true, key: 'sanitation|bcc-food-court|18-21' },
+        { rank: 46, agent: 'streetlights', place: 'Yashwant Niwas Road', slot: SLOT_STUB('21-24'), priority: 0.481, s: '0.48', key: 'streetlights|yashwant-niwas-road|21-24' },
+        { rank: 47, agent: 'women_safety', place: 'Tilak Nagar', slot: SLOT_STUB('21-24'), priority: 0.477, s: '0.48', key: 'women_safety|tilak-nagar|21-24' },
+      ],
+    },
+    answers: [
+      { key: 'sanitation|rajwada-food-stalls|21-24', agent: 'sanitation', place_id: 'rajwada-food-stalls', place: 'Rajwada food stalls', slot: SLOT_STUB('21-24'), expected: 1.85, fix_h: 7.2, severity: 2, open: 1, factor: 1.2, priority: 4.45, rank: 4, called: true, s: { expected: '1.85', fix_h: '7.2', severity: '2', factor: '1.2', priority: '4.4' } },
+      { key: 'sanitation|bcc-food-court|18-21', agent: 'sanitation', place_id: 'bcc-food-court', place: 'BCC Food Court', slot: SLOT_STUB('18-21'), expected: 0.203, fix_h: 7.24, severity: 2, open: 1, factor: 1.2, priority: 0.486, rank: 45, ours: true, s: { expected: '0.20', fix_h: '7.2', severity: '2', factor: '1.2', priority: '0.5' } },
+      { key: 'women_safety|yashwant-niwas-road|21-24', agent: 'women_safety', place_id: 'yashwant-niwas-road', place: 'Yashwant Niwas Road', slot: SLOT_STUB('21-24'), expected: 0.28, fix_h: 2.1, severity: 4, open: 0, factor: 1, priority: 1.11, rank: 24, s: { expected: '0.28', fix_h: '2.1', severity: '4', factor: '1.0', priority: '1.1' } },
+      { key: 'traffic|rajendra-nagar|18-21', agent: 'traffic', place_id: 'rajendra-nagar', place: 'Rajendra Nagar', slot: SLOT_STUB('18-21'), expected: 1.58, fix_h: 2.2, severity: 3, open: 0, factor: 1, priority: 4.73, rank: 1, called: true, s: { expected: '1.58', fix_h: '2.2', severity: '3', factor: '1.0', priority: '4.7' } },
+      { key: 'roads|super-corridor|18-21', agent: 'roads', place_id: 'super-corridor', place: 'Super Corridor', slot: SLOT_STUB('18-21'), expected: 0.18, fix_h: 7.5, severity: 2, open: 0, factor: 1, priority: 0.36, rank: 67, s: { expected: '0.18', fix_h: '7.5', severity: '2', factor: '1.0', priority: '0.4' } },
+      { key: 'water|chhatri-bagh|18-21', agent: 'water', place_id: 'chhatri-bagh', place: 'Chhatri Bagh', slot: SLOT_STUB('18-21'), expected: 0.22, fix_h: 4.1, severity: 3, open: 0, factor: 1, priority: 0.67, rank: 36, s: { expected: '0.22', fix_h: '4.1', severity: '3', factor: '1.0', priority: '0.7' } },
+      { key: 'streetlights|bengali-square|21-24', agent: 'streetlights', place_id: 'bengali-square', place: 'Bengali Square', slot: SLOT_STUB('21-24'), expected: 1.29, fix_h: 8.3, severity: 2, open: 1, factor: 1.2, priority: 3.09, rank: 7, s: { expected: '1.29', fix_h: '8.3', severity: '2', factor: '1.2', priority: '3.1' } },
+      { key: 'event_ops|bcc|18-21', agent: 'event_ops', place_id: 'bcc', place: 'Brilliant Convention Centre', slot: SLOT_STUB('18-21'), expected: 2.33, fix_h: 2.9, severity: 2, open: 0, factor: 1, priority: 4.66, rank: 2, called: true, s: { expected: '2.33', fix_h: '2.9', severity: '2', factor: '1.0', priority: '4.7' } },
+    ],
+    emergency: 'officials only',
+    crews: [
+      { agent: 'traffic', place_id: 'rajendra-nagar', place: 'Rajendra Nagar', what: 'Marshals at Rajendra Nagar', short: 'marshals', from: '18:00', crew: 1, unit: 'marshal', yours: false, rank: 1, fix_h: 2.2, fix_s: '2.2' },
+      { agent: 'event_ops', place_id: 'bcc', place: 'Brilliant Convention Centre', what: 'Volunteers at Brilliant Convention Centre for the crowd', short: 'volunteers for the crowd', from: '18:00', crew: 2, unit: 'volunteers', yours: false, rank: 2, fix_h: 2.9, fix_s: '2.9' },
+      { agent: 'sanitation', place_id: 'rajwada-food-stalls', place: 'Rajwada food stalls', what: 'An extra bin and a sweep at Rajwada food stalls', short: 'extra bin, sweep', from: '21:00', crew: 1, unit: 'sweeper', yours: false, rank: 4, fix_h: 7.2, fix_s: '7.2' },
+      { agent: 'sanitation', place_id: 'bcc-food-court', place: 'BCC Food Court', what: 'An extra bin and a sweep at BCC Food Court', short: 'extra bin, sweep', from: '18:00', crew: 1, unit: 'sweeper', yours: true, rank: 45, fix_h: 7.24, fix_s: '7.2' },
+    ],
+    doubt: null,
+  },
+  curve: [
+    { day: 1, hits: 23, of: 560 }, { day: 7, hits: 161, of: 560 }, { day: 30, hits: 196, of: 560 },
+    { day: 60, hits: 214, of: 560 }, { day: 90, hits: 222, of: 560 },
+  ],
+  curve_baseline: { hits: 174, of: 560, name: 'average' },
+  result: {
+    tiles: [
+      { id: 'pin', keys: ['TIME_TO_PIN_MEDIAN_S'], figure: '2.6 s', label: 'voice note to map pin', origin: 'median of 30 test reports', mark: 'Measured' },
+      { id: 'named', keys: ['MODEL_DAY90_HITS_N', 'MODEL_DAY90_BASELINE_HITS_N', 'MODEL_DAY90_HITS_M', 'MODEL_TEST_DAYS'], figure: '222 against 174', pair: ['222', '174'], values: [222, 174], label: 'trouble spots named ahead', origin: 'of 560, on 28 held-back nights', mark: 'Simulated' },
+      { id: 'fix', keys: ['REPLAY_DAY90_FCFS_TTF_H', 'REPLAY_DAY90_CHIEF_TTF_H', 'REPLAY_TEST_DAYS', 'REPLAY_CREWS_N'], figure: '4.41 h → 4.01 h', pair: ['4.41 h', '4.01 h'], values: [4.41, 4.01], label: 'report to fix', origin: '28 nights, 24 crews', mark: 'Simulated' },
+    ],
+    basis: { days: 180, places: 56, reports: 20155 },
+    cost: {
+      per_report_usd: 0.0132, n_reports: 30, rate: 92.4799, rate_date: '26 Nov 2026', per_report_inr: 1.22, volume: 100000, monthly_inr: 122000,
+      includes: ['speech to text', 'Claude', 'voice'], total_usd_about: 0.396,
+      s: { per_report_usd: '0.0132', n_reports: '30', rate: '92.48', per_report_inr: '1.22', volume: '1,00,000', monthly_inr: '1,22,000', total_usd_about: '0.40' },
+    },
+  },
+}
+const R4 = FIGS as unknown as { round4?: Partial<Round4> }
+/** B16's data: loop.figs.json's `round4` (figs.py) where it has it, else the lead's stubs. */
+export const round4: Round4 = { ...ROUND4_STUB, ...(R4.round4 ?? {}) }
+/** B16: tree.path.steps[i] gains `before` (the count before the report), `more_than` (the whole number the question
+ *  names) and `scale_max` (one scale for all five gauges). FIGS writes them; until then, appendix B's. */
+export interface GaugeStep { key: string; name: string; value: string; x: number; before: number; more_than: number; scale_max: number; answer: 'yes' | 'no' }
+const GAUGE_STUB: Pick<GaugeStep, 'before' | 'more_than'>[] = [
+  { before: 0, more_than: 9 }, { before: 3, more_than: 10 }, { before: 1, more_than: 10 }, { before: 3, more_than: 2 }, { before: 1, more_than: 4 },
+]
+/** Press 4's five gauges, from round3.path.steps and the B16 fields. */
+export const gauges: GaugeStep[] = round3.path.steps.map((s, i) => {
+  const e = s as TreeStep & { before?: number; more_than?: number; scale_max?: number }
+  return {
+    key: s.key, name: s.name, value: s.value, x: Number(s.x ?? s.value), answer: s.answer,
+    before: e.before ?? GAUGE_STUB[i]?.before ?? 0, more_than: e.more_than ?? GAUGE_STUB[i]?.more_than ?? Math.floor(s.at ?? 0),
+    scale_max: e.scale_max ?? 12,
+  }
+})
