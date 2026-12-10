@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react'
 import { alpha } from '../../art'
 import { round4, type ClimbMove } from '../../data'
-import { C, clamp01 } from '../../engine/kit'
+import { C, clamp01, ease } from '../../engine/kit'
 import { Bar, Fly, RankList, Slip, Sum, sumLayout, type RankSlot, type SumFactor } from '../../kit/info'
 import { PT, WEIGHT, Words, est, write } from '../../kit/plain'
 import { hoursOf } from '../../words'
@@ -46,6 +46,30 @@ function slots(which: 'before' | 'after'): RankSlot[] {
 const FROM = slots('before'), TO = slots('after')
 const ROWS: Record<string, ClimbMove> = Object.fromEntries(moves.map((m) => [m.key, m]))
 const FIRST = typeof FROM[0] === 'string' ? ROWS[FROM[0]]?.rank.before ?? 1 : 1
+
+/** A slot's top as the kit lays the list (a fold is (min(12, n) + 1) rows of foldH). */
+function slotY(order: RankSlot[], key: string): number | undefined {
+  let y = LIST.y
+  for (const s of order) {
+    if (typeof s === 'string') { if (s === key) return y; y += LIST.rowH } else y += (Math.min(12, Math.max(1, s.fold)) + 1) * LIST.foldH
+  }
+  return undefined
+}
+/** The climb's trail: a thin amber line in the list's left margin from our row's old place up to its new one, drawn as the
+ *  row climbs and kept, so the end frame shows where it came from (no words: the rows' own ranks say 69 and 45). */
+function Trail({ t }: { t: number }) {
+  if (!OURS || t < CLIMB.at('climb')) return null
+  const y0 = (slotY(FROM, OURS.key) ?? LIST.y) + LIST.rowH / 2, y1 = (slotY(TO, OURS.key) ?? LIST.y) + LIST.rowH / 2
+  const k = ease(clamp01((t - CLIMB.at('climb')) / CLIMB.cue('climb').dur))
+  const yt = y0 + (y1 - y0) * k, x = LIST.x + 22
+  return (
+    <g opacity={0.75}>
+      <line x1={x} x2={x} y1={y0} y2={yt} stroke={C.accent} strokeWidth={3} strokeLinecap="round" />
+      <rect x={x - 5} y={y0 - 5} width={10} height={10} rx={2} fill="none" stroke={C.accent} strokeWidth={2} />
+      {k > 0.2 && <path d={`M${x - 7} ${yt + 10} L${x} ${yt} L${x + 7} ${yt + 10}`} fill="none" stroke={C.accent} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />}
+    </g>
+  )
+}
 
 /** Our sum's factors land when the cue sheet says, through the kit's even schedule: a warp of t. Inside each landing the
  *  kit's slide runs on (0 to 500 ms real is 0 to 300 of its own), then its value, its sign and its name all settle in the
@@ -106,6 +130,7 @@ export function Climb({ t, say }: { t: number; say: (k: string) => string }) {
         <RankList x={LIST.x} y={LIST.y} w={LIST.w} rowH={LIST.rowH} foldH={LIST.foldH} rows={ROWS} from={FROM} to={TO} k={kc} hold={OURS.key} first={FIRST} o={list}
           draw={(r, key, pos) => <Row r={r} t={t} y={pos.y} x={pos.x} ours={key === OURS.key} rank={pos.rank ?? r.rank.before} />} />
       )}
+      <Trail t={t} />
     </g>
   )
 }

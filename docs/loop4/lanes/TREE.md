@@ -19,6 +19,7 @@ Built from [docs/briefs/B16-loop-round-4.md](../../briefs/B16-loop-round-4.md), 
 - [D] On press 5 the neighbours' rows and the six unlit department weights are `data-pace="off"`: context, read during the climb and the hold; our row, the header, the product and Sanitation's weight are read. Their cues are marked `off` in the sheet.
 - [D] The sum's factors land at the cue sheet's times through a warp of the kit's even `step`, and inside each landing the value, the sign and the name settle in the same 100 ms (the probe read them as three landings 200 ms apart). The before sum lands whole in 100 ms.
 - [D] Our row is drawn at 0.9 while it climbs, so all its words land together when it stops (the probe keys a run by its place; a slow glide makes each word settle on a different frame).
+- [D] Press 5 keeps the climb on the end frame: a thin amber trail in the list's left margin from our row's old place (the 69 row) up to 45, with an arrowhead; no words (the rows' own ranks say 69 and 45).
 - [D] Department names come from beat 1's `agent_<id>`; slots from words.ts `hoursOf`; "2,352" from fig('SUMMIT_RANK_OF') (B15's key, the same figure); counts and ranks are the files' integers.
 - [D] Word budget: press 4's end frame has 38 words outside the gauge rows (cells); press 5's has 36 outside the list's rows and the severity row.
 
@@ -26,7 +27,8 @@ Built from [docs/briefs/B16-loop-round-4.md](../../briefs/B16-loop-round-4.md), 
 
 Branch `worktree-agent-a31a8ad1675cca2a9`. paceOf: `[]` on both sheets. The lead's probe (`pace.mjs --steps 4.1,4.2` on 5604): 4.1 pass (9 landings, fastest gap 9100 ms needs 8700), 4.2 pass (8 landings, fastest gap 2100 ms needs 1800).
 
-- End frames: `$OUT4/tree/b4s1-1920-end.png`, `b4s1-1280-end.png`, `b4s2-1920-end.png`, `b4s2-1280-end.png`. Films: `$OUT4/tree/` (capture's mp4 names, beat 4 steps 1 and 2). Sheets: `b4s1-1280-sheet-dense.png`, `b4s2-1280-sheet-dense.png`.
+- End frames: `$OUT4/tree/b4s1-1920-end.png`, `b4s1-1280-end.png`, `b4s2-1920-end.png`, `b4s2-1280-end.png`. Films: `$OUT4/tree/b4s1-1920.mp4` (42.9 s with the hold), `b4s2-1920.mp4` (34.4 s). Sheets: `b4s1-1280-sheet-dense.png`, `b4s2-1280-sheet-dense.png`.
+- Words: 0 under 18 px at 1280x720 and 1920x1080 on 4.1 and 4.2 (`capture.mjs words`). Overlap (`capture.mjs overlap`, every 500 ms, 1280x720): 0 at either end frame; mid-step only the flying value over the strip's words as it leaves (4.1) and the climbing row over the rows it passes, on its plate (4.2).
 
 ### For the lead
 
