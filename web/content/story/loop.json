@@ -288,7 +288,7 @@
         "cost_month": "queries a month, assumed",
         "cost_about": "about",
         "cost_a_month": "a month",
-        "cost_under": "AI cost. Measured on 30 test reports.",
+        "cost_under": "AI cost. Measured on {{BENCH_N}} test reports.",
         "cost_hear": "speech to text",
         "cost_claude": "Claude",
         "cost_voice": "voice",
@@ -298,10 +298,16 @@
         "pair1_now": "Simulated reports",
         "pair1_then": "each city's own reports",
         "pair2_now": "{{MODEL_HISTORY_DAYS}} days of history",
-        "pair2_then": "10 years of nights",
-        "pair3_now": "1 city",
+        "pair2_then": "{{AIM_HISTORY_YEARS}} years of nights",
+        "pair3_now": "{{CITIES_NOW_N}} city",
         "pair3_then": "every Indian city",
-        "measured": "Measured"
+        "measured": "Measured",
+        "tile_pin": "voice note to map pin",
+        "tile_pin_origin": "median of {{BENCH_N}} test reports",
+        "tile_named": "trouble spots named ahead",
+        "tile_named_origin": "of {{MODEL_DAY90_HITS_M}}, on {{MODEL_TEST_DAYS}} held-back nights",
+        "tile_fix": "report to fix",
+        "tile_fix_origin": "{{REPLAY_TEST_DAYS}} nights, {{REPLAY_CREWS_N}} crews"
       },
       "steps": [
         {
