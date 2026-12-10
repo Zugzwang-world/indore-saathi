@@ -2,6 +2,10 @@
 
 Built from [docs/briefs/B15-loop-round-3.md](../briefs/B15-loop-round-3.md). The lead: the main Claude Code session (Opus 5.5, xhigh), worktree `.claude/worktrees/loop3`, branch `loop3` cut from main at `972d9a5`. Marks: [F] founder, [C] coordinator's default, [D] thinking partner or lead.
 
+## Summary
+
+**Live since 18:28 IST** (main `38bd31a`, tag `loop3`; build of record `7ccdc72`, tag `loop3-rc`). Chapter 6 follows one report, "The bins at the BCC food court are overflowing.", through nine presses (14 before): the summit, the 18 named signals under their "why", a history table that fills row by row to tonight's empty cell, one slow tree walking tonight's real path, the 17 models as one table, crews, Day 1 against Day 90 (held, the brief's fallback for the ninth press), the next summit, and the closing page where 2036 is all of India. No orb, bead or marble is drawn anywhere, the ring's stations included (a logged departure from the Leave-alone list, R63 [F]). 99.6 s on stage. Gate N passed at four sizes and live; the strangers' reads of presses 2 to 5 all matched (0 fails of 4); the reviewer's max read said SHIP. Nothing was checked on the web this run (no RESEARCH entry); no fal, no voice, no paid call. The README, the deck and the video still describe round 1. Pack: `~/Desktop/indore-saathi-loop-3/`. DECISIONS 270 to 277.
+
 ## Clock
 
 T+0 17:22 IST. Hard stop 19:22. Cut-offs in [LANES.md](LANES.md).

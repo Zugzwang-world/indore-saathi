@@ -4,7 +4,26 @@
 
 Live URL: https://indore-saathi.vercel.app. Walk at **1440x900 and 390x844, with voice**, in a fresh sandbox room (`/?room=t-xxxxxx`, reset first) unless a line says otherwise. **The full gate:** F1 to F9, G1 to G3, lines 5 to 7, O1 to O6 and lines 12 to 14; since B10, with gate C (C1 to C9, below). **No WhatsApp, coins or reward points** anywhere (WhatsApp only behind `/presenter?wa=1`). **No points or coins anywhere** is checked on every page walked.
 
+## The loop (`/`, chapter 6): gate N (B15, round 3; docs/loop3/DEMO-N.md)
+
+Folded in on 10 Dec 2026 at B15's production step. Passed on the build of record `7ccdc72` (114 of 114 at 1920x1080, 1440x900 and 1280x720; 13 of 13 at 390x844) and live on production at 1440x900 (114 of 114). Gate N retires gate M where they differ: chapter 6 is now 11 steps in 9 presses, not 14; M4's removed-words list and M6's banned words carry into N2 and N5; M7's juries give way to N7's strangers' reads; M8's 115 s gives way to N8's 100 s on stage. **N8 as run [D]:** judged on stage, at the steps' own rates (99.6 s; 110.9 s at rate 1).
+
+Walked on the frozen build's **fixed URL** (never the branch alias), chapter 6 with the keys, at 1440x900, 1920x1080 and 1280x720, chapters 1 to 5 on fixtures (`?mock=1`); the phone at 390x844. No paid call, no voice. N1 to N6 decide production; N7 and N8 are reported in `REPORT.md`, the worst first, and N7 stops production in the one case its line names. The free lines are walked by `docs/verify/loop3-gateN.mjs` (adapted from gate M's walk); the rest by the tools named.
+
+- **N1 Stepping.** Eight presses (or nine, logged) from the arrival to the closing page; ← shows the previous end frame; a press during a step lands on its end frame; "Do it for me" reaches the closing page; the phone at 390x844 shows the list.
+- **N2 What he removed is gone** (R63, R68, R69, R71): no orb, bead, pearl or marble anywhere in chapter 6; no "Moved by this report / Has a value / Zero" legend; no "199 trees", "Still wrong" or grove; no lanterns and no trees under the models; no "56 real places" picture, festival card or "How a city behaves"; no "Every ward, every night" or "All of Indore". (Words: the walk. Drawings: by eye on every end frame.)
+- **N3 One example** (R66). Presses 2 to 5 show only the bins report and rows like it. The other two reports appear only on press 1.
+- **N4 True.** `node scripts/loop/check.mjs` and `uv run scripts/loop/figs.py --check` pass. The tree's questions and the row's path equal the bundle's. Every sample row equals the simulator's. Nothing is sized by a number the files do not hold.
+- **N5 Honest.** "Sample report" on the bins card; "Sample words" and "Simulated" on the table; the model's label on every screen; "Trained once"; "Crews simulated"; beat 6 says the model has not seen this summit. Nowhere: B14's banned words (gate M6). [D] The lead's reading (17:35): M6 bans "a percentage gain"; the verified share's "44% → 40%" on press 2 is a signal's value, not a gain, so the walk bans only a percentage followed by a gain word.
+- **N6 Everything else.** The smoke passes; no sideways scroll at the four sizes; no word under 18 px; every end frame inside the frame; reduced motion shows end frames; `git diff main --stat` shows nothing under "Leave alone".
+- **N7 Clear** (reported, the worst first): the strangers' reads of presses 2 to 5 on the final frames. **If two or more of the four fail, production stays on `loop2`** and the founder gets the fixed preview URL.
+- **N8 Time** (reported): at most 100 s of motion at rate 1; every rebuilt step inside the frame budget at 1920x1080.
+
+A failing line gets one fix of at most 10 minutes. Then the reviewer's read at max. `gitleaks` on `loop3`; merge into main as a merge commit; push; the smoke on production and one live walk of N1 to N3 at 1440x900. Passes: tag `loop3`. Fails: `git revert -m 1`, push, production serves `loop2` again.
+
 ## The loop (`/`, chapter 6): gate M (B14, round 2; docs/loop2/DEMO-M.md)
+
+*Retired by gate N (B15, 10 Dec 2026) where they differ; kept for the record.*
 
 Folded in on 10 Dec 2026 at B14's production step. Walked by hand as the presenter would, on the frozen build's fixed deployment URL, chapter 6 with the keys from the arrival to the closing page and back, at 1440x900, 1920x1080 and 1280x720. Chapters 1 to 5 run on fixtures (`?mock=1`), with no paid call and no voice. The lines in bold decide production. M7 and M8 are reported in the run's REPORT.md, worst first; M7 also stops production in the one case its line names.
 
