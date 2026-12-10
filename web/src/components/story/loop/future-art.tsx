@@ -110,7 +110,7 @@ function One({ life, u }: ArtProps) {
       {/* the pool of light on the street */}
       <ellipse cx={150} cy={GROUND + 2} rx={20 + 46 * on} ry={4 + 6 * on} fill={LAMP.amber} opacity={0.32 * on} />
       <Glow x={150} y={32} r={44 + 30 * flare} color={LAMP.amber} k={0.75 * on + 0.3 * flare} />
-      {/* the lamp: an iron post and arm, its lantern */}
+      {/* the lamp: an iron post and arm, its head */}
       <g opacity={ward}>
         <rect x={146.5} y={30} width={4} height={GROUND - 30} fill={IRON.base} />
         <rect x={143} y={GROUND - 4} width={11} height={4} rx={1} fill={IRON.base} />

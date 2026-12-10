@@ -184,7 +184,7 @@ function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitR
   const hop = Math.sin(Math.PI * phase(u, land, 260, 'out'))
   const holds = u >= land
   // a step below the chief (ART, 00:35): an agent lights to 0.7 when its card lands, never to full
-  // its lantern flares on the catch, then settles a step below the chief
+  // its lamp flares on the catch, then settles a step below the chief
   const lit = track(u, [[land - 100, 0], [land + 120, 1, 'out'], [land + 650, 0.7, 'inOut']])
   const lean = (g.x < 800 ? 1 : -1) * (5 * reach * (1 - phase(u, land + 100, 300, 'inOut')))
   // it wakes as the chief turns to it (reads its card): eyes on, a small stretch
@@ -304,7 +304,7 @@ export function OneChief(a: SceneArgs) {
             </g>
           )
         })}
-        {/* His own mint lantern light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
+        {/* His own mint lamp light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
         <Chief o={phase(u, 0, 220, 'out')} x={GATE_LAMP.x + (CHIEF.x - GATE_LAMP.x) * rise} y={GATE_LAMP.y + 252 * S0 + (CHIEF.y - GATE_LAMP.y - 252 * S0) * rise} s={S0 + (CHIEF.s - S0) * rise} pose={{ ...thrown, glow: (chief.glow ?? 0.7) + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
           <>

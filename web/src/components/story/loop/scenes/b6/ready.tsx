@@ -252,7 +252,7 @@ function Garbage({ t, life, n, breath }: { t: number; life: number; n: number; b
 
 /**
  * The light: CAST-P's relight. The electrician is at the ladder's foot as the arch opens (the crews are there first),
- * climbs, reaches into the lantern and the lamp comes on, warming past full and settling. SETS's lamp is tall, so
+ * climbs, reaches into the lamp head and the lamp comes on, warming past full and settling. SETS's lamp is tall, so
  * relight takes its arm's height (armY) and builds the ladder to rest on it, rungs at their true spacing.
  * He stands in its pool once it is lit.
  */

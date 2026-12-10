@@ -193,7 +193,7 @@ function Arch({ side, t, uid, view, dim, warm = 0, children }: { side: 0 | 1; t:
   // then a squash on arrival and a settle.
   const u = ph(t, at, 640)
   const g = u >= 1 ? 1 : ARRIVE(u)
-  const o0 = side === 0 ? LANTERN : { x: SAFE_W / 2 - 20, y: GROUND - 150 } // Day 1 out of his raised lantern, Day 90 out of his head
+  const o0 = side === 0 ? LAMP_TOP : { x: SAFE_W / 2 - 20, y: GROUND - 150 } // Day 1 out of his raised lamp, Day 90 out of his head
   const mid = ARCH.foot - ARCH.h / 2
   const puff = u >= 1 ? 1 : mix(0.04, 1, g)
   const sq = 0.07 * Math.sin(Math.PI * ph(t, at + 560, 320))
@@ -329,7 +329,7 @@ function Knows({ t, say }: { t: number; say: (k: string) => string }): ReactElem
 /** A crown's tile size: the nights as separate tiles, the large events larger (NightWindow is TILE.w wide at s 1). */
 const CROWN_S = 4 // each night a readable tile: about 60 units wide, 40 px at 1280
 const tileW = (size: number) => TILE.w * CROWN_S * (size === 3 ? 1.3 : size === 2 ? 1.15 : 1)
-const CROWN_GAP = 8; const LANTERN = { x: SAFE_W / 2 - 28, y: GROUND - 175 } // the chief's lantern, raised
+const CROWN_GAP = 8; const LAMP_TOP = { x: SAFE_W / 2 - 28, y: GROUND - 175 } // the chief's lamp, raised
 /** The crews in the clouds, larger than the crowd so they count: one against three. */
 const CREW_K = 1.6
 /**
@@ -366,7 +366,7 @@ function Letting({ t, sky }: { t: number; sky: string }): ReactElement {
   const fly = (i: number, side: 0 | 1, j: number, count: number, start: number, key: string) => {
     const n = NIGHTS[i]
     const p = ph(t, start, 520, ARRIVE)
-    const a = { ...LANTERN, s: 0.8 } // out of the chief's lantern: the memory he carries
+    const a = { ...LAMP_TOP, s: 0.8 } // out of the chief's lamp: the memory he carries
     const b = crownAt(side, j, count)
     const at = arcAt([a.x, a.y], [b.x, b.y], p, 0.1 + 0.03 * ((j * 5) % 3))
     const [sx, sy] = landing(t, start + 520)
@@ -417,7 +417,7 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
   // He acts the comparison: to Day 1 a blank shrug (both hands up a little, palms open, and down), to Day 90 a nod.
   const shrug = Math.sin(Math.PI * ph(t, Q.lookL + 380, 700))
   const nod = Math.sin(Math.PI * ph(t, Q.lookR + 520, 420)) + 0.6 * Math.sin(Math.PI * ph(t, Q.lookR + 940, 360))
-  // As the loop shrinks away he raises his lantern, and Day 1's cloud blooms out of it on that beat.
+  // As the loop shrinks away he raises his lamp, and Day 1's cloud blooms out of it on that beat.
   const raise = ph(t, Q.letGo + 450, 350, SMALL) * (1 - ph(t, Q.arches + 700, 400, SMALL))
   const armB = 12 + 30 * shrug + 66 * clamp01(toL) * (1 - ph(t, Q.lookR, 360, SMALL)) * (1 - shrug) + 70 * raise
   const armF = 12 + 30 * shrug + 72 * clamp01(toR) - 22 * ph(t, Q.figure, 600, SMALL)
@@ -434,11 +434,11 @@ function Asked({ t, say }: { t: number; say: (k: string) => string }): ReactElem
       <ThoughtDots t={t} start={Q.lookL + 150} from={chiefHeadAt(c, look)} to={cloud(0)} o={mix(1, 0.35, ph(t, Q.lookR, 400, SMALL))} />
       <ThoughtDots t={t} start={Q.lookR + 150} from={chiefHeadAt(c, look)} to={cloud(1)} />
       {/* The light warms on him as he turns to Day 90. */}
-      {/* The loop pours into his lantern as he steps out of its centre: the frame is never empty. */}
-      {(() => { const p = ph(t, Q.letGo + 60, 1000, CAM); if (p >= 1) return null; const RU = (RING_STAGE.r / 500) * RING_SCALE; return <ellipse cx={mix(RING_STAGE.x, LANTERN.x, p)} cy={mix(RING_STAGE.y + 22 * RU, LANTERN.y, p)} rx={410 * RU * (1 - p) + 6} ry={410 * 0.585 * RU * (1 - p) + 4} fill="none" stroke={LAMP.amber} strokeWidth={5} opacity={0.8 * (1 - p * p)} /> })()}
+      {/* The loop pours into his lamp as he steps out of its centre: the frame is never empty. */}
+      {(() => { const p = ph(t, Q.letGo + 60, 1000, CAM); if (p >= 1) return null; const RU = (RING_STAGE.r / 500) * RING_SCALE; return <ellipse cx={mix(RING_STAGE.x, LAMP_TOP.x, p)} cy={mix(RING_STAGE.y + 22 * RU, LAMP_TOP.y, p)} rx={410 * RU * (1 - p) + 6} ry={410 * 0.585 * RU * (1 - p) + 4} fill="none" stroke={LAMP.amber} strokeWidth={5} opacity={0.8 * (1 - p * p)} /> })()}
       <Glow x={c.x} y={y - 90} r={150} color={LAMP.amber} k={0.12 + 0.3 * ph(t, Q.lookR, 900, SMALL)} />
-      {/* The lantern flares as Day 1 blooms out of it, and as each night leaves it for Day 90. */}
-      <Glow x={LANTERN.x} y={LANTERN.y} r={90} color={LAMP.amber} k={0.6 * Math.sin(Math.PI * ph(t, Q.arches - 150, 600)) + 0.3 * Math.sin(Math.PI * ph(t, Q.lookR - 100, 120 * SEEN90.length + 300))} />
+      {/* The lamp flares as Day 1 blooms out of it, and as each night leaves it for Day 90. */}
+      <Glow x={LAMP_TOP.x} y={LAMP_TOP.y} r={90} color={LAMP.amber} k={0.6 * Math.sin(Math.PI * ph(t, Q.arches - 150, 600)) + 0.3 * Math.sin(Math.PI * ph(t, Q.lookR - 100, 120 * SEEN90.length + 300))} />
       <Chief x={c.x} y={y} s={c.s} look={look} lean={Number(turn.lean ?? 0)} dip={0.5 * nod} read={read} armF={armF} armB={armB} o={clamp01(out * 3)} />
     </g>
   )

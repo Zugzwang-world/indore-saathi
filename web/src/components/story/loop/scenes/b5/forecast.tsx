@@ -1,9 +1,9 @@
 // Beat 5, step 1: "Tonight's forecast" (8 s). Where a report is likely tonight, and how likely.
-// S1 list 4 (01:57): the models turn to face Indore. Each of the five lanterns that has a forecast for tonight dives on an
-// arc into the map and lands where it predicts; its pool blooms out of it, BCC's first and brightest. A few unnamed streets
+// S1 list 4 (01:57): each place with a forecast for tonight lights where the model predicts; its pool blooms, BCC's first
+// and brightest. A few unnamed streets
 // and an unnamed river are drawn so the ground reads as a city; BCC is drawn as the hall it is. The calendar's
-// "Summit tonight" travels to BCC, BCC swells, and the calendar steps down. Each pool has its ten evenings (ART's
-// NightWindows): BCC's large enough to read, the other four smaller and dimmer. In the hold BCC's nine light one at a time.
+// "Summit tonight" travels to BCC, BCC swells, and the calendar steps down. Each pool has its ten evenings as a flat
+// bar (B15: the kit's TenBar): BCC's large enough to read, the other four quieter. Then our report's card lands, brightest.
 // Every number is summit's own or fig(). The places stand at their true relative positions (figs.places' u and v, from
 // places.json's lat and lon); only BCC and the five pools are named, by the loop's own place names. The streets and the
 // river are schematic and unnamed (the lead's truth call, 01:52): no file the loop reads holds Indore's streets.
@@ -18,13 +18,13 @@ import { TenBar, est, write } from '../../kit/plain'
 
 export const LEN = 7300
 export const FIGURE_AT = 6000
-/** Keys on frames where something happens: BCC's lantern landed, "Summit tonight" at BCC, BCC's evenings lighting. */
+/** Keys on frames where something happens: BCC's pool lit, "Summit tonight" at BCC, BCC's evenings lighting. */
 export const KEYS = [1500, 3100, 5600]
 
 /** The forecast is the models' light (violet-white). */
 export const MODEL_LIGHT = MODEL.core
 
-/** From the lanterns down to the city, in on the pools with BCC up and right of centre. */
+/** From above down to the city, in on the pools with BCC up and right of centre. */
 export const MAP = { x: 845, y: 395, zoom: 1.55 }
 const BCC_AT = CITY_ANCHORS.bcc
 /** List 5: start on BCC (the gate the viewer knows), pull up into the map as the forecast falls, then push in on BCC so
@@ -40,12 +40,12 @@ export const END_SHOT = { x: MAP.x + 20, y: MAP.y - 34, zoom: 1.8 }
 export const place = (id: string) => CITY_ANCHORS[id] ?? CITY_ANCHORS.bcc
 const fr = (lens: Lens, x: number, y: number) => onFrame(lens, 0.5, x, y)
 
-/** Which agent's lantern carries each kind of forecast. */
+/** Which agent carries each kind of forecast. */
 const AGENT_OF = { crowd: 'event_ops', garbage: 'sanitation', road: 'traffic', safety: 'women_safety' } as const
-/** When each lantern lands (BCC first, then the rest a beat apart), and how long its dive takes. */
+/** When each place lights (BCC first, then the rest a beat apart), and how long its dive takes. */
 const LAND = (i: number) => (i === 0 ? 2700 : 480 + (i - 1) * 280)
 const DIVE = 600
-/** BCC's evenings: the bar in, then its parts fill in order (B15: plain, no marbles). */
+/** BCC's evenings: the bar in, then its parts fill in order (B15: plain, flat parts). */
 const ROW_IN = 3700
 const TICK_AT = 3750
 
@@ -168,7 +168,7 @@ export function BccOnMap({ x, y, z, lit = 1 }: { x: number; y: number; z: number
       <path d="M-40 -6 L-40 -22 Q3 -36 46 -22 L46 -6 Z" fill={mixLab(STAGE.city.road, MOON, 0.12)} />
       <path d="M-40 -22 Q3 -36 46 -22" stroke={LAMP.warm} strokeWidth={1.4} fill="none" opacity={0.4 + 0.5 * lit} />
       <path d="M-36 -9 L-36 -18 Q3 -29 42 -18 L42 -9 Z" fill="#FFE2B0" opacity={0.35 + 0.55 * lit} />
-      {/* list 10: Gate 2 itself, as in beats 1 and 2: two stone pillars with a lantern each, the iron arch between */}
+      {/* list 10: Gate 2 itself, as in beats 1 and 2: two stone pillars with a lamp each, the iron arch between */}
       <path d="M-30 -30 Q-18 -44 -9 -38 Q3 -52 15 -38 Q24 -44 36 -30" stroke="#2A1E18" strokeWidth={3.2} fill="none" />
       <path d="M-30 -30 Q-18 -44 -9 -38 Q3 -52 15 -38 Q24 -44 36 -30" stroke={LAMP.warm} strokeWidth={1.1} fill="none" opacity={0.35 + 0.4 * lit} />
       {[-30, 36].map((px) => (
@@ -279,7 +279,7 @@ export function Ours({ a, t, lens, o = 1 }: { a: SceneArgs; t: number; lens: Len
   )
 }
 
-/** The chief on the map (frame units): he raises his lantern hand and the forecast's light goes out from it to the places. */
+/** The chief on the map (frame units): he raises his lamp hand and the forecast's light goes out from it to the places. */
 // list 7: further into the corner, clear of Bengali Square (step 2 finds him here)
 const CHIEF_ON = { x: 1515, y: 860, s: 0.6 }
 const chiefPose = (t: number, life: number) => pose(t, [
@@ -367,7 +367,7 @@ export function TonightsForecast(a: SceneArgs) {
         <CityNight />
         <Forecast a={a} t={t} />
       </Camera>
-      {/* list 10: the open: his lantern's light spills onto the map before the pools go out from it */}
+      {/* list 10: the open: his lamp's light spills onto the map before the pools go out from it */}
       <Glow x={CHIEF_ON.x - 52 * CHIEF_ON.s} y={CHIEF_ON.y - 200 * CHIEF_ON.s} r={560} color={CHIEF} k={0.32 * (1 - 0.5 * phase(t, 2400, 900, 'inOut'))} />
       {/* Only BCC and the five pools are named, by the loop's own place names (west of a close neighbour: to the left). */}
       <Label x={B.x - 96} y={B.y - 8} text="BCC" size={40} anchor="end" o={phase(t, LAND(0), 400, 'out')} />
@@ -394,11 +394,11 @@ export function TonightsForecast(a: SceneArgs) {
       })}
       <Calendar a={a} t={t} lens={lens} />
       {/* the chief at the near right, looking over the forecast (step 2 starts with him there) */}
-      {/* S1 list 6: in frame from the start; he raises his lantern and the pools go out from it, then lowers it */}
+      {/* S1 list 6: in frame from the start; he raises his lamp and the pools go out from it, then lowers it */}
       <g opacity={phase(t, 150, 300, 'out')}>
         <Chief x={CHIEF_ON.x} y={CHIEF_ON.y} s={CHIEF_ON.s} pose={chiefPose(t, a.life)} staff={t < STAFF_AT} />
         {t >= STAFF_AT && (() => {
-          // his staff taken up from its place at his back and held out at BCC, its lantern at the tip
+          // his staff taken up from its place at his back and held out at BCC, its lamp at the tip
           const k = phase(t, STAFF_AT, 500, 'inOut')
           const dx = B.x - CHIEF_SEND.x, dy = B.y - CHIEF_SEND.y, L = Math.hypot(dx, dy) || 1
           const ang = Math.atan2(dy, dx) * k + -Math.PI / 2 * (1 - k)

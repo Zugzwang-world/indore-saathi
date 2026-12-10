@@ -16,7 +16,7 @@ import {
 import { Camera, Glow, Layer, lensAt, phase, type Shot } from '../../kit'
 import { CITY_ANCHORS } from '../../sets'
 
-/** The crews at Gate 2 and the bins stand under the gate's lanterns. */
+/** The crews at Gate 2 and the bins stand under the gate's lamps. */
 const GATE_LIGHT = { k: 0.72, side: 1, color: LAMP.warm, rim: 0.8 }
 import { Bcc } from '../b1/bcc'
 import { CHEAT, DEPTH, FRAME, SPOT, onFrame, sAt } from '../b1/staging'
@@ -65,13 +65,13 @@ const WALK = { at: 3300, x0: SPOT.woman.x - 120, ease: 2200 }
 const LAMP_ON = 4250
 const RL_SHIFT = RELIGHT.on - LAMP_ON
 /** The electrician faces left on the ladder, its foot to the right of the lamp, so she walks in front of it. Where his hand
- * reaches the lantern (from relight's own pose at the reach), and how far up the ladder that puts him. */
-const LANTERN = { x: SPOT.lampHead.x, y: SPOT.lampHead.y + 30 }
+ * reaches the lamp (from relight's own pose at the reach), and how far up the ladder that puts him. */
+const LAMP_TOP = { x: SPOT.lampHead.x, y: SPOT.lampHead.y + 30 }
 const FOOT_Y = SPOT.ladder.y
 const SLOPE = Math.tan((RELIGHT.ladder.lean * Math.PI) / 180)
 const REACH = handAt({ x: 0, y: 0, s: S_CLOSE, pose: relight(RELIGHT.on - 550).pose, flip: true })
-const UP = (FOOT_Y + REACH.y - LANTERN.y) / S_CLOSE
-const FOOT_X = LANTERN.x - REACH.x + (-16 + UP * SLOPE) * S_CLOSE
+const UP = (FOOT_Y + REACH.y - LAMP_TOP.y) / S_CLOSE
+const FOOT_X = LAMP_TOP.x - REACH.x + (-16 + UP * SLOPE) * S_CLOSE
 /** Sanitation empties the near bin from 3,000 (its bin at the set's bins, its cart behind him). */
 const BIN = { at: 3900, s: sAt(SPOT.bins), x0: SPOT.bins.x + 12 - EMPTY_BIN.bin * sAt(SPOT.bins), y: SPOT.bins.y }
 /** Traffic opens Gate 2 from 3,900: the cars flow as he sweeps them on. */
@@ -80,7 +80,7 @@ const GATE_AT = 4500
  * gate as the camera reaches the hold), then from HOME_AT its light rises out of BCC and goes home round the loop (./home). */
 const HOME_AT = 5450
 const FIXED: Fixed[] = [
-  { id: 'dark', x: LANTERN.x, y: LANTERN.y - 10, tick: LAMP_ON, go: LAMP_ON + 200 },
+  { id: 'dark', x: LAMP_TOP.x, y: LAMP_TOP.y - 10, tick: LAMP_ON, go: LAMP_ON + 200 },
   { id: 'garbage', x: BIN.x0 + EMPTY_BIN.bin * BIN.s, y: BIN.y - 60, tick: HOME_AT, go: LAMP_ON + 700 },
   { id: 'traffic', x: SPOT.gate.x, y: SPOT.gate.y - 80, tick: HOME_AT, go: LAMP_ON + 1200 },
 ]
@@ -90,7 +90,7 @@ const CREW: Partial<Record<AgentId, (p: PersonProps) => ReactElement | null>> = 
 }
 /** A crew's word or two beside it once it has landed (the product's own words show large first). */
 const SHORT: Partial<Record<AgentId, string>> = { event_ops: 'Volunteers', sanitation: 'Sweep', traffic: 'Marshals', women_safety: 'Patrol' }
-/** The chief on the map: at the near right, his mint lantern-head the light that places the crews (frame units). */
+/** The chief on the map: at the near right, his mint lamp-head the light that places the crews (frame units). */
 const CHIEF_AT = { x: 1515, y: 860, s: 0.6 }
 /** Where each crew stands at its place (frame offsets, so BCC's two crews stand apart) and which side its tag sits. */
 const STAND: Record<string, { dx: number; dy: number; side: 1 | -1 }> = {
@@ -122,8 +122,8 @@ export function CrewsFirst(a: SceneArgs) {
   // In the relit lamp's pool a figure rises from the dark road's 0.42 to CAST-P's 0.75, its rim from the lamp; it fades
   // as she walks on out of the pool.
   const inLamp = (x: number) => {
-    const near = 1 - Math.max(0, Math.min(1, (Math.abs(x - LANTERN.x) - 70) / 260))
-    return lamp > 0.05 && near > 0 ? inPool({ side: LANTERN.x >= x ? 1 : -1, color: LAMP.warm }, 0.42 + 0.33 * lamp * near) : { k: 0.42, side: -1, rim: 0.6 }
+    const near = 1 - Math.max(0, Math.min(1, (Math.abs(x - LAMP_TOP.x) - 70) / 260))
+    return lamp > 0.05 && near > 0 ? inPool({ side: LAMP_TOP.x >= x ? 1 : -1, color: LAMP.warm }, 0.42 + 0.33 * lamp * near) : { k: 0.42, side: -1, rim: 0.6 }
   }
   const gateLight = inPool({ side: 1, color: LAMP.warm }, 0.72)
 
@@ -183,7 +183,7 @@ export function CrewsFirst(a: SceneArgs) {
             const end = { x: at.x + sd.dx * grow, y: at.y + sd.dy * grow }
             // list 9: every figure stands below the header rule (its head under 135 units), never across it
             end.y += Math.max(0, 135 + 155 * s - end.y) * (lead ? 1 - push : 1)
-            // list 10: out of his lantern along a path drawn as it goes, a light first; the crew is set down at its glow
+            // list 10: out of his lamp along a path drawn as it goes, a light first; the crew is set down at its glow
             const q = phase(u, T, FLY * 0.7, 'inOut')
             const lt = { x: CHIEF_AT.x - 52 * CHIEF_AT.s, y: CHIEF_AT.y - 272 * CHIEF_AT.s }
             const tip = { x: end.x, y: end.y - 60 * s }
@@ -191,7 +191,7 @@ export function CrewsFirst(a: SceneArgs) {
             const bez = (k: number) => { const m = 1 - k; return { x: m * m * lt.x + 2 * m * k * ctl.x + k * k * tip.x, y: m * m * lt.y + 2 * m * k * ctl.y + k * k * tip.y } }
             let route = ''
             for (let i = 0; i <= 20; i++) { const b = bez((i / 20) * q); route += `${i ? 'L' : 'M'}${b.x.toFixed(1)} ${b.y.toFixed(1)}` }
-            const bead = bez(q)
+            const dot = bez(q)
             const set = phase(u, T + FLY * 0.55, FLY * 0.45, 'out')
             const x = end.x
             const y = end.y - 36 * (1 - set)
@@ -206,7 +206,7 @@ export function CrewsFirst(a: SceneArgs) {
             return (
               <g key={d.place_id + j}>
                 {routeK > 0 && <path d={route} fill="none" stroke={CHIEF} strokeWidth={4} strokeLinecap="round" opacity={routeK} />}
-                {q > 0 && q < 1 && <g><Glow x={bead.x} y={bead.y} r={60} color={CHIEF} k={0.9} /><circle cx={bead.x} cy={bead.y} r={8} fill="#F2FFF8" /></g>}
+                {q > 0 && q < 1 && <g><Glow x={dot.x} y={dot.y} r={60} color={CHIEF} k={0.9} /><circle cx={dot.x} cy={dot.y} r={8} fill="#F2FFF8" /></g>}
                 <Glow x={end.x} y={end.y - 40 * s} r={110 * Math.max(0.5, s)} color={CHIEF} k={(0.5 * (1 - landed) + 0.2) * phase(u, T + FLY * 0.45, FLY * 0.4, 'out') * o0 * (lead ? 1 - push : 1)} />
                 <g opacity={o}><Piece x={x} y={y} s={s} pose={lead && push > 0 ? walkBeside(u - WALK.at, WALK.ease, a.life).pose : undefined}
                   light={{ k: 0.8 - (lead ? 0.38 * push : 0), side: 1, color: CHIEF, rim: 0.9 - (lead ? 0.3 * push : 0) }} /></g>
@@ -225,20 +225,20 @@ export function CrewsFirst(a: SceneArgs) {
               calm={gate.gate} life={a.life} view={a.view} uid="s1-b5b"
               glow={
                 <Layer depth={0.5}>
-                  <circle cx={LANTERN.x} cy={LANTERN.y - 10} r={14} fill={LAMP.core} opacity={0.7 * lamp} />
+                  <circle cx={LAMP_TOP.x} cy={LAMP_TOP.y - 10} r={14} fill={LAMP.core} opacity={0.7 * lamp} />
                 </Layer>
               }
               add={
                 <g>
                   {/* The relit lamp: the warmest light in the frame, on her and on the road. */}
-                  <Glow x={LANTERN.x} y={LANTERN.y} r={150} color={LAMP.amber} k={0.42 * lamp} />
-                  <Glow x={LANTERN.x} y={LANTERN.y} r={60} color={LAMP.glass} k={0.3 * lamp} />
-                  <Glow x={LANTERN.x - 20} y={SPOT.woman.y - 50} r={220} color={LAMP.warm} k={0.45 * lamp} />
-                  {/* Streetlights: on the ladder at the lantern, facing left; the lamp comes on under his hand. */}
+                  <Glow x={LAMP_TOP.x} y={LAMP_TOP.y} r={150} color={LAMP.amber} k={0.42 * lamp} />
+                  <Glow x={LAMP_TOP.x} y={LAMP_TOP.y} r={60} color={LAMP.glass} k={0.3 * lamp} />
+                  <Glow x={LAMP_TOP.x - 20} y={SPOT.woman.y - 50} r={220} color={LAMP.warm} k={0.45 * lamp} />
+                  {/* Streetlights: on the ladder at the lamp, facing left; the lamp comes on under his hand. */}
                   <g transform={`translate(${FOOT_X} ${FOOT_Y}) scale(-1 1)`}>
                     <Ladder x={0} y={0} s={S_CLOSE} h={RELIGHT.ladder.h} lean={RELIGHT.ladder.lean} />
                   </g>
-                  <Electrician x={FOOT_X - (-16 + up * SLOPE) * S_CLOSE} y={FOOT_Y - up * S_CLOSE} s={S_CLOSE} flip ladder={0} lift={up} pose={rl.pose} light={inLamp(LANTERN.x)} />
+                  <Electrician x={FOOT_X - (-16 + up * SLOPE) * S_CLOSE} y={FOOT_Y - up * S_CLOSE} s={S_CLOSE} flip ladder={0} lift={up} pose={rl.pose} light={inLamp(LAMP_TOP.x)} />
                   {/* Women's safety walks beside her, a little behind in depth, on her stride. */}
                   <Patrol x={wx + 34} y={SPOT.woman.y - 9} s={S_CLOSE * 0.98} torch={0.5} pose={pat.pose} light={inLamp(wx + 34)} />
                   <Citizen who="road" x={wx} y={SPOT.woman.y} s={S_CLOSE} pose={woman} light={inLamp(wx)} />
