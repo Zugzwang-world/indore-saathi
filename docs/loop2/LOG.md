@@ -1532,3 +1532,9 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - 6.1's plain nights are plain evenings.
   - Checks: build and api pass, numbers on 16 screens, figs current, words 0, overlap 0 at end frames at three sizes, and perf --gpu inside the budget (5.1's median is 6.4 ms).
   - The fixed URL is https://indore-saathi-pe2oqma7q-hrizzup.vercel.app. GATE re-walks every size on it, and three fresh jurors sit again on the final frames. The reviewer reads the fix's diff, and the pack is re-filmed.
+- 05:44 **M7, final sitting on the build of record's frames** (three fresh jurors, same seeds):
+  - Against round 1: **6 of 6** (18 of 18 votes).
+  - Against Fanproof: **4 of 6**, which meets the target.
+  - Round 2 won 2.2 (2 to 1), 3.2, 5.1 and 6.2 (each unanimous). Fanproof won 1.2 and 4.3 (unanimous both times).
+  - 2.2 split 2 to 1 in both sittings, once each way: a coin toss.
+- 05:44 **The reviewer on the fix: SHIP.** All three changes pass. Three notes are left for later: gsap is unused, `loop.json` has two unused "%" labels, and chapter 6's "Do it for me" makes a report first.
