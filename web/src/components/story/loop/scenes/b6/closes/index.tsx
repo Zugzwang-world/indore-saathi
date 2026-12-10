@@ -9,7 +9,6 @@ import type { ReactElement } from 'react'
 import type { SceneArgs } from '../../../engine/types'
 import { RING_STAGE } from '../../../engine/types'
 import type { Part } from '../../../engine/parts'
-import { railEdgeOnStage } from '../../../engine/stage'
 import { C } from '../../../engine/kit'
 import { LAMP, NIGHT, alpha } from '../../../art'
 import {
@@ -19,11 +18,12 @@ import {
 import { Camera, Glow, lensAt, phase, type Shot } from '../../../kit'
 import { Slip as KitSlip, Tick } from '../../../kit/info'
 import { PT, RULE, WEIGHT, Words, write } from '../../../kit/plain'
-import { round3, round4, type SummitReportId } from '../../../data'
+import { round4, type SummitReportId } from '../../../data'
 import { Bcc } from '../../b1/bcc'
 import { WORD } from '../../b1/reports'
 import { CHEAT, DEPTH, FRAME, SPOT, onFrame, sAt } from '../../b1/staging'
-import { FIGURE_AT, HOME, KEYS, LEN, POPS, T, W } from './cues'
+import { FEED_LIGHT, FIGURE_AT, HOME, KEYS, LEN, POPS, T, W } from './cues'
+import { ringStopOnStage } from '../../../engine/ringstop'
 
 // ---- the street (round 3's 5.2 hold, the crews at work), on the step's own clock --------------------------------------
 
@@ -42,16 +42,17 @@ const TOP_AT = RELIGHT.on - 1450
 /** Each act's own clock from the step's: it waits in its ready pose until its cue, and its key moment (the bin empties,
  *  the arm goes up and the cars move, the lamp comes on) lands inside the cue, its tick at the cue's end. */
 const binU = (t: number) => Math.max(1300, t - T.bins.at + 1300)
-const gateU = (t: number) => Math.max(400, t - T.gate.at + 400)
-const lampU = (t: number) => Math.max(TOP_AT + 900, t - (T.lamp.at + 500) + RELIGHT.on)
-/** The cars roll on from the gate's wave, over a second and a half. */
-const flowOf = (t: number) => phase(t, T.gate.at + 600, 1500, 'inOut')
+const gateU = (t: number) => Math.max(400, t - T.gate.at + 600)
+const lampU = (t: number) => Math.max(TOP_AT + 900, t - (T.lamp.at + 400) + RELIGHT.on)
+/** The cars roll on from the gate's wave. */
+const flowOf = (t: number) => phase(t, T.gate.at + 300, 1300, 'inOut')
 
 const IDS: SummitReportId[] = ['garbage', 'traffic', 'dark']
 /** Where each fix happens (world, the near ground) and its cue. */
 const FIX: Record<SummitReportId, { x: number; y: number; cue: { at: number; dur: number } }> = {
   garbage: { x: BIN.x0 + EMPTY_BIN.bin * BIN.s + 30, y: BIN.y - 120, cue: T.bins },
-  traffic: { x: SPOT.police.x + 70, y: SPOT.police.y - 190, cue: T.gate },
+  // over the jam's cars on the road, as they roll (below the large loop when it grows, clear of its Signals stop)
+  traffic: { x: SPOT.gate.x - 130, y: SPOT.queue[0].y - 15, cue: T.gate },
   dark: { x: LAMP_TOP.x + 80, y: LAMP_TOP.y - 10, cue: T.lamp },
 }
 const TICK_S = 1.8
@@ -94,20 +95,16 @@ function Street({ t, life, view }: { t: number; life: number; view: SceneArgs['v
 
 /** The chief at the loop's centre, where the slips go in (his hands, in front of the council). */
 const CHIEF = { x: RING_STAGE.x, y: RING_STAGE.y + 26 }
-/** The small history table, right of the History stop. */
-const TAB = { x: 1116, top: 462, rowH: 54, slipX: 1150, wordX: 1204, right: 1580 }
+/** The small history table, right of the History stop: the folded earlier history (thin lines), "Fixed tonight", then
+ *  tonight's three rows. Press 3's sample rows are full sentences and cannot fit here whole, so they are not drawn. */
+const TAB = { x: 1116, top: 470, rowH: 54, slipX: 1150, wordX: 1204, right: 1580 }
 const FOLD_N = 8, FOLD_H = 6
-const rowY = (r: number) => TAB.top + FOLD_N * FOLD_H + 14 + r * TAB.rowH
+const HEAD_Y = TAB.top + FOLD_N * FOLD_H + 44
+const rowY = (r: number) => HEAD_Y + 46 + r * TAB.rowH
 /** The curve, left of the Models stop. */
 const CUR = { x: 40, head: 300, base: 700, h: 200, pitch: 92, bw: 54, c0: 76 }
-const DAY_Y = CUR.base + 36
-
-/** The earlier rows' words: two of press 3's samples, the opening words. */
-const EARLIER = round3.history.samples.slice(-2).map((r) => {
-  const ws = r.words.trim().split(/\s+/)
-  return ws.length > 4 ? `${ws.slice(0, 4).join(' ')}…` : r.words
-})
-const NEW_ROW = (i: number) => 2 + i
+const DAY_Y = CUR.base + 38
+const AXIS_Y = DAY_Y + 40
 
 /** Each report's department, for its slip's band (press 1's cards are in their agent's colour). */
 const AGENT: Record<SummitReportId, 'sanitation' | 'traffic' | 'women_safety'> = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' }
@@ -128,7 +125,7 @@ function slipAt(i: number, t: number, ticks: { x: number; y: number }[]): { x: n
   // the tick lifts off as its slip: it grows out of the tick in the travel's first moment, then goes
   const born = phase(t, go.at, 220, 'out')
   const p = phase(t, go.at, go.dur, 'inOut')
-  const row = { x: TAB.slipX, y: rowY(NEW_ROW(i)) }
+  const row = { x: TAB.slipX, y: rowY(i) }
   if (t < T.pass.at) {
     const lift = Math.sin(Math.PI * p) * 120
     const x = from.x + (CHIEF.x - from.x) * p, y = from.y + (CHIEF.y - from.y) * p - lift
@@ -143,25 +140,20 @@ function slipAt(i: number, t: number, ticks: { x: number; y: number }[]): { x: n
 }
 
 function Table({ t }: { t: number }): ReactElement | null {
-  const k = write(t, T.ring.at + 300, 700)
+  const k = write(t, T.ring.at + 300, 600)
   if (k <= 0) return null
   const landed = write(t, T.pass.at + T.pass.dur - 120, 300)
+  const head = write(t, T.curve.at, T.curve.dur)
   return (
     <g>
       <g opacity={k}>
         {Array.from({ length: FOLD_N }, (_, j) => (
-          <line key={j} x1={TAB.x} x2={TAB.right} y1={TAB.top + FOLD_H * (j + 0.5)} y2={TAB.top + FOLD_H * (j + 0.5)} stroke={alpha(C.fg, 0.14)} strokeWidth={1.5} />
-        ))}
-        {EARLIER.map((w, r) => (
-          <g key={r}>
-            <KitSlip x={TAB.slipX - 16} y={rowY(r) + 22} size={44} bright={false} />
-            <Words x={TAB.wordX} y={rowY(r) + 11} text={w} size={PT.min} tone="quiet" pace="off" />
-            <line x1={TAB.x} x2={TAB.right} y1={rowY(r) + TAB.rowH / 2} y2={rowY(r) + TAB.rowH / 2} stroke={RULE} strokeWidth={1.5} />
-          </g>
+          <line key={j} x1={TAB.x} x2={TAB.right} y1={TAB.top + FOLD_H * (j + 0.5)} y2={TAB.top + FOLD_H * (j + 0.5)} stroke={alpha(C.fg, 0.2)} strokeWidth={1.5} />
         ))}
       </g>
+      {head > 0 && <Words x={TAB.x} y={HEAD_Y} text={W.fixed} size={PT.body} weight={WEIGHT.head} tone="bright" o={head} />}
       {IDS.map((id, i) => {
-        const r = NEW_ROW(i)
+        const r = i
         return (
           <g key={id} opacity={landed}>
             <Words x={TAB.wordX} y={rowY(r) + 11} text={WORD[id]} size={PT.min} weight={WEIGHT.head} tone="plain" pace="off" />
@@ -173,39 +165,59 @@ function Table({ t }: { t: number }): ReactElement | null {
   )
 }
 
+/** The feed's light, from History (stop 2) to Models (stop 3) along the bottom of the ring, just outside its track (the
+ *  Ring is drawn over the scene, so on the track the light would sit under it). The stops as the Ring draws them now. */
+function feedAt(k: number): { x: number; y: number } {
+  const h = ringStopOnStage(2), m = ringStopOnStage(3)
+  return { x: h.x + (m.x - h.x) * k, y: (h.y + m.y) / 2 + 16 + 16 * Math.sin(Math.PI * k) }
+}
+
 function Curve({ t }: { t: number }): ReactElement | null {
   const k = write(t, T.curve.at, T.curve.dur)
   if (k <= 0) return null
   const max = Math.max(...round4.curve.map((p) => p.hits))
   const head = W.head.includes(', ') ? [W.head.slice(0, W.head.indexOf(', ') + 1), W.head.slice(W.head.indexOf(', ') + 2)] : [W.head]
-  const step = (T.bars.dur - 500) / Math.max(1, round4.curve.length - 1)
-  const nums = write(t, T.counts.at, T.counts.dur)
+  const n = round4.curve.length
+  // the feed: the light runs History to Models, then the bars rise out of it one at a time, left to right
+  const barsAt = T.feed.at + FEED_LIGHT
+  const rise = 330
+  const step = (T.feed.at + T.feed.dur - barsAt - rise) / Math.max(1, n - 1)
+  const lightK = phase(t, T.feed.at, FEED_LIGHT, 'inOut')
+  const lightO = t < T.feed.at ? 0 : Math.min(1, (t - T.feed.at) / 120) * (1 - phase(t, barsAt + 2 * step, 500, 'inOut'))
+  // the days, the axis and the counts brighten together as the last bar lands (one landing)
+  const axis = write(t, T.counts.at, T.counts.dur)
+  const right = CUR.c0 + (n - 1) * CUR.pitch + CUR.bw / 2 + 16
+  const models = ringStopOnStage(3)
+  const at = lightO > 0 ? feedAt(lightK) : null
   return (
     <g>
       <g opacity={k}>
         {head.map((line, j) => <Words key={j} x={CUR.x} y={CUR.head + j * 44} text={line} size={PT.head} weight={WEIGHT.head} tone="plain" />)}
-        <Words x={CUR.x} y={CUR.head + head.length * 44 + 4} text={W.of} size={PT.min} tone="quiet" />
-        <Words x={CUR.x} y={CUR.head + head.length * 44 + 44} text={W.simulated} size={PT.min} tone="quiet" />
-        <line x1={CUR.x} x2={CUR.c0 + (round4.curve.length - 1) * CUR.pitch + 50} y1={CUR.base} y2={CUR.base} stroke={alpha(C.fg, 0.34)} strokeWidth={2} />
-        {round4.curve.map((p, i) => {
-          // "Day 30" on two lines, so five fit under their bars: the word, then the number
-          const [d, n] = [W.days[i].slice(0, W.days[i].lastIndexOf(' ')), W.days[i].slice(W.days[i].lastIndexOf(' ') + 1)]
-          return <g key={i}><Words x={CUR.c0 + i * CUR.pitch} y={DAY_Y} text={d} size={PT.min} tone="quiet" anchor="middle" /><Words x={CUR.c0 + i * CUR.pitch} y={DAY_Y + 34} text={n} size={PT.min} tone="plain" anchor="middle" /></g>
-        })}
+        <Words x={CUR.x} y={CUR.head + head.length * 44 + 6} text={W.of} size={PT.min} tone="plain" />
+        <line x1={CUR.x} x2={right} y1={CUR.base} y2={CUR.base} stroke={alpha(C.fg, 0.34)} strokeWidth={2} />
       </g>
+      {at && <Glow x={at.x} y={at.y} r={70} color={LAMP.amber} k={lightO} />}
+      {at && <circle cx={at.x} cy={at.y} r={9} fill={LAMP.amber} opacity={lightO} />}
+      {t >= barsAt - 150 && <Glow x={models.x} y={models.y} r={110} color={LAMP.amber} k={0.5 * (1 - phase(t, barsAt + 4 * step, 900, 'inOut'))} />}
       {round4.curve.map((p, i) => {
-        const g = write(t, T.bars.at + i * step, 500)
+        const g = write(t, barsAt + i * step, rise)
         if (g <= 0) return null
-        const h = (CUR.h * p.hits) / max * g
+        const H = (CUR.h * p.hits) / max
         const cx = CUR.c0 + i * CUR.pitch
-        const last = i === round4.curve.length - 1
+        const last = i === n - 1
+        // a count rides half-bright on its bar as it rises; it lands bright with the others
+        const o = Math.max(0.5 * g, axis)
         return (
           <g key={i}>
-            <rect x={cx - CUR.bw / 2} y={CUR.base - h} width={CUR.bw} height={h} rx={4} fill={last ? C.accent : alpha(C.accent, 0.62)} />
-            <Words x={cx} y={CUR.base - h - 14} text={W.counts[i]} size={PT.head} weight={WEIGHT.head} tone="bright" anchor="middle" o={nums} />
+            <rect x={cx - CUR.bw / 2} y={CUR.base - H * g} width={CUR.bw} height={H * g} rx={4} fill={last ? C.accent : alpha(C.accent, 0.62)} />
+            <Words x={cx} y={CUR.base - H * g - 14} text={W.counts[i]} size={PT.head} weight={WEIGHT.head} tone="bright" anchor="middle" o={o} />
+            <Words x={cx} y={DAY_Y} text={W.days[i]} size={PT.min} tone="plain" anchor="middle" o={o} />
           </g>
         )
       })}
+      {axis > 0 && <Words x={CUR.x} y={AXIS_Y} text={W.axis} size={PT.min} tone="plain" o={axis} />}
+      {/* the honest label, with the chart it covers (not timed, as press 7's "Crews simulated") */}
+      {axis > 0 && <Words x={right} y={AXIS_Y} text={W.simulated} size={PT.min} weight={WEIGHT.head} tone="plain" anchor="end" pace="off" o={axis} />}
     </g>
   )
 }
@@ -213,9 +225,10 @@ function Curve({ t }: { t: number }): ReactElement | null {
 function Scene({ t, life, view, uid }: SceneArgs): ReactElement {
   const lens = lensAt(0, SHOTS, view)
   // on the frame, kept below the band's rule and above the footer
-  const ticks = IDS.map((id) => { const p = onFrame(lens, DEPTH.near, FIX[id].x, FIX[id].y); return { x: Math.max(80, Math.min(1520, p.x)), y: Math.max(110, Math.min(700, p.y)) } })
+  const ticks = IDS.map((id) => { const p = onFrame(lens, DEPTH.near, FIX[id].x, FIX[id].y); return { x: Math.max(80, Math.min(1520, p.x)), y: Math.max(110, Math.min(770, p.y)) } })
   const back = phase(t, T.ring.at, T.ring.dur, 'inOut')
-  const cap = write(t, T.caption.at, T.caption.dur) * (1 - back)
+  // the honest label, carried from press 7's end frame (its words and place), goes with the street
+  const cap = 1 - back
   const closed = write(t, T.closed.at, T.closed.dur)
   // the chief takes each slip in: a soft pulse of his light as it arrives, and as he passes them on
   const pulse = Math.max(...T.slip.map((s) => Math.sin(Math.PI * phase(t, s.at + s.dur - 200, 500, 'linear'))), Math.sin(Math.PI * phase(t, T.pass.at - 100, 500, 'linear')))
@@ -225,6 +238,7 @@ function Scene({ t, life, view, uid }: SceneArgs): ReactElement {
       {/* The street steps back under the loop: the night closes over it, BCC still there, calm. */}
       <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={NIGHT} opacity={0.86 * back} />
       <defs>
+        <radialGradient id={`${uid}-cl-cap`}><stop offset={0} stopColor={NIGHT} stopOpacity={0.8} /><stop offset={1} stopColor={NIGHT} stopOpacity={0} /></radialGradient>
         <radialGradient id={`${uid}-cl-v`}><stop offset={0.55} stopColor={NIGHT} stopOpacity={0} /><stop offset={1} stopColor={NIGHT} stopOpacity={0.5} /></radialGradient>
       </defs>
       <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={`url(#${uid}-cl-v)`} opacity={back} />
@@ -240,7 +254,9 @@ function Scene({ t, life, view, uid }: SceneArgs): ReactElement {
           <Tick x={ticks[i].x} y={ticks[i].y} s={TICK_S} t={t} at={tickAt(id)} dur={400} />
         </g> : null
       })}
-      {cap > 0 && <Words x={railEdgeOnStage() + 30} y={852} text={W.caption} size={PT.body} weight={WEIGHT.head} tone="plain" o={cap} />}
+      {/* a soft dark under the label, so it reads over the street's cars (on press 7 it sat over the map) */}
+      {cap > 0 && <ellipse cx={1450} cy={860} rx={230} ry={52} fill={`url(#${uid}-cl-cap)`} opacity={cap} />}
+      {cap > 0 && <Words x={1580} y={870} text={W.caption} size={PT.min} tone="quiet" anchor="end" pace="off" o={cap} />}
       <Glow x={CHIEF.x} y={CHIEF.y - 40} r={150} color={LAMP.amber} k={0.55 * pulse} />
       <Table t={t} />
       <Curve t={t} />
