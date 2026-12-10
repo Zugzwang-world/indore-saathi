@@ -1,6 +1,7 @@
-// The closing page's three drawings (B14 LOOP list 3): one unit that grows. The unit is the loop itself, small (a ring of
-// five stops with its light going round and its warm return), and each year counts it: 2026, one ring over one ward;
-// 2027, the ring round the lit BCC hall with its crowd; 2036, many small rings lit across the city. Each returns an <svg>
+// The closing page's three drawings (B14 LOOP list 3; B15 for 2036): one unit that grows. The unit is the loop itself,
+// small (a ring of five stops with its light going round and its warm return): 2026, one ring over one street; 2027, the
+// ring round the lit BCC hall with its crowd; 2036 (R71, C55), Indore's ring at the front and many cities' lights coming
+// on after it, to the horizon (no map, no border, no other city named). Each returns an <svg>
 // that fills its box. `u` is ms since the drawing arrived on the page (large when the page shows built): its arrival is a
 // picture of u. `life` (the life clock) turns the rings. Nothing random: every seed is fixed.
 import type { ReactElement, ReactNode } from 'react'
@@ -150,46 +151,95 @@ function Hall({ life, u }: ArtProps) {
   )
 }
 
-/** 2036: every ward on the loop. Three wards, each a cluster of blocks; one ring of the same size drops and settles
- *  round each, one after another, quickening, and the ward's windows light under it. */
-const WARDS = [30, 90, 150, 210, 270]
-const WARD_BLOCKS: [number, number, number][][] = [
-  [[-18, 12, 66], [-5, 13, 92], [8, 11, 74]], [[-19, 12, 88], [-5, 14, 116], [9, 11, 80]], [[-20, 13, 100], [-6, 14, 128], [9, 12, 106]],
-  [[-18, 12, 84], [-4, 13, 112], [9, 11, 78]], [[-17, 11, 62], [-4, 12, 86], [8, 11, 70]],
-]
-const WARD_R = 28
-/** When ward i's ring lands (ms after the drawing arrives): one after another, quickening. */
-const DROP = (i: number) => 150 + 1150 * Math.pow(i / 4, 0.75)
-function Many({ life, u }: ArtProps) {
-  const city = smooth(u / 500)
-  const y = GROUND - 2
-  // the glow along the chain: from the left (the hall's side) to the right edge, easing in and out
-  const run = clamp01((u - 900) / 1500)
-  const gx = -24 + 348 * (run < 0.5 ? 2 * run * run : 1 - Math.pow(-2 * run + 2, 2) / 2)
-  const going = run > 0 && run < 1
+/** 2036 (B15, R71, C55): all of India on the loop, on Indore's example. No map, no border, no city named: Indore's own
+ *  lit blocks at the front with the loop round them, and from it the loop's light hops city to city along the horizon,
+ *  each city's lights coming on as it lands, smaller and hazier with distance, until they are a line of specks reaching
+ *  the horizon's end. A picture of u (ms since it arrived); `life` only twinkles the far lights. Every seed is fixed. */
+const INDORE = { x: 40, r: 30 }
+/** Indore's blocks: [dx, w, h] round its centre. */
+const INDORE_BLOCKS: [number, number, number][] = [[-24, 13, 70], [-10, 15, 104], [6, 12, 84], [19, 11, 60]]
+/** The cities after Indore: each nearer the horizon's end, smaller and closer to the next. */
+const CITY_N = 14
+const hash = (k: number) => { const v = Math.sin(k * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v) }
+const CITIES = Array.from({ length: CITY_N }, (_, j) => {
+  const i = j + 1
+  const f = (1 - Math.pow(0.84, i)) / (1 - Math.pow(0.84, CITY_N))
+  const s = 0.72 * Math.pow(0.86, j)
+  const n = 2 + Math.round(hash(i) * 2)
+  const blocks = Array.from({ length: n }, (_, k) => ({ dx: (k - (n - 1) / 2) * 13 * s, w: (9 + 4 * hash(i * 7 + k)) * s, h: (40 + 62 * hash(i * 13 + k)) * s }))
+  return { x: INDORE.x + 52 + 214 * f, s, blocks }
+})
+/** The far line of lights: specks along the horizon past the last city, to the drawing's end. */
+const SPECKS = Array.from({ length: 26 }, (_, k) => {
+  const f = k / 25
+  return { x: CITIES[CITY_N - 1].x + 6 + (304 - CITIES[CITY_N - 1].x) * (1 - Math.pow(1 - f, 1.6)), y: GROUND - 1 - 4 * hash(k + 40) * (1 - f), r: 0.9 + 0.7 * (1 - f) * hash(k + 90) }
+})
+/** When the light leaves Indore and when it lands on city j (quick at first, then faster: they come on by the dozen). */
+const HOP0 = 700
+const landAt = (j: number) => HOP0 + 1500 * Math.pow((j + 1) / CITY_N, 0.7)
+function CityLights({ x, s, blocks, lit }: { x: number; s: number; blocks: { dx: number; w: number; h: number }[]; lit: number }) {
+  const haze = mixLab(SIL, TIME.sunrise.sky[2][1], 0.35 * (1 - s))
   return (
     <g>
-      {WARDS.map((cx, i) => {
-        const rise = smooth((u - 80 * i) / 560)
-        const ringIn = smooth((u - 250 - 80 * i) / 380)
-        const lit = smooth((gx - (cx - WARD_R)) / (WARD_R * 1.6))
-        const ring = (half: 'back' | 'front') => ringIn > 0.005 ? (
-          <g opacity={ringIn}>
-            <Mini x={cx} y={y} r={WARD_R} life={life + i * 977} draw={1} on={0.35 + 0.65 * lit} half={half} still />
-          </g>
-        ) : null
+      {blocks.map((b, k) => {
+        const rows = Math.max(1, Math.floor((b.h - 4 * s) / (9 * s)))
         return (
-          <g key={i}>
-            <Glow x={cx} y={GROUND - 50} r={70} color={RC.amber} k={0.7 * lit} />
-            <Glow x={cx} y={y} r={WARD_R + 14} color={RC.amberHot} k={0.55 * lit} />
-            {ring('back')}
-            <g opacity={city * Math.min(1, rise * 2)}>{WARD_BLOCKS[i].map(([dx, w, h], j) => <Block key={j} x={cx + dx} w={w} h={h * (0.2 + 0.8 * rise)} n={1} lit={lit} warm={lit} />)}</g>
-            {ring('front')}
+          <g key={k}>
+            <rect x={x + b.dx - b.w / 2} y={GROUND - b.h} width={b.w} height={b.h} fill={lit > 0 ? mixLab(haze, '#D98A52', 0.45 * lit) : haze} />
+            {s > 0.3 && Array.from({ length: rows }, (_, r) => (
+              <rect key={r} x={x + b.dx - b.w / 2 + 2 * s} y={GROUND - b.h + 4 * s + r * 9 * s} width={b.w - 4 * s} height={3.4 * s} fill={WIN} opacity={(0.15 + 0.85 * lit) * (((r + k) % 3) === 1 ? 0.45 : 1)} />
+            ))}
           </g>
         )
       })}
-      {going && <Glow x={gx} y={y} r={30} color={RC.amberHot} k={0.95} />}
-      {going && <circle cx={gx} cy={y} r={3.6} fill={RC.cream} />}
+    </g>
+  )
+}
+function Many({ life, u }: ArtProps) {
+  const city = smooth(u / 500)
+  const y = GROUND - 2
+  const indore = smooth((u - 150) / 500)
+  // the one light hopping from city to city: where it is now
+  const k = CITIES.findIndex((_, j) => u < landAt(j))
+  const going = u >= HOP0 && k >= 0
+  let hop: [number, number] | null = null
+  if (going) {
+    const a = k === 0 ? INDORE.x : CITIES[k - 1].x, b = CITIES[k].x
+    const t0 = k === 0 ? HOP0 : landAt(k - 1), t1 = landAt(k)
+    const f = clamp01((u - t0) / Math.max(1, t1 - t0))
+    const lift = 18 * (k === 0 ? 1 : CITIES[k].s + 0.2)
+    hop = [a + (b - a) * f, y - 26 * CITIES[k].s - lift * Math.sin(Math.PI * f)]
+  }
+  const speck = smooth((u - landAt(CITY_N - 1)) / 700)
+  return (
+    <g opacity={city}>
+      {/* the far lights first: specks along the horizon to its end, twinkling a little */}
+      {SPECKS.map((p, j) => {
+        const on = speck * clamp01((speck * 26 - j) / 3)
+        return on > 0 ? <circle key={j} cx={p.x} cy={p.y} r={p.r} fill={RC.amberHot} opacity={on * (0.55 + 0.35 * Math.sin(life / 700 + j * 1.7))} /> : null
+      })}
+      {/* the cities, farthest first, each lit as the light lands */}
+      {[...CITIES].reverse().map((c) => {
+        const j = CITIES.indexOf(c)
+        const lit = smooth((u - landAt(j)) / 300)
+        const rise = smooth((u - 100 - 40 * j) / 500)
+        return (
+          <g key={j} opacity={rise}>
+            <Glow x={c.x} y={GROUND - 30 * c.s} r={46 * c.s + 6} color={RC.amber} k={0.6 * lit} />
+            <CityLights x={c.x} s={c.s} blocks={c.blocks} lit={lit} />
+          </g>
+        )
+      })}
+      {/* Indore, at the front: its blocks lit, the loop round them (the unit, as in 2026 and 2027) */}
+      <g opacity={indore}>
+        <Glow x={INDORE.x} y={GROUND - 50} r={74} color={RC.amber} k={0.75} />
+        <Glow x={INDORE.x} y={y} r={INDORE.r + 14} color={RC.amberHot} k={0.55} />
+        <Mini x={INDORE.x} y={y} r={INDORE.r} life={life} draw={1} on={1} half="back" />
+        {INDORE_BLOCKS.map(([dx, w, h], j) => <Block key={j} x={INDORE.x + dx} w={w} h={h} n={1} lit={1} warm={1} />)}
+        <Mini x={INDORE.x} y={y} r={INDORE.r} life={life} draw={1} on={1} half="front" />
+      </g>
+      {hop && <Glow x={hop[0]} y={hop[1]} r={14} color={RC.amberHot} k={0.95} />}
+      {hop && <circle cx={hop[0]} cy={hop[1]} r={2.6} fill={RC.cream} />}
     </g>
   )
 }
