@@ -5,6 +5,11 @@ import type { ReactElement } from 'react'
 import type { HistRow } from '../../data'
 import { lerp } from '../../engine/kit'
 import { Cell, PT, RULE, RULE_HEAD, RealMark, TONE, WEIGHT, Words, est, write, type Tone } from '../../kit/plain'
+import { alpha } from '../../art'
+import { C } from '../../engine/kit'
+
+/** B16 round 3 (the back row): the table's quiet lines (a slot's hours, "Nothing on") a step up from the kit's quiet. */
+const QUIET = alpha(C.fg, 0.7)
 
 /** Cell text and headers, in safe-area units: 30 is 20 px at 1280x720, the floor. */
 export const SIZE = PT.min
@@ -88,7 +93,14 @@ export function cellsOf(row: HistRow, w: Words3, words: string): RowCells {
   if (row.festival) on.push(...wrap(row.festival, inner(3)).map((text) => ({ text, real: real('festival') })))
   // The lead's call (17:34): on "Event at BCC" only the venue is marked; the event on a history night is the simulator's draw.
   const venue = row.place.split(' ')[0]
-  if (row.event) { const text = w.say('event_at'); on.push({ text, real: real('venue') && text.includes(venue) ? venue : false }) }
+  // B16 round 3 (the lead's list, item 2): tonight's event is the summit (press 1's "Summit night at BCC"); a history night's
+  // stays "Event at BCC"
+  const tonight = row.night === null || row.night === undefined
+  if (row.event) {
+    const text = (tonight && w.say('event_tonight')) || w.say('event_at')
+    // wrapped to the column ("Summit at" / "BCC"); the venue stays marked on whichever line holds it
+    on.push(...wrap(text, inner(3)).map((l) => ({ text: l, real: real('venue') && l.includes(venue) ? venue : false })))
+  }
   // No size word (lead, 17:47): the event's size on a history night would contradict press 2's crowd signal.
   if (!on.length) on.push({ text: w.say('no_event'), quiet: true })
   const weather: Line[] = row.monsoon ? [{ text: cap(w.say('monsoon_w')) }] : []
@@ -149,6 +161,21 @@ export function Header({ t, at, say }: { t: number; at: number; say: (k: string)
   )
 }
 
+/** B16 round 3 (the lead's list, item 1): a folded row's cells, as faint ticks at the column lines just above its rule,
+ *  so the thin rules read as this table's rows squashed (a stranger took them for blank bands). They write with the rule. */
+export function Ticks({ t, at, y, h, o = 1 }: { t: number; at: number; y: number; h: number; o?: number }) {
+  const k = write(t, at, 500)
+  if (k <= 0 || o <= 0) return null
+  const reach = X0 + W * k
+  return (
+    <g opacity={o}>
+      {Array.from({ length: NCOL - 1 }, (_, i) => colX(i + 1)).filter((x) => x <= reach).map((x) => (
+        <line key={x} x1={x} x2={x} y1={y - h} y2={y} stroke={RULE} strokeWidth={1.2} />
+      ))}
+    </g>
+  )
+}
+
 /** A thin rule across the table at y, writing in from the left from `at`. */
 export function Rule({ t, at, y, o = 1, color = RULE, sw = 1.5 }: { t: number; at: number; y: number; o?: number; color?: string; sw?: number }) {
   const k = write(t, at, 500)
@@ -183,7 +210,7 @@ export function Row({ t, cells, p, top, o = 1, bright = false, pace = 'row' }: {
         const dx = measure(l.text.slice(0, Math.max(0, l.text.indexOf(part))), size, weight)
         marks.push(<RealMark key={`m${c}${j}`} x={x + dx} y={y} w={measure(part, size, weight)} size={size} k={write(t, p.together ? at : at + dur, p.together ? dur : 320)} />)
       }
-      const look = { x, y, text: l.text, size, weight, anchor: (l.center ? 'middle' : 'start') as 'middle' | 'start', tone: (l.quiet && !bright ? 'quiet' : tone) as Tone, fill: l.quiet && bright ? TONE.bright : undefined }
+      const look = { x, y, text: l.text, size, weight, anchor: (l.center ? 'middle' : 'start') as 'middle' | 'start', tone: tone as Tone, fill: l.quiet ? (bright ? TONE.bright : QUIET) : undefined }
       // B16: a together row's cells fade in as one (the same start and length), so the row lands as one; the sample
       // words still write in from the left first
       words.push(p.together && c > 0

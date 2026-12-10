@@ -8,7 +8,7 @@
 import type { AgentId } from '../../../../../../shared/types'
 import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
-import { C } from '../../engine/kit'
+import { C, lerp } from '../../engine/kit'
 import { LAMP, Label, PAPER, REPORT_LIGHT, TIME } from '../../art'
 import { AGENT_COLOR, Agent, Chief, ReportCard, agentAct, agentHold, chiefHandAt, chiefThrow } from '../../cast'
 import { Camera, Glow, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
@@ -426,7 +426,12 @@ export function OneChief(a: SceneArgs) {
         })}</g>
       </Camera>
       <Flow a={a} u={u} />
-      <g data-pace="off"><Label x={1560} y={64} text={a.say('sample')} size={30} anchor="end" o={0.85} /></g>
+      {/* B16 round 3 (the lead's list, item 3): the sample tag stays where 1.1 left it (bottom left), then settles beside the
+          card row as the camera pulls back to the end frame, so it labels the four cards (not read as it lands) */}
+      {(() => {
+        const k = phase(u, POSTER_AT, 800, 'inOut')
+        return <g data-pace="off"><Label x={lerp(railEdgeOnStage() + 30, -60, k)} y={lerp(874, 668, k)} text={a.say('sample')} size={lerp(30, 28, k)} anchor="start" o={0.85} /></g>
+      })()}
     </g>
   )
 }
