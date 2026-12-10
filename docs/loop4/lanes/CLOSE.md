@@ -15,6 +15,9 @@ build clean. Frames and film re-taken: `$OUT4/close/b6s1-1920-end.png`, `b6s1-12
   "of {{MODEL_DAY90_HITS_M}}" (line 2). As one key of six words it failed `check.mjs --words` (labels five at most); two
   lines, two keys, each within the budget. On one line it would reach the Forecast stop.
 - The claim's landing is 12 words (4.5 s); the feed, counts, lap and close each start 0.3 s later.
+- Gate Q5 (the lead, 01:12): press 1's "Sample reports" (beat 1's `sample` key, the same words) stands right of
+  "Fixed tonight" on the head's line whenever the three reports' words show (from the pass's landing to the end);
+  pace-off, PT.min, readable at 640x360. pace.mjs, words, overlap and check.mjs --words unchanged (pass).
 
 ## Round 1 list (the lead, 00:28 to 00:40), done by 01:00 IST on `worktree-agent-a9b53a9bf6ac13097`
 
