@@ -29,7 +29,7 @@ The picture:
 
 ## Open
 
-- B14's `b2/model.ts`, `props.tsx`, `rows.tsx`, `room.tsx`, `same18.tsx`, `beads.tsx` and `card.tsx` stay. B14's b3 and b4 import them, on this branch and on `loop3` (17:45). Nothing in the new beat 2 imports them. Delete them once HIST's and TREE's rebuilds land (the lead's T+80 cleanup). `apart.tsx` is gone.
+- B14's `b2/model.ts`, `props.tsx`, `rows.tsx`, `room.tsx`, `same18.tsx`, `beads.tsx` and `card.tsx` stay. B14's b3 and b4 import them, on this branch and on `loop3` (17:38). Nothing in the new beat 2 imports them. Delete them once HIST's and TREE's rebuilds land (the lead's T+80 cleanup). `apart.tsx` is gone.
 
 ## Calls (one line each)
 
@@ -42,7 +42,7 @@ The picture:
 - [D] "Claude reads the words" is cream, not the models' violet (ART: violet is only the models).
 - [D] The reading band on the card is amber at 0.42 with `mix-blend-mode: multiply`, fading as the chips land. It is the only motion on the card.
 
-## Hand-back 1 (17:50 IST)
+## Hand-back 1 (17:40 IST)
 
 The step plays at `?beat=2&step=1`. It also plays in `?chapter`, reached by the presenter's keys from the arrival, with no console errors.
 
