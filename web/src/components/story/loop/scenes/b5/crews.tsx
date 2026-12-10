@@ -22,7 +22,7 @@ import { Bcc } from '../b1/bcc'
 import { CHEAT, DEPTH, FRAME, SPOT, onFrame, sAt } from '../b1/staging'
 import { railEdgeOnStage } from '../../engine/stage'
 import { REPORT_LIGHT } from '../../art'
-import { BccNights, CityNight, END_SHOT, Forecast, LEN as STEP1, MAP } from './forecast'
+import { BccNights, CityNight, END_SHOT, Forecast, LEN as STEP1, MAP, Ours } from './forecast'
 import { HomeSparks, type Fixed } from './home'
 
 export const LEN = 9000
@@ -164,6 +164,8 @@ export function CrewsFirst(a: SceneArgs) {
           {/* The chief places the crews, one at a time (S1 list 4): his mint light carries each from his raised hand on an
               arc to its pool, where it lands with a small hop; its words show large once, then a word or two by it. */}
           <g opacity={1 - phase(u, 250, 400, 'inOut')}><BccNights a={a} t={STEP1} lens={lens} /></g>
+          {/* B15: our report's card from 5.1 steps away with the bar as the crews go out */}
+          <Ours a={a} t={STEP1} lens={lensAt(0, shots, a.view)} o={1 - phase(u, 150, 450, 'inOut')} />
           <g opacity={others}>
             <Chief x={CHIEF_AT.x} y={CHIEF_AT.y} s={CHIEF_AT.s} pose={u < PLACE_T[3] + 600 ? { armF: 30, armB: 120, look: -0.8, glow: 0.95 } : act ? act.pose : { look: -0.5, glow: 0.65 }} />
             <Glow x={hand.x} y={hand.y} r={70} color={CHIEF} k={0.6 * gest} />
@@ -259,7 +261,7 @@ export function CrewsFirst(a: SceneArgs) {
               } />
           </Camera>
           {/* No badges: the fixes are the evidence. Each fixed thing sends its light home to the loop's History stop. */}
-          <HomeSparks u={u} life={a.life} view={a.view} shots={BCC_SHOTS_2} fixed={FIXED} words={a.say('fixed')} />
+          <HomeSparks u={u} life={a.life} view={a.view} shots={BCC_SHOTS_2} fixed={FIXED} words={a.say('fixed')} past={tn.with.find((w) => w.place_id === 'bcc')?.in10 ?? 0} />
         </g>
       )}
       {/* list 9: "before" as the big thing: a clock at BCC, figure-sized, reading 18:00, the 19:10 report still ahead */}
