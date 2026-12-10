@@ -104,6 +104,8 @@ async function probeStep(n, k) {
   }
   const fails = []
   let fastest = null
+  // The row rule, as KIT's paceOf has it: a table's first row needs its full read time; every later row of that table
+  // needs 1.4 s before whatever lands next.
   let rowsSeen = 0
   for (let i = 0; i < groups.length; i++) {
     const g = groups[i]
@@ -111,7 +113,7 @@ async function probeStep(n, k) {
     if (i + 1 < groups.length) {
       const nx = groups[i + 1]
       const gap = Math.round((nx.t - g.t) / info.rate) // wall ms on stage
-      const need = g.row && nx.row && rowsSeen > 0 ? 1400 : readMs(words)
+      const need = g.row && rowsSeen > 0 ? 1400 : readMs(words)
       if (g.row) rowsSeen++
       const slack = gap - need
       if (fastest === null || slack < fastest.slack) fastest = { at: g.t - start, gap, need, slack, words: words.slice(0, 60) }
