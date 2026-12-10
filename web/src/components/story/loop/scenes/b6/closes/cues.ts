@@ -75,6 +75,8 @@ export const W = {
   /** The days axis, once, under the day numbers. */
   axis: say(6, 'days_axis'),
   fixed: say(6, 'fixed_head'),
+  /** Press 1's honest tag for the three reports, the same key: with their words on screen, it is there too. */
+  sample: say(1, 'sample'),
   days: round4.curve.map((p) => String(p.day)),
   counts: round4.curve.map((p) => String(p.hits)),
   closed: say(6, 'closed'),
