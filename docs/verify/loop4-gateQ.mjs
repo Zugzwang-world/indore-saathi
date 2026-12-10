@@ -620,11 +620,12 @@ need('aim', '"Our aim"', /Our aim/i);
   const seventh = OURS ? BY_PRIORITY.indexOf(OURS) + 1 : 0;
   check('Q3', `data: BCC Food Court is seventh of the ${ANSWERS.length} rows by priority`, ANSWERS.length === 8 && seventh === 7, `${BY_PRIORITY.map((a, k) => `${k + 1} ${a.place} ${a.priority}`).join('; ')}`);
 
-  // Press 3's end frame ends on the two questions; press 6's shows the same two, exactly.
+  // Press 3's end frame ends on the two questions; press 6's shows the same two, exactly. The lead's call (B16, 01:15): a
+  // label wrapped over two lines (press 6's column heads) is the same words: 'across runs' (contiguous in reading order) passes.
   const qOn = (f) => [Q_REPORTS, Q_FIX].map((q) => { const its = (f?.words?.items || []).filter((x) => x.where === 'scene').map((x) => norm(x.text)); return its.includes(q) ? 'exact' : its.some((x) => x.includes(q)) ? 'inside a run' : flat(f).includes(q) ? 'across runs' : 'missing'; });
   for (const role of ['ask', 'answer']) {
     const s = at(role); const f = fr(role); const got = qOn(f);
-    check('Q3', `press ${s?.press ?? '?'} (${s?.name ?? ID[role]}): its end frame shows "${Q_REPORTS}" and "${Q_FIX}"`, Boolean(f) && got.every((g) => g === 'exact' || g === 'inside a run'), f ? `"${Q_REPORTS}" ${got[0]}; "${Q_FIX}" ${got[1]}` : 'no end frame', f?.rel);
+    check('Q3', `press ${s?.press ?? '?'} (${s?.name ?? ID[role]}): its end frame shows "${Q_REPORTS}" and "${Q_FIX}"`, Boolean(f) && got.every((g) => g === 'exact' || g === 'inside a run' || g === 'across runs'), f ? `"${Q_REPORTS}" ${got[0]}; "${Q_FIX}" ${got[1]}` : 'no end frame', f?.rel);
   }
   // Press 5 shows the after sum's four strings.
   {

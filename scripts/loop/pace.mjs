@@ -97,24 +97,27 @@ async function probeStep(n, k) {
     for (const r of await runsNow(page)) {
       const key = `${r.words}@${r.x},${r.y}`
       if (!seen.has(key)) seen.set(key, { words: r.words, pace: r.pace, frames: [] })
-      seen.get(key).frames.push({ t, o: r.o, clipped: r.clipped })
+      seen.get(key).frames.push({ t, o: r.o, clipped: r.clipped, pace: r.pace })
     }
   }
   await ctx.close()
   // Landings: the first frame a run is at 95% of its own brightest, whole and at rest (same place next frame: a moving run
   // gets a new key each frame, so it never lands until it stops). Runs shown under 400 ms in all are passing counters.
   const landings = []
+  // A run's pace is read on the frames it shows, not fixed at first sight (B16, 01:16, from RESULT): KIT's Tile marks its
+  // words "off" while it rises and lets them be read once whole, so the frames marked "off" are skipped, not the run.
   for (const s of seen.values()) {
-    if (s.pace === 'off') continue
-    const max = Math.max(...s.frames.map((f) => f.o))
-    const good = s.frames.filter((f) => !f.clipped && f.o >= 0.95 * max)
+    const live = s.frames.filter((f) => f.pace !== 'off')
+    if (!live.length) continue
+    const max = Math.max(...live.map((f) => f.o))
+    const good = live.filter((f) => !f.clipped && f.o >= 0.95 * max)
     if (good.length * EVERY < 400) continue
     const first = good[0].t
     // The opening (the lead's reading of the rule, 11 Dec 00:40 [D]): text carried from the end frame he pressed on,
     // whole again within the step's first 600 ms, was read there and owes no read time. New text in the opening is a
     // landing like any other.
     if (first <= start + OPENING && carried.has(s.words)) continue
-    landings.push({ t: first, words: s.words, row: s.pace === 'row' })
+    landings.push({ t: first, words: s.words, row: good[0].pace === 'row' })
   }
   landings.sort((a, b) => a.t - b.t)
   const groups = []
