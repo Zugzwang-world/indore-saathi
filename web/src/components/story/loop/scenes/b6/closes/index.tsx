@@ -54,7 +54,7 @@ const FIX: Record<SummitReportId, { x: number; y: number; cue: { at: number; dur
   traffic: { x: SPOT.gate.x, y: SPOT.gate.y - 150, cue: T.gate },
   dark: { x: LAMP_TOP.x + 40, y: LAMP_TOP.y - 70, cue: T.lamp },
 }
-const TICK_S = 1.5
+const TICK_S = 1.8
 const tickAt = (id: SummitReportId) => { const c = FIX[id].cue; return c.at + c.dur - 400 }
 
 function Street({ t, life, view }: { t: number; life: number; view: SceneArgs['view'] }): ReactElement {
@@ -123,16 +123,17 @@ function slipAt(i: number, t: number, ticks: { x: number; y: number }[]): { x: n
   const id = IDS[i]
   const from = ticks[i]
   const s0 = 1.2, s1 = 0.8, s2 = 0.62
-  const born = phase(t, T.ring.at + 200, 500, 'out')
   const go = T.slip[i]
-  if (t < go.at) return { x: from.x, y: from.y, s: s0 * (0.6 + 0.4 * born), o: born }
+  if (t < go.at) return null
+  // the tick lifts off as its slip: it grows out of the tick in the travel's first moment, then goes
+  const born = phase(t, go.at, 220, 'out')
   const p = phase(t, go.at, go.dur, 'inOut')
   const row = { x: TAB.slipX, y: rowY(NEW_ROW(i)) }
   if (t < T.pass.at) {
     const lift = Math.sin(Math.PI * p) * 120
     const x = from.x + (CHIEF.x - from.x) * p, y = from.y + (CHIEF.y - from.y) * p - lift
     const into = phase(t, go.at + go.dur - 220, 220, 'in')
-    return { x, y, s: s0 + (s1 - s0) * p, o: 1 - 0.85 * into }
+    return { x, y, s: (s0 + (s1 - s0) * p) * (0.55 + 0.45 * born), o: born * (1 - 0.85 * into) }
   }
   void id
   const q = phase(t, T.pass.at, T.pass.dur, 'inOut')
@@ -229,8 +230,15 @@ function Scene({ t, life, view, uid }: SceneArgs): ReactElement {
       <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={`url(#${uid}-cl-v)`} opacity={back} />
       {/* The ticks: where each fix happened, the newest brightest; they become the slips as the street steps back. */}
       {IDS.map((id, i) => {
-        const k = 1 - phase(t, T.ring.at + 200, 400, 'inOut')
-        return k > 0 ? <g key={id} opacity={k}><Tick x={ticks[i].x} y={ticks[i].y} s={TICK_S} t={t} at={tickAt(id)} dur={400} /></g> : null
+        // each tick stays on the dimmed street until it lifts off as its slip (one after another)
+        const k = 1 - phase(t, T.slip[i].at, 200, 'inOut')
+        // rule 1: the newest tick brightest; an earlier one steps back a little as the next lands
+        const next = IDS[i + 1]
+        const quiet = next ? 0.4 * phase(t, tickAt(next), 400, 'inOut') * (1 - phase(t, T.lamp.at + T.lamp.dur, 400, 'inOut')) : 0
+        return k > 0 ? <g key={id} opacity={k * (1 - quiet)}>
+          <Glow x={ticks[i].x} y={ticks[i].y} r={70} color={LAMP.amber} k={0.5 * Math.sin(Math.PI * phase(t, tickAt(id), 700, 'linear'))} />
+          <Tick x={ticks[i].x} y={ticks[i].y} s={TICK_S} t={t} at={tickAt(id)} dur={400} />
+        </g> : null
       })}
       {cap > 0 && <Words x={railEdgeOnStage() + 30} y={852} text={W.caption} size={PT.body} weight={WEIGHT.head} tone="plain" o={cap} />}
       <Glow x={CHIEF.x} y={CHIEF.y - 40} r={150} color={LAMP.amber} k={0.55 * pulse} />
