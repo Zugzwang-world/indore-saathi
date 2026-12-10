@@ -141,7 +141,7 @@ export const stageWords = (page) => page.evaluate(() => {
     const inScene = where === 'scene' && sb;
     const off = r.right <= 0 || r.bottom <= 0 || r.left >= vw || r.top >= vh;
     const overRail = Boolean(rail && rail.width > 0 && where === 'scene' && r.left < rail.right - 2 && r.right > rail.left + 2 && r.top < rail.bottom && r.bottom > rail.top);
-    out.push({ text: text.slice(0, 80), px: Math.round(px * 10) / 10, svg, op: Math.round(op * 100) / 100, x: Math.round(r.left), y: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), where, off,
+    out.push({ text: text.slice(0, 240), px: Math.round(px * 10) / 10, svg, op: Math.round(op * 100) / 100, x: Math.round(r.left), y: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), where, off,
       clip: inScene ? { x: Math.round(sb.left), y: Math.round(sb.top), r: Math.round(sb.right), b: Math.round(sb.bottom) } : null, rail: overRail });
   }
   return { vw, vh, items: out };

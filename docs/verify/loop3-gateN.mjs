@@ -418,7 +418,8 @@ check('N3', 'presses 2 to 5 show only the bins report and rows like it (the othe
 const bins = norm((FIGS.summit?.reports || []).find((r) => r.id === 'garbage')?.text || '');
 for (const b of [2, 3]) { const t = beatText(b).replace(/ \| /g, ' '); check('N3', `beat ${b} shows the bins report's own words`, Boolean(bins) && t.includes(bins), t.includes(bins) ? bins : `missing "${bins}"`); }
 need('"Sample report" on the bins card (beat 2)', 2, /Sample report[^|]*/);
-need('"Sample words" on the table (beat 3; the legend: "their words are samples")', 3, /Sample words[^|]*|words are samples[^|]*/i);
+// the legend wraps, so its words are read joined across the drawn pieces (as the bins words above)
+{ const t = beatText(3).replace(/ \| /g, ' '); const rx = /Sample words|words are samples/i; check('N5', '"Sample words" on the table (beat 3; the legend: "their words are samples", read across its wrapped pieces)', rx.test(t), (t.match(/[^.]*(Sample words|words are samples)[^.]*\.?/i) || ['missing'])[0]); }
 
 // ---- M9 on this size: sound and errors on the walk
 const snd = (await page.evaluate(() => window.__sound)).filter((x) => !/^SILENT-UNLOCK/.test(x));
