@@ -2,6 +2,20 @@
 
 Owner: the RESULT lane (scene-builder), worktree branch `worktree-agent-ac8628f7412c46f65`. Owns `loop/scenes/b6/result/` and `loop/scenes/b6/aim/`, beat 6's words for presses 9 and 10 in `web/content/story/loop.json` (lead, 00:28 and 00:53), and the corner clock's prop in `scenes/b6/ready.tsx` (lead, 00:53). Built from docs/briefs/B16-loop-round-4.md (press 9, press 10), docs/loop4/LANES.md, the lead's budget (00:28), call (00:34) and round 2 list (00:53).
 
+## Round 3 (the lead's list, 01:24), on loop4 merged at 01:23
+
+1. Rule 4: the three marks (mic, spark, speaker) are gone. They meant nothing unnamed, and names would push 6.2 past 17 s (+0.9 s). The 30 queries now run straight along the line into the spend ledger.
+2. The tile and cost panels are at 94%: the street shows only outside them.
+3. The back row, one size up (PT.body) and plain:
+   - the three tiles' origins and their "Measured"/"Simulated" tags (drawn here over KIT's panel, since KIT's mark is PT.min and quiet)
+   - "₹ per USD, 26 Nov 2026", "AI cost. Measured on 30 test queries." and "spend ledger"
+   - the strip, which press 10 carries in the same size and place.
+   The four bar labels are plain but stay at PT.min: tile 3's bars have no room for a larger "first come, first served".
+   Press 10: 2026 is plain, 2036 stays the accent, and the card is 20 units shorter, so the larger strip has air below it.
+4. One report is one query: loop.json beat 6 `cost_reports` is "test queries" and `cost_under` "AI cost. Measured on {{BENCH_N}} test queries."; "per query" stays.
+- Lengths unchanged: 6.2 is 16.8 s and 6.3 is 6.8 s. pace.mjs passes both, and check.mjs --words gives 42 and 7.
+- KIT's Tile stays `together={false}` with `dur={0}`; the probe reads it.
+
 ## Round 2 (the lead's list, 00:53), on loop4 merged at 00:57 (KIT's Tile change included)
 
 1. Rule 4: tile 3's "the chief's plan" bar is in the chief's green (art `CHIEF`, press 7's "placed ahead"). Violet means only the model; grey the simple rules.
