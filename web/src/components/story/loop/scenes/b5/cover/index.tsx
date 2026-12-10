@@ -28,7 +28,7 @@ import { Bar, RankList, Slip as KitSlip, Tick, type RankSlot } from '../../../ki
 import { PT, RULE_HEAD, TONE, WEIGHT, Words, est } from '../../../kit/plain'
 import { BccOnMap, CityNight } from './city'
 import { part as answers } from '../answers'
-import { Aside, CalledLabel, GEOM, Head, INK, LINE, ORDER, Row, SCALE, SLIP_H as OPEN_SLIP_H, X_PRIO, handAt, pieceAt, rowTexts, rowTop, w5 } from '../answers/table'
+import { Aside, CalledLabel, GEOM, Head, INK, LINE, Looked, ORDER, Row, SCALE, SLIP_H as OPEN_SLIP_H, X_PRIO, handAt, pieceAt, rowTexts, rowTop } from '../answers/table'
 import { AHEAD, COMPACT, CREW_T, CUES, FIGURE_AT, KEYS, LAND, LEN, MAP_IN, OPEN, SLIP, SORT, TRAVEL, tagOf } from './cues'
 
 // ---- the data ----------------------------------------------------------------------------------------------------------------
@@ -127,8 +127,8 @@ function ListRow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number
   const called = row.called ? 1 : 0
   // press 6 dims the rows it did not call up; press 7 lights them all again as the table makes room
   const dim = !row.called && !row.ours ? 1 - kc : 0
-  // press 6's dim, as ANSWER's Row draws it: words to 0.8, shapes to 0.45
-  const textO = 1 - 0.2 * dim
+  // press 6's dim, as ANSWER's Row draws it: words to 0.94, shapes to 0.45
+  const textO = 1 - 0.06 * dim
   const shapeO = 1 - 0.55 * dim
   const X = rowTexts(row)
   const P = pieceAt(row, GEOM.x, y)
@@ -138,9 +138,14 @@ function ListRow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number
   const raise = row.key === LIFTER?.key ? 1 - phase(t, SLIP.at, SLIP.dur, 'inOut') : 0
   const kSlip = phase(t, SLIP.at, SLIP.dur, 'inOut')
   const slipTick = T ? phase(t, T.land, LAND, 'out') : 0
-  // line 2 (department, slot) brightens as the table makes room: the back row must read the slot
-  const soft = row.ours ? alpha(C.accent, (0.85 + 0.15 * kc) * textO) : alpha(C.fg, (0.8 + 0.15 * kc) * textO)
+  // line 2 (department, slot) in ANSWER's values (INK.soft; ours the citizen's amber)
+  const soft = row.ours ? alpha(C.accent, textO) : alpha(C.fg, 0.94 * textO)
   const sw = OPEN_SLIP_H * 0.72
+  // a crewed row's hours (press 6's second answer) rise from their folding cell into the tag's place and wait there, faint,
+  // until the crew lands and the tag ("2.1 h to fix") lands round them
+  const h0 = { x: GEOM.x + GEOM.cols.fix + 10, y: y + LINE.num }
+  const h1 = crew ? { x: tagX(crew), y: y + LINE.two } : h0
+  const hoursFill = row.ours ? INK.ours : C.fg
   return (
     <g>
       <g clipPath={`url(#${clip})`}>
@@ -155,17 +160,24 @@ function ListRow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number
         ? <rect key={k} x={s.x} y={s.y - OPEN_SLIP_H} width={sw} height={OPEN_SLIP_H} rx={3} fill={alpha(C.accent, 0.1)} stroke={alpha(C.accent, 0.8)} strokeWidth={2} strokeDasharray="5 4" opacity={textO} />
         : <KitSlip key={k} x={s.x} y={s.y} size={OPEN_SLIP_H} bright={false} o={textO} />))}
       {row.ours && round4.bins.doubt && kc < 1 && (
-        <Words x={P.badge.x} y={y + LINE.one} text={X.badge} size={PT.min} fill={alpha(C.accent, 0.92)} o={1 - kc} pace="off" />
+        <Words x={P.badge.x} y={y + LINE.one} text={X.badge} size={PT.min} fill={C.accent} o={1 - kc} pace="off" />
       )}
       <Words x={P.dept.x} y={y + LINE.two} text={X.dept} size={PT.min} fill={soft} pace="off" />
-      <rect x={P.chip.x} y={y + LINE.two - 26} width={P.chip.w} height={33} rx={8} fill={alpha(C.fg, 0.08)} stroke={row.ours ? alpha(C.accent, 0.6) : alpha(C.fg, 0.42)} strokeWidth={1.5} opacity={textO} />
+      <rect x={P.chip.x} y={y + LINE.two - 26} width={P.chip.w} height={33} rx={8} fill={alpha(C.fg, 0.04)} stroke={row.ours ? alpha(C.accent, 0.75) : alpha(C.fg, 0.55)} strokeWidth={1.5} opacity={textO} />
       <Words x={P.chip.x + P.chip.w / 2} y={y + LINE.two} text={X.sev} size={PT.min} weight={WEIGHT.head} fill={alpha(row.ours ? C.accent : C.fg, textO)} anchor="middle" pace="off" />
       <Words x={P.slot.x} y={y + LINE.two} text={X.slot} size={PT.min} fill={soft} pace="off" />
       {kc < 1 && (
         <g opacity={1 - kc}>
-          <g clipPath={`url(#${clip}-ans)`}><Row row={row} x={GEOM.x} y={y} show={{ expected: true, fix: true }} figure={false} dim={dim} t={0} land={ANSWERS_ONLY} /></g>
-          <Words x={fx} y={y + LINE.num} text={X.factors} size={PT.min} fill={row.ours ? alpha(C.accent, 0.85) : INK.soft} o={textO * clamp01(1 - kc * 1.8)} pace="off" />
+          <g clipPath={`url(#${clip}-ans)`}>
+            <Row row={row} x={GEOM.x} y={y} show={{ expected: true, fix: !crew }} figure={false} dim={dim} t={0} land={ANSWERS_ONLY} />
+            {crew && <Bar x={h0.x} y={y + LINE.bar} w={GEOM.colW.fix - 30} h={LINE.barH} value={row.fix_h} max={SCALE.fix} t={t} at={-1} dur={0} color={row.ours ? INK.ours : INK.model} o={shapeO} />}
+          </g>
+          <Words x={fx} y={y + LINE.num} text={X.factors} size={PT.min} fill={row.ours ? C.accent : INK.soft} o={textO * clamp01(1 - kc * 1.8)} pace="off" />
         </g>
+      )}
+      {crew && landed < 1 && (
+        <Words x={h0.x + (h1.x - h0.x) * kc} y={h0.y + (h1.y - h0.y) * kc} text={X.fix} size={PT.head + (PT.min - PT.head) * kc} weight={WEIGHT.head}
+          fill={hoursFill} o={textO * (1 - 0.6 * kc) * (1 - landed)} pace="off" />
       )}
       <Words x={px0 + (PRIO.x - px0) * kc} y={y + LINE.num} text={X.product} size={PT.head} weight={WEIGHT.big} fill={alpha(TONE[tone], textO)} pace="off" />
       <Bar x={fx + (PRIO.x - fx) * kc} y={y + LINE.bar} w={(GEOM.colW.priority - 30) + (PRIO.barW - (GEOM.colW.priority - 30)) * kc} h={LINE.barH}
@@ -175,11 +187,17 @@ function ListRow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number
           {!crew.yours && <Tick x={CREW_X.mark} y={y + 36} s={0.8} t={t} at={T.land} dur={LAND} />}
           <Words x={CREW_X.text} y={y + LINE.one} text={crew.short} size={PT.min} weight={WEIGHT.head} tone="bright" pace="row" />
           <Words x={CREW_X.text} y={y + LINE.two} text={crew.from} size={PT.min} tone="plain" pace="row" />
-          <Words x={tagX(crew)} y={y + LINE.two} text={tagOf(crew)} size={PT.min} weight={WEIGHT.head} tone="plain" pace="row" />
+          <Words x={tagX(crew)} y={y + LINE.two} text={tagOf(crew)} size={PT.min} weight={WEIGHT.head} fill={hoursFill} pace="row" />
         </g>
       )}
-      {/* our slip, back in our row's crew column once it has travelled there; its crew's tick lands on it */}
-      {row.ours && kSlip >= 1 && <KitSlip x={SLIP_TO.x - (SLIP_H * 0.72) / 2} y={y + SLIP_TO.dy + SLIP_H / 2} size={SLIP_H} ticked={slipTick} />}
+      {/* our slip, back in our row's crew column once it has travelled there: it carries the doubt check's magnifier until
+          its crew's tick lands on it (only the tick means fixed) */}
+      {row.ours && kSlip >= 1 && (
+        <g>
+          <KitSlip x={SLIP_TO.x - (SLIP_H * 0.72) / 2} y={y + SLIP_TO.dy + SLIP_H / 2} size={SLIP_H} ticked={slipTick} />
+          {round4.bins.doubt && <Looked x={SLIP_TO.x} y={y + SLIP_TO.dy} s={SLIP_H / OPEN_SLIP_H} o={1 - slipTick} />}
+        </g>
+      )}
     </g>
   )
 }
@@ -320,8 +338,9 @@ function Scene(a: SceneArgs): ReactElement {
       {/* press 6's head: the two questions and the rules leave; "Priority" and its sum in words slide beside the places */}
       <g clipPath={`url(#${uid}-head)`}><Head k={1} kPrio={0} lit={[0.25, 0.25]} o={1 - kc} /></g>
       <line x1={GEOM.x} x2={right - 12} y1={H.rule} y2={H.rule} stroke={RULE_HEAD} strokeWidth={2} />
-      <Words x={prioX} y={H.y1} text={w5('priority')} size={H.size} weight={WEIGHT.big} tone="plain" pace="off" />
-      <Words x={prioX} y={H.y2} text={w5('header')} size={PT.min} fill={kc > 0 ? alpha(C.fg, 0.8 + 0.15 * kc) : INK.soft} pace="off" />
+      {/* "Priority" and its formula with its legend by shape (the chip round "severity", a slip after "open here"), drawn by
+          ANSWER's own Head (its questions at k ~ 0, invisible) and slid left with the column; carried, so not read again */}
+      <g transform={`translate(${prioX - X_PRIO} 0)`} data-pace="off"><Head k={1e-4} kPrio={1} /></g>
       <Aside o={1 - kc} />
       <CalledLabel o={1 - kc} />
 
@@ -335,8 +354,8 @@ function Scene(a: SceneArgs): ReactElement {
 
       {/* our slip, the citizen's report, in Sanitation's hand (press 6) and back to our row */}
       {kSlip < 1 && <KitSlip x={slip.x - (slip.h * 0.72) / 2} y={slip.y + slip.h / 2} size={slip.h} ticked={slipTick} />}
-      {/* "Looks real"'s tick rides on the lifted slip (press 6); it leaves with its words as the table makes room */}
-      {badge && kc < 1 && <Tick x={SLIP_FROM.x} y={SLIP_FROM.y + 2} s={0.42 * 1.25} t={1} at={0} dur={1} color={C.accentInk} o={1 - kc} />}
+      {/* the doubt check's magnifier rides on our slip (press 6) all the way to our row (a tick will mean fixed) */}
+      {badge && kSlip < 1 && <Looked x={slip.x} y={slip.y} s={slip.h / OPEN_SLIP_H} />}
 
       {/* "Placed ahead": a bracket along the crews placed ahead, closed by the line under the last of them, and its label */}
       {lastAhead >= 0 && (() => {
