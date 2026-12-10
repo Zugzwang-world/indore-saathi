@@ -38,7 +38,7 @@ const FOLD = 1100
 const COUNT_AT = FOLD_AT + 700
 const TONIGHT_AT = COUNT_AT + 640
 const TONIGHT_PLAN = plan(TONIGHT_AT, 650, 120, 25)
-const LAST_AT = TONIGHT_PLAN.end + 40
+const LAST_AT = TONIGHT_PLAN.end
 const FIGURE_AT = LAST_AT + 400
 const END = Math.max(16000, FIGURE_AT + 2000)
 
@@ -76,7 +76,7 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
   const w3 = { say, slot }
   const f = smooth(t, FOLD_AT, FOLD)
   const fade = 1 - lin(t, FOLD_AT, 380)
-  const tonightK = write(t, TONIGHT_AT - 200, 500)
+  const tonightK = write(t, TONIGHT_AT, 500)
   const counts = ['days', 'places', 'reports'].map(say).filter(Boolean)
   const cw = counts.map((s) => measure(s, PT.big, WEIGHT.big))
   const cgap = 90
@@ -124,8 +124,8 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
       {tonightK > 0 && (
         <g>
           <rect x={X0} y={TONIGHT_TOP} width={W} height={ROW_H} fill={alpha(C.accent, 0.07 * tonightK)} />
-          <Rule t={t} at={TONIGHT_AT - 200} y={TONIGHT_TOP} color={alpha(C.accent, 0.6)} sw={2} />
-          <Rule t={t} at={TONIGHT_AT - 100} y={TONIGHT_TOP + ROW_H} color={alpha(C.accent, 0.6)} sw={2} />
+          <Rule t={t} at={TONIGHT_AT} y={TONIGHT_TOP} color={alpha(C.accent, 0.6)} sw={2} />
+          <Rule t={t} at={TONIGHT_AT + 100} y={TONIGHT_TOP + ROW_H} color={alpha(C.accent, 0.6)} sw={2} />
         </g>
       )}
       <Row t={t} cells={cellsOf(TONIGHT, w3, TONIGHT.words || say('words_1'))} p={TONIGHT_PLAN} top={TONIGHT_TOP} bright />
