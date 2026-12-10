@@ -41,18 +41,18 @@ const TOP_AT = RELIGHT.on - 1450
 
 /** Each act's own clock from the step's: it waits in its ready pose until its cue, and its key moment (the bin empties,
  *  the arm goes up and the cars move, the lamp comes on) lands inside the cue, its tick at the cue's end. */
-const binU = (t: number) => Math.max(1000, t - T.bins.at + 1000)
+const binU = (t: number) => Math.max(1300, t - T.bins.at + 1300)
 const gateU = (t: number) => Math.max(400, t - T.gate.at + 400)
-const lampU = (t: number) => Math.max(TOP_AT + 600, t - (T.lamp.at + T.lamp.dur - 250) + RELIGHT.on)
+const lampU = (t: number) => Math.max(TOP_AT + 900, t - (T.lamp.at + 500) + RELIGHT.on)
 /** The cars roll on from the gate's wave, over a second and a half. */
 const flowOf = (t: number) => phase(t, T.gate.at + 600, 1500, 'inOut')
 
 const IDS: SummitReportId[] = ['garbage', 'traffic', 'dark']
 /** Where each fix happens (world, the near ground) and its cue. */
 const FIX: Record<SummitReportId, { x: number; y: number; cue: { at: number; dur: number } }> = {
-  garbage: { x: BIN.x0 + EMPTY_BIN.bin * BIN.s + 20, y: BIN.y - 150, cue: T.bins },
-  traffic: { x: SPOT.gate.x, y: SPOT.gate.y - 150, cue: T.gate },
-  dark: { x: LAMP_TOP.x + 40, y: LAMP_TOP.y - 70, cue: T.lamp },
+  garbage: { x: BIN.x0 + EMPTY_BIN.bin * BIN.s + 30, y: BIN.y - 120, cue: T.bins },
+  traffic: { x: SPOT.police.x + 70, y: SPOT.police.y - 190, cue: T.gate },
+  dark: { x: LAMP_TOP.x + 80, y: LAMP_TOP.y - 10, cue: T.lamp },
 }
 const TICK_S = 1.8
 const tickAt = (id: SummitReportId) => { const c = FIX[id].cue; return c.at + c.dur - 400 }
@@ -79,7 +79,7 @@ function Street({ t, life, view }: { t: number; life: number; view: SceneArgs['v
             </g>
             <Electrician x={FOOT_X - (-16 + up * SLOPE) * S_CLOSE} y={FOOT_Y - up * S_CLOSE} s={S_CLOSE} flip ladder={0} lift={up} pose={rl.pose} light={lit} />
             {/* The volunteers hold the crowd: a second one at the crowd's edge, arms out along it. */}
-            <Volunteer x={SPOT.crowd.x - 250} y={SPOT.crowd.y + 6} s={sAt(SPOT.crowd)} pose={{ armF: 84, elbowF: 8, armB: 70, elbowB: 10, turn: 0.3 }} light={gateLight} />
+            <Volunteer x={SPOT.crowd.x - 200} y={SPOT.crowd.y + 6} s={sAt(SPOT.crowd)} pose={{ armF: 84, elbowF: 8, armB: 70, elbowB: 10, turn: 0.5 }} light={gateLight} />
             <SanitationCrew x={BIN.x0 + bin.x * BIN.s} y={BIN.y} s={BIN.s} broom={false} bag={bin.bag?.held ? 1 : 0} pose={bin.pose} light={gateLight} />
             {bin.bag && !bin.bag.held && <BinBag x={BIN.x0 + bin.bag.x * BIN.s} y={BIN.y + bin.bag.y * BIN.s} s={BIN.s} r={bin.bag.r} o={bin.bag.o} />}
             <CrewCart x={BIN.x0 + EMPTY_BIN.cart * BIN.s} y={BIN.y} s={BIN.s} load={bin.cartLoad} />
@@ -213,7 +213,7 @@ function Curve({ t }: { t: number }): ReactElement | null {
 function Scene({ t, life, view, uid }: SceneArgs): ReactElement {
   const lens = lensAt(0, SHOTS, view)
   // on the frame, kept below the band's rule and above the footer
-  const ticks = IDS.map((id) => { const p = onFrame(lens, DEPTH.near, FIX[id].x, FIX[id].y); return { x: Math.max(80, Math.min(1520, p.x)), y: Math.max(210, Math.min(700, p.y)) } })
+  const ticks = IDS.map((id) => { const p = onFrame(lens, DEPTH.near, FIX[id].x, FIX[id].y); return { x: Math.max(80, Math.min(1520, p.x)), y: Math.max(110, Math.min(700, p.y)) } })
   const back = phase(t, T.ring.at, T.ring.dur, 'inOut')
   const cap = write(t, T.caption.at, T.caption.dur) * (1 - back)
   const closed = write(t, T.closed.at, T.closed.dur)
