@@ -2,6 +2,21 @@
 
 Owner: the RESULT lane (scene-builder), worktree branch `worktree-agent-ac8628f7412c46f65`. Owns `loop/scenes/b6/result/` and `loop/scenes/b6/aim/`, beat 6's words for presses 9 and 10 in `web/content/story/loop.json` (lead, 00:28 and 00:53), and the corner clock's prop in `scenes/b6/ready.tsx` (lead, 00:53). Built from docs/briefs/B16-loop-round-4.md (press 9, press 10), docs/loop4/LANES.md, the lead's budget (00:28), call (00:34) and round 2 list (00:53).
 
+## Round 4 (the lead, 01:46 and 01:47), on loop4 b01bd0f
+
+- **Gate Q7, the frame budget.** Measured with `node scripts/loop/capture.mjs perf --beat 6 --step K --port 5618` on a production build of the dev page (`npx vite build --config src/components/story/loop/dev/vite.config.ts --outDir …` and `vite preview`) at 1920x1080:
+  - 6.2: work median 6.1 ms (rerun 4.8), worst 29.2 (rerun 25). Inside the budget.
+  - 6.3: work median 5.3 ms, worst 19.3. Inside the budget.
+  - 6.1 (press 8, not this lane's): OVER on both runs (worst 39.8, then 153.2). It doesn't import the street or Ready.
+- **How:**
+  - The street is drawn once: `StreetArt` is memoized on uid, crowd, summit and view, and its life is held at 0. It sits at 45% under 94% panels.
+  - Press 10 draws press 9's board only while it shows (`back < 1`).
+  - Ready's four labels the cleanup removed (next_summit, prepare, honest, proof) are deleted.
+- **"spend ledger"** is captioned under the book, on the line of "30 test reports". `ROW1.y - 70` still crossed the board's top edge (362).
+- **Back row:** "Our aim" is at PT.head and keeps the accent. "₹ per USD, 26 Nov 2026" is at PT.head, plain and head weight.
+- **"Measured on 30 test reports"** is as the lead left it (C78, gate Q5); whether a query is a report is the founder's call.
+- **Checks:** pace.mjs passes 6.2 (16.8 s) and 6.3 (6.8 s) with the same landings. check.mjs --words gives 42 and 7. `capture.mjs overlap` finds 0 at 1280 and 1920. The build passes.
+
 ## Round 3 (the lead's list, 01:24), on loop4 merged at 01:23
 
 1. Rule 4: the three marks (mic, spark, speaker) are gone. They meant nothing unnamed, and names would push 6.2 past 17 s (+0.9 s). The 30 queries now run straight along the line into the spend ledger.

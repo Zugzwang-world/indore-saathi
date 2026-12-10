@@ -5,7 +5,7 @@
 // one line at a time: thirty test reports go through speech to text, Claude and voice into the app's spend ledger,
 // ÷ 30 = 0.0132 USD, × 92.48 = ₹1.22 per query (the largest figure), × 1,00,000 an assumed month. Along the bottom, the
 // simulated history it stands on. Every time from cues.ts; every number a string from round4.result; every word say().
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
 import { alpha } from '../../../art'
 import { CHIEF } from '../../../art/tokens'
 import { round4, type Summit } from '../../../data'
@@ -31,21 +31,33 @@ const WR = 450
 
 /** Round 3's last frame, the next summit at BCC with every crew in place and the crowd in, held at its end and alive on
  *  `life` only; its own words off (R79: none of its captions stay). `k` 0..1 brings it up; the scrim keeps it at 45%. */
-export function Street({ life, view, uid, fig, summit, k = 1, dim = 0.55 }: { life: number; view: View; uid: string; fig: (k: string) => string; summit: Summit; k?: number; dim?: number }): ReactElement {
-  // Ready's crowd is sized by the crowd figure; every other word it would write is off here.
-  const figOnly = (key: string) => (key === 'PLAN_DAY90_CROWD_TIMES' ? fig(key) : '')
-  const none = () => ''
+export function Street({ view, uid, fig, summit, k = 1, dim = 0.55 }: { life?: number; view: View; uid: string; fig: (k: string) => string; summit: Summit; k?: number; dim?: number }): ReactElement {
   return (
     <g>
       <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={C.bg} />
       <g opacity={k}>
-        <MemorySky view={view} uid={`${uid}-sky`} />
-        <Ready t={END[2]} life={life} view={view} uid={`${uid}-st`} fig={figOnly} say={none} summit={summit} clock={false} />
+        <StreetArt view={view} uid={uid} crowd={fig('PLAN_DAY90_CROWD_TIMES')} summit={summit} />
       </g>
       <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="#0d0a1a" opacity={1 - k * (1 - dim)} />
     </g>
   )
 }
+
+/** The street's picture, drawn once (gate Q7's frame budget, lead 01:47): its `life` held at one value (it sits at 45%
+ *  under 94% panels, so the motion is not missed) and memoized, so React skips it on every later frame. */
+const STREET_LIFE = 0
+const noWords = () => ''
+const StreetArt = memo(function StreetArt({ view, uid, crowd, summit }: { view: View; uid: string; crowd: string; summit: Summit }): ReactElement {
+  // Ready's crowd is sized by the crowd figure; every other word it would write is off here.
+  const figOnly = (key: string) => (key === 'PLAN_DAY90_CROWD_TIMES' ? crowd : '')
+  return (
+    <g>
+      <MemorySky view={view} uid={`${uid}-sky`} />
+      <Ready t={END[2]} life={STREET_LIFE} view={view} uid={`${uid}-st`} fig={figOnly} say={noWords} summit={summit} clock={false} />
+    </g>
+  )
+}, (a, b) => a.uid === b.uid && a.crowd === b.crowd && a.summit === b.summit
+  && a.view.x === b.view.x && a.view.y === b.view.y && a.view.w === b.view.w && a.view.h === b.view.h && a.view.narrow === b.view.narrow)
 
 // ---- the tiles -----------------------------------------------------------------------------------------------------------
 
@@ -167,7 +179,7 @@ function Flow({ t, say }: { t: number; say: (k: string) => string }): ReactEleme
       })}
       <Cell t={t} at={LAND('usd') - WR} dur={WR} x={ROW1.slipX} y={ROW1.names} text={`${CS.n_reports} ${say('cost_reports')}`} size={PT.body} weight={WEIGHT.head} />
       <Ledger x={LEDGER.x} y={ROW1.y} s={1} lit={Math.max(litAt(LEDGER.x), 0.6 * done)} fill={arrived / N} />
-      <Cell t={t} at={LAND('usd') - WR} dur={WR} x={LEDGER.x} y={ROW1.y - 58} text={say('cost_ledger')} size={PT.body} tone="plain" anchor="middle" />
+      <Cell t={t} at={LAND('usd') - WR} dur={WR} x={LEDGER.x} y={ROW1.names} text={say('cost_ledger')} size={PT.body} tone="plain" anchor="middle" />
       {moving.map((p, j) => <Slip key={`m${j}`} x={p.x - 9} y={p.y + 13} size={26} />)}
     </g>
   )
@@ -228,7 +240,7 @@ function Sum({ t, say }: { t: number; say: (k: string) => string }): ReactElemen
       <Run x={LEDGER.x + 70} y={ROW1.y + 18} pieces={usd} t={t} />
       {/* the dollar figure is carried down from beside the ledger to start the next line (both ends on screen) */}
       <Run x={30} y={Y2} pieces={row2} t={t} />
-      <Cell t={t} at={m} dur={WR} x={rateX} y={Y2 + 46} text={`${COST_RATE}, ${COST.rate_date}`} size={PT.body} tone="plain" />
+      <Cell t={t} at={m} dur={WR} x={rateX} y={Y2 + 50} text={`${COST_RATE}, ${COST.rate_date}`} size={PT.head} weight={WEIGHT.head} tone="plain" />
       <Cell t={t} at={q} dur={WR} x={heroEnd} y={Y2 - 52} text={say('cost_per_query')} size={52} weight={WEIGHT.head} />
       <Cell t={t} at={m} dur={WR} x={heroEnd} y={Y2} text={say('cost_under')} size={PT.body} tone="plain" />
       <Run x={30} y={Y2 + 118} pieces={row3} t={t} />
