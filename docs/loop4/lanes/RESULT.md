@@ -18,6 +18,9 @@ Owner: the RESULT lane (scene-builder), worktree branch `worktree-agent-ac8628f7
    - `Ready` gets `clock={false}`, so no corner clock shows behind tile 3.
    - "₹ per USD, 26 Nov 2026", "spend ledger", "AI cost. Measured on 30 test reports.", the strip, "queries a month, assumed" and "= about" are now plain instead of quiet.
 
+6. (Lead, 01:06.) Press 10 now names its six pair keys literally (`pair1_now` to `pair3_then`). `check.mjs --unread` lists no beat 6 key. It had read them from loop.json all along, but through built names the check cannot see.
+7. (Lead, 01:09.) The 6.2 fail at 5.3 s and 6.9 s on loop4 b365a0b came before 4876f43 (`together={false}`). With loop4 merged at 01:09, each tile's bar labels land with the tile in one row group ("first come, first served the chief's plan 4.41 h → 4.01 h …"), and 6.2 passes.
+
 ## Lengths and checks (dev page on 5608)
 
 - `node scripts/loop/pace.mjs --port 5608 --steps 6.2,6.3`: both pass.
