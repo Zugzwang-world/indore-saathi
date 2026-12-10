@@ -106,17 +106,19 @@ function ListRow({ a, row, y, t, o }: { a: SceneArgs; row: AnswerRow; y: number;
   return (
     <g opacity={o * watch}>
       {row.ours && <rect x={x} y={y + 4} width={LIST.w} height={LIST.rowH - 8} rx={10} fill={alpha(C.accent, 0.08)} stroke={alpha(C.accent, 0.4)} strokeWidth={2} />}
-      <Words x={x + COL.place} y={y + 34} text={row.place} size={PT.body} weight={WEIGHT.head} tone={tone} pace="row" />
-      <Words x={x + COL.place} y={y + 67} text={`${a.say(`dept_${row.agent}`)} · ${slotText(row.slot)}`} size={PT.min} tone="quiet" pace="row" />
+      <Words x={x + COL.place} y={y + 34} text={row.place} size={PT.body} weight={WEIGHT.head} tone={tone} pace="off" />
+      <Words x={x + COL.place} y={y + 67} text={`${a.say(`dept_${row.agent}`)} · ${slotText(row.slot)}`} size={PT.min} tone="quiet" pace="off" />
       <Bar x={x + COL.bar} y={y + 25} w={COL.barW} h={16} value={row.priority} max={MAX_P} t={t} at={-1} dur={0} color={row.ours ? C.accent : alpha(C.fg, 0.7)} track />
-      <Words x={x + COL.bar} y={y + 67} text={row.s.priority} size={PT.min} weight={WEIGHT.head} tone={tone} pace="row" />
+      <Words x={x + COL.bar} y={y + 67} text={row.s.priority} size={PT.min} weight={WEIGHT.head} tone={tone} pace="off" />
       {crew && T && landed > 0 && (
         <g opacity={landed}>
           {crew.yours
             ? <Slip x={x + COL.tick - 16} y={y + 62} size={44} ticked={phase(t, T.land, LAND, 'out')} />
             : <Tick x={x + COL.tick} y={y + 38} s={0.85} t={t} at={T.land} dur={LAND} />}
           <Words x={x + COL.crew} y={y + 34} text={crew.short} size={PT.min} weight={WEIGHT.head} tone="bright" pace="row" />
-          <Words x={x + COL.crew} y={y + 67} text={`${crew.from} · ${a.say('fix_tag')} ${crew.fix_s} h`} size={PT.min} tone="plain" pace="row" />
+          {/* the time, then the crew's tag (the second answer), apart: no separator to read */}
+          <Words x={x + COL.crew} y={y + 67} text={crew.from} size={PT.min} tone="plain" pace="row" />
+          <Words x={x + COL.crew + est(crew.from, PT.min) + 22} y={y + 67} text={`${a.say('fix_tag')} ${crew.fix_s} h`} size={PT.min} tone="plain" pace="row" />
         </g>
       )}
     </g>

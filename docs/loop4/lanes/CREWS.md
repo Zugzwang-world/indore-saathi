@@ -20,6 +20,9 @@ Calls (one line each):
 - A thin dashed line from each crewed row to its crew on the map: the row is that place, with no place names on the map.
 - Press 6's end frame is drawn by importing ANSWER's `part` read-only (beside GEOM, ORDER, Row) so the step opens on it exactly; `WIDE_BASE(i)` assumes ANSWER writes row i's baseline at GEOM.y + i·rowH + 0.55·rowH.
 
+- The list's place, department, slot and priority are carried from press 6 (data-pace="off"); on press 7 only the header, the crews' rows, "Placed ahead" and "A citizen reported" land. `pace.mjs --steps 5.2`: pass, 6 landings, fastest gap 3,000 ms (needs 3,000).
+- The time and the crew's tag are two runs side by side (no "·" to read).
+
 Open:
 - Check the opening against ANSWER's real end frame when it lands (the baseline assumption above).
 - Words: none missing; every word is from loop.json beat 5 (header, priority, fix_tag, ahead, citizen, crews_label, dept_*) and round4 (short, from, fix_s). The unit "h" after fix_s is typed in the scene.
