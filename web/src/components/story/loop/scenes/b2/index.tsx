@@ -1,141 +1,105 @@
-// Beat 2: "Each report becomes signals" (B14 S2; docs/loop2/lanes/S2.md has the timelines). Inside the machine's first
-// bay: five vessels in their niches, the report's card above them, and the city's window at the right. Step 1 takes the
-// dark road's report apart (apart.tsx); step 2 does the same, faster, for the bins and the jam and lines each report's
-// 18 signals up as a row (same18.tsx). The card and its pieces (card.tsx) and every bead (beads.tsx) run through both.
+// Beat 2: "Each report becomes signals" (B15 SIG, docs/briefs/B15-loop-round-3.md, press 2; docs/loop3/lanes/SIG.md).
+// One step. The bins report's card at the top left; "Claude reads the words": three plain chips come out of it (where,
+// when, what); then the 18 signals in five groups, left to right, each under its name and the reason it is there; the 7
+// the report changed are bright and show before → after. A stranger should say: the report was read and turned into a
+// list of plain facts about the place and the evening. No dot, bead or orb: words, numbers, cells and lines (C48).
 import type { SceneArgs, SceneModule } from '../../engine/types'
-import { stepsOf } from '../../figs'
-import { Camera, Lights, phase } from '../../kit'
-import { MachineSet } from '../../sets'
-import { ReportCard } from '../../cast'
-import { Depth } from '../../sets/common'
-import { LAMP } from '../../art'
-import { Apart, dimAt, windowAt } from './apart'
-import { BeadLights, Beads, beadsAt } from './beads'
-import { PassCard, readsAt } from './card'
-import { ARRIVE, CARD, JARS, PASSES, jarAt, ROW, SHOTS, SIGNALS_AT, STEP1_END, STEP2_END, WINDOW, colDx, onStage, rowHead, TARGET, flyEnd } from './model'
-import { BeadDefs, Label, MUTED, WindowLight } from './props'
-import { Room } from './room'
-import { Text } from '../b3/ledger'
-import { BeadKey, CountRings, Same18 } from './same18'
-import { Glow } from '../../kit'
+import { C } from '../../engine/kit'
+import { LAMP, TIME, alpha } from '../../art'
+import { ReportCard, cardGeom } from '../../cast'
+import { say as sayBeat, stepsOf } from '../../figs'
+import { Cell, WEIGHT, Words, write } from '../../kit/plain'
+import { CARD, CHIPS, LEGEND, SAMPLE_Y, SZ, T, groupAt, layout, mw } from './lay'
+import { Chip, GroupView, Legend } from './parts'
 
 const ids = stepsOf(2).map((s) => s.id)
+const GEOM = cardGeom('garbage')
 
-/** Each vessel squashes as the dark road's piece lands in it: a quick catch, then settles (list 7). */
-function catchK(t: number, id: string): number {
-  const pc = PASSES.dark.pieces.find((p) => TARGET[p.from] === id)
-  if (!pc) return 0
-  const dt = t - flyEnd(pc)
-  return dt <= 0 || dt >= 360 ? 0 : Math.min(1, 2.6 * Math.sin(Math.PI * (dt / 360)) * (1 - dt / 360))
-}
+/** The card's lines of words, in scene units: the reading sweep passes under them in order. */
+const LINES = (() => {
+  const by = new Map<number, { x0: number; x1: number; y: number }>()
+  for (const w of GEOM.words) {
+    const l = by.get(w.line)
+    if (l) l.x1 = Math.max(l.x1, w.x + w.width)
+    else by.set(w.line, { x0: w.x, x1: w.x + w.width, y: w.y })
+  }
+  return [...by.values()].map((l) => ({ x: CARD.x + l.x0 * CARD.s, w: (l.x1 - l.x0) * CARD.s, y: CARD.y + l.y * CARD.s }))
+})()
 
-/** Each report's place at the start of its row, as the row lands: three different reports, now comparable. */
-function Places({ t, sm }: { t: number; sm: { reports: { id: string; place: string }[] } }) {
+/** "Claude reads the words": a soft amber band passes under the card's lines, once, then fades. */
+function Sweep({ t }: { t: number }) {
+  const total = LINES.reduce((s, l) => s + l.w, 0)
+  let left = total * write(t, T.sweep[0], T.sweep[1])
+  const o = 1 - write(t, T.chips + 900, 600)
+  if (left <= 0 || o <= 0) return null
+  const size = 28 * CARD.s
   return (
-    <g>
-      {(['garbage', 'traffic', 'dark'] as const).map((id) => {
-        const rep = sm.reports.find((r) => r.id === id), p = PASSES[id]
-        if (!rep || !p) return null
-        // two lines when the place is two words, so the names stay clear of the story rail
-        const name = rep.place.replace(/^BCC /, '')
-        const lines = name.length > 7 && name.includes(' ') ? [name.slice(0, name.indexOf(' ')), name.slice(name.indexOf(' ') + 1)] : [name]
-        return <Text key={id} x={rowHead(id).x - 60} y={ROW.y[id] + (lines.length > 1 ? 28 : 11)} lines={lines} size={32} lead={1.2} anchor="end"
-          o={phase(t, Math.max(9500, p.rowAt + p.rowDur), 400, 'out')} />
+    <g opacity={o} style={{ mixBlendMode: 'multiply' }}>
+      {LINES.map((l, i) => {
+        const w = Math.min(l.w, left)
+        left -= w
+        return w > 0 ? <rect key={i} x={l.x - 4} y={l.y - size * 0.82} width={w + 8} height={size * 1.08} rx={6} fill={LAMP.amber} opacity={0.42} /> : null
       })}
     </g>
   )
 }
-/** The returning card, in safe-area units (outside the camera): right of the story rail, under the rows' heads. */
-const END_CARD = { at: SIGNALS_AT - 300, x: 260, y: 753, s: 1.05 }
-function EndCard({ t, uid }: { t: number; uid: string }) {
-  const k = phase(t, END_CARD.at, 700, 'inOut')
-  if (k <= 0) return null
+
+function Scene({ t, view: v, say, fig, summit: sm, uid }: SceneArgs) {
+  const rep = sm.reports[0]
+  const groups = layout(sm)
+  // the three chips: built from the summit and the figures, never typed
+  const chips = [
+    { label: say('where'), value: rep?.place ?? '' },
+    { label: say('when'), value: [fig('SUMMIT_WEEKDAY'), fig('SUMMIT_DAY')].join(' ') + (fig('SUMMIT_GARBAGE_SLOT') ? `, ${fig('SUMMIT_GARBAGE_SLOT')}` : '') },
+    { label: say('what'), value: rep ? `${rep.kind ?? ''}, to ${sayBeat(1, `agent_${rep.agents[0]}`)}` : '' },
+  ].filter((c) => c.label && c.value)
+  const labelW = Math.max(...chips.map((c) => mw(c.label, SZ.chip, true)))
+  const chipW = CHIPS.pad * 2 + labelW + 16 + Math.max(...chips.map((c) => mw(c.value, SZ.chip)))
+  const firstMoved = groups.find((g) => g.sigs.some((s) => s.changed))
+  const legendAt = firstMoved ? groupAt(firstMoved.order, groups.length) + 600 + firstMoved.sigs.findIndex((s) => s.changed) * 130 : T.end
+  // the figure's first line at 46 units if it fits the first column, else one step down
+  const colW = groups[0]?.w ?? 650
+  const end = say('end')
+  const cut = end.indexOf('. ')
+  const [endA, endB] = cut > 0 ? [end.slice(0, cut + 1), end.slice(cut + 2)] : [end, '']
+  const cardIn = write(t, T.card, 400)
   return (
     <g>
       <defs>
-        <radialGradient id={`s2-pool-${uid}`}><stop offset="0" stopColor="#FFB547" stopOpacity={0.45} /><stop offset="1" stopColor="#FFB547" stopOpacity={0} /></radialGradient>
+        <linearGradient id={`${uid}-b2g`} x1="0" y1="0" x2="0" y2="1">
+          {TIME.machine.sky.map(([o, c]) => <stop key={o} offset={o} stopColor={c} />)}
+        </linearGradient>
+        <radialGradient id={`${uid}-b2p`}>
+          <stop offset="0" stopColor={LAMP.warm} stopOpacity={0.13} />
+          <stop offset="1" stopColor={LAMP.warm} stopOpacity={0} />
+        </radialGradient>
       </defs>
-      {JARS.map((j) => <ellipse key={j.id} cx={j.x} cy={758} rx={150} ry={34} fill={`url(#s2-pool-${uid})`} opacity={k} />)}
-    </g>
-  )
-}
+      {/* the room, quiet: a plain dark ground and the lamp's pool behind the card; nothing here stands for data */}
+      <rect x={v.x} y={v.y} width={v.w} height={v.h} fill={`url(#${uid}-b2g)`} />
+      <ellipse cx={CARD.x + 120} cy={CARD.y + 40} rx={720} ry={420} fill={`url(#${uid}-b2p)`} />
 
-/** The truth of the dark road (the lead's list 5): the lamp over the card is dead from the first frame; the card's only
- *  light is the glow of the phone it was sent from. */
-const PHONE = { x: CARD.x - 150, y: CARD.y + 150 }
-/** Each vessel comes in only as it is about to receive something (the dark road's pass). */
-const ARRIVES: Record<string, number> = { recent: 500, time: 2100, now: 3800, calendar: PASSES.dark.city - 450, weather: PASSES.dark.city - 100 }
-/** The lantern's glass, dead (SETS's lantern: its middle at 800, 94, 54 tall), painted over the lit one. */
-const DEAD_GLASS = 'M783.3 67L816.7 67L812.7 110.2L787.3 110.2Z'
-/** The room's lantern comes on as the camera leaves the card (ART's chapter pass): it leads, its cone and pool on the
- *  vessels' counter. Dead over the card's close-up (the dark road's truth, list 5). */
-const LANTERN_ON = 2500
-function Lantern({ t }: { t: number }) {
-  const k = phase(t, LANTERN_ON, 700, 'inOut')
-  return (
-    <g>
-      <path d={DEAD_GLASS} fill={LAMP.dead} />
-      {k > 0 && (
-        <g opacity={k}>
-          <path d={DEAD_GLASS} fill={LAMP.glass} />
-          <ellipse cx={800} cy={90} rx={9} ry={14} fill={LAMP.core} />
-          <path d="M787 110L560 700H1040L813 110Z" fill={LAMP.warm} opacity={0.06} />
-        </g>
-      )}
-    </g>
-  )
-}
+      {/* what Claude read: the header, then each chip slides out from under the card */}
+      <Cell t={t} at={T.reads} dur={600} x={CHIPS.x} y={CHIPS.head} text={say('reads')} w={mw(say('reads'), SZ.chip, true)} size={SZ.chip} weight={WEIGHT.head} />
+      {chips.map((c, i) => <Chip key={c.label} i={i} label={c.label} value={c.value} w={chipW} labelW={labelW} t={t} at={T.chips + i * T.chipGap} />)}
+      <ReportCard id="garbage" x={CARD.x} y={CARD.y + 14 * (1 - cardIn)} s={CARD.s} o={cardIn} />
+      <Sweep t={t} />
+      <Words x={0} y={SAMPLE_Y} text={say('sample')} size={SZ.sig} tone="quiet" o={write(t, T.sample, 400)} />
 
-function Scene({ t, life, view, say, summit: sm, uid }: SceneArgs) {
-  const dim = dimAt(t)
-  const win = windowAt(t, sm)
-  const lamp = 0
-  const inJar = new Map<string, number>()
-  for (const b of beadsAt(t, sm)) if (b.inVessel) inJar.set(b.c.bucket, (inJar.get(b.c.bucket) ?? 0) + 1)
-  return (
-    <g>
-      <BeadDefs />
-      <Camera t={t} view={view} shots={SHOTS} life={life} drift={3}>
-        {/* the vessels and the window's things belong to the set: the near arcade passes in front of them */}
-        <MachineSet part="buckets" view={view} uid={uid} focus={0.12 + 0.88 * lamp}>
-          <Room say={say} life={life} uid={uid} dim={dim} place={(id) => jarAt(id, t)} fill={inJar} win={win} winO={1 - phase(t, STEP1_END + 2100, 500, 'inOut')} gulp={(id) => catchK(t, id)} names={phase(t, 2300, 450, 'out') * (1 - phase(t, PASSES.dark.rowAt, 400, 'inOut'))} arrive={(id) => phase(t, ARRIVES[id] ?? 0, 450, 'out')} />
-        </MachineSet>
-        <Depth depth={0.5}><Lantern t={t} /></Depth>
-        <defs>
-          <radialGradient id={`s2-phone-${uid}`}><stop offset="0" stopColor="#CFE0FF" stopOpacity={0.5} /><stop offset="1" stopColor="#CFE0FF" stopOpacity={0} /></radialGradient>
-        </defs>
-        <ellipse cx={PHONE.x} cy={PHONE.y} rx={420} ry={260} fill={`url(#s2-phone-${uid})`} opacity={0.55 * (1 - phase(t, STEP1_END, 400, 'inOut'))} />
-        <Same18 t={t} say={say} />
-        {(['garbage', 'traffic', 'dark'] as const).map((id) => (
-          <PassCard key={id} t={t} id={id} sm={sm} reads={readsAt(t, id)} readsLabel={say('reads')} show={id === 'dark' ? 1 : phase(t, ARRIVE[id].at, 160, 'out')} />
-        ))}
-        <Beads t={t} life={life} sm={sm} />
-        <CountRings t={t} />
-        <BeadKey t={t} sm={sm} />
-        {/* the end frame (the lead's addendum): the vessels in their pools, and the dark road's card back, large, at the
-            left of the rows, its words as sent, with what read them */}
-        <Apart t={t} sm={sm} say={say} />
-        <Lights blur={12} strength={0.9} mode="screen">
-          {/* the window leaves in 2.2: its light goes with it (the frame budget, list 7) */}
-          {t < STEP1_END + 2600 && <WindowLight x={WINDOW.x} y={WINDOW.y} k={win.light} />}
-          <Glow x={800} y={700} r={260} color={LAMP.warm} k={0.5 * phase(t, LANTERN_ON, 700, 'inOut')} />
-          <BeadLights t={t} sm={sm} />
-        </Lights>
-      </Camera>
-      {/* honest, once, at the foot: these are sample reports */}
-      <Label x={800} y={872} text={say('sample')} size={32} fill={MUTED} o={phase(t, 300, 400, 'out')} />
+      {/* the signals, group by group, left to right */}
+      {groups.map((g) => <GroupView key={g.id} g={g} name={say(g.id)} why={say(`why_${g.id}`)} t={t} at={groupAt(g.order, groups.length)} />)}
+      {firstMoved && <Legend x={LEGEND.x} y={LEGEND.y} text={say('legend')} t={t} at={legendAt} />}
+
+      {/* the figure: 18 signals, the same 18 for every report */}
+      <Cell t={t} at={T.end} dur={T.endDur} x={0} y={800} text={endA} w={mw(endA, SZ.end, true)} size={mw(endA, SZ.end, true) <= colW ? SZ.end : SZ.endLine} weight={WEIGHT.big} />
+      <Cell t={t} at={T.end + 250} dur={T.endDur} x={0} y={852} text={endB} w={mw(endB, SZ.endLine)} size={SZ.endLine} fill={alpha(C.fg, 0.86)} />
     </g>
   )
 }
 
 const beat: SceneModule = {
-  steps: [
-    { id: ids[0] ?? 'taken-apart', end: STEP1_END, keys: [1200, 4100, STEP1_END], figureAt: 6000 },
-    { id: ids[1] ?? 'same-18', end: STEP2_END, keys: [9400, 11400, STEP2_END], figureAt: SIGNALS_AT },
-  ],
+  steps: [{ id: ids[0] ?? 'signals', end: T.stepEnd, keys: [2600, 6200, T.stepEnd], figureAt: T.figure }],
   Scene,
-  // on the stage, through the first and the last shot
-  handIn: onStage({ x: CARD.x, y: CARD.y, s: CARD.s }, SHOTS[0]),
-  handOut: onStage({ x: ROW.x, y: ROW.y.traffic, s: 1 }, SHOTS[SHOTS.length - 1]),
+  handIn: { x: CARD.x, y: CARD.y, s: CARD.s },
+  handOut: { x: CARD.x, y: CARD.y, s: CARD.s },
 }
 export default beat

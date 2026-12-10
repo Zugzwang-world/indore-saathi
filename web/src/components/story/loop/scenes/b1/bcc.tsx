@@ -21,7 +21,7 @@ export interface Who {
 
 /**
  * Each place's light at night (CAST-P, 00:08: people read dark at night, so a figure inside a lamp's pool is raised to
- * about 0.75): the food court under its lamps and strings, the auto under Gate 2's lanterns, and the parking road dark,
+ * about 0.75): the food court under its lamps and strings, the auto under Gate 2's lamps, and the parking road dark,
  * her face lit only by her phone.
  */
 export const IN_LIGHT: Record<'man' | 'passenger' | 'woman' | 'crowd' | 'volunteer' | 'vendor', Light> = {

@@ -3,7 +3,7 @@
 //   Sunrise: the sky grows up from the horizon, indigo to peach; the sun's disc rises behind the loop; its light rakes
 //   across the ring, rims every stop and figure and throws long shadows; the night windows go out. The three year marks
 //   lift off under the loop and fly on arcs to become the steps' years. Each step's drawing grows out of the loop and the
-//   loop multiplies (one ring over a ward; one big ring round BCC; a dozen rings over the city), its year lighting, its
+//   loop multiplies (one ring over a ward; one big ring round BCC; for 2036, the loop's light lighting city after city to the horizon), its year lighting, its
 //   head cutting in, one line. The hook, a pause, then only "listen" warm. Then the loop's light leaves the ring, lands in
 //   "Indore Saathi" across the bottom, and runs through the name; the name settles; the tagline.
 // `arrived`: he has just stepped onto it, so it builds. `still` (or reduced motion, or coming back to it): built at once.

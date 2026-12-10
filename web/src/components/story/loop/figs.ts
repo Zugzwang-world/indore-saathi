@@ -9,35 +9,39 @@
 //   `step` counts from 0, as LoopSnap.step does (the dev page's ?step=K counts from 1).
 // figs: everything in loop.figs.json, typed; figs.summit is also loop/data.ts's `summit`.
 //
-// The labels each beat's scene calls through say() (B14, appendix A; the words are in web/content/story/loop.json):
-//   0 (chapter):  sample, start, simulated; arrival: hook, years.0, years.1, years.2
-//   1 summit:     place, date, chief, sample, agents_line, agent_<id> (the eight agents' short names; agentName() is
+// The labels each beat's scene calls through say() (B15, after the cleanup of 10 Dec 2026; the words are in
+// web/content/story/loop.json, and FIGS removes a label once nothing reads it):
+//   0 (chapter):  start; arrival: hook, years.0, years.1, years.2
+//   1 summit:     place, date, chief, sample, agents_line, follow, agent_<id> (the eight agents' short names; agentName() is
 //                 agents.json's long one); the reports' words and times: summit.reports
-//   2 signals:    reads, recent, time, calendar, weather, now, from_report, from_city, signals, sample
-//   3 history:    places_real, festivals, monsoon, events, behaves, people, days, places, reports, col, tonight, label,
-//                 unit_place, unit_slot, unit_night, stack, test_band, history_span, tonight_day
-//   4 trees:      corrects, wrong, demand, ttf, doubt, total, lgbm, once, yes, no, wrong_guess, unit_trees, errors_left,
-//                 models_sum, errors_unit, errors_first, errors_last (the error left as a percent of the first tree's)
-//   5 forecast:   legend, summit_tonight, crews, fixed, label, nextN_place and nextN_in10 (N 1..4: tonight's list after
+//   2 signals:    reads, where, when, what, sample, recent, time, calendar, weather, now (the groups; bucketWord()),
+//                 why_<group>, legend, end
+//   3 history:    h_report, h_where, h_when, h_on, h_weather, h_week, h_night, words_1..6, event_at, no_event, monsoon_w,
+//                 rain, dry, days, places, reports, legend, last, fold, tonight
+//   4 trees:      one-tree: yes, no, row, leaf, bridge, answer, chance; seventeen: demand, ttf, doubt, trained_<kind>,
+//                 one_model, all_departments, ours, footer
+//   5 forecast:   legend, summit_tonight, fixed, label, ours, nextN_place and nextN_in10 (N 1..4: tonight's list after
 //                 the top place)   (the decisions' words: summit.tonight.decisions[].what)
-//   6 next:       question, day1, guesses, day90, seen1, seen90, crowd1, garbage1, light1, crowd90, crowd, garbage, light,
-//                 traffic, safety, prepare, next_summit, honest, proof, day1_answer, day90_answer, bins_name, bins_x,
-//                 light_name, light_x, traffic_name, traffic_x, safety_name, safety_x
+//   6 next:       nights; question, day1, day90, seen1, seen90, garbage_lead (garbage its fallback), garbage1, light,
+//                 light1, day1_answer, day90_answer; crowd, prepare, next_summit, honest, proof, <bins|light|traffic|safety>_name
+//                 and _x
 //   7 (closing):  title, steps.N.year, steps.N.head, steps.N.line (N 0..2), hook.0, hook.1, name, tagline
-// The fig() keys B14 adds (loop.figs.json `keys`): SUMMIT_DATE, SUMMIT_DAY, SUMMIT_WEEKDAY, SUMMIT_NOW, SUMMIT_GARBAGE_AT,
-//   SUMMIT_TRAFFIC_AT, SUMMIT_DARK_AT, SUMMIT_REPORTS_N, SUMMIT_AGENTS_N, YEAR_NOW, YEAR_NEXT, YEAR_HORIZON, EVENINGS_N,
-//   TONIGHT_TOP_IN10, TONIGHT_TOP_IN10_WORD, ROAD_BEFORE_IN10, ROAD_AFTER_IN10, BCC_EVENT_DAYS, PLAN_DAY1, PLAN_DAY90,
-//   PLAN_DAY1_NIGHTS, PLAN_DAY90_NIGHTS, PLAN_DAY90_LARGE_NIGHTS, PLAN_DAY1_CROWD, PLAN_DAY90_CROWD, PLAN_DAY90_CROWD_USUAL,
-//   PLAN_DAY90_CROWD_TIMES, PLAN_DAY90_CROWD_FROM, PLAN_DAY90_GARBAGE_TIMES, PLAN_DAY90_LIGHT_TIMES, PLAN_DAY90_TRAFFIC_TIMES,
-//   PLAN_DAY90_SAFETY_TIMES, PLAN_DAY1_GARBAGE_TIMES, PLAN_DAY1_LIGHT_TIMES, PLAN_DAY1_CROWD_CREWS, PLAN_DAY90_CROWD_CREWS, AGENTS_N_WORD(_CAP),
-//   SUMMIT_AGENTS_N_WORD(_CAP), TONIGHT_N_PLACE and TONIGHT_N_IN10 (N 2..5), TREE_WRONG_FIRST_PCT, TREE_WRONG_LAST_PCT. Round 1's stay: SIGNALS_N (18), MODELS_N (17),
-//   TREES_TOTAL (1,927), REPORTS_N (20,155), HISTORY_*, TREE_*, MODELS_*_N; numbers.json holds MODEL_HISTORY_DAYS (180),
-//   MODEL_PLACES_N (56), MODEL_TEST_DAYS (28), MODEL_LABEL.
+// B15's fig() keys: SUMMIT_GARBAGE_RANK_BEFORE_TH, SUMMIT_GARBAGE_RANK_AFTER_TH, SUMMIT_RANK_OF, SUMMIT_GARBAGE_SLOT,
+//   SUMMIT_GARBAGE_IN10, TREE_PATH_N.
+// The fig() keys B14 added that stay (loop.figs.json `keys`): SUMMIT_DATE, SUMMIT_DAY, SUMMIT_WEEKDAY, YEAR_NOW, YEAR_NEXT,
+//   YEAR_HORIZON, EVENINGS_N, TONIGHT_TOP_IN10, TONIGHT_TOP_IN10_WORD, PLAN_DAY1, PLAN_DAY90, PLAN_DAY1_NIGHTS,
+//   PLAN_DAY90_NIGHTS, PLAN_DAY1_CROWD, PLAN_DAY90_CROWD, PLAN_DAY90_CROWD_TIMES, PLAN_DAY90_CROWD_FROM,
+//   PLAN_DAY90_GARBAGE_TIMES, PLAN_DAY90_LIGHT_TIMES, PLAN_DAY90_TRAFFIC_TIMES, PLAN_DAY90_SAFETY_TIMES, PLAN_DAY1_CROWD_CREWS,
+//   PLAN_DAY90_CROWD_CREWS, AGENTS_N_WORD(_CAP), SUMMIT_AGENTS_N_WORD_CAP, TONIGHT_N_PLACE and TONIGHT_N_IN10 (N 2..5).
+//   Round 1's stay: SIGNALS_N (18), MODELS_N (17), REPORTS_N (20,155), HISTORY_*, MODELS_*_N; numbers.json holds
+//   MODEL_HISTORY_DAYS (180), MODEL_PLACES_N (56), MODEL_TEST_DAYS (28), MODEL_LABEL. B15 dropped the keys nothing read
+//   (TREES_TOTAL, TREE_SANITATION_N, TREE_WRONG_*, the summit's times and counts, ROAD_*, BCC_EVENT_DAYS and others; figs.py
+//   UNREAD_KEYS), with the still-wrong curve, the history's rows and calendar, the models' tree counts and the curve.
 import NUMBERS from '../../../../content/numbers.json'
 import FIGS from '../../../../content/story/loop.figs.json'
 import WORDS from '../../../../content/story/loop.json'
 import type { AgentId, HourBand } from '../../../../shared/types'
-import type { BucketId, Summit } from './data'
+import type { BucketId, HistRow, Round3, Summit } from './data'
 
 export interface FigPlace {
   id: string; name: string
@@ -58,7 +62,7 @@ export interface FigNode {
   leaf?: number
   /** A split: go to `yes` when the signal is above `at`, else `no`. */
   yes?: number; no?: number; signal?: string; name?: string; at?: number
-  /** The question in plain words, on levels 1 to 3 only. */
+  /** The question in plain words, on every split (B15; B14 had levels 1 to 3 only). */
   q?: string
   /** For a report count's question, `q` in two parts: the short lead ("More than 9 reports here") and the part that tells
    *  the counts apart ("at this time of day, last 7 days?", "at any hour, last 7 days?"), to be set large; q is
@@ -66,16 +70,7 @@ export interface FigNode {
   q_lead?: string; q_diff?: string
   /** A split on the time slot: the slots on each side. */
   slots?: { yes: HourBand[]; no: HourBand[] }
-  /** The share of the history's sanitation rows (60,480) that reach this node (the root 1.0; a split's two sides sum to it):
-   *  how the rows fall, true. Most rows are quiet and go "no" at the root. Absent if the simulator could not run. */
-  share?: number
   days?: { yes: string[]; no: string[] }
-}
-export interface FigRow {
-  place: string; place_id: string; agent: AgentId; slot: HourBand
-  /** The night, "2026-08-14". */
-  date: string
-  x: number[]; y: number | null
 }
 export interface LoopFigs {
   made_at: string
@@ -84,28 +79,21 @@ export interface LoopFigs {
   signals: { buckets: { id: BucketId; name: string; keys: string[] }[]; names: Record<string, string> }
   places: FigPlace[]
   history: {
-    from: string; to: string; days: number; places: number; reports: number; slots: number; rows_per_agent: number
-    test: { from: string; to: string; days: number }
-    calendar_source: string
-    festivals: { name: string; from: string; to: string; day: string }[]
-    monsoon: { from: string; to: string }
-    /** 180 days, in order. */
-    calendar: { date: string; monsoon: boolean; festival: string | null }[]
-    /** About 24 rows; x in `columns` order (the 18 signals); y is "reports that night" when known, else null. */
-    rows: FigRow[]
+    from: string; to: string; days: number; places: number; reports: number
+    /** The 18 signals' ids, in the model's order. */
     columns: string[]
-    rows_source?: string
+    /** B15: six simulated Sanitation reports at the BCC Food Court, by figs.py's fixed rule, and tonight's row (round3). */
+    samples?: HistRow[]
+    samples_source?: string
+    tonight?: HistRow
   }
   tree: {
     model: string; index: number; nodes: FigNode[]
-    /** Beat 4's "Still wrong", true: the model's Poisson deviance on all its history rows after each of its trees,
-     *  against the first tree's (1.0 down to about 0.58). One value per tree; absent if the simulator could not run. */
-    still_wrong?: number[]
-    still_wrong_source?: string
+    /** B15: tonight's row's walk down this tree (round3.path). */
+    path?: Round3['path']
   }
-  models: { id: string; agent: AgentId | null; kind: 'demand' | 'ttf' | 'doubt'; trees: number }[]
-  trees_total: number
-  curve: { day: number; hits: number; of: number; rule: number; train: { from: string; to: string; days: number }; test: { from: string; to: string; days: number } }[]
+  /** trained_for (B15): what the model is trained for and learned from, loop.json beat 4 `trained_<kind>`. */
+  models: { id: string; agent: AgentId | null; kind: 'demand' | 'ttf' | 'doubt'; trained_for?: string }[]
   /** B14: the summit night at BCC (C28, C29): written by figs.py from scripts/loop/room.mjs and the checkpoint read.
    *  `plan` is absent if the checkpoint read's parity failed. */
   summit?: Summit

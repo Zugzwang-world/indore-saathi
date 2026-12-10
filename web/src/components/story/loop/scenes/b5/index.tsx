@@ -15,7 +15,7 @@ const beat: SceneModule = {
     { id: 'crews', end: L1 + L2, keys: K2.map((k) => L1 + k), figureAt: L1 + F2 },
   ],
   Scene,
-  // The lanterns come down from beat 4 at the top of the frame; BCC's evening, whole, goes on to beat 6.
+  // Beat 4's lights come down at the top of the frame; BCC's evening, whole, goes on to beat 6.
   handIn: { x: 800, y: 200, s: 1 },
   handOut: { x: 800, y: 450, s: 1 },
 }

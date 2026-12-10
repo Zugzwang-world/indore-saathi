@@ -2,9 +2,9 @@
 // about its base (the point where it stands on the track; up is -y), about 130 units tall at s 1, and takes `l` (the life
 // clock, ms: idle motion that says nothing new) and `lit` (0 to 1: how much light is on it now). No clock of its own,
 // nothing random: every seed is fixed.
-import { useId, type ReactElement } from 'react'
+import { type ReactElement } from 'react'
 import { clamp01, lerp, smooth } from './geom'
-import { BEAD, GLASS, LABEL, MODEL, NIGHT, PHONE, mixLab } from '../art'
+import { LABEL, MODEL, NIGHT, PHONE, mixLab } from '../art'
 import { Glow } from '../kit'
 import { RC } from './palette'
 
@@ -79,47 +79,29 @@ export function ReportStation({ l, lit, wait = 0, hit = 1e9, lap = 0 }: StationP
   )
 }
 
-/** 2. Signals: a glass jar of beads of light (ART's beads: pale as they are, amber where a report moved them); more beads
- *  drop into it, one after another, and it brightens as each lands. */
+/** 2. Signals (B15 lead, R63 [F]: no beads anywhere): a small board of named signals, one line of light per signal (the
+ *  lines stand for the words, as on press 2); as the light arrives one more line is written, in amber: tonight's report's. */
+const SIG_ROWS = [[30, 22], [22, 26], [34, 16], [26, 24]] as const
 export function SignalsStation({ l, lit, hit = 1e9 }: StationProps) {
-  const id = useId().replace(/:/g, '')
   void l
-  // the light arrives and the jar takes one bead: it drops in through the neck and the heap flares as it lands
-  const beads = [0].map((i) => {
-    const p = clamp01(hit / 1100)
-    const fall = clamp01(p / 0.5)
-    const y = lerp(-150, -46, fall * fall)
-    const x = 4 * (1 - fall)
-    const op = hit > 0 && hit < 1e8 ? (p < 0.5 ? clamp01(p / 0.08) : 1) : 0
-    return { x, y, op, i: 1, landed: p >= 0.5 && p < 1 ? 1 - clamp01((p - 0.5) / 0.5) : 0 }
-  })
-  const flash = Math.max(...beads.map((b) => b.landed))
-  // the beads already inside: a fixed heap; one in four is amber (a report moved it)
-  const heap = Array.from({ length: 17 }, (_, i) => {
-    const row = i < 6 ? 0 : i < 11 ? 1 : i < 15 ? 2 : 3
-    const inRow = [6, 5, 4, 2][row]
-    const j = i - [0, 6, 11, 15][row]
-    return { x: (j - (inRow - 1) / 2) * 10 + (row % 2) * 2, y: -14 - row * 9.2, amber: (i * 7) % 4 === 1 }
-  })
-  const jar = 'M-30 -7 Q-37 -37 -23 -62 L-18 -71 L18 -71 L23 -62 Q37 -37 30 -7 Q0 2 -30 -7 Z'
-  const grad = (k: string, g: readonly string[]) => (
-    <radialGradient id={`${k}${id}`} cx="0.4" cy="0.38" r="0.62">
-      <stop offset="0" stopColor={g[0]} /><stop offset="0.38" stopColor={g[1]} /><stop offset="1" stopColor={g[2]} />
-    </radialGradient>
-  )
+  const write = hit < 1e8 ? smooth((hit - 150) / 700) : 1
+  const glow = once(hit, 0, 1600)
+  const rowY = (i: number) => -100 + i * 14
   return (
-    <g transform="scale(1.24)">
-      <defs>{grad('bp', BEAD.pale)}{grad('ba', BEAD.amber)}</defs>
-      <Pad lit={lit} w={46} />
-      <path d={jar} fill={GLASS.dark} opacity={0.55} />
-      <ellipse cy={-28} rx={27} ry={23} fill={RC.amber} opacity={0.06 + 0.22 * flash * (0.5 + lit / 2)} />
-      {heap.map((b, i) => <circle key={i} cx={b.x} cy={b.y} r={4.6} fill={`url(#${b.amber ? 'ba' : 'bp'}${id})`} opacity={0.6 + 0.4 * lit} />)}
-      {beads.map((b) => b.op > 0 && <circle key={`f${b.i}`} cx={b.x} cy={b.y} r={5.6} fill={`url(#${b.i === 1 ? 'ba' : 'bp'}${id})`} opacity={b.op} />)}
-      <path d={jar} fill={GLASS.clear} opacity={GLASS.clearO * 0.6} />
-      <path d="M-26 -12 Q-33 -37 -20 -58" fill="none" stroke={GLASS.edge} strokeWidth={2.6} strokeLinecap="round" opacity={0.5} />
-      <path d="M26 -12 Q32 -32 25 -50" fill="none" stroke={RC.rim} strokeWidth={1.8} strokeLinecap="round" opacity={0.45} />
-      <rect x={-20} y={-78} width={40} height={9} rx={3.5} fill={RC.brass} />
-      <rect x={-20} y={-78} width={40} height={2.6} rx={1.3} fill={RC.rim} opacity={0.6} />
+    <g transform="scale(1.1)">
+      <Pad lit={lit} w={50} />
+      <rect x={-31} y={-34} width={5} height={34} rx={2} fill={RC.metalDark} />
+      <rect x={26} y={-34} width={5} height={34} rx={2} fill={RC.metalDark} />
+      <rect x={-44} y={-120} width={88} height={88} rx={6} fill={RC.wall} />
+      <rect x={-44} y={-120} width={88} height={8} rx={3} fill={RC.brass} />
+      <rect x={-44} y={-120} width={88} height={88} rx={6} fill={RC.amber} opacity={0.05 + 0.12 * glow} />
+      {SIG_ROWS.map(([w1, w2], i) => (
+        <g key={i} opacity={0.55 + 0.35 * lit}>
+          <path d={`M-34 ${rowY(i)} h${w1}`} stroke={RC.cream} strokeWidth={4.5} strokeLinecap="round" opacity={0.7} />
+          <path d={`M${34 - w2} ${rowY(i)} h${w2}`} stroke={RC.cream} strokeWidth={4.5} strokeLinecap="round" opacity={0.45} />
+        </g>
+      ))}
+      {write > 0.01 && <path d={`M-34 ${rowY(4)} h${(68 * write).toFixed(1)}`} stroke={RC.amber} strokeWidth={5} strokeLinecap="round" opacity={0.75 + 0.25 * lit} />}
     </g>
   )
 }
@@ -153,61 +135,38 @@ export function HistoryStation({ l, lit, hit = 1e9, lap = 0, dawn = 0 }: Station
   )
 }
 
-/** The tree: a trunk, three limbs and a crown of light. Each limb ends where a cluster of leaves hangs. */
-const LIMBS = [
-  { d: 'M0 -44 C0 -70 -14 -84 -30 -104', end: [-30, -104] },
-  { d: 'M0 -44 C2 -76 2 -100 0 -124', end: [0, -124] },
-  { d: 'M0 -44 C0 -70 16 -86 30 -102', end: [30, -102] },
-] as const
-/** The crown's leaves (a fixed spiral, the same every time), and which limb feeds each. */
-const LEAVES = Array.from({ length: 22 }, (_, i) => {
-  const a = i * 2.39996
-  const r = Math.sqrt((i + 0.5) / 22)
-  const x = Math.cos(a) * r * 50, y = -110 + Math.sin(a) * r * 34
-  const limb = x < -14 ? 0 : x > 14 ? 2 : 1
-  return { x, y, limb, s: 0.7 + 0.3 * (((i * 7) % 5) / 4) }
-})
-
-/** 4. Models: a tree of light. Light climbs the trunk and one limb, and the leaves at its end flare; a different limb each time. */
-/** 4.1's ivory (LABEL.cream a touch into the night, as S3's limbs read under the lantern). */
+/** 4. Models (B15 lead, R63 [F]: no marbles anywhere): a small decision tree as on press 4, boxes and lines: a question at
+ *  the top, two answers, four ends. As the light arrives it walks one path down, a different one each lap, and the end
+ *  it reaches lights. */
+const TREE_KID = [-30, 30] as const
+const TREE_END = [-46, -16, 16, 46] as const
+/** 4.1's ivory (LABEL.cream a touch into the night). */
 const IVORY = mixLab(LABEL.cream, NIGHT, 0.12)
 export function ModelsStation({ l, lit, hit = 1e9, lap = 0 }: StationProps) {
   void l
-  // the light arrives: it climbs the trunk and one limb (a different one each lap), the leaves there flare, and a new leaf
-  // grows at the limb's end and stays for the lap
-  const cyc = lap
-  const p = clamp01(hit / 1800)
-  const leaf = smooth((hit - 800) / 500)
-  const limb = [1, 0, 2, 1, 2, 0][((cyc % 6) + 6) % 6]
-  const climb = clamp01(p / 0.5)
-  const flare = p < 0.5 ? 0 : p < 0.62 ? (p - 0.5) / 0.12 : clamp01((1 - p) / 0.38)
-  const pulseY = lerp(-4, -44, clamp01(climb * 2))
-  const up = clamp01(climb * 2 - 1)
-  const L = LIMBS[limb]
+  const p = hit < 1e8 ? clamp01(hit / 1800) : 0
+  const end = [2, 0, 3, 1][((lap % 4) + 4) % 4]
+  const kid = end < 2 ? 0 : 1
+  const s1 = clamp01(p / 0.3), s2 = clamp01((p - 0.3) / 0.3)
+  const flare = p < 0.6 ? 0 : p < 0.7 ? (p - 0.6) / 0.1 : clamp01((1 - p) / 0.3)
+  const box = (x: number, y: number, hot: number, k: string) => (
+    <g key={k}>
+      <rect x={x - 13} y={y - 7} width={26} height={14} rx={3.5} fill={IVORY} opacity={0.75 + 0.25 * lit} />
+      {hot > 0.01 && <rect x={x - 13} y={y - 7} width={26} height={14} rx={3.5} fill={RC.violetHot} opacity={hot} />}
+    </g>
+  )
+  const edge = (x0: number, y0: number, x1: number, y1: number) => `M${x0} ${y0} L${x1} ${y1}`
   return (
-    <g transform="scale(0.82)">
-      <Pad lit={lit} w={56} />
-      {/* 4.1's tree (S3's): ivory limbs, violet nodes */}
-      <path d="M-9 -2 Q-4 -24 -4 -44 L4 -44 Q4 -24 9 -2 Z" fill={IVORY} />
-      {LIMBS.map((m, i) => <path key={i} d={m.d} fill="none" stroke={IVORY} strokeWidth={6} strokeLinecap="round" />)}
-      {/* the light climbing: up the trunk, then along the limb (drawn as a dash that grows) */}
-      {climb < 0.5 && <circle cx={0} cy={pulseY} r={6} fill={RC.violetHot} />}
-      {up > 0 && <path d={L.d} fill="none" stroke={RC.violetHot} strokeWidth={3.5} strokeLinecap="round" pathLength={1} strokeDasharray={`${up} 1`} opacity={1 - flare * 0.4} />}
-      {leaf > 0 && (
-        <g transform={`translate(${L.end[0] * 1.12} ${L.end[1] - 10}) scale(${leaf.toFixed(3)}) rotate(${L.end[0] < 0 ? -30 : L.end[0] > 0 ? 30 : 0})`}>
-          <path d="M0 4 C-10 -2 -9 -16 0 -22 C9 -16 10 -2 0 4 Z" fill={RC.violetHot} opacity={0.9} />
-          <path d="M0 2 L0 -16" stroke={RC.violet} strokeWidth={1.6} />
-        </g>
-      )}
-      {LEAVES.map((f, i) => {
-        const hot = f.limb === limb ? flare : 0
-        return (
-          <g key={i}>
-            <circle cx={f.x} cy={f.y} r={(9 + 4 * hot) * f.s} fill={MODEL.glow} opacity={(0.12 + 0.3 * hot) * (0.6 + 0.4 * lit)} />
-            <circle cx={f.x} cy={f.y} r={5.2 * f.s} fill={hot > 0.3 ? MODEL.core : MODEL.glow} />
-          </g>
-        )
-      })}
+    <g transform="scale(0.86)">
+      <Pad lit={lit} w={58} />
+      <path d="M0 -6 L0 -30" stroke={RC.metalDark} strokeWidth={5} strokeLinecap="round" />
+      {TREE_KID.map((x, i) => <path key={`a${i}`} d={edge(0, -112, x, -88)} stroke={IVORY} strokeWidth={3} opacity={0.7} />)}
+      {TREE_END.map((x, i) => <path key={`b${i}`} d={edge(TREE_KID[i < 2 ? 0 : 1], -74, x, -50)} stroke={IVORY} strokeWidth={3} opacity={0.7} />)}
+      {s1 > 0 && <path d={edge(0, -112, TREE_KID[kid], -88)} stroke={RC.violetHot} strokeWidth={4} strokeLinecap="round" pathLength={1} strokeDasharray={`${s1} 1`} />}
+      {s2 > 0 && <path d={edge(TREE_KID[kid], -74, TREE_END[end], -50)} stroke={RC.violetHot} strokeWidth={4} strokeLinecap="round" pathLength={1} strokeDasharray={`${s2} 1`} />}
+      {box(0, -119, p > 0 && p < 1 ? 0.5 * (1 - flare) : 0, 'r')}
+      {TREE_KID.map((x, i) => box(x, -81, i === kid && s1 >= 1 && p < 1 ? 0.5 * (1 - flare) : 0, `k${i}`))}
+      {TREE_END.map((x, i) => box(x, -43, i === end ? flare : 0, `e${i}`))}
     </g>
   )
 }

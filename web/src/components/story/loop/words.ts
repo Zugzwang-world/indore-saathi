@@ -1,6 +1,7 @@
 // The loop's plain words for the model's signals (B13 FIGS; moved from story/learn/words.ts, which leaves at the freeze).
 // A code name (c7_place) never reaches the screen: every signal is written by its plain name here.
-// scripts/loop/figs.py reads FEAT_WORD from this file into loop.figs.json's signals.names, so this is the one source.
+// scripts/loop/figs.py reads SIGNAL_NAME (B15's plain names) from this file into loop.figs.json's signals.names, so this
+// is the one source. FEAT_WORD is B14's short names; nothing outside the old beats 2 to 4 reads it.
 import type { AgentId, HourBand } from '../../../../shared/types'
 import AGENTS from '../../../../content/agents.json'
 import type { BucketId, SignalFrom } from './data'
@@ -13,6 +14,30 @@ export const FEAT_WORD: Record<string, string> = {
   rain_1d: 'rain yesterday', rain_7d: 'rain this week', backlog: 'open issues here', verified_28d: 'verified share',
   backlog_agent: 'open issues city-wide', ttf_recent: 'recent hours to fix', capacity: 'crews on shift', people: 'people who reported it',
   photo_verified: 'a verified photo', urgency: 'urgency', old_city: 'old city lanes',
+}
+
+/** B15: each of the 18 signals' plain name for beats 2 to 4 (appendix A, checked against model/features.py by FIGS on
+ *  10 Dec 2026; where the words and the code differed, the words were changed). scripts/loop/figs.py reads this into
+ *  loop.figs.json's signals.names, every summit row's `name` and the tree's `name`: the one source. */
+export const SIGNAL_NAME: Record<string, string> = {
+  c1: 'Reports here at this time, since yesterday',
+  c7: 'Reports here at this time, last 7 days',
+  c14: 'Reports here at this time, last 14 days',
+  c28: 'Reports here at this time, last 28 days',
+  c7_place: 'Reports here at any hour, last 7 days',
+  neigh_c7: 'Reports at neighbouring places, last 7 days',
+  hour: 'Time slot',
+  dow: 'Day of the week',
+  weekend: 'Weekend',
+  festival: 'Festival day',
+  event: 'Event at or next to this place',
+  crowd: 'Expected crowd',
+  monsoon: 'Monsoon season',
+  rain_1d: 'Rain yesterday',
+  rain_7d: 'Rainy days, last 7 days',
+  backlog: 'Open issues here',
+  verified_28d: 'Share of reports here verified, last 28 days',
+  lights_out: 'Street lights out nearby',
 }
 
 /** A signal's name in at most 13 characters, for beat 2's before-and-after column, under his place's name (so "here" goes).

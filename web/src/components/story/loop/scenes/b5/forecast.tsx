@@ -1,28 +1,30 @@
 // Beat 5, step 1: "Tonight's forecast" (8 s). Where a report is likely tonight, and how likely.
-// S1 list 4 (01:57): the models turn to face Indore. Each of the five lanterns that has a forecast for tonight dives on an
-// arc into the map and lands where it predicts; its pool blooms out of it, BCC's first and brightest. A few unnamed streets
+// S1 list 4 (01:57): each place with a forecast for tonight lights where the model predicts; its pool blooms, BCC's first
+// and brightest. A few unnamed streets
 // and an unnamed river are drawn so the ground reads as a city; BCC is drawn as the hall it is. The calendar's
-// "Summit tonight" travels to BCC, BCC swells, and the calendar steps down. Each pool has its ten evenings (ART's
-// NightWindows): BCC's large enough to read, the other four smaller and dimmer. In the hold BCC's nine light one at a time.
+// "Summit tonight" travels to BCC, BCC swells, and the calendar steps down. Each pool has its ten evenings as a flat
+// bar (B15: the kit's TenBar): BCC's large enough to read, the other four quieter. Then our report's card lands, brightest.
 // Every number is summit's own or fig(). The places stand at their true relative positions (figs.places' u and v, from
 // places.json's lat and lon); only BCC and the five pools are named, by the loop's own place names. The streets and the
 // river are schematic and unnamed (the lead's truth call, 01:52): no file the loop reads holds Indore's streets.
 import type { SceneArgs } from '../../engine/types'
-import { CHIEF, GroundPool, LAMP, Label, MODEL, MOON, Marble, Rail, STAGE, mixLab, nightStage, type MarbleKind } from '../../art'
+import { CHIEF, GroundPool, LAMP, Label, MODEL, MOON, PAPER, REPORT_LIGHT, STAGE, alpha, mixLab, nightStage } from '../../art'
 import { Chief, chiefHandAt } from '../../cast'
 import { Camera, Glow, lensAt, phase, pose, sway, type Lens, type Shot } from '../../kit'
 import { CITY_ANCHORS, cityPoint } from '../../sets'
 import { onFrame } from '../b1/staging'
+import { C } from '../../engine/kit'
+import { TenBar, est, write } from '../../kit/plain'
 
 export const LEN = 7300
 export const FIGURE_AT = 6000
-/** Keys on frames where something happens: BCC's lantern landed, "Summit tonight" at BCC, BCC's evenings lighting. */
+/** Keys on frames where something happens: BCC's pool lit, "Summit tonight" at BCC, BCC's evenings lighting. */
 export const KEYS = [1500, 3100, 5600]
 
 /** The forecast is the models' light (violet-white). */
 export const MODEL_LIGHT = MODEL.core
 
-/** From the lanterns down to the city, in on the pools with BCC up and right of centre. */
+/** From above down to the city, in on the pools with BCC up and right of centre. */
 export const MAP = { x: 845, y: 395, zoom: 1.55 }
 const BCC_AT = CITY_ANCHORS.bcc
 /** List 5: start on BCC (the gate the viewer knows), pull up into the map as the forecast falls, then push in on BCC so
@@ -38,15 +40,14 @@ export const END_SHOT = { x: MAP.x + 20, y: MAP.y - 34, zoom: 1.8 }
 export const place = (id: string) => CITY_ANCHORS[id] ?? CITY_ANCHORS.bcc
 const fr = (lens: Lens, x: number, y: number) => onFrame(lens, 0.5, x, y)
 
-/** Which agent's lantern carries each kind of forecast. */
+/** Which agent carries each kind of forecast. */
 const AGENT_OF = { crowd: 'event_ops', garbage: 'sanitation', road: 'traffic', safety: 'women_safety' } as const
-/** When each lantern lands (BCC first, then the rest a beat apart), and how long its dive takes. */
+/** When each place lights (BCC first, then the rest a beat apart), and how long its dive takes. */
 const LAND = (i: number) => (i === 0 ? 2700 : 480 + (i - 1) * 280)
 const DIVE = 600
-/** BCC's evenings: the row in, then one evening lit at a time through the hold (the tenth stays dark). */
+/** BCC's evenings: the bar in, then its parts fill in order (B15: plain, flat parts). */
 const ROW_IN = 3700
-const TICK_AT = 4300
-const FILL = 2100
+const TICK_AT = 3750
 
 // ---- a few schematic lines: unnamed streets and an unnamed river (no street data in the loop's files) -----------------------
 type UV = [number, number]
@@ -119,49 +120,15 @@ function Lines({ z, o }: { z: number; o: number }) {
 }
 
 /**
- * Ten evenings as ten nights in a wall (ART's things: never a grid of squares): a strip of wall with ten windows in a row,
- * `lit` of them lit (fractional: the next one warming), in the models' violet-white. x, y: the row's centre.
+ * B15 (R63, C54): a place's chance as plain words and a flat bar: the kit's TenBar, ten flat parts, `n` filled, filling in
+ * order from `at` over `dur`. Rectangles, not spheres. x, y: the bar's centre (frame units); w: its width.
  */
-function Nights({ x, y, s, count, t, drops, darkAt, o = 1, wait = 0, k = 1 }: { x: number; y: number; s: number; count: number; t: number; drops: number[]; darkAt: number; o?: number; wait?: number; k?: number }) {
+function Ten({ x, y, w, n, t, at, dur = 700, color = C.accent, o = 1 }: { x: number; y: number; w: number; n: number; t: number; at: number; dur?: number; color?: string; o?: number }) {
   if (o <= 0) return null
-  const pitch = 30, r = 11, W = 10 * pitch + r * 1.2
-  const FALL = 170, SET = 330
-  // list 10: a dark evening settles slowly into its place (DARK_FALL before darkAt), no squash, no hop; with `wait`, its
-  // empty place is marked for that long first, so the held beat on the tenth reads
-  const DARK_FALL = wait > 0 ? 460 : 300
-  const slotX = (i: number) => -W / 2 + r * 0.6 + pitch * (i + 0.5)
-  const beads: (MarbleKind | null)[] = Array.from({ length: 10 }, (_, i) => (i < count ? (t - drops[i] >= SET ? 'amber' : null) : t >= darkAt ? 'dark' : null))
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o}>
-      <Rail x={-W / 2} y={0} beads={beads} pitch={pitch} r={r} k={k} />
-      {/* the one dropping now: it falls into its socket, squashes, bounces once and settles */}
-      {Array.from({ length: 10 - count }, (_, j) => {
-        const i = count + j, d0 = darkAt - DARK_FALL
-        const mark = wait > 0 ? phase(t, d0 - wait, 200, 'out') * (1 - phase(t, darkAt, 300, 'inOut')) : 0
-        const f = phase(t, d0, DARK_FALL, 'inOut')
-        return (
-          <g key={`d${i}`}>
-            {mark > 0 && <circle cx={slotX(i)} cy={0} r={r + 5} fill="none" stroke={MOON} strokeWidth={2.5} opacity={0.75 * mark} />}
-            {t >= d0 && t < darkAt && <Marble x={slotX(i)} y={-40 * (1 - f)} r={r} kind="dark" />}
-          </g>
-        )
-      })}
-      {drops.slice(0, count).map((d, i) => {
-        const lt = t - d
-        if (lt < 0 || lt >= SET) return null
-        const cx = -W / 2 + r * 0.6 + pitch * (i + 0.5)
-        const fall = phase(lt, 0, FALL, 'in')
-        const sq = lt > FALL ? Math.sin(Math.PI * Math.min(1, (lt - FALL) / 70)) : 0
-        const hop = lt > FALL + 50 ? 7 * Math.sin(Math.PI * Math.min(1, (lt - FALL - 50) / (SET - FALL - 50))) : 0
-        return (
-          <g key={i} transform={`translate(${cx} ${(-46 * (1 - fall) - hop).toFixed(1)}) scale(${1 + 0.16 * sq} ${1 - 0.2 * sq})`}>
-            <Marble x={0} y={0} r={r} kind="amber" k={k} />
-          </g>
-        )
-      })}
-    </g>
-  )
+  return <g opacity={o}><rect x={x - w / 2 - 8} y={y - 19} width={w + 16} height={38} rx={6} fill="#0D111C" opacity={0.78} /><TenBar x={x - w / 2} y={y - 11} w={w} h={22} n={n} k={write(t, at, dur)} color={color} /></g>
 }
+/** The other places' bars are a step quieter than BCC's, and quieter again once our report's card lands. */
+const QUIET = alpha(C.accent, 0.62)
 
 /** Each place's own outline on the map (list 9: the four others looked alike), the way BCC has its hall; frame units. */
 function Landmark({ id, x, y, s }: { id: string; x: number; y: number; s: number }) {
@@ -201,7 +168,7 @@ export function BccOnMap({ x, y, z, lit = 1 }: { x: number; y: number; z: number
       <path d="M-40 -6 L-40 -22 Q3 -36 46 -22 L46 -6 Z" fill={mixLab(STAGE.city.road, MOON, 0.12)} />
       <path d="M-40 -22 Q3 -36 46 -22" stroke={LAMP.warm} strokeWidth={1.4} fill="none" opacity={0.4 + 0.5 * lit} />
       <path d="M-36 -9 L-36 -18 Q3 -29 42 -18 L42 -9 Z" fill="#FFE2B0" opacity={0.35 + 0.55 * lit} />
-      {/* list 10: Gate 2 itself, as in beats 1 and 2: two stone pillars with a lantern each, the iron arch between */}
+      {/* list 10: Gate 2 itself, as in beats 1 and 2: two stone pillars with a lamp each, the iron arch between */}
       <path d="M-30 -30 Q-18 -44 -9 -38 Q3 -52 15 -38 Q24 -44 36 -30" stroke="#2A1E18" strokeWidth={3.2} fill="none" />
       <path d="M-30 -30 Q-18 -44 -9 -38 Q3 -52 15 -38 Q24 -44 36 -30" stroke={LAMP.warm} strokeWidth={1.1} fill="none" opacity={0.35 + 0.4 * lit} />
       {[-30, 36].map((px) => (
@@ -251,28 +218,68 @@ export function Forecast({ a, t, fade = 0, zoom }: { a: SceneArgs; t: number; fa
   )
 }
 
-/** BCC's own ten evenings, on the frame under BCC: each window 30 units wide or more; one lit at a time in the hold. */
-const BCC_DROPS = [0, 90, 170, 240, 320, 430, 570, 750, 990]
-/** Every place's rail at one size on 5.1's end frame (344 units wide); the others' marbles a step dimmer than BCC's. */
-const ROW_S = 344 / 313.2
-const OTHERS_K = 0.82
+/** BCC's own ten evenings, on the frame under BCC: the kit's TenBar at the others' width on 5.1's end frame. */
+const ROW_W = 344
+/** When our report's card lands (5.1's ms): the brightest thing on the step; the rest steps back as it comes. */
+export const OURS_AT = 4200 // B15 round 2: 0.3 s sooner, as BCC's bar finishes (at rate 1.3 the card was up 2.2 s)
 export function BccNights({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   const bcc = a.summit.tonight.with.find((w) => w.place_id === 'bcc')
   if (!bcc) return null
   const B = fr(lens, place('bcc').x, place('bcc').y)
-  const g = lens.zoom / MAP.zoom
-  // list 11 (sizes in proportion): the same rail as the other places (ROW_S on 5.1's end frame), so 9 of 10 reads one
-  // marble more than 8 of 10, not twice; BCC wins by light: its marbles full, its glow the strongest
-  void g
-  const sc = ROW_S * lens.zoom / END_SHOT.zoom
+  const sc = lens.zoom / END_SHOT.zoom
   const o = phase(t, ROW_IN, 350, 'out')
+  const back = 1 - 0.25 * phase(t, OURS_AT, 500, 'inOut')
   return <g>
-    <Glow x={B.x} y={B.y + 70 * sc} r={300 * sc} color={LAMP.warm} k={0.55 * o} />
-    <Nights x={B.x} y={B.y + 70 * sc} s={sc} count={bcc.in10} t={t - TICK_AT} drops={BCC_DROPS} darkAt={BCC_DROPS[8] + 330 + 450 + 460} wait={450} o={o} />
+    <Glow x={B.x} y={B.y + 70 * sc} r={300 * sc} color={LAMP.warm} k={0.45 * o * back} />
+    <Ten x={B.x} y={B.y + 70 * sc} w={ROW_W * sc} n={bcc.in10} t={t} at={TICK_AT} dur={600} o={o * back} />
   </g>
 }
 
-/** The chief on the map (frame units): he raises his lantern hand and the forecast's light goes out from it to the places. */
+/**
+ * B15 (C46, appendix A): our report's own row, the one card added to 5.1 and its brightest thing: "BCC Food Court,
+ * garbage, 18:00 to 21:00: 45th of 2,352 on the chief's list, up from 69th." Paper with the bins report's colour at its
+ * edge, as its slip in beat 1. It stands left of BCC, its leader on the hall. The words are loop.json's (say 'ours'), cut
+ * at ": " and " on " into three lines, the rank on its own line large; every number in them is fig()'s.
+ */
+export function Ours({ a, t, lens, o = 1 }: { a: SceneArgs; t: number; lens: Lens; o?: number }) {
+  const k = phase(t, OURS_AT, 450, 'out') * o
+  if (k <= 0) return null
+  const text = a.say('ours')
+  if (!text) return null
+  const c = text.indexOf(': ')
+  const head = c > 0 ? text.slice(0, c) : ''
+  const tail = c > 0 ? text.slice(c + 2) : text
+  const i = tail.indexOf(' on ')
+  const big = i > 0 ? tail.slice(0, i) : tail
+  const rest = i > 0 ? tail.slice(i + 1) : ''
+  const B = fr(lens, place('bcc').x, place('bcc').y)
+  const S = { head: 30, big: 50, rest: 32 }
+  const pad = 26
+  // Nunito runs nearer 0.5 em a character than the kit's estimate (0.56 to 0.6): measured on the 17:50 frame
+  const wd = (s: string, size: number) => s.length * size * 0.5
+  const w = Math.max(wd(head, S.head), wd(big, S.big) * 1.08, wd(rest, S.rest)) + pad * 2 + 6
+  const h = pad * 2 + 40 + 58 + 40
+  const right = B.x - 96 - est('BCC', 40, 800) - 28
+  // under the legend line (y 78), left of the BCC label, its middle level with the hall
+  const x = Math.max(24, right - w), y = Math.max(112, B.y - h / 2 - 20) + 14 * (1 - k)
+  const ink = '#2A1A10'
+  const F = 'Nunito, sans-serif'
+  return (
+    <g opacity={k}>
+      <Glow x={x + w / 2} y={y + h / 2} r={w * 0.62} color={LAMP.amber} k={0.42} />
+      <rect x={x} y={y} width={w} height={h} rx={4} fill={PAPER.lit} />
+      <rect x={x} y={y} width={10} height={h} fill={REPORT_LIGHT.garbage} />
+      <text x={x + pad + 6} y={y + pad + 30} fontFamily={F} fontWeight={700} fontSize={S.head} fill={ink} opacity={0.82}>{head}</text>
+      <text x={x + pad + 6} y={y + pad + 30 + 60} fontFamily={F} fontWeight={800} fontSize={S.big} fill={ink} style={{ fontVariantNumeric: 'tabular-nums' }}>{big}</text>
+      {rest && <text x={x + pad + 6} y={y + pad + 30 + 60 + 46} fontFamily={F} fontWeight={700} fontSize={S.rest} fill={ink}>{rest}</text>}
+      {/* a short leader from the card's edge to the hall */}
+      <path d={`M${x + w} ${y + h * 0.62} L${B.x - 40} ${B.y + 4}`} stroke={LAMP.amber} strokeWidth={3} strokeLinecap="round" opacity={0.8} />
+      <circle cx={B.x - 40} cy={B.y + 4} r={6} fill={LAMP.amber} />
+    </g>
+  )
+}
+
+/** The chief on the map (frame units): he raises his lamp hand and the forecast's light goes out from it to the places. */
 // list 7: further into the corner, clear of Bengali Square (step 2 finds him here)
 const CHIEF_ON = { x: 1515, y: 860, s: 0.6 }
 const chiefPose = (t: number, life: number) => pose(t, [
@@ -352,13 +359,15 @@ export function TonightsForecast(a: SceneArgs) {
   const t = a.t
   const lens = lensAt(t, SHOTS, a.view)
   const B = fr(lens, place('bcc').x, place('bcc').y)
+  // B15: the other places step back as our report's card lands
+  const quiet = 1 - 0.38 * phase(t, OURS_AT, 500, 'inOut')
   return (
     <g>
       <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 2 : 0}>
         <CityNight />
         <Forecast a={a} t={t} />
       </Camera>
-      {/* list 10: the open: his lantern's light spills onto the map before the pools go out from it */}
+      {/* list 10: the open: his lamp's light spills onto the map before the pools go out from it */}
       <Glow x={CHIEF_ON.x - 52 * CHIEF_ON.s} y={CHIEF_ON.y - 200 * CHIEF_ON.s} r={560} color={CHIEF} k={0.32 * (1 - 0.5 * phase(t, 2400, 900, 'inOut'))} />
       {/* Only BCC and the five pools are named, by the loop's own place names (west of a close neighbour: to the left). */}
       <Label x={B.x - 96} y={B.y - 8} text="BCC" size={40} anchor="end" o={phase(t, LAND(0), 400, 'out')} />
@@ -376,20 +385,20 @@ export function TonightsForecast(a: SceneArgs) {
         const SW = 344, sx = west ? lx - SW / 2 : lx + SW / 2
         return (
           <g key={w.place_id}>
-            <Nights x={sx} y={f.y + dy + 100} s={SW / 313.2} k={OTHERS_K} count={w.in10} t={t - LAND(i) - 500} drops={Array.from({ length: 10 }, (_, k) => k * 80)} darkAt={w.in10 * 80 + 400} o={o} />
+            <Ten x={sx} y={f.y + dy + 100} w={SW} n={w.in10} t={t} at={LAND(i) + 500} color={QUIET} o={o * quiet} />
             <Landmark id={w.place_id} x={f.x} y={f.y - 8} s={1.25 * lens.zoom / MAP.zoom} />
-            <Label x={lx} y={f.y + dy} text={a.say(`next${i}_place`)} size={36} anchor={an} o={o} />
-            <Label x={lx} y={f.y + dy + 54} text={a.say(`next${i}_in10`)} size={44} anchor={an} o={o} />
+            <Label x={lx} y={f.y + dy} text={a.say(`next${i}_place`)} size={36} anchor={an} o={o * quiet} />
+            <Label x={lx} y={f.y + dy + 54} text={a.say(`next${i}_in10`)} size={44} anchor={an} o={o * quiet} />
           </g>
         )
       })}
       <Calendar a={a} t={t} lens={lens} />
       {/* the chief at the near right, looking over the forecast (step 2 starts with him there) */}
-      {/* S1 list 6: in frame from the start; he raises his lantern and the pools go out from it, then lowers it */}
+      {/* S1 list 6: in frame from the start; he raises his lamp and the pools go out from it, then lowers it */}
       <g opacity={phase(t, 150, 300, 'out')}>
         <Chief x={CHIEF_ON.x} y={CHIEF_ON.y} s={CHIEF_ON.s} pose={chiefPose(t, a.life)} staff={t < STAFF_AT} />
         {t >= STAFF_AT && (() => {
-          // his staff taken up from its place at his back and held out at BCC, its lantern at the tip
+          // his staff taken up from its place at his back and held out at BCC, its lamp at the tip
           const k = phase(t, STAFF_AT, 500, 'inOut')
           const dx = B.x - CHIEF_SEND.x, dy = B.y - CHIEF_SEND.y, L = Math.hypot(dx, dy) || 1
           const ang = Math.atan2(dy, dx) * k + -Math.PI / 2 * (1 - k)
@@ -409,7 +418,8 @@ export function TonightsForecast(a: SceneArgs) {
       </g>
       <BccNights a={a} t={t} lens={lens} />
       <Dive a={a} t={t} lens={lens} />
-      <Label x={720} y={78} text={a.say('legend')} size={40} anchor="middle" long o={phase(t, 3500, 450, 'out')} />
+      <Label x={720} y={78} text={a.say('legend')} size={40} anchor="middle" long o={phase(t, 3500, 450, 'out') * (1 - 0.25 * phase(t, OURS_AT, 500, 'inOut'))} />
+      <Ours a={a} t={t} lens={lens} />
       <Label x={1320} y={830} text={a.say('label')} size={30} anchor="end" long o={0.85} />
     </g>
   )

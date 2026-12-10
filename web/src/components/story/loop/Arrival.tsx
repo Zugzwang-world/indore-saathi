@@ -28,10 +28,15 @@ const hookWord = () => {
 
 /** The hook, with BCC warm: the same light as the hall on the horizon, so the line points at it. */
 function Hook({ text, style, pulse }: { text: string; style: CSSProperties; pulse: number }) {
-  const i = text.indexOf('BCC')
+  const warm = (s: string) => {
+    const i = s.indexOf('BCC')
+    return i < 0 ? s : <>{s.slice(0, i)}<span className="lp-a-bcc" style={pulse > 0.01 ? { textShadow: `0 0 ${(18 * pulse).toFixed(1)}px rgba(255, 181, 71, ${(0.9 * pulse).toFixed(2)})` } : undefined}>BCC</span>{s.slice(i + 3)}</>
+  }
+  // B15: the new hook is two sentences; each keeps its own line (it broke after "summit", leaving "at BCC." on line two)
+  const k = text.indexOf('. ')
   return (
     <p className="lp-a-hook" style={style}>
-      {i < 0 ? text : <>{text.slice(0, i)}<span className="lp-a-bcc" style={pulse > 0.01 ? { textShadow: `0 0 ${(18 * pulse).toFixed(1)}px rgba(255, 181, 71, ${(0.9 * pulse).toFixed(2)})` } : undefined}>BCC</span>{text.slice(i + 3)}</>}
+      {k < 0 ? warm(text) : <>{warm(text.slice(0, k + 1))}<br />{warm(text.slice(k + 2))}</>}
     </p>
   )
 }
