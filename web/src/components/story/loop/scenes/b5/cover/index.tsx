@@ -49,13 +49,9 @@ CREWS.forEach((c, i) => { const r = rowOf(c); if (r) CREW_OF[r.key] = i })
 const GAP = 44
 const lastAhead = SORTED.reduce((m, k, i) => (CREW_OF[k] !== undefined && !CREWS[CREW_OF[k]].yours ? i : m), -1)
 const oursAt = SORTED.findIndex((k) => BY_KEY[k].ours)
-const TO: RankSlot[] = []
-SORTED.forEach((k, i) => {
-  TO.push(k)
-  if (i === lastAhead) TO.push({ fold: 0, key: 'gap-ahead' })
-  if (i === oursAt && i < SORTED.length - 1) TO.push({ fold: 0, key: 'gap-ours' })
-})
-const gapsBefore = (i: number) => (i > lastAhead && lastAhead >= 0 ? 1 : 0) + (i > oursAt && oursAt >= 0 ? 1 : 0)
+/** The gaps open as the rows sort (each row eases its own share in with RankList's k): no fold, no line. */
+const gapsBefore = (i: number) => (i > lastAhead && lastAhead >= 0 ? 1 : 0) + (i > oursAt && oursAt >= 0 && oursAt < SORTED.length - 1 ? 1 : 0)
+const TO: RankSlot[] = SORTED
 
 // ---- the layout (safe-area units, 1600 x 900 under the band) ------------------------------------------------------------------
 
@@ -98,7 +94,7 @@ const slotText = (s: string) => `${s.slice(0, 2)}:00–${s.slice(3, 5)}:00`
 
 /** One row as press 7 draws it: tick slot, place over department and slot, the priority bar with its value under it, and
  *  (once its crew has landed) the task and time over the crew's tag. */
-function ListRow({ a, row, y, t, o, moving }: { a: SceneArgs; row: AnswerRow; y: number; t: number; o: number; moving: boolean }) {
+function ListRow({ a, row, y, t, o }: { a: SceneArgs; row: AnswerRow; y: number; t: number; o: number }) {
   const ci = CREW_OF[row.key]
   const crew = ci !== undefined ? CREWS[ci] : undefined
   const T = ci !== undefined ? CREW_T[ci] : undefined
@@ -109,7 +105,6 @@ function ListRow({ a, row, y, t, o, moving }: { a: SceneArgs; row: AnswerRow; y:
   const tone = row.ours ? 'bright' : 'plain'
   return (
     <g opacity={o * watch}>
-      {moving && <rect x={x} y={y + 4} width={LIST.w} height={LIST.rowH - 8} rx={10} fill={alpha(C.fg, 0.05)} />}
       {row.ours && <rect x={x} y={y + 4} width={LIST.w} height={LIST.rowH - 8} rx={10} fill={alpha(C.accent, 0.08)} stroke={alpha(C.accent, 0.4)} strokeWidth={2} />}
       <Words x={x + COL.place} y={y + 34} text={row.place} size={PT.body} weight={WEIGHT.head} tone={tone} pace="row" />
       <Words x={x + COL.place} y={y + 67} text={`${a.say(`dept_${row.agent}`)} · ${slotText(row.slot)}`} size={PT.min} tone="quiet" pace="row" />
@@ -210,9 +205,6 @@ function Scene(a: SceneArgs): ReactElement {
   // During the opening the list is press 6's, then the compact list; RankList draws both moves.
   const y0 = GEOM.y + (LIST.y - GEOM.y) * kc
   const rowH = GEOM.rowH + (LIST.rowH - GEOM.rowH) * kc
-  const ours = ROWS.find((r) => r.ours)?.key
-  const lastRow = rowTop(SORTED.length - 1)
-  void lastRow
   return (
     <g>
       {/* Press 6's end frame, whole, until the rows start to move; then its ornaments fade under them. */}
@@ -222,6 +214,15 @@ function Scene(a: SceneArgs): ReactElement {
         </g>
       )}
       <City a={a} t={t} uid={`${a.uid}-cover`} />
+      {/* A crewed row's thin line to its place on the map, as its crew lands: this row is that place. */}
+      {CREWS.map((c, i) => {
+        const r = rowOf(c)
+        const k = phase(t, CREW_T[i].land, LAND, 'out')
+        if (!r || k <= 0) return null
+        const y0 = rowTop(SORTED.indexOf(r.key)) + LIST.rowH / 2
+        const x0 = LIST.x + LIST.w + 8, p = { x: STAND[i].x, y: STAND[i].y - 34 }
+        return <path key={i} d={`M${x0} ${y0} C${x0 + 70} ${y0} ${p.x - 60} ${p.y} ${p.x - 14} ${p.y}`} fill="none" stroke={alpha(CHIEF, 0.42)} strokeWidth={2} strokeDasharray="3 7" strokeLinecap="round" opacity={k} />
+      })}
       <Crews t={t} life={a.life} />
       {/* The header: "Priority" came from press 6's column; the sum it is lands over the bars. */}
       <g opacity={kc}>
@@ -229,14 +230,16 @@ function Scene(a: SceneArgs): ReactElement {
       </g>
       <Words x={LIST.x + COL.bar} y={LIST.y - 22} text={HEADER.words} size={PT.min} tone="bright" o={phase(t, HEADER.at, HEADER.dur, 'out')} />
       {t >= COMPACT.at && (
-        <RankList x={LIST.x} y={before ? y0 : LIST.y} w={LIST.w} rowH={before ? rowH : LIST.rowH} foldH={GAP} rows={BY_KEY}
-          from={FROM} to={before ? FROM : TO} k={before ? 0 : ks} hold={ours}
+        <RankList x={LIST.x} y={before ? y0 : LIST.y} w={LIST.w} rowH={before ? rowH : LIST.rowH} rows={BY_KEY}
+          from={FROM} to={before ? FROM : TO} k={before ? 0 : ks}
           draw={(row, key, pos) => {
             const i = FROM.indexOf(key)
+            // the two gaps open with the sort: each row eases in its share as it moves (pos.k: RankList's own ease)
+            const dy = before ? 0 : (pos.k ?? ks) * gapsBefore(SORTED.indexOf(key)) * GAP
             return (
               <g>
                 {kc < 0.4 && <Row row={row} x={GEOM.x} y={WIDE_BASE(i)} o={1 - clamp01(kc / 0.4)} />}
-                <ListRow a={a} row={row} y={pos.y} t={t} o={clamp01((kc - 0.35) / 0.65)} moving={pos.moving} />
+                <ListRow a={a} row={row} y={pos.y + dy} t={t} o={clamp01((kc - 0.35) / 0.65)} />
               </g>
             )
           }} />
