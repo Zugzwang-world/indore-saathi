@@ -15,7 +15,7 @@ export const PAD = 14
 const KEYS = ['h_report', 'h_where', 'h_when', 'h_on', 'h_weather', 'h_week', 'h_night'] as const
 /** Column widths: the words column is the widest; the rest fit their longest line at 30 and their header at 32 bold with
  *  room between (measured in Nunito). A sentence takes two lines, three only if two do not fit. */
-const WIDTHS = [370, 170, 220, 198, 168, 306, 168]
+const WIDTHS = [370, 170, 220, 202, 168, 302, 168]
 export const W = WIDTHS.reduce((s, w) => s + w, 0)
 export const X0 = (1600 - W) / 2
 export const colX = (c: number) => X0 + WIDTHS.slice(0, c).reduce((s, w) => s + w, 0)
