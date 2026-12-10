@@ -28,15 +28,15 @@
 //   7 (closing):  title, steps.N.year, steps.N.head, steps.N.line (N 0..2), hook.0, hook.1, name, tagline
 // B15's fig() keys: SUMMIT_GARBAGE_RANK_BEFORE_TH, SUMMIT_GARBAGE_RANK_AFTER_TH, SUMMIT_RANK_OF, SUMMIT_GARBAGE_SLOT,
 //   SUMMIT_GARBAGE_IN10, TREE_PATH_N.
-// The fig() keys B14 adds (loop.figs.json `keys`): SUMMIT_DATE, SUMMIT_DAY, SUMMIT_WEEKDAY, SUMMIT_NOW, SUMMIT_GARBAGE_AT,
-//   SUMMIT_TRAFFIC_AT, SUMMIT_DARK_AT, SUMMIT_REPORTS_N, SUMMIT_AGENTS_N, YEAR_NOW, YEAR_NEXT, YEAR_HORIZON, EVENINGS_N,
-//   TONIGHT_TOP_IN10, TONIGHT_TOP_IN10_WORD, ROAD_BEFORE_IN10, ROAD_AFTER_IN10, BCC_EVENT_DAYS, PLAN_DAY1, PLAN_DAY90,
-//   PLAN_DAY1_NIGHTS, PLAN_DAY90_NIGHTS, PLAN_DAY90_LARGE_NIGHTS, PLAN_DAY1_CROWD, PLAN_DAY90_CROWD, PLAN_DAY90_CROWD_USUAL,
-//   PLAN_DAY90_CROWD_TIMES, PLAN_DAY90_CROWD_FROM, PLAN_DAY90_GARBAGE_TIMES, PLAN_DAY90_LIGHT_TIMES, PLAN_DAY90_TRAFFIC_TIMES,
-//   PLAN_DAY90_SAFETY_TIMES, PLAN_DAY1_GARBAGE_TIMES, PLAN_DAY1_LIGHT_TIMES, PLAN_DAY1_CROWD_CREWS, PLAN_DAY90_CROWD_CREWS, AGENTS_N_WORD(_CAP),
-//   SUMMIT_AGENTS_N_WORD(_CAP), TONIGHT_N_PLACE and TONIGHT_N_IN10 (N 2..5), TREE_WRONG_FIRST_PCT, TREE_WRONG_LAST_PCT. Round 1's stay: SIGNALS_N (18), MODELS_N (17),
-//   TREES_TOTAL (1,927), REPORTS_N (20,155), HISTORY_*, TREE_*, MODELS_*_N; numbers.json holds MODEL_HISTORY_DAYS (180),
-//   MODEL_PLACES_N (56), MODEL_TEST_DAYS (28), MODEL_LABEL.
+// The fig() keys B14 added that stay (loop.figs.json `keys`): SUMMIT_DATE, SUMMIT_DAY, SUMMIT_WEEKDAY, YEAR_NOW, YEAR_NEXT,
+//   YEAR_HORIZON, EVENINGS_N, TONIGHT_TOP_IN10, TONIGHT_TOP_IN10_WORD, PLAN_DAY1, PLAN_DAY90, PLAN_DAY1_NIGHTS,
+//   PLAN_DAY90_NIGHTS, PLAN_DAY1_CROWD, PLAN_DAY90_CROWD, PLAN_DAY90_CROWD_TIMES, PLAN_DAY90_CROWD_FROM,
+//   PLAN_DAY90_GARBAGE_TIMES, PLAN_DAY90_LIGHT_TIMES, PLAN_DAY90_TRAFFIC_TIMES, PLAN_DAY90_SAFETY_TIMES, PLAN_DAY1_CROWD_CREWS,
+//   PLAN_DAY90_CROWD_CREWS, AGENTS_N_WORD(_CAP), SUMMIT_AGENTS_N_WORD_CAP, TONIGHT_N_PLACE and TONIGHT_N_IN10 (N 2..5).
+//   Round 1's stay: SIGNALS_N (18), MODELS_N (17), REPORTS_N (20,155), HISTORY_*, MODELS_*_N; numbers.json holds
+//   MODEL_HISTORY_DAYS (180), MODEL_PLACES_N (56), MODEL_TEST_DAYS (28), MODEL_LABEL. B15 dropped the keys nothing read
+//   (TREES_TOTAL, TREE_SANITATION_N, TREE_WRONG_*, the summit's times and counts, ROAD_*, BCC_EVENT_DAYS and others; figs.py
+//   UNREAD_KEYS), with the still-wrong curve, the history's rows and calendar, the models' tree counts and the curve.
 import NUMBERS from '../../../../content/numbers.json'
 import FIGS from '../../../../content/story/loop.figs.json'
 import WORDS from '../../../../content/story/loop.json'
@@ -70,16 +70,7 @@ export interface FigNode {
   q_lead?: string; q_diff?: string
   /** A split on the time slot: the slots on each side. */
   slots?: { yes: HourBand[]; no: HourBand[] }
-  /** The share of the history's sanitation rows (60,480) that reach this node (the root 1.0; a split's two sides sum to it):
-   *  how the rows fall, true. Most rows are quiet and go "no" at the root. Absent if the simulator could not run. */
-  share?: number
   days?: { yes: string[]; no: string[] }
-}
-export interface FigRow {
-  place: string; place_id: string; agent: AgentId; slot: HourBand
-  /** The night, "2026-08-14". */
-  date: string
-  x: number[]; y: number | null
 }
 export interface LoopFigs {
   made_at: string
@@ -88,17 +79,9 @@ export interface LoopFigs {
   signals: { buckets: { id: BucketId; name: string; keys: string[] }[]; names: Record<string, string> }
   places: FigPlace[]
   history: {
-    from: string; to: string; days: number; places: number; reports: number; slots: number; rows_per_agent: number
-    test: { from: string; to: string; days: number }
-    calendar_source: string
-    festivals: { name: string; from: string; to: string; day: string }[]
-    monsoon: { from: string; to: string }
-    /** 180 days, in order. */
-    calendar: { date: string; monsoon: boolean; festival: string | null }[]
-    /** About 24 rows; x in `columns` order (the 18 signals); y is "reports that night" when known, else null. */
-    rows: FigRow[]
+    from: string; to: string; days: number; places: number; reports: number
+    /** The 18 signals' ids, in the model's order. */
     columns: string[]
-    rows_source?: string
     /** B15: six simulated Sanitation reports at the BCC Food Court, by figs.py's fixed rule, and tonight's row (round3). */
     samples?: HistRow[]
     samples_source?: string
@@ -108,15 +91,9 @@ export interface LoopFigs {
     model: string; index: number; nodes: FigNode[]
     /** B15: tonight's row's walk down this tree (round3.path). */
     path?: Round3['path']
-    /** Beat 4's "Still wrong", true: the model's Poisson deviance on all its history rows after each of its trees,
-     *  against the first tree's (1.0 down to about 0.58). One value per tree; absent if the simulator could not run. */
-    still_wrong?: number[]
-    still_wrong_source?: string
   }
   /** trained_for (B15): what the model is trained for and learned from, loop.json beat 4 `trained_<kind>`. */
-  models: { id: string; agent: AgentId | null; kind: 'demand' | 'ttf' | 'doubt'; trees: number; trained_for?: string }[]
-  trees_total: number
-  curve: { day: number; hits: number; of: number; rule: number; train: { from: string; to: string; days: number }; test: { from: string; to: string; days: number } }[]
+  models: { id: string; agent: AgentId | null; kind: 'demand' | 'ttf' | 'doubt'; trained_for?: string }[]
   /** B14: the summit night at BCC (C28, C29): written by figs.py from scripts/loop/room.mjs and the checkpoint read.
    *  `plan` is absent if the checkpoint read's parity failed. */
   summit?: Summit

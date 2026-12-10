@@ -7,9 +7,13 @@
 //   node scripts/loop/check.mjs URL [--size 1920x1080] [--shots DIR] [--wait MS] [--json]
 //   node scripts/loop/check.mjs --timing URL [--json]      gate M8: each step's length from the stage's own registry (the
 //        dev page's window.__scene.steps, which the store plays: loop/scenes/index.ts, a beat's module or its stub), its
-//        rate and hold from loop.json (what the store reads), the total at rate 1, the arrival's build (its life clock, the hook line last) and the closing
-//        page's build (its CSS build animations, from document.getAnimations(): the last finite one's end, and the time it
-//        was seen to settle). Exit 1 when the steps are not loop.json's, when they take more than 100 s at rate 1 (B15 C53; B14 allowed 115), or the closing page more than 8 s. It also counts the presses (N1): a step that holds ends a press, and the closing page is one more.
+//        rate and hold from loop.json (what the store reads), both totals (at rate 1, and on stage at the steps' rates), the
+//        arrival's build (its life clock, the hook line last) and the closing page's build (its CSS build animations, from
+//        document.getAnimations(): the last finite one's end, and the time it was seen to settle). Exit 1 when the steps are
+//        not loop.json's, when the on-stage total at loop.json's rates is over 100 s as printed, to the tenth (B15 C53: the
+//        founder's 5 minutes on stage; the total at rate 1 is reported, not judged, N8; B14 allowed 115 s at rate 1), or the
+//        closing page takes more than 8 s. It also counts the presses (N1): a step that holds ends a press, and the closing
+//        page is one more.
 //
 //   URL  the loop's dev page (http://localhost:5403/): each step is opened as ?beat=N&step=K&still (K from 1; the
 //        bar is not read), the arrival and the
@@ -45,7 +49,7 @@ const allowed = new Map(); // canonical value -> where it comes from
 const allow = (v, from) => { const c = canon(v); if (c !== null && !allowed.has(c)) allowed.set(c, from); };
 // Geometry and machinery never drawn as digits: the map's positions, the tree's raw thresholds and leaf sizes, made_at.
 // B15: a sample row's simulator index (`report`), the path's leaf in log units (`raw`) and its node ids (`node`) too.
-const SKIP = new Set(['x', 'y', 'u', 'v', 'at', 'leaf', 'made_at', 'id', 'yes', 'no', 'index', 'lat', 'lon', 'read', 'share', 'still_wrong', 'report', 'raw', 'node']);
+const SKIP = new Set(['x', 'y', 'u', 'v', 'at', 'leaf', 'made_at', 'id', 'yes', 'no', 'index', 'lat', 'lon', 'read', 'report', 'raw', 'node']);
 /** walkInto(put): a walk that puts every number it finds through `put`. pct: a chance (0 to 1) may be written as a percent. */
 const walkInto = (put) => {
   const w = (o, from, pct = false) => {
@@ -69,7 +73,6 @@ for (const v of Object.values(read('web/content/numbers.json'))) walk(String(v),
 const FIGS = read('web/content/story/loop.figs.json');
 const { summit, ...rest } = FIGS;
 walk(rest, 'loop.figs.json');
-for (const r of FIGS.history?.rows ?? []) { walk(r.x, 'loop.figs.json history.rows'); if (r.y !== null) walk(r.y, 'loop.figs.json history.rows'); }
 if (summit) {
   const { tonight, ...s } = summit;
   walk(s, 'loop.figs.json summit');
@@ -225,7 +228,8 @@ if (args.includes('--timing')) {
   const want = stepsN.reduce((a, n) => a + n, 0);
   const presses = steps.filter((s) => s.hold).length + 1;
   if (steps.length !== want) fails.push(`${steps.length} steps on the stage, loop.json has ${want}`);
-  if (total > LIMIT_MS) fails.push(`the steps take ${(total / 1000).toFixed(1)} s at rate 1, over ${LIMIT_MS / 1000} s`);
+  // judged on the on-stage total as printed (to the tenth), so a printed 100.0 s passes
+  if (Math.round(onStage / 100) / 10 > LIMIT_MS / 1000) fails.push(`the steps take ${(onStage / 1000).toFixed(1)} s on stage at the steps' rates, over ${LIMIT_MS / 1000} s`);
   if (closingMs > CLOSING_MS) fails.push(`the closing page builds in ${(closingMs / 1000).toFixed(1)} s, over ${CLOSING_MS / 1000} s`);
   if (asJson) console.log(JSON.stringify({ url: base.toString(), steps, total_ms: total, stage_ms: onStage, presses, arrival, closing, fails }, null, 1));
   else {
@@ -234,7 +238,7 @@ if (args.includes('--timing')) {
     for (const s of steps) {
       console.log(`  ${`${s.beat}.${s.step}`.padEnd(5)} ${String(s.id).padEnd(18)} ${(s.ms / 1000).toFixed(1).padStart(5)} s  ${String(s.rate).padStart(4)}  ${(s.stage_ms / 1000).toFixed(1).padStart(6)} s  ${s.hold ? 'hold ' : 'plays'}  ${s.stub ? 'stub' : 'its lane\'s'}`);
     }
-    console.log(`  total at rate 1: ${(total / 1000).toFixed(1)} s of motion in ${steps.length} steps (limit ${LIMIT_MS / 1000} s); on stage at the rates: ${(onStage / 1000).toFixed(1)} s; ${presses} presses from the arrival to the closing page`);
+    console.log(`  ${steps.length} steps: ${(total / 1000).toFixed(1)} s at rate 1; ${(onStage / 1000).toFixed(1)} s on stage at the steps' rates (limit ${LIMIT_MS / 1000} s on stage); ${presses} presses from the arrival to the closing page`);
     console.log(`  the arrival's build: ${arrival.life !== null && arrival.life !== undefined ? `${(Math.max(arrival.life, arrival.end) / 1000).toFixed(1)} s (its life clock: the hook line whole at ${(arrival.life / 1000).toFixed(2)} s; its CSS: ${(arrival.end / 1000).toFixed(1)} s)` : `the hook line not found or never whole; its CSS: ${(arrival.end / 1000).toFixed(1)} s`}`);
     console.log(`  the closing page's build: ${(closing.end / 1000).toFixed(1)} s by its ${closing.animations} animations, settled after ${(closing.settled / 1000).toFixed(1)} s (limit ${CLOSING_MS / 1000} s)`);
     console.log(fails.length ? `timing: FAIL: ${fails.join('; ')}` : 'timing: pass');
