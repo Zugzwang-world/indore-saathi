@@ -431,15 +431,22 @@ export function Fly({ text, x0, y0, x1, y1, t, at, dur = 1000, size = PT.head, t
 
 // ---- the ranked list ---------------------------------------------------------------------------------------------------
 
-/** A place on a RankList: a row's key, or a fold that stands for `n` rows drawn as thin lines. */
-export type RankSlot = string | { fold: number; key: string }
+/** A place on a RankList: a row's key, or a fold that stands for `fold` rows drawn as thin lines. KIT added: `gap` (units)
+ *  makes the slot an empty space that tall with no line drawn (it still stands for `fold` rows on the ranks; use fold 0
+ *  for a plain gap between two rows); `lines: false` keeps a fold's height and rows but draws no line. A gap in only one
+ *  order opens or closes as the rows move. */
+export type RankSlot = string | { fold: number; key: string; gap?: number; lines?: boolean }
+type FoldSlot = Exclude<RankSlot, string>
+/** A fold's or a gap's height on the list. */
+const slotH = (s: FoldSlot, foldH: number) => (s.gap !== undefined ? Math.max(0, s.gap) : (Math.min(12, Math.max(1, s.fold)) + 1) * foldH)
 /** Where a row sits right now, for its drawing. KIT added: `k` (its eased progress), `ordFrom` and `ordTo` (its place on
  *  each order counting the rows a fold stands for, from 0), `rank` (its rank now, when `first` is given: it ticks as the
  *  row passes the rows it climbs past), `held` (the `hold` row) and `o` (its opacity, already applied). */
 export interface RankPos { x: number; y: number; w: number; h: number; index: number; moving: boolean; k?: number; ordFrom?: number; ordTo?: number; rank?: number; held?: boolean; o?: number }
 /** Rows with a key each between two orders: at k = 0 every row is at its place in `from`, at k = 1 in `to`; in between
  *  each row slides between them (a row in only one order fades in or out at its place, or into the fold beside it). Folds
- *  draw as thin lines (one per row they stand for, at most 12) and slide too (a fold keeps its key across the orders).
+ *  draw as thin lines (one per row they stand for, at most 12) and slide too (a fold keeps its key across the orders); a
+ *  slot with `gap` is empty space, no line.
  *  `hold`: a row kept in view and drawn last (on top), on a plate so it passes cleanly over the rows it climbs past; the
  *  rows it passes make way one by one as it reaches them (`makeWay`). `k` may be a function of the row's key (or a fold's
  *  key), for a row that moves later than the rest. Moving rows draw over still ones. */
@@ -459,20 +466,22 @@ export interface RankListProps<R> {
   /** KIT: a plate behind the held row (default true) and behind every moving row (default true), so crossing rows read. */
   plate?: boolean
 }
-interface Laid { at: Map<string, number>; ord: Map<string, number>; folds: Map<string, { y: number; n: number; h: number }>; nextTo: Map<string, { fold: string; side: 'above' | 'below' }>; slots: RankSlot[] }
+interface Fold { y: number; n: number; h: number; lines: boolean; gap: boolean }
+interface Laid { at: Map<string, number>; ord: Map<string, number>; folds: Map<string, Fold>; nextTo: Map<string, { fold: string; side: 'above' | 'below' }>; slots: RankSlot[] }
 function layList(slots: RankSlot[], y: number, rowH: number, foldH: number): Laid {
-  const at = new Map<string, number>(), ord = new Map<string, number>(), folds = new Map<string, { y: number; n: number; h: number }>()
+  const at = new Map<string, number>(), ord = new Map<string, number>(), folds = new Map<string, Fold>()
   const nextTo = new Map<string, { fold: string; side: 'above' | 'below' }>()
   let cy = y, n = 0
   slots.forEach((s, i) => {
     if (typeof s === 'string') {
       at.set(s, cy); ord.set(s, n); cy += rowH; n += 1
+      // a row beside a fold (not a gap) slides into it, or out of it, when it is in one order only
       const a = slots[i + 1], b = slots[i - 1]
-      if (a && typeof a !== 'string') nextTo.set(s, { fold: a.key, side: 'above' })
-      else if (b && typeof b !== 'string') nextTo.set(s, { fold: b.key, side: 'below' })
+      if (a && typeof a !== 'string' && a.gap === undefined) nextTo.set(s, { fold: a.key, side: 'above' })
+      else if (b && typeof b !== 'string' && b.gap === undefined) nextTo.set(s, { fold: b.key, side: 'below' })
     } else {
-      const h = (Math.min(12, Math.max(1, s.fold)) + 1) * foldH
-      folds.set(s.key, { y: cy, n: s.fold, h }); cy += h; n += s.fold
+      const h = slotH(s, foldH)
+      folds.set(s.key, { y: cy, n: s.fold, h, lines: s.gap === undefined && s.lines !== false, gap: s.gap !== undefined }); cy += h; n += s.fold
     }
   })
   return { at, ord, folds, nextTo, slots }
@@ -482,8 +491,8 @@ function ordAt(L: Laid, yy: number, y: number, rowH: number, foldH: number): num
   let cy = y, n = 0
   for (const s of L.slots) {
     if (typeof s === 'string') { if (yy < cy + rowH / 2) return n; cy += rowH; n += 1 } else {
-      const h = (Math.min(12, Math.max(1, s.fold)) + 1) * foldH
-      if (yy < cy + h) return n + Math.floor(clamp01((yy - cy) / h) * s.fold)
+      const h = slotH(s, foldH)
+      if (h > 0 && yy < cy + h) return n + Math.floor(clamp01((yy - cy) / h) * s.fold)
       cy += h; n += s.fold
     }
   }
@@ -517,7 +526,9 @@ export function RankList<R>({ x, y, w, rowH, foldH = 6, rows, from, to, k, hold,
     const kk = glide(typeof k === 'function' ? kOf(fk) : kGlobal, 0, 1)
     const fy = fa && fb ? lerp(fa.y, fb.y, kk) : (fa ?? fb)!.y
     const n = fa && fb ? Math.round(lerp(fa.n, fb.n, kk)) : (fa ?? fb)!.n
-    const op = fa && fb ? 1 : fa ? 1 - kk : kk
+    // a gap, or a fold with lines: false, draws nothing; between the two, its lines fade
+    const lk = fa && fb ? lerp(fa.lines ? 1 : 0, fb.lines ? 1 : 0, kk) : (fa ?? fb)!.lines ? 1 : 0
+    const op = (fa && fb ? 1 : fa ? 1 - kk : kk) * lk
     if (op <= 0) return null
     const lines = Math.min(12, Math.max(1, n))
     return (
