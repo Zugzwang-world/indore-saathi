@@ -25,7 +25,7 @@ export const Q = {
   ask: 6150, // the question, large, alone before anything else moves (it settles smaller as the clouds come)
   arches: 7100, // Day 1's grey cloud forms round its one night
   archGap: 1700, // Day 90's cloud forms only as its thirteen land (lookR + 300): never an empty outline
-  nights: 7300, // Day 1's one night, out of the lantern
+  nights: 7300, // Day 1's one night, out of the lamp
   lookL: 7300, // the chief turns to Day 1
   day1: 11400, // the answer lands on both: Day 1's one report and one crew
   guesses: 9700,

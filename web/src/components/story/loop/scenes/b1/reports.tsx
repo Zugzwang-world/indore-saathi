@@ -18,8 +18,9 @@ import { railEdgeOnStage } from '../../engine/stage'
 /** The agent each report goes to (the dark road's goes to two; its card glows in Women safety's colour). */
 const AGENT_OF = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' } as const
 
-export const LEN = 8500
-export const FIGURE_AT = 8000
+// B15 (C53): 8,500 to 8,000; it plays on into 1.2, and its last half second only waited on the landed hold
+export const LEN = 8000
+export const FIGURE_AT = 7950
 export const KEYS = [800, 2950, 4600]
 const IDS = ['garbage', 'traffic', 'dark'] as const
 
@@ -131,7 +132,7 @@ export function evening(t: number, life: number, view: BccState['view']): BccSta
   }
 }
 
-/** Card `id` at t: its light (`bead`, 0..1 while it flies) and its card (where, its size on the frame, tilt, how open). */
+/** Card `id` at t: its light (`spark`, 0..1 while it flies) and its card (where, its size on the frame, tilt, how open). */
 export function cardAt(id: SummitReportId, t: number) {
   const f = FLIGHT[id]
   if (t < f.dip) return null
@@ -148,7 +149,7 @@ export function cardAt(id: SummitReportId, t: number) {
   x += (c.x - c.near.x) * back
   y += (c.y - c.near.y) * back
   const r = 0
-  return { x, y, s: c.near.s + (1 - c.near.s) * back, r, open, back, bead: Math.max(0, 1 - p * 4) }
+  return { x, y, s: c.near.s + (1 - c.near.s) * back, r, open, back, spark: Math.max(0, 1 - p * 4) }
 }
 
 /** The report's own opening words, for its slip in the hold (S1 list 3, item 1): word ranges of its text, joined by "…". */
@@ -215,7 +216,7 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
         const h = (206 * (1 - slip) + 70 * SLIP_S * slip) * c.s * (0.2 + 0.8 * c.open)
         // in the pull back the card leaves its place on an arc down to its word on the road, shrinking as it goes
         const W = { x: WORD_X[id], y: WORD_Y }
-        const Cn = c.bead >= 1 ? raw : {
+        const Cn = c.spark >= 1 ? raw : {
           x: Math.max(MARGIN.x + w / 2, Math.min(1600 - MARGIN.x - w / 2, raw.x)),
           y: Math.max(MARGIN.top + h / 2, Math.min(900 - MARGIN.bottom - h / 2, raw.y)),
         }
@@ -242,7 +243,7 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
         return (
           <g key={id} opacity={o * edge}>
             {/* The phone's warm light; hers, on the dark road, is the warmest thing in the hold. */}
-            <Glow x={P.x} y={P.y} r={LIGHT.glow.phone.r * (id === 'dark' ? 2.2 : 1) * Math.min(1, zNear / 1.5)} color={PHONE.onFace} k={LIGHT.glow.phone.k * Math.max(c.bead, (id === 'dark' ? 0.9 : 0.5) * thread)} />
+            <Glow x={P.x} y={P.y} r={LIGHT.glow.phone.r * (id === 'dark' ? 2.2 : 1) * Math.min(1, zNear / 1.5)} color={PHONE.onFace} k={LIGHT.glow.phone.k * Math.max(c.spark, (id === 'dark' ? 0.9 : 0.5) * thread)} />
             {/* A message of light: its agent's colour glowing softly behind it. */}
             {c.open > 0 && <Glow x={C.x} y={C.y} r={Math.max(w, h) * 0.75} color={AGENT_COLOR[AGENT_OF[id]]} k={0.5 * c.open} />}
             {thread > 0 && (
@@ -251,8 +252,8 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
                 <path d={`M${P.x} ${P.y} Q${P.x + (bottom.x - P.x) * 0.2} ${bottom.y + bow} ${bottom.x} ${bottom.y}`} stroke={col} strokeWidth={2.6} />
               </g>
             )}
-            {c.bead > 0 && (
-              <g opacity={c.bead}>
+            {c.spark > 0 && (
+              <g opacity={c.spark}>
                 <Glow x={raw.x} y={raw.y} r={LIGHT.glow.spark.r * 3} color={col} k={LIGHT.glow.spark.k} />
                 <circle cx={raw.x} cy={raw.y} r={9} fill={PHONE.screen} />
               </g>
@@ -307,8 +308,8 @@ export function CardSparks({ t, shots, view }: { t: number; shots: Shot[]; view:
         const [px, py] = CARD[id].phone
         return (
           <g key={id}>
-            {c.bead > 0 && <circle cx={c.x} cy={c.y} r={12 / z} fill={REPORT_LIGHT[id]} opacity={c.bead} />}
-            <circle cx={px} cy={py} r={8 / z} fill={PHONE.screen} opacity={Math.max(c.bead, 0.4)} />
+            {c.spark > 0 && <circle cx={c.x} cy={c.y} r={12 / z} fill={REPORT_LIGHT[id]} opacity={c.spark} />}
+            <circle cx={px} cy={py} r={8 / z} fill={PHONE.screen} opacity={Math.max(c.spark, 0.4)} />
           </g>
         )
       })}

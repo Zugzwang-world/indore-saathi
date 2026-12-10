@@ -161,7 +161,7 @@ export function MemorySky({ view, k = 1 }: { view: View; uid: string; k?: number
 /**
  * The memory is one ribbon, beat 3's, wrapped round the loop: it comes in with the loop as it grows (sweeping round from
  * the History stop), never beside a wall. BCC's thirteen event nights are larger window pictures, warm and picked out;
- * every other night is a small dim bead.
+ * every other night is a small dim mark.
  */
 const EVENT_K = 4.6
 function placeOf(i: number, t: number): { x: number; y: number; s: number; o: number } {
@@ -233,12 +233,12 @@ function HistoryStack({ t }: { t: number }): ReactElement {
 /** The memory round the loop, the lap of light, and tonight flying into it. */
 export function Memory({ t, life, view, uid }: { t: number; life: number; view: View; uid: string }): ReactElement {
   const placed = NIGHTS.filter((n) => !n.tonight).map((n) => ({ n, at: placeOf(n.i, t) }))
-  placed.sort((a, b) => a.at.s - b.at.s) // the event nights over the beads
+  placed.sort((a, b) => a.at.s - b.at.s) // the event nights over the others
   const nights = placed.map(({ n, at }) => {
     const passAt = lapAt(n.i)
     const pass = Math.max(0, 1 - Math.abs(t - passAt) / 260)
     const gold = n.size > 0
-    // Each turn of the light leaves a few more beads lit (brief 1.2): about one in four once it has passed.
+    // Each turn of the light leaves a few more nights lit (brief 1.2): about one in four once it has passed.
     const lit = gold ? 0.9 : 0.5 + 0.35 * pass // ART: the other nights at k 0.5; void after
     const flare = Math.max(ripple(n.i, t), gold ? 0.35 + pass * (n.size === 3 ? 1.3 : 0.9) : 0.4 * pass)
     const tw = gold && life > 0 && t >= M.figure ? 0.05 * sway(n.i, life, 0.6) : 0 // only the event nights twinkle (frame budget)
@@ -264,5 +264,3 @@ export function Memory({ t, life, view, uid }: { t: number; life: number; view: 
   )
 }
 
-/** Tonight's name: beat 3's word for it (its wall labels tonight's rows the same way). */
-const TONIGHT = sayIn(3, 'tonight')

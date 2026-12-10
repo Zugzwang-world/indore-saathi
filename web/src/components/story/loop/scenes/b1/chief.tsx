@@ -36,6 +36,12 @@ export const SHOTS: Shot[] = [
 export const CHIEF = { x: 800, y: -230, s: 1.35 }
 /** Addendum A: the poster's lens, and the four that wait as a back rank either side of the chief (world units). */
 const POSTER_AT = 5300
+/** B15 (C46, R66): at the end of 1.2 the jam's and the dark road's cards and their agents step back to about 40%; the bins
+ *  card and Sanitation stay bright, and one label lands: "We follow this one." */
+const FOLLOW_AT = 6150
+const FOLLOW_DIM = 0.6
+/** How far a card's things step back at u (1 the bins, the one we follow). */
+const keepOf = (u: number, id: SummitReportId) => (id === 'garbage' ? 1 : 1 - FOLLOW_DIM * phase(u, FOLLOW_AT, 500, 'inOut'))
 const BACK: Partial<Record<AgentId, { x: number; y: number }>> = {
   water: { x: 434, y: -385 }, roads: { x: 601, y: -385 }, emergency: { x: 1070, y: -385 }, event_ops: { x: 1261, y: -385 },
 }
@@ -178,7 +184,7 @@ function Taker({ g, card, u, life }: { g: (typeof AGENTS)[number]; card: SummitR
   const hop = Math.sin(Math.PI * phase(u, land, 260, 'out'))
   const holds = u >= land
   // a step below the chief (ART, 00:35): an agent lights to 0.7 when its card lands, never to full
-  // its lantern flares on the catch, then settles a step below the chief
+  // its lamp flares on the catch, then settles a step below the chief
   const lit = track(u, [[land - 100, 0], [land + 120, 1, 'out'], [land + 650, 0.7, 'inOut']])
   const lean = (g.x < 800 ? 1 : -1) * (5 * reach * (1 - phase(u, land + 100, 300, 'inOut')))
   // it wakes as the chief turns to it (reads its card): eyes on, a small stretch
@@ -274,7 +280,7 @@ export function OneChief(a: SceneArgs) {
             const top = h.y - 190
             const d = `M${h.x.toFixed(1)} ${h.y.toFixed(1)} C${h.x.toFixed(1)} ${top.toFixed(1)} ${e.x.toFixed(1)} ${top.toFixed(1)} ${e.x.toFixed(1)} ${e.y.toFixed(1)}`
             return (
-              <g key={ag} fill="none" strokeLinecap="round" opacity={holdK}>
+              <g key={ag} fill="none" strokeLinecap="round" opacity={holdK * keepOf(u, id)}>
                 <path d={d} stroke={REPORT_LIGHT[id]} strokeWidth={22} opacity={0.16} />
                 <path d={d} stroke={REPORT_LIGHT[id]} strokeWidth={6} opacity={0.6} />
               </g>
@@ -298,12 +304,14 @@ export function OneChief(a: SceneArgs) {
             </g>
           )
         })}
-        {/* His own mint lantern light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
+        {/* His own mint lamp light (pool, head, shoulders, hands) is CAST-T's Chief's own, as at the loop's centre. */}
         <Chief o={phase(u, 0, 220, 'out')} x={GATE_LAMP.x + (CHIEF.x - GATE_LAMP.x) * rise} y={GATE_LAMP.y + 252 * S0 + (CHIEF.y - GATE_LAMP.y - 252 * S0) * rise} s={S0 + (CHIEF.s - S0) * rise} pose={{ ...thrown, glow: (chief.glow ?? 0.7) + 0.08 * (0.5 + 0.5 * sway(5, a.life, 0.25)) }} />
         {named > 0 && (
           <>
             <Label x={CHIEF.x - 100} y={CHIEF.y - 300} text={a.say('chief')} size={44} anchor="end" o={named * (1 - holdK)} />
-            <Label x={CHIEF.x + 4} y={CHIEF.y + 52} text={a.say('chief')} size={44} anchor="middle" o={named * holdK} />
+            <Label x={CHIEF.x + 4} y={CHIEF.y + 52} text={a.say('chief')} size={44} anchor="middle" o={named * holdK * (1 - phase(u, FOLLOW_AT, 400, 'inOut'))} />
+            {/* B15: his name steps up beside his head, so "We follow this one." has the place over the bins card */}
+            <Label x={CHIEF.x + 105} y={CHIEF.y - 330} text={a.say('chief')} size={44} anchor="start" o={named * phase(u, FOLLOW_AT, 400, 'inOut')} />
           </>
         )}
         {AGENTS.filter((g) => g.front).map((g, i) => {
@@ -315,7 +323,7 @@ export function OneChief(a: SceneArgs) {
           const sq = 0.09 * Math.sin(Math.PI * phase(u, at + 280, 240, 'out'))
           const rim = phase(u, PLAN[card].land - 100, 200, 'out') * (1 - 0.6 * phase(u, PLAN[card].land + 300, 600, 'inOut'))
           return (
-            <g key={g.id}>
+            <g key={g.id} opacity={keepOf(u, card)}>
               {rim > 0 && <Glow x={g.x} y={g.y - 80 * g.s} r={130 * g.s} color={AGENT_COLOR[g.id]} k={0.55 * rim} />}
               <g opacity={phase(u, at, 140, 'out')} transform={`translate(${g.x} ${g.y + 90 * (1 - up)}) scale(${1 + sq} ${1 - sq}) translate(${-g.x} ${-g.y})`}>
                 <Taker g={g} card={card} u={u} life={a.life} />
@@ -419,8 +427,10 @@ function Flow({ a, u }: { a: SceneArgs; u: number }) {
         const g = at(ag), H = F(g.x + 30 * g.s, g.y - 46 * g.s)
         const up = 0 * i
         const w = slipW(ag, id), h = slipH(ag), two = SLIP[ag]
+        const keep = keepOf(u, id), ours = id === 'garbage' ? phase(u, FOLLOW_AT, 500, 'inOut') : 0
         return (
-          <g key={ag} transform={`translate(${H.x.toFixed(1)} ${(H.y - up).toFixed(1)})`}>
+          <g key={ag} transform={`translate(${H.x.toFixed(1)} ${(H.y - up).toFixed(1)})`} opacity={keep}>
+            {ours > 0 && <Glow x={0} y={0} r={w * 0.8} color={REPORT_LIGHT.garbage} k={0.55 * ours} />}
             {up > 0 && <path d={`M0 34 V${34 + up}`} stroke="#9C8668" strokeWidth={4} />}
             <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={3} fill={PAPER.base} />
             <rect x={-w / 2} y={-h / 2} width={8} height={h} fill={REPORT_LIGHT[id]} />
@@ -431,14 +441,24 @@ function Flow({ a, u }: { a: SceneArgs; u: number }) {
         )
       })}
       {line && <Label x={800} y={864} text={line} size={40} anchor="middle" o={phase(u, POSTER_AT + 900, 500, 'out')} />}
+      <Follow a={a} u={u} F={F} />
     </g>
   )
 }
 
-/** Where the dark road's card sits on the last frame (in Women safety's hands): beat 2 opens on it. */
+/** B15: "We follow this one." (loop.json beat 1 `follow`), amber, landing on the bins card as the others step back. It
+ *  sits just over the card in Sanitation's hands, right of his face, where his name stood (it steps up beside his head). */
+function Follow({ a, u, F }: { a: SceneArgs; u: number; F: (x: number, y: number) => { x: number; y: number } }) {
+  const k = phase(u, FOLLOW_AT + 250, 450, 'out')
+  if (k <= 0) return null
+  const g = at('sanitation'), H = F(g.x + 30 * g.s, g.y - 46 * g.s)
+  return <Label x={H.x + 27} y={H.y - slipH('sanitation') / 2 - 27} text={a.say('follow')} size={40} tone="amber" anchor="start" o={k} />
+}
+
+/** Where the bins card sits on the last frame (in Sanitation's hands): B15's thread, the one report beat 2 opens on. */
 export function handOut() {
   const lens = lensAt(LEN, SHOTS)
-  const h = handOf('women_safety')
-  const p = onFrame(lens, 0.5, h.x, h.y)
+  const g = at('sanitation')
+  const p = onFrame(lens, 0.5, g.x + 30 * g.s, g.y - 46 * g.s)
   return { x: Math.round(p.x), y: Math.round(p.y), s: Math.round(p.z * HOLD_S * 1000) / 1000 }
 }
