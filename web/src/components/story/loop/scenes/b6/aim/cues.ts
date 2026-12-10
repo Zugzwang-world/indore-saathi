@@ -13,7 +13,11 @@ export const NOW = safe(() => fig('YEAR_NOW'))
 export const THEN = safe(() => fig('YEAR_HORIZON'))
 
 /** The three pairs, today → 2036 (loop.json beat 6 pair1_now .. pair3_then; C77: 2036 is an aim in words, no number). */
-export const PAIRS: [string, string][] = [1, 2, 3].map((i) => [s6(`pair${i}_now`), s6(`pair${i}_then`)])
+export const PAIRS: [string, string][] = [
+  [s6('pair1_now'), s6('pair1_then')],
+  [s6('pair2_now'), s6('pair2_then')],
+  [s6('pair3_now'), s6('pair3_then')],
+]
 
 /** Press 10 at most 7 s at rate 1 (lead, 00:28). "Our aim" is the header row of the pairs table; the two column heads
  *  (2026, 2036) land with the first pair; the pairs land 1.4 s apart (lead, 00:34). Every write is 450 ms on the 100 ms
