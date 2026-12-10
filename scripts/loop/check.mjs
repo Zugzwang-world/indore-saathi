@@ -441,7 +441,8 @@ const wordsOfScreen = async (name, id) => {
   let legends = 0, total = 0;
   const legendRuns = [];
   for (const r of runs) {
-    if (r.where === 'foot' || r.where === 'other' || ALLOW.has(r.s)) continue;
+    // a sample sentence wrapped over several lines arrives as pieces: a piece of an allowed text is allowed
+    if (r.where === 'foot' || r.where === 'other' || ALLOW.has(r.s) || [...ALLOW].some((a) => a.includes(r.s))) continue;
     const n = labelWords(r.s);
     if (r.where === 'band') { if (!r.title && n > 8) fails.push(`the band's line has ${n} words: "${r.s}"`); continue; }
     if (r.row) continue; // a table row's cells
