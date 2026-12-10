@@ -81,6 +81,8 @@ export function HomeSparks({ u, life, view, shots, fixed, words, past }: { u: nu
       })}
       {show > 0 && (
         <g opacity={show}>
+          {/* a dark ground under the row, so its parts read against the hall's lit glass */}
+          <rect x={x0 - 104} y={ROW.y - ROW.h / 2 - 12} width={w + 120} height={ROW.h + 24} rx={8} fill="#0D111C" opacity={0.72} />
           {Array.from({ length: n - 1 }, (_, i) => {
             const on = i < past, p = slot(i)
             return <rect key={i} x={p.x} y={p.y} width={ROW.pw} height={ROW.h} rx={2} fill={on ? C.accent : 'none'} stroke={on ? C.accent : alpha(C.fg, 0.3)} strokeWidth={1.5} />

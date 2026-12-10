@@ -18,8 +18,9 @@ import { railEdgeOnStage } from '../../engine/stage'
 /** The agent each report goes to (the dark road's goes to two; its card glows in Women safety's colour). */
 const AGENT_OF = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' } as const
 
-export const LEN = 8500
-export const FIGURE_AT = 8000
+// B15 (C53): 8,500 to 8,000; it plays on into 1.2, and its last half second only waited on the landed hold
+export const LEN = 8000
+export const FIGURE_AT = 7950
 export const KEYS = [800, 2950, 4600]
 const IDS = ['garbage', 'traffic', 'dark'] as const
 

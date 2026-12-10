@@ -445,7 +445,8 @@ function Figures({ t, say, order }: { t: number; say: (k: string) => string; ord
         if (!a) return null
         const o = shown(t, a.t, 360)
         if (k !== 'crowd') {
-          return <Label key={k} x={a.p[0]} y={a.p[1]} size={FIG_SIZE.rest[0]} anchor={a.anchor} o={o}>{`${say(`${word(k)}_name`)} ${say(`${word(k)}_x`)}`}</Label>
+          // B15 (C54): the bins are our report's thread, so their figure is the amber one, at the lead's size
+          return <Label key={k} x={a.p[0]} y={a.p[1]} size={k === 'garbage' ? FIG_SIZE.lead[0] : FIG_SIZE.rest[0]} tone={k === 'garbage' ? 'amber' : undefined} anchor={a.anchor} o={o}>{`${say(`${word(k)}_name`)} ${say(`${word(k)}_x`)}`}</Label>
         }
         const [l1, l2] = twoLines(say(k))
         const z = FIG_SIZE.lead
