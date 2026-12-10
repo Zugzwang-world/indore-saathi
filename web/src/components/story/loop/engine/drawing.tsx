@@ -1,10 +1,12 @@
-// The loop's drawing (B13 ENGINE): one beat drawn at its own ms into a box whose viewBox always shows the safe area.
+// The loop's drawing (B14 ENGINE): one beat drawn at its own ms into a box. The box may be larger than where the action
+// goes (it runs behind the band and under the story's rail, so the picture meets the window's edges): stageView puts the
+// safe area inside the clear part of the box and extends the viewBox over the rest.
 import { Component, useLayoutEffect, useState, type ErrorInfo, type ReactNode } from 'react'
-import type { Thread } from '../data'
+import { summit } from '../data'
 import { fig, say } from '../figs'
-import { C, viewFor, type View } from './kit'
-import { beatOf, type LoopState } from './store'
-import type { SceneArgs } from './types'
+import { C, SAFE_H, SAFE_W, viewFor, type View } from './kit'
+import { beatOf } from './store'
+import type { SceneArgs, StageView } from './types'
 
 /** A beat that throws draws nothing (dev: its error, in words) and the stage goes on. */
 class BeatBoundary extends Component<{ at: number; children: ReactNode }, { error?: string }> {
@@ -15,7 +17,7 @@ class BeatBoundary extends Component<{ at: number; children: ReactNode }, { erro
   render() {
     if (this.state.error) {
       return import.meta.env.DEV ? (
-        <text x={600} y={450} textAnchor="middle" fontSize={28} fill={C.kind.safety}>Beat {this.props.at}: {this.state.error.slice(0, 90)}</text>
+        <text x={SAFE_W / 2} y={SAFE_H / 2} textAnchor="middle" fontSize={28} fill={C.kind.safety}>Beat {this.props.at}: {this.state.error.slice(0, 90)}</text>
       ) : null
     }
     return this.props.children
@@ -40,15 +42,41 @@ export function useBox<T extends Element>(): [(el: T | null) => void, [number, n
   return [setEl, size]
 }
 
-/** One beat drawn at its own ms `t` into a box: the SVG whose viewBox always shows the beat's 1200 x 900 safe area. */
-export function BeatDrawing(p: { at: number; t: number; thread: Thread; view: View; uid: string; className?: string }) {
+/**
+ * The view for a w x h px box whose clear part (where the action and the words go) leaves `inset` px at the left (the
+ * rail), the top (the band) and the bottom (the model's label). The safe area is as large as the clear part allows, centred
+ * in it; the viewBox covers the whole box. `s`: px per safe-area unit.
+ */
+export function stageView(w: number, h: number, inset: { l?: number; t?: number; b?: number } = {}): StageView {
+  const base = viewFor(w, h)
+  if (w <= 0 || h <= 0) return { view: base, s: 1 }
+  const l = inset.l ?? 0
+  const t = inset.t ?? 0
+  const b = inset.b ?? 0
+  const rw = Math.max(1, w - l)
+  const rh = Math.max(1, h - t - b)
+  const s = Math.min(rw / SAFE_W, rh / SAFE_H)
+  const px0 = l + (rw - SAFE_W * s) / 2
+  const py0 = t + (rh - SAFE_H * s) / 2
+  const view: View = { ...base, x: -px0 / s, y: -py0 / s, w: w / s, h: h / s }
+  return { view, s }
+}
+
+/** A point in safe-area units to px in the box drawn with view `v`. */
+export const toPx = (v: View, boxW: number, x: number, y: number): [number, number] => {
+  const k = boxW / v.w
+  return [(x - v.x) * k, (y - v.y) * k]
+}
+
+/** One beat drawn at its own ms `t` (and life ms `life`) into an SVG whose viewBox is `view`. */
+export function BeatDrawing(p: { at: number; t: number; step: number; life: number; view: View; uid: string; className?: string }) {
   const b = beatOf(p.at)
   const v = p.view
   const args: SceneArgs | null = b
-    ? { t: p.t, view: v, uid: p.uid, thread: p.thread, fig, say: (key: string) => say(p.at, key) }
+    ? { t: p.t, life: p.life, step: p.step, view: v, uid: p.uid, summit, fig, say: (key: string) => say(p.at, key) }
     : null
   return (
-    <svg className={p.className ?? 'lp-svg'} viewBox={`${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`} aria-hidden="true">
+    <svg className={p.className ?? 'lp-svg'} viewBox={`${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       {b && args && (
         <BeatBoundary at={p.at}>
           <b.Scene {...args} />
@@ -57,18 +85,3 @@ export function BeatDrawing(p: { at: number; t: number; thread: Thread; view: Vi
     </svg>
   )
 }
-
-/** The scene box: the beat on screen, drawn at the stage's time, with its hairline. */
-export function SceneBox(p: { thread: Thread; at: number; t: number; state: LoopState; uid?: string }) {
-  const [ref, [w, h]] = useBox<HTMLDivElement>()
-  const view = viewFor(w, h)
-  const b = beatOf(p.at)
-  const left = b ? 1 - p.t / b.duration : 0
-  return (
-    <div ref={ref} className="lp-scene" data-beat={p.at} data-state={p.state}>
-      {w > 0 && b && <BeatDrawing at={p.at} t={p.t} thread={p.thread} view={view} uid={p.uid ?? `lp${p.at}`} />}
-      <div className="lp-hair" aria-hidden="true"><i style={{ transform: `scaleX(${left.toFixed(4)})` }} /></div>
-    </div>
-  )
-}
-

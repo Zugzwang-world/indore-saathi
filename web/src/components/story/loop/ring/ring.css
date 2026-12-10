@@ -1,0 +1,38 @@
+/* The loop (B14 LOOP). A stop of the large loop is a button: it brightens under the pointer and shows its focus. The newest
+   year mark warms up like a lamp (the closing page): a CSS animation, so the capture sets it to each frame's time. */
+.lr .lr-click { cursor: pointer; outline: none; }
+.lr .lr-click:hover, .lr .lr-click:focus-visible { filter: brightness(1.18); }
+.lr .lr-click:focus-visible .lr-hit { stroke: #FFE2A8; stroke-width: 4; stroke-dasharray: 10 8; }
+.lr .lr-lightnow { animation: lr-warm 1300ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes lr-warm {
+  0% { opacity: 0; }
+  18% { opacity: 0.75; }
+  26% { opacity: 0.2; }
+  40% { opacity: 0.9; }
+  48% { opacity: 0.55; }
+  70% { opacity: 1; }
+  100% { opacity: 1; }
+}
+.lr .lr-sunrise { animation: lr-sunrise 2600ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes lr-sunrise { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lr .lr-lightnow, .lr .lr-sunrise { animation: none; } }
+
+/* The horizon (skyline.tsx), the closing page only: the sky goes from indigo to peach, top down, over 1.5 s; the sun's
+   rim rises above the horizon; the night windows go out one by one. Each carries its own delay; the capture sets them. */
+.lk-sky { animation: lk-sky 1500ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+.lk-sun { animation: lk-sun 2600ms cubic-bezier(0.2, 0, 0, 1) both; }
+.lk-out { animation: lk-out 700ms ease-in both; }
+@keyframes lk-sky { from { opacity: 0; transform: scaleY(0.12); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+.lk-sky { transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes lk-sun { from { transform: translateY(110px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@keyframes lk-out { from { opacity: 0.75; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lk-sky, .lk-sun { animation: none; }
+  .lk-out { animation: none; opacity: 0; }
+}
+
+/* Sunrise (the closing page): the sun's warm light catches the top edge of every station, as a tight rim. */
+.lr-sunlit { filter: drop-shadow(0 -3px 0 rgba(255, 217, 154, 0.9)); }
+.lr-sunlit-in { animation: lr-sunlit 2600ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes lr-sunlit { from { filter: drop-shadow(0 -3px 0 rgba(255, 217, 154, 0)); } to { filter: drop-shadow(0 -3px 0 rgba(255, 217, 154, 0.9)); } }
+@media (prefers-reduced-motion: reduce) { .lr-sunlit-in { animation: none; } }

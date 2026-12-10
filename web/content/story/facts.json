@@ -1,13 +1,13 @@
 [
   {
     "id": "cleanest",
-    "text_en": "Ranked India's cleanest city since 2016",
-    "text_hi": "2016 से भारत का सबसे स्वच्छ शहर",
-    "source": "Indore Municipal Corporation, Tourism page, read 29 Nov 2026",
-    "url": "https://www.imcindore.mp.gov.in/tourism",
-    "checked": "29 Nov 2026",
-    "quote": "It is consistently ranked as the cleanest city in India since 2016.",
-    "note": "Read word for word on the rendered page (and in its data) on 29 Nov 2026. IMC's own Our Achievements page (https://www.imcindore.mp.gov.in/our-achievement) tells it differently: Indore ranked 25th in 2016 and has been ranked India's cleanest city seven years in a row, so the first cleanest year there is 2017. The line follows the Tourism page as asked; \"seven years in a row\" is the safer wording if a judge checks."
+    "text_en": "Ranked India's cleanest city seven years in a row",
+    "text_hi": "लगातार सात साल भारत का सबसे स्वच्छ शहर रहा",
+    "source": "Indore Municipal Corporation, Our Achievements page, read 9 Dec 2026",
+    "url": "https://www.imcindore.mp.gov.in/our-achievement",
+    "checked": "9 Dec 2026",
+    "quote": "It has been Ranked as India’s Cleanest City SEVEN Years in a row.",
+    "note": "B14 C41: the Tourism page's \"since 2016\" is no longer current (Nov 2026), so the fact now follows IMC's own Our Achievements page, read on the rendered page on 9 Dec 2026: Indore ranked 25th in 2016 and has been ranked India's cleanest city seven years in a row. Past tense; it claims no rank for today."
   },
   {
     "id": "indore311",

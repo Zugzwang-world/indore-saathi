@@ -1,99 +1,94 @@
-/* Chapter 6, the loop (B13 ENGINE): one stage, one dial, six beats, then the future page. Nothing scrolls inside it.
-   Every word on the stage is 18 px or more at 1280x720. The look's tokens only (styles.css). */
+/* Chapter 6, the loop (B14 ENGINE): one stage. The arrival; six beats stepped by hand under a band; the closing page.
+   Nothing scrolls inside it. Every word on the stage is 18 px or more at 1280x720. The page's tokens (styles.css). */
 .lp-root { position: relative; height: 100%; min-height: 0; }
-.lp-stage { overflow: hidden; }
+/* The stage stands on the ground (#17112A): the arrival box's edge fades to it, so what lies behind the head must be the
+   same, whatever page wraps the stage (a .story glow behind it made a seam at the box's left edge). */
+.lp-stage { overflow: visible; background: var(--bg); }
 
-/* The chapter's head: on the arrival, on the left; it steps aside when beat 1 starts. */
-.lp-head { position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 28px 0 0; box-sizing: border-box; transition: opacity 450ms ease, transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-.lp-head.aside { opacity: 0; transform: translateX(-48px); pointer-events: none; }
+/* The scene: the whole stage, back under the story's rail to the window's edge (left and width set inline). It clips. */
+.lp-scenebox { position: absolute; z-index: 0; top: 0; bottom: 0; overflow: hidden; contain: strict; }
+.lp-svg { display: block; width: 100%; height: 100%; }
+/* The hand-off: the last beat's end frame over the next beat's first 300 ms (opacity and move set inline from t). */
+/* A beat's slot (LoopPanel's Slot): live, pre (the next beat mounted ahead, drawing nothing, its CSS animations held at
+   their start) or leaving (the hand-off, over the live beat and under the edge). */
+.lp-slot { position: absolute; inset: 0; }
+.lp-slot-pre { visibility: hidden; pointer-events: none; }
+.lp-slot-pre * { animation-play-state: paused !important; }
+.lp-futurebox.lp-pre { visibility: hidden; pointer-events: none; }
+.lp-futurebox.lp-pre, .lp-futurebox.lp-pre * { animation-play-state: paused !important; }
+.lp-slot-leaving { z-index: 1; pointer-events: none; will-change: opacity, transform; }
+.lp-scenebox > .lp-edge { z-index: 2; }
+/* Leaving, its pictures show without their words and the words layer (a clone made at the hold) shows only the words. */
+.lp-slot-leaving > svg text { visibility: hidden; }
+.lp-slot-words { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.lp-slot-words.on text, .lp-slot-words.on text * { visibility: visible; }
+/* The floating Ring letting its words go (1.1's first WORDS_OUT_MS): --lp-w scales its names' fill and halo. */
+.lp-ring.lp-wout text { fill-opacity: var(--lp-w); stroke-opacity: calc(0.85 * var(--lp-w)); }
+/* ART's skin, laid once by the stage (engine/skin.tsx): the edge over each box, the grain over the whole stage. Each on
+   its own layer (will-change), so the scene's repaint every frame never repaints them. */
+.lp-edge { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+.lp-grain { position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; right: 0; will-change: transform; }
+
+/* The band: the thumbnail's place on the left, the beat's title and the step's line, a mark per step; a hairline under it.
+   At most a seventh of the stage's height (--lp-band, set inline). The scene runs behind it. */
+.lp-band { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: var(--lp-band); box-sizing: border-box;
+  display: flex; align-items: center; gap: 22px; padding: 0 clamp(20px, 2.4vw, 40px) 0 calc(var(--lp-thumb) + 40px);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 78%, transparent) 0%, color-mix(in srgb, var(--bg) 46%, transparent) 70%, transparent 100%);
+  pointer-events: none; }
+.lp-band-words { flex: 1; min-width: 0; animation: lp-in 360ms ease both; }
+.lp-title { margin: 0; font: 900 clamp(24px, 2.1vw, 42px)/1.06 var(--font-display); letter-spacing: -0.02em; color: var(--fg); text-wrap: balance;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 18px var(--bg); }
+.lp-line { margin: 4px 0 0; font: 700 clamp(18px, 1.3vw, 25px)/1.3 var(--font-text); color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 14px var(--bg); }
+.lp-marks { flex: none; list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; align-items: center; }
+.lp-marks li { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fg) 45%, transparent); transition: background 300ms ease, transform 300ms ease; }
+.lp-marks li.done { background: color-mix(in srgb, var(--fg) 60%, transparent); box-shadow: none; }
+.lp-marks li.on { background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent); transform: scale(1.25); }
+.lp-hair { position: absolute; left: calc(var(--lp-thumb) + 40px); right: clamp(20px, 2.4vw, 40px); bottom: 6px; height: 2px; border-radius: 2px; background: transparent; overflow: hidden; }
+.lp-hair i { display: block; height: 100%; background: var(--accent2); transform-origin: left center; opacity: 0.8; }
+
+/* The one Ring: its box set inline from k (thumbnail in the band, large on the arrival, in beat 6 and on the closing page). */
+.lp-ring { position: absolute; z-index: 3; }
+.lp-ring.small { cursor: pointer; }
+.lp-ring > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* The arrival: the chapter's head on the left; LOOP's Arrival on the right. "Start" bright, "Do it for me" quiet. */
+.lp-head { position: absolute; z-index: 4; left: 0; top: 0; bottom: var(--lp-foot); display: flex; align-items: center; padding: 0 28px 0 clamp(16px, 2vw, 32px); box-sizing: border-box; animation: lp-in 400ms ease both; }
 .lp-copy.s-copy { position: static; }
 .lp-copy .s-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.lp-copy .s-actions .btn.s-do-btn { background: transparent; color: var(--fg); border-color: color-mix(in srgb, var(--fg) 30%, transparent); box-shadow: none; }
+.lp-copy .s-actions .btn.s-do-btn:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.lp-arrivalbox { position: absolute; z-index: 1; top: 0; right: 0; bottom: var(--lp-foot); animation: lp-in 400ms ease both; }
 
-/* The beat: its title and line over its scene; the hairline under it. */
-.lp-beat { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; transition: left 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-.lp-arrival .lp-beat, .lp-future .lp-beat { opacity: 0; pointer-events: none; }
-.lp-words { flex: none; padding: clamp(16px, 2.4vh, 32px) 8px 0; animation: lp-in 400ms ease both; }
-.lp-centre .lp-words { text-align: center; }
-.lp-title { margin: 0; font: 900 clamp(28px, 2.5vw, 48px)/1.08 var(--font-display); letter-spacing: -0.02em; color: var(--fg); text-wrap: balance; }
-.lp-line { margin: 6px 0 0; font: 600 clamp(18px, 1.35vw, 26px)/1.35 var(--font-text); color: var(--muted); text-wrap: pretty; }
-.lp-scenebox { position: relative; flex: 1; min-height: 0; }
-.lp-scene { position: absolute; inset: 0; animation: lp-in 300ms ease both; }
-.lp-svg { display: block; width: 100%; height: 100%; }
-.lp-hair { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
-.lp-hair i { display: block; height: 100%; background: var(--accent2); transform-origin: left center; opacity: 0.75; }
-.lp-scene[data-state='held'] .lp-hair { opacity: 0; transition: opacity 600ms ease 300ms; }
+/* The closing page fills the stage above the label. */
+.lp-futurebox { position: absolute; z-index: 1; left: 0; right: 0; top: 0; bottom: var(--lp-foot); animation: lp-in 400ms ease both; }
 
-/* The dial: the ring in SVG, its names in HTML round it. */
-.lp-dialwrap { position: absolute; z-index: 2; transition: left 650ms cubic-bezier(0.2, 0.7, 0.2, 1), top 650ms cubic-bezier(0.2, 0.7, 0.2, 1), width 650ms cubic-bezier(0.2, 0.7, 0.2, 1), height 650ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 400ms ease; }
-.lp-future .lp-dialwrap { opacity: 0; pointer-events: none; }
-/* Beat 6 draws its own loop: the dial fades out where it stands while beat 6's ring fades in at its own place, and the
-   scene takes the whole stage at once (beat 5's poster fades in its old box, .lp-leavebox). The model's label moves to a
-   strip under the scene, one line, never over the drawing. */
-.lp-centre .lp-dialwrap { opacity: 0; pointer-events: none; transition: opacity 200ms ease-out; }
-/* No frame shows two rings: beat 6's drawing (its own ring at kit.ts DIAL6) comes in only once the dial has gone. */
-.lp-centre .lp-scene { animation: lp-in 300ms ease 200ms both; }
-.lp-centre .lp-beat { transition: none; }
-.lp-leavebox { position: absolute; z-index: 1; pointer-events: none; }
-/* Beat 5's token riding the ring's last arc back to Report (engine/ride.tsx), over the scene and the dial. */
-.lp-ride { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.lp-stop.back { color: var(--accent); }
-.lp-strip { flex: none; margin: 0; padding: 6px 8px 12px; font: 600 19px/1.3 var(--font-text); color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: lp-in 400ms ease 600ms both; }
-.lp-dial { position: absolute; inset: 0; }
-.lp-dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.lp-dial-light { animation: lp-orbit 30s linear infinite; }
-.lp-dial.playing .lp-dial-light { animation-play-state: paused; }
-@keyframes lp-orbit { to { transform: rotate(360deg); } }
+/* The model's label: one line of HTML text at the foot of the stage, always. */
+.lp-foot { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--lp-foot); margin: 0; box-sizing: border-box; padding: 10px clamp(20px, 2.4vw, 40px) 0;
+  font: 600 19px/1.3 var(--font-text); color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 82%, transparent), transparent); }
+
 @keyframes lp-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lp-out { from { opacity: 1; } to { opacity: 0; } }
+/* A step change crosses only the line: the old one out, the new one in, in the same place (BandLine). */
+.lp-lines { display: grid; grid-template-columns: minmax(0, 1fr); }
+.lp-lines > .lp-line { grid-area: 1 / 1; }
+.lp-line-in { animation: lp-in 360ms ease both; }
+.lp-line-out { animation: lp-out 150ms ease both; pointer-events: none; }
 
-.lp-stop { position: absolute; display: grid; gap: 0; padding: 4px 6px; border: 0; background: none; cursor: pointer; white-space: nowrap; color: var(--muted); font: 800 20px/1.15 var(--font-display); transition: font-size 650ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-.lp-stop.right { transform: translate(0, -50%); justify-items: start; text-align: left; }
-.lp-stop.left { transform: translate(-100%, -50%); justify-items: end; text-align: right; }
-.lp-stop.mid.above { transform: translate(-50%, -100%); justify-items: center; }
-.lp-stop.right.below { transform: translate(-12%, 0); }
-.lp-stop.left.below { transform: translate(-88%, 0); }
-.lp-stop.seen { color: var(--fg); }
-.lp-stop.on { color: var(--accent); }
-.lp-stop-fig { font-weight: 900; color: var(--accent2); }
-.lp-stop.on .lp-stop-fig { color: var(--accent); }
-.lp-dial.big .lp-stop { font-size: clamp(20px, 1.5vw, 28px); }
-.lp-dial.big .lp-stop-fig { font-size: clamp(18px, 1.25vw, 24px); }
-.lp-stop:hover .lp-stop-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.lp-stop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
-
-.lp-dial-centre { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; text-align: center; pointer-events: none; }
-.lp-dial-centre b { font: 900 clamp(22px, 1.9vw, 34px)/1 var(--font-display); color: var(--fg); }
-.lp-dial-centre span { font: 700 18px/1.1 var(--font-text); color: var(--muted); }
-.lp-dial-centre em { margin-top: 4px; max-width: 9ch; font: 700 18px/1.15 var(--font-text); font-style: normal; color: var(--muted); text-wrap: balance; }
-.lp-stop:has(.lp-stop-words) { width: max-content; }
-.lp-stop-words { font: 600 18px/1.2 var(--font-text); color: var(--muted); white-space: normal; max-width: 12em; text-wrap: balance; }
-
-.lp-sim { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; font: 600 19px/1.35 var(--font-text); color: var(--muted); text-align: center; text-wrap: balance; }
-/* When the dial moves between large and docked, its label re-enters once the dial has landed (it reflows to a new width). */
-.lp-dialwrap .lp-sim { animation: lp-in 350ms ease 500ms both; }
-
-/* The future page fills the stage. */
-.lp-futurebox { position: absolute; z-index: 4; inset: 0; animation: lp-in 400ms ease both; }
-
-/* The phone: the head, the label, the six posters, the future page. */
+/* The phone: the head, the label, the six beats' last frames, the closing page. */
 .lp-narrow { display: grid; gap: 22px; height: auto; }
-.lp-narrow .lp-sim { position: static; transform: none; text-align: left; }
+.lp-sim { margin: 0; font: 600 19px/1.35 var(--font-text); color: var(--muted); text-wrap: balance; }
 .lp-posters { list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; }
-.lp-poster { display: grid; gap: 6px; }
-.lp-poster .lp-title { font-size: 24px; display: flex; gap: 10px; align-items: baseline; }
-.lp-poster .lp-title span { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface); color: var(--accent2); font-size: 16px; }
-.lp-poster .lp-line { font-size: 18px; }
-.lp-poster-art { aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.lp-poster { display: grid; gap: 6px; min-width: 0; }
+.lp-poster .lp-title { font-size: 24px; display: flex; gap: 10px; align-items: baseline; white-space: normal; }
+.lp-poster .lp-title span { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface); color: var(--accent2); font-size: 18px; }
+.lp-poster .lp-line { font-size: 18px; white-space: normal; }
+.lp-poster-art { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.lp-narrow-future { position: relative; min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-dial-light { animation: none; }
-  .lp-head, .lp-beat, .lp-dialwrap { transition: none; }
-  .lp-words, .lp-scene, .lp-futurebox { animation: none; }
+  .lp-band-words, .lp-head, .lp-arrivalbox, .lp-futurebox, .lp-line-in { animation: none; }
+  .lp-line-out { display: none; }
+  .lp-marks li { transition: none; }
 }
-.lp-dial:not(.big) .lp-dial-centre b { font-size: 20px; }
-
-/* The hand-off: the last beat's poster fades over the next beat's first frame (and moves, when both name anchors). */
-.lp-leaving { position: absolute; inset: 0; pointer-events: none; animation: lp-out 320ms ease forwards; }
-.lp-leaving.moves { animation: lp-hand 420ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-.lp-leaving .lp-svg { display: block; width: 100%; height: 100%; }
-@keyframes lp-out { to { opacity: 0; } }
-@keyframes lp-hand { 60% { opacity: 1; } to { transform: var(--lp-to); opacity: 0; } }

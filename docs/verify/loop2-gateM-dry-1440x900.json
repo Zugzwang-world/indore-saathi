@@ -1,0 +1,1051 @@
+{
+ "base": "http://localhost:5831",
+ "size": "1440x900",
+ "tag": "dry",
+ "started": "2026-12-09T21:30:11.572Z",
+ "checks": [
+  {
+   "line": "M1",
+   "id": "chapter 6 opens on the arrival (at 0, idle)",
+   "status": "pass",
+   "detail": "{\"at\":0,\"step\":0,\"state\":\"idle\",\"t\":0,\"far\":0,\"again\":false}"
+  },
+  {
+   "line": "M1",
+   "id": "the arrival is alive (the life clock runs while it is on screen)",
+   "status": "pass",
+   "detail": "life 4511 -> 5544 ms over 1 s"
+  },
+  {
+   "line": "M2",
+   "id": "arrival: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "16 words; added none; removed none; largest move 0px, largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "arrival: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "16 words, smallest 18px; under 18: none; outside: none; under the rail: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "arrival: one loop on screen",
+   "status": "pass",
+   "detail": "arrival 708x708 at 686,-8",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "arrival: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "M1",
+   "id": "the arrival shows the hook",
+   "status": "pass",
+   "detail": "want \"Tonight the summit is at BCC. Watch the city learn from it.\"; arrival words: BCC Report Signals History Models Forecast Tonight the summit is at BCC . Watch the city learn from it.",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "M1",
+   "id": "the arrival shows the three years",
+   "status": "FAIL",
+   "detail": "none"
+  },
+  {
+   "line": "M1",
+   "id": "the loop is large on the arrival (M3 too)",
+   "status": "pass",
+   "detail": "arrival 708x708; large means height >= 315px",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "M1",
+   "id": "the rail shows six chapters",
+   "status": "pass",
+   "detail": "6 rail stops"
+  },
+  {
+   "line": "M1",
+   "id": "nothing of round 1's chapter 6 is left (its dial, posters, source line, titles)",
+   "status": "pass",
+   "detail": "round 1 nodes 0; round 1 words: none"
+  },
+  {
+   "line": "M2",
+   "id": "loop.json has 14 steps (2, 2, 2, 3, 2, 3 expected = 14)",
+   "status": "pass",
+   "detail": "2, 2, 2, 3, 2, 3"
+  },
+  {
+   "line": "M2",
+   "id": "steps with \"hold\": false (they must play through)",
+   "status": "info",
+   "detail": "none in loop.json"
+  },
+  {
+   "line": "M2",
+   "id": "1.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "7 words; added none; removed none; largest move 0px, largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "1.1: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "7 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "1.1: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.1.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "1.1: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.1.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "1.1: the three reports show (3 of 3), so \"Sample reports\" shows",
+   "status": "pass",
+   "detail": "Sample reports ",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "1.1: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1349,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "1.1: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.1.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "1.1: the band's title is \"Summit night at BCC\"",
+   "status": "pass",
+   "detail": "band: Summit night at BCC | Bins at the food court. A jam at Gate 2. A dark parking road."
+  },
+  {
+   "line": "M2",
+   "id": "1.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "9 words; added none; removed none; largest move 1px (\"The chief\"), largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "1.2: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "9 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "1.2: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "1.2: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "1.2: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1349,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "1.2: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "1.2: the band's title is \"Summit night at BCC\"",
+   "status": "pass",
+   "detail": "band: Summit night at BCC | One chief sorts them. Four AI agents take them."
+  },
+  {
+   "line": "M2",
+   "id": "2.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "33 words; added none; removed none; largest move 1px (\"Recent reports\"), largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "2.1: no word under 18 px; every word inside the frame",
+   "status": "FAIL",
+   "detail": "33 words, smallest 19px; under 18: none; outside: none; under the rail: \"Recent reports\" at 129,479; \"reports here last night\" at 85,405",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "2.1: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "2.1: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "2.1: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1349,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "2.1: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "2.1: the band's title is \"Each report becomes signals\"",
+   "status": "pass",
+   "detail": "band: Each report becomes signals | Where, when and what is wrong. The city adds what it knows."
+  },
+  {
+   "line": "M2",
+   "id": "2.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "29 words; added none; removed none; largest move 1px (\"The city's\"), largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "2.2: no word under 18 px; every word inside the frame",
+   "status": "FAIL",
+   "detail": "29 words, smallest 19px; under 18: none; outside: \"Dec\" at 1433,316-1482,356; \"14\" at 1444,347-1479,384 (off screen); under the rail: \"Street\" at 31,362; \"lights\" at 106,362; \"the\" at 31,394",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "2.2: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.2.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "2.2: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "2.2: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1349,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "2.2: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-2.2.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "2.2: the band's title is \"Each report becomes signals\"",
+   "status": "pass",
+   "detail": "band: Each report becomes signals | Every report becomes the same 18 signals."
+  },
+  {
+   "line": "M2",
+   "id": "3.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "5 words; added none; removed none; largest move 1px (\"How a city behaves\"), largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "3.1: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "5 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "3.1: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "3.1: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "3.1: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1349,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "3.1: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "3.1: the band's title is \"Six months of Indore, simulated\"",
+   "status": "pass",
+   "detail": "band: Six months of Indore, simulated | Real places, real dates, and how a city behaves."
+  },
+  {
+   "line": "M2",
+   "id": "3.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "35 words; added none; removed none; largest move 1px (\"The city's\"), largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "3.2: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "35 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "3.2: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.2.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "3.2: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "3.2: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1349,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "3.2: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-3.2.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "3.2: the band's title is \"Six months of Indore, simulated\"",
+   "status": "pass",
+   "detail": "band: Six months of Indore, simulated | A row for every place, every time slot, every night."
+  },
+  {
+   "line": "M2",
+   "id": "4.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "15 words; added none; removed none; largest move 1px (\"More than 10 reports here\"), largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "4.1: no word under 18 px; every word inside the frame",
+   "status": "FAIL",
+   "detail": "15 words, smallest 19px; under 18: none; outside: none; under the rail: \"at this time of day, last 28 days?\" at 126,588; \"More than 10 reports here\" at 120,461; \"at any hour, last 7 days?\" at 79,491",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "4.1: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.1.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "4.1: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "4.1: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1327,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "4.1: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.1.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "4.1: the band's title is \"Decision trees learn the patterns\"",
+   "status": "pass",
+   "detail": "band: Decision trees learn the patterns | One tree asks plain questions of every row."
+  },
+  {
+   "line": "M2",
+   "id": "4.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "5 words; added none; removed none; largest move 2px (\"Still wrong\"), largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "4.2: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "5 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "4.2: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "4.2: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "4.2: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1327,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "4.2: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "4.2: the band's title is \"Decision trees learn the patterns\"",
+   "status": "pass",
+   "detail": "band: Decision trees learn the patterns | Each new tree corrects the ones before it."
+  },
+  {
+   "line": "M2",
+   "id": "4.3: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "10 words; added none; removed none; largest move 1px (\"How many reports tonight?\"), largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.3.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "4.3: no word under 18 px; every word inside the frame",
+   "status": "FAIL",
+   "detail": "10 words, smallest 19px; under 18: none; outside: none; under the rail: \"199 trees\" at 90,689",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.3.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "4.3: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.3.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "4.3: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.3.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "4.3: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1327,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.3.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "4.3: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-4.3.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "4.3: the band's title is \"Decision trees learn the patterns\"",
+   "status": "pass",
+   "detail": "band: Decision trees learn the patterns | Together they make 17 models, trained once."
+  },
+  {
+   "line": "M2",
+   "id": "5.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "7 words; added none; removed none; largest move 0px, largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "5.1: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "7 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "5.1: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "5.1: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "5.1: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1349,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "5.1: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "5.1: the band's title is \"Crews go out before the complaints\"",
+   "status": "pass",
+   "detail": "band: Crews go out before the complaints | Where a report is likely tonight, and how likely."
+  },
+  {
+   "line": "M2",
+   "id": "5.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "5 words; added none; removed none; largest move 0px, largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "5.2: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "5 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "5.2: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "5.2: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "5.2: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1349,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "5.2: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "5.2: the band's title is \"Crews go out before the complaints\"",
+   "status": "pass",
+   "detail": "band: Crews go out before the complaints | The chief places crews first. What they fix becomes history."
+  },
+  {
+   "line": "M2",
+   "id": "6.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "12 words; added none; removed none; largest move 5px (\"Report\"), largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.1: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "12 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.1: one loop on screen",
+   "status": "pass",
+   "detail": "floating 518x518 at 541,211",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "6.1: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.1: beat 6's hold on the large loop (6.1's end frame)",
+   "status": "pass",
+   "detail": "floating 518x518 at 541,211; large means height >= 315px",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "6.1: the band's title is \"Ask it about the next summit\"",
+   "status": "pass",
+   "detail": "band: Ask it about the next summit | Tonight becomes one more night the city remembers."
+  },
+  {
+   "line": "M2",
+   "id": "6.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "9 words; added none; removed none; largest move 0px, largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.2: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "9 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.2: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "6.2: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.2: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1327,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.2: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "6.2: the band's title is \"Ask it about the next summit\"",
+   "status": "pass",
+   "detail": "band: Ask it about the next summit | Day 1 guesses. Day 90 has seen 13 event nights at BCC."
+  },
+  {
+   "line": "M2",
+   "id": "6.3: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "8 words; added none; removed none; largest move 0px, largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.3: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "8 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.3: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "6.3: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.3: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":35,\"r\":1327,\"b\":67}",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "6.3: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "6.3: the honest line (\"It has not seen this summit. It learned from N simulated event nights at BCC.\")",
+   "status": "pass",
+   "detail": "It has not seen this summit. It learned from 13 simulated event nights at BCC.",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "6.3: the proof line (\"On N hidden nights it named more trouble spots than the best simple rule.\")",
+   "status": "FAIL",
+   "detail": "missing",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "6.3: the proof's counts (222, 174, 560) stay off the screen",
+   "status": "pass",
+   "detail": "none of them",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "6.3: the band's title is \"Ask it about the next summit\"",
+   "status": "pass",
+   "detail": "band: Ask it about the next summit | Next summit, the crews are in place first."
+  },
+  {
+   "line": "M2",
+   "id": "each press plays one step and holds; a press during a step lands on its end frame (14 steps, → and PageDown alternating)",
+   "status": "pass",
+   "detail": "1.1 → plays, holds by itself at its end (8000 ms) || 1.2 PgDn plays, pressed: lands at its end (15000 ms) || 2.1 PgDn plays, holds by itself at its end (8000 ms) || 2.2 → plays, pressed: lands at its end (14000 ms) || 3.1 → plays, holds by itself at its end (8000 ms) || 3.2 PgDn plays, pressed: lands at its end (16000 ms) || 4.1 PgDn plays, holds by itself at its end (8000 ms) || 4.2 → plays, pressed: lands at its end (15000 ms) || 4.3 → plays, holds by itself at its end (22000 ms) || 5.1 PgDn plays, pressed: lands at its end (8000 ms) || 5.2 PgDn plays, holds by itself at its end (16000 ms) || 6.1 → plays, pressed: lands at its end (7000 ms) || 6.2 → plays, holds by itself at its end (16000 ms) || 6.3 PgDn plays, pressed: lands at its end (26000 ms)"
+  },
+  {
+   "line": "M3",
+   "id": "no frame shows two loops while the steps play (sampled every ~90 ms on the steps left to hold by themselves)",
+   "status": "pass",
+   "detail": "one loop at most on every sample"
+  },
+  {
+   "line": "M2",
+   "id": "a press on beat 6's last end frame shows the closing page",
+   "status": "pass",
+   "detail": "{\"at\":7,\"step\":0,\"state\":\"held\",\"t\":0,\"far\":7,\"again\":false}"
+  },
+  {
+   "line": "M3",
+   "id": "no frame shows two loops while the closing page builds (9 s, sampled)",
+   "status": "pass",
+   "detail": "one loop at most on every sample"
+  },
+  {
+   "line": "M2",
+   "id": "closing: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "22 words; added none; removed none; largest move 3px (\"Signals\"), largest resize 0px; stage still",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "closing: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "22 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "closing: one loop on screen",
+   "status": "pass",
+   "detail": "closing 384x384 at 203,239",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "M6",
+   "id": "closing: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "the closing page: the loop is large",
+   "status": "pass",
+   "detail": "closing 384x384; large means height >= 315px",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "M3",
+   "id": "the closing page is in one screen (no scroll inside the chapter)",
+   "status": "pass",
+   "detail": "lowest element 856px in a 900px window; chapter scrollHeight 899 / 899",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "M4",
+   "id": "the closing page has no links",
+   "status": "pass",
+   "detail": "none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "M4",
+   "id": "the closing page has no source line",
+   "status": "pass",
+   "detail": "no source element; no source words",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "M4",
+   "id": "\"Indore Saathi\" is the largest text on the closing page",
+   "status": "pass",
+   "detail": "\"Indore Saathi\" 93px; next largest \"Our plan for Indore\" 44.1px",
+   "shot": "docs/verify/img/loop2/dry-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "M2",
+   "id": "→ on the closing page has nothing left to do (stays; the page does not move), as before",
+   "status": "pass",
+   "detail": "{\"at\":7,\"step\":0,\"state\":\"held\",\"t\":0,\"far\":7,\"again\":false}; scrollY 4557 -> 4557"
+  },
+  {
+   "line": "M2",
+   "id": "← and PageUp show the previous end frame, held, no replay (6.3 back to 1.1)",
+   "status": "pass",
+   "detail": "6.3 ←:end frame 6.2 PgUp:end frame 6.1 ←:end frame 5.2 PgUp:end frame 5.1 ←:end frame 4.3 PgUp:end frame 4.2 ←:end frame 4.1 PgUp:end frame 3.2 ←:end frame 3.1 PgUp:end frame 2.2 ←:end frame 2.1 PgUp:end frame 1.2 ←:end frame 1.1 PgUp:end frame"
+  },
+  {
+   "line": "M2",
+   "id": "each end frame shows the same words on the way back as on the way forward",
+   "status": "pass",
+   "detail": "all 14 the same"
+  },
+  {
+   "line": "M2",
+   "id": "← from 1.1 shows the arrival (nothing playing)",
+   "status": "pass",
+   "detail": "{\"at\":0,\"step\":0,\"state\":\"idle\",\"t\":0,\"far\":7,\"again\":false}"
+  },
+  {
+   "line": "M2",
+   "id": "← on the arrival leaves the chapter: chapter 5 at the window's top",
+   "status": "pass",
+   "detail": "chapter 5 on screen: true"
+  },
+  {
+   "line": "M2",
+   "id": "→ from chapter 5 comes back to chapter 6's arrival",
+   "status": "pass",
+   "detail": "chapter 6 on screen true; {\"at\":0,\"step\":0,\"state\":\"idle\",\"t\":0,\"far\":7,\"again\":false}"
+  },
+  {
+   "line": "M4",
+   "id": "none of the removed words on any frame (\"28 nights kept for the test\", \"hidden from the models\", \"time to fix\", \"222 of 560\", \"Rang Panchami\", \"Built for\")",
+   "status": "pass",
+   "detail": "none on the arrival, the 14 end frames or the closing page"
+  },
+  {
+   "line": "M4",
+   "id": "near the removed things (nights kept back, time to fix): for the eye",
+   "status": "info",
+   "detail": "4.3: \"…y reports tonight? / How long to fix? / Is this report real? / 199…\""
+  },
+  {
+   "line": "M6",
+   "id": "none of the banned words on any frame (retrains, accurate, correct, right (whole word; \"right now\", appendix A's label, left out), trained on citizens' data, MAE, a percentage, the chief's answer, TiE 2027, cleanest)",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "M6",
+   "id": "\"corrects\" (each new tree corrects the ones before it: boosting, not a claim about a forecast), for the eye",
+   "status": "info",
+   "detail": "on 4.2"
+  },
+  {
+   "line": "M6",
+   "id": "\"Simulated\" on beat 3 (besides the model's label)",
+   "status": "pass",
+   "detail": "Simulated. Real places, real festival dates. "
+  },
+  {
+   "line": "M6",
+   "id": "\"Trained once\" in beat 4",
+   "status": "pass",
+   "detail": "Trained once, on the simulated half year. "
+  },
+  {
+   "line": "M6",
+   "id": "\"Crews simulated\" in beat 5",
+   "status": "pass",
+   "detail": "Crews simulated. "
+  },
+  {
+   "line": "M9",
+   "id": "nothing makes a sound on the walk (no media play, no AudioContext, no speech)",
+   "status": "pass",
+   "detail": "no audio started"
+  },
+  {
+   "line": "M9",
+   "id": "page errors on the walk",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "M2",
+   "id": "\"Do it for me\" reaches the closing page",
+   "status": "pass",
+   "detail": "after 150 s; chapter 6 on screen true; screens in order: arrival > 1.1 > 1.2 > 2.1 > 2.2 > 3.1 > 3.2 > 4.1 > 4.2 > 4.3 > 5.1 > 5.2 > 6.1 > 6.2 > 6.3 > closing",
+   "shot": "docs/verify/img/loop2/dry-1440x900-doit-end.jpg"
+  },
+  {
+   "line": "M9",
+   "id": "nothing makes a sound during \"Do it for me\"",
+   "status": "pass",
+   "detail": "no audio started"
+  },
+  {
+   "line": "M9",
+   "id": "page errors during \"Do it for me\" (a refused POST counts: it means the run tried a paid route)",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "M9",
+   "id": "reduced motion: each press shows the step's end frame at once (1.1, 1.2, 2.1)",
+   "status": "pass",
+   "detail": "1.1: end frame at once; 1.2: end frame at once; 2.1: end frame at once",
+   "shot": "docs/verify/img/loop2/dry-1440x900-reduced-2.1.jpg"
+  },
+  {
+   "line": "M9",
+   "id": "reduced motion: no animation runs in chapter 6",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "M9",
+   "id": "/how opens without console errors",
+   "status": "pass",
+   "detail": "2511 chars of text; errors: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-route-how-mock.jpg"
+  },
+  {
+   "line": "M9",
+   "id": "/how: no sideways scroll at 1440x900",
+   "status": "pass",
+   "detail": "scrollWidth 1440 at 1440",
+   "shot": "docs/verify/img/loop2/dry-1440x900-route-how-mock.jpg"
+  },
+  {
+   "line": "M9",
+   "id": "/memory?view=model opens without console errors",
+   "status": "pass",
+   "detail": "2920 chars of text; errors: none",
+   "shot": "docs/verify/img/loop2/dry-1440x900-route-memory-view-model-mock.jpg"
+  },
+  {
+   "line": "M9",
+   "id": "/memory: no sideways scroll at 1440x900",
+   "status": "pass",
+   "detail": "scrollWidth 1440 at 1440",
+   "shot": "docs/verify/img/loop2/dry-1440x900-route-memory-view-model-mock.jpg"
+  }
+ ],
+ "notes": [
+  "the closing page's words: Report | Signals | History | Models | Forecast | Our plan for Indore | 2026 | Built and working | One loop, running on simulated history. | 2027 | Ready for the next summit at BCC | The city's own reports take the place of simulated ones. More of Indore on the m | 2036 | Every ward, every night | All of Indore on the loop. Other cities copy it. | Indore showed India how to be clean. | Now it can show India's cities how to | listen | . | Indore Saathi | A city that listens, acts and learns. | Simulated history, a real model: it proves the method, not the city's numbers"
+ ],
+ "errors": [],
+ "shots": [
+  "docs/verify/img/loop2/dry-1440x900-frame-arrival.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-1.1.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-1.2.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-2.1.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-2.2.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-3.1.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-3.2.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-4.1.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-4.2.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-4.3.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-5.1.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-5.2.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-6.1.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-6.2.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-6.3.jpg",
+  "docs/verify/img/loop2/dry-1440x900-frame-closing.jpg",
+  "docs/verify/img/loop2/dry-1440x900-back-1.1.jpg",
+  "docs/verify/img/loop2/dry-1440x900-left-to-ch5.jpg",
+  "docs/verify/img/loop2/dry-1440x900-doit-end.jpg",
+  "docs/verify/img/loop2/dry-1440x900-reduced-2.1.jpg",
+  "docs/verify/img/loop2/dry-1440x900-route-how-mock.jpg",
+  "docs/verify/img/loop2/dry-1440x900-route-memory-view-model-mock.jpg"
+ ],
+ "finished": "2026-12-09T21:35:42.822Z"
+}

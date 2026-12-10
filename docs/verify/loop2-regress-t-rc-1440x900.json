@@ -1,0 +1,113 @@
+{
+ "base": "http://localhost:5831",
+ "size": "1440x900",
+ "tag": "t-rc",
+ "started": "2026-12-09T23:52:23.261Z",
+ "checks": [
+  {
+   "line": "S1",
+   "id": "the landing has no reel, narration, sound button or QR",
+   "status": "pass",
+   "detail": "video/audio elements 0; QR nodes 0; controls: Start | Part 1 of 4: Visiting | Part 2 of 4: Complaining | Part 3 of 4: Learning | Part 4 of 4: The turn"
+  },
+  {
+   "line": "S7",
+   "id": "no sideways scroll across the story at 1440x900",
+   "status": "pass",
+   "detail": "scrollWidth within the window on every chapter"
+  },
+  {
+   "line": "S7",
+   "id": "no \"Sonnet\", \"Opus\", \"Scribe\", \"ElevenLabs\" or \"effort\" on chapters 1 to 5",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "S7",
+   "id": "no WhatsApp or coins on any chapter",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "S2",
+   "id": "chapter 2 says \"not to scale\" and names no model",
+   "status": "pass",
+   "detail": " Previous 1 of 4 Next RAJWADA, INDORE Stylised 3D, not to scale CLICK TO PLAY W A S D or click to walk"
+  },
+  {
+   "line": "S7",
+   "id": "no floating bar (fixed elements on screen are only the rail)",
+   "status": "pass",
+   "detail": "nav.s-rail 148x900"
+  },
+  {
+   "line": "S7",
+   "id": "nothing makes a sound unasked while the chapters are scrolled",
+   "status": "pass",
+   "detail": "no audio started"
+  },
+  {
+   "line": "12",
+   "id": "/map shows a QR code on a desktop",
+   "status": "pass",
+   "detail": "QR node found"
+  },
+  {
+   "line": "G3",
+   "id": "/how?room=demo lists the last turn's steps (transcribe, understand, scrub, place, merge, store, reply, voice)",
+   "status": "pass",
+   "detail": "8 of 8 found: transcribe, understand, scrub, place, merge, store, reply, voice"
+  },
+  {
+   "line": "C1",
+   "id": "/how marks messaging channels as next, not live",
+   "status": "pass",
+   "detail": "Messaging channels (next) Thin adapters on the same core"
+  },
+  {
+   "line": "13",
+   "id": "/presenter: step 1 resets the demo room; the auto crew toggle is step 2 (read only: nothing pressed)",
+   "status": "pass",
+   "detail": "1 Reset the demo room Puts the demo room back to its seeded reports."
+  },
+  {
+   "line": "C1",
+   "id": "/privacy loads and speaks of a messaging channel only \"when a messaging channel is connected\"",
+   "status": "pass",
+   "detail": " An anonymous id per phone number: when a messaging channel is connected, your number is turned into a short code that cannot be turned back into the number."
+  },
+  {
+   "line": "C9",
+   "id": "the share image answers, 1200x630, under 300 KB",
+   "status": "pass",
+   "detail": "200 64772 bytes 1200x630 image/jpeg"
+  },
+  {
+   "line": "C9",
+   "id": "index.html carries Open Graph and Twitter card tags",
+   "status": "pass",
+   "detail": "og:title true, og:description true, og:image https://indore-saathi.vercel.app/og.jpg, twitter:card summary_large_image"
+  },
+  {
+   "line": "-",
+   "id": "page errors on the regress walk (a 4xx on a tile or a refused POST is not counted)",
+   "status": "pass",
+   "detail": []
+  }
+ ],
+ "notes": [
+  "first paint of / (through the local pass-through, fixtures): first-contentful-paint 232 ms, DOMContentLoaded 197 ms (B8's S1: 700 to 800 ms)",
+  "landing text: Indore Saathi इंदौर साथी Indore’s AI companion for visitors, citizens and the city Start City Portal Home About the city Departments Services News Notices Contact News Ward meeting on Friday evening Road work near the old market this week New timings for water supply Notices Tender notice: street lighting repair Last date to pay the yearly tax List of office holidays Departments Sanitation Water Roads Photos Photo: the city garden Photo: the ward office Monday, 11 pm Complaint Garbage is overflo"
+ ],
+ "errors": [],
+ "shots": [
+  "docs/verify/img/loop2/t-rc-1440x900-regress-ch1.jpg",
+  "docs/verify/img/loop2/t-rc-1440x900-regress-ch2.jpg",
+  "docs/verify/img/loop2/t-rc-1440x900-regress-ch3.jpg",
+  "docs/verify/img/loop2/t-rc-1440x900-regress-ch4.jpg",
+  "docs/verify/img/loop2/t-rc-1440x900-regress-ch5.jpg",
+  "docs/verify/img/loop2/t-rc-1440x900-regress-ch6.jpg",
+  "docs/verify/img/loop2/t-rc-1440x900-regress-map.jpg"
+ ],
+ "finished": "2026-12-09T23:52:59.382Z"
+}

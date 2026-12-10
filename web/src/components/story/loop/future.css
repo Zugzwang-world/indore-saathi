@@ -1,6 +1,7 @@
-/* The future page (B13, S4): chapter 6's last screen. It fills the box the stage gives it and sizes everything from that
+/* The closing page (B14 LOOP): chapter 6's last screen. It fills the box the stage gives it and sizes everything from that
    box (container units), so one screen holds it at 1280x720, 1440x900 and 1920x1080 with no scroll. --u is one pixel of a
-   1280 x 640 box. Nothing is ever under 18 px. The look's colours only: violet ink ground, cream type, amber light. */
+   1280 x 640 box. Nothing is ever under 18 px. The loop large on the left; on the right, in the order they build: the
+   title, the three steps on the years, the hook, the name. The colour script ends here: sunrise, low behind the loop. */
 .lp-future {
   container-type: size;
   position: relative;
@@ -12,130 +13,496 @@
   font-family: var(--font-text);
 }
 
+/* Sunrise (ART's TIME.sunrise, its colours set inline as --sun-1 to --sun-5, hottest first): the sky's top is the site's
+   own ground; a low warm horizon under everything; the sun itself behind the loop (.lp-f-sun). Every gradient ends
+   transparent before the box's edge, so the chapter's last frame meets the page with no flash (ART's Edge k 1). */
+.lp-f-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(64% 58% at 24% 106%, color-mix(in oklab, var(--sun-2) 62%, transparent), color-mix(in oklab, var(--sun-3) 46%, transparent) 30%, color-mix(in oklab, var(--sun-4) 30%, transparent) 62%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, color-mix(in oklab, var(--sun-5) 70%, transparent) 38%, color-mix(in oklab, var(--sun-4) 72%, transparent) 70%, color-mix(in oklab, var(--sun-3) 52%, transparent) 90%, color-mix(in oklab, var(--sun-3) 62%, transparent) 100%);
+}
+
 .lp-f-in {
   --u: min(calc(100cqh / 640), calc(100cqw / 1280));
+  position: relative;
   box-sizing: border-box;
   height: 100%;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: calc(var(--u) * 18);
-  padding: calc(var(--u) * 20) calc(var(--u) * 48);
-  text-align: center;
+  column-gap: calc(var(--u) * 36);
+  padding: calc(var(--u) * 22) calc(var(--u) * 44) calc(var(--u) * 14) calc(var(--u) * 46);
 }
 .lp-f-in p, .lp-f-in h2, .lp-f-in h3, .lp-f-in ol { margin: 0; }
 
+.lp-f-left { position: relative; display: grid; place-items: center; align-self: stretch; }
+/* The sun coming up behind the loop, its heart just above the ring's far edge, its light wrapping the whole loop: the city
+   learned overnight and is ready by morning. */
+.lp-f-sun {
+  position: absolute;
+  left: 50%;
+  top: 92%;
+  width: 165%;
+  aspect-ratio: 1.5;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side,
+    color-mix(in oklab, var(--sun-1) 95%, transparent),
+    color-mix(in oklab, var(--sun-2) 78%, transparent) 14%,
+    color-mix(in oklab, var(--sun-3) 52%, transparent) 32%,
+    color-mix(in oklab, var(--sun-4) 30%, transparent) 56%,
+    color-mix(in oklab, var(--sun-5) 14%, transparent) 78%,
+    transparent 100%);
+}
+/* The ring's drawing sits low in its square box (the year marks hang under it), so the box is lifted by that much: the
+   loop's own middle lines up with the right column's. */
+.lp-f-stage { position: relative; width: min(calc(100cqh - var(--u) * 40), 35cqw); aspect-ratio: 1; translate: 0 -3%; }
+.lp-f-ring { position: absolute; inset: 0; }
+.lp-f-ring > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.lp-f-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 16);
+  max-width: calc(var(--u) * 880);
+  min-width: 0;
+}
+
 .lp-f-title {
-  font: 900 max(30px, calc(var(--u) * 50))/1.05 var(--font-display);
+  font: 900 max(30px, calc(var(--u) * 44))/1.05 var(--font-display);
   letter-spacing: -0.02em;
   color: var(--fg);
 }
 
-/* The three steps, numbered because they are a sequence. */
+/* The three steps on the years: a drawing, then the year and its head, then one line. */
 .lp-f-steps {
   list-style: none;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: auto auto auto auto;
-  column-gap: calc(var(--u) * 44);
-  width: min(100%, calc(var(--u) * 1150));
-}
-/* Each step spans the four shared rows (drawing, number, head, line), so the numbers, the heads' first lines and the lines
-   line up across the row however each head wraps. */
-.lp-f-step { display: grid; grid-row: span 4; grid-template-rows: subgrid; justify-items: center; row-gap: calc(var(--u) * 6); min-width: 0; }
-.lp-f-art {
-  position: relative;
+  grid-template-rows: auto auto auto;
+  column-gap: calc(var(--u) * 28);
   width: 100%;
-  height: calc(var(--u) * 116);
-  margin-bottom: calc(var(--u) * 4);
 }
+/* Each step spans the three shared rows, so the heads and the lines line up across the row however each head wraps. */
+.lp-f-step { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: calc(var(--u) * 8); min-width: 0; }
+.lp-f-art { position: relative; width: 100%; height: calc(var(--u) * 116); }
 .lp-f-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
-.lp-f-step > .lp-f-head { align-self: start; }
-.lp-f-step > .lp-f-line { align-self: start; }
-.lp-f-nb { white-space: nowrap; }
-.lp-f-head {
-  text-align: center;
-  font: 800 max(19px, calc(var(--u) * 23))/1.2 var(--font-display);
-  color: var(--fg);
-  text-wrap: balance;
-}
-.lp-f-n {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: max(28px, calc(var(--u) * 32));
-  height: max(28px, calc(var(--u) * 32));
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--ring);
-  font: 900 max(18px, calc(var(--u) * 19))/1 var(--font-display);
-  color: var(--fg);
-}
+.lp-f-head { display: grid; gap: calc(var(--u) * 2); align-self: start; }
+.lp-f-year { font: 900 max(22px, calc(var(--u) * 22))/1.1 var(--font-display); color: var(--accent); letter-spacing: 0.01em; }
+.lp-f-headw { font: 800 max(20px, calc(var(--u) * 21))/1.2 var(--font-display); color: var(--fg); text-wrap: balance; }
 .lp-f-line {
-  font: 600 max(18px, calc(var(--u) * 19))/1.35 var(--font-text);
+  align-self: start;
+  font: 600 max(20px, calc(var(--u) * 20))/1.3 var(--font-text);
   color: var(--muted);
-  max-width: 30ch;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
-/* The hook, large, on two lines; the second carries the citizen's light. */
+/* The hook, on two lines; the second carries the citizen's light. */
 .lp-f-hook {
   display: grid;
   gap: calc(var(--u) * 2);
-  margin-top: calc(var(--u) * 6) !important;
-  font: 900 max(28px, calc(var(--u) * 44))/1.12 var(--font-display);
-  letter-spacing: -0.02em;
+  font: 800 max(22px, calc(var(--u) * 24))/1.18 var(--font-display);
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .lp-f-hook > span { display: block; color: var(--fg); }
-.lp-f-hook > .lp-f-hook2 { color: var(--accent); }
+.lp-f-hook > .lp-f-hook2 { color: var(--fg); }
+.lp-f-listen { color: var(--accent); text-shadow: 0 0 calc(var(--u) * 18) rgba(255, 190, 110, 0.45); }
 
-.lp-f-name { display: grid; gap: calc(var(--u) * 2); }
-.lp-f-brand { font: 900 max(24px, calc(var(--u) * 34))/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--fg); }
-.lp-f-tag { font: 800 max(18px, calc(var(--u) * 21))/1.3 var(--font-text); color: var(--muted); }
-
-/* Small at the foot, never under 18 px: the source line, who it was built for, and the four links. */
-.lp-f-foot {
-  display: grid;
-  gap: calc(var(--u) * 6);
-  justify-items: center;
-  margin-top: calc(var(--u) * 4);
-  font: 600 max(18px, calc(var(--u) * 17))/1.4 var(--font-text);
-  color: var(--muted);
+/* The name: the largest words on the page. */
+.lp-f-name { display: grid; gap: calc(var(--u) * 4); }
+.lp-f-brand {
+  font: 900 max(46px, calc(var(--u) * 66))/0.98 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--fg);
+  text-shadow: 0 2px calc(var(--u) * 5) rgba(11, 8, 24, 0.7), 0 0 calc(var(--u) * 9) rgba(255, 190, 110, 0.22);
 }
-.lp-f-src { max-width: min(100%, 68em); text-wrap: balance; }
-.lp-f-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 6px 26px; }
-.lp-f-row > span { color: var(--fg); font-weight: 700; }
-.lp-f-row .link { color: var(--fg); text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent); }
-.lp-f-row .link:hover { text-decoration-color: var(--fg); }
+.lp-f-tag { font: 700 max(21px, calc(var(--u) * 22))/1.3 var(--font-text); color: var(--fg); text-shadow: 0 0 calc(var(--u) * 14) rgba(11, 8, 24, 0.55); }
 
-/* The build: only while .is-build is on (he has just arrived). Each part carries its own animation-delay; the site's ease,
-   no bounce. At rest (no .is-build: still, reduced motion, coming back) nothing animates and everything is in place.
-   The drawings' own parts: lamps and loops light (.lp-f-on), the stalls rise (.lp-f-rise), rings and threads draw
-   (.lp-f-draw), the model's centre grows (.lp-f-grow), and one light runs round the loop once (.lp-f-light). */
-.lp-future.is-build .lp-f-a { animation: lp-f-rise 600ms cubic-bezier(.2,.7,.2,1) both; }
-.lp-future.is-build .lp-f-on { animation: lp-f-on 240ms cubic-bezier(.2,.7,.2,1) both; }
-.lp-future.is-build .lp-f-rise { animation: lp-f-rise 300ms cubic-bezier(.2,.7,.2,1) both; --dy: 10px; }
-.lp-future.is-build .lp-f-draw { animation: lp-f-draw 1000ms cubic-bezier(.45,0,.55,1) both; }
-.lp-future.is-build .lp-f-grow { animation: lp-f-grow 875ms cubic-bezier(.2,.7,.2,1) both; transform-box: fill-box; transform-origin: center; }
-.lp-future.is-build .lp-f-light { animation: lp-f-light 1060ms cubic-bezier(.45,0,.55,1) both; transform-box: view-box; transform-origin: 120px 60px; }
-.lp-f-light { opacity: 0; }
+/* The build: only while .is-build is on (he has just arrived). Each part carries its own animation-delay. At rest (no
+   .is-build: still, reduced motion, coming back) nothing animates and everything is in place. Text never bounces. */
+.lp-future.is-build .lp-f-a { animation: lp-f-rise 700ms cubic-bezier(0.05, 0.7, 0.1, 1) both; }
+.lp-future.is-build .lp-f-dawn { animation: lp-f-dawn 2600ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+.lp-future.is-build .lp-f-on { animation: lp-f-on 900ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+.lp-future.is-build .lp-f-sun { animation: lp-f-sun 3200ms cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes lp-f-sun { from { opacity: 0; transform: translateY(14%) scale(0.86); } to { opacity: 1; transform: none; } }
 @keyframes lp-f-rise { from { opacity: 0; transform: translateY(var(--dy, 14px)); } to { opacity: 1; transform: none; } }
+@keyframes lp-f-dawn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lp-f-on { from { opacity: 0; } to { opacity: 1; } }
-@keyframes lp-f-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes lp-f-grow { from { transform: scale(0.6); opacity: 0.55; } to { transform: none; opacity: 1; } }
-@keyframes lp-f-light {
-  0% { transform: rotate(0deg); opacity: 0; }
-  8% { opacity: 1; }
-  92% { opacity: 1; }
-  100% { transform: rotate(360deg); opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-future.is-build .lp-f-a, .lp-future.is-build .lp-f-dawn, .lp-future.is-build .lp-f-on, .lp-future.is-build .lp-f-sun { animation: none; }
 }
 
 /* In the phone's list (LoopPanel under 700 px wide) the page has no box of its own to fill: it takes its height from its
-   content, sizes from its width, and the three steps stack. */
+   content, sizes from its width, and stacks: the loop, the title, the three steps, the hook, the name. */
 .lp-narrow .lp-future { container-type: inline-size; height: auto; min-height: auto; overflow: visible; }
-.lp-narrow .lp-f-in { --u: calc(100cqw / 460); height: auto; padding: calc(var(--u) * 24) 12px; gap: calc(var(--u) * 22); }
-.lp-narrow .lp-f-steps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: calc(var(--u) * 30); }
+.lp-narrow .lp-f-in { --u: calc(100cqw / 460); height: auto; grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 20); padding: calc(var(--u) * 24) 12px; }
+.lp-narrow .lp-f-ring { width: min(100%, 420px); translate: none; }
+.lp-narrow .lp-f-right { display: contents; }
+.lp-narrow .lp-f-title { order: 0; }
+.lp-narrow .lp-f-left { order: 1; }
+.lp-narrow .lp-f-steps, .lp-narrow .lp-f-hook, .lp-narrow .lp-f-name { order: 2; }
+.lp-narrow .lp-f-steps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: calc(var(--u) * 26); }
 .lp-narrow .lp-f-step { grid-row: auto; grid-template-rows: none; }
-.lp-narrow .lp-f-art { height: calc(var(--u) * 120); }
+.lp-narrow .lp-f-art { height: calc(var(--u) * 110); }
+.lp-narrow .lp-f-brand { font-size: max(40px, calc(var(--u) * 56)); }
+
+/* The arrival (B14 LOOP): the loop large and alive on the right of the chapter's head, the year marks under it (drawn by
+   the Ring), then one line of hook. Dusk: a low ember glow behind the loop, its edges the site's own ground. */
+.lp-arrival {
+  container-type: size;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 24px max(8px, 5cqh);
+}
+.lp-a-dusk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(72% 52% at 50% 104%, color-mix(in oklab, var(--dusk-1) 62%, transparent), color-mix(in oklab, var(--dusk-2) 46%, transparent) 34%, color-mix(in oklab, var(--dusk-3) 30%, transparent) 64%, transparent 100%),
+    linear-gradient(to bottom, transparent 30%, color-mix(in oklab, var(--dusk-3) 40%, transparent) 72%, color-mix(in oklab, var(--dusk-2) 34%, transparent) 100%);
+}
+.lp-a-stage { position: relative; width: min(calc(100cqh - 132px - 5cqh), calc(100cqw - 48px)); aspect-ratio: 1; flex: none; }
+.lp-a-ring { position: absolute; inset: 0; }
+.lp-a-ring > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lp-a-hook {
+  position: relative;
+  margin: 0;
+  max-width: 22em;
+  font: 800 max(26px, min(5.2cqh, 4.4cqw))/1.12 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.lp-a-bcc { color: var(--accent); }
+
+/* LOOP list 3: no two parts enter the same way. A drawing grows up out of its ground; a year lights; a head and the hook's
+   lines cut in from the left; a step's line fades; the name is where the loop's light lands, and settles with a small
+   overshoot (the one overshoot on the page; the words never bounce). */
+.lp-future { position: relative; }
+.lp-future.is-build .lp-f-cut { animation: lp-f-cut 560ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+.lp-future.is-build .lp-f-grow { animation: lp-f-grow 820ms cubic-bezier(0.05, 0.7, 0.1, 1) both; transform-origin: 50% 100%; }
+.lp-future.is-build .lp-f-light { animation: lp-f-light 900ms ease-out both; }
+.lp-future.is-build .lp-f-fade { animation: lp-f-fade 600ms ease-out both; }
+.lp-future.is-build .lp-f-land { animation: lp-f-land 760ms cubic-bezier(0.3, 0, 0.2, 1) both; transform-origin: 0 60%; }
+.lp-future.is-build .lp-f-spark { animation: lp-f-fly 640ms cubic-bezier(0.45, 0, 0.25, 1) both; }
+@keyframes lp-f-cut { from { clip-path: inset(0 100% 0 0); opacity: 0.3; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+@keyframes lp-f-grow { from { opacity: 0; transform: translateY(18px) scale(0.84); } to { opacity: 1; transform: none; } }
+@keyframes lp-f-light { 0% { opacity: 0.12; text-shadow: none; } 45% { opacity: 1; text-shadow: 0 0 18px rgba(255, 196, 120, 0.95); } 100% { opacity: 1; } }
+@keyframes lp-f-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lp-f-land {
+  0% { opacity: 0; transform: scale(0.9); text-shadow: 0 0 0 rgba(255, 200, 120, 0); }
+  55% { opacity: 1; transform: scale(1.035); text-shadow: 0 2px 6px rgba(11, 8, 24, 0.7), 0 0 12px rgba(255, 200, 120, 0.7); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.lp-f-spark {
+  position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  background: radial-gradient(circle, #FFF6E0 0, #FFC27A 42%, rgba(255, 194, 122, 0) 72%);
+  box-shadow: 0 0 28px 12px rgba(255, 194, 122, 0.55); opacity: 0; pointer-events: none; z-index: 3;
+}
+@keyframes lp-f-fly {
+  0% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0.6); }
+  12% { opacity: 1; }
+  50% { transform: translate(var(--mx), var(--my)) scale(1.1); }
+  88% { opacity: 1; transform: translate(var(--ex), var(--ey)) scale(1.7); }
+  100% { opacity: 0; transform: translate(var(--ex), var(--ey)) scale(3.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-future.is-build .lp-f-cut, .lp-future.is-build .lp-f-grow, .lp-future.is-build .lp-f-light, .lp-future.is-build .lp-f-fade,
+  .lp-future.is-build .lp-f-land, .lp-future.is-build .lp-f-spark { animation: none; }
+}
+
+/* LOOP list 4: the poster. The loop up and in on the left; the title and the three steps on the right (the 2027 step,
+   the longest line, gets the most room, so no line runs over three lines); "Indore Saathi" across the bottom under both,
+   the largest thing on the page, with the hook over it and the tagline beside it. */
+.lp-f-in {
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: calc(var(--u) * 30);
+  row-gap: calc(var(--u) * 10);
+  padding: calc(var(--u) * 20) calc(var(--u) * 44) calc(var(--u) * 14) calc(var(--u) * 46);
+}
+.lp-f-left { grid-row: 1; grid-column: 1; align-self: end; place-items: end center; }
+.lp-f-right { grid-row: 1; grid-column: 2; max-width: none; gap: calc(var(--u) * 12); }
+.lp-f-stage { width: min(100%, calc(100cqh - var(--u) * 190)); translate: 0 calc(var(--u) * 18); }
+.lp-f-steps { grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr) minmax(0, 1.15fr); column-gap: calc(var(--u) * 22); }
+.lp-f-art { height: calc(var(--u) * 158); }
+.lp-f-bottom { grid-row: 2; grid-column: 1 / -1; display: grid; gap: calc(var(--u) * 6); min-width: 0; padding-left: calc(var(--u) * 40); position: relative; z-index: 1; }
+.lp-f-bottom .lp-f-hook { display: grid; gap: 0; }
+.lp-f-bottom .lp-f-name { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: calc(var(--u) * 28); row-gap: 0; }
+.lp-f-brand { position: relative; font-size: max(56px, calc(var(--u) * 92)); line-height: 0.96; }
+.lp-f-brandlit {
+  position: absolute; inset: 0; color: #FFE2A8; pointer-events: none; opacity: 0;
+  text-shadow: 0 0 calc(var(--u) * 8) rgba(255, 200, 120, 0.8);
+}
+.lp-future.is-build .lp-f-brandlit { animation: lp-f-sweep 520ms cubic-bezier(0.3, 0, 0.2, 1) both, lp-f-cool 400ms ease-out forwards; }
+@keyframes lp-f-sweep { from { opacity: 1; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes lp-f-cool { from { opacity: 1; } to { opacity: 0; } }
+/* The years lifting off the loop and flying on arcs to the steps (absolutely placed in the section, centred on a point). */
+.lp-f-yfly {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0;
+  font: 900 max(22px, calc(var(--u) * 22))/1 var(--font-display); color: var(--accent);
+  text-shadow: 0 0 14px rgba(255, 190, 110, 0.7), 0 2px 0 rgba(11, 8, 24, 0.8);
+}
+.lp-future.is-build .lp-f-yfly { animation: lp-f-yfly 700ms cubic-bezier(0.45, 0, 0.25, 1) both; }
+@keyframes lp-f-yfly {
+  0% { opacity: 0; transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(0.9); }
+  10% { opacity: 1; }
+  50% { transform: translate(var(--mx), var(--my)) translate(-50%, -50%) scale(1.15); }
+  92% { opacity: 1; transform: translate(var(--ex), var(--ey)) translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(var(--ex), var(--ey)) translate(-50%, -50%) scale(1); }
+}
+.lp-future.is-build .lp-f-year.lp-f-light { animation: lp-f-light 700ms ease-out both; }
+.lp-narrow .lp-f-bottom { grid-row: auto; grid-column: auto; order: 3; }
+.lp-narrow .lp-f-steps { grid-template-columns: minmax(0, 1fr); }
+@media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-yfly, .lp-future.is-build .lp-f-brandlit { animation: none; opacity: 0; } }
+
+/* LOOP list 5: one ring grows through the years. The loop's ring lifts off and settles over 2026's ward, then 2026's
+   ring widens round BCC (each an ellipse placed in the section, centred on a point, scaled to its landing ring). */
+.lp-f-ringfly {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; box-sizing: border-box;
+  border: 4px solid #FFB547; border-radius: 50%;
+  box-shadow: 0 0 18px rgba(255, 181, 71, 0.55), inset 0 0 12px rgba(255, 181, 71, 0.35);
+}
+.lp-future.is-build .lp-f-ringfly { animation: lp-f-ringfly 640ms cubic-bezier(0.45, 0, 0.25, 1) both; }
+@keyframes lp-f-ringfly {
+  0% { opacity: 0; transform: translate(var(--sx), var(--sy)) translate(-50%, -50%) scale(1); }
+  14% { opacity: 1; transform: translate(var(--sx), calc(var(--sy) - 12px)) translate(-50%, -50%) scale(1); }
+  55% { transform: translate(var(--mx), var(--my)) translate(-50%, -50%) scale(var(--km)); }
+  94% { opacity: 1; transform: translate(var(--ex), var(--ey)) translate(-50%, -50%) scale(var(--k)); }
+  100% { opacity: 0; transform: translate(var(--ex), var(--ey)) translate(-50%, -50%) scale(var(--k)); }
+}
+/* The words land with their drawings, three ways. */
+.lp-future.is-build .lp-f-rise { animation: lp-f-rise 520ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+.lp-future.is-build .lp-f-drop { animation: lp-f-drop 360ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes lp-f-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes lp-f-drop { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+.lp-f-headw, .lp-f-line { display: inline-block; }
+.lp-f-line { display: block; }
+/* The sunrise behind 2036, the future: a low sun on the far right, behind its city, rising as the page dawns. */
+.lp-f-step { position: relative; z-index: 0; }
+.lp-f-sun {
+  position: absolute; z-index: -1; pointer-events: none; left: 50%; top: calc(var(--u) * 158 * 0.93);
+  width: calc(var(--u) * 290); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, #FFF0C8 0, #FFD08A 34%, rgba(255, 194, 122, 0.55) 36%, rgba(217, 120, 90, 0.22) 58%, rgba(217, 120, 90, 0) 72%);
+  clip-path: inset(0 -100% 50% -100%);
+}
+.lp-f-sun::after {
+  content: ''; position: absolute; inset: -80%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 210, 140, 0.4) 0, rgba(217, 120, 90, 0.16) 40%, rgba(217, 120, 90, 0) 68%);
+}
+.lp-future.is-build .lp-f-sun { animation: lp-f-sunup 2200ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes lp-f-sunup { from { opacity: 0; transform: translateY(30%); } to { opacity: 1; transform: none; } }
+.lp-f-steps > .lp-f-step:nth-child(3) .lp-f-art { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-future.is-build .lp-f-ringfly { animation: none; opacity: 0; }
+  .lp-future.is-build .lp-f-rise, .lp-future.is-build .lp-f-drop, .lp-future.is-build .lp-f-sun { animation: none; }
+}
+.lp-narrow .lp-f-sun { display: none; }
+
+/* LOOP list 5: balance. The loop has its column to itself, centred top to bottom and 52 units clear of the edge; the hook
+   and the name sit centred under the timeline (the steps), so the lower right is not left empty. */
+.lp-f-in { grid-template-rows: auto minmax(0, 1fr); padding-left: calc(var(--u) * 54); }
+.lp-f-left { grid-row: 1 / -1; align-self: center; }
+.lp-f-stage { translate: 0 0; }
+.lp-f-right { padding-top: calc(var(--u) * 12); }
+.lp-f-bottom { grid-row: 2; grid-column: 2; padding-left: 0; align-self: start; justify-items: center; text-align: center; margin-top: calc(var(--u) * 26); }
+.lp-f-bottom .lp-f-name { justify-content: center; }
+.lp-narrow .lp-f-left { grid-row: auto; }
+.lp-narrow .lp-f-bottom { margin-top: 0; justify-items: start; text-align: left; }
+
+/* LOOP list 6. The sun behind 2036: its glow feathers out (no hard edge), the disc is clipped at the horizon. */
+.lp-f-sun {
+  clip-path: none;
+  background: radial-gradient(circle, rgba(255, 214, 150, 0.42) 0, rgba(230, 140, 100, 0.18) 36%, rgba(217, 120, 90, 0) 70%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 44%, transparent 58%); mask-image: linear-gradient(to bottom, #000 44%, transparent 58%);
+}
+.lp-f-sun::after { display: none; }
+.lp-f-sun::before {
+  content: ''; position: absolute; inset: 28%; border-radius: 50%;
+  background: radial-gradient(circle, #FFF0C8 0, #FFD08A 60%, rgba(255, 208, 138, 0) 71%);
+  clip-path: inset(0 0 50% 0);
+}
+/* The 2026 column wide enough for three lines; the 2027 line still in three. */
+.lp-f-steps { grid-template-columns: minmax(0, 1.42fr) minmax(0, 2.12fr) minmax(0, 1.12fr); }
+/* Each text block arrives once, its own way. */
+.lp-future.is-build .lp-f-warm { animation: lp-f-warm 620ms ease-out both; }
+.lp-future.is-build .lp-f-ease { animation: lp-f-ease 640ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+.lp-future.is-build .lp-f-spread { animation: lp-f-spread 700ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+.lp-f-hook > .lp-f-ease { display: block; }
+@keyframes lp-f-warm { from { opacity: 0; filter: blur(4px); color: #FFC27A; } to { opacity: 1; filter: none; } }
+@keyframes lp-f-ease { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes lp-f-spread { from { opacity: 0; letter-spacing: 0.18em; } to { opacity: 1; letter-spacing: normal; } }
+/* The name grows out of the loop's last light, from its middle, with an ease and a settle; its warm copy cools off. */
+.lp-future.is-build .lp-f-land { animation: lp-f-grownm 760ms cubic-bezier(0.25, 0.1, 0.2, 1) both; transform-origin: 50% 60%; }
+@keyframes lp-f-grownm {
+  0% { opacity: 0; transform: scale(0.35); }
+  30% { opacity: 1; }
+  70% { transform: scale(1.025); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.lp-future.is-build .lp-f-brandlit { animation: lp-f-cool 900ms ease-out both; }
+.lp-future.is-build .lp-f-spark0 { animation-duration: 640ms; }
+/* The woman from the arrival, in the loop's corner with her phone. */
+.lp-f-citizen { grid-row: 2; grid-column: 1; align-self: end; justify-self: start; position: relative; z-index: 1; margin-left: calc(var(--u) * 6); }
+.lp-f-citizen > svg { display: block; height: calc(var(--u) * 170); width: auto; aspect-ratio: 190 / 250; overflow: visible; }
+.lp-narrow .lp-f-citizen { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-future.is-build .lp-f-warm, .lp-future.is-build .lp-f-ease, .lp-future.is-build .lp-f-spread, .lp-future.is-build .lp-f-land { animation: none; }
+  .lp-future.is-build .lp-f-brandlit, .lp-future.is-build .lp-f-spark0 { animation: none; opacity: 0; }
+}
+
+.lp-f-in { grid-template-columns: minmax(0, 33fr) minmax(0, 67fr); }
+.lp-f-steps { grid-template-columns: minmax(0, 1.3fr) minmax(0, 2.45fr) minmax(0, 1.08fr); column-gap: calc(var(--u) * 16); }
+/* A year is written only when its drawing lands: nothing of it shows before (no faint years waiting on the page). */
+.lp-future.is-build .lp-f-year.lp-f-light { animation-name: lp-f-yearin; animation-duration: 700ms; display: inline-block; }
+@keyframes lp-f-yearin {
+  0% { opacity: 0; transform: scale(0.8); text-shadow: none; }
+  45% { opacity: 1; transform: scale(1.06); text-shadow: 0 0 14px rgba(255, 196, 120, 0.9); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* LOOP list 7. The arrival's panel feathers out on its left (no hard edge against the chapter's head). */
+.lp-arrival:not(.lp-root) { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 5%); mask-image: linear-gradient(to right, transparent 0, #000 5%); }
+/* The closing page: no block slides; each year's words warm in place after its picture; headings large, lines under. */
+.lp-f-year { font-size: max(26px, calc(var(--u) * 30)); }
+.lp-f-headw { font-size: max(24px, calc(var(--u) * 27)); }
+.lp-f-line { font-size: max(20px, calc(var(--u) * 19)); }
+@keyframes lp-f-warm { from { opacity: 0; color: #FFC27A; text-shadow: 0 0 12px rgba(255, 194, 122, 0.6); } to { opacity: 1; } }
+@keyframes lp-f-yearin { 0% { opacity: 0; text-shadow: none; } 45% { opacity: 1; text-shadow: 0 0 14px rgba(255, 196, 120, 0.9); } 100% { opacity: 1; } }
+.lp-f-hook > .lp-f-hookl { display: block; }
+.lp-future.is-build .lp-f-dim { animation: lp-f-dim 600ms ease-in-out forwards; }
+@keyframes lp-f-dim { from { opacity: 1; } to { opacity: 0.4; } }
+/* The name: out of the loop's last light, a small overshoot and a settle, little bloom. */
+.lp-future.is-build .lp-f-land { animation: lp-f-namein 700ms cubic-bezier(0.3, 0, 0.2, 1) both; transform-origin: 50% 60%; }
+@keyframes lp-f-namein { 0% { opacity: 0; transform: scale(0.82); } 35% { opacity: 1; } 70% { transform: scale(1.03); } 100% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-dim { animation: none; opacity: 0.4; } }
+
+/* LOOP list 8: the arrival's ring and its world larger, filling the panel's height under a thin skyline band (the horizon
+   at 15% of the panel), centred; the hook at the panel's foot. */
+.lp-arrival:not(.lp-root) .lp-a-stage { position: absolute; --E: min(94cqw, 110cqh); width: var(--E); left: calc(50% - var(--E) / 2); top: calc(20cqh - var(--E) * 0.238); }
+.lp-arrival:not(.lp-root) .lp-a-hook { position: absolute; left: 50%; translate: -50% 0; bottom: max(10px, 2.5cqh); width: max-content; max-width: 92cqw; font-size: max(24px, min(4.4cqh, 3.8cqw)); }
+
+/* LOOP list 8: the body lines step back to half before the name; the headings keep full strength; no glow on moving words. */
+.lp-future.is-build .lp-f-warmdim { animation: lp-f-warm 620ms ease-out both, lp-f-dim50 600ms ease-in-out forwards; }
+@keyframes lp-f-dim50 { from { opacity: 1; } to { opacity: 0.5; } }
+@keyframes lp-f-warm { from { opacity: 0; color: #FFC27A; } to { opacity: 1; } }
+@keyframes lp-f-yearin { 0% { opacity: 0; color: #FFE2A8; } 100% { opacity: 1; } }
+.lp-f-head { gap: calc(var(--u) * 9); }
+@media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-warmdim { animation: none; opacity: 0.5; } }
+
+/* LOOP list 9: the pictures larger (they rise into the room under the title); the woman stands on the horizon by 2026
+   (the corner figure is gone); the ember leaves her phone as a bright trail; the hook's two lines spaced over the name. */
+.lp-f-steps .lp-f-art { height: calc(var(--u) * 196); margin-top: calc(var(--u) * -40); }
+.lp-f-ember { width: calc(22px * var(--tk, 1)); height: calc(22px * var(--tk, 1)); margin: calc(-11px * var(--tk, 1)) 0 0 calc(-11px * var(--tk, 1)); }
+.lp-f-trail { box-shadow: none; }
+.lp-f-bottom .lp-f-hook { gap: calc(var(--u) * 3); }
+.lp-f-bottom { gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 8); }
+
+/* LOOP list 10: the sun rises out of the horizon behind 2036 (a fixed box clips it at the horizon, so the disc comes up
+   through it, slowly, eased); the body lines at 75% and smaller; the three columns nearer equal, 2036 clear of the edge;
+   the loop larger. */
+.lp-f-sunbox { position: absolute; z-index: -1; pointer-events: none; left: 50%; translate: -50% 0; width: calc(var(--u) * 1100);
+  height: calc(var(--u) * 500); top: calc(var(--u) * (196 * 140 / 150 - 40 - 500)); overflow: hidden; }
+.lp-f-sunbox > .lp-f-sun { left: 50%; top: 100%; clip-path: none; translate: -50% -50%; }
+.lp-future.is-build .lp-f-sunbox > .lp-f-sun { animation: lp-f-sunrise 4600ms cubic-bezier(0.3, 0.05, 0.25, 1) both; }
+@keyframes lp-f-sunrise { from { opacity: 0.5; transform: translateY(58%); } to { opacity: 1; transform: none; } }
+@keyframes lp-f-dim50 { from { opacity: 1; } to { opacity: 0.75; } }
+.lp-f-line { font-size: max(20px, calc(var(--u) * 16.5)); }
+.lp-f-steps { grid-template-columns: minmax(0, 1.2fr) minmax(0, 2.4fr) minmax(0, 1.1fr); padding-right: calc(var(--u) * 22); }
+.lp-f-stage { width: min(112%, calc(100cqh - var(--u) * 140)); }
+@media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-sunbox > .lp-f-sun { animation: none; } .lp-future.is-build .lp-f-warmdim { opacity: 0.75; } }
+
+/* LOOP list 11: the loop large and turning on the left (its box up to 560 px at 1280x720), standing on the page's horizon
+   (its own horizon, ring units -262, placed at the drawings' ground, measured: --lp-f-hz); the horizon line drawn out of
+   its rim; the right column a little narrower and the drawings a little shorter to make room. */
+.lp-f-in { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); }
+.lp-f-left { align-self: stretch; position: relative; }
+.lp-f-stage { position: absolute; --E: min(98%, calc(100cqh - var(--u) * 200)); width: var(--E); left: calc(50% - var(--u) * 12);
+  translate: -50% 0; top: calc(var(--lp-f-hz, 30cqh) - var(--E) * 0.238); }
+.lp-f-hz { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.lp-future.is-build .lp-f-hdraw { stroke-dasharray: 1; animation: lp-f-hdraw 1100ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes lp-f-hdraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.lp-f-steps .lp-f-art { height: calc(var(--u) * 172); margin-top: calc(var(--u) * -56); }
+.lp-f-sunbox { top: calc(var(--u) * (172 * 140 / 150 - 56 - 500)); }
+.lp-f-steps { grid-template-columns: minmax(0, 1.15fr) minmax(0, 2.2fr) minmax(0, 1.3fr); }
+.lp-f-year { font-size: max(24px, calc(var(--u) * 27)); }
+.lp-f-headw { font-size: max(22px, calc(var(--u) * 23)); }
+.lp-f-bottom { margin-top: calc(var(--u) * 6); }
+.lp-f-bottom .lp-f-hook { gap: calc(var(--u) * 3); }
+@media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-hdraw { animation: none; stroke-dasharray: none; } }
+
+/* list 12, round 9: the pictures lead. Each drawing is about half as large again (up to the columns' gaps), its box
+   centred over its column and allowed past it; the horizon sits lower to make the room, and the founder's body lines
+   are a step smaller (18 px at 1280x720). */
+.lp-f-steps .lp-f-art { --aw: calc(var(--u) * 200); width: var(--aw); margin-left: calc(50% - var(--aw) / 2);
+  height: calc(var(--u) * 210); margin-top: calc(var(--u) * -60); }
+.lp-f-steps > .lp-f-step:nth-child(2) .lp-f-art { --aw: calc(var(--u) * 290); }
+.lp-f-steps > .lp-f-step:nth-child(3) .lp-f-art { --aw: calc(var(--u) * 246); }
+.lp-f-sunbox { top: calc(var(--u) * (210 * 140 / 150 - 60 - 500)); }
+.lp-f-line { font-size: max(18.5px, calc(var(--u) * 15)); }
+
+/* list 13. The loop stands wholly on the ground, a margin under the horizon (only the ring moves: the sky stays on the
+   horizon). The three scenes sit along the horizon with gaps, each over its year; 2036's skyline is the widest. */
+.lp-f-stage { --E: min(94%, calc(100cqh - var(--u) * 236)); }
+.lp-f-ring { translate: 0 calc(var(--E) * 0.2); }
+.lp-f-steps .lp-f-art { height: calc(var(--u) * 200); margin-top: calc(var(--u) * -50); }
+.lp-f-steps > .lp-f-step:nth-child(1) .lp-f-art { --aw: calc(var(--u) * 168); margin-left: calc(var(--u) * -40); }
+.lp-f-steps > .lp-f-step:nth-child(2) .lp-f-art { --aw: calc(var(--u) * 196); margin-left: calc(var(--u) * -4); }
+.lp-f-steps > .lp-f-step:nth-child(3) .lp-f-art { --aw: calc(var(--u) * 296); margin-left: calc(var(--u) * -98); }
+.lp-f-sunbox { top: calc(var(--u) * (200 * 140 / 150 - 50 - 500)); }
+/* the wordmark lands with a settle: it arrives a touch large and eases into its size, in place */
+.lp-future.is-build .lp-f-brand.lp-f-land { animation: lp-f-settle 820ms cubic-bezier(0.16, 0.8, 0.24, 1) both; transform-origin: 50% 70%; }
+@keyframes lp-f-settle { 0% { opacity: 0; transform: scale(1.07); } 45% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+
+/* list 14. The wordmark's own beat: the page dims a step as it lands (the loop, the three scenes, the founder's lines);
+   no lit ghost of the name. The three pictures as large as 1280x720 allows, the gaps taken in. */
+.lp-future.is-build .lp-f-brandlit { display: none; }
+.lp-future.is-build .lp-f-left, .lp-future.is-build .lp-f-steps, .lp-future.is-build .lp-f-bottom .lp-f-hook {
+  animation: lp-f-pagedim 700ms ease-in-out both; animation-delay: var(--lp-f-nameat, 6550ms); }
+@keyframes lp-f-pagedim { from { opacity: 1; } to { opacity: 0.84; } }
+@media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-left, .lp-future.is-build .lp-f-steps, .lp-future.is-build .lp-f-bottom .lp-f-hook { animation: none; } }
+.lp-f-steps > .lp-f-step:nth-child(1) .lp-f-art { --aw: calc(var(--u) * 182); margin-left: calc(var(--u) * -50); }
+.lp-f-steps > .lp-f-step:nth-child(2) .lp-f-art { --aw: calc(var(--u) * 214); margin-left: calc(var(--u) * -18); }
+.lp-f-steps > .lp-f-step:nth-child(3) .lp-f-art { --aw: calc(var(--u) * 318); margin-left: calc(var(--u) * -96); }
+
+/* list 15. The founder's body lines in cream at about 80% (they had gone muted grey, then dimmed to half); the page dims
+   less as the name lands. Each column centred under its own picture, its words centred under it, and 2036 pulled in
+   from the right edge with a real margin. */
+.lp-f-line { color: color-mix(in oklab, var(--fg) 90%, transparent); }
+.lp-future.is-build .lp-f-warmdim { animation: lp-f-warm 620ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .lp-future.is-build .lp-f-warmdim { opacity: 1; } }
+@keyframes lp-f-pagedim { from { opacity: 1; } to { opacity: 0.9; } }
+.lp-f-steps { grid-template-columns: minmax(0, 140fr) minmax(0, 250fr) minmax(0, 234fr); column-gap: calc(var(--u) * 20); padding-right: calc(var(--u) * 48); }
+.lp-f-steps > .lp-f-step:nth-child(1) .lp-f-art { --aw: calc(var(--u) * 182); margin-left: calc(50% - var(--aw) / 2); }
+.lp-f-steps > .lp-f-step:nth-child(2) .lp-f-art { --aw: calc(var(--u) * 214); margin-left: calc(50% - var(--aw) / 2); }
+.lp-f-steps > .lp-f-step:nth-child(3) .lp-f-art { --aw: calc(var(--u) * 290); margin-left: calc(50% - var(--aw) / 2); }
+.lp-f-step .lp-f-head { justify-items: center; text-align: center; }
+.lp-f-step .lp-f-line { text-align: center; }
+.lp-narrow .lp-f-steps { padding-right: 0; }
+.lp-narrow .lp-f-step .lp-f-head { justify-items: start; text-align: start; }
+.lp-narrow .lp-f-step .lp-f-line { text-align: start; }
+.lp-f-ball { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 4; }
+.lp-narrow .lp-f-ball { display: none; }
+/* The phone's list (lead, at the freeze): list 12's absolute stage is a desktop placement; under 700 px the loop sits in
+   the column's flow, between the title and the steps, so it covers neither 2026's words nor 2027's picture. */
+.lp-narrow .lp-f-left { align-self: auto; display: grid; place-items: center; }
+.lp-narrow .lp-f-stage { position: relative; left: auto; top: auto; translate: none; --E: min(100%, 360px); width: var(--E); }
