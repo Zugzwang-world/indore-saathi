@@ -185,12 +185,15 @@ if (args.includes('--unread')) {
     if (!memo.has(n)) {
       const own = text(inLoop.filter((f) => f.startsWith(`${LOOP}/scenes/b${n}/`)));
       const code = `${shared}\n${own}`;
-      memo.set(n, { own, code, prefixes: new Set([...code.matchAll(/say\(\s*(?:\w+\s*,\s*)?`([a-z][a-z0-9_]*_)\$\{/g)].map((m) => m[1])) });
+      // a say() template names keys by a prefix (`next${i}_place`, `agent_${id}`) or a suffix (`${word(k)}_name`)
+      const prefixes = new Set([...code.matchAll(/say\(\s*(?:\w+\s*,\s*)?`([a-z][a-z0-9_]*)\$\{/g)].map((m) => m[1]));
+      const suffixes = new Set([...code.matchAll(/say\(\s*(?:\w+\s*,\s*)?`\$\{[^`]*\}([_a-z][a-z0-9_]*)`/g)].map((m) => m[1]));
+      memo.set(n, { own, code, prefixes, suffixes });
     }
-    const { own, code, prefixes } = memo.get(n);
+    const { own, code, prefixes, suffixes } = memo.get(n);
     const q = `['"\`]${k}['"\`]`;
     return new RegExp(`say\\(\\s*(?:\\d+\\s*,\\s*)?${q}`).test(code) || new RegExp(q).test(own) || new RegExp(`\\[\\s*${q}\\s*\\]|labels\\??\\.${k}\\b`).test(py)
-      || [...prefixes].some((p) => k.startsWith(p)) || [...pyPrefixes].some((p) => k.startsWith(p));
+      || [...prefixes].some((p) => k.startsWith(p)) || [...suffixes].some((x) => k.endsWith(x)) || [...pyPrefixes].some((p) => k.startsWith(p));
   };
   const unreadLabels = [], readText = [];
   WORDS0.beats.forEach((b, bi) => {
