@@ -20,7 +20,7 @@
 import type { Cue, CueSheet } from '../../../kit/info'
 import { PACE, paceOf, readMs } from '../../../kit/info'
 import { round4 } from '../../../data'
-import { ANSWERS, deptOf, rowTexts, w5, wordsOf } from './table'
+import { ANSWERS, Q, deptOf, rowTexts, w5, wordsOf } from './table'
 
 export type NamedCue = Cue & { id: string }
 interface Plan { id: string; dur: number; words: string; kind: Cue['kind']; table?: string }
@@ -51,8 +51,6 @@ function schedule(start: number, plans: Plan[]): NamedCue[] {
 const OURS_I = Math.max(0, ANSWERS.findIndex((r) => r.ours))
 const ours = ANSWERS[OURS_I]
 const T = rowTexts(ours)
-/** The two questions, word for word as press 3 asks them (C71). */
-export const Q = { reports: w5('q_reports'), fix: w5('q_fix') }
 const doubt = round4.bins.doubt
 /** A flight (travel time: at least 0.9 s). */
 export const FLY = 1000

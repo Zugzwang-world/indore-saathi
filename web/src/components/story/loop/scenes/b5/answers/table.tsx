@@ -13,8 +13,8 @@ import { Agent } from '../../../cast'
 import { round4, type AnswerRow } from '../../../data'
 import { C, clamp01 } from '../../../engine/kit'
 import { fig, say } from '../../../figs'
-import { Bar, Slip as KitSlip } from '../../../kit/info'
-import { PT, WEIGHT, Words, est, write } from '../../../kit/plain'
+import { Bar, Slip as KitSlip, TreeMark } from '../../../kit/info'
+import { PT, RULE, RULE_HEAD, WEIGHT, Words, est, write } from '../../../kit/plain'
 
 /** Where the eight rows sit on press 6's end frame (safe-area units): the table's left edge `x`, its first row's TOP `y`,
  *  its width and row height; `cols` are each column's left edge from `x`, `colW` their widths; `head` the header's two
@@ -117,7 +117,7 @@ export function Row({ row, x, y, show = { expected: true, fix: true, priority: t
   const cx = (c: keyof typeof GEOM.cols) => x + GEOM.cols[c]
   const bw = (c: 'expected' | 'fix' | 'priority') => GEOM.colW[c] - 30
   const f = clamp01(forward)
-  const fade = 1 - 0.5 * clamp01(dim)
+  const fade = 1 - 0.42 * clamp01(dim)
   // the answers and the sum: each lands at its own time (ours) or with the row
   const kE = write(T, at(land?.expected), d), kF = write(T, at(land?.fix), d), kP = write(T, at(land?.priority), d)
   const q = (k: number) => (land?.expected !== undefined || land?.fix !== undefined ? 1 - k : 0)
@@ -133,7 +133,7 @@ export function Row({ row, x, y, show = { expected: true, fix: true, priority: t
       {figure && row.ours && <Slip x={fx} y={y + GEOM.rowH / 2} o={kRow * slip} />}
       <g opacity={kRow}>
         <Words x={cx('who') + 10} y={y + LINE.one} text={X.place} size={SMALL} weight={WEIGHT.head} tone={tone} pace="row" />
-        <Words x={cx('who') + 10} y={y + LINE.two} text={X.who} size={SMALL} tone={row.ours ? 'bright' : 'quiet'} fill={row.ours ? alpha(C.accent, 0.72) : undefined} pace="row" />
+        <Words x={cx('who') + 10} y={y + LINE.two} text={X.who} size={SMALL} fill={row.ours ? alpha(C.accent, 0.75) : alpha(C.fg, 0.66)} pace="row" />
       </g>
       {show.expected && (
         <g>
@@ -151,7 +151,7 @@ export function Row({ row, x, y, show = { expected: true, fix: true, priority: t
       )}
       {show.priority && kP > 0 && (
         <g>
-          <Words x={cx('priority') + 10} y={y + LINE.num} text={X.factors} size={SMALL} tone="quiet" fill={row.ours ? alpha(C.accent, 0.72) : undefined} o={kP} pace="row" />
+          <Words x={cx('priority') + 10} y={y + LINE.num} text={X.factors} size={SMALL} fill={row.ours ? alpha(C.accent, 0.75) : alpha(C.fg, 0.66)} o={kP} pace="row" />
           <Words x={cx('priority') + 10 + est(X.factors, SMALL) + SMALL * 0.45} y={y + LINE.num} text={X.product} size={NUM} weight={WEIGHT.big} tone={row.ours ? 'bright' : 'plain'} o={kP} pace="row" />
           <Bar x={cx('priority') + 10} y={y + LINE.bar} w={bw('priority')} h={LINE.barH} value={row.priority} max={SCALE.priority} t={T} at={at(land?.priority) + d * 0.3} dur={d} color={row.ours ? INK.ours : INK.sum} />
         </g>
@@ -174,3 +174,65 @@ export function handAt(i: number, raise: number, forward: number) {
 
 /** Where a row's pieces sit (for a Fly to land on): the answer numbers' and the first factor's left edge and baseline. */
 export const cellAt = (i: number, c: 'expected' | 'fix' | 'priority') => ({ x: GEOM.x + GEOM.cols[c] + 10, y: rowTop(i) + LINE.num })
+
+// ---- the frame round the rows (B16 ANSWER, round 1): exported so press 7 can open on press 6's end frame exactly -------
+
+/** The two questions, word for word as press 3 asks them (C71). */
+export const Q = { reports: w5('q_reports'), fix: w5('q_fix') }
+/** Each question's column: its left edge, its two lines (split at the first space), its tree mark ("the model answers"). */
+export const QCOLS = ([['expected', Q.reports], ['fix', Q.fix]] as const).map(([c, q]) => {
+  const sp = q.indexOf(' ')
+  const x = GEOM.x + GEOM.cols[c]
+  return { c, x, lines: sp > 0 ? [q.slice(0, sp), q.slice(sp + 1)] : [q], tree: { x: x + 24, y: GEOM.head.y1 - 30 } }
+})
+/** The priority column's text edge, and the line under the table (Emergency aside at the left, "Called up tonight"). */
+export const X_PRIO = GEOM.x + GEOM.cols.priority + 10
+export const EM_Y = rowTop(ANSWERS.length) + 50
+
+/** The table's head: the two questions with their tree marks, the priority's name and its sum in words, and the rules.
+ *  Without `t` it is drawn whole (the end frame). `k`: the questions and rules (0..1); `kPrio`: the third column's head;
+ *  `lit`: each tree mark's lit path (expected, fix); `at`: when the tree marks draw themselves in. */
+export function Head({ t, at, k = 1, kPrio = 1, lit = [0, 0], o = 1 }: { t?: number; at?: number; k?: number; kPrio?: number; lit?: [number, number]; o?: number }): ReactElement | null {
+  if (o <= 0 || k <= 0) return null
+  const H = GEOM.head
+  return (
+    <g opacity={o}>
+      {QCOLS.map((q, i) => (
+        <g key={q.c} opacity={k}>
+          <TreeMark x={q.tree.x} y={q.tree.y} s={0.55} o={0.9} color={C.model} t={t} at={at} leaf={1} lit={lit[i]} />
+          {q.lines.map((l, j) => <Words key={j} x={q.x + 60} y={j === 0 ? H.y1 : H.y2} text={l} size={H.size} weight={WEIGHT.big} tone="plain" />)}
+        </g>
+      ))}
+      <g opacity={kPrio}>
+        <Words x={X_PRIO} y={H.y1} text={w5('priority')} size={H.size} weight={WEIGHT.big} tone="plain" />
+        <Words x={X_PRIO} y={H.y2} text={w5('header')} size={PT.min} fill={alpha(C.fg, 0.66)} />
+      </g>
+      <line x1={GEOM.x} x2={GEOM.x + GEOM.w * k} y1={H.rule} y2={H.rule} stroke={RULE_HEAD} strokeWidth={2} />
+      {ANSWERS.map((_, i) => <line key={i} x1={GEOM.x} x2={GEOM.x + GEOM.w * k} y1={rowTop(i + 1)} y2={rowTop(i + 1)} stroke={RULE} strokeWidth={1.5} />)}
+    </g>
+  )
+}
+
+/** Emergency stands aside, dim: ranked for officials only (C68). */
+export function Aside({ o = 1 }: { o?: number }): ReactElement | null {
+  if (o <= 0) return null
+  const name = deptOf('emergency')
+  return (
+    <g opacity={o}>
+      <Agent x={GEOM.x + GEOM.cols.fig + GEOM.colW.fig / 2} y={EM_Y + 14} s={0.34} id="emergency" lit={0} gear o={0.45} />
+      <Words x={GEOM.x + GEOM.cols.who + 10} y={EM_Y} text={name} size={PT.min} weight={WEIGHT.head} tone="quiet" />
+      <Words x={GEOM.x + GEOM.cols.who + 10 + est(name, PT.min, WEIGHT.head) + 20} y={EM_Y} text={w5('aside')} size={PT.min} tone="quiet" />
+    </g>
+  )
+}
+
+/** "Called up tonight", with the called rows' own mark (the cream edge). */
+export function CalledLabel({ o = 1 }: { o?: number }): ReactElement | null {
+  if (o <= 0) return null
+  return (
+    <g opacity={o}>
+      <rect x={X_PRIO - 14} y={EM_Y - 26} width={6} height={32} rx={3} fill={alpha(C.fg, 0.9)} />
+      <Words x={X_PRIO + 6} y={EM_Y} text={w5('called')} size={PT.min} weight={WEIGHT.head} tone="plain" />
+    </g>
+  )
+}

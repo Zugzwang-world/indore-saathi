@@ -8,16 +8,15 @@
 // lifts our report slip. Every time comes from cues.ts (one source); every figure is FIGS's string; words come from
 // loop.json beat 5. A picture of t.
 import type { ReactElement } from 'react'
-import { LAMP, STAGE, alpha } from '../../../art'
-import { Agent } from '../../../cast'
+import { LAMP, STAGE } from '../../../art'
 import { C, clamp01, ease } from '../../../engine/kit'
 import type { Part } from '../../../engine/parts'
 import type { SceneArgs } from '../../../engine/types'
-import { Fly, Tick, TreeMark } from '../../../kit/info'
-import { PT, RULE, RULE_HEAD, WEIGHT, Words, est, write } from '../../../kit/plain'
-import { FLY, SHEET, Q, cue, landOf } from './cues'
+import { Fly, Tick } from '../../../kit/info'
+import { PT, WEIGHT, Words, est, write } from '../../../kit/plain'
+import { FLY, SHEET, cue, landOf } from './cues'
 import { round4 } from '../../../data'
-import { ANSWERS, GEOM, LINE, Row, Slip, cellAt, deptOf, handAt, rowTexts, rowTop, w5 } from './table'
+import { ANSWERS, Aside, CalledLabel, GEOM, Head, LINE, QCOLS, Row, Slip, cellAt, handAt, rowTexts, rowTop, w5 } from './table'
 
 const OURS_I = Math.max(0, ANSWERS.findIndex((r) => r.ours))
 const OURS = ANSWERS[OURS_I]
@@ -26,18 +25,8 @@ const LIFTER_I = (() => {
   const i = ANSWERS.findIndex((r) => !r.ours && r.agent === OURS.agent && r.called)
   return i >= 0 ? i : ANSWERS.findIndex((r) => !r.ours && r.agent === OURS.agent)
 })()
-const H = GEOM.head
-/** Each question's column, its two lines (split at the first space) and its tree mark. */
-const QCOLS = ([['expected', Q.reports], ['fix', Q.fix]] as const).map(([c, q]) => {
-  const sp = q.indexOf(' ')
-  const x = GEOM.x + GEOM.cols[c]
-  return { c, x, lines: sp > 0 ? [q.slice(0, sp), q.slice(sp + 1)] : [q], tree: { x: x + 24, y: H.y1 - 30 } }
-})
 /** A flight leaves its tree mark's lit leaf. */
 const FLY_FROM = (c: 'expected' | 'fix') => { const q = QCOLS.find((k) => k.c === c)!; return { x: q.tree.x - 7, y: q.tree.y + 44 } }
-/** The line under the table: Emergency aside at the left, "Called up tonight" under the priority. */
-const EM_Y = rowTop(ANSWERS.length) + 50
-const X_PRIO = GEOM.x + GEOM.cols.priority + 10
 const badge = round4.bins.doubt
 
 function Scene({ t, view }: SceneArgs): ReactElement {
@@ -78,8 +67,6 @@ function Scene({ t, view }: SceneArgs): ReactElement {
   const slip1 = { x: hand.x + 6, y: hand.y - 20 }
   const kl = ease(kLift)
   const slipNow = { x: slip0.x + (slip1.x - slip0.x) * kl, y: slip0.y + (slip1.y - slip0.y) * kl - Math.sin(kl * Math.PI) * 24 }
-  const kEm = write(t, emerg.at, emerg.dur)
-  const emY = EM_Y
   return (
     <g>
       <defs>
@@ -91,21 +78,8 @@ function Scene({ t, view }: SceneArgs): ReactElement {
       <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={STAGE.machine.bg} />
       <rect x={view.x} y={view.y} width={view.w} height={view.h} fill="url(#answers-lamp)" />
 
-      {/* the two questions, large, as the columns; each with its small tree mark: the model that answers it */}
-      {QCOLS.map((q) => (
-        <g key={q.c} opacity={kHead}>
-          <TreeMark x={q.tree.x} y={q.tree.y} s={0.55} o={0.9} color={C.model} t={t} at={head.at} leaf={1} lit={q.c === 'expected' ? treeLit(a1, a1n) : treeLit(a2, a2n)} />
-          {q.lines.map((l, j) => <Words key={j} x={q.x + 60} y={j === 0 ? H.y1 : H.y2} text={l} size={H.size} weight={WEIGHT.big} tone="plain" />)}
-        </g>
-      ))}
-      {/* the third column: the priority, and its sum in words (the chief's score, C65) */}
-      <g opacity={kPrio}>
-        <Words x={X_PRIO} y={H.y1} text={w5('priority')} size={H.size} weight={WEIGHT.big} tone="plain" />
-        <Words x={X_PRIO} y={H.y2} text={w5('header')} size={PT.min} tone="quiet" />
-      </g>
-      {/* the table's rules */}
-      <line x1={GEOM.x} x2={GEOM.x + GEOM.w * kHead} y1={H.rule} y2={H.rule} stroke={RULE_HEAD} strokeWidth={2} />
-      {ANSWERS.map((_, i) => <line key={i} x1={GEOM.x} x2={GEOM.x + GEOM.w * kHead} y1={rowTop(i + 1)} y2={rowTop(i + 1)} stroke={RULE} strokeWidth={1.5} />)}
+      {/* the two questions, large, as the columns, each with its tree mark; the priority's head; the rules */}
+      <Head t={t} at={head.at} k={kHead} kPrio={kPrio} lit={[treeLit(a1, a1n), treeLit(a2, a2n)]} />
 
       {/* the rows: the seven departments (their agents wait, unlit, from the start) and ours */}
       {ANSWERS.map((r, i) => {
@@ -141,22 +115,9 @@ function Scene({ t, view }: SceneArgs): ReactElement {
         </g>
       )}
 
-      {/* Emergency stands aside, dim: ranked for officials only */}
-      {kEm > 0 && (
-        <g opacity={kEm}>
-          <Agent x={GEOM.x + GEOM.cols.fig + GEOM.colW.fig / 2} y={emY + 14} s={0.34} id="emergency" lit={0} gear o={0.45} />
-          <Words x={GEOM.x + GEOM.cols.who + 10} y={emY} text={deptOf('emergency')} size={PT.min} weight={WEIGHT.head} tone="quiet" />
-          <Words x={GEOM.x + GEOM.cols.who + 10 + est(deptOf('emergency'), PT.min, WEIGHT.head) + 20} y={emY} text={w5('aside')} size={PT.min} tone="quiet" />
-        </g>
-      )}
-
-      {/* called up: one label, with the called rows' own mark */}
-      {t >= calln.at && (
-        <g opacity={write(t, calln.at, calln.dur)}>
-          <rect x={X_PRIO - 14} y={emY - 26} width={6} height={32} rx={3} fill={alpha(C.fg, 0.9)} />
-          <Words x={X_PRIO + 6} y={emY} text={w5('called')} size={PT.min} weight={WEIGHT.head} tone="plain" />
-        </g>
-      )}
+      {/* Emergency stands aside, dim: ranked for officials only; then the one label for the called rows */}
+      <Aside o={write(t, emerg.at, emerg.dur)} />
+      {t >= calln.at && <CalledLabel o={write(t, calln.at, calln.dur)} />}
 
       {/* Sanitation's agent lifts our report slip: a citizen's report is on tonight's plan too */}
       {t >= lift.at && <Slip x={slipNow.x} y={slipNow.y} h={46 - 8 * kl} />}
