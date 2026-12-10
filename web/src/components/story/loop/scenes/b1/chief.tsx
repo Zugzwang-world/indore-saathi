@@ -16,16 +16,16 @@ import { Bcc } from './bcc'
 import { LEN as STEP1, WORD, evening } from './reports'
 import { railEdgeOnStage } from '../../engine/stage'
 import { CARD, FRAME, onFrame } from './staging'
-import { OLD_END, WARP, oldOf } from './cues'
+import { OLD_END, WARP, newOf, oldOf, oldOf1 } from './cues'
 
 /** B16 (R81): the step on stage, at rate 1. Its choreography stays in its old ms (round 3's, below); oldOf() (cues.ts) maps
  *  the step's clock onto it, slower where a card is thrown and pausing where words are read, so it passes the pacing
  *  rule without a single pose being redrawn. */
 export const LEN = WARP[WARP.length - 1][0]
-export const FIGURE_AT = 16810
-export const KEYS = [2050, 7040, 11560]
-/** The old clock's moment the step's figure stood (the camera's drift starts there). */
-const OLD_FIG = 5700
+export const FIGURE_AT = newOf(6300)
+export const KEYS = [newOf(1200), newOf(3620), newOf(6300)]
+/** The old clock's moment the step's figure stands (the camera's drift starts there): the last landing. */
+const OLD_FIG = 6300
 
 /** The rise: from step 1's hold up into the night above BCC; the chief large, BCC a lit strip at the foot. */
 export const SHOTS: Shot[] = [
@@ -36,19 +36,19 @@ export const SHOTS: Shot[] = [
   { at: 4400, x: 800, y: -250, zoom: 1.12 },
   // B16: the first pull back ends as the dark road's halves land (5050), so the two names land on a still frame
   { at: 5050, x: 803, y: -282, zoom: 0.97, ease: 'inOut' },
-  { at: 5750, x: 803, y: -282, zoom: 0.97 },
+  { at: 5300, x: 803, y: -282, zoom: 0.97 },
   // addendum A: the end frame pulls back to the whole flow (reports, the chief, all eight agents in two ranks)
-  { at: 6550, x: 805, y: -314, zoom: 0.92, ease: 'inOut' },
+  { at: 6100, x: 805, y: -314, zoom: 0.92, ease: 'inOut' },
 ]
 
 export const CHIEF = { x: 800, y: -230, s: 1.35 }
 /** Addendum A: the poster's lens, and the four that wait as a back rank either side of the chief (world units). */
-// B16: after the dark road's two agents have finished their acts (5710), so the clock can pause on a still frame
-const POSTER_AT = 5750
+// B16 round 2: round 3's moment again (the dark road's two act as the camera pulls back); the warp no longer pauses
+const POSTER_AT = 5300
 /** B15 (C46, R66): at the end of 1.2 the jam's and the dark road's cards and their agents step back to about 40%; the bins
  *  card and Sanitation stay bright, and one label lands: "We follow this one." */
-// B16: after the four that wait and the agents' label have landed (POSTER_AT + 1000), so each is read on its own
-const FOLLOW_AT = POSTER_AT + 1100
+// B16 round 2: "We follow this one." lands with the agents' label and the dark road's two names: the step's one last landing
+const FOLLOW_AT = POSTER_AT + 300
 const FOLLOW_DIM = 0.6
 /** How far a card's things step back at u (1 the bins, the one we follow). */
 const keepOf = (u: number, id: SummitReportId) => (id === 'garbage' ? 1 : 1 - FOLLOW_DIM * phase(u, FOLLOW_AT, 500, 'inOut'))
@@ -257,7 +257,8 @@ export function OneChief(a: SceneArgs) {
     thrown = { ...chief, ...chiefThrow(last ? Math.min(u, P.hand + 330) : u, P.hand - (last ? 200 : 300), CHIEF, tg).pose, ...(u < P.hand ? { look: tg.x < CHIEF.x ? -0.8 : 0.8 } : {}) }
   }
   if (holdK > 0) thrown = { ...thrown, armF: (thrown.armF ?? 12) * (1 - holdK) + HOLD_POSE.armF * holdK, look: (thrown.look ?? 0) * (1 - holdK) }
-  const named = phase(u, 1500, 400, 'out')
+  // B16 round 2: his name lands as the cards reach him (with the rise: one landing)
+  const named = phase(u, 1000, 300, 'out')
   // a name's centre kept right of the rail on the frame (world x), whatever the lens
   const L0 = lensAt(u, SHOTS, a.view)
   const nameMin = (text: string) => L0.x + (railEdgeOnStage() + 24 - L0.ox) / L0.zoom + 0.29 * 36 * text.length
@@ -267,7 +268,7 @@ export function OneChief(a: SceneArgs) {
   return (
     <g>
       <Camera t={u} view={a.view} shots={SHOTS} life={a.life} drift={u >= OLD_FIG ? 3 : 0}>
-        <Bcc {...evening(STEP1, a.life, a.view)} />
+        <Bcc {...evening(oldOf1(STEP1), a.life, a.view)} />
         <linearGradient id="s1-night-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0D111C" stopOpacity={0} />
           <stop offset="0.55" stopColor="#0D111C" stopOpacity={0.3} />
@@ -329,7 +330,9 @@ export function OneChief(a: SceneArgs) {
         )}
         {AGENTS.filter((g) => g.front).map((g, i) => {
           const card = ORDER.find((r) => PLAN[r].to.includes(g.id))!
-          const l = phase(u, PLAN[card].land - 100, 320, 'out')
+          // B16 round 2: a name lands once its card has landed (Sanitation, Traffic); the dark road's two names land with the
+          // agents' label, the step's last landing (no pause on any name)
+          const l = card === 'dark' ? phase(u, POSTER_AT + 600, 400, 'out') : phase(u, PLAN[card].land, 220, 'out')
           // list 6: they step up one after another (not ghosts fading in), each landing with a small squash
           const at = -2000 + 0 * i
           const up = phase(u, at, 280, 'out') + 0.1 * Math.sin(Math.PI * phase(u, at + 200, 280, 'out'))
@@ -343,7 +346,7 @@ export function OneChief(a: SceneArgs) {
               </g>
               {l > 0 && (
                 // B16: a name lands once; once the camera moves it (after its card has landed), it is not a new landing
-                <g data-pace={(card === 'dark' ? u >= POSTER_AT : moved) ? 'off' : undefined}>
+                <g data-pace={card !== 'dark' && moved ? 'off' : undefined}>
                   <Label x={Math.max(g.x, nameMin(a.say(`agent_${g.id}`)))} y={NAME_Y} text={a.say(`agent_${g.id}`)} size={36} anchor="middle" o={l} />
                 </g>
               )}

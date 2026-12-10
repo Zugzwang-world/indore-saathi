@@ -2,6 +2,26 @@
 
 Built from `docs/briefs/B16-loop-round-4.md` ("Presses 0 to 3", R79, R81, C71, C78, "The word budget", "Pacing", appendix A). Owns `loop/scenes/b1/`, `b2/`, `b3/`, `loop/Arrival.tsx`, `loop/Future.tsx`, `loop/future.css`, `loop/future-art.tsx`.
 
+## Round 2 (the 46 s budget; the lead's list, 00:28 and 00:35)
+
+Presses 1 to 3: **45.9 s** at rate 1 (round 1: 81.8 s). 1.1 7.55 s + 1.2 9.17 s = 16.7 s (target 15); 2.1 11.2 s (13); 3.1 18.0 s (18). `pace.mjs --steps 1.1,1.2,2.1,3.1` passes all four (with the lead's 00:25 probe: signs not words, new text in the opening a landing); `paceOf` [] on all four sheets; `check.mjs --words` (static) passes; `npm run build` passes.
+
+- 1.1: round 3's choreography through a warp (`b1/cues.ts` WARP1): the three reports at about 1.3x (round 3 played the step at 1.3), the evening between them faster (the pan to her and her glance at about 1.9x), the pull back to the hold at 1x. The hold's three words land at 5.55 s; 2 s of rest; 1.2's first landing comes 3.35 s after them (their read time, 3.3 s). The place and the date ("BCC, summit night 14 Dec 2026") go: the band's title says it.
+- 1.2: no pause on any name (round 1's warp paused on each). The rise and each throw take 0.9 s; "The chief" lands with the rise; Sanitation and Traffic land as their cards arrive (each 1.2 s or more apart); the poster moment is round 3's again (5,300 old ms); the dark road's two names, "Eight AI agents · Four on tonight's reports" and "We follow this one." land together, the step's one last landing, then 2 s. The four that wait are labels on figures: off.
+- 2.1: "Claude reads the words" goes (the band's line: "Claude reads it. The city adds context."); the chips rise to the card's top. Chips: a small table (the first its read time, then 1.4 s each). The five group names land as one; two names shortened in `loop.json` ("The city's calendar" to "Calendar", "The city right now" to "Right now"); each group's question and its signals are read on the hold (off). `why_recent` is read from `loop.json` ("Reporting here lately?"); the stand-in is gone. The legend and "18 signals for the models" land together, the last landing.
+- 3.1: the header is the lead's 14 words ("Report · Where · When · Event · Weather · Last 7 days · Reports that night · Hours to fix"; `h_report`, `h_on`, `h_week` in `loop.json`). Four rows instead of six, at the row rule's floor (1.4 s); the two that fold are samples 1 and 2, the two kept are samples 5 and 6, so the end frame's rows are unchanged. The fold and the counts with the legend land as one. Tonight's row, its two "?" boxes and the two questions land together, the last landing. `q_reports` and `q_fix` untouched (Q3).
+
+Calls (round 2):
+
+- Press 1 stays 1.7 s over its 15 s; 2.1 comes in 1.8 s under. Getting press 1 to 15 s would need 1.1 at about 1.8x (round 3 was 1.3x) or one throw cut.
+- All four agent names on 1.2's front rank stay counted (they pass without a pause); the dark road's two wait to land with the label, the last landing, so no read time is spent between.
+- "We follow this one." lands with the label and the dark road's names (one last landing) rather than after them.
+- Four history rows, not six: the cheapest cut of 2.8 s that keeps the end frame.
+
+Open: the closing page stays as built (the lead's call, 00:26: under 8 s, not probed).
+
+Paths (`$OUT4/edge/`, replaced at 00:50): `b1s1`, `b1s2`, `b2s1`, `b3s1` end frames at 1920 and 1280 (`-1920-end.png`, `-1280-end.png`), and the film of 3.1, `b3s1-1920.mp4` (20 s with its tail).
+
 ## Round 1 (hand-back 11 Dec, about 00:30 IST)
 
 Done:
