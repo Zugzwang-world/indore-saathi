@@ -152,7 +152,7 @@
         "footer": "{{MODELS_DEMAND_N}} + {{MODELS_TTF_N}} + {{MODELS_DOUBT_N}} = {{MODELS_N}} models. Trained once, on the simulated half year. LightGBM: decision trees added together.",
         "chance": "A garbage report here on about {{SUMMIT_GARBAGE_IN10}} evenings in 10.",
         "row": "Tonight",
-        "strip": "Bin reports · BCC Food Court",
+        "strip": "Bins · BCC Food Court",
         "count_c7": "7 evenings",
         "count_c28": "28 evenings",
         "count_c7_place": "7 days",
