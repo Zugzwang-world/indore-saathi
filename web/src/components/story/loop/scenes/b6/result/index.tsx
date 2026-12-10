@@ -108,7 +108,7 @@ function OneTile({ tw, i, t, newest, o = 1, carried = false }: { tw: TileWords; 
     // the three tiles are rows of one table (lead, 00:34): one shape, each lands whole
     <g opacity={o} data-pace={carried ? 'off' : 'row'}>
       <rect x={x} y={y} width={w} height={h} rx={16} fill={alpha('#0c0a18', 0.82)} opacity={write(t, at, 500)} />
-      <Tile x={x} y={y} w={w} h={h} figure={tw.figure} label={tw.label} mark={tw.mark} t={t} at={at + TILE_PRE} size={size} dur={0}
+      <Tile x={x} y={y} w={w} h={h} figure={tw.figure} label={tw.label} mark={tw.mark} t={t} at={at + TILE_PRE} size={size} dur={0} together={false}
         tone={newest ? 'bright' : 'plain'}
         origin={<Words x={0} y={102} text={tw.origin} size={PT.min} tone="quiet" />} />
       {tw.id === 'pin'
@@ -222,8 +222,8 @@ function Sum({ t, say }: { t: number; say: (k: string) => string }): ReactElemen
   const row3: Piece[] = [
     { text: `₹${CS.per_report_inr}`, size: 40, at: m },
     { text: `× ${CS.volume}`, size: 40, at: m, gap: 18 },
-    { text: say('cost_month'), size: PT.min, tone: 'quiet', at: m, gap: 26 },
-    { text: `= ${say('cost_about')}`, size: 36, tone: 'quiet', at: m, gap: 14 },
+    { text: say('cost_month'), size: PT.min, tone: 'plain', at: m, gap: 26 },
+    { text: `= ${say('cost_about')}`, size: 36, tone: 'plain', at: m, gap: 14 },
     { text: `₹${CS.monthly_inr}`, size: 44, weight: 900, at: m },
     { text: say('cost_a_month'), size: PT.head, at: m },
   ]

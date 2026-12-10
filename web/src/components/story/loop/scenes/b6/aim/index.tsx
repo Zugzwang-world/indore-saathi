@@ -34,10 +34,10 @@ function Lift({ t, at, land, say, text }: { t: number; at: number; land: number;
   // where "180 days" sits in the strip (anchored middle at BASIS_AT.x), and where it ends in the row (the row centred)
   const sw = est(strip, BASIS_AT.size, WEIGHT.body)
   const sx = BASIS_AT.x - sw / 2 + est(strip.slice(0, i), BASIS_AT.size, WEIGHT.body) + (strip[i - 1] === ' ' ? BASIS_AT.size * 0.28 : 0)
-  const gap = SIZE * 0.28
+  const gap = SIZE * 0.1
   const lw = est(lift, SIZE, WEIGHT.head)
   const ex = COL.now - (lw + gap + est(rest, SIZE, WEIGHT.head)) / 2
-  const u = Math.min(1, Math.max(0, (t - at) / (land - at)))
+  const u = Math.min(1, Math.max(0, (t - at) / Math.max(1, land - 450 - at))) // at rest as the rest writes in beside it
   const e = u * u * (3 - 2 * u)
   const x = sx + (ex - sx) * e, y = BASIS_AT.y + (ROW_Y[1] - BASIS_AT.y) * e
   const size = BASIS_AT.size + (SIZE - BASIS_AT.size) * e
