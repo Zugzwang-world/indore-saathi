@@ -5,7 +5,7 @@ import { round4, gauges } from '../data'
 import { C } from '../engine/kit'
 import { alpha } from '../art'
 import { PT, WEIGHT, Words, write } from './plain'
-import { Bar, Fly, Gauge, RankList, Slip, Slips, Sum, Tick, Tile, TreeMark, gaugeX, paceOf, slipsLayout, tileSlot, type CueSheet, type RankSlot } from './info'
+import { Bar, Fly, Gauge, RankList, Slip, Slips, Sum, Tick, Tile, TreeMark, gaugeValueAt, paceOf, slipsLayout, tileSlot, type CueSheet, type RankSlot } from './info'
 
 // ---- the paceOf self-test ----------------------------------------------------------------------------------------------
 
@@ -29,6 +29,8 @@ export const PACE_SAMPLES: { sheet: CueSheet; expect: number; why: string }[] = 
     { at: 0, dur: 400, words: 'Water Chhatri Bagh 0.7', kind: 'row', table: 'w' }, { at: 0, dur: 500, words: '', kind: 'shape' }, { at: 3500, dur: 300, words: '0.20', kind: 'number' }] } },
   { why: 'a travel carries its number: the number lands at its home as the travel ends, no read time owed', expect: 0, sheet: { id: 'carry', len: 7000, cues: [
     { at: 0, dur: 300, words: '4', kind: 'number' }, { at: 1500, dur: 1000, words: '4', kind: 'travel' }, { at: 2500, dur: 380, words: '', kind: 'shape' }, { at: 2900, dur: 450, words: 'No', kind: 'text' }] } },
+  { why: 'signs are not words: "0.203 × 2 × 1.2 = 0.49" is four words (2,100 ms), not seven', expect: 0, sheet: { id: 'signs', len: 6000, cues: [
+    { at: 0, dur: 500, words: '0.203 × 2 × 1.2 = 0.49', kind: 'text' }, { at: 2300, dur: 300, words: 'priority', kind: 'text' }] } },
 ]
 
 /** Runs PACE_SAMPLES: the failures, one line each ([] when paceOf behaves). */
@@ -101,11 +103,12 @@ export default function InfoSheet({ t }: { t: number }) {
       {gs.map((q, i) => {
         const L = slipsLayout({ x: q.count.x, y: q.count.y, before: q.count.before, after: q.count.after })
         const land = q.fly + 1000
+        const V = gaugeValueAt({ x: GX, y: q.y, w: GW, max: q.step?.scale_max ?? 12, value: q.count.after, valueAt: i === 1 ? 'left' : 'under' })
         return (
           <g key={q.step?.key ?? i}>
             <Gauge x={GX} y={q.y} w={GW} max={q.step?.scale_max ?? 12} threshold={q.step?.more_than ?? 9} thresholdLabel={`more than ${q.step?.more_than ?? 9}`}
-              value={q.count.after} t={t} at={q.at} landAt={land} answerAt={land + 600} yes="Yes" no="No" ends={i === 0} back={i === 0 ? write(t, gs[1].at, 600) : 0} />
-            <Fly text={String(q.count.after)} x0={L.numberX + 12} y0={L.numberY} x1={gaugeX(GX, GW, q.step?.scale_max ?? 12, q.count.after)} y1={q.y + 62} t={t} at={q.fly} dur={1000} size={PT.big} size1={PT.head} />
+              value={q.count.after} t={t} at={q.at} landAt={land} answerAt={land + 600} yes="Yes" no="No" ends={i === 0} back={i === 0 ? write(t, gs[1].at, 600) : 0} valueAt={i === 1 ? 'left' : 'under'} />
+            <Fly text={String(q.count.after)} x0={L.numberX + 12} y0={L.numberY} x1={V.x} y1={V.y} t={t} at={q.fly} dur={1000} size={PT.big} size1={PT.head} />
           </g>
         )
       })}
