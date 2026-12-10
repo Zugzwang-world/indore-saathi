@@ -27,6 +27,7 @@ import { round4, type AnswerRow, type CrewRow } from '../../../data'
 import { Bar, RankList, Slip as KitSlip, Tick, type RankSlot } from '../../../kit/info'
 import { PT, RULE_HEAD, TONE, WEIGHT, Words, est } from '../../../kit/plain'
 import { BccOnMap, CityNight } from './city'
+import { PriorityHead } from './formula'
 import { part as answers } from '../answers'
 import { Aside, CalledLabel, GEOM, Head, INK, LINE, Looked, ORDER, Row, SCALE, SLIP_H as OPEN_SLIP_H, X_PRIO, handAt, pieceAt, rowTexts, rowTop } from '../answers/table'
 import { AHEAD, COMPACT, CREW_T, CUES, FIGURE_AT, KEYS, LAND, LEN, MAP_IN, OPEN, SLIP, SORT, TRAVEL, tagOf } from './cues'
@@ -63,12 +64,12 @@ const sortedTop = (i: number) => rowTop(i) + gapsBefore(i) * GAP
 
 /** The list keeps press 6's left edge, rows and place column; the priority moves to where the first answer was; the crews'
  *  column follows; the list ends at RIGHT. */
-const PRIO = { x: GEOM.x + GEOM.cols.expected + 10, barW: 150 }
-const CREW_X = { mark: 800, text: 832 }
-const RIGHT = 1165
+const PRIO = { x: GEOM.x + GEOM.cols.expected + 30, barW: 150 }
+const CREW_X = { mark: 815, text: 847 }
+const RIGHT = 1180
 /** The map: the eight places fitted into this box on the right; the chief stands under it. */
-const MAP = { x0: 1225, x1: 1585, y0: 175, y1: 540, clip: 1180 }
-const CHIEF_AT = { x: 1390, y: 850, s: 0.46 }
+const MAP = { x0: 1240, x1: 1585, y0: 175, y1: 540, clip: 1195 }
+const CHIEF_AT = { x: 1400, y: 850, s: 0.46 }
 /** Press 6's head (ANSWER's Head): where "Priority" and its sum in words stand, and where they go. */
 const H = GEOM.head
 
@@ -139,11 +140,11 @@ function ListRow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number
   const kSlip = phase(t, SLIP.at, SLIP.dur, 'inOut')
   const slipTick = T ? phase(t, T.land, LAND, 'out') : 0
   // line 2 (department, slot) in ANSWER's values (INK.soft; ours the citizen's amber)
-  const soft = row.ours ? alpha(C.accent, textO) : alpha(C.fg, 0.94 * textO)
+  const soft = row.ours ? alpha(C.accent, textO) : alpha(C.fg, (0.94 + 0.06 * kc) * textO)
   const sw = OPEN_SLIP_H * 0.72
-  // the back row (round 3): the severity chip one size up and the time window at full cream, as the table makes room;
-  // at the opening both are exactly press 6's (pieceAt's chip, INK.soft)
-  const chipS = PT.min + (PT.body - PT.min) * kc
+  // the back row (rounds 3 and 4): line 2 (department, chip outline, window) to full cream and the severity chip from 30 to
+  // 34 (growing downward, clear of line 1), as the table makes room; at the opening all are press 6's (pieceAt, INK.soft)
+  const chipS = PT.min + (34 - PT.min) * kc
   const chipK = chipS / PT.min
   const chipW = est(X.sev, chipS, WEIGHT.head) + 16 + 4 * kc
   // a crewed row's hours (press 6's second answer) rise from their folding cell into the tag's place and wait there, faint,
@@ -168,8 +169,8 @@ function ListRow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number
         <Words x={P.badge.x} y={y + LINE.one} text={X.badge} size={PT.min} fill={C.accent} o={1 - kc} pace="off" />
       )}
       <Words x={P.dept.x} y={y + LINE.two} text={X.dept} size={PT.min} fill={soft} pace="off" />
-      <rect x={P.chip.x} y={y + LINE.two - 26 * chipK} width={chipW} height={33 * chipK} rx={8} fill={alpha(C.fg, 0.04)} stroke={row.ours ? alpha(C.accent, 0.75) : alpha(C.fg, 0.55 + 0.2 * kc)} strokeWidth={1.5} opacity={textO} />
-      <Words x={P.chip.x + chipW / 2} y={y + LINE.two} text={X.sev} size={chipS} weight={WEIGHT.head} fill={alpha(row.ours ? C.accent : C.fg, textO)} anchor="middle" pace="off" />
+      <rect x={P.chip.x} y={y + LINE.two - 26} width={chipW} height={33 + (chipK - 1) * PT.min * 0.75} rx={8} fill={alpha(C.fg, 0.04)} stroke={row.ours ? alpha(C.accent, 0.75 + 0.25 * kc) : alpha(C.fg, 0.55 + 0.4 * kc)} strokeWidth={1.5 + 0.5 * kc} opacity={textO} />
+      <Words x={P.chip.x + chipW / 2} y={y + LINE.two + (chipK - 1) * PT.min * 0.4} text={X.sev} size={chipS} weight={WEIGHT.head} fill={alpha(row.ours ? C.accent : C.fg, textO)} anchor="middle" pace="off" />
       <Words x={P.chip.x + chipW + 10} y={y + LINE.two} text={X.slot} size={PT.min} fill={row.ours ? alpha(C.accent, textO) : alpha(C.fg, (0.94 + 0.06 * kc) * textO)} pace="off" />
       {kc < 1 && (
         <g opacity={1 - kc}>
@@ -343,9 +344,9 @@ function Scene(a: SceneArgs): ReactElement {
       {/* press 6's head: the two questions and the rules leave; "Priority" and its sum in words slide beside the places */}
       <g clipPath={`url(#${uid}-head)`}><Head k={1} kPrio={0} lit={[0.25, 0.25]} o={1 - kc} /></g>
       <line x1={GEOM.x} x2={right - 12} y1={H.rule} y2={H.rule} stroke={RULE_HEAD} strokeWidth={2} />
-      {/* "Priority" and its formula with its legend by shape (the chip round "severity", a slip after "open here"), drawn by
-          ANSWER's own Head (its questions at k ~ 0, invisible) and slid left with the column; carried, so not read again */}
-      <g transform={`translate(${prioX - X_PRIO} 0)`} data-pace="off"><Head k={1e-4} kPrio={1} /></g>
+      {/* "Priority" and its formula with its legend by shape (the chip round "severity", a slip after "open here"): press 7's
+          copy of ANSWER's (./formula.tsx), identical at the opening, sliding left one size up and full cream */}
+      <PriorityHead x={prioX} k={kc} />
       <Aside o={1 - kc} />
       <CalledLabel o={1 - kc} />
 
