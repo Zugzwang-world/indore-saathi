@@ -25,7 +25,7 @@ const TREE_X = [48, 590] as const
 const LEVEL_Y = (l: number) => 196 + (l - 1) * 94
 const QX = 652
 const BOX = { w: 30, h: 22 }, LEAF = { w: 24, h: 10 }
-const STRIP = { x: 30, y: 10, w: 1540, h: 140 }
+const STRIP = { x: 30, y: 10, w: 1540, h: 132 }
 const W7 = 700 as const
 
 const NODES = figs.tree.nodes
@@ -80,7 +80,7 @@ const HAIRS = [...PATH.map(({ n }) => n), LEAF_NODE].map((n) => (n ? hair(n) : {
 const KEYS = STEPS.map((s) => s.key).filter((k, i, a) => a.indexOf(k) === i)
 const slotOf = (k: string) => {
   const i = KEYS.indexOf(k)
-  return { x: STRIP.x + 24 + (i % 2) * 760, vx: STRIP.x + 24 + (i % 2) * 760 + 690, y: STRIP.y + 88 + Math.floor(i / 2) * 40 }
+  return { x: STRIP.x + 24 + (i % 2) * 760, vx: STRIP.x + 24 + (i % 2) * 760 + 690, y: STRIP.y + 82 + Math.floor(i / 2) * 38 }
 }
 const tonight = round3.history.tonight
 const valueOf = (k: string) => STEPS.find((s) => s.key === k)?.value ?? ''
@@ -118,15 +118,15 @@ const ROOT_SIDES = (() => {
 
 function Strip({ t, lit, fig }: { t: number; lit: (k: string) => number; fig: (k: string) => string }) {
   const y = STRIP.y + (760 - STRIP.y) * (1 - smooth(t, 0, 1000))
-  const head = maybe(4, 'row') || maybe(3, 'tonight')
+  const head = maybe(4, 'row')
   const hw = head ? measure(head, PT.head, 800) + 28 : 0
   // What the reports are about (the lead's list 1): the bins report's kind, so the questions' "reports" read as garbage.
   const where = [tonight.place, summit.reports[0]?.kind, tonight.day, safe(fig, 'SUMMIT_GARBAGE_SLOT')].filter(Boolean).join(', ')
   return (
-    <g transform={`translate(0 ${(y - STRIP.y).toFixed(1)})`}>
+    <g transform={`translate(0 ${(y - STRIP.y).toFixed(1)})`} opacity={write(t, 150, 350)}>
       <rect x={STRIP.x} y={STRIP.y} width={STRIP.w} height={STRIP.h} rx={12} fill={alpha(C.accent, 0.07)} stroke={alpha(C.accent, 0.45)} strokeWidth={2} />
-      {head && <Words x={STRIP.x + 24} y={STRIP.y + 44} text={head} size={PT.head} weight={800} tone="bright" />}
-      <Words x={STRIP.x + 24 + hw} y={STRIP.y + 44} text={where} size={PT.body} weight={W7} />
+      {head && <Words x={STRIP.x + 24} y={STRIP.y + 42} text={head} size={PT.head} weight={800} tone="bright" />}
+      <Words x={STRIP.x + 24 + hw} y={STRIP.y + 42} text={where} size={PT.body} weight={W7} />
       {KEYS.map((k) => {
         const s = slotOf(k), l = lit(k)
         return (
@@ -149,14 +149,15 @@ function wrap(text: string, size: number, w: number, weight: 700 | 800 = W7): st
 }
 
 /** The point at progress k (0..1) along a polyline, by length. */
-function along(pts: [number, number][], k: number): [number, number] {
+function along(pts: [number, number][], k: number): [number, number, number] {
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]))
-  let d = k * seg.reduce((a, b) => a + b, 0)
+  const D = k * seg.reduce((a, b) => a + b, 0)
+  let d = D
   for (let i = 0; i < seg.length; i++) {
-    if (d <= seg[i] || i === seg.length - 1) { const u = seg[i] ? Math.min(1, d / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u] }
+    if (d <= seg[i] || i === seg.length - 1) { const u = seg[i] ? Math.min(1, d / seg[i]) : 1; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u, D] }
     d -= seg[i]
   }
-  return pts[pts.length - 1]
+  return [...pts[pts.length - 1], D]
 }
 
 /** A question's own row beside the tree: the question, the row's value for its signal, and Yes or No. */
@@ -169,15 +170,18 @@ function Question({ t, i }: { t: number; i: number }) {
   // strip column, along the gap under the strip, down the gutter between the tree and the words, then along its own empty
   // line), so it never passes over other words.
   const src = slotOf(s.key), sw = measure(s.value, PT.body, 800), gx = src.vx + 22
-  const route: [number, number][] = [[src.vx - sw, src.y], [gx, src.y], [gx, STRIP.y + STRIP.h + 28], [QX - 36, STRIP.y + STRIP.h + 28], [QX - 36, vy], [vx, vy]]
-  const [fx, fy] = along(route, smooth(t, at + 550, 700))
+  const band = STRIP.y + STRIP.h + 30
+  const route: [number, number][] = [[src.vx - sw, src.y], [gx, src.y], [gx, band], [QX - 36, band], [QX - 36, vy], [vx, vy]]
+  const [fx, fy, d] = along(route, smooth(t, at + 550, 700))
+  // It slides out from behind its own value in the strip: drawn only once clear of it.
+  const fo = d >= gx - (src.vx - sw) ? 1 : clamp01((d - sw - 6) / 10)
   const ans = write(t, at + 1350, 250)
   const pick = (yes: boolean) => (s.answer === 'yes') === yes
   return (
     <g>
       <Cell t={t} at={at + 150} dur={600} x={QX} y={y + 10} text={s.q} size={PT.body} weight={W7} w={measure(s.q, PT.body, W7)} />
       <Cell t={t} at={at + 1270} dur={350} x={QX} y={vy} text={name.trim()} size={PT.min} weight={W7} tone="quiet" w={nw} />
-      {t >= at + 450 && <Words x={fx} y={fy} text={s.value} size={PT.body} weight={800} tone="bright" />}
+      {t >= at + 450 && fo > 0 && <Words x={fx} y={fy} text={s.value} size={PT.body} weight={800} tone="bright" o={fo} />}
       {[true, false].map((yes) => {
         const x = QX + 640 + (yes ? 0 : 104), word = maybe(4, yes ? 'yes' : 'no'), on = pick(yes)
         const w = measure(word, PT.body, 800)
@@ -195,13 +199,12 @@ function Question({ t, i }: { t: number; i: number }) {
 /** Step 1 whole, at beat ms t. `o`: the step's own fade (out as step 2 comes in). */
 export function OneTree({ t, o, say, fig }: { t: number; o: number; say: (k: string) => string; fig: (k: string) => string }) {
   if (o <= 0) return null
-  const lv = Math.max(0, Math.min(6, Math.floor((t - 500) / 110) + 1))
+  const lv = Math.max(0, Math.min(6, Math.floor((t - 850) / 100) + 1))
   const shownQ = STEPS.map((_, i) => t >= q0(i))
   const lit = (k: string) => STEPS.reduce((m, s, i) => (s.key === k ? Math.max(m, Math.min(write(t, q0(i) + 400, 250), 1 - write(t, q0(i) + 1800, 300))) : m), 0)
   const leafY = LEVEL_Y(LEAF_NODE?.level ?? 6)
-  // The lead's words (18:0x, TREE's brief): the MODEL's answer, after the bridge; loop.json's `chance` wins once FIGS adds it.
-  const n10 = safe(fig, 'SUMMIT_GARBAGE_IN10')
-  const chance = maybe(4, 'chance') || (n10 && !round3.chance?.stub ? `A garbage report here on about ${n10} evenings in 10.` : '')
+  // The MODEL's answer, after the bridge (never the leaf's): drawn only when the chance is the file's, not a stub.
+  const chance = round3.chance?.stub ? '' : maybe(4, 'chance')
   const in10 = Number(round3.chance?.in10 ?? 0)
   // The answer on one line if it fits, else broken at its colon when both halves fit, else by words.
   const ansLines = ((a: string, W: number) => {
@@ -218,7 +221,7 @@ export function OneTree({ t, o, say, fig }: { t: number; o: number; say: (k: str
         const k = write(t, i < PATH.length ? q0(i) + 100 : T1.leaf, 350)
         return k > 0 ? <path key={i} d={h.d} fill="none" stroke={alpha(C.accent, 0.5)} strokeWidth={1.5} strokeLinejoin="round" strokeDasharray={`${h.len} ${h.len + 4}`} strokeDashoffset={h.len * (1 - k)} /> : null
       })}
-      <g opacity={clamp01((t - 500) / 300)}><FaintTree lv={lv} /></g>
+      <g opacity={clamp01((t - 850) / 300)}><FaintTree lv={lv} /></g>
       {PATH.map(({ s, n, next }, i) => {
         if (!n || !shownQ[i]) return null
         const at = q0(i), p = POS.get(n.id)!, on = write(t, at, 300)
