@@ -71,7 +71,7 @@
         "why_weather": "What is the weather doing?",
         "why_now": "What is already open here?",
         "legend": "Bright: changed by this report.",
-        "end": "{{SIGNALS_N}} signals. Every report becomes the same {{SIGNALS_N}}."
+        "end": "{{SIGNALS_N}} signals for the models. Every report becomes the same {{SIGNALS_N}}."
       },
       "steps": [
         {

@@ -107,7 +107,8 @@ const strictFor = (b, id) => {
   const evening = () => { w(summit?.evening?.date ?? '', 'summit.evening'); w(figOf('SUMMIT_DATE') ?? '', 'fig SUMMIT_DATE'); w(figOf('SUMMIT_DAY') ?? '', 'fig SUMMIT_DAY'); };
   const binsRow = () => {
     if (!bins) return;
-    for (const c of bins.row ?? []) { put(c.value.match(NUM)?.[0] ?? '', 'the bins row'); w(c.value, 'the bins row'); w(c.before ?? 0, 'the bins row (before)', true); w(c.x ?? 0, 'the bins row', true); }
+    // a cell's value as the screen writes it (the crowd is a word, "medium"; the numbers in a value, as tokens)
+    for (const c of bins.row ?? []) { w(c.value, 'the bins row'); w(c.before ?? 0, 'the bins row (before)', true); w(c.x ?? 0, 'the bins row', true); }
     w(bins.at, 'the bins report'); w(bins.slot, 'the bins report'); w(figOf('SUMMIT_GARBAGE_SLOT') ?? '', 'fig SUMMIT_GARBAGE_SLOT');
   };
   if (b === 2) {

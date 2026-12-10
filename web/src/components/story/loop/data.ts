@@ -40,7 +40,8 @@ export interface SummitReport {
 }
 export interface SummitRowCell {
   key: string; bucket: BucketId; name: string
-  /** As the screen writes it: "21:00 to 24:00", "Monday", "yes", "1", "0%" (after the report). */
+  /** As the screen writes it: "21:00 to 24:00", "Monday", "yes", "1", "0%" (after the report). The crowd is a level written
+   *  as a word (B15): "none", "small", "medium", "large"; `x` keeps its number (0 to 3). */
   value: string
   /** The number the model reads (after the report). */
   x?: number
@@ -58,7 +59,8 @@ export interface SummitDecision {
   crew?: number
 }
 export interface Summit {
-  evening: { date: string; weekday: string; now: string; event: string; place_id: string }
+  /** size (B15): the summit's size at its venue as live.ts takes it (3), and as a word ("large"). */
+  evening: { date: string; weekday: string; now: string; event: string; place_id: string; size?: number; size_word?: string }
   /** Three, in the story's order: garbage, traffic, dark. */
   reports: SummitReport[]
   /** The dark road's own row: all 18 signals, in bucket order. */
