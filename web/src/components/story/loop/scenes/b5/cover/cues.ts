@@ -40,7 +40,7 @@ const ahead = crews.filter((c) => !c.yours)
 export interface CrewTimes { at: number; land: number; end: number; words: string }
 /** A later crew's row lands this long after the one before (the row rule's 1.4 s, and a breath for the presenter). */
 const ROW_GAP = 1600
-/** The probe steps t by 100 ms: a margin on the one gap that is exactly its read time. */
+/** The probe steps t by 100 ms: a margin on the gaps that are exactly their read time. */
 const MARGIN = 100
 /** When each crew goes, in round4.bins.crews' order (C69). The rule counts landing to landing: a crew may set out while
  *  the row before is read, and its row lands once that read time is over. The first row has its full read time; the next
@@ -55,7 +55,7 @@ crews.forEach((c, i) => {
     const prev = CREW_T[i - 1]
     if (!crews[i - 1].yours && c.yours) {
       aheadAt = prev.end + ROW_GAP - LAND
-      end = aheadAt + LAND + readMs(W('ahead'))
+      end = aheadAt + LAND + readMs(W('ahead')) + MARGIN
     } else end = prev.end + (i === 1 ? readMs(prev.words) + MARGIN : ROW_GAP)
   }
   const at = end - TRAVEL - LAND
