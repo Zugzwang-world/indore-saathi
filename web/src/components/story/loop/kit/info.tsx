@@ -208,8 +208,8 @@ export function Slips({ x, y, before, after, t, at, dur = 900, size = 44, label,
  *  bright marker with its number, and the side it falls on lit: Yes (value above the threshold) or No. The scale draws
  *  from `at`; the marker lands at `landAt` (it arrives from wherever the caller flies it from); the answer lights at
  *  `answerAt`: the side it fell on fills, and the answer word writes at the right end. Layout: (x, y) is the scale's left
- *  end, on its centre line; the threshold words sit above (y - 34), the value's number below (y + 62), the answer word to
- *  the right (x + w + 28). "more than n" sits between n and n + 1, so a whole value never sits on the tick. */
+ *  end, on its centre line; the threshold words sit above (y - 34), the value's number below (y + 62; `valueAt` moves
+ *  it), the answer word to the right (x + w + 28). "more than n" sits between n and n + 1, so a whole value never sits on the tick. */
 export interface GaugeProps {
   x: number; y: number; w: number; max: number
   /** The tree's threshold as a whole number ("more than 9": yes when value > threshold). */
@@ -226,10 +226,18 @@ export interface GaugeProps {
   ends?: boolean
   /** KIT: faint whole-number ticks along the scale (default true). */
   units?: boolean
+  /** KIT: where the value's number sits: 'under' the notch (default, y + 62), 'above' it (y - 34, the threshold words'
+   *  line: keep them apart), or 'left' of the scale's left end (x - 24, on the centre line), for gauges stacked close. */
+  valueAt?: 'under' | 'above' | 'left'
 }
 /** Where a Gauge puts a value on its scale (x), for a caller that flies a number to the marker. */
 export const gaugeX = (x: number, w: number, max: number, v: number) => x + w * clamp01(v / max)
-export function Gauge({ x, y, w, max, threshold, thresholdLabel, value, valueLabel, t, at, landAt, answerAt, yes, no, o = 1, tone = 'plain', back, ends = false, units = true }: GaugeProps): ReactElement | null {
+/** Where a Gauge writes the value's number (its baseline point and anchor), for a caller that flies the number there. */
+export function gaugeValueAt({ x, y, w, max, value, valueAt = 'under' }: Pick<GaugeProps, 'x' | 'y' | 'w' | 'max' | 'value' | 'valueAt'>) {
+  if (valueAt === 'left') return { x: x - 24, y: y + PT.head * 0.36, anchor: 'end' as const }
+  return { x: gaugeX(x, w, max, value), y: valueAt === 'above' ? y - 34 : y + 62, anchor: 'middle' as const }
+}
+export function Gauge({ x, y, w, max, threshold, thresholdLabel, value, valueLabel, t, at, landAt, answerAt, yes, no, o = 1, tone = 'plain', back, ends = false, units = true, valueAt = 'under' }: GaugeProps): ReactElement | null {
   const k = write(t, at, 500)
   if (o <= 0 || k <= 0) return null
   const q = clamp01(back ?? (tone === 'quiet' ? 1 : 0))
@@ -245,6 +253,7 @@ export function Gauge({ x, y, w, max, threshold, thresholdLabel, value, valueLab
   const tw = est(thresholdLabel, PT.min, WEIGHT.body)
   const lx = Math.max(x + tw / 2, Math.min(x + w - tw / 2, tx))
   const answer = isYes ? yes : no
+  const vp = gaugeValueAt({ x, y, w, max, value, valueAt })
   return (
     <g opacity={o * k * (1 - 0.4 * q)}>
       {/* the scale: a track, faint whole-number ticks, the side the value fell on lit */}
@@ -256,9 +265,9 @@ export function Gauge({ x, y, w, max, threshold, thresholdLabel, value, valueLab
       <Words x={lx} y={y - 34} text={thresholdLabel} size={PT.min} tone="quiet" anchor="middle" />
       {ends && <Words x={x} y={y + 50} text="0" size={PT.min} tone="quiet" anchor="middle" o={0.8} />}
       {ends && <Words x={x + w} y={y + 50} text={String(max)} size={PT.min} tone="quiet" anchor="middle" o={0.8} />}
-      {/* tonight's value: a notch that drops onto the scale, and its number under it */}
+      {/* tonight's value: a notch that drops onto the scale, and its number (under it, above it, or left of the scale) */}
       {m > 0 && <rect x={mx - 6} y={y - 26 - 24 * (1 - mk)} width={12} height={52} rx={3} fill={bright} opacity={Math.min(1, m * 2)} />}
-      {m > 0 && <Words x={mx} y={y + 62} text={valueLabel ?? String(value)} size={PT.head} weight={WEIGHT.head} tone={q > 0.5 ? 'plain' : 'bright'} anchor="middle" o={Math.min(1, m * 1.5)} />}
+      {m > 0 && <Words x={vp.x} y={vp.y} text={valueLabel ?? String(value)} size={PT.head} weight={WEIGHT.head} tone={q > 0.5 ? 'plain' : 'bright'} anchor={vp.anchor} o={Math.min(1, m * 1.5)} />}
       {/* the answer, at the right end */}
       {lit > 0 && <Words x={x + w + 28} y={y + PT.head * 0.36} text={answer} size={PT.head} weight={WEIGHT.head} tone={q > 0.5 ? 'plain' : 'bright'} o={lit} />}
     </g>

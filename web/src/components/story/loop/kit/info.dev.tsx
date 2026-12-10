@@ -5,7 +5,7 @@ import { round4, gauges } from '../data'
 import { C } from '../engine/kit'
 import { alpha } from '../art'
 import { PT, WEIGHT, Words, write } from './plain'
-import { Bar, Fly, Gauge, RankList, Slip, Slips, Sum, Tick, Tile, TreeMark, gaugeX, paceOf, slipsLayout, tileSlot, type CueSheet, type RankSlot } from './info'
+import { Bar, Fly, Gauge, RankList, Slip, Slips, Sum, Tick, Tile, TreeMark, gaugeValueAt, paceOf, slipsLayout, tileSlot, type CueSheet, type RankSlot } from './info'
 
 // ---- the paceOf self-test ----------------------------------------------------------------------------------------------
 
@@ -103,11 +103,12 @@ export default function InfoSheet({ t }: { t: number }) {
       {gs.map((q, i) => {
         const L = slipsLayout({ x: q.count.x, y: q.count.y, before: q.count.before, after: q.count.after })
         const land = q.fly + 1000
+        const V = gaugeValueAt({ x: GX, y: q.y, w: GW, max: q.step?.scale_max ?? 12, value: q.count.after, valueAt: i === 1 ? 'left' : 'under' })
         return (
           <g key={q.step?.key ?? i}>
             <Gauge x={GX} y={q.y} w={GW} max={q.step?.scale_max ?? 12} threshold={q.step?.more_than ?? 9} thresholdLabel={`more than ${q.step?.more_than ?? 9}`}
-              value={q.count.after} t={t} at={q.at} landAt={land} answerAt={land + 600} yes="Yes" no="No" ends={i === 0} back={i === 0 ? write(t, gs[1].at, 600) : 0} />
-            <Fly text={String(q.count.after)} x0={L.numberX + 12} y0={L.numberY} x1={gaugeX(GX, GW, q.step?.scale_max ?? 12, q.count.after)} y1={q.y + 62} t={t} at={q.fly} dur={1000} size={PT.big} size1={PT.head} />
+              value={q.count.after} t={t} at={q.at} landAt={land} answerAt={land + 600} yes="Yes" no="No" ends={i === 0} back={i === 0 ? write(t, gs[1].at, 600) : 0} valueAt={i === 1 ? 'left' : 'under'} />
+            <Fly text={String(q.count.after)} x0={L.numberX + 12} y0={L.numberY} x1={V.x} y1={V.y} t={t} at={q.fly} dur={1000} size={PT.big} size1={PT.head} />
           </g>
         )
       })}
