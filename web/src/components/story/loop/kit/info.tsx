@@ -316,13 +316,15 @@ export function sumLayout({ x, factors, product, productName, size = PT.big, anc
   const names = [...factors.map((f) => f.name), productName ?? '']
   const parts = [...factors.map((f) => f.value), product]
   const widths = parts.map((p, i) => Math.max(est(p, size, WEIGHT.big), est(names[i], PT.min, WEIGHT.body), size))
-  const total = widths.reduce((s, w) => s + w, 0) + (parts.length - 1) * (sign + gap * 2)
+  const last = widths.length - 1
+  const total = widths.reduce((s, w) => s + w, 0) + last * (sign + gap * 2) + 14
   let cx = anchor === 'middle' ? x - total / 2 : x
   const centres: number[] = [], signs: number[] = []
   widths.forEach((w, i) => {
+    if (i === last) cx += 14
     centres.push(cx + w / 2)
     cx += w
-    if (i < widths.length - 1) { signs.push(cx + gap + sign / 2); cx += sign + gap * 2 }
+    if (i < last) { signs.push(cx + gap + sign / 2); cx += sign + gap * 2 }
   })
   return { centres, signs, widths, total, left: anchor === 'middle' ? x - total / 2 : x }
 }
@@ -416,6 +418,7 @@ export interface RankListProps<R> {
   x: number; y: number; w: number; rowH: number; foldH?: number
   rows: Record<string, R>
   from: RankSlot[]; to: RankSlot[]
+  /** Linear progress 0..1 (the kit eases it, in-out): a number, or a function of a row's or a fold's key. */
   k: number | ((key: string) => number)
   hold?: string
   draw: (row: R, key: string, pos: RankPos) => ReactNode
@@ -540,8 +543,8 @@ export function RankList<R>({ x, y, w, rowH, foldH = 6, rows, from, to, k, hold,
 
 // ---- the result tile ---------------------------------------------------------------------------------------------------
 
-/** A result tile: a large figure, a label of four words at most, its origin drawn small under the label, and a small mark
- *  ("Measured", "Simulated"). Lands from `at`: the tile, then its figure (born), its label, its origin. The `origin` is
+/** A result tile: a small mark on top ("Measured", "Simulated"), a large figure, a label of four words at most, its origin
+ *  drawn small under the label. Lands from `at`: the tile, then its figure (born), its label and mark, its origin. The `origin` is
  *  drawn translated to its slot: (0, 0) is the slot's top-left, `tileSlot()` gives its size. The figure shrinks to fit. */
 export interface TileProps {
   x: number; y: number; w: number; h: number; figure: string; label: string; origin?: ReactNode; mark?: string; t: number; at: number; o?: number; size?: number
@@ -550,16 +553,17 @@ export interface TileProps {
   /** KIT: how long the tile takes to land, its parts in turn (default 1200). */
   dur?: number
 }
+/** A Tile's lines, top to bottom: the mark (an eyebrow, always reserved), the figure, the label, the origin's slot. */
+const TILE = { pad: 32, eyebrow: 40 }
 /** Where a Tile's origin slot sits (absolute) and its size: under the label, inside the tile's padding. */
 export function tileSlot({ x, y, w, h, size = 84 }: Pick<TileProps, 'x' | 'y' | 'w' | 'h' | 'size'>) {
-  const pad = 32
-  const top = y + pad + size * 0.9 + PT.head * 1.6
-  return { x: x + pad, y: top, w: w - pad * 2, h: Math.max(0, y + h - pad - top) }
+  const top = y + TILE.pad + TILE.eyebrow + size * 0.9 + PT.head * 1.6
+  return { x: x + TILE.pad, y: top, w: w - TILE.pad * 2, h: Math.max(0, y + h - TILE.pad - top) }
 }
 export function Tile({ x, y, w, h, figure, label, origin, mark, t, at, o = 1, size = 84, tone = 'plain', dur = 1200 }: TileProps): ReactElement | null {
   const k = write(t, at, 500)
   if (o <= 0 || k <= 0) return null
-  const pad = 32
+  const pad = TILE.pad, top = y + pad + TILE.eyebrow
   const fit = Math.min(size, size * ((w - pad * 2) / Math.max(1, est(figure, size, 900))))
   const fk = write(t, at + dur * 0.25, 500)
   const lk = write(t, at + dur * 0.5, 400)
@@ -570,10 +574,10 @@ export function Tile({ x, y, w, h, figure, label, origin, mark, t, at, o = 1, si
     <g opacity={o * k * (q ? 0.7 : 1)} transform={`translate(0 ${(1 - k) * 18})`}>
       <rect x={x} y={y} width={w} height={h} rx={16} fill={alpha('#0c0a18', 0.62)} stroke={tone === 'bright' ? alpha(C.accent, 0.6) : alpha(C.fg, 0.16)} strokeWidth={2} />
       {tone === 'bright' && <rect x={x + 16} y={y} width={Math.max(0, w - 32)} height={4} rx={2} fill={C.accent} />}
-      <Words x={x + pad} y={y + pad + fit * 0.9} text={figure} size={fit} weight={900} tone={q ? 'plain' : 'bright'} o={fk} />
-      <Words x={x + pad} y={y + pad + size * 0.9 + PT.head * 1.25} text={label} size={PT.head} weight={WEIGHT.head} tone="plain" o={lk} />
+      {mark && <Words x={x + pad} y={y + pad + PT.min * 0.8} text={mark} size={PT.min} tone="quiet" weight={WEIGHT.head} o={lk} />}
+      <Words x={x + pad} y={top + size * 0.9 - (size - fit) * 0.45} text={figure} size={fit} weight={900} tone={q ? 'plain' : 'bright'} o={fk} />
+      <Words x={x + pad} y={top + size * 0.9 + PT.head * 1.25} text={label} size={PT.head} weight={WEIGHT.head} tone="plain" o={lk} />
       {origin && <g opacity={ok} transform={`translate(${slot.x} ${slot.y})`}>{origin}</g>}
-      {mark && <Words x={x + w - 20} y={y + h - 20} text={mark} size={PT.min} tone="quiet" anchor="end" o={lk} />}
     </g>
   )
 }

@@ -67,29 +67,30 @@ export default function InfoSheet({ t }: { t: number }) {
   const test = paceSelfTest()
   const g = gauges
   // the strip's three counts, born one at a time
-  const counts = B.counts.map((c, i) => ({ ...c, x: 60, y: 140 + i * 118, at: 300 + i * 1500 }))
+  const counts = B.counts.map((c, i) => ({ ...c, x: 60, y: 140 + i * 100, at: 300 + i * 1500 }))
   // two gauges: the first check (No), the fourth (Yes); their values fly in from the counts
-  const GW = 470, GX = 640
+  const GW = 440, GX = 660
   const gs = [
     { step: g[0], y: 150, at: 700, fly: 2200, count: counts[0] },
-    { step: g[3], y: 330, at: 4200, fly: 5200, count: counts[1] },
+    { step: g[3], y: 310, at: 4200, fly: 5200, count: counts[1] },
   ]
   const sumAt = 7200
   const sumF = [
-    { value: B.sums.after.expected, name: 'reports expected', from: { x: 1100, y: 640 } },
+    { value: B.sums.after.expected, name: 'reports expected', from: { x: 1235, y: 465 } },
     { value: B.sums.after.severity, name: 'severity', origin: <Words x={0} y={PT.min * 0.9} text="Sanitation 2" size={PT.min} tone="bright" anchor="middle" /> },
-    { value: B.sums.after.factor, name: 'open here', origin: <Slip x={-16} y={48} size={44} /> },
+    { value: B.sums.after.factor, name: 'open here', origin: <Slip x={-16} y={46} size={44} /> },
   ]
-  const SX = 860
-  const climbK = () => write(t, 9800, 2600)
-  const tile1 = { x: 860, y: 600, w: 330, h: 270 }, tile2 = { x: 1220, y: 600, w: 340, h: 270 }
-  const slot2 = tileSlot({ ...tile2, size: 64 })
+  const SX = 770
+  // RankList eases k itself (in-out): give it linear progress
+  const climbK = () => Math.min(1, Math.max(0, (t - 9800) / 2600))
+  const tile1 = { x: 770, y: 650, w: 360, h: 240 }, tile2 = { x: 1160, y: 650, w: 400, h: 240 }
+  const slot2 = tileSlot({ ...tile2, size: 48 })
   const [n222, n174] = round4.result.tiles[1]?.values ?? [222, 174]
   return (
     <svg viewBox="0 0 1600 900" width="100%" height="100%" style={{ background: C.bg, display: 'block' }}>
       <Words x={60} y={46} text="info.tsx: every piece" size={PT.body} weight={WEIGHT.head} tone="plain" />
       <Words x={1560} y={46} text={`paceOf self-test: ${test.pass} of ${test.total} pass`} size={PT.min} tone={test.fail.length ? 'bright' : 'quiet'} anchor="end" />
-      <Words x={1560} y={80} text={`t ${Math.round(t)} ms`} size={PT.min} tone="quiet" anchor="end" />
+      <Words x={1100} y={46} text={`t ${Math.round(t)} ms`} size={PT.min} tone="quiet" anchor="end" />
 
       {/* Slips: the three counts, earlier reports faint, tonight's bright */}
       <Head x={60} y={86} text="Slips" />
@@ -118,14 +119,14 @@ export default function InfoSheet({ t }: { t: number }) {
       <Slip x={1460} y={306} size={56} ticked={write(t, 4000, 400)} />
 
       {/* Sum: the before sum stepped back, the after sum sliding together, its first factor flying in from its answer */}
-      <Head x={SX} y={430} text="Sum" />
-      <Sum x={SX} y={480} factors={[{ value: B.sums.before.expected, name: '' }, { value: B.sums.before.severity, name: '' }, { value: B.sums.before.factor, name: '' }]} product={B.sums.before.priority} t={t} at={6400} step={0} size={PT.head} back={1} />
-      <Words x={1100} y={655} text={`${ours.s.expected.after} reports expected`} size={PT.body} tone="bright" o={write(t, 6600, 400) * (1 - write(t, sumAt, 200))} />
-      <Sum x={SX} y={560} factors={sumF} product={B.sums.after.priority} productName="priority" t={t} at={sumAt} step={1300} />
+      <Head x={SX} y={410} text="Sum" />
+      <Sum x={SX} y={455} factors={[{ value: B.sums.before.expected, name: '' }, { value: B.sums.before.severity, name: '' }, { value: B.sums.before.factor, name: '' }]} product={B.sums.before.priority} t={t} at={6400} step={0} size={PT.head} back={1} />
+      <Words x={1200} y={465} text={`${ours.s.expected.after} reports expected`} size={PT.body} tone="bright" o={write(t, 6600, 400) * (1 - write(t, sumAt, 200))} />
+      <Sum x={SX} y={545} factors={sumF} product={B.sums.after.priority} productName="priority" t={t} at={sumAt} step={1300} />
 
       {/* RankList: our row climbs from 69th to 45th; the rows it passes make way; the rows between folded */}
-      <Head x={60} y={500} text="RankList" />
-      <RankList x={60} y={520} w={720} rowH={38} foldH={5} rows={CLIMB_ROWS} from={FROM} to={TO} k={climbK} hold={OURS} first={43}
+      <Head x={60} y={440} text="RankList" />
+      <RankList x={60} y={452} w={640} rowH={36} foldH={4} rows={CLIMB_ROWS} from={FROM} to={TO} k={climbK} hold={OURS} first={43}
         draw={(r, key, p) => {
           const me = key === OURS
           const grow = me ? ours.priority.before + (ours.priority.after - ours.priority.before) * (p.k ?? 0) : r.p
@@ -133,21 +134,19 @@ export default function InfoSheet({ t }: { t: number }) {
             <g>
               <Words x={p.x + 8} y={p.y + 28} text={String(p.rank ?? r.rank)} size={PT.min} weight={WEIGHT.head} tone={me ? 'bright' : 'quiet'} />
               <Words x={p.x + 74} y={p.y + 28} text={r.place} size={PT.min} tone={me ? 'bright' : 'plain'} />
-              <Bar x={p.x + 480} y={p.y + 19} w={150} h={14} value={grow} max={0.6} t={1} at={0} dur={0} color={me ? C.accent : alpha(C.fg, 0.4)} />
-              <Words x={p.x + 715} y={p.y + 28} text={me ? (p.k ?? 0) < 0.5 ? ours.s.priority.before : ours.s.priority.after : r.s} size={PT.min} tone={me ? 'bright' : 'quiet'} anchor="end" />
+              <Bar x={p.x + 400} y={p.y + 18} w={150} h={14} value={grow} max={0.6} t={1} at={0} dur={0} color={me ? C.accent : alpha(C.fg, 0.4)} />
+              <Words x={p.x + 635} y={p.y + 28} text={me ? (p.k ?? 0) < 0.5 ? ours.s.priority.before : ours.s.priority.after : r.s} size={PT.min} tone={me ? 'bright' : 'quiet'} anchor="end" />
             </g>
           )
         }} />
 
       {/* Tile: a figure, its label, its origin drawn in the slot, its mark */}
-      <Tile {...tile1} figure={round4.result.tiles[0]?.figure ?? '2.6 s'} label="voice note to pin" mark="Measured" t={t} at={10600} size={64} tone="quiet"
+      <Tile {...tile1} figure={round4.result.tiles[0]?.figure ?? '2.6 s'} label="voice note to pin" mark="Measured" t={t} at={10600} size={48} tone="quiet"
         origin={<Words x={0} y={PT.min} text="median, 30 reports" size={PT.min} tone="quiet" />} />
-      <Tile {...tile2} figure={round4.result.tiles[1]?.figure ?? '222 against 174'} label="spots named ahead" mark="Simulated" t={t} at={11400} size={64} tone="bright"
+      <Tile {...tile2} figure={round4.result.tiles[1]?.figure ?? '222 against 174'} label="spots named ahead" mark="Simulated" t={t} at={11400} size={48} tone="bright"
         origin={<g>
-          <Bar x={0} y={14} w={slot2.w - 60} value={n222} max={560} t={t} at={12000} h={16} />
-          <Words x={slot2.w} y={24} text={String(n222)} size={PT.min} tone="bright" anchor="end" o={write(t, 12500, 300)} />
-          <Bar x={0} y={50} w={slot2.w - 60} value={n174} max={560} t={t} at={12000} h={16} color={C.rule} />
-          <Words x={slot2.w} y={60} text={String(n174)} size={PT.min} tone="quiet" anchor="end" o={write(t, 12500, 300)} />
+          <Bar x={0} y={12} w={slot2.w - 60} value={n222} max={560} t={t} at={12000} h={14} label={String(n222)} labelSize={PT.min} labelTone="bright" />
+          <Bar x={0} y={46} w={slot2.w - 60} value={n174} max={560} t={t} at={12000} h={14} color={C.rule} label={String(n174)} labelSize={PT.min} labelTone="quiet" />
         </g>} />
       {test.fail.length > 0 && <Words x={60} y={890} text={test.fail[0].slice(0, 110)} size={PT.min} tone="bright" />}
     </svg>
