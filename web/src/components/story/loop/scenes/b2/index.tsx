@@ -9,7 +9,7 @@ import { LAMP, TIME, alpha } from '../../art'
 import { ReportCard, cardGeom } from '../../cast'
 import { say as sayBeat, stepsOf } from '../../figs'
 import { Cell, WEIGHT, Words, write } from '../../kit/plain'
-import { CARD, CHIPS, SAMPLE_Y, SZ, T, groupAt, layout, mw } from './lay'
+import { CARD, CHIPS, LEGEND, SAMPLE_Y, SZ, T, groupAt, layout, mw } from './lay'
 import { Chip, GroupView, Legend } from './parts'
 
 const ids = stepsOf(2).map((s) => s.id)
@@ -57,7 +57,8 @@ function Scene({ t, view: v, say, fig, summit: sm, uid }: SceneArgs) {
   const chipW = CHIPS.pad * 2 + labelW + 16 + Math.max(...chips.map((c) => mw(c.value, SZ.chip)))
   const firstMoved = groups.find((g) => g.sigs.some((s) => s.changed))
   const legendAt = firstMoved ? groupAt(firstMoved.order, groups.length) + 600 + firstMoved.sigs.findIndex((s) => s.changed) * 130 : T.end
-  const g0 = groups[0]
+  // the figure's first line at 46 units if it fits the first column, else one step down
+  const colW = groups[0]?.w ?? 650
   const end = say('end')
   const cut = end.indexOf('. ')
   const [endA, endB] = cut > 0 ? [end.slice(0, cut + 1), end.slice(cut + 2)] : [end, '']
@@ -86,10 +87,10 @@ function Scene({ t, view: v, say, fig, summit: sm, uid }: SceneArgs) {
 
       {/* the signals, group by group, left to right */}
       {groups.map((g) => <GroupView key={g.id} g={g} name={say(g.id)} why={say(`why_${g.id}`)} t={t} at={groupAt(g.order, groups.length)} />)}
-      {g0 && firstMoved && <Legend x={g0.x} y={g0.y + g0.h + 52} text={say('legend')} t={t} at={legendAt} />}
+      {firstMoved && <Legend x={LEGEND.x} y={LEGEND.y} text={say('legend')} t={t} at={legendAt} />}
 
       {/* the figure: 18 signals, the same 18 for every report */}
-      <Cell t={t} at={T.end} dur={T.endDur} x={0} y={800} text={endA} w={mw(endA, SZ.end, true)} size={SZ.end} weight={WEIGHT.big} />
+      <Cell t={t} at={T.end} dur={T.endDur} x={0} y={800} text={endA} w={mw(endA, SZ.end, true)} size={mw(endA, SZ.end, true) <= colW ? SZ.end : SZ.endLine} weight={WEIGHT.big} />
       <Cell t={t} at={T.end + 250} dur={T.endDur} x={0} y={852} text={endB} w={mw(endB, SZ.endLine)} size={SZ.endLine} fill={alpha(C.fg, 0.86)} />
     </g>
   )

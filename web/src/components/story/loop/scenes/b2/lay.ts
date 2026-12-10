@@ -20,12 +20,14 @@ const G = cardGeom('garbage')
 export const CARD = { s: CARD_S, w: G.w * CARD_S, h: G.h * CARD_S, x: (G.w * CARD_S) / 2, y: 16 + (G.h * CARD_S) / 2, top: 16 }
 export const SAMPLE_Y = CARD.top + CARD.h + 40
 export const CHIPS = { x: CARD.w + 72, head: 46, y0: 70, h: 52, pitch: 62, pad: 18 }
+/** The legend: under the chips, on the line above the columns, so the eye meets it before the rows (the lead's list 1). */
+export const LEGEND = { x: CHIPS.x, y: CHIPS.y0 + 2 * CHIPS.pitch + CHIPS.h + 48 }
 
 // ---- the groups: three columns, each bucket in its own column, widths from the longest name that must stay on one line
 const COL_W: Record<BucketId, number> = { recent: 650, time: 380, calendar: 380, weather: 470, now: 470 }
 const COLS_ALL: BucketId[][] = [['recent'], ['time', 'calendar'], ['weather', 'now']]
 const GAP_X = 50
-export const GY = 300
+export const GY = 324
 const GAP_Y = 44
 const HEAD = { name: 30, why: 70, rule: 88, first: 128 }
 const LINE = 36 // a wrapped name's next line
