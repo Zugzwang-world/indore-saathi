@@ -165,7 +165,7 @@ export function CrewsFirst(a: SceneArgs) {
               arc to its pool, where it lands with a small hop; its words show large once, then a word or two by it. */}
           <g opacity={1 - phase(u, 250, 400, 'inOut')}><BccNights a={a} t={STEP1} lens={lens} /></g>
           {/* B15: our report's card from 5.1 steps away with the bar as the crews go out */}
-          <Ours a={a} t={STEP1} lens={lensAt(0, shots, a.view)} o={1 - phase(u, 150, 450, 'inOut')} />
+          <Ours a={a} t={STEP1} lens={lensAt(0, shots, a.view)} o={1 - phase(u, 250, 300, 'inOut')} />
           <g opacity={others}>
             <Chief x={CHIEF_AT.x} y={CHIEF_AT.y} s={CHIEF_AT.s} pose={u < PLACE_T[3] + 600 ? { armF: 30, armB: 120, look: -0.8, glow: 0.95 } : act ? act.pose : { look: -0.5, glow: 0.65 }} />
             <Glow x={hand.x} y={hand.y} r={70} color={CHIEF} k={0.6 * gest} />
@@ -202,7 +202,8 @@ export function CrewsFirst(a: SceneArgs) {
             const landed = phase(u, T + FLY, 200, 'out')
             const routeK = (1 - phase(u, PUSH - 300, 300, 'inOut')) * (0.55 - 0.3 * landed)
             const nextAt = (PLACE_T[j + 1] ?? PUSH) - 80
-            const tag = landed * (lead ? 1 - phase(u, PUSH + 150, 250, 'inOut') : 1 - phase(u, nextAt, 200, 'in'))
+            // B15 round 2: the patrol's tag is gone (it showed 0.2 s at rate 1.3, under the push: never read)
+            const tag = lead ? 0 : landed * (1 - phase(u, nextAt, 200, 'in'))
             return (
               <g key={d.place_id + j}>
                 {routeK > 0 && <path d={route} fill="none" stroke={CHIEF} strokeWidth={4} strokeLinecap="round" opacity={routeK} />}

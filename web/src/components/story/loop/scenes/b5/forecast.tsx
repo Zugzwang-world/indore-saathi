@@ -221,7 +221,7 @@ export function Forecast({ a, t, fade = 0, zoom }: { a: SceneArgs; t: number; fa
 /** BCC's own ten evenings, on the frame under BCC: the kit's TenBar at the others' width on 5.1's end frame. */
 const ROW_W = 344
 /** When our report's card lands (5.1's ms): the brightest thing on the step; the rest steps back as it comes. */
-export const OURS_AT = 4500
+export const OURS_AT = 4200 // B15 round 2: 0.3 s sooner, as BCC's bar finishes (at rate 1.3 the card was up 2.2 s)
 export function BccNights({ a, t, lens }: { a: SceneArgs; t: number; lens: Lens }) {
   const bcc = a.summit.tonight.with.find((w) => w.place_id === 'bcc')
   if (!bcc) return null

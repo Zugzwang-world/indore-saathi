@@ -324,7 +324,7 @@ function Knows({ t, say }: { t: number; say: (k: string) => string }): ReactElem
       <Label x={ARCH_X[0]} y={L.y + 46} size={30} dim o={QUIET * light1}>{q2}</Label>
       {/* B15: the garbage lines lead, under each cloud, large; Day 90's is the one bright line. */}
       <Label x={ARCH_X[1] - 24} y={ARCH.foot + 77} size={42} tone="amber" o={g90}>{sayFirst(say, ['garbage_lead', 'garbage'])}</Label>
-      <Label x={ARCH_X[0]} y={ARCH.foot + 77} size={42} o={g1}>{say('garbage1')}</Label>
+      <Label x={ARCH_X[0]} y={ARCH.foot + 77} size={42} o={0.82 * g1}>{say('garbage1')}</Label>
     </g>
   )
 }
