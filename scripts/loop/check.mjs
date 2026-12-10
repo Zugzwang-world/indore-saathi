@@ -80,6 +80,9 @@ const sumsOnScreen = () => {
   one('cost, rupees', [c.per_report_usd, c.rate], c.per_report_inr);
   one('cost, a month', [c.per_report_inr, c.volume], c.monthly_inr);
   if (c.total_usd_about) one('cost, the ledger', [c.per_report_usd, c.n_reports], c.total_usd_about);
+  const ls = b.list_of?.s;
+  if (ls) one('press 5 the list', [ls.places, ls.departments, ls.slots], ls.rows);
+  else out.push({ sum: 'press 5 the list', ok: false, why: 'round4.bins.list_of has no s' });
   return out;
 };
 {
@@ -98,6 +101,8 @@ const sumsOnScreen = () => {
 // ---- B16 FIGS: the word budget (R79), static half: every step's band line at most eight words; the B16 labels at most five
 // words, a legend (a key with "legend" in it) at most eight. Round 3's labels still in the file until the cleanup are listed,
 // not judged (OLD3); after the cleanup every label is judged. The screen half walks the end frames (below, with a URL).
+// Counted as scripts/loop/pace.mjs counts (readMs): whitespace tokens with a letter or a digit; signs (× = · → ÷ + −) are not
+// words; a {{KEY}} is one word (a number counts as a word).
 const countWords = (s) => String(s).replace(/\{\{\w+\}\}/g, 'N').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 // A run joined by " · " is labels side by side (the strip, beat 1's agents label): each part is judged on its own.
 const labelWords = (s) => Math.max(0, ...String(s).split(" · ").map(countWords));
