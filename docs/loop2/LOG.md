@@ -1538,3 +1538,21 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
   - Round 2 won 2.2 (2 to 1), 3.2, 5.1 and 6.2 (each unanimous). Fanproof won 1.2 and 4.3 (unanimous both times).
   - 2.2 split 2 to 1 in both sittings, once each way: a coin toss.
 - 05:44 **The reviewer on the fix: SHIP.** All three changes pass. Three notes are left for later: gsap is unused, `loop.json` has two unused "%" labels, and chapter 6's "Do it for me" makes a report first.
+- 06:01 **Gate M passes on the build of record `46c19aa`** (GATE, t-rc3; docs/verify/loop2-gateM-t-rc3.md):
+  - 150 of 150 checks at each of 1920x1080, 1440x900 and 1280x720, every one with "Do it for me";
+  - 13 of 13 at 390x844;
+  - regression 15 of 15 and smoke 22 of 22;
+  - the timed run 109.4 s of 115, and the closing page 7.5 s of 8;
+  - M10's diff is empty. gitleaks on `origin/main..origin/loop2` finds no leaks.
+- 06:01 **Merged into main as a merge commit** (`3a45157`) and pushed. Main's code equals `46c19aa`, and build and api pass.
+- 06:09 **Production serves round 2:** the deployment is READY and its bundle hash equals main's build.
+  - The smoke on production passes 22 of 22.
+  - The live walk of gate M at 1440x900 on https://indore-saathi.vercel.app has 0 failures in 150 checks: M1, M2 ("Do it for me" in 145 s) and M6 pass.
+  - Tag `loop2` is on `3a45157`.
+- 06:09 **The pack** is in ~/Desktop/indore-saathi-loop-2/ and out/loop-2/pack/, from the build of record:
+  - REPORT.md;
+  - loop.mp4 (153 s, 1920x1080, silent);
+  - steps/, with 14 end frames and sheets, the arrival, the closing page and the phone's list;
+  - compare/, with round 1 against round 2 and the jury's pairs with both sittings' answers;
+  - LINKS.txt.
+- 06:09 **The paperwork on main:** NOW.md, DECISIONS 258 to 269, RESEARCH §15, CLAUDE.md's B14 lanes, and gate M folded into DEMO.md (retiring gate L). The README and the deck still describe round 1.

@@ -4,7 +4,65 @@
 
 Live URL: https://indore-saathi.vercel.app. Walk at **1440x900 and 390x844, with voice**, in a fresh sandbox room (`/?room=t-xxxxxx`, reset first) unless a line says otherwise. **The full gate:** F1 to F9, G1 to G3, lines 5 to 7, O1 to O6 and lines 12 to 14; since B10, with gate C (C1 to C9, below). **No WhatsApp, coins or reward points** anywhere (WhatsApp only behind `/presenter?wa=1`). **No points or coins anywhere** is checked on every page walked.
 
+## The loop (`/`, chapter 6): gate M (B14, round 2; docs/loop2/DEMO-M.md)
+
+Folded in on 10 Dec 2026 at B14's production step. Walked by hand as the presenter would, on the frozen build's fixed deployment URL, chapter 6 with the keys from the arrival to the closing page and back, at 1440x900, 1920x1080 and 1280x720. Chapters 1 to 5 run on fixtures (`?mock=1`), with no paid call and no voice. The lines in bold decide production. M7 and M8 are reported in the run's REPORT.md, worst first; M7 also stops production in the one case its line names.
+
+- **M1 The arrival.** Chapter 6 opens on the loop, large and alive, with the hook and the three years. Nothing of round 1's drawing is left anywhere in the chapter. The rail shows six chapters.
+- **M2 Stepping.**
+  - Each press plays one step and holds; a press during a step lands on its end frame.
+  - ← shows the previous end frame. PageDown and PageUp do the same.
+  - A step with `"hold": false` plays through.
+  - The keys leave the chapter at both ends as before.
+  - "Do it for me" reaches the closing page.
+  - A held frame's small life adds, removes and changes nothing.
+- **M3 The layout,** at 1440x900, 1920x1080 and 1280x720:
+  - on beats 1 to 5 the loop is a thumbnail beside the title, and the scene reaches the stage's edges;
+  - the loop is large on the arrival, at the end of beat 6 and on the closing page;
+  - no frame shows two loops;
+  - everything is inside the frame;
+  - no word is under 18 px;
+  - each end frame reads alone.
+- **M4 What he removed is gone:**
+  - the bar and "28 nights kept for the test";
+  - the "hidden from the models" cards;
+  - the time-to-fix panel and its figures;
+  - "222 of 560", the meter and the simple rule's tick;
+  - Rang Panchami;
+  - the dial's figures;
+  - on the closing page, the source line, "Built for" and the links.
+  "Indore Saathi" is the largest thing on the closing page.
+- **M5 True.**
+  - Every number on the fourteen end frames, the arrival and the closing page equals the files (`node scripts/loop/check.mjs`).
+  - The tree's questions equal the bundle's first tree.
+  - `uv run scripts/loop/figs.py --check` passes.
+  - A size that stands for a number is in proportion to it.
+- **M6 Honest.**
+  - "Sample reports" shows wherever the three reports show.
+  - The model's label is on every screen.
+  - "Simulated" shows on beat 3, "Trained once" in beat 4 and "Crews simulated" in beat 5.
+  - Beat 6 says the model has not seen this summit.
+  - Nowhere: "retrains", "accurate", "correct", "right", "trained on citizens' data", MAE, a percentage gain, "the chief's answer" for the plan, "TiE 2027", that Indore is the cleanest city today, a logo, or a real person's likeness.
+- M7 The bar.
+  - Fresh strangers: fourteen of fourteen. Fresh critics: every step at 4 or more on every line.
+  - Two blind comparisons by a fresh jury of three: six end frames against Fanproof (target: four of six), and against round 1's posters (target: six of six).
+  - **If the jury prefers round 1 in three or more of six, production stays on `loop1`.**
+- M8 The timed run and the frame budget.
+  - The fourteen steps, with a press at each hold, take at most 115 seconds of motion at rate 1.
+  - The closing page has built within 8 seconds.
+  - Every step is inside the frame budget at 1920x1080.
+- **M9 Everything else.**
+  - Chapters 1 to 5 are as they were: the smoke passes, and gate S's S1 to S5 and S7 still pass on fixtures.
+  - `/how` and `/memory?view=model` open.
+  - No sideways scroll at 1920x1080, 1440x900, 1280x720 and 390x844.
+  - The phone shows the list. Reduced motion shows end frames. Nothing makes a sound.
+- **M10 Left alone.** `git diff main --stat` shows nothing under `web/server/`, `web/api/`, `web/shared/`, `contract/`, `model/`, `web/content/model/`, `web/content/numbers.json`, `web/content/agents.json` or `design/`.
+
+Gate M retires gate L's L1 to L9 (B13): chapter 6 is now fourteen hand-stepped steps, not six posters. L4's "his own report" check and L5's "Rang Panchami's date in beat 6" are gone with the steps they checked (M4).
+
 ## The loop (`/`, chapter 6): gate L (B13, round 1; docs/loop/DEMO-L.md)
+
+*Retired by gate M (B14, 10 Dec 2026); kept for the record.*
 
 Folded in on 9 Dec 2026 at B13's production step. Walked live, by hand as the presenter would, in a fresh room (the mark's menu, Start over), at 1440x900, 1920x1080 and 1280x720, on the frozen build's fixed deployment URL: the bins by "Do it for me" in chapter 3, then chapter 6 with the keys. The lines in bold decide production; the others are reported in the run's REPORT.md, the worst first.
 
