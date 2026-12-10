@@ -99,6 +99,95 @@ out.tonight = {
   decisions: all.decisions.map((d) => ({ agent: d.agent, place_id: d.place_id, place: d.place_name, what: d.what_en, from: d.from_time, crew: d.crew_size, unit: d.unit_en, yours: d.includes_your_issue })),
   parking_road: all.slots.filter((s) => s.place_id === 'bcc-parking-road').map((s) => ({ kind: s.kind, signals: s.signals ?? [], slot: s.hour_band, before: s.base_p_any, after: s.p_any })),
 }
+// ---- B16 (docs/briefs/B16-loop-round-4.md, C64): the one room for presses 4 to 7. The summit on the calendar and the bins
+// report alone in the room (the room its own figures above come from). Folded in from docs/briefs/B16/list_read.mjs, the
+// thinking partner's scratch read. Every public row (Emergency is ranked for officials only), scored as forecast.ts scores
+// it: expected reports × the department's severity × (1 + open issues here / 5). Raw numbers only; figs.py rounds them once.
+{
+  const { predict } = await import(join(root, 'web/server/model/gbm.ts'))
+  const { modelOf } = await import(join(root, 'web/server/model/files.ts'))
+  const bins = made.find((m) => m.id === 'garbage')
+  const OURS = rowKey('sanitation', bins.place_id, '18-21')
+  const NIGHT = ['18-21', '21-24']
+  const openAt = STATE.demand_features.indexOf('backlog')
+  const listFor = (withReport) => {
+    const applied = L.applyRoom(L.baseRows(L.calendarOf(DATE, [SUMMIT])), L.liveReports(room(withReport ? [bins] : [], [SUMMIT]), DATE))
+    const cells = []
+    for (const r of ROWS) {
+      if (r.agent === 'emergency') continue
+      const key = rowKey(r.agent, r.place_id, r.slot)
+      const x = applied.rows.demand.get(key)
+      const expected = predict(modelOf(`demand:${r.agent}`), x)
+      const open = x[openAt] ?? 0
+      const severity = STATE.severity[r.agent] ?? 2
+      const tm = modelOf(`ttf:${r.agent}`)
+      const tx = applied.rows.ttf.get(`${r.agent}|${r.place_id}`)
+      cells.push({ key, agent: r.agent, place_id: r.place_id, place: PLACE_BY_ID.get(r.place_id)?.name_en ?? r.place_id, slot: r.slot, expected, open, severity, factor: 1 + open / 5, priority: expected * severity * (1 + open / 5), fix_h: tm && tx ? predict(tm, tx) : null })
+    }
+    cells.sort((a, b) => b.priority - a.priority || a.key.localeCompare(b.key))
+    cells.forEach((c, i) => (c.rank = i + 1))
+    return cells
+  }
+  const before = listFor(false)
+  const after = listFor(true)
+  const byKey = (xs) => new Map(xs.map((c) => [c.key, c]))
+  const B = byKey(before), A = byKey(after)
+  const b = B.get(OURS), a = A.get(OURS)
+  const f = F.computeForecast('loop', room([bins], [SUMMIT]), NOW)
+  const u = f.update
+  const parity = {
+    rank: { list: { before: b.rank, after: a.rank }, forecast: u ? { ...u.rank } : null },
+    rank_ok: !!u && u.rank.before === b.rank && u.rank.after === a.rank && u.agent === 'sanitation' && u.slot === '18-21',
+  }
+  // The rows between: every row whose place before or after lies in the climb's window (43 to 70).
+  const lo = Math.min(a.rank, b.rank) - 2, hi = Math.max(a.rank, b.rank) + 1
+  const moveKeys = new Set([...before, ...after].filter((c) => c.rank >= lo && c.rank <= hi).map((c) => c.key))
+  const moves = [...moveKeys].map((k) => ({ key: k, agent: B.get(k).agent, place_id: B.get(k).place_id, place: B.get(k).place, slot: B.get(k).slot, rank: { before: B.get(k).rank, after: A.get(k).rank }, priority: { before: B.get(k).priority, after: A.get(k).priority } }))
+    .sort((x, y) => x.rank.before - y.rank.before)
+  // The decisions, each with its own row (slot_key is place|agent|slot|day type).
+  const decisions = f.decisions.map((d) => {
+    const [place_id, agent, slot] = d.slot_key.split('|')
+    const c = A.get(rowKey(agent, place_id, slot))
+    return { agent: d.agent, place_id: d.place_id, place: d.place_name, slot, what: d.what_en, from: d.from_time, crew: d.crew_size, unit: d.unit_en, yours: d.includes_your_issue, rank: c?.rank ?? null, fix_h: c?.fix_h ?? null, expected: c?.expected ?? null, priority: c?.priority ?? null }
+  })
+  // Each public department's most urgent evening cell, after the report, in agents.json's (the cast's) order.
+  const top = {}
+  for (const c of after) if (NIGHT.includes(c.slot) && !top[c.agent]) top[c.agent] = c
+  // The tree's three counts and the doubt model's inputs: the bins row before and after (live.ts applyRoom).
+  const rowB = rowOf([], [SUMMIT], 'sanitation', bins.place_id, '18-21'), rowA = rowOf([bins], [SUMMIT], 'sanitation', bins.place_id, '18-21')
+  const val = (row, k) => row.find((c) => c.key === k)?.x
+  // The doubt model (bundle 'doubt', binary: the chance a single report is false), read for the bins report with the
+  // features model/features.py doubt_rows gives a first report: its primary department one-hot, its slot's start hour,
+  // c28 and neigh_c7 of its row (the night's own, before the report), photo attached, festival, rain the day before.
+  let doubt = null
+  const dm = modelOf('doubt')
+  if (dm) {
+    const SLOT_START = { '00-06': 0, '06-10': 6, '10-14': 10, '14-18': 14, '18-21': 18, '21-24': 21 }
+    const x = dm.features.map((name) => {
+      if (name.startsWith('agent_')) return name === 'agent_sanitation' ? 1 : 0
+      if (name === 'hour') return SLOT_START['18-21']
+      if (name === 'photo_attached') return 0
+      return val(rowB, name)
+    })
+    if (x.every((v) => typeof v === 'number' && Number.isFinite(v))) doubt = { p_false: predict(dm, x), features: Object.fromEntries(dm.features.map((n, i) => [n, x[i]])) }
+  }
+  out.bins = {
+    ours: OURS, rows: after.length, severity: STATE.severity,
+    list_of: { places: new Set(after.map((c) => c.place_id)).size, departments: new Set(after.map((c) => c.agent)).size, slots: new Set(after.map((c) => c.slot)).size, rows: after.length },
+    cell: { before: b, after: a },
+    update: u ? { rank: u.rank, demand: u.demand, ttf_h: u.ttf_h, agent: u.agent, slot: u.slot } : null,
+    parity,
+    climb: { before: before.slice(b.rank - 4, b.rank + 1), after: after.slice(a.rank - 3, a.rank + 2) },
+    moves,
+    top,
+    decisions,
+    counts: ['c7', 'c28', 'c7_place'].map((k) => ({ key: k, before: val(rowB, k), after: val(rowA, k) })),
+    doubt,
+  }
+  console.log(`\nB16, the bins alone: our cell ${b.rank} to ${a.rank} of ${after.length}; computeForecast ${u ? `${u.rank.before} to ${u.rank.after}` : 'no update'}: parity ${parity.rank_ok ? 'pass' : 'FAIL'}`)
+  console.log(`  decisions: ${decisions.map((d) => `${d.what} from ${d.from}${d.yours ? ' (yours)' : ''} #${d.rank}`).join(' | ')}`)
+  if (doubt) console.log(`  doubt: chance false ${doubt.p_false.toFixed(3)}`)
+}
 const line = (xs) => xs.map((s) => `${s.place} (${s.kind}, ${s.slot}) ${s.chance}`).join(' | ')
 console.log(`\ntonight, no summit on the calendar: ${line(out.tonight.without_summit)}`)
 console.log(`tonight, the summit on the calendar: ${line(out.tonight.with_summit)}`)
