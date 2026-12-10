@@ -66,6 +66,8 @@ Branch `worktree-agent-a718e6eb368d52e94`, commit `165607a`. `uv run scripts/loo
 
 5. [D] (HIST through the lead, 17:44) beat 3's `rain`: "Rain the day before" (the cell is rain_1d; "Rain" read as rain that evening). `dry` and `monsoon_w` kept.
 
+6. [D] (the stranger's read of press 3, through the lead, 17:45) beat 3: `h_week` "Reports here, the 7 days before" (checked: features.py c7 = cs[d] - cs[d-7], the counts of days d-7 to d-1 in that slot, so true for every history row; tonight's 1 is the bins report itself, as live.ts counts it, the lead's call of 17:36); `legend` "Highlighted: real places and real dates. The reports are simulated; their words are samples."; new `fold` "Every thin line is one more row like these."
+
 ## Open
 
 - After the lead says the old scenes are gone (about 18:40): remove B14's unused labels from loop.json (grep the scenes first), keep `say()` from throwing.
