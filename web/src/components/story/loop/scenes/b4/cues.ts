@@ -1,29 +1,35 @@
 // Beat 4's cue sheets (B16 TREE; docs/briefs/B16-loop-round-4.md, "Pacing", presses 4 and 5; docs/loop4/lanes/TREE.md).
 // Written before the drawing (C79): every landing and every travel of `one-tree` and `climb`, in order. The times are not
-// typed: each cue starts when the pacing rule lets it (the last one's end, plus its read time when it landed words), so a
+// typed: each cue starts when the pacing rule lets it (the last landing, plus its read time when it landed words), so a
 // word changed in loop.json moves everything after it and paceOf stays []. The scenes read every time from here (one
-// source): `ONE.at('fly2')`, `ONE.end('ans2')`.
+// source): `ONE.at('check2')`, `ONE.end('answer')`.
+// Round 1, item 1 (the lead, 11 Dec 00:28): press 4 at most 22 s, press 5 at most 12 s, at rate 1. What lands together is
+// one landing (a check's count, threshold, value and answer; the whole sum with the sum before it); a travel may run in the
+// last part of the read time before it (`tail`): it lands as the read time ends, never before.
 import { round4, gauges } from '../../data'
 import { fig, say } from '../../figs'
-import { hoursOf } from '../../words'
-import { paceOf, readMs, type Cue, type CueSheet } from '../../kit/info'
+import { paceOf, readMs, sumTimes, type Cue, type CueSheet } from '../../kit/info'
 
-/** One cue to place: its id, kind, duration and words; `hold` adds a pause before it (ms); `with` starts it with another
- *  cue (only for cues the rule does not read: `off`). */
-interface Spec { id: string; kind: Cue['kind']; dur: number; words?: string; table?: string; off?: boolean; hold?: number; with?: string; note?: string }
+/** One cue to place: its id, kind, duration and words. `hold` adds a pause before it (ms). `with` starts it with another
+ *  cue (only for cues the rule does not read: `off`). `tail`: it runs in the end of the read time before it, so it lands
+ *  just as that read time ends (it never starts before the landing before it). */
+interface Spec { id: string; kind: Cue['kind']; dur: number; words?: string; table?: string; off?: boolean; hold?: number; with?: string; tail?: boolean; note?: string }
 
 export interface Timed { sheet: CueSheet; at: (id: string) => number; end: (id: string) => number; cue: (id: string) => Cue; len: number }
 
 /** Lays the cues end to end under the rule; the step ends `rest` ms after the last arrival (at least 2 s). */
-function lay(id: string, specs: Spec[], rest = 2200): Timed {
+function lay(id: string, specs: Spec[], rest = 2000): Timed {
   const cues: (Cue & { id: string })[] = []
-  let free = 0
+  let free = 0, landed = 0
   for (const s of specs) {
     const w = s.with ? cues.find((c) => c.id === s.with) : undefined
-    const at = w ? w.at : free + (s.hold ?? 0)
+    const at = w ? w.at : s.tail ? Math.max(landed, free - s.dur) + (s.hold ?? 0) : free + (s.hold ?? 0)
     const c = { id: s.id, at, dur: s.dur, words: s.words ?? '', kind: s.kind, ...(s.table ? { table: s.table } : {}), ...(s.off ? { off: true } : {}), note: s.note ?? s.id }
     cues.push(c)
-    if (!s.off) free = at + s.dur + (c.words ? readMs(c.words) : 0)
+    if (!s.off) {
+      landed = at + s.dur
+      free = landed + (c.words && c.kind !== 'travel' ? readMs(c.words) : 0)
+    }
   }
   const last = cues.filter((c) => !c.off).reduce((m, c) => Math.max(m, c.at + c.dur), 0)
   const len = Math.ceil((last + rest) / 100) * 100
@@ -39,56 +45,63 @@ function lay(id: string, specs: Spec[], rest = 2200): Timed {
 const tryKey = (k: string) => { try { return say(4, k) } catch { return '' } }
 /** A department's short name (beat 1's agent_<id>). */
 export const dept = (id: string) => { try { return say(1, `agent_${id}`) } catch { return id } }
-/** The list's size as the screen writes it ("2,352"): fig('SUMMIT_RANK_OF'), the same figure (B15's key). */
-export const ROWS_S = (() => { try { return fig('SUMMIT_RANK_OF') } catch { return '' } })()
+/** The list's size as the screen writes it ("2,352"): round4.bins.list_of.s.rows, else fig('SUMMIT_RANK_OF'). */
 const B = round4.bins
+const LS = (B.list_of as typeof B.list_of & { s?: { places: string; departments: string; slots: string; rows: string } }).s
+export const ROWS_S = LS?.rows ?? (() => { try { return fig('SUMMIT_RANK_OF') } catch { return '' } })()
 
 // ---- the words each cue lands (the screen's own strings; numbers from the files, never formatted here) ----------------
 
 /** The strip's heading, by its parts (the "·" is drawn as a thin rule, not read). */
 export const STRIP_PARTS = tryKey('strip').split('·').map((s) => s.trim()).filter(Boolean)
-/** The three counts the tree asks about: name, before (faint slips), after (the number). */
+/** The three counts the tree asks about: short name (loop.json count_<key>), before (faint slips), after (the number). */
 export const COUNTS = B.counts.map((c) => ({ ...c, label: tryKey(`count_${c.key}`) || c.name }))
-/** "more than 9": the gauge's tick. The number is the file's whole number (gauges[i].more_than). */
-export const tickWords = (i: number) => `${tryKey('more_than')} ${gauges[i].more_than}`
+/** A gauge's count, by its key: the same short name the strip writes. */
+export const countName = (i: number) => COUNTS.find((c) => c.key === gauges[i].key)?.label ?? ''
+/** The gauge's threshold: "more than 9" on the first, the number alone on the rest ("more than" said once). */
+export const tickWords = (i: number) => (i === 0 ? `${tryKey('more_than')} ${gauges[i].more_than}` : String(gauges[i].more_than))
 export const answerWord = (i: number) => tryKey(gauges[i].answer === 'yes' ? 'yes' : 'no')
-const sumWords = (s: { expected: string; severity: string; factor: string; priority: string }) => `${s.expected} × ${s.severity} × ${s.factor} = ${s.priority}`
+/** Everything check i lands at once: its count's name, its threshold, tonight's value, Yes or No. */
+const checkWords = (i: number) => `${countName(i)} ${tickWords(i)} ${gauges[i].value} ${answerWord(i)}`
+/** The list's size as its product: "56 places × 7 departments × 6 slots = 2,352 rows" (R74: where 2,352 comes from). */
+export const listSize = () => {
+  const s = LS ?? { places: String(B.list_of.places), departments: String(B.list_of.departments), slots: String(B.list_of.slots), rows: ROWS_S }
+  return `${s.places} ${tryKey('list_places')} × ${s.departments} ${tryKey('list_departments')} × ${s.slots} ${tryKey('list_slots')} = ${s.rows} ${tryKey('list_rows')}`
+}
+const SA = B.sums.after, SB = B.sums.before
+const sumWords = `${SA.expected} ${tryKey('s_expected')} × ${SA.severity} ${tryKey('s_severity')} × ${SA.factor} ${tryKey('s_open')} = ${SA.priority} ${tryKey('s_priority')}`
+const beforeWords = `${tryKey('s_before')} ${SB.expected} × ${SB.severity} × ${SB.factor} = ${SB.priority}`
 
 // ---- press 4, one-tree ---------------------------------------------------------------------------------------------------
 
-const checks: Spec[] = gauges.flatMap((g, i): Spec[] => [
-  { id: `fly${i}`, kind: 'travel', dur: 1000, note: `tonight's ${g.value} travels from its count on the strip to gauge ${i + 1}` },
-  { id: `ans${i}`, kind: 'text', dur: 400, words: `${g.value} ${answerWord(i)}`, note: `the marker lands on its side of the tick; ${answerWord(i)} lights` },
-  { id: `branch${i}`, kind: 'shape', dur: 600, note: i + 1 < gauges.length ? `the branch lights; box ${i + 2} lights` : 'the branch lights to the leaf; the leaf fills' },
-])
+const checks: Spec[] = gauges.map((g, i): Spec => ({
+  id: `check${i}`, kind: 'text', dur: 900, tail: true, words: checkWords(i),
+  note: `tonight's ${g.value} travels 900 ms from its count on the strip to gauge ${i + 1}; the row's count name, its threshold, the value and ${answerWord(i)} land as one, and the branch lights`,
+}))
 
 export const ONE: Timed = lay('one-tree', [
-  { id: 'draw', kind: 'shape', dur: 800, note: 'the tree draws, whole and faint, level by level' },
-  { id: 'strip', kind: 'text', dur: 1400, words: [...STRIP_PARTS, ...COUNTS.flatMap((c) => [c.label, String(c.after)])].join(' '), note: 'the strip: tonight, the place, the kind, the slot; three counts as report slips (earlier faint, then tonight\'s bright), then every word of it at once' },
-  { id: 'tree', kind: 'text', dur: 600, words: gauges.map((_, i) => tickWords(i)).join(' '), note: 'the five gauges, level with their boxes, with their ticks, all at once' },
-  { id: 'box0', kind: 'shape', dur: 300, note: 'the root lights; its gauge steps forward' },
+  { id: 'strip', kind: 'text', dur: 1000, words: [...STRIP_PARTS, ...COUNTS.flatMap((c) => [c.label, String(c.after)])].join(' '), note: 'the strip (the place; three counts as report slips, earlier faint, tonight\'s bright, each with its number and short name) lands as one, as the tree draws' },
+  { id: 'draw', kind: 'shape', dur: 800, with: 'strip', off: true, note: 'the tree draws, whole and faint, level by level; the five gauges\' scales, faint, no words' },
   ...checks,
-  { id: 'trees', kind: 'travel', dur: 1200, words: tryKey('trees'), note: 'faint copies of the tree gather behind it' },
-  { id: 'answer', kind: 'travel', dur: 1000, words: `${B.cell.s.expected.after} ${tryKey('expected_here')} ${B.cell.s.expected.before} ${tryKey('before_report')}`, note: 'the answer forms from the leaf; the before figure faint beside it' },
+  { id: 'gather', kind: 'travel', dur: 1000, tail: true, note: 'faint copies of the tree gather behind it, a stack' },
+  { id: 'answer', kind: 'text', dur: 900, words: `${tryKey('trees')} ${B.cell.s.expected.after} ${tryKey('expected_here')} ${B.cell.s.expected.before} ${tryKey('before_report')}`, note: '0.20 rises out of the stack and travels to its place; "many trees, added" at the stack, the answer\'s words and the figure without tonight\'s report land with it, as one' },
 ])
 
 // ---- press 5, climb ------------------------------------------------------------------------------------------------------
 
-const others = B.severity_of.filter((d) => d.agent !== B.cell.agent)
+/** The sum's parts all start together and land together (KIT's Sum: per-part `at`, `productAt`; sumTimes() gives it). */
+export const SUM_SLIDE = 600
 export const CLIMB: Timed = lay('climb', [
-  { id: 'back', kind: 'travel', dur: 1100, note: 'the tree and its gauges step back to the left third, dim but whole' },
-  { id: 'carry', kind: 'travel', dur: 1000, note: 'the answer travels into the sum' },
-  { id: 'land0', kind: 'text', dur: 700, words: `${B.sums.after.expected} ${tryKey('s_expected')}`, note: 'it lands as the sum\'s first factor, with its name' },
-  { id: 'sev', kind: 'text', dur: 700, words: `× ${B.sums.after.severity} ${tryKey('s_severity')} ${dept(B.cell.agent)} ${B.cell.severity}`, note: 'severity, and where it comes from: the seven departments, Sanitation lit' },
-  { id: 'sevrest', kind: 'text', dur: 700, with: 'sev', off: true, words: others.map((d) => `${dept(d.agent)} ${d.severity}`).join(' '), note: 'the other six weights, quiet (data-pace off: the lit one is the one read)' },
-  { id: 'open', kind: 'text', dur: 700, words: `× ${B.sums.after.factor} ${tryKey('s_open')}`, note: 'open here, and where it comes from: our one report slip' },
-  { id: 'product', kind: 'text', dur: 700, words: `= ${B.sums.after.priority} ${tryKey('s_priority')}`, note: 'the product: the priority' },
-  { id: 'before', kind: 'text', dur: 500, words: sumWords(B.sums.before), note: 'the sum before the report, faint' },
-  { id: 'list', kind: 'text', dur: 800, words: `${tryKey('list')} ${B.list_of.places} ${tryKey('list_places')} × ${B.list_of.departments} ${tryKey('list_departments')} × ${B.list_of.slots} ${tryKey('list_slots')} = ${ROWS_S} ${tryKey('list_rows')} ${B.cell.rank.before} ${dept(B.cell.agent)} ${B.cell.place} ${hoursOf(B.cell.slot)} ${B.sums.before.priority}`, note: 'the list: its header, its size once, our row at 69 among its real neighbours' },
-  { id: 'rows', kind: 'row', dur: 800, with: 'list', off: true, table: 'list', note: 'the neighbours\' rows (context, data-pace row/off: read during the climb and the hold)' },
-  { id: 'grow', kind: 'shape', dur: 1000, words: B.sums.after.priority, note: 'our bar grows from 0.36 to 0.49' },
-  { id: 'climb', kind: 'travel', dur: 2600, words: `${B.cell.rank.after} ${dept(B.cell.agent)} ${B.cell.place} ${hoursOf(B.cell.slot)} ${B.sums.after.priority}`, note: 'our row climbs past the rows between, which slide down one each; the rank ticks 69 to 45' },
+  { id: 'move', kind: 'travel', dur: 1000, note: 'press 4 steps back to the top left, dim but whole; its answer travels into the sum\'s first place' },
+  { id: 'sevrow', kind: 'text', dur: 1000, with: 'move', off: true, note: 'the seven departments\' weights write in under the sum, Sanitation\'s lit (context, data-pace off)' },
+  { id: 'sum', kind: 'text', dur: SUM_SLIDE, words: `${sumWords} ${beforeWords}`, note: 'the sum lands whole: 2 slides up from Sanitation\'s weight, 1.2 from our report slip, = 0.49; the sum before the report, faint, labelled "before", with it' },
+  { id: 'list', kind: 'text', dur: 500, tail: true, words: `${tryKey('list')} ${B.cell.rank.before} ${SB.priority}`, note: 'the chief\'s list: our row at 69 with 0.36 among its real neighbours (their rows, and our row\'s place words, are context: data-pace off)' },
+  { id: 'rows', kind: 'row', dur: 500, with: 'list', off: true, table: 'list', note: 'the neighbours\' rows (data-pace off)' },
+  { id: 'climb', kind: 'travel', dur: 1800, tail: true, note: 'our bar grows from 0.36 to 0.49 as the row climbs past the rows between, which slide down one each; the rank ticks 69 to 45' },
+  { id: 'arrive', kind: 'text', dur: 100, words: `${B.cell.rank.after} ${SA.priority} ${B.cell.rank.before} ${listSize()}`, note: 'the row at rest at 45 with 0.49, the faint amber 69 it left, and the list\'s size as its product, as one landing' },
 ])
 
 /** Both sheets' problems ([] when they pass). */
 export const PACE = [...paceOf(ONE.sheet), ...paceOf(CLIMB.sheet)]
+/** The sum's one landing, as KIT's sumTimes() has it (a check that the sheet and the kit agree). */
+export const SUM_LANDS = sumTimes({ factors: [{ value: '', name: '' }, { value: '', name: '' }, { value: '', name: '' }], at: CLIMB.at('sum'), step: 0, slide: SUM_SLIDE, productAt: CLIMB.at('sum') })

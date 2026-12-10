@@ -10,7 +10,7 @@ import { C, lin, smooth } from '../../engine/kit'
 import type { SceneArgs, SceneModule } from '../../engine/types'
 import { stepsOf } from '../../figs'
 import { Cell, PT, RULE, RULE_HEAD, RealMark, WEIGHT, Words, write } from '../../kit/plain'
-import { BODY, Header, NCOL, PAD, ROW_H, Row, Rule, SIZE, W, X0, block, cellsOf, colW, colX, measure, rowTop, type RowPlan } from './table'
+import { BODY, Header, NCOL, PAD, ROW_H, Row, Rule, SIZE, Ticks, W, X0, block, cellsOf, colW, colX, measure, rowTop, type RowPlan } from './table'
 import { T3 } from './cues'
 
 const ids = stepsOf(3).map((s) => s.id)
@@ -120,6 +120,7 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
       })}
       {/* the history's length: the first rows fold into many thin rules, written fast, top to bottom */}
       {f > 0 && LINES.map((y, j) => <Rule key={`l${j}`} t={t} at={FOLD_AT + 220 + (j * 760) / LINES.length} y={y} sw={1.2} o={0.9} />)}
+      {f > 0 && LINES.map((y, j) => <Ticks key={`k${j}`} t={t} at={FOLD_AT + 220 + (j * 760) / LINES.length} y={y} h={PITCH - 2} o={0.75} />)}
       {counts.map((text, i) => {
         const x = cx
         cx += cw[i] + cgap

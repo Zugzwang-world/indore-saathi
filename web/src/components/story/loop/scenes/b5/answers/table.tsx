@@ -13,7 +13,7 @@ import { Agent } from '../../../cast'
 import { round4, type AnswerRow } from '../../../data'
 import { C, clamp01 } from '../../../engine/kit'
 import { fig, say } from '../../../figs'
-import { Bar, Slip as KitSlip, Tick, TreeMark } from '../../../kit/info'
+import { Bar, Slip as KitSlip, TreeMark } from '../../../kit/info'
 import { PT, RULE, RULE_HEAD, WEIGHT, Words, est, write } from '../../../kit/plain'
 
 /** Where the eight rows sit on press 6's end frame (safe-area units): the table's left edge `x`, its first row's TOP `y`,
@@ -77,7 +77,7 @@ export const wordsOf = (r: AnswerRow, parts: (keyof ReturnType<typeof rowTexts>)
 }
 
 /** The model's answers draw in its violet; the priority (the chief's sum) in cream; ours in the citizen's amber. */
-export const INK = { model: C.model, sum: alpha(C.fg, 0.82), ours: C.accent, soft: alpha(C.fg, 0.8) }
+export const INK = { model: C.model, sum: alpha(C.fg, 0.82), ours: C.accent, soft: alpha(C.fg, 0.94) }
 const NUM = PT.head
 const SMALL = PT.min
 /** Inside a row: line 1 (place; numbers), line 2 (department · slot), the bars' centre line. */
@@ -122,13 +122,13 @@ export function Row({ row, x, y, show = { expected: true, fix: true, priority: t
   const kRow = t === undefined ? 1 : write(T, at(land?.row), d)
   const tone = row.ours ? 'bright' : 'plain'
   const fill = row.ours ? INK.ours : undefined
-  const soft = row.ours ? alpha(C.accent, 0.85) : INK.soft
+  const soft = row.ours ? C.accent : INK.soft
   const X = rowTexts(row)
   const cx = (c: keyof typeof GEOM.cols) => x + GEOM.cols[c]
   const bw = (c: 'expected' | 'fix' | 'priority') => GEOM.colW[c] - 30
   const f = clamp01(forward)
   // a row that steps back dims its figure and bars; its words stay above the legible floor (the back row)
-  const textO = 1 - 0.2 * clamp01(dim)
+  const textO = 1 - 0.06 * clamp01(dim)
   const shapeO = 1 - 0.55 * clamp01(dim)
   // the answers and the sum: each lands at its own time (ours) or with the row
   const kE = write(T, at(land?.expected), d), kF = write(T, at(land?.fix), d), kP = write(T, at(land?.priority), d)
@@ -155,13 +155,13 @@ export function Row({ row, x, y, show = { expected: true, fix: true, priority: t
           : <KitSlip key={k} x={s.x} y={s.y} size={SLIP_H} bright={false} />))}
         {row.ours && badge > 0 && (
           <g opacity={clamp01(badge)}>
-            <Tick x={P.slips[0].x + SLIP_H * 0.36} y={P.slips[0].y - SLIP_H * 0.42} s={0.42} t={1} at={0} dur={1} color={C.accentInk} o={clamp01(slip)} />
-            <Words x={P.badge.x} y={y + LINE.one} text={X.badge} size={SMALL} fill={alpha(C.accent, 0.92)} pace="row" />
+            <Looked x={P.slips[0].x + SLIP_H * 0.36} y={P.slips[0].y - SLIP_H * 0.5} s={1} o={clamp01(slip)} />
+            <Words x={P.badge.x} y={y + LINE.one} text={X.badge} size={SMALL} fill={C.accent} pace="row" />
           </g>
         )}
         <Words x={P.dept.x} y={y + LINE.two} text={X.dept} size={SMALL} fill={soft} pace="row" />
         {/* severity: the department's weight, the origin of the sum's second factor */}
-        <rect x={P.chip.x} y={y + LINE.two - 26} width={P.chip.w} height={33} rx={8} fill={alpha(C.fg, 0.08)} stroke={row.ours ? alpha(C.accent, 0.6) : alpha(C.fg, 0.42)} strokeWidth={1.5} />
+        <rect x={P.chip.x} y={y + LINE.two - 26} width={P.chip.w} height={33} rx={8} fill={alpha(C.fg, 0.04)} stroke={row.ours ? alpha(C.accent, 0.75) : alpha(C.fg, 0.55)} strokeWidth={1.5} />
         <Words x={P.chip.x + P.chip.w / 2} y={y + LINE.two} text={X.sev} size={SMALL} weight={WEIGHT.head} fill={row.ours ? C.accent : C.fg} anchor="middle" pace="row" />
         <Words x={P.slot.x} y={y + LINE.two} text={X.slot} size={SMALL} fill={soft} pace="row" />
       </g>
@@ -192,6 +192,18 @@ export function Row({ row, x, y, show = { expected: true, fix: true, priority: t
 
 /** The open-here slips' height (a shape, no words). */
 export const SLIP_H = 32
+/** The doubt check's mark on our slip (C61, "Looks real"): a magnifier, the report looked at. Not a tick: a tick means
+ *  fixed (rule 4; presses 7 and 8). (x, y) the lens's centre on the slip's face; `s` its scale (1 for a SLIP_H slip). */
+export function Looked({ x, y, s = 1, o = 1 }: { x: number; y: number; s?: number; o?: number }): ReactElement | null {
+  if (o <= 0) return null
+  const r = 6.5 * s, d = r * 0.7071
+  return (
+    <g opacity={o}>
+      <circle cx={x} cy={y} r={r} fill={alpha(C.bg, 0.35)} stroke={C.accentInk} strokeWidth={2.6 * s} />
+      <line x1={x + d} y1={y + d} x2={x + d + 6.5 * s} y2={y + d + 6.5 * s} stroke={C.accentInk} strokeWidth={3.4 * s} strokeLinecap="round" />
+    </g>
+  )
+}
 /** Where a row's pieces sit in the who column (row top-left x, y): the place, its open slips (each KIT Slip's
  *  bottom-left), our badge's words, the department, its severity chip, the slot. */
 export function pieceAt(row: AnswerRow, x: number, y: number) {
@@ -258,10 +270,33 @@ export function Head({ t, at, k = 1, kPrio = 1, lit = [0, 0], o = 1 }: { t?: num
       ))}
       <g opacity={kPrio}>
         <Words x={X_PRIO} y={H.y1} text={w5('priority')} size={H.size} weight={WEIGHT.big} tone="plain" />
-        <Words x={X_PRIO} y={H.y2} text={w5('header')} size={PT.min} fill={INK.soft} />
+        <Formula />
+
       </g>
       <line x1={GEOM.x} x2={GEOM.x + GEOM.w * k} y1={H.rule} y2={H.rule} stroke={RULE_HEAD} strokeWidth={2} />
       {ANSWERS.map((_, i) => <line key={i} x1={GEOM.x} x2={GEOM.x + GEOM.w * k} y1={rowTop(i + 1)} y2={rowTop(i + 1)} stroke={RULE} strokeWidth={1.5} />)}
+    </g>
+  )
+}
+
+/** The priority's formula under its head, with a legend by shape and no words added (R74): "severity" sits in the rows'
+ *  chip (the ×n chips are severity) and a small slip follows "open here" (the rows' open slips). The words are beat 5's
+ *  `header`, drawn whole; the chip wraps its middle term when the text splits at " × " in three. Ends by x 1585. */
+function Formula(): ReactElement {
+  const text = w5('header')
+  const y = GEOM.head.y2
+  const parts = text.split(' × ')
+  if (parts.length !== 3) return <Words x={X_PRIO} y={y} text={text} size={PT.min} fill={INK.soft} />
+  const a = `${parts[0]} ×`, b = `× ${parts[2]}`
+  const sx = X_PRIO + est(a, PT.min) + 15
+  const bx = sx + est(parts[1], PT.min) + 15
+  return (
+    <g>
+      <Words x={X_PRIO} y={y} text={a} size={PT.min} fill={INK.soft} />
+      <rect x={sx - 6} y={y - 26} width={est(parts[1], PT.min) + 12} height={33} rx={8} fill={alpha(C.fg, 0.04)} stroke={alpha(C.fg, 0.55)} strokeWidth={1.5} />
+      <Words x={sx} y={y} text={parts[1]} size={PT.min} fill={INK.soft} />
+      <Words x={bx} y={y} text={b} size={PT.min} fill={INK.soft} />
+      <KitSlip x={bx + est(b, PT.min) + 12} y={y + 4} size={26} bright={false} />
     </g>
   )
 }
