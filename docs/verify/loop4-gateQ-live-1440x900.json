@@ -1,0 +1,1043 @@
+{
+ "base": "https://indore-saathi.vercel.app",
+ "size": "1440x900",
+ "tag": "live",
+ "started": "2026-12-10T21:32:49.493Z",
+ "checks": [
+  {
+   "line": "Q1",
+   "id": "chapter 6 opens on the arrival (at 0, idle)",
+   "status": "pass",
+   "detail": "{\"at\":0,\"step\":0,\"state\":\"idle\",\"t\":0,\"far\":0,\"again\":false}"
+  },
+  {
+   "line": "Q1",
+   "id": "the arrival is alive (the life clock runs while it is on screen)",
+   "status": "pass",
+   "detail": "life 5029 -> 6243 ms over 1 s"
+  },
+  {
+   "line": "Q1",
+   "id": "arrival: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "22 words; added none; removed none; largest move 4px (\"Report\"); stage still",
+   "shot": "img/loop4/live-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "arrival: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "22 words, smallest 18px; under 18: none; outside: none; under the rail: none",
+   "shot": "img/loop4/live-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "arrival: one loop on screen",
+   "status": "pass",
+   "detail": "arrival 708x708 at 686,-8",
+   "shot": "img/loop4/live-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "arrival: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "img/loop4/live-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "the arrival shows the hook",
+   "status": "pass",
+   "detail": "want \"One report from tonight's summit at BCC. Watch the city learn from it.\"; arrival words: BCC One chief, eight AI agents Report Signals History Models Forecast 2026 2027 2036 One report from tonight's summit at BCC . Watch the city learn from it.",
+   "shot": "img/loop4/live-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "the arrival shows 2026, 2027, 2036, each readable at 18 px or more",
+   "status": "pass",
+   "detail": "2026 27.2px readable warm (fill rgb(255,181,71) at 0.7, stroke rgb(11,8,24) at 0.6, arrival); 2027 27.2px readable not warm (fill rgb(255,243,230) at 0.35, stroke rgb(11,8,24) at 0.3, arrival); 2036 27.2px readable not warm (fill rgb(255,243,230) at 0.35, stroke rgb(11,8,24) at 0.3, arrival)",
+   "shot": "img/loop4/live-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "only 2026 is lit (warm, and at least 1.5 times as bright as the others)",
+   "status": "pass",
+   "detail": "2026 27.2px readable warm (fill rgb(255,181,71) at 0.7, stroke rgb(11,8,24) at 0.6, arrival); 2027 27.2px readable not warm (fill rgb(255,243,230) at 0.35, stroke rgb(11,8,24) at 0.3, arrival); 2036 27.2px readable not warm (fill rgb(255,243,230) at 0.35, stroke rgb(11,8,24) at 0.3, arrival)",
+   "shot": "img/loop4/live-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "the loop is large on the arrival",
+   "status": "pass",
+   "detail": "arrival 708x708; large means height >= 315px",
+   "shot": "img/loop4/live-1440x900-frame-arrival.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "the rail shows six chapters",
+   "status": "pass",
+   "detail": "6 rail stops"
+  },
+  {
+   "line": "Q1",
+   "id": "nothing of round 1's chapter 6 is left (its dial, posters, source line, titles)",
+   "status": "pass",
+   "detail": "round 1 nodes 0; round 1 words: none"
+  },
+  {
+   "line": "Q1",
+   "id": "loop.json: 11 steps in 6 beats (2, 1, 1, 2, 2, 3); 11 presses from the arrival to the closing page (the brief: eleven, or as logged)",
+   "status": "info",
+   "detail": "steps that play on (\"hold\": false): 1.1 three-reports; presses: 1=1.2 one-chief, 2=2.1 signals, 3=3.1 history, 4=4.1 one-tree, 5=4.2 climb, 6=5.1 answers, 7=5.2 crews, 8=6.1 closes, 9=6.2 result, 10=6.3 aim, 11=the closing page"
+  },
+  {
+   "line": "Q1",
+   "id": "loop.json holds the step ids the gate reads (history, one-tree, climb, answers, crews, closes, result, aim)",
+   "status": "pass",
+   "detail": "all there"
+  },
+  {
+   "line": "Q6",
+   "id": "no step above rate 1 (loop.json's rate × pace 1)",
+   "status": "pass",
+   "detail": "every step at 1"
+  },
+  {
+   "line": "Q1",
+   "id": "1.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "22 words; added none; removed none; largest move 1px (\"Water\"); stage still",
+   "shot": "img/loop4/live-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "1.2: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "22 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "img/loop4/live-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "1.2: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "img/loop4/live-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "1.2: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "img/loop4/live-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "1.2: the three reports show (3 of 3), so \"Sample reports\" shows",
+   "status": "pass",
+   "detail": "Sample | reports ",
+   "shot": "img/loop4/live-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "1.2: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":33,\"r\":1405,\"b\":65}",
+   "shot": "img/loop4/live-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "1.2: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "img/loop4/live-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "1.2: the band's title is \"Summit night at BCC\"",
+   "status": "pass",
+   "detail": "band: Summit night at BCC | We follow the first: the bins."
+  },
+  {
+   "line": "Q1",
+   "id": "2.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "78 words; added none; removed none; largest move 0px; stage still",
+   "shot": "img/loop4/live-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "2.1: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "78 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "img/loop4/live-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "2.1: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "img/loop4/live-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "2.1: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "img/loop4/live-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "2.1: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":33,\"r\":1405,\"b\":65}",
+   "shot": "img/loop4/live-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "2.1: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "img/loop4/live-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "2.1: the band's title is \"Each report becomes signals\"",
+   "status": "pass",
+   "detail": "band: Each report becomes signals | Claude reads it. The city adds context."
+  },
+  {
+   "line": "Q1",
+   "id": "3.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "60 words; added none; removed none; largest move 0px; stage still",
+   "shot": "img/loop4/live-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "3.1: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "60 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "img/loop4/live-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "3.1: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "img/loop4/live-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "3.1: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "img/loop4/live-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "3.1: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":33,\"r\":1405,\"b\":65}",
+   "shot": "img/loop4/live-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "3.1: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "img/loop4/live-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "3.1: the band's title is \"Six months of Indore, simulated\"",
+   "status": "pass",
+   "detail": "band: Six months of Indore, simulated | One row, one report."
+  },
+  {
+   "line": "Q1",
+   "id": "4.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "36 words; added none; removed none; largest move 0px; stage still",
+   "shot": "img/loop4/live-1440x900-frame-4.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "4.1: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "36 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "img/loop4/live-1440x900-frame-4.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "4.1: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "img/loop4/live-1440x900-frame-4.1.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "4.1: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "img/loop4/live-1440x900-frame-4.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "4.1: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":33,\"r\":1349,\"b\":65}",
+   "shot": "img/loop4/live-1440x900-frame-4.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "4.1: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "img/loop4/live-1440x900-frame-4.1.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "4.1: the band's title is \"Decision trees learn the patterns\"",
+   "status": "pass",
+   "detail": "band: Decision trees learn the patterns | One tree checks tonight's counts."
+  },
+  {
+   "line": "Q1",
+   "id": "4.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "83 words; added none; removed none; largest move 0px; stage still",
+   "shot": "img/loop4/live-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "4.2: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "83 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "img/loop4/live-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "4.2: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "img/loop4/live-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "4.2: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "img/loop4/live-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "4.2: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":33,\"r\":1349,\"b\":65}",
+   "shot": "img/loop4/live-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "4.2: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "img/loop4/live-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "4.2: the band's title is \"The forecast moves the chief's list\"",
+   "status": "pass",
+   "detail": "band: The forecast moves the chief's list"
+  },
+  {
+   "line": "Q1",
+   "id": "5.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "79 words; added none; removed none; largest move 0px; stage still",
+   "shot": "img/loop4/live-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "5.1: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "79 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "img/loop4/live-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "5.1: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "img/loop4/live-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "5.1: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "img/loop4/live-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "5.1: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":33,\"r\":1349,\"b\":65}",
+   "shot": "img/loop4/live-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "5.1: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "img/loop4/live-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "5.1: the band's title is \"Two answers for every place tonight\"",
+   "status": "pass",
+   "detail": "band: Two answers for every place tonight | Each department's model answers both questions."
+  },
+  {
+   "line": "Q1",
+   "id": "5.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "62 words; added none; removed none; largest move 0px; stage still",
+   "shot": "img/loop4/live-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "5.2: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "62 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "img/loop4/live-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "5.2: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "img/loop4/live-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "5.2: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "img/loop4/live-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "5.2: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":33,\"r\":1349,\"b\":65}",
+   "shot": "img/loop4/live-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "5.2: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "img/loop4/live-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "5.2: the band's title is \"Crews go out before the complaints\"",
+   "status": "pass",
+   "detail": "band: Crews go out before the complaints | Most severe first."
+  },
+  {
+   "line": "Q1",
+   "id": "6.1: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "29 words; added none; removed none; largest move 0px; stage still",
+   "shot": "img/loop4/live-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "6.1: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "29 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "img/loop4/live-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "6.1: one loop on screen",
+   "status": "pass",
+   "detail": "floating 518x518 at 541,211",
+   "shot": "img/loop4/live-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "6.1: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "img/loop4/live-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "6.1: the three reports show (3 of 3), so \"Sample reports\" shows",
+   "status": "pass",
+   "detail": "Sample reports ",
+   "shot": "img/loop4/live-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "6.1: the large loop on this step's end frame (its ring is large: the closing lap)",
+   "status": "pass",
+   "detail": "floating 518x518 at 541,211; large means height >= 315px",
+   "shot": "img/loop4/live-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "6.1: the band's title is \"The loop closes\"",
+   "status": "pass",
+   "detail": "band: The loop closes"
+  },
+  {
+   "line": "Q1",
+   "id": "6.2: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "37 words; added none; removed none; largest move 0px; stage still",
+   "shot": "img/loop4/live-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "6.2: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "37 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "img/loop4/live-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "6.2: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "img/loop4/live-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "6.2: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "img/loop4/live-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "6.2: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":47,\"r\":1327,\"b\":79}",
+   "shot": "img/loop4/live-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "6.2: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "img/loop4/live-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "6.2: the band's title is \"What it achieved\"",
+   "status": "pass",
+   "detail": "band: What it achieved"
+  },
+  {
+   "line": "Q1",
+   "id": "6.3: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "13 words; added none; removed none; largest move 0px; stage still",
+   "shot": "img/loop4/live-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "6.3: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "13 words, smallest 19px; under 18: none; outside: none; under the rail: none",
+   "shot": "img/loop4/live-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "6.3: one loop on screen",
+   "status": "pass",
+   "detail": "floating (small) 100x100 at 166,15",
+   "shot": "img/loop4/live-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "6.3: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "img/loop4/live-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "6.3: the loop is a thumbnail beside the title",
+   "status": "pass",
+   "detail": "loop floating (small) 100x100 at 166,15; band {\"x\":148,\"y\":1,\"r\":1440,\"b\":129}; title {\"x\":288,\"y\":47,\"r\":1327,\"b\":79}",
+   "shot": "img/loop4/live-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "6.3: the scene reaches the stage's edges",
+   "status": "pass",
+   "detail": "scene box {\"x\":0,\"y\":1,\"r\":1440,\"b\":900}; stage {\"x\":148,\"y\":1,\"r\":1440,\"b\":900}; window 1440x900",
+   "shot": "img/loop4/live-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "6.3: the band's title is \"By 2036\"",
+   "status": "pass",
+   "detail": "band: By 2036"
+  },
+  {
+   "line": "Q1",
+   "id": "each press plays to the next hold; a press during a step lands on its end frame (→ and PageDown alternating)",
+   "status": "pass",
+   "detail": "press 1: 1.1 (plays on) to 1.2 → plays, holds by itself at its end (16720 ms) || press 2: 2.1 PgDn plays, holds by itself at its end (11200 ms) || press 3: 3.1 → plays, pressed: lands at its end (18000 ms) || press 4: 4.1 → plays, holds by itself at its end (22800 ms) || press 5: 4.2 PgDn plays, pressed: lands at its end (35000 ms) || press 6: 5.1 PgDn plays, holds by itself at its end (25700 ms) || press 7: 5.2 → plays, pressed: lands at its end (41100 ms) || press 8: 6.1 → plays, holds by itself at its end (18300 ms) || press 9: 6.2 PgDn plays, pressed: lands at its end (35100 ms) || press 10: 6.3 PgDn plays, holds by itself at its end (41900 ms)"
+  },
+  {
+   "line": "Q1",
+   "id": "the presses the walk made match loop.json's: 11 (10 held end frames and the closing page)",
+   "status": "pass",
+   "detail": "10 held end frames reached, then the closing page"
+  },
+  {
+   "line": "Q7",
+   "id": "no frame shows two loops while the steps play (sampled every ~90 ms on the steps left to hold by themselves)",
+   "status": "pass",
+   "detail": "one loop at most on every sample"
+  },
+  {
+   "line": "Q1",
+   "id": "the stage plays loop.json's steps (each beat's step ids in window.__scene equal loop.json's)",
+   "status": "pass",
+   "detail": "all the same"
+  },
+  {
+   "line": "Q6",
+   "id": "the chapter's seconds on stage at most 165 s (the steps' lengths from window.__scene / loop.json's rate × pace)",
+   "status": "pass",
+   "detail": "163.9 s on stage (163.9 s at rate 1); 1.1 three-reports 7.5 s, 1.2 one-chief 9.2 s, 2.1 signals 11.2 s, 3.1 history 18.0 s, 4.1 one-tree 22.8 s, 4.2 climb 12.2 s, 5.1 answers 25.7 s, 5.2 crews 15.4 s, 6.1 closes 18.3 s, 6.2 result 16.8 s, 6.3 aim 6.8 s"
+  },
+  {
+   "line": "Q1",
+   "id": "press 11 (on the last end frame) shows the closing page",
+   "status": "pass",
+   "detail": "{\"at\":7,\"step\":0,\"state\":\"held\",\"t\":0,\"far\":7,\"again\":false}"
+  },
+  {
+   "line": "Q7",
+   "id": "no frame shows two loops while the closing page builds (9 s, sampled)",
+   "status": "pass",
+   "detail": "one loop at most on every sample"
+  },
+  {
+   "line": "Q1",
+   "id": "closing: a held frame's life adds, removes and changes nothing (its words, 2.5 s apart)",
+   "status": "pass",
+   "detail": "22 words; added none; removed none; largest move 4px (\"Forecast\"); stage still",
+   "shot": "img/loop4/live-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "closing: no word under 18 px; every word inside the frame",
+   "status": "pass",
+   "detail": "22 words, smallest 18.5px; under 18: none; outside: none; under the rail: none",
+   "shot": "img/loop4/live-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "closing: one loop on screen",
+   "status": "pass",
+   "detail": "closing 459x459 at 205,171",
+   "shot": "img/loop4/live-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "closing: the model's label shows",
+   "status": "pass",
+   "detail": "Simulated history, a real model: it proves the method, not the city's numbers",
+   "shot": "img/loop4/live-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "the closing page: the loop is large",
+   "status": "pass",
+   "detail": "closing 459x459; large means height >= 315px",
+   "shot": "img/loop4/live-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "the closing page is in one screen (no scroll inside the chapter)",
+   "status": "pass",
+   "detail": "lowest element 856px in a 900px window; chapter scrollHeight 899 / 899",
+   "shot": "img/loop4/live-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "Q2",
+   "id": "the closing page has no links (round 3, unchanged)",
+   "status": "pass",
+   "detail": "none",
+   "shot": "img/loop4/live-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "Q2",
+   "id": "the closing page has no source line (round 3, unchanged)",
+   "status": "pass",
+   "detail": "no source element; no source words",
+   "shot": "img/loop4/live-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "Q2",
+   "id": "\"Indore Saathi\" is the largest text on the closing page (round 3, unchanged)",
+   "status": "pass",
+   "detail": "\"Indore Saathi\" 93px; next largest \"Our plan\" 44.1px",
+   "shot": "img/loop4/live-1440x900-frame-closing.jpg"
+  },
+  {
+   "line": "Q1",
+   "id": "→ on the closing page has nothing left to do (stays; the page does not move)",
+   "status": "pass",
+   "detail": "{\"at\":7,\"step\":0,\"state\":\"held\",\"t\":0,\"far\":7,\"again\":false}; scrollY 4557 -> 4557"
+  },
+  {
+   "line": "Q1",
+   "id": "← and PageUp show the previous end frame, held, no replay (every step back to 1.1)",
+   "status": "pass",
+   "detail": "6.3 PgUp:end frame 6.2 ←:end frame 6.1 PgUp:end frame 5.2 ←:end frame 5.1 PgUp:end frame 4.2 ←:end frame 4.1 PgUp:end frame 3.1 ←:end frame 2.1 PgUp:end frame 1.2 ←:end frame 1.1 PgUp:end frame"
+  },
+  {
+   "line": "Q1",
+   "id": "each end frame shows the same words on the way back as on the way forward",
+   "status": "pass",
+   "detail": "all the same"
+  },
+  {
+   "line": "Q1",
+   "id": "← from the first end frame shows the arrival (nothing playing)",
+   "status": "pass",
+   "detail": "{\"at\":0,\"step\":0,\"state\":\"idle\",\"t\":0,\"far\":7,\"again\":false}"
+  },
+  {
+   "line": "Q1",
+   "id": "← on the arrival leaves the chapter: chapter 5 at the window's top",
+   "status": "pass",
+   "detail": "chapter 5 on screen: true"
+  },
+  {
+   "line": "Q1",
+   "id": "→ from chapter 5 comes back to chapter 6's arrival",
+   "status": "pass",
+   "detail": "chapter 6 on screen true; {\"at\":0,\"step\":0,\"state\":\"idle\",\"t\":0,\"far\":7,\"again\":false}"
+  },
+  {
+   "line": "Q2",
+   "id": "none of the removed words on any frame (gate N's 18, round 4's 16, and the models table's 9 pieces from refs/tags/loop3)",
+   "status": "pass",
+   "detail": "none on the arrival, the end frames, the frames sampled while steps played, or the closing page"
+  },
+  {
+   "line": "Q2",
+   "id": "no \"Zero\" legend line (the orbs' legend) on any frame",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "Q2",
+   "id": "ten-part bars and runs of equal circles, found by shape on the end frames (for the eye: drawings are judged by eye)",
+   "status": "info",
+   "detail": "none found"
+  },
+  {
+   "line": "Q5",
+   "id": "none of the banned words on any frame (retrains, accurate, correct, right (whole word; \"right now\" left out), trained on citizens' data, MAE, a percentage gain, the chief's answer, TiE 2027, cleanest)",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "Q5",
+   "id": "press 1 (1.2): \"Sample report\"",
+   "status": "pass",
+   "detail": "Sample reports Summit night at BCC We follow the first: the bins",
+   "shot": "img/loop4/live-1440x900-frame-1.2.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "press 2 (2.1): \"Sample report\"",
+   "status": "pass",
+   "detail": "Sample report Recent reports Reporting here lately? Reports here at this time, since yesterday 0 → 1 Reports here at this time, last 7 days ",
+   "shot": "img/loop4/live-1440x900-frame-2.1.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "press 3 (3.1): \"Sample report\" (or appendix A's \"Reports simulated.\")",
+   "status": "pass",
+   "detail": "Reports simulated",
+   "shot": "img/loop4/live-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "press 3 (3.1): \"Simulated\" on the history table",
+   "status": "pass",
+   "detail": "simulated",
+   "shot": "img/loop4/live-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "press 7 (5.2): \"Crews simulated\"",
+   "status": "pass",
+   "detail": "Crews simulated",
+   "shot": "img/loop4/live-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "press 8 (6.1): \"Crews simulated\" (its end frame, or while it plays)",
+   "status": "pass",
+   "detail": "while it played (not on its end frame)",
+   "shot": "img/loop4/live-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "press 8 (6.1): \"Simulated\" under the curve",
+   "status": "pass",
+   "detail": "\"Simulated\"",
+   "shot": "img/loop4/live-1440x900-frame-6.1.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "press 9 (6.2): \"Simulated\" on the 2 tiles round4 marks Simulated",
+   "status": "pass",
+   "detail": "3 found: \"Simulated\"; \"Simulated\"; \"Simulated: 180 days · 56 places · 20,155 reports\"",
+   "shot": "img/loop4/live-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "press 9 (6.2): \"Measured on 30 test reports\" (the number from round4's cost / numbers.json BENCH_N)",
+   "status": "pass",
+   "detail": "Measured on 30 test reports",
+   "shot": "img/loop4/live-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "press 9 (6.2): \"assumed\" in the cost sum",
+   "status": "pass",
+   "detail": "assumed",
+   "shot": "img/loop4/live-1440x900-frame-6.2.jpg"
+  },
+  {
+   "line": "Q5",
+   "id": "press 10 (6.3): \"Our aim\"",
+   "status": "pass",
+   "detail": "Our aim",
+   "shot": "img/loop4/live-1440x900-frame-6.3.jpg"
+  },
+  {
+   "line": "Q3",
+   "id": "loop.json: press 3's two questions and press 6's are the same words",
+   "status": "pass",
+   "detail": "press 3 \"Reports tonight?\", \"Hours to fix?\"; press 6 \"Reports tonight?\", \"Hours to fix?\""
+  },
+  {
+   "line": "Q3",
+   "id": "data (loop.figs.json round4 (through data.ts)): our row on presses 6 and 7 is press 5's row (the same factors; each screen's priority string rounds the same priority)",
+   "status": "pass",
+   "detail": "press 5: 0.203 × 2 × 1.2 = 0.49; presses 6 and 7: 0.20 × 2 × 1.2 = 0.5; priority 0.48605894402505617"
+  },
+  {
+   "line": "Q3",
+   "id": "data: BCC Food Court is seventh of the 8 rows by priority",
+   "status": "pass",
+   "detail": "1 Rajendra Nagar 4.73350626195934; 2 Brilliant Convention Centre 4.662536323441041; 3 Rajwada food stalls 4.446137578840117; 4 Bengali Square 3.084814677427593; 5 Yashwant Niwas Road 1.1063925816100817; 6 Chhatri Bagh 0.6690466841684157; 7 BCC Food Court 0.48605894402505617; 8 Super Corridor 0.36292893927806275"
+  },
+  {
+   "line": "Q3",
+   "id": "press 3 (3.1): its end frame shows \"Reports tonight?\" and \"Hours to fix?\"",
+   "status": "pass",
+   "detail": "\"Reports tonight?\" exact; \"Hours to fix?\" exact",
+   "shot": "img/loop4/live-1440x900-frame-3.1.jpg"
+  },
+  {
+   "line": "Q3",
+   "id": "press 6 (5.1): its end frame shows \"Reports tonight?\" and \"Hours to fix?\"",
+   "status": "pass",
+   "detail": "\"Reports tonight?\" across runs; \"Hours to fix?\" across runs",
+   "shot": "img/loop4/live-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "Q3",
+   "id": "press 5 (4.2): the sum's strings show (0.203 × 2 × 1.2 = 0.49)",
+   "status": "pass",
+   "detail": "missing: none",
+   "shot": "img/loop4/live-1440x900-frame-4.2.jpg"
+  },
+  {
+   "line": "Q3",
+   "id": "press 6 (5.1): our row (BCC Food Court) shows its priority \"0.5\"",
+   "status": "pass",
+   "detail": "\"BCC Food Court\" and \"0.5\", 1px apart in height",
+   "shot": "img/loop4/live-1440x900-frame-5.1.jpg"
+  },
+  {
+   "line": "Q3",
+   "id": "press 7 (5.2): our row (BCC Food Court) shows its priority \"0.5\"",
+   "status": "pass",
+   "detail": "\"BCC Food Court\" and \"0.5\", 1px apart in height",
+   "shot": "img/loop4/live-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "Q3",
+   "id": "our row's priority on press 7 equals press 6's",
+   "status": "pass",
+   "detail": "press 6 0.5; press 7 0.5"
+  },
+  {
+   "line": "Q3",
+   "id": "press 7 (5.2): the eight places top to bottom by priority, BCC Food Court seventh",
+   "status": "pass",
+   "detail": "on screen: 1 Rajendra Nagar; 2 Brilliant Convention Centre; 3 Rajwada food stalls; 4 Bengali Square; 5 Yashwant Niwas Road; 6 Chhatri Bagh; 7 BCC Food Court; 8 Super Corridor; want: 1 Rajendra Nagar; 2 Brilliant Convention Centre; 3 Rajwada food stalls; 4 Bengali Square; 5 Yashwant Niwas Road; 6 Chhatri Bagh; 7 BCC Food Court; 8 Super Corridor",
+   "shot": "img/loop4/live-1440x900-frame-5.2.jpg"
+  },
+  {
+   "line": "Q3",
+   "id": "press 7 opens on press 6's rows (the eight places in the same order about 0.3 s in)",
+   "status": "pass",
+   "detail": "press 6's end frame: Rajwada food stalls, BCC Food Court, Yashwant Niwas Road, Rajendra Nagar, Super Corridor, Chhatri Bagh, Bengali Square, Brilliant Convention Centre; press 7 at 0.3 s: Rajwada food stalls, BCC Food Court, Yashwant Niwas Road, Rajendra Nagar, Super Corridor, Chhatri Bagh, Bengali Square, Brilliant Convention Centre"
+  },
+  {
+   "line": "Q3",
+   "id": "press 6's rows top to bottom (for the eye: the cast's department order, not sorted)",
+   "status": "info",
+   "detail": "Rajwada food stalls sanitation; BCC Food Court sanitation; Yashwant Niwas Road women_safety; Rajendra Nagar traffic; Super Corridor roads; Chhatri Bagh water; Bengali Square streetlights; Brilliant Convention Centre event_ops"
+  },
+  {
+   "line": "Q3",
+   "id": "one example (C64): presses 2 to 7 show only the bins report (the other two only on press 1, and back on press 8)",
+   "status": "pass",
+   "detail": "none of the other two between"
+  },
+  {
+   "line": "Q3",
+   "id": "beat 2 shows the bins report's own words",
+   "status": "pass",
+   "detail": "The bins at the BCC food court are overflowing."
+  },
+  {
+   "line": "Q3",
+   "id": "beat 3 shows the bins report's own words",
+   "status": "pass",
+   "detail": "The bins at the BCC food court are overflowing."
+  },
+  {
+   "line": "Q7",
+   "id": "animation-frame gaps on the steps from beat 4 that played by themselves (for the eye; the frame budget is read at 1920x1080 on a production build)",
+   "status": "info",
+   "detail": "4.1: 1353 frames, p95 17 ms, max 50 ms, 0% over 50 ms; 5.1: 1509 frames, p95 17 ms, max 50 ms, 0.1% over 50 ms; 6.1: 888 frames, p95 33 ms, max 83 ms, 1.4% over 50 ms; 6.3: 301 frames, p95 50 ms, max 117 ms, 5% over 50 ms"
+  },
+  {
+   "line": "Q7",
+   "id": "nothing makes a sound on the walk (no media play, no AudioContext, no speech)",
+   "status": "pass",
+   "detail": "no audio started"
+  },
+  {
+   "line": "Q7",
+   "id": "page errors on the walk",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "Q1",
+   "id": "\"Do it for me\" reaches the closing page",
+   "status": "pass",
+   "detail": "after 229 s; chapter 6 on screen true; screens in order: arrival > 1.1 > 1.2 > 2.1 > 3.1 > 4.1 > 4.2 > 5.1 > 5.2 > 6.1 > 6.2 > 6.3 > closing",
+   "shot": "img/loop4/live-1440x900-doit-end.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "nothing makes a sound during \"Do it for me\"",
+   "status": "pass",
+   "detail": "no audio started"
+  },
+  {
+   "line": "Q7",
+   "id": "page errors during \"Do it for me\" (a refused POST counts: it means the run tried a paid route)",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "Q7",
+   "id": "reduced motion: each press shows the step's end frame at once (the first three presses)",
+   "status": "pass",
+   "detail": "1.2: end frame at once; 2.1: end frame at once; 3.1: end frame at once",
+   "shot": "img/loop4/live-1440x900-reduced-3.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "reduced motion: no animation runs in chapter 6",
+   "status": "pass",
+   "detail": "none"
+  },
+  {
+   "line": "Q7",
+   "id": "/how opens without console errors",
+   "status": "pass",
+   "detail": "2511 chars of text; errors: none",
+   "shot": "img/loop4/live-1440x900-route-how-mock.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "/how: no sideways scroll at 1440x900",
+   "status": "pass",
+   "detail": "scrollWidth 1440 at 1440",
+   "shot": "img/loop4/live-1440x900-route-how-mock.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "/memory?view=model opens without console errors",
+   "status": "pass",
+   "detail": "2920 chars of text; errors: none",
+   "shot": "img/loop4/live-1440x900-route-memory-view-model-mock.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "/memory: no sideways scroll at 1440x900",
+   "status": "pass",
+   "detail": "scrollWidth 1440 at 1440",
+   "shot": "img/loop4/live-1440x900-route-memory-view-model-mock.jpg"
+  },
+  {
+   "line": "Q7",
+   "id": "`git diff main...HEAD` (0 files changed on this branch, at b77e1cfe): nothing under \"Leave alone\"",
+   "status": "pass",
+   "detail": "none"
+  }
+ ],
+ "notes": [
+  "round4 read from loop.figs.json round4 (through data.ts); round 3's words from refs/tags/loop3; pace 1; 11 steps, 11 presses",
+  "the closing page's words: Report | Signals | History | Models | Forecast | Our plan | 2026 | Built and working | One loop, running on simulated history. | 2027 | Ready for the next summit at BCC | The city's own reports take the place of simulated ones. More of Indore on the map, more local businesses on board. | 2036 | A Saathi for every Indian city | All of India on the loop, built on what Indore showed. | Indore showed India how to be clean. | Now it can show India's cities how to | listen | . | Indore Saathi | A city that listens, acts and learns. | Simulated history, a real model: it proves the method, not the cit"
+ ],
+ "errors": [],
+ "shots": [
+  "img/loop4/live-1440x900-frame-arrival.jpg",
+  "img/loop4/live-1440x900-frame-1.2.jpg",
+  "img/loop4/live-1440x900-frame-2.1.jpg",
+  "img/loop4/live-1440x900-frame-3.1.jpg",
+  "img/loop4/live-1440x900-frame-4.1.jpg",
+  "img/loop4/live-1440x900-frame-4.2.jpg",
+  "img/loop4/live-1440x900-frame-5.1.jpg",
+  "img/loop4/live-1440x900-frame-5.2.jpg",
+  "img/loop4/live-1440x900-frame-6.1.jpg",
+  "img/loop4/live-1440x900-frame-6.2.jpg",
+  "img/loop4/live-1440x900-frame-6.3.jpg",
+  "img/loop4/live-1440x900-frame-closing.jpg",
+  "img/loop4/live-1440x900-back-1.1.jpg",
+  "img/loop4/live-1440x900-left-to-ch5.jpg",
+  "img/loop4/live-1440x900-doit-end.jpg",
+  "img/loop4/live-1440x900-reduced-3.jpg",
+  "img/loop4/live-1440x900-route-how-mock.jpg",
+  "img/loop4/live-1440x900-route-memory-view-model-mock.jpg"
+ ],
+ "stage_s": 163.9,
+ "presses": 11,
+ "finished": "2026-12-10T21:40:37.310Z"
+}
