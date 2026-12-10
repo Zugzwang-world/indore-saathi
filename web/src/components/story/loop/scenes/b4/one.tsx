@@ -55,7 +55,7 @@ const activeAt = (t: number) => {
 }
 
 /** The answer's place (level 6, on the gauges' column): the figure, then its words. */
-export const ANSWER = { x: GAUGE.x - 60, y: LEVEL_Y(6) + 32 }
+export const ANSWER = { x: GAUGE.x - 60, y: LEVEL_Y(6) + 24 }
 /** Tonight's value on a gauge: at its left end, level with the scale. */
 export const valueAt = (y: number) => ({ x: GAUGE.x - 22, y: y + PT.head * 0.36 })
 /** The stack of trees: "many trees, added" under it; both figures rise from just right of those words, under the tree's
@@ -138,7 +138,7 @@ function Check({ i, t, active, bare, yes, no }: { i: number; t: number; active: 
   const edge = Number.isInteger(g.more_than) ? g.more_than + 0.5 : g.more_than
   const ex = gaugeX(GAUGE.x, GAUGE.w, g.scale_max, edge)
   const tw = est(tickWords(i), PT.big, WEIGHT.head)
-  const tx = Math.max(GAUGE.x + tw / 2, Math.min(GAUGE.x + GAUGE.w - tw / 2, ex)), ty = y + 58
+  const tx = Math.max(GAUGE.x + tw / 2, Math.min(GAUGE.x + GAUGE.w - tw / 2, ex)), ty = y + 54
   const tk = clamp01((t - (T.check(i) + CHECK.tick * 0.8)) / (CHECK.tick * 0.2))
   const v = valueAt(y)
   const c = countAt(countOf(g.key)), vw = est(g.value, PT.head, WEIGHT.head)
@@ -229,8 +229,8 @@ export function answerLines(say: (k: string) => string) {
   return {
     fig, figW, figX: ANSWER.x, figY: ANSWER.y,
     label: say4(say, 'expected_here'), labelX: bx, labelY: ANSWER.y - 6,
-    b0, b0X: bx, b0W: b0w, beforeY: ANSWER.y + 42, bSize,
-    rest, restX: rx, slipX: rx + rw + 34, slipY: ANSWER.y + 50,
+    b0, b0X: bx, b0W: b0w, beforeY: ANSWER.y + 36, bSize,
+    rest, restX: rx, slipX: rx + rw + 34, slipY: ANSWER.y + 44,
   }
 }
 
@@ -253,7 +253,7 @@ function Answer({ t, say, held = false }: { t: number; say: (k: string) => strin
           <Fly text={A.fig} x0={f0.x} y0={f0.y} x1={A.figX + A.figW / 2} y1={A.figY} t={t} at={T.gatherEnd} dur={T.answerEnd - T.gatherEnd} size={PT.head} size1={PT.title} weight={WEIGHT.big} arc={-28} />
           {t >= T.answerEnd && <Words x={A.figX} y={A.figY} text={A.fig} size={PT.title} weight={WEIGHT.big} tone="bright" />}
           <Words x={A.labelX} y={A.labelY} text={A.label} size={PT.head} weight={WEIGHT.head} tone="plain" o={land} />
-          <Fly text={A.b0} x0={f1.x} y0={f1.y} x1={A.b0X + A.b0W / 2} y1={A.beforeY} t={t} at={T.without} dur={T.withoutEnd - T.without} size={PT.head} weight={WEIGHT.head} arc={-20} />
+          <Fly text={A.b0} x0={f1.x} y0={f1.y} x1={A.b0X + A.b0W / 2} y1={A.beforeY} t={t} at={T.without} dur={T.withoutEnd - T.without} size={PT.head} weight={WEIGHT.head} arc={-8} />
           {t >= T.withoutEnd && <Words x={A.b0X} y={A.beforeY} text={A.b0} size={A.bSize} weight={WEIGHT.head} tone="plain" />}
           <Words x={A.restX} y={A.beforeY} text={A.rest} size={A.bSize} tone="plain" o={land2} />
           <Slip x={A.slipX} y={A.slipY} size={42} bright o={land2} />
