@@ -20,6 +20,8 @@ Calls (round 2):
 
 Open: the closing page stays as built (the lead's call, 00:26: under 8 s, not probed).
 
+Paths (`$OUT4/edge/`, replaced at 00:50): `b1s1`, `b1s2`, `b2s1`, `b3s1` end frames at 1920 and 1280 (`-1920-end.png`, `-1280-end.png`), and the film of 3.1, `b3s1-1920.mp4` (20 s with its tail).
+
 ## Round 1 (hand-back 11 Dec, about 00:30 IST)
 
 Done:
