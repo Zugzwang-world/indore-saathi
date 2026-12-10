@@ -1522,3 +1522,13 @@ Brief: [docs/briefs/B14-loop-round-2.md](../briefs/B14-loop-round-2.md). Branch 
 - 05:22 **The reviewer's max read** started on `30cf96a`. **GATE** is walking gate M on the fixed URL with "Do it for me" at three sizes and 390x844, plus the timed run and the regression run. **The pack** is filming from the frozen code.
 - 05:32 **One fix before the tag, phone only (`01be38f`).** Filming the pack's phone picture showed the closing page's loop lying over 2026's words and 2027's picture at 390 wide. LOOP list 12 places the stage absolutely for the desktop frame, and the phone's list never reset it. The fix is two `.lp-narrow` rules, so the loop now sits in the column between the title and the steps. The closing page at 1920x1080 is pixel-identical before and after, so the desktop gate, M7's frames, M8 and the pack's films all stand. GATE re-walks 390x844 on the new build, and the reviewer adds the commit. The frozen commit, and the tag `loop2-rc` at 05:39, is `01be38f`.
 - 05:39 **Freeze: tag `loop2-rc` on `01be38f`** (pushed). Its fixed URL is https://indore-saathi-qneebql84-hrizzup.vercel.app. The smoke passes on it, 22 of 22 lines. Nothing merges after this; only docs follow.
+- 05:43 **The reviewer's max read: SHIP WITH NOTES, with one M5 miss.**
+  - 5.1's forecast pools were sized by chance squared in radius, so BCC showed 3.1 times Choithram Mandi's area for 1.25 times the chance.
+  - Two notes. 4.3's model trees were sized by a linear offset (8.5 times the area for 13.2 times the trees). 6.1 drew 9 plain nights as rain, a festival or a match, which the files do not hold.
+  - Everything else passes: it runs, the presenter's path, leave-alone, honest labels, every digit from a file, banned words and secrets. gsap stays installed but unused (it is not in the bundle). "Do it for me" in chapter 6 still makes a chapter 3 report first, as on main.
+- 05:43 **Gate M's one fix (`46c19aa`, tag `loop2-rc2`, within 10 minutes):**
+  - 5.1's pool area follows chance; every pool is equally bright and BCC no longer swells.
+  - 4.3's trees are sized by the square root of their counts, at 0.17, which keeps the back row clear of the headline at 1440x900.
+  - 6.1's plain nights are plain evenings.
+  - Checks: build and api pass, numbers on 16 screens, figs current, words 0, overlap 0 at end frames at three sizes, and perf --gpu inside the budget (5.1's median is 6.4 ms).
+  - The fixed URL is https://indore-saathi-pe2oqma7q-hrizzup.vercel.app. GATE re-walks every size on it, and three fresh jurors sit again on the final frames. The reviewer reads the fix's diff, and the pack is re-filmed.
