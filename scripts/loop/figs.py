@@ -1035,6 +1035,12 @@ def round4_block(room: dict, numbers: dict, ev: dict, agent_order: list[str], wo
                   "volume": indian(vol), "monthly_inr": indian(monthly), "total_usd_about": total_s}}
     log.append(f"cost: {total_s} ÷ {nr} = {n['COST_PER_REPORT_USD']} USD × {rate_s} = ₹{inr_s} × {indian(vol)} = ₹{indian(monthly)} "
                f"(numbers.json COST_MONTHLY_INR {n['COST_MONTHLY_INR']} used the unrounded rupee figure)")
+    # press 5's origin of the list: places × departments × time slots = rows, each as the screen writes it (rule 5)
+    lo = B["list_of"]
+    if lo["places"] * lo["departments"] * lo["slots"] != lo["rows"]:
+        sys.exit(f"figs: the list is not places × departments × slots: {lo}")
+    list_of = {**lo, "s": {"places": str(lo["places"]), "departments": str(lo["departments"]), "slots": str(lo["slots"]),
+                           "rows": thousands(lo["rows"])}}
     new_keys = {
         "LIST_PLACES_N": str(B["list_of"]["places"]), "LIST_DEPARTMENTS_N": str(B["list_of"]["departments"]),
         "LIST_SLOTS_N": str(B["list_of"]["slots"]), "LIST_ROWS_N": thousands(B["list_of"]["rows"]),
@@ -1044,7 +1050,7 @@ def round4_block(room: dict, numbers: dict, ev: dict, agent_order: list[str], wo
         "BINS_EXPECTED_AFTER": cell["s"]["expected"]["after"], "BINS_EXPECTED_BEFORE": cell["s"]["expected"]["before"],
     }
     block = {
-        "bins": {"list_of": B["list_of"], "cell": cell, "sums": sums, "counts": counts, "climb": climb, "answers": answers,
+        "bins": {"list_of": list_of, "cell": cell, "sums": sums, "counts": counts, "climb": climb, "answers": answers,
                  "emergency": "officials only",
                  "severity_of": [{"agent": a, "severity": sev[a]} for a in public],
                  "crews": crews, "doubt": doubt,
@@ -1099,8 +1105,14 @@ def verify_round4(disk: dict, room: dict) -> list[str]:
         fail.append(f"rule 5: cost {c['per_report_inr']} x {c['volume']} != {c['monthly_inr']}")
     if c.get("total_usd_about") and dstr(Decimal(c["total_usd_about"]) / Decimal(c["n_reports"]), 4) != c["per_report_usd"]:
         fail.append(f"rule 5: cost {c['total_usd_about']} / {c['n_reports']} != {c['per_report_usd']}")
+    ls = b["list_of"].get("s")
+    sums.append(("press 5 the list", {"expected": ls["places"], "severity": ls["departments"], "factor": ls["slots"], "priority": ls["rows"]}) if ls else ("press 5 the list", None))
+    if not ls:
+        fail.append("rule 5: round4.bins.list_of has no s")
+    elif not multiplies([ls["places"], ls["departments"], ls["slots"]], ls["rows"].replace(",", "")):
+        fail.append(f"rule 5: the list {ls['places']} x {ls['departments']} x {ls['slots']} != {ls['rows']}")
     if not any(f.startswith("rule 5") for f in fail):
-        out.append(f"rule 5: {len(sums)} priority sums and the cost's three steps multiply out as shown and match the code's scores")
+        out.append(f"rule 5: {len(sums) - 1} priority sums, the list's size and the cost's three steps multiply out as shown and match the code's scores")
     called = sorted(b["answers"], key=lambda a: -a["priority"])[:3]
     if {a["key"] for a in called} != {a["key"] for a in b["answers"] if a.get("called")}:
         fail.append("called: the three marked are not the three highest priorities")
