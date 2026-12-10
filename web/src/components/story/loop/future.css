@@ -502,3 +502,7 @@
 .lp-narrow .lp-f-step .lp-f-line { text-align: start; }
 .lp-f-ball { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 4; }
 .lp-narrow .lp-f-ball { display: none; }
+/* The phone's list (lead, at the freeze): list 12's absolute stage is a desktop placement; under 700 px the loop sits in
+   the column's flow, between the title and the steps, so it covers neither 2026's words nor 2027's picture. */
+.lp-narrow .lp-f-left { align-self: auto; display: grid; place-items: center; }
+.lp-narrow .lp-f-stage { position: relative; left: auto; top: auto; translate: none; --E: min(100%, 360px); width: var(--E); }
