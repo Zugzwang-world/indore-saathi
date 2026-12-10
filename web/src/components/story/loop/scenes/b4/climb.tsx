@@ -47,15 +47,21 @@ const FROM = slots('before'), TO = slots('after')
 const ROWS: Record<string, ClimbMove> = Object.fromEntries(moves.map((m) => [m.key, m]))
 const FIRST = typeof FROM[0] === 'string' ? ROWS[FROM[0]]?.rank.before ?? 1 : 1
 
-/** Our sum's factors land when the cue sheet says, through the kit's even schedule: a warp of t. */
+/** Our sum's factors land when the cue sheet says, through the kit's even schedule: a warp of t. Inside each landing the
+ *  kit's slide runs on (0 to 500 ms real is 0 to 300 of its own), then its value, its sign and its name all settle in the
+ *  next 100 ms, so the three land as one (the probe reads runs 150 ms apart as two landings). KIT request: land them
+ *  together in the kit, and take a time per factor. */
 const STEP = 1200
-const LANDS = [CLIMB.end('carry'), CLIMB.at('sev'), CLIMB.at('open'), CLIMB.at('product')]
+const LANDS = [CLIMB.at('land0'), CLIMB.at('sev'), CLIMB.at('open'), CLIMB.at('product')]
+const inner = (u: number) => (u <= 500 ? u * 0.6 : Math.min(STEP - 1, 300 + (u - 500) * 5))
 function warp(t: number): number {
   let i = -1
   for (let j = 0; j < LANDS.length; j++) if (t >= LANDS[j]) i = j
   if (i < 0) return t - LANDS[0]
-  return i * STEP + Math.min(t - LANDS[i], STEP - 1)
+  return i * STEP + inner(t - LANDS[i])
 }
+/** The before sum lands whole in 100 ms (its parts' fades, five times as fast). */
+const quick = (t: number, at: number) => (t < at ? t - at : (t - at) * 5)
 
 export function Climb({ t, say }: { t: number; say: (k: string) => string }) {
   const kb = write(t, CLIMB.at('back'), CLIMB.cue('back').dur)
@@ -83,9 +89,11 @@ export function Climb({ t, say }: { t: number; say: (k: string) => string }) {
       {/* The answer stays bright and travels into the sum. */}
       {t < CLIMB.at('carry') && <Words x={ANSWER.x} y={ANSWER.y} text={fig} size={PT.title} weight={WEIGHT.big} tone="bright" />}
       <Fly text={fig} x0={ANSWER.x + est(fig, PT.title, WEIGHT.big) / 2} y0={ANSWER.y} x1={L.centres[0]} y1={SUM.y} t={t} at={CLIMB.at('carry')} dur={CLIMB.cue('carry').dur} size={PT.title} size1={SUM.size} weight={WEIGHT.big} arc={60} />
+      {/* where it landed, until the sum's first factor has taken its place */}
+      {t >= CLIMB.end('carry') && <Words x={L.centres[0]} y={SUM.y} text={fig} size={SUM.size} weight={WEIGHT.big} tone="bright" anchor="middle" o={1 - write(t, CLIMB.at('land0') + 250, 300)} pace="off" />}
       <Sum x={SUM.x} y={SUM.y} size={SUM.size} t={warp(t)} at={0} step={STEP} factors={factors} product={SA.priority} productName={say4(say, 's_priority')} />
       <Severity t={t} sevX={L.centres[1]} />
-      <Sum x={SUM.x} y={BEFORE_Y} size={PT.head} t={t} at={CLIMB.at('before')} step={0} slide={1} back={1}
+      <Sum x={SUM.x} y={BEFORE_Y} size={PT.head} t={quick(t, CLIMB.at('before'))} at={0} step={0} slide={1} back={1}
         factors={[{ value: SB.expected, name: '' }, { value: SB.severity, name: '' }, { value: SB.factor, name: '' }]} product={SB.priority} />
       {/* The chief's list. */}
       {list > 0 && (
@@ -104,7 +112,8 @@ export function Climb({ t, say }: { t: number; say: (k: string) => string }) {
 
 /** The seven departments' weights, two lines, Sanitation's lit, with a line up to "severity". */
 function Severity({ t, sevX }: { t: number; sevX: number }) {
-  const k = write(t, CLIMB.at('sev'), 500)
+  // lands with its factor (the warp settles the factor 500 to 600 ms after its cue)
+  const k = write(t, CLIMB.at('sev') + 300, 300)
   if (k <= 0) return null
   const items = B.severity_of.map((d) => ({ ...d, name: dept(d.agent), on: d.agent === B.cell.agent }))
   const half = Math.ceil(items.length / 2)
@@ -144,8 +153,9 @@ function Row({ r, t, x, y, ours, rank }: { r: ClimbMove; t: number; x: number; y
   const grow = CLIMB.at('grow'), grown = t >= CLIMB.end('grow')
   const value = ours ? (grown ? r.s.after : r.s.before) : r.s.after
   const X = (c: number) => LIST.x + dx + c
+  const moving = ours && t > CLIMB.at('climb') && t < CLIMB.end('climb')
   return (
-    <g>
+    <g opacity={moving ? 0.9 : 1}>
       {ours && <rect x={X(0)} y={y + 2} width={LIST.w} height={LIST.rowH - 4} rx={8} fill={alpha(C.accent, 0.14)} />}
       <Words x={X(COLS.rank)} y={ty} text={String(rank)} size={PT.min} weight={WEIGHT.head} tone={ours ? 'bright' : 'quiet'} anchor="end" pace={pace} />
       <Words x={X(COLS.dept)} y={ty} text={dept(r.agent)} size={PT.min} tone={tone} pace={pace} />

@@ -31,7 +31,7 @@ const countOf = (key: string) => Math.max(0, COUNTS.findIndex((c) => c.key === k
 
 /** Times from the sheet: when check i is the newest (its value leaves) and when it is done (its answer read). */
 const T = {
-  strip: ONE.at('strip'), tree: ONE.at('tree'), treeEnd: ONE.end('tree'), box0: ONE.at('box0'),
+  draw: ONE.at('draw'), strip: ONE.at('strip'), stripWords: ONE.end('strip') - 350, tree: ONE.at('tree'), treeEnd: ONE.end('tree'), box0: ONE.at('box0'),
   fly: (i: number) => ONE.at(`fly${i}`), land: (i: number) => ONE.end(`fly${i}`),
   branch: (i: number) => ONE.at(`branch${i}`), branchEnd: (i: number) => ONE.end(`branch${i}`),
   trees: ONE.at('trees'), treesEnd: ONE.end('trees'), answer: ONE.at('answer'), answerEnd: ONE.end('answer'),
@@ -54,6 +54,8 @@ export const valueAt = (y: number) => ({ x: GAUGE.x - 22, y: y + PT.head * 0.36 
 function Strip({ t, active, bare }: { t: number; active: number; bare: boolean }) {
   const k = write(t, T.strip, 400)
   if (k <= 0) return null
+  // Every word of the strip lands at once, as the slips settle: one landing for the probe.
+  const kw = write(t, T.stripWords, 350)
   const used = active >= 0 ? countOf(gauges[active].key) : -1
   let hx = STRIP.x + 30
   return (
@@ -65,7 +67,7 @@ function Strip({ t, active, bare }: { t: number; active: number; bare: boolean }
         return (
           <g key={i}>
             {i > 0 && <line x1={x - 22} x2={x - 22} y1={STRIP.y + 24} y2={STRIP.y + 52} stroke={alpha(C.fg, 0.3)} strokeWidth={2} />}
-            <Words x={x} y={STRIP.y + 50} text={p} size={PT.head} weight={WEIGHT.head} tone={i === 0 ? 'bright' : 'plain'} />
+            <Words x={x} y={STRIP.y + 50} text={p} size={PT.head} weight={WEIGHT.head} tone={i === 0 ? 'bright' : 'plain'} o={kw} />
           </g>
         )
       })}
@@ -74,7 +76,8 @@ function Strip({ t, active, bare }: { t: number; active: number; bare: boolean }
         return (
           <g key={c.key}>
             {on > 0 && <rect x={p.x - 16} y={p.y - SLIP - 12} width={COL_W - 30} height={SLIP + 58} rx={10} fill={alpha(C.accent, 0.12)} />}
-            <Slips x={p.x} y={p.y} before={c.before} after={c.after} t={t} at={T.strip + 300 + j * 250} dur={700} size={SLIP} label={bare ? undefined : c.label} number={!bare} />
+            <Slips x={p.x} y={p.y} before={c.before} after={c.after} t={t} at={T.strip + 200} dur={ONE.cue('strip').dur - 550} size={SLIP} number={!bare} />
+            {!bare && <Words x={p.x} y={p.y + PT.body * 1.15} text={c.label} size={PT.body} tone="quiet" o={kw} />}
           </g>
         )
       })}
@@ -85,7 +88,7 @@ function Strip({ t, active, bare }: { t: number; active: number; bare: boolean }
 /** Press 4, at step ms t. `bare`: shapes only (press 5 draws it small, where words would fall under the type floor). */
 export function OneTree({ t, say, bare = false }: { t: number; say: (k: string) => string; bare?: boolean }) {
   const active = activeAt(t)
-  const lv = Math.max(0, Math.min(6, Math.floor((t - T.tree) / 90) + 1))
+  const lv = Math.max(0, Math.min(6, Math.floor((t - T.draw) / 120) + 1))
   const yes = say4(say, 'yes'), no = say4(say, 'no')
   const leaf = LEAF_NODE ? POS.get(LEAF_NODE.id)! : null
   const gather = write(t, T.trees, 1200)
@@ -113,7 +116,7 @@ export function OneTree({ t, say, bare = false }: { t: number; say: (k: string) 
           </g>
         )
       })}
-      <g opacity={clamp01((t - T.tree) / 300)}><FaintTree lv={lv} /></g>
+      <g opacity={clamp01((t - T.draw) / 300)}><FaintTree lv={lv} /></g>
       {PATH.map(({ n, next }, i) => {
         if (!n || t < boxAt(i)) return null
         const p = POS.get(n.id)!, on = write(t, boxAt(i), 300)
@@ -136,8 +139,8 @@ export function OneTree({ t, say, bare = false }: { t: number; say: (k: string) 
         const newest = i === active, done = active < 0 ? t >= T.land(i) : i < active
         return (
           <Gauge key={i} x={GAUGE.x} y={y} w={GAUGE.w} max={g.scale_max} threshold={g.more_than} thresholdLabel={bare ? '' : tickWords(i)}
-            value={g.x} valueLabel="" t={t} at={T.tree + 400 + i * 120} landAt={T.land(i)} answerAt={T.land(i)}
-            yes={bare ? '' : yes} no={bare ? '' : no} back={newest ? 0 : done ? 0.6 : 0.85} />
+            value={g.x} valueLabel="" t={t} at={T.tree} landAt={T.land(i)} answerAt={T.land(i)}
+            yes={bare ? '' : yes} no={bare ? '' : no} back={done && !newest ? 0.6 : 0} />
         )
       })}
       {/* Tonight's value travels from its count on the strip to its gauge's marker. */}
@@ -145,7 +148,7 @@ export function OneTree({ t, say, bare = false }: { t: number; say: (k: string) 
         const c = countAt(countOf(g.key)), n = PATH[i]?.n
         if (!n) return null
         const y = POS.get(n.id)!.y, v = valueAt(y), w = est(g.value, PT.head, WEIGHT.head)
-        const land = write(t, T.land(i), 200), back = i === active ? 0 : 1
+        const land = write(t, T.land(i), 450), back = i === active ? 0 : 1
         return (
           <g key={i}>
             <Fly text={g.value} x0={c.nx} y0={c.ny} x1={v.x - w / 2} y1={v.y} t={t} at={T.fly(i)} dur={ONE.cue(`fly${i}`).dur} size={PT.head} arc={30} />

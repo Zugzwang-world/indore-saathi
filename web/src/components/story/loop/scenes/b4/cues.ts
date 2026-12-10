@@ -5,6 +5,7 @@
 // source): `ONE.at('fly2')`, `ONE.end('ans2')`.
 import { round4, gauges } from '../../data'
 import { fig, say } from '../../figs'
+import { hoursOf } from '../../words'
 import { paceOf, readMs, type Cue, type CueSheet } from '../../kit/info'
 
 /** One cue to place: its id, kind, duration and words; `hold` adds a pause before it (ms); `with` starts it with another
@@ -62,8 +63,9 @@ const checks: Spec[] = gauges.flatMap((g, i): Spec[] => [
 ])
 
 export const ONE: Timed = lay('one-tree', [
-  { id: 'strip', kind: 'text', dur: 1400, words: [...STRIP_PARTS, ...COUNTS.flatMap((c) => [c.label, String(c.after)])].join(' '), note: 'the strip: tonight, the place, the kind, the slot; three counts as report slips (earlier faint, tonight\'s bright) with their numbers and names' },
-  { id: 'tree', kind: 'text', dur: 1100, words: gauges.map((_, i) => tickWords(i)).join(' '), note: 'the tree draws whole and faint; the five gauges, level with their boxes, with their ticks' },
+  { id: 'draw', kind: 'shape', dur: 800, note: 'the tree draws, whole and faint, level by level' },
+  { id: 'strip', kind: 'text', dur: 1400, words: [...STRIP_PARTS, ...COUNTS.flatMap((c) => [c.label, String(c.after)])].join(' '), note: 'the strip: tonight, the place, the kind, the slot; three counts as report slips (earlier faint, then tonight\'s bright), then every word of it at once' },
+  { id: 'tree', kind: 'text', dur: 600, words: gauges.map((_, i) => tickWords(i)).join(' '), note: 'the five gauges, level with their boxes, with their ticks, all at once' },
   { id: 'box0', kind: 'shape', dur: 300, note: 'the root lights; its gauge steps forward' },
   ...checks,
   { id: 'trees', kind: 'travel', dur: 1200, words: tryKey('trees'), note: 'faint copies of the tree gather behind it' },
@@ -75,16 +77,17 @@ export const ONE: Timed = lay('one-tree', [
 const others = B.severity_of.filter((d) => d.agent !== B.cell.agent)
 export const CLIMB: Timed = lay('climb', [
   { id: 'back', kind: 'travel', dur: 1100, note: 'the tree and its gauges step back to the left third, dim but whole' },
-  { id: 'carry', kind: 'travel', dur: 1000, words: `${B.sums.after.expected} ${tryKey('s_expected')}`, note: 'the answer travels into the sum' },
+  { id: 'carry', kind: 'travel', dur: 1000, note: 'the answer travels into the sum' },
+  { id: 'land0', kind: 'text', dur: 700, words: `${B.sums.after.expected} ${tryKey('s_expected')}`, note: 'it lands as the sum\'s first factor, with its name' },
   { id: 'sev', kind: 'text', dur: 700, words: `× ${B.sums.after.severity} ${tryKey('s_severity')} ${dept(B.cell.agent)} ${B.cell.severity}`, note: 'severity, and where it comes from: the seven departments, Sanitation lit' },
   { id: 'sevrest', kind: 'text', dur: 700, with: 'sev', off: true, words: others.map((d) => `${dept(d.agent)} ${d.severity}`).join(' '), note: 'the other six weights, quiet (data-pace off: the lit one is the one read)' },
   { id: 'open', kind: 'text', dur: 700, words: `× ${B.sums.after.factor} ${tryKey('s_open')}`, note: 'open here, and where it comes from: our one report slip' },
   { id: 'product', kind: 'text', dur: 700, words: `= ${B.sums.after.priority} ${tryKey('s_priority')}`, note: 'the product: the priority' },
   { id: 'before', kind: 'text', dur: 500, words: sumWords(B.sums.before), note: 'the sum before the report, faint' },
-  { id: 'list', kind: 'text', dur: 800, words: `${tryKey('list')} ${B.list_of.places} ${tryKey('list_places')} × ${B.list_of.departments} ${tryKey('list_departments')} × ${B.list_of.slots} ${tryKey('list_slots')} = ${ROWS_S} ${tryKey('list_rows')} ${B.cell.rank.before} ${B.sums.before.priority}`, note: 'the list: its header, its size once, our row at 69 among its real neighbours' },
+  { id: 'list', kind: 'text', dur: 800, words: `${tryKey('list')} ${B.list_of.places} ${tryKey('list_places')} × ${B.list_of.departments} ${tryKey('list_departments')} × ${B.list_of.slots} ${tryKey('list_slots')} = ${ROWS_S} ${tryKey('list_rows')} ${B.cell.rank.before} ${dept(B.cell.agent)} ${B.cell.place} ${hoursOf(B.cell.slot)} ${B.sums.before.priority}`, note: 'the list: its header, its size once, our row at 69 among its real neighbours' },
   { id: 'rows', kind: 'row', dur: 800, with: 'list', off: true, table: 'list', note: 'the neighbours\' rows (context, data-pace row/off: read during the climb and the hold)' },
   { id: 'grow', kind: 'shape', dur: 1000, words: B.sums.after.priority, note: 'our bar grows from 0.36 to 0.49' },
-  { id: 'climb', kind: 'travel', dur: 2600, words: String(B.cell.rank.after), note: 'our row climbs past the rows between, which slide down one each; the rank ticks 69 to 45' },
+  { id: 'climb', kind: 'travel', dur: 2600, words: `${B.cell.rank.after} ${dept(B.cell.agent)} ${B.cell.place} ${hoursOf(B.cell.slot)} ${B.sums.after.priority}`, note: 'our row climbs past the rows between, which slide down one each; the rank ticks 69 to 45' },
 ])
 
 /** Both sheets' problems ([] when they pass). */
