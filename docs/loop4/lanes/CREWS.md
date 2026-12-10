@@ -62,3 +62,11 @@ Done (loop4 merged, pace.mjs reading a run's pace each frame):
 - 3, the back row: the ×N chips grow from PT.min to PT.body (30 to 32) during the fold, chip stroke 0.55 to 0.75; the time windows go from INK.soft (0.94) to full cream; "Placed ahead" is PT.body. Line 2's longest row (Women safety ×4 · 21:00–24:00) ends at 591 units, the priority at 612. The opening still matches press 6 (0 pixels at 3% fuzz; exactly, the same 47 antialiased pixels, at most 9 of 255).
 - Length 15.4 s; `paceOf(CUES)` []; `pace.mjs --steps 5.2` pass (5 landings, fastest 2,800 needs 2,700); overlap at the end frame 0; words under 18 px at 1280x720: 0.
 - Frames `$OUT4/crews/r4-b5s2-1920-end.png`, `r4-b5s2-1280-end.png`, `r4-open-p6-end.png`, `r4-open-p7-500ms.png`, `r4-b5s2-640-backrow.png`; film `r4-b5s2-1920.mp4`.
+
+## Round 4 (hand-back about 01:50 IST, 11 Dec)
+
+Done (loop4 merged):
+- 1, line 2 at the back row: during the fold the department words and the time window go to full cream (from INK.soft 0.94), the chip outlines from 0.55 to 0.95 and 1.5 to 2 units, and the ×N chips from 30 to 34, growing downward so their top stays clear of line 1's baseline. The longest line 2 (Women safety ×4 · 21:00–24:00) ends before the priority column, which slides to 20 units further right than before (PRIO.x 625; the crews' column, the list's edge and the map moved 15 to 20 units with it).
+- 2, the formula: press 7 now draws its own copy of "Priority" and the formula with its legend (`cover/formula.tsx`, ANSWER's Formula's values at k 0), so it grows one size (30 to 32) and goes to full cream as it slides left; the legend's chip outline brightens with it. The `Head` at k 1e-4 is gone.
+- Opening at 500 ms against press 6's end frame: 0 pixels at 3% fuzz; exactly, 47 antialiased pixels, at most 9 of 255. Probe 5.2: pass, 5 landings, fastest 2,800 (needs 2,700). Length 15.4 s. Overlap at the end frame 0; words under 18 px at 1280x720: 0.
+- Frames `$OUT4/crews/r5-b5s2-1920-end.png`, `r5-b5s2-1280-end.png`, `r5-open-p6-end.png`, `r5-open-p7-500ms.png`, `r5-b5s2-640-backrow.png`; film `r5-b5s2-1920.mp4`.
