@@ -480,7 +480,11 @@ function play(at: number, step = 0) {
   const i = Math.max(0, Math.min(b.steps.length - 1, step))
   const [start, end] = spanOf(at, i)
   if (reducedNow()) {
-    set({ at, step: i, state: 'held', t: end })
+    // A step that plays on ("hold": false) has no hold of its own, so a press shows where it plays on to (B16: 1.1 into
+    // 1.2), and reduced motion takes the same 11 presses as motion (the B16 reviewer's note 4).
+    let j = i
+    while (j < b.steps.length - 1 && !holdsAt(at, j)) j++
+    set({ at, step: j, state: 'held', t: spanOf(at, j)[1] })
     return
   }
   set({ at, step: i, state: 'playing', t: start })
