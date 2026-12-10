@@ -19,6 +19,15 @@ Owns `web/src/components/story/loop/kit/info.tsx` and `info.dev.tsx`. Built from
 - `info.dev.tsx`: `InfoSheet({ t })` (default export, 1600x900 viewBox, 0 to about 13.5 s then holds), `PACE_SAMPLES` (9 sheets with expected counts), `paceSelfTest()`. Self-test: 9 of 9 pass.
 - Frames: `$OUT4/kit/info-1920x1080-t*.png` and `info-1280x720-t*.png`, rendered by `out/loop-4/kit/render-info.mjs` in this worktree (Vite SSR to static SVG, then the kit's Playwright), since the dev page has no `?info` yet. `node out/loop-4/kit/render-info.mjs WORKTREE OUTDIR [t,...] [--small] [--test]`; `--test` runs only the self-test.
 
+## Round 1 requests (lead, 00:27 IST), done 00:30
+
+1. `12399d1` readMs counts only tokens with a letter or a digit (signs × = · → ÷ + − are not words), as `pace.mjs` does; `wordCount()` exported; a sample for it in PACE_SAMPLES (self-test 10 of 10).
+2. `8f2fe08` Sum: each part is one landing (value, sign, name, origin whole together, `slide` ms after the part starts; the value is `data-pace="off"` while it slides); `SumFactor.at`, `productAt`; `sumTimes()` gives every part's start and landing for a cue sheet.
+3. `d4cc0c3` Gauge `valueAt`: 'under' (default), 'above' (y - 34), 'left' (x - 24, anchored at its end, on the centre line); `gaugeValueAt()` for a Fly's target.
+4. `6076381` Gauge: the notch eases to rest without passing its spot; the kit's overshooting ease is gone (Sum's product plate no longer overshoots either).
+5. `a5f50c2` RankList: a slot `{ fold: 0, key, gap: 30 }` is empty space with no line (opens or closes as the rows move); `lines: false` keeps a fold's height and draws no line.
+- Checks: `node out/loop-4/kit/kit-check.mjs WORKTREE` (Vite SSR, no browser): 11 of 11 pass.
+
 ## Open
 
 - The lead wires `InfoSheet` into the dev page at `?info`.
@@ -36,3 +45,5 @@ Owns `web/src/components/story/loop/kit/info.tsx` and `info.dev.tsx`. Built from
 - paceOf: gaps are landing to landing (`at + dur`), as the brief says the probe measures; a cue that starts before the one before it has landed is "one thing at a time".
 - Fly: `dur` is held at 900 or more.
 - No glow or circle anywhere in the kit: slips, notches, plates and ticks are rects and strokes (R63).
+- Sum: all of a part reaches full opacity at one moment (its landing); while sliding, the value shows at 95% at most and is data-pace="off", so the probe reads it once, where it lands.
+- RankList: a row next to a gap does not slide into it (only into a real fold); it fades where it stands.
