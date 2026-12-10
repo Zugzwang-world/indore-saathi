@@ -38,13 +38,14 @@ export const T = {
   /** The chief passes them on: the three slips travel together to three new rows on the history table. */
   pass: { at: 5600, dur: 900 },
   /** "Fixed tonight" over the new rows, and the claim beside the Models stop ("More history, better forecasts", "trouble
-   *  spots named ahead, of 560", press 9's words): one landing, 12 words, 4.5 s. Round 2: 18.3 s (the lead's 0.3 s). */
+   *  spots named ahead", press 9's words): one landing, 10 words, 3.9 s. 18.3 s in all (the lead's 0.3 s, round 2). */
   curve: { at: 6500, dur: 250 },
   /** History feeds the model: a light runs along the ring from History to Models (FEED_LIGHT ms), then the five bars rise
    *  out of it one at a time, left to right, each count riding half-bright on its bar. One move, no new words. */
-  feed: { at: 9950, dur: 1300 },
-  /** As the last bar lands: the days, "days of history" and the five counts brighten together (13 words, 4.8 s). */
-  counts: { at: 10950, dur: 300 },
+  feed: { at: 9350, dur: 1300 },
+  /** As the last bar lands: the days, "days of history", the five counts and "of 560" under 222 brighten together (15
+   *  words, 5.4 s). */
+  counts: { at: 10350, dur: 300 },
   /** One lap of the light, landing at the counts' read time. */
   lap: { at: 12850, dur: 5 * LEG },
   /** "The loop, closed.", as the light settles home at Report. */
@@ -106,8 +107,8 @@ export function sheetOf(w: SheetWords): CueSheet {
 /** The step's cue sheet with the screen's own words. */
 export const SHEET: CueSheet = sheetOf({
   caption: W.caption,
-  claim: [W.fixed, W.head, W.named, W.of].join(' '),
-  axis: [W.axis, ...W.days, ...W.counts].join(' '),
+  claim: [W.fixed, W.head, W.named].join(' '),
+  axis: [W.axis, ...W.days, ...W.counts, W.of].join(' '),
   closed: W.closed,
 })
 /** The pacing rule's problems on this sheet: [] when it passes (checked in dev on load). */

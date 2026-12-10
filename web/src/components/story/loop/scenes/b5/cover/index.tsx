@@ -109,7 +109,7 @@ const SLIP_H = 44
 const NO_TEXT = { row: Number.POSITIVE_INFINITY }
 const ANSWERS_ONLY = { row: Number.POSITIVE_INFINITY, expected: Number.NEGATIVE_INFINITY, fix: Number.NEGATIVE_INFINITY }
 /** Our slip's place in our row: the crew column's mark, the row's middle (its centre; dy from the row's top). */
-const SLIP_TO = { x: CREW_X.mark + 4, dy: GEOM.rowH / 2 }
+const SLIP_TO = { x: CREW_X.mark - 45, dy: GEOM.rowH / 2 }
 /** Where a crew's tag ends on line 2 (its line to the map starts there). */
 const tagX = (c: CrewRow) => CREW_X.text + est(c.from, PT.min) + 22
 const tagEnd = (c: CrewRow) => tagX(c) + est(tagOf(c), PT.min, WEIGHT.head) + 12
@@ -141,6 +141,11 @@ function ListRow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number
   // line 2 (department, slot) in ANSWER's values (INK.soft; ours the citizen's amber)
   const soft = row.ours ? alpha(C.accent, textO) : alpha(C.fg, 0.94 * textO)
   const sw = OPEN_SLIP_H * 0.72
+  // the back row (round 3): the severity chip one size up and the time window at full cream, as the table makes room;
+  // at the opening both are exactly press 6's (pieceAt's chip, INK.soft)
+  const chipS = PT.min + (PT.body - PT.min) * kc
+  const chipK = chipS / PT.min
+  const chipW = est(X.sev, chipS, WEIGHT.head) + 16 + 4 * kc
   // a crewed row's hours (press 6's second answer) rise from their folding cell into the tag's place and wait there, faint,
   // until the crew lands and the tag ("2.1 h to fix") lands round them
   const h0 = { x: GEOM.x + GEOM.cols.fix + 10, y: y + LINE.num }
@@ -157,15 +162,15 @@ function ListRow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number
           is in the fill, not the opacity (the probe reads opacity). */}
       <Words x={P.place.x} y={y + LINE.one} text={X.place} size={PT.min} weight={WEIGHT.head} fill={alpha(TONE[tone], textO)} pace="off" />
       {P.slips.map((s, k) => (row.ours && k === 0
-        ? <rect key={k} x={s.x} y={s.y - OPEN_SLIP_H} width={sw} height={OPEN_SLIP_H} rx={3} fill={alpha(C.accent, 0.1)} stroke={alpha(C.accent, 0.8)} strokeWidth={2} strokeDasharray="5 4" opacity={textO} />
+        ? (kSlip < 1 ? <rect key={k} x={s.x} y={s.y - OPEN_SLIP_H} width={sw} height={OPEN_SLIP_H} rx={3} fill={alpha(C.accent, 0.1)} stroke={alpha(C.accent, 0.8)} strokeWidth={2} strokeDasharray="5 4" opacity={textO * (1 - kSlip)} /> : null)
         : <KitSlip key={k} x={s.x} y={s.y} size={OPEN_SLIP_H} bright={false} o={textO} />))}
       {row.ours && round4.bins.doubt && kc < 1 && (
         <Words x={P.badge.x} y={y + LINE.one} text={X.badge} size={PT.min} fill={C.accent} o={1 - kc} pace="off" />
       )}
       <Words x={P.dept.x} y={y + LINE.two} text={X.dept} size={PT.min} fill={soft} pace="off" />
-      <rect x={P.chip.x} y={y + LINE.two - 26} width={P.chip.w} height={33} rx={8} fill={alpha(C.fg, 0.04)} stroke={row.ours ? alpha(C.accent, 0.75) : alpha(C.fg, 0.55)} strokeWidth={1.5} opacity={textO} />
-      <Words x={P.chip.x + P.chip.w / 2} y={y + LINE.two} text={X.sev} size={PT.min} weight={WEIGHT.head} fill={alpha(row.ours ? C.accent : C.fg, textO)} anchor="middle" pace="off" />
-      <Words x={P.slot.x} y={y + LINE.two} text={X.slot} size={PT.min} fill={soft} pace="off" />
+      <rect x={P.chip.x} y={y + LINE.two - 26 * chipK} width={chipW} height={33 * chipK} rx={8} fill={alpha(C.fg, 0.04)} stroke={row.ours ? alpha(C.accent, 0.75) : alpha(C.fg, 0.55 + 0.2 * kc)} strokeWidth={1.5} opacity={textO} />
+      <Words x={P.chip.x + chipW / 2} y={y + LINE.two} text={X.sev} size={chipS} weight={WEIGHT.head} fill={alpha(row.ours ? C.accent : C.fg, textO)} anchor="middle" pace="off" />
+      <Words x={P.chip.x + chipW + 10} y={y + LINE.two} text={X.slot} size={PT.min} fill={row.ours ? alpha(C.accent, textO) : alpha(C.fg, (0.94 + 0.06 * kc) * textO)} pace="off" />
       {kc < 1 && (
         <g opacity={1 - kc}>
           <g clipPath={`url(#${clip}-ans)`}>
@@ -184,17 +189,17 @@ function ListRow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number
         value={row.priority} max={MAX_P} t={t} at={-1} dur={0} color={row.ours ? INK.ours : INK.sum} o={shapeO} />
       {crew && T && landed > 0 && (
         <g opacity={landed}>
-          {!crew.yours && <Tick x={CREW_X.mark} y={y + 36} s={0.8} t={t} at={T.land} dur={LAND} />}
+          <Tick x={CREW_X.mark} y={y + 36} s={0.8} t={t} at={T.land} dur={LAND} />
           <Words x={CREW_X.text} y={y + LINE.one} text={crew.short} size={PT.min} weight={WEIGHT.head} tone="bright" pace="row" />
           <Words x={CREW_X.text} y={y + LINE.two} text={crew.from} size={PT.min} tone="plain" pace="row" />
           <Words x={tagX(crew)} y={y + LINE.two} text={tagOf(crew)} size={PT.min} weight={WEIGHT.head} fill={hoursFill} pace="row" />
         </g>
       )}
-      {/* our slip, back in our row's crew column once it has travelled there: it carries the doubt check's magnifier until
-          its crew's tick lands on it (only the tick means fixed) */}
+      {/* our slip, back in our row beside its crew's mark (the same tick as the other crews lands beside it, not on it): it
+          carries the doubt check's magnifier until that tick lands (only the tick means fixed) */}
       {row.ours && kSlip >= 1 && (
         <g>
-          <KitSlip x={SLIP_TO.x - (SLIP_H * 0.72) / 2} y={y + SLIP_TO.dy + SLIP_H / 2} size={SLIP_H} ticked={slipTick} />
+          <KitSlip x={SLIP_TO.x - (SLIP_H * 0.72) / 2} y={y + SLIP_TO.dy + SLIP_H / 2} size={SLIP_H} />
           {round4.bins.doubt && <Looked x={SLIP_TO.x} y={y + SLIP_TO.dy} s={SLIP_H / OPEN_SLIP_H} o={1 - slipTick} />}
         </g>
       )}
@@ -353,7 +358,7 @@ function Scene(a: SceneArgs): ReactElement {
         }} />
 
       {/* our slip, the citizen's report, in Sanitation's hand (press 6) and back to our row */}
-      {kSlip < 1 && <KitSlip x={slip.x - (slip.h * 0.72) / 2} y={slip.y + slip.h / 2} size={slip.h} ticked={slipTick} />}
+      {kSlip < 1 && <KitSlip x={slip.x - (slip.h * 0.72) / 2} y={slip.y + slip.h / 2} size={slip.h} />}
       {/* the doubt check's magnifier rides on our slip (press 6) all the way to our row (a tick will mean fixed) */}
       {badge && kSlip < 1 && <Looked x={slip.x} y={slip.y} s={slip.h / OPEN_SLIP_H} />}
 
@@ -365,13 +370,13 @@ function Scene(a: SceneArgs): ReactElement {
         const y = sortedTop(lastAhead) + GEOM.rowH + GAP / 2
         const bx = 14
         const x0 = GEOM.x + GEOM.cols.who + 10
-        const lw = est(AHEAD.words, PT.min, WEIGHT.head)
+        const lw = est(AHEAD.words, PT.body, WEIGHT.head)
         const ink = alpha(CHIEF, 0.9)
         return (
           <g opacity={k}>
             <path d={`M${bx + 12} ${top} H${bx} V${y}`} fill="none" stroke={ink} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
             <path d={`M${bx} ${y} H${x0 - 14}`} fill="none" stroke={ink} strokeWidth={3} strokeLinecap="round" />
-            <Words x={x0} y={y + 10} text={AHEAD.words} size={PT.min} weight={WEIGHT.head} fill={CHIEF} />
+            <Words x={x0} y={y + 11} text={AHEAD.words} size={PT.body} weight={WEIGHT.head} fill={CHIEF} />
             <line x1={x0 + lw + 18} x2={x0 + lw + 18 + (RIGHT - x0 - lw - 18) * k} y1={y} y2={y} stroke={ink} strokeWidth={2} />
           </g>
         )
