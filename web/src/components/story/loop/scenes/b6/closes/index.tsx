@@ -17,7 +17,7 @@ import {
 } from '../../../cast'
 import { Camera, Glow, lensAt, phase, type Shot } from '../../../kit'
 import { Slip as KitSlip, Tick } from '../../../kit/info'
-import { PT, RULE, WEIGHT, Words, write } from '../../../kit/plain'
+import { PT, RULE, WEIGHT, Words, est, write } from '../../../kit/plain'
 import { round4, type SummitReportId } from '../../../data'
 import { Bcc } from '../../b1/bcc'
 import { WORD } from '../../b1/reports'
@@ -102,7 +102,7 @@ const TAB = { x: 1116, top: 470, rowH: 54, slipX: 1150, wordX: 1204, right: 1580
 const HEAD_Y = TAB.top + 92
 const rowY = (r: number) => HEAD_Y + 46 + r * TAB.rowH
 /** The curve, left of the Models stop. */
-const CUR = { x: 40, head: 300, base: 700, h: 180, pitch: 76, bw: 46, c0: 66 }
+const CUR = { x: 40, head: 300, base: 700, h: 160, pitch: 72, bw: 44, c0: 60 }
 const DAY_Y = CUR.base + 38
 const AXIS_Y = DAY_Y + 42
 
@@ -148,7 +148,7 @@ function Table({ t }: { t: number }): ReactElement | null {
       {head > 0 && <Words x={TAB.x} y={HEAD_Y} text={W.fixed} size={PT.head} weight={WEIGHT.head} tone="bright" o={head} />}
       {/* the honest tag with the reports' words, as press 1 shows it: under the rows, right-aligned, small (not timed, as
           "Crews simulated"), shown whenever the three reports show */}
-      {landed > 0 && <Words x={TAB.right} y={rowY(IDS.length - 1) + TAB.rowH / 2 + 38} text={W.sample} size={PT.min} weight={WEIGHT.body} tone="plain" anchor="end" pace="off" o={landed} />}
+      {landed > 0 && <Words x={TAB.right} y={rowY(IDS.length - 1) + TAB.rowH / 2 + 38} text={W.sample} size={PT.body} weight={WEIGHT.body} tone="plain" anchor="end" pace="off" o={landed} />}
       {IDS.map((id, i) => {
         const r = i
         return (
@@ -214,8 +214,8 @@ function Curve({ t }: { t: number }): ReactElement | null {
           <g key={i}>
             <rect x={cx - CUR.bw / 2} y={CUR.base - H * g} width={CUR.bw} height={H * g} rx={4} fill={last ? C.accent : alpha(C.accent, 0.62)} />
             <Words x={cx} y={CUR.base - H * g - 14} text={W.counts[i]} size={PT.head} weight={WEIGHT.head} tone="bright" anchor="middle" o={o} />
-            {/* the last bar's count says what it is a count of: "222 of 560" (clear of the ring's track on its right) */}
-            {last && <Words x={cx + 44} y={CUR.base - H * g - 14} text={W.of} size={PT.body} weight={WEIGHT.body} tone="plain" o={o} />}
+            {/* the last bar's count says what it is a count of: "222 of 560", full strength, clear of the ring's track */}
+            {last && <Words x={cx + est(W.counts[i], PT.head, WEIGHT.head) / 2 + 12} y={CUR.base - H * g - 14} text={W.of} size={PT.head} weight={WEIGHT.head} tone="plain" o={o} />}
             <Words x={cx} y={DAY_Y} text={W.days[i]} size={PT.min} tone="plain" anchor="middle" o={o} />
           </g>
         )
