@@ -113,6 +113,7 @@ const strictFor = (b, id) => {
   };
   if (b === 2) {
     evening(); binsRow();
+    w(FIGS.signals?.names ?? {}, 'signals.names'); // the names carry their windows: "last 7 days", "last 28 days"
     for (const bk of FIGS.signals?.buckets ?? []) put(bk.keys.length, 'signals.buckets');
     put(FIGS.signals?.buckets?.length ?? 0, 'signals.buckets');
     w(figOf('SIGNALS_N') ?? '', 'fig SIGNALS_N');

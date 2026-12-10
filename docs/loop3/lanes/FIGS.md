@@ -70,9 +70,13 @@ Branch `worktree-agent-a718e6eb368d52e94`, commit `165607a`. `uv run scripts/loo
 
 7. (the lead, 17:46) tonight's `week` is c7 before the report (0), true to "Reports here, the 7 days before"; supersedes the 17:36 call (1, after). Press 2 still shows c7 0 -> 1; press 4's strip shows the after value under its own name. figs.py --check holds tonight's week to the bins row's c7 before.
 
+8. [D] (the strangers' reads of presses 4 and 5, through the lead, 17:47) beat 4: the `one-tree` step line "One tree asks yes or no questions about tonight at the food court."; `answer` "On the chief's list for tonight: … up from … before this report." and beat 5's `ours` kept in step ("… up from … before this report."); new `chance` "A garbage report here on about {{SUMMIT_GARBAGE_IN10}} evenings in 10." and `row` "Tonight"; `ours` "Our bins report"; the three trained lines shortened (checked again against export.py train_live and features.py doubt_rows: still true); `footer` ends "LightGBM: decision trees added together."
+9. Cleanup of beats 2 to 4 (17:48; B14's old scenes gone on loop3). Grep of scenes/b2..b4 (direct `say`, the scenes' wrappers, `sayIn`/`sayBeat`, `maybe(3|4, …)`, the header KEYS, the counts list, `words_${n}`, `trained_${k}`, `why_${id}`, the bucket ids) plus words.ts `bucketWord`, figs.py and check.mjs. Removed: beat 2 `from_report`, `from_city`, `signals`; beat 3 `places_real`, `festivals`, `monsoon`, `events`, `behaves` ("How a city behaves"), `people`, `col`, `label`, `unit_place`, `unit_slot`, `unit_night`, `axis_down`, `axis_across`, `axis_line`, `stack`, `test_band`, `history_span`, `tonight_day`, `simulated`, `sample_words` (the legend now says both); beat 4 `corrects`, `wrong` ("Still wrong"), `total`, `lgbm`, `once`, `wrong_guess`, `unit_trees` ("199 trees"), `errors_left`, `models_sum`, `errors_unit`, `errors_first`, `errors_last`. Kept beat 3 `tonight` (TREE's fallback for `row`) and `fold` (HIST's, new). Beats 1, 5, 6, the arrival and the closing page untouched until EDGE lands.
+10. check.mjs's strict beat 2 set now includes the signals' names (their windows, "last 7 days"). Run on the dev page (5503, 17:50) with the new scenes: every screen passes, beats 2 to 4 strict, no banned word, no page error (no `say()` throws).
+
 ## Open
 
-- After the lead says the old scenes are gone (about 18:40): remove B14's unused labels from loop.json (grep the scenes first), keep `say()` from throwing.
+- After EDGE lands (the lead's word): beats 1, 5, 6, the arrival and the closing page's unused labels.
 - Word asks from other lanes through the lead.
 
 ## Hand-back 2 (17:41 IST)
