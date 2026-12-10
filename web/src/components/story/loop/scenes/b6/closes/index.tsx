@@ -152,6 +152,8 @@ function Table({ t }: { t: number }): ReactElement | null {
         ))}
       </g>
       {head > 0 && <Words x={TAB.x} y={HEAD_Y} text={W.fixed} size={PT.body} weight={WEIGHT.head} tone="bright" o={head} />}
+      {/* the honest tag with the reports' words, as press 1 shows it (not timed, as "Crews simulated") */}
+      {landed > 0 && <Words x={TAB.right} y={HEAD_Y} text={W.sample} size={PT.min} weight={WEIGHT.body} tone="plain" anchor="end" pace="off" o={landed} />}
       {IDS.map((id, i) => {
         const r = i
         return (
