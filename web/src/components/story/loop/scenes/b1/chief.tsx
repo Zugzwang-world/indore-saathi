@@ -8,7 +8,7 @@
 import type { AgentId } from '../../../../../../shared/types'
 import type { SummitReportId } from '../../data'
 import type { SceneArgs } from '../../engine/types'
-import { C, lerp } from '../../engine/kit'
+import { C } from '../../engine/kit'
 import { LAMP, Label, PAPER, REPORT_LIGHT, TIME } from '../../art'
 import { AGENT_COLOR, Agent, Chief, ReportCard, agentAct, agentHold, chiefHandAt, chiefThrow } from '../../cast'
 import { Camera, Glow, lensAt, phase, pose, sway, track, type Shot } from '../../kit'
@@ -56,6 +56,8 @@ const BACK: Partial<Record<AgentId, { x: number; y: number }>> = {
   water: { x: 434, y: -385 }, roads: { x: 601, y: -385 }, emergency: { x: 1070, y: -385 }, event_ops: { x: 1261, y: -385 },
 }
 const BACK_S = 0.78
+/** The sample tag's place on the end frame (stage units): right-aligned just left of the first card, level with the row. */
+const SAMPLE_AT = { x: 184, y: 670 }
 /** Gate 2's left pillar top in step 1's hold (world units): the chief stands on it, solid, before he rises. */
 const GATE_LAMP = { x: 850, y: 510 - 252 * 0.34 }
 const S0 = 0.34
@@ -426,11 +428,25 @@ export function OneChief(a: SceneArgs) {
         })}</g>
       </Camera>
       <Flow a={a} u={u} />
-      {/* B16 round 3 (the lead's list, item 3): the sample tag stays where 1.1 left it (bottom left), then settles beside the
-          card row as the camera pulls back to the end frame, so it labels the four cards (not read as it lands) */}
+      {/* B16 round 3 (the lead's list, item 3): the sample tag stays where 1.1 left it (bottom left, clear of the story page's
+          rail), then, as the camera pulls back to the end frame, it crosses to beside the card row: two lines right-aligned
+          to the first card's left edge, so it labels the four cards and stays clear of the rail (gate Q7, 1440x900: the
+          rail covers the scene's first ~200 units). Not read as it lands. */}
       {(() => {
         const k = phase(u, POSTER_AT, 800, 'inOut')
-        return <g data-pace="off"><Label x={lerp(railEdgeOnStage() + 30, -100, k)} y={lerp(874, 668, k)} text={a.say('sample')} size={lerp(30, 28, k)} anchor="start" o={0.85} /></g>
+        const [w1, ...rest] = a.say('sample').split(' ')
+        const w2 = rest.join(' ')
+        return (
+          <g data-pace="off">
+            {k < 1 && <Label x={railEdgeOnStage() + 30} y={874} text={a.say('sample')} size={30} anchor="start" o={0.85 * (1 - k)} />}
+            {k > 0 && (
+              <g opacity={k}>
+                <Label x={SAMPLE_AT.x} y={w2 ? SAMPLE_AT.y - 16 : SAMPLE_AT.y} text={w1} size={28} anchor="end" o={0.85} />
+                {w2 && <Label x={SAMPLE_AT.x} y={SAMPLE_AT.y + 18} text={w2} size={28} anchor="end" o={0.85} />}
+              </g>
+            )}
+          </g>
+        )
       })()}
     </g>
   )
