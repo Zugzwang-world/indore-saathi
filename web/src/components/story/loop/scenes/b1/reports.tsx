@@ -18,8 +18,9 @@ import { railEdgeOnStage } from '../../engine/stage'
 /** The agent each report goes to (the dark road's goes to two; its card glows in Women safety's colour). */
 const AGENT_OF = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' } as const
 
-// B15 (C53): 8,500 to 8,000; it plays on into 1.2, and its last half second only waited on the landed hold
-export const LEN = 8000
+// B15 (C53): 8,500 to 8,000; B16 (R81): 10,000, so the three words of the hold (8 words, landed at 7,950) are read before
+// 1.2 rises, and the step rests 2 s after its last landing (docs/loop4/lanes/EDGE.md)
+export const LEN = 10000
 export const FIGURE_AT = 7950
 export const KEYS = [800, 2950, 4600]
 const IDS = ['garbage', 'traffic', 'dark'] as const
@@ -258,8 +259,9 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
                 <circle cx={raw.x} cy={raw.y} r={9} fill={PHONE.screen} />
               </g>
             )}
-            {/* The full card, paper dimmed (to 0.8) so the phones and the lamps lead. */}
-            {full > 0 && pin < 1 && <g filter="url(#s1-card-dim)"><ReportCard id={id} x={C.x} y={C.y} s={c.s * (0.2 + 0.8 * c.open) * (1 - 0.94 * pin)} r={c.r * (1 - pin)} o={full * (1 - 0.3 * pin)} /></g>}
+            {/* The full card, paper dimmed (to 0.8) so the phones and the lamps lead. Its words are the citizen's sample:
+                not read as they land (B16, data-pace="off"). */}
+            {full > 0 && pin < 1 && <g filter="url(#s1-card-dim)" data-pace="off"><ReportCard id={id} x={C.x} y={C.y} s={c.s * (0.2 + 0.8 * c.open) * (1 - 0.94 * pin)} r={c.r * (1 - pin)} o={full * (1 - 0.3 * pin)} /></g>}
             {/* the pin: a lit spot on its place, in its colour */}
             {pin > 0.6 && (
               <g opacity={phase(pin, 0.6, 0.4, 'out')}>
@@ -286,7 +288,7 @@ export function Cards({ t, shots, view, life, texts, o = 1 }: { t: number; shots
             {/* In the hold: its slip, and its opening words large above it. */}
             {slip > 0 && (
               <g>
-                <ReportCard id={id} x={C.x} y={C.y} s={SLIP_S * c.s} compact o={slip} />
+                <g data-pace="off"><ReportCard id={id} x={C.x} y={C.y} s={SLIP_S * c.s} compact o={slip} /></g>
                 {text && <Label x={C.x + wd.dx} y={C.y - h / 2 - 14} text={openingWords(id, text)} size={32} anchor={wd.anchor} o={phase(t, BACK.at + BACK.dur * 0.5, 400, 'out')} />}
               </g>
             )}
@@ -319,7 +321,8 @@ export function CardSparks({ t, shots, view }: { t: number; shots: Shot[]; view:
 
 export function ThreeReports(a: SceneArgs) {
   const t = a.t
-  const named = Math.min(phase(t, 1350, 450, 'out'), 1 - phase(t, 2350, 350, 'in'))
+  // B16 (R81): the place and the date stay up 2.5 s (they left after half a second), through the pan to Gate 2
+  const named = Math.min(phase(t, 1350, 450, 'out'), 1 - phase(t, 4000, 350, 'in'))
   return (
     <g>
       <Camera t={t} view={a.view} shots={SHOTS} life={a.life} drift={t >= FIGURE_AT ? 3 : 0}>
@@ -351,7 +354,8 @@ export function ThreeReports(a: SceneArgs) {
         </g>
       )}
       {/* list 10: in the foot band on the empty road, off the cars */}
-      <Label x={railEdgeOnStage() + 30} y={874} text={a.say('sample')} size={30} anchor="start" o={0.85 * phase(t, 1500, 400)} />
+      {/* B16: it lands with the place and the date (one landing) */}
+      <Label x={railEdgeOnStage() + 30} y={874} text={a.say('sample')} size={30} anchor="start" o={0.85 * phase(t, 1350, 450, 'out')} />
     </g>
   )
 }

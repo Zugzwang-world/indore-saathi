@@ -1,19 +1,18 @@
-// Beat 4, "Decision trees learn the patterns" (B15 TREE; docs/briefs/B15-loop-round-3.md, presses 4 and 5; lane file
-// docs/loop3/lanes/TREE.md). Two steps on a quiet dark backdrop, words and lines only (C48):
-//   one-tree   tonight's row walks down the first Sanitation tree; every question stays (tree.tsx)
-//   seventeen  the 17 models as one table: 8 departments x 2 questions, and one more under them (models.tsx)
-// B14's grove, candelabra, "each corrects", error curve, lanterns and tree counts are gone (C51, R68, R69).
+// Beat 4, "Decision trees learn the patterns" (B16 TREE; docs/briefs/B16-loop-round-4.md, presses 4 and 5; lane file
+// docs/loop4/lanes/TREE.md). Two steps on a quiet dark backdrop:
+//   one-tree  the strip's three counts, the tree read check by check on five gauges, the answer (one.tsx)
+//   climb     the answer becomes a priority; our row climbs the chief's list (climb.tsx)
+// Every time is the cue sheet's (cues.ts): one source, paceOf [] on both.
 import { TIME } from '../../art'
 import type { SceneArgs, SceneModule } from '../../engine/types'
-import { write } from '../../kit/plain'
-import { Seventeen, T2 } from './models'
-import { OneTree, T1 } from './tree'
+import { Climb } from './climb'
+import { CLIMB, ONE } from './cues'
+import { OneTree } from './one'
 
-const S2 = T1.end
+const S2 = ONE.len
 
-function Scene({ t, view: v, uid, say, fig }: SceneArgs) {
+function Scene({ t, view: v, uid, say }: SceneArgs) {
   const sky = TIME.machine.sky
-  const out = 1 - write(t, S2, 500)
   return (
     <g>
       <defs>
@@ -22,16 +21,15 @@ function Scene({ t, view: v, uid, say, fig }: SceneArgs) {
         </linearGradient>
       </defs>
       <rect x={v.x} y={v.y} width={v.w} height={v.h} fill={`url(#${uid}-bg)`} />
-      {t < S2 + 500 && <OneTree t={t} o={out} say={say} fig={fig} />}
-      {t >= S2 && <Seventeen t={t} S={S2} say={say} />}
+      {t <= S2 ? <OneTree t={t} say={say} /> : <Climb t={t - S2} say={say} />}
     </g>
   )
 }
 
 const mod: SceneModule = {
   steps: [
-    { id: 'one-tree', end: T1.end, keys: [T1.W0 + 900, T1.W0 + 3 * T1.Q + 900, T1.end], figureAt: T1.figureAt },
-    { id: 'seventeen', end: S2 + T2.len, keys: [S2 + T2.demand + 1200, S2 + T2.doubt + 600, S2 + T2.len], figureAt: S2 + T2.figureAt },
+    { id: 'one-tree', end: ONE.len, keys: [ONE.end('tree') + 600, ONE.end('ans2') + 400, ONE.len], figureAt: ONE.end('answer') },
+    { id: 'climb', end: S2 + CLIMB.len, keys: [S2 + CLIMB.end('product') + 400, S2 + CLIMB.end('list') + 600, S2 + CLIMB.len], figureAt: S2 + CLIMB.end('climb') },
   ],
   Scene,
 }

@@ -23,7 +23,11 @@ const FIT = opt('fit', undefined)
 const JSON_OUT = opt('json', undefined)
 const STEPS = String(opt('steps', 'all'))
 
-const readMs = (text) => { const n = text.trim() ? text.trim().split(/\s+/).length : 0; return n ? 900 + 300 * n : 0 }
+/** A step's opening: text carried from the previous end frame, whole within this many ms of the start, is not a landing. */
+const OPENING = 600
+/** Read time: 0.9 s + 0.3 s a word; numbers count as words, signs (× = · → ÷ + −) do not (the lead, 11 Dec 00:40 [D];
+ *  KIT's readMs counts the same way). */
+const readMs = (text) => { const n = (text.match(/\S+/g) ?? []).filter((w) => /[\p{L}\p{N}]/u.test(w)).length; return n ? 900 + 300 * n : 0 }
 
 const browser = await launch({ args: ['--disable-partial-raster'] })
 async function open(query) {
@@ -65,7 +69,21 @@ const runsNow = (page) => page.evaluate(() => {
   return out
 })
 
+/** The words on the end frame the presenter pressed on: the step before, or the last step of the beat before. */
+async function prevEndWords(n, k) {
+  if (k === 0 && n === 1) return new Set()
+  const { ctx, page } = await open(k > 0 ? `beat=${n}&step=${k}&capture` : `beat=${n - 1}&capture`)
+  const steps = await page.evaluate(() => window.__scene?.steps ?? [])
+  const kk = k > 0 ? k - 1 : steps.length - 1
+  if (!steps[kk]) { await ctx.close(); return new Set() }
+  await page.evaluate(([tt, st]) => window.__seek(tt, 0, st), [steps[kk].end, kk])
+  const set = new Set((await runsNow(page)).map((r) => r.words))
+  await ctx.close()
+  return set
+}
+
 async function probeStep(n, k) {
+  const carried = await prevEndWords(n, k)
   const { ctx, page, errors } = await open(`beat=${n}&step=${k + 1}&capture`)
   const info = await page.evaluate(() => ({ steps: window.__scene?.steps ?? [], rate: window.__scene?.rate ?? 1 }))
   if (!info.steps[k]) { await ctx.close(); return null }
@@ -92,7 +110,10 @@ async function probeStep(n, k) {
     const good = s.frames.filter((f) => !f.clipped && f.o >= 0.95 * max)
     if (good.length * EVERY < 400) continue
     const first = good[0].t
-    if (first <= start) continue // on screen from the step's first frame: carried in
+    // The opening (the lead's reading of the rule, 11 Dec 00:40 [D]): text carried from the end frame he pressed on,
+    // whole again within the step's first 600 ms, was read there and owes no read time. New text in the opening is a
+    // landing like any other.
+    if (first <= start + OPENING && carried.has(s.words)) continue
     landings.push({ t: first, words: s.words, row: s.pace === 'row' })
   }
   landings.sort((a, b) => a.t - b.t)
