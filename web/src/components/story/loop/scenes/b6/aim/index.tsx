@@ -76,7 +76,7 @@ function Scene({ t, life, view, uid, fig, say, summit }: SceneArgs): ReactElemen
       {/* press 9's result, stepped back: quieter and a little further away, still there */}
       <g transform={`translate(800 470) scale(${s.toFixed(4)}) translate(-800 -470)`}>
         {/* carried from press 9, not read again (the probe skips it) */}
-        <g data-pace="off"><Board t={RESULT.len} say={say} o={1 - back} carried basis={false} /></g>
+        {back < 1 && <g data-pace="off"><Board t={RESULT.len} say={say} o={1 - back} carried basis={false} /></g>}
       </g>
       {/* press 9's strip, whole and unmoved below the card (the origin of "180 days") */}
       <Basis t={RESULT.len} say={say} />
@@ -84,7 +84,7 @@ function Scene({ t, life, view, uid, fig, say, summit }: SceneArgs): ReactElemen
         <rect x={PANEL.x} y={PANEL.y} width={PANEL.w} height={PANEL.h} rx={22} fill={alpha('#0c0a18', 0.93)} stroke={alpha(C.fg, 0.14)} strokeWidth={2} />
       </g>
       {/* "Our aim", small, and the two years: this year, and 2036 lighting */}
-      <Cell t={t} at={head} dur={450} x={800} y={PANEL.y + 92} text={say('aim')} size={PT.body} weight={WEIGHT.head} tone="bright" anchor="middle" pace="row" />
+      <Cell t={t} at={head} dur={450} x={800} y={PANEL.y + 92} text={say('aim')} size={PT.head} weight={WEIGHT.head} tone="bright" anchor="middle" pace="row" />
       <Cell t={t} at={years} dur={450} x={COL.now} y={HEAD_Y} text={NOW} size={PT.title} weight={900} tone="plain" anchor="middle" pace="row" />
       {t >= years && (
         <g>

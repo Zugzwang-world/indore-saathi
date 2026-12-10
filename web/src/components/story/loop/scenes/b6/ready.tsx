@@ -502,20 +502,14 @@ function ClockFace({ x, y, r, m, o = 1 }: { x: number; y: number; r: number; m: 
   )
 }
 function Words({ t, say, fig, clock = true }: { t: number; say: (k: string) => string; fig: (k: string) => string; clock?: boolean }): ReactElement {
-  const hO = shown(t, R.honest, 450) // both lines on the end frame (the brief's C33 and the gate's M6)
-  const pO = shown(t, R.proof, 450)
   const cO = shown(t, R.place, 380)
   const m = minuteOf(t)
   const lift = liftOf(t) // the corner clock lifts off the gate and takes over on an eased arc
   const C0 = { x: mix(GATE_CLOCK.x, CORNER_CLOCK.x, lift), y: mix(GATE_CLOCK.y, CORNER_CLOCK.y, lift) - 70 * Math.sin(Math.PI * lift), r: mix(GATE_CLOCK.r, CORNER_CLOCK.r, lift) }
   return (
     <g>
-      <Label x={SAFE_W - 40} y={40} size={34} anchor="end" o={cO}>{say('next_summit')}</Label>
-      <Label x={SAFE_W - 40} y={80} size={24} anchor="end" dim o={shown(t, R.words, 380)}>{say('prepare')}</Label>
       {clock && lift > 0 && <ClockFace {...C0} m={m} o={cO} />}
       <Label x={CORNER_CLOCK.x} y={CORNER_CLOCK.y + CORNER_CLOCK.r + 40} size={36} o={cO * shown(t, R.arrive - 100, 300)}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 26} size={38} tone="amber" o={hO}>{say('honest')}</Label>
-      <Label x={SAFE_W / 2} y={GROUND + 70} size={32} o={pO}>{say('proof')}</Label>
     </g>
   )
 }
