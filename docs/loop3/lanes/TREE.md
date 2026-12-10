@@ -30,7 +30,7 @@ B14's `TreeArt.tsx`, `grove.ts`, `s1-one-tree.ts`, `s2-corrects.ts`, `s3-sevente
 - loop.json (FIGS): a beat 4 `chance` label ("A garbage report here on about {{SUMMIT_GARBAGE_IN10}} evenings in 10.") and a `row` label ("Tonight's row") so no word of this beat lives in code; `trained_*` are three sentences each, and the first ("One model for each department." / "One model for all.") repeats what the table shows: dropping it would cut the header block from five lines to four and the doubt block from three to two.
 - B14's beat 4 labels nothing reads now: corrects, wrong, total, lgbm, once, wrong_guess, unit_trees, errors_left, models_sum, errors_unit, errors_first, errors_last.
 
-## Hand-back 1 (17:47 IST)
+## Hand-back 1 (17:45 IST)
 
 Commits on `worktree-agent-aa37c65977a58759d`: `dca9304` (the rebuild), `605577e` (the value's route, the root's Yes and No), `ffd1a47` (agents fit their rows). Build and `tsc -p api` pass on each.
 
