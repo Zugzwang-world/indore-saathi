@@ -89,3 +89,18 @@ export function near(deg: number, to: number, w: number) {
 /** The year marks' places (k 1), under the ring, in proportion: 2026 to 2027 is one year, 2027 to 2036 nine. */
 export const YEARS_Y = 425
 export const YEARS_X = [-300, -240, 300]
+
+/** B16 CLOSE (press 8's closing lap): with `hits` (a scene's own light, the engine's ring.react.pops), the light rests at
+ *  the stop it last reached for LAP_REST ms, then travels LAP_TRAVEL ms to the next, easing out and in; after Forecast it
+ *  comes home to Report. A scene times its pops LAP_REST + LAP_TRAVEL apart so each stop lights as the light reaches it. */
+export const LAP_REST = 200
+export const LAP_TRAVEL = 600
+/** The light's angle from the hits (ms since each stop was reached, 1e9 not yet): resting at Report before the lap. */
+export function lapDeg(hits: number[]): number {
+  let i = -1, h = Infinity
+  for (let s = 0; s < STOPS_N; s++) { const v = hits[s] ?? 1e9; if (v >= 0 && v < 1e8 && v < h) { h = v; i = s } }
+  if (i < 0) return -90
+  const x = clamp01((h - LAP_REST) / LAP_TRAVEL)
+  const e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+  return -90 + 72 * (i + e)
+}

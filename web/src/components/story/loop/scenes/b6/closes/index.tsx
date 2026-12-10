@@ -1,5 +1,266 @@
-// Press 8, "The loop closes" (B16 CLOSE; beat 6 step 1, `closes`). The lead's stand-in at T+0: CLOSE replaces this file and
-// keeps the export `part` (engine/parts.tsx's Part, id 'closes'). Its `ring` grows the loop large for the closing lap.
-import { stubPart } from '../../../engine/parts'
+// Press 8, "The loop closes" (B16 CLOSE; beat 6 step 1, `closes`; docs/briefs/B16-loop-round-4.md, press 8). It says: the
+// evening went as forecast (BCC's street, the crews at work, three fixes land as ticks where they happen); the street steps
+// back and the loop grows large; the three ticked report slips go back to the chief at its centre; he passes them on into
+// the city's history (three new rows on a small table beside the History stop); with more history the model forecasts
+// better (five bars beside the Models stop, day 1 to day 90); the light makes one slow lap of the loop; "The loop,
+// closed." Every time from ./cues.ts; every word from loop.json beat 6 (cues.ts W) or the sample reports' own words; every
+// number from round4. A picture of t (and of life for the street's idle motion only).
+import type { ReactElement } from 'react'
+import type { SceneArgs } from '../../../engine/types'
+import { RING_STAGE } from '../../../engine/types'
+import type { Part } from '../../../engine/parts'
+import { railEdgeOnStage } from '../../../engine/stage'
+import { C } from '../../../engine/kit'
+import { LAMP, NIGHT, alpha } from '../../../art'
+import {
+  AGENT_COLOR, BinBag, CrewCart, EMPTY_BIN, Electrician, Ladder, RELIGHT, SanitationCrew, TrafficPolice, Volunteer, emptyBin, handAt, inPool,
+  openGate, relight,
+} from '../../../cast'
+import { Camera, Glow, lensAt, phase, type Shot } from '../../../kit'
+import { Slip as KitSlip, Tick } from '../../../kit/info'
+import { PT, RULE, WEIGHT, Words, write } from '../../../kit/plain'
+import { round3, round4, type SummitReportId } from '../../../data'
+import { Bcc } from '../../b1/bcc'
+import { WORD } from '../../b1/reports'
+import { CHEAT, DEPTH, FRAME, SPOT, onFrame, sAt } from '../../b1/staging'
+import { FIGURE_AT, HOME, KEYS, LEN, POPS, T, W } from './cues'
 
-export const part = stubPart('closes', 20000, 'The loop closes', { large: true, at: 12000, dur: 1200 })
+// ---- the street (round 3's 5.2 hold, the crews at work), on the step's own clock --------------------------------------
+
+const SHOTS: Shot[] = [{ at: 0, ...FRAME.hold }]
+/** The close shot's people at beat 1's cheat (the electrician on his ladder at the dead lamp, as 5.2 drew him). */
+const S_CLOSE = sAt(SPOT.woman) * CHEAT
+const LAMP_TOP = { x: SPOT.lampHead.x, y: SPOT.lampHead.y + 30 }
+const FOOT_Y = SPOT.ladder.y
+const SLOPE = Math.tan((RELIGHT.ladder.lean * Math.PI) / 180)
+const REACH = handAt({ x: 0, y: 0, s: S_CLOSE, pose: relight(RELIGHT.on - 550).pose, flip: true })
+const UP = (FOOT_Y + REACH.y - LAMP_TOP.y) / S_CLOSE
+const FOOT_X = LAMP_TOP.x - REACH.x + (-16 + UP * SLOPE) * S_CLOSE
+const BIN = { s: sAt(SPOT.bins), x0: SPOT.bins.x + 12 - EMPTY_BIN.bin * sAt(SPOT.bins), y: SPOT.bins.y }
+const TOP_AT = RELIGHT.on - 1450
+
+/** Each act's own clock from the step's: it waits in its ready pose until its cue, and its key moment (the bin empties,
+ *  the arm goes up and the cars move, the lamp comes on) lands inside the cue, its tick at the cue's end. */
+const binU = (t: number) => Math.max(1300, t - T.bins.at + 1300)
+const gateU = (t: number) => Math.max(400, t - T.gate.at + 400)
+const lampU = (t: number) => Math.max(TOP_AT + 900, t - (T.lamp.at + 500) + RELIGHT.on)
+/** The cars roll on from the gate's wave, over a second and a half. */
+const flowOf = (t: number) => phase(t, T.gate.at + 600, 1500, 'inOut')
+
+const IDS: SummitReportId[] = ['garbage', 'traffic', 'dark']
+/** Where each fix happens (world, the near ground) and its cue. */
+const FIX: Record<SummitReportId, { x: number; y: number; cue: { at: number; dur: number } }> = {
+  garbage: { x: BIN.x0 + EMPTY_BIN.bin * BIN.s + 30, y: BIN.y - 120, cue: T.bins },
+  traffic: { x: SPOT.police.x + 70, y: SPOT.police.y - 190, cue: T.gate },
+  dark: { x: LAMP_TOP.x + 80, y: LAMP_TOP.y - 10, cue: T.lamp },
+}
+const TICK_S = 1.8
+const tickAt = (id: SummitReportId) => { const c = FIX[id].cue; return c.at + c.dur - 400 }
+
+function Street({ t, life, view }: { t: number; life: number; view: SceneArgs['view'] }): ReactElement {
+  const rl = relight(lampU(t), life)
+  const lamp = Math.min(1, rl.lamp)
+  const up = (-rl.y / Math.max(1, -relight(RELIGHT.on).y)) * UP
+  const bin = emptyBin(binU(t), life)
+  const gate = openGate(gateU(t), life)
+  const flow = flowOf(t)
+  const lit = { k: 0.42 + 0.33 * lamp, side: 1, color: LAMP.warm, rim: 0.6 + 0.3 * lamp }
+  const gateLight = inPool({ side: 1, color: LAMP.warm }, 0.72)
+  return (
+    <Camera t={0} view={view} shots={SHOTS} life={life}>
+      <Bcc night={1} lamp={lamp} heap={bin.binFull} roll={110 + 140 * flow} rollCars={680 * flow} calm={gate.gate} life={life} view={view} uid="cl-bcc"
+        woman={{ pose: { eyesY: -0.6 * lamp, mouth: 0.4 * lamp }, dx: 60 }}
+        add={
+          <g>
+            <Glow x={LAMP_TOP.x} y={LAMP_TOP.y} r={150} color={LAMP.amber} k={0.42 * lamp} />
+            <Glow x={LAMP_TOP.x - 20} y={SPOT.woman.y - 50} r={220} color={LAMP.warm} k={0.4 * lamp} />
+            <g transform={`translate(${FOOT_X} ${FOOT_Y}) scale(-1 1)`}>
+              <Ladder x={0} y={0} s={S_CLOSE} h={RELIGHT.ladder.h} lean={RELIGHT.ladder.lean} />
+            </g>
+            <Electrician x={FOOT_X - (-16 + up * SLOPE) * S_CLOSE} y={FOOT_Y - up * S_CLOSE} s={S_CLOSE} flip ladder={0} lift={up} pose={rl.pose} light={lit} />
+            {/* The volunteers hold the crowd: a second one at the crowd's edge, arms out along it. */}
+            <Volunteer x={SPOT.crowd.x - 200} y={SPOT.crowd.y + 6} s={sAt(SPOT.crowd)} pose={{ armF: 84, elbowF: 8, armB: 70, elbowB: 10, turn: 0.5 }} light={gateLight} />
+            <SanitationCrew x={BIN.x0 + bin.x * BIN.s} y={BIN.y} s={BIN.s} broom={false} bag={bin.bag?.held ? 1 : 0} pose={bin.pose} light={gateLight} />
+            {bin.bag && !bin.bag.held && <BinBag x={BIN.x0 + bin.bag.x * BIN.s} y={BIN.y + bin.bag.y * BIN.s} s={BIN.s} r={bin.bag.r} o={bin.bag.o} />}
+            <CrewCart x={BIN.x0 + EMPTY_BIN.cart * BIN.s} y={BIN.y} s={BIN.s} load={bin.cartLoad} />
+            <TrafficPolice x={SPOT.police.x} y={SPOT.police.y} s={sAt(SPOT.police)} pose={gate.pose} light={gateLight} />
+          </g>
+        } />
+    </Camera>
+  )
+}
+
+// ---- the layout beside the large loop (stage units; the Ring stands at RING_STAGE, scale 1) -----------------------------
+
+/** The chief at the loop's centre, where the slips go in (his hands, in front of the council). */
+const CHIEF = { x: RING_STAGE.x, y: RING_STAGE.y + 26 }
+/** The small history table, right of the History stop. */
+const TAB = { x: 1116, top: 462, rowH: 54, slipX: 1150, wordX: 1204, right: 1580 }
+const FOLD_N = 8, FOLD_H = 6
+const rowY = (r: number) => TAB.top + FOLD_N * FOLD_H + 14 + r * TAB.rowH
+/** The curve, left of the Models stop. */
+const CUR = { x: 40, head: 300, base: 700, h: 200, pitch: 92, bw: 54, c0: 76 }
+const DAY_Y = CUR.base + 36
+
+/** The earlier rows' words: two of press 3's samples, the opening words. */
+const EARLIER = round3.history.samples.slice(-2).map((r) => {
+  const ws = r.words.trim().split(/\s+/)
+  return ws.length > 4 ? `${ws.slice(0, 4).join(' ')}…` : r.words
+})
+const NEW_ROW = (i: number) => 2 + i
+
+/** Each report's department, for its slip's band (press 1's cards are in their agent's colour). */
+const AGENT: Record<SummitReportId, 'sanitation' | 'traffic' | 'women_safety'> = { garbage: 'sanitation', traffic: 'traffic', dark: 'women_safety' }
+/** A report slip, ticked: KIT's slip (the bins card in small) about its centre, `s` 1 is 72 units tall. */
+function Slip({ id, x, y, s, o = 1 }: { id: SummitReportId; x: number; y: number; s: number; o?: number }) {
+  const h = 72 * s
+  return <KitSlip x={x - h * 0.36} y={y + h / 2} size={Math.max(42, h)} color={AGENT_COLOR[AGENT[id]]} ticked={1} o={o} />
+}
+
+/** Where slip i is at t, and its size: at its tick, then to the chief, then (with the others) to its new row. */
+function slipAt(i: number, t: number, ticks: { x: number; y: number }[]): { x: number; y: number; s: number; o: number } | null {
+  if (t < T.ring.at) return null
+  const id = IDS[i]
+  const from = ticks[i]
+  const s0 = 1.2, s1 = 0.8, s2 = 0.62
+  const go = T.slip[i]
+  if (t < go.at) return null
+  // the tick lifts off as its slip: it grows out of the tick in the travel's first moment, then goes
+  const born = phase(t, go.at, 220, 'out')
+  const p = phase(t, go.at, go.dur, 'inOut')
+  const row = { x: TAB.slipX, y: rowY(NEW_ROW(i)) }
+  if (t < T.pass.at) {
+    const lift = Math.sin(Math.PI * p) * 120
+    const x = from.x + (CHIEF.x - from.x) * p, y = from.y + (CHIEF.y - from.y) * p - lift
+    const into = phase(t, go.at + go.dur - 220, 220, 'in')
+    return { x, y, s: (s0 + (s1 - s0) * p) * (0.55 + 0.45 * born), o: born * (1 - 0.85 * into) }
+  }
+  void id
+  const q = phase(t, T.pass.at, T.pass.dur, 'inOut')
+  const out = phase(t, T.pass.at, 200, 'out')
+  const sx = CHIEF.x + 18 * (i - 1), sy = CHIEF.y + 8 * i
+  return { x: sx + (row.x - sx) * q, y: sy + (row.y - sy) * q - Math.sin(Math.PI * q) * 90, s: s1 + (s2 - s1) * q, o: 0.15 + 0.85 * out }
+}
+
+function Table({ t }: { t: number }): ReactElement | null {
+  const k = write(t, T.ring.at + 300, 700)
+  if (k <= 0) return null
+  const landed = write(t, T.pass.at + T.pass.dur - 120, 300)
+  return (
+    <g>
+      <g opacity={k}>
+        {Array.from({ length: FOLD_N }, (_, j) => (
+          <line key={j} x1={TAB.x} x2={TAB.right} y1={TAB.top + FOLD_H * (j + 0.5)} y2={TAB.top + FOLD_H * (j + 0.5)} stroke={alpha(C.fg, 0.14)} strokeWidth={1.5} />
+        ))}
+        {EARLIER.map((w, r) => (
+          <g key={r}>
+            <KitSlip x={TAB.slipX - 16} y={rowY(r) + 22} size={44} bright={false} />
+            <Words x={TAB.wordX} y={rowY(r) + 11} text={w} size={PT.min} tone="quiet" pace="off" />
+            <line x1={TAB.x} x2={TAB.right} y1={rowY(r) + TAB.rowH / 2} y2={rowY(r) + TAB.rowH / 2} stroke={RULE} strokeWidth={1.5} />
+          </g>
+        ))}
+      </g>
+      {IDS.map((id, i) => {
+        const r = NEW_ROW(i)
+        return (
+          <g key={id} opacity={landed}>
+            <Words x={TAB.wordX} y={rowY(r) + 11} text={WORD[id]} size={PT.min} weight={WEIGHT.head} tone="plain" pace="off" />
+            <line x1={TAB.x} x2={TAB.right} y1={rowY(r) + TAB.rowH / 2} y2={rowY(r) + TAB.rowH / 2} stroke={RULE} strokeWidth={1.5} />
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+function Curve({ t }: { t: number }): ReactElement | null {
+  const k = write(t, T.curve.at, T.curve.dur)
+  if (k <= 0) return null
+  const max = Math.max(...round4.curve.map((p) => p.hits))
+  const head = W.head.includes(', ') ? [W.head.slice(0, W.head.indexOf(', ') + 1), W.head.slice(W.head.indexOf(', ') + 2)] : [W.head]
+  const step = (T.bars.dur - 500) / Math.max(1, round4.curve.length - 1)
+  const nums = write(t, T.counts.at, T.counts.dur)
+  return (
+    <g>
+      <g opacity={k}>
+        {head.map((line, j) => <Words key={j} x={CUR.x} y={CUR.head + j * 44} text={line} size={PT.head} weight={WEIGHT.head} tone="plain" />)}
+        <Words x={CUR.x} y={CUR.head + head.length * 44 + 4} text={W.of} size={PT.min} tone="quiet" />
+        <Words x={CUR.x} y={CUR.head + head.length * 44 + 44} text={W.simulated} size={PT.min} tone="quiet" />
+        <line x1={CUR.x} x2={CUR.c0 + (round4.curve.length - 1) * CUR.pitch + 50} y1={CUR.base} y2={CUR.base} stroke={alpha(C.fg, 0.34)} strokeWidth={2} />
+        {round4.curve.map((p, i) => {
+          // "Day 30" on two lines, so five fit under their bars: the word, then the number
+          const [d, n] = [W.days[i].slice(0, W.days[i].lastIndexOf(' ')), W.days[i].slice(W.days[i].lastIndexOf(' ') + 1)]
+          return <g key={i}><Words x={CUR.c0 + i * CUR.pitch} y={DAY_Y} text={d} size={PT.min} tone="quiet" anchor="middle" /><Words x={CUR.c0 + i * CUR.pitch} y={DAY_Y + 34} text={n} size={PT.min} tone="plain" anchor="middle" /></g>
+        })}
+      </g>
+      {round4.curve.map((p, i) => {
+        const g = write(t, T.bars.at + i * step, 500)
+        if (g <= 0) return null
+        const h = (CUR.h * p.hits) / max * g
+        const cx = CUR.c0 + i * CUR.pitch
+        const last = i === round4.curve.length - 1
+        return (
+          <g key={i}>
+            <rect x={cx - CUR.bw / 2} y={CUR.base - h} width={CUR.bw} height={h} rx={4} fill={last ? C.accent : alpha(C.accent, 0.62)} />
+            <Words x={cx} y={CUR.base - h - 14} text={W.counts[i]} size={PT.head} weight={WEIGHT.head} tone="bright" anchor="middle" o={nums} />
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+function Scene({ t, life, view, uid }: SceneArgs): ReactElement {
+  const lens = lensAt(0, SHOTS, view)
+  // on the frame, kept below the band's rule and above the footer
+  const ticks = IDS.map((id) => { const p = onFrame(lens, DEPTH.near, FIX[id].x, FIX[id].y); return { x: Math.max(80, Math.min(1520, p.x)), y: Math.max(110, Math.min(700, p.y)) } })
+  const back = phase(t, T.ring.at, T.ring.dur, 'inOut')
+  const cap = write(t, T.caption.at, T.caption.dur) * (1 - back)
+  const closed = write(t, T.closed.at, T.closed.dur)
+  // the chief takes each slip in: a soft pulse of his light as it arrives, and as he passes them on
+  const pulse = Math.max(...T.slip.map((s) => Math.sin(Math.PI * phase(t, s.at + s.dur - 200, 500, 'linear'))), Math.sin(Math.PI * phase(t, T.pass.at - 100, 500, 'linear')))
+  return (
+    <g>
+      <Street t={t} life={life} view={view} />
+      {/* The street steps back under the loop: the night closes over it, BCC still there, calm. */}
+      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={NIGHT} opacity={0.86 * back} />
+      <defs>
+        <radialGradient id={`${uid}-cl-v`}><stop offset={0.55} stopColor={NIGHT} stopOpacity={0} /><stop offset={1} stopColor={NIGHT} stopOpacity={0.5} /></radialGradient>
+      </defs>
+      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={`url(#${uid}-cl-v)`} opacity={back} />
+      {/* The ticks: where each fix happened, the newest brightest; they become the slips as the street steps back. */}
+      {IDS.map((id, i) => {
+        // each tick stays on the dimmed street until it lifts off as its slip (one after another)
+        const k = 1 - phase(t, T.slip[i].at, 200, 'inOut')
+        // rule 1: the newest tick brightest; an earlier one steps back a little as the next lands
+        const next = IDS[i + 1]
+        const quiet = next ? 0.4 * phase(t, tickAt(next), 400, 'inOut') * (1 - phase(t, T.lamp.at + T.lamp.dur, 400, 'inOut')) : 0
+        return k > 0 ? <g key={id} opacity={k * (1 - quiet)}>
+          <Glow x={ticks[i].x} y={ticks[i].y} r={70} color={LAMP.amber} k={0.5 * Math.sin(Math.PI * phase(t, tickAt(id), 700, 'linear'))} />
+          <Tick x={ticks[i].x} y={ticks[i].y} s={TICK_S} t={t} at={tickAt(id)} dur={400} />
+        </g> : null
+      })}
+      {cap > 0 && <Words x={railEdgeOnStage() + 30} y={852} text={W.caption} size={PT.body} weight={WEIGHT.head} tone="plain" o={cap} />}
+      <Glow x={CHIEF.x} y={CHIEF.y - 40} r={150} color={LAMP.amber} k={0.55 * pulse} />
+      <Table t={t} />
+      <Curve t={t} />
+      {IDS.map((id, i) => {
+        const at = slipAt(i, t, ticks)
+        if (!at) return null
+        return <Slip key={id} id={id} x={at.x} y={at.y} s={at.s} o={at.o} />
+      })}
+      {/* Home: the loop closes, one settle of light at Report. */}
+      {t >= HOME - 100 && <Glow x={RING_STAGE.x} y={RING_STAGE.y - 120} r={180} color={LAMP.amber} k={0.6 * Math.sin(Math.PI * phase(t, HOME - 100, 900, 'linear'))} />}
+      <Words x={RING_STAGE.x} y={716} text={W.closed} size={PT.title} weight={900} tone="bright" anchor="middle" o={closed} />
+    </g>
+  )
+}
+
+export const part: Part = {
+  id: 'closes',
+  len: LEN,
+  keys: KEYS,
+  figureAt: FIGURE_AT,
+  ring: { large: true, at: T.ring.at, dur: T.ring.dur, years: false, react: { pops: POPS } },
+  Scene,
+}
