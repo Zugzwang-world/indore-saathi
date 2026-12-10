@@ -13,9 +13,12 @@ const STUBS: { name: string; lens: number[]; ids: string[] }[] = [
   // B15: beats 2 and 3 are one step each, beat 4 two (docs/briefs/B15-loop-round-3.md, "The chapter, press by press").
   { name: 'Each report becomes signals', lens: [13000], ids: ['signals'] },
   { name: 'Six months of Indore, simulated', lens: [16000], ids: ['history'] },
-  { name: 'Decision trees learn the patterns', lens: [16000, 9000], ids: ['one-tree', 'seventeen'] },
-  { name: 'Crews go out before the complaints', lens: [8000, 8000], ids: ['tonight', 'crews-first'] },
-  { name: 'Ask it about the next summit', lens: [7000, 9000, 8000], ids: ['joins-memory', 'day1-day90', 'in-place'] },
+  // B16: beat 4 the tree read and the climb; beat 5 the answer and the crews; beat 6 the loop closed, the result, 2036
+  // (docs/briefs/B16-loop-round-4.md, "The chapter, press by press"). Beats 5 and 6 are composed from parts
+  // (engine/parts.tsx), so these stand-ins only show if an index.tsx is missing.
+  { name: 'Decision trees learn the patterns', lens: [20000, 10000], ids: ['one-tree', 'climb'] },
+  { name: 'Crews go out before the complaints', lens: [20000, 16000], ids: ['answers', 'crews'] },
+  { name: 'The loop closes', lens: [20000, 18000, 8000], ids: ['closes', 'result', 'aim'] },
 ]
 
 const W = words as unknown as { beats?: { steps?: { id?: string }[] }[] }
@@ -24,8 +27,8 @@ function stub(n: number): SceneModule {
   const s = STUBS[n - 1]
   const ids = s.ids.map((id, i) => W.beats?.[n - 1]?.steps?.[i]?.id || id)
   const steps = stubSteps(s.lens, ids)
-  // Beat 6 step 1: the loop grows large at the stage's centre (the lead's Step.ring).
-  if (n === 6) steps[0] = { ...steps[0], ring: { large: true, at: 1500, dur: 1200, year: 4800 } }
+  // Beat 6 step 1: the loop grows large at the stage's centre for the closing lap (the lead's Step.ring).
+  if (n === 6) steps[0] = { ...steps[0], ring: { large: true, at: 12000, dur: 1200 } }
   return stubBeat(n, s.name, steps)
 }
 
