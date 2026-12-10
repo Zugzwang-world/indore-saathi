@@ -66,3 +66,12 @@ For the lead:
 1. The legend came too late: a stranger puzzled over the arrows before finding it under the rows. It now sits under the chips, on the line above the three columns, left-aligned with the chips, and still lands with the first amber signal. The groups moved down 24 units (GY 324) to make room; the tallest column now ends at y 860 of 900.
 2. FIGS's longer end line ("18 signals for the models. …") and "Expected crowd" as a word: the first line is about 565 units at 46, inside the first column's 650. If a later line outgrows the column, it steps down to 36. "Expected crowd" with "medium" is 358 of the column's 380.
 3. The kit's `Change` is fixed on `loop3`; beat 2 keeps its own `Shift`, as the lead said.
+4. After merging `loop3` (FIGS's end line, "medium", and "Reports here at this time, since yesterday"), the first name wrapped. Recent reports is now 695 wide, the third column 435, gutters 45. Changed names are measured at their bold weight, so every Recent name is back on one line.
+5. B14's `b2/beads`, `card`, `rows`, `room` and `same18` are deleted: since HIST's b3 landed, nothing imports them. `b2/model.ts` and `b2/props.tsx` stay. They are still reached through b3's leftover `geom.ts`, `row.ts` and `ledger.tsx` (imported by `loop/ring/`) and through B14's b4 (`cellsOf`). They go when those stop importing them.
+
+## Hand-back 2
+
+- Re-filmed under the same names in `$OUT3/SIG/`: `b2s1-1920-end.png`, `b2s1-1280-end.png`, `b2s1-1280-sheet.png`.
+- Words: 0 under 18 px at 1280x720, 1440x900 and 1920x1080.
+- Overlap: 0 findings, 0 at the end frame.
+- Perf: 2.1 at 1920x1080, 172 SVG nodes. Work median 3.4 ms, p95 10, worst 14.1. Gaps worst 16.8, 0 over 33 ms of 781: inside the budget.

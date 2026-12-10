@@ -24,9 +24,9 @@ export const CHIPS = { x: CARD.w + 72, head: 46, y0: 70, h: 52, pitch: 62, pad: 
 export const LEGEND = { x: CHIPS.x, y: CHIPS.y0 + 2 * CHIPS.pitch + CHIPS.h + 48 }
 
 // ---- the groups: three columns, each bucket in its own column, widths from the longest name that must stay on one line
-const COL_W: Record<BucketId, number> = { recent: 650, time: 380, calendar: 380, weather: 470, now: 470 }
+const COL_W: Record<BucketId, number> = { recent: 695, time: 380, calendar: 380, weather: 435, now: 435 }
 const COLS_ALL: BucketId[][] = [['recent'], ['time', 'calendar'], ['weather', 'now']]
-const GAP_X = 50
+const GAP_X = 45
 export const GY = 324
 const GAP_Y = 44
 const HEAD = { name: 30, why: 70, rule: 88, first: 128 }
@@ -63,18 +63,19 @@ export const valueW = (s: Pick<Sig, 'value' | 'before' | 'changed'>) =>
 
 /** Break a name to fit `maxW` with `tail` units kept free on its last line for the value: two lines if it can, at its
  *  comma when both halves fit, else at the most even break; word by word only when two lines cannot hold it. */
-export function wrap(text: string, size: number, maxW: number, tail = 0): string[] {
-  if (mw(text, size) + tail <= maxW) return [text]
+export function wrap(text: string, size: number, maxW: number, tail = 0, bold = false): string[] {
+  const mw_ = (q: string, z: number) => mw(q, z, bold)
+  if (mw_(text, size) + tail <= maxW) return [text]
   const c = text.indexOf(', ')
   if (c > 0) {
     const a = text.slice(0, c + 1), b = text.slice(c + 2)
-    if (mw(a, size) <= maxW && mw(b, size) + tail <= maxW) return [a, b]
+    if (mw_(a, size) <= maxW && mw_(b, size) + tail <= maxW) return [a, b]
   }
   const ws = text.split(' ')
   let best: string[] | null = null, bestW = Infinity
   for (let i = 1; i < ws.length; i++) {
     const a = ws.slice(0, i).join(' '), b = ws.slice(i).join(' ')
-    const wid = Math.max(mw(a, size), mw(b, size) + tail)
+    const wid = Math.max(mw_(a, size), mw_(b, size) + tail)
     if (wid <= maxW && wid < bestW) { best = [a, b]; bestW = wid }
   }
   if (best) return best
@@ -82,7 +83,7 @@ export function wrap(text: string, size: number, maxW: number, tail = 0): string
   let line = ''
   for (const w of text.split(' ')) {
     const n = line ? `${line} ${w}` : w
-    if (line && mw(n, size) > maxW) { out.push(line); line = w } else line = n
+    if (line && mw_(n, size) > maxW) { out.push(line); line = w } else line = n
   }
   if (line) out.push(line)
   return out
@@ -112,10 +113,10 @@ export function layout(sm: Summit, show: Show = SHOW): Group[] {
       const sigs: Sig[] = cells.filter((c) => c.bucket === id).map((c) => sigOf(c, moved)).filter((s) => show === 'all' || s.changed).map((s) => {
         const vw = valueW(s)
         let lines = [s.name], vLine = 0
-        if (mw(s.name, SZ.sig) + VGAP + vw > w) {
-          lines = wrap(s.name, SZ.sig, w, VGAP + vw)
+        if (mw(s.name, SZ.sig, s.changed) + VGAP + vw > w) {
+          lines = wrap(s.name, SZ.sig, w, VGAP + vw, s.changed)
           const last = lines[lines.length - 1]
-          vLine = mw(last, SZ.sig) + VGAP + vw <= w ? lines.length - 1 : lines.length
+          vLine = mw(last, SZ.sig, s.changed) + VGAP + vw <= w ? lines.length - 1 : lines.length
         }
         const sig: Sig = { ...s, lines, vLine, y: sy }
         sy += Math.max(lines.length - 1, vLine) * LINE + PITCH
