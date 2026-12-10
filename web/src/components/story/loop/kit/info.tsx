@@ -301,18 +301,31 @@ export interface SumFactor {
   value: string; name: string; origin?: ReactNode; tone?: Tone
   /** KIT: where this factor arrives from (absolute units), e.g. its origin on the screen; default: slightly to the right. */
   from?: { x: number; y: number }
+  /** KIT: when this factor starts (ms, the Sum's own t); default `at + i * step`. It lands `slide` ms later. */
+  at?: number
 }
-/** Factors that slide together with × between them and resolve to a product: factor i lands at `at + i * step` (its ×
- *  with it), then "=" and the product, bright, at `at + factors.length * step`. A picture of t. `anchor`: x is the sum's
- *  left edge or its centre; y is the values' baseline. Each factor's name sits under it (PT.min, quiet); its `origin` is
- *  drawn in the slot under the name, translated so (0, 0) is the slot's top centre (y + size * 0.95 + 18). */
+/** Factors that slide together with × between them and resolve to a product: factor i starts at its own `at` (default
+ *  `at + i * step`), then "=" and the product, bright, at `productAt` (default `at + factors.length * step`). Each part is
+ *  ONE landing: its value, its sign (× before a factor, = before the product), its name and its origin all reach full
+ *  opacity together, `slide` ms after the part starts (sumTimes() gives the times, for a cue sheet). While a value slides
+ *  it is written data-pace="off"; it is read where it lands. A picture of t. `anchor`: x is the sum's left edge or its
+ *  centre; y is the values' baseline. Each factor's name sits under it (PT.min, quiet); its `origin` is drawn in the slot
+ *  under the name, translated so (0, 0) is the slot's top centre (y + size * 0.95 + 18). */
 export interface SumProps {
   x: number; y: number; factors: SumFactor[]; product: string; productName?: string
   t: number; at: number; step?: number; size?: number; o?: number; tone?: Tone; anchor?: 'start' | 'middle'
-  /** KIT: how long each factor takes to slide in and settle (default 700, at most `step`). */
+  /** KIT: how long each part takes to slide in and land (default 700, at most `step` when `step` is set). */
   slide?: number
   /** KIT: 0..1 steps the whole sum back (the "before" sum beside the new one). */
   back?: number
+  /** KIT: when "=" and the product start (default `at + factors.length * step`). */
+  productAt?: number
+}
+/** When each part of a Sum starts and lands (the factors, then the product), for a cue sheet: one landing a part. */
+export function sumTimes({ factors, at, step = 1200, slide = 700, productAt }: Pick<SumProps, 'factors' | 'at' | 'step' | 'slide' | 'productAt'>) {
+  const sl = Math.max(1, Math.min(slide, step || slide))
+  const start = [...factors.map((f, i) => f.at ?? at + i * step), productAt ?? at + factors.length * step]
+  return { slide: sl, start, land: start.map((s0) => s0 + sl) }
 }
 /** Where a Sum puts each part (the factors, then the product): centres in absolute units, and the total width. */
 export function sumLayout({ x, factors, product, productName, size = PT.big, anchor = 'start' }: Pick<SumProps, 'x' | 'factors' | 'product' | 'productName' | 'size' | 'anchor'>) {
@@ -333,43 +346,46 @@ export function sumLayout({ x, factors, product, productName, size = PT.big, anc
   })
   return { centres, signs, widths, total, left: anchor === 'middle' ? x - total / 2 : x }
 }
-export function Sum({ x, y, factors, product, productName, t, at, step = 1200, size = PT.big, o = 1, tone = 'plain', anchor = 'start', slide = 700, back = 0 }: SumProps): ReactElement | null {
-  if (o <= 0 || t < at) return null
+export function Sum({ x, y, factors, product, productName, t, at, step = 1200, size = PT.big, o = 1, tone = 'plain', anchor = 'start', slide = 700, back = 0, productAt }: SumProps): ReactElement | null {
+  if (o <= 0) return null
+  const T = sumTimes({ factors, at, step, slide, productAt })
+  if (t < Math.min(...T.start)) return null
   const L = sumLayout({ x, factors, product, productName, size, anchor })
-  const sl = Math.max(1, Math.min(slide, step || slide))
+  const sl = T.slide
   const n = factors.length
   const dim = 1 - 0.45 * clamp01(back)
   const nameY = y + size * 0.95
   const out: ReactNode[] = []
   for (let i = 0; i <= n; i++) {
-    const t0 = at + i * step
-    if (t < t0) break
+    const t0 = T.start[i]
+    if (t < t0) continue
     const u = clamp01((t - t0) / sl)
+    const landed = u >= 1
     const isProduct = i === n
     const f = factors[i]
     const cx = L.centres[i]
-    // arrival: from its origin, or from slightly right, settling into its place
+    // arrival: from its origin, or from slightly right, coming to rest on its place (no overshoot)
     const fx = f?.from ? f.from.x : cx + size * 1.4
     const fy = f?.from ? f.from.y : y
     const g = inOut(u)
-    const px = isProduct ? cx : lerp(fx, cx, g)
-    const py = isProduct ? y : lerp(fy, y, g) - (f?.from ? Math.sin(Math.PI * g) * 30 : 0)
-    const ko = isProduct ? write(t, t0, 500) : Math.min(1, u * 2.2)
-    const sc = isProduct ? 0.86 + 0.14 * settle(clamp01((t - t0) / 600)) : 1
+    const px = isProduct || landed ? cx : lerp(fx, cx, g)
+    const py = isProduct || landed ? y : lerp(fy, y, g) - (f?.from ? Math.sin(Math.PI * g) * 30 : 0)
+    // one landing: the value (seen as it slides, read where it lands), its sign, its name and its origin are whole at t0 + sl
+    const ko = landed ? 1 : isProduct ? 0.95 * write(t, t0, sl) : Math.min(0.95, u * 2.2)
+    const sc = isProduct && !landed ? 0.9 + 0.1 * write(t, t0, sl) : 1
+    const partK = landed ? 1 : 0.95 * write(t, t0 + sl * 0.35, sl * 0.65)
     const name = isProduct ? productName : f?.name
-    const nk = write(t, t0 + sl * 0.6, 350)
     out.push(
       <g key={`p${i}`}>
         <g opacity={ko} transform={sc !== 1 ? `translate(${px} ${py}) scale(${sc}) translate(${-px} ${-py})` : undefined}>
           {isProduct && <rect x={cx - L.widths[i] / 2 - 12} y={y - size * 0.86} width={L.widths[i] + 24} height={size * 1.18} rx={8} fill={alpha(C.accent, 0.12)} stroke={alpha(C.accent, 0.55)} strokeWidth={2} />}
-          <Words x={px} y={py} text={isProduct ? product : f.value} size={size} weight={WEIGHT.big} tone={isProduct ? 'bright' : (f?.tone ?? tone)} anchor="middle" />
+          <Words x={px} y={py} text={isProduct ? product : f.value} size={size} weight={WEIGHT.big} tone={isProduct ? 'bright' : (f?.tone ?? tone)} anchor="middle" pace={landed ? undefined : 'off'} />
         </g>
-        {name && <Words x={cx} y={nameY} text={name} size={PT.min} tone="quiet" anchor="middle" o={nk} />}
-        {!isProduct && f?.origin && <g opacity={nk} transform={`translate(${cx} ${nameY + 18})`}>{f.origin}</g>}
+        {name && <Words x={cx} y={nameY} text={name} size={PT.min} tone="quiet" anchor="middle" o={partK} />}
+        {!isProduct && f?.origin && <g opacity={partK} transform={`translate(${cx} ${nameY + 18})`}>{f.origin}</g>}
+        {i > 0 && <Words x={L.signs[i - 1]} y={y} text={isProduct ? '=' : '×'} size={size} weight={WEIGHT.big} tone="quiet" anchor="middle" o={partK} />}
       </g>,
     )
-    // the sign before this part: × between factors, = before the product; it lands as its right-hand part settles
-    if (i > 0) out.push(<Words key={`s${i}`} x={L.signs[i - 1]} y={y} text={isProduct ? '=' : '×'} size={size} weight={WEIGHT.big} tone="quiet" anchor="middle" o={write(t, t0 + sl * 0.35, 300)} />)
   }
   return <g opacity={o * dim}>{out}</g>
 }
