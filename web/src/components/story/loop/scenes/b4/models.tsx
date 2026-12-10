@@ -46,7 +46,7 @@ function Tick({ t, at, x, y, bright }: { t: number; at: number; x: number; y: nu
 
 /** The eight agents, still (memo: they never change in this step). */
 const Agents = memo(function Agents() {
-  return <g>{AGENTS.map((id, r) => <Agent key={id} id={id} x={COL[0].x + 26} y={TOP + r * ROW_H + ROW_H - 4} s={0.33} lit={id === 'sanitation' ? 0.7 : 0.15} gear />)}</g>
+  return <g>{AGENTS.map((id, r) => <Agent key={id} id={id} x={COL[0].x + 26} y={TOP + r * ROW_H + ROW_H - 3} s={0.28} lit={id === 'sanitation' ? 0.7 : 0.15} gear />)}</g>
 })
 
 export function Seventeen({ t, S, say }: { t: number; S: number; say: (k: string) => string }) {
