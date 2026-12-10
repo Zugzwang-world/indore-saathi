@@ -22,6 +22,7 @@ import { ringBox } from './engine/flight'
 import {
   CLOSING, HANDOFF_MS, WORDS_OUT_MS, beatOf, handoffOf, holdLife, ringReact, preOf, PRE_AFTER_MS, closingDue, LifeHold, useLifeWhile, ringWords, ringYearsLit, ringQuiet, ringScale, ringStop, ringYears, yearsOf, lengthOf, lifeVisible, lineOf, loopGo, spanOf, titleOf, useLife, useLoop, useLoopAt,
   useLoopFact, useRingK, useRingMove,
+  holdsAt,
 } from './engine/store'
 import type { View } from './engine/kit'
 import { RING_STAGE } from './engine/types'
@@ -193,11 +194,17 @@ function Marks({ at }: { at: number }) {
   if (!b) return null
   const [start, end] = spanOf(at, s.step)
   const left = s.state === 'playing' && end > start ? Math.max(0, Math.min(1, (end - s.t) / (end - start))) : 0
+  const presses = b.steps.map((_, i) => i).filter((i) => holdsAt(at, i) || i === b.steps.length - 1)
+  const cur = Math.max(0, presses.findIndex((p) => p >= s.step))
   return (
     <>
-      <ol className="lp-marks" aria-label={`Step ${s.step + 1} of ${b.steps.length}`}>
-        {b.steps.map((_, i) => <li key={i} className={i < s.step ? 'done' : i === s.step ? (s.state === 'held' ? 'done on' : 'on') : ''} />)}
-      </ol>
+      {/* B15: one mark per press (a step that holds), and none on a beat of one press, where a lone dot reads as decoration
+          (the stranger's read of press 2, 17:43). A step that plays on belongs to the press that holds after it. */}
+      {presses.length > 1 && (
+        <ol className="lp-marks" aria-label={`Press ${cur + 1} of ${presses.length}`}>
+          {presses.map((p, i) => <li key={p} className={i < cur ? 'done' : i === cur ? (s.state === 'held' && s.step === p ? 'done on' : 'on') : ''} />)}
+        </ol>
+      )}
       <div className="lp-hair" aria-hidden="true"><i style={{ transform: `scaleX(${left.toFixed(4)})` }} /></div>
     </>
   )

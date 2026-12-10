@@ -42,12 +42,33 @@ A candidate is the first report of one night and slot at the BCC Food Court with
 - [D] `real` includes 'event' as the brief asks, but only the venue is real: the event on a history night is the simulator's draw. HIST should highlight "BCC" in "Event at BCC", not the event's size.
 - [D] `path.leaf.value` keeps the lead's meaning (the leaf's size against the tree's largest, as `tree.nodes[].leaf`); the model's own log value is `raw`.
 
-## Open (second round, after the lead's reply)
-
-- check.mjs: walk the new keys; fail on a number on a new end frame not in the files.
-- figs.py --check: assert the tree's questions and path equal the bundle's and every sample row equals the simulator's.
-- After the old scenes are deleted (about 18:40): remove B14's unused labels from loop.json, keep `say()` from throwing.
-
 ## Hand-back 1 (17:35 IST)
 
-Branch `worktree-agent-a718e6eb368d52e94`, commit `165607a`. `uv run scripts/loop/figs.py` and `--check` pass; `npm run build` and `npx tsc --noEmit -p api` pass.
+Branch `worktree-agent-a718e6eb368d52e94`, commit `165607a`. `uv run scripts/loop/figs.py` and `--check` pass; `npm run build` and `npx tsc --noEmit -p api` pass. The lead merged it into `loop3` at 17:34.
+
+## Round 2: the lead's list (17:36) and what was done
+
+1. c1's name. [D] "Reports here at this time, since yesterday". True to both readings in the code: in the history (features.py) c1 is the count of the day before; in the live room (live.ts) it counts the room's reports with age 0 or 1 day (`daysBetween(istDay(at), date)`), so yesterday's and today's. "last day" (round 1) read as "the final day". Replaced.
+2. `real` says 'venue' (not 'event') on an event night, samples and tonight alike; data.ts's comment says the venue's name is the real thing and the event's size is the simulator's. HIST highlights "BCC" when `real` includes 'venue'. Tonight's week of 1 stays.
+3. Beat 6: added `garbage_lead` "Garbage: {{PLAN_DAY90_GARBAGE_TIMES}} times a usual evening"; `garbage` left as it is, because `scenes/b6/question.tsx` draws `say('garbage')` at size 30 from `ARCH_X[1] + 150` (about 1330 of 1600), where the longer line would run past the frame. EDGE switches to `garbage_lead` where the garbage line leads.
+4. Step 2:
+   - figs.py --check now reads the file on disk back against its sources before the whole-file comparison (`verify_round3`): the path is the bundle's own walk of tree 0 for the bins row as the file holds it (node, signal, question(), value, answer, leaf) and each step's question equals tree.nodes'; every sample's report, looked up by index in simulate(SEED), gives the same date, day, time, slot, place, event, festival, monsoon, rain, week, night and words, is a Sanitation report at BCC and the first of its night and slot; tonight's row equals the bins report's row. Tamper test (a sample's week 1 -> 5, a path answer yes -> no): both caught with their reasons; file restored.
+   - check.mjs is strict on beats 2 to 4's rebuilt steps (ids `signals`, `history`, `one-tree`, `seventeen`): a number inside `.lp-scenebox` or `.lp-band` must come from that step's own data (beat 2: the bins row's 18 values and befores, a share also as a percent, its time and the evening, the group counts; beat 3: the samples and tonight's row, the three counts and the history's dates; beat 4.1: the path, the tree's questions, the bins row, the ranks, the chance; beat 4.2: the models' counts, trained_for, the agents), plus the beat's own words through fig() and the model label. Text outside the scene keeps the file-wide set. Run on the dev page (port 5503, 17:39) with the old scenes still in: every screen passes except b3-s1, where the old scene's festival card "Diwali · 8 Nov" is not in beat 3's own data, as intended (N2 removes that card).
+   - `--timing`: the step count is loop.json's (11), the limit 100 s at rate 1 (C53), and it prints the presses (a holding step ends a press, plus the closing page: 8 with loop.json's holds).
+5. Also: beat 1's `says` had "the right AI agents" (gate M6 bans "right" outside "right now"); nothing draws `says`, but it now reads "hands each to its AI agents". A scan of every loop.json string and the new figs words against check.mjs's banned list finds nothing else.
+
+## Round 3: the lead's list (17:42)
+
+1. The crowd is a level (0 to 3), not a head count: sim.py gives a venue's own places the event's size and its neighbours one less; live.ts's eventCrowd takes the TiE Summit at BCC as large (3) at BCC and gives its neighbours, the food court among them, 2. Every summit row's crowd `value` is now a word (`CROWD_WORD`: none, small, medium, large; the history's event-size words), `x` stays the number; check.mjs needs nothing for a word, and its strict set no longer turns an empty match into a 0. figs.py --check fails if a crowd cell is not its level's word.
+2. Correction to round 1's call: tonight's `event` is "large" (the summit's own size at BCC, from room.mjs's new `event_size`, now `summit.evening.size` and `size_word`), not "medium": the food court's crowd of 2 is because it neighbours BCC in live.ts, not the event's size. Press 2 says "Expected crowd: medium" at the food court; press 3's tonight row says the event at BCC is large. Both true to the code.
+3. "since yesterday" kept.
+4. [D] (the lead, from the stranger's read of press 2: the slide never said what the 18 feed into) beat 2's `end`: "{{SIGNALS_N}} signals for the models. Every report becomes the same {{SIGNALS_N}}."
+
+## Open
+
+- After the lead says the old scenes are gone (about 18:40): remove B14's unused labels from loop.json (grep the scenes first), keep `say()` from throwing.
+- Word asks from other lanes through the lead.
+
+## Hand-back 2 (17:41 IST)
+
+Commits `589a770` (names, real, garbage_lead, figs.py --check) and `c0b6855` (check.mjs), then this file and the `says` fix. figs.py and --check pass; build and tsc api pass.
