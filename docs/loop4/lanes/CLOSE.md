@@ -3,6 +3,27 @@
 Built from `docs/briefs/B16-loop-round-4.md` (press 8; R74, R78, R79, R81, C74, C78; the five rules, the word budget,
 pacing, the infographic kit). Owns `loop/scenes/b6/closes/` and, for the closing lap only, `loop/ring/`.
 
+## Round 5, gate Q7 the frame budget (the lead, 01:55), done by 02:20 IST
+
+- Measured on the dev page's production build at 1920x1080 (`capture.mjs perf --beat 6 --step 1`), machine load 45 to 100
+  from outside the run. Before: work median 20.7 ms, p95 95.6, worst 513.8.
+- What was heavy: the street (BCC, 1,890 of the step's 1,970 SVG nodes) re-rendered on every frame for all 18.3 s, and in
+  the step back (2.3 to 2.9 s) the night rect's fade over the whole view made the browser re-raster the whole street at
+  every frame (30 to 60 ms of non-React work a frame). The kit's switches (lights, glow, filters, blend) moved nothing
+  beyond the noise; hiding the street took the step back to about 13 ms.
+- Cut 1: the street is one memoized element; from T.ring's end (2.9 s) it gets the end's props (t LEN, life LEN, or 0
+  under reduced motion) and is never rendered again. Its acts are done by then, its idle sways are sub-pixel under the
+  86% night, so nothing is seen to stop, and a still at the end is the same as before.
+- Cut 2: the night and its vignette are one HTML div in a foreignObject with `will-change: opacity` (one CSS radial
+  gradient, 0.86 inside, 0.93 at the edge, as the two SVG layers made it), so the fade is the compositor's.
+- After (three runs): work median 7.7, 7.9, 9.3 ms; p95 23, 22.7, 12.9; worst 81.9, 101.2, 36.2. The median is inside
+  with margin; the worst is not yet: the remaining worst frames are all in the street's own act (0 to 2.9 s): the lamp
+  coming on (2.0 to 2.2 s, a large area re-rastered) and React spikes of 15 to 47 ms at 2.73 to 2.85 s (likely GC
+  under the load; the step back frames are 15 to 25 ms otherwise). From 3 s to the end every half second's worst is
+  under 23 ms.
+- End frame at 1920 against round 4's: 0.04% of pixels differ by more than 8 levels (antialiasing); same picture. 6.1
+  18.3 s, probe pass; words pass; the site build passes.
+
 ## Round 4 (the lead, 01:34), done by 01:45 IST
 
 Still **18.3 s**. paceOf: [] ; `pace.mjs --steps 6.1` pass (3 landings, fastest gap 3.9 s against 3.9 s); words 0 under
