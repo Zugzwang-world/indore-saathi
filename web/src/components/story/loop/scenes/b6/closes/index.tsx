@@ -5,7 +5,7 @@
 // better (five bars beside the Models stop, day 1 to day 90); the light makes one slow lap of the loop; "The loop,
 // closed." Every time from ./cues.ts; every word from loop.json beat 6 (cues.ts W) or the sample reports' own words; every
 // number from round4. A picture of t (and of life for the street's idle motion only).
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
 import type { SceneArgs } from '../../../engine/types'
 import { RING_STAGE } from '../../../engine/types'
 import type { Part } from '../../../engine/parts'
@@ -90,6 +90,15 @@ function Street({ t, life, view }: { t: number; life: number; view: SceneArgs['v
     </Camera>
   )
 }
+
+/**
+ * The frame budget (gate Q7): once the street has stepped back under the night (T.ring's end) it is held still, drawn
+ * once at the step's end (t LEN, life LEN, or 0 under reduced motion) and never re-rendered; its acts are long done and
+ * its idle sways are a sub-pixel under the 86% night, so the end frame is the same and nothing is seen to stop.
+ */
+const STILL_AT = T.ring.at + T.ring.dur
+const HeldStreet = memo(Street, (a, b) => a.t === b.t && a.life === b.life
+  && a.view.x === b.view.x && a.view.y === b.view.y && a.view.w === b.view.w && a.view.h === b.view.h)
 
 // ---- the layout beside the large loop (stage units; the Ring stands at RING_STAGE, scale 1) -----------------------------
 
@@ -237,14 +246,18 @@ function Scene({ t, life, view, uid }: SceneArgs): ReactElement {
   const pulse = Math.max(...T.slip.map((s) => Math.sin(Math.PI * phase(t, s.at + s.dur - 200, 500, 'linear'))), Math.sin(Math.PI * phase(t, T.pass.at - 100, 500, 'linear')))
   return (
     <g>
-      <Street t={t} life={life} view={view} />
+      {/* one element throughout, so the hold is a re-render with the end's props, never a remount */}
+      <g data-cl="street"><HeldStreet t={t < STILL_AT ? t : LEN} life={t < STILL_AT || life === 0 ? life : LEN} view={view} /></g>
       {/* The street steps back under the loop: the night closes over it, BCC still there, calm. */}
-      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={NIGHT} opacity={0.86 * back} />
+      {/* The frame budget (gate Q7): the night is an HTML layer of its own (will-change), so its fade is the compositor's
+          and the street under it is not re-rastered at every frame of the step back. */}
+      <foreignObject x={view.x} y={view.y} width={view.w} height={view.h} style={{ pointerEvents: 'none' }}>
+        <div style={{ width: '100%', height: '100%', opacity: back, willChange: 'opacity',
+          background: `radial-gradient(closest-side, ${alpha(NIGHT, 0.86)} 55%, ${alpha(NIGHT, 0.93)} 100%)` }} />
+      </foreignObject>
       <defs>
         <radialGradient id={`${uid}-cl-cap`}><stop offset={0} stopColor={NIGHT} stopOpacity={0.8} /><stop offset={1} stopColor={NIGHT} stopOpacity={0} /></radialGradient>
-        <radialGradient id={`${uid}-cl-v`}><stop offset={0.55} stopColor={NIGHT} stopOpacity={0} /><stop offset={1} stopColor={NIGHT} stopOpacity={0.5} /></radialGradient>
       </defs>
-      <rect x={view.x} y={view.y} width={view.w} height={view.h} fill={`url(#${uid}-cl-v)`} opacity={back} />
       {/* The ticks: where each fix happened, the newest brightest; they become the slips as the street steps back. */}
       {IDS.map((id, i) => {
         // each tick stays on the dimmed street until it lifts off as its slip (one after another)
