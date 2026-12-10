@@ -39,7 +39,30 @@ Built from `docs/briefs/B16-loop-round-4.md` ("Data and words", appendix A and B
 - [D] `CITIES_NOW_N` "1" and `AIM_HISTORY_YEARS` "10" are constants in figs.py (C77: 2036 is an aim, not a figure); every digit in a label is now a key.
 - [D] check.mjs `--words`: a run joined by " · " is labels side by side, each judged alone (beat 1's agents label, appendix A's own, is 3 + 4 words); keys named `*_origin` are judged as legends (8 words): the brief's "of 560, on 28 held-back nights" is six.
 
+- [D] The doubt badge stays (the lead, 00:04, C61 [C]): it can be computed with the site's own code on the bundled model. **The founder may overrule:** no live site code calls the doubt model; FIGS reads it offline with `predict` from web/server/model/gbm.ts on the features model/features.py's `doubt_rows` defines, and the 0.5 cut is the classifier's own, not the product's.
+
+## Round 1 list (the lead, 00:04; done by 00:12 IST)
+
+1. `check.mjs --words`: the arrival and the closing page are reported "not judged" (the brief keeps them as they are); text under `data-pace="off"` is exempt; a table row's cells (`data-pace="row"`) are exempt; on presses 4 to 10 (`B16_STEPS`) the 45-word end-frame budget is enforced with the label and legend limits. A sentence set over several SVG `<text>` lines is read as one run when the lines share a parent `<g>`, an anchor and a font size and sit on consecutive baselines (checked: beat 4's old "Expects how many reports ..." now reads as one 21-word run). Limit, written in the file: a sentence split across different parents, or anchors, is still read as pieces.
+2. `check.mjs` numbers on presses 4 to 10 are strict (`strictB16`): a number must be a figure the files write: a token of a string in numbers.json, loop.figs.json `keys`, `round4` (every `s`, `fix_s`, figure, pair, origin), tree.path or the history rows, or the step's own loop.json words after fig(); or a whole number the files hold exactly (a rank, a count, a threshold; the climb's ranks 43 to 70 among them). A raw decimal is never allowed by rounding it in the check. Not judged: times of day, dates ("14 Dec"), slot names ("18-21"), the years 2026, 2027, 2036. Strays are reported, not guessed. On the dev page at 00:07: every screen passes (the new steps are still stubs).
+3. The doubt badge: kept; the note above.
+4. The cleanup, prepared, not applied (below).
+5. Stage time: the lead's (`pace.mjs`).
+
+## The cleanup, prepared (apply on the lead's word, about 01:48)
+
+The tool: `node scripts/loop/check.mjs --unread [--gone scenes/b4/models.tsx,...] [--json]` lists every loop.json label and loop.figs.json key nothing reads. A label is read when a `say('key')` or `say(N, 'key')` call names it, when it is quoted in its own beat's scenes (`scenes/bN/`), when figs.py reads it by name (`b6["tile_pin"]`, `b4[f"count_{...}"]`), or when a `say()` template prefix names it. Run at 00:09 with the old step files left out (`scenes/b4/models.tsx`, `b4/tree.tsx`, `b5/crews.tsx`, `forecast.tsx`, `home.tsx`, `b6/memory.tsx`, `question.tsx`, `ready.tsx`, `props.tsx`, `cast.tsx`), B16's own labels set aside:
+
+- Beat 4: `demand`, `ttf`, `bridge`, `one_model`, `all_departments`, `footer`; by hand once TREE's new tree lands: `doubt`, `leaf`, `answer`, `chance`, `ours`, `row`, `trained_demand`, `trained_ttf`, `trained_doubt` (figs.py reads the three `trained_*` into `models[].trained_for`; that block goes with them).
+- Beat 5: `legend`, `summit_tonight`, `fixed`, `label`, `ours`, `next1_place` to `next4_in10`.
+- Beat 6: `question`, `seen1`, `seen90`, `garbage1`, `light1`, `crowd`, `garbage`, `garbage_lead`, `light`, `prepare`, `next_summit`, `day1`, `day90`, `day1_answer`, `day90_answer`, `bins_name`, `bins_x`, `light_name`, `light_x`, `traffic_name`, `traffic_x`, `safety_name`, `safety_x`, `honest`, `proof`, `nights`.
+- Beats 1 to 3 (EDGE's, only if EDGE's new scenes no longer read them): `agents_line`, `follow`; `end`, `why_*`, `reads`, `legend`; `legend`, `last`, `fold`, `h_week`.
+- Keys to UNREAD_KEYS (round 3's): `MODELS_N`, `MODELS_DEMAND_N`, `MODELS_TTF_N`, `MODELS_DOUBT_N`, `HISTORY_FROM`, `HISTORY_TO`, `HISTORY_FROM_SHORT`, `HISTORY_TO_SHORT`, `HISTORY_NIGHTS_WITH_TONIGHT`, `EVENINGS_N`, `TONIGHT_TOP_IN10`, `TONIGHT_TOP_IN10_WORD`, `TONIGHT_2_PLACE` to `TONIGHT_5_IN10`, every `PLAN_*`, `TREE_PATH_N`, and once beat 4's and 5's old sentences go: `SUMMIT_GARBAGE_RANK_BEFORE_TH`, `SUMMIT_GARBAGE_RANK_AFTER_TH`, `SUMMIT_RANK_OF`, `SUMMIT_GARBAGE_IN10`, `SUMMIT_GARBAGE_SLOT`, `SUMMIT_AGENTS_N_WORD_CAP` (if beat 1's label stops naming it: it does not today).
+- B16's own keys that no label reads at apply time (`LIST_*`, `COST_*_SHOWN`, `COST_INR_PER_QUERY`, `COST_TOTAL_USD_ABOUT`, `BINS_EXPECTED_*`) leave figs.py's new keys rather than going to UNREAD_KEYS; `AIM_HISTORY_YEARS` and `CITIES_NOW_N` stay (press 10's pairs).
+
+At apply: re-run `--unread` on the merged loop4 with the files the lead deleted (the list above is provisional); remove those labels from loop.json; add the keys to UNREAD_KEYS and filter figs.py's main `keys` by it too (today UNREAD_KEYS filters only the summit block's); drop `models[].trained_for` if the seventeen table is gone; empty `OLD3` in check.mjs so every label is judged; then `uv run scripts/loop/figs.py`, `--check`, `npm run build`, `check.mjs --words`, `--sums`, and the number check on the dev page.
+
 ## Open
 
 - The stage's beat 4 still registers `seventeen` as step 2 (loop.json says `climb`): TREE's module.
-- Round 3's labels leave loop.json at the cleanup (the lead's word).
+- On the dev page today, `--words` fails beats 1 to 3 on round 3's sentences ("Eight AI agents. Four take tonight's reports.", "Every thin line is one more row like these.", the long history legend) and on beat 3's date cells ("Fri 18 Sep 18:00 to 21:00", which want `data-pace="row"`): EDGE's.

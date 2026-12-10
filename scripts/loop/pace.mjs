@@ -23,6 +23,8 @@ const FIT = opt('fit', undefined)
 const JSON_OUT = opt('json', undefined)
 const STEPS = String(opt('steps', 'all'))
 
+/** A step's opening: what is fully on screen within this many ms of its start is its set, not a landing. */
+const OPENING = 600
 const readMs = (text) => { const n = text.trim() ? text.trim().split(/\s+/).length : 0; return n ? 900 + 300 * n : 0 }
 
 const browser = await launch({ args: ['--disable-partial-raster'] })
@@ -92,7 +94,10 @@ async function probeStep(n, k) {
     const good = s.frames.filter((f) => !f.clipped && f.o >= 0.95 * max)
     if (good.length * EVERY < 400) continue
     const first = good[0].t
-    if (first <= start) continue // on screen from the step's first frame: carried in
+    // The opening (the lead's reading of the rule, 11 Dec 00:12 [D]): what a step opens on, fully there within its first
+    // 600 ms, is the set the presenter speaks over as he presses; it owes no read time. The rule runs from the first
+    // landing after it.
+    if (first <= start + OPENING) continue
     landings.push({ t: first, words: s.words, row: s.pace === 'row' })
   }
   landings.sort((a, b) => a.t - b.t)
