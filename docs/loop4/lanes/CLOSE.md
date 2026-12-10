@@ -3,7 +3,7 @@
 Built from `docs/briefs/B16-loop-round-4.md` (press 8; R74, R78, R79, R81, C74, C78; the five rules, the word budget,
 pacing, the infographic kit). Owns `loop/scenes/b6/closes/` and, for the closing lap only, `loop/ring/`.
 
-## Round 1 (hand-back 11 Dec, about 00:20 IST)
+## Round 1 (hand-back 11 Dec, 00:20 IST; last commit on `worktree-agent-a9b53a9bf6ac13097`)
 
 Done:
 - `b6/closes/cues.ts`: the cue sheet first (14 cues), `SHEET`, `PACE = paceOf(SHEET)`, the words `W` from loop.json beat 6
@@ -27,8 +27,15 @@ Done:
   `index.tsx`: when a step passes `hits` (ring.react with pops), the travelling light goes where the hits say (rests at
   Report before the lap, one lap, home), and Report pops again when the light comes home. Nothing else reads `hits` now
   (round 3's 6.1 was the only user), so no other screen changes.
-- End frames: `$OUT4/close/b6s1-1920-end.png`, `$OUT4/close/b6s1-1280-end.png`; film `$OUT4/close/` (capture.mjs mp4).
-  Working sheets in `$OUT4/close/wip/`.
+- End frames: `$OUT4/close/b6s1-1920-end.png`, `$OUT4/close/b6s1-1280-end.png`; film `$OUT4/close/b6s1-1920.mp4`
+  (26.8 s with the hold). Working sheets in `$OUT4/close/wip/`.
+- Checks on the end frame and the step (dev page on 5607): `scripts/loop/pace.mjs --steps 6.1` pass (4 landings, fastest
+  gap 7.2 s against 6.9 s needed); `capture.mjs words` 0 words under 18 px at 1280x720 and 1920x1080 (smallest 19 px, the
+  footer); `capture.mjs overlap` 0 findings at both sizes; `npm run build` clean.
+- The street: each crew acts on its own cue (the sanitation crew empties the bin from 0.8 s, the policeman lifts his arm
+  and the jam moves from 1.9 s, the electrician relights the lamp from 3.0 s); each tick lands on its fix, a short warm
+  glow as it lands, the earlier ticks a step quieter (rule 1: the newest brightest). After the step back each tick stays
+  on the dimmed street until it lifts off as its slip, one after another.
 
 Calls (one line each):
 - The loop grows right after the street (4.1 s), not last: the brief's item 2 sends the slips "to the chief at the loop's
