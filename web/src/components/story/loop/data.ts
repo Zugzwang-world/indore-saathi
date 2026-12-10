@@ -205,6 +205,9 @@ export interface BinsCell {
   agent: AgentId; place_id: string; place: string; slot: HourBand
   expected: BA<number>; fix_h: BA<number>; severity: number
   open: BA<number>; factor: BA<number>; priority: BA<number>; rank: BA<number>
+  /** As presses 4 and 6 write them: the expected count to two decimals ("0.18" → "0.20"), hours to fix to one ("5.8" →
+   *  "7.2"), the priority to two ("0.36" → "0.49"). Press 5's sums use `sums` (three decimals on the expected count). */
+  s: { expected: BA<string>; fix_h: BA<string>; priority: BA<string> }
 }
 /** One sum as the screen writes it: expected × severity × factor = priority, each a string that multiplies out as shown. */
 export interface SumWords { expected: string; severity: string; factor: string; priority: string }
@@ -249,6 +252,8 @@ export interface Bins {
    *  and ours. */
   answers: AnswerRow[]
   emergency: 'officials only'
+  /** Each public department's severity (STATE.severity), for press 5's "severity" origin row, in the cast's order. */
+  severity_of: { agent: AgentId; severity: number }[]
   crews: CrewRow[]
   /** The doubt model's read of the bins report, if FIGS can compute it offline; else null (then no badge). */
   doubt: { real: boolean; p?: number } | null
@@ -296,6 +301,7 @@ const ROUND4_STUB: Round4 = {
       agent: 'sanitation', place_id: 'bcc-food-court', place: 'BCC Food Court', slot: SLOT_STUB('18-21'),
       expected: { before: 0.18, after: 0.203 }, fix_h: { before: 5.78, after: 7.24 }, severity: 2,
       open: { before: 0, after: 1 }, factor: { before: 1, after: 1.2 }, priority: { before: 0.361, after: 0.486 }, rank: { before: 69, after: 45 },
+      s: { expected: { before: '0.18', after: '0.20' }, fix_h: { before: '5.8', after: '7.2' }, priority: { before: '0.36', after: '0.49' } },
     },
     sums: {
       before: { expected: '0.180', severity: '2', factor: '1.0', priority: '0.36' },
@@ -333,6 +339,10 @@ const ROUND4_STUB: Round4 = {
       { key: 'event_ops|bcc|18-21', agent: 'event_ops', place_id: 'bcc', place: 'Brilliant Convention Centre', slot: SLOT_STUB('18-21'), expected: 2.33, fix_h: 2.9, severity: 2, open: 0, factor: 1, priority: 4.66, rank: 2, called: true, s: { expected: '2.33', fix_h: '2.9', severity: '2', factor: '1.0', priority: '4.7' } },
     ],
     emergency: 'officials only',
+    severity_of: [
+      { agent: 'sanitation', severity: 2 }, { agent: 'women_safety', severity: 4 }, { agent: 'traffic', severity: 3 }, { agent: 'roads', severity: 2 },
+      { agent: 'water', severity: 3 }, { agent: 'streetlights', severity: 2 }, { agent: 'event_ops', severity: 2 },
+    ],
     crews: [
       { agent: 'traffic', place_id: 'rajendra-nagar', place: 'Rajendra Nagar', what: 'Marshals at Rajendra Nagar', short: 'marshals', from: '18:00', crew: 1, unit: 'marshal', yours: false, rank: 1, fix_h: 2.2, fix_s: '2.2' },
       { agent: 'event_ops', place_id: 'bcc', place: 'Brilliant Convention Centre', what: 'Volunteers at Brilliant Convention Centre for the crowd', short: 'volunteers for the crowd', from: '18:00', crew: 2, unit: 'volunteers', yours: false, rank: 2, fix_h: 2.9, fix_s: '2.9' },
