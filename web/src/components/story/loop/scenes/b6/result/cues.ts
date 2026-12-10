@@ -39,23 +39,18 @@ export const lastOf = (cues: Cue[]) => cues.reduce((m, c) => Math.max(m, c.at + 
 const safe = (f: () => string) => { try { return f() } catch { return '' } }
 const s6 = (k: string) => safe(() => say(6, k))
 
-// ---- words this step needs that loop.json does not hold yet (constants until FIGS adds them) ----------------------------
-// WORDS-TODO beat 6 bar_model
-export const BAR_MODEL = 'the model'
-// WORDS-TODO beat 6 bar_rule
-export const BAR_RULE = 'best simple rule'
-// WORDS-TODO beat 6 bar_fcfs
-export const BAR_FCFS = 'first come, first served'
-// WORDS-TODO beat 6 bar_chief
-export const BAR_CHIEF = "the chief's plan"
-// WORDS-TODO beat 6 cost_rate ("× 92.48" then this, then the rate's date as round4.result.cost.rate_date holds it; ₹ is not a word)
-export const COST_RATE = '₹ per USD'
+// ---- the bars' names and the rate's words (loop.json beat 6; RESULT owns them this round, lead 00:53) --------------------
+export const BAR_MODEL = s6('bar_model')
+export const BAR_RULE = s6('bar_rule')
+export const BAR_FCFS = s6('bar_fcfs')
+export const BAR_CHIEF = s6('bar_chief')
+export const COST_RATE = s6('cost_rate')
 
 const R = round4.result
 /** The three tiles as the screen writes them: the figure from round4.result.tiles (FIGS's string, a pair as "222 against
  *  174"), the label, origin and mark from loop.json beat 6 (say). `bars`: the pair's two bars in the figure's order, each
  *  its value (in proportion), its name and whether it is ours (the model, the chief's plan). */
-export interface TileBar { value: number; name: string; ours: boolean }
+export interface TileBar { value: number; name: string; ours: boolean; who: 'model' | 'chief' | 'rule' }
 export interface TileWords { id: 'pin' | 'named' | 'fix'; figure: string; label: string; origin: string; mark: string; bars?: [TileBar, TileBar] }
 const mk = (m: string | undefined) => (m === 'Measured' ? s6('measured') : s6('simulated'))
 export const TILES: TileWords[] = (['pin', 'named', 'fix'] as const).flatMap((id): TileWords[] => {
@@ -65,8 +60,8 @@ export const TILES: TileWords[] = (['pin', 'named', 'fix'] as const).flatMap((id
   if (id === 'pin' || !x.values) return [base]
   // the figure's order: the model's 222, then the best simple rule's 174; first come first served's 4.41 h, then the chief's plan's 4.01 h
   const bars: [TileBar, TileBar] = id === 'named'
-    ? [{ value: x.values[0], name: BAR_MODEL, ours: true }, { value: x.values[1], name: BAR_RULE, ours: false }]
-    : [{ value: x.values[0], name: BAR_FCFS, ours: false }, { value: x.values[1], name: BAR_CHIEF, ours: true }]
+    ? [{ value: x.values[0], name: BAR_MODEL, ours: true, who: 'model' }, { value: x.values[1], name: BAR_RULE, ours: false, who: 'rule' }]
+    : [{ value: x.values[0], name: BAR_FCFS, ours: false, who: 'rule' }, { value: x.values[1], name: BAR_CHIEF, ours: true, who: 'chief' }]
   return [{ ...base, bars }]
 })
 const tileWords = (id: TileWords['id']) => {
@@ -83,7 +78,8 @@ export const W = {
   fix: tileWords('fix'),
   reports: `${c.n_reports} ${s6('cost_reports')}`,
   ledger: s6('cost_ledger'),
-  usd: `÷ ${c.n_reports} = ${c.per_report_usd} ${s6('cost_usd')}`,
+  /** the ledger's own reading once the 30 slips are in (lead 00:53: no ÷ 30 of a total that never appears) */
+  usd: `${s6('cost_average')} ${c.per_report_usd} ${s6('cost_usd')}`,
   /** line 2, as it lands: the carried 0.0132, × the rate, = ₹1.22 per query (the rate's date and the note under ₹1.22
    *  land with the last line, on the hold) */
   inr: `${c.per_report_usd} × ${c.rate} = ₹${c.per_report_inr} ${s6('cost_per_query')}`,
@@ -110,7 +106,7 @@ export const ITEMS: Item[] = lay(0, [
   // tile 3: the same, first come first served against the chief's plan
   { id: 'fix', kind: 'row', table: 'tiles', dur: TILE_DUR, words: W.fix },
   // cost line 1: thirty slips stream through the three marks into the ledger (a 900 ms travel inside the cue), then
-  // "30 test reports", "spend ledger" and "÷ 30 = 0.0132 USD" land together
+  // "30 test reports", "spend ledger" and its reading, "average 0.0132 USD", land together
   { id: 'usd', kind: 'number', dur: 1600, words: `${W.reports} ${W.ledger} ${W.usd}` },
   // cost line 2: 0.0132 × 92.48 = ₹1.22 per query, the largest figure on the screen
   { id: 'inr', kind: 'number', dur: 800, words: W.inr },

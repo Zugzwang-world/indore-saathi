@@ -9,8 +9,8 @@ import { alpha } from '../../../art'
 import type { Part } from '../../../engine/parts'
 import { C } from '../../../engine/kit'
 import type { SceneArgs } from '../../../engine/types'
-import { Cell, PT, WEIGHT, est, write } from '../../../kit/plain'
-import { Board, Street } from '../result'
+import { Cell, PT, WEIGHT, Words, est, write } from '../../../kit/plain'
+import { BASIS_AT, Basis, Board, Street } from '../result'
 import { SHEET as RESULT } from '../result/cues'
 import { AT, DUR, NOW, PAIRS, SHEET, THEN } from './cues'
 
@@ -20,6 +20,34 @@ const COL = { now: 400, then: 1180, arrow: [668, 866] as const }
 const HEAD_Y = 296
 const ROW_Y = [470, 615, 760]
 const SIZE = 50
+
+/** R74: the second pair's "180 days" has its origin on screen. Press 9's strip stays whole below the card (carried, so
+ *  free in the opening), and its "180 days" lifts out of it into the row as the pair lands (a 900 ms travel). */
+function Lift({ t, at, land, say, text }: { t: number; at: number; land: number; say: (k: string) => string; text: string }): ReactElement | null {
+  const strip = say('basis')
+  const words = text.split(' ')
+  const lift = words.slice(0, 2).join(' ')
+  const i = strip.indexOf(lift)
+  const rest = words.slice(2).join(' ')
+  if (i < 0 || !rest) return <Cell t={t} at={land - 450} dur={450} x={COL.now} y={ROW_Y[1]} text={text} size={SIZE} weight={WEIGHT.head} anchor="middle" pace="row" />
+  if (t < at) return null
+  // where "180 days" sits in the strip (anchored middle at BASIS_AT.x), and where it ends in the row (the row centred)
+  const sw = est(strip, BASIS_AT.size, WEIGHT.body)
+  const sx = BASIS_AT.x - sw / 2 + est(strip.slice(0, i), BASIS_AT.size, WEIGHT.body) + (strip[i - 1] === ' ' ? BASIS_AT.size * 0.28 : 0)
+  const gap = SIZE * 0.28
+  const lw = est(lift, SIZE, WEIGHT.head)
+  const ex = COL.now - (lw + gap + est(rest, SIZE, WEIGHT.head)) / 2
+  const u = Math.min(1, Math.max(0, (t - at) / (land - at)))
+  const e = u * u * (3 - 2 * u)
+  const x = sx + (ex - sx) * e, y = BASIS_AT.y + (ROW_Y[1] - BASIS_AT.y) * e
+  const size = BASIS_AT.size + (SIZE - BASIS_AT.size) * e
+  return (
+    <g>
+      <g data-pace={u < 1 ? 'off' : 'row'}><Words x={x} y={y} text={lift} size={size} weight={WEIGHT.head} tone={u < 1 ? 'bright' : 'plain'} /></g>
+      <Cell t={t} at={land - 450} dur={450} x={ex + lw + gap} y={ROW_Y[1]} text={rest} size={SIZE} weight={WEIGHT.head} pace="row" />
+    </g>
+  )
+}
 
 /** The arrow between a pair: a line that draws left to right, then its head. */
 function Arrow({ y, t, at, dur = 300 }: { y: number; t: number; at: number; dur?: number }): ReactElement | null {
@@ -48,8 +76,10 @@ function Scene({ t, life, view, uid, fig, say, summit }: SceneArgs): ReactElemen
       {/* press 9's result, stepped back: quieter and a little further away, still there */}
       <g transform={`translate(800 470) scale(${s.toFixed(4)}) translate(-800 -470)`}>
         {/* carried from press 9, not read again (the probe skips it) */}
-        <g data-pace="off"><Board t={RESULT.len} say={say} o={1 - 0.96 * back} carried /></g>
+        <g data-pace="off"><Board t={RESULT.len} say={say} o={1 - back} carried basis={false} /></g>
       </g>
+      {/* press 9's strip, whole and unmoved below the card (the origin of "180 days") */}
+      <Basis t={RESULT.len} say={say} />
       <g opacity={back}>
         <rect x={PANEL.x} y={PANEL.y} width={PANEL.w} height={PANEL.h} rx={22} fill={alpha('#0c0a18', 0.93)} stroke={alpha(C.fg, 0.14)} strokeWidth={2} />
       </g>
@@ -71,7 +101,9 @@ function Scene({ t, life, view, uid, fig, say, summit }: SceneArgs): ReactElemen
         const wb = est(b, SIZE, WEIGHT.head)
         return (
           <g key={i}>
-            <Cell t={t} at={land - 450} dur={450} x={COL.now} y={y} text={a} size={SIZE} weight={WEIGHT.head} anchor="middle" pace="row" />
+            {i === 1
+              ? <Lift t={t} at={at} land={land} say={say} text={a} />
+              : <Cell t={t} at={land - 450} dur={450} x={COL.now} y={y} text={a} size={SIZE} weight={WEIGHT.head} anchor="middle" pace="row" />}
             <Arrow y={y - SIZE * 0.34} t={t} at={at} dur={land - at} />
             <Cell t={t} at={land - 450} dur={450} x={COL.then - wb / 2} y={y} text={b} size={SIZE} weight={WEIGHT.head} tone="bright" pace="row" />
           </g>

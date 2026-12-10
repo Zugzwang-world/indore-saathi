@@ -20,8 +20,9 @@ export const PAIRS: [string, string][] = [1, 2, 3].map((i) => [s6(`pair${i}_now`
  *  grid, so the gaps are exact and need no margin. */
 export const ITEMS: Item[] = lay(50, [
   { id: 'head', kind: 'row', table: 'pairs', dur: 450, words: s6('aim') },
+  // the second pair takes 900 ms: "180 days" lifts out of press 9's strip, below the card, into the row (a travel, R74)
   ...PAIRS.map(([a, b], i) => ({
-    id: `pair${i + 1}`, kind: 'row' as const, table: 'pairs', dur: 450,
+    id: `pair${i + 1}`, kind: 'row' as const, table: 'pairs', dur: i === 1 ? 900 : 450,
     words: i === 0 ? `${NOW} ${THEN} ${a} ${b}` : `${a} ${b}`,
   })),
 ], 0)

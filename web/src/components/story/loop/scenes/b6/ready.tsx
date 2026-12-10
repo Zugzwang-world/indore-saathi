@@ -89,10 +89,12 @@ const lampOf = (t: number) => Math.min(1.1, relight(relightT(t), 0, { armY: LADD
 const CONE_END = setCone(4000).x
 const CONE_SET = 2000
 
-export interface RArgs { t: number; life: number; view: View; uid: string; fig: (k: string) => string; say: (k: string) => string; summit: Summit }
+export interface RArgs { t: number; life: number; view: View; uid: string; fig: (k: string) => string; say: (k: string) => string; summit: Summit
+  /** false: no corner clock (B16 press 9 draws this street behind its tiles). */
+  clock?: boolean }
 type Breath = (seed: number) => number
 
-export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactElement {
+export function Ready({ t, life, view, uid, fig, say, summit, clock = true }: RArgs): ReactElement {
   const p = openOf(t)
   const night = 1 - ph(t, R.open + 100, 650, SMALL)
   // The arch passes beyond the frame faster than the picture grows: we go through it. The clip lives in BCC's units.
@@ -150,7 +152,7 @@ export function Ready({ t, life, view, uid, fig, say, summit }: RArgs): ReactEle
       </g>
       {t >= R.open + 400 && <Dusk t={t} uid={uid} />}
       <Figures t={t} say={say} order={order} />
-      <Words t={t} say={say} fig={fig} />
+      <Words t={t} say={say} fig={fig} clock={clock} />
     </g>
   )
 }
@@ -499,7 +501,7 @@ function ClockFace({ x, y, r, m, o = 1 }: { x: number; y: number; r: number; m: 
     </g>
   )
 }
-function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k: string) => string }): ReactElement {
+function Words({ t, say, fig, clock = true }: { t: number; say: (k: string) => string; fig: (k: string) => string; clock?: boolean }): ReactElement {
   const hO = shown(t, R.honest, 450) // both lines on the end frame (the brief's C33 and the gate's M6)
   const pO = shown(t, R.proof, 450)
   const cO = shown(t, R.place, 380)
@@ -510,7 +512,7 @@ function Words({ t, say, fig }: { t: number; say: (k: string) => string; fig: (k
     <g>
       <Label x={SAFE_W - 40} y={40} size={34} anchor="end" o={cO}>{say('next_summit')}</Label>
       <Label x={SAFE_W - 40} y={80} size={24} anchor="end" dim o={shown(t, R.words, 380)}>{say('prepare')}</Label>
-      {lift > 0 && <ClockFace {...C0} m={m} o={cO} />}
+      {clock && lift > 0 && <ClockFace {...C0} m={m} o={cO} />}
       <Label x={CORNER_CLOCK.x} y={CORNER_CLOCK.y + CORNER_CLOCK.r + 40} size={36} o={cO * shown(t, R.arrive - 100, 300)}>{fig('PLAN_DAY90_CROWD_FROM')}</Label>
       <Label x={SAFE_W / 2} y={GROUND + 26} size={38} tone="amber" o={hO}>{say('honest')}</Label>
       <Label x={SAFE_W / 2} y={GROUND + 70} size={32} o={pO}>{say('proof')}</Label>
