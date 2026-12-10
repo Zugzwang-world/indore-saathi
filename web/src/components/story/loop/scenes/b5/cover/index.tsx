@@ -13,7 +13,7 @@
 //      its tick on the citizen's slip: "A citizen reported".
 //   5. The rows without a crew stay lit, without a tick. "Crews simulated" stays small at the foot.
 // Every time is the cue sheet's (./cues.ts); every number is round4's string; every word is loop.json's (say).
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
 import type { AgentId } from '../../../../../../../shared/types'
 import type { Part } from '../../../engine/parts'
 import type { SceneArgs } from '../../../engine/types'
@@ -28,7 +28,6 @@ import { Bar, RankList, Slip as KitSlip, Tick, type RankSlot } from '../../../ki
 import { PT, RULE_HEAD, TONE, WEIGHT, Words, est } from '../../../kit/plain'
 import { BccOnMap, CityNight } from './city'
 import { PriorityHead } from './formula'
-import { part as answers } from '../answers'
 import { Aside, CalledLabel, GEOM, Head, INK, LINE, Looked, ORDER, Row, SCALE, SLIP_H as OPEN_SLIP_H, X_PRIO, handAt, pieceAt, rowTexts, rowTop } from '../answers/table'
 import { AHEAD, COMPACT, CREW_T, CUES, FIGURE_AT, KEYS, LAND, LEN, MAP_IN, OPEN, SLIP, SORT, TRAVEL, tagOf } from './cues'
 
@@ -119,8 +118,29 @@ const tagEnd = (c: CrewRow) => tagX(c) + est(tagOf(c), PT.min, WEIGHT.head) + 12
 
 /** One row: press 6's row (ANSWER's Row: the agent, the place, the department and slot, the called mark) clipped to the list
  *  as it narrows; its two answers and factors leave; its priority (product and bar) slides from press 6's column to PRIO;
- *  then, once its crew has landed, the tick, the task and time, and the crew's tag. */
-function ListRow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number; kc: number; clip: string }) {
+ *  then, once its crew has landed, the tick, the task and time, and the crew's tag. Memoized (gate Q7): the caller passes the
+ *  row's own clock (rowClock), which holds still between the row's moving windows, so a still row is not drawn again. */
+const ListRow = memo(ListRowNow)
+/** The windows in which a row's drawing moves with t (besides the fold and the sort, which move kc and y): our slip's travel
+ *  (our row, and the row whose agent held it) and its crew's landing. */
+const WINDOWS: Record<string, [number, number][]> = Object.fromEntries(ROWS.map((r) => {
+  const w: [number, number][] = []
+  if (r.ours || r.key === LIFTER?.key) w.push([SLIP.at, SLIP.at + SLIP.dur])
+  const ci = CREW_OF[r.key]
+  if (ci !== undefined) w.push([CREW_T[ci].land, CREW_T[ci].land + LAND])
+  return [r.key, w.sort((a, b) => a[0] - b[0])]
+}))
+/** A row's clock: t inside one of its windows; between them, the end of the last window passed (or -1 before the first),
+ *  where every phase() of the row reads the same as at t. */
+function rowClock(key: string, t: number): number {
+  let held = -1
+  for (const [a, b] of WINDOWS[key] ?? []) {
+    if (t >= a && t <= b) return t
+    if (t > b) held = b
+  }
+  return held
+}
+function ListRowNow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number; kc: number; clip: string }) {
   const ci = CREW_OF[row.key]
   const crew = ci !== undefined ? CREWS[ci] : undefined
   const T = ci !== undefined ? CREW_T[ci] : undefined
@@ -212,10 +232,30 @@ function ListRow({ row, y, t, kc, clip }: { row: AnswerRow; y: number; t: number
  *  priority, BCC's hall. Right of the list, with a soft left edge. */
 function City({ a, t, uid }: { a: SceneArgs; t: number; uid: string }) {
   const k = phase(t, MAP_IN.at, MAP_IN.dur, 'out')
-  if (k <= 0) return null
+  const v = a.view
+  // Gate Q7: the map is mounted at the step's start and never changes; it arrives by a cover of press 6's own ground (its
+  // dark and its lamp) fading off it, so the 2,500 masked nodes are neither created nor repainted mid-step (fading the map's
+  // own opacity cost 40 to 90 ms a frame). Over the ground, the cover at 1 - k is the map at k.
+  return (
+    <g>
+      <CityLayer uid={uid} />
+      <Words x={1585} y={880} text={a.say('crews_label')} size={PT.min} tone="quiet" anchor="end" pace="off" />
+      {k < 1 && (
+        <g opacity={1 - k} clipPath={`url(#${uid}-cover)`}>
+          <rect x={v.x} y={v.y} width={v.w} height={v.h} fill={STAGE.machine.bg} />
+          <rect x={v.x} y={v.y} width={v.w} height={v.h} fill={`url(#${uid}-lamp)`} />
+        </g>
+      )}
+    </g>
+  )
+}
+
+/** The map's still layer (gate Q7): the ground, the 56 lights, the eight pools (about 2,450 cells) and BCC's hall never
+ *  change after they arrive, so they are drawn once and memoized; only the parent's opacity moves. */
+const CityLayer = memo(function CityLayer({ uid }: { uid: string }) {
   const B = onMap('bcc')
   return (
-    <g opacity={k}>
+    <g>
       <defs>
         <linearGradient id={`${uid}-edge`} x1={MAP.clip} x2={MAP.clip + 90} y1={0} y2={0} gradientUnits="userSpaceOnUse">
           <stop offset={0} stopColor="#fff" stopOpacity={0} /><stop offset={1} stopColor="#fff" stopOpacity={1} />
@@ -236,10 +276,9 @@ function City({ a, t, uid }: { a: SceneArgs; t: number; uid: string }) {
         })}
         <BccOnMap x={B.x} y={B.y} z={2.6 / 0.4} lit={1} />
       </g>
-      <Words x={1585} y={880} text={a.say('crews_label')} size={PT.min} tone="quiet" anchor="end" pace="off" />
     </g>
   )
-}
+})
 
 /** The chief under the map, and each crew: from him along an arc to its place (TRAVEL ms), set down there. */
 function Crews({ t, life }: { t: number; life: number }) {
@@ -285,8 +324,8 @@ function Crews({ t, life }: { t: number; life: number }) {
 
 function Scene(a: SceneArgs): ReactElement {
   const t = a.t
-  // Press 6's end frame, exactly, until the table starts to change.
-  if (t < OPEN) return <answers.Scene {...a} t={answers.len} step={0} />
+  // Press 6's end frame until the table starts to change: drawn by this scene itself (at k 0 every piece is ANSWER's; checked
+  // against press 6's end frame), so no tree is swapped at 500 ms (gate Q7: one mount, at the step's start).
   const kc = phase(t, COMPACT.at, COMPACT.dur, 'inOut')
   const ks = clamp01((t - SORT.at) / SORT.dur)
   const before = t < SORT.at
@@ -319,6 +358,8 @@ function Scene(a: SceneArgs): ReactElement {
           <rect x={v.x - 10} y={v.y - 10} width={Math.max(0, prioX - 10 - v.x + 10)} height={H.rule - 3 - v.y + 10} />
           <rect x={v.x - 10} y={H.rule + 3} width={v.w + 20} height={v.y + v.h - H.rule} />
         </clipPath>
+        {/* the map's region: what the cover of press 6's ground hides until the map arrives */}
+        <clipPath id={`${uid}-cover`}><rect x={MAP.clip - 2} y={v.y - 10} width={v.x + v.w - MAP.clip + 12} height={v.h + 20} /></clipPath>
         <radialGradient id={`${uid}-lamp`} cx="0.5" cy="0" r="0.9">
           <stop offset="0" stopColor={LAMP.warm} stopOpacity={0.08} />
           <stop offset="1" stopColor={LAMP.warm} stopOpacity={0} />
@@ -355,7 +396,7 @@ function Scene(a: SceneArgs): ReactElement {
         draw={(row, key, pos) => {
           // the two gaps open with the sort: each row eases in its share as it moves (pos.k: RankList's own ease)
           const dy = before ? 0 : (pos.k ?? ks) * gapsBefore(SORTED.indexOf(key)) * GAP
-          return <ListRow row={row} y={pos.y + dy} t={t} kc={kc} clip={uid} />
+          return <ListRow row={row} y={pos.y + dy} t={rowClock(key, t)} kc={kc} clip={uid} />
         }} />
 
       {/* our slip, the citizen's report, in Sanitation's hand (press 6) and back to our row */}

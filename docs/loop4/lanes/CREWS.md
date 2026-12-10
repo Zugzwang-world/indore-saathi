@@ -70,3 +70,13 @@ Done (loop4 merged):
 - 2, the formula: press 7 now draws its own copy of "Priority" and the formula with its legend (`cover/formula.tsx`, ANSWER's Formula's values at k 0), so it grows one size (30 to 32) and goes to full cream as it slides left; the legend's chip outline brightens with it. The `Head` at k 1e-4 is gone.
 - Opening at 500 ms against press 6's end frame: 0 pixels at 3% fuzz; exactly, 47 antialiased pixels, at most 9 of 255. Probe 5.2: pass, 5 landings, fastest 2,800 (needs 2,700). Length 15.4 s. Overlap at the end frame 0; words under 18 px at 1280x720: 0.
 - Frames `$OUT4/crews/r5-b5s2-1920-end.png`, `r5-b5s2-1280-end.png`, `r5-open-p6-end.png`, `r5-open-p7-500ms.png`, `r5-b5s2-640-backrow.png`; film `r5-b5s2-1920.mp4`.
+
+## Round 5, gate Q7 (hand-back 02:15 IST, 11 Dec)
+
+Measured on the production dev build (vite build + preview on 5616), `capture.mjs perf --beat 5 --step 2`, machine load average 50 to 110 (Blender, Java):
+- Before: work median 18.6 ms, p95 31, worst 224.4 (3,459 nodes; 2,456 of them are the eight GroundPools' cells).
+- What cost: (1) fading the masked map's opacity (2,500 nodes repainted each frame, 40 to 90 ms frames for 0.7 s); (2) the map and the tree swap mounting mid-step; (3) every row re-rendered every frame.
+- Done: the map's still layer (ground, 56 lights, pools, BCC) is one memoized component mounted at the step's start; it arrives by a cover of press 6's own ground (its dark and lamp, clipped to the map's region) fading off it, which over that ground is the same picture as the map at k. The rows are memoized on their own clock (t only inside their slip and crew-landing windows; held between). The opening is drawn by the scene itself from 0 ms (no swap from ANSWER's tree at 500 ms).
+- After, at the commit (d72c3fc): work median 6.8 and 9.9 ms (earlier runs 7.2, 6.7, 8.0, 9.1); p95 17.7 and 26.7; worst 46.4 and 149.1. 5.1 in the same minute: median 5, worst 25.4 (earlier 97.4).
+- Not inside: the worst. The heaviest window left is the 1 s fold (18 to 25 ms frames: all eight rows redraw with interpolated text sizes, moving clips and the dim lifting); the rest of the step runs at about 5 ms. Getting the fold under 12 ms would mean changing what shows (snapping sizes instead of growing them, or fading instead of folding).
+- Checks: the opening at 0 and 500 ms against press 6's end frame: 0 pixels at 3% fuzz (50 exactly). The end frame against round 4's: the list identical at 3% fuzz; the map differs in 194 pixels (the crews' idle pose and the chief's glow at a different life). Probe 5.2: pass (15.4 s, 5 landings, fastest 2,800 needs 2,700). Build passes.
