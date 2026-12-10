@@ -2,7 +2,7 @@
 // lamp, Gate 2 and the food court), and on its near ground CAST's people and things where SETS's anchors put them. A picture
 // of its state: it never reads the clock. Dusk to night is one set by its hour (SET_HOURS: dusk to night); the cast is the
 // set's children (under its foreground), and the set's lights and the scene's own share one bloom.
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import { AUTO_SEAT, Auto, Bin, BinBag, Car, Citizen, Crowd, VendorAtStall, Volunteer, guideAtGate, type Pose } from '../../cast'
 import type { Light } from '../../cast/people'
 import { idle } from '../../cast/people/acts'
@@ -78,21 +78,60 @@ const LITTER = [
 /** The dark road's cold: a blue shadow over the parking road while its lamp is dead (gone as the lamp is relit). */
 const COLD = '#0C1434'
 
+const at = (a: { x: number; y: number; s: number }, dx = 0) => ({ x: a.x + dx, y: a.y, s: sAt(a) })
+
+/** The standing cast's life clock steps this often (8 a second): their breath, a slow sway of the hip and a blink. */
+const STAND_STEP = 125
+
+/**
+ * EDGE, B16's frame budget: the near ground's standing cast, the vendors at their stalls and Gate 2's queue on foot, on
+ * a life clock that steps 8 times a second. Their idle (a breath over 3.6 s, a slow sway, a 140 ms blink) moves well
+ * under a pixel in a step, so it reads the same, and their rigs are drawn again on one frame in 7 instead of every
+ * frame (they were most of beat 1's work). The volunteer (her guiding arm), the cars (their brake lights), the auto's
+ * passenger and the two who report stay on the full clock.
+ */
+const Standing = memo(function Standing({ life }: { life: number }) {
+  return (
+    <>
+      {SPOT.stalls.map((a, i) => <VendorAtStall key={i} {...at(a)} life={life} seed={i + 1} bulb={1} light={IN_LIGHT.vendor} />)}
+      <Crowd {...at(SPOT.crowd)} count={6} rows={2} w={420} facing={1} seed={5} life={life} light={IN_LIGHT.crowd} />
+    </>
+  )
+})
+
+/** The food court's bins and the overflow at their feet (list 3, item 2): bags and litter while they are full, gone when
+ * sanitation has emptied them (beat 5). A picture of `heap` alone, so it is drawn again only when the heap changes. */
+const Bins = memo(function Bins({ heap }: { heap: number }) {
+  return (
+    <>
+      <Bin {...at(SPOT.bins, 12)} full={heap} />
+      <Bin {...at(SPOT.bins, 34)} full={heap * 0.8} />
+      {heap > 0.3 && (
+        <g opacity={Math.min(1, (heap - 0.3) / 0.4)}>
+          <BinBag x={SPOT.bins.x - 2} y={SPOT.bins.y + 8} s={sAt(SPOT.bins) * 1.05} r={-14} />
+          <BinBag x={SPOT.bins.x + 74} y={SPOT.bins.y + 10} s={sAt(SPOT.bins) * 0.95} r={18} />
+          {LITTER.map((l, i) => (
+            <rect key={i} x={SPOT.bins.x + l.x} y={SPOT.bins.y + l.y} width={l.w} height={l.w * 0.6} rx={1} fill={l.c} opacity={0.85} transform={`rotate(${l.r} ${SPOT.bins.x + l.x} ${SPOT.bins.y + l.y})`} />
+          ))}
+        </g>
+      )}
+    </>
+  )
+})
+
 export function Bcc(s: BccState) {
   const n = Math.max(0, Math.min(1, s.night))
   const posed = (w: Who | undefined, seed: number): Pose | undefined => (w ? { ...idle(s.life, seed), ...w.pose } : undefined)
   const rollCars = s.rollCars ?? s.roll
   const brake = (i: number) => (s.brakes !== undefined ? s.brakes : rollCars > 4 ? 0 : 1) * (0.6 + 0.4 * Math.max(0, sway(40 + i, s.life, 0.6)))
   const set = { calm: s.calm ?? 0, lamp: s.lamp, view: s.view }
-  const at = (a: { x: number; y: number; s: number }, dx = 0) => ({ x: a.x + dx, y: a.y, s: sAt(a) })
   const hour = SET_HOURS.dusk + (SET_HOURS.night - SET_HOURS.dusk) * n
   return (
     <g>
       <BccSet hour={hour} uid={s.uid ?? 's1'} {...set} stalls={false}>
       <Layer depth={DEPTH.near}>
         {/* The places filled: a vendor at each stall, the queue on foot for Gate 2 and the volunteer guiding it in. */}
-        {SPOT.stalls.map((a, i) => <VendorAtStall key={i} {...at(a)} life={s.life} seed={i + 1} bulb={1} light={IN_LIGHT.vendor} />)}
-        <Crowd {...at(SPOT.crowd)} count={6} rows={2} w={420} facing={1} seed={5} life={s.life} light={IN_LIGHT.crowd} />
+        <Standing life={Math.floor(s.life / STAND_STEP) * STAND_STEP} />
         <Volunteer {...at(SPOT.volunteer)} pose={guideAtGate(s.life, 2)} light={IN_LIGHT.volunteer} />
         {/* the dark road, cold blue while its lamp is out */}
         <defs>
@@ -120,19 +159,7 @@ export function Bcc(s: BccState) {
         <Auto {...at(SPOT.auto, s.roll)} lights={0.4 + 0.6 * n}>
           {s.passenger && <Citizen who="auto" x={AUTO_SEAT.x + (s.passenger.dx ?? 0)} y={AUTO_SEAT.y} s={1} pose={posed(s.passenger, 17)} light={s.passenger.light ?? IN_LIGHT.passenger} />}
         </Auto>
-        <Bin {...at(SPOT.bins, 12)} full={s.heap} />
-        <Bin {...at(SPOT.bins, 34)} full={s.heap * 0.8} />
-        {/* The overflow on the ground (list 3, item 2): bags and litter at the bins' feet while they are full; gone when
-            sanitation has emptied them (beat 5). */}
-        {s.heap > 0.3 && (
-          <g opacity={Math.min(1, (s.heap - 0.3) / 0.4)}>
-            <BinBag x={SPOT.bins.x - 2} y={SPOT.bins.y + 8} s={sAt(SPOT.bins) * 1.05} r={-14} />
-            <BinBag x={SPOT.bins.x + 74} y={SPOT.bins.y + 10} s={sAt(SPOT.bins) * 0.95} r={18} />
-            {LITTER.map((l, i) => (
-              <rect key={i} x={SPOT.bins.x + l.x} y={SPOT.bins.y + l.y} width={l.w} height={l.w * 0.6} rx={1} fill={l.c} opacity={0.85} transform={`rotate(${l.r} ${SPOT.bins.x + l.x} ${SPOT.bins.y + l.y})`} />
-            ))}
-          </g>
-        )}
+        <Bins heap={s.heap} />
         {s.man && <Citizen who="foodcourt" {...at(SPOT.man, s.man.dx)} pose={posed(s.man, 11)} light={s.man.light ?? IN_LIGHT.man} />}
         {s.woman && <Citizen who="road" {...at(SPOT.woman, s.woman.dx)} s={sAt(SPOT.woman) * CHEAT} pose={posed(s.woman, 23)} light={s.woman.light ?? IN_LIGHT.woman} />}
         {s.add}

@@ -2,6 +2,16 @@
 
 Built from `docs/briefs/B16-loop-round-4.md` ("Presses 0 to 3", R79, R81, C71, C78, "The word budget", "Pacing", appendix A). Owns `loop/scenes/b1/`, `b2/`, `b3/`, `loop/Arrival.tsx`, `loop/Future.tsx`, `loop/future.css`, `loop/future-art.tsx`.
 
+## Round 4 (the frame budget on 1.1 and 1.2; the lead's list, 01:56)
+
+Measured on a production build of the dev page (`capture.mjs perf --beat 1`, 1920x1080) with the machine at a load average of 47 to 103 on 10 cores.
+
+- Before (loop4 at 8a9fbe8): 1.1 work median 30.8 ms (14.2 in the lead's run), worst 286; 1.2 median 22.7, worst 104. Split: React's render was about 7 ms a frame, the rest style and paint.
+- The cost was the near ground's standing cast: the four vendors and Gate 2's queue of six, whose rigs were drawn again every frame for an idle (breath over 3.6 s, a slow hip sway, a blink) that moves under a pixel. `b1/bcc.tsx` now draws them in a memoized `Standing` on a life clock stepped at 125 ms (8 a second), so they are drawn on one frame in 7; the bins and their overflow are a memoized `Bins` of `heap` alone. The volunteer's guiding arm, the cars' brake lights, the auto's passenger, the man and the woman stay on the full clock. Render went from about 7 ms to 4.
+- After, two runs: 1.1 work median **10.9 and 10.1 ms**; 1.2 **11.3 and 12.2 ms** (two more runs with the agents also stepped: 11.3 and 12.1, no gain, so reverted). Worst 112 to 212 (1.1) and 77 to 166 (1.2): **over 33**, and the gaps show it is the machine (366 of 453 frames over 33 ms on 1.1 in every run, before and after).
+- What is left on 1.2 is paint, not React: the camera pushes in, eases out twice and drifts over the held end, so the whole picture is repainted every frame. Cutting it means a still camera or a lighter set, which changes what shows, so I stopped there (the lead's rule).
+- The picture: 1.2's end frame is byte-equal before and after; 1.1's differs in 143 pixels (the queue's and a vendor's idle a 125 ms step apart); the arrival-to-1.1 sheet (12 frames) differs in 139 pixels, all edges of the same figures. Lengths 7.5 s and 9.2 s; `pace.mjs --steps 1.1,1.2` passes; `npm run build` passes. Beat 6's closes draws the same `Bcc`, so its standing cast steps the same way.
+
 ## Round 3 (the lead's list, 00:56: the strangers' reads)
 
 Lengths unchanged (45.9 s); `pace.mjs` passes on 1.2 and 3.1; `check.mjs --words` passes; build passes.
