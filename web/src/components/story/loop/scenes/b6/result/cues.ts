@@ -17,7 +17,7 @@ const MARGIN = 200
 /** Lays cues end to end under the pacing rule as kit/info.tsx's paceOf reads it: gaps are landing to landing (a cue lands
  *  at at + dur); each cue starts once the one before has landed (one thing at a time) and lands once that one has had its
  *  read time (rows of one table: the first row its read time, later rows 1.4 s; a travel carries, it starts none). */
-export function lay(start: number, drafts: Draft[]): Item[] {
+export function lay(start: number, drafts: Draft[], margin = MARGIN): Item[] {
   const out: Item[] = []
   const seen = new Set<string>()
   let land = start, need = 0
@@ -26,11 +26,13 @@ export function lay(start: number, drafts: Draft[]): Item[] {
     out.push({ ...d, at })
     land = at + d.dur
     const laterRow = d.kind === 'row' && !!d.table && seen.has(d.table)
-    need = d.off || d.kind === 'travel' ? 0 : (laterRow ? PACE.row : readMs(d.words)) + MARGIN
+    need = d.off || d.kind === 'travel' ? 0 : (laterRow ? PACE.row : readMs(bare(d.words))) + margin
     if (d.kind === 'row' && d.table) seen.add(d.table)
   }
   return out
 }
+/** Signs are not words (the probe since 00:25, KIT's readMs from 01:05): × = · → ÷ + − are read with their numbers. */
+export const bare = (w: string) => w.replace(/[×=·→÷+−]/g, ' ')
 /** When the last arrival ends (ms). */
 export const lastOf = (cues: Cue[]) => cues.reduce((m, c) => Math.max(m, c.at + c.dur), 0)
 
@@ -80,11 +82,14 @@ export const W = {
   named: tileWords('named'),
   fix: tileWords('fix'),
   reports: `${c.n_reports} ${s6('cost_reports')}`,
-  marks: [s6('cost_hear'), s6('cost_claude'), s6('cost_voice'), s6('cost_ledger')].join(' '),
+  ledger: s6('cost_ledger'),
   usd: `÷ ${c.n_reports} = ${c.per_report_usd} ${s6('cost_usd')}`,
-  rate: `${c.per_report_usd} ${s6('cost_usd')} × ${c.rate} ${COST_RATE}, ${R.cost.rate_date}`,
-  inr: `= ₹${c.per_report_inr} ${s6('cost_per_query')} ${s6('cost_under')}`,
-  month: `× ${c.volume} ${s6('cost_month')} = ${s6('cost_about')} ₹${c.monthly_inr} ${s6('cost_a_month')}`,
+  /** line 2, as it lands: the carried 0.0132, × the rate, = ₹1.22 per query (the rate's date and the note under ₹1.22
+   *  land with the last line, on the hold) */
+  inr: `${c.per_report_usd} × ${c.rate} = ₹${c.per_report_inr} ${s6('cost_per_query')}`,
+  rate: `${COST_RATE}, ${R.cost.rate_date}`,
+  under: s6('cost_under'),
+  month: `₹${c.per_report_inr} × ${c.volume} ${s6('cost_month')} = ${s6('cost_about')} ₹${c.monthly_inr} ${s6('cost_a_month')}`,
 }
 
 /** A tile's drawing first (the voice note travels phone to pin; the two bars grow), then KIT's Tile lands whole over its
@@ -92,30 +97,25 @@ export const W = {
 export const TILE_PRE = 900
 export const TILE_DUR = TILE_PRE + 500
 
-/** The step's cues, in order. */
+/** The step's cues, in order (budget, lead 00:28: 6.2 at most 17 s at rate 1). The three tiles are rows of one table
+ *  (lead 00:34): tile 1 is read in full, tiles 2 and 3 land 1.4 s apart. Each line of the cost sum has its full read time;
+ *  the strip, the rate's date and the note under ₹1.22 land with the last line, so the 2 s rest follows them. */
 export const ITEMS: Item[] = lay(0, [
-  // the calm street comes up behind, dimmed, while the ring settles back into its thumbnail (the engine's 900 ms)
-  { id: 'street', kind: 'shape', dur: 900, words: '' },
-  // the ground it all stands on, along the bottom
-  { id: 'basis', kind: 'text', dur: 500, words: W.basis },
-  // tile 1: a voice note travels from the phone along the line to the pin; 2.6 s lands where it arrives
-  { id: 'pin', kind: 'number', dur: TILE_DUR, words: W.pin },
-  // tile 2: two bars grow in proportion, each figure landing at its bar's end
-  { id: 'named', kind: 'number', dur: TILE_DUR, words: W.named },
+  // the calm street comes up behind, dimmed (a shape; tile 1's drawing starts with it)
+  { id: 'street', kind: 'shape', dur: 0, words: '' },
+  // tile 1: a voice note travels from the phone along the line to the pin; the tile lands whole as it arrives
+  { id: 'pin', kind: 'row', table: 'tiles', dur: TILE_DUR, words: W.pin },
+  // tile 2: two bars grow in proportion, then the tile lands
+  { id: 'named', kind: 'row', table: 'tiles', dur: TILE_DUR, words: W.named },
   // tile 3: the same, first come first served against the chief's plan
-  { id: 'fix', kind: 'number', dur: TILE_DUR, words: W.fix },
-  // the cost: thirty report slips, and the three things each one goes through, and the ledger
-  { id: 'reports', kind: 'text', dur: 700, words: `${W.reports} ${W.marks}` },
-  // the thirty slips stream through speech to text, Claude and voice into the ledger
-  { id: 'stream', kind: 'travel', dur: 1500, words: '' },
-  // what the ledger took, divided by thirty: the cost of one report in dollars
-  { id: 'usd', kind: 'number', dur: 700, words: W.usd },
-  // times the rupee rate (the file's date)
-  { id: 'rate', kind: 'number', dur: 600, words: W.rate },
-  // = ₹1.22 per query: the largest figure on the screen; under it, what it counts
+  { id: 'fix', kind: 'row', table: 'tiles', dur: TILE_DUR, words: W.fix },
+  // cost line 1: thirty slips stream through the three marks into the ledger (a 900 ms travel inside the cue), then
+  // "30 test reports", "spend ledger" and "÷ 30 = 0.0132 USD" land together
+  { id: 'usd', kind: 'number', dur: 1600, words: `${W.reports} ${W.ledger} ${W.usd}` },
+  // cost line 2: 0.0132 × 92.48 = ₹1.22 per query, the largest figure on the screen
   { id: 'inr', kind: 'number', dur: 800, words: W.inr },
-  // times an assumed volume: a month
-  { id: 'month', kind: 'number', dur: 700, words: W.month },
+  // cost line 3 with the hold's small print: the month, the rate's date, the note under ₹1.22, the strip
+  { id: 'month', kind: 'number', dur: 700, words: [W.month, W.rate, W.under, W.basis].join(' ') },
 ])
 
 export const AT: Record<string, number> = Object.fromEntries(ITEMS.map((x) => [x.id, x.at]))
@@ -125,5 +125,6 @@ export const DUR: Record<string, number> = Object.fromEntries(ITEMS.map((x) => [
 export const SHEET: CueSheet = {
   id: 'result',
   len: Math.ceil((lastOf(ITEMS) + 2000) / 100) * 100,
-  cues: ITEMS.map(({ id: _id, gap: _gap, ...cue }) => ({ ...cue, note: _id })),
+  // the words as the rule reads them: signs are not words (bare), so paceOf agrees with pace.mjs before KIT matches it
+  cues: ITEMS.map(({ id: _id, gap: _gap, ...cue }) => ({ ...cue, words: bare(cue.words).replace(/\s+/g, " ").trim(), note: _id })),
 }

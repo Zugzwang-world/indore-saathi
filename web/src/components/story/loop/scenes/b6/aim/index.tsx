@@ -16,7 +16,7 @@ import { AT, DUR, NOW, PAIRS, SHEET, THEN } from './cues'
 
 /** The aim's places (stage units): a panel in front of the stepped-back result, two columns and an arrow between. */
 const PANEL = { x: 110, y: 70, w: 1380, h: 780 }
-const COL = { now: 410, then: 1200, arrow: [688, 890] as const }
+const COL = { now: 400, then: 1180, arrow: [668, 866] as const }
 const HEAD_Y = 296
 const ROW_Y = [470, 615, 760]
 const SIZE = 50
@@ -36,31 +36,33 @@ function Arrow({ y, t, at, dur = 300 }: { y: number; t: number; at: number; dur?
 }
 
 function Scene({ t, life, view, uid, fig, say, summit }: SceneArgs): ReactElement {
-  const back = write(t, AT.back, DUR.back)
+  const back = write(t, 0, 500) // the result steps back as "Our aim" writes in
   const s = 1 - 0.06 * back
-  const head = AT.head + DUR.head - 450 // the heads write in together and land with the cue
-  const lit = write(t, head + 450, 600) // 2036 lights once it is written
+  const head = AT.head + DUR.head - 450 // "Our aim", the table's header row
+  const p1 = AT.pair1 + DUR.pair1 // the column heads land with the first pair
+  const years = p1 - 450
+  const lit = write(t, p1, 600) // 2036 lights once it is written
   return (
     <g>
       <Street life={life} view={view} uid={uid} fig={fig} summit={summit} k={1} dim={0.55 + 0.15 * back} />
       {/* press 9's result, stepped back: quieter and a little further away, still there */}
       <g transform={`translate(800 470) scale(${s.toFixed(4)}) translate(-800 -470)`}>
         {/* carried from press 9, not read again (the probe skips it) */}
-        <g data-pace="off"><Board t={RESULT.len} say={say} o={1 - 0.96 * back} /></g>
+        <g data-pace="off"><Board t={RESULT.len} say={say} o={1 - 0.96 * back} carried /></g>
       </g>
       <g opacity={back}>
         <rect x={PANEL.x} y={PANEL.y} width={PANEL.w} height={PANEL.h} rx={22} fill={alpha('#0c0a18', 0.93)} stroke={alpha(C.fg, 0.14)} strokeWidth={2} />
       </g>
       {/* "Our aim", small, and the two years: this year, and 2036 lighting */}
-      <Cell t={t} at={head} dur={450} x={800} y={PANEL.y + 92} text={say('aim')} size={PT.body} weight={WEIGHT.head} tone="bright" anchor="middle" />
-      <Cell t={t} at={head} dur={450} x={COL.now} y={HEAD_Y} text={NOW} size={PT.title} weight={900} tone="quiet" anchor="middle" />
-      {t >= head && (
+      <Cell t={t} at={head} dur={450} x={800} y={PANEL.y + 92} text={say('aim')} size={PT.body} weight={WEIGHT.head} tone="bright" anchor="middle" pace="row" />
+      <Cell t={t} at={years} dur={450} x={COL.now} y={HEAD_Y} text={NOW} size={PT.title} weight={900} tone="quiet" anchor="middle" pace="row" />
+      {t >= years && (
         <g>
           <rect x={COL.then - 110} y={HEAD_Y - 62} width={220} height={82} rx={16} fill={alpha(C.accent, 0.16 * lit)} />
-          <Cell t={t} at={head} dur={450} x={COL.then} y={HEAD_Y} text={THEN} size={PT.title} weight={900} anchor="middle" fill={lit > 0.5 ? C.accent : C.fg} />
+          <Cell t={t} at={years} dur={450} x={COL.then} y={HEAD_Y} text={THEN} size={PT.title} weight={900} anchor="middle" fill={lit > 0.5 ? C.accent : C.fg} pace="row" />
         </g>
       )}
-      <line x1={PANEL.x + 60} x2={PANEL.x + PANEL.w - 60} y1={HEAD_Y + 36} y2={HEAD_Y + 36} stroke={alpha(C.fg, 0.2)} strokeWidth={2} opacity={write(t, head, 450)} />
+      <line x1={PANEL.x + 60} x2={PANEL.x + PANEL.w - 60} y1={HEAD_Y + 36} y2={HEAD_Y + 36} stroke={alpha(C.fg, 0.2)} strokeWidth={2} opacity={write(t, years, 450)} />
       {PAIRS.map(([a, b], i) => {
         const at = AT[`pair${i + 1}`]
         const land = at + DUR[`pair${i + 1}`]
@@ -82,9 +84,9 @@ function Scene({ t, life, view, uid, fig, say, summit }: SceneArgs): ReactElemen
 export const part: Part = {
   id: 'aim',
   len: SHEET.len,
-  keys: [AT.head + DUR.head, AT.pair3 + DUR.pair3, SHEET.len],
+  keys: [AT.pair1 + DUR.pair1, AT.pair3 + DUR.pair3, SHEET.len],
   figureAt: AT.pair3 + DUR.pair3,
   // 2036 lights on the loop's year row as the aim opens (the store keeps it for the closing page, which lights all three)
-  ring: { large: false, yearsLit: { at: AT.head + DUR.head, dur: 600, to: 3 } },
+  ring: { large: false, yearsLit: { at: AT.pair1 + DUR.pair1, dur: 600, to: 3 } },
   Scene,
 }
