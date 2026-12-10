@@ -64,6 +64,8 @@ Branch `worktree-agent-a718e6eb368d52e94`, commit `165607a`. `uv run scripts/loo
 3. "since yesterday" kept.
 4. [D] (the lead, from the stranger's read of press 2: the slide never said what the 18 feed into) beat 2's `end`: "{{SIGNALS_N}} signals for the models. Every report becomes the same {{SIGNALS_N}}."
 
+5. [D] (HIST through the lead, 17:44) beat 3's `rain`: "Rain the day before" (the cell is rain_1d; "Rain" read as rain that evening). `dry` and `monsoon_w` kept.
+
 ## Open
 
 - After the lead says the old scenes are gone (about 18:40): remove B14's unused labels from loop.json (grep the scenes first), keep `say()` from throwing.
