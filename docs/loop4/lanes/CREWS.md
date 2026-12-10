@@ -26,3 +26,19 @@ Calls (one line each):
 Open:
 - Check the opening against ANSWER's real end frame when it lands (the baseline assumption above).
 - Words: none missing; every word is from loop.json beat 5 (header, priority, fix_tag, ahead, citizen, crews_label, dept_*) and round4 (short, from, fix_s). The unit "h" after fix_s is typed in the scene.
+
+## Round 1 list, items 1 to 5 (hand-back 00:50 IST, 11 Dec)
+
+Done (on ANSWER's final press 6, loop4 9c38b11):
+- 1, the opening: press 7 draws ANSWER's part at its length until 500 ms, then its own frame, pixel-identical in the scene area (ImageMagick AE 0 at 3% fuzz, 1920x1080, press 6's end vs press 7 at 500 ms). From there, one thing at a time: 500-1500 the two questions and the two answer columns fold under the priority as it slides left over them (each row's sum and bar carried from press 6's column), the factors, "Looks real", the aside and "Called up tonight" leave, the dimmed rows light up and line 2 brightens; 1500-2400 our slip travels from Sanitation's raised hand to our row's crew column and the arm comes down (the dashed outline stays beside our place); 2400-3100 the city of lights; 3100-4600 the sort. The severity chips and the open slips carry over (they are the row labels).
+- 2, length: 15.4 s at rate 1 (was 16.2). The header no longer lands (it is carried); `paceOf(CUES)` []; `pace.mjs --steps 5.2` pass, 5 landings, fastest gap 2,800 (needs 2,700).
+- 3, "Placed ahead": a bracket in the chief's green along rows 1 to 3 at the list's left, closed by the line under the third row, the label at its foot.
+- 4, the tag: `fix_tag` is now "to fix", drawn after the hours: "2.1 h to fix" (press 6's own question, "Hours to fix?"), bold. Line 2 (department, chip, slot) brightens to 0.95 of the cream as the table makes room. `check.mjs --words` pass.
+- 5, the map: each crewed row's line runs unbroken and bright from the end of its tag to its crew standing at its place (amber for ours, the chief's green for the others); places without a crew stay plain glows; no place names.
+- Frames: `$OUT4/crews/r2-b5s2-1920-end.png`, `r2-b5s2-1280-end.png`, `r2-b5s2-1280-sheet.png`, film `r2-b5s2-1920.mp4`. Overlap at the end frame: 0. Words under 18 px at 1280x720: 0.
+
+Calls:
+- The row's pieces (place, open slips, our outline, badge words, department, chip, slot) are drawn in press 7 from ANSWER's `pieceAt`, and ANSWER's `Row` draws only the band, the called edge and the agent (`land.row` at infinity). Row's words carry data-pace="row", and carried words that move in the sort would land again.
+- A dimmed row's dim is in the fill, not the opacity: the probe reads opacity, and a carried word that brightens would read as a landing.
+- Our slip goes to our row's crew column, where the crew's tick lands on it ("our row's tick carries the report slip"); its dashed outline stays beside our place (ANSWER's meaning: the report we follow was counted here).
+- RankList's new gap slots (KIT, 00:30) not used: the row offsets already work.
