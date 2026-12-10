@@ -195,7 +195,9 @@ async function frame(page, name, opts = {}) {
   if (sw.sw > sw.iw + 1) check('Q7', `${name}: no sideways scroll`, false, `scrollWidth ${sw.sw} at ${sw.iw}`, rel);
   check('Q5', `${name}: the model's label shows`, MODEL_LABEL_RX.test(visible), (visible.match(/Simulated history[^|]*/) || ['missing'])[0], rel);
   const shown = REPORT_CUES.filter((cs) => cs.some((c) => visible.includes(c))).length;
-  if (shown >= 2) check('Q5', `${name}: the three reports show (${shown} of 3), so "Sample reports" shows`, /Sample reports/.test(visible), (visible.match(/Sample reports[^|]*/) || ['missing'])[0], rel);
+  // "Sample reports" may wrap over two lines (1.2's tag, B16 01:28): the lead's reading in Q3 (the same words, whole in
+  // reading order across runs) holds here too.
+  if (shown >= 2) check('Q5', `${name}: the three reports show (${shown} of 3), so "Sample reports" shows`, /Sample( \|)? reports/.test(visible), (visible.match(/Sample( \|)? reports[^|]*/) || ['missing'])[0], rel);
   if (draw.ten || draw.beads) check('Q2', `${name}: drawings Q2 names, found by shape (for the eye)`, null, draw.where.join('; '), rel);
   frames.set(name, f);
   return f;
