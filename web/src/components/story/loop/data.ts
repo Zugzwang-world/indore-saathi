@@ -144,7 +144,9 @@ export interface HistRow {
   week: number
   /** Reports of this kind at this place in this slot that night (the row's target). null on tonight's row. */
   night: number | null
-  /** Which cells are real things: 'place' | 'date' | 'festival' | 'event'. */
+  /** Which cells are real things: 'place' | 'date' | 'festival' | 'venue'. 'venue' (FIGS, 17:40, the lead's call): on an
+   *  event night only the venue's name ("BCC" in "Event at BCC") is real; the event itself is the simulator's draw, so its
+   *  size is never highlighted. */
   real: string[]
   /** The sample words for column one (loop.json beat 3 `words_N`; tonight's: the bins report's own); the simulator
    *  stores no sentence. */

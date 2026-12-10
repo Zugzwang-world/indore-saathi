@@ -12,7 +12,7 @@
       "id": "summit",
       "stop": 0,
       "title": "Summit night at BCC",
-      "says": "On summit night three people at BCC report three different problems, and one chief hands each to the right AI agents.",
+      "says": "On summit night three people at BCC report three different problems, and one chief hands each to its AI agents.",
       "labels": {
         "place": "BCC, summit night",
         "date": "{{SUMMIT_DATE}}",
@@ -251,6 +251,7 @@
         "crowd90": "About {{PLAN_DAY90_CROWD}} crowd reports from {{PLAN_DAY90_CROWD_FROM}}",
         "crowd": "Crowd at BCC: {{PLAN_DAY90_CROWD_TIMES}} times a usual evening",
         "garbage": "Garbage: {{PLAN_DAY90_GARBAGE_TIMES}} times",
+        "garbage_lead": "Garbage: {{PLAN_DAY90_GARBAGE_TIMES}} times a usual evening",
         "light": "A light out: {{PLAN_DAY90_LIGHT_TIMES}} times the women's safety reports",
         "traffic": "Traffic: {{PLAN_DAY90_TRAFFIC_TIMES}} times",
         "safety": "Women's safety: a little more",
