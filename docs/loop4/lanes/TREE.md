@@ -1,37 +1,43 @@
 # B16 TREE lane
 
-Built from [docs/briefs/B16-loop-round-4.md](../../briefs/B16-loop-round-4.md), presses 4 and 5 (R72, R73, R74, R79, R81, "Five rules", "The word budget", "Pacing", "The infographic kit", appendices A and B), with [LANES.md](../LANES.md). Owns `web/src/components/story/loop/scenes/b4/` only. Port 5604. Frames and films in `$OUT4/tree/` (`OUT4=/Users/hrishikesh/code/indore-saathi/.claude/worktrees/loop4/out/loop-4`).
+Built from [docs/briefs/B16-loop-round-4.md](../../briefs/B16-loop-round-4.md), presses 4 and 5 (R72, R73, R74, R79, R81, "Five rules", "The word budget", "Pacing", "The infographic kit", appendices A and B), with [LANES.md](../LANES.md), then the lead's round 1 list (items 1 to 5, 11 Dec 00:28 and 00:38). Owns `web/src/components/story/loop/scenes/b4/` only, and this round beat 4's words in `web/content/story/loop.json`. Port 5604. Frames and films in `$OUT4/tree/` (`OUT4=/Users/hrishikesh/code/indore-saathi/.claude/worktrees/loop4/out/loop-4`).
 
 ## What is there
 
-- `b4/cues.ts`: the two cue sheets (`ONE`, `CLIMB`), written first. No time is typed: each cue starts when the pacing rule lets it (the last cue's end plus its read time), so a word changed in loop.json moves everything after it. The scenes read every time from here. `PACE` = `paceOf` of both: `[]`.
-- `b4/tree.tsx`: round 3's tree kept as drawn (the layout, the elbows, the leaders, the faint tree), moved under the taller strip; levels 1 to 5 are 122 apart so each gauge's tick words and the next gauge never meet; the leaf level 78 below.
-- `b4/one.tsx`, step `one-tree` (40.9 s): the faint tree draws; the strip lands (Tonight · BCC Food Court · bins · 18:00 to 21:00, and the three counts as report slips, earlier faint, tonight's bright: 0 + 1 = 1, 3 + 1 = 4, 1 + 1 = 2, with their numbers and short names); the five gauges land with their ticks ("more than 9" ...), one per check, level with its box, one scale 0 to 12. Then per check: the box lights, its count lights on the strip, tonight's value flies (Fly) from the strip to the gauge, the marker drops on its side of the tick and Yes or No lights, the branch lights to the next box; earlier gauges step back. The leaf fills, three faint copies of the tree gather behind it ("many trees, added"), and the answer flies from the leaf: "0.20 reports expected here tonight", "0.18 before the report" faint under it.
-- `b4/climb.tsx`, step `climb` (32.4 s): press 4 steps back into the left third (its words fade, its drawing stays, dim); 0.20 flies into the sum and lands as 0.203 "reports expected"; × 2 "severity" with its origin (the seven departments' weights, two lines, Sanitation's lit, a line up to "severity"); × 1.2 "open here" with our one report slip under it; = 0.49 "priority"; the sum before the report, stepped back (0.180 × 2 × 1.0 = 0.36); the chief's list with "56 places × 7 departments × 6 time slots = 2,352 rows" once, the real rows 43 to 46 and 66 to 70 (FIGS's `climb.moves`), the 19 between folded; our bar grows 0.36 to 0.49; our row climbs (RankList, held, `first` 43), the rows between make way one each, the rank ticks 69 to 45.
-- `b4/index.tsx`: the module (`one-tree`, `climb`), the backdrop. `models.tsx` is deleted.
+- `b4/cues.ts`: the two cue sheets (`ONE`, `CLIMB`), written first. No time is typed: each cue starts when the pacing rule lets it, so a word changed in loop.json moves everything after it. A `tail` cue runs in the end of the read time before it and lands as that read time ends, never before. The scenes read every time from here. `PACE` = `paceOf` of both: `[]`.
+- `b4/tree.tsx`: round 3's tree kept as drawn, under the taller strip; levels 1 to 5 are 122 apart, the leaf level 78 below.
+- `b4/one.tsx`, step `one-tree`, 21.6 s: the faint tree and the five gauges' bare scales draw as the strip lands, one landing: "Bin reports · BCC Food Court" and the three counts as report slips (earlier faint, tonight's bright) with their numbers and two-word names, "7 evenings" 1, "28 evenings" 4, "7 days" 2. Then five checks, one landing each: tonight's value flies from its count on the strip to the gauge (900 ms, in the end of the read time before it), and the row's count name (above the scale's left end), its threshold under the tick ("more than 9" on the first, the number alone after), the value and Yes or No land together as the branch arrives at the next box. Then faint copies of the tree gather into a stack and 0.20 rises out of it to its place: "many trees, added" at the stack, "0.20 reports expected tonight", "0.18 without tonight's report" with tonight's bright slip, one landing.
+- `b4/climb.tsx`, step `climb`, 11.5 s: press 4 steps back to the top left (its words fade, its drawing stays, dim) as 0.20 travels into the sum. The whole sum lands as one with the sum before it: 0.203 "reports expected" × 2 "severity" (sliding up from Sanitation's lit weight among the seven departments') × 1.2 "open here" (from our report slip) = 0.49 "priority", and "before" 0.180 × 2 × 1.0 = 0.36, faint. Then "The chief's list" with our row at 69, 0.36 among its real neighbours (43 to 46 and 66 to 70, the rows between folded). Our bar grows to 0.49 as the row climbs (RankList, held), the rows between make way, the rank ticks 69 to 45; it lands with a faint amber 69 in the margin at the trail's foot and the list's size, "56 places × 7 departments × 6 slots = 2,352 rows". The step's title is "{{BINS_EXPECTED_AFTER}} moves the chief's list" (0.20, a fig key).
+- `b4/index.tsx`: the module (`one-tree`, `climb`), the backdrop.
 
 ## Calls (one line each)
 
-- [D] The pacing rule decides the length, not the brief's targets: with the brief's words the floor is about 41 s and 32 s (the strip alone is 26 words, 8.7 s of read time; the five ticks 15 words, 5.4 s; each check 3.5 s). The lead chooses what to cut; see "For the lead".
-- [D] The five gauges land at once with the tree (their ticks are the tree's thresholds, one landing) and light one at a time; per-check landings would add about 4 s.
-- [D] Tonight's value sits at the gauge's left end (valueLabel '' and my own Words), not under the marker: under the marker (y + 62) it fell on the next gauge's tick words ("2" over "more than 2"). KIT request below.
-- [D] Every word of the strip lands at once as its slips settle (the probe reads runs 150 ms apart as separate landings); the "·" in loop.json's `strip` is drawn as a thin rule, not read.
-- [D] On press 5 the neighbours' rows and the six unlit department weights are `data-pace="off"`: context, read during the climb and the hold; our row, the header, the product and Sanitation's weight are read. Their cues are marked `off` in the sheet.
-- [D] The sum's factors land at the cue sheet's times through a warp of the kit's even `step`, and inside each landing the value, the sign and the name settle in the same 100 ms (the probe read them as three landings 200 ms apart). The before sum lands whole in 100 ms.
-- [D] Our row is drawn at 0.9 while it climbs, so all its words land together when it stops (the probe keys a run by its place; a slow glide makes each word settle on a different frame).
-- [D] Press 5 keeps the climb on the end frame: a thin amber trail in the list's left margin from our row's old place (the 69 row) up to 45, with an arrowhead; no words (the rows' own ranks say 69 and 45).
-- [D] Department names come from beat 1's `agent_<id>`; slots from words.ts `hoursOf`; "2,352" from fig('SUMMIT_RANK_OF') (B15's key, the same figure); counts and ranks are the files' integers.
-- [D] Word budget: press 4's end frame has 38 words outside the gauge rows (cells); press 5's has 36 outside the list's rows and the severity row.
+- [D] Round 1 item 1 (34 s): a travel may run in the last 900 ms of the read time before it (`tail`), landing as the read time ends; paceOf and the probe both allow it, and it is what brings five checks to 2.4 to 3.0 s each with their count names on.
+- [D] A check is one landing: count name, threshold, value and Yes or No, as the value arrives (cue kind `text`, 900 ms, the fly inside it). The branch lights with it.
+- [D] Count names "7 evenings", "28 evenings", "7 days" (the slot is 18:00 to 21:00, an evening; c7_place is any hour): two words each, the same on the strip and on the gauge rows; "Here," and the slot's hours are gone, the strip's heading is "Bin reports · BCC Food Court".
+- [D] "more than" is written once, on the first gauge; the other four write the number alone under their tick. Thresholds and row names at PT.body, plain tone (the back row's item 3).
+- [D] The five gauge rows are one table (`data-pace="row"`: the same columns, count, value, scale with its tick, answer), so press 4's end frame counts 25 words outside table rows, not 52. They are still paced at full read time each.
+- [D] 0.20 forms from the stack, not the leaf: the leaf only lights; the copies gather, and the figure travels from the stack's foot, where "many trees, added" is written, to its place.
+- [D] "0.18 without tonight's report" (four words), plain tone, with tonight's bright slip (the strip's glyph) after it.
+- [D] Press 5: the whole sum and the before sum land as one (KIT's Sum: every part's `at` and `productAt` the same; the warp is gone); the severity row and our slip are context (`data-pace="off"`, shapes).
+- [D] Press 5: our row's department, place and slot are `off` (read on press 4's strip and the sum's lit weight); its rank and its priority are read. The neighbours' rows stay `off`.
+- [D] Press 5: the list's size lands with the row at rest (the last landing, read on the held end frame), so the list lands with only "The chief's list 69 0.36" and the climb starts 600 ms later.
+- [D] The trail starts in a 70-unit margin left of the list, clear of the row that now holds 69, with a faint amber "69" at its foot that lands with the row; the list moved right to make the margin (x 100, bars 420 wide).
+- [D] "slots" for "time slots"; "before" (`s_before`, new) labels the faint sum.
+- [D] Department names come from beat 1's `agent_<id>`; slots from words.ts `hoursOf`; "2,352" and the product's numbers from `round4.bins.list_of.s`.
 
-## Hand-back 1 (round 1)
+## Hand-back 2 (round 1 list, items 1 to 5)
 
-Branch `worktree-agent-a31a8ad1675cca2a9`. paceOf: `[]` on both sheets. The lead's probe (`pace.mjs --steps 4.1,4.2` on 5604): 4.1 pass (9 landings, fastest gap 9100 ms needs 8700), 4.2 pass (8 landings, fastest gap 2100 ms needs 1800).
+Branch `worktree-agent-a31a8ad1675cca2a9`, commits `553ccc8` and `f416c89` on loop4's merge. Each builds.
 
-- End frames: `$OUT4/tree/b4s1-1920-end.png`, `b4s1-1280-end.png`, `b4s2-1920-end.png`, `b4s2-1280-end.png`. Films: `$OUT4/tree/b4s1-1920.mp4` (42.9 s with the hold), `b4s2-1920.mp4` (34.4 s). Sheets: `b4s1-1280-sheet-dense.png`, `b4s2-1280-sheet-dense.png`.
-- Words: 0 under 18 px at 1280x720 and 1920x1080 on 4.1 and 4.2 (`capture.mjs words`). Overlap (`capture.mjs overlap`, every 500 ms, 1280x720): 0 at either end frame; mid-step only the flying value over the strip's words as it leaves (4.1) and the climbing row over the rows it passes, on its plate (4.2).
+- Lengths at rate 1: one-tree 21.6 s (cap 22), climb 11.5 s (cap 12), 33.1 s together (cap 34). paceOf `[]`. `pace.mjs --port 5604 --steps 4.1,4.2`: 4.1 pass (7 landings, fastest gap 5100 ms, needs 5100), 4.2 pass (3 landings, fastest 2500 ms, needs 2400).
+- `node scripts/loop/check.mjs --words`: pass (sums: all 14 multiply out).
+- Words (`capture.mjs words`, 1280x720 and 1920x1080): 0 under 18 px on both steps.
+- Overlap (`capture.mjs overlap`, both sizes): 0 at either end frame; mid-step only a flying value lifting off its own number on the strip (4.1) and the held row passing over the rows on its plate (4.2).
+- End frames: `$OUT4/tree/b4s1-1920-end.png`, `b4s1-1280-end.png`, `b4s2-1920-end.png`, `b4s2-1280-end.png`. Films: `$OUT4/tree/b4s1-1920.mp4` (23.7 s with the hold), `b4s2-1920.mp4` (13.6 s). Sheets: `b4s1-1280-sheet-dense.png`, `b4s2-1280-sheet-dense.png`.
 
 ### For the lead
 
-- Lengths: one-tree 40.9 s, climb 32.4 s at rate 1 (the brief's 20 and 10). Cheapest cuts, each in loop.json: the strip's `strip` to "Tonight · BCC Food Court · bins" (-0.9 s); the count names to four words ("This time, 7 days", "This time, 28 days", "Any hour, 7 days": -0.9 s); drop the before sum on press 5 (-3.5 s); drop the list's product line to "2,352 rows" (-3.0 s).
-- Words: none missing; every label read is beat 4's (plus beat 1's department names).
-- KIT: (1) Sum: land each factor's value, sign and name together, and take a time per factor (`ats`), so the warp can go; (2) Gauge: an option to write the value at the scale's left end (or anywhere but under the marker), so stacked gauges 122 apart do not collide.
+- Nothing the brief requires was dropped to meet 34 s.
+- The longest still moments are read times: 5.1 s on the strip (14 words) and 5.4 s on the sum (15 words, the before sum included).
+- KIT: none open; the three round 1 requests (Sum per part, Gauge valueAt, no overshoot) are in and used.
