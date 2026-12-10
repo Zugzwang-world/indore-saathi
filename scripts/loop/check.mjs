@@ -166,13 +166,32 @@ if (args.includes('--unread')) {
   const text = (fs) => fs.map((f) => readFileSync(join(REPO, f), 'utf8')).join('\n');
   const src = text(pool);
   const srcKeys = text(pool.filter((f) => !/scripts\/loop\/figs\.py$/.test(f)));
-  const prefixes = new Set([...src.matchAll(/[`'"]([a-z][a-z0-9_]*_)(?:\$\{|['"]\s*\+)/g)].map((m) => m[1]));
-  const named = (k) => new RegExp(`['"\`]${k}['"\`]`).test(src) || [...prefixes].some((p) => k.startsWith(p));
+  // A beat's label is read when: a say('key') or say(N, 'key') call names it in chapter 6's code; or it is quoted in the
+  // beat's own scenes (loop/scenes/bN/: say(side ? 'a' : 'b')); or figs.py or a gate walk quotes it (they read labels by
+  // name); or a template prefix in a say() names it (`agent_${...}`). A common word quoted elsewhere ('answer', 'legend',
+  // 'label') does not keep a label alive.
+  const inLoop = pool.filter((f) => f.startsWith(`${LOOP}/`));
+  const shared = text(inLoop.filter((f) => !f.startsWith(`${LOOP}/scenes/`)));
+  const py = text(pool.filter((f) => !f.startsWith(`${LOOP}/`)));
+  const memo = new Map();
+  // figs.py reads labels as b4[f"count_{...}"]: an f-string prefix keeps every label it can name
+  const pyPrefixes = new Set([...py.matchAll(/\[f["']([a-z][a-z0-9_]*_)\{/g)].map((m) => m[1]));
+  const named = (k, n) => {
+    if (!memo.has(n)) {
+      const own = text(inLoop.filter((f) => f.startsWith(`${LOOP}/scenes/b${n}/`)));
+      const code = `${shared}\n${own}`;
+      memo.set(n, { own, code, prefixes: new Set([...code.matchAll(/say\(\s*(?:\w+\s*,\s*)?`([a-z][a-z0-9_]*_)\$\{/g)].map((m) => m[1])) });
+    }
+    const { own, code, prefixes } = memo.get(n);
+    const q = `['"\`]${k}['"\`]`;
+    return new RegExp(`say\\(\\s*(?:\\d+\\s*,\\s*)?${q}`).test(code) || new RegExp(q).test(own) || new RegExp(`\\[\\s*${q}\\s*\\]|labels\\??\\.${k}\\b`).test(py)
+      || [...prefixes].some((p) => k.startsWith(p)) || [...pyPrefixes].some((p) => k.startsWith(p));
+  };
   const unreadLabels = [], readText = [];
   WORDS0.beats.forEach((b, bi) => {
     for (const st of b.steps ?? []) readText.push(st.line ?? '', st.title ?? '');
     readText.push(b.title ?? '', b.says ?? '');
-    for (const [k, v] of Object.entries(b.labels ?? {})) { if (named(k)) readText.push(String(v)); else unreadLabels.push({ beat: bi + 1, key: k, text: v }); }
+    for (const [k, v] of Object.entries(b.labels ?? {})) { if (named(k, bi + 1)) readText.push(String(v)); else unreadLabels.push({ beat: bi + 1, key: k, text: v }); }
   });
   for (const k of ['stops', 'arrival', 'future', 'labels']) readText.push(JSON.stringify(WORDS0[k] ?? ''));
   const inWords = new Set(readText.join(' ').match(/\{\{(\w+)\}\}/g)?.map((m) => m.slice(2, -2)) ?? []);
