@@ -34,6 +34,9 @@ export interface SummitReport {
   row?: SummitRowCell[]
   /** The same 18 as two arrays, in the order of figs.signals.names (bucket order). */
   values?: { before: number[]; after: number[] }
+  /** B15: the chance of at least one report of its kind here in its slot tonight, before and after this report (the
+   *  demand model's own prediction, forecast.ts pAny), and `in10`, evenings in ten after it. */
+  chance?: { before: number; after: number; in10: number }
 }
 export interface SummitRowCell {
   key: string; bucket: BucketId; name: string
@@ -112,9 +115,11 @@ export const summit: Summit = { ...EMPTY_SUMMIT, ...((FIGS as unknown as { summi
 /** The summit's report by id. */
 export const reportOf = (id: SummitReportId): SummitReport | undefined => summit.reports.find((r) => r.id === id)
 
+
 // ---- B15 (docs/briefs/B15-loop-round-3.md, "Data and words"): one report, shown plainly. The lead laid these down at T+0
-// as typed stubs with appendix B's values, so SIG, HIST and TREE start at once; FIGS fills them from loop.figs.json
-// (figs.py) and keeps these names and shapes. A field still marked `stub` is never drawn as a fact in a shipped build.
+// as typed stubs; FIGS (10 Dec 2026, 17:40 IST) fills them from loop.figs.json, which scripts/loop/figs.py writes from the
+// files (the simulator's run, the bundle's first Sanitation tree, the room read). Names and shapes are the lead's; FIGS
+// added only optional fields. Nothing here is a stub any more: a field is the file's or it is absent.
 
 /** One row of beat 3's table: a simulated Sanitation report at the BCC Food Court, as `simulate(SEED)` wrote it. */
 export interface HistRow {
@@ -127,73 +132,58 @@ export interface HistRow {
   slot: HourBand
   place_id: string
   place: string
-  /** null, or the size of the event at BCC that day as a word ("small", "medium", "large"). */
+  /** null, or the size of the event at BCC that day as a word ("small", "medium", "large"). The venue is real; the event on
+   *  that night is the simulator's (tonight's is the summit). */
   event: string | null
   /** null, or the festival's name when the date falls inside its dates. */
   festival: string | null
   monsoon: boolean
   rain_1d: boolean
-  /** Its row's 7-day count (c7): reports of this kind here, in this slot, the 7 days before. */
+  /** Its row's 7-day count (c7): reports of this kind here, in this slot, the 7 days before. Tonight's: after the report,
+   *  as the site's forecast counts it (web/server/model/live.ts adds tonight's report to c7, so tonight's is 1). */
   week: number
   /** Reports of this kind at this place in this slot that night (the row's target). null on tonight's row. */
   night: number | null
   /** Which cells are real things: 'place' | 'date' | 'festival' | 'event'. */
   real: string[]
-  /** The sample words for column one (loop.json beat 3 `words_N`); the simulator stores no sentence. */
+  /** The sample words for column one (loop.json beat 3 `words_N`; tonight's: the bins report's own); the simulator
+   *  stores no sentence. */
   words: string
+  /** The simulator's report index (the first report of that night and slot there). Not for the screen. */
+  report?: number
   stub?: boolean
 }
 /** One question on tonight's path through the first Sanitation tree. `answer` is the row's own. */
-export interface TreeStep { node: number; q: string; key: string; name: string; value: string; answer: 'yes' | 'no'; stub?: boolean }
+export interface TreeStep {
+  node: number; q: string; key: string; name: string
+  /** As the screen writes it ("1", "4"). */
+  value: string
+  answer: 'yes' | 'no'
+  /** The number the tree reads, and the node's threshold (yes when x > at). Not for the screen. */
+  x?: number; at?: number
+  stub?: boolean
+}
 export interface Round3 {
-  /** The 18 signals' plainer names (appendix A), by key. figs.signals.names once FIGS writes them. */
+  /** The 18 signals' plain names (appendix A, checked against model/features.py), by key: figs.signals.names. */
   names: Record<string, string>
-  /** The bins report's own chance of a garbage report here in its slot, if the room read gives it. */
+  /** The bins report's own chance of at least one garbage report at the food court in its slot tonight, before and after
+   *  it: the demand model's own prediction (forecast.ts pAny = 1 - exp(-expected)). in10: evenings in ten, after. */
   chance?: { before: number; after: number; in10: number; stub?: boolean }
   history: { samples: HistRow[]; tonight: HistRow }
-  path: { steps: TreeStep[]; leaf: { node: number; value: number } }
+  /** `leaf.value` is the leaf's size against the tree's largest (as tree.nodes' `leaf`); `raw` is its value in the model's
+   *  own log units. */
+  path: { steps: TreeStep[]; leaf: { node: number; value: number; raw?: number } }
 }
 const R3 = FIGS as unknown as {
-  signals?: { names?: Record<string, string> }
-  summit?: { reports?: { chance?: Round3['chance'] }[] }
-  history?: { samples?: HistRow[]; tonight?: HistRow }
-  tree?: { path?: Round3['path'] }
+  signals: { names: Record<string, string> }
+  summit: { reports: { id: string; chance?: Round3['chance'] }[] }
+  history: { samples: HistRow[]; tonight: HistRow }
+  tree: { path: Round3['path'] }
 }
-const STUB_NAMES: Record<string, string> = {
-  c1: 'Reports here at this time, yesterday', c7: 'Reports here at this time, last 7 days', c14: 'Reports here at this time, last 14 days',
-  c28: 'Reports here at this time, last 28 days', c7_place: 'Reports here at any hour, last 7 days', neigh_c7: 'Reports at neighbouring places, last 7 days',
-  hour: 'Time slot', dow: 'Weekday', weekend: 'Weekend', festival: 'Festival day', event: 'Event at this venue', crowd: 'Expected crowd',
-  monsoon: 'Monsoon season', rain_1d: 'Rain yesterday', rain_7d: 'Rainy days this week', backlog: 'Open issues here',
-  verified_28d: 'Reports here that were verified, last 28 days', lights_out: 'Street lights out nearby',
-}
-const row = (i: number, date: string, day: string, time: string, event: string | null, festival: string | null, monsoon: boolean, rain_1d: boolean, week: number, night: number | null, words: string): HistRow => ({
-  date, day, time, slot: '18-21', place_id: 'bcc-food-court', place: 'BCC Food Court', event, festival, monsoon, rain_1d, week, night,
-  real: ['place', 'date', ...(festival ? ['festival'] : []), ...(event ? ['event'] : [])], words, stub: i >= 0,
-})
-const STUB_SAMPLES: HistRow[] = [
-  row(0, '2026-06-05', 'Fri 5 Jun', '19:20', null, null, false, false, 0, 1, 'The bins at the BCC food court are overflowing.'),
-  row(1, '2026-07-18', 'Sat 18 Jul', '18:40', null, null, true, true, 1, 1, 'Food court ke dustbin bhar gaye hain, kachra bahar gir raha hai.'),
-  row(2, '2026-08-22', 'Sat 22 Aug', '20:10', 'medium', null, true, false, 1, 2, 'Plates and cups all over the floor near the food stalls.'),
-  row(3, '2026-09-19', 'Sat 19 Sep', '19:05', 'small', 'Ganesh Chaturthi', true, false, 2, 1, 'No one has emptied the bins here since the afternoon.'),
-  row(4, '2026-10-24', 'Sat 24 Oct', '18:30', 'large', null, false, false, 1, 3, 'Garbage is piling up behind the food court.'),
-  row(5, '2026-11-27', 'Fri 27 Nov', '20:45', null, null, false, false, 0, 1, 'Dustbin overflow ho raha hai, bahut smell aa rahi hai.'),
-]
-const STUB_TONIGHT: HistRow = { ...row(6, '2026-12-14', 'Mon 14 Dec', '19:10', 'medium', null, false, false, 1, null, 'The bins at the BCC food court are overflowing.') }
-const STUB_PATH: Round3['path'] = {
-  steps: [
-    { node: 0, q: 'More than 9 reports here at this time of day, last 7 days?', key: 'c7', name: 'last 7 days here', value: '1', answer: 'no', stub: true },
-    { node: 1, q: 'More than 10 reports here at this time of day, last 28 days?', key: 'c28', name: 'last 28 days here', value: '4', answer: 'no', stub: true },
-    { node: 2, q: 'More than 10 reports here at any hour, last 7 days?', key: 'c7_place', name: 'this place, all day', value: '2', answer: 'no', stub: true },
-    { node: 3, q: 'More than 2 reports here at this time of day, last 28 days?', key: 'c28', name: 'last 28 days here', value: '4', answer: 'yes', stub: true },
-    { node: 7, q: 'More than 4 reports here at any hour, last 7 days?', key: 'c7_place', name: 'this place, all day', value: '2', answer: 'no', stub: true },
-  ],
-  leaf: { node: 8, value: 0.1617 },
-}
-/** B15's data: FIGS's when loop.figs.json has it, else the lead's stub (appendix B). */
+/** B15's data, from loop.figs.json (figs.py). */
 export const round3: Round3 = {
-  // figs.signals.names still holds B14's short names until FIGS writes the plain ones; FIGS switches this line to them.
-  names: STUB_NAMES,
-  chance: R3.summit?.reports?.[0]?.chance ?? { before: 0.17, after: 0.18, in10: 2, stub: true },
-  history: { samples: R3.history?.samples ?? STUB_SAMPLES, tonight: R3.history?.tonight ?? STUB_TONIGHT },
-  path: R3.tree?.path ?? STUB_PATH,
+  names: R3.signals.names,
+  chance: R3.summit.reports.find((r) => r.id === 'garbage')?.chance,
+  history: { samples: R3.history.samples, tonight: R3.history.tonight },
+  path: R3.tree.path,
 }

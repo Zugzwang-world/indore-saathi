@@ -172,7 +172,7 @@
         "answer": "On the chief's list: {{SUMMIT_GARBAGE_RANK_AFTER_TH}} of {{SUMMIT_RANK_OF}}, up from {{SUMMIT_GARBAGE_RANK_BEFORE_TH}}.",
         "trained_demand": "One model for each department. Trained to expect how many reports a department will get at each place, in each time slot. Learned from the simulated half year's counts.",
         "trained_ttf": "One model for each department. Trained to expect the hours from a report to its fix. Learned from the simulated crews' fix times.",
-        "trained_doubt": "One model for all. Trained to flag a report that is likely to be false. Learned from the simulated reports that turned out false.",
+        "trained_doubt": "One model for all. Trained to flag a report that is likely to be false. Learned from the simulated reports that only one person made, with no verified photo, and which of them turned out false.",
         "ours": "Our report",
         "one_model": "1 model",
         "all_departments": "One model, for every department",

@@ -37,7 +37,7 @@ import NUMBERS from '../../../../content/numbers.json'
 import FIGS from '../../../../content/story/loop.figs.json'
 import WORDS from '../../../../content/story/loop.json'
 import type { AgentId, HourBand } from '../../../../shared/types'
-import type { BucketId, Summit } from './data'
+import type { BucketId, HistRow, Round3, Summit } from './data'
 
 export interface FigPlace {
   id: string; name: string
@@ -58,7 +58,7 @@ export interface FigNode {
   leaf?: number
   /** A split: go to `yes` when the signal is above `at`, else `no`. */
   yes?: number; no?: number; signal?: string; name?: string; at?: number
-  /** The question in plain words, on levels 1 to 3 only. */
+  /** The question in plain words, on every split (B15; B14 had levels 1 to 3 only). */
   q?: string
   /** For a report count's question, `q` in two parts: the short lead ("More than 9 reports here") and the part that tells
    *  the counts apart ("at this time of day, last 7 days?", "at any hour, last 7 days?"), to be set large; q is
@@ -95,15 +95,22 @@ export interface LoopFigs {
     rows: FigRow[]
     columns: string[]
     rows_source?: string
+    /** B15: six simulated Sanitation reports at the BCC Food Court, by figs.py's fixed rule, and tonight's row (round3). */
+    samples?: HistRow[]
+    samples_source?: string
+    tonight?: HistRow
   }
   tree: {
     model: string; index: number; nodes: FigNode[]
+    /** B15: tonight's row's walk down this tree (round3.path). */
+    path?: Round3['path']
     /** Beat 4's "Still wrong", true: the model's Poisson deviance on all its history rows after each of its trees,
      *  against the first tree's (1.0 down to about 0.58). One value per tree; absent if the simulator could not run. */
     still_wrong?: number[]
     still_wrong_source?: string
   }
-  models: { id: string; agent: AgentId | null; kind: 'demand' | 'ttf' | 'doubt'; trees: number }[]
+  /** trained_for (B15): what the model is trained for and learned from, loop.json beat 4 `trained_<kind>`. */
+  models: { id: string; agent: AgentId | null; kind: 'demand' | 'ttf' | 'doubt'; trees: number; trained_for?: string }[]
   trees_total: number
   curve: { day: number; hits: number; of: number; rule: number; train: { from: string; to: string; days: number }; test: { from: string; to: string; days: number } }[]
   /** B14: the summit night at BCC (C28, C29): written by figs.py from scripts/loop/room.mjs and the checkpoint read.
