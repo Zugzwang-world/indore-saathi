@@ -34,9 +34,11 @@ const word = (say: Say, ...keys: string[]) => {
 /** The block's own name in loop.json (the part's heading until `part_*` lands). */
 const nameOfBlock = (id: string) => stepsOf(6).find((s) => s.id === id)?.name ?? ''
 
+/** In development only, `?econ=fallback` draws C106's fallback (no amounts) so both states can be looked at. */
+const DEV_FALLBACK = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('econ') === 'fallback'
 const COST = round5.cost
 /** C106: one measurement gives every amount on the screen, or none of them shows. */
-const MEASURED = COST.ok && COST.parts.length === 3 && COST.parts.every((p) => p.rupees != null && p.rupees !== '')
+const MEASURED = !DEV_FALLBACK && COST.ok && COST.parts.length === 3 && COST.parts.every((p) => p.rupees != null && p.rupees !== '')
 const partOf = (id: PartId): R5CostPart | undefined => COST.parts.find((p) => p.id === id)
 
 // ---- places (stage units, the 1600 x 900 safe area) ----------------------------------------------------------------------
@@ -119,7 +121,12 @@ function CardFace({ id, w, h, say }: { id: PartId; w: number; h: number; say: Sa
       <Words x={PAD + 60} y={yHead} text={head} size={PT.big} weight={WEIGHT.head} />
       <Words x={PAD} y={yTech} text={p?.tech ?? ''} size={PT.head} weight={WEIGHT.body} />
       {r.rupees && p?.rupees && <Words x={PAD} y={yRupees} text={`₹${p.rupees}`} size={56} weight={900} />}
-      {r.pin && pinWords && secs && <Words x={PAD} y={yPin} text={`${pinWords}: ${secs}`} size={PT.body} weight={WEIGHT.body} />}
+      {r.pin && pinWords && secs && (
+        <g>
+          <Words x={PAD} y={yPin} text={`${pinWords}:`} size={PT.body} weight={WEIGHT.body} />
+          <Words x={PAD + est(`${pinWords}:`, PT.body, WEIGHT.body) + PT.body * 0.34} y={yPin} text={secs} size={PT.body} weight={WEIGHT.head} />
+        </g>
+      )}
     </g>
   )
 }
@@ -177,26 +184,45 @@ export function Ground({ view, uid }: { view: SceneArgs['view']; uid: string }):
   )
 }
 
+/** A row of terms centred on x, each its own text, written in left to right over `dur`. */
+function Terms({ t, at, dur, x, y, terms, size }: { t: number; at: number; dur: number; x: number; y: number; terms: string[]; size: number }): ReactElement {
+  const gap = size * 0.34
+  const ws = terms.map((s) => est(s, size, WEIGHT.head))
+  const total = ws.reduce((a, b) => a + b, 0) + gap * (terms.length - 1)
+  let cx = x - total / 2
+  return (
+    <g>
+      {terms.map((s, i) => {
+        const el = <Cell key={i} t={t} at={at + (i * dur) / (terms.length * 2)} dur={dur / 2} x={cx} y={y} text={s} size={size} weight={WEIGHT.head} />
+        cx += ws[i] + gap
+        return el
+      })}
+    </g>
+  )
+}
+
 function Figure({ t, say, dim }: { t: number; say: Say; dim: number }): ReactElement | null {
   const rise = write(t, FIGURE.at, FIGURE.dur)
   if (rise <= 0) return null
   const per = word(say, 'per_query', 'cost_per_query')
   const under = word(say, 'cost_under')
   const date = word(say, 'rate_date') || (COST.rate_date ? `(${COST.rate_date})` : '')
-  const sum = `${COST.usd} ${word(say, 'cost_usd')} × ${COST.rate} ${word(say, 'cost_rate')} ${date}`.replace(/\s+/g, ' ').trim()
+  // the sum as its terms (a sum, not a sentence): U USD × R ₹ per USD (13 Dec)
+  const terms = [`${COST.usd} ${word(say, 'cost_usd')}`, '×', `${COST.rate} ${word(say, 'cost_rate')}`, date].map((x) => x.trim()).filter(Boolean)
   return (
     <g opacity={dim}>
       <Words x={FIG.x} y={FIG.y + 14 * (1 - rise)} text={`₹${COST.figure}`} size={FIG.size} weight={900} tone="bright" anchor="middle" o={rise} />
       <Cell t={t} at={FIGURE.perAt} dur={FIGURE.perDur} x={FIG.x} y={PER.y} text={per} size={PER.size} weight={WEIGHT.head} anchor="middle" />
       <Cell t={t} at={FIGURE.smallAt} dur={FIGURE.smallDur} x={FIG.x} y={UNDER.y} text={under} size={UNDER.size} weight={WEIGHT.body} anchor="middle" />
-      <Cell t={t} at={FIGURE.smallAt} dur={FIGURE.smallDur} x={FIG.x} y={SUM.y} text={sum} size={SUM.size} weight={WEIGHT.head} anchor="middle" />
+      <Terms t={t} at={FIGURE.smallAt} dur={FIGURE.smallDur} x={FIG.x} y={SUM.y} terms={terms} size={SUM.size} />
     </g>
   )
 }
 
-/** The bar that is the whole figure: an outline from block 1, each part's share filling as it goes back to its place. */
+/** The bar that is the whole figure: its outline draws as the first part goes back to its place, and each part's share
+ *  fills as that part goes back (unmeasured: the outline alone, whole). */
 function Bar({ t, dim }: { t: number; dim: number }): ReactElement | null {
-  const k = write(t, FIGURE.smallAt, FIGURE.smallDur)
+  const k = write(t, START.hear + PART.backAt, PART.backDur)
   if (k <= 0) return null
   return (
     <g opacity={dim}>

@@ -46,7 +46,7 @@ function Scene({ t, view, uid, fig, say, summit }: SceneArgs): ReactElement {
       <Ground view={view} uid={uid} />
       {/* the economics screen's end frame, letting go */}
       {back < 1 && <Board t={ECON_LEN} say={say} o={1 - back} />}
-      <Street view={view} uid={uid} fig={fig} summit={summit} k={back} dim={0.3} />
+      <Street view={view} uid={uid} fig={fig} summit={summit} k={back} dim={0.7} />
       <g opacity={back}>
         <rect x={PANEL.x} y={PANEL.y} width={PANEL.w} height={PANEL.h} rx={22} fill={alpha('#0c0a18', 0.93)} stroke={alpha(C.fg, 0.14)} strokeWidth={2} />
       </g>
