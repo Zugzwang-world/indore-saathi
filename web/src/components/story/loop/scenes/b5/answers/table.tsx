@@ -15,7 +15,7 @@ import { round5, type R5Row } from '../../../data'
 import { C, clamp01, ease } from '../../../engine/kit'
 import { say } from '../../../figs'
 import { Slip as KitSlip } from '../../../kit/info'
-import { FONT_UI, PT, RULE, RULE_HEAD, WEIGHT, Words, est, write } from '../../../kit/plain'
+import { FONT_UI, PT, RULE, RULE_HEAD, TONE, WEIGHT, Words, est, write } from '../../../kit/plain'
 import { ANS, E4, EM, FIX, HEAD1, HEAD2, HEAD3, MOVES, RED as RED_T, ROWS as ROWS_T, SORT, SORT_END, SUM } from './cues'
 
 /** A word from loop.json beat 5; '' when missing (never throws on screen). */
@@ -130,7 +130,8 @@ export function TableRow({ r, y, s, i, fold = 0, plate = 0, right = GEOM.right }
   const slipX = r.part ? partX + partW * 1.1 + 16 : partX
   const fx = COL.prio
   const factors = factorsOf(r)
-  const fw = est(factors, PT.min)
+  /** The sum is the screen's proof (the back-row read): plain cream, one size up from the floor. */
+  const fw = est(factors, PT.body)
   const px0 = fx + fw * 1.04 + 16
   const px = px0 + (FOLDED.prio - px0) * fold
   const bx = fx + (FOLDED.prio - fx) * fold
@@ -166,7 +167,7 @@ export function TableRow({ r, y, s, i, fold = 0, plate = 0, right = GEOM.right }
           <Words x={COL.fix} y={y + LINE.num} text={`${r.fix} h`} size={PT.head} weight={WEIGHT.head} tone="plain" o={s.fix(i)} pace="row" />
           <BarR x={COL.fix} y={y + LINE.bar} w={BARW.fix} v={num(r.fix)} max={MAX.fix} k={s.fixBar(i)} color={INK.model} />
           <Writes k={s.sum(i)} x={fx - 4} y={y} w={px0 - fx + est(r.priority, PT.head, WEIGHT.big) + 12} h={GEOM.rowH}>
-            <Words x={fx} y={y + LINE.num} text={factors} size={PT.min} fill={INK.soft} o={clamp01(1 - fold * 1.8)} pace="row" />
+            <Words x={fx} y={y + LINE.num} text={factors} size={PT.body} fill={TONE.plain} o={clamp01(1 - fold * 1.8)} pace="row" />
           </Writes>
         </g>
       )}
