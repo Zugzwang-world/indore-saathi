@@ -57,7 +57,7 @@ the hand-back); build clean. Frames: `$OUT5/close/r2/b6s{1..6}-{1920,1280}-end.p
   as large and clipped to its circle (scale 0.54 to 0.62, set per picture so none is cut).
 - 4. "Fixed tonight" and its three rows stay.
 
-Frames: `$OUT5/close/r3/b6s{1..6}-{1920,1280}-end.png`.
+Checks (23:54): pace.mjs 6.1 to 6.6 pass; check.mjs b6-s1..s6 numbers from the data, no banned word; --words within budget on all six (Forecast lands 2, and 18 in table rows); build clean. Frames: `$OUT5/close/r3/b6s{1..6}-{1920,1280}-end.png`.
 
 ## Calls
 
