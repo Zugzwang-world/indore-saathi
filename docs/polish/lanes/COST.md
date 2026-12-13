@@ -52,3 +52,15 @@ Builder, Opus 5.5 xhigh, harness worktree `.claude/worktrees/agent-a948fdf58625b
 ## Turn 2: the cost measurement
 
 - 22:51 IST **MEASUREMENT STARTED** on `https://indore-saathi-git-polish-hrizzup.vercel.app` (build `indore-saathi-3bmk63i88`, polish `790e2c8`, Ready and aliased). Nothing else may call this preview's paid routes until the STOP line below.
+- 22:56 IST **MEASUREMENT STOPPED** (30 notes, 22:51:48 to 22:56:32, then the 10 s wait and the second health read). The preview's paid routes are free again.
+
+### Result: `web/content/cost_split.json`, `"ok": true`
+
+- Script: `vercel env run -e preview -- uv run scripts/bench/cost_split.py --url https://indore-saathi-git-polish-hrizzup.vercel.app` (free dry check: `--check`). Prices parsed from `PRICES` in `web/server/spend.ts` (Scribe through fal `scribe_v2_fal` 0.48 USD an hour; voice `eleven_v4_turbo` 0.04 USD per 1,000 chars). Full traces: `out/bench/cost-20261213-2251.json` (gitignored). Log: `$OUT5/cost/run.log`.
+- All 30 notes ok (no failed paid step, no cap); 26 pins (n23, n24 ask for a pin, n27 is a question, n28 the abusive line, as expected). Models equal production's.
+- Ledger deltas over 30 notes: anthropic 0.2925 USD, elevenlabs 0.1355 USD, together 0.428 USD (my spend for the run).
+- **Per report: 0.014267 USD**, of which Claude (understands and replies) 0.00975, hears (159.0 s of audio at the Scribe price, / 30) 0.000707, speaks (the elevenlabs delta less the hearing, / 30) 0.00381.
+- At the stage rate 92.7024 (C107): **₹1.3226 → ₹1.32**; parts ₹0.9038, ₹0.0655, ₹0.3532 → by largest remainder to the paisa **₹0.90 + ₹0.07 + ₹0.35 = ₹1.32** (no part moved; figs.py does the rounding, this is the check).
+- **Median time to pin 3.3 s** (3,292 ms; server `to_pin_ms`, over the 26 pins, as `run.py` takes it). 27 Nov's figure was 2.6 s.
+- The check (only): the characters spoken (2,324) at the voice price come to 0.003099 USD a report, 0.00071 under the measured "speaks". Likely cause, from the code: when the written-ahead reply is late, `turn.ts` lets both reply lines race, and "the other one's cost is counted, its voice unused" (two voice clips charged, one in the trace). The measurement keeps the ledger's figure, as the brief says.
+- Against 27 Nov (0.0132 USD, ₹1.22 at that day's rate): 0.0011 USD more a report. Hearing now runs through fal at 0.48 USD an hour against 0.20 before.
