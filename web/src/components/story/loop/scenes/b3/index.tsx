@@ -5,6 +5,7 @@
 // A picture of t (never of the block), so a merged block, ← and a press mid-block all draw right.
 import { LAMP, STAGE, AGENT, alpha } from '../../art'
 import { round3, type HistRow } from '../../data'
+import { words } from '../../figs'
 import { C } from '../../engine/kit'
 import { beatOfParts, screenIds, type Part } from '../../engine/parts'
 import type { SceneArgs } from '../../engine/types'
@@ -15,10 +16,14 @@ import { BLOCKS3, T3 } from './cues'
 /** The one red (C112): Emergency's own colour, on the two "?" boxes and their questions only. */
 const RED = AGENT.emergency
 
-// ---- the three example rows (R92: "two, one, and then the final tonight"). FIGS sends three short ones; until then, from
-// the six: one night with an event at BCC, one with a festival, one with nothing on, never one whose words are tonight's.
+// ---- the three example rows (R92: "two, one, and then the final tonight"). FIGS names them in loop.json: `ex_N` is sample
+// row N's short Report cell (six words at most). Without those keys: one night with an event at BCC, one with a festival,
+// one with nothing on, never one whose words are tonight's.
 const ALL = round3.history.samples
 const TONIGHT: HistRow = round3.history.tonight
+const EX = Object.keys((words as unknown as { beats: { labels: Record<string, string> }[] }).beats[2]?.labels ?? {})
+  .map((k) => /^ex_(\d+)$/.exec(k)).filter((m): m is RegExpExecArray => Boolean(m)).map((m) => Number(m[1]))
+  .filter((n) => n >= 1 && n <= ALL.length).sort((a, b) => a - b)
 function pick(rows: HistRow[]): HistRow[] {
   if (rows.length <= 3) return rows
   const ok = rows.filter((r) => r.words !== TONIGHT.words)
@@ -33,7 +38,10 @@ function pick(rows: HistRow[]): HistRow[] {
   for (const r of ok) if (out.length < 3 && !out.includes(r)) out.push(r)
   return rows.filter((r) => out.includes(r))
 }
-const ROWS = pick(ALL)
+/** Each example row with the key of its Report cell's words ('' : the row's own words). */
+const ROWS: { row: HistRow; key: string }[] = EX.length >= 3
+  ? EX.slice(0, 3).map((n) => ({ row: ALL[n - 1], key: `ex_${n}` }))
+  : pick(ALL).map((row) => ({ row, key: '' }))
 
 // ---- the geometry (safe-area units, 1600 x 900)
 const rowTop = (r: number) => BODY + r * ROW_H
@@ -99,11 +107,11 @@ function Scene({ t, view, say: sayRaw, fig, summit, uid }: SceneArgs) {
       {/* block 1: the header, the column lines, two rows */}
       <ColLines t={t} at={T3.cols} dur={T3.colsDur} y0={0} y1={twoEnd} />
       <Header t={t} at={T3.head} dur={T3.headDur} say={say} />
-      {ROWS.map((row, r) => {
+      {ROWS.map(({ row, key }, r) => {
         const at = T3.rows[Math.min(r, T3.rows.length - 1)]
         return (
           <g key={row.date}>
-            <Row t={t} cells={cellsOf(row, w3, row.words || say(`words_${r + 1}`))} at={at} dur={T3.rowDur} top={rowTop(r)} />
+            <Row t={t} cells={cellsOf(row, w3, (key && say(key)) || row.words)} at={at} dur={T3.rowDur} top={rowTop(r)} />
             <Rule t={t} at={at} y={rowTop(r) + ROW_H} />
           </g>
         )
